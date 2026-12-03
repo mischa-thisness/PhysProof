@@ -42,3 +42,10 @@ bash scripts/kernel-replay.sh PhysProof.Util   # one subtree
 dispatch, caching `.lake/build` between runs. The build log is kept as the
 `lake-build-log` artifact. On pushes to `main`, weekly and on dispatch it also
 runs the kernel replay above, split over four runners.
+
+## Provenance
+
+This repository is the Lean tree of the PhysProof-early repository. Paths
+such as `scripts/...`, `META/...`, `docs/...` or `make` targets cited in Lean
+comments and not present here refer to that repository. `MIRROR.md` records
+the exact source commit, how to check the mirror, and which tools were ported.
