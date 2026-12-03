@@ -43,8 +43,8 @@ jobs:
     name: Lean build (root gates)
     runs-on: ubuntu-24.04
     # A cold build of the whole tree is long. The .lake/build cache is saved
-    # even when the job fails, times out or is cancelled, so the next run
-    # resumes. If a cold build cannot finish inside the 6-hour hosted limit,
+    # even when the build fails, hits the Build step's time limit or is
+    # cancelled, so the next run resumes. If a cold build cannot finish inside the 6-hour hosted limit,
     # move this job to a larger or self-hosted runner.
     timeout-minutes: 350
     outputs:
@@ -87,7 +87,11 @@ jobs:
       - name: Fetch Mathlib and its prebuilt oleans
         run: lake exe cache get
 
+      # The step limit sits below the job limit so a build that runs too long
+      # fails this step (rather than the whole job being killed) and the
+      # partial-cache step below still gets time to save .lake/build.
       - name: Build
+        timeout-minutes: 300
         run: |
           set -o pipefail
           start=$SECONDS
