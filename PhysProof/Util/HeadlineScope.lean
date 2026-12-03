@@ -77,6 +77,9 @@ REFERENCE: Mathlib.Util.AssertNoSorry (David Renshaw, 2023)
 
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
+import Lean.Data.Json
+import PhysProof.Util.AssertNotVacuous
+import PhysProof.Util.ProbeDegenerate
 
 /-!
 # The `headline_scope` command
@@ -99,8 +102,12 @@ headline_scope PhysProof.some_headline
   persistent environment extension that holds every line.
 * `PhysProof.HeadlineScope.footprint`: the sorted logical names of the non-standard axioms
   in a declaration's kernel closure.
-* `headline_scope`: the command. `#headline_scopes` lists every visible line, and
-  `assert_headline_scope_count n` pins how many there are.
+* `PhysProof.HeadlineScope.Signals`: three statement-shape signals computed for every line
+  (unused explicit binders, syntactic vacuity, a cheap tactic that closes the statement).
+* `headline_scope`: the command. `#headline_scopes` lists every visible line,
+  `#headline_scopes_json` prints the same lines as JSON, `#headline_scope_flags` lists only the
+  lines with a statement-shape signal, and `assert_headline_scope_count n` pins how many lines
+  there are.
 
 The grades, judged on the Lean statement against the named source result:
 
@@ -131,6 +138,22 @@ This module proves no theorem. What it makes the build check for each line:
   string, and no detail may exceed `maxDetailLength` characters.
 * A declaration gets at most one line.
 
+What it computes and records for each line, from the statement and not from the reviewer:
+
+* `unusedExplicitBinders`: the explicit binders, `_`-prefixed ones included, that neither the
+  conclusion, the proof term, nor the type of a used later binder mentions
+  (`PhysProof.ProbeDegenerate.unusedExplicitBinders`).
+* `syntacticallyVacuous`: the conclusion is one of the forms `assert_not_vacuous` refuses
+  (`PhysProof.AssertNotVacuous.isVacuous`).
+* `cheaplyProvable`: the first tactic of the `#probe_degenerate` portfolio that proves the
+  statement in a fresh goal, without the declaration's own proof, within a heartbeat budget.
+
+`whole`, `more_general` and `clauses` are refused when `syntacticallyVacuous` holds or
+`cheaplyProvable` names a tactic: a statement a cheap tactic rebuilds on its own carries no
+content that could be the source result or a named clause of it. Unused binders are reported,
+not refused, because a binder can be unused for an honest reason (a parameter kept for a
+uniform signature); the reviewer reads them next to the grade.
+
 ## Why this matters
 
 `assert_pure_kernel` and `assert_not_axiom` fail when a named bad axiom appears. Neither
@@ -141,9 +164,14 @@ vocabulary, next to the one fact about it that a machine can check.
 
 ## Where it breaks
 
-* **The grade is not checked.** The grade and its detail are a reviewer's reading of the
-  statement against the named source. Nothing in Lean can check that a statement is what its
-  name says. The file that uses this command must say who read what, and when.
+* **The grade is checked only from below.** The grade and its detail are a reviewer's
+  reading of the statement against the named source. The computed signals can refuse a grade
+  that claims content for a statement that has none a cheap tactic cannot rebuild, but nothing
+  in Lean can check that a statement is what its name says. The file that uses this command
+  must say who read what, and when.
+* **The signals are one-sided.** An open probe and an empty unused-binder list do not show
+  that a statement has content; see the "Where it breaks" section of
+  `PhysProof/Util/ProbeDegenerate.lean`.
 * **An empty axiom list measures the proof, not the statement.** A theorem that rests only
   on the standard axioms can still state far less than its name suggests.
 * **The footprint is the closure at the point the line is elaborated.** It is as current as
@@ -216,6 +244,12 @@ def needsDetail : Grade → Bool
   | .whole | .moreGeneral | .statementOnly => false
   | _ => true
 
+/-- Grades that claim the statement carries some of the source result's content, and so are
+refused for a statement that is syntactically vacuous or that a cheap tactic proves. -/
+def claimsContent : Grade → Bool
+  | .whole | .moreGeneral | .clauses => true
+  | _ => false
+
 end Grade
 
 /-- The longest detail string a ledger line accepts. The detail names a clause, restriction,
@@ -224,6 +258,41 @@ def maxDetailLength : Nat := 60
 
 /-- The longest source string a ledger line accepts. -/
 def maxSourceLength : Nat := 200
+
+/-- The statement-shape signals `headline_scope` computes for a declaration. None of them
+reads the reviewer's grade. -/
+structure Signals where
+  /-- Explicit binders that the conclusion, the proof and every used later binder omit. -/
+  unusedExplicitBinders : Array Name := #[]
+  /-- The conclusion is one of the forms `assert_not_vacuous` refuses. -/
+  syntacticallyVacuous : Bool := false
+  /-- The first `#probe_degenerate` portfolio tactic that proves the statement on its own. -/
+  cheaplyProvable : Option String := none
+  deriving BEq, Inhabited, Repr
+
+namespace Signals
+
+/-- Whether any signal is set. -/
+def any (s : Signals) : Bool :=
+  !s.unusedExplicitBinders.isEmpty || s.syntacticallyVacuous || s.cheaplyProvable.isSome
+
+/-- The signals as a short phrase for a listing, or `"none"`. -/
+def render (s : Signals) : String :=
+  let parts := (if s.syntacticallyVacuous then ["syntactically vacuous"] else []) ++
+    (match s.cheaplyProvable with | some t => [s!"closed by `{t}`"] | none => []) ++
+    (if s.unusedExplicitBinders.isEmpty then [] else
+      [s!"unused {ProbeDegenerate.renderBinders s.unusedExplicitBinders}"])
+  if parts.isEmpty then "none" else "; ".intercalate parts
+
+end Signals
+
+/-- Compute the statement-shape signals of `decl`. -/
+def computeSignals (decl : Name) : Term.TermElabM Signals := do
+  let info ← getConstInfo decl
+  let unused ← ProbeDegenerate.unusedExplicitBinders decl
+  let vac ← Meta.forallTelescope info.type fun _ concl => AssertNotVacuous.isVacuous concl
+  let cheap ← ProbeDegenerate.cheapProof? decl
+  return { unusedExplicitBinders := unused, syntacticallyVacuous := vac, cheaplyProvable := cheap }
 
 /-- One ledger line, as recorded in the environment. -/
 structure Entry where
@@ -240,6 +309,8 @@ structure Entry where
   /-- The logical names of the non-standard axioms in the kernel closure, sorted. This field is
   machine-checked at the point the line is elaborated. -/
   axioms : Array String
+  /-- The statement-shape signals, computed at the point the line is elaborated. -/
+  signals : Signals := {}
   deriving BEq, Inhabited, Repr
 
 /-- Persistent environment extension holding every `headline_scope` line. -/
@@ -273,7 +344,7 @@ def renderAxioms (axs : Array String) : String :=
 
 /-- Validate one ledger line against the kernel and record it. -/
 def addEntry (decl : Name) (pillar source : String) (grade : Grade) (detail : String)
-    (expected : Array String) : CoreM Unit := do
+    (expected : Array String) (signals : Signals) : CoreM Unit := do
   if pillar.isEmpty then
     throwError "headline_scope '{decl}': the pillar key is empty"
   if source.isEmpty then
@@ -307,6 +378,15 @@ def addEntry (decl : Name) (pillar source : String) (grade : Grade) (detail : St
     throwError "headline_scope failed: '{decl}' is graded '{grade.keyword}', which claims the \
       full source result, but its proof rests on {renderAxioms actual}. Grade it \
       'conditional_on' and name what it is conditional on."
+  if grade.claimsContent && signals.syntacticallyVacuous then
+    throwError "headline_scope failed: '{decl}' is graded '{grade.keyword}', which claims \
+      content of the source result, but its conclusion is syntactically vacuous (the forms \
+      assert_not_vacuous refuses). Grade it 'toy_model' and name what it is about."
+  if grade.claimsContent then
+    if let some t := signals.cheaplyProvable then
+      throwError "headline_scope failed: '{decl}' is graded '{grade.keyword}', which claims \
+        content of the source result, but `{t}` proves its statement without its own proof \
+        (#probe_degenerate). Grade it 'toy_model' and name what it is about."
   if grade == .statementOnly && !actual.contains "sorryAx" then
     throwError "headline_scope failed: '{decl}' is graded 'statement_only', but its closure \
       does not contain sorryAx"
@@ -316,7 +396,7 @@ def addEntry (decl : Name) (pillar source : String) (grade : Grade) (detail : St
       declaration gets exactly one"
   let entry : Entry :=
     { declName := decl, pillar := pillar, source := source, grade := grade, detail := detail,
-      axioms := actual }
+      axioms := actual, signals := signals }
   modifyEnv (headlineScopeExt.addEntry · entry)
 
 /-- A value on the right of `:=` in a `headline_scope` argument: a string, a grade keyword
@@ -382,7 +462,8 @@ def elabHeadlineScope : CommandElab := fun stx => do
     | throwError "headline_scope: missing (axioms := […]); write (axioms := []) for a \
         declaration that rests only on propext, Classical.choice and Quot.sound"
   let decl ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo d
-  liftCoreM <| addEntry decl pillar source grade detail expected
+  let signals ← liftTermElabM <| computeSignals decl
+  liftCoreM <| addEntry decl pillar source grade detail expected signals
 
 /-- `#headline_scopes` lists every `headline_scope` line visible in the current file, imported
 modules included, one line per declaration. -/
@@ -390,7 +471,38 @@ elab "#headline_scopes" : command => do
   let entries := allEntries (← getEnv)
   let lines := entries.toList.map fun e =>
     let detail := if e.detail.isEmpty then "" else s!" \"{e.detail}\""
-    m!"[{e.pillar}] {e.declName}: {e.grade.keyword}{detail}; axioms {renderAxioms e.axioms}"
+    m!"[{e.pillar}] {e.declName}: {e.grade.keyword}{detail}; axioms {renderAxioms e.axioms}; \
+      signals: {e.signals.render}"
+  logInfo (MessageData.joinSep lines "\n")
+
+/-- One ledger line as JSON, for reports. -/
+def Entry.toReportJson (e : Entry) : Json :=
+  Json.mkObj [
+    ("decl", toJson e.declName.toString),
+    ("pillar", toJson e.pillar),
+    ("source", toJson e.source),
+    ("grade", toJson e.grade.keyword),
+    ("detail", toJson e.detail),
+    ("axioms", toJson e.axioms),
+    ("unusedExplicitBinders", toJson (e.signals.unusedExplicitBinders.map (·.toString))),
+    ("syntacticallyVacuous", toJson e.signals.syntacticallyVacuous),
+    ("cheaplyProvable", match e.signals.cheaplyProvable with
+      | some t => toJson t
+      | none => Json.null)]
+
+/-- `#headline_scopes_json` prints every visible `headline_scope` line, with its computed
+signals, as one JSON array, for a report to read. -/
+elab "#headline_scopes_json" : command => do
+  let entries := allEntries (← getEnv)
+  logInfo (Json.arr (entries.map Entry.toReportJson)).pretty
+
+/-- `#headline_scope_flags` lists only the visible lines that have a statement-shape signal,
+one per line. Pinned under `#guard_msgs`, it makes a headline gaining or losing a signal a
+build change. -/
+elab "#headline_scope_flags" : command => do
+  let entries := (allEntries (← getEnv)).filter (·.signals.any)
+  let lines := entries.toList.map fun e =>
+    m!"{e.declName} ({e.grade.keyword}): {e.signals.render}"
   logInfo (MessageData.joinSep lines "\n")
 
 /-- `assert_headline_scope_count n` fails unless exactly `n` `headline_scope` lines are visible.

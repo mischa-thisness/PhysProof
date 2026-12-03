@@ -129,7 +129,11 @@ really needed:
 2. Grade in two passes: one reviewer reads the statement, unfolds its
    definitions and proposes a grade; a second, independent reviewer tries to
    refute it in either direction. Where they disagree, keep the grade that
-   claims less. Record who graded and when in the ledger.
+   claims less. Record who graded and when in the ledger. Run
+   `#probe_degenerate` on the declaration first: the build refuses `whole`,
+   `more_general` and `clauses` for a statement a cheap tactic proves, and
+   the pinned `#headline_scope_flags` list in the ledger must be updated when
+   a line gains or loses a signal.
 3. Update `assert_headline_scope_count`, the "Main results" table in the
    ledger docstring and the scope table in `README.md`.
 

@@ -7,7 +7,7 @@ blocks:
 blockedBy: headline_scope_command
 desc: One ledger line for each of the 26 headline theorems listed in docs/pillar-criteria.json. Each line names the source result the theorem's name points at, gives a reviewed grade for how much of that result the Lean statement states, and pins the exact set of non-standard axioms the proof rests on. The build checks the axiom sets; the grades are a two-pass agent review dated 2026-11-12 and no human has reviewed them.
 relevance: A kernel check proves the Lean statement and never checks that the statement is what its name says. PhysProof's two-pass review of Axiom Math's Stacks formalization (Validation/StacksLabelFidelityTest.lean) measured that gap in another AI-written library. This file applies the same reading to PhysProof's own headline theorems and writes the result where the build can hold it: 17 of the 26 rest only on Lean's three standard axioms, 9 rest on project axioms, and no headline is graded as stating the whole of its named source result.
-diffRationale: Pure tracking. 26 headline_scope lines, three negative controls that must fail, one count pin. No declarations, no axioms, no sorry.
+diffRationale: Pure tracking. 26 headline_scope lines, four negative controls that must fail, one count pin, one pinned list of computed statement-shape signals. No declarations, no axioms, no sorry.
 ref: docs/pillar-criteria.json (headline_theorems); PhysProof/Util/HeadlineScope.lean; META/claude-headline-scope-2026-11-12 (both review passes, footprint probe, checker report); META/claude-project/stacks-axiommath-review-2026-11-07.md (option A2)
 links:
   - Review evidence for every grade | META/claude-headline-scope-2026-11-12/README.md | doc
@@ -118,7 +118,8 @@ in `docs/pillar-criteria.json`.
 
 ## Main definitions
 
-None. The file holds 26 `headline_scope` lines, three negative controls and one count pin.
+None. The file holds 26 `headline_scope` lines, four negative controls, one count pin and a
+pinned list of the computed statement-shape signals.
 
 ## Main results
 
@@ -144,8 +145,15 @@ What the build checks on every build:
 * Each `axioms` list equals the kernel's own closure exactly, so a headline cannot gain or
   lose an axiom without its line changing.
 * No line is graded `whole` or `more_general` unless its list is empty.
-* The three lines under `#guard_msgs` at the end fail with the messages shown, which keeps
-  the checks themselves from rotting. The count is pinned at 26.
+* No line is graded `whole`, `more_general` or `clauses` when its conclusion is syntactically
+  vacuous or a cheap tactic portfolio (`#probe_degenerate`) proves its statement without its
+  own proof.
+* The four control lines under `#guard_msgs` fail with the messages shown, which keeps the
+  checks themselves from rotting. The count is pinned at 26.
+* The computed signals (unused explicit binders, syntactic vacuity, a cheap tactic that
+  closes the statement) are pinned under `#headline_scope_flags`. Five lines carry one, all
+  graded `toy_model`: three statements a cheap tactic proves (`grind` or `trivial`) and two
+  with an unused explicit binder (`_G`, `_os`).
 
 Upstream (see MIRROR.md), `scripts/headline-scope-check.py` checks two more things, in report
 form with nothing gating on it: the lines cover the headline list in `docs/pillar-criteria.json`
@@ -179,6 +187,10 @@ grades.** Both passes, with file and line evidence for every line, are in
 
 * **Nothing checks that a grade is right.** An empty axiom list measures the proof, not
   the statement: twelve of the seventeen kernel-pure headlines here are graded `toy_model`.
+  The computed signals check a grade from below only: they refuse a content-claiming grade
+  for a statement a cheap tactic proves, and they say nothing about a statement they do not
+  flag. `yang_mills_continuum_limit_unconditional` is flagged for its unused `_G` but not by
+  the probe, because its predicate is a definition the portfolio does not unfold.
 * **One grade covers two different things.** `toy_model` here covers a substantive,
   kernel-pure result about a stand-in object (`it_from_bit`, a verified program on lists
   of naturals) and also a statement that is true for trivial reasons or restates its own
@@ -454,6 +466,18 @@ headline_scope PhysProof.stones_theorem_unconditional
   (grade := clauses "control") (axioms := ["PhysProof.compact_simple_classification"])
 
 /--
+error: headline_scope failed: 'PhysProof.anomaly_cancels_su5' is graded 'clauses', which claims
+content of the source result, but `trivial` proves its statement without its own proof
+(#probe_degenerate). Grade it 'toy_model' and name what it is about.
+-/
+#guard_msgs (whitespace := lax) in
+headline_scope PhysProof.anomaly_cancels_su5
+  (pillar := "gup")
+  (source := "Control: a content-claiming grade on a statement a cheap tactic proves.")
+  (grade := clauses "control")
+  (axioms := [])
+
+/--
 error: headline_scope failed: 'PhysProof.yang_mills_existence_and_mass_gap_unconditional' is
 graded 'whole', which claims the full source result, but its proof rests on
 ["PhysProof.compact_simple_classification",
@@ -471,3 +495,19 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
   ])
 
 assert_headline_scope_count 26
+
+/-! ## Computed statement-shape signals
+
+The lines whose statement `headline_scope` flags, with the signal it computed. Pinned so that a
+headline gaining or losing a signal changes this file. All five are graded `toy_model`; the two
+unused binders are the ones the 2026-11-12 review recorded by hand in the detail strings. -/
+
+/--
+info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
+PhysProof.Constructive.yang_mills_continuum_limit_unconditional (toy_model): unused _G
+PhysProof.OS_reconstruction_unconditional (toy_model): unused _os
+PhysProof.anomaly_cancels_su5 (toy_model): closed by `trivial`
+PhysProof.gravitational_anomaly_cancels (toy_model): closed by `grind`
+-/
+#guard_msgs (whitespace := lax) in
+#headline_scope_flags

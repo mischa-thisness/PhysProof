@@ -173,7 +173,11 @@ What the build checks:
 * In-file gates fail the build of their module: `assert_no_sorry` and
   `assert_pure_kernel` pin individual declarations, `assert_not_axiom` and
   similar commands rule out named axioms, and each `headline_scope` line
-  compares its axiom list with the kernel's closure.
+  compares its axiom list with the kernel's closure. `headline_scope` also
+  computes statement-shape signals (unused explicit binders, syntactic
+  vacuity, and whether a cheap tactic portfolio proves the statement on its
+  own) and refuses `whole`, `more_general` and `clauses` for a statement the
+  portfolio proves.
 * The root `PhysProof.lean` runs the whole-library gates, which only mean
   something when every module is in scope: `assert_axiom_retired` (a retired
   axiom has not come back), the axiom-carrier confinement checks, the
@@ -189,8 +193,9 @@ What the build checks:
 What it does not check:
 
 * That a statement says what its name or docstring says. The headline scope
-  ledger and the degenerate-statement register record agent reviews of this;
-  no tool checks them.
+  ledger and the degenerate-statement register record agent reviews of this.
+  The computed signals above catch some degenerate statements; an unflagged
+  statement is not thereby shown to have content.
 * That an axiom is true. Several axioms have been found inconsistent and
   retired in the past; the axiom registers record why each remaining one is
   there.
@@ -210,7 +215,11 @@ that imports the whole library.
 | `assert_no_sorry foo` | fails if `foo` depends on `sorry` (from Mathlib) |
 | `assert_not_axiom foo uses ax` | fails if the proof of `foo` uses axiom `ax` |
 | `headline_scope foo (pillar := ...) (source := ...) (grade := ...) (axioms := [...])` | records a headline's scope and checks its axiom list |
-| `#headline_scopes` | lists every `headline_scope` line in scope |
+| `#headline_scopes` | lists every `headline_scope` line in scope, with its computed signals |
+| `#headline_scopes_json` | the same lines as one JSON array, for reports |
+| `#headline_scope_flags` | lists only the lines with a computed statement-shape signal |
+| `#probe_degenerate foo` | reports whether a cheap tactic proves `foo`'s statement on its own, and its unused explicit binders |
+| `assert_not_degenerate foo` | fails if a cheap tactic proves `foo`'s statement on its own |
 | `assert_headline_scope_count n` | fails unless exactly `n` lines are in scope |
 | `#axiom_carriers ax` | lists the declarations whose proofs use axiom `ax` |
 | `#axiom_carrier_census` | counts carriers for every project axiom |

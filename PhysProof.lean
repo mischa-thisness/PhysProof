@@ -13,6 +13,7 @@ import PhysProof.Util.AxiomCarriers
 import PhysProof.Util.SorryCarriers
 import PhysProof.Util.PhysTagAttribute
 import PhysProof.Util.HeadlineScope
+import PhysProof.Util.ProbeDegenerate
 
 -- Reviewed concrete constructions, session1020
 import PhysProof.Algebra.LieGroup.EuclideanSpinIsometricEmbedding
