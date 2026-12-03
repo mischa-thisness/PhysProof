@@ -90,9 +90,10 @@ Catches declarations with vacuous conclusions:
 Matches the patterns detected by `scripts/detect-vacuous.py`.
 
 ## `sorryInDef` (disabled — opt-in via `#lint- only sorryInDef`)
-Catches `sorry` in definition bodies (`def`, not `theorem`). A sorry in a
-def value creates silent axiom contagion: downstream code inherits an invisible
-sorry dependency. Matches the patterns detected by `scripts/axiom-contagion.py`.
+Catches definitions (`def`, not `theorem`) whose value rests on `sorry`, either in
+the body or through any sorried theorem or definition it uses transitively. A sorry
+under a def value creates silent axiom contagion: downstream code inherits an
+invisible sorry dependency. Matches the patterns detected by `scripts/axiom-contagion.py`.
 
 ## `barePropField` (disabled — opt-in via `#lint- only barePropField`)
 Catches structure fields whose raw type is the bare `Prop` sort
@@ -257,40 +258,74 @@ Use `@[nolint vacuousDecl]` to suppress for known exceptions. -/
   errorsFound := "VACUOUS DECLARATIONS FOUND. These declarations have conclusions \
     with no mathematical content."
 
-/-- True when `c` is an elaborator-abstracted auxiliary proof constant
-(`..._proof_k` or `...proof_k`, after unwrapping `_private` mangling). -/
-private def isAuxProofConst (c : Name) : Bool :=
-  match Lean.privateToUserName c with
-  | .str _ s => s.startsWith "_proof_" || s.startsWith "proof_"
-  | _ => false
+/-- Package roots whose modules can contain `sorry`: this project and the vendored
+Lean-QuantumInfo closure. Mathlib, Batteries and core cannot import these modules, so
+no constant outside them can reach a `sorry` declared here, and the traversal below
+does not descend into them. A constant with no module index belongs to the file being
+elaborated and is always traversed. -/
+private def sorrySourceRoots : List Name := [`PhysProof, `ClassicalInfo, `QuantumInfo]
 
-/-- Check whether `e` directly contains `sorryAx` or references an elaborator-abstracted
-auxiliary proof constant in `env` whose type or value (including nested auxiliary proofs)
-contains `sorryAx`. User-declared theorems are not traversed because open theorem proofs
-are already visible to the project scanner. -/
-private partial def exprOrAuxProofsHaveSorry (env : Environment) (e : Expr)
-    (visited : Std.HashSet Name := {}) : Bool :=
-  if e.hasSorry then
-    true
-  else
-    e.getUsedConstants.any fun c =>
-      if isAuxProofConst c && !visited.contains c then
-        match env.find? c with
-        | some ci =>
-          ci.type.hasSorry ||
-          (match ci.value? (allowOpaque := true) with
-           | some v => exprOrAuxProofsHaveSorry env v (visited.insert c)
-           | none => false)
-        | none => false
+/-- Is `c` declared in a module that can carry `sorry` (see `sorrySourceRoots`)? -/
+private def isSorrySourceConst (env : Environment) (c : Name) : Bool :=
+  match env.getModuleIdxFor? c with
+  | some idx =>
+    match env.header.moduleNames[idx.toNat]? with
+    | some m => sorrySourceRoots.contains m.getRoot
+    | none => true
+  | none => true
+
+/-- Does constant `c` reach `sorryAx` through its type or value, following every
+constant it uses (definitions, user theorems and auxiliary proofs alike) that is
+declared in a `sorrySourceRoots` module? Memoised in the state; a constant being
+visited counts as sorry-free while its own traversal is in progress, which only
+matters for self-reference and cannot hide a `sorry` that the rest of the traversal
+reaches. -/
+private partial def constReachesSorry (env : Environment) (c : Name) :
+    StateM (Std.HashMap Name Bool) Bool := do
+  if let some b := (← get)[c]? then return b
+  modify (·.insert c false)
+  let r ← match env.find? c with
+    | none => pure false
+    | some ci =>
+      let v? := ci.value? (allowOpaque := true)
+      if ci.type.hasSorry || (v?.map (·.hasSorry)).getD false then
+        pure true
       else
-        false
+        let used := ci.type.getUsedConstants ++ ((v?.map (·.getUsedConstants)).getD #[])
+        used.anyM fun d =>
+          if isSorrySourceConst env d then constReachesSorry env d else pure false
+  modify (·.insert c r)
+  return r
 
-/-- Check if a definition body contains `sorry`.
+/-- Does `e` contain `sorryAx`, directly or through the transitive closure of the
+project constants it uses? Unlike `Lean.collectAxioms` this stops at Mathlib and core,
+which cannot reach project code, so it costs one traversal of the project part of the
+closure. Measured on the root environment (2026-12-02): the whole `sorryInDef` pass
+over 10 753 project definitions takes about 30 s. -/
+public def exprReachesSorry (env : Environment) (e : Expr) : Bool :=
+  e.hasSorry ||
+    Id.run ((e.getUsedConstants.anyM fun d =>
+      if isSorrySourceConst env d then constReachesSorry env d else pure false).run' {})
+
+/-- Does the declaration `n` reach `sorryAx` (see `exprReachesSorry`)? Shared with the
+root gate `assert_sorry_def_carriers_confined` (`PhysProof/Util/SorryCarriers.lean`). -/
+public def constReachesSorryAx (env : Environment) (n : Name) : Bool :=
+  Id.run ((constReachesSorry env n).run' {})
+
+/-- Check if a definition's value rests on `sorry`.
 
 Only flags `def`/`abbrev` (ConstantInfo.defnInfo) — not theorems. A `sorry` in a
-theorem proof is honest (visible to sorry-counting), but a `sorry` in a definition
-body creates silent axiom contagion: downstream code using the value inherits an
-invisible sorry dependency. -/
+theorem proof is honest (visible to sorry-counting), but a `sorry` under a definition
+creates silent axiom contagion: downstream code using the value inherits an
+invisible sorry dependency.
+
+**2026-12 (audit SEC-2).** This used to scan only the definition's own body and its
+auxiliary `_proof_` constants, so a definition built from a sorried *theorem* passed:
+`parallelTransport` is `(horizontalLift_exists_unconditional …).choose.lift 1`, and it,
+`holonomy` and `holonomyGroup` all carried `sorryAx` while the root `#lint` reported
+nothing. The check now follows the whole project-side closure (`exprReachesSorry`),
+the same question `#print axioms` answers, so a sorried theorem used for data is
+caught however many definitions sit in between. -/
 private def checkSorryInDef (declName : Name) : MetaM (Option MessageData) := do
   unless isPhysProofDecl declName do return none
   if ← Batteries.Tactic.Lint.isAutoDecl declName then return none
@@ -298,7 +333,7 @@ private def checkSorryInDef (declName : Name) : MetaM (Option MessageData) := do
   let info ← getConstInfo declName
   match info with
   | .defnInfo val =>
-    if exprOrAuxProofsHaveSorry env val.value then
+    if exprReachesSorry env val.type || exprReachesSorry env val.value then
       -- SORRY STATUS: N/A (occurrences of the word `sorry` in the
       --   diagnostic string below are error-message text, not `sorry`
       --   tokens. The audit regex matches the word inside string
@@ -306,10 +341,10 @@ private def checkSorryInDef (declName : Name) : MetaM (Option MessageData) := do
       -- DIFFICULTY: trivial (false positive)
       -- STRATEGY: no proof needed
       -- REFERENCE: `scripts/sorry-doc-audit.py` regex false positive
-      return some m!"definition body contains `sorry` — this creates silent \
-        axiom contagion. Downstream code inheriting this value gets an \
-        invisible sorry dependency. Consider using `axiom` or `opaque` instead, \
-        or add `@[nolint sorryInDef]` if this is a known placeholder."
+      return some m!"definition rests on `sorry` (in its body, or through a sorried \
+        theorem or definition it uses) — this creates silent axiom contagion. \
+        Downstream code inheriting this value gets an invisible sorry dependency. \
+        Consider using `axiom` or `opaque` instead, or add `@[nolint sorryInDef]` if this is a known placeholder."
     return none
   | _ => return none
 
@@ -324,8 +359,13 @@ This is the #1 source of "false-done" entries in the sorry-db: a theorem
 that typechecks and has no `sorry` in its proof, but depends on a sorry'd
 definition upstream.
 
+Since 2026-12 the check follows the transitive closure, so a definition that
+uses a sorried theorem is flagged too (see `checkSorryInDef`).
+
 Use `@[nolint sorryInDef]` to suppress for known cases (e.g., placeholder
-definitions awaiting upstream infrastructure). -/
+definitions awaiting upstream infrastructure). The root gate
+`assert_sorry_def_carriers_confined` pins the full set of carriers, suppressed or
+not, so a suppression cannot hide a new one. -/
 @[env_linter] public def sorryInDef : Batteries.Tactic.Lint.Linter where
   test := checkSorryInDef
   noErrorsFound := "No sorry'd definitions found in PhysProof."
@@ -335,8 +375,8 @@ definitions awaiting upstream infrastructure). -/
     -- DIFFICULTY: trivial (false positive)
     -- STRATEGY: no proof needed
     -- REFERENCE: `scripts/sorry-doc-audit.py` regex false positive
-  errorsFound := "SORRY IN DEFINITIONS FOUND. These definitions have sorry in \
-    their bodies, causing silent axiom contagion downstream."
+  errorsFound := "SORRY IN DEFINITIONS FOUND. These definitions rest on sorry, in \
+    their bodies or through what they use, causing silent axiom contagion downstream."
     -- SORRY STATUS: N/A (the word `sorry` in the string literal above
     --   is diagnostic text, not a `sorry` proof term.)
     -- DIFFICULTY: trivial (false positive)

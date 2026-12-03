@@ -10,6 +10,7 @@ import PhysProof.Util.AssertNotVacuous
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.AxiomCooccurrence
 import PhysProof.Util.AxiomCarriers
+import PhysProof.Util.SorryCarriers
 import PhysProof.Util.PhysTagAttribute
 import PhysProof.Util.HeadlineScope
 
@@ -1338,8 +1339,33 @@ import PhysProof.Physics.Gravity.SchwarzschildPPN
 -- pinned is gone. This is its designed end state, announced in its own comment
 -- above ("When the axioms are repaired, this line fails and must be deleted —
 -- that failure is the intended notification"). The two former carriers,
--- parallelTransport_const_loop and holonomyGroup_one_mem, are no longer vacuous:
--- they now rest on an honest open sorry instead of a derivation from False.
+-- parallelTransport_const_loop and holonomyGroup_one_mem, no longer rest on an
+-- axiom pair from which False is derivable.
+--
+-- CORRECTION (2026-12, audit SEC-2/COR-1): they are STILL VACUOUS. The two open
+-- sorrys they now rest on, `horizontalLift_exists_unconditional` and
+-- `horizontalLift_unique` (Connection.lean), are the deleted axioms re-entered
+-- with unchanged generality, and `HorizontalLiftChoice.live_pair_unsat` proves
+-- without sorry that the two statements cannot both hold. A declaration using
+-- both proves nothing, exactly as before s840. Neither marker can be closed as
+-- typed; the repair is a joint restatement (owner decision
+-- `s920-horizontal-lift-restatement`), not proof effort.
+--
+-- Until then the two gates below pin the damage two-sidedly, by constant
+-- dependency rather than axiom closure (every sorry contributes the same
+-- `sorryAx`, so collectAxioms cannot tell the pair apart):
+-- * the declarations that use BOTH markers are exactly the two above;
+-- * the project definitions whose value rests on sorryAx are exactly the
+--   transport/holonomy data built from the existence marker. The `sorryInDef`
+--   linter flags the same three; their `@[nolint sorryInDef]` is backed by
+--   this list, so a new carrier still fails the build.
+-- When the restatement lands, these lines fail and must be updated; that
+-- failure is the intended notification.
+assert_const_cooccurrence_confined PhysProof.horizontalLift_exists_unconditional
+  PhysProof.horizontalLift_unique to
+  PhysProof.parallelTransport_const_loop PhysProof.holonomyGroup_one_mem
+assert_sorry_def_carriers_confined to
+  PhysProof.parallelTransport PhysProof.holonomy PhysProof.holonomyGroup
 
 -- ============================================================
 -- RETIRED s906 (road-001 U6): the confinement gate for

@@ -1674,6 +1674,13 @@ theorem horizontalLift_unique
     lands the ODE existence theory, every value of this definition
     carries `sorryAx` in its kernel closure — visible debt, not a silent
     axiom. -/
+-- `sorryInDef` now follows the transitive closure (audit SEC-2, 2026-12), so it sees the
+-- `sorryAx` this definition takes from `horizontalLift_exists_unconditional`. The
+-- suppression keeps that known carrier out of the root `#lint`; it does not hide it:
+-- `assert_sorry_def_carriers_confined` in `PhysProof.lean` pins the exact set of sorried
+-- definitions, and the doc comment above discloses the debt. Removing it needs the
+-- restatement `s920-horizontal-lift-restatement`.
+@[nolint sorryInDef]
 noncomputable def parallelTransport
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     {P M : Type*} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
@@ -1727,7 +1734,12 @@ theorem parallelTransport_same_fiber
     The definition uses `parallelTransport` and `fiber_is_torsor`:
     1. p' = parallelTransport(ω, γ, p) lies in the fiber over γ(1) = γ(0)
     2. Since p and p' are in the same fiber, ∃! g, g • p = p'
-    3. We return that unique g -/
+    3. We return that unique g
+
+    Rests on `sorryAx` through `parallelTransport`. -/
+-- Known `sorryInDef` carrier through `parallelTransport`; pinned by
+-- `assert_sorry_def_carriers_confined` in `PhysProof.lean` (audit SEC-2).
+@[nolint sorryInDef]
 noncomputable def holonomy
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     {P M : Type*} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
@@ -1755,7 +1767,12 @@ theorem holonomy_spec
 /-- The holonomy group of a connection at a point p ∈ P.
     This is the set of all group elements obtained by parallel-transporting
     around closed loops based at π(p). The holonomy group is a subgroup
-    of G; its Lie algebra equals the curvature Lie algebra (Ambrose-Singer). -/
+    of G; its Lie algebra equals the curvature Lie algebra (Ambrose-Singer).
+
+    Rests on `sorryAx` through `holonomy` and `parallelTransport`. -/
+-- Known `sorryInDef` carrier through `holonomy`; pinned by
+-- `assert_sorry_def_carriers_confined` in `PhysProof.lean` (audit SEC-2).
+@[nolint sorryInDef]
 def holonomyGroup
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     {P M : Type*} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
@@ -1832,13 +1849,16 @@ theorem parallelTransport_const_loop
 
 /-- The identity element is always in the holonomy group (from the constant loop).
 
-    **⚠ VACUOUS AS OF SESSION 788 — this theorem currently proves nothing.** It consumes
-    `parallelTransport_const_loop`, and so inherits that theorem's dependence on the
-    jointly-inconsistent axiom pair `horizontalLift_ode_existence` /
-    `horizontalLift_ode_uniqueness`. See the warning on `parallelTransport_const_loop`
-    directly above, `BundleHorizontalLift.lean` § S5e, and the whole-project guard in
-    `PhysProof.lean`. The statement is true mathematics; the proof is not currently
-    evidence for it.
+    **⚠ VACUOUS — this theorem currently proves nothing.** It consumes
+    `parallelTransport_const_loop`, and so rests on both `horizontalLift_exists_unconditional`
+    and `horizontalLift_unique`, two sorried statements that cannot both hold
+    (`HorizontalLiftChoice.live_pair_unsat`). From s788 to s839 it rested in the same way
+    on the jointly inconsistent axiom pair `horizontalLift_ode_existence` /
+    `horizontalLift_ode_uniqueness` (`BundleHorizontalLift.lean` § S5e), deleted in s840.
+    See the warning on `parallelTransport_const_loop` directly above; the root gate
+    `assert_const_cooccurrence_confined` in `PhysProof.lean` pins it as one of exactly two
+    such carriers. The textbook statement is true mathematics; this proof is not evidence
+    for it.
 
     For any connection ω and point p, the constant loop γ(t) = π(p) has trivial
     holonomy: parallel transport along a constant loop returns to the starting point,
@@ -1909,11 +1929,12 @@ assert_no_sorry ConnectionForm.connectionForm_apply_zero
 assert_no_sorry ConnectionForm.horizontalLift_zero
 assert_no_sorry ConnectionForm.horizontalSpace_equivariant
 assert_no_sorry ConnectionForm.horizontalLift_equivariant
--- ⚠ The next two are sorry-free and VACUOUS (s788): they reach BOTH members of the
--- jointly-inconsistent ODE axiom pair, so `assert_no_sorry` passing says nothing about
--- them. This is precisely the gap `assert_no_sorry` cannot see — it checks for `sorryAx`,
--- not for a contradictory axiom set. The whole-project guard in `PhysProof.lean` is what
--- pins them. See BundleHorizontalLift.lean § S5e.
+-- ⚠ The next two are VACUOUS. From s788 to s839 they were sorry-free and reached BOTH
+-- members of the jointly-inconsistent ODE axiom pair (BundleHorizontalLift.lean § S5e).
+-- Since s840 they reach BOTH sorried markers `horizontalLift_exists_unconditional` and
+-- `horizontalLift_unique`, which are jointly unsatisfiable
+-- (`HorizontalLiftChoice.live_pair_unsat`), so they still prove nothing. The root gate
+-- `assert_const_cooccurrence_confined` in `PhysProof.lean` pins them (audit SEC-2).
 -- assert_no_sorry holonomyGroup_one_mem  -- proved: depends on parallelTransport_const_loop
 -- assert_no_sorry parallelTransport_const_loop  -- proved via horizontalLift_unique + const path
 end PhysProof
