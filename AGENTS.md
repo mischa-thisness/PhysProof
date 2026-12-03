@@ -72,7 +72,9 @@ statement or grade vocabulary, removing a `DO NOT DISCHARGE` admission,
 adding or retiring an axiom, or anything a Lean comment marks as proposed
 rather than taken (often with a `prop-YYYY-MM-DD-NNN` id). Do not make
 these unilaterally. Describe the proposed change and leave the code as it
-is.
+is. `docs/decisions/README.md` gives each cited id its status; only
+`approved` (and `done`) decisions may be acted on, and a newly cited id
+needs a row there (`make decisions-check`).
 
 ## Repository hygiene
 

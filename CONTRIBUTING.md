@@ -33,6 +33,7 @@ just repackage a hypothesis, and does a small counterexample (`decide`,
 
 ```sh
 make orphan-check                     # every module is imported from PhysProof.lean
+make decisions-check                  # every prop-* id cited in Lean is registered
 make tools-test                       # self-tests of the scripts in scripts/
 lake build PhysProof.Some.Module      # while iterating: the module you changed
 lake build                            # before a pull request: everything, with the root gates
@@ -131,6 +132,16 @@ really needed:
    claims less. Record who graded and when in the ledger.
 3. Update `assert_headline_scope_count`, the "Main results" table in the
    ledger docstring and the scope table in `README.md`.
+
+### Cite or carry out an owner decision
+
+Lean comments cite owner decisions as `prop-YYYY-MM-DD-NNN`. Each id has a
+row in [`docs/decisions/README.md`](docs/decisions/README.md) with its
+status. Add a row when you cite a new id, change the status in the same
+commit as the code that carries a decision out, and remove the row when the
+last citation goes. `make decisions-check` enforces the first and last of
+these. Do not act on an `open`, `expired` or `unrecorded` decision without
+the owner.
 
 ## Conventions
 

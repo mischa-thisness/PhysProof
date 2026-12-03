@@ -1,7 +1,7 @@
 # Build and soundness gates.
 #
 #   build          `make orphan-check` (every module under PhysProof/ is
-#                  imported from the root), then `lake build` of the default
+#                  imported from the root) and `make decisions-check`, then `lake build` of the default
 #                  target: every PhysProof module (lakefile globs) and the
 #                  root PhysProof.lean that imports them. The whole-environment
 #                  gates (assert_axiom_retired, assert_pure_kernel, the axiom
@@ -56,9 +56,10 @@ jobs:
           persist-credentials: false
 
       # Fast static checks before the long build: every module must be
-      # imported from the root, where the whole-library gates run.
-      - name: Check root import coverage
-        run: make orphan-check tools-test
+      # imported from the root, where the whole-library gates run, and every
+      # decision id cited in Lean must be in docs/decisions/README.md.
+      - name: Check root import coverage and the decision register
+        run: make orphan-check decisions-check tools-test
 
       - name: Install elan and the toolchain from lean-toolchain
         uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0

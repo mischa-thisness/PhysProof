@@ -156,7 +156,8 @@ lake build 2>&1 | grep "declaration uses .sorry."
 | `PhysProof/Mathlib/` | Local additions and backports of Mathlib material |
 | `PhysProof/Interactive/` | The guided tour |
 | `vendor/lean-quantuminfo/` | Vendored subset of Timeroot/Lean-QuantumInfo (MIT) |
-| `scripts/` | Orphan check, kernel replay, mirror check |
+| `scripts/` | Orphan check, kernel replay, mirror check, decision-register check |
+| `docs/decisions/` | Register of the `prop-*` owner-decision ids cited in Lean comments |
 
 ## Trust model
 
@@ -221,8 +222,9 @@ for `python3`):
 | `make cache` | `lake exe cache get` |
 | `make build` | `lake build` |
 | `make orphan-check` | `python3 scripts/check-orphans.py` |
-| `make tools-test` | `python3 scripts/check-orphans.py --self-test` |
-| `make check` | orphan check, script self-tests, then `lake build` |
+| `make decisions-check` | `python3 scripts/check-decisions.py` |
+| `make tools-test` | `--self-test` of `check-orphans.py` and `check-decisions.py` |
+| `make check` | orphan and decision checks, script self-tests, then `lake build` |
 | `make kernel-replay` | `bash scripts/kernel-replay.sh` |
 | `make mirror-check UPSTREAM=<clone>` | `bash scripts/check-mirror.sh <clone>` (see `MIRROR.md`) |
 
@@ -242,8 +244,8 @@ bash scripts/kernel-replay.sh PhysProof.Util   # one subtree
 
 ## Continuous integration
 
-`.github/workflows/build.yml` runs the orphan check, the script
-self-tests, `lake exe cache get` and the full `lake build` on every
+`.github/workflows/build.yml` runs the orphan and decision checks,
+the script self-tests, `lake exe cache get` and the full `lake build` on every
 pull request, on pushes to `main`, weekly and on manual dispatch, caching
 `.lake/build` between runs. The build log is kept as the `lake-build-log`
 artifact. On pushes to `main`, weekly and on dispatch it also runs the
