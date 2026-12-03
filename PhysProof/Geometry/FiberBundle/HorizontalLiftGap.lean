@@ -78,7 +78,7 @@ own note names and what the retirement plan schedules.
 
 `canonicalForm` fills `LieAlgValued1Form`'s `smooth` field with the
 project's disclosed placeholder axiom `LieAlgValued1FormIsSmooth.placeholder`
-(the structure's own default). Every declaration below that mentions a
+(named at the site; the structure field has no default since the 2026-12 audit). Every declaration below that mentions a
 connection form therefore carries that axiom, and is guarded with
 `assert_no_sorry` rather than `assert_pure_kernel`. The two declarations
 that do not mention one are pure-kernel and are guarded as such.
@@ -122,6 +122,7 @@ def canonicalForm (G : Type*) [Group G] [TopologicalSpace G]
     LieAlgValued1Form G P where
   apply := fun _ v => ⟨v.coords⟩
   linear_in_coords := fun _ _ _ => rfl
+  smooth := LieAlgValued1FormIsSmooth.placeholder _
 
 /-- **The first GROUND witness of `ConnectionForm` in the tree**, measured
 rather than asserted. The s845 witness census does not flag `ConnectionForm`

@@ -229,10 +229,12 @@ structure WickRotation {FieldIndex : Type*} [DecidableEq FieldIndex] [Fintype Fi
       is identified with the analytic continuation of the Wightman 2-point
       function. This is the defining property of Wick rotation for the
       two-point function. Encoded by the opaque placeholder Prop
-      `WickTwoPointCompatible` and discharged by the named axiom
-      `WickTwoPointCompatible.placeholder`. -/
-  twoPointCompatible : WickTwoPointCompatible wightman os :=
-    WickTwoPointCompatible.placeholder wightman os
+      `WickTwoPointCompatible`. No default (2026-12 audit): a construction
+      site supplies it, and a site that uses the axiom
+      `WickTwoPointCompatible.placeholder` names it. That axiom holds for
+      every pair of theories, so this field does not yet restrict which
+      pairs are Wick-rotation related. -/
+  twoPointCompatible : WickTwoPointCompatible wightman os
   -- SORRY STATUS: Full compatibility condition requires distributional calculus
   -- DIFFICULTY: Very hard
   -- STRATEGY: State as ∀ test functions f, S₂(f) = lim_{ε→0} W₂(f_ε)

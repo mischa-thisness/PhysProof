@@ -216,12 +216,13 @@ structure LieAlgValued1Form
       fun n => (apply p u).coords n + (apply p v).coords n
   /-- Smoothness of the 1-form.
       Encoded as the opaque placeholder Prop `LieAlgValued1FormIsSmooth`.
-      Proofs are furnished by the named axiom
-      `LieAlgValued1FormIsSmooth.placeholder`; replaced with a real
+      No default (2026-12 audit): a construction site supplies it, and a
+      site that uses the axiom `LieAlgValued1FormIsSmooth.placeholder`
+      names it. That axiom holds for every `apply`, so this field does not
+      yet restrict which forms qualify; it is replaced with a real
       smoothness proof when Mathlib's manifold infrastructure is wired
       into TangentData/LieAlgebraOf. -/
-  smooth : LieAlgValued1FormIsSmooth G P apply :=
-    LieAlgValued1FormIsSmooth.placeholder _
+  smooth : LieAlgValued1FormIsSmooth G P apply
 
 /-- The adjoint action Ad : G → Aut(𝔤) as a placeholder function.
 
