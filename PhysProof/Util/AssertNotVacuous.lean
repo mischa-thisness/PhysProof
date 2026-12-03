@@ -113,8 +113,12 @@ NOTE on scope (honest framing, s581): this catches the *syntactic* vacuity
 forms. It does **not** catch the harder semantic class — floor-witness
 satisfiability existentials like `∃ R E, 0 < R ∧ 0 < E ∧ ∃ ΔS, 0 ≤ ΔS ∧ ΔS ≤ 2RE`
 (closeable by `⟨1,1,…,0,…⟩`), or reflexivity that only appears *after* a
-hypothesis is substituted. Those need semantic reasoning and stay the job of
-`detect-conditional-form.py` / manual audit. -/
+hypothesis is substituted. Those need semantic reasoning. Since the 2026-12
+audit, `assert_not_degenerate` (PhysProof/Util/ProbeDegenerate.lean) is the
+semantic companion: it tries a heartbeat-capped tactic portfolio on the whole
+statement and fails when one closes it, and `headline_scope` records its result
+on every ledger line. A statement whose content is emptied by the definitions it
+names (a stub witness) still passes both commands. -/
 partial def isVacuous (e₀ : Expr) : MetaM Bool := do
   -- Reflexive check on the ELABORATED form *before* `whnf`: `whnf` unfolds the
   -- `LE.le` / `GE.ge` / `Dvd.dvd` / `HasSubset.Subset` class projections into
