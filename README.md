@@ -249,6 +249,12 @@ pull request, on pushes to `main`, weekly and on manual dispatch, caching
 artifact. On pushes to `main`, weekly and on dispatch it also runs the
 kernel replay above, split over four runners.
 
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for how to add a module, a theorem,
+a measurement or an axiom, and how to retire an axiom or regrade a headline.
+Coding agents follow [`AGENTS.md`](AGENTS.md).
+
 ## Licence
 
 PhysProof's own content is dedicated to the public domain under

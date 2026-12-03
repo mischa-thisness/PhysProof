@@ -55,8 +55,8 @@ for each:
 | `scripts/headline-scope-check.py` | Not ported: it needs upstream's `docs/pillar-criteria.json` and `.sorry-db`. The checks that run inside `HeadlineScopeLedger.lean` are unaffected. |
 | `scripts/axiom-closure-census.py` | Not ported. The root build's live-axiom inventory and axiom-carrier confinement gates check axiom use in-build. |
 | README | Written for this repository (`README.md`). |
-| CONTRIBUTING, AGENTS | To be written for this repository rather than copied: upstream's versions describe that repository's session and agent workflow. |
-| Every other `scripts/` file, `make` target, `META/`, `docs/`, `Papers/`, `data/`, `JOURNAL/`, `CLAUDE.md`, `.sorry-db` | Upstream only. |
+| CONTRIBUTING, AGENTS | Written for this repository (`CONTRIBUTING.md`, `AGENTS.md`) rather than copied: upstream's versions describe that repository's session and agent workflow. `CLAUDE.md` here only points at `AGENTS.md`. |
+| Every other `scripts/` file, `make` target, `META/`, `docs/`, `Papers/`, `data/`, `JOURNAL/`, upstream's `CLAUDE.md`, `.sorry-db` | Upstream only. |
 
 **Reading references.** A path or `make` target cited in a Lean comment that
 does not exist in this repository refers to upstream at the source commit,
