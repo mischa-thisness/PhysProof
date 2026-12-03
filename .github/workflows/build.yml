@@ -1,7 +1,9 @@
 # Build and soundness gates.
 #
-#   build          `lake build` of the default target: the root PhysProof.lean
-#                  with all 1,400+ modules it imports. The whole-environment
+#   build          `make orphan-check` (every module under PhysProof/ is
+#                  imported from the root), then `lake build` of the default
+#                  target: every PhysProof module (lakefile globs) and the
+#                  root PhysProof.lean that imports them. The whole-environment
 #                  gates (assert_axiom_retired, assert_pure_kernel, the axiom
 #                  carrier confinement, the live-axiom inventory and #lint)
 #                  are elaboration commands, so they run only here and fail
@@ -52,6 +54,11 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+
+      # Fast static checks before the long build: every module must be
+      # imported from the root, where the whole-library gates run.
+      - name: Check root import coverage
+        run: make orphan-check tools-test
 
       - name: Install elan and the toolchain from lean-toolchain
         uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0

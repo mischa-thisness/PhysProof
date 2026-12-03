@@ -35,12 +35,33 @@ bash scripts/kernel-replay.sh                  # every PhysProof module
 bash scripts/kernel-replay.sh PhysProof.Util   # one subtree
 ```
 
+## Checks
+
+`lake build` compiles every module under `PhysProof/` (the library globs
+them), but only modules imported from `PhysProof.lean` are seen by the root
+gates. The orphan check fails when a module is not imported from the root;
+add the import, or list a deliberate standalone module with a reason in
+`scripts/orphan-allowlist.txt`.
+
+The `Makefile` is the single entry point; each target wraps one command, so
+it also works without `make` (on Windows use `python` for `python3`):
+
+| `make` target | Command |
+| --- | --- |
+| `make cache` | `lake exe cache get` |
+| `make build` | `lake build` |
+| `make orphan-check` | `python3 scripts/check-orphans.py` |
+| `make tools-test` | `python3 scripts/check-orphans.py --self-test` |
+| `make check` | orphan check, script self-tests, then `lake build` |
+| `make kernel-replay` | `bash scripts/kernel-replay.sh` |
+| `make mirror-check UPSTREAM=<clone>` | `bash scripts/check-mirror.sh <clone>` (see `MIRROR.md`) |
+
 ## Continuous integration
 
-`.github/workflows/build.yml` runs `lake exe cache get` and the full
-`lake build` on every pull request, on pushes to `main`, weekly and on manual
-dispatch, caching `.lake/build` between runs. The build log is kept as the
-`lake-build-log` artifact. On pushes to `main`, weekly and on dispatch it also
+`.github/workflows/build.yml` runs the orphan check, the script self-tests,
+`lake exe cache get` and the full `lake build` on every pull request, on
+pushes to `main`, weekly and on manual dispatch, caching `.lake/build`
+between runs. The build log is kept as the `lake-build-log` artifact. On pushes to `main`, weekly and on dispatch it also
 runs the kernel replay above, split over four runners.
 
 ## Provenance

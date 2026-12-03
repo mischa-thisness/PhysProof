@@ -48,7 +48,7 @@ for each:
 
 | Upstream tool or file | Status here |
 |---|---|
-| `make orphan-check` (`scripts/check-orphans.sh`) | To be ported: a root import-coverage check run in CI, plus `globs` in `lakefile.toml` so an unimported module is still compiled. |
+| `make orphan-check` (`scripts/check-orphans.sh`) | Ported as `scripts/check-orphans.py`, run by `make orphan-check` and in CI. `lakefile.toml` also globs every `PhysProof.*` module, so an unimported module is still compiled. |
 | `make envcheck` (`scripts/envcheck.sh`, lean4checker) | Replaced by `scripts/kernel-replay.sh` (the toolchain's bundled `leanchecker`) and the `kernel-replay` CI job. |
 | `scripts/generate-validation-omnibus.py` (`make omnibus`, `make omnibus-check`) | Not ported: it also needs upstream's `data/experiment-benchmark.json` and writes a dashboard sidecar. `PhysProof/Validation/Omnibus.lean` is maintained by hand here; a completeness check written in Lean is planned to replace the generator's `--check`. |
 | `.sorry-db` and its guard generator | Not ported. The 131 blocks headed "Sorry regression guards (auto-generated from .sorry-db)" are ordinary `assert_no_sorry` commands that run on every build; they are now maintained by hand. A proof-kind register in Lean is planned to replace the database. |
@@ -64,4 +64,4 @@ for example
 `https://github.com/mischa-thisness/PhysProof-early/blob/3d9ccaa1b3f30fc81fe61a9668a90c382d47463e/docs/AXIOM-LEDGER.md`.
 Most of these references are historical notes ("session N found ...") and
 are not instructions for this repository. The commands that do work here are
-listed in `README.md`.
+listed in `README.md` and in the `Makefile`.

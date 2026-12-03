@@ -147,9 +147,11 @@ What the build checks on every build:
 * The three lines under `#guard_msgs` at the end fail with the messages shown, which keeps
   the checks themselves from rotting. The count is pinned at 26.
 
-`scripts/headline-scope-check.py` checks two more things, in report form with nothing gating
-on it: the lines cover the headline list in `docs/pillar-criteria.json` exactly, pillar by
-pillar, and no line graded `whole` has a `.sorry-db` proof kind that bars it.
+Upstream (see MIRROR.md), `scripts/headline-scope-check.py` checks two more things, in report
+form with nothing gating on it: the lines cover the headline list in `docs/pillar-criteria.json`
+exactly, pillar by pillar, and no line graded `whole` has a `.sorry-db` proof kind that bars it.
+Neither the script nor its inputs are part of this repository, so here only the build checks
+above run.
 
 ## Why this matters
 
