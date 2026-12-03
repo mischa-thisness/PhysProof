@@ -8,7 +8,7 @@ blockedBy: bf_turing_complete, bf_it_from_bit
 milestone: true
 desc: Spectral gap undecidability (Cubitt-Perez-Garcia-Wolf 2015)
 relevance: MILESTONE: The irony -- transistors exist because of a spectral gap, but computation cannot decide spectral gaps in general
-diffRationale: No sorry. spectral_gap_undecidable, spectral_gap_halting_reduction and gap_detector_correct_but_not_universal take as hypotheses a computable encode from Nat.Partrec.Code to LatticeHamiltonianDesc with (eval c 0).Dom ↔ ¬ hasSpectralGap. spectral_gap_undecidable derives ¬ ComputablePred hasSpectralGap from them through Mathlib's halting problem. spectral_gap_halting_reduction returns its hypotheses as an existential. The same encoding is also declared as three axioms (cubitt_perez_wolf_encoding, cubitt_perez_wolf_encoding_computable, cubitt_perez_wolf_encoding_halting), from which cubittPerezWolfEncodingProperty and spectral_gap_halting_reduction_unconditional are derived. Their halting ↔ gapless orientation is the mirror image of CPW Theorem 1 (halting ⇒ gapped; s803 note on cubitt_perez_wolf_encoding_halting). finite_lattice_gap_decidable (each fixed L) is proved pure-kernel (2026-10-19). The original paper is 146 pages. Encodable/Primcodable proved via ℚ×ℚ refactoring.
+diffRationale: No sorry. spectral_gap_undecidable, spectral_gap_halting_reduction and gap_detector_correct_but_not_universal take as hypotheses a computable encode from Nat.Partrec.Code to LatticeHamiltonianDesc with (eval c 0).Dom ↔ ¬ hasSpectralGap. spectral_gap_undecidable derives ¬ ComputablePred hasSpectralGap from them through Mathlib's halting problem. spectral_gap_halting_reduction returns its hypotheses as an existential. The same encoding is also declared as three axioms (cubitt_perez_wolf_encoding, cubitt_perez_wolf_encoding_computable, cubitt_perez_wolf_encoding_halting), from which cubittPerezWolfEncodingProperty and spectral_gap_halting_reduction_unconditional are derived. Their halting ↔ gapless orientation is the mirror image of CPW Theorem 1 (halting ⇒ gapped; s803 note on cubitt_perez_wolf_encoding_halting). The paper's orientation (halting ↔ gapped) is stated axiom-free as CubittPerezWolfTheorem1Property, and spectral_gap_undecidable_of_halting_iff_gapped derives undecidability from it; restating the axiom itself awaits an owner decision (prop-2026-08-09-001). finite_lattice_gap_decidable (each fixed L) is proved pure-kernel (2026-10-19). The original paper is 146 pages. Encodable/Primcodable proved via ℚ×ℚ refactoring.
 integrity: 0
 findings: 2
 contagion: 2
@@ -53,6 +53,8 @@ is algorithmically [undecidable](https://en.wikipedia.org/wiki/Undecidable_probl
   it is given; the hypothesis-free form `spectral_gap_halting_reduction_unconditional`
   rests on three axioms (`cubitt_perez_wolf_encoding`,
   `cubitt_perez_wolf_encoding_computable`, `cubitt_perez_wolf_encoding_halting`)
+* `PhysProof.spectral_gap_undecidable_of_halting_iff_gapped` -- the same conclusion from a
+  reduction in the orientation of CPW Theorem 1 (halting iff gapped)
 * `PhysProof.gap_detector_correct_but_not_universal` -- the BF gap detector
   correctly decides finite spectra, and, under the same reduction hypotheses, no
   computable function decides all lattice gaps
@@ -664,6 +666,82 @@ theorem spectral_gap_halting_reduction
   --   3. Prove the spectral gap ↔ halting correspondence
   -- REFERENCE: Cubitt, Perez-Garcia & Wolf, arXiv:1502.04573, Theorem 1
 
+/-! ### The reduction in the orientation of CPW Theorem 1 (2026-12)
+
+Everything above, and the axiom triple below, uses the mirror orientation
+`halts ↔ ¬ gapped`. CPW Theorem 1 says `halts ⇒ gapped` and
+`¬ halts ⇒ gapless`, i.e. `halts ↔ gapped` for `hasSpectralGap` (CPW
+Definition 1). The declarations in this block state the reduction that way, in
+hypothesis form and with no project axiom, so that restating the axiom
+(`prop-2026-08-09-001`, still undecided) is a swap of one hypothesis shape for
+another and loses no proved content:
+
+* `CubittPerezWolfTheorem1Property` is the existence claim in the paper's
+  orientation;
+* `spectral_gap_undecidable_of_halting_iff_gapped` derives undecidability of
+  `hasSpectralGap` from it, without the Boolean negation the mirror form needs;
+* `halting_iff_gapped_not_halting_iff_gapless` shows that one encoding cannot
+  satisfy both orientations, so the two are genuinely different claims about a
+  given construction, not a sign convention. -/
+
+/-- The Cubitt-Perez-Garcia-Wolf reduction in the orientation of their
+Theorem 1 (arXiv:1502.04573): a computable encoding of programs as
+lattice Hamiltonians such that the program halts on input 0 exactly when the
+Hamiltonian is gapped in the sense of `hasSpectralGap` (CPW Definition 1).
+
+Compare `CubittPerezWolfEncodingProperty`, which states the mirror image
+(`halts ↔ ¬ gapped`) and is what the current axiom triple delivers. Nothing in
+this file proves or assumes this property. -/
+def CubittPerezWolfTheorem1Property : Prop :=
+  ∃ (encode : Nat.Partrec.Code → LatticeHamiltonianDesc),
+    Computable encode ∧
+    ∀ (c : Nat.Partrec.Code),
+      (Nat.Partrec.Code.eval c 0).Dom ↔ (encode c).hasSpectralGap
+
+/-- **Spectral gap undecidability from a reduction in CPW's orientation.**
+Given a computable `encode` with halting on input 0 equivalent to
+`hasSpectralGap` (CPW Theorem 1, `halts ⇒ gapped`, `¬ halts ⇒ gapless`), no
+computable predicate decides `hasSpectralGap`. Same reduction to Mathlib's
+`ComputablePred.halting_problem` as `spectral_gap_undecidable`, with the
+decider used directly instead of negated. -/
+theorem spectral_gap_undecidable_of_halting_iff_gapped
+    (encode : Nat.Partrec.Code → LatticeHamiltonianDesc)
+    (h_comp : Computable encode)
+    (h_halting : ∀ (c : Nat.Partrec.Code),
+      (Nat.Partrec.Code.eval c 0).Dom ↔ (encode c).hasSpectralGap) :
+    ¬ ComputablePred (fun desc : LatticeHamiltonianDesc => desc.hasSpectralGap) := by
+  intro hgap
+  obtain ⟨f, hf, hp⟩ := ComputablePred.computable_iff.mp hgap
+  apply ComputablePred.halting_problem 0
+  refine ComputablePred.computable_iff.mpr ⟨fun c => f (encode c), hf.comp h_comp, ?_⟩
+  funext c
+  have hpc := congrFun hp (encode c)
+  apply propext
+  rw [h_halting c, hpc]
+
+/-- Undecidability of `hasSpectralGap` from any witness of
+`CubittPerezWolfTheorem1Property`. -/
+theorem CubittPerezWolfTheorem1Property.spectral_gap_undecidable
+    (h : CubittPerezWolfTheorem1Property) :
+    ¬ ComputablePred (fun desc : LatticeHamiltonianDesc => desc.hasSpectralGap) := by
+  obtain ⟨encode, hcomp, hhalt⟩ := h
+  exact spectral_gap_undecidable_of_halting_iff_gapped encode hcomp hhalt
+
+/-- No encoding satisfies both orientations of the halting correspondence:
+`halts ↔ gapped` (CPW Theorem 1) and `halts ↔ ¬ gapped` (the current
+`cubitt_perez_wolf_encoding_halting`) contradict each other at any single
+code. So the choice between them is a claim about the construction, not a
+convention. -/
+theorem halting_iff_gapped_not_halting_iff_gapless
+    (encode : Nat.Partrec.Code → LatticeHamiltonianDesc)
+    (h_gapped : ∀ (c : Nat.Partrec.Code),
+      (Nat.Partrec.Code.eval c 0).Dom ↔ (encode c).hasSpectralGap)
+    (h_gapless : ∀ (c : Nat.Partrec.Code),
+      (Nat.Partrec.Code.eval c 0).Dom ↔ ¬ (encode c).hasSpectralGap) :
+    False :=
+  iff_not_self ((h_gapped Nat.Partrec.Code.zero).symm.trans
+    (h_gapless Nat.Partrec.Code.zero))
+
 /-! ### Mathlib-debt axioms for the Cubitt-Perez-Garcia-Wolf encoding — session 250
 
 The unconditional halting-reduction theorem requires the full 146-page
@@ -814,6 +892,16 @@ axiom cubitt_perez_wolf_encoding_computable :
     single-file bound, so it is `prop-2026-08-09-001` rather than a unilateral
     edit. Carriers measured at 3 (`#axiom_carriers`, s803); the `ItFromBit`
     capstone is **not** among them.
+
+    **Prepared, still not repaired (2026-12).** The proposal lapsed without a
+    decision (`docs/decisions/README.md`), so this axiom keeps its statement.
+    What the flip needs is now in place: `CubittPerezWolfTheorem1Property` and
+    `spectral_gap_undecidable_of_halting_iff_gapped` state and use the
+    reduction in the paper's orientation, axiom-free, and
+    `halting_iff_gapped_not_halting_iff_gapless` records that the two
+    orientations exclude each other for any one encoding. The carriers of all
+    three CPW axioms are pinned two-sidedly by `assert_axiom_carriers_confined`
+    in `PhysProof.lean`, so their reach cannot grow while the decision is open.
 
     **s648 note, which is why this is worth stating carefully.** s648 corrected
     `hasSpectralGap` to CPW Def. 1's eventually-quantified form (the pre-s648
@@ -1714,6 +1802,12 @@ theorem finite_lattice_gap_decidable (L : ℕ) (_hL : 0 < L) :
 assert_pure_kernel finite_lattice_gap_decidable_axiom
 assert_pure_kernel finite_lattice_gap_decidable
 #print axioms finite_lattice_gap_decidable
+
+-- The CPW Theorem 1 orientation (2026-12): hypothesis form, no project axiom.
+assert_no_sorry spectral_gap_undecidable_of_halting_iff_gapped
+assert_pure_kernel spectral_gap_undecidable_of_halting_iff_gapped
+assert_pure_kernel CubittPerezWolfTheorem1Property.spectral_gap_undecidable
+assert_pure_kernel halting_iff_gapped_not_halting_iff_gapless
 
 end PhysProof
 
