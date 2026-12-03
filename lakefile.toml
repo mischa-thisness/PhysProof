@@ -33,3 +33,8 @@ leanOptions = { autoImplicit = true, relaxedAutoImplicit = true, weak.linter.mat
 
 [[lean_lib]]
 name = "PhysProof"
+# The root PhysProof.lean plus every module under PhysProof/, so a module the
+# root forgets to import is still compiled and its in-file gates still run.
+# scripts/check-orphans.py (make orphan-check) separately requires every module
+# to be imported from the root, where the whole-library gates run.
+globs = ["PhysProof", "PhysProof.+"]

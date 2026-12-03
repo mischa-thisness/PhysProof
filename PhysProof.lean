@@ -948,7 +948,9 @@ import PhysProof.Bridge.QuantumInfoBridge
 --     promoted into the canonical def). MutationTest imports it, so both are now wireable.
 --   • Interactive.Explore referenced identifiers it never imported (z_boson_mass et al.); fixed
 --     by importing ParticleZooTest.
--- `make orphan-check` now fails if any module becomes unreachable from this root again.
+-- `make orphan-check` (scripts/check-orphans.py, also run in CI) fails if any module becomes
+-- unreachable from this root again, and the `globs` of the PhysProof lean_lib in lakefile.toml
+-- make `lake build` compile every module under PhysProof/ even before it is imported here.
 import PhysProof.Validation.ParticleZooTest
 import PhysProof.Validation.FundamentalConstantsTest
 import PhysProof.Validation.MutationTest

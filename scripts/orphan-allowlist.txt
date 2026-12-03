@@ -1,0 +1,9 @@
+# orphan-allowlist.txt: modules under PhysProof/ that are deliberately NOT imported
+# from PhysProof.lean. scripts/check-orphans.py (make orphan-check) fails when any
+# other module is unreachable from the root import graph.
+#
+# One fully qualified module name per line; `#` starts a comment. Give the reason
+# on the same line, for example:
+#   PhysProof.Interactive.Scratch   # throwaway exploration, not part of the library
+#
+# Every module is imported today, so the list is empty.
