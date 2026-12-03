@@ -28,7 +28,12 @@ if [ "$#" -lt 1 ] || [ "$#" -gt 3 ]; then
   sed -n '2,19p' "$0" >&2
   exit 2
 fi
-upstream=$1
+if [ ! -d "$1" ]; then
+  echo "check-mirror: $1 is not a directory" >&2
+  exit 2
+fi
+# Resolve before the cd below, so a relative path works from any directory.
+upstream=$(cd "$1" && pwd)
 upstream_rev=${2:-$UPSTREAM_SOURCE_COMMIT}
 local_rev=${3:-HEAD}
 cd "$(dirname "$0")/.."
