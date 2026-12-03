@@ -1,0 +1,189 @@
+# Build and soundness gates.
+#
+#   build          `lake build` of the default target: the root PhysProof.lean
+#                  with all 1,400+ modules it imports. The whole-environment
+#                  gates (assert_axiom_retired, assert_pure_kernel, the axiom
+#                  carrier confinement, the live-axiom inventory and #lint)
+#                  are elaboration commands, so they run only here and fail
+#                  the build when they fail. Uses the prebuilt Mathlib oleans
+#                  (`lake exe cache get`) and caches .lake/build between runs.
+#                  The full build log is kept as the `lake-build-log` artifact.
+#   kernel-replay  re-checks every compiled PhysProof module with the
+#                  toolchain's bundled `leanchecker` (scripts/kernel-replay.sh),
+#                  split over four runners. It is slow, so it runs on pushes
+#                  to main, weekly and on manual dispatch, not on pull requests.
+#
+# Actions are pinned by commit SHA (release tag in the trailing comment). The
+# job token is read-only and no secrets are used. Pushes run only on main;
+# pull_request is not filtered by base branch so stacked PRs get checks too,
+# and a newer push to the same PR cancels the older run.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly, Monday 05:17 UTC: catches breakage that does not come from a
+    # commit (an expired Mathlib cache, runner image changes).
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Lean build (root gates)
+    runs-on: ubuntu-24.04
+    # A cold build of the whole tree is long. The .lake/build cache is saved
+    # even when the job fails, times out or is cancelled, so the next run
+    # resumes. If a cold build cannot finish inside the 6-hour hosted limit,
+    # move this job to a larger or self-hosted runner.
+    timeout-minutes: 350
+    outputs:
+      cache-key: ${{ steps.lake-cache.outputs.cache-primary-key }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Install elan and the toolchain from lean-toolchain
+        uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
+        with:
+          # Only install the toolchain; every build step below is explicit.
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+
+      - name: Restore .lake/build
+        id: lake-cache
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: .lake/build
+          # Exact hit only when toolchain, dependencies and every Lean source
+          # are unchanged; otherwise resume from the newest build for the same
+          # toolchain and dependencies, and Lake rebuilds what changed.
+          key: lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ hashFiles('PhysProof.lean', 'PhysProof/**/*.lean', 'vendor/lean-quantuminfo/**/*.lean') }}
+          restore-keys: |
+            lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
+
+      - name: Fetch Mathlib and its prebuilt oleans
+        run: lake exe cache get
+
+      - name: Build
+        run: |
+          set -o pipefail
+          start=$SECONDS
+          status=0
+          lake build 2>&1 | tee "$RUNNER_TEMP/lake-build.log" || status=$?
+          log="$RUNNER_TEMP/lake-build.log"
+          {
+            echo "### lake build"
+            echo
+            echo "| Exit status | Wall time | error lines | warning lines |"
+            echo "| --- | --- | --- | --- |"
+            echo "| $status | $((SECONDS - start)) s | $(grep -c '^error' "$log" || true) | $(grep -c '^warning' "$log" || true) |"
+            if [ "$status" -ne 0 ]; then
+              echo
+              echo '```'
+              grep '^error' "$log" | head -n 50 || true
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lake-build-log
+          path: ${{ runner.temp }}/lake-build.log
+          if-no-files-found: warn
+          retention-days: 30
+
+      # The exact key is written only by a green build, so an exact hit means
+      # "this source tree already built". A failed, cancelled or timed-out run
+      # saves its progress under a run-specific key that only the prefix
+      # restore-key matches.
+      - name: Save .lake/build
+        if: success() && steps.lake-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: .lake/build
+          key: ${{ steps.lake-cache.outputs.cache-primary-key }}
+
+      - name: Save partial .lake/build
+        if: (failure() || cancelled()) && steps.lake-cache.outcome == 'success'
+        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: .lake/build
+          key: ${{ steps.lake-cache.outputs.cache-primary-key }}-partial-${{ github.run_id }}
+
+  kernel-replay:
+    name: Kernel replay (leanchecker ${{ matrix.shard }})
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/4", "2/4", "3/4", "4/4"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Install elan and the toolchain from lean-toolchain
+        uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          use-mathlib-cache: false
+
+      # The build job saved exactly this key after a green build (or found it
+      # already present), so a miss means the build outputs are not available.
+      - name: Restore .lake/build from the build job
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: .lake/build
+          key: ${{ needs.build.outputs.cache-key }}
+          fail-on-cache-miss: true
+
+      - name: Fetch Mathlib and its prebuilt oleans
+        run: lake exe cache get
+
+      # File times are not meaningful after checkout plus cache restore, so
+      # freshness is confirmed from Lake's content hashes instead.
+      - name: Confirm the restored build is up to date
+        run: lake build --no-build
+
+      - name: Replay PhysProof modules through the kernel
+        env:
+          REPLAY_SHARD: ${{ matrix.shard }}
+          REPLAY_JOBS: "3"
+          REPLAY_TRUST_OLEANS: "1"
+          REPLAY_LOG: ${{ runner.temp }}/kernel-replay.log
+        run: bash scripts/kernel-replay.sh PhysProof
+
+      - name: Upload replay log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: kernel-replay-log-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/kernel-replay.log
+          if-no-files-found: warn
+          retention-days: 30
