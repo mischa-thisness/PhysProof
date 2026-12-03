@@ -127,6 +127,12 @@ lake build 2>&1 | grep "declaration uses .sorry."
    the wall time of every run. If a module fails with an out-of-memory
    error, run `lake build` again; finished modules are kept.
 
+**Dev container.** `.devcontainer/` sets up the same environment in VS Code
+(Dev Containers) or GitHub Codespaces: it installs elan and the Lean 4
+extension and runs `lake exe cache get` on creation, so you can go straight
+to step 3. It asks for 4 CPUs, 16 GB of memory and 32 GB of disk. In a local
+checkout, `.vscode/extensions.json` recommends the Lean 4 extension.
+
 ## Start here
 
 1. [`PhysProof/Interactive/Explore.lean`](PhysProof/Interactive/Explore.lean):

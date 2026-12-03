@@ -1,0 +1,26 @@
+// Development container for VS Code and GitHub Codespaces.
+//
+// On creation, post-create.sh installs elan (which installs the Lean version
+// in lean-toolchain) and runs `lake exe cache get` to fetch Mathlib's
+// prebuilt oleans. It does not build PhysProof; see README.md for the quick
+// targeted builds to try first. The Mathlib packages and build outputs in
+// .lake need several GB of disk, and the largest PhysProof modules need
+// several GB of memory each, hence the host requirements below.
+{
+  "name": "PhysProof (Lean 4)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "16gb",
+    "storage": "32gb"
+  },
+  "remoteEnv": {
+    "PATH": "/home/vscode/.elan/bin:${containerEnv:PATH}"
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": ["leanprover.lean4"]
+    }
+  }
+}
