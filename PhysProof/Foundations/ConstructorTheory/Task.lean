@@ -274,10 +274,12 @@ structure Constructor {S : Type*} (task : Task S) where
   /-- The transformation maps input attribute to output attribute. -/
   maps_correctly : ∀ s ∈ task.input, transform s ∈ task.output
   /-- The constructor retains its ability to perform the task — encoded via
-      the opaque placeholder Prop `ConstructorRetainsAbility` and
-      discharged by the named axiom `ConstructorRetainsAbility.placeholder`. -/
-  retains_ability : ConstructorRetainsAbility transform task.input :=
-    ConstructorRetainsAbility.placeholder _ _
+      the opaque placeholder Prop `ConstructorRetainsAbility`. No default
+      (2026-12 audit): a construction site supplies it, and a site that
+      uses the axiom `ConstructorRetainsAbility.placeholder` names it. That
+      axiom holds for every transformation, so this field does not yet
+      restrict which maps are constructors. -/
+  retains_ability : ConstructorRetainsAbility transform task.input
 
 /-! ## Part IV: Possibility and Impossibility -/
 

@@ -266,12 +266,15 @@ def einsteinCausalityOn (M : GlobHypSpacetime) [CausalOrderOn M]
 /-! ### Minkowski space, wired through the mixin -/
 
 /-- **Minkowski spacetime as a `GlobHypSpacetime`.** Flat spacetime is globally
-hyperbolic (the two placeholder Props are discharged by the skeleton's own defaults,
-which is the layer's existing debt, not new debt). Reducible so that the carrier is
+hyperbolic (the two placeholder Props are discharged by the skeleton's placeholder
+axioms, named here since the fields lost their defaults in the 2026-12 audit; this is
+the layer's existing debt, not new debt). Reducible so that the carrier is
 `MinkowskiSpace` on the nose for instance resolution. -/
 @[reducible] def minkowskiGlobHyp : GlobHypSpacetime where
   carrier := MinkowskiSpace
   dim := 4
+  isGloballyHyperbolic := IsGloballyHyperbolicP.placeholder _ _
+  hasCauchySurface := HasCauchySurfaceP.placeholder _ _
 
 /-- Minkowski spacetime opts into the mixin with the session-793 causal order. -/
 instance : CausalOrderOn minkowskiGlobHyp :=
@@ -299,6 +302,8 @@ makes each region carry the restricted causal order. -/
 @[reducible] def minkowskiRegion (O : Set MinkowskiSpace) : GlobHypSpacetime where
   carrier := ↥O
   dim := 4
+  isGloballyHyperbolic := IsGloballyHyperbolicP.placeholder _ _
+  hasCauchySurface := HasCauchySurfaceP.placeholder _ _
 
 /-- Every Minkowski region opts into the mixin with the restricted causal order. -/
 instance (O : Set MinkowskiSpace) : CausalOrderOn (minkowskiRegion O) :=
@@ -309,12 +314,16 @@ def minkowskiRegionEmbed (O : Set MinkowskiSpace) :
     LocMorphism (minkowskiRegion O) minkowskiGlobHyp where
   map := Subtype.val
   injective := Subtype.val_injective
+  causallyConvex := CausallyConvexM.placeholder _
+  preservesOrientation := PreservesOrientationM.placeholder _
 
 /-- The inclusion of a smaller region into a larger one, as a `LocMorphism`. -/
 def minkowskiRegionIncl {O₁ O₂ : Set MinkowskiSpace} (h : O₁ ⊆ O₂) :
     LocMorphism (minkowskiRegion O₁) (minkowskiRegion O₂) where
   map := Set.inclusion h
   injective := Set.inclusion_injective h
+  causallyConvex := CausallyConvexM.placeholder _
+  preservesOrientation := PreservesOrientationM.placeholder _
 
 /-- Region inclusion along `O ⊆ O` is the identity morphism — definitional. -/
 theorem minkowskiRegionIncl_refl (O : Set MinkowskiSpace) :
@@ -412,6 +421,8 @@ def causalSymmetryMorphism {g : MinkowskiSpace → MinkowskiSpace}
     (hg : IsCausalSymmetry g) : LocMorphism minkowskiGlobHyp minkowskiGlobHyp where
   map := g
   injective := hg.injective
+  causallyConvex := CausallyConvexM.placeholder _
+  preservesOrientation := PreservesOrientationM.placeholder _
 
 /-- A causal symmetry restricted to a region, landing in the image region. -/
 def causalSymmetryOnRegion {g : MinkowskiSpace → MinkowskiSpace}
@@ -419,6 +430,8 @@ def causalSymmetryOnRegion {g : MinkowskiSpace → MinkowskiSpace}
     LocMorphism (minkowskiRegion O) (minkowskiRegion (g '' O)) where
   map := fun x => ⟨g x.val, ⟨x.val, x.property, rfl⟩⟩
   injective := fun _ _ hxy => Subtype.ext (hg.injective (congrArg Subtype.val hxy))
+  causallyConvex := CausallyConvexM.placeholder _
+  preservesOrientation := PreservesOrientationM.placeholder _
 
 /-- Acting on a region then embedding equals embedding then acting globally —
 definitional at the morphism level. -/
@@ -499,8 +512,13 @@ theorem haagKastler_is_lcqft_on_minkowski_causal (A : LocCovQFTTheory) :
 #check minkowskiGlobHyp_causal_order_is_minkowskiPrecedes
 
 /-- The mixin is genuinely optional: a bare spacetime with no causal order still
-typechecks everywhere it did before — this example never mentions `CausalOrderOn`. -/
-example (carrier : Type) : GlobHypSpacetime := { carrier := carrier, dim := 4 }
+typechecks everywhere it did before — this example never mentions `CausalOrderOn`.
+(Since the 2026-12 audit the two placeholder fields have no default, so the example
+names the axioms it rests on.) -/
+example (carrier : Type) : GlobHypSpacetime :=
+  { carrier := carrier, dim := 4,
+    isGloballyHyperbolic := IsGloballyHyperbolicP.placeholder _ _,
+    hasCauchySurface := HasCauchySurfaceP.placeholder _ _ }
 
 /-- The identity symmetry transports the net trivially — concrete instantiation of the
 covariance clause. -/
