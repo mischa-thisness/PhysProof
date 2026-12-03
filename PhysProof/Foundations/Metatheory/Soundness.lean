@@ -7,9 +7,11 @@ blocks: digital_physics
 blockedBy: metatheory_vexpr, bf_turing_complete
 desc: Metatheorems of Lean's type theory (type uniqueness, soundness, \
   weakening) plus the kernel-to-BF simulation bridge
-relevance: Type uniqueness validates our signature drift detector. Soundness \
-  means the verified typechecker's accept/reject is trustworthy. The \
-  kernel-BF bridge closes the self-referential loop in the bootstrap.
+relevance: Intended to state that the verified typechecker's accept/reject \
+  is trustworthy. As stated it does not: IsDefEq is an uninterpreted axiom \
+  and the metatheory axioms hold for the empty relation, while \
+  typeCheck_sound is vacuous over the outOfFuel stub. The kernel-BF bridge \
+  (self_verification_chain) is an open sorry.
 diffRationale: Hard. The metatheorems are stated as axioms referencing \
   Lean4Lean proofs. The kernel-BF bridge requires a BF program with input \
   and output that prints the typechecker's verdict on a pinned input \
@@ -74,10 +76,12 @@ proof strategy, not a proof.
 
 ## Connection to PhysProof integrity
 
-- `make envcheck` (lean4checker) IS Lean4Lean's executable frontend
-- `make sig-drift` catches violations of type uniqueness
-- `make axioms` detects false-done via `Expr.hasSorry` — which Lean4Lean's
-  soundness guarantees cannot be introduced by the verified checker
+Upstream (see MIRROR.md) this section listed `make envcheck`, `make sig-drift`
+and `make axioms`; none of them is in this repository. Here,
+`make kernel-replay` replays the .olean files through the toolchain's
+`leanchecker`. That is the real kernel, not a link to the axioms of this file:
+`IsDefEq` below is an uninterpreted placeholder (see its docstring), so this
+file proves nothing about the checker that validates the build.
 -/
 
 /- PLAIN
@@ -138,10 +142,10 @@ typechecker soundness -- referencing their proofs in the verified Lean4Lean code
 rather than reproducing the 3000+ line development. It then builds a concrete Goedel
 encoding of VExpr (the library's virtual expression type) via Cantor pairing, giving
 every term in Lean's type theory a unique natural number representation, following the
-encoding tradition originating in Church (1936). The empirical anchor is PhysProof's own
-build pipeline: the lean4checker tool that runs during `make envcheck` IS Lean4Lean's
-executable frontend, so the axiomatized soundness theorem directly describes the tool
-that validates every .olean file in the project. Formalization status, honestly: the two
+encoding tradition originating in Church (1936). Upstream this paragraph tied
+the axioms to a `make envcheck` lean4checker run; that target is not in this
+repository, and the axioms do not describe any tool: `IsDefEq` is uninterpreted, so all
+of them hold for the empty relation. Formalization status, honestly: the two
 simulability theorems (`typeCheck_rm_simulable` and `verified_typeCheck_bf_simulable`) are
 proved only in a weak sense -- they witness that SOME register machine or BF program halts
 on all inputs, not that it computes the same result as `typeCheck` (their names overstate
@@ -192,13 +196,20 @@ include:
 
 Reference: arXiv:2403.14064, Figure 1 (VEnv.IsDefEq)
 
-This axiom captures the definitional equality judgment of Lean4's kernel.
-Its soundness is established by Carneiro (arXiv:2403.14064) via lean4checker.
-We axiomatize rather than reproduce to avoid duplicating the 3000+ line proof.
-Verification: `scripts/kernel-replay.sh` (run by the `kernel-replay` CI job)
-replays PhysProof's .olean files through the toolchain's bundled `leanchecker`,
-confirming that the environment was produced by a kernel consistent with this
-axiomatization. -/
+**UNINTERPRETED PLACEHOLDER (2026-12 audit).** As declared here `IsDefEq` is an
+arbitrary relation: nothing in this tree ties it to Lean's kernel or to
+Lean4Lean's inductive judgment (the adapter relations in `Lean4LeanAdapter.lean`
+are `opaque` too). Every metatheory axiom about it (`closedN'`, `weakN`,
+`isType`, `uniq`, `typeCheck_sound` and the adapter glue axioms) also holds
+when `IsDefEq` is read as the empty relation, so they give no assurance about
+the real kernel. The intended reading is the judgment of arXiv:2403.14064,
+Figure 1, whose metatheory Carneiro proves in Lean4Lean; we cite rather than
+reproduce that development.
+
+`scripts/kernel-replay.sh` replays PhysProof's .olean files through the
+toolchain's `leanchecker`. That checks the compiled environment against the
+real kernel; it says nothing about this axiom, which the replay accepts as
+declared like any other. -/
 axiom IsDefEq (env : VEnv) (n : Nat) (ctx : VCtx)
     (e e' α : VExpr) : Prop
 

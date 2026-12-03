@@ -64,12 +64,14 @@ not the implementation. The proofs live in Lean4Lean; we reference them
 via sorry + citation. When Lean4Lean updates to our toolchain (v4.29.0),
 these sorrys can be replaced with actual imports.
 
-## Connection to lean4checker (envcheck)
+## Connection to kernel replay
 
-PhysProof already uses Lean4Lean indirectly: our `make envcheck` integrity
-dimension runs `lean4checker`, which IS Lean4Lean's executable frontend
-(arXiv:2403.14064, Section 7). It replays `.olean` files through the
-verified kernel. This file makes the connection explicit and formal.
+Upstream (see MIRROR.md) a `make envcheck` target ran `lean4checker`; it is
+not in this repository. Here `make kernel-replay` replays `.olean` files
+through the toolchain's `leanchecker`, which is Lean's own kernel, not the
+verified Lean4Lean checker. This file ports the vocabulary only; it does not
+connect these types to that replay, and `IsDefEq` in `Soundness.lean` is an
+uninterpreted placeholder.
 -/
 
 /- NARRATIVE
@@ -82,9 +84,9 @@ for the Digital Physics Bootstrap: the claim "the universe is a type checker" no
 a VERIFIED type checker whose reduction rules (beta, delta, iota, zeta, eta) have been
 machine-checked for correctness, whose typechecking is a fuel-bounded total function (hence
 computable, hence register-machine encodable, hence BF-simulable), and whose type uniqueness
-is proved. PhysProof already uses Lean4Lean indirectly via lean4checker (the envcheck
-integrity dimension), which replays .olean files through the verified kernel; this file makes
-that connection explicit and formalizable, blocking the Soundness.lean module where the full
+is proved. Upstream ran lean4checker as an envcheck integrity dimension; this repository replays
+.olean files with the toolchain's leanchecker instead, and nothing here formally connects
+the ported types to either. The file blocks the Soundness.lean module where the full
 metatheoretic soundness statement lives.
 -/
 

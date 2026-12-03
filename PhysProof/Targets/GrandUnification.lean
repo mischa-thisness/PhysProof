@@ -632,10 +632,12 @@ theorem grand_unified_bootstrap :
 -- the substantive conclusion *without* assuming the mass gap (the
 -- Clay Millennium content) or the Bekenstein-verification axiom.
 
-/-- **UNCONDITIONAL grand_unified_proof_su5 — CLOSED (axiomatic), session 440.**
+/-- **grand_unified_proof_su5 with its mass-gap hypothesis supplied by an axiom
+    (session 440). Not unconditional: it rests on
+    `constructive_yang_mills_existence_axiom`.**
 
     The SU(5) grand unified theorem stated WITHOUT the mass-gap
-    hypothesis. Asserts the SU(5) capstone conjuncts unconditionally.
+    hypothesis (the session-247 meaning of `_unconditional`).
     The mass-gap conjunct is the Clay Millennium Problem; it is closed
     at the axiom level via `YangMillsExistence.massGap` applied to
     `constructive_yang_mills_existence_axiom` at SU(5) (Mathlib-debt).
@@ -683,10 +685,12 @@ theorem grand_unified_proof_su5_unconditional
   --   SEC-1; until then it went through
   --   `yang_mills_existence_and_mass_gap_unconditional`).
 
-/-- **UNCONDITIONAL grand_unified_proof_spin10 — CLOSED (axiomatic), session 440.**
+/-- **grand_unified_proof_spin10 with its mass-gap hypothesis supplied by an axiom
+    (session 440). Not unconditional: it rests on
+    `constructive_yang_mills_existence_axiom`.**
 
     The Spin(10) grand unified theorem stated WITHOUT the mass-gap
-    hypothesis. Asserts the Spin(10) capstone conjuncts unconditionally.
+    hypothesis (the session-247 meaning of `_unconditional`).
     The mass-gap conjunct is closed at the axiom level via
     `YangMillsExistence.massGap` applied to
     `constructive_yang_mills_existence_axiom` at Spin(10) (Mathlib-debt); a
@@ -728,7 +732,8 @@ theorem grand_unified_proof_spin10_unconditional :
   --   discharged via `YangMillsExistence.massGap` applied to the YM
   --   existence axiom at Spin(10).
 
-/-- **UNCONDITIONAL mass_gap_universality — CLOSED (axiomatic), session 440.**
+/-- **mass_gap_universality with its hypothesis supplied by an axiom (session 440).
+    Not unconditional: it rests on `constructive_yang_mills_existence_axiom`.**
 
     The mass-gap universality conclusion (gap for QCD, SU(5), Spin(10))
     stated WITHOUT the universal `∀G` mass-gap hypothesis. Each conjunct
@@ -779,12 +784,14 @@ theorem mass_gap_universality_unconditional :
   --   `constructive_yang_mills_existence_axiom` (Mathlib-debt) at the
   --   matching gauge group (SU(3), SU(5), Spin(10)).
 
-/-- **UNCONDITIONAL grand_unified_bootstrap — CLOSED (axiomatic + floor
-    witness), session 440.**
+/-- **grand_unified_bootstrap without its hypotheses: mass gap supplied by an axiom,
+    Bekenstein conjunct floor-witnessed (session 440). Not unconditional: it rests
+    on `constructive_yang_mills_existence_axiom`.**
 
     The grand unified bootstrap stated WITHOUT the universal mass-gap
     hypothesis AND WITHOUT the `BekensteinVerificationBoundHolds`
-    axiom. Asserts the four bootstrap conjuncts unconditionally.
+    axiom. Asserts the four bootstrap conjuncts with no hypotheses, the
+    first one through the Yang-Mills existence axiom.
 
     Closure status per conjunct: conjunct 1 (QCD mass gap) is
     axiom-discharged via `YangMillsExistence.massGap` applied to

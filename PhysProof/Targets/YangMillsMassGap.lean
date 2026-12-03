@@ -616,22 +616,27 @@ axiom constructive_yang_mills_existence_axiom
       (∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ) ∧
       qft.hasClassicalLimit classicalAction eulerLagrangeOp
 
-/-- **UNCONDITIONAL Clay Millennium Yang-Mills mass gap — CLOSED (axiomatic), session 250.**
+/-- **The Yang-Mills existence axiom, restated as a theorem (session 250). NOT a proof
+    of the Clay problem, and not unconditional: it assumes
+    `constructive_yang_mills_existence_axiom`.**
 
-    Given a compact simple gauge group `G`, a classical Yang-Mills Lagrangian,
-    and Euler-Lagrange operator, there exists a nontrivial Wightman quantum
-    field theory for `G` whose Hamiltonian has a strictly positive mass gap
-    and whose classical limit recovers the given Lagrangian.
+    Given a compact simple gauge group `G` and any admissible classical action
+    with its Euler-Lagrange operator (not the Yang-Mills action, which is not
+    defined in this tree), there exists a nontrivial Wightman quantum field
+    theory on `yangMillsFieldContent G` with a strictly positive mass gap whose
+    classical limit is that action. The statement is exactly the axiom's; the
+    proof applies the axiom-free hypothesis form
+    `yang_mills_existence_and_mass_gap_of_existence` to the axiom.
 
-    This is the **honest statement** of the Clay Millennium Prize problem:
-    no mass-gap hypothesis is supplied on the input side. The conditional-form
-    theorem `yang_mills_existence_and_mass_gap` above discharges this
-    immediately once a constructive QFT provides the missing ingredients.
+    The `_unconditional` suffix follows the session-247 naming pattern: it
+    means "no mass-gap hypothesis on the input side", not "no assumption".
+    The assumption moved into the environment as an axiom. The ledger grades
+    this theorem `toy_model`.
 
     **STATUS: `axiom_discharged` proof-kind** (corrected s797 in the body
-    comment below; corrected *here* s814). The body destructures the
-    axiom's 8-tuple and rebuilds the identical tuple — an eta-expanded
-    axiom application. `detect-conclusion-defeq-axiom.py` flags it
+    comment below; corrected *here* s814). The body is an application of the
+    axiom (until the 2026-12 audit it destructured the axiom's 8-tuple and
+    rebuilt the identical tuple, an eta-expanded axiom application). `detect-conclusion-defeq-axiom.py` flags it
     mechanically (mode `obtain_rebuild`) and `classify-proof-kind.py`
     folds it into the axiom-discharged bucket.
 
