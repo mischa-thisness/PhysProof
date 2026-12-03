@@ -1547,17 +1547,18 @@ theorem HorizontalLiftOdeUniquenessProperty.existsUnique_lift
     fiber over γ(0), there exists a horizontal lift starting at p₀. The
     fundamental existence theorem for parallel transport.
 
-    The STATEMENT is true classical mathematics (Kobayashi & Nomizu I,
-    Thm II.3.1). Its former proof was discharged against
+    The textbook theorem (Kobayashi & Nomizu I, Thm II.3.1) is true; this
+    statement as typed is NOT a faithful rendering of it and, together with
+    `horizontalLift_unique`, is refutable in-tree (s920 correction below).
+    Its former proof was discharged against
     `horizontalLift_ode_existence`, DELETED in s840 as one half of a
     jointly-inconsistent axiom pair (s787/s788,
     `BundleHorizontalLift.lean` § S5e — `False` was derivable from the
     two together, so the discharge was warrant-empty). What is missing
     is a proof over an honest velocity.
 
-    **s920 correction (2026-10-06).** "The STATEMENT is true classical
-    mathematics" holds of the textbook theorem, not of this statement as
-    typed. As typed it is choice-dependent: TRUE at the zero velocity
+    **s920 correction (2026-10-06).** Truth holds of the textbook theorem,
+    not of this statement as typed. As typed it is choice-dependent: TRUE at the zero velocity
     assignment and FALSE at one that is nonzero off constant paths, and
     both are legitimate values of the `Classical.choose` behind
     `pathVelocity_coords` (`HorizontalLiftChoice.exists_true_at_zero`,
@@ -1617,9 +1618,13 @@ theorem horizontalLift_exists_unconditional
 /-- Uniqueness of horizontal lifts: if two horizontal paths lift the same base path
     and start at the same point, they agree everywhere.
 
-    This follows from the same ODE theory as
-    `horizontalLift_exists_unconditional`: the horizontal lift equation
-    has a unique solution by Picard-Lindelöf.
+    For a smooth lift over a smooth path this is the Picard-Lindelöf uniqueness
+    of K&N I, Prop. II.3.2. **As typed it is not that statement:** the velocity is
+    a `Classical.choose`, and this marker is jointly unsatisfiable with
+    `horizontalLift_exists_unconditional` (`HorizontalLiftChoice.live_pair_unsat`,
+    proved without `sorry`). The two cannot both be closed; do not attack either as
+    typed. Every declaration using both is pinned by
+    `assert_const_cooccurrence_confined` in `PhysProof.lean`.
 
     REFERENCE: Kobayashi & Nomizu, Vol. I, Proposition II.3.2 -/
 theorem horizontalLift_unique
@@ -1634,8 +1639,9 @@ theorem horizontalLift_unique
   sorry
   -- NOTE (s840): was discharged against `horizontalLift_ode_uniqueness`, DELETED
   -- this session as the other half of the jointly-inconsistent pair (s787/s788,
-  -- `BundleHorizontalLift.lean` § S5e). The STATEMENT is true classical
-  -- mathematics (Kobayashi & Nomizu I, Prop. II.3.2); the honest proof needs a
+  -- `BundleHorizontalLift.lean` § S5e). The textbook theorem (Kobayashi &
+  -- Nomizu I, Prop. II.3.2) is true, but this typed statement is not it (see the
+  -- s920 correction below); an honest proof needs a
   -- velocity that is a real derivative rather than `Classical.choose` junk —
   -- the s799 replacement `horizontalLift_deriv_uniqueness` proves exactly this
   -- at the abelian `Multiplicative E` grade; s850 landed the general-LINEAR
@@ -1645,8 +1651,8 @@ theorem horizontalLift_unique
   -- What separates that from THIS marker is the type gap (bare TopologicalSpace
   -- total space, `Classical.choose` velocity), not ODE mathematics — the
   -- scheduled Layer-7 build (DIRECTIVES.md s840) is the bundle-grade statement.
-  -- s920 correction (2026-10-06): "the STATEMENT is true classical mathematics"
-  -- holds of K&N I Prop. II.3.2, not of this statement as typed. As typed it is
+  -- s920 correction (2026-10-06): truth holds of K&N I Prop. II.3.2, not of this
+  -- statement as typed. As typed it is
   -- choice-dependent (FALSE at the zero velocity assignment, TRUE at one that is
   -- nonzero off constant paths; both legitimate values of the Classical.choose)
   -- and jointly unsatisfiable with `horizontalLift_exists_unconditional`
@@ -1791,17 +1797,19 @@ def holonomyGroup
     `BundleHorizontalLift.lean` § S5e), so it was derivable from
     `False` (the s788 sweep `PhysProof/Util/AxiomCooccurrence.lean`
     found this theorem and `holonomyGroup_one_mem`). The s840 deletion
-    of that pair ended the vacuity: the proof now routes through the two
+    of that pair did NOT end the vacuity: the proof now routes through the two
     honest open sorrys (`horizontalLift_exists_unconditional` — the s845
     duplicate-marker collapse re-pointed it here — and
     `horizontalLift_unique`), so its kernel closure carries `sorryAx`:
-    visible debt, no longer an inconsistency. The co-occurrence guard
+    visible debt, but the two are jointly unsatisfiable (below), so the theorem
+    still proves nothing. The axiom co-occurrence guard
     `assert_axiom_cooccurrence_confined` was retired at its designed end
-    state in s840. The *statement* is true mathematics
-    (Kobayashi–Nomizu II.3.2) and becomes a genuine theorem when charter
-    Layer 7 closes the two sorrys.
-    *s920 correction (2026-10-06):* that last sentence is false as the two
-    sorrys are typed. They are jointly unsatisfiable for every legitimate
+    state in s840; since 2026-12 the constant-dependency gate
+    `assert_const_cooccurrence_confined` in `PhysProof.lean` pins this theorem
+    and `holonomyGroup_one_mem` as the only declarations using both markers.
+    The textbook statement is true mathematics (Kobayashi–Nomizu II.3.2).
+    *s920 correction (2026-10-06):* closing the two sorrys as typed is
+    impossible. They are jointly unsatisfiable for every legitimate
     velocity assignment (`HorizontalLiftChoice.live_pair_unsat`), so this
     theorem again rests on a pair that cannot both hold, as it did over the
     deleted axioms; it becomes genuine only after the pair is restated

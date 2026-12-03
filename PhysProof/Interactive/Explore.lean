@@ -345,12 +345,19 @@ repository.) -/
 --    IS the content of the admission — they are not backlog and are
 --    never to be discharged without a paper revision.
 -- 2. Attackable `_unconditional` companions, for example the SheafOfSorries
---    cohomology statements plus haagKastler_is_lcqft_on_minkowski,
---    horizontalLift_exists, and latticeGapSurvivesContinuumLimit.
+--    cohomology statements plus haagKastler_is_lcqft_on_minkowski
+--    and latticeGapSurvivesContinuumLimit.
 --    Each is a precise mathematical claim waiting on in-house
 --    infrastructure per the Yang-Mills construction charter
 --    (docs/YANG-MILLS-CONSTRUCTION.md): these are build-queue items,
 --    not "Mathlib blockers".
+-- 3. Statements that cannot be closed as typed. The horizontal-lift pair
+--    `horizontalLift_exists_unconditional` / `horizontalLift_unique`
+--    (Connection.lean) is jointly unsatisfiable, proved without sorry as
+--    `HorizontalLiftChoice.live_pair_unsat`, so at most one of them is
+--    true and neither is attackable as stated. It awaits a joint
+--    restatement; `PhysProof.lean` pins its two consumers that prove
+--    nothing (`parallelTransport_const_loop`, `holonomyGroup_one_mem`).
 --
 -- Historical note: this section once read "34 open sorries as of
 -- session 214" and called the Fock-space instances "Mathlib-blocked".
