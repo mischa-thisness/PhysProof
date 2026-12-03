@@ -1,5 +1,7 @@
 name = "PhysProof"
 version = "0.1.0"
+description = "Lean 4 formalization of mathematics and physics on Mathlib, with build-checked axiom and headline-scope ledgers"
+readmeFile = "README.md"
 keywords = ["math"]
 defaultTargets = ["PhysProof"]
 
