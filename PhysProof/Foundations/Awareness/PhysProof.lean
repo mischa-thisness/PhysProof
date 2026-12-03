@@ -6,8 +6,8 @@ difficulty: hard
 witness_level: stub
 blocks:
 blockedBy: awareness_core
-desc: Genuine DECLARED-grade capstone (since s340) — PhysProof at commit ba817cd4 satisfies PhysicalAwareSystem.IsAware at ε = 0.03 at the declared stub witness level. Body conjoins four A1–A4 witness theorems (the four former instance-axioms — Landauer/Bekenstein, pipeline invariant, benchmark, A1 closure — were retired to theorems in s314 + s340). Paired with a sorry-free _unconditional companion (s258), guarded by assert_no_sorry. Since s706 the stub grade's cheapness is itself a theorem (thermostat_isAware) and the proved RICH-grade counterpart sits strictly above it (awareness_rich node: physproof_isAwareRich, declared_strictly_below_rich).
-relevance: Machine-checkable anchor for Papers/awareness/ Theorem 5.6. Follows the session-247 convention: capstone plus *_unconditional companion; both genuine since s340/s258, so the honest-count status is legible. Witness level: stub (see docstrings for the intended rich witnesses).
+desc: Stub-witness DECLARED-grade capstone, graded toy_model in Validation/HeadlineScopeLedger.lean (2026-12 audit). The statement is IsAware for the stub physproofSystem — Unit-like state, three maps that are all `fun _ => []`, a classifier that returns genuine on the empty derivation, and one benchmark row with predicted = measured = 0 — so the four conditions hold for reasons that say nothing about the repository; the proof is kernel-pure, the content is in the witness definitions and is empty. Kernel-pure since s340 at the declared stub witness level (the dashboard formerly called it "genuine"). Body conjoins four A1–A4 witness theorems (the four former instance-axioms — Landauer/Bekenstein, pipeline invariant, benchmark, A1 closure — were retired to theorems in s314 + s340). Paired with a sorry-free _unconditional companion (s258), guarded by assert_no_sorry. Since s706 the stub grade's cheapness is itself a theorem (thermostat_isAware) and the proved RICH-grade counterpart sits strictly above it (awareness_rich node: physproof_isAwareRich, declared_strictly_below_rich).
+relevance: Machine-checkable anchor for Papers/awareness/ Theorem 5.6, at the stub witness level only. Follows the session-247 convention: capstone plus *_unconditional companion; both are kernel-pure since s340/s258, which measures the proof and not the statement, so "genuine" in the honest-count sense says nothing about whether the repository is aware. Witness level: stub (see docstrings for the intended rich witnesses).
 diffRationale: Originally (s257) four instance-specific axioms + one axiom-discharged capstone + one open sorry companion; sessions 258/314/340 closed the companion and retired all four axioms to stub-witness theorems. Now: four witness theorems + genuine capstone + sorry-free companion, zero axioms.
 ref: Papers/awareness/ (2026-04-21); Landauer 1961; Bekenstein 1981; PDG 2024; CODATA 2022.
 url: https://physproof.thisness.us/awareness
@@ -60,14 +60,21 @@ theorems for *The Participatory Proof* (Papers/awareness/).
 
 **Status (honest-count kind).**
 
-* `physproof_isAware` — **genuine** (since session 340). Body is a
-  conjunction of four A1–A4 witness theorems, all proved at the stub
-  witness level. Was axiom-discharged through session 339; sessions 314
+* `physproof_isAware` — **genuine** as a proof form (since session 340),
+  **toy_model** as a statement (headline scope ledger, 2026-12 audit): it is
+  about the stub `physproofSystem`, whose maps are all `fun _ => []`, whose
+  classifier returns `genuine` on `[]`, and whose one benchmark row has
+  predicted = measured = 0. Body is a conjunction of four A1–A4 witness
+  theorems, all proved at the stub witness level. Was axiom-discharged through session 339; sessions 314
   + 340 retired all four instance-axioms following the session-309
   careful-statement precedent.
-* `physproof_isAware_unconditional` — **genuine** (proved session 258).
-  The unconditional claim stating the same conclusion without any axiom
-  dependency.
+* `physproof_isAware_unconditional` — **genuine** as a proof form (proved
+  session 258), **toy_model** as a statement, for the same reason. The
+  unconditional claim stating the same conclusion without any axiom
+  dependency. `assert_not_vacuous` and `assert_not_degenerate` both pass on
+  it, because its conclusion is not vacuous in shape and the probe portfolio
+  does not unfold `IsAware`; the emptiness is in the witness definitions,
+  which neither check reads.
 
 The four A1–A4 witness theorems below were originally instance-specific
 axioms; each has now been retired to a stub-witness theorem with the

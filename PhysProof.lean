@@ -2017,6 +2017,33 @@ assert_axiom_retired "PhysProof.baez_huerta_commutative_axiom"
 assert_axiom_retired "PhysProof.inclSU5_Spin10"
 assert_axiom_retired "PhysProof.inclPS_Spin10"
 
+-- Computed statement-shape signals for every `_unconditional` theorem (2026-12 audit, SEC-9).
+-- `#probe_unconditional` runs the `#probe_degenerate` portfolio (PhysProof/Util/ProbeDegenerate)
+-- on each one, without its own proof, and lists the unused explicit binders. The output is
+-- pinned so that an `_unconditional` theorem gaining or losing a signal changes this file. A
+-- listed theorem is not wrong; its statement carries no content the portfolio cannot rebuild,
+-- or it never uses a binder its signature asks for. An unlisted one is not thereby shown to
+-- have content (for example `physproof_isAware_unconditional`, whose content is emptied by the
+-- stub definitions it unfolds to, which the portfolio does not unfold).
+/--
+info: PhysProof.Constructive.thermodynamic_limit_exists_unconditional: unused _hd
+PhysProof.Constructive.thermodynamic_limit_preserves_OS_unconditional: unused _hd
+PhysProof.Constructive.thermodynamic_limit_preserves_gap_unconditional: unused _hd
+PhysProof.Constructive.yang_mills_continuum_limit_unconditional: unused _G
+PhysProof.HolographicEntropy.bousso_covariant_entropy_bound_unconditional: unused a
+PhysProof.HolographicEntropy.entanglement_is_geometry_unconditional: closed by `aesop`
+PhysProof.OS_reconstruction_unconditional: unused _os
+PhysProof.PregeometryTarget.the_bootstrap_unconditional: closed by `exact ⟨1, by norm_num⟩`
+PhysProof.atoms_form_crystals_unconditional: closed by `aesop`
+PhysProof.horizontalLift_exists_unconditional: unused hp₀
+PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional: unused _e_sq, _he
+PhysProof.latticeGapSurvivesContinuumLimit_unconditional: unused _G
+PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
+13 of 77 _unconditional theorems flagged
+-/
+#guard_msgs (whitespace := lax) in
+#probe_unconditional
+
 -- Live-axiom inventory (2026-11-13). Every `axiom` declared in a PhysProof module must be
 -- listed in `PhysProof.Axioms.allLiveAxiomItems`, and every listed name must be a live
 -- axiom. The comparison has to run here: only the root file has every module in scope.

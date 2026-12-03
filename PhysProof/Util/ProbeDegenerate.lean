@@ -53,6 +53,9 @@ assert_not_degenerate PhysProof.some_headline
   binder mentions.
 * `#probe_degenerate decl`: reports both. `assert_not_degenerate decl`: fails the build when
   `cheapProof?` returns a tactic.
+* `#probe_unconditional`: runs both on every `_unconditional` project theorem in scope and lists
+  the flagged ones. Its output is pinned in `PhysProof.lean`, so the computed signals cover
+  every `_unconditional` theorem and not only the headline ledger.
 
 ## How the probe works
 
@@ -194,6 +197,45 @@ elab "assert_not_degenerate " n:ident : command => do
     throwError "assert_not_degenerate failed: the statement of '{privateToUserName decl}' is \
       closed by `{t}` without its own proof, so it carries no content beyond what that tactic \
       rebuilds."
+
+namespace PhysProof.ProbeDegenerate
+
+/-- Whether `n` names a project theorem whose last name component ends in `_unconditional`:
+the declarations the project presents as its axiom-free headline companions. -/
+def isUnconditionalName (n : Name) : Bool :=
+  n.getRoot == `PhysProof && !n.isInternalDetail &&
+    match n with
+    | .str _ s => s.endsWith "_unconditional"
+    | _ => false
+
+/-- Every `_unconditional` project theorem in the environment, sorted by name. -/
+def unconditionalTheorems : CoreM (Array Name) := do
+  let env ← getEnv
+  let names := env.constants.fold (init := #[]) fun acc n info =>
+    if info matches .thmInfo _ && isUnconditionalName n then acc.push n else acc
+  return names.qsort (·.toString < ·.toString)
+
+end PhysProof.ProbeDegenerate
+
+open PhysProof.ProbeDegenerate in
+/-- `#probe_unconditional` runs the `#probe_degenerate` checks on every `_unconditional` project
+theorem in scope and lists the ones with a signal: the tactic that proves the statement without
+its own proof, and the unused explicit binders. It means something only where the whole library
+is imported, so it belongs in `PhysProof.lean`, where its output is pinned under `#guard_msgs`.
+The last line counts the theorems probed. -/
+elab "#probe_unconditional" : command => do
+  let names ← liftCoreM unconditionalTheorems
+  let mut lines : Array MessageData := #[]
+  for decl in names do
+    let cheap ← liftTermElabM <| cheapProof? decl
+    let unused ← liftTermElabM <| unusedExplicitBinders decl
+    if cheap.isNone && unused.isEmpty then continue
+    let parts := (match cheap with | some t => [s!"closed by `{t}`"] | none => []) ++
+      (if unused.isEmpty then [] else [s!"unused {renderBinders unused}"])
+    lines := lines.push m!"{decl}: {"; ".intercalate parts}"
+  lines := lines.push m!"{lines.size} of {names.size} _unconditional theorems flagged"
+  logInfo (MessageData.joinSep lines.toList "
+")
 
 -- Self-tests. The `_pd_*` fixtures sit at the root namespace with `_`-prefixed names, so
 -- `PhysProof.Linter` skips them, as it does the `_anv_*` fixtures of `assert_not_vacuous`.
