@@ -1449,6 +1449,46 @@ assert_axiom_carriers_confined
   PhysProof.grand_unified_proof_su5_unconditional
 
 -- ============================================================
+-- Carrier confinement: the RH and Cubitt-Perez-Garcia-Wolf axioms (2026-12)
+-- ============================================================
+-- Until these lines the Yang-Mills block above was the only reach gate, so a
+-- new declaration could rest on `riemann_hypothesis_axiom` (Mathlib's
+-- `RiemannHypothesis`, assumed) or on the CPW encoding axioms and nothing
+-- would fail. The CPW halting axiom is the riskier of the two: it states
+-- halting <-> gapless, the mirror image of CPW Theorem 1 (see its docstring
+-- and `prop-2026-08-09-001`), and nothing in the tree settles whether that
+-- orientation is consistent with the concrete `hasSpectralGap`.
+--
+-- Same two-sided contract as above: a NEW carrier fails the build, and a
+-- listed name that stops carrying the axiom fails it too. The lists were
+-- measured by the gate itself over the whole environment, not counted by eye.
+-- RH reaches only the old Berry-Keating name (a deprecated theorem proved from
+-- it) and the property that name concludes. The two CPW property axioms carry
+-- the encoding axiom because their types mention it.
+assert_axiom_carriers_confined
+  PhysProof.RiemannHypothesis.riemann_hypothesis_axiom to
+  PhysProof.RiemannHypothesis.riemann_hypothesis_axiom
+  PhysProof.RiemannHypothesis.berry_keating_operator_existence_axiom
+  PhysProof.RiemannHypothesis.berryKeatingOperatorExistenceProperty
+assert_axiom_carriers_confined
+  PhysProof.cubitt_perez_wolf_encoding to
+  PhysProof.cubitt_perez_wolf_encoding
+  PhysProof.cubitt_perez_wolf_encoding_computable
+  PhysProof.cubitt_perez_wolf_encoding_halting
+  PhysProof.cubittPerezWolfEncodingProperty
+  PhysProof.spectral_gap_halting_reduction_unconditional
+assert_axiom_carriers_confined
+  PhysProof.cubitt_perez_wolf_encoding_computable to
+  PhysProof.cubitt_perez_wolf_encoding_computable
+  PhysProof.cubittPerezWolfEncodingProperty
+  PhysProof.spectral_gap_halting_reduction_unconditional
+assert_axiom_carriers_confined
+  PhysProof.cubitt_perez_wolf_encoding_halting to
+  PhysProof.cubitt_perez_wolf_encoding_halting
+  PhysProof.cubittPerezWolfEncodingProperty
+  PhysProof.spectral_gap_halting_reduction_unconditional
+
+-- ============================================================
 -- Carrier confinement: the two bisection axioms — RETIRED (session 903)
 -- ============================================================
 -- s803 pinned `bisectLimit_is_eigenvalue_axiom` and
