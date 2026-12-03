@@ -125,7 +125,7 @@ The four experiments span 33 years of progressively closing experimental loophol
 
 Comparing rational measurement values against the irrational Tsirelson bound 2*sqrt(2)
 uses the **squaring trick**: `q <= 2*sqrt(2)` iff `q^2 <= 8`. The identity
-`2*sqrt(2) = sqrt(8)` is reused from `tsirelson_bound.1` in BellTheorem.lean,
+`2*sqrt(2) = sqrt(8)` is reused from `two_sqrt_two_eq_sqrt_eight.1` in BellTheorem.lean,
 and `Real.le_sqrt_of_sq_le` converts the squared inequality to the original.
 
 ## Connection to Yang-Mills
@@ -219,7 +219,7 @@ theorem consistent_qm_of_sq_le (m : Measurement)
     m.consistentWith (Set.Icc 0 (2 * Real.sqrt 2)) := by
   apply Measurement.consistentWith_Icc
   · exact hlo
-  · rw [tsirelson_bound.1]
+  · rw [two_sqrt_two_eq_sqrt_eight.1]
     exact Real.le_sqrt_of_sq_le hhi
 
 /-! ## Experimental data -/
@@ -576,7 +576,7 @@ The four loophole-free Bell tests above are validated against the Tsirelson
 interval `[0, 2√2]` (`hensen_consistent_with_qm` & analogues). Until now the
 upper endpoint `2 * Real.sqrt 2` was a **hand-typed literal**: the consistency
 proof `consistent_qm_of_sq_le` only invokes the *arithmetic* identity
-`2√2 = √8` (`tsirelson_bound.1`), which carries no operator/quantum content — it
+`2√2 = √8` (`two_sqrt_two_eq_sqrt_eight.1`), which carries no operator/quantum content — it
 would hold for any irrational comparison. Nothing in the node explained *why*
 `2√2` is the quantum ceiling.
 
@@ -775,7 +775,7 @@ theorem bell_w6_landau_commutator_obstruction_and_squared_window_matches_derived
     by simp [giustina2015]; norm_num,
     by simp [shalm2015]; norm_num,
     by simp [shalm2015]; norm_num⟩
-  rw [PhysProof.Quantum.PauliCHSH.chsh_pauli_norm, tsirelson_bound.1]
+  rw [PhysProof.Quantum.PauliCHSH.chsh_pauli_norm, two_sqrt_two_eq_sqrt_eight.1]
   exact Real.sq_sqrt (by norm_num)
 
 open scoped Matrix.Norms.L2Operator in

@@ -100,7 +100,7 @@ theorem dqb_w7_singlet_born_chsh_tsirelson_matches_derived :
       model.correlation 0 1 = SingletBorn.expectation 0 (-(Real.pi / 4)) ∧
       model.correlation 1 0 = SingletBorn.expectation (Real.pi / 2) (Real.pi / 4) ∧
       model.correlation 1 1 = SingletBorn.expectation (Real.pi / 2) (-(Real.pi / 4))) := by
-  refine ⟨SingletBorn.singlet_unit, SingletBorn.axis_sq, tsirelson_bound.1, ?_, ?_⟩
+  refine ⟨SingletBorn.singlet_unit, SingletBorn.axis_sq, two_sqrt_two_eq_sqrt_eight.1, ?_, ?_⟩
   · rw [grover_3qubit_iterations_value]
     unfold dqb_w7_singletBornCHSH
     simp only [SingletBorn.expectation_eq_bell_correlation]
