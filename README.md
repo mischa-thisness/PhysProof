@@ -244,7 +244,7 @@ Optional kernel replay of the compiled modules with the toolchain's
 `leanchecker` (slow; run after `lake build`):
 
 ```sh
-bash scripts/kernel-replay.sh                  # every PhysProof module
+bash scripts/kernel-replay.sh                  # every PhysProof and vendored module
 bash scripts/kernel-replay.sh PhysProof.Util   # one subtree
 ```
 

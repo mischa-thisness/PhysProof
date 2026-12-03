@@ -10,7 +10,9 @@
 #                  the build when they fail. Uses the prebuilt Mathlib oleans
 #                  (`lake exe cache get`) and caches .lake/build between runs.
 #                  The full build log is kept as the `lake-build-log` artifact.
-#   kernel-replay  re-checks every compiled PhysProof module with the
+#   kernel-replay  re-checks every compiled PhysProof module and the vendored
+#                  ClassicalInfo/QuantumInfo modules (which PhysProof proofs
+#                  import and the replay would otherwise trust) with the
 #                  toolchain's bundled `leanchecker` (scripts/kernel-replay.sh),
 #                  split over four runners. It is slow, so it runs on pushes
 #                  to main, weekly and on manual dispatch, not on pull requests.
@@ -18,7 +20,9 @@
 # Actions are pinned by commit SHA (release tag in the trailing comment). The
 # job token is read-only and no secrets are used. Pushes run only on main;
 # pull_request is not filtered by base branch so stacked PRs get checks too,
-# and a newer push to the same PR cancels the older run.
+# and a newer push to the same PR cancels the older run. Runs on main (push,
+# schedule, dispatch) are queued, not cancelled, so a stream of merges cannot
+# keep the kernel replay from ever finishing.
 name: Build
 
 on:
@@ -36,7 +40,7 @@ permissions:
 
 concurrency:
   group: build-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -189,7 +193,7 @@ jobs:
           REPLAY_JOBS: "3"
           REPLAY_TRUST_OLEANS: "1"
           REPLAY_LOG: ${{ runner.temp }}/kernel-replay.log
-        run: bash scripts/kernel-replay.sh PhysProof
+        run: bash scripts/kernel-replay.sh PhysProof ClassicalInfo QuantumInfo
 
       - name: Upload replay log
         if: always()

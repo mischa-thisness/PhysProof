@@ -2,7 +2,9 @@
 # kernel-replay.sh: replay compiled modules through the Lean kernel with the
 # `leanchecker` binary that ships with the pinned toolchain (lean-toolchain).
 #
-#   bash scripts/kernel-replay.sh [MODULE_PREFIX ...]     (default: PhysProof)
+#   bash scripts/kernel-replay.sh [MODULE_PREFIX ...]
+#       (default: PhysProof ClassicalInfo QuantumInfo, i.e. the project modules
+#       and the vendored Lean-QuantumInfo subset they import)
 #
 # Run `lake build` first: the script checks the .olean files under
 # .lake/build/lib/lean and refuses to run when a module's source is newer than
@@ -37,7 +39,7 @@
 set -euo pipefail
 
 if [ "$#" -eq 0 ]; then
-  set -- PhysProof
+  set -- PhysProof ClassicalInfo QuantumInfo
 fi
 
 jobs="${REPLAY_JOBS:-2}"
@@ -145,7 +147,10 @@ printf '%s\0' "${modules[@]}" \
   | xargs -0 -n 1 -P "$jobs" bash -c 'replay_one "$1"' _ \
   | tee "$log"
 
-failed=$(grep -cv '^ok ' "$log" || true)
+# Count successes rather than failures, so a module that left no line in the
+# log (a killed worker) still counts as failed.
+ok_count=$(grep -c '^ok ' "$log" || true)
+failed=$((${#modules[@]} - ok_count))
 echo "kernel replay: $((${#modules[@]} - failed)) ok, $failed failed or timed out, $((SECONDS - start)) s"
 if [ "$failed" -ne 0 ]; then
   grep -v '^ok ' "$log" | while read -r _ module _; do
