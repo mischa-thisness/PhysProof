@@ -195,7 +195,8 @@ Reference: arXiv:2403.14064, Figure 1 (VEnv.IsDefEq)
 This axiom captures the definitional equality judgment of Lean4's kernel.
 Its soundness is established by Carneiro (arXiv:2403.14064) via lean4checker.
 We axiomatize rather than reproduce to avoid duplicating the 3000+ line proof.
-Verification: `make envcheck` runs lean4checker against PhysProof's .olean files,
+Verification: `scripts/kernel-replay.sh` (run by the `kernel-replay` CI job)
+replays PhysProof's .olean files through the toolchain's bundled `leanchecker`,
 confirming that the environment was produced by a kernel consistent with this
 axiomatization. -/
 axiom IsDefEq (env : VEnv) (n : Nat) (ctx : VCtx)
@@ -284,7 +285,7 @@ Lean4Lean master (commit 9e068dc, 2026-04-13) now has a proof.
 
 **Session 253 update:** Re-verified upstream toolchain state —
 Lean4Lean master remains on `leanprover/lean4:v4.29.0` while PhysProof
-uses `v4.30.0-rc1`. The upstream repo exposes the branches
+used `v4.30.0-rc1` (the tree now pins `v4.36.0-rc2`, see `lean-toolchain`). The upstream repo exposes the branches
 `{bitvec_example, cpp2025, cpp2026, itp2024, logrel, master, types2025,
 v4.27.0-rc1}` with no v4.30 line. Direct `[[require]]` still fails at
 `Batteries/Data/List/Basic.lean:114:4` (`List.splitOnP` collision).
