@@ -345,7 +345,7 @@ open scoped Matrix.Norms.L2Operator in
 theorem chsh_lhv_max_lt_pauli_norm :
     sSup (Set.range chshValue) < ‖PhysProof.Quantum.PauliCHSH.chshOp‖ := by
   rw [chsh_lhv_sSup_eq_two, PhysProof.Quantum.PauliCHSH.chsh_pauli_norm]
-  exact tsirelson_bound.2
+  exact two_sqrt_two_eq_sqrt_eight.2
 
 /-- The local optimum `2` lies strictly below the CHSH value of the formula
 `quantumCorrelation_singlet θa θb = −cos(θa − θb)` at the standard angles

@@ -1029,13 +1029,14 @@ theorem verified_digital_physics_bootstrap
 #check @verified_digital_physics_bootstrap
 #print axioms verified_digital_physics_bootstrap
 
-/-! ## Connection to lean4checker (envcheck)
+/-! ## Connection to kernel replay
 
-PhysProof's `make envcheck` integrity dimension runs `lean4checker` —
-Lean4Lean's executable frontend (arXiv:2403.14064, Section 7). It replays
-`.olean` files through the verified kernel. The Metatheory module makes
-this implicit connection explicit: the VExpr types in `Metatheory/VExpr.lean`
-are the same objects that `lean4checker` operates on. -/
+Upstream (see MIRROR.md) a `make envcheck` target ran `lean4checker`; it is
+not in this repository. `make kernel-replay` here replays `.olean` files
+through the toolchain's `leanchecker`. The Metatheory module does not make
+this connection formal: the VExpr types in `Metatheory/VExpr.lean` are a port
+of Lean4Lean's vocabulary, and the `IsDefEq` axioms in `Soundness.lean` are
+about an uninterpreted relation. -/
 
 end PhysProof
 

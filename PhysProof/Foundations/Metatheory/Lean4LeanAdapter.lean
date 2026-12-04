@@ -213,6 +213,10 @@ inductive CtxClosed : List VExpr → Prop
 parameters, the context `Γ` is well-formed — every binder type is
 itself well-typed at some sort.
 
+**Uninterpreted placeholder (2026-12 audit).** Being `opaque`, this Prop
+has no content in the tree; the description above is the intended reading,
+not something Lean checks.
+
 We state this as an `opaque` Prop rather than inline the inductive
 definition, because the real definition references `VEnv.IsDefEq`
 which lives upstream in Lean4Lean. When Lean4Lean lands the `opaque`
@@ -223,7 +227,10 @@ opaque OnCtx (env : VEnv) (n : Nat) (Γ : List VExpr) : Prop
 
 Upstream this is `Lean4Lean.VEnv.WF env`, which requires every
 declared constant to be well-typed and every `defeq` entry to
-respect typing. We carry it as an opaque Prop here. -/
+respect typing. We carry it as an opaque Prop here.
+
+**Uninterpreted placeholder (2026-12 audit).** Nothing in the tree ties it
+to `Lean4Lean.VEnv.WF`; the glue axioms below hold whatever it means. -/
 opaque WFEnv (env : VEnv) : Prop
 
 /-! ## Part III: The Bridging Relations
@@ -249,7 +256,13 @@ upstream inductive judgment after context conversion.
 We axiomatize the direction PhysProof needs (`IsDefEq → upstream`)
 because that's the direction used by the metatheorems (uniq, weakN,
 closedN'). The reverse direction will be automatic from the upstream
-inductive's well-formedness-preserving reasoning. -/
+inductive's well-formedness-preserving reasoning.
+
+**Uninterpreted placeholder (2026-12 audit).** This relation is `opaque` and
+the upstream judgment is not imported, so the quotation above is the intended
+meaning only. With `IsDefEq` itself uninterpreted (`Soundness.lean`), the glue
+axioms below are satisfiable by the empty relation and transfer no assurance
+from Lean4Lean. -/
 opaque AgreesWithLean4Lean
     (env : VEnv) (n : Nat) (ctx : VCtx) (e e' α : VExpr) : Prop
 

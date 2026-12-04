@@ -349,6 +349,97 @@ theorem yang_mills_existence_and_mass_gap
   --   - Balaban series: ultraviolet stability for YM_4
   --     (1984-1989, ~1000 pages)
 
+/-- **The statement of `constructive_yang_mills_existence_axiom`, as a `Prop`.**
+
+    `YangMillsExistence G` is word for word the type the axiom below asserts
+    at `G`: for every admissible classical action (an Euler-Lagrange operator,
+    bounded below, a minimizer, not identically zero) there is a complete
+    complex Hilbert space carrying a nontrivial Wightman theory on the
+    Yang-Mills field content with a positive mass gap whose classical limit is
+    that action. Theorems that need the Clay input should take
+    `(hYM : YangMillsExistence G)` as a hypothesis instead of reaching the
+    axiom, so the assumption is visible in their statement and stays out of
+    their axiom closure.
+
+    **What this is not.** It is not the Clay problem. It quantifies over
+    every admissible scalar action rather than the Yang-Mills action, which
+    is not defined in this tree; `WightmanTheory` does not require
+    test-function linearity, continuity or hermiticity of the fields (those
+    clauses live in the separate `TemperedWightmanEnhancement`); and the field
+    content `yangMillsFieldContent G` has the same size for every `G`. No
+    model of this `Prop` is constructed in the tree, so nothing here shows it
+    is consistent beyond the carrier confinement pinned in `PhysProof.lean`.
+    Two earlier forms of the axiom entailed `False` (s801, s903; see its
+    docstring). -/
+def YangMillsExistence (G : Type*) [TopologicalSpace G] [Group G]
+    [CompactSimpleLieGroup G] : Prop :=
+  ∀ (classicalAction : (MinkowskiSpace → ℝ) → ℝ)
+    (eulerLagrangeOp : (MinkowskiSpace → ℝ) → MinkowskiSpace → ℝ),
+    IsEulerLagrangeOpOf classicalAction eulerLagrangeOp →
+    (∃ C : ℝ, ∀ φ : MinkowskiSpace → ℝ, classicalAction φ ≥ C) →
+    (∃ φ₀ : MinkowskiSpace → ℝ,
+      ∀ φ : MinkowskiSpace → ℝ, classicalAction φ₀ ≤ classicalAction φ) →
+    (∃ φ : MinkowskiSpace → ℝ, classicalAction φ ≠ 0) →
+    ∃ (H_space : Type)
+      (_ : NormedAddCommGroup H_space)
+      (_ : InnerProductSpace ℂ H_space)
+      (_ : CompleteSpace H_space)
+      (qft : WightmanTheory (yangMillsFieldContent G) H_space),
+      qft.isNontrivial ∧
+      (∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ) ∧
+      qft.hasClassicalLimit classicalAction eulerLagrangeOp
+
+/-- **Yang-Mills existence and mass gap, assuming `YangMillsExistence G`.**
+
+    The hypothesis form of `yang_mills_existence_and_mass_gap_unconditional`:
+    the same conclusion, with the Clay input as the explicit hypothesis `hYM`
+    rather than the axiom. It does not depend on
+    `constructive_yang_mills_existence_axiom` (pinned below). -/
+theorem yang_mills_existence_and_mass_gap_of_existence
+    (G : Type*) [TopologicalSpace G] [Group G]
+    [CompactSimpleLieGroup G]
+    (hYM : YangMillsExistence G)
+    (classicalAction : (MinkowskiSpace → ℝ) → ℝ)
+    (eulerLagrangeOp : (MinkowskiSpace → ℝ) → MinkowskiSpace → ℝ)
+    (hEL : IsEulerLagrangeOpOf classicalAction eulerLagrangeOp)
+    (hBoundedBelow : ∃ C : ℝ, ∀ φ : MinkowskiSpace → ℝ, classicalAction φ ≥ C)
+    (hMinimizer : ∃ φ₀ : MinkowskiSpace → ℝ,
+      ∀ φ : MinkowskiSpace → ℝ, classicalAction φ₀ ≤ classicalAction φ)
+    (hNontrivial : ∃ φ : MinkowskiSpace → ℝ, classicalAction φ ≠ 0) :
+    ∃ (H_space : Type)
+      (_ : NormedAddCommGroup H_space)
+      (_ : InnerProductSpace ℂ H_space)
+      (_ : CompleteSpace H_space)
+      (qft : WightmanTheory (yangMillsFieldContent G) H_space),
+      qft.isNontrivial ∧
+      (∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ) ∧
+      qft.hasClassicalLimit classicalAction eulerLagrangeOp :=
+  hYM classicalAction eulerLagrangeOp hEL hBoundedBelow hMinimizer hNontrivial
+
+/-- **The mass-gap part of `YangMillsExistence G`.**
+
+    Drops the classical-limit clause: a nontrivial Wightman theory on the
+    Yang-Mills field content with a positive mass gap. The proof instantiates
+    `hYM` at the constant action `fun _ => 1` with the zero operator
+    (`isEulerLagrangeOpOf_const`). That action is a dummy chosen only to meet
+    the admissibility hypotheses; it is legitimate here because the
+    classical-limit conjunct, the only one that mentions the action, is
+    discarded. This is the form the grand-unification capstones consume. -/
+theorem YangMillsExistence.massGap
+    {G : Type*} [TopologicalSpace G] [Group G] [CompactSimpleLieGroup G]
+    (hYM : YangMillsExistence G) :
+    ∃ (H_space : Type)
+      (_ : NormedAddCommGroup H_space)
+      (_ : InnerProductSpace ℂ H_space)
+      (_ : CompleteSpace H_space)
+      (qft : WightmanTheory (yangMillsFieldContent G) H_space),
+      qft.isNontrivial ∧
+      ∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ := by
+  obtain ⟨H, hnag, hips, hcs, qft, hnt, hgap, _⟩ :=
+    hYM (fun _ => 1) (fun _ _ => 0) (isEulerLagrangeOpOf_const 1)
+      ⟨1, fun _ => le_rfl⟩ ⟨fun _ => 0, fun _ => le_rfl⟩ ⟨fun _ => 0, one_ne_zero⟩
+  exact ⟨H, hnag, hips, hcs, qft, hnt, hgap⟩
+
 /-- **Mathlib-debt axiom (session 250):** Constructive Yang-Mills Wightman
     QFT with mass gap and matching classical limit — the formal content of
     the Clay Millennium Prize problem.
@@ -478,6 +569,18 @@ theorem yang_mills_existence_and_mass_gap
     `margolus_levitin_action_lower_bound_axiom` (s801): the citation is exact
     and the transcription drops the hypotheses that make it true.
 
+    **Hypothesis form (2026-12 audit, SEC-1).** The statement is also the
+    `Prop` `YangMillsExistence G` above, and every carrier now reaches the
+    axiom only by applying an axiom-free hypothesis form to it:
+    `yang_mills_existence_and_mass_gap_of_existence` for the Yang-Mills
+    headline and `YangMillsExistence.massGap` with the conditional-form
+    capstones for grand unification. Deleting this axiom and restating the
+    six carriers as `(hYM : YangMillsExistence G) → …` therefore loses no
+    proved content; it is an axiom retirement and waits for the owner's
+    decision. What this axiom states is not the Clay problem (see the
+    "What this is not" paragraph of `YangMillsExistence`), and nothing in the
+    tree shows the current form is consistent.
+
     **Retirement path.** When Lean formalizations of:
 
     * Balaban's UV stability / cluster expansion,
@@ -513,22 +616,27 @@ axiom constructive_yang_mills_existence_axiom
       (∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ) ∧
       qft.hasClassicalLimit classicalAction eulerLagrangeOp
 
-/-- **UNCONDITIONAL Clay Millennium Yang-Mills mass gap — CLOSED (axiomatic), session 250.**
+/-- **The Yang-Mills existence axiom, restated as a theorem (session 250). NOT a proof
+    of the Clay problem, and not unconditional: it assumes
+    `constructive_yang_mills_existence_axiom`.**
 
-    Given a compact simple gauge group `G`, a classical Yang-Mills Lagrangian,
-    and Euler-Lagrange operator, there exists a nontrivial Wightman quantum
-    field theory for `G` whose Hamiltonian has a strictly positive mass gap
-    and whose classical limit recovers the given Lagrangian.
+    Given a compact simple gauge group `G` and any admissible classical action
+    with its Euler-Lagrange operator (not the Yang-Mills action, which is not
+    defined in this tree), there exists a nontrivial Wightman quantum field
+    theory on `yangMillsFieldContent G` with a strictly positive mass gap whose
+    classical limit is that action. The statement is exactly the axiom's; the
+    proof applies the axiom-free hypothesis form
+    `yang_mills_existence_and_mass_gap_of_existence` to the axiom.
 
-    This is the **honest statement** of the Clay Millennium Prize problem:
-    no mass-gap hypothesis is supplied on the input side. The conditional-form
-    theorem `yang_mills_existence_and_mass_gap` above discharges this
-    immediately once a constructive QFT provides the missing ingredients.
+    The `_unconditional` suffix follows the session-247 naming pattern: it
+    means "no mass-gap hypothesis on the input side", not "no assumption".
+    The assumption moved into the environment as an axiom. The ledger grades
+    this theorem `toy_model`.
 
     **STATUS: `axiom_discharged` proof-kind** (corrected s797 in the body
-    comment below; corrected *here* s814). The body destructures the
-    axiom's 8-tuple and rebuilds the identical tuple — an eta-expanded
-    axiom application. `detect-conclusion-defeq-axiom.py` flags it
+    comment below; corrected *here* s814). The body is an application of the
+    axiom (until the 2026-12 audit it destructured the axiom's 8-tuple and
+    rebuilt the identical tuple, an eta-expanded axiom application). `detect-conclusion-defeq-axiom.py` flags it
     mechanically (mode `obtain_rebuild`) and `classify-proof-kind.py`
     folds it into the axiom-discharged bucket.
 
@@ -572,20 +680,14 @@ theorem yang_mills_existence_and_mass_gap_unconditional
       qft.isNontrivial ∧
       (∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ) ∧
       qft.hasClassicalLimit classicalAction eulerLagrangeOp := by
-  -- Unpack the full Clay-Millennium data from the principled Mathlib-debt
-  -- axiom `constructive_yang_mills_existence_axiom`: a Hilbert space, the
-  -- inner-product / completeness structure, a Wightman theory, and three
-  -- conjuncts (nontriviality + mass gap + classical-limit compatibility).
-  obtain ⟨H, hnag, hips, hcs, qft, hnt, hmass, hcl⟩ :=
-    constructive_yang_mills_existence_axiom G classicalAction eulerLagrangeOp hEL
+  -- The axiom-free hypothesis form, applied to the axiom (2026-12 audit,
+  -- SEC-1). The term `constructive_yang_mills_existence_axiom G` has type
+  -- `YangMillsExistence G` by unfolding; this is still an application of the
+  -- axiom and adds no warrant (s814: the earlier destructure-and-rebuild body
+  -- was an eta-expansion of the same application).
+  exact yang_mills_existence_and_mass_gap_of_existence G
+    (constructive_yang_mills_existence_axiom G) classicalAction eulerLagrangeOp hEL
       hBoundedBelow hMinimizer hNontrivial
-  -- Repackage the output into the target existential. (s814: the sentence
-  -- that stood here called this "a genuine structural reconstruction …
-  -- not naked axiom dispatch". That is the argument s797 retracted in the
-  -- CLASSIFICATION comment below, and it survived here because the
-  -- retraction was written in a different comment. The rebuild is
-  -- eta-expansion of the axiom application; it adds no warrant.)
-  exact ⟨H, hnag, hips, hcs, qft, hnt, hmass, hcl⟩
   -- NOTE: honest version of `yang_mills_existence_and_mass_gap` added
   --   session 247 — the conditional-form theorem above repackages its
   --   own hypotheses as the conclusion. This `_unconditional` variant
@@ -599,8 +701,9 @@ theorem yang_mills_existence_and_mass_gap_unconditional
   --   + Schwinger-Dyson + mass-gap-transfer are formalized, replace this
   --   axiom with a composed proof.
   -- CLASSIFICATION (corrected s797, 2026-08-06 audit Bundle B): `axiom_discharged`.
-  --   The body destructures the axiom's 8-tuple and rebuilds the IDENTICAL
-  --   tuple — an eta-expanded axiom application. The prior comment argued
+  --   Until the 2026-12 audit the body destructured the axiom's 8-tuple and
+  --   rebuilt the IDENTICAL tuple — an eta-expanded axiom application; it now
+  --   applies the hypothesis form to the axiom, which is the same thing. The prior comment argued
   --   `genuine` from the first tactic being `obtain` rather than
   --   `exact`/`apply`/`refine` of the axiom; escaping a syntactic scanner
   --   is not a classification (Core Principle 5). Detected mechanically by
@@ -990,5 +1093,11 @@ assert_no_sorry yang_mills_3d_mass_gap
 assert_no_sorry yang_mills_3d_mass_gap_unconditional
 assert_no_sorry yang_mills_existence_and_mass_gap
 assert_no_sorry yang_mills_existence_and_mass_gap_unconditional
+assert_no_sorry yang_mills_existence_and_mass_gap_of_existence
+assert_no_sorry YangMillsExistence.massGap
+assert_not_axiom yang_mills_existence_and_mass_gap_of_existence uses
+  constructive_yang_mills_existence_axiom
+assert_not_axiom YangMillsExistence.massGap uses
+  constructive_yang_mills_existence_axiom
 end PhysProof
 -- ============================================================

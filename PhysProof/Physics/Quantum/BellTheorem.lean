@@ -5,9 +5,9 @@ phase: 9
 difficulty: medium
 blocks: nonlocal_realism, born_rule_from_bits
 blockedBy: hilbert_qm
-desc: Bell's inequality, CHSH, Tsirelson bound — no local hidden variable model reproduces QM
-relevance: The formal defense against the standard criticism of digital physics. Wheeler's "bit" is a measurement outcome, not a hidden variable. Bell proves this is the only consistent interpretation. First formalization of Bell's theorem in Lean 4.
-diffRationale: Medium. CHSH inequality is elementary algebra on bounded expectations. Tsirelson bound is a concrete 2x2 inner product calculation. The conceptual importance vastly exceeds the proof difficulty.
+desc: Bell's inequality, CHSH, the arithmetic 2√2 = √8 — no local hidden variable model reproduces QM
+relevance: The formal defense against the standard criticism of digital physics. Wheeler's "bit" is a measurement outcome, not a hidden variable. Bell proves this is the only consistent interpretation.
+diffRationale: Medium. CHSH inequality is elementary algebra on bounded expectations. This file proves only the arithmetic 2*sqrt 2 = sqrt 8 (two_sqrt_two_eq_sqrt_eight) and takes the singlet correlation -cos(theta_a - theta_b) as a definition; the operator Tsirelson bound is chsh_tsirelson_ceiling in TsirelsonBound.lean. The conceptual importance vastly exceeds the proof difficulty.
 ref: Bell (1964), Clauser-Horne-Shimony-Holt (1969), Tsirelson (1980)
 url: https://en.wikipedia.org/wiki/Bell%27s_theorem
 links:
@@ -39,7 +39,8 @@ variable model can reproduce all predictions of quantum mechanics.
 
 - `chsh_inequality` : |⟨A₀B₀⟩ + ⟨A₀B₁⟩ + ⟨A₁B₀⟩ - ⟨A₁B₁⟩| ≤ 2 for any LHV model
 - `quantum_violates_chsh` : QM predicts S = 2√2 > 2 for optimal angles
-- `tsirelson_bound` : 2√2 = √8 and 2 < 2√2
+- `two_sqrt_two_eq_sqrt_eight` : 2√2 = √8 and 2 < 2√2 (arithmetic only; the
+  operator bound is `PhysProof.Tsirelson.chsh_tsirelson_ceiling`)
 - `bells_theorem` : no LHV model reproduces all QM correlations
 
 ## Physics context
@@ -55,10 +56,12 @@ a quantum measurement outcome (Born rule), not a pre-existing classical value.
 /- NARRATIVE
 Bell's theorem is the most experimentally tested no-go result in all of physics: no
 local hidden variable model can reproduce the correlations predicted by quantum mechanics.
-This file provides a complete Lean 4 formalization, from the definition of
-LocalHiddenVariableModel through the CHSH inequality (S <= 2 for any LHV model), the
-quantum violation (S = 2*sqrt(2) for optimal singlet-state measurements), Tsirelson's
-bound establishing 2*sqrt(2) = sqrt(8) > 2, and finally Bell's theorem itself as a
+This file formalizes the definition of
+LocalHiddenVariableModel, the CHSH inequality (S <= 2 for any LHV model), the
+quantum violation (S = 2*sqrt(2) at optimal angles, for the singlet correlation
+-cos(theta_a - theta_b) taken as a definition, not derived from a state), the
+arithmetic 2*sqrt(2) = sqrt(8) > 2 (not Tsirelson's operator bound, which is
+chsh_tsirelson_ceiling in TsirelsonBound.lean), and finally Bell's theorem itself as a
 negation of the existence of a matching LHV model. For PhysProof, this is essential: it
 proves that Wheeler's "bits" cannot be pre-existing classical values but must be quantum
 measurement outcomes, defending the It from Bit thesis against naive hidden-variable
@@ -376,9 +379,14 @@ theorem quantum_violates_chsh :
 
 /-! ## Part IV: Tsirelson's Bound -/
 
-/-- **Tsirelson's bound** (1980): 2√2 = √8, and the quantum maximum 2√2
-exceeds the classical bound 2. -/
-theorem tsirelson_bound :
+/-- **The arithmetic behind Tsirelson's number:** 2√2 = √8 and 2 < 2√2.
+
+This is not Tsirelson's bound (1980). It contains no operator, state or
+quantum content; the operator inequality ‖C‖ ≤ 2√2 for the CHSH operator is
+`PhysProof.Tsirelson.chsh_tsirelson_ceiling` (`TsirelsonBound.lean`). Until the
+2026-12 audit this theorem was named `tsirelson_bound`; that name is kept as a
+deprecated alias. -/
+theorem two_sqrt_two_eq_sqrt_eight :
     2 * Real.sqrt 2 = Real.sqrt 8 ∧ 2 < 2 * Real.sqrt 2 := by
   constructor
   · rw [show (8 : ℝ) = 4 * 2 from by norm_num]
@@ -390,6 +398,9 @@ theorem tsirelson_bound :
       rw [show (1 : ℝ) = Real.sqrt 1 from by simp]
       exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
     linarith
+
+@[deprecated two_sqrt_two_eq_sqrt_eight (since := "2026-12-02")]
+alias tsirelson_bound := two_sqrt_two_eq_sqrt_eight
 
 /-! ## Part V: Bell's Theorem (the no-go result) -/
 
@@ -420,6 +431,6 @@ theorem bells_theorem :
 #check LocalHiddenVariableModel.correlation
 #check chsh_inequality
 #check quantum_violates_chsh
-#check tsirelson_bound
+#check two_sqrt_two_eq_sqrt_eight
 #check bells_theorem
 #check quantumCorrelation_singlet

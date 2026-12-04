@@ -533,10 +533,10 @@ theorem hensen_chsh_long_chain :
 /-! ## Pass 21: the four bands sit below the TRUE Tsirelson bound, not a proxy -/
 
 /-- Helper: `x ≤ 2√2` from `x² ≤ 8` (for `x ≥ 0`), via `2√2 = √8`
-    (`tsirelson_bound.1`). -/
+    (`two_sqrt_two_eq_sqrt_eight.1`). -/
 private lemma le_two_sqrt_two_of_sq_le {x : ℝ} (hx : 0 ≤ x) (h : x ^ 2 ≤ 8) :
     x ≤ 2 * Real.sqrt 2 := by
-  rw [tsirelson_bound.1]
+  rw [two_sqrt_two_eq_sqrt_eight.1]
   exact le_trans (le_of_eq (Real.sqrt_sq hx).symm) (Real.sqrt_le_sqrt h)
 
 /-- **The four 1σ upper edges sit below the true Tsirelson bound `2√2`**
@@ -621,7 +621,7 @@ open scoped Matrix.Norms.L2Operator
 /-- Unified quantum Tsirelson ceiling derivation across all four loophole-free CHSH
 benchmarks: the concrete 4×4 Pauli CHSH operator norm `‖chshOp‖ = 2√2`
 (`PauliCHSH.chsh_pauli_norm`) strictly exceeds the classical bound `2`
-(`tsirelson_bound.2`) and bounds the 1σ upper edge of all four loophole-free
+(`two_sqrt_two_eq_sqrt_eight.2`) and bounds the 1σ upper edge of all four loophole-free
 experiments from above. -/
 theorem chsh_loophole_free_tsirelson_cap_matches_derived :
     ‖PhysProof.Quantum.PauliCHSH.chshOp‖ = 2 * Real.sqrt 2 ∧
@@ -633,7 +633,7 @@ theorem chsh_loophole_free_tsirelson_cap_matches_derived :
   have hnorm := PhysProof.Quantum.PauliCHSH.chsh_pauli_norm
   have hbands := chsh_four_experiment_bands_below_tsirelson
   refine ⟨hnorm, ?_, ?_, ?_, ?_, ?_⟩ <;> rw [hnorm]
-  · exact tsirelson_bound.2
+  · exact two_sqrt_two_eq_sqrt_eight.2
   · exact hbands.1
   · exact hbands.2.1
   · exact hbands.2.2.1
@@ -710,7 +710,7 @@ theorem chsh_lf_w5_visibility_fraction_and_lhv_gap_matches_derived :
     ¬ storz_chsh.consistentWith (Set.Icc 0 2) := by
   refine ⟨by unfold chsh_lf_w5_visibilitySq; norm_num, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     hensen_falsifies_lhv, shalm_falsifies_lhv, giustina_falsifies_lhv, storz_falsifies_lhv⟩
-  · rw [PhysProof.Quantum.PauliCHSH.chsh_pauli_norm, tsirelson_bound.1]
+  · rw [PhysProof.Quantum.PauliCHSH.chsh_pauli_norm, two_sqrt_two_eq_sqrt_eight.1]
     unfold chsh_lf_w5_visibilitySq
     rw [Real.sq_sqrt (by norm_num)]
     norm_num
@@ -778,7 +778,7 @@ theorem chsh_lf_w6_platform_hierarchy_and_tsirelson_headroom_matches_derived :
     by simp [shalm_chsh, giustina_chsh]; norm_num,
     by simp [giustina_chsh, hensen_chsh]; norm_num,
     localHiddenVariableModel_nonempty⟩
-  · rw [PhysProof.Quantum.PauliCHSH.chsh_pauli_norm, tsirelson_bound.1]
+  · rw [PhysProof.Quantum.PauliCHSH.chsh_pauli_norm, two_sqrt_two_eq_sqrt_eight.1]
     exact Real.sq_sqrt (by norm_num)
   · rw [chsh_lf_w5_visibility_fraction_and_lhv_gap_matches_derived.2.1,
         chsh_lf_w5_visibility_fraction_and_lhv_gap_matches_derived.1]

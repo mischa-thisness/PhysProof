@@ -233,9 +233,11 @@ structure LieGroupRep (G V : Type*)
   /-- The representation homomorphism -/
   ρ : G →* (V →ₗ[ℂ] V)
   /-- Smoothness of ρ, encoded by the opaque placeholder Prop
-      `LieGroupRepIsSmooth` and discharged by the named axiom
-      `LieGroupRepIsSmooth.placeholder`. -/
-  smooth : LieGroupRepIsSmooth G V ρ := LieGroupRepIsSmooth.placeholder ρ
+      `LieGroupRepIsSmooth`. No default (2026-12 audit): a construction site
+      supplies it, and a site that uses the axiom
+      `LieGroupRepIsSmooth.placeholder` names it. That axiom holds for every
+      homomorphism, so this field does not yet restrict which `ρ` qualify. -/
+  smooth : LieGroupRepIsSmooth G V ρ
 
 /-- A representation of a Lie algebra g on a real vector space V.
 
@@ -274,6 +276,7 @@ def trivial (G V : Type*)
     map_one' := rfl
     map_mul' := fun _ _ => rfl
   }
+  smooth := LieGroupRepIsSmooth.placeholder _
 
 /-- A representation is irreducible if V has no proper G-invariant subspaces
 (other than {0} and V itself).
@@ -662,6 +665,7 @@ def adjointRep
     map_one' := rfl
     map_mul' := fun _ _ => rfl
   }
+  smooth := LieGroupRepIsSmooth.placeholder _
 
 /-- The adjoint Lie algebra representation ad : g -> gl(g), defined by
 ad_X(Y) = [X, Y].
@@ -733,6 +737,7 @@ def fundamentalRepSU (n : ℕ) : LieGroupRep (SpecialUnitaryGroup n) (EuclideanS
     map_one' := by ext v i; simp [suAction]
     map_mul' := fun A B => by ext v; simp [suAction, Matrix.toLin'_apply, Matrix.mulVec_mulVec]
   }
+  smooth := LieGroupRepIsSmooth.placeholder _
 
 /-! #### Helper: action of the fundamental representation at a specific index -/
 
@@ -1139,6 +1144,7 @@ def antiFundamentalRepSU (n : ℕ) :
       set_option linter.unusedSimpArgs false in
       ext v; simp [suConjAction, Matrix.toLin'_apply, hmul, Matrix.mulVec_mulVec]
   }
+  smooth := LieGroupRepIsSmooth.placeholder _
 
 /-!
 ### Character of a representation

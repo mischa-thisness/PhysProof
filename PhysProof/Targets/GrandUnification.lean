@@ -59,9 +59,9 @@ uses `sorry`. The four capstones `grand_unified_proof_su5`,
 `grand_unified_bootstrap` are conditional form (specification, not
 proof): each takes the Yang-Mills mass gap (the Millennium Prize
 Problem) as a hypothesis. Their `_unconditional` companions discharge
-the mass-gap conjuncts through
-`yang_mills_existence_and_mass_gap_unconditional`, which rests on the
-axiom `constructive_yang_mills_existence_axiom`.
+the mass-gap conjuncts with `YangMillsExistence.massGap` applied to the
+axiom `constructive_yang_mills_existence_axiom` (whose statement is the
+`Prop` `YangMillsExistence G`).
 `grand_unified_bootstrap_unconditional` also replaces the opaque
 `BekensteinVerificationBoundHolds` conjunct by a Bekenstein-shape
 inequality witnessed at the floor (see its VACUITY note), so it does not
@@ -75,7 +75,7 @@ SIGNATURES formalize what "grand unified proof" means.
 -/
 
 /- NARRATIVE
-This is the capstone file of PhysProof, asserting that the Yang-Mills mass gap, grand unification, and information-theoretic self-reference cohere as one mathematical framework across three levels: physical unification embeds the Standard Model group into compact simple groups SU(5) and Spin(10); methodological unification quantifies the gap over every CompactSimpleLieGroup G; philosophical unification closes the bootstrap where the verifying Lean kernel is itself a Bekenstein-bounded physical computation. The conditional-form headlines grand_unified_proof_su5, grand_unified_proof_spin10, mass_gap_universality, and grand_unified_bootstrap take the Clay Millennium mass gap as a hypothesis and assemble it with proved facts (anomaly_cancels_su5, the Baez-Huerta commutative diagram — now proved in pure kernel via the concrete Clifford embeddings inclSU5_Spin10 and inclPS_Spin10 along PatiSalamHyperchargeCandidate.betaPlus, su5_dim, spinor_dim_formula, and — since the s647 audit strengthened the bootstrap's formerly trivial-witness conjuncts 1 and 3 — the genuine it_from_bit detector-correctness theorem and the full SU(3) Wightman mass-gap existential). A bridge suEquiv/suHomeomorph transfers the in-house CompactSimpleLieGroup instance to Mathlib's specialUnitaryGroup, fully proving all fields including noSmallSubgroups and yielding instCompactSimpleSU3/SU5. References: Jaffe & Witten (2000), Georgi & Glashow (1974), Baez & Huerta (2010), Wheeler (1990). Empirically, conjuncts pin down testable structure (anomaly cancellation, the 24 SU(5) gauge bosons, the right-handed-neutrino-filling 16). Status, current: the file is entirely sorry-free. Every theorem, including the four honest _unconditional companions (su5, spin10, mass_gap_universality, bootstrap), closes with a real proof term, discharging the mass-gap conjuncts through yang_mills_existence_and_mass_gap_unconditional. Exactly one local axiom remains, BekensteinVerificationBoundHolds.placeholder, an opaque stand-in for an unformalized Bekenstein verification bound; six declarations carry assert_no_sorry regression guards. Since the s647 audit the Spin(10) anomaly conjunct is the opaque Prop Spin10SpinorAnomalyFreeHolds, carried by the named build-queue axiom Spin10SpinorAnomalyFreeHolds.placeholder declared in AnomalyCancellation.lean — replacing a previous conjunct that was true by construction of a recorded table value and carried no kernel content.
+This is the capstone file of PhysProof, asserting that the Yang-Mills mass gap, grand unification, and information-theoretic self-reference cohere as one mathematical framework across three levels: physical unification embeds the Standard Model group into compact simple groups SU(5) and Spin(10); methodological unification quantifies the gap over every CompactSimpleLieGroup G; philosophical unification closes the bootstrap where the verifying Lean kernel is itself a Bekenstein-bounded physical computation. The conditional-form headlines grand_unified_proof_su5, grand_unified_proof_spin10, mass_gap_universality, and grand_unified_bootstrap take the Clay Millennium mass gap as a hypothesis and assemble it with proved facts (anomaly_cancels_su5, the Baez-Huerta commutative diagram — now proved in pure kernel via the concrete Clifford embeddings inclSU5_Spin10 and inclPS_Spin10 along PatiSalamHyperchargeCandidate.betaPlus, su5_dim, spinor_dim_formula, and — since the s647 audit strengthened the bootstrap's formerly trivial-witness conjuncts 1 and 3 — the genuine it_from_bit detector-correctness theorem and the full SU(3) Wightman mass-gap existential). A bridge suEquiv/suHomeomorph transfers the in-house CompactSimpleLieGroup instance to Mathlib's specialUnitaryGroup, fully proving all fields including noSmallSubgroups and yielding instCompactSimpleSU3/SU5. References: Jaffe & Witten (2000), Georgi & Glashow (1974), Baez & Huerta (2010), Wheeler (1990). Empirically, conjuncts pin down testable structure (anomaly cancellation, the 24 SU(5) gauge bosons, the right-handed-neutrino-filling 16). Status, current: the file is entirely sorry-free. Every theorem, including the four honest _unconditional companions (su5, spin10, mass_gap_universality, bootstrap), closes with a real proof term, discharging the mass-gap conjuncts through YangMillsExistence.massGap applied to constructive_yang_mills_existence_axiom. Exactly one local axiom remains, BekensteinVerificationBoundHolds.placeholder, an opaque stand-in for an unformalized Bekenstein verification bound; six declarations carry assert_no_sorry regression guards. Since the s647 audit the Spin(10) anomaly conjunct is the opaque Prop Spin10SpinorAnomalyFreeHolds, carried by the named build-queue axiom Spin10SpinorAnomalyFreeHolds.placeholder declared in AnomalyCancellation.lean — replacing a previous conjunct that was true by construction of a recorded table value and carried no kernel content.
 -/
 
 /- PLAIN
@@ -632,13 +632,15 @@ theorem grand_unified_bootstrap :
 -- the substantive conclusion *without* assuming the mass gap (the
 -- Clay Millennium content) or the Bekenstein-verification axiom.
 
-/-- **UNCONDITIONAL grand_unified_proof_su5 — CLOSED (axiomatic), session 440.**
+/-- **grand_unified_proof_su5 with its mass-gap hypothesis supplied by an axiom
+    (session 440). Not unconditional: it rests on
+    `constructive_yang_mills_existence_axiom`.**
 
     The SU(5) grand unified theorem stated WITHOUT the mass-gap
-    hypothesis. Asserts the SU(5) capstone conjuncts unconditionally.
+    hypothesis (the session-247 meaning of `_unconditional`).
     The mass-gap conjunct is the Clay Millennium Problem; it is closed
-    at the axiom level via `yang_mills_existence_and_mass_gap_unconditional`
-    at SU(5) (→ `constructive_yang_mills_existence_axiom`, Mathlib-debt).
+    at the axiom level via `YangMillsExistence.massGap` applied to
+    `constructive_yang_mills_existence_axiom` at SU(5) (Mathlib-debt).
     A genuine constructive-QFT proof of that conjunct remains open.
 
     Companion to the conditional-form `grand_unified_proof_su5` above. -/
@@ -663,16 +665,14 @@ theorem grand_unified_proof_su5_unconditional
        Nonempty (StandardModelGaugeGroup ≃* (vevStabilizer v' hv'))) ∧
     /- 5. Gauge boson count -/
     ((5 : ℕ) ^ 2 - 1 = 24) := by
-  -- Conjunct 3 (mass gap): extract from the YM unconditional axiom at SU(5).
-  -- s856: the instantiation action is the constant 1 — a DUMMY chosen only to
-  -- satisfy the axiom's (new) admissibility hypotheses, legitimate here
-  -- because the classical-limit conjunct is discarded (`_` below); the old
-  -- zero action was never admissible (it fails nontriviality) and rode in
-  -- only because the pre-s856 axiom demanded nothing of its action.
-  have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ, hΔ, hgap⟩, _⟩ :=
-    yang_mills_existence_and_mass_gap_unconditional
-      SU5 (fun _ => 1) (fun _ _ => 0) (isEulerLagrangeOpOf_const 1)
-        ⟨1, fun _ => le_rfl⟩ ⟨fun _ => 0, fun _ => le_rfl⟩ ⟨fun _ => 0, one_ne_zero⟩
+  -- Conjunct 3 (mass gap): the mass-gap part of the YM existence axiom at
+  -- SU(5). `YangMillsExistence.massGap` instantiates it at the constant
+  -- action 1, a DUMMY chosen only to satisfy the admissibility hypotheses and
+  -- legitimate because the classical-limit conjunct is discarded (s856: the
+  -- old zero action was never admissible; it fails nontriviality).
+  have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ, hΔ, hgap⟩⟩ :=
+    YangMillsExistence.massGap
+      (constructive_yang_mills_existence_axiom SU5)
   exact
     ⟨⟨inclSM, smKernel_le_inclSM_ker, inclSM_quotient_injective⟩,
      anomaly_cancels_su5,
@@ -680,18 +680,20 @@ theorem grand_unified_proof_su5_unconditional
      ⟨v, hv, ⟨f⟩⟩,
      su5_dim⟩
   -- NOTE: honest companion added s439, closed s440. Mass-gap conjunct
-  --   discharged via `yang_mills_existence_and_mass_gap_unconditional`
-  --   at SU(5) (axiom-discharged via `constructive_yang_mills_existence_axiom`).
-  --   The closure CHAIN is honest: companion → YM unconditional →
-  --   constructive_yang_mills_existence_axiom (named axiom).
+  --   discharged via `YangMillsExistence.massGap` (axiom-free) applied to
+  --   `constructive_yang_mills_existence_axiom` at SU(5) (2026-12 audit,
+  --   SEC-1; until then it went through
+  --   `yang_mills_existence_and_mass_gap_unconditional`).
 
-/-- **UNCONDITIONAL grand_unified_proof_spin10 — CLOSED (axiomatic), session 440.**
+/-- **grand_unified_proof_spin10 with its mass-gap hypothesis supplied by an axiom
+    (session 440). Not unconditional: it rests on
+    `constructive_yang_mills_existence_axiom`.**
 
     The Spin(10) grand unified theorem stated WITHOUT the mass-gap
-    hypothesis. Asserts the Spin(10) capstone conjuncts unconditionally.
+    hypothesis (the session-247 meaning of `_unconditional`).
     The mass-gap conjunct is closed at the axiom level via
-    `yang_mills_existence_and_mass_gap_unconditional` at Spin(10)
-    (→ `constructive_yang_mills_existence_axiom`, Mathlib-debt); a
+    `YangMillsExistence.massGap` applied to
+    `constructive_yang_mills_existence_axiom` at Spin(10) (Mathlib-debt); a
     genuine constructive-QFT proof of that conjunct remains open.
 
     Companion to the conditional-form `grand_unified_proof_spin10`
@@ -716,11 +718,10 @@ theorem grand_unified_proof_spin10_unconditional :
        ∃ Δ : ℝ, 0 < Δ ∧ qft.hasMassGap Δ) ∧
     /- 5. Right-handed neutrino prediction -/
     (10 + 5 + 1 = 16) := by
-  -- Conjunct 4 (mass gap): from YM unconditional at Spin(10).
-  have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ, hΔ, hgap⟩, _⟩ :=
-    yang_mills_existence_and_mass_gap_unconditional
-      Spin10 (fun _ => 1) (fun _ _ => 0) (isEulerLagrangeOpOf_const 1)
-        ⟨1, fun _ => le_rfl⟩ ⟨fun _ => 0, fun _ => le_rfl⟩ ⟨fun _ => 0, one_ne_zero⟩
+  -- Conjunct 4 (mass gap): from the YM existence axiom at Spin(10).
+  have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ, hΔ, hgap⟩⟩ :=
+    YangMillsExistence.massGap
+      (constructive_yang_mills_existence_axiom Spin10)
   exact
     ⟨baez_huerta_commutative,
      spinor_dim_formula,
@@ -728,17 +729,18 @@ theorem grand_unified_proof_spin10_unconditional :
      ⟨H, hnag, hips, hcs, qft, hnt, Δ, hΔ, hgap⟩,
      spinor_su5_decomposition⟩
   -- NOTE: honest companion added s439, closed s440. Mass-gap conjunct
-  --   discharged via `yang_mills_existence_and_mass_gap_unconditional`
-  --   at Spin(10), itself axiom-discharged via the YM existence axiom.
+  --   discharged via `YangMillsExistence.massGap` applied to the YM
+  --   existence axiom at Spin(10).
 
-/-- **UNCONDITIONAL mass_gap_universality — CLOSED (axiomatic), session 440.**
+/-- **mass_gap_universality with its hypothesis supplied by an axiom (session 440).
+    Not unconditional: it rests on `constructive_yang_mills_existence_axiom`.**
 
     The mass-gap universality conclusion (gap for QCD, SU(5), Spin(10))
     stated WITHOUT the universal `∀G` mass-gap hypothesis. Each conjunct
     is an instance of the Clay Millennium Problem, closed at the axiom
-    level via `yang_mills_existence_and_mass_gap_unconditional` at the
-    matching gauge group (→ `constructive_yang_mills_existence_axiom`,
-    Mathlib-debt); genuine constructive-QFT proofs remain open.
+    level via `YangMillsExistence.massGap` applied to
+    `constructive_yang_mills_existence_axiom` at the matching gauge group
+    (Mathlib-debt); genuine constructive-QFT proofs remain open.
 
     Companion to the conditional-form `mass_gap_universality` above. -/
 theorem mass_gap_universality_unconditional :
@@ -758,49 +760,42 @@ theorem mass_gap_universality_unconditional :
        (_ : CompleteSpace H10)
        (qft10 : WightmanTheory (yangMillsFieldContent Spin10) H10),
        qft10.isNontrivial ∧ ∃ Δ : ℝ, 0 < Δ ∧ qft10.hasMassGap Δ) := by
-  -- Each conjunct is discharged via
-  -- `yang_mills_existence_and_mass_gap_unconditional` at the matching
-  -- gauge group. The 8-tuple output is projected to the 6-tuple needed
-  -- here (we drop classicalLimit; s904: the constant action's operator
-  -- `fun _ _ => 0` and `isEulerLagrangeOpOf_const 1` are now INPUTS).
+  -- Each conjunct is discharged via `YangMillsExistence.massGap` applied
+  -- to the YM existence axiom at the matching gauge group; `massGap` drops
+  -- the classical-limit conjunct.
   refine ⟨?_, ?_, ?_⟩
   · -- QCD: SU(3)
-    have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ, hΔ, hgap⟩, _⟩ :=
-      yang_mills_existence_and_mass_gap_unconditional
-        (↥(Matrix.specialUnitaryGroup (Fin 3) ℂ)) (fun _ => 1)
-          (fun _ _ => 0) (isEulerLagrangeOpOf_const 1)
-          ⟨1, fun _ => le_rfl⟩ ⟨fun _ => 0, fun _ => le_rfl⟩ ⟨fun _ => 0, one_ne_zero⟩
+    have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ, hΔ, hgap⟩⟩ :=
+      YangMillsExistence.massGap
+        (constructive_yang_mills_existence_axiom (↥(Matrix.specialUnitaryGroup (Fin 3) ℂ)))
     exact ⟨H, hnag, hips, hcs, qft, hnt, Δ, hΔ, hgap⟩
   · -- SU(5)
-    have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ, hΔ, hgap⟩, _⟩ :=
-      yang_mills_existence_and_mass_gap_unconditional
-        SU5 (fun _ => 1) (fun _ _ => 0) (isEulerLagrangeOpOf_const 1)
-          ⟨1, fun _ => le_rfl⟩ ⟨fun _ => 0, fun _ => le_rfl⟩ ⟨fun _ => 0, one_ne_zero⟩
+    have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ, hΔ, hgap⟩⟩ :=
+      YangMillsExistence.massGap
+        (constructive_yang_mills_existence_axiom SU5)
     exact ⟨H, hnag, hips, hcs, qft, hnt, Δ, hΔ, hgap⟩
   · -- Spin(10)
-    have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ, hΔ, hgap⟩, _⟩ :=
-      yang_mills_existence_and_mass_gap_unconditional
-        Spin10 (fun _ => 1) (fun _ _ => 0) (isEulerLagrangeOpOf_const 1)
-          ⟨1, fun _ => le_rfl⟩ ⟨fun _ => 0, fun _ => le_rfl⟩ ⟨fun _ => 0, one_ne_zero⟩
+    have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ, hΔ, hgap⟩⟩ :=
+      YangMillsExistence.massGap
+        (constructive_yang_mills_existence_axiom Spin10)
     exact ⟨H, hnag, hips, hcs, qft, hnt, Δ, hΔ, hgap⟩
   -- NOTE: honest companion added s439, closed s440. Each conjunct is
-  --   discharged via `yang_mills_existence_and_mass_gap_unconditional`
-  --   at the matching gauge group (SU(3), SU(5), Spin(10)). That theorem
-  --   is itself axiom-discharged via `constructive_yang_mills_existence_axiom`
-  --   (Mathlib-debt). The closure CHAIN is honest: companion → YM
-  --   unconditional → constructive_yang_mills_existence_axiom (named
-  --   axiom). No smuggling.
+  --   discharged via `YangMillsExistence.massGap` (axiom-free) applied to
+  --   `constructive_yang_mills_existence_axiom` (Mathlib-debt) at the
+  --   matching gauge group (SU(3), SU(5), Spin(10)).
 
-/-- **UNCONDITIONAL grand_unified_bootstrap — CLOSED (axiomatic + floor
-    witness), session 440.**
+/-- **grand_unified_bootstrap without its hypotheses: mass gap supplied by an axiom,
+    Bekenstein conjunct floor-witnessed (session 440). Not unconditional: it rests
+    on `constructive_yang_mills_existence_axiom`.**
 
     The grand unified bootstrap stated WITHOUT the universal mass-gap
     hypothesis AND WITHOUT the `BekensteinVerificationBoundHolds`
-    axiom. Asserts the four bootstrap conjuncts unconditionally.
+    axiom. Asserts the four bootstrap conjuncts with no hypotheses, the
+    first one through the Yang-Mills existence axiom.
 
     Closure status per conjunct: conjunct 1 (QCD mass gap) is
-    axiom-discharged via `yang_mills_existence_and_mass_gap_unconditional`
-    (→ `constructive_yang_mills_existence_axiom`, Mathlib-debt); conjuncts
+    axiom-discharged via `YangMillsExistence.massGap` applied to
+    `constructive_yang_mills_existence_axiom` (Mathlib-debt); conjuncts
     2 and 3 are genuine proofs (`anomaly_cancels_su5`, `it_from_bit`);
     conjunct 4 is a floor witness.
 
@@ -846,14 +841,11 @@ theorem grand_unified_bootstrap_unconditional :
           the docstring). -/
     (∃ (R E S A G : ℝ), 0 < R ∧ 0 < E ∧ 0 < G ∧
       0 ≤ S ∧ 0 ≤ A ∧ S ≤ A / (4 * G)) := by
-  -- Conjunct 1 (QCD gap): the full Wightman package from
-  -- `yang_mills_existence_and_mass_gap_unconditional` at SU(3), projected
-  -- from the 8-tuple to the 6-tuple needed here (drop classicalLimit).
-  have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ_qcd, hΔ_qcd, hgap⟩, _⟩ :=
-    yang_mills_existence_and_mass_gap_unconditional
-      (↥(Matrix.specialUnitaryGroup (Fin 3) ℂ)) (fun _ => 1)
-        (fun _ _ => 0) (isEulerLagrangeOpOf_const 1)
-        ⟨1, fun _ => le_rfl⟩ ⟨fun _ => 0, fun _ => le_rfl⟩ ⟨fun _ => 0, one_ne_zero⟩
+  -- Conjunct 1 (QCD gap): the mass-gap part of the YM existence axiom at
+  -- SU(3), through `YangMillsExistence.massGap` (drops classicalLimit).
+  have ⟨H, hnag, hips, hcs, qft, hnt, ⟨Δ_qcd, hΔ_qcd, hgap⟩⟩ :=
+    YangMillsExistence.massGap
+      (constructive_yang_mills_existence_axiom (↥(Matrix.specialUnitaryGroup (Fin 3) ℂ)))
   refine ⟨⟨H, hnag, hips, hcs, qft, hnt, Δ_qcd, hΔ_qcd, hgap⟩,
     anomaly_cancels_su5,
     ⟨by decide, fun spec fuel hfuel => it_from_bit spec fuel hfuel⟩, ?_⟩
@@ -862,9 +854,9 @@ theorem grand_unified_bootstrap_unconditional :
   norm_num
   -- NOTE: honest companion added s439, closed s440, conjuncts 1 + 3
   --   strengthened s647 (audit). Conjunct 1 (QCD gap) is discharged via
-  --   `yang_mills_existence_and_mass_gap_unconditional` at SU(3), itself
-  --   axiom-discharged via `constructive_yang_mills_existence_axiom`
-  --   (Mathlib-debt). Conjunct 3 is the genuine `it_from_bit` theorem
+  --   `YangMillsExistence.massGap` applied to
+  --   `constructive_yang_mills_existence_axiom` at SU(3) (Mathlib-debt).
+  --   Conjunct 3 is the genuine `it_from_bit` theorem
   --   plus a kernel-checked `decide` on the detector length. Conjunct 4
   --   is the structural Bekenstein-shape inequality at the floor (R=E=G=1,
   --   S=A=0). The richer claim (Bekenstein-bounded verification) lives in

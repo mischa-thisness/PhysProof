@@ -10,8 +10,10 @@ import PhysProof.Util.AssertNotVacuous
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.AxiomCooccurrence
 import PhysProof.Util.AxiomCarriers
+import PhysProof.Util.SorryCarriers
 import PhysProof.Util.PhysTagAttribute
 import PhysProof.Util.HeadlineScope
+import PhysProof.Util.ProbeDegenerate
 
 -- Reviewed concrete constructions, session1020
 import PhysProof.Algebra.LieGroup.EuclideanSpinIsometricEmbedding
@@ -948,7 +950,9 @@ import PhysProof.Bridge.QuantumInfoBridge
 --     promoted into the canonical def). MutationTest imports it, so both are now wireable.
 --   • Interactive.Explore referenced identifiers it never imported (z_boson_mass et al.); fixed
 --     by importing ParticleZooTest.
--- `make orphan-check` now fails if any module becomes unreachable from this root again.
+-- `make orphan-check` (scripts/check-orphans.py, also run in CI) fails if any module becomes
+-- unreachable from this root again, and the `globs` of the PhysProof lean_lib in lakefile.toml
+-- make `lake build` compile every module under PhysProof/ even before it is imported here.
 import PhysProof.Validation.ParticleZooTest
 import PhysProof.Validation.FundamentalConstantsTest
 import PhysProof.Validation.MutationTest
@@ -1336,8 +1340,33 @@ import PhysProof.Physics.Gravity.SchwarzschildPPN
 -- pinned is gone. This is its designed end state, announced in its own comment
 -- above ("When the axioms are repaired, this line fails and must be deleted —
 -- that failure is the intended notification"). The two former carriers,
--- parallelTransport_const_loop and holonomyGroup_one_mem, are no longer vacuous:
--- they now rest on an honest open sorry instead of a derivation from False.
+-- parallelTransport_const_loop and holonomyGroup_one_mem, no longer rest on an
+-- axiom pair from which False is derivable.
+--
+-- CORRECTION (2026-12, audit SEC-2/COR-1): they are STILL VACUOUS. The two open
+-- sorrys they now rest on, `horizontalLift_exists_unconditional` and
+-- `horizontalLift_unique` (Connection.lean), are the deleted axioms re-entered
+-- with unchanged generality, and `HorizontalLiftChoice.live_pair_unsat` proves
+-- without sorry that the two statements cannot both hold. A declaration using
+-- both proves nothing, exactly as before s840. Neither marker can be closed as
+-- typed; the repair is a joint restatement (owner decision
+-- `s920-horizontal-lift-restatement`), not proof effort.
+--
+-- Until then the two gates below pin the damage two-sidedly, by constant
+-- dependency rather than axiom closure (every sorry contributes the same
+-- `sorryAx`, so collectAxioms cannot tell the pair apart):
+-- * the declarations that use BOTH markers are exactly the two above;
+-- * the project definitions whose value rests on sorryAx are exactly the
+--   transport/holonomy data built from the existence marker. The `sorryInDef`
+--   linter flags the same three; their `@[nolint sorryInDef]` is backed by
+--   this list, so a new carrier still fails the build.
+-- When the restatement lands, these lines fail and must be updated; that
+-- failure is the intended notification.
+assert_const_cooccurrence_confined PhysProof.horizontalLift_exists_unconditional
+  PhysProof.horizontalLift_unique to
+  PhysProof.parallelTransport_const_loop PhysProof.holonomyGroup_one_mem
+assert_sorry_def_carriers_confined to
+  PhysProof.parallelTransport PhysProof.holonomy PhysProof.holonomyGroup
 
 -- ============================================================
 -- RETIRED s906 (road-001 U6): the confinement gate for
@@ -1419,6 +1448,46 @@ assert_axiom_carriers_confined
   PhysProof.grand_unified_bootstrap_unconditional
   PhysProof.grand_unified_proof_spin10_unconditional
   PhysProof.grand_unified_proof_su5_unconditional
+
+-- ============================================================
+-- Carrier confinement: the RH and Cubitt-Perez-Garcia-Wolf axioms (2026-12)
+-- ============================================================
+-- Until these lines the Yang-Mills block above was the only reach gate, so a
+-- new declaration could rest on `riemann_hypothesis_axiom` (Mathlib's
+-- `RiemannHypothesis`, assumed) or on the CPW encoding axioms and nothing
+-- would fail. The CPW halting axiom is the riskier of the two: it states
+-- halting <-> gapless, the mirror image of CPW Theorem 1 (see its docstring
+-- and `prop-2026-08-09-001`), and nothing in the tree settles whether that
+-- orientation is consistent with the concrete `hasSpectralGap`.
+--
+-- Same two-sided contract as above: a NEW carrier fails the build, and a
+-- listed name that stops carrying the axiom fails it too. The lists were
+-- measured by the gate itself over the whole environment, not counted by eye.
+-- RH reaches only the old Berry-Keating name (a deprecated theorem proved from
+-- it) and the property that name concludes. The two CPW property axioms carry
+-- the encoding axiom because their types mention it.
+assert_axiom_carriers_confined
+  PhysProof.RiemannHypothesis.riemann_hypothesis_axiom to
+  PhysProof.RiemannHypothesis.riemann_hypothesis_axiom
+  PhysProof.RiemannHypothesis.berry_keating_operator_existence_axiom
+  PhysProof.RiemannHypothesis.berryKeatingOperatorExistenceProperty
+assert_axiom_carriers_confined
+  PhysProof.cubitt_perez_wolf_encoding to
+  PhysProof.cubitt_perez_wolf_encoding
+  PhysProof.cubitt_perez_wolf_encoding_computable
+  PhysProof.cubitt_perez_wolf_encoding_halting
+  PhysProof.cubittPerezWolfEncodingProperty
+  PhysProof.spectral_gap_halting_reduction_unconditional
+assert_axiom_carriers_confined
+  PhysProof.cubitt_perez_wolf_encoding_computable to
+  PhysProof.cubitt_perez_wolf_encoding_computable
+  PhysProof.cubittPerezWolfEncodingProperty
+  PhysProof.spectral_gap_halting_reduction_unconditional
+assert_axiom_carriers_confined
+  PhysProof.cubitt_perez_wolf_encoding_halting to
+  PhysProof.cubitt_perez_wolf_encoding_halting
+  PhysProof.cubittPerezWolfEncodingProperty
+  PhysProof.spectral_gap_halting_reduction_unconditional
 
 -- ============================================================
 -- Carrier confinement: the two bisection axioms — RETIRED (session 903)
@@ -1947,6 +2016,33 @@ assert_axiom_retired "PhysProof.clebschGordan_equivariant_iso_inhabited_axiom"
 assert_axiom_retired "PhysProof.baez_huerta_commutative_axiom"
 assert_axiom_retired "PhysProof.inclSU5_Spin10"
 assert_axiom_retired "PhysProof.inclPS_Spin10"
+
+-- Computed statement-shape signals for every `_unconditional` theorem (2026-12 audit, SEC-9).
+-- `#probe_unconditional` runs the `#probe_degenerate` portfolio (PhysProof/Util/ProbeDegenerate)
+-- on each one, without its own proof, and lists the unused explicit binders. The output is
+-- pinned so that an `_unconditional` theorem gaining or losing a signal changes this file. A
+-- listed theorem is not wrong; its statement carries no content the portfolio cannot rebuild,
+-- or it never uses a binder its signature asks for. An unlisted one is not thereby shown to
+-- have content (for example `physproof_isAware_unconditional`, whose content is emptied by the
+-- stub definitions it unfolds to, which the portfolio does not unfold).
+/--
+info: PhysProof.Constructive.thermodynamic_limit_exists_unconditional: unused _hd
+PhysProof.Constructive.thermodynamic_limit_preserves_OS_unconditional: unused _hd
+PhysProof.Constructive.thermodynamic_limit_preserves_gap_unconditional: unused _hd
+PhysProof.Constructive.yang_mills_continuum_limit_unconditional: unused _G
+PhysProof.HolographicEntropy.bousso_covariant_entropy_bound_unconditional: unused a
+PhysProof.HolographicEntropy.entanglement_is_geometry_unconditional: closed by `aesop`
+PhysProof.OS_reconstruction_unconditional: unused _os
+PhysProof.PregeometryTarget.the_bootstrap_unconditional: closed by `exact ⟨1, by norm_num⟩`
+PhysProof.atoms_form_crystals_unconditional: closed by `aesop`
+PhysProof.horizontalLift_exists_unconditional: unused hp₀
+PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional: unused _e_sq, _he
+PhysProof.latticeGapSurvivesContinuumLimit_unconditional: unused _G
+PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
+13 of 77 _unconditional theorems flagged
+-/
+#guard_msgs (whitespace := lax) in
+#probe_unconditional
 
 -- Live-axiom inventory (2026-11-13). Every `axiom` declared in a PhysProof module must be
 -- listed in `PhysProof.Axioms.allLiveAxiomItems`, and every listed name must be a live

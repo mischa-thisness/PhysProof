@@ -539,6 +539,7 @@ def fiveBarRep : LieGroupRep SU5 (Fin 5 → ℂ) where
       rw [Finset.sum_comm]
       congr 1; ext k; rw [Finset.mul_sum]; congr 1; ext j; ring
   }
+  smooth := LieGroupRepIsSmooth.placeholder _
 
 /-- The 10-dimensional representation: the antisymmetric tensor ∧²(ℂ⁵).
 

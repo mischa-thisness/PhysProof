@@ -162,10 +162,14 @@ set_option relaxedAutoImplicit false
 set_option linter.style.longLine false
 
 /-!
-# PhysProof.Validation.Omnibus — GENERATED, do not edit by hand
+# PhysProof.Validation.Omnibus — maintained by hand in this repository
 
-Regenerate with `python3 scripts/generate-validation-omnibus.py`; verify
-sync with `--check`. Every entry below names an existing kernel-checked
+This file was generated upstream by `scripts/generate-validation-omnibus.py`,
+which is not part of this repository (in PhysProof-early). Until a completeness
+check written in Lean replaces the generator's `--check`, edit it by hand:
+when a closed `TestablePrediction.isConsistent` theorem or a refutation is
+added to `Validation/`, add its import, its registry entry and its conjunct,
+and update the counts. Every entry below names an existing kernel-checked
 theorem; the module adds the aggregation and the counts, nothing else.
 -/
 

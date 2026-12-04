@@ -227,10 +227,11 @@ structure HaPPYCode where
   /-- Bond dimension is at least 2 -/
   bondDim_ge : 2 ≤ bondDim
   /-- Each tensor is perfect, encoded by the opaque placeholder Prop
-      `IsPerfectHaPPY` and discharged by the named axiom
-      `IsPerfectHaPPY.placeholder`. -/
-  isPerfect : IsPerfectHaPPY numBulk numBoundary bondDim :=
-    IsPerfectHaPPY.placeholder numBulk numBoundary bondDim
+      `IsPerfectHaPPY`. No default (2026-12 audit): a construction site
+      supplies it, and a site that uses the axiom `IsPerfectHaPPY.placeholder`
+      names it. That axiom holds for every size, so this field does not yet
+      restrict which codes are perfect. -/
+  isPerfect : IsPerfectHaPPY numBulk numBoundary bondDim
 
 /-- The holographic entropy of a boundary region in a HaPPY code.
 

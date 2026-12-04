@@ -9,7 +9,7 @@ witness_level: intended
 domain: quantum_info
 desc: Eight published CHSH S-values (1998–2022) on six physical platforms — photons, NV spins, trapped ions, neutral atoms, superconducting qubits, Josephson phase qubits — each recorded as a Measurement with its exact published 1σ uncertainty and proved to sit, as a whole 1σ band, inside the half-open window (2, 2√2] whose two edges are theorems of this library. The lower edge 2 is chsh_inequality (every local-hidden-variable model has S ≤ 2); the upper edge 2√2 is chsh_pauli_norm, the exact operator norm of the Pauli CHSH operator, itself the specialisation of the C*-algebra ceiling chsh_tsirelson_ceiling. Each datum also carries a refutation of the LHV band [0, 2], and a corpus-level theorem places every LHV model's S strictly below every datum's 1σ floor. Zero sorrys, zero axioms.
 relevance: BellTest.lean and CHSHLoopholeFreeTest.lean cover the three 2015 loophole-free tests, Aspect 1982 and Storz 2023 on three platforms. This file lands the eight CHSH rows of the 2026-10-07 quantum_info ledger — three new platforms (trapped ions, neutral atoms, Josephson phase qubits), the first locality-closing test (Weihs 1998), the Hensen replication run (2016), two device-independent QKD links (Nadlinger 2022, Zhang 2022), the human-randomness BIG Bell Test (2018, ETH entry) and the two detection-loophole-closing matter-qubit firsts (Matsukevich 2008, Ansmann 2009). The window is the same derived window the siblings use, so the domain's Bell corpus now spans sixteen S-values with both edges derived rather than typed.
-diffRationale: Easy. Eight Measurement records, eight TestablePrediction instances on Set.Ioc 2 (2√2), one generic containment lemma (Icc ⊆ Ioc through Set.Icc_subset_Ioc_iff, the upper edge through the squaring identity 2√2 = √8 from tsirelson_bound and Real.le_sqrt_of_sq_le), eight LHV refutations through BellTest's violates_lhv_of_lower_gt_two, and a corpus list with List-quantified theorems closed by norm_num over exact rationals. The only non-arithmetic content is imported — chsh_inequality and chsh_pauli_norm — and the matches_derived theorem binds both edges to those two names.
+diffRationale: Easy. Eight Measurement records, eight TestablePrediction instances on Set.Ioc 2 (2√2), one generic containment lemma (Icc ⊆ Ioc through Set.Icc_subset_Ioc_iff, the upper edge through the squaring identity 2√2 = √8 from two_sqrt_two_eq_sqrt_eight and Real.le_sqrt_of_sq_le), eight LHV refutations through BellTest's violates_lhv_of_lower_gt_two, and a corpus list with List-quantified theorems closed by norm_num over exact rationals. The only non-arithmetic content is imported — chsh_inequality and chsh_pauli_norm — and the matches_derived theorem binds both edges to those two names.
 ref: Rosenfeld et al. (2017), Weihs et al. (1998), Nadlinger et al. (2022), Hensen et al. (2016), Zhang et al. (2022), The BIG Bell Test Collaboration (2018), Matsukevich et al. (2008), Ansmann et al. (2009), CHSH (1969), Tsirelson (1980)
 url: https://doi.org/10.1103/PhysRevLett.119.010402
 links:
@@ -257,7 +257,7 @@ upper edge is the exact Tsirelson ceiling `‖chshOp‖ = 2√2` of `chsh_pauli_
 (PauliCHSH.lean) and is *included*: the ceiling is attained by the Bell state, so a
 band reaching it would still be quantum-consistent. The lemma below is the one
 containment used eight times; the irrational edge is handled through the squaring
-identity `2√2 = √8` (`tsirelson_bound.1`) exactly as `consistent_qm_of_sq_le` does
+identity `2√2 = √8` (`two_sqrt_two_eq_sqrt_eight.1`) exactly as `consistent_qm_of_sq_le` does
 in BellTest.lean. -/
 
 /-- A CHSH datum whose 1σ floor strictly exceeds `2` and whose 1σ ceiling squares
@@ -271,7 +271,7 @@ theorem chshCorpus_in_window (m : Measurement)
     m.consistentWith (Set.Ioc 2 (2 * Real.sqrt 2)) := by
   unfold Measurement.consistentWith Measurement.interval
   refine (Set.Icc_subset_Ioc_iff m.interval_nonempty).mpr ⟨hlo, ?_⟩
-  rw [tsirelson_bound.1]
+  rw [two_sqrt_two_eq_sqrt_eight.1]
   exact Real.le_sqrt_of_sq_le hhi
 
 #check chshCorpus_in_window
@@ -280,7 +280,7 @@ theorem chshCorpus_in_window (m : Measurement)
 -- point is attained by the Bell state, so a band reaching it is still quantum).
 example : (2 : ℝ) ∉ Set.Ioc (2 : ℝ) (2 * Real.sqrt 2) := fun h => lt_irrefl _ h.1
 example : 2 * Real.sqrt 2 ∈ Set.Ioc (2 : ℝ) (2 * Real.sqrt 2) :=
-  ⟨tsirelson_bound.2, le_rfl⟩
+  ⟨two_sqrt_two_eq_sqrt_eight.2, le_rfl⟩
 
 /-! ## Experimental data — eight CHSH S-values, transcribed exactly
 

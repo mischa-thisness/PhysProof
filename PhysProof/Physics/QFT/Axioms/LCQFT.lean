@@ -153,13 +153,16 @@ structure GlobHypSpacetime where
   carrier : Type*
   /-- Spacetime dimension -/
   dim : ℕ
-  /-- Global hyperbolicity, encoded by `IsGloballyHyperbolicP` and
-      discharged by the named axiom. -/
-  isGloballyHyperbolic : IsGloballyHyperbolicP carrier dim :=
-    IsGloballyHyperbolicP.placeholder carrier dim
-  /-- Existence of a Cauchy surface, encoded by `HasCauchySurfaceP`. -/
-  hasCauchySurface : HasCauchySurfaceP carrier dim :=
-    HasCauchySurfaceP.placeholder carrier dim
+  /-- Global hyperbolicity, encoded by `IsGloballyHyperbolicP`. No default
+      (2026-12 audit): a construction site supplies it, so a site that rests
+      on the axiom `IsGloballyHyperbolicP.placeholder` says so where it is
+      built. That axiom holds for every carrier, so this field does not yet
+      restrict which types count as spacetimes. -/
+  isGloballyHyperbolic : IsGloballyHyperbolicP carrier dim
+  /-- Existence of a Cauchy surface, encoded by `HasCauchySurfaceP`. No
+      default, for the same reason; `HasCauchySurfaceP.placeholder` holds for
+      every carrier. -/
+  hasCauchySurface : HasCauchySurfaceP carrier dim
 
 /-- **Axiomatic placeholder Prop** for causal convexity of an embedding
     `map : M.carrier → N.carrier`. -/
@@ -181,8 +184,10 @@ axiom PreservesOrientationM.placeholder
     PreservesOrientationM map
 
 /-- A morphism in Loc — **as carried by this type**: an injective map of
-carriers, with causal convexity and orientation preservation as Props that
-default to their named placeholder axioms.
+carriers, with causal convexity and orientation preservation as Props. The
+two Props have no default (2026-12 audit): every construction site supplies
+them, and a site that uses the placeholder axioms names them. Those axioms
+hold for every map, so the fields do not yet restrict which maps qualify.
 
 For LCQFT to work, morphisms in the category Loc must preserve:
 1. The causal structure (order-preserving)
@@ -205,11 +210,9 @@ structure LocMorphism (M N : GlobHypSpacetime) where
   /-- The map is injective -/
   injective : Function.Injective map
   /-- The image is causally convex, encoded by `CausallyConvexM`. -/
-  causallyConvex : CausallyConvexM map :=
-    CausallyConvexM.placeholder map
+  causallyConvex : CausallyConvexM map
   /-- The map preserves orientation, encoded by `PreservesOrientationM`. -/
-  preservesOrientation : PreservesOrientationM map :=
-    PreservesOrientationM.placeholder map
+  preservesOrientation : PreservesOrientationM map
 
 /-- Identity morphism in Loc. -/
 def LocMorphism.id (M : GlobHypSpacetime) : LocMorphism M M where
@@ -273,6 +276,8 @@ def IsometricLocMorphism.comp {M N P : LorentzianGlobHypSpacetime}
 noncomputable def timelikeLine : LorentzianGlobHypSpacetime where
   carrier := ℝ
   dim := 1
+  isGloballyHyperbolic := IsGloballyHyperbolicP.placeholder _ _
+  hasCauchySurface := HasCauchySurfaceP.placeholder _ _
   interval := fun x y => -(x - y) ^ 2
   interval_symm := fun x y => by ring
   interval_self := fun x => by ring
@@ -288,7 +293,9 @@ theorem locMorphism_need_not_be_isometric :
       ∃ x y, timelikeLine.interval (f.map x) (f.map y) ≠ timelikeLine.interval x y := by
   refine ⟨{ map := fun t : ℝ => 2 * t
             injective := fun (a b : ℝ) (h : (2 : ℝ) * a = 2 * b) =>
-              (mul_left_cancel₀ two_ne_zero h : a = b) }, (0 : ℝ), (1 : ℝ), ?_⟩
+              (mul_left_cancel₀ two_ne_zero h : a = b)
+            causallyConvex := CausallyConvexM.placeholder _
+            preservesOrientation := PreservesOrientationM.placeholder _ }, (0 : ℝ), (1 : ℝ), ?_⟩
   show -((2 : ℝ) * 0 - 2 * 1) ^ 2 ≠ -((0 : ℝ) - 1) ^ 2
   norm_num
 

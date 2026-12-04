@@ -7,7 +7,7 @@ difficulty: medium
 blockedBy:
 blocks:
 desc: The operator-theoretic core of Tsirelson's bound — a genuine C*-algebra norm bound, strengthening the existing arithmetic stub (2*sqrt 2 = sqrt 8) in BellTheorem.
-relevance: The quantum CHSH ceiling S <= 2*sqrt(2) (Tsirelson 1980) is the maximum quantum violation of the Bell/CHSH inequality. BellTheorem.tsirelson_bound proves only the arithmetic identity 2*sqrt 2 = sqrt 8; this module supplies the genuine operator content via the C*-identity: a self-adjoint operator whose square has norm at most 8 has norm at most 2*sqrt(2). For the CHSH operator C = A0B0+A0B1+A1B0-A1B1 built from +-1 observables on commuting subsystems, the sum-of-squares identity C^2 = 4 - [A0,A1][B0,B1] bounds the commutator product by 4 and hence ||C^2|| <= 8, so ||C|| <= 2*sqrt(2). A witness-depth upgrade for the Bell/CHSH cluster.
+relevance: The quantum CHSH ceiling S <= 2*sqrt(2) (Tsirelson 1980) is the maximum quantum violation of the Bell/CHSH inequality. BellTheorem.two_sqrt_two_eq_sqrt_eight (formerly tsirelson_bound) proves only the arithmetic identity 2*sqrt 2 = sqrt 8; this module supplies the genuine operator content via the C*-identity: a self-adjoint operator whose square has norm at most 8 has norm at most 2*sqrt(2). For the CHSH operator C = A0B0+A0B1+A1B0-A1B1 built from +-1 observables on commuting subsystems, the sum-of-squares identity C^2 = 4 - [A0,A1][B0,B1] bounds the commutator product by 4 and hence ||C^2|| <= 8, so ||C|| <= 2*sqrt(2). A witness-depth upgrade for the Bell/CHSH cluster.
 ref: Tsirelson (Cirel'son), Lett. Math. Phys. 4, 93 (1980); Landau, Phys. Lett. A 120, 54 (1987)
 url: https://en.wikipedia.org/wiki/Tsirelson%27s_bound
 integrity: 100
@@ -35,7 +35,7 @@ breaks: The square's area cap of 8 is itself the deep result (the sum-of-squares
 /-
 # Tsirelson's bound: the operator-theoretic core
 
-`PhysProof/Physics/Quantum/BellTheorem.lean` proves `tsirelson_bound`, but that is
+`PhysProof/Physics/Quantum/BellTheorem.lean` proves `two_sqrt_two_eq_sqrt_eight`, but that is
 only the *arithmetic* identity `2·√2 = √8` together with `2 < 2·√2`. The genuine
 content of Tsirelson's bound is operator-theoretic: in a C\*-algebra, a
 self-adjoint element `C` whose square has norm at most `8` satisfies

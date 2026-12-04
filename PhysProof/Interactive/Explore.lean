@@ -6,8 +6,9 @@ difficulty: easy
 blocks:
 blockedBy: measurement, consistency
 desc: Interactive guided exploration of PhysProof -- type-directed physics queries, computable demonstrations, and validation examples
-relevance: The primary entry point for anyone wanting to interact with PhysProof. Demonstrates
-  what the library can compute (BF interpreter, gap detection, conservation laws), what it can
+relevance: The interactive entry point, after README.md, for anyone wanting to try PhysProof in
+  an editor. Demonstrates what the library can compute (BF interpreter, gap detection,
+  conservation laws), what it can
   validate (experimental data against theoretical bounds), and what it can prove (type signatures
   as scientific claims). This file IS the interactive physics REPL.
 ref: PhysProof documentation
@@ -26,7 +27,7 @@ to see results. Modify parameters to explore different physical systems.
 1. **What can we compute?** -- `#eval` demonstrations of computable physics
 2. **What can we validate?** -- Experimental data vs theoretical bounds
 3. **What have we proved?** -- Key theorem signatures as scientific claims
-4. **What's still open?** -- The sorry frontier and what it means
+4. **What's still open?** -- What each headline states, and the sorry frontier
 5. **Try it yourself** -- Templates for adding new experiments
 -/
 
@@ -110,6 +111,7 @@ import PhysProof.Physics.Classical.Noether
 import PhysProof.Foundations.ConstructorTheory.Task
 import PhysProof.Foundations.ReversibleComputation
 import PhysProof.Targets.YangMillsMassGap
+import PhysProof.Validation.HeadlineScopeLedger
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -301,36 +303,61 @@ Bijective gates that conserve information. -/
 #check @reversible_CA_information_conservation
 -- Injective CA rules preserve information through evolution
 
-/-! ## 3.4 Yang-Mills Mass Gap (CONDITIONAL FORM)
+/-! ## 3.4 Yang-Mills Mass Gap (TOY MODEL, NOT THE CLAY PROBLEM)
 
-The Millennium Prize problem. Our type signature captures the
-precise mathematical statement. The proof is conditional on
-deferred Mathlib infrastructure. -/
+Named for the Millennium Prize problem, but it does not state it. The
+build-checked headline scope ledger (`Validation/HeadlineScopeLedger.lean`)
+grades this theorem `toy_model`: its hypotheses restate what it concludes,
+and the action is arbitrary, with no tie to Yang-Mills. Its proof rests on
+the project axiom `compact_simple_classification`. The `_unconditional`
+form is also `toy_model`; it rests additionally on
+`constructive_yang_mills_existence_axiom`, which assumes what the Clay
+problem asks to be proved. -/
 
 #check @PhysProof.yang_mills_existence_and_mass_gap
--- The central claim: Yang-Mills theory exists with a mass gap
+-- Named for the Clay problem; graded toy_model by the ledger (see above)
 
 /-! # Part 4: What's Still Open?
 
-The sorry frontier -- 24 open sorry tokens as of session 738 (682
-provenance-verified closed), most of them permanent-by-design paper
-admissions. Live numbers: `.sorry-db` / `make sorry-stats`; the
-dashboard at physproof.thisness.us tracks the frontier in real time. -/
+## 4.1 What each headline states
 
--- The frontier splits into two very different halves:
--- 1. 8 permanent admissions (status: stuck, tagged permanent-by-design):
+The 26 headline theorems, each with the ledger's grade of how much of its
+named result the Lean statement states, and the project axioms its proof
+rests on (checked against the kernel on every build). None is graded
+`whole`. The command below prints the ledger as it is now. -/
+
+#headline_scopes
+
+/-! ## 4.2 The sorry frontier
+
+No count is kept here, because a hard-coded count goes stale. The build
+reports every declaration that uses `sorry` as a warning:
+`lake build 2>&1 | grep "declaration uses .sorry."`. Most of them are
+permanent-by-design admissions marked `DO NOT DISCHARGE`. (Upstream, in
+PhysProof-early, tracks them in `.sorry-db`; that database is not part of this
+repository.) -/
+
+-- The frontier splits into two very different kinds:
+-- 1. Permanent admissions (tagged permanent-by-design), for example:
 --    the In-Verse Elephant §8 gaps (HonestGaps.lean), the Chiang-reply
 --    open tensions (ChiangTest.lean), and the compression-intelligence
 --    dispositions (CompressionIntelligence.lean). For these the sorry
 --    IS the content of the admission — they are not backlog and are
 --    never to be discharged without a paper revision.
--- 2. 8 attackable `_unconditional` companions: five SheafOfSorries
---    cohomology statements plus haagKastler_is_lcqft_on_minkowski,
---    horizontalLift_exists, and latticeGapSurvivesContinuumLimit.
+-- 2. Attackable `_unconditional` companions, for example the SheafOfSorries
+--    cohomology statements plus haagKastler_is_lcqft_on_minkowski
+--    and latticeGapSurvivesContinuumLimit.
 --    Each is a precise mathematical claim waiting on in-house
 --    infrastructure per the Yang-Mills construction charter
 --    (docs/YANG-MILLS-CONSTRUCTION.md): these are build-queue items,
 --    not "Mathlib blockers".
+-- 3. Statements that cannot be closed as typed. The horizontal-lift pair
+--    `horizontalLift_exists_unconditional` / `horizontalLift_unique`
+--    (Connection.lean) is jointly unsatisfiable, proved without sorry as
+--    `HorizontalLiftChoice.live_pair_unsat`, so at most one of them is
+--    true and neither is attackable as stated. It awaits a joint
+--    restatement; `PhysProof.lean` pins its two consumers that prove
+--    nothing (`parallelTransport_const_loop`, `holonomyGroup_one_mem`).
 --
 -- Historical note: this section once read "34 open sorries as of
 -- session 214" and called the Fock-space instances "Mathlib-blocked".
