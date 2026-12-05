@@ -1810,7 +1810,7 @@ theorem cpt_translation_inner_product
       Θ.toFun (qft.poincareRep (a, 1) v) =
       qft.poincareRep ((-a : MinkowskiSpace), 1) (Θ.toFun v))
     (a : MinkowskiSpace) (v w : H)
-    (hv : v ∈ qft.commonDomain) (hw : w ∈ qft.commonDomain) :
+    (_hv : v ∈ qft.commonDomain) (hw : w ∈ qft.commonDomain) :
     @inner ℂ H _ (Θ.toFun v) (qft.poincareRep ((-a : MinkowskiSpace), 1)
       (Θ.toFun w)) =
     @inner ℂ H _ (qft.poincareRep (a, 1) w) v := by

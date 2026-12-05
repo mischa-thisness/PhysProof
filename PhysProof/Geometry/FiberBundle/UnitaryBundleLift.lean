@@ -1700,7 +1700,7 @@ same start and `transport_unique` leaves no room.
 This is what justifies s865's `rectHolonomy`: for a connection with constant
 components the four edge transports are not *posited* to be exponentials, they
 *are* exponentials. -/
-theorem transport_const_eq_exp {a : 𝔸} {T : ℝ} (hT : 0 ≤ T) {g : ℝ → 𝔸}
+theorem transport_const_eq_exp {a : 𝔸} {T : ℝ} (_hT : 0 ≤ T) {g : ℝ → 𝔸}
     (hg0 : g 0 = 1)
     (hg : ∀ t ∈ Icc (0 : ℝ) T,
       HasDerivWithinAt g (-(a * g t)) (Icc (0 : ℝ) T) t) :
@@ -2296,7 +2296,7 @@ theorem norm_transport_sub_one_le {T : ℝ} (hT : 0 ≤ T) {K : ℝ} {A g : ℝ 
 /-- **The convenience form**, with the coefficient and the lift bounded
 separately. `‖A t · g t‖ ≤ ‖A t‖ · ‖g t‖ ≤ C · M` is the whole step. -/
 theorem norm_transport_sub_one_le' {T : ℝ} (hT : 0 ≤ T) {C M : ℝ} {A g : ℝ → 𝔸}
-    (hMnn : 0 ≤ M)
+    (_hMnn : 0 ≤ M)
     (hC : ∀ t ∈ Icc (0 : ℝ) T, ‖A t‖ ≤ C)
     (hM : ∀ t ∈ Icc (0 : ℝ) T, ‖g t‖ ≤ M)
     (hg0 : g 0 = 1)
@@ -3104,7 +3104,7 @@ The `ε ≤ 1` hypothesis is where `ε³ ≤ ε²` and `ε⁴ ≤ ε²` come fro
 mixed terms are *better* than second order and are simply absorbed. -/
 theorem prodErr_le_of_le {rA mA rB mB K₁ K₂ ε : ℝ}
     (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1)
-    (hrA0 : 0 ≤ rA) (hrB0 : 0 ≤ rB) (hmA0 : 0 ≤ mA) (hmB0 : 0 ≤ mB)
+    (_hrA0 : 0 ≤ rA) (hrB0 : 0 ≤ rB) (_hmA0 : 0 ≤ mA) (hmB0 : 0 ≤ mB)
     (hK1 : 0 ≤ K₁) (hK2 : 0 ≤ K₂)
     (hrA : rA ≤ K₁ * ε ^ 2) (hrB : rB ≤ K₁ * ε ^ 2)
     (hmA : mA ≤ K₂ * ε) (hmB : mB ≤ K₂ * ε) :
@@ -3156,10 +3156,10 @@ constants and returns `prodErr KA₁ KA₂ KB₁ KB₂ · ε²`, so the constant
 exactly as the quantities do. -/
 theorem prodErr_le_of_le' {rA mA rB mB KA₁ KA₂ KB₁ KB₂ ε : ℝ}
     (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1)
-    (hrA0 : 0 ≤ rA) (hrB0 : 0 ≤ rB) (hmB0 : 0 ≤ mB)
+    (_hrA0 : 0 ≤ rA) (hrB0 : 0 ≤ rB) (hmB0 : 0 ≤ mB)
     (hKA1 : 0 ≤ KA₁) (hKA2 : 0 ≤ KA₂) (hKB1 : 0 ≤ KB₁) (hKB2 : 0 ≤ KB₂)
     (hrA : rA ≤ KA₁ * ε ^ 2) (hrB : rB ≤ KB₁ * ε ^ 2)
-    (hmA : mA ≤ KA₂ * ε) (hmB : mB ≤ KB₂ * ε) (hmA0 : 0 ≤ mA) :
+    (hmA : mA ≤ KA₂ * ε) (hmB : mB ≤ KB₂ * ε) (_hmA0 : 0 ≤ mA) :
     prodErr rA mA rB mB ≤ prodErr KA₁ KA₂ KB₁ KB₂ * ε ^ 2 := by
   have hε2 : (0 : ℝ) ≤ ε ^ 2 := sq_nonneg ε
   have hcube : ε ^ 3 ≤ ε ^ 2 := by nlinarith
@@ -3209,7 +3209,7 @@ coefficients, because `prodErr` is bilinear in exactly the way the estimate is.
 This closes what s883 named: the `O(ε²)` claim made in the s881 and s882
 journals is now a theorem rather than an observation about a formula. -/
 theorem squareBound_le {C nrm L ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1)
-    (hC : 0 ≤ C) (hnrm : 0 ≤ nrm) (hL : 0 ≤ L) :
+    (hC : 0 ≤ C) (hnrm : 0 ≤ nrm) (_hL : 0 ≤ L) :
     squareBound C nrm L ε
       ≤ (2 * L
           + prodErr

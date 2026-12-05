@@ -388,7 +388,7 @@ spectral support (`hneg`), `0 < Δ` (`hΔ`) and the empty interval `(0, Δ)` (`h
 likewise hypotheses of the theorem. The normalization `hΩnorm` is not used by the
 proof; it is kept only so that `hΩ` describes a rank-one projection (the sibling
 `norm_sub_vacuum_le` marks the same binder `_hΩnorm`). -/
-theorem norm_sub_vacuum_pow_nat_le (E : BorelPVM H) (Ω : H) (hΩnorm : ‖Ω‖ = 1)
+theorem norm_sub_vacuum_pow_nat_le (E : BorelPVM H) (Ω : H) (_hΩnorm : ‖Ω‖ = 1)
     (hΩ : ∀ v, zeroProjection E v = (inner ℂ Ω v) • Ω)
     {Δ a : ℝ} (hΔ : 0 < Δ) (ha : 0 ≤ a)
     (hneg : E.proj (Iio 0) measurableSet_Iio = OrthogonalProjection.zero)

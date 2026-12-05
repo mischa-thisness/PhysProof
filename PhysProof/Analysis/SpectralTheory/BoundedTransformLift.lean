@@ -513,7 +513,7 @@ theorem diagMeasure_gramSqrt_withDensity (x : H) :
 /-- **Every measurable symbol, at once.** The payoff of the measure identity:
 the density law now holds for symbols that are neither continuous nor
 bounded — in particular for the energy symbol `φ(t)² = t²/(1 − t²)`. -/
-theorem integral_diagMeasure_gramSqrt (x : H) {g : ℝ → ℝ} (hg : Measurable g) :
+theorem integral_diagMeasure_gramSqrt (x : H) {g : ℝ → ℝ} (_hg : Measurable g) :
     ∫ t, g t ∂(RMKSpectral.diagMeasure (boundedTransform T hsa)
         (gramSqrt T hsa x))
       = ∫ t, (Real.toNNReal (1 - t * t) : ℝ) * g t
@@ -705,7 +705,7 @@ theorem truncGram_le (n : ℕ) (t : ℝ) : truncGram n t ≤ (n : ℝ) + 1 := by
 
 /-- The companion family `gₙ = √(1 − t²)·fₙ` is bounded by `1` on the window —
 the domination that will let its limit be taken under the integral. -/
-theorem sqrt_mul_truncGram_le_one (n : ℕ) {t : ℝ} (ht : 0 ≤ 1 - t ^ 2) :
+theorem sqrt_mul_truncGram_le_one (n : ℕ) {t : ℝ} (_ht : 0 ≤ 1 - t ^ 2) :
     Real.sqrt (1 - t ^ 2) * truncGram n t ≤ 1 := by
   unfold truncGram
   have hpos : 0 < Real.sqrt (max (1 - t ^ 2) (1 / ((n : ℝ) + 1) ^ 2)) :=

@@ -720,7 +720,7 @@ private axiom gribov_no_global_gauge_axiom
     topology the connection space carries. A theorem that held for every topology,
     including ones with no analytic content, was always suspicious on its face. -/
 theorem gribov_hypothesis_is_necessary
-    (hG : ¬ ∀ (g h : G), g * h = h * g) :
+    (_hG : ¬ ∀ (g h : G), g * h = h * g) :
     ∃ (τ : TopologicalSpace (ConnectionForm G P M PB))
       (S : Set (ConnectionForm G P M PB)), IsContinuousGaugeSlice τ S := by
   classical

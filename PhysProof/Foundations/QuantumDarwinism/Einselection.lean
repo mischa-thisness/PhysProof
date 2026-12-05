@@ -338,7 +338,7 @@ theorem no_broadcast_superposition
     (hbroadcast : ∀ i : Fin 2,
       U (s i ⊗ₜ[ℂ] E₀) = s i ⊗ₜ[ℂ] E_copy i)
     (α β : ℂ) (hα : α ≠ 0) (hβ : β ≠ 0)
-    (hαβ : ‖α‖ ^ 2 + ‖β‖ ^ 2 = 1) :
+    (_hαβ : ‖α‖ ^ 2 + ‖β‖ ^ 2 = 1) :
     ¬ ∃ f : H_E,
       U ((α • s 0 + β • s 1) ⊗ₜ[ℂ] E₀) = (α • s 0 + β • s 1) ⊗ₜ[ℂ] f := by
   -- By linearity of the unitary U:

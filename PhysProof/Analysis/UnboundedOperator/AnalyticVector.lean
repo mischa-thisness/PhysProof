@@ -1559,7 +1559,7 @@ lemma AnalyticOrbit.expOrbit_term_hasDerivAt
     needed to feed `hasDerivAt_tsum_of_isPreconnected`. -/
 lemma AnalyticOrbit.expOrbit_term_deriv_norm_le
     {T : UnboundedOperator H} {x : H} (o : AnalyticOrbit T x)
-    (n : ℕ) (z : ℂ) (r : ℝ) (hr_nn : 0 ≤ r) (hz : ‖z‖ ≤ r) :
+    (n : ℕ) (z : ℂ) (r : ℝ) (_hr_nn : 0 ≤ r) (hz : ‖z‖ ≤ r) :
     ‖((n : ℂ) * z ^ (n - 1) / (Nat.factorial n : ℂ)) • o.seq n‖ ≤
       (n : ℝ) * r ^ (n - 1) / (Nat.factorial n : ℝ) * ‖o.seq n‖ := by
   rw [norm_smul, norm_div, norm_mul, norm_pow, RCLike.norm_natCast,

@@ -456,7 +456,7 @@ positivity — `hcompact` is not consumed.
 Reference: Reed & Simon, Vol I, Thm VI.9;
 Osterwalder & Seiler, Ann. Physics 110 (1978), Thm 2.1. -/
 theorem positiveSelfAdjoint_sqrtExists (T : H →L[ℂ] H)
-    (hcompact : IsCompactOperator T)
+    (_hcompact : IsCompactOperator T)
     (hsa : ∀ x y : H, @inner ℂ H _ (T x) y = @inner ℂ H _ x (T y))
     (hpos : ∀ x : H, 0 ≤ (@inner ℂ H _ (T x) x : ℂ).re) :
     ∃ A : H →L[ℂ] H,

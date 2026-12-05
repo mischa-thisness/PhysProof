@@ -443,7 +443,7 @@ private lemma givens_mul_entry_k0 {m : ℕ} (k : Fin (m + 1)) (hk : (0 : Fin (m 
 
 /-- G(0, k, θ) preserves entries (i, 0) for i ∉ {0, k}. -/
 private lemma givens_mul_preserves_col0 {m : ℕ} (k : Fin (m + 1))
-    (hk : (0 : Fin (m + 1)) ≠ k)
+    (_hk : (0 : Fin (m + 1)) ≠ k)
     (θ : ℝ) (C : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) (i : Fin (m + 1))
     (hi0 : i ≠ 0) (hik : i ≠ k) :
     (givensRotation 0 k θ * C) i 0 = C i 0 := by
@@ -1918,7 +1918,7 @@ set_option maxHeartbeats 1600000 in
 private lemma so3_pi_from_half_turn
     (N : Subgroup (SpecialOrthogonalGroup 3)) (hN : N.Normal)
     (θ : ℝ) (hθ_in_N : givensRotation12 θ ∈ N)
-    (hc_le : Real.cos θ ≤ 0) (hc_ne : Real.cos θ ≠ -1 ∨ Real.sin θ ≠ 0) :
+    (hc_le : Real.cos θ ≤ 0) (_hc_ne : Real.cos θ ≠ -1 ∨ Real.sin θ ≠ 0) :
     ∃ R ∈ N, Matrix.trace R.val = -1 := by
   -- We use so3_product_trace_formula with α chosen so that
   -- (1-cosθ)*cosα = (1+cosθ), giving trace = -1.
@@ -1964,7 +1964,7 @@ private lemma so3_pi_from_half_turn
 -- with cos(θ) = (trace(R) - 1) / 2
 set_option maxHeartbeats 3200000 in
 private lemma so3_conjugate_to_givens12
-    (R : SpecialOrthogonalGroup 3) (hR : R ≠ 1) :
+    (R : SpecialOrthogonalGroup 3) (_hR : R ≠ 1) :
     ∃ θ : ℝ, ∃ g : SpecialOrthogonalGroup 3,
       g * R * g⁻¹ = givensRotation12 θ ∧
       Matrix.trace R.val = 1 + 2 * Real.cos θ := by

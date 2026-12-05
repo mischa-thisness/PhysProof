@@ -1816,11 +1816,11 @@ private lemma surj_of_trace_neg1_case22 (R : SpecialOrthogonalGroup 3)
     (hsym02 : R.val 0 2 = R.val 2 0)
     (hsym12 : R.val 1 2 = R.val 2 1)
     (hrow0 : R.val 0 0 ^ 2 + R.val 0 1 ^ 2 + R.val 0 2 ^ 2 = 1)
-    (hrow1 : R.val 1 0 ^ 2 + R.val 1 1 ^ 2 + R.val 1 2 ^ 2 = 1)
-    (hrow2 : R.val 2 0 ^ 2 + R.val 2 1 ^ 2 + R.val 2 2 ^ 2 = 1)
+    (_hrow1 : R.val 1 0 ^ 2 + R.val 1 1 ^ 2 + R.val 1 2 ^ 2 = 1)
+    (_hrow2 : R.val 2 0 ^ 2 + R.val 2 1 ^ 2 + R.val 2 2 ^ 2 = 1)
     (hort01 : R.val 0 0 * R.val 0 1 + R.val 0 1 * R.val 1 1 + R.val 0 2 * R.val 1 2 = 0)
-    (hort02 : R.val 0 0 * R.val 0 2 + R.val 0 1 * R.val 1 2 + R.val 0 2 * R.val 2 2 = 0)
-    (hort12 : R.val 0 1 * R.val 0 2 + R.val 1 1 * R.val 1 2 + R.val 1 2 * R.val 2 2 = 0)
+    (_hort02 : R.val 0 0 * R.val 0 2 + R.val 0 1 * R.val 1 2 + R.val 0 2 * R.val 2 2 = 0)
+    (_hort12 : R.val 0 1 * R.val 0 2 + R.val 1 1 * R.val 1 2 + R.val 1 2 * R.val 2 2 = 0)
     (hcof00 : R.val 1 1 * R.val 2 2 - R.val 1 2 ^ 2 = R.val 0 0)
     (hcof11 : R.val 0 0 * R.val 2 2 - R.val 0 2 ^ 2 = R.val 1 1)
     (hcof22 : R.val 0 0 * R.val 1 1 - R.val 0 1 ^ 2 = R.val 2 2)
@@ -1843,7 +1843,7 @@ private lemma surj_of_trace_neg1_case22 (R : SpecialOrthogonalGroup 3)
     have h4b2 : 4 * b ^ 2 = 2 * (1 + R.val 2 2) := by linarith [hb_sq]
     have h4b2_ne : (4 : ℝ) * b ^ 2 ≠ 0 := by positivity
     field_simp
-    nlinarith [hrow2, hsym02, hsym12]
+    nlinarith [hsym02, hsym12]
   -- Construct SU(2) element
   set U := su2OfQuat 0 b c d hunit
   -- Key products (a = 0)
@@ -1938,7 +1938,7 @@ private lemma surj_of_trace_neg1_case11 (R : SpecialOrthogonalGroup 3)
     (hsym02 : R.val 0 2 = R.val 2 0)
     (hsym12 : R.val 1 2 = R.val 2 1)
     (hrow0 : R.val 0 0 ^ 2 + R.val 0 1 ^ 2 + R.val 0 2 ^ 2 = 1)
-    (hort01 : R.val 0 0 * R.val 0 1 + R.val 0 1 * R.val 1 1 + R.val 0 2 * R.val 1 2 = 0)
+    (_hort01 : R.val 0 0 * R.val 0 1 + R.val 0 1 * R.val 1 1 + R.val 0 2 * R.val 1 2 = 0)
     (hcof22 : R.val 0 0 * R.val 1 1 - R.val 0 1 ^ 2 = R.val 2 2)
     (h22_eq : R.val 2 2 = -1)
     (hR02_zero : R.val 0 2 = 0) (hR12_zero : R.val 1 2 = 0)

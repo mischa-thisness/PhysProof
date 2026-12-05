@@ -350,7 +350,7 @@ theorem cfcApply_sub (f g : ℝ → ℝ)
 
 /-- The CFC respects negation: `(−f)(T) = −f(T)`. Wrapper, same rationale. -/
 theorem cfcApply_neg (f : ℝ → ℝ)
-    (hf : ContinuousOn f (spectrum ℝ T.toClm)) :
+    (_hf : ContinuousOn f (spectrum ℝ T.toClm)) :
     (T.cfcApply (fun x => -f x)).toClm = -(T.cfcApply f).toClm := by
   simp only [cfcApply_toClm]
   exact cfc_neg (R := ℝ) (f := f) (a := T.toClm)

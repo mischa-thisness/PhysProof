@@ -1802,7 +1802,7 @@ theorem restSchedule_mapsTo {T ε : ℝ} (hε : 0 < ε) (hT : 2 * ε < T) :
 
 /-- The schedule is differentiable everywhere, with the stated speed. The
 chain rule over a single smooth expression — no seam, no one-sided cases. -/
-theorem restSchedule_hasDerivAt {T ε : ℝ} (hε : 0 < ε) (hT : 2 * ε < T) (t : ℝ) :
+theorem restSchedule_hasDerivAt {T ε : ℝ} (_hε : 0 < ε) (hT : 2 * ε < T) (t : ℝ) :
     HasDerivAt (restSchedule T ε) (restScheduleDeriv T ε t) t := by
   have hD : T - 2 * ε ≠ 0 := by intro h; linarith [sub_eq_zero.mp h]
   have hinner : HasDerivAt (fun x : ℝ => (x - ε) / (T - 2 * ε))

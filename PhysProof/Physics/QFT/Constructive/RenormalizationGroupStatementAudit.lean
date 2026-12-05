@@ -214,7 +214,7 @@ theorem two_pow_sq (k : ℕ) : ((2 : ℝ) ^ k) ^ 2 = 4 ^ k := by
   norm_num
 
 /-- The inverse squared coupling of the halving flow is `4^k / g²`. -/
-theorem halvingSteps_invSq (g : ℝ) (hg : 0 < g) (k : ℕ) :
+theorem halvingSteps_invSq (g : ℝ) (_hg : 0 < g) (k : ℕ) :
     ((halvingSteps g k).coupling_in)⁻¹ ^ 2 = 4 ^ k / g ^ 2 := by
   simp only [halvingSteps_coupling_in]
   rw [inv_div, div_pow, two_pow_sq]

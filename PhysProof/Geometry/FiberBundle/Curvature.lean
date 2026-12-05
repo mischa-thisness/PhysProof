@@ -1753,7 +1753,7 @@ theorem gellMann_isospin_subalgebra_closed (i j : Fin 8)
     will consume. -/
 theorem gellMann_isospin_subspace_closed (X Y : Fin 8 → ℝ)
     (hX3 : X 3 = 0) (hX4 : X 4 = 0) (hX5 : X 5 = 0)
-    (hX6 : X 6 = 0) (hX7 : X 7 = 0)
+    (hX6 : X 6 = 0) (_hX7 : X 7 = 0)
     (hY3 : Y 3 = 0) (hY4 : Y 4 = 0) (hY5 : Y 5 = 0)
     (hY6 : Y 6 = 0) (hY7 : Y 7 = 0)
     (a : Fin 8) (ha : 3 ≤ (a : ℕ)) :
@@ -1762,7 +1762,7 @@ theorem gellMann_isospin_subspace_closed (X Y : Fin 8 → ℝ)
   all_goals first
     | (exfalso; revert ha; decide)
     | simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-            hX3, hX4, hX5, hX6, hX7, hY3, hY4, hY5, hY6, hY7]
+            hX3, hX4, hX5, hX6, hY3, hY4, hY5, hY6, hY7]
 
 /-- **Cartan-action preserves the off-diagonal subspace** — for ANY element
     `H` of the `su(3)` Cartan (i.e., `H` with off-diagonal coefficients
@@ -1959,8 +1959,8 @@ theorem gellMann_ad_e7_uspin_rotation (X : Fin 8 → ℝ) :
     The mirror U-spin theorem follows by index relabelling
     `(3, 4) ↦ (5, 6)` and Cartan-coefficient `(1/2, 1/2) ↦ (-1/2, 1/2)`. -/
 theorem gellMann_vspin_doublet_in_cartan (X Y : Fin 8 → ℝ)
-    (hX0 : X 0 = 0) (hX1 : X 1 = 0) (hX2 : X 2 = 0)
-    (hX5 : X 5 = 0) (hX6 : X 6 = 0) (hX7 : X 7 = 0)
+    (hX0 : X 0 = 0) (hX1 : X 1 = 0) (_hX2 : X 2 = 0)
+    (hX5 : X 5 = 0) (hX6 : X 6 = 0) (_hX7 : X 7 = 0)
     (hY0 : Y 0 = 0) (hY1 : Y 1 = 0) (hY2 : Y 2 = 0)
     (hY5 : Y 5 = 0) (hY6 : Y 6 = 0) (hY7 : Y 7 = 0) :
     bracketSC gellMann X Y 0 = 0 ∧
@@ -1971,18 +1971,18 @@ theorem gellMann_vspin_doublet_in_cartan (X Y : Fin 8 → ℝ)
     bracketSC gellMann X Y 7 = (1 / 2) * (X 3 * Y 4 - X 4 * Y 3) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX2, hX5, hX6, hX7, hY0, hY1, hY2, hY5, hY6, hY7]
+          hX0, hX1, hX5, hX6, hY0, hY1, hY2, hY5, hY6, hY7]
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX2, hX5, hX6, hX7, hY0, hY1, hY2, hY5, hY6, hY7]
+          hX0, hX1, hX5, hX6, hY0, hY1, hY2, hY5, hY6, hY7]
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX2, hX5, hX6, hX7, hY0, hY1, hY2, hY5, hY6, hY7]
+          hX0, hX1, hX5, hX6, hY0, hY1, hY2, hY5, hY6, hY7]
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX2, hX5, hX6, hX7, hY0, hY1, hY2, hY5, hY6, hY7]
+          hX0, hX1, hX5, hX6, hY0, hY1, hY2, hY5, hY6, hY7]
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX2, hX5, hX6, hX7, hY0, hY1, hY2, hY5, hY6, hY7]
+          hX0, hX1, hX5, hX6, hY0, hY1, hY2, hY5, hY6, hY7]
     ring
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX2, hX5, hX6, hX7, hY0, hY1, hY2, hY5, hY6, hY7]
+          hX0, hX1, hX5, hX6, hY0, hY1, hY2, hY5, hY6, hY7]
     ring
 
 /-- **U-spin doublet closes back to the U-spin Cartan direction** — the
@@ -2008,8 +2008,8 @@ theorem gellMann_vspin_doublet_in_cartan (X Y : Fin 8 → ℝ)
     signatures sit at 2π/3 angles in the `(T₃, Y)` Cartan plane —
     the geometric content of Gell-Mann's eightfold-way diagram. -/
 theorem gellMann_uspin_doublet_in_cartan (X Y : Fin 8 → ℝ)
-    (hX0 : X 0 = 0) (hX1 : X 1 = 0) (hX2 : X 2 = 0)
-    (hX3 : X 3 = 0) (hX4 : X 4 = 0) (hX7 : X 7 = 0)
+    (hX0 : X 0 = 0) (hX1 : X 1 = 0) (_hX2 : X 2 = 0)
+    (hX3 : X 3 = 0) (hX4 : X 4 = 0) (_hX7 : X 7 = 0)
     (hY0 : Y 0 = 0) (hY1 : Y 1 = 0) (hY2 : Y 2 = 0)
     (hY3 : Y 3 = 0) (hY4 : Y 4 = 0) (hY7 : Y 7 = 0) :
     bracketSC gellMann X Y 0 = 0 ∧
@@ -2020,18 +2020,18 @@ theorem gellMann_uspin_doublet_in_cartan (X Y : Fin 8 → ℝ)
     bracketSC gellMann X Y 7 = (1 / 2) * (X 5 * Y 6 - X 6 * Y 5) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX2, hX3, hX4, hX7, hY0, hY1, hY2, hY3, hY4, hY7]
+          hX0, hX1, hX3, hX4, hY0, hY1, hY2, hY3, hY4, hY7]
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX2, hX3, hX4, hX7, hY0, hY1, hY2, hY3, hY4, hY7]
+          hX0, hX1, hX3, hX4, hY0, hY1, hY2, hY3, hY4, hY7]
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX2, hX3, hX4, hX7, hY0, hY1, hY2, hY3, hY4, hY7]
+          hX0, hX1, hX3, hX4, hY0, hY1, hY2, hY3, hY4, hY7]
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX2, hX3, hX4, hX7, hY0, hY1, hY2, hY3, hY4, hY7]
+          hX0, hX1, hX3, hX4, hY0, hY1, hY2, hY3, hY4, hY7]
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX2, hX3, hX4, hX7, hY0, hY1, hY2, hY3, hY4, hY7]
+          hX0, hX1, hX3, hX4, hY0, hY1, hY2, hY3, hY4, hY7]
     ring
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX0, hX1, hX2, hX3, hX4, hX7, hY0, hY1, hY2, hY3, hY4, hY7]
+          hX0, hX1, hX3, hX4, hY0, hY1, hY2, hY3, hY4, hY7]
     ring
 
 /-- **Isospin doublet closes back to `T₃ = e₂`** — the bracket of two
@@ -2064,8 +2064,8 @@ theorem gellMann_uspin_doublet_in_cartan (X Y : Fin 8 → ℝ)
     spacing). Each doublet sits in the kernel of the *orthogonal*
     Cartan combinations — V-spin doublet has no `T₃`-only output, etc. -/
 theorem gellMann_isospin_doublet_in_cartan (X Y : Fin 8 → ℝ)
-    (hX2 : X 2 = 0) (hX3 : X 3 = 0) (hX4 : X 4 = 0)
-    (hX5 : X 5 = 0) (hX6 : X 6 = 0) (hX7 : X 7 = 0)
+    (_hX2 : X 2 = 0) (hX3 : X 3 = 0) (hX4 : X 4 = 0)
+    (hX5 : X 5 = 0) (hX6 : X 6 = 0) (_hX7 : X 7 = 0)
     (hY2 : Y 2 = 0) (hY3 : Y 3 = 0) (hY4 : Y 4 = 0)
     (hY5 : Y 5 = 0) (hY6 : Y 6 = 0) (hY7 : Y 7 = 0) :
     bracketSC gellMann X Y 3 = 0 ∧
@@ -2076,18 +2076,18 @@ theorem gellMann_isospin_doublet_in_cartan (X Y : Fin 8 → ℝ)
     bracketSC gellMann X Y 7 = 0 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX2, hX3, hX4, hX5, hX6, hX7, hY2, hY3, hY4, hY5, hY6, hY7]
+          hX3, hX4, hX5, hX6, hY2, hY3, hY4, hY5, hY6, hY7]
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX2, hX3, hX4, hX5, hX6, hX7, hY2, hY3, hY4, hY5, hY6, hY7]
+          hX3, hX4, hX5, hX6, hY2, hY3, hY4, hY5, hY6, hY7]
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX2, hX3, hX4, hX5, hX6, hX7, hY2, hY3, hY4, hY5, hY6, hY7]
+          hX3, hX4, hX5, hX6, hY2, hY3, hY4, hY5, hY6, hY7]
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX2, hX3, hX4, hX5, hX6, hX7, hY2, hY3, hY4, hY5, hY6, hY7]
+          hX3, hX4, hX5, hX6, hY2, hY3, hY4, hY5, hY6, hY7]
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX2, hX3, hX4, hX5, hX6, hX7, hY2, hY3, hY4, hY5, hY6, hY7]
+          hX3, hX4, hX5, hX6, hY2, hY3, hY4, hY5, hY6, hY7]
     ring
   · simp [bracketSC, gellMann, gm3raw, Fin.sum_univ_eight,
-          hX2, hX3, hX4, hX5, hX6, hX7, hY2, hY3, hY4, hY5, hY6, hY7]
+          hX3, hX4, hX5, hX6, hY2, hY3, hY4, hY5, hY6, hY7]
 
 /-! #### `V₃` and `U₃` as normalized sub-su(2) Cartan elements
 

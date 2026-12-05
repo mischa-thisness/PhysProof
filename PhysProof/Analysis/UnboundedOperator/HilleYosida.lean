@@ -1531,7 +1531,7 @@ These are bounded operators with:
 
 Reference: Pazy, *Semigroups of Linear Operators*, Theorem 1.3.1 (←). -/
 theorem hille_yosida_reverse (A : UnboundedOperator H)
-    (hclosed : A.IsClosed)
+    (_hclosed : A.IsClosed)
     (hres : ∀ (r : ℝ), 0 < r → (r : ℂ) ∈ A.resolventSet)
     (hres_bound : ∀ (r : ℝ) (hr : 0 < r),
       ‖A.resolvent (↑r : ℂ) (hres r hr)‖ ≤ r⁻¹) :

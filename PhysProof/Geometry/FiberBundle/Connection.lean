@@ -141,6 +141,7 @@ import Mathlib.Topology.Algebra.Group.Defs
 import PhysProof.Geometry.FiberBundle.PrincipalBundle
 import PhysProof.Linter
 import Mathlib.Util.AssertNoSorry
+import PhysProof.Util.AssertPureKernel
 
 namespace PhysProof
 
@@ -557,8 +558,12 @@ transport of p₀ along γ is defined as γ̃(1).
 The existence and uniqueness of the horizontal lift follows from the standard ODE
 existence theorem (Picard-Lindelöf) applied to the horizontal lift equation on P.
 We factor this into `horizontalLift_exists_unconditional` (sorry'd, requires
-ODE theory; the sole existence marker since the s845 duplicate collapse) and
-build `parallelTransport` and `holonomy` on top of it as genuine definitions.
+ODE theory; the sole existence marker since the s845 duplicate collapse).
+`parallelTransport`, `holonomy`, and `holonomyGroup` are parameterized on
+explicit lift-existence hypotheses (`hlift` / `hex`) so they remain pure-kernel
+definitions without `sorryAx`, while the pinned vacuous theorems
+`parallelTransport_const_loop` and `holonomyGroup_one_mem` instantiate them at
+`horizontalLift_exists_unconditional` (pending `s920-horizontal-lift-restatement`).
 -/
 
 /-! ### Path-velocity coordinates: iter-18 structural typing (session 346)
@@ -1663,9 +1668,10 @@ theorem horizontalLift_unique
 
 /-- Parallel transport along a path γ : [0,1] → M.
 
-    Given a connection ω on a principal G-bundle P → M, a path γ in M, and a
-    starting point p₀ in the fiber over γ(0), the parallel transport of p₀ along γ
-    is the endpoint γ̃(1) of the unique horizontal lift γ̃ of γ with γ̃(0) = p₀.
+    Given a connection ω on a principal G-bundle P → M, a path γ in M, a
+    starting point p₀, and an explicit existence witness `hlift` for a
+    horizontal lift of γ starting at p₀, the parallel transport of p₀ along γ
+    is the endpoint γ̃(1) of the chosen horizontal lift γ̃.
 
     ## Physics interpretation
     Parallel transport moves a gauge frame along a curve in spacetime while keeping
@@ -1674,28 +1680,20 @@ theorem horizontalLift_unique
     which measures the curvature (field strength) enclosed by the loop.
 
     ## Mathematical content
-    The definition uses `horizontalLift_exists_unconditional` (an OPEN
-    sorry since the s840 deletion of the inconsistent ODE-axiom pair;
-    re-pointed here by the s845 duplicate-marker collapse) to obtain the
-    horizontal lift, then evaluates it at t = 1. Until charter Layer 7
-    lands the ODE existence theory, every value of this definition
-    carries `sorryAx` in its kernel closure — visible debt, not a silent
-    axiom. -/
--- `sorryInDef` now follows the transitive closure (audit SEC-2, 2026-12), so it sees the
--- `sorryAx` this definition takes from `horizontalLift_exists_unconditional`. The
--- suppression keeps that known carrier out of the root `#lint`; it does not hide it:
--- `assert_sorry_def_carriers_confined` in `PhysProof.lean` pins the exact set of sorried
--- definitions, and the doc comment above discloses the debt. Removing it needs the
--- restatement `s920-horizontal-lift-restatement`.
-@[nolint sorryInDef]
+    Rather than pulling a lift via `Classical.choose` from the sorried theorem
+    `horizontalLift_exists_unconditional` (which would contaminate this definition
+    with `sorryAx`, pending `s920-horizontal-lift-restatement`), lift existence is
+    taken explicitly as the hypothesis `hlift`. The definition itself is therefore
+    pure-kernel and free of `sorryAx`; callers that instantiate `hlift` with
+    `horizontalLift_exists_unconditional` carry that dependency explicitly. -/
 noncomputable def parallelTransport
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     {P M : Type*} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
     {PB : PrincipalBundle G P M}
     (ω : ConnectionForm G P M PB)
     (γ : Set.Icc (0 : ℝ) 1 → M) (p₀ : P)
-    (hp₀ : PB.proj p₀ = γ ⟨0, by norm_num⟩) : P :=
-  (horizontalLift_exists_unconditional ω γ p₀ hp₀).choose.lift ⟨1, by norm_num⟩
+    (hlift : ∃ (hp : HorizontalPath ω γ), hp.lift ⟨0, by norm_num⟩ = p₀) : P :=
+  hlift.choose.lift ⟨1, by norm_num⟩
 
 /-- The parallel-transported point lies in the fiber over γ(1). -/
 theorem parallelTransport_fiber
@@ -1704,14 +1702,14 @@ theorem parallelTransport_fiber
     {PB : PrincipalBundle G P M}
     (ω : ConnectionForm G P M PB)
     (γ : Set.Icc (0 : ℝ) 1 → M) (p₀ : P)
-    (hp₀ : PB.proj p₀ = γ ⟨0, by norm_num⟩) :
-    PB.proj (parallelTransport ω γ p₀ hp₀) = γ ⟨1, by norm_num⟩ := by
-  exact (horizontalLift_exists_unconditional ω γ p₀ hp₀).choose.covers
-    ⟨1, by norm_num⟩
+    (hlift : ∃ (hp : HorizontalPath ω γ), hp.lift ⟨0, by norm_num⟩ = p₀) :
+    PB.proj (parallelTransport ω γ p₀ hlift) = γ ⟨1, by norm_num⟩ := by
+  exact hlift.choose.covers ⟨1, by norm_num⟩
 
 /-- For a closed loop, the parallel-transported point lies in the same fiber as the
     starting point. This is because parallelTransport lands in the fiber over γ(1),
-    and for a loop γ(0) = γ(1). -/
+    the starting point lies over γ(0) via the lift witness `hlift`, and for a loop
+    γ(0) = γ(1). -/
 theorem parallelTransport_same_fiber
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     {P M : Type*} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
@@ -1719,15 +1717,20 @@ theorem parallelTransport_same_fiber
     (ω : ConnectionForm G P M PB)
     (γ : Set.Icc (0 : ℝ) 1 → M)
     (hloop : γ ⟨0, by norm_num⟩ = γ ⟨1, by norm_num⟩)
-    (p : P) (hp : PB.proj p = γ ⟨0, by norm_num⟩) :
-    PB.proj p = PB.proj (parallelTransport ω γ p hp) := by
-  rw [hp, hloop, ← parallelTransport_fiber ω γ p hp]
+    (p : P)
+    (hlift : ∃ (hp : HorizontalPath ω γ), hp.lift ⟨0, by norm_num⟩ = p) :
+    PB.proj p = PB.proj (parallelTransport ω γ p hlift) := by
+  have hp : PB.proj p = γ ⟨0, by norm_num⟩ := by
+    rw [← hlift.choose_spec]
+    exact hlift.choose.covers ⟨0, by norm_num⟩
+  rw [hp, hloop, ← parallelTransport_fiber ω γ p hlift]
 
 /-- The holonomy element of a loop γ based at x.
 
-    Given a connection ω, a closed loop γ : [0,1] → M with γ(0) = γ(1), and a
-    point p in the fiber over γ(0), the holonomy is the unique group element g ∈ G
-    such that g • p = parallelTransport(ω, γ, p). Since parallel transport along
+    Given a connection ω, a closed loop γ : [0,1] → M with γ(0) = γ(1), a
+    point p, and an explicit horizontal-lift existence witness `hlift` starting
+    at p, the holonomy is the unique group element g ∈ G such that
+    g • p = parallelTransport(ω, γ, p, hlift). Since parallel transport along
     a loop returns to the same fiber, g exists and is unique by the torsor property.
 
     ## Physics interpretation
@@ -1739,14 +1742,13 @@ theorem parallelTransport_same_fiber
 
     ## Mathematical content
     The definition uses `parallelTransport` and `fiber_is_torsor`:
-    1. p' = parallelTransport(ω, γ, p) lies in the fiber over γ(1) = γ(0)
+    1. p' = parallelTransport(ω, γ, p, hlift) lies in the fiber over γ(1) = γ(0)
     2. Since p and p' are in the same fiber, ∃! g, g • p = p'
     3. We return that unique g
 
-    Rests on `sorryAx` through `parallelTransport`. -/
--- Known `sorryInDef` carrier through `parallelTransport`; pinned by
--- `assert_sorry_def_carriers_confined` in `PhysProof.lean` (audit SEC-2).
-@[nolint sorryInDef]
+    Because `hlift` is passed explicitly rather than drawn from the sorried
+    `horizontalLift_exists_unconditional` (pending `s920-horizontal-lift-restatement`),
+    this definition is pure-kernel and carries no `sorryAx`. -/
 noncomputable def holonomy
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     {P M : Type*} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
@@ -1754,11 +1756,12 @@ noncomputable def holonomy
     (ω : ConnectionForm G P M PB)
     (γ : Set.Icc (0 : ℝ) 1 → M)
     (hloop : γ ⟨0, by norm_num⟩ = γ ⟨1, by norm_num⟩)
-    (p : P) (hp : PB.proj p = γ ⟨0, by norm_num⟩) : G :=
-  (PB.fiber_is_torsor p (parallelTransport ω γ p hp)
-    (parallelTransport_same_fiber ω γ hloop p hp)).choose
+    (p : P)
+    (hlift : ∃ (hp : HorizontalPath ω γ), hp.lift ⟨0, by norm_num⟩ = p) : G :=
+  (PB.fiber_is_torsor p (parallelTransport ω γ p hlift)
+    (parallelTransport_same_fiber ω γ hloop p hlift)).choose
 
-/-- The holonomy element satisfies g • p = parallelTransport(ω, γ, p). -/
+/-- The holonomy element satisfies g • p = parallelTransport(ω, γ, p, hlift). -/
 theorem holonomy_spec
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     {P M : Type*} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
@@ -1766,29 +1769,33 @@ theorem holonomy_spec
     (ω : ConnectionForm G P M PB)
     (γ : Set.Icc (0 : ℝ) 1 → M)
     (hloop : γ ⟨0, by norm_num⟩ = γ ⟨1, by norm_num⟩)
-    (p : P) (hp : PB.proj p = γ ⟨0, by norm_num⟩) :
-    (holonomy ω γ hloop p hp) • p = parallelTransport ω γ p hp := by
-  exact (PB.fiber_is_torsor p (parallelTransport ω γ p hp)
-    (parallelTransport_same_fiber ω γ hloop p hp)).choose_spec.1
+    (p : P)
+    (hlift : ∃ (hp : HorizontalPath ω γ), hp.lift ⟨0, by norm_num⟩ = p) :
+    (holonomy ω γ hloop p hlift) • p = parallelTransport ω γ p hlift := by
+  exact (PB.fiber_is_torsor p (parallelTransport ω γ p hlift)
+    (parallelTransport_same_fiber ω γ hloop p hlift)).choose_spec.1
 
-/-- The holonomy group of a connection at a point p ∈ P.
+/-- The holonomy group of a connection at a point p ∈ P, parameterized by a
+    horizontal-lift existence witness `hex`.
     This is the set of all group elements obtained by parallel-transporting
     around closed loops based at π(p). The holonomy group is a subgroup
     of G; its Lie algebra equals the curvature Lie algebra (Ambrose-Singer).
 
-    Rests on `sorryAx` through `holonomy` and `parallelTransport`. -/
--- Known `sorryInDef` carrier through `holonomy`; pinned by
--- `assert_sorry_def_carriers_confined` in `PhysProof.lean` (audit SEC-2).
-@[nolint sorryInDef]
+    Because `hex` is passed explicitly rather than drawn from the sorried
+    `horizontalLift_exists_unconditional` (pending `s920-horizontal-lift-restatement`),
+    this definition is pure-kernel and carries no `sorryAx`. -/
 def holonomyGroup
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     {P M : Type*} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
     {PB : PrincipalBundle G P M}
-    (ω : ConnectionForm G P M PB) (p : P) : Set G :=
+    (ω : ConnectionForm G P M PB) (p : P)
+    (hex : ∀ (γ : Set.Icc (0 : ℝ) 1 → M) (p₀ : P),
+      PB.proj p₀ = γ ⟨0, by norm_num⟩ →
+      ∃ (hp : HorizontalPath ω γ), hp.lift ⟨0, by norm_num⟩ = p₀) : Set G :=
   { g : G | ∃ (γ : Set.Icc (0 : ℝ) 1 → M)
     (hloop : γ ⟨0, by norm_num⟩ = γ ⟨1, by norm_num⟩)
     (hp : PB.proj p = γ ⟨0, by norm_num⟩),
-    holonomy ω γ hloop p hp = g }
+    holonomy ω γ hloop p (hex γ p hp) = g }
 
 /-- Parallel transport along a constant loop returns the starting point.
 
@@ -1830,7 +1837,8 @@ theorem parallelTransport_const_loop
     {P M : Type*} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
     {PB : PrincipalBundle G P M}
     (ω : ConnectionForm G P M PB) (p : P) :
-    parallelTransport ω (fun _ => PB.proj p) p rfl = p := by
+    parallelTransport ω (fun _ => PB.proj p) p
+      (horizontalLift_exists_unconditional ω (fun _ => PB.proj p) p rfl) = p := by
   -- The constant path t -> p is a horizontal lift of the constant loop γ(t) = π(p).
   -- By horizontalLift_unique, the chosen lift agrees with this constant path,
   -- so parallelTransport evaluates to p.
@@ -1880,11 +1888,12 @@ theorem holonomyGroup_one_mem
     {P M : Type*} [TopologicalSpace P] [MulAction G P] [TopologicalSpace M]
     {PB : PrincipalBundle G P M}
     (ω : ConnectionForm G P M PB) (p : P) :
-    (1 : G) ∈ holonomyGroup ω p := by
+    (1 : G) ∈ holonomyGroup ω p (horizontalLift_exists_unconditional ω) := by
   -- Use the constant loop γ(t) = π(p)
   refine ⟨fun _ => PB.proj p, rfl, rfl, ?_⟩
-  -- Goal: holonomy ω (fun _ => PB.proj p) rfl p rfl = 1
-  -- By definition, holonomy is the unique g with g • p = parallelTransport ω γ p rfl.
+  -- Goal: holonomy ω (fun _ => PB.proj p) rfl p
+  --         (horizontalLift_exists_unconditional ω (fun _ => PB.proj p) p rfl) = 1
+  -- By definition, holonomy is the unique g with g • p = parallelTransport ω γ p hlift.
   -- By parallelTransport_const_loop, parallelTransport returns p.
   -- So g • p = p, and by freeness (action_free), g = 1.
   -- Use uniqueness from fiber_is_torsor:
@@ -1892,14 +1901,17 @@ theorem holonomyGroup_one_mem
   -- and the uniqueness part says: if g' • p = parallelTransport ..., then g' = holonomy
   -- So we show 1 • p = parallelTransport ..., hence 1 = holonomy
   have hpt := parallelTransport_const_loop ω p
-  -- hpt : parallelTransport ω (fun _ => PB.proj p) p rfl = p
+  -- hpt : parallelTransport ω (fun _ => PB.proj p) p (horizontalLift_exists_unconditional ...) = p
   -- holonomy is (fiber_is_torsor ...).choose, uniqueness gives .choose_spec.2
   have huniq := (PB.fiber_is_torsor p
-    (parallelTransport ω (fun _ => PB.proj p) p rfl)
-    (parallelTransport_same_fiber ω (fun _ => PB.proj p) rfl p rfl)).choose_spec.2
+    (parallelTransport ω (fun _ => PB.proj p) p
+      (horizontalLift_exists_unconditional ω (fun _ => PB.proj p) p rfl))
+    (parallelTransport_same_fiber ω (fun _ => PB.proj p) rfl p
+      (horizontalLift_exists_unconditional ω (fun _ => PB.proj p) p rfl))).choose_spec.2
   -- huniq : ∀ g', g' • p = parallelTransport ... → g' = holonomy ...
   -- Show 1 • p = parallelTransport ..., i.e., p = parallelTransport ...
-  have h1 : (1 : G) • p = parallelTransport ω (fun _ => PB.proj p) p rfl := by
+  have h1 : (1 : G) • p = parallelTransport ω (fun _ => PB.proj p) p
+      (horizontalLift_exists_unconditional ω (fun _ => PB.proj p) p rfl) := by
     rw [one_smul]; exact hpt.symm
   -- Apply uniqueness: 1 = holonomy ...
   exact (huniq 1 h1).symm
@@ -1921,19 +1933,21 @@ assert_no_sorry LieAlgValued1Form
 assert_no_sorry fundamentalVectorField
 -- assert_no_sorry horizontalLift_exists  -- proved via horizontalLift_ode_existence axiom  [REMOVED s840: now an honest open sorry; s845: the duplicate marker itself was collapsed into horizontalLift_exists_unconditional]
 -- assert_no_sorry horizontalLift_unique  -- proved via horizontalLift_ode_uniqueness axiom  [REMOVED s840: now an honest open sorry]
--- [DISABLED s840] These inherit `sorryAx` transitively through
--- `horizontalLift_exists_unconditional` / `horizontalLift_unique` (the sole
--- existence marker since the s845 collapse), which became honest open
--- sorrys when the jointly-inconsistent ODE axiom pair was deleted. The guards
--- are disabled rather than removed: each becomes true again, unchanged, the
--- moment the Lie-group-valued lift lands (DIRECTIVES.md s840). Before s840
--- these passed while resting on a pair from which `False` was derivable —
--- passing meant less then than failing means now.
--- assert_no_sorry parallelTransport
--- assert_no_sorry parallelTransport_fiber
--- assert_no_sorry parallelTransport_same_fiber
--- assert_no_sorry holonomy
--- assert_no_sorry holonomy_spec
+-- Parameterized over explicit horizontal-lift existence witnesses (`hlift` / `hex`),
+-- these definitions and theorems no longer inherit `sorryAx` from
+-- `horizontalLift_exists_unconditional` and are verified pure-kernel.
+assert_no_sorry parallelTransport
+assert_no_sorry parallelTransport_fiber
+assert_no_sorry parallelTransport_same_fiber
+assert_no_sorry holonomy
+assert_no_sorry holonomy_spec
+assert_no_sorry holonomyGroup
+assert_pure_kernel parallelTransport
+assert_pure_kernel parallelTransport_fiber
+assert_pure_kernel parallelTransport_same_fiber
+assert_pure_kernel holonomy
+assert_pure_kernel holonomy_spec
+assert_pure_kernel holonomyGroup
 assert_no_sorry ConnectionForm.connectionForm_apply_zero
 assert_no_sorry ConnectionForm.horizontalLift_zero
 assert_no_sorry ConnectionForm.horizontalSpace_equivariant

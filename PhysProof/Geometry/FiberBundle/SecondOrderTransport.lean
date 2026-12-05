@@ -606,7 +606,7 @@ since every `q` enters the budget multiplied by something already `O(area)`. -/
 
 /-- **The Dyson term's crude size**: `‖dysonSecond A T‖ ≤ C²·T²`. -/
 theorem norm_dysonSecond_le {A : ℝ → 𝔸} {C T : ℝ} (hT : 0 ≤ T) (hCnn : 0 ≤ C)
-    (hA : Continuous A) (hC : ∀ t, ‖A t‖ ≤ C) :
+    (_hA : Continuous A) (hC : ∀ t, ‖A t‖ ≤ C) :
     ‖dysonSecond A T‖ ≤ C ^ 2 * T ^ 2 := by
   have hinner : ∀ t ∈ Set.uIoc (0 : ℝ) T,
       ‖A t * (∫ u in (0 : ℝ)..t, A u)‖ ≤ C ^ 2 * T := by
@@ -632,7 +632,7 @@ theorem norm_dysonSecond_le {A : ℝ → 𝔸} {C T : ℝ} (hT : 0 ≤ T) (hCnn 
 /-- **The reversed Dyson term's crude size** — the same bound, the same proof
 with the two factors of the integrand swapped. -/
 theorem norm_dysonSecondRev_le {A : ℝ → 𝔸} {C T : ℝ} (hT : 0 ≤ T) (hCnn : 0 ≤ C)
-    (hA : Continuous A) (hC : ∀ t, ‖A t‖ ≤ C) :
+    (_hA : Continuous A) (hC : ∀ t, ‖A t‖ ≤ C) :
     ‖dysonSecondRev A T‖ ≤ C ^ 2 * T ^ 2 := by
   have hinner : ∀ t ∈ Set.uIoc (0 : ℝ) T,
       ‖(∫ u in (0 : ℝ)..t, A u) * A t‖ ≤ C ^ 2 * T := by

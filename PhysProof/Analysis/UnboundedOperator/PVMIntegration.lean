@@ -1259,8 +1259,8 @@ The proof strategy: for m ≥ n, rewrite stepApprox(f,n)y = stepApprox(stepFun f
 stepApprox(f - stepFun f n, m)y, bounded by ω(1/2^n) * ‖y‖ where ω is the modulus of
 uniform continuity of f on [-N,N]. -/
 theorem cauchySeq_stepApprox_fixed (E : ProjectionValuedMeasure H)
-    (f : ℝ → ℂ) (C : ℝ) (hC : 0 ≤ C)
-    (hf : ∀ t, ‖f t‖ ≤ C) (hfc : Continuous f) (N : ℕ) (y : H)
+    (f : ℝ → ℂ) (C : ℝ) (_hC : 0 ≤ C)
+    (_hf : ∀ t, ‖f t‖ ≤ C) (hfc : Continuous f) (N : ℕ) (y : H)
     (hy : y = (E.proj (Ico (-(N : ℝ)) N)).toClm y) :
     CauchySeq (fun k => (stepApprox E f k) y) := by
   -- Trivial case: y = 0

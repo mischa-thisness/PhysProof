@@ -959,7 +959,7 @@ the non-degenerate regime: at `d = 0` the conclusion quantifies over the empty
 `Fin 0` and holds vacuously, so dropping the binder would advertise content the
 statement does not have there.
 -/
-theorem envariance_equal_coefficients {d : ℕ} (hd : 0 < d)
+theorem envariance_equal_coefficients {d : ℕ} (_hd : 0 < d)
     (sd : SchmidtDecomposition d H_S H_E)
     (h_coeff_inv : ∀ σ : Equiv.Perm (Fin d),
       ∀ i, sd.coefficients (σ i) = sd.coefficients i) :
@@ -998,7 +998,7 @@ Reference: Zurek (2005), Theorem 1. -/
 theorem born_rule_equal_coefficients {d : ℕ} (hd : 0 < d)
     (sd : SchmidtDecomposition d H_S H_E)
     (prob : Fin d → ℝ)
-    (hprob_nonneg : ∀ i, 0 ≤ prob i)
+    (_hprob_nonneg : ∀ i, 0 ≤ prob i)
     (hprob_sum : ∑ i, prob i = 1)
     (henv_axiom : EnvarianceAxiom d prob sd)
     (heq : ∀ i j : Fin d, sd.coefficients i = sd.coefficients j) :

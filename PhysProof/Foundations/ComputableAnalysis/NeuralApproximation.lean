@@ -3670,7 +3670,7 @@ lemma yarotskyTerms_drop_thresholds_ge (K j : ℕ) :
     open — needs `toothIter` linearity on subintervals), PL-interpolant
     uniqueness gives `uniformPLApprox K = yarotskyApprox K` on `[0, 1]`. -/
 lemma uniformPLApprox_eq_active_sum_on_subinterval
-    (K j : ℕ) (hj : j ≤ 2 ^ K - 1) (y : ℝ)
+    (K j : ℕ) (_hj : j ≤ 2 ^ K - 1) (y : ℝ)
     (h_left : (j : ℝ) / 2 ^ K ≤ y)
     (h_right : y ≤ ((j : ℝ) + 1) / 2 ^ K) :
     Yarotsky.uniformPLApprox K y
@@ -4227,7 +4227,7 @@ theorem uniformPLApprox_eq_yarotskyApprox_on_unit_interval
     Companion to `uniformPLApprox_at_first_knot` (s379, j=1) and
     `uniformPLApprox_at_one` (s377, j=2^K). After s380, the variable-K
     knot identity is pinned at four j-values: 0, 1, 2^K-1, 2^K. -/
-@[simp] lemma uniformPLApprox_at_last_inner_knot (K : ℕ) (hK : 1 ≤ K) :
+@[simp] lemma uniformPLApprox_at_last_inner_knot (K : ℕ) (_hK : 1 ≤ K) :
     Yarotsky.uniformPLApprox K (((2 ^ K - 1 : ℕ) : ℝ) / 2 ^ K)
     = (((2 ^ K - 1 : ℕ) : ℝ) / 2 ^ K) ^ 2 := by
   rw [uniformPLApprox_eq_plReluSum]
@@ -4732,7 +4732,7 @@ theorem relu_squaring_of_yarotsky (M : ℝ) (k : ℕ) (hM : 0 < M) :
     The 2-layer MLP `M·|x|` corresponds, in Yarotsky's hierarchy, to the
     PL interpolant of `x²` at the three knots `{−M, 0, M}` (with `f(0) = 0`
     and `f(±M) = M²`, linear in between). -/
-theorem relu_squaring_of_yarotsky_k1 (M : ℝ) (hM : 0 < M) :
+theorem relu_squaring_of_yarotsky_k1 (M : ℝ) (_hM : 0 < M) :
     ∃ (m : ℕ) (W₁ : Matrix (Fin m) (Fin 1) ℝ) (b₁ : Fin m → ℝ)
       (W₂ : Matrix (Fin 1) (Fin m) ℝ) (b₂ : Fin 1 → ℝ),
       ∀ x : ℝ, |x| ≤ M →
@@ -5439,7 +5439,7 @@ no measure theory.
     such that the Yarotsky-form bound `C · 2^(-2k) ≤ ε`.
 
     Proof: `2^(-2k) = 1 / 4^k → 0`, so `4^k` eventually exceeds `C / ε`. -/
-lemma exists_yarotsky_precision (C ε : ℝ) (hC : 0 ≤ C) (hε : 0 < ε) :
+lemma exists_yarotsky_precision (C ε : ℝ) (_hC : 0 ≤ C) (hε : 0 < ε) :
     ∃ k : ℕ, C * 2^(-(2 * k : ℤ)) ≤ ε := by
   -- Pick k so 4^k ≥ (C+1)/ε.
   obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt ((C + 1) / ε) (by norm_num : (1 : ℝ) < 4)
@@ -5497,7 +5497,7 @@ lemma polyEvalBound_nonneg (n : ℕ) (M : ℝ) (hM : 0 ≤ M)
     absolute value rather than from `hM`. Kept because `polyEvalBound` is only
     meaningful for a non-negative bound, and every caller has it.
 -/
-lemma polyEvalBound_pointwise (n : ℕ) (M : ℝ) (hM : 0 ≤ M)
+lemma polyEvalBound_pointwise (n : ℕ) (M : ℝ) (_hM : 0 ≤ M)
     (p : MvPolynomial (Fin n) ℝ) (x : Fin n → ℝ) (hx : ∀ i, |x i| ≤ M) :
     |MvPolynomial.eval x p| ≤ polyEvalBound n M p := by
   unfold polyEvalBound

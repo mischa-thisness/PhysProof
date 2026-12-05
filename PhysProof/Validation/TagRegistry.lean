@@ -9,8 +9,8 @@ phase: 0
 difficulty: easy
 blocks:
 blockedBy: phys_tag_attribute, headline_scope_ledger, probe_premises
-desc: Canonical permanent PP-XXXX tag registry, structured literature/Wikidata/DLMF citations, axiom-purity tier pins, and 0F5X-style non-trivial premise witnesses for all 26 pillar headlines and 24 flagship kernel-pure landmarks & kernel refutations.
-relevance: Implements Columbia Stacks' rename-proof permanent ID layer inside Lean's PersistentEnvExtension (50 PP-XXXX tags), enforces global tag uniqueness and kernel_pure axiom closure at compile time, and feeds Gerby-style per-tag dossiers on physproof.thisness.us.
+desc: Canonical permanent PP-XXXX tag registry, structured literature/Wikidata/DLMF citations, axiom-purity tier pins, and 0F5X-style non-trivial premise witnesses for all 26 pillar headlines and 30 flagship kernel-pure landmarks & kernel refutations.
+relevance: Implements Columbia Stacks' rename-proof permanent ID layer inside Lean's PersistentEnvExtension (56 PP-XXXX tags), enforces global tag uniqueness and kernel_pure axiom closure at compile time, and feeds Gerby-style per-tag dossiers on physproof.thisness.us.
 ref: PhysProof/Util/PhysTagAttribute.lean, PhysProof/Validation/HeadlineScopeLedger.lean, PhysProof/Util/ProbePremises.lean
 links:
   - Stacks Project Tags | https://stacks.math.columbia.edu/tags | doc
@@ -24,8 +24,8 @@ contagion: 0
 Canonical compile-time registry assigning permanent `PP-XXXX` tags, structured
 literature/Wikidata/DLMF citations (`@[lit_ref]`), axiom-purity tiers (`@[phys_tier]`),
 and non-trivial premise witnesses (`register_nontrivial_witness`) across all 26 pillar
-headlines (`PP-0001`–`PP-0026`) and 24 flagship kernel-pure results & refutations
-(`PP-0101`–`PP-0124`).
+headlines (`PP-0001`–`PP-0026`) and 30 flagship kernel-pure results & refutations
+(`PP-0101`–`PP-0130`).
 -/
 
 import PhysProof.Util.PhysTagAttribute
@@ -34,11 +34,15 @@ import PhysProof.Util.ProbePremises
 import PhysProof.Validation.HeadlineScopeLedger
 import PhysProof.Analysis.UnboundedOperator.BorelGradeUnbounded
 import PhysProof.Foundations.QuantumDarwinism.DensityOperator
+import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPGMDecoding
+import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastStrongQDApproximation
 import PhysProof.Foundations.ComputableAnalysis.NeuralGapDetection
 import PhysProof.Foundations.ComputableAnalysis.NeuralApproximation
 import PhysProof.Foundations.ComputableAnalysis.CybenkoLemma1
 import PhysProof.Physics.QFT.FreeField.FockSpace
 import PhysProof.Physics.QFT.FreeField.ScalarField
+import PhysProof.Physics.QFT.FreeField.ScalarMassGapConstruction
+import PhysProof.Physics.QFT.FreeField.FreeScalarJointAnalyticity
 import PhysProof.Geometry.FiberBundle.LocalTriviality
 import PhysProof.Topology.StacksCoreCover
 import PhysProof.Foundations.Awareness.Rich
@@ -184,7 +188,7 @@ add_to_phys_tag "PP-0026" "QCU BB window" PhysProof.CyclicUniverse.bb_window_non
 add_to_phys_tier kernel_pure "qcu" PhysProof.CyclicUniverse.bb_window_nonempty
 add_to_lit_ref ARXIV "2605.30405" "§IV numerals" PhysProof.CyclicUniverse.bb_window_nonempty
 
-/-! ## Part 2: Flagship Kernel-Pure Landmarks & Kernel Refutations (`PP-0101` – `PP-0124`) -/
+/-! ## Part 2: Flagship Kernel-Pure Landmarks & Kernel Refutations (`PP-0101` – `PP-0130`) -/
 
 -- Operator theory & spectral analysis
 add_to_phys_tag "PP-0101" "Borel spectral" PhysProof.BorelPVM.spectral_theoremB_operator
@@ -291,6 +295,28 @@ add_to_phys_tag "PP-0125" "Stacks fidelity" PhysProof.stacksFidelity_falsifies_l
 add_to_phys_tier kernel_pure "validation" PhysProof.stacksFidelity_falsifies_label_means_scope
 add_to_lit_ref ARXIV "2509.22908" "vericoding band" PhysProof.stacksFidelity_falsifies_label_means_scope
 
+-- Quantum Darwinism PGM & basis-free Strong QD -> Approximate SBS
+add_to_phys_tag "PP-0126" "PGM Holevo bound" PhysProof.QuantumDarwinism.FiniteQuantumPGMDecoding.pgm_error_le_holevoDeficit
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.QuantumDarwinism.FiniteQuantumPGMDecoding.pgm_error_le_holevoDeficit
+
+add_to_phys_tag "PP-0127" "Strong QD -> iso SBS" PhysProof.QuantumDarwinism.SpectrumBroadcastStrongQDApproximation.strongQD_isometricSBS_approximation
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.QuantumDarwinism.SpectrumBroadcastStrongQDApproximation.strongQD_isometricSBS_approximation
+add_to_lit_ref DOI "10.1103/PhysRevLett.122.010403" "quant. iso SBS" PhysProof.QuantumDarwinism.SpectrumBroadcastStrongQDApproximation.strongQD_isometricSBS_approximation
+add_to_lit_ref ARXIV "1803.08936" "quant. iso SBS ext." PhysProof.QuantumDarwinism.SpectrumBroadcastStrongQDApproximation.strongQD_isometricSBS_approximation
+
+-- Free-scalar 4D polydisc analyticity, edge-of-the-wedge & local Reeh-Schlieder
+add_to_phys_tag "PP-0128" "4D polydisc Goursat" PhysProof.FreeScalarJointAnalyticity.analyticOnNhd_of_differentiableOn
+add_to_phys_tier kernel_pure "analysis" PhysProof.FreeScalarJointAnalyticity.analyticOnNhd_of_differentiableOn
+
+add_to_phys_tag "PP-0129" "free Reeh-Schlieder" PhysProof.FreeScalarJointAnalyticity.local_reeh_schlieder
+add_to_phys_tier kernel_pure "qft-free" PhysProof.FreeScalarJointAnalyticity.local_reeh_schlieder
+add_to_lit_ref DOI "10.1007/BF02787889" "free local cyclic" PhysProof.FreeScalarJointAnalyticity.local_reeh_schlieder
+add_to_lit_ref SW "Thm 4-2" "free Reeh-Schlieder" PhysProof.FreeScalarJointAnalyticity.local_reeh_schlieder
+
+add_to_phys_tag "PP-0130" "free EoW rigidity" PhysProof.FreeScalarJointAnalyticity.continuation_eqOn_of_real_open
+add_to_phys_tier kernel_pure "qft-free" PhysProof.FreeScalarJointAnalyticity.continuation_eqOn_of_real_open
+add_to_lit_ref SW "§2-5" "free edge of wedge" PhysProof.FreeScalarJointAnalyticity.continuation_eqOn_of_real_open
+
 /-! ## Part 3: Verified Non-Trivial Premise Witnesses (`0F5X` Guard) -/
 
 /-- Concrete discrete 2-element group (`ℤˣ`) locally trivial principal bundle over `Unit`. -/
@@ -361,7 +387,19 @@ register_nontrivial_witness
   PhysProof.WightmanTheory
   PhysProof.freeScalarField
   PhysProof.freeScalarField_isWightman
-  "massive free scalar field on Fock space (axiom closure recorded transparently)"
+  "pure-kernel massive free scalar field on Fock space"
+
+register_nontrivial_witness
+  PhysProof.WightmanTheory.isNontrivial
+  PhysProof.freeScalarField_isWightman
+  PhysProof.freeScalarField_isWightman
+  "pure-kernel nontriviality of massive free scalar field on Fock space"
+
+register_nontrivial_witness
+  PhysProof.WightmanTheory.hasMassGap
+  PhysProof.freeScalarField_massGap_unconditional
+  PhysProof.freeScalarField_isWightman
+  "pure-kernel unconditional mass gap m > 0 for massive free scalar field"
 
 register_nontrivial_witness
   PhysProof.OSTheory
@@ -406,6 +444,137 @@ register_nontrivial_witness
   PhysProof.CyclicUniverse.fineCoarsegraining
   PhysProof.TagRegistry.fineCoarsegraining_two_distinct
   "fineCoarsegraining D gives D distinct rank-1 energy projectors (M 0 != M 1 at D=2)"
+
+/-- Non-degeneracy certificate for `KernelDecision`: `accept` and `reject` are distinct. -/
+theorem kernelDecision_nontrivial :
+    PhysProof.KernelDecision.accept ≠ PhysProof.KernelDecision.reject := by decide
+
+/-- Concrete 2-step Lean kernel reduction trace `[.beta, .delta]`. -/
+def sampleKernelComputation : PhysProof.KernelComputation := [.beta, .delta]
+
+/-- Non-degeneracy certificate for `sampleKernelComputation`: strictly positive step count. -/
+theorem sampleKernelComputation_steps_pos : 0 < sampleKernelComputation.steps := by decide
+
+register_nontrivial_witness
+  PhysProof.KernelDecision
+  PhysProof.KernelDecision.accept
+  PhysProof.TagRegistry.kernelDecision_nontrivial
+  "distinct accept/reject Lean kernel decision values"
+
+register_nontrivial_witness
+  PhysProof.KernelComputation
+  PhysProof.TagRegistry.sampleKernelComputation
+  PhysProof.TagRegistry.sampleKernelComputation_steps_pos
+  "concrete 2-step kernel reduction trace [.beta, .delta] with steps > 0"
+
+section QuadMassWitness
+
+open MeasureTheory
+
+/-- Non-degenerate quadratic mass action `S(φ) = (1/2) ∫ φ(x)² dx` on `ℝ⁴`. -/
+noncomputable def quadMassAction (φ : PhysProof.MinkowskiSpace → ℝ) : ℝ :=
+  (1 / 2 : ℝ) * ∫ x : EuclideanSpace ℝ (Fin 4),
+    (φ (WithLp.equiv 2 (Fin 4 → ℝ) x)) ^ 2
+
+/-- Identity Euler-Lagrange operator `D φ = φ` corresponding to `quadMassAction`. -/
+def quadMassELOp :
+    (PhysProof.MinkowskiSpace → ℝ) → (PhysProof.MinkowskiSpace → ℝ) := id
+
+private lemma schwartz_mul_integrable (f g : PhysProof.SchwartzSpace4) :
+    Integrable (fun x : EuclideanSpace ℝ (Fin 4) => f x * g x) := by
+  let fg : PhysProof.SchwartzSpace4 :=
+    SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℝ) f g
+  have hfun : (⇑fg : EuclideanSpace ℝ (Fin 4) → ℝ) = fun x => f x * g x := by
+    funext x
+    simp [fg, SchwartzMap.pairing_apply_apply]
+  simpa only [hfun] using fg.integrable (μ := volume)
+
+/-- `quadMassELOp = id` is the genuine Euler-Lagrange operator of `quadMassAction`. -/
+theorem quadMassAction_isEulerLagrangeOp :
+    PhysProof.IsEulerLagrangeOpOf quadMassAction quadMassELOp := by
+  refine ⟨fun φ h => ?_, fun f => ⟨f, fun x => by simp [quadMassELOp]⟩⟩
+  have hφ2 := schwartz_mul_integrable φ φ
+  have hφh := schwartz_mul_integrable φ h
+  have hh2 := schwartz_mul_integrable h h
+  set a : ℝ := (1 / 2 : ℝ) * ∫ x : EuclideanSpace ℝ (Fin 4), φ x * φ x
+  set b : ℝ := ∫ x : EuclideanSpace ℝ (Fin 4), φ x * h x
+  set c : ℝ := (1 / 2 : ℝ) * ∫ x : EuclideanSpace ℝ (Fin 4), h x * h x
+  have hfun :
+      (fun t : ℝ => quadMassAction
+        (fun x : PhysProof.MinkowskiSpace =>
+          φ ((WithLp.equiv 2 (Fin 4 → ℝ)).symm x) +
+            t * h ((WithLp.equiv 2 (Fin 4 → ℝ)).symm x))) =
+      fun t : ℝ => a + t * b + t ^ 2 * c := by
+    funext t
+    simp only [quadMassAction, Equiv.symm_apply_apply]
+    have hexpand :
+        (fun x : EuclideanSpace ℝ (Fin 4) => (φ x + t * h x) ^ 2) =
+        fun x => (φ x * φ x + (2 * t) * (φ x * h x)) + t ^ 2 * (h x * h x) := by
+      funext x
+      ring
+    have h12 : Integrable (fun x : EuclideanSpace ℝ (Fin 4) =>
+        φ x * φ x + (2 * t) * (φ x * h x)) :=
+      hφ2.add (hφh.const_mul (2 * t))
+    rw [hexpand, integral_add h12 (hh2.const_mul (t ^ 2)),
+      integral_add hφ2 (hφh.const_mul (2 * t)),
+      integral_const_mul, integral_const_mul]
+    dsimp only [a, b, c]
+    ring
+  rw [hfun]
+  simp only [quadMassELOp, id_eq, Equiv.symm_apply_apply]
+  have h1 : HasDerivAt (fun _ : ℝ => a) 0 0 := hasDerivAt_const 0 a
+  have h2 : HasDerivAt (fun t : ℝ => t * b) (1 * b) 0 := (hasDerivAt_id 0).mul_const b
+  have h3 : HasDerivAt (fun t : ℝ => t ^ 2 * c)
+      (((2 : ℕ) : ℝ) * (0 : ℝ) ^ (2 - 1) * c) 0 :=
+    (hasDerivAt_pow 2 (0 : ℝ)).mul_const c
+  convert (h1.add h2).add h3 using 1
+  ring
+
+/-- Non-degeneracy certificate: the zero operator is NOT an Euler-Lagrange operator of
+`quadMassAction`, because the first variation along a nonzero Schwartz bump is strictly positive. -/
+theorem quadMassAction_not_zero_el :
+    ¬ PhysProof.IsEulerLagrangeOpOf quadMassAction (fun _ _ => 0) := by
+  obtain ⟨g, _, hg_compact, hg_smooth, _, hg_one⟩ :=
+    exists_contDiff_tsupport_subset (s := Set.univ)
+      (x := (0 : EuclideanSpace ℝ (Fin 4))) (n := ⊤) Filter.univ_mem
+  let φ : PhysProof.SchwartzSpace4 := hg_compact.toSchwartzMap hg_smooth
+  have hφ0 : φ 0 = 1 := hg_one
+  have hderiv := quadMassAction_isEulerLagrangeOp.1 φ φ
+  simp only [quadMassELOp, id_eq, Equiv.symm_apply_apply] at hderiv
+  have hc : Continuous (fun x : EuclideanSpace ℝ (Fin 4) => φ x * φ x) :=
+    φ.continuous.mul φ.continuous
+  have hi : Integrable (fun x : EuclideanSpace ℝ (Fin 4) => φ x * φ x) :=
+    schwartz_mul_integrable φ φ
+  have hnn : ∀ x : EuclideanSpace ℝ (Fin 4), 0 ≤ φ x * φ x :=
+    fun x => mul_self_nonneg (φ x)
+  have h0 : φ 0 * φ 0 ≠ 0 := by
+    rw [hφ0]
+    norm_num
+  have hpos : 0 < ∫ x : EuclideanSpace ℝ (Fin 4), φ x * φ x :=
+    integral_pos_of_integrable_nonneg_ne_zero hc hi hnn h0
+  exact PhysProof.not_isEulerLagrangeOpOf_zero_of_hasDerivAt_ne
+    quadMassAction φ φ _ hpos.ne' hderiv
+
+end QuadMassWitness
+
+register_nontrivial_witness
+  PhysProof.IsEulerLagrangeOpOf
+  PhysProof.TagRegistry.quadMassAction_isEulerLagrangeOp
+  PhysProof.TagRegistry.quadMassAction_not_zero_el
+  "quadratic mass action S(phi) = 1/2 int phi^2 with Euler-Lagrange operator id != 0"
+
+-- Note: `PhysProof.WightmanTheory.hasClassicalLimit` is intentionally left unwitnessed here:
+-- a genuine Lorentzian action (such as Klein-Gordon or Yang-Mills) is indefinite, obstructing
+-- the bounded-below/global-minimizer clauses of `hasClassicalLimit` for a non-zero physical
+-- Euler-Lagrange operator (no degenerate `D = 0` witness is registered).
+
+assert_pure_kernel kernelDecision_nontrivial
+assert_pure_kernel sampleKernelComputation
+assert_pure_kernel sampleKernelComputation_steps_pos
+assert_pure_kernel quadMassAction
+assert_pure_kernel quadMassELOp
+assert_pure_kernel quadMassAction_isEulerLagrangeOp
+assert_pure_kernel quadMassAction_not_zero_el
 
 /-! ## Part 4: Compile-Time Verification Gates -/
 

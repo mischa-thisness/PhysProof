@@ -1,6 +1,6 @@
 # formalization.yaml (mathlib-initiative schema v0.4)
 # GENERATED directly from live Lean Environment (#formalization_env_json)
-# Commit: 8a3659575753+ | Toolchain: leanprover/lean4:v4.36.0-rc2 | Generated: 2026-12-05T10:01Z
+# Commit: 29c17170+ | Toolchain: leanprover/lean4:v4.36.0-rc2 | Generated: 2026-12-05T21:05Z
 # Schema validated: v0.4.schema.json PASS
 version: v0.4
 project:
@@ -465,15 +465,17 @@ status:
     note: tag=PP-0026; pillar=quantum-cyclic-universe; grade=toy_model (bare numerals 10^10 < e^(10^66); no period,
       rate or units)
 fidelity:
-  divergences: 'Live Lean environment (4.36.0-rc2, 1373 PhysProof modules + 53 vendored Lean-QuantumInfo modules,
-    44004 reportable declarations): 40 direct sorry-carrying theorem declarations (including policy-protected
-    permanent-by-design paper admissions), 0 direct sorry-carrying definitions, and 3 transitive sorry-carrying
-    definition carriers pinned by assert_sorry_def_carriers_confined. Non-standard axioms: 91 live project axioms
-    (exact bijection checked by assert_live_axiom_inventory_matches_env, 60 named *.placeholder), 1 pinned vendored
-    axiom (sandwichedRenyiEntropy_DPI_ax, checked by assert_vendored_axiom_inventory_matches_env), and 32 compiler-generated
-    native_decide auxiliary axioms. Across the 26 pillar headlines in PhysProof.Validation.HeadlineScopeLedger,
-    scope grades are clauses=5, conditional_on=1, toy_model=20 (0 graded whole). Premise audit (0F5X guard): 11
-    registered non-trivial premise witnesses and 0 cheaply refutable headline premise bundles.'
+  divergences: 'Live Lean environment (4.36.0-rc2, 1376 PhysProof modules + 53 vendored Lean-QuantumInfo modules,
+    44162 reportable declarations): 40 direct sorry-carrying theorem declarations (including policy-protected
+    permanent-by-design paper admissions), 0 direct sorry-carrying definitions, and 0 transitive sorry-carrying
+    definition carriers out of 10963 scanned definitions (pinned at 0 by assert_sorry_def_carriers_confined).
+    Non-standard axioms: 91 live project axioms (exact bijection checked by assert_live_axiom_inventory_matches_env,
+    60 named *.placeholder), 1 pinned vendored axiom (sandwichedRenyiEntropy_DPI_ax, checked by
+    assert_vendored_axiom_inventory_matches_env), and 32 compiler-generated native_decide auxiliary axioms.
+    Across the 26 pillar headlines in PhysProof.Validation.HeadlineScopeLedger, scope grades are clauses=5,
+    conditional_on=1, toy_model=20 (0 graded whole). Premise audit (0F5X guard): 16 registered non-trivial
+    premise witnesses (19/20 headline project premise heads witnessed) and 0 cheaply refutable headline premise
+    bundles.'
 review:
   status: agent-reviewed
   notes: 'Every proof is type-checked by the Lean 4.36.0-rc2 kernel with build-gated root linters (vacuousDecl,
@@ -481,8 +483,8 @@ review:
     exact two-sided axiom/sorry carrier gates, #probe_degenerate, and 0F5X-style #probe_premises checks. Headline
     scope grades are two-pass agent-reviewed; no external human mathematician statement audit is claimed.'
 alignment:
-  permanent_tags_count: 51
-  premise_witnesses_count: 11
+  permanent_tags_count: 56
+  premise_witnesses_count: 16
   tagged_results:
   - tag: PP-0001
     declaration: PhysProof.yang_mills_existence_and_mass_gap
@@ -856,6 +858,41 @@ alignment:
     tier: kernel_pure
     grade: kernel_pure_landmark
     detail: Stacks fidelity
+    non_standard_axioms: []
+  - tag: PP-0126
+    declaration: PhysProof.QuantumDarwinism.FiniteQuantumPGMDecoding.pgm_error_le_holevoDeficit
+    file: PhysProof/Foundations/QuantumDarwinism/FiniteQuantumPGMDecoding.lean
+    tier: kernel_pure
+    grade: kernel_pure_landmark
+    detail: PGM Holevo bound
+    non_standard_axioms: []
+  - tag: PP-0127
+    declaration: PhysProof.QuantumDarwinism.SpectrumBroadcastStrongQDApproximation.strongQD_isometricSBS_approximation
+    file: PhysProof/Foundations/QuantumDarwinism/SpectrumBroadcastStrongQDApproximation.lean
+    tier: kernel_pure
+    grade: kernel_pure_landmark
+    detail: Strong QD -> iso SBS
+    non_standard_axioms: []
+  - tag: PP-0128
+    declaration: PhysProof.FreeScalarJointAnalyticity.analyticOnNhd_of_differentiableOn
+    file: PhysProof/Physics/QFT/FreeField/FreeScalarJointAnalyticity.lean
+    tier: kernel_pure
+    grade: kernel_pure_landmark
+    detail: 4D polydisc Goursat
+    non_standard_axioms: []
+  - tag: PP-0129
+    declaration: PhysProof.FreeScalarJointAnalyticity.local_reeh_schlieder
+    file: PhysProof/Physics/QFT/FreeField/FreeScalarJointAnalyticity.lean
+    tier: kernel_pure
+    grade: kernel_pure_landmark
+    detail: free Reeh-Schlieder
+    non_standard_axioms: []
+  - tag: PP-0130
+    declaration: PhysProof.FreeScalarJointAnalyticity.continuation_eqOn_of_real_open
+    file: PhysProof/Physics/QFT/FreeField/FreeScalarJointAnalyticity.lean
+    tier: kernel_pure
+    grade: kernel_pure_landmark
+    detail: free EoW rigidity
     non_standard_axioms: []
 acknowledgements: Built on Lean 4 and Mathlib; vendors a 53-file closure of Timeroot/Lean-QuantumInfo (MIT); adapts
   StacksCore/Topology (09UV) and attribute design from AxiomMath/Stacks (Apache-2.0); retains attributed modules

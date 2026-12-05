@@ -217,7 +217,7 @@ at fuel n. For any `buf` (the remaining inputBuf after reading `v`):
   bfRun scanBodySuffix mid_state n
 where mid_state has tape updated by decrement+input, pointer at 12, inputBuf = buf. -/
 private theorem scanBody_prefix_step (c8 c9 c10 counter v : UInt8) (buf : List UInt8)
-    (hctr : counter ≠ 0) (n : Nat) :
+    (_hctr : counter ≠ 0) (n : Nat) :
     bfRun scanBody (mkBitmapScanState c8 c9 c10 counter (v :: buf)) (n + 3) =
     bfRun scanBodySuffix
       { tape := fun j =>
