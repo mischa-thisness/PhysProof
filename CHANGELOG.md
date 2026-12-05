@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **Root `AGENTS.md` Epistemic & Live-Streaming Charter (`AGENTS.md`, `README.md`):** Added workspace agent instructions encoding PhysProof's epistemic rules, Colab-first build workflow with default live telemetry & trace streaming to `https://physproof.thisness.us/`, and updated companion links to point to `physproof-live` and `lean-os`.
 - **Stacks Project Integration (Robustness, Identity & Interop — Colab Verified):**
   - **Active Specification Linters (`PhysProof/Linter.lean`, `PhysProof.lean`):** Wired `barePropField` directly to `findBarePropFields` (annotating `SheafOfSorriesAgenda` as `@[nolint barePropField]`), promoted `universeBumpWitness` (Stacks Tag `0780`) to a root zero-error linter (`7` active zero-error linters across `45,713` declarations), and pinned all `58` legacy `unusedPhysicsHyp` findings under a two-sided `#guard_msgs` gate in `PhysProof.lean`.
   - **Consumed Stacks `09UV` Cover Shrinking (`PhysProof/Geometry/FiberBundle/LocalTriviality.lean`):** Added pure-kernel `LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement` consuming `PhysProof.Topology.StacksCoreCover.relatively_compact_refinement` over compact Hausdorff bases.
