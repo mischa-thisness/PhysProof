@@ -45,6 +45,7 @@ breaks: The shelf metaphor still hides the engine — the twist is measured by n
 import PhysProof.Foundations.Awareness.Core
 import PhysProof.Foundations.Metatheory.RevElephantTaxonomy
 import PhysProof.CategoryTheory.CechSetCohomology
+import PhysProof.Linter
 import Mathlib.Util.AssertNoSorry
 
 /-!
@@ -489,7 +490,10 @@ theorem correspondence_falsifier_axiom_discharged_to_H2_unconditional
     - stating when the correspondence fails (the two falsifiers);
     all for a specific module DAG and classifier-restriction. Since
     s711 the type is genuinely instantiable with content (see the
-    `triangleDAG` example below). -/
+    `triangleDAG` example below). The three claim fields intentionally
+    default to the definitional propositions `H0GlobalSections`,
+    `H1CechBlocked`, and `H2CechCornucopia`. -/
+@[nolint barePropField]
 structure SheafOfSorriesAgenda where
   /-- The module DAG the cohomology is over. -/
   graph : ModuleDAG

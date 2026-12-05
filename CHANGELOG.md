@@ -7,8 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- **Minimal Lean-Only `README.md` & `CHANGELOG.md`:** Added concise build verification commands (`lake exe cache get && lake build`), exact module counts (`1,369` `PhysProof/` + `53` vendored `vendor/lean-quantuminfo/`), and links to the honest axiom/sorry ledger on `physproof.thisness.us`.
+- **Stacks Project Integration (Robustness, Identity & Interop — Colab Verified):**
+  - **Active Specification Linters (`PhysProof/Linter.lean`, `PhysProof.lean`):** Wired `barePropField` directly to `findBarePropFields` (annotating `SheafOfSorriesAgenda` as `@[nolint barePropField]`), promoted `universeBumpWitness` (Stacks Tag `0780`) to a root zero-error linter (`7` active zero-error linters across `45,713` declarations), and pinned all `58` legacy `unusedPhysicsHyp` findings under a two-sided `#guard_msgs` gate in `PhysProof.lean`.
+  - **Consumed Stacks `09UV` Cover Shrinking (`PhysProof/Geometry/FiberBundle/LocalTriviality.lean`):** Added pure-kernel `LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement` consuming `PhysProof.Topology.StacksCoreCover.relatively_compact_refinement` over compact Hausdorff bases.
+  - **`0F5X`-Style Premise-Consistency & Non-Trivial Witness Registry (`PhysProof/Util/ProbePremises.lean`):** Added `#probe_premises`, `assert_premises_not_refutable`, `register_nontrivial_witness`, `#probe_headline_premises`, and `#probe_premises_json` guarding against vacuous implications (`premises → False`) and empty/zero-only premise structures (`11` verified witnesses; `14/20` headline project premise heads witnessed; `0` refutable / `0` bumped-universe headlines).
+  - **Permanent `PP-XXXX` Tag Registry & JSON Exporters (`PhysProof/Util/PhysTagAttribute.lean`, `PhysProof/Validation/TagRegistry.lean`):** Added `#phys_tags_json`, `#lit_refs_json`, `#phys_tiers_json`, `assert_phys_tags_unique`, `verify_all_phys_tier_kernel_pure`, and `WIKIDATA`/`DLMF`/`ARXIV`/`DOI`/`PDG`/`CODATA` locators; tagged all `26` pillar headlines (`PP-0001`–`PP-0026`) and `25` flagship kernel-pure landmarks & refutations (`PP-0101`–`PP-0125`) with `66` structured literature citations.
+  - **Live Environment Exporter & `formalization.yaml` v0.4 (`PhysProof/Util/FormalizationManifest.lean`, `formalization.yaml`):** Added `#formalization_env_json` and generated a schema-validated (`v0.4.schema.json`) root `formalization.yaml` directly from the compiled Lean `4.36.0-rc2` environment.
+- **Minimal Lean-Only `README.md` & `CHANGELOG.md`:** Added concise build verification commands (`lake exe cache get && lake build`), exact module counts (`1,371` `PhysProof/` + `53` vendored `vendor/lean-quantuminfo/`), and links to the honest axiom/sorry ledger on `physproof.thisness.us`.
 - **Mechanical Statement-Shape & Degeneracy Probes (`PhysProof/Util/ProbeDegenerate.lean`, `PhysProof/Util/SorryCarriers.lean`):** Added `#probe_degenerate`, `#probe_unconditional`, computed `unusedExplicitBinders` / `syntacticallyVacuous` / `cheaplyProvable` checks in `HeadlineScope.lean`, and whole-environment gates for sorried definitions and horizontal-lift markers.
+
+### Removed
+- **Pruned Unconsumed `StacksCoreSpectralSequence.lean`:** Removed `PhysProof/CategoryTheory/StacksCoreSpectralSequence.lean` (zero downstream consumers in `PhysProof/`, since `CechSetCohomology.lean` operates at the set level) along with its `PhysProof.lean` import and `NOTICE.md` row.
 
 ### Changed
 - **Axiom & Statement Honesty Hardening (from Audit PR #2):**

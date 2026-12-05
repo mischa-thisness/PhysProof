@@ -192,6 +192,8 @@ next stage needs and this one refuses to pretend it has.
 -/
 
 import PhysProof.Geometry.FiberBundle.PrincipalBundle
+import PhysProof.Topology.StacksCoreCover
+import PhysProof.Util.AssertPureKernel
 import Mathlib.Topology.UnitInterval
 import Mathlib.Util.AssertNoSorry
 
@@ -728,6 +730,29 @@ theorem seam_mem_overlap {t : ℕ → ℝ} {idx : ℕ → ι} {γ : ℝ → M} (
   ⟨hwin n _ ⟨htmono (Nat.le_succ n), le_refl _⟩,
     hwin (n + 1) _ ⟨le_refl _, htmono (Nat.le_succ (n + 1))⟩⟩
 
+/-- **Index-preserving relatively compact cover shrinking for compact Hausdorff bases**
+    (Stacks Tag `09UV`, consumed via `PhysProof.Topology.StacksCoreCover.relatively_compact_refinement`).
+    Over a compact Hausdorff base `M`, every locally trivial principal `G`-bundle admits a
+    shrunk locally trivial atlas on the exact same `PrincipalBundle` and index type `ι` whose
+    patch closures sit strictly inside the original trivialization patches (`closure (V i) ⊆ U i`)
+    and whose restricted charts keep the exact same fibre coordinates and sections. -/
+theorem exists_relatively_compact_refinement [T2Space M] [CompactSpace M] :
+    ∃ LTB' : LocallyTrivialPrincipalBundle G P M ι,
+      LTB'.toPrincipalBundle = LTB.toPrincipalBundle ∧
+      (∀ i, closure (LTB'.baseSet i) ⊆ LTB.baseSet i) ∧
+      (∀ i p, (LTB'.triv i).coord p = (LTB.triv i).coord p) ∧
+      (∀ i x, (LTB'.triv i).sect x = (LTB.triv i).sect x) := by
+  obtain ⟨V, hVopen, hVcov, hVcl⟩ :=
+    PhysProof.Topology.StacksCoreCover.relatively_compact_refinement
+      LTB.baseSet LTB.open_baseSet LTB.cover
+  refine ⟨{
+    toPrincipalBundle := LTB.toPrincipalBundle
+    baseSet := V
+    open_baseSet := hVopen
+    cover := hVcov
+    triv := fun i => (LTB.triv i).restrict (V i) (hVopen i) (subset_closure.trans (hVcl i))
+  }, rfl, hVcl, fun _ _ => rfl, fun _ _ => rfl⟩
+
 end LocallyTrivialPrincipalBundle
 
 /-!
@@ -789,6 +814,8 @@ assert_no_sorry LocallyTrivialPrincipalBundle.coord_eq_coord_mul_transition
 assert_no_sorry LocallyTrivialPrincipalBundle.continuousOn_transition
 assert_no_sorry LocallyTrivialPrincipalBundle.exists_subdivision_along_path
 assert_no_sorry LocallyTrivialPrincipalBundle.seam_mem_overlap
+assert_no_sorry LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement
+assert_pure_kernel LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement
 assert_no_sorry PrincipalBundle.Trivialization.toLocallyTrivial
 assert_no_sorry PrincipalBundle.IsTrivializable.locallyTrivial
 
@@ -878,6 +905,17 @@ example {P : Type*} [TopologicalSpace P] [MulAction G P] {M : Type*} [Topologica
     LTB.open_baseSet LTB.exists_mem_baseSet (fun i => (LTB.triv i).coord)
     (fun i => (LTB.triv i).continuousOn_coord) (fun i g _ hp => (LTB.triv i).coord_smul g hp)
     LTB.action_transitive
+
+-- **PROBE 6 (Stacks 09UV shrinking over compact Hausdorff base).** On the compact
+-- Hausdorff base `Unit`, `exists_relatively_compact_refinement` yields a shrunk atlas
+-- preserving the bundle, index type, and fibre coordinates.
+example :
+    ∃ LTB' : LocallyTrivialPrincipalBundle G G Unit Unit,
+      LTB'.toPrincipalBundle = (probeUnitTrivialization (G := G)).toLocallyTrivial.toPrincipalBundle ∧
+      (∀ i, closure (LTB'.baseSet i) ⊆ (probeUnitTrivialization (G := G)).toLocallyTrivial.baseSet i) ∧
+      (∀ i p, (LTB'.triv i).coord p = ((probeUnitTrivialization (G := G)).toLocallyTrivial.triv i).coord p) ∧
+      (∀ i x, (LTB'.triv i).sect x = ((probeUnitTrivialization (G := G)).toLocallyTrivial.triv i).sect x) :=
+  (probeUnitTrivialization (G := G)).toLocallyTrivial.exists_relatively_compact_refinement
 
 end Probes
 end PhysProof

@@ -422,14 +422,7 @@ private def checkBarePropField (declName : Name) : MetaM (Option MessageData) :=
   if ← Batteries.Tactic.Lint.isAutoDecl declName then return none
   let env ← getEnv
   unless isStructure env declName do return none
-  let some structInfo := getStructureInfo? env declName | return none
-  let mut bareFields : Array Name := #[]
-  for fieldName in structInfo.fieldNames do
-    let fullName := declName ++ fieldName
-    if let some fieldInfo := env.find? fullName then
-      let ty ← whnf fieldInfo.type
-      if ty.isProp then
-        bareFields := bareFields.push fieldName
+  let bareFields ← findBarePropFields declName
   if bareFields.isEmpty then return none
   let fieldList := bareFields.map (fun n => m!"`{n}`") |>.toList
   return some m!"structure has {bareFields.size} bare `Prop` field(s): \
@@ -437,14 +430,12 @@ private def checkBarePropField (declName : Name) : MetaM (Option MessageData) :=
     These carry no mathematical content and can be instantiated with `True`. \
     Replace with specific propositions (e.g., `smooth : ContDiff ℝ ⊤ f`)."
 
-/-- Legacy build-gated linter entry for bare `Prop` structure fields.
+/-- Build-gated linter for bare `Prop` structure fields.
 
-Note: as documented on `checkBarePropField`, raw projection inspection without
-peeling `numParams + 1` binders makes this `Linter` a no-op until
-`SheafOfSorriesAgenda` (`SheafOfSorries.lean`) is annotated in `.nolint-registry`;
-for active MetaM inspection of bare `Prop` fields (distinguishing `smooth : Prop`
-from relations `R : T → T → Prop` and predicates `p : T → Prop`), call
-`PhysProof.Linter.findBarePropFields`. -/
+Uses `findBarePropFields` to peel `indVal.numParams + 1` projection binders and flag
+fields whose declared type whnf-reduces to bare `Prop` (`Sort 0`), while permitting
+predicates (`T → Prop`), relations (`T → T → Prop`), and sets (`Set T`).
+Use `@[nolint barePropField]` to suppress documented exceptions. -/
 @[env_linter] public def barePropField : Batteries.Tactic.Lint.Linter where
   test := checkBarePropField
   noErrorsFound := "No structures with bare Prop fields found in PhysProof."
@@ -598,7 +589,7 @@ run_elab do
 /-- Linter that flags existential quantifications over bumped type universes
 (`∃ (T : Type (u + 1)), ...`), the specification hazard caught in Stacks Tag 0780.
 Use `@[nolint universeBumpWitness]` when a universe bump is genuinely intended. -/
-@[env_linter disabled] public def universeBumpWitness : Batteries.Tactic.Lint.Linter where
+@[env_linter] public def universeBumpWitness : Batteries.Tactic.Lint.Linter where
   noErrorsFound := "No universe-bumped existential type witnesses found in PhysProof."
   errorsFound := "UNIVERSE-BUMPED EXISTENTIAL TYPE WITNESSES FOUND. Quantifying over \
     `∃ (T : Type (u + 1)), ...` can admit trivial `ULift`, `PUnit`, or self-indexing \
@@ -725,7 +716,7 @@ of physics and algebraic geometry (cf. the unused `_hs`, `_ht` of Stacks Tag 078
 an unused domain hypothesis in a finished theorem is a strong signal that the conclusion
 was weakened or discharged via a degenerate witness. Prefix intentionally unused hypotheses
 with `_` or add `@[nolint unusedPhysicsHyp]`. -/
-@[env_linter disabled] public def unusedPhysicsHyp : Batteries.Tactic.Lint.Linter where
+@[env_linter] public def unusedPhysicsHyp : Batteries.Tactic.Lint.Linter where
   noErrorsFound := "No unused explicit Prop hypotheses found in completed PhysProof theorems."
   errorsFound := "UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. \
     Verify that the conclusion was not discharged via a degenerate witness ignoring \

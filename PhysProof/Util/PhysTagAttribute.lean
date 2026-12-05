@@ -86,6 +86,7 @@ BOOK: Glimm & Jaffe, "Quantum Physics: A Functional Integral Point of View", 2nd
 
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
+import Lean.Data.Json
 import PhysProof.Util.AssertPureKernel
 
 /-! # Elaborator Tag, Literature & Tier Attributes
@@ -395,6 +396,12 @@ inductive LitWork where
   | itfrombit
   | awareness
   | elephant
+  | wikidata
+  | dlmf
+  | arxiv
+  | doi
+  | pdg
+  | codata
   deriving BEq, Hashable, Inhabited, Repr
 
 namespace LitWork
@@ -411,6 +418,12 @@ def code : LitWork → String
   | .itfrombit => "ITFROMBIT"
   | .awareness => "AWARENESS"
   | .elephant => "ELEPHANT"
+  | .wikidata => "WIKIDATA"
+  | .dlmf => "DLMF"
+  | .arxiv => "ARXIV"
+  | .doi => "DOI"
+  | .pdg => "PDG"
+  | .codata => "CODATA"
 
 /-- Parse an identifier into a `LitWork`. -/
 def parse (s : String) : Except String LitWork :=
@@ -425,9 +438,15 @@ def parse (s : String) : Except String LitWork :=
   | "ITFROMBIT" => .ok .itfrombit
   | "AWARENESS" => .ok .awareness
   | "ELEPHANT" => .ok .elephant
+  | "WIKIDATA" => .ok .wikidata
+  | "DLMF" => .ok .dlmf
+  | "ARXIV" => .ok .arxiv
+  | "DOI" => .ok .doi
+  | "PDG" => .ok .pdg
+  | "CODATA" => .ok .codata
   | other => .error
       s!"unknown work '{other}' (expected STACKS, EGA, SGA, YM, GJ, OS, SW, \
-        ITFROMBIT, AWARENESS, or ELEPHANT)"
+        ITFROMBIT, AWARENESS, ELEPHANT, WIKIDATA, DLMF, ARXIV, DOI, PDG, or CODATA)"
 
 end LitWork
 
@@ -538,6 +557,45 @@ def validateStacksLocator (raw : String) : Except String String := do
     throw s!"Stacks Project locator must be alphanumeric, got '{raw}'"
   return t
 
+/-- Validate a Wikidata entity ID (`Q` followed by digits, e.g. `"Q1075121"`). -/
+def validateWikidataLocator (raw : String) : Except String String := do
+  let t := (normalizeSpaces raw).toUpper
+  unless t.startsWith "Q" && t.length ≥ 2 && (t.drop 1).toString.all Char.isDigit do
+    throw s!"Wikidata locator must have format 'Q<digits>', got '{raw}'"
+  return t
+
+/-- Validate a NIST DLMF locator (e.g. `"5.2.1"` or `"10.22"`). -/
+def validateDlmfLocator (raw : String) : Except String String := do
+  let t := normalizeSpaces raw
+  unless isDottedNumber t do
+    throw s!"DLMF locator must be a dotted section/equation number (e.g. '5.2.1'), got '{raw}'"
+  return t
+
+/-- Validate an arXiv identifier (e.g. `"2605.30405"` or `"hep-th/9905111"`). -/
+def validateArxivLocator (raw : String) : Except String String := do
+  let t := normalizeSpaces raw
+  if t.isEmpty || !t.any Char.isDigit then
+    throw s!"arXiv locator must contain an identifier with digits, got '{raw}'"
+  return t
+
+/-- Validate a DOI (`10.<prefix>/<suffix>`). -/
+def validateDoiLocator (raw : String) : Except String String := do
+  let t := normalizeSpaces raw
+  unless t.startsWith "10." && t.contains '/' do
+    throw s!"DOI locator must start with '10.' and contain '/', got '{raw}'"
+  return t
+
+/-- Canonical external URL for a `(work, locator)` pair, when one exists. -/
+def litLocatorUrl? (work : LitWork) (locator : String) : Option String :=
+  match work with
+  | .stacks => some s!"https://stacks.math.columbia.edu/tag/{locator.toUpper}"
+  | .wikidata => some s!"https://www.wikidata.org/wiki/{locator.toUpper}"
+  | .dlmf => some s!"https://dlmf.nist.gov/{locator}"
+  | .arxiv => some s!"https://arxiv.org/abs/{locator}"
+  | .doi => some s!"https://doi.org/{locator}"
+  | .ym => some "https://www.claymath.org/wp-content/uploads/2022/06/yangmills.pdf"
+  | _ => none
+
 /-- Validate a `(work, locator)` pair and return its rendered form (validation only). -/
 def renderLitLocator (work : LitWork) (locator : String) : Except String String := do
   match work with
@@ -553,6 +611,20 @@ def renderLitLocator (work : LitWork) (locator : String) : Except String String 
   | .itfrombit => validateSectionLocator "It from Bit" locator
   | .awareness => validateSectionLocator "AWARENESS" locator
   | .elephant => validateSectionLocator "In-Verse Elephant" locator
+  | .wikidata =>
+    let qid ← validateWikidataLocator locator
+    return s!"[Wikidata {qid}](https://www.wikidata.org/wiki/{qid})"
+  | .dlmf =>
+    let ref ← validateDlmfLocator locator
+    return s!"[DLMF §{ref}](https://dlmf.nist.gov/{ref})"
+  | .arxiv =>
+    let id ← validateArxivLocator locator
+    return s!"[arXiv:{id}](https://arxiv.org/abs/{id})"
+  | .doi =>
+    let d ← validateDoiLocator locator
+    return s!"[DOI:{d}](https://doi.org/{d})"
+  | .pdg => validateSectionLocator "PDG" locator
+  | .codata => validateSectionLocator "CODATA" locator
 
 /-- Validate and record a structured literature reference on `decl`. -/
 def addLitRef (decl : Name) (workRaw locator comment : String) : CoreM Unit := do
@@ -560,7 +632,7 @@ def addLitRef (decl : Name) (workRaw locator comment : String) : CoreM Unit := d
     | .ok w => pure w
     | .error e => throwError e
   let normLoc := match work with
-    | .stacks => (normalizeSpaces locator.trimAscii.toString).toUpper
+    | .stacks | .wikidata => (normalizeSpaces locator.trimAscii.toString).toUpper
     | _ => normalizeSpaces locator
   match renderLitLocator work normLoc with
   | .ok _ => pure ()
@@ -613,6 +685,107 @@ elab "#lit_refs?" : command => do
     m!"{r.work.code} {r.locator}{commentSuffix r.comment}: {r.declName}"
   logInfo (MessageData.joinSep lines "\n")
 
+/-! ## 4. Whole-Environment JSON Exporters & Tag Uniqueness Checks -/
+
+/-- Resolve the declaring module name for a constant `decl`, or `""` if local. -/
+def declModuleName (env : Environment) (decl : Name) : String :=
+  match env.getModuleIdxFor? decl with
+  | some idx => (env.header.moduleNames[idx.toNat]!).toString
+  | none => env.header.mainModule.toString
+
+/-- Render a `TagEntry` as JSON enriched with module name, tier, and exact kernel axiom closure. -/
+def TagEntry.toReportJson (env : Environment) (e : TagEntry) : CoreM Json := do
+  let extra ← nonStandardAxioms e.declName
+  let axs := (extra.map (fun a => (privateToUserName a).toString)).toArray.qsort (· < ·)
+  let tierStr := match findDeclTier? env e.declName with
+    | some t => Json.str t.asString
+    | none => Json.null
+  return Json.mkObj [
+    ("tag", toJson e.tag),
+    ("decl", toJson (privateToUserName e.declName).toString),
+    ("module", toJson (declModuleName env e.declName)),
+    ("comment", toJson e.comment),
+    ("tier", tierStr),
+    ("axioms", toJson axs)
+  ]
+
+/-- Render a `LitRef` as JSON enriched with module name, rendered label, and canonical URL. -/
+def LitRef.toReportJson (env : Environment) (r : LitRef) : Json :=
+  let rendered := (renderLitLocator r.work r.locator).toOption.getD s!"{r.work.code} {r.locator}"
+  let url := match litLocatorUrl? r.work r.locator with
+    | some u => Json.str u
+    | none => Json.null
+  Json.mkObj [
+    ("decl", toJson (privateToUserName r.declName).toString),
+    ("module", toJson (declModuleName env r.declName)),
+    ("work", toJson r.work.code),
+    ("locator", toJson r.locator),
+    ("rendered", toJson rendered),
+    ("url", url),
+    ("comment", toJson r.comment)
+  ]
+
+/-- Render a `TierEntry` as JSON enriched with module name. -/
+def TierEntry.toReportJson (env : Environment) (e : TierEntry) : Json :=
+  Json.mkObj [
+    ("decl", toJson (privateToUserName e.declName).toString),
+    ("module", toJson (declModuleName env e.declName)),
+    ("tier", toJson e.tier.asString),
+    ("note", toJson e.note)
+  ]
+
+/-- `#phys_tags_json` prints every `@[phys_tag]` visible in the environment (imported modules
+included) as a JSON array, enriched with module, tier, and exact non-standard axiom closure. -/
+elab "#phys_tags_json" : command => do
+  let env ← getEnv
+  let tags := allTags env
+  let mut items : Array Json := #[]
+  for t in tags do
+    items := items.push (← liftCoreM <| t.toReportJson env)
+  logInfo (Json.arr items).pretty
+
+/-- `#lit_refs_json` prints every `@[lit_ref]` visible in the environment (imported modules
+included) as a JSON array. -/
+elab "#lit_refs_json" : command => do
+  let env ← getEnv
+  let refs := allLitRefs env
+  logInfo (Json.arr (refs.map (LitRef.toReportJson env))).pretty
+
+/-- `#phys_tiers_json` prints every `@[phys_tier]` visible in the environment (imported modules
+included) as a JSON array. -/
+elab "#phys_tiers_json" : command => do
+  let env ← getEnv
+  let tiers := allTierEntries env
+  logInfo (Json.arr (tiers.map (TierEntry.toReportJson env))).pretty
+
+/-- `assert_phys_tags_unique` fails compilation if two distinct declarations claim the same
+`PP-XXXX` tag (preserving Columbia Stacks' one-tag-one-result permanence contract). -/
+elab "assert_phys_tags_unique" : command => do
+  let tags := allTags (← getEnv)
+  let mut seen : Std.HashMap String Name := {}
+  let mut collisions : Array String := #[]
+  for t in tags do
+    match seen[t.tag]? with
+    | some prev =>
+      if prev != t.declName then
+        collisions := collisions.push s!"{t.tag}: {prev} vs {t.declName}"
+    | none =>
+      seen := seen.insert t.tag t.declName
+  unless collisions.isEmpty do
+    throwError "assert_phys_tags_unique failed: duplicate PP-XXXX tag assignment(s):\n  \
+      {"\n  ".intercalate collisions.toList}"
+
+/-- `verify_all_phys_tier_kernel_pure` checks every `@[phys_tier kernel_pure]` declaration across
+the entire imported environment and fails if any depends on a non-standard axiom or `sorryAx`. -/
+elab "verify_all_phys_tier_kernel_pure" : command => do
+  let entries := allTierEntries (← getEnv)
+  for e in entries do
+    if e.tier == .kernelPure then
+      let extra ← liftCoreM <| nonStandardAxioms e.declName
+      if !extra.isEmpty then
+        throwError m!"verify_all_phys_tier_kernel_pure failed: kernel_pure declaration \
+          '{e.declName}' depends on non-standard axiom(s) {extra}."
+
 -- Two-sided compile-time unit tests for tag, tier, and literature locator parsers
 #guard (validateTagString "pp-09uv").toOption == some "PP-09UV"
 #guard (validateTagString "PP-YM01").toOption == some "PP-YM01"
@@ -630,6 +803,15 @@ elab "#lit_refs?" : command => do
 #guard (renderLitLocator .ega "IV 99.1").isOk == false
 #guard (renderLitLocator .stacks "09uv").toOption ==
   some "[Stacks Project, Tag 09UV](https://stacks.math.columbia.edu/tag/09UV)"
+#guard (renderLitLocator .wikidata "q1075121").toOption ==
+  some "[Wikidata Q1075121](https://www.wikidata.org/wiki/Q1075121)"
+#guard (renderLitLocator .wikidata "1075121").isOk == false
+#guard (renderLitLocator .dlmf "5.2.1").toOption ==
+  some "[DLMF §5.2.1](https://dlmf.nist.gov/5.2.1)"
+#guard (renderLitLocator .arxiv "2605.30405").toOption ==
+  some "[arXiv:2605.30405](https://arxiv.org/abs/2605.30405)"
+#guard (renderLitLocator .doi "10.1007/BF02097397").toOption ==
+  some "[DOI:10.1007/BF02097397](https://doi.org/10.1007/BF02097397)"
 
 -- Negative compile-time test: `addTier` with `kernel_pure` rejects non-standard axioms
 run_elab do

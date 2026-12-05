@@ -3,8 +3,9 @@
 Standalone Lean 4 + Mathlib formalization of mathematical physics, quantum information, and computational metatheory, with kernel-checked axiom and headline-scope ledgers.
 
 - **Toolchain:** `leanprover/lean4:v4.36.0-rc2`
-- **Modules:** **1,369** Lean modules under `PhysProof/` + **53** vendored modules under `vendor/lean-quantuminfo/`
+- **Modules:** **1,371** Lean modules under `PhysProof/` (+ root `PhysProof.lean`) + **53** vendored modules under `vendor/lean-quantuminfo/`
 - **Interactive Monograph & Honest Axiom/Sorry Ledger:** [physproof.thisness.us](https://physproof.thisness.us)
+- **Machine-Readable Manifest (v0.4):** [formalization.yaml](formalization.yaml)
 
 ## Build & Verify
 
@@ -13,10 +14,11 @@ lake exe cache get
 lake build
 ```
 
-To inspect every declaration using `sorry` or check the pinned headline-scope and axiom ledgers:
+To inspect the pinned headline-scope ledger, permanent `PP-XXXX` tag & `0F5X` premise-witness registry, or validation omnibus:
 
 ```bash
 lake build PhysProof.Validation.HeadlineScopeLedger
+lake build PhysProof.Validation.TagRegistry
 lake build PhysProof.Validation.Omnibus
 ```
 

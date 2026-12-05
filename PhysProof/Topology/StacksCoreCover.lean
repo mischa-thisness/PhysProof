@@ -21,13 +21,14 @@ id: stacks_core_cover
 label: StacksCore Open-Cover Shrinking & Basis Refinement
 phase: 1
 difficulty: medium
-blocks:
+blocks: local_triviality
 blockedBy: phys_tag_attribute, assert_pure_kernel
 desc: Pure-kernel port of AxiomMath/Stacks StacksCore topology cover/refinement lemmas
   (Tags 09UV, 004Q, 0D5P, 0068, 005N, 08ZZ, 0BDS, 005D).
-relevance: Supplies index-preserving open-cover shrinking (closure (V i) ⊆ U i), basis
-  cover refinement, and locally compact open neighbourhood pushforwards for Layer 7.
-ref: PhysProof/CategoryTheory/CechSetCohomology.lean, PhysProof/Util/PhysTagAttribute.lean
+relevance: Supplies index-preserving open-cover shrinking (closure (V i) ⊆ U i), consumed by
+  PhysProof/Geometry/FiberBundle/LocalTriviality.lean (exists_relatively_compact_refinement),
+  plus basis cover refinement and locally compact open neighbourhood pushforwards.
+ref: PhysProof/Geometry/FiberBundle/LocalTriviality.lean, PhysProof/Util/PhysTagAttribute.lean
 links:
   - Stacks Project, Tag 09UV: Shrinking an open cover | https://stacks.math.columbia.edu/tag/09UV | doc
   - Stacks Project, Tag 004Q: Refining a cover by a basis | https://stacks.math.columbia.edu/tag/004Q | doc
