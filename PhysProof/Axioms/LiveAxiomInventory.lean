@@ -513,6 +513,50 @@ elab "assert_live_axiom_inventory_matches_env" : command =>
 elab "assert_live_axiom_inventory_synced" : command =>
   verifyFullLiveAxiomInventorySync
 
+/-- The axioms declared by the vendored Lean-QuantumInfo closure (`vendor/lean-quantuminfo`,
+modules `ClassicalInfo.*` and `QuantumInfo.*`), by full user-facing name. They are a separate
+stratum from `allLiveAxiomItems`: the project did not write them and does not count them
+among its own, but every vendored module is in the root import closure, so they are axioms
+of the built environment.
+
+* `sandwichedRenyiEntropy_DPI_ax` (`QuantumInfo/Finite/Entropy/DPI.lean`): the data
+  processing inequality for the sandwiched Rényi relative entropy, stated as an axiom
+  upstream beside the `sorry` proof of `sandwichedRenyiEntropy_DPI`.
+
+Added in 2026-12 (audit COR-12): until then no inventory or gate listed it. -/
+def vendoredLiveAxiomItems : List String := ["sandwichedRenyiEntropy_DPI_ax"]
+
+/-- The non-generated axioms declared in vendored modules (`ClassicalInfo.*`,
+`QuantumInfo.*`), by full user-facing name. -/
+def collectEnvVendoredAxioms (env : Lean.Environment) : Array String := Id.run do
+  let mut acc : Array String := #[]
+  for (name, cinfo) in env.constants do
+    if let .axiomInfo _ := cinfo then
+      if !PhysProof.NativeCount.isGeneratedNativeAxiom env name then
+        if let some idx := env.getModuleIdxFor? name then
+          if let some m := env.header.moduleNames[idx.toNat]? then
+            if m.getRoot == `ClassicalInfo || m.getRoot == `QuantumInfo then
+              acc := acc.push ((Lean.privateToUserName? name).getD name).toString
+  return acc.qsort (· < ·)
+
+/-- `assert_vendored_axiom_inventory_matches_env` — the axioms declared in vendored modules
+are exactly `vendoredLiveAxiomItems`. Two-sided: a new vendored axiom (for example after a
+re-vendoring) fails, and a listed name that is no longer a vendored axiom fails. Like the
+other inventory checks it sees only the importing file's environment, so it belongs in
+`PhysProof.lean`. -/
+elab "assert_vendored_axiom_inventory_matches_env" : command => do
+  let found := collectEnvVendoredAxioms (← Lean.getEnv)
+  let unlisted := found.filter fun s => !vendoredLiveAxiomItems.contains s
+  let stale := vendoredLiveAxiomItems.filter fun s => !found.contains s
+  unless unlisted.isEmpty do
+    Lean.throwError
+      m!"assert_vendored_axiom_inventory_matches_env failed: vendored axiom(s) missing from \
+       `vendoredLiveAxiomItems`: {unlisted.toList}"
+  unless stale.isEmpty do
+    Lean.throwError
+      m!"assert_vendored_axiom_inventory_matches_env failed: `vendoredLiveAxiomItems` lists \
+       name(s) that are not axioms of a vendored module in this environment: {stale}"
+
 assert_imported_axioms_in_live_inventory
 
 end PhysProof.Axioms

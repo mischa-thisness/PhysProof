@@ -5,6 +5,7 @@
 import PhysProof.Linter
 
 -- Meta utilities (build-gated axiom-retirement + vacuity certificates)
+import PhysProof.Util.ProjectScope
 import PhysProof.Util.AssertNotAxiom
 import PhysProof.Util.AssertNotVacuous
 import PhysProof.Util.AssertPureKernel
@@ -2004,7 +2005,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 -- build, and retiring any of the 58 legacy findings forces this baseline to shrink in the same
 -- commit.
 /--
-error: -- Found 58 errors in 45713 declarations (plus 33970 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 58 errors in 45722 declarations (plus 33976 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -2188,6 +2189,9 @@ PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
 -- listed in `PhysProof.Axioms.allLiveAxiomItems`, and every listed name must be a live
 -- axiom. The comparison has to run here: only the root file has every module in scope.
 assert_live_axiom_inventory_matches_env
+-- The vendored Lean-QuantumInfo modules declare axioms of their own, which the project
+-- inventory above does not count. They are pinned as a separate stratum (2026-12, COR-12).
+assert_vendored_axiom_inventory_matches_env
 
 -- Whole-environment permanent-tag uniqueness, kernel_pure tier closure, and 0F5X premise
 -- witness audit (2026-12 Stacks integration).

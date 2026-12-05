@@ -139,6 +139,7 @@ REFERENCE: PhysProof/Analysis/UnboundedOperator/PVMIntegration.lean § weighted_
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import PhysProof.Util.AssertNativeCount
+import PhysProof.Util.ProjectScope
 
 open Lean Elab Command
 
@@ -148,14 +149,19 @@ namespace PhysProof.Util
 private def allCarrierCandidates (env : Environment) : Array Name :=
   env.constants.fold (fun acc n _ => acc.push n) #[]
 
-/-- Is `n` a name declared inside this project rather than in Mathlib or core?
+/-- Is `n` declared inside this repository rather than in Mathlib or core?
 
-Criterion, stated plainly because it is a heuristic and not a lookup: the
-fully-qualified name has `PhysProof` as one of its components. It cannot
-produce a false positive against Mathlib or core, since no name there
-contains `PhysProof`. -/
-private def isProjectName (n : Name) : Bool :=
-  n.components.any (· == `PhysProof)
+Decided by the DECLARING MODULE (`PhysProof.ProjectScope.isProjectDecl`): a
+`PhysProof`, `ClassicalInfo` or `QuantumInfo` module, or the file being elaborated.
+
+**2026-12 (audit SEC-7, COR-12).** This used to ask whether the name had a
+`PhysProof` component. A declaration written outside `namespace PhysProof`
+(`bells_theorem`, `TrianglePattern.*`, the root-level `cqft_val_*` checks) failed that
+test, so a carrier of a confined axiom declared there was filed with the
+compiler-generated names and `assert_axiom_carriers_confined` stayed green. The
+module test agrees with `LiveAxiomInventory`, which already decided by module. -/
+private def isProjectName (env : Environment) (n : Name) : Bool :=
+  PhysProof.ProjectScope.isProjectDecl env n
 
 /-- Names Lean derives automatically from an `inductive` or `structure`
 declaration: eliminators, constructors, injectivity and no-confusion lemmas.
@@ -231,7 +237,14 @@ private def isGeneratedName (env : Environment) (n : Name) : Bool :=
 
 /-- A carrier worth naming: a project declaration a person wrote. -/
 private def isReportableCarrier (env : Environment) (n : Name) : Bool :=
-  isProjectName n && !isGeneratedName env n
+  isProjectName env n && !isGeneratedName env n
+
+/-- A carrier that is neither reportable nor compiler-generated: a hand-written
+declaration from outside the project modules. Mathlib and core cannot import project
+modules, so for a project axiom this set is empty; the gates fail when it is not,
+rather than counting such a name as generated (audit SEC-7). -/
+private def isForeignCarrier (env : Environment) (n : Name) : Bool :=
+  !isProjectName env n && !isGeneratedName env n
 
 /-- Sweep the whole environment for declarations whose transitive axiom closure
 contains `na`.
@@ -255,22 +268,27 @@ which has the same dependence with none of the built-in protection (an ident
 subject fails to resolve out of scope, and `_matching` fails its own positive
 control, but an ABSENCE check has no subject to fail on).
 
-Returns `(scanned, reportable, generated)`. `scanned` and `generated` are
+Returns `(scanned, reportable, generated, foreign)`. `scanned` and `generated` are
 returned alongside the answer on purpose: a carrier list is only meaningful next
 to the size of the set it was drawn from and the size of what the filter threw
 away. A sweep that silently scanned nothing, or silently discarded everything,
-would look exactly like a clean result. -/
-private def sweepCarriers (na : Name) : CommandElabM (Nat × Array Name × Nat) := do
+would look exactly like a clean result. `foreign` holds hand-written carriers
+declared outside the project modules (`isForeignCarrier`); before 2026-12 they were
+counted in `generated`. -/
+private def sweepCarriers (na : Name) :
+    CommandElabM (Nat × Array Name × Nat × Array Name) := do
   let env ← getEnv
   let names := allCarrierCandidates env
   let mut reportable : Array Name := #[]
   let mut generated : Nat := 0
+  let mut foreign : Array Name := #[]
   for n in names do
     let axs ← collectAxioms n
     if axs.contains na then
       if isReportableCarrier env n then reportable := reportable.push n
+      else if isForeignCarrier env n then foreign := foreign.push n
       else generated := generated + 1
-  return (names.size, reportable.qsort Name.lt, generated)
+  return (names.size, reportable.qsort Name.lt, generated, foreign.qsort Name.lt)
 
 /-- Every declared project axiom, with the number of declarations resting on it.
 
@@ -289,7 +307,9 @@ private def carrierCensus : CommandElabM (Nat × Array (Name × Nat)) := do
         -- 2026-11-09 this keyed on the `native_decide` component alone, which
         -- missed `decide +native` and exempted any hand-written axiom whose
         -- name carried it; the shared test checks name and type.
-        if isProjectName a && !PhysProof.NativeCount.isGeneratedNativeAxiom env a then
+        -- Since 2026-12 "project axiom" is decided by declaring module, so the
+        -- vendored `sandwichedRenyiEntropy_DPI_ax` is ranked too (audit COR-12).
+        if isProjectName env a && !PhysProof.NativeCount.isGeneratedNativeAxiom env a then
           counts := counts.insert a ((counts.getD a 0) + 1)
   let arr := counts.toList.toArray
   return (names.size, arr.qsort (fun a b => a.2 > b.2))
@@ -306,7 +326,8 @@ private def carrierAxiomMatches (pat : String) (a : Name) : Bool :=
 
 /-- Sweep for carriers of every axiom matching the *string* `pat`.
 
-Returns `(scanned, reportable, generated, matchedAxioms)`.
+Returns `(scanned, reportable, generated, foreign, matchedAxioms)`, with `foreign`
+as in `sweepCarriers`.
 
 **Why a string form exists.** `#axiom_carriers` resolves its argument as a
 global constant, which means it cannot address a `private` axiom from outside
@@ -331,11 +352,12 @@ axioms it matched: a pattern matching **no axiom at all** is reported as an
 error by the callers below rather than as "zero carriers". The positive control
 is built in, so it cannot be forgotten. -/
 private def sweepCarriersMatching (pat : String) :
-    CommandElabM (Nat × Array Name × Nat × Array Name) := do
+    CommandElabM (Nat × Array Name × Nat × Array Name × Array Name) := do
   let env ← getEnv
   let names := allCarrierCandidates env
   let mut reportable : Array Name := #[]
   let mut generated : Nat := 0
+  let mut foreign : Array Name := #[]
   let mut matched : NameSet := {}
   for n in names do
     let axs ← collectAxioms n
@@ -344,8 +366,9 @@ private def sweepCarriersMatching (pat : String) :
       for a in axs do
         if carrierAxiomMatches pat a then matched := matched.insert a
       if isReportableCarrier env n then reportable := reportable.push n
+      else if isForeignCarrier env n then foreign := foreign.push n
       else generated := generated + 1
-  return (names.size, reportable.qsort Name.lt, generated,
+  return (names.size, reportable.qsort Name.lt, generated, foreign.qsort Name.lt,
           matched.toList.toArray.qsort Name.lt)
 
 /-- Render at most `cap` names for a diagnostic. -/
@@ -356,6 +379,38 @@ private def renderNames (ns : Array Name) (cap : Nat := 20) : String :=
     s!"\n  - {body}\n  … and {ns.size - cap} more"
   else
     s!"\n  - {body}"
+
+/-- Fail on hand-written carriers declared outside the project modules (see
+`isForeignCarrier`). Shared by both confinement gates: such a carrier cannot be pinned
+in a list that is meant to name project declarations, and until 2026-12 it was counted
+as compiler-generated and passed unseen (audit SEC-7). -/
+private def failOnForeignCarriers (cmd what : String) (scanned : Nat)
+    (foreign : Array Name) : CommandElabM Unit := do
+  if !foreign.isEmpty then
+    throwError
+      "{cmd} failed (FOREIGN carrier): {foreign.size} declaration(s) of {scanned} \
+       scanned rest on {what} but are declared outside the project modules \
+       (PhysProof, ClassicalInfo, QuantumInfo) and are not compiler-generated.\
+       {renderNames foreign}"
+
+-- Self-test of the membership rule (audit SEC-7): a hand-written declaration OUTSIDE
+-- `namespace PhysProof` but inside a project module (here, the file being elaborated)
+-- is a reportable carrier, not a generated one, and a hand-written core declaration is
+-- foreign. The fixture is added and removed again, so it never enters the environment.
+run_cmd withoutModifyingEnv do
+  let rootName := `axiomCarriersSelfTestRootCarrier
+  let ty := mkApp3 (mkConst ``Eq [1]) (mkConst ``Nat) (mkNatLit 0) (mkNatLit 0)
+  let val := mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Nat) (mkNatLit 0)
+  liftCoreM <| addDecl <| .thmDecl { name := rootName, levelParams := [], type := ty, value := val }
+  let env ← getEnv
+  unless isReportableCarrier env rootName do
+    throwError "AxiomCarriers self-test: a root-namespace project declaration is not reportable"
+  if isForeignCarrier env rootName then
+    throwError "AxiomCarriers self-test: a project declaration was classed as foreign"
+  unless isForeignCarrier env ``Nat.add_comm do
+    throwError "AxiomCarriers self-test: a core declaration was not classed as foreign"
+  if isReportableCarrier env ``Nat.add_comm then
+    throwError "AxiomCarriers self-test: a core declaration was classed as reportable"
 
 end PhysProof.Util
 
@@ -377,11 +432,13 @@ the repair costs, and a hand-maintained answer in a docstring is exactly the
 kind of claim this project has repeatedly found to have gone stale. -/
 elab "#axiom_carriers " a:ident : command => do
   let na ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo a
-  let (scanned, reportable, generated) ← sweepCarriers na
+  let (scanned, reportable, generated, foreign) ← sweepCarriers na
   logInfo m!"#axiom_carriers {na}: scanned {scanned} declaration(s); \
              {reportable.size} reportable carrier(s) \
-             (+{generated} compiler-generated, excluded from pinning):\
-             {renderNames reportable 200}"
+             (+{generated} compiler-generated, excluded from pinning; \
+             {foreign.size} outside the project modules):\
+             {renderNames reportable 200}\
+             {if foreign.isEmpty then "" else "\n  outside the project modules:" ++ renderNames foreign}"
 
 /-- Resolve a carrier name written in a confinement list.
 
@@ -432,7 +489,8 @@ failure is the intended notification, not a bug. -/
 elab "assert_axiom_carriers_confined " a:ident " to " ds:ident* : command => do
   let na ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo a
   let acknowledged : Array Name := ds.map (fun d => d.getId)
-  let (scanned, reportable, generated) ← sweepCarriers na
+  let (scanned, reportable, generated, foreign) ← sweepCarriers na
+  failOnForeignCarriers "assert_axiom_carriers_confined" s!"'{na}'" scanned foreign
   let unexpected := reportable.filter (fun o =>
     !acknowledged.any (fun d => matchesCarrier d o))
   if !unexpected.isEmpty then
@@ -500,7 +558,7 @@ Reports the matched axiom names alongside the carriers, because a *string*
 pattern can match more than one axiom and the caller should see which. -/
 elab "#axiom_carriers_matching " ax:str : command => do
   let pat := ax.getString
-  let (scanned, reportable, generated, matched) ← sweepCarriersMatching pat
+  let (scanned, reportable, generated, foreign, matched) ← sweepCarriersMatching pat
   if matched.isEmpty then
     throwError
       "#axiom_carriers_matching: no axiom in the environment matches '{pat}' \
@@ -512,8 +570,10 @@ elab "#axiom_carriers_matching " ax:str : command => do
   logInfo m!"#axiom_carriers_matching {pat}: scanned {scanned} declaration(s); \
              matched {matched.size} axiom(s):{renderNames matched 8}\n\
              {reportable.size} reportable carrier(s) \
-             (+{generated} compiler-generated, excluded from pinning):\
-             {renderNames reportable 200}"
+             (+{generated} compiler-generated, excluded from pinning; \
+             {foreign.size} outside the project modules):\
+             {renderNames reportable 200}\
+             {if foreign.isEmpty then "" else "\n  outside the project modules:" ++ renderNames foreign}"
 
 open PhysProof.Util in
 /-- `assert_axiom_carriers_confined_matching "Full.Logical.Name" to d₁ … dₙ` —
@@ -528,13 +588,15 @@ vacuous. -/
 elab "assert_axiom_carriers_confined_matching " ax:str " to " ds:ident* : command => do
   let pat := ax.getString
   let acknowledged : Array Name := ds.map (fun d => d.getId)
-  let (scanned, reportable, generated, matched) ← sweepCarriersMatching pat
+  let (scanned, reportable, generated, foreign, matched) ← sweepCarriersMatching pat
   if matched.isEmpty then
     throwError
       "assert_axiom_carriers_confined_matching failed (STALE PATTERN): no axiom \
        matches '{pat}' among {scanned} declaration(s) scanned. If the axiom was \
        renamed or retired, update or delete this assertion — leaving it would \
        make it silently vacuous."
+  failOnForeignCarriers "assert_axiom_carriers_confined_matching"
+    s!"an axiom matching '{pat}'" scanned foreign
   let unexpected := reportable.filter (fun o =>
     !acknowledged.any (fun d => matchesCarrier d o))
   if !unexpected.isEmpty then

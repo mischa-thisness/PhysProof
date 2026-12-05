@@ -1,6 +1,6 @@
 # formalization.yaml (mathlib-initiative schema v0.4)
 # GENERATED directly from live Lean Environment (#formalization_env_json)
-# Commit: baa2e6c04937 | Toolchain: leanprover/lean4:v4.36.0-rc2 | Generated: 2026-12-05T08:20Z
+# Commit: 8a3659575753+ | Toolchain: leanprover/lean4:v4.36.0-rc2 | Generated: 2026-12-05T10:01Z
 # Schema validated: v0.4.schema.json PASS
 version: v0.4
 project:
@@ -465,11 +465,12 @@ status:
     note: tag=PP-0026; pillar=quantum-cyclic-universe; grade=toy_model (bare numerals 10^10 < e^(10^66); no period,
       rate or units)
 fidelity:
-  divergences: 'Live Lean environment (4.36.0-rc2, 1372 PhysProof modules + 53 vendored Lean-QuantumInfo modules,
-    43995 reportable declarations): 40 direct sorry-carrying theorem declarations (including policy-protected
+  divergences: 'Live Lean environment (4.36.0-rc2, 1373 PhysProof modules + 53 vendored Lean-QuantumInfo modules,
+    44004 reportable declarations): 40 direct sorry-carrying theorem declarations (including policy-protected
     permanent-by-design paper admissions), 0 direct sorry-carrying definitions, and 3 transitive sorry-carrying
     definition carriers pinned by assert_sorry_def_carriers_confined. Non-standard axioms: 91 live project axioms
-    (exact bijection checked by assert_live_axiom_inventory_matches_env, 60 named *.placeholder) and 32 compiler-generated
+    (exact bijection checked by assert_live_axiom_inventory_matches_env, 60 named *.placeholder), 1 pinned vendored
+    axiom (sandwichedRenyiEntropy_DPI_ax, checked by assert_vendored_axiom_inventory_matches_env), and 32 compiler-generated
     native_decide auxiliary axioms. Across the 26 pillar headlines in PhysProof.Validation.HeadlineScopeLedger,
     scope grades are clauses=5, conditional_on=1, toy_model=20 (0 graded whole). Premise audit (0F5X guard): 11
     registered non-trivial premise witnesses and 0 cheaply refutable headline premise bundles.'

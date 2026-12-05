@@ -119,6 +119,7 @@ REFERENCE: PhysProof/Util/AssertPureKernel.lean
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 import PhysProof.Util.AssertNativeCount
+import PhysProof.Util.ProjectScope
 
 open Lean Elab Command
 
@@ -144,15 +145,15 @@ private def sweepCooccurrence (na nb : Name) : CommandElabM (Nat × Array Name) 
       offenders := offenders.push n
   return (names.size, offenders)
 
-/-- Is `n` an axiom declared inside this project rather than in Mathlib or Lean core?
+/-- Is `n` an axiom declared inside this repository rather than in Mathlib or Lean core?
 
-Criterion, stated plainly because it is a heuristic and not a lookup: the fully-qualified
-name has `PhysProof` as one of its components. This catches public axioms
-(`PhysProof.horizontalLift_ode_existence`) and `private` ones, whose mangled form
-`_private.PhysProof.….0.PhysProof.foo` still carries the component. It cannot produce a
-false positive against Mathlib or core, since no name there contains `PhysProof`. -/
-private def isProjectAxiom (n : Name) : Bool :=
-  n.components.any (· == `PhysProof)
+Decided by the DECLARING MODULE (`PhysProof.ProjectScope.isProjectDecl`): a `PhysProof`,
+`ClassicalInfo` or `QuantumInfo` module, or the file being elaborated. Until 2026-12 the
+test was a `PhysProof` component in the name, which missed an axiom written outside
+`namespace PhysProof` and the vendored `sandwichedRenyiEntropy_DPI_ax` (audit SEC-7,
+COR-12). -/
+private def isProjectAxiom (env : Environment) (n : Name) : Bool :=
+  PhysProof.ProjectScope.isProjectDecl env n
 
 /-- Is `n` a **generated** compiler-trust axiom rather than a declared one?
 
@@ -161,7 +162,7 @@ the tactic is `native_decide`, `decide` (for `decide +native`) or `bv_decide`. T
 the shared shape test `PhysProof.NativeCount.isGeneratedNativeAxiom` (name and type), so it
 covers all three. Until 2026-11-09 it keyed on the `native_decide` component, which missed
 the other two and also exempted any hand-written axiom whose name merely carried it.
-These live in the `PhysProof` namespace and so pass `isProjectAxiom`, but they are a
+These are declared in project modules and so pass `isProjectAxiom`, but they are a
 different trust story from a hand-written `axiom`: one is recorded mathematical debt, the
 other is "the Lean compiler and the CPU computed this correctly."
 
@@ -175,7 +176,7 @@ private def isGeneratedNativeAxiom (env : Environment) (n : Name) : Bool :=
 /-- A hand-written `axiom` declared in this project: the recorded-debt sense of "project
 axiom", excluding compiler-generated ones. -/
 private def isDeclaredProjectAxiom (env : Environment) (n : Name) : Bool :=
-  isProjectAxiom n && !isGeneratedNativeAxiom env n
+  isProjectAxiom env n && !isGeneratedNativeAxiom env n
 
 /-- Every unordered pair of project axioms that meet inside **some** declaration's axiom
 closure, together with the census totals.

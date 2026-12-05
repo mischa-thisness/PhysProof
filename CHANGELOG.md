@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **Gate Coverage Hardening (`SEC-7` & `COR-12` — Colab Verified):**
+  - **Declaring-Module Project Membership (`PhysProof/Util/ProjectScope.lean`, `PhysProof/Linter.lean`, `PhysProof/Util/AxiomCarriers.lean`, `PhysProof/Util/AxiomCooccurrence.lean`, `PhysProof/Util/SorryCarriers.lean`):** Replaced name-prefix heuristics with declaring-module checks (`PhysProof.ProjectScope.isPhysProofModuleDecl` / `isProjectDecl`) so declarations written outside `namespace PhysProof` inside project modules are linted and confined, and confinement gates fail closed on foreign carriers.
+  - **Vendored Axiom Stratum Gate (`PhysProof/Axioms/LiveAxiomInventory.lean`, `PhysProof.lean`):** Added `vendoredLiveAxiomItems` (`["sandwichedRenyiEntropy_DPI_ax"]`) and two-sided root gate `assert_vendored_axiom_inventory_matches_env` (verified on Colab High-RAM: `lake build PhysProof` exit `0` across `21,030` jobs; `7` zero-error linters across `45,722` declarations).
 - **Root `AGENTS.md` Epistemic & Live-Streaming Charter (`AGENTS.md`, `README.md`):** Added workspace agent instructions encoding PhysProof's epistemic rules, Colab-first build workflow with default live telemetry & trace streaming to `https://physproof.thisness.us/`, and updated companion links to point to `physproof-live` and `lean-os`.
 - **Stacks Project Integration (Robustness, Identity & Interop — Colab Verified):**
   - **Active Specification Linters (`PhysProof/Linter.lean`, `PhysProof.lean`):** Wired `barePropField` directly to `findBarePropFields` (annotating `SheafOfSorriesAgenda` as `@[nolint barePropField]`), promoted `universeBumpWitness` (Stacks Tag `0780`) to a root zero-error linter (`7` active zero-error linters across `45,713` declarations), and pinned all `58` legacy `unusedPhysicsHyp` findings under a two-sided `#guard_msgs` gate in `PhysProof.lean`.

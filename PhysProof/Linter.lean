@@ -76,6 +76,7 @@ PAPER: Ringer et al., "QED at Large: A Survey of Engineering of Formally Verifie
 import Mathlib.Tactic.Linter.Lint
 import Lean.Util.CollectLevelParams
 import Lean.Util.ForEachExpr
+import PhysProof.Util.ProjectScope
 
 /-! # PhysProof Compile-Time Linters
 
@@ -103,8 +104,8 @@ dependent theorems trivially satisfiable. Fields that are relations
 content via the caller's choice of instance and are **not** flagged.
 Matches the patterns detected by `scripts/vacuous-axiom-audit.py`.
 
-The three project-specific linters only check `PhysProof.*` declarations and
-skip auto-generated names.
+The three project-specific linters only check declarations from `PhysProof` modules
+(decided by module, not by name) and skip auto-generated names.
 -/
 
 public meta section
@@ -113,10 +114,30 @@ namespace PhysProof.Linter
 
 open Lean Meta
 
-/-- Check whether `declName` belongs to `PhysProof.*`, unwrapping `_private` mangling
-so `private` theorems, definitions, and structures are linted alongside public ones. -/
-private def isPhysProofDecl (declName : Name) : Bool :=
-  ((Lean.privateToUserName? declName).getD declName).getRoot == `PhysProof
+/-- Check whether `declName` is declared in a `PhysProof` module (or in the file being
+elaborated), so the project-specific linters check it.
+
+**2026-12 (audit SEC-7).** This used to test the NAME: its root, after unwrapping
+`_private` mangling, had to be `PhysProof`. Declarations written outside
+`namespace PhysProof` (`bells_theorem`, `TrianglePattern.*`, the root-level `cqft_val_*`
+checks, `Seminorm.*` extensions) were therefore never linted. Membership is now decided
+by the declaring module (`PhysProof.ProjectScope.isPhysProofModuleDecl`), which covers
+`private` declarations without unwrapping and agrees with `LiveAxiomInventory`. -/
+private def isPhysProofDecl (env : Environment) (declName : Name) : Bool :=
+  PhysProof.ProjectScope.isPhysProofModuleDecl env declName
+
+-- Two-sided regression (audit SEC-7): a declaration outside `namespace PhysProof` in a
+-- project module (here, the file being elaborated) is linted; a core declaration is not.
+-- The fixture is added and removed again, so it never enters the environment.
+run_elab withoutModifyingEnv do
+  let rootName := `linterSelfTestRootDecl
+  let ty := mkApp3 (mkConst ``Eq [1]) (mkConst ``Nat) (mkNatLit 0) (mkNatLit 0)
+  let val := mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Nat) (mkNatLit 0)
+  addDecl <| .thmDecl { name := rootName, levelParams := [], type := ty, value := val }
+  unless isPhysProofDecl (← getEnv) rootName do
+    throwError "Linter scope missed a root-namespace declaration of a project module"
+  if isPhysProofDecl (← getEnv) ``Nat.add_comm then
+    throwError "Linter scope claimed a core declaration"
 
 /-- Check if an expression reduces to `True` (or a conjunction of `True`-equivalent
 propositions such as `True ∧ True`) after `whnf`. -/
@@ -190,10 +211,11 @@ private def isNolintedFieldProjection (declName : Name) : MetaM Bool := do
   return false
 
 /-- Check if a declaration has a vacuous conclusion.
-Only checks `PhysProof.*` declarations (including `private` ones); skips auto-generated names. -/
+Only checks declarations from `PhysProof` modules (including `private` ones); skips
+auto-generated names. -/
 private def checkVacuousConclusion (declName : Name) : MetaM (Option MessageData) := do
   -- Only check PhysProof declarations
-  unless isPhysProofDecl declName do return none
+  unless isPhysProofDecl (← getEnv) declName do return none
   -- Skip auto-generated declarations
   if ← Batteries.Tactic.Lint.isAutoDecl declName then return none
   -- Skip field projections of nolinted structures
@@ -327,7 +349,7 @@ nothing. The check now follows the whole project-side closure (`exprReachesSorry
 the same question `#print axioms` answers, so a sorried theorem used for data is
 caught however many definitions sit in between. -/
 private def checkSorryInDef (declName : Name) : MetaM (Option MessageData) := do
-  unless isPhysProofDecl declName do return none
+  unless isPhysProofDecl (← getEnv) declName do return none
   if ← Batteries.Tactic.Lint.isAutoDecl declName then return none
   let env ← getEnv
   let info ← getConstInfo declName
@@ -418,7 +440,7 @@ structure with bare `Prop` fields is `SheafOfSorriesAgenda` (`H0_claim`, `H1_cla
 `checkBarePropField` to `findBarePropFields` therefore awaits annotating
 `SheafOfSorriesAgenda` and updating `.nolint-registry` in a coordinated root pass. -/
 private def checkBarePropField (declName : Name) : MetaM (Option MessageData) := do
-  unless isPhysProofDecl declName do return none
+  unless isPhysProofDecl (← getEnv) declName do return none
   if ← Batteries.Tactic.Lint.isAutoDecl declName then return none
   let env ← getEnv
   unless isStructure env declName do return none
@@ -596,7 +618,7 @@ Use `@[nolint universeBumpWitness]` when a universe bump is genuinely intended. 
     witnesses (cf. Stacks Tag 0780). Verify that `T` is genuinely constrained or add \
     `@[nolint universeBumpWitness]`."
   test declName := do
-    unless isPhysProofDecl declName do return none
+    unless isPhysProofDecl (← getEnv) declName do return none
     if ← Batteries.Tactic.Lint.isAutoDecl declName then return none
     let info ← getConstInfo declName
     unless ← isProp info.type do return none
@@ -723,7 +745,7 @@ with `_` or add `@[nolint unusedPhysicsHyp]`. -/
     domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused \
     hypotheses with `_`."
   test declName := do
-    unless isPhysProofDecl declName do return none
+    unless isPhysProofDecl (← getEnv) declName do return none
     if ← Batteries.Tactic.Lint.isAutoDecl declName then return none
     let info ← getConstInfo declName
     match info with

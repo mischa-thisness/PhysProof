@@ -179,8 +179,8 @@ elab "assert_not_vacuous " n:ident : command => do
 
 -- Self-tests: the command must FIRE on vacuous statements and PASS on real ones.
 -- Note: these `_anv_*` fixtures sit at the root namespace (not under `PhysProof.*`)
--- with `_`-prefixed internal test names, so `PhysProof.Linter` (`isPhysProofDecl` = false,
--- `isAutoDecl` = true) intentionally skips them without needing `@[nolint vacuousDecl]`.
+-- with `_`-prefixed internal test names, so `PhysProof.Linter` (`isAutoDecl` = true)
+-- intentionally skips them without needing `@[nolint vacuousDecl]`.
 section AssertNotVacuousTests
 
 /-- A genuinely vacuous existential — the command must reject this. -/

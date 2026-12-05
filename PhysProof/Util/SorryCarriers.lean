@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 import Lean.Elab.Command
 import PhysProof.Linter
+import PhysProof.Util.ProjectScope
 
 /-!
 # Two-sided gates on `sorry` contagion and on jointly unsatisfiable sorry pairs
@@ -84,12 +85,14 @@ private def generatedLeafNames : List Name :=
    `noConfusion, `noConfusionType, `ctorIdx, `toCtorIdx, `mk, `inj, `injEq,
    `sizeOf_spec, `eq_def, `congr_simp, `ofNat]
 
-/-- A project declaration a person wrote (same criterion as
-`AxiomCarriers.isReportableCarrier`: the name has a `PhysProof` component and is not a
-compiler artefact, a piece of structure boilerplate or a projection). -/
+/-- A project declaration a person wrote: declared in a `PhysProof` module (decided by
+module, as `AxiomCarriers.isReportableCarrier` does since 2026-12, audit SEC-7; the name
+test it replaced missed declarations outside `namespace PhysProof`) and not a compiler
+artefact, a piece of structure boilerplate or a projection. The vendored libraries are out
+of scope here, as they are for the `sorryInDef` linter. -/
 private def isReportable (env : Environment) (n : Name) : Bool :=
   let u := privateToUserName n
-  n.components.any (· == `PhysProof)
+  PhysProof.ProjectScope.isPhysProofModuleDecl env n
     && !u.isInternalDetail
     && !u.components.any (· == `_native)
     && !(match u.components.reverse with
