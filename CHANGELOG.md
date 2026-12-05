@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Pruned Unconsumed `StacksCoreSpectralSequence.lean`:** Removed `PhysProof/CategoryTheory/StacksCoreSpectralSequence.lean` (zero downstream consumers in `PhysProof/`, since `CechSetCohomology.lean` operates at the set level) along with its `PhysProof.lean` import and `NOTICE.md` row.
 
 ### Changed
+- **Live Thought-Trace Auto-Start Guidance (`AGENTS.md`):** Documented that `physproof-colab stream-trace` auto-launches on session start when the companion hook is active and resolves its ingest token internally with caching (no manual shell credential reads).
 - **Axiom & Statement Honesty Hardening (from Audit PR #2):**
   - Deprecated overclaiming `tsirelson_bound` in favor of `two_sqrt_two_eq_sqrt_eight` (preserving alias).
   - Added explicit `Prop` hypothesis forms for Yang–Mills existence (`YangMillsExistence`) and paper-oriented CPW spectral-gap reduction, plus axiom reach gates for RH and CPW encoding axioms.

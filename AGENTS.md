@@ -15,11 +15,11 @@ Standalone Lean 4 (`leanprover/lean4:v4.36.0-rc2`) + Mathlib formalization of ma
 - **Always Offload Lean Builds to Google Colab High-RAM CPU:** Never run heavy `lake exe cache get` or `lake build` locally. Always invoke `physproof-colab` (`build`, `check`, `sync`, `start`) — keeps this repository 100% pure Lean with zero helper clutter.
 - **Live Streaming Is ON BY DEFAULT:**
   1. **Automatic Build & Rig Telemetry:** Every `physproof-colab build` and `physproof-colab check` automatically streams scrubbed Lean compiler output, active `PhysProof.*` module highlights (`#graph`), Colab hardware specs, 1s CPU/RAM/Disk/Net sparklines, and CU burn live to `https://physproof.thisness.us/` (`#live` and `#telemetry`). Pass `--no-stream` (or set `PHYSPROOF_NO_STREAM=1`) only if explicitly asked to silence streaming.
-  2. **Session Thought Trace (`#live` + `#graph` arcs):** At the start of any active proof session in this workspace, launch the zero-PII trace shipper in the background:
+  2. **Session Thought Trace (`#live` + `#graph` arcs):** Auto-launched on session start when the companion hook is active; to attach or restart manually, run plain:
      ```bash
      physproof-colab stream-trace --transcript "<current-conversation-transcript_full.jsonl>"
      ```
-     (Omit `--transcript` to auto-attach to the newest active conversation log.) It enforces a strict `PLANNER_RESPONSE`-only allowlist (`thinking` + sanitized tool names) and scrubs home paths, emails, IPs, and tokens before leaving the machine — `USER_INPUT`, `SYSTEM_MESSAGE`, and file contents are never read or transmitted.
+     (Omit `--transcript` to auto-attach to the newest active conversation log; `physproof-colab` resolves its ingest token internally with caching — never manually read credential files in shell.) It enforces a strict `PLANNER_RESPONSE`-only allowlist (`thinking` + sanitized tool names) and scrubs home paths, emails, IPs, and tokens before leaving the machine — `USER_INPUT`, `SYSTEM_MESSAGE`, and file contents are never read or transmitted.
   3. **Deep Profiled Builds (Optional):** When you also need per-module Lean `-Dprofiler=true` elaboration vs. kernel hotspot breakdowns and automated `#print axioms` cards on `#telemetry`, run `../physproof-live/scripts/colab_profiled_build.py --targets <Module...>`.
 - **Shared Colab Session Safety:** The `physproof` Colab runtime may be shared across concurrent tasks. `physproof-colab` isolates each run under unique `/tmp/physproof-<run_id>.*` paths; never run `physproof-colab stop` without first verifying no sibling build or export job is active on that VM.
 
