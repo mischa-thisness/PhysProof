@@ -9,8 +9,8 @@ phase: 0
 difficulty: easy
 blocks:
 blockedBy: phys_tag_attribute, headline_scope_ledger, probe_premises
-desc: Canonical permanent PP-XXXX tag registry, structured literature/Wikidata/DLMF citations, axiom-purity tier pins, and 0F5X-style non-trivial premise witnesses for all 26 pillar headlines and 30 flagship kernel-pure landmarks & kernel refutations.
-relevance: Implements Columbia Stacks' rename-proof permanent ID layer inside Lean's PersistentEnvExtension (56 PP-XXXX tags), enforces global tag uniqueness and kernel_pure axiom closure at compile time, and feeds Gerby-style per-tag dossiers on physproof.thisness.us.
+desc: Canonical permanent PP-XXXX tag registry, structured literature/Wikidata/DLMF citations, axiom-purity tier pins, and 0F5X-style non-trivial premise witnesses for all 26 pillar headlines and 33 flagship kernel-pure landmarks & kernel refutations.
+relevance: Implements Columbia Stacks' rename-proof permanent ID layer inside Lean's PersistentEnvExtension (59 PP-XXXX tags), enforces global tag uniqueness and kernel_pure axiom closure at compile time, and feeds Gerby-style per-tag dossiers on physproof.thisness.us.
 ref: PhysProof/Util/PhysTagAttribute.lean, PhysProof/Validation/HeadlineScopeLedger.lean, PhysProof/Util/ProbePremises.lean
 links:
   - Stacks Project Tags | https://stacks.math.columbia.edu/tags | doc
@@ -24,8 +24,8 @@ contagion: 0
 Canonical compile-time registry assigning permanent `PP-XXXX` tags, structured
 literature/Wikidata/DLMF citations (`@[lit_ref]`), axiom-purity tiers (`@[phys_tier]`),
 and non-trivial premise witnesses (`register_nontrivial_witness`) across all 26 pillar
-headlines (`PP-0001`–`PP-0026`) and 30 flagship kernel-pure results & refutations
-(`PP-0101`–`PP-0130`).
+headlines (`PP-0001`–`PP-0026`) and 33 flagship kernel-pure results & refutations
+(`PP-0101`–`PP-0133`).
 -/
 
 import PhysProof.Util.PhysTagAttribute
@@ -36,6 +36,7 @@ import PhysProof.Analysis.UnboundedOperator.BorelGradeUnbounded
 import PhysProof.Foundations.QuantumDarwinism.DensityOperator
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPGMDecoding
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastStrongQDApproximation
+import PhysProof.Foundations.AlgorithmicInfo.BusyBeaver
 import PhysProof.Foundations.ComputableAnalysis.NeuralGapDetection
 import PhysProof.Foundations.ComputableAnalysis.NeuralApproximation
 import PhysProof.Foundations.ComputableAnalysis.CybenkoLemma1
@@ -188,7 +189,7 @@ add_to_phys_tag "PP-0026" "QCU BB window" PhysProof.CyclicUniverse.bb_window_non
 add_to_phys_tier kernel_pure "qcu" PhysProof.CyclicUniverse.bb_window_nonempty
 add_to_lit_ref ARXIV "2605.30405" "§IV numerals" PhysProof.CyclicUniverse.bb_window_nonempty
 
-/-! ## Part 2: Flagship Kernel-Pure Landmarks & Kernel Refutations (`PP-0101` – `PP-0130`) -/
+/-! ## Part 2: Flagship Kernel-Pure Landmarks & Kernel Refutations (`PP-0101` – `PP-0133`) -/
 
 -- Operator theory & spectral analysis
 add_to_phys_tag "PP-0101" "Borel spectral" PhysProof.BorelPVM.spectral_theoremB_operator
@@ -316,6 +317,19 @@ add_to_lit_ref SW "Thm 4-2" "free Reeh-Schlieder" PhysProof.FreeScalarJointAnaly
 add_to_phys_tag "PP-0130" "free EoW rigidity" PhysProof.FreeScalarJointAnalyticity.continuation_eqOn_of_real_open
 add_to_phys_tier kernel_pure "qft-free" PhysProof.FreeScalarJointAnalyticity.continuation_eqOn_of_real_open
 add_to_lit_ref SW "§2-5" "free edge of wedge" PhysProof.FreeScalarJointAnalyticity.continuation_eqOn_of_real_open
+
+-- Busy Beaver dominance, KcFuel settling modulus & finite-state silicon horizon
+add_to_phys_tag "PP-0131" "BBFuelSize dom" PhysProof.BusyBeaver.BBFuelSize_eventually_gt
+add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.BusyBeaver.BBFuelSize_eventually_gt
+add_to_lit_ref DOI "10.1002/j.1538-7305.1962.tb00480.x" "Rado 1962 S(n) analog" PhysProof.BusyBeaver.BBFuelSize_eventually_gt
+add_to_lit_ref WIKIDATA "Q1427965" "Busy beaver" PhysProof.BusyBeaver.BBFuelSize_eventually_gt
+
+add_to_phys_tag "PP-0132" "KcSettle <= BB" PhysProof.BusyBeaver.KcSettle_le_BBFuel_Kc
+add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.BusyBeaver.KcSettle_le_BBFuel_Kc
+add_to_lit_ref DOI "10.1145/3427361.3427369" "Aaronson 2020" PhysProof.BusyBeaver.KcSettle_le_BBFuel_Kc
+
+add_to_phys_tag "PP-0133" "B-bit < 2^B" PhysProof.BusyBeaver.bitvec_machine_reachability_lt_two_pow
+add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.BusyBeaver.bitvec_machine_reachability_lt_two_pow
 
 /-! ## Part 3: Verified Non-Trivial Premise Witnesses (`0F5X` Guard) -/
 

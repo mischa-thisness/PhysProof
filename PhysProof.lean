@@ -1077,6 +1077,7 @@ import PhysProof.Foundations.Metatheory.PvsNPCompiled
 -- correct on unary encodings. Scoping evidence: META/schmidhuber-scope-2026-10-04/.
 import PhysProof.Foundations.InformationTheory.CompressionProgress
 import PhysProof.Foundations.AlgorithmicInfo.KolmogorovUncomputable
+import PhysProof.Foundations.AlgorithmicInfo.BusyBeaver
 import PhysProof.Foundations.InformationTheory.BayesMixture
 import PhysProof.Foundations.ItFromBit.ShortGapDetector
 import PhysProof.Foundations.ItFromBit.CertifiedSuperoptimization
@@ -2014,7 +2015,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 -- to preserve their prebuilt `.olean` cache). Any 22nd finding fails the build, and resolving
 -- any of the 21 forces this baseline to shrink in the same commit.
 /--
-error: -- Found 21 errors in 45880 declarations (plus 34153 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 45946 declarations (plus 34215 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.

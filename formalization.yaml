@@ -483,7 +483,7 @@ review:
     exact two-sided axiom/sorry carrier gates, #probe_degenerate, and 0F5X-style #probe_premises checks. Headline
     scope grades are two-pass agent-reviewed; no external human mathematician statement audit is claimed.'
 alignment:
-  permanent_tags_count: 56
+  permanent_tags_count: 59
   premise_witnesses_count: 16
   tagged_results:
   - tag: PP-0001
@@ -893,6 +893,27 @@ alignment:
     tier: kernel_pure
     grade: kernel_pure_landmark
     detail: free EoW rigidity
+    non_standard_axioms: []
+  - tag: PP-0131
+    declaration: PhysProof.BusyBeaver.BBFuelSize_eventually_gt
+    file: PhysProof/Foundations/AlgorithmicInfo/BusyBeaver.lean
+    tier: kernel_pure
+    grade: kernel_pure_landmark
+    detail: BBFuelSize dom
+    non_standard_axioms: []
+  - tag: PP-0132
+    declaration: PhysProof.BusyBeaver.KcSettle_le_BBFuel_Kc
+    file: PhysProof/Foundations/AlgorithmicInfo/BusyBeaver.lean
+    tier: kernel_pure
+    grade: kernel_pure_landmark
+    detail: KcSettle <= BB
+    non_standard_axioms: []
+  - tag: PP-0133
+    declaration: PhysProof.BusyBeaver.bitvec_machine_reachability_lt_two_pow
+    file: PhysProof/Foundations/AlgorithmicInfo/BusyBeaver.lean
+    tier: kernel_pure
+    grade: kernel_pure_landmark
+    detail: B-bit < 2^B
     non_standard_axioms: []
 acknowledgements: Built on Lean 4 and Mathlib; vendors a 53-file closure of Timeroot/Lean-QuantumInfo (MIT); adapts
   StacksCore/Topology (09UV) and attribute design from AxiomMath/Stacks (Apache-2.0); retains attributed modules
