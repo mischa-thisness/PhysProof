@@ -467,7 +467,11 @@ import PhysProof.Foundations.ItFromBit.GapCorrectnessComputation
 import PhysProof.Foundations.ItFromBit.GapCorrectnessFrames
 import PhysProof.Foundations.ItFromBit.GapCorrectnessStructure
 import PhysProof.Foundations.ItFromBit.GapCorrectnessStructureNative
+import PhysProof.Foundations.ItFromBit.GapCorrectnessStructurePhase6
+import PhysProof.Foundations.ItFromBit.GapCorrectnessStructurePhases14
+import PhysProof.Foundations.ItFromBit.GapCorrectnessStructureScanBody
 import PhysProof.Foundations.ItFromBit.GapCorrectnessStructureScanChecks
+import PhysProof.Foundations.ItFromBit.GapCorrectnessStructureTapeBounds
 import PhysProof.Foundations.ItFromBit.GapDetector
 import PhysProof.Foundations.ItFromBit.HardwareInTheLoop
 import PhysProof.Foundations.ItFromBit.Interpreter

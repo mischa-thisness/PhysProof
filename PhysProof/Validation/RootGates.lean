@@ -240,7 +240,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
 
 /--
-error: -- Found 21 errors in 62039 declarations (plus 47777 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 62037 declarations (plus 47857 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -260,9 +260,11 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 -- PhysProof.Foundations.ItFromBit.GapCorrectnessStructureNative
 #check PhysProof.singleNonzeroTail_any_nonzero✝ /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hk` -/
 
--- PhysProof.Foundations.ItFromBit.GapCorrectnessStructureScanChecks
-#check PhysProof.scanBodyPrefix_run /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hctr` -/
+-- PhysProof.Foundations.ItFromBit.GapCorrectnessStructurePhase6
 #check PhysProof.phases14_phase6_gives_expected /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hc8`, `hc9`, `hc10` -/
+
+-- PhysProof.Foundations.ItFromBit.GapCorrectnessStructureScanBody
+#check PhysProof.scanBodyPrefix_run /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hctr` -/
 
 -- PhysProof.Foundations.Probability.BornRuleFromBits
 #check @PhysProof.born_probability_consistent_with_QM /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hφ` -/

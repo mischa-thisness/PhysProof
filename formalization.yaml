@@ -295,12 +295,8 @@ status:
   - PhysProof.endToEnd_alt_tail_verified._native.native_decide.ax_1_1
   - PhysProof.phases14_c8c9_expected_verified._native.native_decide.ax_1_1
   - PhysProof.phases14_fuel_verified._native.native_decide.ax_1_1
-  - PhysProof.phases14_fullTape_verified._native.native_decide.ax_1_1
   - PhysProof.phases14_scanState_verified._native.native_decide.ax_1_1
-  - PhysProof.scanBody_cell10_check_00._native.native_decide.ax_1_1
-  - PhysProof.scanBody_cell10_check_01._native.native_decide.ax_1_1
-  - PhysProof.scanBody_cell10_check_10._native.native_decide.ax_1_1
-  - PhysProof.scanBody_cell10_check_11._native.native_decide.ax_1_1
+  - PhysProof.phases14_window_verified._native.native_decide.ax_1_1
   - PhysProof.scanBody_fullCheck_00._native.native_decide.ax_1_1
   - PhysProof.scanBody_fullCheck_01._native.native_decide.ax_1_1
   - PhysProof.scanBody_fullCheck_10._native.native_decide.ax_1_1
@@ -309,10 +305,6 @@ status:
   - PhysProof.scanBody_tapeCheck_01._native.native_decide.ax_1_1
   - PhysProof.scanBody_tapeCheck_10._native.native_decide.ax_1_1
   - PhysProof.scanBody_tapeCheck_11._native.native_decide.ax_1_1
-  - PhysProof.scanBody_wideTapeCheck_00._native.native_decide.ax_1_1
-  - PhysProof.scanBody_wideTapeCheck_01._native.native_decide.ax_1_1
-  - PhysProof.scanBody_wideTapeCheck_10._native.native_decide.ax_1_1
-  - PhysProof.scanBody_wideTapeCheck_11._native.native_decide.ax_1_1
   - PhysProof.scan_iter_frame_0._native.native_decide.ax_1_1
   - PhysProof.scan_iter_frame_010._native.native_decide.ax_1_1
   - PhysProof.scan_iter_frame_100._native.native_decide.ax_1_1
@@ -584,8 +576,8 @@ status:
     - Quot.sound
     note: 'PP-0133: B-bit < 2^B'
 fidelity:
-  divergences: 'Across the 26 pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean, scope grades are whole=5, clauses=2, conditional_on=1, toy_model=18 (PP-0006, PP-0009, PP-0010, PP-0022, and PP-0023 upgraded to whole); honest grades and exact kernel axiom closures are recorded in alignment.statements. Pure-kernel flagship mathematical landmarks (PP-0101..PP-0133, 33 entries) are promoted in status.main_results and verified at compile time to depend only on propext, Classical.choice, and Quot.sound. Live Lean 4.36.0 environment (1607 PhysProof modules + 53 vendored Lean-QuantumInfo modules, 59777 reportable declarations): 40 direct sorry-carrying theorem declarations (permanent-by-design research frontier admissions tracked in PhysProof/Validation/PermanentSorryRegistry.lean), 0 direct sorry-carrying definitions, and 0 transitive sorry-carrying definition carriers (assert_sorry_def_carriers_confined). status.axioms lists 79 live project axioms (assert_live_axiom_inventory_matches_env),
-    0 vendored axioms (former sandwichedRenyiEntropy_DPI_ax retired by proof; assert_vendored_axiom_inventory_matches_env), and 32 native_decide compiler-trust auxiliaries. Premise audit (0F5X): 16 registered non-trivial witnesses (19/20 headline project premise heads witnessed, 0 refutable). Validation omnibus: 258 predictions, 93 refutations, 62 band claims.'
+  divergences: 'Across the 26 pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean, scope grades are whole=5, clauses=2, conditional_on=1, toy_model=18 (PP-0006, PP-0009, PP-0010, PP-0022, and PP-0023 upgraded to whole); honest grades and exact kernel axiom closures are recorded in alignment.statements. Pure-kernel flagship mathematical landmarks (PP-0101..PP-0133, 33 entries) are promoted in status.main_results and verified at compile time to depend only on propext, Classical.choice, and Quot.sound. Live Lean 4.36.0 environment (1611 PhysProof modules + 53 vendored Lean-QuantumInfo modules, 59780 reportable declarations): 40 direct sorry-carrying theorem declarations (permanent-by-design research frontier admissions tracked in PhysProof/Validation/PermanentSorryRegistry.lean), 0 direct sorry-carrying definitions, and 0 transitive sorry-carrying definition carriers (assert_sorry_def_carriers_confined). status.axioms lists 79 live project axioms (assert_live_axiom_inventory_matches_env),
+    0 vendored axioms (former sandwichedRenyiEntropy_DPI_ax retired by proof; assert_vendored_axiom_inventory_matches_env), and 24 native_decide compiler-trust auxiliaries. Premise audit (0F5X): 16 registered non-trivial witnesses (19/20 headline project premise heads witnessed, 0 refutable). Validation omnibus: 258 predictions, 93 refutations, 62 band claims.'
 review:
   status: agent-reviewed
   notes: 'Machine-checked on every build by 8 root linters (7 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness; plus 1 pinned-baseline unusedPhysicsHyp), two-sided project (79) and vendored (0) axiom inventory gates, sorry-def carrier confinement (0 carriers), PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes (19/20), and HeadlineScopeLedger negative controls. No human peer review claimed.'
