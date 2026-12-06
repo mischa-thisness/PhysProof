@@ -143,6 +143,9 @@ code as a structural placeholder awaiting a full metric space treatment in futur
 -/
 
 import PhysProof.Physics.QFT.Constructive.LatticeGaugeTheory
+import PhysProof.ThirdParty.DeepMind.DobrushinSokal.DobrushinSokal
+import PhysProof.ThirdParty.DeepMind.DobrushinSokal.PartitionMayerBounds
+import PhysProof.ThirdParty.DeepMind.DobrushinSokal.PolymerGas
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 import Mathlib.Analysis.Normed.Group.Basic
@@ -852,6 +855,77 @@ theorem kpMargin_sub {κ C_anim ε : ℝ} :
   unfold kpMargin
   ring
 
+/-! ## Multi-Body Dobrushin–Sokal & Gruber–Kunz Polymer Cluster Expansion (`arXiv:2606.29404`)
+
+Pure-kernel analytic cluster-expansion engine ported from DeepMind `formal-papers-2026`
+(`arXiv:2606.29404v1`, Neumann): establishes multi-body Dobrushin–Sokal convergence for
+effective activities and one-point correlation series, the exponential partition-function
+identity `Z_Λ(z) = exp(M_Λ(z)) ≠ 0`, and the Gruber–Kunz polymer gas convergence theorem. -/
+
+section DobrushinSokalEngine
+
+open Papers.arxiv_2606_29404
+open scoped ENNReal NNReal
+
+/-- **Multi-body Dobrushin–Sokal convergence theorem (`arXiv:2606.29404`)**:
+    under simplicity of `V`, `r = α / (1 + α)`, and
+    `‖z x‖ₑ * dobrushinProd V α x ≤ ENNReal.ofReal (r x)` for all `x`, the effective
+    activities and one-point correlation series satisfy uniform bounds controlled by `r` and `α`. -/
+theorem dobrushin_sokal_convergence {X : Type*} {V : Potential X} (hV : IsSimplePotential V)
+    (z : X → ℂ) {r α : X → ℝ} (hrα : IsDobrushinPair r α)
+    (hDS : ∀ x : X, ‖z x‖ₑ * dobrushinProd V α x ≤ ENNReal.ofReal (r x)) (x : X) :
+    (∀ Λ : Set X, x ∉ Λ → ‖effectiveActivity V z Λ x‖ ≤ r x) ∧
+    absCorrSeries V z {x}ᶜ (diracConfig x) 0 ≤ ENNReal.ofReal (r x) ∧
+    (∑' n : {n : X →₀ ℕ // n x = 0},
+      configPow (fun y ↦ ‖z y‖ₑ) (diracConfig x + n.1) / (configFactorial n.1 : ℝ≥0∞) *
+        ‖ursellFun V (diracConfig x + n.1)‖ₑ ≤ ENNReal.ofReal (r x)) ∧
+    r x < 1 ∧
+    (∀ Λ : Set X, ‖z x * volCorrelation V x z Λ‖ ≤ α x) ∧
+    absCorrSeries V z Set.univ (diracConfig x) 0 ≤ ENNReal.ofReal (α x) ∧
+    (∑' n : X →₀ ℕ,
+      configPow (fun y ↦ ‖z y‖ₑ) (diracConfig x + n) / (configFactorial n : ℝ≥0∞) *
+        ‖ursellFun V (diracConfig x + n)‖ₑ ≤ ENNReal.ofReal (α x)) :=
+  dobrushin_sokal hV z hrα hDS x
+
+/-- **Partition function = exponential of Mayer series (`arXiv:2606.29404`)**:
+    on every `r`-finite reference volume `Λ` satisfying the Dobrushin–Sokal bound,
+    `volPartitionFun V z Λ = Complex.exp (volMayerSeries V z Λ)` and is nonzero. -/
+theorem partition_eq_exp_mayer_series {X : Type*} {V : Potential X}
+    (hV : IsSimplePotential V) (z : X → ℂ) {r : X → ℝ} {Λ : Set X} (hΛ : IsWeightFinite r Λ)
+    (hr1 : ∀ x ∈ Λ, r x < 1)
+    (hz : ∀ x ∈ Λ, absCorrSeries V z {x}ᶜ (diracConfig x) 0 ≤ ENNReal.ofReal (r x)) :
+    volPartitionFun V z Λ = Complex.exp (volMayerSeries V z Λ) ∧ volPartitionFun V z Λ ≠ 0 :=
+  volPartitionFun_eq_exp_volMayerSeries hV z hΛ hr1 hz
+
+/-- **Gruber–Kunz polymer gas convergence criterion (`arXiv:2606.29404`, Prop. 5.2)**:
+    when `∑_{P ∋ x} |w(P)| (1 + α)^P ≤ α(x)` for all `x`, the polymer partition function
+    and Mayer series converge absolutely on every `r`-finite volume `Λ`, with
+    `Ξ_Λ(w) = exp(Ω_Λ(w)) ≠ 0` and sharp upper/lower bounds. -/
+theorem gruber_kunz_polymer_convergence {X : Type*} {r α : X → ℝ} (hp : IsDobrushinPair r α)
+    {w : Polymer X → ℂ}
+    (hGK : ∀ x : X, ∑' P : {P : Polymer X // x ∈ P.1},
+      ‖w P.1‖ₑ * finsetPow (fun z ↦ ENNReal.ofReal (1 + α z)) P.1.1 ≤ ENNReal.ofReal (α x))
+    {Λ : Set X} (hΛ : IsWeightFinite r Λ) :
+    (0 < ∏' x : Λ, (1 - r x.1) ∧
+      ∏' x : Λ, (1 - r x.1) ≤ polymerPartitionFunReal (fun P ↦ -‖w P‖) Λ ∧
+      polymerPartitionFunReal (fun P ↦ -‖w P‖) Λ ≤ ‖polymerPartitionFun w Λ‖ ∧
+      ‖polymerPartitionFun w Λ‖ ≤ polymerPartitionFunReal (fun P ↦ ‖w P‖) Λ ∧
+      polymerPartitionFunReal (fun P ↦ ‖w P‖) Λ ≤ ∏' x : Λ, (1 + r x.1) ∧
+      ∏' x : Λ, (1 + ENNReal.ofReal (r x.1)) < ⊤) ∧
+    (‖polymerMayerSeries w Λ‖ₑ ≤ poissonEvalENNReal (restrictActivity (polymersIn Λ) fun P ↦ ‖w P‖ₑ)
+        (fun n ↦ ‖polymerUrsell n‖ₑ) ∧
+      poissonEvalENNReal (restrictActivity (polymersIn Λ) fun P ↦ ‖w P‖ₑ)
+        (fun n ↦ ‖polymerUrsell n‖ₑ) =
+        ENNReal.ofReal (-polymerMayerSeriesReal (fun P ↦ -‖w P‖) Λ) ∧
+      ENNReal.ofReal (-polymerMayerSeriesReal (fun P ↦ -‖w P‖) Λ) ≤
+        ∑' x : Λ, ENNReal.ofReal (-Real.log (1 - r x.1)) ∧
+      ∑' x : Λ, ENNReal.ofReal (-Real.log (1 - r x.1)) < ⊤) ∧
+    (polymerPartitionFun w Λ = Complex.exp (polymerMayerSeries w Λ) ∧
+      polymerPartitionFun w Λ ≠ 0) :=
+  gruber_kunz hp hGK hΛ
+
+end DobrushinSokalEngine
+
 end PhysProof.ClusterExpansion
 
 -- ============================================================
@@ -865,5 +939,11 @@ assert_no_sorry kpGeometricParameter_lt_one
 assert_no_sorry kpMargin_pos
 assert_no_sorry kpMargin_resilient
 assert_no_sorry kpMargin_sub
+assert_no_sorry dobrushin_sokal_convergence
+assert_pure_kernel dobrushin_sokal_convergence
+assert_no_sorry partition_eq_exp_mayer_series
+assert_pure_kernel partition_eq_exp_mayer_series
+assert_no_sorry gruber_kunz_polymer_convergence
+assert_pure_kernel gruber_kunz_polymer_convergence
 end PhysProof.ClusterExpansion
 -- ============================================================

@@ -74,7 +74,11 @@ import Mathlib.Algebra.Order.Star.Rat
 import PhysProof.Geometry.FiberBundle.PrincipalBundle
 import PhysProof.Geometry.FiberBundle.Connection
 import PhysProof.Geometry.FiberBundle.Curvature
+import PhysProof.ThirdParty.DeepMind.GaugePiThree.GaugeQuotientExamples
+import PhysProof.ThirdParty.DeepMind.GaugePiThree.AdjointBundleForms
+import PhysProof.ThirdParty.DeepMind.GaugePiThree.ConnectionAffineWitnesses
 import Mathlib.Util.AssertNoSorry
+import PhysProof.Util.AssertPureKernel
 import PhysProof.Linter
 
 /- REFERENCES
@@ -1150,5 +1154,74 @@ assert_no_sorry gaugeActionOnConnection
 assert_no_sorry gaugeEquivalent_equiv
 assert_no_sorry yangMills_gauge_invariant_bundle
 assert_no_sorry gribov_no_global_gauge
+
+/-! ## Smooth Principal Connections & `π₃(SU(2)) ≅ ℤ` Gauge Topology (`arXiv:2502.16151`)
+
+Pure-kernel smooth differential-topological foundation ported from DeepMind
+`formal-papers-2025` (`arXiv:2502.16151v4`, Borsboom–Posthuma): computes
+`π₃(SU(2)) ≅ ℤ`, the physical asymptotic gauge quotient `𝒢^I / 𝒢^∞_0 ≃* ℤ × SU(2)`,
+the canonical affine space identification `Conn(P) ≃ Ω¹(B, Ad(P))`, and a concrete
+non-flat `SU(2)` connection witness. Note that `gribov_no_global_gauge_axiom` above
+remains untouched: Singer's infinite-dimensional orbit-space bundle non-triviality
+step remains an open assembly step atop `π₃(SU(2)) ≅ ℤ`. -/
+
+section SmoothGaugeTopologyObstruction
+
+open scoped ContDiff Manifold Papers.arxiv_2502_16151
+
+/-- **`π₃(SU(2)) ≅ ℤ` (`arXiv:2502.16151`)**: the third homotopy group of `SU(2)`
+    is isomorphic to `Multiplicative ℤ` under standard Lean axioms. -/
+noncomputable def su2_pi_three_iso_int :
+    HomotopyGroup (Fin 3) TauCeti.SU2 (1 : TauCeti.SU2) ≃* Multiplicative ℤ :=
+  Papers.arxiv_2502_16151.su2PiThreeEquiv
+
+/-- **Physical `SU(2)` asymptotic gauge quotient (`arXiv:2502.16151`)**:
+    the quotient of boundary-constant `SU(2)` gauge transformations by exponentiated
+    asymptotically trivial gauge transformations is isomorphic to `ℤ × SU(2)`. -/
+noncomputable def su2_physical_gauge_quotient :
+    (Papers.arxiv_2502_16151.boundaryConstantGaugeSubgroup
+        Papers.arxiv_2502_16151.su2Model TauCeti.SU2 ⧸
+      Papers.arxiv_2502_16151.expGeneratedSubgroup
+        Papers.arxiv_2502_16151.su2Model TauCeti.SU2) ≃*
+      Multiplicative ℤ × TauCeti.SU2 :=
+  Papers.arxiv_2502_16151.su2QuotientEquiv
+
+/-- **Affine space of smooth principal connections (`arXiv:2502.16151`)**:
+    fixing a reference smooth principal connection `A_ref` identifies `Conn(P)`
+    with adjoint-bundle-valued 1-forms `Ω¹(B, Ad(P))`. -/
+noncomputable def smooth_principalConnection_affine_space
+    {EB HB B EG HG : Type*}
+    [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
+    {IB : ModelWithCorners ℝ EB HB}
+    [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB ∞ B] [FiniteDimensional ℝ EB]
+    [NormedAddCommGroup EG] [NormedSpace ℝ EG] [TopologicalSpace HG]
+    {IG : ModelWithCorners ℝ EG HG}
+    {G : Type*} [TopologicalSpace G] [ChartedSpace HG G] [Group G] [LieGroup IG ∞ G]
+    [CompleteSpace EG] [FiniteDimensional ℝ EG]
+    {P : B → Type*} [TopologicalSpace (Bundle.TotalSpace G P)] [∀ b, TopologicalSpace (P b)]
+    [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)] [TauCeti.PrincipalBundle G P]
+    [TauCeti.ContMDiffFiberBundle ∞ G P IB IG]
+    (A_ref : Papers.arxiv_2502_16151.PrincipalConnection IB IG G P) :
+    Papers.arxiv_2502_16151.PrincipalConnection IB IG G P ≃
+      Papers.arxiv_2502_16151.AdjointLieForm IB IG G P 1 :=
+  Papers.arxiv_2502_16151.principalConnectionEquivAdjointLieFormOfRef A_ref
+
+/-- **Concrete non-flat smooth `SU(2)` connection witness (`arXiv:2502.16151`)**:
+    the curvature 2-form of `su2NonFlatConnection` is nonzero. -/
+theorem smooth_su2_nonFlat_curvature_ne_zero :
+    Papers.arxiv_2502_16151.curvatureForm Papers.arxiv_2502_16151.su2NonFlatConnection ≠ 0 :=
+  Papers.arxiv_2502_16151.curvatureForm_su2NonFlatConnection_ne_zero
+
+assert_no_sorry su2_pi_three_iso_int
+assert_pure_kernel su2_pi_three_iso_int
+assert_no_sorry su2_physical_gauge_quotient
+assert_pure_kernel su2_physical_gauge_quotient
+assert_no_sorry smooth_principalConnection_affine_space
+assert_pure_kernel smooth_principalConnection_affine_space
+assert_no_sorry smooth_su2_nonFlat_curvature_ne_zero
+assert_pure_kernel smooth_su2_nonFlat_curvature_ne_zero
+
+end SmoothGaugeTopologyObstruction
+
 end PhysProof
 -- ============================================================

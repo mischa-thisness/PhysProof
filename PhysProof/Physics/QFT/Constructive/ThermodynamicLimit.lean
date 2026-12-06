@@ -122,6 +122,7 @@ PAPER: Standard real analysis (folklore; no external citation — grafted fields
 
 import PhysProof.Physics.QFT.Constructive.ClusterExpansion
 import PhysProof.Physics.QFT.Axioms.OsterwalderSchrader
+import PhysProof.ThirdParty.DeepMind.QuantumSpinKMS.ThermodynamicLimit
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Order.Filter.AtTopBot.Basic
@@ -1640,5 +1641,67 @@ assert_no_sorry constructInfiniteVolumeLimit
 assert_no_sorry thermodynamic_limit_exists_unconditional
 assert_no_sorry thermodynamic_limit_preserves_OS_unconditional
 assert_no_sorry thermodynamic_limit_preserves_gap_unconditional
+
+/-! ## Infinite-Volume Quantum-Spin Uniform-in-β Clustering & KMS States (`arXiv:2508.15907`)
+
+Pure-kernel non-degenerate quantum-spin thermodynamic-limit engine ported from DeepMind
+`formal-papers-2025` (`arXiv:2508.15907v1`, Adhikari–Henheik–Lemm–Wessel): proves
+uniform-in-temperature exponential decay of correlations (`thermodynamicLimitState_DoC`)
+and the infinite-volume `(τ^{ℤ^D}, β)`-KMS condition (`isKMSState_thermodynamicLimitState`)
+on the quasi-local spin `C*`-algebra `QuasiLocalSpinAlgebra (Lattice D) (Fin q)`.
+
+The s919-pinned Euclidean axioms `mathlib_debt_limit_cluster_decomposition` and
+`mathlib_debt_limit_temperedness` above remain untouched pending the owner-approved
+restatement of `hdec` (`prop-2026-08-10-001`). -/
+
+section QuantumSpinInfiniteVolumeClustering
+
+open Papers.arxiv_2508_15907 Finset
+open CStarAlgebra (embedLocalSpin)
+open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
+
+/-- **Uniform-in-`β` infinite-volume exponential decay of correlations (`arXiv:2508.15907`)**:
+    on `QuasiLocalSpinAlgebra (Lattice D) (Fin q)`, for all `R`-connected finite regions
+    `X, Y ⊂ ℤ^D` and local observables `A ∈ LocalAlg X q`, `B ∈ LocalAlg Y q`, the
+    thermodynamic-limit Gibbs state satisfies exponential clustering with temperature-uniform
+    constants `(docC1, docC2, docXi)`. -/
+theorem quantum_spin_thermodynamicLimit_exponential_clustering
+    {D q : ℕ} [NeZero q] (R : ℕ)
+    (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
+    (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
+    (hh : ∀ x, IsGappedOnSite (h x)) (hfb : IsRelFormBounded R h v (liA D q R))
+    (β : ℝ) (hβ : 0 ≤ β)
+    (X Y : Finset (Lattice D)) (hXconn : IsRConnected R X) (hYconn : IsRConnected R Y)
+    (A : LocalAlg X q) (B : LocalAlg Y q) :
+    ‖thermodynamicLimitState R h v hh hfb β hβ (embedLocalSpin X A * embedLocalSpin Y B) -
+      thermodynamicLimitState R h v hh hfb β hβ (embedLocalSpin X A) *
+        thermodynamicLimitState R h v hh hfb β hβ (embedLocalSpin Y B)‖ ≤
+      docC1 D R * ‖A‖ * ‖B‖ * Real.exp (docC2 D R * ((#X + #Y : ℕ) : ℝ)) *
+        Real.exp (-(setDist (X : Set (Lattice D)) (Y : Set (Lattice D)) : ℝ) / docXi D R) :=
+  thermodynamicLimitState_DoC R h v hh hfb β hβ X Y hXconn hYconn A B
+
+/-- **Infinite-volume `(τ^{ℤ^D}, β)`-KMS state (`arXiv:2508.15907`)**:
+    for bounded finite-range weakly interacting quantum spin Hamiltonians on `ℤ^D`,
+    `thermodynamicLimitState` is a `β`-KMS state for the infinite-volume `C*`-dynamics
+    `infiniteVolumeAction`. -/
+theorem quantum_spin_thermodynamicLimit_kms
+    {D q : ℕ} [NeZero q] (R : ℕ)
+    (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
+    (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
+    (hh : ∀ x, IsGappedOnSite (h x)) (hfb : IsRelFormBounded R h v (liA D q R))
+    {C_int : ℝ} (hCint : 0 < C_int)
+    (hnorm_h : ∀ x, ‖h x‖ ≤ C_int) (hnorm_v : ∀ x, ‖v x‖ ≤ C_int)
+    (β : ℝ) (hβ : 0 ≤ β) :
+    (infiniteVolumeAction R h (fun x ↦ (hh x).isHermitian) v hfb.isHermitian
+      hCint hnorm_h hnorm_v).IsKMSState β (thermodynamicLimitState R h v hh hfb β hβ) :=
+  isKMSState_thermodynamicLimitState R h v hh hfb hCint hnorm_h hnorm_v β hβ
+
+assert_no_sorry quantum_spin_thermodynamicLimit_exponential_clustering
+assert_pure_kernel quantum_spin_thermodynamicLimit_exponential_clustering
+assert_no_sorry quantum_spin_thermodynamicLimit_kms
+assert_pure_kernel quantum_spin_thermodynamicLimit_kms
+
+end QuantumSpinInfiniteVolumeClustering
+
 end PhysProof.Constructive
 -- ============================================================

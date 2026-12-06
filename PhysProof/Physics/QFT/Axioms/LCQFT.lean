@@ -73,7 +73,9 @@ PAPER: Brunetti-Fredenhagen-Verch (2003), §3
 import Mathlib.CategoryTheory.Functor.Basic
 import Mathlib.CategoryTheory.NatTrans
 import PhysProof.Physics.QFT.Axioms.HaagKastler
+import PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lorentzian.BernalSanchezSplitting
 import Mathlib.Util.AssertNoSorry
+import PhysProof.Util.AssertPureKernel
 import PhysProof.Linter
 /-!
 # Locally Covariant Quantum Field Theory
@@ -130,14 +132,30 @@ opaque IsGloballyHyperbolicP (carrier : Type*) (dim : ℕ) : Prop
 axiom IsGloballyHyperbolicP.placeholder (carrier : Type*) (dim : ℕ) :
     IsGloballyHyperbolicP carrier dim
 
-/-- **Axiomatic placeholder Prop** for "admits a Cauchy surface". Opaque
-    placeholder; equivalent to global hyperbolicity (Bernal-Sanchez 2003)
-    but kept separate at the structure level. -/
-opaque HasCauchySurfaceP (carrier : Type*) (dim : ℕ) : Prop
+open scoped ContDiff Manifold in
+/-- **Bernal–Sánchez smooth Cauchy-surface splitting predicate** (retired from
+    opaque placeholder via `PaperLib.Geometry.Lorentzian.BernalSanchezSplitting`).
+    For every smooth connected Hausdorff second-countable `(n + 1)`-dimensional
+    globally hyperbolic Lorentzian spacetime structure `(g, τ)` on `carrier` with
+    `dim = n + 1`, `(carrier, g, τ)` admits a smooth orthogonal Cauchy splitting
+    `(M × ℝ) ≃ₘ^∞ carrier`. -/
+def HasCauchySurfaceP.{u} (carrier : Type u) (dim : ℕ) : Prop :=
+  ∀ {n : ℕ}, dim = n + 1 →
+    ∀ [TopologicalSpace carrier] [T2Space carrier] [SecondCountableTopology carrier]
+      [ConnectedSpace carrier] [ChartedSpace (EuclideanSpace ℝ (Fin (n + 1))) carrier]
+      [IsManifold (𝓡 (n + 1)) ∞ carrier]
+      (g : TauCeti.Manifold.ContMDiffNondegenerateMetric (I := 𝓡 (n + 1)) (M := carrier))
+      (τ : TauCeti.Manifold.TimeOrientation g),
+      TauCeti.Manifold.IsGloballyHyperbolic n g τ →
+      TauCeti.Manifold.HasSmoothSpacetimeSplitting n g τ
 
-/-- **Axiom** discharging `HasCauchySurfaceP`. -/
-axiom HasCauchySurfaceP.placeholder (carrier : Type*) (dim : ℕ) :
-    HasCauchySurfaceP carrier dim
+/-- **Theorem** (retired from frontier axiom) discharging `HasCauchySurfaceP` via
+    the Bernal–Sánchez smooth spacetime splitting theorem
+    (`TauCeti.Manifold.hasSmoothSpacetimeSplitting_of_isGloballyHyperbolic`). -/
+theorem HasCauchySurfaceP.placeholder.{u} (carrier : Type u) (dim : ℕ) :
+    HasCauchySurfaceP.{u} carrier dim := by
+  intro n _ _ _ _ _ _ _ g τ hgh
+  exact TauCeti.Manifold.hasSmoothSpacetimeSplitting_of_isGloballyHyperbolic hgh
 
 /-- An axiomatized globally hyperbolic spacetime.
 
@@ -753,6 +771,108 @@ theorem minkowski_recovers_poincare_unconditional
   -- the next layer up, pending the Lorentzian-metric layer that lifts
   -- `g : PoincareCover` to a `LocMorphism M_Mink M_Mink`.
 
+section SmoothLorentzianSpacetime
+
+open scoped ContDiff Manifold
+
+/-- **Genuine smooth globally hyperbolic `(n + 1)`-dimensional Lorentzian spacetime**
+    `(Y, g, τ)` built atop `TauCeti.Manifold` and `BernalSanchezSplitting`.
+
+    Unlike the bare-carrier `GlobHypSpacetime` skeleton (whose
+    `IsGloballyHyperbolicP.placeholder` remains open pending an owner-approved migration
+    of `CausalMixin.lean`), every field here carries genuine `C^∞` Lorentzian
+    differential-geometric structure with zero project axioms. -/
+structure SmoothGlobHypSpacetime.{u} (n : ℕ) where
+  /-- Underlying spacetime manifold. -/
+  carrier : Type u
+  /-- Manifold topology. -/
+  [instTopologicalSpace : TopologicalSpace carrier]
+  /-- Hausdorff separation. -/
+  [instT2Space : T2Space carrier]
+  /-- Second-countability. -/
+  [instSecondCountableTopology : SecondCountableTopology carrier]
+  /-- Connectedness. -/
+  [instConnectedSpace : ConnectedSpace carrier]
+  /-- Smooth `(n + 1)`-dimensional Euclidean atlas. -/
+  [instChartedSpace : ChartedSpace (EuclideanSpace ℝ (Fin (n + 1))) carrier]
+  /-- Smooth `C^∞` manifold structure. -/
+  [instIsManifold : IsManifold (𝓡 (n + 1)) ∞ carrier]
+  /-- Smooth nondegenerate Lorentzian metric of signature `(n, 1)`. -/
+  metric : TauCeti.Manifold.ContMDiffNondegenerateMetric (I := 𝓡 (n + 1)) (M := carrier)
+  /-- Global continuous time orientation. -/
+  timeOrientation : TauCeti.Manifold.TimeOrientation metric
+  /-- Global hyperbolicity (causality and compact causal diamonds). -/
+  isGloballyHyperbolic : TauCeti.Manifold.IsGloballyHyperbolic n metric timeOrientation
+
+attribute [instance]
+  SmoothGlobHypSpacetime.instTopologicalSpace
+  SmoothGlobHypSpacetime.instT2Space
+  SmoothGlobHypSpacetime.instSecondCountableTopology
+  SmoothGlobHypSpacetime.instConnectedSpace
+  SmoothGlobHypSpacetime.instChartedSpace
+  SmoothGlobHypSpacetime.instIsManifold
+
+/-- **Bernal–Sánchez smooth orthogonal Cauchy splitting**: every smooth globally
+    hyperbolic `(n + 1)`-dimensional spacetime splits smoothly as `(M × ℝ) ≃ₘ^∞ Y`
+    over a connected smooth `n`-manifold `M`. -/
+theorem SmoothGlobHypSpacetime.exists_smooth_cauchy_splitting.{u} {n : ℕ}
+    (S : SmoothGlobHypSpacetime.{u} n) :
+    ∃ (M : Type u) (_ : TopologicalSpace M) (_ : T2Space M) (_ : SecondCountableTopology M)
+      (_ : ConnectedSpace M) (_ : ChartedSpace (EuclideanSpace ℝ (Fin n)) M)
+      (_ : IsManifold (𝓡 n) ∞ M)
+      (h : (M × ℝ) ≃ₘ^∞⟮(𝓡 n).prod 𝓘(ℝ, ℝ), 𝓡 (n + 1)⟯ S.carrier),
+      TauCeti.Manifold.IsSmoothSpacetimeSplitting S.metric S.timeOrientation h :=
+  TauCeti.Manifold.exists_connected_isSmoothSpacetimeSplitting_of_isGloballyHyperbolic
+    S.isGloballyHyperbolic
+
+/-- **Smooth uniqueness of spacelike Cauchy surfaces**: any two smooth `n`-dimensional
+    spacelike Cauchy surfaces in a `SmoothGlobHypSpacetime n` are smoothly diffeomorphic. -/
+theorem SmoothGlobHypSpacetime.cauchy_surfaces_diffeomorphic.{u, v, w} {n : ℕ}
+    (S : SmoothGlobHypSpacetime.{u} n)
+    {S₁ : Type v} [TopologicalSpace S₁] [ChartedSpace (EuclideanSpace ℝ (Fin n)) S₁]
+    [IsManifold (𝓡 n) ∞ S₁]
+    {S₂ : Type w} [TopologicalSpace S₂] [ChartedSpace (EuclideanSpace ℝ (Fin n)) S₂]
+    [IsManifold (𝓡 n) ∞ S₂]
+    {ι₁ : S₁ → S.carrier}
+    (hι₁ : TauCeti.Manifold.IsSpacelikeEmbedding S.metric (J := 𝓡 n) ι₁)
+    (hCauchy₁ : TauCeti.Manifold.IsCauchySurface S.timeOrientation (Set.range ι₁))
+    {ι₂ : S₂ → S.carrier}
+    (hι₂ : TauCeti.Manifold.IsSpacelikeEmbedding S.metric (J := 𝓡 n) ι₂)
+    (hCauchy₂ : TauCeti.Manifold.IsCauchySurface S.timeOrientation (Set.range ι₂)) :
+    Nonempty (S₁ ≃ₘ^∞⟮𝓡 n, 𝓡 n⟯ S₂) :=
+  TauCeti.Manifold.diffeomorph_of_isCauchySurface_of_isGloballyHyperbolic
+    S.isGloballyHyperbolic hι₁ hCauchy₁ hι₂ hCauchy₂
+
+/-- **Concrete Minkowski witness**: in every spatial dimension `n`, `ℝⁿ⁺¹` carries a
+    globally hyperbolic Lorentzian spacetime structure inhabiting `SmoothGlobHypSpacetime n`. -/
+theorem SmoothGlobHypSpacetime.nonempty_minkowski (n : ℕ) :
+    Nonempty (SmoothGlobHypSpacetime.{0} n) := by
+  obtain ⟨g, τ, _, hgh, _⟩ :=
+    TauCeti.Manifold.exists_globallyHyperbolic_hasSmoothSpacetimeSplitting n
+  exact ⟨{
+    carrier := EuclideanSpace ℝ (Fin (n + 1))
+    metric := g
+    timeOrientation := τ
+    isGloballyHyperbolic := hgh
+  }⟩
+
+/-- **Sharpness counterexample**: dropping global hyperbolicity / causality allows a
+    nontrivial connected compact Lorentzian `1`-manifold (`Circle`) admitting no smooth
+    spacetime splitting. -/
+theorem SmoothGlobHypSpacetime.exists_compact_lorentzian_no_splitting :
+    ∃ (Y : Type) (_ : TopologicalSpace Y) (_ : T2Space Y) (_ : SecondCountableTopology Y)
+      (_ : ConnectedSpace Y) (_ : CompactSpace Y)
+      (_ : ChartedSpace (EuclideanSpace ℝ (Fin (0 + 1))) Y) (_ : IsManifold (𝓡 (0 + 1)) ∞ Y)
+      (g : TauCeti.Manifold.ContMDiffNondegenerateMetric (I := 𝓡 (0 + 1)) (M := Y))
+      (τ : TauCeti.Manifold.TimeOrientation g),
+      Nontrivial Y ∧ TauCeti.Manifold.IsLorentzianMetric 0 g ∧
+      ¬ TauCeti.Manifold.IsCausalSpacetime τ ∧
+      ¬ TauCeti.Manifold.IsGloballyHyperbolic 0 g τ ∧
+      ¬ TauCeti.Manifold.HasSmoothSpacetimeSplitting 0 g τ :=
+  TauCeti.Manifold.exists_compact_lorentzian_not_hasSmoothSpacetimeSplitting
+
+end SmoothLorentzianSpacetime
+
 end PhysProof.LCQFT
 
 -- ============================================================
@@ -779,5 +899,15 @@ assert_no_sorry relative_cauchy_evolution_unconditional
 -- s905 (prop-2026-08-20-003): the isometric companion and its guard.
 assert_no_sorry locMorphism_need_not_be_isometric
 assert_no_sorry IsometricLocMorphism.comp
+assert_no_sorry HasCauchySurfaceP.placeholder
+assert_pure_kernel HasCauchySurfaceP.placeholder
+assert_no_sorry SmoothGlobHypSpacetime.exists_smooth_cauchy_splitting
+assert_pure_kernel SmoothGlobHypSpacetime.exists_smooth_cauchy_splitting
+assert_no_sorry SmoothGlobHypSpacetime.cauchy_surfaces_diffeomorphic
+assert_pure_kernel SmoothGlobHypSpacetime.cauchy_surfaces_diffeomorphic
+assert_no_sorry SmoothGlobHypSpacetime.nonempty_minkowski
+assert_pure_kernel SmoothGlobHypSpacetime.nonempty_minkowski
+assert_no_sorry SmoothGlobHypSpacetime.exists_compact_lorentzian_no_splitting
+assert_pure_kernel SmoothGlobHypSpacetime.exists_compact_lorentzian_no_splitting
 end PhysProof.LCQFT
 -- ============================================================
