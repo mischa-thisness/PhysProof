@@ -4,7 +4,7 @@ All notable changes to **PhysProof** are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [v0.4.0] — 2026-12-05
 
 ### Added
 - **Pure-Kernel Busy Beaver Dominance & Fuel-Settling Bridge (`PhysProof/Foundations/AlgorithmicInfo/BusyBeaver.lean`, `PP-0131`–`PP-0133` — Colab Verified):**

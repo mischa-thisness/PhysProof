@@ -25,10 +25,11 @@ lake build PhysProof.Validation.Omnibus
 ## Companion Repositories
 
 - [**physproof-live**](https://github.com/mischa-thisness/physproof-live) — Live single-URL bare-metal observatory ([physproof.thisness.us](https://physproof.thisness.us)): Rust/Wasm SIMD128 module index, WebGPU dependency DAG, in-browser `nanoda_lib` Lean 4 kernel checker, live Colab build telemetry, and `#riscv` cockpit.
+- [**physproof-soc**](https://github.com/mischa-thisness/physproof-soc) — Formally verified Lean 4 Proof-to-Transistor RISC-V SoC (RV64I, Locked PMP, CE-Gated Vault, F_{2^61-1} MAC, and Landauer telemetry).
 - [**lean-os**](https://github.com/mischa-thisness/lean-os) — Formally verified RV64GC firmware stack (Rust + Charon/Aeneas + Lean 4 `bv_decide` + QEMU `virt`).
+- [**lean-quantum-info**](https://github.com/mischa-thisness/lean-quantum-info) — Standalone PhysProof compatibility fork of `Timeroot/Lean-QuantumInfo`.
 - [**physproof-site**](https://github.com/mischa-thisness/physproof-site) *(archived)* — Legacy Astro 5 monograph exhibition of `PhysProof-early`.
 - [**PhysProof-early**](https://github.com/mischa-thisness/PhysProof-early) *(archived)* — Full 1,062-session historical research archive, journals, and multi-agent scripts.
-- [**lean-quantum-info**](https://github.com/mischa-thisness/lean-quantum-info) — Standalone PhysProof compatibility fork of `Timeroot/Lean-QuantumInfo`.
 
 ## Changelog & License
 
