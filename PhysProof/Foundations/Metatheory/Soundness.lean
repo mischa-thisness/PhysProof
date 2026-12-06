@@ -108,6 +108,7 @@ import PhysProof.Foundations.Metatheory.VExpr
 import PhysProof.Foundations.Metatheory.Lean4LeanAdapter
 import PhysProof.Foundations.ItFromBit.TuringComplete
 import PhysProof.Foundations.ItFromBit.GapDetector
+import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
 /- REFERENCES
@@ -180,38 +181,19 @@ arXiv:2403.14064, Figure 1). We axiomatize it as an opaque Prop. -/
 parameters and local context `ctx`, the expressions `e` and `e'` are
 definitionally equal at type `α`.
 
-The special case `HasType env n ctx e α` (e = e') is:
+Defined concretely as `Lean4LeanAdapter.AgreesWithLean4Lean env n ctx e e' α`,
+i.e., the 13-rule inductive typing and definitional equality judgment
+`VEnv.IsDefEq` ported from `arXiv:2403.14064`
+(`PhysProof.ThirdParty.DeepMind.Lean4Lean.Typing`) after context projection
+`toVExprCtx` and structural translation `toDmEnv`/`toDmExpr`.
+
+The special case `HasType env n ctx e α` (`e = e'`) is:
   "expression `e` has type `α`"
 
-This judgment is the ENTIRE content of Lean's type theory. The 15 rules
-in Figure 1 of arXiv:2403.14064 generate all valid judgments. The rules
-include:
-- T-BVAR, T-SORT, T-CONST (variable, universe, constant lookup)
-- T-LAM, T-ALL (lambda and pi introduction)
-- T-APP (function application — this is where β-reduction hides)
-- T-CONV (type conversion via definitional equality)
-- T-BETA, T-ETA (β and η reduction)
-- T-PROOF-IRREL (proof irrelevance: all proofs of `p : Prop` are equal)
-- T-EXTRA (definitional equalities from the environment — δ and ι)
-
-Reference: arXiv:2403.14064, Figure 1 (VEnv.IsDefEq)
-
-**UNINTERPRETED PLACEHOLDER (2026-12 audit).** As declared here `IsDefEq` is an
-arbitrary relation: nothing in this tree ties it to Lean's kernel or to
-Lean4Lean's inductive judgment (the adapter relations in `Lean4LeanAdapter.lean`
-are `opaque` too). Every metatheory axiom about it (`closedN'`, `weakN`,
-`isType`, `uniq`, `typeCheck_sound` and the adapter glue axioms) also holds
-when `IsDefEq` is read as the empty relation, so they give no assurance about
-the real kernel. The intended reading is the judgment of arXiv:2403.14064,
-Figure 1, whose metatheory Carneiro proves in Lean4Lean; we cite rather than
-reproduce that development.
-
-`scripts/kernel-replay.sh` replays PhysProof's .olean files through the
-toolchain's `leanchecker`. That checks the compiled environment against the
-real kernel; it says nothing about this axiom, which the replay accepts as
-declared like any other. -/
-axiom IsDefEq (env : VEnv) (n : Nat) (ctx : VCtx)
-    (e e' α : VExpr) : Prop
+Reference: arXiv:2403.14064, Figure 1 (`VEnv.IsDefEq`). -/
+def IsDefEq (env : VEnv) (n : Nat) (ctx : VCtx)
+    (e e' α : VExpr) : Prop :=
+  Lean4LeanAdapter.AgreesWithLean4Lean env n ctx e e' α
 
 /-- Shorthand: `e` has type `α` in context. -/
 abbrev HasType (env : VEnv) (n : Nat) (ctx : VCtx)
@@ -220,69 +202,58 @@ abbrev HasType (env : VEnv) (n : Nat) (ctx : VCtx)
 
 /-! ## Part II: Metatheorems
 
-Properties of the typing judgment proved in Lean4Lean. -/
+Properties of the typing judgment proved in `PhysProof.ThirdParty.DeepMind.Lean4Lean.Metatheory`
+(`arXiv:2403.14064`, Section 2.3). -/
 
 /-- **Closedness (Lemma 2.1, part 1).**
 
-If `Γ ⊢ e ≡ e' : α` and `Γ` is closed, then `e`, `e'`, and `α` are
-closed (all de Bruijn indices are bound, no dangling variables).
+If `env` is a well-formed (ordered) global environment, `ctx` is closed, and
+`Γ ⊢ e ≡ e' : α`, then `e`, `e'`, and `α` are closed at `ctx.length` (no
+dangling de Bruijn indices).
 
-Proved in Lean4Lean as `IsDefEq.closedN'`.
-Reference: arXiv:2403.14064, Lemma 2.1.1
-
-**Discharge target (session 253):** `Lean4LeanAdapter.closedN'_through_adapter`.
-When Lean4Lean publishes a v4.30 branch, replace this axiom with a
-`theorem` whose body invokes the adapter after feeding in the
-`WFEnv`, `OnCtx`, `CtxClosed` side conditions. -/
-axiom IsDefEq.closedN' (env : VEnv) (n : Nat) (ctx : VCtx)
-    (e e' α : VExpr) :
-    IsDefEq env n ctx e e' α →
-      e.Closed ctx.length ∧ e'.Closed ctx.length ∧ α.Closed ctx.length
-  -- SORRY STATUS: Proved in Lean4Lean as IsDefEq.closedN'
-  -- REFERENCE: arXiv:2403.14064, Lemma 2.1.1
-  -- DISCHARGE PATH: Lean4LeanAdapter.closedN'_through_adapter
-  -- Upgraded (session 242) from `→ True` placeholder to the real
-  -- closedness claim using the new `VExpr.Closed` predicate. Axiom
-  -- itself still stands as Mathlib/Lean4Lean debt — a real proof
-  -- would induct on the `IsDefEq` derivation and rebuild the
-  -- Lean4Lean metatheory here.
+Proved in pure kernel via `Lean4LeanAdapter.closedN'_of_ctxClosed` and
+`PhysProof.ThirdParty.DeepMind.Lean4Lean.VEnv.IsDefEq.closedN`.
+Reference: arXiv:2403.14064, Lemma 2.1.1. -/
+theorem IsDefEq.closedN' (env : VEnv) (n : Nat) (ctx : VCtx)
+    (e e' α : VExpr)
+    (hWF : Lean4LeanAdapter.WFEnv env)
+    (hCl : Lean4LeanAdapter.CtxClosed (Lean4LeanAdapter.toVExprCtx ctx))
+    (h : IsDefEq env n ctx e e' α) :
+    e.Closed ctx.length ∧ e'.Closed ctx.length ∧ α.Closed ctx.length :=
+  Lean4LeanAdapter.closedN'_of_ctxClosed env n ctx e e' α hWF hCl h
 
 /-- **Weakening (Lemma 2.1, part 2).**
 
-If `Γ ⊢ e ≡ e' : α`, then `Γ, Δ ⊢ e ≡ e' : α` — typing is preserved
-when the context is extended with additional declarations.
+If `env` is well-formed, `ctx` is closed, and `Γ ⊢ e ≡ e' : α`, then
+`Γ, Δ ⊢ e ≡ e' : α` — typing is preserved under right-append context extension.
 
-Proved in Lean4Lean as `IsDefEq.weakN`.
-Reference: arXiv:2403.14064, Lemma 2.1.2
+Proved in pure kernel via `Lean4LeanAdapter.weakN_of_ctxClosed` and
+`PhysProof.ThirdParty.DeepMind.Lean4Lean.VEnv.IsDefEq.weakN`.
+Reference: arXiv:2403.14064, Lemma 2.1.2. -/
+theorem IsDefEq.weakN (env : VEnv) (n : Nat) (ctx ctx' : VCtx)
+    (e e' α : VExpr)
+    (hWF : Lean4LeanAdapter.WFEnv env)
+    (hCl : Lean4LeanAdapter.CtxClosed (Lean4LeanAdapter.toVExprCtx ctx))
+    (h : IsDefEq env n ctx e e' α) :
+    IsDefEq env n (ctx ++ ctx') e e' α :=
+  Lean4LeanAdapter.weakN_of_ctxClosed env n ctx ctx' e e' α hWF hCl h
 
-**Discharge target (session 253):** `Lean4LeanAdapter.weakN_through_adapter`.
-PhysProof's `ctx ++ ctx'` corresponds to the upstream concatenation case of
-`Ctx.LiftN` under `toVExprCtx`, so the adapter glue discharges this axiom
-once the v4.30 Lean4Lean branch is importable. -/
-axiom IsDefEq.weakN (env : VEnv) (n : Nat) (ctx ctx' : VCtx)
-    (e e' α : VExpr) :
-    IsDefEq env n ctx e e' α →
-    IsDefEq env n (ctx ++ ctx') e e' α
-  -- SORRY STATUS: Proved in Lean4Lean as IsDefEq.weakN
-  -- REFERENCE: arXiv:2403.14064, Lemma 2.1.2
-  -- DISCHARGE PATH: Lean4LeanAdapter.weakN_through_adapter
+/-- **Type is a type / Regularity (Theorem 2.5).**
 
-/-- **Type is a type (Theorem 2.5).**
+If `env` is well-formed, `ctx` is well-formed (`OnCtx`), and `Γ ⊢ e : α`,
+then `α` is itself well-typed: `Γ ⊢ α : Sort u` for some universe level `u`.
 
-If `Γ ⊢ e : α` (well-typed), then `α` is itself well-typed: `Γ ⊢ α : Sort u`
-for some universe level `u`.
-
-Proved in Lean4Lean as `IsDefEq.isType`.
-Reference: arXiv:2403.14064, Theorem 2.5
-
-**Discharge target (session 253):** `Lean4LeanAdapter.isType_through_adapter`. -/
-axiom IsDefEq.isType (env : VEnv) (n : Nat) (ctx : VCtx)
-    (e α : VExpr) :
-    HasType env n ctx e α →
-    ∃ u : VLevel, HasType env n ctx α (VExpr.sort u)
-  -- SORRY STATUS: Proved in Lean4Lean as IsDefEq.isType
-  -- REFERENCE: arXiv:2403.14064, Theorem 2.5
-  -- DISCHARGE PATH: Lean4LeanAdapter.isType_through_adapter
+Proved in pure kernel via `Lean4LeanAdapter.isType_through_adapter` and
+`PhysProof.ThirdParty.DeepMind.Lean4Lean.VEnv.IsDefEq.isType`.
+Reference: arXiv:2403.14064, Theorem 2.5. -/
+theorem IsDefEq.isType (env : VEnv) (n : Nat) (ctx : VCtx)
+    (e α : VExpr)
+    (hWF : Lean4LeanAdapter.WFEnv env)
+    (hOn : Lean4LeanAdapter.OnCtx env n (Lean4LeanAdapter.toVExprCtx ctx))
+    (h : HasType env n ctx e α) :
+    ∃ u : VLevel, HasType env n ctx α (VExpr.sort u) :=
+  Lean4LeanAdapter.isType_through_adapter env n ctx e α hWF hOn
+    (Lean4LeanAdapter.onCtx_ctxClosed hWF hOn) h
 
 /-- **Type uniqueness (originally Conjecture 2.7 — now proved upstream).**
 
@@ -953,5 +924,8 @@ end PhysProof.Metatheory
 namespace PhysProof.Metatheory
 assert_no_sorry typeCheck_rm_simulable
 assert_no_sorry verified_typeCheck_bf_simulable
+assert_pure_kernel PhysProof.Metatheory.IsDefEq.closedN'
+assert_pure_kernel PhysProof.Metatheory.IsDefEq.weakN
+assert_pure_kernel PhysProof.Metatheory.IsDefEq.isType
 end PhysProof.Metatheory
 -- ============================================================

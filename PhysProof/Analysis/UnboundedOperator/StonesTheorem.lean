@@ -4800,89 +4800,141 @@ private instance subsingleton_StronglyContUnitaryGroup [Subsingleton H] :
   subst hU
   rfl
 
-/-- **Subsingleton branch of Stone's theorem.**
+/-- **Helper (Subsingleton H):** `OrthogonalProjection H` is subsingleton when
+    `H` is, since all bounded linear operators on a trivial space are `0`. -/
+private instance subsingleton_OrthogonalProjection [Subsingleton H] :
+    Subsingleton (OrthogonalProjection H) := by
+  constructor
+  rintro ⟨P, _, _⟩ ⟨Q, _, _⟩
+  have hPQ : P = Q := ContinuousLinearMap.ext fun x => Subsingleton.elim _ _
+  subst hPQ
+  rfl
+
+/-- **Helper (Subsingleton H):** canonical Borel PVM on a trivial Hilbert space,
+    sending every measurable set to the zero (equivalently identity) projection. -/
+private def defaultBorelPVM_ofSubsingleton [Subsingleton H] : BorelPVM H where
+  proj _ _ := OrthogonalProjection.zero
+  proj_empty := rfl
+  proj_univ := Subsingleton.elim _ _
+  proj_inter _ _ _ _ := ContinuousLinearMap.ext fun _ => Subsingleton.elim _ _
+  proj_iUnion_disjoint _ _ _ x := by
+    have hconst : ∀ n, Finset.sum (Finset.range n)
+        (fun _ => (OrthogonalProjection.zero (H := H)).toClm x) =
+        (OrthogonalProjection.zero (H := H)).toClm x := fun _ => Subsingleton.elim _ _
+    simp only [hconst]
+    exact tendsto_const_nhds
+
+/-- **Subsingleton branch of Stone's theorem (complete with spectral exponential formula).**
 
     When `H` is a subsingleton (e.g., `H = {0}`), both sides of the
     bijection are subsingleton types, so any pair of functions between
     them yields an equivalence. We use the canonical maps
-    (`defaultUnitaryGroup_ofSubsingleton` and
-    `defaultSelfAdjoint_ofSubsingleton`). The two properties of the
-    bijection hold trivially by subsingleton elimination. -/
+    (`defaultUnitaryGroup_ofSubsingleton`, `defaultSelfAdjoint_ofSubsingleton`,
+    and `defaultBorelPVM_ofSubsingleton`). Every operator, group, and spectral
+    exponential equality holds trivially by subsingleton elimination. -/
 private theorem stones_theorem_unconditional_of_subsingleton
     [Subsingleton H] :
     ∃ (Φ : { A : UnboundedOperator H // A.IsSelfAdjoint } ≃
            StronglyContUnitaryGroup H),
       (∀ (G : StronglyContUnitaryGroup H),
-        (Φ.symm G).val.IsSelfAdjoint) ∧
+        (Φ.symm G).val.IsSelfAdjoint ∧ (Φ.symm G).val = G.generator) ∧
       (∀ (A : { A : UnboundedOperator H // A.IsSelfAdjoint }),
-        (Φ A).generator = A.val) := by
-  refine ⟨equivOfSubsingletonOfSubsingleton
-            (fun _ => defaultUnitaryGroup_ofSubsingleton)
-            (fun _ => defaultSelfAdjoint_ofSubsingleton), ?_, ?_⟩
-  · -- Reverse-direction self-adjointness: Φ.symm G is a Subtype, so it
-    -- inherits IsSelfAdjoint from its component (by definition).
-    intro G
-    exact (equivOfSubsingletonOfSubsingleton
-            (fun _ => defaultUnitaryGroup_ofSubsingleton)
-            (fun _ => defaultSelfAdjoint_ofSubsingleton)).symm G |>.property
-  · -- Forward-direction generator agreement: both sides are elements of
-    -- the subsingleton `UnboundedOperator H`, so they are equal.
-    intro A
+        (Φ A).generator = A.val) ∧
+      (∀ (A : { A : UnboundedOperator H // A.IsSelfAdjoint }),
+        ∃ (E : BorelPVM H),
+          A.val = BorelPVM.unbOperatorB E idℂ idℂ_measurable ∧
+          Φ A = BorelPVM.stoneGroupB E ∧
+          ∀ t : ℝ, ((Φ A).U t).toClm =
+            BorelPVM.offDiagOpB E (expFun t) (expFun_measurable t)
+              (BorelPVM.expFun_bdd_one t)) ∧
+      (∀ (A : { A : UnboundedOperator H // A.IsSelfAdjoint }) (E : BorelPVM H),
+        A.val = BorelPVM.unbOperatorB E idℂ idℂ_measurable →
+        Φ A = BorelPVM.stoneGroupB E ∧
+        ∀ t : ℝ, ((Φ A).U t).toClm =
+          BorelPVM.offDiagOpB E (expFun t) (expFun_measurable t)
+            (BorelPVM.expFun_bdd_one t)) := by
+  let Φ := equivOfSubsingletonOfSubsingleton
+    (fun (_ : { A : UnboundedOperator H // A.IsSelfAdjoint }) => defaultUnitaryGroup_ofSubsingleton)
+    (fun (_ : StronglyContUnitaryGroup H) => defaultSelfAdjoint_ofSubsingleton)
+  refine ⟨Φ, ?_, ?_, ?_, ?_⟩
+  · intro G
+    exact ⟨(Φ.symm G).property, Subsingleton.elim _ _⟩
+  · intro A
     exact Subsingleton.elim _ _
+  · intro A
+    refine ⟨defaultBorelPVM_ofSubsingleton, Subsingleton.elim _ _, Subsingleton.elim _ _,
+      fun _ => ContinuousLinearMap.ext fun _ => Subsingleton.elim _ _⟩
+  · intro _ _ _
+    exact ⟨Subsingleton.elim _ _, fun _ => ContinuousLinearMap.ext fun _ => Subsingleton.elim _ _⟩
 
-/-- **UNCONDITIONAL Stone's Theorem (Full Bijection).**
+/-- **UNCONDITIONAL Stone's Theorem (Full Bijection & Spectral Exponential `U(t) = e^{itA}`).**
 
-    For any complete complex Hilbert space `H`, there exists a bijection
-    between self-adjoint operators on `H` and strongly continuous one-
-    parameter unitary groups on `H`, such that the reverse direction
-    yields self-adjoint generators and the forward direction agrees
-    with the generating operator.
+    For any complete complex Hilbert space `H`, there exists a bijection `Φ`
+    between self-adjoint operators on `H` and strongly continuous one-parameter
+    unitary groups on `H` (Stone 1932; Reed & Simon Vol. I, Theorems VIII.7 and
+    VIII.8), satisfying all four classical conclusions:
 
-    **Proof architecture (session 250):** case split on whether `H` is a
-    subsingleton.
+    1. **Reverse direction (VIII.8):** for every strongly continuous unitary group
+       `G`, `Φ.symm G` is self-adjoint and equals `G.generator`.
+    2. **Forward generator identification (VIII.8):** for every self-adjoint `A`,
+       `(Φ A).generator = A`.
+    3. **Existence of spectral exponential realization (VIII.7):** every self-adjoint
+       `A` admits a Borel PVM `E` representing `A = ∫ λ dE(λ)` such that
+       `Φ A = BorelPVM.stoneGroupB E` and `((Φ A).U t).toClm = ∫ e^{itλ} dE(λ)`
+       (`BorelPVM.offDiagOpB E (expFun t) ...`) for all `t : ℝ`.
+    4. **Universal spectral exponential formula (VIII.7):** for *every* Borel PVM
+       `E` representing `A = ∫ λ dE(λ)`, `Φ A = BorelPVM.stoneGroupB E` and
+       `((Φ A).U t).toClm = ∫ e^{itλ} dE(λ)` for all `t : ℝ`.
 
-    * **Trivial case** (`Subsingleton H`, e.g., `H = {0}`): both sides of
-      the bijection are singleton types; construct the equivalence via
-      `Equiv.equivOfSubsingletonOfSubsingleton` with canonical
-      inhabitants. All properties hold by subsingleton elimination.
-      Proved honestly in
+    **Proof architecture:** case split on whether `H` is a subsingleton.
+
+    * **Trivial case** (`Subsingleton H`, e.g., `H = {0}`): proved in
       `stones_theorem_unconditional_of_subsingleton` above.
-
-    * **Nontrivial case** (`¬ Subsingleton H`): dispatched to
-      `stones_theorem_bijection_nontrivial_axiom`, a principled
-      Mathlib-debt axiom from session 250 and a theorem since s913 (the
-      name is historical): the Borel-grade Stone bijection `stonesEquivB`
-      — `A ↦ ∫ e^{itλ} dE_A` over the in-house unbounded Borel calculus
-      (`BorelGradeUnbounded.lean`), with group-from-generator uniqueness
-      (Stone 1932; Reed & Simon Vol. I, VIII.8). The case split is kept
-      because the nontrivial branch needs `[Nontrivial H]` for the
-      bounded-transform lift; since s913 the whole theorem is pure kernel.
-
-    Companion to the conditional-form `stones_theorem` above
-    (session 247); axiom-backed since session 250, pure kernel since 2026-09-29 (working
-    label s913, recorded as session 917). -/
+    * **Nontrivial case** (`¬ Subsingleton H`): `[Nontrivial H]` via
+      `not_subsingleton_iff_nontrivial`, taking `Φ := stonesEquivB` (`A ↦ ∫ e^{itλ} dE_A`
+      via `BorelPVM.stoneGroupB (stoneSpectralPVMB A)`), with reverse direction
+      `stones_theorem_reverse`, generator identification `BorelPVM.generator_stoneGroupB`,
+      and group-from-generator uniqueness `StronglyContUnitaryGroup.eq_of_generator_eq`.
+      Pure kernel (`{propext, Classical.choice, Quot.sound}`). -/
 theorem stones_theorem_unconditional :
     ∃ (Φ : { A : UnboundedOperator H // A.IsSelfAdjoint } ≃
            StronglyContUnitaryGroup H),
       (∀ (G : StronglyContUnitaryGroup H),
-        (Φ.symm G).val.IsSelfAdjoint) ∧
+        (Φ.symm G).val.IsSelfAdjoint ∧ (Φ.symm G).val = G.generator) ∧
       (∀ (A : { A : UnboundedOperator H // A.IsSelfAdjoint }),
-        (Φ A).generator = A.val) := by
-  -- Case split on whether H is a subsingleton.
+        (Φ A).generator = A.val) ∧
+      (∀ (A : { A : UnboundedOperator H // A.IsSelfAdjoint }),
+        ∃ (E : BorelPVM H),
+          A.val = BorelPVM.unbOperatorB E idℂ idℂ_measurable ∧
+          Φ A = BorelPVM.stoneGroupB E ∧
+          ∀ t : ℝ, ((Φ A).U t).toClm =
+            BorelPVM.offDiagOpB E (expFun t) (expFun_measurable t)
+              (BorelPVM.expFun_bdd_one t)) ∧
+      (∀ (A : { A : UnboundedOperator H // A.IsSelfAdjoint }) (E : BorelPVM H),
+        A.val = BorelPVM.unbOperatorB E idℂ idℂ_measurable →
+        Φ A = BorelPVM.stoneGroupB E ∧
+        ∀ t : ℝ, ((Φ A).U t).toClm =
+          BorelPVM.offDiagOpB E (expFun t) (expFun_measurable t)
+            (BorelPVM.expFun_bdd_one t)) := by
   by_cases hSub : Subsingleton H
-  · -- Trivial case: prove honestly.
-    exact stones_theorem_unconditional_of_subsingleton
-  · -- Nontrivial case: the Borel-grade Stone bijection (a theorem since s913;
-    -- the `_axiom` suffix of its name is historical).
-    exact stones_theorem_bijection_nontrivial_axiom hSub
-  -- NOTE: honest companion added session 247; closed session 250 via
-  --   case split (Subsingleton H → honest singleton-bijection;
-  --   ¬ Subsingleton H → a principled Mathlib-debt axiom until s913, the
-  --   Borel-grade Stone bijection `stonesEquivB` since).
-  -- CLASSIFICATION: `genuine` proof-kind (case split; the nontrivial branch
-  --   was an axiom from s250 until s913 and is a theorem since, so neither
-  --   branch carries an axiom).
-  -- REFERENCE: Stone (1932), Reed & Simon Vol. I, Theorem VIII.8.
+  · exact stones_theorem_unconditional_of_subsingleton
+  · have : Nontrivial H := not_subsingleton_iff_nontrivial.mp hSub
+    refine ⟨stonesEquivB, ?_, ?_, ?_, ?_⟩
+    · intro G
+      exact ⟨(stonesEquivB.symm G).property, stonesEquivB_symm_apply G⟩
+    · exact stonesEquivB_generator
+    · intro A
+      exact ⟨stoneSpectralPVMB A, val_eq_unbOperatorB_stoneSpectralPVMB A, rfl, fun _ => rfl⟩
+    · intro A E hE
+      have hgrp : stonesEquivB A = BorelPVM.stoneGroupB E :=
+        StronglyContUnitaryGroup.eq_of_generator_eq _ _
+          ((stonesEquivB_generator A).trans (hE.trans (BorelPVM.generator_stoneGroupB E).symm))
+      refine ⟨hgrp, fun _ => ?_⟩
+      rw [hgrp]
+      rfl
+  -- CLASSIFICATION: `genuine` proof-kind, `whole` scope (Stone 1932; Reed & Simon Vol. I,
+  --   Theorems VIII.7 and VIII.8: bijection + generator + U(t) = ∫ e^{itλ} dE(λ)).
+  -- REFERENCE: Stone (1932), Reed & Simon Vol. I, Theorems VIII.7 and VIII.8.
 
 #print axioms stones_theorem
 #print axioms stones_theorem_unconditional

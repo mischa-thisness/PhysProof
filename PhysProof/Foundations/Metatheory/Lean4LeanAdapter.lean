@@ -97,6 +97,8 @@ breaks: The calibration-certificate image suggests a verification already on fil
 -/
 
 import PhysProof.Foundations.Metatheory.VExpr
+import PhysProof.ThirdParty.DeepMind.Lean4Lean.Metatheory
+import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
 /- REFERENCES
@@ -209,69 +211,203 @@ inductive CtxClosed : List VExpr → Prop
   ⟨fun h => match h with | .cons _ _ hA hΓ => ⟨hA, hΓ⟩,
    fun ⟨hA, hΓ⟩ => .cons A Γ hA hΓ⟩
 
-/-- Abstract predicate: in environment `env` with `n` universe
-parameters, the context `Γ` is well-formed — every binder type is
-itself well-typed at some sort.
+/-! ## Part II-A: Representation Bridge to Ported `DeepMind.Lean4Lean` (`arXiv:2403.14064`)
 
-**Uninterpreted placeholder (2026-12 audit).** Being `opaque`, this Prop
-has no content in the tree; the description above is the intended reading,
-not something Lean checks.
+PhysProof's `VLevel`, `VExpr`, `VConstant`, `VDefEq`, and `VEnv` in `VExpr.lean`
+are structurally isomorphic to the ported types in
+`PhysProof.ThirdParty.DeepMind.Lean4Lean`. We translate between the two layers
+without altering `VExpr.lean`, preserving byte-level compatibility for all
+downstream consumers (`DigitalPhysicsBootstrap.lean`,
+`Lean4LeanContextErasureBoundary.lean`, and `no_injective_venv_byte_encoder`). -/
 
-We state this as an `opaque` Prop rather than inline the inductive
-definition, because the real definition references `VEnv.IsDefEq`
-which lives upstream in Lean4Lean. When Lean4Lean lands the `opaque`
-can be replaced with a `def` unfolding to `Lean4Lean.OnCtx env.toTyping n Γ`. -/
-opaque OnCtx (env : VEnv) (n : Nat) (Γ : List VExpr) : Prop
+/-- Structural translation from PhysProof `VLevel` to `DeepMind.Lean4Lean.VLevel`. -/
+def toDmLevel : VLevel → PhysProof.ThirdParty.DeepMind.Lean4Lean.VLevel
+  | .zero => .zero
+  | .succ l => .succ (toDmLevel l)
+  | .max l₁ l₂ => .max (toDmLevel l₁) (toDmLevel l₂)
+  | .imax l₁ l₂ => .imax (toDmLevel l₁) (toDmLevel l₂)
+  | .param i => .param i
 
-/-- Abstract predicate: the environment is well-formed.
+/-- Inverse translation from `DeepMind.Lean4Lean.VLevel` to PhysProof `VLevel`. -/
+def ofDmLevel : PhysProof.ThirdParty.DeepMind.Lean4Lean.VLevel → VLevel
+  | .zero => .zero
+  | .succ l => .succ (ofDmLevel l)
+  | .max l₁ l₂ => .max (ofDmLevel l₁) (ofDmLevel l₂)
+  | .imax l₁ l₂ => .imax (ofDmLevel l₁) (ofDmLevel l₂)
+  | .param i => .param i
 
-Upstream this is `Lean4Lean.VEnv.WF env`, which requires every
-declared constant to be well-typed and every `defeq` entry to
-respect typing. We carry it as an opaque Prop here.
+@[simp] theorem toDmLevel_ofDmLevel (l : PhysProof.ThirdParty.DeepMind.Lean4Lean.VLevel) :
+    toDmLevel (ofDmLevel l) = l := by
+  induction l with
+  | zero => rfl
+  | succ l ih => simp only [ofDmLevel, toDmLevel, ih]
+  | max l₁ l₂ ih₁ ih₂ => simp only [ofDmLevel, toDmLevel, ih₁, ih₂]
+  | imax l₁ l₂ ih₁ ih₂ => simp only [ofDmLevel, toDmLevel, ih₁, ih₂]
+  | param _ => rfl
 
-**Uninterpreted placeholder (2026-12 audit).** Nothing in the tree ties it
-to `Lean4Lean.VEnv.WF`; the glue axioms below hold whatever it means. -/
-opaque WFEnv (env : VEnv) : Prop
+@[simp] theorem ofDmLevel_toDmLevel (l : VLevel) :
+    ofDmLevel (toDmLevel l) = l := by
+  induction l with
+  | zero => rfl
+  | succ l ih => simp only [toDmLevel, ofDmLevel, ih]
+  | max l₁ l₂ ih₁ ih₂ => simp only [toDmLevel, ofDmLevel, ih₁, ih₂]
+  | imax l₁ l₂ ih₁ ih₂ => simp only [toDmLevel, ofDmLevel, ih₁, ih₂]
+  | param _ => rfl
 
-/-! ## Part III: The Bridging Relations
+/-- Structural translation from PhysProof `VExpr` to `DeepMind.Lean4Lean.VExpr`. -/
+def toDmExpr : VExpr → PhysProof.ThirdParty.DeepMind.Lean4Lean.VExpr
+  | .bvar i => .bvar i
+  | .sort u => .sort (toDmLevel u)
+  | .const c us => .const c (us.map toDmLevel)
+  | .app f a => .app (toDmExpr f) (toDmExpr a)
+  | .lam A e => .lam (toDmExpr A) (toDmExpr e)
+  | .forallE A B => .forallE (toDmExpr A) (toDmExpr B)
 
-The core adapter: a proposition asserting that the PhysProof axiom
-`IsDefEq env n ctx e e' α` agrees with the upstream inductive
-`env.IsDefEq n (toVExprCtx ctx) e e' α`. When Lean4Lean lands, this
-reduces to the identity (they're literally the same judgment, up to
-context conversion). Until then, it's an axiom.
+/-- Inverse translation from `DeepMind.Lean4Lean.VExpr` to PhysProof `VExpr`. -/
+def ofDmExpr : PhysProof.ThirdParty.DeepMind.Lean4Lean.VExpr → VExpr
+  | .bvar i => .bvar i
+  | .sort u => .sort (ofDmLevel u)
+  | .const c us => .const c (us.map ofDmLevel)
+  | .app f a => .app (ofDmExpr f) (ofDmExpr a)
+  | .lam A e => .lam (ofDmExpr A) (ofDmExpr e)
+  | .forallE A B => .forallE (ofDmExpr A) (ofDmExpr B)
 
-This is the **lone piece of new mathematical content** added by the
-adapter — a named proposition that a future session can point at. -/
+@[simp] theorem toDmExpr_ofDmExpr (e : PhysProof.ThirdParty.DeepMind.Lean4Lean.VExpr) :
+    toDmExpr (ofDmExpr e) = e := by
+  induction e with
+  | bvar _ => rfl
+  | sort u => simp only [ofDmExpr, toDmExpr, toDmLevel_ofDmLevel]
+  | const c us =>
+    simp only [ofDmExpr, toDmExpr, List.map_map]
+    congr 1
+    induction us with
+    | nil => rfl
+    | cons u us ih => simp only [List.map_cons, Function.comp_apply, toDmLevel_ofDmLevel, ih]
+  | app f a ihf iha => simp only [ofDmExpr, toDmExpr, ihf, iha]
+  | lam A e ihA ihe => simp only [ofDmExpr, toDmExpr, ihA, ihe]
+  | forallE A B ihA ihB => simp only [ofDmExpr, toDmExpr, ihA, ihB]
 
-/-- Abstract relation linking PhysProof's axiomatic `IsDefEq` to the
-upstream inductive judgment after context conversion.
+@[simp] theorem ofDmExpr_toDmExpr (e : VExpr) :
+    ofDmExpr (toDmExpr e) = e := by
+  induction e with
+  | bvar _ => rfl
+  | sort u => simp only [toDmExpr, ofDmExpr, ofDmLevel_toDmLevel]
+  | const c us =>
+    simp only [toDmExpr, ofDmExpr, List.map_map]
+    congr 1
+    induction us with
+    | nil => rfl
+    | cons u us ih => simp only [List.map_cons, Function.comp_apply, ofDmLevel_toDmLevel, ih]
+  | app f a ihf iha => simp only [toDmExpr, ofDmExpr, ihf, iha]
+  | lam A e ihA ihe => simp only [toDmExpr, ofDmExpr, ihA, ihe]
+  | forallE A B ihA ihB => simp only [toDmExpr, ofDmExpr, ihA, ihB]
 
-`AgreesWithLean4Lean env n ctx e e' α` asserts:
+/-- Structural translation of a constant declaration to `DeepMind.Lean4Lean.VConstant`. -/
+def toDmConst (c : VConstant) : PhysProof.ThirdParty.DeepMind.Lean4Lean.VConstant :=
+  ⟨c.uvars, toDmExpr c.type⟩
 
-> Whenever the environment and context are well-formed, PhysProof's
-> `IsDefEq env n ctx e e' α` holds if and only if Lean4Lean's
-> `env.IsDefEq n (toVExprCtx ctx) e e' α` holds.
+/-- Structural translation of a `DeepMind.Lean4Lean.VDefEq` back to PhysProof `VDefEq`. -/
+def ofDmDefEq (d : PhysProof.ThirdParty.DeepMind.Lean4Lean.VDefEq) : VDefEq :=
+  ⟨d.uvars, ofDmExpr d.lhs, ofDmExpr d.rhs, ofDmExpr d.type⟩
 
-We axiomatize the direction PhysProof needs (`IsDefEq → upstream`)
-because that's the direction used by the metatheorems (uniq, weakN,
-closedN'). The reverse direction will be automatic from the upstream
-inductive's well-formedness-preserving reasoning.
+/-- Structural translation of a PhysProof `VEnv` to `DeepMind.Lean4Lean.VEnv`. -/
+def toDmEnv (env : VEnv) : PhysProof.ThirdParty.DeepMind.Lean4Lean.VEnv where
+  constants n := (env.constants n).map (Option.map toDmConst)
+  defeqs := { d | env.defeqs (ofDmDefEq d) }
 
-**Uninterpreted placeholder (2026-12 audit).** This relation is `opaque` and
-the upstream judgment is not imported, so the quotation above is the intended
-meaning only. With `IsDefEq` itself uninterpreted (`Soundness.lean`), the glue
-axioms below are satisfiable by the empty relation and transfer no assurance
-from Lean4Lean. -/
-opaque AgreesWithLean4Lean
-    (env : VEnv) (n : Nat) (ctx : VCtx) (e e' α : VExpr) : Prop
+/-- Pointwise translation of a flat binder-type context to `DeepMind.Lean4Lean`. -/
+def toDmCtx (Γ : List VExpr) : List PhysProof.ThirdParty.DeepMind.Lean4Lean.VExpr :=
+  Γ.map toDmExpr
 
-/-! ## Part IV: Glue Axioms (Discharge Targets)
+/-- PhysProof's `VExpr.Closed` agrees identically with `DeepMind.Lean4Lean.VExpr.ClosedN`. -/
+theorem closed_iff_dm_closedN (e : VExpr) (n : Nat) :
+    e.Closed n ↔ (toDmExpr e).ClosedN n := by
+  induction e generalizing n with
+  | bvar _ => rfl
+  | sort _ => rfl
+  | const _ _ => rfl
+  | app f a ihf iha => exact and_congr (ihf n) (iha n)
+  | lam A e ihA ihe => exact and_congr (ihA n) (ihe (n + 1))
+  | forallE A B ihA ihB => exact and_congr (ihA n) (ihB (n + 1))
 
-One axiom per upstream metatheorem. Each states exactly what a
-`theorem foo := adapter.foo args` call needs. When Lean4Lean lands,
-each axiom becomes a theorem; Soundness.lean's existing axioms can
-then cite the adapter glue by name. -/
+/-- Context closedness transports forward to `DeepMind.Lean4Lean.CtxClosed`. -/
+theorem ctxClosed_to_dm {Γ : List VExpr} (h : CtxClosed Γ) :
+    PhysProof.ThirdParty.DeepMind.Lean4Lean.CtxClosed (toDmCtx Γ) := by
+  induction h with
+  | nil => exact .nil
+  | cons A Γ hA _ ih =>
+    refine .cons ih ?_
+    simp only [List.length_map]
+    exact (closed_iff_dm_closedN A Γ.length).mp hA
+
+/-- Context closedness reflects back from `DeepMind.Lean4Lean.CtxClosed`. -/
+theorem ctxClosed_of_dm {Γ : List VExpr}
+    (h : PhysProof.ThirdParty.DeepMind.Lean4Lean.CtxClosed (toDmCtx Γ)) :
+    CtxClosed Γ := by
+  induction Γ with
+  | nil => exact .nil
+  | cons A Γ ih =>
+    cases h with
+    | cons hΓ' hA =>
+      refine .cons A Γ ?_ (ih hΓ')
+      simp only [List.length_map] at hA
+      exact (closed_iff_dm_closedN A Γ.length).mpr hA
+
+/-- Right-append weakening for a closed context `Γ₁`: inserting `Δ` below all
+binders of `Γ₁` leaves every binder type in `Γ₁` unchanged because each binder
+at height `j` is closed at `j`. -/
+private theorem weakN_append_right_of_ctxClosed
+    {Γ₁ : List PhysProof.ThirdParty.DeepMind.Lean4Lean.VExpr}
+    (hΓ : PhysProof.ThirdParty.DeepMind.Lean4Lean.CtxClosed Γ₁)
+    (Δ : List PhysProof.ThirdParty.DeepMind.Lean4Lean.VExpr) :
+    PhysProof.ThirdParty.DeepMind.Lean4Lean.WeakN Δ.length Γ₁.length Γ₁ (Γ₁ ++ Δ) := by
+  induction hΓ with
+  | nil =>
+    simpa only [List.append_nil, List.length_nil, List.nil_append] using
+      PhysProof.ThirdParty.DeepMind.Lean4Lean.WeakN.append_left Δ []
+  | @cons A Γ' _ hA ih =>
+    have hsucc := PhysProof.ThirdParty.DeepMind.Lean4Lean.WeakN.succ (A := A) ih
+    rw [hA.liftN_eq Δ.length (Nat.le_refl _)] at hsucc
+    exact hsucc
+
+/-- Well-formedness of context `Γ` in environment `env` with `n` universe
+parameters: every binder type in `Γ` is itself well-typed at some sort in the
+ported `DeepMind.Lean4Lean` inductive judgment (`arXiv:2403.14064`). -/
+def OnCtx (env : VEnv) (n : Nat) (Γ : List VExpr) : Prop :=
+  (toDmEnv env).OnCtx n (toDmCtx Γ)
+
+/-- Global environment well-formedness: `toDmEnv env` is inductively ordered
+(`VEnv.Ordered` in `PhysProof.ThirdParty.DeepMind.Lean4Lean.Typing`), built
+sequentially from the empty environment by well-typed constant, block, and
+definitional equality declarations. -/
+def WFEnv (env : VEnv) : Prop :=
+  (toDmEnv env).Ordered
+
+/-- Every well-formed context in a well-formed environment is closed. -/
+theorem onCtx_ctxClosed {env : VEnv} {n : Nat} {Γ : List VExpr}
+    (hWF : WFEnv env) (hOn : OnCtx env n Γ) : CtxClosed Γ :=
+  ctxClosed_of_dm (PhysProof.ThirdParty.DeepMind.Lean4Lean.VEnv.OnCtx.ctxClosed hWF hOn)
+
+/-! ## Part III: The Concrete Typing Relation
+
+`AgreesWithLean4Lean env n ctx e e' α` is now the concrete inductive typing and
+definitional equality judgment `(toDmEnv env).IsDefEq n (toDmCtx (toVExprCtx ctx)) ...`
+ported from `arXiv:2403.14064` (`PhysProof.ThirdParty.DeepMind.Lean4Lean.Typing`). -/
+
+/-- Concrete inductive typing and definitional equality relation via the ported
+`DeepMind.Lean4Lean` (`arXiv:2403.14064`) `VEnv.IsDefEq` judgment after context
+erasure `toVExprCtx` and structural translation `toDmEnv`/`toDmExpr`. -/
+def AgreesWithLean4Lean
+    (env : VEnv) (n : Nat) (ctx : VCtx) (e e' α : VExpr) : Prop :=
+  (toDmEnv env).IsDefEq n (toDmCtx (toVExprCtx ctx)) (toDmExpr e) (toDmExpr e') (toDmExpr α)
+
+/-! ## Part IV: Discharged Metatheory Theorems & Remaining Open Conjecture
+
+Three of the four adapter targets (`closedN'_through_adapter`,
+`weakN_through_adapter`, `isType_through_adapter`) are now pure-kernel theorems
+proved from `PhysProof.ThirdParty.DeepMind.Lean4Lean.Metatheory`. Only
+`uniq_through_adapter` remains an axiom (`UniqueTypingConjecture` is kept open in
+`arXiv:2403.14064/Conjectures.lean`). -/
 
 /-- **Adapter for `IsDefEq.uniq`** — type uniqueness through the
 context conversion.
@@ -282,7 +418,8 @@ common sort.
 
 Discharge target: the upstream `Lean4Lean.Theory.Typing.Uniq.IsDefEq.uniq`
 (proved in Lean4Lean master as of 2026-04-13 — this is NOT conjectural
-anymore).
+anymore; `arXiv:2403.14064/Conjectures.lean` keeps `UniqueTypingConjecture`
+open as a `Prop` predicate).
 
 **s647 restatement.** The conclusion previously fixed the universe to
 the placeholder `VExpr.sort (.param 0)`, which does not match the
@@ -302,53 +439,84 @@ axiom uniq_through_adapter
   -- `Lean4Lean.VEnv.IsDefEq.uniq` after a compatible port and API check.
   -- REFERENCE: arXiv:2403.14064, Conjecture 2.7 (now proved upstream).
 
+/-- Minimal-hypothesis closedness lemma (without unused `OnCtx`). -/
+theorem closedN'_of_ctxClosed
+    (env : VEnv) (n : Nat) (ctx : VCtx) (e e' α : VExpr)
+    (hWF : WFEnv env) (hCl : CtxClosed (toVExprCtx ctx))
+    (ha : AgreesWithLean4Lean env n ctx e e' α) :
+    e.Closed ctx.length ∧ e'.Closed ctx.length ∧ α.Closed ctx.length := by
+  have ⟨h1, h2, h3⟩ :=
+    PhysProof.ThirdParty.DeepMind.Lean4Lean.VEnv.IsDefEq.closedN hWF (ctxClosed_to_dm hCl) ha
+  simp only [toDmCtx, List.length_map, toVExprCtx_length] at h1 h2 h3
+  exact ⟨(closed_iff_dm_closedN e ctx.length).mpr h1,
+         (closed_iff_dm_closedN e' ctx.length).mpr h2,
+         (closed_iff_dm_closedN α ctx.length).mpr h3⟩
+
 /-- **Adapter for `IsDefEq.closedN'`** — closedness through the
-context conversion.
+context conversion (proved from `DeepMind.Lean4Lean.VEnv.IsDefEq.closedN`,
+Lemma 2.1.1 of `arXiv:2403.14064`).
 
 The context-level bound `ctx.length` matches `(toVExprCtx ctx).length`
 by `toVExprCtx_length`, so the closedness claim at the PhysProof level
-corresponds directly to the upstream one. -/
-axiom closedN'_through_adapter
+corresponds directly to the ported Lean4Lean proof. -/
+theorem closedN'_through_adapter
     (env : VEnv) (n : Nat) (ctx : VCtx) (e e' α : VExpr)
-    (_hWF : WFEnv env) (_hOn : OnCtx env n (toVExprCtx ctx))
-    (_hCl : CtxClosed (toVExprCtx ctx))
-    (_ha : AgreesWithLean4Lean env n ctx e e' α) :
-    e.Closed ctx.length ∧ e'.Closed ctx.length ∧ α.Closed ctx.length
-  -- DISCHARGE: replace with `theorem` delegating to
-  -- `Lean4Lean.VEnv.IsDefEq.closedN` after a compatible port and API check.
-  -- REFERENCE: arXiv:2403.14064, Lemma 2.1.1.
+    (hWF : WFEnv env) (_hOn : OnCtx env n (toVExprCtx ctx))
+    (hCl : CtxClosed (toVExprCtx ctx))
+    (ha : AgreesWithLean4Lean env n ctx e e' α) :
+    e.Closed ctx.length ∧ e'.Closed ctx.length ∧ α.Closed ctx.length :=
+  closedN'_of_ctxClosed env n ctx e e' α hWF hCl ha
+
+/-- Minimal-hypothesis right-append weakening lemma (without unused `OnCtx`). -/
+theorem weakN_of_ctxClosed
+    (env : VEnv) (n : Nat) (ctx ctx' : VCtx) (e e' α : VExpr)
+    (hWF : WFEnv env) (hCl : CtxClosed (toVExprCtx ctx))
+    (ha : AgreesWithLean4Lean env n ctx e e' α) :
+    AgreesWithLean4Lean env n (ctx ++ ctx') e e' α := by
+  have hΓ := ctxClosed_to_dm hCl
+  have ⟨he, he', hα⟩ :=
+    PhysProof.ThirdParty.DeepMind.Lean4Lean.VEnv.IsDefEq.closedN hWF hΓ ha
+  have hW := weakN_append_right_of_ctxClosed hΓ (toDmCtx (toVExprCtx ctx'))
+  have hw := PhysProof.ThirdParty.DeepMind.Lean4Lean.VEnv.IsDefEq.weakN hWF hW ha
+  rw [he.liftN_eq _ (Nat.le_refl _), he'.liftN_eq _ (Nat.le_refl _),
+      hα.liftN_eq _ (Nat.le_refl _)] at hw
+  simpa only [AgreesWithLean4Lean, toVExprCtx_append, toDmCtx, List.map_append] using hw
 
 /-- **Adapter for `IsDefEq.weakN`** — weakening through the context
-conversion.
+conversion (proved from `DeepMind.Lean4Lean.VEnv.IsDefEq.weakN`,
+Lemma 2.1.2 of `arXiv:2403.14064`).
 
-PhysProof uses `ctx ++ ctx'`. Lean4Lean uses a `Ctx.LiftN n k Γ Γ'`
-relation, but the simple concatenation case (inserting at the end) is
-a direct corollary. -/
-axiom weakN_through_adapter
+PhysProof appends on the right (`ctx ++ ctx'`); for a closed prefix context
+`ctx`, `weakN_append_right_of_ctxClosed` constructs the exact `WeakN` witness
+and `ClosedN.liftN_eq` discharges all index shifts cleanly. -/
+theorem weakN_through_adapter
     (env : VEnv) (n : Nat) (ctx ctx' : VCtx) (e e' α : VExpr)
-    (_hWF : WFEnv env) (_hOn : OnCtx env n (toVExprCtx ctx))
-    (_hCl : CtxClosed (toVExprCtx ctx))
+    (hWF : WFEnv env) (_hOn : OnCtx env n (toVExprCtx ctx))
+    (hCl : CtxClosed (toVExprCtx ctx))
     (_hOn' : OnCtx env n (toVExprCtx (ctx ++ ctx')))
-    (_ha : AgreesWithLean4Lean env n ctx e e' α) :
-    AgreesWithLean4Lean env n (ctx ++ ctx') e e' α
-  -- DISCHARGE: replace with `theorem` delegating to
-  -- `Lean4Lean.VEnv.IsDefEq.weakN` after a compatible port and API check.
-  -- REFERENCE: arXiv:2403.14064, Lemma 2.1.2.
+    (ha : AgreesWithLean4Lean env n ctx e e' α) :
+    AgreesWithLean4Lean env n (ctx ++ ctx') e e' α :=
+  weakN_of_ctxClosed env n ctx ctx' e e' α hWF hCl ha
 
 /-- **Adapter for `IsDefEq.isType`** — the type of a well-typed
-expression is itself well-typed.
+expression is itself well-typed (proved from `DeepMind.Lean4Lean.VEnv.IsDefEq.isType`,
+Theorem 2.5 of `arXiv:2403.14064`).
 
-Same shape as upstream; the `toVExprCtx` conversion is pushed through
-to the sort conclusion. -/
-axiom isType_through_adapter
+Bug fix: the legacy stub conclusion erroneously wrote
+`AgreesWithLean4Lean env n ctx α (VExpr.sort u) (VExpr.sort u)` (`α ≡ Sort u : Sort u`,
+false in CIC); corrected to `AgreesWithLean4Lean env n ctx α α (VExpr.sort u)`
+(`HasType env n ctx α (Sort u)`), matching `Soundness.lean` and Theorem 2.5. -/
+theorem isType_through_adapter
     (env : VEnv) (n : Nat) (ctx : VCtx) (e α : VExpr)
-    (_hWF : WFEnv env) (_hOn : OnCtx env n (toVExprCtx ctx))
+    (hWF : WFEnv env) (hOn : OnCtx env n (toVExprCtx ctx))
     (_hCl : CtxClosed (toVExprCtx ctx))
-    (_ha : AgreesWithLean4Lean env n ctx e e α) :
-    ∃ u : VLevel, AgreesWithLean4Lean env n ctx α (VExpr.sort u) (VExpr.sort u)
-  -- DISCHARGE: replace with `theorem` delegating to
-  -- `Lean4Lean.VEnv.IsDefEq.isType` after a compatible port and API check.
-  -- REFERENCE: arXiv:2403.14064, Theorem 2.5.
+    (ha : AgreesWithLean4Lean env n ctx e e α) :
+    ∃ u : VLevel, AgreesWithLean4Lean env n ctx α α (VExpr.sort u) := by
+  rcases (PhysProof.ThirdParty.DeepMind.Lean4Lean.VEnv.isType_iff).mp
+      (PhysProof.ThirdParty.DeepMind.Lean4Lean.VEnv.IsDefEq.isType hWF hOn ha) with ⟨u, hu⟩
+  refine ⟨ofDmLevel u, ?_⟩
+  simpa only [AgreesWithLean4Lean, toDmExpr, toDmLevel_ofDmLevel] using
+    (PhysProof.ThirdParty.DeepMind.Lean4Lean.VEnv.hasType_iff).mp hu
 
 /-! ## Part V: Sanity #checks
 
@@ -371,5 +539,9 @@ example (t : VExpr) :
     toVExprCtx [VLocalDecl.vlam t] = [t] := rfl
 example (t v : VExpr) :
     toVExprCtx [VLocalDecl.vlet t v] = [t] := rfl
+
+assert_pure_kernel PhysProof.Metatheory.Lean4LeanAdapter.closedN'_through_adapter
+assert_pure_kernel PhysProof.Metatheory.Lean4LeanAdapter.weakN_through_adapter
+assert_pure_kernel PhysProof.Metatheory.Lean4LeanAdapter.isType_through_adapter
 
 end PhysProof.Metatheory.Lean4LeanAdapter
