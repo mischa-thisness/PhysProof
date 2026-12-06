@@ -20,6 +20,9 @@ Released under the Apache 2.0 license.
 -/
 
 import PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannEntropy
+import PhysProof.ThirdParty.DeepMind.QuantumRecurrence.StateRecurrence
+import PhysProof.ThirdParty.DeepMind.QuantumRecurrence.UnitaryRecurrence
+import PhysProof.ThirdParty.DeepMind.QuantumRecurrence.RandomHamiltonianLowerBound
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Int.Interval
@@ -491,8 +494,8 @@ theorem exact_return_without_commensurable :
     · exact ⟨1, by simp⟩
     · simp at hk
   · rintro ⟨ω, hc⟩
-    exact no_period_of_irrational ![(1 : ℂ), 1] ![1, Real.sqrt 2] 0 1 (by simp) (by simp)
-      (by simp) (by simpa using irrational_sqrt_two) (period_pos hc.1).ne'
+    exact (no_period_of_irrational ![(1 : ℂ), 1] ![1, Real.sqrt 2] 0 1 (by simp) (by simp)
+      (by simp) (by simpa using irrational_sqrt_two)).1 (period ω) (period_pos hc.1).ne'
       (by rw [psi_period_eq_initial _ hc, psi_zero])
 
 /-- An irrational ratio `E_k / E_j` forces `E_j ≠ 0`: in Lean `x / 0 = 0`, which is rational.
@@ -512,8 +515,8 @@ theorem recurrence_without_period (α : Fin D → ℂ) (E : Fin D → ℝ) (j k 
     (∀ ε > 0, ∀ T₀ : ℝ, ∃ t ≥ T₀, ‖psi α E t - psi α E 0‖ < ε) ∧
       ∀ T : ℝ, T ≠ 0 → psi α E T ≠ psi α E 0 :=
   ⟨fun _ hε T₀ => psi_recurrence α E hε T₀,
-    fun _ hT hper => no_period_of_irrational α E j k hj hk
-      (ne_zero_of_irrational_ratio hirr) hirr hT hper⟩
+    fun T hT hper => (no_period_of_irrational α E j k hj hk
+      (ne_zero_of_irrational_ratio hirr) hirr).1 T hT hper⟩
 
 /-- Under the hypotheses of `recurrence_without_period`, every nonzero time has a strictly
     positive distance from the initial state. With `psi_recurrence`: on any window `t ≥ T₀`
@@ -522,8 +525,8 @@ theorem recurrence_distance_pos_of_irrational (α : Fin D → ℂ) (E : Fin D �
     (hj : α j ≠ 0) (hk : α k ≠ 0) (hirr : Irrational (E k / E j))
     {t : ℝ} (ht : t ≠ 0) : 0 < ‖psi α E t - psi α E 0‖ :=
   norm_pos_iff.mpr (sub_ne_zero.mpr
-    (fun hper => no_period_of_irrational α E j k hj hk (ne_zero_of_irrational_ratio hirr)
-      hirr ht hper))
+    (fun hper => (no_period_of_irrational α E j k hj hk (ne_zero_of_irrational_ratio hirr)
+      hirr).1 t ht hper))
 
 /-- **Control: `ε > 0` is load-bearing.** The `ε = 0` version of `psi_recurrence`, exact
     return at arbitrarily late times (written `‖·‖ ≤ 0`, since `‖·‖ < 0` is false for a
@@ -622,6 +625,75 @@ example (α : Fin D → ℂ) (E : Fin D → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ t, ‖psi α E t - psi α E 0‖ < ε :=
   ⟨0, by simpa using hε⟩
 
+/-! ## Quantitative State Recurrence & Exponential Random-Hamiltonian Lower Bounds (`arXiv:2601.10409`)
+
+Ported from Kotowski–Oszmaniec (`arXiv:2601.10409v3`, Google DeepMind `formal-papers-2026`):
+tight upper bounds on state recurrence times in terms of exit times and torus packing numbers,
+and high-probability exponential lower bounds `((1 / 300) * (1 / ε)) ^ (d - 2) < t_rec(ε)` for
+uniform-superposition states under random Hamiltonians. -/
+
+/-- **Tight quantum state recurrence upper bound** (`arXiv:2601.10409`, Theorem 1):
+    for any `d`-dimensional Hermitian Hamiltonian `H`, initial pure state `ψ₀`, and `ε > 0`,
+    `t_rec(ε) ≤ t_exit(ε) · (2π/ε + 1)^(d - 1)`. -/
+theorem tight_state_recurrence_upper_bound {d : ℕ}
+    (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian)
+    (ψ₀ : PhysProof.ThirdParty.DeepMind.QuantumRecurrence.PureState d)
+    {ε : ℝ} (hε : 0 < ε) :
+    PhysProof.ThirdParty.DeepMind.QuantumRecurrence.recTime
+        (fun t => PhysProof.ThirdParty.DeepMind.QuantumRecurrence.evolvePureState H hH t ψ₀)
+        ψ₀ ε ≤
+      PhysProof.ThirdParty.DeepMind.QuantumRecurrence.exitTime
+        (fun t => PhysProof.ThirdParty.DeepMind.QuantumRecurrence.evolvePureState H hH t ψ₀)
+        ψ₀ ε * (2 * Real.pi / ε + 1) ^ (d - 1) :=
+  PhysProof.ThirdParty.DeepMind.QuantumRecurrence.state_recTime_le H hH ψ₀ hε
+
+/-- **Diamond-norm unitary recurrence upper bound** (`arXiv:2601.10409`):
+    for a diagonal Hamiltonian spectrum `lam : Fin d → ℝ` with spectral gap
+    `lam k_min < lam k_max` and tolerance `0 < ε ≤ 2`, the unitary-channel recurrence time
+    satisfies `t_rec(ε) < (π · ε / (lam k_max - lam k_min)) · (4π/ε + 1)^(d - 1)`. -/
+theorem tight_unitary_recurrence_upper_bound {d : ℕ}
+    (lam : Fin d → ℝ) {k_min k_max : Fin d}
+    (hgap : lam k_min < lam k_max) {ε : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 2) :
+    PhysProof.ThirdParty.DeepMind.QuantumRecurrence.recTime
+        (fun t => PhysProof.ThirdParty.DeepMind.QuantumRecurrence.diagonalChannelFlow lam t
+          (PhysProof.ThirdParty.DeepMind.QuantumRecurrence.idQuantumChannel d))
+        (PhysProof.ThirdParty.DeepMind.QuantumRecurrence.idQuantumChannel d) ε <
+      (Real.pi * ε / (lam k_max - lam k_min)) * (4 * Real.pi / ε + 1) ^ (d - 1) :=
+  PhysProof.ThirdParty.DeepMind.QuantumRecurrence.unitary_recTime_lt_of_eigenvalue_gap
+    lam hgap hε hε2
+
+/-- **Exponential recurrence-time lower bound for random Hamiltonians** (`arXiv:2601.10409`):
+    for i.i.d. uniform eigenvalues `lam` in dimension `d ≥ 1` and `0 < ε < 1/300`, with
+    probability at least `1 - (3/4)^d - 5 exp(-d/400)` the uniform-superposition recurrence
+    time obeys `((1/300) · (1/ε))^(d - 2) < t_rec(ε)` and `t_exit(ε) < 6 ε`. -/
+theorem random_hamiltonian_exponential_recurrence_lower_bound {d : ℕ} (hd : 1 ≤ d)
+    {Ω : Type*} [MeasurableSpace Ω]
+    {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
+    (h : PhysProof.ThirdParty.DeepMind.QuantumRecurrence.IsUniformEigenvalues P lam)
+    {ε : ℝ} (hε0 : 0 < ε) (hε_hi : ε < 1 / 300) :
+    1 - (3 / 4 : ℝ) ^ d - 5 * Real.exp (-(d : ℝ) / 400) ≤
+      P.real {ω : Ω |
+        (1 / 300 * (1 / ε)) ^ (d - 2) <
+          PhysProof.ThirdParty.DeepMind.QuantumRecurrence.recTime
+            (fun t => PhysProof.ThirdParty.DeepMind.QuantumRecurrence.eigenEvolvePureState
+              (lam ω) t (PhysProof.ThirdParty.DeepMind.QuantumRecurrence.uniformSuperpositionPureState hd))
+            (PhysProof.ThirdParty.DeepMind.QuantumRecurrence.uniformSuperpositionPureState hd) ε ∧
+        PhysProof.ThirdParty.DeepMind.QuantumRecurrence.exitTime
+            (fun t => PhysProof.ThirdParty.DeepMind.QuantumRecurrence.eigenEvolvePureState
+              (lam ω) t (PhysProof.ThirdParty.DeepMind.QuantumRecurrence.uniformSuperpositionPureState hd))
+            (PhysProof.ThirdParty.DeepMind.QuantumRecurrence.uniformSuperpositionPureState hd) ε < 6 * ε ∧
+        (1 / 6) *
+          PhysProof.ThirdParty.DeepMind.QuantumRecurrence.exitTime
+            (fun t => PhysProof.ThirdParty.DeepMind.QuantumRecurrence.eigenEvolvePureState
+              (lam ω) t (PhysProof.ThirdParty.DeepMind.QuantumRecurrence.uniformSuperpositionPureState hd))
+            (PhysProof.ThirdParty.DeepMind.QuantumRecurrence.uniformSuperpositionPureState hd) ε *
+          (1 / 300 * (1 / ε)) ^ (d - 1) <
+          PhysProof.ThirdParty.DeepMind.QuantumRecurrence.recTime
+            (fun t => PhysProof.ThirdParty.DeepMind.QuantumRecurrence.eigenEvolvePureState
+              (lam ω) t (PhysProof.ThirdParty.DeepMind.QuantumRecurrence.uniformSuperpositionPureState hd))
+            (PhysProof.ThirdParty.DeepMind.QuantumRecurrence.uniformSuperpositionPureState hd) ε} :=
+  PhysProof.ThirdParty.DeepMind.QuantumRecurrence.thm_lower_bound_random hd h hε0 hε_hi
+
 end CyclicUniverse
 end PhysProof
 
@@ -681,5 +753,11 @@ assert_pure_kernel CyclicUniverse.ne_zero_of_irrational_ratio
 assert_pure_kernel CyclicUniverse.recurrence_without_period
 assert_pure_kernel CyclicUniverse.recurrence_distance_pos_of_irrational
 assert_pure_kernel CyclicUniverse.psi_recurrence_eps_zero_false
+assert_no_sorry CyclicUniverse.tight_state_recurrence_upper_bound
+assert_no_sorry CyclicUniverse.tight_unitary_recurrence_upper_bound
+assert_no_sorry CyclicUniverse.random_hamiltonian_exponential_recurrence_lower_bound
+assert_pure_kernel CyclicUniverse.tight_state_recurrence_upper_bound
+assert_pure_kernel CyclicUniverse.tight_unitary_recurrence_upper_bound
+assert_pure_kernel CyclicUniverse.random_hamiltonian_exponential_recurrence_lower_bound
 end PhysProof
 -- ============================================================

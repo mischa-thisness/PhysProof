@@ -262,7 +262,7 @@ theorem pa_periodic (C : Coarsegraining D m) (α : Fin D → ℂ) {E : Fin D →
     (h : Commensurable E ω) (a : Fin m) (t : ℝ) :
     pa C α E a (t + period ω) = pa C α E a t := by
   unfold pa
-  rw [psi_periodic α h t]
+  rw [psi_periodic_eq α h t]
 
 /-- **The quantum Boltzmann entropy excursion repeats exactly** with period `T_* = 2π/ω`
     (paper Fig. 1): `S_QB(t + T_*) = S_QB(t)`. This is the central cosmological statement —

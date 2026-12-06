@@ -178,6 +178,9 @@ import PhysProof.Analysis.UnboundedOperator.DiagonalRepresents
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Analysis.UnboundedOperator.ClampedIntegral
 import PhysProof.Util.AssertPureKernel
+import PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.Dilation
+import PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.Deficiency
+import PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.MissingEigenstates
 
 noncomputable section
 
@@ -1133,6 +1136,87 @@ theorem connesTraceFormula : ConnesTraceFormulaHolds :=
   -- REFERENCE: Connes, Selecta Math. 5 (1999) 29-106
 
 -- ============================================================
+-- REAL H = xp DILATION OPERATOR & BBM NO-GO (arXiv:2607.19067)
+-- ============================================================
+
+section RealBerryKeatingDilation
+
+/-!
+### Real `H = xp` Dilation Operator on `L²(0, ∞)` and Bender–Brody–Müller No-Go
+
+Ported from Kejun Liu, *"Metric completion of the Bender--Brody--Müller Hamiltonian: dilation
+spectrum and missing eigenstates"*, `arXiv:2607.19067` (Google DeepMind `formal-papers-2026`).
+
+**Relation to `PhysProof.UnboundedOperator`:** The ported dilation operator `dilationClosure`
+lives as a densely defined closed self-adjoint `LinearPMap` on `HalfLineL2 = L²((0, ∞), dx)`
+(unitarily equivalent via `mellinUnitary` to multiplication by `2τ` on `L²(ℝ)`, with
+projection-valued spectral measure `realSpectralPVM_dilationClosure`), matching the unbounded
+self-adjoint operator paradigm of `PhysProof.UnboundedOperator` on an honest physical half-line
+Hilbert space rather than an abstract diagonal sequence model.
+
+**Epistemic scope:** None of the theorems below resolves the open Berry–Keating Conjecture or
+the Riemann Hypothesis (`riemann_hypothesis_axiom`, `MontgomeryPairCorrelationHolds`, and
+`ConnesTraceFormulaHolds` remain completely untouched). Rather, they rigorously establish the
+genuine spectral theory of the real `H = xp` dilation generator and rule out the Bender–Brody–Müller
+metric-completion eigenstate program across all self-adjoint extensions.
+-/
+
+/-- **Real `H = xp` dilation generator on `L²(0, ∞)` is essentially self-adjoint**
+(`arXiv:2607.19067`). On the smooth compactly supported core `C_c^∞(0, ∞) ⊂ L²(ℝ₊)`, the
+symmetric dilation operator `D = -i(2x ∂_x + 1)` is essentially self-adjoint with trivial
+deficiency subspaces `(⊥, ⊥)`, and its closure `dilationClosure` is self-adjoint on `HalfLineL2`. -/
+theorem berryKeating_dilation_essentiallySelfAdjoint :
+    PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.dilationCore.IsEssentiallySelfAdjoint ∧
+    PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.dilationCore.deficiencyPlus = ⊥ ∧
+    PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.dilationCore.deficiencyMinus = ⊥ ∧
+    _root_.IsSelfAdjoint PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.dilationClosure :=
+  ⟨PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.isEssentiallySelfAdjoint_dilationCore,
+   PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.deficiencyPlus_dilationCore,
+   PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.deficiencyMinus_dilationCore,
+   PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.isSelfAdjoint_dilationClosure⟩
+
+/-- **Mellin unitary diagonalization of `H = xp`** (`arXiv:2607.19067`). The unitary Mellin
+transform `mellinUnitary : L²(ℝ₊) ≃ₗᵢ[ℂ] L²(ℝ)` conjugates `dilationCore` (and identifies its
+self-adjoint closure `dilationClosure`) with the real multiplication operator `2τ` on `L²(ℝ)`. -/
+theorem berryKeating_dilation_mellin_unitary :
+    PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.dilationCore ≤
+      LinearPMap.unitaryConj
+        PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.mellinUnitary.symm
+        PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.twoTauMulOp ∧
+    PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.dilationClosure =
+      LinearPMap.unitaryConj
+        PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.mellinUnitary.symm
+        PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.twoTauMulOp :=
+  ⟨PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.dilationCore_le_unitaryConj_twoTauMulOp,
+   PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.dilationClosure_eq_unitaryConj_twoTauMulOp⟩
+
+/-- **Bender–Brody–Müller quantization no-go theorem** (`arXiv:2607.19067`). In the BBM metric
+completion `BbmCompletion`, the symmetric core operator `formalBbmCoreOp` has infinite deficiency
+indices `(≥ ℵ₀, ≥ ℵ₀)` (admitting infinitely many distinct self-adjoint realizations), and NO
+self-adjoint realization `H ∈ selfAdjointBbmRealizations` carries a completed eigenstate
+representing the formal critical-line eigenfunction `ψ_z` (`Re z = 1/2`). -/
+theorem benderBrodyMuller_noGo :
+    (Cardinal.aleph0 ≤
+        PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.formalBbmCoreOp.deficiencyIndexPlus ∧
+      Cardinal.aleph0 ≤
+        PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.formalBbmCoreOp.deficiencyIndexMinus) ∧
+    (∀ (H : PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.selfAdjointBbmRealizations)
+        {z : ℂ}, z.re = 1 / 2 →
+      ¬ ∃ Ψ : H.1.domain,
+        PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.DefinesCompletedState
+          (PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.bbmEigenfunction z)
+          (Ψ : PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.BbmCompletion) ∧
+        H.1 Ψ =
+          PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.bbmEigenvalue z •
+            (Ψ : PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.BbmCompletion)) :=
+  ⟨PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.aleph0_le_deficiencyIndices_formalBbmCoreOp,
+   fun H _ hz =>
+     PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.no_selfAdjointBbmRealization_has_bbmEigenstate
+       H hz⟩
+
+end RealBerryKeatingDilation
+
+-- ============================================================
 -- INLINE VALIDATION
 -- ============================================================
 
@@ -1231,6 +1315,13 @@ assert_pure_kernel re_pos_and_re_lt_one_of_riemannZeta_eq_zero
 assert_pure_kernel forall_nontrivialZetaZero_re_eq_half_iff_riemannHypothesis
 assert_pure_kernel berryKeatingOperatorExistenceProperty_iff_forall_re_eq_half
 assert_pure_kernel berryKeatingOperatorExistenceProperty_iff_riemannHypothesis
+assert_pure_kernel berryKeating_dilation_essentiallySelfAdjoint
+assert_pure_kernel berryKeating_dilation_mellin_unitary
+assert_pure_kernel benderBrodyMuller_noGo
+
+#print axioms berryKeating_dilation_essentiallySelfAdjoint
+#print axioms berryKeating_dilation_mellin_unitary
+#print axioms benderBrodyMuller_noGo
 
 end PhysProof.RiemannHypothesis
 
@@ -1265,5 +1356,8 @@ assert_no_sorry BerryKeatingOperatorExistenceProperty.nonempty_operator
 assert_no_sorry BerryKeatingOperatorExistenceProperty.spectralBridge_apply
 assert_no_sorry BerryKeatingOperatorExistenceProperty.toExistential
 assert_no_sorry BerryKeatingOperatorExistenceProperty.toNonemptyExistential
+assert_no_sorry berryKeating_dilation_essentiallySelfAdjoint
+assert_no_sorry berryKeating_dilation_mellin_unitary
+assert_no_sorry benderBrodyMuller_noGo
 end PhysProof.RiemannHypothesis
 -- ============================================================

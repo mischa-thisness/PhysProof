@@ -125,7 +125,7 @@ theorem quantum_cyclic_universe_periodic_and_BB_safe
     (0 < period ω) ∧
     ((10 : ℝ) ^ 10 < Real.exp ((10 : ℝ) ^ 66)) := by
   have hω := hcomm.1
-  exact ⟨fun t => psi_periodic α hcomm t,
+  exact ⟨fun t => psi_periodic_eq α hcomm t,
          fun t => SQB_periodic C α hcomm t,
          period_pos hω,
          bb_window_nonempty⟩
