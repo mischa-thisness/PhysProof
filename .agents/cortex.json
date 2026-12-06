@@ -1,0 +1,17 @@
+{
+  "workspace_name": "physproof",
+  "isolate_worktrees": true,
+  "ws_memories_cap": 6,
+  "ws_artifacts_cap": 2,
+  "signal_keywords": [
+    "lean4",
+    "mathlib",
+    "sorry",
+    "lake",
+    "axiom",
+    "linter",
+    "rootgates",
+    "nanoda",
+    "formalization"
+  ]
+}
