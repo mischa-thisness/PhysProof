@@ -202,8 +202,12 @@ def internalLinkTrace (ν : Fin 4) (U : ConfigSpace 2 (Edge 4 4)) : ℝ :=
 
 theorem continuous_internalLinkTrace (ν : Fin 4) : Continuous (internalLinkTrace ν) := by
   unfold internalLinkTrace normalizedTrace
-  exact continuous_const.mul (Complex.continuous_re.comp
-    ((continuous_subtype_val.comp (continuous_apply (shift (0 : Site 4 4) ν, ν))).matrix_trace))
+  have h1 : Continuous (fun U : ConfigSpace 2 (Edge 4 4) => U (shift (0 : Site 4 4) ν, ν)) :=
+    continuous_apply (shift (0 : Site 4 4) ν, ν)
+  have h2 : Continuous (fun U : ConfigSpace 2 (Edge 4 4) =>
+      (U (shift (0 : Site 4 4) ν, ν) : Matrix (Fin 2) (Fin 2) ℂ).trace) :=
+    (continuous_subtype_val.comp h1).matrix_trace
+  exact continuous_const.mul (Complex.continuous_re.comp h2)
 
 theorem internalLinkTrace_dependsOn (ν : Fin 4) :
     DependsOn (internalLinkTrace ν) {e | Internal ν e} := by

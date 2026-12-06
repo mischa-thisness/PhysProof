@@ -116,10 +116,14 @@ theorem classicalAmplitude_moment_integrable (m : ℝ) (hm : 0 < m)
   apply (integrable_map_measure
     ((continuous_norm.pow n).mul (continuous_classicalAmplitude h).norm).aestronglyMeasurable
     (continuous_classicalShell m hm).aemeasurable).2
-  change Integrable (fun p => ‖classicalShell m hm p‖ ^ n * ‖g p‖) _
-  simpa only [norm_classicalShell,
-    SchwartzMap.smulLeftCLM_apply_apply hg, norm_smul, norm_pow, Complex.norm_real,
-    Real.norm_eq_abs, abs_of_pos (onShellEnergy_pos m hm _)] using hi
+  refine hi.congr (Filter.Eventually.of_forall fun p => ?_)
+  dsimp only [Function.comp_apply, Pi.mul_apply, Pi.pow_apply]
+  rw [norm_classicalShell]
+  simp only [classicalAmplitude, classicalShell, g,
+    SchwartzMap.compCLMOfContinuousLinearEquiv_apply,
+    LinearIsometryEquiv.coe_toContinuousLinearEquiv, LinearIsometryEquiv.coe_neg,
+    Function.comp_apply, SchwartzMap.smulLeftCLM_apply_apply hg, norm_smul, norm_pow,
+    Complex.norm_real, Real.norm_eq_abs, abs_of_pos (onShellEnergy_pos m hm p)]
 
 /-- The zero moment proves actual integrability of the amplitude. -/
 theorem classicalAmplitude_integrable (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) :

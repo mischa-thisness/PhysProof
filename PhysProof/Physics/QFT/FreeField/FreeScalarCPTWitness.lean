@@ -89,6 +89,7 @@ theorem imaginary_vacuum_control (m : ℝ) (hm : 0 < m) :
         Complex.I • vacuum (OneParticleSpace m hm) :=
   FockAntiunitary.massShell_imaginary_vacuum_control m hm
 
+set_option cleanup.letToHave false in
 /-- A nonzero compact-bump Fock vector has a continuous orbit moved by the
 explicit boost, and this actual CPT operator commutes with that boost on it. -/
 theorem moved_boost_control :

@@ -71,10 +71,7 @@ theorem covariance_heatBath_eq_variance (P : Finset (Fin 4 → E × Bool)) (B : 
   have hK2 := memLp_two_of_bound P β (measurable_heatBath P B β hF)
     (abs_heatBath_le P B β hbound)
   rw [covariance_eq_sub hF2 hK2, variance_eq_sub hK2]
-  change (∫ U, F U * heatBath P B β F U ∂wilsonGibbs P β) -
-    (∫ U, F U ∂wilsonGibbs P β) * (∫ U, heatBath P B β F U ∂wilsonGibbs P β) =
-      (∫ U, (heatBath P B β F U) ^ 2 ∂wilsonGibbs P β) -
-        (∫ U, heatBath P B β F U ∂wilsonGibbs P β) ^ 2
+  simp only [Pi.mul_apply, Pi.pow_apply]
   rw [integral_mul_heatBath_eq_sq P B β hF hM hbound,
     stationary P B β hF hM hbound, pow_two]
 

@@ -108,15 +108,21 @@ theorem causalCompletion_subset_causalComplement {O₁ O₂ : Set MinkowskiSpace
 /-- A Poincare transformation carries the completion into the completion of the image. -/
 theorem region_completion_subset (g : PoincareCover) (O : Set MinkowskiSpace) :
     poincareActOnRegion g (causalCompletion O) ⊆ causalCompletion (poincareActOnRegion g O) := by
-  rw [region_eq_image]
+  rw [region_eq_image, region_eq_image]
   rintro _ ⟨y, hy, rfl⟩ z hz
-  have hw : pointAction g⁻¹ z ∈ causalComplement O := by
+  have hinv : pointAction g (pointAction g⁻¹ z) = z :=
+    HKCollarClustering.pointAction_inv_cancel g z
+  generalize pointAction g⁻¹ z = w at hinv
+  have hw : w ∈ causalComplement O := by
     intro x hx
-    have hzx := hz (pointAction g x) ⟨x, hx, rfl⟩
-    rw [← pointAction_square g, HKCollarClustering.pointAction_inv_cancel]
+    have hzx : lorentzInner (z - pointAction g x) (z - pointAction g x) > 0 :=
+      hz (pointAction g x) ⟨x, hx, rfl⟩
+    change lorentzInner (w - x) (w - x) > 0
+    rw [← pointAction_square g w x, hinv]
     exact hzx
-  have hyw := hy _ hw
-  rw [← pointAction_square g, HKCollarClustering.pointAction_inv_cancel] at hyw
+  have hyw : lorentzInner (y - w) (y - w) > 0 := hy w hw
+  change lorentzInner (pointAction g y - z) (pointAction g y - z) > 0
+  rw [← pointAction_square g y w, hinv] at hyw
   exact hyw
 
 /-- The causally completed net of a theory. -/

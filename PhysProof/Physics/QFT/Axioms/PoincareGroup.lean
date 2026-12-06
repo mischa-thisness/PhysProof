@@ -838,32 +838,31 @@ instance : Group PoincareCover where
   mul := fun ⟨a, A⟩ ⟨b, B⟩ =>
     ⟨a + lorentzAction (sl2c_to_lorentz A) b, A * B⟩
   mul_assoc := fun ⟨a, A⟩ ⟨b, B⟩ ⟨c, C⟩ => by
-    change (⟨a + lorentzAction (sl2c_to_lorentz A) b +
-           lorentzAction (sl2c_to_lorentz (A * B)) c, A * B * C⟩ : PoincareCover) =
-         ⟨a + lorentzAction (sl2c_to_lorentz A) (b + lorentzAction (sl2c_to_lorentz B) c),
-          A * (B * C)⟩
-    congr 1
-    · simp only [lorentzAction, map_mul, RestrictedLorentzGroup.mul_val,
-                  mulVec_add, ← mulVec_mulVec, add_assoc]
+    apply Prod.ext
+    · change a + lorentzAction (sl2c_to_lorentz A) b +
+             lorentzAction (sl2c_to_lorentz (A * B)) c =
+           a + lorentzAction (sl2c_to_lorentz A) (b + lorentzAction (sl2c_to_lorentz B) c)
+      simp only [lorentzAction, map_mul, RestrictedLorentzGroup.mul_val,
+                    mulVec_add, ← mulVec_mulVec, add_assoc]
     · exact mul_assoc A B C
   one := ⟨0, 1⟩
   one_mul := fun ⟨a, A⟩ => by
-    change (⟨0 + lorentzAction (sl2c_to_lorentz 1) a, 1 * A⟩ : PoincareCover) = ⟨a, A⟩
-    congr 1
-    · simp [lorentzAction, map_one, RestrictedLorentzGroup.one_val, one_mulVec]
+    apply Prod.ext
+    · change 0 + lorentzAction (sl2c_to_lorentz 1) a = a
+      simp [lorentzAction, map_one, RestrictedLorentzGroup.one_val, one_mulVec]
     · exact one_mul A
   mul_one := fun ⟨a, A⟩ => by
-    change (⟨a + lorentzAction (sl2c_to_lorentz A) 0, A * 1⟩ : PoincareCover) = ⟨a, A⟩
-    congr 1
-    · simp [lorentzAction, mulVec_zero]
+    apply Prod.ext
+    · change a + lorentzAction (sl2c_to_lorentz A) 0 = a
+      simp [lorentzAction, mulVec_zero]
     · exact mul_one A
   inv := fun ⟨a, A⟩ =>
     ⟨-lorentzAction (sl2c_to_lorentz A⁻¹) a, A⁻¹⟩
   inv_mul_cancel := fun ⟨a, A⟩ => by
-    change (⟨-lorentzAction (sl2c_to_lorentz A⁻¹) a +
-           lorentzAction (sl2c_to_lorentz A⁻¹) a, A⁻¹ * A⟩ : PoincareCover) = ⟨0, 1⟩
-    congr 1
-    · simp
+    apply Prod.ext
+    · change -lorentzAction (sl2c_to_lorentz A⁻¹) a +
+             lorentzAction (sl2c_to_lorentz A⁻¹) a = 0
+      simp
     · exact inv_mul_cancel A
 
 /-- A strongly continuous unitary representation of the Poincare cover

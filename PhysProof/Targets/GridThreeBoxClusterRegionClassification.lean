@@ -142,7 +142,9 @@ theorem threeBoxCluster_reducedDensity_ne_iff (A : Finset (Vertex 3)) :
       have hH : (0, 1) ∉ A := fun h => hn (Or.inl h)
       have hK : (0, 0) ∉ A := fun h => hn (Or.inr h)
       simp only [Finset.mem_compl, Finset.mem_insert, Finset.mem_singleton]
-      rintro (rfl | rfl) <;> contradiction
+      rintro (rfl | rfl)
+      · exact hH hv
+      · exact hK hv
     exact hne (reducedDensity_eq_of_subset _ _ hsub seven_reducedDensity_eq)
   · rintro ⟨hF, hG, hH | hK⟩ hred
     · have hsub : triple (0, 1) ⊆ A := by

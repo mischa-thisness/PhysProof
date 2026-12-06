@@ -291,10 +291,10 @@ private lemma commutator_inner_eq (A B : Observable H) (ψ : QuantumState H) :
   set B' := B.op - (↑(expectationValue B ψ) : ℂ) • (1 : H →L[ℂ] H)
   have hA' : IsSelfAdjoint A' := by
     apply IsSelfAdjoint.sub A.isSelfAdj
-    rw [IsSelfAdjoint, star_smul, star_one]; congr 1; exact RCLike.conj_ofReal _
+    rw [IsSelfAdjoint, star_smul, star_one]; congr 1
   have hB' : IsSelfAdjoint B' := by
     apply IsSelfAdjoint.sub B.isSelfAdj
-    rw [IsSelfAdjoint, star_smul, star_one]; congr 1; exact RCLike.conj_ofReal _
+    rw [IsSelfAdjoint, star_smul, star_one]; congr 1
   have h_comm : A' * B' - B' * A' = A.op * B.op - B.op * A.op := by
     ext x
     simp only [A', B', ContinuousLinearMap.sub_apply, ContinuousLinearMap.mul_apply,

@@ -375,8 +375,9 @@ example : vonNeumannEntropy threeBoxClusterState ∅ = 0 ∧
     vonNeumannEntropy_univ _ threeBoxClusterState_norm⟩
 
 -- The other earned controls on exactly these regions have the two other signs.
-example : 0 < tripartiteInformation threeBoxGHZState threeBoxBellF threeBoxBellG threeBoxBellH :=
-  threeBoxGHZ_tripartiteInformation_pos
+example : 0 < tripartiteInformation threeBoxGHZState threeBoxBellF threeBoxBellG threeBoxBellH := by
+  rw [threeBoxGHZ_tripartiteInformation]
+  exact Real.log_pos (by norm_num)
 
 example : tripartiteInformation threeBoxBellState threeBoxBellF threeBoxBellG threeBoxBellH =
     0 := by

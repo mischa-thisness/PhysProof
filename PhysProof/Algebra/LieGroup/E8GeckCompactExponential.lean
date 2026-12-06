@@ -111,10 +111,8 @@ theorem expAut_add (D : Derivation) (s t : ℝ) :
   apply Units.ext
   exact expOperator_add D s t
 
-theorem expAut_neg (D : Derivation) (t : ℝ) : expAut D (-t) = (expAut D t)⁻¹ := by
-  apply Subtype.ext
-  apply Units.ext
-  rfl
+theorem expAut_neg (D : Derivation) (t : ℝ) : expAut D (-t) = (expAut D t)⁻¹ :=
+  eq_inv_of_mul_eq_one_left (by rw [← expAut_add, neg_add_cancel, expAut_zero])
 
 theorem continuous_expOperator (D : Derivation) : Continuous (expOperator D) :=
   continuous_iff_continuousAt.mpr fun s => (hasDerivAt_expOperator D s).continuousAt

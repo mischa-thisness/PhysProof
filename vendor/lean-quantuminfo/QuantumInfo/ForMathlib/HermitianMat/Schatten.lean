@@ -333,8 +333,10 @@ lemma schattenNorm_mul_le (A B : Matrix d d ℂ) {r p q : ℝ}
       Finset.sum_nonneg fun i _ => Real.rpow_nonneg (singularValuesSorted_nonneg _ _) _
     have hsq' : (0 : ℝ) ≤ ∑ i, singularValuesSorted B i ^ q :=
       Finset.sum_nonneg fun i _ => Real.rpow_nonneg (singularValuesSorted_nonneg _ _) _
-    congr 1 <;> rw [← Real.rpow_mul (by assumption)] <;> congr 1 <;> field_simp
-  linarith
+    rw [← Real.rpow_mul hsp', ← Real.rpow_mul hsq',
+      show (r / p) * (1 / r) = 1 / p by field_simp,
+      show (r / q) * (1 / r) = 1 / q by field_simp]
+  exact h_rpow.trans_eq h_simplify
 
 lemma HermitianMat.trace_rpow_conj_le
     {A B : HermitianMat d ℂ} (hA : 0 ≤ A) (hB : 0 ≤ B)

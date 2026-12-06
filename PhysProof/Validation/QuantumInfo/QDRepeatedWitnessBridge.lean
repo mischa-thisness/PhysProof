@@ -33,11 +33,14 @@ The sampling law requires independently and identically prepared copies.
 set_option linter.style.longLine false
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
+set_option maxRecDepth 2000
 open scoped BigOperators RealInnerProductSpace
 noncomputable section
 namespace PhysProof.Validation.QDRepeatedWitnessBridge
 open FiniteEnsembleWitness RepeatedMeasurementWitness GHZBipartitionMap
 open QDBranchingBBridge QDBiseparableBridge QDDensityWitnessBridge
+
+attribute [local irreducible] allSuccess eventMass trials copiedLaw
 
 /-- A calibrated actual binary POVM, with a mathematically derived null bound. -/
 theorem represented_false_positive (ρ : MState (Fin 6 → Bool))
@@ -91,6 +94,8 @@ theorem boundary_acceptance : acceptance targetB targetB_norm boundaryDensity = 
   simpa [GHZFidelityWitness.ensembleFidelity, boundaryEnsemble, CutEnsemble.vector,
     productState] using attaining_product_fidelity
 
+attribute [irreducible] boundaryEnsemble boundaryDensity
+
 /-- The null bound is attained with positive probability: a pass is not a logical proof. -/
 theorem boundary_allSuccess (n : ℕ) :
     allSuccess ((targetPOVM targetB targetB_norm).measure boundaryDensity) n = cutCeiling^n ∧
@@ -110,6 +115,8 @@ theorem highPower_acceptance : acceptance targetB targetB_norm highPowerDensity 
   have hi : acceptance targetB targetB_norm (density targetB targetB_norm) = 1 := by
     rw [acceptance_pure, ideal_target_above_cut_ceiling.1]
   simp [Fin.sum_univ_two, hi, flipped_target_zero_acceptance]
+
+attribute [irreducible] highPowerDensity
 
 theorem nondegenerate_sample :
     0 < allSuccess ((targetPOVM targetB targetB_norm).measure highPowerDensity) 40 ∧

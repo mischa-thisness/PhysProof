@@ -922,8 +922,10 @@ theorem continuous_successProb : Continuous successProb := by
   unfold successProb; fun_prop
 
 theorem continuous_epsOutRatio : Continuous epsOutRatio := by
-  unfold epsOutRatio
-  exact Continuous.div (by fun_prop) continuous_successProb (fun x => (successProb_pos x).ne')
+  have hnum : Continuous fun ε : ℝ =>
+      35 * (1 - ε) ^ 12 + 168 * ε ^ 2 * (1 - ε) ^ 10 + 435 * ε ^ 4 * (1 - ε) ^ 8 +
+        280 * ε ^ 6 * (1 - ε) ^ 6 + 105 * ε ^ 8 * (1 - ε) ^ 4 + ε ^ 12 := by fun_prop
+  exact hnum.div continuous_successProb (fun x => (successProb_pos x).ne')
 
 theorem continuous_epsOut : Continuous epsOut := by
   have : epsOut = fun ε => ε ^ 3 * epsOutRatio ε := funext epsOut_eq_cube_mul_ratio

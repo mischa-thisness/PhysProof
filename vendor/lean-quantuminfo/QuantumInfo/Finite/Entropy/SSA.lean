@@ -1038,12 +1038,12 @@ private lemma MState.approx_by_pd
   set εn : ℕ → ℝ := fun n => 1 / (n + 2)
   set ρn : ℕ → MState d₁ := fun n => Mixable.mix ⟨εn n, by
     exact ⟨ by positivity, by rw [ div_le_iff₀ ] <;> linarith ⟩⟩ (MState.uniform) ρ
+  have h_mix (n : ℕ) : (ρn n).M = (1 - εn n) • ρ.M + εn n • (MState.uniform (d := d₁)).M := by
+    refine' add_comm _ _ |> Eq.trans <| _;
+    congr! 1
+    aesop;
   refine' ⟨ ρn, _, _ ⟩;
   · intro n
-    have h_mix : (ρn n).M = (1 - εn n) • ρ.M + εn n • (MState.uniform (d := d₁)).M := by
-      refine' add_comm _ _ |> Eq.trans <| _;
-      congr! 1
-      aesop;
     have h_mix_pd : ∀ (A : Matrix d₁ d₁ ℂ), A.PosSemidef → ∀ (B : Matrix d₁ d₁ ℂ), B.PosDef → ∀ (ε : ℝ), 0 < ε ∧ ε < 1 → (1 - ε) • A + ε • B ∈ {M : Matrix d₁ d₁ ℂ | M.PosDef} := by
       intro A hA B hB ε hε
       simp only [ Matrix.posSemidef_iff_dotProduct_mulVec, Matrix.posDef_iff_dotProduct_mulVec ] at *
@@ -1062,16 +1062,15 @@ private lemma MState.approx_by_pd
     have hpd := h_mix_pd ρ.m (psd ρ) (MState.uniform (d := d₁)).m uniform_posDef (εn n) hε
     simp only [Set.mem_setOf_eq] at hpd
     have hmat : (ρn n).M.mat = (1 - εn n) • ρ.m + εn n • (MState.uniform (d := d₁)).m := by
-      rw [h_mix]; simp
+      rw [h_mix n]; simp
     rw [hmat]
     exact hpd
   · -- Show that the sequence ρn converges to ρ.
     have h_conv : Filter.Tendsto (fun n => εn n • (MState.uniform : MState d₁).M + (1 - εn n) • ρ.M) Filter.atTop (nhds ρ.M) := by
       exact le_trans ( Filter.Tendsto.add ( Filter.Tendsto.smul ( tendsto_const_nhds.div_atTop <| Filter.tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop ) tendsto_const_nhds ) ( Filter.Tendsto.smul ( tendsto_const_nhds.sub <| tendsto_const_nhds.div_atTop <| Filter.tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop ) tendsto_const_nhds ) ) ( by simp );
-    rw [ tendsto_iff_dist_tendsto_zero ] at *;
-    convert h_conv using 1;
-    ext n; simp [ρn, Mixable.mix];
-    congr! 1
+    rw [tendsto_iff_dist_tendsto_zero] at h_conv ⊢
+    refine h_conv.congr fun n => ?_
+    rw [MState.dist_eq, h_mix n, add_comm]
 
 @[fun_prop]
 private lemma MState.traceLeft_continuous :

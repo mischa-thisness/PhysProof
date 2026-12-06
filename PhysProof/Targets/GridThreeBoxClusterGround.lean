@@ -208,8 +208,10 @@ example : (threeBoxClusterGroundSupport (1, 1)).card = 3 ∧
 -- Negative I3 coexists with this explicit finite frustration-free gapped parent.
 example : tripartiteInformation threeBoxClusterState threeBoxBellF threeBoxBellG threeBoxBellH < 0 ∧
     UniqueGround threeBoxClusterGroundHamiltonian threeBoxClusterState 0 ∧
-    FullSystemGap threeBoxClusterGroundHamiltonian threeBoxClusterState 0 1 :=
-  ⟨threeBoxCluster_tripartiteInformation_neg, threeBoxClusterGround_ground_gap.2⟩
+    FullSystemGap threeBoxClusterGroundHamiltonian threeBoxClusterState 0 1 := by
+  refine ⟨?_, threeBoxClusterGround_ground_gap.2⟩
+  rw [threeBoxCluster_tripartiteInformation]
+  exact neg_neg_of_pos (Real.log_pos (by norm_num))
 
 #check threeBoxClusterGroundTerm_properties
 #check threeBoxClusterGroundTerm_supported

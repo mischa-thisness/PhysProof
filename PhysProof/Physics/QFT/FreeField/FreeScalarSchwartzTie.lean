@@ -364,7 +364,8 @@ theorem spatialSliceFourier_neg (f : 𝓢₄) (ξ : EuclideanSpace3) (t : ℝ) :
     spatialSliceFourier f (-ξ) t = starRingEnd ℂ (spatialSliceFourier f ξ t) := by
   unfold spatialSliceFourier
   rw [← integral_conj]
-  congr 1 with y
+  refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
+  dsimp only
   rw [Circle.smul_def, Circle.smul_def, smul_eq_mul, smul_eq_mul, map_mul,
     Complex.conj_ofReal, ← Circle.coe_inv_eq_conj, ← AddChar.map_neg_eq_inv, inner_neg_right]
 
@@ -373,7 +374,8 @@ theorem yukawaLaplaceMode_neg (M : ℝ) (f : 𝓢₄) (ξ : EuclideanSpace3) :
     yukawaLaplaceMode M f (-ξ) = starRingEnd ℂ (yukawaLaplaceMode M f ξ) := by
   unfold yukawaLaplaceMode
   rw [← integral_conj]
-  congr 1 with t
+  refine integral_congr_ae (Filter.Eventually.of_forall fun t => ?_)
+  dsimp only
   rw [yukawaDispersion_neg, spatialSliceFourier_neg, map_mul, Complex.conj_ofReal]
 
 /-- **The Gram integral is real.** For positive-time `f, g` the complex spatial-momentum
@@ -388,13 +390,14 @@ theorem laplacePairing_eq_ofReal_yukawaForm {M : ℝ} (hM : 0 < M) {f g : 𝓢�
     starRingEnd ℂ (yukawaLaplaceMode M f ξ) * yukawaLaplaceMode M g ξ with hF
   have hconj : starRingEnd ℂ (∫ ξ, F ξ) = ∫ ξ, F ξ := by
     rw [← integral_conj, ← integral_neg_eq_self F volume]
-    congr 1 with ξ
+    refine integral_congr_ae (Filter.Eventually.of_forall fun ξ => ?_)
     simp only [hF, yukawaDispersion_neg, yukawaLaplaceMode_neg, map_mul, Complex.conj_ofReal,
       Complex.conj_conj]
   rw [← Complex.conj_eq_iff_re.mp hconj, yukawaForm_timeReflect_eq_laplace hM hf hg]
-  congr 1
+  refine congrArg Complex.ofReal ?_
   rw [← RCLike.re_to_complex, ← integral_re (integrable_yukawaLaplaceFiber hM hf hg)]
-  congr 1 with ξ
+  refine integral_congr_ae (Filter.Eventually.of_forall fun ξ => ?_)
+  dsimp only
   rw [RCLike.re_to_complex, mul_assoc, Complex.re_ofReal_mul]
 
 theorem massShellMeasure_eq_withDensity :

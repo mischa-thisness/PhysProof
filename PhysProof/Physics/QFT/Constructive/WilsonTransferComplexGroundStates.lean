@@ -714,8 +714,7 @@ private theorem norm_kernelCMComplex_sq (β : ℝ) (X Y : HalfConfig N ν) :
   change ‖((Real.exp (-β * WilsonGibbs.wilsonGibbsAction
     (WilsonPlaquetteGraph.torusPlaquettes 4 4) (glue ν X Y)) : ℝ) : ℂ)‖ ^ 2 = _
   rw [norm_ofReal_exp_sq]
-  congr 1
-  ring
+  exact congrArg Real.exp (by ring)
 
 /-- **The Hilbert–Schmidt sum of the Wilson Gram kernel operator**, at every real `β` and every
 Hilbert basis `b`: `∑ᵢ ‖Tc bᵢ‖² = ∫∫ exp (-(2β) S(glue X Y)) dY dX`, an iterated integral over

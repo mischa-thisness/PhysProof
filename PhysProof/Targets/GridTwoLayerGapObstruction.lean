@@ -127,7 +127,9 @@ theorem twoLayerOutput_inner_phasePartner : inner ℂ twoLayerOutput twoLayerPha
       -(∑ x, twoLayerPhasePartner x * star (twoLayerOutput x)) := by
     calc
       _ = ∑ x, twoLayerPhasePartner (pairedBitFlip x) *
-          star (twoLayerOutput (pairedBitFlip x)) := (Equiv.sum_comp pairedBitFlip _).symm
+          star (twoLayerOutput (pairedBitFlip x)) :=
+        (Equiv.sum_comp pairedBitFlip
+          (fun x => twoLayerPhasePartner x * star (twoLayerOutput x))).symm
       _ = _ := by
         simp only [twoLayerPhasePartner_flip, twoLayerOutput_flip, neg_mul,
           Finset.sum_neg_distrib]

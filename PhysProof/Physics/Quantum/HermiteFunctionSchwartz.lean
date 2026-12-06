@@ -545,7 +545,7 @@ theorem not_exists_schwartz_eq_poly {q : ℝ[X]} (hq : q ≠ 0) :
   obtain ⟨C, -, hC⟩ := f.decay 1 0
   have hdeg : 0 < (X * q).degree :=
     natDegree_pos_iff_degree_pos.mp (by rw [natDegree_X_mul hq]; omega)
-  obtain ⟨x, hx⟩ := ((Polynomial.abs_tendsto_atTop (X * q) hdeg).eventually_gt_atTop C).exists
+  obtain ⟨x, hx⟩ := ((Polynomial.abs_tendsto_atTop hdeg).eventually_gt_atTop C).exists
   have := hC x
   rw [norm_iteratedFDeriv_zero, hf, pow_one, Complex.norm_real, Real.norm_eq_abs,
     Real.norm_eq_abs] at this

@@ -563,7 +563,7 @@ private lemma bosonGramPerm_abs_le (h : Type u) [NormedAddCommGroup h]
     This is the key step that allows lifting through PiTensorProduct.lift. -/
 private noncomputable def bosonGramMultilinear_right (h : Type u) [NormedAddCommGroup h]
     [InnerProductSpace ℂ h] {n : ℕ} (f : Fin n → h) :
-    MultilinearMap ℂ (fun _ : Fin n => h) ℂ where
+    MultilinearMap (RingHom.id ℂ) (fun _ : Fin n => h) ℂ where
   toFun g := bosonGramPerm h f g
   map_update_add' g k x y := by
     simp only [bosonGramPerm]
@@ -591,7 +591,7 @@ private noncomputable def bosonGramMultilinear_right (h : Type u) [NormedAddComm
     rw [key (x + y), key x, key y]
     rw [inner_add_right, add_mul]
   map_update_smul' g k c x := by
-    simp only [bosonGramPerm]
+    simp only [bosonGramPerm, RingHom.id_apply]
     simp_rw [Finset.smul_sum]
     congr 1; ext σ
     have key : ∀ v, (∏ i, @inner ℂ h _ (f i) (Function.update g k v (σ i))) =
@@ -2641,7 +2641,7 @@ a family g : Fin n → h to the symmetric tensor ⨂ₛ j, Fin.cons f g j ∈ Sy
 This is `SymmetricPower.tprod ℂ` curried at f: it inserts f at position 0 and
 symmetrizes the result. -/
 private noncomputable def creationMultilinear (f : h) (n : ℕ) :
-    MultilinearMap ℂ (fun _ : Fin n => h) (Sym[ℂ]^(n+1) h) :=
+    MultilinearMap (RingHom.id ℂ) (fun _ : Fin n => h) (Sym[ℂ]^(n+1) h) :=
   (SymmetricPower.tprod ℂ (ι := Fin (n + 1)) (M := h)).curryLeft f
 
 /-- The creation map lifted from the multilinear map to PiTensorProduct via
@@ -2756,7 +2756,7 @@ noncomputable def creationComponent (f : h) (n : ℕ) :
     - In coordinate j: ⟨f, •⟩ is linear, and the tprod doesn't depend on g j
     - In coordinate k ≠ j: ⟨f, g j⟩ is a scalar, and the tprod is multilinear -/
 private noncomputable def contractionAtJ (f : h) (n : ℕ) (j : Fin (n + 1)) :
-    MultilinearMap ℂ (fun _ : Fin (n + 1) => h) (Sym[ℂ]^n h) where
+    MultilinearMap (RingHom.id ℂ) (fun _ : Fin (n + 1) => h) (Sym[ℂ]^n h) where
   toFun g := @inner ℂ h _ f (g j) •
     SymmetricPower.tprod ℂ (ι := Fin n) (M := h) (fun i => g (j.succAbove i))
   map_update_add' g k x y := by
@@ -2791,6 +2791,7 @@ private noncomputable def contractionAtJ (f : h) (n : ℕ) (j : Fin (n + 1)) :
       rw [h_eq, h_eq, h_eq, ← smul_add,
           (SymmetricPower.tprod ℂ (ι := Fin n) (M := h)).map_update_add]
   map_update_smul' g k c x := by
+    simp only [RingHom.id_apply]
     by_cases hjk : j = k
     · -- k = j: inner product scaled, tprod unchanged
       subst hjk
@@ -2819,12 +2820,13 @@ private noncomputable def contractionAtJ (f : h) (n : ℕ) (j : Fin (n + 1)) :
           simp [hi, this]
       rw [h_eq, h_eq, smul_comm,
           (SymmetricPower.tprod ℂ (ι := Fin n) (M := h)).map_update_smul]
+      simp only [RingHom.id_apply]
 
 /-- The total annihilation multilinear map: sum of contractions at all positions j.
     On generators: g ↦ ∑_{j : Fin(n+1)} ⟨f, g j⟩ • ⨂ₛ i, g(succAbove j i)
     This sums the inner-product contraction over all (n+1) particle positions. -/
 private noncomputable def annihilationMultilinear (f : h) (n : ℕ) :
-    MultilinearMap ℂ (fun _ : Fin (n + 1) => h) (Sym[ℂ]^n h) :=
+    MultilinearMap (RingHom.id ℂ) (fun _ : Fin (n + 1) => h) (Sym[ℂ]^n h) :=
   ∑ j : Fin (n + 1), contractionAtJ h f n j
 
 /-- The annihilation map lifted from the multilinear map to PiTensorProduct via
@@ -3089,7 +3091,7 @@ again here. -/
     definitionally the `AddCon` / `SymmetricPower.module` instances of the
     symmetric power — see the two `rfl` controls below). Interface plumbing only. -/
 private noncomputable def tprodAlg (n : ℕ) :
-    MultilinearMap ℂ (fun _ : Fin n => h) (BosonNParticleSpaceAlg h n) :=
+    MultilinearMap (RingHom.id ℂ) (fun _ : Fin n => h) (BosonNParticleSpaceAlg h n) :=
   SymmetricPower.tprod ℂ
 
 -- Controls (claude-lp-separable-stage2-2026-10-16, hazard H1): the sector's

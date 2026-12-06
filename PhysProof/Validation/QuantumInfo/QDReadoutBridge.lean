@@ -34,11 +34,14 @@ copies; no fixed-attempt success count or postselection-free guarantee follows.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option linter.style.longLine false
+set_option maxRecDepth 2000
 open scoped BigOperators
 noncomputable section
 namespace PhysProof.Validation.QDReadoutBridge
 open BinaryReadoutChannel FiniteEnsembleWitness RepeatedMeasurementWitness
 open QDBranchingBBridge QDDensityWitnessBridge QDRepeatedWitnessBridge
+
+attribute [local irreducible] allSuccess eventMass trials copiedLaw retention
 
 def onePercent : Confusion where
   alpha := 1/100
@@ -607,7 +610,7 @@ theorem qd_ro_w22_boundary_vs_heterogeneous_biased_retention_gap_matches_derived
     ring
   · have hpos : (0 : ℝ) < (89 + 89 * Real.sqrt 5) / 1600 := by
       positivity
-    linarith [hdiff, hpos]
+    exact sub_pos.mp (hdiff.symm ▸ hpos)
   · rw [Measurement.consistentWith_Icc_iff]
     norm_num [qdPhotonicBranchingFidelityA]
 
@@ -649,7 +652,7 @@ theorem qd_ro_w26_boundary_vs_center_confused_readout_and_ideal_headroom_matches
     ring
   · have hpos : (0 : ℝ) < (6125 * Real.sqrt 5 - 3822) / 50000 := by
       nlinarith [Real.sqrt_nonneg 5]
-    linarith [hdiff, hpos]
+    exact sub_pos.mp (hdiff.symm ▸ hpos)
   · rw [Measurement.consistentWith_Icc_iff]
     norm_num [qdPhotonicBranchingFidelityB]
 

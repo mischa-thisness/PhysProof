@@ -713,8 +713,12 @@ def linkTraceEven (ν : Fin d) (U : ConfigSpace 2 (Edge d (2 * m))) : ℝ :=
 theorem continuous_linkTraceEven (ν : Fin d) :
     Continuous (linkTraceEven (d := d) (m := m) ν) := by
   unfold linkTraceEven WilsonTorusSymmetry.normalizedTrace
-  exact continuous_const.mul (Complex.continuous_re.comp
-    ((continuous_subtype_val.comp (continuous_apply ((0 : Site d (2 * m)), ν))).matrix_trace))
+  have h1 : Continuous (fun U : ConfigSpace 2 (Edge d (2 * m)) => U ((0 : Site d (2 * m)), ν)) :=
+    continuous_apply ((0 : Site d (2 * m)), ν)
+  have h2 : Continuous (fun U : ConfigSpace 2 (Edge d (2 * m)) =>
+      (U ((0 : Site d (2 * m)), ν) : Matrix (Fin 2) (Fin 2) ℂ).trace) :=
+    (continuous_subtype_val.comp h1).matrix_trace
+  exact continuous_const.mul (Complex.continuous_re.comp h2)
 
 theorem linkTraceEven_dependsOn [NeZero m] (ν : Fin d) :
     DependsOn (linkTraceEven (d := d) (m := m) ν) (ClosedPositiveEven m ν) := by

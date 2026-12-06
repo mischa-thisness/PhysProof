@@ -103,27 +103,32 @@ lemma integrated_potential_stability {N M : ℕ} {Z : ℝ} (hZ : 0 ≤ Z) (hM : 
     by_cases h : j < i
     · simpa only [h, ite_true] using hrep i j h.ne'
     · simp only [h, ite_false]; exact integrable_zero _ ℝ volume
-  have hp := integral_mono_ae
-    (((integrable_finsetSum _ fun i _ => hH i).const_mul (-(1 / 8 : ℝ))).sub
-      (hf.norm.integrable_sq.const_mul (2 * Z ^ 2 * M)))
-    (((integrable_finsetSum _ fun i _ => hnu i).const_mul (-Z)).add
-      (integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hpair i j))
-    (show ∀ᵐ x : Configuration N,
-      -(1 / 8 : ℝ) * (∑ i, ‖f x‖ ^ 2 / ‖x i‖ ^ 2) - 2 * Z ^ 2 * M * ‖f x‖ ^ 2 ≤
-        -Z * (∑ i, ‖f x‖ ^ 2 / ‖x i‖) +
-          ∑ i, ∑ j, if j < i then ‖f x‖ ^ 2 / ‖x i - x j‖ else 0 from by
-      filter_upwards [configuration_ae_nonsingular N] with x hx
-      have hh := mul_le_mul_of_nonneg_right (potential_stability hZ hM x hx.1 hx.2)
-        (sq_nonneg ‖f x‖)
-      simp only [sub_mul, add_mul, pairPotential, Finset.sum_mul, ite_mul, zero_mul] at hh
-      simp only [mul_assoc, Finset.sum_mul, Finset.mul_sum] at hh
-      simpa only [Finset.mul_sum, div_eq_mul_inv, one_mul, mul_assoc, mul_left_comm, mul_comm] using hh)
-  simp only [Pi.sub_apply, Pi.add_apply] at hp
-  rw [integral_sub
-    ((integrable_finsetSum _ fun i _ => hH i).const_mul (-(1 / 8 : ℝ)))
-    (hf.norm.integrable_sq.const_mul (2 * Z ^ 2 * M)),
-    integral_add ((integrable_finsetSum _ fun i _ => hnu i).const_mul (-Z))
-    (integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hpair i j)] at hp
+  have h1 : Integrable (fun x : Configuration N => -(1 / 8 : ℝ) * ∑ i, ‖f x‖ ^ 2 / ‖x i‖ ^ 2) :=
+    (integrable_finsetSum _ fun i _ => hH i).const_mul (-(1 / 8 : ℝ))
+  have h2 : Integrable (fun x : Configuration N => 2 * Z ^ 2 * M * ‖f x‖ ^ 2) :=
+    hf.norm.integrable_sq.const_mul (2 * Z ^ 2 * M)
+  have h3 : Integrable (fun x : Configuration N => -Z * ∑ i, ‖f x‖ ^ 2 / ‖x i‖) :=
+    (integrable_finsetSum _ fun i _ => hnu i).const_mul (-Z)
+  have h4 : Integrable (fun x : Configuration N =>
+      ∑ i, ∑ j, if j < i then ‖f x‖ ^ 2 / ‖x i - x j‖ else 0) :=
+    integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hpair i j
+  have h_ae : (fun x : Configuration N =>
+      (-(1 / 8 : ℝ) * ∑ i, ‖f x‖ ^ 2 / ‖x i‖ ^ 2) - 2 * Z ^ 2 * M * ‖f x‖ ^ 2) ≤ᵐ[volume]
+      (fun x : Configuration N =>
+      (-Z * ∑ i, ‖f x‖ ^ 2 / ‖x i‖) + ∑ i, ∑ j, if j < i then ‖f x‖ ^ 2 / ‖x i - x j‖ else 0) := by
+    filter_upwards [configuration_ae_nonsingular N] with x hx
+    have hh := mul_le_mul_of_nonneg_right (potential_stability hZ hM x hx.1 hx.2)
+      (sq_nonneg ‖f x‖)
+    simp only [sub_mul, add_mul, pairPotential, Finset.sum_mul, ite_mul, zero_mul] at hh
+    simp only [mul_assoc, Finset.sum_mul, Finset.mul_sum] at hh
+    simpa only [Finset.mul_sum, div_eq_mul_inv, one_mul, mul_assoc, mul_left_comm, mul_comm] using hh
+  have hp : ∫ x : Configuration N,
+      ((-(1 / 8 : ℝ) * ∑ i, ‖f x‖ ^ 2 / ‖x i‖ ^ 2) - 2 * Z ^ 2 * M * ‖f x‖ ^ 2) ≤
+      ∫ x : Configuration N,
+      ((-Z * ∑ i, ‖f x‖ ^ 2 / ‖x i‖) +
+        ∑ i, ∑ j, if j < i then ‖f x‖ ^ 2 / ‖x i - x j‖ else 0) :=
+    integral_mono_ae (h1.sub h2) (h3.add h4) h_ae
+  rw [integral_sub h1 h2, integral_add h3 h4] at hp
   simp only [integral_const_mul] at hp
   rw [integral_finsetSum _ (fun i _ => hH i), integral_finsetSum _ (fun i _ => hnu i),
     integral_finsetSum _ (fun i _ => integrable_finsetSum _ fun j _ => hpair i j)] at hp
@@ -139,9 +144,12 @@ lemma integrated_potential_stability {N M : ℕ} {Z : ℝ} (hZ : 0 ≤ Z) (hM : 
     intro j _
     by_cases h : i < j
     · simp only [h, ite_true]
-      congr 1; funext x; rw [norm_sub_rev]
+      refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+      dsimp only
+      rw [norm_sub_rev]
     · simp only [h, ite_false, integral_zero]
-  rwa [he] at hp
+  rw [he] at hp
+  exact hp
 
 theorem formEnergy_uniform_lower_bound {N M : ℕ} {Z : ℝ}
     (hZ : 0 ≤ Z) (hM : 2 * Z ≤ M) {ψ : FormVector N} (hψ : FormAdmissible ψ) :

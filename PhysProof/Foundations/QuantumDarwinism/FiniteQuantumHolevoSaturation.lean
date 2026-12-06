@@ -188,12 +188,31 @@ def ensemblePurification (p : ProbDistribution ι) (ρ : ι → MState d) : Ket 
 
 #check ensemblePurification
 
+private theorem pure_traceRight_m {α β : Type*} [Fintype α] [DecidableEq α]
+    [Fintype β] [DecidableEq β] (ψ : Ket (α × β)) (x y : α) :
+    (MState.pure ψ).traceRight.m x y = ∑ z : β, ψ (x, z) * starRingEnd ℂ (ψ (y, z)) := by
+  simp only [MState.m, MState.traceRight_M, HermitianMat.traceRight, Matrix.traceRight]
+  exact Finset.sum_congr rfl fun _ _ => MState.pure_apply ψ
+
+private theorem pure_traceLeft_m {α β : Type*} [Fintype α] [DecidableEq α]
+    [Fintype β] [DecidableEq β] (ψ : Ket (α × β)) (x y : β) :
+    (MState.pure ψ).traceLeft.m x y = ∑ z : α, ψ (z, x) * starRingEnd ℂ (ψ (z, y)) := by
+  simp only [MState.m, MState.traceLeft_M, HermitianMat.traceLeft, Matrix.traceLeft]
+  exact Finset.sum_congr rfl fun _ _ => MState.pure_apply ψ
+
+private theorem ensemblePurification_apply (p : ProbDistribution ι) (ρ : ι → MState d)
+    (x : d) (z : ι × d) :
+    ensemblePurification p ρ (x, z) =
+      (Real.sqrt (p z.1 : ℝ) : ℂ) * (ρ z.1).purify (x, z.2) := by
+  rw [Ket.apply (ensemblePurification p ρ)]
+  dsimp only [ensemblePurification]
+
 theorem ensemblePurification_marginal (p : ProbDistribution ι) (ρ : ι → MState d) :
     (MState.pure (ensemblePurification p ρ)).traceRight = ensembleMean p ρ := by
   apply MState.ext_m
   ext x y
-  change (∑ z : ι × d, ((Real.sqrt (p z.1 : ℝ) : ℂ)*(ρ z.1).purify (x,z.2))*
-    (starRingEnd ℂ) ((Real.sqrt (p z.1 : ℝ) : ℂ)*(ρ z.1).purify (y,z.2))) = _
+  rw [pure_traceRight_m]
+  simp_rw [ensemblePurification_apply]
   rw [ensembleMean_apply,Fintype.sum_prod_type]
   simp_rw [weighted_outer,← Finset.mul_sum,purify_row_pair]
 
@@ -244,8 +263,8 @@ theorem gramState_apply (p : ProbDistribution ι) (ρ : ι → MState d)
     (gramState p ρ).m (i,k) (j,l) =
       (Real.sqrt (p i : ℝ) : ℂ)*(Real.sqrt (p j : ℝ) : ℂ)*
         ∑ x, (ρ i).purify (x,k)*(starRingEnd ℂ) ((ρ j).purify (x,l)) := by
-  change (∑ x, ((Real.sqrt (p i : ℝ) : ℂ)*(ρ i).purify (x,k))*
-    (starRingEnd ℂ) ((Real.sqrt (p j : ℝ) : ℂ)*(ρ j).purify (x,l))) = _
+  rw [gramState, pure_traceLeft_m]
+  simp_rw [ensemblePurification_apply]
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro x _
@@ -286,13 +305,19 @@ def flaggedPurification (p : ProbDistribution ι) (ρ : ι → MState d) :
 
 #check flaggedPurification
 
+private theorem flaggedPurification_apply (p : ProbDistribution ι) (ρ : ι → MState d)
+    (a b : ι × d) :
+    flaggedPurification p ρ (a, b) =
+      if a.1 = b.1 then (Real.sqrt (p a.1 : ℝ) : ℂ) * (ρ a.1).purify (a.2, b.2) else 0 := by
+  rw [Ket.apply (flaggedPurification p ρ)]
+  dsimp only [flaggedPurification]
+
 theorem flaggedPurification_cq (p : ProbDistribution ι) (ρ : ι → MState d) :
     (MState.pure (flaggedPurification p ρ)).traceRight = cqState p ρ := by
   apply MState.ext_m
   ext ⟨i,x⟩ ⟨j,y⟩
-  change (∑ z : ι × d,
-    (if i=z.1 then (Real.sqrt (p i : ℝ) : ℂ)*(ρ i).purify (x,z.2) else 0)*
-    (starRingEnd ℂ) (if j=z.1 then (Real.sqrt (p j : ℝ) : ℂ)*(ρ j).purify (y,z.2) else 0)) = _
+  rw [pure_traceRight_m]
+  simp_rw [flaggedPurification_apply]
   rw [Fintype.sum_prod_type,quantum_cq_blocks]
   by_cases hij : i=j
   · subst j
@@ -310,9 +335,8 @@ theorem flaggedPurification_diagonal (p : ProbDistribution ι) (ρ : ι → MSta
     (MState.pure (flaggedPurification p ρ)).traceLeft = MState.ofClassical (spectralPrior p ρ) := by
   apply MState.ext_m
   ext ⟨i,k⟩ ⟨j,l⟩
-  change (∑ z : ι × d,
-    (if z.1=i then (Real.sqrt (p z.1 : ℝ) : ℂ)*(ρ z.1).purify (z.2,k) else 0)*
-    (starRingEnd ℂ) (if z.1=j then (Real.sqrt (p z.1 : ℝ) : ℂ)*(ρ z.1).purify (z.2,l) else 0)) = _
+  rw [pure_traceLeft_m]
+  simp_rw [flaggedPurification_apply]
   rw [Fintype.sum_prod_type,SpectrumBroadcastIndependenceBoundary.classical_apply]
   by_cases hij : i=j
   · subst j

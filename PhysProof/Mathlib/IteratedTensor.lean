@@ -904,8 +904,8 @@ lifting to a `LinearMap` via `PiTensorProduct.lift`, which would close
     linear map (in the first variable) into the (n-1)-variable map. -/
 noncomputable def elemTensorMulti (𝕜 : Type u_𝕜) [RCLike 𝕜]
     (h : Type u_h) [NormedAddCommGroup h] [InnerProductSpace 𝕜 h] :
-    ∀ n : ℕ, MultilinearMap 𝕜 (fun _ : Fin n => h) (IterTensor 𝕜 h n)
-  | 0 => MultilinearMap.constOfIsEmpty 𝕜 _ (ULift.up (1 : 𝕜) : ULift.{u_h} 𝕜)
+    ∀ n : ℕ, MultilinearMap (RingHom.id 𝕜) (fun _ : Fin n => h) (IterTensor 𝕜 h n)
+  | 0 => MultilinearMap.constOfIsEmpty (RingHom.id 𝕜) _ (ULift.up (1 : 𝕜) : ULift.{u_h} 𝕜)
   | n + 1 =>
     letI : NormedAddCommGroup (IterTensor 𝕜 h n) := instNormedAddCommGroup 𝕜 h n
     letI : InnerProductSpace 𝕜 (IterTensor 𝕜 h n) := instInnerProductSpace 𝕜 h n
@@ -938,7 +938,7 @@ noncomputable def elemMap (𝕜 : Type u_𝕜) [RCLike 𝕜]
 /-- Symmetric multilinear map: `(f) ↦ ∑_σ elemTensor (f ∘ σ)`. -/
 noncomputable def symTensorMulti (𝕜 : Type u_𝕜) [RCLike 𝕜]
     (h : Type u_h) [NormedAddCommGroup h] [InnerProductSpace 𝕜 h]
-    (n : ℕ) : MultilinearMap 𝕜 (fun _ : Fin n => h) (IterTensor 𝕜 h n) :=
+    (n : ℕ) : MultilinearMap (RingHom.id 𝕜) (fun _ : Fin n => h) (IterTensor 𝕜 h n) :=
   ∑ σ : Equiv.Perm (Fin n), (elemTensorMulti 𝕜 h n).domDomCongr σ
 
 /-- The symmetric linear map: `⨂[𝕜] (Fin n), h →ₗ[𝕜] IterTensor 𝕜 h n`
@@ -952,7 +952,7 @@ noncomputable def symMap (𝕜 : Type u_𝕜) [RCLike 𝕜]
 /-- Antisymmetric multilinear map: `(f) ↦ ∑_σ sign(σ) • elemTensor (f ∘ σ)`. -/
 noncomputable def antiTensorMulti (𝕜 : Type u_𝕜) [RCLike 𝕜]
     (h : Type u_h) [NormedAddCommGroup h] [InnerProductSpace 𝕜 h]
-    (n : ℕ) : MultilinearMap 𝕜 (fun _ : Fin n => h) (IterTensor 𝕜 h n) :=
+    (n : ℕ) : MultilinearMap (RingHom.id 𝕜) (fun _ : Fin n => h) (IterTensor 𝕜 h n) :=
   ∑ σ : Equiv.Perm (Fin n),
     ((Equiv.Perm.sign σ : ℤ) : 𝕜) • (elemTensorMulti 𝕜 h n).domDomCongr σ
 

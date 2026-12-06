@@ -328,7 +328,7 @@ bound `10¹²⁰ ≤ S_dS ≤ 10¹²⁵` (from `3 < π < 3.15`) lifted by `logb`
 /-- The measured cosmological constant in Planck units (`G = ℏ = c = 1`).
     `Λ ≈ 1.1056×10⁻⁵² m⁻²` (Planck 2018) times `ℓ_P² = (1.616255×10⁻³⁵ m)²` gives the
     dimensionless `Λ_planck ≈ 2.888×10⁻¹²²`. -/
-noncomputable def measuredLambdaPlanck : ℝ := 2888 / 10 ^ 125
+@[irreducible] noncomputable def measuredLambdaPlanck : ℝ := 2888 / 10 ^ 125
 
 theorem measuredLambdaPlanck_pos : 0 < measuredLambdaPlanck := by
   unfold measuredLambdaPlanck; positivity
@@ -357,9 +357,8 @@ theorem dS_entropy_measured_bracket :
 theorem dS_entropy_log10_band_derived :
     Real.logb 10 (dS_entropy 1 measuredLambdaPlanck) ∈ Set.Icc (120 : ℝ) 125 := by
   obtain ⟨hlo, hhi⟩ := dS_entropy_measured_bracket
-  have hSpos : 0 < dS_entropy 1 measuredLambdaPlanck := by
-    have : (0 : ℝ) < 10 ^ 120 := by positivity
-    linarith
+  have hSpos : 0 < dS_entropy 1 measuredLambdaPlanck :=
+    lt_of_lt_of_le (by positivity) hlo
   have h120 : Real.logb 10 ((10 : ℝ) ^ 120) = 120 := by
     rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 10)]; norm_num
   have h125 : Real.logb 10 ((10 : ℝ) ^ 125) = 125 := by

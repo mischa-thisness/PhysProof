@@ -412,7 +412,7 @@ theorem IsHorizontalP.continuous (A : BundleConnection LTB) {a b : ℝ}
     have hd : dist (⟨s, hsab⟩ : Icc a b) t < ε := by
       rw [Subtype.dist_eq, Real.dist_eq, abs_lt]
       constructor <;> linarith [hs.1, hs.2]
-    exact hball hd
+    exact hball (Metric.mem_ball.mpr hd)
   obtain ⟨g, hg, heq⟩ := hh i hac hdb (hct.trans htd) hdom
   let W : Set (Icc a b) := {s | (s : ℝ) ∈ Icc (max a ((t : ℝ) - ε / 2)) (min b ((t : ℝ) + ε / 2))}
   have htW : t ∈ W := ⟨hct, htd⟩

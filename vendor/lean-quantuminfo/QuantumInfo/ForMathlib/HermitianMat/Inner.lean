@@ -548,46 +548,42 @@ lemma inner_eq_doubly_stochastic_sum {d : Type*} [Fintype d] [DecidableEq d]
     let C := A.H.eigenvectorUnitary.val.conjTranspose * B.H.eigenvectorUnitary.val
     ⟪A, B⟫_ℝ = ∑ i, ∑ j,
       A.H.eigenvalues i * B.H.eigenvalues j * (‖C i j‖^2) := by
-  -- By the properties of the trace and diagonalization, we can rewrite the trace of AB as the sum of the products of the eigenvalues of A and B, multiplied by the squared norms of the entries of the product of their eigenvector matrices.
-  have h_trace_diag : Matrix.trace (A.mat * B.mat) = Matrix.trace ((A.H.eigenvectorUnitary : Matrix d d ℂ).conjTranspose * A.mat * (A.H.eigenvectorUnitary : Matrix d d ℂ) * ((A.H.eigenvectorUnitary : Matrix d d ℂ).conjTranspose * B.mat * (A.H.eigenvectorUnitary : Matrix d d ℂ))) := by
-    have h_trace_diag : Matrix.trace (A.mat * B.mat) = Matrix.trace ((A.H.eigenvectorUnitary : Matrix d d ℂ) * ((A.H.eigenvectorUnitary : Matrix d d ℂ).conjTranspose * A.mat * (A.H.eigenvectorUnitary : Matrix d d ℂ)) * ((A.H.eigenvectorUnitary : Matrix d d ℂ).conjTranspose * B.mat * (A.H.eigenvectorUnitary : Matrix d d ℂ)) * (A.H.eigenvectorUnitary : Matrix d d ℂ).conjTranspose) := by
-      simp [ Matrix.mul_assoc ];
-      simp [ ← Matrix.mul_assoc, Matrix.IsHermitian.eigenvectorUnitary ];
-    rw [ h_trace_diag, Matrix.trace_mul_comm ];
-    simp [ ← mul_assoc, Matrix.IsHermitian.eigenvectorUnitary ];
-  -- Since $A$ is Hermitian, its eigenvector matrix is unitary, and thus $(A.H.eigenvectorUnitary : Matrix d d ℂ).conjTranspose * A.mat * (A.H.eigenvectorUnitary : Matrix d d ℂ)$ is diagonal with the eigenvalues of $A$ on the diagonal.
-  have h_diag_A : (A.H.eigenvectorUnitary : Matrix d d ℂ).conjTranspose * A.mat * (A.H.eigenvectorUnitary : Matrix d d ℂ) = Matrix.diagonal (fun i => A.H.eigenvalues i : d → ℂ) := by
-    have := A.H.spectral_theorem;
-    convert congr_arg ( fun x : Matrix d d ℂ => ( A.H.eigenvectorUnitary : Matrix d d ℂ ).conjTranspose * x * ( A.H.eigenvectorUnitary : Matrix d d ℂ ) ) this using 1 ; simp [ Matrix.mul_assoc ];
-    simp [ ← Matrix.mul_assoc, Matrix.IsHermitian.eigenvectorUnitary ];
-  -- Since $B$ is Hermitian, its eigenvector matrix is unitary, and thus $(A.H.eigenvectorUnitary : Matrix d d ℂ).conjTranspose * B.mat * (A.H.eigenvectorUnitary : Matrix d d ℂ)$ is diagonal with the eigenvalues of $B$ on the diagonal.
-  have h_diag_B : (A.H.eigenvectorUnitary : Matrix d d ℂ).conjTranspose * B.mat * (A.H.eigenvectorUnitary : Matrix d d ℂ) = (A.H.eigenvectorUnitary : Matrix d d ℂ).conjTranspose * (B.H.eigenvectorUnitary : Matrix d d ℂ) * Matrix.diagonal (fun i => B.H.eigenvalues i : d → ℂ) * (B.H.eigenvectorUnitary : Matrix d d ℂ).conjTranspose * (A.H.eigenvectorUnitary : Matrix d d ℂ) := by
-    have h_diag_B : B.mat = (B.H.eigenvectorUnitary : Matrix d d ℂ) * Matrix.diagonal (fun i => B.H.eigenvalues i : d → ℂ) * (B.H.eigenvectorUnitary : Matrix d d ℂ).conjTranspose := by
-      -- NOTE (Lean v4.31.0 upgrade): Mathlib restated `spectral_theorem` via
-      -- `Unitary.conjStarAlgAut` rather than an explicit `U * D * Uᴴ`.
-      convert B.H.spectral_theorem using 1
-      simp [Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose,
-        Function.comp_def, Matrix.mul_assoc]
-    grind;
-  -- Since $C = U_A^* U_B$ is unitary, we have $C_{ij} = \langle u_i, v_j \rangle$ where $u_i$ and $v_j$ are the eigenvectors of $A$ and $B$, respectively.
-  set C : Matrix d d ℂ := (A.H.eigenvectorUnitary : Matrix d d ℂ).conjTranspose * (B.H.eigenvectorUnitary : Matrix d d ℂ)
-  have hC_unitary : C * C.conjTranspose = 1 := by
-    simp +zetaDelta at *;
-    simp [ Matrix.mul_assoc ];
-    simp [ ← Matrix.mul_assoc, Matrix.IsHermitian.eigenvectorUnitary ]
-  have hC_norm : ∀ i j, ‖C i j‖ ^ 2 = (C i j) * (star (C i j)) := by
-    simp [ Complex.mul_conj, Complex.normSq_eq_norm_sq ]
-  have hC_trace : Matrix.trace (Matrix.diagonal (fun i => A.H.eigenvalues i : d → ℂ) * C * Matrix.diagonal (fun i => B.H.eigenvalues i : d → ℂ) * C.conjTranspose) = ∑ i, ∑ j, A.H.eigenvalues i * B.H.eigenvalues j * ‖C i j‖ ^ 2 := by
-    simp [ Matrix.trace, Matrix.mul_apply, hC_norm ];
-    simp [ Matrix.diagonal, Finset.sum_ite_eq ];
-    exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring;
-  convert congr_arg Complex.re hC_trace using 1;
-  convert congr_arg Complex.re h_trace_diag using 1 <;>
-    first
-      | exact inner_eq_re_trace ..
-      | rfl
-      | (rw [ h_diag_A, h_diag_B ] ; simp [ Matrix.mul_assoc ]) ;
-  simp +zetaDelta at *
-  -- NOTE (Lean v4.31.0 upgrade): the closing `x = (↑x : ℂ).re` step (for the
-  -- real-valued eigenvalue sum) is no longer absorbed; discharge it explicitly.
-  all_goals exact (Complex.ofReal_re _).symm
+  intro C
+  set UA : Matrix d d ℂ := A.H.eigenvectorUnitary.val
+  set UB : Matrix d d ℂ := B.H.eigenvectorUnitary.val
+  set DA : Matrix d d ℂ := Matrix.diagonal (fun i => (A.H.eigenvalues i : ℂ))
+  set DB : Matrix d d ℂ := Matrix.diagonal (fun i => (B.H.eigenvalues i : ℂ))
+  have hA : A.mat = UA * DA * UA.conjTranspose := by
+    have h := A.H.spectral_theorem
+    simp only [Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose, Function.comp_def] at h
+    exact h
+  have hB : B.mat = UB * DB * UB.conjTranspose := by
+    have h := B.H.spectral_theorem
+    simp only [Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose, Function.comp_def] at h
+    exact h
+  have hC_conj : C.conjTranspose = UB.conjTranspose * UA := by
+    simp only [C, UA, UB, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
+  have h_trace : Matrix.trace (A.mat * B.mat) = Matrix.trace (DA * C * DB * C.conjTranspose) := by
+    rw [hA, hB, hC_conj]
+    have h1 : (UA * DA * UA.conjTranspose) * (UB * DB * UB.conjTranspose) =
+        UA * (DA * (UA.conjTranspose * UB) * DB * UB.conjTranspose) := by
+      simp only [Matrix.mul_assoc]
+    rw [h1, Matrix.trace_mul_comm]
+    simp only [C, UA, UB, Matrix.mul_assoc]
+  have h_eval : Matrix.trace (DA * C * DB * C.conjTranspose) =
+      ∑ i, ∑ j, ((A.H.eigenvalues i * B.H.eigenvalues j * ‖C i j‖ ^ 2 : ℝ) : ℂ) := by
+    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, DA, DB, Matrix.diagonal_apply,
+      ite_mul, zero_mul, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.sum_ite_eq',
+      Finset.mem_univ, ↓reduceIte, Matrix.conjTranspose_apply]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    have hnorm : C i j * star (C i j) = ((‖C i j‖ ^ 2 : ℝ) : ℂ) := by
+      rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+    push_cast
+    calc (A.H.eigenvalues i : ℂ) * C i j * (B.H.eigenvalues j : ℂ) * star (C i j)
+        = (A.H.eigenvalues i : ℂ) * (B.H.eigenvalues j : ℂ) * (C i j * star (C i j)) := by ring
+      _ = (A.H.eigenvalues i : ℂ) * (B.H.eigenvalues j : ℂ) * ((‖C i j‖ ^ 2 : ℝ) : ℂ) := by
+          rw [hnorm]
+      _ = (A.H.eigenvalues i : ℂ) * (B.H.eigenvalues j : ℂ) * ((‖C i j‖ : ℂ) ^ 2) := by
+          push_cast; rfl
+  rw [inner_eq_re_trace, h_trace, h_eval]
+  simp only [map_sum, RCLike.re_to_complex, Complex.ofReal_re]

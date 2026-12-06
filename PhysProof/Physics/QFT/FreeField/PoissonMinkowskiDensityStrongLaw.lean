@@ -186,7 +186,7 @@ theorem positive_fluctuation_with_certificate :
   have he : {ω | CubeDensityCertificate 1 ω ∧ 1 ≤ |relativeError 1 (growingCube 0) ω|}
       =ᵐ[samplingLaw 1] {ω | 1 ≤ |relativeError 1 (growingCube 0) ω|} := by
     filter_upwards [samplingLaw_ae_cubeDensityCertificate 1] with ω hω
-    exact propext (and_iff_right hω)
+    exact and_iff_right hω
   rw [measureReal_congr he]
   exact positive_cube_fluctuation
 

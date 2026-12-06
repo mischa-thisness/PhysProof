@@ -34,6 +34,7 @@ motivate the witness; their local measurement decomposition is also separate.
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
+set_option maxRecDepth 2000
 
 open scoped BigOperators ComplexConjugate RealInnerProductSpace
 
@@ -104,6 +105,8 @@ theorem interval_density_control (f : ℝ)
   refine ⟨⟨2, intervalEnsemble f hf, rfl⟩, ha, ?_⟩
   rw [witness_expectation, ha]
   exact sub_pos.mpr (recorded_interval_below_product f hf)
+
+attribute [irreducible] intervalEnsemble
 
 /-- A density represented with two different assigned cuts; no claim that it
 lacks another representation using a common cut is made. -/
@@ -228,8 +231,12 @@ theorem qd_density_witness_sign_separation_matches_derived (f : ℝ)
     ⟪witness targetB targetB_norm cutCeiling, (density targetB targetB_norm).M⟫ < 0 ∧
     ⟪witness targetB targetB_norm cutCeiling,
       (density (productState 0) (productState_norm 0)).M⟫ = 0 ∧
-    0 < ⟪witness targetB targetB_norm cutCeiling, (intervalEnsemble f hf).toDensity.M⟫ :=
-  ⟨ideal_density_detected.1, attaining_density_boundary, (interval_density_control f hf).2.2⟩
+    0 < ⟪witness targetB targetB_norm cutCeiling, (intervalEnsemble f hf).toDensity.M⟫ := by
+  refine ⟨?_, attaining_density_boundary, ?_⟩
+  · rw [witness_expectation, acceptance_pure, ideal_target_above_cut_ceiling.1]
+    linarith [ideal_target_above_cut_ceiling.2]
+  · rw [witness_expectation, (interval_density_control f hf).2.1]
+    exact sub_pos.mpr (recorded_interval_below_product f hf)
 
 /-- The heterogeneous two-cut density has Born acceptance `(9 + √5) / 16` inside the recorded
 setting-B interval and positive witness expectation `(1 + √5) / 16`. -/

@@ -716,12 +716,14 @@ lemma quadratic_form_le_singularValuesSorted_sq {e : Type*} [Fintype e] [Decidab
     (A : Matrix e e ℂ) (h : 0 < Fintype.card e) (v : e → ℂ) :
   Complex.re (star v ⬝ᵥ (A.conjTranspose * A).mulVec v) ≤
     (singularValuesSorted A ⟨0, h⟩) ^ 2 * Complex.re (star v ⬝ᵥ v) := by
-  apply le_trans (IsHermitian.inner_le_sup_eigenvalue_mul_inner (Aᴴ * A) (by
-    simp [Matrix.IsHermitian]) h v)
+  have hAA : A.conjTranspose * A = A.conjTranspose * A.conjTranspose.conjTranspose := by
+    rw [Matrix.conjTranspose_conjTranspose]
+  rw [hAA]
+  apply le_trans (IsHermitian.inner_le_sup_eigenvalue_mul_inner (Aᴴ * Aᴴᴴ)
+    (isHermitian_mul_conjTranspose_self A.conjTranspose) h v)
   apply_rules [mul_le_mul_of_nonneg_right, Finset.sup'_le]
   · intro i _
-    convert eigenvalue_le_singularValuesSorted_sq A h i using 1 <;>
-      first | rfl | simp [Matrix.conjTranspose_conjTranspose]
+    exact eigenvalue_le_singularValuesSorted_sq A h i
   · simp [dotProduct]
     exact Finset.sum_nonneg fun _ _ => add_nonneg (mul_self_nonneg _) (mul_self_nonneg _)
 
@@ -863,8 +865,11 @@ lemma sum_mul_log_nonneg_of_weak_log_maj {n : ℕ}
     have h_abel : ∀ m : Fin (n + 1), ∑ i ∈ Finset.Iic m, x i * d i = x m * D m + ∑ i ∈ Finset.Iio m, (x i - x (i + 1)) * D i := by
       intro m
       induction' m using Fin.inductionOn with m ih
-      · simp +zetaDelta at *
-        rw [Finset.sum_eq_single 0, Finset.sum_eq_single 0] <;> aesop
+      · have h1 : (Finset.Iic (0 : Fin (n + 1))) = {0} := by
+          ext i; simp [Fin.le_iff_val_le_val]
+        have h2 : (Finset.Iio (0 : Fin (n + 1))) = ∅ := by
+          ext i; simp [Fin.lt_def]
+        simp [D, h1, h2]
       · rw [show (Finset.Iic (Fin.succ m) : Finset (Fin (n + 1))) = Finset.Iic (Fin.castSucc m) ∪ { Fin.succ m } from ?_, Finset.sum_union] <;> norm_num [Finset.sum_singleton, Finset.sum_union, Finset.sum_Ioc_succ_top, (Nat.succ_eq_succ ▸ Finset.Icc_succ_left_eq_Ioc)] at *
         · rw [show (Finset.Iio (Fin.succ m) : Finset (Fin (n + 1))) = Finset.Iio (Fin.castSucc m) ∪ { Fin.castSucc m } from ?_, Finset.sum_union] <;> norm_num [Finset.sum_singleton, Finset.sum_union, Finset.sum_Ioc_succ_top, (Nat.succ_eq_succ ▸ Finset.Icc_succ_left_eq_Ioc)] at *
           · rw [ih]

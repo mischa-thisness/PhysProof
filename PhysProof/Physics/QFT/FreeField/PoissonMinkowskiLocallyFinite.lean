@@ -71,8 +71,8 @@ theorem shell_cover (x : Spacetime) : ∃ n, x ∈ shell n :=
 
 theorem shell_volume_pos (n : ℕ) : 0 < volume (shell n) := by
   let U : Set Spacetime := {x | (n : ℝ) < ‖x‖ ∧ ‖x‖ < n + 1}
-  have ho : IsOpen U := (isOpen_lt continuous_const continuous_norm).inter
-    (isOpen_lt continuous_norm continuous_const)
+  have ho : IsOpen U := (isOpen_lt (continuous_const (y := (n : ℝ))) continuous_norm).inter
+    (isOpen_lt continuous_norm (continuous_const (y := (n : ℝ) + 1)))
   obtain ⟨x, hx⟩ := exists_norm_eq Spacetime (show 0 ≤ (n : ℝ) + 1 / 2 by positivity)
   have hU : U.Nonempty := ⟨x, by change _ < ‖x‖ ∧ ‖x‖ < _; rw [hx]; constructor <;> linarith⟩
   exact lt_of_lt_of_le (ho.measure_pos volume hU)
@@ -148,7 +148,7 @@ theorem sampleMeasure_measurable : Measurable sampleMeasure := by
   apply Measure.measurable_of_measurable_coe
   intro A hA
   simp only [sampleMeasure, Measure.sum_apply _ hA]
-  exact Measurable.ennreal_tsum (fun n => (Measure.measurable_coe hA).comp
+  exact Measurable.tsum (fun n => (Measure.measurable_coe hA).comp
     ((Measure.measurable_map _ measurable_subtype_coe).comp
       (sampleCountingMeasure_measurable.comp (measurable_pi_apply n))))
 

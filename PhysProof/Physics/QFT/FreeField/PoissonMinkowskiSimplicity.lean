@@ -169,8 +169,8 @@ theorem goodSample_two_shells_pos (ρ : ℝ≥0) (hρ : 0 < ρ) :
   have he : {ω | GoodSample ω ∧ sampleMeasure ω (shell 0) = 1 ∧
       sampleMeasure ω (shell 1) = 1} =ᵐ[samplingLaw ρ]
       {ω | sampleMeasure ω (shell 0) = 1 ∧ sampleMeasure ω (shell 1) = 1} :=
-    (samplingLaw_ae_goodSample ρ).mono fun ω hω => by
-      exact propext (and_iff_right hω)
+    (samplingLaw_ae_goodSample ρ).mono fun ω hω =>
+      and_iff_right hω
   rw [measure_congr he]
   exact two_shells_one_pos ρ hρ
 

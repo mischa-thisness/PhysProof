@@ -97,8 +97,10 @@ theorem continuous_oneParticleTranslation (m : ℝ) (hm : 0 < m)
   have hc (p : PauliJordan.Momentum) :
       Continuous (fun a : MinkowskiSpace => translationFrequency m hm a p) := by
     unfold translationFrequency
-    exact continuous_const.mul
-      ((PiLp.continuous_toLp 2 (fun _ : Fin 4 => ℝ)).inner continuous_const)
+    have h1 : Continuous (fun a : MinkowskiSpace => WithLp.toLp 2 a) :=
+      PiLp.continuous_toLp 2 (fun _ : Fin 4 => ℝ)
+    have h2 : Continuous (fun _ : MinkowskiSpace => massShellEmbed m hm p) := continuous_const
+    exact continuous_const.mul (h1.inner h2)
   apply UnboundedOperator.continuous_of_phase_family_relation
     (translationFrequency m hm) hq hc (u : Lp ℂ 2 (massShellMeasure m hm))
   intro a
@@ -191,6 +193,7 @@ theorem continuous_vacuum_control (m : ℝ) (hm : 0 < m) :
       ∀ g, poincare m hm g (vacuum (OneParticleSpace m hm)) = vacuum (OneParticleSpace m hm) :=
   ⟨continuous_poincare m hm _, vacuum_norm _, fun _ => secondQuantization_vacuum _ _⟩
 
+set_option cleanup.letToHave false in
 /-- A compact bump supplies a nonzero one-particle vector with a continuous
 Poincaré orbit genuinely moved by the explicit diagonal spin-matrix boost. -/
 theorem continuous_moved_vector_control :
@@ -206,7 +209,10 @@ theorem continuous_moved_vector_control :
   obtain ⟨h, hs, h0, hu, hx, hn, hd, _, hmove⟩ := lorentz_nonidentity_control
   refine ⟨h, hs, h0, hu, hx, hn, hd, continuous_poincare 8 _ _, ?_⟩
   let A : SL2C := ⟨!![(2 : ℂ), 0; 0, 1 / 2], by norm_num [Matrix.det_fin_two]⟩
+  have hA : sl2c_to_lorentz A = PoincareFourierAction.rationalBoost :=
+    congrArg sl2c_to_lorentz (Subtype.ext rfl)
   have hp := poincare_pureLorentz 8 (by norm_num) A
+  rw [hA] at hp
   exact fun heq => hmove ((congrFun (congrArg DFunLike.coe hp) _).symm.trans heq)
 
 example (x : ScalarFockSpace 1 (by norm_num)) :

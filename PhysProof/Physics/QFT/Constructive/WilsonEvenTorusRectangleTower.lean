@@ -417,7 +417,7 @@ theorem even_torus_extent_pow_lower (w : ℕ → ℝ) (h0 : w 0 = 1)
     ∀ n, n ≤ 2 * m → w 1 ^ n ≤ w n := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro hn
     rcases n with _ | _ | k
     · simp [h0]

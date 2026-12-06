@@ -81,10 +81,8 @@ theorem threeBoxCluster_measure_eq_of_missing_site {X : Type*} [Fintype X]
     (Λ : POVM X (RegionConfiguration 2 A)) :
     Λ.measure (reducedMState threeBoxClusterState threeBoxClusterState_norm A) =
       Λ.measure
-        (reducedMState threeBoxClusterPartner threeBoxClusterPartner_norm_orthogonal.1 A) := by
-  congr 1
-  apply MState.ext_m
-  exact threeBoxCluster_reducedDensity_eq_of_missing_site A hA
+        (reducedMState threeBoxClusterPartner threeBoxClusterPartner_norm_orthogonal.1 A) :=
+  congrArg Λ.measure (MState.ext_m (threeBoxCluster_reducedDensity_eq_of_missing_site A hA))
 
 /-- No binary strategy improves on equal-prior guessing on a region missing either site. -/
 theorem threeBoxCluster_binarySuccess_eq_half_of_missing_site

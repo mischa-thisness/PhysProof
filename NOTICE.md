@@ -20,7 +20,8 @@ each entry retains its own license and copyright notice.
 
 | Material | Reference | License | Notes |
 |----------|-----------|---------|-------|
-| Mathlib | `.lake/packages/mathlib` (`lake-manifest.json`, not committed) | Apache-2.0 | Build dependency (`v4.36.0-rc2`). |
+| Mathlib | `.lake/packages/mathlib` (`lake-manifest.json`, not committed) | Apache-2.0 | Build dependency (`v4.36.0`, commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`). |
+| TauCetiProject/TauCeti | `.lake/packages/TauCeti` (`lake-manifest.json`, not committed) | Apache-2.0 | Upstream Lake dependency (`v4.36.0`, commit `d91980bdc255e6e50506be147ad9bcb88eb9fcc0`, https://github.com/TauCetiProject/TauCeti). |
 
 ## Note on per-file boilerplate headers
 

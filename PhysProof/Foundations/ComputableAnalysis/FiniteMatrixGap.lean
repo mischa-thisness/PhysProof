@@ -265,7 +265,9 @@ theorem minorCode_product_neg_iff (d : Data) (k : ℕ) (j : Fin d.1) :
   rw [hc, minorCode_cast d k ⟨j.val, by omega⟩,
     minorCode_cast d k ⟨j.val + 1, by omega⟩]
   rw [mul_mul_mul_comm]
-  exact smul_neg_iff_of_pos_left (mul_pos (pow_pos hq _) (pow_pos hq _))
+  have hpos : 0 < (denominator d : ℝ) ^ j.val * (denominator d : ℝ) ^ (j.val + 1) :=
+    mul_pos (pow_pos hq _) (pow_pos hq _)
+  constructor <;> intro h <;> nlinarith
 
 private theorem sum_range_eq_fin {n : ℕ} (f : ℕ → ℕ) :
     ((List.range n).map f).sum = ∑ i : Fin n, f i.val := by

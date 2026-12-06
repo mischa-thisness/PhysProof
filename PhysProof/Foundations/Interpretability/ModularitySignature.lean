@@ -386,9 +386,8 @@ example : ∃ F : ℝ → ℝ, ∀ x y : ℝ, (fun q : ℝ × ℝ => q.1 + q.2) 
     `(1, −1)`-derivative of `x·y` is `−1`, not `0`. The test is not vacuous. -/
 example : fderiv ℝ (fun q : ℝ × ℝ => q.1 * q.2) (1, 0) (1, -1) = -1 := by
   have hmul : HasFDerivAt (fun q : ℝ × ℝ => q.1 * q.2)
-      (((1 : ℝ), (0 : ℝ)).1 • ContinuousLinearMap.snd ℝ ℝ ℝ +
-        ((1 : ℝ), (0 : ℝ)).2 • ContinuousLinearMap.fst ℝ ℝ ℝ) (1, 0) :=
-    hasFDerivAt_fst.mul hasFDerivAt_snd
+      ((1 : ℝ) • ContinuousLinearMap.snd ℝ ℝ ℝ + (0 : ℝ) • ContinuousLinearMap.fst ℝ ℝ ℝ) (1, 0) :=
+    (hasFDerivAt_fst (𝕜 := ℝ) (E := ℝ) (F := ℝ) (p := ((1 : ℝ), (0 : ℝ)))).mul hasFDerivAt_snd
   rw [hmul.fderiv]
   simp
 

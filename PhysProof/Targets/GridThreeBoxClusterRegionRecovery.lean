@@ -174,8 +174,9 @@ example :
       reducedDensity (α • threeBoxClusterCoherentPlus + β • threeBoxClusterCoherentMinus) FGH =
         ((‖α‖ ^ 2 + ‖β‖ ^ 2 : ℝ) : ℂ) • reducedDensity threeBoxClusterCoherentPlus FGH) := by
   constructor
-  · exact congrArg (fun T : CPTPMap (Fin 2) (Fin 2) => T MState.uniform)
+  · have h := congrArg (fun T : CPTPMap (Fin 2) (Fin 2) => T MState.uniform)
       (threeBoxClusterRegionDecoder_channel_identity FGH (by decide))
+    simpa only [CPTPMap.compose_eq, CPTPMap.id_MState] using h
   · rw [threeBoxClusterCoherent_code_private_iff]
     decide
 

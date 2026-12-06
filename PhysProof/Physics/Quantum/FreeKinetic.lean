@@ -92,9 +92,11 @@ theorem freeKinetic_apply_schwartz (f : SchwartzMap Space ℂ) :
   rw [LinearIsometryEquiv.apply_symm_apply]
   conv_rhs => rw [schwartzEmbedding_fourier]
   apply Lp.ext
+  have hmem : (Lp.fourierTransformₗᵢ Space ℂ) (schwartzEmbedding f) ∈
+      (UnboundedOperator.unbdMulOp kineticSymbol).domain :=
+    schwartz_mem_freeKinetic_domain f
   filter_upwards [UnboundedOperator.unbdMulOp_coeFn
-    (⟨(Lp.fourierTransformₗᵢ Space ℂ) (schwartzEmbedding f),
-      schwartz_mem_freeKinetic_domain f⟩),
+    (⟨(Lp.fourierTransformₗᵢ Space ℂ) (schwartzEmbedding f), hmem⟩),
     (𝓕 f).coeFn_toLp 2 volume, (𝓕 (kineticTest f)).coeFn_toLp 2 volume] with p hp hf hk
   rw [hp]
   simp only [schwartzEmbedding_fourier]

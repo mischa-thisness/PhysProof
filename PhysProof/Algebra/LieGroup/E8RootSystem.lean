@@ -23,7 +23,7 @@ theorem orbit_induction (P : (Fin 8 → ℤ) → Prop)
   have aux : ∀ n : ℕ, ∀ k : Fin 240, k.val = n → P (node k) := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro k hk
       by_cases h : k = 0
       · simpa only [h, node_zero] using hzero

@@ -328,7 +328,7 @@ private theorem smKernelGenerator_pow_two_ne : smKernelGenerator ^ 2 ≠ 1 := by
     Uses orderOf_eq_of_pow_and_pow_div_prime: gen^6 = 1 and for each prime p | 6,
     gen^(6/p) ≠ 1. The primes dividing 6 are 2 and 3. -/
 private theorem smKernelGenerator_orderOf : orderOf smKernelGenerator = 6 := by
-  apply orderOf_eq_of_pow_and_pow_div_prime (by norm_num : (0 : ℕ) < 6) smKernelGenerator_pow_six
+  apply orderOf_eq_of_pow_and_pow_div_prime smKernelGenerator_pow_six
   intro p hp hd
   have hp2 : 2 ≤ p := hp.two_le
   have hp6 : p ≤ 6 := Nat.le_of_dvd (by norm_num) hd

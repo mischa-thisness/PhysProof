@@ -76,10 +76,12 @@ theorem logRatio_hasDeriv {d : ℝ} (hd : 0 < d) :
 /-- Monotone logarithmic derivative and its earned increment give quantitative decay. -/
 theorem logSlope_le {d : ℝ} (hd : 2 ≤ d) : logSlope d ≤ -1/d := by
   have hd0 : 0 < d := by linarith
-  have h1 := gammaLog_deriv_monotone (by linarith : 0 < d+1)
-    (by linarith : 0 < 3*d/2) (by linarith : d+1 ≤ 3*d/2)
-  have h2 := gammaLog_deriv_monotone (by linarith : 0 < d/2+1)
-    (by linarith : 0 < 3*d/2) (by linarith : d/2+1 ≤ 3*d/2)
+  have h1 : deriv gammaLog (d + 1) ≤ deriv gammaLog (3 * d / 2) :=
+    gammaLog_deriv_monotone (Set.mem_Ioi.mpr (by linarith)) (Set.mem_Ioi.mpr (by linarith))
+      (by linarith)
+  have h2 : deriv gammaLog (d / 2 + 1) ≤ deriv gammaLog (3 * d / 2) :=
+    gammaLog_deriv_monotone (Set.mem_Ioi.mpr (by linarith)) (Set.mem_Ioi.mpr (by linarith))
+      (by linarith)
   rw [gammaLog_deriv_recurrence (by linarith : 0 < d/2)] at h2
   have hi : 1/(d/2) = 2/d := by field_simp
   rw [hi] at h2

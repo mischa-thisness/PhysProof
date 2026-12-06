@@ -823,10 +823,11 @@ variable (K : Set (Fin n → ℝ))
 
 /-- The ridge cosine `x ↦ cos (w·x + c)` on `K`, for `p = (w, c)`. -/
 noncomputable def cosRidge (p : (Fin n → ℝ) × ℝ) : C(K, ℝ) :=
-  ⟨fun x => Real.cos (∑ l, p.1 l * (x : Fin n → ℝ) l + p.2),
-    Real.continuous_cos.comp ((continuous_finsetSum _ fun l _ =>
-      continuous_const.mul ((continuous_apply l).comp continuous_subtype_val)).add
-        continuous_const)⟩
+  ⟨fun x => Real.cos (∑ l, p.1 l * (x : Fin n → ℝ) l + p.2), by
+    have hsum : Continuous (fun x : K => ∑ l : Fin n, p.1 l * (x : Fin n → ℝ) l) :=
+      continuous_finsetSum Finset.univ fun l _ =>
+        continuous_const.mul ((continuous_apply l).comp continuous_subtype_val)
+    exact Real.continuous_cos.comp (hsum.add continuous_const)⟩
 
 theorem cosRidge_apply (p : (Fin n → ℝ) × ℝ) (x : K) :
     cosRidge K p x = Real.cos (∑ l, p.1 l * (x : Fin n → ℝ) l + p.2) := rfl
@@ -1631,10 +1632,8 @@ lemma toothIter_continuous (s : ℕ) : Continuous (toothIter s) := by
 lemma yarotskyApprox_continuous (m : ℕ) : Continuous (yarotskyApprox m) := by
   unfold yarotskyApprox
   apply Continuous.sub continuous_id
-  apply continuous_finsetSum
-  intro s _
-  -- Each summand is `toothIter (s+1) x / 4^(s+1)`.
-  exact (toothIter_continuous (s + 1)).div_const _
+  exact continuous_finsetSum (Finset.range m) fun s _ =>
+    (toothIter_continuous (s + 1)).div_const _
 
 /-! ### Yarotsky error bound — base case `m = 0` (genuine theorem)
 

@@ -100,20 +100,20 @@ theorem balancedCircle_action (t : ℝ) (z : MixedSpace) :
         -Real.sin (2*t) * (z 2).re + Real.cos (2*t) * (z 2).im] := by
   rw [exteriorSquareAction_coordinates, balancedCircle_mixed, balancedCircle_scalar,
     realCoordinates_six]
+  simp only [PiLp.toLp_apply, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.head_cons]
   ext i
   fin_cases i
-  · rfl
-  · rfl
-  · rfl
-  · rfl
-  · change (((Real.cos (2*t) : ℂ) - (Real.sin (2*t) : ℂ) * Complex.I) * z 2).re =
-      Real.cos (2*t) * (z 2).re + Real.sin (2*t) * (z 2).im
-    simp only [Complex.mul_re, Complex.sub_re, Complex.sub_im,
+  · simp
+  · simp
+  · simp
+  · simp
+  · simp only [Fin.isValue, Matrix.cons_val, Matrix.head_cons, Matrix.tail_cons,
+      Complex.mul_re, Complex.sub_re, Complex.sub_im,
       Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.mul_im]
     ring
-  · change (((Real.cos (2*t) : ℂ) - (Real.sin (2*t) : ℂ) * Complex.I) * z 2).im =
-      -Real.sin (2*t) * (z 2).re + Real.cos (2*t) * (z 2).im
-    simp only [Complex.mul_re, Complex.sub_re, Complex.sub_im,
+  · simp only [Fin.isValue, Matrix.cons_val, Matrix.head_cons, Matrix.tail_cons,
+      Complex.mul_re, Complex.sub_re, Complex.sub_im,
       Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.mul_im]
     ring
 

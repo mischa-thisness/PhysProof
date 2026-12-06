@@ -139,14 +139,50 @@ run_elab withoutModifyingEnv do
   if isPhysProofDecl (← getEnv) ``Nat.add_comm then
     throwError "Linter scope claimed a core declaration"
 
+/-- True when `e` is a genuine standard order comparison (`<`, `≤`, `>`, `≥`) on `ℝ` using
+`Real.instLT` or `Real.instLE`. In Lean/Mathlib `v4.36.0`, calling `whnf` on `Real.instLT` or
+`Real.instLE` unfolds `Real.lt`/`Real.le` into `Quotient.liftOn₂` and forces full WHNF reduction
+of the real operands (hitting `maxRecDepth` on finite-sum entropies or `allSuccess _ 40`), whereas
+the genuine real order relations never reduce to `True`, `And`, `∀`, or `∃ T : Type (u + 1), ...`.
+Requiring the exact `Real.instLT`/`Real.instLE` constant ensures spoofed local `LT ℝ`/`LE ℝ`
+instances are still unfolded. -/
+private def isRealOrderExpr (e : Expr) : MetaM Bool := do
+  let fn := e.getAppFn
+  let args := e.getAppArgs
+  if args.size == 4 && args[0]!.isConstOf `Real then
+    if fn.isConstOf ``LT.lt || fn.isConstOf ``GT.gt then
+      return (← withReducible (whnf args[1]!)).isConstOf `Real.instLT
+    if fn.isConstOf ``LE.le || fn.isConstOf ``GE.ge then
+      return (← withReducible (whnf args[1]!)).isConstOf `Real.instLE
+  return false
+
+/-- Like `forallTelescopeReducing`, but stops before unfolding genuine `Real.instLT`/`Real.instLE`
+order comparisons (which cannot reduce to a `∀`-binder). -/
+private partial def forallTelescopeSafe {α : Type} (ty : Expr) (k : Array Expr → Expr → MetaM α) :
+    MetaM α := do
+  forallTelescope ty fun xs body => do
+    let bodyRed ← withReducible (whnf body)
+    if ← isRealOrderExpr bodyRed then
+      k xs bodyRed
+    else if bodyRed.isForall then
+      forallTelescopeSafe bodyRed fun ys concl =>
+        k (xs ++ ys) concl
+    else
+      forallTelescopeReducing body fun ys concl =>
+        k (xs ++ ys) concl
+
 /-- Check if an expression reduces to `True` (or a conjunction of `True`-equivalent
 propositions such as `True ∧ True`) after `whnf`. -/
 private partial def isTrueExpr (e : Expr) : MetaM Bool := do
-  if (← whnf e).isConstOf ``True then
-    return true
   let er ← withReducible (whnf e)
+  if er.isConstOf ``True then
+    return true
   if let some (lhs, rhs) := er.app2? ``And then
     return (← isTrueExpr lhs) && (← isTrueExpr rhs)
+  if ← isRealOrderExpr er then
+    return false
+  if (← whnf er).isConstOf ``True then
+    return true
   return false
 
 /-- Inspect an existential body (including nested existentials `∃ x y, True` and
@@ -224,7 +260,7 @@ private def checkVacuousConclusion (declName : Name) : MetaM (Option MessageData
   let info ← getConstInfo declName
   -- Check Prop-typed declarations (theorems/lemmas/Prop axioms)
   if ← isProp info.type then
-    return ← forallTelescopeReducing info.type fun _ ty => do
+    return ← forallTelescopeSafe info.type fun _ ty => do
       -- Check: conclusion is literally True (or True ∧ True)
       if ← isTrueExpr ty then
         return some m!"declaration has conclusion `True` — this proves nothing. \
@@ -584,7 +620,7 @@ whose witness domain is a bumped universe sort (`Sort (u + k)` with `k ≥ 2`, i
 degenerate `ULift`, `PUnit`, or tautological self-indexing witnesses unless
 accompanied by an explicit small-index cardinal/universe bound. -/
 private def hasUniverseBumpTypeWitness (ty : Expr) : MetaM Bool := do
-  forallTelescopeReducing ty fun _ concl => do
+  forallTelescopeSafe ty fun _ concl => do
     if let some (dom, _) := concl.app2? ``Exists then
       let domWhnf ← whnf dom
       if let .sort v := domWhnf then

@@ -102,9 +102,31 @@ theorem isClosed_automorphismSubgroup :
       mul ((u : Space →L[ℝ] Space) x) ((u : Space →L[ℝ] Space) y)}
   simp only [Set.setOf_forall]
   refine isClosed_iInter fun x => isClosed_iInter fun y => ?_
-  exact isClosed_eq (Units.continuous_val.clm_apply continuous_const)
-    (continuous_mul.comp ((Units.continuous_val.clm_apply continuous_const).prodMk
-      (Units.continuous_val.clm_apply continuous_const)))
+  have h1 (v : Space) :
+      Continuous (fun u : (Space →L[ℝ] Space)ˣ => ((u : Space →L[ℝ] Space) v).1) :=
+    continuous_fst.comp (Units.continuous_val.clm_apply continuous_const)
+  have h2 (v : Space) :
+      Continuous (fun u : (Space →L[ℝ] Space)ˣ => ((u : Space →L[ℝ] Space) v).2) :=
+    continuous_snd.comp (Units.continuous_val.clm_apply continuous_const)
+  have hr1 : Continuous (fun u : (Space →L[ℝ] Space)ˣ =>
+      (mul ((u : Space →L[ℝ] Space) x) ((u : Space →L[ℝ] Space) y)).1) :=
+    ((h1 x).mul (h1 y)).sub ((continuous_star.comp (h2 y)).mul (h2 x))
+  have hr2 : Continuous (fun u : (Space →L[ℝ] Space)ˣ =>
+      (mul ((u : Space →L[ℝ] Space) x) ((u : Space →L[ℝ] Space) y)).2) :=
+    ((h2 y).mul (h1 x)).add ((h2 x).mul (continuous_star.comp (h1 y)))
+  have heq :
+      {u : (Space →L[ℝ] Space)ˣ |
+        (u : Space →L[ℝ] Space) (mul x y) =
+          mul ((u : Space →L[ℝ] Space) x) ((u : Space →L[ℝ] Space) y)} =
+      {u : (Space →L[ℝ] Space)ˣ |
+        ((u : Space →L[ℝ] Space) (mul x y)).1 =
+          (mul ((u : Space →L[ℝ] Space) x) ((u : Space →L[ℝ] Space) y)).1} ∩
+      {u : (Space →L[ℝ] Space)ˣ |
+        ((u : Space →L[ℝ] Space) (mul x y)).2 =
+          (mul ((u : Space →L[ℝ] Space) x) ((u : Space →L[ℝ] Space) y)).2} := by
+    ext u; exact Prod.ext_iff
+  rw [heq]
+  exact (isClosed_eq (h1 (mul x y)) hr1).inter (isClosed_eq (h2 (mul x y)) hr2)
 
 /-- Both an automorphism and its inverse lie in one fixed operator ball.
 The inverse-graph embedding of units turns this into compactness. -/

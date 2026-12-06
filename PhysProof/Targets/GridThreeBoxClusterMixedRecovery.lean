@@ -139,19 +139,24 @@ theorem threeBoxClusterDecoder_reference_recovery {R : Type*} [Fintype R] [Decid
     exact MatrixMap.kron_id_id
   rw [hid, CPTPMap.id_MState]
 
+private theorem decoder_recovers_state (ρ : MState (Fin 2)) :
+    threeBoxClusterDecoder
+      (threeBoxClusterFGHErasure (threeBoxClusterEncodingChannel ρ)) = ρ := by
+  have h := congrArg (fun T : CPTPMap (Fin 2) (Fin 2) => T ρ)
+    threeBoxClusterDecoder_channel_identity
+  simpa only [CPTPMap.compose_eq, CPTPMap.id_MState] using h
+
 -- A genuinely mixed logical density is recovered by the same three channels.
 example : threeBoxClusterDecoder
     (threeBoxClusterFGHErasure
-      (threeBoxClusterEncodingChannel (MState.uniform : MState (Fin 2)))) = MState.uniform := by
-  exact congrArg (fun T : CPTPMap (Fin 2) (Fin 2) => T MState.uniform)
-    threeBoxClusterDecoder_channel_identity
+      (threeBoxClusterEncodingChannel (MState.uniform : MState (Fin 2)))) = MState.uniform :=
+  decoder_recovers_state MState.uniform
 
 -- Both computational basis inputs use the actual encoding and erasure maps.
 example (i : Fin 2) : threeBoxClusterDecoder
     (threeBoxClusterFGHErasure (threeBoxClusterEncodingChannel (MState.pure (Ket.basis i)))) =
-      MState.pure (Ket.basis i) := by
-  exact congrArg (fun T : CPTPMap (Fin 2) (Fin 2) => T (MState.pure (Ket.basis i)))
-    threeBoxClusterDecoder_channel_identity
+      MState.pure (Ket.basis i) :=
+  decoder_recovers_state (MState.pure (Ket.basis i))
 
 private def imaginaryKet : Ket (Fin 2) where
   vec := ![(Real.sqrt (1 / 2 : ℝ) : ℂ), (Real.sqrt (1 / 2 : ℝ) : ℂ) * Complex.I]
@@ -161,9 +166,8 @@ private def imaginaryKet : Ket (Fin 2) where
 -- A nonreal off-diagonal is retained, beyond merely recovering basis populations.
 example : threeBoxClusterDecoder
     (threeBoxClusterFGHErasure (threeBoxClusterEncodingChannel (MState.pure imaginaryKet))) =
-      MState.pure imaginaryKet := by
-  exact congrArg (fun T : CPTPMap (Fin 2) (Fin 2) => T (MState.pure imaginaryKet))
-    threeBoxClusterDecoder_channel_identity
+      MState.pure imaginaryKet :=
+  decoder_recovers_state (MState.pure imaginaryKet)
 
 -- The reference theorem applies to an actually entangled joint input.
 example : (Ket.MES (Fin 2)).IsEntangled ∧

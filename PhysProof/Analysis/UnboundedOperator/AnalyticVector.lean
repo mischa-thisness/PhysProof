@@ -2249,22 +2249,12 @@ lemma AnalyticOrbit.hasDerivAt_expOrbit_general
       (fun z : ℂ => ∑' n : ℕ, (z ^ n / (Nat.factorial n : ℂ)) • o.seq n)
       (∑' n : ℕ,
         ((n : ℂ) * t ^ (n - 1) / (Nat.factorial n : ℂ)) • o.seq n) t := by
-    refine hasDerivAt_tsum_of_isPreconnected (u :=
-        fun n : ℕ =>
-          (n : ℝ) * r0 ^ (n - 1) / (Nat.factorial n : ℝ) * ‖o.seq n‖)
-      ?_ Metric.isOpen_ball (convex_ball _ _).isPreconnected
-      (fun n y _ => o.expOrbit_term_hasDerivAt n y)
-      (fun n y hy => o.expOrbit_term_deriv_norm_le n y r0 hr0_pos.le
-        (by rw [Metric.mem_ball, dist_zero_right] at hy; exact hy.le))
-      (Metric.mem_ball_self hr0_pos) ?_
-      (by rw [Metric.mem_ball, dist_zero_right]; exact h_t_lt_r0)
-    · -- Summable u: lift from the shifted-by-1 sum, which is exactly
-      -- (o.shift).summable_at_smaller_radius at r0.
+    have hu_sum : Summable (fun n : ℕ =>
+        (n : ℝ) * r0 ^ (n - 1) / (Nat.factorial n : ℝ) * ‖o.seq n‖) := by
       have h_shift_summable :
           Summable (fun m : ℕ =>
             ‖o.seq (m + 1)‖ * r0 ^ m / (Nat.factorial m : ℝ)) :=
         (o.shift).summable_at_smaller_radius hr0_pos.le h_r0_lt_half.le
-      -- Massage to the form `fun n => u (n+1)` and lift via summable_nat_add_iff.
       have h_shifted_eq :
           (fun m : ℕ =>
             (((m + 1 : ℕ) : ℝ) * r0 ^ ((m + 1) - 1)
@@ -2286,7 +2276,7 @@ lemma AnalyticOrbit.hasDerivAt_expOrbit_general
               / (Nat.factorial (m + 1) : ℝ) * ‖o.seq (m + 1)‖)) := by
         rw [h_shifted_eq]; exact h_shift_summable
       exact (summable_nat_add_iff 1).mp h_shifted_u_summable
-    · -- Summable (g · 0): finite support — only the n=0 term is nonzero.
+    have h0_sum : Summable (fun n : ℕ => ((0 : ℂ) ^ n / (Nat.factorial n : ℂ)) • o.seq n) := by
       apply summable_of_ne_finset_zero (s := Finset.range 1)
       intro n hn
       simp only [Finset.mem_range, not_lt] at hn
@@ -2294,6 +2284,18 @@ lemma AnalyticOrbit.hasDerivAt_expOrbit_general
       show ((0:ℂ) ^ n / (Nat.factorial n : ℂ)) • o.seq n = (0 : H)
       rw [zero_pow h_n_ne]
       simp
+    exact hasDerivAt_tsum_of_isPreconnected
+      (g := fun n z => (z ^ n / (Nat.factorial n : ℂ)) • o.seq n)
+      (g' := fun n z => ((n : ℂ) * z ^ (n - 1) / (Nat.factorial n : ℂ)) • o.seq n)
+      (t := Metric.ball (0 : ℂ) r0) (y₀ := (0 : ℂ))
+      (u := fun n : ℕ =>
+        (n : ℝ) * r0 ^ (n - 1) / (Nat.factorial n : ℝ) * ‖o.seq n‖)
+      hu_sum Metric.isOpen_ball (convex_ball (0 : ℂ) r0).isPreconnected
+      (fun n y _ => o.expOrbit_term_hasDerivAt n y)
+      (fun n y hy => o.expOrbit_term_deriv_norm_le n y r0 hr0_pos.le
+        (by rw [Metric.mem_ball, dist_zero_right] at hy; exact hy.le))
+      (Metric.mem_ball_self hr0_pos) h0_sum
+      (by rw [Metric.mem_ball, dist_zero_right]; exact h_t_lt_r0)
   -- Identify the RHS sum with `(o.shift).expOrbit t`. The LHS function
   -- is definitionally equal to `o.expOrbit`.
   have h_shift_eq :

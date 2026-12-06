@@ -132,16 +132,10 @@ theorem frameTime_surjective {u : MinkowskiSpace} (hu : lorentzInner u u = -1) (
 
 /-- Sanity: the frame time of any `g` is future directed: the vector has positive time part. -/
 theorem frameTime_future (g : PoincareCover) : 0 < frameTime g 0 := by
-  have h := (sl2c_to_lorentz g.2).property.2.2
-  have he : frameTime g 0 = (sl2c_to_lorentz g.2).val 0 0 := by
-    change (sl2c_to_lorentz g.2).val.mulVec (Pi.single 0 1) 0 = _
-    rw [Matrix.mulVec_single_one]
-    rfl
-  rw [he]
-  first
-    | exact h
-    | exact lt_of_lt_of_le one_pos h
-    | positivity
+  rw [frameTime, lorentzAction]
+  generalize sl2c_to_lorentz g.2 = Λ
+  rw [Matrix.mulVec_single_one, Matrix.col_apply]
+  exact Λ.property.2.2
 
 #print axioms frameTime_surjective
 #print axioms frameTime_future

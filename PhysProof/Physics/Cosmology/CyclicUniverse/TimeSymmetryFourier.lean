@@ -173,7 +173,8 @@ theorem qform_psi_eq_sum_freq (C : Coarsegraining D m) (α : Fin D → ℂ) (E :
     _ = ∑ p : Fin D × Fin D, (starRingEnd ℂ) (α p.1) * α p.2 * C.M a p.1 p.2 *
             Complex.exp (↑((E p.1 - E p.2) * t) * I) :=
         Finset.sum_fiberwise_of_maps_to (g := fun p : Fin D × Fin D => E p.1 - E p.2)
-          (fun p _ => Finset.mem_image_of_mem _ (Finset.mem_univ p)) _
+          (fun p _ => Finset.mem_image_of_mem (fun q : Fin D × Fin D => E q.1 - E q.2)
+            (Finset.mem_univ p)) _
     _ = _ := Fintype.sum_prod_type _
 
 /-- **Real Fourier expansion of the Born probability**:

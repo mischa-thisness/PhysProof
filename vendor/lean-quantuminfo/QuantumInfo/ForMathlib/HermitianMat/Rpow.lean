@@ -393,52 +393,31 @@ theorem rpowApprox_mono {A B : HermitianMat d ℂ} (hA : A.mat.PosDef) (hB : B.m
       · exact add_le_add_left hAB _
     exact smul_le_smul_of_nonneg_left (sub_le_sub_left h_inv_antitone _) (Real.rpow_nonneg ht.1.le q)
   rw [ intervalIntegral.integral_of_le hT.le, intervalIntegral.integral_of_le hT.le ] at *
-  refine integral_mono_ae ?_ ?_ h_integral_mono
-  · refine ContinuousOn.integrableOn_Icc ?_ |> fun h => h.mono_set <| Set.Ioc_subset_Icc_self
-    have h_cont : ContinuousOn (fun t : ℝ => t ^ q) (Set.Icc 0 T) := by
-      exact continuousOn_id.rpow_const fun x hx => Or.inr <| by linarith;
-    have h_cont_inv : ContinuousOn (fun t : ℝ => (A + t • 1 : Matrix d d ℂ)⁻¹) (Set.Icc 0 T) := by
-      have h_cont_inv : ∀ t ∈ Set.Icc 0 T, (A + t • 1 : Matrix d d ℂ).PosDef := by
-        intro t ht
-        exact hA.add_posSemidef (Matrix.PosSemidef.one.smul ht.1)
-      have h_cont_inv : ContinuousOn (fun t : ℝ => (A + t • 1 : Matrix d d ℂ)⁻¹) (Set.Icc 0 T) := by
-        have h_det_cont : ContinuousOn (fun t : ℝ => Matrix.det (A + t • 1 : Matrix d d ℂ)) (Set.Icc 0 T) := by
-          fun_prop (disch := solve_by_elim)
-        have h_adj_cont : ContinuousOn (fun t : ℝ => Matrix.adjugate (A + t • 1 : Matrix d d ℂ)) (Set.Icc 0 T) := by
-          fun_prop (disch := solve_by_elim)
-        simp_all [Matrix.inv_def]
-        exact ContinuousOn.smul ( h_det_cont.inv₀ fun t ht => by specialize h_cont_inv t ht.1 ht.2; exact h_cont_inv.det_pos.ne' ) h_adj_cont
-      exact h_cont_inv
-    have h_cont_inv : ContinuousOn (fun t : ℝ => (1 + t)⁻¹ • (1 : HermitianMat d ℂ) - (A + t • 1 : Matrix d d ℂ)⁻¹) (Set.Icc 0 T) := by
-      exact ContinuousOn.sub ( ContinuousOn.smul ( ContinuousOn.inv₀ ( continuousOn_const.add continuousOn_id ) fun t ht => by first | linarith [ ht.1 ] | (simp only [Pi.add_apply, id_eq]; linarith [ ht.1 ]) ) continuousOn_const ) h_cont_inv
-    -- NOTE (v4.32.2): `convert … using 1` now leaves an `Iff` between the two
-    -- `ContinuousOn` statements rather than an equality of the two functions, so
-    -- `ext` no longer applies. The two sides differ only by `Pi.smul` unfolding
-    -- and the `HermitianMat` coercion, both definitional.
-    convert h_cont.smul h_cont_inv using 1
-    first
-      | exact continuousOn_iff_coe _
-      | (rw [continuousOn_iff_coe]; rfl)
-      | (ext; exact continuousOn_iff_coe _)
-      | (rw [continuousOn_iff_coe]; simp [Pi.smul_apply])
-  · have h_cont_tq : ContinuousOn (fun t : ℝ => t ^ q) (Set.Icc 0 T) := by
-      exact continuousOn_id.rpow_const fun x hx => Or.inr hq
-    have h_cont_inv : ContinuousOn (fun t : ℝ => (B + t • 1)⁻¹) (Set.Icc 0 T) := by
-      have h_cont_inv : ∀ t ∈ Set.Icc 0 T, (B + t • 1).mat.PosDef := by
-        intro t ht
-        exact hB.add_posSemidef (Matrix.PosSemidef.one.rsmul ht.1)
-      have h_det_cont : ContinuousOn (fun t : ℝ => (B + t • 1).mat.det) (Set.Icc 0 T) := by
-        fun_prop (disch := solve_by_elim)
-      have h_adj_cont : ContinuousOn (fun t : ℝ => (B + t • 1).mat.adjugate) (Set.Icc 0 T) := by
-        fun_prop (disch := solve_by_elim)
-      have h_inv_cont : ContinuousOn (fun t : ℝ => (B + t • 1).mat⁻¹) (Set.Icc 0 T) := by
-        have h_inv_cont : ∀ t ∈ Set.Icc 0 T, (B + t • 1).mat⁻¹ = (B + t • 1).mat.det⁻¹ • (B + t • 1).mat.adjugate := by
-          intro t ht
-          simp [Matrix.inv_def]
-        exact ContinuousOn.congr ( ContinuousOn.smul ( h_det_cont.inv₀ fun t ht => ne_of_gt <| h_cont_inv t ht |> fun h => h.det_pos ) h_adj_cont ) h_inv_cont
-      exact (continuousOn_iff_coe fun t => (B + t • 1)⁻¹).mpr h_inv_cont
-    exact (h_cont_tq.smul ((((continuousOn_const.add continuousOn_id).inv₀ (by simp; grind)).smul
-      continuousOn_const).sub h_cont_inv)).integrableOn_Icc.mono_set (Set.Ioc_subset_Icc_self)
+  have h_branch (X : HermitianMat d ℂ) (hX : X.mat.PosDef) :
+      IntegrableOn (fun t : ℝ => t ^ q • ((1 + t)⁻¹ • (1 : HermitianMat d ℂ) - (X + t • 1)⁻¹))
+        (Set.Ioc 0 T) := by
+    have h_cont_tq : ContinuousOn (fun t : ℝ => t ^ q) (Set.Icc 0 T) :=
+      continuousOn_id.rpow_const fun _ _ => Or.inr hq
+    have h_mat : Continuous (fun t : ℝ => (X + t • 1).mat) :=
+      continuous_const.add (continuous_id.smul continuous_const)
+    have h_inv_mat : ContinuousOn (fun t : ℝ => (X + t • 1).mat⁻¹) (Set.Icc 0 T) := by
+      have h_eq : (fun t : ℝ => (X + t • 1).mat⁻¹) =
+          fun t : ℝ => (X + t • 1).mat.det⁻¹ • (X + t • 1).mat.adjugate := by
+        funext t
+        rw [Matrix.inv_def, Ring.inverse_eq_inv']
+      rw [h_eq]
+      have hdet : ContinuousOn (fun t : ℝ => (X + t • 1).mat.det) (Set.Icc 0 T) :=
+        h_mat.matrix_det.continuousOn
+      exact (hdet.inv₀ fun t ht =>
+        (hX.add_posSemidef (Matrix.PosSemidef.one.rsmul ht.1)).det_pos.ne').smul
+          h_mat.matrix_adjugate.continuousOn
+    have h_cont_inv : ContinuousOn (fun t : ℝ => (X + t • 1)⁻¹) (Set.Icc 0 T) :=
+      (continuousOn_iff_coe fun t => (X + t • 1)⁻¹).mpr h_inv_mat
+    have h_cont_1 : ContinuousOn (fun t : ℝ => (1 + t)⁻¹ • (1 : HermitianMat d ℂ)) (Set.Icc 0 T) :=
+      ((continuousOn_const.add continuousOn_id : ContinuousOn (fun t : ℝ => 1 + t) (Set.Icc 0 T)).inv₀
+        fun t ht => ne_of_gt (add_pos_of_pos_of_nonneg zero_lt_one ht.1)).smul continuousOn_const
+    exact (h_cont_tq.smul (h_cont_1.sub h_cont_inv)).integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self
+  exact integral_mono_ae (h_branch A hA) (h_branch B hB) h_integral_mono
 
 open MeasureTheory ComplexOrder in
 /-- The scalar function underlying rpowApprox via the CFC. -/
@@ -477,7 +456,15 @@ theorem rpowApprox_eq_cfc_scalar (A : HermitianMat d ℂ) (hA : A.mat.PosDef) (q
       have h_integrable : IntervalIntegrable (fun t : ℝ => t ^ q * (1 / (1 + t) - 1 / (A.H.eigenvalues u + t))) volume 0 T := by
         have h_pos : 0 < A.H.eigenvalues u := by
           exact Matrix.PosDef.eigenvalues_pos hA u
-        exact ContinuousOn.intervalIntegrable ( by exact ContinuousOn.mul ( continuousOn_id.rpow_const fun x hx => Or.inr <| by linarith ) <| ContinuousOn.sub ( continuousOn_const.div ( continuousOn_const.add continuousOn_id ) fun x hx => by linarith [ Set.mem_Icc.mp <| by simpa [ hT.le ] using hx ] ) ( continuousOn_const.div ( continuousOn_const.add continuousOn_id ) fun x hx => by linarith [ Set.mem_Icc.mp <| by simpa [ hT.le ] using hx ] ) ) ..;
+        have h1 : ContinuousOn (fun t : ℝ => 1 / (1 + t)) (Set.uIcc 0 T) :=
+          (continuousOn_const : ContinuousOn (fun _ : ℝ => (1 : ℝ)) (Set.uIcc 0 T)).div
+            (continuousOn_const.add continuousOn_id : ContinuousOn (fun t : ℝ => 1 + t) (Set.uIcc 0 T))
+            fun t ht => ne_of_gt (add_pos_of_pos_of_nonneg zero_lt_one (Set.uIcc_of_le hT.le ▸ ht).1)
+        have h2 : ContinuousOn (fun t : ℝ => 1 / (A.H.eigenvalues u + t)) (Set.uIcc 0 T) :=
+          (continuousOn_const : ContinuousOn (fun _ : ℝ => (1 : ℝ)) (Set.uIcc 0 T)).div
+            (continuousOn_const.add continuousOn_id : ContinuousOn (fun t : ℝ => A.H.eigenvalues u + t) (Set.uIcc 0 T))
+            fun t ht => ne_of_gt (add_pos_of_pos_of_nonneg h_pos (Set.uIcc_of_le hT.le ▸ ht).1)
+        exact ((continuousOn_id.rpow_const fun _ _ => Or.inr hq).mul (h1.sub h2)).intervalIntegrable
       exact h_integrable
     exact integral_cfc_eq_cfc_integral _ _ _ h_integrable
   unfold HermitianMat.rpowApprox scalarRpowApprox; simp_all +singlePass;
@@ -600,14 +587,11 @@ lemma tendsto_rpowApprox (hA : A.mat.PosDef) (hq : 0 < q) (hq1 : q < 1) :
     filter_upwards [Filter.eventually_gt_atTop 0] with T hT
     exact rpowApprox_eq_cfc_scalar A hA q T hq.le hT
   rw [Filter.tendsto_congr' h_eq, h_target]
-  have h_expand_src : ∀ T, (A.cfc (scalarRpowApprox q T)).mat = ∑ i, scalarRpowApprox q T (A.H.eigenvalues i) • (A.H.eigenvectorUnitary.val * (Matrix.single i i 1) * A.H.eigenvectorUnitary.val.conjTranspose) :=
-    fun T => cfc_toMat_eq_sum_smul_proj A (scalarRpowApprox q T)
-  have h_expand_tgt : (A.cfc (fun x => rpowConst q * (x ^ q - 1))).mat = ∑ i, (rpowConst q * (A.H.eigenvalues i ^ q - 1)) • (A.H.eigenvectorUnitary.val * (Matrix.single i i 1) * A.H.eigenvectorUnitary.val.conjTranspose) :=
-    cfc_toMat_eq_sum_smul_proj A (fun x => rpowConst q * (x ^ q - 1))
-  have h_sum : Tendsto (fun T : ℝ => ∑ i, scalarRpowApprox q T (A.H.eigenvalues i) • (A.H.eigenvectorUnitary.val * (Matrix.single i i 1) * A.H.eigenvectorUnitary.val.conjTranspose)) atTop (nhds (∑ i, (rpowConst q * (A.H.eigenvalues i ^ q - 1)) • (A.H.eigenvectorUnitary.val * (Matrix.single i i 1) * A.H.eigenvectorUnitary.val.conjTranspose))) := by
+  have h_expand_src (T : ℝ) := cfc_toMat_eq_sum_smul_proj A (scalarRpowApprox q T)
+  have h_expand_tgt := cfc_toMat_eq_sum_smul_proj A (fun x => rpowConst q * (x ^ q - 1))
+  have h_sum : Tendsto (fun T : ℝ => ∑ i, scalarRpowApprox q T (A.H.eigenvalues i) • (A.H.eigenvectorUnitary.val * (Matrix.single i i (1 : ℂ)) * A.H.eigenvectorUnitary.val.conjTranspose)) atTop (nhds (∑ i, (rpowConst q * (A.H.eigenvalues i ^ q - 1)) • (A.H.eigenvectorUnitary.val * (Matrix.single i i (1 : ℂ)) * A.H.eigenvectorUnitary.val.conjTranspose))) := by
     refine tendsto_finsetSum _ fun i _ => ?_
-    have := scalarRpowApprox_tendsto (hA.eigenvalues_pos i) hq hq1
-    exact Filter.Tendsto.smul_const (Complex.continuous_ofReal.continuousAt.tendsto.comp this) _
+    exact (scalarRpowApprox_tendsto (hA.eigenvalues_pos i) hq hq1).smul_const _
   open scoped Matrix.Norms.Frobenius in
   rw [tendsto_iff_norm_sub_tendsto_zero] at *
   convert h_sum using 2 with T

@@ -224,7 +224,10 @@ theorem threeBoxClusterReadout_perfect :
     threeBoxClusterReadoutMatrix_expectations.2.1] at hp
   simp only [reducedMState_matrix, ← inner_liftLocal_eq_trace_reducedDensity,
     threeBoxClusterReadoutMatrix_expectations.2.2] at hm
-  norm_num at hp hm
+  rw [Complex.one_re, show (1 + (1 : ℝ)) / 2 = 1 by norm_num,
+    show (1 - (1 : ℝ)) / 2 = 0 by norm_num] at hp
+  rw [Complex.neg_re, Complex.one_re, show (1 + -(1 : ℝ)) / 2 = 0 by norm_num,
+    show (1 - -(1 : ℝ)) / 2 = 1 by norm_num] at hm
   exact ⟨hp.1, hp.2, hm.1, hm.2, by simp [binarySuccess, hp.1, hm.2]⟩
 
 private def unused : d := fun v => if v.val = (1, 1) then 1 else 0
@@ -249,10 +252,8 @@ example (A : Finset (Vertex 3)) (hA : A.card ≤ 2)
     (Λ : POVM (Fin 2) (RegionConfiguration 2 A)) :
     Λ.measure (reducedMState threeBoxClusterState threeBoxClusterState_norm A) =
       Λ.measure
-        (reducedMState threeBoxClusterPartner threeBoxClusterPartner_norm_orthogonal.1 A) := by
-  congr 1
-  apply MState.ext_m
-  exact threeBoxCluster_reducedDensity_eq_partner A hA
+        (reducedMState threeBoxClusterPartner threeBoxClusterPartner_norm_orthogonal.1 A) :=
+  congrArg Λ.measure (MState.ext_m (threeBoxCluster_reducedDensity_eq_partner A hA))
 
 -- Both effect matrices are positive and the actual POVM normalization is identity.
 example : (threeBoxClusterReadout.mats 0).mat.PosSemidef ∧

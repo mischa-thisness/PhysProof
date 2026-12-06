@@ -294,9 +294,8 @@ theorem noether_conservation (L : AutonomousLagrangian ℝ)
     rw [hξ_eq]
     -- p ↦ fderiv ℝ (uncurry flow) p (1, 0) is C^∞ because uncurry flow is C^∞
     have hfderiv_smooth : ContDiff ℝ ⊤ (fun p : ℝ × ℝ =>
-        fderiv ℝ (Function.uncurry sym.flow) p ((1 : ℝ), (0 : ℝ))) := by
-      have h := hflow.contDiff_fderiv_apply (m := ⊤) le_top
-      exact h.comp (contDiff_id.prodMk contDiff_const)
+        fderiv ℝ (Function.uncurry sym.flow) p ((1 : ℝ), (0 : ℝ))) :=
+      (hflow.fderiv_right (m := ⊤) (by simp)).clm_apply contDiff_const
     exact (hfderiv_smooth.comp (contDiff_const.prodMk contDiff_id)).differentiable
       WithTop.top_ne_zero
   -- ξ ∘ q is differentiable

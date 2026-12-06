@@ -178,7 +178,6 @@ theorem coordinate_less_half :
     measure_eq_zero_iff_ae_notMem.mp coordinate_diagonal_null
   have hc : Lᶜ =ᵐ[volume] Prod.swap ⁻¹' L := by
     filter_upwards [hne] with p hp
-    apply propext
     change ¬p.1 < p.2 ↔ p.2 < p.1
     exact (not_lt).trans (le_iff_lt_or_eq.trans (or_iff_left hp.symm))
   have hsum := measureReal_add_measureReal_compl (μ := (volume : Measure (I × I))) hL
@@ -282,7 +281,6 @@ theorem comparable_ae_timelike : comparable =ᵐ[volume] timelike := by
   filter_upwards [hn] with p hp
   have hne : p.1.1 ≠ p.2.1 ∧ p.1.2 ≠ p.2.2 := by
     simpa only [nullBoundary,mem_setOf_eq,not_or] using hp
-  apply propext
   change (Precedes (event p.1) (event p.2) ∨ Precedes (event p.2) (event p.1)) ↔
     (Chronological (event p.1) (event p.2) ∨ Chronological (event p.2) (event p.1))
   simp only [event_precedes_iff,event_chronological_iff,le_iff_lt_or_eq,

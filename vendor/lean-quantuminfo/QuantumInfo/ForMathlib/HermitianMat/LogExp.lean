@@ -191,8 +191,12 @@ lemma Real.integral_inv_sub_inv_finite (x T : ℝ) (hx : 0 < x) (hT : 0 < T) :
     · exact continuousOn_of_forall_continuousAt fun t ht => ContinuousAt.div continuousAt_const continuousAt_id ( by cases Set.mem_uIcc.mp ht <;> linarith );
     · exact funext fun x => by simp [ div_eq_inv_mul ] ;
     · exact continuousOn_of_forall_continuousAt fun t ht => ContinuousAt.div continuousAt_const continuousAt_id <| by cases Set.mem_uIcc.mp ht <;> linarith;
-  · exact ContinuousOn.intervalIntegrable ( by exact continuousOn_of_forall_continuousAt fun t ht => ContinuousAt.div continuousAt_const ( continuousAt_const.add continuousAt_id ) ( by linarith [ Set.mem_Icc.mp ( by simpa [ hT.le ] using ht ) ] ) );
-  · exact ContinuousOn.intervalIntegrable ( by exact continuousOn_of_forall_continuousAt fun t ht => ContinuousAt.div continuousAt_const ( continuousAt_const.add continuousAt_id ) ( by linarith [ Set.mem_Icc.mp ( by simpa [ hT.le ] using ht ) ] ) )
+  · exact ((continuousOn_const : ContinuousOn (fun _ : ℝ => (1 : ℝ)) (Set.uIcc 0 T)).div
+      (continuousOn_const.add continuousOn_id : ContinuousOn (fun t : ℝ => 1 + t) (Set.uIcc 0 T))
+      fun t ht => ne_of_gt (add_pos_of_pos_of_nonneg zero_lt_one (Set.uIcc_of_le hT.le ▸ ht).1)).intervalIntegrable
+  · exact ((continuousOn_const : ContinuousOn (fun _ : ℝ => (1 : ℝ)) (Set.uIcc 0 T)).div
+      (continuousOn_const.add continuousOn_id : ContinuousOn (fun t : ℝ => x + t) (Set.uIcc 0 T))
+      fun t ht => ne_of_gt (add_pos_of_pos_of_nonneg hx (Set.uIcc_of_le hT.le ▸ ht).1)).intervalIntegrable
 
 /--
 The limit of $\log((1+T)/(x+T))$ as $T \to \infty$ is 0, for $x > 0$.
@@ -202,7 +206,14 @@ lemma Real.tendsto_log_div_add_atTop (x : ℝ) :
   -- We can divide the numerator and the denominator by $b$ and then take the limit as $b$ approaches infinity.
   suffices h_div : Filter.Tendsto (fun b => Real.log ((1 / b + 1) / (x / b + 1))) Filter.atTop (nhds 0) by
     refine h_div.congr' ( by filter_upwards [ Filter.eventually_gt_atTop 0 ] with b hb using by rw [ show ( 1 + b ) / ( x + b ) = ( 1 / b + 1 ) / ( x / b + 1 ) by rw [ div_add_one, div_add_one, div_div_div_cancel_right₀ ] <;> positivity ] );
-  exact le_trans ( Filter.Tendsto.log ( Filter.Tendsto.div ( Filter.Tendsto.add ( tendsto_const_nhds.div_atTop Filter.tendsto_id ) tendsto_const_nhds ) ( Filter.Tendsto.add ( tendsto_const_nhds.div_atTop Filter.tendsto_id ) tendsto_const_nhds ) ( by positivity ) ) ( by positivity ) ) ( by norm_num )
+  have hnum : Filter.Tendsto (fun b : ℝ => 1 / b + 1) Filter.atTop (nhds ((0 : ℝ) + 1)) :=
+    (tendsto_const_nhds.div_atTop Filter.tendsto_id).add tendsto_const_nhds
+  have hden : Filter.Tendsto (fun b : ℝ => x / b + 1) Filter.atTop (nhds ((0 : ℝ) + 1)) :=
+    (tendsto_const_nhds.div_atTop Filter.tendsto_id).add tendsto_const_nhds
+  have hquot : Filter.Tendsto (fun b : ℝ => (1 / b + 1) / (x / b + 1)) Filter.atTop
+      (nhds (((0 : ℝ) + 1) / ((0 : ℝ) + 1))) :=
+    hnum.div hden (by norm_num)
+  simpa using hquot.log (by norm_num)
 
 set_option maxHeartbeats 1000000 in
 open ComplexOrder MeasureTheory intervalIntegral in
@@ -215,7 +226,7 @@ theorem logApprox_mono {x y : HermitianMat d 𝕜} (hx : x.mat.PosDef) (hy : y.m
     ∫ t in (0)..T, ((1 + t)⁻¹ • (1 : HermitianMat d 𝕜) - (y + t • 1)⁻¹) := by
   -- By the properties of the integral, we can bring the limit inside, so we have:
   have h_integrable : ContinuousOn (fun t : ℝ => (1 + t)⁻¹ • (1 : HermitianMat d 𝕜)) (Set.Icc 0 T) ∧ ContinuousOn (fun t : ℝ => (x + t • 1)⁻¹) (Set.Icc 0 T) ∧ ContinuousOn (fun t : ℝ => (y + t • 1)⁻¹) (Set.Icc 0 T) := by
-    refine' ⟨ ContinuousOn.smul ( ContinuousOn.inv₀ ( continuousOn_const.add continuousOn_id ) fun t ht => by first | linarith [ ht.1 ] | (simp only [Pi.add_apply, id_eq]; linarith [ ht.1 ]) ) continuousOn_const, _, _ ⟩;
+    refine' ⟨ ((continuousOn_const.add continuousOn_id : ContinuousOn (fun t : ℝ => 1 + t) (Set.Icc 0 T)).inv₀ fun t ht => ne_of_gt (add_pos_of_pos_of_nonneg zero_lt_one ht.1)).smul continuousOn_const, _, _ ⟩;
     · refine' ContinuousOn.comp ( show ContinuousOn ( fun m : HermitianMat d 𝕜 => m⁻¹ ) ( { m : HermitianMat d 𝕜 | m.mat.PosDef } ) from _ ) _ _;
       · intro m hm;
         refine' ContinuousAt.continuousWithinAt _;
@@ -265,13 +276,16 @@ theorem logApprox_mono {x y : HermitianMat d 𝕜} (hx : x.mat.PosDef) (hy : y.m
               simp [ mul_assoc, mul_comm, mul_left_comm, Algebra.smul_def ];
           exact ne_of_gt ( h_det_pos t ht |> fun h => h.det_pos )
         have h_cont_inv : ContinuousOn (fun t : ℝ => (y + t • 1 : Matrix d d 𝕜)⁻¹) (Set.Icc 0 T) := by
-          have h_cont_det : ContinuousOn (fun t : ℝ => (y + t • 1 : Matrix d d 𝕜).det) (Set.Icc 0 T) := by
-            fun_prop
-          have h_cont_adj : ContinuousOn (fun t : ℝ => (y + t • 1 : Matrix d d 𝕜).adjugate) (Set.Icc 0 T) := by
-            fun_prop;
-          simp_all [ Matrix.inv_def ];
-          exact ContinuousOn.smul ( h_cont_det.inv₀ fun t ht => h_inv t ht.1 ht.2 ) h_cont_adj;
-        convert h_cont_inv using 1;
+          have h_mat : Continuous (fun t : ℝ => (y + t • 1 : Matrix d d 𝕜)) :=
+            continuous_const.add (continuous_id.smul continuous_const)
+          have h_eq : (fun t : ℝ => (y + t • 1 : Matrix d d 𝕜)⁻¹) =
+              fun t : ℝ => (y + t • 1 : Matrix d d 𝕜).det⁻¹ • (y + t • 1 : Matrix d d 𝕜).adjugate := by
+            funext t
+            rw [Matrix.inv_def, Ring.inverse_eq_inv']
+          rw [h_eq]
+          exact (h_mat.matrix_det.continuousOn.inv₀ fun t ht => h_inv t ht).smul
+            h_mat.matrix_adjugate.continuousOn
+        exact h_cont_inv
       rw [ continuousOn_iff_continuous_restrict ] at *;
       exact continuous_induced_rng.mpr h_cont
   rw [ intervalIntegral.integral_of_le hT.le, intervalIntegral.integral_of_le hT.le ];
@@ -342,15 +356,14 @@ theorem logApprox_eq_cfc_scalar
   unfold scalarLogApprox logApprox;
   rw [ intervalIntegral.integral_congr fun t ht => ?_ ];
   convert integral_cfc_eq_cfc_integral 0 T ( fun t u => ( 1 + t ) ⁻¹ - ( u + t ) ⁻¹ ) ?_ using 1;
-  · intro i;
-    apply_rules [ ContinuousOn.intervalIntegrable ];
-    field_simp;
-    apply_rules [ ContinuousOn.sub, ContinuousOn.div, continuousOn_const, continuousOn_id ];
-    · fun_prop;
-    · exact fun x hx => by cases Set.mem_uIcc.mp hx <;> linarith;
-    · fun_prop;
-    · have := hx.eigenvalues_pos i;
-      exact fun t ht => ne_of_gt ( add_pos_of_pos_of_nonneg this ( by cases Set.mem_uIcc.mp ht <;> linarith ) );
+  · intro i
+    have h1 : ContinuousOn (fun t : ℝ => (1 + t)⁻¹) (Set.uIcc 0 T) :=
+      (continuousOn_const.add continuousOn_id : ContinuousOn (fun t : ℝ => 1 + t) (Set.uIcc 0 T)).inv₀
+        fun t ht => ne_of_gt (add_pos_of_pos_of_nonneg zero_lt_one (Set.uIcc_of_le hT.le ▸ ht).1)
+    have h2 : ContinuousOn (fun t : ℝ => (x.H.eigenvalues i + t)⁻¹) (Set.uIcc 0 T) :=
+      (continuousOn_const.add continuousOn_id : ContinuousOn (fun t : ℝ => x.H.eigenvalues i + t) (Set.uIcc 0 T)).inv₀
+        fun t ht => ne_of_gt (add_pos_of_pos_of_nonneg (hx.eigenvalues_pos i) (Set.uIcc_of_le hT.le ▸ ht).1)
+    exact (h1.sub h2).intervalIntegrable
   · apply integrand_eq x hx t
     cases Set.mem_uIcc.mp ht <;> linarith
 
@@ -595,7 +608,10 @@ theorem logApprox_concave {n 𝕜 : Type*} [Fintype n] [DecidableEq n] [RCLike �
     have h_integrable := integrable_inv_shift hz T hT
     rw [ intervalIntegrable_iff_integrableOn_Ioc_of_le hT ] at *
     refine MeasureTheory.Integrable.sub ?_ h_integrable
-    exact ContinuousOn.integrableOn_Icc ( by exact continuousOn_of_forall_continuousAt fun t ht => ContinuousAt.smul ( ContinuousAt.inv₀ ( continuousAt_const.add continuousAt_id ) ( by first | linarith [ ht.1 ] | (simp only [Pi.add_apply, id_eq]; linarith [ ht.1 ]) ) ) continuousAt_const ) |> fun h => h.mono_set ( Set.Ioc_subset_Icc_self );
+    have h1_cont : ContinuousOn (fun t : ℝ => (1 + t)⁻¹ • (1 : HermitianMat n 𝕜)) (Set.Icc 0 T) :=
+      ((continuousOn_const.add continuousOn_id : ContinuousOn (fun t : ℝ => 1 + t) (Set.Icc 0 T)).inv₀
+        fun t ht => ne_of_gt (add_pos_of_pos_of_nonneg zero_lt_one ht.1)).smul continuousOn_const
+    exact h1_cont.integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self
   have h_int2 : IntervalIntegrable (fun t => (1 + t)⁻¹ • (1 : HermitianMat n 𝕜) - ((a • x + b • y) + t • 1)⁻¹) MeasureTheory.volume 0 T := by
     exact h_integrable (Matrix.PosDef.Convex hx hy ha hb hab)
   have h_integral_mono : ∫ t in (0)..T, a • ((1 + t)⁻¹ • (1 : HermitianMat n 𝕜) - (x + t • 1)⁻¹) + b • ((1 + t)⁻¹ • (1 : HermitianMat n 𝕜) - (y + t • 1)⁻¹) ≤ ∫ t in (0)..T, (1 + t)⁻¹ • (1 : HermitianMat n 𝕜) - ((a • x + b • y) + t • 1)⁻¹ := by

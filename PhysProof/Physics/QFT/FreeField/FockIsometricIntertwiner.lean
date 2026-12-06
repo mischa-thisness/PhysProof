@@ -70,7 +70,7 @@ theorem map_pureFock_of_covariance (S : Set h) (T : h →ₗᵢ[ℂ] h)
     (n : ℕ) (v : Fin n → h) (hv : ∀ i, v i ∈ S) :
     U (pureFock h n v) = pureFock h n (fun i => T (v i)) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     cases n with
     | zero => simpa only [pureFock_zero] using hΩ
     | succ n =>

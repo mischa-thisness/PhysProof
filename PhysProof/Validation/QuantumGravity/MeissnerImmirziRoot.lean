@@ -692,7 +692,7 @@ theorem hasSum_one_mem_sharp_window {γ : ℝ} (h : HasSum (punctureTerm γ) 1) 
 continuous and crosses `1`, gives a root; the sharp window makes it interior. -/
 theorem exists_hasSum_one : ∃ γ, 0.2375 < γ ∧ γ < 0.2376 ∧ HasSum (punctureTerm γ) 1 := by
   have hcont : ContinuousOn meissnerSum (Set.Icc 0.2375 0.2376) :=
-    meissnerSum_continuousOn.mono (fun x hx => lt_of_lt_of_le (by norm_num) hx.1)
+    meissnerSum_continuousOn.mono (fun x hx => lt_of_lt_of_le (by norm_num : (0 : ℝ) < 0.2375) hx.1)
   have hivt := intermediate_value_Icc' (by norm_num : (0.2375 : ℝ) ≤ 0.2376) hcont
   obtain ⟨γ, -, hγ1⟩ := hivt ⟨meissnerSum_02376_lt_one.le, one_lt_meissnerSum_02375.le⟩
   have h := (meissnerSum_eq_one_iff γ).mp hγ1

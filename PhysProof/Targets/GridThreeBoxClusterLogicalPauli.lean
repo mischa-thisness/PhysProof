@@ -174,9 +174,7 @@ theorem threeBoxClusterLogicalX_support_lower_bound {T : Operator 3 2}
   by_contra hcard
   have heq := threeBoxCluster_supported_energy_eq hT (by omega : A.card ≤ 2)
   have hΩ : asMap T threeBoxClusterState = threeBoxClusterState := by
-    rw [reconstruct.1, map_smul, map_add, hp, hm]
-    congr 1
-    exact add_comm _ _
+    rw [reconstruct.1, map_smul, map_add, hp, hm, add_comm]
   have hΞ : asMap T threeBoxClusterPartner = -threeBoxClusterPartner := by
     rw [reconstruct.2, map_smul, map_sub, hp, hm]
     module

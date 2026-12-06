@@ -1232,10 +1232,10 @@ theorem spectralUnitaryGroup_strong_continuity
       (spectralUnitaryGroup E s).toClm x =
       (spectralUnitaryGroup E s).toClm
         ((spectralUnitaryGroup E (t - s)).toClm x - x) := by
-    rw [map_sub]; congr 1
+    rw [map_sub]
+    refine congrArg (· - (spectralUnitaryGroup E s).toClm x) ?_
     rw [← ContinuousLinearMap.comp_apply,
-        ← spectralUnitaryGroup_map_add E s (t - s)]
-    congr 1; ring
+        ← spectralUnitaryGroup_map_add E s (t - s), add_sub_cancel]
   rw [hcomp, (spectralUnitaryGroup E s).norm_apply]
   apply hδ
   rwa [dist_zero_right, Real.norm_eq_abs]
@@ -1346,7 +1346,7 @@ private theorem exp_diff_quot_tendsto (α : ℝ) :
       exact (hasDerivAt_id (0 : ℝ)).ofReal_comp.const_mul Complex.I
     rw [mul_one] at h1
     -- exp(g(t)) has derivative exp(g(0)) * g'(0) = exp(0) * (I*α) = I*α
-    have h2 := (Complex.hasDerivAt_exp (Complex.I * (0 : ℝ) * (α : ℂ))).comp 0 h1
+    have h2 := h1.cexp
     simp only [Complex.ofReal_zero, mul_zero, zero_mul, Complex.exp_zero, one_mul] at h2
     exact h2
   -- slope f 0 t = (f(t) - f(0))/(t - 0) = (f(t) - 1)/t → iα

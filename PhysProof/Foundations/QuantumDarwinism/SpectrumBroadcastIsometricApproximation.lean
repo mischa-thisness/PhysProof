@@ -625,6 +625,17 @@ theorem parity_measurement_deficit :
   simp only [measurementDeficit,(conditional_singles _).1,(conditional_singles _).2.1,
     (conditional_singles _).2.2,hm,sub_self,zero_add]
 
+private theorem trDistance_pos_of_ne {α : Type*} [Fintype α] [DecidableEq α]
+    (ρ σ : MState α) (hne : ρ ≠ σ) : (0 : ℝ) < TrDistance ρ σ := by
+  have hle : (0 : ℝ) ≤ TrDistance ρ σ :=
+    mul_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) (Matrix.traceNorm_nonneg _)
+  have h0 : (0 : ℝ) ≠ TrDistance ρ σ := by
+    intro hz
+    exact hne ((traceDistance_eq_zero_iff ρ σ).mp hz.symm)
+  exact lt_of_le_of_ne hle h0
+
+attribute [local irreducible] TrDistance
+
 open SpectrumBroadcastIndependenceBoundary in
 /-- Perfect actual local readout does not remove full parity correlation after local isometries. -/
 theorem parity_isometric_control :
@@ -642,9 +653,8 @@ theorem parity_isometric_control :
       (fun i => threeEmbedding _ _ _ (conditionalState i)) = 0 at hz
     rw [threeEmbedding_correlation] at hz
     exact (ne_of_gt parity_saturation_without_sbs.2.2.1) hz
-  apply lt_of_le_of_ne (mul_nonneg (by norm_num : (0 : ℝ) ≤ 1/2) (Matrix.traceNorm_nonneg _))
-  intro hz
-  have he := (traceDistance_eq_zero_iff _ _).mp hz.symm
+  apply trDistance_pos_of_ne
+  intro he
   apply hn
   rw [he]
   exact (decoded_approximation fairWeights conditionalState recordPOVM recordPOVM recordPOVM).1

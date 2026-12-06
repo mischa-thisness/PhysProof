@@ -87,7 +87,9 @@ theorem splitEnd_fixes_generators (f : Compact →ₗ⁅ℝ⁆ Compact)
     apply sub_eq_zero.mp
     have hz : (2 : ℂ) • (splitEnd f ((1 : ℂ) ⊗ₜ[ℝ] generators.e i) -
         ((1 : ℂ) ⊗ₜ[ℝ] generators.e i)) = 0 := by rw [smul_sub, he2, sub_self]
-    exact (smul_eq_zero.mp hz).resolve_left (by norm_num)
+    have hz' := congrArg ((2 : ℂ)⁻¹ • ·) hz
+    rw [smul_smul, inv_mul_cancel₀ (by norm_num : (2 : ℂ) ≠ 0), one_smul, smul_zero] at hz'
+    exact hz'
   refine ⟨he, ?_⟩
   rw [he] at hm
   have hh := congrArg (fun v => ((1 : ℂ) ⊗ₜ[ℝ] generators.e i) - v) hm

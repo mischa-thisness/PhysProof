@@ -216,8 +216,8 @@ theorem countingMeasureLaw_ae_infinite_total (ρ : ℝ≥0) (hρ : 0 < ρ) :
 theorem infinite_total_and_one_pos (ρ : ℝ≥0) (hρ : 0 < ρ) :
     0 < samplingLaw ρ {ω | sampleMeasure ω Set.univ = ∞ ∧ ω ∈ oneEvent 0} := by
   have he : {ω | sampleMeasure ω Set.univ = ∞ ∧ ω ∈ oneEvent 0} =ᵐ[samplingLaw ρ]
-      oneEvent 0 := (samplingLaw_ae_infinite_total ρ hρ).mono fun ω hω => by
-    exact propext (and_iff_right hω.1)
+      oneEvent 0 := (samplingLaw_ae_infinite_total ρ hρ).mono fun ω hω =>
+    and_iff_right hω.1
   rw [measure_congr he]
   exact oneEvent_probability_pos ρ hρ 0
 

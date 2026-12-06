@@ -442,7 +442,8 @@ theorem le_negLog_of_le_exp {p : Prob} {x : ℝ} (h : p ≤ Real.exp (-x)) : ENN
       rw [le_iff_lt_or_eq] at h
       rcases h with h|h
       · apply le_of_lt
-        replace h := Real.strictMonoOn_log hp (Real.exp_pos _) h
+        replace h : Real.log (p : ℝ) < Real.log (Real.exp (-x)) :=
+          Real.strictMonoOn_log hp (Real.exp_pos _) h
         rw [Real.log_exp] at h
         rw [← ENNReal.toReal_lt_toReal ofReal_ne_top coe_ne_top, toReal_ofReal hx]
         simpa using! lt_neg_of_lt_neg h

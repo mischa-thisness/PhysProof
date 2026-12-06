@@ -266,11 +266,12 @@ theorem chiralMatrixAction_apply (b : Bool) (A : So10) :
     Pi.smul_apply, Complex.real_smul, Complex.ofReal_div, Complex.ofReal_one,
     Complex.ofReal_ofNat]
   simp only [Matrix.smul_apply, Matrix.sum_apply, smul_eq_mul]
-  congr 1
+  refine congrArg ((1 / 4 : ℂ) * ·) ?_
   apply Finset.sum_congr rfl
   intro i _
   apply Finset.sum_congr rfl
   intro j _
+  refine congrArg ((A.val i j : ℂ) * ·) ?_
   rw [← dirac_pairSpin, chiralBivector, chiralMatrix_entry]
   rfl
 

@@ -132,8 +132,8 @@ theorem cfc_toMat_eq_sum_smul_proj : (A.cfc f).mat =
     ext i j ; by_cases hij : i = j <;> simp [ hij ];
     · simp [ Matrix.sum_apply, Matrix.single ];
       simp [ Algebra.smul_def ];
-    · rw [Finset.sum_apply, Finset.sum_apply]
-      simp_all
+    · simp [Matrix.single]
+      exact (Finset.sum_eq_zero fun x _ => if_neg fun h => hij (h.1.symm.trans h.2)).symm
   rw [h]
   simp [Matrix.single, Matrix.mul_assoc]
   congr! 1
@@ -638,7 +638,8 @@ lemma spectrum_subset_of_isOpen (A₀ : HermitianMat d ℂ) (U : Set ℝ)
     use ‖A₀‖ + 1
     intro B hB
     have h_norm : ‖B‖ ≤ ‖A₀‖ + 1 := by
-      have := norm_sub_norm_le B A₀; linarith!;
+      have := norm_sub_norm_le B A₀
+      linarith
     generalize_proofs at *; (exact spectrum_subset_closedBall B |> fun h => h.trans <| Metric.closedBall_subset_closedBall h_norm)
   generalize_proofs at *; (
   -- Let $K = \overline{B(0, M)} \setminus U$. Then $K$ is compact and $K \cap \sigma(A₀) = \emptyset$.
@@ -841,83 +842,51 @@ lemma dist_lt_of_continuous_spectrum {X : Type*} [TopologicalSpace X]
     (hA₂ : ContinuousOn (fun x ↦ A x) S)
     {x₀ : X} (hx₀ : x₀ ∈ S) {ε : ℝ} (hε : 0 < ε) :
     ∃ U ∈ nhds x₀, ∀ y ∈ U ∩ S, ∀ t ∈ spectrum ℝ (A y).mat, ‖f y t - f x₀ t‖ < ε := by
-      by_contra h_contra;
-      -- For each eigenvalue λᵢ := (A x₀).H.eigenvalues i (which is in T by hA₁), the function f is continuous at (x₀, λᵢ) within S ×ˢ T. So there exist open neighborhoods U_i of x₀ and V_i of λᵢ such that for all (y, t) ∈ (U_i ∩ S) × (V_i ∩ T), we have ‖f y t - f x₀ t‖ < ε.
-      obtain ⟨U_i, V_i, hU_i, hV_i, h_cont⟩ : ∃ (U_i : d → Set X) (V_i : d → Set ℝ), (∀ i, IsOpen (U_i i)) ∧ (∀ i, IsOpen (V_i i)) ∧ (∀ i, x₀ ∈ U_i i) ∧ (∀ i, (A x₀).H.eigenvalues i ∈ V_i i) ∧ (∀ i, ∀ y ∈ U_i i ∩ S, ∀ t ∈ V_i i ∩ T, ‖f y t - f x₀ t‖ < ε) := by
-        have h_cont : ∀ i, ∃ (U_i : Set X) (V_i : Set ℝ), IsOpen U_i ∧ IsOpen V_i ∧ x₀ ∈ U_i ∧ (A x₀).H.eigenvalues i ∈ V_i ∧ ∀ y ∈ U_i ∩ S, ∀ t ∈ V_i ∩ T, ‖f y t - f x₀ t‖ < ε := by
-          intro i
-          generalize_proofs at *; (
-          have h_cont : ContinuousWithinAt (fun p : X × ℝ => f p.1 p.2 - f x₀ p.2) (S ×ˢ T) (x₀, (A x₀).H.eigenvalues i) := by
-            have := hf (x₀, (A x₀).H.eigenvalues i) ⟨hx₀, ?_⟩
-            generalize_proofs at *;
-            · convert this.sub ( ContinuousWithinAt.comp ( show ContinuousWithinAt ( fun p : ℝ => f x₀ p ) T ( ( A x₀ ).H.eigenvalues i ) from ?_ ) ( continuousWithinAt_snd ) ?_ ) using 1 <;> norm_num +zetaDelta at *;
-              -- NOTE (v4.32.2): `convert … using 1` now leaves THREE goals here, not two.
-              -- `norm_num +zetaDelta` no longer discharges the leading Pi-subtraction
-              -- rewrite, so it gets its own bullet and the two `?_` goals keep their
-              -- original order behind it. (Printing the goals is what found this; the
-              -- symptom was `rfl` failing on a nonsensical `_ = _ ↔ ContinuousWithinAt _`.)
-              · first
-                  | rfl
-                  | (funext p; rfl)
-                  | (ext p; simp [Pi.sub_apply, Function.comp_apply])
-              · have := hf ( x₀, ( A x₀ ).H.eigenvalues i ) ⟨ hx₀, hA₁ x₀ hx₀ ((A x₀).H.eigenvalues_mem_spectrum_real i) ⟩
-                generalize_proofs at *; (
-                -- NOTE (v4.31.0): `typeclass instance problem is stuck: TopologicalSpace ?m`
-                -- at the `( x₀, p )` pair. Annotating `p : ℝ` and `x₀ : X` did NOT fix it —
-                -- the undetermined type sits deeper inside `ContinuousWithinAt.comp`. The
-                -- fix is to lift each `?_` placeholder into a `have` with a fully written
-                -- type, which both fixes elaboration order and documents the proof.
-                have hinner : ContinuousWithinAt (fun (p : ℝ) => ((x₀ : X), p)) T ((A x₀).H.eigenvalues i) :=
-                  ContinuousWithinAt.prodMk continuousWithinAt_const continuousWithinAt_id
-                have hmaps : Set.MapsTo (fun (p : ℝ) => ((x₀ : X), p)) T (S ×ˢ T) :=
-                  fun x hx => ⟨ hx₀, hx ⟩
-                convert this.comp hinner hmaps using 1 <;> rfl);
-              · exact fun x hx => hx.2;
-            · exact hA₁ x₀ hx₀ ((A x₀).H.eigenvalues_mem_spectrum_real i) )
-          generalize_proofs at *; (
-          have := h_cont.eventually ( Metric.ball_mem_nhds _ hε )
-          simp_all [ dist_eq_norm ]
-          (
-          rw [ eventually_nhdsWithin_iff ] at this
-          generalize_proofs at *; (
-          rcases mem_nhds_prod_iff.mp this with ⟨ U, V, hU, hV, h ⟩
-          generalize_proofs at *; (
-          exact ⟨ interior U, isOpen_interior, interior hU, isOpen_interior, mem_interior_iff_mem_nhds.mpr V, mem_interior_iff_mem_nhds.mpr hV, fun y hy hyS t ht htT => h ( Set.mk_mem_prod ( interior_subset hy ) ( interior_subset ht ) ) ⟨ hyS, htT ⟩ ⟩))))
-        generalize_proofs at *; (
-        choose U_i V_i hU_i hV_i hx₀_i hV_i_i h_cont_i using h_cont; exact ⟨ U_i, V_i, hU_i, hV_i, hx₀_i, hV_i_i, h_cont_i ⟩ ;);
-      -- The open set W := ⋃ᵢ V_i contains spectrum(A x₀) (since each λᵢ ∈ V_i and spectrum = range of eigenvalues). W is open as a union of open sets.
-      set W := ⋃ i, V_i i with hW_def
-      have hW_open : IsOpen W := by
-        exact isOpen_iUnion hV_i
-      have hW_spectrum : spectrum ℝ (A x₀).mat ⊆ W := by
-        intro t ht
-        obtain ⟨i, hi⟩ : ∃ i, t = (A x₀).H.eigenvalues i := by
-          have h_eigenvalues : spectrum ℝ (A x₀).mat = Set.range (A x₀).H.eigenvalues :=
-            (A x₀).H.spectrum_real_eq_range_eigenvalues
-          generalize_proofs at *; (
-          exact h_eigenvalues.subset ht |> Exists.imp fun i hi => hi.symm)
-        aesop
-      have hW_subset : ∀ᶠ B in nhds (A x₀), spectrum ℝ B.mat ⊆ W := by
-        exact spectrum_subset_of_isOpen (A x₀) W hW_open hW_spectrum
-      have hW_subset_S : ∀ᶠ y in nhdsWithin x₀ S, spectrum ℝ (A y).mat ⊆ W := by
-        exact Filter.mem_of_superset ( hA₂.continuousWithinAt hx₀ |> fun h => h.eventually ( hW_subset ) ) fun y hy => hy
-      obtain ⟨U', hU'⟩ : ∃ U' ∈ nhds x₀, ∀ y ∈ U' ∩ S, spectrum ℝ (A y).mat ⊆ W := by
-        obtain ⟨ U', hU' ⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.mp hW_subset_S; use U'; aesop;
-      obtain ⟨U'', hU''⟩ : ∃ U'' ∈ nhds x₀, ∀ i, U'' ⊆ U_i i := by
-        exact ⟨ ⋂ i, U_i i, Filter.mem_of_superset ( Filter.iInter_mem.mpr fun i => IsOpen.mem_nhds ( hU_i i ) ( h_cont.1 i ) ) fun x hx => by aesop, fun i => Set.iInter_subset _ i ⟩
-      set U := U' ∩ U'' with hU_def
-      have hU_mem : U ∈ nhds x₀ := by
-        exact Filter.inter_mem hU'.1 hU''.1
-      have hU_subset : ∀ y ∈ U ∩ S, spectrum ℝ (A y).mat ⊆ W := by
-        exact fun y hy => hU'.2 y ⟨ hy.1.1, hy.2 ⟩ |> Set.Subset.trans <| by simp [ hW_def ] ;
-      have hU_cont : ∀ y ∈ U ∩ S, ∀ t ∈ spectrum ℝ (A y).mat, ‖f y t - f x₀ t‖ < ε := by
-        intro y hy t ht
-        obtain ⟨i, hi⟩ : ∃ i, t ∈ V_i i := by
-          exact Set.mem_iUnion.mp ( hU_subset y hy ht ) |> Exists.imp fun i => by tauto;
-        have h_cont_i : ‖f y t - f x₀ t‖ < ε := by
-          exact h_cont.2.2 i y ⟨ hU''.2 i ( by aesop ), hy.2 ⟩ t ⟨ hi, hA₁ y hy.2 ht ⟩ |> fun h => by simpa using h;
-        exact h_cont_i
-      exact h_contra ⟨U, hU_mem, hU_cont⟩
+  have h_loc : ∀ i : d, ∃ U_i ∈ nhds x₀, ∃ V_i : Set ℝ,
+      IsOpen V_i ∧ (A x₀).H.eigenvalues i ∈ V_i ∧
+      ∀ y ∈ U_i ∩ S, ∀ t ∈ V_i ∩ T, ‖f y t - f x₀ t‖ < ε := by
+    intro i
+    set ev : ℝ := (A x₀).H.eigenvalues i
+    have hev_mem : ev ∈ T := hA₁ x₀ hx₀ ((A x₀).H.eigenvalues_mem_spectrum_real i)
+    have hf1 : ContinuousWithinAt (fun p : X × ℝ => f p.1 p.2) (S ×ˢ T) (x₀, ev) :=
+      hf (x₀, ev) ⟨hx₀, hev_mem⟩
+    have hf2 : ContinuousWithinAt (fun p : X × ℝ => f x₀ p.2) (S ×ˢ T) (x₀, ev) := by
+      have h1 : ContinuousWithinAt (fun t : ℝ => f x₀ t) T ev :=
+        hf1.comp (continuousWithinAt_const.prodMk continuousWithinAt_id) (fun _ ht => ⟨hx₀, ht⟩)
+      exact h1.comp continuousWithinAt_snd (fun _ hp => hp.2)
+    have hdiff : ContinuousWithinAt (fun p : X × ℝ => f p.1 p.2 - f x₀ p.2) (S ×ˢ T) (x₀, ev) :=
+      hf1.sub hf2
+    have hev : ∀ᶠ p : X × ℝ in nhdsWithin (x₀, ev) (S ×ˢ T),
+        ‖f p.1 p.2 - f x₀ p.2‖ < ε := by
+      have h0 : f x₀ ev - f x₀ ev = 0 := sub_self _
+      have hb : Metric.ball (0 : ℝ) ε ∈ nhds (f x₀ ev - f x₀ ev) := by
+        rw [h0]
+        exact Metric.ball_mem_nhds 0 hε
+      filter_upwards [hdiff.eventually hb] with p hp
+      simpa only [Metric.mem_ball, dist_zero_right] using hp
+    rw [eventually_nhdsWithin_iff] at hev
+    rcases mem_nhds_prod_iff.mp hev with ⟨U, hU, V, hV, hUV⟩
+    refine ⟨U, hU, interior V, isOpen_interior, mem_interior_iff_mem_nhds.mpr hV, ?_⟩
+    intro y hy t ht
+    exact hUV (Set.mk_mem_prod hy.1 (interior_subset ht.1)) ⟨hy.2, ht.2⟩
+  choose U_i hU_i V_i hV_open hV_mem hUV using h_loc
+  set W : Set ℝ := ⋃ i, V_i i
+  have hW_open : IsOpen W := isOpen_iUnion hV_open
+  have hW_spec : spectrum ℝ (A x₀).mat ⊆ W := by
+    intro t ht
+    rw [(A x₀).H.spectrum_real_eq_range_eigenvalues] at ht
+    rcases ht with ⟨i, rfl⟩
+    exact Set.mem_iUnion.mpr ⟨i, hV_mem i⟩
+  have hW_nhds : ∀ᶠ B in nhds (A x₀), spectrum ℝ B.mat ⊆ W :=
+    spectrum_subset_of_isOpen (A x₀) W hW_open hW_spec
+  have hW_S : ∀ᶠ y in nhdsWithin x₀ S, spectrum ℝ (A y).mat ⊆ W :=
+    (hA₂.continuousWithinAt hx₀).eventually hW_nhds
+  rcases mem_nhdsWithin_iff_exists_mem_nhds_inter.mp hW_S with ⟨U', hU', hU'W⟩
+  refine ⟨U' ∩ ⋂ i, U_i i, Filter.inter_mem hU' (Filter.iInter_mem.mpr hU_i), ?_⟩
+  intro y hy t ht
+  have htW : t ∈ W := hU'W ⟨hy.1.1, hy.2⟩ ht
+  rcases Set.mem_iUnion.mp htW with ⟨i, hi⟩
+  exact hUV i y ⟨Set.mem_iInter.mp hy.1.2 i, hy.2⟩ t ⟨hi, hA₁ y hy.2 ht⟩
 
 /-
 PROBLEM

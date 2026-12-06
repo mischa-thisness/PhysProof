@@ -502,8 +502,12 @@ def linkTrace (ν : Fin 4) (U : ConfigSpace 2 (Edge 4 4)) : ℝ :=
 
 theorem continuous_linkTrace (ν : Fin 4) : Continuous (linkTrace ν) := by
   unfold linkTrace WilsonTorusSymmetry.normalizedTrace
-  exact continuous_const.mul (Complex.continuous_re.comp
-    ((continuous_subtype_val.comp (continuous_apply ((0 : Site 4 4), ν))).matrix_trace))
+  have h1 : Continuous (fun U : ConfigSpace 2 (Edge 4 4) => U ((0 : Site 4 4), ν)) :=
+    continuous_apply ((0 : Site 4 4), ν)
+  have h2 : Continuous (fun U : ConfigSpace 2 (Edge 4 4) =>
+      (U ((0 : Site 4 4), ν) : Matrix (Fin 2) (Fin 2) ℂ).trace) :=
+    (continuous_subtype_val.comp h1).matrix_trace
+  exact continuous_const.mul (Complex.continuous_re.comp h2)
 
 theorem linkTrace_dependsOn (ν : Fin 4) : DependsOn (linkTrace ν) (ClosedPositive ν) := by
   intro U V h

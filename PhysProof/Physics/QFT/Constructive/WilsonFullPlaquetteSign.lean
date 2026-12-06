@@ -108,7 +108,7 @@ theorem four_plaqExpectation_zero (P : Finset (Fin 4 → Edge 4 4 × Bool))
 
 /-- The full-action aggregate for the actual SU(2), four-dimensional, side-four
 periodic lattice. All plaquette expectations use that full action. -/
-noncomputable def fullPlaquetteReading (β : ℝ) : ℝ :=
+@[irreducible] noncomputable def fullPlaquetteReading (β : ℝ) : ℝ :=
   aggregatePlaquetteExpectation (N := 2) (torusPlaquettes 4 4) β
 
 private theorem forall_mem_torus {d L : ℕ} [NeZero L]
@@ -120,6 +120,7 @@ private theorem forall_mem_torus {d L : ℕ} [NeZero L]
   exact hQ q
 
 theorem fullPlaquetteReading_zero : fullPlaquetteReading 0 = 0 := by
+  unfold fullPlaquetteReading
   change (∑ p ∈ torusPlaquettes 4 4,
     plaqExpectation (N := 2) (torusPlaquettes 4 4) 0 p) = 0
   exact Finset.sum_eq_zero (forall_mem_torus _ (four_plaqExpectation_zero _))
@@ -127,15 +128,18 @@ theorem fullPlaquetteReading_zero : fullPlaquetteReading 0 = 0 := by
 /-- Strict decrease of the actual mean action gives strict increase of the
 aggregate, for all real couplings. No individual plaquette sign is used. -/
 theorem fullPlaquetteReading_strictMono : StrictMono fullPlaquetteReading := by
-  have hanti := strictAnti_of_deriv_neg fourAction_response_neg
-  intro a b hab
-  have h := hanti hab
-  dsimp only at h
-  rw [meanAction_eq_card_sub_aggregate (N := 2),
-    meanAction_eq_card_sub_aggregate (N := 2)] at h
-  change aggregatePlaquetteExpectation (N := 2) (torusPlaquettes 4 4) a <
-    aggregatePlaquetteExpectation (N := 2) (torusPlaquettes 4 4) b
-  linarith
+  have hP : ∀ (P : Finset (Fin 4 → Edge 4 4 × Bool)) (f : ℝ → ℝ),
+      (∀ β, f β = aggregatePlaquetteExpectation (N := 2) P β) →
+      (∀ β, deriv (fun b => ∫ U, wilsonGibbsAction (N := 2) P U ∂wilsonGibbs P b) β < 0) →
+      StrictMono f := by
+    intro P f hf hderiv a b hab
+    have h := strictAnti_of_deriv_neg hderiv hab
+    rw [meanAction_eq_card_sub_aggregate (N := 2),
+      meanAction_eq_card_sub_aggregate (N := 2)] at h
+    rw [hf a, hf b]
+    linarith
+  exact hP (torusPlaquettes 4 4) fullPlaquetteReading
+    (fun _ => by unfold fullPlaquetteReading; rfl) fourAction_response_neg
 
 theorem fullPlaquetteReading_pos {β : ℝ} (hβ : 0 < β) :
     0 < fullPlaquetteReading β := by
@@ -165,6 +169,7 @@ theorem exists_positive_full_plaquette {β : ℝ} (hβ : 0 < β) :
   by_contra hn
   push Not at hn
   have hsum : fullPlaquetteReading β ≤ 0 := by
+    unfold fullPlaquetteReading
     change (∑ p ∈ torusPlaquettes 4 4,
       plaqExpectation (N := 2) (torusPlaquettes 4 4) β p) ≤ 0
     exact Finset.sum_nonpos (forall_mem_torus _ hn)
@@ -177,6 +182,7 @@ theorem exists_negative_full_plaquette {β : ℝ} (hβ : β < 0) :
   by_contra hn
   push Not at hn
   have hsum : 0 ≤ fullPlaquetteReading β := by
+    unfold fullPlaquetteReading
     change 0 ≤ (∑ p ∈ torusPlaquettes 4 4,
       plaqExpectation (N := 2) (torusPlaquettes 4 4) β p)
     exact Finset.sum_nonneg (forall_mem_torus _ hn)

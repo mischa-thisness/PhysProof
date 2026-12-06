@@ -154,9 +154,9 @@ theorem Finsupp.sum_eq_ite
       [DecidableEq M] (f : α →₀ M) (g : α → M → N) :
     f.sum g = ∑ i, if f i ≠ 0 then g i (f i) else 0 := by
   rw [Finsupp.sum, eq_comm]
-  classical convert Finset.sum_ite_mem Finset.univ f.support (fun i ↦ g i (f i))
-  · simp
-  · simp
+  classical
+  rw [← Finset.univ_inter f.support, ← Finset.sum_ite_mem]
+  simp [Finsupp.mem_support_iff]
 
 
 omit dn in

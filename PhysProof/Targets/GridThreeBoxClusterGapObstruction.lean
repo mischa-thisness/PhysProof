@@ -135,16 +135,19 @@ theorem threeBoxCluster_local_energy_eq {J : ℝ}
     (hlocal : IsGridHamiltonian J hv he) :
     inner ℂ threeBoxClusterState (asMap (Hamiltonian hv he) threeBoxClusterState) =
       inner ℂ threeBoxClusterPartner (asMap (Hamiltonian hv he) threeBoxClusterPartner) := by
-  simp only [Hamiltonian, asMap, map_add, map_sum, add_apply,
-    sum_apply, inner_add_right, inner_sum]
-  congr 1
-  · apply Finset.sum_congr rfl
-    intro v _
-    exact threeBoxCluster_supported_energy_eq (hlocal.1 v).1 (by simp)
-  · apply Finset.sum_congr rfl
-    intro e _
-    exact threeBoxCluster_supported_energy_eq (hlocal.2.1 e).1
-      (show (EdgeSites e).card ≤ 2 from Finset.card_le_two)
+  have hsum : ∀ (ψ : State 3 2),
+      inner ℂ ψ (asMap (Hamiltonian hv he) ψ) =
+        (∑ v, inner ℂ ψ (asMap (hv v) ψ)) + (∑ e, inner ℂ ψ (asMap (he e) ψ)) := by
+    intro ψ
+    simp only [Hamiltonian, asMap, map_add, map_sum, add_apply,
+      sum_apply, inner_add_right, inner_sum]
+  rw [hsum threeBoxClusterState, hsum threeBoxClusterPartner]
+  refine congrArg₂ (· + ·) ?_ ?_
+  · exact Finset.sum_congr rfl fun v _ =>
+      threeBoxCluster_supported_energy_eq (hlocal.1 v).1 (by simp)
+  · exact Finset.sum_congr rfl fun e _ =>
+      threeBoxCluster_supported_energy_eq (hlocal.2.1 e).1
+        (show (EdgeSites e).card ≤ 2 from Finset.card_le_two)
 
 /-- The actual local eigenvector and full-system gap inequality force Δ ≤ 0. -/
 theorem threeBoxCluster_local_gap_nonpos {J E₀ Δ : ℝ}

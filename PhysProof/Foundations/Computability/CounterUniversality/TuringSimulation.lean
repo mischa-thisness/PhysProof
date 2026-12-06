@@ -242,7 +242,7 @@ lemma divide_loop (i : Fin n) (L R : List Symbol) (x : Fin n → ℕ) (a : ℕ) 
     Reaches₁ F (initCfg (.divide i) L R (Function.update x i a))
       (initCfg (.reverse i) L ((trNat a).reverse++R) (Function.update x i 0)) := by
   induction a using Nat.strong_induction_on generalizing R with
-  | h a ih =>
+  | ind a ih =>
     have hx : Function.update x i a i=a := Function.update_self _ _ _
     by_cases ha : a=0
     · subst a

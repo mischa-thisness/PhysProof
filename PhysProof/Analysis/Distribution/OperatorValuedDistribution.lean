@@ -446,7 +446,6 @@ noncomputable def adjoint (φ : OperatorValuedDistribution n H) :
         inner_smul_right v _ _,
       h_f]
     congr 1
-    exact RCLike.conj_ofReal c
   domain_invariant := by
     intro f x
     -- adjointFieldMap f x = adjointFieldMap_vec f x by definition

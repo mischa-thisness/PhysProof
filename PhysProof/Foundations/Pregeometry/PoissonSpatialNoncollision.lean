@@ -124,7 +124,7 @@ theorem probability_two_distinct (r : ℝ≥0) (μ : Measure X)
   have hne : ∀ᵐ ω ∂spatialLaw r μ, ω.2 0 ≠ ω.2 1 :=
     Measure.quasiMeasurePreserving_snd.ae (positions_ae_ne μ (by decide : (0 : ℕ) ≠ 1))
   have hset : {ω | ω.1 = 2 ∧ ω.2 0 ≠ ω.2 1} =ᵐ[spatialLaw r μ] {ω | ω.1 = 2} :=
-    hne.mono fun ω h => propext (and_iff_left h)
+    hne.mono fun ω h => and_iff_left h
   rw [measureReal_congr hset, measureReal_def, measureReal_def, ← sample_size_law r μ,
     Measure.map_apply measurable_fst (measurableSet_singleton 2)]
   rfl

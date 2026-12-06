@@ -161,7 +161,7 @@ theorem analyticOnNhd_glue {f g : ℂ → ℂ} (r : ℝ)
     filter_upwards [(isOpen_lt continuous_im continuous_const).mem_nhds hneg] with w hw
     exact glue_lower f g w hw
   · apply (haf z hpos).differentiableAt.congr_of_eventuallyEq
-    filter_upwards [(isOpen_lt continuous_const continuous_im).mem_nhds hpos] with w hw
+    filter_upwards [(isOpen_lt (continuous_const (y := (0 : ℝ))) continuous_im).mem_nhds hpos] with w hw
     exact glue_upper f g w hw.le
 
 /-- A nonconstant positive control, bounded on the closed unit disk. -/

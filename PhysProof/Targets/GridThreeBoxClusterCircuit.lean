@@ -306,12 +306,14 @@ private theorem cluster_amplitude (x : Configuration 3 2) :
 theorem threeBoxClusterCircuit_prepares :
     runEdgeLayers threeBoxClusterCircuit (productGround (fun _ => 0)) =
       threeBoxClusterState := by
-  change runEdgeLayers ([initialBellLayer] ++ [⟨[threeBoxClusterCZ], by simp⟩]) _ = _
-  rw [runEdgeLayers_append]
+  have hcirc : threeBoxClusterCircuit = [initialBellLayer] ++ [⟨[threeBoxClusterCZ], by simp⟩] :=
+    rfl
+  rw [hcirc, runEdgeLayers_append]
   ext x
-  change threeBoxClusterCZ.toLocalGate.apply
-    (runEdgeLayers [initialBellLayer] (productGround (fun _ => 0))) x = _
-  rw [threeBoxClusterCZ_apply, bell_layer_amplitude, cluster_amplitude]
+  have hcz : ∀ Ω : State 3 2,
+      runEdgeLayers [⟨[threeBoxClusterCZ], by simp⟩] Ω = threeBoxClusterCZ.toLocalGate.apply Ω :=
+    fun _ => rfl
+  rw [hcz, threeBoxClusterCZ_apply, bell_layer_amplitude, cluster_amplitude]
 
 /-- Two composite edge layers use three distinct geometric edges, each at most once. -/
 theorem threeBoxClusterCircuit_resources :
@@ -330,8 +332,8 @@ theorem threeBoxClusterCircuit_information :
         threeBoxBellF threeBoxBellG threeBoxBellH = -Real.log 2 ∧
     tripartiteInformation (runEdgeLayers threeBoxClusterCircuit (productGround (fun _ => 0)))
         threeBoxBellF threeBoxBellG threeBoxBellH < 0 := by
-  rw [threeBoxClusterCircuit_prepares]
-  exact ⟨threeBoxCluster_tripartiteInformation, threeBoxCluster_tripartiteInformation_neg⟩
+  rw [threeBoxClusterCircuit_prepares, threeBoxCluster_tripartiteInformation]
+  exact ⟨rfl, neg_neg_of_pos (Real.log_pos (by norm_num))⟩
 
 -- Controlled-Z is an actual involution on every grid vector, not just this input.
 example (Ω : State 3 2) : threeBoxClusterCZ.toLocalGate.apply

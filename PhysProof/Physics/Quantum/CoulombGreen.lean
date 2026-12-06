@@ -39,10 +39,9 @@ theorem schwartz_second_green (f g : SchwartzMap Space ℂ) (v : Space) :
       (∫ x, star (f x) * (∂_{v} (∂_{v} g)) x) := by
   have h₁ := schwartz_partial_integration (∂_{v} f) g v
   have h₂ := schwartz_partial_integration f (∂_{v} g) v
-  calc
-    (∫ x, star ((∂_{v} (∂_{v} f)) x) * g x) =
-        -(∫ x, star ((∂_{v} f) x) * (∂_{v} g) x) := by rw [h₁, neg_neg]
-    _ = (∫ x, star (f x) * (∂_{v} (∂_{v} g)) x) := h₂.symm
+  have key : ∀ (a b c : ℂ), b = -a → c = -b → a = c := by
+    intro a b c hab hbc; rw [hbc, hab, neg_neg]
+  exact key _ _ _ h₁ h₂
 
 /-- The gradient norm integral is the negative second-derivative pairing. -/
 theorem schwartz_gradient_energy (f : SchwartzMap Space ℂ) (v : Space) :
@@ -51,11 +50,12 @@ theorem schwartz_gradient_energy (f : SchwartzMap Space ℂ) (v : Space) :
   have h := schwartz_partial_integration f (∂_{v} f) v
   have he : (∫ x, star ((∂_{v} f) x) * (∂_{v} f) x) =
       ((∫ x, ‖(∂_{v} f) x‖ ^ 2 : ℝ) : ℂ) := by
-    change (∫ x, (starRingEnd ℂ) ((∂_{v} f) x) * (∂_{v} f) x) = _
-    simp only [← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq,
+    simp_rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq,
       integral_complex_ofReal]
   rw [he] at h
-  rw [h, neg_neg]
+  have key : ∀ (a b : ℂ), b = -a → a = -b := by
+    intro a b hab; rw [hab, neg_neg]
+  exact key _ _ h
 
 #check schwartz_second_green
 #check schwartz_gradient_energy

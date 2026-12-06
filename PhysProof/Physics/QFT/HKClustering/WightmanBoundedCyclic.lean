@@ -13,7 +13,7 @@ and on the scalar-local net in every gapped theory, and it holds on the actual f
 
 noncomputable section
 open Set Filter
-open scoped Topology
+open scoped Topology Pointwise
 
 namespace PhysProof.WightmanTie
 open Fredenhagen FreeScalarVacuumAlgebraNet BoseFockSpace FreeScalarCompactSmearingApproximation

@@ -577,7 +577,7 @@ theorem yangMillsAction_gauge_invariant {gAlg : Type*}
     yangMillsAction bracket killingForm g_coupling hg A := by
   -- Uses fieldStrength_gauge_covariant + Ad-invariance of κ.
   simp only [yangMillsAction]
-  congr 1
+  refine congrArg (fun I => -(1 / (2 * g_coupling ^ 2)) * I) ?_
   apply MeasureTheory.integral_congr_ae
   filter_upwards with x
   congr 1; ext μ; congr 1; ext ν; congr 1; ext α; congr 1; ext β

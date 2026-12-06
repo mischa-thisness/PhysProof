@@ -83,14 +83,10 @@ theorem poincareActOnRegion_mul (g₁ g₂ : PoincareCover) (S : Set MinkowskiSp
       poincareActOnRegion g₁ (poincareActOnRegion g₂ S) := by
   rcases g₁ with ⟨a₁, A₁⟩
   rcases g₂ with ⟨a₂, A₂⟩
-  change (fun x : MinkowskiSpace =>
-      lorentzAction (sl2c_to_lorentz (A₁ * A₂)) x +
-        (a₁ + lorentzAction (sl2c_to_lorentz A₁) a₂)) '' S =
-    (fun y : MinkowskiSpace => lorentzAction (sl2c_to_lorentz A₁) y + a₁) ''
-      ((fun x : MinkowskiSpace => lorentzAction (sl2c_to_lorentz A₂) x + a₂) '' S)
-  rw [← Set.image_comp]
-  congr 1
-  funext x
+  have hmul : @HMul.hMul PoincareCover PoincareCover PoincareCover _ (a₁, A₁) (a₂, A₂) =
+      ((a₁ + lorentzAction (sl2c_to_lorentz A₁) a₂, A₁ * A₂) : PoincareCover) := rfl
+  rw [hmul, poincareActOnRegion, poincareActOnRegion, poincareActOnRegion, ← Set.image_comp]
+  refine congrArg (· '' S) (funext fun x => ?_)
   simp only [Function.comp_apply, map_mul, lorentzAction, RestrictedLorentzGroup.mul_val,
     Matrix.mulVec_add, ← Matrix.mulVec_mulVec]
   abel

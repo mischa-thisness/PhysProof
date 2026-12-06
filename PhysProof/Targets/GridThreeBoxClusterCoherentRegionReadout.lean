@@ -311,7 +311,10 @@ theorem threeBoxClusterCoherentRegionReadout_perfect (A : Finset (Vertex 3))
     (Q_expectations A hA).1] at hp
   simp only [reducedMState_matrix, ← inner_liftLocal_eq_trace_reducedDensity,
     (Q_expectations A hA).2] at hm
-  norm_num at hp hm
+  rw [Complex.one_re, show (1 + (1 : ℝ)) / 2 = 1 by norm_num,
+    show (1 - (1 : ℝ)) / 2 = 0 by norm_num] at hp
+  rw [Complex.neg_re, Complex.one_re, show (1 + -(1 : ℝ)) / 2 = 0 by norm_num,
+    show (1 - -(1 : ℝ)) / 2 = 1 by norm_num] at hm
   exact ⟨hp.1, hp.2, hm.1, hm.2, by simp [binarySuccess, hp.1, hm.2]⟩
 
 /-- Perfect binary discrimination exists exactly on the classified coherent regions. -/

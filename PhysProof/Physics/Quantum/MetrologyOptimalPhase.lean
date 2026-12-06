@@ -269,10 +269,9 @@ theorem perfect_visibility_dark_limit (N : ℕ) (eta : ℝ) (hN : 0 < N)
     Tendsto (fun s => informationPerPhoton N eta 1 (phaseOfSine N s))
       (𝓝[Set.Ioo (-1 : ℝ) 1] (-1)) (𝓝 ((N : ℝ)*eta)) := by
   have hc : ContinuousAt (fun s : ℝ => (N : ℝ)*eta*(1-s)/(2-eta*(1+s))) (-1) := by
-    apply ContinuousAt.div
-    · fun_prop
-    · fun_prop
-    · norm_num
+    have hnum : ContinuousAt (fun s : ℝ => (N : ℝ)*eta*(1-s)) (-1) := by fun_prop
+    have hden : ContinuousAt (fun s : ℝ => 2-eta*(1+s)) (-1) := by fun_prop
+    exact hnum.div hden (by norm_num)
   have ht : Tendsto (fun s : ℝ => (N : ℝ)*eta*(1-s)/(2-eta*(1+s)))
       (𝓝[Set.Ioo (-1 : ℝ) 1] (-1)) (𝓝 ((N : ℝ)*eta)) := by
     have ht' : Tendsto (fun s : ℝ => (N : ℝ)*eta*(1-s)/(2-eta*(1+s)))
@@ -298,11 +297,12 @@ theorem subunit_visibility_dark_limit (N : ℕ) (eta V : ℝ) (hN : 0 < N)
   have hd1 : 0 < 1-V := by linarith
   have hd2 : 0 < 2-eta*(1-V) := by nlinarith [mul_nonneg he.le hv]
   have hc : ContinuousAt f (-1) := by
-    apply ContinuousAt.div
-    · fun_prop
-    · fun_prop
-    · dsimp
-      convert ne_of_gt (mul_pos hd1 hd2) using 1 <;> ring
+    have hnum : ContinuousAt (fun s : ℝ => (N : ℝ)*eta*V^2*(1-s^2)) (-1) := by fun_prop
+    have hden : ContinuousAt (fun s : ℝ => (1+V*s)*(2-eta*(1+V*s))) (-1) := by fun_prop
+    exact hnum.div hden (by
+      have hne : (1 - V) * (2 - eta * (1 - V)) ≠ 0 := ne_of_gt (mul_pos hd1 hd2)
+      convert hne using 1
+      ring)
   have ht : Tendsto f (𝓝[Set.Ioo (-1 : ℝ) 1] (-1)) (𝓝 0) := by
     have ht' : Tendsto f (𝓝[Set.Ioo (-1 : ℝ) 1] (-1)) (𝓝 (f (-1))) :=
       hc.tendsto.mono_left nhdsWithin_le_nhds

@@ -414,7 +414,10 @@ noncomputable def poincareActTestFn (g : PoincareCover) (f : SchwartzSpace4) :
             ‖(Λ_inv⁻¹).val.mulVec (Λ_inv.val.mulVec (e x))‖ := by rw [hinv]
         _ ≤ ‖e.symm.toContinuousLinearMap‖ *
             (‖Minv_clm‖ * ‖Λ_inv.val.mulVec (e x)‖) := by
-            gcongr; exact Minv_clm.le_opNorm _
+            gcongr
+            have hle := Minv_clm.le_opNorm (Λ_inv.val.mulVec (e x))
+            simpa only [Minv_clm, LinearMap.coe_toContinuousLinearMap',
+              Matrix.mulVecLin_apply] using hle
         _ = ‖e.symm.toContinuousLinearMap‖ *
             (‖Minv_clm‖ * ‖affineMap (e x) + Ma‖) := by rw [hMz]
         _ ≤ ‖e.symm.toContinuousLinearMap‖ *

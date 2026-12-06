@@ -194,8 +194,10 @@ def offCenter : X := ![-1, 0, 0, 0]
 
 include hΔ in
 theorem off_band {p : X} (hp : p ∈ Metric.ball offCenter (1 / 2)) : p ∉ band Δ ∧ p ≠ 0 ∧ p 0 < 0 := by
-  have hd := (dist_pi_lt_iff (by norm_num)).mp hp 0
-  have h0 := abs_lt.mp hd
+  have hp' : dist p offCenter < (1 / 2 : ℝ) := hp
+  have hd : dist (p 0) (offCenter 0) < (1 / 2 : ℝ) :=
+    (dist_pi_lt_iff (by norm_num : (0 : ℝ) < 1 / 2)).mp hp' 0
+  have h0 : -(1 / 2 : ℝ) < p 0 - offCenter 0 ∧ p 0 - offCenter 0 < 1 / 2 := abs_lt.mp hd
   simp only [offCenter, Matrix.cons_val_zero] at h0
   have hneg : p 0 < 0 := by linarith [h0.2]
   refine ⟨?_, ?_, hneg⟩

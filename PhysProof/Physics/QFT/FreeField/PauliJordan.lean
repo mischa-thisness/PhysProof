@@ -172,7 +172,7 @@ theorem inverseFourier_neg_eq_conj (f : SchwartzSpace4) (ξ : Position) :
       starRingEnd ℂ (fourierInv (toComplexSchwartz f) ξ) := by
   simp only [SchwartzMap.fourierInv_coe, Real.fourierInv_eq']
   refine Eq.trans ?_ (integral_conj (𝕜 := ℂ))
-  congr 1 with x
+  refine congrArg (fun F : Position → ℂ => ∫ x, F x) (funext fun x => ?_)
   have hx : toComplexSchwartz f x = ((f x : ℝ) : ℂ) := rfl
   simp only [inner_neg_right, smul_eq_mul, map_mul, ← Complex.exp_conj,
     hx, Complex.conj_ofReal, Complex.conj_I]

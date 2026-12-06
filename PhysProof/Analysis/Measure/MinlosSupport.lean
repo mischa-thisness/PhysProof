@@ -242,7 +242,7 @@ theorem fubini_gaussian_charFun
       = (↑C * ∫ y, cexp (-(σ ^ 2 * ‖y‖ ^ 2 / 2 : ℝ)) ∂μ.toMeasure).re := by
         rw [re_ofReal_mul]; congr 1
         rw [integral_re_eq hcexp_int]
-        congr 1; ext y
+        refine congrArg (fun f : V → ℝ => ∫ y, f y ∂μ.toMeasure) (funext fun y => ?_)
         rw [← Complex.ofReal_neg, ← Complex.ofReal_exp, Complex.ofReal_re]
     _ = (∫ x, (gaussDensity σ x : ℂ) * φ x).re := by rw [key_complex]
     _ = ∫ x, gaussDensity σ x * (φ x).re := by

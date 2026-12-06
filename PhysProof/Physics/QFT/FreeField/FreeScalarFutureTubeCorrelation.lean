@@ -377,8 +377,10 @@ set_option backward.isDefEq.respectTransparency false in
 theorem translation_add (x y : MinkowskiSpace) :
     translation m hm (x + y) = (translation m hm x).comp (translation m hm y) := by
   have he : (⟨x, (1 : SL2C)⟩ * ⟨y, 1⟩ : PoincareCover) = (x + y, 1) := by
-    change (⟨x + lorentzAction (sl2c_to_lorentz 1) y, (1 : SL2C) * 1⟩ : PoincareCover) = _
-    simp [lorentzAction, map_one, RestrictedLorentzGroup.one_val, Matrix.one_mulVec]
+    apply Prod.ext
+    · change x + lorentzAction (sl2c_to_lorentz (1 : SL2C)) y = x + y
+      rw [map_one, lorentzAction, RestrictedLorentzGroup.one_val, Matrix.one_mulVec]
+    · exact one_mul (1 : SL2C)
   have h := poincare_mul m hm (x, 1) (y, 1)
   rw [he, poincare_translation, poincare_translation, poincare_translation] at h
   exact h

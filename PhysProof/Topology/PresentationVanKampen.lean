@@ -23,9 +23,10 @@ open scoped unitInterval
 namespace PresentationVanKampen
 
 def intervalPath (a b : I) : Path a b where
-  toFun t := ⟨(1 - (t : ℝ)) * (a : ℝ) + (t : ℝ) * (b : ℝ),
-    (convex_Icc (0 : ℝ) 1) a.property b.property
-      (by linarith [t.property.2]) t.property.1 (by ring)⟩
+  toFun t := ⟨(1 - (t : ℝ)) * (a : ℝ) + (t : ℝ) * (b : ℝ), by
+    have h1 : 0 ≤ 1 - (t : ℝ) := by linarith [t.property.2]
+    have h2 : (1 - (t : ℝ)) + (t : ℝ) = 1 := by ring
+    exact (convex_Icc (0 : ℝ) 1) a.property b.property h1 t.property.1 h2⟩
   continuous_toFun := by fun_prop
   source' := by apply Subtype.ext; simp
   target' := by apply Subtype.ext; simp

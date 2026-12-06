@@ -267,7 +267,7 @@ lemma bandMultiplier_fourier {s rho : ℝ} (hrho : 0 < rho) (u : ℝ) :
     have heR : -s*t + t*u = (rho*t)*((u-s)/rho) := by field_simp; ring
     rw [← add_mul, ← Complex.ofReal_add, heR]
   simp_rw [he]
-  erw [integral_const_mul, Measure.integral_comp_mul_left
+  rw [integral_const_mul, Measure.integral_comp_mul_left
     (fun t => baseKernel t * Complex.exp (((t*((u-s)/rho) : ℝ) : ℂ) * Complex.I)) rho]
   rw [abs_of_pos (inv_pos.mpr hrho)]
   simp only [Complex.real_smul, ← mul_assoc, ← Complex.ofReal_mul, mul_inv_cancel₀ hrho.ne',

@@ -117,7 +117,10 @@ theorem threeBoxClusterCoherentReadout_perfect :
   have hm := born_vector threeBoxClusterCoherentMinus threeBoxClusterCoherent_norm_orthogonal.2.1
   rw [threeBoxClusterCoherent_phase_eigen_expectation.2.2.1] at hp
   rw [threeBoxClusterCoherent_phase_eigen_expectation.2.2.2] at hm
-  norm_num at hp hm
+  rw [Complex.one_re, show (1 + (1 : ℝ)) / 2 = 1 by norm_num,
+    show (1 - (1 : ℝ)) / 2 = 0 by norm_num] at hp
+  rw [Complex.neg_re, Complex.one_re, show (1 + -(1 : ℝ)) / 2 = 0 by norm_num,
+    show (1 - -(1 : ℝ)) / 2 = 1 by norm_num] at hm
   exact ⟨hp.1, hp.2, hm.1, hm.2, by simp [binarySuccess, hp.1, hm.2]⟩
 
 /-- The same local measurement gives four half-probabilities on the original pair. -/

@@ -688,20 +688,21 @@ theorem sdc_w15_convergent_log3_sandwich_and_barreiro_ratio_matches_derived :
     (barreiro_2008_sdc_capacity.value : ℝ) / (sdc_quantum_theoretical_maximum.value : ℝ) =
       163 / 200 ∧
     TestablePrediction.isConsistent (alpha := Barreiro2008SDCTest) := by
-  have hlog2_pos : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
   have hlo : (198 / 125 : ℝ) < Real.logb 2 3 := by
-    rw [Real.logb, lt_div_iff₀ hlog2_pos]
-    have hpow : (2 : ℝ) ^ (198 : ℕ) < (3 : ℝ) ^ (125 : ℕ) := by norm_num
-    have hlog := Real.log_lt_log (by positivity) hpow
-    rw [Real.log_pow, Real.log_pow] at hlog
-    push_cast at hlog
+    have hpow3 : Real.logb 2 ((3 : ℝ) ^ (125 : ℕ)) = 125 * Real.logb 2 3 := by
+      rw [Real.logb_pow]; norm_num
+    have hpow2 : Real.logb 2 ((2 : ℝ) ^ (198 : ℕ)) = 198 := by
+      rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num)]; norm_num
+    have h : Real.logb 2 ((2 : ℝ) ^ (198 : ℕ)) < Real.logb 2 ((3 : ℝ) ^ (125 : ℕ)) :=
+      Real.logb_lt_logb (by norm_num) (by positivity) (by norm_num)
     linarith
   have hhi : Real.logb 2 3 < 65 / 41 := by
-    rw [Real.logb, div_lt_iff₀ hlog2_pos]
-    have hpow : (3 : ℝ) ^ (41 : ℕ) < (2 : ℝ) ^ (65 : ℕ) := by norm_num
-    have hlog := Real.log_lt_log (by positivity) hpow
-    rw [Real.log_pow, Real.log_pow] at hlog
-    push_cast at hlog
+    have hpow3 : Real.logb 2 ((3 : ℝ) ^ (41 : ℕ)) = 41 * Real.logb 2 3 := by
+      rw [Real.logb_pow]; norm_num
+    have hpow2 : Real.logb 2 ((2 : ℝ) ^ (65 : ℕ)) = 65 := by
+      rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num)]; norm_num
+    have h : Real.logb 2 ((3 : ℝ) ^ (41 : ℕ)) < Real.logb 2 ((2 : ℝ) ^ (65 : ℕ)) :=
+      Real.logb_lt_logb (by norm_num) (by positivity) (by norm_num)
     linarith
   refine ⟨hlo, hhi, ?_, ?_, ?_, barreiro2008SDCTest_consistent⟩
   · rw [barreiro_2008_sdc_capacity_value]

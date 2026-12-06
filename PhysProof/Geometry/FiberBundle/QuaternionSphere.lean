@@ -56,13 +56,17 @@ theorem coe_inv (q : QuaternionSphere) :
 
 instance : LieGroup (𝓡 3) ω QuaternionSphere where
   contMDiff_mul := by
-    apply ContMDiff.codRestrict_sphere
     have h : ContMDiff (𝓘(ℝ, Quaternion ℝ).prod 𝓘(ℝ, Quaternion ℝ))
         𝓘(ℝ, Quaternion ℝ) ω
         (fun z : Quaternion ℝ × Quaternion ℝ => z.1 * z.2) := by
       rw [contMDiff_iff]
       exact ⟨continuous_mul, fun _ _ => contDiff_mul.contDiffOn⟩
-    exact h.comp (contMDiff_coe_sphere.prodMap contMDiff_coe_sphere)
+    have h1 : ContMDiff ((𝓡 3).prod (𝓡 3))
+        (𝓘(ℝ, Quaternion ℝ).prod 𝓘(ℝ, Quaternion ℝ)) ω
+        (fun p : QuaternionSphere × QuaternionSphere =>
+          ((p.1 : Quaternion ℝ), (p.2 : Quaternion ℝ))) :=
+      contMDiff_coe_sphere.prodMap contMDiff_coe_sphere
+    exact (h.comp h1).codRestrict_sphere (fun p => (p.1 * p.2).2)
   contMDiff_inv := by
     apply ContMDiff.codRestrict_sphere
     change ContMDiff (𝓡 3) 𝓘(ℝ, Quaternion ℝ) ω

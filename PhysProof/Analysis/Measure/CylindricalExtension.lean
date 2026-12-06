@@ -517,7 +517,7 @@ measurable for the product σ-algebra on `E → ℝ`. -/
 theorem measurable_linearCombination_sub {n : ℕ} (f : Fin n → E) (y : E) (c : Fin n → ℝ) :
     Measurable (fun ω : E → ℝ => ω y - ∑ i, c i * ω (f i)) := by
   refine (measurable_pi_apply y).sub ?_
-  refine Finset.measurable_sum Finset.univ fun i _ => ?_
+  refine Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ => ?_
   exact measurable_const.mul (measurable_pi_apply (f i))
 
 /-- **Law of the finite-family linearity defect.** Under any measure `ν` on
@@ -550,7 +550,7 @@ theorem map_linearCombination_sub_eq_dirac_zero (μ : CylindricalMeasure E)
     fun w => w (Fin.last n) - ∑ i : Fin n, c i * w (Fin.castSucc i)
   have hL : Measurable L := by
     refine (measurable_pi_apply (Fin.last n)).sub ?_
-    refine Finset.measurable_sum Finset.univ fun i _ => ?_
+    refine Finset.measurable_sum (Finset.univ : Finset (Fin n)) fun i _ => ?_
     exact measurable_const.mul (measurable_pi_apply (Fin.castSucc i))
   have hmap := congrArg (fun m : Measure (Fin (n + 1) → ℝ) => m.map L)
     ((h (n + 1) g).trans hcons)

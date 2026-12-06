@@ -253,7 +253,10 @@ theorem threeBoxClusterRegionReadout_perfect (A : Finset (Vertex 3))
     (matrix_expectations A hA).2.1] at hp
   simp only [reducedMState_matrix, ← inner_liftLocal_eq_trace_reducedDensity,
     (matrix_expectations A hA).2.2] at hm
-  norm_num at hp hm
+  rw [Complex.one_re, show (1 + (1 : ℝ)) / 2 = 1 by norm_num,
+    show (1 - (1 : ℝ)) / 2 = 0 by norm_num] at hp
+  rw [Complex.neg_re, Complex.one_re, show (1 + -(1 : ℝ)) / 2 = 0 by norm_num,
+    show (1 - -(1 : ℝ)) / 2 = 1 by norm_num] at hm
   exact ⟨hp.1, hp.2, hm.1, hm.2, by simp [binarySuccess, hp.1, hm.2]⟩
 
 /-- An actual perfect binary readout exists exactly on the classified regions. -/

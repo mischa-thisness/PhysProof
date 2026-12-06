@@ -532,8 +532,7 @@ private theorem smPS_kernelGenerator_pow_three : smPS_kernelGenerator ^ 3 = 1 :=
 
 /-- orderOf smPS_kernelGenerator = 3. -/
 private theorem smPS_kernelGenerator_orderOf : orderOf smPS_kernelGenerator = 3 := by
-  apply orderOf_eq_of_pow_and_pow_div_prime
-    (by norm_num : (0 : ℕ) < 3) smPS_kernelGenerator_pow_three
+  apply orderOf_eq_of_pow_and_pow_div_prime smPS_kernelGenerator_pow_three
   intro p hp hd
   have hp2 : 2 ≤ p := hp.two_le
   have hp3 : p ≤ 3 := Nat.le_of_dvd (by norm_num) hd

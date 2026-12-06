@@ -51,13 +51,21 @@ def stiffness (k b g : ℝ) : ℝ := k-b^2*g
 
 theorem torque_derivative (k b z g : ℝ) (F : ℝ → ℝ) (hF : HasDerivAt F g z) :
     HasDerivAt (torque k b z F) (-stiffness k b g) 0 := by
-  have hz : HasDerivAt (fun x : ℝ => z-b*x) (-b) 0 := by
-    convert (hasDerivAt_const 0 z).sub ((hasDerivAt_id 0).const_mul b) using 1 <;>
-      first | rfl | simp
-  have hc := (show HasDerivAt F g (z-b*0) by simpa using hF).comp 0 hz
-  have h := ((hasDerivAt_id (0 : ℝ)).const_mul (-k)).sub
-    ((hc.sub_const (F z)).const_mul b)
-  convert h using 1 <;> first | rfl | (simp [torque, stiffness]; ring)
+  have hz : HasDerivAt (fun x : ℝ => z - b * x) (-b) 0 := by
+    have h1 := (hasDerivAt_const (0 : ℝ) z).sub
+      ((hasDerivAt_const (0 : ℝ) b).mul (hasDerivAt_id (0 : ℝ)))
+    refine (h1.congr_deriv (by ring)).congr_of_eventuallyEq
+      (Filter.Eventually.of_forall fun x => ?_)
+    simp
+  have hc : HasDerivAt (fun x : ℝ => F (z - b * x)) (g * (-b)) 0 :=
+    HasDerivAt.comp (0 : ℝ)
+      (by rw [mul_zero, sub_zero]; exact hF : HasDerivAt F g (z - b * 0)) hz
+  have h1 := (hasDerivAt_const (0 : ℝ) (-k)).mul (hasDerivAt_id (0 : ℝ))
+  have h2 := (hasDerivAt_const (0 : ℝ) b).mul (hc.sub (hasDerivAt_const (0 : ℝ) (F z)))
+  have h := h1.sub h2
+  refine (h.congr_deriv (by unfold stiffness; ring)).congr_of_eventuallyEq
+    (Filter.Eventually.of_forall fun x => ?_)
+  simp [torque]
 
 def affineForce (F0 g : ℝ) (z : ℝ) : ℝ := F0+g*z
 

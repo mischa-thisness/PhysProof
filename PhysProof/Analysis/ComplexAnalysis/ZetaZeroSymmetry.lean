@@ -328,9 +328,10 @@ theorem exists_zero_of_hardyZ_nonneg {t : ℝ} (ht : 0 ≤ hardyZ t) :
     · rw [h]
     · rw [h, hardyZ_neg]
   have h0 := hardyZ_zero_neg
+  have hge : (0 : ℝ) ≤ hardyZ |t| := by rw [habs]; exact ht
   obtain ⟨c, ⟨hc0, hct⟩, hc⟩ :=
     intermediate_value_Icc (abs_nonneg t) continuous_hardyZ.continuousOn
-      (show (0 : ℝ) ∈ Icc (hardyZ 0) (hardyZ |t|) from ⟨h0.le, habs ▸ ht⟩)
+      (show (0 : ℝ) ∈ Icc (hardyZ 0) (hardyZ |t|) from ⟨h0.le, hge⟩)
   refine ⟨c, ?_, hct, (hardyZ_eq_zero_iff c).mp hc⟩
   rcases hc0.eq_or_lt with rfl | hpos
   · rw [hc] at h0

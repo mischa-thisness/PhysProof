@@ -1258,7 +1258,8 @@ theorem jentzsch_fails_for_positivityPreserving :
     intro f; rw [norm_id_two, one_smul, ContinuousLinearMap.id_apply]
   have hne : ContinuousLinearMap.id ℝ ℓ²₂ ≠ 0 := by
     intro h0; have := norm_id_two; rw [h0, norm_zero] at this; norm_num at this
-  obtain ⟨v₀, -, hsimple⟩ := h _ (isCompactOperator_two _) (fun f g => rfl) hne
+  obtain ⟨v₀, -, hsimple⟩ := h (ContinuousLinearMap.id ℝ ℓ²₂) (isCompactOperator_two _)
+    (fun f g => by rw [ContinuousLinearMap.id_apply, ContinuousLinearMap.id_apply]) hne
     (fun x => real_inner_self_nonneg) id_isPositivityPreserving
   exact e_not_both_multiples v₀ ⟨hsimple (e 0) (hid _), hsimple (e 1) (hid _)⟩
 
@@ -1494,7 +1495,8 @@ theorem uniformGap_fails_for_positivityPreserving :
   intro h
   have hid : ContinuousLinearMap.id ℝ ℓ²₂ (e 0) = ‖ContinuousLinearMap.id ℝ ℓ²₂‖ • e 0 := by
     rw [norm_id_two, one_smul, ContinuousLinearMap.id_apply]
-  obtain ⟨δ, hδ, hb⟩ := h _ (isCompactOperator_two _) (fun f g => rfl)
+  obtain ⟨δ, hδ, hb⟩ := h (ContinuousLinearMap.id ℝ ℓ²₂) (isCompactOperator_two _)
+    (fun f g => by rw [ContinuousLinearMap.id_apply, ContinuousLinearMap.id_apply])
     id_isPositivityPreserving (e 0) hid (e_ne_zero 0)
   rw [norm_id_two] at hδ
   have horth : @inner ℝ _ _ (e 0) (e 1 : ℓ²₂) = 0 := by

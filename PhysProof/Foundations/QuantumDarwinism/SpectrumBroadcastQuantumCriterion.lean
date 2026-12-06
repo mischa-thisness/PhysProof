@@ -46,6 +46,11 @@ def overlapUnitary (A B : HermitianMat d ℂ) : Matrix.unitaryGroup d ℂ :=
 def spectralWeight (A B : HermitianMat d ℂ) (i j : d) : ℝ :=
   ‖overlapUnitary A B i j‖ ^ 2
 
+private theorem overlapUnitary_val (A B : HermitianMat d ℂ) :
+    (overlapUnitary A B : Matrix d d ℂ) =
+      A.H.eigenvectorUnitary.val.conjTranspose * B.H.eigenvectorUnitary.val := by
+  simp only [overlapUnitary, MulMemClass.coe_mul, Unitary.coe_star, Matrix.star_eq_conjTranspose]
+
 theorem spectralWeight_nonneg (A B : HermitianMat d ℂ) (i j : d) :
     0 ≤ spectralWeight A B i j := sq_nonneg _
 
@@ -92,12 +97,12 @@ theorem inner_cfc_spectral (A B : HermitianMat d ℂ) (f g : ℝ → ℝ) :
     conv_lhs => rw [B.eq_conj_diagonal]
     rw [cfc_conj_unitary, cfc_diagonal]
   rw [hf, hg, inner_conj_left, conj_conj, inner_diagonal_conj]
-  rfl
+  simp only [spectralWeight, overlapUnitary_val, Function.comp_apply]
 
 theorem spectralWeight_eq_inner (A B : HermitianMat d ℂ) (i j : d) :
     spectralWeight A B i j =
       ‖inner ℂ (A.H.eigenvectorBasis i) (B.H.eigenvectorBasis j)‖ ^ 2 := by
-  change ‖(A.H.eigenvectorUnitary.val.conjTranspose * B.H.eigenvectorUnitary.val) i j‖ ^ 2 = _
+  rw [spectralWeight, overlapUnitary_val]
   simp only [Matrix.mul_apply,
     Matrix.conjTranspose_apply, Matrix.IsHermitian.eigenvectorUnitary_apply,
     EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Pi.star_apply, mul_comm]
@@ -193,7 +198,9 @@ theorem norm_sub_sq_spectral (A B : HermitianMat d ℂ) :
     simp_rw [← Finset.mul_sum, spectralWeight_col, mul_one]
     exact (norm_eq_sum_eigenvalues_sq B).symm
   have hab : ⟪A,B⟫ = ∑ i, ∑ j, A.H.eigenvalues i * B.H.eigenvalues j *
-      spectralWeight A B i j := inner_eq_doubly_stochastic_sum A B
+      spectralWeight A B i j := by
+    simp only [spectralWeight, overlapUnitary_val]
+    exact inner_eq_doubly_stochastic_sum A B
   have hn : ‖A-B‖^2 = ‖A‖^2 - 2*⟪A,B⟫ + ‖B‖^2 := norm_sub_sq_real A B
   rw [hn, ha.symm, hb.symm, hab]
   simp only [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]

@@ -152,14 +152,19 @@ theorem integrable_localizedEnergy (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
 theorem integrable_localizedEnergyRate (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     {φ : ClassicalParameter → ℝ} (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ)
     (t : ℝ) : Integrable (fun x : Momentum => localizedEnergyRate m hm h φ (t, x)) := by
-  apply Integrable.add
-  · exact integrable_compact_slice_product
+  unfold localizedEnergyRate
+  have h0 : Integrable (fun x : Momentum =>
+      jointDerivative φ timeDirection (t, x) * localEnergy m hm h (t, x)) :=
+    integrable_compact_slice_product
       (contDiff_jointDerivative hφ timeDirection).continuous
       (compact_jointDerivative hc timeDirection) (contDiff_localEnergy m hm h).continuous t
-  · exact integrable_finsetSum _ (fun i _ => integrable_compact_slice_product
+  have h1 (i : Fin 3) : Integrable (fun x : Momentum =>
+      jointDerivative φ (spaceDirection i) (t, x) * localFlux m hm h (t, x) i) :=
+    integrable_compact_slice_product
       (contDiff_jointDerivative hφ (spaceDirection i)).continuous
       (compact_jointDerivative hc (spaceDirection i))
-      (contDiff_localFlux_apply m hm h i).continuous t)
+      (contDiff_localFlux_apply m hm h i).continuous t
+  exact h0.add (integrable_finsetSum Finset.univ (fun i _ => h1 i))
 
 /-- Product rule for actual joint directional derivatives. -/
 theorem jointDerivative_mul {F G : ClassicalParameter → ℝ}

@@ -2005,7 +2005,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 -- build, and retiring any of the 58 legacy findings forces this baseline to shrink in the same
 -- commit.
 /--
-error: -- Found 58 errors in 45722 declarations (plus 33976 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 58 errors in 45732 declarations (plus 33980 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -2172,7 +2172,6 @@ PhysProof.Constructive.thermodynamic_limit_preserves_OS_unconditional: unused _h
 PhysProof.Constructive.thermodynamic_limit_preserves_gap_unconditional: unused _hd
 PhysProof.Constructive.yang_mills_continuum_limit_unconditional: unused _G
 PhysProof.HolographicEntropy.bousso_covariant_entropy_bound_unconditional: unused a
-PhysProof.HolographicEntropy.entanglement_is_geometry_unconditional: closed by `aesop`
 PhysProof.OS_reconstruction_unconditional: unused _os
 PhysProof.PregeometryTarget.the_bootstrap_unconditional: closed by `exact ⟨1, by norm_num⟩`
 PhysProof.atoms_form_crystals_unconditional: closed by `aesop`
@@ -2180,7 +2179,7 @@ PhysProof.horizontalLift_exists_unconditional: unused hp₀
 PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional: unused _e_sq, _he
 PhysProof.latticeGapSurvivesContinuumLimit_unconditional: unused _G
 PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
-13 of 77 _unconditional theorems flagged
+12 of 77 _unconditional theorems flagged
 -/
 #guard_msgs (whitespace := lax) in
 #probe_unconditional

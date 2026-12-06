@@ -266,8 +266,9 @@ omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [Bo
 theorem yukawaMultiplier_continuous {m : ℝ} (hm : 0 < m) :
     Continuous (yukawaMultiplier m : E → ℝ) := by
   unfold yukawaMultiplier
-  refine Continuous.inv₀ ?_ (fun ξ => by positivity)
-  exact ((continuous_const.mul (continuous_norm.pow 2)).add continuous_const)
+  have hden : Continuous (fun ξ : E => (2 * Real.pi) ^ 2 * ‖ξ‖ ^ 2 + m ^ 2) :=
+    (continuous_const.mul (continuous_norm.pow 2)).add continuous_const
+  exact hden.inv₀ (fun ξ => by positivity)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 @[simp] theorem yukawaMultiplier_orthogonal (m : ℝ) (R : E ≃ₗᵢ[ℝ] E) (ξ : E) :
@@ -471,7 +472,7 @@ theorem yukawaFormGeneral_orthogonal_invariant {m : ℝ} (hm : 0 < m)
     yukawaFormGeneral m hm (schwartzOrthogonalPullback R f) (schwartzOrthogonalPullback R g) =
       yukawaFormGeneral m hm f g := by
   simp only [yukawaFormGeneral_apply]
-  congr 1
+  refine congrArg Complex.re ?_
   have hcongr : yukawaIntegrand m (schwartzOrthogonalPullback R f)
       (schwartzOrthogonalPullback R g) = fun ξ => yukawaIntegrand m f g (R ξ) := by
     ext ξ
@@ -488,8 +489,7 @@ theorem yukawaFormGeneral_translate_invariant {m : ℝ} (hm : 0 < m)
     yukawaFormGeneral m hm (SchwartzMap.compSubConstCLM ℝ a f)
       (SchwartzMap.compSubConstCLM ℝ a g) = yukawaFormGeneral m hm f g := by
   simp only [yukawaFormGeneral_apply]
-  congr 1
-  congr 1 with ξ
+  refine congrArg Complex.re (congrArg (fun F : E → ℂ => ∫ ξ, F ξ) (funext fun ξ => ?_))
   unfold yukawaIntegrand
   rw [schwartzFourierReal_compSubConst, schwartzFourierReal_compSubConst]
   simp only [Circle.smul_def, smul_eq_mul, map_mul]
@@ -890,10 +890,10 @@ theorem schwartzFourierReal_spacetimeSplit_symm (f : SchwartzSpace4)
     rw [Circle.norm_smul, Complex.norm_real]
   rw [show (volume : Measure (ℝ × EuclideanSpace3)) = volume.prod volume from rfl,
     integral_prod _ hprod_int]
-  congr 1 with t
+  refine congrArg (fun F : ℝ → ℂ => ∫ t, F t) (funext fun t => ?_)
   unfold spatialSliceFourier
   simp only [Circle.smul_def, smul_eq_mul, ← integral_const_mul]
-  congr 1 with y
+  refine congrArg (fun F : EuclideanSpace3 → ℂ => ∫ y, F y) (funext fun y => ?_)
   rw [spacetimeSplit_symm_inner, neg_add, AddChar.map_add_eq_mul, Circle.coe_mul, mul_assoc]
 
 theorem spatialSliceFourier_timeReflect (f : SchwartzSpace4) (ξ : EuclideanSpace3) (t : ℝ) :
@@ -1079,8 +1079,9 @@ theorem yukawaSlice_fubini_identity {m : ℝ} (hm : 0 < m)
             (continuous_snd.comp continuous_snd)).neg)
       have hmult : Continuous (fun q : ℝ × (ℝ × ℝ) =>
           ((((2 * Real.pi * q.1) ^ 2 + ω ^ 2)⁻¹ : ℝ) : ℂ)) := by
-        refine Complex.continuous_ofReal.comp (Continuous.inv₀ ?_ fun q => by positivity)
-        exact ((continuous_const.mul continuous_fst).pow 2).add continuous_const
+        have hden : Continuous (fun q : ℝ × (ℝ × ℝ) => (2 * Real.pi * q.1) ^ 2 + ω ^ 2) :=
+          ((continuous_const.mul continuous_fst).pow 2).add continuous_const
+        exact Complex.continuous_ofReal.comp (hden.inv₀ fun q => by positivity)
       exact (hψf.mul hψg).mul (hchar.smul hmult).aestronglyMeasurable
     · dsimp [Function.uncurry, H]
       rw [norm_mul, norm_mul, RCLike.norm_conj, Circle.norm_smul, Complex.norm_real,

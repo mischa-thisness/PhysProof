@@ -93,12 +93,14 @@ def sphereActionIsometry (p : S3 × S3) : QuaternionSpace ≃ₗᵢ[ℝ] Quatern
 
 theorem continuous_sphereAction :
     Continuous (fun z : (S3 × S3) × QuaternionSpace => sphereAction z.1 z.2) := by
-  exact continuous_quatMul.comp
-    ((continuous_quatMul.comp
-      ((continuous_subtype_val.comp (continuous_fst.comp continuous_fst)).prodMk
-        continuous_snd)).prodMk
-      (continuous_quatConj.comp
-        (continuous_subtype_val.comp (continuous_snd.comp continuous_fst))))
+  unfold sphereAction
+  have h1 : Continuous (fun z : (S3 × S3) × QuaternionSpace => z.1.1.val) :=
+    continuous_subtype_val.comp (continuous_fst.comp continuous_fst)
+  have h2 : Continuous (fun z : (S3 × S3) × QuaternionSpace => quatMul z.1.1.val z.2) :=
+    continuous_quatMul.comp (h1.prodMk continuous_snd)
+  have h3 : Continuous (fun z : (S3 × S3) × QuaternionSpace => quatConj z.1.2.val) :=
+    continuous_quatConj.comp (continuous_subtype_val.comp (continuous_snd.comp continuous_fst))
+  simpa only [Function.comp_def] using continuous_quatMul.comp (h2.prodMk h3)
 
 /-- Matrix of the actual quaternion action in the ordered basis `(1,i,j,k)`. -/
 def sphereMatrix (p : S3 × S3) : Matrix (Fin 4) (Fin 4) ℝ :=

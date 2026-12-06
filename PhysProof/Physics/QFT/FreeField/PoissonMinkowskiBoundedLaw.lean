@@ -240,8 +240,8 @@ def annulus (i : Fin 3) : Set Spacetime :=
 #check annulus
 
 theorem annulus_open (i : Fin 3) : IsOpen (annulus i) :=
-  (isOpen_lt continuous_const continuous_norm).inter
-    (isOpen_lt continuous_norm continuous_const)
+  (isOpen_lt (continuous_const (y := 2 * (i : ℝ) + 1 / 2)) continuous_norm).inter
+    (isOpen_lt continuous_norm (continuous_const (y := 2 * (i : ℝ) + 3 / 2)))
 
 theorem annulus_bounded (i : Fin 3) : Bornology.IsBounded (annulus i) :=
   isBounded_iff_forall_norm_le.2 ⟨2 * (i : ℝ) + 3 / 2, fun _ hx => hx.2.le⟩

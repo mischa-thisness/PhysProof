@@ -215,7 +215,7 @@ theorem distinct_density_error_bound (ρ : ℝ≥0) (A : Set Spacetime)
   have he : {ω | ε ≤ |(distinctCount A ω : ℝ) / volume.real A - ρ|} =ᵐ[samplingLaw ρ]
       {ω | ε ≤ |densityError ρ A ω|} := by
     filter_upwards [samplingLaw_ae_distinctCount ρ] with ω hω
-    change (ε ≤ |(distinctCount A ω : ℝ) / volume.real A - ρ|) =
+    change (ε ≤ |(distinctCount A ω : ℝ) / volume.real A - ρ|) ↔
       (ε ≤ |(sampleMeasure ω).real A / volume.real A - ρ|)
     rw [hω A hb]
   rw [measureReal_congr he]
@@ -230,7 +230,7 @@ theorem distinct_relative_error_bound (ρ : ℝ≥0) (hρ : 0 < ρ) (A : Set Spa
   have he : {ω | ε ≤ |(distinctCount A ω : ℝ) / ((ρ : ℝ) * volume.real A) - 1|}
       =ᵐ[samplingLaw ρ] {ω | ε ≤ |relativeError ρ A ω|} := by
     filter_upwards [samplingLaw_ae_distinctCount ρ] with ω hω
-    change (ε ≤ |(distinctCount A ω : ℝ) / ((ρ : ℝ) * volume.real A) - 1|) =
+    change (ε ≤ |(distinctCount A ω : ℝ) / ((ρ : ℝ) * volume.real A) - 1|) ↔
       (ε ≤ |(sampleMeasure ω).real A / ((ρ : ℝ) * volume.real A) - 1|)
     rw [hω A hb]
   rw [measureReal_congr he]

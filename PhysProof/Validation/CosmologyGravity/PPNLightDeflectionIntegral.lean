@@ -226,8 +226,10 @@ theorem tendsto_impactPrimitive_atTop {b : ℝ} (hb : b ≠ 0) :
     Tendsto (impactPrimitive b) atTop (𝓝 (1 / b ^ 2)) := by
   have h1 : Tendsto (fun z : ℝ => b / z) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop tendsto_id
+  have hden : ContinuousAt (fun x : ℝ => b ^ 2 * √(1 + x ^ 2)) 0 :=
+    (continuous_const.mul ((continuous_const.add (continuous_id.pow 2)).sqrt)).continuousAt
   have hc : ContinuousAt (fun x : ℝ => (b ^ 2 * √(1 + x ^ 2))⁻¹) 0 :=
-    ContinuousAt.inv₀ (by fun_prop) (by simp [hb])
+    hden.inv₀ (by simp [hb])
   have h2 := hc.tendsto.comp h1
   simp only [Function.comp_def, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
     add_zero, Real.sqrt_one, mul_one] at h2

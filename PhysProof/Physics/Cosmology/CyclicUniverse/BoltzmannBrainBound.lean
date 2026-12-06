@@ -99,11 +99,10 @@ variable {D m : ℕ}
     `[10^{10}, e^{10^{66}}]`. Proof: `e^x > x + 1` at the astronomically large
     `x = 10^{66}`. -/
 theorem bb_window_nonempty : (10 : ℝ) ^ 10 < Real.exp ((10 : ℝ) ^ 66) := by
-  have hx : ((10 : ℝ) ^ 66) ≠ 0 := by positivity
-  have hexp : (10 : ℝ) ^ 66 + 1 < Real.exp ((10 : ℝ) ^ 66) := Real.add_one_lt_exp hx
-  have hpow : (10 : ℝ) ^ 10 ≤ (10 : ℝ) ^ 66 := by
-    apply pow_le_pow_right₀ (by norm_num) (by norm_num)
-  linarith
+  have hstep : ∀ a b : ℝ, a ≤ b → 0 < b → a < Real.exp b := fun a b hab hb => by
+    linarith [Real.add_one_lt_exp hb.ne']
+  exact hstep ((10 : ℝ) ^ 10) ((10 : ℝ) ^ 66)
+    (pow_le_pow_right₀ (by norm_num) (by norm_num)) (by positivity)
 
 /-- **Capstone — a phenomenologically acceptable quantum cyclic universe.** From a single
     non-generic assumption, a commensurable spectrum (`Commensurable E ω`), the model

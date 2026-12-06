@@ -28,12 +28,12 @@ def frameFiber (u : SmoothUnitaryFrame (Quaternion ℝ))
 
 theorem frameFiber_smooth (u : SmoothUnitaryFrame (Quaternion ℝ)) :
     ContMDiff totalModel (𝓡 3) ∞ (frameFiber u) := by
-  apply ContMDiff.codRestrict_sphere
   have hf : ContMDiff ambientModel 𝓘(ℝ, Quaternion ℝ) ∞
       (fun z : (ℝ × ℝ) × Quaternion ℝ => u.val z.1 * z.2) := by
     rw [ambientModel, ← modelWithCornersSelf_prod, chartedSpaceSelf_prod]
     exact ((u.smooth.comp contDiff_fst).mul contDiff_snd).contMDiff.of_le le_top
-  exact hf.comp (contMDiff_id.prodMap contMDiff_coe_sphere)
+  exact (hf.comp (contMDiff_id.prodMap contMDiff_coe_sphere)).codRestrict_sphere
+    (fun z => (frameFiber u z).2)
 
 /-- The actual manifold differential includes both base and fibre motion. -/
 def dFrameFiber (u : SmoothUnitaryFrame (Quaternion ℝ)) (x : ℝ × ℝ)

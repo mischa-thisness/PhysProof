@@ -525,10 +525,15 @@ private lemma inner_cfc_eq_sum_eigenWeight (ρ σ : MState d) (f : ℝ → ℝ) 
       ext i j; simp [ Matrix.single ] ; ring_nf
       simp [ Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply ];
       refine' Finset.sum_congr rfl fun x _ => _ ; simp [ Finset.sum_ite, Finset.filter_eq, Finset.filter_and ] ; ring_nf
-      rw [ Finset.sum_eq_single x ] <;> aesop;
+      rw [ Finset.sum_eq_single x ]
+      · simp [mul_assoc]
+      · intro b _ hb; simp [hb.symm]
+      · intro hx; exact absurd (Finset.mem_univ x) hx
     simp [ h_cfc_def, Matrix.mulVec, dotProduct, Finset.mul_sum, mul_left_comm ];
     simp [ Matrix.sum_apply, Matrix.mul_apply ];
-    rw [ Finset.sum_comm ] ; congr ; ext ; congr ; ext ; congr ; ext ; ring!;
+    rw [ Finset.sum_comm ]
+    refine Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => ?_
+    exact (fun (a b c d : ℂ) => show a * (b * (c * d)) = d * (b * (a * c)) by ring) _ _ _ _
   simp_all [ eigenWeight ];
   simp [ Matrix.dotProduct_mulVec ]
 
@@ -819,8 +824,10 @@ private lemma B_of_continuousAt (ρ σ : MState d) (h : σ.M.ker ≤ ρ.M.ker) :
     have h_inner : ContinuousAt (fun r : ℝ => ρ.M.conj (σ.M ^ r).mat) 0 := by
       -- Apply the hypothesis `h_cont` directly to conclude the proof.
       exact conj_rpow_continuousAt_zero σ.M ρ.M h
-    have h_exp : ContinuousAt (fun α : ℝ => (1 - α) / (2 * α)) 1 := by
-      exact ContinuousAt.div ( continuousAt_const.sub continuousAt_id ) ( continuousAt_const.mul continuousAt_id ) ( by norm_num )
+    have h_exp : ContinuousAt (fun α : ℝ => (1 - α) / (2 * α)) 1 :=
+      (continuousAt_const.sub continuousAt_id : ContinuousAt (fun α : ℝ => 1 - α) 1).div
+        (continuousAt_const.mul continuousAt_id : ContinuousAt (fun α : ℝ => 2 * α) 1)
+        (ne_of_gt (mul_pos two_pos one_pos))
     exact ContinuousAt.comp ( by simpa using h_inner ) h_exp |> ContinuousAt.congr <| Filter.eventuallyEq_of_mem ( Ioi_mem_nhds zero_lt_one ) fun x hx ↦ by aesop;
   exact h_cont
 
@@ -934,8 +941,10 @@ private lemma rpow_slope_tendsto_uniformly (K : ℝ) :
     obtain ⟨δ₂, δ₂_pos, hδ₂⟩ : ∃ δ₂ > 0, ∀ x ∈ Set.Icc δ₁ K, ∀ h, 0 < |h| → |h| < δ₂ → |h| * x * (Real.log x) ^ 2 * Real.exp (|h| * |Real.log x|) < ε / 4 := by
       -- Since $x * (\log x)^2 * \exp(|h| * |\log x|)$ is continuous on the compact interval $[\delta₁, K]$, it is bounded.
       obtain ⟨M, hM⟩ : ∃ M > 0, ∀ x ∈ Set.Icc δ₁ K, ∀ h, 0 < |h| → |h| < 1 / 2 → x * (Real.log x) ^ 2 * Real.exp (|h| * |Real.log x|) ≤ M := by
-        have h_cont : ContinuousOn (fun x => x * (Real.log x) ^ 2 * Real.exp (1 / 2 * |Real.log x|)) (Set.Icc δ₁ K) := by
-          exact ContinuousOn.mul ( ContinuousOn.mul continuousOn_id ( ContinuousOn.pow ( Real.continuousOn_log.mono ( by exact fun x hx => ne_of_gt <| lt_of_lt_of_le δ₁_pos hx.1 ) ) _ ) ) ( ContinuousOn.rexp <| ContinuousOn.mul continuousOn_const <| ContinuousOn.abs <| Real.continuousOn_log.mono ( by exact fun x hx => ne_of_gt <| lt_of_lt_of_le δ₁_pos hx.1 ) );
+        have h_log : ContinuousOn Real.log (Set.Icc δ₁ K) :=
+          Real.continuousOn_log.mono fun x hx => ne_of_gt (lt_of_lt_of_le δ₁_pos hx.1)
+        have h_cont : ContinuousOn (fun x => x * (Real.log x) ^ 2 * Real.exp (1 / 2 * |Real.log x|)) (Set.Icc δ₁ K) :=
+          (continuousOn_id.mul (h_log.pow 2)).mul (ContinuousOn.rexp (continuousOn_const.mul h_log.abs))
         obtain ⟨ M, hM ⟩ := IsCompact.exists_bound_of_continuousOn ( CompactIccSpace.isCompact_Icc ) h_cont;
         norm_num +zetaDelta at *;
         exact ⟨ Max.max M 1, by positivity, fun x hx₁ hx₂ h hh₁ hh₂ => le_trans ( by rw [ abs_of_nonneg ( by linarith : 0 ≤ x ) ] ; exact mul_le_mul_of_nonneg_left ( Real.exp_le_exp.mpr <| by nlinarith [ abs_nonneg ( Real.log x ) ] ) <| by nlinarith [ abs_nonneg ( Real.log x ) ] ) <| le_trans ( hM x hx₁ hx₂ ) <| le_max_left _ _ ⟩;
@@ -1624,13 +1633,16 @@ private theorem sandwichedRelRentropy.continuousOn_Ioi_1_aux (ρ σ : MState d) 
   have h_cont : ContinuousOn (fun α : ℝ => (HermitianMat.conj (σ.M ^ ((1 - α) / (2 * α))).mat) ρ.M) (Set.Ioi 1) := by
     have h_cont : ContinuousOn (fun α : ℝ => (σ.M ^ ((1 - α) / (2 * α))).mat) (Set.Ioi 1) := by
       have h_cont : ContinuousOn (fun α : ℝ => σ.M ^ ((1 - α) / (2 * α))) (Set.Ioi 1) := by
-        have h_cont : ContinuousOn (fun α : ℝ => (1 - α) / (2 * α)) (Set.Ioi 1) := by
-          exact continuousOn_of_forall_continuousAt fun x hx => ContinuousAt.div ( continuousAt_const.sub continuousAt_id ) ( continuousAt_const.mul continuousAt_id ) ( by linarith [ hx.out ] )
+        have h_cont : ContinuousOn (fun α : ℝ => (1 - α) / (2 * α)) (Set.Ioi 1) :=
+          (continuousOn_const.sub continuousOn_id : ContinuousOn (fun α : ℝ => 1 - α) (Set.Ioi 1)).div
+            (continuousOn_const.mul continuousOn_id : ContinuousOn (fun α : ℝ => 2 * α) (Set.Ioi 1))
+            fun x hx => ne_of_gt (mul_pos two_pos (zero_lt_one.trans hx))
         have h_cont : ContinuousOn (fun α : ℝ => (σ.M ^ α)) (Set.Iio 0) := by
           apply_rules [ HermitianMat.continuousOn_rpow_neg ];
         exact h_cont.comp ‹_› fun x hx => by rw [ Set.mem_Iio ] ; rw [ div_lt_iff₀ ] <;> linarith [ hx.out ] ;
       exact Continuous.comp_continuousOn ( by continuity ) h_cont;
-    fun_prop;
+    exact (HermitianMat.continuousOn_iff_coe _).mpr
+      ((h_cont.mul continuousOn_const).mul (continuous_id.matrix_conjTranspose.comp_continuousOn h_cont))
   -- Apply the lemma HermitianMat.continuousOn_rpow_joint_nonneg_pos with the given conditions.
   apply HermitianMat.continuousOn_rpow_joint_nonneg_pos;
   · exact h_cont;
@@ -1669,13 +1681,16 @@ private theorem sandwichedRelRentropy.continuousOn_Ioo_0_1_aux (ρ σ : MState d
   have h_cont : ContinuousOn (fun α : ℝ => (HermitianMat.conj (σ.M ^ ((1 - α) / (2 * α))).mat) ρ.M) (Set.Ioo 0 1) := by
     have h_cont : ContinuousOn (fun α : ℝ => (σ.M ^ ((1 - α) / (2 * α))).mat) (Set.Ioo 0 1) := by
       have h_cont : ContinuousOn (fun α : ℝ => σ.M ^ ((1 - α) / (2 * α))) (Set.Ioo 0 1) := by
-        have h_exp_cont : ContinuousOn (fun α : ℝ => (1 - α) / (2 * α)) (Set.Ioo 0 1) := by
-          exact continuousOn_of_forall_continuousAt fun x hx => ContinuousAt.div ( continuousAt_const.sub continuousAt_id ) ( continuousAt_const.mul continuousAt_id ) ( by linarith [ hx.1 ] )
+        have h_exp_cont : ContinuousOn (fun α : ℝ => (1 - α) / (2 * α)) (Set.Ioo 0 1) :=
+          (continuousOn_const.sub continuousOn_id : ContinuousOn (fun α : ℝ => 1 - α) (Set.Ioo 0 1)).div
+            (continuousOn_const.mul continuousOn_id : ContinuousOn (fun α : ℝ => 2 * α) (Set.Ioo 0 1))
+            fun x hx => ne_of_gt (mul_pos two_pos hx.1)
         have h_rpow_cont : ContinuousOn (fun α : ℝ => (σ.M ^ α)) (Set.Ioi 0) := by
           apply_rules [ HermitianMat.continuousOn_rpow_pos ]
         exact h_rpow_cont.comp h_exp_cont fun x hx => by rw [ Set.mem_Ioi ] ; apply div_pos <;> linarith [ hx.1, hx.2 ]
       exact Continuous.comp_continuousOn ( by continuity ) h_cont
-    fun_prop
+    exact (HermitianMat.continuousOn_iff_coe _).mpr
+      ((h_cont.mul continuousOn_const).mul (continuous_id.matrix_conjTranspose.comp_continuousOn h_cont))
   apply HermitianMat.continuousOn_rpow_joint_nonneg_pos
   · exact h_cont
   · exact continuousOn_id

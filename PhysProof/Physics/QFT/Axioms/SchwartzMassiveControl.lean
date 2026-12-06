@@ -563,14 +563,12 @@ theorem massiveGaussianForm_reflection_symm {m : ℝ} (hm : 0 ≤ m) (f g : Schw
   have h2 := MeasureTheory.integral_comp timeReflectIsometry4
     (fun x : Spacetime4 => ∫ y : Spacetime4, f x * g y * massiveGaussianKernel m (x, y))
   rw [← h2]
-  congr 1
-  ext x
+  refine congrArg (fun F : Spacetime4 → ℝ => ∫ x, F x) (funext fun x => ?_)
   change (∫ y : Spacetime4, f (PhysProof.OSSchwartz.timeReflectConfig 1 x) * g y *
       massiveGaussianKernel m (x, PhysProof.OSSchwartz.timeReflectConfig 1 y)) =
     ∫ y : Spacetime4, f (PhysProof.OSSchwartz.timeReflectConfig 1 x) * g y *
       massiveGaussianKernel m (PhysProof.OSSchwartz.timeReflectConfig 1 x, y)
-  congr 1
-  ext y
+  refine congrArg (fun F : Spacetime4 → ℝ => ∫ y, F y) (funext fun y => ?_)
   have hK := massiveGaussianKernel_timeReflect m
     (PhysProof.OSSchwartz.timeReflectConfig 1 x, y)
   rw [PhysProof.OSSchwartz.timeReflectConfig_involutive] at hK
@@ -980,10 +978,12 @@ theorem massiveGaussian_positiveTimeWitness_pos {m : ℝ} (hm : 0 < m) :
       (massiveGaussianKernel_pos m p₀).ne'
   have hcont : Continuous (fun p : Spacetime4 × Spacetime4 =>
       (timeReflect positiveTimeWitness) p.1 * positiveTimeWitness p.2 *
-        massiveGaussianKernel m p) :=
-    (((SchwartzMap.continuous _).comp continuous_fst).mul
-      ((SchwartzMap.continuous _).comp continuous_snd)).mul
-      (massiveGaussianKernel_continuous m)
+        massiveGaussianKernel m p) := by
+    have h1 : Continuous (fun p : Spacetime4 × Spacetime4 => (timeReflect positiveTimeWitness) p.1) :=
+      (timeReflect positiveTimeWitness).continuous.comp continuous_fst
+    have h2 : Continuous (fun p : Spacetime4 × Spacetime4 => positiveTimeWitness p.2) :=
+      positiveTimeWitness.continuous.comp continuous_snd
+    exact (h1.mul h2).mul (massiveGaussianKernel_continuous m)
   have hcomp : HasCompactSupport (fun p : Spacetime4 × Spacetime4 =>
       (timeReflect positiveTimeWitness) p.1 * positiveTimeWitness p.2 *
         massiveGaussianKernel m p) := by

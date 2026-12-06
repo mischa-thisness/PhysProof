@@ -17,10 +17,6 @@ noncomputable section
 namespace PhysProof.E8GeckContravariantForm
 open Matrix E8RootSystem E8SimpleBase E8GeckConstruction
 local instance : DecidableEq Root := Classical.decEq _
--- RC2: `LieRing.ofAssociativeRing` is an `@[instance_reducible] def`, no longer a global
--- instance (Mathlib/Algebra/Lie/OfAssociative.lean:45-63); restore the 4.30 instance locally,
--- at the priority 4.30 gave it, exactly as Mathlib's own consumers do.
-attribute [local instance 100] LieRing.ofAssociativeRing
 
 def finiteGram : Matrix (Fin 8) (Fin 8) ℝ :=
   fun i j => ((|CartanMatrix.E₈ i j| : ℤ) : ℝ)
@@ -77,21 +73,23 @@ theorem gram_quadratic (x : Coordinate → ℝ) :
       (x ∘ Sum.inr) ⬝ᵥ (x ∘ Sum.inr) := by
   simp [gram, fromBlocks_mulVec, dotProduct, Fintype.sum_sum_type]
 
-theorem gram_positive : gram.PosDef := by
+private theorem fromBlocks_posDef_one {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
+    {A : Matrix α α ℝ} (hA : A.PosDef) :
+    (fromBlocks A (0 : Matrix α β ℝ) (0 : Matrix β α ℝ) (1 : Matrix β β ℝ)).PosDef := by
   apply Matrix.PosDef.of_dotProduct_mulVec_pos
-  · change (fromBlocks cartanGram 0 0 1).IsHermitian
-    simpa only [IsHermitian, fromBlocks_conjTranspose, conjTranspose_zero,
-      conjTranspose_one] using congrArg (fun A => fromBlocks A (0 : Matrix base.support Root ℝ)
-        (0 : Matrix Root base.support ℝ) (1 : Matrix Root Root ℝ))
-      cartanGram_positive.isHermitian
+  · simpa only [IsHermitian, fromBlocks_conjTranspose, conjTranspose_zero,
+      conjTranspose_one] using congrArg (fun M => fromBlocks M (0 : Matrix α β ℝ)
+        (0 : Matrix β α ℝ) (1 : Matrix β β ℝ)) hA.isHermitian
   · intro x hx
-    rw [star_trivial, gram_quadratic]
-    have ha : 0 ≤ (x ∘ Sum.inl) ⬝ᵥ (cartanGram *ᵥ (x ∘ Sum.inl)) := by
-      simpa only [star_trivial] using
-        cartanGram_positive.posSemidef.dotProduct_mulVec_nonneg (x ∘ Sum.inl)
+    have hq : x ⬝ᵥ (fromBlocks A (0 : Matrix α β ℝ) (0 : Matrix β α ℝ) (1 : Matrix β β ℝ) *ᵥ x) =
+        (x ∘ Sum.inl) ⬝ᵥ (A *ᵥ (x ∘ Sum.inl)) + (x ∘ Sum.inr) ⬝ᵥ (x ∘ Sum.inr) := by
+      simp [fromBlocks_mulVec, dotProduct, Fintype.sum_sum_type]
+    rw [star_trivial, hq]
+    have ha : 0 ≤ (x ∘ Sum.inl) ⬝ᵥ (A *ᵥ (x ∘ Sum.inl)) := by
+      simpa only [star_trivial] using hA.posSemidef.dotProduct_mulVec_nonneg (x ∘ Sum.inl)
     have hb : 0 ≤ (x ∘ Sum.inr) ⬝ᵥ (x ∘ Sum.inr) := by
       simpa only [star_trivial, one_mulVec] using
-        (Matrix.PosDef.one : (1 : Matrix Root Root ℝ).PosDef).posSemidef.dotProduct_mulVec_nonneg
+        (Matrix.PosDef.one : (1 : Matrix β β ℝ).PosDef).posSemidef.dotProduct_mulVec_nonneg
           (x ∘ Sum.inr)
     by_cases h : x ∘ Sum.inl = 0
     · have hn : x ∘ Sum.inr ≠ 0 := by
@@ -103,9 +101,12 @@ theorem gram_positive : gram.PosDef := by
         | inr i => exact congrFun hn i
       apply add_pos_of_nonneg_of_pos ha
       simpa only [star_trivial, one_mulVec] using
-        (Matrix.PosDef.one : (1 : Matrix Root Root ℝ).PosDef).dotProduct_mulVec_pos hn
-    · have hp := cartanGram_positive.dotProduct_mulVec_pos h
+        (Matrix.PosDef.one : (1 : Matrix β β ℝ).PosDef).dotProduct_mulVec_pos hn
+    · have hp := hA.dotProduct_mulVec_pos h
       exact add_pos_of_pos_of_nonneg (by simpa only [star_trivial] using hp) hb
+
+theorem gram_positive : gram.PosDef :=
+  fromBlocks_posDef_one cartanGram_positive
 
 theorem root_square (i : Root) : pairing.root i ⬝ᵥ pairing.root i = 2 :=
   E8FiniteRoots.real_root_square i.property
@@ -250,6 +251,11 @@ theorem adjoint_mul (A B : Matrix Coordinate Coordinate ℝ) :
     adjoint (A * B) = adjoint B * adjoint A := by
   simp only [adjoint, transpose_mul, mul_assoc,
     Matrix.mul_nonsing_inv_cancel_left gram _ gram_det_unit]
+
+-- RC2: `LieRing.ofAssociativeRing` is an `@[instance_reducible] def`, no longer a global
+-- instance (Mathlib/Algebra/Lie/OfAssociative.lean:45-63); restore the 4.30 instance locally
+-- here (after `gram_positive` so it does not interfere with `Pi.instZero` synthesis).
+attribute [local instance 100] LieRing.ofAssociativeRing
 
 theorem adjoint_lie (A B : Matrix Coordinate Coordinate ℝ) :
     adjoint ⁅A, B⁆ = ⁅adjoint B, adjoint A⁆ := by

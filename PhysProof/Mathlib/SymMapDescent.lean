@@ -102,7 +102,7 @@ variable (h : Type u_h) [NormedAddCommGroup h] [InnerProductSpace 𝕜 h]
     of `tprod : MultilinearMap 𝕜 (fun _ : Fin (n+1) => h) (⨂[𝕜] _, h)`
     at the slot-0 vector `v`. -/
 noncomputable def prependMulti (n : ℕ) (v : h) :
-    MultilinearMap 𝕜 (fun _ : Fin n => h) (⨂[𝕜] (_ : Fin (n + 1)), h) :=
+    MultilinearMap (RingHom.id 𝕜) (fun _ : Fin n => h) (⨂[𝕜] (_ : Fin (n + 1)), h) :=
   MultilinearMap.curryLeft
     (M := fun _ : Fin (n + 1) => h)
     (PiTensorProduct.tprod 𝕜) v

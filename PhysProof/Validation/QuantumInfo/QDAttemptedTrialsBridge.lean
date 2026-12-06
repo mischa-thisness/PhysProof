@@ -31,6 +31,7 @@ identified with the fixed five-attempt event.
 -/
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
+set_option maxRecDepth 2000
 open scoped BigOperators
 noncomputable section
 namespace PhysProof.Validation.QDAttemptedTrialsBridge
@@ -66,6 +67,9 @@ theorem acceptFive_formula (D : ProbDistribution (Option Bool)) :
       5*(D (some true) : ℝ)^4*(D none : ℝ) + (D (some true) : ℝ)^5 := by
   rw [acceptFive_counts]
   norm_num [cleanMass_eq, countWeight_binomial, Nat.choose]
+
+attribute [local irreducible]
+  allSuccess eventMass trials copiedLaw retention acceptFive cleanMass countMass
 
 /-- Positive count mass is needed only when taking this conditional ratio. -/
 theorem conditional_count_law (ρ : MState (Fin 6 → Bool)) (r : Retention)
@@ -107,6 +111,8 @@ theorem half_acceptance : acceptance targetB targetB_norm halfDensity = 1/2 := b
     halfEnsemble, one_mul]
   change GHZFidelityWitness.pureFidelity targetB (mixedState 1) = 1/2
   rw [mixedState_one, zero_product_fidelity]
+
+attribute [local irreducible] halfEnsemble halfDensity
 
 theorem fair_half_control :
     acceptFive ((lossy (targetPOVM targetB targetB_norm) fairHalf).measure halfDensity) =

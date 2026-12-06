@@ -258,7 +258,11 @@ theorem norm_sq_eq_re_add_im (f : Lp ℂ 2 μ) :
     rw [← real_inner_self_eq_norm_sq, L2.inner_def]
   have hi : ‖imL2 μ f‖ ^ 2 = ∫ x, ⟪(imL2 μ f) x, (imL2 μ f) x⟫_ℝ ∂μ := by
     rw [← real_inner_self_eq_norm_sq, L2.inner_def]
-  rw [hc, hr, hi, ← integral_add (L2.integrable_inner _ _) (L2.integrable_inner _ _)]
+  have hri : Integrable (fun x => ⟪(reL2 μ f) x, (reL2 μ f) x⟫_ℝ) μ :=
+    L2.integrable_inner (𝕜 := ℝ) (reL2 μ f) (reL2 μ f)
+  have hii : Integrable (fun x => ⟪(imL2 μ f) x, (imL2 μ f) x⟫_ℝ) μ :=
+    L2.integrable_inner (𝕜 := ℝ) (imL2 μ f) (imL2 μ f)
+  rw [hc, hr, hi, ← integral_add hri hii]
   apply integral_congr_ae
   filter_upwards [coeFn_reL2 f, coeFn_imL2 f] with x h1 h2
   rw [h1, h2]
@@ -281,10 +285,12 @@ theorem norm_ofRealL2 (u : Lp ℝ 2 μ) : ‖ofRealL2 μ u‖ = ‖u‖ := by
 theorem inner_ofRealL2 (u : Lp ℝ 2 μ) (f : Lp ℂ 2 μ) :
     ⟪ofRealL2 μ u, f⟫_ℂ =
       ((⟪u, reL2 μ f⟫_ℝ : ℝ) : ℂ) + Complex.I * ((⟪u, imL2 μ f⟫_ℝ : ℝ) : ℂ) := by
+  have hri : Integrable (fun x => ((⟪u x, (reL2 μ f) x⟫_ℝ : ℝ) : ℂ)) μ :=
+    (L2.integrable_inner (𝕜 := ℝ) u (reL2 μ f)).ofReal
+  have hii : Integrable (fun x => Complex.I * ((⟪u x, (imL2 μ f) x⟫_ℝ : ℝ) : ℂ)) μ :=
+    (L2.integrable_inner (𝕜 := ℝ) u (imL2 μ f)).ofReal.const_mul Complex.I
   rw [L2.inner_def, L2.inner_def, L2.inner_def, ← integral_complex_ofReal,
-    ← integral_complex_ofReal, ← integral_const_mul,
-    ← integral_add (L2.integrable_inner _ _).ofReal
-      ((L2.integrable_inner _ _).ofReal.const_mul _)]
+    ← integral_complex_ofReal, ← integral_const_mul, ← integral_add hri hii]
   apply integral_congr_ae
   filter_upwards [coeFn_ofRealL2 u, coeFn_reL2 f, coeFn_imL2 f] with x h1 h2 h3
   rw [h1, h2, h3]

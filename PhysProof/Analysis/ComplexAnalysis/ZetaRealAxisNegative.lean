@@ -153,7 +153,6 @@ theorem termTSumC_eq_mellin (s : ℂ) : termTSumC s = mellin fractWeight (-s) :=
   simp_rw [h]
   rw [setIntegral_indicator measurableSet_Ioi, Ioi_inter_Ioi]
   congr 2
-  simp
 
 theorem locallyIntegrable_fractWeight : LocallyIntegrable fractWeight :=
   (locallyIntegrable_const (1 : ℂ)).mono measurable_fractWeight.aestronglyMeasurable
@@ -270,7 +269,7 @@ theorem riemannZeta₀_eq_one_sub_mul_termTSumC {s : ℂ} (hs : 0 < s.re) :
     DifferentiableOn.analyticOnNhd (fun z hz => ((differentiableAt_const _).sub
       (differentiableAt_id.mul (differentiableAt_termTSumC hz))).differentiableWithinAt) hU
   have h2 : riemannZeta₀ =ᶠ[𝓝 (2 : ℂ)] (fun z => 1 - z * termTSumC z) := by
-    filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds
+    filter_upwards [(isOpen_lt (continuous_const (y := (1 : ℝ))) Complex.continuous_re).mem_nhds
       (show (1 : ℝ) < (2 : ℂ).re by norm_num)] with z hz
     have hz1 : z ≠ 1 := by rintro rfl; simp at hz
     simp only [riemannZeta₀, hz1, ↓reduceIte]
@@ -307,7 +306,7 @@ theorem integrableOn_fract_mul_rpow {σ : ℝ} (hσ : 0 < σ) :
     IntegrableOn (fun t : ℝ => Int.fract t * t ^ (-(σ + 1))) (Ioi 1) := by
   refine Integrable.mono' (integrableOn_Ioi_rpow_of_lt (a := -(σ + 1)) (by linarith)
     zero_lt_one) ?_ ?_
-  · exact (measurable_fract.mul (measurable_id.pow_const _)).aestronglyMeasurable
+  · exact (measurable_fract.mul ((measurable_id (α := ℝ)).pow_const (-(σ + 1)))).aestronglyMeasurable
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
     have ht0 : (0 : ℝ) ≤ t := le_of_lt (lt_trans zero_lt_one ht)
     rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (Int.fract_nonneg t),

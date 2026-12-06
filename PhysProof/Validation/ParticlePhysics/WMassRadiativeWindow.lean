@@ -382,7 +382,10 @@ theorem deltaR_continuousOn : ContinuousOn deltaR (physicalBranch zMass) := by
   have hfun : deltaR = fun m => 1 - sirlinScale / (m ^ 2 * (1 - m ^ 2 / zMass ^ 2)) := by
     funext m; exact deltaR_eq m
   rw [hfun]
-  refine continuousOn_const.sub (continuousOn_const.div (by fun_prop) ?_)
+  have hden : ContinuousOn (fun m : ℝ => m ^ 2 * (1 - m ^ 2 / zMass ^ 2)) (physicalBranch zMass) :=
+    ((continuous_id.pow 2).mul
+      (continuous_const.sub ((continuous_id.pow 2).div_const (zMass ^ 2)))).continuousOn
+  refine continuousOn_const.sub (continuousOn_const.div hden ?_)
   intro m hm
   exact (onShellFactor_pos zMass_pos hm).ne'
 
@@ -781,8 +784,12 @@ theorem truncationGap_continuousOn (Δα Δρ : ℝ) :
       fun m => deltaR m - (Δα - (m ^ 2 / zMass ^ 2) / (1 - m ^ 2 / zMass ^ 2) * Δρ) := by
     funext m; rfl
   rw [hfun]
+  have hnum : ContinuousOn (fun m : ℝ => m ^ 2 / zMass ^ 2) (physicalBranch zMass) :=
+    ((continuous_id.pow 2).div_const (zMass ^ 2)).continuousOn
+  have hden : ContinuousOn (fun m : ℝ => 1 - m ^ 2 / zMass ^ 2) (physicalBranch zMass) :=
+    continuousOn_const.sub hnum
   exact deltaR_continuousOn.sub (continuousOn_const.sub
-    ((ContinuousOn.div (by fun_prop) (by fun_prop) hne).mul continuousOn_const))
+    ((hnum.div hden hne).mul continuousOn_const))
 
 theorem upperBranch_subset : upperBranch ⊆ physicalBranch zMass := by
   rintro m ⟨h1, h2⟩

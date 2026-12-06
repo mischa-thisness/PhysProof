@@ -584,7 +584,11 @@ A Hermitian matrix is equal to its diagonalization conjugated by its eigenvector
 lemma eq_conj_diagonal [Fintype n] (A : HermitianMat n 𝕜) :
     A = (diagonal 𝕜 A.H.eigenvalues).conj A.H.eigenvectorUnitary := by
   ext1
-  exact Matrix.IsHermitian.spectral_theorem A.2
+  have h := A.H.spectral_theorem
+  simp only [Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose] at h
+  simp only [conj_apply_mat, diagonal_mat]
+  refine h.trans ?_
+  congr 2
 
 end diagonal
 

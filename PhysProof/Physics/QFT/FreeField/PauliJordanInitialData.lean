@@ -117,7 +117,7 @@ theorem spatialInverseFourier_neg (h : SpatialSchwartz) (p : Momentum) :
     conj (fourierInv (SchwartzMap.postcompCLM Complex.ofRealCLM h) p)
   simp only [SchwartzMap.fourierInv_coe, Real.fourierInv_eq']
   refine Eq.trans ?_ (integral_conj (𝕜 := ℂ))
-  congr 1 with x
+  refine congrArg (fun F : Momentum → ℂ => ∫ x, F x) (funext fun x => ?_)
   have hx : SchwartzMap.postcompCLM Complex.ofRealCLM h x = (h x : ℂ) := rfl
   simp only [inner_neg_right, smul_eq_mul, map_mul, ← Complex.exp_conj,
     hx, Complex.conj_ofReal, Complex.conj_I]

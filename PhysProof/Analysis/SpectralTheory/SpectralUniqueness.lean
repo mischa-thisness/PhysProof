@@ -1294,8 +1294,9 @@ private theorem integral_poissonKernel_eq_arctan (y t a b : ℝ) (hy : 0 < y) :
     rw [heq] at h2
     exact h2
   have hcont : Continuous fun s : ℝ => y / ((t - s) ^ 2 + y ^ 2) := by
-    refine continuous_const.div (by fun_prop) (fun s => ?_)
-    positivity
+    have hden : Continuous fun s : ℝ => (t - s) ^ 2 + y ^ 2 := by fun_prop
+    exact continuous_const.div hden
+      (fun s => (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hy)).ne')
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
     (hcont.intervalIntegrable a b)]
 
@@ -1314,8 +1315,9 @@ private theorem integral_arctan_diff_eq (μ : Measure ℝ) [IsFiniteMeasure μ]
     exact measure_Ioc_lt_top
   have hker_cont : Continuous fun p : ℝ × ℝ =>
       y / ((p.2 - p.1) ^ 2 + y ^ 2) := by
-    refine continuous_const.div (by fun_prop) (fun p => ?_)
-    positivity
+    have hden : Continuous fun p : ℝ × ℝ => (p.2 - p.1) ^ 2 + y ^ 2 := by fun_prop
+    exact continuous_const.div hden
+      (fun p => (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hy)).ne')
   have hint : Integrable
       (Function.uncurry fun s t => y / ((t - s) ^ 2 + y ^ 2))
       ((volume.restrict (Set.uIoc a b)).prod μ) := by

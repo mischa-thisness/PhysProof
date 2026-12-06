@@ -134,16 +134,18 @@ theorem loopHolonomy_eq_plaqHolonomy_plaqTuple {N d L : ℕ}
 
 /-- **All plaquettes of the periodic lattice**, as the oriented 4-tuples
 `wilsonGibbs` consumes. -/
-def torusPlaquettes (d L : ℕ) [NeZero L] : Finset (Fin 4 → Edge d L × Bool) :=
+@[irreducible] def torusPlaquettes (d L : ℕ) [NeZero L] : Finset (Fin 4 → Edge d L × Bool) :=
   Finset.univ.image plaqTuple
 
 theorem mem_torusPlaquettes {d L : ℕ} [NeZero L] (t : Fin 4 → Edge d L × Bool) :
     t ∈ torusPlaquettes d L ↔ ∃ p : TorusPlaq d L, plaqTuple p = t := by
-  simp [torusPlaquettes]
+  unfold torusPlaquettes
+  simp
 
 theorem card_torusPlaquettes (d L : ℕ) [NeZero L] :
     (torusPlaquettes d L).card = Fintype.card (TorusPlaq d L) := by
-  rw [torusPlaquettes, Finset.card_image_of_injective _ (plaqTuple_injective d L),
+  unfold torusPlaquettes
+  rw [Finset.card_image_of_injective _ (plaqTuple_injective d L),
     Finset.card_univ]
 
 theorem card_site (d L : ℕ) [NeZero L] : Fintype.card (Site d L) = L ^ d := by
@@ -173,8 +175,8 @@ theorem wilsonGibbsAction_torusPlaquettes {N d L : ℕ} [NeZero L]
     wilsonGibbsAction (torusPlaquettes d L) U =
       ∑ p : TorusPlaq d L, (1 - (1 / (N : ℝ))
         * ((plaqHolonomy U (plaqTuple p) : Matrix (Fin N) (Fin N) ℂ).trace).re) := by
-  rw [wilsonGibbsAction, torusPlaquettes,
-    Finset.sum_image (fun p _ q _ h => plaqTuple_injective d L h)]
+  unfold wilsonGibbsAction torusPlaquettes
+  rw [Finset.sum_image (fun p _ q _ h => plaqTuple_injective d L h)]
 
 /-- **The torus plaquette family is a valid Wilson–Gibbs input**: the
 Wilson–Gibbs measure over all plaquettes of the periodic lattice is a

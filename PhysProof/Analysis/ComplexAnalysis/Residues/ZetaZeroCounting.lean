@@ -104,8 +104,9 @@ open PhysProof.ComplexAnalysis.RectangleResidues
 theorem meromorphicOn_riemannZeta : MeromorphicOn riemannZeta univ := by
   intro s _
   rcases eq_or_ne s 1 with rfl | hs
-  · have hm : MeromorphicAt (fun s : ℂ => (s - 1)⁻¹ * riemannZeta₁ s) 1 :=
-      ((MeromorphicAt.id 1).sub (MeromorphicAt.const 1 1)).inv.mul
+  · have h1 : AnalyticAt ℂ (fun s : ℂ => s - 1) 1 := analyticAt_id.sub analyticAt_const
+    have hm : MeromorphicAt (fun s : ℂ => (s - 1)⁻¹ * riemannZeta₁ s) 1 :=
+      h1.meromorphicAt.inv.mul
         (differentiable_riemannZeta₁.analyticAt 1).meromorphicAt
     refine hm.congr ?_
     filter_upwards [self_mem_nhdsWithin] with s hs

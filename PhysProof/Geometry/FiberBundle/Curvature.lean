@@ -205,7 +205,7 @@ private theorem LieAlgebraOf.neg_zero_eq
     -(LieAlgebraOf.zero G) = LieAlgebraOf.zero G := by
   change (⟨fun i => -(0 : ℝ)⟩ : LieAlgebraOf G) =
     ⟨fun _ => 0⟩
-  congr 1; funext _; ring
+  congr 1
 
 private theorem LieAlgebraOf.add_zero_eq
     {G : Type*} [Group G] [TopologicalSpace G]

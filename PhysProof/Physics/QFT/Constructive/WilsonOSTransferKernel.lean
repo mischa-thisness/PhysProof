@@ -275,7 +275,7 @@ theorem halfAction_nonneg (ν : Fin 4) (X : HalfConfig N ν) :
 theorem crossingAction_glue_symm (ν : Fin 4) (X Y : HalfConfig N ν) :
     crossingAction ν (glue ν X Y) = crossingAction ν (glue ν Y X) := by
   rw [crossingAction_glue, crossingAction_glue]
-  congr 1
+  refine congrArg (_ - ·) ?_
   apply Finset.sum_congr rfl
   intro p _
   exact trace_pair_symm (crossingFeature ν p X) (crossingFeature ν p Y)
@@ -744,7 +744,7 @@ theorem crossingActionEven_glue_symm {d m : ℕ} [NeZero m] (ν : Fin d)
     (X Y : HalfConfigEven N (d := d) m ν) :
     crossingActionEven ν (glueEven ν X Y) = crossingActionEven ν (glueEven ν Y X) := by
   rw [crossingActionEven_glue, crossingActionEven_glue]
-  congr 1
+  refine congrArg (_ - ·) ?_
   apply Finset.sum_congr rfl
   intro p _
   exact trace_pair_symm (crossingFeatureEven ν p X) (crossingFeatureEven ν p Y)

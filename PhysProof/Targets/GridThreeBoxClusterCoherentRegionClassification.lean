@@ -171,17 +171,24 @@ theorem threeBoxClusterCoherent_reducedDensity_ne_iff (A : Finset (Vertex 3)) :
     by_contra hn
     have hF : (1, 2) ∉ A := fun h => hn (Or.inl h)
     have hG : (1, 1) ∉ A := fun h => hn (Or.inr (Or.inl h))
-    have hHK : (0, 1) ∉ A ∨ (0, 0) ∉ A := by tauto
+    have hHK : (0, 1) ∉ A ∨ (0, 0) ∉ A :=
+      not_and_or.mp fun h => hn (Or.inr (Or.inr h))
     rcases hHK with hH | hK
     · have hsub : A ⊆ six (0, 1) := by
         intro v hv
         simp only [six, Finset.mem_compl, Finset.mem_insert, Finset.mem_singleton]
-        rintro (rfl | rfl | rfl) <;> contradiction
+        rintro (rfl | rfl | rfl)
+        · exact hF hv
+        · exact hG hv
+        · exact hH hv
       exact hne (reducedDensity_eq_of_subset _ _ hsub (six_reducedDensity_eq _ (Or.inl rfl)))
     · have hsub : A ⊆ six (0, 0) := by
         intro v hv
         simp only [six, Finset.mem_compl, Finset.mem_insert, Finset.mem_singleton]
-        rintro (rfl | rfl | rfl) <;> contradiction
+        rintro (rfl | rfl | rfl)
+        · exact hF hv
+        · exact hG hv
+        · exact hK hv
       exact hne (reducedDensity_eq_of_subset _ _ hsub (six_reducedDensity_eq _ (Or.inr rfl)))
   · rintro (hF | hG | ⟨hH, hK⟩) hred
     · exact singleton_distinguishes _ (Or.inl rfl)

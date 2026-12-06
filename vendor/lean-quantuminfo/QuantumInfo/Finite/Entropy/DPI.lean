@@ -197,22 +197,21 @@ lemma HermitianMat.cfc_mul {d : Type*} [Fintype d] [DecidableEq d]
 Gamma of identity is sigma.
 -/
 lemma Gamma_one (σ : MState d) : Gamma σ 1 = σ.M.mat := by
-  have h_gamma_one : (σ.M.cfc (fun x => x^(1/2 : ℝ))).mat * (σ.M.cfc (fun x => x^(1/2 : ℝ))).mat = σ.M.cfc (fun x => x^(1/2 : ℝ) * x^(1/2 : ℝ)) := by
-    symm
-    exact HermitianMat.mat_cfc_mul σ.M ( fun x => x ^ ( 1 / 2 : ℝ ) ) ( fun x => x ^ ( 1 / 2 : ℝ ) )
-  convert h_gamma_one using 1;
-  · unfold Gamma; aesop;
-  · norm_num [ ← Real.sqrt_eq_rpow, Real.sqrt_mul_self ( show 0 ≤ _ from _ ) ];
-    have h_gamma_one : ∀ x ∈ spectrum ℝ σ.m, Real.sqrt x * Real.sqrt x = x := by
-      intro x hx; rw [ Real.mul_self_sqrt ] ; exact (by
-      rw [ spectrum.mem_iff ] at hx;
-      exact Matrix.PosSemidef.pos_of_mem_spectrum σ.psd x hx);
-    simp only [cfc_def];
-    split_ifs <;> simp_all
-    · convert rfl;
-      convert cfcHom_id _;
-      ext x; aesop;
-    · exact False.elim ( ‹IsSelfAdjoint σ.m → ¬ContinuousOn ( fun x => Real.sqrt x * Real.sqrt x ) ( spectrum ℝ σ.m ) › σ.M.prop <| ContinuousOn.mul ( Real.continuous_sqrt.continuousOn ) ( Real.continuous_sqrt.continuousOn ) )
+  have h_gamma_one : (σ.M.cfc (fun x => x ^ (1 / 2 : ℝ))).mat *
+      (σ.M.cfc (fun x => x ^ (1 / 2 : ℝ))).mat =
+      (σ.M.cfc (fun x => x ^ (1 / 2 : ℝ) * x ^ (1 / 2 : ℝ))).mat :=
+    (HermitianMat.mat_cfc_mul σ.M (fun x => x ^ (1 / 2 : ℝ)) (fun x => x ^ (1 / 2 : ℝ))).symm
+  have h_eq : ∀ x ∈ spectrum ℝ σ.M.mat, Real.sqrt x * Real.sqrt x = x := fun x hx =>
+    Real.mul_self_sqrt (Matrix.PosSemidef.pos_of_mem_spectrum σ.psd x (spectrum.mem_iff.mp hx))
+  have h_cfc : (σ.M.cfc (fun x => x ^ (1 / 2 : ℝ) * x ^ (1 / 2 : ℝ))).mat = σ.M.mat := by
+    calc (σ.M.cfc (fun x => x ^ (1 / 2 : ℝ) * x ^ (1 / 2 : ℝ))).mat
+        = cfc (fun x => Real.sqrt x * Real.sqrt x) σ.M.mat := by
+          simp only [HermitianMat.mat_cfc, ← Real.sqrt_eq_rpow]
+      _ = cfc (id : ℝ → ℝ) σ.M.mat := cfc_congr h_eq
+      _ = σ.M.mat := cfc_id (ha := σ.M.prop) ℝ σ.M.mat
+  rw [← h_cfc, ← h_gamma_one]
+  unfold Gamma
+  simp only [Matrix.mul_one]
 
 /-
 Gamma inverse of sigma is identity.

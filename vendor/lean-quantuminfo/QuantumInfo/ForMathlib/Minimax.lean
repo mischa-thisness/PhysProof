@@ -9,7 +9,7 @@ import QuantumInfo.ForMathlib.SionMinimax
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.GroupTheory.MonoidLocalization.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.Topology.Algebra.Module.StrongTopology
+import Mathlib.Analysis.LocallyConvex.StrongTopology
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 --TODO go elsewhere
@@ -111,7 +111,8 @@ theorem continuous_stupid.{u_2, u_1} {M : Type u_1} [inst : NormedAddCommGroup M
   have h_eval : Continuous (fun p : (M →L[ℝ] ℝ) × M ↦ p.1 p.2) := by
     have h_sum : Continuous (fun p : (M →L[ℝ] ℝ) × M ↦
         ∑ i, p.1 (Module.finBasis ℝ M i) * ((Module.finBasis ℝ M).repr p.2) i) := by
-      refine continuous_finsetSum _ fun i _ ↦ .mul (by fun_prop) ?_;
+      refine continuous_finsetSum _ fun i _ ↦
+        .mul ((continuous_eval_const (Module.finBasis ℝ M i)).comp continuous_fst) ?_;
       · exact ((Module.finBasis ℝ M).coord i).continuous_of_finiteDimensional.comp continuous_snd;
     convert h_sum with x
     rw [ ← (Module.finBasis ℝ M).sum_repr x.2, map_sum]

@@ -196,8 +196,8 @@ theorem inclusion_bracket (v w : Tangent) :
         0 h.hasFDerivAt).fderiv
   have hb := VectorField.fderiv_apply_lieBracket
     inclusionChart_contDiff.contDiffAt (by simp : minSmoothness ℝ 2 ≤ (ω : WithTop ℕ∞))
-    (chartField_differentiable w) (chartField_differentiable v)
-  rw [inclusionChart_derivative, (he w).fderiv_eq, (he v).fderiv_eq, hp, hp,
+    (chartField_differentiable v) (chartField_differentiable w)
+  rw [inclusionChart_derivative, (he v).fderiv_eq, (he w).fderiv_eq, hp, hp,
     chartField_zero, chartField_zero] at hb
   change kernel.subtypeL (⁅v,w⁆ : Tangent) = _
   rw [canonical_bracket_coordinates]

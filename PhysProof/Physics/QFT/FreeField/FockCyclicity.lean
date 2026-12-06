@@ -177,7 +177,7 @@ theorem segalField_mem_segalWordSpanLE (S : Set h) {f : h} (hf : f ∈ S)
 theorem pureFock_mem_segalWordSpanLE (S : Set h) (n : ℕ) (v : Fin n → h)
     (hv : ∀ i, v i ∈ S) : pureFock h n v ∈ segalWordSpanLE h S n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     cases n with
     | zero =>
       rw [pureFock_zero]

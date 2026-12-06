@@ -14,7 +14,12 @@ maxHeartbeats = 500000
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0-rc2"
+rev = "v4.36.0"
+
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "v4.36.0"
 
 # Vendored 53-file transitive closure of Timeroot/Lean-QuantumInfo (MIT License,
 # Lean v4.36.0-rc2 fork rev 9eed7dc0387f29f24f6f746163d4d9613de0c680).

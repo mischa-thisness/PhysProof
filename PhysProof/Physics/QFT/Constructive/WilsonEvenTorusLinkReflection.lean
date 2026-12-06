@@ -1157,9 +1157,13 @@ omit [NeZero m] in
 theorem continuous_halfLinkTraceEven (ν : Fin d) :
     Continuous (halfLinkTraceEven (m := m) ν) := by
   unfold halfLinkTraceEven boundaryEven normalizedTrace
-  exact continuous_const.mul (Complex.continuous_re.comp
-    ((continuous_subtype_val.comp
-      (continuous_apply (Sum.inr (originCutSite ν) : HalfEdgeEven m ν))).matrix_trace))
+  have h1 : Continuous (fun X : HalfConfigEven 2 m ν =>
+      X (Sum.inr (originCutSite ν) : HalfEdgeEven m ν)) :=
+    continuous_apply (Sum.inr (originCutSite ν) : HalfEdgeEven m ν)
+  have h2 : Continuous (fun X : HalfConfigEven 2 m ν =>
+      (X (Sum.inr (originCutSite ν) : HalfEdgeEven m ν) : Matrix (Fin 2) (Fin 2) ℂ).trace) :=
+    (continuous_subtype_val.comp h1).matrix_trace
+  exact continuous_const.mul (Complex.continuous_re.comp h2)
 
 omit [NeZero m] in
 theorem halfLinkTraceEven_nonconstant (ν : Fin d) :
@@ -1187,9 +1191,13 @@ omit [NeZero m] in
 theorem continuous_internalTangentLinkTraceEven (ν μ : Fin d) :
     Continuous (internalTangentLinkTraceEven (m := m) ν μ) := by
   unfold internalTangentLinkTraceEven normalizedTrace
-  exact continuous_const.mul (Complex.continuous_re.comp
-    ((continuous_subtype_val.comp
-      (continuous_apply (shift (0 : Site d (2 * m)) ν, μ))).matrix_trace))
+  have h1 : Continuous (fun U : ConfigSpace 2 (Edge d (2 * m)) =>
+      U (shift (0 : Site d (2 * m)) ν, μ)) :=
+    continuous_apply (shift (0 : Site d (2 * m)) ν, μ)
+  have h2 : Continuous (fun U : ConfigSpace 2 (Edge d (2 * m)) =>
+      (U (shift (0 : Site d (2 * m)) ν, μ) : Matrix (Fin 2) (Fin 2) ℂ).trace) :=
+    (continuous_subtype_val.comp h1).matrix_trace
+  exact continuous_const.mul (Complex.continuous_re.comp h2)
 
 theorem internalTangentLinkTraceEven_dependsOn (ν μ : Fin d) (hμ : μ ≠ ν) :
     DependsOn (internalTangentLinkTraceEven (m := m) ν μ) {e | InternalEven m ν e} := by

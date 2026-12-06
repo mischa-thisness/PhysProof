@@ -432,9 +432,12 @@ lemma integral_const_div_self_add_im (hy : y ≠ 0) :
     exact continuous_const.mul (continuous_ofReal.comp (continuous_self_div_sq_add_sq hy))
   have e3 : IntervalIntegrable (fun x ↦ A * I * y / (x ^ 2 + y ^ 2)) volume x₁ x₂ := by
     apply Continuous.intervalIntegrable
-    refine continuous_const.div (by fun_prop) (fun x => ?_)
-    norm_cast
-    exact sq_add_sq_ne_zero hy
+    have hnum : Continuous (fun _ : ℝ => A * I * (y : ℂ)) := continuous_const
+    have hden : Continuous (fun x : ℝ => (x : ℂ) ^ 2 + (y : ℂ) ^ 2) :=
+      (continuous_ofReal.pow 2).add continuous_const
+    exact hnum.div hden fun x => by
+      norm_cast
+      exact sq_add_sq_ne_zero hy
   simp_rw [integral_congr (fun _ _ => e1), integral_sub e2 e3, mul_div_assoc]
   norm_cast
   erw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
@@ -514,15 +517,10 @@ lemma ResidueTheoremOnRectangleWithSimplePole {f g : ℂ → ℂ} {z w p A : ℂ
   have t1 : RectangleBorderIntegrable g z w :=
     gHolo.rectangleBorderIntegrable
   have t2 : HolomorphicOn (fun s ↦ A / (s - p)) (Rectangle z w \ {p}) := by
-    apply DifferentiableOn.mono (t := {p}ᶜ)
-    · apply DifferentiableOn.div
-      · exact differentiableOn_const _
-      · exact DifferentiableOn.sub differentiableOn_id (differentiableOn_const _)
-      · exact fun x hx => by
-          rw [sub_ne_zero]
-          exact hx
-    · rintro s ⟨_, hs⟩
-      exact hs
+    have hnum : DifferentiableOn ℂ (fun _ : ℂ => A) {p}ᶜ := differentiableOn_const A
+    have hden : DifferentiableOn ℂ (fun s : ℂ => s - p) {p}ᶜ :=
+      differentiableOn_id.sub (differentiableOn_const p)
+    exact (hnum.div hden fun x hx => sub_ne_zero.mpr hx).mono fun _ ⟨_, hs⟩ => hs
   have t3 : RectangleBorderIntegrable (fun s ↦ A / (s - p)) z w :=
     HolomorphicOn.rectangleBorderIntegrable' t2 pInRectInterior
   rw [RectangleIntegral', RectangleBorderIntegrable.add t1 t3, smul_add]
@@ -590,7 +588,8 @@ theorem ResidueTheoremOnRectangleWithSimplePole' {f : ℂ → ℂ} {z w p A : �
     apply DifferentiableOn.sub fHolo
     intro s hs
     have : s - p ≠ 0 := sub_ne_zero.mpr hs.2
-    exact  DifferentiableWithinAt.div (by fun_prop) (by fun_prop) this
+    exact (differentiableWithinAt_const A).div
+      (differentiableWithinAt_id.sub (differentiableWithinAt_const p)) this
   have := BddAbove_on_rectangle_of_bdd_near gHolo.continuousOn near_p
   obtain ⟨h, ⟨hHolo, hEq⟩⟩ := existsDifferentiableOn_of_bddAbove pInRectInterior gHolo this
   exact ResidueTheoremOnRectangleWithSimplePole zRe_le_wRe zIm_le_wIm pInRectInterior hHolo hEq
@@ -760,8 +759,9 @@ private lemma principalPart_meromorphicOn {R : Set ℂ} {polesFin : Finset ℂ} 
   intro x _
   refine MeromorphicAt.fun_sum (G := fun p s ↦ c p / (s - p)) ?_
   intro p _
-  exact (analyticAt_const.meromorphicAt.div
-    ((analyticAt_id.sub analyticAt_const).meromorphicAt))
+  have h1 : AnalyticAt ℂ (fun _ : ℂ => c p) x := analyticAt_const
+  have h2 : AnalyticAt ℂ (fun s : ℂ => s - p) x := analyticAt_id.sub analyticAt_const
+  exact h1.meromorphicAt.div h2.meromorphicAt
 
 private lemma sub_principalPart_analyticAt_of_not_mem_poles
     {f : ℂ → ℂ} {polesFin : Finset ℂ} {x : ℂ}

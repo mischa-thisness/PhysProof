@@ -29,11 +29,9 @@ def halfResolvent : BoundedContinuousFunction ℝ ℂ :=
   BoundedContinuousFunction.ofNormedAddCommGroup
     (fun u : ℝ => (((Real.exp (u/2) + 1)⁻¹ : ℝ) : ℂ))
     (by
-      apply Complex.continuous_ofReal.comp
-      apply Continuous.inv₀
-      · fun_prop
-      · intro u
-        exact ne_of_gt (add_pos (Real.exp_pos _) zero_lt_one))
+      have hc : Continuous (fun u : ℝ => Real.exp (u / 2) + 1) := by fun_prop
+      exact Complex.continuous_ofReal.comp
+        (hc.inv₀ fun u => ne_of_gt (add_pos (Real.exp_pos _) zero_lt_one)))
     1 (by
       intro u
       rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr (by positivity))]
@@ -178,10 +176,6 @@ lemma halfGraph_symmetric (D : RealSpectralCalculus H) {x y a b : H}
   have hstar (n : ℕ) : star (D.calculus (halfExponentialCutoff n)) = D.calculus (halfExponentialCutoff n) := by
     rw [← map_star]
     congr 1
-    ext u
-    change star ((Real.exp (min (n:ℝ) u / 2) : ℝ) : ℂ) = _
-    simp only [Complex.star_def,Complex.conj_ofReal]
-    rfl
   have he (n : ℕ) : inner ℂ (D.calculus (halfExponentialCutoff n) x) a =
       inner ℂ x (D.calculus (halfExponentialCutoff n) a) := by
     rw [← ContinuousLinearMap.adjoint_inner_right]
@@ -233,7 +227,6 @@ lemma antiunitary_inner (J : H ≃ₗᵢ⋆[ℂ] H) (x y : H) :
     have hJy : J (Complex.I • y) = (-Complex.I) • J y := by
       rw [J.map_smulₛₗ]
       congr 1
-      exact Complex.conj_I
     rw [hJy] at hi
     rw [Complex.star_def, Complex.conj_im]
     simpa only [inner_smul_right, Complex.mul_re, Complex.neg_re, Complex.neg_im,
@@ -457,11 +450,8 @@ def centeredHalfResolvent : BoundedContinuousFunction ℝ ℝ :=
   BoundedContinuousFunction.ofNormedAddCommGroup
     (fun u : ℝ => (Real.exp (u/2)+1)⁻¹ - 1/2)
     (by
-      apply Continuous.sub _ continuous_const
-      apply Continuous.inv₀
-      · fun_prop
-      · intro u
-        exact ne_of_gt (add_pos (Real.exp_pos _) zero_lt_one))
+      have hc : Continuous (fun u : ℝ => Real.exp (u / 2) + 1) := by fun_prop
+      exact (hc.inv₀ fun u => ne_of_gt (add_pos (Real.exp_pos _) zero_lt_one)).sub continuous_const)
     2 (by
       intro u
       rw [Real.norm_eq_abs, abs_le]

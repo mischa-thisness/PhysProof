@@ -158,7 +158,9 @@ theorem threeBoxBell_information_pos :
 example : threeBoxBellK.Nonempty ∧ vonNeumannEntropy threeBoxBellState threeBoxBellK = 0 ∧
     0 < conditionalMutualInformation threeBoxBellState threeBoxBellF
       (threeBoxBellG ∪ threeBoxBellH) threeBoxBellK := by
-  exact ⟨by decide, threeBoxBell_entropies.2.2.2.1, threeBoxBell_information_pos.2.1⟩
+  refine ⟨by decide, threeBoxBell_entropies.2.2.2.1, ?_⟩
+  rw [threeBoxBell_conditionalMutualInformation]
+  exact mul_pos (by norm_num) (Real.log_pos (by norm_num))
 
 -- The actual normalized state has the usual empty/full-cut endpoints as well.
 example : vonNeumannEntropy threeBoxBellState ∅ = 0 ∧

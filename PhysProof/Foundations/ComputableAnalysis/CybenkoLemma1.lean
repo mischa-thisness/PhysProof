@@ -208,8 +208,9 @@ noncomputable def reluRamp (w : Fin n → ℝ) (b : ℝ) : (Fin n → ℝ) → �
 lemma reluRamp_continuous (w : Fin n → ℝ) (b : ℝ) :
     Continuous (reluRamp w b) := by
   unfold reluRamp
-  exact relu_continuous.comp ((continuous_finsetSum _ (fun i _ =>
-    continuous_const.mul (continuous_apply i))).add continuous_const)
+  have hsum : Continuous (fun x : Fin n → ℝ => ∑ i : Fin n, w i * x i) :=
+    continuous_finsetSum Finset.univ fun i _ => continuous_const.mul (continuous_apply i)
+  exact relu_continuous.comp (hsum.add continuous_const)
 
 /-- **Sanity check: `reluRamp w b 0 = relu b`.**
 

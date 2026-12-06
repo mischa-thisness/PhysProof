@@ -81,7 +81,11 @@ theorem coulomb_second_derivative_memLp (f : SchwartzMap Space ℂ) (v : Space) 
     funext x
     exact f.differentiableAt.lineDeriv_eq_fderiv
   rw [he]
-  simp_rw [(∂_{v} f).differentiableAt.lineDeriv_eq_fderiv]
+  have he2 : (fun x => lineDeriv ℝ (fun y => (∂_{v} f : SchwartzMap Space ℂ) y) x v) =
+      ⇑(∂_{v} (∂_{v} f) : SchwartzMap Space ℂ) := by
+    funext x
+    exact (∂_{v} f).differentiableAt.lineDeriv_eq_fderiv
+  rw [he2]
   exact (∂_{v} (∂_{v} f) : SchwartzMap Space ℂ).memLp 2 volume
 
 /-- The action fixed by `RealizesCoulomb` is an L² function for every test input. -/

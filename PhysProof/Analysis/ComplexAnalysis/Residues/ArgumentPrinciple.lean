@@ -137,7 +137,7 @@ theorem neg_one_le_meromorphicOrderAt_logDeriv (hf : MeromorphicAt f p) :
       (meromorphicOrderAt_logDeriv_nonneg hf h0)
   by_cases htop : meromorphicOrderAt f p = ⊤
   · rw [meromorphicOrderAt_logDeriv_eq_top htop]; exact le_top
-  · rw [meromorphicOrderAt_logDeriv_eq_neg_one hf h0 htop]; rfl
+  · rw [meromorphicOrderAt_logDeriv_eq_neg_one h0 htop]; rfl
 
 /-- `logDeriv f` has at most simple poles on any set where `f` is meromorphic. No hypothesis on
 the order of `f` is needed. -/
@@ -157,7 +157,7 @@ theorem meromorphicOrderAt_logDeriv_neg_iff (hf : MeromorphicAt f p) :
     · rw [meromorphicOrderAt_logDeriv_eq_top htop] at hneg
       exact absurd hneg (not_lt.2 le_top)
   · rintro ⟨h0, htop⟩
-    rw [meromorphicOrderAt_logDeriv_eq_neg_one hf h0 htop]
+    rw [meromorphicOrderAt_logDeriv_eq_neg_one h0 htop]
     exact WithTop.coe_lt_coe.2 (by norm_num : (-1 : ℤ) < 0)
 
 /-- On a set `U` where `f` is meromorphic with order never `⊤`, the poles of `logDeriv f` in `U`

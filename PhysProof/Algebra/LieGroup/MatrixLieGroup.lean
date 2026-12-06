@@ -648,7 +648,7 @@ private lemma smul_mem_lieAlg (n : ℕ) (X : LieAlg n) (t : ℝ) :
     calc Matrix.conjTranspose ((t : ℂ) • X.val)
         = star (t : ℂ) • Matrix.conjTranspose X.val := Matrix.conjTranspose_smul _ _
       _ = (t : ℂ) • Matrix.conjTranspose X.val := by
-          congr 1; exact Complex.conj_ofReal t
+          congr 1
       _ = (t : ℂ) • (-X.val) := by rw [X.prop.1]
       _ = -((t : ℂ) • X.val) := smul_neg _ _
   · -- trace(↑t • X) = ↑t • trace(X) = ↑t • 0 = 0

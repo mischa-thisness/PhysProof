@@ -272,7 +272,8 @@ lemma linear_combination_ae
   set X : (E → ℝ) → ℝ := fun ω => ω x - ∑ j, β j * ω (e j)
   have hX_meas : Measurable X := by
     apply Measurable.sub (measurable_pi_apply x)
-    exact Finset.measurable_sum _ (fun j _ => (measurable_pi_apply (e j)).const_mul _)
+    refine Finset.measurable_sum (Finset.univ : Finset (Fin k)) fun j _ => ?_
+    exact measurable_const.mul (measurable_pi_apply (e j))
   have hX_cf : ∀ t : ℝ, ∫ ω, exp (I * ↑(t * X ω)) ∂ν = 1 := by
     intro t
     let s' : Fin (k + 1) → ℝ := Fin.cons t (fun j => -t * β j)

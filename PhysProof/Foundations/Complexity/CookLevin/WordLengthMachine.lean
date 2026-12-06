@@ -143,7 +143,8 @@ noncomputable def computableInPolyTime :
 the certificate comparison/padding and verifier composition. -/
 noncomputable def polynomialBound (p : Polynomial ℕ) :
     TM2ComputableInPolyTime id natBits (fun bits : List Bool => p.eval bits.length) :=
-  Complexity.tm2PolyTimeComp computableInPolyTime (PolynomialMachine.computableInPolyTime p)
+  Complexity.tm2PolyTimeComp (f := List.length) (g := fun x => p.eval x)
+    computableInPolyTime (PolynomialMachine.computableInPolyTime p)
 
 example : Trace machine.step 5 (initList machine [false, true, false])
     (haltList machine [true, true, true, false]) := lengthTrace [false, true, false]

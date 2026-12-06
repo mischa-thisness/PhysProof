@@ -407,8 +407,9 @@ theorem integral_inv_one_add_mul_cos_sq {e : ℝ} (he : e ^ 2 < 1) :
     · rw [hi]
       field_simp
       ring
+  have hden_cont : Continuous fun φ : ℝ => (1 + e * cos φ) ^ 2 := by fun_prop
   have hcont : Continuous fun φ : ℝ => 1 / (1 + e * cos φ) ^ 2 :=
-    continuous_const.div (by fun_prop) (fun φ => (pow_pos (one_add_mul_cos_pos he φ) 2).ne')
+    continuous_const.div hden_cont (fun φ => (pow_pos (one_add_mul_cos_pos he φ) 2).ne')
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun φ _ => hderiv φ)
     (hcont.intervalIntegrable _ _)]
   simp
