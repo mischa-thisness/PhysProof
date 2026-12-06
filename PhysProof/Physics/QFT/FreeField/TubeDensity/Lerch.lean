@@ -5,8 +5,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.Analysis.SpecialFunctions.Exponential
 
-/-! A Titchmarsh-Lerch statement in radial form: Gaussian-weighted integrals decaying at
-rate `D²` force every ball integral of radius below `D` to vanish. -/
+/-! A Titchmarsh-Lerch statement in radial form: Gaussian-weighted integrals decaying at rate `D²` force every ball integral of radius below `D` to vanish. -/
 
 noncomputable section
 open MeasureTheory Filter
@@ -14,7 +13,6 @@ open scoped Nat Topology
 
 namespace PhysProof.TubeDensity
 
-/-- The exponential series of `1 - exp(-w)`, starting at the first power. -/
 theorem hasSum_one_sub_exp_neg (w : ℝ) :
     HasSum (fun k : ℕ => (-1) ^ k * w ^ (k + 1) / ((k + 1)! : ℝ)) (1 - Real.exp (-w)) := by
   have h0 : HasSum (fun n : ℕ => (-w) ^ n / (n ! : ℝ)) (Real.exp (-w)) := by
@@ -29,7 +27,6 @@ theorem hasSum_one_sub_exp_neg (w : ℝ) :
   rw [neg_pow w (k + 1), pow_succ (-1 : ℝ) k]
   ring
 
-/-- The exponential series of `exp w - 1`. -/
 theorem hasSum_exp_sub_one (w : ℝ) :
     HasSum (fun k : ℕ => w ^ (k + 1) / ((k + 1)! : ℝ)) (Real.exp w - 1) := by
   have h0 : HasSum (fun n : ℕ => w ^ n / (n ! : ℝ)) (Real.exp w) := by
@@ -38,7 +35,6 @@ theorem hasSum_exp_sub_one (w : ℝ) :
   have h1 := (hasSum_nat_add_iff' 1).mpr h0
   simpa only [Finset.sum_range_one, pow_zero, Nat.factorial_zero, Nat.cast_one, div_one] using h1
 
-/-- The double-exponential kernel. -/
 def lerchKer (R Λ : ℝ) (x : E3) : ℝ := 1 - Real.exp (-Real.exp (Λ * (R ^ 2 - ‖x‖ ^ 2)))
 
 theorem lerchKer_nonneg (R Λ : ℝ) (x : E3) : 0 ≤ lerchKer R Λ x := by
@@ -63,7 +59,6 @@ theorem lerchKer_le {R Λ l₀ : ℝ} (hl₀ : 0 ≤ l₀) (hl : l₀ ≤ Λ) (x
       Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_right hl hneg)
     linarith
 
-/-- The term-by-term bound on the kernel integral. -/
 theorem lerchKer_integral_bound {g : E3 → ℝ}
     (hint : ∀ l : ℝ, 0 < l → Integrable (fun x => Real.exp (-l * ‖x‖ ^ 2) * g x))
     {D K l₀ : ℝ} (hl₀ : 0 < l₀)
@@ -157,7 +152,6 @@ theorem lerchKer_integral_bound {g : E3 → ℝ}
     ((hasSum_exp_sub_one (Real.exp (Λ * (R ^ 2 - D ^ 2)))).mul_left K) hterm
   simpa [Real.norm_eq_abs] using hfinal
 
-/-- **Lerch-type uniqueness on a ball.** -/
 theorem closedBall_integral_eq_zero_of_gaussian_decay {g : E3 → ℝ} (hg : Continuous g)
     (hint : ∀ l : ℝ, 0 < l → Integrable (fun x => Real.exp (-l * ‖x‖ ^ 2) * g x))
     {D K l₀ : ℝ} (hl₀ : 0 < l₀)
@@ -173,7 +167,6 @@ theorem closedBall_integral_eq_zero_of_gaussian_decay {g : E3 → ℝ} (hg : Con
     linarith
   have hΛtop : Tendsto Λ atTop atTop :=
     tendsto_atTop_add_const_left _ _ tendsto_natCast_atTop_atTop
-  -- the upper bound tends to zero
   have hub : Tendsto (fun n => K * (Real.exp (Real.exp (Λ n * (R ^ 2 - D ^ 2))) - 1)) atTop
       (𝓝 0) := by
     have h1 : Tendsto (fun n => Real.exp (Λ n * (R ^ 2 - D ^ 2))) atTop (𝓝 0) :=
@@ -186,7 +179,6 @@ theorem closedBall_integral_eq_zero_of_gaussian_decay {g : E3 → ℝ} (hg : Con
   have hint0 : Tendsto (fun n => ∫ x, lerchKer R (Λ n) x * g x) atTop (𝓝 0) := by
     refine squeeze_zero_norm (fun n => ?_) hub
     simpa [Real.norm_eq_abs] using lerchKer_integral_bound hint hl₀ hdecay R (hΛ n)
-  -- dominated convergence
   have hker_cont : ∀ Λ', Continuous (lerchKer R Λ') := fun Λ' => by
     unfold lerchKer
     fun_prop
@@ -235,7 +227,5 @@ theorem closedBall_integral_eq_zero_of_gaussian_decay {g : E3 → ℝ} (hg : Con
         simpa [lerchKer] using h3
   have hval := tendsto_nhds_unique hdct hint0
   rwa [integral_indicator Metric.isClosed_closedBall.measurableSet] at hval
-
-#print axioms closedBall_integral_eq_zero_of_gaussian_decay
 
 end PhysProof.TubeDensity

@@ -2,14 +2,7 @@ import PhysProof.Foundations.Pregeometry.FourQutritPerfectTensor
 import Mathlib.Combinatorics.SimpleGraph.Basic
 import Mathlib.Data.Finset.Lattice.Fold
 
-/-!
-# Two actual perfect tensors joined along one qutrit bond
-
-The raw bond sum is unnormalized. Its norm squared is one third; multiplying
-by sqrt3 produces the six-qutrit boundary ket. Entropy is computed from actual
-partial traces, independently of graph cuts. Only the two specified boundary
-regions are compared; no arbitrary network statement is claimed.
--/
+/-! Two actual perfect tensors joined along one qutrit bond — The raw bond sum is unnormalized. -/
 
 noncomputable section
 open BigOperators ComplexConjugate Braket
@@ -19,12 +12,10 @@ open FourQutritPerfectTensor
 abbrev Triple := Qutrit × Pair
 abbrev Boundary := Triple × Triple
 
-/-- The ordinary bilinear index contraction, before state normalization. -/
 def raw (x : Boundary) : ℂ := ∑ a : Qutrit,
   permutationKet abCD ((a, x.1.1), x.1.2) *
     permutationKet abCD ((a, x.2.1), x.2.2)
 
-/-- The three dependent output coordinates of the actual bond sum. -/
 def supportCondition (x : Boundary) : Prop :=
   x.1.2.2 = x.1.2.1 - x.1.1 + 2 * x.1.1 ∧
   x.2.2.1 = x.1.2.1 - x.1.1 + x.2.1 ∧
@@ -48,11 +39,9 @@ theorem raw_formula (x : Boundary) : raw x =
     simp only [hn, false_and, ↓reduceIte, zero_mul]
   · simp
 
-/-- Actual squared norm of the unnormalized contraction. -/
 theorem raw_norm_sq : ∑ x : Boundary, ‖raw x‖ ^ 2 = (1 / 3 : ℝ) := by
   norm_num [raw_formula, supportCondition, Fintype.sum_prod_type, apply_ite, ite_and]
 
-/-- The normalized boundary state, built from the actual bond contraction. -/
 def boundaryKet : Ket Boundary where
   vec x := (Real.sqrt 3 : ℂ) * raw x
   normalized' := by
@@ -69,7 +58,6 @@ theorem boundaryKet_apply (x : Boundary) :
 
 def boundaryState : MState Boundary := MState.pure boundaryKet
 
-/-- Coordinates (b,c,d)|(e,f,g), mapped to the actual left/right triples. -/
 def mixedCut : Boundary ≃ Boundary where
   toFun x := ((x.1.1, (x.1.2.1, x.2.1)), (x.1.2.2, x.2.2))
   invFun x := ((x.1.1, (x.1.2.1, x.2.1)), (x.1.2.2, x.2.2))
@@ -90,14 +78,12 @@ theorem mixed_amplitude (i j : Triple) :
       if mixedMap i = j then (Real.sqrt 3 : ℂ) / 9 else 0 := by
   simp only [boundaryKet_apply, mixed_support]
 
-/-- Relabel local triples by (a,b,z) to expose the one shared Schmidt index. -/
 def localCoordinates : Triple ≃ Triple where
   toFun x := (x.2.1, (x.1 + x.2.1, x.1 + 2 * x.2.1 + x.2.2))
   invFun x := (x.2.1 - x.1, (x.1, x.2.2 - x.2.1 - x.1))
   left_inv := by intro x; ext <;> ring
   right_inv := by intro x; ext <;> ring
 
-/-- Adding an actual pure tensor factor does not change spectral entropy. -/
 theorem entropy_product_pure {a b : Type*} [Fintype a] [Fintype b]
     [DecidableEq a] [DecidableEq b] (ρ : MState a) (ψ : Ket b) :
     Sᵥₙ (ρ.prod (MState.pure ψ)) = Sᵥₙ ρ := by
@@ -158,7 +144,6 @@ theorem local_amplitude (i j : Triple) :
       then (Real.sqrt 3 : ℂ) / 9 else 0 := by
   simp [boundaryKet_apply, supportCondition, localCoordinates]
 
-/-- Actual matrix entries of the left triple marginal in local Schmidt coordinates. -/
 theorem left_marginal_matrix (i j : Triple) :
     (boundaryState.traceRight.relabel localCoordinates).m i j =
       if i.1 = j.1 ∧ i.2.2 = 0 ∧ j.2.2 = 0 then (1 / 9 : ℂ) else 0 := by
@@ -181,7 +166,6 @@ theorem left_marginal_matrix (i j : Triple) :
     · simp [hj]
   · simp [hi]
 
-/-- A genuine pure ancillary pair: uniform b and a fixed zero constraint coordinate. -/
 def localAncilla : Ket Pair where
   vec x := if x.2 = 0 then ((Real.sqrt 3 : ℂ)⁻¹) else 0
   normalized' := by
@@ -214,8 +198,6 @@ theorem right_entropy : Sᵥₙ boundaryState.traceLeft = Real.log 3 := by
   rw [boundaryState, Sᵥₙ_of_partial_eq]
   exact left_entropy
 
-/-- Seven unoriented edges represented once, in increasing vertex order.
-Vertices0,1 carry the two tensors;2,3,4 are b,c,e and5,6,7 are d,f,g. -/
 def edges : Finset (Fin 8 × Fin 8) :=
   {(0, 1), (0, 2), (0, 3), (0, 4), (1, 5), (1, 6), (1, 7)}
 
@@ -227,11 +209,9 @@ def network : SimpleGraph (Fin 8) where
 instance networkDecidable : DecidableRel network.Adj :=
   fun u v => inferInstanceAs (Decidable ((u, v) ∈ edges ∨ (v, u) ∈ edges))
 
-/-- No repeated or reversed edge enters the crossing-edge count. -/
 theorem edges_control : edges.card = 7 ∧
     ∀ u v : Fin 8, (u, v) ∈ edges ↔ u < v ∧ network.Adj u v := by decide
 
-/-- The boundary vertices have fixed membership; only the two interior labels vary. -/
 def cutAssignment (region : Finset (Fin 8)) (placement : Bool × Bool) (v : Fin 8) : Bool :=
   if v = 0 then placement.1 else if v = 1 then placement.2 else decide (v ∈ region)
 
@@ -239,7 +219,6 @@ def capacity (region : Finset (Fin 8)) (placement : Bool × Bool) : ℕ :=
   (edges.filter (fun e => cutAssignment region placement e.1 ≠
     cutAssignment region placement e.2)).card
 
-/-- Minimum of the actual graph's crossing-edge cardinalities over every interior placement. -/
 def minCut (region : Finset (Fin 8)) : ℕ :=
   Finset.univ.inf' Finset.univ_nonempty (capacity region)
 
@@ -255,8 +234,6 @@ theorem boundary_assignment (region : Finset (Fin 8)) (placement : Bool × Bool)
 def leftRegion : Finset (Fin 8) := {2, 3, 4}
 def mixedRegion : Finset (Fin 8) := {2, 3, 5}
 
-/-- Finite computation: the kernel evaluates crossing-edge counts for all four interior
-placements of each explicitly listed boundary region. -/
 theorem capacities_control :
     (capacity leftRegion (false, false), capacity leftRegion (false, true),
       capacity leftRegion (true, false), capacity leftRegion (true, true)) = (3, 7, 1, 3) ∧
@@ -264,11 +241,8 @@ theorem capacities_control :
       capacity mixedRegion (true, false), capacity mixedRegion (true, true)) = (3, 5, 3, 3) := by
   decide
 
-/-- Finite computation: the kernel evaluates the minimum over all interior placements,
-with the boundary regions fixed by their explicitly listed vertices. -/
 theorem minCuts_control : minCut leftRegion = 1 ∧ minCut mixedRegion = 3 := by decide
 
-/-- Entropy/cut agreement is derived from the actual density operators and graph separately. -/
 theorem two_cut_entropy_identity :
     Sᵥₙ boundaryState.traceRight = (minCut leftRegion : ℝ) * Real.log 3 ∧
     Sᵥₙ (boundaryState.relabel mixedCut).traceRight =
@@ -276,25 +250,20 @@ theorem two_cut_entropy_identity :
   rw [left_entropy, mixed_entropies.1, minCuts_control.1, minCuts_control.2]
   norm_num
 
-/-- The same six boundary sites can instead carry an actual normalized product state. -/
 def productBoundary : MState Boundary := MState.pure
   ((Ket.basis (0, (0, 0)) : Ket Triple).prod (Ket.basis (0, (0, 0))))
 
 theorem product_boundary_entropy : Sᵥₙ productBoundary.traceRight = 0 := by
   rw [productBoundary, MState.pure_prod_pure, MState.traceRight_prod_eq, Sᵥₙ_of_pure_zero]
 
-/-- Graph geometry and bond dimension alone cannot supply an entropy equality. -/
 theorem product_boundary_not_cut_entropy :
     Sᵥₙ productBoundary.traceRight ≠ (minCut leftRegion : ℝ) * Real.log 3 := by
   rw [product_boundary_entropy, minCuts_control.1]
   norm_num
   exact (Real.log_pos (by norm_num : (1 : ℝ) < 3)).ne
 
-#check two_cut_entropy_identity
 example : minCut leftRegion = 1 := minCuts_control.1
 example : Sᵥₙ boundaryState.traceRight = Real.log 3 := left_entropy
-#check boundaryKet
-#check entropy_product_pure
 assert_pure_kernel Triple
 assert_pure_kernel Boundary
 assert_pure_kernel raw
@@ -338,15 +307,4 @@ assert_pure_kernel two_cut_entropy_identity
 assert_pure_kernel productBoundary
 assert_pure_kernel product_boundary_entropy
 assert_pure_kernel product_boundary_not_cut_entropy
-#print axioms two_cut_entropy_identity
-#print axioms product_boundary_not_cut_entropy
-#print axioms mixed_entropies
-#print axioms left_entropy
-#print axioms right_entropy
-#print axioms mixed_marginals
-#print axioms left_marginal_product
-#print axioms minCuts_control
-#print axioms edges_control
-#print axioms raw_norm_sq
-#print axioms entropy_product_pure
 end PhysProof.TwoPerfectTensorContraction

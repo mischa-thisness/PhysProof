@@ -1,15 +1,6 @@
 import PhysProof.Physics.GUT.GUTEmbeddingKernelBoundary
 
-/-!
-# A separate Pati–Salam hypercharge candidate
-
-The homomorphism `betaPlus` has factors `diag(a h, a⁻³)`, `g`, and
-`diag(a³, a⁻³)`. These are the exponents in Baez–Huerta, §3.3 (arXiv:0904.1556,
-PDF page 54), with the factors reordered to the repository's convention.
-The original maps are unchanged. The results below concern actual matrix
-kernels; they do not construct the Pati–Salam inclusion in Spin(10), a full
-commuting square, or a fermion representation.
--/
+/-! A separate Pati–Salam hypercharge candidate — The homomorphism `betaPlus` has factors `diag(a h, a⁻³)`, `g`, and `diag(a³, a⁻³)`. -/
 
 noncomputable section
 
@@ -25,15 +16,11 @@ private def flipHypercharge : StandardModelGroup →* StandardModelGroup where
       (x.1 * y.1, x.2.1 * y.2.1, x.2.2⁻¹ * y.2.2⁻¹)
     rw [mul_inv]
 
-/-- The separately named candidate with positive SU(4) color exponent. -/
 def betaPlus : StandardModelGroup →* PatiSalamGroup where
   toFun x := ((inclSM_PS (flipHypercharge x)).1, x.2.1, (inclSM_PS x).2.2)
   map_one' := by simp only [map_one]; rfl
   map_mul' x y := by simp only [map_mul]; rfl
 
-#check betaPlus
-
-/-- Exact SU(4) block matrix, including the lepton exponent. -/
 theorem betaPlus_SU4 (x : StandardModelGroup) : (betaPlus x).1.val =
     Matrix.reindex finSumFinEquiv finSumFinEquiv
       (Matrix.fromBlocks ((x.2.2 : ℂ) • x.1.val) 0 0
@@ -43,10 +30,8 @@ theorem betaPlus_SU4 (x : StandardModelGroup) : (betaPlus x).1.val =
       (((x.2.2⁻¹ : Circle) : ℂ) ^ (3 : ℤ) • (1 : Matrix (Fin 1) (Fin 1) ℂ))) = _
   simp only [Circle.coe_inv, inv_inv, inv_zpow, zpow_neg, zpow_one]
 
-/-- The weak left factor is unchanged. -/
 theorem betaPlus_SU2L (x : StandardModelGroup) : (betaPlus x).2.1 = x.2.1 := rfl
 
-/-- The weak right diagonal has the ordered exponents `3, -3`. -/
 theorem betaPlus_SU2R (x : StandardModelGroup) : (betaPlus x).2.2.val =
     Matrix.diagonal ![(x.2.2 : ℂ) ^ (3 : ℤ), (x.2.2 : ℂ) ^ (-3 : ℤ)] := rfl
 
@@ -85,7 +70,6 @@ private theorem inclSM_one_iff (x : StandardModelGroup) : inclSM x = 1 ↔
     ((x.2.2 : ℂ) ^ (-2 : ℤ) • x.1.val)
     ((x.2.2 : ℂ) ^ (3 : ℤ) • x.2.1.val) 1
 
-/-- The exact kernel of the candidate in the actual product group. -/
 theorem betaPlus_eq_one_iff (x : StandardModelGroup) : betaPlus x = 1 ↔
     (x.2.2 : ℂ) ^ (3 : ℤ) = 1 ∧
       x.1.val = (x.2.2 : ℂ)⁻¹ • 1 ∧ x.2.1 = 1 := by
@@ -119,7 +103,6 @@ private def minusIdentity (n : ℕ) : Matrix.specialUnitaryGroup (Fin (2 * n)) �
       rw [star_neg, star_one, neg_mul_neg, one_mul]
     · simp [Matrix.det_neg, pow_mul]⟩
 
-/-- The diagonal sign subgroup generator in the unquotiented Pati–Salam carrier. -/
 def diagonalSign : PatiSalamGroup := (minusIdentity 2, minusIdentity 1, minusIdentity 1)
 
 theorem diagonalSign_sq : diagonalSign ^ 2 = 1 := by
@@ -199,7 +182,6 @@ private theorem inclSM_one_of_beta_scalar (x : StandardModelGroup) (c : ℂ)
   · rw [hL, smul_smul, ← ha', zpow_neg,
       mul_inv_cancel₀ (zpow_ne_zero _ (Circle.coe_ne_zero x.2.2)), one_smul]
 
-/-- The exact preimage of the diagonal sign subgroup is the existing SU(5) kernel. -/
 theorem betaPlus_mem_sign_iff (x : StandardModelGroup) :
     betaPlus x ∈ Subgroup.zpowers diagonalSign ↔ inclSM x = 1 := by
   rw [mem_sign_iff]
@@ -229,25 +211,21 @@ theorem betaPlus_mem_sign_iff (x : StandardModelGroup) :
       · change (betaPlus x).2.1.val = -1; simpa [h] using hL
       · change (betaPlus x).2.2.val = -1; simpa [h] using hR
 
-/-- Bundled subgroup equality, on the existing Standard Model carrier. -/
 theorem sign_preimage_eq_SU5_kernel :
     (Subgroup.zpowers diagonalSign).comap betaPlus = inclSM.ker := by
   ext x
   exact betaPlus_mem_sign_iff x
 
-/-- The old mismatch is no longer killed by the candidate. -/
 theorem old_mismatch_not_one :
     betaPlus GUTEmbeddingKernelBoundary.kernelMismatch ≠ 1 := by
   intro h
   exact GUTEmbeddingKernelBoundary.mismatch_not_one_SU5
     ((betaPlus_mem_sign_iff _).mp (by rw [h]; exact Subgroup.one_mem _))
 
-/-- Direct comparison control: the old and candidate maps differ on the fixed witness. -/
 theorem candidate_differs_from_original : betaPlus ≠ inclSM_PS := by
   intro h
   exact old_mismatch_not_one (by rw [h, GUTEmbeddingKernelBoundary.mismatch_maps_to_one_PS])
 
-/-- The existing positive-phase SM kernel generator maps to the diagonal sign. -/
 theorem sm_generator_maps_to_sign : betaPlus smKernelGenerator = diagonalSign := by
   have hm := (mem_sign_iff _).mp
     ((betaPlus_mem_sign_iff _).mpr inclSM_smKernelGenerator_eq_one)
@@ -257,7 +235,6 @@ theorem sm_generator_maps_to_sign : betaPlus smKernelGenerator = diagonalSign :=
     norm_num at h00
   · exact h
 
-/-- Its square, in the genuine product carrier, lies in the candidate kernel. -/
 theorem sm_generator_square_maps_to_one : betaPlus (smKernelGenerator ^ 2) = 1 := by
   rw [map_pow, sm_generator_maps_to_sign, diagonalSign_sq]
 
@@ -276,10 +253,5 @@ assert_pure_kernel old_mismatch_not_one
 assert_pure_kernel candidate_differs_from_original
 assert_pure_kernel sm_generator_maps_to_sign
 assert_pure_kernel sm_generator_square_maps_to_one
-
-#print axioms betaPlus_eq_one_iff
-#print axioms sign_preimage_eq_SU5_kernel
-#print axioms old_mismatch_not_one
-#print axioms sm_generator_maps_to_sign
 
 end PhysProof.PatiSalamHyperchargeCandidate

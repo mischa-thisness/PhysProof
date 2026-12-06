@@ -5,6 +5,7 @@ lean/OAI/Analysis/ModularRecovery/GaussianAverages.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.StrongIntegrals
 import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 import Mathlib.MeasureTheory.Measure.Haar.Unique
@@ -12,9 +13,9 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 
-namespace PhysProof.ModularTheory
-
 /-! Gaussian operator averages and their positivity and adjoint identities. -/
+
+namespace PhysProof.ModularTheory
 
 universe u uM uN
 

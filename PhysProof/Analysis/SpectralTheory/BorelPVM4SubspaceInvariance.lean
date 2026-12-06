@@ -1,20 +1,8 @@
-/-
-Copyright (c) 2026 PhysProof Contributors.
-Released under CC0 1.0 Universal as described in the file LICENSE.
--/
 import PhysProof.Analysis.SpectralTheory.BorelSpectralMeasure
 import Mathlib.MeasureTheory.MeasurableSpace.Pi
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Closed-subspace invariance from coordinate spectral projections
-
-For an actual joint Borel PVM, its invariant Borel sets form a sigma algebra:
-complements follow from binary additivity, intersections from the PVM product
-law, and countable unions from disjointification and strong convergence into
-the closed subspace. Coordinate slabs generate the product Borel sigma algebra.
-No full joint invariance, spectral support, or generator relation is assumed.
--/
+/-! Closed-subspace invariance from coordinate spectral projections — For an actual joint Borel PVM, its invariant Borel sets form a sigma algebra: complements follow from binary. -/
 
 noncomputable section
 open MeasureTheory Set Function Filter Topology
@@ -22,7 +10,6 @@ open MeasureTheory Set Function Filter Topology
 namespace PhysProof.BorelPVM4
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- Four-component version of the existing BorelPVM finite-sum argument. -/
 theorem proj_finite_sum (E : BorelPVM4 H) (N : ℕ) (f : ℕ → Set (Fin 4 → ℝ))
     (hf : ∀ i, MeasurableSet (f i))
     (hf_disj : Pairwise (Disjoint on f))
@@ -52,7 +39,6 @@ theorem proj_finite_sum (E : BorelPVM4 H) (N : ℕ) (f : ℕ → Set (Fin 4 → 
     tendsto_atTop_of_eventually_const hstab
   exact tendsto_nhds_unique hconv htend
 
-/-- Binary strong additivity for disjoint joint Borel sets. -/
 theorem proj_pair_add (E : BorelPVM4 H) {S T : Set (Fin 4 → ℝ)}
     (hS : MeasurableSet S) (hT : MeasurableSet T) (hST : Disjoint S T)
     (x : H) :
@@ -113,7 +99,6 @@ theorem proj_pair_add (E : BorelPVM4 H) {S T : Set (Fin 4 → ℝ)}
     hproj0, hproj1] at hsum
   exact hsum.symm
 
-/-- The complement projection is identity minus the original projection. -/
 theorem proj_compl (E : BorelPVM4 H) {S : Set (Fin 4 → ℝ)} (hS : MeasurableSet S)
     (x : H) :
     (E.proj Sᶜ hS.compl).toClm x = x - (E.proj S hS).toClm x := by
@@ -132,7 +117,6 @@ end PhysProof.BorelPVM4
 namespace PhysProof.BorelPVM4SubspaceInvariance
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- A good set is genuinely Borel and its projection preserves the given subspace. -/
 def Stable (Q : BorelPVM4 H) (K : Submodule ℂ H) (S : Set (Fin 4 → ℝ)) : Prop :=
   ∃ hS : MeasurableSet S, ∀ x ∈ K, (Q.proj S hS).toClm x ∈ K
 
@@ -181,7 +165,6 @@ theorem stable_iUnion_disjoint (Q : BorelPVM4 H) (K : Submodule ℂ H)
   apply hK.mem_of_tendsto (Q.proj_iUnion_disjoint f hm hd x)
   exact Eventually.of_forall fun n => K.sum_mem fun i _ => hi i x hx
 
-/-- Arbitrary countable unions are reduced to disjoint ones using finite Boolean operations. -/
 theorem stable_iUnion (Q : BorelPVM4 H) (K : Submodule ℂ H)
     (hK : IsClosed (K : Set H)) (f : ℕ → Set (Fin 4 → ℝ))
     (hf : ∀ n, Stable Q K (f n)) : Stable Q K (⋃ n, f n) := by
@@ -191,7 +174,6 @@ theorem stable_iUnion (Q : BorelPVM4 H) (K : Submodule ℂ H)
   simpa only [iUnion_disjointed] using
     stable_iUnion_disjoint Q K hK (disjointed f) hd (disjoint_disjointed f)
 
-/-- The invariant Borel sets form a genuine sigma algebra. -/
 @[implicit_reducible] def stableMeasurableSpace (Q : BorelPVM4 H) (K : Submodule ℂ H)
     (hK : IsClosed (K : Set H)) : MeasurableSpace (Fin 4 → ℝ) where
   MeasurableSet' := Stable Q K
@@ -199,7 +181,6 @@ theorem stable_iUnion (Q : BorelPVM4 H) (K : Submodule ℂ H)
   measurableSet_compl _ := stable_compl Q K
   measurableSet_iUnion := stable_iUnion Q K hK
 
-/-- Coordinate marginal preservation implies preservation by every joint Borel projection. -/
 theorem proj_mem_of_marginals (Q : BorelPVM4 H) (K : Submodule ℂ H)
     (hK : IsClosed (K : Set H))
     (hcoord : ∀ (i : Fin 4) (S : Set ℝ) (hS : MeasurableSet S) (x : H),
@@ -220,7 +201,6 @@ namespace Controls
 
 abbrev Two := EuclideanSpace ℂ (Fin 2)
 
-/-- A proper nonzero closed subspace, rather than the full space or the zero space. -/
 def axis : Submodule ℂ Two := (PiLp.proj 2 (fun _ : Fin 2 => ℂ) 1).ker
 
 theorem axis_closed : IsClosed (axis : Set Two) :=
@@ -241,7 +221,6 @@ theorem axis_ne_top : axis ≠ ⊤ := by
   change (WithLp.toLp 2 ![(0 : ℂ), 1] : Two) 1 = 0 at hv
   norm_num at hv
 
-/-- An atomic control only: no continuous-spectrum or free-field claim is made here. -/
 def atomic : BorelPVM4 Two := (diracPVM4 (H := Two) (0 : Fin 4 → ℝ)).toBorelPVM4
 
 theorem atomic_axis_marginals (i : Fin 4) (S : Set ℝ) (hS : MeasurableSet S)
@@ -254,12 +233,10 @@ theorem atomic_axis_marginals (i : Fin 4) (S : Set ℝ) (hS : MeasurableSet S)
   · exact hx
   · exact axis.zero_mem
 
-/-- The main theorem genuinely applies to a proper nonzero closed subspace. -/
 theorem atomic_axis_invariant (S : Set (Fin 4 → ℝ)) (hS : MeasurableSet S)
     (x : Two) (hx : x ∈ axis) : (atomic.proj S hS).toClm x ∈ axis :=
   proj_mem_of_marginals atomic axis axis_closed atomic_axis_marginals S hS x hx
 
-/-- The allowed subspace contains an actually retained nonzero state. -/
 theorem atomic_keeps_axis_vector :
     (atomic.proj {0} (MeasurableSet.singleton 0)).toClm
       (WithLp.toLp 2 ![(1 : ℂ), 0]) = WithLp.toLp 2 ![(1 : ℂ), 0] := by
@@ -268,7 +245,6 @@ theorem atomic_keeps_axis_vector :
 
 end Controls
 
-#check @proj_mem_of_marginals
 assert_pure_kernel BorelPVM4.proj_pair_add
 assert_pure_kernel BorelPVM4.proj_compl
 assert_pure_kernel stable_iUnion
@@ -278,6 +254,5 @@ assert_pure_kernel Controls.axis_ne_bot
 assert_pure_kernel Controls.axis_ne_top
 assert_pure_kernel Controls.atomic_axis_invariant
 assert_pure_kernel Controls.atomic_keeps_axis_vector
-#print axioms proj_mem_of_marginals
 
 end PhysProof.BorelPVM4SubspaceInvariance

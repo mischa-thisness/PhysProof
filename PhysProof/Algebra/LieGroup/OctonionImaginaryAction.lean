@@ -4,17 +4,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.Topology.Connected.TotallyDisconnected
 
-/-!
-# Fixed imaginary vectors of concrete octonion automorphisms
-
-The seven imaginary coordinates carry the Euclidean quadratic norm, distinct
-from the ambient maximum norm on the pair of quaternions. Real-part and norm
-preservation give an orthogonal action. Connectedness of the actual automorphism
-group makes its determinant one. The odd-dimensional determinant identity then
-supplies a fixed unit imaginary octonion, which can be normalized to I by an
-actual automorphism. No G₂ property instance or invariant quaternion subalgebra
-is assumed here.
--/
+/-! Fixed imaginary vectors of concrete octonion automorphisms — The seven imaginary coordinates carry the Euclidean quadratic norm. -/
 
 noncomputable section
 open scoped Quaternion Matrix
@@ -23,13 +13,11 @@ namespace PhysProof.Octonion
 
 abbrev ImaginaryCoordinates := EuclideanSpace ℝ (Fin 7)
 
-/-- Insert seven Euclidean coordinates as a purely imaginary octonion. -/
 def imaginaryEmbed : ImaginaryCoordinates →ₗ[ℝ] Space where
   toFun v := (⟨0, v 0, v 1, v 2⟩, ⟨v 3, v 4, v 5, v 6⟩)
   map_add' v w := by ext <;> simp
   map_smul' r v := by ext <;> simp
 
-/-- Forget the real coordinate of an octonion. -/
 def imaginaryProject : Space →ₗ[ℝ] ImaginaryCoordinates where
   toFun x := WithLp.toLp 2 ![x.1.imI, x.1.imJ, x.1.imK,
     x.2.re, x.2.imI, x.2.imJ, x.2.imK]
@@ -58,7 +46,6 @@ theorem imaginaryProject_norm_sq (x : Space) (hx : x.1.re = 0) :
     ‖imaginaryProject x‖ ^ 2 = normSq x := by
   rw [← normSq_imaginaryEmbed, imaginaryEmbed_project x hx]
 
-/-- The actual automorphism action restricted to the imaginary coordinates. -/
 def imaginaryLinearEquiv (g : Aut) : ImaginaryCoordinates ≃ₗ[ℝ] ImaginaryCoordinates where
   toFun v := imaginaryProject (equiv g (imaginaryEmbed v))
   invFun v := imaginaryProject (equiv g⁻¹ (imaginaryEmbed v))
@@ -74,7 +61,6 @@ def imaginaryLinearEquiv (g : Aut) : ImaginaryCoordinates ≃ₗ[ℝ] ImaginaryC
   map_add' v w := by simp
   map_smul' r v := by simp
 
-/-- Norm preservation produces a genuine Euclidean isometry in dimension seven. -/
 def imaginaryAction (g : Aut) : ImaginaryCoordinates ≃ₗᵢ[ℝ] ImaginaryCoordinates where
   toLinearEquiv := imaginaryLinearEquiv g
   norm_map' v := by
@@ -96,7 +82,6 @@ theorem imaginaryAction_mul (g h : Aut) (v : ImaginaryCoordinates) :
     imaginaryAction (g * h) v = imaginaryAction g (imaginaryAction h v) := by
   rw [imaginaryAction_apply, imaginaryAction_apply, imaginaryEmbed_action, equiv_mul_apply]
 
-/-- Matrix of the imaginary action in the standard orthonormal basis. -/
 def imaginaryMatrix (g : Aut) : Matrix (Fin 7) (Fin 7) ℝ :=
   LinearMap.toMatrix (EuclideanSpace.basisFun (Fin 7) ℝ).toBasis
     (EuclideanSpace.basisFun (Fin 7) ℝ).toBasis (imaginaryAction g).toLinearMap
@@ -146,7 +131,6 @@ theorem imaginaryMatrix_det_sign (g : Aut) :
   rw [Matrix.det_mul, Matrix.det_transpose, Matrix.det_one] at h
   exact sq_eq_one_iff.mp (by nlinarith)
 
-/-- Connectedness of the actual group rules out orientation reversal. -/
 theorem imaginaryMatrix_det_eq_one (g : Aut) : (imaginaryMatrix g).det = 1 := by
   have hc : Continuous (fun g : Aut => (imaginaryMatrix g).det) :=
     continuous_imaginaryMatrix.matrix_det
@@ -156,8 +140,6 @@ theorem imaginaryMatrix_det_eq_one (g : Aut) : (imaginaryMatrix g).det = 1 := by
     (x := g) (y := (1 : Aut)) (Set.mem_univ _) (Set.mem_univ _)
   simpa using h
 
-/-- An orientation-preserving orthogonal transformation in dimension seven
-has eigenvalue one, by transposition and the odd determinant sign. -/
 theorem imaginaryMatrix_det_sub_one_eq_zero (g : Aut) :
     (imaginaryMatrix g - 1).det = 0 := by
   let A := imaginaryMatrix g
@@ -178,7 +160,6 @@ theorem imaginaryMatrix_det_sub_one_eq_zero (g : Aut) :
   change (A - 1).det = 0
   linarith
 
-/-- Every actual octonion automorphism fixes a nonzero imaginary direction. -/
 theorem exists_fixed_imaginary_coordinates (g : Aut) :
     ∃ v : ImaginaryCoordinates, v ≠ 0 ∧ imaginaryAction g v = v := by
   obtain ⟨v, hv, hker⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr
@@ -193,7 +174,6 @@ theorem exists_fixed_imaginary_coordinates (g : Aut) :
     rw [hker] at h
     exact h.symm
 
-/-- A fixed unit imaginary octonion exists for every actual automorphism. -/
 theorem exists_fixed_unit_imaginary (g : Aut) :
     ∃ x : Space, x.1.re = 0 ∧ normSq x = 1 ∧ equiv g x = x := by
   obtain ⟨v, hv, hfix⟩ := exists_fixed_imaginary_coordinates g
@@ -205,7 +185,6 @@ theorem exists_fixed_unit_imaginary (g : Aut) :
     norm_num
   · rw [← imaginaryEmbed_action, hfw]
 
-/-- Every actual automorphism has a conjugate fixing the standard imaginary I. -/
 theorem exists_conjugate_fix_axisI (g : Aut) :
     ∃ a : Aut, equiv (a * g * a⁻¹) axisI = axisI := by
   obtain ⟨x, hx, hn, hfix⟩ := exists_fixed_unit_imaginary g
@@ -213,11 +192,6 @@ theorem exists_conjugate_fix_axisI (g : Aut) :
   refine ⟨a, ?_⟩
   have hai : equiv a⁻¹ axisI = x := by rw [← ha, equiv_inv_apply]
   rw [equiv_mul_apply, equiv_mul_apply, hai, hfix, ha]
-
-#check imaginaryAction
-#check imaginaryMatrix_det_eq_one
-#check exists_fixed_unit_imaginary
-#check exists_conjugate_fix_axisI
 
 example : imaginaryAction gradingAut (imaginaryProject axisI) = imaginaryProject axisI := by
   rw [imaginaryAction_apply, imaginaryEmbed_project _ rfl]
@@ -235,6 +209,3 @@ assert_pure_kernel PhysProof.Octonion.imaginaryMatrix_det_sub_one_eq_zero
 assert_pure_kernel PhysProof.Octonion.exists_fixed_imaginary_coordinates
 assert_pure_kernel PhysProof.Octonion.exists_fixed_unit_imaginary
 assert_pure_kernel PhysProof.Octonion.exists_conjugate_fix_axisI
-#print axioms PhysProof.Octonion.imaginaryMatrix_det_eq_one
-#print axioms PhysProof.Octonion.exists_fixed_unit_imaginary
-#print axioms PhysProof.Octonion.exists_conjugate_fix_axisI

@@ -1,14 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.PauliJordanTimeEvolution
 
-/-!
-# The actual Pauli–Jordan classical solution
-
-Reflected translation `h_x(y)=h(x-y)` turns the spatial distribution into a
-classical field. Its joint regularity follows from the actual pushforward
-mass-shell measure and integrable polynomial moments of a Schwartz amplitude.
-The Fourier phase remains positive `2π`; initial velocity is `2π h(x)`.
-No finite propagation or causal support is assumed or asserted.
--/
+/-! The actual Pauli–Jordan classical solution — Reflected translation `h_x(y)=h(x-y)` turns the spatial distribution into a classical field. -/
 
 noncomputable section
 
@@ -17,7 +9,6 @@ open scoped Topology Laplacian ContDiff
 
 namespace PhysProof.PauliJordan
 
-/-- Reflection followed by translation, with the convention needed for initial data. -/
 def reflectedTranslation (x : Momentum) : SpatialSchwartz →L[ℝ] SpatialSchwartz :=
   (SchwartzMap.compSubConstCLM ℝ x).comp
     (SchwartzMap.compCLMOfContinuousLinearEquiv ℝ
@@ -28,7 +19,6 @@ def reflectedTranslation (x : Momentum) : SpatialSchwartz →L[ℝ] SpatialSchwa
   change h (-(y - x)) = _
   rw [neg_sub]
 
-/-- The inverse Fourier transform of the actual reflected translate. -/
 theorem spatialInverseFourier_reflectedTranslation (x : Momentum) (h : SpatialSchwartz)
     (p : Momentum) :
     spatialInverseFourier (reflectedTranslation x h) p =
@@ -57,10 +47,8 @@ theorem spatialInverseFourier_reflectedTranslation (x : Momentum) (h : SpatialSc
   rw [hf]
   exact ht
 
-/-- Time and spatial parameters, with the ordinary product norm. -/
 abbrev ClassicalParameter := ℝ × Momentum
 
-/-- The actual positive energy shell, as a map into Fourier frequency space. -/
 def classicalShell (m : ℝ) (hm : 0 < m) (p : Momentum) : ClassicalParameter :=
   (onShellEnergy m hm p, p)
 
@@ -68,11 +56,9 @@ theorem continuous_classicalShell (m : ℝ) (hm : 0 < m) :
     Continuous (classicalShell m hm) :=
   (onShellEnergy_contDiff m hm).continuous.prodMk continuous_id
 
-/-- The pushforward of the existing density `d³p/(2ωp)`. -/
 def classicalShellMeasure (m : ℝ) (hm : 0 < m) : Measure ClassicalParameter :=
   Measure.map (classicalShell m hm) (massShellMeasure m hm)
 
-/-- Negative bilinear pairing, so Mathlib's Fourier integral has positive phase. -/
 def classicalPairing : ClassicalParameter →L[ℝ] ClassicalParameter →L[ℝ] ℝ :=
   -((ContinuousLinearMap.mul ℝ ℝ).bilinearComp
       (ContinuousLinearMap.fst ℝ ℝ Momentum) (ContinuousLinearMap.fst ℝ ℝ Momentum) +
@@ -83,7 +69,6 @@ def classicalPairing : ClassicalParameter →L[ℝ] ClassicalParameter →L[ℝ]
 @[simp] theorem classicalPairing_apply (q z : ClassicalParameter) :
     classicalPairing q z = -(q.1 * z.1 + inner ℝ q.2 z.2) := rfl
 
-/-- Reflected Fourier amplitude on the shell; it is not assumed Schwartz in four dimensions. -/
 def classicalAmplitude (h : SpatialSchwartz) (q : ClassicalParameter) : ℂ :=
   spatialInverseFourier h (-q.2)
 
@@ -91,7 +76,6 @@ theorem continuous_classicalAmplitude (h : SpatialSchwartz) :
     Continuous (classicalAmplitude h) :=
   (spatialInverseFourier h).continuous.comp continuous_snd.neg
 
-/-- On the shell the product norm is exactly the positive energy. -/
 theorem norm_classicalShell (m : ℝ) (hm : 0 < m) (p : Momentum) :
     ‖classicalShell m hm p‖ = onShellEnergy m hm p := by
   have hp : ‖p‖ ≤ onShellEnergy m hm p := by
@@ -101,7 +85,6 @@ theorem norm_classicalShell (m : ℝ) (hm : 0 < m) (p : Momentum) :
   simp only [classicalShell, Prod.norm_mk, Real.norm_eq_abs,
     abs_of_pos (onShellEnergy_pos m hm p), max_eq_left hp]
 
-/-- All shell moments are integrable, from actual Schwartz energy multipliers. -/
 theorem classicalAmplitude_moment_integrable (m : ℝ) (hm : 0 < m)
     (h : SpatialSchwartz) (n : ℕ) :
     Integrable (fun q => ‖q‖ ^ n * ‖classicalAmplitude h q‖)
@@ -121,24 +104,20 @@ theorem classicalAmplitude_moment_integrable (m : ℝ) (hm : 0 < m)
     SchwartzMap.smulLeftCLM_apply_apply hg, norm_smul, norm_pow, Complex.norm_real,
     Real.norm_eq_abs, abs_of_pos (onShellEnergy_pos m hm _)] using hi
 
-/-- The zero moment proves actual integrability of the amplitude. -/
 theorem classicalAmplitude_integrable (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) :
     Integrable (classicalAmplitude h) (classicalShellMeasure m hm) := by
   apply (integrable_norm_iff (continuous_classicalAmplitude h).aestronglyMeasurable).mp
   simpa only [pow_zero, one_mul] using classicalAmplitude_moment_integrable m hm h 0
 
-/-- Complex Fourier representation with the original shell measure transported explicitly. -/
 def classicalFourier (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) : ClassicalParameter → ℂ :=
   VectorFourier.fourierIntegral Real.fourierChar (classicalShellMeasure m hm)
     classicalPairing.toLinearMap₁₂ (classicalAmplitude h)
 
-/-- Joint smoothness follows from all the proved shell moments. -/
 theorem contDiff_classicalFourier (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) :
     ContDiff ℝ ∞ (classicalFourier m hm h) :=
   VectorFourier.contDiff_fourierIntegral classicalPairing
     (fun n _ => classicalAmplitude_moment_integrable m hm h n)
 
-/-- The actual complex integral after undoing the pushforward. -/
 theorem classicalFourier_apply (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (t : ℝ) (x : Momentum) :
     classicalFourier m hm h (t, x) =
@@ -163,19 +142,16 @@ theorem classicalFourier_apply (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
       ((classicalPairing.flip (t, x)).continuous.neg))).smul
         (continuous_classicalAmplitude h)
 
-/-- The classical field built from the actual Pauli–Jordan distribution. -/
 def classicalSolution (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (t : ℝ) (x : Momentum) : ℝ :=
   2 * (classicalFourier m hm h (t, x)).im
 
-/-- Identification with the distribution applied to the reflected translated test. -/
 theorem classicalSolution_eq_timeKernel (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (t : ℝ) (x : Momentum) :
     classicalSolution m hm h t x = timeKernel m hm t (reflectedTranslation x h) := by
   rw [classicalSolution, classicalFourier_apply, timeKernel_apply]
   simp_rw [spatialInverseFourier_reflectedTranslation]
 
-/-- Joint smoothness of the actual real solution, not a regularity premise. -/
 theorem contDiff_classicalSolution (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) :
     ContDiff ℝ ∞ (fun z : ClassicalParameter => classicalSolution m hm h z.1 z.2) :=
   ((2 : ℝ) • Complex.imCLM).contDiff.comp (contDiff_classicalFourier m hm h)
@@ -184,7 +160,6 @@ theorem contDiff_classicalSolution (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) 
     (x : Momentum) : classicalSolution m hm h 0 x = 0 := by
   rw [classicalSolution_eq_timeKernel, timeKernel_zero, ContinuousLinearMap.zero_apply]
 
-/-- Correct reflected initial velocity at every spatial point. -/
 theorem hasDerivAt_classicalSolution_zero (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (x : Momentum) : HasDerivAt (fun t => classicalSolution m hm h t x)
       (2 * Real.pi * h x) 0 := by
@@ -192,7 +167,6 @@ theorem hasDerivAt_classicalSolution_zero (m : ℝ) (hm : 0 < m) (h : SpatialSch
   simpa only [reflectedTranslation_apply, sub_zero] using
     hasDerivAt_timeKernel_zero m hm (reflectedTranslation x h)
 
-/-- Spatial test differentiation changes sign under reflected translation. -/
 theorem spatialCoordinateDeriv_reflectedTranslation (i : Fin 3) (x : Momentum)
     (h : SpatialSchwartz) :
     spatialCoordinateDeriv i (reflectedTranslation x h) =
@@ -211,21 +185,18 @@ theorem spatialCoordinateDeriv_reflectedTranslation (i : Fin 3) (x : Momentum)
     ContinuousLinearMap.id_apply, zero_sub, ContinuousLinearMap.neg_apply, map_neg] using
     congrArg (fun L : Momentum →L[ℝ] ℝ => L (EuclideanSpace.single i (1 : ℝ))) hd.fderiv
 
-/-- The two reflection signs cancel for the actual spatial Laplacian. -/
 theorem spatialLaplacian_reflectedTranslation (x : Momentum) (h : SpatialSchwartz) :
     spatialLaplacian (reflectedTranslation x h) =
       reflectedTranslation x (spatialLaplacian h) := by
   simp only [spatialLaplacian_eq_sum, spatialCoordinateDeriv_reflectedTranslation,
     map_neg, neg_neg, map_sum]
 
-/-- The actual generator commutes with reflected translation. -/
 theorem spatialGenerator_reflectedTranslation (m : ℝ) (x : Momentum) (h : SpatialSchwartz) :
     spatialGenerator m (reflectedTranslation x h) =
       reflectedTranslation x (spatialGenerator m h) := by
   simp only [spatialGenerator, ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
     ContinuousLinearMap.id_apply, spatialLaplacian_reflectedTranslation, map_sub, map_smul]
 
-/-- Time evolution becomes an ordinary second time derivative of the constructed field. -/
 theorem deriv_deriv_classicalSolution (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (t : ℝ) (x : Momentum) :
     deriv (deriv (fun s => classicalSolution m hm h s x)) t =
@@ -234,9 +205,6 @@ theorem deriv_deriv_classicalSolution (m : ℝ) (hm : 0 < m) (h : SpatialSchwart
   rw [deriv_deriv_timeKernel, spatialGenerator_reflectedTranslation]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- A coordinate second derivative in the joint parameter space equals the field
-with the corresponding twice differentiated spatial test. Convergence of the
-multilinear Fourier integral is supplied by the proved second shell moment. -/
 theorem classicalFourier_spatial_second (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (z : ClassicalParameter) (i : Fin 3) :
     iteratedFDeriv ℝ 2 (classicalFourier m hm h) z
@@ -263,7 +231,6 @@ theorem classicalFourier_spatial_second (m : ℝ) (hm : 0 < m) (h : SpatialSchwa
   push_cast
   ring
 
-/-- Restricting joint derivatives to a fixed time gives the ordinary spatial derivatives. -/
 theorem classicalFourier_slice_second (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (t : ℝ) (x : Momentum) (i : Fin 3) :
     iteratedFDeriv ℝ 2 (fun y => classicalFourier m hm h (t, y)) x
@@ -291,7 +258,6 @@ theorem classicalFourier_slice_second (m : ℝ) (hm : 0 < m) (h : SpatialSchwart
   exact classicalFourier_spatial_second m hm h (t, x) i
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Ordinary spatial Laplacian of the real constructed field. -/
 theorem laplacian_classicalSolution (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (t : ℝ) (x : Momentum) :
     Δ (fun y => classicalSolution m hm h t y) x =
@@ -317,8 +283,6 @@ theorem laplacian_classicalSolution (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
   simp_rw [hd]
   simp only [spatialLaplacian_eq_sum, classicalSolution_eq_timeKernel, map_sum]
 
-/-- The pointwise classical Klein–Gordon equation with speed one and mass `2πm`.
-It is derived for the constructed smooth field; it is not a premise. -/
 theorem classicalSolution_kleinGordon (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (t : ℝ) (x : Momentum) :
     deriv (deriv (fun s => classicalSolution m hm h s x)) t -
@@ -330,7 +294,6 @@ theorem classicalSolution_kleinGordon (m : ℝ) (hm : 0 < m) (h : SpatialSchwart
     smul_eq_mul]
   ring
 
-/-- A compact smooth real bump witnesses a nonzero initial velocity at the origin. -/
 theorem classicalSolution_compact_nonzero (m : ℝ) (hm : 0 < m) :
     ∃ h : SpatialSchwartz, HasCompactSupport (h : Momentum → ℝ) ∧
       deriv (fun t => classicalSolution m hm h t 0) 0 = 2 * Real.pi := by
@@ -339,9 +302,6 @@ theorem classicalSolution_compact_nonzero (m : ℝ) (hm : 0 < m) :
   have h0 : h 0 = 1 := b.one_of_mem_closedBall (by simp [b, Metric.mem_closedBall])
   refine ⟨h, b.hasCompactSupport, ?_⟩
   rw [(hasDerivAt_classicalSolution_zero m hm h 0).deriv, h0, mul_one]
-
-#check contDiff_classicalSolution
-#check classicalSolution_kleinGordon
 
 example (h : SpatialSchwartz) (x : Momentum) :
     HasDerivAt (fun t => classicalSolution 1 one_pos h t x) (2 * Real.pi * h x) 0 :=
@@ -360,9 +320,5 @@ assert_pure_kernel classicalFourier_spatial_second
 assert_pure_kernel laplacian_classicalSolution
 assert_pure_kernel classicalSolution_kleinGordon
 assert_pure_kernel classicalSolution_compact_nonzero
-
-#print axioms contDiff_classicalSolution
-#print axioms classicalSolution_kleinGordon
-#print axioms classicalSolution_compact_nonzero
 
 end PhysProof.PauliJordan

@@ -4,7 +4,10 @@ Adapted from OpenAI math adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 Source: Machines/MachineSubstitution.lean and Machines/MachineTransducer.lean. See unary-source-manifest.json and NOTICE.md.
 PhysProof changes: generic extraction, namespaces, local natBits encoding.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.StackMachines
+
+/-! Cook–Levin Reduction: Transducer Copy — Formalizes `pushWord`, `stepAux_pushWord`, `transduceCopyTrace`, `transduceCopyInTime`. -/
 
 namespace PhysProof.CookLevin.Machines
 open Turing
@@ -98,9 +101,6 @@ private theorem update_scratch_inline_MachineTransducerCopy (source scratch dest
     · subst k; simp [tapes, MachineCopy.forkTapes, Ne.symm scratchDestination]
     · simp [tapes, MachineCopy.forkTapes, ht, hd]
 
-/-- A definitional update identity: `tapes` writes the destination last,
-so replacing its output word only changes that final write. This is bookkeeping,
-not the transducer execution theorem. -/
 private theorem update_output_inline_MachineTransducerCopy (source scratch destination : K) (base : K → List Bool)
     (input scratchWord outputWord replacement : List Bool) :
     Function.update (tapes source scratch destination base input scratchWord outputWord)
@@ -316,6 +316,5 @@ def transduceCopyInTime (source scratch destination : K)
 
 end MachineTransducerCopy
 
-#check MachineTransducerCopy.transduceCopyInTime
 assert_pure_kernel MachineTransducerCopy.transduceCopyInTime
 end PhysProof.CookLevin.Machines

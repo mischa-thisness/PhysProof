@@ -1,28 +1,9 @@
-/- @dashboard
-id: aharonov_bohm_interference
-label: Gauge transport and interference probabilities
-domain: quantum_info
-phase: 10
-difficulty: medium
-blocks: aharonov_bohm_interference_bridge
-blockedBy:
-desc: Finite U(1) edge transport, endpoint gauge cancellation, and normalized two-port Born probabilities with explicit path-record controls.
-relevance: Supplies a mathematical route from a discrete gauge connection to an observable fringe without assuming the fringe formula.
-diffRationale: Telescoping transport, complex amplitude algebra, probability normalization and populated controls.
-ref: Aharonov and Bohm, Physical Review 115, 485 (1959)
-url: https://doi.org/10.1103/PhysRev.115.485
--/
-/- PLAIN
-Each segment of a path rotates an amplitude. Multiplying these rotations and recombining two paths creates a fringe. Changing the gauge changes endpoint phases equally, so the predicted probabilities stay the same. Distinguishable path records remove the fringe.
-confidence: 100
-breaks: Finite edge transport is a stated model. Continuum minimal coupling, magnetic shielding and apparatus calibration are not derived.
--/
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Tactic
 import PhysProof.Util.AssertPureKernel
 
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
+/-! Gauge transport and interference probabilities — Finite U(1) edge transport, endpoint gauge cancellation, and normalized two-port Born probabilities with explicit path-record. -/
+
 set_option linter.style.longLine false
 
 namespace PhysProof.AharonovBohmInterference
@@ -43,19 +24,15 @@ theorem phase_sub (x y : ℝ) : phase (x-y) = phase x * star (phase y) := by
   simp only [Complex.normSq_apply, phase]
   nlinarith [Real.sin_sq_add_cos_sq x]
 
-/-- The edge labels represent oriented connection integrals, in flux units.
-No continuum integral or Stokes theorem is being silently assumed. -/
 def action {V : Type*} (a : V → V → ℝ) (p : ℕ → V) : ℕ → ℝ
   | 0 => 0
   | n+1 => action a p n + a (p n) (p (n+1))
 
-/-- Actual sequential multiplication of edge amplitudes; c is charge/hbar. -/
 noncomputable def transport {V : Type*} (c : ℝ) (a : V → V → ℝ)
     (p : ℕ → V) : ℕ → ℂ
   | 0 => 1
   | n+1 => transport c a p n * phase (c*a (p n) (p (n+1)))
 
-/-- A vertex gauge changes an edge by its endpoint difference. -/
 def gauge {V : Type*} (a : V → V → ℝ) (χ : V → ℝ) (u v : V) : ℝ :=
   a u v + χ v - χ u
 
@@ -95,11 +72,9 @@ theorem same_endpoints_gauge_invariant {V : Type*} (c : ℝ) (a : V → V → �
   congr 1
   ring
 
-/-- Equal input amplitudes and a balanced output splitter give amplitudes /2. -/
 noncomputable def amplitude (α β : ℝ) : ℂ := (phase α + phase β)/2
 noncomputable def probability (α β : ℝ) : ℝ := Complex.normSq (amplitude α β)
 
-/-- Derived from the complex sum, rather than defining probability as a cosine. -/
 theorem born_fringe (α β : ℝ) : probability α β = (1+Real.cos (α-β))/2 := by
   simp [probability, amplitude, phase, Complex.normSq_apply,
     Real.cos_sub]
@@ -135,7 +110,6 @@ theorem path_fringe_gauge_invariant {V : Type*} (c θ : ℝ) (a : V → V → �
   congr 3
   ring
 
-/-- Orthogonal records |0>, |1> retain separate squared amplitudes at a port. -/
 noncomputable def recordedAmplitude (α β : ℝ) : Fin 2 → ℂ := ![phase α/2, phase β/2]
 noncomputable def recordedProbability (α β : ℝ) : ℝ :=
   ∑ i : Fin 2, Complex.normSq (recordedAmplitude α β i)
@@ -143,7 +117,6 @@ noncomputable def recordedProbability (α β : ℝ) : ℝ :=
 theorem orthogonal_records_flat (α β : ℝ) : recordedProbability α β = 1/2 := by
   norm_num [recordedProbability, recordedAmplitude, Fin.sum_univ_two, map_div₀, normSq_phase]
 
-/-- A concrete nonempty pair of two-edge paths, differing only at the midpoint. -/
 def upperPath (i : ℕ) : ℕ := if i=0 then 0 else if i=1 then 1 else 3
 def lowerPath (i : ℕ) : ℕ := if i=0 then 0 else if i=1 then 2 else 3
 noncomputable def diamond (u v : ℕ) : ℝ := if u=1 ∧ v=3 then Real.pi else 0
@@ -169,8 +142,6 @@ example :
   simp only [phase_zero, one_mul] at h
   exact h.trans diamond_destructive
 
-#check gauge_transport
-#check path_fringe
 example : upperPath 1 ≠ lowerPath 1 := by norm_num [upperPath, lowerPath]
 
 assert_pure_kernel transport_action

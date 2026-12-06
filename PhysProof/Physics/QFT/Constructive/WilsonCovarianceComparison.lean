@@ -4,23 +4,8 @@ import Mathlib.Logic.Function.DependsOn
 import Mathlib.Probability.Moments.Covariance
 import Mathlib.MeasureTheory.Integral.Prod
 
-/-!
-# Covariance bounded by actual union-mark connection
+/-! Covariance bounded by actual union-mark connection — The link cluster of the first observable's support selects a block exchange of the two Wilson configurations. -/
 
-The link cluster of the first observable's support selects a block exchange of
-the two Wilson configurations. This measurable involution preserves the actual
-union-mark law: each mark fiber lies in the closure event of its selected block.
-On absence of a support connection, the exchange reverses the covariance
-integrand. Bounded measurable observables therefore satisfy the factor-two
-connection-probability comparison below. Direct overlap is retained in the
-connection event; disjointness is not a hypothesis of the comparison.
-
-These are finite-volume statements about the existing Wilson Gibbs and union
-laws. No gauge invariance of arbitrary observables, connection tail, continuum
-limit, or mass gap is asserted.
--/
-
-set_option autoImplicit false
 noncomputable section
 
 namespace PhysProof.WilsonCovarianceComparison
@@ -32,7 +17,6 @@ open scoped ENNReal
 variable {N d L : ℕ} [NeZero L]
 
 open Classical in
-/-- The actual finite link cluster, used as a swap block. -/
 def clusterBlock (C : Activation (torusPlaquettes d L)) (S : Finset (Edge d L)) :
     Finset (Edge d L) := (Cluster C S).toFinset
 
@@ -42,7 +26,6 @@ def clusterBlock (C : Activation (torusPlaquettes d L)) (S : Finset (Edge d L)) 
   classical
   exact Set.mem_toFinset
 
-/-- Every active tuple is wholly exchanged or wholly retained. -/
 theorem clusterBlock_closed (C : Activation (torusPlaquettes d L))
     (S : Finset (Edge d L)) : BlockClosed (clusterBlock C S) C := by
   intro t ht
@@ -56,7 +39,6 @@ theorem clusterBlock_closed (C : Activation (torusPlaquettes d L))
   · exact Or.inr (fun i hi => Set.disjoint_left.mp hout (he i)
       ((mem_clusterBlock C S _).mp hi))
 
-/-- Exchange the source cluster and retain its union mark. -/
 def clusterSwap (S : Finset (Edge d L))
     (x : (ConfigSpace N (Edge d L) × ConfigSpace N (Edge d L)) ×
       Activation (torusPlaquettes d L)) :=
@@ -73,15 +55,10 @@ theorem measurable_clusterSwap (S : Finset (Edge d L)) :
   intro C
   exact (measurable_swapBlock (clusterBlock C S)).prodMk measurable_const
 
-/-- The measurable equivalence keeps the finite mark coordinate fixed. -/
 def clusterSwapEquiv (S : Finset (Edge d L)) :=
   MeasurableEquiv.ofInvolutive (clusterSwap (N := N) S)
     (clusterSwap_involutive S) (measurable_clusterSwap S)
 
-#check @clusterBlock_closed
-#check @clusterSwapEquiv
-
-/-- Fiberwise fixed-block symmetry assembles to symmetry of the actual law. -/
 theorem measurePreserving_clusterSwap (S : Finset (Edge d L)) {β : ℝ} (hβ : 0 ≤ β) :
     MeasurePreserving (clusterSwap (N := N) S)
       (unionJoint (torusPlaquettes d L) β) (unionJoint (torusPlaquettes d L) β) := by
@@ -132,7 +109,6 @@ theorem measurePreserving_clusterSwap (S : Finset (Edge d L)) {β : ℝ} (hβ : 
     _ = Measure.sum (fun C => κ.restrict (E C)) := by simp_rw [hfiber]
     _ = κ := hsum.symm
 
-/-- The support connection event, including direct overlap. -/
 def connectionEvent (S T : Finset (Edge d L)) : Set
     ((ConfigSpace N (Edge d L) × ConfigSpace N (Edge d L)) ×
       Activation (torusPlaquettes d L)) :=
@@ -188,7 +164,6 @@ theorem dependsOn_clusterSwap_noConnection (S T : Finset (Edge d L))
       ⟨e, (mem_clusterBlock _ _ _).mp h, he⟩
   simp [clusterSwap, swapBlock, hc]
 
-/-- The asymmetric two-copy expression has precisely the covariance integral. -/
 def covarianceIntegrand (F G : ConfigSpace N (Edge d L) → ℝ)
     (x : (ConfigSpace N (Edge d L) × ConfigSpace N (Edge d L)) ×
       Activation (torusPlaquettes d L)) : ℝ :=
@@ -205,7 +180,6 @@ theorem covarianceIntegrand_swap_noConnection (S T : Finset (Edge d L))
     dependsOn_clusterSwap_noConnection S T hG x hx]
   ring
 
-/-- The integral cancels on the entire measurable no-connection event. -/
 theorem integral_noConnection_eq_zero (S T : Finset (Edge d L)) {β : ℝ} (hβ : 0 ≤ β)
     {F G : ConfigSpace N (Edge d L) → ℝ}
     (hF : DependsOn F (S : Set _)) (hG : DependsOn G (T : Set _)) :
@@ -230,7 +204,6 @@ theorem measurable_covarianceIntegrand {F G : ConfigSpace N (Edge d L) → ℝ}
     (hF.comp (measurable_snd.comp measurable_fst))).mul
       (hG.comp (measurable_fst.comp measurable_fst))
 
-/-- The pointwise factor two needs only the two observable bounds. -/
 theorem abs_covarianceIntegrand_le {F G : ConfigSpace N (Edge d L) → ℝ}
     {MF MG : ℝ} (hMF : 0 ≤ MF) (_hMG : 0 ≤ MG)
     (hF : ∀ U, |F U| ≤ MF) (hG : ∀ U, |G U| ≤ MG)
@@ -242,14 +215,12 @@ theorem abs_covarianceIntegrand_le {F G : ConfigSpace N (Edge d L) → ℝ}
     (abs_sub _ _).trans (by linarith [hF x.1.1, hF x.1.2])
   exact mul_le_mul hd (hG _) (abs_nonneg _) (by positivity)
 
-/-- Bounded measurable real observables belong to every finite-probability Lp space. -/
 theorem bounded_memLp {α : Type*} [MeasurableSpace α] {μ : Measure α}
     [IsFiniteMeasure μ] {F : α → ℝ} (hF : Measurable F) {M : ℝ}
     (hbound : ∀ U, |F U| ≤ M) (p : ℝ≥0∞) : MemLp F p μ :=
   MemLp.of_bound hF.aestronglyMeasurable M
     (Filter.Eventually.of_forall fun U => by simpa only [Real.norm_eq_abs] using hbound U)
 
-/-- The existing exact pair marginal gives the covariance, without any mark independence. -/
 theorem integral_covarianceIntegrand {β : ℝ} (hβ : 0 ≤ β)
     {F G : ConfigSpace N (Edge d L) → ℝ} (hF : Measurable F) (hG : Measurable G)
     {MF MG : ℝ} (hMF : 0 ≤ MF) (hMG : 0 ≤ MG)
@@ -292,7 +263,6 @@ theorem integral_covarianceIntegrand {β : ℝ} (hβ : 0 ≤ β)
       simp
     _ = covariance F G μ := by rw [covariance_eq_sub hF2 hG2]; simp [mul_comm]
 
-/-- Actual finite-volume Wilson covariance is controlled by actual union-mark connection. -/
 theorem abs_covariance_le_connection (S T : Finset (Edge d L)) {β : ℝ} (hβ : 0 ≤ β)
     {F G : ConfigSpace N (Edge d L) → ℝ} (hF : Measurable F) (hG : Measurable G)
     (hFS : DependsOn F (S : Set _)) (hGT : DependsOn G (T : Set _))
@@ -316,7 +286,6 @@ theorem abs_covariance_le_connection (S T : Finset (Edge d L)) {β : ℝ} (hβ :
       (fun x (_ : x ∈ connectionEvent (N := N) S T) =>
         by simpa only [Real.norm_eq_abs] using hbound x)
 
-/-- Null connection mass forces zero covariance, without dividing by event mass. -/
 theorem covariance_eq_zero_of_connection_null (S T : Finset (Edge d L)) {β : ℝ}
     (hβ : 0 ≤ β) {F G : ConfigSpace N (Edge d L) → ℝ}
     (hF : Measurable F) (hG : Measurable G)
@@ -344,7 +313,6 @@ theorem covariance_eq_zero_of_connection_null (S T : Finset (Edge d L)) {β : �
   ext x
   simp [connectionEvent]
 
-/-- Empty source support is a constant-observable endpoint of the comparison. -/
 theorem covariance_empty_support {β : ℝ} (hβ : 0 ≤ β)
     {F G : ConfigSpace N (Edge d L) → ℝ} (hF : Measurable F) (hG : Measurable G)
     (hFS : DependsOn F ∅) {MF MG : ℝ} (hMF : 0 ≤ MF) (hMG : 0 ≤ MG)
@@ -354,7 +322,6 @@ theorem covariance_empty_support {β : ℝ} (hβ : 0 ≤ β)
     (by simpa using hFS) (by simpa using dependsOn_univ G) hMF hMG hFb hGb
   simp
 
-/-- A zero observable bound is valid even when the support connection is certain. -/
 theorem covariance_zero_bound (S T : Finset (Edge d L)) {β : ℝ} (hβ : 0 ≤ β)
     {F G : ConfigSpace N (Edge d L) → ℝ} (hF : Measurable F) (hG : Measurable G)
     (hFS : DependsOn F (S : Set _)) (hGT : DependsOn G (T : Set _))
@@ -364,7 +331,6 @@ theorem covariance_zero_bound (S T : Finset (Edge d L)) {β : ℝ} (hβ : 0 ≤ 
   simp only [mul_zero, zero_mul] at h
   exact abs_eq_zero.mp (le_antisymm h (abs_nonneg _))
 
-/-- At zero coupling disjoint supports cannot connect under the actual law. -/
 theorem connection_mass_zero_coupling (S T : Finset (Edge d L)) (hST : Disjoint S T) :
     unionJoint (N := N) (torusPlaquettes d L) 0 (connectionEvent S T) = 0 := by
   have hemb : Measurable (fun W : ConfigSpace N (Edge d L) × ConfigSpace N (Edge d L) =>
@@ -376,7 +342,6 @@ theorem connection_mass_zero_coupling (S T : Finset (Edge d L)) (hST : Disjoint 
     simp [connectionEvent, Finset.disjoint_iff_inter_eq_empty.mp hST]
   rw [hp, measure_empty]
 
-/-- Zero-coupling independent link coordinates give zero disjoint-support covariance. -/
 theorem covariance_zero_coupling (S T : Finset (Edge d L)) (hST : Disjoint S T)
     {F G : ConfigSpace N (Edge d L) → ℝ} (hF : Measurable F) (hG : Measurable G)
     (hFS : DependsOn F (S : Set _)) (hGT : DependsOn G (T : Set _))
@@ -386,13 +351,11 @@ theorem covariance_zero_coupling (S T : Finset (Edge d L)) (hST : Disjoint S T)
   covariance_eq_zero_of_connection_null S T (le_refl 0) hF hG hFS hGT hMF hMG hFb hGb
     (connection_mass_zero_coupling S T hST)
 
-/-- Overlap makes connection certain, including at zero coupling. -/
 theorem connectionEvent_of_overlap (S T : Finset (Edge d L)) (hST : (S ∩ T).Nonempty) :
     connectionEvent (N := N) S T = Set.univ := by
   ext x
   simp [connectionEvent, connected_of_overlap x.2 hST]
 
-/-- The comparison's overlap endpoint has probability one, not a zero variance bound. -/
 theorem connection_mass_overlap (S T : Finset (Edge d L)) (hST : (S ∩ T).Nonempty)
     {β : ℝ} (hβ : 0 ≤ β) :
     (unionJoint (N := N) (torusPlaquettes d L) β).real (connectionEvent S T) = 1 := by
@@ -415,11 +378,6 @@ example (C : Activation (torusPlaquettes 2 2))
     clusterSwap ∅ (W, C) = (W, C) := by
   have hb : clusterBlock C ∅ = ∅ := by simp [clusterBlock]
   simp [clusterSwap, hb, swapBlock_empty]
-
-#check @measurePreserving_clusterSwap
-#check @integral_covarianceIntegrand
-#check @abs_covariance_le_connection
-#check @covariance_zero_coupling
 
 assert_no_sorry clusterBlock_closed
 assert_no_sorry measurePreserving_clusterSwap
@@ -450,10 +408,5 @@ assert_pure_kernel covariance_zero_bound
 assert_pure_kernel connection_mass_zero_coupling
 assert_pure_kernel covariance_zero_coupling
 assert_pure_kernel connection_mass_overlap
-
-#print axioms measurePreserving_clusterSwap
-#print axioms integral_covarianceIntegrand
-#print axioms abs_covariance_le_connection
-#print axioms covariance_zero_coupling
 
 end PhysProof.WilsonCovarianceComparison

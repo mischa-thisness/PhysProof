@@ -3,30 +3,7 @@ import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Physics.QFT.Axioms.MinkowskiCausal
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# The forward-cone Laplace transform under the W3 spectral condition (proposed bridge)
-
-**Status: proposal, not in the build.** This file lives in the task's META directory. It was
-checked with the loop's single-file `lean-check.sh` against main's build plus the olean of
-`PhysProof.Analysis.ComplexAnalysis.ForwardConeLaplace`. It belongs on the Physics side of the
-tree (a suggested path is `PhysProof/Physics/QFT/Axioms/ForwardConeLaplaceW3.lean`): it imports
-`WightmanAxioms` (layer 3) for `forwardLightCone`, which the layer-1 Analysis module cannot.
-Landing it needs a claim on that path.
-
-It proves the two identifications the Analysis module leaves out:
-
-* `forwardLightCone_eq_closedForwardCone`: the W3 spectral set `forwardLightCone` is the
-  coordinate cone `ForwardConeLaplace.closedForwardCone`;
-* `forwardTube_eq_lorentz`: the coordinate tube `ForwardConeLaplace.forwardTube` is the literal
-  tube of `CPTTheorem.WightmanForwardTubeProperty`,
-
-plus the Lorentz form of the reflected phase, and restates the headline theorems under the
-W3 hypothesis `∀ᵐ q ∂μ, q ∈ forwardLightCone`. The coordinate lemma it reuses is
-`PhysProof.lorentzInner_apply` from `MinkowskiCausal`; it declares no duplicate of it.
-
-Nothing here retires `wightman_forward_tube_analyticity_axiom`: no `WightmanTheory`'s
-two-point function is identified with the transform of a spectral measure.
--/
+/-! The forward-cone Laplace transform under the W3 spectral condition (proposed bridge) — Formalizes `lorentzInner_self_eq_minkowskiSq`, `lorentzInner_eq_minkowskiPair`. -/
 
 noncomputable section
 open MeasureTheory Set Filter
@@ -43,14 +20,12 @@ theorem lorentzInner_eq_minkowskiPair (q x : Fin 4 → ℝ) :
     lorentzInner q x = ForwardConeLaplace.minkowskiPair q x := by
   rw [lorentzInner_apply, ForwardConeLaplace.minkowskiPair]
 
-/-- The W3 spectral set is the coordinate closed cone of the Analysis module. -/
 theorem forwardLightCone_eq_closedForwardCone :
     forwardLightCone = ForwardConeLaplace.closedForwardCone := by
   ext q
   simp only [forwardLightCone, ForwardConeLaplace.closedForwardCone, mem_ofPred_eq,
     lorentzInner_self_eq_minkowskiSq]
 
-/-- The coordinate open tube is the literal tube of `WightmanForwardTubeProperty`. -/
 theorem forwardTube_eq_lorentz : ForwardConeLaplace.forwardTube =
     {ζ : Fin 4 → ℂ | 0 < (ζ 0).im ∧
       lorentzInner (fun i => (ζ i).im) (fun i => (ζ i).im) < 0} := by
@@ -58,13 +33,11 @@ theorem forwardTube_eq_lorentz : ForwardConeLaplace.forwardTube =
   simp only [ForwardConeLaplace.forwardTube, mem_ofPred_eq, lorentzInner_self_eq_minkowskiSq]
   rfl
 
-/-- The coordinate closed tube is `{z | Im z ∈ forwardLightCone}`. -/
 theorem closedForwardTube_eq_lorentz : ForwardConeLaplace.closedForwardTube =
     {ζ : Fin 4 → ℂ | (fun i => (ζ i).im) ∈ forwardLightCone} := by
   rw [forwardLightCone_eq_closedForwardCone]
   rfl
 
-/-- At real points the reflected phase is the Lorentz plane wave `exp (-i lorentzInner q x)`. -/
 theorem phase_spatialReflect_realPoint_lorentz (q x : Fin 4 → ℝ) :
     ForwardConeLaplace.phase (ForwardConeLaplace.spatialReflect q)
         (ForwardConeLaplace.realPoint x) =
@@ -81,14 +54,12 @@ section W3
 
 variable (μ : Measure (Fin 4 → ℝ)) [IsFiniteMeasure μ]
 
-/-- Holomorphy on the literal CPT tube under the W3 spectral condition. -/
 theorem coneLaplace_hasFDerivAt_W3 (hμ : ∀ᵐ q ∂μ, q ∈ forwardLightCone) {z : Fin 4 → ℂ}
     (hz : 0 < (z 0).im ∧ lorentzInner (fun i => (z i).im) (fun i => (z i).im) < 0) :
     HasFDerivAt (ForwardConeLaplace.coneLaplace μ) (ForwardConeLaplace.coneLaplaceDeriv μ z) z :=
   ForwardConeLaplace.coneLaplace_hasFDerivAt μ (ae_closedForwardCone_of_W3 μ hμ)
     (by rw [forwardTube_eq_lorentz]; exact hz)
 
-/-- Analyticity in all four variables on the literal CPT tube. -/
 theorem analyticOn_coneLaplace_W3 (hμ : ∀ᵐ q ∂μ, q ∈ forwardLightCone) :
     AnalyticOn ℂ (ForwardConeLaplace.coneLaplace μ)
       {ζ : Fin 4 → ℂ | 0 < (ζ 0).im ∧
@@ -119,9 +90,6 @@ theorem tendsto_coneLaplace_smeared_W3 (hμ : ∀ᵐ q ∂μ, q ∈ forwardLight
 
 end W3
 
-/-- The analytic shape of `WightmanForwardTubeProperty`'s second conjunct, on its literal tube,
-for a unit null mass. This is an analytic function on that tube, not the Wightman function of
-any `WightmanTheory`. -/
 example : AnalyticOn ℂ (ForwardConeLaplace.coneLaplace
       (Measure.dirac ForwardConeLaplace.nullMomentum))
     {ζ : Fin 4 → ℂ | 0 < (ζ 0).im ∧
@@ -142,11 +110,5 @@ assert_pure_kernel analyticOn_coneLaplace_W3
 assert_pure_kernel continuousOn_coneLaplace_W3
 assert_pure_kernel norm_coneLaplace_le_W3
 assert_pure_kernel tendsto_coneLaplace_smeared_W3
-
-#print axioms forwardLightCone_eq_closedForwardCone
-#print axioms forwardTube_eq_lorentz
-#print axioms coneLaplace_hasFDerivAt_W3
-#print axioms analyticOn_coneLaplace_W3
-#print axioms tendsto_coneLaplace_smeared_W3
 
 end PhysProof.ForwardConeLaplaceW3

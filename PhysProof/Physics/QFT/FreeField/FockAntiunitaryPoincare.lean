@@ -1,19 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FockAntiunitaryTranslations
 
-/-!
-# Actual Lorentz and Poincaré compatibility of the Fock antiunitary
-
-The mass-shell Lorentz pullback is constructed from the earned invariant measure.
-Complex conjugation commutes with this actual L² map. Composition with the
-positive translation phase gives the original real-test Poincaré action and
-its Fock lift obeys Θ U(a,A) = U(-a,A) Θ. A compact bump moved by a numerical
-boost excludes an identity Lorentz family.
-
-These are explicit operators built through public APIs. Agreement with the
-private historical ScalarField representation is only source-inspected here;
-no theorem identifies that private representation and no generic CPT
-reconstruction conclusion is asserted.
--/
+/-! Actual Lorentz and Poincaré compatibility of the Fock antiunitary — The mass-shell Lorentz pullback is constructed from the earned invariant measure. -/
 
 noncomputable section
 open MeasureTheory
@@ -27,7 +14,6 @@ local instance (m : ℝ) (hm : 0 < m) :
     CoeFun (OneParticleSpace m hm) (fun _ => PauliJordan.Momentum → ℂ) :=
   Lp.instCoeFun
 
-/-- Fourier duality pulls momentum back through the Lorentz transpose. -/
 def lorentzShellMap (m : ℝ) (Λ : RestrictedLorentzGroup) :
     PauliJordan.Momentum → PauliJordan.Momentum :=
   MassShellLorentz.shellMap m (MassShellLorentz.transposeLorentz Λ)
@@ -38,13 +24,11 @@ theorem lorentzShellMap_measurePreserving (m : ℝ) (hm : 0 < m)
       (massShellMeasure m hm) :=
   MassShellLorentz.measurePreserving_shellMap m hm (MassShellLorentz.transposeLorentz Λ)
 
-/-- The actual completed L² Lorentz pullback, with its earned isometry. -/
 def lorentzPullback (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup) :
     OneParticleSpace m hm →ₗᵢ[ℂ] OneParticleSpace m hm :=
   Lp.compMeasurePreservingₗᵢ ℂ (lorentzShellMap m Λ)
     (lorentzShellMap_measurePreserving m hm Λ)
 
-/-- Conjugation commutes with the real momentum change of variables. -/
 theorem conjugate_lorentzPullback (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup)
     (u : OneParticleSpace m hm) :
     MassShellConjugation.conjugate m hm (lorentzPullback m hm Λ u) =
@@ -70,7 +54,6 @@ private theorem embed_eq_shell (m : ℝ) (hm : 0 < m) :
   ext i
   exact Fin.cases rfl (fun _ => rfl) i
 
-/-- The public shell embedding transforms by the actual transpose matrix. -/
 theorem embed_lorentzShellMap (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup)
     (p : PauliJordan.Momentum) :
     massShellEmbed m hm (lorentzShellMap m Λ p) =
@@ -78,7 +61,6 @@ theorem embed_lorentzShellMap (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGrou
   rw [embed_eq_shell]
   exact MassShellLorentz.shell_shellMap m hm (MassShellLorentz.transposeLorentz Λ) p
 
-/-- The pullback acts on the actual Fourier restrictions of real Schwartz tests. -/
 theorem lorentzPullback_restriction (m : ℝ) (hm : 0 < m) (A : SL2C)
     (f : SchwartzSpace4) :
     lorentzPullback m hm (sl2c_to_lorentz A) (massShellRestriction m hm f) =
@@ -111,12 +93,10 @@ theorem lorentzPullback_restriction (m : ℝ) (hm : 0 < m) (A : SL2C)
   rw [embed_lorentzShellMap]
   simp
 
-/-- Positive translation phase after the actual Lorentz pullback. -/
 def poincareOneParticle (m : ℝ) (hm : 0 < m) (g : PoincareCover) :
     OneParticleSpace m hm →ₗᵢ[ℂ] OneParticleSpace m hm :=
   (oneParticleTranslation m hm g.1).comp (lorentzPullback m hm (sl2c_to_lorentz g.2))
 
-/-- Exact action of the explicit composed isometry on the original real tests. -/
 theorem poincareOneParticle_restriction (m : ℝ) (hm : 0 < m) (g : PoincareCover)
     (f : SchwartzSpace4) :
     poincareOneParticle m hm g (massShellRestriction m hm f) =
@@ -131,7 +111,6 @@ theorem poincareOneParticle_restriction (m : ℝ) (hm : 0 < m) (g : PoincareCove
     simp [lorentzAction]
   rw [hg]
 
-/-- The actual test-action multiplication determines the completed isometries. -/
 theorem poincareOneParticle_mul (m : ℝ) (hm : 0 < m) (g₁ g₂ : PoincareCover) :
     poincareOneParticle m hm (g₁ * g₂) =
       (poincareOneParticle m hm g₁).comp (poincareOneParticle m hm g₂) := by
@@ -157,7 +136,6 @@ theorem poincareOneParticle_mul (m : ℝ) (hm : 0 < m) (g₁ g₂ : PoincareCove
   ext u
   exact DFunLike.congr_fun he u
 
-/-- The actual antiunitary reverses translation and commutes with Lorentz action. -/
 theorem conjugate_poincareOneParticle (m : ℝ) (hm : 0 < m) (g : PoincareCover)
     (u : OneParticleSpace m hm) :
     MassShellConjugation.conjugate m hm (poincareOneParticle m hm g u) =
@@ -167,12 +145,10 @@ theorem conjugate_poincareOneParticle (m : ℝ) (hm : 0 < m) (g : PoincareCover)
   rw [conjugate_oneParticle_translation, conjugate_lorentzPullback]
   rfl
 
-/-- Explicit second quantization of the constructed Poincaré isometries. -/
 def poincare (m : ℝ) (hm : 0 < m) (g : PoincareCover) :
     ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm :=
   secondQuantization (OneParticleSpace m hm) (poincareOneParticle m hm g)
 
-/-- The constructed Fock family respects the actual Poincaré group product. -/
 theorem poincare_mul (m : ℝ) (hm : 0 < m) (g₁ g₂ : PoincareCover) :
     poincare m hm (g₁ * g₂) = (poincare m hm g₁).comp (poincare m hm g₂) := by
   unfold poincare
@@ -193,14 +169,12 @@ theorem massShell_poincare (m : ℝ) (hm : 0 < m) (g : PoincareCover)
       poincare m hm (-g.1, g.2) ((massShell m hm).toFun x) :=
   lift_secondQuantization _ _ _ _ (conjugate_poincareOneParticle m hm g) x
 
-/-- Pure Lorentz commutation on every completed Fock vector. -/
 theorem massShell_lorentz (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup)
     (x : ScalarFockSpace m hm) :
     (massShell m hm).toFun (secondQuantization _ (lorentzPullback m hm Λ) x) =
       secondQuantization _ (lorentzPullback m hm Λ) ((massShell m hm).toFun x) :=
   lift_secondQuantization _ _ _ _ (conjugate_lorentzPullback m hm Λ) x
 
-/-- The public rational boost sends mass-eight rest momentum to `(0,0,15)`. -/
 theorem rationalBoost_shell_rest :
     lorentzShellMap 8 PoincareFourierAction.rationalBoost 0 =
       WithLp.toLp 2 ![0, 0, 15] := by
@@ -215,9 +189,6 @@ theorem rationalBoost_shell_rest :
 
 private theorem eight_pos : (0 : ℝ) < 8 := by norm_num
 
-/-- A compact momentum bump and its nonzero one-particle Fock vector are genuinely
-moved by this Lorentz boost. Point evaluation is used only after continuous
-representatives are identified from their almost-everywhere equality. -/
 theorem lorentz_nonidentity_control :
     ∃ h : SchwartzMap PauliJordan.Momentum ℂ,
       HasCompactSupport (h : PauliJordan.Momentum → ℂ) ∧ h 0 = 1 ∧
@@ -284,11 +255,6 @@ theorem lorentz_nonidentity_control :
   rw [secondQuantization_pureFock] at heq
   exact hmove ((oneParticleEmbedding _).injective heq)
 
-#check conjugate_lorentzPullback
-#check poincareOneParticle_restriction
-#check massShell_poincare
-#check lorentz_nonidentity_control
-
 example (A : SL2C) (x : ScalarFockSpace 1 one_pos) :
     (massShell 1 one_pos).toFun (poincare 1 one_pos (0, A) x) =
       poincare 1 one_pos (0, A) ((massShell 1 one_pos).toFun x) := by
@@ -311,9 +277,5 @@ assert_pure_kernel massShell_poincare
 assert_pure_kernel massShell_lorentz
 assert_pure_kernel rationalBoost_shell_rest
 assert_pure_kernel lorentz_nonidentity_control
-
-#print axioms poincareOneParticle_restriction
-#print axioms massShell_poincare
-#print axioms lorentz_nonidentity_control
 
 end PhysProof.FockAntiunitary

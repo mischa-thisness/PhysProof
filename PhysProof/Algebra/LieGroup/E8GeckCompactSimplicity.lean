@@ -2,16 +2,7 @@ import PhysProof.Algebra.LieGroup.E8GeckCompactComplexification
 import PhysProof.Algebra.LieGroup.E8GeckScalarCentroid
 import Mathlib.LinearAlgebra.Projection
 
-/-!
-# Simplicity of the actual compact real E8 algebra
-
-The split real scalar centroid controls the complex adjoint endomorphisms by
-their real and imaginary parts. The earned complex Lie equivalence transports
-the Killing-complement projection of any compact ideal into that centroid.
-Idempotence forces the projection to be zero or identity. This argument uses
-the actual Lie bracket, rather than transporting simplicity along a real
-linear equivalence.
--/
+/-! Simplicity of the actual compact real E8 algebra — The split real scalar centroid controls the complex adjoint endomorphisms by their real and imaginary parts. -/
 
 noncomputable section
 namespace PhysProof.E8GeckCompactSimplicity
@@ -26,12 +17,10 @@ local instance : LieModule ℂ SplitComplex SplitComplex := lieAlgebraSelfModule
 
 abbrev ComplexAdjointEnd := SplitComplex →ₗ⁅ℂ, SplitComplex⁆ SplitComplex
 
-/-- Real coefficient extraction on the actual split complexification. -/
 def realPart : SplitComplex →ₗ[ℝ] Algebra :=
   (TensorProduct.lid ℝ Algebra).toLinearMap.comp
     (TensorProduct.map Complex.reLm LinearMap.id)
 
-/-- Imaginary coefficient extraction on the actual split complexification. -/
 def imagPart : SplitComplex →ₗ[ℝ] Algebra :=
   (TensorProduct.lid ℝ Algebra).toLinearMap.comp
     (TensorProduct.map Complex.imLm LinearMap.id)
@@ -94,7 +83,6 @@ private def imagEnd (T : ComplexAdjointEnd) : E8GeckScalarCentroid.AdjointEnd wh
       simp [LieAlgebra.ExtendScalars.bracket_tmul], T.map_lie, imagPart_lie]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The actual split complexification also has only scalar adjoint endomorphisms. -/
 theorem complex_exists_scalar (T : ComplexAdjointEnd) :
     ∃ z : ℂ, ∀ u : SplitComplex, T u = z • u := by
   obtain ⟨a, ha⟩ := E8GeckScalarCentroid.exists_scalar (realEnd T)
@@ -145,17 +133,11 @@ private theorem ideal_complement (I : LieIdeal ℝ Compact) :
     IsCompl I.toSubmodule I.killingCompl.toSubmodule :=
   LieSubmodule.isCompl_toSubmodule.mpr I.isCompl_killingCompl
 
-/-- Projection along the actual Killing complement of a compact ideal. -/
 def idealProjection (I : LieIdeal ℝ Compact) : Compact →ₗ⁅ℝ, Compact⁆ Compact where
   toLinearMap := (ideal_complement I).projection
   map_lie' := by
     intro x y
     let h := ideal_complement I
-    -- RC2: 4.30 `Submodule.IsCompl.projection` (implicit `{p q}`, Projection.lean:144,150) is now
-    -- `Submodule.projection p q hpq` with `p q` explicit (RC2 Projection.lean:38,137, same body
-    -- up to the `linearProjOfIsCompl` -> `projectionOnto` rename). Its deprecated alias (:795)
-    -- keeps `p q` explicit, so dot notation (Lean Elab/App.lean addLValArg) places `h` as a
-    -- named argument and `h.projection y` feeds `y` to `p`; name the successor instead.
     change projection _ _ h ⁅x,y⁆ = ⁅x,projection _ _ h y⁆
     have hp : projection _ _ h ⁅x,projection _ _ h y⁆ = ⁅x,projection _ _ h y⁆ :=
       (h.projection_eq_self_iff _).mpr (I.lie_mem (h.projection_apply_mem y))
@@ -179,7 +161,6 @@ local instance : LieRingModule CompactComplex CompactComplex := lieRingSelfModul
 local instance : LieModule ℂ CompactComplex CompactComplex := lieAlgebraSelfModule
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Base change preserves the actual adjoint-module identity of the projection. -/
 def extendedProjection (I : LieIdeal ℝ Compact) :
     CompactComplex →ₗ⁅ℂ, CompactComplex⁆ CompactComplex where
   toLinearMap := (idealProjection I).toLinearMap.baseChange ℂ
@@ -209,7 +190,6 @@ theorem extendedProjection_idempotent (I : LieIdeal ℝ Compact) (u : CompactCom
   | add u v hu hv => simp only [map_add, hu, hv]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Transport uses the actual complex Lie equivalence, including its bracket law. -/
 def transportedProjection (I : LieIdeal ℝ Compact) : ComplexAdjointEnd where
   toLinearMap := lieEquivalence.toLinearMap.comp
     ((extendedProjection I).toLinearMap.comp lieEquivalence.symm.toLinearMap)
@@ -228,7 +208,6 @@ theorem transportedProjection_idempotent (I : LieIdeal ℝ Compact) (u : SplitCo
   rw [lieEquivalence.symm_apply_apply, extendedProjection_idempotent]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Faithful scalar extension brings the scalar idempotent dichotomy back to real ideals. -/
 theorem idealProjection_dichotomy (I : LieIdeal ℝ Compact) :
     (∀ x, idealProjection I x = 0) ∨ (∀ x, idealProjection I x = x) := by
   have hinj : Function.Injective (fun x : Compact => (1 : ℂ) ⊗ₜ[ℝ] x) := by
@@ -254,7 +233,6 @@ theorem idealProjection_dichotomy (I : LieIdeal ℝ Compact) :
     rw [lieEquivalence.symm_apply_apply] at hx
     exact hinj (lieEquivalence.injective hx)
 
-/-- Every actual compact real E8 ideal is zero or the entire algebra. -/
 theorem ideal_dichotomy (I : LieIdeal ℝ Compact) : I = ⊥ ∨ I = ⊤ := by
   rcases idealProjection_dichotomy I with h | h
   · left
@@ -270,14 +248,12 @@ theorem ideal_dichotomy (I : LieIdeal ℝ Compact) : I = ⊥ ∨ I = ⊤ := by
     change idealProjection I x ∈ I at hx
     rwa [h x] at hx
 
-/-- Simplicity is earned from the genuine compact bracket and ideal dichotomy. -/
 theorem isSimple : LieAlgebra.IsSimple ℝ Compact where
   eq_bot_or_eq_top := ideal_dichotomy
   non_abelian := by
     intro h
     exact compact_nonzero_bracket (baseIndex 0) (h.1 _ _)
 
-/-- Every nonzero actual compact element generates the full Lie ideal. -/
 theorem lieSpan_singleton (x : Compact) (hx : x ≠ 0) :
     LieSubmodule.lieSpan ℝ Compact ({x} : Set Compact) = ⊤ := by
   rcases ideal_dichotomy (LieSubmodule.lieSpan ℝ Compact ({x} : Set Compact)) with h | h
@@ -287,7 +263,6 @@ theorem lieSpan_singleton (x : Compact) (hx : x ≠ 0) :
     exact False.elim (hx hm)
   · exact h
 
-/-- An actual compact Cartan generator generates the entire compact ideal. -/
 theorem cartan_generator_ideal_control :
     LieSubmodule.lieSpan ℝ Compact
       ({compactCartanGenerator (baseIndex 0)} : Set Compact) = ⊤ :=
@@ -304,7 +279,6 @@ theorem zero_projection_control (x : Compact) : idealProjection ⊥ x = 0 := by
 theorem top_projection_control (x : Compact) : idealProjection ⊤ x = x :=
   ((ideal_complement ⊤).projection_eq_self_iff x).mpr (LieSubmodule.mem_top x)
 
-/-- Two genuine compact E8 factors have a proper nonzero ideal. -/
 theorem product_ideal_control :
     (LieHom.fst ℝ Compact Compact).ker ≠ ⊥ ∧
       (LieHom.fst ℝ Compact Compact).ker ≠ ⊤ := by
@@ -327,11 +301,6 @@ theorem product_not_simple : ¬ LieAlgebra.IsSimple ℝ (Compact × Compact) := 
   rcases LieAlgebra.IsSimple.eq_bot_or_eq_top (LieHom.fst ℝ Compact Compact).ker with h | h
   · exact product_ideal_control.1 h
   · exact product_ideal_control.2 h
-
-#check isSimple
-#check ideal_dichotomy
-#check cartan_generator_ideal_control
-#check product_not_simple
 
 assert_pure_kernel ComplexAdjointEnd
 assert_pure_kernel realPart
@@ -363,12 +332,4 @@ assert_pure_kernel product_ideal_control
 assert_pure_kernel product_not_simple
 assert_pure_kernel realEnd
 assert_pure_kernel imagEnd
-#print axioms complex_exists_scalar
-#print axioms complex_idempotent_dichotomy
-#print axioms idealProjection
-#print axioms ideal_dichotomy
-#print axioms isSimple
-#print axioms cartan_generator_ideal_control
-#print axioms nonabelian_control
-#print axioms product_not_simple
 end PhysProof.E8GeckCompactSimplicity

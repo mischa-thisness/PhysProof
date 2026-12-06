@@ -2,24 +2,13 @@ import PhysProof.Algebra.LieGroup.OctonionQuaternionFixerCenter
 import PhysProof.Algebra.LieGroup.OctonionQuaternionConjugacy
 import Mathlib.Topology.Algebra.OpenSubgroup
 
-/-!
-# Normal subgroups of the actual quaternion fixer
-
-A normal subgroup of the concrete quaternion fixer containing a noncentral
-element contains an explicit real-part neighborhood of identity. Products of
-two members of a quaternion conjugacy class supply that neighborhood. Openness
-is therefore a conclusion, and connectedness of the already constructed fixer
-forces the subgroup to be the whole fixer. No connectedness, closedness or
-openness of the subgroup is assumed. Full octonion-automorphism normal-subgroup
-assembly remains separate.
--/
+/-! Normal subgroups of the actual quaternion fixer — A normal subgroup of the concrete quaternion fixer containing a noncentral element contains an explicit real-part neighborhood. -/
 
 noncomputable section
 open scoped Quaternion Topology
 
 namespace PhysProof.Octonion
 
-/-- Quaternion multiplication agrees with the concrete fixer multiplication. -/
 theorem quaternionFixerEquiv_mul (q r s : UnitQuaternion)
     (hs : s.val = q.val * r.val) :
     quaternionFixerEquiv q * quaternionFixerEquiv r = quaternionFixerEquiv s := by
@@ -29,7 +18,6 @@ theorem quaternionFixerEquiv_mul (q r s : UnitQuaternion)
   intro x
   simp [equiv_mul_apply, hs, mul_assoc]
 
-/-- A genuine quaternion conjugator gives conjugation in the actual fixer. -/
 theorem quaternionFixerEquiv_conj (q u r : UnitQuaternion)
     (h : u.val * q.val * star u.val = r.val) :
     quaternionFixerEquiv u * quaternionFixerEquiv q * (quaternionFixerEquiv u)⁻¹ =
@@ -51,8 +39,6 @@ theorem quaternionFixerEquiv_conj (q u r : UnitQuaternion)
   · change u.val * (q.val * x.2) = r.val * (u.val * x.2)
     rw [← mul_assoc, hmul, mul_assoc]
 
-/-- Normal membership transfers between unit-quaternion parameters with equal
-real parts, using the explicitly constructed unit conjugator. -/
 theorem quaternionFixer_normal_mem_of_re_eq
     (M : Subgroup quaternionSubalgebraFixer) [M.Normal] (q r : UnitQuaternion)
     (hq : quaternionFixerEquiv q ∈ M) (hre : q.val.re = r.val.re) :
@@ -66,7 +52,6 @@ theorem unitQuaternion_re_sq_le_one (q : UnitQuaternion) : q.val.re ^ 2 ≤ 1 :=
   rw [Quaternion.normSq_def'] at h
   nlinarith [sq_nonneg q.val.imI, sq_nonneg q.val.imJ, sq_nonneg q.val.imK]
 
-/-- A noncentral fixer parameter has strictly positive imaginary norm. -/
 theorem quaternionFixer_noncentral_re_sq_lt_one (q : UnitQuaternion)
     (hq : quaternionFixerEquiv q ∉ Subgroup.center quaternionSubalgebraFixer) :
     q.val.re ^ 2 < 1 := by
@@ -97,8 +82,6 @@ theorem quaternionFixer_noncentral_re_sq_lt_one (q : UnitQuaternion)
     intro x
     simp [hval, gradingAut, gradingEquiv]
 
-/-- An explicit product of two unit quaternions with prescribed equal real
-part reaches every real part strictly above the threshold 2*a^2-1. -/
 theorem unitQuaternion_exists_product_re (a : ℝ) (ha : a ^ 2 < 1)
     (x : UnitQuaternion) (hx : 2 * a ^ 2 - 1 < x.val.re) :
     ∃ p r : UnitQuaternion, p.val.re = a ∧ r.val.re = a ∧
@@ -133,8 +116,6 @@ theorem unitQuaternion_exists_product_re (a : ℝ) (ha : a ^ 2 < 1)
   simp only [Quaternion.re_mul, v, w, realIQuaternion]
   nlinarith [htmul]
 
-/-- A normal fixer subgroup containing a noncentral parameter contains the
-entire explicit real-part region around identity. -/
 theorem quaternionFixer_normal_contains_re_region
     (M : Subgroup quaternionSubalgebraFixer) [M.Normal] (q : UnitQuaternion)
     (hq : quaternionFixerEquiv q ∈ M)
@@ -151,11 +132,8 @@ theorem quaternionFixer_normal_contains_re_region
     exact M.mul_mem hpM hrM
   exact quaternionFixer_normal_mem_of_re_eq M y x hy hprod
 
-/-- The real coordinate of the unique unit-quaternion fixer parameter. -/
 def quaternionFixerRealPart (g : quaternionSubalgebraFixer) : ℝ :=
   (quaternionFixerEquiv.symm g).val.re
-
-#check quaternionFixerRealPart
 
 theorem continuous_quaternionFixerRealPart : Continuous quaternionFixerRealPart :=
   Quaternion.continuous_re.comp
@@ -163,8 +141,6 @@ theorem continuous_quaternionFixerRealPart : Continuous quaternionFixerRealPart 
 
 @[simp] theorem quaternionFixerRealPart_one : quaternionFixerRealPart 1 = 1 := rfl
 
-/-- The real-part region is an actual identity neighborhood, and the normal
-subgroup contains it. Neither neighborhood containment nor openness is a premise. -/
 theorem quaternionFixer_normal_contains_neighborhood
     (M : Subgroup quaternionSubalgebraFixer) [M.Normal] (q : UnitQuaternion)
     (hq : quaternionFixerEquiv q ∈ M)
@@ -182,8 +158,6 @@ theorem quaternionFixer_normal_contains_neighborhood
       (quaternionFixerEquiv.symm g) hg
     simpa using h
 
-/-- An actual normal subgroup of the quaternion fixer containing a noncentral
-element is the whole fixer. Only the ambient fixer's earned connectedness is used. -/
 theorem quaternionFixer_normal_noncentral_eq_top
     (M : Subgroup quaternionSubalgebraFixer) [M.Normal]
     (hM : ∃ g, g ∈ M ∧ g ∉ Subgroup.center quaternionSubalgebraFixer) : M = ⊤ := by
@@ -201,11 +175,6 @@ theorem quaternionFixer_normal_noncentral_eq_top
   apply SetLike.coe_injective
   exact hall
 
-#check unitQuaternion_exists_product_re
-#check quaternionFixer_normal_contains_neighborhood
-#check quaternionFixer_normal_noncentral_eq_top
-
-/-- The actual I parameter witnesses noncentrality in the concrete fixer. -/
 theorem quaternionFixer_has_noncentral :
     ∃ g : quaternionSubalgebraFixer, g ∉ Subgroup.center quaternionSubalgebraFixer := by
   let q : UnitQuaternion :=
@@ -221,18 +190,15 @@ theorem quaternionFixer_has_noncentral :
       norm_num [q, realIQuaternion] at hh
   exact ⟨quaternionFixerEquiv q, hnc⟩
 
--- The complete normal-subgroup hypothesis has a concrete instance.
 example : ∃ g : quaternionSubalgebraFixer,
     g ∈ (⊤ : Subgroup quaternionSubalgebraFixer) ∧
       g ∉ Subgroup.center quaternionSubalgebraFixer := by
   obtain ⟨g, hg⟩ := quaternionFixer_has_noncentral
   exact ⟨g, Subgroup.mem_top _, hg⟩
 
--- The identity lies strictly inside the explicitly constructed region for real part zero.
 example : ∃ p r : UnitQuaternion, p.val.re = 0 ∧ r.val.re = 0 ∧ (p.val * r.val).re = 1 :=
   unitQuaternion_exists_product_re 0 (by norm_num) ⟨1, by simp⟩ (by norm_num)
 
--- Nonidentity alone does not suffice: the proper center contains grading.
 example : quaternionFixerGrading ∈ Subgroup.center quaternionSubalgebraFixer ∧
     quaternionFixerGrading ≠ 1 ∧ Subgroup.center quaternionSubalgebraFixer ≠ ⊤ := by
   refine ⟨quaternionFixerGrading_mem_center, quaternionFixerGrading_ne_one, ?_⟩
@@ -252,4 +218,3 @@ assert_pure_kernel PhysProof.Octonion.quaternionFixer_normal_contains_re_region
 assert_pure_kernel PhysProof.Octonion.quaternionFixer_normal_contains_neighborhood
 assert_pure_kernel PhysProof.Octonion.quaternionFixer_normal_noncentral_eq_top
 assert_pure_kernel PhysProof.Octonion.quaternionFixer_has_noncentral
-#print axioms PhysProof.Octonion.quaternionFixer_normal_noncentral_eq_top

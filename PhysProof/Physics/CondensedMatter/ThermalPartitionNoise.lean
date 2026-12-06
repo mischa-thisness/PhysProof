@@ -1,44 +1,7 @@
-/- @dashboard
-id: thermal_partition_noise
-label: Finite thermal and partition noise
-phase: 3
-difficulty: medium
-blocks:
-blockedBy:
-witness_level: declared
-desc: Constructs bidirectional transfer from independent occupation and transmission bits, deriving its signed mean and thermal-plus-partition variance. Finite independent channels are combined from an explicit product law.
-relevance: Explains why zero current and full transmission do not imply zero thermal noise. Carrier charge and the connection to stationary spectral density remain physical inputs.
-ref: Levitov, Lee and Lesovik (1996), section VI Eq. (49)
-url: https://doi.org/10.1063/1.531672
--/
-
 import PhysProof.Physics.CondensedMatter.PartitionNoise
 
-/-!
-# Finite bidirectional thermal transport
+/-! Finite bidirectional thermal transport — Three independent Boolean variables represent left/right occupations and a transmission decision. -/
 
-Three independent Boolean variables represent left/right occupations and a
-transmission decision. The signed transfer is `B * (L - R)`, left-to-right
-positive. Jointly occupied states transfer zero net charge. This is an
-effective finite counting law, not a derivation from fermionic scattering.
-
-Levitov, Lee and Lesovik, "Electron Counting Statistics and Coherent States of
-Electric Current", J. Math. Phys. 37, 4845–4866 (1996), doi:10.1063/1.531672,
-https://arxiv.org/html/cond-mat/9607137, section VI Eq. (49), gives these
-single-energy counting factors (with opposite sign convention). Its discrete
-product neglects switching effects; Eq. (51)'s continuum/long-time limit is a
-separate step. We prove only a finite independent-channel probability model.
-
-Occupation probabilities are parameters in [0,1], not a derived Fermi function.
-There is no density-of-states factor, zero-point noise, continuum integral, coth
-formula, interacting FQHE claim, or calibration of temperature/transmission/gain.
-Charge is an input, including when chosen fractional. `2 Var(Q)/duration` is a
-finite-window statistic; spectral-density identification needs an additional
-stationary time-process and detector model.
--/
-
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
 set_option linter.style.longLine false
 
 noncomputable section
@@ -46,7 +9,6 @@ open scoped BigOperators
 namespace PhysProof.Physics.CondensedMatter.ThermalPartitionNoise
 open PartitionNoise
 
-/-- Parameters for one finite opportunity to exchange a carrier. -/
 structure Channel where
   left : ℝ
   right : ℝ
@@ -58,10 +20,8 @@ structure Channel where
   transmission_nonneg : 0 ≤ transmission
   transmission_le_one : transmission ≤ 1
 
-/-- Left occupation, right occupation, and transmission decision. -/
 abbrev Microstate := Bool × Bool × Bool
 
-/-- Explicit normalized product law; microscopic independence is constructed. -/
 def Channel.law (c : Channel) : Ensemble Microstate where
   weight ω := bernoulliWeight c.left ω.1 * bernoulliWeight c.right ω.2.1 *
     bernoulliWeight c.transmission ω.2.2
@@ -71,11 +31,9 @@ def Channel.law (c : Channel) : Ensemble Microstate where
     ((bernoulli c.transmission c.transmission_nonneg c.transmission_le_one).nonneg ω.2.2)
   total := by simp [Fintype.sum_prod_type, bernoulliWeight]; ring
 
-/-- Net transfer in carrier units; both occupied or both empty give zero. -/
 def transfer (ω : Microstate) : ℝ :=
   indicator ω.2.2 * (indicator ω.1 - indicator ω.2.1)
 
-/-- Probability of each real-valued transfer outcome, defined by its fiber. -/
 def Channel.probability (c : Channel) (k : ℝ) : ℝ :=
   ∑ ω, if transfer ω = k then c.law.weight ω else 0
 
@@ -87,7 +45,6 @@ theorem transfer_support (ω : Microstate) :
 theorem Channel.probability_nonneg (c : Channel) (k : ℝ) : 0 ≤ c.probability k := by
   exact Finset.sum_nonneg (fun ω _ => by split_ifs <;> first | exact c.law.nonneg ω | positivity)
 
-/-- The three signed probabilities are derived by summing microscopic fibers. -/
 theorem Channel.transfer_probabilities (c : Channel) :
     c.probability 1 = c.transmission * c.left * (1 - c.right) ∧
     c.probability (-1) = c.transmission * c.right * (1 - c.left) ∧
@@ -113,7 +70,6 @@ theorem Channel.second_moment (c : Channel) :
   simp [Ensemble.mean, law, transfer, indicator, Fintype.sum_prod_type, bernoulliWeight]
   ring
 
-/-- Central variance decomposes into thermal and partition fluctuations. -/
 theorem Channel.variance_transfer (c : Channel) :
     c.law.variance transfer =
       c.transmission * (c.left * (1 - c.left) + c.right * (1 - c.right)) +
@@ -122,7 +78,6 @@ theorem Channel.variance_transfer (c : Channel) :
     Fintype.sum_prod_type, bernoulliWeight]
   ring
 
-/-- Product measure on finitely many finite ensembles, including zero weights. -/
 def independentProduct {ι Ω : Type*} [Fintype ι] [DecidableEq ι] [Fintype Ω]
     (μ : ι → Ensemble Ω) : Ensemble (ι → Ω) where
   weight ω := ∏ i, (μ i).weight (ω i)
@@ -171,8 +126,6 @@ theorem product_mean_pair {ι Ω : Type*} [Fintype ι] [DecidableEq ι] [Fintype
   simp_rw [hmean, Finset.prod_mul_distrib, Fintype.prod_ite_eq'] at h
   exact h
 
-/-- Finite independent sums add variances; independence follows from the
-constructed product distribution and is not an assumed noise identity. -/
 theorem product_variance_sum {ι Ω : Type*} [Fintype ι] [DecidableEq ι] [Fintype Ω]
     (μ : ι → Ensemble Ω) (f : ι → Ω → ℝ) :
     (independentProduct μ).variance (fun ω => ∑ i, f i (ω i)) =
@@ -203,8 +156,6 @@ theorem product_variance_sum {ι Ω : Type*} [Fintype ι] [DecidableEq ι] [Fint
   simp_rw [Ensemble.mean_sum, hcov]
   simp [Ensemble.variance, pow_two]
 
-/-- Independent finite energy/channel opportunities; no continuum weighting or
-temporal arrival rate is silently assigned. -/
 def channelsLaw {ι : Type*} [Fintype ι] [DecidableEq ι] (c : ι → Channel) : Ensemble (ι → Microstate) :=
   independentProduct (fun i => (c i).law)
 
@@ -245,7 +196,6 @@ theorem windowNoise_eq {ι : Type*} [Fintype ι] [DecidableEq ι] (c : ι → Ch
   rw [windowNoise, Ensemble.variance_mul, variance_total]
   ring
 
-/-- Equal half-filled reservoirs: current vanishes while thermal noise survives. -/
 def equilibrium (t : ℝ) (ht : 0 ≤ t) (ht1 : t ≤ 1) : Channel :=
   ⟨1/2, 1/2, t, by norm_num, by norm_num, by norm_num, by norm_num, ht, ht1⟩
 
@@ -261,7 +211,6 @@ theorem full_transmission_thermal_control :
     (equilibrium 1 (by norm_num) (by norm_num)).law.variance transfer = 1/2 := by
   exact equilibrium_control 1 (by norm_num) (by norm_num)
 
-/-- The zero-temperature directed occupation limit recovers Bernoulli partition noise. -/
 def directed (t : ℝ) (ht : 0 ≤ t) (ht1 : t ≤ 1) : Channel :=
   ⟨1, 0, t, by norm_num, by norm_num, by norm_num, by norm_num, ht, ht1⟩
 
@@ -271,8 +220,6 @@ theorem directed_control (t : ℝ) (ht : 0 ≤ t) (ht1 : t ≤ 1) :
   rw [Channel.mean_transfer, Channel.variance_transfer]
   simp [directed]
 
-/-- With perfectly correlated occupations L=R, both marginals are one-half
-but transfer is identically zero. Thus marginals do not imply thermal noise. -/
 theorem correlated_occupations_control :
     let μ := bernoulli (1/2) (by norm_num) (by norm_num)
     μ.mean indicator = 1/2 ∧
@@ -281,7 +228,6 @@ theorem correlated_occupations_control :
     μ.mean (fun b => indicator b * indicator b) ≠ (1/2 : ℝ)^2 := by
   norm_num [Ensemble.mean, Ensemble.variance, bernoulli, bernoulliWeight, transfer, indicator]
 
-/-- Two distinct independent channel types exercise the finite product model. -/
 def mixedChannels (i : Bool) : Channel :=
   if i then directed (1/2) (by norm_num) (by norm_num)
   else equilibrium 1 (by norm_num) (by norm_num)
@@ -292,8 +238,6 @@ theorem mixed_channels_control :
   rw [mean_total, variance_total]
   norm_num [mixedChannels, equilibrium, directed]
 
-/-- Reusing the same channel outcome twice preserves both channel marginals but
-doubles the variance relative to two independent copies. -/
 theorem correlated_channels_control :
     let c := equilibrium 1 (by norm_num) (by norm_num)
     c.law.variance (fun ω => 2 * transfer ω) = 2 ∧
@@ -302,8 +246,6 @@ theorem correlated_channels_control :
   rw [Ensemble.variance_mul, full_transmission_thermal_control.2, variance_total]
   norm_num [equilibrium]
 
-/-- Nondegenerate thermal toy: occupations 3/4 and 1/4, transmission 1/2.
-It is an assumed occupation model, not a fit to any historical apparatus. -/
 def biasedThermal : Channel :=
   ⟨3/4, 1/4, 1/2, by norm_num, by norm_num, by norm_num, by norm_num,
     by norm_num, by norm_num⟩
@@ -317,8 +259,6 @@ theorem biased_thermal_charge (q : ℝ) :
   norm_num [biasedThermalChannels, biasedThermal]
   constructor <;> ring
 
-/-- Applying a directed zero-temperature estimator to the independent thermal
-toy reports twice the supplied carrier charge. Its denominator is nonzero. -/
 theorem biased_thermal_estimator {q : ℝ} (hq : 0 < q) :
     PartitionNoise.inferredCharge (windowNoise biasedThermalChannels q 1)
       (current biasedThermalChannels q 1) (1/2) = 2*q := by
@@ -327,15 +267,12 @@ theorem biased_thermal_estimator {q : ℝ} (hq : 0 < q) :
   field_simp
   ring
 
-/-- Positive current and finite-window noise inhabit the estimator's domain. -/
 theorem biased_thermal_positive {q : ℝ} (hq : 0 < q) :
     0 < current biasedThermalChannels q 1 ∧
     0 < windowNoise biasedThermalChannels q 1 := by
   rw [(biased_thermal_charge q).1, (biased_thermal_charge q).2]
   constructor <;> positivity
 
-#check Channel.law
-#check channelsLaw
 example : Nonempty Channel := ⟨equilibrium (1/2) (by norm_num) (by norm_num)⟩
 assert_pure_kernel Channel.transfer_probabilities
 assert_pure_kernel Channel.probabilities_normalized

@@ -1,39 +1,8 @@
-/- @dashboard
-id: aharonov_bohm_visibility
-label: Path records and interference visibility
-domain: quantum_info
-phase: 10
-difficulty: medium
-blocks: aharonov_bohm_visibility_bridge
-blockedBy: aharonov_bohm_interference
-desc: Normalized record-valued path and splitter amplitudes derive partial fringe contrast, with orthogonal and complex-overlap controls.
-relevance: Connects explicit path-record amplitudes to observable interference while separating mathematical prediction from calibration.
-diffRationale: Inner-product interference, lossless normalization, attained contrast and populated readout controls.
-ref: Schwindt, Kwiat and Englert, Quantitative wave-particle duality and non-erasing quantum erasure (1999)
-url: https://arxiv.org/abs/quant-ph/9908072
--/
-/- PLAIN
-The overlap of the two path records controls the fringe. Partially distinguishable records reduce contrast; orthogonal records make the output flat. A complex overlap can move the bright and dark settings.
-confidence: 100
-breaks: Finite balanced pure-state model. No apparatus loss, density reconstruction or uncertainty calibration.
--/
 import PhysProof.Physics.Quantum.AharonovBohmInterference
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
-/-!
+/-! Path records and interference visibility — A normalized two-path state carries unit record vectors. -/
 
-A normalized two-path state carries unit record vectors. A balanced recombiner
-produces record-valued port amplitudes, whose squared norms give Born probabilities.
-The fringe cross term is derived from the record inner product. For nonnegative
-real overlap, the attained maximum/minimum contrast equals that overlap.
-
-This finite, lossless, balanced pure-state model supplies no continuum dynamics,
-which-way measurement optimization, detector calibration, or empirical uncertainty.
-The optical correspondence is audited separately in the owned META record.
--/
-
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
 set_option linter.style.longLine false
 
 namespace PhysProof.AharonovBohmVisibility
@@ -48,12 +17,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   rw [Complex.normSq_eq_norm_sq] at h
   nlinarith [norm_nonneg (phase α)]
 
-/-- The two orthogonal path coordinates retain the entire record state. -/
 noncomputable def pathState (a b : E) (α β : ℝ) : PiLp 2 (fun _ : Fin 2 => E) :=
   WithLp.toLp 2 ![(Real.sqrt 2)⁻¹ • (phase α • a),
     (Real.sqrt 2)⁻¹ • (phase β • b)]
 
-/-- A balanced lossless splitter's two record-valued output amplitudes. -/
 noncomputable def port (a b : E) (α β : ℝ) : E :=
   (1 / 2 : ℝ) • (phase α • a + phase β • b)
 
@@ -65,11 +32,6 @@ noncomputable def born (a b : E) (α β : ℝ) : ℝ := ‖port a b α β‖ ^ 2
 noncomputable def outputState (a b : E) (α β : ℝ) : PiLp 2 (fun _ : Fin 2 => E) :=
   WithLp.toLp 2 ![port a b α β, otherPort a b α β]
 
-#check pathState
-#check port
-#check born
-
-/-- The equal path populations normalize independently of record overlap. -/
 theorem pathState_normalized (a b : E) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
     (α β : ℝ) : ‖pathState a b α β‖ = 1 := by
   have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
@@ -83,7 +45,6 @@ theorem pathState_normalized (a b : E) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
     nlinarith
   nlinarith [norm_nonneg (pathState a b α β)]
 
-/-- The specified output is the balanced splitter applied to the input coordinates. -/
 theorem splitter_link (a b : E) (α β : ℝ) :
     (Real.sqrt 2)⁻¹ • (pathState a b α β 0 + pathState a b α β 1) = port a b α β ∧
     (Real.sqrt 2)⁻¹ • (pathState a b α β 0 - pathState a b α β 1) = otherPort a b α β := by
@@ -96,7 +57,6 @@ theorem splitter_link (a b : E) (α β : ℝ) :
     port, otherPort, smul_add, smul_sub, smul_smul, hs]
   exact ⟨trivial, trivial⟩
 
-/-- Derive the interference term from actual record-valued port amplitudes. -/
 theorem born_overlap (a b : E) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) (α β : ℝ) :
     born a b α β = (1 + (phase (β - α) * inner ℂ a b).re) / 2 := by
   rw [born, port, norm_smul, mul_pow, @norm_add_sq ℂ]
@@ -111,13 +71,11 @@ theorem born_overlap (a b : E) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) (α β : �
   rw [hc]
   ring
 
-/-- Record entanglement does not make a common path phase observable. -/
 theorem common_phase_invisible (a b : E) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
     (α β γ : ℝ) : born a b (α + γ) (β + γ) = born a b α β := by
   simp only [born_overlap a b ha hb]
   rw [show β + γ - (α + γ) = β - α by ring]
 
-/-- Complementary output ports conserve the entire normalized input probability. -/
 theorem ports_normalized (a b : E) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) (α β : ℝ) :
     born a b α β + ‖otherPort a b α β‖ ^ 2 = 1 := by
   unfold born port otherPort
@@ -139,12 +97,10 @@ theorem born_bounds (a b : E) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) (α β : ℝ
   have h := ports_normalized a b ha hb α β
   exact ⟨sq_nonneg _, by nlinarith [sq_nonneg ‖otherPort a b α β‖]⟩
 
-/-- Orthogonal records eliminate the cross term at every phase. -/
 theorem orthogonal_flat (a b : E) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
     (hab : inner ℂ a b = 0) (α β : ℝ) : born a b α β = 1 / 2 := by
   simp [born_overlap a b ha hb, hab]
 
-/-- A real overlap is a stated phase convention, not a claim about all records. -/
 theorem real_overlap_fringe (a b : E) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
     (r : ℝ) (hab : inner ℂ a b = (r : ℂ)) (α β : ℝ) :
     born a b α β = (1 + r * Real.cos (α - β)) / 2 := by
@@ -154,13 +110,11 @@ theorem real_overlap_fringe (a b : E) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
   rw [show β - α = -(α - β) by ring, Real.cos_neg]
   ring
 
-/-- Unit records force the real overlap into its physical range. -/
 theorem real_overlap_bound (a b : E) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
     (r : ℝ) (hab : inner ℂ a b = (r : ℂ)) : |r| ≤ 1 := by
   have h := norm_inner_le_norm (𝕜 := ℂ) a b
   simpa [hab, ha, hb] using h
 
-/-- These extrema are both global bounds and attained by actual output states. -/
 theorem attained_extrema (a b : E) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
     (r : ℝ) (hr : 0 ≤ r) (hab : inner ℂ a b = (r : ℂ)) :
     born a b 0 0 = (1 + r) / 2 ∧ born a b Real.pi 0 = (1 - r) / 2 ∧
@@ -172,8 +126,6 @@ theorem attained_extrema (a b : E) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
   constructor <;> nlinarith [mul_nonneg hr (sub_nonneg.mpr (Real.cos_le_one (α - β))),
     mul_nonneg hr (sub_nonneg.mpr (Real.neg_one_le_cos (α - β)))]
 
-/-- Fixed-setting contrast. These settings attain the extrema under the
-real nonnegative-overlap premises of `attained_extrema`. -/
 noncomputable def contrast (a b : E) : ℝ :=
   (born a b 0 0 - born a b Real.pi 0) / (born a b 0 0 + born a b Real.pi 0)
 
@@ -184,7 +136,6 @@ theorem contrast_eq_overlap (a b : E) (ha : ‖a‖ = 1) (hb : ‖b‖ = 1)
   field_simp
   ring
 
-/-- A concrete two-dimensional which-path record. -/
 noncomputable def referenceRecord : EuclideanSpace ℂ (Fin 2) :=
   WithLp.toLp 2 ![1, 0]
 
@@ -209,7 +160,6 @@ noncomputable def tiltedRecord (η : ℝ) : EuclideanSpace ℂ (Fin 2) :=
   simp [referenceRecord, tiltedRecord, PiLp.inner_apply, Fin.sum_univ_two,
     RCLike.inner_apply]
 
-/-- Inhabited intermediate contrast: neither identical nor orthogonal records. -/
 theorem intermediate_control :
     born referenceRecord (tiltedRecord (Real.pi / 3)) 0 0 = 3 / 4 ∧
     born referenceRecord (tiltedRecord (Real.pi / 3)) Real.pi 0 = 1 / 4 ∧
@@ -220,14 +170,11 @@ theorem intermediate_control :
     referenceRecord_norm (tiltedRecord_norm _) _ (records_overlap _)
   norm_num [h, hc, Real.cos_pi_div_three]
 
-/-- A populated falsifier for interference without record indistinguishability. -/
 theorem orthogonal_control (α β : ℝ) :
     born referenceRecord (tiltedRecord (Real.pi / 2)) α β = 1 / 2 := by
   apply orthogonal_flat _ _ referenceRecord_norm (tiltedRecord_norm _)
   simp
 
-/-- Complex overlap can shift a full fringe away from the chosen 0/π settings.
-Thus the fixed-setting contrast alone is not global visibility for arbitrary records. -/
 theorem complex_overlap_control :
     ‖(Complex.I • referenceRecord)‖ = 1 ∧
     born referenceRecord (Complex.I • referenceRecord) 0 0 = 1 / 2 ∧

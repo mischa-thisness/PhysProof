@@ -1,26 +1,12 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import Mathlib.Order.Interval.Set.LinearOrder
 import Mathlib.Data.Real.Basic
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Finite assembly of local interval transports
+/-! Finite assembly of local interval transports — An interval piece is a chart valid throughout a closed time window. -/
 
-An interval piece is a chart valid throughout a closed time window. The
-interface requires only local agreement on the *same* window, the split law
-within one chart, and the identity on a singleton. The main theorem derives
-agreement for arbitrary finite chains, even with unrelated subdivisions.
-The analytic instantiation proves these local laws by ODE uniqueness and
-smooth frame covariance; global chain agreement is not an input.
--/
-set_option autoImplicit false
 universe u v
 namespace PhysProof
 
-/-- Local interval maps and their elementary laws. Fibres may vary with time. -/
 structure IntervalTransportSystem (F : ℝ → Type u) where
   Piece : ℝ → ℝ → Type v
   ordered : ∀ {a b}, Piece a b → a ≤ b
@@ -34,7 +20,6 @@ structure IntervalTransportSystem (F : ℝ → Type u) where
 namespace IntervalTransportSystem
 variable {F : ℝ → Type u} (S : IntervalTransportSystem.{u, v} F)
 
-/-- A finite chronological itinerary of chart-contained windows. -/
 inductive Chain : ℝ → ℝ → Type (max u v) where
   | nil (a : ℝ) : Chain a a
   | cons {a c b : ℝ} (piece : S.Piece a c) (tail : Chain c b) : Chain a b
@@ -42,23 +27,18 @@ inductive Chain : ℝ → ℝ → Type (max u v) where
 namespace Chain
 variable {S} {a b c : ℝ}
 
-/-- Number of chart windows in the itinerary. -/
 def length : {a b : ℝ} → S.Chain a b → ℕ
   | _, _, .nil _ => 0
   | _, _, .cons _ q => q.length + 1
 
-/-- Compose the actual local maps in chronological order. -/
 def eval : {a b : ℝ} → S.Chain a b → F a → F b
   | _, _, .nil _, z => z
   | _, _, .cons p q, z => q.eval (S.map p z)
 
-/-- Every itinerary is nondecreasing in time. -/
 theorem ordered : {a b : ℝ} → (q : S.Chain a b) → a ≤ b
   | _, _, .nil _ => le_rfl
   | _, _, .cons p q => (S.ordered p).trans q.ordered
 
-/-- An itinerary confined to one time has no transport effect, including
-arbitrarily many repeated zero-length windows. -/
 theorem eval_refl_aux {a b : ℝ} (q : S.Chain a b) :
     ∀ (_ : a = b) (z : F a), HEq (q.eval z) z := by
   induction q with
@@ -73,9 +53,6 @@ theorem eval_refl_aux {a b : ℝ} (q : S.Chain a b) :
 theorem eval_refl {a : ℝ} (q : S.Chain a a) (z : F a) : q.eval z = z :=
   eq_of_heq (q.eval_refl_aux rfl z)
 
-/-- Any two finite chart itineraries with the same endpoints give the same map.
-At each step split whichever first window is longer. This consumes a window
-from one itinerary, so the induction decreases even at repeated endpoints. -/
 theorem eval_eq {a b : ℝ} (q r : S.Chain a b) (z : F a) : q.eval z = r.eval z := by
   cases q with
   | nil => exact (r.eval_refl z).symm
@@ -100,19 +77,16 @@ theorem eval_eq {a b : ℝ} (q r : S.Chain a b) (z : F a) : q.eval z = r.eval z 
 termination_by q.length + r.length
 decreasing_by all_goals simp_all [length]
 
-/-- Concatenate finite itineraries. -/
 def append : {a b c : ℝ} → S.Chain a b → S.Chain b c → S.Chain a c
   | _, _, _, .nil _, r => r
   | _, _, _, .cons p q, r => .cons p (q.append r)
 
-/-- Evaluation respects chronological concatenation. -/
 theorem eval_append (q : S.Chain a b) (r : S.Chain b c) (z : F a) :
     (q.append r).eval z = r.eval (q.eval z) := by
   induction q with
   | nil => rfl
   | cons p q ih => exact ih r (S.map p z)
 
-/-- A finite itinerary reaches every intermediate time. -/
 theorem exists_prefix {a b : ℝ} (q : S.Chain a b) :
     ∀ (t : ℝ), a ≤ t → t ≤ b → Nonempty (S.Chain a t) := by
   induction q with
@@ -128,7 +102,6 @@ theorem exists_prefix {a b : ℝ} (q : S.Chain a b) :
     · obtain ⟨r⟩ := ih t (le_of_not_ge htc) htb
       exact ⟨.cons p r⟩
 
-#check eval_eq
 assert_pure_kernel eval_eq
 assert_pure_kernel exists_prefix
 end Chain

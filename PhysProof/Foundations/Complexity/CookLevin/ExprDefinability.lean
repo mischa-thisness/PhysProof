@@ -5,7 +5,10 @@ Source: RankGraph/StackFinite.lean, lines 217–649.
 PhysProof changes: scoped extraction, namespaces, imports, local Mathlib names.
 See compiler-source-manifest.json and NOTICE.md.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.BoundedMachine
+
+/-! Cook–Levin Reduction: Expr Definability — Formalizes `rename`, `eval_rename`, `select`, `bool_true`. -/
 
 namespace PhysProof.CookLevin
 
@@ -188,7 +191,6 @@ theorem table (hf : Def f) (N : Nat) (t : Fin N → Nat) :
 end Def
 end BoundedExpr
 
-
 namespace BoundedExpr
 open scoped BigOperators
 namespace Def
@@ -240,7 +242,6 @@ theorem max (hf : Def f) (hg : Def g) : Def (fun x a => max (f x a) (g x a)) := 
 
 end Def
 end BoundedExpr
-
 
 noncomputable section
 open scoped Classical BigOperators
@@ -350,7 +351,6 @@ end FDef
 end BoundedExpr
 
 end
-
 
 noncomputable section
 open scoped Classical BigOperators

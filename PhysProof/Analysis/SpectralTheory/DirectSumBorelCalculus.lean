@@ -1,19 +1,8 @@
-/-
-Copyright (c) 2026 PhysProof Contributors.
-Released under CC0 1.0 Universal as described in LICENSE.
--/
 import PhysProof.Analysis.SpectralTheory.DirectSumBorelPVM
 import PhysProof.Analysis.UnboundedOperator.StonesTheorem
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 
-/-!
-# Spectral functional calculus on Hilbert direct sums
-
-The scalar measure of a direct-sum state is the sum of its sector measures.
-Bochner integration over that measure sum and diagonal polarization identify
-the full bounded Borel calculus with the actual coordinatewise sector operator.
-In particular its Stone exponential is precisely the sector time evolution.
--/
+/-! Spectral functional calculus on Hilbert direct sums — The scalar measure of a direct-sum state is the sum of its sector measures. -/
 
 noncomputable section
 open MeasureTheory
@@ -25,7 +14,6 @@ open DirectSumBorelPVM BorelPVM
 variable {ι : Type*} {H : ι → Type*} [∀ i, NormedAddCommGroup (H i)]
   [∀ i, InnerProductSpace ℂ (H i)] [∀ i, CompleteSpace (H i)]
 
-/-- Uniformly bounded coordinate operators act on the full Hilbert sum. -/
 def familyLinear (T : ∀ i, H i →L[ℂ] H i) (C : ℝ) (hC : 0 ≤ C)
     (hT : ∀ i x, ‖T i x‖ ≤ C * ‖x‖) : lp H 2 →ₗ[ℂ] lp H 2 where
   toFun x := ⟨fun i => T i (x i),
@@ -35,7 +23,6 @@ def familyLinear (T : ∀ i, H i →L[ℂ] H i) (C : ℝ) (hC : 0 ≤ C)
   map_add' x y := by ext i; exact map_add (T i) _ _
   map_smul' c x := by ext i; exact map_smul (T i) _ _
 
-/-- The coordinatewise operator has the same uniform bound on the complete sum. -/
 def familyOp (T : ∀ i, H i →L[ℂ] H i) (C : ℝ) (hC : 0 ≤ C)
     (hT : ∀ i x, ‖T i x‖ ≤ C * ‖x‖) : lp H 2 →L[ℂ] lp H 2 :=
   (familyLinear T C hC hT).mkContinuous C (fun x => by
@@ -53,21 +40,18 @@ omit [∀ i, CompleteSpace (H i)] in
     (hT : ∀ i x, ‖T i x‖ ≤ C * ‖x‖) (x : lp H 2) (i : ι) :
     familyOp T C hC hT x i = T i (x i) := rfl
 
-/-- Equality of finite scalar measures, with no countability restriction on sectors. -/
 theorem scalar_marginal_eq_sum (E : ∀ i, BorelPVM4 (H i)) (μ : Fin 4) (x : lp H 2) :
     scalarPVMMeasureB ((directSum E).marginalPVMB μ) x =
       Measure.sum (fun i => scalarPVMMeasureB ((E i).marginalPVMB μ) (x i)) := by
   ext S hS
   rw [Measure.sum_apply _ hS, scalar_marginal_apply E μ S hS x]
 
-/-- The explicit operator obtained by applying the bounded calculus in each sector. -/
 def sectorCalculus (E : ∀ i, BorelPVM4 (H i)) (μ : Fin 4) (f : ℝ → ℂ)
     {C : ℝ} (hf : Measurable f) (hb : ∀ t, ‖f t‖ ≤ C) : lp H 2 →L[ℂ] lp H 2 :=
   familyOp (fun i => offDiagOpB ((E i).marginalPVMB μ) f hf hb) C
     ((norm_nonneg (f 0)).trans (hb 0))
     (fun i x => norm_offDiagOpB_apply_le_sharp ((E i).marginalPVMB μ) f hf hb x)
 
-/-- Every diagonal matrix element is the integral against the full scalar measure. -/
 theorem inner_sectorCalculus_self (E : ∀ i, BorelPVM4 (H i)) (μ : Fin 4)
     (f : ℝ → ℂ) {C : ℝ} (hf : Measurable f) (hb : ∀ t, ‖f t‖ ≤ C) (x : lp H 2) :
     @inner ℂ (lp H 2) _ x (sectorCalculus E μ f hf hb x) =
@@ -80,7 +64,6 @@ theorem inner_sectorCalculus_self (E : ∀ i, BorelPVM4 (H i)) (μ : Fin 4)
   intro i
   exact inner_offDiagOpB_self ((E i).marginalPVMB μ) f hf hb (x i)
 
-/-- The existing Borel calculus agrees with the explicit sectorwise operator. -/
 theorem sectorCalculus_eq (E : ∀ i, BorelPVM4 (H i)) (μ : Fin 4)
     (f : ℝ → ℂ) {C : ℝ} (hf : Measurable f) (hb : ∀ t, ‖f t‖ ≤ C) :
     sectorCalculus E μ f hf hb =
@@ -88,7 +71,6 @@ theorem sectorCalculus_eq (E : ∀ i, BorelPVM4 (H i)) (μ : Fin 4)
   eq_offDiagOpB_of_inner _ f hf hb _
     (inner_eq_offDiagIntegralB_of_diag _ f _ (inner_sectorCalculus_self E μ f hf hb))
 
-/-- Arbitrary bounded Borel functions of a marginal act exactly coordinatewise. -/
 theorem offDiagOpB_apply (E : ∀ i, BorelPVM4 (H i)) (μ : Fin 4)
     (f : ℝ → ℂ) {C : ℝ} (hf : Measurable f) (hb : ∀ t, ‖f t‖ ≤ C)
     (x : lp H 2) (i : ι) :
@@ -97,14 +79,12 @@ theorem offDiagOpB_apply (E : ∀ i, BorelPVM4 (H i)) (μ : Fin 4)
   rw [← sectorCalculus_eq]
   rfl
 
-/-- The Stone exponential of the complete sum is the exact sector evolution. -/
 theorem expOp_apply (E : ∀ i, BorelPVM4 (H i)) (μ : Fin 4)
     (t : ℝ) (x : lp H 2) (i : ι) :
     (((directSum E).marginalPVMB μ).expOp t) x i =
       (((E i).marginalPVMB μ).expOp t) (x i) :=
   offDiagOpB_apply E μ _ _ _ x i
 
-/-- A one-sector state evolves by that sector's exact dynamics at every time. -/
 theorem expOp_single [DecidableEq ι] (E : ∀ i, BorelPVM4 (H i)) (μ : Fin 4)
     (t : ℝ) (i : ι) (x : H i) :
     (((directSum E).marginalPVMB μ).expOp t) (lp.single 2 i x) =
@@ -115,14 +95,11 @@ theorem expOp_single [DecidableEq ι] (E : ∀ i, BorelPVM4 (H i)) (μ : Fin 4)
     simp only [expOp_apply, lp.single_apply_self]
   · simp only [expOp_apply, lp.single_apply_ne _ _ _ hji, map_zero]
 
-/-- At zero time a concrete one-sector state is retained unchanged. -/
 example [DecidableEq ι] (E : ∀ i, BorelPVM4 (H i)) (μ : Fin 4) (i : ι) (x : H i) :
     (((directSum E).marginalPVMB μ).expOp 0) (lp.single 2 i x) = lp.single 2 i x := by
   rw [BorelPVM.expOp_zero]
   rfl
 
-#check @sectorCalculus_eq
-#check @expOp_apply
 assert_pure_kernel familyOp
 assert_pure_kernel scalar_marginal_eq_sum
 assert_pure_kernel inner_sectorCalculus_self

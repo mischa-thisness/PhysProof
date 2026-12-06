@@ -1,14 +1,7 @@
 import PhysProof.Foundations.Complexity.CookLevin.PortChecks
 
-/-!
-# Explicit CNF expansion of fixed-width local constraints
+/-! Explicit CNF expansion of fixed-width local constraints — Each rejected local bit pattern contributes a clause forbidding that pattern. -/
 
-Each rejected local bit pattern contributes a clause forbidding that pattern.
-Enumeration is explicit and false-first. Repeated variable queries and zero
-slots are allowed. This is a data-level construction with a size bound, not a
-polynomial-time TM2 serializer. The exponential factor is in the slot width;
-it is a constant only when the verifier and local width are fixed.
--/
 namespace PhysProof.CookLevin.CNFExpansion
 
 abbrev Literal (I : Type) := I × Bool
@@ -167,14 +160,12 @@ example : ¬ Formula.Satisfiable (compile repeatedQuery) := by
   have h := ha 0
   simp [repeatedQuery, Function.comp_def] at h
 
-/-- An impossible zero-slot constraint produces the empty, false clause. -/
 def zeroSlotReject : LocalCSP Bool Unit (Fin 1) (Fin 0) where
   query _ := Fin.elim0
   accepts _ _ := false
 
 example : compile zeroSlotReject = [[]] := by decide
 
-#check satisfiable_iff
 assert_pure_kernel satisfiable_iff
 assert_pure_kernel clauses_length_le
 assert_pure_kernel literalCount_le

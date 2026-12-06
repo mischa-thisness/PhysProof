@@ -1,16 +1,8 @@
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerConcentration
 import Mathlib.Analysis.SpecialFunctions.Exp
 
-/-!
-# Consistency with a genuinely Poisson sample size
+/-! Consistency with a genuinely Poisson sample size — The actual random-size ordering fraction concentrates as intensity grows. -/
 
-The actual random-size ordering fraction concentrates as intensity grows.
-Finite Poisson lower tails control small samples; the earned fixed-size
-Chebyshev bound controls the remaining sizes. This is a varying-law probability
-limit, without an assumed almost-sure coupling across intensities.
--/
-
-set_option autoImplicit false
 noncomputable section
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped BigOperators ENNReal NNReal Topology
@@ -19,7 +11,6 @@ open MyrheimMeyerTwoDimensional (Event)
 open MyrheimMeyerDiamondTransport (Diamond)
 open MyrheimMeyerPoisson MyrheimMeyerConcentration
 
-/-- Every finite Poisson lower tail is an actual finite sum of atom probabilities. -/
 theorem lower_tail_formula (r : ℝ≥0) (K : ℕ) :
     (poissonMeasure r).real {n | n < K} =
       ∑ k ∈ Finset.range K, Real.exp (-(r:ℝ))*(r:ℝ)^k/(k.factorial:ℝ) := by
@@ -27,7 +18,6 @@ theorem lower_tail_formula (r : ℝ≥0) (K : ℕ) :
   rw [he,← sum_measureReal_singleton]
   simp only [poissonMeasure_real_singleton]
 
-/-- Small sample sizes disappear in probability as the actual intensity grows. -/
 theorem lower_tail_tendsto_zero (K : ℕ) :
     Tendsto (fun r : ℝ≥0 => (poissonMeasure r).real {n | n < K}) atTop (𝓝 0) := by
   simp_rw [lower_tail_formula]
@@ -40,7 +30,6 @@ theorem lower_tail_tendsto_zero (K : ℕ) :
     simpa only [Function.comp_def,mul_comm,zero_div] using! h
   simpa only [Finset.sum_const_zero] using tendsto_finsetSum _ h
 
-/-- Deviation observable on the genuine Poisson-size/placement product space. -/
 def deviationEvent (ε : ℝ) : Set (ℕ × (ℕ → Event)) :=
   {ω | ε ≤ |fraction ω-1/2|}
 
@@ -48,7 +37,6 @@ theorem measurable_deviationEvent (ε : ℝ) : MeasurableSet (deviationEvent ε)
   apply measurableSet_le measurable_const
   simpa only [Real.norm_eq_abs] using (measurable_fraction.sub_const (1/2)).norm
 
-/-- The actual prefix deviation probability at a fixed size. -/
 def sliceProbability (D : Diamond) (ε : ℝ) (n : ℕ) : ℝ :=
   (Pregeometry.PoissonSpatial.placementLaw D.law).real
     {ω | ε ≤ |prefixFraction n ω-1/2|}
@@ -64,7 +52,6 @@ theorem sliceProbability_integrable (D : Diamond) (ε : ℝ) (r : ℝ≥0) :
     rw [Real.norm_eq_abs,abs_of_nonneg (sliceProbability_bounds D ε n).1]
     exact (sliceProbability_bounds D ε n).2
 
-/-- Fubini uses the actual independent Poisson size and iid positions. -/
 theorem deviation_probability_mixture (D : Diamond) (r : ℝ≥0) (ε : ℝ) :
     (poissonLaw D r).real (deviationEvent ε) =
       ∫ n, sliceProbability D ε n ∂poissonMeasure r := by
@@ -85,7 +72,6 @@ theorem deviation_probability_mixture (D : Diamond) (r : ℝ≥0) (ε : ℝ) :
   simpa only [smul_eq_mul,mul_one] using!
     integral_indicator_const (μ := Pregeometry.PoissonSpatial.placementLaw D.law) (1:ℝ) hs
 
-/-- A cutoff separates the rare small samples from the concentrated large samples. -/
 theorem deviation_probability_cutoff (D : Diamond) (r : ℝ≥0) (ε : ℝ) (hε : 0 < ε)
     (K : ℕ) (hK : 2 ≤ K) :
     (poissonLaw D r).real (deviationEvent ε) ≤
@@ -117,7 +103,6 @@ theorem deviation_probability_cutoff (D : Diamond) (r : ℝ≥0) (ε : ℝ) (hε
         integral_indicator_const (1:ℝ) hm,integral_const]
       simp
 
-/-- Actual Poisson-size ordering fractions concentrate at one half as intensity grows. -/
 theorem deviation_probability_tendsto (D : Diamond) (ε : ℝ) (hε : 0 < ε) :
     Tendsto (fun r : ℝ≥0 => (poissonLaw D r).real (deviationEvent ε)) atTop (𝓝 0) := by
   apply tendsto_order.2
@@ -135,7 +120,6 @@ theorem deviation_probability_tendsto (D : Diamond) (ε : ℝ) (hε : 0 < ε) :
     have hbound := deviation_probability_cutoff D r ε hε K hK
     linarith
 
-/-- The actual geometric intensity diverges with density in every nondegenerate diamond. -/
 theorem intensity_tendsto (D : Diamond) : Tendsto (intensity D) atTop atTop := by
   apply NNReal.tendsto_coe_atTop.mp
   have hv : 0 < ((volume D.region).toNNReal:ℝ) :=
@@ -144,13 +128,11 @@ theorem intensity_tendsto (D : Diamond) : Tendsto (intensity D) atTop atTop := b
     (tendsto_id : Tendsto (id : ℝ≥0 → ℝ≥0) atTop atTop)).const_mul_atTop hv
   simpa only [intensity,NNReal.coe_mul,mul_comm] using! h
 
-/-- Density consistency concerns the same finite-volume geometric Poisson construction. -/
 theorem density_deviation_probability_tendsto (D : Diamond) (ε : ℝ) (hε : 0 < ε) :
     Tendsto (fun density : ℝ≥0 =>
       (poissonLaw D (intensity D density)).real (deviationEvent ε)) atTop (𝓝 0) :=
   (deviation_probability_tendsto D ε hε).comp (intensity_tendsto D)
 
-/-- The exact empty/singleton correction vanishes in the mean as well. -/
 theorem mean_fraction_tendsto (D : Diamond) :
     Tendsto (fun r : ℝ≥0 => ∫ ω, fraction ω ∂poissonLaw D r) atTop (𝓝 (1/2:ℝ)) := by
   have hco : Tendsto (fun r : ℝ≥0 => (r:ℝ)) atTop atTop :=
@@ -165,7 +147,6 @@ theorem mean_fraction_tendsto (D : Diamond) :
     rw [expected_fraction]
     ring
 
-/-- The density limit is also stated directly for the normalized geometric-volume construction. -/
 theorem finiteVolume_deviation_probability_tendsto (D : Diamond) (ε : ℝ) (hε : 0 < ε) :
     Tendsto (fun density : ℝ≥0 =>
       (Pregeometry.PoissonSpatial.finiteVolumeLaw density
@@ -173,7 +154,6 @@ theorem finiteVolume_deviation_probability_tendsto (D : Diamond) (ε : ℝ) (hε
   simp_rw [← poissonLaw_eq_finiteVolume D]
   exact density_deviation_probability_tendsto D ε hε
 
-/-- Empty samples give a strictly positive deviation probability at every finite intensity. -/
 theorem empty_sample_deviation_bound (D : Diamond) (r : ℝ≥0) :
     Real.exp (-(r:ℝ)) ≤ (poissonLaw D r).real (deviationEvent (1/4)) := by
   have hs : ({0} ×ˢ (univ : Set (ℕ → Event))) ⊆ deviationEvent (1/4) := by
@@ -191,14 +171,12 @@ theorem empty_sample_deviation_bound (D : Diamond) (r : ℝ≥0) :
       norm_num
     _ ≤ _ := measureReal_mono hs
 
-/-- Asymptotic concentration does not give exact finite-intensity observations or means. -/
 theorem finite_intensity_control (D : Diamond) (r : ℝ≥0) :
     0 < (poissonLaw D r).real (deviationEvent (1/4)) ∧
       (∫ ω, fraction ω ∂poissonLaw D r) < 1/2 :=
   ⟨(Real.exp_pos _).trans_le (empty_sample_deviation_bound D r),
     unconditional_fraction_lt_half D r⟩
 
-/-- At zero intensity the deviation event has probability one and the mean is zero. -/
 theorem zero_intensity_control (D : Diamond) :
     (poissonLaw D 0).real (deviationEvent (1/4)) = 1 ∧
       (∫ ω, fraction ω ∂poissonLaw D 0) = 0 := by
@@ -208,7 +186,6 @@ theorem zero_intensity_control (D : Diamond) :
   · rw [expected_fraction]
     norm_num
 
-/-- The actual mean also converges as geometric sampling density increases. -/
 theorem density_mean_fraction_tendsto (D : Diamond) :
     Tendsto (fun density : ℝ≥0 => ∫ ω, fraction ω ∂poissonLaw D (intensity D density))
       atTop (𝓝 (1 / 2 : ℝ)) :=
@@ -223,8 +200,6 @@ example (D : Diamond) :
       atTop (𝓝 0) :=
   finiteVolume_deviation_probability_tendsto D (1/4) (by norm_num)
 
-#check deviation_probability_tendsto
-#check finiteVolume_deviation_probability_tendsto
 assert_pure_kernel lower_tail_formula
 assert_pure_kernel lower_tail_tendsto_zero
 assert_pure_kernel deviationEvent
@@ -243,13 +218,4 @@ assert_pure_kernel empty_sample_deviation_bound
 assert_pure_kernel finite_intensity_control
 assert_pure_kernel zero_intensity_control
 assert_pure_kernel density_mean_fraction_tendsto
-#print axioms lower_tail_tendsto_zero
-#print axioms deviation_probability_mixture
-#print axioms deviation_probability_cutoff
-#print axioms deviation_probability_tendsto
-#print axioms finiteVolume_deviation_probability_tendsto
-#print axioms mean_fraction_tendsto
-#print axioms empty_sample_deviation_bound
-#print axioms finite_intensity_control
-#print axioms zero_intensity_control
 end PhysProof.MyrheimMeyerPoissonConsistency

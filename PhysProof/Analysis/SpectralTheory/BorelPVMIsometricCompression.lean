@@ -1,22 +1,10 @@
-/-
-Copyright (c) 2026 PhysProof Contributors.
-Released under CC0 1.0 Universal as described in the file LICENSE.
--/
 import PhysProof.Analysis.SpectralTheory.BorelSpectralMeasure
 import PhysProof.Analysis.UnboundedOperator.StonesTheorem
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Isometric compression of a joint Borel PVM
-
-An isometric embedding whose range is invariant under the ambient joint Borel
-projections pulls that PVM back to the completed source Hilbert space. The
-coordinate scalar measures and bounded measurable calculus intertwine exactly.
-The range-invariance premise is explicit; this file does not establish it for
-any Fock realization or assume a spectral-condition conclusion.
--/
+/-! Isometric compression of a joint Borel PVM — An isometric embedding whose range is invariant under the ambient joint Borel projections pulls that PVM back to the completed source. -/
 
 noncomputable section
 namespace PhysProof.BorelPVMIsometricCompression
@@ -28,11 +16,9 @@ private theorem adjoint_apply (J : H →ₗᵢ[ℂ] K) (x : H) :
     J.toContinuousLinearMap.adjoint (J x) = x := by
   exact congrArg (fun A : H →L[ℂ] H => A x) (LinearIsometry.adjoint_comp_self J)
 
-/-- The bounded compression, prior to imposing invariance. -/
 def compressCLM (J : H →ₗᵢ[ℂ] K) (A : K →L[ℂ] K) : H →L[ℂ] H :=
   J.toContinuousLinearMap.adjoint.comp (A.comp J.toContinuousLinearMap)
 
-/-- Invariance is exactly what makes compression intertwine the ambient operator. -/
 theorem map_compress (J : H →ₗᵢ[ℂ] K) (A : K →L[ℂ] K)
     (hA : ∀ x, A (J x) ∈ Set.range J) (x : H) :
     J (compressCLM J A x) = A (J x) := by
@@ -40,7 +26,6 @@ theorem map_compress (J : H →ₗᵢ[ℂ] K) (A : K →L[ℂ] K)
   change J (J.toContinuousLinearMap.adjoint (A (J x))) = A (J x)
   rw [← hy, adjoint_apply]
 
-/-- A projection restricts to a genuinely invariant isometric range. -/
 def compressProjection (J : H →ₗᵢ[ℂ] K) (P : OrthogonalProjection K)
     (hP : ∀ x, P.toClm (J x) ∈ Set.range J) : OrthogonalProjection H where
   toClm := compressCLM J P.toClm
@@ -62,7 +47,6 @@ private theorem projection_ext {P Q : OrthogonalProjection H}
   cases Q
   simpa only [OrthogonalProjection.mk.injEq] using h
 
-/-- The joint Borel PVM pulled back to an invariant completed Hilbert space. -/
 def compress (E : BorelPVM4 K) (J : H →ₗᵢ[ℂ] K)
     (hE : ∀ S hS x, (E.proj S hS).toClm (J x) ∈ Set.range J) : BorelPVM4 H where
   proj S hS := compressProjection J (E.proj S hS) (hE S hS)
@@ -93,14 +77,12 @@ def compress (E : BorelPVM4 K) (J : H →ₗᵢ[ℂ] K)
     simp only [compressProjection, compressCLM, ContinuousLinearMap.comp_apply]
     convert h using 1 <;> rfl
 
-/-- Exact operator intertwining on every measurable set. -/
 theorem compress_intertwine (E : BorelPVM4 K) (J : H →ₗᵢ[ℂ] K)
     (hE : ∀ S hS x, (E.proj S hS).toClm (J x) ∈ Set.range J)
     (S : Set (Fin 4 → ℝ)) (hS : MeasurableSet S) (x : H) :
     J (((compress E J hE).proj S hS).toClm x) = (E.proj S hS).toClm (J x) :=
   map_compress J _ (hE S hS) x
 
-/-- Ambient support bounds survive compression. -/
 theorem compress_proj_eq_zero (E : BorelPVM4 K) (J : H →ₗᵢ[ℂ] K)
     (hE : ∀ S hS x, (E.proj S hS).toClm (J x) ∈ Set.range J)
     (S : Set (Fin 4 → ℝ)) (hS : MeasurableSet S)
@@ -112,8 +94,6 @@ theorem compress_proj_eq_zero (E : BorelPVM4 K) (J : H →ₗᵢ[ℂ] K)
   rw [hzero]
   simp [OrthogonalProjection.zero]
 
-/-- Each coordinate scalar measure is exactly the ambient scalar measure of the
-    isometrically embedded vector. -/
 theorem scalarMeasure_marginal (E : BorelPVM4 K) (J : H →ₗᵢ[ℂ] K)
     (hE : ∀ S hS x, (E.proj S hS).toClm (J x) ∈ Set.range J)
     (μ : Fin 4) (x : H) :
@@ -130,7 +110,6 @@ theorem scalarMeasure_marginal (E : BorelPVM4 K) (J : H →ₗᵢ[ℂ] K)
       ((fun p : Fin 4 → ℝ => p μ) ⁻¹' S) (hS.preimage (measurable_pi_apply μ)) x)
   rw [hn]
 
-/-- The bounded measurable calculus commutes with the genuine isometric compression. -/
 theorem compress_offDiagOpB_marginal (E : BorelPVM4 K) (J : H →ₗᵢ[ℂ] K)
     (hE : ∀ S hS x, (E.proj S hS).toClm (J x) ∈ Set.range J)
     (μ : Fin 4) (f : ℝ → ℂ) (hf : Measurable f) {C : ℝ} (hb : ∀ t, ‖f t‖ ≤ C) :
@@ -148,8 +127,6 @@ theorem compress_offDiagOpB_marginal (E : BorelPVM4 K) (J : H →ₗᵢ[ℂ] K)
 assert_pure_kernel scalarMeasure_marginal
 assert_pure_kernel compress_offDiagOpB_marginal
 
-/-- The complete bounded calculus genuinely intertwines, beyond its adjoint
-    compression. Scalar spectral norms rule out a perpendicular residual. -/
 theorem map_offDiagOpB_marginal (E : BorelPVM4 K) (J : H →ₗᵢ[ℂ] K)
     (hE : ∀ S hS x, (E.proj S hS).toClm (J x) ∈ Set.range J)
     (μ : Fin 4) (f : ℝ → ℂ) (hf : Measurable f) {C : ℝ} (hb : ∀ t, ‖f t‖ ≤ C)
@@ -183,7 +160,6 @@ assert_pure_kernel compress
 assert_pure_kernel compress_intertwine
 assert_pure_kernel compress_proj_eq_zero
 
-/-- Coordinate spectral evolutions inherit the same exact intertwining. -/
 theorem map_expOp_marginal (E : BorelPVM4 K) (J : H →ₗᵢ[ℂ] K)
     (hE : ∀ S hS x, (E.proj S hS).toClm (J x) ∈ Set.range J)
     (μ : Fin 4) (t : ℝ) (x : H) :
@@ -198,7 +174,6 @@ namespace Controls
 
 abbrev Two := EuclideanSpace ℂ (Fin 2)
 
-/-- A genuinely proper isometric embedding, not a disguised unitary equivalence. -/
 def axisEmbedding : ℂ →ₗᵢ[ℂ] Two where
   toFun z := PiLp.single 2 0 z
   map_add' x y := PiLp.single_add 2 0
@@ -243,7 +218,6 @@ private def diagonalVector : Two := WithLp.toLp 2 ![(1 : ℂ), 1]
 private theorem diagonalVector_norm_sq : ‖diagonalVector‖ ^ 2 = 2 := by
   norm_num [diagonalVector, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
 
-/-- An actual projection whose range is oblique to the chosen embedded axis. -/
 def diagonalProjection : OrthogonalProjection Two where
   toClm := (ℂ ∙ diagonalVector).starProjection
   idempotent := by
@@ -260,7 +234,6 @@ theorem diagonal_compression (z : ℂ) :
   rw [Submodule.starProjection_singleton, diagonalVector_norm_sq, adjoint_axisEmbedding]
   simp [diagonalVector, PiLp.inner_apply, axisEmbedding]
 
-/-- Dropping range invariance really can destroy projection idempotence. -/
 theorem noninvariant_compression_not_idempotent :
     (compressCLM axisEmbedding diagonalProjection.toClm).comp
       (compressCLM axisEmbedding diagonalProjection.toClm) ≠
@@ -272,13 +245,9 @@ theorem noninvariant_compression_not_idempotent :
 
 end Controls
 
-#check @compress
-#check @map_offDiagOpB_marginal
-#check @map_expOp_marginal
 assert_pure_kernel Controls.axisEmbedding_not_surjective
 assert_pure_kernel Controls.compressed_keeps_one
 assert_pure_kernel Controls.diagonal_compression
 assert_pure_kernel Controls.noninvariant_compression_not_idempotent
-#print axioms map_offDiagOpB_marginal
 
 end PhysProof.BorelPVMIsometricCompression

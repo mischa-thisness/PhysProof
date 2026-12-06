@@ -108,6 +108,4 @@ theorem eq_zero_of_exp_moments {h : E3 → ℝ} (hc : Continuous h) {R : ℝ}
     simpa using hx
   exact Measure.eqOn_open_of_ae_eq hae2 Metric.isOpen_ball hc.continuousOn continuousOn_const
 
-#print axioms eq_zero_of_exp_moments
-
 end PhysProof.TubeDensity

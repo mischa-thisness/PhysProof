@@ -5,14 +5,15 @@ lean/OAI/Analysis/ModularRecovery/CanonicalTomita.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.CanonicalCalculus
 import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 
-namespace PhysProof.ModularTheory
-
 /-! Canonical square roots, the Tomita graph, and standard modular data. -/
+
+namespace PhysProof.ModularTheory
 
 universe u
 

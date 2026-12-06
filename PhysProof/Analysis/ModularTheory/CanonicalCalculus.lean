@@ -5,14 +5,15 @@ lean/OAI/Analysis/ModularRecovery/CanonicalCalculus.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.CanonicalPolar
 import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
 import Mathlib.Topology.UniformSpace.Uniformizable
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 
-namespace PhysProof.ModularTheory
-
 /-! Interval functional calculus, logarithmic pullback, and nondegeneracy. -/
+
+namespace PhysProof.ModularTheory
 
 universe u
 

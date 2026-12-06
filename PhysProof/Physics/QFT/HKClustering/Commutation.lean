@@ -1,20 +1,13 @@
 import PhysProof.Physics.QFT.HKClustering.CollarRate
 import PhysProof.Physics.QFT.FreeField.FreeScalarLocalityDecay
 
-/-! The literal hypothesis of Fredenhagen's 1985 theorem as a predicate on `HKTheory`.
--/
+/-! The literal hypothesis of Fredenhagen' theorem as a predicate on `HKTheory`. -/
 
 noncomputable section
 open Set
 namespace PhysProof.Commutation
 open FreeScalarLocalityBoundaryMatching FreeScalarLorentzFrameClustering
 
-/-! ## 1. The predicate -/
-
-/-- **Commutation clustering.** The literal premise of Fredenhagen's theorem, in the fields of
-`HKTheory`: a uniform `C` such that whenever the time translates of `a` commute with `b` on the
-open interval `|t| < r`, the truncated vacuum correlation is at most `C ‖a‖ ‖b‖ exp(-Δ r)`.
-No region appears. `a` and `b` range over the whole global algebra. -/
 def HasCommutationClustering (hk : HKTheory) (Δ : ℝ) : Prop :=
   0 < Δ ∧ ∃ C : ℝ, 0 < C ∧
     ∀ (a b : hk.net.globalAlgebra) (r : ℝ), 0 < r →
@@ -22,9 +15,6 @@ def HasCommutationClustering (hk : HKTheory) (Δ : ℝ) : Prop :=
       ‖hk.vacuum (a * b) - hk.vacuum a * hk.vacuum b‖ ≤
         C * ‖a‖ * ‖b‖ * Real.exp (-Δ * r)
 
-/-! ## 2. Geometry feeds the commutation premise -/
-
-/-- A lab collar forces the commutation premise, for any theory. Only covariance and locality. -/
 theorem commute_of_lab_collar (hk : HKTheory) {O V : Set MinkowskiSpace} {r : ℝ}
     (hc : ∀ t : ℝ, |t| < r → poincareActOnRegion (timeElement t) V ⊆ causalComplement O)
     (a : hk.net.algebra O) (b : hk.net.algebra V) {t : ℝ} (ht : |t| < r) :
@@ -32,7 +22,6 @@ theorem commute_of_lab_collar (hk : HKTheory) {O V : Set MinkowskiSpace} {r : �
   obtain ⟨a', ha'⟩ := hk.action_compatible (timeElement t) O a
   rw [ha']
   apply hk.locality
-  -- the point `y ∈ V` is spacelike to `x + t e₀`, which is the collar at `-t`.
   have hneg := hc (-t) (by rwa [abs_neg])
   rw [timeElement, translation_region] at hneg ⊢
   rintro y hy _ ⟨x, hx, rfl⟩
@@ -51,13 +40,6 @@ theorem region_cancel' (g : PoincareCover) (O : Set MinkowskiSpace) :
   have := HKCollarClustering.region_cancel g⁻¹ O
   rwa [inv_inv] at this
 
-/-! ## 3. Target 1: commutation clustering implies the collar predicate, at the same `Δ` and `C`.
-
-The collar's frame `g` is handled by pulling both observables back with `g⁻¹`, using only
-`action_compatible`, `vacuum_invariant` and the contractivity of a star homomorphism. The group
-law of the action is not used and is not available: `HKTheory` does not state it. -/
-
-/-- The bound form, with `Δ` and `C` visible: the same constant and rate pass through. -/
 theorem collar_bound_of_commutation_bound (hk : HKTheory) {Δ C : ℝ} (hC : 0 < C)
     (hb : ∀ (a b : hk.net.globalAlgebra) (r : ℝ), 0 < r →
       (∀ t : ℝ, |t| < r → Commute (hk.poincareAction (timeElement t) a) b) →
@@ -96,14 +78,10 @@ theorem collar_bound_of_commutation_bound (hk : HKTheory) {Δ C : ℝ} (hC : 0 <
     NonUnitalStarAlgHom.norm_apply_le _ _
   gcongr
 
-/-- **Target 1.** -/
 theorem hasCollarClustering_of_hasCommutationClustering (hk : HKTheory) {Δ : ℝ}
     (h : HasCommutationClustering hk Δ) : HKCollarClustering.HasCollarClustering hk Δ := by
   obtain ⟨hΔ, C, hC, hb⟩ := h
   exact ⟨hΔ, C, hC, collar_bound_of_commutation_bound hk hC hb⟩
-
-/-! ## 4. Target 2, the analytic link: on the actual net the commutation premise feeds the same
-gluing chain. `local_boundary_match` is replaced by `boundary_match_of_commute`, nothing else. -/
 
 section Free
 open BoseFockSpace FreeScalarVacuumAlgebraNet FreeScalarComplexTimeCorrelation
@@ -112,7 +90,6 @@ open FreeScalarLocalityDecay
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- On the actual net the action is a group action, so shifting `a` by `-t` is shifting `b` by `t`. -/
 theorem commute_swap (a b : globalAlgebra m hm) (t : ℝ)
     (h : Commute (action m hm (timeElement (-t)) a) b) :
     Commute a (action m hm (timeElement t) b) := by
@@ -120,7 +97,6 @@ theorem commute_swap (a b : globalAlgebra m hm) (t : ℝ)
   rw [timeElement_neg, ← action_mul, mul_inv_cancel, action_one] at h2
   exact h2
 
-/-- The commutation premise gives the boundary match directly. -/
 theorem boundary_match_of_premise (a b : globalAlgebra m hm) {r : ℝ}
     (hc : ∀ t : ℝ, |t| < r → Commute (action m hm (timeElement t) a) b)
     (t : ℝ) (ht : |t| < r) :
@@ -128,7 +104,6 @@ theorem boundary_match_of_premise (a b : globalAlgebra m hm) {r : ℝ}
   boundary_match_of_commute m hm a b t
     (commute_swap m hm a b t (hc (-t) (by rwa [abs_neg])))
 
-/-- The same analytic continuation, from the commutation premise alone. -/
 theorem analyticOnNhd_continuation_of_premise (a b : globalAlgebra m hm) {r : ℝ}
     (hc : ∀ t : ℝ, |t| < r → Commute (action m hm (timeElement t) a) b) :
     AnalyticOnNhd ℂ (continuation m hm a b) (collarDomain r) :=
@@ -136,7 +111,6 @@ theorem analyticOnNhd_continuation_of_premise (a b : globalAlgebra m hm) {r : �
     (continuousOn_lower m hm _ _) (analyticOnNhd_observableCorrelation m hm _ _)
     (analyticOnNhd_lower m hm _ _) (boundary_match_of_premise m hm a b hc)
 
-/-- The repo's two-leg maximum form, under the commutation premise. -/
 theorem covariance_le_legs_of_premise (a b : globalAlgebra m hm) {r : ℝ} (hr : 0 < r)
     (hc : ∀ t : ℝ, |t| < r → Commute (action m hm (timeElement t) a) b) :
     ‖vacuumState m hm (a * b) - vacuumState m hm a * vacuumState m hm b‖ ≤
@@ -150,7 +124,6 @@ theorem covariance_le_legs_of_premise (a b : globalAlgebra m hm) {r : ℝ} (hr :
     (fun z _ => norm_continuation_le m hm a b z)
   exact (le_of_eq (congrArg norm (continuation_zero m hm a b)).symm).trans h
 
-/-- The ordinary operator-norm form under the commutation premise. -/
 theorem covariance_le_norms_of_premise (a b : globalAlgebra m hm) {r : ℝ} (hr : 0 < r)
     (hc : ∀ t : ℝ, |t| < r → Commute (action m hm (timeElement t) a) b) :
     ‖vacuumState m hm (a * b) - vacuumState m hm a * vacuumState m hm b‖ ≤
@@ -160,7 +133,6 @@ theorem covariance_le_norms_of_premise (a b : globalAlgebra m hm) {r : ℝ} (hr 
   (covariance_le_legs_of_premise m hm a b hr hc).trans
     (mul_le_mul_of_nonneg_right (max_legBound_le m hm a b) (Real.exp_pos _).le)
 
-/-- **Target 2.** The exact gap set of the actual free net under commutation clustering. -/
 theorem hasCommutationClustering_iff {Δ : ℝ} :
     HasCommutationClustering (theory m hm) Δ ↔ 0 < Δ ∧ Δ ≤ 2 * Real.pi * m := by
   constructor
@@ -176,16 +148,9 @@ theorem hasCommutationClustering_iff {Δ : ℝ} :
     apply Real.exp_le_exp.mpr
     nlinarith
 
-/-! ## 5. Stretch: the exact published prefactor, by a reflection trick.
-
-`F z * conj (F (conj z))` has one constant on both half planes, the product of the two leg
-constants, at twice the rate. `collar_decay` then gives the square of the published bound. No
-Jensen formula is needed. -/
-
 section Prefactor
 open ComplexConjugate
 
-/-- Reflection of a function across the real axis. -/
 def reflect (F : ℂ → ℂ) (z : ℂ) : ℂ := conj (F (conj z))
 
 theorem conj_mem_collarDomain {r : ℝ} {z : ℂ} (hz : z ∈ collarDomain r) :
@@ -224,7 +189,6 @@ theorem continuation_bound_lower (a b : globalAlgebra m hm) {z : ℂ} (hz : z.im
   simp only [legBound, neg_mul_neg]
   ring
 
-/-- The reflected product has a single constant on the whole collar domain. -/
 theorem reflected_product_bound (a b : globalAlgebra m hm) {r : ℝ}
     (hc : ∀ t : ℝ, |t| < r → Commute (action m hm (timeElement t) a) b)
     {z : ℂ} (hz : z ∈ collarDomain r) :
@@ -248,7 +212,7 @@ theorem reflected_product_bound (a b : globalAlgebra m hm) {r : ℝ}
           have : Real.exp (-(2 * μ) * -z.im) = Real.exp (-μ * -z.im) * Real.exp (-μ * -z.im) := by
             rw [← Real.exp_add]; congr 1; ring
           rw [this]; ring
-  · -- on the real interval the upper and lower boundaries agree, so both constants apply.
+  ·
     have hre : |z.re| < r := by
       rcases hz with h | h
       · exact absurd hzero h
@@ -279,7 +243,6 @@ theorem reflected_product_bound (a b : globalAlgebra m hm) {r : ℝ}
             rw [← Real.exp_add]; congr 1; ring
           rw [this]; ring
 
-/-- **Exact prefactor with centered legs.** -/
 theorem covariance_le_sqrt_legs (a b : globalAlgebra m hm) {r : ℝ} (hr : 0 < r)
     (hc : ∀ t : ℝ, |t| < r → Commute (action m hm (timeElement t) a) b) :
     ‖vacuumState m hm (a * b) - vacuumState m hm a * vacuumState m hm b‖ ≤
@@ -311,9 +274,6 @@ theorem covariance_le_sqrt_legs (a b : globalAlgebra m hm) {r : ℝ} (hr : 0 < r
         rw [mul_comm]; congr 2; push_cast; ring
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).1 hsq
 
-/-- **The published prefactor, constant one.** With `O` the vacuum, this is
-`e^{-(2πm) r} {‖a* O‖ ‖b O‖ ‖a O‖ ‖b* O‖}^{1/2}`. The physical gap in the repo's Fourier convention
-is `2πm`. -/
 theorem covariance_le_published (a b : globalAlgebra m hm) {r : ℝ} (hr : 0 < r)
     (hc : ∀ t : ℝ, |t| < r → Commute (action m hm (timeElement t) a) b) :
     ‖vacuumState m hm (a * b) - vacuumState m hm a * vacuumState m hm b‖ ≤
@@ -350,7 +310,6 @@ theorem covariance_le_published (a b : globalAlgebra m hm) {r : ℝ} (hr : 0 < r
         (mul_le_mul hc4 hc3 (norm_nonneg _) (norm_nonneg _))
         (mul_nonneg (norm_nonneg _) (norm_nonneg _)) (mul_nonneg (norm_nonneg _) (norm_nonneg _))
 
-/-- The published form is never weaker than the two-norm form used by the predicate. -/
 theorem published_le_norms (a b : globalAlgebra m hm) :
     Real.sqrt
         (‖(a : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm).adjoint
@@ -386,13 +345,5 @@ theorem published_le_norms (a b : globalAlgebra m hm) :
 end Prefactor
 
 end Free
-
-#print axioms commute_of_lab_collar
-#print axioms collar_bound_of_commutation_bound
-#print axioms hasCollarClustering_of_hasCommutationClustering
-#print axioms hasCommutationClustering_iff
-#print axioms covariance_le_sqrt_legs
-#print axioms covariance_le_published
-#print axioms published_le_norms
 
 end PhysProof.Commutation

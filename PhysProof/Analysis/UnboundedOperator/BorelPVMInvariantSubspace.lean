@@ -1,29 +1,15 @@
-/-
-Copyright (c) 2026 PhysProof contributors. Released under CC0 as described in LICENSE.
-Authors: PhysProof contributors
--/
 import PhysProof.Analysis.UnboundedOperator.UnitaryBorelConjugation
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import PhysProof.Util.AssertPureKernel
 
-/-! # Spectral projections preserve evolution-invariant closed subspaces
-
-A closed complex subspace invariant under every real-time spectral exponential
-is reducing: negative times provide the adjoint invariance. Its orthogonal
-projection therefore commutes with the evolution, then with the full Stone
-generator and every Borel spectral projection by spectral uniqueness.
-
-The theorem includes the zero Hilbert space, assumes no spectral-projection
-invariance, and uses no physical model or all-sets spectral-measure axiom.
--/
+/-! A closed complex subspace invariant under every real-time spectral exponential is reducing: negative times provide the adjoint invariance. -/
 
 noncomputable section
 namespace PhysProof.BorelPVMInvariantSubspace
 open Filter Topology
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
 
-/-- The actual orthogonal projection onto a complete subspace. -/
 def subspaceProjection (L : Submodule ℂ K) [CompleteSpace L] : OrthogonalProjection K where
   toClm := L.starProjection
   idempotent := by
@@ -31,8 +17,6 @@ def subspaceProjection (L : Submodule ℂ K) [CompleteSpace L] : OrthogonalProje
     exact L.starProjection_eq_self_iff.mpr (L.starProjection_apply_mem x)
   self_adjoint := L.inner_starProjection_left_eq_right
 
-/-- Two-sided spectral evolution invariance makes the orthogonal projection
-    commute with the evolution. Negative time supplies the adjoint invariance. -/
 theorem subspaceProjection_commute_expOp (E : BorelPVM K)
     (L : Submodule ℂ K) [CompleteSpace L]
     (hinv : ∀ t x, x ∈ L → E.expOp t x ∈ L) (t : ℝ) :
@@ -46,9 +30,6 @@ theorem subspaceProjection_commute_expOp (E : BorelPVM K)
     rw [← map_sub, ← ContinuousLinearMap.adjoint_inner_right, BorelPVM.expOp_adjoint]
     exact L.starProjection_inner_eq_zero x _ (hinv (-t) w hw)
 
-/-- A closed subspace invariant under the actual all-time spectral exponential
-    is invariant under every Borel spectral projection. No generator or
-    projection invariance is assumed in this conclusion. -/
 theorem projection_mem_of_expOp_invariant (E : BorelPVM K)
     (L : Submodule ℂ K) (hL : IsClosed (L : Set K))
     (hinv : ∀ t x, x ∈ L → E.expOp t x ∈ L)
@@ -89,7 +70,6 @@ namespace Controls
 
 private abbrev Two := EuclideanSpace ℂ (Fin 2)
 
-/-- An actual proper closed subspace of a two-dimensional Hilbert space. -/
 def axis : Submodule ℂ Two := (EuclideanSpace.proj (1 : Fin 2)).ker
 
 theorem axis_closed : IsClosed (axis : Set Two) :=
@@ -102,7 +82,6 @@ theorem axis_proper : axis ≠ ⊤ := by
     trivial
   simp [axis, LinearMap.mem_ker] at hm
 
-/-- The single-atom spectral evolution is an actual nonconstant scalar phase. -/
 theorem dirac_exp_apply (a t : ℝ) (x : K) :
     (BorelPVM.dirac a : BorelPVM K).expOp t x = expFun t a • x := by
   apply ext_inner_left ℂ
@@ -115,14 +94,12 @@ theorem dirac_preserves_axis (t : ℝ) (x : Two) (hx : x ∈ axis) :
   rw [dirac_exp_apply]
   exact axis.smul_mem _ hx
 
-/-- The main theorem acts on a proper subspace containing a nonzero state. -/
 theorem axis_spectral_control (S : Set ℝ) (hS : MeasurableSet S) :
     ((BorelPVM.dirac 1 : BorelPVM Two).proj S hS).toClm
       (EuclideanSpace.single 0 1) ∈ axis := by
   apply projection_mem_of_expOp_invariant _ axis axis_closed dirac_preserves_axis
   simp [axis, LinearMap.mem_ker]
 
-/-- The positive control is not restricted to identity dynamics. -/
 theorem axis_evolution_nonidentity :
     (BorelPVM.dirac 1 : BorelPVM Two).expOp (Real.pi / 2)
       (EuclideanSpace.single 0 1) ≠ EuclideanSpace.single 0 1 := by
@@ -143,11 +120,7 @@ assert_pure_kernel Controls.dirac_preserves_axis
 assert_pure_kernel Controls.axis_spectral_control
 assert_pure_kernel Controls.axis_evolution_nonidentity
 
-#check @subspaceProjection
-#check @subspaceProjection_commute_expOp
-#check @projection_mem_of_expOp_invariant
 assert_pure_kernel subspaceProjection
 assert_pure_kernel subspaceProjection_commute_expOp
-#print axioms projection_mem_of_expOp_invariant
 
 end PhysProof.BorelPVMInvariantSubspace

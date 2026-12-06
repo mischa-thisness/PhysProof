@@ -1,15 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.SegalFieldUnitaryGroup
 
-/-!
-# Local power series for the actual Segal Stone group
-
-The earned analytic orbit is transported to the canonical self-adjoint closure.
-Its local exponential series and the actual Stone orbit solve the same equation
-on the same closed operator domain. Symmetry makes their squared difference
-constant on the half-radius interval, where the common initial value is zero.
-This identifies the actual Stone orbit with its convergent finite-core series.
-No preservation of the finite-particle core by the limiting orbit is asserted.
--/
+/-! Local power series for the actual Segal Stone group — The earned analytic orbit is transported to the canonical self-adjoint closure. -/
 
 noncomputable section
 
@@ -20,13 +11,10 @@ open scoped Topology
 
 variable {h : Type*} [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteSpace h]
 
-/-- The actual finite-particle analytic orbit, transported to the earned graph closure. -/
 def segalClosureAnalyticOrbit (f : h) (Ψ : BoseFockSpace h) (hΨ : Ψ ∈ finiteParticle h) :
     AnalyticOrbit (UnboundedOperator.closure (segalOperator f)) Ψ :=
   NelsonRoute.ofExtension (segalOperator_closure_extends f)
     (segalAnalyticOrbit f Ψ hΨ.choose hΨ.choose_spec)
-
-#check @segalClosureAnalyticOrbit
 
 theorem segalClosureAnalyticOrbit_seq (f : h) (Ψ : BoseFockSpace h)
     (hΨ : Ψ ∈ finiteParticle h) (n : ℕ) :
@@ -36,7 +24,6 @@ theorem segalClosureAnalyticOrbit_radius (f : h) (Ψ : BoseFockSpace h)
     (hΨ : Ψ ∈ finiteParticle h) :
     (segalClosureAnalyticOrbit f Ψ hΨ).radius = segalAnalyticRadius f := rfl
 
-/-- The local series lies in the closure domain and solves its actual real-time equation. -/
 theorem segalClosureAnalyticOrbit_ode (f : h) (Ψ : BoseFockSpace h)
     (hΨ : Ψ ∈ finiteParticle h) (t : ℝ) (ht : |t| < segalAnalyticRadius f / 2) :
     ∃ hmem : (segalClosureAnalyticOrbit f Ψ hΨ).expOrbit (Complex.I * (t : ℂ)) ∈
@@ -61,7 +48,6 @@ theorem segalClosureAnalyticOrbit_ode (f : h) (Ψ : BoseFockSpace h)
       ⟨(segalClosureAnalyticOrbit f Ψ hΨ).expOrbit (Complex.I * (t : ℂ)), hmem⟩)
     t hd haxis
 
-/-- Local ODE uniqueness on the actual self-adjoint closure identifies the two orbits. -/
 theorem segalUnitaryGroup_eq_expOrbit (f : h) (Ψ : BoseFockSpace h)
     (hΨ : Ψ ∈ finiteParticle h) (t : ℝ) (ht : |t| < segalAnalyticRadius f / 2) :
     ((segalUnitaryGroup f).U t).toClm Ψ =
@@ -117,7 +103,6 @@ theorem segalUnitaryGroup_eq_expOrbit (f : h) (Ψ : BoseFockSpace h)
     exact hconst.trans (by rw [hw0]; exact inner_zero_left (𝕜 := ℂ) (E := BoseFockSpace h) 0)
   exact sub_eq_zero.mp hwt
 
-/-- The actual Stone orbit is the sum of its actual finite-core field iterates. -/
 theorem segalUnitaryGroup_hasSum (f : h) (Ψ : BoseFockSpace h)
     (hΨ : Ψ ∈ finiteParticle h) (t : ℝ) (ht : |t| < segalAnalyticRadius f / 2) :
     HasSum (fun n : ℕ => ((Complex.I * (t : ℂ)) ^ n / (n.factorial : ℂ)) •
@@ -128,7 +113,6 @@ theorem segalUnitaryGroup_hasSum (f : h) (Ψ : BoseFockSpace h)
     segalClosureAnalyticOrbit_radius]
   exact ht.trans (half_lt_self (segalAnalyticRadius_pos f))
 
-/-- Zero smearing's actual series has the original vector as its sum. -/
 theorem segalUnitaryGroup_zero_hasSum (Ψ : BoseFockSpace h)
     (hΨ : Ψ ∈ finiteParticle h) (t : ℝ) (ht : |t| < segalAnalyticRadius (0 : h) / 2) :
     HasSum (fun n : ℕ => ((Complex.I * (t : ℂ)) ^ n / (n.factorial : ℂ)) •
@@ -136,7 +120,6 @@ theorem segalUnitaryGroup_zero_hasSum (Ψ : BoseFockSpace h)
   simpa only [segalUnitaryGroup_zero_smearing] using
     segalUnitaryGroup_hasSum (0 : h) Ψ hΨ t ht
 
-/-- The nonzero vacuum velocity already forces motion inside the proven series interval. -/
 theorem segalUnitaryGroup_moves_vacuum_local (f : h) (hf : f ≠ 0) :
     ∃ t : ℝ, t ≠ 0 ∧ |t| < segalAnalyticRadius f / 2 ∧
       ((segalUnitaryGroup f).U t).toClm (vacuum h) ≠ vacuum h := by
@@ -157,7 +140,6 @@ theorem segalUnitaryGroup_moves_vacuum_local (f : h) (hf : f ≠ 0) :
   exact (smul_ne_zero Complex.I_ne_zero (segalOperator_vacuum_control f hf).2.2.1)
     (hd.unique hd0)
 
-/-- A convergent local series with an actually changed vacuum. -/
 theorem segalUnitaryGroup_vacuum_series_control (f : h) (hf : f ≠ 0) :
     ∃ t : ℝ, t ≠ 0 ∧ |t| < segalAnalyticRadius f / 2 ∧
       HasSum (fun n : ℕ => ((Complex.I * (t : ℂ)) ^ n / (n.factorial : ℂ)) •
@@ -193,10 +175,5 @@ assert_pure_kernel segalUnitaryGroup_hasSum
 assert_pure_kernel segalUnitaryGroup_zero_hasSum
 assert_pure_kernel segalUnitaryGroup_moves_vacuum_local
 assert_pure_kernel segalUnitaryGroup_vacuum_series_control
-
-#print axioms segalClosureAnalyticOrbit_ode
-#print axioms segalUnitaryGroup_hasSum
-#print axioms segalUnitaryGroup_zero_hasSum
-#print axioms segalUnitaryGroup_vacuum_series_control
 
 end PhysProof.BoseFockSpace

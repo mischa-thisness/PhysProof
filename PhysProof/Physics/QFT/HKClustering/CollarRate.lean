@@ -1,8 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarFiniteTubeCovarianceReduction
 import PhysProof.Physics.QFT.FreeField.FreeScalarTimeWidthClustering
 
-/-! Lens 3: the collar gap is FALSE for the free net at rates above `6 π m`.
--/
+/-! Lens 3: the collar gap is FALSE for the free net at rates above `6 π m`. -/
 
 noncomputable section
 open MeasureTheory Set Filter Metric
@@ -75,7 +74,6 @@ theorem integrable_norm_mul_exp_neg_norm {c : ℝ} (hc : 0 < c) :
           exact mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
       _ = 2 / c * Real.exp (-(c / 2 * y)) := by rw [h3, mul_one]
 
-/-- Holomorphy of a parametric exponential integral. -/
 theorem holo_param {X : Type*} [MeasurableSpace X] {μ : Measure X} (h : X → ℂ)
     (E E' : ℂ → X → ℂ) {z₀ : ℂ} {s : Set ℂ} (hs : s ∈ 𝓝 z₀) (A B : X → ℝ)
     (hEd : ∀ x, ∀ z ∈ s, HasDerivAt (fun w => E w x) (E' z x) z)
@@ -107,21 +105,18 @@ theorem sinh_im (z : ℂ) : (Complex.sinh z).im = Real.cosh z.re * Real.sin z.im
   simp [Complex.mul_im, Complex.add_im, ← Complex.ofReal_sinh, ← Complex.ofReal_cosh,
     ← Complex.ofReal_cos, ← Complex.ofReal_sin, Complex.ofReal_im]
 
-
 theorem abs_coord_le {n : ℕ} (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) : |x i| ≤ ‖x‖ := by
   simpa only [Real.norm_eq_abs] using PiLp.norm_apply_le x i
 
 section Phi
 variable (m : ℝ) (f : E4 → ℝ)
 
-/-- Exponent of the Fourier integral continued in rapidity. -/
 def phiE (σ z : ℂ) (x : E4) : ℂ :=
   σ * (2 * Real.pi * Complex.I * (m * Complex.cosh z * (x 0 : ℂ) + m * Complex.sinh z * (x 1 : ℂ)))
 
 def phiE' (σ z : ℂ) (x : E4) : ℂ :=
   σ * (2 * Real.pi * Complex.I * (m * Complex.sinh z * (x 0 : ℂ) + m * Complex.cosh z * (x 1 : ℂ)))
 
-/-- The test function's Fourier integral continued in rapidity. -/
 def Phi (σ z : ℂ) : ℂ := ∫ x : E4, (f x : ℂ) * Complex.exp (phiE m σ z x)
 
 theorem Phi_differentiable (hm : 0 < m) (hfc : Continuous f) (hfk : HasCompactSupport f)
@@ -205,7 +200,6 @@ theorem Phi_differentiable (hm : 0 < m) (hfc : Continuous f) (hfk : HasCompactSu
         hfk.comp_left (g := Complex.ofReal) (by simp)
       exact this.mul_right
 
-/-- At the point `z = i π / 2` the Fourier integral is a real exponential moment. -/
 theorem Phi_at_top (σ : ℝ) :
     Phi m f (σ : ℂ) (Complex.I * (Real.pi / 2 : ℝ)) =
       ((∫ x : E4, f x * Real.exp (-(σ * (2 * Real.pi * m * x 1))) : ℝ) : ℂ) := by
@@ -228,14 +222,12 @@ theorem Phi_at_top (σ : ℝ) :
 
 end Phi
 
-
 section Core
 variable (m : ℝ) (G : E3 → ℂ)
 
 def rE (z : ℂ) (ξ : E3) : ℂ := -(2 * Real.pi * Complex.I * (m * Complex.sinh z * (ξ 0 : ℂ)))
 def rE' (z : ℂ) (ξ : E3) : ℂ := -(2 * Real.pi * Complex.I * (m * Complex.cosh z * (ξ 0 : ℂ)))
 
-/-- The spatial Fourier-Laplace integral of the overlap, along the first axis, in rapidity. -/
 def Rint (z : ℂ) : ℂ := ∫ ξ : E3, G ξ * Complex.exp (rE m z ξ)
 
 theorem rE_re (z : ℂ) (ξ : E3) :
@@ -349,15 +341,12 @@ theorem Rint_differentiableOn (hm : 0 < m) {c β a₀ K : ℝ} (hβc : 2 * Real.
   · exact (hGc.mul ((Complex.continuous_exp.comp (hcont z₀)).mul
       (hcont' z₀))).aestronglyMeasurable
 
-/-- **Analytic core.** If a continuous function has exponential decay at a rate beyond the mass
-threshold, then the identity on the real rapidity line is impossible for a nonnegative bump. -/
 theorem no_fast_decay (hm : 0 < m) {c K : ℝ} (hc : 2 * Real.pi * m < c)
     (hGc : Continuous G) (hK : 0 ≤ K) (hGb : ∀ ξ, ‖G ξ‖ ≤ K * Real.exp (-(c * ‖ξ‖)))
     (f : E4 → ℝ) (hfc : Continuous f) (hfk : HasCompactSupport f) (hf0 : ∀ x, 0 ≤ f x)
     (hfpos : 0 < f 0)
     (hid : ∀ θ : ℝ, 2 * (m : ℂ) * Complex.cosh θ * Rint m G θ =
       Phi m f 1 θ * Phi m f (-1) θ) : False := by
-  -- rates
   set β := (m + c / (2 * Real.pi)) / 2 with hβdef
   have hpi := Real.pi_pos
   have hmc : m < c / (2 * Real.pi) := by
@@ -367,7 +356,6 @@ theorem no_fast_decay (hm : 0 < m) {c K : ℝ} (hc : 2 * Real.pi * m < c)
     have : β < c / (2 * Real.pi) := by rw [hβdef]; linarith
     rw [lt_div_iff₀ (by positivity)] at this
     linarith
-  -- a strip
   obtain ⟨a₀, ha₀, hcosh⟩ : ∃ a₀ : ℝ, 0 < a₀ ∧ m * Real.cosh a₀ ≤ β := by
     have hcont : Continuous fun a : ℝ => m * Real.cosh a := by fun_prop
     have ht := hcont.tendsto 0
@@ -408,7 +396,6 @@ theorem no_fast_decay (hm : 0 < m) {c K : ℝ} (hc : 2 * Real.pi * m < c)
         exact_mod_cast (by positivity : (1 : ℝ) / (n + 1) ≠ 0)
     exact hg.frequently (Frequently.of_forall fun n => hid _)
   have heq := hLa.eqOn_of_preconnected_of_frequently_eq hRa hUconv.isPreconnected h0U hfreq
-  -- evaluation
   set zs : ℂ := Complex.I * (Real.pi / 2 : ℝ) with hzs
   have hzsU : zs ∈ U := by simp [hU, hzs, ha₀]
   have hval := heq hzsU
@@ -443,7 +430,6 @@ end Core
 section Conn
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
-/-- The connected sesquilinear form relative to a unit vector. -/
 def connForm (Ω x y : E) : ℂ :=
   inner ℂ x y - inner ℂ x Ω * inner ℂ Ω y
 
@@ -458,7 +444,6 @@ theorem connForm_le {Ω : E} (hΩ : ‖Ω‖ = 1) (x y : E) :
       exact add_le_add h1 (mul_le_mul h2 h3 (norm_nonneg _) (norm_nonneg _))
     _ = _ := by ring
 
-/-- Leading term extraction for the connected form. -/
 theorem connForm_expand {Ω : E} (hΩ : inner ℂ Ω Ω = (1 : ℂ))
     (v₁ v₂ ξ₁ ξ₂ : E) (α₁ α₂ : ℂ)
     (h1 : inner ℂ v₁ Ω = (0 : ℂ)) :
@@ -468,7 +453,6 @@ theorem connForm_expand {Ω : E} (hΩ : inner ℂ Ω Ω = (1 : ℂ))
       α₂ * connForm Ω ξ₁ v₂ + connForm Ω ξ₁ ξ₂ := by
   simp only [connForm, inner_add_left, inner_add_right, inner_smul_left, inner_smul_right, hΩ, h1]
   ring
-
 
 theorem star_weighted {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
     {ι : Type*} (S : Finset ι) (c : ι → ℝ) (T : ι → E →L[ℂ] E) (x : E) :
@@ -495,7 +479,6 @@ variable {h : Type*} [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteS
 
 attribute [local instance] segalFockNontrivial
 
-/-- First-order orbit bound on a finite-particle vector. -/
 theorem orbit_sub_le (f : h) {w : BoseFockSpace h} (hw : w ∈ finiteParticle h) (τ : ℝ) :
     ‖((segalUnitaryGroup f).U τ).toClm w - w‖ ≤ ‖segalField f w‖ * |τ| := by
   have hd : ∀ x ∈ (univ : Set ℝ), HasDerivWithinAt
@@ -510,7 +493,6 @@ theorem orbit_sub_le (f : h) {w : BoseFockSpace h} (hw : w ∈ finiteParticle h)
     (mem_univ (0 : ℝ)) (mem_univ τ)
   simpa only [segalUnitaryGroup_zero, sub_zero, Real.norm_eq_abs] using h
 
-/-- Second-order vacuum orbit bound. -/
 theorem vacuum_orbit_second_order (f : h) (s : ℝ) :
     ‖((segalUnitaryGroup f).U s).toClm (vacuum h) - vacuum h -
         ((s : ℂ) * Complex.I) • segalField f (vacuum h)‖ ≤
@@ -554,12 +536,9 @@ theorem vacuum_orbit_second_order (f : h) (s : ℝ) :
   refine hmv.trans (le_of_eq ?_)
   rw [sub_zero, Real.norm_eq_abs, mul_assoc, abs_mul_abs_self, sq]
 
-
-/-- Taylor polynomial coefficients of the Segal orbit. -/
 def taylorCoeff (f : h) (w : BoseFockSpace h) (n : ℕ) : BoseFockSpace h :=
   Complex.I ^ n • iteratedSegalField f w n
 
-/-- **Arbitrary-order Taylor bound** for the Segal orbit of a finite-particle vector. -/
 theorem taylor_bound (f : h) (N : ℕ) : ∀ w ∈ finiteParticle h, ∀ t : ℝ,
     ‖((segalUnitaryGroup f).U t).toClm w -
         ∑ n ∈ Finset.range (N + 1), (t ^ n / (n.factorial : ℝ)) • taylorCoeff f w n‖ ≤
@@ -646,7 +625,6 @@ theorem taylor_bound (f : h) (N : ℕ) : ∀ w ∈ finiteParticle h, ∀ t : ℝ
     refine hmv.trans (le_of_eq ?_)
     rw [← hshift, pow_succ (|t|) (N + 1), mul_assoc]
 
-/-- Differentiation weights from an invertible Vandermonde matrix. -/
 theorem exists_weights (N : ℕ) : ∃ w : Fin (N + 1) → ℝ, ∀ n : Fin (N + 1),
     ∑ j : Fin (N + 1), w j * (((j : ℕ) : ℝ) + 1) ^ (n : ℕ) = if (n : ℕ) = 1 then 1 else 0 := by
   let a : Fin (N + 1) → ℝ := fun j => ((j : ℕ) : ℝ) + 1
@@ -671,7 +649,6 @@ theorem exists_weights (N : ℕ) : ∃ w : Fin (N + 1) → ℝ, ∀ n : Fin (N +
   simp only [V, a, Matrix.transpose_apply, Matrix.vandermonde_apply]
   ring
 
-/-- The weighted orbit isolates the first Taylor coefficient. -/
 theorem weighted_orbit (f : h) {N : ℕ} (hN : 1 ≤ N) (w : Fin (N + 1) → ℝ)
     (hw : ∀ n : Fin (N + 1),
       ∑ j : Fin (N + 1), w j * (((j : ℕ) : ℝ) + 1) ^ (n : ℕ) = if (n : ℕ) = 1 then 1 else 0)
@@ -735,8 +712,6 @@ theorem weighted_orbit (f : h) {N : ℕ} (hN : 1 ≤ N) (w : Fin (N + 1) → ℝ
         mul_le_mul_of_nonneg_left hb (abs_nonneg _)
     _ = _ := by ring
 
-
-/-- Packaged expansion of the weighted orbit vector. -/
 theorem weighted_vector (f : h) {N : ℕ} (hN : 1 ≤ N) (w : Fin (N + 1) → ℝ)
     (hw : ∀ n : Fin (N + 1),
       ∑ j : Fin (N + 1), w j * (((j : ℕ) : ℝ) + 1) ^ (n : ℕ) = if (n : ℕ) = 1 then 1 else 0)
@@ -776,7 +751,6 @@ attribute [local instance] segalFockNontrivial
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- The unitary local observable of a real test supported in `box`. -/
 def localU (f : SchwartzSpace4) (hf : Function.support f ⊆ WithLp.ofLp ⁻¹' box) (s : ℝ) :
     regionAlgebra m hm box :=
   ⟨((segalUnitaryGroup (massShellRestriction m hm f)).U s).toClm,
@@ -790,7 +764,6 @@ theorem localU_norm_le (f : SchwartzSpace4) (hf : Function.support f ⊆ WithLp.
   rw [one_mul]
   exact le_of_eq (segalUnitaryGroup_norm _ s Ψ)
 
-/-- The covariance of the unitary and its translate, as the connected form of orbit vectors. -/
 theorem covariance_eq_connForm (f : SchwartzSpace4)
     (hf : Function.support f ⊆ WithLp.ofLp ⁻¹' box) (g : PoincareCover) (s t : ℝ) :
     let Ψ := massShellRestriction m hm f
@@ -818,8 +791,6 @@ theorem covariance_eq_connForm (f : SchwartzSpace4)
   rw [hstar, hB, hA]
   rfl
 
-
-/-- `s² ‖⟨v, P v⟩‖` is controlled by the covariance plus explicit Taylor remainders. -/
 theorem leading_bound (f : SchwartzSpace4)
     (hf : Function.support f ⊆ WithLp.ofLp ⁻¹' box) (g : PoincareCover) {s : ℝ} (hs : 0 < s) :
     let Ψ := massShellRestriction m hm f
@@ -838,7 +809,6 @@ theorem leading_bound (f : SchwartzSpace4)
   have hPn (w : ScalarFockSpace m hm) : ‖P w‖ = ‖w‖ :=
     (secondQuantization_isometry (OneParticleSpace m hm)
       (poincareOneParticle m hm g)).norm_map_of_map_zero (map_zero _) w
-  -- Taylor vectors
   let ξ₁ : ScalarFockSpace m hm := ((segalUnitaryGroup Ψ).U (-s)).toClm Ω - Ω -
     (((-s : ℝ) : ℂ) * Complex.I) • v
   let ξ₂ : ScalarFockSpace m hm := ((segalUnitaryGroup Ψ).U s).toClm Ω - Ω -
@@ -909,8 +879,6 @@ theorem leading_bound (f : SchwartzSpace4)
       _ = _ := by ring
   linarith
 
-
-/-- verbatim from P1_P2.lean -/
 def HasCollarClustering (hk : HKTheory) (Δ : ℝ) : Prop :=
   0 < Δ ∧ ∃ C : ℝ, 0 < C ∧
     ∀ (g : PoincareCover) (O V : Set MinkowskiSpace)
@@ -959,10 +927,8 @@ theorem frameTime_one : frameTime (1 : PoincareCover) = Pi.single 0 1 := by
   change lorentzAction (sl2c_to_lorentz 1) _ = _
   rw [lorentzAction, map_one, RestrictedLorentzGroup.one_val, Matrix.one_mulVec]
 
-/-- Purely spatial translation. -/
 def spatial (ξ : EuclideanSpace ℝ (Fin 3)) : MinkowskiSpace := ![0, ξ 0, ξ 1, ξ 2]
 
-/-- Euclidean-distance collar between the unit box and its spatial translate. -/
 theorem spatial_collar (ξ : EuclideanSpace ℝ (Fin 3)) (t : ℝ) (ht : |t| < ‖ξ‖ - 6) :
     directionTranslate (frameTime 1) t (poincareActOnRegion (translationElement (spatial ξ)) box) ⊆
       causalComplement box := by
@@ -1032,7 +998,6 @@ theorem spatial_collar (ξ : EuclideanSpace ℝ (Fin 3)) (t : ℝ) (ht : |t| < �
   rw [e0, e1, e2, e3]
   linarith
 
-/-- The Fock leading coefficient is the one-particle inner product. -/
 theorem fock_inner_eq (Ψ : OneParticleSpace m hm) (g : PoincareCover) :
     @inner ℂ (ScalarFockSpace m hm) _ (segalField Ψ (vacuum (OneParticleSpace m hm)))
         (poincare m hm g (segalField Ψ (vacuum (OneParticleSpace m hm)))) =
@@ -1046,8 +1011,6 @@ theorem fock_inner_eq (Ψ : OneParticleSpace m hm) (g : PoincareCover) :
   rw [h]
   exact segalField_vacuum_inner_eq Ψ _
 
-/-- **Stage B.** A collar gap at rate `Δ` forces the one-particle overlap with a spatial
-translate to decay at rate `Δ / 3` in Euclidean distance. -/
 theorem one_particle_decay {Δ : ℝ} (hgap : HasCollarClustering (theory m hm) Δ) (f : SchwartzSpace4)
     (hf : Function.support f ⊆ WithLp.ofLp ⁻¹' box) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ ξ : EuclideanSpace ℝ (Fin 3),
@@ -1066,7 +1029,7 @@ theorem one_particle_decay {Δ : ℝ} (hgap : HasCollarClustering (theory m hm) 
   have hK₀0 : 0 ≤ K₀ := by positivity
   refine ⟨K₀ * Real.exp (2 * Δ) + ‖Ψ‖ ^ 2 * Real.exp (7 * (Δ / 3)), by positivity, fun ξ => ?_⟩
   by_cases hξ : 7 < ‖ξ‖
-  · -- far regime
+  ·
     set r := ‖ξ‖ - 6 with hr
     have hr1 : 1 < r := by rw [hr]; linarith
     have hr0 : 0 < r := by linarith
@@ -1127,7 +1090,7 @@ theorem one_particle_decay {Δ : ℝ} (hgap : HasCollarClustering (theory m hm) 
         apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
         have : 0 ≤ ‖Ψ‖ ^ 2 * Real.exp (7 * (Δ / 3)) := by positivity
         linarith
-  · -- near regime
+  ·
     have hξ' : ‖ξ‖ ≤ 7 := not_lt.mp hξ
     have hT : ‖poincareOneParticle m hm (spatial ξ, 1) Ψ‖ = ‖Ψ‖ :=
       (poincareOneParticle m hm (spatial ξ, 1)).norm_map Ψ
@@ -1148,10 +1111,6 @@ theorem one_particle_decay {Δ : ℝ} (hgap : HasCollarClustering (theory m hm) 
         have : 0 ≤ K₀ * Real.exp (2 * Δ) := by positivity
         linarith
 
-
-/-! ## Stage C: the overlap is the spatial Fourier transform of the mass-shell density -/
-
-/-- Mass-shell density of the test `f`. -/
 def rho (f : SchwartzSpace4) (p : E3) : ℂ :=
   ((1 / (2 * onShellEnergy m hm p) * ‖massShellRestrictionFn m hm f p‖ ^ 2 : ℝ) : ℂ)
 
@@ -1188,7 +1147,6 @@ theorem spatial_shell_inner (ξ p : E3) :
   intro i _
   ring
 
-/-- The translated restriction's pointwise phase. -/
 theorem restriction_translate (f : SchwartzSpace4) (ξ p : E3) :
     massShellRestrictionFn m hm (poincareActTestFn (spatial ξ, (1 : SL2C)) f) p =
       Complex.exp (((2 * Real.pi * inner ℝ p ξ : ℝ) : ℂ) * Complex.I) *
@@ -1200,7 +1158,6 @@ theorem restriction_translate (f : SchwartzSpace4) (ξ p : E3) :
   unfold massShellRestrictionFn
   rw [hFourier, PoincareFourierAction.fourierInv_translation, hFourier, spatial_shell_inner]
 
-/-- **The overlap equals the inverse Fourier transform of the density.** -/
 theorem overlap_eq_fourierInv (f : SchwartzSpace4) (ξ : E3) :
     @inner ℂ (OneParticleSpace m hm) _ (massShellRestriction m hm f)
         (poincareOneParticle m hm (spatial ξ, 1) (massShellRestriction m hm f)) =
@@ -1247,15 +1204,11 @@ theorem overlap_eq_fourierInv (f : SchwartzSpace4) (ξ : E3) :
   push_cast
   ring
 
-/-! ## The refutation -/
-
-/-- The nonnegative compact bump. -/
 def bumpTest : SchwartzSpace4 := test (0 : E4)
 
 theorem bumpTest_apply (x : E4) : bumpTest x = bump x := by
   simp [bumpTest, test_apply, phase]
 
-/-- On the rapidity line, density times `2 m cosh θ` is the product of the continued integrals. -/
 theorem rapidity_identity (f : SchwartzSpace4) (θ : ℝ) :
     let v : E3 := WithLp.toLp 2 ![m * Real.sinh θ, 0, 0]
     2 * (m : ℂ) * Complex.cosh θ * rho m hm f v =
@@ -1316,9 +1269,6 @@ theorem rapidity_identity (f : SchwartzSpace4) (θ : ℝ) :
     exact_mod_cast hreal
   rw [hval, hsq, ← mul_assoc, hone, one_mul]
 
-/-- **Rate discrimination on the actual net.** The collar gap is false at every rate above
-`6 π m`. The argument: a too-fast decay would make the spatial Fourier transform of the mass-shell
-density holomorphic past the branch point `|p|² = -m²`, where the density blows up like `1/ω`. -/
 theorem not_hasCollarClustering_above {Δ : ℝ} (hΔ : 6 * Real.pi * m < Δ) :
     ¬ HasCollarClustering (theory m hm) Δ := by
   intro hgap
@@ -1378,15 +1328,6 @@ theorem not_hasCollarClustering_above {Δ : ℝ} (hΔ : 6 * Real.pi * m < Δ) :
     push_cast
     ring
 
-#print axioms one_particle_decay
-#print axioms no_fast_decay
-#print axioms overlap_eq_fourierInv
-#print axioms rapidity_identity
-#print axioms not_hasCollarClustering_above
-
-
-/-! ## Sharp threshold: arbitrary-order weights give every rate below `Δ` -/
-
 theorem connForm_expand0 {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     {Ω : E} (v₁ v₂ ξ₁ ξ₂ : E) (α₁ α₂ : ℂ)
     (h1 : inner ℂ v₁ Ω = (0 : ℂ)) :
@@ -1397,7 +1338,6 @@ theorem connForm_expand0 {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
   simp only [connForm, inner_add_left, inner_add_right, inner_smul_left, inner_smul_right, h1]
   ring
 
-/-- The weighted local observable. -/
 def weightedU (f : SchwartzSpace4) (hf : Function.support f ⊆ WithLp.ofLp ⁻¹' box)
     {N : ℕ} (w : Fin (N + 1) → ℝ) (s : ℝ) : regionAlgebra m hm box :=
   ∑ j : Fin (N + 1), ((w j : ℝ) : ℂ) • localU m hm f hf ((((j : ℕ) : ℝ) + 1) * s)
@@ -1423,7 +1363,6 @@ theorem weightedU_norm_le (f : SchwartzSpace4) (hf : Function.support f ⊆ With
   refine mul_le_of_le_one_right (abs_nonneg _) ?_
   exact localU_norm_le m hm f hf _
 
-/-- General vector form of the covariance with a transported observable. -/
 theorem covariance_transform_eq (Y : regionAlgebra m hm box) (g : PoincareCover) :
     let Ω : ScalarFockSpace m hm := vacuum (OneParticleSpace m hm)
     let A : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm := Y
@@ -1441,7 +1380,6 @@ theorem covariance_transform_eq (Y : regionAlgebra m hm box) (g : PoincareCover)
   rw [hB, hA]
   rfl
 
-/-- Leading coefficient bound for the weighted observable. -/
 theorem weighted_leading (f : SchwartzSpace4) (hf : Function.support f ⊆ WithLp.ofLp ⁻¹' box)
     {N : ℕ} (hN : 1 ≤ N) (w : Fin (N + 1) → ℝ)
     (hw : ∀ n : Fin (N + 1),
@@ -1546,8 +1484,6 @@ theorem weighted_leading (f : SchwartzSpace4) (hf : Function.support f ⊆ WithL
       _ = _ := by ring
   linarith
 
-
-/-- Order `N` decay: rate `Δ N / (N + 2)`. -/
 theorem one_particle_decay_order {Δ : ℝ} (hgap : HasCollarClustering (theory m hm) Δ)
     (f : SchwartzSpace4) (hf : Function.support f ⊆ WithLp.ofLp ⁻¹' box) {N : ℕ} (hN : 1 ≤ N) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ ξ : EuclideanSpace ℝ (Fin 3),
@@ -1658,7 +1594,6 @@ theorem one_particle_decay_order {Δ : ℝ} (hgap : HasCollarClustering (theory 
         have : 0 ≤ K₀ * Real.exp (6 * c) := by positivity
         linarith
 
-/-- The refutation from any one-particle decay rate above the mass. -/
 theorem false_of_overlap_decay {c K : ℝ} (hc : 2 * Real.pi * m < c) (hK : 0 ≤ K)
     (hdecay : ∀ ξ : EuclideanSpace ℝ (Fin 3),
       ‖@inner ℂ (OneParticleSpace m hm) _ (massShellRestriction m hm bumpTest)
@@ -1715,8 +1650,6 @@ theorem false_of_overlap_decay {c K : ℝ} (hc : 2 * Real.pi * m < c) (hK : 0 �
     push_cast
     ring
 
-/-- **Sharp rate discrimination.** The collar gap of the actual free net is FALSE at every rate
-strictly above `2 π m`. -/
 theorem not_hasCollarClustering_above_mass {Δ : ℝ} (hΔ : 2 * Real.pi * m < Δ) :
     ¬ HasCollarClustering (theory m hm) Δ := by
   intro hgap
@@ -1736,7 +1669,6 @@ theorem not_hasCollarClustering_above_mass {Δ : ℝ} (hΔ : 2 * Real.pi * m < �
   obtain ⟨K, hK, hdecay⟩ := one_particle_decay_order m hm hgap bumpTest hsupp hN
   exact false_of_overlap_decay m hm hc hK hdecay
 
-/-- `theory_hasCollarClustering` from P1_P2, re-proved here. -/
 theorem lab_collar_of_frame_collar (g : PoincareCover) (O V : Set MinkowskiSpace) {r : ℝ}
     (hc : ∀ t : ℝ, |t| < r →
       directionTranslate (frameTime g) t (poincareActOnRegion g V) ⊆
@@ -1755,7 +1687,6 @@ theorem lab_collar_of_frame_collar (g : PoincareCover) (O V : Set MinkowskiSpace
   rw [← pointAction_add_time, pointAction_square] at h
   exact h
 
-/-- **The exact gap set of the free net under the collar predicate.** -/
 theorem hasCollarClustering_iff {Δ : ℝ} :
     HasCollarClustering (theory m hm) Δ ↔ 0 < Δ ∧ Δ ≤ 2 * Real.pi * m := by
   constructor
@@ -1783,12 +1714,6 @@ theorem hasCollarClustering_iff {Δ : ℝ} :
       nlinarith
     rw [one_mul]
     exact hgoal
-
-#print axioms not_hasCollarClustering_above_mass
-#print axioms hasCollarClustering_iff
-
-
-/-! ## Corollaries for the two stored predicates -/
 
 theorem sq_ge_of_collar {q u : MinkowskiSpace} (hu : lorentzInner u u = -1) {r : ℝ} (hr : 0 < r)
     (h : ∀ t : ℝ, |t| < r → 0 < lorentzInner (q + t • u) (q + t • u)) :
@@ -1861,16 +1786,12 @@ theorem hasCollarClustering_of_hasCausallyCompleteMassGap (hk : HKTheory) {Δ : 
     exact ⟨y, hy, by simp⟩
   exact hb _ _ a b hloc r hr (completed_pairs_of_collar hu hr hc)
 
-/-- **Unconditional rate cap on the stored predicates.** No tube premise is used. -/
 theorem hasCausallyCompleteMassGap_rate_cap {Δ : ℝ}
     (h : (theory m hm).hasCausallyCompleteMassGap Δ) : Δ ≤ 2 * Real.pi * m :=
   ((hasCollarClustering_iff m hm).mp (hasCollarClustering_of_hasCausallyCompleteMassGap _ h)).2
 
 theorem hasMassGap_rate_cap {Δ : ℝ} (h : (theory m hm).hasMassGap Δ) : Δ ≤ 2 * Real.pi * m :=
   hasCausallyCompleteMassGap_rate_cap m hm ((theory m hm).hasCausallyCompleteMassGap_of_hasMassGap h)
-
-#print axioms hasCausallyCompleteMassGap_rate_cap
-#print axioms hasMassGap_rate_cap
 
 end Concrete
 end PhysProof.HKCollarClustering

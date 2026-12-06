@@ -1,25 +1,12 @@
 import PhysProof.Algebra.LieGroup.OctonionAutomorphismConnected
 
-/-!
-# Finite quaternion generation of the actual octonion automorphism group
-
-The coordinate normalization is retained with its actual quaternion parameters.
-Every automorphism is a product of six factors from three fixed conjugate
-quaternion families. Consequently the pointwise quaternion stabilizer normally
-generates the full group. Four explicit automorphisms also have trivial common
-centralizer, so the center of the full group is trivial.
-
-These are concrete algebraic results, not a simplicity theorem. In particular,
-no assertion that every nontrivial normal subgroup meets the quaternion fixer
-noncentrally is assumed or proved here.
--/
+/-! The coordinate normalization is retained with its actual quaternion parameters. -/
 
 noncomputable section
 open scoped Quaternion
 
 namespace PhysProof.Octonion
 
-/-- The two quaternion parameters in the reduction to the I,J plane. -/
 theorem exists_twoFactor_reduce_to_IJ (x : Space) (hx : x.1.re = 0) :
     ∃ q r : UnitQuaternion, ∃ t : ℝ, 0 ≤ t ∧
       equiv (rotateFixingI r * unitQuaternionAut q) x = (⟨0, x.1.imI, t, 0⟩, 0) := by
@@ -38,7 +25,6 @@ theorem exists_twoFactor_reduce_to_IJ (x : Space) (hx : x.1.re = 0) :
   rw [hfirst, equiv_unitQuaternionAut, hr]
   ext <;> simp
 
-/-- Two factors normalize a unit vector perpendicular to I while fixing I. -/
 theorem exists_twoFactor_map_to_J (x : Space) (hx : x.1.re = 0)
     (hI : x.1.imI = 0) (hn : normSq x = 1) :
     ∃ q r : UnitQuaternion,
@@ -51,7 +37,6 @@ theorem exists_twoFactor_map_to_J (x : Space) (hx : x.1.re = 0)
   have ht1 : t = 1 := by nlinarith
   exact ⟨q, r, by simpa [axisJ, hI, ht1] using hgt⟩
 
-/-- Three factors normalize any unit imaginary vector to I. -/
 theorem exists_threeFactor_map_to_I (x : Space) (hx : x.1.re = 0)
     (hn : normSq x = 1) :
     ∃ q r s : UnitQuaternion,
@@ -72,8 +57,6 @@ theorem exists_threeFactor_map_to_I (x : Space) (hx : x.1.re = 0)
   rw [Quaternion.star_mul_self, hz]
   ext <;> simp [axisI]
 
-/-- Every automorphism has a six-factor expression in the three explicit
-quaternion families. No subgroup-generation premise is required. -/
 theorem exists_sixFactor_decomposition (g : Aut) :
     ∃ q₁ q₂ q₃ q₄ q₅ q₆ : UnitQuaternion,
       g = (rotateIJ q₃ * (rotateFixingI q₂ * unitQuaternionAut q₁))⁻¹ *
@@ -99,8 +82,6 @@ theorem exists_sixFactor_decomposition (g : Aut) :
   rw [← hq₆]
   group
 
-/-- Containing the concrete quaternion fixer forces a normal subgroup to be
-the whole automorphism group, by the six-factor expression. -/
 theorem normal_eq_top_of_quaternionFixer_le (N : Subgroup Aut) [N.Normal]
     (hN : quaternionSubalgebraFixer ≤ N) : N = ⊤ := by
   have hF (q : UnitQuaternion) : unitQuaternionAut q ∈ N := hN (unitQuaternionAut_mem q)
@@ -115,7 +96,6 @@ theorem normal_eq_top_of_quaternionFixer_le (N : Subgroup Aut) [N.Normal]
     (N.inv_mem (N.mul_mem (hC q₃) (N.mul_mem (hB q₂) (hF q₁))))
     (N.inv_mem (N.mul_mem (hB q₅) (hF q₄)))) (hF q₆)
 
-/-- The pointwise quaternion stabilizer normally generates actual Aut. -/
 theorem normalClosure_quaternionFixer_eq_top :
     Subgroup.normalClosure (quaternionSubalgebraFixer : Set Aut) = ⊤ :=
   normal_eq_top_of_quaternionFixer_le _ Subgroup.le_normalClosure
@@ -124,7 +104,6 @@ private theorem equiv_of_commute (g h : Aut) (hgh : Commute g h) (x : Space) :
     equiv g (equiv h x) = equiv h (equiv g x) :=
   congrArg (fun f : Aut => equiv f x) hgh.eq
 
-/-- Four explicitly constructed automorphisms have trivial common centralizer. -/
 theorem eq_one_of_commute_coordinate_auts (g : Aut)
     (hgrade : Commute g gradingAut) (hhalf : Commute g halfTurnAut)
     (hcycle : Commute g cycleAut) (hexchange : Commute g quaternionExchangeAut) : g = 1 := by
@@ -192,7 +171,6 @@ theorem eq_one_of_commute_coordinate_auts (g : Aut)
   change (x.1, q.val * x.2) = x
   simp [hq]
 
-/-- The concrete octonion automorphism group has trivial center. -/
 theorem center_aut_eq_bot : Subgroup.center Aut = ⊥ := by
   apply bot_unique
   intro g hg
@@ -200,17 +178,11 @@ theorem center_aut_eq_bot : Subgroup.center Aut = ⊥ := by
   apply eq_one_of_commute_coordinate_auts
   all_goals exact (Subgroup.mem_center_iff.mp hg _).symm
 
-#check exists_sixFactor_decomposition
-#check normalClosure_quaternionFixer_eq_top
-#check center_aut_eq_bot
-
--- The generation statement applies to the explicit exchange automorphism.
 example : ∃ q₁ q₂ q₃ q₄ q₅ q₆ : UnitQuaternion,
     quaternionExchangeAut = (rotateIJ q₃ * (rotateFixingI q₂ * unitQuaternionAut q₁))⁻¹ *
       (rotateFixingI q₅ * unitQuaternionAut q₄)⁻¹ * unitQuaternionAut q₆ :=
   exists_sixFactor_decomposition _
 
--- The normally generating subgroup is nontrivial and proper.
 example : quaternionSubalgebraFixer ≠ ⊥ := by
   intro h
   have hg : gradingAut ∈ quaternionSubalgebraFixer := by
@@ -238,6 +210,3 @@ assert_pure_kernel PhysProof.Octonion.normal_eq_top_of_quaternionFixer_le
 assert_pure_kernel PhysProof.Octonion.normalClosure_quaternionFixer_eq_top
 assert_pure_kernel PhysProof.Octonion.eq_one_of_commute_coordinate_auts
 assert_pure_kernel PhysProof.Octonion.center_aut_eq_bot
-#print axioms PhysProof.Octonion.exists_sixFactor_decomposition
-#print axioms PhysProof.Octonion.normalClosure_quaternionFixer_eq_top
-#print axioms PhysProof.Octonion.center_aut_eq_bot

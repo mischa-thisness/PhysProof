@@ -1,43 +1,11 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Physics.QFT.FreeField.PoissonMinkowskiDistinctCount
 import PhysProof.Physics.QFT.FreeField.PoissonMinkowskiPoincareLaw
 import PhysProof.Physics.QFT.Axioms.MinkowskiCausal
 import PhysProof.Physics.QFT.FreeField.MassShellLorentz
 import PhysProof.Foundations.Pregeometry.CausalSet
 
-/- @dashboard
-id: poisson_minkowski_causal_set
-label: Actual retained Minkowski causal sets
-phase: 6
-difficulty: hard
-blockedBy: poisson_minkowski_distinct_count
-desc: Retained locations form a countable locally finite causal order with covariant intervals.
-relevance: Connects the actual Poisson sample to the causal-set interface; fixed-diamond counts.
--/
+/-! Actual retained Minkowski causal sets — The carrier contains distinct retained locations, not retained indices. -/
 
-/-! The carrier contains distinct retained locations, not retained indices. All samples
-have finite bounded intersections; simplicity is needed only to identify their cardinality
-with counting-measure mass. Fixed-endpoint expectations do not assert the same formula for
-sample-dependent endpoints. No measurable space or probability law on abstract causal sets
-is constructed here. -/
-
-/- PLAIN
-Every realized cloud of retained points has a causal order: signals can run forward
-at or below light speed. Between any two events only finitely many retained points
-occur, even when the whole cloud is infinite. Changing inertial frame gives an order
-isomorphism onto the transformed cloud. For fixed spacetime endpoints, the expected
-number in their diamond equals density times its actual four-volume.
-confidence: 95
-breaks: A diamond chosen from the sample is a different random region. Its expectation
-is not obtained by substituting sampled endpoints into the fixed-diamond formula.
-No probability law on abstract causal sets or identification with the old finite
-sprinkling interface is asserted.
--/
-
-set_option autoImplicit false
 open MeasureTheory ProbabilityTheory Set Matrix
 open scoped NNReal ENNReal
 
@@ -45,11 +13,9 @@ namespace PhysProof.PoissonMinkowskiCausalSet
 open PoissonMinkowskiLocallyFinite PoissonMinkowskiDistinctCount PoissonMinkowskiSimplicity
 open PoissonMinkowskiPoincareLaw PoincareFourierAction
 
-/-- The existing Minkowski relation on the actual Euclidean-topology spacetime. -/
 def Precedes (x y : Spacetime) : Prop :=
   MinkowskiPrecedes (WithLp.ofLp x) (WithLp.ofLp y)
 
-/-- Mutual causal precedence forces equality, including the null boundary. -/
 theorem precedes_antisymm {x y : Spacetime} (hxy : Precedes x y)
     (hyx : Precedes y x) : x = y := by
   have ht : x 0 = y 0 := le_antisymm hxy.1 hyx.1
@@ -68,10 +34,7 @@ theorem precedes_antisymm {x y : Spacetime} (hxy : Precedes x y)
   · change x 3 = y 3
     nlinarith [sq_nonneg (y 1 - x 1), sq_nonneg (y 2 - x 2), sq_nonneg (y 3 - x 3)]
 
-/-- A closed causal diamond; endpoints need not belong to a sample. -/
 def diamond (x y : Spacetime) : Set Spacetime := {z | Precedes x z ∧ Precedes z y}
-
-#check diamond
 
 theorem diamond_closed (x y : Spacetime) : IsClosed (diamond x y) := by
   simp only [diamond, Precedes, MinkowskiPrecedes, lorentzInner_apply, Pi.sub_apply, Set.setOf_and]
@@ -83,7 +46,6 @@ theorem diamond_closed (x y : Spacetime) : IsClosed (diamond x y) := by
     · apply isClosed_le (α := ℝ) (β := Spacetime) <;> fun_prop
     · apply isClosed_le (α := ℝ) (β := Spacetime) <;> fun_prop
 
-/-- Every coordinate is bounded by the available time separation. -/
 theorem diamond_coordinate_bound (x y z : Spacetime) (hz : z ∈ diamond x y)
     (i : Fin 4) : |z i - x i| ≤ |y 0 - x 0| := by
   have ht : 0 ≤ z 0 - x 0 := sub_nonneg.mpr hz.1.1
@@ -126,7 +88,6 @@ theorem diamond_bounded (x y : Spacetime) : Bornology.IsBounded (diamond x y) :=
 theorem diamond_compact (x y : Spacetime) : IsCompact (diamond x y) :=
   (Metric.isCompact_iff_isClosed_bounded).2 ⟨diamond_closed x y, diamond_bounded x y⟩
 
-/-- A wrapper prevents use of the coordinatewise order on spacetime. -/
 @[ext] structure CausalEvent (S : Set Spacetime) where
   point : Spacetime
   mem : point ∈ S
@@ -144,7 +105,6 @@ instance (S : Set Spacetime) [Countable S] : Countable (CausalEvent S) :=
   Function.Injective.countable (f := fun x : CausalEvent S => (⟨x.point, x.mem⟩ : S))
     (fun _ _ h => CausalEvent.ext (congrArg Subtype.val h))
 
-/-- Images of order intervals are precisely the retained portions of geometric diamonds. -/
 theorem point_image_Icc (S : Set Spacetime) (x y : CausalEvent S) :
     CausalEvent.point '' Set.Icc x y = S ∩ diamond x.point y.point := by
   ext z
@@ -154,7 +114,6 @@ theorem point_image_Icc (S : Set Spacetime) (x y : CausalEvent S) :
   · rintro ⟨hz, hxy⟩
     exact ⟨⟨z, hz⟩, hxy, rfl⟩
 
-/-- The geometric construction supplies finite intervals for every realized sample. -/
 theorem retained_Icc_finite (ω : Sample)
     (x y : CausalEvent (retainedLocations ω)) : (Set.Icc x y).Finite := by
   have hf := retainedLocations_inter_finite ω (diamond x.point y.point)
@@ -168,9 +127,6 @@ noncomputable instance retainedCausalSet (ω : Sample) :
   exact { (inferInstance : PartialOrder (CausalEvent (retainedLocations ω))),
     LocallyFiniteOrder.ofFiniteIcc (retained_Icc_finite ω) with countable := inferInstance }
 
-#check retainedCausalSet
-
-/-- The legacy causal-volume definition now counts actual retained geometric events. -/
 theorem causalVolume_eq_distinctCount (ω : Sample)
     (x y : CausalEvent (retainedLocations ω)) :
     Pregeometry.causalVolume x y = distinctCount (diamond x.point y.point) ω := by
@@ -179,25 +135,21 @@ theorem causalVolume_eq_distinctCount (ω : Sample)
   simp only [Pregeometry.causalVolume, Pregeometry.causalInterval]
   rw [← Finset.coe_Icc, Set.ncard_coe_finset]
 
-/-- Multiplicity equals this order interval cardinality on the earned global certificate. -/
 theorem causalVolume_eq_mass (ω : Sample) (hω : GoodSample ω)
     (x y : CausalEvent (retainedLocations ω)) :
     (Pregeometry.causalVolume x y : ℝ≥0∞) = sampleMeasure ω (diamond x.point y.point) := by
   rw [causalVolume_eq_distinctCount, sampleMeasure_eq_distinctCount ω hω _
     (diamond_bounded x.point y.point)]
 
-/-- Integrability is established before the fixed-diamond expectation is evaluated. -/
 theorem fixed_diamond_integrable (ρ : ℝ≥0) (x y : Spacetime) :
     Integrable (fun ω => (distinctCount (diamond x y) ω : ℝ)) (samplingLaw ρ) :=
   distinctCount_integrable ρ _ (diamond_closed x y).measurableSet (diamond_bounded x y)
 
-/-- Endpoints are fixed before sampling; no sampled-endpoint expectation is asserted. -/
 theorem expected_fixed_diamond_count (ρ : ℝ≥0) (x y : Spacetime) :
     (∫ ω, (distinctCount (diamond x y) ω : ℝ) ∂samplingLaw ρ) =
       (ρ : ℝ) * volume.real (diamond x y) :=
   expected_distinctCount ρ _ (diamond_closed x y).measurableSet (diamond_bounded x y)
 
-/-- The actual matrix group preserves the Lorentz form on arbitrary vectors. -/
 theorem restricted_isLorentzMap (Λ : RestrictedLorentzGroup) :
     IsLorentzMap (fun u => Λ.val *ᵥ u) where
   map_sub x y := Matrix.mulVec_sub _ _ _
@@ -205,8 +157,6 @@ theorem restricted_isLorentzMap (Λ : RestrictedLorentzGroup) :
     simpa only [lorentzInner, dotProduct_comm] using
       MassShellLorentz.preserves_metric_pair Λ y x
 
-/-- The metric-dual first row is future timelike, so its Lorentz product with any
-future causal vector is nonpositive. This also covers massless vectors. -/
 theorem restricted_isOrthochronous (Λ : RestrictedLorentzGroup) :
     IsOrthochronous (fun u => Λ.val *ᵥ u) := by
   have hrow := congr_fun (congr_fun (MassShellLorentz.lorentz_transpose_metric Λ) 0) 0
@@ -229,7 +179,6 @@ theorem restricted_isOrthochronous (Λ : RestrictedLorentzGroup) :
   rw [Fin.sum_univ_four]
   nlinarith
 
-/-- Actual proper orthochronous Poincare transformations preserve causal precedence. -/
 theorem poincare_precedes (g : PoincareGroup) {x y : Spacetime} (h : Precedes x y) :
     Precedes (poincarePoint g x) (poincarePoint g y) := by
   have hl := minkowskiPrecedes_lorentz_invariant (restricted_isLorentzMap g.2)
@@ -245,8 +194,6 @@ theorem poincare_precedes_iff (g : PoincareGroup) (x y : Spacetime) :
     simpa only [← poincarePoint_mul, inv_mul_cancel, poincarePoint_one] using hi
   · exact poincare_precedes g
 
-/-- A deterministic order isomorphism onto the actual image configuration. It does not
-reindex a sample into the fixed radial shell decomposition. -/
 noncomputable def poincareOrderIso (g : PoincareGroup) (S : Set Spacetime) :
     CausalEvent S ≃o CausalEvent (poincarePoint g '' S) where
   toFun x := ⟨poincarePoint g x.point, ⟨x.point, x.mem, rfl⟩⟩
@@ -258,8 +205,6 @@ noncomputable def poincareOrderIso (g : PoincareGroup) (S : Set Spacetime) :
   right_inv y := CausalEvent.ext ((poincarePoint g).apply_symm_apply y.point)
   map_rel_iff' := poincare_precedes_iff g _ _
 
-
-/-- Actual image configurations retain the same countable locally finite causal structure. -/
 noncomputable instance imageCausalSet (g : PoincareGroup) (ω : Sample) :
     Pregeometry.CausalSet (CausalEvent (poincarePoint g '' retainedLocations ω)) := by
   let e := poincareOrderIso g (retainedLocations ω)
@@ -278,7 +223,6 @@ theorem causalVolume_poincare (g : PoincareGroup) (ω : Sample)
   simpa only [Pregeometry.causalVolume, Pregeometry.causalInterval,
     ← Finset.coe_Icc, Set.ncard_coe_finset] using h
 
-/-- The geometric diamond itself is transported, rather than a fixed box being invariant. -/
 theorem diamond_poincare_image (g : PoincareGroup) (x y : Spacetime) :
     poincarePoint g '' diamond x y = diamond (poincarePoint g x) (poincarePoint g y) := by
   ext z
@@ -298,14 +242,12 @@ theorem diamond_volume_poincare (g : PoincareGroup) (x y : Spacetime) :
   exact window_image_volume _ (poincarePoint_measurePreserving g) _
     (diamond_closed x y).measurableSet
 
-/-- Deterministic Poincare changes of the two fixed endpoints preserve the expectation. -/
 theorem expected_fixed_diamond_poincare (ρ : ℝ≥0) (g : PoincareGroup) (x y : Spacetime) :
     (∫ ω, (distinctCount (diamond (poincarePoint g x) (poincarePoint g y)) ω : ℝ)
       ∂samplingLaw ρ) = ∫ ω, (distinctCount (diamond x y) ω : ℝ) ∂samplingLaw ρ := by
   rw [expected_fixed_diamond_count, expected_fixed_diamond_count, measureReal_def,
     measureReal_def, diamond_volume_poincare]
 
-/-- Concrete events on the time axis. -/
 def timeEvent (t : ℝ) : Spacetime := WithLp.toLp 2 ![t, 0, 0, 0]
 
 theorem timeEvent_precedes (s t : ℝ) : Precedes (timeEvent s) (timeEvent t) ↔ s ≤ t := by
@@ -324,7 +266,6 @@ theorem norm_timeEvent (t : ℝ) : ‖timeEvent t‖ = |t| := by
     simp [timeEvent, Fin.sum_univ_four, Real.norm_eq_abs, sq_abs]
   nlinarith [sq_abs t, norm_nonneg (timeEvent t), abs_nonneg t]
 
-/-- Three distinct time-ordered placements genuinely belong to the first shell. -/
 noncomputable def chainPoint (i : Fin 3) : shell 0 :=
   ⟨timeEvent ((i : ℝ) / 4), by
     simp only [shell, Set.mem_setOf_eq, Nat.cast_zero, zero_add]
@@ -361,7 +302,6 @@ theorem chainSample_locations : retainedLocations chainSample =
 noncomputable def chainEvent (i : Fin 3) : CausalEvent (retainedLocations chainSample) :=
   ⟨(chainPoint i).val, by rw [chainSample_locations]; exact ⟨i, rfl⟩⟩
 
-/-- The explicit causal interval contains three different retained points. -/
 theorem chain_interval_three : Pregeometry.causalVolume (chainEvent 0) (chainEvent 2) = 3 := by
   rw [causalVolume_eq_distinctCount, distinctCount]
   simp only [chainEvent, chainPoint]
@@ -379,7 +319,6 @@ theorem chain_interval_three : Pregeometry.causalVolume (chainEvent 0) (chainEve
   rw [Set.inter_eq_left.mpr hs, Set.ncard_range_of_injective chainPoint_injective]
   simp
 
-/-- A translated nontrivial rational boost preserves this actual three-event interval. -/
 theorem boosted_chain_interval :
     let g : PoincareGroup := (![2, 0, 0, 0], PoincareFourierAction.rationalBoost)
     poincarePoint g 0 ≠ 0 ∧
@@ -393,7 +332,6 @@ theorem boosted_chain_interval :
     norm_num [g, lorentzEuclidean_apply] at ht
   · rw [causalVolume_poincare, chain_interval_three]
 
-/-- A timelike diamond contains the actual volume-one cube, not only a finite example. -/
 theorem unitCube_subset_diamond : PoissonMinkowskiCovariance.unitCube ⊆
     diamond (timeEvent (-2)) (timeEvent 3) := by
   rintro z ⟨u, hu, rfl⟩
@@ -432,7 +370,6 @@ theorem positive_diamond_volume :
     exact lt_of_lt_of_le (by norm_num) h
   · exact (diamond_compact _ _).measure_lt_top
 
-/-- Positive density gives positive expectation in a diamond of positive four-volume. -/
 theorem positive_fixed_diamond_expectation (ρ : ℝ≥0) (hρ : 0 < ρ) :
     0 < ∫ ω, (distinctCount (diamond (timeEvent (-2)) (timeEvent 3)) ω : ℝ)
       ∂samplingLaw ρ := by
@@ -440,8 +377,6 @@ theorem positive_fixed_diamond_expectation (ρ : ℝ≥0) (hρ : 0 < ρ) :
   exact mul_pos (by exact_mod_cast hρ)
     (ENNReal.toReal_pos positive_diamond_volume.1.ne' positive_diamond_volume.2.ne)
 
-/-- Positive density gives positive probability of exactly three distinct events in
-this fixed positive-volume diamond. -/
 theorem fixed_diamond_three_pos (ρ : ℝ≥0) (hρ : 0 < ρ) :
     0 < ((samplingLaw ρ).map (fun ω =>
       (distinctCount (diamond (timeEvent (-2)) (timeEvent 3)) ω : ℝ))).real {3} := by
@@ -456,7 +391,6 @@ theorem fixed_diamond_three_pos (ρ : ℝ≥0) (hρ : 0 < ρ) :
   exact poissonMeasure_real_singleton_pos 3 (mul_pos hρ
     (ENNReal.toNNReal_pos positive_diamond_volume.1.ne' positive_diamond_volume.2.ne))
 
-/-- A genuinely null displacement remains future causal under the nontrivial boost. -/
 theorem lightlike_boost_control :
     let x : Spacetime := WithLp.toLp 2 ![1, 1, 0, 0]
     Precedes 0 x ∧ lorentzInner (WithLp.ofLp x) (WithLp.ofLp x) = 0 ∧
@@ -469,7 +403,6 @@ theorem lightlike_boost_control :
   norm_num [lorentzInner_apply, Matrix.cons_val_two, Matrix.cons_val_three,
     Matrix.head_cons, Matrix.tail_cons]
 
-/-- A null-volume fixed self-diamond is a singleton, by earned antisymmetry. -/
 theorem diamond_self (x : Spacetime) : diamond x x = {x} := by
   ext z
   constructor
@@ -482,13 +415,10 @@ theorem fixed_self_expectation_zero (ρ : ℝ≥0) (x : Spacetime) :
   rw [expected_fixed_diamond_count, diamond_self, measureReal_def, measure_singleton]
   simp
 
-/-- By contrast, a selected retained endpoint is in its own interval. This is a
-pointwise cardinality statement, not an expectation over randomly selected endpoints. -/
 theorem sampled_self_interval_one (ω : Sample) (x : CausalEvent (retainedLocations ω)) :
     Pregeometry.causalVolume x x = 1 := by
   simp [Pregeometry.causalVolume, Pregeometry.causalInterval]
 
-/-- Simultaneous distinct spatial endpoints have an empty causal diamond. -/
 theorem spacelike_diamond_empty :
     diamond (0 : Spacetime) (WithLp.toLp 2 ![0, 1, 0, 0]) = ∅ := by
   apply Set.eq_empty_iff_forall_notMem.mpr
@@ -498,7 +428,6 @@ theorem spacelike_diamond_empty :
   norm_num [lorentzInner_apply, Matrix.cons_val_two, Matrix.cons_val_three,
     Matrix.head_cons, Matrix.tail_cons] at hq
 
-/-- Zero density empties the actual causal carrier almost surely. -/
 theorem zero_density_empty_causal_set :
     ∀ᵐ ω ∂samplingLaw 0, IsEmpty (CausalEvent (retainedLocations ω)) :=
   zero_density_retainedLocations.mono fun ω hω => ⟨fun x => by
@@ -508,7 +437,6 @@ theorem zero_density_empty_causal_set :
 noncomputable def duplicateEvent : CausalEvent (retainedLocations duplicateSample) :=
   ⟨(shellPoint 0).val, by rw [duplicate_retainedLocations]; rfl⟩
 
-/-- Two equal retained inputs give one causal event but mass two. The distinction is real. -/
 theorem duplicate_interval_distinction :
     Pregeometry.causalVolume duplicateEvent duplicateEvent = 1 ∧
       sampleMeasure duplicateSample (diamond duplicateEvent.point duplicateEvent.point) = 2 := by
@@ -516,8 +444,6 @@ theorem duplicate_interval_distinction :
   rw [diamond_self]
   exact duplicateSample_mass_two
 
-/-- Infinite carriers are permitted by the actual CausalSet interface. All intervals remain
-finite; no almost-sure infinite-total-count theorem is asserted. -/
 theorem infinite_causal_carrier : Infinite (CausalEvent (retainedLocations onePerShell)) := by
   letI : Infinite (retainedLocations onePerShell) := onePerShell_locations_infinite.to_subtype
   exact Infinite.of_injective (fun x : retainedLocations onePerShell =>
@@ -546,11 +472,5 @@ assert_pure_kernel spacelike_diamond_empty
 assert_pure_kernel zero_density_empty_causal_set
 assert_pure_kernel duplicate_interval_distinction
 assert_pure_kernel infinite_causal_carrier
-
-#print axioms retainedCausalSet
-#print axioms expected_fixed_diamond_count
-#print axioms poincareOrderIso
-#print axioms boosted_chain_interval
-#print axioms duplicate_interval_distinction
 
 end PhysProof.PoissonMinkowskiCausalSet

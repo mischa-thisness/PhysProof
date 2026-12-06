@@ -4,7 +4,10 @@ Adapted from OpenAI math adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 Source: Main.lean 479–649; arithmetic query addresses and correctness.
 See tableau-runtime-source-manifest.json and NOTICE.md.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.StepDefinability
+
+/-! Cook–Levin Reduction: Tableau Queries — Formalizes `rawCell`, `rawCell_eq`, `rawQuery_def`, `rawQuery_correct`. -/
 
 noncomputable section
 open scoped Classical

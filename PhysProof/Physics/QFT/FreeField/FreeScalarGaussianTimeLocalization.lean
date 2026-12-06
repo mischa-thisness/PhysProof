@@ -2,14 +2,7 @@ import PhysProof.Analysis.Measure.GaussianTimeLocalization
 import PhysProof.Physics.QFT.FreeField.FreeScalarKleinGordonRegularization
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
-/-!
-# Gaussian smoothing preserves the field equation and leaks through a time boundary
-
-The actual free-field coefficient is smoothed in real time. Its shell multiplier
-is derived with the public positive Fourier phase and is realized on the actual
-one-particle Hilbert space. Gaussian localization gives an exponentially small
-remainder, not exact support preservation or a unique-continuation theorem.
--/
+/-! The actual free-field coefficient is smoothed in real time. -/
 
 noncomputable section
 open Set Filter MeasureTheory
@@ -19,7 +12,6 @@ namespace PhysProof.FreeScalarGaussianTimeLocalization
 open PauliJordan FreeScalarLocalRealKleinGordon FreeScalarKleinGordonRegularization
 open GaussianTimeLocalization
 
-/-- The physical angular-frequency multiplier; the width is nonnegative. -/
 def damping (m : ℝ) (hm : 0 < m) (ε : ℝ≥0) (p : Momentum) : ℝ :=
   Real.exp (-(ε : ℝ) * (2 * Real.pi * onShellEnergy m hm p) ^ 2)
 
@@ -41,7 +33,6 @@ theorem continuous_damping (m : ℝ) (hm : 0 < m) (ε : ℝ≥0) :
     damping m hm 0 p = 1 := by simp [damping]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Bounded multiplication preserves L² for every actual Hilbert vector. -/
 theorem damped_memLp (m : ℝ) (hm : 0 < m) (ε : ℝ≥0) (v : OneParticleSpace m hm) :
     MemLp (fun p => (damping m hm ε p : ℂ) * representative m hm v p) 2
       (massShellMeasure m hm) := by
@@ -53,7 +44,6 @@ theorem damped_memLp (m : ℝ) (hm : 0 < m) (ε : ℝ≥0) (v : OneParticleSpace
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (damping_pos m hm ε p)]
   exact mul_le_of_le_one_left (norm_nonneg _) (damping_le_one m hm ε p)
 
-/-- The multiplier applied to the actual one-particle L² vector. -/
 def dampedVector (m : ℝ) (hm : 0 < m) (ε : ℝ≥0) (v : OneParticleSpace m hm) :
     OneParticleSpace m hm :=
   (damped_memLp m hm ε v).toLp (fun p => (damping m hm ε p : ℂ) * representative m hm v p)
@@ -64,7 +54,6 @@ theorem dampedVector_ae (m : ℝ) (hm : 0 < m) (ε : ℝ≥0) (v : OneParticleSp
   (damped_memLp m hm ε v).coeFn_toLp
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Gaussian damping is a contraction on the original Hilbert space. -/
 theorem dampedVector_norm_le (m : ℝ) (hm : 0 < m) (ε : ℝ≥0) (v : OneParticleSpace m hm) :
     ‖dampedVector m hm ε v‖ ≤ ‖v‖ := by
   apply Lp.norm_le_norm_of_ae_le
@@ -79,7 +68,6 @@ theorem dampedVector_norm_le (m : ℝ) (hm : 0 < m) (ε : ℝ≥0) (v : OneParti
   filter_upwards [dampedVector_ae m hm 0 v] with p hp
   simpa only [damping_zero, Complex.ofReal_one, one_mul] using! hp
 
-/-- The exact positive phase in the existing mass-shell Fourier formula. -/
 def shellPhase (m : ℝ) (hm : 0 < m) (z : ClassicalParameter) (p : Momentum) : ℂ :=
   Complex.exp (((2 * Real.pi * (onShellEnergy m hm p * z.1 + inner ℝ p z.2) : ℝ) : ℂ) * Complex.I)
 
@@ -95,18 +83,15 @@ theorem shellPhase_time_sub (m : ℝ) (hm : 0 < m) (z : ClassicalParameter)
   push_cast
   ring
 
-/-- The time integral of the original complex coefficient. -/
 def gaussianFourier (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 < ε)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) : ℂ :=
   ∫ s, (kernel ε hε s : ℂ) * coefficientFourier m hm v f (z.1 - s, z.2)
 
-/-- The actual real solution, smoothed in time. -/
 def gaussianCoefficient (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 < ε)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) : ℝ :=
   ∫ s, kernel ε hε s * regularizedCoefficient m hm v f (z.1 - s, z.2)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Fubini is earned from the shell L¹ amplitude and Gaussian L¹ weight. -/
 theorem gaussianFourier_eq_damped (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 < ε)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) :
     gaussianFourier m hm ε hε v f z =
@@ -172,7 +157,6 @@ theorem gaussianFourier_eq_damped (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 < �
       simp only [A, RCLike.inner_apply, map_mul, Complex.conj_ofReal]
       ring
 
-/-- The complex coefficient has the same uniform translation-unitary bound. -/
 theorem coefficientFourier_bound (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) :
     ‖coefficientFourier m hm v f z‖ ≤ ‖v‖ * ‖massShellRestriction m hm f‖ := by
@@ -182,7 +166,6 @@ theorem coefficientFourier_bound (m : ℝ) (hm : 0 < m)
       ((FockAntiunitary.oneParticleTranslation m hm (spacetime z)).norm_map _))
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The actual time convolution is integrable at every spacetime point. -/
 theorem gaussianFourier_integrable (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 < ε)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) :
     Integrable (fun s => (kernel ε hε s : ℂ) * coefficientFourier m hm v f (z.1 - s, z.2)) := by
@@ -200,7 +183,6 @@ theorem gaussianFourier_integrable (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 < 
     (le_abs_self _)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The real time convolution is the original solution with the earned damped Hilbert vector. -/
 theorem gaussianCoefficient_eq_damped (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 < ε)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) :
     gaussianCoefficient m hm ε hε v f z =
@@ -211,7 +193,6 @@ theorem gaussianCoefficient_eq_damped (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0
   simpa only [RCLike.re_eq_complex_re, Complex.mul_re, Complex.ofReal_re,
     Complex.ofReal_im, zero_mul, sub_zero, regularizedCoefficient_eq_re] using h
 
-/-- Joint smoothness follows only after identifying the actual smoothed coefficient. -/
 theorem contDiff_gaussianCoefficient (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 < ε)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) :
     ContDiff ℝ ∞ (gaussianCoefficient m hm ε hε v f) := by
@@ -219,7 +200,6 @@ theorem contDiff_gaussianCoefficient (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 
   rw [he]
   exact contDiff_regularizedCoefficient _ _ _ _
 
-/-- Gaussian smoothing preserves the actual normalized Klein–Gordon equation. -/
 theorem gaussianCoefficient_kleinGordon (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 < ε)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (t : ℝ) (x : Momentum) :
     deriv (deriv (fun s => gaussianCoefficient m hm ε hε v f (s, x))) t -
@@ -229,7 +209,6 @@ theorem gaussianCoefficient_kleinGordon (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε :
   exact regularizedCoefficient_kleinGordon _ _ _ _ _ _
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The norm difference is an integral of the explicit multiplier difference. -/
 theorem damped_difference_norm_sq (m : ℝ) (hm : 0 < m) (ε : ℝ≥0)
     (v : OneParticleSpace m hm) :
     ‖dampedVector m hm ε v - v‖ ^ 2 =
@@ -250,7 +229,6 @@ theorem damped_difference_norm_sq (m : ℝ) (hm : 0 < m) (ε : ℝ≥0)
       ring
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Strong convergence holds for every Hilbert vector; no energy moments are imposed. -/
 theorem dampedVector_tendsto (m : ℝ) (hm : 0 < m) (v : OneParticleSpace m hm) :
     Tendsto (fun ε : ℝ≥0 => dampedVector m hm ε v) (𝓝 0) (𝓝 v) := by
   let F : ℝ≥0 → Momentum → ℝ := fun ε p =>
@@ -287,7 +265,6 @@ theorem dampedVector_tendsto (m : ℝ) (hm : 0 < m) (v : OneParticleSpace m hm) 
     rw [← damped_difference_norm_sq, Real.sqrt_sq_eq_abs, abs_of_nonneg (norm_nonneg _)]
   simpa only [he, Real.sqrt_zero] using hs
 
-/-- The actual coefficient is real-linear in its Hilbert vector. -/
 theorem regularizedCoefficient_sub (m : ℝ) (hm : 0 < m)
     (v w : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) :
     regularizedCoefficient m hm (v - w) f z =
@@ -296,7 +273,6 @@ theorem regularizedCoefficient_sub (m : ℝ) (hm : 0 < m)
       inner ℂ (x - y) u = inner ℂ x u - inner ℂ y u := inner_sub_left x y u
   simp only [regularizedCoefficient, realFunctional_apply, hsub, Complex.sub_re]
 
-/-- A single Hilbert-space error controls the coefficient error uniformly in real spacetime. -/
 theorem gaussianCoefficient_error_bound (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 < ε)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) :
     |gaussianCoefficient m hm ε hε v f z - regularizedCoefficient m hm v f z| ≤
@@ -304,7 +280,6 @@ theorem gaussianCoefficient_error_bound (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε :
   rw [gaussianCoefficient_eq_damped, ← regularizedCoefficient_sub]
   exact regularizedCoefficient_bound _ _ _ _ _
 
-/-- The geometry-independent error prefactor tends to zero for each actual vector and test. -/
 theorem gaussian_error_tendsto_zero (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) :
     Tendsto (fun ε : ℝ≥0 => ‖dampedVector m hm ε v - v‖ * ‖massShellRestriction m hm f‖)
@@ -313,7 +288,6 @@ theorem gaussian_error_tendsto_zero (m : ℝ) (hm : 0 < m)
     ‖massShellRestriction m hm f‖
   simpa using h
 
-/-- The inherited vanishing cylinder becomes an explicit exponentially small remainder. -/
 theorem gaussian_cylinder_leakage (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 < ε)
     (v : OneParticleSpace m hm) {T r δ : ℝ} (hδ : 0 < δ)
     (hvan : ∀ g : SchwartzSpace4,
@@ -336,7 +310,6 @@ theorem gaussian_cylinder_leakage (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 < �
   refine ⟨?_, hx⟩
   exact (abs_sub t s).trans_lt (by linarith)
 
-/-- At the Carleman scaling `ε = η/(2τ)`, the earned leakage has an exponential rate in `τ`. -/
 theorem gaussian_cylinder_leakage_scaled (m : ℝ) (hm : 0 < m)
     (η τ : ℝ) (hη : 0 < η) (hτ : 0 < τ)
     (v : OneParticleSpace m hm) {T r δ : ℝ} (hδ : 0 < δ)
@@ -356,8 +329,6 @@ theorem gaussian_cylinder_leakage_scaled (m : ℝ) (hm : 0 < m)
     v hδ hvan f hf t x ht hx
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Every positive width retains a nonzero actual compact-mode solution.
-Strict positivity follows from the positive shell multiplier, not a presumed lower bound. -/
 theorem positive_mode_survives (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 < ε) :
     HasCompactSupport (modeTest m hm : Position → ℝ) ∧
       0 < gaussianCoefficient m hm ε hε (modeVector m hm) (modeTest m hm) 0 := by
@@ -406,13 +377,11 @@ theorem positive_mode_survives (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 < ε) 
   rw [← hnorm]
   exact sq_pos_of_pos (norm_pos_iff.2 (modeVector_ne_zero m hm))
 
-/-- The zero-vector control uses the actual convolution. -/
 theorem gaussian_zero_vector (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 < ε)
     (f : SchwartzSpace4) : gaussianCoefficient m hm ε hε 0 f = 0 := by
   ext z
   simp [gaussianCoefficient, zero_vector_control]
 
-/-- The real-valued convolution also has an actual integrable representative. -/
 theorem gaussianCoefficient_integrable (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 < ε)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) :
     Integrable (fun s => kernel ε hε s * regularizedCoefficient m hm v f (z.1 - s, z.2)) := by
@@ -420,18 +389,12 @@ theorem gaussianCoefficient_integrable (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 
     Complex.ofReal_im, zero_mul, sub_zero, regularizedCoefficient_eq_re] using
       (gaussianFourier_integrable m hm ε hε v f z).re
 
-/-- The smoothing keeps the original translation-unitary bound. -/
 theorem gaussianCoefficient_bound (m : ℝ) (hm : 0 < m) (ε : ℝ) (hε : 0 < ε)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) :
     |gaussianCoefficient m hm ε hε v f z| ≤ ‖v‖ * ‖massShellRestriction m hm f‖ := by
   rw [gaussianCoefficient_eq_damped]
   exact (regularizedCoefficient_bound _ _ _ _ _).trans
     (mul_le_mul_of_nonneg_right (dampedVector_norm_le _ _ _ _) (norm_nonneg _))
-
-#check gaussianFourier_eq_damped
-#check gaussianCoefficient_kleinGordon
-#check gaussian_cylinder_leakage_scaled
-#check positive_mode_survives
 
 assert_pure_kernel damping
 assert_pure_kernel damping_pos
@@ -465,12 +428,5 @@ assert_pure_kernel positive_mode_survives
 assert_pure_kernel gaussian_zero_vector
 assert_pure_kernel gaussianCoefficient_integrable
 assert_pure_kernel gaussianCoefficient_bound
-#print axioms positive_mode_survives
-#print axioms gaussian_cylinder_leakage_scaled
-#print axioms dampedVector_tendsto
-#print axioms gaussianCoefficient_error_bound
-#print axioms gaussianCoefficient_kleinGordon
-#print axioms gaussianFourier_eq_damped
-#print axioms dampedVector_norm_le
 
 end PhysProof.FreeScalarGaussianTimeLocalization

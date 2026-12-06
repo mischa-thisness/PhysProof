@@ -1,13 +1,6 @@
 import PhysProof.Algebra.LieGroup.E8GeckCompactTorus
 
-/-!
-# Maximality of the actual compact E8 torus
-
-The constructed eight-circle subgroup is maximal among connected abelian
-supergroups. The actual local exponential chart and invariant Killing norm
-identify its small centralizing elements through the compact Cartan fixed space.
-No global group-centralizer, rank or simply-connectedness assertion is assumed.
--/
+/-! Maximality of the actual compact E8 torus — The constructed eight-circle subgroup is maximal among connected abelian supergroups. -/
 
 noncomputable section
 namespace PhysProof.E8GeckCompactMaximalTorus
@@ -16,7 +9,6 @@ open E8GeckCompactCartan E8GeckCompactTorus E8GeckCompactManifold
 open E8GeckConstruction E8GeckCompactDual
 open scoped Topology
 
-/-- The actual subgroup constructed from eight circles. -/
 def torusSubgroup : Subgroup IdentityAut := torusHom.range
 
 theorem mem_torus_iff (g : IdentityAut) :
@@ -31,7 +23,6 @@ theorem torus_commutes {g h : IdentityAut} (hg : g ∈ torusSubgroup)
   rw [← map_mul, ← map_mul]
   exact congrArg torusHom (mul_comm s t)
 
-/-- Connectedness belongs to the actual subgroup with its induced topology. -/
 theorem torus_connected : ConnectedSpace torusSubgroup := by
   have h : IsConnected (Set.range cartanExp) := isConnected_range continuous_cartanExp
   rw [← torus_range] at h
@@ -40,7 +31,6 @@ theorem torus_connected : ConnectedSpace torusSubgroup := by
 theorem torus_closed : IsClosed (torusSubgroup : Set IdentityAut) :=
   torus_closedEmbedding.isClosed_range
 
-/-- The half-turn makes the connected torus nontrivial. -/
 theorem torus_ne_bot : torusSubgroup ≠ ⊥ := by
   intro h
   have hm : torusHom (Multiplicative.ofAdd (projection (Pi.single 2 Real.pi))) ∈
@@ -48,7 +38,6 @@ theorem torus_ne_bot : torusSubgroup ≠ ⊥ := by
   rw [h, Subgroup.mem_bot] at hm
   exact torus_half_turn_control hm
 
-/-- The actual nonabelian ambient group is strictly larger than this torus. -/
 theorem torus_ne_top : torusSubgroup ≠ ⊤ := by
   intro h
   apply E8GeckCompactSimple.compactSimple.non_abelian
@@ -57,7 +46,6 @@ theorem torus_ne_top : torusSubgroup ≠ ⊤ := by
   · rw [h]; trivial
   · rw [h]; trivial
 
-/-- Exponentiate a vector in the named Killing norm. -/
 def expVector (x : Space) : IdentityAut :=
   ⟨expAut (innerEquiv x) 1, expAut_mem_identityComponent _ _⟩
 
@@ -76,7 +64,6 @@ theorem exponential_model_symm (x : Space) :
 
 theorem expVector_cartan (a : Fin 8 → ℝ) : expVector (cartanLinear a) = cartanExp a := rfl
 
-/-- The actual exponential is injective on a sufficiently small Killing-norm ball. -/
 theorem local_exp_injective : ∃ r : ℝ, 0 < r ∧
     ∀ x y : Space, ‖x‖ < r → ‖y‖ < r → expVector x = expVector y → x = y := by
   have ho : IsOpen (modelEquiv.symm ⁻¹' identityChart.target) :=
@@ -93,7 +80,6 @@ theorem local_exp_injective : ∃ r : ℝ, 0 < r ∧
   change exponential (modelEquiv.symm x) = exponential (modelEquiv.symm y)
   rw [exponential_model_symm, exponential_model_symm, hxy]
 
-/-- Every actual Cartan direction exponentiates into the constructed torus. -/
 theorem expVector_mem_of_cartan {x : Space} (hx : toCompact x ∈ compactCartan) :
     expVector x ∈ torusSubgroup := by
   obtain ⟨h, hh⟩ := hx
@@ -106,14 +92,12 @@ theorem expVector_mem_of_cartan {x : Space} (hx : toCompact x ∈ compactCartan)
   rw [toCompact.apply_symm_apply, coordinates.apply_symm_apply]
   exact hh
 
-/-- Every coroot line is contained in the actual torus at every real parameter. -/
 theorem coroot_exp_mem (h : Cartan) (t : ℝ) :
     expVector (t • toCompact.symm (embedding h)) ∈ torusSubgroup := by
   apply expVector_mem_of_cartan
   rw [map_smul, toCompact.apply_symm_apply]
   exact compactCartan.smul_mem t ⟨h, rfl⟩
 
-/-- The vector exponential along a line is the previously earned one-parameter group. -/
 theorem expVector_line (x : Space) (t : ℝ) :
     (expVector (t • x)).val = expAut (innerEquiv x) t := by
   apply Subtype.ext
@@ -122,7 +106,6 @@ theorem expVector_line (x : Space) (t : ℝ) :
   rw [expOperator, expOperator, one_smul, map_smul]
   congr 1
 
-/-- A vector fixed by the whole torus centralizes the actual compact Cartan. -/
 theorem cartan_of_fixed {x : Space}
     (hx : ∀ g ∈ torusSubgroup, equiv g.val x = x) : toCompact x ∈ compactCartan := by
   apply (self_centralizer _).mp
@@ -141,7 +124,6 @@ theorem cartan_of_fixed {x : Space}
     simpa only [y, toCompact.apply_symm_apply] using hv
   rw [← lie_skew, hb, neg_zero]
 
-/-- The fixed-vector space of the constructed torus is exactly the actual compact Cartan. -/
 theorem torus_fixed_iff (x : Space) :
     (∀ g ∈ torusSubgroup, equiv g.val x = x) ↔ toCompact x ∈ compactCartan := by
   refine ⟨cartan_of_fixed, ?_⟩
@@ -156,13 +138,11 @@ theorem torus_fixed_iff (x : Space) :
   rw [hh', toCompact.symm_apply_apply] at he
   exact he
 
-/-- Conjugation of the genuine exponential in the actual identity component. -/
 theorem expVector_conjugation (g : IdentityAut) (x : Space) :
     expVector (equiv g.val x) = g * expVector x * g⁻¹ := by
   apply Subtype.ext
   exact expAut_conjugation g.val x 1
 
-/-- Local injectivity and the invariant norm turn group centralization into Cartan membership. -/
 theorem small_centralizing_exp : ∃ r : ℝ, 0 < r ∧ ∀ x : Space, ‖x‖ < r →
     (∀ g ∈ torusSubgroup, g * expVector x = expVector x * g) →
       expVector x ∈ torusSubgroup := by
@@ -172,7 +152,6 @@ theorem small_centralizing_exp : ∃ r : ℝ, 0 < r ∧ ∀ x : Space, ‖x‖ <
   apply hinj _ _ (by simpa only [equiv_norm] using hx) hx
   rw [expVector_conjugation, hc g hg, mul_inv_cancel_right]
 
-/-- Nearby elements of the actual group centralizing the torus already lie in the torus. -/
 theorem local_centralizer : ∃ U ∈ 𝓝 (1 : IdentityAut), ∀ g ∈ U,
     (∀ t ∈ torusSubgroup, t * g = g * t) → g ∈ torusSubgroup := by
   obtain ⟨r, hr, hsmall⟩ := small_centralizing_exp
@@ -193,7 +172,6 @@ theorem local_centralizer : ∃ U ∈ 𝓝 (1 : IdentityAut), ∀ g ∈ U,
   rw [he]
   exact hcomm t ht
 
-/-- Any connected abelian subgroup containing the actual eight-circle torus equals it. -/
 theorem maximal_connected_abelian (H : Subgroup IdentityAut) [ConnectedSpace H]
     (hTH : torusSubgroup ≤ H)
     (hcomm : ∀ g ∈ H, ∀ h ∈ H, g * h = h * g) : H = torusSubgroup := by
@@ -215,13 +193,11 @@ theorem maximal_connected_abelian (H : Subgroup IdentityAut) [ConnectedSpace H]
   have hm : (⟨g,hg⟩ : H) ∈ N := by rw [htop]; trivial
   exact hm
 
-/-- A strictly larger connected subgroup must contain a noncommuting pair. -/
 theorem larger_connected_nonabelian (H : Subgroup IdentityAut) [ConnectedSpace H]
     (hTH : torusSubgroup < H) : ∃ g ∈ H, ∃ h ∈ H, g * h ≠ h * g := by
   by_contra! hc
   exact hTH.ne (maximal_connected_abelian H hTH.le hc).symm
 
-/-- The proper torus is not an open subgroup of the connected actual E8 group. -/
 theorem torus_not_open : ¬ IsOpen (torusSubgroup : Set IdentityAut) := by
   intro ho
   apply torus_ne_top
@@ -229,9 +205,6 @@ theorem torus_not_open : ¬ IsOpen (torusSubgroup : Set IdentityAut) := by
   exact (show IsClopen (torusSubgroup : Set IdentityAut) from
     ⟨torusSubgroup.isClosed_of_isOpen ho, ho⟩).eq_univ ⟨1,torusSubgroup.one_mem⟩
 
-#check torus_fixed_iff
-#check local_centralizer
-#check maximal_connected_abelian
 example : torusSubgroup ≠ ⊥ ∧ torusSubgroup ≠ ⊤ := ⟨torus_ne_bot, torus_ne_top⟩
 example : ConnectedSpace torusSubgroup := torus_connected
 assert_pure_kernel torusSubgroup
@@ -258,13 +231,4 @@ assert_pure_kernel local_centralizer
 assert_pure_kernel maximal_connected_abelian
 assert_pure_kernel larger_connected_nonabelian
 assert_pure_kernel torus_not_open
-#print axioms torus_connected
-#print axioms torus_ne_bot
-#print axioms torus_ne_top
-#print axioms torus_fixed_iff
-#print axioms local_exp_injective
-#print axioms local_centralizer
-#print axioms maximal_connected_abelian
-#print axioms larger_connected_nonabelian
-#print axioms torus_not_open
 end PhysProof.E8GeckCompactMaximalTorus

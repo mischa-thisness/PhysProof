@@ -8,74 +8,7 @@ import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Analysis.Normed.Operator.Compact.Basic
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Integral operators with a continuous kernel on a compact space are compact
-
-Let `X` be a compact Hausdorff space with its Borel σ-algebra and a finite measure `μ`, and
-let `𝕜` be `ℝ` or `ℂ` (any `RCLike` field). For a continuous kernel `K : C(X × X, 𝕜)` this
-module constructs the integral operator
-
-  `(kernelOperator μ K f)(x) = ∫ K(x, y) f(y) dμ(y)`
-
-as a bounded operator on the genuine `L²` space `Lp 𝕜 2 μ` of almost-everywhere classes, and
-proves it is compact.
-
-* `kernelOperator_coeFn`: the operator acts by that integral, almost everywhere. The output
-  even has a continuous representative: `kernelOperator μ K` factors through `C(X, 𝕜)`.
-* `norm_kernelOperator_le`: `‖kernelOperator μ K‖ ≤ μ(X) · ‖K‖∞`. The constant is attained by
-  the constant kernel `1` (`norm_kernelOperator_one`, `norm_kernelOperator_one_eq_bound`).
-* `kernelOperatorCLM`: `K ↦ kernelOperator μ K` is itself a bounded linear map.
-* `kernelOperator_prodKernel`: a product kernel `a(x) b(y)` gives the rank-one operator
-  `f ↦ ⟪b̄, f⟫ a`; the conjugate is necessary over `ℂ` (`not_kernelOperator_prodKernel_noConj`).
-  `finiteDimensional_range_of_mem_prodKernelSpan`: finite sums of product kernels give finite
-  rank operators.
-* `prodKernelAlgebra_dense`: finite sums of product kernels form a star subalgebra of
-  `C(X × X, 𝕜)` that separates points (Urysohn on the compact Hausdorff `X`), so it is dense
-  by the Stone–Weierstrass theorem.
-* `kernelOperator_isCompactOperator`: **every such operator is compact.** The compact operators
-  form a closed submodule; its preimage under `kernelOperatorCLM` is a closed submodule that
-  contains every product kernel, hence their span, hence the closure of that span, which is
-  everything.
-* `isCompactOperator_of_coeFn`: any bounded operator on `L²(μ)`, however it was constructed,
-  whose action is integration against a continuous kernel is compact.
-* `kernelOperator_isSymmetric`: a conjugate-symmetric kernel gives a symmetric operator. This
-  one assumes `X` second countable, so that the continuous kernel is measurable for the product
-  σ-algebra used by Fubini.
-
-The argument uses no orthonormal basis and no Hilbert–Schmidt summability, so it covers real
-`L²`, the setting of `PhysProof.Analysis.PerronFrobenius`, as well as complex `L²`.
-`PhysProof.Analysis.hilbertSchmidt_isCompact` is stated for complex Hilbert spaces only.
-
-## Layering
-
-This is a layer-one (`Analysis`) module and imports nothing from `Physics`. Applications to the
-glued Wilson kernel of `PhysProof.WilsonTransferL2` belong in a `Physics`-layer module that
-imports this one; they are not stated here. The concrete instances below are the unit interval
-with Lebesgue measure, two points with counting measure, and a one-point probability space.
-
-## Scope: what is not proved here
-
-* Only compactness (and the norm bound, finite rank of product sums, symmetry). No spectral
-  theorem is invoked and no statement about eigenvalues, their discreteness, simplicity, or a gap
-  is proved in this module. Compactness and symmetry are two of the hypotheses of
-  `PhysProof.Analysis.perronFrobenius_simpleLargestEigenvalue`; positivity of the quadratic form
-  and `T ≠ 0` are the other two and depend on the kernel. The interface examples at the end show
-  the hand-off, and that all four hypotheses can hold together (constant kernel on `[0, 1]`).
-  `perronFrobenius_gap` still takes simplicity of the top eigenvalue as a hypothesis.
-* Hausdorffness of `X` is used only to separate points (Urysohn). The conclusion is expected to
-  hold for every compact `X`, but that route is not formalized. `BorelSpace X` and finiteness of
-  `μ` are used to place continuous functions in `L²`.
-* Any other construction of an operator with the same integral action equals `kernelOperator`
-  by `eq_kernelOperator_of_coeFn`, and so is compact by `isCompactOperator_of_coeFn`.
-
-## References
-
-* M. Reed and B. Simon, *Methods of Modern Mathematical Physics I*, Thms VI.22–VI.23 (a
-  continuous kernel on a compact finite-measure space is square-integrable, so it gives a
-  Hilbert–Schmidt operator, and Hilbert–Schmidt operators are compact). This module proves the
-  compactness by a different route (Stone–Weierstrass), not through Hilbert–Schmidt theory.
-* M. H. Stone, *The generalized Weierstrass approximation theorem*, Math. Mag. 21 (1948).
--/
+/-! Let `X` be a compact Hausdorff space with its Borel σ-algebra and a finite measure `μ`, and let `𝕜` be `ℝ` or `ℂ` (any `RCLike` field). -/
 
 noncomputable section
 
@@ -88,17 +21,11 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 variable {X : Type*} [TopologicalSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
 variable (μ : Measure X) [IsFiniteMeasure μ]
 
-/-! ### The operator -/
-
 variable (𝕜) in
-/-- The inclusion of continuous functions into `L²(μ)`, Mathlib's `ContinuousMap.toLp`. -/
 abbrev incl : C(X, 𝕜) →L[𝕜] Lp 𝕜 2 μ := ContinuousMap.toLp (E := 𝕜) 2 μ 𝕜
 
-/-- The conjugated kernel section `y ↦ conj K(x, y)`, as an L² class. -/
 def row (K : C(X × X, 𝕜)) (x : X) : Lp 𝕜 2 μ := incl 𝕜 μ (star (K.curry x))
 
-/-- The kernel section moves continuously in `L²`: `x ↦ K(x, ·)` is continuous into the
-sup-norm space `C(X, 𝕜)`, which includes continuously into `L²`. -/
 theorem continuous_row (K : C(X × X, 𝕜)) : Continuous (row μ K) :=
   (incl 𝕜 μ).continuous.comp (continuous_star.comp K.curry.continuous)
 
@@ -115,13 +42,11 @@ theorem norm_row_le (K : C(X × X, 𝕜)) (x : X) : ‖row μ K x‖ ≤ ‖incl
   rw [norm_star]
   exact norm_curry_le K x
 
-/-- The value of the integral operator at `x`, written as an L² pairing. -/
 def applyFn (K : C(X × X, 𝕜)) (f : Lp 𝕜 2 μ) (x : X) : 𝕜 := ⟪row μ K x, f⟫_𝕜
 
 theorem continuous_applyFn (K : C(X × X, 𝕜)) (f : Lp 𝕜 2 μ) : Continuous (applyFn μ K f) :=
   (continuous_row μ K).inner continuous_const
 
-/-- The pairing is the integral `∫ K(x, y) f(y) dμ(y)`. -/
 theorem applyFn_eq_integral (K : C(X × X, 𝕜)) (f : Lp 𝕜 2 μ) (x : X) :
     applyFn μ K f x = ∫ y, K (x, y) * f y ∂μ := by
   unfold applyFn row
@@ -132,7 +57,6 @@ theorem applyFn_eq_integral (K : C(X × X, 𝕜)) (f : Lp 𝕜 2 μ) (x : X) :
   rw [hy, RCLike.inner_apply']
   simp [ContinuousMap.curry_apply]
 
-/-- The continuous output function of the integral operator. -/
 def applyCont (K : C(X × X, 𝕜)) (f : Lp 𝕜 2 μ) : C(X, 𝕜) :=
   ⟨applyFn μ K f, continuous_applyFn μ K f⟩
 
@@ -142,7 +66,6 @@ theorem norm_applyCont_le (K : C(X × X, 𝕜)) (f : Lp 𝕜 2 μ) :
     (norm_inner_le_norm _ _).trans
       (mul_le_mul_of_nonneg_right (norm_row_le μ K x) (norm_nonneg f))
 
-/-- The integral operator from `L²(μ)` into continuous functions, as a bounded linear map. -/
 def toCont (K : C(X × X, 𝕜)) : Lp 𝕜 2 μ →L[𝕜] C(X, 𝕜) :=
   LinearMap.mkContinuous
     { toFun := applyCont μ K
@@ -156,12 +79,9 @@ def toCont (K : C(X × X, 𝕜)) : Lp 𝕜 2 μ →L[𝕜] C(X, 𝕜) :=
         exact inner_smul_right _ _ _ }
     (‖incl 𝕜 μ‖ * ‖K‖) (norm_applyCont_le μ K)
 
-/-- **The integral operator** `(T_K f)(x) = ∫ K(x, y) f(y) dμ(y)` on `L²(μ)`. It is the
-composite `L²(μ) → C(X, 𝕜) → L²(μ)`. -/
 def kernelOperator (K : C(X × X, 𝕜)) : Lp 𝕜 2 μ →L[𝕜] Lp 𝕜 2 μ :=
   (incl 𝕜 μ).comp (toCont μ K)
 
-/-- The operator acts by integration against the kernel, almost everywhere. -/
 theorem kernelOperator_coeFn (K : C(X × X, 𝕜)) (f : Lp 𝕜 2 μ) :
     kernelOperator μ K f =ᵐ[μ] fun x => ∫ y, K (x, y) * f y ∂μ := by
   filter_upwards [ContinuousMap.coeFn_toLp (E := 𝕜) (p := 2) μ (𝕜 := 𝕜) (toCont μ K f)]
@@ -178,7 +98,6 @@ theorem norm_kernelOperator_le' (K : C(X × X, 𝕜)) :
   calc ‖incl 𝕜 μ‖ * ‖toCont μ K‖ ≤ ‖incl 𝕜 μ‖ * (‖incl 𝕜 μ‖ * ‖K‖) := by gcongr
     _ = ‖incl 𝕜 μ‖ ^ 2 * ‖K‖ := by ring
 
-/-- `‖C(X, 𝕜) → L²(μ)‖² ≤ μ(X)`. -/
 theorem norm_incl_sq_le : ‖incl 𝕜 μ‖ ^ 2 ≤ μ.real Set.univ := by
   have h := ContinuousMap.toLp_norm_le (E := 𝕜) (p := 2) μ (𝕜 := 𝕜)
   have h2 : (2 : ℝ≥0∞).toReal⁻¹ = (1 / 2 : ℝ) := by norm_num
@@ -188,20 +107,16 @@ theorem norm_incl_sq_le : ‖incl 𝕜 μ‖ ^ 2 ≤ μ.real Set.univ := by
         rw [← Real.rpow_natCast, ← Real.rpow_mul (NNReal.coe_nonneg _)]
         norm_num [measureUnivNNReal, measureReal_def, ENNReal.coe_toNNReal_eq_toReal]
 
-/-- **Norm bound**: `‖T_K‖ ≤ μ(X) · ‖K‖∞`. -/
 theorem norm_kernelOperator_le (K : C(X × X, 𝕜)) :
     ‖kernelOperator μ K‖ ≤ μ.real Set.univ * ‖K‖ :=
   (norm_kernelOperator_le' μ K).trans
     (mul_le_mul_of_nonneg_right (norm_incl_sq_le μ) (norm_nonneg K))
 
-/-- An operator with the same integral action is `kernelOperator μ K`. -/
 theorem eq_kernelOperator_of_coeFn (K : C(X × X, 𝕜)) (T : Lp 𝕜 2 μ →L[𝕜] Lp 𝕜 2 μ)
     (hT : ∀ f : Lp 𝕜 2 μ, T f =ᵐ[μ] fun x => ∫ y, K (x, y) * f y ∂μ) :
     T = kernelOperator μ K := by
   ext1 f
   exact Lp.ext ((hT f).trans (kernelOperator_coeFn μ K f).symm)
-
-/-! ### Linearity in the kernel -/
 
 theorem row_add (K L : C(X × X, 𝕜)) (x : X) : row μ (K + L) x = row μ K x + row μ L x := by
   unfold row
@@ -222,7 +137,6 @@ theorem toCont_add_apply (K L : C(X × X, 𝕜)) (f : Lp 𝕜 2 μ) :
   change ⟪row μ (K + L) x, f⟫_𝕜 = ⟪row μ K x, f⟫_𝕜 + ⟪row μ L x, f⟫_𝕜
   rw [row_add, inner_add_left]
 
-/-- The two conjugations, in `row` and in the first slot of the inner product, cancel. -/
 theorem toCont_smul_apply (c : 𝕜) (K : C(X × X, 𝕜)) (f : Lp 𝕜 2 μ) :
     toCont μ (c • K) f = c • toCont μ K f := by
   ext x
@@ -242,7 +156,6 @@ theorem kernelOperator_smul (c : 𝕜) (K : C(X × X, 𝕜)) :
   change incl 𝕜 μ (toCont μ (c • K) f) = c • incl 𝕜 μ (toCont μ K f)
   rw [toCont_smul_apply, map_smul]
 
-/-- `K ↦ T_K` is a bounded linear map from continuous kernels to operators on `L²(μ)`. -/
 def kernelOperatorCLM : C(X × X, 𝕜) →L[𝕜] (Lp 𝕜 2 μ →L[𝕜] Lp 𝕜 2 μ) :=
   LinearMap.mkContinuous
     { toFun := kernelOperator μ
@@ -257,10 +170,7 @@ theorem kernelOperatorCLM_apply (K : C(X × X, 𝕜)) :
 theorem kernelOperator_zero : kernelOperator μ (0 : C(X × X, 𝕜)) = 0 :=
   (kernelOperatorCLM μ).map_zero
 
-/-! ### Product kernels give rank-one operators -/
-
 omit [MeasurableSpace X] [BorelSpace X] in
-/-- The product kernel `(x, y) ↦ a x * b y`. -/
 def prodKernel (a b : C(X, 𝕜)) : C(X × X, 𝕜) :=
   a.comp ContinuousMap.fst * b.comp ContinuousMap.snd
 
@@ -276,7 +186,6 @@ theorem row_prodKernel (a b : C(X, 𝕜)) (x : X) :
   ext y
   simp [ContinuousMap.curry_apply]
 
-/-- A product kernel `a(x) b(y)` gives the rank-one operator `f ↦ ⟪b̄, f⟫ a`. -/
 theorem kernelOperator_prodKernel (a b : C(X, 𝕜)) :
     kernelOperator μ (prodKernel a b) =
       (innerSL 𝕜 (incl 𝕜 μ (star b))).smulRight (incl 𝕜 μ a) := by
@@ -289,7 +198,6 @@ theorem kernelOperator_prodKernel (a b : C(X, 𝕜)) :
   rw [row_prodKernel, inner_smul_left]
   simp [mul_comm]
 
-/-- A rank-one operator factors through the locally compact scalar field, so is compact. -/
 theorem isCompactOperator_kernelOperator_prodKernel (a b : C(X, 𝕜)) :
     IsCompactOperator (kernelOperator μ (prodKernel a b)) := by
   rw [kernelOperator_prodKernel]
@@ -300,22 +208,17 @@ theorem isCompactOperator_kernelOperator_prodKernel (a b : C(X, 𝕜)) :
   funext f
   simp [ContinuousLinearMap.toSpanSingleton_apply]
 
-/-! ### The star algebra of finite sums of product kernels -/
-
 variable (𝕜 X) in
-/-- All product kernels. -/
 def prodKernels : Set C(X × X, 𝕜) :=
   Set.range fun ab : C(X, 𝕜) × C(X, 𝕜) => prodKernel ab.1 ab.2
 
 variable (𝕜 X) in
-/-- Finite linear combinations of product kernels. -/
 def prodKernelSpan : Submodule 𝕜 C(X × X, 𝕜) := Submodule.span 𝕜 (prodKernels 𝕜 X)
 
 omit [CompactSpace X] [MeasurableSpace X] [BorelSpace X] in
 theorem prodKernel_mem (a b : C(X, 𝕜)) : prodKernel a b ∈ prodKernelSpan 𝕜 X :=
   Submodule.subset_span ⟨(a, b), rfl⟩
 
-/-- **Finite sums of product kernels give finite-rank operators.** -/
 theorem finiteDimensional_range_of_mem_prodKernelSpan {K : C(X × X, 𝕜)}
     (hK : K ∈ prodKernelSpan 𝕜 X) :
     FiniteDimensional 𝕜 (LinearMap.range (kernelOperator μ K : Lp 𝕜 2 μ →ₗ[𝕜] Lp 𝕜 2 μ)) := by
@@ -400,7 +303,6 @@ theorem star_mem_prodKernelSpan {K : C(X × X, 𝕜)} (hK : K ∈ prodKernelSpan
   | smul c K _ h => rw [star_smul]; exact Submodule.smul_mem _ _ h
 
 variable (𝕜 X) in
-/-- Finite sums of product kernels, as a star subalgebra of `C(X × X, 𝕜)`. -/
 def prodKernelAlgebra : StarSubalgebra 𝕜 C(X × X, 𝕜) :=
   { (prodKernelSpan 𝕜 X).toSubalgebra one_mem_prodKernelSpan
       (fun _ _ => mul_mem_prodKernelSpan) with
@@ -411,7 +313,6 @@ theorem coe_prodKernelAlgebra :
     (prodKernelAlgebra 𝕜 X : Set C(X × X, 𝕜)) = prodKernelSpan 𝕜 X := rfl
 
 omit [CompactSpace X] [MeasurableSpace X] [BorelSpace X] in
-/-- On a normal T1 space, continuous scalar functions separate points (Urysohn). -/
 theorem exists_continuousMap_ne [NormalSpace X] [T1Space X] {x y : X} (h : x ≠ y) :
     ∃ a : C(X, 𝕜), a x ≠ a y := by
   obtain ⟨f, hf0, hf1, -⟩ := exists_continuous_zero_one_of_isClosed
@@ -423,7 +324,6 @@ theorem exists_continuousMap_ne [NormalSpace X] [T1Space X] {x y : X} (h : x ≠
   simp [h0, h1]
 
 omit [MeasurableSpace X] [BorelSpace X] in
-/-- Product kernels separate the points of `X × X` when `X` is compact Hausdorff. -/
 theorem prodKernelAlgebra_separatesPoints [T2Space X] :
     (prodKernelAlgebra 𝕜 X).SeparatesPoints := by
   intro p q hpq
@@ -437,21 +337,11 @@ theorem prodKernelAlgebra_separatesPoints [T2Space X] :
     simpa using ha
 
 omit [MeasurableSpace X] [BorelSpace X] in
-/-- **Stone–Weierstrass for product kernels**: finite sums `∑ aᵢ(x) bᵢ(y)` are uniformly dense
-in `C(X × X, 𝕜)`. -/
 theorem prodKernelAlgebra_dense [T2Space X] :
     (prodKernelAlgebra 𝕜 X).topologicalClosure = ⊤ :=
   ContinuousMap.starSubalgebra_topologicalClosure_eq_top_of_separatesPoints _
     prodKernelAlgebra_separatesPoints
 
-/-! ### Compactness -/
-
-/-- **Integral operators with a continuous kernel on a compact Hausdorff space are compact.**
-
-The set of kernels whose operator is compact is the preimage of Mathlib's closed submodule
-`compactOperator` under the bounded linear map `kernelOperatorCLM`, so it is a closed submodule
-of `C(X × X, 𝕜)`. It contains every product kernel (rank one), hence their span, hence the
-closure of that span, which is everything by `prodKernelAlgebra_dense`. -/
 theorem kernelOperator_isCompactOperator [T2Space X] (K : C(X × X, 𝕜)) :
     IsCompactOperator (kernelOperator μ K) := by
   let Q : Submodule 𝕜 C(X × X, 𝕜) :=
@@ -468,8 +358,6 @@ theorem kernelOperator_isCompactOperator [T2Space X] (K : C(X × X, 𝕜)) :
     trivial
   exact closure_minimal (by rw [coe_prodKernelAlgebra]; exact hspan) hQ hK
 
-/-- Any bounded operator on `L²(μ)` whose action is integration against a continuous kernel is
-compact, however it was constructed. -/
 theorem isCompactOperator_of_coeFn [T2Space X] (K : C(X × X, 𝕜))
     (T : Lp 𝕜 2 μ →L[𝕜] Lp 𝕜 2 μ)
     (hT : ∀ f : Lp 𝕜 2 μ, T f =ᵐ[μ] fun x => ∫ y, K (x, y) * f y ∂μ) :
@@ -477,14 +365,10 @@ theorem isCompactOperator_of_coeFn [T2Space X] (K : C(X × X, 𝕜))
   rw [eq_kernelOperator_of_coeFn μ K T hT]
   exact kernelOperator_isCompactOperator μ K
 
-/-! ### Symmetric kernels -/
-
 section Symmetric
 
 variable [SecondCountableTopology X]
 
-/-- The double integral defining `⟪f, T_K g⟫` is absolutely convergent. Second countability
-makes the continuous kernel measurable for the product σ-algebra. -/
 theorem integrable_pairing (K : C(X × X, 𝕜)) (f g : Lp 𝕜 2 μ) :
     Integrable (fun p : X × X => starRingEnd 𝕜 (f p.1) * K p * g p.2) (μ.prod μ) := by
   have hf : Integrable f μ := (Lp.memLp f).integrable (by norm_num)
@@ -498,7 +382,6 @@ theorem integrable_pairing (K : C(X × X, 𝕜)) (f g : Lp 𝕜 2 μ) :
       calc ‖f p.1‖ * ‖K p‖ * ‖g p.2‖ = ‖K p‖ * (‖f p.1‖ * ‖g p.2‖) := by ring
         _ ≤ ‖K‖ * (‖f p.1‖ * ‖g p.2‖) := by gcongr
 
-/-- The L² pairing with `T_K g` is the double integral of the kernel. -/
 theorem inner_kernelOperator_eq_integral (K : C(X × X, 𝕜)) (f g : Lp 𝕜 2 μ) :
     ⟪f, kernelOperator μ K g⟫_𝕜 =
       ∫ p : X × X, starRingEnd 𝕜 (f p.1) * K p * g p.2 ∂μ.prod μ := by
@@ -509,8 +392,6 @@ theorem inner_kernelOperator_eq_integral (K : C(X × X, 𝕜)) (f g : Lp 𝕜 2 
   apply integral_congr_ae
   exact Filter.Eventually.of_forall fun y => (mul_assoc _ _ _).symm
 
-/-- A conjugate-symmetric continuous kernel, `K(y, x) = conj K(x, y)`, gives a symmetric
-operator. -/
 theorem kernelOperator_isSymmetric (K : C(X × X, 𝕜))
     (hK : ∀ x y, K (y, x) = starRingEnd 𝕜 (K (x, y))) :
     (kernelOperator μ K).toLinearMap.IsSymmetric := by
@@ -527,9 +408,6 @@ theorem kernelOperator_isSymmetric (K : C(X × X, 𝕜))
 
 end Symmetric
 
-/-! ### A negative control: the conjugate in the rank-one formula is necessary -/
-
-/-- Pairing of two constant functions in `L²(μ)`. -/
 theorem inner_incl_const (c d : 𝕜) :
     ⟪incl 𝕜 μ (ContinuousMap.const X c), incl 𝕜 μ (ContinuousMap.const X d)⟫_𝕜 =
       μ.real Set.univ * (starRingEnd 𝕜 c * d) := by
@@ -545,9 +423,6 @@ theorem inner_incl_const (c d : 𝕜) :
     rfl
   rw [integral_congr_ae h, integral_const, RCLike.real_smul_eq_coe_mul]
 
-/-- **Negative control.** Over `ℂ`, dropping the conjugate from `kernelOperator_prodKernel`
-gives a false formula: on a one-point probability space with `a = 1`, `b = i`, the two sides
-pair against the constant `1` to `i` and `-i`. -/
 theorem not_kernelOperator_prodKernel_noConj :
     ¬ ∀ a b : C(Unit, ℂ),
       kernelOperator (Measure.dirac ()) (prodKernel a b) =
@@ -566,13 +441,10 @@ theorem not_kernelOperator_prodKernel_noConj :
     mul_neg, μ₀] at h1
   exact absurd (congrArg Complex.im h1) (by norm_num)
 
-/-! ### The norm bound is attained -/
-
 omit [MeasurableSpace X] [BorelSpace X] in
 theorem norm_oneKernel_le : ‖(1 : C(X × X, 𝕜))‖ ≤ 1 :=
   (ContinuousMap.norm_le _ zero_le_one).2 fun p => by simp
 
-/-- The squared L² norm of the constant function `1` is `μ(X)`. -/
 theorem norm_incl_one_sq : ‖incl 𝕜 μ (1 : C(X, 𝕜))‖ ^ 2 = μ.real Set.univ := by
   rw [@norm_sq_eq_re_inner 𝕜]
   have h : ⟪incl 𝕜 μ (1 : C(X, 𝕜)), incl 𝕜 μ 1⟫_𝕜 =
@@ -581,7 +453,6 @@ theorem norm_incl_one_sq : ‖incl 𝕜 μ (1 : C(X, 𝕜))‖ ^ 2 = μ.real Set
   rw [h]
   simp
 
-/-- The constant kernel `1` maps the constant function `1` to `μ(X) • 1`. -/
 theorem kernelOperator_one_incl_one :
     kernelOperator μ (1 : C(X × X, 𝕜)) (incl 𝕜 μ 1) =
       ((μ.real Set.univ : ℝ) : 𝕜) • incl 𝕜 μ 1 := by
@@ -597,8 +468,6 @@ theorem kernelOperator_one_incl_one :
   rw [h]
   simp
 
-/-- **The constant kernel attains the norm bound**: `‖T_1‖ = μ(X)`, for every finite measure
-(including the zero measure, where both sides vanish). -/
 theorem norm_kernelOperator_one :
     ‖kernelOperator μ (1 : C(X × X, 𝕜))‖ = μ.real Set.univ := by
   apply le_antisymm
@@ -617,8 +486,6 @@ theorem norm_kernelOperator_one :
       exact norm_nonneg _
     · exact le_of_mul_le_mul_right hT h
 
-/-- **The bound `norm_kernelOperator_le` is attained**: `‖T_1‖ = μ(X) · ‖1‖∞`, so its constant
-cannot be lowered. On a nonempty `X`, `‖1‖∞ = 1`; on an empty `X` both sides are `0`. -/
 theorem norm_kernelOperator_one_eq_bound :
     ‖kernelOperator μ (1 : C(X × X, 𝕜))‖ = μ.real Set.univ * ‖(1 : C(X × X, 𝕜))‖ := by
   rcases isEmpty_or_nonempty X with hX | hX
@@ -627,43 +494,23 @@ theorem norm_kernelOperator_one_eq_bound :
 
 end PhysProof.ContinuousKernelCompact
 
-/-! ## Checks, concrete instances and controls -/
-
 namespace PhysProof.ContinuousKernelCompact
 
 open MeasureTheory
 
-#check @kernelOperator
-#check @kernelOperator_coeFn
-#check @norm_kernelOperator_le
-#check @norm_kernelOperator_one_eq_bound
-#check @kernelOperator_prodKernel
-#check @finiteDimensional_range_of_mem_prodKernelSpan
-#check @prodKernelAlgebra_dense
-#check @kernelOperator_isCompactOperator
-#check @isCompactOperator_of_coeFn
-#check @kernelOperator_isSymmetric
-
--- Infinite-dimensional instance: complex L² of the unit interval with Lebesgue measure.
 example (K : C(unitInterval × unitInterval, ℂ)) :
     IsCompactOperator (kernelOperator (volume : Measure unitInterval) K) :=
   kernelOperator_isCompactOperator _ K
 
--- Finite instance: real L² of two points with counting measure (a 2 × 2 matrix).
 example (K : C(Fin 2 × Fin 2, ℝ)) :
     IsCompactOperator (kernelOperator (Measure.count : Measure (Fin 2)) K) :=
   kernelOperator_isCompactOperator _ K
 
--- Negative control: halving the norm bound is false. On a one-point probability space the
--- constant kernel has `‖T‖ = μ(X) · ‖K‖∞ = 1`.
 example : ¬ ‖kernelOperator (Measure.dirac ()) (1 : C(Unit × Unit, ℂ))‖ ≤
     (1 / 2) * ((Measure.dirac ()).real Set.univ * ‖(1 : C(Unit × Unit, ℂ))‖) := by
   rw [← norm_kernelOperator_one_eq_bound, norm_kernelOperator_one]
   norm_num
 
--- Interface: for a real symmetric continuous kernel, compactness and symmetry discharge two of
--- the four hypotheses of the in-tree Perron–Frobenius existence theorem. `T ≠ 0` and
--- positivity of the quadratic form stay as hypotheses: they depend on the kernel.
 example {Y : Type*} [TopologicalSpace Y] [CompactSpace Y] [T2Space Y]
     [SecondCountableTopology Y] [MeasurableSpace Y] [BorelSpace Y]
     (ν : Measure Y) [IsFiniteMeasure ν] (K : C(Y × Y, ℝ)) (hK : ∀ x y, K (y, x) = K (x, y))
@@ -674,10 +521,6 @@ example {Y : Type*} [TopologicalSpace Y] [CompactSpace Y] [T2Space Y]
     (kernelOperator_isCompactOperator ν K)
     (kernelOperator_isSymmetric ν K fun x y => by simpa using hK x y) hne hpos
 
--- The four Perron–Frobenius hypotheses can all hold at once, so the interface above is not
--- vacuous: the constant kernel on `[0, 1]` (real, Lebesgue) is compact, symmetric, positive and
--- nonzero, and the theorem applies with nothing left open. It is a rank-one toy, not a
--- physical operator.
 example : ∃ v, ‖v‖ = 1 ∧
     kernelOperator (volume : Measure unitInterval) (1 : C(unitInterval × unitInterval, ℝ)) v =
       ‖kernelOperator (volume : Measure unitInterval)
@@ -715,13 +558,5 @@ assert_pure_kernel isCompactOperator_of_coeFn
 assert_pure_kernel inner_kernelOperator_eq_integral
 assert_pure_kernel kernelOperator_isSymmetric
 assert_pure_kernel not_kernelOperator_prodKernel_noConj
-
-#print axioms kernelOperator_isCompactOperator
-#print axioms isCompactOperator_of_coeFn
-#print axioms norm_kernelOperator_le
-#print axioms norm_kernelOperator_one_eq_bound
-#print axioms finiteDimensional_range_of_mem_prodKernelSpan
-#print axioms kernelOperator_isSymmetric
-#print axioms not_kernelOperator_prodKernel_noConj
 
 end PhysProof.ContinuousKernelCompact

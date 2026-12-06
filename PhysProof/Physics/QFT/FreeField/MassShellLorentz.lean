@@ -4,14 +4,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Function.Jacobian
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Lorentz invariance of the positive massive shell
-
-The shell map is the actual spatial part of a proper orthochronous Lorentz
-transformation of `(sqrt(‖p‖² + m²), p)`. Its Jacobian compensates the density
-`1 / (2 * sqrt(‖p‖² + m²))`. This construction is independent of scalar-field
-representation data and of spectral or generator assumptions.
--/
+/-! Lorentz invariance of the positive massive shell — The shell map is the actual spatial part of a proper orthochronous Lorentz transformation of `(sqrt(‖p‖² + m²), p)`. -/
 
 noncomputable section
 open Matrix MeasureTheory
@@ -27,7 +20,6 @@ abbrev FourMomentum := EuclideanSpace ℝ (Fin 4)
 @[simp] private theorem cons_three (a : ℝ) (v : Fin 3 → ℝ) :
     (Fin.cons a v : Fin 4 → ℝ) 3 = v 2 := rfl
 
-/-- Positive mass-shell energy. -/
 def energy (m : ℝ) (p : Momentum) : ℝ := Real.sqrt (‖p‖ ^ 2 + m ^ 2)
 
 theorem energy_pos {m : ℝ} (hm : 0 < m) (p : Momentum) : 0 < energy m p := by
@@ -43,7 +35,6 @@ theorem energy_sq {m : ℝ} (_hm : 0 < m) (p : Momentum) :
 theorem energy_contDiff {m : ℝ} (hm : 0 < m) : ContDiff ℝ 1 (energy m) := by
   exact ((contDiff_norm_sq ℝ).add contDiff_const).sqrt (fun p => by positivity)
 
-/-- The positive mass-shell embedding, with time coordinate first. -/
 def shell (m : ℝ) (p : Momentum) : FourMomentum :=
   WithLp.toLp 2 (Fin.cons (energy m p) (WithLp.ofLp p))
 
@@ -51,7 +42,6 @@ def shell (m : ℝ) (p : Momentum) : FourMomentum :=
 @[simp] theorem shell_succ (m : ℝ) (p : Momentum) (i : Fin 3) :
     shell m p i.succ = p i := rfl
 
-/-- Spatial part of a four-vector. -/
 def spatial (x : FourMomentum) : Momentum := WithLp.toLp 2 (fun i => x i.succ)
 
 @[simp] theorem spatial_shell (m : ℝ) (p : Momentum) : spatial (shell m p) = p := rfl
@@ -59,7 +49,6 @@ def spatial (x : FourMomentum) : Momentum := WithLp.toLp 2 (fun i => x i.succ)
 theorem shell_injective (m : ℝ) : Function.Injective (shell m) :=
   Function.LeftInverse.injective (spatial_shell m)
 
-/-- The Lorentz matrix also preserves the metric in the transposed order. -/
 theorem lorentz_transpose_metric (Λ : RestrictedLorentzGroup) :
     Λ.val * minkowskiMetric * Λ.val.transpose = minkowskiMetric := by
   have h : (Λ.val.transpose * minkowskiMetric) * (Λ.val * minkowskiMetric) = 1 := by
@@ -71,7 +60,6 @@ theorem lorentz_transpose_metric (Λ : RestrictedLorentzGroup) :
           minkowskiMetric := by simp only [mul_assoc, minkowskiMetric_sq_eq_one, mul_one]
     _ = minkowskiMetric := by rw [h', one_mul]
 
-/-- Transpose stays in the proper orthochronous Lorentz group. -/
 def transposeLorentz (Λ : RestrictedLorentzGroup) : RestrictedLorentzGroup :=
   ⟨Λ.val.transpose, by
     simpa only [transpose_transpose, det_transpose, transpose_apply] using
@@ -80,7 +68,6 @@ def transposeLorentz (Λ : RestrictedLorentzGroup) : RestrictedLorentzGroup :=
 @[simp] theorem transposeLorentz_val (Λ : RestrictedLorentzGroup) :
     (transposeLorentz Λ).val = Λ.val.transpose := rfl
 
-/-- The actual induced transformation of spatial momentum. -/
 def shellMap (m : ℝ) (Λ : RestrictedLorentzGroup) (p : Momentum) : Momentum :=
   spatial (Matrix.toEuclideanLin Λ.val (shell m p))
 
@@ -98,7 +85,6 @@ private theorem metric_pair (x y : Fin 4 → ℝ) :
       -x 0 * y 0 + x 1 * y 1 + x 2 * y 2 + x 3 * y 3 := by
   simp [minkowskiMetric, dotProduct, Matrix.mulVec, diagonal_apply, Fin.sum_univ_four]
 
-/-- Lorentz preservation as a bilinear identity on arbitrary vectors. -/
 theorem preserves_metric_pair (Λ : RestrictedLorentzGroup) (x y : Fin 4 → ℝ) :
     dotProduct (Λ.val *ᵥ x) (minkowskiMetric *ᵥ (Λ.val *ᵥ y)) =
       dotProduct x (minkowskiMetric *ᵥ y) := by
@@ -133,7 +119,6 @@ private theorem time_sq (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup)
     (Λ.val *ᵥ WithLp.ofLp (shell m p)) 3 ^ 2 + m ^ 2 at hq
   nlinarith
 
-/-- The time component of every transformed positive massive vector is positive. -/
 theorem transformed_time_pos (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup)
     (p : Momentum) : 0 < (Λ.val *ᵥ WithLp.ofLp (shell m p)) 0 := by
   have hrow := congr_fun (congr_fun (lorentz_transpose_metric Λ) 0) 0
@@ -162,7 +147,6 @@ theorem transformed_time_pos (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup
     Λ.val 0 2 * p 1 + Λ.val 0 3 * p 2
   nlinarith [mul_pos ha hep]
 
-/-- The transformed four-vector lies on the same positive shell. -/
 theorem shell_shellMap (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup)
     (p : Momentum) :
     shell m (shellMap m Λ p) = Matrix.toEuclideanLin Λ.val (shell m p) := by
@@ -172,7 +156,6 @@ theorem shell_shellMap (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup)
   nlinarith [time_sq m hm Λ p, transformed_time_pos m hm Λ p,
     energy_pos hm (shellMap m Λ p)]
 
-/-- Positive-shell transformations respect multiplication. -/
 theorem shellMap_mul (m : ℝ) (hm : 0 < m) (Λ Γ : RestrictedLorentzGroup)
     (p : Momentum) : shellMap m (Λ * Γ) p = shellMap m Λ (shellMap m Γ p) := by
   apply shell_injective m
@@ -189,7 +172,6 @@ theorem shellMap_mul (m : ℝ) (hm : 0 < m) (Λ Γ : RestrictedLorentzGroup)
     (p : Momentum) : shellMap m Λ⁻¹ (shellMap m Λ p) = p := by
   rw [← shellMap_mul m hm, inv_mul_cancel, shellMap_one]
 
-/-- The familiar metric formula for the inverse Lorentz matrix. -/
 theorem lorentz_inv (Λ : RestrictedLorentzGroup) :
     Λ.val⁻¹ = minkowskiMetric * Λ.val.transpose * minkowskiMetric := by
   apply Matrix.inv_eq_left_inv
@@ -217,7 +199,6 @@ private theorem shear_inverse (v : Fin 3 → ℝ) : (shear v)⁻¹ = shear (-v) 
     simp [shear, Matrix.updateRow, Function.update, Matrix.mul_apply, Matrix.one_apply,
       Fin.sum_univ_four]
 
-/-- Matrix of the spatial derivative. -/
 def jacobianMatrix (m : ℝ) (Λ : RestrictedLorentzGroup) (p : Momentum) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   fun i j => Λ.val i.succ j.succ + Λ.val i.succ 0 * (p j / energy m p)
@@ -234,7 +215,6 @@ private theorem det_minor_eq_inv_entry (A : Matrix (Fin 4) (Fin 4) ℝ)
   rw [Matrix.inv_def, hA]
   simpa using (Matrix.adjugate_fin_succ_eq_det_submatrix A 0 0).symm
 
-/-- Exact positive Jacobian of the shell transformation. -/
 theorem jacobianMatrix_det (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup)
     (p : Momentum) : (jacobianMatrix m Λ p).det =
       energy m (shellMap m Λ p) / energy m p := by
@@ -253,7 +233,6 @@ theorem jacobianMatrix_det (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup)
   field_simp [ne_of_gt (energy_pos hm p)]
   ring
 
-/-- Continuous linear derivative of the shell momentum map. -/
 def jacobian (m : ℝ) (Λ : RestrictedLorentzGroup) (p : Momentum) :
     Momentum →L[ℝ] Momentum := (Matrix.toEuclideanLin (jacobianMatrix m Λ p)).toContinuousLinearMap
 
@@ -277,7 +256,6 @@ private theorem shellMap_expansion (m : ℝ) (Λ : RestrictedLorentzGroup) (p : 
   simp only [shell_zero, shell_succ]
   ring
 
-/-- The shell map has the stated derivative at every momentum. -/
 theorem shellMap_hasFDerivAt (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup)
     (p : Momentum) : HasFDerivAt (shellMap m Λ) (jacobian m Λ p) p := by
   let L := (Matrix.toEuclideanLin (Λ.val.submatrix Fin.succ Fin.succ)).toContinuousLinearMap
@@ -309,7 +287,6 @@ theorem jacobian_det (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup)
   rw [Matrix.toEuclideanLin_eq_toLin_orthonormal, LinearMap.det_toLin]
   exact jacobianMatrix_det m hm Λ p
 
-/-- The induced shell transformation is a homeomorphism. -/
 def shellHomeomorph (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup) :
     Momentum ≃ₜ Momentum where
   toFun := shellMap m Λ
@@ -321,11 +298,9 @@ def shellHomeomorph (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup) :
   continuous_invFun := continuous_iff_continuousAt.mpr
     (fun p => (shellMap_hasFDerivAt m hm Λ⁻¹ p).continuousAt)
 
-/-- The actual Lorentz-invariant massive measure. -/
 def measure (m : ℝ) : Measure Momentum :=
   volume.withDensity (fun p => ENNReal.ofReal (1 / (2 * energy m p)))
 
-/-- Lorentz transformations preserve the massive shell measure. -/
 theorem measurePreserving_shellMap (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorentzGroup) :
     MeasurePreserving (shellMap m Λ) (measure m) (measure m) := by
   let e := shellHomeomorph m hm Λ
@@ -352,9 +327,6 @@ theorem measurePreserving_shellMap (m : ℝ) (hm : 0 < m) (Λ : RestrictedLorent
   congr 1
   field_simp [ne_of_gt (energy_pos hm p), ne_of_gt (energy_pos hm (shellMap m Λ p))]
 
-/-! ### Nontrivial rational-boost controls -/
-
-/-- A genuine boost of rapidity with cosh = 5/3 and sinh = 4/3. -/
 private def rationalBoost : RestrictedLorentzGroup :=
   ⟨!![5/3, 4/3, 0, 0; 4/3, 5/3, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1], by
     refine ⟨?_, ?_, by norm_num⟩
@@ -369,7 +341,6 @@ private def rationalBoost : RestrictedLorentzGroup :=
           Matrix.cons_val_two, Matrix.cons_val_three,
         Matrix.head_cons, Matrix.tail_cons, Fin.ext_iff]⟩
 
-/-- The boost moves the mass-three rest vector to momentum `(4,0,0)`. -/
 private theorem rationalBoost_rest :
     shellMap 3 rationalBoost 0 = WithLp.toLp 2 ![4, 0, 0] := by
   ext i
@@ -380,7 +351,6 @@ private theorem rationalBoost_rest :
       Matrix.cons_val_fin_one, Matrix.cons_val_two, Matrix.cons_val_three,
         Matrix.head_cons, Matrix.tail_cons, Fin.ext_iff]
 
-/-- Its Jacobian is genuinely not the Euclidean volume-preserving value one. -/
 private theorem rationalBoost_jacobian :
     (jacobian 3 rationalBoost 0).det = 5 / 3 := by
   rw [jacobian_det 3 (by norm_num), rationalBoost_rest, energy_zero (by norm_num)]
@@ -399,11 +369,6 @@ example : MeasurePreserving (shellMap 3 rationalBoost) (measure 3) (measure 3) :
 
 example (m : ℝ) (p : Momentum) : shellMap m 1 p = p := shellMap_one m p
 
-#check transposeLorentz
-#check shell_shellMap
-#check shellHomeomorph
-#check measurePreserving_shellMap
-#print axioms measurePreserving_shellMap
 assert_pure_kernel transposeLorentz
 assert_pure_kernel lorentz_transpose_metric
 assert_pure_kernel preserves_metric_pair

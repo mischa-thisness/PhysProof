@@ -1,63 +1,8 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastGeneralStateApproximation
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPGMDecoding
 
-/- @dashboard
-id: spectrum_broadcast_strong_qd_approximation
-label: Basis-free Strong QD to approximate SBS
-phase: 6
-difficulty: very-hard
-blocks:
-blockedBy: spectrum_broadcast_general_state_approximation, finite_quantum_pgm_decoding
-desc: Basis-free Strong Quantum Darwinism yields isometric and original-dim approximate SBS.
-relevance: Closes the pure-kernel Strong QD → SBS bridge without supplied POVMs or saturation.
-ref: Le and Olaya-Castro (2019); Horodecki, Korbicz, and Horodecki (2015); Pretty Good Measurement
-integrity: 100
-findings: 0
-contagion: 0
----
-Combines the attained admissible common pointer basis, exact admissible-basis conservation laws,
-and the singular-safe Pretty Good Measurement Holevo-deficit bound to establish:
-(1) unconditional basis-free exact SBS biconditionals removing `OriginalLocalSaturation`,
-(2) a zero-hypothesis basis-free Strong QD → isometric approximate SBS theorem with no supplied
-    POVMs,
-(3) an original-dimension basis-free approximate SBS theorem at vanishing local Holevo deficit,
-(4) quantum weak-monotonicity nonnegativity of the three-fragment weak QD deficit, and
-(5) concrete non-vacuous controls separating all defect channels including a simultaneous
-    three-defect witness with combined bound strictly below one.
-Original opaque Quantum Darwinism interfaces and axioms remain unchanged.
--/
+/-! For any finite joint density matrix `ρ: MState (ι × (a × b × c))`, without assuming a specified pointer basis, local pointer fixedness, local information saturation, full rank. -/
 
-/-!
-# Basis-free Strong Quantum Darwinism to approximate Spectrum Broadcast Structure
-
-For any finite joint density matrix `ρ : MState (ι × (a × b × c))`, without assuming a
-specified pointer basis, local pointer fixedness, local information saturation, full rank,
-commutativity, or externally supplied measurements:
-
-* `weakQDDeficit ρ` measures the three-fragment weak Quantum Darwinism shortfall
-  `∑_F (Sᵥₙ ρ_S - I(S : F))`. By quantum weak monotonicity (`weakQDDeficit_nonneg`), the
-  three-fragment sum is always nonnegative (even though a single entangled fragment's term
-  `Sᵥₙ ρ_S - I(S : F)` can be strictly negative, as witnessed by `bellSpectators`).
-* `localHolevoDeficit ρ U` measures the sum of the three local dephased Holevo deficits in
-  system basis `U`.
-* In any admissible basis `U` (`AdmissiblePointer ρ U`), exact conservation laws hold:
-  `admissible_pointerPrior_entropy`, `admissible_coherence_correlation_sum`, and
-  `localHolevoDeficit_eq`.
-* `strongQD_zero_defects_iff` and `strongQD_zero_defects_iff_blocks_commute` give unconditional
-  exact SBS biconditionals with no `OriginalLocalSaturation` premise.
-* `strongQD_isometricSBS_approximation` discovers an admissible basis `U` attaining
-  `commonPointerLoss ρ` and constructs canonical PGM local dilations yielding an exact SBS
-  reference `σ` in the enlarged spaces with trace-distance error bounded solely by
-  `conditionalTotalCorrelation ρ`, `weakQDDeficit ρ`, and `commonPointerLoss ρ`.
-* `strongQD_original_dim_approximation` recovers original-dimension approximate SBS whenever
-  `localHolevoDeficit ρ U = 0`.
--/
-
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder Kronecker
 
@@ -80,15 +25,11 @@ variable {ι d e a b c X Y Z : Type*}
   [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b] [Fintype c] [DecidableEq c]
   [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y] [Fintype Z] [DecidableEq Z]
 
-/-! ### Weak QD deficit, local Holevo deficit, and admissible-basis conservation laws -/
-
-/-- Three-fragment weak Quantum Darwinism shortfall of the unmeasured state, in natural logs. -/
 def weakQDDeficit (ρ : MState (ι × (a × b × c))) : ℝ :=
   (Sᵥₙ ρ.traceRight - qMutualInfo (firstFragment ρ)) +
   (Sᵥₙ ρ.traceRight - qMutualInfo (secondFragment ρ)) +
   (Sᵥₙ ρ.traceRight - qMutualInfo (thirdFragment ρ))
 
-/-- Sum of the three local dephased Holevo deficits in system basis `U`, in natural logs. -/
 def localHolevoDeficit (ρ : MState (ι × (a × b × c))) (U : Matrix.unitaryGroup ι ℂ) : ℝ :=
   let ρU := rotated ρ U
   let p := pointerPrior ρU
@@ -97,7 +38,6 @@ def localHolevoDeficit (ρ : MState (ι × (a × b × c))) (U : Matrix.unitaryGr
   (Hₛ p - holevoInformation p (fun i => (τ i).traceLeft.traceRight)) +
   (Hₛ p - holevoInformation p (fun i => (τ i).traceLeft.traceLeft))
 
-/-- In any admissible pointer basis, the pointer Born distribution has the exact system entropy. -/
 theorem admissible_pointerPrior_entropy (ρ : MState (ι × d))
     (U : Matrix.unitaryGroup ι ℂ) (hU : AdmissiblePointer ρ U) :
     Hₛ (pointerPrior (rotated ρ U)) = Sᵥₙ ρ.traceRight := by
@@ -105,8 +45,6 @@ theorem admissible_pointerPrior_entropy (ρ : MState (ι × d))
   rw [dephase_traceRight, Sᵥₙ_ofClassical, rotated_traceRight] at h
   simpa only [Sᵥₙ, MState.U_conj_spectrum_eq] using h
 
-/-- In any admissible basis, pointer coherence plus dephased conditional correlation equals
-original conditional total correlation plus the three local projective losses. -/
 theorem admissible_coherence_correlation_sum (ρ : MState (ι × (a × b × c)))
     (U : Matrix.unitaryGroup ι ℂ) (hU : AdmissiblePointer ρ U) :
     dephasingGap (rotated ρ U) +
@@ -131,8 +69,6 @@ theorem admissible_coherence_correlation_sum (ρ : MState (ι × (a × b × c)))
     informationLoss (secondFragment ρU) + informationLoss (thirdFragment ρU) at hloss
   linarith
 
-/-- Each local dephased ensemble's Holevo information equals the fragment's projective
-information in the same system basis `U`. -/
 theorem rotated_fragment_holevo (ρ : MState (ι × (a × b × c)))
     (U : Matrix.unitaryGroup ι ℂ) :
     holevoInformation (pointerPrior (rotated ρ U))
@@ -163,7 +99,6 @@ theorem rotated_fragment_holevo (ρ : MState (ι × (a × b × c)))
     by rw [← cq_mutualInfo_eq_holevo, h2]; rfl,
     by rw [← cq_mutualInfo_eq_holevo, h3]; rfl⟩
 
-/-- Exact admissible-basis conservation law for the local Holevo deficit. -/
 theorem localHolevoDeficit_eq (ρ : MState (ι × (a × b × c)))
     (U : Matrix.unitaryGroup ι ℂ) (hU : AdmissiblePointer ρ U) :
     localHolevoDeficit ρ U = weakQDDeficit ρ + localLossSum ρ U := by
@@ -173,7 +108,6 @@ theorem localHolevoDeficit_eq (ρ : MState (ι × (a × b × c)))
     localLossSum, projectiveLoss]
   ring
 
-/-- The local Holevo deficit is always nonnegative in every system basis. -/
 theorem localHolevoDeficit_nonneg (ρ : MState (ι × (a × b × c)))
     (U : Matrix.unitaryGroup ι ℂ) : 0 ≤ localHolevoDeficit ρ U := by
   let ρU := rotated ρ U
@@ -189,8 +123,6 @@ theorem localHolevoDeficit_nonneg (ρ : MState (ι × (a × b × c)))
   dsimp only
   linarith
 
-/-- Vanishing local Holevo deficit in basis `U` is equivalent to exact local information
-saturation of the three dephased fragment ensembles. -/
 theorem localHolevoDeficit_zero_iff (ρ : MState (ι × (a × b × c)))
     (U : Matrix.unitaryGroup ι ℂ) :
     localHolevoDeficit ρ U = 0 ↔
@@ -214,10 +146,6 @@ theorem localHolevoDeficit_zero_iff (ρ : MState (ι × (a × b × c)))
   · rintro ⟨e1, e2, e3⟩
     linarith
 
-/-! ### Quantum weak monotonicity and nonnegativity of the three-fragment weak QD deficit -/
-
-/-- Quantum weak monotonicity: for any tripartite state on `ι × (a × b)`,
-`S(a) + S(b) ≤ S(ι, a) + S(ι, b)`, proved purely from purification and strong subadditivity. -/
 theorem weak_monotonicity (ρ : MState (ι × (a × b))) :
     Sᵥₙ ρ.traceLeft.traceRight + Sᵥₙ ρ.traceLeft.traceLeft ≤
       Sᵥₙ ρ.assoc'.traceRight +
@@ -314,7 +242,6 @@ theorem weak_monotonicity (ρ : MState (ι × (a × b))) :
   rw [hη_ent, hη_a, hη_sa, hη_sb] at hssa
   linarith
 
-/-- Pairwise sum of two fragment weak-QD deficits is always nonnegative. -/
 theorem pairwise_weakQD_nonneg (ρ : MState (ι × (a × b))) :
     0 ≤ (Sᵥₙ ρ.traceRight - qMutualInfo ρ.assoc'.traceRight) +
       (Sᵥₙ ρ.traceRight -
@@ -339,7 +266,6 @@ theorem pairwise_weakQD_nonneg (ρ : MState (ι × (a × b))) :
   rw [hr1, hr2, hl1, hl2]
   linarith
 
-/-- Pairwise weak-QD nonnegativity on fragments 1 and 2 of a three-fragment state. -/
 theorem weakQD_pair12_nonneg (ρ : MState (ι × (a × b × c))) :
     0 ≤ (Sᵥₙ ρ.traceRight - qMutualInfo (firstFragment ρ)) +
       (Sᵥₙ ρ.traceRight - qMutualInfo (secondFragment ρ)) := by
@@ -369,14 +295,12 @@ theorem weakQD_pair12_nonneg (ρ : MState (ι × (a × b × c))) :
     exact Finset.sum_comm
   simpa only [htr, hf1, hf2] using pairwise_weakQD_nonneg ρ12
 
-/-- Pairwise weak-QD nonnegativity on fragments 2 and 3 of a three-fragment state. -/
 theorem weakQD_pair23_nonneg (ρ : MState (ι × (a × b × c))) :
     0 ≤ (Sᵥₙ ρ.traceRight - qMutualInfo (secondFragment ρ)) +
       (Sᵥₙ ρ.traceRight - qMutualInfo (thirdFragment ρ)) := by
   simpa only [(fragment_pointer_marginals ρ).2.1, secondFragment, thirdFragment] using
     pairwise_weakQD_nonneg (lastTwoFragments ρ)
 
-/-- Pairwise weak-QD nonnegativity on fragments 1 and 3 of a three-fragment state. -/
 theorem weakQD_pair13_nonneg (ρ : MState (ι × (a × b × c))) :
     0 ≤ (Sᵥₙ ρ.traceRight - qMutualInfo (firstFragment ρ)) +
       (Sᵥₙ ρ.traceRight - qMutualInfo (thirdFragment ρ)) := by
@@ -410,8 +334,6 @@ theorem weakQD_pair13_nonneg (ρ : MState (ι × (a × b × c))) :
     exact Finset.sum_comm
   simpa only [htr, hf1, hf3] using pairwise_weakQD_nonneg ρ13
 
-/-- Although a single entangled fragment can have `S(S) - I(S:F) < 0`, the three-fragment
-sum `weakQDDeficit ρ` is unconditionally nonnegative by quantum weak monotonicity. -/
 theorem weakQDDeficit_nonneg (ρ : MState (ι × (a × b × c))) : 0 ≤ weakQDDeficit ρ := by
   have h12 := weakQD_pair12_nonneg ρ
   have h23 := weakQD_pair23_nonneg ρ
@@ -419,8 +341,6 @@ theorem weakQDDeficit_nonneg (ρ : MState (ι × (a × b × c))) : 0 ≤ weakQDD
   unfold weakQDDeficit
   linarith
 
-/-- Vanishing of `weakQDDeficit` is unconditionally equivalent to `OriginalLocalSaturation`,
-showing that no negative-positive cancellation across the three fragments can fake saturation. -/
 theorem weakQDDeficit_zero_iff_originalLocalSaturation (ρ : MState (ι × (a × b × c))) :
     weakQDDeficit ρ = 0 ↔ OriginalLocalSaturation ρ := by
   constructor
@@ -433,11 +353,6 @@ theorem weakQDDeficit_zero_iff_originalLocalSaturation (ρ : MState (ι × (a ×
   · rintro ⟨h1, h2, h3⟩
     simp only [weakQDDeficit, h1, h2, h3, sub_self, add_zero]
 
-/-! ### Unconditional exact SBS biconditionals -/
-
-/-- Unconditional basis-free exact SBS characterization: removing `OriginalLocalSaturation ρ`,
-existence of a system pointer basis realizing SBS is equivalent to vanishing of all three
-basis-free Strong Quantum Darwinism defects. -/
 theorem strongQD_zero_defects_iff (ρ : MState (ι × (a × b × c))) :
     (∃ U, FixedPointerSBS3 (pointerPrior (rotated ρ U)) (rotated ρ U)) ↔
       commonPointerLoss ρ = 0 ∧ conditionalTotalCorrelation ρ = 0 ∧ weakQDDeficit ρ = 0 := by
@@ -473,13 +388,10 @@ theorem strongQD_zero_defects_iff (ρ : MState (ι × (a × b × c))) :
       rw [localHolevoDeficit_eq ρ U hAdm, hwqd, hlossU, add_zero]
     exact ⟨U, (arbitrary_state_sbs_iff (rotated ρ U)).mpr ⟨hgap0, hsat, hcorr0⟩⟩
 
-/-- Operator-algebra form of the unconditional exact SBS biconditional. -/
 theorem strongQD_zero_defects_iff_blocks_commute (ρ : MState (ι × (a × b × c))) :
     (∃ U, FixedPointerSBS3 (pointerPrior (rotated ρ U)) (rotated ρ U)) ↔
       BlocksCommute ρ ∧ conditionalTotalCorrelation ρ = 0 ∧ weakQDDeficit ρ = 0 := by
   rw [strongQD_zero_defects_iff, common_loss_zero_iff_blocks_commute]
-
-/-! ### System-basis rotations and environment embeddings -/
 
 theorem rotated_star_rotated (σ : MState (ι × d)) (U : Matrix.unitaryGroup ι ℂ) :
     rotated (rotated σ (star U)) U = σ := by
@@ -527,8 +439,6 @@ theorem rotated_pointerEmbedding (V : Matrix e d ℂ) (hV : Vᴴ * V = 1)
         ((U.val ⊗ₖ (1 : Matrix d d ℂ))ᴴ * ((1 : Matrix ι ι ℂ) ⊗ₖ V)ᴴ) := by rw [hL, hR]
     _ = _ := by simp only [Matrix.mul_assoc]
 
-/-! ### Headline 1: Basis-free zero-hypothesis Strong QD → Isometric approximate SBS -/
-
 omit [Fintype ι] [Fintype a] [Fintype b] [Fintype c] in
 local instance threeSpaceDecidableEq :
     DecidableEq ((ι × (a × ι)) × (ι × (b × ι)) × (ι × (c × ι))) := inferInstance
@@ -537,8 +447,6 @@ omit [Fintype ι] [Fintype a] [Fintype b] [Fintype c] in
 local instance cqThreeSpaceDecidableEq :
     DecidableEq (ι × ((ι × (a × ι)) × (ι × (b × ι)) × (ι × (c × ι)))) := inferInstance
 
-/-- Canonical three-fragment local dilation built purely from the Pretty Good Measurements of
-the three dephased local ensembles in system basis `U`, with no externally supplied POVMs. -/
 def pgmLocalDilation (ρ : MState (ι × (a × b × c))) (U : Matrix.unitaryGroup ι ℂ) :
     Matrix ((ι × (a × ι)) × (ι × (b × ι)) × (ι × (c × ι))) (a × b × c) ℂ :=
   let ρU := rotated ρ U
@@ -554,8 +462,6 @@ theorem pgmLocalDilation_isometry (ρ : MState (ι × (a × b × c)))
     (pgmLocalDilation ρ U)ᴴ * pgmLocalDilation ρ U = 1 :=
   threeDilation_isometry _ _ _
 
-/-- Canonical enlarged-space SBS reference state in system basis `U`, built from the PGM
-orthogonalized local records. -/
 def pgmReference (ρ : MState (ι × (a × b × c))) (U : Matrix.unitaryGroup ι ℂ) :
     MState (ι × ((ι × (a × ι)) × (ι × (b × ι)) × (ι × (c × ι)))) :=
   let ρU := rotated ρ U
@@ -578,7 +484,6 @@ private theorem sqrt_add_sqrt_le_sqrt_two_mul (x y : ℝ) (hx : 0 ≤ x) (hy : 0
   have hdiff := sq_nonneg (Real.sqrt x - Real.sqrt y)
   nlinarith [Real.sqrt_nonneg x, Real.sqrt_nonneg y, Real.sqrt_nonneg (2 * (x + y))]
 
-/-- Admissible-basis PGM isometric SBS approximation in any admissible system basis `U`. -/
 theorem strongQD_isometricSBS_approximation_in_basis (ρ : MState (ι × (a × b × c)))
     (U : Matrix.unitaryGroup ι ℂ) (hU : AdmissiblePointer ρ U) :
     let ρU := rotated ρ U
@@ -635,12 +540,6 @@ theorem strongQD_isometricSBS_approximation_in_basis (ρ : MState (ι × (a × b
     rw [hhol] at hleg2
     linarith
 
-/-- Headline 1: Basis-free, zero-hypothesis Strong Quantum Darwinism → Isometric Approximate SBS.
-For EVERY finite quantum state `ρ` on `ι × (a × b × c)`, without any assumption on `ρ` or any
-externally supplied POVMs, there exists an admissible system pointer basis `U` attaining
-`commonPointerLoss ρ` such that the canonical PGM local dilation maps `ρ` within explicit
-square-root distance (controlled purely by `conditionalTotalCorrelation ρ`, `weakQDDeficit ρ`,
-and `commonPointerLoss ρ`) of a genuine SBS state in the enlarged spaces. -/
 theorem strongQD_isometricSBS_approximation (ρ : MState (ι × (a × b × c))) :
     ∃ U : Matrix.unitaryGroup ι ℂ,
       AdmissiblePointer ρ U ∧
@@ -657,8 +556,6 @@ theorem strongQD_isometricSBS_approximation (ρ : MState (ι × (a × b × c))) 
   obtain ⟨hsbs, hdist⟩ := strongQD_isometricSBS_approximation_in_basis ρ U hU
   exact ⟨U, hU, hmin.symm, hsbs, by rwa [← hmin] at hdist⟩
 
-/-- Dominance over arbitrary supplied POVMs: the canonical PGM local Holevo deficit never
-exceeds the measurement deficit of any externally supplied triple of finite POVMs. -/
 theorem localHolevoDeficit_le_measurementDeficit (ρ : MState (ι × (a × b × c)))
     (U : Matrix.unitaryGroup ι ℂ) (ΛA : POVM X a) (ΛB : POVM Y b) (ΛC : POVM Z c) :
     localHolevoDeficit ρ U ≤
@@ -674,12 +571,6 @@ theorem localHolevoDeficit_le_measurementDeficit (ρ : MState (ι × (a × b × 
   dsimp only
   linarith
 
-/-! ### Headline 2: Original-dimension basis-free approximate SBS -/
-
-/-- Headline 2: Whenever an admissible system basis `U` has zero local Holevo deficit,
-`ρ` itself (in original dimensions, with no isometric enlargement) is approximated by the
-rotated product SBS reference `σ`, with trace distance bounded by
-`Real.sqrt (2 * (conditionalTotalCorrelation ρ + localLossSum ρ U))`. -/
 theorem strongQD_original_dim_approximation (ρ : MState (ι × (a × b × c)))
     (U : Matrix.unitaryGroup ι ℂ) (hU : AdmissiblePointer ρ U)
     (hH : localHolevoDeficit ρ U = 0) :
@@ -703,10 +594,6 @@ theorem strongQD_original_dim_approximation (ρ : MState (ι × (a × b × c)))
     exact sqrt_add_sqrt_le_sqrt_two_mul _ _
       (dephasingGap_nonneg ρU) (quantumConditionalCorrelation_nonneg pU τU)
 
-/-! ### Concrete non-vacuous controls -/
-
-/-- Exact mixed saturation control: `mixedTriple` has zero values for all three basis-free
-Strong QD defects and attains `TrDistance = 0` in Headline 1. -/
 theorem mixedTriple_strongQD_control :
     let ρ := cqState (ProbDistribution.uniform : ProbDistribution (Fin 3)) mixedTriple
     commonPointerLoss ρ = 0 ∧
@@ -734,9 +621,6 @@ theorem mixedTriple_strongQD_control :
     exact le_antisymm hdist (mul_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) (Matrix.traceNorm_nonneg _))
   exact ⟨hdef.1, hdef.2.1, hdef.2.2, blockRecord_mixed, U, hU, hsbs, hzero⟩
 
-/-- Singular/zero-prior control: `inactiveQuantumBlocks` with deterministic pointer has all
-three basis-free defects zero and attains `TrDistance = 0`, while its zero-prior block remains
-entangled and overlapping. -/
 theorem inactiveQuantumBlocks_strongQD_control :
     let ρ := cqState (ProbDistribution.constant (0 : Fin 2)) inactiveQuantumBlocks
     commonPointerLoss ρ = 0 ∧
@@ -770,9 +654,6 @@ theorem inactiveQuantumBlocks_strongQD_control :
     inactive_common_pointer_control.2.2.2.2,
     U, hU, hsbs, hzero⟩
 
-/-- Basis-discovery control: `coherentProductTriple` fails coordinate `LocalPointerFixed` and
-has positive coordinate `dephasingGap`, yet Headline 1 discovers an admissible system basis `U`
-with all three Strong QD defects zero and exact `TrDistance = 0`. -/
 theorem coherentProductTriple_strongQD_control :
     ¬ LocalPointerFixed coherentProductTriple ∧
     0 < dephasingGap coherentProductTriple ∧
@@ -800,9 +681,6 @@ theorem coherentProductTriple_strongQD_control :
     exact le_antisymm hdist (mul_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) (Matrix.traceNorm_nonneg _))
   exact ⟨hnl, hgap, hl, hc, hdef.2.2, U, hU, hmin.trans hl, hsbs, hzero⟩
 
-/-- Incompatible-basis control: `zxState` has individually zero projective discord on all three
-fragments, yet strictly positive `commonPointerLoss`, strictly positive combined Holevo defect,
-and admits no SBS basis. -/
 theorem zxState_strongQD_control :
     projectiveDiscord (firstFragment zxState) = 0 ∧
     projectiveDiscord (secondFragment zxState) = 0 ∧
@@ -817,11 +695,6 @@ theorem zxState_strongQD_control :
     exact hcl.ne' ((strongQD_zero_defects_iff zxState).mp h).1
   exact ⟨hd1, hd2, hd3, hcl, by linarith, hno⟩
 
-/-- Entanglement-overshoot control on `bellSpectators`: the first fragment's individual weak-QD
-shortfall is strictly negative (`-Real.log 2 < 0`) due to Bell entanglement, while the full
-three-fragment `weakQDDeficit` is `Real.log 2 > 0` (consistent with `weakQDDeficit_nonneg`),
-`commonPointerLoss` is `Real.log 2`, `weakQDDeficit + commonPointerLoss = 2 * Real.log 2 > 0`,
-`conditionalTotalCorrelation = 0`, and no SBS basis exists. -/
 theorem bellSpectators_strongQD_control :
     Sᵥₙ bellSpectators.traceRight - qMutualInfo (firstFragment bellSpectators) = -Real.log 2 ∧
     Sᵥₙ bellSpectators.traceRight - qMutualInfo (firstFragment bellSpectators) < 0 ∧
@@ -857,9 +730,6 @@ theorem bellSpectators_strongQD_control :
     exact hcl_pos.ne' ((strongQD_zero_defects_iff bellSpectators).mp h).1
   exact ⟨hf1, by linarith, hwqd, hcl, by linarith, hcc, hno⟩
 
-/-! ### Simultaneous three-defect witness (`twoPairState`) with combined bound strictly below one -/
-
-/-- A sharply tilted bipartite entangled ket with Schmidt weights `255/256` and `1/256`. -/
 def smallPairKet : Ket (Fin 2 × Fin 2) where
   vec ij := if ij.1 = ij.2 then
     (if ij.1 = 0 then (Real.sqrt 255 : ℂ) else 1) / 16 else 0
@@ -941,9 +811,6 @@ theorem smallPairDensity_info_and_loss :
       (fun i j hij _ _ => basisRecord_orthogonal i j hij), smallPairCoin_entropy]
   exact ⟨hS, hI, by rw [projectiveLoss, hI, hJ]; ring⟩
 
-/-- Two independent tilted entangled pairs on `(S, A)` and `(B, C)`: simultaneously exhibits
-strictly positive `commonPointerLoss`, strictly positive `conditionalTotalCorrelation`, and
-strictly positive `weakQDDeficit`, with the combined Headline 1 bound strictly below `1`. -/
 def twoPairState : MState (Fin 2 × (Fin 2 × Fin 2 × Fin 2)) :=
   (smallPairDensity.prod smallPairDensity).assoc
 
@@ -994,8 +861,6 @@ theorem twoPairState_not_blocks_commute : ¬ BlocksCommute twoPairState := by
     mul_ne_zero (by norm_num) (div_ne_zero hsqrt0 (by norm_num))
   exact h255 hc
 
-/-- Simultaneous strictly-positive three-defect control with nontrivial combined Headline 1
-approximation bound strictly below `1`. -/
 theorem twoPairState_strongQD_control :
     0 < commonPointerLoss twoPairState ∧
     0 < conditionalTotalCorrelation twoPairState ∧
@@ -1058,14 +923,6 @@ theorem twoPairState_strongQD_control :
     linarith
   exact ⟨hcl_pos, by linarith, by linarith, by linarith⟩
 
-#check weakQDDeficit
-#check localHolevoDeficit
-#check strongQD_zero_defects_iff
-#check strongQD_zero_defects_iff_blocks_commute
-#check strongQD_isometricSBS_approximation
-#check strongQD_original_dim_approximation
-#check localHolevoDeficit_le_measurementDeficit
-
 assert_pure_kernel weakQDDeficit
 assert_pure_kernel localHolevoDeficit
 assert_pure_kernel admissible_pointerPrior_entropy
@@ -1114,23 +971,5 @@ assert_pure_kernel twoPairState_fragments
 assert_pure_kernel twoPairState_admissible_one
 assert_pure_kernel twoPairState_not_blocks_commute
 assert_pure_kernel twoPairState_strongQD_control
-
-#print axioms admissible_pointerPrior_entropy
-#print axioms admissible_coherence_correlation_sum
-#print axioms localHolevoDeficit_eq
-#print axioms localHolevoDeficit_nonneg
-#print axioms weakQDDeficit_nonneg
-#print axioms weakQDDeficit_zero_iff_originalLocalSaturation
-#print axioms strongQD_zero_defects_iff
-#print axioms strongQD_zero_defects_iff_blocks_commute
-#print axioms strongQD_isometricSBS_approximation
-#print axioms localHolevoDeficit_le_measurementDeficit
-#print axioms strongQD_original_dim_approximation
-#print axioms mixedTriple_strongQD_control
-#print axioms inactiveQuantumBlocks_strongQD_control
-#print axioms coherentProductTriple_strongQD_control
-#print axioms zxState_strongQD_control
-#print axioms bellSpectators_strongQD_control
-#print axioms twoPairState_strongQD_control
 
 end PhysProof.QuantumDarwinism.SpectrumBroadcastStrongQDApproximation

@@ -3,16 +3,7 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.GroupTheory.Subgroup.Simple
 import Mathlib.Topology.Algebra.OpenSubgroup
 
-/-!
-# Normal subgroups of the actual compact E8 identity component
-
-The span of the actual differences x-gx is invariant under the identity component.
-Actual exponential derivatives turn it into a Lie ideal. Commutator curves and
-the earned local slice supply the group-level openness argument. The actual identity
-component is an abstract simple group with trivial center and explicit noncommuting
-exponentials. No subgroup closedness premise is needed.
-The original opaque E8 interfaces are unchanged.
--/
+/-! Normal subgroups of the actual compact E8 identity component — The span of the actual differences x-gx is invariant under the identity component. -/
 
 noncomputable section
 namespace PhysProof.E8GeckCompactGroupSimplicity
@@ -29,7 +20,6 @@ instance spaceSimple : LieAlgebra.IsSimple ℝ Space := by
   letI : LieAlgebra.IsSimple ℝ E8GeckCompactDual.Compact := E8GeckCompactSimplicity.isSimple
   exact inferInstanceAs (LieAlgebra.IsSimple ℝ E8GeckCompactDual.Compact)
 
-/-- The actual faithful action of the actual identity-component subgroup. -/
 def act (g : Group) : Space ≃L[ℝ] Space := equiv g.val
 
 @[simp] theorem act_one (x : Space) : act 1 x = x := rfl
@@ -45,14 +35,12 @@ theorem act_injective : Function.Injective act := by
   ext x
   exact DFunLike.congr_fun he x
 
-/-- Earned exponentials live in the actual identity component for every real parameter. -/
 def expIdentity (x : Space) (t : ℝ) : Group :=
   ⟨expAut (innerEquiv x) t, expAut_mem_identityComponent _ _⟩
 
 @[simp] theorem act_expIdentity (x : Space) (t : ℝ) (y : Space) :
     act (expIdentity x t) y = expOperator (innerEquiv x) t y := rfl
 
-/-- Differences from actual subgroup elements, with no closure or density assumption. -/
 def differences (N : Subgroup Group) : Set Space :=
   {y | ∃ g : Group, g ∈ N ∧ ∃ x : Space, y = x - act g x}
 
@@ -67,9 +55,6 @@ theorem differenceSpan_invariant (N : Subgroup Group) [N.Normal] (g : Group)
   induction hw using Submodule.span_induction with
   | mem y hy =>
     obtain ⟨h, hh, x, rfl⟩ := hy
-    -- RC2: `Subgroup.Normal` is now a `class` (RC2 Mathlib/Algebra/Group/Subgroup/Defs.lean
-    -- :606-608), so `conj_mem` takes its instance `[self : H.Normal]` implicitly; in 4.30 it was a
-    -- `structure` with `attribute [class]` (4.30 Defs.lean:604-608) and `self` was explicit.
     have hm := difference_mem N (g * h * g⁻¹) (Subgroup.Normal.conj_mem h hh g)
       (act g x)
     simpa only [map_sub, act_mul, act_inv_apply] using hm
@@ -77,7 +62,6 @@ theorem differenceSpan_invariant (N : Subgroup Group) [N.Normal] (g : Group)
   | add x y _ _ hx hy => simpa only [map_add] using (differenceSpan N).add_mem hx hy
   | smul c x _ hx => simpa only [map_smul] using (differenceSpan N).smul_mem c hx
 
-/-- Closedness of the finite-dimensional span allows genuine exponential derivatives inside it. -/
 theorem differenceSpan_lie (N : Subgroup Group) [N.Normal] (a w : Space)
     (hw : w ∈ differenceSpan N) : ⁅a, w⁆ ∈ differenceSpan N := by
   have hd : HasDerivAt (fun t : ℝ => expOperator (innerEquiv a) t w) ⁅a, w⁆ 0 := by
@@ -90,7 +74,6 @@ theorem differenceSpan_lie (N : Subgroup Group) [N.Normal] (a w : Space)
   apply (differenceSpan N).sub_mem _ hw
   exact differenceSpan_invariant N (expIdentity a t) hw
 
-/-- Normality has now earned a genuine Lie ideal of the actual compact algebra. -/
 def differenceIdeal (N : Subgroup Group) [N.Normal] : LieIdeal ℝ Space where
   __ := differenceSpan N
   lie_mem {x y} hy := differenceSpan_lie N x y hy
@@ -107,7 +90,6 @@ theorem differenceSpan_ne_bot (N : Subgroup Group) (hN : N ≠ ⊥) : difference
   rw [hW, Submodule.mem_bot] at hm
   exact (sub_eq_zero.mp hm).symm
 
-/-- Every nontrivial normal subgroup supplies actual differences spanning the full algebra. -/
 theorem differences_span_top (N : Subgroup Group) [N.Normal] (hN : N ≠ ⊥) :
     differenceSpan N = ⊤ := by
   rcases LieAlgebra.IsSimple.eq_bot_or_eq_top (differenceIdeal N) with h | h
@@ -115,7 +97,6 @@ theorem differences_span_top (N : Subgroup Group) [N.Normal] (hN : N ≠ ⊥) :
     exact False.elim (differenceSpan_ne_bot N hN hz)
   · exact congrArg LieSubmodule.toSubmodule h
 
-/-- The actual faithful ambient operator homomorphism. -/
 def operator : Group →* Operator where
   toFun g := g.val.val
   map_one' := rfl
@@ -135,8 +116,6 @@ theorem continuous_operator : Continuous operator :=
 theorem operator_lie (g : Group) (x y : Space) :
     operator g ⁅x, y⁆ = ⁅operator g x, operator g y⁆ := g.val.property x y
 
-/-- A genuine subgroup-valued parametrization with the full kernel derivative earns openness.
-This criterion is applied below to actual commutator products. -/
 theorem open_of_parametrization (N : Subgroup Group) (F : Operator → Group)
     (hF0 : F 0 = 1)
     (hF : HasStrictFDerivAt (fun T => operator (F T)) projectKernel 0)
@@ -153,11 +132,6 @@ theorem open_of_parametrization (N : Subgroup Group) (F : Operator → Group)
     convert hF.mul' hq using 1
     apply ContinuousLinearMap.ext
     intro T
-    -- RC2: Lean core `simpa ... using e` now closes at reducible transparency
-    -- (RC2 Lean/Elab/Tactic/Simpa.lean:121,164-166; Init/Tactics.lean:814-816); 4.30 closed at
-    -- the ambient default (4.30 Simpa.lean:82). `↑(ContinuousLinearEquiv.refl ℝ Operator) T` and
-    -- `(1 • projectComplement) T` agree with `T` and `projectComplement T` only by unfolding.
-    -- `using!` is RC2's opt-in for the 4.30 close (Init/Tactics.lean:816).
     simpa only [hF0, map_one, map_zero, add_zero, one_smul,
       ContinuousLinearMap.add_apply, MulOpposite.op_one] using!
       (projection_sum T).symm.trans (add_comm _ _)
@@ -210,7 +184,6 @@ theorem expIdentity_conjugation (g : Group) (x : Space) (t : ℝ) :
 @[simp] theorem operator_expIdentity (x : Space) (t : ℝ) :
     operator (expIdentity x t) = expOperator (innerEquiv x) t := rfl
 
-/-- A product of genuine exponentials equal to the actual commutator below. -/
 def commutatorCurve (x : Space) (g : Group) (t : ℝ) : Group :=
   expIdentity x t * expIdentity (act g x) (-t)
 
@@ -225,10 +198,8 @@ theorem commutatorCurve_eq (x : Space) (g : Group) (t : ℝ) :
 theorem commutatorCurve_mem (N : Subgroup Group) [N.Normal]
     (x : Space) (g : Group) (hg : g ∈ N) (t : ℝ) : commutatorCurve x g t ∈ N := by
   rw [commutatorCurve_eq]
-  -- RC2: `Subgroup.Normal.conj_mem` takes its instance implicitly; see `differenceSpan_invariant`.
   exact N.mul_mem (Subgroup.Normal.conj_mem g hg (expIdentity x t)) (N.inv_mem hg)
 
-/-- The signed derivative is the actual adjoint of x-gx, not a postulated tangent vector. -/
 theorem commutatorCurve_strict_derivative (x : Space) (g : Group) :
     HasStrictDerivAt (fun t => operator (commutatorCurve x g t))
       (adjointOperator (x - act g x)) 0 := by
@@ -241,12 +212,9 @@ theorem commutatorCurve_strict_derivative (x : Space) (g : Group) :
     simpa only [operator_expIdentity, expOperator, continuousOperator_inner,
       smul_neg, neg_smul, zero_smul, neg_zero, NormedSpace.exp_zero, one_mul] using
       hasStrictDerivAt_exp_smul_const (-adjointOperator (act g x)) (0 : ℝ)
-  -- RC2: reducible `simpa` close (see `open_of_parametrization`): `(f * g)` and
-  -- `fun t => f t * g t` agree only by unfolding.
   simpa only [commutatorCurve, map_mul, neg_zero, expIdentity_zero, map_one,
     mul_one, one_mul, map_sub, sub_eq_add_neg, map_add, map_neg] using! hp.mul hn
 
-/-- The derivation-kernel projection gives an actual compact-algebra generator. -/
 def kernelGenerator : Operator →L[ℝ] Space :=
   let kd : kernel →ₗ[ℝ] Derivation :=
     { toFun := kernelDerivation
@@ -270,12 +238,9 @@ private theorem strict_product_at_one {ι : Type*} (l : List ι)
   | nil => simpa using hasStrictFDerivAt_const (𝕜 := ℝ) (1 : Operator) (0 : Operator)
   | cons i l ih =>
     have hz : (l.map (fun i => f i 0)).prod = 1 := by simp [h0]
-    -- RC2: reducible `simpa` close (see `open_of_parametrization`): `f i * fun T => ..` vs
-    -- `fun T => f i T * ..` and `1 • (List.map df l).sum` agree only by unfolding.
     simpa only [List.map_cons, List.prod_cons, List.sum_cons, hz, h0 i,
       one_smul, MulOpposite.op_one, add_comm] using! (hd i).mul' ih
 
-/-- Finite products of actual normal-subgroup commutators provide every kernel direction. -/
 theorem normal_parametrization (N : Subgroup Group) [N.Normal] (hN : N ≠ ⊥) :
     ∃ F : Operator → Group, F 0 = 1 ∧
       HasStrictFDerivAt (fun T => operator (F T)) projectKernel 0 ∧ ∀ T, F T ∈ N := by
@@ -330,19 +295,16 @@ theorem normal_parametrization (N : Subgroup Group) [N.Normal] (hN : N ≠ ⊥) 
     (by intro i; simp) hd
   simpa only [F, map_list_prod, List.map_ofFn, Function.comp_def, hsum] using hp
 
-/-- Nontrivial normal subgroups are open by the actual commutator parametrization. -/
 theorem normal_isOpen (N : Subgroup Group) [N.Normal] (hN : N ≠ ⊥) :
     IsOpen (N : Set Group) := by
   obtain ⟨F,h0,hd,hm⟩ := normal_parametrization N hN
   exact open_of_parametrization N F h0 hd hm
 
-/-- Connectedness is used only after local openness has been earned. -/
 theorem open_subgroup_eq_top (N : Subgroup Group) (ho : IsOpen (N : Set Group)) : N = ⊤ := by
   apply SetLike.coe_injective
   exact (show IsClopen (N : Set Group) from ⟨N.isClosed_of_isOpen ho,ho⟩).eq_univ
     ⟨1,N.one_mem⟩
 
-/-- Actual abstract group simplicity; no closedness assumption on the normal subgroup is needed. -/
 theorem normal_subgroup_dichotomy (N : Subgroup Group) [N.Normal] : N = ⊥ ∨ N = ⊤ := by
   by_cases hn : N = ⊥
   · exact Or.inl hn
@@ -364,7 +326,6 @@ theorem adjointOperator_injective : Function.Injective adjointOperator := by
   change innerEquiv x z = innerEquiv y z
   simpa only [innerEquiv_apply, adjointOperator_apply] using DFunLike.congr_fun h z
 
-/-- The previously earned nonzero bracket gives an actually nonconstant commutator curve. -/
 theorem nontrivial_commutator_control : ∃ t s : ℝ,
     commutatorCurve cartanVector (expIdentity skewVector t) s ≠ 1 := by
   obtain ⟨t,ht⟩ := nonidentity_motion_control
@@ -379,7 +340,6 @@ theorem nontrivial_commutator_control : ∃ t s : ℝ,
     adjointOperator_injective (hz.trans (map_zero adjointOperator).symm)
   exact ht (sub_eq_zero.mp hv).symm
 
-/-- Two earned exponentials in the actual identity component fail to commute. -/
 theorem noncommuting_control : ∃ g h : Group, g * h ≠ h * g := by
   obtain ⟨t,s,hs⟩ := nontrivial_commutator_control
   refine ⟨expIdentity cartanVector s, expIdentity skewVector t, ?_⟩
@@ -388,7 +348,6 @@ theorem noncommuting_control : ∃ g h : Group, g * h ≠ h * g := by
   rw [commutatorCurve_eq, hc]
   simp only [mul_assoc, mul_inv_cancel, one_mul]
 
-/-- The actual compact identity component has trivial center. -/
 theorem center_eq_bot : Subgroup.center Group = ⊥ := by
   rcases normal_subgroup_dichotomy (Subgroup.center Group) with h | h
   · exact h
@@ -396,22 +355,15 @@ theorem center_eq_bot : Subgroup.center Group = ⊥ := by
     have hk : k ∈ Subgroup.center Group := by rw [h]; trivial
     exact False.elim (hgk (Subgroup.mem_center_iff.mp hk g))
 
-/-- The identity element supplies no commutator direction. -/
 theorem identity_commutator_control (x : Space) (t : ℝ) :
     commutatorCurve x 1 t = 1 := by
   rw [commutatorCurve_eq]
   simp
 
-/-- Nontrivial connectedness excludes the trivial subgroup from being open. -/
 theorem trivial_subgroup_not_open : ¬ IsOpen ((⊥ : Subgroup Group) : Set Group) := by
   intro ho
   have h := open_subgroup_eq_top ⊥ ho
   exact bot_ne_top h
-
-#check normal_subgroup_dichotomy
-#check groupSimple
-#check center_eq_bot
-#check noncommuting_control
 
 assert_pure_kernel Group
 assert_pure_kernel spaceSimple
@@ -461,13 +413,4 @@ assert_pure_kernel center_eq_bot
 assert_pure_kernel identity_commutator_control
 assert_pure_kernel trivial_subgroup_not_open
 
-#print axioms differenceSpan_lie
-#print axioms differences_span_top
-#print axioms commutatorCurve_strict_derivative
-#print axioms normal_parametrization
-#print axioms normal_isOpen
-#print axioms groupSimple
-#print axioms noncommuting_control
-#print axioms center_eq_bot
-#print axioms trivial_subgroup_not_open
 end PhysProof.E8GeckCompactGroupSimplicity

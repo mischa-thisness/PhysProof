@@ -1,34 +1,7 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumRecordDiscrimination
 
-/- @dashboard
-id: finite_quantum_perfect_records
-label: Orthogonal quantum records and perfect readout
-phase: 6
-difficulty: hard
-blocks:
-blockedBy: finite_quantum_record_discrimination
-desc: Actual finite records admit perfect readout exactly when their supports are orthogonal.
-relevance: Earns operational record distinguishability without changing the opaque strong-QD axiom.
-ref: Watrous, The Theory of Quantum Information, Chapter 3
-links:
-  - Watrous, The Theory of Quantum Information, Chapter 3 | https://cs.uwaterloo.ca/~watrous/TQI/TQI.3.pdf | book
-integrity: 100
-findings: 0
-contagion: 0
----
-# Actual perfect records
+/-! Orthogonal quantum records and perfect readout — Actual finite records admit perfect readout exactly when their supports are orthogonal. -/
 
-Support means the actual range of the density matrix. Perfect readout means
-probability one for the actual labeled Born outcome of a normalized POVM.
-Zero-weight labels, when present, carry no readout requirement. The original
-opaque Quantum Darwinism specification and all existing interfaces are preserved.
--/
-
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder
 open HermitianMat
@@ -38,7 +11,6 @@ open FiniteQuantumRecordDiscrimination
 
 variable {d : Type*} [Fintype d] [DecidableEq d]
 
-/-- Matrix multiplication annihilates exactly the appropriate actual range. -/
 theorem support_le_ker_iff (A B : HermitianMat d ℂ) :
     A.support ≤ B.ker ↔ B.mat * A.mat = 0 := by
   rw [HermitianMat.support, HermitianMat.ker, LinearMap.range_le_ker_iff]
@@ -61,7 +33,6 @@ theorem mul_zero_swap (A B : HermitianMat d ℂ) :
       Matrix.conjTranspose_zero] using congrArg Matrix.conjTranspose h
 
 omit [DecidableEq d] in
-/-- This uses the proved PSD zero-pairing theorem, not a trace-norm inequality. -/
 theorem inner_zero_iff_mul_zero (A B : HermitianMat d ℂ) (hA : 0 ≤ A) (hB : 0 ≤ B) :
     ⟪A, B⟫ = 0 ↔ A.mat * B.mat = 0 := by
   classical
@@ -71,7 +42,6 @@ theorem mul_zero_iff_support_orthogonal (A B : HermitianMat d ℂ) :
     A.mat * B.mat = 0 ↔ A.support ≤ B.supportᗮ := by
   rw [support_orthogonal_eq_range, support_le_ker_iff, mul_zero_swap]
 
-/-- The spectral support projector has precisely the original kernel. -/
 theorem supportProjection_ker (A : HermitianMat d ℂ) : A.supportProj.ker = A.ker := by
   rw [supportProj_eq_cfc]
   apply ker_cfc_eq_ker
@@ -99,7 +69,6 @@ theorem supportProjection_effect (A : HermitianMat d ℂ) :
   · exact HermitianMat.zero_le_iff.mpr (Matrix.nonneg_iff_posSemidef.mp hp.nonneg)
   · exact Matrix.le_iff.mp hp.le_one
 
-/-- Projection onto a state's actual range leaves the state unchanged. -/
 theorem supportProjection_mul_self (A : HermitianMat d ℂ) :
     A.supportProj.mat * A.mat = A.mat := by
   rw [supportProj_eq_cfc]
@@ -118,7 +87,6 @@ theorem supportProjection_mul_zero (A B : HermitianMat d ℂ) (h : A.mat * B.mat
   rw [← support_le_ker_iff, supportProjection_ker, support_le_ker_iff]
   exact h
 
-/-- Perfect binary readout is equivalent to the actual zero matrix product. -/
 theorem binaryPerfect_iff_mul_zero (ρ σ : MState d) :
     (∃ Λ : POVM (Fin 2) d, (Λ.measure ρ 0 : ℝ) = 1 ∧ (Λ.measure σ 1 : ℝ) = 1) ↔
       ρ.m * σ.m = 0 := by
@@ -193,11 +161,8 @@ theorem sum_isStarProjection (P : ι → HermitianMat d ℂ)
     intro j hj
     exact hz i j (by intro h; subst j; exact hi hj)
 
-/-- Only selected labels contribute support projections; unselected states stay unrestricted. -/
 def selectedProjection (a : Finset ι) (ρ : ι → MState d) (i : ι) : HermitianMat d ℂ :=
   if i ∈ a then (ρ i).M.supportProj else 0
-
-#check selectedProjection
 
 omit [Fintype ι] in
 theorem selectedProjection_isStarProjection (a : Finset ι) (ρ : ι → MState d) (i : ι) :
@@ -229,8 +194,6 @@ theorem selectedComplement_nonneg (a : Finset ι) (ρ : ι → MState d)
   apply Matrix.nonneg_iff_posSemidef.mp
   simpa only [mat_sub, mat_one, mat_finset_sum] using hp.one_sub_nonneg
 
-/-- Complete the selected support projections by assigning their positive complement
-    to one explicit default outcome. The default need not be selected. -/
 def selectedPOVM (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
     (horth : ∀ i ∈ a, ∀ j ∈ a, i ≠ j → (ρ i).m * (ρ j).m = 0) : POVM ι d where
   mats i := selectedProjection a ρ i +
@@ -245,8 +208,6 @@ def selectedPOVM (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
   normalized := by
     rw [Finset.sum_add_distrib]
     simp
-
-#check selectedPOVM
 
 omit [Fintype ι] in
 theorem selectedProjection_mul_state (a : Finset ι) (ρ : ι → MState d)
@@ -264,7 +225,6 @@ theorem selectedProjection_mul_state (a : Finset ι) (ρ : ι → MState d)
     · exact supportProjection_mul_zero _ _ (horth j hj i hi hji)
     · simp
 
-/-- Every selected state's correct Born outcome has probability one. -/
 theorem selectedPOVM_perfect (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
     (horth : ∀ i ∈ a, ∀ j ∈ a, i ≠ j → (ρ i).m * (ρ j).m = 0)
     (i : ι) (hi : i ∈ a) : ( (selectedPOVM i0 a ρ horth).measure (ρ i) i : ℝ) = 1 := by
@@ -291,7 +251,6 @@ theorem povm_effect_le_one (Λ : POVM ι d) (i : ι) : Λ.mats i ≤ 1 := by
   rw [← Λ.normalized]
   exact Finset.single_le_sum (fun j _ => Λ.nonneg j) (Finset.mem_univ i)
 
-/- A normalized POVM cannot perfectly label two overlapping density supports. -/
 omit [DecidableEq ι] in
 theorem perfect_labels_mul_zero (Λ : POVM ι d) (ρ : ι → MState d)
     (i j : ι) (hij : i ≠ j) (hi : (Λ.measure (ρ i) i : ℝ) = 1)
@@ -306,7 +265,6 @@ theorem perfect_labels_mul_zero (Λ : POVM ι d) (ρ : ι → MState d)
   change ⟪Λ.mats i, (ρ j).M⟫ = 0 at hz
   simp [HermitianMat.inner_sub_right, (ρ j).tr, hz]
 
-/- The explicit default label excludes the impossible empty-outcome POVM case. -/
 omit [DecidableEq ι] in
 theorem finite_perfect_readout_iff (i0 : ι) (ρ : ι → MState d) :
     (∃ Λ : POVM ι d, ∀ i, (Λ.measure (ρ i) i : ℝ) = 1) ↔
@@ -334,11 +292,8 @@ theorem finite_perfect_readout_iff_supports (i0 : ι) (ρ : ι → MState d) :
   · intro h i j hij
     exact (mul_zero_iff_support_orthogonal _ _).mpr (h i j hij)
 
-/-- Success for a specified prior; zero weights impose no operational requirement. -/
 def weightedSuccess (w : ProbDistribution ι) (ρ : ι → MState d) (Λ : POVM ι d) : ℝ :=
   ∑ i, (w i : ℝ) * (Λ.measure (ρ i) i : ℝ)
-
-#check weightedSuccess
 
 omit [DecidableEq ι] in
 theorem weightedSuccess_eq_one_iff (w : ProbDistribution ι) (ρ : ι → MState d)
@@ -402,14 +357,11 @@ theorem weighted_perfect_readout_iff_supports (w : ProbDistribution ι) (ρ : ι
   · intro h i j hij hi hj
     exact (mul_zero_iff_support_orthogonal _ _).mpr (h i j hij hi hj)
 
-/-- Three genuinely mixed records, each uniform on its own two-dimensional block. -/
 def blockRecord (i : Fin 3) : MState (Fin 3 × Fin 2) :=
   MState.ofClassical (ProbDistribution.mk'
     (fun j => if j.1 = i then 1 / 2 else 0)
     (by intro j; split_ifs <;> norm_num)
     (by norm_num [Fintype.sum_prod_type, Fin.sum_univ_two, Finset.sum_add_distrib]))
-
-#check blockRecord
 
 @[simp] private theorem mk'_coe {X : Type*} [Fintype X] (f : X → ℝ) (h1 h2) (x : X) :
     ((ProbDistribution.mk' f h1 h2) x : ℝ) = f x := rfl
@@ -441,7 +393,6 @@ theorem blockRecord_mixed (i : Fin 3) :
   rw [blockRecord_matrix, Matrix.diagonal_mul_diagonal] at he
   norm_num [Matrix.diagonal_apply] at he
 
-/-- Nondegenerate three-label perfect readout, with every record mixed. -/
 theorem three_mixed_records_control :
     (∃ Λ : POVM (Fin 3) (Fin 3 × Fin 2),
       ∀ i, (Λ.measure (blockRecord i) i : ℝ) = 1) ∧
@@ -449,7 +400,6 @@ theorem three_mixed_records_control :
   exact ⟨(finite_perfect_readout_iff 0 blockRecord).mpr blockRecord_orthogonal,
     blockRecord_mixed⟩
 
-/-- A concrete three-label ensemble containing the earlier noncommuting mixed pair. -/
 def nonorthogonalRecords : Fin 3 → MState (Fin 2) :=
   ![zState ⟨1 / 2, by norm_num⟩, xState ⟨1 / 2, by norm_num⟩, basisZero]
 
@@ -464,14 +414,10 @@ theorem nonorthogonal_records_obstruction :
   apply hn
   exact h01.trans h10.symm
 
-/-- The inactive third label duplicates the first actual state. -/
 def inactiveRecords : Fin 3 → MState (Fin 2) := ![basisZero, basisOne, basisZero]
 
 def inactivePrior : ProbDistribution (Fin 3) := ProbDistribution.mk' ![1 / 2, 1 / 2, 0]
   (by intro i; fin_cases i <;> norm_num) (by norm_num [Fin.sum_univ_succ])
-
-#check inactiveRecords
-#check inactivePrior
 
 theorem basisZero_mul_self_ne_zero : basisZero.m * basisZero.m ≠ 0 := by
   intro h
@@ -480,7 +426,6 @@ theorem basisZero_mul_self_ne_zero : basisZero.m * basisZero.m ≠ 0 := by
     ProbDistribution.coin, ProbDistribution.funlike_apply, Matrix.mul_apply,
     Fin.sum_univ_two, -HermitianMat.mat_apply] at he
 
-/-- Weighted success permits an inactive overlapping record; unweighted success does not. -/
 theorem inactive_nonorthogonal_control :
     inactivePrior 2 = 0 ∧
     (inactiveRecords 0).m * (inactiveRecords 2).m ≠ 0 ∧
@@ -538,21 +483,5 @@ assert_pure_kernel nonorthogonal_records_obstruction
 assert_pure_kernel inactivePrior
 assert_pure_kernel basisZero_mul_self_ne_zero
 assert_pure_kernel inactive_nonorthogonal_control
-
-#print axioms inner_zero_iff_mul_zero
-#print axioms mul_zero_iff_support_orthogonal
-#print axioms binaryPerfect_iff_mul_zero
-#print axioms traceDistance_one_iff_support_orthogonal
-#print axioms selectedComplement_nonneg
-#print axioms selectedPOVM
-#print axioms selectedPOVM_perfect
-#print axioms finite_perfect_readout_iff
-#print axioms finite_perfect_readout_iff_supports
-#print axioms weightedSuccess_eq_one_iff
-#print axioms weighted_perfect_readout_iff
-#print axioms weighted_perfect_readout_iff_supports
-#print axioms three_mixed_records_control
-#print axioms nonorthogonal_records_obstruction
-#print axioms inactive_nonorthogonal_control
 
 end PhysProof.QuantumDarwinism.FiniteQuantumPerfectRecords

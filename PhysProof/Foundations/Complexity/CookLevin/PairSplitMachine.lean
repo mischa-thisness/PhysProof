@@ -1,14 +1,7 @@
 import PhysProof.Foundations.Complexity.CookLevin.StackMachines
 
-/-!
-# A timed splitter for the source's framed pairs
+/-! A timed splitter for the source's framed pairs — The unary header counts how many following bits belong to the first word. -/
 
-The unary header counts how many following bits belong to the first word.
-Those bits are moved through a reversal stack; the untouched suffix is the
-second word. Both words retain their original order, and counter, scratch and
-register are cleared. This is a multiple-output machine component, not the
-complete certificate verifier or a generic single-output computation wrapper.
--/
 namespace PhysProof.CookLevin.Machines.PairSplitMachine
 open Turing
 open Complexity.Binary (Trace)
@@ -40,7 +33,6 @@ def machine : FinTM2 where
   initialState := none
   m := program
 
--- Expose the bundled machine's component types to Lean 4.36 tactic matching.
 attribute [local implicit_reducible] machine FinTM2.Cfg
 
 abbrev Cfg := TM2.Cfg (fun _ : Fin 4 => Bool) (Fin 4) (Option Bool)
@@ -143,7 +135,6 @@ theorem restoreTrace (bits scratch output counter : List Bool) :
     simpa [List.reverse_cons, List.append_assoc] using
       Trace.cons (restoreStep b bits scratch output counter) (ih (b :: output))
 
-/-- Exact splitting runtime. False bits inside either word remain ordinary data. -/
 theorem splitTrace (word certificate : List Bool) :
     Trace (TM2.step program) (3 * word.length + 4)
       (initList machine (pairBits (word, certificate)))
@@ -177,7 +168,6 @@ example : Trace (TM2.step program) 4
     (initList machine [false, true, false]) (cfg none [true, false] [] [] []) :=
   splitTrace [] [true, false]
 
-#check splitTrace
 assert_pure_kernel splitTrace
 assert_pure_kernel splitTimeBound
 end PhysProof.CookLevin.Machines.PairSplitMachine

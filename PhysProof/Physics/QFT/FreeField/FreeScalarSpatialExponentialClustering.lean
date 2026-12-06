@@ -1,14 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarLocalityDecay
 
-/-!
-# Exponential clustering for the actual spatial translates of a bounded box
-
-The coordinate geometry earns a time collar of radius `L - 4` when `L > 4`.
-The public unitary action preserves the operator norm, yielding a fixed prefactor
-for the covariance of two fixed local observables as the second is translated.
-This concrete bounded-box family does not replace the all-pairs Lorentz-distance
-Haag--Kastler interface.
--/
+/-! The coordinate geometry earns a time collar of radius `L - 4` when `L > 4`. -/
 
 noncomputable section
 open Set Filter
@@ -18,7 +10,6 @@ namespace PhysProof.FreeScalarSpatialExponentialClustering
 open BoseFockSpace FreeScalarVacuumAlgebraNet FreeScalarCompactLocalMode FreeScalarLocalAlgebras
 open FreeScalarLocalityBoundaryMatching FreeScalarAnalyticGluing FreeScalarLocalityDecay
 
-/-- Translation by `L` in the first spatial coordinate in the actual Poincare group. -/
 def spatialElement (L : ℝ) : PoincareCover := ((Pi.single 1 L : MinkowskiSpace), (1 : SL2C))
 
 theorem spatialElement_zero : spatialElement 0 = 1 := by
@@ -27,7 +18,6 @@ theorem spatialElement_zero : spatialElement 0 = 1 := by
     simp
   · rfl
 
-/-- The translated region is the image under the public spacetime action. -/
 def translatedBox (L : ℝ) : Set MinkowskiSpace := poincareActOnRegion (spatialElement L) box
 
 theorem translatedBox_image (L : ℝ) :
@@ -50,7 +40,6 @@ theorem translatedBox_nonempty (L : ℝ) : (translatedBox L).Nonempty := by
   rw [translatedBox_image]
   exact ⟨_, mem_image_of_mem _ zero_mem_box⟩
 
-/-- The actual (-,+,+,+) coordinate inequalities earn the growing locality collar. -/
 theorem translatedBox_time_collar {L : ℝ} (hL : 4 < L) (t : ℝ) (ht : |t| < L - 4) :
     poincareActOnRegion (timeElement t) (translatedBox L) ⊆ causalComplement box := by
   rw [timeElement, translation_region, translatedBox_image]
@@ -78,7 +67,6 @@ theorem translatedBox_time_collar {L : ℝ} (hL : 4 < L) (t : ℝ) (ht : |t| < L
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- The actual public unitary conjugation preserves the bounded-operator norm. -/
 theorem norm_conjugation (g : PoincareCover)
     (A : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm) :
     ‖conjugation m hm g A‖ = ‖A‖ := by
@@ -94,7 +82,6 @@ theorem norm_action (g : PoincareCover) (A : globalAlgebra m hm) :
   exact (congrArg (fun T : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm => ‖T‖)
     (action_coe m hm g A)).trans (norm_conjugation m hm g A)
 
-/-- An explicit local observable obtained by the actual unitary conjugation. -/
 def translate (L : ℝ) (B : regionAlgebra m hm box) :
     regionAlgebra m hm (translatedBox L) :=
   ⟨conjugation m hm (spatialElement L) B,
@@ -112,7 +99,6 @@ theorem norm_translate (L : ℝ) (B : regionAlgebra m hm box) :
       ‖(B : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm)‖ :=
   norm_conjugation m hm (spatialElement L) B
 
-/-- Centered vacuum covariance of two fixed local observables under spatial translation. -/
 def covariance (A B : regionAlgebra m hm box) (L : ℝ) : ℂ :=
   vacuumState m hm (embed m hm box A * action m hm (spatialElement L) (embed m hm box B)) -
     vacuumState m hm (embed m hm box A) * vacuumState m hm (embed m hm box B)
@@ -125,7 +111,6 @@ theorem covariance_eq_local (A B : regionAlgebra m hm box) (L : ℝ) :
   rw [embed_translate, vacuumState_invariant]
   rfl
 
-/-- The actual geometric radius gives exponential covariance decay for separated boxes. -/
 theorem covariance_le_collar (A B : regionAlgebra m hm box) {L : ℝ} (hL : 4 < L) :
     ‖covariance m hm A B L‖ ≤
       ‖(A : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm)‖ *
@@ -138,7 +123,6 @@ theorem covariance_le_collar (A B : regionAlgebra m hm box) {L : ℝ} (hL : 4 < 
       ‖(A : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm)‖ * n *
         Real.exp (-(2 * Real.pi * m) * (L - 4))) (norm_translate m hm L B))
 
-/-- A uniform zero-time bound supplies the small-separation part of the family. -/
 theorem covariance_le_norms (A B : regionAlgebra m hm box) (L : ℝ) :
     ‖covariance m hm A B L‖ ≤
       ‖(A : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm)‖ *
@@ -156,8 +140,6 @@ theorem covariance_le_norms (A B : regionAlgebra m hm box) (L : ℝ) :
     (norm_action m hm (spatialElement L) (embed m hm box B)).trans (norm_embed m hm box B)
   exact ((le_of_eq (congrArg norm hc)).trans h).trans_eq (congrArg₂ (· * ·) ha hb)
 
-/-- A fixed operator-norm prefactor works at every nonnegative separation.
-The same bound also holds for negative parameters, where its exponential grows. -/
 theorem covariance_le_exp (A B : regionAlgebra m hm box) (L : ℝ) :
     ‖covariance m hm A B L‖ ≤
       ‖(A : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm)‖ *
@@ -178,7 +160,6 @@ theorem covariance_le_exp (A B : regionAlgebra m hm box) (L : ℝ) :
     exact Real.one_le_exp_iff.mpr (by
       nlinarith [mul_nonneg hμ (sub_nonneg.mpr (le_of_not_gt hfar))])
 
-/-- The actual complex covariance tends to zero along spatial separation. -/
 theorem covariance_tendsto_zero (A B : regionAlgebra m hm box) :
     Tendsto (covariance m hm A B) atTop (𝓝 0) := by
   have hμ : 0 < 2 * Real.pi * m := mul_pos (mul_pos (by norm_num) Real.pi_pos) hm
@@ -191,7 +172,6 @@ theorem covariance_tendsto_zero (A B : regionAlgebra m hm box) :
   exact squeeze_zero_norm (covariance_le_exp m hm A B)
     (by simpa only [mul_zero] using hb)
 
-/-- The uncentered star correlation of one actual observable and its public translate. -/
 def starCorrelation (C : regionAlgebra m hm box) (L : ℝ) : ℂ :=
   vacuumState m hm
     (star (embed m hm box C) * action m hm (spatialElement L) (embed m hm box C))
@@ -206,7 +186,6 @@ theorem covariance_star_eq (C : regionAlgebra m hm box)
     covariance m hm (star C) C L = starCorrelation m hm C L := by
   simp only [covariance, map_star, hC, mul_zero, sub_zero, starCorrelation]
 
-/-- Positivity and zero mean persist under every actual spatial translation. -/
 theorem translate_control (C : regionAlgebra m hm box)
     (hC : vacuumState m hm (embed m hm box C) = 0)
     (hpos : 0 < (vacuumState m hm (star (embed m hm box C) * embed m hm box C)).re)
@@ -226,7 +205,6 @@ theorem translate_control (C : regionAlgebra m hm box)
     exact hpos
   exact ⟨hz, hp, nonscalar_of_positive_variance m hm _ _ hz hp⟩
 
-/-- A centered actual local observable has a norm-square exponential star-correlation bound. -/
 theorem starCorrelation_le_exp (C : regionAlgebra m hm box)
     (hC : vacuumState m hm (embed m hm box C) = 0) (L : ℝ) :
     ‖starCorrelation m hm C L‖ ≤
@@ -242,8 +220,6 @@ theorem starCorrelation_le_exp (C : regionAlgebra m hm box)
       Real.exp ((2 * Real.pi * m) * 4) * Real.exp (-(2 * Real.pi * m) * L)) hs).trans
         (by rw [pow_two]))
 
-/-- The actual bounded-box family has a nonzero correlation at zero separation,
-positive variances for every translate, and exponential decay at infinity. -/
 theorem nontrivial_clustering_control :
     ∃ C : regionAlgebra m hm box,
       vacuumState m hm (embed m hm box C) = 0 ∧
@@ -273,9 +249,6 @@ theorem nontrivial_clustering_control :
   exact (covariance_tendsto_zero m hm (star C) C).congr
     (fun L => covariance_star_eq m hm C hC L)
 
-#check covariance_le_exp
-#check covariance_tendsto_zero
-#check nontrivial_clustering_control
 example (t : ℝ) (ht : |t| < 4) :
     poincareActOnRegion (timeElement t) (translatedBox 8) ⊆ causalComplement box := by
   exact translatedBox_time_collar (by norm_num) t (by norm_num; exact ht)
@@ -306,11 +279,5 @@ assert_pure_kernel translate_control
 assert_pure_kernel starCorrelation_le_exp
 assert_pure_kernel nontrivial_clustering_control
 assert_pure_kernel lorentz_distance_does_not_supply_time_collar
-#print axioms translatedBox_time_collar
-#print axioms norm_action
-#print axioms covariance_le_exp
-#print axioms covariance_tendsto_zero
-#print axioms nontrivial_clustering_control
-#print axioms lorentz_distance_does_not_supply_time_collar
 
 end PhysProof.FreeScalarSpatialExponentialClustering

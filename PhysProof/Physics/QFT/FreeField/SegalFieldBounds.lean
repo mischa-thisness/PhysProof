@@ -1,13 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FockSpace
 
-/-!
-# Particle-cutoff bounds for the actual Segal field
-
-The completed creation and annihilation components have their bosonic
-`sqrt (n + 1)` bounds. Summing over the actual finite-particle domain gives
-cutoff-dependent Fock bounds. These estimates do not assert boundedness on
-the whole Fock space, essential self-adjointness, or a Weyl relation.
--/
+/-! Particle-cutoff bounds for the actual Segal field — The completed creation and annihilation components have their bosonic `sqrt (n + 1)` bounds. -/
 
 noncomputable section
 
@@ -15,7 +8,6 @@ namespace PhysProof.BoseFockSpace
 
 variable {h : Type*} [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteSpace h]
 
-/-- The zero-sector CCR, extracted from the earned Fock CCR on a single sector. -/
 theorem annihilationH_creationH_zero (f : h) (x : BosonNParticleSpace h 0) :
     annihilationH h f 0 (creationH h f 0 x) = (inner (𝕜 := ℂ) f f) • x := by
   let X : BoseFockSpace h := lp.single 2 0 x
@@ -27,7 +19,6 @@ theorem annihilationH_creationH_zero (f : h) (x : BosonNParticleSpace h 0) :
     DomainEscaper.creation_coe_succ f X hx, creation_sector0, sub_zero] at hc
   simpa only [X, lp.single_apply_self] using hc
 
-/-- The diagonal CCR norm identity extends from the dense algebraic sector. -/
 theorem creationH_norm_sq_decomp (f : h) (n : ℕ)
     (x : BosonNParticleSpace h (n + 1)) :
     ‖creationH h f (n + 1) x‖ ^ 2 =
@@ -45,7 +36,6 @@ theorem creationH_norm_sq_decomp (f : h) (n : ℕ)
     simp only [UniformSpace.Completion.norm_coe]
     exact creationComponent_norm_sq_decomp h f a
 
-/-- Creation on the completed zero sector has exactly the one-particle norm. -/
 theorem creationH_zero_norm (f : h) (x : BosonNParticleSpace h 0) :
     ‖creationH h f 0 x‖ = ‖f‖ * ‖x‖ := by
   have hi := creationH_adjoint h f 0 x (creationH h f 0 x)
@@ -55,7 +45,6 @@ theorem creationH_zero_norm (f : h) (x : BosonNParticleSpace h 0) :
   have hs : ‖creationH h f 0 x‖ ^ 2 = ‖f‖ ^ 2 * ‖x‖ ^ 2 := by exact_mod_cast hi
   nlinarith [norm_nonneg (creationH h f 0 x), mul_nonneg (norm_nonneg f) (norm_nonneg x)]
 
-/-- An explicit creation bound transfers to its actual annihilation adjoint. -/
 theorem annihilationH_bound_of_creationH_bound (f : h) (n : ℕ) (C : ℝ)
     (hC : 0 ≤ C)
     (hc : ∀ x : BosonNParticleSpace h n, ‖creationH h f n x‖ ≤ C * ‖x‖)
@@ -69,7 +58,6 @@ theorem annihilationH_bound_of_creationH_bound (f : h) (n : ℕ) (C : ℝ)
   have hb := mul_le_mul_of_nonneg_right (hc (annihilationH h f n y)) (norm_nonneg y)
   nlinarith [norm_nonneg (annihilationH h f n y), mul_nonneg hC (norm_nonneg y)]
 
-/-- The sharp particle-number growth bound for completed bosonic creation. -/
 theorem creationH_norm_le (f : h) (n : ℕ) (x : BosonNParticleSpace h n) :
     ‖creationH h f n x‖ ≤ Real.sqrt (n + 1 : ℝ) * ‖f‖ * ‖x‖ := by
   induction n with
@@ -85,32 +73,27 @@ theorem creationH_norm_le (f : h) (n : ℕ) (x : BosonNParticleSpace h n) :
     norm_num only [Nat.cast_add, Nat.cast_one] at *
     nlinarith [norm_nonneg (creationH h f (n + 1) x)]
 
-/-- The same sharp bound for completed bosonic annihilation. -/
 theorem annihilationH_norm_le (f : h) (n : ℕ) (y : BosonNParticleSpace h (n + 1)) :
     ‖annihilationH h f n y‖ ≤ Real.sqrt (n + 1 : ℝ) * ‖f‖ * ‖y‖ :=
   annihilationH_bound_of_creationH_bound f n _ (by positivity) (creationH_norm_le f n) y
 
-/-- The actual Fock norm is the square sum of the sector norms. -/
 theorem norm_sq_eq_tsum_sector (Ψ : BoseFockSpace h) :
     ‖Ψ‖ ^ 2 = ∑' n, ‖Ψ.1 n‖ ^ 2 := by
   have H := lp.norm_rpow_eq_tsum (by norm_num : 0 < (2 : ENNReal).toReal) Ψ
   simp only [ENNReal.toReal_ofNat, Real.rpow_two] at H
   exact H
 
-/-- Sector squared norms are summable for every actual Fock vector. -/
 theorem summable_norm_sq_sector (Ψ : BoseFockSpace h) :
     Summable (fun n => ‖Ψ.1 n‖ ^ 2) := by
   simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using
     (lp.memℓp Ψ).summable (by norm_num : 0 < (2 : ENNReal).toReal)
 
-/-- A cutoff at zero contains only the zero state; this includes the edge case. -/
 theorem eq_zero_of_cutoff_zero (Ψ : BoseFockSpace h)
     (hΨ : ∀ n, 0 ≤ n → Ψ.1 n = 0) : Ψ = 0 := by
   apply Subtype.ext
   funext n
   exact hΨ n (Nat.zero_le n)
 
-/-- Creation increases the explicit particle cutoff by one. -/
 theorem creation_cutoff (f : h) {Ψ : BoseFockSpace h} (N : ℕ)
     (hΨ : ∀ n, N ≤ n → Ψ.1 n = 0) :
     ∀ n, N + 1 ≤ n → (creation h f Ψ).1 n = 0 := by
@@ -120,14 +103,12 @@ theorem creation_cutoff (f : h) {Ψ : BoseFockSpace h} (N : ℕ)
   | succ n =>
     rw [DomainEscaper.creation_coe_succ f Ψ ⟨N, hΨ⟩, hΨ n (by omega), map_zero]
 
-/-- Annihilation preserves this (possibly nonminimal) explicit cutoff. -/
 theorem annihilation_cutoff (f : h) {Ψ : BoseFockSpace h} (N : ℕ)
     (hΨ : ∀ n, N ≤ n → Ψ.1 n = 0) :
     ∀ n, N ≤ n → (annihilation h f Ψ).1 n = 0 := by
   intro n hn
   rw [DomainEscaper.annihilation_coe f Ψ ⟨N, hΨ⟩, hΨ (n + 1) (by omega), map_zero]
 
-/-- The actual Segal field increases the explicit cutoff by at most one. -/
 theorem segalField_cutoff (f : h) {Ψ : BoseFockSpace h} (N : ℕ)
     (hΨ : ∀ n, N ≤ n → Ψ.1 n = 0) :
     ∀ n, N + 1 ≤ n → (segalField f Ψ).1 n = 0 := by
@@ -135,7 +116,6 @@ theorem segalField_cutoff (f : h) {Ψ : BoseFockSpace h} (N : ℕ)
   change (annihilation h f Ψ).1 n + (creation h f Ψ).1 n = 0
   rw [annihilation_cutoff f N hΨ n (by omega), creation_cutoff f N hΨ n hn, add_zero]
 
-/-- The creation norm bound on a given finite-particle cutoff. -/
 theorem creation_norm_le_cutoff (f : h) {Ψ : BoseFockSpace h} (N : ℕ)
     (hΨ : ∀ n, N ≤ n → Ψ.1 n = 0) :
     ‖creation h f Ψ‖ ≤ Real.sqrt N * ‖f‖ * ‖Ψ‖ := by
@@ -172,7 +152,6 @@ theorem creation_norm_le_cutoff (f : h) {Ψ : BoseFockSpace h} (N : ℕ)
   nlinarith [norm_nonneg (creation h f Ψ),
     show 0 ≤ Real.sqrt (N + 1 : ℝ) * ‖f‖ * ‖Ψ‖ by positivity]
 
-/-- The annihilation norm bound on the same actual finite-particle cutoff. -/
 theorem annihilation_norm_le_cutoff (f : h) {Ψ : BoseFockSpace h} (N : ℕ)
     (hΨ : ∀ n, N ≤ n → Ψ.1 n = 0) :
     ‖annihilation h f Ψ‖ ≤ Real.sqrt N * ‖f‖ * ‖Ψ‖ := by
@@ -209,7 +188,6 @@ theorem annihilation_norm_le_cutoff (f : h) {Ψ : BoseFockSpace h} (N : ℕ)
   nlinarith [norm_nonneg (annihilation h f Ψ),
     show 0 ≤ Real.sqrt (N + 1 : ℝ) * ‖f‖ * ‖Ψ‖ by positivity]
 
-/-- A cutoff-dependent estimate for the genuine unbounded Segal field. -/
 theorem segalField_norm_le_cutoff (f : h) {Ψ : BoseFockSpace h} (N : ℕ)
     (hΨ : ∀ n, N ≤ n → Ψ.1 n = 0) :
     ‖segalField f Ψ‖ ≤ 2 * Real.sqrt N * ‖f‖ * ‖Ψ‖ := by
@@ -218,7 +196,6 @@ theorem segalField_norm_le_cutoff (f : h) {Ψ : BoseFockSpace h} (N : ℕ)
   have hc := creation_norm_le_cutoff f N hΨ
   linarith
 
-/-- A nonzero actual repeated-creation vector attains the sector bound. -/
 theorem creationH_sharp_control (f : h) (hf : f ≠ 0) (n : ℕ) :
     DomainEscaper.esc f n ≠ 0 ∧
       ‖creationH h f n (DomainEscaper.esc f n)‖ =
@@ -234,7 +211,6 @@ theorem creationH_sharp_control (f : h) (hf : f ≠ 0) (n : ℕ) :
     field_simp
     nlinarith [Real.sq_sqrt hn.le]
 
-/-- Both the vacuum and its one-particle Segal excitation are genuinely nonzero. -/
 theorem segalField_vacuum_control (f : h) (hf : f ≠ 0) :
     vacuum h ≠ 0 ∧ segalField f (vacuum h) ≠ 0 ∧
       ‖segalField f (vacuum h)‖ = ‖f‖ := by
@@ -247,7 +223,6 @@ theorem segalField_vacuum_control (f : h) (hf : f ≠ 0) :
     rw [hz, norm_zero] at he
     exact hf (norm_eq_zero.mp he.symm)
 
-/-- Every sector has a concrete complex-scalar sharpness witness. -/
 theorem complex_creation_sharp_control (n : ℕ) :
     ∃ x : BosonNParticleSpace ℂ n, x ≠ 0 ∧
       ‖creationH ℂ 1 n x‖ = Real.sqrt (n + 1 : ℝ) * ‖x‖ := by
@@ -262,9 +237,6 @@ example : ‖segalField Complex.I (vacuum ℂ)‖ = 1 := by
 
 example (f : h) : ‖segalField f (0 : BoseFockSpace h)‖ ≤ 0 := by
   simpa using segalField_norm_le_cutoff f (Ψ := 0) 0 (fun _ _ => rfl)
-
-#check @creationH_norm_le
-#check @annihilationH_norm_le
 
 assert_pure_kernel creationH_norm_le
 assert_pure_kernel annihilationH_norm_le
@@ -284,9 +256,5 @@ assert_pure_kernel segalField_norm_le_cutoff
 assert_pure_kernel creationH_sharp_control
 assert_pure_kernel segalField_vacuum_control
 assert_pure_kernel complex_creation_sharp_control
-
-#print axioms creationH_norm_le
-#print axioms segalField_norm_le_cutoff
-#print axioms complex_creation_sharp_control
 
 end PhysProof.BoseFockSpace

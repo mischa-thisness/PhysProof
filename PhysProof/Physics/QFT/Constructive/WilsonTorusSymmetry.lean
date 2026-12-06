@@ -3,25 +3,8 @@ import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Spatial symmetry of the actual periodic Wilson law
+/-! Spatial symmetry of the actual periodic Wilson law — Translations and coordinate permutations relabel the finite links and preserve product Haar. -/
 
-Translations and coordinate permutations relabel the finite links and preserve
-product Haar. They permute every plaquette of the full action. Because planes
-are stored with increasing directions, a permutation can reverse a square;
-its holonomy is then inverted and its normalized real trace is unchanged.
-The actual normalized Wilson law is consequently preserved for every real
-coupling, and any two genuine plaquettes have the same expectation.
-
-For SU(2), dimension four and side four, the proved full-action aggregate is
-1536 times each expectation. Its strict increase and Haar-zero value therefore
-give individual strict increase and the positive/negative coupling signs.
-This is a unit-plaquette result, not arbitrary rectangle positivity or an M1
-interface construction. Gauge invariance, continuum symmetry and mass gaps are
-separate statements. No invariance or homogeneity is assumed as a premise.
--/
-
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.WilsonTorusSymmetry
 
@@ -31,14 +14,12 @@ open scoped ENNReal
 
 variable {N d L : ℕ}
 
-/-- A coordinate permutation followed by a periodic site translation. -/
 def affineSite (σ : Equiv.Perm (Fin d)) (t : Site d L) : Site d L ≃ Site d L where
   toFun x j := x (σ.symm j) + t j
   invFun y i := y (σ i) - t (σ i)
   left_inv x := by funext i; simp
   right_inv y := by funext j; simp
 
-/-- The site map sends a positive unit link to the permuted positive unit link. -/
 theorem affineSite_shift (σ : Equiv.Perm (Fin d)) (t x : Site d L) (μ : Fin d) :
     affineSite σ t (shift x μ) = shift (affineSite σ t x) (σ μ) := by
   funext j
@@ -58,14 +39,12 @@ theorem affineSite_shift (σ : Equiv.Perm (Fin d)) (t x : Site d L) (μ : Fin d)
         _ = σ μ := congrArg σ h
     simp [affineSite, shift, shiftBy, hj, hj']
 
-/-- Actual positive links are permuted bijectively. -/
 def affineEdge (σ : Equiv.Perm (Fin d)) (t : Site d L) : Edge d L ≃ Edge d L :=
   Equiv.prodCongr (affineSite σ t) σ
 
 @[simp] theorem affineEdge_apply (σ : Equiv.Perm (Fin d)) (t : Site d L)
     (e : Edge d L) : affineEdge σ t e = (affineSite σ t e.1, σ e.2) := rfl
 
-/-- Sort the two image directions back into the actual plane convention. -/
 def mapDirPair (σ : Equiv.Perm (Fin d)) (p : DirPair d) : DirPair d :=
   if h : σ p.1.1 < σ p.1.2 then ⟨(σ p.1.1, σ p.1.2), h⟩
   else ⟨(σ p.1.2, σ p.1.1),
@@ -78,24 +57,20 @@ def mapDirPair (σ : Equiv.Perm (Fin d)) (p : DirPair d) : DirPair d :=
   · simp [mapDirPair, h, p.property]
   · simp [mapDirPair, h, not_lt_of_ge p.property.le]
 
-/-- A direction permutation acts on the unoriented coordinate planes. -/
 def planeEquiv (σ : Equiv.Perm (Fin d)) : DirPair d ≃ DirPair d where
   toFun := mapDirPair σ
   invFun := mapDirPair σ.symm
   left_inv := mapDirPair_symm σ
   right_inv p := by simpa using mapDirPair_symm σ.symm p
 
-/-- A bijection of all actual site-plane plaquettes. -/
 def affinePlaquette (σ : Equiv.Perm (Fin d)) (t : Site d L) :
     TorusPlaq d L ≃ TorusPlaq d L :=
   Equiv.prodCongr (affineSite σ t) (planeEquiv σ)
 
-/-- Pull back the actual link configuration through the spatial permutation. -/
 def spatialConfig (σ : Equiv.Perm (Fin d)) (t : Site d L)
     (U : ConfigSpace N (Edge d L)) : ConfigSpace N (Edge d L) :=
   fun e => U (affineEdge σ t e)
 
-/-- The pullback is a measurable equivalence, with the inverse link permutation. -/
 def spatialConfigEquiv (σ : Equiv.Perm (Fin d)) (t : Site d L) :
     ConfigSpace N (Edge d L) ≃ᵐ ConfigSpace N (Edge d L) where
   toFun := spatialConfig σ t
@@ -117,7 +92,6 @@ def spatialConfigEquiv (σ : Equiv.Perm (Fin d)) (t : Site d L) :
 theorem measurable_spatialConfig (σ : Equiv.Perm (Fin d)) (t : Site d L) :
     Measurable (spatialConfig (N := N) σ t) := (spatialConfigEquiv σ t).measurable
 
-/-- Reindexing identical Haar factors preserves the genuine product measure. -/
 theorem measurePreserving_spatialConfig_haar [NeZero L]
     (σ : Equiv.Perm (Fin d)) (t : Site d L) :
     MeasurePreserving (spatialConfig (N := N) σ t) (configMeasure N (Edge d L))
@@ -133,23 +107,19 @@ theorem measurePreserving_spatialConfig_haar [NeZero L]
         (affineEdge σ t).symm U (affineEdge σ t e)
   simpa only [heq] using h
 
-/-- The actual normalized real matrix trace. -/
 def normalizedTrace (g : GaugeGroup N) : ℝ :=
   (1 / (N : ℝ)) * ((g : Matrix (Fin N) (Fin N) ℂ).trace).re
 
-/-- Reversing a unitary holonomy preserves its real trace; the matrix need not agree. -/
 theorem normalizedTrace_inv (g : GaugeGroup N) : normalizedTrace g⁻¹ = normalizedTrace g := by
   unfold normalizedTrace
   change (1 / (N : ℝ)) * ((star (g : Matrix (Fin N) (Fin N) ℂ)).trace).re = _
   rw [Matrix.star_eq_conjTranspose, Matrix.trace_conjTranspose]
   simp
 
-/-- A square with either order of its coordinate directions. -/
 def squareHolonomy (U : ConfigSpace N (Edge d L)) (x : Site d L) (μ ν : Fin d) :
     GaugeGroup N :=
   U (x, μ) * U (shift x μ, ν) * (U (shift x ν, μ))⁻¹ * (U (x, ν))⁻¹
 
-/-- Swapping the two directions reverses the actual square at the same base site. -/
 theorem squareHolonomy_swap (U : ConfigSpace N (Edge d L))
     (x : Site d L) (μ ν : Fin d) :
     squareHolonomy U x ν μ = (squareHolonomy U x μ ν)⁻¹ := by
@@ -165,7 +135,6 @@ theorem squareHolonomy_spatialConfig (σ : Equiv.Perm (Fin d)) (t : Site d L)
       squareHolonomy U (affineSite σ t x) (σ μ) (σ ν) := by
   simp only [squareHolonomy, spatialConfig, affineEdge_apply, affineSite_shift]
 
-/-- Orientation-aware transport of a real plaquette reading. -/
 theorem plaqObservable_spatialConfig (σ : Equiv.Perm (Fin d)) (t : Site d L)
     (p : TorusPlaq d L) (U : ConfigSpace N (Edge d L)) :
     plaqObservable (plaqTuple p) (spatialConfig σ t U) =
@@ -179,7 +148,6 @@ theorem plaqObservable_spatialConfig (σ : Equiv.Perm (Fin d)) (t : Site d L)
   · simp only [mapDirPair, dif_neg h]
     rw [squareHolonomy_swap, normalizedTrace_inv]
 
-/-- Every actual full-action plaquette is reindexed once, including reversed planes. -/
 theorem wilsonGibbsAction_spatialConfig [NeZero L]
     (σ : Equiv.Perm (Fin d)) (t : Site d L) (U : ConfigSpace N (Edge d L)) :
     wilsonGibbsAction (torusPlaquettes d L) (spatialConfig σ t U) =
@@ -190,7 +158,6 @@ theorem wilsonGibbsAction_spatialConfig [NeZero L]
   simp_rw [plaqObservable_spatialConfig]
   exact (affinePlaquette σ t).sum_comp (fun p => 1 - plaqObservable (plaqTuple p) U)
 
-/-- Spatial preservation of the actual normalized Wilson law, for every real beta. -/
 theorem measurePreserving_spatialConfig_wilsonGibbs [NeZero L]
     (σ : Equiv.Perm (Fin d)) (t : Site d L) (β : ℝ) :
     MeasurePreserving (spatialConfig (N := N) σ t)
@@ -217,7 +184,6 @@ theorem measurePreserving_spatialConfig_wilsonGibbs [NeZero L]
   exact congrArg (fun μ => (ENNReal.ofReal (partitionZ (configMeasure N (Edge d L))
     (wilsonGibbsAction (torusPlaquettes d L)) β))⁻¹ • μ) hmap
 
-/-- Genuine change of variables through the spatial measurable equivalence. -/
 theorem integral_spatialConfig [NeZero L] (σ : Equiv.Perm (Fin d))
     (t : Site d L) (β : ℝ) (F : ConfigSpace N (Edge d L) → ℝ) :
     (∫ U, F (spatialConfig σ t U) ∂wilsonGibbs (torusPlaquettes d L) β) =
@@ -225,7 +191,6 @@ theorem integral_spatialConfig [NeZero L] (σ : Equiv.Perm (Fin d))
   (measurePreserving_spatialConfig_wilsonGibbs σ t β).integral_comp
     (spatialConfigEquiv σ t).measurableEmbedding F
 
-/-- Plaquette transport uses genuinely integrable observables on both sides. -/
 theorem integrable_plaqObservable_spatialConfig [NeZero L]
     (σ : Equiv.Perm (Fin d)) (t : Site d L) (β : ℝ) (p : TorusPlaq d L) :
     Integrable (fun U : ConfigSpace N (Edge d L) =>
@@ -251,7 +216,6 @@ private theorem exists_perm_pair {α : Type*}
     exact Equiv.swap_apply_of_ne_of_ne hb.symm hce
   · exact Equiv.swap_apply_left _ _
 
-/-- Translations and coordinate permutations act transitively on genuine plaquettes. -/
 theorem exists_affinePlaquette_eq (p q : TorusPlaq d L) :
     ∃ (σ : Equiv.Perm (Fin d)) (t : Site d L), affinePlaquette σ t p = q := by
   obtain ⟨σ, hμ, hν⟩ := exists_perm_pair p.2.property.ne q.2.property.ne
@@ -267,7 +231,6 @@ theorem exists_affinePlaquette_eq (p q : TorusPlaq d L) :
   refine ⟨σ, t, ?_⟩
   exact Prod.ext hs hp
 
-/-- Any two actual plaquettes have equal expectation under the same full Wilson law. -/
 theorem plaqExpectation_torus_eq [NeZero L] (β : ℝ) (p q : TorusPlaq d L) :
     plaqExpectation (N := N) (torusPlaquettes d L) β (plaqTuple p) =
       plaqExpectation (N := N) (torusPlaquettes d L) β (plaqTuple q) := by
@@ -283,7 +246,6 @@ theorem plaqExpectation_torus_eq [NeZero L] (β : ℝ) (p q : TorusPlaq d L) :
           plaqObservable (plaqTuple q) U
         rw [plaqObservable_spatialConfig, hpq]
 
-/-- Homogeneity converts the aggregate into cardinality times any one reading. -/
 theorem aggregate_eq_card_mul [NeZero L] (β : ℝ) (p : TorusPlaq d L) :
     aggregatePlaquetteExpectation (N := N) (torusPlaquettes d L) β =
       ((torusPlaquettes d L).card : ℝ) *
@@ -298,7 +260,6 @@ theorem aggregate_eq_card_mul [NeZero L] (β : ℝ) (p : TorusPlaq d L) :
       exact plaqExpectation_torus_eq β r p
     _ = _ := by simp
 
-/-- This fixed full-action aggregate contains exactly 1536 equal readings. -/
 theorem fullPlaquetteReading_eq (β : ℝ) (p : TorusPlaq 4 4) :
     fullPlaquetteReading β =
       1536 * plaqExpectation (N := 2) (torusPlaquettes 4 4) β (plaqTuple p) := by
@@ -306,7 +267,6 @@ theorem fullPlaquetteReading_eq (β : ℝ) (p : TorusPlaq 4 4) :
   rw [aggregate_eq_card_mul β p, card_torusPlaquettes_eq]
   norm_num [Nat.choose_two_right]
 
-/-- Strict increase of each unit-plaquette expectation on the fixed full-action torus. -/
 theorem four_plaqExpectation_strictMono (p : TorusPlaq 4 4) :
     StrictMono (fun β => plaqExpectation (N := 2) (torusPlaquettes 4 4) β (plaqTuple p)) := by
   intro a b hab
@@ -314,7 +274,6 @@ theorem four_plaqExpectation_strictMono (p : TorusPlaq 4 4) :
   rw [fullPlaquetteReading_eq a p, fullPlaquetteReading_eq b p] at h
   linarith
 
-/-- Every actual unit plaquette has positive full-action mean at positive coupling. -/
 theorem four_plaqExpectation_pos {β : ℝ} (hβ : 0 < β) (p : TorusPlaq 4 4) :
     0 < plaqExpectation (N := 2) (torusPlaquettes 4 4) β (plaqTuple p) := by
   have h := fullPlaquetteReading_pos hβ
@@ -332,14 +291,11 @@ theorem four_plaqExpectation_eq_zero_iff (β : ℝ) (p : TorusPlaq 4 4) :
   rw [← fullPlaquetteReading_eq_zero_iff β, fullPlaquetteReading_eq β p]
   simp
 
-/-! ## Controls: real spatial moves, reversed planes and genuine different plaquettes -/
-
 theorem spatialConfig_identity (U : ConfigSpace N (Edge d L)) :
     spatialConfig (Equiv.refl _) 0 U = U := by
   funext e
   simp [spatialConfig, affineSite]
 
-/-- Translation can move a configuration even though it preserves the law. -/
 theorem translation_moves_centerFlip :
     spatialConfig (Equiv.refl _) (1 : Site 4 4)
         (centerFlip ((0 : Site 4 4), (0 : Fin 4))) ≠
@@ -359,7 +315,6 @@ example (σ : Equiv.Perm (Fin d)) (t : Site d L) (U : ConfigSpace N (Edge d L)) 
     (spatialConfigEquiv σ t).symm (spatialConfigEquiv σ t U) = U :=
   (spatialConfigEquiv σ t).symm_apply_apply U
 
-/-- A direction swap really reverses the square holonomy at the origin. -/
 theorem swap_origin_holonomy (U : ConfigSpace N (Edge 4 4)) :
     squareHolonomy (spatialConfig (Equiv.swap (0 : Fin 4) 1) 0 U) 0 0 1 =
       (squareHolonomy U 0 0 1)⁻¹ := by
@@ -371,7 +326,6 @@ theorem swap_origin_holonomy (U : ConfigSpace N (Edge 4 4)) :
   simp only [Equiv.swap_apply_left, Equiv.swap_apply_right]
   exact squareHolonomy_swap U 0 0 1
 
-/-- A translated square in another plane; translations alone cannot change its plane. -/
 def oppositePlaneSquare : TorusPlaq 4 4 :=
   ⟨(![2, 1, 0, 0] : Site 4 4), ⟨((2 : Fin 4), (3 : Fin 4)), by decide⟩⟩
 
@@ -391,16 +345,10 @@ example : plaqExpectation (N := 2) (torusPlaquettes 4 4) (-1 / 320)
 example : plaqExpectation (N := 2) (torusPlaquettes 4 4) 0
     (plaqTuple oppositePlaneSquare) = 0 := four_plaqExpectation_zero _ _
 
-/-- The symmetry theorem also covers side one; the fixed side-four sign theorem does not. -/
 example (β : ℝ) (p q : TorusPlaq 2 1) :
     plaqExpectation (N := 2) (torusPlaquettes 2 1) β (plaqTuple p) =
       plaqExpectation (N := 2) (torusPlaquettes 2 1) β (plaqTuple q) :=
   plaqExpectation_torus_eq β p q
-
-#check @measurePreserving_spatialConfig_wilsonGibbs
-#check @plaqExpectation_torus_eq
-#check @four_plaqExpectation_pos
-#check @four_plaqExpectation_strictMono
 
 assert_no_sorry wilsonGibbsAction_spatialConfig
 assert_no_sorry measurePreserving_spatialConfig_wilsonGibbs
@@ -429,8 +377,5 @@ assert_pure_kernel four_plaqExpectation_eq_zero_iff
 assert_pure_kernel spatialConfig_identity
 assert_pure_kernel translation_moves_centerFlip
 assert_pure_kernel swap_origin_holonomy
-#print axioms measurePreserving_spatialConfig_wilsonGibbs
-#print axioms plaqExpectation_torus_eq
-#print axioms four_plaqExpectation_pos
 
 end PhysProof.WilsonTorusSymmetry

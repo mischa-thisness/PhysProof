@@ -1,22 +1,10 @@
-/-
-Copyright (c) 2026 PhysProof Contributors.
-Released under CC0 1.0 Universal as described in LICENSE.
--/
 import PhysProof.Physics.QFT.FreeField.FockSecondQuantization
 import PhysProof.Analysis.UnboundedOperator.PhaseMultiplicationOnL2
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Function.L2Space
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Symmetric tensors as square-integrable wavefunctions
-
-The bosonic-sector norm in this repository is the full Gram permanent. Its
-wavefunction realization therefore uses the permutation sum divided by the
-square root of n!, rather than the permutation average. Every equality of L²
-representatives is stated almost everywhere. This module uses the actual
-product measure, not a formal tensor or an assumed representation.
--/
+/-! Symmetric tensors as square-integrable wavefunctions — The bosonic-sector norm in this repository is the full Gram permanent. -/
 
 noncomputable section
 open MeasureTheory
@@ -26,11 +14,8 @@ namespace PhysProof.SymmetricL2Realization
 
 variable {α : Type*} [MeasurableSpace α] (μ : Measure α) [SigmaFinite μ]
 
-/-- The genuine n-particle product-measure Hilbert space. -/
 abbrev ProductL2 (n : ℕ) := Lp ℂ 2 (Measure.pi (fun _ : Fin n => μ))
 
-/-- Products of one-particle L² representatives are square-integrable on the
-    product measure, including the empty product for the vacuum sector. -/
 theorem memLp_product (n : ℕ) (v : Fin n → Lp ℂ 2 μ) :
     MemLp (fun x : Fin n → α => ∏ i, v i (x i)) 2
       (Measure.pi (fun _ : Fin n => μ)) := by
@@ -45,7 +30,6 @@ theorem memLp_product (n : ℕ) (v : Fin n → Lp ℂ 2 μ) :
     ((Lp.memLp (v i)).norm.integrable_sq))
   simpa only [norm_prod, Finset.prod_pow] using hi
 
-/-- Unsymmetrized product wavefunction, as an actual L² equivalence class. -/
 def product (n : ℕ) (v : Fin n → Lp ℂ 2 μ) : ProductL2 μ n :=
   (memLp_product μ n v).toLp _
 
@@ -53,7 +37,6 @@ theorem product_ae (n : ℕ) (v : Fin n → Lp ℂ 2 μ) :
     product μ n v =ᵐ[Measure.pi (fun _ : Fin n => μ)]
       fun x => ∏ i, v i (x i) := (memLp_product μ n v).coeFn_toLp
 
-/-- Fubini gives the exact product Gram identity on actual L² products. -/
 theorem inner_product (n : ℕ) (v w : Fin n → Lp ℂ 2 μ) :
     inner ℂ (product μ n v) (product μ n w) = ∏ i, inner ℂ (v i) (w i) := by
   rw [L2.inner_def]
@@ -69,17 +52,12 @@ theorem inner_product (n : ℕ) (v w : Fin n → Lp ℂ 2 μ) :
         (integral_fintype_prod_eq_prod (μ := fun _ : Fin n => μ)
           (fun i x => inner ℂ (v i x) (w i x)))
 
-#check product
-#check inner_product
 assert_pure_kernel memLp_product
 assert_pure_kernel inner_product
 
-/-- The unnormalized permutation sum of product wavefunctions. -/
 def symmetricSum (n : ℕ) (v : Fin n → Lp ℂ 2 μ) : ProductL2 μ n :=
   ∑ σ : Equiv.Perm (Fin n), product μ n (v ∘ σ)
 
-/-- Permutation sums reproduce the full Gram permanent with one factorial
-    factor. No orthogonality or independence assumption on the labels is used. -/
 theorem inner_symmetricSum (n : ℕ) (v w : Fin n → Lp ℂ 2 μ) :
     inner ℂ (symmetricSum μ n v) (symmetricSum μ n w) =
       (n.factorial : ℂ) *
@@ -103,7 +81,6 @@ theorem inner_symmetricSum (n : ℕ) (v w : Fin n → Lp ℂ 2 μ) :
   simp_rw [hσ]
   simp [Fintype.card_perm, nsmul_eq_mul]
 
-/-- Normalization for the repository's full-permanent bosonic inner product. -/
 def normalization (n : ℕ) : ℂ := ((Real.sqrt (n.factorial : ℝ))⁻¹ : ℝ)
 
 theorem normalization_sq_mul_factorial (n : ℕ) :
@@ -119,7 +96,6 @@ theorem normalization_sq_mul_factorial (n : ℕ) :
   rw [Complex.star_def, Complex.conj_ofReal]
   exact_mod_cast hr
 
-/-- The normalized symmetric product wavefunction in actual product-measure L². -/
 def symmetricProduct (n : ℕ) (v : Fin n → Lp ℂ 2 μ) : ProductL2 μ n :=
   normalization n • symmetricSum μ n v
 
@@ -136,12 +112,10 @@ theorem inner_symmetricProduct (n : ℕ) (v w : Fin n → Lp ℂ 2 μ) :
     exact normalization_sq_mul_factorial n
   rw [← mul_assoc, ← mul_assoc, hc, one_mul]
 
-/-- Finite formal combinations of completed pure tensors. -/
 def tensorSource (n : ℕ) :
     ((Fin n → Lp ℂ 2 μ) →₀ ℂ) →ₗ[ℂ] BosonNParticleSpace (Lp ℂ 2 μ) n :=
   Finsupp.linearCombination ℂ (BoseFockSpace.pureTensor (Lp ℂ 2 μ) n)
 
-/-- The same finite combinations of normalized symmetric wavefunctions. -/
 def tensorTarget (n : ℕ) :
     ((Fin n → Lp ℂ 2 μ) →₀ ℂ) →ₗ[ℂ] ProductL2 μ n :=
   Finsupp.linearCombination ℂ (symmetricProduct μ n)
@@ -187,8 +161,6 @@ theorem denseRange_tensorSource (n : ℕ) : DenseRange (tensorSource μ n) := by
   exact UniformSpace.Completion.induction_on x
     (LinearMap.range (tensorSource μ n)).isClosed_topologicalClosure ha
 
-/-- The actual continuous extension from completed bosonic sectors to symmetric
-    product-measure wavefunctions. Its norm bound follows from Gram equality. -/
 def realization (n : ℕ) : BosonNParticleSpace (Lp ℂ 2 μ) n →L[ℂ] ProductL2 μ n :=
   (tensorTarget μ n).extendOfNorm (tensorSource μ n)
 
@@ -210,7 +182,6 @@ theorem realization_inner (n : ℕ) (x y : BosonNParticleSpace (Lp ℂ 2 μ) n) 
   intro a b
   rw [realization_tensorSource, realization_tensorSource, inner_tensorTarget]
 
-/-- The completed realization is an isometry, not only an algebraic embedding. -/
 theorem realization_isometry (n : ℕ) : Isometry (realization μ n) :=
   ((realization μ n).toLinearMap.isometryOfInner (realization_inner μ n)).isometry
 
@@ -218,12 +189,10 @@ assert_pure_kernel inner_symmetricProduct
 assert_pure_kernel realization_pureTensor
 assert_pure_kernel realization_isometry
 
-/-- The genuine completed sector is embedded by a complex linear isometry. -/
 def realizationLinearIsometry (n : ℕ) :
     BosonNParticleSpace (Lp ℂ 2 μ) n →ₗᵢ[ℂ] ProductL2 μ n :=
   (realization μ n).toLinearMap.isometryOfInner (realization_inner μ n)
 
-/-- The realized sector is a closed subspace of the ambient product L² space. -/
 theorem isClosed_range_realization (n : ℕ) :
     IsClosed (Set.range (realization μ n)) :=
   (realization_isometry μ n).isClosedEmbedding.isClosed_range
@@ -232,13 +201,11 @@ assert_pure_kernel isClosed_range_realization
 
 open PhysProof.UnboundedOperator
 
-/-- The actual one-particle phase multiplier, bundled as a linear isometry. -/
 def phaseIsometry (ω : α → ℝ) (hω : Measurable ω) (t : ℝ) :
     Lp ℂ 2 μ →ₗᵢ[ℂ] Lp ℂ 2 μ where
   toLinearMap := (phaseL2 ω hω t).toLinearMap
   norm_map' := phaseL2_norm ω hω t
 
-/-- The sum of one-particle frequencies on an n-particle configuration. -/
 def totalFrequency (n : ℕ) (ω : α → ℝ) (x : Fin n → α) : ℝ := ∑ i, ω (x i)
 
 theorem measurable_totalFrequency (n : ℕ) (ω : α → ℝ) (hω : Measurable ω) :
@@ -252,8 +219,6 @@ theorem prod_phaseSymbol (n : ℕ) (ω : α → ℝ) (t : ℝ) (x : Fin n → α
   simp only [phaseSymbol, totalFrequency, Finset.mul_sum, Complex.ofReal_sum,
     ← Complex.exp_sum]
 
-/-- Tensor products turn one-particle phase multiplication into multiplication
-    by the sum-frequency phase, with the actual L² representatives. -/
 theorem product_phase (n : ℕ) (ω : α → ℝ) (hω : Measurable ω) (t : ℝ)
     (v : Fin n → Lp ℂ 2 μ) :
     product μ n (fun i => phaseIsometry μ ω hω t (v i)) =
@@ -286,8 +251,6 @@ theorem symmetricProduct_phase (n : ℕ) (ω : α → ℝ) (hω : Measurable ω)
   intro σ _
   exact product_phase μ n ω hω t (v ∘ σ)
 
-/-- On every completed bosonic sector, second-quantized phase evolution is
-    the actual multiplier by the sum of the one-particle frequencies. -/
 theorem realization_secondQuantizationSector_phase (n : ℕ) (ω : α → ℝ)
     (hω : Measurable ω) (t : ℝ) (x : BosonNParticleSpace (Lp ℂ 2 μ) n) :
     realization μ n
@@ -308,8 +271,6 @@ theorem realization_secondQuantizationSector_phase (n : ℕ) (ω : α → ℝ)
 assert_pure_kernel product_phase
 assert_pure_kernel realization_secondQuantizationSector_phase
 
-/-- Every positive or negative phase preserves the closed realized sector.
-    This is the reducing-range input for restriction of ambient spectral data. -/
 theorem phase_mem_range_realization (n : ℕ) (ω : α → ℝ) (hω : Measurable ω)
     (t : ℝ) {f : ProductL2 μ n} (hf : f ∈ Set.range (realization μ n)) :
     phaseL2 (totalFrequency n ω) (measurable_totalFrequency n ω hω) t f ∈
@@ -321,9 +282,6 @@ theorem phase_mem_range_realization (n : ℕ) (ω : α → ℝ) (hω : Measurabl
 
 assert_pure_kernel phase_mem_range_realization
 
-
-/-- The empty product has unit norm, including when the one-particle measure
-    is infinite or zero. This is the genuine vacuum sector. -/
 theorem vacuum_realization_inner :
     inner ℂ
       (realization μ 0 (BoseFockSpace.pureTensor (Lp ℂ 2 μ) 0 Fin.elim0))
@@ -331,15 +289,12 @@ theorem vacuum_realization_inner :
   rw [realization_inner, BoseFockSpace.inner_pureTensor]
   simp
 
-/-- A normalized label repeated twice has squared norm two in the repository's
-    full-permanent convention; the permutation average would give the wrong norm. -/
 theorem two_identical_particles_inner (f : Lp ℂ 2 μ) (hf : ‖f‖ = 1) :
     inner ℂ (symmetricProduct μ 2 (fun _ => f))
       (symmetricProduct μ 2 (fun _ => f)) = 2 := by
   rw [inner_symmetricProduct, BoseFockSpace.inner_pureTensor]
   simp [inner_self_eq_norm_sq_to_K, hf, Fintype.card_perm]
 
-/-- The repeated-label control has a concrete nonzero realization. -/
 theorem dirac_two_particle_control :
     let μ₀ := Measure.dirac (0 : ℝ)
     let f := Lp.const 2 μ₀ (1 : ℂ)
@@ -358,8 +313,5 @@ theorem dirac_two_particle_control :
 assert_pure_kernel vacuum_realization_inner
 assert_pure_kernel two_identical_particles_inner
 assert_pure_kernel dirac_two_particle_control
-
-#print axioms realizationLinearIsometry
-#print axioms realization_secondQuantizationSector_phase
 
 end PhysProof.SymmetricL2Realization

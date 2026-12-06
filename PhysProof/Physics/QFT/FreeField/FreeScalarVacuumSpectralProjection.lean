@@ -1,14 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarTranslationSpectrum
 
-/-!
-# The actual free-scalar vacuum spectral projection
-
-The zero-energy projection of the momentum PVM that generates the public
-translations is exactly the rank-one projection onto the normalized vacuum.
-Completion adds no new zero-particle directions, and strict positive mass puts
-every positive-particle configuration above zero energy. The proof uses the
-actual sector indicator projections, compression and Hilbert direct sum.
--/
+/-! The actual free-scalar vacuum spectral projection — The zero-energy projection of the momentum PVM that generates the public translations is exactly the rank-one projection onto. -/
 
 noncomputable section
 open MeasureTheory
@@ -16,7 +8,6 @@ open MeasureTheory
 namespace PhysProof.FreeScalarVacuumSpectralProjection
 open BoseFockSpace ScalarJointSpectralConstruction SymmetricL2Realization
 
-/-- The completed zero-particle sector still consists of the vacuum line. -/
 theorem zero_sector_eq_inner_smul (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] (x : BosonNParticleSpace H 0) :
     x = inner ℂ (pureTensor H 0 Fin.elim0) x • pureTensor H 0 Fin.elim0 := by
@@ -43,7 +34,6 @@ theorem zero_sector_eq_inner_smul (H : Type*) [NormedAddCommGroup H]
     rw [hc, inner_smul_right, hv, mul_one]
   exact he x
 
-/-- Compression of the actual zero-energy indicator fixes the zero sector. -/
 theorem sector_zero_energy_vacuum (m : ℝ) (x : Sector m 0) :
     (((sectorPVM m 0).marginalPVMB 0).proj ({0} : Set ℝ)
       (measurableSet_singleton 0)).toClm x = x := by
@@ -65,7 +55,6 @@ theorem sector_zero_energy_vacuum (m : ℝ) (x : Sector m 0) :
     MeasurableMapPVMOnL2.indicatorOp_univ]
   rfl
 
-/-- Strictly positive mass excludes zero energy in every positive sector. -/
 theorem sector_zero_energy_positive (m : ℝ) (hm : 0 < m) (n : ℕ) (hn : 0 < n) :
     ((sectorPVM m n).marginalPVMB 0).proj ({0} : Set ℝ)
       (measurableSet_singleton 0) = OrthogonalProjection.zero := by
@@ -84,7 +73,6 @@ theorem sector_zero_energy_positive (m : ℝ) (hm : 0 < m) (n : ℕ) (hn : 0 < n
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- The actual spectral zero-energy operator, on all completed Fock vectors. -/
 theorem zero_energy_eq_rankOne :
     (((FreeScalarTranslationSpectrum.momentumPVM m hm).marginalPVMB 0).proj
       ({0} : Set ℝ) (measurableSet_singleton 0)).toClm =
@@ -120,7 +108,6 @@ theorem zero_energy_eq_rankOne :
       lp.single_apply_ne 2 0 _ (by omega)
     rw [hz, smul_zero]
 
-/-- The same energy-zero projection fixes the actual normalized vacuum. -/
 theorem vacuum_control :
     ‖vacuum (OneParticleSpace m hm)‖ = 1 ∧
     (((FreeScalarTranslationSpectrum.momentumPVM m hm).marginalPVMB 0).proj
@@ -132,7 +119,6 @@ theorem vacuum_control :
     vacuum (OneParticleSpace m hm) = vacuum (OneParticleSpace m hm)
   rw [vacuum_inner_self, one_smul]
 
-/-- The actual above-threshold spectral subspace is the vacuum orthogonal complement. -/
 theorem above_threshold_eq_id_sub_rankOne :
     (((FreeScalarTranslationSpectrum.momentumPVM m hm).marginalPVMB 0).proj
       (Set.Ici (2 * Real.pi * m)) measurableSet_Ici).toClm =
@@ -161,7 +147,6 @@ theorem above_threshold_eq_id_sub_rankOne :
       sector_zero_energy_positive m hm (n + 1) (by omega)]
     exact add_zero _
 
-/-- Every actual embedded one-particle vector is killed by the zero-energy projection. -/
 theorem zero_energy_oneParticle (f : OneParticleSpace m hm) :
     (((FreeScalarTranslationSpectrum.momentumPVM m hm).marginalPVMB 0).proj
       ({0} : Set ℝ) (measurableSet_singleton 0)).toClm
@@ -175,8 +160,6 @@ theorem zero_energy_oneParticle (f : OneParticleSpace m hm) :
   rw [sector_zero_energy_positive m hm 1 one_pos]
   simp [OrthogonalProjection.zero]
 
-/-- A real spacetime test supplies an actual nonzero one-particle excitation,
-killed at zero energy and fixed above the massive threshold. -/
 theorem oneParticle_control :
     ∃ f : SchwartzSpace4, massShellRestriction m hm f ≠ 0 ∧
       let Ψ := oneParticleEmbedding (OneParticleSpace m hm) (massShellRestriction m hm f)
@@ -197,7 +180,6 @@ theorem oneParticle_control :
   exact (congrArg (fun z : BoseFockSpace (OneParticleSpace m hm) => Ψ - z)
     (zero_energy_oneParticle m hm (massShellRestriction m hm f))).trans (sub_zero Ψ)
 
-/-- The vacuum spectral projection is nonzero and is not the identity operator. -/
 theorem projection_nondegenerate_control :
     (((FreeScalarTranslationSpectrum.momentumPVM m hm).marginalPVMB 0).proj
       ({0} : Set ℝ) (measurableSet_singleton 0)).toClm ≠ 0 ∧
@@ -219,10 +201,6 @@ example : (((FreeScalarTranslationSpectrum.momentumPVM 1 one_pos).marginalPVMB 0
       InnerProductSpace.rankOne ℂ (vacuum (OneParticleSpace 1 one_pos))
         (vacuum (OneParticleSpace 1 one_pos)) := zero_energy_eq_rankOne 1 one_pos
 
-#check zero_sector_eq_inner_smul
-#check zero_energy_eq_rankOne
-#check above_threshold_eq_id_sub_rankOne
-#check oneParticle_control
 assert_pure_kernel zero_sector_eq_inner_smul
 assert_pure_kernel sector_zero_energy_vacuum
 assert_pure_kernel sector_zero_energy_positive
@@ -232,10 +210,5 @@ assert_pure_kernel above_threshold_eq_id_sub_rankOne
 assert_pure_kernel zero_energy_oneParticle
 assert_pure_kernel oneParticle_control
 assert_pure_kernel projection_nondegenerate_control
-#print axioms zero_sector_eq_inner_smul
-#print axioms zero_energy_eq_rankOne
-#print axioms above_threshold_eq_id_sub_rankOne
-#print axioms oneParticle_control
-#print axioms projection_nondegenerate_control
 
 end PhysProof.FreeScalarVacuumSpectralProjection

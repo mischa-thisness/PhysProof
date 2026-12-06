@@ -1,15 +1,7 @@
 import PhysProof.Algebra.LieGroup.E8SimpleRootGeometry
 
-/-!
-# The explicit finite E8 root configuration
+/-! The explicit finite E8 root configuration — Integer coordinates below are twice the real coordinates. -/
 
-Integer coordinates below are twice the real coordinates. This makes every
-finite computation exact. The two families are the 112 roots with two signed
-unit coordinates and the 128 half-coordinate roots with even sign parity.
-No Lie algebra dimension or compact group identification is assumed.
--/
-
--- Serialize the finite kernel computations to bound peak elaboration memory.
 set_option Elab.async false
 
 namespace PhysProof.E8FiniteRoots
@@ -17,22 +9,18 @@ open Matrix
 
 def sign (b : Bool) : ℤ := if b then -1 else 1
 
-/-- Ordered coordinate pair, with independent signs. -/
 abbrev PairCode := {p : Fin 8 × Fin 8 // p.1 < p.2} × (Bool × Bool)
 
 def pairVector (p : PairCode) (i : Fin 8) : ℤ :=
   (if i = p.1.val.1 then 2 * sign p.2.1 else 0) +
     (if i = p.1.val.2 then 2 * sign p.2.2 else 0)
 
-/-- The final sign is chosen so the product of all eight signs is positive. -/
 def halfVector (b : Fin 7 → Bool) : Fin 8 → ℤ :=
   Fin.snoc (fun i => sign (b i)) (∏ i, sign (b i))
 
 def pairRoots : Finset (Fin 8 → ℤ) := Finset.univ.image pairVector
 def halfRoots : Finset (Fin 8 → ℤ) := Finset.univ.image halfVector
 def doubledRoots : Finset (Fin 8 → ℤ) := pairRoots ∪ halfRoots
-
-#check doubledRoots
 
 theorem pair_count : pairRoots.card = 112 := by decide +kernel
 theorem half_count : halfRoots.card = 128 := by decide +kernel
@@ -43,7 +31,6 @@ theorem root_count : doubledRoots.card = 240 := by
 
 theorem doubled_square : ∀ x ∈ doubledRoots, x ⬝ᵥ x = 8 := by decide +kernel
 
-/-- Twice the same simple-root coordinates as the previously earned geometry. -/
 def simple : Matrix (Fin 8) (Fin 8) ℤ :=
   !![1, -1, -1, -1, -1, -1, -1, 1;
      2, 2, 0, 0, 0, 0, 0, 0;
@@ -54,14 +41,10 @@ def simple : Matrix (Fin 8) (Fin 8) ℤ :=
      0, 0, 0, 0, -2, 2, 0, 0;
      0, 0, 0, 0, 0, -2, 2, 0]
 
--- RC2: instance search eta-reduces `fun i => simple i` to `simple : Matrix ..`, and assignment
--- types are now checked at `.implicit` transparency, where `Matrix` does not unfold to a function
--- type; the eta-expanded (definitionally equal) form lets `Decidable` synthesize as in 4.30.
 theorem simple_mem : ∀ i, simple i ∈ doubledRoots := by
   change ∀ i : Fin 8, (fun j => simple i j) ∈ doubledRoots
   decide +kernel
 
-/-- Integral form of reflection on doubled root coordinates. -/
 def reflect (i : Fin 8) (x : Fin 8 → ℤ) : Fin 8 → ℤ :=
   x - ((simple i ⬝ᵥ x) / 4) • simple i
 
@@ -71,7 +54,6 @@ theorem reflection_closed : ∀ i, ∀ x ∈ doubledRoots, reflect i x ∈ doubl
 
 noncomputable section
 
-/-- Return from doubled integer coordinates to the actual real vectors. -/
 def realize (x : Fin 8 → ℤ) : Fin 8 → ℝ := fun j => (x j : ℝ) / 2
 
 theorem realize_injective : Function.Injective realize := by
@@ -86,12 +68,9 @@ theorem realize_dot (x y : Fin 8 → ℤ) :
   simp [dotProduct, realize, Fin.sum_univ_succ]
   <;> ring
 
-/-- The explicit 240-element subset of real coordinate space. -/
 def realRoots : Finset (Fin 8 → ℝ) := by
   classical
   exact doubledRoots.image realize
-
-#check realRoots
 
 theorem real_root_count : realRoots.card = 240 := by
   classical
@@ -117,7 +96,6 @@ theorem simple_real_mem (i : Fin 8) : E8SimpleRootGeometry.roots i ∈ realRoots
   classical
   exact Finset.mem_image.mpr ⟨simple i, simple_mem i, realize_simple i⟩
 
-/-- The integral computation agrees with the actual Euclidean reflection. -/
 theorem realize_reflect (i : Fin 8) {x : Fin 8 → ℤ} (hx : x ∈ doubledRoots) :
     realize (reflect i x) = E8SimpleRootGeometry.reflection i (realize x) := by
   have hd : (((simple i ⬝ᵥ x) / 4 : ℤ) : ℝ) * 4 = ((simple i ⬝ᵥ x : ℤ) : ℝ) := by
@@ -151,7 +129,6 @@ theorem real_roots_span : Submodule.span ℝ (realRoots : Set (Fin 8 → ℝ)) =
   rintro x ⟨i, rfl⟩
   exact simple_real_mem i
 
-/-- A half-coordinate root and an integer-coordinate root are distinct members. -/
 theorem two_family_control :
     E8SimpleRootGeometry.roots 0 ∈ realRoots ∧
     E8SimpleRootGeometry.roots 1 ∈ realRoots ∧
@@ -186,10 +163,6 @@ assert_pure_kernel real_reflection_closed
 assert_pure_kernel real_reflection_mem_iff
 assert_pure_kernel real_roots_span
 assert_pure_kernel two_family_control
-
-#print axioms root_count
-#print axioms real_reflection_mem_iff
-#print axioms real_roots_span
 
 end
 end PhysProof.E8FiniteRoots

@@ -5,6 +5,7 @@ lean/patches/PrimeNumberTheoremAnd-lean4341.patch, new file SiegelZeros/DivisorB
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 Retained upstream notices are in NOTICE.md; see LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Analysis.Distribution.TemperateGrowth
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Calculus.LogDerivUniformlyOn
@@ -12,6 +13,8 @@ import Mathlib.Analysis.Meromorphic.Divisor
 import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
 import Mathlib.Tactic
 import PhysProof.Analysis.ComplexAnalysis.Hadamard.Products
+
+/-! Hadamard Factorization: Divisor Basics — Formalizes `divisor_support_inter_compact_finite`, `divisorZeroIndex`, `eventually_atTop_subset_fiberFinset`, `not_mem_divisorZeroIndex`. -/
 
 namespace PhysProof.ComplexAnalysis.HadamardSupport
 

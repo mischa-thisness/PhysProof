@@ -1,14 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarTimeWidthClustering
 
-/-!
-# Actual massive joint support and future-tube symbol bounds
-
-The massive-cone projection of the joint PVM generating the public free scalar
-translations is exactly the actual vacuum-complement operator. Dual-cone geometry
-then bounds its complex translation symbols in strictly future-timelike imaginary
-directions. This is a spectral and symbol theorem, not full-tube holomorphy or the
-original uniform arbitrary-region HK assertion.
--/
+/-! Actual massive joint support and future-tube symbol bounds — The massive-cone projection of the joint PVM generating the public free scalar translations is exactly the actual. -/
 
 noncomputable section
 open MeasureTheory Set
@@ -19,7 +11,6 @@ open BoseFockSpace FreeScalarEuclideanDecay FreeScalarTranslationSpectrum
 open FreeScalarLocalityBoundaryMatching ScalarJointSpectralConstruction
 open SymmetricL2Realization
 
-/-- The invariant massive band, with the same 2π normalization as public translations. -/
 def massiveBand (m : ℝ) : Set MinkowskiSpace :=
   {q | 0 ≤ q 0 ∧ (2 * Real.pi * m) ^ 2 ≤ -lorentzInner q q}
 
@@ -48,7 +39,6 @@ theorem zero_not_mem (m : ℝ) (hm : 0 < m) : (0 : MinkowskiSpace) ∉ massiveBa
   norm_num [lorentz_square] at hs
   linarith
 
-/-- The actual vacuum sector has no massive-cone spectral mass. -/
 theorem sector_zero (m : ℝ) (hm : 0 < m) :
     (sectorPVM m 0).proj (massiveBand m) (measurableSet_massiveBand m) =
       OrthogonalProjection.zero := by
@@ -61,7 +51,6 @@ theorem sector_zero (m : ℝ) (hm : 0 < m) :
   apply zero_not_mem m hm
   simpa only [mem_preimage, MassShellSpectrum.totalMomentum_vacuum] using hp
 
-/-- Every completed positive-particle sector is fixed by the massive-cone projection. -/
 theorem sector_fixed (m : ℝ) (hm : 0 < m) (n : ℕ) (hn : 0 < n) (x : Sector m n) :
     ((sectorPVM m n).proj (massiveBand m) (measurableSet_massiveBand m)).toClm x = x := by
   have hpre : MassShellSpectrum.totalMomentum m n ⁻¹' massiveBand m = Set.univ := by
@@ -84,8 +73,6 @@ theorem sector_fixed (m : ℝ) (hm : 0 < m) (n : ℕ) (hn : 0 < n) (x : Sector m
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- Equality on every completed Fock coordinate identifies the full massive band
-with the already constructed positive-energy projection, including the vacuum. -/
 theorem projection_eq_energy_band :
     ((momentumPVM m hm).proj (massiveBand m) (measurableSet_massiveBand m)).toClm =
       (((momentumPVM m hm).marginalPVMB 0).proj (Ici (2 * Real.pi * m))
@@ -103,7 +90,6 @@ theorem projection_eq_energy_band :
   · rw [sector_fixed m hm n (Nat.pos_of_ne_zero hn),
       ScalarJointSpectralGap.sector_above_threshold_apply m hm n (Nat.pos_of_ne_zero hn)]
 
-/-- The actual joint massive-cone projection is exactly the actual vacuum complement. -/
 theorem massive_projection_eq_centered :
     ((momentumPVM m hm).proj (massiveBand m) (measurableSet_massiveBand m)).toClm =
       centered m hm := by
@@ -115,7 +101,6 @@ theorem massive_projection_fixed (v : ScalarFockSpace m hm) :
   rw [projection_eq_energy_band]
   exact above_threshold_centered m hm v
 
-/-- Measurable spectral sets outside the massive band kill every actual centered vector. -/
 theorem outside_massive_support (S : Set MinkowskiSpace) (hS : MeasurableSet S)
     (hdisj : Disjoint S (massiveBand m)) (v : ScalarFockSpace m hm) :
     ((momentumPVM m hm).proj S hS).toClm (centered m hm v) = 0 := by
@@ -132,8 +117,6 @@ theorem massive_projection_vacuum :
   rw [projection_eq_energy_band]
   exact ScalarJointSpectralGap.above_threshold_vacuum m hm
 
-/-- A real Schwartz test supplies an actual nonzero one-particle vector fixed by
-the joint massive projection, retaining finite-particle and vacuum controls. -/
 theorem oneParticle_control :
     ∃ f : SchwartzSpace4, massShellRestriction m hm f ≠ 0 ∧
       let Ψ := oneParticleEmbedding (OneParticleSpace m hm) (massShellRestriction m hm f)
@@ -152,7 +135,6 @@ theorem massive_projection_ne_zero :
   rw [hz] at hp
   exact hn hp.symm
 
-/-- Spatial Euclidean coordinates, without changing the time-first convention. -/
 def spatialPart (q : MinkowskiSpace) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 (fun i => q i.succ)
 
@@ -163,7 +145,6 @@ theorem lorentz_eq_time_spatial (q : MinkowskiSpace) :
     (q 0)^2 - ((q 1)^2 + (q 2)^2 + (q 3)^2)
   ring
 
-/-- The actual positive phase pairs momentum and translation with all plus signs. -/
 def phasePairing (q y : MinkowskiSpace) : ℝ := ∑ i, q i * y i
 
 theorem phasePairing_eq (q y : MinkowskiSpace) :
@@ -175,7 +156,6 @@ theorem phasePairing_eq (q y : MinkowskiSpace) :
   change q i.succ * y i.succ = y i.succ * q i.succ
   ring
 
-/-- Future-timelike imaginary directions, with a strict cone interior. -/
 def FutureTimelike (y : MinkowskiSpace) : Prop := ‖spatialPart y‖ < y 0
 
 theorem futureTimelike_mass_pos {y : MinkowskiSpace} (hy : FutureTimelike y) :
@@ -199,7 +179,6 @@ private theorem reverse_cauchy {a b c d k : ℝ} (ha : 0 ≤ a)
   nlinarith [sq_nonneg (a * d - b * c)]
 
 include hm in
-/-- Reverse Lorentz Cauchy-Schwarz, expressed in the actual positive Fourier phase. -/
 theorem massive_phase_lower {q y : MinkowskiSpace} (hq : q ∈ massiveBand m)
     (hy : FutureTimelike y) :
     (2 * Real.pi * m) * Real.sqrt (-lorentzInner y y) ≤ phasePairing q y := by
@@ -212,7 +191,6 @@ theorem massive_phase_lower {q y : MinkowskiSpace} (hq : q ∈ massiveBand m)
   have hc := neg_le_of_abs_le (abs_real_inner_le_norm (spatialPart q) (spatialPart y))
   linarith
 
-/-- Complex spacetime phase, prior to any integration or holomorphy assertion. -/
 def tubeSymbol (q : MinkowskiSpace) (z : Fin 4 → ℂ) : ℂ :=
   Complex.exp (Complex.I * ∑ i, (q i : ℂ) * z i)
 
@@ -222,8 +200,6 @@ theorem tubeSymbol_norm (q : MinkowskiSpace) (z : Fin 4 → ℂ) :
     phasePairing]
 
 include hm in
-/-- The actual joint spectral support earns invariant imaginary-direction decay.
-This theorem does not assume integrability or claim that the symbol is an operator. -/
 theorem tubeSymbol_bound {q : MinkowskiSpace} (hq : q ∈ massiveBand m)
     (z : Fin 4 → ℂ) (hy : FutureTimelike (fun i => (z i).im)) :
     ‖tubeSymbol q z‖ ≤ Real.exp (-(2 * Real.pi * m) *
@@ -243,7 +219,6 @@ theorem tubeSymbol_strict_contraction {q : MinkowskiSpace} (hq : q ∈ massiveBa
     Real.sqrt_pos.mpr (futureTimelike_mass_pos hy)
   nlinarith [mul_pos hk hs]
 
-/-- The symbol uses exactly the public one-particle translation frequency. -/
 theorem oneParticle_phase_eq_frequency (a : MinkowskiSpace) (p : PauliJordan.Momentum) :
     phasePairing (MassShellSpectrum.totalMomentum m 1 (fun _ => p)) a =
       FockAntiunitary.translationFrequency m hm a p := by
@@ -257,7 +232,6 @@ theorem oneParticle_phase_eq_frequency (a : MinkowskiSpace) (p : PauliJordan.Mom
   ring
 
 include hm in
-/-- The upper bound is attained by the actual rest particle in a time direction. -/
 theorem rest_symbol_control (t : ℝ) (ht : 0 < t) :
     FutureTimelike (Pi.single 0 t) ∧
       ‖tubeSymbol (MassShellSpectrum.totalMomentum m 1 (fun _ => 0))
@@ -272,7 +246,6 @@ theorem rest_symbol_control (t : ℝ) (ht : 0 < t) :
   · rw [tubeSymbol_norm, MassShellSpectrum.totalMomentum_rest m hm.le]
     simp [phasePairing, Fin.sum_univ_succ]
 
-/-- A future null direction for the positive Fourier phase convention. -/
 def nullDirection : MinkowskiSpace := ![1, 1, 0, 0]
 
 theorem null_direction_control :
@@ -287,8 +260,6 @@ theorem null_direction_control :
   have hp := futureTimelike_mass_pos ht
   linarith
 
-/-- A rational parametrization of actual massive one-particle momenta approaching
-zero frequency along `nullDirection`. The parameter remains strictly positive. -/
 def nullMomentum (m t : ℝ) : MassShellLorentz.Momentum :=
   WithLp.toLp 2 ![(t ^ 2 - m ^ 2) / (2 * t), 0, 0]
 
@@ -322,9 +293,6 @@ theorem nullMomentum_phase (t : ℝ) (ht : 0 < t) :
   ring
 
 include hm in
-/-- Null directions have no uniform positive frequency gap even on actual
-one-particle shell configurations. This is a pointwise symbol control, not a
-claim that every neighborhood has nonzero spectral projection. -/
 theorem null_no_positive_frequency_gap (ε : ℝ) (hε : 0 < ε) :
     ∃ p : MassShellLorentz.Momentum,
       let q := MassShellSpectrum.totalMomentum m 1 (fun _ => p)
@@ -341,9 +309,6 @@ theorem null_no_positive_frequency_gap (ε : ℝ) (hε : 0 < ε) :
     field_simp
     nlinarith
 
-#check massive_projection_eq_centered
-#check tubeSymbol_bound
-#check null_no_positive_frequency_gap
 example : ¬ FutureTimelike nullDirection := null_direction_control.2.2
 
 assert_pure_kernel massiveBand
@@ -379,11 +344,4 @@ assert_pure_kernel nullMomentum
 assert_pure_kernel nullMomentum_energy
 assert_pure_kernel nullMomentum_phase
 assert_pure_kernel null_no_positive_frequency_gap
-#print axioms massive_projection_eq_centered
-#print axioms outside_massive_support
-#print axioms oneParticle_control
-#print axioms tubeSymbol_bound
-#print axioms tubeSymbol_strict_contraction
-#print axioms rest_symbol_control
-#print axioms null_no_positive_frequency_gap
 end PhysProof.FreeScalarMassiveJointSupport

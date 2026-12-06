@@ -1,21 +1,12 @@
 import PhysProof.Physics.Quantum.GridRegionState
 import PhysProof.Physics.Quantum.GridProductGround
 
-/-!
-# A Bell pair on an actual grid edge
+/-! A Bell pair on an actual grid edge — Embed a Bell pair on two neighboring sites of a two-by-two qubit grid, with all exterior sites in the zero basis state. -/
 
-Embed a Bell pair on two neighboring sites of a two-by-two qubit grid, with
-all exterior sites in the zero basis state. The reduction on one endpoint
-has entropy log 2, while the product reference has entropy zero. The result
-checks the actual grid reduction through nested partial trace. A local gate
-and a ground-state Hamiltonian for this vector are separate constructions.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators ComplexOrder
 namespace PhysProof.GridQuantumState
 
-/-- Evaluation is a bijection on configurations of a singleton region. -/
 def singletonConfigurationEquiv {L q : ℕ} (A : Finset (Vertex L))
     (v : Vertex L) (hA : A = {v}) : RegionConfiguration q A ≃ Fin q where
   toFun x := x ⟨v, by simp [hA]⟩
@@ -27,7 +18,6 @@ def singletonConfigurationEquiv {L q : ℕ} (A : Finset (Vertex L))
     rw [he]
   right_inv _ := rfl
 
-/-- Reindexing the two factors commutes with tracing out the first factor. -/
 theorem traceLeft_pure_reindexKet {α β γ δ : Type*}
     [Fintype α] [Fintype β] [Fintype γ] [Fintype δ]
     [DecidableEq α] [DecidableEq β] [DecidableEq γ] [DecidableEq δ]
@@ -65,7 +55,6 @@ theorem bellGridState_reduction :
   exact congrArg MState.traceLeft (nestedReducedMState_regionProductState
     bellFirst_subset bellNestedKet (Ket.basis (fun _ => 0)))
 
-/-- One endpoint of the embedded Bell pair has entropy log 2. -/
 theorem bellGridState_entropy :
     vonNeumannEntropy bellGridState {(0, 1)} = Real.log 2 := by
   have hs : bellEdge \ bellFirst = {(0, 1)} := by decide
@@ -76,7 +65,6 @@ theorem bellGridState_entropy :
     Finset.card_univ]
   norm_num
 
-/-- The actual grid entropy distinguishes a Bell pair from the product reference. -/
 theorem bellGridState_nonzero_change :
     vonNeumannEntropy bellGridState {(0, 1)} -
       vonNeumannEntropy (productGround (fun _ : Vertex 2 => (0 : Fin 2))) {(0, 1)} =
@@ -88,8 +76,6 @@ example : ‖bellGridState‖ = 1 ∧ 0 < vonNeumannEntropy bellGridState {(0, 1
   rw [bellGridState_entropy]
   exact ⟨bellGridState_norm, Real.log_pos (by norm_num)⟩
 
-#check singletonConfigurationEquiv
-#check bellGridState
 assert_pure_kernel traceLeft_pure_reindexKet
 assert_pure_kernel bellGridState_norm
 assert_pure_kernel bellGridState_reduction

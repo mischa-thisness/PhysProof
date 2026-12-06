@@ -1,18 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.PauliJordanConeWeight
 import Mathlib.Topology.Order.DenselyOrdered
 
-/-!
-# Finite propagation of the actual massive Pauli–Jordan classical solution
-
-For arbitrary real spatial Schwartz data, the actual solution at `(t,x)` is
-zero if the data vanish on the closed ball with center `x` and radius `|t|`.
-The proof computes the initial spatial jet, uses the earned compact cone-energy
-identity, reaches the exact cone boundary by continuity, and derives negative
-time from momentum reflection and complex conjugation of the actual integral.
-No PDE, support, conservation or finite-propagation hypothesis is supplied.
-The distributional causal-support application and free-field locality remain
-separate steps; this leaf does not change the original locality axiom.
--/
+/-! For arbitrary real spatial Schwartz data, the actual solution at `(t,x)` is zero if the data vanish on the closed ball with center `x` and radius `|t|`. -/
 
 noncomputable section
 
@@ -21,8 +10,6 @@ open scoped Topology ContDiff ComplexConjugate
 
 namespace PhysProof.PauliJordan
 
-/-- The initial spatial jet is zero because the actual initial displacement is
-identically zero, not because of an assumed support statement. -/
 theorem fieldJet_spatial_zero (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (x : Momentum) (i : Fin 3) : fieldJet m hm h (spaceDirection i) (0, x) = 0 := by
   have hs := fderiv_spatial_slice (contDiff_energyField m hm h) 0 x i
@@ -32,20 +19,17 @@ theorem fieldJet_spatial_zero (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
   rw [hz, fderiv_const_apply, ContinuousLinearMap.zero_apply] at hs
   exact hs.symm
 
-/-- The actual initial time jet retains the positive `2π` Fourier normalization. -/
 theorem fieldJet_time_zero (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (x : Momentum) : fieldJet m hm h timeDirection (0, x) = 2 * Real.pi * h x :=
   (hasDerivAt_energyField_time m hm h 0 x).deriv.symm.trans
     (hasDerivAt_classicalSolution_zero m hm h x).deriv
 
-/-- Exact initial energy, including the earned vanishing spatial gradient. -/
 theorem localEnergy_initial (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) (x : Momentum) :
     localEnergy m hm h (0, x) = (2 * Real.pi * h x) ^ 2 / 2 := by
   simp only [localEnergy, fieldJet_time_zero, fieldJet_spatial_zero, energyField,
     classicalSolution_zero, zero_pow (by decide : 2 ≠ 0), Finset.sum_const_zero,
     mul_zero, add_zero]
 
-/-- Zero initial data on the cone's initial ball give zero actual weighted energy. -/
 theorem coneLocalizedEnergy_initial_zero (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (T ε : ℝ) (hT : 0 ≤ T) (hε : 0 < ε) (x₀ : Momentum)
     (hzero : ∀ y ∈ Metric.closedBall x₀ (T + ε), h y = 0) :
@@ -61,7 +45,6 @@ theorem coneLocalizedEnergy_initial_zero (m : ℝ) (hm : 0 < m) (h : SpatialSchw
       exact hy (coneWeight_initial_tsupport T ε hT hε x₀ (subset_closure hn))
     rw [hw, zero_mul]
 
-/-- Positive mass makes nonzero actual field value have positive actual energy. -/
 theorem localEnergy_pos_of_field_ne_zero (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (z : ClassicalParameter) (hu : energyField m hm h z ≠ 0) :
     0 < localEnergy m hm h z := by
@@ -73,8 +56,6 @@ theorem localEnergy_pos_of_field_ne_zero (m : ℝ) (hm : 0 < m) (h : SpatialSchw
   have hg := sq_nonneg ‖localGradient m hm h z‖
   linarith
 
-/-- Finite propagation with a positive radius margin, from the actual compact
-weighted energy and positivity at the cone tip. -/
 theorem classicalSolution_eq_zero_of_initial_margin (m : ℝ) (hm : 0 < m)
     (h : SpatialSchwartz) (T ε : ℝ) (hT : 0 ≤ T) (hε : 0 < ε) (x₀ : Momentum)
     (hzero : ∀ y ∈ Metric.closedBall x₀ (T + ε), h y = 0) :
@@ -97,8 +78,6 @@ theorem classicalSolution_eq_zero_of_initial_margin (m : ℝ) (hm : 0 < m)
     exact ne_of_gt (mul_pos (coneWeight_tip_pos T ε hT hε x₀) he)
   exact (not_lt_of_ge hmono) hpos
 
-/-- The exact closed-cone radius follows by approaching the final time from
-below. No support-density or tail-approximation premise is needed. -/
 theorem classicalSolution_eq_zero_of_initial_closedBall_nonneg
     (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) (T : ℝ) (hT : 0 ≤ T) (x₀ : Momentum)
     (hzero : ∀ y ∈ Metric.closedBall x₀ T, h y = 0) :
@@ -118,7 +97,6 @@ theorem classicalSolution_eq_zero_of_initial_closedBall_nonneg
   apply hzero y
   exact Metric.closedBall_subset_closedBall (by linarith [hs.2]) hy
 
-/-- The positive-frequency phase at reversed time and momentum is conjugated. -/
 theorem timePhase_neg_time_neg_momentum (m : ℝ) (hm : 0 < m) (t : ℝ) (p : Momentum) :
     timePhase m hm (-t) (-p) = conj (timePhase m hm t p) := by
   have hw : onShellEnergy m hm (-p) = onShellEnergy m hm p := by simp [onShellEnergy]
@@ -128,8 +106,6 @@ theorem timePhase_neg_time_neg_momentum (m : ℝ) (hm : 0 < m) (t : ℝ) (p : Mo
   push_cast
   ring
 
-/-- Oddness in time, derived from the actual mass-shell density and reality of
-the Schwartz test. The phase and measure normalization are preserved. -/
 theorem timeKernel_neg (m : ℝ) (hm : 0 < m) (t : ℝ) (h : SpatialSchwartz) :
     timeKernel m hm (-t) h = -timeKernel m hm t h := by
   let G : ℝ → Momentum → ℂ := fun s p =>
@@ -152,14 +128,11 @@ theorem timeKernel_neg (m : ℝ) (hm : 0 < m) (t : ℝ) (h : SpatialSchwartz) :
   rw [hc, Complex.conj_im]
   ring
 
-/-- Time oddness of the actual classical solution at fixed position. -/
 theorem classicalSolution_neg (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (t : ℝ) (x : Momentum) :
     classicalSolution m hm h (-t) x = -classicalSolution m hm h t x := by
   simp only [classicalSolution_eq_timeKernel, timeKernel_neg]
 
-/-- Actual finite propagation at unit speed for arbitrary real Schwartz data,
-including both time orientations and the exact closed-cone boundary. -/
 theorem classicalSolution_eq_zero_of_initial_closedBall
     (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) (t : ℝ) (x₀ : Momentum)
     (hzero : ∀ y ∈ Metric.closedBall x₀ |t|, h y = 0) :
@@ -172,8 +145,6 @@ theorem classicalSolution_eq_zero_of_initial_closedBall
     rw [classicalSolution_neg] at hz
     exact neg_eq_zero.mp hz
 
-/-- A nonzero compact bump satisfies the actual vanishing-data hypothesis at
-a spatially separated cone, while retaining nonzero initial velocity at the origin. -/
 theorem finitePropagation_compact_control (m : ℝ) (hm : 0 < m) :
     ∃ h : SpatialSchwartz, HasCompactSupport (h : Momentum → ℝ) ∧ h 0 = 1 ∧
       (∀ y ∈ Metric.closedBall (EuclideanSpace.single (0 : Fin 3) (4 : ℝ)) 1, h y = 0) ∧
@@ -198,10 +169,6 @@ theorem finitePropagation_compact_control (m : ℝ) (hm : 0 < m) :
     simpa only [abs_one] using hz
   · rw [(hasDerivAt_classicalSolution_zero m hm h 0).deriv, h0, mul_one]
 
-#check localEnergy_initial
-#check timeKernel_neg
-#check classicalSolution_eq_zero_of_initial_closedBall
-
 example (h : SpatialSchwartz) (x : Momentum) : classicalSolution 1 one_pos h 0 x = 0 :=
   classicalSolution_zero 1 one_pos h x
 
@@ -217,10 +184,5 @@ assert_pure_kernel classicalSolution_neg
 assert_pure_kernel classicalSolution_eq_zero_of_initial_closedBall
 
 assert_pure_kernel finitePropagation_compact_control
-
-#print axioms localEnergy_initial
-#print axioms timeKernel_neg
-#print axioms classicalSolution_eq_zero_of_initial_closedBall
-#print axioms finitePropagation_compact_control
 
 end PhysProof.PauliJordan

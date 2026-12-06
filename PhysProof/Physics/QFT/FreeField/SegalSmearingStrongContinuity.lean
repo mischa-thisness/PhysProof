@@ -2,15 +2,7 @@ import PhysProof.Physics.QFT.FreeField.SegalFieldLocalSeries
 import PhysProof.Physics.QFT.FreeField.FockStrongContinuity
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 
-/-!
-# Strong continuity of the actual Segal group in its smearing vector
-
-The field is bounded on each fixed particle cutoff. Its actual local Stone
-series then has a uniform summable majorant on bounded smearing sets. Density
-and isometry extend continuity to every Fock vector; the actual group law
-extends the small-time result to every real time. No operator-norm continuity
-of the Stone unitaries is asserted.
--/
+/-! The field is bounded on each fixed particle cutoff. -/
 
 noncomputable section
 open Set Filter
@@ -21,7 +13,6 @@ namespace PhysProof.SegalSmearingStrongContinuity
 open BoseFockSpace
 variable {h : Type*} [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteSpace h]
 
--- Bind the existing operator-norm instance explicitly across the cutoff subtype.
 local instance cutoffOperatorNormedGroup (N : ℕ) :
     NormedAddCommGroup (particleCutoff h N →L[ℂ] BoseFockSpace h) :=
   ContinuousLinearMap.toNormedAddCommGroup
@@ -34,12 +25,10 @@ local instance cutoffOperatorRealNormedSpace (N : ℕ) :
     NormedSpace ℝ (particleCutoff h N →L[ℂ] BoseFockSpace h) :=
   ContinuousLinearMap.toNormedSpace
 
-/-- A cutoff vector is in the original finite-particle domain. -/
 theorem cutoff_finite (N : ℕ) (Ψ : particleCutoff h N) :
     (Ψ : BoseFockSpace h) ∈ finiteParticle h :=
   ⟨N + 1, fun k hk => Ψ.property k (by omega)⟩
 
-/-- The actual Segal field, restricted to an existing closed particle cutoff. -/
 def cutoffOperator (N : ℕ) (f : h) : particleCutoff h N →L[ℂ] BoseFockSpace h :=
   ({ toFun := fun Ψ => segalField f Ψ
      map_add' := fun Ψ Φ => segalField_map_add f (cutoff_finite N Ψ) (cutoff_finite N Φ)
@@ -58,7 +47,6 @@ theorem cutoffOperator_norm (N : ℕ) (f : h) :
   intro Ψ
   exact segalField_norm_le_cutoff f (N + 1) (fun k hk => Ψ.property k (by omega))
 
-/-- Smearing is real-linear, and bounded in operator norm on a fixed cutoff. -/
 def cutoffFamily (N : ℕ) : h →L[ℝ] (particleCutoff h N →L[ℂ] BoseFockSpace h) :=
   ({ toFun := cutoffOperator N
      map_add' := fun f g => by
@@ -75,7 +63,6 @@ theorem cutoffFamily_apply (N : ℕ) (f : h) (Ψ : particleCutoff h N) :
     cutoffFamily N f Ψ = segalField f Ψ := rfl
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Each actual field iterate is continuous in the smearing vector. -/
 theorem continuous_iterated {Ψ : BoseFockSpace h} (hΨ : Ψ ∈ finiteParticle h) (n : ℕ) :
     Continuous (fun f : h => iteratedSegalField f Ψ n) := by
   obtain ⟨N, hN⟩ := hΨ
@@ -92,7 +79,6 @@ theorem continuous_iterated {Ψ : BoseFockSpace h} (hΨ : Ψ ∈ finiteParticle 
     have he := hf.clm_apply hv
     exact he.congr (fun _ => rfl)
 
-/-- One time interval works for every smearing in a fixed norm ball. -/
 def uniformRadius (R : ℝ) : ℝ := (4 * (R + 1))⁻¹
 
 theorem uniformRadius_pos {R : ℝ} (hR : 0 ≤ R) : 0 < uniformRadius R := by
@@ -106,7 +92,6 @@ theorem uniformRadius_le {R : ℝ} {f : h} (hf : ‖f‖ ≤ R) :
   apply inv_anti₀ (by positivity)
   linarith
 
-/-- A single summable binomial bound controls the actual series on the norm ball. -/
 theorem series_bound {R : ℝ} (hR : 0 ≤ R) {f : h} (hf : ‖f‖ ≤ R)
     {Ψ : BoseFockSpace h} (N : ℕ) (hΨ : ∀ k, N ≤ k → Ψ.1 k = 0)
     {t : ℝ} (ht : |t| ≤ uniformRadius R) (n : ℕ) :
@@ -139,7 +124,6 @@ theorem series_bound {R : ℝ} (hR : 0 ≤ R) {f : h} (hf : ‖f‖ ≤ R)
       field_simp
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Actual small-time orbits are continuous in smearing on every fixed norm ball. -/
 theorem continuous_small_core {R : ℝ} (hR : 0 ≤ R) {t : ℝ}
     (ht : |t| < uniformRadius R / 2) {Ψ : BoseFockSpace h}
     (hΨ : Ψ ∈ finiteParticle h) :
@@ -165,7 +149,6 @@ theorem continuous_small_core {R : ℝ} (hR : 0 ≤ R) {t : ℝ}
       exact uniformRadius_le
         (by simpa only [Metric.mem_closedBall, dist_zero_right] using f.property)))).tsum_eq
 
-/-- Density extends the small-time statement to the entire completed Fock space. -/
 theorem continuous_small {R : ℝ} (hR : 0 ≤ R) {t : ℝ}
     (ht : |t| < uniformRadius R / 2) (Ψ : BoseFockSpace h) :
     Continuous (fun f : Metric.closedBall (0 : h) R =>
@@ -180,7 +163,6 @@ theorem continuous_small {R : ℝ} (hR : 0 ≤ R) {t : ℝ}
   · intro x hx
     exact continuous_small_core hR ht hx
 
-/-- Strong continuity and a uniform isometry bound allow a varying input vector. -/
 theorem continuous_varying {α : Type*} [TopologicalSpace α] (f : α → h) (t : ℝ)
     (hu : ∀ Ψ : BoseFockSpace h, Continuous (fun a => ((segalUnitaryGroup (f a)).U t).toClm Ψ))
     (v : α → BoseFockSpace h) (hv : Continuous v) :
@@ -201,7 +183,6 @@ theorem continuous_varying {α : Type*} [TopologicalSpace α] (f : α → h) (t 
   rw [hi] at hd
   linarith
 
-/-- Finite subdivision of the actual group law removes the small-time restriction. -/
 theorem continuous_on_ball {R : ℝ} (hR : 0 ≤ R) (t : ℝ) (Ψ : BoseFockSpace h) :
     Continuous (fun f : Metric.closedBall (0 : h) R =>
       ((segalUnitaryGroup f.val).U t).toClm Ψ) := by
@@ -232,7 +213,6 @@ theorem continuous_on_ball {R : ℝ} (hR : 0 ≤ R) (t : ℝ) (Ψ : BoseFockSpac
     field_simp
   simpa only [Nat.cast_add, Nat.cast_one, he] using hc (n + 1)
 
-/-- The actual Stone unitaries are strongly continuous in the smearing vector. -/
 theorem continuous_smearing (t : ℝ) (Ψ : BoseFockSpace h) :
     Continuous (fun f : h => ((segalUnitaryGroup f).U t).toClm Ψ) := by
   rw [continuous_iff_continuousAt]
@@ -242,9 +222,6 @@ theorem continuous_smearing (t : ℝ) (Ψ : BoseFockSpace h) :
     continuousOn_iff_continuous_restrict.mpr (continuous_on_ball (by positivity) t Ψ)
   exact hc.continuousAt (Metric.closedBall_mem_nhds_of_mem
     (show f ∈ Metric.ball 0 (‖f‖ + 1) by simp))
-
-#check @cutoffFamily
-#check @continuous_smearing
 
 assert_pure_kernel cutoff_finite
 assert_pure_kernel cutoffOperatorNormedGroup
@@ -265,8 +242,5 @@ assert_pure_kernel continuous_small
 assert_pure_kernel continuous_varying
 assert_pure_kernel continuous_on_ball
 assert_pure_kernel continuous_smearing
-#print axioms continuous_iterated
-#print axioms continuous_small
-#print axioms continuous_smearing
 
 end PhysProof.SegalSmearingStrongContinuity

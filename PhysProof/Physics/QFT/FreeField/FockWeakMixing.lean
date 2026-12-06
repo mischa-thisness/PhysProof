@@ -1,15 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FockIsometricIntertwiner
 
-/-!
-# Vacuum uniqueness from weakly mixing one-particle covariance
-
-Decay of one-particle matrix coefficients on a complex-total label set forces
-weak decay of every positive-degree Fock pure tensor. Creation-annihilation
-contractions prove this on pure tensors; density and a uniform norm bound pass
-to the completed space. An invariant vector is therefore a vacuum multiple.
-No spectral condition, translation generator, or vacuum-uniqueness premise is
-used. The parameter may be any type with a nontrivial limiting filter.
--/
+/-! Vacuum uniqueness from weakly mixing one-particle covariance — Decay of one-particle matrix coefficients on a complex-total label set forces weak decay of every positive-degree. -/
 
 noncomputable section
 open Set Filter
@@ -17,8 +8,6 @@ open scoped Topology ComplexConjugate
 
 namespace PhysProof.FockWeakMixing
 
-/-- A uniformly norm-bounded family is weakly null if its coefficients vanish
-    against a dense set. No completeness or first-countability is needed. -/
 theorem tendsto_inner_of_dense_bounded
     {α H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (l : Filter α) (D : Set H) (hD : Dense D) (u : α → H)
@@ -51,15 +40,12 @@ open BoseFockSpace FockIsometricIntertwiner
 
 variable (h : Type*) [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteSpace h]
 
-/-- Positive-degree completed pure tensors are orthogonal to the vacuum. -/
 theorem vacuum_inner_pureFock_succ (n : ℕ) (v : Fin (n + 1) → h) :
     inner ℂ (vacuum h) (pureFock h (n + 1) v) = 0 := by
   rw [pureFock_succ]
   exact vacuum_inner_creation _ (pureFock_mem_finiteParticle h n _)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Contraction recursion lifts one-particle coefficient decay to every
-    positive-degree pure tensor. The testing tensor may have any degree. -/
 theorem tendsto_inner_pureFock
     {α : Type*} (l : Filter α) (S : Set h) (T : α → h →ₗᵢ[ℂ] h)
     (hmix : ∀ f ∈ S, ∀ g ∈ S,
@@ -106,8 +92,6 @@ theorem tendsto_inner_pureFock
       simpa only [Finset.sum_const_zero] using tendsto_finsetSum Finset.univ (fun j _ => hs j)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Any fixed positive-degree pure tensor has weakly null orbit under the
-    actual bounded covariance implementers, against every completed vector. -/
 theorem tendsto_inner_orbit_pureFock
     {α : Type*} (l : Filter α) (S : Set h)
     (hS : Dense ((Submodule.span ℂ S) : Set h))
@@ -140,9 +124,6 @@ theorem tendsto_inner_orbit_pureFock
     | smul c y _ hy => simpa only [inner_smul_left, mul_zero] using hy.const_mul ((starRingEnd ℂ) c)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Weak mixing on complex-total one-particle labels forces every common
-    invariant vector of the bounded covariance family to be a vacuum multiple.
-    The nontrivial filter prevents a vacuous decay hypothesis. -/
 theorem eq_smul_vacuum_of_weakMixing_covariance
     {α : Type*} (l : Filter α) [l.NeBot] (S : Set h)
     (hS : Dense ((Submodule.span ℂ S) : Set h))
@@ -187,8 +168,6 @@ theorem eq_smul_vacuum_of_weakMixing_covariance
   have hx0 : x = 0 := inner_self_eq_zero.mp (congrFun hall x)
   exact ⟨c, sub_eq_zero.mp hx0⟩
 
-/-- Indexed labels need only have dense complex span. Decay is tested solely
-    on pairs of labels, which is enough for the completed Fock conclusion. -/
 theorem eq_smul_vacuum_of_indexed_weakMixing_covariance
     {α ι : Type*} (l : Filter α) [l.NeBot] (R : ι → h)
     (hR : Dense ((Submodule.span ℂ (Set.range R)) : Set h))
@@ -206,10 +185,6 @@ theorem eq_smul_vacuum_of_indexed_weakMixing_covariance
   · rintro _ ⟨f, rfl⟩ _ ⟨g, rfl⟩
     exact hmix f g
 
-/-! ## Concrete controls -/
-
-/-- Degree zero is genuinely excluded from the vanishing conclusion: the
-    actual nonzero vacuum has constant coefficient one, along every nontrivial filter. -/
 theorem vacuum_coefficient_not_zero_limit_control
     {α : Type*} (l : Filter α) [l.NeBot] :
     ¬ Tendsto (fun _ : α => inner ℂ (vacuum h) (vacuum h)) l (𝓝 0) := by
@@ -218,7 +193,6 @@ theorem vacuum_coefficient_not_zero_limit_control
     (by simpa only [vacuum_inner_self] using he)
   exact one_ne_zero hz
 
-/-- A concrete positive-particle vector has norm one, so is not a zero control. -/
 theorem one_particle_norm_control :
     ‖pureFock ℂ 1 (fun _ => (1 : ℂ))‖ = 1 := by
   have he : pureFock ℂ 1 (fun _ => (1 : ℂ)) = segalField (1 : ℂ) (vacuum ℂ) := by
@@ -227,7 +201,6 @@ theorem one_particle_norm_control :
     rw [vacuum_annihilation, zero_add]
   rw [he, segalField_vacuum_norm, norm_one]
 
-/-- The concrete one-particle vector lies outside the vacuum line. -/
 theorem one_particle_not_vacuum_control :
     ¬ ∃ c : ℂ, pureFock ℂ 1 (fun _ => (1 : ℂ)) = c • vacuum ℂ := by
   rintro ⟨c, hc⟩
@@ -242,16 +215,12 @@ theorem one_particle_not_vacuum_control :
   rw [one_particle_norm_control, zero_smul, norm_zero] at hn
   exact one_ne_zero hn
 
-/-- Identity dynamics fixes a genuine non-vacuum one-particle vector. Thus
-    covariance and vacuum preservation without mixing cannot imply uniqueness. -/
 theorem mixing_needed_control :
     (∀ _t : ℝ, (1 : BoseFockSpace ℂ →L[ℂ] BoseFockSpace ℂ)
       (pureFock ℂ 1 (fun _ => (1 : ℂ))) = pureFock ℂ 1 (fun _ => (1 : ℂ))) ∧
       ¬ ∃ c : ℂ, pureFock ℂ 1 (fun _ => (1 : ℂ)) = c • vacuum ℂ :=
   ⟨fun _ => rfl, one_particle_not_vacuum_control⟩
 
-/-- The excluded identity family also fails the actual one-particle decay
-    premise on the nonzero label one. -/
 theorem identity_not_mixing_control :
     ¬ Tendsto (fun _ : ℝ => inner ℂ (1 : ℂ) (1 : ℂ)) atTop (𝓝 0) := by
   intro he
@@ -259,8 +228,6 @@ theorem identity_not_mixing_control :
 
 example : ‖vacuum ℂ‖ = 1 := vacuum_norm ℂ
 
-#check eq_smul_vacuum_of_weakMixing_covariance
-#print axioms eq_smul_vacuum_of_weakMixing_covariance
 assert_pure_kernel tendsto_inner_of_dense_bounded
 assert_pure_kernel vacuum_inner_pureFock_succ
 assert_pure_kernel tendsto_inner_pureFock

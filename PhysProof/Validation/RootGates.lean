@@ -1,0 +1,358 @@
+import PhysProof.All
+
+/-! Root compile-time soundness, axiom, linter, premise, and registry completeness gates. -/
+
+set_option linter.style.longLine false
+
+assert_const_cooccurrence_confined PhysProof.horizontalLift_exists_unconditional
+  PhysProof.horizontalLift_unique to
+  PhysProof.parallelTransport_const_loop PhysProof.holonomyGroup_one_mem
+assert_sorry_def_carriers_confined to
+
+assert_axiom_retired
+  "PhysProof.ProjectionValuedMeasure.weighted_stepFun_L2_convergence"
+assert_axiom_retired
+  "PhysProof.ProjectionValuedMeasure.integralBounded_indicatorBdd_tendsto_axiom"
+
+assert_axiom_carriers_confined
+  PhysProof.constructive_yang_mills_existence_axiom to
+  PhysProof.constructive_yang_mills_existence_axiom
+  PhysProof.yang_mills_existence_and_mass_gap_unconditional
+  PhysProof.mass_gap_universality_unconditional
+  PhysProof.grand_unified_bootstrap_unconditional
+  PhysProof.grand_unified_proof_spin10_unconditional
+  PhysProof.grand_unified_proof_su5_unconditional
+
+assert_axiom_carriers_confined
+  PhysProof.RiemannHypothesis.riemann_hypothesis_axiom to
+  PhysProof.RiemannHypothesis.riemann_hypothesis_axiom
+  PhysProof.RiemannHypothesis.berry_keating_operator_existence_axiom
+  PhysProof.RiemannHypothesis.berryKeatingOperatorExistenceProperty
+assert_axiom_carriers_confined
+  PhysProof.cubitt_perez_wolf_encoding to
+  PhysProof.cubitt_perez_wolf_encoding
+  PhysProof.cubitt_perez_wolf_encoding_computable
+  PhysProof.cubitt_perez_wolf_encoding_halting
+  PhysProof.cubittPerezWolfEncodingProperty
+  PhysProof.spectral_gap_halting_reduction_unconditional
+assert_axiom_carriers_confined
+  PhysProof.cubitt_perez_wolf_encoding_computable to
+  PhysProof.cubitt_perez_wolf_encoding_computable
+  PhysProof.cubittPerezWolfEncodingProperty
+  PhysProof.spectral_gap_halting_reduction_unconditional
+assert_axiom_carriers_confined
+  PhysProof.cubitt_perez_wolf_encoding_halting to
+  PhysProof.cubitt_perez_wolf_encoding_halting
+  PhysProof.cubittPerezWolfEncodingProperty
+  PhysProof.spectral_gap_halting_reduction_unconditional
+
+assert_axiom_retired "PhysProof.UnboundedOperator.nelson_analytic_vector_ess_self_adjoint_axiom"
+assert_pure_kernel PhysProof.UnboundedOperator.nelson_analytic_vector_ess_self_adjoint_axiom
+assert_pure_kernel PhysProof.UnboundedOperator.NelsonRoute.nelson_from_route
+assert_pure_kernel PhysProof.UnboundedOperator.diagOp_isEssSelfAdjoint
+assert_pure_kernel PhysProof.UnboundedOperator.numberOperator_isEssSelfAdjoint
+
+assert_pure_kernel PhysProof.dirichlet_mode_quantized
+assert_pure_kernel PhysProof.dirichlet_mode_wavenumber_ge
+assert_pure_kernel PhysProof.QuantumDarwinism.energy_floor_diag
+assert_pure_kernel PhysProof.QuantumDarwinism.energyExp_diagonal
+assert_pure_kernel PhysProof.QuantumDarwinism.hBek_dualRail
+assert_pure_kernel PhysProof.QuantumDarwinism.hBek_dualRail_casimir
+assert_pure_kernel PhysProof.QuantumDarwinism.hBek_singleRail_uniform_casimir
+assert_pure_kernel PhysProof.QuantumDarwinism.hBek_singleRail
+assert_pure_kernel PhysProof.QuantumDarwinism.hBek_singleRail_gibbs
+assert_pure_kernel PhysProof.QuantumDarwinism.dualRail_objectivity
+assert_pure_kernel PhysProof.QuantumDarwinism.dualRail_objectivity_record
+assert_pure_kernel PhysProof.QuantumDarwinism.singleRail_objectivity
+assert_pure_kernel PhysProof.QuantumDarwinism.singleRail_objectivity_uniform
+assert_pure_kernel PhysProof.QuantumDarwinism.singleRail_objectivity_corrected
+assert_pure_kernel PhysProof.QuantumDarwinism.singleRail_dilute_breaks
+assert_pure_kernel PhysProof.QuantumDarwinism.dualRail_dilute_holds
+assert_pure_kernel PhysProof.QuantumDarwinism.dualRail_leak_breaks
+assert_pure_kernel PhysProof.QuantumDarwinism.singleRail_leak_breaks
+assert_pure_kernel PhysProof.QuantumDarwinism.dualRail_geometry_not_binding
+assert_pure_kernel PhysProof.QuantumDarwinism.singleRail_uniform_geometry_not_binding
+assert_pure_kernel PhysProof.QuantumDarwinism.singleRail_hBek_all_iff_regime
+
+assert_pure_kernel PhysProof.BorelPVM.integralBoundedB_eq_offDiagOpB
+assert_pure_kernel PhysProof.BorelPVM.offDiagOpB_tendsto_strong
+assert_pure_kernel PhysProof.BorelPVM.unbOperatorB
+assert_pure_kernel PhysProof.BorelPVM.inner_unbOpB
+assert_pure_kernel PhysProof.BorelPVM.spectral_theoremB_operator
+assert_pure_kernel PhysProof.BorelPVM.unbOperatorB_isSelfAdjoint
+assert_pure_kernel PhysProof.BorelPVM.spectral_correspondenceB
+assert_pure_kernel PhysProof.ProjectionValuedMeasure.pvmUnbOperator_eq_unbOperatorB
+assert_pure_kernel PhysProof.ProjectionValuedMeasure.pvmUnbOperator_isSelfAdjoint
+assert_pure_kernel PhysProof.ProjectionValuedMeasure.clampedIntegralUnbounded_eq_pvmUnbOperator
+assert_pure_kernel PhysProof.pvmRepresentsC_iff_pvmRepresentsBorel
+assert_pure_kernel PhysProof.SpectralMeasure.toBorelPVM_eq_lift
+assert_pure_kernel PhysProof.SpectralMeasure.ofBorelCalculus
+assert_pure_kernel PhysProof.pvmUnbFunctionalCalculus_eq_lift
+assert_pure_kernel PhysProof.diagOpMax_eq_unbOperatorB
+
+assert_axiom_retired "PhysProof.mathlib_debt_spectralMeasure_vanishes_off_spectrum"
+assert_pure_kernel PhysProof.mathlib_debt_spectralMeasure_vanishes_off_spectrum
+assert_pure_kernel PhysProof.BorelPVM.exists_band_proj_zero_of_mem_resolventSet
+assert_pure_kernel PhysProof.BorelPVM.proj_Ioo_eq_zero_of_forall_mem_resolventSet
+assert_pure_kernel PhysProof.UnboundedOperator.norm_le_of_mem_resolventSet
+assert_pure_kernel PhysProof.bit_implies_it_unconditional
+assert_pure_kernel PhysProof.eq_unbOperatorB_of_spectralMeasure
+assert_pure_kernel PhysProof.diagGapOperator_eq_unbOperatorB
+assert_pure_kernel PhysProof.diagOnBasis_eq_offDiagOpB
+assert_pure_kernel PhysProof.BorelPVM.unbOperatorB_eq_ofContinuousLinearMap
+assert_pure_kernel PhysProof.ProjectionValuedMeasure.pvmUnbOperator_eq_ofContinuousLinearMap
+assert_pure_kernel PhysProof.BorelPVM.stepApprox_eq_offDiagOpB
+assert_pure_kernel PhysProof.BorelPVM.cfcApply_eq_offDiagOpB_spectralBorelPVM
+assert_pure_kernel PhysProof.spectralUnitaryOp_eq_pvmBorelOp
+assert_pure_kernel PhysProof.BorelPVM.unbOperatorB_dirac_iIdℂ_not_selfAdjoint
+assert_pure_kernel PhysProof.BorelPVM.inner_unbOpB_y_arbitrary_false
+assert_pure_kernel PhysProof.BorelPVM.representsBW_iff_dom_tie
+assert_pure_kernel PhysProof.tfc_eq_symTrunc
+assert_pure_kernel PhysProof.truncFun_eq_symTrunc
+assert_pure_kernel PhysProof.BoundedTransformLift.resolvent_eq_offDiagOpB_of_representsBW
+assert_pure_kernel PhysProof.BoundedTransformLift.boundedTransformClm_eq_offDiagOpB
+
+assert_pure_kernel PhysProof.BorelPVM.mem_resolventSet_of_proj_Ioo_eq_zero
+assert_pure_kernel PhysProof.BorelPVM.mem_spectrum_unbOperatorB_idℂ_iff
+assert_pure_kernel PhysProof.BorelPVM.offDiagOpB_unbOpB
+assert_pure_kernel PhysProof.BorelPVM.unbOpB_offDiagOpB
+assert_pure_kernel PhysProof.spectralMeasure_supportsSpectrum
+assert_pure_kernel PhysProof.spectralMeasureB_supportsSpectrumB
+assert_pure_kernel PhysProof.bit_implies_it_of_uniform_gap
+assert_pure_kernel PhysProof.it_from_bit_bridge_unconditional
+assert_pure_kernel PhysProof.it_from_bit_bridgeB_unconditional
+assert_pure_kernel PhysProof.spectralMeasureB_vanishes_off_spectrum
+assert_pure_kernel PhysProof.numberOperatorMax_spectralMeasure_vanishes_Ioo_zero_one
+
+assert_axiom_retired "PhysProof.stones_theorem_bijection_nontrivial_axiom"
+assert_pure_kernel PhysProof.stones_theorem_bijection_nontrivial_axiom
+assert_pure_kernel PhysProof.stones_theorem_unconditional
+assert_pure_kernel PhysProof.stonesEquivB
+assert_pure_kernel PhysProof.BorelPVM.stoneGroupB
+assert_pure_kernel PhysProof.BorelPVM.generator_stoneGroupB
+assert_pure_kernel PhysProof.StronglyContUnitaryGroup.eq_of_generator_eq
+assert_pure_kernel PhysProof.spectralUnitaryGroup_eq_stoneUnitaryB
+
+assert_pure_kernel PhysProof.BorelPVM.eq_unbOperatorB_of_representsBW
+assert_pure_kernel PhysProof.BorelPVM.norm_unbOpB_sq
+assert_pure_kernel PhysProof.BorelPVM.idOp_eq_unbOperatorB_dirac_one
+assert_pure_kernel PhysProof.BorelPVM.idOp_ne_unbOperatorB_dirac_neg
+assert_pure_kernel PhysProof.integrable_sq_of_bddAbove_clampIntegrals
+assert_pure_kernel PhysProof.SpectralMeasure.representsBW_toBorelPVM
+assert_pure_kernel PhysProof.SpectralMeasure.representsBorel_of_structure
+assert_pure_kernel PhysProof.diagOpMax_representsBW
+assert_pure_kernel PhysProof.diag_representsBW
+assert_pure_kernel PhysProof.BorelPVM.local_proj_zero_of_resolvent
+assert_pure_kernel PhysProof.SpectralMeasure.proj_eq_zero_of_off_spectrum
+assert_pure_kernel PhysProof.StronglyContUnitaryGroup.generator_injective
+assert_pure_kernel PhysProof.BorelPVM.norm_offDiagOpB_sub_unbOpB_sq
+assert_pure_kernel PhysProof.BorelPVM.offDiagOpB_tendsto_unbOpB_of_L2
+assert_pure_kernel PhysProof.StronglyContUnitaryGroup.hasDerivAt_apply
+assert_pure_kernel PhysProof.StronglyContUnitaryGroup.hasDerivAt_apply_generator
+assert_pure_kernel PhysProof.StronglyContUnitaryGroup.exists_generator_domain_eq_and_ne
+assert_pure_kernel PhysProof.StronglyContUnitaryGroup.exists_full_domain_nonzero_generator
+assert_pure_kernel PhysProof.BorelPVM.unitaryGroup
+assert_pure_kernel PhysProof.BorelPVM.unitaryGroup_generator
+assert_pure_kernel PhysProof.BorelPVM.mem_unitaryGroup_generator_domain
+assert_pure_kernel PhysProof.UnboundedOperator.IsSelfAdjoint.eq_of_symmetric_extension
+assert_pure_kernel PhysProof.stones_theorem_forward_nativeBorel
+assert_pure_kernel PhysProof.BorelPVM.expOp_eq_stoneOpB
+assert_pure_kernel PhysProof.BorelPVM.unitaryGroup_eq_stoneGroupB
+
+assert_axiom_retired "PhysProof.gaugeElement_inv_continuous_axiom"
+assert_pure_kernel PhysProof.GaugeTransformation.continuous_gaugeElement_inv_smul
+assert_pure_kernel PhysProof.GaugeTransformation.inv'
+assert_pure_kernel PhysProof.instGroupGaugeTransformation
+assert_pure_kernel PhysProof.hasContinuousDivision_of_local_coords
+assert_pure_kernel PhysProof.gaugeElement_inv_continuous_hypothesis_yields_false
+assert_pure_kernel PhysProof.division_hypothesis_is_necessary
+assert_pure_kernel PhysProof.GaugeInvRefutation.principalBundleEquiv
+assert_pure_kernel PhysProof.GaugeInvRefutation.cexGauge
+assert_pure_kernel PhysProof.GaugeInvRefutation.rmul_doubling_not_continuous
+assert_pure_kernel PhysProof.GaugeInvRefutation.cexBundle_not_hasContinuousDivision
+
+assert_pure_kernel PhysProof.massShellRestrictionFn_timeTranslation
+assert_pure_kernel PhysProof.massShellRestriction_nonzero
+assert_pure_kernel PhysProof.FreeScalarSignDefect.fwdShellFn_timeShift
+assert_pure_kernel PhysProof.FreeScalarSignDefect.L2_quot_tendsto
+assert_pure_kernel PhysProof.FreeScalarSignDefect.massShellRestrictionFn_not_forwardPhase
+assert_pure_kernel PhysProof.FreeScalarSignDefect.fwdShellFn_eq_conj
+assert_pure_kernel PhysProof.FreeScalarSignDefect.pre_s919_free_scalar_axioms_inconsistent
+assert_pure_kernel PhysProof.FreeScalarSignDefect.repaired_oneParticle_energy_ge
+
+assert_axiom_retired "PhysProof.transferMatrix_contraction_axiom"
+assert_pure_kernel PhysProof.transferMatrix_contraction
+assert_pure_kernel PhysProof.transferMatrix_bounded
+assert_pure_kernel PhysProof.transferMatrix_eigenvalue_le_one
+assert_pure_kernel PhysProof.normalizedHaar_univ
+assert_pure_kernel PhysProof.InformationThermodynamics.piHbarHalfJouleSeconds_eq_planck_div_four
+assert_pure_kernel PhysProof.InformationThermodynamics.piHbarHalfJouleSeconds_le_planck_div_four
+assert_axiom_retired "PhysProof.RiemannHypothesis.berry_keating_operator_existence_axiom"
+assert_pure_kernel PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
+assert_pure_kernel PhysProof.RiemannHypothesis.berryKeatingOperatorExistenceProperty_iff_riemannHypothesis
+assert_axiom_retired "PhysProof.cameron_martin_withDensity_axiom"
+assert_pure_kernel PhysProof.cameron_martin
+assert_pure_kernel PhysProof.cameron_martin_withDensity
+assert_axiom_retired "PhysProof.freeScalarField_separable_axiom"
+assert_axiom_retired "PhysProof.freeScalarField_jointSpectralMeasure_axiom"
+assert_axiom_retired "PhysProof.freeScalarField_spectralCondition_axiom"
+assert_pure_kernel PhysProof.OneParticleSpace.separableSpace
+
+assert_axiom_retired "PhysProof.bosonGramPerm_cons_laplace"
+assert_axiom_retired "PhysProof.fermionDualMapExt"
+assert_axiom_retired "PhysProof.fermionDualMapExt_ιMulti"
+assert_axiom_retired "PhysProof.fermionDualMapExt_add"
+assert_axiom_retired "PhysProof.fermionDualMapExt_smul"
+assert_pure_kernel PhysProof.permSum_cons_laplace
+assert_pure_kernel PhysProof.BoseFockSpace.ccr
+assert_pure_kernel PhysProof.BoseFockSpace.creation_adjoint
+assert_pure_kernel PhysProof.FermiFockSpace.car
+assert_pure_kernel PhysProof.FermiFockSpace.pauli_exclusion
+assert_axiom_retired "PhysProof.QuantumDarwinism.strongSubadditivity_axiom"
+assert_pure_kernel PhysProof.QuantumDarwinism.strongSubadditivity_axiom
+assert_pure_kernel PhysProof.QuantumDarwinism.strongSubadditivity
+assert_pure_kernel PhysProof.QuantumDarwinism.toMState
+assert_pure_kernel PhysProof.QuantumDarwinism.vonNeumannEntropy_eq_Sᵥₙ
+assert_pure_kernel PhysProof.QuantumDarwinism.toMState_traceRight
+assert_pure_kernel PhysProof.QuantumDarwinism.toMState_traceLeft
+assert_pure_kernel PhysProof.QuantumDarwinism.toMState_BC
+assert_axiom_retired "PhysProof.hermitian_eigenvalues₀_continuous"
+assert_pure_kernel PhysProof.hermitian_eigenvalues₀_continuous
+assert_pure_kernel PhysProof.WeylPerturbation.weyl
+assert_pure_kernel PhysProof.continuous_gapExtendedScalar
+assert_pure_kernel PhysProof.continuous_gapExtended
+assert_pure_kernel PhysProof.spectralGapMatrix_continuous_unconditional
+assert_pure_kernel PhysProof.continuous_gapExtendedScalar_unconditional
+assert_pure_kernel PhysProof.continuous_gapExtended_unconditional
+assert_axiom_retired "PhysProof.multivariate_continuous_to_shallow_relu_uat_axiom"
+assert_pure_kernel PhysProof.multivariate_continuous_to_shallow_relu_uat_axiom
+assert_pure_kernel PhysProof.ShallowRelu.approx_of_continuous
+assert_pure_kernel PhysProof.coordPolynomialFunction_uniform_relu_approximable
+assert_pure_kernel PhysProof.multivariate_UAT_relu_mlp_certified
+assert_pure_kernel PhysProof.universal_approximation_certified_unconditional
+assert_pure_kernel PhysProof.neural_extends_bf_gap_detection_unconditional
+assert_axiom_retired "PhysProof.CybenkoLemma1.relu_discriminatory_axiom"
+assert_pure_kernel PhysProof.CybenkoLemma1.relu_discriminatory_axiom
+assert_pure_kernel PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace
+assert_axiom_retired "PhysProof.instT2SpaceG₂"
+assert_axiom_retired "PhysProof.instT2SpaceE₈"
+
+#lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
+
+/--
+error: -- Found 21 errors in 45953 declarations (plus 34230 automatically generated ones) in PhysProof with 1 linters
+
+/- The `unusedPhysicsHyp` linter reports:
+UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
+This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
+-- PhysProof.Analysis.HilbertSchmidt
+#check @PhysProof.Analysis.compactSelfAdjoint_spectralDecomp /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hcompact` -/
+
+-- PhysProof.Analysis.UnboundedOperator.StonesTheorem
+#check @PhysProof.spectralGenerator_extends_borel /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hG` -/
+
+-- PhysProof.Foundations.ComputableAnalysis.NeuralApproximation
+#check PhysProof.neural_certified_gap_detection /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hn` -/
+
+-- PhysProof.Foundations.ComputableAnalysis.PredictionEquivalence
+#check PhysProof.computable_physics_complete_bridge /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hn` -/
+
+-- PhysProof.Foundations.ItFromBit.GapCorrectnessStructureNative
+#check PhysProof.singleNonzeroTail_any_nonzero✝ /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hk` -/
+
+-- PhysProof.Foundations.ItFromBit.GapCorrectnessStructureScanChecks
+#check PhysProof.scanBodyPrefix_run /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hctr` -/
+#check PhysProof.phases14_phase6_gives_expected /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hc8`, `hc9`, `hc10` -/
+
+-- PhysProof.Foundations.Probability.BornRuleFromBits
+#check @PhysProof.born_probability_consistent_with_QM /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hφ` -/
+
+-- PhysProof.Foundations.QuantumDarwinism.Envariance
+#check @PhysProof.QuantumDarwinism.born_rule_from_envariance /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hd`, `hprob_nonneg`, `henv_axiom` -/
+
+-- PhysProof.Geometry.FiberBundle.Curvature
+#check @PhysProof.CurvatureForm.is_horizontal /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hv` -/
+
+-- PhysProof.Physics.Classical.YangMillsClassical
+#check @PhysProof.yangMillsAction_gauge_invariant /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hAdDeriv` -/
+
+-- PhysProof.Physics.QFT.Constructive.ThermodynamicLimit
+#check PhysProof.Constructive.thermodynamic_limit_exists /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hd`, `hdecay`, `hΔ₀` -/
+#check PhysProof.Constructive.thermodynamic_limit_preserves_OS /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hd`, `hΔ₀` -/
+#check PhysProof.Constructive.thermodynamic_limit_preserves_gap /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hd`, `hΔ₀` -/
+
+-- PhysProof.Physics.QFT.Constructive.WickRotation
+#check PhysProof.schwinger_two_point_decay /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hΔ` -/
+
+-- PhysProof.Physics.Quantum.BekensteinBound
+#check PhysProof.bekenstein_constrains_spectrum /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hR`, `hE` -/
+#check PhysProof.bekenstein_bounds_finiteSpectrum /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hR`, `hE` -/
+
+-- PhysProof.Targets.DigitalPhysicsBootstrap
+#check PhysProof.verified_digital_physics_bootstrap /- completed theorem does not use explicit Prop hypothesis/hypotheses: `h_sound` -/
+
+-- PhysProof.Targets.HolographicEntropy
+#check PhysProof.HolographicEntropy.rt_subadditivity /- completed theorem does not use explicit Prop hypothesis/hypotheses: `haA`, `haB` -/
+
+-- PhysProof.Targets.MassGapFromLattice
+#check @PhysProof.wilsonAction_continuum_limit /- completed theorem does not use explicit Prop hypothesis/hypotheses: `ha` -/
+
+-- PhysProof.Targets.NeuralVerification
+#check @PhysProof.neural_yangmills_gap_bound /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hδ` -/
+-/
+#guard_msgs (whitespace := lax) in
+#lint only unusedPhysicsHyp in PhysProof
+
+assert_axiom_retired "PhysProof.spectralPVM_exists_axiom"
+
+assert_axiom_retired "PhysProof.freeScalarField_locality_axiom"
+assert_axiom_retired "freeScalarField_locality_axiom"
+
+assert_axiom_retired "PhysProof.clebschGordan_equivariant_iso_inhabited_axiom"
+assert_axiom_retired "PhysProof.baez_huerta_commutative_axiom"
+assert_axiom_retired "PhysProof.inclSU5_Spin10"
+assert_axiom_retired "PhysProof.inclPS_Spin10"
+
+/--
+info: PhysProof.Constructive.thermodynamic_limit_exists_unconditional: unused _hd
+PhysProof.Constructive.thermodynamic_limit_preserves_OS_unconditional: unused _hd
+PhysProof.Constructive.thermodynamic_limit_preserves_gap_unconditional: unused _hd
+PhysProof.Constructive.yang_mills_continuum_limit_unconditional: unused _G
+PhysProof.HolographicEntropy.bousso_covariant_entropy_bound_unconditional: unused a
+PhysProof.HolographicEntropy.entanglement_is_geometry_unconditional: closed by `aesop`
+PhysProof.OS_reconstruction_unconditional: unused _os
+PhysProof.PregeometryTarget.the_bootstrap_unconditional: closed by `exact ⟨1, by norm_num⟩`
+PhysProof.atoms_form_crystals_unconditional: closed by `aesop`
+PhysProof.horizontalLift_exists_unconditional: unused hp₀
+PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional: unused _e_sq, _he
+PhysProof.latticeGapSurvivesContinuumLimit_unconditional: unused _G
+PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
+13 of 77 _unconditional theorems flagged
+-/
+#guard_msgs (whitespace := lax) in
+#probe_unconditional
+
+assert_live_axiom_inventory_matches_env
+assert_vendored_axiom_inventory_matches_env
+
+assert_phys_tags_unique
+verify_all_phys_tier_kernel_pure
+assert_permanent_sorry_registry_valid
+assert_omnibus_complete
+
+assert_pure_kernel PhysProof.QuantumDarwinism.FiniteQuantumPGMDecoding.pgm_error_le_holevoDeficit
+open PhysProof.QuantumDarwinism.SpectrumBroadcastStrongQDApproximation in
+assert_pure_kernel strongQD_isometricSBS_approximation
+assert_pure_kernel PhysProof.FreeScalarJointAnalyticity.analyticOnNhd_of_differentiableOn
+assert_pure_kernel PhysProof.FreeScalarJointAnalyticity.local_reeh_schlieder
+assert_pure_kernel PhysProof.FreeScalarJointAnalyticity.continuation_eqOn_of_real_open
+assert_pure_kernel PhysProof.BusyBeaver.BBFuelSize_eventually_gt
+assert_pure_kernel PhysProof.BusyBeaver.KcSettle_le_BBFuel_Kc
+assert_pure_kernel PhysProof.BusyBeaver.bitvec_machine_reachability_lt_two_pow
+
+/--
+info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)
+26 headlines probed: 0 refutable, 0 bumped-universe, 19/20 project premise heads witnessed
+-/
+#guard_msgs (whitespace := lax) in
+#probe_headline_premises

@@ -1,32 +1,7 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumHolevoSaturation
 
-/- @dashboard
-id: spectrum_broadcast_pointer_dephasing
-label: Actual pointer dephasing and SBS
-phase: 6
-difficulty: hard
-blocks:
-blockedBy: finite_quantum_holevo_saturation
-desc: Actual projective dephasing, zero-safe conditional states, and quantum entropy control.
-relevance: Separates pointer coherence from conditional correlation without changing opaque QD.
-ref: Projective dephasing and finite quantum relative entropy
-integrity: 100
-findings: 0
-contagion: 0
----
-# A fixed pointer basis
+/-! Actual pointer dephasing and SBS — Actual projective dephasing, zero-safe conditional states, and quantum entropy control. -/
 
-The channel below acts on an arbitrary finite density matrix. Its Born weights
-and conditional states are constructed, including zero-probability blocks.
-The chosen pointer basis is fixed; the entropy cost is not optimized discord.
-Nothing here asserts that dephasing preserves the original fragment mutual information.
--/
-
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder
 open HermitianMat
@@ -38,7 +13,6 @@ open FiniteQuantumHolevoSaturation SpectrumBroadcastDiagonalCriterion
 
 variable {ι d : Type*} [Fintype ι] [DecidableEq ι] [Fintype d] [DecidableEq d]
 
-/-- The coordinate projection onto a pointer label, retaining the whole environment. -/
 def pointerProjection (i : ι) : HermitianMat (ι × d) ℂ :=
   diagonal ℂ (fun z => if z.1 = i then 1 else 0)
 
@@ -80,7 +54,6 @@ def pointerPOVM : POVM ι (ι × d) where
     by_cases h : z.1 = i <;> simp [h]
   normalized := pointer_sum
 
-/-- A genuine CPTP map from the normalized coordinate Kraus operators. -/
 def pointerDephasingChannel : CPTPMap (ι × d) (ι × d) :=
   ludersChannel pointerPOVM (show ∀ j, IsStarProjection (pointerPOVM.mats j).mat from pointer_projective)
 
@@ -105,7 +78,6 @@ theorem pointerDephase_apply (ρ : MState (ι × d)) (s t : ι) (x y : d) :
     simp
   · simp [h]
 
-/-- The actual positive principal block before conditional normalization. -/
 def principalBlock (ρ : MState (ι × d)) (i : ι) : HermitianMat d ℂ :=
   ⟨ρ.m.submatrix (fun x => (i,x)) (fun x => (i,x)), ρ.Hermitian.submatrix _⟩
 
@@ -122,13 +94,11 @@ theorem principalBlock_trace (ρ : MState (ι × d)) (i : ι) :
   simp_rw [Fintype.sum_prod_type, pointer_left_apply]
   simp
 
-/-- A zero Born weight forces the entire positive block to vanish. -/
 theorem principalBlock_zero (ρ : MState (ι × d)) (i : ι) (hi : pointerPrior ρ i = 0) :
     principalBlock ρ i = 0 := by
   apply le_antisymm _ (principalBlock_nonneg ρ i)
   simpa [principalBlock_trace, hi] using le_trace_smul_one (principalBlock_nonneg ρ i)
 
-/-- The normalized conditional state, with the actual marginal as an inactive fallback. -/
 def pointerConditional (ρ : MState (ι × d)) (i : ι) : MState d :=
   if hi : pointerPrior ρ i ≠ 0 then
     { M := (pointerPrior ρ i : ℝ)⁻¹ • principalBlock ρ i
@@ -150,7 +120,6 @@ theorem conditional_weighted_apply (ρ : MState (ι × d)) (i : ι) (x y : d) :
   change ((pointerPrior ρ i : ℝ) • (pointerConditional ρ i).m) x y = ρ.m (i,x) (i,y) at h
   simpa only [Matrix.smul_apply, Complex.real_smul] using h
 
-/-- Full state reconstruction from the actual Born distribution, also at zero weights. -/
 theorem pointerDephase_eq_cq (ρ : MState (ι × d)) :
     pointerDephase ρ = cqState (pointerPrior ρ) (pointerConditional ρ) := by
   apply MState.ext_m
@@ -187,13 +156,11 @@ theorem pointerPrior_cq (p : ProbDistribution ι) (τ : ι → MState d) :
   change (pointerPrior (FiniteQuantumRecordNondisturbance.cqState p τ) i : ℝ) = (p i : ℝ)
   rw [← principalBlock_trace, principalBlock_cq, trace_smul, (τ i).tr, mul_one]
 
-/-- The inactive fallback can be replaced freely; its weighted matrix is actually zero. -/
 theorem inactive_fallback_irrelevant (ρ : MState (ι × d)) (i : ι)
     (hi : pointerPrior ρ i = 0) (σ : MState d) :
     (pointerPrior ρ i : ℝ) • σ.M = principalBlock ρ i := by
   simp [hi, principalBlock_zero ρ i hi]
 
-/-- The positive conjugate-sum description controls singular supports. -/
 theorem pointerDephase_conj (ρ : MState (ι × d)) :
     (pointerDephase ρ).M = ∑ i : ι, ρ.M.conj (pointerProjection (d := d) i).mat := by
   apply HermitianMat.ext
@@ -226,7 +193,6 @@ theorem pointer_commutes (ρ : MState (ι × d)) (i : ι) :
   · subst t; rfl
   · simp [hst]
 
-/-- Dephasing leaves pairing with every block-preserving operator unchanged. -/
 theorem inner_dephase_of_commute (ρ : MState (ι × d)) (B : HermitianMat (ι × d) ℂ)
     (hB : ∀ i : ι, Commute (pointerProjection (d := d) i).mat B.mat) :
     ⟪(pointerDephase ρ).M,B⟫ = ⟪ρ.M,B⟫ := by
@@ -259,7 +225,6 @@ theorem inner_cfc_dephase (ρ : MState (ι × d)) (f : ℝ → ℝ) :
   intro i
   exact (pointer_commutes ρ i).cfc_right f
 
-/-- Natural-log entropy cost in the chosen pointer basis; no optimization over bases. -/
 def dephasingGap (ρ : MState (ι × d)) : ℝ := Sᵥₙ (pointerDephase ρ) - Sᵥₙ ρ
 
 theorem dephasing_relative_inner (ρ : MState (ι × d)) :
@@ -292,8 +257,6 @@ theorem traceDistance_dephase_le (ρ : MState (ι × d)) :
   have hs := Real.sq_sqrt (dephasingGap_nonneg ρ)
   nlinarith [Real.sqrt_nonneg (dephasingGap ρ)]
 
-/-- Direct state trace-distance triangle inequality from an attaining Helstrom effect.
-    This does not use the upstream admitted generic matrix trace-norm theorem. -/
 theorem state_traceDistance_triangle (ρ σ τ : MState d) :
     TrDistance ρ τ ≤ TrDistance ρ σ + TrDistance σ τ := by
   let E := projLE 0 (ρ.M-τ.M)
@@ -317,8 +280,6 @@ theorem sbs_fixed_by_dephase (p : ProbDistribution ι) (ρ : MState (ι × (a ×
   rw [pointerDephase_apply, hblocks]
   split_ifs <;> rfl
 
-/-- Arbitrary states: no pointer coherence, exact local information saturation,
-    and zero full conditional correlation are jointly equivalent to fixed-pointer SBS. -/
 theorem arbitrary_state_sbs_iff (ρ : MState (ι × (a × b × c))) :
     FixedPointerSBS3 (pointerPrior ρ) ρ ↔
       dephasingGap ρ = 0 ∧ LocalInformationSaturation (pointerPrior ρ) (pointerConditional ρ) ∧
@@ -333,8 +294,6 @@ theorem arbitrary_state_sbs_iff (ρ : MState (ι × (a × b × c))) :
     have h := (quantum_sbs_iff_local_saturation _ _).mpr ⟨hlocal,hC⟩
     rwa [← pointerDephase_eq_cq, ← (dephasingGap_zero_iff ρ).mp hg] at h
 
-/-- Two actual, separately earned errors. Constants use natural logs and half trace norm;
-    the relative-entropy estimate has coefficient one, not the sharp Pinsker coefficient. -/
 theorem arbitrary_state_sbs_approximation (ρ : MState (ι × (a × b × c)))
     (h : LocalInformationSaturation (pointerPrior ρ) (pointerConditional ρ)) :
     FixedPointerSBS3 (pointerPrior ρ)
@@ -346,8 +305,6 @@ theorem arbitrary_state_sbs_approximation (ρ : MState (ι × (a × b × c)))
   rw [← pointerDephase_eq_cq] at herr
   exact ⟨href, (state_traceDistance_triangle ρ (pointerDephase ρ) _).trans
     (add_le_add (traceDistance_dephase_le ρ) herr)⟩
-
-/- Concrete controls keep pointer coherence separate from conditional correlation. -/
 
 def coherentPrior : ProbDistribution (Fin 2) :=
   ProbDistribution.coin ⟨9/25, by constructor <;> norm_num⟩
@@ -383,9 +340,7 @@ theorem coherentDensity_apply (s t : Fin 2) (x y : Fin 2 × Fin 2 × Fin 2) :
         (t=y.1 ∧ t=y.2.1 ∧ t=y.2.2)))]
     simp
 
-
 set_option maxHeartbeats 800000 in
--- The explicit sixteen-dimensional control has 256 matrix entries.
 theorem coherent_dephase : pointerDephase coherentDensity =
     FiniteQuantumRecordNondisturbance.cqState coherentPrior coherentRecords := by
   apply MState.ext_m
@@ -441,8 +396,6 @@ theorem coherent_dephase_sbs : FixedPointerSBS3 coherentPrior (pointerDephase co
       basisRecord_orthogonal i j hij⟩
   · exact (quantum_cq_product_blocks_iff _ _ _ _ _).mpr (fun _ _ => rfl)
 
-/-- Coherent, noncommuting input has zero conditional correlation after the actual
-    channel, but positive dephasing cost; its distance upper bound is strictly below one. -/
 theorem coherent_control :
     0 < dephasingGap coherentDensity ∧
     Real.sqrt (dephasingGap coherentDensity) < 1 ∧
@@ -495,7 +448,6 @@ theorem mixed_control :
   ⟨(dephasingGap_zero_iff _).mpr (pointerDephase_cq _ _).symm,
     three_mixed_sbs_control.1,FiniteQuantumPerfectRecords.blockRecord_mixed⟩
 
-/-- An inactive entangled, overlapping record remains unrestricted and its actual block is zero. -/
 theorem inactive_control :
     principalBlock (FiniteQuantumRecordNondisturbance.cqState
       (ProbDistribution.constant (0 : Fin 2)) inactiveQuantumBlocks) 1 = 0 ∧
@@ -506,9 +458,6 @@ theorem inactive_control :
   rw [pointerPrior_cq]
   norm_num [ProbDistribution.constant]
 
-#check pointerDephasingChannel
-#check pointerConditional
-#check pointerDephase_eq_cq
 assert_pure_kernel pointerProjection
 assert_pure_kernel pointer_left_apply
 assert_pure_kernel pointer_right_apply
@@ -566,16 +515,5 @@ assert_pure_kernel coherent_control
 assert_pure_kernel parity_control
 assert_pure_kernel mixed_control
 assert_pure_kernel inactive_control
-#print axioms pointerDephase_eq_cq
-#print axioms dephasing_umegaki
-#print axioms state_traceDistance_triangle
-#print axioms arbitrary_state_sbs_iff
-#print axioms arbitrary_state_sbs_approximation
-
-#print axioms coherent_control
-#print axioms coherent_commutator
-#print axioms parity_control
-#print axioms mixed_control
-#print axioms inactive_control
 
 end PhysProof.QuantumDarwinism.SpectrumBroadcastPointerDephasing

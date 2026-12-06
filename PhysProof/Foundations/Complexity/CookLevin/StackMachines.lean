@@ -4,7 +4,10 @@ Adapted from OpenAI math adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 Source: Machines/MachineEmbedding.lean. See unary-source-manifest.json and NOTICE.md.
 PhysProof changes: generic extraction, namespaces, local natBits encoding.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.MachinePrimitives
+
+/-! Cook–Levin Reduction: Stack Machines — Formalizes `loopAt`, `nextAt`, `copyTrace`, `copyInTime`. -/
 
 namespace PhysProof.CookLevin.Machines
 open Turing
@@ -129,7 +132,6 @@ def transferAtInTime (src dst : K) (distinct : src ≠ dst)
     program atLoop base ambient register
   steps_le_m := Nat.le_refl _
 
-
 end MachineTransfer
 namespace MachineCopy
 
@@ -197,8 +199,6 @@ private theorem update_fork_left_inline_MachineCopy (source left right : K) (lef
     · subst k; simp [forkTapes, Ne.symm leftRight]
     · simp [forkTapes, hl, hr]
 
-/-- A definitional update identity: `forkTapes` writes the right tape last,
-so replacing that final write gives the same tape function. No machine steps are asserted. -/
 private theorem update_fork_right_inline_MachineCopy (source left right : K)
     (base : K → List β) (input leftOutput rightOutput replacement : List β) :
     Function.update (forkTapes source left right base input leftOutput rightOutput)
@@ -371,7 +371,6 @@ def copyInTime (source destination scratch : K)
 
 end MachineCopy
 
-#check MachineCopy.copyInTime
 assert_pure_kernel MachineTransfer.transferAtInTime
 assert_pure_kernel MachineCopy.copyInTime
 end PhysProof.CookLevin.Machines

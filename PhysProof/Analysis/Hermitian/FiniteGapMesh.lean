@@ -1,29 +1,16 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Analysis.Hermitian.ComplexJacobiCount
 import PhysProof.Analysis.Hermitian.TensorDifference
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Tactic
 
-/-!
-# A finite mesh for the lowest Hermitian spectral gap
-
-The analytic layer of a finite spectral decision procedure: a rational mesh
-with explicit denominator contains a guarded Jacobi threshold between the two
-lowest eigenvalues whenever they differ. The polynomial argument excludes all
-bad leading-minor thresholds simultaneously. No root-finding oracle is used.
--/
+/-! A finite mesh for the lowest Hermitian spectral gap — The analytic layer of a finite spectral decision procedure: a rational mesh with explicit denominator contains a guarded. -/
 
 open Matrix Finset
 open scoped Polynomial
 
 namespace PhysProof.FiniteGapMesh
 
-/-- More consecutive mesh points than a polynomial's degree cannot all be roots.
-The strict width bound places every chosen point inside the specified interval. -/
 theorem exists_grid_point_avoiding_polynomial (p : ℂ[X]) (hp : p ≠ 0)
     (D q : ℕ) (hdegree : p.natDegree ≤ D) (hq : 0 < q)
     (a b : ℝ) (hwidth : (D + 2 : ℝ) < (q : ℝ) * (b - a)) :
@@ -62,16 +49,13 @@ theorem exists_grid_point_avoiding_polynomial (p : ℂ[X]) (hp : p ≠ 0)
     exact hn (m j) (hlow j) (hhigh j)
   · simpa using Nat.lt_succ_of_le hdegree
 
-/-- The product includes every leading block, including the harmless empty block. -/
 noncomputable def badPolynomial {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) : ℂ[X] :=
   ∏ k : Fin (n + 1), (ComplexJacobiCount.lead A k (by omega)).charpoly
 
-/-- All leading characteristic polynomials are monic, so their product is nonzero. -/
 theorem badPolynomial_monic {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) :
     (badPolynomial A).Monic := by
   exact Polynomial.monic_prod_of_monic _ _ (fun k _ => Matrix.charpoly_monic _)
 
-/-- A coarse degree bound avoids any division in the eventual mesh parameters. -/
 theorem badPolynomial_degree_le {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) :
     (badPolynomial A).natDegree ≤ n * (n + 1) := by
   calc
@@ -85,7 +69,6 @@ theorem badPolynomial_degree_le {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) :
       simpa using (show k.val ≤ n by omega)
     _ = n * (n + 1) := by simp [Nat.mul_comm]
 
-/-- Avoiding the product's roots makes every shifted leading determinant nonzero. -/
 theorem minors_ne_zero_of_badPolynomial_ne_zero {n : ℕ}
     {A : Matrix (Fin n) (Fin n) ℂ} (hA : A.IsHermitian) (t : ℝ)
     (ht : (badPolynomial A).eval (t : ℂ) ≠ 0) :
@@ -96,8 +79,6 @@ theorem minors_ne_zero_of_badPolynomial_ne_zero {n : ℕ}
   apply Finset.prod_eq_zero (Finset.mem_univ k)
   exact (ComplexJacobiCount.minor_eq_zero_iff_isRoot_charpoly hA t k).mp hk
 
-/-- For a descending list, a threshold strictly between its bottom two entries
-counts the lowest entry exactly once. -/
 theorem count_eq_one_of_between {n : ℕ} (hn : 2 ≤ n) (f : Fin n → ℝ)
     (hf : Antitone f) (t : ℝ)
     (hlo : f ⟨n - 1, by omega⟩ < t) (hnext : t < f ⟨n - 2, by omega⟩) :
@@ -118,7 +99,6 @@ theorem count_eq_one_of_between {n : ℕ} (hn : 2 ≤ n) (f : Fin n → ℝ)
       exact hlo
   rw [heq, card_singleton]
 
-/-- A count of one forces a strict gap at the bottom, including multiplicities. -/
 theorem bottom_gap_of_count_eq_one {n : ℕ} (hn : 2 ≤ n) (f : Fin n → ℝ)
     (hf : Antitone f) (t : ℝ)
     (hc : (univ.filter (fun i => f i < t)).card = 1) :
@@ -142,26 +122,18 @@ theorem bottom_gap_of_count_eq_one {n : ℕ} (hn : 2 ≤ n) (f : Fin n → ℝ)
     omega
   exact lt_of_lt_of_le hlo (not_lt.mp hnot)
 
-/-- Mesh denominator, expressed using natural arithmetic only. -/
 def meshDenominator (n B : ℕ) : ℕ :=
   (n * (n + 1) + 2) * (Hermitian.spectralDifferenceCoeffBound n B + 1)
 
-/-- Integer numerator radius for the bounded search. -/
 def meshRadius (n B : ℕ) : ℕ := meshDenominator n B * (n * B + 1)
 
-/-- A mesh point represented by an integer numerator and positive denominator. -/
 def meshPoint (n B k : ℕ) : ℚ :=
   ((k : ℤ) - (meshRadius n B : ℤ) : ℚ) / (meshDenominator n B : ℚ)
-
-#check meshDenominator
-#check meshRadius
-#check meshPoint
 
 theorem meshDenominator_pos (n B : ℕ) : 0 < meshDenominator n B := by
   unfold meshDenominator
   positivity
 
-/-- The ordered eigenvalues on the matrix's literal `Fin n` index. -/
 noncomputable def orderedEigenvalues {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
     (hA : A.IsHermitian) (i : Fin n) : ℝ :=
   hA.eigenvalues₀ ⟨i.val, by simp [i.isLt]⟩
@@ -181,7 +153,6 @@ theorem orderedEigenvalues_bound {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
     exact ⟨⟨i.val, by simp [i.isLt]⟩, by simp, rfl⟩
   simpa using Hermitian.charpoly_root_norm_le_card_mul hr hB
 
-/-- The integer mesh witness lies in an explicitly bounded natural-index search. -/
 theorem exists_bounded_grid_point (p : ℂ[X]) (hp : p ≠ 0)
     (D q R : ℕ) (hdegree : p.natDegree ≤ D) (hq : 0 < q)
     (a b : ℝ) (ha : -(R : ℝ) ≤ a) (hb : b ≤ R)
@@ -216,7 +187,6 @@ theorem exists_bounded_grid_point (p : ℂ[X]) (hp : p ≠ 0)
   · simpa only [hkre] using hmhi
   · simpa only [hkre] using hmp
 
-/-- The Jacobi count agrees with the literal-dimension ordered sequence. -/
 theorem count_eq_card_ordered_lt {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
     (hA : A.IsHermitian) (t : ℝ)
     (hminors : ∀ j : Fin (n + 1), j.val ≠ 0 → ComplexJacobiCount.minor A t j ≠ 0) :
@@ -230,13 +200,11 @@ theorem count_eq_card_ordered_lt {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ}
   convert h using 1
   rfl
 
-/-- Coercing a mesh point exposes its integer numerator and positive denominator. -/
 @[simp] theorem meshPoint_cast (n B k : ℕ) :
     (meshPoint n B k : ℝ) =
       ((k : ℝ) - (meshRadius n B : ℝ)) / (meshDenominator n B : ℝ) := by
   simp [meshPoint]
 
-/-- An actual gap contains a guarded mesh point with Jacobi count exactly one. -/
 theorem exists_good_mesh_of_bottom_gap {n : ℕ} (hn : 2 ≤ n)
     (A : Matrix (Fin n) (Fin n) GaussianInt)
     (hA : (A.map GaussianInt.toComplex).IsHermitian) (B : ℕ)
@@ -293,10 +261,6 @@ theorem exists_good_mesh_of_bottom_gap {n : ℕ} (hn : 2 ≤ n)
   exact count_eq_one_of_between hn (orderedEigenvalues hA)
     (orderedEigenvalues_antitone hA) _ hlo hhi
 
-/-- Exact finite-mesh characterization of a simple lowest eigenvalue.
-The dimension guard is essential because the original finite-volume gap is zero
-in dimension less than two. No condition on input interaction Hermiticity replaces
-Hermiticity of the assembled matrix here. -/
 theorem bottom_gap_iff_exists_good_mesh {n : ℕ} (hn : 2 ≤ n)
     (A : Matrix (Fin n) (Fin n) GaussianInt)
     (hA : (A.map GaussianInt.toComplex).IsHermitian) (B : ℕ)
@@ -316,7 +280,6 @@ theorem bottom_gap_iff_exists_good_mesh {n : ℕ} (hn : 2 ≤ n)
     exact bottom_gap_of_count_eq_one hn (orderedEigenvalues hA)
       (orderedEigenvalues_antitone hA) _ hc
 
-/-- A concrete Gaussian-integer Hermitian matrix with genuinely imaginary coupling. -/
 def gaussianCoupling : Matrix (Fin 2) (Fin 2) GaussianInt :=
   !![0, ⟨0, 1⟩; ⟨0, -1⟩, 0]
 
@@ -332,11 +295,9 @@ theorem gaussianCoupling_isHermitian :
   rw [gaussianCoupling_map]
   exact ComplexJacobiCount.imaginaryCoupling_isHermitian
 
-/-- The explicit finite search contains the familiar threshold one-half. -/
 theorem explicit_mesh_point_control : meshPoint 2 1 183736 = 1 / 2 := by
   norm_num [meshPoint, meshRadius, meshDenominator, Hermitian.spectralDifferenceCoeffBound]
 
-/-- Completeness is instantiated on an actual Gaussian matrix with a simple ground state. -/
 theorem gaussianCoupling_good_mesh_control :
     ∃ k : ℕ, k < 2 * meshRadius 2 1 + 1 ∧
       (∀ j : Fin 3, j.val ≠ 0 →
@@ -363,7 +324,6 @@ theorem gaussianCoupling_good_mesh_control :
     ComplexJacobiCount.imaginaryCoupling_minor_values]
   norm_num
 
-/-- The zero matrix never passes a guarded count-one test: multiplicity is retained. -/
 theorem zero_matrix_no_good_threshold (t : ℝ)
     (hg : ∀ j : Fin 3, j.val ≠ 0 →
       ComplexJacobiCount.minor (0 : Matrix (Fin 2) (Fin 2) ℂ) t j ≠ 0) :
@@ -374,8 +334,6 @@ theorem zero_matrix_no_good_threshold (t : ℝ)
   rw [ComplexJacobiCount.count_eq_card_eigenvalues_lt hA t hg]
   by_cases ht : 0 < t <;> simp [he, ht]
 
-/-- In dimension one a threshold can count one even though no second eigenvalue
-exists. This is why the main characterization carries `2 ≤ n`. -/
 theorem dimension_one_count_control :
     (univ.filter (fun _ : Fin 1 => (0 : ℝ) < 1)).card = 1 := by simp
 

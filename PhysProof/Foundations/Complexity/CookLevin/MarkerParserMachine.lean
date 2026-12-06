@@ -2,10 +2,8 @@ import PhysProof.Foundations.Complexity.CookLevin.MarkerEnvelope
 import PhysProof.Foundations.Complexity.CookLevin.BitTransfer
 import PhysProof.Foundations.Complexity.FiniteComposition
 
-/-! A total right-reading marker parser. It reverses the raw word, decodes b0
-pairs until 11, and frames the remaining question with the decoded envelope.
-Malformed inputs return false; successful outputs are true followed by pairBits.
-All non-output tapes and registers are cleared, including on rejection. -/
+/-! A total right-reading marker parser. -/
+
 namespace PhysProof.CookLevin.Machines.MarkerParserMachine
 open Turing
 open Complexity.Binary (Trace)
@@ -62,7 +60,6 @@ def machine : Machine where
   initial := (none, none)
   code := code
 
--- Expose bundled configuration types to Lean 4.36 tactic matching.
 attribute [local implicit_reducible] machine cfg
 
 theorem initialCfg_eq (bits : List Bool) :
@@ -306,7 +303,6 @@ example : ∃ steps, steps ≤ 20 ∧ Trace machine.step steps
     (machine.initialCfg [true, true, false]) (machine.finalCfg [false]) := by
   simpa [unpack, readReverse, outputBits] using allTrace [true, true, false]
 
-#check computable
 assert_pure_kernel allTrace
 assert_pure_kernel computable
 end PhysProof.CookLevin.Machines.MarkerParserMachine

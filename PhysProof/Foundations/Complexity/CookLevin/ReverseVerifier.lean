@@ -1,16 +1,8 @@
 import PhysProof.Foundations.Complexity.CookLevin.WordSelectors
 import PhysProof.Foundations.Complexity.CookLevin.VerifierAssembly
 
-/-!
-# The reverse encoding bridge, with an actual verifier machine
+/-! The reverse encoding bridge, with an actual verifier machine — Bounded source certificates are padded, escaped and preceded by 11. -/
 
-Bounded source certificates are padded, escaped and preceded by 11. A total
-linear-time parser recovers the question and envelope from the right. The
-verifier checks the envelope's exact length, successful certificate decoding,
-and the original framed verification. The exact-length convention forces the
-recovered question to be the real input, even for adversarial witnesses.
-Both NP definitions remain unchanged. This does not construct a CNF reduction.
--/
 namespace PhysProof.CookLevin.ReverseVerifier
 open Turing
 open Complexity.FiniteComposition
@@ -67,8 +59,6 @@ theorem verify_iff (p : Polynomial ℕ) (V : (List Bool × List Bool) → Bool)
     | some c =>
       simp [verify, envelopeCheck, decoded, hu, hd]
 
-/-- The source verifier's bounded witnesses yield exact witnesses of length 4p+4.
-All parsing, copying, checks and verification are performed by constructed TM2s. -/
 theorem framed_inNP_to_original (L : Complexity.DecisionProblem)
     (hL : CookLevin.InNP (fun x => L x = true)) : Complexity.InNP L := by
   obtain ⟨V, hV⟩ := hL
@@ -91,8 +81,6 @@ theorem framed_inNP_to_original (L : Complexity.DecisionProblem)
     subst y
     exact ⟨c, CertificatePadding.decoded_length_le _ _ _ he hd, ha⟩
 
-/-- Equivalence of the unchanged original exact-concatenation and source
-bounded-framing definitions of NP. Neither direction assumes a reduction. -/
 theorem inNP_iff_framed (L : Complexity.DecisionProblem) :
     Complexity.InNP L ↔ CookLevin.InNP (fun x => L x = true) :=
   ⟨VerifierAssembly.original_inNP_to_framed L, framed_inNP_to_original L⟩
@@ -102,16 +90,13 @@ example : verify (Polynomial.C 0) (fun _ => true) [] = false := rfl
 example : verify (Polynomial.C 0) (fun _ => true) (pack [true, true] [false]) = true := by
   simp [verify, unpack_pack, envelopeCheck, CertificatePadding.decode, unpairBits, readHeader]
 
-/-- Even an always-accepting source verifier cannot bypass the size gate. -/
 example : verify (Polynomial.C 0) (fun _ => true) (pack [] [true, false, false]) = false := by
   simp [verify, unpack_pack, envelopeCheck]
-/-- Correct size is insufficient when the envelope itself is malformed. -/
 example : verify (Polynomial.C 1) (fun _ => true) (pack [] [true, true, true]) = false := by
   simp [verify, unpack_pack, envelopeCheck, CertificatePadding.decode, unpairBits, readHeader]
 example : verify (Polynomial.C 0) (fun _ => false) (pack [] [false]) = false := by
   simp [verify, unpack_pack, envelopeCheck]
 
-#check inNP_iff_framed
 assert_pure_kernel computation
 assert_pure_kernel verify_iff
 assert_pure_kernel framed_inNP_to_original

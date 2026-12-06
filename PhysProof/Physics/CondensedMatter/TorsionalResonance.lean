@@ -1,45 +1,9 @@
-/- @dashboard
-id: torsional_resonance
-label: Force gradient to torsional resonance
-domain: condensed_matter
-phase: 10
-difficulty: medium
-blocks: casimir_resonance_bridge
-blockedBy:
-desc: Derives effective stiffness from signed force and displacement, then harmonic frequency and a controlled linear approximation.
-relevance: A torsional frequency measures a local force gradient; absolute force and material predictions need separate calibration.
-ref: Decca et al. (2003), equation 2
-url: https://arxiv.org/abs/quant-ph/0306136
--/
-
-/- PLAIN
-An oscillator responds to how the force changes when it moves. A constant
-force shifts its balance point but does not change its small-motion frequency.
-We compute that frequency from the torque and quantify the error in replacing
-the square root by a straight line.
-confidence: 94
-breaks: This is a balanced, undamped linear model; finite-amplitude force curvature, damping, material response and apparatus calibration are separate.
--/
-
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Tactic
 import PhysProof.Util.AssertPureKernel
 
-/-!
-Signed force F acts along increasing separation, so attractive F is negative.
-Positive angle reduces separation as z-b*x; its generalized torque is -b*F.
-The constant torque at equilibrium is balanced independently. Differentiating
-that actual force composition gives tangent stiffness k-b^2*F'(z).
+/-! Force gradient to torsional resonance — Signed force F acts along increasing separation, so attractive F is negative. -/
 
-The harmonic law below is exact for affine force and for the tangent linear
-model, not for arbitrary finite-amplitude nonlinear motion. Decca et al.,
-arXiv quant-ph/0306136v2, Eq.2 uses the first-order frequency relation with
-high-Q and small-amplitude assumptions. Their force is sphere-plane; the
-force-gradient-to-pressure/PFA step is not asserted here. No empirical number
-or uncertainty is introduced, and the QFT force law is not derived.
--/
-
-set_option autoImplicit false
 set_option linter.style.longLine false
 noncomputable section
 namespace PhysProof.TorsionalResonance
@@ -70,7 +34,6 @@ theorem affine_torque (k b z F0 g x : ℝ) :
   unfold torque affineForce stiffness
   ring
 
-/-- Explicit inertial ODE, with velocity a separate differentiable state variable. -/
 def OscillatorAt (I K : ℝ) (x v : ℝ → ℝ) (t : ℝ) : Prop :=
   HasDerivAt x (v t) t ∧ HasDerivAt v (-(K/I)*x t) t
 
@@ -91,13 +54,11 @@ def frequency (I K : ℝ) : ℝ := Real.sqrt (K/I)
 theorem frequency_sq (I K : ℝ) (hI : 0 < I) (hK : 0 ≤ K) :
     (frequency I K)^2 = K/I := Real.sq_sqrt (div_nonneg hK (le_of_lt hI))
 
-/-- Actual sinusoidal solutions inhabit the positive-stiffness linear model. -/
 theorem harmonic_solution (I K A t : ℝ) (hI : 0 < I) (hK : 0 ≤ K) :
     OscillatorAt I K (mode A (frequency I K)) (modeVelocity A (frequency I K)) t := by
   refine ⟨mode_derivative _ _ _, ?_⟩
   simpa only [frequency_sq I K hI hK] using mode_velocity_derivative A (frequency I K) t
 
-/-- The equation determines a nonzero harmonic mode's frequency, not just its definition. -/
 theorem harmonic_frequency_forced (I K A w : ℝ) (hA : A ≠ 0)
     (h : OscillatorAt I K (mode A w) (modeVelocity A w) 0) : w^2 = K/I := by
   have he := (mode_velocity_derivative A w 0).unique h.2
@@ -114,7 +75,6 @@ theorem no_oscillation_nonpositive (I K A w : ℝ) (hI : 0 < I) (hK : K ≤ 0)
 
 def perturbation (k b g : ℝ) : ℝ := b^2*g/k
 
-/-- The exact dimensionless frequency ratio of the stable tangent oscillator. -/
 theorem frequency_ratio (I k b g : ℝ) (hI : 0 < I) (hk : 0 < k)
     (hK : 0 ≤ stiffness k b g) :
     frequency I (stiffness k b g) / frequency I k = Real.sqrt (1-perturbation k b g) := by
@@ -138,7 +98,6 @@ theorem frequency_ratio (I k b g : ℝ) (hI : 0 < I) (hk : 0 < k)
     div_nonneg (Real.sqrt_nonneg _) (le_of_lt h0)
   exact (sq_eq_sq₀ ha (Real.sqrt_nonneg _)).mp (he.trans hs.symm)
 
-/-- Exact signed remainder, making the first-order approximation auditable. -/
 theorem sqrt_remainder_identity (x : ℝ) (hx : x ≤ 1) :
     1-x/2-Real.sqrt (1-x) = x^2/(2*(1+Real.sqrt (1-x))^2) := by
   have hs := Real.sq_sqrt (show 0 ≤ 1-x by linarith)
@@ -147,7 +106,6 @@ theorem sqrt_remainder_identity (x : ℝ) (hx : x ≤ 1) :
   field_simp
   nlinarith [sq_nonneg (Real.sqrt (1-x)-1)]
 
-/-- Uniform error bounds on a stable softening perturbation; zero is included. -/
 theorem sqrt_remainder_bounds (x : ℝ) (hx : 0 ≤ x) (hx1 : x ≤ 1) :
     x^2/8 ≤ 1-x/2-Real.sqrt (1-x) ∧
       1-x/2-Real.sqrt (1-x) ≤ x^2/2 := by
@@ -171,12 +129,10 @@ theorem gradient_recovered (I k b g : ℝ) (hI : 0 < I) (hb : b ≠ 0)
   field_simp
   <;> ring
 
-/-- A constant signed force is canceled by equilibrium balance and produces no shift. -/
 theorem constant_force_control (k b z F0 x : ℝ) :
     torque k b z (fun _ => F0) x = -k*x ∧ stiffness k b 0 = k := by
   simp [torque, stiffness]
 
-/-- Different absolute forces have exactly the same torque increments and dynamics. -/
 theorem force_offset_unidentifiable (k b z F0 C g x : ℝ) :
     torque k b z (affineForce (F0+C) g) x = torque k b z (affineForce F0 g) x := by
   rw [affine_torque, affine_torque]
@@ -195,9 +151,6 @@ theorem populated_stable_control :
   convert harmonic_solution 1 (stiffness 4 1 3) 1 t (by norm_num) (by norm_num [stiffness]) using 1 <;> rw [hf]
 
 example : mode 1 1 0 = 1 := by simp [mode]
-#check torque_derivative
-#check harmonic_frequency_forced
-#check sqrt_remainder_bounds
 assert_pure_kernel torque_derivative
 assert_pure_kernel affine_torque
 assert_pure_kernel harmonic_solution

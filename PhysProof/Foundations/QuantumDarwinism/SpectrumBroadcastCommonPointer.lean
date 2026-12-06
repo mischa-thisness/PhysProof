@@ -1,29 +1,7 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumProjectiveDiscord
 
-/- @dashboard
-id: spectrum_broadcast_common_pointer
-label: Actual common pointer criterion
-phase: 6
-difficulty: hard
-blocks:
-blockedBy: finite_quantum_projective_discord
-desc: One attained eigenbasis-constrained minimum tests simultaneous local records.
-relevance: Earns a basis-existential SBS criterion on actual quantum states.
-integrity: 100
-findings: 0
-contagion: 0
----
-One system basis is shared by all fragments. Admissible bases diagonalize the
-actual system marginal; degeneracies and singular states are included. This
-constrained quantity is not independently optimized discord, environment-side
-measurement, or arbitrary-POVM discord. Original opaque QD interfaces are unchanged.
--/
+/-! Actual common pointer criterion — One attained eigenbasis-constrained minimum tests simultaneous local records. -/
 
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder Kronecker
 
@@ -38,7 +16,6 @@ variable {ι a b c : Type*} [Fintype ι] [DecidableEq ι]
   [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
   [Fintype c] [DecidableEq c]
 
-/-- Exactly the bases in which the actual system marginal is diagonal. -/
 def AdmissiblePointer (ρ : MState (ι × a)) (U : Matrix.unitaryGroup ι ℂ) : Prop :=
   (pointerDephase (rotated ρ U)).traceRight = (rotated ρ U).traceRight
 
@@ -82,7 +59,6 @@ theorem admissible_compact (ρ : MState (ι × a)) :
     isCompact_iff_compactSpace.mp unitary_carrier_compact
   exact (admissible_closed ρ).isCompact
 
-/-- Actual partial trace commutes with changing only the system basis. -/
 theorem first_reduction_rotated (ρ : MState (ι × (a × b)))
     (U : Matrix.unitaryGroup ι ℂ) :
     (rotated ρ U).assoc'.traceRight = rotated ρ.assoc'.traceRight U := by
@@ -146,7 +122,6 @@ theorem original_saturation_rotated (ρ : MState (ι × (a × b × c)))
     rotated_traceRight]
   simp [Sᵥₙ]
 
-/-- Losses of the three actual reductions, evaluated in the same system basis. -/
 def localLossSum (ρ : MState (ι × (a × b × c)))
     (U : Matrix.unitaryGroup ι ℂ) : ℝ :=
   projectiveLoss (firstFragment ρ) U + projectiveLoss (secondFragment ρ) U +
@@ -170,7 +145,6 @@ theorem exists_common_minimum (ρ : MState (ι × (a × b × c))) :
     (admissible_nonempty ρ) (localLossSum_continuous ρ).continuousOn
   exact ⟨U,hU,fun V hV => hmin hV⟩
 
-/-- The genuine constrained infimum, not three separately optimized discords. -/
 def commonPointerLoss (ρ : MState (ι × (a × b × c))) : ℝ :=
   sInf (localLossSum ρ '' {U | AdmissiblePointer ρ U})
 
@@ -192,7 +166,6 @@ theorem common_loss_le (ρ : MState (ι × (a × b × c)))
     commonPointerLoss ρ ≤ localLossSum ρ U :=
   csInf_le ⟨0,by rintro _ ⟨V,_,rfl⟩; exact localLossSum_nonneg ρ V⟩ ⟨U,hU,rfl⟩
 
-/-- Actual local pointer marginals inherit stationarity from the joint state. -/
 theorem fragment_stationary (ρ : MState (ι × (a × b × c)))
     (h : (pointerDephase ρ).traceRight = ρ.traceRight) :
     (pointerDephase (firstFragment ρ)).traceRight = (firstFragment ρ).traceRight ∧
@@ -234,7 +207,6 @@ theorem local_loss_zero_iff (ρ : MState (ι × (a × b × c)))
       (zero_loss_iff_of_stationary_pointer _ hs.2.2).mpr h.2.2.symm]
     ring
 
-/-- Zero attained common loss means simultaneous classical local reductions in one basis. -/
 theorem common_loss_zero_iff (ρ : MState (ι × (a × b × c))) :
     commonPointerLoss ρ = 0 ↔ ∃ U, LocalPointerFixed (rotated ρ U) := by
   constructor
@@ -258,7 +230,6 @@ theorem sbs_local_fixed (ρ : MState (ι × (a × b × c)))
   rw [he] at hf
   exact ⟨hf.1.symm,hf.2.2.1.symm,hf.2.2.2.symm⟩
 
-/-- Basis-existential actual SBS, with the original-state correlation and one shared basis. -/
 theorem exists_basis_sbs_iff (ρ : MState (ι × (a × b × c)))
     (hs : OriginalLocalSaturation ρ) :
     (∃ U, FixedPointerSBS3 (pointerPrior (rotated ρ U)) (rotated ρ U)) ↔
@@ -276,7 +247,6 @@ theorem exists_basis_sbs_iff (ρ : MState (ι × (a × b × c)))
       ((original_saturation_rotated ρ U).mpr hs)).mpr ?_⟩
     simpa only [conditionalTotalCorrelation_rotated] using hc
 
-/-- GHZ coherence obstructs SBS in every system basis, despite perfect local records. -/
 theorem ghz_every_basis_obstruction :
     commonPointerLoss coherentDensity = 0 ∧ OriginalLocalSaturation coherentDensity ∧
     conditionalTotalCorrelation coherentDensity = Hₛ coherentPrior ∧
@@ -289,7 +259,6 @@ theorem ghz_every_basis_obstruction :
   exact hpos.ne' ((exists_basis_sbs_iff _ hs).mp h).2
 
 open SpectrumBroadcastIndependenceBoundary in
-/-- Parity is a distinct all-bases obstruction from full conditional correlation. -/
 theorem parity_every_basis_obstruction :
     commonPointerLoss (cqState fairWeights conditionalState) = 0 ∧
     OriginalLocalSaturation (cqState fairWeights conditionalState) ∧
@@ -302,7 +271,6 @@ theorem parity_every_basis_obstruction :
   intro h
   exact hpos.ne' ((exists_basis_sbs_iff _ hs).mp h).2
 
-/-- Three genuinely mixed, positive-prior records meet the common-basis criterion. -/
 theorem mixed_common_pointer_control :
     commonPointerLoss (cqState (ProbDistribution.uniform : ProbDistribution (Fin 3))
       mixedTriple) = 0 ∧
@@ -318,7 +286,6 @@ theorem mixed_common_pointer_control :
   have hl := common_loss_zero_of_local_fixed _ hf
   exact ⟨hl,hs,hc,(exists_basis_sbs_iff _ hs).mpr ⟨hl,hc⟩,hm⟩
 
-/-- Zero-prior conditional blocks remain unrestricted, including entanglement and overlap. -/
 theorem inactive_common_pointer_control :
     commonPointerLoss (cqState (ProbDistribution.constant (0 : Fin 2)) inactiveQuantumBlocks) = 0 ∧
     (∃ U, FixedPointerSBS3
@@ -332,13 +299,11 @@ theorem inactive_common_pointer_control :
   have hl := common_loss_zero_of_local_fixed _ hf
   exact ⟨hl,(exists_basis_sbs_iff _ hs).mpr ⟨hl,hc⟩,hblock,hent,hoverlap⟩
 
-/-- Product states have zero loss in every basis, even if that basis is not admissible. -/
 theorem projectiveLoss_product (κ : MState ι) (τ : MState a)
     (U : Matrix.unitaryGroup ι ℂ) : projectiveLoss (κ.prod τ) U = 0 := by
   have hi : qMutualInfo (κ.prod τ) = 0 := (mutualInfo_zero_iff_product _).mpr (by simp)
   simp only [projectiveLoss,(product_control κ τ).1 U,hi,sub_self]
 
-/-- A coordinate-basis obstruction can disappear in an admissible optimizing basis. -/
 theorem coherent_product_basis_control :
     commonPointerLoss coherentProductTriple = 0 ∧
     conditionalTotalCorrelation coherentProductTriple = 0 ∧
@@ -362,7 +327,6 @@ theorem lastTwo_assoc_product (κ : MState (ι × a)) (τ : MState (b × c)) :
     (∑ z, κ.m (s,z) (t,z)) * τ.m x y
   rw [Finset.sum_mul]
 
-/-- A Bell pair and two uncorrelated nonempty spectators. -/
 def bellSpectators : MState (Fin 2 × (Fin 2 × Fin 2 × Fin 2)) :=
   (bellDensity.prod ((basisRecord 0).prod (basisRecord 0))).assoc
 
@@ -390,7 +354,6 @@ theorem bell_spectator_correlation : conditionalTotalCorrelation bellSpectators 
     Sᵥₙ_of_assoc_eq,entropy_product]
   ring
 
-/-- Zero conditional correlation alone does not give a common record basis. -/
 theorem bell_spectator_positive_control :
     commonPointerLoss bellSpectators = Real.log 2 ∧
     0 < commonPointerLoss bellSpectators ∧
@@ -403,12 +366,6 @@ theorem bell_spectator_positive_control :
     rw [hl]; exact Real.log_pos (by norm_num)
   exact ⟨hl,hp,bell_spectator_correlation,fun h => hp.ne'
     ((common_loss_zero_iff _).mpr h)⟩
-
-
-#check AdmissiblePointer
-#check common_loss_attained
-#check common_loss_zero_iff
-#check exists_basis_sbs_iff
 
 assert_pure_kernel AdmissiblePointer
 assert_pure_kernel admissible_nonempty
@@ -446,15 +403,4 @@ assert_pure_kernel bell_spectator_fragments
 assert_pure_kernel bell_spectator_loss
 assert_pure_kernel bell_spectator_correlation
 assert_pure_kernel bell_spectator_positive_control
-#print axioms admissible_nonempty
-#print axioms common_loss_attained
-#print axioms fragment_rotated
-#print axioms common_loss_zero_iff
-#print axioms exists_basis_sbs_iff
-#print axioms ghz_every_basis_obstruction
-#print axioms parity_every_basis_obstruction
-#print axioms mixed_common_pointer_control
-#print axioms inactive_common_pointer_control
-#print axioms coherent_product_basis_control
-#print axioms bell_spectator_positive_control
 end PhysProof.QuantumDarwinism.SpectrumBroadcastCommonPointer

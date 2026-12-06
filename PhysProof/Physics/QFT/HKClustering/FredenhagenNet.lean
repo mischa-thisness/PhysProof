@@ -1,15 +1,8 @@
 import PhysProof.Physics.QFT.HKClustering.FredenhagenFreeNet
 import PhysProof.Physics.QFT.HKClustering.FredenhagenBounded
 import PhysProof.Physics.QFT.HKClustering.FredenhagenControls
-/-!
-# Net-level transfer with an explicit tie between net, vacuum and representation
 
-`HKTheory.spectralCondition` is only time invariance of the state, and the record has no Hilbert space.
-So the abstract theorem cannot be applied to a bare `HKTheory`. `GappedRepresentation` states the tie
-that the review's stage C asks for: a representation of the global algebra, a vector giving the state,
-and a PVM whose group implements time translation. The free net has one. The commutative two-point
-net has none, for any mass.
--/
+/-! `HKTheory.spectralCondition` is only time invariance of the state, and the record has no Hilbert space. -/
 
 noncomputable section
 open Set
@@ -20,7 +13,6 @@ open FreeScalarVacuumAlgebraNet FockAntiunitary
 
 universe w x v
 
-/-- Conjugating the commutation relation across the unitary group. -/
 theorem commute_conj {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (E : BorelPVM H) (t : ℝ) {A B : H →L[ℂ] H}
     (h : Commute A ((E.expOp (-t)).comp (B.comp (E.expOp t)))) :
@@ -39,8 +31,6 @@ theorem commute_conj {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H
   rw [hUU t Ψ] at h1
   rw [h1, hUU t]
 
-/-- A representation of the global algebra in which `hk.vacuum` is the vector state of a gapped,
-nondegenerate zero eigenvector, and time translation is implemented by the group of the PVM. -/
 structure GappedRepresentation (hk : HKTheory.{w, x}) (H : Type v) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] where
   pvm : BorelPVM H
@@ -56,7 +46,6 @@ structure GappedRepresentation (hk : HKTheory.{w, x}) (H : Type v) [NormedAddCom
 variable {hk : HKTheory.{w, x}} {H : Type v} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- A time collar gives the commutation premise in any gapped representation. -/
 theorem GappedRepresentation.commutes (R : GappedRepresentation hk H) (O V : Set MinkowskiSpace)
     (r : ℝ) (hcollar : ∀ t : ℝ, |t| < r →
       poincareActOnRegion (timeElement t) V ⊆ causalComplement O)
@@ -72,7 +61,6 @@ theorem GappedRepresentation.commutes (R : GappedRepresentation hk H) (O V : Set
   rw [R.time_covariant, neg_neg] at hm
   exact hm
 
-/-- **Fredenhagen for a net with a gapped representation, lab frame, exact prefactor.** -/
 theorem GappedRepresentation.covariance_le (R : GappedRepresentation hk H)
     (O V : Set MinkowskiSpace) {r : ℝ} (hr : 0 < r)
     (hcollar : ∀ t : ℝ, |t| < r →
@@ -93,7 +81,6 @@ theorem GappedRepresentation.covariance_le (R : GappedRepresentation hk H)
   rw [he]
   exact h
 
-/-- **The free net has a gapped representation**, with the mass `2 π m`. -/
 def freeRepresentation (m : ℝ) (hm : 0 < m) :
     GappedRepresentation (theory m hm) (BoseFockSpace (OneParticleSpace m hm)) where
   pvm := energyPVM m hm
@@ -114,8 +101,6 @@ def freeRepresentation (m : ℝ) (hm : 0 < m) :
         ((energyPVM m hm).expOp (-t) Ψ))
     rw [hinv, expOp_eq_poincare, expOp_eq_poincare]
     rfl
-
-/-! ## Negated control: the two-point net of the review (`audit/L4Control.lean`). -/
 
 abbrev Two : Type := Bool → ℂ
 
@@ -169,8 +154,6 @@ theorem collar_empty (r : ℝ) (t : ℝ) (_ : |t| < r) :
   rw [timeElement, translation_region]
   simp
 
-/-- **The two-point net has no gapped representation.** Its sign observable has covariance `1` at
-every collar radius. So `GappedRepresentation` is a real restriction. -/
 theorem two_no_gappedRepresentation (R : GappedRepresentation twoHK H) : False := by
   have hm := R.gapped.mass_pos
   have hb := R.covariance_le ∅ ∅ (r := 1) one_pos (collar_empty 1) sgn sgn
@@ -180,7 +163,6 @@ theorem two_no_gappedRepresentation (R : GappedRepresentation twoHK H) : False :
     simp only [avg_apply, Pi.mul_apply, sgn]
     norm_num
   rw [hl, norm_one] at hb
-  -- the four vacuum legs are bounded through the representation norm
   have hsgn : ‖sgn‖ ≤ 1 := by
     rw [pi_norm_le_iff_of_nonneg (by norm_num)]
     intro b
@@ -195,28 +177,17 @@ theorem two_no_gappedRepresentation (R : GappedRepresentation twoHK H) : False :
   have hle := hb.trans (mul_le_mul_of_nonneg_left (hs.trans hs1) (Real.exp_pos _).le)
   linarith
 
-/-- The free net's energy is unbounded, a consequence of the theorem and non-vacuity. Negated control
-for the bounded-energy premise of `bounded_generator_forces_zero`. -/
 theorem free_energy_unbounded (m : ℝ) (hm : 0 < m) (M : ℝ) :
     (energyPVM m hm).proj (Ioi M) measurableSet_Ioi ≠ OrthogonalProjection.zero := by
   intro h
   obtain ⟨A, B, hg, hc, hne, _⟩ := free_net_nonvacuous m hm 1 one_pos
   exact hne (FredenhagenBounded.bounded_generator_forces_zero hg h one_pos hc)
 
-/-- Positive control for the same premise on `ℂ²`, where it fires. -/
 theorem twoLevel_energy_bounded :
     SpectralCorrelationDecay.TwoLevel.pvm.proj (Ioi 1) measurableSet_Ioi =
       OrthogonalProjection.zero := by
   apply SpectralCorrelationDecay.TwoLevel.proj_eq_zero
   intro i
   fin_cases i <;> norm_num [SpectralCorrelationDecay.TwoLevel.energy]
-
-#print axioms commute_conj
-#print axioms GappedRepresentation.commutes
-#print axioms GappedRepresentation.covariance_le
-#print axioms freeRepresentation
-#print axioms two_no_gappedRepresentation
-#print axioms free_energy_unbounded
-#print axioms twoLevel_energy_bounded
 
 end PhysProof.FredenhagenNet

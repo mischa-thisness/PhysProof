@@ -2,14 +2,7 @@ import PhysProof.Algebra.LieGroup.E8GeckRootIdentification
 import Mathlib.Algebra.Lie.Weights.IsSimple
 import Mathlib.Algebra.Lie.Prod
 
-/-!
-# Simplicity of the actual split real E8 algebra
-
-The earned root equivalence intertwines the actual reflections. Pulling back
-invariant subspaces therefore transports the proved E8 irreducibility to the
-actual Cartan root system. The Killing-algebra criterion gives simplicity over
-ℝ. This result is about the split matrix algebra, not a compact form or group.
--/
+/-! Simplicity of the actual split real E8 algebra — The earned root equivalence intertwines the actual reflections. -/
 
 noncomputable section
 namespace PhysProof.E8GeckSimplicity
@@ -20,7 +13,6 @@ local instance : LieAlgebra.IsKilling ℝ Algebra := E8GeckKillingForm.isKilling
 local instance : IsTriangularizable ℝ Cartan Algebra := cartan_triangularizable
 local notation "Q" => LieAlgebra.IsKilling.rootSystem Cartan
 
-/-- The actual root equivalence conjugates every reflection on the full weight space. -/
 theorem reflection_intertwining (i : Root) (x : Fin 8 → ℝ) :
     rootEquivalence.toHom.weightMap (pairing.reflection i x) =
       (Q).reflection (rootEquivalence.toHom.indexEquiv i)
@@ -38,12 +30,7 @@ theorem reflection_intertwining (i : Root) (x : Fin 8 → ℝ) :
   simp only [RootPairing.reflection_apply, map_sub, map_smul,
     RootPairing.Hom.root_weightMap_apply, hp]
 
-/-- Irreducibility is transported by the earned reflection intertwining, not assumed. -/
 theorem actual_root_irreducible : (Q).IsIrreducible := by
-  -- RC2: `RootPairing.Equiv.weightEquiv` now takes `P Q` implicitly (`variable {P Q}` in
-  -- `namespace Equiv`, Mathlib/LinearAlgebra/RootSystem/Hom.lean:282,285; same body as 4.30
-  -- :272); both are inferred from `rootEquivalence`'s type (`(Q := _)` cannot parse: `Q` is
-  -- a local notation token here).
   let e := RootPairing.Equiv.weightEquiv rootEquivalence
   letI : Nontrivial (Module.Dual ℝ Cartan) := e.symm.nontrivial
   apply RootPairing.IsIrreducible.mk'
@@ -79,7 +66,6 @@ theorem actual_root_irreducible : (Q).IsIrreducible := by
   have hx : x ∈ p := by rw [hptop]; exact Submodule.mem_top
   exact hx
 
-/-- The actual generated split real E8 Lie algebra is simple. -/
 theorem isSimple : LieAlgebra.IsSimple ℝ Algebra :=
   (LieAlgebra.IsKilling.isSimple_iff_isIrreducible (H := Cartan)).mp actual_root_irreducible
 
@@ -88,7 +74,6 @@ local instance : LieAlgebra.IsSimple ℝ Algebra := isSimple
 theorem ideal_dichotomy (I : LieIdeal ℝ Algebra) : I = ⊥ ∨ I = ⊤ :=
   LieAlgebra.IsSimple.eq_bot_or_eq_top I
 
-/-- Every genuine nonzero element generates the entire algebra as a Lie ideal. -/
 theorem ideal_eq_top_of_nonzero {I : LieIdeal ℝ Algebra} {x : Algebra}
     (hx : x ∈ I) (hne : x ≠ 0) : I = ⊤ := by
   rcases ideal_dichotomy I with hI | hI
@@ -100,18 +85,15 @@ theorem lieSpan_singleton (x : Algebra) (hx : x ≠ 0) :
     LieSubmodule.lieSpan ℝ Algebra ({x} : Set Algebra) = ⊤ :=
   ideal_eq_top_of_nonzero (LieSubmodule.subset_lieSpan (Set.mem_singleton x)) hx
 
-/-- The actual Cartan generator is a nonzero ideal generator. -/
 theorem cartan_generator_ideal_control :
     LieSubmodule.lieSpan ℝ Algebra ({generators.h (baseIndex 0)} : Set Algebra) = ⊤ :=
   lieSpan_singleton _ (generators.sl2 (baseIndex 0)).h_ne_zero
 
-/-- The actual simple-root generators witness noncommutativity. -/
 theorem nonabelian_control :
     ⁅generators.e (baseIndex 0), generators.f (baseIndex 0)⁆ =
       generators.h (baseIndex 0) ∧ generators.h (baseIndex 0) ≠ 0 :=
   ⟨(generators.sl2 (baseIndex 0)).lie_e_f, (generators.sl2 (baseIndex 0)).h_ne_zero⟩
 
-/-- The product has a genuine proper nonzero ideal, unlike the actual E8 factor. -/
 theorem product_ideal_control :
     (LieHom.fst ℝ Algebra Algebra).ker ≠ ⊥ ∧
       (LieHom.fst ℝ Algebra Algebra).ker ≠ ⊤ := by
@@ -136,9 +118,6 @@ theorem product_not_simple : ¬ LieAlgebra.IsSimple ℝ (Algebra × Algebra) := 
   · exact product_ideal_control.1 h
   · exact product_ideal_control.2 h
 
-#check isSimple
-#check ideal_dichotomy
-#check product_not_simple
 example : LieAlgebra.IsSimple ℝ Algebra := isSimple
 
 assert_pure_kernel reflection_intertwining
@@ -151,10 +130,4 @@ assert_pure_kernel cartan_generator_ideal_control
 assert_pure_kernel nonabelian_control
 assert_pure_kernel product_ideal_control
 assert_pure_kernel product_not_simple
-#print axioms reflection_intertwining
-#print axioms actual_root_irreducible
-#print axioms isSimple
-#print axioms cartan_generator_ideal_control
-#print axioms nonabelian_control
-#print axioms product_not_simple
 end PhysProof.E8GeckSimplicity

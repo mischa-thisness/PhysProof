@@ -1,13 +1,6 @@
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerTwoDimensional
 
-/-!
-# Actual pair statistics in every nondegenerate two-dimensional causal diamond
-
-Positive affine changes in the two null coordinates transport the unit diamond
-to the causal interval between any chronologically separated endpoints. The law
-is proved to be normalized ordinary ambient volume. Causal relations and finite
-sample counts are transported through actual maps, not assumed invariant.
--/
+/-! Positive affine changes in the two null coordinates transport the unit diamond to the causal interval between any chronologically separated endpoints. -/
 
 noncomputable section
 open MeasureTheory Set
@@ -15,7 +8,6 @@ open scoped unitInterval ENNReal
 namespace PhysProof.MyrheimMeyerDiamondTransport
 open MyrheimMeyerTwoDimensional
 
-/-- An actual nondegenerate Alexandrov interval in the time-space plane. -/
 structure Diamond where
   past : Event
   future : Event
@@ -42,7 +34,6 @@ theorem widthU_pos : 0 < D.widthU :=
 theorem widthV_pos : 0 < D.widthV :=
   sub_pos.mpr ((chronological_iff_null _ _).mp D.timelike).2
 
-/-- The actual diagonal stretching in null coordinates is invertible. -/
 def scaling : Event ≃ₗ[ℝ] Event where
   toFun p := (D.widthU*p.1,D.widthV*p.2)
   invFun p := (p.1/D.widthU,p.2/D.widthV)
@@ -53,7 +44,6 @@ def scaling : Event ≃ₗ[ℝ] Event where
 
 def linearPart : Event ≃ₗ[ℝ] Event := D.scaling.trans nullEquiv
 
-/-- Ambient affine map from null coordinates to the requested interval. -/
 def place (p : Event) : Event := D.past + D.linearPart p
 
 @[fun_prop] theorem measurable_place : Measurable D.place :=
@@ -113,7 +103,6 @@ theorem preimage_region :
     ((0 ≤ p.1 ∧ p.1 ≤ 1) ∧ 0 ≤ p.2 ∧ p.2 ≤ 1)
   tauto
 
-/-- Actual iid unit-interval coordinates placed in this geometric diamond. -/
 def event (p : NullPoint) : Event := D.place ((p.1:ℝ),(p.2:ℝ))
 
 @[fun_prop] theorem measurable_event : Measurable D.event :=
@@ -151,7 +140,6 @@ def law : Measure Event := Measure.map D.event volume
 instance : IsProbabilityMeasure D.law := by
   unfold law; infer_instance
 
-/-- The affine Jacobian and total mass one earn the normalized ordinary-volume law. -/
 theorem law_uniform :
     D.law = (volume D.region)⁻¹ • (volume : Measure Event).restrict D.region := by
   let k : ℝ≥0∞ := ENNReal.ofReal |(LinearMap.det D.linearPart.toLinearMap)⁻¹|
@@ -193,7 +181,6 @@ theorem region_volume_ne_top : volume D.region ≠ ∞ := by
   have h := congrArg (fun μ : Measure Event => μ univ) D.law_uniform
   simp [hz] at h
 
-/-- The same one-half comparability probability for every actual diamond law. -/
 theorem law_comparable :
     (D.law.prod D.law) {p | Precedes p.1 p.2 ∨ Precedes p.2 p.1} = 1/2 := by
   rw [law,Measure.map_prod_map _ _ D.measurable_event D.measurable_event]
@@ -225,7 +212,6 @@ theorem law_chronological :
     exact forward_probability
   · exact measurableSet_lt (by fun_prop) (by fun_prop)
 
-/-- A finite sample in actual spacetime, with the product of this normalized volume law. -/
 def iidLaw (n : ℕ) : Measure (Fin n → Event) := Measure.pi (fun _ => D.law)
 
 instance (n : ℕ) : IsProbabilityMeasure (D.iidLaw n) := by
@@ -238,7 +224,6 @@ theorem sampleMap_preserving (n : ℕ) :
   measurePreserving_pi (fun _ : Fin n => volume) (fun _ => D.law)
     (fun _ => ⟨D.measurable_event,rfl⟩)
 
-/-- A genuine directed causal pair count, evaluated on actual spacetime samples. -/
 def causalCount {n : ℕ} (ω : Fin n → Event) : ℝ := by
   classical
   exact ∑ ij ∈ (Finset.univ : Finset (Fin n)).offDiag,
@@ -275,7 +260,6 @@ theorem causalCount_integrable (n : ℕ) : Integrable causalCount (D.iidLaw n) :
     (D.sampleMap_preserving n).aemeasurable).mpr
   simpa only [Function.comp_def,causalCount_sampleMap] using causalPairs_integrable n
 
-/-- Conventional finite-sample ordering fraction, with its actual sample denominator. -/
 def causalFraction {n : ℕ} (ω : Fin n → Event) : ℝ :=
   2/((n:ℝ)*((n:ℝ)-1))*causalCount ω
 
@@ -288,7 +272,6 @@ theorem expected_causalFraction (n : ℕ) (hn : 2 ≤ n) :
   have hn1 : (n:ℝ)-1 ≠ 0 := by linarith
   field_simp; ring
 
-/-- The alternate n-squared normalization keeps its finite-sample bias in every diamond. -/
 theorem expected_nSquared_normalization (n : ℕ) :
     (∫ ω, causalCount ω/(n:ℝ)^2 ∂D.iidLaw n) =
       ((n:ℝ)*((n:ℝ)-1)/4)/(n:ℝ)^2 := by
@@ -306,20 +289,17 @@ theorem spacelike_sample_count : causalCount (D.sampleMap spacelikeSample) = 0 :
   rw [offDiag_two,Finset.sum_insert (by decide),Finset.sum_singleton]
   norm_num [MyrheimMeyerTwoDimensional.event_precedes_iff,spacelikeSample,low,high]
 
-/-- Every diamond has explicit samples whose observed fractions are one and zero. -/
 theorem finite_sample_control :
     causalFraction (D.sampleMap timelikeSample) = 1 ∧
     causalFraction (D.sampleMap spacelikeSample) = 0 := by
   constructor <;> norm_num [causalFraction,timelike_sample_count,spacelike_sample_count]
 
-/-- The positive-volume premise excludes the degenerate equal-endpoint case. -/
 theorem endpoints_ne : D.past ≠ D.future := by
   intro h
   have ht := D.timelike
   rw [h] at ht
   simp [Chronological] at ht
 
-/-- All geometric and statistical parts of the general diamond construction. -/
 theorem specification :
     Set.range D.event = D.region ∧ Function.Injective D.event ∧
     D.law = (volume D.region)⁻¹ • (volume : Measure Event).restrict D.region ∧
@@ -332,7 +312,6 @@ theorem specification :
 
 end Diamond
 
-/-- A translated, tilted diamond with unequal positive null widths. -/
 def tiltedDiamond : Diamond := ⟨(-2,3),(3,4),by norm_num [Chronological]⟩
 
 theorem tilted_control : tiltedDiamond.widthU = 6 ∧ tiltedDiamond.widthV = 4 ∧
@@ -396,15 +375,5 @@ assert_pure_kernel Diamond.mk
 assert_pure_kernel Diamond.past
 assert_pure_kernel Diamond.future
 assert_pure_kernel Diamond.timelike
-
-#check Diamond.event
-#check Diamond.specification
-#print axioms Diamond.law_uniform
-#print axioms Diamond.law_comparable
-#print axioms Diamond.expected_causalCount
-#print axioms Diamond.expected_causalFraction
-#print axioms Diamond.finite_sample_control
-#print axioms Diamond.specification
-#print axioms tilted_control
 
 end PhysProof.MyrheimMeyerDiamondTransport

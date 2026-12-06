@@ -5,6 +5,7 @@ Source: lean/OAI/GroupTheory/FiniteType/PresentationVanKampen.lean
 PhysProof changes: namespace, import paths and Lean 4.30 compatibility.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import Mathlib.Analysis.Convex.Contractible
@@ -13,6 +14,8 @@ import Mathlib.Data.Real.StarOrdered
 import Mathlib.Order.BourbakiWitt
 import Mathlib.Tactic
 import Mathlib.Topology.Algebra.Module.ModuleTopology
+
+/-! Topology: Presentation Van Kampen — Formalizes `intervalPath`, `intervalPath_mem`, `exists_compatible_spokes`, `fundamentalGroupMap_surjective_of_disjoint_open_cover`. -/
 
 namespace PhysProof
 
@@ -107,7 +110,6 @@ theorem path_induction_open_cover {ι : Type*} (U : ι → Set X)
   have hh' := hcast _ p.source.symm p.target.symm hh
   rwa [heq] at hh'
 
-/-- Compatibility with Mathlib's categorical multiplication convention. -/
 theorem fundamentalGroup_mul_def (b : X) (p q : FundamentalGroup X b) :
     p * q = FundamentalGroup.fromPath (q.toPath.trans p.toPath) := rfl
 

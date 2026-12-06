@@ -1,8 +1,8 @@
 import PhysProof.Foundations.Complexity.CookLevin.BitTransfer
 import PhysProof.Foundations.Complexity.FiniteComposition
 
-/-! A clean, linear-time framed duplicate of an arbitrary Boolean word.
-False bits are copied as data, and the header is formed by the actual scan. -/
+/-! A clean, linear-time framed duplicate of an arbitrary Boolean word. False bits are copied as data, and the header is formed by the actual scan. -/
+
 namespace PhysProof.CookLevin.Machines.DuplicateMachine
 open Turing
 open Complexity.Binary (Trace)
@@ -41,7 +41,6 @@ def machine : Machine where
   initial := ((), none)
   code := code
 
--- Expose bundled configuration types to Lean 4.36 tactic matching.
 attribute [local implicit_reducible] machine cfg
 
 theorem startStep (word : List Bool) :
@@ -181,7 +180,6 @@ example : Trace machine.step 27 (machine.initialCfg [false,true,false])
     (machine.finalCfg (pairBits ([false,true,false],[false,true,false]))) := duplicateTrace [false,true,false]
 example : Trace machine.step 9 (machine.initialCfg []) (machine.finalCfg [false]) := duplicateTrace []
 
-#check computable
 assert_pure_kernel duplicateTrace
 assert_pure_kernel computable
 end PhysProof.CookLevin.Machines.DuplicateMachine

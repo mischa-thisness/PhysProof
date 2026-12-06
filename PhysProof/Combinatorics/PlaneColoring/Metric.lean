@@ -5,7 +5,10 @@ Source: lean/OAI/Geometry/PlaneColoring/Metric.lean
 PhysProof changes: namespace and import paths; Lean 4.30 compatibility.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Combinatorics.PlaneColoring.Basic
+
+/-! Plane Coloring: Metric — Formalizes `triangularLattice`, `triangularLattice_norm_sq`, `dist_triangularLattice_sq`, `dist_triangularLattice_le_of_coordinates`. -/
 
 namespace PhysProof
 
@@ -13,7 +16,6 @@ noncomputable section
 
 namespace PlaneColoring
 
-/-- Triangular lattice with nearest-neighbor spacing `4/5`. -/
 def triangularLattice (a b : ℤ) : Plane :=
   WithLp.toLp 2 ![(4 / 5 : ℝ) * ((a : ℝ) + (b : ℝ)/2),
     (2 * Real.sqrt 3 / 5 : ℝ) * b]

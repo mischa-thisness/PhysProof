@@ -1,29 +1,7 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastPointerDephasing
 
-/- @dashboard
-id: spectrum_broadcast_information_loss
-label: Actual quantum information loss
-phase: 6
-difficulty: hard
-blocks:
-blockedBy: spectrum_broadcast_pointer_dephasing
-desc: Actual pointer measurement information loss and its global coherence boundary.
-relevance: Distinguishes whole-environment information from saturated individual records.
-ref: Strong subadditivity and finite projective measurement
-integrity: 100
-findings: 0
-contagion: 0
----
-The pointer basis is fixed. Actual mutual-information loss is not identified
-with optimized discord, and local losses are not substituted for global loss.
-The original opaque QD assertion and its oracle interfaces remain unchanged.
--/
+/-! Actual quantum information loss — Actual pointer measurement information loss and its global coherence boundary. -/
 
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder
 
@@ -56,11 +34,9 @@ theorem dephase_traceRight (ρ : MState (ι × d)) :
     (pointerDephase ρ).traceRight = MState.ofClassical (pointerPrior ρ) := by
   rw [pointerDephase_eq_cq, cq_pointer_marginal]
 
-/-- Entropy cost on the actual pointer marginal, in the same fixed basis. -/
 def pointerMarginalCost (ρ : MState (ι × d)) : ℝ :=
   Hₛ (pointerPrior ρ) - Sᵥₙ ρ.traceRight
 
-/-- Information lost between the pointer and the entire environment. -/
 def informationLoss (ρ : MState (ι × d)) : ℝ :=
   qMutualInfo ρ - qMutualInfo (pointerDephase ρ)
 
@@ -70,7 +46,6 @@ theorem informationLoss_identity (ρ : MState (ι × d)) :
     Sᵥₙ_ofClassical, dephasingGap, pointerMarginalCost]
   ring
 
-/-- A permutation implementing coherent copying into an initially pure ancilla. -/
 def copyEquiv (i0 : ι) : ((ι × d) × ι) ≃ (d × (ι × ι)) where
   toFun z := (z.1.2, (z.1.1, Equiv.swap i0 z.1.1 z.2))
   invFun z := ((z.2.1,z.1), Equiv.swap i0 z.2.1 z.2.2)
@@ -152,7 +127,6 @@ theorem copiedState_information (i0 : ι) (ρ : MState (ι × d)) :
   rw [copiedState, Sᵥₙ_relabel, entropy_product, Sᵥₙ_of_pure_zero]
   ring
 
-/-- Measurement data processing is earned by an explicit dilation and proved SSA. -/
 theorem pointer_measurement_information_le (ρ : MState (ι × d)) :
     qMutualInfo (pointerDephase ρ) ≤ qMutualInfo ρ := by
   let i0 : ι := Classical.choice (nonempty_prod.mp ρ.nonempty).1
@@ -200,7 +174,6 @@ theorem traceDistance_le_information_loss (ρ : MState (ι × d))
   rw [informationLoss_of_stationary_pointer ρ h]
   exact traceDistance_dephase_le ρ
 
-/-- One genuinely saturated local record already saturates global cq information. -/
 theorem cq_global_information_of_local (p : ProbDistribution ι)
     (τ : ι → MState (a × b × c)) (h : LocalInformationSaturation p τ) :
     qMutualInfo (cqState p τ) = Hₛ p := by
@@ -214,8 +187,6 @@ theorem dephased_global_information (ρ : MState (ι × (a × b × c)))
   rw [pointerDephase_eq_cq]
   exact cq_global_information_of_local _ _ h
 
-/-- The global information excess is the coherence cost only when the pointer marginal
-    is stationary and the actual dephased records saturate the pointer entropy. -/
 theorem gap_eq_global_information_excess (ρ : MState (ι × (a × b × c)))
     (hp : (pointerDephase ρ).traceRight = ρ.traceRight)
     (hl : LocalInformationSaturation (pointerPrior ρ) (pointerConditional ρ)) :
@@ -245,7 +216,6 @@ theorem global_information_sbs_approximation (ρ : MState (ι × (a × b × c)))
   simpa only [gap_eq_global_information_excess ρ hp hl] using
     arbitrary_state_sbs_approximation ρ hl
 
-/-- Three actual single-fragment reductions, allowing unequal fragment dimensions. -/
 def firstFragment (ρ : MState (ι × (a × b × c))) : MState (ι × a) :=
   ρ.assoc'.traceRight
 
@@ -340,8 +310,6 @@ theorem coherent_global_information :
   rw [informationLoss, hd] at hl
   linarith
 
-/-- Actual local saturation and zero local loss miss global coherent information.
-    This is a fixed-pointer finite-state countercontrol, not a refutation of an opaque axiom. -/
 theorem local_conditions_miss_global_coherence :
     qMutualInfo (firstFragment coherentDensity) = Sᵥₙ coherentDensity.traceRight ∧
     qMutualInfo (secondFragment coherentDensity) = Sᵥₙ coherentDensity.traceRight ∧
@@ -398,7 +366,6 @@ theorem coherent_product_loss : informationLoss coherentProduct = 0 := by
     simp
   rw [informationLoss, h₁, h₂, sub_self]
 
-/-- Zero information loss alone does not imply a stationary state or small coherence cost. -/
 theorem marginal_coherence_cancellation_control :
     informationLoss coherentProduct = 0 ∧
     0 < dephasingGap coherentProduct ∧
@@ -421,7 +388,6 @@ theorem marginal_coherence_cancellation_control :
   · intro h
     exact hp.ne' ((dephasingGap_zero_iff _).mpr h)
 
-/-- Three active mixed records give the positive fixed-state boundary with log 3 information. -/
 theorem mixed_records_zero_loss_control :
     qMutualInfo (cqState (ProbDistribution.uniform : ProbDistribution (Fin 3)) mixedTriple) =
       Real.log 3 ∧
@@ -439,7 +405,6 @@ theorem mixed_records_zero_loss_control :
     simpa only [Hₛ_uniform, Finset.card_univ, Fintype.card_fin, Nat.cast_ofNat] using h
   · simp [informationLoss, pointerDephase_cq]
 
-/-- The inactive entangled record remains unrestricted at the deterministic-pointer boundary. -/
 theorem inactive_zero_loss_control :
     qMutualInfo (cqState (ProbDistribution.constant (0 : Fin 2)) inactiveQuantumBlocks) = 0 ∧
     informationLoss (cqState (ProbDistribution.constant (0 : Fin 2)) inactiveQuantumBlocks) = 0 ∧
@@ -453,10 +418,6 @@ theorem inactive_zero_loss_control :
   · apply (pointerMarginalCost_zero_iff _).mpr
     rw [pointerDephase_cq]
 
-
-#check copiedState
-#check global_information_sbs_criterion
-#check global_information_sbs_approximation
 assert_pure_kernel entropy_product
 assert_pure_kernel dephase_traceLeft
 assert_pure_kernel dephase_traceRight
@@ -506,15 +467,5 @@ assert_pure_kernel coherent_product_loss
 assert_pure_kernel marginal_coherence_cancellation_control
 assert_pure_kernel mixed_records_zero_loss_control
 assert_pure_kernel inactive_zero_loss_control
-#print axioms pointer_measurement_information_le
-#print axioms informationLoss_identity
-#print axioms pointerMarginalCost_zero_iff
-#print axioms global_information_sbs_criterion
-#print axioms global_information_sbs_approximation
-#print axioms coherent_global_information
-#print axioms local_conditions_miss_global_coherence
-#print axioms marginal_coherence_cancellation_control
-#print axioms mixed_records_zero_loss_control
-#print axioms inactive_zero_loss_control
 
 end PhysProof.QuantumDarwinism.SpectrumBroadcastInformationLoss

@@ -1,14 +1,7 @@
 import PhysProof.Algebra.LieGroup.MatrixLieGroup
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Diagonal reduction for normal subgroups of SU(n)
-
-A scalar nth-root corrects the determinant of any unitary conjugator without
-changing its conjugation action. Consequently a normal subgroup of SU(n) is
-also invariant under conjugation by U(n). The spectral theorem then supplies a
-diagonal element whenever the subgroup contains a noncentral element.
--/
+/-! Diagonal reduction for normal subgroups of SU(n) — A scalar nth-root corrects the determinant of any unitary conjugator without changing its conjugation action. -/
 
 namespace PhysProof.SpecialUnitaryDiagonalReduction
 
@@ -25,7 +18,6 @@ theorem unitary_det_norm_one {n : ℕ} (V : Matrix.unitaryGroup (Fin n) ℂ) :
       norm_mul, norm_star, pow_two] using h
   nlinarith [norm_nonneg V.val.det]
 
-/-- Every unitary conjugation is implemented by a determinant-one conjugator. -/
 theorem unitary_conj_eq_specialUnitary_conj {n : ℕ} (hn : 0 < n)
     (V : Matrix.unitaryGroup (Fin n) ℂ) :
     ∃ W : SU n, ∀ A : Matrix (Fin n) (Fin n) ℂ,
@@ -53,7 +45,6 @@ theorem unitary_conj_eq_specialUnitary_conj {n : ℕ} (hn : 0 < n)
   simp only [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
     mul_comm (star c) c, hcu, one_smul, Matrix.star_eq_conjTranspose]
 
-/-- Normality in SU(n) already gives invariance under every unitary conjugation. -/
 theorem mem_of_unitary_conj {n : ℕ} (hn : 0 < n) (N : Subgroup (SU n)) [N.Normal]
     (V : Matrix.unitaryGroup (Fin n) ℂ) (A B : SU n) (hA : A ∈ N)
     (hB : B.val = V.val * A.val * star V.val) : B ∈ N := by
@@ -65,8 +56,6 @@ theorem mem_of_unitary_conj {n : ℕ} (hn : 0 < n) (N : Subgroup (SU n)) [N.Norm
   rw [he]
   exact Subgroup.Normal.conj_mem A hA W
 
-/-- A noncentral normal subgroup contains a diagonal matrix with two distinct
-entries. The diagonalization is performed inside the same subgroup. -/
 theorem exists_diagonal_mem_of_noncentral {n : ℕ} (hn : 0 < n)
     (N : Subgroup (SU n)) [N.Normal] (hN : ¬N ≤ Subgroup.center (SU n)) :
     ∃ D : SU n, D ∈ N ∧ ∃ f : Fin n → ℂ,
@@ -109,7 +98,6 @@ theorem exists_diagonal_mem_of_noncentral {n : ℕ} (hn : 0 < n)
     (H := Subgroup.center (SU n)) D hDc W
   simpa only [D, mul_assoc, mul_inv_cancel_left, mul_inv_cancel, mul_one] using h
 
-/-- Spectral diagonalization with the diagonal itself in SU(n). -/
 theorem exists_diagonalization {n : ℕ} (hn : 0 < n) (A : SU n) :
     ∃ V : Matrix.unitaryGroup (Fin n) ℂ, ∃ D : SU n, ∃ f : Fin n → ℂ,
       (∀ i, ‖f i‖ = 1) ∧ D.val = Matrix.diagonal f ∧
@@ -132,15 +120,11 @@ theorem exists_diagonalization {n : ℕ} (hn : 0 < n) (A : SU n) :
       _ = Matrix.diagonal f := by rw [hleft]; simp
   exact ⟨V, D, f, hf, hD, hD ▸ hAf⟩
 
-/-- Determinant one gives exactly the finite product constraint on a diagonal. -/
 theorem diagonal_det_prod {n : ℕ} (D : SU n) (f : Fin n → ℂ)
     (hD : D.val = Matrix.diagonal f) : ∏ i, f i = 1 := by
   have h := D.prop.2
   rw [hD, Matrix.det_diagonal] at h
   exact h
-
-#check unitary_conj_eq_specialUnitary_conj
-#check mem_of_unitary_conj
 
 example (A : SU 3) :
     ∃ V : Matrix.unitaryGroup (Fin 3) ℂ, ∃ D : SU 3, ∃ f : Fin 3 → ℂ,

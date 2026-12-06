@@ -1,42 +1,9 @@
-/- @dashboard
-id: poisson_minkowski_finite_volume_law
-label: Finite-Volume Joint Poisson Laws
-phase: 6
-difficulty: hard
-blocks:
-blockedBy: poisson_minkowski_first_moment
-desc: Arbitrary measurable finite-volume regions have actual independent joint Poisson counts.
-relevance: Removes boundedness without losing finite-mass and noncollision obligations.
-diffRationale: Dominated characteristic limits and unbounded positive-volume tail controls.
-ref: Actual Minkowski Poisson law and characteristic-function determination
-url: https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Integral/DominatedConvergence.html
--/
-
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Physics.QFT.FreeField.PoissonMinkowskiFirstMoment
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.SpecificLimits.Basic
 
-/-!
-# Joint Poisson laws on measurable finite-volume Minkowski regions
+/-! Joint Poisson laws on measurable finite-volume Minkowski regions — Finite geometric volume replaces boundedness. -/
 
-Finite geometric volume replaces boundedness. Actual random mass is finite almost
-surely before any conversion to real counts; dominated convergence of the genuine
-joint characteristic integrals then extends the bounded-family law. No independence
-between overlapping successive exhaustions is assumed. The original opaque
-sprinkling interface and arbitrary-manifold specifications remain unchanged.
-
-Three disjoint countable unions of shrinking coordinate boxes each have volume
-one, with positive volume outside every ball. Their actual count law gives a
-positive chance of an observed point beyond any radius. Each window still has
-only finitely many retained points almost surely; unbounded probability support
-is not a claim of infinitely many realized points in a finite-volume window.
--/
-
-set_option autoImplicit false
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped NNReal ENNReal Topology
 
@@ -44,7 +11,6 @@ namespace PhysProof.PoissonMinkowskiFiniteVolumeLaw
 open PoissonMinkowskiLocallyFinite PoissonMinkowskiBoundedLaw PoissonMinkowskiLorentzLaw
 open PoissonMinkowskiFirstMoment PoissonMinkowskiDistinctCount PoissonMinkowskiSimplicity
 
-/-- The real evaluation limit is taken only at finite actual mass. -/
 theorem real_eval_exhaustion (ν : Measure Spacetime) (A : Set Spacetime) (hν : ν A ≠ ∞) :
     Tendsto (fun n : ℕ => ν.real (A ∩ Metric.closedBall (0 : Spacetime) n))
       atTop (𝓝 (ν.real A)) := by
@@ -56,7 +22,6 @@ theorem real_eval_exhaustion (ν : Measure Spacetime) (A : Set Spacetime) (hν :
   rw [← measure_eq_iSup_bounded ν A] at ht
   exact (ENNReal.tendsto_toReal hν).comp ht
 
-/-- Finite intensity earns finite actual sample mass almost surely. -/
 theorem finiteVolume_mass_finite_ae (ρ : ℝ≥0) (A : Set Spacetime)
     (hA : MeasurableSet A) (hv : volume A ≠ ∞) :
     ∀ᵐ ω ∂samplingLaw ρ, sampleMeasure ω A < ∞ := by
@@ -69,13 +34,11 @@ section Family
 variable {ι : Type*} [Fintype ι]
 
 omit [Fintype ι] in
-/-- A single probability-one event supplies finiteness in all family coordinates. -/
 theorem finiteVolume_family_finite_ae [Finite ι] (ρ : ℝ≥0) (A : ι → Set Spacetime)
     (hA : ∀ i, MeasurableSet (A i)) (hv : ∀ i, volume (A i) ≠ ∞) :
     ∀ᵐ ω ∂samplingLaw ρ, ∀ i, sampleMeasure ω (A i) < ∞ :=
   ae_all_iff.mpr (fun i => finiteVolume_mass_finite_ae ρ (A i) (hA i) (hv i))
 
-/-- Bounded characteristic integrands converge under the actual probability law. -/
 theorem family_charFun_exhaustion_tendsto (ρ : ℝ≥0) (A : ι → Set Spacetime)
     (hA : ∀ i, MeasurableSet (A i)) (hv : ∀ i, volume (A i) ≠ ∞)
     (L : StrongDual ℝ (ι → ℝ)) :
@@ -114,7 +77,6 @@ theorem family_charFun_exhaustion_tendsto (ρ : ℝ≥0) (A : ι → Set Spaceti
   rw [hseq, hc X hX]
   exact hi
 
-/-- Actual joint characteristic function without a boundedness hypothesis. -/
 theorem finiteVolume_family_charFun [DecidableEq ι] (ρ : ℝ≥0)
     (A : ι → Set Spacetime) (hA : ∀ i, MeasurableSet (A i))
     (hv : ∀ i, volume (A i) ≠ ∞)
@@ -138,7 +100,6 @@ theorem finiteVolume_family_charFun [DecidableEq ι] (ρ : ℝ≥0)
   rw [heq]
   exact hvlim
 
-/-- Every disjoint finite-volume family has its genuine independent product Poisson law. -/
 theorem finiteVolume_count_family_law (ρ : ℝ≥0) (A : ι → Set Spacetime)
     (hA : ∀ i, MeasurableSet (A i)) (hv : ∀ i, volume (A i) ≠ ∞)
     (hd : Pairwise (fun i j => Disjoint (A i) (A j))) :
@@ -160,7 +121,6 @@ theorem finiteVolume_count_family_law (ρ : ℝ≥0) (A : ι → Set Spacetime)
   rfl
 
 omit [Fintype ι] in
-/-- Each actual marginal is obtained from the joint probability law. -/
 theorem finiteVolume_count_marginal [Finite ι] (ρ : ℝ≥0) (A : ι → Set Spacetime)
     (hA : ∀ i, MeasurableSet (A i)) (hv : ∀ i, volume (A i) ≠ ∞)
     (hd : Pairwise (fun i j => Disjoint (A i) (A j))) (i : ι) :
@@ -178,7 +138,6 @@ theorem finiteVolume_count_marginal [Finite ι] (ρ : ℝ≥0) (A : ι → Set S
   exact h
 
 omit [Fintype ι] in
-/-- Mutual independence comes from the full joint law, not separate marginal claims. -/
 theorem finiteVolume_counts_iIndepFun [Finite ι] (ρ : ℝ≥0) (A : ι → Set Spacetime)
     (hA : ∀ i, MeasurableSet (A i)) (hv : ∀ i, volume (A i) ≠ ∞)
     (hd : Pairwise (fun i j => Disjoint (A i) (A j))) :
@@ -190,7 +149,6 @@ theorem finiteVolume_counts_iIndepFun [Finite ι] (ρ : ℝ≥0) (A : ι → Set
   simp_rw [finiteVolume_count_marginal ρ A hA hv hd]
   exact finiteVolume_count_family_law ρ A hA hv hd
 
-/-- Distinct retained-point counts have the same actual joint law after earned AE finiteness. -/
 theorem finiteVolume_distinct_family_law (ρ : ℝ≥0) (A : ι → Set Spacetime)
     (hA : ∀ i, MeasurableSet (A i)) (hv : ∀ i, volume (A i) ≠ ∞)
     (hd : Pairwise (fun i j => Disjoint (A i) (A j))) :
@@ -208,7 +166,6 @@ theorem finiteVolume_distinct_family_law (ρ : ℝ≥0) (A : ι → Set Spacetim
   rw [Measure.map_congr he]
   exact finiteVolume_count_family_law ρ A hA hv hd
 
-/-- Transport to the actual Giry law uses measurable evaluations of the actual measure. -/
 theorem countingMeasureLaw_finiteVolume_family (ρ : ℝ≥0) (A : ι → Set Spacetime)
     (hA : ∀ i, MeasurableSet (A i)) (hv : ∀ i, volume (A i) ≠ ∞)
     (hd : Pairwise (fun i j => Disjoint (A i) (A j))) :
@@ -222,7 +179,6 @@ theorem countingMeasureLaw_finiteVolume_family (ρ : ℝ≥0) (A : ι → Set Sp
 
 end Family
 
-/-- A single arbitrary measurable finite-volume region has the stated Poisson count law. -/
 theorem finiteVolume_count_law (ρ : ℝ≥0) (A : Set Spacetime)
     (hA : MeasurableSet A) (hv : volume A ≠ ∞) :
     (samplingLaw ρ).map (fun ω => (sampleMeasure ω).real A) =
@@ -230,7 +186,6 @@ theorem finiteVolume_count_law (ρ : ℝ≥0) (A : Set Spacetime)
   finiteVolume_count_marginal ρ (fun _ : Unit => A) (fun _ => hA) (fun _ => hv)
     (fun i j hij => (hij (Subsingleton.elim i j)).elim) ()
 
-/-- Separated rectangles whose positive four-volumes form a summable geometric sequence. -/
 noncomputable def thinBox (i : Fin 3) (n : ℕ) : Set Spacetime :=
   (MeasurableEquiv.toLp 2 (Fin 4 → ℝ)) ''
     Set.Icc ![((3 * n + i.val : ℕ) : ℝ), 0, 0, 0]
@@ -242,7 +197,6 @@ theorem thinBox_measurable (i : Fin 3) (n : ℕ) : MeasurableSet (thinBox i n) :
 theorem thinBox_compact (i : Fin 3) (n : ℕ) : IsCompact (thinBox i n) :=
   isCompact_Icc.image (PiLp.continuous_toLp 2 (fun _ : Fin 4 => ℝ))
 
-/-- The volume is calculated with the actual coordinate volume equivalence. -/
 theorem thinBox_volume (i : Fin 3) (n : ℕ) :
     volume (thinBox i n) = (2⁻¹ : ℝ≥0∞) ^ (n + 1) := by
   have hT := PiLp.volume_preserving_toLp (Fin 4)
@@ -283,7 +237,6 @@ theorem thinBox_disjoint {i j : Fin 3} {m n : ℕ}
       exact_mod_cast Nat.succ_le_iff.mpr h
     linarith
 
-/-- Each window has genuinely positive geometric volume arbitrarily far away. -/
 noncomputable def positiveTailWindow (i : Fin 3) : Set Spacetime := ⋃ n : ℕ, thinBox i n
 
 theorem positiveTailWindow_measurable (i : Fin 3) : MeasurableSet (positiveTailWindow i) :=
@@ -309,7 +262,6 @@ theorem positiveTailWindows_disjoint :
   apply Fin.ext
   omega
 
-/-- The tail cannot disappear by modifying a null set: every radius leaves positive volume. -/
 theorem positiveTailWindow_tail_pos (i : Fin 3) (R : ℝ) :
     0 < volume (positiveTailWindow i \ Metric.closedBall (0 : Spacetime) R) := by
   obtain ⟨n, hn⟩ := exists_nat_gt R
@@ -338,7 +290,6 @@ theorem positiveTailWindow_unbounded (i : Fin 3) :
   rw [he, measure_empty] at hp
   exact (lt_irrefl _ hp)
 
-/-- Positive density gives positive probability of one point in each unbounded window. -/
 theorem three_positiveTailWindows_one_pos (ρ : ℝ≥0) (hρ : 0 < ρ) :
     0 < ((samplingLaw ρ).map (fun ω => fun i : Fin 3 =>
       (sampleMeasure ω).real (positiveTailWindow i))).real {fun _ => (1 : ℝ)} := by
@@ -352,7 +303,6 @@ theorem three_positiveTailWindows_one_pos (ρ : ℝ≥0) (hρ : 0 < ρ) :
   rw [he, positiveTailWindow_volume, ENNReal.toNNReal_one, mul_one]
   exact poissonMeasure_real_singleton_pos 1 hρ
 
-/-- No radius bounds the probability support: a tail point has positive probability. -/
 theorem positiveTailWindow_tail_one_pos (ρ : ℝ≥0) (hρ : 0 < ρ) (i : Fin 3) (R : ℝ) :
     0 < ((samplingLaw ρ).map (fun ω => (sampleMeasure ω).real
       (positiveTailWindow i \ Metric.closedBall (0 : Spacetime) R))).real {1} := by
@@ -368,7 +318,6 @@ theorem positiveTailWindow_tail_one_pos (ρ : ℝ≥0) (hρ : 0 < ρ) (i : Fin 3
   exact poissonMeasure_real_singleton_pos 1 (mul_pos hρ
     (ENNReal.toNNReal_pos (positiveTailWindow_tail_pos i R).ne' hf))
 
-/-- A zero-density process is empty in all three positive-volume unbounded windows. -/
 theorem zero_density_positiveTailWindows :
     ((samplingLaw 0).map (fun ω => fun i : Fin 3 =>
       (sampleMeasure ω).real (positiveTailWindow i))).real {fun _ => (0 : ℝ)} = 1 := by
@@ -382,7 +331,6 @@ theorem zero_density_positiveTailWindows :
   rw [he, zero_mul]
   exact (poissonMeasure_real_singleton 0 0).trans (by norm_num)
 
-/-- A nonempty unbounded null region has the zero-count law even at positive density. -/
 theorem nonempty_null_control (ρ : ℝ≥0) :
     timeLattice.Nonempty ∧
       ((samplingLaw ρ).map (fun ω => (sampleMeasure ω).real timeLattice)).real {0} = 1 := by
@@ -393,10 +341,6 @@ theorem nonempty_null_control (ρ : ℝ≥0) :
   have he : (fun n : ℕ => (n : ℝ)) ⁻¹' {0} = {0} := by ext n; simp
   rw [he, timeLattice_volume, ENNReal.toNNReal_zero, mul_zero]
   exact (poissonMeasure_real_singleton 0 0).trans (by norm_num)
-
-#check @finiteVolume_count_family_law
-#check thinBox
-#check positiveTailWindow
 
 assert_pure_kernel real_eval_exhaustion
 assert_pure_kernel finiteVolume_mass_finite_ae
@@ -426,15 +370,4 @@ assert_pure_kernel three_positiveTailWindows_one_pos
 assert_pure_kernel positiveTailWindow_tail_one_pos
 assert_pure_kernel zero_density_positiveTailWindows
 assert_pure_kernel nonempty_null_control
-#print axioms family_charFun_exhaustion_tendsto
-#print axioms finiteVolume_count_family_law
-#print axioms finiteVolume_counts_iIndepFun
-#print axioms finiteVolume_distinct_family_law
-#print axioms countingMeasureLaw_finiteVolume_family
-#print axioms thinBox_volume
-#print axioms positiveTailWindow_tail_pos
-#print axioms three_positiveTailWindows_one_pos
-#print axioms positiveTailWindow_tail_one_pos
-#print axioms zero_density_positiveTailWindows
-#print axioms nonempty_null_control
 end PhysProof.PoissonMinkowskiFiniteVolumeLaw

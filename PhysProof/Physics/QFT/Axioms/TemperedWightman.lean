@@ -1,8 +1,3 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: PhysProof Contributors
--/
 import Mathlib.Analysis.LocallyConvex.WithSeminorms
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.Util.AssertNoSorry
@@ -12,72 +7,7 @@ import PhysProof.Physics.QFT.Axioms.SchwartzOSTheory
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Schwartz-Tempered Wightman Field Specification and Non-Zero Mean-Field Witness
-
-`WightmanAxioms.lean` packages `WightmanTheory FieldIndex H` with
-`fieldMap : FieldIndex → SchwartzSpace4 → (commonDomain →ₗ[ℂ] commonDomain)` and
-`spinRep : SL2C → FieldIndex → FieldIndex → ℂ`, leaving four standard Streater-Wightman
-regularity and algebraic clauses implicit in docstrings:
-
-1. **Weak tempered Schwartz continuity of matrix elements (`W4` distributional continuity):**
-   For every field component `α` and domain vectors `ψ, φ ∈ commonDomain`, the smeared
-   matrix element `f ↦ ⟨ψ, φ_α(f) φ⟩` is a continuous linear functional on `SchwartzSpace4`
-   (`SchwartzSpace4 →L[ℝ] ℂ`, i.e., `TemperedDistributionC 4`; `SchwartzSpace4` in
-   `WightmanAxioms.lean` is real-valued `SchwartzMap (EuclideanSpace ℝ (Fin 4)) ℝ`).
-2. **Strong vector-norm Schwartz-seminorm temperedness (`fieldMap_seminorm_bound`):**
-   For every `α : FI` and `ψ ∈ commonDomain`, the Hilbert-space vector norm
-   `‖(qft.fieldMap α f ψ : H)‖` is bounded by a finite supremum of Laurent-Schwartz seminorms
-   `C * (s.sup (schwartzSeminormFamily ℝ (EuclideanSpace ℝ (Fin 4)) ℝ)) f`. Unlike weak
-   continuity on an incomplete dense domain `commonDomain`, this bounds `f ↦ φ_α(f) ψ ∈ H`
-   directly in norm and upgrades it via `SchwartzMap.mkCLMtoNormedSpace` to a strong continuous
-   linear map `fieldMapVectorCLM α ψ : SchwartzSpace4 →L[ℝ] H`. (Domain `ℂ`-linearity of
-   `qft.fieldMap α f` is already enforced by `→ₗ[ℂ]`; `fieldMap_add` and `fieldMap_smul` are
-   provided as derived `[simp]` lemmas.)
-3. **Hermiticity / star-adjoint relation on real Schwartz test functions:**
-   Involutive charge-conjugation / adjoint index `starIndex : FI → FI` satisfying
-   `⟨φ_α(f) ψ, χ⟩ = ⟨ψ, φ_{starIndex α}(f) χ⟩` for real-valued `f ∈ SchwartzSpace4` and
-   `ψ, χ ∈ commonDomain` (with `starIndex = id` for neutral bosonic fields).
-4. **Finite-dimensional Lorentz spin representation homomorphism laws (`W6`):**
-   `spinRep_one` (`S(1)_{α,β} = δ_{α,β}`) and `spinRep_mul`
-   (`S(A * B)_{α,γ} = ∑_β S(A)_{α,β} S(B)_{β,γ}`).
-
-From `TemperedWightmanEnhancement`, we prove in pure kernel:
-- `fieldMap_test_add` and `fieldMap_test_smul` (`matrixElementCLM` + density of `commonDomain`
-  force `ℝ`-linearity in the test function `f`),
-- `fieldMapVectorCLM` and `fieldMap_vector_continuous` (strong norm continuity of `f ↦ φ_α(f) ψ`),
-- `smeared_twoPoint_continuous` and `smeared_twoPoint_continuous_right` (separate Schwartz
-  continuity of `W₂(α, f; β, g)` in both test-function slots, the second slot via Hermiticity),
-- `smeared_twoPoint_seminorm_bound` (finite Schwartz seminorm majorization of `W₂`),
-- `spinRep_inv_mul_cancel` and `spinRep_mul_inv_cancel`,
-- and construct both `vacuumWightmanTheory` (`fieldMap = 0`) and a **non-zero c-number mean-field
-  witness** `meanFieldWightmanTheory` (`fieldMap () f = ((schwartzIntegral f : ℝ) : ℂ) • id` on
-  `H = ℂ`), proving `PoincareCover` invariance of Lebesgue integration on `ℝ⁴` via `det Λ = 1`
-  (`schwartzIntegral_poincareActTestFn`), non-vanishing field operators and 2-point functions on
-  `schwartzUnitBump`, `isNonGaussian`, and the honest 1D scope boundary
-  `¬ meanFieldWightmanTheory.isNontrivial` (since any finite-dimensional unitary representation of
-  `PoincareCover` with unique vacuum has `dim H ≤ 1`, where every vector lies in `ℂ ∙ Ω`).
--/
-
-set_option autoImplicit false
-
-/-!
-## Scope note (integration review, 2026-11-12)
-
-Added when this module was integrated. It says what the declarations below state; nothing
-in the module was changed.
-
-* The only inhabitant built here, `vacuumTemperedWightmanEnhancement`, lives on a
-  `WightmanTheory Unit ℂ` (a one-dimensional Hilbert space). It shows the added clauses
-  are jointly consistent; it is not evidence that a non-trivial tempered theory exists.
-* Update (2026-11-12): Replaced the redundant `fieldMap_add` / `fieldMap_smul` structure fields
-  (already given by `commonDomain →ₗ[ℂ] commonDomain`, kept as derived `[simp]` lemmas) with
-  strong vector-norm Schwartz-seminorm temperedness (`fieldMap_seminorm_bound`, yielding
-  `fieldMapVectorCLM : SchwartzSpace4 →L[ℝ] H`), and added a non-zero 1D c-number mean-field
-  witness (`meanFieldWightmanTheory`, `meanFieldTemperedWightmanEnhancement`) with
-  `fieldMap () schwartzUnitBump ≠ 0`, `smearedWightmanFunction ≠ 0`, and `isNonGaussian`, while
-  recording its exact 1D scope boundary (`not_isNontrivial_meanFieldWightmanTheory`).
--/
+/-! `WightmanAxioms.lean` packages `WightmanTheory FieldIndex H` with `fieldMap: FieldIndex → SchwartzSpace4 → (commonDomain →ₗ[ℂ] commonDomain). -/
 
 noncomputable section
 
@@ -86,51 +16,32 @@ namespace PhysProof.Physics.QFT.Axioms
 open MeasureTheory PhysProof
 open scoped BigOperators NNReal
 
-/-! ## 1. `TemperedWightmanEnhancement` Structure -/
-
-/-- Tempered-distribution, strong vector-norm seminorm control, Hermiticity, and Lorentz-spin
-homomorphism enhancement over `WightmanTheory FI H`. -/
 structure TemperedWightmanEnhancement
     {FI : Type*} [Fintype FI] [DecidableEq FI]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (qft : WightmanTheory FI H) where
-  /-- Continuous `ℝ`-linear tempered distribution `f ↦ ⟨ψ, φ_α(f) φ⟩` on real-valued
-  `SchwartzSpace4` (`TemperedDistributionC 4`). -/
   matrixElementCLM :
     FI → qft.commonDomain → qft.commonDomain → (SchwartzSpace4 →L[ℝ] ℂ)
-  /-- Compatibility pinning `matrixElementCLM α ψ φ f` to the Hilbert-space matrix element
-  `⟨ψ, φ_α(f) φ⟩`. -/
   matrixElementCLM_apply :
     ∀ (α : FI) (ψ φ : qft.commonDomain) (f : SchwartzSpace4),
       matrixElementCLM α ψ φ f = @inner ℂ H _ (ψ : H) (qft.fieldMap α f φ : H)
-  /-- Strong vector-norm Schwartz-seminorm temperedness: for each component `α : FI` and domain
-  vector `ψ ∈ qft.commonDomain`, the Hilbert-space vector norm `‖(qft.fieldMap α f ψ : H)‖` is
-  controlled by a finite supremum of Laurent-Schwartz seminorms on `SchwartzSpace4`. -/
   fieldMap_seminorm_bound :
     ∀ (α : FI) (ψ : qft.commonDomain),
       ∃ (s : Finset (ℕ × ℕ)) (C : ℝ), 0 ≤ C ∧
         ∀ f : SchwartzSpace4,
           ‖(qft.fieldMap α f ψ : H)‖ ≤
             C * (s.sup (schwartzSeminormFamily ℝ (EuclideanSpace ℝ (Fin 4)) ℝ)) f
-  /-- Charge-conjugation / Hermitian-adjoint component involution on `FI`
-  (`id` for neutral real bosonic fields). -/
   starIndex : FI → FI
   starIndex_involutive : Function.Involutive starIndex
-  /-- Hermiticity on `qft.commonDomain` for real-valued Schwartz test functions `f`:
-  `⟨φ_α(f) ψ, χ⟩ = ⟨ψ, φ_{starIndex α}(f) χ⟩`. -/
   fieldMap_hermitian :
     ∀ (α : FI) (f : SchwartzSpace4) (ψ χ : qft.commonDomain),
       @inner ℂ H _ (qft.fieldMap α f ψ : H) (χ : H) =
         @inner ℂ H _ (ψ : H) (qft.fieldMap (starIndex α) f χ : H)
-  /-- Identity law `S(1)_{α,β} = δ_{α,β}` for the spin representation of `SL(2, ℂ)`. -/
   spinRep_one :
     ∀ (α β : FI), qft.spinRep 1 α β = if α = β then 1 else 0
-  /-- Multiplicative matrix-homomorphism law `S(A * B) = S(A) * S(B)` on `SL(2, ℂ)`. -/
   spinRep_mul :
     ∀ (A B : SL2C) (α γ : FI),
       qft.spinRep (A * B) α γ = ∑ β : FI, qft.spinRep A α β * qft.spinRep B β γ
-
-/-! ## 2. Pure-Kernel Consequences of `TemperedWightmanEnhancement` -/
 
 section Consequences
 
@@ -138,8 +49,6 @@ variable {FI : Type*} [Fintype FI] [DecidableEq FI]
   {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {qft : WightmanTheory FI H}
 
-/-- Domain addition law on `qft.commonDomain` (inherited directly from the `→ₗ[ℂ]` type of
-`qft.fieldMap α f`). -/
 @[simp]
 theorem TemperedWightmanEnhancement.fieldMap_add
     (_enh : TemperedWightmanEnhancement qft) (α : FI) (f : SchwartzSpace4)
@@ -147,8 +56,6 @@ theorem TemperedWightmanEnhancement.fieldMap_add
     qft.fieldMap α f (ψ + φ) = qft.fieldMap α f ψ + qft.fieldMap α f φ :=
   (qft.fieldMap α f).map_add ψ φ
 
-/-- Domain `ℂ`-scalar-multiplication law on `qft.commonDomain` (inherited directly from the
-`→ₗ[ℂ]` type of `qft.fieldMap α f`). -/
 @[simp]
 theorem TemperedWightmanEnhancement.fieldMap_smul
     (_enh : TemperedWightmanEnhancement qft) (α : FI) (f : SchwartzSpace4)
@@ -156,15 +63,11 @@ theorem TemperedWightmanEnhancement.fieldMap_smul
     qft.fieldMap α f (c • ψ) = c • qft.fieldMap α f ψ :=
   (qft.fieldMap α f).map_smul c ψ
 
-/-- Smeared field operators map the zero domain vector `0 ∈ commonDomain` to `0`. -/
 theorem TemperedWightmanEnhancement.fieldMap_zero_right
     (_enh : TemperedWightmanEnhancement qft) (α : FI) (f : SchwartzSpace4) :
     qft.fieldMap α f 0 = 0 :=
   (qft.fieldMap α f).map_zero
 
-/-- **Derived Test-Function Additivity:** Continuity/linearity of `matrixElementCLM` plus
-density of `qft.commonDomain` forces `qft.fieldMap α (f + g) = qft.fieldMap α f + qft.fieldMap α g`
-on `commonDomain`! -/
 theorem TemperedWightmanEnhancement.fieldMap_test_add
     (enh : TemperedWightmanEnhancement qft) (α : FI) (f g : SchwartzSpace4) :
     qft.fieldMap α (f + g) = qft.fieldMap α f + qft.fieldMap α g := by
@@ -182,8 +85,6 @@ theorem TemperedWightmanEnhancement.fieldMap_test_add
   rw [← enh.matrixElementCLM_apply, ← enh.matrixElementCLM_apply,
     ← enh.matrixElementCLM_apply, map_add]
 
-/-- **Derived Test-Function `ℝ`-Homogeneity:** `matrixElementCLM` + `domain_dense` forces
-`qft.fieldMap α (c • f) φ = (c : ℂ) • qft.fieldMap α f φ`! -/
 theorem TemperedWightmanEnhancement.fieldMap_test_smul
     (enh : TemperedWightmanEnhancement qft) (α : FI) (c : ℝ) (f : SchwartzSpace4)
     (φ : qft.commonDomain) :
@@ -199,17 +100,11 @@ theorem TemperedWightmanEnhancement.fieldMap_test_smul
   rw [← enh.matrixElementCLM_apply, ← enh.matrixElementCLM_apply,
     map_smul, Complex.real_smul]
 
-/-- Smeared against the zero test function `0 : SchwartzSpace4`, every field operator
-vanishes on `qft.commonDomain`. -/
 theorem TemperedWightmanEnhancement.fieldMap_zero_test
     (enh : TemperedWightmanEnhancement qft) (α : FI) (φ : qft.commonDomain) :
     qft.fieldMap α 0 φ = 0 := by
   simpa using enh.fieldMap_test_smul α 0 0 φ
 
-/-- **Strong Hilbert-Space Vector-Valued Tempered Distribution (`SchwartzSpace4 →L[ℝ] H`):**
-Combining derived test-function `ℝ`-linearity (`fieldMap_test_add`, `fieldMap_test_smul`) with
-`fieldMap_seminorm_bound` upgrades `f ↦ (qft.fieldMap α f ψ : H)` to a norm-continuous `ℝ`-linear
-map from `SchwartzSpace4` into `H`. -/
 def TemperedWightmanEnhancement.fieldMapVectorCLM
     (enh : TemperedWightmanEnhancement qft) (α : FI) (ψ : qft.commonDomain) :
     SchwartzSpace4 →L[ℝ] H :=
@@ -228,14 +123,11 @@ theorem TemperedWightmanEnhancement.fieldMapVectorCLM_apply
     (f : SchwartzSpace4) :
     enh.fieldMapVectorCLM α ψ f = (qft.fieldMap α f ψ : H) := rfl
 
-/-- Strong norm continuity of `f ↦ (qft.fieldMap α f ψ : H)` on `SchwartzSpace4`. -/
 theorem TemperedWightmanEnhancement.fieldMap_vector_continuous
     (enh : TemperedWightmanEnhancement qft) (α : FI) (ψ : qft.commonDomain) :
     Continuous (fun f : SchwartzSpace4 => (qft.fieldMap α f ψ : H)) :=
   (enh.fieldMapVectorCLM α ψ).continuous
 
-/-- Express the smeared 2-point Wightman function `W₂(α, f; β, g)` directly as the
-continuous linear functional `enh.matrixElementCLM α vac (qft.fieldMap β g vac) f`. -/
 theorem TemperedWightmanEnhancement.smeared_twoPoint_eq_matrixElementCLM
     (enh : TemperedWightmanEnhancement qft) (α β : FI) (f g : SchwartzSpace4) :
     smearedWightmanFunction qft [(α, f), (β, g)] =
@@ -243,8 +135,6 @@ theorem TemperedWightmanEnhancement.smeared_twoPoint_eq_matrixElementCLM
         (qft.fieldMap β g ⟨qft.vacuum, qft.vacuum_in_domain⟩) f := by
   simp [smearedWightmanFunction, WightmanTheory.applyFieldOps, enh.matrixElementCLM_apply]
 
-/-- **Schwartz Continuity of Smeared 2-Point Function (First Slot):**
-For every fixed `g : SchwartzSpace4`, `f ↦ W₂(α, f; β, g)` is continuous on `SchwartzSpace4`. -/
 theorem TemperedWightmanEnhancement.smeared_twoPoint_continuous
     (enh : TemperedWightmanEnhancement qft) (α β : FI) (g : SchwartzSpace4) :
     Continuous (fun f : SchwartzSpace4 => smearedWightmanFunction qft [(α, f), (β, g)]) := by
@@ -256,10 +146,6 @@ theorem TemperedWightmanEnhancement.smeared_twoPoint_continuous
   rw [heq]
   exact (enh.matrixElementCLM α _ _).continuous
 
-/-- **Schwartz Continuity of Smeared 2-Point Function (Second Slot via Hermiticity):**
-Using `fieldMap_hermitian` with `involutive starIndex`,
-`⟨Ω, φ_α(f) φ_β(g) Ω⟩ = ⟨φ_{starIndex α}(f) Ω, φ_β(g) Ω⟩`, so `g ↦ W₂(α, f; β, g)` is
-also continuous on `SchwartzSpace4`! -/
 theorem TemperedWightmanEnhancement.smeared_twoPoint_continuous_right
     (enh : TemperedWightmanEnhancement qft) (α β : FI) (f : SchwartzSpace4) :
     Continuous (fun g : SchwartzSpace4 => smearedWightmanFunction qft [(α, f), (β, g)]) := by
@@ -275,11 +161,6 @@ theorem TemperedWightmanEnhancement.smeared_twoPoint_continuous_right
   rw [heq]
   exact (enh.matrixElementCLM β _ _).continuous
 
-/-- **Schwartz Seminorm Majorization of Smeared 2-Point Function:**
-For every `α, β : FI` and fixed `g : SchwartzSpace4`, there exist a finite index set
-`s : Finset (ℕ × ℕ)` and a strictly positive constant `C : ℝ≥0` (`C ≠ 0`) bounding
-`‖W₂(α, f; β, g)‖ ≤ C * (s.sup (schwartzSeminormFamily ℝ (EuclideanSpace ℝ (Fin 4)) ℝ)) f`
-for all `f : SchwartzSpace4`. -/
 theorem TemperedWightmanEnhancement.smeared_twoPoint_seminorm_bound
     (enh : TemperedWightmanEnhancement qft) (α β : FI) (g : SchwartzSpace4) :
     ∃ (s : Finset (ℕ × ℕ)) (C : ℝ≥0), C ≠ 0 ∧
@@ -299,16 +180,12 @@ theorem TemperedWightmanEnhancement.smeared_twoPoint_seminorm_bound
   rw [enh.smeared_twoPoint_eq_matrixElementCLM α β f g]
   simpa [q, L, NNReal.smul_def] using hle f
 
-/-- **Left-Inverse Law for Lorentz Spin Representation:**
-`∑_β S(A⁻¹)_{α,β} S(A)_{β,γ} = δ_{α,γ}` for every `A ∈ SL(2, ℂ)`. -/
 theorem TemperedWightmanEnhancement.spinRep_inv_mul_cancel
     (enh : TemperedWightmanEnhancement qft) (A : SL2C) (α γ : FI) :
     (∑ β : FI, qft.spinRep A⁻¹ α β * qft.spinRep A β γ) =
       if α = γ then 1 else 0 := by
   rw [← enh.spinRep_mul A⁻¹ A α γ, inv_mul_cancel, enh.spinRep_one]
 
-/-- **Right-Inverse Law for Lorentz Spin Representation:**
-`∑_β S(A)_{α,β} S(A⁻¹)_{β,γ} = δ_{α,γ}` for every `A ∈ SL(2, ℂ)`. -/
 theorem TemperedWightmanEnhancement.spinRep_mul_inv_cancel
     (enh : TemperedWightmanEnhancement qft) (A : SL2C) (α γ : FI) :
     (∑ β : FI, qft.spinRep A α β * qft.spinRep A⁻¹ β γ) =
@@ -317,10 +194,6 @@ theorem TemperedWightmanEnhancement.spinRep_mul_inv_cancel
 
 end Consequences
 
-/-! ## 3. Concrete Pure-Kernel Inhabited Model (`WightmanTheory Unit ℂ`) -/
-
-/-- Every vector `x ∈ ℂ` lies in the Stone generator domain of `trivialGroup`, and its
-generator value is `0`. -/
 theorem trivialGroup_generator_domain_and_zero (x : ℂ) :
     ∃ hx : x ∈ StronglyContUnitaryGroup.trivialGroup.generator.domain,
       StronglyContUnitaryGroup.trivialGroup.generator.toFun ⟨x, hx⟩ = 0 := by
@@ -340,7 +213,6 @@ theorem trivialGroup_generator_domain_and_zero (x : ℂ) :
   have hx : x ∈ StronglyContUnitaryGroup.trivialGroup.generator.domain := ⟨0, hlim⟩
   exact ⟨hx, tendsto_nhds_unique hx.choose_spec hlim⟩
 
-/-- Extensionality for `BorelPVM` via its projection family. -/
 private theorem borelPVM_ext {K : Type*} [NormedAddCommGroup K]
     [InnerProductSpace ℂ K] [CompleteSpace K]
     {E₁ E₂ : BorelPVM K}
@@ -352,7 +224,6 @@ private theorem borelPVM_ext {K : Type*} [NormedAddCommGroup K]
   subst hproj
   rfl
 
-/-- The `μ`-marginal of `(diracPVM4 0).toBorelPVM4` on `ℂ` is `BorelPVM.dirac 0`. -/
 theorem marginalPVMB_diracPVM4_zero (μ : Fin 4) :
     ((diracPVM4 (H := ℂ) 0).toBorelPVM4).marginalPVMB μ = BorelPVM.dirac 0 := by
   apply borelPVM_ext
@@ -363,7 +234,6 @@ theorem marginalPVMB_diracPVM4_zero (μ : Fin 4) :
   · have hp : (0 : Fin 4 → ℝ) ∉ (fun p : Fin 4 → ℝ => p μ) ⁻¹' S := h0
     simp [BorelPVM4.marginalPVMB, diracPVM4, BorelPVM.dirac, h0, hp]
 
-/-- `BorelPVM.dirac 0` represents `trivialGroup.generator` at the `RepresentsBW` grade. -/
 theorem representsBW_trivialGroup_dirac_zero :
     BoundedTransformLift.RepresentsBW
       StronglyContUnitaryGroup.trivialGroup.generator
@@ -382,10 +252,6 @@ theorem representsBW_trivialGroup_dirac_zero :
     rw [hxeq, hval, inner_zero_left, BorelPVM.offDiagIntegralB_dirac]
     simp
 
-/-- Concrete pure-kernel inhabited `WightmanTheory Unit ℂ`:
-1D vacuum sector `H = ℂ` with `Ω = 1`, trivial `PoincareCover` representation, Stone-verified
-zero momentum generators `trivialGroup.generator`, Borel-grade Dirac spectral measures at
-`p = 0 ∈ V⁺`, and zero smeared scalar field. -/
 def vacuumWightmanTheory : WightmanTheory Unit ℂ where
   separable := inferInstance
   commonDomain := ⊤
@@ -433,7 +299,6 @@ theorem vacuumWightmanTheory_fieldMap (α : Unit) (f : SchwartzSpace4) :
 theorem vacuumWightmanTheory_spinRep (A : SL2C) (α β : Unit) :
     vacuumWightmanTheory.spinRep A α β = 1 := rfl
 
-/-- Concrete pure-kernel `TemperedWightmanEnhancement` on `vacuumWightmanTheory`. -/
 def vacuumTemperedWightmanEnhancement :
     TemperedWightmanEnhancement vacuumWightmanTheory where
   matrixElementCLM _ _ _ := 0
@@ -447,13 +312,6 @@ def vacuumTemperedWightmanEnhancement :
     simp
   spinRep_mul _ _ _ _ := by simp
 
-/-! ## 3B. Non-Zero Mean-Field Witness (`meanFieldWightmanTheory`) and 1D Scope Boundary -/
-
-/-- **Poincaré Invariance of Lebesgue Integration on `SchwartzSpace4`:**
-For every `g = (a, A) ∈ PoincareCover = ℝ⁴ ⋊ SL(2, ℂ)` and `f : SchwartzSpace4`,
-`schwartzIntegral (poincareActTestFn g f) = schwartzIntegral f`, because `(sl2c_to_lorentz A)⁻¹`
-belongs to `RestrictedLorentzGroup` (`det = 1`) and Haar/Lebesgue measure on `ℝ⁴` is invariant
-under both translations and unit-determinant linear maps. -/
 theorem schwartzIntegral_poincareActTestFn (g : PoincareCover) (f : SchwartzSpace4) :
     schwartzIntegral (poincareActTestFn g f) = schwartzIntegral f := by
   let ec : Spacetime4 ≃L[ℝ] (Fin 4 → ℝ) := PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 4 => ℝ)
@@ -491,11 +349,6 @@ theorem schwartzIntegral_poincareActTestFn (g : PoincareCover) (f : SchwartzSpac
   rw [integral_sub_right_eq_self (fun y : Spacetime4 => f (me_L y)) (e.symm g.1)]
   rw [← integral_map_equiv me_L (fun z : Spacetime4 => f z), hmap]
 
-/-- **Non-Zero C-Number Mean-Field `WightmanTheory Unit ℂ`:**
-Upgrades `vacuumWightmanTheory` on `H = ℂ` with the non-zero Poincaré-invariant smeared scalar
-field `fieldMap () f = ((schwartzIntegral f : ℝ) : ℂ) • LinearMap.id`. Covariance holds by
-`schwartzIntegral_poincareActTestFn`, and bosonic locality holds everywhere because scalar
-multiples of the identity commute. -/
 def meanFieldWightmanTheory : WightmanTheory Unit ℂ :=
   { vacuumWightmanTheory with
     fieldMap := fun _ f => ((schwartzIntegral f : ℝ) : ℂ) • LinearMap.id
@@ -518,11 +371,6 @@ theorem meanFieldWightmanTheory_fieldMap_apply (α : Unit) (f : SchwartzSpace4)
     (meanFieldWightmanTheory.fieldMap α f ψ : ℂ) =
       ((schwartzIntegral f : ℝ) : ℂ) * (ψ : ℂ) := rfl
 
-/-- Non-zero `TemperedWightmanEnhancement` on `meanFieldWightmanTheory`:
-`matrixElementCLM` pairs `(ψ, φ)` with `Complex.ofRealCLM.comp schwartzIntegral`,
-`fieldMap_seminorm_bound` uses Mathlib's temperate-growth `L¹` seminorm majorization
-`SchwartzMap.norm_toLp_le_seminorm`, and `fieldMap_hermitian` uses real-valuedness of
-`schwartzIntegral f`. -/
 def meanFieldTemperedWightmanEnhancement :
     TemperedWightmanEnhancement meanFieldWightmanTheory where
   matrixElementCLM _ ψ φ :=
@@ -567,8 +415,6 @@ def meanFieldTemperedWightmanEnhancement :
   spinRep_mul _ _ _ _ := by
     simp [meanFieldWightmanTheory, vacuumWightmanTheory]
 
-/-- `meanFieldWightmanTheory.fieldMap () schwartzUnitBump` is a non-zero operator on
-`commonDomain` (it acts as the identity `1 ≠ 0` since `∫ schwartzUnitBump = 1`). -/
 theorem meanFieldWightmanTheory_fieldMap_ne_zero :
     meanFieldWightmanTheory.fieldMap () schwartzUnitBump ≠ 0 := by
   intro hzero
@@ -580,8 +426,6 @@ theorem meanFieldWightmanTheory_fieldMap_ne_zero :
     Complex.ofReal_one, one_mul] at h1
   exact one_ne_zero h1
 
-/-- Evaluating the smeared 2-point Wightman function of `meanFieldWightmanTheory` on
-`schwartzUnitBump` yields `1 ≠ 0`. -/
 theorem meanFieldWightmanTheory_twoPoint_unitBump :
     smearedWightmanFunction meanFieldWightmanTheory
       [((), schwartzUnitBump), ((), schwartzUnitBump)] = 1 := by
@@ -590,8 +434,6 @@ theorem meanFieldWightmanTheory_twoPoint_unitBump :
     meanFieldWightmanTheory_vacuum, Complex.ofReal_one, one_mul]
   simp
 
-/-- The continuous linear distribution `matrixElementCLM` of
-`meanFieldTemperedWightmanEnhancement` is non-zero on the vacuum state. -/
 theorem meanFieldTemperedWightmanEnhancement_matrixElement_ne_zero :
     meanFieldTemperedWightmanEnhancement.matrixElementCLM ()
       ⟨meanFieldWightmanTheory.vacuum, meanFieldWightmanTheory.vacuum_in_domain⟩
@@ -608,13 +450,6 @@ theorem meanFieldTemperedWightmanEnhancement_matrixElement_ne_zero :
   simp only [meanFieldWightmanTheory_vacuum, Complex.ofReal_one, one_mul] at hval
   simp at hval
 
-/-- `meanFieldWightmanTheory` satisfies the predicate `isNonGaussian`: at four copies of
-`schwartzUnitBump`, `W₄ = 1` whereas the sum of the three `W₂·W₂` pairings is `3`.
-
-This is not a non-vanishing connected 4-point function. The model is a c-number field with
-`W₁ ≠ 0` and `W₂(f, g) = W₁(f) · W₁(g)`, so every truncated function above order 1 is zero;
-`isNonGaussian` compares `W₄` with the pairings only, which is the connected function only
-when `W₁ = 0`. (Integration review, 2026-11-13.) -/
 theorem meanFieldWightmanTheory_isNonGaussian :
     meanFieldWightmanTheory.isNonGaussian := by
   refine ⟨(), (), (), (), schwartzUnitBump, schwartzUnitBump, schwartzUnitBump,
@@ -625,10 +460,6 @@ theorem meanFieldWightmanTheory_isNonGaussian :
   simp only [RCLike.inner_apply, map_one, mul_one]
   norm_num
 
-/-- **Honest 1D Scope Boundary:** Although `meanFieldWightmanTheory` has `fieldMap ≠ 0`,
-`smearedWightmanFunction ≠ 0`, and `isNonGaussian`, its 1-dimensional Hilbert space `H = ℂ`
-means every vector `φ(f) Ω` is collinear with `Ω = 1`, so `WightmanTheory.isNontrivial` fails
-(matching the session 193 note in `WightmanAxioms.lean`). -/
 theorem not_isNontrivial_meanFieldWightmanTheory :
     ¬ meanFieldWightmanTheory.isNontrivial := by
   rintro ⟨α, f, hnot⟩
@@ -638,15 +469,10 @@ theorem not_isNontrivial_meanFieldWightmanTheory :
   simp only [meanFieldWightmanTheory_fieldMap_apply, meanFieldWightmanTheory_vacuum,
     smul_eq_mul, mul_one]
 
-/-- **Joint Inhabitation Theorem:** `WightmanTheory` together with
-`TemperedWightmanEnhancement` is inhabited in pure kernel with zero custom axioms! -/
 theorem temperedWightman_inhabited :
     ∃ (qft : WightmanTheory Unit ℂ), Nonempty (TemperedWightmanEnhancement qft) :=
   ⟨meanFieldWightmanTheory, ⟨meanFieldTemperedWightmanEnhancement⟩⟩
 
-/-- **Non-Zero Field Joint Inhabitation Theorem:** There exists a pure-kernel
-`WightmanTheory Unit ℂ` equipped with `TemperedWightmanEnhancement` whose `fieldMap` and
-smeared 2-point Wightman function are both genuinely non-zero. -/
 theorem temperedWightman_nonzero_inhabited :
     ∃ (qft : WightmanTheory Unit ℂ) (_enh : TemperedWightmanEnhancement qft),
       (∃ f : SchwartzSpace4, qft.fieldMap () f ≠ 0) ∧
@@ -656,32 +482,6 @@ theorem temperedWightman_nonzero_inhabited :
     ⟨schwartzUnitBump, schwartzUnitBump, by
       rw [meanFieldWightmanTheory_twoPoint_unitBump]
       exact one_ne_zero⟩⟩
-
-/-! ## 4. Inline `#check` and Concrete `example` Instantiations -/
-
-#check @TemperedWightmanEnhancement
-#check @TemperedWightmanEnhancement.fieldMapVectorCLM
-#check @TemperedWightmanEnhancement.fieldMap_vector_continuous
-#check @TemperedWightmanEnhancement.smeared_twoPoint_continuous
-#check @TemperedWightmanEnhancement.smeared_twoPoint_continuous_right
-#check @TemperedWightmanEnhancement.smeared_twoPoint_seminorm_bound
-#check @TemperedWightmanEnhancement.fieldMap_add
-#check @TemperedWightmanEnhancement.fieldMap_smul
-#check @TemperedWightmanEnhancement.fieldMap_zero_right
-#check @TemperedWightmanEnhancement.fieldMap_test_add
-#check @TemperedWightmanEnhancement.fieldMap_test_smul
-#check @TemperedWightmanEnhancement.spinRep_inv_mul_cancel
-#check @vacuumWightmanTheory
-#check @vacuumTemperedWightmanEnhancement
-#check @schwartzIntegral_poincareActTestFn
-#check @meanFieldWightmanTheory
-#check @meanFieldTemperedWightmanEnhancement
-#check @meanFieldWightmanTheory_fieldMap_ne_zero
-#check @meanFieldWightmanTheory_twoPoint_unitBump
-#check @meanFieldWightmanTheory_isNonGaussian
-#check @not_isNontrivial_meanFieldWightmanTheory
-#check @temperedWightman_inhabited
-#check @temperedWightman_nonzero_inhabited
 
 example (A : SL2C) :
     (∑ β : Unit, meanFieldWightmanTheory.spinRep A⁻¹ () β *
@@ -699,8 +499,6 @@ example :
       [((), schwartzUnitBump), ((), schwartzUnitBump)] ≠ 0 := by
   rw [meanFieldWightmanTheory_twoPoint_unitBump]
   exact one_ne_zero
-
-/-! ## 5. Pure-Kernel and Sorry-Free Verification Guards -/
 
 assert_no_sorry TemperedWightmanEnhancement
 assert_no_sorry TemperedWightmanEnhancement.fieldMap_add

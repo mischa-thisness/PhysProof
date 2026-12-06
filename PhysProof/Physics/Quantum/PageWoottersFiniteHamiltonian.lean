@@ -1,39 +1,10 @@
-/- @dashboard
-id: page_wootters_finite_hamiltonian
-label: Finite Hamiltonian relational dynamics
-domain: quantum_info
-phase: 10
-difficulty: hard
-blocks: page_wootters_conditioning_bridge
-blockedBy: page_wootters_conditioning
-desc: Derives conditional unitary evolution from an actual finite zero-energy constraint.
-relevance: Distinguishes stationary states, nonzero generators, and positive Born events.
-ref: Page and Wootters, Phys. Rev. D 27 (1983) 2885
-url: https://doi.org/10.1103/PhysRevD.27.2885
--/
-
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import PhysProof.Physics.Quantum.PageWoottersConditioning
 
-/-!
-# Finite Hamiltonian Page--Wootters dynamics
+/-! Finite Hamiltonian Page--Wootters dynamics — The first index of a rectangular complex amplitude matrix labels a clock and the second a system. -/
 
-The first index of a rectangular complex amplitude matrix labels a clock and
-the second a system. The noninteracting constraint is
-`HC * Ψ + Ψ * HS.transpose = 0`; the right factor is a transpose, not an adjoint.
-The clock projection uses the conjugate bra. No positivity of either Hamiltonian
-is assumed: opposite clock and system energies make the constraint nonvacuous.
-
-This finite construction preserves the original opaque Wheeler--DeWitt interface.
-An orbit of finite clock kets need not be orthogonal or a complete time POVM.
-No ideal continuous clock, cosmological constraint, or infinite-dimensional result
-is inferred. A zero constraint on a particular state does not make the total
-Hamiltonian the zero operator and does not contradict Stone's theorem.
--/
-
-set_option autoImplicit false
 noncomputable section
 
 namespace PhysProof.Quantum.PageWoottersFiniteHamiltonian
@@ -43,15 +14,11 @@ open scoped Matrix.Norms.Operator
 
 variable {C S : Type*} [Fintype C] [Fintype S] [DecidableEq C] [DecidableEq S]
 
-/-- Actual bra projection of a bipartite amplitude matrix onto a clock ket. -/
 def conditioned (Ψ : Matrix C S ℂ) (c : C → ℂ) : S → ℂ := star c ᵥ* Ψ
 
-/-- Finite Hamiltonian evolution in units where Planck's constant is one. -/
 def evolution (H : Matrix C C ℂ) (t : ℝ) : Matrix C C ℂ :=
   NormedSpace.exp ((-(t : ℂ) * Complex.I) • H)
 
-/-- Exponential intertwining for genuinely rectangular matrices, obtained from
-the convergent exponential series and the given generator intertwining. -/
 theorem exp_intertwine (A : Matrix C C ℂ) (B : Matrix S S ℂ)
     (Ψ : Matrix C S ℂ) (h : A * Ψ = Ψ * B) :
     NormedSpace.exp A * Ψ = Ψ * NormedSpace.exp B := by
@@ -82,7 +49,6 @@ theorem exp_intertwine (A : Matrix C C ℂ) (B : Matrix S S ℂ)
   simp only [Matrix.mul_smul] at hR
   exact hL.unique hR
 
-/-- Hermitian Hamiltonians produce actual unitary matrices. -/
 theorem evolution_unitary (H : Matrix C C ℂ) (hH : H.IsHermitian) (t : ℝ) :
     (evolution H t)ᴴ * evolution H t = 1 ∧
       evolution H t * (evolution H t)ᴴ = 1 := by
@@ -102,8 +68,6 @@ theorem evolution_unitary (H : Matrix C C ℂ) (hH : H.IsHermitian) (t : ℝ) :
     NormedSpace.exp_zero]
   exact ⟨rfl, rfl⟩
 
-/-- The clock bra changes the exponential sign before the constraint transfers
-it to the system ket. System Hermiticity is not needed for this algebraic identity. -/
 theorem clock_intertwine (HC : Matrix C C ℂ) (HS : Matrix S S ℂ)
     (Ψ : Matrix C S ℂ) (hHC : HC.IsHermitian)
     (hconstraint : HC * Ψ + Ψ * HS.transpose = 0) (t : ℝ) :
@@ -126,8 +90,6 @@ theorem clock_intertwine (HC : Matrix C C ℂ) (HS : Matrix S S ℂ)
       rw [← Matrix.transpose_smul, Matrix.exp_transpose]
       rfl
 
-/-- Actual joint stationarity under the two local evolutions. This is a theorem
-about the constrained state, not an assertion that its total generator is zero. -/
 theorem constraint_implies_stationary (HC : Matrix C C ℂ) (HS : Matrix S S ℂ)
     (Ψ : Matrix C S ℂ) (hHC : HC.IsHermitian)
     (hconstraint : HC * Ψ + Ψ * HS.transpose = 0) (t : ℝ) :
@@ -135,8 +97,6 @@ theorem constraint_implies_stationary (HC : Matrix C C ℂ) (HS : Matrix S S ℂ
   rw [Matrix.mul_assoc, ← clock_intertwine HC HS Ψ hHC hconstraint t,
     ← Matrix.mul_assoc, (evolution_unitary HC hHC t).2, Matrix.one_mul]
 
-/-- The conditional system vector follows its own Hamiltonian, derived from
-an actual noninteracting zero-energy constraint and the conjugate clock bra. -/
 theorem conditioned_evolves (HC : Matrix C C ℂ) (HS : Matrix S S ℂ)
     (Ψ : Matrix C S ℂ) (hHC : HC.IsHermitian)
     (hconstraint : HC * Ψ + Ψ * HS.transpose = 0) (c₀ : C → ℂ) (t : ℝ) :
@@ -146,10 +106,8 @@ theorem conditioned_evolves (HC : Matrix C C ℂ) (HS : Matrix S S ℂ)
     clock_intertwine HC HS Ψ hHC hconstraint t,
     ← Matrix.vecMul_vecMul, Matrix.vecMul_transpose]
 
-/-- Squared Hilbert norm of a finite ket, with no normalization stipulated. -/
 def ketMass (x : C → ℂ) : ℝ := ∑ i, Complex.normSq (x i)
 
-/-- Born mass of the actual clock projection. -/
 def clockMass (Ψ : Matrix C S ℂ) (c : C → ℂ) : ℝ := ketMass (conditioned Ψ c)
 
 omit [DecidableEq C] in
@@ -161,7 +119,6 @@ lemma ketMass_cast (x : C → ℂ) : (ketMass x : ℂ) = star x ⬝ᵥ x := by
   simp only [ketMass, Complex.ofReal_sum, Complex.normSq_eq_conj_mul_self,
     dotProduct, Pi.star_apply, Complex.star_def]
 
-/-- A unitary matrix preserves the actual sum of Born weights. -/
 theorem ketMass_mulVec (U : Matrix C C ℂ) (hU : Uᴴ * U = 1) (x : C → ℂ) :
     ketMass (U *ᵥ x) = ketMass x := by
   apply Complex.ofReal_injective
@@ -169,7 +126,6 @@ theorem ketMass_mulVec (U : Matrix C C ℂ) (hU : Uᴴ * U = 1) (x : C → ℂ) 
     Matrix.vecMul_vecMul, hU, Matrix.vecMul_one]
 
 omit [DecidableEq S] in
-/-- The probability of the moving clock event is constant along its orbit. -/
 theorem clockMass_constant (HC : Matrix C C ℂ) (HS : Matrix S S ℂ)
     (Ψ : Matrix C S ℂ) (hHC : HC.IsHermitian) (hHS : HS.IsHermitian)
     (hconstraint : HC * Ψ + Ψ * HS.transpose = 0) (c₀ : C → ℂ) (t : ℝ) :
@@ -180,7 +136,6 @@ theorem clockMass_constant (HC : Matrix C C ℂ) (HS : Matrix S S ℂ)
   exact ketMass_mulVec _ (evolution_unitary HS hHS t).1 _
 
 omit [DecidableEq C] in
-/-- A zero Born mass means that the actual finite vector is zero. -/
 theorem ketMass_eq_zero_iff (x : C → ℂ) : ketMass x = 0 ↔ x = 0 := by
   constructor
   · intro h
@@ -192,8 +147,6 @@ theorem ketMass_eq_zero_iff (x : C → ℂ) : ketMass x = 0 ↔ x = 0 := by
     simp [ketMass]
 
 omit [DecidableEq S] in
-/-- A zero-probability clock event stays zero; it does not define a normalized
-conditional state by dividing through a totalized zero denominator. -/
 theorem conditioned_zero_of_clockMass_zero (HC : Matrix C C ℂ) (HS : Matrix S S ℂ)
     (Ψ : Matrix C S ℂ) (hHC : HC.IsHermitian)
     (hconstraint : HC * Ψ + Ψ * HS.transpose = 0) (c₀ : C → ℂ)
@@ -204,8 +157,6 @@ theorem conditioned_zero_of_clockMass_zero (HC : Matrix C C ℂ) (HS : Matrix S 
   have hz : conditioned Ψ c₀ = 0 := (ketMass_eq_zero_iff _).mp hzero
   rw [hz, Matrix.mulVec_zero]
 
-
-/-- Real-parameter Schrödinger derivative of the actual matrix-exponential orbit. -/
 theorem evolution_mulVec_hasDerivAt (H : Matrix C C ℂ) (x : C → ℂ) (t : ℝ) :
     HasDerivAt (fun u : ℝ => evolution H u *ᵥ x)
       ((-Complex.I) • (H *ᵥ (evolution H t *ᵥ x))) t := by
@@ -225,7 +176,6 @@ theorem evolution_mulVec_hasDerivAt (H : Matrix C C ℂ) (x : C → ℂ) (t : �
   simpa only [← he, K, Matrix.smul_mul, Matrix.smul_mulVec, Matrix.mulVec_mulVec] using hd
 
 omit [DecidableEq S] in
-/-- Conditioning obeys Schrödinger's equation, with the bra sign earned above. -/
 theorem conditioned_hasDerivAt (HC : Matrix C C ℂ) (HS : Matrix S S ℂ)
     (Ψ : Matrix C S ℂ) (hHC : HC.IsHermitian)
     (hconstraint : HC * Ψ + Ψ * HS.transpose = 0) (c₀ : C → ℂ) (t : ℝ) :
@@ -240,12 +190,10 @@ lemma ketMass_smul (z : ℂ) (x : C → ℂ) :
     ketMass (z • x) = Complex.normSq z * ketMass x := by
   simp only [ketMass, Pi.smul_apply, smul_eq_mul, Complex.normSq_mul, Finset.mul_sum]
 
-/-- Totalized formula; its physical normalized-state claim requires positive Born mass. -/
 def normalizedConditioned (Ψ : Matrix C S ℂ) (c : C → ℂ) : S → ℂ :=
   ((Real.sqrt (clockMass Ψ c))⁻¹ : ℝ) • conditioned Ψ c
 
 omit [DecidableEq C] [DecidableEq S] in
-/-- Positive Born mass earns normalization; zero events are not covered by this statement. -/
 theorem normalizedConditioned_mass (Ψ : Matrix C S ℂ) (c : C → ℂ)
     (hp : 0 < clockMass Ψ c) : ketMass (normalizedConditioned Ψ c) = 1 := by
   have hs : Real.sqrt (clockMass Ψ c) ≠ 0 := ne_of_gt (Real.sqrt_pos.2 hp)
@@ -259,13 +207,11 @@ theorem normalizedConditioned_mass (Ψ : Matrix C S ℂ) (c : C → ℂ)
     _ = 1 := by field_simp
 
 omit [DecidableEq C] [DecidableEq S] in
-/-- The totalized formula is exactly zero at zero-probability events. -/
 theorem normalizedConditioned_zero (Ψ : Matrix C S ℂ) (c : C → ℂ)
     (hz : clockMass Ψ c = 0) : normalizedConditioned Ψ c = 0 := by
   ext j
   simp [normalizedConditioned, hz]
 
-/-- Actual normalized conditional evolution on every positive clock event. -/
 theorem normalizedConditioned_evolves (HC : Matrix C C ℂ) (HS : Matrix S S ℂ)
     (Ψ : Matrix C S ℂ) (hHC : HC.IsHermitian) (hHS : HS.IsHermitian)
     (hconstraint : HC * Ψ + Ψ * HS.transpose = 0) (c₀ : C → ℂ) (t : ℝ) :
@@ -275,11 +221,9 @@ theorem normalizedConditioned_evolves (HC : Matrix C C ℂ) (HS : Matrix S S ℂ
     conditioned_evolves HC HS Ψ hHC hconstraint]
   exact (Matrix.mulVec_smul _ _ _).symm
 
-/-- Total Born weight of the rectangular joint pure state. -/
 def jointMass (Ψ : Matrix C S ℂ) : ℝ := ∑ i, ∑ j, Complex.normSq (Ψ i j)
 
 omit [DecidableEq C] [DecidableEq S] in
-/-- Cauchy--Schwarz bounds the actual clock-event mass, including null events. -/
 theorem clockMass_le (Ψ : Matrix C S ℂ) (c : C → ℂ) :
     clockMass Ψ c ≤ ketMass c * jointMass Ψ := by
   have hc (j : S) : Complex.normSq (conditioned Ψ c j) ≤
@@ -297,15 +241,12 @@ theorem clockMass_le (Ψ : Matrix C S ℂ) (c : C → ℂ) :
     _ = ketMass c * jointMass Ψ := by rw [← Finset.mul_sum, Finset.sum_comm]; rfl
 
 omit [DecidableEq C] [DecidableEq S] in
-/-- Normalized joint and clock kets give an actual probability in `[0,1]`. -/
 theorem clockMass_probability (Ψ : Matrix C S ℂ) (c : C → ℂ)
     (hΨ : jointMass Ψ = 1) (hc : ketMass c = 1) :
     0 ≤ clockMass Ψ c ∧ clockMass Ψ c ≤ 1 := by
   exact ⟨ketMass_nonneg _, by simpa [hΨ, hc] using clockMass_le Ψ c⟩
 
 omit [DecidableEq S] in
-/-- The normalized conditional vector satisfies the same real Schrödinger ODE.
-Together with `normalizedConditioned_mass`, this applies to physical positive events. -/
 theorem normalizedConditioned_hasDerivAt (HC : Matrix C C ℂ) (HS : Matrix S S ℂ)
     (Ψ : Matrix C S ℂ) (hHC : HC.IsHermitian) (hHS : HS.IsHermitian)
     (hconstraint : HC * Ψ + Ψ * HS.transpose = 0) (c₀ : C → ℂ) (t : ℝ) :
@@ -315,7 +256,6 @@ theorem normalizedConditioned_hasDerivAt (HC : Matrix C C ℂ) (HS : Matrix S S 
   simp only [normalizedConditioned_evolves HC HS Ψ hHC hHS hconstraint]
   exact evolution_mulVec_hasDerivAt HS (normalizedConditioned Ψ c₀) t
 
-/-- Concrete singular rectangular example: three clock levels and two system levels. -/
 def exampleClockH : Matrix (Fin 3) (Fin 3) ℂ := diagonal ![-1, 1, 0]
 def exampleSystemH : Matrix (Fin 2) (Fin 2) ℂ := diagonal ![1, -1]
 def exampleState : Matrix (Fin 3) (Fin 2) ℂ :=
@@ -327,7 +267,6 @@ def plusKet : Fin 2 → ℂ :=
 def minusKet : Fin 2 → ℂ :=
   ![(PageWoottersConditioning.r : ℂ), -(PageWoottersConditioning.r : ℂ)]
 
-/-- Both generators are genuine Hermitian matrices. -/
 theorem example_hermitian : exampleClockH.IsHermitian ∧ exampleSystemH.IsHermitian := by
   constructor
   · apply Matrix.isHermitian_diagonal_iff.mpr
@@ -337,7 +276,6 @@ theorem example_hermitian : exampleClockH.IsHermitian ∧ exampleSystemH.IsHermi
     intro i
     fin_cases i <;> simp [isSelfAdjoint_iff]
 
-/-- Actual nonzero joint state is annihilated by the total Hamiltonian. -/
 theorem example_constraint :
     exampleClockH * exampleState + exampleState * exampleSystemH.transpose = 0 := by
   ext i j
@@ -345,7 +283,6 @@ theorem example_constraint :
     simp [exampleClockH, exampleSystemH, exampleState, Matrix.diagonal_transpose,
       Matrix.vecMul, dotProduct, Fin.sum_univ_two]
 
-/-- The joint state and all tested preparation/readout kets are normalized. -/
 theorem example_normalized : jointMass exampleState = 1 ∧ ketMass exampleClock = 1 ∧
     ketMass plusKet = 1 ∧ ketMass minusKet = 1 := by
   have hr := PageWoottersConditioning.r_sq
@@ -353,7 +290,6 @@ theorem example_normalized : jointMass exampleState = 1 ∧ ketMass exampleClock
     Fin.sum_univ_succ, Complex.normSq_ofReal, Complex.normSq_neg]
   nlinarith
 
-/-- A nonzero two-by-two minor proves actual pure-state nonfactorization. -/
 theorem example_entangled : ¬ ∃ a : Fin 3 → ℂ, ∃ b : Fin 2 → ℂ,
     exampleState = Matrix.vecMulVec a b := by
   have hm : exampleState 0 0 * exampleState 1 1 -
@@ -368,7 +304,6 @@ theorem example_entangled : ¬ ∃ a : Fin 3 → ℂ, ∃ b : Fin 2 → ℂ,
   rw [hm] at hz
   norm_num at hz
 
-/-- The total generator is nonzero as an operator on rectangular amplitudes. -/
 theorem example_total_generator_nonzero :
     (fun X : Matrix (Fin 3) (Fin 2) ℂ =>
       exampleClockH * X + X * exampleSystemH.transpose) ≠ 0 := by
@@ -377,7 +312,6 @@ theorem example_total_generator_nonzero :
   norm_num [exampleClockH, exampleSystemH, Matrix.diagonal_transpose,
     Matrix.vecMul, dotProduct, Fin.sum_univ_succ] at he
 
-/-- Initial conditioning has probability one half, with no normalized-state premise. -/
 theorem example_conditioned_zero : conditioned exampleState exampleClock = ![1/2, 1/2] := by
   ext j
   fin_cases j <;>
@@ -389,7 +323,6 @@ theorem example_clockMass (t : ℝ) :
   rw [clockMass_constant _ _ _ example_hermitian.1 example_hermitian.2 example_constraint]
   norm_num [clockMass, example_conditioned_zero, ketMass, Fin.sum_univ_two]
 
-/-- Exponential of the actual diagonal system Hamiltonian, with its signed phases. -/
 theorem example_system_evolution (t : ℝ) :
     evolution exampleSystemH t =
       diagonal ![Complex.exp (-(t : ℂ) * Complex.I), Complex.exp ((t : ℂ) * Complex.I)] := by
@@ -399,7 +332,6 @@ theorem example_system_evolution (t : ℝ) :
   ext j
   fin_cases j <;> simp [← Complex.exp_eq_exp_ℂ]
 
-/-- The conditioned state has changing relative phases, not merely a global phase. -/
 theorem example_conditioned (t : ℝ) :
     conditioned exampleState (evolution exampleClockH t *ᵥ exampleClock) =
       ![Complex.exp (-(t : ℂ) * Complex.I) / 2,
@@ -409,12 +341,9 @@ theorem example_conditioned (t : ℝ) :
   ext j
   fin_cases j <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, div_eq_mul_inv]
 
-/-- Conditional probability of a normalized system readout on the actual moving clock event.
-The general definition is totalized; the example's denominator is proved strictly positive. -/
 def readoutProb (Ψ : Matrix C S ℂ) (c : C → ℂ) (v : S → ℂ) : ℝ :=
   Complex.normSq (star v ⬝ᵥ conditioned Ψ c) / clockMass Ψ c
 
-/-- Actual plus/minus Born probabilities demonstrate nontrivial relational dynamics. -/
 theorem example_readout (t : ℝ) :
     readoutProb exampleState (evolution exampleClockH t *ᵥ exampleClock) plusKet =
       Real.cos t ^ 2 ∧
@@ -446,7 +375,6 @@ theorem example_readout (t : ℝ) :
     simp only [readoutProb, example_clockMass, hp, hm, Complex.normSq_mul,
       Complex.normSq_neg, Complex.normSq_I, Complex.normSq_ofReal] <;> nlinarith
 
-/-- The plus readout changes from certainty to impossibility at two actual clock times. -/
 theorem example_changing_observable :
     readoutProb exampleState (evolution exampleClockH 0 *ᵥ exampleClock) plusKet = 1 ∧
     readoutProb exampleState (evolution exampleClockH (Real.pi / 2) *ᵥ exampleClock)
@@ -455,7 +383,6 @@ theorem example_changing_observable :
   · simpa using (example_readout 0).1
   · simpa using (example_readout (Real.pi / 2)).1
 
-/-- A normalized third clock level has probability zero and no normalized conditional state. -/
 theorem example_null_event (t : ℝ) :
     ketMass (![0, 0, 1] : Fin 3 → ℂ) = 1 ∧
     clockMass exampleState (evolution exampleClockH t *ᵥ ![0, 0, 1]) = 0 ∧
@@ -469,13 +396,10 @@ theorem example_null_event (t : ℝ) :
   exact ⟨by simp [ketMass, Fin.sum_univ_succ], ht, normalizedConditioned_zero _ _ ht⟩
 
 omit [Fintype S] [DecidableEq S] in
-/-- Zero Hamiltonians give a static conditional ket. This definitional boundary check
-unfolds `evolution` and uses `exp 0 = 1`; it is not a nonzero-generator dynamics proof. -/
 theorem zero_generators_static (Ψ : Matrix C S ℂ) (c : C → ℂ) (t : ℝ) :
     conditioned Ψ (evolution (0 : Matrix C C ℂ) t *ᵥ c) = conditioned Ψ c := by
   simp [evolution]
 
-/-- A stationary normalized product in the same nonzero Hamiltonians. -/
 def productState : Matrix (Fin 3) (Fin 2) ℂ := !![1, 0; 0, 0; 0, 0]
 
 theorem product_constraint :
@@ -485,7 +409,6 @@ theorem product_constraint :
     simp [exampleClockH, exampleSystemH, productState, Matrix.diagonal_transpose,
       Matrix.vecMul, dotProduct, Fin.sum_univ_two]
 
-/-- This product's conditional ket acquires only a global phase. -/
 theorem product_conditioned (t : ℝ) :
     conditioned productState (evolution exampleClockH t *ᵥ ![1, 0, 0]) =
       Complex.exp (-(t : ℂ) * Complex.I) • (![1, 0] : Fin 2 → ℂ) := by
@@ -496,7 +419,6 @@ theorem product_conditioned (t : ℝ) :
     simp [conditioned, productState, Matrix.vecMul, Matrix.mulVec, dotProduct,
       Fin.sum_univ_succ]
 
-/-- Normalized product, positive clock probability, and static system readout. -/
 theorem product_static_readout (t : ℝ) :
     jointMass productState = 1 ∧
     clockMass productState (evolution exampleClockH t *ᵥ ![1, 0, 0]) = 1 ∧
@@ -510,8 +432,6 @@ theorem product_static_readout (t : ℝ) :
   refine ⟨by simp [jointMass, productState, Fin.sum_univ_succ], hm, ?_⟩
   simpa [readoutProb, hm, product_conditioned, dotProduct, Fin.sum_univ_two] using hn
 
-/-- Dropping the actual constraint gives a normalized positive-event countercontrol:
-a static clock cannot create the nonzero system Schrödinger derivative. -/
 theorem constraint_is_needed :
     ¬ HasDerivAt
       (fun t : ℝ => conditioned productState (evolution (0 : Matrix (Fin 3) (Fin 3) ℂ) t
@@ -529,13 +449,9 @@ theorem constraint_is_needed :
   change star (1 : ℂ) = 0 at hz
   norm_num at hz
 
-/-- A normalized product superposition, used only to test the missing constraint. -/
 def unconstrainedState : Matrix (Fin 3) (Fin 2) ℂ :=
   !![(PageWoottersConditioning.r : ℂ), (PageWoottersConditioning.r : ℂ); 0, 0; 0, 0]
 
-/-- Here the actual clock is static and has probability one, but the proposed
-system evolution changes the plus probability to zero. Thus dropping the
-constraint can fail at the observable level, not just at the vector phase. -/
 theorem constraint_needed_for_readout :
     jointMass unconstrainedState = 1 ∧
     clockMass unconstrainedState (![1, 0, 0] : Fin 3 → ℂ) = 1 ∧
@@ -575,8 +491,6 @@ theorem constraint_needed_for_readout :
     ring
   rw [hz, Complex.normSq_zero]
 
-#check conditioned
-#check evolution
 assert_pure_kernel conditioned
 assert_pure_kernel evolution
 assert_pure_kernel exp_intertwine
@@ -630,18 +544,5 @@ assert_pure_kernel product_static_readout
 assert_pure_kernel constraint_is_needed
 assert_pure_kernel unconstrainedState
 assert_pure_kernel constraint_needed_for_readout
-#print axioms constraint_needed_for_readout
-#print axioms exp_intertwine
-#print axioms conditioned_evolves
-#print axioms conditioned_hasDerivAt
-#print axioms normalizedConditioned_mass
-#print axioms clockMass_probability
-#print axioms example_entangled
-#print axioms example_readout
-#print axioms product_static_readout
-#print axioms constraint_is_needed
-#print axioms example_null_event
-#print axioms clockMass_constant
-#print axioms conditioned_zero_of_clockMass_zero
 
 end PhysProof.Quantum.PageWoottersFiniteHamiltonian

@@ -1,16 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.SegalFieldSelfAdjoint
 import PhysProof.Analysis.UnboundedOperator.StonesTheorem
 
-/-!
-# The actual Segal unitary group
-
-The Borel Stone construction is applied to the earned self-adjoint graph closure
-of the actual finite-particle Segal operator. The generator is that closure,
-and finite-particle orbit derivatives retain the repository's `exp(itλ)` sign.
-Nonzero smearing moves the vacuum at some nonzero time; zero smearing gives
-the identity on the full Fock space. No preservation of the finite-particle
-core by exponentials, strong commutation or Weyl relation is asserted.
--/
+/-! The actual Segal unitary group — The Borel Stone construction is applied to the earned self-adjoint graph closure of the actual finite-particle Segal operator. -/
 
 noncomputable section
 
@@ -18,7 +9,6 @@ namespace PhysProof.BoseFockSpace
 
 variable {h : Type*} [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteSpace h]
 
-/-- The norm-one vacuum makes Fock space nontrivial even for a trivial one-particle space. -/
 theorem segalFockNontrivial : Nontrivial (BoseFockSpace h) := by
   refine ⟨⟨vacuum h, 0, ?_⟩⟩
   intro he
@@ -28,23 +18,17 @@ theorem segalFockNontrivial : Nontrivial (BoseFockSpace h) := by
 
 attribute [local instance] segalFockNontrivial
 
-/-- The actual Borel spectral measure of the proved canonical Segal closure. -/
 def segalSpectralPVMB (f : h) : BorelPVM (BoseFockSpace h) :=
   stoneSpectralPVMB ⟨UnboundedOperator.closure (segalOperator f),
     segalOperator_closure_selfAdjoint f⟩
 
-/-- The actual Stone group `exp(it closure(Φ(f)))`, built from its Borel spectral measure. -/
 def segalUnitaryGroup (f : h) : StronglyContUnitaryGroup (BoseFockSpace h) :=
   stonesEquivB ⟨UnboundedOperator.closure (segalOperator f),
     segalOperator_closure_selfAdjoint f⟩
 
-#check @segalSpectralPVMB
-#check @segalUnitaryGroup
-
 theorem segalUnitaryGroup_eq_borel (f : h) :
     segalUnitaryGroup f = BorelPVM.stoneGroupB (segalSpectralPVMB f) := rfl
 
-/-- Equality of unbounded operators includes the full generator domain and action. -/
 theorem segalUnitaryGroup_generator (f : h) :
     (segalUnitaryGroup f).generator = UnboundedOperator.closure (segalOperator f) :=
   stonesEquivB_generator _
@@ -72,7 +56,6 @@ theorem segalUnitaryGroup_continuous (f : h) (Ψ : BoseFockSpace h) :
     Continuous (fun t : ℝ => ((segalUnitaryGroup f).U t).toClm Ψ) :=
   (segalUnitaryGroup f).strong_continuity Ψ
 
-/-- Every original core vector lies in the generator domain with its original field value. -/
 theorem segalUnitaryGroup_generator_core (f : h) {Ψ : BoseFockSpace h}
     (hΨ : Ψ ∈ finiteParticle h) :
     ∃ hdom : Ψ ∈ (segalUnitaryGroup f).generator.domain,
@@ -86,7 +69,6 @@ theorem segalUnitaryGroup_generator_core (f : h) {Ψ : BoseFockSpace h}
   subst x
   exact ⟨hx, congrArg Prod.snd he⟩
 
-/-- The positive `i` sign is earned from the repository's `exp(itλ)` Stone convention. -/
 theorem segalUnitaryGroup_hasDerivAt_core (f : h) {Ψ : BoseFockSpace h}
     (hΨ : Ψ ∈ finiteParticle h) (t : ℝ) :
     HasDerivAt (fun s : ℝ => ((segalUnitaryGroup f).U s).toClm Ψ)
@@ -100,7 +82,6 @@ theorem segalUnitaryGroup_hasDerivAt_zero (f : h) {Ψ : BoseFockSpace h}
       (Complex.I • segalField f Ψ) 0 := by
   simpa only [segalUnitaryGroup_zero] using segalUnitaryGroup_hasDerivAt_core f hΨ 0
 
-/-- Zero smearing gives zero derivative on the core, then identity on all vectors by density. -/
 theorem segalUnitaryGroup_zero_smearing (t : ℝ) (Ψ : BoseFockSpace h) :
     ((segalUnitaryGroup (0 : h)).U t).toClm Ψ = Ψ := by
   have hcore : ∀ Φ ∈ finiteParticle h,
@@ -123,7 +104,6 @@ theorem segalUnitaryGroup_zero_smearing (t : ℝ) (Ψ : BoseFockSpace h) :
   rw [hclm]
   rfl
 
-/-- Nonzero vacuum velocity prevents the entire vacuum orbit from being constant. -/
 theorem segalUnitaryGroup_moves_vacuum (f : h) (hf : f ≠ 0) :
     ∃ t : ℝ, t ≠ 0 ∧ ((segalUnitaryGroup f).U t).toClm (vacuum h) ≠ vacuum h := by
   have hm : ∃ t : ℝ, ((segalUnitaryGroup f).U t).toClm (vacuum h) ≠ vacuum h := by
@@ -166,10 +146,5 @@ assert_pure_kernel segalUnitaryGroup_hasDerivAt_core
 assert_pure_kernel segalUnitaryGroup_hasDerivAt_zero
 assert_pure_kernel segalUnitaryGroup_zero_smearing
 assert_pure_kernel segalUnitaryGroup_moves_vacuum
-
-#print axioms segalUnitaryGroup
-#print axioms segalUnitaryGroup_hasDerivAt_core
-#print axioms segalUnitaryGroup_zero_smearing
-#print axioms segalUnitaryGroup_moves_vacuum
 
 end PhysProof.BoseFockSpace

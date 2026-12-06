@@ -2,16 +2,8 @@ import PhysProof.Physics.Quantum.SingletBorn
 import PhysProof.Physics.Quantum.GroverThreeQubit
 import PhysProof.Validation.QuantumInfo.QuantumAlgorithmBenchmarksTest
 
-/-!
-# Quantum benchmark values tied to explicit states
+/-! Quantum benchmark values tied to explicit states — The recorded Grover iteration count is two. -/
 
-The recorded Grover iteration count is two. At precisely that number of
-oracle/diffusion steps the explicit eight-amplitude model gives 121/128.
-This is a theoretical success probability, not an experimental measurement.
-The singlet bridge identifies the Bell file's correlation with a unit-state
-Born expectation. `IdentityCapacityBenchmark.lean` separately connects the
-one-bit benchmark with a proved operational identity-channel capacity.
--/
 namespace PhysProof
 
 theorem grover_recorded_iterations_and_derived_success :
@@ -23,16 +15,11 @@ theorem singlet_benchmark_from_born (a b : ℝ) :
     SingletBorn.expectation a b = quantumCorrelation_singlet a b :=
   SingletBorn.expectation_eq_bell_correlation a b
 
-#check grover_recorded_iterations_and_derived_success
 example : (grover_3qubit_iterations.value : ℝ) = 2 :=
   grover_recorded_iterations_and_derived_success.1
 assert_pure_kernel grover_recorded_iterations_and_derived_success
 assert_pure_kernel singlet_benchmark_from_born
 
-/-- **Derived 3-qubit Grover benchmark lock.** Connects the floor of the
-    Grover optimal-iteration formula `⌊(π/4)√8⌋ = 2`, the derived eight-state
-    Born success probability `121 / 128` after two iterations, and the
-    `GroverThreeQubitTest` consistency certificate. -/
 theorem grover_three_qubit_benchmark_matches_derived :
     (grover_3qubit_iterations.value : ℝ) =
       ((⌊(Real.pi / 4) * Real.sqrt 8⌋ : ℤ) : ℝ) ∧
@@ -42,30 +29,18 @@ theorem grover_three_qubit_benchmark_matches_derived :
    GroverThreeQubit.successProbability_eq,
    groverThreeQubitTest_consistent⟩
 
-/-- **Derived singlet Born-rule correlation lock.** Connects the explicit
-    two-qubit singlet Born expectation `SingletBorn.expectation a b` to the
-    Bell singlet correlation `-cos(a - b)` and certifies exact anti-correlation
-    `-1` at aligned measurement axes `b = a`. -/
 theorem singlet_born_correlation_matches_derived (a b : ℝ) :
     SingletBorn.expectation a b = quantumCorrelation_singlet a b ∧
     SingletBorn.expectation a a = -1 := by
   refine ⟨SingletBorn.expectation_eq_bell_correlation a b, ?_⟩
   rw [SingletBorn.expectation_eq_neg_cos, sub_self, Real.cos_zero]
 
-/-- The CHSH correlator evaluated directly from the explicit two-qubit singlet Born expectations
-`SingletBorn.expectation` at the Tsirelson angles `(0, π/2, π/4, -π/4)`. -/
 noncomputable def dqb_w7_singletBornCHSH : ℝ :=
   |SingletBorn.expectation 0 (Real.pi / 4) +
     SingletBorn.expectation 0 (-(Real.pi / 4)) +
     SingletBorn.expectation (Real.pi / 2) (Real.pi / 4) -
     SingletBorn.expectation (Real.pi / 2) (-(Real.pi / 4))|
 
-/-- **Derived 3-qubit Grover unitarity, amplitude-amplification ratio, and falsifier lock.**
-    Connects the initial and two-step norm conservation (`GroverThreeQubit.initial_unit`,
-    `GroverThreeQubit.afterTwo_unit`), the initial Born probability `initial 0 ^ 2 = 1 / 8`,
-    the two-step amplification ratio `successProbability / (initial 0 ^ 2) = 121 / 16`,
-    membership of `(grover_3qubit_iterations.value : ℝ)` in `GroverThreeQubitTest.theoreticalBound`,
-    and the sub-optimal query falsifier `grover_sub_optimal_iterations_falsified`. -/
 theorem dqb_w7_grover_unitarity_and_amplification_matches_derived :
     (∑ i, GroverThreeQubit.initial i ^ 2) = 1 ∧
     (∑ i, GroverThreeQubit.afterTwo i ^ 2) = 1 ∧
@@ -84,12 +59,6 @@ theorem dqb_w7_grover_unitarity_and_amplification_matches_derived :
     rw [grover_3qubit_iterations_value, Set.mem_Icc]
     norm_num
 
-/-- **Derived singlet Born-rule CHSH Tsirelson violation and Bell no-go lock.**
-    Connects `SingletBorn.singlet_unit`, observable involutivity `SingletBorn.axis_sq`,
-    the Tsirelson identity `2 * √2 = √8`, the strict CHSH violation
-    `(grover_3qubit_iterations.value : ℝ) < dqb_w7_singletBornCHSH`, and the Bell no-go
-    theorem excluding any `LocalHiddenVariableModel` from reproducing the four
-    `SingletBorn.expectation` values. -/
 theorem dqb_w7_singlet_born_chsh_tsirelson_matches_derived :
     (∑ i : Fin 2 × Fin 2, SingletBorn.singlet i ^ 2) = 1 ∧
     (∀ θ : ℝ, SingletBorn.axis θ * SingletBorn.axis θ = 1) ∧
@@ -108,11 +77,6 @@ theorem dqb_w7_singlet_born_chsh_tsirelson_matches_derived :
   · simp only [SingletBorn.expectation_eq_bell_correlation]
     exact bells_theorem
 
-/-- **Derived 3-qubit Grover unmarked-state suppression and total failure-mass lock.**
-    After two Grover iterations on eight basis states, each unmarked state carries Born
-    probability `1 / 128`, the marked-to-unmarked probability ratio is `121`, the total
-    failure probability across all seven unmarked states is `7 / 128`, and the optimal
-    iteration bound equals `Set.Icc ((⌊(π/4)√8⌋ : ℤ) : ℝ) ((⌊(π/4)√8⌋ : ℤ) : ℝ)`. -/
 theorem dqb_w3_grover_unmarked_suppression_and_failure_mass_matches_derived :
     GroverThreeQubit.afterTwo 1 ^ 2 = 1 / 128 ∧
     GroverThreeQubit.successProbability / (GroverThreeQubit.afterTwo 1 ^ 2) = 121 ∧
@@ -129,10 +93,6 @@ theorem dqb_w3_grover_unmarked_suppression_and_failure_mass_matches_derived :
   · rw [GroverThreeQubit.successProbability_eq, hunmarked]
     norm_num
 
-/-- **Derived singlet Born quadrature correlations and Tsirelson-square lock.**
-    Connects anti-aligned (`a, a + π → 1`) and orthogonal (`a, a + π/2 → 0`) singlet Born
-    expectations, the exact Tsirelson evaluation `dqb_w7_singletBornCHSH = 2 * √2`, and
-    the squared CHSH identity `dqb_w7_singletBornCHSH ^ 2 = 4 * grover_3qubit_iterations.value = 8`. -/
 theorem dqb_w3_singlet_quadrature_and_tsirelson_square_matches_derived (a : ℝ) :
     SingletBorn.expectation a (a + Real.pi) = 1 ∧
     SingletBorn.expectation a (a + Real.pi / 2) = 0 ∧
@@ -160,12 +120,6 @@ theorem dqb_w3_singlet_quadrature_and_tsirelson_square_matches_derived (a : ℝ)
   · rw [hchsh_eq, grover_3qubit_iterations_value, mul_pow, Real.sq_sqrt (by norm_num)]
     norm_num
 
-/-- **Wave 15 derived 3-qubit Grover one-step success probability, two-step amplification gain,
-    and marked-to-unmarked amplitude ratio lock.** Connects the one-step marked amplitude
-    `GroverThreeQubit.step GroverThreeQubit.initial 0 = 5 / (2 * √8)`, the one-step Born
-    success probability `25 / 32`, the second-iteration probability gain
-    `successProbability - 25 / 32 = 21 / 128`, the two-step amplitude ratio
-    `afterTwo 0 / afterTwo 1 = -11`, and `GroverThreeQubitTest` consistency. -/
 theorem dqb_w15_grover_one_step_and_two_step_gain_matches_derived :
     GroverThreeQubit.step GroverThreeQubit.initial 0 = 5 / (2 * Real.sqrt 8) ∧
     (GroverThreeQubit.step GroverThreeQubit.initial 0) ^ 2 = 25 / 32 ∧
@@ -195,11 +149,6 @@ theorem dqb_w15_grover_one_step_and_two_step_gain_matches_derived :
     have hsqrt8 : Real.sqrt 8 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
     field_simp [hsqrt8]
 
-/-- **Wave 15 derived singlet Born hexagonal-angle correlations (`π/3`, `2π/3`) and squared
-    Tsirelson excess lock.** Proves `SingletBorn.expectation a (a + π/3) = -1/2`,
-    `SingletBorn.expectation a (a + 2π/3) = 1/2`, their exact cancellation, and that the
-    squared Tsirelson CHSH correlator exceeds `(grover_3qubit_iterations.value)² = 4`
-    by `4`, paired with `GroverThreeQubitTest` consistency. -/
 theorem dqb_w15_singlet_hexagonal_axes_and_chsh_excess_matches_derived (a : ℝ) :
     SingletBorn.expectation a (a + Real.pi / 3) = -1 / 2 ∧
     SingletBorn.expectation a (a + 2 * Real.pi / 3) = 1 / 2 ∧
@@ -224,10 +173,6 @@ theorem dqb_w15_singlet_hexagonal_axes_and_chsh_excess_matches_derived (a : ℝ)
     grover_3qubit_iterations_value]
   norm_num
 
-/-- **Wave 19 derived 3-qubit Grover one-step unmarked amplitude and probability normalization
-    partition.** Proves `GroverThreeQubit.step GroverThreeQubit.initial 1 = 1 / (2 * √8)`,
-    single unmarked probability `1 / 32`, total one-step norm `(step initial 0)² + 7 * (step initial 1)² = 1`,
-    and marked-to-unmarked probability ratio `25`, paired with `GroverThreeQubitTest` consistency. -/
 theorem dqb_w19_grover_one_step_unmarked_and_norm_split_matches_derived :
     GroverThreeQubit.step GroverThreeQubit.initial 1 = 1 / (2 * Real.sqrt 8) ∧
     (GroverThreeQubit.step GroverThreeQubit.initial 1) ^ 2 = 1 / 32 ∧
@@ -253,11 +198,6 @@ theorem dqb_w19_grover_one_step_unmarked_and_norm_split_matches_derived :
   · rw [hsq0, hsq1]
     norm_num
 
-/-- **Wave 19 derived singlet Born `π/4` and `3π/4` CHSH summand correlations and squared gap.**
-    Proves `SingletBorn.expectation a (a + π/4) = -√2/2`,
-    `SingletBorn.expectation a (a + 3π/4) = √2/2`, their exact cancellation, and that their
-    squared difference equals `grover_3qubit_iterations.value = 2`, paired with
-    `GroverThreeQubitTest` consistency. -/
 theorem dqb_w19_singlet_quarter_pi_and_chsh_summand_decomposition_matches_derived (a : ℝ) :
     SingletBorn.expectation a (a + Real.pi / 4) = -Real.sqrt 2 / 2 ∧
     SingletBorn.expectation a (a + 3 * Real.pi / 4) = Real.sqrt 2 / 2 ∧
@@ -286,11 +226,6 @@ theorem dqb_w19_singlet_quarter_pi_and_chsh_summand_decomposition_matches_derive
     _ = 2 := Real.sq_sqrt (by norm_num)
     _ = ((2 : ℚ) : ℝ) := by norm_num
 
-/-- **Wave 23 derived 3-qubit Grover Chebyshev-to-state-vector bridge and step-to-step probability
-    ratios.** Identifies the explicit eight-state Born probabilities after one and two Grover steps
-    with `qalgo_groverSuccessProb1` and `qalgo_groverSuccessProb2` at `initial 0 ^ 2 = 1/8`,
-    and derives the step-2 over step-1 marked (`121/100`) and unmarked (`1/4`) probability ratios,
-    paired with `GroverThreeQubitTest` consistency. -/
 theorem dqb_w23_grover_step_to_step_probability_ratios_and_chebyshev_bridge_matches_derived :
     (GroverThreeQubit.step GroverThreeQubit.initial 0) ^ 2 =
       qalgo_groverSuccessProb1 (GroverThreeQubit.initial 0 ^ 2) ∧
@@ -323,10 +258,6 @@ theorem dqb_w23_grover_step_to_step_probability_ratios_and_chebyshev_bridge_matc
   · rw [hunm2, hsq1]
     norm_num
 
-/-- **Wave 23 derived singlet Born Pythagorean quadrature identity and `π/6` correlation.**
-    Proves that for any axis `a` and angle offset `θ`, the squared singlet Born expectations along
-    orthogonal relative axes `a + θ` and `a + θ + π/2` sum to `1`, and evaluates the `π/6`
-    expectation `-√3/2` with square `3/4`, paired with `GroverThreeQubitTest` consistency. -/
 theorem dqb_w23_singlet_sixth_pi_and_pythagorean_quadrature_matches_derived (a θ : ℝ) :
     (SingletBorn.expectation a (a + θ)) ^ 2 +
       (SingletBorn.expectation a (a + θ + Real.pi / 2)) ^ 2 = 1 ∧
@@ -353,10 +284,6 @@ theorem dqb_w23_singlet_sixth_pi_and_pythagorean_quadrature_matches_derived (a �
         = (Real.sqrt 3) ^ 2 / 4 := by ring
       _ = 3 / 4 := by rw [Real.sq_sqrt (by norm_num)]
 
-/-- Wave 27 derived two-step Grover probability conservation `p₀ + 7 p₁ = 1` across the marked
-and 7 unmarked basis states, together with the one-step amplitude ratio `5` and two-step
-marked-to-unmarked probability ratio `121` (`(11/16)² / (1/16)²`), anchored to
-`grover_3qubit_iterations` and `GroverThreeQubitTest`. -/
 theorem dqb_w27_grover_marked_unmarked_probability_conservation_and_ratio_matches_derived :
     GroverThreeQubit.afterTwo 0 ^ 2 + 7 * (GroverThreeQubit.afterTwo 1 ^ 2) = 1 ∧
     GroverThreeQubit.step GroverThreeQubit.initial 0 /
@@ -378,9 +305,6 @@ theorem dqb_w27_grover_marked_unmarked_probability_conservation_and_ratio_matche
   · rw [hrat2]
     norm_num
 
-/-- Wave 27 derived singlet Born opposite-axis cancellation `E(a, a + θ) + E(a, a + θ + π) = 0`,
-together with the obtuse `5π/6` correlation `E(a, a + 5π/6) = √3/2` and its squared intensity
-`3/4`, anchored to `grover_3qubit_iterations` and `GroverThreeQubitTest`. -/
 theorem dqb_w27_singlet_five_sixth_pi_and_opposite_axis_sum_matches_derived (a θ : ℝ) :
     SingletBorn.expectation a (a + θ) + SingletBorn.expectation a (a + θ + Real.pi) = 0 ∧
     SingletBorn.expectation a (a + 5 * Real.pi / 6) = Real.sqrt 3 / 2 ∧
@@ -403,10 +327,6 @@ theorem dqb_w27_singlet_five_sixth_pi_and_opposite_axis_sum_matches_derived (a �
         = (Real.sqrt 3) ^ 2 / 4 := by ring
       _ = 3 / 4 := by rw [Real.sq_sqrt (by norm_num)]
 
-/-- Wave 31 derived Grover two-step amplitude gap `afterTwo 0 - afterTwo 1 = 3 / √8`, its squared
-separation `9/8`, and the marked-minus-unmarked probability excess
-`afterTwo 0 ^ 2 - 7 * afterTwo 1 ^ 2 = 57/64`, anchored to `grover_3qubit_iterations` and
-`GroverThreeQubitTest`. -/
 theorem dqb_w31_grover_amp_prob_gap_matches_derived :
     GroverThreeQubit.afterTwo 0 - GroverThreeQubit.afterTwo 1 = 3 / Real.sqrt 8 ∧
     (GroverThreeQubit.afterTwo 0 - GroverThreeQubit.afterTwo 1) ^ 2 = 9 / 8 ∧
@@ -435,9 +355,6 @@ theorem dqb_w31_grover_amp_prob_gap_matches_derived :
   · rw [hp0, hp1]
     norm_num
 
-/-- Wave 31 derived singlet Born reflection symmetry `E(a, a - θ) = E(a, a + θ)` and antipodal-to-
-aligned difference `E(a, a) - E(a, a + π) = -grover_3qubit_iterations.value = -2` (with squared
-span `4`), anchored to `grover_3qubit_iterations` and `GroverThreeQubitTest`. -/
 theorem dqb_w31_singlet_refl_pi_diff_matches_derived (a θ : ℝ) :
     SingletBorn.expectation a (a - θ) = SingletBorn.expectation a (a + θ) ∧
     SingletBorn.expectation a a - SingletBorn.expectation a (a + Real.pi) =
@@ -458,23 +375,6 @@ theorem dqb_w31_singlet_refl_pi_diff_matches_derived (a θ : ℝ) :
   · rw [hdiff]
     norm_num
 
-#check grover_three_qubit_benchmark_matches_derived
-#check singlet_born_correlation_matches_derived
-#check dqb_w7_singletBornCHSH
-#check dqb_w7_grover_unitarity_and_amplification_matches_derived
-#check dqb_w7_singlet_born_chsh_tsirelson_matches_derived
-#check dqb_w3_grover_unmarked_suppression_and_failure_mass_matches_derived
-#check dqb_w3_singlet_quadrature_and_tsirelson_square_matches_derived
-#check dqb_w15_grover_one_step_and_two_step_gain_matches_derived
-#check dqb_w15_singlet_hexagonal_axes_and_chsh_excess_matches_derived
-#check dqb_w19_grover_one_step_unmarked_and_norm_split_matches_derived
-#check dqb_w19_singlet_quarter_pi_and_chsh_summand_decomposition_matches_derived
-#check dqb_w23_grover_step_to_step_probability_ratios_and_chebyshev_bridge_matches_derived
-#check dqb_w23_singlet_sixth_pi_and_pythagorean_quadrature_matches_derived
-#check dqb_w27_grover_marked_unmarked_probability_conservation_and_ratio_matches_derived
-#check dqb_w27_singlet_five_sixth_pi_and_opposite_axis_sum_matches_derived
-#check dqb_w31_grover_amp_prob_gap_matches_derived
-#check dqb_w31_singlet_refl_pi_diff_matches_derived
 example :
     GroverThreeQubit.successProbability / (GroverThreeQubit.initial 0 ^ 2) = 121 / 16 :=
   dqb_w7_grover_unitarity_and_amplification_matches_derived.2.2.2.1

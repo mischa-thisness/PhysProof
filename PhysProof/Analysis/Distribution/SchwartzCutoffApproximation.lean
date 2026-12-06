@@ -14,7 +14,6 @@ namespace PhysProof.SchwartzCutoffApproximation
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E]
 
-/-- The same fixed smooth bump is dilated for every cutoff. -/
 def bump : ContDiffBump (0 : E) := ⟨1, 2, by norm_num, by norm_num⟩
 
 def radius (n : ℕ) : ℝ := n + 1
@@ -68,7 +67,6 @@ theorem multiplier_compact (n : ℕ) : HasCompactSupport (multiplier (E := E) n)
   (isCompact_closedBall 0 (2 * radius n)).of_isClosed_subset isClosed_closure
     (closure_minimal (multiplier_support n) isClosed_closedBall)
 
-/-- Multiplication preserves support even when the supplied region is arbitrary. -/
 def cutoff (n : ℕ) (f : SchwartzMap E ℝ) : SchwartzMap E ℝ :=
   ((multiplier_compact n).mul_right (f' := f)).toSchwartzMap
     ((multiplier_smooth n).mul (f.smooth ⊤))
@@ -97,7 +95,6 @@ theorem cutoff_eq_on_ball (n : ℕ) (f : SchwartzMap E ℝ) :
   intro x hx
   rw [cutoff_apply, multiplier_one n (by simpa using hx), one_mul]
 
-/-- A cutoff already agrees exactly when the test is supported in its inner ball. -/
 theorem cutoff_eq_of_support_subset (n : ℕ) (f : SchwartzMap E ℝ)
     (hf : Function.support f ⊆ Metric.closedBall 0 (radius n)) : cutoff n f = f := by
   ext x
@@ -105,7 +102,6 @@ theorem cutoff_eq_of_support_subset (n : ℕ) (f : SchwartzMap E ℝ)
   · simp only [cutoff_apply, hx, mul_zero]
   · exact cutoff_eq_on_ball n f (hf hx)
 
-/-- Compact tests are eventually fixed exactly, not merely approximated. -/
 theorem eventually_cutoff_eq (f : SchwartzMap E ℝ) (hf : HasCompactSupport (f : E → ℝ)) :
     ∀ᶠ n : ℕ in atTop, cutoff n f = f := by
   obtain ⟨R, hR⟩ := Metric.isBounded_iff_subset_closedBall (0 : E) |>.mp hf.isCompact.isBounded
@@ -119,7 +115,6 @@ theorem eventually_cutoff_eq (f : SchwartzMap E ℝ) (hf : HasCompactSupport (f 
   dsimp [radius]
   exact hr.trans (by linarith)
 
-/-- Fixed derivative bounds for the one bump, independent of cutoff radius. -/
 def derivativeBound (j : ℕ) : ℝ :=
   SchwartzMap.seminorm ℝ 0 j
     ((bump (E := E)).hasCompactSupport.toSchwartzMap (bump (E := E)).contDiff : SchwartzMap E ℝ)
@@ -162,7 +157,6 @@ theorem errorMultiplier_derivative_bound (n j : ℕ) (x : E) :
   | zero => simp
   | succ j => simp [iteratedFDeriv_succ_const]
 
-/-- The extra polynomial weight provides one inverse-radius factor. -/
 def errorBound (k j : ℕ) (f : SchwartzMap E ℝ) : ℝ :=
   ∑ i ∈ Finset.range (j + 1), (j.choose i : ℝ) * (derivativeBound (E := E) i + 1) *
     SchwartzMap.seminorm ℝ (k + 1) (j - i) f
@@ -179,7 +173,6 @@ theorem cutoff_error_coe (n : ℕ) (f : SchwartzMap E ℝ) :
   simp only [SchwartzMap.sub_apply, cutoff_apply, errorMultiplier]
   ring
 
-/-- A quantitative estimate in every actual Schwartz seminorm. -/
 theorem seminorm_error_le (n k j : ℕ) (f : SchwartzMap E ℝ) :
     SchwartzMap.seminorm ℝ k j (cutoff n f - f) ≤ errorBound k j f / radius n := by
   apply SchwartzMap.seminorm_le_bound ℝ k j _
@@ -228,7 +221,6 @@ theorem seminorm_error_le (n k j : ℕ) (f : SchwartzMap E ℝ) :
         · exact mul_nonneg (Nat.cast_nonneg _)
             (add_nonneg (derivativeBound_nonneg i) zero_le_one)
 
-/-- Compact cutoffs converge in the full Schwartz topology, not just pointwise. -/
 theorem tendsto_cutoff (f : SchwartzMap E ℝ) :
     Tendsto (fun n : ℕ => cutoff n f) atTop (𝓝 f) := by
   rw [(schwartz_withSeminorms ℝ E ℝ).tendsto_nhds]
@@ -238,9 +230,6 @@ theorem tendsto_cutoff (f : SchwartzMap E ℝ) :
       (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (errorBound k j f)
   filter_upwards [ht.eventually (gt_mem_nhds hε)] with n hn
   exact (seminorm_error_le n k j f).trans_lt hn
-
-#check @cutoff
-#check @tendsto_cutoff
 
 assert_pure_kernel bump
 assert_pure_kernel radius
@@ -273,9 +262,5 @@ assert_pure_kernel errorBound_nonneg
 assert_pure_kernel cutoff_error_coe
 assert_pure_kernel seminorm_error_le
 assert_pure_kernel tendsto_cutoff
-#print axioms cutoff_support_region
-#print axioms multiplier_derivative_bound
-#print axioms tendsto_cutoff
-#print axioms eventually_cutoff_eq
 
 end PhysProof.SchwartzCutoffApproximation

@@ -5,12 +5,7 @@ import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.Analytic.IsolatedZeros
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Joint Fourier extension from uniformly bounded periodic strips
-
-The one-variable strip data are earned independently of the joint Fourier sum.
-Contour shifting fixes both the Fourier normalization and the sign of the decay.
--/
+/-! Joint Fourier extension from uniformly bounded periodic strips — The one-variable strip data are earned independently of the joint Fourier sum. -/
 
 noncomputable section
 open Complex Set MeasureTheory Topology
@@ -18,10 +13,8 @@ open scoped Interval
 
 namespace PhysProof.UniformStripFourierExtension
 
-/-- Closed horizontal strip used for the one-variable contour shift. -/
 def closedStrip (σ : ℝ) : Set ℂ := {z | |z.im| ≤ σ}
 
-/-- The entire character extending the normalized unit-circle character. -/
 def character (k : ℤ) (z : ℂ) : ℂ :=
   Complex.exp (2 * Real.pi * I * k * z)
 
@@ -47,11 +40,9 @@ theorem norm_character (k : ℤ) (z : ℂ) :
   congr 1
   simp [Complex.mul_re, Complex.mul_im]
 
-/-- The normalization is integration over a unit interval, with no extra factor. -/
 def coefficient (F : ℂ → ℂ) (k : ℤ) : ℂ :=
   ∫ t : ℝ in 0..1, character (-k) t * F t
 
-/-- The two vertical sides cancel because the integrand has period one. -/
 theorem horizontal_integral_eq (F : ℂ → ℂ) (hper : Function.Periodic F 1)
     {σ y : ℝ} (hσ : 0 ≤ σ) (hy : |y| ≤ σ)
     (hF : DifferentiableOn ℂ F (closedStrip σ)) :
@@ -77,7 +68,6 @@ theorem horizontal_integral_eq (F : ℂ → ℂ) (hper : Function.Periodic F 1)
   rw [hv] at h
   simpa only [zero_mul, add_zero, add_sub_cancel_right, sub_eq_zero] using h
 
-/-- The shifted integral is the same Fourier coefficient, including its complex phase. -/
 theorem coefficient_eq_shift (F : ℂ → ℂ) (hper : Function.Periodic F 1)
     {σ y : ℝ} (hσ : 0 ≤ σ) (hy : |y| ≤ σ)
     (hF : DifferentiableOn ℂ F (closedStrip σ)) (k : ℤ) :
@@ -87,7 +77,6 @@ theorem coefficient_eq_shift (F : ℂ → ℂ) (hper : Function.Periodic F 1)
     ((character_periodic (-k)).mul hper) hσ hy
     ((differentiable_character (-k)).differentiableOn.mul hF)
 
-/-- Moving opposite to the frequency gives exponential Fourier decay. -/
 theorem norm_coefficient_le (F : ℂ → ℂ) (hper : Function.Periodic F 1)
     {σ C : ℝ} (hσ : 0 ≤ σ)
     (hF : DifferentiableOn ℂ F (closedStrip σ))
@@ -115,7 +104,6 @@ theorem norm_coefficient_le (F : ℂ → ℂ) (hper : Function.Periodic F 1)
   · have h := hs σ (by simp [abs_of_nonneg hσ])
     simpa [abs_of_neg (lt_of_not_ge hk), mul_comm, mul_left_comm, mul_assoc] using h
 
-/-- The raw unit-interval normalization agrees with Mathlib's Haar coefficient. -/
 theorem coefficient_eq_fourierCoeff (F : ℂ → ℂ) (g : UnitAddCircle → ℂ)
     (hreal : ∀ t : ℝ, F t = g t) (k : ℤ) :
     coefficient F k = fourierCoeff g k := by
@@ -125,14 +113,12 @@ theorem coefficient_eq_fourierCoeff (F : ℂ → ℂ) (g : UnitAddCircle → ℂ
   intro t _
   simp only [character_real, hreal, smul_eq_mul]
 
--- These are the same normalized Haar instances fixed by AddCircleMulti.
 local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 local instance : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
   inferInstanceAs (IsProbabilityMeasure AddCircle.haarAddCircle)
 local instance : Measure.IsAddHaarMeasure (volume : Measure UnitAddCircle) :=
   inferInstanceAs (Measure.IsAddHaarMeasure AddCircle.haarAddCircle)
 
-/-- One-variable strip data at every real choice of the other three coordinates. -/
 def HasStripSlices (g : C(UnitAddTorus (Fin 4), ℂ)) (σ C : ℝ) : Prop :=
   ∀ (i : Fin 4) (θ : UnitAddTorus (Fin 3)), ∃ F : ℂ → ℂ,
     Function.Periodic F 1 ∧ AnalyticOnNhd ℂ F (closedStrip σ) ∧
@@ -159,7 +145,6 @@ theorem mFourier_insertNth (n : Fin 4 → ℤ) (i : Fin 4)
   rw [Fin.prod_univ_succAbove _ i]
   simp
 
-/-- Exact Fubini identity for the normalized four-torus coefficient. -/
 theorem mFourierCoeff_eq_iterated (g : C(UnitAddTorus (Fin 4), ℂ))
     (n : Fin 4 → ℤ) (i : Fin 4) :
     UnitAddTorus.mFourierCoeff g n = ∫ θ : UnitAddTorus (Fin 3),
@@ -194,7 +179,6 @@ theorem mFourierCoeff_eq_iterated (g : C(UnitAddTorus (Fin 4), ℂ))
       ring
     _ = _ := integral_const_mul _ _
 
-/-- Every coordinate gives an exponential bound for the same joint coefficient. -/
 theorem norm_mFourierCoeff_le_coordinate (g : C(UnitAddTorus (Fin 4), ℂ))
     {σ C : ℝ} (hσ : 0 ≤ σ) (hs : HasStripSlices g σ C)
     (n : Fin 4 → ℤ) (i : Fin 4) :
@@ -219,10 +203,8 @@ theorem norm_mFourierCoeff_le_coordinate (g : C(UnitAddTorus (Fin 4), ℂ))
       exact (mul_le_mul_of_nonneg_right hm (norm_nonneg _)).trans (by simpa using hb θ))
   simpa using h
 
-/-- Total absolute frequency, with the real casts explicit. -/
 def frequencySize {d : ℕ} (n : Fin d → ℤ) : ℝ := ∑ i, |(n i : ℝ)|
 
-/-- Product geometric weight used for every normal-convergence estimate. -/
 def weight {d : ℕ} (a : ℝ) (n : Fin d → ℤ) : ℝ :=
   Real.exp (-a * frequencySize n)
 
@@ -232,7 +214,6 @@ theorem frequencySize_nonneg {d : ℕ} (n : Fin d → ℤ) : 0 ≤ frequencySize
 theorem weight_nonneg {d : ℕ} (a : ℝ) (n : Fin d → ℤ) : 0 ≤ weight a n :=
   Real.exp_nonneg _
 
-/-- Taking the largest coordinate loses only the fixed dimension factor four. -/
 theorem norm_mFourierCoeff_le_weight (g : C(UnitAddTorus (Fin 4), ℂ))
     {σ C : ℝ} (hσ : 0 ≤ σ) (hC : 0 ≤ C) (hs : HasStripSlices g σ C)
     (n : Fin 4 → ℤ) :
@@ -249,7 +230,6 @@ theorem norm_mFourierCoeff_le_weight (g : C(UnitAddTorus (Fin 4), ℂ))
   have h := mul_le_mul_of_nonneg_left hn hp
   nlinarith
 
-/-- The exact one-dimensional geometric sum, counting zero only once. -/
 theorem hasSum_integer_weight {a : ℝ} (ha : 0 < a) :
     HasSum (fun n : ℤ => Real.exp (-a * |(n : ℝ)|))
       ((1 + Real.exp (-a)) / (1 - Real.exp (-a))) := by
@@ -278,7 +258,6 @@ theorem weight_cons {d : ℕ} (a : ℝ) (k : ℤ) (n : Fin d → ℤ) :
   simp only [weight, frequencySize, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ]
   rw [mul_add, Real.exp_add]
 
-/-- The product weight has an explicit finite sum in every finite dimension. -/
 theorem hasSum_weight {a : ℝ} (ha : 0 < a) (d : ℕ) :
     HasSum (weight (d := d) a)
       (((1 + Real.exp (-a)) / (1 - Real.exp (-a))) ^ d) := by
@@ -304,7 +283,6 @@ theorem tsum_weight {a : ℝ} (ha : 0 < a) (d : ℕ) :
     (∑' n : Fin d → ℤ, weight a n) =
       ((1 + Real.exp (-a)) / (1 - Real.exp (-a))) ^ d := (hasSum_weight ha d).tsum_eq
 
-/-- The real joint boundary is an absolutely convergent Fourier series. -/
 theorem summable_mFourierCoeff (g : C(UnitAddTorus (Fin 4), ℂ))
     {σ C : ℝ} (hσ : 0 < σ) (hC : 0 ≤ C) (hs : HasStripSlices g σ C) :
     Summable (UnitAddTorus.mFourierCoeff g) := by
@@ -312,7 +290,6 @@ theorem summable_mFourierCoeff (g : C(UnitAddTorus (Fin 4), ℂ))
   exact (Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
     (norm_mFourierCoeff_le_weight g hσ.le hC hs) hw).of_norm
 
-/-- The complex linear frequency functional on the four complex coordinates. -/
 def frequencyLinear (n : Fin 4 → ℤ) : (Fin 4 → ℂ) →L[ℂ] ℂ :=
   ∑ i, (n i : ℂ) • ContinuousLinearMap.proj i
 
@@ -332,7 +309,6 @@ theorem norm_frequencyLinear_le (n : Fin 4 → ℤ) :
       mul_le_mul_of_nonneg_left (norm_le_pi_norm z i) (abs_nonneg _))
     _ = frequencySize n * ‖z‖ := by rw [← Finset.sum_mul]; rfl
 
-/-- Entire joint complex Fourier character. -/
 def wave (n : Fin 4 → ℤ) (z : Fin 4 → ℂ) : ℂ :=
   Complex.exp ((2 * Real.pi * I) * frequencyLinear n z)
 
@@ -373,10 +349,8 @@ theorem norm_wave_le (n : Fin 4 → ℤ) (z : Fin 4 → ℂ)
       mul_le_mul_of_nonneg_left (Finset.sum_le_sum (fun i _ => hi i)) (by positivity)
     _ = _ := by rw [← Finset.sum_mul]; unfold frequencySize; ring
 
-/-- Conservative fixed joint domain, strictly smaller than the original strips. -/
 def smallStrip (σ : ℝ) : Set (Fin 4 → ℂ) := {z | ∀ i, |(z i).im| < σ / 8}
 
-/-- The extension is the actual, absolutely convergent joint Fourier series. -/
 def extension (g : C(UnitAddTorus (Fin 4), ℂ)) (z : Fin 4 → ℂ) : ℂ :=
   ∑' n, UnitAddTorus.mFourierCoeff g n * wave n z
 
@@ -412,7 +386,6 @@ theorem extension_real (g : C(UnitAddTorus (Fin 4), ℂ))
     (summable_mFourierCoeff g hσ hC hs) (fun i => (t i : UnitAddCircle))
   simpa only [extension, wave_real, smul_eq_mul] using h.tsum_eq
 
-/-- An explicit geometric majorant, before the separate power/uniqueness argument. -/
 theorem norm_extension_le_geometric (g : C(UnitAddTorus (Fin 4), ℂ))
     {σ C : ℝ} (hσ : 0 < σ) (hC : 0 ≤ C) (hs : HasStripSlices g σ C)
     {z : Fin 4 → ℂ} (hz : z ∈ smallStrip σ) :
@@ -428,7 +401,6 @@ theorem norm_extension_le_geometric (g : C(UnitAddTorus (Fin 4), ℂ))
       hn.tsum_le_tsum (norm_term_le g hσ.le hC hs hz) hw
     _ = _ := by rw [tsum_mul_left, tsum_weight (by positivity)]
 
-/-- The polynomial frequency factor is absorbed by half of the exponential decay. -/
 theorem frequencySize_mul_weight_le {d : ℕ} {a : ℝ} (ha : 0 < a) (n : Fin d → ℤ) :
     frequencySize n * weight a n ≤ (2 / a) * weight (a / 2) n := by
   have h := (Real.mul_exp_neg_le_exp_neg_one (a / 2 * frequencySize n)).trans
@@ -461,7 +433,6 @@ theorem convex_smallStrip (σ : ℝ) : Convex ℝ (smallStrip σ) := by
   simpa only [smallStrip, Set.pi, mem_univ, true_imp_iff] using!
     (convex_pi (s := Set.univ) (t := fun _ : Fin 4 => {z : ℂ | |z.im| < σ / 8}) (fun _ _ => h))
 
-/-- The actual differentiated series, with convergence justified below. -/
 def extensionDerivative (g : C(UnitAddTorus (Fin 4), ℂ)) (z : Fin 4 → ℂ) :
     (Fin 4 → ℂ) →L[ℂ] ℂ :=
   ∑' n, (UnitAddTorus.mFourierCoeff g n * wave n z) •
@@ -488,7 +459,6 @@ theorem norm_termDerivative_le (g : C(UnitAddTorus (Fin 4), ℂ))
       mul_le_mul_of_nonneg_left (frequencySize_mul_weight_le (by positivity) n) (by positivity)
     _ = _ := by rw [show (Real.pi * σ / 4) / 2 = Real.pi * σ / 8 by ring]; ring
 
-/-- Joint complex Fréchet differentiability of the constructed Fourier extension. -/
 theorem hasFDerivAt_extension (g : C(UnitAddTorus (Fin 4), ℂ))
     {σ C : ℝ} (hσ : 0 < σ) (hC : 0 ≤ C) (hs : HasStripSlices g σ C)
     {z : Fin 4 → ℂ} (hz : z ∈ smallStrip σ) :
@@ -509,7 +479,6 @@ theorem differentiableOn_extension (g : C(UnitAddTorus (Fin 4), ℂ))
     DifferentiableOn ℂ (extension g) (smallStrip σ) :=
   fun _ hz => (hasFDerivAt_extension g hσ hC hs hz).differentiableAt.differentiableWithinAt
 
-/-- One-variable identity on a horizontal strip, with accumulation earned from real points. -/
 theorem eqOn_openStrip_of_real {r : ℝ} (hr : 0 < r) {f g : ℂ → ℂ}
     (hf : AnalyticOnNhd ℂ f {z | |z.im| < r})
     (hg : AnalyticOnNhd ℂ g {z | |z.im| < r})
@@ -527,7 +496,6 @@ theorem eqOn_openStrip_of_real {r : ℝ} (hr : 0 < r) {f g : ℂ → ℂ}
   · simpa only [dist_zero_left, Complex.norm_real, Real.norm_eq_abs,
       abs_of_pos (half_pos hε)] using (half_lt_self hε)
 
-/-- Uniqueness on the same joint domain, earned by four one-variable identity arguments. -/
 theorem eqOn_smallStrip_of_real {σ : ℝ} (hσ : 0 < σ)
     {H K : (Fin 4 → ℂ) → ℂ}
     (hH : DifferentiableOn ℂ H (smallStrip σ))
@@ -589,7 +557,6 @@ theorem HasStripSlices.pow {g : C(UnitAddTorus (Fin 4), ℂ)} {σ C : ℝ}
   · intro z hz; rw [norm_pow]; exact pow_le_pow_left₀ (norm_nonneg _) (hb z hz) N
   · intro t; simpa using congrArg (fun w : ℂ => w ^ N) (he t)
 
-/-- Powers commute with extension by uniqueness, on a domain independent of the exponent. -/
 theorem extension_pow (g : C(UnitAddTorus (Fin 4), ℂ))
     {σ C : ℝ} (hσ : 0 < σ) (hC : 0 ≤ C) (hs : HasStripSlices g σ C)
     (N : ℕ) {z : Fin 4 → ℂ} (hz : z ∈ smallStrip σ) :
@@ -603,7 +570,6 @@ theorem extension_pow (g : C(UnitAddTorus (Fin 4), ℂ))
     extension_real g hσ hC hs]
   rfl
 
-/-- The exact input bound is retained on the fixed smaller joint domain. -/
 theorem norm_extension_le (g : C(UnitAddTorus (Fin 4), ℂ))
     {σ C : ℝ} (hσ : 0 < σ) (hC : 0 ≤ C) (hs : HasStripSlices g σ C)
     {z : Fin 4 → ℂ} (hz : z ∈ smallStrip σ) : ‖extension g z‖ ≤ C := by
@@ -621,7 +587,6 @@ theorem norm_extension_le (g : C(UnitAddTorus (Fin 4), ℂ))
     simpa only [K, mul_comm] using hb
   exact (not_lt_of_ge hbound) hN
 
-/-- Exact single-frequency normalization for the actual torus coefficients. -/
 theorem mFourierCoeff_monomial (n k : Fin 4 → ℤ) :
     UnitAddTorus.mFourierCoeff (UnitAddTorus.mFourier n) k = if k = n then 1 else 0 := by
   classical
@@ -664,7 +629,6 @@ theorem hasStripSlices_monomial (n : Fin 4 → ℤ) {σ N : ℝ}
   · intro t
     simpa only [character_real] using (mFourier_insertNth n i (t : UnitAddCircle) θ).symm
 
-/-- Constant and zero inputs have the expected genuine extension. -/
 theorem extension_constant (c : ℂ) {σ : ℝ} (hσ : 0 < σ)
     {z : Fin 4 → ℂ} (hz : z ∈ smallStrip σ) :
     extension (ContinuousMap.const (UnitAddTorus (Fin 4)) c) z = c := by
@@ -676,8 +640,6 @@ theorem extension_constant (c : ℂ) {σ : ℝ} (hσ : 0 < σ)
   intro t
   exact extension_real _ hσ (norm_nonneg c) hs t
 
-/-- The unchanged original product strip cannot in general retain the slice bound.
-The entire periodic four-frequency function supplies an interior counterexample. -/
 theorem full_product_strip_control :
     HasStripSlices (UnitAddTorus.mFourier (fun _ : Fin 4 => 1)) 1 (Real.exp (2 * Real.pi)) ∧
     (∀ i : Fin 4, |((fun _ : Fin 4 => -(3 / 4 : ℂ) * I) i).im| < 1) ∧
@@ -691,7 +653,6 @@ theorem full_product_strip_control :
     norm_num [Fin.sum_univ_succ]
     linarith [Real.pi_pos]
 
-#check norm_coefficient_le
 example : character 0 0 = 1 := by simp [character]
 
 assert_pure_kernel closedStrip
@@ -753,15 +714,5 @@ assert_pure_kernel norm_mFourier_apply
 assert_pure_kernel hasStripSlices_monomial
 assert_pure_kernel extension_constant
 assert_pure_kernel full_product_strip_control
-#print axioms full_product_strip_control
-#print axioms norm_extension_le
-#print axioms hasFDerivAt_extension
-#print axioms norm_extension_le_geometric
-#print axioms extension_real
-#print axioms hasSum_weight
-#print axioms summable_mFourierCoeff
-#print axioms norm_mFourierCoeff_le_coordinate
-#print axioms horizontal_integral_eq
-#print axioms norm_coefficient_le
 
 end PhysProof.UniformStripFourierExtension

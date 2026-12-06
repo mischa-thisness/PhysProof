@@ -5,14 +5,15 @@ lean/OAI/Analysis/ModularRecovery/TomitaResolvent.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.SpectralCalculus
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 
-namespace PhysProof.ModularTheory
-
 /-! Resolvents of the half-exponential and the closed Tomita graph. -/
+
+namespace PhysProof.ModularTheory
 
 universe u
 

@@ -4,11 +4,12 @@ Adapted from OpenAI math adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 Source: Machines/MachineUnaryAdd.lean. See unary-source-manifest.json and NOTICE.md.
 PhysProof changes: generic extraction, namespaces, local natBits encoding.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.UnaryMultiply
 import PhysProof.Foundations.Complexity.CookLevin.UnaryAdd
 
-/-! Horner evaluation by actual unary machines. Width is fixed for each machine;
-this does not claim a uniform polynomial-time evaluator in a varying degree. -/
+/-! Horner evaluation by actual unary machines. Width is fixed for each machine; this does not claim a uniform polynomial-time evaluator in a varying degree. -/
+
 namespace PhysProof.CookLevin.Machines
 namespace MachineRadixStep
 
@@ -225,7 +226,6 @@ def programInPolynomialTime (slots : Fin 6 ↪ K) (base : K → List Bool) (radi
     exact steps_le_timePolynomial radix acc digit
 
 end MachineRadixStep
-
 
 namespace MachineHorner
 
@@ -748,7 +748,6 @@ def hornerInEncodedPolynomialTime (slots : Layout width ↪ K) (labels : Label w
 
 end MachineHorner
 
-#check MachineHorner.hornerInEncodedPolynomialTime
 assert_pure_kernel MachineRadixStep.radixStepInTime
 assert_pure_kernel MachineHorner.hornerTrace
 assert_pure_kernel MachineHorner.hornerInEncodedPolynomialTime

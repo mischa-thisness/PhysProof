@@ -1,19 +1,9 @@
-/-
-Copyright (c) 2026 PhysProof Contributors.
-Released under CC0 1.0 Universal as described in the file LICENSE.
--/
 import PhysProof.Analysis.SpectralTheory.BorelSpectralMeasure
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.Normed.Group.Tannery
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Direct sums of Borel spectral measures
-
-Coordinate orthogonal projections act on the actual Hilbert direct sum `lp H 2`.
-Strong countable additivity uses dominated convergence of the squared norms
-of the coordinate errors; pointwise convergence alone is not enough.
--/
+/-! Direct sums of Borel spectral measures — Coordinate orthogonal projections act on the actual Hilbert direct sum `lp H 2`. -/
 
 noncomputable section
 open MeasureTheory Filter Topology Function
@@ -24,14 +14,12 @@ namespace PhysProof.DirectSumBorelPVM
 variable {ι : Type*} {H : ι → Type*} [∀ i, NormedAddCommGroup (H i)]
   [∀ i, InnerProductSpace ℂ (H i)] [∀ i, CompleteSpace (H i)]
 
-/-- Coordinatewise action of a family of orthogonal projections. -/
 def projectionLinear (P : ∀ i, OrthogonalProjection (H i)) : lp H 2 →ₗ[ℂ] lp H 2 where
   toFun x := ⟨fun i => (P i).toClm (x i),
     (lp.memℓp x).mono' (fun i => (P i).norm_apply_le (x i))⟩
   map_add' x y := by ext i; exact map_add (P i).toClm _ _
   map_smul' c x := by ext i; exact map_smul (P i).toClm _ _
 
-/-- Uniform coordinate contractions give a bounded operator on the full sum. -/
 def projectionOp (P : ∀ i, OrthogonalProjection (H i)) : lp H 2 →L[ℂ] lp H 2 :=
   (projectionLinear P).mkContinuous 1 (fun x => by
     simpa only [one_mul] using
@@ -40,7 +28,6 @@ def projectionOp (P : ∀ i, OrthogonalProjection (H i)) : lp H 2 →L[ℂ] lp H
 @[simp] theorem projectionOp_apply (P : ∀ i, OrthogonalProjection (H i))
     (x : lp H 2) (i : ι) : projectionOp P x i = (P i).toClm (x i) := rfl
 
-/-- The direct-sum operator is an actual orthogonal projection. -/
 def projection (P : ∀ i, OrthogonalProjection (H i)) : OrthogonalProjection (lp H 2) where
   toClm := projectionOp P
   idempotent := by
@@ -56,13 +43,10 @@ def projection (P : ∀ i, OrthogonalProjection (H i)) : OrthogonalProjection (l
     (x : lp H 2) (i : ι) : (projection P).toClm x i = (P i).toClm (x i) := rfl
 
 omit [∀ i, InnerProductSpace ℂ (H i)] [∀ i, CompleteSpace (H i)] in
-/-- The squared norm is the sum of squared coordinate norms. -/
 theorem norm_sq_eq_tsum (x : lp H 2) : ‖x‖ ^ 2 = ∑' i, ‖x i‖ ^ 2 := by
   simpa using lp.norm_rpow_eq_tsum (by norm_num : 0 < (2 : ℝ≥0∞).toReal) x
 
 omit [∀ i, InnerProductSpace ℂ (H i)] [∀ i, CompleteSpace (H i)] in
-/-- Coordinate convergence upgrades to Hilbert-sum convergence under a genuine
-square-summable dominating vector. -/
 theorem tendsto_of_coordinate_of_dominated (F : ℕ → lp H 2) (g b : lp H 2)
     (hlim : ∀ i, Tendsto (fun n => F n i) atTop (𝓝 (g i)))
     (hbound : ∀ n i, ‖F n i - g i‖ ≤ 2 * ‖b i‖) :
@@ -88,14 +72,12 @@ theorem tendsto_of_coordinate_of_dominated (F : ℕ → lp H 2) (g b : lp H 2)
 section FourMomentum
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
 
-/-- Extensionality through the bounded operator; the remaining fields are proofs. -/
 theorem projection_ext {P Q : OrthogonalProjection K} (h : P.toClm = Q.toClm) : P = Q := by
   cases P
   cases Q
   cases h
   rfl
 
-/-- A disjoint family with an empty tail has its finite sum as its full projection. -/
 theorem finite_sum (E : BorelPVM4 K) (N : ℕ) (f : ℕ → Set (Fin 4 → ℝ))
     (hf : ∀ i, MeasurableSet (f i)) (hd : Pairwise (Disjoint on f))
     (htail : ∀ k, N ≤ k → f k = ∅) (x : K) :
@@ -115,7 +97,6 @@ theorem finite_sum (E : BorelPVM4 K) (N : ℕ) (f : ℕ → Set (Fin 4 → ℝ))
     rfl
   exact tendsto_nhds_unique (tendsto_atTop_of_eventually_const hstab) htend
 
-/-- Every disjoint partial spectral sum is a contraction. -/
 theorem partial_sum_norm_le (E : BorelPVM4 K) (N : ℕ)
     (f : ℕ → Set (Fin 4 → ℝ)) (hf : ∀ i, MeasurableSet (f i))
     (hd : Pairwise (Disjoint on f)) (x : K) :
@@ -146,7 +127,6 @@ theorem partial_sum_norm_le (E : BorelPVM4 K) (N : ℕ)
 
 end FourMomentum
 
-/-- The Borel joint spectral measure on the complete Hilbert direct sum. -/
 def directSum (E : ∀ i, BorelPVM4 (H i)) : BorelPVM4 (lp H 2) where
   proj S hS := projection (fun i => (E i).proj S hS)
   proj_empty := by
@@ -175,12 +155,10 @@ def directSum (E : ∀ i, BorelPVM4 (H i)) : BorelPVM4 (lp H 2) where
       simp only [lp.coeFn_sum, Finset.sum_apply, projection_apply]
       exact (norm_sub_le _ _).trans (by linarith)
 
-/-- Direct-sum projections act coordinatewise on arbitrary square-summable states. -/
 @[simp] theorem directSum_proj_apply (E : ∀ i, BorelPVM4 (H i))
     (S : Set (Fin 4 → ℝ)) (hS : MeasurableSet S) (x : lp H 2) (i : ι) :
     ((directSum E).proj S hS).toClm x i = ((E i).proj S hS).toClm (x i) := rfl
 
-/-- A measurable region absent in every sector is absent in the whole sum. -/
 theorem directSum_proj_eq_zero (E : ∀ i, BorelPVM4 (H i))
     (S : Set (Fin 4 → ℝ)) (hS : MeasurableSet S)
     (hzero : ∀ i, (E i).proj S hS = OrthogonalProjection.zero) :
@@ -190,14 +168,11 @@ theorem directSum_proj_eq_zero (E : ∀ i, BorelPVM4 (H i))
   simp only [directSum_proj_apply, hzero]
   rfl
 
-/-- Each coordinate marginal also acts by the sector's exact marginal. -/
 @[simp] theorem marginal_apply (E : ∀ i, BorelPVM4 (H i)) (μ : Fin 4)
     (S : Set ℝ) (hS : MeasurableSet S) (x : lp H 2) (i : ι) :
     (((directSum E).marginalPVMB μ).proj S hS).toClm x i =
       (((E i).marginalPVMB μ).proj S hS).toClm (x i) := rfl
 
-/-- The scalar marginal measure is the sum of the sector measures, including
-states with infinitely many nonzero particle-sector components. -/
 theorem scalar_marginal_apply (E : ∀ i, BorelPVM4 (H i)) (μ : Fin 4)
     (S : Set ℝ) (hS : MeasurableSet S) (x : lp H 2) :
     BorelPVM.scalarPVMMeasureB ((directSum E).marginalPVMB μ) x S =
@@ -212,7 +187,6 @@ theorem scalar_marginal_apply (E : ∀ i, BorelPVM4 (H i)) (μ : Fin 4)
   rw [BorelPVM.scalarPVMMeasureB_apply _ _ _ hS, ← pow_two]
   rfl
 
-/-- A one-sector vector stays in that sector with exactly its original projection. -/
 theorem directSum_single [DecidableEq ι] (E : ∀ i, BorelPVM4 (H i))
     (S : Set (Fin 4 → ℝ)) (hS : MeasurableSet S) (i : ι) (x : H i) :
     ((directSum E).proj S hS).toClm (lp.single 2 i x) =
@@ -224,7 +198,6 @@ theorem directSum_single [DecidableEq ι] (E : ∀ i, BorelPVM4 (H i))
     simp only [directSum_proj_apply, lp.single_apply_self]
   · simp only [directSum_proj_apply, lp.single_apply_ne _ _ _ hji, map_zero]
 
-/-- Nonzero projection in a single sector remains observable in the complete sum. -/
 theorem directSum_single_ne_zero [DecidableEq ι] (E : ∀ i, BorelPVM4 (H i))
     (S : Set (Fin 4 → ℝ)) (hS : MeasurableSet S) (i : ι) (x : H i)
     (hx : ((E i).proj S hS).toClm x ≠ 0) :
@@ -234,16 +207,12 @@ theorem directSum_single_ne_zero [DecidableEq ι] (E : ∀ i, BorelPVM4 (H i))
   simpa only [directSum_proj_apply, lp.single_apply_self, lp.coeFn_zero, Pi.zero_apply]
     using congrArg (fun y : lp H 2 => y i) heq
 
-/-- The full projection retains a concrete one-sector state. -/
 example [DecidableEq ι] (E : ∀ i, BorelPVM4 (H i)) (i : ι) (x : H i) :
     ((directSum E).proj Set.univ MeasurableSet.univ).toClm (lp.single 2 i x) =
       lp.single 2 i x := by
   rw [(directSum E).proj_univ]
   rfl
 
-#check @projection
-#check @tendsto_of_coordinate_of_dominated
-#check @directSum
 assert_pure_kernel projection
 assert_pure_kernel tendsto_of_coordinate_of_dominated
 assert_pure_kernel partial_sum_norm_le

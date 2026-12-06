@@ -1,43 +1,7 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPOVMDecoding
 
-/- @dashboard
-id: finite_quantum_povm_orthogonalization
-label: Actual finite POVM orthogonalization
-phase: 6
-difficulty: hard
-blocks:
-blockedBy: finite_quantum_povm_decoding
-desc: One shared isometry constructs orthogonal conditional records with a quantitative cq bound.
-relevance: Closes the enlarged-space record construction while preserving original-space SBS limits.
-integrity: 100
-findings: 0
-contagion: 0
--/
+/-! The same rectangular isometry is used for every conditional state. -/
 
-/-!
-# Simultaneous orthogonal records after an actual finite POVM dilation
-
-The same rectangular isometry is used for every conditional state. The reference
-records live in that common enlarged space. Natural logarithms and the existing
-half trace norm are retained. Original-dimensional SBS and the original opaque
-Quantum Darwinism interfaces are separate obligations. The MAP coarse graining
-may depend on the ensemble and prior, but the resulting isometry is the same for
-every label. The cq reference preserves that prior and pointer basis.
-
-The gentle projection constant is sharp: the coherent qubit control attains it.
-The weighted information-deficit bound is not claimed sharp. A zero Born branch
-uses the actual remaining marginal as a normalized fallback inside its own
-coordinate sector. No division by a zero weight enters the proof. The input
-states need not commute or have full rank; inactive inputs remain unrestricted.
-
-This does not tensor three fragment maps together, transport the full conditional
-correlation estimate, or construct SBS in the original fragment dimensions.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder Kronecker
 
@@ -57,7 +21,6 @@ private theorem overlap_scalar (t h k c : ℝ) (ht : 0 ≤ t)
   have hp : (h * k) ^ 2 = (2-2 * c) * (2 + 2 * c) := by rw [mul_pow,hh,hk]
   nlinarith only [hsq,hp]
 
-/-- Actual density-matrix factors obey a dimension-free overlap bound. -/
 theorem traceDistance_sq_le_factor_overlap (ρ σ : MState d) (A B : Matrix d d ℂ)
     (hA : A * Aᴴ = ρ.m) (hB : B * Bᴴ = σ.m) :
     (TrDistance ρ σ) ^ 2 ≤ 1-((Aᴴ * B).trace.re) ^ 2 := by
@@ -109,9 +72,6 @@ theorem traceDistance_sq_le_factor_overlap (ρ σ : MState d) (A B : Matrix d d 
     (Aᴴ * B).trace.re
     (mul_nonneg (by norm_num) (Matrix.traceNorm_nonneg _)) hbound hnH hnK
 
-/-- A normalized actual projection branch satisfies the sharp gentle bound.
-The branch equation states the concrete compressed matrix; its normalization is
-not replaced by an entropy or distance premise. -/
 theorem traceDistance_projected_le (ρ σ : MState d) (P : HermitianMat d ℂ)
     (hP : P.mat * P.mat = P.mat) (q : ℝ) (hq : 0 < q)
     (hbranch : q • σ.m = P.mat * ρ.m * P.mat) :
@@ -148,7 +108,6 @@ theorem traceDistance_projected_le (ρ σ : MState d) (P : HermitianMat d ℂ)
 
 variable {ι X : Type*} [Fintype ι] [DecidableEq ι] [Fintype X] [DecidableEq X]
 
-/-- A normalized state supported on the chosen outcome, even when its Born weight is zero. -/
 def pointerRecord (θ : MState (ι × d)) (i : ι) : MState (ι × d) :=
   (coordinateRecord i).prod (pointerConditional θ i)
 
@@ -158,7 +117,6 @@ theorem coordinateRecord_apply (i s t : ι) :
     ProbDistribution.constant_eq]
   by_cases hs : s = i <;> by_cases ht : t = i <;> simp_all [eq_comm]
 
-/-- Concrete normalization of the projected branch, including the zero matrix at zero weight. -/
 theorem pointerRecord_weighted (θ : MState (ι × d)) (i : ι) :
     (pointerPrior θ i : ℝ) • (pointerRecord θ i).m =
       (pointerProjection i).mat * θ.m * (pointerProjection i).mat := by
@@ -179,7 +137,6 @@ theorem pointerRecord_zero (θ : MState (ι × d)) (i : ι) (hi : pointerPrior �
     pointerRecord θ i = (coordinateRecord i).prod θ.traceLeft := by
   simp [pointerRecord,pointerConditional,hi]
 
-/-- Sharp normalized projection estimate; zero Born weight uses a genuine normalized fallback. -/
 theorem pointerRecord_gentle (θ : MState (ι × d)) (i : ι) :
     TrDistance θ (pointerRecord θ i) ≤ Real.sqrt (1-(pointerPrior θ i : ℝ)) := by
   by_cases hi : pointerPrior θ i = 0
@@ -189,7 +146,6 @@ theorem pointerRecord_gentle (θ : MState (ι × d)) (i : ι) :
       (pointer_projective i).isIdempotentElem _ (Prob.zero_lt_coe hi)
       (pointerRecord_weighted θ i)
 
-/-- All constructed records have disjoint supports in one common space. -/
 theorem pointerRecord_orthogonal (θ ω : MState (ι × d)) (i j : ι) (hij : i ≠ j) :
     (pointerRecord θ i).m * (pointerRecord ω j).m = 0 := by
   change ((coordinateRecord i).m ⊗ₖ (pointerConditional θ i).m) *
@@ -197,7 +153,6 @@ theorem pointerRecord_orthogonal (θ ω : MState (ι × d)) (i j : ι) (hij : i 
   rw [← Matrix.mul_kronecker_mul,coordinateRecord_orthogonal i j hij]
   simp
 
-/-- One POVM isometry, independent of the input label, supplies the common enlarged state space. -/
 def orthogonalRecord (Γ : POVM ι d) (ρ : ι → MState d) (i : ι) :
     MState (ι × (d × ι)) := pointerRecord (povmEmbedded Γ (ρ i)) i
 
@@ -218,7 +173,6 @@ theorem orthogonalRecord_supports (Γ : POVM ι d) (ρ : ι → MState d)
     (orthogonalRecord Γ ρ i).m * (orthogonalRecord Γ ρ j).m = 0 :=
   pointerRecord_orthogonal _ _ i j hij
 
-/-- Weighted gentle bound for the actual ensemble, not a pairwise-distance surrogate. -/
 theorem orthogonalRecord_weighted_distance (p : ProbDistribution ι) (ρ : ι → MState d)
     (Γ : POVM ι d) :
     ∑ i, (p i : ℝ) * TrDistance (povmEmbedded Γ (ρ i)) (orthogonalRecord Γ ρ i) ≤
@@ -234,7 +188,6 @@ theorem orthogonalRecord_weighted_distance (p : ProbDistribution ι) (ρ : ι �
     rw [Real.sqrt_mul Prob.zero_le_coe,← mul_assoc,Real.mul_self_sqrt Prob.zero_le_coe]
   simpa only [he,p.normalized,Real.sqrt_one,one_mul,← weightedError_eq_sum] using h
 
-/-- The MAP-decoded POVM is used once, as a common isometry for every label. -/
 def mapLabelPOVM (p : ProbDistribution ι) (ρ : ι → MState d) (Λ : POVM X d) : POVM ι d :=
   coarsePOVM Λ (mapDecoder p ρ Λ)
 
@@ -254,29 +207,24 @@ theorem decodedRecord_weighted_distance (p : ProbDistribution ι) (ρ : ι → M
   (orthogonalRecord_weighted_distance p ρ _).trans
     (Real.sqrt_le_sqrt (mapPOVM_error_le_deficit p ρ Λ))
 
-/-- Full fixed-pointer cq distance in the common enlarged environment. -/
 theorem decodedRecord_cq_distance (p : ProbDistribution ι) (ρ : ι → MState d)
     (Λ : POVM X d) :
     TrDistance (cqState p (fun i => povmEmbedded (mapLabelPOVM p ρ Λ) (ρ i)))
       (cqState p (decodedRecord p ρ Λ)) ≤ Real.sqrt (Hₛ p-measuredInformation p ρ Λ) :=
   (traceDistance_cq_le p _ _).trans (decodedRecord_weighted_distance p ρ Λ)
 
-
 omit [DecidableEq X] in
-/-- The same explicit rectangular isometry acts on every conditional input. -/
 theorem decoded_shared_isometry (p : ProbDistribution ι) (ρ : ι → MState d) (Λ : POVM X d) :
     let V := povmDilation (mapLabelPOVM p ρ Λ)
     Vᴴ * V = 1 ∧ ∀ i, (povmEmbedded (mapLabelPOVM p ρ Λ) (ρ i)).m = V * (ρ i).m * Vᴴ := by
   exact ⟨povmDilation_isometry _,fun i => embedState_matrix _ _ (ρ i)⟩
 
 omit [DecidableEq d] [DecidableEq ι] in
-/-- The common environment has `card ι` squared times the input dimension. -/
 theorem enlarged_dimension : Fintype.card (ι × (d × ι)) =
     Fintype.card ι ^ 2 * Fintype.card d := by
   simp only [Fintype.card_prod]
   ring
 
-/-- At zero decoding error the full enlarged cq reference is the actual embedded ensemble. -/
 theorem zeroError_cq (p : ProbDistribution ι) (ρ : ι → MState d) (Γ : POVM ι d)
     (hΓ : weightedSuccess p ρ Γ = 1) :
     cqState p (fun i => povmEmbedded Γ (ρ i)) = cqState p (orthogonalRecord Γ ρ) := by
@@ -294,7 +242,6 @@ theorem coordinate_zero_error (p : ProbDistribution ι) :
   simp only [weightedSuccess,coordinateRecord,coordinatePOVM_measure,
     ProbDistribution.constant_eq,ite_true,Prob.coe_one,mul_one,p.normalized]
 
-/-- The actual nonprojective half-Z/half-X readout gives distortion at most one half. -/
 theorem halfZX_orthogonalization_control :
     (∑ i, (SpectrumBroadcastDiagonalCriterion.fairWeights i : ℝ) *
       TrDistance (povmEmbedded (mapLabelPOVM SpectrumBroadcastDiagonalCriterion.fairWeights
@@ -313,7 +260,6 @@ theorem halfZX_orthogonalization_control :
     exact h
   · exact decodedRecord_supports _ _ _ 0 1 (by decide)
 
-/-- Inactive inputs may overlap; every constructed output label has orthogonal support. -/
 theorem inactive_orthogonalization_control :
     inactivePrior 2 = 0 ∧ (inactiveRecords 0).m * (inactiveRecords 2).m ≠ 0 ∧
     ∃ Γ : POVM (Fin 3) (Fin 2),
@@ -323,7 +269,6 @@ theorem inactive_orthogonalization_control :
   obtain ⟨h0,hno,⟨Γ,hΓ⟩,_⟩ := inactive_nonorthogonal_control
   exact ⟨h0,hno,Γ,zeroError_cq _ _ _ hΓ,orthogonalRecord_supports _ _ 0 2 (by decide)⟩
 
-/-- A nonempty zero-Born branch still has a normalized supported state, at maximal distance. -/
 theorem zeroBorn_control (κ : MState d) :
     let θ := (coordinateRecord (1 : Fin 2)).prod κ
     pointerPrior θ 0 = 0 ∧
@@ -348,7 +293,6 @@ theorem zeroBorn_control (κ : MState d) :
   rw [← Matrix.mul_kronecker_mul,coordinateRecord_orthogonal 1 0 (by decide)]
   simp
 
-/-- Exact sharpness: a coherent pure input has a normalized branch at distance four fifths. -/
 theorem coherent_sharp_control :
     let ρ := MState.pure SpectrumBroadcastInformationLoss.coherentPointerKet
     let σ := coordinateRecord (0 : Fin 2)
@@ -403,7 +347,6 @@ theorem coherent_sharp_control :
     rw [hd]
     norm_num
 
-/-- A one-dimensional input cannot itself contain two orthogonal density operators. -/
 theorem finOne_no_orthogonal_pair (ρ σ : MState (Fin 1)) : ρ.m * σ.m ≠ 0 := by
   have hM (τ : MState (Fin 1)) : τ.M = 1 := by
     rw [Subsingleton.allEq τ (default : MState (Fin 1))]
@@ -412,7 +355,6 @@ theorem finOne_no_orthogonal_pair (ρ σ : MState (Fin 1)) : ρ.m * σ.m ≠ 0 :
   simp only [hM ρ,hM σ,HermitianMat.mat_one,one_mul]
   exact one_ne_zero
 
-/-- Arbitrarily small information deficit alone does not overcome the original dimension. -/
 theorem original_dimension_boundary :
     Filter.Tendsto (fun t : Prob => Hₛ (ProbDistribution.coin t) -
       measuredInformation (ProbDistribution.coin t)
@@ -422,10 +364,6 @@ theorem original_dimension_boundary :
     (coordinateRecord (0 : Fin 1)) coordinatePOVM).2,?_⟩
   rintro ⟨R,hR⟩
   exact finOne_no_orthogonal_pair _ _ hR
-
-#check traceDistance_projected_le
-#check decodedRecord_cq_distance
-#check decoded_shared_isometry
 
 assert_pure_kernel traceDistance_sq_le_factor_overlap
 assert_pure_kernel traceDistance_projected_le
@@ -455,14 +393,5 @@ assert_pure_kernel zeroBorn_control
 assert_pure_kernel coherent_sharp_control
 assert_pure_kernel finOne_no_orthogonal_pair
 assert_pure_kernel original_dimension_boundary
-#print axioms traceDistance_sq_le_factor_overlap
-#print axioms traceDistance_projected_le
-#print axioms pointerRecord_gentle
-#print axioms decoded_shared_isometry
-#print axioms decodedRecord_supports
-#print axioms decodedRecord_cq_distance
-#print axioms zeroBorn_control
-#print axioms coherent_sharp_control
-#print axioms original_dimension_boundary
 
 end PhysProof.QuantumDarwinism.FiniteQuantumPOVMOrthogonalization

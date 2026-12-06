@@ -3,15 +3,7 @@ import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Data.Set.UnionLift
 
-/-!
-# Analytic uniqueness on real-centered ball overlaps and compatible gluing
-
-The overlap theorem uses one complex variable along the actual imaginary direction.
-The open intersection is convex and its real projection stays in the intersection.
-No higher-dimensional isolated-zero principle is assumed. Compatible open local
-functions are glued with the existing set-union lift; differentiability and the
-same norm bound follow from exact local equality.
--/
+/-! The overlap theorem uses one complex variable along the actual imaginary direction. -/
 
 noncomputable section
 open Set Filter Metric Complex
@@ -58,7 +50,6 @@ theorem differentiable_verticalLine {n : ℕ} (z : Space n) :
   unfold verticalLine
   fun_prop
 
-/-- A real interval around an interior point supplies genuine accumulation. -/
 theorem eqOn_of_real {U : Set ℂ} (hU : IsOpen U) (hc : IsPreconnected U) (h0 : 0 ∈ U)
     {f g : ℂ → ℂ} (hf : AnalyticOnNhd ℂ f U) (hg : AnalyticOnNhd ℂ g U)
     (he : ∀ t : ℝ, (t : ℂ) ∈ U → f t = g t) : EqOn f g U := by
@@ -76,9 +67,6 @@ theorem eqOn_of_real {U : Set ℂ} (hU : IsOpen U) (hc : IsPreconnected U) (h0 :
   · simpa only [dist_zero_left, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht] using
       lt_of_le_of_lt (min_le_left (ε / 2) (r / 2)) (half_lt_self hε)
 
-/-- Continuous matching on the entire real axis determines an analytic upper function.
-The proof first glues the difference to zero, so the real boundary is not mistaken
-for an interior uniqueness set. No boundedness assumption is needed. -/
 theorem upper_boundary_unique {f g : ℂ → ℂ}
     (hf : ContinuousOn f {z | 0 ≤ z.im}) (hg : ContinuousOn g {z | 0 ≤ z.im})
     (haf : AnalyticOnNhd ℂ f {z | 0 < z.im})
@@ -100,8 +88,6 @@ theorem upper_boundary_unique {f g : ℂ → ℂ}
   have hh := hzero (mem_univ z)
   simpa only [F, RealAxisGluing.glue, if_pos hz, sub_eq_zero] using hh
 
-/-- Real boundary agreement on the intersection of two real-centered balls earns
-agreement everywhere on that intersection, including all imaginary directions. -/
 theorem eqOn_overlap {n : ℕ} (c d : Fin n → ℝ) (r s : ℝ) {f g : Space n → ℂ}
     (hf : DifferentiableOn ℂ f (ball (realEmbed c) r))
     (hg : DifferentiableOn ℂ g (ball (realEmbed d) s))
@@ -152,7 +138,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 variable {ι : Type*} (U : ι → Set E) (f : ι → E → ℂ)
 variable (hc : ∀ i j z, z ∈ U i → z ∈ U j → f i z = f j z)
 
-/-- Exact compatible set-union lift, extended by zero outside the union. -/
 def glued (z : E) : ℂ := by
   classical
   exact if hz : z ∈ ⋃ i, U i then
@@ -184,7 +169,6 @@ theorem norm_glued_le {C : ℝ} (hb : ∀ i z, z ∈ U i → ‖f i z‖ ≤ C)
 
 end OpenCover
 
-/-- Two different open patches glue to a nonconstant bounded analytic function. -/
 theorem nonconstant_gluing_control :
     ∃ U : Bool → Set ℂ, ∃ f : Bool → ℂ → ℂ,
       ∃ hc : ∀ i j z, z ∈ U i → z ∈ U j → f i z = f j z,
@@ -214,8 +198,6 @@ theorem nonconstant_gluing_control :
     rw [glued_eq U f hc h0, glued_eq U f hc h1]
     exact zero_ne_one
 
-/-- Real centers are essential: a nonempty ball around an imaginary point misses
-all real points, so equality of real traces alone cannot determine the function there. -/
 theorem nonreal_center_control :
     ∃ U : Set (Space 1), IsOpen U ∧ U.Nonempty ∧
       (∀ x : Fin 1 → ℝ, realEmbed x ∉ U) ∧
@@ -237,7 +219,6 @@ theorem nonreal_center_control :
   intro x hx
   exact False.elim (hmiss x hx)
 
-
 assert_pure_kernel Space
 assert_pure_kernel realEmbed
 assert_pure_kernel realPart
@@ -258,13 +239,5 @@ assert_pure_kernel norm_glued_le
 
 assert_pure_kernel nonconstant_gluing_control
 assert_pure_kernel nonreal_center_control
-
-#print axioms eqOn_overlap
-#print axioms upper_boundary_unique
-#print axioms differentiableOn_glued
-#print axioms norm_glued_le
-
-#print axioms nonconstant_gluing_control
-#print axioms nonreal_center_control
 
 end PhysProof.RealCenteredBallGluing

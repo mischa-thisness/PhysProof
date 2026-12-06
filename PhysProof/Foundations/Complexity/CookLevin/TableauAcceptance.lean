@@ -4,7 +4,10 @@ Adapted from OpenAI math adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 Source: Main.lean 658–707; finite-pattern acceptance tests and correctness.
 See tableau-runtime-source-manifest.json and NOTICE.md.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.TableauQueries
+
+/-! Cook–Levin Reduction: Tableau Acceptance — Formalizes `decodedPattern`, `rawAccepts`, `rawAccepts_def`, `rawAccepts_correct`. -/
 
 noncomputable section
 open scoped Classical

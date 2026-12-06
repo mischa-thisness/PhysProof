@@ -1,13 +1,7 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-
-The real centralizer of SO(n), and its block version. These elementary
-matrix results are support for the algebraic simplicity construction; no
-simplicity theorem is assumed here. The dimension bound n ≥ 3 is essential.
--/
-
 import PhysProof.Algebra.LieGroup.CompactSimple
 import PhysProof.Util.AssertPureKernel
+
+/-! Compact Lie Groups: Special Orthogonal Centralizer — Formalizes `givens_pi_eq_diagonal`, `off_diagonal_eq_zero_of_commute`, `eq_one_or_neg_one_of_orthogonal_of_commute`. -/
 
 noncomputable section
 
@@ -15,7 +9,6 @@ namespace PhysProof.SpecialOrthogonalCentralizer
 
 open Matrix
 
-/-- A half turn changes the signs of precisely its two coordinate axes. -/
 theorem givens_pi_eq_diagonal {n : ℕ} (p q : Fin n) :
     givensRotation p q Real.pi =
       Matrix.diagonal (fun k => if k = p ∨ k = q then (-1 : ℝ) else 1) := by
@@ -24,9 +17,6 @@ theorem givens_pi_eq_diagonal {n : ℕ} (p q : Fin n) :
     Matrix.diagonal_apply]
   split_ifs <;> simp_all <;> aesop
 
-/-- Commutation with SO(n) forces all off-diagonal entries to vanish.
-A half turn in coordinates `i,k`, with `k` different from `i,j`, separates
-the signs of row `i` and column `j`. -/
 theorem off_diagonal_eq_zero_of_commute {n : ℕ} (hn : 3 ≤ n)
     (A : Matrix (Fin n) (Fin n) ℝ)
     (hA : ∀ B : SpecialOrthogonalGroup n, A * B.val = B.val * A)
@@ -40,7 +30,6 @@ theorem off_diagonal_eq_zero_of_commute {n : ℕ} (hn : 3 ≤ n)
   simp [Matrix.mul_diagonal, Matrix.diagonal_mul, hij.symm, hkj.symm] at h
   linarith
 
-/-- Commutation with SO(n) forces equal diagonal entries, using a quarter turn. -/
 theorem diagonal_eq_of_commute {n : ℕ} (hn : 3 ≤ n)
     (A : Matrix (Fin n) (Fin n) ℝ)
     (hA : ∀ B : SpecialOrthogonalGroup n, A * B.val = B.val * A)
@@ -61,8 +50,6 @@ theorem diagonal_eq_of_commute {n : ℕ} (hn : 3 ≤ n)
   simpa [Matrix.diagonal_mul, Matrix.mul_diagonal, givensRotation,
     hij, Ne.symm hij] using h
 
-/-- The real matrix centralizer of SO(n) consists of scalar matrices for n ≥ 3.
-There is no orthogonality or invertibility assumption on `A`. -/
 theorem eq_scalar_of_commute {n : ℕ} (hn : 3 ≤ n)
     (A : Matrix (Fin n) (Fin n) ℝ)
     (hA : ∀ B : SpecialOrthogonalGroup n, A * B.val = B.val * A) :
@@ -76,8 +63,6 @@ theorem eq_scalar_of_commute {n : ℕ} (hn : 3 ≤ n)
   · simp [Matrix.smul_apply, hij,
       off_diagonal_eq_zero_of_commute hn A hA i j hij]
 
-/-- No nonzero rectangular matrix is fixed by right multiplication by every
-SO(n) matrix when n ≥ 2. This kills the upper-right block in the centralizer. -/
 theorem eq_zero_of_mul_eq_self {m n : ℕ} (hn : 2 ≤ n)
     (A : Matrix (Fin m) (Fin n) ℝ)
     (hA : ∀ B : SpecialOrthogonalGroup n, A * B.val = A) : A = 0 := by
@@ -94,8 +79,6 @@ theorem eq_zero_of_mul_eq_self {m n : ℕ} (hn : 2 ≤ n)
   change A i j = 0
   linarith
 
-/-- No nonzero rectangular matrix is fixed by left multiplication by every
-SO(n) matrix when n ≥ 2. This kills the lower-left block in the centralizer. -/
 theorem eq_zero_of_eq_mul_self {m n : ℕ} (hn : 2 ≤ n)
     (A : Matrix (Fin n) (Fin m) ℝ)
     (hA : ∀ B : SpecialOrthogonalGroup n, B.val * A = A) : A = 0 := by
@@ -112,9 +95,6 @@ theorem eq_zero_of_eq_mul_self {m n : ℕ} (hn : 2 ≤ n)
   change A i j = 0
   linarith
 
-/-- The centralizer of rotations on the second summand preserves both summands
-and is scalar on that summand. The first block is unrestricted. This is the
-coordinate form needed for rotations on an orthogonal complement. -/
 theorem eq_fromBlocks_of_commute {a b : ℕ} (hb : 3 ≤ b)
     (A : Matrix (Fin a ⊕ Fin b) (Fin a ⊕ Fin b) ℝ)
     (hA : ∀ B : SpecialOrthogonalGroup b,
@@ -142,8 +122,6 @@ theorem eq_fromBlocks_of_commute {a b : ℕ} (hb : 3 ≤ b)
   conv_lhs => rw [← Matrix.fromBlocks_toBlocks A]
   rw [h12, h21, h22]
 
-/-- An orthogonal matrix in the real SO(n) centralizer is identity or negative
-identity. For even n both alternatives can occur. -/
 theorem eq_one_or_neg_one_of_orthogonal_of_commute {n : ℕ} (hn : 3 ≤ n)
     (A : Matrix (Fin n) (Fin n) ℝ) (horth : A * A.transpose = 1)
     (hA : ∀ B : SpecialOrthogonalGroup n, A * B.val = B.val * A) :
@@ -157,8 +135,6 @@ theorem eq_one_or_neg_one_of_orthogonal_of_commute {n : ℕ} (hn : 3 ≤ n)
   · left; simp [hμ]
   · right; simp [hμ]
 
-/-- A quarter turn commutes with every SO(2) matrix but is not scalar.
-This falsifies the centralizer statement without its dimension hypothesis. -/
 theorem two_dimensional_counterexample :
     ∃ A : Matrix (Fin 2) (Fin 2) ℝ,
       (∀ B : SpecialOrthogonalGroup 2, A * B.val = B.val * A) ∧
@@ -184,7 +160,6 @@ theorem two_dimensional_counterexample :
     have h := congr_fun (congr_fun hμ 0) 1
     norm_num at h
 
--- Concrete, inhabited controls for both scalar and orthogonal conclusions.
 example : ∃ μ : ℝ, (7 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ) = μ • 1 := by
   apply eq_scalar_of_commute (by norm_num)
   intro B
@@ -201,7 +176,6 @@ example : (-1 : Matrix (Fin 4) (Fin 4) ℝ) = 1 ∨
   · simp only [Matrix.transpose_neg, Matrix.transpose_one, neg_mul_neg, one_mul]
   · intro B; simp
 
--- The block theorem allows genuinely different actions on the two summands.
 example : ∃ C : Matrix (Fin 1) (Fin 1) ℝ, ∃ μ : ℝ,
     Matrix.fromBlocks !![7] 0 0 ((2 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)) =
       Matrix.fromBlocks C 0 0 (μ • 1) ∧ C 0 0 = 7 ∧ μ = 2 := by
@@ -214,8 +188,6 @@ example : ∃ C : Matrix (Fin 1) (Fin 1) ℝ, ∃ μ : ℝ,
   · have hμ := congr_fun (congr_fun h (Sum.inr 0)) (Sum.inr 0)
     simpa using hμ.symm
 
-#check eq_scalar_of_commute
-#check eq_fromBlocks_of_commute
 assert_pure_kernel givens_pi_eq_diagonal
 assert_pure_kernel off_diagonal_eq_zero_of_commute
 assert_pure_kernel diagonal_eq_of_commute
@@ -225,6 +197,5 @@ assert_pure_kernel eq_zero_of_eq_mul_self
 assert_pure_kernel eq_fromBlocks_of_commute
 assert_pure_kernel eq_one_or_neg_one_of_orthogonal_of_commute
 assert_pure_kernel two_dimensional_counterexample
-#print axioms eq_fromBlocks_of_commute
 
 end PhysProof.SpecialOrthogonalCentralizer

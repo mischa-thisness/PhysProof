@@ -1,63 +1,24 @@
-/- @dashboard
-id: coulomb_dirac_polynomial_witness
-label: Constructed Coulomb Dirac radial polynomials
-phase: 2
-difficulty: hard
-blocks: hydrogen_dirac_enclosure
-blockedBy: coulomb_dirac_quantization
-witness_level: intended
-desc: Constructs nonzero radial polynomial solutions for the four hydrogen levels entering the 1S–2S and 2S–6P centroid comparison. This is existence within the explicit Coulomb radial model, not spectral completeness or operator-domain membership.
-relevance: Makes the energy comparison use actual solutions of the model equations.
-diffRationale: Finite Laguerre polynomial identities, transformation to both coupled radial equations, and nonzero coefficient certificates.
--/
-
-/- NARRATIVE
-The terminating Laguerre construction supplies the radial polynomial factors
-for the required states. Both coupled equations, degree bounds, and nonzero
-constant and leading coefficients are checked. The positive energy is the
-same function derived in CoulombDiracQuantization. No experimental frequency
-or fitted energy correction enters these witnesses. Angular separation,
-operator domains, normalization and completeness are not established here.
--/
-
-/- PLAIN
-The earlier argument showed which energies a polynomial solution must have.
-Here we construct the polynomial solutions themselves and check the equations.
-confidence: 94
-breaks: These finite radial solutions do not establish the full hydrogen operator or its interaction with the apparatus.
--/
-
-/- REFERENCES
-PAPER: Ciftci, Hall and Saad, Iterative solutions to the Dirac equation (2005)
-  url: https://arxiv.org/abs/math-ph/0505069
-  "Equations (2.4)–(2.10) and section 4 give the radial transformation and terminating polynomial construction."
--/
-
 import PhysProof.Physics.Quantum.CoulombDiracQuantization
 import Mathlib.Tactic.ComputeDegree
 import Mathlib.Tactic.FieldSimp
 
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
+/-! Constructed Coulomb Dirac radial polynomials — Constructs nonzero radial polynomial solutions for the four hydrogen levels entering the 1S–2S and 2S–6P centroid comparison. -/
+
 set_option linter.style.longLine false
 
 namespace PhysProof.CoulombDirac
 open Polynomial
 
-/-- Laguerre's differential equation after the change of variable rho = 2 lambda r. -/
 def LaguerreRadial (N : ℕ) (gamma lambda : ℝ) (H : ℝ[X]) : Prop :=
   X * H.derivative.derivative + C (1 + 2 * gamma) * H.derivative -
     C (2 * lambda) * X * H.derivative + C (2 * lambda * N) * H = 0
 
-/-- Upper radial polynomial, with a common harmless nonzero scalar left uncancelled. -/
 noncomputable def upperPolynomial (N : ℕ) (b kappa : ℝ) (H : ℝ[X]) : ℝ[X] :=
   X * H.derivative + C (b - kappa - N) * H
 
-/-- Lower radial polynomial in the same radial convention as the quantization module. -/
 noncomputable def lowerPolynomial (N : ℕ) (b kappa t : ℝ) (H : ℝ[X]) : ℝ[X] :=
   C t * (X * H.derivative - C (N + b - kappa) * H)
 
-/-- Algebraic transfer from the finite Laguerre equation to both Dirac equations. -/
 theorem laguerre_to_radial {N : ℕ} {a E gamma kappa lambda b t : ℝ} {H : ℝ[X]}
     (hL : LaguerreRadial N gamma lambda H)
     (h1 : (E + 1) * t = lambda) (h2 : E - 1 = -lambda * t)
@@ -87,7 +48,6 @@ theorem laguerre_to_radial {N : ℕ} {a E gamma kappa lambda b t : ℝ} {H : ℝ
       (X ^ 2 * H.derivative + (C b - C kappa - C (N : ℝ)) * X * H) * c2 +
       (X * H.derivative + (C b - C kappa - C (N : ℝ)) * H) * c4
 
-/-- Explicit monic Laguerre polynomials evaluated at 2 lambda X for degrees used here. -/
 noncomputable def finiteLaguerre (N : ℕ) (g l : ℝ) : ℝ[X] :=
   let z : ℝ[X] := C (2 * l) * X
   match N with
@@ -104,7 +64,6 @@ noncomputable def finiteLaguerre (N : ℕ) (g l : ℝ) : ℝ[X] :=
       C ((2 * g + 1) * (2 * g + 2) * (2 * g + 3) * (2 * g + 4) * (2 * g + 5))
   | _ => 0
 
-/-- Only these four degrees are asserted to be solutions by this finite construction. -/
 def SupportedRadialDegree (N : ℕ) : Prop := N = 0 ∨ N = 1 ∨ N = 4 ∨ N = 5
 
 theorem finiteLaguerre_equation {N : ℕ} (hN : SupportedRadialDegree N) (g l : ℝ) :
@@ -112,9 +71,6 @@ theorem finiteLaguerre_equation {N : ℕ} (hN : SupportedRadialDegree N) (g l : 
   rcases hN with rfl | rfl | rfl | rfl <;>
     simp [finiteLaguerre, LaguerreRadial, derivative_mul, derivative_pow,
       map_add, map_mul, map_sub, map_ofNat] <;> ring
-
-#check laguerre_to_radial
-#check finiteLaguerre_equation
 
 theorem finiteLaguerre_degree {N : ℕ} (hN : SupportedRadialDegree N) (g l : ℝ) :
     (finiteLaguerre N g l).natDegree ≤ N := by
@@ -165,9 +121,6 @@ theorem lowerPolynomial_degree {N : ℕ} (b kappa t : ℝ) {H : ℝ[X]}
   intro j hj
   rw [lowerPolynomial_coeff, coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hH hj), mul_zero]
 
-/-- Construct the regular polynomial level for each supported degree and physical branch.
-The coupling is positive and subcritical; degree zero requires negative kappa.
-All solution fields are constructed, rather than assumed as premises. -/
 noncomputable def finitePolynomialLevel {a kappa : ℝ} {N : ℕ}
     (ha : 0 < a) (hak : a ^ 2 < kappa ^ 2) (hN : SupportedRadialDegree N)
     (hbranch : 0 < N ∨ kappa < 0) : RegularPolynomialLevel a N kappa := by
@@ -247,7 +200,6 @@ noncomputable def finitePolynomialLevel {a kappa : ℝ} {N : ℕ}
     simpa only [Nat.cast_zero, zero_add] using
       mul_ne_zero hconst (finiteLaguerre_constant_ne_zero hN hg l)
 
-/-- The constructed upper polynomial has exactly the requested degree, not merely an upper bound. -/
 theorem finitePolynomialLevel_degree {a kappa : ℝ} {N : ℕ}
     (ha : 0 < a) (hak : a ^ 2 < kappa ^ 2) (hN : SupportedRadialDegree N)
     (hbranch : 0 < N ∨ kappa < 0) :
@@ -256,28 +208,22 @@ theorem finitePolynomialLevel_degree {a kappa : ℝ} {N : ℕ}
     (finitePolynomialLevel ha hak hN hbranch).p_degree
     (finitePolynomialLevel ha hak hN hbranch).leading_nonzero
 
-/-- Constructed 1S radial solution for every hydrogen coupling in the subcritical range. -/
 noncomputable def hydrogen1SLevel {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
     RegularPolynomialLevel a 0 (-1) :=
   finitePolynomialLevel ha (by nlinarith) (Or.inl rfl) (Or.inr (by norm_num))
 
-/-- Constructed 2S radial solution. -/
 noncomputable def hydrogen2SLevel {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
     RegularPolynomialLevel a 1 (-1) :=
   finitePolynomialLevel ha (by nlinarith) (Or.inr (Or.inl rfl)) (Or.inl (by norm_num))
 
-/-- Constructed 6P_(1/2) radial solution, with radial degree five. -/
 noncomputable def hydrogen6PHalfLevel {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
     RegularPolynomialLevel a 5 1 :=
   finitePolynomialLevel ha (by nlinarith) (Or.inr (Or.inr (Or.inr rfl))) (Or.inl (by norm_num))
 
-/-- Constructed 6P_(3/2) radial solution, with radial degree four. -/
 noncomputable def hydrogen6PThreeHalvesLevel {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
     RegularPolynomialLevel a 4 (-2) :=
   finitePolynomialLevel ha (by nlinarith) (Or.inr (Or.inr (Or.inl rfl))) (Or.inl (by norm_num))
 
-/-- Non-vacuity of all four radial level hypotheses used by the hydrogen comparison.
-Only positivity and subcriticality of the coupling are premises. -/
 theorem hydrogen_four_levels_exist {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
     Nonempty (RegularPolynomialLevel a 0 (-1)) ∧
     Nonempty (RegularPolynomialLevel a 1 (-1)) ∧
@@ -289,8 +235,6 @@ theorem hydrogen_four_levels_exist {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
 example : Nonempty (RegularPolynomialLevel (3 / 5) 5 1) :=
   ⟨hydrogen6PHalfLevel (by norm_num) (by norm_num)⟩
 
-#check finitePolynomialLevel
-#check hydrogen_four_levels_exist
 assert_no_sorry hydrogen_four_levels_exist
 assert_pure_kernel hydrogen_four_levels_exist
 assert_pure_kernel finitePolynomialLevel

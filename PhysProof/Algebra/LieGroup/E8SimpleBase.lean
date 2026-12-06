@@ -3,13 +3,7 @@ import PhysProof.Algebra.LieGroup.E8SimpleBaseCertificate
 import Mathlib.LinearAlgebra.RootSystem.BaseExists
 import Mathlib.LinearAlgebra.RootSystem.CartanMatrix
 
-/-!
-# The eight concrete E8 simple roots form a base
-
-Every actual root has integral coordinates of one sign in the eight explicit
-simple roots. Together with their proved linear independence, this constructs
-a root-system base and identifies its Cartan matrix with the concrete E8 matrix.
--/
+/-! The eight concrete E8 simple roots form a base — Every actual root has integral coordinates of one sign in the eight explicit simple roots. -/
 
 noncomputable section
 namespace PhysProof.E8SimpleBase
@@ -71,11 +65,8 @@ theorem root_mem_or_neg_mem (r : Root) :
       (by intro i; exact neg_nonneg.mpr (hn i))
     simpa only [Int.cast_neg, neg_smul, Finset.sum_neg_distrib] using h
 
-/-- The base consists of the eight actual coordinate simple roots. -/
 def base : pairing.Base :=
   RootPairing.Base.mk' pairing simpleSet simple_linearIndepOn root_mem_or_neg_mem
-
-#check base
 
 theorem mem_base_support (r : Root) : r ∈ base.support ↔ r ∈ simpleSet := by
   classical
@@ -129,7 +120,4 @@ assert_pure_kernel baseIndex_bijective
 assert_pure_kernel baseEquiv
 assert_pure_kernel base_card
 assert_pure_kernel cartan_matrix
-#print axioms root_mem_or_neg_mem
-#print axioms base
-#print axioms cartan_matrix
 end PhysProof.E8SimpleBase

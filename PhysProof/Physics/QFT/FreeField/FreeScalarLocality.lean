@@ -1,25 +1,12 @@
 import PhysProof.Physics.QFT.FreeField.PauliJordanCausalSupport
 import PhysProof.Physics.QFT.FreeField.ScalarField
 
-/-!
-# Constructed free-scalar operator locality
-
-Compose the actual Pauli–Jordan support theorem with the finite-particle CCR
-criterion. The statement below reproduces the complete operator-locality
-specification, including both `Unit` labels and the finite-particle domain.
-
-With the acyclic extraction of `ScalarMassShell`, `ScalarField.lean` now proves
-spacelike locality directly in the pure Lean kernel and retires the former
-private locality axiom; this module preserves the public standalone theorem
-`freeScalarField_locality_constructed` and the compact-support bump control.
--/
+/-! Constructed free-scalar operator locality — Compose the actual Pauli–Jordan support theorem with the finite-particle CCR criterion. -/
 
 noncomputable section
 
 namespace PhysProof
 
-/-- Smeared free scalar fields commute on the finite-particle domain when their
-real Schwartz test functions have spacelike-separated nonzero points. -/
 theorem freeScalarField_locality_constructed (m : ℝ) (hm : 0 < m) :
     ∀ (_α _β : Unit) (f g : SchwartzSpace4),
       (∀ (x y : EuclideanSpace ℝ (Fin 4)),
@@ -33,8 +20,6 @@ theorem freeScalarField_locality_constructed (m : ℝ) (hm : 0 < m) :
   intro f g hsep
   exact PauliJordan.im_massShell_inner_eq_zero_of_spacelike m hm f g hsep
 
-#check freeScalarField_locality_constructed
-
 example (f g : SchwartzSpace4)
     (hsep : ∀ (x y : EuclideanSpace ℝ (Fin 4)),
       f.toFun x ≠ 0 → g.toFun y ≠ 0 →
@@ -45,8 +30,6 @@ example (f g : SchwartzSpace4)
       segalFieldFn 1 one_pos g (segalFieldFn 1 one_pos f x) :=
   freeScalarField_locality_constructed 1 one_pos () () f g hsep x hx
 
-/-- Two actual nonzero compact spacetime bumps satisfy the all-pairs separation
-premise, and their fields commute on the actual nonzero finite-particle vacuum. -/
 theorem freeScalarField_locality_compact_control (m : ℝ) (hm : 0 < m) :
     ∃ f g : SchwartzSpace4,
       HasCompactSupport (f : PauliJordan.Position → ℝ) ∧
@@ -113,11 +96,7 @@ theorem freeScalarField_locality_compact_control (m : ℝ) (hm : 0 < m) :
   exact freeScalarField_locality_constructed m hm () () f g hsep _
     (BoseFockSpace.vacuum_mem_finiteParticle (OneParticleSpace m hm))
 
-#check freeScalarField_locality_compact_control
-
 assert_pure_kernel freeScalarField_locality_constructed
 assert_pure_kernel freeScalarField_locality_compact_control
-#print axioms freeScalarField_locality_constructed
-#print axioms freeScalarField_locality_compact_control
 
 end PhysProof

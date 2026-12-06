@@ -1,19 +1,7 @@
 import PhysProof.Physics.Quantum.GridOrthogonalGapStability
 
-/-!
-# Infidelity forced by an orthogonal equal-energy partner
+/-! Infidelity forced by an orthogonal equal-energy partner — For a Hermitian operator, a normalized target with a normalized orthogonal partner of equal energy cannot. -/
 
-For a Hermitian operator, a normalized target with a normalized orthogonal
-partner of equal energy cannot have arbitrarily high overlap with an exact
-normalized eigenvector at fixed positive full-system gap and bounded operator
-norm. The bound concerns squared overlap, so it is insensitive to global phase.
-A squared-distance consequence holds for every complex multiple of the target.
-
-The caller must construct the partner and prove equal energy. These results do
-not construct a partner for an arbitrary target, estimate eigenvector residuals,
-or assert optimal constants.
--/
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.GridQuantumState
 
@@ -94,8 +82,6 @@ private theorem eigen_energy_excess_le {E₀ : ℝ} (H : Operator L q)
   change (inner ℂ Ω (asMap H Ω)).re - E₀ ≤ 2 * opNorm H * (1 - ‖a‖ ^ 2)
   nlinarith
 
-/-- Squared overlap with an exact eigenvector is limited by the gap and norm.
-This undivided form includes the zero-gap endpoint. -/
 theorem gap_mul_overlap_sq_le_of_orthogonal_equal_energy {E₀ Δ : ℝ}
     (H : Operator L q) (hH : H.IsHermitian) (Ω Ξ Ψ : State L q)
     (hΩ : ‖Ω‖ = 1) (hΞ : ‖Ξ‖ = 1) (hΨ : ‖Ψ‖ = 1)
@@ -112,7 +98,6 @@ theorem gap_mul_overlap_sq_le_of_orthogonal_equal_energy {E₀ Δ : ℝ}
   norm_num only [one_pow, mul_one] at hg
   nlinarith
 
-/-- Positive gap gives a phase-insensitive lower bound on infidelity. -/
 theorem infidelity_lower_bound_of_orthogonal_equal_energy {E₀ Δ : ℝ}
     (H : Operator L q) (hH : H.IsHermitian) (Ω Ξ Ψ : State L q)
     (hΩ : ‖Ω‖ = 1) (hΞ : ‖Ξ‖ = 1) (hΨ : ‖Ψ‖ = 1)
@@ -137,8 +122,6 @@ private theorem infidelity_le_sq_distance_smul (Ω Ψ : State L q)
   change 1 - ‖inner ℂ Ψ Ω‖ ^ 2 ≤ 1 - 2 * (inner ℂ Ψ (z • Ω)).re + (‖z‖ * 1) ^ 2
   nlinarith [sq_nonneg (‖z‖ - ‖inner ℂ Ψ Ω‖)]
 
-/-- Every complex multiple obeys the squared-distance floor. In particular this
-holds for every unit global phase, without choosing or minimizing over phases. -/
 theorem sq_distance_smul_lower_bound_of_orthogonal_equal_energy {E₀ Δ : ℝ}
     (H : Operator L q) (hH : H.IsHermitian) (Ω Ξ Ψ : State L q)
     (hΩ : ‖Ω‖ = 1) (hΞ : ‖Ξ‖ = 1) (hΨ : ‖Ψ‖ = 1)
@@ -150,11 +133,7 @@ theorem sq_distance_smul_lower_bound_of_orthogonal_equal_energy {E₀ Δ : ℝ}
   (infidelity_lower_bound_of_orthogonal_equal_energy H hH Ω Ξ Ψ hΩ hΞ hΨ
     horth hequal hΔ heigen hgap).trans (infidelity_le_sq_distance_smul Ω Ψ hΩ hΨ z)
 
-#check gap_mul_overlap_sq_le_of_orthogonal_equal_energy
-#check infidelity_lower_bound_of_orthogonal_equal_energy
-#check sq_distance_smul_lower_bound_of_orthogonal_equal_energy
 assert_pure_kernel gap_mul_overlap_sq_le_of_orthogonal_equal_energy
 assert_pure_kernel infidelity_lower_bound_of_orthogonal_equal_energy
 assert_pure_kernel sq_distance_smul_lower_bound_of_orthogonal_equal_energy
-#print axioms gap_mul_overlap_sq_le_of_orthogonal_equal_energy
 end PhysProof.GridQuantumState

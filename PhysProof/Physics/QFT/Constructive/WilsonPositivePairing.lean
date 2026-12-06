@@ -1,17 +1,7 @@
 import PhysProof.Physics.QFT.Constructive.WilsonPositiveKernel
 
-/-!
-# Matrix pairings for positive weighted product kernels
+/-! Matrix pairings for positive weighted product kernels — For a finite measure and a bounded measurable symmetric real kernel. -/
 
-For a finite measure and a bounded measurable symmetric real kernel, genuine
-integral bilinearity and scalar positivity give matrix-entry positivity and
-Cauchy–Schwarz. Scalar positivity is an explicit premise of these abstract
-reduction theorems. The finite-feature exponential specialization discharges
-that premise using `WilsonPositiveKernel`; no lattice reflection law is
-assumed to have been constructed here.
--/
-
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.WilsonPositivePairing
 
@@ -20,11 +10,9 @@ open scoped BigOperators
 
 variable {X : Type*} [MeasurableSpace X]
 
-/-- A measurable real function with a uniform finite bound. -/
 def BoundedMeasurable (f : X → ℝ) : Prop :=
   Measurable f ∧ ∃ M : ℝ, ∀ x, |f x| ≤ M
 
-/-- Real linear combinations preserve bounded measurability. -/
 theorem BoundedMeasurable.lincomb {f g : X → ℝ}
     (hf : BoundedMeasurable f) (hg : BoundedMeasurable g) (t : ℝ) :
     BoundedMeasurable (fun x => t * f x + g x) := by
@@ -37,17 +25,14 @@ theorem BoundedMeasurable.lincomb {f g : X → ℝ}
     _ ≤ |t| * M + B :=
       add_le_add (mul_le_mul_of_nonneg_left (hM x) (abs_nonneg _)) (hB x)
 
-/-- Every matrix-entry coordinate of a measurable SU(N) observable is bounded. -/
 theorem boundedMeasurable_realEntry {N : ℕ} (F : X → GaugeGroup N)
     (hF : Measurable F) (k : Fin N × Fin N × Bool) :
     BoundedMeasurable (fun x => realEntry k (F x)) :=
   ⟨(continuous_realEntry k).measurable.comp hF, ⟨1, fun x => abs_realEntry_le_one k (F x)⟩⟩
 
-/-- The real weighted pairing, using the full product measure. -/
 def scalarPairing (μ : Measure X) (K : X × X → ℝ) (f g : X → ℝ) : ℝ :=
   ∫ p : X × X, K p * f p.1 * g p.2 ∂μ.prod μ
 
-/-- Bounded measurable factors give actual product integrability. -/
 theorem integrable_scalarPairing (μ : Measure X) [IsFiniteMeasure μ]
     {K : X × X → ℝ} (hK : BoundedMeasurable K)
     {f g : X → ℝ} (hf : BoundedMeasurable f) (hg : BoundedMeasurable g) :
@@ -66,7 +51,6 @@ theorem integrable_scalarPairing (μ : Measure X) [IsFiniteMeasure μ]
       (abs_nonneg _) (abs_nonneg _))
     ((hR p.2).trans (le_abs_self R)) (abs_nonneg _) (mul_nonneg (abs_nonneg _) (abs_nonneg _))
 
-/-- A symmetric kernel gives a symmetric real pairing by exchange of product coordinates. -/
 theorem scalarPairing_symm (μ : Measure X) [IsFiniteMeasure μ]
     {K : X × X → ℝ} (hKs : ∀ x y, K (x, y) = K (y, x)) (f g : X → ℝ) :
     scalarPairing μ K f g = scalarPairing μ K g f := by
@@ -78,7 +62,6 @@ theorem scalarPairing_symm (μ : Measure X) [IsFiniteMeasure μ]
     rw [hKs p.2 p.1]
     ring
 
-/-- Genuine integral bilinearity expands the quadratic form. -/
 theorem scalarPairing_lincomb (μ : Measure X) [IsFiniteMeasure μ]
     {K : X × X → ℝ} (hK : BoundedMeasurable K)
     (hKs : ∀ x y, K (x, y) = K (y, x))
@@ -107,13 +90,9 @@ theorem scalarPairing_lincomb (μ : Measure X) [IsFiniteMeasure μ]
   simp only [scalarPairing]
   ring
 
-/-- Scalar positivity is an explicit premise of the abstract matrix reductions.
-Applications must prove it for their actual kernel. -/
 def ScalarPositive (μ : Measure X) (K : X × X → ℝ) : Prop :=
   ∀ f : X → ℝ, BoundedMeasurable f → 0 ≤ scalarPairing μ K f f
 
-/-- A finite family of coordinates satisfies Cauchy–Schwarz whenever all scalar
-linear combinations have nonnegative self-pairing. -/
 theorem sum_scalarPairing_sq_le {I : Type*} [Fintype I]
     (μ : Measure X) [IsFiniteMeasure μ] {K : X × X → ℝ}
     (hK : BoundedMeasurable K) (hKs : ∀ x y, K (x, y) = K (y, x))
@@ -135,14 +114,11 @@ theorem sum_scalarPairing_sq_le {I : Type*} [Fintype I]
   unfold discrim at hd
   nlinarith
 
-/-- The normalized matrix trace is paired inside the integral, rather than
-multiplying separate normalized traces. -/
 def matrixPairing {N : ℕ} (μ : Measure X) (K : X × X → ℝ)
     (F G : X → GaugeGroup N) : ℝ :=
   ∫ p : X × X, K p * normalizedTrace (F p.1 * (G p.2)⁻¹) ∂μ.prod μ
 
 omit [MeasurableSpace X] in
-/-- Pointwise finite-entry expansion of the weighted normalized trace. -/
 theorem weighted_trace_eq_sum {N : ℕ} (K : X × X → ℝ)
     (F G : X → GaugeGroup N) (p : X × X) :
     K p * normalizedTrace (F p.1 * (G p.2)⁻¹) = (1 / (N : ℝ)) *
@@ -150,7 +126,6 @@ theorem weighted_trace_eq_sum {N : ℕ} (K : X × X → ℝ)
   simp only [normalizedTrace_mul_inv_realEntry, mul_assoc, ← Finset.mul_sum]
   ring
 
-/-- All terms of the matrix pairing are genuinely integrable. -/
 theorem integrable_matrixPairing {N : ℕ} (μ : Measure X) [IsFiniteMeasure μ]
     {K : X × X → ℝ} (hK : BoundedMeasurable K)
     (F G : X → GaugeGroup N) (hF : Measurable F) (hG : Measurable G) :
@@ -163,7 +138,6 @@ theorem integrable_matrixPairing {N : ℕ} (μ : Measure X) [IsFiniteMeasure μ]
   exact integrable_scalarPairing μ hK
     (boundedMeasurable_realEntry F hF k) (boundedMeasurable_realEntry G hG k)
 
-/-- The exact integral is the normalized finite sum of scalar coordinate pairings. -/
 theorem matrixPairing_eq_sum {N : ℕ} (μ : Measure X) [IsFiniteMeasure μ]
     {K : X × X → ℝ} (hK : BoundedMeasurable K)
     (F G : X → GaugeGroup N) (hF : Measurable F) (hG : Measurable G) :
@@ -176,8 +150,6 @@ theorem matrixPairing_eq_sum {N : ℕ} (μ : Measure X) [IsFiniteMeasure μ]
   exact integral_finsetSum _ fun k _ => integrable_scalarPairing μ hK
     (boundedMeasurable_realEntry F hF k) (boundedMeasurable_realEntry G hG k)
 
-/-- Scalar positivity implies matrix self-pairing positivity. This is an
-abstract reduction, conditional on the displayed scalar positivity premise. -/
 theorem matrixPairing_self_nonneg {N : ℕ} (μ : Measure X) [IsFiniteMeasure μ]
     {K : X × X → ℝ} (hK : BoundedMeasurable K) (hP : ScalarPositive μ K)
     (F : X → GaugeGroup N) (hF : Measurable F) : 0 ≤ matrixPairing μ K F F := by
@@ -185,7 +157,6 @@ theorem matrixPairing_self_nonneg {N : ℕ} (μ : Measure X) [IsFiniteMeasure μ
   apply mul_nonneg (by positivity)
   exact Finset.sum_nonneg fun k _ => hP _ (boundedMeasurable_realEntry F hF k)
 
-/-- Matrix Cauchy–Schwarz follows from the scalar quadratic discriminant. -/
 theorem matrixPairing_sq_le {N : ℕ} (μ : Measure X) [IsFiniteMeasure μ]
     {K : X × X → ℝ} (hK : BoundedMeasurable K)
     (hKs : ∀ x y, K (x, y) = K (y, x)) (hP : ScalarPositive μ K)
@@ -198,7 +169,6 @@ theorem matrixPairing_sq_le {N : ℕ} (μ : Measure X) [IsFiniteMeasure μ]
     matrixPairing_eq_sum μ hK G G hG hG]
   nlinarith [mul_le_mul_of_nonneg_left hcs (sq_nonneg (1 / (N : ℝ)))]
 
-/-- Matrix symmetry follows from symmetry of the scalar coordinate pairings. -/
 theorem matrixPairing_symm {N : ℕ} (μ : Measure X) [IsFiniteMeasure μ]
     {K : X × X → ℝ} (hK : BoundedMeasurable K)
     (hKs : ∀ x y, K (x, y) = K (y, x))
@@ -210,8 +180,6 @@ theorem matrixPairing_symm {N : ℕ} (μ : Measure X) [IsFiniteMeasure μ]
   intro k _
   exact scalarPairing_symm μ hKs _ _
 
-/-- The exponential SU(N) crossing-feature kernel discharges the scalar
-positivity premise using the proved integral theorem. -/
 theorem scalarPositive_exp_sum_normalizedTrace {N : ℕ} {J : Type*} [Fintype J]
     (μ : Measure X) [IsFiniteMeasure μ]
     (A : J → X → GaugeGroup N) (hA : ∀ j, Measurable (A j)) {t : ℝ} (ht : 0 ≤ t) :
@@ -225,7 +193,6 @@ theorem scalarPositive_exp_sum_normalizedTrace {N : ℕ} {J : Type*} [Fintype J]
   funext p
   ring
 
-/-- The constant unit kernel is positive, proved as zero-coupling exponential positivity. -/
 theorem scalarPositive_one (μ : Measure X) [IsFiniteMeasure μ] :
     ScalarPositive μ (fun _ : X × X => 1) := by
   intro f hf
@@ -234,17 +201,14 @@ theorem scalarPositive_one (μ : Measure X) [IsFiniteMeasure μ] :
     (fun _ => measurable_const) ⟨0, by simp⟩ (t := 0) le_rfl
   simpa only [scalarPairing, zero_mul, Real.exp_zero, mul_one, one_mul] using h
 
-/-- A concrete nonconstant SU(2) observable on two points. -/
 def twoPointSU2 (b : Bool) : GaugeGroup 2 := if b then 1 else quarterTurnSU2
 
-/-- Nonconstancy is witnessed by the distinct normalized traces. -/
 theorem twoPointSU2_nonconstant : twoPointSU2 true ≠ twoPointSU2 false := by
   intro h
   have ht := congrArg normalizedTrace h
   norm_num [twoPointSU2, quarterTurnSU2, normalizedTrace, Matrix.trace, Matrix.diag,
     Fin.sum_univ_two] at ht
 
-/-- The matrix pairing has a nonzero concrete value under nonzero counting measure. -/
 theorem twoPointSU2_self :
     matrixPairing Measure.count (fun _ : Bool × Bool => 1) twoPointSU2 twoPointSU2 = 2 := by
   unfold matrixPairing
@@ -267,12 +231,6 @@ example : matrixPairing Measure.count (fun _ : Bool × Bool => 1)
     (fun _ _ => rfl) (scalarPositive_one Measure.count) twoPointSU2 (fun _ => 1)
     (measurable_of_countable _) measurable_const
 
-#check @integrable_matrixPairing
-#check @matrixPairing_self_nonneg
-#check @matrixPairing_sq_le
-#check @scalarPositive_exp_sum_normalizedTrace
-
--- Strict pure-kernel guards cover every named declaration.
 assert_pure_kernel BoundedMeasurable
 assert_pure_kernel BoundedMeasurable.lincomb
 assert_pure_kernel boundedMeasurable_realEntry
@@ -294,11 +252,5 @@ assert_pure_kernel scalarPositive_one
 assert_pure_kernel twoPointSU2
 assert_pure_kernel twoPointSU2_nonconstant
 assert_pure_kernel twoPointSU2_self
-
-#print axioms integrable_matrixPairing
-#print axioms matrixPairing_self_nonneg
-#print axioms matrixPairing_sq_le
-#print axioms scalarPositive_exp_sum_normalizedTrace
-#print axioms twoPointSU2_self
 
 end PhysProof.WilsonPositivePairing

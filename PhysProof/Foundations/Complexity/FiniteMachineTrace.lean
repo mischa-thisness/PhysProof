@@ -5,10 +5,14 @@ Source: lean/OAI/Combinatorics/KMedian/Binary/BooleanMachine.lean and Binary/Boo
 PhysProof changes: namespaces/imports, minimal trace dependencies; the original
 InP and InNP definitions are unchanged. See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.Computability.StateTransition
 import Mathlib.Computability.TuringMachine.Config
 import Mathlib.Tactic
+
+/-! Complexity: Finite Machine Trace — Formalizes `Trace`, `trans`, `of_inTime`, `polynomial_eval_mono`. -/
+
 namespace PhysProof.Complexity.Binary
 open Turing StateTransition Function
 inductive Trace {α : Type*} (f : α → Option α) : ℕ → α → α → Prop

@@ -2,21 +2,16 @@
 SPDX-License-Identifier: Apache-2.0
 Original PhysProof integration for the quantum verifier extracted from OpenAI math.
 -/
+
 import PhysProof.Foundations.Complexity.QMAClassical
 
-/-! # Reversible gates in the actual H/T/CNOT alphabet
+/-! Reversible gates in the actual H/T/CNOT alphabet — The six-gate word H,T,T,T,T,H implements an exact classical bit flip on any chosen wire. -/
 
-The six-gate word H,T,T,T,T,H implements an exact classical bit flip on any
-chosen wire. The proof uses the existing algebraic matrices, including their
-phases, and therefore applies to arbitrary complex states by linearity.
-This is a gate gadget, not a uniform reversible simulation of an NP verifier.
--/
 namespace PhysProof.Complexity.Quantum
 open Matrix
 open scoped BigOperators
 noncomputable section
 
-/-- Four T gates give the exact Z matrix, without a discarded global phase. -/
 theorem phaseT_four : qmaPhaseT ^ 4 = !![1, 0; 0, -1] := by
   have hz : (bellScale * (1 + Complex.I)) ^ 4 = (-1 : ℂ) := by
     calc
@@ -33,7 +28,6 @@ theorem phaseT_four : qmaPhaseT ^ 4 = !![1, 0; 0, -1] := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal, hz]
 
-/-- Conjugating the actual four-T phase gate by H gives the exact NOT matrix. -/
 theorem hadamard_phaseT_four_hadamard :
     qmaHadamard * qmaPhaseT ^ 4 * qmaHadamard = !![0, 1; 1, 0] := by
   rw [phaseT_four]
@@ -41,12 +35,10 @@ theorem hadamard_phaseT_four_hadamard :
   fin_cases i <;> fin_cases j <;>
     norm_num [qmaHadamard, Matrix.mul_apply, Fin.sum_univ_two, ← pow_two, bellScale_sq]
 
-/-- The executable gate word uses only the verifier's existing alphabet. -/
 def qmaNotGates (target : ℕ) : List QMAGate :=
   [.hadamard target, .phaseT target, .phaseT target, .phaseT target,
     .phaseT target, .hadamard target]
 
-/-- The length is six by construction of the explicit gate word. -/
 @[simp] theorem notGates_length (target : ℕ) : (qmaNotGates target).length = 6 := rfl
 
 def qmaBitFlip (work : ℕ) (target : Fin (work + 1))
@@ -66,7 +58,6 @@ def qmaNOTPermutation (work : ℕ) (target : Fin (work + 1)) :
   left_inv := bitFlip_involutive work target
   right_inv := bitFlip_involutive work target
 
-/-- Tensoring local permutation matrices gives the componentwise permutation. -/
 theorem sourceTensor_permutation (n : ℕ) (r : Fin n → Equiv.Perm (Fin 2)) :
     sourceTensor n (fun i s t => if s = r i t then (1 : ℂ) else 0) =
       fun s t => if s = (fun i => r i (t i)) then 1 else 0 := by
@@ -79,7 +70,6 @@ theorem sourceTensor_permutation (n : ℕ) (r : Fin n → Equiv.Perm (Fin 2)) :
     simp only [if_neg hst, sourceTensor]
     exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi])
 
-/-- Full circuit equality, including every untouched wire and every phase. -/
 theorem not_implements (work witness : ℕ) (target : Fin (work + 1)) :
     QMACircuit.ImplementsPermutation ⟨work, witness, qmaNotGates target.val⟩
       (qmaNOTPermutation work target) := by
@@ -120,7 +110,6 @@ theorem not_wellFormed (work witness : ℕ) (hw : witness ≤ work)
   simpa [QMACircuit.WellFormed, qmaNotGates, QMAGate.WellFormed, hw] using
     Nat.le_of_lt_succ target.isLt
 
-/-- Appending gate words applies the later circuit on the left. -/
 theorem circuitMatrix_append (work witness : ℕ) (first second : List QMAGate) :
     qmaCircuitMatrix ⟨work, witness, first ++ second⟩ =
       qmaCircuitMatrix ⟨work, witness, second⟩ *
@@ -138,7 +127,6 @@ theorem circuitMatrix_append (work witness : ℕ) (first second : List QMAGate) 
   rw [List.foldl_append]
   exact hfold second _
 
-/-- Exact permutation semantics compose in the executable gate order. -/
 theorem append_implements (work witness : ℕ) (first second : List QMAGate)
     (r q : Equiv.Perm (SourceSpinBasis (work + 1)))
     (hr : QMACircuit.ImplementsPermutation ⟨work, witness, first⟩ r)
@@ -152,8 +140,6 @@ theorem append_implements (work witness : ℕ) (first second : List QMAGate)
     (if k = r t then 1 else 0)) = if s = q (r t) then 1 else 0
   simp
 
-/-- Flipping the measured zero ancilla accepts with the entire witness mass.
-The statement includes arbitrary complex witnesses and the zero-qubit case. -/
 theorem not_output_acceptance (work witness : ℕ) (hw : witness ≤ work)
     (ψ : EuclideanSpace ℂ (SourceSpinBasis witness)) :
     qmaAcceptance ⟨work, witness, qmaNotGates work⟩
@@ -168,10 +154,6 @@ theorem not_output_acceptance (work witness : ℕ) (hw : witness ≤ work)
   simp [qmaBitFlip, qmaBasisPad, hpad, EuclideanSpace.norm_sq_eq,
     Complex.normSq_eq_norm_sq]
 
-#check not_implements
-#check not_wellFormed
-#check append_implements
-#check not_output_acceptance
 example : QMACircuit.ImplementsPermutation
     ⟨1, 1, [.controlledNot 0 1] ++ qmaNotGates 1⟩
     ((qmaCNOTPermutation 1 0 1 (by decide)).trans (qmaNOTPermutation 1 1)) :=

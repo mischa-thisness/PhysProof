@@ -2,24 +2,12 @@ import PhysProof.Physics.Quantum.GridState
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Variational eigenvectors and orthogonal ground-state obstructions
+/-! Variational eigenvectors and orthogonal ground-state obstructions — A vector attaining a genuine global Rayleigh lower bound is an eigenvector of that Hermitian matrix. -/
 
-A vector attaining a genuine global Rayleigh lower bound is an eigenvector of
-that Hermitian matrix. No normalization of the minimizing vector is required.
-Consequently a normalized orthogonal vector with the same real energy rules out
-a unique ground ray. The ground-state predicate supplies the reference vector's
-normalization, eigen equation and global energy lower bound.
-
-The positive-semidefinite proof is extracted from the proved private helper in
-`GridThreeBoxClusterGapObstruction`, without importing that target module.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators ComplexOrder Matrix
 namespace PhysProof.GridQuantumState
 
-/-- Attainment of a global Hermitian Rayleigh lower bound earns the eigen equation. -/
 theorem minimizing_vector_eigen {L q : ℕ} (H : Operator L q) (E : ℝ)
     (hH : H.IsHermitian)
     (hlower : ∀ ψ : State L q, E * ‖ψ‖ ^ 2 ≤ (inner ℂ ψ (asMap H ψ)).re)
@@ -63,8 +51,6 @@ theorem minimizing_vector_eigen {L q : ℕ} (H : Operator L q) (E : ℝ)
     simpa only [asMap, Matrix.ofLp_toEuclideanCLM, WithLp.ofLp_zero] using hz'
   exact sub_eq_zero.mp ((happ ψ).symm.trans hzmap)
 
-/-- A normalized orthogonal equal-energy partner excludes a unique ground ray.
-Only the total matrix must be Hermitian; no gap assumption is needed. -/
 theorem not_uniqueGround_of_orthogonal_equal_energy {L q : ℕ}
     (H : Operator L q) (E : ℝ) (Ω Ξ : State L q)
     (hH : H.IsHermitian) (hΞ : ‖Ξ‖ = 1) (horth : inner ℂ Ω Ξ = 0)
@@ -85,13 +71,11 @@ theorem not_uniqueGround_of_orthogonal_equal_energy {L q : ℕ}
   rw [hθ, hz, zero_smul, norm_zero] at hn
   norm_num at hn
 
--- The variational implication also applies to unnormalized vectors.
 example {L q : ℕ} (ψ : State L q) :
     asMap (0 : Operator L q) ψ = (0 : ℂ) • ψ := by
   exact minimizing_vector_eigen 0 0 (by simp)
     (by intro v; simp [asMap]) ψ (by simp [asMap])
 
--- Distinct actual one-qubit basis vectors exclude uniqueness for the zero operator.
 example : ¬ UniqueGround (0 : Operator 1 2)
     (PiLp.single 2 (fun _ : Vertex 1 => (0 : Fin 2)) (1 : ℂ)) 0 := by
   let c₀ : Configuration 1 2 := fun _ => 0
@@ -108,10 +92,6 @@ example : ¬ UniqueGround (0 : Operator 1 2)
     simp [EuclideanSpace.inner_single_left, hc]
   · simp [asMap]
 
-#check minimizing_vector_eigen
-#check not_uniqueGround_of_orthogonal_equal_energy
 assert_pure_kernel minimizing_vector_eigen
 assert_pure_kernel not_uniqueGround_of_orthogonal_equal_energy
-#print axioms minimizing_vector_eigen
-#print axioms not_uniqueGround_of_orthogonal_equal_energy
 end PhysProof.GridQuantumState

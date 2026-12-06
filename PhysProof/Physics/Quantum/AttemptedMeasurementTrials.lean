@@ -1,35 +1,8 @@
-/- @dashboard
-id: attempted_measurement_trials
-label: Attempted measurements, losses and retained counts
-domain: quantum_info
-phase: 3
-difficulty: medium
-blocks: qd_attempted_trials_bridge
-blockedBy: binary_readout_channel
-desc: Derives exact count probabilities from independent three-outcome attempts.
-relevance: Attempted and retained copies have different resource laws.
-ref: Chen et al. (2019), experimental context; finite attempted-trial law derived here
-url: https://arxiv.org/html/1808.07388v2
--/
-/- PLAIN
-Each attempted measurement can report yes, report no, or be discarded.
-The number retained is random even when the number attempted is fixed.
-We derive its exact law and the joint probability of retaining only yes results.
-confidence: 100
-breaks: Independent copies and a fixed instrument are assumed; loss calibration is separate.
--/
 import PhysProof.Physics.Quantum.BinaryReadoutChannel
 import Mathlib.Data.Nat.Choose.Sum
 
-/-!
-The three-outcome law is retained throughout the experiment. A fixed number
-of attempts is not identified with a fixed number of retained copies or an
-unbounded stopping protocol. The product constructor represents fresh iid
-copies, not repeated disturbance of a single state. The all-yes condition at
-retained count zero is vacuous and is not a witness decision.
--/
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
+/-! Attempted measurements, losses and retained counts — The three-outcome law is retained throughout the experiment. -/
+
 open scoped BigOperators
 noncomputable section
 namespace PhysProof.AttemptedMeasurementTrials
@@ -112,7 +85,6 @@ def countMass (D : ProbDistribution (Option Bool)) (n k : ℕ) : ℝ :=
 def cleanMass (D : ProbDistribution (Option Bool)) (n k : ℕ) : ℝ :=
   eventMass (attempts D n) (fun s => retainedCount s = k ∧ noRetainedFalse s)
 
-/-- An unnormalized two-symbol count polynomial; actual event identities follow below. -/
 def countWeight (a b : ℝ) : ℕ → ℕ → ℝ
   | 0, k => if k = 0 then 1 else 0
   | n+1, 0 => b * countWeight a b n 0
@@ -226,7 +198,6 @@ theorem cleanMass_eq (D : ProbDistribution (Option Bool)) (n k : ℕ) :
     | zero => rw [cleanMass_succ_zero, countWeight, ih]
     | succ k => rw [cleanMass_succ, countWeight, ih, ih]
 
-/-- The actual full outcome law remains normalized, including losses. -/
 theorem attempts_normalized (D : ProbDistribution (Option Bool)) (n : ℕ) :
     ∑ s, (attempts D n s : ℝ) = 1 := (attempts D n).normalized
 
@@ -237,7 +208,6 @@ theorem countMass_nonneg (D : ProbDistribution (Option Bool)) (n k : ℕ) :
   intro s _
   exact mul_nonneg Prob.zero_le_coe (by split_ifs <;> norm_num)
 
-/-- The distribution of the retained count itself also has total mass one. -/
 theorem countMass_normalized (D : ProbDistribution (Option Bool)) (n : ℕ) :
     ∑ k ∈ Finset.range (n+1), countMass D n k = 1 := by
   have ht := D.normalized
@@ -274,8 +244,6 @@ theorem lossy_clean (Λ : POVM Bool d) (ρ : MState d) (r : Retention) (n k : �
   congr 2
   ring
 
-/-- Resource availability times the conditional-label factor. This is an identity
-of unconditioned event masses; dividing by countMass needs its own positivity. -/
 theorem retained_factorization (Λ : POVM Bool d) (ρ : MState d) (r : Retention)
     (hD : 0 < retention Λ ρ r) (n k : ℕ) :
     cleanMass ((lossy Λ r).measure ρ) n k =
@@ -293,7 +261,6 @@ theorem no_detection (Λ : POVM Bool d) (ρ : MState d) (r : Retention) (n : ℕ
     countMass ((lossy Λ r).measure ρ) n 0 = (1-retention Λ ρ r)^n := by
   simp [lossy_count]
 
-/-- A strictly interior efficiency gives every feasible retained count positive mass. -/
 theorem count_positive (Λ : POVM Bool d) (ρ : MState d) (r : Retention)
     (hD : 0 < retention Λ ρ r) (hD1 : retention Λ ρ r < 1) (n k : ℕ) (hk : k ≤ n) :
     0 < countMass ((lossy Λ r).measure ρ) n k := by
@@ -301,8 +268,6 @@ theorem count_positive (Λ : POVM Bool d) (ρ : MState d) (r : Retention)
   exact mul_pos (mul_pos (by exact_mod_cast Nat.choose_pos hk) (pow_pos hD _))
     (pow_pos (sub_pos.mpr hD1) _)
 
-#check retained_factorization
-#check lossy_count
 assert_pure_kernel attempts
 assert_pure_kernel attempts_normalized
 assert_pure_kernel countMass_nonneg

@@ -1,20 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarVacuumCyclicity
 import PhysProof.Physics.QFT.FreeField.ScalarJointSpectralGap
 
-/-!
-# The momentum spectrum of the explicit public free-scalar translations
-
-The actual joint momentum PVM has coordinate exponentials equal to the public
-Fock translation operators used by the generated algebra net. The comparison
-retains the mass-shell density, positive `exp(i t ω)` phase, `2π` normalization,
-and time-first coordinate convention. Its forward-cone support and genuine
-`HasGap (2πm)` therefore concern that same evolution.
-
-The vacuum is normalized and fixed; the above-threshold projection is nonzero
-and kills the vacuum. An actual compact one-particle wave packet moves at the
-explicit positive time `1/(2m)`. No private historical representation is
-identified, and no generic reconstruction or local Reeh–Schlieder is claimed.
--/
+/-! The actual joint momentum PVM has coordinate exponentials equal to the public Fock translation operators used by the generated algebra net. -/
 
 noncomputable section
 open MeasureTheory
@@ -25,29 +12,22 @@ open BoseFockSpace FockAntiunitary
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- The same constructed joint PVM, on the actual free-scalar Fock space. -/
 def momentumPVM : BorelPVM4 (ScalarFockSpace m hm) :=
   ScalarJointSpectralConstruction.pvm m
 
-#check momentumPVM
-
-/-- Both constructions use exactly the same density `1/(2 sqrt(‖p‖²+m²))`. -/
 theorem massShellMeasure_eq : massShellMeasure m hm = MassShellLorentz.measure m := rfl
 
-/-- Time is coordinate zero and the three spatial coordinates are unchanged. -/
 theorem massShellEmbed_eq (p : PauliJordan.Momentum) :
     massShellEmbed m hm p = MassShellLorentz.shell m p := by
   ext i
   exact Fin.cases rfl (fun _ => rfl) i
 
-/-- Exact positive Fourier frequency equality, including `2π` and every coordinate. -/
 theorem frequency_eq (i : Fin 4) :
     ScalarJointSpectralConstruction.frequency m i = massShellCoordinateFrequency m hm i := by
   funext p
   rw [ScalarJointSpectralConstruction.frequency, massShellCoordinateFrequency,
     massShellEmbed_eq]
 
-/-- The public one-particle coordinate translation is the actual spectral phase isometry. -/
 theorem oneParticle_coordinate_eq_phase (i : Fin 4) (t : ℝ) :
     oneParticleTranslation m hm (Pi.single i t) =
       SymmetricL2Realization.phaseIsometry (MassShellLorentz.measure m)
@@ -63,8 +43,6 @@ theorem oneParticle_coordinate_eq_phase (i : Fin 4) (t : ℝ) :
       (ScalarJointSpectralConstruction.measurable_frequency m i) t u
   simp only [frequency_eq m hm i]
 
-/-- The public Poincare family restricts to the public pure-translation family.
-Equality is earned on actual real tests and extended by their complex span density. -/
 theorem poincareOneParticle_translation (a : MinkowskiSpace) :
     poincareOneParticle m hm (a, (1 : SL2C)) = oneParticleTranslation m hm a := by
   have he : (poincareOneParticle m hm (a, (1 : SL2C))).toContinuousLinearMap =
@@ -75,13 +53,11 @@ theorem poincareOneParticle_translation (a : MinkowskiSpace) :
       (oneParticleTranslation_restriction m hm a f).symm
   exact LinearIsometry.ext (fun u => DFunLike.congr_fun he u)
 
-/-- The same exact identification holds on the full completed Fock space. -/
 theorem poincare_translation (a : MinkowskiSpace) :
     poincare m hm (a, (1 : SL2C)) = translation m hm a := by
   unfold poincare translation
   rw [poincareOneParticle_translation]
 
-/-- The joint PVM's coordinate exponentials are the actual public translations. -/
 theorem coordinate_expOp_eq_translation (i : Fin 4) (t : ℝ) :
     ((momentumPVM m hm).marginalPVMB i).expOp t =
       translation m hm (Pi.single i t) := by
@@ -90,13 +66,11 @@ theorem coordinate_expOp_eq_translation (i : Fin 4) (t : ℝ) :
     (oneParticle_coordinate_eq_phase m hm i t)
   exact he.trans hq.symm
 
-/-- Exact operator equality with the representation used by the algebra net. -/
 theorem coordinate_expOp_eq_poincare (i : Fin 4) (t : ℝ) :
     ((momentumPVM m hm).marginalPVMB i).expOp t =
       poincare m hm ((Pi.single i t : MinkowskiSpace), (1 : SL2C)) := by
   rw [coordinate_expOp_eq_translation, poincare_translation]
 
-/-- The net's isometric equivalence has precisely the same spectral action. -/
 theorem coordinate_expOp_eq_net (i : Fin 4) (t : ℝ) (Ψ : ScalarFockSpace m hm) :
     ((momentumPVM m hm).marginalPVMB i).expOp t Ψ =
       FreeScalarLocalAlgebras.poincareFockEquiv m hm
@@ -104,7 +78,6 @@ theorem coordinate_expOp_eq_net (i : Fin 4) (t : ℝ) (Ψ : ScalarFockSpace m hm
   rw [coordinate_expOp_eq_poincare]
   rfl
 
-/-- Antiunitary conjugation reverses the parameter with the same positive phase. -/
 theorem conjugate_coordinate_expOp (i : Fin 4) (t : ℝ) (Ψ : ScalarFockSpace m hm) :
     (FockAntiunitary.massShell m hm).toFun
       (((momentumPVM m hm).marginalPVMB i).expOp t Ψ) =
@@ -116,31 +89,25 @@ theorem conjugate_coordinate_expOp (i : Fin 4) (t : ℝ) (Ψ : ScalarFockSpace m
     by_cases hj : j = i <;> simp [Pi.single_apply, hj]
   simpa only [ha] using massShell_translation m hm (Pi.single i t) Ψ
 
-/-- Genuine joint spectral support for the PVM that generates the public evolution. -/
 theorem forwardCone_support (S : Set (Fin 4 → ℝ)) (hS : MeasurableSet S)
     (hcone : S ⊆ forwardLightConeᶜ) :
     (momentumPVM m hm).proj S hS = OrthogonalProjection.zero :=
   ScalarJointSpectralConstruction.pvm_support m S hS hcone
 
-/-- A genuine gap, including a nonzero spectral projection above the threshold. -/
 theorem energy_hasGap : ((momentumPVM m hm).marginalPVMB 0).HasGap (2 * Real.pi * m) := by
   obtain ⟨f, hf⟩ := massShellRestriction_nonzero m hm
   exact ScalarJointSpectralGap.hasGap_of_oneParticle_ne_zero m hm
     (massShellRestriction m hm f) hf
 
-/-- The above-threshold spectral subspace is genuinely nonzero. -/
 theorem above_threshold_ne_zero :
     ((momentumPVM m hm).marginalPVMB 0).proj (Set.Ici (2 * Real.pi * m))
       measurableSet_Ici ≠ OrthogonalProjection.zero :=
   (energy_hasGap m hm).2.2
 
-/-- The complete joint PVM is nonzero. -/
 theorem full_projection_ne_zero :
     (momentumPVM m hm).proj Set.univ MeasurableSet.univ ≠ OrthogonalProjection.zero :=
   ScalarJointSpectralConstruction.pvm_univ_ne_zero m
 
-/-- The actual normalized vacuum is fixed by every coordinate evolution and is
-annihilated by the above-threshold projection. -/
 theorem vacuum_control :
     ‖vacuum (OneParticleSpace m hm)‖ = 1 ∧
     (∀ (i : Fin 4) (t : ℝ), ((momentumPVM m hm).marginalPVMB i).expOp t
@@ -152,9 +119,6 @@ theorem vacuum_control :
   rw [coordinate_expOp_eq_translation]
   exact secondQuantization_vacuum _ _
 
-/-- A continuous compact wave packet moves at a specific positive time. The
-pointwise rest-momentum phase is promoted to an L² distinction using open-positive
-measure, not by treating a singleton as having positive measure. -/
 theorem temporal_oneParticle_control :
     ∃ h : SchwartzMap PauliJordan.Momentum ℂ,
       HasCompactSupport (h : PauliJordan.Momentum → ℂ) ∧ h 0 = 1 ∧
@@ -197,8 +161,6 @@ theorem temporal_oneParticle_control :
   rw [hphase, h0] at hz
   norm_num at hz
 
-/-- An actual nonzero finite-particle Fock vector moves at time `1/(2m)` under
-both the public time translation and the very same spectral exponential. -/
 theorem temporal_motion_control :
     0 < 1 / (2 * m) ∧ ∃ Ψ : ScalarFockSpace m hm,
       Ψ ≠ 0 ∧ Ψ ∈ finiteParticle (OneParticleSpace m hm) ∧
@@ -225,10 +187,6 @@ theorem temporal_motion_control :
 example : ((momentumPVM 1 one_pos).marginalPVMB 0).HasGap (2 * Real.pi) := by
   simpa using energy_hasGap 1 one_pos
 
-#check coordinate_expOp_eq_poincare
-#check energy_hasGap
-#check temporal_motion_control
-
 assert_pure_kernel momentumPVM
 assert_pure_kernel massShellMeasure_eq
 assert_pure_kernel massShellEmbed_eq
@@ -247,11 +205,5 @@ assert_pure_kernel full_projection_ne_zero
 assert_pure_kernel vacuum_control
 assert_pure_kernel temporal_oneParticle_control
 assert_pure_kernel temporal_motion_control
-
-#print axioms coordinate_expOp_eq_poincare
-#print axioms forwardCone_support
-#print axioms energy_hasGap
-#print axioms conjugate_coordinate_expOp
-#print axioms temporal_motion_control
 
 end PhysProof.FreeScalarTranslationSpectrum

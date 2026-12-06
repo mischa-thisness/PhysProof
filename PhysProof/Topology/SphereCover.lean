@@ -6,6 +6,7 @@ PhysProof changes: omitted unrelated cell-attachment and local-path-connectivity
 added concrete sphere instances and pure-kernel guards.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import Mathlib.Analysis.Normed.Module.Ball.RadialEquiv
@@ -17,6 +18,8 @@ import Mathlib.Tactic
 import Mathlib.Topology.GDelta.MetrizableSpace
 import PhysProof.Topology.PresentationVanKampen
 import PhysProof.Util.AssertPureKernel
+
+/-! Topology: Sphere Cover — Formalizes `Sphere`, `Cap`, `normed_simplyConnected`, `sphere_three_simplyConnected`. -/
 
 namespace PhysProof
 
@@ -165,18 +168,13 @@ lemma normed_simplyConnected [FiniteDimensional ℝ E] (n : ℕ)
   let := simplyConnected n hdF
   exact (sphereHomotopyEquiv e).simplyConnectedSpace
 
-
-/-- Concrete two-sphere instance; the excluded one-sphere is not simply connected. -/
 example : SimplyConnectedSpace (Sphere (EuclideanSpace ℝ (Fin 3))) :=
   simplyConnected 0 (by simp)
 
-/-- The three-sphere needed before the separate SU(2) homeomorphism bridge. -/
 theorem sphere_three_simplyConnected :
     SimplyConnectedSpace (Sphere (EuclideanSpace ℝ (Fin 4))) :=
   simplyConnected 1 (by simp)
 
-#check @simplyConnected
-#check sphere_three_simplyConnected
 assert_pure_kernel simplyConnected
 assert_pure_kernel normed_simplyConnected
 assert_pure_kernel sphere_three_simplyConnected

@@ -1,28 +1,7 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastInformationLoss
 
-/- @dashboard
-id: spectrum_broadcast_conditional_independence
-label: Original-state quantum conditional independence
-phase: 6
-difficulty: hard
-blocks:
-blockedBy: spectrum_broadcast_information_loss
-desc: Premeasurement conditional total correlation detects coherence hidden by local records.
-relevance: Earns an actual strong-independence SBS criterion without changing opaque interfaces.
-integrity: 100
-findings: 0
-contagion: 0
----
-The pointer basis is fixed. Full quantum conditional correlation of the original
-state is distinguished from correlation of the records after pointer dephasing.
-The original opaque StrongQD assertion and entropy-oracle interfaces are unchanged.
--/
+/-! Original-state quantum conditional independence — Premeasurement conditional total correlation detects coherence hidden by local records. -/
 
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder
 
@@ -36,7 +15,6 @@ variable {ι a b c : Type*} [Fintype ι] [DecidableEq ι]
   [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
   [Fintype c] [DecidableEq c]
 
-/-- Conditional subadditivity on actual marginals, with the pointer in the center of SSA. -/
 theorem conditional_subadditivity (ρ : MState (ι × (a × b))) :
     Sᵥₙ ρ + Sᵥₙ ρ.traceRight ≤ Sᵥₙ ρ.assoc'.traceRight +
       Sᵥₙ ((ρ.relabel ((Equiv.refl ι).prodCongr (Equiv.prodComm b a))).assoc'.traceRight) := by
@@ -72,7 +50,6 @@ theorem fragment_pointer_marginals (ρ : MState (ι × (a × b × c))) :
   · exact (MState.traceRight_right_assoc' (lastTwoFragments ρ)).trans hl
   · exact (other_pointer_marginal (lastTwoFragments ρ)).trans hl
 
-/-- Full quantum conditional total correlation before any measurement, in natural logs. -/
 def conditionalTotalCorrelation (ρ : MState (ι × (a × b × c))) : ℝ :=
   Sᵥₙ (firstFragment ρ) + Sᵥₙ (secondFragment ρ) + Sᵥₙ (thirdFragment ρ) -
     2 * Sᵥₙ ρ.traceRight - Sᵥₙ ρ
@@ -140,7 +117,6 @@ theorem conditionalTotalCorrelation_dephase (ρ : MState (ι × (a × b × c))) 
       quantumConditionalCorrelation (pointerPrior ρ) (pointerConditional ρ) := by
   rw [pointerDephase_eq_cq,conditionalTotalCorrelation_cq]
 
-/-- The full identity retains the three local costs and the pointer marginal cost. -/
 theorem conditionalTotalCorrelation_identity (ρ : MState (ι × (a × b × c))) :
     conditionalTotalCorrelation ρ = conditionalTotalCorrelation (pointerDephase ρ) +
       dephasingGap ρ - (dephasingGap (firstFragment ρ) +
@@ -151,7 +127,6 @@ theorem conditionalTotalCorrelation_identity (ρ : MState (ι × (a × b × c)))
     dephase_traceRight,Sᵥₙ_ofClassical]
   ring
 
-/-- Actual local reductions are fixed by the same pointer measurement. -/
 def LocalPointerFixed (ρ : MState (ι × (a × b × c))) : Prop :=
   pointerDephase (firstFragment ρ) = firstFragment ρ ∧
   pointerDephase (secondFragment ρ) = secondFragment ρ ∧
@@ -173,7 +148,6 @@ theorem conditionalTotalCorrelation_of_local_fixed (ρ : MState (ι × (a × b �
   simp only [dephasingGap,h.1,h.2.1,h.2.2,sub_self,hp]
   ring
 
-/-- Information saturation of the actual, unmeasured single-fragment reductions. -/
 def OriginalLocalSaturation (ρ : MState (ι × (a × b × c))) : Prop :=
   qMutualInfo (firstFragment ρ) = Sᵥₙ ρ.traceRight ∧
   qMutualInfo (secondFragment ρ) = Sᵥₙ ρ.traceRight ∧
@@ -194,7 +168,6 @@ theorem local_saturation_transfer (ρ : MState (ι × (a × b × c)))
   exact ⟨h₁ ▸ hs.1.trans hp.symm,h₂ ▸ hs.2.1.trans hp.symm,
     h₃ ▸ hs.2.2.trans hp.symm⟩
 
-/-- Original-state strong independence controls both hidden coherence and record correlations. -/
 theorem sbs_iff_original_conditional_independence (ρ : MState (ι × (a × b × c)))
     (hf : LocalPointerFixed ρ) (hs : OriginalLocalSaturation ρ) :
     FixedPointerSBS3 (pointerPrior ρ) ρ ↔ conditionalTotalCorrelation ρ = 0 := by
@@ -206,7 +179,6 @@ theorem sbs_iff_original_conditional_independence (ρ : MState (ι × (a × b ×
   · rintro ⟨h₁,_,h₂⟩; rw [h₁,h₂,add_zero]
   · intro h; exact ⟨by linarith,hl,by linarith⟩
 
-/-- Nonsharp quantitative result: natural logs, half trace norm, and coefficient sqrt 2. -/
 theorem sbs_original_conditional_approximation (ρ : MState (ι × (a × b × c)))
     (hf : LocalPointerFixed ρ) (hs : OriginalLocalSaturation ρ) :
     FixedPointerSBS3 (pointerPrior ρ)
@@ -229,7 +201,6 @@ theorem sbs_original_conditional_approximation (ρ : MState (ι × (a × b × c)
     Real.sqrt_nonneg (quantumConditionalCorrelation (pointerPrior ρ) (pointerConditional ρ)),
     Real.sqrt_nonneg (2 * (quantumConditionalCorrelation (pointerPrior ρ)
       (pointerConditional ρ) + dephasingGap ρ))]
-
 
 theorem local_fixed_cq (p : ProbDistribution ι) (τ : ι → MState (a × b × c)) :
     LocalPointerFixed (cqState p τ) := by
@@ -257,7 +228,6 @@ theorem coherent_conditionalTotalCorrelation :
   rw [h,coherent_gap]
   simp [coherentPrior,Hₛ_coin]
 
-/-- The original conditional correlation sees the coherence erased by measuring the pointer. -/
 theorem ghz_strong_independence_boundary :
     LocalPointerFixed coherentDensity ∧ OriginalLocalSaturation coherentDensity ∧
     conditionalTotalCorrelation coherentDensity = Hₛ coherentPrior ∧
@@ -272,7 +242,6 @@ theorem ghz_strong_independence_boundary :
     exact coherent_control.2.2.2.2.2.1
 
 open SpectrumBroadcastIndependenceBoundary in
-/-- Parity supplies a separate correlation obstruction and a positive error bound below one. -/
 theorem parity_conditional_control :
     LocalPointerFixed (cqState fairWeights conditionalState) ∧
     OriginalLocalSaturation (cqState fairWeights conditionalState) ∧
@@ -343,7 +312,6 @@ theorem other_reduction_product (κ : MState ι) (τ : MState (a × b)) :
   change (∑ z, κ.m s t * τ.m (z,x) (z,y)) = κ.m s t * ∑ z, τ.m (z,x) (z,y)
   rw [Finset.mul_sum]
 
-/-- No new ket or artificial state hypotheses: the existing coherent pointer is a factor. -/
 def coherentProductTriple : MState (Fin 2 × (Fin 2 × Fin 2 × Fin 2)) :=
   (MState.pure coherentPointerKet).prod (coherentRecords 0)
 
@@ -386,7 +354,6 @@ theorem coherentProductTriple_local_saturation : OriginalLocalSaturation coheren
     coherentProductTriple_fragments.2.1,coherentProductTriple_fragments.2.2]
   simp [h,coherentProductTriple]
 
-/-- Conditional independence alone does not select a pointer basis: local fixedness matters. -/
 theorem local_fixedness_necessary_control :
     conditionalTotalCorrelation coherentProductTriple = 0 ∧
     OriginalLocalSaturation coherentProductTriple ∧
@@ -407,9 +374,6 @@ theorem local_fixedness_necessary_control :
     have hz := (arbitrary_state_sbs_iff _).mp h
     exact hp.ne' hz.1
 
-#check conditionalTotalCorrelation
-#check sbs_iff_original_conditional_independence
-#check sbs_original_conditional_approximation
 assert_pure_kernel conditional_subadditivity
 assert_pure_kernel other_pointer_marginal
 assert_pure_kernel fragment_pointer_marginals
@@ -447,14 +411,5 @@ assert_pure_kernel coherentProductTriple_gap
 assert_pure_kernel coherentProductTriple_correlation
 assert_pure_kernel coherentProductTriple_local_saturation
 assert_pure_kernel local_fixedness_necessary_control
-#print axioms conditionalTotalCorrelation_nonneg
-#print axioms conditionalTotalCorrelation_identity
-#print axioms sbs_iff_original_conditional_independence
-#print axioms sbs_original_conditional_approximation
-#print axioms ghz_strong_independence_boundary
-#print axioms parity_conditional_control
-#print axioms mixed_conditional_control
-#print axioms inactive_conditional_control
-#print axioms local_fixedness_necessary_control
 
 end PhysProof.QuantumDarwinism.SpectrumBroadcastConditionalIndependence

@@ -1,15 +1,7 @@
 import PhysProof.Algebra.LieGroup.E8GeckCompactSimplicity
 import PhysProof.Algebra.LieGroup.OctonionAutomorphismNSS
 
-/-!
-# The actual compact E8 algebra automorphism group
-
-The negative Killing form equips a named copy of the actual compact algebra with
-an inner product. Its bracket-preserving invertible linear maps form a closed,
-compact topological group and have no small subgroups. The identification with
-the existing compact algebra preserves its actual bracket. Connectedness and
-simplicity of this group are separate obligations.
--/
+/-! The actual compact E8 algebra automorphism group — The negative Killing form equips a named copy of the actual compact algebra with an inner product. -/
 
 noncomputable section
 namespace PhysProof.E8GeckCompactAutomorphism
@@ -18,24 +10,17 @@ open E8GeckRealStructure E8GeckCompactComplexification
 open Filter
 open scoped Topology InnerProductSpace
 local instance : DecidableEq Root := Classical.decEq _
--- RC2: `LieRing.ofAssociativeRing` is an `@[instance_reducible] def`, no longer a global
--- instance (Mathlib/Algebra/Lie/OfAssociative.lean:45-63); restore the 4.30 instance locally,
--- at the priority 4.30 gave it. Needed for `LieRing (Matrix Doubled Doubled ℝ)` under
--- `compactAlgebra` and `LieRing (Module.End ℝ Space)` under `LieAlgebra.ad`.
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-/-- A named copy permits the earned Killing norm without replacing an existing norm. -/
 def Space : Type := Compact
 instance spaceLieRing : LieRing Space := inferInstanceAs (LieRing Compact)
 instance spaceLieAlgebra : LieAlgebra ℝ Space := inferInstanceAs (LieAlgebra ℝ Compact)
 instance spaceFinite : Module.Finite ℝ Space := inferInstanceAs (Module.Finite ℝ Compact)
 
-/-- The copy retains the actual compact algebra, including its Lie bracket. -/
 def toCompact : Space ≃ₗ⁅ℝ⁆ Compact := LieEquiv.refl (R := ℝ) (L₁ := Compact)
 
 theorem space_dimension : Module.finrank ℝ Space = 248 := compact_dimension
 
-/-- The previously proved negative Killing form supplies positive definiteness. -/
 @[implicit_reducible] def killingCore : InnerProductSpace.Core ℝ Space where
   inner x y := -killingForm ℝ Compact (toCompact x) (toCompact y)
   conj_inner_symm x y := by
@@ -64,10 +49,8 @@ local instance : IsTopologicalAddGroup Compact :=
 local instance : ContinuousSMul ℝ Compact :=
   inferInstanceAs (ContinuousSMul ℝ compactAlgebra.toSubmodule)
 
-/-- Finite-dimensional continuity identifies the two actual algebra topologies. -/
 def toCompactContinuous : Space ≃L[ℝ] Compact := toCompact.toLinearEquiv.toContinuousLinearEquiv
 
-/-- The group consists of actual invertible maps preserving the compact bracket. -/
 def automorphismSubgroup : Subgroup (Space →L[ℝ] Space)ˣ where
   carrier := {u | ∀ x y, (u : Space →L[ℝ] Space) ⁅x,y⁆ =
     ⁅(u : Space →L[ℝ] Space) x, (u : Space →L[ℝ] Space) y⁆}
@@ -106,13 +89,8 @@ theorem equiv_norm (g : Aut) (x : Space) : ‖equiv g x‖ = ‖x‖ :=
 theorem aut_opNorm_le (g : Aut) : ‖(g.val : Space →L[ℝ] Space)‖ ≤ 1 := by
   apply ContinuousLinearMap.opNorm_le_bound _ (by norm_num)
   intro x
-  -- RC2: Lean core `simpa ... using e` now closes against the goal at reducible transparency
-  -- (Lean/Elab/Tactic/Simpa.lean:119-121,164-166), where 4.30 used the ambient default; the
-  -- coercion `↑↑g x` and `equiv g x` agree only after unfolding `equiv`. `using!` is RC2's
-  -- documented opt-in for the 4.30 default-transparency close (Init/Tactics.lean:816).
   simpa only [one_mul] using! (equiv_norm g x).le
 
-/-- Bilinearity and actual finite dimension earn continuity of the Lie bracket. -/
 def continuousBracket : Space →L[ℝ] Space →L[ℝ] Space :=
   LinearMap.toContinuousLinearMap
     (LinearMap.toContinuousLinearMap.toLinearMap.comp (LieAlgebra.ad ℝ Space).toLinearMap)
@@ -125,15 +103,12 @@ theorem isClosed_automorphismSubgroup :
   change IsClosed {u : (Space →L[ℝ] Space)ˣ | ∀ x y,
     (u : Space →L[ℝ] Space) ⁅x,y⁆ = ⁅(u : Space →L[ℝ] Space) x,
       (u : Space →L[ℝ] Space) y⁆}
-  -- RC2: `Set.setOf_forall` is a deprecated alias of the identical `Set.ofPred_forall`
-  -- (Mathlib/Data/Set/Lattice/Indexed.lean:116,119).
   simp only [Set.ofPred_forall]
   refine isClosed_iInter fun x => isClosed_iInter fun y => ?_
   exact isClosed_eq (Units.continuous_val.clm_apply continuous_const)
     (continuous_lie.comp ((Units.continuous_val.clm_apply continuous_const).prodMk
       (Units.continuous_val.clm_apply continuous_const)))
 
-/-- Both each automorphism and its inverse have operator norm at most one. -/
 theorem isCompact_automorphismSubgroup :
     IsCompact (automorphismSubgroup : Set (Space →L[ℝ] Space)ˣ) := by
   let B : Set (Space →L[ℝ] Space) := Metric.closedBall 0 1
@@ -154,7 +129,6 @@ instance autCompactSpace : CompactSpace Aut :=
 instance autT2Space : T2Space Aut := inferInstance
 instance autTopologicalGroup : IsTopologicalGroup Aut := inferInstance
 
-/-- The faithful continuous action transfers the established Banach-algebra NSS theorem. -/
 theorem noSmallSubgroups :
     ∃ U ∈ nhds (1 : Aut), ∀ H : Subgroup Aut, (H : Set Aut) ⊆ U → H = ⊥ := by
   let f : Aut →* (Space →L[ℝ] Space) :=
@@ -173,7 +147,6 @@ private theorem realEquivalence_parts (k p : Algebra)
   change block (skewPart (k+p)) (symmetricPart (k+p)) = block k p
   rw [← hs, ← ht]
 
-/-- Changing the sign of the actual symmetric summand is initially a linear map. -/
 def flipLinear : Compact ≃ₗ[ℝ] Compact :=
   realEquivalence.symm.trans (involution.toLinearEquiv.trans realEquivalence)
 
@@ -208,7 +181,6 @@ private theorem element_lie (k p l q : Algebra)
           rw [← lie_skew]; exact symmetricSpace.neg_mem (mixed_bracket hl hp))) :=
   Subtype.ext (block_lie k p l q)
 
-/-- The actual block bracket earns the sign map's Lie law. -/
 theorem flipLinear_lie (x y : Compact) : flipLinear ⁅x,y⁆ = ⁅flipLinear x,flipLinear y⁆ := by
   obtain ⟨k,hk,p,hp,hx⟩ := x.property
   obtain ⟨l,hl,q,hq,hy⟩ := y.property
@@ -220,12 +192,10 @@ theorem flipLinear_lie (x y : Compact) : flipLinear ⁅x,y⁆ = ⁅flipLinear x,
   rw [block_lie]
   simp only [lie_neg, neg_lie, neg_neg, neg_add]
 
-/-- A genuine Lie involution of the normed copy of the actual compact algebra. -/
 def flipLieEquiv : Space ≃ₗ⁅ℝ⁆ Space where
   __ := flipLinear
   map_lie' := flipLinear_lie _ _
 
-/-- Every actual Lie equivalence supplies an element of the defined automorphism group. -/
 def ofLieEquiv (e : Space ≃ₗ⁅ℝ⁆ Space) : Aut :=
   ⟨(ContinuousLinearEquiv.unitsEquiv ℝ Space).symm
     e.toLinearEquiv.toContinuousLinearEquiv, fun x y => e.map_lie x y⟩
@@ -241,14 +211,8 @@ theorem flipAut_square : flipAut * flipAut = 1 := by
   ext x
   exact flipLinear_involutive x
 
-/-- The actual compact Cartan direction changes sign. -/
 theorem flip_cartan (i : base.support) :
     flipLinear (compactCartanGenerator i) = -compactCartanGenerator i := by
-  -- RC2: `compactCartanGenerator` carries `dagger_h i : dagger _ = _` as its membership proof, and
-  -- metavariable assignments are now type-checked at `.implicit` (`backward.isDefEq.
-  -- respectTransparency.types`, Lean/Meta/ExprDefEq.lean:57-61,666-667), so `rw` cannot
-  -- instantiate `flipLinear_element`'s `?hp` with it; restate the unfolded goal with a
-  -- membership-typed proof (the same term, re-ascribed).
   have hh : generators.h i ∈ symmetricSpace := dagger_h i
   change flipLinear (element 0 (generators.h i) skewAlgebra.zero_mem hh) =
     -element 0 (generators.h i) skewAlgebra.zero_mem hh
@@ -257,7 +221,6 @@ theorem flip_cartan (i : base.support) :
   change block 0 (-generators.h i) = -block 0 (generators.h i)
   simpa only [neg_one_smul, smul_zero] using block_smul (-1) 0 (generators.h i)
 
-/-- The actual compact skew direction is fixed. -/
 theorem flip_skew (i : base.support) :
     flipLinear (compactSkewGenerator i) = compactSkewGenerator i := by
   rw [compactSkewGenerator, flipLinear_element]
@@ -276,7 +239,6 @@ theorem flipAut_ne_one : flipAut ≠ 1 := by
     exact neg_add_cancel _
   exact compactCartanGenerator_ne_zero _ ((smul_eq_zero.mp hz).resolve_left (by norm_num))
 
-/-- Every group element is recovered from its genuine Lie equivalence. -/
 theorem ofLieEquiv_lieEquiv (g : Aut) : ofLieEquiv (lieEquiv g) = g := by
   apply Subtype.ext
   apply Units.ext
@@ -287,7 +249,6 @@ theorem lieEquiv_ofLieEquiv (e : Space ≃ₗ⁅ℝ⁆ Space) : lieEquiv (ofLieE
   ext x
   rfl
 
-/-- A concrete nonzero vector has strictly positive Killing norm in the copy. -/
 theorem cartan_norm_positive :
     0 < ‖toCompact.symm (compactCartanGenerator (baseIndex 0))‖ := by
   apply norm_pos_iff.mpr
@@ -295,12 +256,6 @@ theorem cartan_norm_positive :
   have h' := congrArg toCompact h
   rw [toCompact.apply_symm_apply, map_zero] at h'
   exact compactCartanGenerator_ne_zero _ h'
-
-#check automorphismSubgroup
-#check autCompactSpace
-#check noSmallSubgroups
-#check flipAut_ne_one
-#check toCompactContinuous
 
 assert_pure_kernel Space
 assert_pure_kernel spaceLieRing
@@ -343,12 +298,4 @@ assert_pure_kernel flipAut_ne_one
 assert_pure_kernel ofLieEquiv_lieEquiv
 assert_pure_kernel lieEquiv_ofLieEquiv
 assert_pure_kernel cartan_norm_positive
-#print axioms toCompactContinuous
-#print axioms equiv_inner
-#print axioms isCompact_automorphismSubgroup
-#print axioms noSmallSubgroups
-#print axioms flipLinear_lie
-#print axioms flipAut_square
-#print axioms flipAut_ne_one
-#print axioms ofLieEquiv_lieEquiv
 end PhysProof.E8GeckCompactAutomorphism

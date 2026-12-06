@@ -9,8 +9,8 @@ See `LICENSES/Apache-2.0.txt`. Source notices remain in each file.
 Changes: imports and namespaces; compatibility with PhysProof's existing Lean
 and Mathlib versions; explicit bounded-operator application lemmas and real/complex
 scalar-instance reduction; the same original mathematical hypotheses and conclusions.
-No upstream build scripts or lakefile were executed. The source manifest records
-the downloaded bytes, not a claim of independent replay.
+No upstream build scripts or lakefile were executed. The consolidated source manifest
+(`LICENSES/third-party-manifest.json`) records the downloaded bytes, not a claim of independent replay.
 
 The canonical construction starts with an actual represented von Neumann algebra
 and a cyclic separating unit vector. It constructs the spectral calculus and Tomita

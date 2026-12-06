@@ -1,0 +1,1830 @@
+{
+  "schema_version": "1.0",
+  "repository_license": "CC0-1.0",
+  "protected_file_count": 108,
+  "vendored_trees": [
+    {
+      "path": "vendor/lean-quantuminfo/",
+      "upstream_repo": "https://github.com/Timeroot/Lean-QuantumInfo",
+      "upstream_commit": "9eed7dc0387f29f24f6f746163d4d9613de0c680",
+      "license": "MIT",
+      "license_file": "vendor/lean-quantuminfo/LICENSE",
+      "copyright": "Copyright (c) 2024 Alex Meiburg",
+      "file_count": 53,
+      "notes": "Vendored 53-file transitive closure (ClassicalInfo/ and QuantumInfo/); kept byte-identical to upstream Lean v4.36.0-rc2 compatibility rev."
+    }
+  ],
+  "protected_files": [
+    {
+      "path": "PhysProof/Analysis/ComplexAnalysis/Hadamard/CartanBounds.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/patches/PrimeNumberTheoremAnd-lean4341.patch (SiegelZeros/CartanBounds.lean) via https://github.com/openai/math"
+        }
+      ],
+      "copyright": "Copyright (c) 2025-2026 Matteo Cipollina, Stefan Kebekus (PrimeNumberTheoremAnd)",
+      "notes": "Derived from PrimeNumberTheoremAnd via openai/math patch; see PhysProof/Analysis/ComplexAnalysis/Hadamard/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ComplexAnalysis/Hadamard/Counting.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/patches/PrimeNumberTheoremAnd-lean4341.patch (SiegelZeros/Counting.lean) via https://github.com/openai/math"
+        }
+      ],
+      "copyright": "Copyright (c) 2025-2026 Matteo Cipollina, Stefan Kebekus (PrimeNumberTheoremAnd)",
+      "notes": "Derived from PrimeNumberTheoremAnd via openai/math patch; see PhysProof/Analysis/ComplexAnalysis/Hadamard/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ComplexAnalysis/Hadamard/DivisorBasics.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/patches/PrimeNumberTheoremAnd-lean4341.patch (SiegelZeros/DivisorBasics.lean) via https://github.com/openai/math"
+        }
+      ],
+      "copyright": "Copyright (c) 2025-2026 Matteo Cipollina, Stefan Kebekus (PrimeNumberTheoremAnd)",
+      "notes": "Derived from PrimeNumberTheoremAnd via openai/math patch; see PhysProof/Analysis/ComplexAnalysis/Hadamard/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ComplexAnalysis/Hadamard/DivisorLimits.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/patches/PrimeNumberTheoremAnd-lean4341.patch (SiegelZeros/DivisorLimits.lean) via https://github.com/openai/math"
+        }
+      ],
+      "copyright": "Copyright (c) 2025-2026 Matteo Cipollina, Stefan Kebekus (PrimeNumberTheoremAnd)",
+      "notes": "Derived from PrimeNumberTheoremAnd via openai/math patch; see PhysProof/Analysis/ComplexAnalysis/Hadamard/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ComplexAnalysis/Hadamard/DivisorProducts.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/patches/PrimeNumberTheoremAnd-lean4341.patch (SiegelZeros/DivisorProducts.lean) via https://github.com/openai/math"
+        }
+      ],
+      "copyright": "Copyright (c) 2025-2026 Matteo Cipollina, Stefan Kebekus (PrimeNumberTheoremAnd)",
+      "notes": "Derived from PrimeNumberTheoremAnd via openai/math patch; see PhysProof/Analysis/ComplexAnalysis/Hadamard/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ComplexAnalysis/Hadamard/Exponential.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/patches/PrimeNumberTheoremAnd-lean4341.patch (SiegelZeros/Exponential.lean) via https://github.com/openai/math"
+        }
+      ],
+      "copyright": "Copyright (c) 2025-2026 Matteo Cipollina, Stefan Kebekus (PrimeNumberTheoremAnd)",
+      "notes": "Derived from PrimeNumberTheoremAnd via openai/math patch; see PhysProof/Analysis/ComplexAnalysis/Hadamard/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ComplexAnalysis/Hadamard/Factorization.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/patches/PrimeNumberTheoremAnd-lean4341.patch (SiegelZeros/Factorization.lean) via https://github.com/openai/math"
+        }
+      ],
+      "copyright": "Copyright (c) 2025-2026 Matteo Cipollina, Stefan Kebekus (PrimeNumberTheoremAnd)",
+      "notes": "Derived from PrimeNumberTheoremAnd via openai/math patch; see PhysProof/Analysis/ComplexAnalysis/Hadamard/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ComplexAnalysis/Hadamard/Growth.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/patches/PrimeNumberTheoremAnd-lean4341.patch (SiegelZeros/Growth.lean) via https://github.com/openai/math"
+        }
+      ],
+      "copyright": "Copyright (c) 2025-2026 Matteo Cipollina, Stefan Kebekus (PrimeNumberTheoremAnd)",
+      "notes": "Derived from PrimeNumberTheoremAnd via openai/math patch; see PhysProof/Analysis/ComplexAnalysis/Hadamard/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ComplexAnalysis/Hadamard/ProductBounds.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/patches/PrimeNumberTheoremAnd-lean4341.patch (SiegelZeros/ProductBounds.lean) via https://github.com/openai/math"
+        }
+      ],
+      "copyright": "Copyright (c) 2025-2026 Matteo Cipollina, Stefan Kebekus (PrimeNumberTheoremAnd)",
+      "notes": "Derived from PrimeNumberTheoremAnd via openai/math patch; see PhysProof/Analysis/ComplexAnalysis/Hadamard/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ComplexAnalysis/Hadamard/Products.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/patches/PrimeNumberTheoremAnd-lean4341.patch (SiegelZeros/Products.lean) via https://github.com/openai/math"
+        }
+      ],
+      "copyright": "Copyright (c) 2025-2026 Matteo Cipollina, Stefan Kebekus (PrimeNumberTheoremAnd)",
+      "notes": "Derived from PrimeNumberTheoremAnd via openai/math patch; see PhysProof/Analysis/ComplexAnalysis/Hadamard/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ComplexAnalysis/Hadamard/Summability.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/patches/PrimeNumberTheoremAnd-lean4341.patch (SiegelZeros/Summability.lean) via https://github.com/openai/math"
+        }
+      ],
+      "copyright": "Copyright (c) 2025-2026 Matteo Cipollina, Stefan Kebekus (PrimeNumberTheoremAnd)",
+      "notes": "Derived from PrimeNumberTheoremAnd via openai/math patch; see PhysProof/Analysis/ComplexAnalysis/Hadamard/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ComplexAnalysis/Residues/Rectangle.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/patches/PrimeNumberTheoremAnd-lean4341.patch (Erdos970/Rectangle.lean) via https://github.com/openai/math"
+        }
+      ],
+      "copyright": "Copyright (c) 2025-2026 Matteo Cipollina, Stefan Kebekus (PrimeNumberTheoremAnd)",
+      "notes": "Derived from PrimeNumberTheoremAnd via openai/math patch; see PhysProof/Analysis/ComplexAnalysis/Residues/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ComplexAnalysis/Residues/ResidueCalcOnRectangles.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/patches/PrimeNumberTheoremAnd-lean4341.patch (Erdos970/ResidueCalcOnRectangles.lean) via https://github.com/openai/math"
+        }
+      ],
+      "copyright": "Copyright (c) 2025-2026 Matteo Cipollina, Stefan Kebekus (PrimeNumberTheoremAnd)",
+      "notes": "Derived from PrimeNumberTheoremAnd via openai/math patch; see PhysProof/Analysis/ComplexAnalysis/Residues/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/CoulombForm/FieldAnalysis/HardyField.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/CoulombIonization/FieldAnalysis/HardyField.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math CoulombIonization."
+    },
+    {
+      "path": "PhysProof/Analysis/CoulombForm/FormDomain/TrialSmoothTest.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/CoulombIonization/FormDomain/TrialSmoothTest.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math CoulombIonization."
+    },
+    {
+      "path": "PhysProof/Analysis/CoulombForm/FormDomain/WeakDerivative.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/CoulombIonization/FormDomain/WeakDerivative.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math CoulombIonization."
+    },
+    {
+      "path": "PhysProof/Analysis/CoulombForm/Ionization/IntegratedStability.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/CoulombIonization/Ionization/IntegratedStability.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math CoulombIonization."
+    },
+    {
+      "path": "PhysProof/Analysis/CoulombForm/Model.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/CoulombIonization/Model.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math CoulombIonization."
+    },
+    {
+      "path": "PhysProof/Analysis/CoulombForm/RadialBounds/SquareCompletion.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/CoulombIonization/RadialBounds/SquareCompletion.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math CoulombIonization."
+    },
+    {
+      "path": "PhysProof/Analysis/CoulombForm/Variational/Electrostatic.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/CoulombIonization/Variational/Electrostatic.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math CoulombIonization."
+    },
+    {
+      "path": "PhysProof/Analysis/CoulombForm/Variational/FatouIntegrable.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/CoulombIonization/Variational/FatouIntegrable.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math CoulombIonization."
+    },
+    {
+      "path": "PhysProof/Analysis/CoulombForm/Variational/HardySquare.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/CoulombIonization/Variational/HardySquare.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math CoulombIonization."
+    },
+    {
+      "path": "PhysProof/Analysis/CoulombForm/Variational/WeightedVariance.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/CoulombIonization/Variational/WeightedVariance.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math CoulombIonization."
+    },
+    {
+      "path": "PhysProof/Analysis/Measure/Kolmogorov.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Probability/StrongRayleigh/BinaryProjective.lean"
+        },
+        {
+          "path": "lean/OAI/Probability/StrongRayleigh/CantorProjective.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math StrongRayleigh; explicitly retained under Apache-2.0 (not relicensed as CC0)."
+    },
+    {
+      "path": "PhysProof/Analysis/Measure/MinlosConcentration.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/mrdouglasny/bochner",
+      "upstream_commit": "58405ecd328cf8383a1c0b53d37605fe61a0b3f6",
+      "upstream_sources": [
+        {
+          "path": "Minlos/MinlosConcentration.lean"
+        }
+      ],
+      "copyright": "Copyright (c) 2026 Michael R. Douglas",
+      "notes": "Ported from mrdouglasny/bochner."
+    },
+    {
+      "path": "PhysProof/Analysis/Measure/MinlosProjection.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/mrdouglasny/bochner",
+      "upstream_commit": "58405ecd328cf8383a1c0b53d37605fe61a0b3f6",
+      "upstream_sources": [
+        {
+          "path": "Minlos/MeasurableModification.lean"
+        }
+      ],
+      "copyright": "Copyright (c) 2026 Michael R. Douglas",
+      "notes": "Ported from mrdouglasny/bochner."
+    },
+    {
+      "path": "PhysProof/Analysis/Measure/MinlosSupport.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/mrdouglasny/bochner",
+      "upstream_commit": "58405ecd328cf8383a1c0b53d37605fe61a0b3f6",
+      "upstream_sources": [
+        {
+          "path": "Minlos/SazonovTightness.lean"
+        },
+        {
+          "path": "Minlos/PietschBridge.lean"
+        },
+        {
+          "path": "Bochner/Sazonov.lean"
+        }
+      ],
+      "copyright": "Copyright (c) 2026 Michael R. Douglas",
+      "notes": "Ported from mrdouglasny/bochner."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/CanonicalCalculus.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/CanonicalCalculus.lean",
+          "sha256": "bfc2b4d44b5893c54778af5a40459458af3ed84b7aa475d2291ccd601fc4a16e",
+          "lines": 393
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/CanonicalGraph.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/CanonicalGraph.lean",
+          "sha256": "fb74b12204ae424ef659db7192db081b6f470662d3561ad89fb4fea6c6fa55c6",
+          "lines": 387
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/CanonicalPolar.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/CanonicalPolar.lean",
+          "sha256": "bbe5678afdad45919b7e30fcfacb37b1d787eca0827bd0ae9c088dcd8c174152",
+          "lines": 227
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/CanonicalTomita.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/CanonicalTomita.lean",
+          "sha256": "d36217b2dfc2c875cbdb92643eff0335d47496d64033e69e94a82d6b1ad17a2e",
+          "lines": 269
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/Commutant.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/Commutant.lean",
+          "sha256": "0f6331e8a8a481e6d1a431e6e10995e2dd03fec194eaca41fcd520786adeeb48",
+          "lines": 218
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/ErgodicAverages.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/ErgodicAverages.lean",
+          "sha256": "16012c9c7c7407fc3042462c2b387fe68da1a7aaffe9a1c43f424b2da580f4cb",
+          "lines": 432
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/FiniteMoments.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/FiniteMoments.lean",
+          "sha256": "baa09c9634de7dc48992c92af415076358d09f7c40113fe53681ac729576b1da",
+          "lines": 113
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/FourierKernels.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/FourierKernels.lean",
+          "sha256": "eeb9c2423a73264984ccb6f616cae315e2fb2becd86676eed394960b06744743",
+          "lines": 287
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/FourierLocalization.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/FourierLocalization.lean",
+          "sha256": "715bd82dc26df72a740241b0d3af4f93684339a9bae38331c5f49bfafea6054a",
+          "lines": 342
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/FourierOperators.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/FourierOperators.lean",
+          "sha256": "45d93da387d574ce2affee92871e38c8112e4dc6fe19fb793481b132c93fc3db",
+          "lines": 323
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/FourthMoments.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/FourthMoments.lean",
+          "sha256": "102259035642d5b5b57d9dc4b1d6378606e5de100b7e34c2f26ef14578cdca90",
+          "lines": 405
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/GaussianAverages.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/GaussianAverages.lean",
+          "sha256": "88b6358b4a5abcd16897d7ddf8e33ca964d07cc1be2dfbe76bf7e11cc931d09c",
+          "lines": 340
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/KernelContinuity.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/KernelContinuity.lean",
+          "sha256": "5da65048d8f27e262aa462e262d9db2535e3f229bf1fb78cbdcc86ce898fec4e",
+          "lines": 308
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/Mean.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/Mean.lean",
+          "sha256": "7e3de2118af1503c9b424d48e9fa0f0b39c01aac6baa3a4afec450b34fdabfd1",
+          "lines": 324
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/Model.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/Model.lean",
+          "sha256": "c20f597cea2fdd25f75addb98b88162f1f34385354d75645d2065890d7350c00",
+          "lines": 99
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/ModularCovariance.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/ModularCovariance.lean",
+          "sha256": "4a48f1d80055ca07212c22d76ff8d9b06998ca9adc623c354ef9564d5de08022",
+          "lines": 147
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/PolarCutoff.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/PolarCutoff.lean",
+          "sha256": "fba164dfd36dc3714cbc6e2d3d7d941daa6d42a8fd15cae48b066c5248d919d2",
+          "lines": 296
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/PositiveKernels.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/PositiveKernels.lean",
+          "sha256": "5a5ba6e9c720dea7c70736b4440016b24316a47fd7762d175b04286c52e45caf",
+          "lines": 568
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/RealGraph.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/RealGraph.lean",
+          "sha256": "4b0ddffab319fe3ae5b7a62444d79abf91f7b62c70121ebd980dc3ec34e7f003",
+          "lines": 382
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/Recovery.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/Recovery.lean",
+          "sha256": "9b63efbb0898643a950c9634e7a9e7e68b9f7a0d0bf6d562a6eebc9c8b3428b4",
+          "lines": 265
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/SpectralCalculus.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/SpectralCalculus.lean",
+          "sha256": "5a70391c4087d4e014af0a1863a83b34dfaf763a441d071221586d9264af6a11",
+          "lines": 278
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/StrongIntegrals.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/StrongIntegrals.lean",
+          "sha256": "7f654729f4a771e309aade2ac09e9e65a4d2b82e5182e0f8c77d7261ab33647f",
+          "lines": 278
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/StrongLimits.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/StrongLimits.lean",
+          "sha256": "939ac9ab95aad9adb62b94d3aba5fbcd0d4e155a744e7403f89e39baf375d860",
+          "lines": 162
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/TomitaFundamental.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/TomitaFundamental.lean",
+          "sha256": "0b3bd47cd1ab568a7e491958ca56a7b21d18900a9bd73720430a9e24711afd43",
+          "lines": 344
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/ModularTheory/TomitaResolvent.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Analysis/ModularRecovery/TomitaResolvent.lean",
+          "sha256": "e53a3394526a771a62c96d9ac6ab94b9664a86b0ef06f76ade402c149625cc29",
+          "lines": 673
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math ModularRecovery; see PhysProof/Analysis/ModularTheory/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Analysis/SpectralGap/MeasureLogSobolev.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/MathematicalPhysics/CriticalSK/EntropyBounds.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Scalar log-Sobolev inequality adapted from openai/math CriticalSK."
+    },
+    {
+      "path": "PhysProof/Combinatorics/PlaneColoring/Assembly.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Geometry/PlaneColoring/Assembly.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math PlaneColoring."
+    },
+    {
+      "path": "PhysProof/Combinatorics/PlaneColoring/Basic.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Geometry/PlaneColoring/Basic.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math PlaneColoring."
+    },
+    {
+      "path": "PhysProof/Combinatorics/PlaneColoring/Covering.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Geometry/PlaneColoring/Covering.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math PlaneColoring."
+    },
+    {
+      "path": "PhysProof/Combinatorics/PlaneColoring/Lattice.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Geometry/PlaneColoring/Lattice.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math PlaneColoring."
+    },
+    {
+      "path": "PhysProof/Combinatorics/PlaneColoring/MeasurableAssembly.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Geometry/PlaneColoring/MeasurableAssembly.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math PlaneColoring."
+    },
+    {
+      "path": "PhysProof/Combinatorics/PlaneColoring/MeasurableProper.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Geometry/PlaneColoring/MeasurableProper.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math PlaneColoring."
+    },
+    {
+      "path": "PhysProof/Combinatorics/PlaneColoring/Metric.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Geometry/PlaneColoring/Metric.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math PlaneColoring."
+    },
+    {
+      "path": "PhysProof/Combinatorics/PlaneColoring/Seven.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Geometry/PlaneColoring/Seven.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math PlaneColoring."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/BoundedExpr.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/RankGraph/Store.lean",
+          "sha256": "343374aff04fa518f3ec79067ded5274dcb585a0e6981cb9a922eb7c5d477d6b",
+          "lines": [
+            523,
+            725
+          ]
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/BoundedMachine.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/RankGraph/StackFinite.lean",
+          "sha256": "981885c7663587bc5b1ccd9d0c8cb689ccfbfad902bc189b05756b4220a90f76",
+          "lines": [
+            7,
+            214
+          ]
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/ExprCompiler.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/RankGraph/ExprLayout.lean",
+          "sha256": "601a4cdb2015456085c7d9708ddb837a4e0a34820a445699b96a4242cf8f8064",
+          "lines": [
+            7,
+            431
+          ]
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/ExprDefinability.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/RankGraph/StackFinite.lean",
+          "sha256": "981885c7663587bc5b1ccd9d0c8cb689ccfbfad902bc189b05756b4220a90f76",
+          "lines": [
+            217,
+            649
+          ]
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/HornerMachine.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/Machines/MachineUnaryAdd.lean",
+          "sha256": "5477fc22f578d1df75d01484f5b9ce202ae0e7dd35e24e47f77e77cdeff897fd",
+          "selection": "MachineUnaryAddAt, MachineRadixStep and MachineHorner; omit unused loopPushBound lemma"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/ListDefinability.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/RankGraph/SumBox.lean",
+          "sha256": "914d27bdf48a8a202cdd7ed251dbcf14e384f0b11e9f2158c8fe404127681e64",
+          "lines": [
+            [
+              130,
+              191
+            ]
+          ]
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/MachineEmbedding.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/Machines/MachineEmbedding.lean",
+          "sha256": "09368a75a7daf058fa1d56672bd2c84fdff1e5441c1ccfc820a559626d655b7a",
+          "selection": "advance, exitAt, tapesAt, generic MachineTransfer loopAt and its execution proof, MachineCopy namespace; MachineEmbedding namespace and successful-trace lifting through embeddedExecution (wave 13)"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/MachinePrimitives.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/Machines/MachineEmbedding.lean",
+          "sha256": "09368a75a7daf058fa1d56672bd2c84fdff1e5441c1ccfc820a559626d655b7a",
+          "selection": "advance, exitAt, tapesAt, generic MachineTransfer loopAt and its execution proof, MachineCopy namespace; MachineEmbedding namespace and successful-trace lifting through embeddedExecution (wave 13)"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/Model.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/ComparatorChallenges/DirectedFeedback.lean",
+          "sha256": "b39acb53f884f196d8faa3b68978808e0259ac390ae9849dcf031fdf9f09a375",
+          "selection": "NP verifier declarations through InNP only"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/NPTableau.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/CookLevin/NPTableau.lean",
+          "sha256": "b22bc0b079082d0b95d74a6566f8748e29968295b7c7ff674d5d6827d514ed07",
+          "selection": "complete module"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/OutputCompiler.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/RankGraph/ExprLayout.lean",
+          "sha256": "601a4cdb2015456085c7d9708ddb837a4e0a34820a445699b96a4242cf8f8064",
+          "lines": [
+            434,
+            729
+          ]
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/OutputDefinability.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/RankGraph/OutputDef.lean",
+          "sha256": "53818ae22c1714b0406a572a8add2cd63b7b2af6694554abf53c82ce5cae31b9",
+          "lines": [
+            28,
+            153
+          ]
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/PolynomialMachine.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/CookLevin/PolynomialMachine.lean",
+          "sha256": "cd7d5f46404d2018d8c1026cd74b624cea3fe7f4f04d80a0b269ec2599bb77f2",
+          "selection": "first standalone PolynomialMachine namespace only; replace lookup discard with already-proved Horner drain"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/StackDSL.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/RankGraph/Store.lean",
+          "sha256": "343374aff04fa518f3ec79067ded5274dcb585a0e6981cb9a922eb7c5d477d6b",
+          "lines": [
+            7,
+            247
+          ]
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/StackDSLOps.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/RankGraph/Store.lean",
+          "sha256": "343374aff04fa518f3ec79067ded5274dcb585a0e6981cb9a922eb7c5d477d6b",
+          "lines": [
+            249,
+            520
+          ]
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/StackMachines.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/Machines/MachineEmbedding.lean",
+          "sha256": "09368a75a7daf058fa1d56672bd2c84fdff1e5441c1ccfc820a559626d655b7a",
+          "selection": "advance, exitAt, tapesAt, generic MachineTransfer loopAt and its execution proof, MachineCopy namespace; MachineEmbedding namespace and successful-trace lifting through embeddedExecution (wave 13)"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/StepDefinability.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/Main.lean",
+          "sha256": "e01424edbdcdb65a92fdda8c9f11326ff4a9b34f6d6d428496eda8c2ae63e267",
+          "lines": [
+            [
+              213,
+              321
+            ],
+            [
+              330,
+              470
+            ]
+          ]
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/TableauAcceptance.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/Main.lean",
+          "sha256": "e01424edbdcdb65a92fdda8c9f11326ff4a9b34f6d6d428496eda8c2ae63e267",
+          "lines": [
+            [
+              658,
+              707
+            ]
+          ]
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/TableauIndexing.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/Main.lean",
+          "sha256": "e01424edbdcdb65a92fdda8c9f11326ff4a9b34f6d6d428496eda8c2ae63e267",
+          "lines": [
+            [
+              64,
+              76
+            ],
+            [
+              98,
+              192
+            ]
+          ]
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/TableauQueries.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/Main.lean",
+          "sha256": "e01424edbdcdb65a92fdda8c9f11326ff4a9b34f6d6d428496eda8c2ae63e267",
+          "lines": [
+            [
+              479,
+              649
+            ]
+          ]
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/TransducerCopy.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/Machines/MachineSubstitution.lean",
+          "sha256": "e3abeec26046e5e449885606e4c847cc73b7efc6129d684dda61b642dc6c386a",
+          "selection": "pushWord and stepAux_pushWord only"
+        },
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/Machines/MachineTransducer.lean",
+          "sha256": "1547200a99aefa4f6f3548a466db1051e5a92366f986b7876fc3d5729503496c",
+          "selection": "output recursion and MachineTransducerCopy, excluding two unused statementPushBound lemmas"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/UnaryAdd.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/Machines/MachineUnaryAdd.lean",
+          "sha256": "5477fc22f578d1df75d01484f5b9ce202ae0e7dd35e24e47f77e77cdeff897fd",
+          "selection": "MachineUnaryAddAt, MachineRadixStep and MachineHorner; omit unused loopPushBound lemma"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/UnaryLoops.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/Machines/MachineSubdivisionRows.lean",
+          "sha256": "cb9806829baa6dd40eebae4aaa13462bcef598a23b4fb2d7b48bccea8cf9ea49",
+          "selection": "MachineUnaryCounter except the unused statementPushBound lemma"
+        },
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/Machines/MachineAffineLookup.lean",
+          "sha256": "bd388455e322818f9a9152e73f120e2a61463c4b07339c74c63ad85e7ab48543",
+          "selection": "MachineCountedLoop and MachineUnaryMultiply namespaces only"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/CookLevin/UnaryMultiply.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Computability/DirectedFeedback/Machines/MachineAffineLookup.lean",
+          "sha256": "bd388455e322818f9a9152e73f120e2a61463c4b07339c74c63ad85e7ab48543",
+          "selection": "MachineCountedLoop and MachineUnaryMultiply namespaces only"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math DirectedFeedback/CookLevin; see PhysProof/Foundations/Complexity/CookLevin/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/FiniteComposition.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Combinatorics/KMedian/Hardness/Composition.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math KMedian/Hardness."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/FiniteMachineTrace.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Combinatorics/KMedian/Binary/BooleanMachine.lean"
+        },
+        {
+          "path": "lean/OAI/Combinatorics/KMedian/Binary/BooleanPolynomial.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math KMedian/Binary."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/QMA.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/MathematicalPhysics/ContinuumCoulomb/Quantum/QuantumVerifier.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Extracted circuit prerequisites from openai/math QuantumVerifier."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/QMAClassical.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "spdx-integration",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [],
+      "copyright": "PhysProof contributors (SPDX Apache-2.0 integration companion)",
+      "notes": "Companion SPDX Apache-2.0 integration module for the quantum verifier extracted from openai/math."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/QMAGateAction.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "spdx-integration",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [],
+      "copyright": "PhysProof contributors (SPDX Apache-2.0 integration companion)",
+      "notes": "Companion SPDX Apache-2.0 integration module for the quantum verifier extracted from openai/math."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/QMAReversible.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "spdx-integration",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [],
+      "copyright": "PhysProof contributors (SPDX Apache-2.0 integration companion)",
+      "notes": "Companion SPDX Apache-2.0 integration module for the quantum verifier extracted from openai/math."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/QMAToffoli.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "spdx-integration",
+      "upstream_repo": "https://github.com/Qiskit/qiskit",
+      "upstream_commit": "d6ec0bac4dd354a26cda24794d7ac68123bebdb6",
+      "upstream_sources": [
+        {
+          "path": "crates/circuit/src/standard_gate/mod.rs",
+          "lines": [
+            1316,
+            1331
+          ],
+          "selection": "33-gate CCX (Toffoli) decomposition word"
+        }
+      ],
+      "copyright": "PhysProof contributors; 33-gate CCX word selected from Qiskit (Apache-2.0)",
+      "notes": "Companion SPDX Apache-2.0 integration module for openai/math quantum verifier; CCX gate order follows Qiskit."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/QMAUnitary.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/MathematicalPhysics/ContinuumCoulomb/Reduction/SourcePauli.lean",
+          "lines": [
+            16,
+            30
+          ]
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "sourceTensor laws extracted from openai/math SourcePauli.lean."
+    },
+    {
+      "path": "PhysProof/Foundations/Complexity/QuantumEncoding.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/MathematicalPhysics/ContinuumCoulomb/Reduction/BinaryEncoding.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Extracted binary encoding prerequisites from openai/math."
+    },
+    {
+      "path": "PhysProof/Foundations/Computability/CounterUniversality/CounterMachine.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/NumberTheory/SingleFold/CounterMachine.lean",
+          "sha256": "9c266d20c6871427fcb4fd0bb8f5cc3a0c7c0c5980bb590dd98293483d8c5a2d",
+          "selection": "through value_bound; no Diophantine encoding"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math SingleFold; see PhysProof/Foundations/Computability/CounterUniversality/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Computability/CounterUniversality/MacroMachine.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/NumberTheory/SingleFold/MacroMachine.lean",
+          "sha256": "077b20bfa13ce6db95ac3c62c69f6cc0ae5621cefaa94f36e5fd7fa403aa0460",
+          "selection": "whole module"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math SingleFold; see PhysProof/Foundations/Computability/CounterUniversality/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Computability/CounterUniversality/RecursiveEnumeration.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/NumberTheory/SingleFold/RecursiveEnumeration.lean",
+          "sha256": "bfd2b03e7b3d68fa63c8e690804402acee8d9b2529c337eec2471d44a4e816f5",
+          "selection": "whole module"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math SingleFold; see PhysProof/Foundations/Computability/CounterUniversality/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Foundations/Computability/CounterUniversality/TuringSimulation.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/NumberTheory/SingleFold/TuringSimulation.lean",
+          "sha256": "1ac0a07ee6fa96e439624099270e3892055332cdb7bb8ea2062d191775e88a58",
+          "selection": "whole module"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math SingleFold; see PhysProof/Foundations/Computability/CounterUniversality/NOTICE.md."
+    },
+    {
+      "path": "PhysProof/Linter.lean",
+      "license": "CC0-1.0 AND Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "hybrid-embedded-port",
+      "upstream_repo": "https://github.com/leanprover-community/batteries",
+      "upstream_commit": "bf597c77bf9b8e66720d724928207f5911533113",
+      "upstream_sources": [
+        {
+          "path": "Batteries/Tactic/Lint/Misc.lean",
+          "selection": "checkUnivs, univParamsGrouped, badParams"
+        }
+      ],
+      "copyright": "Copyright (c) 2020 Floris van Doorn (Authors: Floris van Doorn, Robert Y. Lewis, Arthur Paulino, Gabriel Ebner)",
+      "notes": "Hybrid file: PhysProof linters are CC0-1.0; embedded Batteries checkUnivs port retains Apache-2.0 notice inline."
+    },
+    {
+      "path": "PhysProof/Mathlib/SchurHadamard.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/leanprover-community/mathlib4/pull/37297",
+      "upstream_commit": null,
+      "upstream_sources": [
+        {
+          "path": "Mathlib PR #37297 (Schur product theorem)"
+        }
+      ],
+      "copyright": "Copyright (c) 2026 TJHeeringa",
+      "notes": "Partial Mathlib PR #37297 backport retained under PhysProof.SchurHadamard."
+    },
+    {
+      "path": "PhysProof/Physics/Quantum/EntangledGames.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/Probability/EntangledGames/Model.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted definitions from openai/math EntangledGames."
+    },
+    {
+      "path": "PhysProof/Physics/Quantum/GridState.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/MathematicalPhysics/PEPSFilters/Basic.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Extracted grid Hamiltonian/state/entropy definitions from openai/math PEPSFilters."
+    },
+    {
+      "path": "PhysProof/Physics/Quantum/IdentityChannelCapacity.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/InformationTheory/AmplitudeDamping/Model.lean"
+        },
+        {
+          "path": "lean/OAI/InformationTheory/AmplitudeDamping/StateEntropy.lean"
+        },
+        {
+          "path": "lean/OAI/InformationTheory/AmplitudeDamping/BlockFactors.lean"
+        },
+        {
+          "path": "lean/OAI/InformationTheory/AmplitudeDamping/CapacityConverse.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math AmplitudeDamping and specialized to identity channel."
+    },
+    {
+      "path": "PhysProof/Topology/PresentationVanKampen.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/GroupTheory/FiniteType/PresentationVanKampen.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Adapted from openai/math PresentationVanKampen."
+    },
+    {
+      "path": "PhysProof/Topology/SphereCover.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "third-party-port",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [
+        {
+          "path": "lean/OAI/GroupTheory/FiniteType/SphereCover.lean"
+        }
+      ],
+      "copyright": "OpenAI (openai/math)",
+      "notes": "Extracted SphereCover namespace from openai/math."
+    },
+    {
+      "path": "PhysProof/Topology/StacksCoreCover.lean",
+      "license": "Apache-2.0 AND CC0-1.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "dual-licensed-port",
+      "upstream_repo": "https://github.com/AxiomMath/Stacks",
+      "upstream_commit": "f8e70c5dd04bfabcb423d5e325461f527c85a5d6",
+      "upstream_sources": [
+        {
+          "path": "StacksCore/Topology/ (cover and basis lemmas)"
+        }
+      ],
+      "copyright": "Kenny Lau, Brian Nugent, Ashvin A. Swaminathan, Yunzhou Xie (AxiomMath/Stacks)",
+      "notes": "Upstream Apache-2.0 cover/shrinking lemmas adapted to Lean v4.36.0-rc2; PhysProof additions dedicated under CC0-1.0."
+    },
+    {
+      "path": "PhysProof/Topology/TwoChartSimplyConnected.lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "spdx-integration",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "adc7f1241b42e322a6451854ab7e4b4c146bf78a",
+      "upstream_sources": [],
+      "copyright": "Copyright (c) 2026 PhysProof contributors",
+      "notes": "Companion SPDX Apache-2.0 integration module following PresentationVanKampen.lean and SphereCover.lean."
+    },
+    {
+      "path": "PhysProof/Util/PhysTagAttribute.lean",
+      "license": "Apache-2.0 AND CC0-1.0",
+      "license_file": "LICENSES/Apache-2.0.txt",
+      "category": "dual-licensed-port",
+      "upstream_repo": "https://github.com/AxiomMath/Stacks",
+      "upstream_commit": "f8e70c5dd04bfabcb423d5e325461f527c85a5d6",
+      "upstream_sources": [
+        {
+          "path": "StacksCore/Tactic/StacksAttribute.lean"
+        },
+        {
+          "path": "StacksCore/Tactic/EgaSgaAttribute.lean"
+        }
+      ],
+      "copyright": "Kenny Lau, Brian Nugent, Ashvin A. Swaminathan, Yunzhou Xie (AxiomMath/Stacks)",
+      "notes": "Upstream Apache-2.0 attribute helpers adapted to Lean v4.36.0-rc2; PhysProof additions dedicated under CC0-1.0."
+    }
+  ]
+}

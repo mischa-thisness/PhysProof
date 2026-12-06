@@ -1,14 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarUniformCovarianceTransfer
 import PhysProof.Physics.QFT.FreeField.FreeScalarLocalityDomainExtension
 
-/-!
-# Nonzero separated covariance in every open locality neighborhood
-
-The actual free-scalar coefficient cannot vanish on an ambient-open real
-locality neighborhood when its strict future-tube continuation is nonzero.
-This earns existence somewhere in each neighborhood, not pointwise
-nonvanishing, a lower bound, a timelike-tube density theorem, or an HK gap.
--/
+/-! Nonzero separated covariance in every open locality neighborhood — The actual free-scalar coefficient cannot vanish on an ambient-open real locality neighborhood when its strict. -/
 
 noncomputable section
 open Set Filter Metric
@@ -18,7 +11,6 @@ namespace PhysProof.FreeScalarSeparatedCovarianceNonzero
 open FreeScalarFutureTubeCorrelation FreeScalarMassiveJointSupport
 open FreeScalarLocalityDomainExtension FreeScalarVacuumAlgebraNet
 
-/-- The actual strict future tube is convex over the real scalars. -/
 theorem convex_futureTube : Convex ℝ futureTube := by
   intro z hz w hw a b ha hb hab
   have him : imagPart (a • z + b • w) = a • imagPart z + b • imagPart w := by
@@ -44,8 +36,6 @@ theorem convex_futureTube : Convex ℝ futureTube := by
   simp only [margin, him, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at *
   nlinarith
 
-/-- One-variable uniqueness on affine complex lines propagates a local zero set
-through an open convex domain. No multivariable power-series claim is used. -/
 theorem eqOn_zero_of_convex {D : Set ComplexSpacetime} (hD : IsOpen D)
     (hc : Convex ℝ D) {f : ComplexSpacetime → ℂ} (hf : DifferentiableOn ℂ f D)
     {z₀ : ComplexSpacetime} (hz₀ : z₀ ∈ D) (hzero : f =ᶠ[𝓝 z₀] 0) :
@@ -74,7 +64,6 @@ theorem eqOn_zero_of_convex {D : Set ComplexSpacetime} (hD : IsOpen D)
   have hh := hana.eqOn_zero_of_preconnected_of_eventuallyEq_zero hconv.isPreconnected h0 he
   simpa [line, L] using hh h1
 
-/-- Every positive real-centered complex ball meets the strict future tube. -/
 theorem real_ball_meets_futureTube (c : MinkowskiSpace) {r : ℝ} (hr : 0 < r) :
     (ball (ofRealSpace c) r ∩ futureTube).Nonempty := by
   let τ : ℝ := r / 2
@@ -98,8 +87,6 @@ theorem real_ball_meets_futureTube (c : MinkowskiSpace) {r : ℝ} (hr : 0 < r) :
 variable (m : ℝ) (hm : 0 < m)
 open FreeScalarTubeBoundaryGluing FreeScalarLocalityAmbientExtension
 
-/-- An actual nonzero future-tube coefficient cannot vanish on any nonempty
-ambient-open real subset of its locality interior. -/
 theorem exists_nonzero_covariance {O V W : Set MinkowskiSpace}
     (hO : Bornology.IsBounded O) (hV : Bornology.IsBounded V)
     (A : regionAlgebra m hm O) (B : regionAlgebra m hm V)
@@ -149,8 +136,6 @@ theorem exists_nonzero_covariance {O V W : Set MinkowskiSpace}
   obtain ⟨z, hz, hn⟩ := hne
   exact hn (hzall hz)
 
-/-- Positive variance of a centered actual local observable discharges the
-nonzero tube premise using the already proved strong boundary continuity. -/
 theorem centered_nonzero_on_open {O W : Set MinkowskiSpace}
     (hO : Bornology.IsBounded O) (C : regionAlgebra m hm O)
     (hC : vacuumState m hm (embed m hm O C) = 0)
@@ -179,13 +164,10 @@ theorem centered_nonzero_on_open {O W : Set MinkowskiSpace}
 open FreeScalarCompactLocalMode FreeScalarSubregionClustering
 open FreeScalarLocalityBoundaryMatching FreeScalarLorentzFrameClustering
 
-/-- A fixed spatial center, used independently of the observable. -/
 def separatedCenter : MinkowskiSpace := ![0, 24, 0, 0]
 
-/-- An ambient-open four-dimensional family of separated translations. -/
 def separatedNeighborhood : Set MinkowskiSpace := ball separatedCenter (1 / 4)
 
-/-- A fixed bounded box containing every translated unit box in the neighborhood. -/
 def separatedBox : Set MinkowskiSpace :=
   {x | ∀ i : Fin 4, |x i - separatedCenter i| < 3 / 2}
 
@@ -206,7 +188,6 @@ theorem separatedBox_nonempty : separatedBox.Nonempty := by
   rw [separatedBox_eq_ball]
   exact ⟨separatedCenter, mem_ball_self (by norm_num)⟩
 
-/-- Every pair in the two fixed boxes has squared invariant separation at least 400. -/
 theorem separatedBox_separation : ∀ a ∈ box, ∀ b ∈ separatedBox,
     (20 : ℝ) ^ 2 ≤ lorentzInner (a - b) (a - b) := by
   intro a ha b hb
@@ -234,7 +215,6 @@ theorem shifted_box_subset {x : MinkowskiSpace} (hx : x ∈ separatedNeighborhoo
   rw [he]
   exact (abs_add_le _ _).trans_lt (by linarith [hy i])
 
-/-- The whole open translation neighborhood lies in the actual locality interior. -/
 theorem separatedNeighborhood_subset_interior :
     separatedNeighborhood ⊆ interior (localityDomain box box) := by
   apply isOpen_ball.subset_interior_iff.mpr
@@ -244,12 +224,9 @@ theorem separatedNeighborhood_subset_interior :
   rw [FreeScalarLocalityNeighborhood.lorentz_sub_comm]
   exact lt_of_lt_of_le hp hh
 
-/-- Both the real translation family and the fixed remote box are nonempty. -/
 theorem separatedNeighborhood_nonempty : separatedNeighborhood.Nonempty :=
   ⟨separatedCenter, mem_ball_self (by norm_num)⟩
 
-/-- A genuine centered, nonscalar unit-box observable has nonzero covariance
-somewhere in every nonempty ambient-open locality neighborhood. -/
 theorem local_observable_nonzero_control :
     ∃ C : regionAlgebra m hm box,
       vacuumState m hm (embed m hm box C) = 0 ∧
@@ -265,9 +242,6 @@ theorem local_observable_nonzero_control :
   exact ⟨C, hC, hp, hn, fun _ hW hne hsub =>
     centered_nonzero_on_open m hm box_bounded C hC hp hW hne hsub⟩
 
-/-- Actual bounded operators in two fixed spacelike separated box algebras have
-nonzero connected covariance. The second operator is the actual translate of C;
-the translation is selected inside the four-dimensional open neighborhood. -/
 theorem separated_box_nonzero_control :
     ∃ C : regionAlgebra m hm box,
       vacuumState m hm (embed m hm box C) = 0 ∧
@@ -290,24 +264,15 @@ theorem separated_box_nonzero_control :
   · have hi := vacuumState_invariant m hm (translationElement x) (embed m hm box C)
     simpa only [localCovariance, he, hi] using hne
 
-/-- Nonvanishing requires the earned excitation: the zero observable gives zero
-covariance at every real translation, including the separated neighborhood. -/
 theorem zero_covariance_control (B : globalAlgebra m hm) (x : MinkowskiSpace) :
     vacuumState m hm ((0 : globalAlgebra m hm) * action m hm (translationElement x) B) -
       vacuumState m hm (0 : globalAlgebra m hm) * vacuumState m hm B = 0 := by
   simp
 
-#check separatedCenter
-#check separatedNeighborhood
-#check separatedBox
-#check exists_nonzero_covariance
-#check separated_box_nonzero_control
-
 example : separatedCenter ∈ separatedNeighborhood := mem_ball_self (by norm_num)
 example : ∀ a ∈ box, ∀ b ∈ separatedBox, (20 : ℝ) ^ 2 ≤
     lorentzInner (a - b) (a - b) := separatedBox_separation
 
-#check convex_futureTube
 assert_pure_kernel convex_futureTube
 assert_pure_kernel eqOn_zero_of_convex
 assert_pure_kernel real_ball_meets_futureTube
@@ -327,15 +292,5 @@ assert_pure_kernel separatedNeighborhood_nonempty
 assert_pure_kernel local_observable_nonzero_control
 assert_pure_kernel separated_box_nonzero_control
 assert_pure_kernel zero_covariance_control
-#print axioms convex_futureTube
-#print axioms eqOn_zero_of_convex
-#print axioms exists_nonzero_covariance
-#print axioms centered_nonzero_on_open
-#print axioms separatedBox_separation
-#print axioms separatedNeighborhood_subset_interior
-
-#print axioms local_observable_nonzero_control
-#print axioms separated_box_nonzero_control
-#print axioms zero_covariance_control
 
 end PhysProof.FreeScalarSeparatedCovarianceNonzero

@@ -2,19 +2,7 @@ import PhysProof.Physics.QFT.FreeField.PauliJordanInitialData
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Constructions.Pi
 
-/-!
-# Time slicing of the actual Pauli–Jordan distribution
-
-Real spacetime Schwartz tests admit spatial Schwartz slices. A weighted bound
-on their seminorms controls the spatial inverse Fourier transforms in the
-actual mass-shell L¹ space. This supplies the joint integrability needed to
-identify the four-dimensional distribution with the time integral of the
-spatial kernel. Every Fourier factor has the existing positive `2π` sign.
-
-This is a time-slicing bridge, not a finite-propagation or locality theorem.
-The causal-support and Schwartz boundary/tail arguments remain separate.
-Charter layers 2 and 9; no field, support, or differential-equation premise is used.
--/
+/-! Time slicing of the actual Pauli–Jordan distribution — Real spacetime Schwartz tests admit spatial Schwartz slices. -/
 
 noncomputable section
 
@@ -23,10 +11,8 @@ open scoped Topology ContDiff
 
 namespace PhysProof.PauliJordan
 
-/-- Real Schwartz tests in separated time and spatial coordinates. -/
 abbrev SplitSchwartz := SchwartzMap (ℝ × Momentum) ℝ
 
-/-- Express an actual spacetime test in its time and spatial coordinates. -/
 def splitTest : SchwartzSpace4 →L[ℝ] SplitSchwartz :=
   SchwartzMap.compCLMOfContinuousLinearEquiv ℝ massShellCoordinates.symm
 
@@ -45,7 +31,6 @@ private theorem sliceEmbedding_temperate (t : ℝ) :
   funext x
   simp [spatialInclusion]
 
-/-- Spatial evaluation of a product Schwartz test at a fixed time. -/
 def sliceProduct (t : ℝ) : SplitSchwartz →L[ℝ] SpatialSchwartz :=
   SchwartzMap.compCLM ℝ (sliceEmbedding_temperate t) ⟨1, 1, fun x => by
     simp only [one_mul, pow_one, Prod.norm_def]
@@ -54,14 +39,12 @@ def sliceProduct (t : ℝ) : SplitSchwartz →L[ℝ] SpatialSchwartz :=
 @[simp] theorem sliceProduct_apply (t : ℝ) (F : SplitSchwartz) (x : Momentum) :
     sliceProduct t F x = F (t, x) := rfl
 
-/-- The actual spatial slice of a real spacetime test. -/
 def spatialSlice (f : SchwartzSpace4) (t : ℝ) : SpatialSchwartz :=
   sliceProduct t (splitTest f)
 
 @[simp] theorem spatialSlice_apply (f : SchwartzSpace4) (t : ℝ) (x : Momentum) :
     spatialSlice f t x = f (massShellCoordinates.symm (t, x)) := rfl
 
-/-- Restricting derivatives along the norm-one spatial inclusion cannot increase their norm. -/
 theorem norm_iteratedFDeriv_sliceProduct_le (F : SplitSchwartz)
     (t : ℝ) (n : ℕ) (x : Momentum) :
     ‖iteratedFDeriv ℝ n (sliceProduct t F) x‖ ≤ ‖iteratedFDeriv ℝ n F (t, x)‖ := by
@@ -82,7 +65,6 @@ theorem norm_iteratedFDeriv_sliceProduct_le (F : SplitSchwartz)
   exact (iteratedFDeriv ℝ n F (t, x)).norm_compContinuous_linearIsometry_le
     (fun _ => spatialInclusion)
 
-/-- Time decay survives restriction to spatial slices, uniformly in every Schwartz seminorm. -/
 theorem weighted_sliceProduct_seminorm_le (F : SplitSchwartz) (t : ℝ) (k n : ℕ) :
     (1 + t ^ 2) * SchwartzMap.seminorm ℝ k n (sliceProduct t F) ≤
       SchwartzMap.seminorm ℝ k n F + SchwartzMap.seminorm ℝ (k + 2) n F := by
@@ -116,8 +98,6 @@ private def spatialFourierL1 (m : ℝ) (hm : 0 < m) :
     SpatialSchwartz →L[ℝ] Lp ℂ 1 (massShellMeasure m hm) :=
   (SchwartzMap.toLpCLM ℝ ℂ 1 (massShellMeasure m hm)).comp spatialInverseFourier
 
-/-- The partial spatial Fourier transform is uniformly mass-shell integrable,
-with an integrable `1 / (1 + t²)` time majorant derived from Schwartz decay. -/
 theorem exists_spatialInverseFourier_slice_bound (m : ℝ) (hm : 0 < m) (F : SplitSchwartz) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ,
       (∫ p, ‖spatialInverseFourier (sliceProduct t F) p‖ ∂massShellMeasure m hm) ≤
@@ -155,7 +135,6 @@ theorem exists_spatialInverseFourier_slice_bound (m : ℝ) (hm : 0 < m) (F : Spl
     _ ≤ C * (B / (1 + t ^ 2)) := hbound.trans (mul_le_mul_of_nonneg_left hsemi C.coe_nonneg)
     _ = _ := by ring
 
-/-- The partial inverse Fourier transform in the spatial variables only. -/
 def partialInverseFourier (F : SplitSchwartz) (z : ℝ × Momentum) : ℂ :=
   spatialInverseFourier (sliceProduct z.1 F) z.2
 
@@ -167,8 +146,6 @@ theorem partialInverseFourier_eq_integral (F : SplitSchwartz) (t : ℝ) (p : Mom
   rw [SchwartzMap.fourierInv_coe, Real.fourierInv_eq']
   rfl
 
-/-- Measurability follows from the actual spatial Fourier integral, without assuming
-continuity of a Schwartz-space-valued slicing map. -/
 theorem partialInverseFourier_stronglyMeasurable (F : SplitSchwartz) :
     StronglyMeasurable (partialInverseFourier F) := by
   have h : StronglyMeasurable (fun z : (ℝ × Momentum) × Momentum =>
@@ -181,7 +158,6 @@ theorem partialInverseFourier_stronglyMeasurable (F : SplitSchwartz) :
   funext z
   exact partialInverseFourier_eq_integral F z.1 z.2
 
-/-- The integrand whose time integral reconstructs the actual mass-shell restriction. -/
 def oscillatorySlice (m : ℝ) (hm : 0 < m) (F : SplitSchwartz)
     (z : ℝ × Momentum) : ℂ :=
   timePhase m hm z.1 z.2 * partialInverseFourier F z
@@ -194,7 +170,6 @@ theorem oscillatorySlice_stronglyMeasurable (m : ℝ) (hm : 0 < m) (F : SplitSch
     fun_prop
   exact hp.stronglyMeasurable.mul (partialInverseFourier_stronglyMeasurable F)
 
-/-- Joint time/mass-shell integrability is proved before exchanging the two integrals. -/
 theorem oscillatorySlice_integrable (m : ℝ) (hm : 0 < m) (F : SplitSchwartz) :
     Integrable (oscillatorySlice m hm F) (volume.prod (massShellMeasure m hm)) := by
   have hmeas := oscillatorySlice_stronglyMeasurable m hm F
@@ -212,14 +187,12 @@ theorem oscillatorySlice_integrable (m : ℝ) (hm : 0 < m) (F : SplitSchwartz) :
     _ ≤ C / (1 + t ^ 2) := hbound t
     _ = _ := div_eq_mul_inv _ _
 
-/-- The real kernel paired with arbitrary spacetime slices is time integrable. -/
 theorem integrable_timeKernel_spatialSlice (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
     Integrable (fun t : ℝ => timeKernel m hm t (spatialSlice f t)) := by
   have h := (oscillatorySlice_integrable m hm (splitTest f)).integral_prod_left
   have hi := (Complex.imCLM.integrable_comp h).const_mul 2
   exact hi
 
-/-- The time/spatial coordinate split preserves the standard Lebesgue volumes. -/
 theorem massShellCoordinates_measurePreserving : MeasurePreserving massShellCoordinates := by
   have h₁ := PiLp.volume_preserving_ofLp (Fin 4)
   have h₂ := volume_preserving_piFinSuccAbove (fun _ : Fin 4 => ℝ) 0
@@ -228,7 +201,6 @@ theorem massShellCoordinates_measurePreserving : MeasurePreserving massShellCoor
   convert h₃.comp (h₂.comp h₁) using 1
   ext x <;> rfl
 
-/-- The inverse coordinate split also preserves the standard Lebesgue volumes. -/
 theorem massShellCoordinates_symm_measurePreserving :
     MeasurePreserving massShellCoordinates.symm := by
   exact MeasurePreserving.symm massShellCoordinates.toHomeomorph.toMeasurableEquiv
@@ -242,8 +214,6 @@ private theorem inner_split_shell (m : ℝ) (hm : 0 < m) (t : ℝ) (x p : Moment
   simp [PiLp.inner_apply, Fin.sum_univ_succ, massShellEmbed]
   ring
 
-/-- Pointwise identification with the full inverse Fourier transform on the shell.
-The time/spatial exchange here is justified by four-dimensional Schwartz integrability. -/
 theorem restriction_eq_integral_oscillatorySlice (m : ℝ) (hm : 0 < m)
     (f : SchwartzSpace4) (p : Momentum) :
     massShellRestrictionFn m hm f p =
@@ -288,8 +258,6 @@ theorem restriction_eq_integral_oscillatorySlice (m : ℝ) (hm : 0 < m)
   push_cast
   ring
 
-/-- The positive-frequency shell functional equals the time integral
-of its actual spatial pairings. -/
 theorem positiveFrequency_eq_integral_timePhaseIntegral (m : ℝ) (hm : 0 < m)
     (f : SchwartzSpace4) :
     positiveFrequency m hm f =
@@ -300,8 +268,6 @@ theorem positiveFrequency_eq_integral_timePhaseIntegral (m : ℝ) (hm : 0 < m)
     oscillatorySlice m hm (splitTest f) (t, p))
     (oscillatorySlice_integrable m hm (splitTest f))).symm
 
-/-- The arbitrary-test time-slicing bridge for the concrete Pauli–Jordan distribution.
-Absolute convergence is supplied above; this theorem assumes no support or PDE assertion. -/
 theorem distribution_eq_integral_timeKernel (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
     distribution m hm f = ∫ t : ℝ, timeKernel m hm t (spatialSlice f t) := by
   change 2 * (positiveFrequency m hm f).im = _
@@ -314,10 +280,6 @@ theorem distribution_eq_integral_timeKernel (m : ℝ) (hm : 0 < m) (f : Schwartz
       (spatialInverseFourier (spatialSlice f t))).im at he
   rw [← he, ← integral_const_mul]
   rfl
-
-#check weighted_sliceProduct_seminorm_le
-#check oscillatorySlice_integrable
-#check distribution_eq_integral_timeKernel
 
 example (m : ℝ) (hm : 0 < m) :
     distribution m hm (0 : SchwartzSpace4) =
@@ -332,9 +294,5 @@ assert_pure_kernel massShellCoordinates_measurePreserving
 assert_pure_kernel restriction_eq_integral_oscillatorySlice
 assert_pure_kernel positiveFrequency_eq_integral_timePhaseIntegral
 assert_pure_kernel distribution_eq_integral_timeKernel
-
-#print axioms weighted_sliceProduct_seminorm_le
-#print axioms oscillatorySlice_integrable
-#print axioms distribution_eq_integral_timeKernel
 
 end PhysProof.PauliJordan

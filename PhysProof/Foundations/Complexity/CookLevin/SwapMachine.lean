@@ -1,8 +1,8 @@
 import PhysProof.Foundations.Complexity.CookLevin.BitTransfer
 import PhysProof.Foundations.Complexity.FiniteComposition
 
-/-! A clean finite machine interchanges two unary-framed words. The new header
-is computed by scanning the second word, including its false data bits. -/
+/-! A clean finite machine interchanges two unary-framed words. The new header is computed by scanning the second word, including its false data bits. -/
+
 namespace PhysProof.CookLevin.Machines.SwapMachine
 open Turing
 open Complexity.Binary (Trace)
@@ -44,7 +44,6 @@ def machine : Machine where
   initial := ((), none)
   code := code
 
--- Expose bundled configuration types to Lean 4.36 tactic matching.
 attribute [local implicit_reducible] machine cfg
 
 theorem startStep (bits : List Bool) :
@@ -215,7 +214,6 @@ example : Trace machine.step 24
 example : Trace machine.step 10 (machine.initialCfg [false]) (machine.finalCfg [false]) :=
   swapTrace [] []
 
-#check computable
 assert_pure_kernel swapTrace
 assert_pure_kernel computable
 end PhysProof.CookLevin.Machines.SwapMachine

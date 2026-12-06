@@ -1,31 +1,3 @@
-/- @dashboard
-id: josephson_two_mode
-label: Effective Josephson two-mode dynamics
-domain: condensed_matter
-phase: 10
-difficulty: medium
-blocks: josephson_dynamics_bridge
-blockedBy:
-desc: Derives population transfer and local relative-phase dynamics from coupled complex amplitudes.
-relevance: Exposes the population-imbalance correction omitted by a prescribed affine phase.
-ref: Josephson (1962), Possible new effects in superconductive tunnelling
-url: https://doi.org/10.1016/0031-9163(62)91369-0
-integrity: 100
-findings: 0
-contagion: 0
--/
-
-/- PLAIN
-Two coupled quantum amplitudes exchange population. Their relative phase drives
-that exchange, while unequal populations also change how the phase evolves.
-The equations below derive both effects and exhibit a solution where the phase
-moves despite zero energy bias. Applying this finite model to a superconducting
-junction requires a separate effective-model and calibration argument.
-confidence: 92
-breaks: This is a closed two-mode model, without reservoirs, dissipation,
-microscopic BCS pairing, or a measured Shapiro-step calibration.
--/
-
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.Complex.RealDeriv
@@ -33,42 +5,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Coupled amplitudes, population current and phase dynamics
-
-The model is `i ℏ a' = E_L a - K b`, `i ℏ b' = E_R b - K a`, with
-real energies/coupling and positive physical ℏ. `CoupledAt` states those
-linear ODEs in solved derivative form; `schrodinger_form` checks the unsolved Schrödinger form.
-Population is the actual squared complex norm, not an independent current law.
-Current is oriented L → R and expressed in population per unit time; multiplying
-by a carrier charge is a separate physical identification.
-
-`relative_phase_hasDerivAt` differentiates the actual principal arguments on
-local slit-plane charts. It gives the energy-bias term plus
-`(K/ℏ) Re(conj(a)*b) (1/|b|² - 1/|a|²)`. Neither the phase velocity nor its
-correction is assumed. A branch cut is a coordinate issue; no global smoothness
-of the principal argument is asserted. The polar formula uses nonzero radii.
-
-Josephson's 1962 paper, Physics Letters 1, 251–253,
-DOI 10.1016/0031-9163(62)91369-0, uses a tunnelling Hamiltonian and a perturbative
-current operator (equations 2–3). Its pair-transfer interpretation motivates
-this effective model, but does not establish that this closed two-mode ODE is
-a full microscopic junction model. In particular, voltage-clamped reservoirs
-and their electrochemical phase relation are separate from population exchange
-in a finite closed system. The existing `JosephsonRelation` and experimental
-records are preserved unchanged. No experimental number is introduced here.
-
-For a directly comparable effective two-mode equation, see A. Smerzi et al.,
-*Quantum Coherent Atomic Tunneling between Two Trapped Bose-Einstein Condensates*,
-Phys. Rev. Lett. 79, 4950 (1997), DOI 10.1103/PhysRevLett.79.4950,
-https://arxiv.org/abs/cond-mat/9706221, equations 2–3: our constant-energy
-linear model is the zero-self-interaction specialization. The paper distinguishes
-this mathematical limit from realistic interacting condensates. Its equation 12
-is an approximate large-bias phase law, not an exact identity for every solution.
-Our L → R population-current convention is fixed by `population_transfer`.
--/
-
-set_option autoImplicit false
+/-! Coupled amplitudes, population current and phase dynamics — The model is `i ℏ a' = E_L a - K b`, `i ℏ b' = E_R b - K a`, with real energies/coupling and positive physical ℏ. -/
 
 namespace PhysProof.CondensedMatter.JosephsonTwoMode
 
@@ -77,7 +14,6 @@ open Complex
 noncomputable def velocity (ω κ : ℝ) (a b : ℂ) : ℂ :=
   -(ω : ℂ) * I * a + (κ : ℂ) * I * b
 
-/-- The linear Schrödinger ODE, with all final observable laws left to derive. -/
 def CoupledAt (h EL ER K : ℝ) (a b : ℝ → ℂ) (t : ℝ) : Prop :=
   HasDerivAt a (velocity (EL / h) (K / h) (a t) (b t)) t ∧
   HasDerivAt b (velocity (ER / h) (K / h) (b t) (a t)) t
@@ -86,10 +22,6 @@ noncomputable def population (a : ℂ) : ℝ := normSq a
 noncomputable def coherence (a b : ℂ) : ℂ := star a * b
 noncomputable def transferCurrent (h K : ℝ) (a b : ℂ) : ℝ :=
   2 * (K / h) * (coherence a b).im
-
-#check CoupledAt
-#check population
-#check transferCurrent
 
 theorem schrodinger_form (h E K : ℝ) (hh : h ≠ 0) (a b : ℂ) :
     I * (h : ℂ) * velocity (E / h) (K / h) a b = (E : ℂ) * a - (K : ℂ) * b := by
@@ -107,7 +39,6 @@ private theorem hasDerivAt_im {a : ℝ → ℂ} {da : ℂ} {t : ℝ}
     (ha : HasDerivAt a da t) : HasDerivAt (fun s => (a s).im) da.im t :=
   imCLM.hasFDerivAt.comp_hasDerivAt t ha
 
-/-- Squared-norm derivative from the two real coordinates. -/
 theorem population_hasDerivAt {a : ℝ → ℂ} {da : ℂ} {t : ℝ}
     (ha : HasDerivAt a da t) :
     HasDerivAt (fun s => population (a s)) (2 * (star (a t) * da).re) t := by
@@ -122,7 +53,6 @@ private theorem velocity_population (ω κ : ℝ) (a b : ℂ) :
   simp [velocity, coherence, mul_re, mul_im]
   ring
 
-/-- L → R current is the loss of left population and gain of right population. -/
 theorem population_transfer {h EL ER K t : ℝ} {a b : ℝ → ℂ}
     (hab : CoupledAt h EL ER K a b t) :
     HasDerivAt (fun s => population (a s)) (-transferCurrent h K (a t) (b t)) t ∧
@@ -135,7 +65,6 @@ theorem population_transfer {h EL ER K t : ℝ} {a b : ℝ → ℂ}
     rw [velocity_population]
     simp [transferCurrent, coherence, mul_im]; ring
 
-/-- Equal real coupling makes the two population derivatives cancel. -/
 theorem total_population_hasDerivAt {h EL ER K t : ℝ} {a b : ℝ → ℂ}
     (hab : CoupledAt h EL ER K a b t) :
     HasDerivAt (fun s => population (a s) + population (b s)) 0 t := by
@@ -157,13 +86,11 @@ private theorem velocity_phase (ω κ : ℝ) (a b : ℂ) (ha : a ≠ 0) :
   simp only [normSq_apply]
   ring
 
-/-- Actual local argument derivative; the slit-plane hypothesis supplies a smooth chart. -/
 theorem arg_hasDerivAt {a : ℝ → ℂ} {da : ℂ} {t : ℝ}
     (ha : HasDerivAt a da t) (hc : a t ∈ slitPlane) :
     HasDerivAt (fun s => (a s).arg) (da / a t).im t := by
   simpa only [log_im] using hasDerivAt_im (ha.clog_real hc)
 
-/-- Energy bias plus the finite-population correction, with no assumed phase law. -/
 theorem relative_phase_hasDerivAt {h EL ER K t : ℝ} {a b : ℝ → ℂ}
     (hab : CoupledAt h EL ER K a b t)
     (ha : a t ∈ slitPlane) (hb : b t ∈ slitPlane) :
@@ -176,14 +103,12 @@ theorem relative_phase_hasDerivAt {h EL ER K t : ℝ} {a b : ℝ → ℂ}
   simp [coherence, mul_re]
   ring
 
-/-- Balanced populations are sufficient for the energy-bias phase law locally. -/
 theorem balanced_relative_phase {h EL ER K t : ℝ} {a b : ℝ → ℂ}
     (hab : CoupledAt h EL ER K a b t) (ha : a t ∈ slitPlane) (hb : b t ∈ slitPlane)
     (heq : population (a t) = population (b t)) :
     HasDerivAt (fun s => (b s).arg - (a s).arg) ((EL - ER) / h) t := by
   simpa only [heq, sub_self, mul_zero, add_zero] using relative_phase_hasDerivAt hab ha hb
 
-/-- Polar coordinates, with radii interpreted as nonnegative amplitudes in applications. -/
 noncomputable def polar (r θ : ℝ) : ℂ := (r * Real.cos θ : ℝ) + (r * Real.sin θ : ℝ) * I
 
 @[simp] theorem polar_re (r θ : ℝ) : (polar r θ).re = r * Real.cos θ := by
@@ -220,7 +145,6 @@ theorem polar_phase_correction (h K r s θ φ : ℝ) (hr : r ≠ 0) (hs : s ≠ 
   rw [(coherence_polar r s θ φ).1, population_polar, population_polar]
   field_simp
 
-/-- Explicit resonant solutions inhabit the ODE, not just its scalar consequences. -/
 noncomputable def resonant (a₀ b₀ : ℂ) (t : ℝ) : ℂ :=
   (Real.cos t : ℂ) * a₀ + I * (Real.sin t : ℂ) * b₀
 
@@ -239,7 +163,6 @@ theorem resonant_solution (a₀ b₀ : ℂ) (t : ℝ) :
     CoupledAt 1 0 0 1 (resonant a₀ b₀) (resonant b₀ a₀) t := by
   constructor <;> simpa [velocity] using resonant_hasDerivAt _ _ t
 
-/-- Nonzero populations and nonzero transfer occur in an actual solution. -/
 theorem populated_transfer_example :
     CoupledAt 1 0 0 1 (resonant 1 I) (resonant I 1) 0 ∧
     population (resonant 1 I 0) = 1 ∧ population (resonant I 1 0) = 1 ∧
@@ -247,7 +170,6 @@ theorem populated_transfer_example :
   refine ⟨resonant_solution _ _ _, ?_⟩
   norm_num [population, transferCurrent, coherence, normSq_apply]
 
-/-- Zero coupling and zero imaginary coherence suppress transfer. -/
 theorem zero_transfer_controls (h K : ℝ) (a b : ℂ) :
     transferCurrent h 0 a b = 0 ∧
     ((coherence a b).im = 0 → transferCurrent h K a b = 0) := by
@@ -256,7 +178,6 @@ theorem zero_transfer_controls (h K : ℝ) (a b : ℂ) :
   · intro hc
     simp [transferCurrent, hc]
 
-/-- At zero bias, populated unequal modes have a nonzero relative phase derivative. -/
 theorem imbalance_counterexample :
     CoupledAt 1 0 0 1 (resonant 1 2) (resonant 2 1) 0 ∧
     population (resonant 1 2 0) = 1 ∧ population (resonant 2 1 0) = 4 ∧
@@ -275,7 +196,6 @@ theorem unconditional_affine_phase_fails :
   have heq := imbalance_counterexample.2.2.2.unique hz
   norm_num at heq
 
-/-- An empty mode has no smooth principal phase chart at that instant. -/
 theorem empty_mode_control (h K : ℝ) (a : ℂ) :
     transferCurrent h K a 0 = 0 ∧ (0 : ℂ) ∉ slitPlane := by
   simp [transferCurrent, coherence, slitPlane]
@@ -285,11 +205,6 @@ example (t : ℝ) : CoupledAt 1 0 0 0 (fun _ => 1) (fun _ => I) t := by
 
 example : transferCurrent 1 1 (resonant 1 2 0) (resonant 2 1 0) = 0 := by
   norm_num [transferCurrent, coherence]
-
-#check population_transfer
-#check relative_phase_hasDerivAt
-#check sinusoidal_current
-#check imbalance_counterexample
 
 end PhysProof.CondensedMatter.JosephsonTwoMode
 

@@ -4,12 +4,7 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.Normed.Operator.Bilinear
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Strong exponential continuity under a uniform operator bound
-
-The bound is used for varying vectors, powers, and a uniform exponential-series
-majorant. Limits are taken along an arbitrary filter; no separability is required.
--/
+/-! Strong exponential continuity under a uniform operator bound — The bound is used for varying vectors, powers, and a uniform exponential-series majorant. -/
 
 noncomputable section
 open Filter NormedSpace
@@ -19,7 +14,6 @@ namespace PhysProof.StrongExponentialApproximation
 variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
   {α : Type*} {l : Filter α}
 
-/-- A uniform norm bound allows simultaneous strong convergence and varying vectors. -/
 theorem tendsto_apply_of_bound (T : α → H →L[ℂ] H) (T₀ : H →L[ℂ] H)
     (hT : ∀ v, Tendsto (fun a => T a v) l (𝓝 (T₀ v)))
     {C : ℝ} (hC : 0 ≤ C) (hbound : ∀ a, ‖T a‖ ≤ C)
@@ -41,7 +35,6 @@ theorem tendsto_apply_of_bound (T : α → H →L[ℂ] H) (T₀ : H →L[ℂ] H)
   exact (dist_triangle _ (T a v₀) _).trans_lt (add_lt_add (he.trans_lt hh) hb) |>.trans_eq
     (by ring)
 
-/-- Every fixed power preserves strong convergence on a uniformly bounded family. -/
 theorem tendsto_pow_apply (T : α → H →L[ℂ] H) (T₀ : H →L[ℂ] H)
     (hT : ∀ v, Tendsto (fun a => T a v) l (𝓝 (T₀ v)))
     {C : ℝ} (hC : 0 ≤ C) (hbound : ∀ a, ‖T a‖ ≤ C) (k : ℕ) (v : H) :
@@ -54,13 +47,11 @@ theorem tendsto_pow_apply (T : α → H →L[ℂ] H) (T₀ : H →L[ℂ] H)
 
 variable [CompleteSpace H]
 
-/-- The actual operator exponential series evaluated on a vector. -/
 theorem exp_apply_eq_tsum (T : H →L[ℂ] H) (v : H) :
     (exp T) v = ∑' k : ℕ, ((k.factorial : ℂ)⁻¹) • (T ^ k) v := by
   exact ((ContinuousLinearMap.apply ℂ H v).hasSum
     (exp_series_hasSum_exp' (𝕂 := ℂ) T)).tsum_eq.symm
 
-/-- The actual Banach-algebra exponential is strongly continuous on bounded families. -/
 theorem tendsto_exp_apply_of_uniform_bound (T : α → H →L[ℂ] H) (T₀ : H →L[ℂ] H)
     (hT : ∀ v, Tendsto (fun a => T a v) l (𝓝 (T₀ v)))
     {C : ℝ} (hC : 0 ≤ C) (hbound : ∀ a, ‖T a‖ ≤ C) (v : H) :
@@ -92,7 +83,6 @@ section CStar
 variable {A : Type*} [CStarAlgebra A]
 open scoped ComplexStarModule
 
-/-- Exponentiating the actual selfadjoint real part produces a unitary in the same algebra. -/
 def expRealPart (x : A) : A := (selfAdjoint.expUnitary (ℜ x) : A)
 
 theorem expRealPart_eq (x : A) :
@@ -117,7 +107,6 @@ theorem star_expRealPart (x : A) :
     (ℜ x).property]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Exponentiation inside a closed star-subalgebra agrees with the ambient operator. -/
 theorem expUnitary_subtype (S : StarSubalgebra ℂ A) [IsClosed (S : Set A)]
     (h : selfAdjoint S) :
     ((selfAdjoint.expUnitary h : S) : A) = expRealPart ((h : S) : A) := by
@@ -133,7 +122,6 @@ section Hilbert
 variable {K : Type*} [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
 open scoped ComplexStarModule
 
-/-- Symmetrizing an earned strong/star approximation preserves its strong limit. -/
 theorem tendsto_realPart_apply (T : α → K →L[ℂ] K) (T₀ : K →L[ℂ] K)
     (hT : ∀ v, Tendsto (fun a => T a v) l (𝓝 (T₀ v)))
     (hstar : ∀ v, Tendsto (fun a => star (T a) v) l (𝓝 (star T₀ v))) (v : K) :
@@ -141,7 +129,6 @@ theorem tendsto_realPart_apply (T : α → K →L[ℂ] K) (T₀ : K →L[ℂ] K)
   simpa only [realPart_apply_coe, ContinuousLinearMap.smul_apply,
     ContinuousLinearMap.add_apply] using ((hT v).add (hstar v)).const_smul ((2 : ℝ)⁻¹)
 
-/-- The symmetrized exponential converges strongly, with no norm-convergence premise. -/
 theorem tendsto_expRealPart_apply (T : α → K →L[ℂ] K) (T₀ : K →L[ℂ] K)
     (hT : ∀ v, Tendsto (fun a => T a v) l (𝓝 (T₀ v)))
     (hstar : ∀ v, Tendsto (fun a => star (T a) v) l (𝓝 (star T₀ v)))
@@ -155,7 +142,6 @@ theorem tendsto_expRealPart_apply (T : α → K →L[ℂ] K) (T₀ : K →L[ℂ]
     simpa only [norm_smul, Complex.norm_I, one_mul, AddSubgroupClass.coe_norm] using!
       (realPart.norm_le (T a)).trans (hbound a)
 
-/-- The adjoints of those same unitary approximants also converge strongly. -/
 theorem tendsto_star_expRealPart_apply (T : α → K →L[ℂ] K) (T₀ : K →L[ℂ] K)
     (hT : ∀ v, Tendsto (fun a => T a v) l (𝓝 (T₀ v)))
     (hstar : ∀ v, Tendsto (fun a => star (T a) v) l (𝓝 (star T₀ v)))
@@ -171,7 +157,6 @@ theorem tendsto_star_expRealPart_apply (T : α → K →L[ℂ] K) (T₀ : K →L
       (realPart.norm_le (T a)).trans (hbound a)
 
 omit [CompleteSpace K] in
-/-- Finite linear combinations preserve explicit vector-error estimates. -/
 theorem norm_sum_smul_sub_apply_le {ι : Type*} [Fintype ι]
     (c : ι → ℂ) (T S : ι → K →L[ℂ] K) (v : K) :
     ‖((∑ i, c i • T i) - ∑ i, c i • S i) v‖ ≤
@@ -188,7 +173,6 @@ theorem norm_sum_smul_sub_apply_le {ι : Type*} [Fintype ι]
 
 end Hilbert
 
-#check @tendsto_exp_apply_of_uniform_bound
 assert_pure_kernel tendsto_apply_of_bound
 assert_pure_kernel tendsto_pow_apply
 assert_pure_kernel exp_apply_eq_tsum
@@ -204,7 +188,5 @@ assert_pure_kernel norm_sum_smul_sub_apply_le
 assert_pure_kernel tendsto_realPart_apply
 assert_pure_kernel tendsto_expRealPart_apply
 assert_pure_kernel tendsto_star_expRealPart_apply
-#print axioms tendsto_exp_apply_of_uniform_bound
-#print axioms tendsto_star_expRealPart_apply
 
 end PhysProof.StrongExponentialApproximation

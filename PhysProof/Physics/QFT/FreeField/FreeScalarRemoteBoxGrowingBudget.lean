@@ -1,21 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarRemoteBoxApproximationObstruction
 
-/-!
-# Remote-box error floors with growing operator norm budgets
-
-The positive approximation-error floor survives any nonnegative budget whose
-product with the proved massive decay tends to zero. The threshold is uniform
-over every budget-feasible operator in each translated box. In particular,
-exponential budgets with exponent below `2 * pi * m` satisfy the criterion;
-positive prefactors and positive exponents give genuinely unbounded budgets.
-
-At the critical exponent the weighted budget is exactly its prefactor, so a
-positive prefactor fails the vanishing-cost criterion. This scalar boundary
-control does not show that critical budgets suffice for approximation, nor
-assert existence of local approximants. The zero-prefactor exception is retained.
-All physical conclusions concern the translated bounded-box family, with its
-proved time-collar decay, and require no assumed clustering interface.
--/
+/-! Remote-box error floors with growing operator norm budgets — The positive approximation-error floor survives any nonnegative budget whose product with the massive decay tends. -/
 
 noncomputable section
 open Set Filter
@@ -30,9 +15,6 @@ open FreeScalarRemoteBoxApproximationObstruction
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- Vanishing budget times the actual massive decay gives a positive eventual
-error floor, uniform over all local B. Nonnegative budgets ensure nonempty
-feasible classes, witnessed by the zero local operator. -/
 theorem eventually_remote_box_error_floor_of_weighted_budget
     (A : regionAlgebra m hm box) (D : Op m hm)
     (hne : vacuumCovariance m hm A D ≠ 0) (K : ℝ → ℝ) (_hK : ∀ L, 0 ≤ K L)
@@ -57,10 +39,8 @@ theorem eventually_remote_box_error_floor_of_weighted_budget
   apply (div_le_iff₀ (mul_pos (by norm_num) hA)).mpr
   nlinarith
 
-/-- Scalar exponential norm budget measured from the collar threshold. -/
 def exponentialBudget (K₀ α L : ℝ) : ℝ := K₀ * Real.exp (α * (L - 4))
 
-/-- A nonnegative prefactor makes the budget nonnegative at every translation. -/
 theorem exponentialBudget_nonneg (K₀ : ℝ) (hK₀ : 0 ≤ K₀) (α L : ℝ) :
     0 ≤ exponentialBudget K₀ α L :=
   mul_nonneg hK₀ (Real.exp_pos _).le
@@ -70,8 +50,6 @@ private theorem collar_parameter_tendsto_atTop :
   simpa only [sub_eq_add_neg, id_eq] using
     tendsto_atTop_add_const_right atTop (-4 : ℝ) tendsto_id
 
-/-- Every subcritical exponent gives vanishing weighted cost. This scalar
-limit permits any real prefactor; physical budgets below require it nonnegative. -/
 theorem subcritical_budget_weighted_tendsto_zero (K₀ α : ℝ) (hα : α < 2 * Real.pi * m) :
     Tendsto (fun L : ℝ => exponentialBudget K₀ α L *
       Real.exp (-(2 * Real.pi * m) * (L - 4))) atTop (𝓝 0) := by
@@ -90,8 +68,6 @@ theorem subcritical_budget_weighted_tendsto_zero (K₀ α : ℝ) (hα : α < 2 *
   simp_rw [heq]
   simpa only [mul_zero] using he.const_mul K₀
 
-/-- Subcritical exponential budgets retain the physical remote-box error floor.
-No local approximant, cyclicity, or minimizing operator is assumed. -/
 theorem eventually_remote_box_error_floor_of_subcritical_budget
     (A : regionAlgebra m hm box) (D : Op m hm)
     (hne : vacuumCovariance m hm A D ≠ 0) (K₀ : ℝ) (hK₀ : 0 ≤ K₀)
@@ -105,23 +81,17 @@ theorem eventually_remote_box_error_floor_of_subcritical_budget
     (exponentialBudget K₀ α) (exponentialBudget_nonneg K₀ hK₀ α)
     (subcritical_budget_weighted_tendsto_zero m K₀ α hα)
 
-/-- Positive exponential budgets really grow without bound, so the subcritical
-control includes budgets that are not uniformly bounded in operator norm. -/
 theorem exponentialBudget_tendsto_atTop (K₀ : ℝ) (hK₀ : 0 < K₀) (α : ℝ) (hα : 0 < α) :
     Tendsto (exponentialBudget K₀ α) atTop atTop :=
   Tendsto.const_mul_atTop hK₀
     (Real.tendsto_exp_atTop.comp (Tendsto.const_mul_atTop hα collar_parameter_tendsto_atTop))
 
-/-- At the critical exponent the weighted cost is exactly the prefactor.
-This is scalar cancellation, not an approximation-sufficiency statement. -/
 theorem critical_budget_weighted_eq (K₀ L : ℝ) :
     exponentialBudget K₀ (2 * Real.pi * m) L *
       Real.exp (-(2 * Real.pi * m) * (L - 4)) = K₀ := by
   unfold exponentialBudget
   rw [mul_assoc, ← Real.exp_add, neg_mul, add_neg_cancel, Real.exp_zero, mul_one]
 
-/-- A positive critical prefactor fails the vanishing-weighted-cost premise.
-The zero-prefactor case is deliberately excluded. -/
 theorem critical_budget_not_tendsto_zero (K₀ : ℝ) (hK₀ : 0 < K₀) :
     ¬ Tendsto (fun L : ℝ => exponentialBudget K₀ (2 * Real.pi * m) L *
       Real.exp (-(2 * Real.pi * m) * (L - 4))) atTop (𝓝 0) := by
@@ -129,14 +99,6 @@ theorem critical_budget_not_tendsto_zero (K₀ : ℝ) (hK₀ : 0 < K₀) :
   simp_rw [critical_budget_weighted_eq] at h
   have hz : K₀ = 0 := tendsto_nhds_unique tendsto_const_nhds h
   exact (ne_of_gt hK₀) hz
-
-#check exponentialBudget
-#check eventually_remote_box_error_floor_of_weighted_budget
-#check subcritical_budget_weighted_tendsto_zero
-#check eventually_remote_box_error_floor_of_subcritical_budget
-#check exponentialBudget_tendsto_atTop
-#check critical_budget_weighted_eq
-#check critical_budget_not_tendsto_zero
 
 include hm in
 example : Tendsto (exponentialBudget 1 (Real.pi * m)) atTop atTop ∧
@@ -162,14 +124,5 @@ assert_pure_kernel eventually_remote_box_error_floor_of_subcritical_budget
 assert_pure_kernel exponentialBudget_tendsto_atTop
 assert_pure_kernel critical_budget_weighted_eq
 assert_pure_kernel critical_budget_not_tendsto_zero
-
-#print axioms eventually_remote_box_error_floor_of_weighted_budget
-#print axioms exponentialBudget
-#print axioms exponentialBudget_nonneg
-#print axioms subcritical_budget_weighted_tendsto_zero
-#print axioms eventually_remote_box_error_floor_of_subcritical_budget
-#print axioms exponentialBudget_tendsto_atTop
-#print axioms critical_budget_weighted_eq
-#print axioms critical_budget_not_tendsto_zero
 
 end PhysProof.FreeScalarRemoteBoxGrowingBudget

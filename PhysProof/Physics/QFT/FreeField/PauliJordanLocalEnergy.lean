@@ -1,16 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.PauliJordanClassicalSolution
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
-/-!
-# Local energy for the actual real Pauli–Jordan solution
-
-The tests are explicitly real-valued `SpatialSchwartz`, and the constructed
-classical field is real. Energy is one half the sum of the squared time
-velocity, spatial gradient norm, and mass-weighted field value. The flux is
-minus velocity times gradient. No complex test is treated as real here.
-No finite propagation, causal support, or localized integral inequality is
-assumed or asserted.
--/
+/-! Local energy for the actual real Pauli–Jordan solution — The tests are explicitly real-valued `SpatialSchwartz`, and the constructed classical field is real. -/
 
 noncomputable section
 
@@ -19,25 +10,20 @@ open scoped Topology ContDiff Laplacian
 
 namespace PhysProof.PauliJordan
 
-/-- The actual real solution as a function of the joint parameter. -/
 def energyField (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) (z : ClassicalParameter) : ℝ :=
   classicalSolution m hm h z.1 z.2
 
 @[fun_prop] theorem contDiff_energyField (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) :
     ContDiff ℝ ∞ (energyField m hm h) := contDiff_classicalSolution m hm h
 
-/-- Unit time direction in the joint parameter space. -/
 def timeDirection : ClassicalParameter := (1, 0)
 
-/-- Unit spatial coordinate direction in the joint parameter space. -/
 def spaceDirection (i : Fin 3) : ClassicalParameter := (0, EuclideanSpace.single i (1 : ℝ))
 
-/-- Actual first directional derivative of the earned smooth solution. -/
 def fieldJet (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (v : ClassicalParameter) (z : ClassicalParameter) : ℝ :=
   fderiv ℝ (energyField m hm h) z v
 
-/-- Actual second derivative, retaining both directions for mixed-derivative symmetry. -/
 def fieldHessian (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (z v w : ClassicalParameter) : ℝ :=
   fderiv ℝ (fderiv ℝ (energyField m hm h)) z v w
@@ -65,7 +51,6 @@ theorem fieldHessian_symm (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
   simpa only [minSmoothness_of_isRCLikeNormedField, Nat.cast_ofNat] using
     ENat.natCast_le_of_coe_top_le_withTop (N := (∞ : WithTop ℕ∞)) le_rfl 2
 
-/-- Restriction of the actual Hessian to any affine time or spatial slice. -/
 theorem fieldHessian_affine {D : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
     (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) (A : D →L[ℝ] ClassicalParameter)
     (b : ClassicalParameter) (x v w : D) :
@@ -84,7 +69,6 @@ theorem fieldHessian_affine {D : Type*} [NormedAddCommGroup D] [NormedSpace ℝ 
   simpa only [iteratedFDeriv_two_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
     fieldHessian] using hd
 
-/-- The joint time Hessian is the ordinary second time derivative. -/
 theorem fieldHessian_time (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (t : ℝ) (x : Momentum) :
     fieldHessian m hm h (t, x) timeDirection timeDirection =
@@ -106,7 +90,6 @@ theorem fieldHessian_time (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     _ = _ := by rw [iteratedDeriv_succ', iteratedDeriv_one]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The spatial Hessian trace is the ordinary spatial Laplacian. -/
 theorem fieldHessian_spatial_sum (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (t : ℝ) (x : Momentum) :
     (∑ i : Fin 3, fieldHessian m hm h (t, x) (spaceDirection i) (spaceDirection i)) =
@@ -123,7 +106,6 @@ theorem fieldHessian_spatial_sum (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     energyField, spaceDirection, EuclideanSpace.basisFun_apply, iteratedFDeriv_two_apply,
     Matrix.cons_val_zero, Matrix.cons_val_one] using hs.symm
 
-/-- The already earned Klein–Gordon equation expressed in the actual joint Hessian. -/
 theorem fieldHessian_kleinGordon (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (z : ClassicalParameter) :
     fieldHessian m hm h z timeDirection timeDirection -
@@ -133,19 +115,16 @@ theorem fieldHessian_kleinGordon (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
   rw [fieldHessian_time, fieldHessian_spatial_sum]
   exact classicalSolution_kleinGordon m hm h t x
 
-/-- The actual Euclidean spatial gradient. -/
 def localGradient (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (z : ClassicalParameter) : Momentum :=
   WithLp.toLp 2 (fun i => fieldJet m hm h (spaceDirection i) z)
 
-/-- Nonnegative local energy with the inherited mass normalization. -/
 def localEnergy (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (z : ClassicalParameter) : ℝ :=
   (fieldJet m hm h timeDirection z ^ 2 +
     ∑ i : Fin 3, fieldJet m hm h (spaceDirection i) z ^ 2 +
       (2 * Real.pi * m) ^ 2 * energyField m hm h z ^ 2) / 2
 
-/-- Physical energy flux, with the sign for `∂t energy + div flux = 0`. -/
 def localFlux (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (z : ClassicalParameter) : Momentum :=
   -fieldJet m hm h timeDirection z • localGradient m hm h z
@@ -174,7 +153,6 @@ theorem localEnergy_nonneg (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
   rw [localEnergy_eq_norm]
   positivity
 
-/-- The actual flux travels at most at unit speed in the energy estimate. -/
 theorem norm_localFlux_le_energy (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (z : ClassicalParameter) : ‖localFlux m hm h z‖ ≤ localEnergy m hm h z := by
   rw [localFlux, norm_smul, Real.norm_eq_abs, abs_neg, localEnergy_eq_norm]
@@ -183,19 +161,16 @@ theorem norm_localFlux_le_energy (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
   have hp := mul_nonneg (sq_nonneg (2 * Real.pi * m)) (sq_nonneg (energyField m hm h z))
   nlinarith
 
-/-- The physical energy is itself a smooth scalar field. -/
 @[fun_prop] theorem contDiff_localEnergy (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) :
     ContDiff ℝ ∞ (localEnergy m hm h) := by
   unfold localEnergy
   fun_prop
 
-/-- Every physical flux coordinate is smooth. -/
 @[fun_prop] theorem contDiff_localFlux_apply (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (i : Fin 3) : ContDiff ℝ ∞ (fun z => localFlux m hm h z i) := by
   simp_rw [localFlux_apply]
   fun_prop
 
-/-- Differentiating the actual local energy, before using the field equation. -/
 theorem fderiv_localEnergy (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (z v : ClassicalParameter) :
     fderiv ℝ (localEnergy m hm h) z v =
@@ -228,7 +203,6 @@ theorem fderiv_localEnergy (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
   simp only [Fin.sum_univ_three, fieldJet]
   ring
 
-/-- Differentiating an actual flux coordinate. -/
 theorem fderiv_localFlux_apply (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (z v : ClassicalParameter) (i : Fin 3) :
     fderiv ℝ (fun y => localFlux m hm h y i) z v =
@@ -246,8 +220,6 @@ theorem fderiv_localFlux_apply (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     ContinuousLinearMap.neg_apply, smul_eq_mul, fderiv_fieldJet, Pi.neg_apply]
   ring
 
-/-- Actual local energy conservation in joint time/spatial coordinate directions.
-The proof uses earned Klein–Gordon dynamics and earned mixed-derivative symmetry. -/
 theorem localEnergy_conservation (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (z : ClassicalParameter) :
     fderiv ℝ (localEnergy m hm h) z timeDirection +
@@ -265,7 +237,6 @@ theorem localEnergy_conservation (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
       ring
     _ = 0 := by rw [fieldHessian_kleinGordon, mul_zero]
 
-/-- The actual time jet is the ordinary time derivative at fixed position. -/
 theorem hasDerivAt_energyField_time (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (t : ℝ) (x : Momentum) :
     HasDerivAt (fun s => classicalSolution m hm h s x)
@@ -274,7 +245,6 @@ theorem hasDerivAt_energyField_time (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
   have ht := hu.comp_hasDerivAt t ((hasDerivAt_id t).prodMk (hasDerivAt_const t x))
   simpa only [Function.comp_def, id_eq, energyField, fieldJet, timeDirection] using ht
 
-/-- Local conservation in ordinary time and spatial derivatives. -/
 theorem localEnergy_conservation_spacetime (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (t : ℝ) (x : Momentum) :
     deriv (fun s => localEnergy m hm h (s, x)) t +
@@ -298,7 +268,6 @@ theorem localEnergy_conservation_spacetime (m : ℝ) (hm : 0 < m) (h : SpatialSc
   simp_rw [hx]
   exact localEnergy_conservation m hm h (t, x)
 
-/-- A compact smooth bump has strictly positive actual initial energy. -/
 theorem localEnergy_compact_positive (m : ℝ) (hm : 0 < m) :
     ∃ h : SpatialSchwartz, HasCompactSupport (h : Momentum → ℝ) ∧
       0 < localEnergy m hm h (0, 0) := by
@@ -308,9 +277,6 @@ theorem localEnergy_compact_positive (m : ℝ) (hm : 0 < m) :
     (hasDerivAt_energyField_time m hm h 0 0).deriv.symm.trans hv
   rw [localEnergy_eq_norm, hj]
   positivity
-
-#check localEnergy_conservation_spacetime
-#check norm_localFlux_le_energy
 
 example (h : SpatialSchwartz) (z : ClassicalParameter) :
     ‖localFlux 1 one_pos h z‖ ≤ localEnergy 1 one_pos h z :=
@@ -325,9 +291,5 @@ assert_pure_kernel fderiv_localFlux_apply
 assert_pure_kernel localEnergy_conservation
 assert_pure_kernel localEnergy_conservation_spacetime
 assert_pure_kernel localEnergy_compact_positive
-
-#print axioms localEnergy_conservation_spacetime
-#print axioms norm_localFlux_le_energy
-#print axioms localEnergy_compact_positive
 
 end PhysProof.PauliJordan

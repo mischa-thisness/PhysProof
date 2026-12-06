@@ -1,28 +1,12 @@
 import PhysProof.Physics.Quantum.GridEntropyRegionDistance
 
-/-!
-# Bounds on actual grid conditional-entropy differences
+/-! Bounds on actual grid conditional-entropy differences — For the same normalized global pure grid vector, S(A ∪ B) - S(B) lies between plus and minus S(A \ B). -/
 
-For the same normalized global pure grid vector, S(A ∪ B) - S(B) lies between
-plus and minus S(A \ B), hence its absolute value is bounded by |A \ B| log q.
-Conditioning from B to C decreases this difference when B ⊆ C and A ∩ C ⊆ B:
-newly added conditioning sites must avoid the unconditioned part of A. Existing
-overlap inside B is allowed. Actual Bell controls show strict decrease, both
-saturated signs, and failure if either finite-set premise is omitted.
-
-The statements use actual entropy differences and do not introduce a second
-conditional-entropy definition or import a geometric target. No positivity of
-q, product-state, Hamiltonian or gap premise is assumed. These are fixed-state
-region bounds, not a state-continuity or area-law claim.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped symmDiff
 namespace PhysProof.GridQuantumState
 variable {L q : ℕ}
 
-/-- Conditioning on additional sites decreases conditional entropy provided no
-new conditioning site belongs to A outside the old conditioner B. -/
 theorem vonNeumannEntropy_conditional_antitone (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A B C : Finset (Vertex L)) (hBC : B ⊆ C) (hAC : A ∩ C ⊆ B) :
     vonNeumannEntropy Ω (A ∪ C) - vonNeumannEntropy Ω C ≤
@@ -36,8 +20,6 @@ theorem vonNeumannEntropy_conditional_antitone (Ω : State L q) (hΩ : ‖Ω‖ 
   rw [hu, hi] at h
   linarith
 
-/-- The magnitude of conditional entropy is at most the entropy of the sites
-of A that are not already in B, without any disjointness premise. -/
 theorem abs_vonNeumannEntropy_conditional_le_sdiff (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A B : Finset (Vertex L)) :
     |vonNeumannEntropy Ω (A ∪ B) - vonNeumannEntropy Ω B| ≤
@@ -48,7 +30,6 @@ theorem abs_vonNeumannEntropy_conditional_le_sdiff (Ω : State L q) (hΩ : ‖Ω
     tauto
   simpa only [hd] using abs_vonNeumannEntropy_sub_le_symmDiff Ω hΩ (A ∪ B) B
 
-/-- The corresponding cardinality bound holds for every natural local dimension. -/
 theorem abs_vonNeumannEntropy_conditional_le_card_sdiff (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A B : Finset (Vertex L)) :
     |vonNeumannEntropy Ω (A ∪ B) - vonNeumannEntropy Ω B| ≤
@@ -56,7 +37,6 @@ theorem abs_vonNeumannEntropy_conditional_le_card_sdiff (Ω : State L q) (hΩ : 
   (abs_vonNeumannEntropy_conditional_le_sdiff Ω hΩ A B).trans
     (vonNeumannEntropy_le_volume Ω hΩ (A \ B))
 
--- The actual Bell endpoint gives a legitimate strict conditioning decrease.
 example :
     let A : Finset (Vertex 2) := {(0, 1)}
     vonNeumannEntropy bellGridState (A ∪ Aᶜ) - vonNeumannEntropy bellGridState Aᶜ <
@@ -69,7 +49,6 @@ example :
   have hp : 0 < Real.log 2 := Real.log_pos (by norm_num)
   linarith
 
--- Directly instantiate both finite-set hypotheses for that same Bell comparison.
 example :
     let A : Finset (Vertex 2) := {(0, 1)}
     vonNeumannEntropy bellGridState (A ∪ Aᶜ) - vonNeumannEntropy bellGridState Aᶜ ≤
@@ -77,7 +56,6 @@ example :
   exact vonNeumannEntropy_conditional_antitone _ bellGridState_norm _ ∅ _
     (by simp) (by simp)
 
--- Both the positive and negative conditional entropies saturate the cardinality bound.
 example :
     let A : Finset (Vertex 2) := {(0, 1)}
     |vonNeumannEntropy bellGridState (A ∪ ∅) - vonNeumannEntropy bellGridState ∅| =
@@ -90,8 +68,6 @@ example :
     vonNeumannEntropy_univ _ bellGridState_norm,
     vonNeumannEntropy_compl _ bellGridState_norm, bellGridState_entropy, abs_of_nonneg hp]
 
--- B⊆C alone is insufficient: expanding the Bell complement to the full grid
--- raises the difference from -log 2 to zero when the new conditioner includes A.
 example :
     let A : Finset (Vertex 2) := {(0, 1)}
     ¬ (vonNeumannEntropy bellGridState (A ∪ Finset.univ) -
@@ -104,7 +80,6 @@ example :
   have hp : 0 < Real.log 2 := Real.log_pos (by norm_num)
   linarith
 
--- The no-new-overlap premise alone is also insufficient if B⊆C is dropped.
 example :
     let A : Finset (Vertex 2) := {(0, 1)}
     ¬ (vonNeumannEntropy bellGridState (A ∪ ∅) - vonNeumannEntropy bellGridState ∅ ≤
@@ -116,23 +91,15 @@ example :
   have hp : 0 < Real.log 2 := Real.log_pos (by norm_num)
   linarith
 
--- Actual product vectors attain zero for arbitrary overlapping regions.
 example (c : Configuration L q) (A B : Finset (Vertex L)) :
     |vonNeumannEntropy (productGround c) (A ∪ B) -
       vonNeumannEntropy (productGround c) B| = 0 := by simp
 
--- If A is already contained in its conditioner, the difference is exactly zero.
 example (Ω : State L q) (A B : Finset (Vertex L)) (hAB : A ⊆ B) :
     vonNeumannEntropy Ω (A ∪ B) - vonNeumannEntropy Ω B = 0 := by
   rw [Finset.union_eq_right.mpr hAB, sub_self]
 
-#check vonNeumannEntropy_conditional_antitone
-#check abs_vonNeumannEntropy_conditional_le_sdiff
-#check abs_vonNeumannEntropy_conditional_le_card_sdiff
 assert_pure_kernel vonNeumannEntropy_conditional_antitone
 assert_pure_kernel abs_vonNeumannEntropy_conditional_le_sdiff
 assert_pure_kernel abs_vonNeumannEntropy_conditional_le_card_sdiff
-#print axioms vonNeumannEntropy_conditional_antitone
-#print axioms abs_vonNeumannEntropy_conditional_le_sdiff
-#print axioms abs_vonNeumannEntropy_conditional_le_card_sdiff
 end PhysProof.GridQuantumState

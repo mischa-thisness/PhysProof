@@ -8,39 +8,25 @@ import Mathlib.Probability.Independence.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.Tactic
 
-/-!
-# Actual pair probabilities in a two-dimensional causal diamond
-
-The sampling law is fixed explicitly using independent uniform null coordinates.
-No uniform probability on unbounded Minkowski space is assumed. Finite-sample
-normalizations and the original opaque interface are kept distinct.
--/
+/-! Actual pair probabilities in a two-dimensional causal diamond — The sampling law is fixed explicitly using independent uniform null coordinates. -/
 
 noncomputable section
 open MeasureTheory Set
 open scoped unitInterval ENNReal
 namespace PhysProof.MyrheimMeyerTwoDimensional
 
-/-- Two independent uniform real coordinates on the actual closed unit interval. -/
 abbrev NullPoint := I × I
 
-/-- A time-space event, with time in the first coordinate. -/
 abbrev Event := ℝ × ℝ
 
-/-- The null-coordinate map onto the unit proper-time Alexandrov diamond. -/
 def event (p : NullPoint) : Event :=
   (((p.1 : ℝ) + (p.2 : ℝ))/2, ((p.1 : ℝ) - (p.2 : ℝ))/2)
 
-/-- Future causal precedence includes the null boundary. -/
 def Precedes (p q : Event) : Prop := |q.2-p.2| ≤ q.1-p.1
 
-/-- Strict chronological precedence excludes both null directions. -/
 def Chronological (p q : Event) : Prop := |q.2-p.2| < q.1-p.1
 
-/-- The genuine interval between (0,0) and (1,0). -/
 def diamond : Set Event := {p | Precedes (0,0) p ∧ Precedes p (1,0)}
-
-#check event
 
 theorem event_precedes_iff (p q : NullPoint) :
     Precedes (event p) (event q) ↔ p.1 ≤ q.1 ∧ p.2 ≤ q.2 := by
@@ -75,7 +61,6 @@ theorem event_mem_diamond (p : NullPoint) : event p ∈ diamond := by
   rw [abs_le, abs_le]
   constructor <;> constructor <;> linarith
 
-/-- Every event in the diamond has the displayed null coordinates. -/
 theorem range_event : Set.range event = diamond := by
   ext p
   constructor
@@ -94,13 +79,11 @@ theorem range_event : Set.range event = diamond := by
   unfold event
   fun_prop
 
-/-- The law of an actual event, obtained from independent uniform null coordinates. -/
 def diamondLaw : Measure Event := Measure.map event volume
 
 instance : IsProbabilityMeasure diamondLaw := by
   unfold diamondLaw; infer_instance
 
-/-- The real linear null-coordinate change on the complete ambient plane. -/
 def nullEquiv : Event ≃ₗ[ℝ] Event where
   toFun p := ((p.1+p.2)/2,(p.1-p.2)/2)
   invFun p := (p.1+p.2,p.1-p.2)
@@ -127,8 +110,6 @@ theorem nullEquiv_preimage_diamond :
   constructor <;> rintro ⟨⟨h1,h2⟩,⟨h3,h4⟩⟩ <;>
     constructor <;> constructor <;> linarith
 
-/-- The transported law is normalized ordinary spacetime Lebesgue volume on the diamond.
-The linear Jacobian theorem supplies the scaling, and total probability fixes its value. -/
 theorem diamondLaw_uniform :
     diamondLaw = (volume diamond)⁻¹ • (volume : Measure Event).restrict diamond := by
   let k : ℝ≥0∞ := ENNReal.ofReal |(LinearMap.det nullEquiv.toLinearMap)⁻¹|
@@ -155,7 +136,6 @@ theorem diamondLaw_uniform :
   exact law.trans (congrArg (fun c : ℝ≥0∞ => c • (volume : Measure Event).restrict diamond)
     (ENNReal.eq_inv_of_mul_eq_one_left hk))
 
-/-- The diagonal has zero probability for two independently sampled coordinates. -/
 theorem coordinate_diagonal_null :
     (volume : Measure (I × I)) {p | p.1 = p.2} = 0 := by
   change ((volume : Measure I).prod volume) {p | p.1 = p.2} = 0
@@ -166,7 +146,6 @@ theorem coordinate_diagonal_null :
     ext y; simp [eq_comm]
   simp [he]
 
-/-- Strict order has probability one half, earned from exchange symmetry and no atoms. -/
 theorem coordinate_less_half :
     (volume : Measure (I × I)) {p | p.1 < p.2} = 1/2 := by
   let L : Set (I × I) := {p | p.1 < p.2}
@@ -192,11 +171,9 @@ theorem coordinate_less_half :
   apply (ENNReal.toReal_eq_toReal_iff' (measure_ne_top _ _) (by norm_num)).mp
   simpa only [ENNReal.toReal_div, ENNReal.toReal_one, ENNReal.toReal_ofNat] using hr
 
-/-- Regroup four independent coordinates by null direction instead of sampled point. -/
 def shuffle (p : NullPoint × NullPoint) : NullPoint × NullPoint :=
   ((p.1.1,p.2.1),(p.1.2,p.2.2))
 
-/-- Regrouping is a composition of actual product associativity and exchange maps. -/
 theorem shuffle_preserving : MeasurePreserving shuffle volume volume := by
   have hi : MeasurePreserving (id : I → I) volume volume := MeasurePreserving.id volume
   have ha : MeasurePreserving
@@ -211,7 +188,6 @@ theorem shuffle_preserving : MeasurePreserving shuffle volume volume := by
     ((hi.prod ha).comp ((hi.prod (hs.prod hi)).comp
       ((hi.prod (ha.symm MeasurableEquiv.prodAssoc)).comp hb)))
 
-/-- The chronological forward event for two independently sampled actual points. -/
 def forward : Set (NullPoint × NullPoint) :=
   {p | Chronological (event p.1) (event p.2)}
 
@@ -220,7 +196,6 @@ theorem forward_measurable : MeasurableSet forward := by
   exact (measurableSet_lt (by fun_prop) (by fun_prop)).inter
     (measurableSet_lt (by fun_prop) (by fun_prop))
 
-/-- Each null direction contributes one half, and their actual product gives one quarter. -/
 theorem forward_probability : (volume : Measure (NullPoint × NullPoint)) forward = 1/4 := by
   let L : Set NullPoint := {p | p.1 < p.2}
   have hL : MeasurableSet L := measurableSet_lt measurable_fst measurable_snd
@@ -232,7 +207,6 @@ theorem forward_probability : (volume : Measure (NullPoint × NullPoint)) forwar
   apply (ENNReal.toReal_eq_toReal_iff' (by finiteness) (by finiteness)).mp
   norm_num
 
-/-- Either strict time orientation; the two events are disjoint. -/
 def timelike : Set (NullPoint × NullPoint) := forward ∪ Prod.swap ⁻¹' forward
 
 theorem forward_reverse_disjoint : Disjoint forward (Prod.swap ⁻¹' forward) := by
@@ -252,7 +226,6 @@ theorem timelike_probability : (volume : Measure (NullPoint × NullPoint)) timel
   rw [ENNReal.toReal_add (by finiteness) (by finiteness)]
   norm_num
 
-/-- Coincidence of either null coordinate includes all lightlike/equal boundary pairs. -/
 def nullBoundary : Set (NullPoint × NullPoint) :=
   {p | p.1.1 = p.2.1 ∨ p.1.2 = p.2.2}
 
@@ -272,7 +245,6 @@ theorem nullBoundary_probability :
     ext p; simp [nullBoundary,shuffle,D]
   rw [he]; exact measure_union_null h1 h2
 
-/-- Causal comparability, with the full null boundary included. -/
 def comparable : Set (NullPoint × NullPoint) :=
   {p | Precedes (event p.1) (event p.2) ∨ Precedes (event p.2) (event p.1)}
 
@@ -288,12 +260,10 @@ theorem comparable_ae_timelike : comparable =ᵐ[volume] timelike := by
   simp only [event_precedes_iff,event_chronological_iff,le_iff_lt_or_eq,
     hne.1,hne.2,hne.1.symm,hne.2.symm,or_false]
 
-/-- Exactly half of independent sampled pairs are comparable under this explicit law. -/
 theorem comparable_probability :
     (volume : Measure (NullPoint × NullPoint)) comparable = 1/2 := by
   rw [measure_congr comparable_ae_timelike, timelike_probability]
 
-/-- The probability is also stated for the actual pushed-forward spacetime law. -/
 theorem diamondLaw_comparable :
     (diamondLaw.prod diamondLaw) {p | Precedes p.1 p.2 ∨ Precedes p.2 p.1} = 1/2 := by
   rw [diamondLaw,Measure.map_prod_map _ _ measurable_event measurable_event]
@@ -303,7 +273,6 @@ theorem diamondLaw_comparable :
       {p : Event × Event | |p.1.2-p.2.2| ≤ p.1.1-p.2.1})
     apply MeasurableSet.union <;> exact measurableSet_le (by fun_prop) (by fun_prop)
 
-/-- A fixed sample size, with independently sampled null-coordinate pairs. -/
 abbrev Sample (n : ℕ) := Fin n → NullPoint
 
 def sampleLaw (n : ℕ) : Measure (Sample n) := Measure.pi (fun _ => volume)
@@ -311,7 +280,6 @@ def sampleLaw (n : ℕ) : Measure (Sample n) := Measure.pi (fun _ => volume)
 instance (n : ℕ) : IsProbabilityMeasure (sampleLaw n) := by
   unfold sampleLaw; infer_instance
 
-/-- The actual two-coordinate marginal for distinct sampled events is a product law. -/
 theorem sample_pair_preserving {n : ℕ} (i j : Fin n) (hij : i ≠ j) :
     MeasurePreserving (fun ω : Sample n => (ω i,ω j)) (sampleLaw n) volume := by
   have hi := ProbabilityTheory.iIndepFun_pi
@@ -328,7 +296,6 @@ theorem sample_pair_preserving {n : ℕ} (i j : Fin n) (hij : i ≠ j) :
     (measurePreserving_eval (fun _ : Fin n =>
     (volume : Measure NullPoint)) j).map_eq] using! hp
 
-/-- Indicator of an actual chronological relation, prior to any expectation. -/
 def pairIndicator {n : ℕ} (i j : Fin n) (ω : Sample n) : ℝ :=
   ((fun ω : Sample n => (ω i,ω j)) ⁻¹' forward).indicator (fun _ => 1) ω
 
@@ -347,7 +314,6 @@ theorem pairIndicator_expectation {n : ℕ} (i j : Fin n) (hij : i ≠ j) :
     norm_num
   · exact (by fun_prop : Measurable (fun ω : Sample n => (ω i,ω j))) forward_measurable
 
-/-- Each chronological unordered pair is counted once, in its unique time orientation. -/
 def relatedPairs {n : ℕ} (ω : Sample n) : ℝ :=
   ∑ ij ∈ (Finset.univ : Finset (Fin n)).offDiag, pairIndicator ij.1 ij.2 ω
 
@@ -356,13 +322,11 @@ theorem relatedPairs_integrable (n : ℕ) : Integrable relatedPairs (sampleLaw n
   intro ij _
   exact pairIndicator_integrable ij.1 ij.2
 
-/-- The natural-number count, using classical decidability only for the finite filter. -/
 def relatedPairsNat {n : ℕ} (ω : Sample n) : ℕ := by
   classical
   exact ((Finset.univ : Finset (Fin n)).offDiag.filter
     (fun ij : Fin n × Fin n => (ω ij.1,ω ij.2) ∈ forward)).card
 
-/-- This observable is an actual finite cardinality, not a supplied rational estimator. -/
 theorem relatedPairs_eq_card {n : ℕ} (ω : Sample n) :
     relatedPairs ω = (relatedPairsNat ω : ℝ) := by
   classical
@@ -371,7 +335,6 @@ theorem relatedPairs_eq_card {n : ℕ} (ω : Sample n) :
   rw [← Finset.sum_filter]
   simp
 
-/-- The finite-sample expected count, including the empty and one-point boundaries. -/
 theorem expected_relatedPairs (n : ℕ) :
     (∫ ω : Sample n, relatedPairs ω ∂sampleLaw n) = (n : ℝ)*((n : ℝ)-1)/4 := by
   unfold relatedPairs
@@ -386,7 +349,6 @@ theorem expected_relatedPairs (n : ℕ) :
   rw [Nat.cast_sub hn,Nat.cast_mul]
   ring
 
-/-- Fixed-size ordering fraction: two times the chronological-pair count over n(n-1). -/
 def orderingFraction {n : ℕ} (ω : Sample n) : ℝ :=
   (2 / ((n : ℝ)*((n : ℝ)-1))) * relatedPairs ω
 
@@ -400,7 +362,6 @@ theorem expected_orderingFraction {n : ℕ} (hn : 2 ≤ n) :
   field_simp [hn0,hn1]
   ring
 
-/-- Every distinct finite-sample pair avoids both null directions almost surely. -/
 theorem sample_no_null_ae (n : ℕ) :
     ∀ᵐ ω : Sample n ∂sampleLaw n, ∀ i j, i ≠ j → (ω i,ω j) ∉ nullBoundary := by
   simp only [ae_all_iff]
@@ -416,7 +377,6 @@ theorem sample_no_null_ae (n : ℕ) :
     intro _
     exact ha
 
-/-- The actual spacetime sample is injective almost surely, derived from the continuous law. -/
 theorem sample_events_injective_ae (n : ℕ) :
     ∀ᵐ ω : Sample n ∂sampleLaw n, Function.Injective (event ∘ ω) := by
   filter_upwards [sample_no_null_ae n] with ω hω
@@ -425,7 +385,6 @@ theorem sample_events_injective_ae (n : ℕ) :
   have hp := event_injective he
   exact hω i j hij (Or.inl (congrArg Prod.fst hp))
 
-/-- The other half of the pair law is genuinely spacelike. -/
 theorem incomparable_probability :
     (volume : Measure (NullPoint × NullPoint)) comparableᶜ = 1/2 := by
   have hm : MeasurableSet comparable := by
@@ -438,7 +397,6 @@ theorem incomparable_probability :
   rw [measure_compl hm (measure_ne_top _ _),measure_univ,comparable_probability]
   norm_num
 
-/-- Empty and singleton samples have no off-diagonal pair. -/
 theorem relatedPairs_small {n : ℕ} (hn : n ≤ 1) (ω : Sample n) : relatedPairs ω = 0 := by
   unfold relatedPairs
   apply Finset.sum_eq_zero
@@ -450,7 +408,6 @@ theorem relatedPairs_small {n : ℕ} (hn : n ≤ 1) (ω : Sample n) : relatedPai
 theorem orderingFraction_small {n : ℕ} (hn : n ≤ 1) (ω : Sample n) :
     orderingFraction ω = 0 := by rw [orderingFraction,relatedPairs_small hn,mul_zero]
 
-/-- The fixed n-squared normalization retains its finite-sample bias. -/
 theorem expected_nSquared_normalization (n : ℕ) :
     (∫ ω : Sample n, relatedPairs ω / (n : ℝ)^2 ∂sampleLaw n) =
       ((n : ℝ)*((n : ℝ)-1)/4) / (n : ℝ)^2 := by
@@ -473,7 +430,6 @@ theorem spacelikeSample_count : relatedPairs spacelikeSample = 0 := by
   norm_num [relatedPairs,pairIndicator,Set.indicator,offDiag_two,
     forward,event_chronological_iff,spacelikeSample,low,high]
 
-/-- An observed two-point fraction can be one, despite its ensemble mean being one half. -/
 theorem sample_fraction_is_not_fixed :
     orderingFraction timelikeSample = 1 ∧ orderingFraction spacelikeSample = 0 := by
   constructor <;> norm_num [orderingFraction,timelikeSample_count,spacelikeSample_count]
@@ -483,13 +439,11 @@ example : (∫ ω : Sample 2, relatedPairs ω ∂sampleLaw 2) = 1/2 := by
 example : (∫ ω : Sample 2, relatedPairs ω / (2:ℝ)^2 ∂sampleLaw 2) = 1/8 := by
   convert expected_nSquared_normalization 2 using 1; norm_num
 
-/-- Actual directed causal count, including null-related points. -/
 def causalPairs {n : ℕ} (ω : Sample n) : ℝ := by
   classical
   exact ∑ ij ∈ (Finset.univ : Finset (Fin n)).offDiag,
     if Precedes (event (ω ij.1)) (event (ω ij.2)) then 1 else 0
 
-/-- Chronological and causal counts agree almost surely, not for all possible samples. -/
 theorem relatedPairs_eq_causal_ae (n : ℕ) :
     relatedPairs =ᵐ[sampleLaw n] causalPairs := by
   classical
@@ -513,7 +467,6 @@ theorem expected_causalPairs (n : ℕ) :
     (∫ ω : Sample n, causalPairs ω ∂sampleLaw n) = (n : ℝ)*((n : ℝ)-1)/4 := by
   rw [← integral_congr_ae (relatedPairs_eq_causal_ae n),expected_relatedPairs]
 
-/-- No two-point realized fraction equals its mean one half. -/
 theorem two_point_fraction_ne_half (ω : Sample 2) : orderingFraction ω ≠ 1/2 := by
   have he : orderingFraction ω = (relatedPairsNat ω : ℝ) := by
     norm_num [orderingFraction,relatedPairs_eq_card]
@@ -590,15 +543,4 @@ assert_pure_kernel relatedPairs_eq_causal_ae
 assert_pure_kernel causalPairs_integrable
 assert_pure_kernel expected_causalPairs
 assert_pure_kernel two_point_fraction_ne_half
-#print axioms diamondLaw_uniform
-#print axioms coordinate_less_half
-#print axioms forward_probability
-#print axioms comparable_probability
-#print axioms diamondLaw_comparable
-#print axioms expected_relatedPairs
-#print axioms expected_orderingFraction
-#print axioms sample_events_injective_ae
-#print axioms expected_causalPairs
-#print axioms sample_fraction_is_not_fixed
-#print axioms two_point_fraction_ne_half
 end PhysProof.MyrheimMeyerTwoDimensional

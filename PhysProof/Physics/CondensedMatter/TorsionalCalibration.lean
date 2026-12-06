@@ -1,39 +1,7 @@
-/- @dashboard
-id: torsional_calibration
-label: Torsional calibration error propagation
-domain: condensed_matter
-phase: 10
-difficulty: medium
-blocks: casimir_calibration_bridge
-blockedBy: torsional_resonance
-desc: Bounds gradient error from four calibrated inputs and a positive lever floor.
-relevance: A resonance determines a gradient only with calibrated inertia, stiffness and geometry.
-ref: Decca et al. (2003), equation 2 and calibration paragraph
-url: https://arxiv.org/html/quant-ph/0306136v2
--/
-
-/- PLAIN
-A clock reading does not determine the strength of a spring unless the moving
-mass and geometry are known. We track how four bounded calibration errors
-change a torsional force-gradient estimate. A small lever arm amplifies errors.
-confidence: 95
-breaks: Tolerances exclude damping, nonlinear motion, material response and statistical coverage.
--/
-
 import PhysProof.Physics.CondensedMatter.TorsionalResonance
 
-/-!
-This is deterministic propagation through the inverse of the predecessor's
-undamped tangent oscillator, not a probabilistic uncertainty prescription.
-Decca et al., quant-ph/0306136v2 Eq.2 and its following paragraph calibrate
-constants electrostatically and use a first-order, high-Q, small-amplitude
-readout. Their fitted combinations and experimental errors do not supply the
-four independent error bounds assumed here. No independence of random errors
-is needed or claimed; joint deterministic bounds suffice. Angular frequency
-is used throughout, so a frequency in Hz must first be multiplied by 2π.
--/
+/-! Torsional calibration error propagation — This is deterministic propagation through the inverse of the predecessor's undamped tangent oscillator. -/
 
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.TorsionalCalibration
 open TorsionalResonance
@@ -71,17 +39,12 @@ def errorBound (c : Readout) (e : Tolerance) (m : ℝ) : ℝ :=
   numeratorError c e/m^2+
     |numerator c| * e.lever*(2*|c.lever|+e.lever)/m^4
 
-#check Readout
-#check Within
-#check errorBound
-
 lemma abs_perturbed (x y δ : ℝ) (h : |y - x| ≤ δ) : |y| ≤ |x|+δ := by
   calc
     |y| = |x+(y-x)| := by ring_nf
     _ ≤ |x|+|y - x| := abs_add_le _ _
     _ ≤ |x|+δ := by linarith
 
-/-- Finite error, including its quadratic term, not a first-order derivative estimate. -/
 theorem square_error (x y δ : ℝ) (hδ : 0 ≤ δ) (h : |y - x| ≤ δ) :
     |y^2-x^2| ≤ δ*(2*|x|+δ) := by
   have hs : |y+x| ≤ 2*|x|+δ := by
@@ -124,7 +87,6 @@ lemma lever_floor (c a : Readout) (e : Tolerance) (h : Within c a e) :
   have hh := (abs_le.mp h.2.2.1).1
   constructor <;> linarith [e.lever_nonneg]
 
-/-- Exact decomposition separating numerator uncertainty from lever denominator uncertainty. -/
 theorem gradient_difference (c a : Readout) (hc : c.lever ≠ 0) (ha : a.lever ≠ 0) :
     gradient a-gradient c = (numerator a-numerator c)/a.lever^2+
       numerator c*(c.lever^2-a.lever^2)/(a.lever^2*c.lever^2) := by
@@ -132,7 +94,6 @@ theorem gradient_difference (c a : Readout) (hc : c.lever ≠ 0) (ha : a.lever �
   field_simp
   ring
 
-/-- All four errors propagate, without independent/Gaussian noise assumptions. -/
 theorem calibration_error (c a : Readout) (e : Tolerance) (m : ℝ)
     (h : Within c a e) (hm : 0 < m) (hc : m ≤ c.lever) (ha : m ≤ a.lever) :
     |gradient a-gradient c| ≤ errorBound c e m := by
@@ -167,20 +128,17 @@ theorem calibration_error (c a : Readout) (e : Tolerance) (m : ℝ)
       · exact div_le_div_of_nonneg_left (by positivity) (by positivity) hprod
     _ = errorBound c e m := by unfold errorBound; ring
 
-/-- A positive floor follows from nominal calibration and its lever tolerance. -/
 theorem calibration_error_certified (c a : Readout) (e : Tolerance)
     (h : Within c a e) (hb : e.lever < c.lever) :
     |gradient a-gradient c| ≤ errorBound c e (c.lever-e.lever) :=
   calibration_error c a e _ h (sub_pos.mpr hb) (lever_floor c a e h).1
     (lever_floor c a e h).2
 
-/-- A zero lever carries no gradient information, even with a nonzero actual gradient. -/
 theorem zero_lever_control :
     frequency 1 (stiffness 4 0 3) = frequency 1 (stiffness 4 0 7) ∧
     inferredGradient 1 4 0 2 = 0 ∧ (3 : ℝ) ≠ 7 := by
   norm_num [stiffness, inferredGradient]
 
-/-- Arbitrarily small levers can amplify a stiffness error of size b to size 1/b. -/
 theorem small_lever_amplification (b : ℝ) (hb : 0 < b) :
     |(2+b)-(2 : ℝ)| = b ∧
     |inferredGradient 1 (2+b) b 1-inferredGradient 1 2 b 1| = 1/b := by
@@ -195,7 +153,6 @@ theorem small_lever_amplification (b : ℝ) (hb : 0 < b) :
 example : |inferredGradient 1 (2+1/100) (1/100) 1-
     inferredGradient 1 2 (1/100) 1| = (100 : ℝ) := by norm_num [inferredGradient]
 
-#check calibration_error_certified
 assert_pure_kernel square_error
 assert_pure_kernel numerator_error
 assert_pure_kernel gradient_difference

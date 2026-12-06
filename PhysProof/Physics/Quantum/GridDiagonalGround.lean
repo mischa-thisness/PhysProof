@@ -1,21 +1,8 @@
 import PhysProof.Physics.Quantum.GridProductGround
 import PhysProof.Physics.Quantum.GridBellControl
 
-/-!
-# Unique grounds of computationally diagonal grid operators
+/-! Unique grounds of computationally diagonal grid operators — A normalized unique ground of an actual configuration-diagonal matrix is a single computational product vector up. -/
 
-A normalized unique ground of an actual configuration-diagonal matrix is a
-single computational product vector up to global phase. Consequently every
-regional entropy is zero. The argument uses no gap, locality, Hermiticity or
-dimension premise beyond the existing unique-ground predicate. Complex
-diagonal entries are allowed; real diagonal Hamiltonians are included.
-
-Diagonality here is in the grid's computational tensor-product coordinates,
-not in an arbitrary spectral basis. Degenerate diagonal grounds can be
-entangled, as the actual zero-operator Bell control demonstrates. This
-restricted class does not resolve the general two-dimensional area-law target.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators ComplexOrder
 namespace PhysProof.GridQuantumState
@@ -57,7 +44,6 @@ private theorem entropy_unit_smul (z : ℂ) (hz : ‖z‖ = 1)
   apply MState.ext_m
   exact reducedDensity_unit_smul z hz ψ A
 
-/-- A unique normalized ground of a computationally diagonal operator is a basis ray. -/
 theorem diagonal_uniqueGround_eq_phase_productGround
     (d : Configuration L q → ℂ) {Ω : State L q} {E₀ : ℝ}
     (hground : UniqueGround (Matrix.diagonal d) Ω E₀) :
@@ -78,7 +64,6 @@ theorem diagonal_uniqueGround_eq_phase_productGround
   have hi := congrArg (fun ψ : State L q => phase (-θ) • ψ) hθ
   simpa only [smul_smul, phase_inverse, one_smul] using hi.symm
 
-/-- Every actual regional entropy of such a unique ground vanishes. -/
 theorem diagonal_uniqueGround_entropy_zero
     (d : Configuration L q → ℂ) {Ω : State L q} {E₀ : ℝ}
     (hground : UniqueGround (Matrix.diagonal d) Ω E₀) (A : Finset (Vertex L)) :
@@ -87,7 +72,6 @@ theorem diagonal_uniqueGround_entropy_zero
   rw [entropy_unit_smul _ (by exact Complex.norm_exp_ofReal_mul_I θ)
     _ (productGround_norm c), vonNeumannEntropy_productGround]
 
--- The existing constructed product Hamiltonian genuinely inhabits the hypotheses.
 example (c : Configuration L q) :
     UniqueGround (productHamiltonian c) (productGround c) 0 ∧
       FullSystemGap (productHamiltonian c) (productGround c) 0 1 ∧
@@ -98,7 +82,6 @@ example (c : Configuration L q) :
   rw [productHamiltonian_diagonal] at hg
   exact diagonal_uniqueGround_entropy_zero _ hg A
 
--- Diagonality plus a normalized minimum-energy eigenvector is insufficient without uniqueness.
 example : ‖bellGridState‖ = 1 ∧
     asMap (0 : Operator 2 2) bellGridState = 0 ∧
     (∀ ψ : State 2 2, 0 ≤ (inner ℂ ψ (asMap (0 : Operator 2 2) ψ)).re) ∧
@@ -112,7 +95,6 @@ example : ‖bellGridState‖ = 1 ∧
   rw [bellGridState_entropy] at hz
   exact (ne_of_gt (Real.log_pos (by norm_num : (1 : ℝ) < 2))) hz
 
--- A genuinely nonreal global phase preserves the actual reduced matrix.
 example (c : Configuration L q) (A : Finset (Vertex L)) :
     ‖Complex.I • productGround c‖ = 1 ∧
       reducedDensity (Complex.I • productGround c) A = reducedDensity (productGround c) A ∧
@@ -120,7 +102,6 @@ example (c : Configuration L q) (A : Finset (Vertex L)) :
   refine ⟨by simp [norm_smul], reducedDensity_unit_smul _ (by simp) _ _, ?_⟩
   rw [entropy_unit_smul _ (by simp) _ (productGround_norm c), vonNeumannEntropy_productGround]
 
--- The empty grid has one configuration even when the local alphabet is empty.
 example : ∃ c : Configuration 0 0,
     UniqueGround (productHamiltonian c) (productGround c) 0 ∧
       ∀ A : Finset (Vertex 0), vonNeumannEntropy (productGround c) A = 0 := by
@@ -131,10 +112,6 @@ example : ∃ c : Configuration 0 0,
   rw [productHamiltonian_diagonal] at hg
   exact diagonal_uniqueGround_entropy_zero _ hg A
 
-#check diagonal_uniqueGround_eq_phase_productGround
-#check diagonal_uniqueGround_entropy_zero
 assert_pure_kernel diagonal_uniqueGround_eq_phase_productGround
 assert_pure_kernel diagonal_uniqueGround_entropy_zero
-#print axioms diagonal_uniqueGround_eq_phase_productGround
-#print axioms diagonal_uniqueGround_entropy_zero
 end PhysProof.GridQuantumState

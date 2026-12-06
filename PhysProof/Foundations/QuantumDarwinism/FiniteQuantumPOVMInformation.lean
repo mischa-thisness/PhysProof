@@ -1,40 +1,7 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastPointerAlgebra
 
-/- @dashboard
-id: finite_quantum_povm_information
-label: Actual finite POVM information
-phase: 6
-difficulty: hard
-blocks:
-blockedBy: spectrum_broadcast_pointer_algebra
-desc: Actual finite measurements obey the Holevo bound and an active-support saturation criterion.
-relevance: Connects general finite POVM readout to the earned fixed-pointer cq SBS criterion.
-integrity: 100
-findings: 0
-contagion: 0
----
-An explicit isometric dilation, purification entropy identity and proved strong
-subadditivity earn the actual Born-information bound without generic DPI.
-Singular states, inactive labels and nonprojective measurements are included.
-Original opaque Quantum Darwinism interfaces and axioms remain unchanged.
--/
+/-! Actual information from finite POVMs — An explicit square-root dilation and strong subadditivity earn the ensemble measurement bound. -/
 
-/-!
-# Actual information from finite POVMs
-
-An explicit square-root dilation and proved strong subadditivity earn the
-ensemble measurement bound. Rectangular entropy invariance is established
-through a purification with an unchanged opposite marginal. Entropies use natural
-logarithms. Full prior-information saturation is an existence criterion for a
-suitable finite POVM, not a claim about every measurement. This is a finite
-ensemble theorem, not a general CPTP data-processing or optimizer theorem.
--/
-
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder Kronecker
 
@@ -49,7 +16,6 @@ variable {ι d e X : Type*} [Fintype ι] [DecidableEq ι]
   [Fintype d] [DecidableEq d] [Fintype e] [DecidableEq e]
   [Fintype X] [DecidableEq X]
 
-/-- An actual density matrix embedded by an earned rectangular isometry. -/
 def embedState (V : Matrix e d ℂ) (hV : V.conjTranspose * V = 1)
     (ρ : MState d) : MState e where
   M := ρ.M.conj V
@@ -63,11 +29,8 @@ theorem embedState_matrix (V : Matrix e d ℂ) (hV : V.conjTranspose * V = 1)
     (ρ : MState d) : (embedState V hV ρ).m = V * ρ.m * V.conjTranspose := rfl
 
 omit [DecidableEq d] [DecidableEq e] in
-/-- Regard the amplitudes of an actual bipartite ket as a rectangular matrix. -/
 def ketMatrix (ψ : Ket (d × e)) : Matrix d e ℂ := fun i j => ψ.vec (i,j)
 
-/-- Definitional matrix identity: `ketMatrix` only rearranges the ket amplitudes.
-The entropy argument below additionally earns normalization and both lifted marginals. -/
 theorem pure_traceRight_matrix (ψ : Ket (d × e)) :
     (MState.pure ψ).traceRight.m = ketMatrix ψ * (ketMatrix ψ).conjTranspose := rfl
 
@@ -81,7 +44,6 @@ theorem pure_traceLeft_matrix (ψ : Ket (d × e)) :
   exact mul_comm _ _
 
 omit [DecidableEq e] in
-/-- Lift only the physical half of the actual spectral purification. -/
 def embeddedPurification (V : Matrix e d ℂ) (hV : V.conjTranspose * V = 1)
     (ρ : MState d) : Ket (e × d) where
   vec z := ∑ a, V z.1 a * ρ.purify (a,z.2)
@@ -104,7 +66,6 @@ theorem embeddedPurification_matrix (V : Matrix e d ℂ)
     (hV : V.conjTranspose * V = 1) (ρ : MState d) :
     ketMatrix (embeddedPurification V hV ρ) = V * ketMatrix ρ.purify := rfl
 
-/-- The physical marginal is exactly the embedded density matrix. -/
 theorem embeddedPurification_physical (V : Matrix e d ℂ)
     (hV : V.conjTranspose * V = 1) (ρ : MState d) :
     (MState.pure (embeddedPurification V hV ρ)).traceRight = embedState V hV ρ := by
@@ -118,7 +79,6 @@ theorem embeddedPurification_physical (V : Matrix e d ℂ)
         V.conjTranspose := by simp only [Matrix.mul_assoc]
     _ = _ := by rw [hp]
 
-/-- Isometry leaves the opposite marginal exactly unchanged, including its zero eigenvalues. -/
 theorem embeddedPurification_opposite (V : Matrix e d ℂ)
     (hV : V.conjTranspose * V = 1) (ρ : MState d) :
     (MState.pure (embeddedPurification V hV ρ)).traceLeft =
@@ -132,13 +92,11 @@ theorem embeddedPurification_opposite (V : Matrix e d ℂ)
         ketMatrix ρ.purify := by simp only [Matrix.mul_assoc]
     _ = _ := by rw [hV,Matrix.mul_one]
 
-/-- Rectangular isometry preserves entropy by the two actual purification marginals. -/
 theorem embedState_entropy (V : Matrix e d ℂ) (hV : V.conjTranspose * V = 1)
     (ρ : MState d) : Sᵥₙ (embedState V hV ρ) = Sᵥₙ ρ := by
   rw [← embeddedPurification_physical V hV ρ,← Sᵥₙ_of_partial_eq,
     embeddedPurification_opposite,Sᵥₙ_of_partial_eq,MState.purify_spec]
 
-/-- The embedding acts linearly on the actual weighted mean. -/
 theorem ensembleMean_embed (p : ProbDistribution ι) (ρ : ι → MState d)
     (V : Matrix e d ℂ) (hV : V.conjTranspose * V = 1) :
     ensembleMean p (fun i => embedState V hV (ρ i)) = embedState V hV (ensembleMean p ρ) := by
@@ -157,13 +115,11 @@ theorem ensembleMean_embed (p : ProbDistribution ι) (ρ : ι → MState d)
   intro i _
   ring
 
-/-- Actual Holevo information is unchanged by the proved isometric ensemble embedding. -/
 theorem holevoInformation_embed (p : ProbDistribution ι) (ρ : ι → MState d)
     (V : Matrix e d ℂ) (hV : V.conjTranspose * V = 1) :
     holevoInformation p (fun i => embedState V hV (ρ i)) = holevoInformation p ρ := by
   simp only [holevoInformation,ensembleMean_embed,embedState_entropy]
 
-/-- The actual square root of a POVM effect. -/
 def effectRoot (Λ : POVM X d) (x : X) : Matrix d d ℂ :=
   (Λ.mats x ^ (1/2 : ℝ)).mat
 
@@ -178,7 +134,6 @@ theorem effectRoot_square (Λ : POVM X d) (x : X) :
   rw [effectRoot_selfadjoint]
   exact HermitianMat.pow_half_mul (Λ.nonneg x)
 
-/-- Keep one outcome and copy it into the discarded register to remove outcome coherence. -/
 def povmDilation (Λ : POVM X d) : Matrix (X × (d × X)) d ℂ :=
   fun z a => if z.2.2 = z.1 then effectRoot Λ z.1 z.2.1 a else 0
 
@@ -194,7 +149,6 @@ theorem povmDilation_isometry (Λ : POVM X d) :
   rw [← HermitianMat.mat_finset_sum,Λ.normalized]
   rfl
 
-/-- The real probability of a label and actual POVM outcome, with zero priors permitted. -/
 def bornJoint (p : ProbDistribution ι) (ρ : ι → MState d) (Λ : POVM X d) :
     ProbDistribution (ι × X) :=
   .mk' (fun z => (p z.1 : ℝ) * (Λ.measure (ρ z.1) z.2 : ℝ))
@@ -209,7 +163,6 @@ theorem bornJoint_apply (p : ProbDistribution ι) (ρ : ι → MState d) (Λ : P
     (i : ι) (x : X) : (bornJoint p ρ Λ (i,x) : ℝ) =
       (p i : ℝ) * (Λ.measure (ρ i) x : ℝ) := rfl
 
-/-- The actual outcome state of the ensemble, retaining the initial classical label. -/
 def readoutState (p : ProbDistribution ι) (ρ : ι → MState d) (Λ : POVM X d) :
     MState (ι × X) := cqState p (fun i => MState.ofClassical (Λ.measure (ρ i)))
 
@@ -230,11 +183,9 @@ theorem readoutState_classical (p : ProbDistribution ι) (ρ : ι → MState d)
     · simp [hxy]
   · simp [hij]
 
-/-- Information actually present in the Born joint law; natural logarithms. -/
 def measuredInformation (p : ProbDistribution ι) (ρ : ι → MState d) (Λ : POVM X d) : ℝ :=
   qMutualInfo (readoutState p ρ Λ)
 
-/-- The actual isometric quantum extension of a finite POVM. -/
 def povmEmbedded (Λ : POVM X d) (ρ : MState d) : MState (X × (d × X)) :=
   embedState (povmDilation Λ) (povmDilation_isometry Λ) ρ
 
@@ -256,7 +207,6 @@ theorem effectRoot_born_trace (Λ : POVM X d) (ρ : MState d) (x : X) :
   rw [Matrix.trace_mul_cycle,effectRoot_square]
   exact (HermitianMat.inner_eq_trace_rc (Λ.mats x) ρ.M).symm
 
-/-- Discarding the quantum remnant and copied outcome gives the actual diagonal Born state. -/
 theorem povmEmbedded_retained (Λ : POVM X d) (ρ : MState d) :
     (povmEmbedded Λ ρ).traceRight = MState.ofClassical (Λ.measure ρ) := by
   apply MState.ext_m
@@ -272,7 +222,6 @@ theorem povmEmbedded_retained (Λ : POVM X d) (ρ : MState d) :
   · have hz (z : X) : ¬ (z=x ∧ z=y) := by rintro ⟨rfl,rfl⟩; exact hxy rfl
     simp [hxy,hz]
 
-/-- The finite POVM Holevo bound, earned from an explicit dilation and proved SSA. -/
 theorem measuredInformation_le_holevo (p : ProbDistribution ι) (ρ : ι → MState d)
     (Λ : POVM X d) : measuredInformation p ρ Λ ≤ holevoInformation p ρ := by
   have h := qMutualInfo_strong_subadditivity (cqState p (fun i => povmEmbedded Λ (ρ i)))
@@ -327,7 +276,6 @@ theorem bornJoint_second_marginal (p : ProbDistribution ι) (ρ : ι → MState 
   rw [measure_mean_apply]
   simp [SpectrumBroadcastIndependenceBoundary.push_apply,Fintype.sum_prod_type,bornJoint_apply]
 
-/-- The quantum readout information is exactly the Shannon information of the Born joint law. -/
 theorem measuredInformation_shannon (p : ProbDistribution ι) (ρ : ι → MState d)
     (Λ : POVM X d) : measuredInformation p ρ Λ =
       Hₛ p + Hₛ (Λ.measure (ensembleMean p ρ)) - Hₛ (bornJoint p ρ Λ) := by
@@ -338,7 +286,6 @@ theorem measuredInformation_shannon (p : ProbDistribution ι) (ρ : ι → MStat
   simp only [Sᵥₙ_ofClassical]
   ring
 
-/-- Full-prior information from any specified finite POVM forces active support orthogonality. -/
 theorem measuredInformation_saturation_orthogonal (p : ProbDistribution ι)
     (ρ : ι → MState d) (Λ : POVM X d) (h : measuredInformation p ρ Λ = Hₛ p) :
     ∀ i j, i ≠ j → p i ≠ 0 → p j ≠ 0 → (ρ i).m * (ρ j).m = 0 := by
@@ -347,7 +294,6 @@ theorem measuredInformation_saturation_orthogonal (p : ProbDistribution ι)
   have hb := measuredInformation_bounds p ρ Λ
   exact le_antisymm hb.2.2 (h ▸ hb.2.1)
 
-/-- The generic coordinate density, allowing any finite label type. -/
 def coordinateRecord (i : ι) : MState ι :=
   MState.ofClassical (ProbDistribution.constant i)
 
@@ -369,7 +315,6 @@ theorem coordinateRecord_orthogonal (i j : ι) (hij : i ≠ j) :
     · simp [hab]
   · simp [hak]
 
-/-- An actual perfect record POVM has deterministic Born law on every active label. -/
 theorem perfect_readout_state (p : ProbDistribution ι) (ρ : ι → MState d)
     (Λ : POVM ι d) (h : weightedSuccess p ρ Λ = 1) :
     readoutState p ρ Λ = cqState p coordinateRecord := by
@@ -387,7 +332,6 @@ theorem perfect_readout_state (p : ProbDistribution ι) (ρ : ι → MState d)
       rfl
   · simp [hij]
 
-/-- Existence, rather than an arbitrary fixed measurement, is the perfect-information criterion. -/
 theorem exists_saturating_povm_iff (p : ProbDistribution ι) (ρ : ι → MState d) :
     (∃ Λ : POVM ι d, measuredInformation p ρ Λ = Hₛ p) ↔
       ∀ i j, i ≠ j → p i ≠ 0 → p j ≠ 0 → (ρ i).m * (ρ j).m = 0 := by
@@ -408,7 +352,6 @@ private theorem coordinateRecord_apply (i a b : d) :
   rw [coordinateRecord, SpectrumBroadcastIndependenceBoundary.classical_apply]
   split_ifs <;> simp_all [ProbDistribution.constant]
 
-/-- The ordinary coordinate measurement on any finite-dimensional space. -/
 def coordinatePOVM : POVM d d where
   mats i := (coordinateRecord i).M
   nonneg i := (coordinateRecord i).nonneg
@@ -429,7 +372,6 @@ theorem coordinatePOVM_measure (p : ProbDistribution d) :
     SpectrumBroadcastIndependenceBoundary.classical_apply,
     apply_ite,eq_comm]
 
-/-- A one-outcome measurement carries no label information, even for perfect records. -/
 def uninformativePOVM : POVM (Fin 1) d where
   mats _ := 1
   nonneg _ := zero_le_one
@@ -447,7 +389,6 @@ theorem uninformative_information (p : ProbDistribution ι) (ρ : ι → MState 
   simp_rw [he]
   exact identical_records_information _ _
 
-/-- The actual three-label mixed records admit a measurement attaining log three. -/
 theorem three_mixed_measurement_control :
     (∃ Λ : POVM (Fin 3) (Fin 3 × Fin 2),
       measuredInformation ProbDistribution.uniform blockRecord Λ = Real.log 3) ∧
@@ -457,7 +398,6 @@ theorem three_mixed_measurement_control :
     (fun i j hij _ _ => blockRecord_orthogonal i j hij)
   simpa only [Hₛ_uniform,Finset.card_univ,Fintype.card_fin,Nat.cast_ofNat] using h
 
-/-- Orthogonality guarantees existence, but does not make every measurement informative. -/
 theorem uninformative_orthogonal_control :
     measuredInformation (ProbDistribution.uniform : ProbDistribution (Fin 3))
       blockRecord uninformativePOVM = 0 ∧
@@ -466,7 +406,6 @@ theorem uninformative_orthogonal_control :
   simp only [Hₛ_uniform,Finset.card_univ,Fintype.card_fin]
   exact Real.log_pos (by norm_num)
 
-/-- Local POVMs characterize actual cq SBS, with full correlation retained. -/
 theorem quantum_sbs_iff_local_povm
     {a b c : Type*} [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
     [Fintype c] [DecidableEq c] (p : ProbDistribution ι) (τ : ι → MState (a × (b × c))) :
@@ -479,7 +418,6 @@ theorem quantum_sbs_iff_local_povm
   simp only [LocalInformationSaturation,cq_mutualInfo_eq_pointerEntropy_iff,
     exists_saturating_povm_iff]
 
-/-- Randomly choose the Z or X coordinate readout, retaining both setting and outcome. -/
 def halfZX : POVM (Fin 2 × Fin 2) (Fin 2) where
   mats q := (1/2 : ℝ) • (if q.1 = 0 then (coordinateRecord q.2).M
     else ((coordinateRecord q.2).U_conj Qubit.H).M)
@@ -551,7 +489,6 @@ theorem halfZX_born (s a i : Fin 2) :
     norm_num [Matrix.trace,Matrix.mul_apply,Fin.sum_univ_two,Matrix.smul_apply,
       Matrix.add_apply,Matrix.one_apply,Qubit.Z,Qubit.X]
 
-/-- This POVM is neither projective nor pairwise commuting. -/
 theorem halfZX_operator_control :
     (halfZX.mats (0,0)).mat * (halfZX.mats (0,0)).mat ≠ (halfZX.mats (0,0)).mat ∧
     (halfZX.mats (0,0)).mat * (halfZX.mats (1,0)).mat ≠
@@ -573,7 +510,6 @@ theorem halfZX_outcome_apply (a i : Fin 2) :
   simp only [Fin.sum_univ_two,fairWeights_apply,halfZX_born]
   fin_cases a <;> fin_cases i <;> norm_num
 
-/-- Exact natural-log information of the nonprojective four-outcome measurement. -/
 theorem halfZX_information_control :
     measuredInformation fairWeights coordinateRecord halfZX = Real.log 2 / 2 ∧
     holevoInformation fairWeights coordinateRecord = Real.log 2 ∧
@@ -597,7 +533,6 @@ theorem halfZX_information_control :
   norm_num [l4,l8]
   ring
 
-/-- A genuinely overlapping classical record family. -/
 def noisyRecords (i : Fin 2) : MState (Fin 2) :=
   MState.ofClassical (ProbDistribution.coin
     (if i=0 then ⟨3/4,by constructor <;> norm_num⟩ else ⟨1/4,by constructor <;> norm_num⟩))
@@ -615,7 +550,6 @@ theorem noisy_readout_identity :
   unfold readoutState noisyRecords
   simp_rw [coordinatePOVM_measure]
 
-/-- Attaining the Holevo value need not recover the full prior information. -/
 theorem noisy_information_control :
     measuredInformation fairWeights noisyRecords coordinatePOVM =
       holevoInformation fairWeights noisyRecords ∧
@@ -641,7 +575,6 @@ theorem noisy_information_control :
       rw [hz] at hh
       norm_num at hh
 
-/-- The noisy records commute, but still carry positive information. -/
 theorem noisy_positive_commuting_control :
     0 < measuredInformation fairWeights noisyRecords coordinatePOVM ∧
     (noisyRecords 0).m * (noisyRecords 1).m =
@@ -664,7 +597,6 @@ theorem noisy_positive_commuting_control :
     fin_cases a <;> fin_cases b <;>
       norm_num [Matrix.mul_apply,Fin.sum_univ_two]
 
-/-- Every finite POVM has strictly incomplete information on this noncommuting mixed pair. -/
 theorem noncommuting_povm_control (Λ : POVM X (Fin 2)) :
     let r : Prob := ⟨1/2,by constructor <;> norm_num⟩
     let ρ := ![FiniteQuantumRecordDiscrimination.zState r,
@@ -675,7 +607,6 @@ theorem noncommuting_povm_control (Λ : POVM X (Fin 2)) :
   rw [← cq_mutualInfo_eq_holevo]
   exact noncommuting_information_control.2.1
 
-/-- Inactive overlapping states remain unrestricted by perfect information. -/
 theorem inactive_povm_control :
     (∃ Λ : POVM (Fin 3) (Fin 2),
       measuredInformation inactivePrior inactiveRecords Λ = Hₛ inactivePrior) ∧
@@ -684,7 +615,6 @@ theorem inactive_povm_control :
   apply (exists_saturating_povm_iff _ _).mpr
   exact (cq_mutualInfo_eq_pointerEntropy_iff _ _).mp inactive_saturation_control.1
 
-/-- A deterministic prior carries zero information for every actual measurement. -/
 theorem deterministic_prior_control (i : ι) (ρ : ι → MState d) (Λ : POVM X d) :
     measuredInformation (ProbDistribution.constant i) ρ Λ = 0 := by
   have h := measuredInformation_bounds (ProbDistribution.constant i) ρ Λ
@@ -692,7 +622,6 @@ theorem deterministic_prior_control (i : ι) (ρ : ι → MState d) (Λ : POVM X
   exact le_antisymm (hz ▸ h.2.1.trans h.2.2) h.1
 
 open SpectrumBroadcastIndependenceBoundary in
-/-- Even actual perfect local POVMs do not replace full conditional independence. -/
 theorem parity_local_povm_control :
     ((∃ Λ : POVM (Fin 2) (Fin 3),
       measuredInformation fairWeights (fun i => (conditionalState i).traceRight) Λ =
@@ -711,9 +640,6 @@ theorem parity_local_povm_control :
   simpa only [LocalInformationSaturation,cq_mutualInfo_eq_pointerEntropy_iff,
     exists_saturating_povm_iff] using hs
 
-#check embedState_entropy
-#check measuredInformation_le_holevo
-#check quantum_sbs_iff_local_povm
 assert_pure_kernel embedState
 assert_pure_kernel embedState_matrix
 assert_pure_kernel ketMatrix
@@ -776,19 +702,5 @@ assert_pure_kernel noncommuting_povm_control
 assert_pure_kernel inactive_povm_control
 assert_pure_kernel deterministic_prior_control
 assert_pure_kernel parity_local_povm_control
-#print axioms embedState_entropy
-#print axioms povmDilation_isometry
-#print axioms povmEmbedded_retained
-#print axioms measuredInformation_le_holevo
-#print axioms measuredInformation_shannon
-#print axioms exists_saturating_povm_iff
-#print axioms quantum_sbs_iff_local_povm
-#print axioms halfZX_information_control
-#print axioms halfZX_operator_control
-#print axioms noisy_information_control
-#print axioms noncommuting_povm_control
-#print axioms inactive_povm_control
-#print axioms deterministic_prior_control
-#print axioms parity_local_povm_control
 
 end PhysProof.QuantumDarwinism.FiniteQuantumPOVMInformation

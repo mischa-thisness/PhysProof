@@ -1,93 +1,18 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
-
-/- @dashboard
-id: general_c1_assembly
-label: The general C1 identification, proved
-phase: 2
-difficulty: hard
-blockedBy: plaquette_model, bracket_extraction, derivative_extraction
-desc: road-002 U6b-general-c1 — the road's target claim, closed. For EVERY C1 planar connection the holonomy around the boundary of a square of side eps, based at the origin, is 1 - eps^2 * F(0,0) + o(eps^2), with F the full field strength: derivative half and commutator half. The route is the one the road named and every step of it was already landed; this module is the chaining. Five pieces, each driven below eta/5 times eps^2 - the plaquette-vs-model remainder (the three-level prodErr2 budget, shown cubic on [0,1]), the first-order sum (sq_firstOrder_sum then firstOrderTerm_extraction), the four Dyson terms against L^2+U^2 (norm_dysonPair_sub_sq_le twice), the bracket (bracket_extraction), and the six transverse-difference leftovers (sqLR_small, sqUB_small). The collapse identity secondOrder_model_collapses_star is the hinge between the third piece and the fifth.
-relevance: This is the first time the tree states and proves the plaquette-curvature identification for a connection whose field strength genuinely carries its derivative half. The constant case (U6a) closed by an exact exponential identity that has no analogue here. Both non-degeneracy witnesses now ride the general theorem rather than their own proofs: the constant family, and sqrtShear - the counterexample whose eps^(5/2) deviation refuted the road's original cubic rate and which therefore CAN break a false rate.
-diffRationale: Hard. Mechanically it is norm bookkeeping over landed lemmas, but the five error budgets have to be driven simultaneously by one delta, the three-level product budget has to be shown cubic through a monotonicity-then-scaling argument, and one landed hypothesis had to be weakened first - the pairing lemma demanded its coefficient difference globally, and a transverse difference is only small on the window.
-ref: road-2026-08-26-002 U6b-general-c1; PlaquetteModel.lean norm_plaquette_sub_model_le (s899 U6b-vii); SecondOrderTransport.lean secondOrder_model_collapses_star + norm_dysonPair_sub_sq_le (s897/s898); DerivativeExtraction.lean firstOrderTerm_extraction (s888 U4); BracketExtraction.lean bracket_extraction (s898 U6b-vi)
-integrity: 100
-findings: 0
-contagion: 0
-auditDate: 2026-08-31
----
-# The general C1 identification, proved
-
-`Identification.GeneralC1Identification P` says: for every `η > 0` there is a
-`δ > 0` such that on every square of side `ε ≤ δ`, and for every choice of the
-four edge transports,
-
-    ‖plaquette − (1 − ε²•F(0,0))‖ ≤ η·ε²
-
-This module proves it for every `PlanarConnectionC1`.
-
-## The five pieces
-
-Write `L, U, R, B` for the four signed edge integrals and `Q_•` for the four
-Dyson terms. `norm_plaquette_sub_model_le` (U6b-vii) reduces the plaquette to
-
-    1 + (L+U+R+B) + ((ΣQ) + cross(L,U,R,B))
-
-and then nothing about the differential equations is needed again. The rest is
-five bounds, each driven below `η/5·ε²` by one `δ`:
-
-1. **the model remainder** — the three-level `prodErr2` budget, shown `O(ε³)`;
-2. **the first-order sum** — `sq_firstOrder_sum` turns `L+U+R+B` into
-   `firstOrderTerm ε ε`, which `firstOrderTerm_extraction` identifies as
-   `ε²•(∂₂A₁ − ∂₁A₂)(0,0) + o(ε²)`: the derivative half of `F`;
-3. **the Dyson sum** — `norm_dysonPair_sub_sq_le` twice, pairing each edge
-   with the OPPOSITE one, gives `ΣQ ≈ L² + U²`;
-4. **the bracket** — `secondOrder_model_collapses_star` turns `L² + U² + cross`
-   into `⁅R,B⁆` plus leftovers, and `bracket_extraction` identifies `⁅R,B⁆` as
-   `ε²•⁅A₂,A₁⁆(0,0) + o(ε²)`: the commutator half of `F`;
-5. **the leftovers** — six terms, each carrying a transverse difference
-   (`L+R` or `U+B`), each `o(ε)` against an `O(ε)` partner.
-
-The two halves meet exactly: `⁅A₂,A₁⁆ = −(A₁A₂ − A₂A₁)` and
-`(∂₂A₁ − ∂₁A₂) = −(∂₁A₂ − ∂₂A₁)`, so their sum is `−F` and the target is
-`1 − ε²•F`.
-
-## What had to be weakened first
-
-`norm_dysonPair_sub_sq_le` as landed at s898 demanded
-`∀ t, ‖A t − A' t‖ ≤ D` — globally. The `A, A'` a rectangle hands it are the
-same component at two values of the transverse coordinate, and their
-difference is small only ON THE WINDOW: a bounded, jointly continuous field
-need not be uniformly continuous on the line. The three lemmas only ever used
-the bound on `[0,T]`, so the hypothesis was weakened to match; no call site
-outside that chain existed.
--/
-
 import PhysProof.Geometry.FiberBundle.PlaquetteModel
 import PhysProof.Geometry.FiberBundle.DerivativeExtraction
 import PhysProof.Geometry.FiberBundle.CubicRateRefuted
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-set_option autoImplicit false
+/-! The general C1 identification, — road-002 U6b-general-c1 — the road's target claim, closed. -/
 
 namespace PhysProof
 namespace UnitaryBundleLift
 
 open Set Identification SecondOrder
 
-/-! ## §1 — the product budget is cubic
-
-`prodErr2`'s ten terms each carry at least three factors of `ε` at the
-intended scaling (`m = O(ε)`, `q = O(ε²)`, `r = O(ε³)`); on `[0,1]` the higher
-powers are absorbed into the cubic one. Three nested applications then bound
-`plaquetteErr` itself. -/
-
 namespace SecondOrder
 
-/-- The coefficient one `prodErr2` step produces at the intended scaling. -/
 def cubicCoeff (ρA μA κA ρB μB κB : ℝ) : ℝ :=
   ρB + ρA + μA * κB + κA * μB + μA * ρB + κA * ρB + ρA * μB
     + ρA * κB + κA * κB + ρA * ρB
@@ -98,7 +23,6 @@ theorem cubicCoeff_nonneg {ρA μA κA ρB μB κB : ℝ}
     0 ≤ cubicCoeff ρA μA κA ρB μB κB := by
   rw [cubicCoeff]; positivity
 
-/-- `prodErr2` is monotone in each argument, on nonnegative data. -/
 theorem prodErr2_mono {rA mA qA rB mB qB rA' mA' qA' rB' mB' qB' : ℝ}
     (h0rA : 0 ≤ rA) (h0mA : 0 ≤ mA) (h0qA : 0 ≤ qA)
     (h0rB : 0 ≤ rB) (h0mB : 0 ≤ mB) (h0qB : 0 ≤ qB)
@@ -120,9 +44,6 @@ theorem prodErr2_nonneg {rA mA qA rB mB qB : ℝ}
     0 ≤ prodErr2 rA mA qA rB mB qB := by
   rw [prodErr2]; positivity
 
-/-- **One product step is cubic.** Every term of `prodErr2` carries at least
-three factors of `ε`; on `[0,1]` the quartic, quintic and sextic ones are
-below the cubic. -/
 theorem prodErr2_le_cubic {ρA μA κA ρB μB κB ε : ℝ}
     (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1)
     (hρA : 0 ≤ ρA) (hμA : 0 ≤ μA) (hκA : 0 ≤ κA)
@@ -152,10 +73,6 @@ namespace PlanarConnection
 variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸]
   [StarRing 𝔸] [StarModule ℝ 𝔸] [ContinuousStar 𝔸]
 
-/-- **The plaquette budget is `O(ε³)`.** Three nested `prodErr2` steps, each
-bounded by `prodErr2_le_cubic` after the level's `m` and `q` are put into
-scaled form. The constant is explicit but not sharp — all that is used
-downstream is that it does not depend on `ε`. -/
 theorem exists_plaquetteErr_bound (N b : ℝ) (hN : 0 ≤ N) (hb : 0 ≤ b) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ ε : ℝ, 0 ≤ ε → ε ≤ 1 →
       plaquetteErr N b ε ≤ K * ε ^ 3 := by
@@ -180,7 +97,6 @@ theorem exists_plaquetteErr_bound (N b : ℝ) (hN : 0 ≤ N) (hb : 0 ≤ b) :
   refine ⟨C₃, hC₃, fun ε hε0 hε1 => ?_⟩
   have hε3 : (0 : ℝ) ≤ ε ^ 3 := by positivity
   have hε2 : (0 : ℝ) ≤ ε ^ 2 := by positivity
-  -- the level-0 remainder, with `exp (b·ε) ≤ exp b`
   have hr₀ : b ^ 3 * (N * Real.exp (b * ε)) * ε ^ 3 ≤ ρ * ε ^ 3 := by
     rw [hρdef]
     have hexp : Real.exp (b * ε) ≤ Real.exp b :=
@@ -193,7 +109,6 @@ theorem exists_plaquetteErr_bound (N b : ℝ) (hN : 0 ≤ N) (hb : 0 ≤ b) :
   have hr₀nn : (0 : ℝ) ≤ b ^ 3 * (N * Real.exp (b * ε)) * ε ^ 3 := by positivity
   have hm₀nn : (0 : ℝ) ≤ b * ε := by positivity
   have hq₀nn : (0 : ℝ) ≤ b ^ 2 * ε ^ 2 := by positivity
-  -- level 1
   have hlev1 :
       prodErr2 (b ^ 3 * (N * Real.exp (b * ε)) * ε ^ 3) (b * ε) (b ^ 2 * ε ^ 2)
           (b ^ 3 * (N * Real.exp (b * ε)) * ε ^ 3) (b * ε) (b ^ 2 * ε ^ 2)
@@ -207,7 +122,6 @@ theorem exists_plaquetteErr_bound (N b : ℝ) (hN : 0 ≤ N) (hb : 0 ≤ b) :
         (b ^ 2 * ε ^ 2) (b ^ 3 * (N * Real.exp (b * ε)) * ε ^ 3) (b * ε)
         (b ^ 2 * ε ^ 2) :=
     SecondOrder.prodErr2_nonneg hr₀nn hm₀nn hq₀nn hr₀nn hm₀nn hq₀nn
-  -- level 2
   have hm₁ : b * ε + b * ε ≤ (2 * b) * ε := le_of_eq (by ring)
   have hq₁ : b ^ 2 * ε ^ 2 + b ^ 2 * ε ^ 2 + b * ε * (b * ε)
       ≤ (3 * b ^ 2) * ε ^ 2 := le_of_eq (by ring)
@@ -230,7 +144,6 @@ theorem exists_plaquetteErr_bound (N b : ℝ) (hN : 0 ≤ N) (hb : 0 ≤ b) :
       (by positivity) hρ hb hb2
   have hlev2nn := SecondOrder.prodErr2_nonneg hlev1nn hm₁nn hq₁nn hr₀nn hm₀nn
     hq₀nn
-  -- level 3
   have hm₂ : b * ε + b * ε + b * ε ≤ (3 * b) * ε := le_of_eq (by ring)
   have hq₂ : b ^ 2 * ε ^ 2 + b ^ 2 * ε ^ 2 + b * ε * (b * ε) + b ^ 2 * ε ^ 2
       + (b * ε + b * ε) * (b * ε) ≤ (6 * b ^ 2) * ε ^ 2 := le_of_eq (by ring)
@@ -245,8 +158,6 @@ theorem exists_plaquetteErr_bound (N b : ℝ) (hN : 0 ≤ N) (hb : 0 ≤ b) :
     (by positivity) hρ hb hb2
 
 end PlanarConnection
-
-/-! ## §2 — two size helpers -/
 
 section Helpers
 
@@ -267,20 +178,11 @@ theorem norm_lie_le_of {p q : 𝔸} {mp mq : ℝ} (hp : ‖p‖ ≤ mp) (hq : �
 
 end Helpers
 
-/-! ## §3 — the identification -/
-
 namespace PlanarConnectionC1
 
 variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸]
   [StarRing 𝔸] [StarModule ℝ 𝔸] [ContinuousStar 𝔸] [NormedStarGroup 𝔸]
 
-/-- **The general C1 identification (road-002 U6b), proved.**
-
-For every `PlanarConnectionC1` the holonomy around `∂([0,ε]²)` based at the
-origin is `1 − ε²•F(0,0) + o(ε²)`, with `F` the full field strength.
-
-The five error budgets are driven simultaneously by one `δ`; each piece is
-held below `η/5·ε²`. See the module docstring for the map. -/
 theorem generalC1_identification (P : PlanarConnectionC1 𝔸) :
     Identification.GeneralC1Identification P := by
   classical
@@ -294,7 +196,6 @@ theorem generalC1_identification (P : PlanarConnectionC1 𝔸) :
     intro s t; rw [hbdef, ← coe_nnnorm, NNReal.coe_le_coe]; exact P₀.bd₂ s t
   obtain ⟨K, hKnn, hK⟩ :=
     PlanarConnection.exists_plaquetteErr_bound ‖(1 : 𝔸)‖ b (norm_nonneg _) hbnn
-  -- the five tolerances
   set θ : ℝ := min 1 (η / (5 * (8 * b + 3))) with hθdef
   have hθpos : 0 < θ := by
     rw [hθdef]; exact lt_min one_pos (by positivity)
@@ -317,7 +218,6 @@ theorem generalC1_identification (P : PlanarConnectionC1 𝔸) :
       _ ≤ (4 * b + 1) * (η / (5 * (4 * b + 1))) :=
           mul_le_mul_of_nonneg_right (by linarith) hcnn
       _ = η / 5 := hid
-  -- the moduli
   obtain ⟨δ₁, hδ₁, hLR⟩ := P₀.sqLR_small hθpos
   obtain ⟨δ₂, hδ₂, hUB⟩ := P₀.sqUB_small hθpos
   obtain ⟨δ₃, hδ₃, hbr⟩ :=
@@ -353,7 +253,6 @@ theorem generalC1_identification (P : PlanarConnectionC1 𝔸) :
   have hεK : ε ≤ η / (5 * (K + 1)) := hεδ.trans (le_trans (min_le_right _ _)
     (le_trans (min_le_right _ _) (min_le_right _ _)))
   have hε2 : (0 : ℝ) ≤ ε ^ 2 := by positivity
-  -- the four edges, as admissible coefficients
   obtain ⟨hbB, hbC, hbA⟩ := P₀.bottom_admissible
   obtain ⟨hrB, hrC, hrA⟩ := P₀.right_admissible ε
   obtain ⟨htB, htC, htA⟩ := P₀.top_admissible ε
@@ -368,7 +267,6 @@ theorem generalC1_identification (P : PlanarConnectionC1 𝔸) :
   have hlN := coe hlB
   have hbεnn : (0 : ℝ) ≤ b * ε := by positivity
   have hθεnn : (0 : ℝ) ≤ θ * ε := by positivity
-  -- the four first-order sizes
   have hLb : ‖P₀.sqL ε‖ ≤ b * ε := by
     rw [PlanarConnection.sqL, hbdef]; exact P₀.norm_edge_le_bd hlN hε0
   have hUb : ‖P₀.sqU ε‖ ≤ b * ε := by
@@ -377,10 +275,8 @@ theorem generalC1_identification (P : PlanarConnectionC1 𝔸) :
     rw [PlanarConnection.sqR, norm_neg, hbdef]; exact P₀.norm_edge_le_bd hrN hε0
   have hBb : ‖P₀.sqB ε‖ ≤ b * ε := by
     rw [PlanarConnection.sqB, norm_neg, hbdef]; exact P₀.norm_edge_le_bd hbN hε0
-  -- the two transverse differences
   have hlam : ‖P₀.sqL ε + P₀.sqR ε‖ ≤ θ * ε := hLR ε hε0 hd₁
   have hmu : ‖P₀.sqU ε + P₀.sqB ε‖ ≤ θ * ε := hUB ε hε0 hd₂
-  /- ### piece 1 — the plaquette against the model -/
   have hbudget : PlanarConnection.plaquetteErr ‖(1 : 𝔸)‖ b ε ≤ η / 5 * ε ^ 2 := by
     refine (hK ε hε0 hε1).trans ?_
     have hcnn : (0 : ℝ) ≤ η / (5 * (K + 1)) := le_of_lt (div_pos hη (by positivity))
@@ -398,7 +294,6 @@ theorem generalC1_identification (P : PlanarConnectionC1 𝔸) :
             + P₀.sqU ε * P₀.sqR ε + P₀.sqU ε * P₀.sqB ε
             + P₀.sqR ε * P₀.sqB ε)))‖ ≤ η / 5 * ε ^ 2 :=
     (P₀.norm_plaquette_sub_model_le hε0 hgb hgr hgt hgl).trans hbudget
-  /- ### piece 2 — the first-order sum is the derivative half -/
   have hPiece2 : ‖(P₀.sqL ε + P₀.sqU ε + P₀.sqR ε + P₀.sqB ε)
       - ε ^ 2 • (P.d₂A₁ 0 0 - P.d₁A₂ 0 0)‖ ≤ η / 5 * ε ^ 2 := by
     have h := hfo ε ε hε0 hd₄ hε0 hd₄
@@ -406,7 +301,6 @@ theorem generalC1_identification (P : PlanarConnectionC1 𝔸) :
     have hsq : ε * ε = ε ^ 2 := by ring
     rw [hsq] at h
     exact h
-  /- ### piece 3 — the Dyson sum against the two starred squares -/
   have hD₂ : ∀ t ∈ Icc (0 : ℝ) ε, ‖P₀.left t - P₀.right ε t‖ ≤ θ' := by
     intro t ht
     have ht' : |t| ≤ δ₅ := by
@@ -456,7 +350,6 @@ theorem generalC1_identification (P : PlanarConnectionC1 𝔸) :
         = (4 * b * θ') * ε ^ 2 := by ring
     rw [hcollect]
     exact mul_le_mul_of_nonneg_right hθ'b hε2
-  /- ### piece 4 — the bracket is the commutator half -/
   have hPiece4 : ‖⁅P₀.sqR ε, P₀.sqB ε⁆
       - ε ^ 2 • ⁅P₀.A₂ 0 0, P₀.A₁ 0 0⁆‖ ≤ η / 5 * ε ^ 2 := by
     have h := hbr ε ε hε0 hd₃ hε0 hd₃
@@ -470,7 +363,6 @@ theorem generalC1_identification (P : PlanarConnectionC1 𝔸) :
       noncomm_ring
     rw [hRB]
     exact h
-  /- ### piece 5 — the six transverse-difference leftovers -/
   have hPiece5 : ‖(⁅P₀.sqU ε + P₀.sqB ε, P₀.sqR ε⁆
         + (P₀.sqL ε + P₀.sqR ε) * (P₀.sqU ε + P₀.sqB ε)
         + (P₀.sqL ε + P₀.sqR ε) * P₀.sqR ε
@@ -520,7 +412,6 @@ theorem generalC1_identification (P : PlanarConnectionC1 𝔸) :
     calc 8 * θ * b + 3 * θ ^ 2 ≤ 8 * θ * b + 3 * θ := by linarith
       _ = θ * (8 * b + 3) := by ring
       _ ≤ η / 5 := hθb
-  /- ### the two halves of `F` meet exactly -/
   have hinner : ⁅P₀.A₂ 0 0, P₀.A₁ 0 0⁆
       + (P.d₂A₁ 0 0 - P.d₁A₂ 0 0) + P.F 0 0 = 0 := by
     have hF : P.F 0 0 = P.d₁A₂ 0 0 - P.d₂A₁ 0 0
@@ -548,7 +439,6 @@ theorem generalC1_identification (P : PlanarConnectionC1 𝔸) :
           + P₀.sqU ε * P₀.sqR ε + P₀.sqU ε * P₀.sqB ε
           + P₀.sqR ε * P₀.sqB ε) := by
     linear_combination (norm := abel) -hcol
-  /- ### the assembly -/
   have hkey : star (gl ε) * star (gt ε) * gr ε * gb ε - (1 - ε ^ 2 • P.F 0 0)
       = (star (gl ε) * star (gt ε) * gr ε * gb ε
           - (1 + (P₀.sqL ε + P₀.sqU ε + P₀.sqR ε + P₀.sqB ε)
@@ -583,28 +473,11 @@ theorem generalC1_identification (P : PlanarConnectionC1 𝔸) :
 
 end PlanarConnectionC1
 
-/-! ## §4 — the two instantiation checks
-
-The road's verify-by asks for `GeneralC1Identification` instantiated, and it
-names the witness the instantiation has to survive. Not `sinShear`: that
-connection is `C^∞`, its deviation is `O(ε⁴)`, and it satisfies even the
-REFUTED `K·ε³` form comfortably — so it cannot detect a false rate. The
-witness is `sqrtShear`, whose `ε^{5/2}` deviation refutes the cubic rate
-(`Identification.cubic_rate_refuted`) and which therefore *can* break the
-claim. A witness that cannot fail is not evidence.
-
-Both instances below were separate proofs before this module; they are now
-corollaries of one theorem. -/
-
 section Instances
 
 variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸]
   [StarRing 𝔸] [StarModule ℝ 𝔸] [ContinuousStar 𝔸] [NormedStarGroup 𝔸]
 
-/-- **The constant family, as a corollary.** `Identification.constPlanarC1_generalC1Identification`
-(s899) proved this along the exact constant-case route, through
-`norm_rectHolonomy_sub_fieldStrength_le`. It now also follows from the general
-theorem — the two routes agreeing is the consistency check between them. -/
 theorem constPlanarC1_identification_via_general (a c : 𝔸)
     (ha : star a = -a) (hc : star c = -c) :
     Identification.GeneralC1Identification (constPlanarC1 a c ha hc) :=
@@ -612,23 +485,10 @@ theorem constPlanarC1_identification_via_general (a c : 𝔸)
 
 end Instances
 
-/-- **The counterexample witness, as a corollary.** `sqrtShear` separates the
-two rates exactly: it refutes `K·ε³` and satisfies `o(ε²)`. That the general
-theorem covers it is the mutation standard applied to a statement — the check
-that the s899 rate correction was neither too strong nor too weak. -/
 theorem sqrtShear_identification_via_general :
     Identification.GeneralC1Identification Identification.sqrtShear :=
   PlanarConnectionC1.generalC1_identification _
 
--- Type-check verification (Core Principle 6)
-#check @SecondOrder.prodErr2_le_cubic
-#check @PlanarConnection.exists_plaquetteErr_bound
-#check @PlanarConnectionC1.generalC1_identification
-#check @sqrtShear_identification_via_general
-
--- Inline probe (Core Principle 6): the identification's target at a flat
--- connection is bare `1` — the field strength is zero, so the plaquette
--- deviation is `o(ε²)` with no leading term at all.
 example (a c : Quaternion ℝ) (ha : star a = -a) (hc : star c = -c) :
     (constPlanarC1 a c ha hc).F 0 0 = a * c - c * a :=
   constPlanarC1_F a c ha hc 0 0
@@ -636,8 +496,6 @@ example (a c : Quaternion ℝ) (ha : star a = -a) (hc : star c = -c) :
 end UnitaryBundleLift
 end PhysProof
 
--- ============================================================
--- Sorry regression guards
 namespace PhysProof.UnitaryBundleLift
 assert_no_sorry SecondOrder.prodErr2_le_cubic
 assert_no_sorry PlanarConnection.exists_plaquetteErr_bound
@@ -645,10 +503,7 @@ assert_no_sorry PlanarConnectionC1.generalC1_identification
 assert_no_sorry constPlanarC1_identification_via_general
 assert_no_sorry sqrtShear_identification_via_general
 end PhysProof.UnitaryBundleLift
--- ============================================================
 
--- ============================================================
--- Pure-kernel guards
 namespace PhysProof.UnitaryBundleLift
 assert_pure_kernel SecondOrder.prodErr2_le_cubic
 assert_pure_kernel PlanarConnection.exists_plaquetteErr_bound
@@ -656,4 +511,3 @@ assert_pure_kernel PlanarConnectionC1.generalC1_identification
 assert_pure_kernel constPlanarC1_identification_via_general
 assert_pure_kernel sqrtShear_identification_via_general
 end PhysProof.UnitaryBundleLift
--- ============================================================

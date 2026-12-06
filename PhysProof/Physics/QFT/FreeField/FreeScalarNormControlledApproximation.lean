@@ -2,13 +2,7 @@ import PhysProof.Analysis.CStarAlgebra.FourExponentialDecomposition
 import PhysProof.Analysis.CStarAlgebra.StrongExponentialApproximation
 import PhysProof.Physics.QFT.FreeField.FreeScalarCompactSmearingApproximation
 
-/-!
-# Norm-controlled finite-vector approximation in actual local algebras
-
-The input algebra is the actual norm-closed algebra for an arbitrary region.
-The final approximation controls finitely many vectors and their adjoint
-images; no separability or common sequence for arbitrary operators is assumed.
--/
+/-! The input algebra is the actual norm-closed algebra for an arbitrary region. -/
 
 noncomputable section
 open Set Filter NormedSpace
@@ -19,8 +13,6 @@ open BoseFockSpace FreeScalarCompactSmearingApproximation StrongExponentialAppro
 
 abbrev Op (m : ℝ) (hm : 0 < m) := ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm
 
-/-- Intermediate algebraic approximants carry an earned uniform bound, which may depend on
-that polynomial. The final operator bound is earned later from exponential unitaries. -/
 def PolynomialApproximation (m : ℝ) (hm : 0 < m) (O : Set PauliJordan.Position)
     (A : Op m hm) : Prop :=
   ∃ B : ℕ → Op m hm, ∃ C : ℝ, 0 ≤ C ∧
@@ -30,7 +22,6 @@ def PolynomialApproximation (m : ℝ) (hm : 0 < m) (O : Set PauliJordan.Position
     (∀ v, Tendsto (fun n => star (B n) v) atTop (𝓝 (star A v)))
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Every actual algebraic star polynomial has bounded strong/star cutoff approximants. -/
 theorem polynomial_approximation (m : ℝ) (hm : 0 < m) (O : Set PauliJordan.Position)
     (A : Op m hm)
     (hA : A ∈ StarAlgebra.adjoin ℂ
@@ -77,7 +68,6 @@ theorem polynomial_approximation (m : ℝ) (hm : 0 < m) (O : Set PauliJordan.Pos
     simpa only [star_star] using hs
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The symmetrized exponential remains in the same actual closed local algebra. -/
 theorem expRealPart_mem (m : ℝ) (hm : 0 < m) (O : Set PauliJordan.Position)
     (A : Op m hm) (hA : A ∈ FreeScalarLocalAlgebras.algebra m hm O) :
     expRealPart A ∈ FreeScalarLocalAlgebras.algebra m hm O := by
@@ -90,8 +80,6 @@ theorem expRealPart_mem (m : ℝ) (hm : 0 < m) (O : Set PauliJordan.Position)
       ((FreeScalarLocalAlgebras.algebra m hm O).star_mem' hA)) _
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Norm closure is used only to select a polynomial for the given finite set of vectors.
-Its cutoff sequence then supplies one genuinely bounded-region unitary. -/
 theorem bounded_expRealPart_approximation (m : ℝ) (hm : 0 < m)
     (O : Set PauliJordan.Position) (A : Op m hm)
     (hA : A ∈ FreeScalarLocalAlgebras.algebra m hm O)
@@ -138,9 +126,6 @@ theorem bounded_expRealPart_approximation (m : ℝ) (hm : 0 < m)
       ((add_lt_add (hn v hv).2 (hPnear v hv).2).trans_eq (add_halves ε))
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Every operator in the actual norm-closed local algebra has a bounded-region approximation
-on any prescribed finite set of vectors, simultaneously for the operator and its adjoint.
-The final norm bound is uniform in the region, vectors, and accuracy. -/
 theorem bounded_operator_approximation (m : ℝ) (hm : 0 < m)
     (O : Set PauliJordan.Position) (A : Op m hm)
     (hA : A ∈ FreeScalarLocalAlgebras.algebra m hm O)
@@ -218,7 +203,6 @@ theorem bounded_operator_approximation (m : ℝ) (hm : 0 < m)
       _ = 4 * (‖A‖ * δ) := by simp
       _ < ε := herror
 
-/-- Zero needs no support enlargement, including when the input region is empty. -/
 theorem zero_control (m : ℝ) (hm : 0 < m) (O : Set PauliJordan.Position)
     (F : Finset (ScalarFockSpace m hm)) {ε : ℝ} (hε : 0 < ε) :
     ∃ V : Set PauliJordan.Position, Bornology.IsBounded V ∧ V ⊆ O ∧
@@ -230,16 +214,12 @@ theorem zero_control (m : ℝ) (hm : 0 < m) (O : Set PauliJordan.Position)
   · simp
   · simpa using fun _ _ => hε
 
-/-- Even the empty region contains the actual nonzero identity of the unital local algebra. -/
 theorem empty_region_identity_control (m : ℝ) (hm : 0 < m) :
     (1 : Op m hm) ∈ FreeScalarLocalAlgebras.algebra m hm ∅ ∧ ‖(1 : Op m hm)‖ = 1 := by
   letI : Nontrivial (ScalarFockSpace m hm) := segalFockNontrivial
   exact ⟨(FreeScalarLocalAlgebras.algebra m hm ∅).one_mem, norm_one⟩
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The new approximation theorem acts nontrivially on the actual vacuum, even when applied
-through the unbounded full-region algebra. Both zero and the identity are excluded
-for its witness. -/
 theorem actual_vacuum_control (m : ℝ) (hm : 0 < m) :
     ∃ A : Op m hm, A ∈ FreeScalarLocalAlgebras.algebra m hm Set.univ ∧ ‖A‖ = 1 ∧
       A (vacuum (OneParticleSpace m hm)) ≠ vacuum (OneParticleSpace m hm) ∧
@@ -272,9 +252,6 @@ theorem actual_vacuum_control (m : ℝ) (hm : 0 < m) :
     rw [ContinuousLinearMap.sub_apply, hz, ← dist_eq_norm, dist_comm] at he
     linarith
 
-#check @polynomial_approximation
-#check @bounded_operator_approximation
-#check @actual_vacuum_control
 assert_pure_kernel Op
 assert_pure_kernel PolynomialApproximation
 assert_pure_kernel polynomial_approximation
@@ -284,10 +261,5 @@ assert_pure_kernel bounded_operator_approximation
 assert_pure_kernel zero_control
 assert_pure_kernel empty_region_identity_control
 assert_pure_kernel actual_vacuum_control
-#print axioms polynomial_approximation
-#print axioms bounded_expRealPart_approximation
-#print axioms bounded_operator_approximation
-#print axioms empty_region_identity_control
-#print axioms actual_vacuum_control
 
 end PhysProof.FreeScalarNormControlledApproximation

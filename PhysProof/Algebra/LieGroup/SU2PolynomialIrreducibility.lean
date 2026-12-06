@@ -5,14 +5,7 @@ import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.Algebra.MvPolynomial.Coeff
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Irreducibility of the actual native SU(2) polynomial action
-
-One native circle element has distinct weights. Its explicitly evaluated
-Lagrange polynomials isolate coordinates. A rational native SU(2) matrix then
-connects every monomial to the highest monomial and the highest to every other.
-The coefficient convention is X_0^(n-k) X_1^k, without unitary normalization.
--/
+/-! Irreducibility of the actual native SU(2) polynomial action — One native circle element has distinct weights. -/
 
 noncomputable section
 open scoped BigOperators
@@ -20,7 +13,6 @@ open MvPolynomial
 namespace PhysProof.SU2PolynomialIrreducibility
 open SU2PolynomialRepresentation
 
-/-- Invariance refers to every actual native group element. -/
 def Invariant (n : ℕ) (W : Submodule ℂ (Vec n)) : Prop :=
   ∀ U : SU2, ∀ v ∈ W, action n U v ∈ W
 
@@ -63,7 +55,6 @@ theorem circleOperator_pow_apply (n r : ℕ) (v : Vec n) (k : Fin (n + 1)) :
       rw [pow_succ', Module.End.mul_apply, circleOperator_apply, ih, pow_succ']
       ring
 
-/-- Actual polynomial functional calculus, with its full coordinate action earned. -/
 theorem polynomialOperator_apply (n : ℕ) (p : Polynomial ℂ) (v : Vec n)
     (k : Fin (n + 1)) :
     (Polynomial.aeval (circleOperator n) p) v k = p.eval (eigenvalue n k) * v k := by
@@ -112,7 +103,6 @@ theorem encode_basisVector (n : ℕ) (k : Fin (n + 1)) :
   classical
   simp [basisVector, encode, Pi.single_apply]
 
-/-- Evaluation at (1,0) reads the actual highest coefficient. -/
 theorem eval_encode_highest (n : ℕ) (v : Vec n) :
     MvPolynomial.eval ![1, 0] (encode n v).val = v 0 := by
   classical
@@ -126,7 +116,6 @@ theorem eval_encode_highest (n : ℕ) (v : Vec n) :
     simp [zero_pow hb']
   · simp
 
-/-- A concrete native matrix with every entry nonzero. -/
 def mixer : SU2 := SpecialUnitaryGroup.SU2.pythagoreanSU2
 
 theorem mixer_highest (n : ℕ) (k : Fin (n + 1)) :
@@ -151,7 +140,6 @@ theorem exponent_multinomial (n : ℕ) (k : Fin (n + 1)) :
     Nat.sub_add_cancel (Nat.le_of_lt_succ k.isLt),
     Nat.choose_symm (Nat.le_of_lt_succ k.isLt)]
 
-/-- The actual rational mixer has every monomial in the image of the highest monomial. -/
 theorem mixer_highest_to_all (n : ℕ) (k : Fin (n + 1)) :
     action n mixer (basisVector n 0) k =
       (n.choose k.val : ℂ) * ((3 / 5 : ℂ) ^ (n - k) * (-4 / 5 : ℂ) ^ k.val) := by
@@ -174,7 +162,6 @@ theorem mixer_highest_to_all_ne_zero (n : ℕ) (k : Fin (n + 1)) :
   · exact_mod_cast (Nat.choose_pos (Nat.le_of_lt_succ k.isLt)).ne'
   · exact mul_ne_zero (pow_ne_zero _ (by norm_num)) (pow_ne_zero _ (by norm_num))
 
-/-- Every nonzero native-invariant complex subspace is the entire polynomial space. -/
 theorem invariant_eq_top (n : ℕ) (W : Submodule ℂ (Vec n)) (hW : Invariant n W)
     (hne : W ≠ ⊥) : W = ⊤ := by
   classical
@@ -204,7 +191,6 @@ theorem invariant_dichotomy (n : ℕ) (W : Submodule ℂ (Vec n)) (hW : Invarian
   · exact Or.inl h
   · exact Or.inr (invariant_eq_top n W hW h)
 
-/-- Irreducibility of the actual native representation, in Mathlib's invariant-subspace sense. -/
 theorem representation_irreducible (n : ℕ) :
     Representation.IsIrreducible (representation n) := by
   letI : Nontrivial (Subrepresentation (representation n)) :=
@@ -225,14 +211,12 @@ theorem basisVector_ne_zero (n : ℕ) (k : Fin (n + 1)) : basisVector n k ≠ 0 
   have hk := congrFun h k
   simp [basisVector] at hk
 
-/-- The degree-zero endpoint is the genuine nonzero trivial representation. -/
 theorem degree_zero_control :
     Representation.IsIrreducible (representation 0) ∧ basisVector 0 0 ≠ 0 ∧
       ∀ U : SU2, action 0 U (basisVector 0 0) = basisVector 0 0 :=
   ⟨representation_irreducible 0, basisVector_ne_zero 0 0,
     fun U => action_zero_degree U _⟩
 
-/-- The highest coordinate line, before adding the non-diagonal native action. -/
 def highestLine (n : ℕ) : Submodule ℂ (Vec n) where
   carrier := {v | ∀ k : Fin (n + 1), k ≠ 0 → v k = 0}
   zero_mem' := by simp
@@ -259,14 +243,12 @@ theorem highestLine_ne_top (n : ℕ) (hn : 0 < n) : highestLine n ≠ ⊤ := by
   have hz := hm (Fin.last n) hk
   simp [basisVector] at hz
 
-/-- Every angle in the actual diagonal circle preserves this proper line. -/
 theorem circle_preserves_highestLine (n : ℕ) (t : ℝ) (v : Vec n)
     (hv : v ∈ highestLine n) :
     action n (SpecialUnitaryGroup.SU2.u1Subgroup t) v ∈ highestLine n := by
   intro k hk
   rw [circle_weights, hv k hk, mul_zero]
 
-/-- The native rational mixer leaves the line whenever the degree is positive. -/
 theorem mixer_leaves_highestLine (n : ℕ) (hn : 0 < n) :
     action n mixer (basisVector n 0) ∉ highestLine n := by
   intro h
@@ -276,7 +258,6 @@ theorem mixer_leaves_highestLine (n : ℕ) (hn : 0 < n) :
   have := congrArg Fin.val he
   exact hn.ne' this
 
-/-- Distinct diagonal weights alone do not give native SU(2) irreducibility. -/
 theorem diagonal_only_control (n : ℕ) (hn : 0 < n) :
     highestLine n ≠ ⊥ ∧ highestLine n ≠ ⊤ ∧
       (∀ t v, v ∈ highestLine n →
@@ -286,10 +267,6 @@ theorem diagonal_only_control (n : ℕ) (hn : 0 < n) :
     circle_preserves_highestLine n, ?_⟩
   intro h
   exact mixer_leaves_highestLine n hn (h mixer _ (highest_basis_mem n))
-
-
-
-
 
 assert_pure_kernel Invariant
 assert_pure_kernel circleAngle
@@ -327,18 +304,7 @@ assert_pure_kernel circle_preserves_highestLine
 assert_pure_kernel mixer_leaves_highestLine
 assert_pure_kernel diagonal_only_control
 
-#check representation_irreducible
-#check invariant_dichotomy
 example : Representation.IsIrreducible (representation 1) := representation_irreducible 1
 example : Representation.IsIrreducible (representation 2) := representation_irreducible 2
 
-#print axioms eigenvalue_injective
-#print axioms coordinateProjector_apply
-#print axioms coordinateProjector_mem
-#print axioms mixer_highest
-#print axioms mixer_highest_to_all
-#print axioms invariant_dichotomy
-#print axioms representation_irreducible
-#print axioms degree_zero_control
-#print axioms diagonal_only_control
 end PhysProof.SU2PolynomialIrreducibility

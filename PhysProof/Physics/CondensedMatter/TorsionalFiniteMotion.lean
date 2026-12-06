@@ -1,57 +1,18 @@
-/- @dashboard
-id: torsional_finite_motion
-label: Force curvature over a finite excursion
-domain: condensed_matter
-phase: 10
-difficulty: medium
-blocks: casimir_finite_motion_bridge
-blockedBy: torsional_resonance
-desc: Bounds force and torque errors using curvature across the actual lever excursion.
-relevance: Finite motion needs curvature control; no nonlinear frequency law is claimed.
-ref: Decca et al. (2003), geometry and equation 2
-url: https://arxiv.org/html/quant-ph/0306136v2
--/
-
-/- PLAIN
-A tangent describes the force at one point. Curvature tells us how far that
-straight-line description can drift when the oscillator moves. We bound the
-force and torque drift, and the error in estimating a gradient from a finite
-movement. A quadratic force makes the bound exact.
-confidence: 95
-breaks: Linear lever geometry and supplied curvature; no nonlinear frequency or lab tolerances.
--/
-
 import Mathlib.Analysis.Calculus.Taylor
 import PhysProof.Physics.CondensedMatter.TorsionalResonance
 
-/-!
-Signed force is positive along increasing separation. The predecessor uses the
-balanced torque `-k*x-b*(F(z-b*x)-F(z))`: positive angle decreases separation.
-We retain this linear lever geometry, which itself approximates a small angle.
-C² regularity is global; the magnitude bound on the second derivative is needed
-only on the closed interval traversed by the stated displacement.
+/-! Force curvature over a finite excursion — Signed force is positive along increasing separation. -/
 
-Decca et al., quant-ph/0306136v2, geometry before Eq.1 and Eq.2 with its following
-paragraph, distinguish small displacement, high Q and experimental calibration.
-Their approximate finite-amplitude error is not a premise or conclusion here.
-The result is a deterministic force/torque/secant estimate, not a theorem about
-nonlinear periods, resonant fitting, material response or PFA.
--/
-
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.TorsionalFiniteMotion
 open Set TorsionalResonance
 
-/-- First-order force remainder in actual separation coordinates. -/
 def forceRemainder (F : ℝ → ℝ) (z h : ℝ) : ℝ :=
   F (z+h)-F z-deriv F z*h
 
-/-- The curvature assumption concerns the whole excursion, not just its center. -/
 def CurvatureBound (F : ℝ → ℝ) (z h C : ℝ) : Prop :=
   0 ≤ C ∧ ∀ y ∈ uIcc z (z+h), |deriv (deriv F) y| ≤ C
 
-/-- The sharp scalar Taylor estimate, obtained from the Lagrange remainder. -/
 theorem force_remainder_bound (F : ℝ → ℝ) (z h C : ℝ)
     (hF : ContDiff ℝ 2 F) (hC : CurvatureBound F z h C) :
     |forceRemainder F z h| ≤ C*h^2/2 := by
@@ -77,14 +38,12 @@ theorem force_remainder_bound (F : ℝ → ℝ) (z h C : ℝ)
   exact div_le_div_of_nonneg_right
     (mul_le_mul_of_nonneg_right (hC.2 y ⟨hy.1.le, hy.2.le⟩) (sq_nonneg h)) (by norm_num)
 
-/-- Exact torque error relative to the tangent spring; no dynamics assumption. -/
 theorem torque_remainder_identity (F : ℝ → ℝ) (k b z x : ℝ) :
     torque k b z F x+stiffness k b (deriv F z)*x =
       -b*forceRemainder F z (-b * x) := by
   unfold torque stiffness forceRemainder
   ring
 
-/-- Finite-angle torque error within the stipulated linear lever geometry. -/
 theorem torque_remainder_bound (F : ℝ → ℝ) (k b z x C : ℝ)
     (hF : ContDiff ℝ 2 F) (hC : CurvatureBound F z (-b * x) C) :
     |torque k b z F x+stiffness k b (deriv F z)*x| ≤ C*|b|^3*x^2/2 := by
@@ -94,11 +53,9 @@ theorem torque_remainder_bound (F : ℝ → ℝ) (k b z x C : ℝ)
       (force_remainder_bound F z (-b * x) C hF hC) (abs_nonneg b)
     _ = _ := by rw [mul_pow, neg_sq, ← sq_abs b]; ring
 
-/-- An operational finite-displacement gradient from the balanced torque. -/
 def secantGradient (F : ℝ → ℝ) (k b z x : ℝ) : ℝ :=
   (torque k b z F x+k*x)/(b^2*x)
 
-/-- This is a force secant, not an inferred nonlinear frequency. -/
 theorem secant_gradient_identity (F : ℝ → ℝ) (k b z x : ℝ)
     (hb : b ≠ 0) (hx : x ≠ 0) :
     secantGradient F k b z x = (F (z-b*x)-F z)/(-b * x) := by
@@ -114,7 +71,6 @@ theorem secant_gradient_error_identity (F : ℝ → ℝ) (k b z x : ℝ)
   field_simp
   ring
 
-/-- A positive absolute displacement denominator supports division of the Taylor bound. -/
 theorem secant_gradient_error_bound (F : ℝ → ℝ) (k b z x C : ℝ)
     (hF : ContDiff ℝ 2 F) (hC : CurvatureBound F z (-b * x) C)
     (hb : b ≠ 0) (hx : x ≠ 0) :
@@ -126,10 +82,8 @@ theorem secant_gradient_error_bound (F : ℝ → ℝ) (k b z x C : ℝ)
     _ ≤ C*(-b * x)^2/2 := force_remainder_bound F z (-b * x) C hF hC
     _ = _ := by rw [neg_mul, abs_neg, neg_sq, ← sq_abs (b*x)]; ring
 
-/-- A symmetric operational secant. Domain conditions appear in its theorems. -/
 def symmetricGradient (F : ℝ → ℝ) (z h : ℝ) : ℝ := (F (z+h)-F (z-h))/(2*h)
 
-/-- Synthetic force family with independently variable curvature and fixed center slope. -/
 def quadraticForce (F0 g q z : ℝ) (s : ℝ) : ℝ := F0+g*(s-z)+q*(s-z)^2/2
 
 theorem quadratic_force_derivative (F0 g q z s : ℝ) :
@@ -163,7 +117,6 @@ theorem quadratic_remainder (F0 g q z h : ℝ) :
   unfold quadraticForce
   ring
 
-/-- The constant 1/2 in the force bound is attained for every quadratic force. -/
 theorem quadratic_sharpness (F0 g q z h : ℝ) :
     |forceRemainder (quadraticForce F0 g q z) z h| = |q| *h^2/2 := by
   rw [quadratic_remainder, abs_div, abs_mul, abs_pow, sq_abs]
@@ -176,15 +129,12 @@ theorem quadratic_secant (F0 g q z k b x : ℝ) (hb : b ≠ 0) (hx : x ≠ 0) :
   field_simp
   ring
 
-/-- Quadratic curvature cancels in this symmetric secant, not in a one-sided secant. -/
 theorem quadratic_symmetric (F0 g q z h : ℝ) (hh : h ≠ 0) :
     symmetricGradient (quadraticForce F0 g q z) z h = g := by
   unfold symmetricGradient quadraticForce
   field_simp
   ring
 
-/-- All these forces have the same value and derivative at the center, but the
-finite unit-excursion remainder exceeds any proposed nonnegative bound. -/
 theorem point_derivative_insufficient (M : ℝ) (hM : 0 ≤ M) :
     quadraticForce 0 1 (2*(M+1)) 0 0 = 0 ∧
     deriv (quadraticForce 0 1 (2*(M+1)) 0) 0 = 1 ∧
@@ -194,8 +144,6 @@ theorem point_derivative_insufficient (M : ℝ) (hM : 0 ≤ M) :
   · rw [quadratic_sharpness, abs_of_nonneg (by positivity)]
     nlinarith
 
-#check force_remainder_bound
-#check secant_gradient_error_bound
 example : forceRemainder (quadraticForce 0 1 2 0) 0 (1/10) = 1/100 := by
   norm_num [quadratic_remainder]
 assert_pure_kernel force_remainder_bound

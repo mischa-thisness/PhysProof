@@ -2,13 +2,7 @@ import PhysProof.Algebra.LieGroup.EuclideanSpinConnected
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 import Mathlib.Analysis.Complex.Basic
 
-/-!
-# Concrete complex spinors for the actual Euclidean Spin(10)
-
-Signed bit flips give ten Clifford generators on a 32-dimensional complex space.
-Occupation parity gives two 16-dimensional actions, with opposite volume
-eigenvalues. Anomaly cancellation and irreducibility are separate obligations.
--/
+/-! Concrete complex spinors for the actual Euclidean Spin(10) — Signed bit flips give ten Clifford generators on a 32-dimensional complex space. -/
 
 namespace PhysProof.EuclideanSpin10Spinor
 
@@ -70,7 +64,6 @@ theorem gamma_anticommute (i j : Fin 10) (hij : i ≠ j) :
     ← map_add GaussianInt.toComplex, rawPhase_anticommute i j hij]
   simp
 
-/-- The ten generators extend linearly to all actual Euclidean vectors. -/
 def vector : (Fin 10 → ℝ) →ₗ[ℝ] Module.End ℂ DiracSpace :=
   (Pi.basisFun ℝ (Fin 10)).constr ℝ gamma
 
@@ -109,7 +102,6 @@ theorem vector_square : ∀ v : Fin 10 → ℝ,
   · rw [gamma_anticommute i j hij, (EuclideanSpin.axes_orthogonal i j hij).polar_eq_zero]
     simp
 
-/-- A genuine real Clifford algebra action on a complex 32-dimensional space. -/
 def cliffordRep : EuclideanSpin.Clifford 10 →ₐ[ℝ] Module.End ℂ DiracSpace :=
   CliffordAlgebra.lift (EuclideanSpin.quadraticForm 10) ⟨vector, vector_square⟩
 
@@ -117,7 +109,6 @@ def cliffordRep : EuclideanSpin.Clifford 10 →ₐ[ℝ] Module.End ℂ DiracSpac
     cliffordRep (CliffordAlgebra.ι (EuclideanSpin.quadraticForm 10) v) = vector v :=
   CliffordAlgebra.lift_ι_apply _ _ v
 
-/-- Restriction to the actual Spin carrier gives the Dirac action. -/
 def diracRep : EuclideanSpin.Spin 10 →* Module.End ℂ DiracSpace :=
   cliffordRep.toMonoidHom.comp (spinGroup
     (EuclideanSpin.quadraticForm 10)).subtype
@@ -129,14 +120,12 @@ theorem dirac_minusOne : diracRep (EuclideanSpin.minusOne (0 : Fin 10)) = -1 := 
   change cliffordRep (-1) = -1
   simp
 
-/-- Occupation parity splits the actual 32 coordinate spinors. -/
 def parity (s : BasisIndex) : Bool :=
   (∑ j : Fin 5, if s j then 1 else 0) % 2 == 1
 
 theorem parity_flip : ∀ (i : Fin 10) (s : BasisIndex),
     parity (flip i s) = !parity s := by decide
 
-/-- The grading involution, acting by a sign on each occupation basis vector. -/
 def grading : DiracSpace ≃ₗ[ℂ] DiracSpace where
   toFun v s := if parity s then -v s else v s
   invFun v s := if parity s then -v s else v s
@@ -184,7 +173,6 @@ theorem grading_dirac (g : EuclideanSpin.Spin 10) (v : DiracSpace) :
     LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] at hv
   exact hv
 
-/-- Spinors supported on one occupation parity. -/
 def chiral (b : Bool) : Submodule ℂ DiracSpace where
   carrier := {v | ∀ s, parity s ≠ b → v s = 0}
   zero_mem' := by simp
@@ -212,7 +200,6 @@ theorem dirac_preserves_chiral (b : Bool) (g : EuclideanSpin.Spin 10)
   rw [mem_chiral_iff] at hv ⊢
   rw [grading_dirac, hv, map_smul]
 
-/-- The two genuine chiral actions, restricted from the Clifford representation. -/
 def chiralRep (b : Bool) : EuclideanSpin.Spin 10 →* Module.End ℂ (chiral b) where
   toFun g := (diracRep g).restrict (dirac_preserves_chiral b g)
   map_one' := by
@@ -226,7 +213,6 @@ def chiralRep (b : Bool) : EuclideanSpin.Spin 10 →* Module.End ℂ (chiral b) 
     apply Subtype.ext
     exact LinearMap.congr_fun (map_mul diracRep g h) v
 
-/-- Restriction to the sixteen coordinates is an actual linear equivalence. -/
 def chiralCoordinates (b : Bool) : chiral b ≃ₗ[ℂ] ({s : BasisIndex // parity s = b} → ℂ) where
   toFun v s := v.1 s.1
   invFun w := ⟨fun s => if h : parity s = b then w ⟨s, h⟩ else 0,
@@ -252,7 +238,6 @@ theorem chiral_minusOne (b : Bool) :
   apply Subtype.ext
   exact LinearMap.congr_fun dirac_minusOne v
 
-/-- Consecutive coordinate axes give five genuine Spin bivectors. -/
 def evenIndex (k : Fin 5) : Fin 10 := ⟨2 * k.val, by omega⟩
 def oddIndex (k : Fin 5) : Fin 10 := ⟨2 * k.val + 1, by omega⟩
 
@@ -283,7 +268,6 @@ theorem dirac_basisPair_apply (k : Fin 5) (v : DiracSpace) (s : BasisIndex) :
   rw [flip_pair,← mul_assoc,← map_mul GaussianInt.toComplex]
   rfl
 
-/-- The Clifford volume element, represented inside the actual Spin group. -/
 def volume : EuclideanSpin.Spin 10 :=
   basisPair 0 * (basisPair 1 * (basisPair 2 * (basisPair 3 * basisPair 4)))
 
@@ -318,7 +302,6 @@ theorem chiral_volume (b : Bool) : chiralRep b volume =
   rw [hg,smul_smul]
   cases b <;> simp
 
-/-- Evaluation of the real Clifford representation at a fixed spinor is linear. -/
 def evaluation (v : DiracSpace) : EuclideanSpin.Clifford 10 →ₗ[ℝ] DiracSpace where
   toFun a := cliffordRep a v
   map_add' a b := by simp
@@ -335,7 +318,6 @@ theorem continuous_chiral_vector (b : Bool) (v : chiral b) :
     Continuous (fun g : EuclideanSpin.Spin 10 => chiralRep b g v) := by
   exact (continuous_dirac_vector v).subtype_mk _
 
-/-- Both chiral coordinate spaces contain an explicitly nonzero spinor. -/
 def chiralWitness (b : Bool) : chiral b := (chiralCoordinates b).symm (fun _ => 1)
 
 theorem chiralWitness_ne_zero (b : Bool) : chiralWitness b ≠ 0 := by
@@ -356,7 +338,6 @@ theorem chiral_minusOne_ne_one (b : Bool) :
     exact neg_eq_iff_add_eq_zero.mp hv
   exact chiralWitness_ne_zero b ((smul_eq_zero.mp hz).resolve_left (by norm_num))
 
-/-- Opposite volume eigenvalues force every intertwiner between the chiral actions to vanish. -/
 theorem chiral_intertwiner_zero (T : chiral false →ₗ[ℂ] chiral true)
     (hT : ∀ g, T.comp (chiralRep false g) = (chiralRep true g).comp T) : T = 0 := by
   have h := hT volume
@@ -378,8 +359,6 @@ assert_pure_kernel chiralWitness
 assert_pure_kernel chiralWitness_ne_zero
 assert_pure_kernel chiral_minusOne_ne_one
 assert_pure_kernel chiral_intertwiner_zero
-#print axioms continuous_chiral_vector
-#print axioms chiral_intertwiner_zero
 
 assert_pure_kernel evenIndex
 assert_pure_kernel oddIndex
@@ -391,10 +370,7 @@ assert_pure_kernel volume
 assert_pure_kernel volume_phase
 assert_pure_kernel dirac_volume
 assert_pure_kernel chiral_volume
-#print axioms dirac_volume
-#print axioms chiral_volume
 
-#check chiralRep
 assert_pure_kernel chiral
 assert_pure_kernel mem_chiral_iff
 assert_pure_kernel dirac_preserves_chiral
@@ -402,9 +378,6 @@ assert_pure_kernel chiralRep
 assert_pure_kernel chiralCoordinates
 assert_pure_kernel chiral_dimension
 assert_pure_kernel chiral_minusOne
-#print axioms chiralRep
-#print axioms chiral_dimension
-#print axioms chiral_minusOne
 
 assert_pure_kernel parity
 assert_pure_kernel parity_flip
@@ -412,7 +385,6 @@ assert_pure_kernel grading
 assert_pure_kernel grading_gamma
 assert_pure_kernel grading_clifford
 assert_pure_kernel grading_dirac
-#print axioms grading_dirac
 
 assert_pure_kernel BasisIndex
 assert_pure_kernel DiracSpace
@@ -428,8 +400,6 @@ assert_pure_kernel vector
 assert_pure_kernel vector_basis
 assert_pure_kernel cliffordRep_vector
 
-#check cliffordRep
-#check diracRep
 assert_pure_kernel gamma_square
 assert_pure_kernel gamma_anticommute
 assert_pure_kernel vector_square
@@ -437,8 +407,5 @@ assert_pure_kernel cliffordRep
 assert_pure_kernel diracRep
 assert_pure_kernel dirac_dimension
 assert_pure_kernel dirac_minusOne
-#print axioms cliffordRep
-#print axioms diracRep
-#print axioms dirac_minusOne
 end
 end PhysProof.EuclideanSpin10Spinor

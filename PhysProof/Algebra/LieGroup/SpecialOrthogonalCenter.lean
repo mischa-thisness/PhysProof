@@ -1,11 +1,8 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-
-The center of SO(n) for n at least three, and connected central subgroups.
--/
 import PhysProof.Algebra.LieGroup.SpecialOrthogonalCentralizer
 import Mathlib.Topology.Separation.Connected
 import PhysProof.Util.AssertPureKernel
+
+/-! Compact Lie Groups: Special Orthogonal Center — Formalizes `mem_center_iff_scalar`, `eq_one_or_neg_one_of_mem_center`, `eq_scalar_of_orthogonal_line_block`. -/
 
 noncomputable section
 
@@ -13,8 +10,6 @@ namespace PhysProof.SpecialOrthogonalCenter
 
 open Matrix
 
-/-- In dimension at least three, a special orthogonal matrix is central exactly
-when it is scalar. This characterizes the actual group center. -/
 theorem mem_center_iff_scalar {n : ℕ} (hn : 3 ≤ n) (A : SpecialOrthogonalGroup n) :
     A ∈ Subgroup.center (SpecialOrthogonalGroup n) ↔
       ∃ μ : ℝ, A.val = μ • (1 : Matrix (Fin n) (Fin n) ℝ) := by
@@ -30,7 +25,6 @@ theorem mem_center_iff_scalar {n : ℕ} (hn : 3 ≤ n) (A : SpecialOrthogonalGro
     change B.val * A.val = A.val * B.val
     rw [hA, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, Matrix.one_mul]
 
-/-- Only the two scalar orthogonal matrices can belong to the center. -/
 theorem eq_one_or_neg_one_of_mem_center {n : ℕ} (hn : 3 ≤ n)
     (A : SpecialOrthogonalGroup n) (hA : A ∈ Subgroup.center (SpecialOrthogonalGroup n)) :
     A.val = 1 ∨ A.val = -1 := by
@@ -39,7 +33,6 @@ theorem eq_one_or_neg_one_of_mem_center {n : ℕ} (hn : 3 ≤ n)
   intro B
   exact congrArg Subtype.val ((Subgroup.mem_center_iff.mp hA B).symm)
 
-/-- The center is finite, whether or not negative identity has determinant one. -/
 theorem center_finite {n : ℕ} (hn : 3 ≤ n) :
     (Subgroup.center (SpecialOrthogonalGroup n) : Set (SpecialOrthogonalGroup n)).Finite := by
   have hfin : ({1, -1} : Set (Matrix (Fin n) (Fin n) ℝ)).Finite := Set.toFinite _
@@ -50,8 +43,6 @@ theorem center_finite {n : ℕ} (hn : 3 ≤ n) :
   simpa only [Set.mem_preimage, Set.mem_insert_iff, Set.mem_singleton_iff] using
     eq_one_or_neg_one_of_mem_center hn A hA
 
-/-- A connected subgroup contained in the center is trivial. Closedness is not
-needed: a finite T1 subspace is discrete, and a connected discrete group is singleton. -/
 theorem connected_eq_bot_of_le_center {n : ℕ} (hn : 3 ≤ n)
     (N : Subgroup (SpecialOrthogonalGroup n)) [ConnectedSpace N]
     (hN : N ≤ Subgroup.center (SpecialOrthogonalGroup n)) : N = ⊥ := by
@@ -66,7 +57,6 @@ theorem connected_eq_bot_of_le_center {n : ℕ} (hn : 3 ≤ n)
   have h : (⟨A, hA⟩ : N) = 1 := Subsingleton.elim _ _
   exact congrArg Subtype.val h
 
-/-- Negative identity is a genuine nonidentity element of the center of SO(4). -/
 theorem four_dimensional_center_nontrivial :
     ∃ A : SpecialOrthogonalGroup 4,
       A ∈ Subgroup.center (SpecialOrthogonalGroup 4) ∧ A ≠ 1 := by
@@ -80,7 +70,6 @@ theorem four_dimensional_center_nontrivial :
   change (-1 : Matrix (Fin 4) (Fin 4) ℝ) 0 0 = (1 : Matrix (Fin 4) (Fin 4) ℝ) 0 0 at h00
   norm_num at h00
 
-/-- The connectedness premise cannot be dropped, even for the actual finite center. -/
 theorem four_dimensional_center_not_connected :
     ¬ ConnectedSpace (Subgroup.center (SpecialOrthogonalGroup 4)) := by
   intro h
@@ -91,8 +80,6 @@ theorem four_dimensional_center_not_connected :
   rw [hbot] at hA
   exact hne hA
 
-/-- In even ambient dimension, a special orthogonal matrix that is scalar on
-an odd-dimensional hyperplane cannot act by a different scalar on the remaining line. -/
 theorem eq_scalar_of_orthogonal_line_block {a b : ℕ} (ha : a = 1) (hb : Odd b)
     (B : Matrix (Fin a ⊕ Fin b) (Fin a ⊕ Fin b) ℝ) (C : Matrix (Fin a) (Fin a) ℝ)
     (μ : ℝ) (hB : B = Matrix.fromBlocks C 0 0 (μ • (1 : Matrix (Fin b) (Fin b) ℝ)))
@@ -129,9 +116,6 @@ theorem eq_scalar_of_orthogonal_line_block {a b : ℕ} (ha : a = 1) (hb : Odd b)
       (0 : Matrix (Fin 1) (Fin b) ℝ) (0 : Matrix (Fin b) (Fin 1) ℝ)
       (1 : Matrix (Fin b) (Fin b) ℝ)).symm
 
-/-- The odd-dimensional hyperplane condition is essential: the half-turn
-`diag(1,-1,-1)` is special orthogonal and scalar on its even-dimensional
-hyperplane, but the whole matrix is not scalar. -/
 theorem even_hyperplane_block_counterexample :
     ∃ B : Matrix (Fin 1 ⊕ Fin 2) (Fin 1 ⊕ Fin 2) ℝ,
       B = Matrix.fromBlocks 1 0 0 (-1) ∧ B * B.transpose = 1 ∧ B.det = 1 ∧
@@ -150,8 +134,6 @@ theorem even_hyperplane_block_counterexample :
     norm_num [B, Matrix.fromBlocks] at h0 h1
     linarith
 
-#check mem_center_iff_scalar
-#check connected_eq_bot_of_le_center
 assert_pure_kernel mem_center_iff_scalar
 assert_pure_kernel eq_one_or_neg_one_of_mem_center
 assert_pure_kernel center_finite

@@ -1,18 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.PauliJordan
 import PhysProof.Analysis.UnboundedOperator.AntiunitaryConjugation
 
-/-!
-# Actual conjugation on the massive one-particle space
-
-Pointwise complex conjugation lifts to the completed L² space of the actual
-positive mass-shell measure. It is an antiunitary involution, reverses the
-positive-phase coordinate translations, and sends the Fourier restriction of
-a real spacetime test to the restriction of its spacetime reflection.
-
-This is a concrete one-particle construction. It does not assume or construct
-a generic Wightman reconstruction, a Fock antiunitary, or a Borchers net.
-The positive inverse-Fourier convention and its `2π` frequency are unchanged.
--/
+/-! Actual conjugation on the massive one-particle space — Pointwise complex conjugation lifts to the completed L² space of the actual positive mass-shell measure. -/
 
 noncomputable section
 
@@ -21,17 +10,14 @@ open scoped ComplexConjugate
 
 namespace PhysProof.MassShellConjugation
 
--- Use the underlying L² representative only within this file.
 local instance (m : ℝ) (hm : 0 < m) :
     CoeFun (OneParticleSpace m hm) (fun _ => PauliJordan.Momentum → ℂ) :=
   Lp.instCoeFun
 
-/-- The actual continuous conjugate-linear L² lift of scalar conjugation. -/
 def conjugate (m : ℝ) (hm : 0 < m) :
     OneParticleSpace m hm →L⋆[ℂ] OneParticleSpace m hm :=
   (starL ℂ : ℂ ≃L⋆[ℂ] ℂ).toContinuousLinearMap.compLpL 2 (massShellMeasure m hm)
 
-/-- The selected L² representatives agree with pointwise conjugation almost everywhere. -/
 theorem conjugate_coeFn (m : ℝ) (hm : 0 < m) (u : OneParticleSpace m hm) :
     (conjugate m hm u : Lp ℂ 2 (massShellMeasure m hm)) =ᵐ[massShellMeasure m hm]
       fun p => conj ((u : Lp ℂ 2 (massShellMeasure m hm)) p) :=
@@ -43,7 +29,6 @@ theorem conjugate_eq_star (m : ℝ) (hm : 0 < m) (u : OneParticleSpace m hm) :
   filter_upwards [conjugate_coeFn m hm u, Lp.coeFn_star u] with p hp hs
   exact hp.trans hs.symm
 
-/-- Conjugation swaps the actual integrated L² inner product. -/
 theorem conjugate_inner (m : ℝ) (hm : 0 < m) (u v : OneParticleSpace m hm) :
     @inner ℂ (OneParticleSpace m hm) _ (conjugate m hm u) (conjugate m hm v) =
       @inner ℂ (OneParticleSpace m hm) _ v u := by
@@ -62,7 +47,6 @@ theorem conjugate_inner (m : ℝ) (hm : 0 < m) (u v : OneParticleSpace m hm) :
   rw [conjugate_eq_star, conjugate_eq_star]
   exact star_star _
 
-/-- A constructed antiunitary involution, with no symmetry premise. -/
 def involution (m : ℝ) (hm : 0 < m) : AntiunitaryInvolution (OneParticleSpace m hm) where
   toFun := conjugate m hm
   antilinear := by intros; simp only [map_add, map_smulₛₗ]
@@ -85,7 +69,6 @@ private theorem conjugate_phaseSymbol (ω : PauliJordan.Momentum → ℝ) (t : �
   push_cast
   ring
 
-/-- Actual measurable phase multiplication is reversed at every real time. -/
 theorem conjugate_phaseL2 (m : ℝ) (hm : 0 < m) (ω : PauliJordan.Momentum → ℝ)
     (hω : Measurable ω) (t : ℝ) (u : OneParticleSpace m hm) :
     conjugate m hm (UnboundedOperator.phaseL2 ω hω t u) =
@@ -97,7 +80,6 @@ theorem conjugate_phaseL2 (m : ℝ) (hm : 0 < m) (ω : PauliJordan.Momentum → 
     conjugate_coeFn m hm u] with p h1 h2 h3 h4
   simp only [h1, h2, h3, h4, map_mul, conjugate_phaseSymbol]
 
-/-- Positive `2π` times the actual mass-shell coordinate, on completed L². -/
 def coordinateTranslation (m : ℝ) (hm : 0 < m) (μ : Fin 4) (t : ℝ) :
     OneParticleSpace m hm →L[ℂ] OneParticleSpace m hm :=
   UnboundedOperator.phaseL2 (massShellCoordinateFrequency m hm μ)
@@ -124,7 +106,6 @@ theorem conjugate_coordinateTranslation (m : ℝ) (hm : 0 < m) (μ : Fin 4) (t :
       coordinateTranslation m hm μ (-t) (conjugate m hm u) :=
   conjugate_phaseL2 m hm _ _ t u
 
-/-- Fourier reflection of an actual real test agrees with L² conjugation. -/
 theorem conjugate_restriction (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
     conjugate m hm (massShellRestriction m hm f) =
       massShellRestriction m hm (PauliJordan.reflect f) := by
@@ -140,7 +121,6 @@ theorem conjugate_restriction (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
   rw [h1, h2, h3]
   exact (PauliJordan.restriction_reflect m hm f p).symm
 
-/-- Coordinate translation reversal is also tied to the original test action. -/
 theorem conjugate_translated_restriction (m : ℝ) (hm : 0 < m) (μ : Fin 4) (t : ℝ)
     (f : SchwartzSpace4) :
     conjugate m hm (massShellRestriction m hm
@@ -151,9 +131,6 @@ theorem conjugate_translated_restriction (m : ℝ) (hm : 0 < m) (μ : Fin 4) (t 
   rw [← coordinateTranslation_restriction, conjugate_coordinateTranslation,
     conjugate_restriction, coordinateTranslation_restriction]
 
-/-- A compact real bump is a genuinely nonzero mass-shell L² vector; conjugation
-fixes it and negates its imaginary multiple. Open-positive measure supplies the
-nonzero L² conclusion, rather than a value at a singleton alone. -/
 theorem compact_imaginary_control (m : ℝ) (hm : 0 < m) :
     ∃ h : SchwartzMap PauliJordan.Momentum ℂ,
       HasCompactSupport (h : PauliJordan.Momentum → ℂ) ∧ h 0 = 1 ∧
@@ -200,11 +177,6 @@ theorem compact_imaginary_control (m : ℝ) (hm : 0 < m) :
     simpa [two_smul] using hs.symm
   exact hI ((smul_eq_zero.mp hz).resolve_left (by norm_num))
 
-#check involution
-#check conjugate_coordinateTranslation
-#check conjugate_restriction
-#check compact_imaginary_control
-
 example (f : SchwartzSpace4) :
     conjugate 1 one_pos (massShellRestriction 1 one_pos f) =
       massShellRestriction 1 one_pos (PauliJordan.reflect f) :=
@@ -223,9 +195,5 @@ assert_pure_kernel conjugate_coordinateTranslation
 assert_pure_kernel conjugate_restriction
 assert_pure_kernel conjugate_translated_restriction
 assert_pure_kernel compact_imaginary_control
-
-#print axioms involution
-#print axioms conjugate_translated_restriction
-#print axioms compact_imaginary_control
 
 end PhysProof.MassShellConjugation

@@ -5,12 +5,15 @@ Source: lean/OAI/Analysis/CoulombIonization/FormDomain/WeakDerivative.lean
 PhysProof changes: namespace/imports; IntegratedStability retains only the
 Hardy and energy-lower-bound section. See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Convolution
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Tactic
+
+/-! Coulomb Quadratic Form: Weak Derivative — Formalizes `IsWeakDerivative`, `congr_ae`, `orthogonal_weakGraphValue_zero`, `weakGraphValue_denseRange`. -/
 
 namespace PhysProof
 
@@ -223,7 +226,6 @@ lemma orthogonal_weakGraphValue_zero (v : ι → E)
     rw [heq] at hw
     simpa only [Complex.real_smul, mul_comm] using hw
   exact Lp.ext (hzero.trans (Lp.coeFn_zero ℂ 2 volume).symm)
-
 
 theorem weakGraphValue_denseRange (v : ι → E) : DenseRange (weakGraphValue v) := by
   have horth : (weakGraphValue v).rangeᗮ = ⊥ :=

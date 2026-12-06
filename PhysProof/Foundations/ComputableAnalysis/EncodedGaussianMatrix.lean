@@ -8,19 +8,8 @@ import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
 import Mathlib.Algebra.BigOperators.Fin
 
-/-!
-# Effective finite Gaussian-integer matrices
+/-! Effective finite Gaussian-integer matrices — Flat integer-pair data carry a matrix of an explicitly supplied dimension. -/
 
-Flat integer-pair data carry a matrix of an explicitly supplied dimension.
-Entries beyond the supplied list are zero. Arithmetic on the pairs is connected
-to Mathlib's Gaussian-integer ring without installing a new encoding instance.
-The finite permutation algorithm is proved equal to the actual determinant.
-Shifted leading blocks support exact nonzero and sign tests on its real part.
-These are primitive-recursive functions, without an efficiency claim: the
-permutation enumeration grows factorially. No spectral-gap assertion is made here.
--/
-
--- Expose matrix function types to Lean 4.36 tactic matching.
 attribute [local implicit_reducible] Matrix
 
 namespace PhysProof.EncodedGaussianMatrix
@@ -78,7 +67,6 @@ theorem primrec_mul : Primrec₂ mul := by
 theorem primrec_conjugate : Primrec conjugate :=
   Primrec.fst.pair (primrec_int_neg.comp Primrec.snd)
 
-/-- Row-major lookup with zero padding; extra list entries are ignored. -/
 def entry (d : Data) (i j : ℕ) : Code := d.2.getD (i * d.1 + j) (0, 0)
 
 def toMatrix (d : Data) : Matrix (Fin d.1) (Fin d.1) GaussianInt :=
@@ -99,7 +87,6 @@ private theorem primrec_bounded_forall {α : Type*} [Primcodable α]
   exact (hs.forall_mem_list.comp (Primrec.list_range.comp hf) Primrec.id).of_eq
     (fun _ => by simp)
 
-/-- A finite test for equality to the conjugate transpose. -/
 def Hermitian (d : Data) : Prop :=
   ∀ i < d.1, ∀ j < d.1, entry d i j = conjugate (entry d j i)
 
@@ -126,7 +113,6 @@ theorem hermitian_iff (d : Data) : Hermitian d ↔ (toMatrix d).IsHermitian := b
     apply toGaussian_injective
     exact (congrFun (congrFun h ⟨i, hi⟩) ⟨j, hj⟩).symm
 
-/-- Insertion at every possible position is primitive recursive. -/
 theorem primrec_permutationsAux : Primrec₂ (@List.permutations'Aux ℕ) := by
   let step : (ℕ × List ℕ) → ℕ × List ℕ × List (List ℕ) → List (List ℕ) :=
     fun a s => (a.1 :: s.1 :: s.2.1) :: s.2.2.map (fun t => s.1 :: t)
@@ -149,7 +135,6 @@ theorem primrec_permutationsAux : Primrec₂ (@List.permutations'Aux ℕ) := by
     rw [ih]
     rfl
 
-/-- The elementary permutation enumeration, without a higher-order recursion. -/
 theorem primrec_permutations : Primrec (@List.permutations' ℕ) := by
   have hstep : Primrec₂ (fun (_ : List ℕ) (s : ℕ × List (List ℕ)) =>
       s.2.flatMap (List.permutations'Aux s.1)) := by
@@ -201,7 +186,6 @@ private theorem primrec_int_product : Primrec (List.prod : List ℤ → ℤ) := 
   | nil => rfl
   | cons x l ih => simp only [List.foldr_cons, List.prod_cons, ih]
 
-/-- The sign of a permutation list, expressed using only comparisons and products. -/
 def permutationSign (l : List ℕ) : ℤ :=
   ((List.range l.length).map fun j =>
     ((List.range j).map fun i => if l.getD i 0 < l.getD j 0 then (1 : ℤ) else -1).prod).prod
@@ -220,7 +204,6 @@ theorem primrec_permutationSign : Primrec permutationSign := by
   exact primrec_int_product.comp
     (Primrec.list_map (Primrec.list_range.comp Primrec.list_length) inner)
 
-/-- Leibniz determinant computed entirely from finite integer-pair data. -/
 def determinant (d : Data) : Code :=
   sum (((List.range d.1).permutations').map fun l =>
     mul (permutationSign l, 0)
@@ -274,7 +257,6 @@ private theorem prod_range_eq_Iio {M : Type*} [CommMonoid M] {n : ℕ}
   · intro i hi
     rfl
 
-/-- The computed comparison product is exactly the mathematical permutation sign. -/
 theorem permutationSign_eq {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     permutationSign (permutationList σ) = (σ.sign : ℤ) := by
   rw [permutationSign, permutationList_length, prod_range_eq_fin]
@@ -315,7 +297,6 @@ theorem exists_permutationList {n : ℕ} {l : List ℕ}
   · intro i hi hj
     simp [permutationList, σ, f]
 
-/-- The computed finite expression agrees with Mathlib's determinant in every dimension. -/
 theorem toGaussian_determinant (d : Data) :
     toGaussian (determinant d) = Matrix.det (toMatrix d) := by
   classical
@@ -347,7 +328,6 @@ theorem toGaussian_determinant (d : Data) :
     simp only [permutationList_getD]
     rfl
 
-/-- Integer-scaled leading principal submatrix, shifted by an integer scalar. -/
 def leadingShift (d : Data) (k : ℕ) (a b : ℤ) : Data :=
   let m := min k d.1
   (m, (List.range (m * m)).map fun t =>
@@ -441,7 +421,6 @@ theorem determinant_re_ne_zero_iff (d : Data) :
 
 attribute [local implicit_reducible] leadingShift
 
-/-- The complex matrix of the shifted data, with the precise leading-submatrix convention. -/
 theorem toComplexMatrix_leadingShift (d : Data) (k : ℕ) (a b : ℤ) :
     (toMatrix (leadingShift d k a b)).map GaussianInt.toComplex =
       (b : ℂ) • ((toMatrix d).map GaussianInt.toComplex).submatrix
@@ -468,7 +447,6 @@ theorem primrec_determinant_negative : PrimrecPred (fun d => (determinant d).1 <
 theorem primrec_determinant_nonzero : PrimrecPred (fun d => (determinant d).1 ≠ 0) :=
   (Primrec.eq.comp (Primrec.fst.comp primrec_determinant) (Primrec.const 0)).not
 
-/-- A genuinely complex Hermitian example with determinant five. -/
 def complexControl : Data := (2, [(2, 0), (0, 1), (0, -1), (3, 0)])
 
 theorem complexControl_determinant : determinant complexControl = (5, 0) := by
@@ -485,7 +463,6 @@ theorem determinant_zero_dimension (l : List Code) : determinant (0, l) = (1, 0)
 theorem complexControl_shifted :
     determinant (leadingShift complexControl 2 1 2) = (11, 0) := by rfl
 
-/-- Both sign boundaries occur for actual matrices, including a singular one. -/
 theorem complexControl_negative_shift :
     determinant (leadingShift complexControl 2 2 1) = (-1, 0) := by rfl
 
@@ -528,12 +505,6 @@ assert_pure_kernel hermitian_iff
 assert_pure_kernel primrec_permutationsAux
 assert_pure_kernel primrec_permutations
 
-#check toMatrix
-#check primrec_entry
-#check primrec_shiftDeterminant
-#check toComplexMatrix_leadingShift
-#print axioms toGaussian_determinant
-#print axioms primrec_shiftDeterminant
 assert_pure_kernel toGaussian_mul
 assert_pure_kernel primrec_add
 assert_pure_kernel primrec_neg

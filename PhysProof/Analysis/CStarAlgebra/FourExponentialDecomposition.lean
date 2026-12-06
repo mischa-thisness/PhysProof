@@ -2,13 +2,7 @@ import Mathlib.Analysis.CStarAlgebra.Unitary.Span
 import Mathlib.Analysis.CStarAlgebra.Unitary.Connected
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Four actual exponentials with a uniform coefficient bound
-
-Normalization by twice the operator norm keeps the constructed unitaries away
-from the logarithm's cut. Every logarithm and exponential lives in the same
-C-star algebra as the input. No logarithm of an arbitrary unitary is assumed.
--/
+/-! Four actual exponentials with a uniform coefficient bound — Normalization by twice the operator norm keeps the constructed unitaries away from the logarithm's cut. -/
 
 noncomputable section
 open Complex selfAdjoint Unitary
@@ -17,7 +11,6 @@ open scoped ComplexStarModule
 namespace PhysProof.FourExponentialDecomposition
 variable {A : Type*} [CStarAlgebra A]
 
-/-- A unitary with real part of norm at most one half lies inside the logarithm chart. -/
 theorem norm_sub_one_lt_two (u : unitary A) (hu : ‖ℜ (u : A)‖ ≤ 1 / 2) :
     ‖(u : A) - 1‖ < 2 := by
   nontriviality A
@@ -37,7 +30,6 @@ theorem norm_sub_one_lt_two (u : unitary A) (hu : ‖ℜ (u : A)‖ ≤ 1 / 2) :
       _ ≤ 3 := by linarith
   nlinarith [norm_nonneg ((u : A) - 1)]
 
-/-- The same strict chart bound holds for the inverse unitary. -/
 theorem norm_star_sub_one_lt_two (u : unitary A) (hu : ‖(u : A) - 1‖ < 2) :
     ‖((star u : unitary A) : A) - 1‖ < 2 := by
   rw [Unitary.coe_star, show star (u : A) - 1 = star ((u : A) - 1) by
@@ -47,7 +39,6 @@ theorem norm_star_sub_one_lt_two (u : unitary A) (hu : ‖(u : A) - 1‖ < 2) :
 section Ordered
 variable [PartialOrder A] [StarOrderedRing A]
 
-/-- The normalized construction produces four actual exponential unitaries. -/
 theorem exists_four_exponentials_ordered (x : A) :
     ∃ c : Fin 4 → ℂ, ∃ h : Fin 4 → selfAdjoint A,
       x = ∑ i, c i • (expUnitary (h i) : A) ∧ ∀ i, ‖c i‖ ≤ ‖x‖ := by
@@ -99,8 +90,6 @@ theorem exists_four_exponentials_ordered (x : A) :
 
 end Ordered
 
-/-- Every element is a sum of four exponentials in its own algebra, with total coefficient norm
-at most four times its norm. No connectedness of the entire unitary group is required. -/
 theorem exists_four_exponentials (x : A) :
     ∃ c : Fin 4 → ℂ, ∃ h : Fin 4 → selfAdjoint A,
       x = ∑ i, c i • (expUnitary (h i) : A) ∧ ∀ i, ‖c i‖ ≤ ‖x‖ := by
@@ -108,27 +97,21 @@ theorem exists_four_exponentials (x : A) :
   let _ := CStarAlgebra.spectralOrderedRing
   exact exists_four_exponentials_ordered x
 
-/-- The coefficient bound is the uniform factor four used in finite-vector approximation. -/
 theorem coefficient_sum_le {x : A} {c : Fin 4 → ℂ} (hc : ∀ i, ‖c i‖ ≤ ‖x‖) :
     ∑ i, ‖c i‖ ≤ 4 * ‖x‖ := by
   calc
     _ ≤ ∑ _ : Fin 4, ‖x‖ := Finset.sum_le_sum fun i _ => hc i
     _ = _ := by simp
 
-/-- The logarithm-chart premise is substantive: the negative identity is at the excluded edge. -/
 theorem negative_identity_control :
     (-1 : ℂ) ∈ unitary ℂ ∧ ‖(-1 : ℂ) - 1‖ = 2 := by
   norm_num [Unitary.mem_iff, Complex.norm_def]
 
-#check @exists_four_exponentials
 assert_pure_kernel norm_sub_one_lt_two
 assert_pure_kernel norm_star_sub_one_lt_two
 assert_pure_kernel exists_four_exponentials_ordered
 assert_pure_kernel exists_four_exponentials
 assert_pure_kernel coefficient_sum_le
 assert_pure_kernel negative_identity_control
-#print axioms norm_sub_one_lt_two
-#print axioms exists_four_exponentials
-#print axioms negative_identity_control
 
 end PhysProof.FourExponentialDecomposition

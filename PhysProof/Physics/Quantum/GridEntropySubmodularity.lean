@@ -1,21 +1,7 @@
 import PhysProof.Physics.Quantum.GridPureRegion
 
-/-!
-# Entropy submodularity for arbitrary grid regions
+/-! Entropy submodularity for arbitrary grid regions — Split A ∪ B into the disjoint regions A \ B, A ∩ B, and B \ A. -/
 
-Split A ∪ B into the disjoint regions A \ B, A ∩ B, and B \ A. The actual union
-reduction is relabeled by their configuration spaces. Compatibility of the two
-grouping orders identifies its actual marginals, so finite-state strong
-subadditivity gives S(A ∪ B) + S(A ∩ B) ≤ S(A) + S(B). Entropy nonnegativity then
-gives union subadditivity without a disjointness assumption.
-
-Only normalization is assumed. No marginal identity, entropy inequality,
-purity, product, Hamiltonian or gap conclusion is supplied as a premise.
-Arbitrary-overlap conditional mutual information is not claimed nonnegative:
-the Bell control below makes the usual four-entropy expression negative when
-the two named regions overlap outside the conditioner.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators ComplexOrder
 namespace PhysProof.GridQuantumState
@@ -92,8 +78,6 @@ private theorem triple_gluing (A B : Finset (Vertex L))
     simp [unionRightPartition, unionLeftPartition, partitionA, partitionB,
       regionPartitionEquiv, ha, hb]
 
-/-- Strong subadditivity of the actual reduced states gives grid entropy
-submodularity for arbitrary, possibly overlapping, regions. -/
 theorem vonNeumannEntropy_submodular (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A B : Finset (Vertex L)) :
     vonNeumannEntropy Ω (A ∪ B) + vonNeumannEntropy Ω (A ∩ B) ≤
@@ -130,39 +114,32 @@ theorem vonNeumannEntropy_submodular (Ω : State L q) (hΩ : ‖Ω‖ = 1)
   rw [hQ, hA, hB, hU] at h
   simpa only [Sᵥₙ_relabel, ← vonNeumannEntropy_eq_library Ω hΩ] using h
 
-/-- Union entropy is subadditive even when the regions overlap. -/
 theorem vonNeumannEntropy_union_le_add_general (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A B : Finset (Vertex L)) :
     vonNeumannEntropy Ω (A ∪ B) ≤ vonNeumannEntropy Ω A + vonNeumannEntropy Ω B := by
   linarith [vonNeumannEntropy_submodular Ω hΩ A B,
     vonNeumannEntropy_nonneg Ω hΩ (A ∩ B)]
 
--- Actual basis product states attain equality in the stronger inequality.
 example (c : Configuration L q) (A B : Finset (Vertex L)) :
     vonNeumannEntropy (productGround c) (A ∪ B) +
         vonNeumannEntropy (productGround c) (A ∩ B) =
       vonNeumannEntropy (productGround c) A + vonNeumannEntropy (productGround c) B := by
   simp
 
--- Identical overlapping regions attain equality for every actual state.
 example (Ω : State L q) (A : Finset (Vertex L)) :
     vonNeumannEntropy Ω (A ∪ A) + vonNeumannEntropy Ω (A ∩ A) =
       vonNeumannEntropy Ω A + vonNeumannEntropy Ω A := by simp
 
--- The empty-region endpoint directly instantiates the new general union bound.
 example (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A : Finset (Vertex L)) :
     vonNeumannEntropy Ω A ≤ vonNeumannEntropy Ω ∅ + vonNeumannEntropy Ω A := by
   simpa only [Finset.empty_union] using vonNeumannEntropy_union_le_add_general Ω hΩ ∅ A
 
--- Disjoint subadditivity is recovered without importing the separate disjoint leaf.
 example (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B : Finset (Vertex L))
     (hAB : Disjoint A B) :
     vonNeumannEntropy Ω (A ∪ B) ≤ vonNeumannEntropy Ω A + vonNeumannEntropy Ω B := by
   have hi : A ∩ B = ∅ := Finset.disjoint_iff_inter_eq_empty.mp hAB
   simpa [hi, vonNeumannEntropy_empty Ω hΩ] using vonNeumannEntropy_submodular Ω hΩ A B
 
--- The four-entropy CMI expression can be negative for arbitrary overlaps:
--- take F=G equal to one Bell endpoint and H=Fᶜ. No CMI-nonnegativity claim follows.
 example :
     let F : Finset (Vertex 2) := {(0, 1)}
     let H := Fᶜ
@@ -178,10 +155,6 @@ example :
   · have hp : 0 < Real.log 2 := Real.log_pos (by norm_num)
     linarith
 
-#check vonNeumannEntropy_submodular
-#check vonNeumannEntropy_union_le_add_general
 assert_pure_kernel vonNeumannEntropy_submodular
 assert_pure_kernel vonNeumannEntropy_union_le_add_general
-#print axioms vonNeumannEntropy_submodular
-#print axioms vonNeumannEntropy_union_le_add_general
 end PhysProof.GridQuantumState

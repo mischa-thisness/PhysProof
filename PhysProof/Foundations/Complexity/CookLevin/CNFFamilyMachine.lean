@@ -1,19 +1,11 @@
 import PhysProof.Foundations.Complexity.CookLevin.OutputDefinability
 import PhysProof.Foundations.Complexity.CookLevin.CNFSerialization
 
-/-!
-# A timed printer for explicitly definable CNF families
+/-! A timed printer for explicitly definable CNF families — The inputs to this compiler are expression witnesses for clause counts, widths, variable indices and polarities. -/
 
-The inputs to this compiler are expression witnesses for clause counts, widths,
-variable indices and polarities. It constructs a finite-alphabet TM2 that writes
-our exact nested-list encoding in polynomial time. Instantiating these witnesses
-for the full NP tableau remains separate work. No runtime hypothesis is assumed.
--/
 namespace PhysProof.CookLevin.CNFFamilyMachine
 open BoundedExpr CNFExpansion
 
-/-- A formula family whose enumeration is described in the bounded language.
-The two arguments of literal expressions are literal index, then clause index. -/
 structure Family where
   clauses : List Bool → ℕ
   width : List Bool → ℕ → ℕ
@@ -58,7 +50,6 @@ theorem bits_def (F : Family) :
   simp [CNFSerialization.encode, CNFSerialization.encodeList, formula,
     List.flatMap_map, Function.comp_def, natBits]
 
-/-- A concrete finite machine is obtained from the expression witness. -/
 noncomputable def computation (F : Family) :
     Turing.TM2ComputableInPolyTime id CNFSerialization.encode F.formula :=
   Output.realizes CNFSerialization.encode F.formula
@@ -74,8 +65,6 @@ theorem decode_output (F : Family) (x : List Bool) :
 
 end Family
 
-/-- One clause containing the input bits as polarities. Empty input produces one
-empty clause, which is unsatisfiable; this exercises the serializer's boundary. -/
 def inputClause : Family where
   clauses := fun _ => 1
   width := fun x _ => x.length
@@ -86,7 +75,6 @@ def inputClause : Family where
   index_def := Def.arg 0
   polarity_def := FDef.bool ((Def.arg 0).bit)
 
-/-- One unit clause per input bit. Empty input produces zero clauses. -/
 def inputUnits : Family where
   clauses := List.length
   width := fun _ _ => 1
@@ -109,8 +97,6 @@ example : ¬(inputClause.formula []).Satisfiable := by
 example : (inputUnits.formula []).Satisfiable := by
   exact ⟨fun _ => false, by simp [inputUnits, Family.formula, Formula.Holds]⟩
 
-#check inputClause.computation.outputsFun
-#check inputUnits.computation.outputsFun
 assert_pure_kernel Family.computation
 assert_pure_kernel Family.computation_alphabet
 assert_pure_kernel Family.decode_output

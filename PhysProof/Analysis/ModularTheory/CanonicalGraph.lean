@@ -5,16 +5,17 @@ lean/OAI/Analysis/ModularRecovery/CanonicalGraph.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.Recovery
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 
+/-! The closed graph and block operators of a cyclic separating vector. -/
+
 set_option backward.isDefEq.respectTransparency false
 
 namespace PhysProof.ModularTheory
-
-/-! The closed graph and block operators of a cyclic separating vector. -/
 
 universe u uE
 

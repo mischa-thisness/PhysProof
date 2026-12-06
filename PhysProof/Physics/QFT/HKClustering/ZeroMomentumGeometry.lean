@@ -2,15 +2,7 @@ import PhysProof.Physics.QFT.HKClustering.WightmanNondegeneracy
 import PhysProof.Analysis.UnboundedOperator.MeasurableMapPVMOnL2
 import PhysProof.Physics.QFT.FreeField.MassShellLorentz
 
-/-!
-# Geometry and representation of the zero-momentum model
-
-`H = L²(ℝ⁴, Lebesgue + δ₀)`. The momentum of a point `p` is `p` when `p` lies in the Lorentz-invariant
-band `V_Δ = {p₀ ≥ Δ, p² ≥ Δ²}` and `0` otherwise. `U(a, A) f (p) = e^{i a·q(p)} f(Λᵀ p)`. The atom at
-the origin is the vacuum. Off the band the translations act trivially, and `SL(2,ℂ)` acts there by
-moving points, so the zero-energy subspace is infinite-dimensional and the only vector in it fixed by
-all of `SL(2,ℂ)` is the vacuum's multiple.
--/
+/-! Geometry and representation of the zero-momentum model — `H = L²(ℝ⁴, Lebesgue + δ₀)`. The momentum of a point `p` is `p` when `p` lies in the Lorentz-invariant band. -/
 
 noncomputable section
 open MeasureTheory Set Filter Matrix
@@ -24,12 +16,10 @@ open MeasurableMapPVMOnL2 UnboundedOperator MassShellLorentz
 
 abbrev X : Type := Fin 4 → ℝ
 
-/-- Lebesgue measure plus an atom at the origin. -/
 def meas : Measure X := volume + Measure.dirac 0
 
 instance : SigmaFinite meas := by unfold meas; infer_instance
 
-/-- The band above the gap. -/
 def band (Δ : ℝ) : Set X := {p | Δ ≤ p 0 ∧ lorentzInner p p ≤ -Δ ^ 2}
 
 theorem continuous_square : Continuous fun p : X => lorentzInner p p := by
@@ -42,7 +32,6 @@ theorem measurableSet_band (Δ : ℝ) : MeasurableSet (band Δ) := by
     isClosed_le continuous_square continuous_const
   exact (h1.inter h2).measurableSet
 
-/-- The momentum function. -/
 def q (Δ : ℝ) (p : X) : X := (band Δ).indicator id p
 
 theorem q_of_mem {Δ : ℝ} {p : X} (h : p ∈ band Δ) : q Δ p = p := by
@@ -59,7 +48,6 @@ theorem zero_not_mem_band {Δ : ℝ} (hΔ : 0 < Δ) : (0 : X) ∉ band Δ := by
   simp only [Pi.zero_apply] at h
   linarith
 
-/-- The momentum always lies in the closed forward cone. -/
 theorem q_mem_cone {Δ : ℝ} (hΔ : 0 < Δ) (p : X) : q Δ p ∈ forwardLightCone := by
   by_cases h : p ∈ band Δ
   · rw [q_of_mem h]
@@ -70,7 +58,6 @@ theorem q_mem_cone {Δ : ℝ} (hΔ : 0 < Δ) (p : X) : q Δ p ∈ forwardLightCo
     · simp
     · simp [lorentzInner_apply]
 
-/-- `P₀` is `0` or at least `Δ`. -/
 theorem q_zero_cases {Δ : ℝ} (p : X) : q Δ p 0 = 0 ∨ Δ ≤ q Δ p 0 := by
   by_cases h : p ∈ band Δ
   · right
@@ -79,8 +66,6 @@ theorem q_zero_cases {Δ : ℝ} (p : X) : q Δ p 0 = 0 ∨ Δ ≤ q Δ p 0 := by
   · left
     rw [q_of_not_mem h]
     rfl
-
-/-! ## Lorentz invariance of the band -/
 
 theorem lorentzInner_mulVec (Λ : RestrictedLorentzGroup) (x : X) :
     lorentzInner (Λ.val *ᵥ x) (Λ.val *ᵥ x) = lorentzInner x x := by
@@ -95,7 +80,6 @@ theorem lorentzInner_mulVec (Λ : RestrictedLorentzGroup) (x : X) :
       simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
     _ = _ := by rw [Λ.property.1, dotProduct_comm]
 
-/-- A timelike forward vector stays forward. The repo proves this on mass shells. -/
 theorem time_pos_of_timelike (Λ : RestrictedLorentzGroup) {p : X} (h0 : 0 < p 0)
     (hs : lorentzInner p p < 0) : 0 < (Λ.val *ᵥ p) 0 := by
   rw [lorentzInner_apply] at hs
@@ -120,7 +104,6 @@ theorem time_pos_of_timelike (Λ : RestrictedLorentzGroup) {p : X} (h0 : 0 < p 0
   have := transformed_time_pos m hmpos Λ k
   rwa [hshell] at this
 
-/-- The inverse matrix cancels. -/
 theorem inv_mulVec_mulVec (Λ : RestrictedLorentzGroup) (x : X) :
     (Λ⁻¹).val *ᵥ (Λ.val *ᵥ x) = x := by
   rw [Matrix.mulVec_mulVec, ← RestrictedLorentzGroup.mul_val, inv_mul_cancel,
@@ -150,14 +133,11 @@ theorem band_map_iff {Δ : ℝ} (hΔ : 0 < Δ) (Λ : RestrictedLorentzGroup) (p 
     rwa [inv_mulVec_mulVec] at this
   · exact band_map hΔ Λ
 
-/-- **The momentum function is Lorentz equivariant.** -/
 theorem q_map {Δ : ℝ} (hΔ : 0 < Δ) (Λ : RestrictedLorentzGroup) (p : X) :
     q Δ (Λ.val *ᵥ p) = Λ.val *ᵥ q Δ p := by
   by_cases h : p ∈ band Δ
   · rw [q_of_mem h, q_of_mem ((band_map_iff hΔ Λ p).mpr h)]
   · rw [q_of_not_mem h, q_of_not_mem (fun hc => h ((band_map_iff hΔ Λ p).mp hc)), Matrix.mulVec_zero]
-
-/-! ## Lorentz maps preserve the measure -/
 
 theorem measurePreserving_matrix (M : Matrix (Fin 4) (Fin 4) ℝ) (hdet : M.det = 1) :
     MeasurePreserving (fun p : X => M *ᵥ p) meas meas := by
@@ -176,16 +156,13 @@ theorem measurePreserving_mulVec (Λ : RestrictedLorentzGroup) :
     MeasurePreserving (fun p : X => Λ.val *ᵥ p) meas meas :=
   measurePreserving_matrix Λ.val Λ.property.2.1
 
-/-- The dual action on momenta. -/
 def dual (g : PoincareCover) : RestrictedLorentzGroup := transposeLorentz (sl2c_to_lorentz g.2)
 
-/-- The point map of a cover element. -/
 def Tmap (g : PoincareCover) (p : X) : X := (dual g).val *ᵥ p
 
 theorem measurePreserving_Tmap (g : PoincareCover) : MeasurePreserving (Tmap g) meas meas :=
   measurePreserving_mulVec (dual g)
 
-/-- The frequency of a translation. -/
 def freq (Δ : ℝ) (a p : X) : ℝ := a ⬝ᵥ q Δ p
 
 theorem measurable_freq (Δ : ℝ) (a : X) : Measurable (freq Δ a) := by
@@ -195,7 +172,6 @@ theorem measurable_freq (Δ : ℝ) (a : X) : Measurable (freq Δ a) := by
   intro i _
   exact measurable_const.mul ((measurable_pi_apply i).comp (measurable_q Δ))
 
-/-- `U(a, A) f (p) = e^{i a·q(p)} f(Λᵀ p)`, an isometry of `L²`. -/
 def iso (Δ : ℝ) (g : PoincareCover) : Lp ℂ 2 meas →ₗᵢ[ℂ] Lp ℂ 2 meas where
   toLinearMap :=
     (phaseL2 (freq Δ g.1) (measurable_freq Δ g.1) 1).toLinearMap.comp
@@ -208,7 +184,6 @@ def iso (Δ : ℝ) (g : PoincareCover) : Lp ℂ 2 meas →ₗᵢ[ℂ] Lp ℂ 2 m
 
 def U (Δ : ℝ) (g : PoincareCover) : Lp ℂ 2 meas →L[ℂ] Lp ℂ 2 meas := (iso Δ g).toContinuousLinearMap
 
-/-- The defining formula on representatives. -/
 theorem U_coeFn (Δ : ℝ) (g : PoincareCover) (f : Lp ℂ 2 meas) :
     U Δ g f =ᵐ[meas] fun p => phaseSymbol (freq Δ g.1) 1 p * f (Tmap g p) := by
   have h1 := phaseL2_coeFn (freq Δ g.1) (measurable_freq Δ g.1) 1
@@ -277,9 +252,6 @@ theorem U_one (Δ : ℝ) : U Δ 1 = 1 := by
 theorem U_inner (Δ : ℝ) (g : PoincareCover) (x y : Lp ℂ 2 meas) :
     inner ℂ (U Δ g x) (U Δ g y) = inner ℂ x y :=
   (iso Δ g).inner_map_map x y
-
-#print axioms U_mul
-#print axioms U_one
 
 end WightmanTie.ZeroMomentumModel
 end PhysProof

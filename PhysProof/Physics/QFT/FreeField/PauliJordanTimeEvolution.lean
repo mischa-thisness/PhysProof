@@ -1,18 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.PauliJordanTimeSlicing
 
-/-!
-# All-time testwise evolution of the actual Pauli–Jordan kernel
-
-The energy multiplier preserves spatial Schwartz space. Differentiation under
-the actual mass-shell integral gives first and second time derivatives at
-every time, as continuous real-linear functionals of the real test.
-The second derivative is the kernel applied to the actual spatial Laplacian
-minus `(2πm)²`. No differential equation is assumed.
-
-These are testwise derivatives. No strong derivative in a distribution-space
-topology, joint classical regularity, finite propagation, or causal support is
-asserted here. Those remain separate steps toward free-field locality.
--/
+/-! All-time testwise evolution of the actual Pauli–Jordan kernel — The energy multiplier preserves spatial Schwartz space. -/
 
 noncomputable section
 
@@ -21,7 +9,6 @@ open scoped Topology Laplacian
 
 namespace PhysProof.PauliJordan
 
-/-- Multiplication by the actual positive shell energy, as a Schwartz-space CLM. -/
 def energyMultiplier (m : ℝ) (hm : 0 < m) :
     SchwartzMap Momentum ℂ →L[ℂ] SchwartzMap Momentum ℂ :=
   SchwartzMap.smulLeftCLM ℂ (fun p => (onShellEnergy m hm p : ℂ))
@@ -34,7 +21,6 @@ def energyMultiplier (m : ℝ) (hm : 0 < m) :
   rw [energyMultiplier, SchwartzMap.smulLeftCLM_apply_apply hg]
   rfl
 
-/-- The time derivative multiplier for the positive `2π` phase. -/
 def timeMultiplier (m : ℝ) (hm : 0 < m) :
     SchwartzMap Momentum ℂ →L[ℂ] SchwartzMap Momentum ℂ :=
   (2 * (Real.pi : ℂ) * Complex.I) • energyMultiplier m hm
@@ -46,7 +32,6 @@ def timeMultiplier (m : ℝ) (hm : 0 < m) :
   simp only [timeMultiplier, ContinuousLinearMap.smul_apply, SchwartzMap.smul_apply,
     energyMultiplier_apply, smul_eq_mul, mul_assoc]
 
-/-- The derivative majorant is integrable for the original mass-shell measure. -/
 theorem energy_norm_mul_integrable (m : ℝ) (hm : 0 < m)
     (g : SchwartzMap Momentum ℂ) :
     Integrable (fun p => onShellEnergy m hm p * ‖g p‖) (massShellMeasure m hm) := by
@@ -54,7 +39,6 @@ theorem energy_norm_mul_integrable (m : ℝ) (hm : 0 < m)
   simpa only [energyMultiplier_apply, norm_mul, Complex.norm_real,
     Real.norm_eq_abs, abs_of_pos (onShellEnergy_pos m hm _)] using h
 
-/-- Differentiation of the actual time phase, with its positive sign. -/
 theorem hasDerivAt_timePhase (m : ℝ) (hm : 0 < m) (t : ℝ) (p : Momentum) :
     HasDerivAt (fun s => timePhase m hm s p)
       ((2 * (Real.pi : ℂ) * Complex.I) * (onShellEnergy m hm p : ℂ) *
@@ -66,8 +50,6 @@ theorem hasDerivAt_timePhase (m : ℝ) (hm : 0 < m) (t : ℝ) (p : Momentum) :
   push_cast
   ring
 
-/-- All-time differentiation after pairing with any complex spatial Schwartz test.
-The majorant `2π ω(p) ‖g(p)‖` is integrable independently of time. -/
 theorem hasDerivAt_timePhaseIntegral (m : ℝ) (hm : 0 < m)
     (g : SchwartzMap Momentum ℂ) (t : ℝ) :
     HasDerivAt (fun s : ℝ => timePhaseIntegral m hm s g)
@@ -93,53 +75,44 @@ theorem hasDerivAt_timePhaseIntegral (m : ℝ) (hm : 0 < m)
       ring)
   exact hderiv.2
 
-/-- The actual first time derivative, as a real CLM on real spatial tests. -/
 def timeVelocity (m : ℝ) (hm : 0 < m) (t : ℝ) : SpatialSchwartz →L[ℝ] ℝ :=
   (2 : ℝ) • Complex.imCLM.comp
     ((((timePhaseIntegral m hm t).comp (timeMultiplier m hm)).restrictScalars ℝ).comp
       spatialInverseFourier)
 
-/-- The actual second time derivative, before identifying the spatial operator. -/
 def timeAcceleration (m : ℝ) (hm : 0 < m) (t : ℝ) : SpatialSchwartz →L[ℝ] ℝ :=
   (2 : ℝ) • Complex.imCLM.comp
     ((((timePhaseIntegral m hm t).comp
       ((timeMultiplier m hm).comp (timeMultiplier m hm))).restrictScalars ℝ).comp
         spatialInverseFourier)
 
-/-- First derivative at every time; no equation or support condition is assumed. -/
 theorem hasDerivAt_timeKernel (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) (t : ℝ) :
     HasDerivAt (fun s : ℝ => timeKernel m hm s h) (timeVelocity m hm t h) t := by
   exact (Complex.imCLM.hasFDerivAt.comp_hasDerivAt t
     (hasDerivAt_timePhaseIntegral m hm (spatialInverseFourier h) t)).const_mul 2
 
-/-- Second derivative at every time, obtained by differentiating the first multiplier again. -/
 theorem hasDerivAt_timeVelocity (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) (t : ℝ) :
     HasDerivAt (fun s : ℝ => timeVelocity m hm s h) (timeAcceleration m hm t h) t := by
   exact (Complex.imCLM.hasFDerivAt.comp_hasDerivAt t
     (hasDerivAt_timePhaseIntegral m hm
       (timeMultiplier m hm (spatialInverseFourier h)) t)).const_mul 2
 
-/-- Spatial coordinate differentiation on the same real Schwartz space. -/
 def spatialCoordinateDeriv (i : Fin 3) : SpatialSchwartz →L[ℝ] SpatialSchwartz :=
   lineDerivOpCLM ℝ SpatialSchwartz (EuclideanSpace.single i (1 : ℝ))
 
-/-- The standard spatial Schwartz Laplacian, bundled as a continuous linear map. -/
 def spatialLaplacian : SpatialSchwartz →L[ℝ] SpatialSchwartz :=
   laplacianCLM ℝ Momentum SpatialSchwartz
 
-/-- This is the ordinary pointwise Laplacian, not an independently chosen operator. -/
 @[simp] theorem spatialLaplacian_apply (h : SpatialSchwartz) (x : Momentum) :
     spatialLaplacian h x = Δ (h : Momentum → ℝ) x :=
   SchwartzMap.laplacian_apply h x
 
-/-- The finite coordinate expression for the actual spatial Laplacian. -/
 theorem spatialLaplacian_eq_sum (h : SpatialSchwartz) :
     spatialLaplacian h = ∑ i : Fin 3, spatialCoordinateDeriv i (spatialCoordinateDeriv i h) := by
   have hl := SchwartzMap.laplacian_eq_sum (EuclideanSpace.basisFun (Fin 3) ℝ) h
   simp only [EuclideanSpace.basisFun_apply] at hl
   exact hl
 
-/-- Complexification commutes with spatial directional differentiation. -/
 theorem spatialComplex_lineDeriv (v : Momentum) (h : SpatialSchwartz) :
     SchwartzMap.postcompCLM Complex.ofRealCLM (∂_{v} h) =
       ∂_{v} (SchwartzMap.postcompCLM Complex.ofRealCLM h) := by
@@ -149,7 +122,6 @@ theorem spatialComplex_lineDeriv (v : Momentum) (h : SpatialSchwartz) :
   rw [(Complex.ofRealCLM.hasFDerivAt.comp x (h.hasFDerivAt x)).fderiv]
   rfl
 
-/-- Spatial inverse Fourier differentiation has the existing negative `2π i pᵢ` factor. -/
 theorem spatialInverseFourier_coordinateDeriv (i : Fin 3) (h : SpatialSchwartz)
     (p : Momentum) :
     spatialInverseFourier (spatialCoordinateDeriv i h) p =
@@ -166,13 +138,10 @@ theorem spatialInverseFourier_coordinateDeriv (i : Fin 3) (h : SpatialSchwartz)
   simp only [smul_eq_mul, mul_assoc]
   rfl
 
-/-- The spatial generator with the mass normalization fixed by the Fourier convention. -/
 def spatialGenerator (m : ℝ) : SpatialSchwartz →L[ℝ] SpatialSchwartz :=
   spatialLaplacian - (2 * Real.pi * m) ^ 2 • ContinuousLinearMap.id ℝ SpatialSchwartz
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The actual shell dispersion identifies the double time multiplier with
-the spatial Laplacian minus `(2πm)²`. -/
 theorem timeMultiplier_twice_spatialInverseFourier (m : ℝ) (hm : 0 < m)
     (h : SpatialSchwartz) :
     timeMultiplier m hm (timeMultiplier m hm (spatialInverseFourier h)) =
@@ -199,7 +168,6 @@ theorem timeMultiplier_twice_spatialInverseFourier (m : ℝ) (hm : 0 < m)
       simp [Complex.I_sq]
       ring
 
-/-- Equality of the actual second-derivative functional with the spatial generator. -/
 theorem timeAcceleration_eq (m : ℝ) (hm : 0 < m) (t : ℝ) :
     timeAcceleration m hm t = (timeKernel m hm t).comp (spatialGenerator m) := by
   ext h
@@ -208,7 +176,6 @@ theorem timeAcceleration_eq (m : ℝ) (hm : 0 < m) (t : ℝ) :
       2 * (timePhaseIntegral m hm t (spatialInverseFourier (spatialGenerator m h))).im
   rw [timeMultiplier_twice_spatialInverseFourier]
 
-/-- Testwise second-order evolution at every time, with no PDE premise. -/
 theorem hasDerivAt_timeVelocity_spatialGenerator (m : ℝ) (hm : 0 < m)
     (h : SpatialSchwartz) (t : ℝ) :
     HasDerivAt (fun s : ℝ => timeVelocity m hm s h)
@@ -216,7 +183,6 @@ theorem hasDerivAt_timeVelocity_spatialGenerator (m : ℝ) (hm : 0 < m)
   simpa only [timeAcceleration_eq, ContinuousLinearMap.comp_apply] using
     hasDerivAt_timeVelocity m hm h t
 
-/-- The second ordinary scalar derivative is the actual spatial generator pairing. -/
 theorem deriv_deriv_timeKernel (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) (t : ℝ) :
     deriv (deriv (fun s : ℝ => timeKernel m hm s h)) t =
       timeKernel m hm t (spatialGenerator m h) := by
@@ -226,12 +192,10 @@ theorem deriv_deriv_timeKernel (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) (t :
   rw [hv]
   exact (hasDerivAt_timeVelocity_spatialGenerator m hm h t).deriv
 
-/-- The new velocity functional agrees with the independently established initial data. -/
 @[simp] theorem timeVelocity_zero_apply (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) :
     timeVelocity m hm 0 h = 2 * Real.pi * h 0 :=
   (hasDerivAt_timeKernel m hm h 0).unique (hasDerivAt_timeKernel_zero m hm h)
 
-/-- A compact smooth real test detects a nonzero actual velocity functional. -/
 theorem timeVelocity_zero_nonzero (m : ℝ) (hm : 0 < m) :
     ∃ h : SpatialSchwartz, HasCompactSupport (h : Momentum → ℝ) ∧
       timeVelocity m hm 0 h = 2 * Real.pi := by
@@ -241,7 +205,6 @@ theorem timeVelocity_zero_nonzero (m : ℝ) (hm : 0 < m) :
   refine ⟨h, b.hasCompactSupport, ?_⟩
   rw [timeVelocity_zero_apply, h0, mul_one]
 
-/-- The initial velocity CLM is not the zero functional. -/
 theorem timeVelocity_zero_ne_zero (m : ℝ) (hm : 0 < m) : timeVelocity m hm 0 ≠ 0 := by
   intro hz
   obtain ⟨h, -, hh⟩ := timeVelocity_zero_nonzero m hm
@@ -249,9 +212,6 @@ theorem timeVelocity_zero_ne_zero (m : ℝ) (hm : 0 < m) : timeVelocity m hm 0 �
   change timeVelocity m hm 0 h = 0 at hx
   rw [hh] at hx
   exact mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) Real.pi_ne_zero hx
-
-#check hasDerivAt_timeKernel
-#check hasDerivAt_timeVelocity_spatialGenerator
 
 example (h : SpatialSchwartz) (t : ℝ) :
     HasDerivAt (fun s : ℝ => timeVelocity 1 one_pos s h)
@@ -271,9 +231,5 @@ assert_pure_kernel deriv_deriv_timeKernel
 assert_pure_kernel timeVelocity_zero_apply
 assert_pure_kernel timeVelocity_zero_nonzero
 assert_pure_kernel timeVelocity_zero_ne_zero
-
-#print axioms hasDerivAt_timeKernel
-#print axioms hasDerivAt_timeVelocity_spatialGenerator
-#print axioms timeVelocity_zero_ne_zero
 
 end PhysProof.PauliJordan

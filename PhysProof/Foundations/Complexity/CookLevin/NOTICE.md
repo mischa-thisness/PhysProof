@@ -1,7 +1,7 @@
 # Cook–Levin tableau source notice
 
 Adapted from OpenAI math commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`
-under Apache-2.0. See `LICENSES/Apache-2.0.txt` and `source-manifest.json`.
+under Apache-2.0. See `LICENSES/Apache-2.0.txt` and `LICENSES/third-party-manifest.json`.
 `Model.lean` selects the verifier declarations from the DirectedFeedback
 challenge; `NPTableau.lean` retains the complete tableau proof. The game-theory
 import is unnecessary for those declarations and is omitted. `PortChecks.lean`
@@ -25,7 +25,7 @@ satisfying/rejected assignment examples check the local layer only.
 
 `MachinePrimitives`, `UnaryLoops`, `UnaryAdd`, `StackMachines`, `TransducerCopy`,
 `UnaryMultiply`, `HornerMachine`, and `PolynomialMachine` select the generic
-machine constructions recorded in `unary-source-manifest.json`, from the same
+machine constructions recorded in `LICENSES/third-party-manifest.json`, from the same
 pinned Apache-2.0 source. Namespaces and imports were adapted; `encodeWord` is an
 alias of the existing `natBits`. The local `dif_pos` replaces `dite_eq_left`.
 Unused push-bound lemmas and game/graph dependencies are omitted. Final cleanup
@@ -55,28 +55,25 @@ Wave 18 subsequently proves `ReverseVerifier.inNP_iff_framed`, bridging both
 unchanged NP definitions through actual polynomial-time machines. Wave 19 adds
 `CNFExpansion`, `CNFSerialization` and `SerializedTableau`: explicit CNF clauses,
 lossless Boolean serialization, acceptance equivalence and polynomial output
-size. These are new PhysProof constructions using the ported tableau. A timed
-machine generating the full tableau formula remains open; the size theorem does
-not provide that runtime proof. See the wave 18 and 19 reports under
-`META/openai-math-review-2026-10-06/` and their publication receipts.
+size. These are new PhysProof constructions using the ported tableau. A timed machine generating the full tableau formula was constructed subsequently in Wave 21 below; the Wave 18–19 integration boundary is preserved in `PhysProof-early`.
 
 ## Bounded-expression compiler (Codex, 2026-10-08, session 920)
 
 `StackDSL`, `StackDSLOps`, `BoundedExpr`, `ExprCompiler`, `OutputCompiler`,
 `BoundedMachine`, `ExprDefinability` and `OutputDefinability` extract generic
-sections of the same pinned source. `compiler-source-manifest.json` records the
+sections of the same pinned source. `LICENSES/third-party-manifest.json` records the
 ranges and exact source hashes. The source 3-CNF gadget printer and unrelated
 game results are omitted. Changes include namespace/import scoping, local
 `dif_pos`/`dif_neg` names and older-Mathlib simplification adjustments.
 `CNFFamilyMachine` is original PhysProof integration: it constructs timed writers
 for explicitly definable families in our nested-list CNF encoding. The full
-NP-tableau instantiation is still open. See `WAVE20-BOUNDED-COMPILER.md`.
+NP-tableau instantiation follows in the Wave 21 timed-tableau modules below.
 
 ## Full timed tableau (Codex, 2026-10-08, session 920)
 
 `ListDefinability`, `TableauIndexing`, `StepDefinability`, `TableauQueries` and
 `TableauAcceptance` select the additional ranges of `Main.lean` and `SumBox.lean`
-recorded in `tableau-runtime-source-manifest.json`, at the same pin and licence.
+recorded in `LICENSES/third-party-manifest.json`, at the same pin and licence.
 The generic numbered-verifier interface is replaced by PhysProof's `NumberedCSP`;
 namespace/import scoping and local Mathlib `dif_pos`/`dif_neg` names are adapted.
 `CSPWriter` and `TimedTableau` are new PhysProof integration. They construct the
@@ -84,4 +81,4 @@ actual polynomial-time reduction for every original NP language to encoded CNF
 satisfiability. The source's three padding slots and fixed slot enumeration are
 retained, so this runtime is not attributed to the earlier `SerializedTableau.bits`.
 The proof establishes NP hardness; SAT membership, 3-CNF conversion and byte-BF
-simulation remain separate. See `WAVE21-TIMED-TABLEAU.md`.
+simulation remain separate.

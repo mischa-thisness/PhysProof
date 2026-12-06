@@ -6,10 +6,11 @@ PhysProof changes: minimal generic extraction, namespaces, shared natBits encodi
 no game-specific dependencies or existing NP definition changes.
 See NOTICE.md and LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.MachinePrimitives
 
-/-! An actual unary TM2 adder runs in a+1 steps, preserves both suffixes,
-leaves the source delimiter, and resets its temporary register. -/
+/-! An actual unary TM2 adder runs in a+1 steps, preserves both suffixes, leaves the source delimiter, and resets its temporary register. -/
+
 namespace PhysProof.CookLevin.Machines
 namespace MachineUnaryAddAt
 
@@ -224,7 +225,6 @@ def addInTime (source destination : K) (distinct : source ≠ destination)
 
 end MachineUnaryAddAt
 
-/-- A nonzero concrete addition with suffixes and an unrelated tape preserved. -/
 example :
     (MachineComposition.advance (Turing.TM2.step
       (fun _ : Unit => MachineUnaryAddAt.loop (σ := Unit)
@@ -240,7 +240,6 @@ example :
 example : MachineUnaryAddAt.unaryTapes 0 1 (fun _ : Fin 3 => [true,false])
     0 7 [false,true] [true,false] 2 = [true,false] := rfl
 
-#check MachineUnaryAddAt.addInTime
 assert_pure_kernel MachineUnaryAddAt.addTrace
 assert_pure_kernel MachineUnaryAddAt.addInTime
 end PhysProof.CookLevin.Machines

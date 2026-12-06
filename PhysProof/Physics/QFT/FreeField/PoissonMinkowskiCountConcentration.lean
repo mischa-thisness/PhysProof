@@ -1,47 +1,9 @@
-/- @dashboard
-id: poisson_minkowski_count_concentration
-label: Statistical Minkowski Volume Recovery
-phase: 6
-difficulty: hard
-blocks:
-blockedBy: poisson_minkowski_embedding_boundary
-desc: Actual Poisson counts have variance equal to intensity and concentrate in growing windows.
-relevance: Proves statistical count-to-volume matching while preserving the legacy exact interface.
-diffRationale: Earns square integrability, probability bounds, and actual exhaustive cube geometry.
-ref: Mathlib Poisson measure and integral Markov inequality
-url: https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/Moments/Variance.html
--/
-
 import PhysProof.Physics.QFT.FreeField.PoissonMinkowskiEmbeddingBoundary
 import Mathlib.Probability.Moments.Variance
 import Mathlib.Analysis.SpecificLimits.Basic
 
-/-!
-# Statistical count-to-volume matching for the actual process
+/-! Statistical count-to-volume matching for the actual process — The full earned regional Poisson law supplies square integrability and variance. -/
 
-The full earned regional Poisson law supplies square integrability and variance.
-Chebyshev bounds then control density and relative-count errors for bounded
-measurable windows. Actual distinct-location counts agree almost surely, so the
-bounds apply to them too. Growing windows of diverging geometric volume give
-convergence in probability, instantiated by nested exhaustive centered cubes.
-
-This is a stochastic statement for fixed windows, not exact volume of finite
-point images or an expectation for sample-dependent endpoints. Positive density
-is needed only for normalization by the mean; density estimation also includes
-zero density. The original interfaces and all opaque axioms remain unchanged.
--/
-
-/- PLAIN
-Counting points in a larger spacetime window gives a more reliable estimate of
-the average density. The squared fluctuation is computed from the actual Poisson
-law, and the chance of a fixed relative error shrinks as the window grows.
-Finite windows still fluctuate, so this does not assert exact count-volume equality.
-confidence: 97
-breaks: Convergence is in probability for fixed growing windows, not an almost-sure
-limit for every possible window or a general curved-spacetime reconstruction.
--/
-
-set_option autoImplicit false
 open MeasureTheory ProbabilityTheory Filter Set
 open scoped ENNReal NNReal Topology
 
@@ -49,7 +11,6 @@ namespace PhysProof.PoissonMinkowskiCountConcentration
 open PoissonMinkowskiLocallyFinite PoissonMinkowskiBoundedLaw
 open PoissonMinkowskiDistinctCount PoissonMinkowskiSimplicity
 
-/-- Transport actual square integrability through the earned regional distribution. -/
 theorem centeredSquare_integrable (ρ : ℝ≥0) (A : Set Spacetime)
     (hA : MeasurableSet A) (hb : Bornology.IsBounded A) :
     Integrable (fun ω => ((sampleMeasure ω).real A - (ρ : ℝ) * volume.real A) ^ 2)
@@ -64,7 +25,6 @@ theorem centeredSquare_integrable (ρ : ℝ≥0) (A : Set Spacetime)
   simpa only [hr, Function.comp_def] using
     hm.comp_measurable (bounded_count_measurable A hA)
 
-/-- The actual centered second moment is the geometric intensity. -/
 theorem integral_centeredSquare (ρ : ℝ≥0) (A : Set Spacetime)
     (hA : MeasurableSet A) (hb : Bornology.IsBounded A) :
     (∫ ω, ((sampleMeasure ω).real A - (ρ : ℝ) * volume.real A) ^ 2 ∂samplingLaw ρ) =
@@ -82,7 +42,6 @@ theorem integral_centeredSquare (ρ : ℝ≥0) (A : Set Spacetime)
       integral_map (measurable_of_countable _).aemeasurable (by fun_prop)
     _ = (r : ℝ) := Pregeometry.PoissonCount.integral_centeredSquare r
 
-/-- Square integrability is earned before interpreting the real-valued variance. -/
 theorem bounded_count_memLp_two (ρ : ℝ≥0) (A : Set Spacetime)
     (hA : MeasurableSet A) (hb : Bornology.IsBounded A) :
     MemLp (fun ω => (sampleMeasure ω).real A) 2 (samplingLaw ρ) := by
@@ -102,7 +61,6 @@ theorem bounded_count_variance (ρ : ℝ≥0) (A : Set Spacetime)
     expected_bounded_count ρ A hA hb]
   exact integral_centeredSquare ρ A hA hb
 
-/-- Square integrability also holds for the actual distinct retained count. -/
 theorem distinct_count_memLp_two (ρ : ℝ≥0) (A : Set Spacetime)
     (hA : MeasurableSet A) (hb : Bornology.IsBounded A) :
     MemLp (fun ω => (distinctCount A ω : ℝ)) 2 (samplingLaw ρ) := by
@@ -121,7 +79,6 @@ theorem distinct_count_variance (ρ : ℝ≥0) (A : Set Spacetime)
   rw [variance_congr he]
   exact bounded_count_variance ρ A hA hb
 
-/-- A real-probability Chebyshev bound from an actually integrable square. -/
 theorem probability_abs_le (ρ : ℝ≥0) (f : Sample → ℝ)
     (hf : Integrable (fun ω => f ω ^ 2) (samplingLaw ρ))
     (ε : ℝ) (hε : 0 < ε) :
@@ -141,7 +98,6 @@ noncomputable def densityError (ρ : ℝ≥0) (A : Set Spacetime) (ω : Sample) 
 noncomputable def relativeError (ρ : ℝ≥0) (A : Set Spacetime) (ω : Sample) : ℝ :=
   (sampleMeasure ω).real A / ((ρ : ℝ) * volume.real A) - 1
 
-/-- Positive finite window volume is the actual denominator. -/
 theorem densityError_square (ρ : ℝ≥0) (A : Set Spacetime) (hV : 0 < volume.real A)
     (ω : Sample) :
     densityError ρ A ω ^ 2 =
@@ -206,7 +162,6 @@ theorem relative_error_bound (ρ : ℝ≥0) (hρ : 0 < ρ) (A : Set Spacetime)
   rw [relativeError_secondMoment ρ hρ A hA hb hV, div_div] at h
   simpa only [mul_assoc, mul_comm, mul_left_comm] using h
 
-/-- Actual distinct counts inherit the same bound through the earned simultaneous AE equality. -/
 theorem distinct_density_error_bound (ρ : ℝ≥0) (A : Set Spacetime)
     (hA : MeasurableSet A) (hb : Bornology.IsBounded A) (hV : 0 < volume.real A)
     (ε : ℝ) (hε : 0 < ε) :
@@ -236,7 +191,6 @@ theorem distinct_relative_error_bound (ρ : ℝ≥0) (hρ : 0 < ρ) (A : Set Spa
   rw [measureReal_congr he]
   exact relative_error_bound ρ hρ A hA hb hV ε hε
 
-/-- Any actual bounded measurable windows whose volumes diverge give convergence in probability. -/
 theorem density_error_tendsto (ρ : ℝ≥0) (W : ℕ → Set Spacetime)
     (hm : ∀ n, MeasurableSet (W n)) (hb : ∀ n, Bornology.IsBounded (W n))
     (hp : ∀ n, 0 < volume.real (W n))
@@ -261,7 +215,6 @@ theorem relative_error_tendsto (ρ : ℝ≥0) (hρ : 0 < ρ) (W : ℕ → Set Sp
   exact tendsto_const_nhds.div_atTop
     (hvol.const_mul_atTop (mul_pos (sq_pos_of_pos hε) hr))
 
-/-- Centered closed coordinate cubes, with positive side length already at index zero. -/
 def growingCube (n : ℕ) : Set Spacetime :=
   (MeasurableEquiv.toLp 2 (Fin 4 → ℝ)) ''
     Set.Icc (fun _ => -((n : ℝ) + 1)) (fun _ => (n : ℝ) + 1)
@@ -290,7 +243,6 @@ theorem growingCube_mono : Monotone growingCube := by
   intro i
   constructor <;> linarith [(hx i).1, (hx i).2]
 
-/-- Every actual Minkowski point enters the nested cube exhaustion. -/
 theorem growingCube_exhaustive : (⋃ n, growingCube n) = Set.univ := by
   apply Set.eq_univ_of_forall
   intro x
@@ -301,7 +253,6 @@ theorem growingCube_exhaustive : (⋃ n, growingCube n) = Set.univ := by
   have hi' := abs_le.1 hi
   constructor <;> linarith
 
-/-- Four-dimensional Lebesgue volume, computed through the actual volume-preserving equivalence. -/
 theorem growingCube_volume (n : ℕ) :
     volume (growingCube n) = ENNReal.ofReal ((2 * ((n : ℝ) + 1)) ^ 4) := by
   have hT := PiLp.volume_preserving_toLp (Fin 4)
@@ -346,7 +297,6 @@ theorem growingCube_relative_tendsto (ρ : ℝ≥0) (hρ : 0 < ρ) (ε : ℝ) (h
   relative_error_tendsto ρ hρ growingCube growingCube_measurable growingCube_bounded
     growingCube_volume_pos growingCube_volume_tendsto ε hε
 
-/-- Statistical volume recovery also holds for actual distinct retained locations. -/
 theorem growingCube_distinct_density_tendsto (ρ : ℝ≥0) (ε : ℝ) (hε : 0 < ε) :
     Tendsto (fun n => (samplingLaw ρ).real
       {ω | ε ≤ |(distinctCount (growingCube n) ω : ℝ) / volume.real (growingCube n) - ρ|})
@@ -357,7 +307,6 @@ theorem growingCube_distinct_density_tendsto (ρ : ℝ≥0) (ε : ℝ) (hε : 0 
   exact tendsto_const_nhds.div_atTop
     (growingCube_volume_tendsto.const_mul_atTop (sq_pos_of_pos hε))
 
-/-- The exact zero-event probability is positive, so finite windows really fluctuate. -/
 theorem bounded_zero_probability (ρ : ℝ≥0) (A : Set Spacetime)
     (hA : MeasurableSet A) (hb : Bornology.IsBounded A) :
     (samplingLaw ρ).real {ω | (sampleMeasure ω).real A = 0} =
@@ -372,7 +321,6 @@ theorem bounded_zero_probability (ρ : ℝ≥0) (A : Set Spacetime)
   exact hmap.trans ((poissonMeasure_real_singleton (ρ * (volume A).toNNReal) 0).trans
     (by simp [measureReal_def, ENNReal.coe_toNNReal_eq_toReal]))
 
-/-- A concrete nonzero error probability in volume sixteen, with a nonvacuous bound below one. -/
 theorem positive_cube_fluctuation :
     0 < (samplingLaw 1).real {ω | 1 ≤ |relativeError 1 (growingCube 0) ω|} ∧
     (samplingLaw 1).real {ω | 1 ≤ |relativeError 1 (growingCube 0) ω|} ≤ 1 / 16 := by
@@ -390,7 +338,6 @@ theorem positive_cube_fluctuation :
     norm_num [growingCube_real_volume] at h ⊢
     exact h
 
-/-- Null windows have zero count almost surely; no division by null volume is used. -/
 theorem null_window_count (ρ : ℝ≥0) (A : Set Spacetime)
     (hA : MeasurableSet A) (hb : Bornology.IsBounded A) (h0 : volume A = 0) :
     (fun ω => (sampleMeasure ω).real A) =ᵐ[samplingLaw ρ] 0 := by
@@ -409,20 +356,15 @@ theorem nonempty_null_control (ρ : ℝ≥0) :
   rw [bounded_count_variance ρ {0} (measurableSet_singleton _) Bornology.isBounded_singleton]
   simp [measureReal_def]
 
-/-- At zero density the density estimator is zero almost surely, including in every cube. -/
 theorem zero_density_control :
     ∀ᵐ ω ∂samplingLaw 0, ∀ A : Set Spacetime, densityError 0 A ω = 0 := by
   filter_upwards [samplingLaw_zero_measure] with ω hω
   intro A
   simp [densityError, hω, measureReal_def]
 
-/-- Relative error is not a density-zero statistic: totalized division gives minus one.
-This is a definitional boundary calculation, with no probabilistic limit asserted. -/
 theorem zero_relative_boundary (A : Set Spacetime) (ω : Sample) :
     relativeError 0 A ω = -1 := by simp [relativeError]
 
-#check bounded_count_variance
-#check growingCube_distinct_density_tendsto
 example : volume.real (growingCube 0) = 16 := by norm_num [growingCube_real_volume]
 
 assert_pure_kernel centeredSquare_integrable
@@ -455,17 +397,5 @@ assert_pure_kernel null_window_count
 assert_pure_kernel nonempty_null_control
 assert_pure_kernel zero_density_control
 assert_pure_kernel zero_relative_boundary
-
-#print axioms bounded_count_variance
-#print axioms distinct_count_variance
-#print axioms density_error_bound
-#print axioms distinct_relative_error_bound
-#print axioms growingCube_exhaustive
-#print axioms growingCube_volume_tendsto
-#print axioms growingCube_distinct_density_tendsto
-#print axioms positive_cube_fluctuation
-#print axioms nonempty_null_control
-#print axioms zero_density_control
-#print axioms zero_relative_boundary
 
 end PhysProof.PoissonMinkowskiCountConcentration

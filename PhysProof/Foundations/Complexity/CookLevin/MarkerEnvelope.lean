@@ -1,14 +1,7 @@
 import PhysProof.Foundations.Complexity.CookLevin.CertificatePadding
 
-/-!
-# A right-readable certificate envelope
+/-! A right-readable certificate envelope — Each payload bit b is escaped as 0b. -/
 
-Each payload bit b is escaped as 0b. The marker 11 immediately before this
-escaped payload can therefore be recognized from the right, even when the
-question itself contains 11. The parser below rejects malformed escapes.
-These are data-level correctness and length theorems. Polynomial-time machine
-execution of the parser and the assembled reverse NP verifier remain separate.
--/
 namespace PhysProof.CookLevin.MarkerEnvelope
 
 def escape (bits : List Bool) : List Bool := bits.flatMap (fun b => [false,b])
@@ -24,8 +17,6 @@ def escape (bits : List Bool) : List Bool := bits.flatMap (fun b => [false,b])
 def pack (question envelope : List Bool) : List Bool :=
   question ++ [true,true] ++ escape envelope
 
-/-- Read reversed input in two-bit units: b0 is payload, 11 is the boundary.
-The remaining reversed prefix is the question; anything else is malformed. -/
 def readReverse : List Bool → Option (List Bool × List Bool)
   | true :: true :: rest => some (rest.reverse, [])
   | b :: false :: rest => (readReverse rest).map (fun p => (p.1, p.2 ++ [b]))
@@ -86,8 +77,6 @@ theorem witness_length (p : Polynomial ℕ) (x w : List Bool)
   simp [witness, witnessPolynomial, CertificatePadding.pad_length _ _ hw]
   omega
 
-/-- The polynomial total-length invariant rules out a wrong question split,
-including in adversarial raw certificates of the required exact length. -/
 theorem recovered_question (p : Polynomial ℕ) (x w y envelope : List Bool)
     (hw : w.length = (witnessPolynomial p).eval x.length)
     (hs : unpack (x ++ w) = some (y, envelope))
@@ -105,7 +94,6 @@ example : unpack [false,true] = none := rfl
 example : unpack [true] = none := rfl
 example : unpack [true,true] = some ([],[]) := rfl
 
-#check recovered_question
 assert_pure_kernel unpack_sound
 assert_pure_kernel unpack_pack
 assert_pure_kernel witness_length

@@ -6,16 +6,12 @@ lean/OAI/MathematicalPhysics/ContinuumCoulomb/Reduction/SourcePauli.lean:16-30.
 The remaining proofs connect the previously ported verifier to probability bounds.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Foundations.Complexity.QMA
 import Mathlib.LinearAlgebra.UnitaryGroup
 
-/-! # The quantum verifier preserves probability
+/-! The quantum verifier preserves probability — The actual H/T/CNOT matrices, their tensor lifts and their ordered circuit product are unitary. -/
 
-The actual H/T/CNOT matrices, their tensor lifts and their ordered circuit
-product are unitary. This validates the existing Born acceptance formula;
-it supplies no circuit generator or reversible simulation of NP verifiers.
--/
--- Expose matrix function types to Lean 4.36 tactic matching.
 attribute [local implicit_reducible] Matrix
 
 namespace PhysProof.Complexity.Quantum
@@ -76,8 +72,6 @@ theorem phaseT_unitary : qmaPhaseT ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
         bellScale ^ 2 * (1 - Complex.I ^ 2) := by ring
     _ = 1 := by rw [bellScale_sq, Complex.I_sq]; norm_num
 
-/-- Distinct control and target are essential: targeting the control itself
-can erase a one and need not be reversible. -/
 theorem controlledNot_involutive (work : ℕ) (control target : Fin (work + 1))
     (hct : control ≠ target) : Function.Involutive (qmaControlledNot work control target) := by
   intro s
@@ -142,7 +136,6 @@ theorem circuit_unitary (c : QMACircuit) (hc : c.WellFormed) :
     apply ih (fun x hx => hvalid x (List.mem_cons_of_mem _ hx))
     exact (Matrix.unitaryGroup _ _).mul_mem (gate_unitary _ _ (hvalid g (by simp))) hM
 
-/-- A unitary matrix preserves the sum of squared amplitudes. -/
 theorem unitary_normSq_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
     (U : Matrix ι ι ℂ) (hU : U ∈ Matrix.unitaryGroup ι ℂ) (v : ι → ℂ) :
     ∑ i, Complex.normSq ((U *ᵥ v) i) = ∑ i, Complex.normSq (v i) := by
@@ -153,7 +146,6 @@ theorem unitary_normSq_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
   simpa only [Complex.ofReal_sum, Complex.normSq_eq_conj_mul_self, dotProduct,
     Pi.star_apply, Complex.star_def] using h
 
-/-- Extend a witness basis string with the zero ancillas used by the verifier. -/
 def qmaBasisPad (c : QMACircuit) (w : SourceSpinBasis c.witness) :
     SourceSpinBasis (c.work + 1) :=
   fun i => if h : i.val < c.witness then w ⟨i.val, h⟩ else 0
@@ -193,8 +185,6 @@ theorem initialState_zero_off_pad (c : QMACircuit) (hc : c.WellFormed)
     · exact (ha i (Nat.le_of_not_lt hi)).symm
   · rfl
 
-/-- Zero ancillas embed the entire witness isometrically, including the
-zero-qubit witness and the maximal permitted witness width. -/
 theorem initialState_normSq_sum (c : QMACircuit) (hc : c.WellFormed)
     (ψ : EuclideanSpace ℂ (SourceSpinBasis c.witness)) :
     ∑ s, Complex.normSq (qmaInitialState c hc ψ s) = ‖ψ‖ ^ 2 := by
@@ -220,7 +210,6 @@ theorem circuit_output_normSq_sum (c : QMACircuit) (hc : c.WellFormed)
     ∑ s, Complex.normSq ((qmaCircuitMatrix c *ᵥ qmaInitialState c hc ψ) s) = ‖ψ‖ ^ 2 := by
   rw [unitary_normSq_sum _ (circuit_unitary c hc), initialState_normSq_sum]
 
-/-- The unnormalized acceptance mass is bounded by the witness's squared norm. -/
 theorem acceptance_le_norm_sq (c : QMACircuit) (hc : c.WellFormed)
     (ψ : EuclideanSpace ℂ (SourceSpinBasis c.witness)) :
     qmaAcceptance c hc ψ ≤ ‖ψ‖ ^ 2 := by
@@ -231,13 +220,11 @@ theorem acceptance_le_norm_sq (c : QMACircuit) (hc : c.WellFormed)
   · exact le_rfl
   · exact Complex.normSq_nonneg _
 
-/-- The existing verifier's Born measurement is an actual probability. -/
 theorem acceptance_mem_unitInterval (c : QMACircuit) (hc : c.WellFormed)
     (ψ : EuclideanSpace ℂ (SourceSpinBasis c.witness)) (hψ : ‖ψ‖ = 1) :
     qmaAcceptance c hc ψ ∈ Set.Icc (0 : ℝ) 1 := by
   exact ⟨acceptance_nonnegative c hc ψ, by simpa [hψ] using acceptance_le_norm_sq c hc ψ⟩
 
-/-- With no gates the final ancilla is still zero, regardless of the witness. -/
 theorem acceptance_empty (c : QMACircuit) (hc : c.WellFormed) (hg : c.gates = [])
     (ψ : EuclideanSpace ℂ (SourceSpinBasis c.witness)) : qmaAcceptance c hc ψ = 0 := by
   classical
@@ -252,7 +239,6 @@ theorem acceptance_empty (c : QMACircuit) (hc : c.WellFormed) (hg : c.gates = []
     simp [qmaCircuitMatrix, hg, qmaInitialState, hbad]
   · rfl
 
-/-- The well-formedness condition rules out an actually irreversible map. -/
 theorem same_wire_cnot_not_injective :
     ¬ Function.Injective (qmaControlledNot 0 0 0) := by
   intro hinj
@@ -264,9 +250,6 @@ theorem same_wire_cnot_not_injective :
   have heq := congrFun (hinj h) 0
   exact (by decide : (0 : Fin 2) ≠ 1) heq
 
-#check gate_unitary
-#check circuit_unitary
-#check acceptance_mem_unitInterval
 example : qmaCircuitMatrix ⟨1, 0, [.hadamard 0, .controlledNot 0 1]⟩ ∈
     Matrix.unitaryGroup (SourceSpinBasis 2) ℂ :=
   circuit_unitary _ (by simp [QMACircuit.WellFormed, QMAGate.WellFormed])

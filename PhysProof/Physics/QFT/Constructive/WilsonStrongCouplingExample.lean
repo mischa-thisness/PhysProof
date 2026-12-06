@@ -1,24 +1,8 @@
 import PhysProof.Physics.QFT.Constructive.WilsonStrongCouplingDecay
 import PhysProof.Physics.QFT.Constructive.WilsonTorusNondegenerate
 
-/-!
-# An actual four-dimensional strong-coupling example
+/-! An actual four-dimensional strong-coupling example — The normalized SU(2) traces of two full plaquettes on the side-four periodic four-dimensional lattice are local. -/
 
-The normalized SU(2) traces of two full plaquettes on the side-four periodic
-four-dimensional lattice are local, gauge invariant and separated in the actual
-plaquette graph. At `β = 1/320` their actual Wilson covariance has absolute value
-at most `1/5`, while each observable has strictly positive individual variance.
-The witness therefore retains genuine fluctuations on both separated supports.
-
-The final uniform theorem places its explicit constants before the quantifiers
-over gauge rank and torus side length. It applies to all bounded measurable local
-observables, hence also to the gauge-invariant class. Separation is the existing
-extended plaquette-graph cutoff; no physical-distance conversion is asserted.
-These finite-volume statements assert no nonzero cross covariance, infinite-volume
-construction, continuum limit or mass gap.
--/
-
-set_option autoImplicit false
 noncomputable section
 
 namespace PhysProof.WilsonStrongCouplingExample
@@ -29,7 +13,6 @@ open WilsonCovarianceComparison WilsonTorusGauge WilsonTorusNondegenerate
 open WilsonStrongCouplingDecay LatticeRectangle
 
 set_option maxRecDepth 16384 in
-/-- Disjoint incident-plaquette sets give a genuine positive graph separation. -/
 theorem four_separated_one :
     SeparatedAt (plaqEdges fourOriginSquare) (plaqEdges fourDisplacedSquare) 1 := by
   intro p hp r hr
@@ -39,9 +22,6 @@ theorem four_separated_one :
     exact Finset.disjoint_left.mp four_square_touching_disjoint hp hr
   exact Order.one_le_iff_pos.mpr ((plaqGraph 4 4).edist_pos_of_ne hpr)
 
-/-- The actual four-dimensional SU(2) pair has covariance at most one fifth
-at the positive coupling `1/320`. Only the proved six-plaquettes-per-link
-incidence bound is used; no exact touching-cardinality computation is assumed. -/
 theorem four_covariance_le_one_fifth :
     |covariance fourOriginObservable fourDisplacedObservable
       (wilsonGibbs (torusPlaquettes 4 4) (1 / 320))| ≤ 1 / 5 := by
@@ -68,9 +48,6 @@ theorem four_covariance_le_one_fifth :
   have hq2 : q * q ≤ (1 / 80 : ℝ) * (1 / 80) := mul_self_le_mul_self hq0 hq
   nlinarith
 
-/-- A concrete nondegenerate, separated gauge-invariant pair under the actual
-four-dimensional Wilson law. Every property refers to the same two normalized
-plaquette traces and full four-link supports at the same positive coupling. -/
 theorem four_m2_witness :
     (0 : ℝ) < 1 / 320 ∧
     (plaqEdges fourOriginSquare).card = 4 ∧
@@ -96,8 +73,6 @@ theorem four_m2_witness :
     fourDisplacedObservable_siteGauge, fourOriginObservable_variance_pos _,
     fourDisplacedObservable_variance_pos _, four_covariance_le_one_fifth⟩
 
-/-- At zero coupling these separated observables still fluctuate individually,
-but their actual covariance is zero. Positive variance is not cross covariance. -/
 theorem four_zero_coupling_control :
     0 < variance fourOriginObservable (wilsonGibbs (torusPlaquettes 4 4) 0) ∧
     0 < variance fourDisplacedObservable (wilsonGibbs (torusPlaquettes 4 4) 0) ∧
@@ -110,20 +85,12 @@ theorem four_zero_coupling_control :
     (by norm_num : (0 : ℝ) ≤ 1) (by norm_num : (0 : ℝ) ≤ 1)
     abs_fourOriginObservable_le_one abs_fourDisplacedObservable_le_one
 
-/-- The disjoint-support condition matters: the same observable has positive
-self-covariance at zero coupling under the same actual four-dimensional law. -/
 theorem four_overlap_control :
     0 < covariance fourOriginObservable fourOriginObservable
       (wilsonGibbs (torusPlaquettes 4 4) 0) := by
   rw [covariance_self continuous_fourOriginObservable.measurable.aemeasurable]
   exact fourOriginObservable_variance_pos 0
 
-/-- The M2 finite-torus family with explicit constants chosen before rank and
-volume. `C = 3K/5`, positive rate `a = log 2` and positive interval endpoint
-`β₀ = 1/160` work for every torus side length and gauge rank, for supports of
-cardinality at most K. The existing `SeparatedAt` uses actual extended graph
-distance, including disconnected endpoints. No covariance or decay premise is
-assumed; all bounds are consumed from the constructed Wilson-law theorems. -/
 theorem m2_four_uniform (K : ℕ) :
     ∃ C a β₀ : ℝ, C = 3 * K / 5 ∧ a = Real.log 2 ∧ β₀ = 1 / 160 ∧
       0 ≤ C ∧ 0 < a ∧ 0 < β₀ ∧
@@ -140,11 +107,6 @@ theorem m2_four_uniform (K : ℕ) :
   exact abs_covariance_four_uniform S T hST m hsep hK hβ hsmall
     hF hG hFS hGT hMF hMG hFb hGb
 
-#check @four_separated_one
-#check @four_covariance_le_one_fifth
-#check @four_m2_witness
-#check @m2_four_uniform
-
 example : (0 : ℝ) < 1 / 320 ∧ (1 / 320 : ℝ) ≤ 1 / 160 := by norm_num
 example : SeparatedAt (plaqEdges fourOriginSquare) (plaqEdges fourDisplacedSquare) 1 :=
   four_separated_one
@@ -160,8 +122,5 @@ assert_pure_kernel four_m2_witness
 assert_pure_kernel four_zero_coupling_control
 assert_pure_kernel four_overlap_control
 assert_pure_kernel m2_four_uniform
-#print axioms four_covariance_le_one_fifth
-#print axioms four_m2_witness
-#print axioms m2_four_uniform
 
 end PhysProof.WilsonStrongCouplingExample

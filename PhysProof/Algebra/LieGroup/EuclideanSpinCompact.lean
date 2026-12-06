@@ -1,14 +1,6 @@
 import PhysProof.Algebra.LieGroup.EuclideanSpinActionKernel
 
-/-!
-# Compactness of the actual Euclidean Spin group
-
-Quantitative Cartan–Dieudonné factorization and the earned action kernel give
-every actual Spin element an even unit-vector word of length at most `n + 2`.
-The actual carrier is therefore a finite union of continuous images of compact
-products of Euclidean unit spheres. All topology is the existing real module
-topology on Clifford coefficients and its existing Spin subtype topology.
--/
+/-! Compactness of the actual Euclidean Spin group — Quantitative Cartan–Dieudonné factorization and the earned action kernel give every actual Spin element an even unit-vector word. -/
 
 noncomputable section
 
@@ -17,7 +9,6 @@ namespace PhysProof.EuclideanSpin
 open CliffordAlgebra SpecialOrthogonalReflections
 open WithLp (ofLp toLp)
 
-/-- Retain the normalized Clifford word as well as the reflection action. -/
 theorem exists_normalized_reflection_word {n : ℕ} (l : List (Vec n))
     (hl : ∀ v ∈ l, v ≠ 0) (he : Even l.length) :
     ∃ g : Spin n,
@@ -57,13 +48,11 @@ theorem exists_normalized_reflection_word {n : ℕ} (l : List (Vec n))
       rw [hp, Matrix.mulVec_mulVec]
       simp only [List.map_cons, List.prod_cons, Matrix.mul_assoc]
 
-/-- Two opposite actual unit vectors represent scalar minus one. -/
 theorem vectorWord_axis_opposite {n : ℕ} (i : Fin n) :
     vectorWord [axis i, -axis i] = (-1 : Clifford n) := by
   simp only [vectorWord_cons, vectorWord_nil, mul_one, map_neg, mul_neg,
     ι_sq_scalar, quadraticForm_axis, map_one]
 
-/-- The quantitative reflection bound survives lifting, with two factors for the sign. -/
 theorem spin_bounded_even_unit_word {n : ℕ} (g : Spin n) :
     ∃ l : List (Fin n → ℝ),
       (∀ v ∈ l, quadraticForm n v = 1) ∧ Even l.length ∧
@@ -115,10 +104,8 @@ theorem spin_bounded_even_unit_word {n : ℕ} (g : Spin n) :
       change (-1 : Clifford n) * h.val = -1 * vectorWord t
       rw [hword]
 
-/-- Parameters use the genuine Euclidean unit sphere. -/
 abbrev UnitVector (n : ℕ) := Metric.sphere (0 : Vec n) 1
 
-/-- The ordered Clifford word associated with a fixed finite tuple of unit vectors. -/
 def unitVectorWord {n k : ℕ} (u : Fin k → UnitVector n) : Clifford n :=
   vectorWord (List.ofFn fun j => ofLp (u j).val)
 
@@ -127,7 +114,6 @@ theorem unitVector_quadraticForm {n : ℕ} (u : UnitVector n) :
   have hu : ‖u.val‖ = 1 := by simpa only [Metric.mem_sphere, dist_zero_right] using u.property
   rw [quadraticForm_euclidean, hu, one_pow]
 
-/-- Fixed-length words vary continuously in the existing coefficient topology. -/
 theorem continuous_unitVectorWord (n k : ℕ) :
     Continuous (unitVectorWord : (Fin k → UnitVector n) → Clifford n) := by
   have hc (j : Fin k) : Continuous (fun u : Fin k → UnitVector n =>
@@ -148,7 +134,6 @@ theorem unitVectorWord_mem_spin {n k : ℕ} (u : Fin k → UnitVector n) (hk : E
     exact unitVector_quadraticForm (u j)
   · simpa only [List.length_ofFn] using hk
 
-/-- A finite union of actual word images covers precisely the Spin carrier. -/
 theorem spinCarrier_eq_boundedWordRanges (n : ℕ) :
     (spinGroup (quadraticForm n) : Set (Clifford n)) =
       ⋃ k : {k : Fin (n + 3) // Even k.val},
@@ -171,30 +156,25 @@ theorem spinCarrier_eq_boundedWordRanges (n : ℕ) :
     obtain ⟨k, u, rfl⟩ := Set.mem_iUnion.mp ha
     exact unitVectorWord_mem_spin u k.property
 
-/-- Compactness of the actual subset of the finite-dimensional Clifford algebra. -/
 theorem isCompact_spinCarrier (n : ℕ) :
     IsCompact (spinGroup (quadraticForm n) : Set (Clifford n)) := by
   rw [spinCarrier_eq_boundedWordRanges]
   exact isCompact_iUnion fun k => isCompact_range (continuous_unitVectorWord n k.val.val)
 
-/-- The existing Spin subtype topology is compact. -/
 instance spinCompactSpace (n : ℕ) : CompactSpace (Spin n) :=
   isCompact_iff_compactSpace.mp (isCompact_spinCarrier n)
 
-/-- Dimension zero is represented by the empty word even though its unit sphere is empty. -/
 theorem spin_zero_compact_control :
     unitVectorWord (n := 0) (k := 0) (fun j => Fin.elim0 j) = 1 ∧
       ∀ g : Spin 0, g = 1 := by
   exact ⟨by simp [unitVectorWord], spin_zero_eq_one⟩
 
-/-- The two distinct Spin(1) elements survive the compact parameterization. -/
 theorem spin_one_compact_control :
     (minusOne (0 : Fin 1)).val = vectorWord [axis 0, -axis 0] ∧
       minusOne (0 : Fin 1) ≠ 1 ∧
       (∀ g : Spin 1, g = 1 ∨ g = minusOne (0 : Fin 1)) := by
   exact ⟨spin_one_minusOne_word.1, spin_one_two_elements.2, spin_one_two_elements.1⟩
 
-/-- A bounded word represents a motion with nonidentity SO image. -/
 theorem bounded_word_halfTurn_control :
     ∃ g : Spin 2, toSpecialOrthogonal 2 g ≠ 1 ∧
       ∃ l : List (Fin 2 → ℝ), (∀ v ∈ l, quadraticForm 2 v = 1) ∧
@@ -202,7 +182,6 @@ theorem bounded_word_halfTurn_control :
   obtain ⟨g, hg, _⟩ := halfTurn_specialOrthogonal_control
   exact ⟨g, hg, spin_bounded_even_unit_word g⟩
 
-/-- A genuine odd unit word stays outside the entire finite compact cover. -/
 theorem odd_axis_not_boundedWordRanges :
     ι (quadraticForm 1) (axis 0) ∉
       ⋃ k : {k : Fin 4 // Even k.val},
@@ -213,9 +192,6 @@ theorem odd_axis_not_boundedWordRanges :
     (by decide)
   simpa only [SetLike.mem_coe, vectorWord_cons, vectorWord_nil, mul_one] using h
 
-#check spin_bounded_even_unit_word
-#check continuous_unitVectorWord
-#check isCompact_spinCarrier
 example : CompactSpace (Spin 0) := inferInstance
 example : CompactSpace (Spin 1) := inferInstance
 example : CompactSpace (Spin 10) := inferInstance
@@ -231,9 +207,5 @@ assert_pure_kernel spin_zero_compact_control
 assert_pure_kernel spin_one_compact_control
 assert_pure_kernel bounded_word_halfTurn_control
 assert_pure_kernel odd_axis_not_boundedWordRanges
-
-#print axioms spin_bounded_even_unit_word
-#print axioms isCompact_spinCarrier
-#print axioms spinCompactSpace
 
 end PhysProof.EuclideanSpin

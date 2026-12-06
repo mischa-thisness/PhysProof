@@ -1,18 +1,11 @@
 import PhysProof.Physics.Quantum.CoulombRealization
 
-/-!
-# The realized Coulomb operator determines its charge
+/-! The realized Coulomb operator determines its charge — Equality of two realized operators forces equality of their actions on an explicit test supported away from the singularity. -/
 
-Equality of two realized operators forces equality of their actions on an
-explicit test supported away from the singularity. Almost-everywhere equality
-becomes pointwise equality there by continuity, recovering the nuclear charge.
-At zero charge, uniqueness identifies the realization with free kinetic energy.
--/
 noncomputable section
 namespace PhysProof.HydrogenForm
 open MeasureTheory CoulombAtom
 
-/-- The fixed nonzero test distinguishes every pair of real charges in L². -/
 theorem coulombTestAction_charge_injective :
     Function.Injective (fun Z : ℝ => coulombTestAction Z coulombControl) := by
   intro Z W h
@@ -35,7 +28,6 @@ theorem coulombTestAction_charge_injective :
   norm_num [PiLp.norm_single, Complex.real_smul] at hc
   exact_mod_cast hc
 
-/-- The full self-adjoint operator retains the real nuclear charge. -/
 theorem coulombOperator_charge_injective : Function.Injective coulombOperator := by
   intro Z W h
   apply coulombTestAction_charge_injective
@@ -46,7 +38,6 @@ theorem coulombOperator_charge_injective : Function.Injective coulombOperator :=
   rw [coulombOperator_apply_test W coulombControl] at hv
   exact Lp.ext ((coulombTestAction_ae Z coulombControl).trans hv.symm)
 
-/-- Uniqueness identifies zero charge with the already constructed free operator. -/
 theorem coulombOperator_zero : coulombOperator 0 = freeKinetic :=
   (freeKinetic_realizes_zero.eq_coulombOperator freeKinetic_isSelfAdjoint).symm
 
@@ -60,8 +51,6 @@ example : coulombOperator (-1) ≠ coulombOperator 1 := by
   have := coulombOperator_charge_injective h
   norm_num at this
 
-#check coulombOperator_charge_injective
-#check coulombOperator_eq_free_iff
 assert_pure_kernel coulombTestAction_charge_injective
 assert_pure_kernel coulombOperator_charge_injective
 assert_pure_kernel coulombOperator_zero

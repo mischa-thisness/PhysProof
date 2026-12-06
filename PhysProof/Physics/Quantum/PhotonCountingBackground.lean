@@ -1,59 +1,13 @@
-/- @dashboard
-id: photon_counting_background
-label: Independent photon background dilution
-domain: quantum_info
-phase: 10
-difficulty: medium
-blocks: antibunching_background_bridge
-blockedBy: semiclassical_photon_counting
-desc: Derives independent Poisson background dilution from normalized product count probabilities.
-relevance: Keeps independent calibration and detector assumptions explicit in background correction.
-ref: Beveratos et al. (2001), background correction before equation 1
-url: https://arxiv.org/abs/quant-ph/0104028
-integrity: 100
-findings: 0
-contagion: 0
--/
-
-/- PLAIN
-An independent Poisson background pulls a photon-count correlation toward one.
-The amount depends on the square of the signal's share of the mean counts.
-This module derives that rule from the probabilities of the two counts and
-shows why correlated background can break it even with Poisson marginals.
-confidence: 92
-breaks: Counts add in one fixed gate without saturation or dead time. Signal
-and background must be independent; background calibration is separate work.
--/
-
 import PhysProof.Physics.Quantum.SemiclassicalPhotonCounting
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 
-/-!
-# Independent background and factorial count moments
-
-`CountLaw` is a normalized nonnegative distribution on natural counts with
-finite first and factorial second moments. Independence is modeled by the
-explicit product weight on pairs of counts. The observed count is their sum;
-the sum's moments are derived rather than supplied as premises.
-
-The signal may be nonclassical. Only the background is assumed Poisson.
-The normalized statistic is a fixed-gate factorial count ratio. Identifying it
-with a laboratory zero-delay HBT estimator requires timing, response, and
-coincidence calibration; this module does not derive that bridge. Additive
-counts exclude detector saturation, dead time and coherent field interference.
-
-Beveratos et al., DOI 10.1103/PhysRevA.64.061802, describe the corresponding
-background correction before equation (1) and measure the signal/background
-ratio independently. Their time-dependent coincidence estimator is not the
-fixed-gate observable formalized here. No measured value is introduced.
--/
+/-! Independent background and factorial count moments — `CountLaw` is a normalized nonnegative distribution on natural counts with finite first and factorial second moments. -/
 
 namespace PhysProof.Quantum.PhotonCountingBackground
 
 noncomputable section
 open scoped BigOperators
 open SemiclassicalPhotonCounting
-set_option autoImplicit false
 set_option linter.style.longLine false
 
 def factorialCount (n : ℕ) : ℝ := (n : ℝ) * ((n : ℝ) - 1)
@@ -63,7 +17,6 @@ theorem factorialCount_nonneg (n : ℕ) : 0 ≤ factorialCount n := by
   | zero => simp [factorialCount]
   | succ n => simp only [factorialCount, Nat.cast_succ, add_sub_cancel_right]; positivity
 
-/-- A count law with finite moments, without any supplied correlation identity. -/
 structure CountLaw where
   weight : ℕ → ℝ
   nonneg : ∀ n, 0 ≤ weight n
@@ -84,7 +37,6 @@ theorem CountLaw.second_nonneg (p : CountLaw) : 0 ≤ p.second :=
 theorem CountLaw.g2_nonneg (p : CountLaw) : 0 ≤ p.g2 :=
   div_nonneg p.second_nonneg (sq_nonneg _)
 
-/-- Product weights encode independence, not merely Poisson marginals. -/
 def jointWeight (s b : CountLaw) (nm : ℕ × ℕ) : ℝ :=
   s.weight nm.1 * b.weight nm.2
 
@@ -97,12 +49,10 @@ private theorem hasSum_product {f g : ℕ → ℝ} {a b : ℝ}
     HasSum (fun nm : ℕ × ℕ => f nm.1 * g nm.2) (a * b) :=
   hf.mul hg (hf.summable.mul_of_nonneg hg.summable hfn hgn)
 
-/-- The joint distribution over all count pairs is normalized. -/
 theorem jointWeight_hasSum (s b : CountLaw) : HasSum (jointWeight s b) 1 := by
   convert hasSum_product s.normalized b.normalized s.nonneg b.nonneg using 1 <;>
     first | rfl | simp
 
-/-- Mean of the actual summed count on the product probability space. -/
 theorem independent_first_hasSum (s b : CountLaw) :
     HasSum (fun nm : ℕ × ℕ => ((nm.1 + nm.2 : ℕ) : ℝ) * jointWeight s b nm)
       (s.mean + b.mean) := by
@@ -114,7 +64,6 @@ theorem independent_first_hasSum (s b : CountLaw) :
   · funext nm; simp only [jointWeight, Nat.cast_add]; ring
   · simp [CountLaw.mean]
 
-/-- Factorial second moment of the summed count, including the cross term. -/
 theorem independent_second_hasSum (s b : CountLaw) :
     HasSum (fun nm : ℕ × ℕ => factorialCount (nm.1 + nm.2) * jointWeight s b nm)
       (s.second + 2 * s.mean * b.mean + b.second) := by
@@ -129,7 +78,6 @@ theorem independent_second_hasSum (s b : CountLaw) :
   · funext nm; simp only [jointWeight, factorialCount, Nat.cast_add]; ring
   · simp [CountLaw.mean, CountLaw.second]; ring
 
-/-- Measured factorial ratio of the sum on the actual independent product law. -/
 def observedG2 (s b : CountLaw) : ℝ :=
   (∑' nm : ℕ × ℕ, factorialCount (nm.1 + nm.2) * jointWeight s b nm) /
     (∑' nm : ℕ × ℕ, ((nm.1 + nm.2 : ℕ) : ℝ) * jointWeight s b nm) ^ 2
@@ -143,7 +91,6 @@ theorem observedG2_nonneg (s b : CountLaw) : 0 ≤ observedG2 s b :=
   div_nonneg (tsum_nonneg fun nm => mul_nonneg (factorialCount_nonneg _)
     (jointWeight_nonneg s b nm)) (sq_nonneg _)
 
-/-- Poisson background: normalization and moments come from the predecessor derivation. -/
 def poisson (rate : ℝ) (hr : 0 ≤ rate) : CountLaw where
   weight := poissonWeight rate
   nonneg := poissonWeight_nonneg rate hr
@@ -159,7 +106,6 @@ def poisson (rate : ℝ) (hr : 0 ≤ rate) : CountLaw where
 
 def signalFraction (s : CountLaw) (rate : ℝ) : ℝ := s.mean / (s.mean + rate)
 
-/-- The measured mean in the denominator is genuinely positive on the stated domain. -/
 theorem observed_mean_pos (s : CountLaw) (rate : ℝ) (hs : 0 < s.mean) (hr : 0 ≤ rate) :
     0 < ∑' nm : ℕ × ℕ,
       ((nm.1 + nm.2 : ℕ) : ℝ) * jointWeight s (poisson rate hr) nm := by
@@ -172,7 +118,6 @@ theorem signalFraction_range (s : CountLaw) (rate : ℝ)
   have ht : 0 < s.mean + rate := add_pos_of_pos_of_nonneg hs hr
   exact ⟨div_pos hs ht, (div_le_one ht).mpr (by linarith)⟩
 
-/-- Background dilution is derived from the product law's actual count moments. -/
 theorem poisson_background_dilution (s : CountLaw) (rate : ℝ)
     (hs : 0 < s.mean) (hr : 0 ≤ rate) :
     observedG2 s (poisson rate hr) = 1 + (signalFraction s rate)^2 * (s.g2 - 1) := by
@@ -183,7 +128,6 @@ theorem poisson_background_dilution (s : CountLaw) (rate : ℝ)
   field_simp
   ring
 
-/-- Inferring the signal requires the independently justified signal fraction. -/
 theorem poisson_background_inversion (s : CountLaw) (rate : ℝ)
     (hs : 0 < s.mean) (hr : 0 ≤ rate) :
     s.g2 = 1 + (observedG2 s (poisson rate hr) - 1) / (signalFraction s rate)^2 := by
@@ -192,7 +136,6 @@ theorem poisson_background_inversion (s : CountLaw) (rate : ℝ)
   field_simp
   ring
 
-/-- Independent Poisson background cannot manufacture subunit count correlation. -/
 theorem observed_lt_one_iff (s : CountLaw) (rate : ℝ)
     (hs : 0 < s.mean) (hr : 0 ≤ rate) :
     observedG2 s (poisson rate hr) < 1 ↔ s.g2 < 1 := by
@@ -200,7 +143,6 @@ theorem observed_lt_one_iff (s : CountLaw) (rate : ℝ)
   have hp : 0 < (signalFraction s rate)^2 := sq_pos_of_pos (signalFraction_range s rate hs hr).1
   constructor <;> intro h <;> nlinarith
 
-/-- A subunit signal is diluted toward one, with an explicit nonnegative floor. -/
 theorem subunit_dilution_range (s : CountLaw) (rate : ℝ)
     (hs : 0 < s.mean) (hr : 0 ≤ rate) (hg : s.g2 ≤ 1) :
     1 - (signalFraction s rate)^2 ≤ observedG2 s (poisson rate hr) ∧
@@ -215,7 +157,6 @@ theorem subunit_dilution_range (s : CountLaw) (rate : ℝ)
   · nlinarith [mul_nonneg (sub_nonneg.mpr hsq) (sub_nonneg.mpr hg)]
   · nlinarith [mul_nonneg hn (sub_nonneg.mpr hg)]
 
-/-- The predecessor's classical mixture is also a normalized count law here. -/
 def ofPoissonMixture {n : ℕ} (m : PoissonMixture n) : CountLaw where
   weight := m.countWeight
   nonneg := m.countWeight_nonneg
@@ -229,7 +170,6 @@ def ofPoissonMixture {n : ℕ} (m : PoissonMixture n) : CountLaw where
 theorem ofPoissonMixture_g2 {n : ℕ} (m : PoissonMixture n) :
     (ofPoissonMixture m).g2 = factorialG2 m.countWeight := rfl
 
-/-- Adding independent Poisson counts preserves the classical mixture floor. -/
 theorem classical_background_floor {n : ℕ} (m : PoissonMixture n) (rate : ℝ)
     (hm : 0 < m.mean) (hr : 0 ≤ rate) :
     1 ≤ observedG2 (ofPoissonMixture m) (poisson rate hr) := by
@@ -238,8 +178,6 @@ theorem classical_background_floor {n : ℕ} (m : PoissonMixture n) (rate : ℝ)
   have hg := m.one_le_factorialG2 hm
   nlinarith [mul_nonneg (sq_nonneg (signalFraction (ofPoissonMixture m) rate))
     (sub_nonneg.mpr hg)]
-
-/-! ## Inhabited signal and domain controls -/
 
 private theorem point_first (k : ℕ) :
     HasSum (fun n : ℕ => (n : ℝ) * (if n = k then 1 else 0)) (k : ℝ) := by
@@ -254,7 +192,6 @@ private theorem point_second (k : ℕ) :
   funext n
   split_ifs with h <;> simp_all
 
-/-- Deterministic photon number, including a one-photon Fock count law. -/
 def point (k : ℕ) : CountLaw where
   weight := fun n => if n = k then 1 else 0
   nonneg := by intro n; split_ifs <;> norm_num
@@ -268,32 +205,21 @@ def point (k : ℕ) : CountLaw where
 @[simp] theorem point_second_eq (k : ℕ) : (point k).second = factorialCount k :=
   (point_second k).tsum_eq
 
-/-- A nonzero one-photon signal plus nonzero Poisson background exhibits dilution. -/
 theorem one_photon_with_background :
     (point 1).mean = 1 ∧ (poisson 1 (by norm_num)).mean = 1 ∧
       (point 1).g2 = 0 ∧ signalFraction (point 1) 1 = 1/2 ∧
       observedG2 (point 1) (poisson 1 (by norm_num)) = 3/4 := by
   norm_num [CountLaw.g2, factorialCount, signalFraction, observedG2_eq]
 
-/-- With zero signal, the positive Poisson background alone has correlation one. -/
 theorem zero_signal_control :
     (point 0).mean = 0 ∧ signalFraction (point 0) 1 = 0 ∧
       observedG2 (point 0) (poisson 1 (by norm_num)) = 1 := by
   norm_num [signalFraction, observedG2_eq, factorialCount]
 
-/-- Lean totalizes division at zero; the dark case is not a physical correlation. -/
 theorem zero_denominator_control :
     (point 0).mean + (poisson 0 (by norm_num)).mean = 0 ∧
       observedG2 (point 0) (poisson 0 (by norm_num)) = 0 := by
   norm_num [observedG2_eq, factorialCount]
-
-/-! ## A correlated-background failure despite Poisson marginals
-
-On the normalized Poisson sample space, take both signal and background counts
-to be the same count N. Each marginal is Poisson, but the observed sum is 2N.
-The mixed moment is E[N²], not E[N]². This is a dependence counterexample, not
-a proposed detector model for an actual experiment.
--/
 
 def sameCountG2 (rate : ℝ) : ℝ :=
   (∑' n : ℕ, factorialCount (2*n) * poissonWeight rate n) /
@@ -311,8 +237,6 @@ theorem sameCount_second_hasSum (rate : ℝ) :
     ((poissonWeight_first_hasSum rate).mul_left 2) using 1
   funext n; simp only [factorialCount, Nat.cast_mul, Nat.cast_ofNat]; ring
 
-/-- The correlated Poisson model is normalized, with positive means. Its actual
-ratio is 3/2 whereas the independent product with the same marginals gives 1. -/
 theorem correlated_poisson_counterexample :
     HasSum (poissonWeight 1) 1 ∧
       (poisson 1 (by norm_num)).mean = 1 ∧
@@ -324,7 +248,6 @@ theorem correlated_poisson_counterexample :
     norm_num
   · norm_num [observedG2_eq]
 
-/-- Explicit mixed-moment failure: E[SB]=2 while E[S]E[B]=1. -/
 theorem correlated_mixed_moment :
     (∑' n : ℕ, (n : ℝ) * (n : ℝ) * poissonWeight 1 n) = 2 ∧
       (poisson 1 (by norm_num)).mean * (poisson 1 (by norm_num)).mean = 1 := by
@@ -339,13 +262,6 @@ theorem correlated_mixed_moment :
 
 example : 0 < (point 1).mean := by norm_num
 example : ¬ 0 < (point 0).mean := by norm_num
-
-#check jointWeight_hasSum
-#check independent_second_hasSum
-#check poisson_background_dilution
-#check observed_lt_one_iff
-#check one_photon_with_background
-#check correlated_poisson_counterexample
 
 end
 end PhysProof.Quantum.PhotonCountingBackground

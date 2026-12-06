@@ -5,7 +5,10 @@ Source: RankGraph/OutputDef.lean, lines 28–153.
 PhysProof changes: scoped extraction, namespaces, imports, local Mathlib names.
 See compiler-source-manifest.json and NOTICE.md.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.ExprDefinability
+
+/-! Cook–Levin Reduction: Output Definability — Formalizes `subst`, `eval_subst`, `flatMap`, `finiteBind`. -/
 
 namespace PhysProof.CookLevin
 

@@ -5,12 +5,15 @@ lean/patches/PrimeNumberTheoremAnd-lean4341.patch, new file SiegelZeros/Summabil
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 Retained upstream notices are in NOTICE.md; see LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Complex.ValueDistribution.LogCounting.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Tactic
 import PhysProof.Analysis.ComplexAnalysis.Hadamard.Factorization
 import PhysProof.Analysis.ComplexAnalysis.Hadamard.Counting
+
+/-! Hadamard Factorization: Summability — Formalizes `divisorMassClosedBall`, `exists_r0_le_norm_divisorZeroIndex`, `summable_norm_inv_rpow_divisorZeroIndex`. -/
 
 namespace PhysProof.ComplexAnalysis.HadamardSupport
 

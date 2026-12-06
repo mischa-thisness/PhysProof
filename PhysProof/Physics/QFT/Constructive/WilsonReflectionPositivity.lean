@@ -3,18 +3,8 @@ import PhysProof.Physics.QFT.Constructive.WilsonReflectionKernel
 import PhysProof.Physics.QFT.Constructive.WilsonActivatedSwap
 import Mathlib.Logic.Function.DependsOn
 
-/-!
-# Reflection positivity of the side-four Wilson law
+/-! Reflection positivity of the side-four Wilson law — The site reflection cuts the periodic torus along its two fixed planes. -/
 
-The site reflection cuts the periodic torus along its two fixed planes. The
-links lying within those planes form the boundary; every other link belongs
-to one of two reflected halves. The genuine Wilson action factors into a
-boundary action and two half-actions. Product Haar disintegration then proves
-scalar reflection positivity for bounded measurable closed-half observables,
-for every real coupling, without a reflection-positivity assumption.
--/
-
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.WilsonReflectionPositivity
 
@@ -24,15 +14,12 @@ open scoped ENNReal
 
 variable {N : ℕ}
 
-/-- Tangential links on either fixed plane. -/
 def Boundary (ν : Fin 4) (e : Edge 4 4) : Prop :=
   e.2 ≠ ν ∧ (e.1 ν = 0 ∨ e.1 ν = 2)
 
-/-- Links in the open positive half, including its normal links. -/
 def Positive (ν : Fin 4) (e : Edge 4 4) : Prop :=
   if e.2 = ν then e.1 ν = 0 ∨ e.1 ν = 1 else e.1 ν = 1
 
-/-- Closed positive-half support, including both fixed planes. -/
 def ClosedPositive (ν : Fin 4) : Set (Edge 4 4) :=
   {e | Boundary ν e ∨ Positive ν e}
 
@@ -41,7 +28,6 @@ instance (ν : Fin 4) : DecidablePred (Boundary ν) := fun _ => inferInstanceAs
 instance (ν : Fin 4) : DecidablePred (Positive ν) := fun e => by
   unfold Positive; infer_instance
 
-/-- Explicit support convention used by the open-staple construction. -/
 theorem closedPositive_iff (ν : Fin 4) (e : Edge 4 4) :
     e ∈ ClosedPositive ν ↔
       if e.2 = ν then e.1 ν = 0 ∨ e.1 ν = 1
@@ -52,7 +38,6 @@ theorem closedPositive_iff (ν : Fin 4) (e : Edge 4 4) :
       ne_eq, not_false_eq_true, true_and]
     tauto
 
-/-- Boundary links are fixed as labels and are never inverted. -/
 theorem reflectEdge_boundary (ν : Fin 4) (e : Edge 4 4) (h : Boundary ν e) :
     reflectEdge ν e = e := by
   have hx := (reflectSite_fixed_iff ν e.1).2 h.2
@@ -79,7 +64,6 @@ theorem positive_reflect_iff (ν : Fin 4) (e : Edge 4 4) :
   · simpa [Positive, Boundary, reflectEdge, hd, back] using four_normal (e.1 ν)
   · simpa [Positive, Boundary, reflectEdge, hd] using four_tangent (e.1 ν)
 
-/-- The three link classes exhaust the genuine stored links disjointly. -/
 theorem link_partition (ν : Fin 4) (e : Edge 4 4) :
     Boundary ν e ∨ Positive ν e ∨ Positive ν (reflectEdge ν e) := by
   rw [positive_reflect_iff]
@@ -89,7 +73,6 @@ abbrev BoundaryEdge (ν : Fin 4) := {e : Edge 4 4 // Boundary ν e}
 abbrev PositiveEdge (ν : Fin 4) := {e : Edge 4 4 // Positive ν e}
 abbrev SplitEdge (ν : Fin 4) := BoundaryEdge ν ⊕ (PositiveEdge ν ⊕ PositiveEdge ν)
 
-/-- A link in a signed half is sent to its actual stored positive-link label. -/
 def splitEdge (ν : Fin 4) : SplitEdge ν → Edge 4 4
   | .inl e => e.1
   | .inr (.inl e) => e.1
@@ -133,11 +116,9 @@ theorem splitEdge_bijective (ν : Fin 4) : Function.Bijective (splitEdge ν) := 
     · exact ⟨.inr (.inl ⟨e, hp⟩), rfl⟩
     · exact ⟨.inr (.inr ⟨reflectEdge ν e, hn⟩), reflectEdge_involutive ν e⟩
 
-/-- Reindexing for the boundary and the two independent halves. -/
 def splitEdgeEquiv (ν : Fin 4) : SplitEdge ν ≃ Edge 4 4 :=
   Equiv.ofBijective (splitEdge ν) (splitEdge_bijective ν)
 
-/-- Plaquettes whose plane contains the normal direction. -/
 def Crosses (ν : Fin 4) (p : TorusPlaq 4 4) : Prop :=
   p.2.1.1 = ν ∨ p.2.1.2 = ν
 
@@ -165,7 +146,6 @@ theorem positivePlaq_reflect_iff (ν : Fin 4) (p : TorusPlaq 4 4) :
     simpa [PositivePlaq, BoundaryPlaq, Crosses, reflectPlaquette, hd']
       using four_tangent (p.1 ν)
 
-/-- Boundary plaquettes use boundary links only. -/
 theorem boundaryPlaq_support (ν : Fin 4) (p : TorusPlaq 4 4)
     (hp : BoundaryPlaq ν p) (i : Fin 4) : Boundary ν (plaqTuple p i).1 := by
   rcases hp with ⟨hd, hx⟩
@@ -174,7 +154,6 @@ theorem boundaryPlaq_support (ν : Fin 4) (p : TorusPlaq 4 4)
   fin_cases i <;>
     simpa [plaqTuple, Boundary, shift, shiftBy, hd1, hd2, Ne.symm hd1, Ne.symm hd2] using hx
 
-/-- Every positive plaquette uses only the closed positive half. -/
 theorem positivePlaq_support (ν : Fin 4) (p : TorusPlaq 4 4)
     (hp : PositivePlaq ν p) (i : Fin 4) : (plaqTuple p i).1 ∈ ClosedPositive ν := by
   rw [closedPositive_iff]
@@ -196,11 +175,9 @@ theorem positivePlaq_support (ν : Fin 4) (p : TorusPlaq 4 4)
   · simp only [PositivePlaq, Crosses, h1, h2, or_self, if_false] at hp
     fin_cases i <;> simp [plaqTuple, shift, shiftBy, h1, h2, Ne.symm h1, Ne.symm h2, hp]
 
-/-- The boundary contribution to the genuine Wilson action. -/
 def boundaryAction (ν : Fin 4) (U : ConfigSpace N (Edge 4 4)) : ℝ :=
   ∑ p : TorusPlaq 4 4, if BoundaryPlaq ν p then plaqAction (plaqTuple p) U else 0
 
-/-- The positive contribution to the genuine Wilson action. -/
 def positiveAction (ν : Fin 4) (U : ConfigSpace N (Edge 4 4)) : ℝ :=
   ∑ p : TorusPlaq 4 4, if PositivePlaq ν p then plaqAction (plaqTuple p) U else 0
 
@@ -240,8 +217,6 @@ theorem positiveAction_dependsOn (ν : Fin 4) :
   · exact plaqAction_congr_tuple _ _ _ fun i => h _ (positivePlaq_support ν p hp i)
   · rfl
 
-/-- The whole genuine action splits without any plaquette crossing between
-both open halves. Boundary plaquettes occur exactly once. -/
 theorem wilsonAction_split (ν : Fin 4) (U : ConfigSpace N (Edge 4 4)) :
     wilsonGibbsAction (torusPlaquettes 4 4) U =
       boundaryAction ν U + positiveAction ν U + positiveAction ν (reflectConfig ν U) := by
@@ -266,12 +241,10 @@ theorem wilsonAction_split (ν : Fin 4) (U : ConfigSpace N (Edge 4 4)) :
     simp [hb, hp, positivePlaq_reflect_iff]
   · by_cases hp : PositivePlaq ν p <;> simp [hb, hp, positivePlaq_reflect_iff]
 
-/-- Boundary data and two copies of positive-half data. -/
 abbrev SplitConfig (N : ℕ) (ν : Fin 4) :=
   ConfigSpace N (BoundaryEdge ν) ×
     (ConfigSpace N (PositiveEdge ν) × ConfigSpace N (PositiveEdge ν))
 
-/-- Inversion is necessary only for reflected normal links. -/
 def orient (ν : Fin 4) (i : SplitEdge ν) (g : GaugeGroup N) : GaugeGroup N :=
   match i with
   | .inr (.inr e) => if e.1.2 = ν then g⁻¹ else g
@@ -308,8 +281,6 @@ def orientEquiv (ν : Fin 4) (i : SplitEdge ν) : GaugeGroup N ≃ᵐ GaugeGroup
         change Measurable (id : GaugeGroup N → _)
         exact measurable_id
 
-/-- Three independent link families, with the reflected half already oriented
-in the convention of `reflectConfig`. -/
 def splitConfigEquiv (ν : Fin 4) : ConfigSpace N (Edge 4 4) ≃ᵐ SplitConfig N ν :=
   (MeasurableEquiv.piCongrLeft (fun _ => GaugeGroup N) (splitEdgeEquiv ν)).symm |>.trans
     ((MeasurableEquiv.piCongrRight (orientEquiv ν)).trans
@@ -318,14 +289,12 @@ def splitConfigEquiv (ν : Fin 4) : ConfigSpace N (Edge 4 4) ≃ᵐ SplitConfig 
           (MeasurableEquiv.sumPiEquivProdPi
             (fun _ : PositiveEdge ν ⊕ PositiveEdge ν => GaugeGroup N)))))
 
-/-- The split is the actual boundary, positive, and reflected-positive restriction. -/
 theorem splitConfigEquiv_apply (ν : Fin 4) (U : ConfigSpace N (Edge 4 4)) :
     splitConfigEquiv ν U =
       (fun b : BoundaryEdge ν => U b,
         (fun p : PositiveEdge ν => U p, fun p : PositiveEdge ν => reflectConfig ν U p)) := by
   rfl
 
-/-- Product Haar disintegrates into boundary Haar and two identical half Haar laws. -/
 theorem measurePreserving_splitConfig (ν : Fin 4) :
     MeasurePreserving (splitConfigEquiv (N := N) ν) (configMeasure N (Edge 4 4))
       ((configMeasure N (BoundaryEdge ν)).prod
@@ -354,7 +323,6 @@ theorem measurePreserving_splitConfig (ν : Fin 4) :
       (fun _ : PositiveEdge ν ⊕ PositiveEdge ν => suHaar N))
   exact h4.comp (h3.comp (h2.comp h1))
 
-/-- Reassemble the actual links from boundary and oriented half data. -/
 def glue (ν : Fin 4) : SplitConfig N ν → ConfigSpace N (Edge 4 4) :=
   (splitConfigEquiv ν).symm
 
@@ -380,7 +348,6 @@ def glue (ν : Fin 4) : SplitConfig N ν → ConfigSpace N (Edge 4 4) :=
     (b : BoundaryEdge ν) : reflectConfig ν U b = U b := by
   simp [reflectConfig, b.2.1, reflectEdge_boundary ν b b.2]
 
-/-- A closed-half observable ignores the unused negative coordinates. -/
 theorem dependsOn_glue {Y : Type*} (ν : Fin 4)
     {F : ConfigSpace N (Edge 4 4) → Y} (hF : DependsOn F (ClosedPositive ν))
     (t : SplitConfig N ν) : F (glue ν t) = F (glue ν (t.1, t.2.1, 1)) := by
@@ -390,7 +357,6 @@ theorem dependsOn_glue {Y : Type*} (ν : Fin 4)
   · exact (glue_boundary ν t ⟨e, hb⟩).trans (glue_boundary ν (t.1, t.2.1, 1) ⟨e, hb⟩).symm
   · exact (glue_positive ν t ⟨e, hp⟩).trans (glue_positive ν (t.1, t.2.1, 1) ⟨e, hp⟩).symm
 
-/-- After reflection the same observable reads the other half. -/
 theorem dependsOn_reflect_glue {Y : Type*} (ν : Fin 4)
     {F : ConfigSpace N (Edge 4 4) → Y} (hF : DependsOn F (ClosedPositive ν))
     (t : SplitConfig N ν) : F (reflectConfig ν (glue ν t)) =
@@ -409,10 +375,7 @@ theorem boundaryAction_glue (ν : Fin 4) (t : SplitConfig N ν) :
   intro e he
   exact (glue_boundary ν t ⟨e, he⟩).trans (glue_boundary ν (t.1, 1, 1) ⟨e, he⟩).symm
 
--- The explicit measurable equivalence expands deeply during elaboration.
 set_option maxRecDepth 10000 in
-/-- Scalar reflection positivity for the actual, full side-four Wilson law.
-No positivity of the coupling is required for site reflection through fixed planes. -/
 theorem scalar_reflection_positive (ν : Fin 4) (β : ℝ)
     (F : ConfigSpace N (Edge 4 4) → ℝ) (hF : Measurable F)
     (hFb : ∃ M, ∀ U, |F U| ≤ M) (hFl : DependsOn F (ClosedPositive ν)) :
@@ -481,7 +444,6 @@ theorem scalar_reflection_positive (ν : Fin 4) (β : ℝ)
   rw [← htransport]
   simpa only [← hid, glue, μ, η] using hpos
 
-/-- The reflected product is genuinely integrable under the normalized law. -/
 theorem integrable_reflected_pairing (ν : Fin 4) (β : ℝ)
     (F : ConfigSpace N (Edge 4 4) → ℝ) (hF : Measurable F)
     (hFb : ∃ M, ∀ U, |F U| ≤ M) :
@@ -496,7 +458,6 @@ theorem integrable_reflected_pairing (ν : Fin 4) (β : ℝ)
     exact mul_le_mul ((hM _).trans (le_abs_self M)) ((hM _).trans (le_abs_self M))
       (abs_nonneg _) (abs_nonneg _)
 
-/-- A single normal link is an explicit nonconstant closed-half observable. -/
 def linkTrace (ν : Fin 4) (U : ConfigSpace 2 (Edge 4 4)) : ℝ :=
   WilsonTorusSymmetry.normalizedTrace (U ((0 : Site 4 4), ν))
 
@@ -518,7 +479,6 @@ theorem linkTrace_centerFlip (ν : Fin 4) :
   norm_num [linkTrace, WilsonTorusSymmetry.normalizedTrace, centerFlip, coe_negOneSU2,
     Matrix.trace, Fin.sum_univ_two]
 
-/-- The scalar theorem applies to this nonconstant control at every real coupling. -/
 theorem linkTrace_reflected_nonneg (ν : Fin 4) (β : ℝ) :
     0 ≤ ∫ U, linkTrace ν U * linkTrace ν (reflectConfig ν U)
       ∂wilsonGibbs (torusPlaquettes 4 4) β := by
@@ -533,10 +493,6 @@ example : linkTrace (0 : Fin 4) 1 ≠
 
 example : 0 ≤ ∫ U, linkTrace 0 U * linkTrace 0 (reflectConfig 0 U)
     ∂wilsonGibbs (torusPlaquettes 4 4) (-1) := linkTrace_reflected_nonneg 0 (-1)
-
-#check @scalar_reflection_positive
-#check @measurePreserving_splitConfig
-#check @wilsonAction_split
 
 assert_pure_kernel Boundary
 assert_pure_kernel Positive
@@ -591,11 +547,5 @@ assert_pure_kernel linkTrace_dependsOn
 assert_pure_kernel linkTrace_one
 assert_pure_kernel linkTrace_centerFlip
 assert_pure_kernel linkTrace_reflected_nonneg
-
-#print axioms scalar_reflection_positive
-#print axioms measurePreserving_splitConfig
-#print axioms wilsonAction_split
-#print axioms integrable_reflected_pairing
-#print axioms linkTrace_reflected_nonneg
 
 end PhysProof.WilsonReflectionPositivity

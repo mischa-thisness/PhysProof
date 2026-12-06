@@ -1,36 +1,7 @@
-/- @dashboard
-id: metrology_confidence
-label: Finite-trial confidence sets with calibration tolerance
-domain: information_theory
-phase: 10
-difficulty: medium
-blocks: metrology_confidence_bridge
-blockedBy: finite_metrology_estimator
-desc: Derives a finite-sample coverage bound from normalized independent trial weights and count moments, allowing a stated calibration tolerance.
-relevance: A local variance or sensitivity is not a finite-sample confidence guarantee.
-ref: Okamoto et al. (2008), equations 1-5; finite-sample extension derived here
-url: https://arxiv.org/abs/0804.0087
--/
-
-/- PLAIN
-Counts from independent trials give a confidence set for the phase. A declared
-calibration tolerance widens the set. The coverage bound is conservative and
-finite, and needs no Gaussian approximation. Repeating the same random bit does
-not satisfy the independent-trial guarantee.
-confidence: 94
-breaks: Independence, the event law and a calibration-error bound are supplied model assumptions; they are not measured apparatus guarantees.
--/
-
 import PhysProof.Physics.Quantum.FiniteMetrologyEstimator
 
-/-!
-The finite product law is the predecessor's actual recursive trial distribution.
-The confidence procedure (nominal curve, domain, radius and tolerance) is fixed
-before the data. Its coverage is derived from the count's second moment, not
-assumed. It may be empty for some outcomes and may contain multiple phases.
-The paper gives local error propagation; it does not state this coverage result.
--/
-set_option autoImplicit false
+/-! Finite-trial confidence sets with calibration tolerance — The finite product law is the predecessor's actual recursive trial distribution. -/
+
 set_option linter.style.longLine false
 noncomputable section
 namespace PhysProof.MetrologyConfidence
@@ -84,7 +55,6 @@ theorem frequency_mse (p : ℝ) (n : ℕ) (hn : 0 < n) :
   field_simp
   ring
 
-/-- A finite Chebyshev bound proved directly from the finite trial sum. -/
 theorem finite_tail_bound (p eps : ℝ) (n : ℕ) (hn : 0 < n)
     (hp : 0 ≤ p) (hp1 : p ≤ 1) (heps : 0 < eps) :
     eventMass p n (fun s => eps < |frequency n s-p|) ≤ 1/(4*n*eps^2) := by
@@ -121,7 +91,6 @@ def confidenceSet (q : ℝ → ℝ) (domain : Set ℝ) (n : ℕ)
     (eps delta : ℝ) (s : Sample n) : Set ℝ :=
   {theta | theta ∈ domain ∧ |q theta-frequency n s| ≤ eps+delta}
 
-/-- Coverage for a fixed nominal calibration and an explicit absolute probability error. -/
 theorem calibrated_coverage (p truth eps delta : ℝ) (q : ℝ → ℝ)
     (domain : Set ℝ) (n : ℕ) (hn : 0 < n) (hp : 0 ≤ p) (hp1 : p ≤ 1)
     (heps : 0 < eps) (htruth : truth ∈ domain) (hcal : |p - q truth| ≤ delta) :
@@ -157,13 +126,11 @@ theorem weight_pos (p : ℝ) (hp : 0 < p) (hp1 : p < 1) :
     apply mul_pos _ (ih s.2)
     cases s.1 <;> simp [bitWeight] <;> linarith
 
-/-- An explicit non-independent law: one fair bit copied 500 times always misses radius 0.1. -/
 theorem copied_bit_confidence_failure :
     (∑ b : Bool, bitWeight (1/2) b *
       (if |frequency 500 (constantSample 500 b)-(1/2 : ℝ)| ≤ 1/10 then (1 : ℝ) else 0)) = 0 := by
   norm_num [frequency, count_constant, bitWeight]
 
-/-- Omitting a real calibration discrepancy can exclude the truth on an attained outcome. -/
 theorem wrong_calibration_control :
     (0 : ℝ) ∉ confidenceSet (fun _ => 0) Set.univ 10 (1/10) 0 (constantSample 10 true) ∧
       weight 1 10 (constantSample 10 true) = 1 := by
@@ -171,8 +138,6 @@ theorem wrong_calibration_control :
   · norm_num [confidenceSet, frequency, count_constant]
   · norm_num [weight, constantSample, bitWeight]
 
-#check calibrated_coverage
-#check copied_bit_confidence_failure
 assert_pure_kernel eventMass_nonneg
 assert_pure_kernel eventMass_mono
 assert_pure_kernel eventMass_complement

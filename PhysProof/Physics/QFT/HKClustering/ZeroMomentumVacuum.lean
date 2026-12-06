@@ -1,8 +1,6 @@
 import PhysProof.Physics.QFT.HKClustering.ZeroMomentumGeometry
-/-!
-# The vacuum of the zero-momentum model and its uniqueness under the whole cover
 
--/
+/-! The vacuum of the zero-momentum model and its uniqueness under the whole cover. -/
 
 noncomputable section
 open MeasureTheory Set Filter Matrix
@@ -23,7 +21,6 @@ theorem meas_singleton_ne_top : meas {(0 : X)} ≠ ⊤ := by
   rw [meas_singleton_zero]
   exact ENNReal.one_ne_top
 
-/-- The vacuum: the indicator of the atom. -/
 def vac : HH := indicatorConstLp 2 (measurableSet_singleton (0 : X)) meas_singleton_ne_top (1 : ℂ)
 
 theorem vac_coeFn : (vac : X → ℂ) =ᵐ[meas] ({0} : Set X).indicator fun _ => (1 : ℂ) :=
@@ -33,7 +30,6 @@ theorem vac_norm : ‖vac‖ = 1 := by
   rw [vac, norm_indicatorConstLp (by norm_num) (by norm_num)]
   simp [Measure.real, meas_singleton_zero]
 
-/-- A cover element moves the origin only to the origin. -/
 theorem Tmap_eq_zero_iff (g : PoincareCover) (p : X) : Tmap g p = 0 ↔ p = 0 := by
   constructor
   · intro h
@@ -49,7 +45,6 @@ theorem phase_at_zero {Δ : ℝ} (hΔ : 0 < Δ) (a : X) : phaseSymbol (freq Δ a
   rw [q_of_not_mem (zero_not_mem_band hΔ), dotProduct_zero]
   simp
 
-/-- **The vacuum is invariant under the whole cover.** -/
 theorem U_vac {Δ : ℝ} (hΔ : 0 < Δ) (g : PoincareCover) : U Δ g vac = vac := by
   apply Lp.ext
   have h3 := (measurePreserving_Tmap g).quasiMeasurePreserving.ae_eq_comp vac_coeFn
@@ -65,14 +60,10 @@ theorem U_vac {Δ : ℝ} (hΔ : 0 < Δ) (g : PoincareCover) : U Δ g vac = vac :
     rw [Set.indicator_of_notMem (by simpa using h1), Set.indicator_of_notMem (by simpa using h0),
       mul_zero]
 
-/-! ## A boost, and its wandering sets -/
-
-/-- `diag(2, 1/2)` in `SL(2,ℂ)`. -/
 def A₀ : SL2C := ⟨!![(2 : ℂ), 0; 0, (1 / 2 : ℂ)], by
   rw [Matrix.det_fin_two_of]
   norm_num⟩
 
-/-- The null covector picked out by the boost. -/
 def φ (p : X) : ℝ := p 0 + p 3
 
 def nullVec : X := ![1, 0, 0, 1]
@@ -80,7 +71,6 @@ def nullVec : X := ![1, 0, 0, 1]
 theorem φ_eq (p : X) : φ p = nullVec ⬝ᵥ p := by
   simp [φ, nullVec, dotProduct, Fin.sum_univ_four]
 
-/-- `Λ(A₀)` doubles the null vector twice. -/
 theorem boost_nullVec : (sl2c_to_lorentz A₀).val *ᵥ nullVec = (4 : ℝ) • nullVec := by
   change sl2cToLorentzMatrix A₀ *ᵥ nullVec = _
   rw [sl2cToLorentzMatrix_mulVec]
@@ -92,13 +82,11 @@ theorem boost_nullVec : (sl2c_to_lorentz A₀).val *ᵥ nullVec = (4 : ℝ) • 
 
 def g₀ : PoincareCover := ((0 : X), A₀)
 
-/-- The covector scales by `4` under the dual action of the boost. -/
 theorem φ_Tmap (p : X) : φ (Tmap g₀ p) = 4 * φ p := by
   change φ ((sl2c_to_lorentz A₀).val.transpose *ᵥ p) = _
   rw [φ_eq, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, boost_nullVec, φ_eq, smul_dotProduct,
     smul_eq_mul]
 
-/-- The band of points with `|φ|` in a power-of-four interval. -/
 def W (n : ℤ) : Set X := {p | |φ p| ∈ Ico ((4 : ℝ) ^ n) ((4 : ℝ) ^ (n + 1))}
 
 theorem measurable_φ : Measurable φ := by
@@ -130,8 +118,6 @@ theorem Tmap_preimage_W (n : ℤ) : Tmap g₀ ⁻¹' W (n + 1) = W n := by
   · rintro ⟨h1, h2⟩
     constructor <;> nlinarith
 
-/-- A measure-preserving map, an invariant density and a wandering sequence of sets: the density has
-no mass on the sets. -/
 theorem wander {α : Type*} [MeasurableSpace α] {μ : Measure α} {T : α → α}
     (hT : MeasurePreserving T μ μ) {g : α → ℝ≥0∞} (hg : Measurable g)
     (hfin : ∫⁻ x, g x ∂μ ≠ ⊤) (hinv : ∀ᵐ x ∂μ, g (T x) = g x)
@@ -155,7 +141,6 @@ theorem wander {α : Type*} [MeasurableSpace α] {μ : Measure α} {T : α → �
   apply hfin
   exact top_le_iff.mp (hsum ▸ setLIntegral_le_lintegral _ _)
 
-/-- The hyperplane `φ = 0` is Lebesgue null. -/
 theorem volume_φ_zero : (volume : Measure X) {p | φ p = 0} = 0 := by
   let ℓ : X →ₗ[ℝ] ℝ :=
     (LinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 0) +
@@ -171,10 +156,8 @@ theorem volume_φ_zero : (volume : Measure X) {p | φ p = 0} = 0 := by
   rw [hset]
   exact Measure.addHaar_submodule volume _ hker
 
-/-- **A vector fixed by the boost is carried by the atom.** -/
 theorem eq_on_atom_of_boost_fixed {Δ : ℝ} (ψ : HH) (hψ : U Δ g₀ ψ = ψ) :
     ∀ᵐ p ∂meas, p ≠ 0 → ψ p = 0 := by
-  -- the density
   let g : X → ℝ≥0∞ := fun p => ‖‖ψ p‖ ^ 2‖ₑ
   have hg : Measurable g :=
     (((Lp.stronglyMeasurable ψ).norm.pow 2).measurable).enorm
@@ -195,7 +178,6 @@ theorem eq_on_atom_of_boost_fixed {Δ : ℝ} (ψ : HH) (hψ : U Δ g₀ ψ = ψ)
     rw [hphase, one_mul] at hp
     simp only [g]
     rw [← hp]
-  -- zero on each band
   have hzero : ∀ k : ℤ, ∫⁻ p in W k, g p ∂meas = 0 := by
     intro k
     have := wander (measurePreserving_Tmap g₀) hg hfin hinv (S := fun n : ℕ => W (k + n))
@@ -214,7 +196,6 @@ theorem eq_on_atom_of_boost_fixed {Δ : ℝ} (ψ : HH) (hψ : U Δ g₀ ψ = ψ)
   have hzero_ae : ∀ k : ℤ, ∀ᵐ p ∂meas, p ∈ W k → g p = 0 := fun k =>
     (setLIntegral_eq_zero_iff (measurableSet_W k) hg).mp (hzero k)
   have hall := ae_all_iff.mpr hzero_ae
-  -- the hyperplane off the origin is null
   have hnull : meas ({p | φ p = 0} \ {0}) = 0 := by
     have hv : (volume : Measure X) ({p | φ p = 0} \ {0}) = 0 :=
       measure_mono_null sdiff_subset volume_φ_zero
@@ -238,7 +219,6 @@ theorem eq_on_atom_of_boost_fixed {Δ : ℝ} (ψ : HH) (hψ : U Δ g₀ ψ = ψ)
     exact this
   exact norm_eq_zero.mp this
 
-/-- **`vacuum_unique` holds in the model.** The boost alone already forces it. -/
 theorem vacuum_unique_model {Δ : ℝ} (ψ : HH) (h : ∀ g : PoincareCover, U Δ g ψ = ψ) :
     ∃ c : ℂ, ψ = c • vac := by
   refine ⟨ψ 0, ?_⟩
@@ -250,13 +230,6 @@ theorem vacuum_unique_model {Δ : ℝ} (ψ : HH) (h : ∀ g : PoincareCover, U �
   · subst h0
     simp
   · rw [hp1 h0, Set.indicator_of_notMem (by simpa using h0), smul_zero]
-
-#print axioms U_vac
-#print axioms boost_nullVec
-#print axioms φ_Tmap
-#print axioms wander
-#print axioms eq_on_atom_of_boost_fixed
-#print axioms vacuum_unique_model
 
 end WightmanTie.ZeroMomentumModel
 end PhysProof

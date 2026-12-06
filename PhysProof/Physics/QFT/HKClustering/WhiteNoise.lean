@@ -2,14 +2,7 @@ import PhysProof.Physics.QFT.HKClustering.Relations
 import Mathlib.Probability.ProductMeasure
 import Mathlib.Probability.Independence.InfinitePi
 
-/-! **A nondegenerate net with `hasMassGap` and no commutation clustering.** Independent fair coins at
-the points of Minkowski space, with the Poincare group shifting the index. Bounded regions carry
-nonscalar observables, bounded-region algebras generate the global algebra by construction, the
-action is a true group action, and the state is invariant. Disjoint regions are independent, so
-truncated correlations of spacelike pairs vanish exactly. The net is commutative, so the commutation
-premise fires for every pair, and a coin has variance one.
-
-What this net lacks is exactly a spectrum condition: `HKTheory.spectralCondition` is a placeholder. -/
+/-! HK Clustering: White Noise — Formalizes `Cfg`, `coin`, `noise_separates`, `coin_nonscalar`. -/
 
 noncomputable section
 open Set Filter MeasureTheory ProbabilityTheory
@@ -19,7 +12,6 @@ open FreeScalarLocalityBoundaryMatching FreeScalarLorentzFrameClustering
 
 abbrev Cfg : Type := MinkowskiSpace → Bool
 
-/-- The fair coin. -/
 def coin : Measure Bool := (2⁻¹ : ℝ≥0∞) • Measure.dirac true + (2⁻¹ : ℝ≥0∞) • Measure.dirac false
 
 instance : IsProbabilityMeasure coin := ⟨by
@@ -27,12 +19,10 @@ instance : IsProbabilityMeasure coin := ⟨by
     smul_eq_mul, mul_one]
   exact ENNReal.inv_two_add_inv_two⟩
 
-/-- Independent fair coins at every spacetime point. -/
 def μ : Measure Cfg := Measure.infinitePi (fun _ : MinkowskiSpace => coin)
 
 instance : IsProbabilityMeasure μ := by unfold μ; infer_instance
 
-/-- The sigma-algebra of the coordinates in `O`. -/
 def σ (O : Set MinkowskiSpace) : MeasurableSpace Cfg :=
   ⨆ p ∈ O, MeasurableSpace.comap (fun x : Cfg => x p) inferInstance
 
@@ -50,7 +40,6 @@ abbrev B : Type := lp (fun _ : Cfg => ℂ) ∞
 
 example : CStarAlgebra B := inferInstance
 
-/-- Bounded observables that depend measurably on the coordinates of one set `O`. -/
 def M₁ (O : Set MinkowskiSpace) : StarSubalgebra ℂ B where
   carrier := {f | Measurable[σ O] (fun x => (f : Cfg → ℂ) x)}
   mul_mem' := fun {f g} hf hg => by
@@ -82,7 +71,6 @@ def M₁ (O : Set MinkowskiSpace) : StarSubalgebra ℂ B where
 theorem M₁_mono {O V : Set MinkowskiSpace} (h : O ⊆ V) : M₁ O ≤ M₁ V :=
   fun _ hf => Measurable.mono hf (σ_mono h) le_rfl
 
-/-- Uniform limits of measurable functions are measurable. -/
 theorem M₁_closed (O : Set MinkowskiSpace) : IsClosed (M₁ O : Set B) := by
   apply isClosed_of_closure_subset
   intro f hf
@@ -98,7 +86,6 @@ theorem M₁_closed (O : Set MinkowskiSpace) : IsClosed (M₁ O : Set B) := by
   let _ : MeasurableSpace Cfg := σ O
   exact measurable_of_tendsto_metrizable (fun n => hu n) hlim'
 
-/-- Observables depending measurably on the coordinates of one bounded subset of `O`. -/
 def M₀ (O : Set MinkowskiSpace) : StarSubalgebra ℂ B where
   carrier := {f | ∃ K ⊆ O, Bornology.IsBounded K ∧ f ∈ M₁ K}
   mul_mem' := fun ⟨K, hK, hb, hf⟩ ⟨L, hL, hc, hg⟩ =>
@@ -117,7 +104,6 @@ theorem M₀_mono {O V : Set MinkowskiSpace} (h : O ⊆ V) : M₀ O ≤ M₀ V :
 theorem M₀_le_M₁ (O : Set MinkowskiSpace) : M₀ O ≤ M₁ O :=
   fun _ ⟨_, hK, _, hf⟩ => M₁_mono hK hf
 
-/-- **The local algebra of `O`: the norm closure of the observables of bounded subsets of `O`.** -/
 def A (O : Set MinkowskiSpace) : StarSubalgebra ℂ B := (M₀ O).topologicalClosure
 
 theorem A_closed (O : Set MinkowskiSpace) : IsClosed (A O : Set B) :=
@@ -132,7 +118,6 @@ theorem A_le_M₁ (O : Set MinkowskiSpace) : A O ≤ M₁ O :=
 theorem M₁_le_A_of_bounded {K : Set MinkowskiSpace} (hK : Bornology.IsBounded K) : M₁ K ≤ A K :=
   fun _ hf => (M₀ K).le_topologicalClosure ⟨K, subset_rfl, hK, hf⟩
 
-/-- Quasilocality: every global element is a norm limit of bounded-region elements. -/
 theorem quasilocal (f : A univ) {ε : ℝ} (hε : 0 < ε) :
     ∃ K : Set MinkowskiSpace, Bornology.IsBounded K ∧ ∃ h : A K, ‖(f : B) - (h : B)‖ < ε := by
   have hf := f.2
@@ -141,12 +126,8 @@ theorem quasilocal (f : A univ) {ε : ℝ} (hε : 0 < ε) :
   rw [← dist_eq_norm]
   exact hclose
 
-/-! ### The action -/
-
-/-- The index shift on configurations. -/
 def T (g : PoincareCover) (x : Cfg) : Cfg := fun p => x (pointAction g p)
 
-/-- The Poincare group acts by precomposition with the index shift. -/
 def shift (g : PoincareCover) : B →⋆ₐ[ℂ] B where
   toFun f := ⟨fun x => (f : Cfg → ℂ) (T g x), by
     apply memℓp_infty
@@ -176,7 +157,6 @@ def shift (g : PoincareCover) : B →⋆ₐ[ℂ] B where
 @[simp] theorem shift_apply (g : PoincareCover) (f : B) (x : Cfg) :
     ((shift g f : B) : Cfg → ℂ) x = (f : Cfg → ℂ) (T g x) := rfl
 
-
 theorem pointAction_mul (g k : PoincareCover) (p : MinkowskiSpace) :
     pointAction (g * k) p = pointAction g (pointAction k p) := by
   obtain ⟨a, A'⟩ := g
@@ -187,7 +167,6 @@ theorem pointAction_mul (g k : PoincareCover) (p : MinkowskiSpace) :
     ← RestrictedLorentzGroup.mul_val, ← map_mul]
   abel
 
-/-- The shift is a true group action. -/
 theorem shift_mul (g k : PoincareCover) (f : B) : shift (g * k) f = shift g (shift k f) := by
   apply lp.ext; funext x
   simp only [shift_apply]
@@ -222,8 +201,6 @@ theorem shift_mem_A (g : PoincareCover) {O : Set MinkowskiSpace} {f : B} (hf : f
     exact NonUnitalStarAlgHom.norm_apply_le (shift g) f
   exact map_mem_closure hcont hf (fun _ hk => shift_mem_M₀ g hk)
 
-/-! ### The net -/
-
 def noiseNet : LocalAlgebraNet where
   algebra := fun O => A O
   algebraInst := fun O => by letI := A_closed O; infer_instance
@@ -233,15 +210,12 @@ def noiseNet : LocalAlgebraNet where
   embed := fun O => StarSubalgebra.inclusion (A_mono (subset_univ O))
   embed_compatible := fun _ _ _ _ => rfl
 
-/-- The action restricted to the global algebra. -/
 def action (g : PoincareCover) : A univ →⋆ₐ[ℂ] A univ :=
   ((shift g).comp (A univ).subtype).codRestrict (A univ)
     (fun f => A_mono (subset_univ _) (shift_mem_A g f.2))
 
 @[simp] theorem action_coe (g : PoincareCover) (f : A univ) :
     ((action g f : A univ) : B) = shift g (f : B) := rfl
-
-/-! ### The state -/
 
 theorem measurable_of_mem (f : A univ) : Measurable (fun x => ((f : B) : Cfg → ℂ) x) := by
   have h : Measurable[σ univ] (fun x => ((f : B) : Cfg → ℂ) x) := A_le_M₁ univ f.2
@@ -254,7 +228,6 @@ theorem integrable_of_mem (f : A univ) : Integrable (fun x => ((f : B) : Cfg →
   Integrable.of_bound (measurable_of_mem f).aestronglyMeasurable ‖f‖
     (ae_of_all _ (norm_coe_le f))
 
-/-- The product state, as a linear map. -/
 def vacLin : A univ →ₗ[ℂ] ℂ where
   toFun f := ∫ x, ((f : B) : Cfg → ℂ) x ∂μ
   map_add' f k := by
@@ -275,7 +248,6 @@ theorem vacLin_bound (f : A univ) : ‖vacLin f‖ ≤ 1 * ‖f‖ := by
     (ae_of_all _ (norm_coe_le f))).trans ?_
   simp
 
-/-- The product state. -/
 def vac : A univ →L[ℂ] ℂ where
   toLinearMap := vacLin
   cont := AddMonoidHomClass.continuous_of_bound vacLin 1 vacLin_bound
@@ -301,7 +273,6 @@ theorem vac_one : vac 1 = 1 := by
   simp only [he]
   simp [μ]
 
-/-- The index shift preserves the product measure. -/
 theorem T_measurePreserving (g : PoincareCover) : MeasurePreserving (T g) μ μ := by
   have hT : Measurable (T g) := by
     apply measurable_pi_iff.2
@@ -311,7 +282,6 @@ theorem T_measurePreserving (g : PoincareCover) : MeasurePreserving (T g) μ μ 
   refine Measure.eq_infinitePi _ (fun s t ht => ?_)
   classical
   rw [Measure.map_apply hT (.pi s.countable_toSet fun _ _ => ht _)]
-  -- the preimage of a box is a box over the shifted index set
   let e : MinkowskiSpace ≃ MinkowskiSpace :=
     { toFun := pointAction g
       invFun := pointAction g⁻¹
@@ -345,12 +315,9 @@ theorem vac_invariant (g : PoincareCover) (f : A univ) : vac (action g f) = vac 
           (by rw [hp.map_eq]; exact (measurable_of_mem f).aestronglyMeasurable)).symm
     _ = _ := by rw [hp.map_eq]
 
-/-! ### The theory -/
-
 theorem A_commute (a b : A univ) : Commute a b :=
   Subtype.ext (mul_comm (a : B) (b : B))
 
-/-- Independent coins, with a true group action and an invariant product state. -/
 def noiseHK : HKTheory where
   net := noiseNet
   locality := fun _ _ _ _ _ => A_commute _ _
@@ -366,8 +333,6 @@ def noiseHK : HKTheory where
 theorem noise_hasGroupLaw : HasGroupLaw noiseHK :=
   fun g k (a : A univ) => Subtype.ext (shift_mul g k (a : B))
 
-/-! ### Independence of disjoint regions -/
-
 theorem coordinates_iIndep :
     iIndep (fun p : MinkowskiSpace => MeasurableSpace.comap (fun x : Cfg => x p) inferInstance) μ := by
   have h : iIndepFun (fun (p : MinkowskiSpace) (x : Cfg) => id (x p)) μ :=
@@ -377,7 +342,6 @@ theorem coordinates_iIndep :
 theorem σ_indep {O V : Set MinkowskiSpace} (h : Disjoint O V) : Indep (σ O) (σ V) μ :=
   indep_iSup_of_disjoint (fun p => (measurable_pi_apply p).comap_le) coordinates_iIndep h
 
-/-- **Disjoint regions are exactly independent.** -/
 theorem truncated_zero_of_disjoint {O V : Set MinkowskiSpace} (h : Disjoint O V)
     (a : A O) (b : A V) :
     vac (StarSubalgebra.inclusion (A_mono (subset_univ O)) a *
@@ -402,7 +366,6 @@ theorem disjoint_of_spacelike {O V : Set MinkowskiSpace} (h : V ⊆ causalComple
   have := h hV x hO
   simp [lorentzInner] at this
 
-/-- **The noise net has `hasMassGap` at every positive rate, with constant one and zero left side.** -/
 theorem noise_hasMassGap {Δ : ℝ} (hΔ : 0 < Δ) : noiseHK.hasMassGap Δ := by
   refine ⟨hΔ, 1, one_pos, fun O V a b hl d _ _ => ?_⟩
   have h0 := truncated_zero_of_disjoint (disjoint_of_spacelike hl) a b
@@ -411,9 +374,6 @@ theorem noise_hasMassGap {Δ : ℝ} (hΔ : 0 < Δ) : noiseHK.hasMassGap Δ := by
   rw [this, norm_zero]
   positivity
 
-/-! ### A coin at a point: bounded-region, nonscalar, variance one -/
-
-/-- The sign of the coin at `p`. -/
 def coinFn (p : MinkowskiSpace) : B :=
   ⟨fun x => if x p then 1 else -1, by
     apply memℓp_infty
@@ -433,7 +393,6 @@ theorem coinFn_mem_M₁ {p : MinkowskiSpace} {O : Set MinkowskiSpace} (hp : p �
   have h2 : Measurable (fun b : Bool => if b then (1 : ℂ) else -1) := measurable_of_countable _
   exact h2.comp h1
 
-/-- The coin at a point of `O`, as an element of `A O`, when `O` is any region containing `p`. -/
 theorem coinFn_mem_A {p : MinkowskiSpace} {O : Set MinkowskiSpace} (hp : p ∈ O) :
     coinFn p ∈ A O :=
   A_mono (singleton_subset_iff.2 hp)
@@ -448,7 +407,6 @@ theorem integral_coin_sign :
   · exact Integrable.smul_measure (integrable_dirac (by simp)) (by simp)
   · exact Integrable.smul_measure (integrable_dirac (by simp)) (by simp)
 
-/-- The coin at `p` has mean zero. -/
 theorem integral_coinFn (p : MinkowskiSpace) :
     ∫ x, (coinFn p : Cfg → ℂ) x ∂μ = 0 := by
   have hp : MeasurePreserving (Function.eval p) μ coin :=
@@ -459,7 +417,6 @@ theorem integral_coinFn (p : MinkowskiSpace) :
   rw [hp.map_eq, integral_coin_sign] at this
   exact this.symm
 
-/-- The coin at `p` as a global element. -/
 def coinGlobal (p : MinkowskiSpace) : A univ := ⟨coinFn p, coinFn_mem_A (mem_univ p)⟩
 
 theorem coinGlobal_norm_le (p : MinkowskiSpace) : ‖coinGlobal p‖ ≤ 1 := by
@@ -480,16 +437,11 @@ theorem coinGlobal_variance (p : MinkowskiSpace) :
   rw [h1, h2, vac_one]
   simp
 
-/-- **`hasMassGap` holds and commutation clustering fails at every rate, on a net with nonscalar
-bounded-region algebras, a true group action, an invariant state and quasilocal generation.** The
-failing pair is one coin in the bounded region `{p}`, so restricting the predicate to local or
-quasilocal observables does not rescue the implication. -/
 theorem noise_not_clustering (Δ : ℝ) : ¬ HasCommutationClustering noiseHK Δ :=
   not_clustering_of_commuting_variance noiseHK (coinGlobal 0) (coinGlobal_norm_le 0)
     (coinGlobal_variance 0)
     (fun _ => A_commute _ _) Δ
 
-/-- The same failure, stated for a bounded-region pair with the premise written out. -/
 theorem noise_local_pair_fails (p : MinkowskiSpace) {Δ C : ℝ} (hΔ : 0 < Δ) (hC : 0 < C) :
     ∃ (a b : noiseHK.net.algebra {p}) (r : ℝ), 0 < r ∧
       (∀ t : ℝ, Commute (noiseHK.poincareAction (timeElement t) (noiseHK.net.embed _ a))
@@ -514,12 +466,10 @@ theorem noise_local_pair_fails (p : MinkowskiSpace) {Δ C : ℝ} (hΔ : 0 < Δ) 
   have := mul_exp_neg_lt_one (C := C)
   nlinarith
 
-/-- The two-way statement on a nondegenerate net. -/
 theorem noise_separates {Δ : ℝ} (hΔ : 0 < Δ) :
     noiseHK.hasMassGap Δ ∧ ¬ HasCommutationClustering noiseHK Δ :=
   ⟨noise_hasMassGap hΔ, noise_not_clustering Δ⟩
 
-/-- A nonvacuity check on the local algebras: a bounded region carries a nonscalar element. -/
 theorem coin_nonscalar (p : MinkowskiSpace) (c : ℂ) : coinGlobal p ≠ algebraMap ℂ (A univ) c := by
   intro h
   have hv := coinGlobal_variance p
@@ -531,15 +481,5 @@ theorem coin_nonscalar (p : MinkowskiSpace) (c : ℂ) : coinGlobal p ≠ algebra
     rw [Algebra.algebraMap_eq_smul_one, map_smul, vac_one, smul_eq_mul, mul_one]
   rw [hs, hsc] at hv
   simp at hv
-
-#print axioms noiseHK
-#print axioms noise_hasGroupLaw
-#print axioms quasilocal
-#print axioms truncated_zero_of_disjoint
-#print axioms noise_hasMassGap
-#print axioms noise_not_clustering
-#print axioms noise_local_pair_fails
-#print axioms noise_separates
-#print axioms coin_nonscalar
 
 end PhysProof.Commutation.Noise

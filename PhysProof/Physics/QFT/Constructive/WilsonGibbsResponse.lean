@@ -5,27 +5,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Response of the actual finite Wilson probability law
-
-For a fixed bounded measurable real observable, differentiating its expectation
-with respect to the coupling gives minus its covariance with the actual Wilson
-action. The proof differentiates the density-weighted product-Haar integral and
-the strictly positive partition function separately. A constant bound on a
-neighborhood of each real coupling justifies differentiation under the integral.
-
-The result holds for every real coupling and every finite plaquette family.
-The full four-dimensional SU(2) action provides a strict response control: its
-mean decreases because its variance is positive. The witness changes one link;
-it is not a site gauge transformation. Constant observables and empty actions
-have zero response, whereas zero coupling does not force the response to vanish.
-
-These are finite-volume derivatives. No volume-uniform susceptibility,
-thermodynamic limit, sign of arbitrary cross covariance, or change to an existing
-Wilson-loop interface is asserted. The observable is independent of the coupling.
--/
-
-set_option autoImplicit false
+/-! Response of the actual finite Wilson probability law — For a fixed bounded measurable real observable, differentiating its expectation with respect to the coupling gives minus. -/
 
 namespace PhysProof.WilsonGibbsResponse
 
@@ -39,7 +19,6 @@ variable {X : Type*} [TopologicalSpace X] [CompactSpace X] [Nonempty X]
   [MeasurableSpace X] [BorelSpace X]
 variable (μ : Measure X) [IsProbabilityMeasure μ]
 
-/-- The elementary derivative, with the density convention used by `gibbsMeasure`. -/
 theorem hasDerivAt_weighted_pointwise (s f β : ℝ) :
     HasDerivAt (fun b : ℝ => Real.exp (-b * s) * f)
       (-(Real.exp (-β * s) * (f * s))) β := by
@@ -48,8 +27,6 @@ theorem hasDerivAt_weighted_pointwise (s f β : ℝ) :
   convert (hlin.exp).mul_const f using 1
   ring
 
-/-- A bounded measurable observable can be differentiated under the fixed base
-integral. Compactness bounds the continuous action; no derivative is assumed. -/
 theorem hasDerivAt_weightedIntegral (S : X → ℝ) (hS : Continuous S)
     (F : X → ℝ) (hF : Measurable F) {MF : ℝ} (hMF : 0 ≤ MF)
     (hFb : ∀ x, |F x| ≤ MF) (β : ℝ) :
@@ -98,7 +75,6 @@ theorem hasDerivAt_weightedIntegral (S : X → ℝ) (hS : Continuous S)
     (hint β) (hφ' β).aestronglyMeasurable hbound (integrable_const C) hdiff).2
   simpa only [φ, φ', integral_neg] using h
 
-/-- The normalizer has a genuine derivative against the same fixed base measure. -/
 theorem hasDerivAt_partitionZ (S : X → ℝ) (hS : Continuous S) (β : ℝ) :
     HasDerivAt (partitionZ μ S)
       (-(∫ x, Real.exp (-β * S x) * S x ∂μ)) β := by
@@ -108,8 +84,6 @@ theorem hasDerivAt_partitionZ (S : X → ℝ) (hS : Continuous S) (β : ℝ) :
     hasDerivAt_weightedIntegral μ S hS (fun _ => 1) measurable_const
       zero_le_one (fun _ => by norm_num) β
 
-/-- The normalized Gibbs expectation has derivative minus covariance. All
-integrability premises of the covariance identity follow from actual bounds. -/
 theorem hasDerivAt_gibbsExpectation (S : X → ℝ) (hS : Continuous S)
     (F : X → ℝ) (hF : Measurable F) {MF : ℝ} (hMF : 0 ≤ MF)
     (hFb : ∀ x, |F x| ≤ MF) (β : ℝ) :
@@ -143,7 +117,6 @@ section Wilson
 
 variable {N : ℕ} {E : Type*} [Fintype E]
 
-/-- Exact finite Wilson response for a fixed bounded measurable observable. -/
 theorem hasDerivAt_wilsonGibbs (P : Finset (Fin 4 → E × Bool))
     (F : ConfigSpace N E → ℝ) (hF : Measurable F) {MF : ℝ} (hMF : 0 ≤ MF)
     (hFb : ∀ U, |F U| ≤ MF) (β : ℝ) :
@@ -152,7 +125,6 @@ theorem hasDerivAt_wilsonGibbs (P : Finset (Fin 4 → E × Bool))
   hasDerivAt_gibbsExpectation (configMeasure N E) (wilsonGibbsAction P)
     (continuous_wilsonGibbsAction P) F hF hMF hFb β
 
-/-- Compactness supplies the bound for continuous observables. -/
 theorem hasDerivAt_wilsonGibbs_of_continuous (P : Finset (Fin 4 → E × Bool))
     (F : ConfigSpace N E → ℝ) (hF : Continuous F) (β : ℝ) :
     HasDerivAt (fun b => ∫ U, F U ∂wilsonGibbs P b)
@@ -160,7 +132,6 @@ theorem hasDerivAt_wilsonGibbs_of_continuous (P : Finset (Fin 4 → E × Bool))
   obtain ⟨MF, hMF, hFb⟩ := exists_abs_le F hF
   exact hasDerivAt_wilsonGibbs P F hF.measurable hMF hFb β
 
-/-- In particular, the mean actual action has derivative minus its variance. -/
 theorem hasDerivAt_meanAction (P : Finset (Fin 4 → E × Bool)) (β : ℝ) :
     HasDerivAt (fun b => ∫ U, wilsonGibbsAction (N := N) P U ∂wilsonGibbs P b)
       (-variance (wilsonGibbsAction P) (wilsonGibbs (N := N) P β)) β := by
@@ -173,7 +144,6 @@ theorem deriv_meanAction_nonpos (P : Finset (Fin 4 → E × Bool)) (β : ℝ) :
   rw [(hasDerivAt_meanAction (N := N) P β).deriv]
   exact neg_nonpos.mpr (variance_nonneg _ _)
 
-/-- Strict response is derived from a genuine nonconstant action witness. -/
 theorem deriv_meanAction_neg_of_nonconstant (P : Finset (Fin 4 → E × Bool))
     (hnc : ∃ U V : ConfigSpace N E, wilsonGibbsAction P U ≠ wilsonGibbsAction P V)
     (β : ℝ) :
@@ -182,7 +152,6 @@ theorem deriv_meanAction_neg_of_nonconstant (P : Finset (Fin 4 → E × Bool))
   exact neg_neg_of_pos (variance_wilsonGibbs_pos_of_nonconstant P β
     (wilsonGibbsAction P) (continuous_wilsonGibbsAction P) hnc)
 
-/-- Constants have zero response under the actual normalized probability law. -/
 theorem hasDerivAt_constant (P : Finset (Fin 4 → E × Bool)) (c β : ℝ) :
     HasDerivAt (fun b => ∫ _U : ConfigSpace N E, c ∂wilsonGibbs P b) 0 β := by
   letI := wilsonGibbs_isProbability (N := N) P β
@@ -190,7 +159,6 @@ theorem hasDerivAt_constant (P : Finset (Fin 4 → E × Bool)) (c β : ℝ) :
     hasDerivAt_wilsonGibbs P (fun _ : ConfigSpace N E => c) measurable_const
       (abs_nonneg c) (fun _ => le_refl _) β
 
-/-- An empty action gives the same product-Haar expectation at every coupling. -/
 theorem empty_action_expectation (F : ConfigSpace N E → ℝ) (β : ℝ) :
     (∫ U, F U ∂wilsonGibbs ∅ β) = ∫ U, F U ∂configMeasure N E := by
   rw [integral_wilsonGibbs]
@@ -201,7 +169,6 @@ theorem hasDerivAt_empty_action (F : ConfigSpace N E → ℝ) (β : ℝ) :
   simpa only [empty_action_expectation] using
     hasDerivAt_const β (∫ U, F U ∂configMeasure N E)
 
-/-- At zero coupling the response is a Haar covariance, not identically zero. -/
 theorem hasDerivAt_zero_coupling (P : Finset (Fin 4 → E × Bool))
     (F : ConfigSpace N E → ℝ) (hF : Measurable F) {MF : ℝ} (hMF : 0 ≤ MF)
     (hFb : ∀ U, |F U| ≤ MF) :
@@ -211,17 +178,12 @@ theorem hasDerivAt_zero_coupling (P : Finset (Fin 4 → E × Bool))
 
 end Wilson
 
-/-! ## Genuine full-action four-dimensional response -/
-
-/-- At the identity configuration all actual SU(2) plaquette actions vanish. -/
 theorem fourAction_one :
     wilsonGibbsAction (N := 2) (torusPlaquettes 4 4) 1 = 0 := by
   rw [wilsonGibbsAction_eq_sum_plaqAction]
   exact Finset.sum_eq_zero fun p _ => plaqAction_one (by decide) p
 
 set_option maxRecDepth 10000 in
-/-- A one-link center flip costs at least the origin plaquette's action two.
-No incident-plaquette count or positive mass of a singleton is used. -/
 theorem fourAction_centerFlip_ge_two :
     2 ≤ wilsonGibbsAction (N := 2) (torusPlaquettes 4 4)
       (centerFlip (fourOriginSquare.1, (0 : Fin 4))) := by
@@ -247,8 +209,6 @@ theorem fourAction_nonconstant :
   have h := fourAction_centerFlip_ge_two
   linarith
 
-/-- The full actual SU(2) action in four dimensions has strictly negative mean
-response for every real coupling, including zero and negative couplings. -/
 theorem fourAction_response_neg (β : ℝ) :
     deriv (fun b => ∫ U, wilsonGibbsAction (N := 2) (torusPlaquettes 4 4) U
       ∂wilsonGibbs (torusPlaquettes 4 4) b) β < 0 :=
@@ -263,12 +223,6 @@ example : deriv (fun b => ∫ U, wilsonGibbsAction (N := 2) (torusPlaquettes 4 4
 example : HasDerivAt (fun b => ∫ _U : ConfigSpace 2 (Edge 4 4), (1 : ℝ)
     ∂wilsonGibbs (torusPlaquettes 4 4) b) 0 (1 / 320) :=
   hasDerivAt_constant _ 1 (1 / 320)
-
-#check @hasDerivAt_weightedIntegral
-#check @hasDerivAt_partitionZ
-#check @hasDerivAt_wilsonGibbs
-#check @hasDerivAt_meanAction
-#check @fourAction_response_neg
 
 assert_no_sorry hasDerivAt_weightedIntegral
 assert_no_sorry hasDerivAt_gibbsExpectation
@@ -292,9 +246,5 @@ assert_pure_kernel fourAction_one
 assert_pure_kernel fourAction_centerFlip_ge_two
 assert_pure_kernel fourAction_nonconstant
 assert_pure_kernel fourAction_response_neg
-#print axioms hasDerivAt_weightedIntegral
-#print axioms hasDerivAt_wilsonGibbs
-#print axioms hasDerivAt_meanAction
-#print axioms fourAction_response_neg
 
 end PhysProof.WilsonGibbsResponse

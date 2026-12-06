@@ -2,16 +2,7 @@ import PhysProof.Physics.QFT.FreeField.FockIsometricIntertwiner
 import Mathlib.Analysis.Normed.Operator.Extend
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 
-/-!
-# Second quantization on completed bosonic Fock space
-
-A one-particle complex linear isometry induces a genuine bounded isometry of
-Fock space. We first map formal linear combinations of pure tensors; equality
-of their inner products makes this map well-defined on the dense image. Its
-continuous extension acts separately on the completed particle sectors.
-Covariance is proved with bounded sector operators, never by assuming that
-the full creation or annihilation operator is continuous.
--/
+/-! Second quantization on completed bosonic Fock space — A one-particle complex linear isometry induces a genuine bounded isometry of Fock space. -/
 
 noncomputable section
 open scoped ComplexConjugate
@@ -74,7 +65,6 @@ private theorem denseRange_tensorSource : DenseRange (tensorSource h) := by
   simp only [Submodule.span_univ, Submodule.top_coe]
   exact dense_univ
 
-/-- The actual continuous second quantization of a one-particle isometry. -/
 def secondQuantization (T : h →ₗᵢ[ℂ] h) : BoseFockSpace h →L[ℂ] BoseFockSpace h :=
   (tensorTarget h T).extendOfNorm (tensorSource h)
 
@@ -84,14 +74,12 @@ private theorem secondQuantization_tensorSource (T : h →ₗᵢ[ℂ] h)
   apply LinearMap.extendOfNorm_eq (denseRange_tensorSource h)
   exact ⟨1, fun a => by simp only [one_mul, norm_tensorTarget, le_refl]⟩
 
-/-- Every pure tensor is mapped by applying `T` to each of its factors. -/
 theorem secondQuantization_pureFock (T : h →ₗᵢ[ℂ] h)
     (n : ℕ) (v : Fin n → h) :
     secondQuantization h T (pureFock h n v) = pureFock h n (fun i => T (v i)) := by
   simpa only [tensorSource, tensorTarget, Finsupp.linearCombination_single, one_smul] using
     secondQuantization_tensorSource h T (Finsupp.single ⟨n, v⟩ 1)
 
-/-- The constructed map preserves the full Fock inner product. -/
 theorem secondQuantization_inner (T : h →ₗᵢ[ℂ] h) (x y : BoseFockSpace h) :
     inner ℂ (secondQuantization h T x) (secondQuantization h T y) = inner ℂ x y := by
   refine (denseRange_tensorSource h).induction_on₂ (isClosed_eq (by fun_prop)
@@ -99,18 +87,15 @@ theorem secondQuantization_inner (T : h →ₗᵢ[ℂ] h) (x y : BoseFockSpace h
   intro a b
   rw [secondQuantization_tensorSource, secondQuantization_tensorSource, inner_tensorTarget]
 
-/-- Second quantization is an isometry, without requiring surjectivity of `T`. -/
 theorem secondQuantization_isometry (T : h →ₗᵢ[ℂ] h) :
     Isometry (secondQuantization h T) :=
   ((secondQuantization h T).toLinearMap.isometryOfInner
     (secondQuantization_inner h T)).isometry
 
-/-- The zero-particle sector is fixed exactly. -/
 @[simp] theorem secondQuantization_vacuum (T : h →ₗᵢ[ℂ] h) :
     secondQuantization h T (vacuum h) = vacuum h := by
   simpa only [pureFock_zero] using secondQuantization_pureFock h T 0 Fin.elim0
 
-/-- Bounded maps out of Fock space are determined by their pure-tensor values. -/
 theorem continuousLinearMap_ext_pureFock {F : Type*} [NormedAddCommGroup F]
     [NormedSpace ℂ F] (A B : BoseFockSpace h →L[ℂ] F)
     (hab : ∀ n v, A (pureFock h n v) = B (pureFock h n v)) : A = B := by
@@ -122,7 +107,6 @@ theorem continuousLinearMap_ext_pureFock {F : Type*} [NormedAddCommGroup F]
     (LinearMap.eqOn_span' (f := A.toLinearMap) (g := B.toLinearMap)
       (by rintro x ⟨n, v, _, rfl⟩; exact hab n v)))
 
-/-- Functoriality on arbitrary one-particle isometries. -/
 theorem secondQuantization_comp (S T : h →ₗᵢ[ℂ] h) :
     secondQuantization h (S.comp T) =
       (secondQuantization h S).comp (secondQuantization h T) := by
@@ -139,8 +123,6 @@ theorem secondQuantization_comp (S T : h →ₗᵢ[ℂ] h) :
   simp only [secondQuantization_pureFock, LinearIsometry.id_apply,
     ContinuousLinearMap.id_apply]
 
-/-- Bounded maps out of a completed sector are determined by pure tensors.
-    The algebraic symmetric power is used only as a dense subspace. -/
 theorem continuousLinearMap_ext_pureTensor (n : ℕ) {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℂ F]
     (A B : BosonNParticleSpace h n →L[ℂ] F)
@@ -161,7 +143,6 @@ theorem continuousLinearMap_ext_pureTensor (n : ℕ) {F : Type*}
     LinearMap.ext_on_range htop hab
   exact DFunLike.congr_fun he a
 
-/-- The bounded map induced on a fixed completed particle sector. -/
 def secondQuantizationSector (T : h →ₗᵢ[ℂ] h) (n : ℕ) :
     BosonNParticleSpace h n →L[ℂ] BosonNParticleSpace h n :=
   (lp.evalCLM ℂ (fun i => BosonNParticleSpace h i) 2 n).comp
@@ -176,7 +157,6 @@ theorem secondQuantizationSector_pureTensor (T : h →ₗᵢ[ℂ] h)
   rw [secondQuantization_pureFock, pureFock_apply]
   exact lp.single_apply_self 2 n _
 
-/-- The extension preserves each completed sector, not only algebraic tensors. -/
 theorem secondQuantization_single (T : h →ₗᵢ[ℂ] h) (n : ℕ)
     (y : BosonNParticleSpace h n) :
     secondQuantization h T (lp.single 2 n y) =
@@ -190,7 +170,6 @@ theorem secondQuantization_single (T : h →ₗᵢ[ℂ] h) (n : ℕ)
     rw [secondQuantization_pureFock, secondQuantizationSector_pureTensor, pureFock_apply]
   exact DFunLike.congr_fun he y
 
-/-- Exact component formula on every Fock vector, including infinite sectors. -/
 theorem secondQuantization_apply (T : h →ₗᵢ[ℂ] h) (x : BoseFockSpace h) (n : ℕ) :
     (secondQuantization h T x).1 n = secondQuantizationSector h T n (x.1 n) := by
   let E := lp.evalCLM ℂ (fun i => BosonNParticleSpace h i) 2 n
@@ -206,7 +185,6 @@ theorem secondQuantization_apply (T : h →ₗᵢ[ℂ] h) (x : BoseFockSpace h) 
     · rw [lp.single_apply_ne 2 m _ hn, lp.single_apply_ne 2 m _ hn, map_zero]
   exact DFunLike.congr_fun he x
 
-/-- Every finite-particle vector remains finite-particle under second quantization. -/
 theorem secondQuantization_mem_finiteParticle (T : h →ₗᵢ[ℂ] h)
     {x : BoseFockSpace h} (hx : x ∈ finiteParticle h) :
     secondQuantization h T x ∈ finiteParticle h := by
@@ -214,7 +192,6 @@ theorem secondQuantization_mem_finiteParticle (T : h →ₗᵢ[ℂ] h)
   refine ⟨N, fun n hn => ?_⟩
   rw [secondQuantization_apply, hN n hn, map_zero]
 
-/-- Creation intertwines on each entire completed sector. -/
 theorem secondQuantizationSector_creationH (T : h →ₗᵢ[ℂ] h) (f : h) (n : ℕ)
     (y : BosonNParticleSpace h n) :
     secondQuantizationSector h T (n + 1) (creationH h f n y) =
@@ -230,7 +207,6 @@ theorem secondQuantizationSector_creationH (T : h →ₗᵢ[ℂ] h) (f : h) (n :
     exact Fin.cases rfl (fun _ => rfl) i
   exact DFunLike.congr_fun he y
 
-/-- Annihilation intertwines because `T` preserves the contraction coefficients. -/
 theorem secondQuantizationSector_annihilationH (T : h →ₗᵢ[ℂ] h) (f : h) (n : ℕ)
     (y : BosonNParticleSpace h (n + 1)) :
     secondQuantizationSector h T n (annihilationH h f n y) =
@@ -243,7 +219,6 @@ theorem secondQuantizationSector_annihilationH (T : h →ₗᵢ[ℂ] h) (f : h) 
       secondQuantizationSector_pureTensor, map_sum, map_smul, T.inner_map_map]
   exact DFunLike.congr_fun he y
 
-/-- Exact creation covariance on the genuine finite-particle domain. -/
 theorem secondQuantization_creation (T : h →ₗᵢ[ℂ] h) (f : h)
     {x : BoseFockSpace h} (hx : x ∈ finiteParticle h) :
     secondQuantization h T (creation h f x) = creation h (T f) (secondQuantization h T x) := by
@@ -257,7 +232,6 @@ theorem secondQuantization_creation (T : h →ₗᵢ[ℂ] h) (f : h)
       DomainEscaper.creation_coe_succ (T f) _ (secondQuantization_mem_finiteParticle h T hx),
       secondQuantization_apply, secondQuantizationSector_creationH]
 
-/-- Exact annihilation covariance on the genuine finite-particle domain. -/
 theorem secondQuantization_annihilation (T : h →ₗᵢ[ℂ] h) (f : h)
     {x : BoseFockSpace h} (hx : x ∈ finiteParticle h) :
     secondQuantization h T (annihilation h f x) =
@@ -268,8 +242,6 @@ theorem secondQuantization_annihilation (T : h →ₗᵢ[ℂ] h) (f : h)
     DomainEscaper.annihilation_coe (T f) _ (secondQuantization_mem_finiteParticle h T hx),
     secondQuantization_apply, secondQuantizationSector_annihilationH]
 
-/-- Second quantization intertwines Segal fields on all completed
-    finite-particle vectors. No pre-existing covariance map is assumed. -/
 theorem secondQuantization_segalField (T : h →ₗᵢ[ℂ] h) (f : h)
     {x : BoseFockSpace h} (hx : x ∈ finiteParticle h) :
     secondQuantization h T (segalField f x) =
@@ -280,12 +252,10 @@ theorem secondQuantization_segalField (T : h →ₗᵢ[ℂ] h) (f : h)
   rw [map_add, secondQuantization_annihilation h T f hx,
     secondQuantization_creation h T f hx]
 
-/-- Scalar multiplication by a unit-modulus complex number, bundled as an isometry. -/
 def scalarPhaseIsometry (c : ℂ) (hc : ‖c‖ = 1) : h →ₗᵢ[ℂ] h where
   toLinearMap := c • LinearMap.id
   norm_map' x := by simp [norm_smul, hc]
 
-/-- On the `n`-particle sector a scalar phase acquires its genuine `n`th power. -/
 theorem secondQuantization_scalarPhase_pureFock (c : ℂ) (hc : ‖c‖ = 1)
     (n : ℕ) (v : Fin n → h) :
     secondQuantization h (scalarPhaseIsometry h c hc) (pureFock h n v) =
@@ -295,9 +265,6 @@ theorem secondQuantization_scalarPhase_pureFock (c : ℂ) (hc : ‖c‖ = 1)
   rw [(pureFock h n).map_smul_univ (fun _ => c) v]
   simp
 
-
-/-- A quarter-turn on one-particle space acts by `I` on a normalized nonzero
-    one-particle Fock vector. It is genuinely different from the identity. -/
 theorem quarterTurn_oneParticle_control :
     let x := pureFock ℂ 1 (fun _ => (1 : ℂ))
     ‖x‖ = 1 ∧
@@ -326,8 +293,6 @@ theorem quarterTurn_oneParticle_control :
   have him := congrArg Complex.im heq
   norm_num at him
 
-/-- Two genuine particles acquire the square of the phase, so a quarter-turn
-    changes the sign of a nonzero two-particle vector. -/
 theorem quarterTurn_twoParticle_control :
     let x := pureFock ℂ 2 (fun _ => (1 : ℂ))
     x ≠ 0 ∧
@@ -356,8 +321,6 @@ theorem quarterTurn_twoParticle_control :
   simpa only [Complex.I_sq, neg_one_smul] using
     secondQuantization_scalarPhase_pureFock ℂ Complex.I Complex.norm_I 2 (fun _ => 1)
 
-/-- Covariance is instantiated at a nonzero field and nonzero one-particle
-    input; the annihilation contraction is retained along with creation. -/
 theorem quarterTurn_segal_control :
     secondQuantization ℂ (scalarPhaseIsometry ℂ Complex.I Complex.norm_I)
         (segalField (1 : ℂ) (pureFock ℂ 1 (fun _ => (1 : ℂ)))) =
@@ -369,8 +332,6 @@ theorem quarterTurn_segal_control :
   rw [quarterTurn_oneParticle_control.2.1] at he
   simpa [scalarPhaseIsometry] using he
 
-#check secondQuantization
-#check secondQuantization_pureFock
 assert_pure_kernel secondQuantization
 assert_pure_kernel secondQuantization_pureFock
 assert_pure_kernel secondQuantization_inner
@@ -391,9 +352,5 @@ assert_pure_kernel secondQuantization_scalarPhase_pureFock
 assert_pure_kernel quarterTurn_oneParticle_control
 assert_pure_kernel quarterTurn_twoParticle_control
 assert_pure_kernel quarterTurn_segal_control
-#check secondQuantization_segalField
-#check secondQuantization_comp
-#print axioms secondQuantization
-#print axioms secondQuantization_segalField
 
 end PhysProof.BoseFockSpace

@@ -1,15 +1,7 @@
 import PhysProof.Algebra.LieGroup.CompactSimple
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Coordinate rotations generate the actual special orthogonal group
-
-This additive leaf adapts the column-elimination argument in SOConnectivity to
-subgroup membership. Every correction is a specified Givens rotation; the final
-lower block is handled inductively. The existing private connectivity proof and
-all original source files remain unchanged. No normality or connectedness premise
-is used to infer the generation result.
--/
+/-! Coordinate rotations generate the actual special orthogonal group — This additive leaf adapts the column-elimination argument in SOConnectivity to subgroup membership. -/
 
 noncomputable section
 namespace PhysProof.SpecialOrthogonalGivensGeneration
@@ -64,16 +56,16 @@ private lemma blockEmbedMatrix_mul {m : ℕ} (A B : Matrix (Fin m) (Fin m) ℝ) 
   refine Fin.cases ?_ (fun i' => ?_) i <;> refine Fin.cases ?_ (fun j' => ?_) j <;>
     simp only [blockEmbedMatrix_zero_zero, blockEmbedMatrix_zero_succ,
       blockEmbedMatrix_succ_zero, blockEmbedMatrix_succ_succ, Matrix.mul_apply]
-  · -- (0,0)
+  ·
     conv_rhs => rw [Fin.sum_univ_succ]
     simp
-  · -- (0, j'.succ)
+  ·
     conv_rhs => rw [Fin.sum_univ_succ]
     simp
-  · -- (i'.succ, 0)
+  ·
     conv_rhs => rw [Fin.sum_univ_succ]
     simp
-  · -- (i'.succ, j'.succ)
+  ·
     conv_rhs => rw [Fin.sum_univ_succ]
     simp
 
@@ -171,7 +163,6 @@ private lemma givens_zero_entry (a b : ℝ) (hab : 0 < a ^ 2 + b ^ 2) :
     by rw [hcos, hsin]; field_simp; linarith [hr_sq],
     by rw [hcos, hsin]; ring⟩
 
-
 private lemma givens_mul_entry_00 {m : ℕ} (k : Fin (m + 1)) (hk : (0 : Fin (m + 1)) ≠ k)
     (θ : ℝ) (C : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) :
     (givensRotation 0 k θ * C) 0 0 = Real.cos θ * C 0 0 - Real.sin θ * C k 0 := by
@@ -207,8 +198,6 @@ private lemma givens_mul_preserves_col0 {m : ℕ} (k : Fin (m + 1))
     (fun h => absurd (Finset.mem_univ i) h)]
   simp [hGi]
 
-
-
 private def blockEmbedHom {m : ℕ} : SpecialOrthogonalGroup m →* SpecialOrthogonalGroup (m + 1) where
   toFun := blockEmbedSO
   map_one' := blockEmbedSO_one
@@ -223,8 +212,6 @@ private theorem blockEmbedSO_givens {m : ℕ} (p q : Fin m) (hpq : p ≠ q) (θ 
   refine Fin.cases ?_ (fun i' => ?_) i <;> refine Fin.cases ?_ (fun j' => ?_) j <;>
     simp [blockEmbedSO, givensRotationSO, givensRotation, hz]
 
-/-- Every subgroup containing all coordinate-plane rotations contains every SO matrix.
-The induction records subgroup membership at every column-elimination step. -/
 theorem mem_of_givens_mem : ∀ k : ℕ, ∀ N : Subgroup (SpecialOrthogonalGroup k),
     (∀ (p q : Fin k) (hpq : p ≠ q) (θ : ℝ), givensRotationSO p q hpq θ ∈ N) →
     ∀ C : SpecialOrthogonalGroup k, C ∈ N := by
@@ -327,7 +314,7 @@ theorem mem_of_givens_mem : ∀ k : ℕ, ∀ N : Subgroup (SpecialOrthogonalGrou
             rcases Nat.eq_or_lt_of_le hi with heq | hlt
             · have : i = idx := Fin.ext heq; subst this; exact hb
             · exact hG'zero i h1 (by omega), hG'pos⟩
-        · -- b ≠ 0: apply G(0, idx, -θ) where θ comes from givens_zero_entry
+        ·
           have hab : 0 < a ^ 2 + b ^ 2 := by positivity
           obtain ⟨θ, hcos_eq, hsin_eq⟩ := givens_zero_entry a b hab
           have h0idx : (0 : Fin (n + 3)) ≠ idx := by simp [idx]
@@ -336,22 +323,22 @@ theorem mem_of_givens_mem : ∀ k : ℕ, ∀ N : Subgroup (SpecialOrthogonalGrou
           have hGk_mul : (Gk * G' * D).val = Gk.val * (G' * D).val :=
             Matrix.mul_assoc Gk.val G'.val D.val
           refine ⟨Gk * G', N.mul_mem hGkJ hG'J, fun i h1 hi => ?_, ?_⟩
-          · -- Show (Gk * G' * D)(i, 0) = 0 for 1 ≤ i ≤ j'+1
+          ·
             rw [hGk_mul]
             change (givensRotation 0 idx (-θ) * (G' * D).val) i 0 = 0
             rcases Nat.eq_or_lt_of_le hi with heq | hlt
-            · -- i = idx: the entry we're zeroing
+            ·
               have : i = idx := Fin.ext heq; subst this
               rw [givens_mul_entry_k0 idx h0idx (-θ) (G' * D).val]
               simp only [Real.sin_neg, Real.cos_neg, neg_mul]; linarith
-            · -- i < idx: already zeroed, preserved by G
+            ·
               have hi0' : i ≠ (0 : Fin (n + 3)) := by
                 intro h; subst h; simp at h1
               have hiidx : i ≠ idx := by
                 intro h; subst h; exact absurd hlt (Nat.not_lt.mpr (Nat.le_refl _))
               rw [givens_mul_preserves_col0 idx (-θ) (G' * D).val i hi0' hiidx]
               exact hG'zero i h1 (Nat.le_of_lt_succ hlt)
-          · -- (Gk * G' * D)(0,0) = sqrt(a² + b²) ≥ 0
+          ·
             change 0 ≤ (Gk * G' * D).val 0 0
             rw [hGk_mul]
             change 0 ≤ (givensRotation 0 idx (-θ) * (G' * D).val) 0 0
@@ -361,7 +348,7 @@ theorem mem_of_givens_mem : ∀ k : ℕ, ∀ N : Subgroup (SpecialOrthogonalGrou
     obtain ⟨G, hGJ, hGzero, hGpos⟩ := hsub (n + 2) (le_refl _)
     refine ⟨G, hGJ, fun i => ?_⟩
     split_ifs with hi
-    · -- i = 0: show (G*D)(0,0) = 1 using unit norm + non-negativity
+    ·
       subst hi
       have hOT : (G * D).val.transpose * (G * D).val = 1 :=
         mul_eq_one_comm.mp (G * D).prop.1
@@ -377,20 +364,17 @@ theorem mem_of_givens_mem : ∀ k : ℕ, ∀ N : Subgroup (SpecialOrthogonalGrou
         simp [hGzero k.succ h1 h2]
       simp only [Finset.sum_eq_zero (fun k _ => hrest k), add_zero] at h00
       nlinarith [sq_nonneg ((G * D).val 0 0)]
-    · -- i ≠ 0: entry (G*D)(i,0) = 0
+    ·
       have h1 : (1 : ℕ) ≤ i.val := Nat.one_le_iff_ne_zero.mpr (Fin.val_ne_of_ne hi)
       have h2 : i.val ≤ n + 2 := by exact Nat.le_of_lt_succ i.isLt
       exact hGzero i h1 h2
 
-
-/-- The actual coordinate Givens family generates the full special orthogonal group. -/
 theorem eq_top_of_givens_mem {n : ℕ} (N : Subgroup (SpecialOrthogonalGroup n))
     (hN : ∀ (p q : Fin n) (hpq : p ≠ q) (θ : ℝ), givensRotationSO p q hpq θ ∈ N) :
     N = ⊤ := by
   rw [Subgroup.eq_top_iff']
   exact mem_of_givens_mem n N hN
 
-/-- In dimension six, a right-angle rotation moves the first axis to the second. -/
 theorem quarter_turn_control :
     (givensRotationSO (0 : Fin 6) 1 (by decide) (Real.pi / 2)).val 1 0 = 1 ∧
       givensRotationSO (0 : Fin 6) 1 (by decide) (Real.pi / 2) ≠ 1 := by
@@ -409,8 +393,5 @@ example (N : Subgroup (SpecialOrthogonalGroup 0)) : N = ⊤ := by
 assert_pure_kernel mem_of_givens_mem
 assert_pure_kernel eq_top_of_givens_mem
 assert_pure_kernel quarter_turn_control
-#print axioms mem_of_givens_mem
-#print axioms eq_top_of_givens_mem
-#print axioms quarter_turn_control
 
 end PhysProof.SpecialOrthogonalGivensGeneration

@@ -1,12 +1,6 @@
 import PhysProof.Algebra.LieGroup.EuclideanSpinReflectionLifts
 
-/-!
-# Normalized even words in the actual Euclidean spin group
-
-The algebraic Lipschitz closure supplies a positive scalar times a normalized
-vector word. The actual grade involution forces even length, and spin unitarity
-removes the positive scalar. No kernel, covering or compactness result is assumed.
--/
+/-! Normalized even words in the actual Euclidean spin group — The algebraic Lipschitz closure supplies a positive scalar times a normalized vector word. -/
 
 noncomputable section
 
@@ -15,7 +9,6 @@ namespace PhysProof.EuclideanSpin
 open CliffordAlgebra SpecialOrthogonalReflections
 open WithLp (ofLp toLp)
 
-/-- The actual Clifford product of an ordered list of vectors. -/
 def vectorWord {n : ℕ} (l : List (Fin n → ℝ)) : Clifford n :=
   (l.map (ι (quadraticForm n))).prod
 
@@ -28,7 +21,6 @@ def vectorWord {n : ℕ} (l : List (Fin n → ℝ)) : Clifford n :=
     vectorWord (l ++ k) = vectorWord l * vectorWord k := by
   simp only [vectorWord, List.map_append, List.prod_append]
 
-/-- An invertible embedded vector is a positive multiple of a genuine unit vector. -/
 theorem embedded_unit_normalization {n : ℕ} (u : (Clifford n)ˣ)
     (hu : ∃ v, ι (quadraticForm n) v = (u : Clifford n)) :
     ∃ r : ℝ, 0 < r ∧ ∃ v : Fin n → ℝ,
@@ -47,7 +39,6 @@ theorem embedded_unit_normalization {n : ℕ} (u : (Clifford n)ˣ)
   change v = ‖x‖ • (‖x‖⁻¹ • v)
   rw [smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.mpr hx), one_smul]
 
-/-- Every element of the algebraic Lipschitz group has a positive normalized-word scale. -/
 theorem lipschitz_normalized_word {n : ℕ} (u : (Clifford n)ˣ)
     (hu : u ∈ lipschitzGroup (quadraticForm n)) :
     ∃ r : ℝ, 0 < r ∧ ∃ l : List (Fin n → ℝ),
@@ -78,7 +69,6 @@ theorem lipschitz_normalized_word {n : ℕ} (u : (Clifford n)ˣ)
       · exact hk w hw
     · rw [Units.val_mul, he, hf, vectorWord_append, smul_mul_smul]
 
-/-- The Clifford star-norm of a unit-vector word records exactly its length parity. -/
 theorem star_vectorWord_mul {n : ℕ} (l : List (Fin n → ℝ))
     (hl : ∀ v ∈ l, quadraticForm n v = 1) :
     star (vectorWord l) * vectorWord l = ((-1 : ℝ) ^ l.length) • (1 : Clifford n) := by
@@ -97,7 +87,6 @@ theorem star_vectorWord_mul {n : ℕ} (l : List (Fin n → ℝ))
         rw [unit_vector_star_mul v hv, mul_neg_one, neg_mul, ih ht]
         simp only [List.length_cons, pow_succ, mul_neg_one, neg_smul]
 
-/-- The genuine grade involution fixes a spin element, forcing its normalized word to be even. -/
 theorem spin_even_unit_word {n : ℕ} (g : Spin n) :
     ∃ l : List (Fin n → ℝ), (∀ v ∈ l, quadraticForm n v = 1) ∧
       Even l.length ∧ g.val = vectorWord l := by
@@ -123,7 +112,6 @@ theorem spin_even_unit_word {n : ℕ} (g : Spin n) :
   have hr1 : r = 1 := by nlinarith
   exact ⟨l, hl, he, by simpa only [hr1, one_smul] using hg⟩
 
-/-- Conversely, every even word of actual unit vectors is in the existing spin group. -/
 theorem vectorWord_mem_spin {n : ℕ} (l : List (Fin n → ℝ))
     (hl : ∀ v ∈ l, quadraticForm n v = 1) (he : Even l.length) :
     vectorWord l ∈ spinGroup (quadraticForm n) := by
@@ -145,7 +133,6 @@ theorem vectorWord_mem_spin {n : ℕ} (l : List (Fin n → ℝ))
     rw [vectorWord_cons, vectorWord_cons, ← mul_assoc]
     exact (spinGroup (quadraticForm n)).mul_mem (pair_mem_spin v w hv hw) (ih ht he')
 
-/-- A complete finite-word characterization of the actual positive Euclidean spin group. -/
 theorem mem_spin_iff_even_unit_word {n : ℕ} (a : Clifford n) :
     a ∈ spinGroup (quadraticForm n) ↔ ∃ l : List (Fin n → ℝ),
       (∀ v ∈ l, quadraticForm n v = 1) ∧ Even l.length ∧ a = vectorWord l := by
@@ -155,7 +142,6 @@ theorem mem_spin_iff_even_unit_word {n : ℕ} (a : Clifford n) :
   · rintro ⟨l, hl, he, rfl⟩
     exact vectorWord_mem_spin l hl he
 
-/-- Odd unit words, including odd-dimensional volume words, are excluded from Spin. -/
 theorem odd_unit_word_not_spin {n : ℕ} (l : List (Fin n → ℝ))
     (hl : ∀ v ∈ l, quadraticForm n v = 1) (ho : Odd l.length) :
     vectorWord l ∉ spinGroup (quadraticForm n) := by
@@ -169,7 +155,6 @@ theorem odd_unit_word_not_spin {n : ℕ} (l : List (Fin n → ℝ))
   obtain ⟨j, hj⟩ := ho
   omega
 
-/-- There are no unit vectors in dimension zero, so the actual spin group is trivial there. -/
 theorem spin_zero_eq_one (g : Spin 0) : g = 1 := by
   obtain ⟨l, hl, _, hg⟩ := spin_even_unit_word g
   have he : l = [] := by
@@ -182,7 +167,6 @@ theorem spin_zero_eq_one (g : Spin 0) : g = 1 := by
   rw [he, vectorWord_nil] at hg
   exact hg
 
-/-- Dimension one still contains the genuine nonidentity scalar minus one, as a two-vector word. -/
 theorem spin_one_minusOne_word :
     (minusOne (0 : Fin 1)).val = vectorWord [axis 0, -axis 0] ∧
       minusOne (0 : Fin 1) ≠ 1 := by
@@ -191,7 +175,6 @@ theorem spin_one_minusOne_word :
       map_neg, mul_neg, ι_sq_scalar, quadraticForm_axis, map_one]
   · exact minusOne_ne_one 0
 
-/-- Quadratic unit vectors have Euclidean norm one. -/
 theorem unit_vector_euclidean_norm {n : ℕ} (v : Fin n → ℝ)
     (hv : quadraticForm n v = 1) : ‖(toLp 2 v : Vec n)‖ = 1 := by
   have h := quadraticForm_euclidean (toLp 2 v : Vec n)
@@ -199,7 +182,6 @@ theorem unit_vector_euclidean_norm {n : ℕ} (v : Fin n → ℝ)
   rw [hv] at h
   nlinarith [norm_nonneg (toLp 2 v : Vec n)]
 
-/-- An actual unit-vector pair acts with determinant one through its exact reflection matrix. -/
 theorem vectorAction_pair_det {n : ℕ} (v w : Fin n → ℝ)
     (hv : quadraticForm n v = 1) (hw : quadraticForm n w = 1) :
     LinearMap.det (vectorAction n (pair v w hv hw)).toLinearMap = 1 := by
@@ -221,7 +203,6 @@ theorem vectorAction_pair_det {n : ℕ} (v w : Fin n → ℝ)
   rw [hm, LinearMap.det_toLin']
   exact (reflectionPair x y hx hy).property.2
 
-/-- Determinant one is preserved along every even normalized word. -/
 theorem vectorWord_action_det {n : ℕ} (l : List (Fin n → ℝ))
     (hl : ∀ v ∈ l, quadraticForm n v = 1) (he : Even l.length) :
     LinearMap.det (vectorAction n
@@ -255,7 +236,6 @@ theorem vectorWord_action_det {n : ℕ} (l : List (Fin n → ℝ))
       (vectorAction n g).toLinearMap) = 1
     rw [LinearMap.det_comp, vectorAction_pair_det, ih ht he', mul_one]
 
-/-- Every element of the actual Euclidean spin group acts with determinant one. -/
 theorem vectorAction_det_eq_one {n : ℕ} (g : Spin n) :
     LinearMap.det (vectorAction n g).toLinearMap = 1 := by
   obtain ⟨l, hl, he, hg⟩ := spin_even_unit_word g
@@ -263,8 +243,6 @@ theorem vectorAction_det_eq_one {n : ℕ} (g : Spin n) :
   rw [h]
   exact vectorWord_action_det l hl he
 
-/-- The odd-dimensional volume word is excluded even though centrality in the full algebra
-would not by itself exclude it from the conjugation kernel. -/
 theorem three_axis_volume_not_spin :
     vectorWord [axis (0 : Fin 3), axis 1, axis 2] ∉ spinGroup (quadraticForm 3) := by
   apply odd_unit_word_not_spin
@@ -273,7 +251,6 @@ theorem three_axis_volume_not_spin :
     rcases hv with rfl | rfl | rfl <;> exact quadraticForm_axis _
   · decide
 
-/-- Determinant one coexists with a genuinely nonidentity coordinate half-turn action. -/
 theorem halfTurn_determinant_control :
     ∃ g : Spin 2, LinearMap.det (vectorAction 2 g).toLinearMap = 1 ∧
       vectorAction 2 g (axis 0) = -axis 0 ∧ vectorAction 2 g ≠ 1 := by
@@ -281,7 +258,6 @@ theorem halfTurn_determinant_control :
     (euclideanAxis_ne_zero 0) (euclideanAxis_ne_zero 1), vectorAction_det_eq_one _,
     coordinate_halfTurn_lift_moves_axis, coordinate_halfTurn_lift_nontrivial⟩
 
-#check mem_spin_iff_even_unit_word
 assert_pure_kernel lipschitz_normalized_word
 assert_pure_kernel spin_even_unit_word
 assert_pure_kernel mem_spin_iff_even_unit_word
@@ -292,7 +268,5 @@ assert_pure_kernel vectorAction_pair_det
 assert_pure_kernel vectorAction_det_eq_one
 assert_pure_kernel three_axis_volume_not_spin
 assert_pure_kernel halfTurn_determinant_control
-#print axioms mem_spin_iff_even_unit_word
-#print axioms vectorAction_det_eq_one
 
 end PhysProof.EuclideanSpin

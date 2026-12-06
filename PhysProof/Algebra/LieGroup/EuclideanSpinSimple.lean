@@ -2,20 +2,7 @@ import PhysProof.Algebra.LieGroup.EuclideanSpinNSS
 import PhysProof.Algebra.LieGroup.SOConnectivity
 import Mathlib.Topology.Algebra.Group.Quotient
 
-/-!
-# Compact simplicity of the actual Spin(10)
-
-The continuous surjection from the actual Clifford Spin group to SO has the
-proved finite kernel of scalar signs. SO simplicity gives a bottom-or-top
-image for every connected closed normal Spin subgroup. A bottom image makes
-the subgroup finite; a top image makes its quotient finite. Connectedness and
-the existing T1 topologies remove the respective finite alternatives.
-
-This is simplicity for connected closed normal subgroups, not abstract-group
-simplicity. The nontrivial proper sign kernel is retained as a negative control.
-The seven-field Spin(10) witness is explicit and is not a global instance.
-No Spin10Model import or original axiom replacement occurs here.
--/
+/-! Compact simplicity of the actual Spin(10) — The continuous surjection from the actual Clifford Spin group to SO has the finite kernel of scalar signs. -/
 
 noncomputable section
 
@@ -24,7 +11,6 @@ namespace PhysProof.EuclideanSpin
 open Filter
 open scoped Topology
 
-/-- The earned matrix action is continuous in the actual Spin topology. -/
 theorem continuous_actionMatrix (n : ℕ) : Continuous (actionMatrix n) := by
   apply continuous_pi
   intro i
@@ -36,12 +22,9 @@ theorem continuous_actionMatrix (n : ℕ) : Continuous (actionMatrix n) := by
   change Continuous (fun g : Spin n => vectorActionCLM n g (Pi.single j 1) i)
   exact (continuous_apply i).comp hv
 
-/-- The actual surjection to SO is continuous; no section is assumed. -/
 theorem continuous_toSpecialOrthogonal (n : ℕ) : Continuous (toSpecialOrthogonal n) :=
   (continuous_actionMatrix n).subtype_mk _
 
-/-- Surjectivity of a normal subgroup's image leaves only finitely many actual
-Spin cosets, represented by the proved two-element action kernel. -/
 theorem spin_quotient_finite_of_image_eq_top {n : ℕ} (i : Fin n)
     (N : Subgroup (Spin n)) [N.Normal]
     (himage : N.map (toSpecialOrthogonal n) = ⊤) : Finite (Spin n ⧸ N) := by
@@ -61,8 +44,6 @@ theorem spin_quotient_finite_of_image_eq_top {n : ℕ} (i : Fin n)
     change QuotientGroup.mk' N (a⁻¹ * g) = QuotientGroup.mk' N g
     rw [map_mul, map_inv, haq, inv_one, one_mul]
 
-/-- The actual Spin group has no proper nontrivial connected closed normal
-subgroups in the dimensions where the earned SO simplicity theorem applies. -/
 theorem spin_connected_closed_normal_eq_bot_or_top {n : ℕ}
     (hn : 3 ≤ n) (h4 : n ≠ 4) (N : Subgroup (Spin n)) (hN : N.Normal)
     (hclosed : IsClosed (N : Set (Spin n))) (hconnected : ConnectedSpace N) :
@@ -106,8 +87,6 @@ theorem spin_connected_closed_normal_eq_bot_or_top {n : ℕ}
     exact QuotientGroup.subgroup_eq_top_of_subsingleton N
       PreconnectedSpace.trivial_of_discrete
 
-/-- All seven original compact-simple fields, proved for the actual Spin(10).
-This named witness does not install another global instance. -/
 theorem spin10_compactSimple : CompactSimpleLieGroup (Spin 10) where
   topGroup := spinTopologicalGroup 10
   compact := spinCompactSpace 10
@@ -117,8 +96,6 @@ theorem spin10_compactSimple : CompactSimpleLieGroup (Spin 10) where
   simple := spin_connected_closed_normal_eq_bot_or_top (by decide) (by decide)
   noSmallSubgroups := spin10_noSmallSubgroups
 
-/-- The sign kernel remains nontrivial and proper, refuting abstract-group
-simplicity while respecting the connected-closed-normal simplicity statement. -/
 theorem spin10_kernel_nontrivial_proper_control :
     (toSpecialOrthogonal 10).ker ≠ ⊥ ∧ (toSpecialOrthogonal 10).ker ≠ ⊤ ∧
       ((toSpecialOrthogonal 10).ker : Set (Spin 10)) = {1, minusOne 0} := by
@@ -138,7 +115,6 @@ theorem spin10_kernel_nontrivial_proper_control :
     intro g k
     rcases hcases g with rfl | rfl <;> rcases hcases k with rfl | rfl <;> simp
 
-/-- The actual nontrivial finite kernel does not satisfy the connectedness premise. -/
 theorem spin10_kernel_not_connected_control :
     ¬ ConnectedSpace ((toSpecialOrthogonal 10).ker) := by
   intro hc
@@ -151,7 +127,6 @@ theorem spin10_kernel_not_connected_control :
     exact ⟨1, by simp, minusOne 0, by simp, (minusOne_ne_one 0).symm⟩
   exact hp.infinite_of_nontrivial hnt hfin
 
-/-- Both extreme normal subgroups instantiate the genuine topological premises. -/
 theorem spin10_extreme_subgroups_control :
     IsClosed ((⊥ : Subgroup (Spin 10)) : Set (Spin 10)) ∧
       ConnectedSpace (⊥ : Subgroup (Spin 10)) ∧
@@ -163,9 +138,6 @@ theorem spin10_extreme_subgroups_control :
   · apply isConnected_iff_connectedSpace.mp
     simpa only [Subgroup.coe_top] using (isConnected_univ : IsConnected (Set.univ : Set (Spin 10)))
 
-#check continuous_toSpecialOrthogonal
-#check spin_connected_closed_normal_eq_bot_or_top
-#check spin10_compactSimple
 example : CompactSimpleLieGroup (Spin 10) := spin10_compactSimple
 example : ¬ ∀ g h : Spin 10, g * h = h * g := spin10_compactSimple.non_abelian
 
@@ -178,10 +150,5 @@ assert_pure_kernel spin10_compactSimple
 assert_pure_kernel spin10_kernel_nontrivial_proper_control
 assert_pure_kernel spin10_kernel_not_connected_control
 assert_pure_kernel spin10_extreme_subgroups_control
-
-#print axioms PhysProof.SOSimple
-#print axioms spin_connected_closed_normal_eq_bot_or_top
-#print axioms spin10_compactSimple
-#print axioms spin10_kernel_nontrivial_proper_control
 
 end PhysProof.EuclideanSpin

@@ -1,38 +1,8 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastCommonPointer
 import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 
-/- @dashboard
-id: spectrum_broadcast_pointer_algebra
-label: Common pointer operator algebra
-phase: 6
-difficulty: hard
-blocks:
-blockedBy: spectrum_broadcast_common_pointer
-desc: Vanishing actual common pointer loss is equivalent to commuting local system coefficients.
-relevance: Gives an operator criterion for one common pointer basis and actual saturated SBS.
-integrity: 100
-findings: 0
-contagion: 0
----
-Adjoint closure and simultaneous Hermitian diagonalization earn the common basis.
-A singular mixed Z/X record state has zero individual projective discords but
-positive attained common loss. It explicitly fails local information saturation.
-Original opaque Quantum Darwinism interfaces and axioms remain unchanged.
--/
+/-! The actual common pointer algebra — System coefficient matrices of all three actual local density matrices must share one diagonalizing basis. -/
 
-/-!
-# The actual common pointer algebra
-
-System coefficient matrices of all three actual local density matrices must
-share one diagonalizing basis. Their adjoint-closed algebra gives a criterion
-that includes singular states and degenerate system marginals.
--/
-
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder Kronecker
 
@@ -49,17 +19,14 @@ variable {ι a b c : Type*} [Fintype ι] [DecidableEq ι]
   [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
   [Fintype c] [DecidableEq c]
 
-/-- An environment matrix coefficient, retaining the actual system operator. -/
 def systemBlock (ρ : MState (ι × a)) (x y : a) : Matrix ι ι ℂ :=
   fun i j => ρ.m (i,x) (j,y)
 
-/-- Hermiticity makes the complete coefficient family closed under adjoints. -/
 theorem systemBlock_star (ρ : MState (ι × a)) (x y : a) :
     (systemBlock ρ x y).conjTranspose = systemBlock ρ y x := by
   ext i j
   exact ρ.M.H.apply (i,y) (j,x)
 
-/-- A system rotation conjugates each actual coefficient by that same unitary. -/
 theorem systemBlock_rotated (ρ : MState (ι × a)) (U : Matrix.unitaryGroup ι ℂ)
     (x y : a) : systemBlock (rotated ρ U) x y =
       Unitary.conjStarAlgAut ℂ (Matrix ι ι ℂ) U (systemBlock ρ x y) := by
@@ -69,7 +36,6 @@ theorem systemBlock_rotated (ρ : MState (ι × a)) (U : Matrix.unitaryGroup ι 
   simp only [Matrix.mul_apply,Matrix.conjTranspose_apply,Finset.sum_mul,systemBlock]
   rw [Finset.sum_comm]
 
-/-- Pointer dephasing fixes a local state exactly when all its coefficients are diagonal. -/
 theorem pointer_fixed_iff_blocks_diagonal (ρ : MState (ι × a)) :
     pointerDephase ρ = ρ ↔ ∀ x y, (systemBlock ρ x y).IsDiag := by
   constructor
@@ -85,17 +51,14 @@ theorem pointer_fixed_iff_blocks_diagonal (ρ : MState (ι × a)) :
     · rfl
     · exact (h x y hij).symm
 
-/-- Index all environment coefficients from all three actual reductions together. -/
 abbrev BlockIndex (a b c : Type*) := (a × a) ⊕ (b × b) ⊕ (c × c)
 
-/-- One coefficient family, with the same system index for every fragment. -/
 def localSystemBlock (ρ : MState (ι × (a × b × c))) :
     BlockIndex a b c → Matrix ι ι ℂ :=
   Sum.elim (fun p => systemBlock (firstFragment ρ) p.1 p.2)
     (Sum.elim (fun p => systemBlock (secondFragment ρ) p.1 p.2)
       (fun p => systemBlock (thirdFragment ρ) p.1 p.2))
 
-/-- Swap the two environment indices without changing the fragment. -/
 def swapBlock : BlockIndex a b c → BlockIndex a b c :=
   Sum.map Prod.swap (Sum.map Prod.swap Prod.swap)
 
@@ -128,7 +91,6 @@ theorem local_fixed_iff_blocks_diagonal (ρ : MState (ι × (a × b × c))) :
     exact ⟨fun x y => h (.inl (x,y)),fun x y => h (.inr (.inl (x,y))),
       fun x y => h (.inr (.inr (x,y)))⟩
 
-/-- The finite actual coefficient algebra is commutative, including adjoints. -/
 def BlocksCommute (ρ : MState (ι × (a × b × c))) : Prop :=
   ∀ k l, Commute (localSystemBlock ρ k) (localSystemBlock ρ l)
 
@@ -139,7 +101,6 @@ theorem diagonal_commute {A B : Matrix ι ι ℂ} (hA : A.IsDiag) (hB : B.IsDiag
   rw [← hA.diagonal_diag,← hB.diagonal_diag]
   exact Matrix.commute_diagonal _ _
 
-/-- A common pointer basis forces every cross-fragment pair of coefficients to commute. -/
 theorem blocks_commute_of_common_pointer (ρ : MState (ι × (a × b × c)))
     (h : commonPointerLoss ρ = 0) : BlocksCommute ρ := by
   obtain ⟨U,hU⟩ := (common_loss_zero_iff ρ).mp h
@@ -149,7 +110,6 @@ theorem blocks_commute_of_common_pointer (ρ : MState (ι × (a × b × c)))
   rw [localSystemBlock_rotated,localSystemBlock_rotated] at hc
   exact hc.of_map (Unitary.conjStarAlgAut ℂ (Matrix ι ι ℂ) U).injective
 
-/-- Twice the Hermitian real part and twice the negative Hermitian imaginary part. -/
 def hermitianParts {κ : Type*} (A : κ → Matrix ι ι ℂ) :
     κ × Bool → Matrix ι ι ℂ :=
   fun k => if k.2 then A k.1 + (A k.1).conjTranspose
@@ -198,7 +158,6 @@ theorem hermitianParts_commute {κ : Type*} (A : κ → Matrix ι ι ℂ)
   · exact ((h k l).add_right (h k (swap l))).add_left
       ((h (swap k) l).add_right (h (swap k) (swap l)))
 
-/-- A commuting Hermitian family has one actual unitary diagonalizing every member. -/
 theorem simultaneous_hermitian_diagonalization {κ : Type*}
     (B : κ → Matrix ι ι ℂ) (hB : ∀ k, (B k).IsHermitian)
     (hC : ∀ k l, Commute (B k) (B l)) :
@@ -270,7 +229,6 @@ theorem simultaneous_hermitian_diagonalization {κ : Type*}
   simpa [hij,Ne.symm hij] using h
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- Recover each complex coefficient from its two Hermitian generators. -/
 theorem hermitianParts_reconstruct {κ : Type*} (A : κ → Matrix ι ι ℂ) (k : κ) :
     A k = (1/2 : ℂ) •
       (hermitianParts A (k,true) - Complex.I • hermitianParts A (k,false)) := by
@@ -280,7 +238,6 @@ theorem hermitianParts_reconstruct {κ : Type*} (A : κ → Matrix ι ι ℂ) (k
   linear_combination (norm := ring_nf) (A k i j - (A k).conjTranspose i j) / 2 *
     Complex.I_mul_I
 
-/-- Adjoint closure supplies the real and imaginary parts needed for joint diagonalization. -/
 theorem simultaneous_star_closed_diagonalization {κ : Type*}
     (A : κ → Matrix ι ι ℂ) (swap : κ → κ)
     (hstar : ∀ k, (A k).conjTranspose = A (swap k))
@@ -293,7 +250,6 @@ theorem simultaneous_star_closed_diagonalization {κ : Type*}
   rw [hermitianParts_reconstruct A k,map_smul,map_sub,map_smul]
   exact ((hU (k,true)).sub ((hU (k,false)).smul Complex.I)).smul (1/2 : ℂ)
 
-/-- The actual common pointer loss vanishes exactly for a commutative coefficient algebra. -/
 theorem common_loss_zero_iff_blocks_commute (ρ : MState (ι × (a × b × c))) :
     commonPointerLoss ρ = 0 ↔ BlocksCommute ρ := by
   refine ⟨blocks_commute_of_common_pointer ρ,fun h => ?_⟩
@@ -305,33 +261,26 @@ theorem common_loss_zero_iff_blocks_commute (ρ : MState (ι × (a × b × c))) 
   rw [localSystemBlock_rotated]
   exact hU k
 
-/-- Under the original saturation premise, the operator criterion earns actual SBS. -/
 theorem exists_basis_sbs_iff_blocks_commute (ρ : MState (ι × (a × b × c)))
     (hs : OriginalLocalSaturation ρ) :
     (∃ U, FixedPointerSBS3 (pointerPrior (rotated ρ U)) (rotated ρ U)) ↔
       BlocksCommute ρ ∧ conditionalTotalCorrelation ρ = 0 := by
   rw [exists_basis_sbs_iff ρ hs,common_loss_zero_iff_blocks_commute]
 
-/-- A maximally mixed qubit gives a degenerate system spectrum. -/
 def uniformQubit : MState (Fin 2) := MState.ofClassical fairWeights
 
-/-- A pair of perfectly correlated coordinate records. -/
 def zPair : MState (Fin 2 × Fin 2) := cqState fairWeights basisRecord
 
-/-- Rotate both record systems by the actual Hadamard unitary. -/
 def doubleHadamard : Matrix.unitaryGroup (Fin 2 × Fin 2) ℂ :=
   ⟨Qubit.H.val ⊗ₖ Qubit.H.val, Matrix.kronecker_mem_unitary Qubit.H.property Qubit.H.property⟩
 
-/-- The corresponding X-basis record pair. -/
 def xPair : MState (Fin 2 × Fin 2) := zPair.U_conj doubleHadamard
 
-/-- A positive mixture: Z records in fragment one or X records in fragment two. -/
 def zxMixture : MState (Fin 2 × (Fin 2 × Fin 2)) :=
   ensembleMean fairWeights ![(zPair.prod uniformQubit).assoc,
     ((xPair.prod uniformQubit).assoc).relabel
       ((Equiv.refl (Fin 2)).prodCongr (Equiv.prodComm (Fin 2) (Fin 2)))]
 
-/-- Add a pure third spectator; the full state is allowed to be singular. -/
 def zxState : MState (Fin 2 × (Fin 2 × Fin 2 × Fin 2)) :=
   ((zxMixture.assoc'.prod (basisRecord 0)).assoc).assoc
 
@@ -360,7 +309,6 @@ theorem zPair_matrix : zPair.m =
     norm_num [fairWeights_complex,Matrix.smul_apply,Matrix.add_apply,
       Matrix.one_apply,Matrix.kroneckerMap_apply,Qubit.Z]
 
-/-- The actual Hadamard gate rotates Z into X and X into Z. -/
 theorem hadamard_pauli :
     Qubit.H.val * Qubit.Z.val * Qubit.H.val.conjTranspose = Qubit.X.val ∧
     Qubit.H.val * Qubit.X.val * Qubit.H.val.conjTranspose = Qubit.Z.val := by
@@ -385,7 +333,6 @@ theorem xPair_matrix : xPair.m =
   rw [Matrix.conjTranspose_kronecker,← Matrix.mul_kronecker_mul,
     ← Matrix.mul_kronecker_mul,hadamard_pauli.1]
 
-/-- Actual reduced Z and X states, with independent white noise mixed in. -/
 def noisyZ : MState (Fin 2 × Fin 2) :=
   ensembleMean fairWeights ![zPair,uniformQubit.prod uniformQubit]
 
@@ -437,7 +384,6 @@ private theorem secondFragment_apply (ρ : MState (ι × (a × b × c))) (s t : 
 private theorem thirdFragment_apply (ρ : MState (ι × (a × b × c))) (s t : ι) (x y : c) :
     (thirdFragment ρ).m (s,x) (t,y) = ∑ z : b, ∑ u : a, ρ.m (s,u,z,x) (t,u,z,y) := rfl
 
-/-- All three reductions are computed from the positive mixture, not prescribed. -/
 theorem zx_fragments : firstFragment zxState = noisyZ ∧
     secondFragment zxState = noisyX ∧
       thirdFragment zxState = uniformQubit.prod (basisRecord 0) := by
@@ -510,7 +456,6 @@ theorem noisyX_rotated_fixed : pointerDephase (rotated noisyX Qubit.H) =
   fin_cases i <;> fin_cases j <;>
     simp_all [Matrix.smul_apply,Matrix.add_apply,Matrix.kroneckerMap_apply,Qubit.Z]
 
-/-- A concrete pointer-fixed rotation witnesses zero optimized first-factor discord. -/
 theorem discord_zero_of_rotated_fixed (σ : MState (ι × a)) (U : Matrix.unitaryGroup ι ℂ)
     (hf : pointerDephase (rotated σ U) = rotated σ U) : projectiveDiscord σ = 0 := by
   have hJ : projectiveInformation σ U = qMutualInfo σ := by
@@ -532,7 +477,6 @@ theorem zx_individual_discord_zero :
   · simpa only [rotated_one] using noisyZ_fixed
   · exact (FiniteQuantumProjectiveDiscord.product_control uniformQubit (basisRecord 0)).2.2
 
-/-- Two actual cross-fragment coefficients have unequal ordered products. -/
 theorem zx_cross_products :
     (localSystemBlock zxState (.inl (0,0)) *
       localSystemBlock zxState (.inr (.inl (0,1)))) 0 1 = 3/64 ∧
@@ -549,7 +493,6 @@ theorem zx_not_blocks_commute : ¬ BlocksCommute zxState := by
   rw [zx_cross_products.1,zx_cross_products.2] at he
   norm_num at he
 
-/-- Compact attainment makes the incompatible records' common loss strictly positive. -/
 theorem zx_common_loss_pos : 0 < commonPointerLoss zxState := by
   apply lt_of_le_of_ne (common_loss_nonneg zxState)
   intro h
@@ -561,7 +504,6 @@ theorem uniformQubit_rotation (U : Matrix.unitaryGroup (Fin 2) ℂ) :
   change Unitary.conjStarAlgAut ℂ (Matrix (Fin 2) (Fin 2) ℂ) U uniformQubit.m = uniformQubit.m
   rw [uniformQubit_matrix,map_smul,map_one]
 
-/-- The degenerate system spectrum allows every basis; it does not remove incompatibility. -/
 theorem zx_every_basis_admissible (U : Matrix.unitaryGroup (Fin 2) ℂ) :
     AdmissiblePointer zxState U := by
   have hm : (rotated zxState U).traceRight = uniformQubit := by
@@ -583,7 +525,6 @@ theorem zx_system_entropy : Sᵥₙ zxState.traceRight = Real.log 2 := by
     SpectrumBroadcastDiagonalCriterion.fairWeights,Hₛ_uniform]
   simp
 
-/-- The unread third spectator explicitly fails the local saturation premise. -/
 theorem zx_not_saturated : ¬ OriginalLocalSaturation zxState := by
   intro hs
   have hz : qMutualInfo (thirdFragment zxState) = 0 := by
@@ -593,7 +534,6 @@ theorem zx_not_saturated : ¬ OriginalLocalSaturation zxState := by
   rw [hz,zx_system_entropy] at he
   exact (ne_of_gt (Real.log_pos (by norm_num : (1 : ℝ) < 2))) he.symm
 
-/-- Incompatible mixed records have individually zero discord and positive attained common loss. -/
 theorem zx_incompatible_record_control :
     projectiveDiscord (firstFragment zxState) = 0 ∧
     projectiveDiscord (secondFragment zxState) = 0 ∧
@@ -605,7 +545,6 @@ theorem zx_incompatible_record_control :
     zx_individual_discord_zero.2.2,zx_common_loss_pos,common_loss_attained zxState,
     zx_every_basis_admissible,zx_not_saturated⟩
 
-/-- The state is neither a pure projector nor full rank; both properties are calculated. -/
 theorem zx_mixed_singular_control :
     zxState.m (0,0,0,0) (0,0,0,0) = 3/16 ∧
     (zxState.m * zxState.m) (0,0,0,0) (0,0,0,0) = 5/128 ∧
@@ -628,13 +567,11 @@ theorem zx_mixed_singular_control :
     norm_num at he
   · simp [zxState_apply]
 
-/-- The actual pure spectator supplies an entire zero row and hence a singular density matrix. -/
 theorem zx_determinant_zero : zxState.m.det = 0 := by
   apply Matrix.det_eq_zero_of_row_eq_zero (0,0,0,1)
   rintro ⟨s,x,y,z⟩
   simp [zxState_apply]
 
-/-- Positive-prior mixed records instantiate the commuting algebra and actual SBS criterion. -/
 theorem mixed_commuting_control :
     BlocksCommute (cqState (ProbDistribution.uniform : ProbDistribution (Fin 3)) mixedTriple) ∧
     OriginalLocalSaturation (cqState ProbDistribution.uniform mixedTriple) ∧
@@ -648,7 +585,6 @@ theorem mixed_commuting_control :
   obtain ⟨hl,hs,hc,hb,hm⟩ := mixed_common_pointer_control
   exact ⟨(common_loss_zero_iff_blocks_commute _).mp hl,hs,hc,hb,hm⟩
 
-/-- Inactive conditional overlap and entanglement do not obstruct the realized algebra. -/
 theorem inactive_commuting_control :
     BlocksCommute (cqState (ProbDistribution.constant (0 : Fin 2)) inactiveQuantumBlocks) ∧
     principalBlock (cqState (ProbDistribution.constant (0 : Fin 2)) inactiveQuantumBlocks) 1 = 0 ∧
@@ -657,7 +593,6 @@ theorem inactive_commuting_control :
   obtain ⟨hl,_,hz,he,ho⟩ := inactive_common_pointer_control
   exact ⟨(common_loss_zero_iff_blocks_commute _).mp hl,hz,he,ho⟩
 
-/-- A coherent coordinate state can still have a commutative common-pointer algebra. -/
 theorem coherent_commuting_control :
     BlocksCommute coherentProductTriple ∧
     conditionalTotalCorrelation coherentProductTriple = 0 ∧
@@ -668,10 +603,6 @@ theorem coherent_commuting_control :
       (rotated coherentProductTriple U)) := by
   obtain ⟨hl,hc,hgap,hn,hb⟩ := coherent_product_basis_control
   exact ⟨(common_loss_zero_iff_blocks_commute _).mp hl,hc,hgap,hn,hb⟩
-
-#check systemBlock
-#check common_loss_zero_iff_blocks_commute
-#check exists_basis_sbs_iff_blocks_commute
 
 assert_pure_kernel systemBlock
 assert_pure_kernel systemBlock_star
@@ -734,17 +665,5 @@ assert_pure_kernel zx_determinant_zero
 assert_pure_kernel mixed_commuting_control
 assert_pure_kernel inactive_commuting_control
 assert_pure_kernel coherent_commuting_control
-
-#print axioms simultaneous_hermitian_diagonalization
-#print axioms simultaneous_star_closed_diagonalization
-#print axioms common_loss_zero_iff_blocks_commute
-#print axioms exists_basis_sbs_iff_blocks_commute
-#print axioms zx_cross_products
-#print axioms zx_incompatible_record_control
-#print axioms zx_mixed_singular_control
-#print axioms zx_determinant_zero
-#print axioms mixed_commuting_control
-#print axioms inactive_commuting_control
-#print axioms coherent_commuting_control
 
 end PhysProof.QuantumDarwinism.SpectrumBroadcastPointerAlgebra

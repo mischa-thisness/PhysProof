@@ -2,16 +2,7 @@ import PhysProof.Algebra.LieGroup.SpecialUnitaryQuaternionAction
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import Mathlib.Topology.Algebra.Group.Quotient
 
-/-!
-# SO(4) as the quotient of the actual quaternion action
-
-A hyperplane reflection with unit normal `u` is `x ↦ -u*conj(x)*u`.
-Thus two reflections with normalized normals `u,v` are the action of
-`(u*v⁻¹,u⁻¹*v)`. Even reflection factorization proves surjectivity of the
-existing native SU(2) × SU(2) action. Its earned diagonal-sign kernel gives
-both a group equivalence and a homeomorphism of the actual quotient with SO(4).
-This is a vector-action quotient, without a Clifford lift or a Spin sign claim.
--/
+/-! SO(4) as the quotient of the actual quaternion action — A hyperplane reflection with unit normal `u` is `x ↦ -u*conj(x)*u`. -/
 
 noncomputable section
 namespace PhysProof.SpecialUnitaryQuaternionSurjective
@@ -20,7 +11,6 @@ open SpecialUnitaryQuaternionAction SpecialUnitaryGroup.SU2
 open SpecialOrthogonalReflections
 open WithLp (toLp ofLp)
 
-/-- Hamilton multiplication gives the Euclidean line-reflection numerator. -/
 theorem quatMul_conj_mul (u x : QuaternionSpace) :
     quatMul (quatMul u (quatConj x)) u =
       (2 * inner ℝ u x) • u - (‖u‖ ^ 2) • x := by
@@ -32,7 +22,6 @@ theorem quatMul_conj_mul (u x : QuaternionSpace) :
   ext i
   fin_cases i <;> simp [quatMul, quatConj] <;> ring
 
-/-- A genuine nonzero normal gives a genuine unit quaternion. -/
 def unitNormal (v : QuaternionSpace) (hv : v ≠ 0) : S3 :=
   ⟨‖v‖⁻¹ • v, mem_sphere_zero_iff_norm.mpr (norm_smul_inv_norm hv)⟩
 
@@ -44,7 +33,6 @@ theorem unitNormal_span (v : QuaternionSpace) (hv : v ≠ 0) :
   Submodule.span_singleton_smul_eq
     (isUnit_iff_ne_zero.mpr (inv_ne_zero (norm_ne_zero_iff.mpr hv))) v
 
-/-- The sign is the hyperplane sign, in the fixed ordered basis `(1,i,j,k)`. -/
 theorem hyperplane_reflection (v : QuaternionSpace) (hv : v ≠ 0)
     (x : QuaternionSpace) :
     (ℝ ∙ v)ᗮ.reflection x =
@@ -60,21 +48,16 @@ theorem hyperplane_reflection (v : QuaternionSpace) (hv : v ≠ 0)
     Nat.cast_ofNat]
   ring
 
-/-- Matrix evaluation is exactly the hyperplane reflection used in its definition. -/
 theorem reflectionMatrix_mulVec (v x : QuaternionSpace) :
     (reflectionMatrix v).mulVec (ofLp x) = ofLp ((ℝ ∙ v)ᗮ.reflection x) := by
   exact congrArg (fun T : QuaternionSpace →ₗ[ℝ] QuaternionSpace => ofLp (T x))
     (Matrix.toEuclideanLin.apply_symm_apply ((ℝ ∙ v)ᗮ.reflection.toLinearMap))
 
-/-- Explicit native SU(2) parameters for the two specified reflections. -/
 def reflectionParameters (v w : QuaternionSpace) (hv : v ≠ 0) (hw : w ≠ 0) :
     SU2 × SU2 :=
   (quaternionEquiv.symm (unitNormal v hv * (unitNormal w hw)⁻¹),
    quaternionEquiv.symm ((unitNormal v hv)⁻¹ * unitNormal w hw))
 
-#check reflectionParameters
-
-/-- The two reflection signs cancel and fix the left/right multiplication order. -/
 theorem reflectionParameters_action (v w : QuaternionSpace)
     (hv : v ≠ 0) (hw : w ≠ 0) (x : QuaternionSpace) :
     (quaternionAction (reflectionParameters v w hv hw)).val.mulVec (ofLp x) =
@@ -90,7 +73,6 @@ theorem reflectionParameters_action (v w : QuaternionSpace)
   simp only [WithLp.toLp_ofLp, quatConj_neg, quatConj_quatMul, quatConj_quatConj,
     quatMul_neg_right, quatMul_neg_left, neg_neg, quatMul_assoc]
 
-/-- Every actual reflection pair has the explicit preimage just constructed. -/
 theorem quaternionAction_reflectionParameters (v w : QuaternionSpace)
     (hv : v ≠ 0) (hw : w ≠ 0) :
     quaternionAction (reflectionParameters v w hv hw) = reflectionPair v w hv hw := by
@@ -99,33 +81,28 @@ theorem quaternionAction_reflectionParameters (v w : QuaternionSpace)
   intro x
   exact reflectionParameters_action v w hv hw (toLp 2 x)
 
-/-- Actual SO(4) surjectivity, earned from its even reflection factorization. -/
 theorem quaternionAction_surjective : Function.Surjective quaternionAction := by
   apply MonoidHom.range_eq_top.mp
   apply eq_top_of_reflectionPair_mem
   intro v w hv hw
   exact ⟨reflectionParameters v w hv hw, quaternionAction_reflectionParameters v w hv hw⟩
 
-/-- The quotient subgroup consists of exactly the two diagonal signs. -/
 theorem mem_kernel_iff (p : SU2 × SU2) :
     p ∈ quaternionAction.ker ↔
       p = (1, 1) ∨ p = (negativeIdentity, negativeIdentity) := by
   rw [MonoidHom.mem_ker, quaternionAction_eq_one_iff]
   simp only [Prod.ext_iff]
 
-/-- The group equivalence is induced by the existing action, without a new action convention. -/
 def quotientEquiv : (SU2 × SU2) ⧸ quaternionAction.ker ≃* SpecialOrthogonalGroup 4 :=
   QuotientGroup.quotientKerEquivOfSurjective quaternionAction quaternionAction_surjective
 
 @[simp] theorem quotientEquiv_mk (p : SU2 × SU2) :
     quotientEquiv (QuotientGroup.mk p) = quaternionAction p := rfl
 
-/-- Continuity descends through the genuine quotient topology. -/
 theorem continuous_quotientEquiv : Continuous quotientEquiv := by
   apply (QuotientGroup.isQuotientMap_mk quaternionAction.ker).continuous_iff.mpr
   exact continuous_quaternionAction
 
-/-- Compactness of the actual SU(2) factors upgrades the quotient equivalence to a homeomorphism. -/
 def quotientHomeomorph :
     (SU2 × SU2) ⧸ quaternionAction.ker ≃ₜ SpecialOrthogonalGroup 4 := by
   letI : CompactSpace SU2 := (SpecialUnitaryGroup.nativeHomeomorph 2).compactSpace
@@ -138,12 +115,10 @@ def quotientHomeomorph :
 @[simp] theorem quotientHomeomorph_apply (q : (SU2 × SU2) ⧸ quaternionAction.ker) :
     quotientHomeomorph q = quotientEquiv q := rfl
 
-/-- The same homeomorphism respects the quotient group operation. -/
 theorem quotientHomeomorph_mul (q r : (SU2 × SU2) ⧸ quaternionAction.ker) :
     quotientHomeomorph (q * r) = quotientHomeomorph q * quotientHomeomorph r :=
   quotientEquiv.map_mul q r
 
-/-- A single nonzero reflection cannot be an SO(4) target. -/
 theorem single_reflection_excluded (v : QuaternionSpace) (hv : v ≠ 0) :
     ¬ ∃ A : SpecialOrthogonalGroup 4, A.val = reflectionMatrix v :=
   reflectionMatrix_not_specialOrthogonal hv
@@ -158,7 +133,6 @@ private theorem pauliI_ne_zero : toR4 pauliI ≠ 0 := by
   have := congrArg (fun x : QuaternionSpace => x 1) h
   norm_num [toR4_pauliI] at this
 
-/-- The actual target flips the real and `i` axes and fixes the other two. -/
 def coordinateHalfTurn : SpecialOrthogonalGroup 4 :=
   reflectionPair quatOne (toR4 pauliI) quatOne_ne_zero pauliI_ne_zero
 
@@ -184,13 +158,11 @@ theorem coordinateHalfTurn_ne_one : coordinateHalfTurn ≠ 1 := by
   have := congrArg (fun x : Fin 4 → ℝ => x 0) hx
   norm_num [quatOne] at this
 
-/-- A specified nonidentity target has the explicit reflection-pair preimage. -/
 theorem coordinateHalfTurn_preimage :
     quaternionAction (reflectionParameters quatOne (toR4 pauliI)
       quatOne_ne_zero pauliI_ne_zero) = coordinateHalfTurn :=
   quaternionAction_reflectionParameters _ _ _ _
 
-/-- The diagonal sign collapses in the quotient; either individual sign does not. -/
 theorem quotient_sign_controls :
     (QuotientGroup.mk (negativeIdentity, negativeIdentity) :
       (SU2 × SU2) ⧸ quaternionAction.ker) = 1 ∧
@@ -231,10 +203,5 @@ assert_pure_kernel coordinateHalfTurn_action
 assert_pure_kernel coordinateHalfTurn_ne_one
 assert_pure_kernel coordinateHalfTurn_preimage
 assert_pure_kernel quotient_sign_controls
-
-#print axioms quaternionAction_surjective
-#print axioms quotientHomeomorph
-#print axioms coordinateHalfTurn_preimage
-#print axioms quotient_sign_controls
 
 end PhysProof.SpecialUnitaryQuaternionSurjective

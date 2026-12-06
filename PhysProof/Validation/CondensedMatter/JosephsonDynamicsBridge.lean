@@ -1,68 +1,18 @@
-/- @dashboard
-id: josephson_dynamics_bridge
-label: Conditional two-mode voltage inference
-domain: condensed_matter
-phase: 10
-difficulty: medium
-blockedBy: josephson_two_mode
-blocks:
-desc: Derives voltage inference and its correction from two-mode phase derivatives.
-relevance: Separates energy-to-voltage calibration from the finite-population correction.
-ref: Josephson (1962); Smerzi et al. (1997), equations 2–3
-url: https://arxiv.org/abs/cond-mat/9706221
-integrity: 100
-findings: 0
-contagion: 0
--/
-
-/- PLAIN
-Reading voltage from a phase rate requires a physical calibration between the
-energy bias and voltage. Even after that calibration, this finite two-mode model
-has a population-dependent correction. We derive the corrected inference and a
-bound on the error made by omitting it. No published voltage measurement is
-replaced or newly authenticated by these conditional results.
-confidence: 92
-breaks: The calibrated energy bias, carrier charge, and two-mode description
-must apply independently; a macroscopic voltage-clamped junction is separate.
--/
-
 import PhysProof.Physics.CondensedMatter.JosephsonTwoMode
 
-/-!
-# Energy calibration and observable inference
-
-The independent calibration premise is `EL - ER = q * V`. `q` is a real
-nonzero carrier charge in a specified sign convention; choosing `q = 2e` for
-Cooper pairs is a separate physical identification. Positive ℏ and smooth local
-phase charts ensure a meaningful inverse relation. This module introduces no
-measurement values, source rows, confidence bands or experimental discharge.
-
-The exact correction and its bound follow from the complex ODE in
-`JosephsonTwoMode`. Setting the correction to zero is valid for equal
-populations, but the explicit unequal-population solution in that module refutes
-an unrestricted inference. This does not refute the macroscopic Josephson
-relation with an appropriately defined electrochemical potential difference.
--/
-
-set_option autoImplicit false
+/-! Energy calibration and observable inference — The independent calibration premise is `EL - ER = q * V`. -/
 
 namespace PhysProof.Validation.JosephsonDynamicsBridge
 
 open Complex
 open PhysProof.CondensedMatter.JosephsonTwoMode
 
-/-- Voltage obtained by applying the bare phase-rate conversion. -/
 noncomputable def bareVoltage (h q : ℝ) (a b : ℝ → ℂ) (t : ℝ) : ℝ :=
   h / q * deriv (fun s => (b s).arg - (a s).arg) t
 
-/-- Correction to the bare voltage, oriented to match the energy-bias calibration. -/
 noncomputable def voltageCorrection (q K : ℝ) (a b : ℂ) : ℝ :=
   K / q * (coherence a b).re * (1 / population b - 1 / population a)
 
-#check bareVoltage
-#check voltageCorrection
-
-/-- ODE dynamics plus an independent energy calibration determine corrected voltage. -/
 theorem calibrated_voltage {h EL ER K q V t : ℝ} {a b : ℝ → ℂ}
     (hh : 0 < h) (hq : q ≠ 0) (hab : CoupledAt h EL ER K a b t)
     (ha : a t ∈ slitPlane) (hb : b t ∈ slitPlane) (hcal : EL - ER = q * V) :
@@ -72,7 +22,6 @@ theorem calibrated_voltage {h EL ER K q V t : ℝ} {a b : ℝ → ℂ}
   field_simp
   ring
 
-/-- A separately bounded correction bounds the error of the bare inference. -/
 theorem bare_voltage_error_bound {h EL ER K q V t ε : ℝ} {a b : ℝ → ℂ}
     (hh : 0 < h) (hq : q ≠ 0) (hab : CoupledAt h EL ER K a b t)
     (ha : a t ∈ slitPlane) (hb : b t ∈ slitPlane) (hcal : EL - ER = q * V)
@@ -81,7 +30,6 @@ theorem bare_voltage_error_bound {h EL ER K q V t ε : ℝ} {a b : ℝ → ℂ}
   rw [calibrated_voltage hh hq hab ha hb hcal]
   simpa only [sub_sub_cancel] using herror
 
-/-- An explicit amplitude-imbalance bound, independent of the phase. -/
 theorem polar_voltage_correction_bound (q K r s θ φ : ℝ) (hr : 0 < r) (hs : 0 < s) :
     |voltageCorrection q K (polar r θ) (polar s φ)| ≤
       |K / q| * |r ^ 2 - s ^ 2| / (r * s) := by
@@ -90,7 +38,6 @@ theorem polar_voltage_correction_bound (q K r s θ φ : ℝ) (hr : 0 < r) (hs : 
   rw [abs_mul, abs_div, abs_mul, abs_of_pos (mul_pos hr hs)]
   exact mul_le_of_le_one_right (by positivity) (Real.abs_cos_le_one _)
 
-/-- Equal populations remove the correction locally; no global balance is inferred. -/
 theorem balanced_voltage {h EL ER K q V t : ℝ} {a b : ℝ → ℂ}
     (hh : 0 < h) (hq : q ≠ 0) (hab : CoupledAt h EL ER K a b t)
     (ha : a t ∈ slitPlane) (hb : b t ∈ slitPlane) (hcal : EL - ER = q * V)
@@ -98,7 +45,6 @@ theorem balanced_voltage {h EL ER K q V t : ℝ} {a b : ℝ → ℂ}
     V = bareVoltage h q a b t := by
   simpa [voltageCorrection, heq] using calibrated_voltage hh hq hab ha hb hcal
 
-/-- The calibration holds with V=0, but omitting the finite-mode correction gives -3/2. -/
 theorem populated_bare_voltage_counterexample :
     CoupledAt 1 0 0 1 (resonant 1 2) (resonant 2 1) 0 ∧
     (0 : ℝ) - 0 = 1 * 0 ∧
@@ -113,8 +59,6 @@ example : bareVoltage 1 1 (resonant 1 2) (resonant 2 1) 0 ≠ 0 := by
   rw [populated_bare_voltage_counterexample.2.2.1]
   norm_num
 
-/-- Under equal mode populations, the two-mode phase-derivative voltage inference
-matches the calibrated voltage with zero finite-population correction. -/
 theorem josephson_balanced_voltage_matches_derived {h EL ER K q V t : ℝ} {a b : ℝ → ℂ}
     (hh : 0 < h) (hq : q ≠ 0) (hab : CoupledAt h EL ER K a b t)
     (ha : a t ∈ slitPlane) (hb : b t ∈ slitPlane) (hcal : EL - ER = q * V)
@@ -122,17 +66,12 @@ theorem josephson_balanced_voltage_matches_derived {h EL ER K q V t : ℝ} {a b 
     bareVoltage h q a b t = V ∧ voltageCorrection q K (a t) (b t) = 0 :=
   ⟨(balanced_voltage hh hq hab ha hb hcal heq).symm, by simp [voltageCorrection, heq]⟩
 
-/-- For the unequal-population resonant solution at zero bias, subtracting the derived
-finite-population correction from the bare phase-rate voltage recovers zero voltage. -/
 theorem josephson_imbalance_correction_matches_derived :
     bareVoltage 1 1 (resonant 1 2) (resonant 2 1) 0 -
       voltageCorrection 1 1 (resonant 1 2 0) (resonant 2 1 0) = 0 := by
   rw [populated_bare_voltage_counterexample.2.2.1, populated_bare_voltage_counterexample.2.2.2]
   norm_num
 
-/-- For the balanced resonant two-mode state `(resonant 1 I, resonant I 1)` at `t = 0`,
-both mode populations equal `1`, the Josephson transfer current equals `2`, and the bare
-phase-rate voltage and finite-population voltage correction both vanish. -/
 theorem jos_dyn_w7_resonant_balanced_transfer_matches_derived :
     population (resonant 1 I 0) = 1 ∧
     population (resonant I 1 0) = 1 ∧
@@ -147,9 +86,6 @@ theorem jos_dyn_w7_resonant_balanced_transfer_matches_derived :
     (hpop.2.1.trans hpop.2.2.1.symm)
   exact ⟨hpop.2.1, hpop.2.2.1, hpop.2.2.2, hbal.1, hbal.2⟩
 
-/-- At zero relative phase `(θ, φ) = (0, 0)` and unequal radii `(r, s) = (1, 2)`, the polar
-states coincide with `(resonant 1 2 0, resonant 2 1 0)` and saturate the phase-independent
-amplitude-imbalance upper bound `|K / q| * |r² - s²| / (r * s) = 3/2`. -/
 theorem jos_dyn_w7_polar_imbalance_bound_saturation_matches_derived :
     polar 1 0 = resonant 1 2 0 ∧
     polar 2 0 = resonant 2 1 0 ∧
@@ -164,19 +100,6 @@ theorem jos_dyn_w7_polar_imbalance_bound_saturation_matches_derived :
   rw [hp1, hp2, populated_bare_voltage_counterexample.2.2.2]
   norm_num
 
-#check calibrated_voltage
-#check bare_voltage_error_bound
-#check populated_bare_voltage_counterexample
-#check josephson_balanced_voltage_matches_derived
-#check josephson_imbalance_correction_matches_derived
-#check jos_dyn_w7_resonant_balanced_transfer_matches_derived
-#check jos_dyn_w7_polar_imbalance_bound_saturation_matches_derived
-
-/-- Phase quadrature between Josephson transfer current and finite-population voltage
-correction on polar states: at relative phase `φ = θ + π/2`, `transferCurrent` attains
-its maximum `2 (K / h) r s` while `voltageCorrection` vanishes identically even for
-unequal radii `r ≠ s`; at `φ = θ`, `transferCurrent` vanishes while `voltageCorrection`
-equals `(K / q) (r² - s²) / (r s)`. -/
 theorem jos_dyn_s989_polar_quadrature_max_current_zero_correction_matches_derived
     (h q K r s θ : ℝ) (hr : r ≠ 0) (hs : s ≠ 0) :
     transferCurrent h K (polar r θ) (polar s (θ + Real.pi / 2)) =
@@ -195,10 +118,6 @@ theorem jos_dyn_s989_polar_quadrature_max_current_zero_correction_matches_derive
   · unfold voltageCorrection
     rw [polar_phase_correction q K r s θ θ hr hs, sub_self, Real.cos_zero, mul_one]
 
-/-- Mode-swap antisymmetry of `voltageCorrection` and `transferCurrent` across arbitrary
-two-mode amplitudes, together with exact total-population conservation
-`population (resonant 1 2 t) + population (resonant 2 1 t) = 5` along the imbalanced
-resonant trajectory and reversed-orientation correction `+3/2` at `t = 0`. -/
 theorem jos_dyn_s989_mode_swap_antisymmetry_and_conserved_norm_matches_derived :
     (∀ q K : ℝ, ∀ a b : ℂ,
       voltageCorrection q K b a = -voltageCorrection q K a b) ∧
@@ -224,12 +143,6 @@ theorem jos_dyn_s989_mode_swap_antisymmetry_and_conserved_norm_matches_derived :
   · norm_num [voltageCorrection, coherence, population, normSq_apply]
   · norm_num [transferCurrent, coherence]
 
-#check jos_dyn_s989_polar_quadrature_max_current_zero_correction_matches_derived
-#check jos_dyn_s989_mode_swap_antisymmetry_and_conserved_norm_matches_derived
-
-/-- Phase-independent Pythagorean invariant linking `transferCurrent` and
-`voltageCorrection` across arbitrary polar states `(polar r θ, polar s φ)`, together
-with antiphase (`φ = θ + π`) current vanishing and voltage-correction sign reversal. -/
 theorem jos_dyn_s991_polar_pythagorean_invariant_and_antiphase_matches_derived
     (h q K r s θ φ : ℝ) (hh : h ≠ 0) (hq : q ≠ 0) (hr : r ≠ 0) (hs : s ≠ 0) :
     ((r ^ 2 - s ^ 2) * h * transferCurrent h K (polar r θ) (polar s φ)) ^ 2 +
@@ -266,10 +179,6 @@ theorem jos_dyn_s991_polar_pythagorean_invariant_and_antiphase_matches_derived
         hsub, sub_self, Real.cos_pi, Real.cos_zero]
     ring
 
-/-- Quarter-period (`t = π/2`) population inversion and voltage-correction sign
-reversal along the imbalanced resonant trajectory `(resonant 1 2, resonant 2 1)`,
-together with Cooper-pair carrier-charge halving (`q ↦ 2q`) of `bareVoltage` and
-`voltageCorrection`. -/
 theorem jos_dyn_s991_resonant_quarter_period_swap_and_carrier_scaling_matches_derived :
     population (resonant 1 2 (Real.pi / 2)) = 4 ∧
     population (resonant 2 1 (Real.pi / 2)) = 1 ∧
@@ -305,13 +214,6 @@ theorem jos_dyn_s991_resonant_quarter_period_swap_and_carrier_scaling_matches_de
     · unfold voltageCorrection
       ring
 
-#check jos_dyn_s991_polar_pythagorean_invariant_and_antiphase_matches_derived
-#check jos_dyn_s991_resonant_quarter_period_swap_and_carrier_scaling_matches_derived
-
-/-- Under uniform condensate amplitude rescaling `(r, s) ↦ (c r, c s)` (`c, r, s ≠ 0`),
-`transferCurrent` scales quadratically (`c²`) while `voltageCorrection` is strictly
-scale-invariant; under phase swap `(θ, φ) ↦ (φ, θ)`, `transferCurrent` is odd and
-`voltageCorrection` is even. -/
 theorem jos_dyn_s995_polar_amplitude_scale_invariance_and_phase_parity_matches_derived
     (h q K c r s θ φ : ℝ) (hc : c ≠ 0) (hr : r ≠ 0) (hs : s ≠ 0) :
     transferCurrent h K (polar (c * r) θ) (polar (c * s) φ) =
@@ -339,11 +241,6 @@ theorem jos_dyn_s995_polar_amplitude_scale_invariance_and_phase_parity_matches_d
         polar_phase_correction q K r s θ φ hr hs,
         hneg, Real.cos_neg]
 
-/-- Half-period (`t = π`) revival of the imbalanced resonant trajectory
-`(resonant 1 2, resonant 2 1)` back to populations `(1, 4)`, zero transfer current,
-and voltage correction `-3 / 2` (despite sign inversion of the complex amplitudes),
-together with linear scaling of `transferCurrent` and `voltageCorrection` in the
-tunneling coupling `K`. -/
 theorem jos_dyn_s995_resonant_half_period_revival_and_coupling_linearity_matches_derived :
     population (resonant 1 2 Real.pi) = 1 ∧
     population (resonant 2 1 Real.pi) = 4 ∧
@@ -377,13 +274,6 @@ theorem jos_dyn_s995_resonant_half_period_revival_and_coupling_linearity_matches
     · unfold voltageCorrection
       ring
 
-#check jos_dyn_s995_polar_amplitude_scale_invariance_and_phase_parity_matches_derived
-#check jos_dyn_s995_resonant_half_period_revival_and_coupling_linearity_matches_derived
-
-/-- Global `U(1)` gauge-shift invariance `(θ, φ) ↦ (θ + δ, φ + δ)` of `transferCurrent`
-and `voltageCorrection` on polar condensate states, together with negative-quadrature
-(`φ = θ - π/2`) extremal reverse current `-2(K/h)rs`, vanishing voltage correction, and
-cancellation of opposite-quadrature currents. -/
 theorem jos_dyn_s999_polar_global_gauge_invariance_and_quadrature_shift_matches_derived
     (h q K r s θ φ δ : ℝ) (hr : r ≠ 0) (hs : s ≠ 0) :
     transferCurrent h K (polar r (θ + δ)) (polar s (φ + δ)) =
@@ -414,9 +304,6 @@ theorem jos_dyn_s999_polar_global_gauge_invariance_and_quadrature_shift_matches_
   · rw [hqpos, hcur_neg]
     ring
 
-/-- Full-period (`t = 2π`) amplitude and observable periodicity of `(resonant 1 2, resonant 2 1)`,
-`(1, 3)` initial population ratio `1 : 9` with voltage correction `-8 / 3`, and inverse Planck
-scaling (`h ↦ 2h`) of `transferCurrent`. -/
 theorem jos_dyn_s999_resonant_full_period_and_imbalance_hierarchy_matches_derived :
     population (resonant 1 2 (2 * Real.pi)) = 1 ∧
     population (resonant 2 1 (2 * Real.pi)) = 4 ∧
@@ -445,13 +332,6 @@ theorem jos_dyn_s999_resonant_full_period_and_imbalance_hierarchy_matches_derive
     unfold transferCurrent
     ring
 
-#check jos_dyn_s999_polar_global_gauge_invariance_and_quadrature_shift_matches_derived
-#check jos_dyn_s999_resonant_full_period_and_imbalance_hierarchy_matches_derived
-
-/-- Supplement relative-phase reflection `φ ↦ 2θ + π - φ` (mapping `φ - θ` to `π - (φ - θ)`),
-which preserves `transferCurrent` while negating `voltageCorrection`, together with
-equal-radius (`s = r`) vanishing of `voltageCorrection` at arbitrary phase and quadratic
-`2 (K / h) r²` maximum quadrature current. -/
 theorem jos_dyn_s1003_polar_supplement_phase_reflection_and_equal_radius_matches_derived
     (h q K r s θ φ : ℝ) (hr : r ≠ 0) (hs : s ≠ 0) :
     transferCurrent h K (polar r θ) (polar s (2 * θ + Real.pi - φ)) =
@@ -479,9 +359,6 @@ theorem jos_dyn_s1003_polar_supplement_phase_reflection_and_equal_radius_matches
       h q K r r θ hr hr).1
     linarith [hq, sq r]
 
-/-- Quarter-period (`t = π/2`) population inversion (`9` and `1`) and voltage-correction
-reversal (`+8/3`) of `(resonant 1 3, resonant 3 1)` with conserved total population `10`,
-together with `(1, 4)` initial population ratio `1 : 16` and voltage correction `-15 / 4`. -/
 theorem jos_dyn_s1003_resonant_three_to_one_inversion_and_four_to_one_imbalance_matches_derived :
     population (resonant 1 3 (Real.pi / 2)) = 9 ∧
     population (resonant 3 1 (Real.pi / 2)) = 1 ∧
@@ -520,9 +397,6 @@ theorem jos_dyn_s1003_resonant_three_to_one_inversion_and_four_to_one_imbalance_
   · rw [hr41_0]; norm_num [population, normSq_apply]
   · rw [hr14_0, hr41_0]; norm_num [voltageCorrection, coherence, population, normSq_apply]
 
-/-- Half-turn relative phase shift `φ ↦ φ + π` (negating both `transferCurrent` and
-`voltageCorrection`) together with amplitude swap `(r, s) ↦ (s, r)` at fixed phases `(θ, φ)`
-(preserving `transferCurrent` while negating `voltageCorrection`). -/
 theorem jos_dyn_s1007_polar_half_turn_phase_shift_and_amplitude_inversion_matches_derived
     (h q K r s θ φ : ℝ) (hr : r ≠ 0) (hs : s ≠ 0) :
     transferCurrent h K (polar r θ) (polar s (φ + Real.pi)) =
@@ -553,9 +427,6 @@ theorem jos_dyn_s1007_polar_half_turn_phase_shift_and_amplitude_inversion_matche
   · rw [sinusoidal_current, sinusoidal_current]
     ring
 
-/-- Quarter-period (`t = π/2`) population inversion (`16` and `1`) and voltage-correction
-reversal (`+15/4`) of `(resonant 1 4, resonant 4 1)` with conserved total population `17`,
-together with `(1, 5)` initial population ratio `1 : 25` and voltage correction `-24 / 5`. -/
 theorem jos_dyn_s1007_resonant_four_to_one_inversion_and_five_to_one_imbalance_matches_derived :
     population (resonant 1 4 (Real.pi / 2)) = 16 ∧
     population (resonant 4 1 (Real.pi / 2)) = 1 ∧
@@ -594,9 +465,6 @@ theorem jos_dyn_s1007_resonant_four_to_one_inversion_and_five_to_one_imbalance_m
   · rw [hr51_0]; norm_num [population, normSq_apply]
   · rw [hr15_0, hr51_0]; norm_num [voltageCorrection, coherence, population, normSq_apply]
 
-/-- Full-turn phase periodicity `φ ↦ φ + 2π`, simultaneous half-turn phase shift
-`(θ, φ) ↦ (θ + π, φ + π)`, and simultaneous amplitude negation `(r, s) ↦ (-r, -s)` leave
-both `transferCurrent` and `voltageCorrection` invariant. -/
 theorem jos_dyn_s1011_polar_qtr_matches_derived
     (h q K r s θ φ : ℝ) (hr : r ≠ 0) (hs : s ≠ 0) :
     transferCurrent h K (polar r θ) (polar s (φ + 2 * Real.pi)) =
@@ -631,9 +499,6 @@ theorem jos_dyn_s1011_polar_qtr_matches_derived
         polar_phase_correction q K r s θ φ hr hs]
     field_simp [hr, hs, hnr, hns]
 
-/-- Quarter-period (`t = π/2`) population inversion (`25` and `1`) and voltage-correction
-reversal (`+24/5`) of `(resonant 1 5, resonant 5 1)` with conserved total population `26`,
-together with `(1, 6)` initial population ratio `1 : 36` and voltage correction `-35 / 6`. -/
 theorem jos_dyn_s1011_res_five_matches_derived :
     population (resonant 1 5 (Real.pi / 2)) = 25 ∧
     population (resonant 5 1 (Real.pi / 2)) = 1 ∧
@@ -671,13 +536,6 @@ theorem jos_dyn_s1011_res_five_matches_derived :
   · rw [hr16_0]; norm_num [population, normSq_apply]
   · rw [hr61_0]; norm_num [population, normSq_apply]
   · rw [hr16_0, hr61_0]; norm_num [voltageCorrection, coherence, population, normSq_apply]
-
-#check jos_dyn_s1003_polar_supplement_phase_reflection_and_equal_radius_matches_derived
-#check jos_dyn_s1003_resonant_three_to_one_inversion_and_four_to_one_imbalance_matches_derived
-#check jos_dyn_s1007_polar_half_turn_phase_shift_and_amplitude_inversion_matches_derived
-#check jos_dyn_s1007_resonant_four_to_one_inversion_and_five_to_one_imbalance_matches_derived
-#check jos_dyn_s1011_polar_qtr_matches_derived
-#check jos_dyn_s1011_res_five_matches_derived
 
 end PhysProof.Validation.JosephsonDynamicsBridge
 
@@ -721,5 +579,3 @@ open PhysProof.Validation.JosephsonDynamicsBridge in
 assert_pure_kernel jos_dyn_s1011_polar_qtr_matches_derived
 open PhysProof.Validation.JosephsonDynamicsBridge in
 assert_pure_kernel jos_dyn_s1011_res_five_matches_derived
-
-

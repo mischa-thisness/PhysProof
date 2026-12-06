@@ -1,13 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarInvariantDistanceClustering
 
-/-!
-# Uniform clustering for nonempty subregions of the actual box family
-
-Arbitrary nonempty subregions need not contain the box centers. Their points
-still give `d ≤ L + 4`, and actual isotony transports their observables into the
-proved parent algebras. The fixed constant is `exp (16 * pi * m)` for this family.
-The original arbitrary-region HK predicate and all old sources remain unchanged.
--/
+/-! Arbitrary nonempty subregions need not contain the box centers. -/
 
 noncomputable section
 open Set Filter
@@ -21,7 +14,6 @@ open FreeScalarLorentzFrameClustering FreeScalarInvariantDistanceClustering
 set_option allowUnsafeReducibility true in
 attribute [local reducible] BoseFockSpace ScalarFockSpace
 
-/-- An upper Lorentz-square bound for every parent-box pair; the time square only decreases it. -/
 theorem box_pair_upper {L : ℝ} (hL : 0 ≤ L) {x y : MinkowskiSpace}
     (hx : x ∈ box) (hy : y ∈ translatedBox L) :
     lorentzInner (x - y) (x - y) ≤ (L + 2) ^ 2 + 8 := by
@@ -54,8 +46,6 @@ theorem frame_pair_upper (g : PoincareCover) {L : ℝ} (hL : 0 ≤ L) :
   rw [pointAction_square]
   exact box_pair_upper hL hx hy
 
-/-- Any pair of points in the nonempty subregions bounds their distance parameter.
-No membership of the parent centers is assumed. -/
 theorem subregion_distance_le (g : PoincareCover) {L d : ℝ} (hL : 0 ≤ L)
     {O V : Set MinkowskiSpace} (hO : O ⊆ poincareActOnRegion g box)
     (hV : V ⊆ poincareActOnRegion g (translatedBox L))
@@ -67,8 +57,6 @@ theorem subregion_distance_le (g : PoincareCover) {L d : ℝ} (hL : 0 ≤ L)
   have hl := hsep x hx y hy
   nlinarith
 
-/-- Every pair of subregions inherits actual boundedness, spacelike separation
-and a positive admissible distance when the parent translation is larger than four. -/
 theorem subregion_geometry (g : PoincareCover) {L : ℝ} (hL : 4 < L)
     {O V : Set MinkowskiSpace} (hO : O ⊆ poincareActOnRegion g box)
     (hV : V ⊆ poincareActOnRegion g (translatedBox L)) :
@@ -82,8 +70,6 @@ theorem subregion_geometry (g : PoincareCover) {L : ℝ} (hL : 4 < L)
   · intro x hx y hy
     exact (positive_distance_control g hL).2 x (hO hx) y (hV hy)
 
-/-- Small nonempty subregions need not obey the parent-center bound `d ≤ L`.
-At `L=0`, the spatial points -3/4 and 3/4 have distance 3/2 inside the unit box. -/
 theorem center_bound_negative_control :
     ∃ O V : Set MinkowskiSpace, O.Nonempty ∧ V.Nonempty ∧ O ⊆ box ∧
       V ⊆ translatedBox 0 ∧
@@ -123,14 +109,11 @@ private theorem inclusion_value_generic {B : Type*} [CStarAlgebra B]
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- Definitional compatibility: both embeddings are the existing inclusion of the
-same bounded operator. This identity supplies no decay assumption. -/
 theorem embed_inclusion {O V : Set MinkowskiSpace} (hOV : O ⊆ V)
     (A : regionAlgebra m hm O) :
     embed m hm V (inclusion m hm hOV A) = embed m hm O A :=
   inclusion_comp_generic _ _ _ A
 
-/-- The inclusion retains the very same operator, hence its operator norm. -/
 theorem norm_inclusion {O V : Set MinkowskiSpace} (hOV : O ⊆ V)
     (A : regionAlgebra m hm O) :
     ‖(inclusion m hm hOV A : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm)‖ =
@@ -140,13 +123,11 @@ theorem norm_inclusion {O V : Set MinkowskiSpace} (hOV : O ⊆ V)
     inclusion_value_generic _ A
   exact congrArg norm he
 
-/-- Actual connected vacuum covariance for arbitrary local regions and operators. -/
 def localCovariance (O V : Set MinkowskiSpace)
     (A : regionAlgebra m hm O) (B : regionAlgebra m hm V) : ℂ :=
   vacuumState m hm (embed m hm O A * embed m hm V B) -
     vacuumState m hm (embed m hm O A) * vacuumState m hm (embed m hm V B)
 
-/-- The existing parent estimate covers every operator by actual transport surjectivity. -/
 theorem parent_covariance_bound (g : PoincareCover) (L : ℝ)
     (A : regionAlgebra m hm (poincareActOnRegion g box))
     (B : regionAlgebra m hm (poincareActOnRegion g (translatedBox L))) :
@@ -165,8 +146,6 @@ theorem parent_covariance_bound (g : PoincareCover) (L : ℝ)
       frameCovariance_le_exp m hm g a b L
     _ = _ := by rw [norm_transform, norm_transform, norm_translate]
 
-/-- Every actual local observable in any nonempty fixed-box subregion satisfies
-the distance estimate; the constant does not depend on the subregion shapes. -/
 theorem subregion_distance_bound (g : PoincareCover) {L d : ℝ} (hL : 0 ≤ L)
     {O V : Set MinkowskiSpace} (hO : O ⊆ poincareActOnRegion g box)
     (hV : V ⊆ poincareActOnRegion g (translatedBox L))
@@ -207,8 +186,6 @@ theorem subregion_distance_bound (g : PoincareCover) {L d : ℝ} (hL : 0 ≤ L)
           Real.exp (-(2 * Real.pi * m) * d) := by ring
     _ = _ := by rw [he]
 
-/-- One constant precedes all frames, parent separations, nonempty subregions,
-operators and admissible positive distances. -/
 theorem uniform_subregion_bound :
     ∃ C : ℝ, 0 < C ∧ C = Real.exp (16 * Real.pi * m) ∧
       ∀ (g : PoincareCover) (L : ℝ), 0 ≤ L →
@@ -224,7 +201,6 @@ theorem uniform_subregion_bound :
     fun g L hL O V hO hV hnO hnV A B d hd hs =>
       subregion_distance_bound m hm g hL hO hV hnO hnV hd hs A B⟩
 
-/-- The actual image of the already constructed compact cosine test's nonzero support. -/
 def modeRegion : Set MinkowskiSpace :=
   WithLp.ofLp '' Function.support (test (massShellEmbed m hm 0))
 
@@ -239,14 +215,11 @@ theorem modeRegion_nonempty : (modeRegion m hm).Nonempty := by
 theorem modeRegion_bounded : Bornology.IsBounded (modeRegion m hm) :=
   box_bounded.subset (modeRegion_subset_box m hm)
 
-/-- Definitional support-image inclusion, used to localize the genuine existing test. -/
 theorem mode_test_support : Function.support (test (massShellEmbed m hm 0)) ⊆
     WithLp.ofLp ⁻¹' modeRegion m hm := by
   intro x hx
   exact mem_image_of_mem _ hx
 
-/-- The same genuine nonzero shell mode yields a positive-variance local observable
-in its own support region. -/
 theorem mode_observable_control :
     ∃ A : regionAlgebra m hm (modeRegion m hm),
       vacuumState m hm (embed m hm (modeRegion m hm) A) = 0 ∧
@@ -286,8 +259,6 @@ theorem mode_observable_control :
     rw [hd, ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply]
     exact (inner_smul_right _ _ _).trans (by rw [h0, mul_zero])
 
-/-- The support region is genuinely smaller than the box: the point `(0,3/4,3/4,0)`
-is in the box but outside the Euclidean unit ball supporting the test. -/
 theorem modeRegion_ssubset_box : modeRegion m hm ⊂ box := by
   apply Set.ssubset_iff_subset_ne.mpr
   refine ⟨modeRegion_subset_box m hm, ?_⟩
@@ -312,7 +283,6 @@ theorem modeRegion_ssubset_box : modeRegion m hm ⊂ box := by
     simpa [bump, Metric.mem_ball, dist_zero_right] using hb
   nlinarith [norm_nonneg y]
 
-/-- The actual spatially translated support region. -/
 def translatedMode (L : ℝ) : Set MinkowskiSpace :=
   poincareActOnRegion (spatialElement L) (modeRegion m hm)
 
@@ -322,13 +292,11 @@ theorem translatedMode_subset (L : ℝ) : translatedMode m hm L ⊆ translatedBo
 theorem translatedMode_nonempty (L : ℝ) : (translatedMode m hm L).Nonempty :=
   (modeRegion_nonempty m hm).image _
 
-/-- The actual star correlation of the support-localized observable under the public action. -/
 def modeCorrelation (g : PoincareCover)
     (C : regionAlgebra m hm (modeRegion m hm)) (L : ℝ) : ℂ :=
   vacuumState m hm (star (action m hm g (embed m hm (modeRegion m hm) C)) *
     action m hm g (action m hm (spatialElement L) (embed m hm (modeRegion m hm) C)))
 
-/-- Embedding compatibility identifies the actual coefficient with the box coefficient. -/
 theorem modeCorrelation_eq (g : PoincareCover)
     (C : regionAlgebra m hm (modeRegion m hm)) (L : ℝ) :
     modeCorrelation m hm g C L = frameStarCorrelation m hm g
@@ -341,7 +309,6 @@ theorem modeCorrelation_zero (g : PoincareCover)
       (star (embed m hm (modeRegion m hm) C) * embed m hm (modeRegion m hm) C) := by
   rw [modeCorrelation_eq, frameStarCorrelation_eq, starCorrelation_zero, embed_inclusion]
 
-/-- The distance estimate applies to actual support regions and translated operators. -/
 theorem modeCorrelation_distance_bound (g : PoincareCover)
     (C : regionAlgebra m hm (modeRegion m hm))
     (hC : vacuumState m hm (embed m hm (modeRegion m hm) C) = 0)
@@ -404,7 +371,6 @@ theorem modeCorrelation_tendsto_zero (g : PoincareCover)
   rw [covariance_star_eq m hm D hD, ← frameStarCorrelation_eq m hm g D]
   exact (modeCorrelation_eq m hm g C L).symm
 
-/-- The support-region family is nonempty and has positive admissible distance at every `L > 4`. -/
 theorem mode_family_geometry (g : PoincareCover) {L : ℝ} (hL : 4 < L) :
     (poincareActOnRegion g (modeRegion m hm)).Nonempty ∧
       (poincareActOnRegion g (translatedMode m hm L)).Nonempty ∧
@@ -420,8 +386,6 @@ theorem mode_family_geometry (g : PoincareCover) {L : ℝ} (hL : 4 < L) :
     subregion_geometry g hL (image_mono (modeRegion_subset_box m hm))
       (image_mono (translatedMode_subset m hm L))⟩
 
-/-- A genuine nonscalar support-localized observable has nonzero correlation at zero
-and tends to zero at infinity, with the new distance bound for its actual region pair. -/
 theorem nontrivial_subregion_control :
     ∃ C : regionAlgebra m hm (modeRegion m hm),
       vacuumState m hm (embed m hm (modeRegion m hm) C) = 0 ∧
@@ -454,12 +418,6 @@ example (g : PoincareCover) :
   have h := mode_family_geometry m hm g (by norm_num : (4 : ℝ) < 5)
   exact ⟨h.1, h.2.1⟩
 
-#check modeRegion_ssubset_box
-#check nontrivial_subregion_control
-#check subregion_distance_le
-#check center_bound_negative_control
-#check uniform_subregion_bound
-#check mode_observable_control
 assert_pure_kernel inclusion_comp_generic
 assert_pure_kernel inclusion_value_generic
 assert_pure_kernel box_pair_upper
@@ -490,14 +448,5 @@ assert_pure_kernel modeCorrelation_distance_bound
 assert_pure_kernel modeCorrelation_tendsto_zero
 assert_pure_kernel mode_family_geometry
 assert_pure_kernel nontrivial_subregion_control
-#print axioms subregion_distance_le
-#print axioms center_bound_negative_control
-#print axioms subregion_distance_bound
-#print axioms uniform_subregion_bound
-#print axioms mode_observable_control
-
-#print axioms modeRegion_ssubset_box
-#print axioms mode_family_geometry
-#print axioms nontrivial_subregion_control
 
 end PhysProof.FreeScalarSubregionClustering

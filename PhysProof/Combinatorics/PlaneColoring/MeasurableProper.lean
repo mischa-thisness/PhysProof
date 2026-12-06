@@ -5,8 +5,11 @@ Source: lean/OAI/Geometry/PlaneColoring/MeasurableProper.lean
 PhysProof changes: namespace and import paths; Lean 4.30 compatibility.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Combinatorics.PlaneColoring.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
+/-! Plane Coloring: Measurable Proper — Formalizes `continuous_circleDir`, `measurable_circleDir`, `ae_weakPairMeasure_unit`, `weakMeasurableColoring_of_aemeasurable_proper`. -/
 
 namespace PhysProof
 

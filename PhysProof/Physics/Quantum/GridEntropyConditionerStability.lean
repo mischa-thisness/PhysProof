@@ -1,24 +1,7 @@
 import PhysProof.Physics.Quantum.GridEntropyConditional
 
-/-!
-# Conditioner changes cost at most twice the changed singleton entropies
+/-! For a fixed normalized pure grid vector and arbitrary overlapping regions A, B. -/
 
-For a fixed normalized pure grid vector and arbitrary overlapping regions A, B,
-changing C to C' in the four-entropy conditional mutual information expression
-costs at most twice the sum of the singleton entropies on C ∆ C', hence at most
-2 |C ∆ C'| log q. A single insertion has four membership cases. When the new
-site is outside both A and B, conditional-entropy monotonicity gives two
-oppositely signed increments; their sum stays within the same
-two-singleton bound rather than paying four singleton entropies. Finite insertion induction and
-comparison through C ∩ C' then give the general bound.
-
-No disjointness or positive-q premise is assumed. This does not assert that
-conditional mutual information is nonnegative for arbitrary overlaps. The
-actual Bell state attains the coefficient two and refutes replacing the sum
-of singleton entropies by the entropy of the whole changed region. These are
-fixed-state region bounds, not state-continuity, circuit or ground-state claims.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators symmDiff
 namespace PhysProof.GridQuantumState
@@ -110,8 +93,6 @@ private theorem cmi_add (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     have ht := ih hCT'
     linarith
 
-/-- Changing an arbitrary conditioner costs at most twice the singleton entropy
-sum on its symmetric difference. All other regions may overlap freely. -/
 theorem abs_vonNeumannEntropy_cmi_conditioner_sub_le_sum_singleton
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B C C' : Finset (Vertex L)) :
     |(vonNeumannEntropy Ω (A ∪ C) + vonNeumannEntropy Ω (B ∪ C) -
@@ -138,7 +119,6 @@ theorem abs_vonNeumannEntropy_cmi_conditioner_sub_le_sum_singleton
   change |cmiExpr Ω A B C - cmiExpr Ω A B C'| ≤ _
   linarith
 
-/-- In particular the dimension coefficient is two, even with arbitrary overlaps. -/
 theorem abs_vonNeumannEntropy_cmi_conditioner_sub_le_card
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B C C' : Finset (Vertex L)) :
     |(vonNeumannEntropy Ω (A ∪ C) + vonNeumannEntropy Ω (B ∪ C) -
@@ -155,7 +135,6 @@ theorem abs_vonNeumannEntropy_cmi_conditioner_sub_le_card
   have h := abs_vonNeumannEntropy_cmi_conditioner_sub_le_sum_singleton Ω hΩ A B C C'
   linarith
 
--- A Bell endpoint added to the conditioner attains both bounds at 2 log 2.
 example :
     let A : Finset (Vertex 2) := {(0, 1)}
     |cmiExpr bellGridState A Aᶜ ∅ - cmiExpr bellGridState A Aᶜ A| = 2 * Real.log 2 ∧
@@ -169,7 +148,6 @@ example :
     vonNeumannEntropy_compl _ bellGridState_norm, bellGridState_entropy,
     abs_of_nonneg (add_nonneg hp hp), two_mul]
 
--- The entire changed region can have zero entropy while CMI changes by 2 log 2.
 example :
     let A : Finset (Vertex 2) := {(0, 1)}
     ¬ |cmiExpr bellGridState A Aᶜ ∅ - cmiExpr bellGridState A Aᶜ Finset.univ| ≤
@@ -181,24 +159,17 @@ example :
     vonNeumannEntropy_compl _ bellGridState_norm, bellGridState_entropy]
   linarith
 
--- Overlap is allowed, and the underlying expression can genuinely be negative.
 example : cmiExpr bellGridState Finset.univ Finset.univ {(0, 1)} = -Real.log 2 := by
   simp [cmiExpr, Finset.union_eq_left.mpr (Finset.subset_univ _),
     vonNeumannEntropy_univ _ bellGridState_norm, bellGridState_entropy]
 
--- An identical conditioner has exactly zero change for every vector.
 example (Ω : State L q) (A B C : Finset (Vertex L)) :
     |cmiExpr Ω A B C - cmiExpr Ω A B C| = 0 := by simp
 
--- Actual product states have zero change for every choice of overlapping regions.
 example (c : Configuration L q) (A B C C' : Finset (Vertex L)) :
     |cmiExpr (productGround c) A B C - cmiExpr (productGround c) A B C'| = 0 := by
   simp [cmiExpr]
 
-#check abs_vonNeumannEntropy_cmi_conditioner_sub_le_sum_singleton
-#check abs_vonNeumannEntropy_cmi_conditioner_sub_le_card
 assert_pure_kernel abs_vonNeumannEntropy_cmi_conditioner_sub_le_sum_singleton
 assert_pure_kernel abs_vonNeumannEntropy_cmi_conditioner_sub_le_card
-#print axioms abs_vonNeumannEntropy_cmi_conditioner_sub_le_sum_singleton
-#print axioms abs_vonNeumannEntropy_cmi_conditioner_sub_le_card
 end PhysProof.GridQuantumState

@@ -5,13 +5,14 @@ lean/OAI/Analysis/ModularRecovery/StrongLimits.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.FourierKernels
 import Mathlib.MeasureTheory.Measure.Haar.Unique
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 
-namespace PhysProof.ModularTheory
-
 /-! Strong spectral limits and orbit limits. -/
+
+namespace PhysProof.ModularTheory
 
 universe u
 

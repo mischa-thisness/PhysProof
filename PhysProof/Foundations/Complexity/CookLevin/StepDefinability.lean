@@ -4,8 +4,11 @@ Adapted from OpenAI math adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 Source: Main.lean 213–321 and 330–470; state, transition and initial-test definability.
 See tableau-runtime-source-manifest.json and NOTICE.md.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.ListDefinability
 import PhysProof.Foundations.Complexity.CookLevin.TableauIndexing
+
+/-! Cook–Levin Reduction: Step Definability — Formalizes `WDef`, `congr`, `rawInitialAccepts_eq`, `rawInitialAccepts_def`. -/
 
 noncomputable section
 open scoped Classical

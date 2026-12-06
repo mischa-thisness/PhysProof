@@ -1,53 +1,7 @@
-/- @dashboard
-id: page_wootters_conditioning_bridge
-label: Relational fringe contrast and clock coarsening
-domain: validation
-phase: 10
-difficulty: medium
-blocks:
-blockedBy: page_wootters_conditioning
-desc: Links derived conditional-probability extrema to contrast and the preserved ideal ceiling.
-relevance: Erasing clock outcomes removes the fringe while preserving global stationarity.
-ref: Moreva et al., Time from quantum entanglement: an experimental illustration (2014)
-url: https://arxiv.org/abs/1310.4691
--/
-
-/- PLAIN
-Erasing timestamps from a sequence of pictures can hide its motion when all
-the pictures are averaged together. The two clock outcomes here likewise give
-a flat probability when their labels are discarded. Keeping the labels reveals
-the ideal fringe; inspecting the complete pair instead tests its global fidelity.
-confidence: 78
-breaks: The analogy omits coherent quantum projections and the laboratory two-time clock estimator.
--/
-
 import PhysProof.Physics.Quantum.PageWoottersConditioning
 import PhysProof.Validation.PageWoottersTimeEmergenceTest
 
-/-!
-# Conditional probabilities and observable contrast for the finite clock model
-
-The ideal internal-observer fringe is derived from clock projection and Born
-normalization in `PageWoottersConditioning`, not postulated as a cosine. This
-bridge identifies its extrema and its contrast with the preserved ceiling row.
-The external super-observer's ideal pure-state fidelity is a different observable.
-
-The older `PageWoottersTimeEmergenceTest` reverses these observer labels and
-calls the fidelity a reduced-state test. Moreva et al., arXiv:1310.4691,
-abstract and Fig. 3 describe internal conditional evolution and external GLOBAL
-state tomography. We preserve that older file bytewise, including all numerical
-measurements. Neither its 0.85 ± 0.10 nor its 0.95 ± 0.05 has been authenticated
-by this derivation; their precise source provenance remains an owner decision.
-
-The continuous ideal projections here implement the finite model in equations
-(1–2). They do not reproduce the GPPT two-time estimator or the experimental
-clock's coarse resolution, losses, tomography, and separately calibrated delays.
-The forgotten-clock control proves why a low observed contrast alone cannot
-falsify every instance of this model without a response/resolution assumption.
-Primary source: https://arxiv.org/html/1310.4691v1 .
--/
-
-set_option autoImplicit false
+/-! The ideal internal-observer fringe is derived from clock projection and Born normalization in `PageWoottersConditioning`, not postulated as a cosine. -/
 
 namespace PhysProof.PageWoottersConditioningBridge
 
@@ -55,12 +9,9 @@ open Quantum.PageWoottersConditioning
 
 noncomputable section
 
-/-- Absolute contrast between two nonnegative readings. A positive sum is required
-for an operational reading. These two angles are proved to be the ideal extrema. -/
 def readoutContrast (f : ℝ → ℝ) : ℝ :=
   |f (Real.pi / 2) - f 0| / (f (Real.pi / 2) + f 0)
 
-/-- A generic intensity bound, separate from the model-specific saturation result. -/
 theorem contrast_range (f : ℝ → ℝ) (h₁ : 0 ≤ f (Real.pi / 2))
     (h₀ : 0 ≤ f 0) (hpos : 0 < f (Real.pi / 2) + f 0) :
     0 ≤ readoutContrast f ∧ readoutContrast f ≤ 1 := by
@@ -68,7 +19,6 @@ theorem contrast_range (f : ℝ → ℝ) (h₁ : 0 ≤ f (Real.pi / 2))
   apply (div_le_one hpos).2
   exact abs_le.2 ⟨by linarith, by linarith⟩
 
-/-- Probabilities at every clock angle lie between the attained endpoint values. -/
 theorem ideal_fringe_extrema (θ : ℝ) :
     conditionalProb singlet (clockKet 0) 0 ≤ conditionalProb singlet (clockKet θ) 0 ∧
     conditionalProb singlet (clockKet θ) 0 ≤
@@ -79,20 +29,15 @@ theorem ideal_fringe_extrema (θ : ℝ) :
   · positivity
   · nlinarith [Real.sin_sq_add_cos_sq θ, sq_nonneg (Real.cos θ)]
 
-/-- The empirical metadata is untouched; this equality links only its theoretical
-ceiling to the contrast derived from the ideal singlet's conditional probabilities. -/
 theorem ideal_contrast_matches_preserved_ceiling :
     readoutContrast (fun θ => conditionalProb singlet (clockKet θ) 0) =
       (page_wootters_qm_ceiling.value : ℝ) := by
   norm_num [readoutContrast, singlet_prob_H, page_wootters_qm_ceiling]
 
-/-- The ideal external/global observable is fidelity with the initial singlet. -/
 theorem external_global_stationarity (θ : ℝ) :
     fidelity singlet (evolve (rotation θ) (rotation θ) singlet) = 1 :=
   stationary_fidelity θ
 
-/-- Coarsening the two clock outcomes removes the contrast while preserving
-both a normalized populated state and exact global stationarity. -/
 theorem coarse_clock_zero_contrast :
     mass singlet = 1 ∧
     (∀ θ : ℝ, evolve (rotation θ) (rotation θ) singlet = singlet) ∧
@@ -100,14 +45,11 @@ theorem coarse_clock_zero_contrast :
   refine ⟨singlet_normalized, singlet_stationary, ?_⟩
   norm_num [readoutContrast, forgotten_clock_flat]
 
-/-- The coarse readout still has positive normalization and a positive contrast
-normalizer; its zero contrast is not caused by a zero-count denominator. -/
 theorem coarse_clock_nonzero_denominators (θ : ℝ) :
     clockMass singlet (clockKet θ) + clockMass singlet (systemKet θ) = 1 ∧
     forgottenClockProb singlet (Real.pi / 2) 0 + forgottenClockProb singlet 0 0 = 1 := by
   norm_num [singlet_clockMass, second_clockMass, forgotten_clock_flat]
 
-/-- Derived ideal conditional fringe contrast matches the preserved QM ceiling 1. -/
 theorem pw_ideal_contrast_ceiling_matches_derived :
     readoutContrast (fun θ => conditionalProb singlet (clockKet θ) 0) =
       (page_wootters_qm_ceiling.value : ℝ) ∧
@@ -115,12 +57,10 @@ theorem pw_ideal_contrast_ceiling_matches_derived :
   ⟨ideal_contrast_matches_preserved_ceiling,
     by norm_num [readoutContrast, singlet_prob_H]⟩
 
-/-- Derived forgotten-clock coarse readout erases fringe contrast on a normalized singlet. -/
 theorem pw_coarse_clock_erasure_matches_derived :
     readoutContrast (fun θ => forgottenClockProb singlet θ 0) = 0 ∧ mass singlet = 1 :=
   ⟨coarse_clock_zero_contrast.2.2, coarse_clock_zero_contrast.1⟩
 
-/-- Derived conditional fringe extrema and unit external global stationarity fidelity. -/
 theorem pw_cond_w6_fringe_extrema_and_stationarity_matches_derived (θ : ℝ) :
     (conditionalProb singlet (clockKet 0) 0 ≤ conditionalProb singlet (clockKet θ) 0 ∧
       conditionalProb singlet (clockKet θ) 0 ≤
@@ -131,13 +71,11 @@ theorem pw_cond_w6_fringe_extrema_and_stationarity_matches_derived (θ : ℝ) :
   rw [external_global_stationarity θ]
   norm_num [page_wootters_qm_ceiling_value]
 
-/-- Derived positive clock-basis mass normalization and forgotten-clock readout sum. -/
 theorem pw_cond_w6_coarse_clock_normalization_matches_derived (θ : ℝ) :
     clockMass singlet (clockKet θ) + clockMass singlet (systemKet θ) = 1 ∧
       forgottenClockProb singlet (Real.pi / 2) 0 + forgottenClockProb singlet 0 0 = 1 :=
   coarse_clock_nonzero_denominators θ
 
-/-- Derived V-polarization conditional fringe contrast, H/V complementarity, and half clock mass. -/
 theorem pw_cond_s987_vertical_branch_contrast_and_complementarity_matches_derived (θ : ℝ) :
     readoutContrast (fun φ => conditionalProb singlet (clockKet φ) 1) =
       (page_wootters_qm_ceiling.value : ℝ) ∧
@@ -148,8 +86,6 @@ theorem pw_cond_s987_vertical_branch_contrast_and_complementarity_matches_derive
   · norm_num [readoutContrast, singlet_prob_V, page_wootters_qm_ceiling]
   · rw [(conditional_distribution θ).2.2, page_wootters_qm_ceiling_value]
 
-/-- Derived separable stationary zero-contrast control, unequal-generator fidelity loss,
-    and 1σ ceiling bound. -/
 theorem pw_cond_s987_separable_stationary_vs_unequal_generator_matches_derived (θ : ℝ) :
     evolve (rotation θ) (rotation θ) productEigen = productEigen ∧
     readoutContrast (fun φ => conditionalProb productEigen (clockKet φ) 0) = 0 ∧
@@ -165,7 +101,6 @@ theorem pw_cond_s987_separable_stationary_vs_unequal_generator_matches_derived (
   · rw [ideal_contrast_matches_preserved_ceiling]
     exact moreva_dual_observer_long_chain_via_qm_ceiling.1
 
-/-- Derived quadrature (π/4) conditional H/V equipartition for the singlet state and zero-clock-mass control for productHH at π/2. -/
 theorem pw_cond_s991_quadrature_equipartition_and_zero_clock_control_matches_derived :
     conditionalProb singlet (clockKet (Real.pi / 4)) 0 = 1 / 2 ∧
     conditionalProb singlet (clockKet (Real.pi / 4)) 1 = 1 / 2 ∧
@@ -178,7 +113,6 @@ theorem pw_cond_s991_quadrature_equipartition_and_zero_clock_control_matches_der
   · rw [singlet_prob_V, Real.cos_pi_div_four, div_pow, Real.sq_sqrt (by norm_num)]
     norm_num
 
-/-- Derived static conditional probabilities for productHH at θ = 0, V-branch forgotten-clock zero contrast, and Moreva dual-observer consistency. -/
 theorem pw_cond_s991_product_no_evolution_and_moreva_consistency_matches_derived :
     conditionalProb productHH (clockKet 0) 0 = 1 ∧
     conditionalProb productHH (clockKet 0) 1 = 0 ∧
@@ -192,7 +126,6 @@ theorem pw_cond_s991_product_no_evolution_and_moreva_consistency_matches_derived
   rw [readoutContrast, forgotten_clock_flat (Real.pi / 2) 1, forgotten_clock_flat 0 1]
   norm_num
 
-/-- Derived exact conditional probabilities at π/6 (1/4, 3/4) and π/3 (3/4, 1/4) for the singlet clock-system state, with 3/4 sitting at the lower 1σ edge of moreva_2014_external_visibility. -/
 theorem pw_cond_w18_sixth_and_third_turn_conditional_probabilities_matches_derived :
     conditionalProb singlet (clockKet (Real.pi / 6)) 0 = 1 / 4 ∧
     conditionalProb singlet (clockKet (Real.pi / 6)) 1 = 3 / 4 ∧
@@ -216,7 +149,6 @@ theorem pw_cond_w18_sixth_and_third_turn_conditional_probabilities_matches_deriv
     simp [moreva_2014_external_visibility]
     norm_num
 
-/-- Derived complementary-angle H↔V duality (π/2 - θ), exact rational 1σ intervals for Moreva visibility and QM ceiling records, and unit stationarity fidelity membership. -/
 theorem pw_cond_w18_complementary_angle_duality_and_moreva_intervals_matches_derived :
     (∀ θ : ℝ, conditionalProb singlet (clockKet (Real.pi / 2 - θ)) 0 =
       conditionalProb singlet (clockKet θ) 1) ∧
@@ -236,8 +168,6 @@ theorem pw_cond_w18_complementary_angle_duality_and_moreva_intervals_matches_der
   rw [Set.mem_Icc]
   simp [page_wootters_qm_ceiling]
 
-/-- Derived π-periodicity and reflection parity of singlet conditional probabilities,
-    exact 1σ interval of moreva_2014_internal_stationarity_fidelity, and unit fidelity membership. -/
 theorem pw_cond_w22_pi_periodicity_parity_and_stationarity_interval_matches_derived :
     (∀ θ : ℝ, conditionalProb singlet (clockKet (θ + Real.pi)) 0 =
       conditionalProb singlet (clockKet θ) 0) ∧
@@ -259,8 +189,6 @@ theorem pw_cond_w22_pi_periodicity_parity_and_stationarity_interval_matches_deri
   simp [moreva_2014_internal_stationarity_fidelity]
   norm_num
 
-/-- Derived V-minus-H branch bias identity 1 - 2 P(H|θ), exact ±1/2 branch bias at π/6 and π/3,
-    V-branch π/6 Moreva interval membership, and internal stationarity consistency. -/
 theorem pw_cond_w22_branch_bias_identity_and_sixth_third_turn_bias_matches_derived :
     (∀ θ : ℝ, conditionalProb singlet (clockKet θ) 1 -
       conditionalProb singlet (clockKet θ) 0 =
@@ -283,9 +211,6 @@ theorem pw_cond_w22_branch_bias_identity_and_sixth_third_turn_bias_matches_deriv
   rw [h18.2.1, ← h18.2.2.1]
   exact h18.2.2.2.2
 
-/-- Derived V-branch even parity P(V|-θ) = P(V|θ), supplementary-angle symmetry
-    P(j|π - θ) = P(j|θ) on both readout branches, exact 2π/3 H-branch probability 3/4,
-    and Moreva interval membership. -/
 theorem pw_cond_w26_v_branch_parity_and_supplementary_angle_symmetry_matches_derived :
     (∀ θ : ℝ, conditionalProb singlet (clockKet (-θ)) 1 =
       conditionalProb singlet (clockKet θ) 1) ∧
@@ -309,9 +234,6 @@ theorem pw_cond_w26_v_branch_parity_and_supplementary_angle_symmetry_matches_der
   rw [h2pi3, ← h18.2.2.1]
   exact h18.2.2.2.2
 
-/-- Derived squared conditional probability normalization
-    P(H|θ)² + P(V|θ)² + 2 P(H|θ) P(V|θ) = 1, exact purity sums at π/4 (1/2)
-    and π/6 (5/8), stationarity interval membership, and Moreva consistency. -/
 theorem pw_cond_w26_squared_probability_sum_and_quadrature_variance_matches_derived :
     (∀ θ : ℝ, conditionalProb singlet (clockKet θ) 0 ^ 2 +
       conditionalProb singlet (clockKet θ) 1 ^ 2 +
@@ -343,11 +265,6 @@ theorem pw_cond_w26_squared_probability_sum_and_quadrature_variance_matches_deri
       norm_num,
     moreva2014ExternalVisibilityTest_consistent⟩
 
-/-- **Derived `5π/6` (`1/4`, `3/4`) and `3π/4` (`1/2`, `1/2`) second-quadrant conditional probabilities and Moreva visibility witness.**
-    Evaluates the exact conditional system probabilities on the second-quadrant clock settings
-    `θ = 5π/6` and `θ = 3π/4` via supplementary-angle reflection from `π/6` and `π/4`,
-    and certifies that `conditionalProb singlet (clockKet (5π/6)) 1 = 3/4` lies inside
-    `moreva_2014_external_visibility.interval` alongside `Moreva2014ExternalVisibilityTest` consistency. -/
 theorem pw_cond_w30_five_sixth_turn_and_three_quarter_turn_conditional_matches_derived :
     conditionalProb singlet (clockKet (5 * Real.pi / 6)) 0 = 1 / 4 ∧
     conditionalProb singlet (clockKet (5 * Real.pi / 6)) 1 = 3 / 4 ∧
@@ -371,11 +288,6 @@ theorem pw_cond_w30_five_sixth_turn_and_three_quarter_turn_conditional_matches_d
   rw [h56_1, ← h18.2.2.1]
   exact h18.2.2.2.2
 
-/-- **Derived universal Bernoulli product bound `4 P(0|θ) P(1|θ) ≤ 1`, quadrature saturation at `π/4`, and `3/4` witness at `π/6`.**
-    Proves that `4 * conditionalProb singlet (clockKet θ) 0 * conditionalProb singlet (clockKet θ) 1 ≤ 1`
-    for all clock angles `θ : ℝ`, with exact saturation `= 1` at `θ = π/4`, value `3/4` at `θ = π/6`,
-    and vanishing product `= 0` at `θ = 0`, and certifies that the `π/6` scaled variance `3/4`
-    lies in `moreva_2014_external_visibility.interval`. -/
 theorem pw_cond_w30_product_variance_bound_and_quadrature_saturation_matches_derived :
     (∀ θ : ℝ,
       4 * conditionalProb singlet (clockKet θ) 0 *
@@ -416,11 +328,6 @@ theorem pw_cond_w30_product_variance_bound_and_quadrature_saturation_matches_der
 example : readoutContrast (fun _ => (1 / 2 : ℝ)) = 0 := by
   norm_num [readoutContrast]
 
-/-- **Derived `7π/6` (`1/4`, `3/4`) and `4π/3` (`3/4`, `1/4`) third-quadrant conditional probabilities via `π`-periodicity and Moreva visibility witness.**
-    Evaluates the exact conditional system probabilities on the third-quadrant clock settings
-    `θ = 7π/6 = π/6 + π` and `θ = 4π/3 = π/3 + π` via half-turn periodicity, and certifies that
-    `conditionalProb singlet (clockKet (4π/3)) 0 = 3/4` lies inside
-    `moreva_2014_external_visibility.interval` alongside `Moreva2014ExternalVisibilityTest` consistency. -/
 theorem pw_cond_w34_7pi6_prob_matches_derived :
     conditionalProb singlet (clockKet (7 * Real.pi / 6)) 0 = 1 / 4 ∧
     conditionalProb singlet (clockKet (7 * Real.pi / 6)) 1 = 3 / 4 ∧
@@ -443,11 +350,6 @@ theorem pw_cond_w34_7pi6_prob_matches_derived :
   rw [h43_0, ← h18.2.2.1]
   exact h18.2.2.2.2
 
-/-- **Derived squared-probability difference identity `P(0|θ)² - P(1|θ)² = P(0|θ) - P(1|θ)`, exact `1/2` differences at `π/3` and `π/6`, and `7/8` Moreva visibility witness.**
-    Proves that `conditionalProb singlet (clockKet θ) 0 ^ 2 - conditionalProb singlet (clockKet θ) 1 ^ 2 = conditionalProb singlet (clockKet θ) 0 - conditionalProb singlet (clockKet θ) 1`
-    for all clock angles `θ : ℝ` by unit probability sum `P(0|θ) + P(1|θ) = 1`, evaluates the exact
-    `1/2` squared differences at `π/3` and `π/6`, and certifies that the combined purity expression
-    `P(0|π/3)² + P(0|π/6)² + P(0|π/6) = 7/8` lies inside `moreva_2014_external_visibility.interval`. -/
 theorem pw_cond_w34_quartic_matches_derived :
     (∀ θ : ℝ,
       conditionalProb singlet (clockKet θ) 0 ^ 2 -
@@ -490,27 +392,6 @@ theorem pw_cond_w34_quartic_matches_derived :
     simp [moreva_2014_external_visibility]
     norm_num
 
-#check ideal_contrast_matches_preserved_ceiling
-#check coarse_clock_zero_contrast
-#check pw_ideal_contrast_ceiling_matches_derived
-#check pw_coarse_clock_erasure_matches_derived
-#check pw_cond_w6_fringe_extrema_and_stationarity_matches_derived
-#check pw_cond_w6_coarse_clock_normalization_matches_derived
-#check pw_cond_s987_vertical_branch_contrast_and_complementarity_matches_derived
-#check pw_cond_s987_separable_stationary_vs_unequal_generator_matches_derived
-#check pw_cond_s991_quadrature_equipartition_and_zero_clock_control_matches_derived
-#check pw_cond_s991_product_no_evolution_and_moreva_consistency_matches_derived
-#check pw_cond_w18_sixth_and_third_turn_conditional_probabilities_matches_derived
-#check pw_cond_w18_complementary_angle_duality_and_moreva_intervals_matches_derived
-#check pw_cond_w22_pi_periodicity_parity_and_stationarity_interval_matches_derived
-#check pw_cond_w22_branch_bias_identity_and_sixth_third_turn_bias_matches_derived
-#check pw_cond_w26_v_branch_parity_and_supplementary_angle_symmetry_matches_derived
-#check pw_cond_w26_squared_probability_sum_and_quadrature_variance_matches_derived
-#check pw_cond_w30_five_sixth_turn_and_three_quarter_turn_conditional_matches_derived
-#check pw_cond_w30_product_variance_bound_and_quadrature_saturation_matches_derived
-#check pw_cond_w34_7pi6_prob_matches_derived
-#check pw_cond_w34_quartic_matches_derived
-
 assert_pure_kernel contrast_range
 assert_pure_kernel ideal_fringe_extrema
 assert_pure_kernel ideal_contrast_matches_preserved_ceiling
@@ -539,4 +420,3 @@ assert_pure_kernel pw_cond_w34_quartic_matches_derived
 end
 
 end PhysProof.PageWoottersConditioningBridge
-

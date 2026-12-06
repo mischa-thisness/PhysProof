@@ -4,76 +4,8 @@ import PhysProof.Physics.QFT.Constructive.WilsonReflectionKernel
 import PhysProof.Physics.QFT.Constructive.WilsonActivatedSwap
 import Mathlib.Logic.Function.DependsOn
 
-/-!
-# Reflection Positivity of the General Even-Torus Wilson Law
+/-! Reflection Positivity of the General Even-Torus Wilson Law — `WilsonTorusReflection.lean` defines the site reflection `reflectSite`, link reflection `reflectEdge`. -/
 
-`WilsonTorusReflection.lean` defines the site reflection `reflectSite`, link reflection
-`reflectEdge`, configuration reflection `reflectConfig`, and plaquette reflection
-`reflectPlaquette` for arbitrary dimension `d` and arbitrary periodic side length `L`,
-and proves that `reflectConfig` preserves both product Haar measure and the normalized
-Wilson Gibbs measure `wilsonGibbs (torusPlaquettes d L) β`.
-
-`WilsonReflectionPositivity.lean` specialized the three-way link/plaquette partition
-and scalar reflection positivity to `d = 4, L = 4` by using finite `decide` lemmas on
-`ZMod 4`.
-
-This module lifts the entire site-reflection positivity architecture to **arbitrary
-spacetime dimension `d` and arbitrary even torus side length `L = 2 * m` (`[NeZero m]`)**,
-corresponding to Stage C (`C0-even-torus-site-RP`) of `road-2026-10-13-001`:
-
-1. **General Even-Torus Modular Reflection Arithmetic (`ZMod (2 * m)`):**
-   - `val_neg_even`: explicit value of `(-z).val` on `ZMod (2 * m)`.
-   - `val_neg_sub_one_even`: for all `z : ZMod (2 * m)`, `(-z - 1).val = 2 * m - 1 - z.val`.
-   - `val_add_one_of_lt_half`: for `z.val < m`, `(z + 1).val = z.val + 1`.
-   - `reflectSite_fixed_even_iff`: a site `x : Site d (2 * m)` is fixed by `reflectSite ν`
-     if and only if `(x ν).val = 0 ∨ (x ν).val = m` (the two reflection hyperplanes
-     $x_\nu = 0$ and $x_\nu = m$).
-
-2. **General Even-Torus Link and Plaquette Tripartition:**
-   - `BoundaryEven m ν`, `PositiveEven m ν`, `ClosedPositiveEven m ν`: tangential fixed-plane
-     links, open positive-half links (including normal links with $0 \le x_\nu < m$ and
-     tangential links with $0 < x_\nu < m$), and closed positive-half support.
-   - `positiveEven_reflect_iff` and `link_partition_even`: every link on `Edge d (2 * m)`
-     belongs to `BoundaryEven`, `PositiveEven`, or `PositiveEven ∘ reflectEdge` disjointly.
-   - `splitEdgeEquiv_even`: bijection `SplitEdgeEven d m ν ≃ Edge d (2 * m)`.
-   - `BoundaryPlaqEven m ν`, `PositivePlaqEven m ν`, `positivePlaqEven_reflect_iff`,
-     `boundaryPlaqEven_support`, `positivePlaqEven_support`, and `wilsonAction_split_even`:
-     the genuine Wilson action on `TorusPlaq d (2 * m)` decomposes into
-     `boundaryActionEven m ν U + positiveActionEven m ν U +`
-     `positiveActionEven m ν (reflectConfig ν U)`
-     with zero plaquettes crossing between the two open halves.
-
-3. **General Even-Torus Haar Disintegration and Scalar Reflection Positivity:**
-   - `splitConfigEquiv_even` and `measurePreserving_splitConfig_even`: product Haar measure
-     on `ConfigSpace N (Edge d (2 * m))` disintegrates into boundary Haar and two independent
-     copies of positive-half Haar.
-   - `scalar_reflection_positive_even`: for every gauge group rank `N`, every spacetime
-     dimension `d`, every half-period `m` (`[NeZero m]`), every reflection axis `ν : Fin d`,
-     every real coupling `β : ℝ`, and every bounded measurable observable
-     `F : ConfigSpace N (Edge d (2 * m)) → ℝ` supported on `ClosedPositiveEven m ν`,
-     $$0 \le \int F(U)\, F(\Theta_\nu U)\, d\mu^{\mathrm{Wilson}}_{d, 2m, \beta}(U).$$
-   - `linkTraceEven` and `linkTraceEven_reflected_nonneg`: explicit nonconstant $SU(2)$
-     closed-half observable valid on any even torus `Edge d (2 * m)` (`[NeZero m]`),
-     instantiated at `d = 4, m = 3` (`L = 6` torus).
-
-4. **Link-Predicate Compatibility at `d = 4, L = 4` and Odd-$L$ (`L = 2 * m + 1`) Obstruction:**
-   - `boundaryEven_two_iff`, `positiveEven_two_iff`, `closedPositiveEven_two_eq`: at
-     `d = 4, m = 2`, `BoundaryEven 2 ν`, `PositiveEven 2 ν` and `ClosedPositiveEven 2 ν` coincide
-     with the link predicates `Boundary ν`, `Positive ν` and `ClosedPositive ν` of
-     `WilsonReflectionPositivity.lean`. The plaquette predicates `BoundaryPlaq` and `PositivePlaq`
-     are not compared with `BoundaryPlaqEven 2` and `PositivePlaqEven 2`. The side-4 theorem
-     `WilsonReflectionPositivity.scalar_reflection_positive` keeps its own parallel proof; it is
-     not derived here, although it follows in one step from `scalar_reflection_positive_even` by
-     rewriting with `closedPositiveEven_two_eq`.
-   - `reflectEdge_antipodalNormalEdgeOdd`, `reflectConfig_antipodalNormalEdgeOdd`, and
-     `no_disjoint_normal_link_partition_odd`: on any odd torus `Edge d (2 * m + 1)`, the
-     antipodal normal link at $x_\nu = m$ satisfies `-m - 1 = m \pmod{2m+1}`, so `reflectEdge ν`
-     fixes its stored link label while `reflectConfig ν` inverts its gauge variable, proving
-     that site reflection cannot admit a disjoint positive/negative normal-link partition on
-     an odd torus.
--/
-
-set_option autoImplicit false
 noncomputable section
 
 namespace PhysProof.WilsonEvenTorusReflection
@@ -84,16 +16,12 @@ open scoped ENNReal
 
 variable {N d m : ℕ}
 
-/-! ## Section 1: Modular Reflection Arithmetic on `ZMod (2 * m)` -/
-
 instance instNeZeroTwoMul [NeZero m] : NeZero (2 * m) :=
   ⟨by have := NeZero.ne m; omega⟩
 
 instance instNeZeroTwoMulAddOne (m : ℕ) : NeZero (2 * m + 1) :=
   ⟨by omega⟩
 
-/-- Explicit value of `(-z).val` in `ZMod (2 * m)`: either `z.val = 0` and `(-z).val = 0`,
-or `0 < z.val < 2 * m` and `(-z).val = 2 * m - z.val`. -/
 theorem val_neg_even [NeZero m] (z : ZMod (2 * m)) :
     (z.val = 0 ∧ (-z).val = 0) ∨
       (0 < z.val ∧ z.val < 2 * m ∧ (-z).val = 2 * m - z.val) := by
@@ -116,8 +44,6 @@ theorem val_neg_even [NeZero m] (z : ZMod (2 * m)) :
         _ = 0 := ZMod.natCast_self (2 * m)
     rw [← hcast, ZMod.val_natCast_of_lt hlt']
 
-/-- For every `z : ZMod (2 * m)`, shifting the reflected coordinate by `-1` yields
-`(-z - 1).val = 2 * m - 1 - z.val`. -/
 theorem val_neg_sub_one_even [NeZero m] (z : ZMod (2 * m)) :
     (-z - 1).val = 2 * m - 1 - z.val := by
   have hlt : z.val < 2 * m := ZMod.val_lt z
@@ -137,8 +63,6 @@ theorem val_neg_sub_one_even [NeZero m] (z : ZMod (2 * m)) :
       _ = -z - 1 := by ring
   rw [← hcast, ZMod.val_natCast_of_lt hlt']
 
-/-- For `z : ZMod (2 * m)` in the positive half `z.val < m`, incrementing by `1` does not
-wrap around `2 * m`: `(z + 1).val = z.val + 1`. -/
 theorem val_add_one_of_lt_half [NeZero m] {z : ZMod (2 * m)} (hz : z.val < m) :
     (z + 1).val = z.val + 1 := by
   have hlt : z.val + 1 < 2 * m := by omega
@@ -147,7 +71,6 @@ theorem val_add_one_of_lt_half [NeZero m] {z : ZMod (2 * m)} (hz : z.val < m) :
     rw [ZMod.natCast_zmod_val]
   rw [← hcast, ZMod.val_natCast_of_lt hlt]
 
-/-- On `ZMod (2 * m)`, negation fixes `z` if and only if `z.val = 0` or `z.val = m`. -/
 theorem neg_eq_self_even_iff [NeZero m] (z : ZMod (2 * m)) :
     -z = z ↔ z.val = 0 ∨ z.val = m := by
   constructor
@@ -160,8 +83,6 @@ theorem neg_eq_self_even_iff [NeZero m] (z : ZMod (2 * m)) :
     apply ZMod.val_injective
     rcases val_neg_even z with ⟨hz0, hneg0⟩ | ⟨_, _, hneg⟩ <;> omega
 
-/-- A site on `Site d (2 * m)` is fixed by `reflectSite ν` if and only if its `ν`-coordinate
-lies on one of the two reflection hyperplanes `(x ν).val = 0` or `(x ν).val = m`. -/
 theorem reflectSite_fixed_even_iff [NeZero m] (ν : Fin d) (x : Site d (2 * m)) :
     reflectSite ν x = x ↔ (x ν).val = 0 ∨ (x ν).val = m := by
   constructor
@@ -191,19 +112,12 @@ private theorem even_tangent [NeZero m] (z : ZMod (2 * m)) :
       ¬ (z.val = 0 ∨ z.val = m) ∧ ¬ (0 < z.val ∧ z.val < m) := by
   rcases val_neg_even z with ⟨hz0, hneg0⟩ | ⟨hpos, hlt, hneg⟩ <;> omega
 
-/-! ## Section 2: General Even-Torus Link Partition (`Edge d (2 * m)`) -/
-
-/-- Tangential links lying in either fixed hyperplane $x_\nu = 0$ or $x_\nu = m$
-on `Edge d (2 * m)`. -/
 def BoundaryEven (m : ℕ) (ν : Fin d) (e : Edge d (2 * m)) : Prop :=
   e.2 ≠ ν ∧ ((e.1 ν).val = 0 ∨ (e.1 ν).val = m)
 
-/-- Links in the open positive half of `Edge d (2 * m)`: normal links at $0 \le x_\nu < m$
-and tangential links at $0 < x_\nu < m$. -/
 def PositiveEven (m : ℕ) (ν : Fin d) (e : Edge d (2 * m)) : Prop :=
   if e.2 = ν then (e.1 ν).val < m else 0 < (e.1 ν).val ∧ (e.1 ν).val < m
 
-/-- Closed positive-half link support on `Edge d (2 * m)`, including both fixed hyperplanes. -/
 def ClosedPositiveEven (m : ℕ) (ν : Fin d) : Set (Edge d (2 * m)) :=
   {e | BoundaryEven m ν e ∨ PositiveEven m ν e}
 
@@ -213,8 +127,6 @@ instance (m : ℕ) (ν : Fin d) : DecidablePred (BoundaryEven m ν) := fun _ =>
 instance (m : ℕ) (ν : Fin d) : DecidablePred (PositiveEven m ν) := fun _ => by
   unfold PositiveEven; infer_instance
 
-/-- Explicit coordinate characterization of `ClosedPositiveEven m ν`: normal links have
-`(e.1 ν).val < m` and tangential links have `(e.1 ν).val ≤ m`. -/
 theorem closedPositiveEven_iff (m : ℕ) (ν : Fin d) (e : Edge d (2 * m)) :
     e ∈ ClosedPositiveEven m ν ↔
       if e.2 = ν then (e.1 ν).val < m else (e.1 ν).val ≤ m := by
@@ -224,21 +136,17 @@ theorem closedPositiveEven_iff (m : ℕ) (ν : Fin d) (e : Edge d (2 * m)) :
       ne_eq, not_false_eq_true, true_and]
     omega
 
-/-- Boundary links on `Edge d (2 * m)` are fixed as stored link labels by `reflectEdge ν`. -/
 theorem reflectEdge_boundary_even [NeZero m] (ν : Fin d) (e : Edge d (2 * m))
     (h : BoundaryEven m ν e) :
     reflectEdge ν e = e := by
   have hx := (reflectSite_fixed_even_iff ν e.1).2 h.2
   simp [reflectEdge, h.1, hx]
 
-/-- Boundary links on `Edge d (2 * m)` are disjoint from open positive-half links. -/
 theorem boundaryEven_not_positiveEven [NeZero m] (ν : Fin d) (e : Edge d (2 * m))
     (h : BoundaryEven m ν e) :
     ¬ PositiveEven m ν e := by
   simpa only [PositiveEven, if_neg h.1] using even_boundary (e.1 ν) h.2
 
-/-- A reflected link lies in `PositiveEven m ν` if and only if the original link lies in
-neither `BoundaryEven m ν` nor `PositiveEven m ν`. -/
 theorem positiveEven_reflect_iff [NeZero m] (ν : Fin d) (e : Edge d (2 * m)) :
     PositiveEven m ν (reflectEdge ν e) ↔
       ¬ BoundaryEven m ν e ∧ ¬ PositiveEven m ν e := by
@@ -246,8 +154,6 @@ theorem positiveEven_reflect_iff [NeZero m] (ν : Fin d) (e : Edge d (2 * m)) :
   · simpa [PositiveEven, BoundaryEven, reflectEdge, hd, back] using even_normal (e.1 ν)
   · simpa [PositiveEven, BoundaryEven, reflectEdge, hd] using even_tangent (e.1 ν)
 
-/-- Every link on `Edge d (2 * m)` belongs to the boundary, the open positive half,
-or the reflected open positive half. -/
 theorem link_partition_even [NeZero m] (ν : Fin d) (e : Edge d (2 * m)) :
     BoundaryEven m ν e ∨ PositiveEven m ν e ∨ PositiveEven m ν (reflectEdge ν e) := by
   rw [positiveEven_reflect_iff]
@@ -258,7 +164,6 @@ abbrev PositiveEdgeEven (d m : ℕ) (ν : Fin d) := {e : Edge d (2 * m) // Posit
 abbrev SplitEdgeEven (d m : ℕ) (ν : Fin d) :=
   BoundaryEdgeEven d m ν ⊕ (PositiveEdgeEven d m ν ⊕ PositiveEdgeEven d m ν)
 
-/-- Map from the split link index type `SplitEdgeEven d m ν` to `Edge d (2 * m)`. -/
 def splitEdgeEven (ν : Fin d) : SplitEdgeEven d m ν → Edge d (2 * m)
   | .inl e => e.1
   | .inr (.inl e) => e.1
@@ -305,25 +210,18 @@ theorem splitEdgeEven_bijective [NeZero m] (ν : Fin d) :
     · exact ⟨.inr (.inl ⟨e, hp⟩), rfl⟩
     · exact ⟨.inr (.inr ⟨reflectEdge ν e, hn⟩), reflectEdge_involutive ν e⟩
 
-/-- Equivalence reindexing `Edge d (2 * m)` into boundary links and two copies of
-open positive-half links. -/
 def splitEdgeEquiv_even [NeZero m] (ν : Fin d) : SplitEdgeEven d m ν ≃ Edge d (2 * m) :=
   Equiv.ofBijective (splitEdgeEven ν) (splitEdgeEven_bijective ν)
 
-/-! ## Section 3: General Even-Torus Plaquette Partition and Action Decomposition -/
-
-/-- Plaquettes on `TorusPlaq d (2 * m)` whose plane contains the reflection direction `ν`. -/
 def CrossesEven (ν : Fin d) (p : TorusPlaq d (2 * m)) : Prop :=
   p.2.1.1 = ν ∨ p.2.1.2 = ν
 
 instance (ν : Fin d) : DecidablePred (CrossesEven (m := m) ν) := fun _ => by
   unfold CrossesEven; infer_instance
 
-/-- Tangential plaquettes lying in either reflection hyperplane $x_\nu = 0$ or $x_\nu = m$. -/
 def BoundaryPlaqEven (m : ℕ) (ν : Fin d) (p : TorusPlaq d (2 * m)) : Prop :=
   ¬ CrossesEven ν p ∧ ((p.1 ν).val = 0 ∨ (p.1 ν).val = m)
 
-/-- Open positive-half plaquettes on `TorusPlaq d (2 * m)`. -/
 def PositivePlaqEven (m : ℕ) (ν : Fin d) (p : TorusPlaq d (2 * m)) : Prop :=
   if CrossesEven ν p then (p.1 ν).val < m else 0 < (p.1 ν).val ∧ (p.1 ν).val < m
 
@@ -333,8 +231,6 @@ instance (m : ℕ) (ν : Fin d) : DecidablePred (BoundaryPlaqEven m ν) := fun _
 instance (m : ℕ) (ν : Fin d) : DecidablePred (PositivePlaqEven m ν) := fun _ => by
   unfold PositivePlaqEven; infer_instance
 
-/-- A reflected plaquette lies in `PositivePlaqEven m ν` if and only if the original plaquette
-lies in neither `BoundaryPlaqEven m ν` nor `PositivePlaqEven m ν`. -/
 theorem positivePlaqEven_reflect_iff [NeZero m] (ν : Fin d) (p : TorusPlaq d (2 * m)) :
     PositivePlaqEven m ν (reflectPlaquette ν p) ↔
       ¬ BoundaryPlaqEven m ν p ∧ ¬ PositivePlaqEven m ν p := by
@@ -346,7 +242,6 @@ theorem positivePlaqEven_reflect_iff [NeZero m] (ν : Fin d) (p : TorusPlaq d (2
     simpa [PositivePlaqEven, BoundaryPlaqEven, CrossesEven, reflectPlaquette, hd']
       using even_tangent (p.1 ν)
 
-/-- Boundary plaquettes on `TorusPlaq d (2 * m)` use only boundary links. -/
 theorem boundaryPlaqEven_support (ν : Fin d) (p : TorusPlaq d (2 * m))
     (hp : BoundaryPlaqEven m ν p) (i : Fin 4) :
     BoundaryEven m ν (plaqTuple p i).1 := by
@@ -356,7 +251,6 @@ theorem boundaryPlaqEven_support (ν : Fin d) (p : TorusPlaq d (2 * m))
   fin_cases i <;>
     simpa [plaqTuple, BoundaryEven, shift, shiftBy, hd1, hd2, Ne.symm hd1, Ne.symm hd2] using hx
 
-/-- Positive plaquettes on `TorusPlaq d (2 * m)` use only links in `ClosedPositiveEven m ν`. -/
 theorem positivePlaqEven_support [NeZero m] (ν : Fin d) (p : TorusPlaq d (2 * m))
     (hp : PositivePlaqEven m ν p) (i : Fin 4) :
     (plaqTuple p i).1 ∈ ClosedPositiveEven m ν := by
@@ -380,12 +274,10 @@ theorem positivePlaqEven_support [NeZero m] (ν : Fin d) (p : TorusPlaq d (2 * m
     have hle : (p.1 ν).val ≤ m := le_of_lt hp.2
     fin_cases i <;> simp [plaqTuple, shift, shiftBy, h1, h2, Ne.symm h1, Ne.symm h2, hle]
 
-/-- Boundary contribution to the genuine Wilson action on `Edge d (2 * m)`. -/
 def boundaryActionEven (m : ℕ) [NeZero m] (ν : Fin d)
     (U : ConfigSpace N (Edge d (2 * m))) : ℝ :=
   ∑ p : TorusPlaq d (2 * m), if BoundaryPlaqEven m ν p then plaqAction (plaqTuple p) U else 0
 
-/-- Open positive-half contribution to the genuine Wilson action on `Edge d (2 * m)`. -/
 def positiveActionEven (m : ℕ) [NeZero m] (ν : Fin d)
     (U : ConfigSpace N (Edge d (2 * m))) : ℝ :=
   ∑ p : TorusPlaq d (2 * m), if PositivePlaqEven m ν p then plaqAction (plaqTuple p) U else 0
@@ -428,9 +320,6 @@ theorem positiveActionEven_dependsOn [NeZero m] (ν : Fin d) :
   · exact plaqAction_congr_tuple _ _ _ fun i => h _ (positivePlaqEven_support ν p hp i)
   · rfl
 
-/-- The full Wilson action on `TorusPlaq d (2 * m)` splits into the boundary action plus
-the positive-half action and its site reflection, with no plaquettes crossing between
-the two open halves. -/
 theorem wilsonAction_split_even [NeZero m] (ν : Fin d) (U : ConfigSpace N (Edge d (2 * m))) :
     wilsonGibbsAction (torusPlaquettes d (2 * m)) U =
       boundaryActionEven m ν U + positiveActionEven m ν U +
@@ -456,15 +345,10 @@ theorem wilsonAction_split_even [NeZero m] (ν : Fin d) (U : ConfigSpace N (Edge
     simp [hb, hp, positivePlaqEven_reflect_iff]
   · by_cases hp : PositivePlaqEven m ν p <;> simp [hb, hp, positivePlaqEven_reflect_iff]
 
-/-! ## Section 4: Product Haar Disintegration and General Even-Torus Reflection Positivity -/
-
-/-- Boundary configuration and two copies of open positive-half configurations
-on `Edge d (2 * m)`. -/
 abbrev SplitConfigEven (N d m : ℕ) (ν : Fin d) :=
   ConfigSpace N (BoundaryEdgeEven d m ν) ×
     (ConfigSpace N (PositiveEdgeEven d m ν) × ConfigSpace N (PositiveEdgeEven d m ν))
 
-/-- Orientation convention on `SplitEdgeEven d m ν`: invert reflected normal links. -/
 def orientEven (ν : Fin d) (i : SplitEdgeEven d m ν) (g : GaugeGroup N) : GaugeGroup N :=
   match i with
   | .inr (.inr e) => if e.1.2 = ν then g⁻¹ else g
@@ -501,8 +385,6 @@ def orientEquiv_even (ν : Fin d) (i : SplitEdgeEven d m ν) : GaugeGroup N ≃�
         change Measurable (id : GaugeGroup N → _)
         exact measurable_id
 
-/-- Measurable equivalence splitting `ConfigSpace N (Edge d (2 * m))` into boundary links
-and two oriented copies of the open positive half. -/
 def splitConfigEquiv_even [NeZero m] (ν : Fin d) :
     ConfigSpace N (Edge d (2 * m)) ≃ᵐ SplitConfigEven N d m ν :=
   (MeasurableEquiv.piCongrLeft (fun _ => GaugeGroup N) (splitEdgeEquiv_even ν)).symm |>.trans
@@ -519,8 +401,6 @@ theorem splitConfigEquiv_even_apply [NeZero m] (ν : Fin d) (U : ConfigSpace N (
           fun p : PositiveEdgeEven d m ν => reflectConfig ν U p)) := by
   rfl
 
-/-- Product Haar measure on `Edge d (2 * m)` disintegrates into boundary Haar and two
-independent identical positive-half Haar measures. -/
 theorem measurePreserving_splitConfig_even [NeZero m] (ν : Fin d) :
     MeasurePreserving (splitConfigEquiv_even (N := N) (d := d) (m := m) ν)
       (configMeasure N (Edge d (2 * m)))
@@ -550,7 +430,6 @@ theorem measurePreserving_splitConfig_even [NeZero m] (ν : Fin d) :
       (fun _ : PositiveEdgeEven d m ν ⊕ PositiveEdgeEven d m ν => suHaar N))
   exact h4.comp (h3.comp (h2.comp h1))
 
-/-- Reassemble a full configuration on `Edge d (2 * m)` from boundary and half data. -/
 def glueEven [NeZero m] (ν : Fin d) :
     SplitConfigEven N d m ν → ConfigSpace N (Edge d (2 * m)) :=
   (splitConfigEquiv_even ν).symm
@@ -613,11 +492,6 @@ theorem boundaryActionEven_glue [NeZero m] (ν : Fin d) (t : SplitConfigEven N d
     (glueEven_boundary ν (t.1, 1, 1) ⟨e, he⟩).symm
 
 set_option maxRecDepth 10000 in
-/-- **General Even-Torus Scalar Reflection Positivity:**
-For any gauge rank `N`, spacetime dimension `d`, positive half-period `m` (`[NeZero m]`),
-reflection direction `ν : Fin d`, real coupling `β : ℝ`, and bounded measurable observable
-`F : ConfigSpace N (Edge d (2 * m)) → ℝ` depending only on `ClosedPositiveEven m ν`,
-the Wilson Gibbs expectation of `F U * F (reflectConfig ν U)` is nonnegative. -/
 theorem scalar_reflection_positive_even [NeZero m] (ν : Fin d) (β : ℝ)
     (F : ConfigSpace N (Edge d (2 * m)) → ℝ) (hF : Measurable F)
     (hFb : ∃ M, ∀ U, |F U| ≤ M) (hFl : DependsOn F (ClosedPositiveEven m ν)) :
@@ -689,7 +563,6 @@ theorem scalar_reflection_positive_even [NeZero m] (ν : Fin d) (β : ℝ)
   rw [← htransport]
   simpa only [← hid, glueEven, μ, η] using hpos
 
-/-- Integrability of the reflected pairing on `Edge d (2 * m)` under the Wilson Gibbs law. -/
 theorem integrable_reflected_pairing_even [NeZero m] (ν : Fin d) (β : ℝ)
     (F : ConfigSpace N (Edge d (2 * m)) → ℝ) (hF : Measurable F)
     (hFb : ∃ M, ∀ U, |F U| ≤ M) :
@@ -704,9 +577,6 @@ theorem integrable_reflected_pairing_even [NeZero m] (ν : Fin d) (β : ℝ)
     exact mul_le_mul ((hM _).trans (le_abs_self M)) ((hM _).trans (le_abs_self M))
       (abs_nonneg _) (abs_nonneg _)
 
-/-! ## Section 5: Nonconstant Closed-Half Control on Any Even Torus (`L = 2 * m`) -/
-
-/-- Normalized trace of the origin normal link `((0 : Site d (2 * m)), ν)` in $SU(2)$. -/
 def linkTraceEven (ν : Fin d) (U : ConfigSpace 2 (Edge d (2 * m))) : ℝ :=
   WilsonTorusSymmetry.normalizedTrace (U ((0 : Site d (2 * m)), ν))
 
@@ -734,7 +604,6 @@ theorem linkTraceEven_centerFlip (ν : Fin d) :
   norm_num [linkTraceEven, WilsonTorusSymmetry.normalizedTrace, centerFlip, coe_negOneSU2,
     Matrix.trace, Fin.sum_univ_two]
 
-/-- Reflection positivity for `linkTraceEven` on any even torus `Edge d (2 * m)` (`[NeZero m]`). -/
 theorem linkTraceEven_reflected_nonneg [NeZero m] (ν : Fin d) (β : ℝ) :
     0 ≤ ∫ U, linkTraceEven ν U * linkTraceEven ν (reflectConfig ν U)
       ∂wilsonGibbs (torusPlaquettes d (2 * m)) β := by
@@ -743,9 +612,6 @@ theorem linkTraceEven_reflected_nonneg [NeZero m] (ν : Fin d) (β : ℝ) :
   exact scalar_reflection_positive_even ν β _ (continuous_linkTraceEven ν).measurable
     ⟨M, hM⟩ (linkTraceEven_dependsOn ν)
 
-/-! ## Section 6: Link-Predicate Compatibility with `L = 4` (`d = 4, m = 2`) -/
-
-/-- At `d = 4, m = 2` (`2 * 2 = 4`), `BoundaryEven 2` coincides with `Boundary`. -/
 theorem boundaryEven_two_iff (ν : Fin 4) (e : Edge 4 4) :
     BoundaryEven 2 ν e ↔ Boundary ν e := by
   unfold BoundaryEven Boundary
@@ -754,7 +620,6 @@ theorem boundaryEven_two_iff (ν : Fin 4) (e : Edge 4 4) :
   revert z
   decide
 
-/-- At `d = 4, m = 2` (`2 * 2 = 4`), `PositiveEven 2` coincides with `Positive`. -/
 theorem positiveEven_two_iff (ν : Fin 4) (e : Edge 4 4) :
     PositiveEven 2 ν e ↔ Positive ν e := by
   unfold PositiveEven Positive
@@ -762,25 +627,18 @@ theorem positiveEven_two_iff (ν : Fin 4) (e : Edge 4 4) :
   · generalize e.1 ν = z; revert z; decide
   · generalize e.1 ν = z; revert z; decide
 
-/-- At `d = 4, m = 2` (`2 * 2 = 4`), `ClosedPositiveEven 2` coincides with `ClosedPositive`. -/
 theorem closedPositiveEven_two_eq (ν : Fin 4) :
     ClosedPositiveEven 2 ν = ClosedPositive ν := by
   ext e
   simp only [ClosedPositiveEven, ClosedPositive, Set.mem_setOf_eq,
     boundaryEven_two_iff, positiveEven_two_iff]
 
-/-! ## Section 7: Odd-Torus (`L = 2 * m + 1`) Antipodal Normal-Link Obstruction -/
-
-/-- The antipodal site `(m, m, ..., m)` on the odd torus `Site d (2 * m + 1)`. -/
 def antipodalSiteOdd (d m : ℕ) : Site d (2 * m + 1) :=
   fun _ => (m : ZMod (2 * m + 1))
 
-/-- The normal link at the antipodal site in direction `ν` on the odd torus `Edge d (2 * m + 1)`. -/
 def antipodalNormalEdgeOdd (d m : ℕ) (ν : Fin d) : Edge d (2 * m + 1) :=
   (antipodalSiteOdd d m, ν)
 
-/-- In `ZMod (2 * m + 1)`, the half-integer reflection shift fixes `m`:
-`- (m : ZMod (2 * m + 1)) - 1 = (m : ZMod (2 * m + 1))`. -/
 theorem neg_sub_one_half_odd (m : ℕ) :
     -(m : ZMod (2 * m + 1)) - 1 = (m : ZMod (2 * m + 1)) := by
   have hzero : ((2 * m + 1 : ℕ) : ZMod (2 * m + 1)) = 0 := ZMod.natCast_self (2 * m + 1)
@@ -791,8 +649,6 @@ theorem neg_sub_one_half_odd (m : ℕ) :
       _ = 0 := hzero
   linear_combination -hsum
 
-/-- On any odd torus `Edge d (2 * m + 1)`, site reflection `reflectEdge ν` fixes the
-antipodal normal link `(antipodalSiteOdd d m, ν)` as a stored link label. -/
 theorem reflectEdge_antipodalNormalEdgeOdd (d m : ℕ) (ν : Fin d) :
     reflectEdge ν (antipodalNormalEdgeOdd d m ν) = antipodalNormalEdgeOdd d m ν := by
   ext μ
@@ -803,8 +659,6 @@ theorem reflectEdge_antipodalNormalEdgeOdd (d m : ℕ) (ν : Fin d) :
     · simp [reflectEdge, antipodalNormalEdgeOdd, antipodalSiteOdd, back, reflectSite, hμ]
   · rfl
 
-/-- On any odd torus `Edge d (2 * m + 1)`, `reflectConfig ν` inverts the group variable on
-the antipodal normal link while keeping its stored link label fixed. -/
 theorem reflectConfig_antipodalNormalEdgeOdd (d m : ℕ) (ν : Fin d)
     (U : ConfigSpace N (Edge d (2 * m + 1))) :
     reflectConfig ν U (antipodalNormalEdgeOdd d m ν) =
@@ -813,11 +667,6 @@ theorem reflectConfig_antipodalNormalEdgeOdd (d m : ℕ) (ν : Fin d)
   have hd : (antipodalNormalEdgeOdd d m ν).2 = ν := rfl
   rw [if_pos hd, reflectEdge_antipodalNormalEdgeOdd]
 
-/-- **Odd-Torus Normal-Link Partition Obstruction:**
-On `Edge d (2 * m + 1)`, no tangential boundary predicate `Bdry` (`∀ e, Bdry e → e.2 ≠ ν`)
-and positive-half predicate `Pos` can satisfy the disjoint reflection partition
-`∀ e, Pos (reflectEdge ν e) ↔ ¬ Bdry e ∧ ¬ Pos e`, because the antipodal normal link
-is fixed by `reflectEdge ν` and is not tangential. -/
 theorem no_disjoint_normal_link_partition_odd (d m : ℕ) (ν : Fin d)
     (Bdry Pos : Edge d (2 * m + 1) → Prop)
     (hBdry_tangential : ∀ e, Bdry e → e.2 ≠ ν)
@@ -829,28 +678,15 @@ theorem no_disjoint_normal_link_partition_odd (d m : ℕ) (ν : Fin d)
     hBdry_tangential _ hb rfl
   tauto
 
-/-! ## Section 8: Concrete Instantiations (`L = 6` Torus) and Verification -/
-
-/-- Nonconstant control on the 4D `L = 6` (`m = 3`) torus. -/
 example : linkTraceEven (d := 4) (m := 3) (0 : Fin 4) 1 ≠
     linkTraceEven (d := 4) (m := 3) 0 (centerFlip ((0 : Site 4 6), 0)) := by
   rw [linkTraceEven_one, linkTraceEven_centerFlip]
   norm_num
 
-/-- Scalar reflection positivity on the 4D `L = 6` (`m = 3`) torus at coupling `β = 2`. -/
 example : 0 ≤ ∫ U, linkTraceEven (d := 4) (m := 3) 0 U *
       linkTraceEven (d := 4) (m := 3) 0 (reflectConfig 0 U)
     ∂wilsonGibbs (torusPlaquettes 4 6) 2 :=
   linkTraceEven_reflected_nonneg (d := 4) (m := 3) 0 2
-
-#check @reflectSite_fixed_even_iff
-#check @splitEdgeEquiv_even
-#check @wilsonAction_split_even
-#check @measurePreserving_splitConfig_even
-#check @scalar_reflection_positive_even
-#check @linkTraceEven_reflected_nonneg
-#check @reflectEdge_antipodalNormalEdgeOdd
-#check @no_disjoint_normal_link_partition_odd
 
 assert_no_sorry reflectSite_fixed_even_iff
 assert_no_sorry splitEdgeEquiv_even

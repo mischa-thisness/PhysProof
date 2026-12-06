@@ -1,38 +1,11 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import QuantumInfo.Finite.POVM
 import QuantumInfo.Finite.Distance.TraceDistance
 import QuantumInfo.Finite.Qubit.Basic
 import QuantumInfo.Finite.Unitary
 import PhysProof.Util.AssertPureKernel
 
-/- @dashboard
-id: finite_quantum_record_discrimination
-label: Finite quantum record discrimination
-phase: 6
-difficulty: hard
-blocks:
-blockedBy: qd_spectrum_broadcast_diagonal_approximation
-desc: Actual finite Holevo–Helstrom discrimination, attaining POVM and noncommuting mixed controls.
-relevance: Operational finite records; the opaque strong Darwinism specification is unchanged.
-ref: Watrous, The Theory of Quantum Information, Theorem 3.4
-links:
-  - Watrous, The Theory of Quantum Information, Chapter 3 | https://cs.uwaterloo.ca/~watrous/TQI/TQI.3.pdf | book
-integrity: 100
-findings: 0
-contagion: 0
----
-# Finite quantum record discrimination
+/-! Finite quantum record discrimination — Actual finite Holevo–Helstrom discrimination, attaining POVM and noncommuting mixed controls. -/
 
-The inputs are actual density matrices. Outcomes are actual Born probabilities.
-The trace distance is the existing half trace norm. Equal priors are explicit.
-This formalizes the known Holevo–Helstrom theorem, not a new discrimination bound.
-The original opaque Quantum Darwinism axiom and its entropy fields are unchanged.
--/
-
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder
 open HermitianMat
@@ -41,7 +14,6 @@ namespace PhysProof.QuantumDarwinism.FiniteQuantumRecordDiscrimination
 
 variable {d : Type*} [Fintype d] [DecidableEq d]
 
-/-- Turn an actual binary effect into a normalized binary POVM. -/
 def effectPOVM (E : HermitianMat d ℂ) (h0 : 0 ≤ E) (h1 : E ≤ 1) : POVM (Fin 2) d where
   mats := ![E, 1 - E]
   nonneg := by
@@ -51,14 +23,9 @@ def effectPOVM (E : HermitianMat d ℂ) (h0 : 0 ≤ E) (h1 : E ≤ 1) : POVM (Fi
     · exact sub_nonneg.mpr h1
   normalized := by simp [Fin.sum_univ_two]
 
-/-- Equal-prior success: outcome zero guesses `ρ`; outcome one guesses `σ`. -/
 def binarySuccess (ρ σ : MState d) (Λ : POVM (Fin 2) d) : ℝ :=
   ((Λ.measure ρ 0 : ℝ) + (Λ.measure σ 1 : ℝ)) / 2
 
-#check effectPOVM
-#check binarySuccess
-
-/-- Direct Hermitian spectral identity; no generic trace-norm triangle inequality. -/
 theorem twice_trace_posPart (A : HermitianMat d ℂ) :
     2 * A⁺.trace = A.trace + A.mat.traceNorm := by
   rw [posPart_eq_cfc_max, trace_cfc_eq, ← sum_eigenvalues_eq_trace A,
@@ -71,7 +38,6 @@ theorem twice_trace_posPart (A : HermitianMat d ℂ) :
   · rw [max_eq_left h, abs_of_nonneg h]; ring
   · rw [max_eq_right (le_of_not_ge h), abs_of_neg (lt_of_not_ge h)]; ring
 
-/-- Every effect is bounded by the actual positive spectral mass. -/
 theorem effect_inner_le_posPart (A E : HermitianMat d ℂ) (h0 : 0 ≤ E) (h1 : E ≤ 1) :
     ⟪E, A⟫ ≤ A⁺.trace := by
   calc
@@ -79,7 +45,6 @@ theorem effect_inner_le_posPart (A E : HermitianMat d ℂ) (h0 : 0 ≤ E) (h1 : 
     _ ≤ ⟪1, A⁺⟫ := inner_mono' (posPart_nonneg A) h1
     _ = _ := one_inner _
 
-/-- The nonnegative spectral projection attains that bound. Zero eigenvalues contribute zero. -/
 theorem spectral_effect_attains (A : HermitianMat d ℂ) :
     ⟪projLE 0 A, A⟫ = A⁺.trace := by
   have hm : (projLE 0 A).mat * A.mat = A⁺.mat := by
@@ -105,7 +70,6 @@ theorem difference_posPart_trace (ρ σ : MState d) :
   change _ = 1 / 2 * (ρ.M - σ.M).mat.traceNorm
   linarith
 
-/-- The concrete spectral binary measurement, not an assumed optimal measurement. -/
 def helstromPOVM (ρ σ : MState d) : POVM (Fin 2) d :=
   effectPOVM (projLE 0 (ρ.M - σ.M)) (projLE_nonneg _ _) (projLE_le_one _ _)
 
@@ -119,7 +83,6 @@ theorem binarySuccess_eq (ρ σ : MState d) (Λ : POVM (Fin 2) d) :
   simp only [HermitianMat.inner_sub_left, HermitianMat.inner_sub_right, one_inner, σ.tr]
   ring
 
-/-- Universal binary-POVM upper bound, with the existing half-trace-norm convention. -/
 theorem binarySuccess_le (ρ σ : MState d) (Λ : POVM (Fin 2) d) :
     binarySuccess ρ σ Λ ≤ (1 + TrDistance ρ σ) / 2 := by
   have h := Λ.normalized
@@ -132,7 +95,6 @@ theorem binarySuccess_le (ρ σ : MState d) (Λ : POVM (Fin 2) d) :
   rw [difference_posPart_trace] at hb
   linarith
 
-/-- The supplied POVM attains the upper bound for every pair of finite states. -/
 theorem binarySuccess_helstrom (ρ σ : MState d) :
     binarySuccess ρ σ (helstromPOVM ρ σ) = (1 + TrDistance ρ σ) / 2 := by
   rw [binarySuccess_eq]
@@ -147,12 +109,10 @@ theorem binarySuccess_isGreatest (ρ σ : MState d) :
   · rintro s ⟨Λ, rfl⟩
     exact binarySuccess_le ρ σ Λ
 
-/-- The accepting effect is itself the earned spectral projection. -/
 theorem helstrom_accept_projective (ρ σ : MState d) :
     (helstromPOVM ρ σ).mats 0 ^ 2 = (helstromPOVM ρ σ).mats 0 := by
   exact projLE_sq 0 (ρ.M - σ.M)
 
-/-- An attained success cannot exceed one; this independently earns the trace-distance bound. -/
 theorem binarySuccess_le_one (ρ σ : MState d) (Λ : POVM (Fin 2) d) :
     binarySuccess ρ σ Λ ≤ 1 := by
   unfold binarySuccess
@@ -165,7 +125,6 @@ theorem traceDistance_le_one (ρ σ : MState d) : TrDistance ρ σ ≤ 1 := by
   rw [binarySuccess_helstrom] at h
   linarith
 
-/-- Perfect readout is earned by an actual POVM precisely at distance one. -/
 theorem perfect_readout_iff (ρ σ : MState d) :
     (∃ Λ : POVM (Fin 2) d, (Λ.measure ρ 0 : ℝ) = 1 ∧ (Λ.measure σ 1 : ℝ) = 1) ↔
       TrDistance ρ σ = 1 := by
@@ -183,7 +142,6 @@ theorem perfect_readout_iff (ρ σ : MState d) :
     have h1 := ((helstromPOVM ρ σ).measure σ 1).2.2
     constructor <;> linarith
 
-/-- Identical states have no better equal-prior strategy than guessing. -/
 theorem identical_control (ρ : MState d) :
     TrDistance ρ ρ = 0 ∧
     binarySuccess ρ ρ (helstromPOVM ρ ρ) = 1 / 2 ∧
@@ -195,16 +153,11 @@ theorem identical_control (ρ : MState d) :
     rw [binarySuccess_eq]
     simp
 
-/-- A diagonal qubit of polarization `r`, including the maximally mixed endpoint. -/
 def zState (r : Prob) : MState (Fin 2) :=
   MState.ofClassical (ProbDistribution.coin
     ⟨(1 + (r : ℝ)) / 2, by constructor <;> linarith [r.2.1, r.2.2]⟩)
 
-/-- The same spectrum in the conjugate Hadamard basis. -/
 def xState (r : Prob) : MState (Fin 2) := (zState r).U_conj Qubit.H
-
-#check zState
-#check xState
 
 theorem zState_matrix (r : Prob) :
     (zState r).m = !![(1 + (r : ℂ)) / 2, 0; 0, (1 - (r : ℂ)) / 2] := by
@@ -220,7 +173,6 @@ theorem xState_matrix (r : Prob) :
   rw [zState_matrix]
   matrix_expand [Qubit.H] <;> ring
 
-/-- Both matrices have positive determinant when `r < 1`, so these are mixed full-rank controls. -/
 theorem mixed_determinants (r : Prob) :
     (zState r).m.det = (((1 - (r : ℝ)^2) / 4 : ℝ) : ℂ) ∧
     (xState r).m.det = (((1 - (r : ℝ)^2) / 4 : ℝ) : ℂ) := by
@@ -234,7 +186,6 @@ theorem mixed_determinants_pos (r : Prob) (hr : (r : ℝ) < 1) :
   simp only [Complex.ofReal_re]
   constructor <;> nlinarith [r.2.1]
 
-/-- A direct matrix entry witnesses noncommutation for every nonzero polarization. -/
 theorem commutator_entry (r : Prob) :
     ((zState r).m * (xState r).m - (xState r).m * (zState r).m) 0 1 =
       (((r : ℝ)^2 / 2 : ℝ) : ℂ) := by
@@ -251,7 +202,6 @@ theorem states_noncommute (r : Prob) (hr : 0 < (r : ℝ)) :
   simp only [Complex.zero_re, Complex.ofReal_re] at hz
   nlinarith
 
-/-- Direct matrix square root; no generic trace-norm optimization theorem. -/
 theorem rotated_traceDistance (r : Prob) :
     TrDistance (zState r) (xState r) = (r : ℝ) * Real.sqrt (1 / 2) := by
   let A : Matrix (Fin 2) (Fin 2) ℂ := (zState r).m - (xState r).m
@@ -275,7 +225,6 @@ theorem rotated_traceDistance (r : Prob) :
   simp only [B, Matrix.trace_diagonal, Fin.sum_univ_two, Complex.add_re, Complex.ofReal_re]
   ring
 
-/-- A concrete mixed noncommuting pair, with strictly imperfect optimal readout. -/
 theorem mixed_noncommuting_control :
     let r : Prob := ⟨1 / 2, by constructor <;> norm_num⟩
     0 < (zState r).m.det.re ∧ 0 < (xState r).m.det.re ∧
@@ -302,7 +251,6 @@ theorem mixed_noncommuting_control :
     dsimp [r] at h
     linarith
 
-/-- Zero polarization gives the same maximally mixed matrix in both bases. -/
 theorem zero_polarization_control :
     zState 0 = xState 0 ∧ TrDistance (zState 0) (xState 0) = 0 := by
   constructor
@@ -314,7 +262,6 @@ theorem zero_polarization_control :
   · rw [rotated_traceDistance]
     simp
 
-/-- Two orthogonal basis records, realized as actual states and a concrete binary effect. -/
 def basisZero : MState (Fin 2) := MState.ofClassical (ProbDistribution.coin 1)
 def basisOne : MState (Fin 2) := MState.ofClassical (ProbDistribution.coin 0)
 
@@ -383,19 +330,5 @@ assert_pure_kernel mixed_noncommuting_control
 assert_pure_kernel zero_polarization_control
 assert_pure_kernel basisPOVM
 assert_pure_kernel orthogonal_control
-
-#print axioms twice_trace_posPart
-#print axioms spectral_effect_attains
-#print axioms binarySuccess_le
-#print axioms binarySuccess_helstrom
-#print axioms binarySuccess_isGreatest
-#print axioms perfect_readout_iff
-#print axioms identical_control
-#print axioms mixed_determinants_pos
-#print axioms states_noncommute
-#print axioms rotated_traceDistance
-#print axioms mixed_noncommuting_control
-#print axioms zero_polarization_control
-#print axioms orthogonal_control
 
 end PhysProof.QuantumDarwinism.FiniteQuantumRecordDiscrimination

@@ -1,8 +1,7 @@
 import PhysProof.Foundations.Complexity.CookLevin.CertificatePadding
 
-/-! A total, finite machine deciding whether a unary-framed pair is well formed.
-False payload bits are data. A missing delimiter or short payload is rejected;
-all scratch and input tapes are cleared before returning the Boolean result. -/
+/-! A total, finite machine deciding whether a unary-framed pair is well formed. -/
+
 namespace PhysProof.CookLevin.Machines.FrameValidityMachine
 open Turing
 open Complexity.Binary (Trace)
@@ -44,7 +43,6 @@ def machine : FinTM2 where
   initialState := (false, none)
   m := program
 
--- Expose the bundled machine's component types to Lean 4.36 tactic matching.
 attribute [local implicit_reducible] machine
 
 def cfg (label : Fin 4) (input counter : List Bool) (accepted : Bool := false) : Cfg :=
@@ -169,7 +167,6 @@ theorem takeTrace (word rest : List Bool) :
   | nil => exact .cons (takeDone rest) (.refl _)
   | cons b word ih => exact .cons (takeCons b true (word ++ rest) _) ih
 
-/-- Every valid framed pair is accepted, with all non-output storage cleared. -/
 theorem validTrace (word rest : List Bool) :
     Trace machine.step ((pairBits (word, rest)).length + 3)
       (initList machine (pairBits (word, rest))) (haltList machine [true]) := by
@@ -180,7 +177,6 @@ theorem validTrace (word rest : List Bool) :
   change Trace (TM2.step program) _ _ _
   simpa [pairBits, natBits, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using h
 
-/-- A header with no terminating false bit is rejected. -/
 theorem noHeaderTrace (n : ℕ) (counter : List Bool) :
     Trace (TM2.step program) (2 * n + counter.length + 3)
       (cfg 0 (List.replicate n true) counter) (haltList machine [false]) := by
@@ -196,7 +192,6 @@ theorem noHeaderTrace (n : ℕ) (counter : List Bool) :
     rw [hcount] at hstep
     simpa only [List.replicate_succ] using hstep
 
-/-- Exhausting the input before its declared first-word length is rejected. -/
 theorem shortTakeTrace (bits : List Bool) (extra : ℕ) :
     Trace (TM2.step program) (bits.length + extra + 3)
       (cfg 1 bits (List.replicate (bits.length + extra + 1) true))
@@ -217,7 +212,6 @@ theorem shortTakeTrace (bits : List Bool) (extra : ℕ) :
     rw [hcounter, List.replicate_succ]
     exact hstep
 
-/-- Short payloads, including false data bits, cannot pass the parser. -/
 theorem shortTrace (n : ℕ) (bits : List Bool) (h : bits.length < n) :
     Trace machine.step (2 * n + 3) (initList machine (natBits n ++ bits))
       (haltList machine [false]) := by
@@ -245,7 +239,6 @@ theorem noHeader_eq (bits : List Bool) (h : readHeader bits = none) :
       | none => simpa [List.replicate_succ] using congrArg (true :: ·) (ih he)
       | some p => simp [readHeader, he] at h
 
-/-- Total acceptance/rejection, including arbitrary malformed bit strings. -/
 theorem allTrace (bits : List Bool) :
     ∃ steps, steps ≤ 2 * bits.length + 3 ∧
       Trace machine.step steps (initList machine bits)
@@ -313,9 +306,6 @@ example : Trace machine.step 3 (initList machine [])
 example : Trace machine.step 7 (initList machine [true, false, false, true])
     (haltList machine [true]) := validTrace [false] [true]
 
-#check validTrace
-#check allTrace
-#check computableInPolyTime
 assert_pure_kernel validTrace
 assert_pure_kernel noHeaderTrace
 assert_pure_kernel shortTrace

@@ -1,7 +1,6 @@
 /-
 Copyright (c) 2026 Michael R. Douglas. All rights reserved.
-Released under Apache 2.0 license, reproduced at
-META/axiom-minlos-support-2026-10-18/upstream/LICENSE.
+Released under Apache 2.0 license, reproduced at LICENSES/Apache-2.0.txt.
 
 Ported and adapted by Codex for PhysProof, 2026-10-18.
 Source: mrdouglasny/bochner at 58405ecd328cf8383a1c0b53d37605fe61a0b3f6,
@@ -23,15 +22,7 @@ import Mathlib.Tactic
 import PhysProof.Analysis.Measure.CylindricalBasic
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Gaussian averaging and Hilbertian seminorm support for Minlos
-
-These finite-dimensional Gaussian integral estimates and the polarization
-identities for Hilbertian seminorms support the nuclear concentration proof.
-They do not assume Minlos, positive-definite reconstruction or a measure on
-the continuous dual. The imported cylindrical module supplies only definitions.
-The port preserves the upstream mathematical statements at the project pin.
--/
+/-! Gaussian averaging and Hilbertian seminorm support for Minlos — These finite-dimensional Gaussian integral estimates and the polarization identities for Hilbertian seminorms. -/
 
 open MeasureTheory Complex Filter Topology Set InnerProductSpace Function
 open scoped Real FourierTransform BigOperators
@@ -40,7 +31,6 @@ noncomputable section
 
 namespace PhysProof
 
-/-- Quadratic form of a real continuous linear operator. -/
 def quadForm {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (S : H →L[ℝ] H) (x : H) : ℝ := @inner ℝ H _ x (S x)
 
@@ -50,7 +40,6 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
   [SecondCountableTopology V]
 
-/-- Unnormalized isotropic Gaussian density with positive scale `σ`. -/
 abbrev gaussDensity (σ : ℝ) (x : V) : ℝ :=
   Real.exp (-(1 / (2 * σ ^ 2)) * ‖x‖ ^ 2)
 
@@ -166,8 +155,6 @@ private lemma gaussDensity_mul_charFun_integrable' (μ : ProbabilityMeasure V)
   exact mul_le_of_le_one_right (gaussDensity_nonneg' σ x)
     (norm_charFun_le_one (μ := μ.toMeasure) x)
 
-/-- Fubini identity for Gaussian averaging:
-    ∫_μ (1-exp(-σ²‖y‖²/2)) = C⁻¹ ∫ exp(-b‖x‖²) Re(1-φ(x)) dx. -/
 theorem fubini_gaussian_charFun
     (μ : ProbabilityMeasure V) (φ : V → ℂ)
     (hφ : ∀ t, charFun μ.toMeasure t = φ t) (σ : ℝ) (hσ : 0 < σ) :
@@ -197,7 +184,6 @@ theorem fubini_gaussian_charFun
       mul_sub, inv_mul_cancel₀ hC_ne]
     congr 1
     rw [← key, ← mul_assoc, inv_mul_cancel₀ hC_ne, one_mul]
-  -- Product integrability
   have hprod : Integrable (uncurry (fun (y : V) (x : V) =>
       (gaussDensity σ x : ℂ) * cexp (↑⟪y, x⟫_ℝ * I)))
       (μ.toMeasure.prod volume) := by
@@ -250,7 +236,6 @@ theorem fubini_gaussian_charFun
         congr 1; ext x; exact re_ofReal_mul _ _
 
 omit [SecondCountableTopology V] in
-/-- The real Gaussian integral formula as a function of parameter c. -/
 private lemma gaussian_real_formula' (b : ℝ) (hb : 0 < b) (w : V) (c : ℝ) :
     ∫ x : V, Real.exp (-b * ‖x‖ ^ 2 + c * @inner ℝ V _ w x) =
     (∫ x : V, Real.exp (-b * ‖x‖ ^ 2)) * Real.exp (c ^ 2 * ‖w‖ ^ 2 / (4 * b)) := by
@@ -454,9 +439,6 @@ private lemma gaussian_inner_sq_le' (σ : ℝ) (hσ : 0 < σ) (w : V) :
     exact (tendsto_exp_slope' A).const_mul (2 * C)
   exact ge_of_tendsto step2 (eventually_nhdsWithin_of_forall fun t ht => step1 t ht)
 
-/-- Gaussian second moment bound:
-    C⁻¹ ∫ exp(-b‖x‖²) ⟪x,Sx⟫ dx ≤ σ²·Tr(S).
-    Uses spectral decomposition to reduce to single-direction bounds. -/
 theorem gaussian_quadForm_integral_le
     (σ : ℝ) (hσ : 0 < σ)
     (S : V →L[ℝ] V) (hS : S.IsPositive)
@@ -468,25 +450,21 @@ theorem gaussian_quadForm_integral_le
   set C := ∫ x : V, gaussDensity σ x
   have hC_pos : 0 < C := gaussDensity_integral_pos' σ hσ
   set n := Module.finrank ℝ V
-  -- Spectral decomposition
   have hLPos : (S : V →ₗ[ℝ] V).IsPositive := hS.toLinearMap
   have hSym := hLPos.isSymmetric
   set b := hSym.eigenvectorBasis rfl
   set ev := hSym.eigenvalues rfl
   have hevnonneg : ∀ i, 0 ≤ ev i := hLPos.nonneg_eigenvalues rfl
-  -- Key: ⟪e_i, Sx⟫ = λ_i * ⟪e_i, x⟫
   have hinner : ∀ (i : Fin n) (x : V),
       @inner ℝ V _ (b i) ((S : V →ₗ[ℝ] V) x) = ev i * @inner ℝ V _ (b i) x := by
     intro i x
     have := hSym.eigenvectorBasis_apply_self_apply rfl x i
     rwa [b.repr_apply_apply, b.repr_apply_apply] at this
-  -- quadForm S x = ∑ᵢ λᵢ * ⟪b i, x⟫²
   have hqf : ∀ x : V, quadForm S x = ∑ i, ev i * (@inner ℝ V _ (b i) x) ^ 2 := by
     intro x; show @inner ℝ V _ x (S x) = _
     conv_lhs => rw [show (S : V →L[ℝ] V) x = (S : V →ₗ[ℝ] V) x from rfl]
     rw [← b.sum_inner_mul_inner x ((S : V →ₗ[ℝ] V) x)]
     congr 1; ext i; rw [hinner, real_inner_comm x (b i)]; ring
-  -- ∫ gD * quadForm S = ∑ᵢ λᵢ * ∫ gD * ⟪b i, ·⟫²
   have hint_eq : ∫ x, gaussDensity σ x * quadForm S x =
       ∑ i, ev i * ∫ x, gaussDensity σ x * (@inner ℝ V _ (b i) x) ^ 2 := by
     simp_rw [hqf, Finset.mul_sum]
@@ -592,7 +570,6 @@ lemma gaussDensity_mul_quadForm_integrable' (σ : ℝ) (hσ : 0 < σ)
           mul_le_mul_of_nonneg_left hgsq_bound (norm_nonneg S)
       _ = C * Real.exp (-(b / 2) * ‖x‖ ^ 2) := by ring
 
-
 end GaussianAveraging
 
 end PhysProof
@@ -603,14 +580,12 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
 private lemma R_congr' (R : Seminorm ℝ E) {x y : E} (h : x = y) : R x = R y := by rw [h]
 
-/-- `ip(x, x) = R(x)²`. -/
 lemma Seminorm.innerProd_self (R : Seminorm ℝ E) (x : E) :
     R.innerProd x x = R x ^ 2 := by
   simp only [Seminorm.innerProd, sub_self, map_zero, sq, zero_mul, sub_zero]
   rw [show x + x = (2 : ℝ) • x from by rw [two_smul], map_smul_eq_mul]
   simp; ring
 
-/-- `ip(x, y) = ip(y, x)` (symmetry). -/
 lemma Seminorm.innerProd_comm (R : Seminorm ℝ E) (x y : E) :
     R.innerProd x y = R.innerProd y x := by
   simp only [Seminorm.innerProd]
@@ -619,7 +594,6 @@ lemma Seminorm.innerProd_comm (R : Seminorm ℝ E) (x y : E) :
     rw [show x - y = -(y - x) from by abel, map_neg_eq_map]
   rw [h1, h2]
 
-/-- `ip(-x, y) = -ip(x, y)`. -/
 lemma Seminorm.innerProd_neg_left (R : Seminorm ℝ E) (x y : E) :
     R.innerProd (-x) y = -R.innerProd x y := by
   simp only [Seminorm.innerProd]
@@ -629,10 +603,6 @@ lemma Seminorm.innerProd_neg_left (R : Seminorm ℝ E) (x y : E) :
     rw [show -x - y = -(x + y) from by abel, map_neg_eq_map]
   rw [h1, h2]; ring
 
-/-- `ip(x₁ + x₂, y) = ip(x₁, y) + ip(x₂, y)` (additivity from parallelogram law).
-
-Uses four applications of the parallelogram identity with different argument pairs,
-then combines by linear arithmetic. -/
 lemma Seminorm.innerProd_add_left (R : Seminorm ℝ E) (hR : R.IsHilbertian) (x₁ x₂ y : E) :
     R.innerProd (x₁ + x₂) y = R.innerProd x₁ y + R.innerProd x₂ y := by
   simp only [Seminorm.innerProd]
@@ -648,7 +618,6 @@ lemma Seminorm.innerProd_add_left (R : Seminorm ℝ E) (hR : R.IsHilbertian) (x�
   rw [show x₂ - y - x₁ = -(x₁ - x₂ + y) from by abel, map_neg_eq_map] at p4
   linarith
 
-/-- `ip(∑ xⱼ, y) = ∑ ip(xⱼ, y)` (finite sum in first argument). -/
 lemma Seminorm.innerProd_sum_left (R : Seminorm ℝ E) (hR : R.IsHilbertian) {ι : Type*}
     (s : Finset ι) (f : ι → E) (y : E) :
     R.innerProd (∑ j ∈ s, f j) y = ∑ j ∈ s, R.innerProd (f j) y := by
@@ -656,7 +625,6 @@ lemma Seminorm.innerProd_sum_left (R : Seminorm ℝ E) (hR : R.IsHilbertian) {ι
   | empty => simp [Seminorm.innerProd, map_neg_eq_map]
   | cons a s has ih => rw [Finset.sum_cons, R.innerProd_add_left hR, ih, Finset.sum_cons]
 
-/-- Continuity of `t ↦ R(t • x + y)` as a function `ℝ → ℝ` (Lipschitz with constant `R(x)`). -/
 private lemma Seminorm.continuous_smul_add (R : Seminorm ℝ E) (x y : E) :
     Continuous (fun t : ℝ => R (t • x + y)) := by
   rw [Metric.continuous_iff]
@@ -677,11 +645,6 @@ private lemma Seminorm.continuous_smul_add (R : Seminorm ℝ E) (x y : E) :
                 mul_lt_mul_of_pos_right hst' (lt_of_le_of_ne (apply_nonneg R x) (Ne.symm hRx))
             _ = ε := div_mul_cancel₀ ε hRx
 
-/-- `ip(a • x, y) = a * ip(x, y)` (real homogeneity).
-
-Proof: `t ↦ ip(t•x, y)` is additive (from `innerProd_add_left`) and continuous
-(since `R` is Lipschitz). A continuous additive function `ℝ → ℝ` is ℝ-linear
-by `map_real_smul`. -/
 lemma Seminorm.innerProd_smul_left (R : Seminorm ℝ E) (hR : R.IsHilbertian) (a : ℝ) (x y : E) :
     R.innerProd (a • x) y = a * R.innerProd x y := by
   let f : ℝ →+ ℝ := {
@@ -698,9 +661,6 @@ lemma Seminorm.innerProd_smul_left (R : Seminorm ℝ E) (hR : R.IsHilbertian) (a
   have hsmul := map_real_smul f hf a 1
   simp [f] at hsmul; exact hsmul
 
-/-! ### Bessel Inequality for Hilbertian Seminorms -/
-
-/-- Pythagorean theorem: if `ip(x, y) = 0` then `R(x+y)² = R(x)² + R(y)²`. -/
 private lemma Seminorm.sq_add_of_innerProd_eq_zero (R : Seminorm ℝ E)
     (hR : R.IsHilbertian) (x y : E) (hxy : R.innerProd x y = 0) :
     R (x + y) ^ 2 = R x ^ 2 + R y ^ 2 := by
@@ -708,13 +668,11 @@ private lemma Seminorm.sq_add_of_innerProd_eq_zero (R : Seminorm ℝ E)
     simp only [Seminorm.innerProd] at hxy; linarith
   linarith [hR x y]
 
-/-- `R(vⱼ) = 1` for an R-orthonormal sequence. -/
 private lemma R_orthonormal_norm (R : Seminorm ℝ E) {N : ℕ} (v : Fin N → E)
     (hv : R.IsOrthonormalSeq v) (j : Fin N) : R (v j) = 1 := by
   have h := hv j j; simp at h; rw [R.innerProd_self] at h
   nlinarith [apply_nonneg R (v j)]
 
-/-- `R(∑ⱼ aⱼ • vⱼ)² = ∑ⱼ aⱼ²` for R-orthonormal `{vⱼ}` (by induction using Pythagoras). -/
 lemma Seminorm.sq_sum_orthonormal (R : Seminorm ℝ E) (hR : R.IsHilbertian)
     {N : ℕ} (v : Fin N → E) (hv : R.IsOrthonormalSeq v) (a : Fin N → ℝ) :
     R (∑ j, a j • v j) ^ 2 = ∑ j, a j ^ 2 := by
@@ -744,14 +702,10 @@ lemma Seminorm.sq_sum_orthonormal (R : Seminorm ℝ E) (hR : R.IsHilbertian)
       simp [h0]
     rw [R.sq_add_of_innerProd_eq_zero hR u w horth, hIH, hw]
 
-
 end HilbertianPolarization
 
 namespace PhysProof
 
-/-- The real line is a countably-Hilbert nuclear space. The constant family of
-norm seminorms generates its topology, and every orthonormal sequence has at
-most one member, giving a Hilbert-Schmidt bound of one. -/
 theorem isHilbertNuclear_real : IsHilbertNuclear ℝ := by
   refine ⟨fun _ => normSeminorm ℝ ℝ, ?_, ?_, ?_⟩
   · intro n x y
@@ -789,11 +743,6 @@ theorem isHilbertNuclear_real : IsHilbertNuclear ℝ := by
 
 end PhysProof
 
-#check PhysProof.fubini_gaussian_charFun
-#check PhysProof.gaussian_quadForm_integral_le
-#check Seminorm.sq_sum_orthonormal
-
--- Finite-dimensional positive and zero controls for the support statements.
 example (σ : ℝ) (hσ : 0 < σ) :
     0 < ∫ x : ℝ, PhysProof.gaussDensity σ x :=
   PhysProof.gaussDensity_integral_pos' σ hσ

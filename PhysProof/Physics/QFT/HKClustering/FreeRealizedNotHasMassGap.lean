@@ -1,22 +1,13 @@
 import PhysProof.Physics.QFT.HKClustering.RealizedTransfer
 import PhysProof.Physics.QFT.FreeField.TubeDensity.Density
-/-!
-# The realized free net fails `hasMassGap`, unconditionally
 
-`WightmanTie.free_realization_not_hasMassGap_of_density` takes real-linear tube density as a
-hypothesis; `TubeDensity.oneParticleTubeDensity` proves it. Composed, the actual free net, realized
-bounded-cyclically in the actual free Wightman theory (gap `2πm`, nondegenerate vacuum), fails
-`HKTheory.hasMassGap`. So the intended reading of `borchers_wightman_hk_gap_transfer` is false for
-the free field. Review record: `META/claude-project/hasmassgap-vacuity-2026-11-01.md`.
--/
+/-! The realized free net fails `hasMassGap`, unconditionally — `WightmanTie.free_realization_not_hasMassGap_of_density` takes real-linear tube density as a hypothesis. -/
 
 noncomputable section
 
 namespace PhysProof.WightmanTie
 open FreeScalarVacuumAlgebraNet
 
-/-- **The free net realized in `freeWightman` (bounded-cyclic, gap `2πm`, nondegenerate) fails
-`HKTheory.hasMassGap` at `2πm`.** No hypothesis beyond `0 < m`. -/
 theorem free_realized_not_hasMassGap (m : ℝ) (hm : 0 < m) :
     (freeRealization m hm).IsBoundedCyclic ∧
       (freeWightman m hm).hasMassGap (2 * Real.pi * m) ∧
@@ -24,7 +15,6 @@ theorem free_realized_not_hasMassGap (m : ℝ) (hm : 0 < m) :
       ¬ (theory m hm).hasMassGap (2 * Real.pi * m) :=
   free_realization_not_hasMassGap_of_density m hm (TubeDensity.oneParticleTubeDensity m hm)
 
-/-- The same, with the collar predicate that the tie does transfer, and failure at every rate. -/
 theorem free_realized_collar_but_not_hasMassGap (m : ℝ) (hm : 0 < m) :
     (freeRealization m hm).IsBoundedCyclic ∧
       (freeWightman m hm).hasMassGap (2 * Real.pi * m) ∧
@@ -37,8 +27,6 @@ theorem free_realized_collar_but_not_hasMassGap (m : ℝ) (hm : 0 < m) :
       (freeWightman_nondegenerate m hm),
     TubeDensityReduction.not_hasMassGap_of_oneParticleTubeDensity m hm (TubeDensity.oneParticleTubeDensity m hm)⟩
 
-/-- Consequence for the shape of the repo's transfer axiom: a gap-transfer statement of the form
-"`qft.hasMassGap Δ` and a bounded-cyclic nondegenerate realization give `hk.hasMassGap Δ`" is false. -/
 theorem realized_gap_transfer_to_hasMassGap_false :
     ¬ ∀ (m : ℝ) (hm : 0 < m) (Δ : ℝ), (freeWightman m hm).hasMassGap Δ →
         (freeRealization m hm).IsBoundedCyclic → ZeroEnergyNondegenerate (freeWightman m hm) →
@@ -48,11 +36,6 @@ theorem realized_gap_transfer_to_hasMassGap_false :
   exact h1.2.2.2 (h 1 one_pos _ h1.2.1 h1.1 h1.2.2.1)
 
 end PhysProof.WightmanTie
-
-#print axioms PhysProof.WightmanTie.free_realized_not_hasMassGap
-#print axioms PhysProof.WightmanTie.free_realized_collar_but_not_hasMassGap
-#print axioms PhysProof.WightmanTie.realized_gap_transfer_to_hasMassGap_false
-#print axioms PhysProof.TubeDensity.oneParticleTubeDensity
 
 assert_pure_kernel PhysProof.WightmanTie.free_realized_not_hasMassGap
 assert_pure_kernel PhysProof.WightmanTie.realized_transfer

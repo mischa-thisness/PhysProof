@@ -1,13 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarSeparatedCovarianceNonzero
 
-/-!
-# Finite timelike tubes with growing invariant separation
-
-The original Minkowski regions have increasing all-pairs Lorentz separation
-from the unit box, while their strict endpoint diamonds contain a fixed remote
-box. Chronological containment is proved; no timelike-envelope theorem or
-operator approximation is asserted.
--/
+/-! Finite timelike tubes with growing invariant separation — The original Minkowski regions have increasing all-pairs Lorentz separation from the unit box. -/
 
 noncomputable section
 open Set Filter Metric
@@ -16,7 +9,6 @@ namespace PhysProof.FreeScalarFiniteTubeGeometry
 open FreeScalarCompactLocalMode FreeScalarSeparatedCovarianceNonzero
 open FreeScalarMassiveJointSupport FreeScalarLocalityBoundaryMatching
 
-/-- A thin finite tube whose center and time length grow together. -/
 def tube (T : ℝ) : Set MinkowskiSpace :=
   {q | |q 0| < T ∧ |q 1 - (T + 16)| < 1 / 4 ∧ |q 2| < 1 / 4 ∧ |q 3| < 1 / 4}
 
@@ -61,7 +53,6 @@ theorem center_mem_tube {T : ℝ} (hT : 8 ≤ T) : tubeCenter T ∈ tube T := by
 theorem tube_nonempty {T : ℝ} (hT : 8 ≤ T) : (tube T).Nonempty :=
   ⟨tubeCenter T, center_mem_tube hT⟩
 
-/-- The entire closed central segment, including both strict interior endpoints. -/
 theorem vertical_segment_mem {T s : ℝ} (hs : s ∈ Icc (-(T - 1)) (T - 1)) :
     (![s, T + 16, 0, 0] : MinkowskiSpace) ∈ tube T := by
   have hab : |s| ≤ T - 1 := abs_le.mpr hs
@@ -74,7 +65,6 @@ theorem endpoints_mem {T : ℝ} (hT : 8 ≤ T) :
   · exact vertical_segment_mem ⟨le_refl _, by linarith⟩
   · exact vertical_segment_mem ⟨by linarith, le_refl _⟩
 
-/-- Separation uses the original Lorentz form and original coordinate regions. -/
 theorem tube_separation {T : ℝ} (hT : 8 ≤ T) :
     ∀ a ∈ box, ∀ q ∈ tube T, T < lorentzInner (a - q) (a - q) := by
   intro a ha q hq
@@ -93,7 +83,6 @@ theorem tube_locality {T : ℝ} (hT : 8 ≤ T) : tube T ⊆ causalComplement box
   rw [FreeScalarLocalityNeighborhood.lorentz_sub_comm]
   exact lt_trans (by linarith : 0 < T) (tube_separation hT a ha q hq)
 
-/-- The Euclidean spatial norm is bounded by the three-coordinate L1 norm. -/
 theorem spatial_norm_le_l1 (q : MinkowskiSpace) :
     ‖spatialPart q‖ ≤ |q 1| + |q 2| + |q 3| := by
   have hs : ‖spatialPart q‖ ^ 2 = (q 1) ^ 2 + (q 2) ^ 2 + (q 3) ^ 2 := by
@@ -104,7 +93,6 @@ theorem spatial_norm_le_l1 (q : MinkowskiSpace) :
     mul_nonneg (abs_nonneg (q 1)) (abs_nonneg (q 3)),
     mul_nonneg (abs_nonneg (q 2)) (abs_nonneg (q 3))]
 
-/-- The fixed remote box lies strictly inside the central endpoint diamond. -/
 theorem diamond_margin {T : ℝ} (hT : 8 ≤ T) {a : MinkowskiSpace} (ha : a ∈ separatedBox) :
     |a 0| + ‖spatialPart (a - tubeCenter T)‖ < T - 1 := by
   have h0 := ha 0
@@ -123,8 +111,6 @@ theorem diamond_margin {T : ℝ} (hT : 8 ≤ T) {a : MinkowskiSpace} (ha : a ∈
   simp only [sub_zero] at hn
   linarith
 
-/-- These are the actual strict future-timelike endpoint inequalities.
-They do not assert membership in a timelike envelope of local algebras. -/
 theorem separatedBox_in_diamond {T : ℝ} (hT : 8 ≤ T) :
     ∀ a ∈ separatedBox, FutureTimelike (a - pastEndpoint T) ∧
       FutureTimelike (futureEndpoint T - a) := by
@@ -144,7 +130,6 @@ theorem separatedBox_in_diamond {T : ℝ} (hT : 8 ≤ T) :
     simp only [Pi.sub_apply, futureEndpoint, Matrix.cons_val_zero]
     linarith [le_abs_self (a 0)]
 
-/-- Chronological containment does not imply inclusion in the thin tube itself. -/
 theorem center_not_mem_tube {T : ℝ} (hT : 9 ≤ T) : separatedCenter ∉ tube T := by
   intro h
   have hh := abs_lt.mp h.2.1
@@ -174,8 +159,6 @@ theorem rate_tendsto_zero {Δ : ℝ} (hΔ : 0 < Δ) :
   have ht := tendsto_neg_atTop_atBot.comp (separation_tendsto.const_mul_atTop hΔ)
   exact Real.tendsto_exp_atBot.comp (by simpa only [neg_mul] using! ht)
 
-#check tube
-#check separatedBox_in_diamond
 example : tubeCenter 8 ∈ tube 8 := center_mem_tube (by norm_num)
 example : separatedCenter ∉ tube 9 := center_not_mem_tube (by norm_num)
 
@@ -202,8 +185,4 @@ assert_pure_kernel separation_sq
 assert_pure_kernel sequence_separation
 assert_pure_kernel separation_tendsto
 assert_pure_kernel rate_tendsto_zero
-#print axioms tube_separation
-#print axioms separatedBox_in_diamond
-#print axioms center_not_mem_tube
-#print axioms rate_tendsto_zero
 end PhysProof.FreeScalarFiniteTubeGeometry

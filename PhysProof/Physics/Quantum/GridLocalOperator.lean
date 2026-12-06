@@ -1,26 +1,15 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Physics.Quantum.GridEntropy
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.Analysis.CStarAlgebra.Hom
 
-/-!
-# Local grid operators across a cut
+/-! Local grid operators across a cut — The source definition `liftLocal` is exactly the local matrix tensored with identity, after the explicit configuration splitting. -/
 
-The source definition `liftLocal` is exactly the local matrix tensored with
-identity, after the explicit configuration splitting. This applies to arbitrary
-complex matrices, including interacting and nondiagonal terms.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators ComplexOrder
 open Kronecker
 namespace PhysProof.GridQuantumState
 variable {L q : ℕ}
 
-/-- Write a global operator in the coordinates of a region and its complement. -/
 def splitOperator (A : Finset (Vertex L)) (H : Operator L q) :
     Matrix (RegionConfiguration q A × RegionConfiguration q Aᶜ)
       (RegionConfiguration q A × RegionConfiguration q Aᶜ) ℂ :=
@@ -55,7 +44,6 @@ theorem splitOperator_injective (A : Finset (Vertex L)) :
 @[simp] theorem splitOperator_conjTranspose (A : Finset (Vertex L)) (H : Operator L q) :
     splitOperator A H.conjTranspose = (splitOperator A H).conjTranspose := rfl
 
-/-- The actual local extension is a tensor product with identity. -/
 theorem splitOperator_liftLocal (A : Finset (Vertex L))
     (a : Matrix (RegionConfiguration q A) (RegionConfiguration q A) ℂ) :
     splitOperator A (liftLocal A a) = a ⊗ₖ (1 : Matrix
@@ -117,26 +105,22 @@ theorem splitOperator_liftLocal (A : Finset (Vertex L))
   apply splitOperator_injective A
   simp [splitOperator_liftLocal, Matrix.conjTranspose_kronecker]
 
-/-- Local Hermitian matrices give genuinely Hermitian global operators. -/
 theorem liftLocal_isHermitian (A : Finset (Vertex L))
     (a : Matrix (RegionConfiguration q A) (RegionConfiguration q A) ℂ)
     (ha : a.IsHermitian) : (liftLocal A a).IsHermitian := by
   rw [Matrix.IsHermitian, ← liftLocal_conjTranspose, ha]
 
-/-- Products of two operators on the same region retain that support. -/
 theorem SupportedOn.mul {A : Finset (Vertex L)} {H K : Operator L q}
     (hH : SupportedOn H A) (hK : SupportedOn K A) : SupportedOn (H * K) A := by
   obtain ⟨a, rfl⟩ := hH
   obtain ⟨b, rfl⟩ := hK
   exact ⟨a * b, (liftLocal_mul A a b).symm⟩
 
-/-- Taking the adjoint retains local support. -/
 theorem SupportedOn.conjTranspose {A : Finset (Vertex L)} {H : Operator L q}
     (hH : SupportedOn H A) : SupportedOn H.conjTranspose A := by
   obtain ⟨a, rfl⟩ := hH
   exact ⟨a.conjTranspose, (liftLocal_conjTranspose A a).symm⟩
 
-/-- A matrix supported on the complementary region occupies the other tensor factor. -/
 theorem splitOperator_liftLocal_compl (A : Finset (Vertex L))
     (b : Matrix (RegionConfiguration q Aᶜ) (RegionConfiguration q Aᶜ) ℂ) :
     splitOperator A (liftLocal Aᶜ b) =
@@ -165,7 +149,6 @@ theorem splitOperator_liftLocal_compl (A : Finset (Vertex L))
   simp only [hout, hz, hw, Matrix.one_apply]
   split_ifs <;> simp
 
-/-- Matrices on opposite sides of a cut commute, even if neither is diagonal. -/
 theorem liftLocal_commute_compl (A : Finset (Vertex L))
     (a : Matrix (RegionConfiguration q A) (RegionConfiguration q A) ℂ)
     (b : Matrix (RegionConfiguration q Aᶜ) (RegionConfiguration q Aᶜ) ℂ) :
@@ -173,14 +156,12 @@ theorem liftLocal_commute_compl (A : Finset (Vertex L))
   apply splitOperator_injective A
   simp [splitOperator_liftLocal, splitOperator_liftLocal_compl, ← Matrix.mul_kronecker_mul]
 
-/-- The exact support predicate implies commutation across a cut. -/
 theorem SupportedOn.commute_compl {A : Finset (Vertex L)} {H K : Operator L q}
     (hH : SupportedOn H A) (hK : SupportedOn K Aᶜ) : Commute H K := by
   obtain ⟨a, rfl⟩ := hH
   obtain ⟨b, rfl⟩ := hK
   exact liftLocal_commute_compl A a b
 
-/-- Local extension is a unital star algebra homomorphism. -/
 def localOperatorHom (A : Finset (Vertex L)) :
     Matrix (RegionConfiguration q A) (RegionConfiguration q A) ℂ →⋆ₐ[ℂ] Operator L q where
   toFun := liftLocal A
@@ -192,7 +173,6 @@ def localOperatorHom (A : Finset (Vertex L)) :
   commutes' r := by
     simp only [Algebra.algebraMap_eq_smul_one, liftLocal_smul, liftLocal_one]
 
-/-- A fixed complementary configuration lets us recover every local matrix entry. -/
 theorem liftLocal_injective (A : Finset (Vertex L)) (z : RegionConfiguration q Aᶜ) :
     Function.Injective (liftLocal (q := q) A) := by
   intro a b h
@@ -203,7 +183,6 @@ theorem liftLocal_injective (A : Finset (Vertex L)) (z : RegionConfiguration q A
   simpa [Matrix.kronecker_apply] using he
 
 open scoped Matrix.Norms.L2Operator in
-/-- Extending by an inhabited exterior preserves the actual operator norm. -/
 theorem opNorm_liftLocal (A : Finset (Vertex L)) (z : RegionConfiguration q Aᶜ)
     (a : Matrix (RegionConfiguration q A) (RegionConfiguration q A) ℂ) :
     opNorm (liftLocal A a) =
@@ -214,8 +193,6 @@ theorem opNorm_liftLocal (A : Finset (Vertex L)) (z : RegionConfiguration q Aᶜ
   exact NonUnitalStarAlgHom.norm_map (localOperatorHom A) (liftLocal_injective A z) a
 
 assert_pure_kernel opNorm_liftLocal
-/-- Extension reflects commutation within one region; it does not make arbitrary
-local observables commute. A complementary configuration excludes an empty exterior. -/
 theorem liftLocal_commute_iff (A : Finset (Vertex L)) (z : RegionConfiguration q Aᶜ)
     (a b : Matrix (RegionConfiguration q A) (RegionConfiguration q A) ℂ) :
     Commute (liftLocal A a) (liftLocal A b) ↔ Commute a b := by
@@ -225,15 +202,12 @@ theorem liftLocal_commute_iff (A : Finset (Vertex L)) (z : RegionConfiguration q
 
 assert_pure_kernel liftLocal_injective
 assert_pure_kernel liftLocal_commute_iff
-/-- The local extension of the square of a Hermitian observable stays Hermitian. -/
 example (a : Matrix (RegionConfiguration 2 ({(0, 0)} : Finset (Vertex 2)))
     (RegionConfiguration 2 ({(0, 0)} : Finset (Vertex 2))) ℂ) (ha : a.IsHermitian) :
     (liftLocal {(0, 0)} (a * a)).IsHermitian := by
   apply liftLocal_isHermitian
   rw [Matrix.IsHermitian, Matrix.conjTranspose_mul, ha.eq]
 
-/-- Without an exterior configuration, distinct local matrices can collapse.
-The physical area-law target excludes this zero-dimensional onsite space. -/
 theorem emptyExterior_control :
     liftLocal (q := 0) (∅ : Finset (Vertex 1)) 1 = liftLocal ∅ 0 ∧
     (1 : Matrix (RegionConfiguration 0 (∅ : Finset (Vertex 1)))
@@ -253,8 +227,6 @@ assert_pure_kernel splitOperator_liftLocal_compl
 assert_pure_kernel liftLocal_commute_compl
 assert_pure_kernel SupportedOn.commute_compl
 assert_pure_kernel localOperatorHom
-#check splitOperator_liftLocal
-#check liftLocal_mul
 assert_pure_kernel splitOperator_injective
 assert_pure_kernel splitOperator_one
 assert_pure_kernel splitOperator_mul

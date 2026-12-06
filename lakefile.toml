@@ -33,3 +33,4 @@ leanOptions = { autoImplicit = true, relaxedAutoImplicit = true, weak.linter.mat
 
 [[lean_lib]]
 name = "PhysProof"
+globs = ["PhysProof", "PhysProof.+"]

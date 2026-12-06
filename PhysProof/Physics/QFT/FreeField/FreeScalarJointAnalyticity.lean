@@ -1,21 +1,3 @@
-/-
-Copyright (c) 2026 PhysProof Contributors.
-Released under CC0 1.0 Universal (Public Domain Dedication) as described in LICENSE.
--/
-
-/- @dashboard
-id: free_scalar_joint_analyticity
-label: Free-Scalar Joint Analyticity & Local Reeh–Schlieder
-phase: 6
-difficulty: hard
-blocks:
-blockedBy: free_scalar_separated_covariance_nonzero, free_scalar_vacuum_cyclicity
-desc: General 4-variable polydisc Cauchy integral & 4D Goursat analyticity on ℂ⁴, real-centered locality power-series & edge-of-the-wedge rigidity, and the full local Reeh–Schlieder theorem (cyclicity + separating property + operator-level entanglement rigidity) for massive free-scalar QFT.
-relevance: Upgrades pointwise complex Fréchet differentiability on the continuation domain to joint 4-variable AnalyticOnNhd, explicit multi-index Cauchy estimates, connected edge-of-the-wedge identity, and full local Reeh–Schlieder cyclicity and separating theorems.
-diffRationale: Combines iterated torus Cauchy integrals, canonical monomial multilinear series, 1D Morera real-axis gluing, right-to-left translation chains, and local-translate one-particle density.
-ref: Streater–Wightman (PCT, Spin and Statistics, and All That, Ch. 2–4); Reed–Simon II
--/
-
 import PhysProof.Physics.QFT.FreeField.FreeScalarSeparatedCovarianceNonzero
 import PhysProof.Physics.QFT.FreeField.FreeScalarVacuumCyclicity
 import PhysProof.Physics.QFT.FreeField.FreeScalarLocalRealKleinGordon
@@ -25,41 +7,7 @@ import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Joint 4-Variable Analyticity, Polydisc Power Series & Local Reeh–Schlieder for Free-Scalar QFT
-
-This module proves four pure-kernel pillars for the massive free scalar quantum field theory on
-four-dimensional Minkowski spacetime:
-
-* **Pillar A (4-Variable Polydisc Cauchy Integral Formula & 4D Goursat Analyticity on `ℂ⁴`):**
-  Iterated normalized-torus Cauchy integral representation in arbitrary finite dimension `d`,
-  exact multi-index Cauchy coefficient estimates `‖polydiscCoeff f z₀ r α‖ ≤ M / r ^ (∑ i, α i)`,
-  convergent 4-index power series on the full open polydisc `ball 0 r`, full Mathlib
-  `FormalMultilinearSeries` (`polydiscSeries`) with `HasFPowerSeriesOnBall` of radius
-  `ENNReal.ofReal r`, and the 4D polydisc Goursat theorem
-  `IsOpen U → DifferentiableOn ℂ f U → AnalyticOnNhd ℂ f U`.
-* **Pillar B (Joint 4-Variable Analyticity & Connected Edge-of-the-Wedge Rigidity):**
-  `AnalyticOnNhd ℂ` for `correlation`, `observableCorrelation`, `lower`, and the global
-  `continuation` on `continuationDomain O V`; real-centered locality polydisc power-series and
-  uniform multi-index Cauchy certificates on every `Patch O V`; connectedness of
-  `continuationDomain O V`; global edge-of-the-wedge identity from any nonempty open real locality
-  window to all of `continuationDomain O V` and all real spacetime translations in both operator
-  orderings; and vacuum variance rigidity.
-* **Pillar C (Full Local Reeh–Schlieder Theorem — Cyclicity, Separating Property & Rigidity):**
-  Future-tube propagation of vanishing translation matrix elements from any open real ball,
-  right-to-left translation-chain induction, one-particle local-translate density via
-  `TubeDensity.eq_zero_of_local` and compact cutoffs, the full local Reeh–Schlieder vacuum
-  cyclicity theorem `local_reeh_schlieder` for every nonempty open region `O ⊆ ℝ⁴`, the vacuum
-  separating property for regions with open causal complement (in particular every bounded region),
-  and operator-level vacuum entanglement rigidity.
-* **Pillar D (Non-Degenerate & Negative Controls):**
-  Nonconstant joint-analytic separated-box control with exponential imaginary-time decay and
-  explicit nonzero higher polydisc Taylor coefficient, concrete unit-box Reeh–Schlieder and
-  separating control, and negative controls for `z ↦ star (z 0)`, empty-region cyclicity, and the
-  unbounded hyperbola boundary obstruction.
--/
-
-set_option autoImplicit false
+/-! This module proves four pure-kernel pillars for the massive free scalar quantum field theory on four-dimensional Minkowski spacetime. -/
 
 noncomputable section
 open Set Filter Metric MeasureTheory Complex
@@ -74,9 +22,6 @@ open FreeScalarLocalityBoundaryMatching FreeScalarLocalityAmbientExtension
 open FreeScalarLocalityDomainExtension FreeScalarSeparatedCovarianceNonzero
 open FreeScalarNormControlledApproximation FreeScalarSubregionClustering
 
-/-! ## Pillar A — General Polydisc Cauchy Integral Formula & Goursat/Osgood Analyticity on `ℂ⁴` -/
-
-/-- Normalized Haar probability measure on the `d`-dimensional unit torus `UnitAddTorus (Fin d)`. -/
 abbrev torusMeasure (d : ℕ) : Measure (UnitAddTorus (Fin d)) :=
   Measure.pi (fun _ : Fin d => AddCircle.haarAddCircle)
 
@@ -88,15 +33,12 @@ local instance : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
 local instance : Measure.IsAddHaarMeasure (volume : Measure UnitAddCircle) :=
   inferInstanceAs (Measure.IsAddHaarMeasure AddCircle.haarAddCircle)
 
-/-- One-dimensional normalized Cauchy kernel on the unit circle for radius `r` and offset `h`. -/
 def cauchyKernel1D (r : ℝ) (h : ℂ) (t : UnitAddCircle) : ℂ :=
   ((r : ℂ) * fourier (1 : ℤ) t) * ((r : ℂ) * fourier (1 : ℤ) t - h)⁻¹
 
-/-- `d`-dimensional product Cauchy kernel on the unit torus `UnitAddTorus (Fin d)`. -/
 def cauchyKernel {d : ℕ} (r : ℝ) (h : Fin d → ℂ) (θ : UnitAddTorus (Fin d)) : ℂ :=
   ∏ i : Fin d, cauchyKernel1D r (h i) (θ i)
 
-/-- Distinguished boundary torus of the polydisc of center `z₀` and radius `r`. -/
 def torusPoint {d : ℕ} (z₀ : Fin d → ℂ) (r : ℝ) (θ : UnitAddTorus (Fin d)) : Fin d → ℂ :=
   fun i => z₀ i + (r : ℂ) * fourier (1 : ℤ) (θ i)
 
@@ -216,7 +158,6 @@ theorem hasSum_cauchyKernel1D {r : ℝ} (hr : 0 < r) {h : ℂ} (hh : ‖h‖ < r
   refine hs.congr_fun fun k => ?_
   simp only [q, mul_pow, inv_pow, ← fourier_neg_nat_eq_pow]
 
-/-- One-dimensional torus Cauchy integral formula from Mathlib's circle Cauchy integral. -/
 theorem torusCauchy1D {g : ℂ → ℂ} {c : ℂ} {r : ℝ}
     (hg : DiffContOnCl ℂ g (ball c r)) {h : ℂ} (hh : ‖h‖ < r) :
     (∫ t : UnitAddCircle, cauchyKernel1D r h t * g (c + (r : ℂ) * fourier (1 : ℤ) t)) =
@@ -293,7 +234,6 @@ theorem continuous_cons_torus {d : ℕ} :
   · exact continuous_fst
   · exact (continuous_apply k).comp continuous_snd
 
-/-- `d`-dimensional polydisc Cauchy integral formula on `UnitAddTorus (Fin d)` by induction on `d`. -/
 theorem polydisc_cauchy_integral :
     ∀ {d : ℕ} {f : (Fin d → ℂ) → ℂ} {z₀ : Fin d → ℂ} {r : ℝ},
       0 < r → (∀ z ∈ closedBall z₀ r, DifferentiableAt ℂ f z) →
@@ -484,14 +424,12 @@ theorem hasSum_cauchyKernel :
       Fin.cons_zero, Fin.cons_succ, Function.comp_apply, pow_add, mul_inv]
     ring
 
-/-- Multi-index polydisc Taylor coefficient of `f : ℂ⁴ → ℂ` at center `z₀` and radius `r`. -/
 def polydiscCoeff (f : ComplexSpacetime → ℂ) (z₀ : ComplexSpacetime) (r : ℝ)
     (α : Fin 4 → ℕ) : ℂ :=
   ((r : ℂ) ^ (∑ i : Fin 4, α i))⁻¹ *
     ∫ θ : UnitAddTorus (Fin 4),
       (∏ i : Fin 4, fourier (-(α i : ℤ)) (θ i)) * f (torusPoint z₀ r θ) ∂(torusMeasure 4)
 
-/-- Exact multi-index Cauchy estimate on the polydisc of radius `r`. -/
 theorem norm_polydiscCoeff_le {f : ComplexSpacetime → ℂ} {z₀ : ComplexSpacetime} {r M : ℝ}
     (hr : 0 < r) (hb : ∀ ζ ∈ closedBall z₀ r, ‖f ζ‖ ≤ M) (α : Fin 4 → ℕ) :
     ‖polydiscCoeff f z₀ r α‖ ≤ M / r ^ (∑ i : Fin 4, α i) := by
@@ -513,7 +451,6 @@ theorem norm_polydiscCoeff_le {f : ComplexSpacetime → ℂ} {z₀ : ComplexSpac
   rw [div_eq_inv_mul]
   exact mul_le_mul_of_nonneg_left hint (by positivity)
 
-/-- Convergent 4-index power series expansion on the full open polydisc `ball 0 r`. -/
 theorem hasSum_polydisc_series {f : ComplexSpacetime → ℂ} {z₀ : ComplexSpacetime} {r : ℝ}
     (hr : 0 < r) (hf : ∀ z ∈ closedBall z₀ r, DifferentiableAt ℂ f z)
     {h : ComplexSpacetime} (hh : h ∈ ball (0 : ComplexSpacetime) r) :
@@ -565,15 +502,12 @@ theorem hasSum_polydisc_series {f : ComplexSpacetime → ℂ} {z₀ : ComplexSpa
     rw [mul_comm M]
     exact mul_le_mul_of_nonneg_left (hbound _ (torusPoint_mem_closedBall z₀ hr.le θ)) (by positivity)
 
-/-- Canonical `n`-tuple of coordinate indices realizing the multi-index `α : Fin 4 → ℕ`
-when `∑ i, α i = n`. -/
 def canonTuple (α : Fin 4 → ℕ) {n : ℕ} (j : Fin n) : Fin 4 :=
   if j.1 < α 0 then 0
   else if j.1 < α 0 + α 1 then 1
   else if j.1 < α 0 + α 1 + α 2 then 2
   else 3
 
-/-- Continuous `n`-linear coordinate monomial associated to a multi-index `α : Fin 4 → ℕ`. -/
 def monomialMap (n : ℕ) (α : Fin 4 → ℕ) :
     ContinuousMultilinearMap ℂ (fun _ : Fin n => ComplexSpacetime) ℂ :=
   (ContinuousMultilinearMap.mkPiAlgebra ℂ (Fin n) ℂ).compContinuousLinearMap
@@ -685,7 +619,6 @@ theorem monomialMap_apply_const {n : ℕ} {α : Fin 4 → ℕ} (hα : ∑ i : Fi
           Finset.prod_const _
     _ = (h i) ^ (α i) := by rw [card_filter_canonTuple hα i]
 
-/-- Finite set of all 4-index exponents of total degree `n`. -/
 def multiIndexFinset (n : ℕ) : Finset (Fin 4 → ℕ) :=
   (Fintype.piFinset (fun _ : Fin 4 => Finset.range (n + 1))).filter
     (fun α => ∑ i : Fin 4, α i = n)
@@ -706,8 +639,6 @@ theorem card_multiIndexFinset_le (n : ℕ) : (multiIndexFinset n).card ≤ (n + 
           Finset.card_filter_le _ _
     _ = (n + 1) ^ 4 := by simp
 
-/-- Formal multilinear Taylor series of `f : ℂ⁴ → ℂ` at `z₀` constructed from its polydisc
-Cauchy coefficients at radius `r`. -/
 def polydiscSeries (f : ComplexSpacetime → ℂ) (z₀ : ComplexSpacetime) (r : ℝ) :
     FormalMultilinearSeries ℂ ComplexSpacetime ℂ :=
   fun n => ∑ α ∈ multiIndexFinset n, polydiscCoeff f z₀ r α • monomialMap n α
@@ -800,7 +731,6 @@ theorem polydiscSeries_radius_ge {f : ComplexSpacetime → ℂ} {z₀ : ComplexS
       _ ≤ M * (1 / ((c / 4) ^ 4 * q)) := mul_le_mul_of_nonneg_left hpoly_le hM
       _ = K := by dsimp [K]; ring
 
-/-- Full Mathlib `HasFPowerSeriesOnBall` on the open polydisc of radius `r`. -/
 theorem hasFPowerSeriesOnBall_of_polydisc {f : ComplexSpacetime → ℂ} {z₀ : ComplexSpacetime}
     {r : ℝ} (hr : 0 < r) (hf : ∀ z ∈ closedBall z₀ r, DifferentiableAt ℂ f z) :
     HasFPowerSeriesOnBall f (polydiscSeries f z₀ r) z₀ (ENNReal.ofReal r) := by
@@ -819,7 +749,6 @@ theorem hasFPowerSeriesOnBall_of_polydisc {f : ComplexSpacetime → ℂ} {z₀ :
     rwa [mem_ball_zero_iff]
   have hs := hasSum_polydisc_series hr hf hh'
   simp_rw [polydiscSeries_apply_const]
-  -- Group the 4-index sum by total degree `n = ∑ i, α i`.
   rw [HasSum, SummationFilter.unconditional_filter] at hs ⊢
   have hdisj : Pairwise (fun n₁ n₂ : ℕ => Disjoint (multiIndexFinset n₁) (multiIndexFinset n₂)) := by
     intro n₁ n₂ hne
@@ -840,8 +769,6 @@ theorem hasFPowerSeriesOnBall_of_polydisc {f : ComplexSpacetime → ℂ} {z₀ :
   exact Finset.mem_biUnion.mpr ⟨∑ i : Fin 4, α i,
     hs (Finset.mem_image_of_mem _ hα), mem_multiIndexFinset.mpr rfl⟩
 
-/-- **4D Polydisc Goursat Analyticity Theorem:** Every jointly complex-differentiable function
-on an open subset of `ℂ⁴` is jointly analytic (`AnalyticOnNhd ℂ`). -/
 theorem analyticOnNhd_of_differentiableOn {U : Set ComplexSpacetime} {f : ComplexSpacetime → ℂ}
     (hU : IsOpen U) (hf : DifferentiableOn ℂ f U) : AnalyticOnNhd ℂ f U := by
   intro z₀ hz₀
@@ -855,8 +782,6 @@ theorem analyticOnNhd_of_differentiableOn {U : Set ComplexSpacetime} {f : Comple
   exact (hasFPowerSeriesOnBall_of_polydisc hr hdiff).analyticAt
 
 end PolydiscCauchy
-
-/-! ## Pillar B — Joint 4-Variable Analyticity, Polydisc Power Series & Connected Edge-of-the-Wedge Rigidity -/
 
 section JointAnalyticityQFT
 
@@ -875,16 +800,12 @@ theorem analyticOnNhd_lower (A B : globalAlgebra m hm) :
   analyticOnNhd_of_differentiableOn isOpen_pastTube
     (fun _ hz => (hasFDerivAt_lower m hm A B hz).differentiableAt.differentiableWithinAt)
 
-/-- **Headline 1:** Joint 4-variable complex analyticity of the free-scalar continuation on the
-entire geometry-only continuation domain `continuationDomain O V`. -/
 theorem analyticOnNhd_continuation {O V : Set MinkowskiSpace}
     (A : regionAlgebra m hm O) (B : regionAlgebra m hm V) :
     AnalyticOnNhd ℂ (continuation m hm A B) (continuationDomain O V) :=
   analyticOnNhd_of_differentiableOn (isOpen_continuationDomain O V)
     (differentiableOn_continuation m hm A B)
 
-/-- **Headline 2:** Real-centered locality polydisc power-series representation and uniform
-multi-index Cauchy coefficient certificate on every geometric patch `p : Patch O V`. -/
 theorem continuation_polydisc_certificate {O V : Set MinkowskiSpace} (p : Patch O V)
     (A : regionAlgebra m hm O) (B : regionAlgebra m hm V) :
     let r : ℝ := patchRadius p / 2
@@ -1004,10 +925,6 @@ theorem closedPastTube_subset_closure : closedPastTube ⊆ closure pastTube := b
   have : -(-z) ∈ closure pastTube := closure_mono himg hmem
   simpa using this
 
-/-- **Headline 3 (Global Edge-of-the-Wedge Identity):** For bounded regions `O, V`, agreement of
-two real connected covariances on any nonempty open subset `W ⊆ interior (localityDomain O V)`
-forces equality of their continuations on the entire connected domain `continuationDomain O V`,
-and hence equality of real covariances at every `x : MinkowskiSpace` in both operator orderings. -/
 theorem continuation_eqOn_of_real_open {O V W : Set MinkowskiSpace}
     (hO : Bornology.IsBounded O) (hV : Bornology.IsBounded V)
     (A₁ A₂ : regionAlgebra m hm O) (B₁ B₂ : regionAlgebra m hm V)
@@ -1090,9 +1007,6 @@ theorem continuation_eqOn_of_real_open {O V W : Set MinkowskiSpace}
     simpa only [FreeScalarTubeBoundaryGluing.lower_real] using h
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Variance-rigidity corollary: vanishing connected covariance of `star C` and `C` on any
-nonempty open real locality window forces `C Ω` to have zero centered (orthogonal-to-vacuum)
-component. -/
 theorem centered_eq_zero_of_vanishing_covariance_on_open {O W : Set MinkowskiSpace}
     (hO : Bornology.IsBounded O) (C : regionAlgebra m hm O)
     (hW : IsOpen W) (hWne : W.Nonempty) (hWsub : W ⊆ interior (localityDomain O O))
@@ -1116,8 +1030,6 @@ theorem centered_eq_zero_of_vanishing_covariance_on_open {O W : Set MinkowskiSpa
   exact inner_self_eq_zero.mp h0
 
 end JointAnalyticityQFT
-
-/-! ## Pillar C — Full Local Reeh–Schlieder Theorem (Vacuum Cyclicity + Separating Property) -/
 
 section LocalReehSchlieder
 
@@ -1146,9 +1058,6 @@ theorem isPreconnected_collarDomain {r : ℝ} (hr : 0 < r) :
   rwa [heq] at h2
 
 set_option backward.isDefEq.respectTransparency false in
-/-- **Future-tube boundary propagation from any open real ball:** If `⟨u, T(x) w⟩ = 0` for all
-real spacetime translations `x ∈ ball c ρ` (`0 < ρ`), then `⟨u, T(x) w⟩ = 0` for EVERY
-`x : MinkowskiSpace`. -/
 theorem futureTube_zero_of_real_ball (u w : ScalarFockSpace m hm)
     (c : MinkowskiSpace) {ρ : ℝ} (hρ : 0 < ρ)
     (hball : ∀ x ∈ ball c ρ, inner ℂ u (translation m hm x w) = 0) :
@@ -1165,7 +1074,6 @@ theorem futureTube_zero_of_real_ball (u w : ScalarFockSpace m hm)
     dsimp only [F, k, Ω]
     rw [correlation_real]
     ring
-  -- Vanishing on the open subset `U = {z ∈ futureTube | realPart z ∈ ball c (ρ / 2)}`.
   let realPart4 : ComplexSpacetime → MinkowskiSpace := fun z i => (z i).re
   have hcont_re : Continuous realPart4 :=
     continuous_pi fun i => Complex.continuous_re.comp (continuous_apply i)
@@ -1251,8 +1159,6 @@ theorem futureTube_zero_of_real_ball (u w : ScalarFockSpace m hm)
   rw [← hF_real x]
   exact hF_closed (ofRealSpace_mem x)
 
-/-- Difference-form translation chain applied to the Fock vacuum:
-`[(y₁, A₁), …, (y_k, A_k)] ↦ T(y₁) A₁ T(y₂) A₂ ⋯ T(y_k) A_k Ω`. -/
 def translatedChain :
     List (MinkowskiSpace × Op m hm) → ScalarFockSpace m hm
   | [] => vacuum (OneParticleSpace m hm)
@@ -1281,9 +1187,6 @@ theorem conjugation_translation_apply (x : MinkowskiSpace) (A : Op m hm)
     poincare_translation, poincare_translation]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- **Right-to-left Reeh–Schlieder chain induction:** If `v` is orthogonal to `(regionAlgebra O) Ω`
-and `U` fits inside `O` under all small translations `x ∈ ball 0 δ`, then `v` is orthogonal to
-every arbitrarily translated product chain `T(y₁) A₁ ⋯ T(y_k) A_k Ω` with `A_j ∈ regionAlgebra U`. -/
 theorem reeh_schlieder_chain {U : Set MinkowskiSpace}
     (ls : List (MinkowskiSpace × regionAlgebra m hm U)) :
     ∀ (O : Set MinkowskiSpace) (δ : ℝ), 0 < δ →
@@ -1361,13 +1264,11 @@ theorem reeh_schlieder_chain {U : Set MinkowskiSpace}
       rw [← hprod_apply]
       exact hv ⟨Ax * Bx, mul_mem hAx_mem hBx_mem⟩
 
-/-- Product of arbitrarily translated local operators from `regionAlgebra m hm U`. -/
 def chainOp {U : Set MinkowskiSpace} :
     List (MinkowskiSpace × regionAlgebra m hm U) → Op m hm
   | [] => 1
   | (x, A) :: rest => conjugation m hm (translationElement x) (A : Op m hm) * chainOp rest
 
-/-- Reindex a list of absolute translations into difference-form translations. -/
 def diffList {U : Set MinkowskiSpace} (prev : MinkowskiSpace) :
     List (MinkowskiSpace × regionAlgebra m hm U) → List (MinkowskiSpace × regionAlgebra m hm U)
   | [] => []
@@ -1414,15 +1315,11 @@ theorem chainOp_vacuum_eq_translatedChain {U : Set MinkowskiSpace}
   rw [neg_zero, h0, ContinuousLinearMap.id_apply] at h
   exact h
 
-/-- All spacetime translates of real-test one-particle vectors localized in `U`. -/
 def translatedLocalizedOneParticle (U : Set MinkowskiSpace) : Set (OneParticleSpace m hm) :=
   ⋃ x : MinkowskiSpace,
     FreeScalarLocalAlgebras.localizedOneParticle m hm
       (WithLp.ofLp ⁻¹' poincareActOnRegion (translationElement x) U)
 
-/-- **One-particle local-translate density:** For every nonempty open ball `ball x₀ ε`, the
-complex linear span of all spacetime translates of localized one-particle vectors is dense in
-`OneParticleSpace m hm`. -/
 theorem dense_span_translatedLocalizedOneParticle (x₀ : MinkowskiSpace) {ε : ℝ} (hε : 0 < ε) :
     Dense ((Submodule.span ℂ (translatedLocalizedOneParticle m hm (ball x₀ ε))) :
       Set (OneParticleSpace m hm)) := by
@@ -1504,8 +1401,6 @@ theorem dense_span_translatedLocalizedOneParticle (x₀ : MinkowskiSpace) {ε : 
   exact hv_global
 
 set_option backward.isDefEq.respectTransparency false in
-/-- **Headline 4 (Local Reeh–Schlieder Theorem):** For every nonempty open region
-`O ⊆ MinkowskiSpace`, the Fock vacuum is cyclic for the local algebra `regionAlgebra m hm O`. -/
 theorem local_reeh_schlieder
     {O : Set MinkowskiSpace} (hO : IsOpen O) (hOne : O.Nonempty) :
     DenseRange (VacuumAlgebraCyclicity.evaluation (regionAlgebra m hm O)
@@ -1545,12 +1440,10 @@ theorem local_reeh_schlieder
     intro ls
     rw [chainOp_vacuum_eq_translatedChain m hm ls]
     exact reeh_schlieder_chain m hm (diffList m hm 0 ls) O (ε / 2) (half_pos hε) hshift u huO
-  -- Submodule spanned by all translated local-operator chains applied to `Ω`.
   let M : Submodule ℂ (ScalarFockSpace m hm) :=
     Submodule.span ℂ (Set.range (fun ls : List (MinkowskiSpace × regionAlgebra m hm U) =>
       chainOp m hm ls Ω))
   let Mcl : Submodule ℂ (ScalarFockSpace m hm) := M.topologicalClosure
-  -- The closed star-subalgebra of operators preserving `Mcl` together with their adjoints.
   let Scl : StarSubalgebra ℂ (Op m hm) :=
     { carrier := {T : Op m hm | (∀ v ∈ Mcl, T v ∈ Mcl) ∧ (∀ v ∈ Mcl, star T v ∈ Mcl)}
       mul_mem' := fun {T₁ T₂} h₁ h₂ =>
@@ -1634,8 +1527,6 @@ theorem local_reeh_schlieder
     exact hu_Mcl _ ((halg_le B.property).1 Ω hΩ_Mcl)
   exact inner_self_eq_zero.mp (congrFun heq_zero u)
 
-/-- **Vacuum Separating Property (general open causal complement):** If `causalComplement O`
-contains a nonempty open set `V`, then the vacuum vector is separating for `regionAlgebra m hm O`. -/
 theorem vacuum_separating_of_open_causalComplement {O V : Set MinkowskiSpace}
     (hV : IsOpen V) (hVne : V.Nonempty) (hVO : V ⊆ causalComplement O)
     (A : regionAlgebra m hm O)
@@ -1657,8 +1548,6 @@ theorem vacuum_separating_of_open_causalComplement {O V : Set MinkowskiSpace}
   change (B : Op m hm) ((A : Op m hm) (vacuum (OneParticleSpace m hm))) = 0
   rw [hA, map_zero]
 
-/-- **Vacuum Separating Property (bounded regions):** For every bounded region `O`, the Fock
-vacuum is separating for `regionAlgebra m hm O`. -/
 theorem vacuum_separating_of_bounded {O : Set MinkowskiSpace}
     (hO : Bornology.IsBounded O) (A : regionAlgebra m hm O)
     (hA : (A : Op m hm) (vacuum (OneParticleSpace m hm)) = 0) :
@@ -1706,10 +1595,6 @@ theorem vacuum_separating_of_bounded {O : Set MinkowskiSpace}
     ⟨c, mem_ball_self hR⟩ hsub A hA
 
 set_option backward.isDefEq.respectTransparency false in
-/-- **Operator-Level Vacuum Entanglement Rigidity:** If a bounded-region local observable `C` has
-vanishing connected covariance with `star C` on any nonempty open real locality window
-`W ⊆ interior (localityDomain O O)`, then `C` is identically a scalar multiple of the identity
-operator on the entire Fock space. -/
 theorem eq_scalar_of_vanishing_covariance_on_open {O W : Set MinkowskiSpace}
     (hO : Bornology.IsBounded O) (C : regionAlgebra m hm O)
     (hW : IsOpen W) (hWne : W.Nonempty) (hWsub : W ⊆ interior (localityDomain O O))
@@ -1734,15 +1619,12 @@ theorem eq_scalar_of_vanishing_covariance_on_open {O W : Set MinkowskiSpace}
 
 end LocalReehSchlieder
 
-/-! ## Pillar D — Non-Degenerate & Negative Controls -/
-
 section Controls
 
 variable (m : ℝ) (hm : 0 < m)
 
 open FreeScalarCompactLocalMode FreeScalarLocalityBoundaryMatching
 
-/-- Explicit real-centered geometric patch at `0` for `box` and `separatedBox`. -/
 def separatedBoxPatch : Patch box separatedBox where
   center := 0
   gap := 20
@@ -1771,12 +1653,6 @@ def separatedBoxPatch : Patch box separatedBox where
     have hab := norm_sub_le b a
     linarith
 
-/-- **Non-degenerate separated-box joint analyticity control:** Produces concrete bounded local
-observables `C ∈ regionAlgebra box` and `D ∈ regionAlgebra separatedBox` whose joint continuation
-`F = continuation (star C) D` is jointly analytic on `continuationDomain box separatedBox`, has a
-convergent polydisc power series at `0`, is nonzero at `0`, decays exponentially along positive
-imaginary time, is nonconstant on `continuationDomain box separatedBox`, and has a nonzero
-higher-order multi-index Taylor coefficient `α ≠ 0`. -/
 theorem separated_boxes_nonconstant_joint_control :
     ∃ (C : regionAlgebra m hm box) (D : regionAlgebra m hm separatedBox),
       let F := continuation m hm (star C) D
@@ -1842,7 +1718,6 @@ theorem separated_boxes_nonconstant_joint_control :
     let M : ℝ := ‖(star C : Op m hm)‖ * ‖(D : Op m hm)‖ + 1
     have hM_pos : 0 < M := by positivity
     have h2pm : 0 < 2 * Real.pi * m := by positivity
-    -- Choose `τ > 0` large enough that `exp (-(2πm) τ) * M < ‖F 0‖`.
     let τ : ℝ := max 1 ((Real.log (M / ‖F 0‖) + 1) / (2 * Real.pi * m))
     have hτ_pos : 0 < τ := lt_of_lt_of_le one_pos (le_max_left _ _)
     obtain ⟨hmem_τ, hbound_τ⟩ := hdecay τ hτ_pos
@@ -1894,7 +1769,6 @@ theorem separated_boxes_nonconstant_joint_control :
   exact ⟨C, D, hr, analyticOnNhd_continuation m hm (star C) D, hfps, hF0, hdecay,
     hnonconst, hcoeff_ne⟩
 
-/-- Concrete `box` Reeh–Schlieder cyclicity and separating control. -/
 theorem box_reeh_schlieder_and_separating_control :
     DenseRange (VacuumAlgebraCyclicity.evaluation (regionAlgebra m hm box)
       (vacuum (OneParticleSpace m hm))) ∧
@@ -1903,14 +1777,11 @@ theorem box_reeh_schlieder_and_separating_control :
   ⟨local_reeh_schlieder m hm box_open ⟨0, fun i => by norm_num⟩,
    vacuum_separating_of_bounded m hm box_bounded⟩
 
-/-- Negative control: complex conjugation in coordinate 0 is not complex-differentiable at any
-point of `ℂ⁴`. -/
 theorem conj_coord0_not_differentiableAt (z₀ : ComplexSpacetime) :
     ¬ DifferentiableAt ℂ (fun z : ComplexSpacetime => starRingEnd ℂ (z 0)) z₀ := by
   intro hd
   obtain ⟨L, hL⟩ := hd
   let e₀ : ComplexSpacetime := Pi.single 0 1
-  -- Real line `t ↦ z₀ + (t : ℂ) • e₀` forces `L e₀ = 1`.
   have hreal_line : HasDerivAt (fun t : ℝ => z₀ + (t : ℂ) • e₀) e₀ 0 := by
     have h1 : HasDerivAt (fun t : ℝ => (t : ℂ)) (1 : ℂ) 0 := Complex.ofRealCLM.hasDerivAt
     simpa only [one_smul] using (h1.smul_const e₀).const_add z₀
@@ -1929,7 +1800,6 @@ theorem conj_coord0_not_differentiableAt (z₀ : ComplexSpacetime) :
     rw [heq]
     exact Complex.ofRealCLM.hasDerivAt.const_add (starRingEnd ℂ (z₀ 0))
   have hLe0 : L e₀ = 1 := hcomp_real.unique hcalc_real
-  -- Imaginary line `t ↦ z₀ + ((t : ℂ) * I) • e₀` forces `L (I • e₀) = -I`.
   have himag_line : HasDerivAt (fun t : ℝ => z₀ + ((t : ℂ) * I) • e₀) (I • e₀) 0 := by
     have h1 : HasDerivAt (fun t : ℝ => (t : ℂ) * I) I 0 := by
       simpa using Complex.ofRealCLM.hasDerivAt.mul_const I
@@ -1955,20 +1825,16 @@ theorem conj_coord0_not_differentiableAt (z₀ : ComplexSpacetime) :
   have : (I : ℂ).im = (-I : ℂ).im := congrArg Complex.im hLIe0
   norm_num at this
 
-/-- Negative control: complex conjugation in coordinate 0 is not jointly analytic at any point. -/
 theorem conj_coord0_not_analyticAt (z₀ : ComplexSpacetime) :
     ¬ AnalyticAt ℂ (fun z : ComplexSpacetime => starRingEnd ℂ (z 0)) z₀ := fun ha =>
   conj_coord0_not_differentiableAt z₀ ha.differentiableAt
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Negative control: the empty-region algebra `regionAlgebra m hm ∅` is not cyclic for the
-vacuum (it collapses to scalars). -/
 theorem empty_regionAlgebra_not_cyclic :
     ¬ DenseRange (VacuumAlgebraCyclicity.evaluation (regionAlgebra m hm ∅)
       (vacuum (OneParticleSpace m hm))) := by
   let Ω : ScalarFockSpace m hm := vacuum (OneParticleSpace m hm)
   have hΩn : ‖Ω‖ = 1 := vacuum_norm _
-  -- The closed star-subalgebra of scalar multiples of the identity.
   let ScalarAlg : StarSubalgebra ℂ (Op m hm) :=
     { carrier := {A : Op m hm | A = inner ℂ Ω (A Ω) • (1 : Op m hm)}
       mul_mem' := fun {A B} hA hB => by
@@ -2026,9 +1892,6 @@ theorem empty_regionAlgebra_not_cyclic :
     rw [inner_smul_right, horth, mul_zero]
   exact hv (inner_self_eq_zero.mp (congrFun he v))
 
-/-- Negative control: the origin `0 : ℂ⁴` does NOT lie in
-`continuationDomain {0} hyperbolaRegion`, showing boundedness is load-bearing for real locality
-patches. -/
 theorem zero_not_mem_continuationDomain_hyperbola :
     (0 : ComplexSpacetime) ∉
       continuationDomain ({0} : Set MinkowskiSpace) FreeScalarLocalityNeighborhood.hyperbolaRegion := by
@@ -2048,8 +1911,6 @@ theorem zero_not_mem_continuationDomain_hyperbola :
     exact FreeScalarLocalityNeighborhood.hyperbola_control.2.2.2.2.1 hint
 
 end Controls
-
-/-! ## Pure-Kernel & Axiom Verification Guards -/
 
 assert_pure_kernel torusMeasure
 assert_pure_kernel cauchyKernel1D
@@ -2126,26 +1987,5 @@ assert_pure_kernel conj_coord0_not_differentiableAt
 assert_pure_kernel conj_coord0_not_analyticAt
 assert_pure_kernel empty_regionAlgebra_not_cyclic
 assert_pure_kernel zero_not_mem_continuationDomain_hyperbola
-
-#print axioms polydisc_cauchy_integral
-#print axioms norm_polydiscCoeff_le
-#print axioms hasSum_polydisc_series
-#print axioms hasFPowerSeriesOnBall_of_polydisc
-#print axioms analyticOnNhd_of_differentiableOn
-#print axioms analyticOnNhd_continuation
-#print axioms continuation_polydisc_certificate
-#print axioms isConnected_continuationDomain
-#print axioms continuation_eqOn_of_real_open
-#print axioms centered_eq_zero_of_vanishing_covariance_on_open
-#print axioms futureTube_zero_of_real_ball
-#print axioms local_reeh_schlieder
-#print axioms vacuum_separating_of_open_causalComplement
-#print axioms vacuum_separating_of_bounded
-#print axioms eq_scalar_of_vanishing_covariance_on_open
-#print axioms separated_boxes_nonconstant_joint_control
-#print axioms box_reeh_schlieder_and_separating_control
-#print axioms conj_coord0_not_analyticAt
-#print axioms empty_regionAlgebra_not_cyclic
-#print axioms zero_not_mem_continuationDomain_hyperbola
 
 end PhysProof.FreeScalarJointAnalyticity

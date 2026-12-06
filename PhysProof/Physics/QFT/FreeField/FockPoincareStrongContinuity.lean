@@ -3,18 +3,7 @@ import PhysProof.Physics.QFT.FreeField.FockStrongContinuity
 import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
 import Mathlib.Topology.Algebra.Group.Matrix
 
-/-!
-# Strong continuity of the actual mass-shell Poincaré representation
-
-All parameter spaces carry their usual Euclidean, matrix-subtype and product
-topologies. The actual shell pullback is continuous on L² by measure-preserving
-composition; the actual positive Fourier phase is continuous by dominated
-convergence. The dense complex span of restrictions of real Schwartz tests
-then gives strong continuity on the completed Fock space.
-
-This concerns the public explicit operators, without asserting equality with
-the private historical ScalarField representation or generic CPT reconstruction.
--/
+/-! All parameter spaces carry their usual Euclidean, matrix-subtype and product topologies. -/
 
 noncomputable section
 open MeasureTheory
@@ -24,12 +13,10 @@ namespace PhysProof.FockAntiunitary
 
 open BoseFockSpace
 
-/-- The usual topology inherited from the real Lorentz matrix subtype. -/
 instance restrictedLorentzTopology : TopologicalSpace RestrictedLorentzGroup := by
   unfold RestrictedLorentzGroup
   infer_instance
 
-/-- The usual product of spacetime and the complex special-linear matrix topology. -/
 instance poincareCoverTopology : TopologicalSpace PoincareCover := by
   unfold PoincareCover
   infer_instance
@@ -37,16 +24,12 @@ instance poincareCoverTopology : TopologicalSpace PoincareCover := by
 local instance (m : ℝ) (hm : 0 < m) :
     CoeFun (OneParticleSpace m hm) (fun _ => PauliJordan.Momentum → ℂ) := Lp.instCoeFun
 
-/-- Local finiteness is earned from the existing finite-on-compacts bound and
-the usual locally compact momentum space; no finite total mass is assumed. -/
 theorem massShell_locallyFinite (m : ℝ) (hm : 0 < m) :
     IsLocallyFiniteMeasure (massShellMeasure m hm) := inferInstance
 
-/-- The actual Borel mass-shell measure is inner regular on finite-measure sets. -/
 theorem massShell_innerRegular (m : ℝ) (hm : 0 < m) :
     (massShellMeasure m hm).InnerRegularCompactLTTop := inferInstance
 
-/-- Joint continuity of the actual transpose Lorentz shell map. -/
 theorem continuous_lorentzShellMap (m : ℝ) (hm : 0 < m) :
     Continuous (fun z : RestrictedLorentzGroup × PauliJordan.Momentum =>
       lorentzShellMap m z.1 z.2) := by
@@ -63,7 +46,6 @@ theorem continuous_lorentzShellMap (m : ℝ) (hm : 0 < m) :
     | zero => exact (MassShellLorentz.energy_contDiff hm).continuous.comp continuous_snd
     | succ k => exact (EuclideanSpace.proj k).continuous.comp continuous_snd
 
-/-- The SL(2,ℂ) cover map is continuous in the actual matrix subtype topology. -/
 theorem continuous_sl2c_to_lorentz : Continuous sl2c_to_lorentz := by
   apply Continuous.subtype_mk
   change Continuous sl2cToLorentzMatrix
@@ -75,8 +57,6 @@ theorem continuous_sl2c_to_lorentz : Continuous sl2c_to_lorentz := by
     simp only [sl2cToLorentzMatrix, Matrix.of_apply, fromHermitian2] <;>
     fun_prop
 
-/-- Continuity of completed mass-shell L² Lorentz orbits, including vectors
-with no continuous representative. -/
 theorem continuous_lorentzPullback (m : ℝ) (hm : 0 < m)
     (u : OneParticleSpace m hm) :
     Continuous (fun Λ : RestrictedLorentzGroup => lorentzPullback m hm Λ u) := by
@@ -86,7 +66,6 @@ theorem continuous_lorentzPullback (m : ℝ) (hm : 0 < m)
     (u : Lp ℂ 2 (massShellMeasure m hm)))).compMeasurePreservingLp F.curry.continuous
     (lorentzShellMap_measurePreserving m hm) (by norm_num)
 
-/-- Arbitrary spacetime phase orbits are continuous, with the original +2π sign. -/
 theorem continuous_oneParticleTranslation (m : ℝ) (hm : 0 < m)
     (u : OneParticleSpace m hm) :
     Continuous (fun a : MinkowskiSpace => oneParticleTranslation m hm a u) := by
@@ -107,7 +86,6 @@ theorem continuous_oneParticleTranslation (m : ℝ) (hm : 0 < m)
   simpa only [UnboundedOperator.phaseSymbol, one_mul] using
     UnboundedOperator.phaseL2_coeFn (translationFrequency m hm a) (hq a) 1 u
 
-/-- The uniform isometry bound upgrades phase orbit continuity to joint continuity. -/
 theorem continuous_oneParticleTranslation_joint (m : ℝ) (hm : 0 < m) :
     Continuous (fun z : MinkowskiSpace × OneParticleSpace m hm =>
       oneParticleTranslation m hm z.1 z.2) :=
@@ -115,7 +93,6 @@ theorem continuous_oneParticleTranslation_joint (m : ℝ) (hm : 0 < m) :
     (fun a => (oneParticleTranslation m hm a).isometry.lipschitz)
     (continuous_oneParticleTranslation m hm)
 
-/-- Strong continuity of the actual T(a)L(A) one-particle family. -/
 theorem continuous_poincareOneParticle (m : ℝ) (hm : 0 < m)
     (u : OneParticleSpace m hm) :
     Continuous (fun g : PoincareCover => poincareOneParticle m hm g u) := by
@@ -132,8 +109,6 @@ theorem continuous_poincareOneParticle (m : ℝ) (hm : 0 < m)
   have hc := (continuous_oneParticleTranslation_joint m hm).comp hp
   exact hc
 
-/-- All completed Fock orbits are continuous. The extension uses the actual
-dense complex span of real-test restrictions and earned finite-particle covariance. -/
 theorem continuous_poincare (m : ℝ) (hm : 0 < m) (x : ScalarFockSpace m hm) :
     Continuous (fun g : PoincareCover => poincare m hm g x) := by
   apply FockStrongContinuity.continuous_orbit_of_indexed_covariance
@@ -147,7 +122,6 @@ theorem continuous_poincare (m : ℝ) (hm : 0 < m) (x : ScalarFockSpace m hm) :
   · intro f
     exact continuous_poincareOneParticle m hm _
 
-/-- The same completion argument covers the whole restricted Lorentz group. -/
 theorem continuous_lorentzFock (m : ℝ) (hm : 0 < m) (x : ScalarFockSpace m hm) :
     Continuous (fun Λ : RestrictedLorentzGroup =>
       secondQuantization _ (lorentzPullback m hm Λ) x) := by
@@ -162,7 +136,6 @@ theorem continuous_lorentzFock (m : ℝ) (hm : 0 < m) (x : ScalarFockSpace m hm)
   · intro f
     exact continuous_lorentzPullback m hm _
 
-/-- Zero translation really is the identity on the completed one-particle space. -/
 @[simp] theorem oneParticleTranslation_zero (m : ℝ) (hm : 0 < m) :
     oneParticleTranslation m hm 0 = LinearIsometry.id := by
   have he : (oneParticleTranslation m hm 0).toContinuousLinearMap =
@@ -176,7 +149,6 @@ theorem continuous_lorentzFock (m : ℝ) (hm : 0 < m) (x : ScalarFockSpace m hm)
   ext u
   exact DFunLike.congr_fun he u
 
-/-- The pure Lorentz specialization of the actual product family. -/
 theorem poincare_pureLorentz (m : ℝ) (hm : 0 < m) (A : SL2C) :
     poincare m hm (0, A) =
       secondQuantization _ (lorentzPullback m hm (sl2c_to_lorentz A)) := by
@@ -184,15 +156,12 @@ theorem poincare_pureLorentz (m : ℝ) (hm : 0 < m) (A : SL2C) :
   rw [oneParticleTranslation_zero]
   rfl
 
-/-- The actual normalized nonzero vacuum has a continuous constant orbit. -/
 theorem continuous_vacuum_control (m : ℝ) (hm : 0 < m) :
     Continuous (fun g : PoincareCover => poincare m hm g (vacuum (OneParticleSpace m hm))) ∧
       ‖vacuum (OneParticleSpace m hm)‖ = 1 ∧
       ∀ g, poincare m hm g (vacuum (OneParticleSpace m hm)) = vacuum (OneParticleSpace m hm) :=
   ⟨continuous_poincare m hm _, vacuum_norm _, fun _ => secondQuantization_vacuum _ _⟩
 
-/-- A compact bump supplies a nonzero one-particle vector with a continuous
-Poincaré orbit genuinely moved by the explicit diagonal spin-matrix boost. -/
 theorem continuous_moved_vector_control :
     ∃ h : SchwartzMap PauliJordan.Momentum ℂ,
       HasCompactSupport (h : PauliJordan.Momentum → ℂ) ∧ h 0 = 1 ∧
@@ -227,10 +196,5 @@ assert_pure_kernel oneParticleTranslation_zero
 assert_pure_kernel poincare_pureLorentz
 assert_pure_kernel continuous_vacuum_control
 assert_pure_kernel continuous_moved_vector_control
-
-#check @continuous_poincare
-#print axioms continuous_lorentzPullback
-#print axioms continuous_poincare
-#print axioms continuous_moved_vector_control
 
 end PhysProof.FockAntiunitary

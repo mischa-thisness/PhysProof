@@ -1,26 +1,10 @@
-/-
-Copyright (c) 2026 PhysProof Contributors.
-Released under CC0 1.0 Universal as described in the file LICENSE.
--/
-
 import PhysProof.Analysis.UnboundedOperator.BorelPVM
 import PhysProof.Analysis.UnboundedOperator.DiagonalPVMOnHilbertBasis
 import PhysProof.Analysis.UnboundedOperator.DiagonalEigenstatesOnHilbertBasis
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Data.Finset.NoncommProd
 
-/-!
-# Measurable rectangle projections for commuting Borel spectral measures
-
-The product is over a finite set of coordinates, so it does not choose an
-ordering. Genuine commutation of the coordinate projections makes the product
-an orthogonal projection. The intersection and coordinate countable-additivity
-laws below are the rectangle layer of the joint spectral-measure construction.
-
-This module does not assert extension to arbitrary Borel subsets of a product.
-In particular, separate countable additivity is not silently treated as an
-already constructed joint measure.
--/
+/-! The product is over a finite set of coordinates, so it does not choose an ordering. -/
 
 noncomputable section
 
@@ -32,14 +16,10 @@ open scoped ENNReal
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [CompleteSpace H] {ι : Type*}
 
-/-- Every measurable projection in one coordinate commutes with every
-measurable projection in another coordinate (including the same coordinate). -/
 def Commuting (E : ι → BorelPVM H) : Prop :=
   ∀ i j S T (hS : MeasurableSet S) (hT : MeasurableSet T),
     Commute ((E i).proj S hS).toClm ((E j).proj T hT).toClm
 
-/-- Repeating a spectral measure gives commuting, generally correlated
-coordinates. Commutation does not impose independence of scalar marginals. -/
 theorem commuting_constant (E : BorelPVM H) : Commuting (fun _ : ι => E) := by
   intro i j S T hS hT
   change (E.proj S hS).toClm.comp (E.proj T hT).toClm =
@@ -52,8 +32,6 @@ private theorem rectangle_pairwise (E : ι → BorelPVM H) (hE : Commuting E)
     (↑s : Set ι).Pairwise (Commute on fun i => ((E i).proj (S i) (hS i)).toClm) :=
   fun i _ j _ _ => hE i j _ _ _ _
 
-/-- The operator assigned to a rectangle, restricting the coordinates in `s`.
-The finite noncommutative product is independent of enumeration. -/
 def rectangleOp (E : ι → BorelPVM H) (hE : Commuting E) (s : Finset ι)
     (S : ι → Set ℝ) (hS : ∀ i, MeasurableSet (S i)) : H →L[ℂ] H :=
   s.noncommProd (fun i => ((E i).proj (S i) (hS i)).toClm)
@@ -126,7 +104,6 @@ theorem rectangleOp_self_adjoint (E : ι → BorelPVM H) (hE : Commuting E)
     exact congrArg (fun L : H →L[ℂ] H => L y)
       (coordinate_commutes_rectangle E hE i (S i) (hS i) s S hS).eq.symm
 
-/-- A joint rectangle is a genuine orthogonal projection. -/
 def rectangleProjection (E : ι → BorelPVM H) (hE : Commuting E)
     (s : Finset ι) (S : ι → Set ℝ) (hS : ∀ i, MeasurableSet (S i)) :
     OrthogonalProjection H where
@@ -148,7 +125,6 @@ theorem rectangleOp_univ (E : ι → BorelPVM H) (hE : Commuting E) (s : Finset 
     rw [(E i).proj_univ]
     rfl
 
-/-- Measurability is preserved when one rectangle coordinate is replaced. -/
 theorem update_measurable [DecidableEq ι] (S : ι → Set ℝ)
     (hS : ∀ i, MeasurableSet (S i)) (i : ι) (T : Set ℝ) (hT : MeasurableSet T) :
     ∀ j, MeasurableSet (Function.update S i T j) := by
@@ -158,7 +134,6 @@ theorem update_measurable [DecidableEq ι] (S : ι → Set ℝ)
     simpa using hT
   · simpa [Function.update_of_ne hj] using hS j
 
-/-- Factoring out one coordinate leaves a fixed complementary projection. -/
 theorem rectangleOp_update [DecidableEq ι] (E : ι → BorelPVM H)
     (hE : Commuting E) (s : Finset ι) (i : ι) (hi : i ∈ s)
     (S : ι → Set ℝ) (hS : ∀ j, MeasurableSet (S j))
@@ -174,7 +149,6 @@ theorem rectangleOp_update [DecidableEq ι] (E : ι → BorelPVM H)
   exact congrArg OrthogonalProjection.toClm
     ((E j).proj_congr (Function.update_of_ne (Finset.mem_erase.mp hj).1 _ _) _ _)
 
-/-- A rectangle with only one restricted coordinate recovers the given PVM. -/
 theorem rectangleOp_slab [DecidableEq ι] (E : ι → BorelPVM H)
     (hE : Commuting E) (s : Finset ι) (i : ι) (hi : i ∈ s)
     (T : Set ℝ) (hT : MeasurableSet T) :
@@ -184,7 +158,6 @@ theorem rectangleOp_slab [DecidableEq ι] (E : ι → BorelPVM H)
   rw [rectangleOp_update E hE s i hi _ (fun _ => MeasurableSet.univ) T hT,
     rectangleOp_univ, mul_one]
 
-/-- An empty coordinate gives the zero projection. -/
 theorem rectangleOp_update_empty [DecidableEq ι] (E : ι → BorelPVM H)
     (hE : Commuting E) (s : Finset ι) (i : ι) (hi : i ∈ s)
     (S : ι → Set ℝ) (hS : ∀ j, MeasurableSet (S j)) :
@@ -194,9 +167,6 @@ theorem rectangleOp_update_empty [DecidableEq ι] (E : ι → BorelPVM H)
   change (0 : H →L[ℂ] H) * _ = 0
   exact zero_mul _
 
-/-- Strong countable additivity when one coordinate is partitioned. The other
-coordinate projections stay fixed, and the given coordinate PVM supplies the
-limit. No product-measure existence is a premise. -/
 theorem rectangleOp_iUnion_coordinate [DecidableEq ι] (E : ι → BorelPVM H)
     (hE : Commuting E) (s : Finset ι) (i : ι) (hi : i ∈ s)
     (S : ι → Set ℝ) (hS : ∀ j, MeasurableSet (S j))
@@ -219,12 +189,10 @@ theorem rectangleOp_iUnion_coordinate [DecidableEq ι] (E : ι → BorelPVM H)
   intro k _
   exact hterm k
 
-/-- The nonnegative squared-norm mass assigned to a measurable rectangle. -/
 def rectangleMass (E : ι → BorelPVM H) (hE : Commuting E)
     (s : Finset ι) (S : ι → Set ℝ) (hS : ∀ i, MeasurableSet (S i)) (x : H) : ℝ≥0∞ :=
   ENNReal.ofReal (‖rectangleOp E hE s S hS x‖ * ‖rectangleOp E hE s S hS x‖)
 
-/-- Any one coordinate projection bounds the norm of the rectangle projection. -/
 theorem norm_rectangleOp_apply_le_coordinate
     (E : ι → BorelPVM H) (hE : Commuting E) (s : Finset ι)
     (S : ι → Set ℝ) (hS : ∀ j, MeasurableSet (S j)) (i : ι) (hi : i ∈ s) (x : H) :
@@ -236,8 +204,6 @@ theorem norm_rectangleOp_apply_le_coordinate
   rw [hfactor]
   exact norm_rectangleOp_apply_le E hE (s.erase i) S hS _
 
-/-- Scalar rectangle mass is dominated by each of its scalar marginals. This
-is a useful tightness estimate for a later measure-extension construction. -/
 theorem rectangleMass_le_marginal
     (E : ι → BorelPVM H) (hE : Commuting E) (s : Finset ι)
     (S : ι → Set ℝ) (hS : ∀ j, MeasurableSet (S j)) (i : ι) (hi : i ∈ s) (x : H) :
@@ -248,8 +214,6 @@ theorem rectangleMass_le_marginal
   nlinarith [norm_nonneg (rectangleOp E hE s S hS x),
     norm_nonneg (((E i).proj (S i) (hS i)).toClm x)]
 
-/-- Holding all other coordinates fixed identifies the rectangle mass with
-an existing finite positive scalar spectral measure. -/
 theorem rectangleMass_update [DecidableEq ι] (E : ι → BorelPVM H)
     (hE : Commuting E) (s : Finset ι) (i : ι) (hi : i ∈ s)
     (S : ι → Set ℝ) (hS : ∀ j, MeasurableSet (S j))
@@ -261,8 +225,6 @@ theorem rectangleMass_update [DecidableEq ι] (E : ι → BorelPVM H)
   rw [rectangleOp_update E hE s i hi S hS T hT]
   rfl
 
-/-- Scalar countable additivity along each coordinate follows from a genuine
-measure, rather than from totalized integrals or a positivity assumption. -/
 theorem rectangleMass_iUnion_coordinate [DecidableEq ι] (E : ι → BorelPVM H)
     (hE : Commuting E) (s : Finset ι) (i : ι) (hi : i ∈ s)
     (S : ι → Set ℝ) (hS : ∀ j, MeasurableSet (S j))
@@ -277,13 +239,6 @@ theorem rectangleMass_iUnion_coordinate [DecidableEq ι] (E : ι → BorelPVM H)
   apply tsum_congr
   intro k
   exact (rectangleMass_update E hE s i hi S hS (T k) (hT k) x).symm
-
-/-! ## A correlated two-state control
-
-Both coordinates measure the same two-level observable. A mixed rectangle
-selecting level zero in the first coordinate and level one in the second is
-zero, although both scalar marginal masses on the superposition are positive.
--/
 
 namespace Controls
 
@@ -358,16 +313,6 @@ theorem correlated_not_product :
   norm_num
 
 end Controls
-
-#check @rectangleProjection
-#check @rectangleOp_inter
-#check @norm_rectangleOp_apply_le
-#check @rectangleOp_slab
-#check @rectangleOp_iUnion_coordinate
-#check @rectangleMass_le_marginal
-#check @rectangleMass_iUnion_coordinate
-#check Controls.correlated_not_product
-#print axioms rectangleOp_iUnion_coordinate
 
 assert_pure_kernel rectangleProjection
 assert_pure_kernel rectangleOp_inter

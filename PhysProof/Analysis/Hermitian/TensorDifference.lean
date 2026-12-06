@@ -7,15 +7,7 @@ import Mathlib.LinearAlgebra.Matrix.Gershgorin
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Eigenvalue differences as roots of a finite characteristic polynomial
-
-The matrix `A ⊗ I - I ⊗ A` turns a pair of eigenvectors of `A` into an
-eigenvector with eigenvalue equal to their difference. Its monic characteristic
-polynomial therefore controls every nonzero spectral separation. This is a
-finite algebraic ingredient for the finite-lattice gap decision procedure; it
-does not assert that procedure's computability or retire its axiom by itself.
--/
+/-! The matrix `A ⊗ I - I ⊗ A` turns a pair of eigenvectors of `A` into an eigenvector with eigenvalue equal to their difference. -/
 
 open Matrix Polynomial
 open scoped Kronecker
@@ -24,11 +16,8 @@ namespace PhysProof.Hermitian
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-/-- The difference of the two commuting copies of a matrix on the product space. -/
 def tensorDifference (A : Matrix n n ℂ) : Matrix (n × n) (n × n) ℂ :=
   A ⊗ₖ (1 : Matrix n n ℂ) - (1 : Matrix n n ℂ) ⊗ₖ A
-
-#check tensorDifference
 
 omit [Fintype n] in
 theorem tensorDifference_isHermitian {A : Matrix n n ℂ} (hA : A.IsHermitian) :
@@ -37,7 +26,6 @@ theorem tensorDifference_isHermitian {A : Matrix n n ℂ} (hA : A.IsHermitian) :
     conjTranspose_kronecker, conjTranspose_one, hA.eq]
 
 omit [Fintype n] [DecidableEq n] in
-/-- A product of nonzero vectors is nonzero. -/
 theorem tensorVector_ne_zero {v w : n → ℂ} (hv : v ≠ 0) (hw : w ≠ 0) :
     (fun p : n × n => v p.1 * w p.2) ≠ 0 := by
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hv
@@ -56,7 +44,6 @@ theorem tensorDifference_mulVec {A : Matrix n n ℂ} {v w : n → ℂ}
   simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   ring
 
-/-- Every difference of eigenvalues is a root of the tensor-difference polynomial. -/
 theorem isRoot_charpoly_tensorDifference {A : Matrix n n ℂ}
     {v w : n → ℂ} {a b : ℂ} (hv0 : v ≠ 0) (hw0 : w ≠ 0)
     (hv : A *ᵥ v = a • v) (hw : A *ᵥ w = b • w) :
@@ -87,7 +74,6 @@ theorem charpoly_tensorDifference_degree (A : Matrix n n ℂ) :
     (tensorDifference A).charpoly.natDegree = Fintype.card n * Fintype.card n := by
   simp [Matrix.charpoly_natDegree_eq_dim]
 
-/-- The same root statement with the ordered eigenvalue indexing used by the gap. -/
 theorem eigenvalues₀_sub_isRoot_tensorDifference {A : Matrix n n ℂ}
     (hA : A.IsHermitian) (i j : Fin (Fintype.card n)) :
     (tensorDifference A).charpoly.IsRoot
@@ -96,7 +82,6 @@ theorem eigenvalues₀_sub_isRoot_tensorDifference {A : Matrix n n ℂ}
   simpa only [Matrix.IsHermitian.eigenvalues, e, Equiv.symm_apply_apply] using
     eigenvalues_sub_isRoot_tensorDifference hA (e i) (e j)
 
-/-- A coarse, explicit spectral radius bound using only an entry bound. -/
 theorem eigenvalue_norm_le_card_mul {A : Matrix n n ℂ} {z : ℂ} {B : ℝ}
     (hz : Module.End.HasEigenvalue (Matrix.toLin' A) z)
     (hB : ∀ i j, ‖A i j‖ ≤ B) : ‖z‖ ≤ Fintype.card n * B := by
@@ -143,12 +128,10 @@ theorem tensorDifference_root_norm_le {A : Matrix n n ℂ} {z : ℂ} {B : ℝ}
   simpa using charpoly_root_norm_le_card_mul hz (tensorDifference_entry_norm_le hB0 hB)
 
 omit [Fintype n] in
-/-- A scalar matrix has no nonzero eigenvalue differences. -/
 theorem tensorDifference_scalar (c : ℂ) :
     tensorDifference (c • (1 : Matrix n n ℂ)) = 0 := by
   simp [tensorDifference, Matrix.smul_kronecker, Matrix.kronecker_smul]
 
-/-! A nonzero difference really occurs; the scalar control retains degeneracy. -/
 example :
     (tensorDifference (Matrix.diagonal (![0, 2] : Fin 2 → ℂ))).charpoly.IsRoot (-2) := by
   rw [show (-2 : ℂ) = 0 - 2 by ring]
@@ -168,8 +151,6 @@ example :
 example : tensorDifference ((3 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) = 0 :=
   tensorDifference_scalar 3
 
-/-! ## Exact Gaussian-integer coefficient witnesses -/
-
 omit [Fintype n] in
 theorem tensorDifference_map_gaussian (A : Matrix n n GaussianInt) :
     tensorDifference (A.map GaussianInt.toComplex) =
@@ -180,8 +161,6 @@ theorem tensorDifference_map_gaussian (A : Matrix n n GaussianInt) :
     Matrix.kronecker_apply, map_sub, map_mul, Matrix.one_apply]
   split_ifs <;> simp
 
-/-- Every coefficient of the difference polynomial is an exact Gaussian integer.
-This is an algebraic witness, independent of any polynomial encoding algorithm. -/
 theorem charpoly_tensorDifference_coeff_gaussian (A : Matrix n n GaussianInt) (k : ℕ) :
     ∃ z : GaussianInt, (tensorDifference (A.map GaussianInt.toComplex)).charpoly.coeff k =
       GaussianInt.toComplex z := by
@@ -200,11 +179,8 @@ theorem charpoly_tensorDifference_trailingCoeff_gaussian (A : Matrix n n Gaussia
     simpa [hz0] using hz
   exact charpoly_tensorDifference_ne_zero _ (Polynomial.trailingCoeff_eq_zero.mp this)
 
-/-- A computable natural-number coefficient bound; its size is deliberately coarse. -/
 def spectralDifferenceCoeffBound (dimension entryBound : ℕ) : ℕ :=
   (1 + dimension * dimension * (2 * entryBound)) ^ (dimension * dimension)
-
-#check spectralDifferenceCoeffBound
 
 theorem charpoly_tensorDifference_coeff_norm_le {A : Matrix n n ℂ}
     (hA : A.IsHermitian) {B : ℝ} (hB0 : 0 ≤ B) (hB : ∀ i j, ‖A i j‖ ≤ B)
@@ -221,8 +197,6 @@ theorem charpoly_tensorDifference_coeff_norm_le {A : Matrix n n ℂ}
       exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp))) k
   simpa using h
 
-/-- Every distinct pair of ordered eigenvalues of a Gaussian-integer Hermitian
-matrix has an explicit rational separation depending only on size and entry bound. -/
 theorem eigenvalues₀_separation (A : Matrix n n GaussianInt)
     (hA : (A.map GaussianInt.toComplex).IsHermitian) (B : ℕ)
     (hB : ∀ i j, ‖GaussianInt.toComplex (A i j)‖ ≤ B)

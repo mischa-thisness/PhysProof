@@ -4,13 +4,7 @@ import Mathlib.Algebra.Lie.BaseChange
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 
-/-!
-# Complexification of the actual compact E8 algebra
-
-The compact block element (k,p) maps to k + I p in the complexified split
-algebra. The imaginary factor earns the sign in the symmetric-part bracket.
-This is a complex Lie equivalence; the underlying real transport is only linear.
--/
+/-! Complexification of the actual compact E8 algebra — The compact block element (k,p) maps to k + I p in the complexified split algebra. -/
 
 noncomputable section
 namespace PhysProof.E8GeckCompactComplexification
@@ -73,12 +67,10 @@ private theorem realEquivalence_symm_element (k p : Algebra)
     (parts_skew hk).1, (parts_skew hk).2,
     (parts_symmetric hp).1, (parts_symmetric hp).2, add_zero, zero_add]
 
-/-- Complex-linear extension of the actual compact block formula k + I p. -/
 def forward : CompactComplex →ₗ[ℂ] SplitComplex :=
   (skewProjection.comp realEquivalence.symm.toLinearMap).baseChange ℂ +
     Complex.I • (symmetricProjection.comp realEquivalence.symm.toLinearMap).baseChange ℂ
 
-/-- The inverse rotates the symmetric part by -I before returning to the block algebra. -/
 def backward : SplitComplex →ₗ[ℂ] CompactComplex :=
   (realMap.comp skewProjection).baseChange ℂ -
     Complex.I • (realMap.comp symmetricProjection).baseChange ℂ
@@ -131,10 +123,6 @@ theorem forward_backward (x : SplitComplex) : forward (backward x) = x := by
   induction x using TensorProduct.induction_on with
   | zero => simp
   | tmul z x =>
-    -- RC2: metavariable assignments are now type-checked at `.implicit`, not `.default`
-    -- (`backward.isDefEq.respectTransparency.types`, Lean/Meta/ExprDefEq.lean:57-61,533-544,
-    -- 662-675), so `rw [forward_element]` can no longer match its membership argument against a
-    -- `dagger _ = _` proof; name the two proofs at their membership types first.
     have hs : skewPart x ∈ skewAlgebra := dagger_skewPart x
     have hp : symmetricPart x ∈ symmetricSpace := dagger_symmetricPart x
     rw [backward_tmul, map_sub,
@@ -145,7 +133,6 @@ theorem forward_backward (x : SplitComplex) : forward (backward x) = x := by
     rw [hi, neg_tmul, sub_neg_eq_add, ← tmul_add, add_comm, decomposition]
   | add x y hx hy => simp only [map_add, hx, hy]
 
-/-- The underlying complex linear equivalence, with both inverse laws earned. -/
 def linearEquivalence : CompactComplex ≃ₗ[ℂ] SplitComplex :=
   { forward with invFun := backward, left_inv := backward_forward, right_inv := forward_backward }
 
@@ -160,7 +147,6 @@ private theorem element_lie (k p l q : Algebra) (hk : k ∈ skewAlgebra)
   exact block_lie k p l q
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The full Lie law follows from the actual compact block bracket and I squared = -1. -/
 theorem forward_lie (x y : CompactComplex) : forward ⁅x,y⁆ = ⁅forward x, forward y⁆ := by
   induction x using TensorProduct.induction_on with
   | zero => simp
@@ -186,7 +172,6 @@ theorem forward_lie (x y : CompactComplex) : forward ⁅x,y⁆ = ⁅forward x, f
     | add y v hy hv => simp only [lie_add, map_add, hy, hv]
   | add x v hx hv => simp only [add_lie, map_add, hx, hv]
 
-/-- The two actual E8 forms become isomorphic as complex Lie algebras. -/
 def lieEquivalence : CompactComplex ≃ₗ⁅ℂ⁆ SplitComplex :=
   { linearEquivalence with map_lie' := fun {x y} => forward_lie x y }
 
@@ -201,26 +186,19 @@ theorem compact_complex_dimension : Module.finrank ℂ CompactComplex = 248 := b
   change Module.finrank ℂ (ℂ ⊗[ℝ] Compact) = 248
   exact (Module.finrank_baseChange).trans compact_dimension
 
-/-- Every actual compact Cartan generator acquires exactly the imaginary factor. -/
 theorem cartan_generator_control (z : ℂ) (i : base.support) :
     lieEquivalence (z ⊗ₜ[ℝ] compactCartanGenerator i) =
       (Complex.I*z) ⊗ₜ[ℝ] generators.h i := by
-  -- RC2: `compactCartanGenerator` carries `dagger_h i : dagger _ = _` as its membership proof, and
-  -- metavariable assignments are now type-checked at `.implicit` (`backward.isDefEq.
-  -- respectTransparency.types`, Lean/Meta/ExprDefEq.lean:57-61,533-544,662-675), so `simp` cannot
-  -- instantiate `forward_element` on it; restate the unfolded goal with a membership-typed proof.
   have hh : generators.h i ∈ symmetricSpace := dagger_h i
   change forward (z ⊗ₜ[ℝ] element 0 (generators.h i) skewAlgebra.zero_mem hh) = _
   simp only [forward_element, tmul_zero, zero_add]
 
-/-- Every actual skew generator remains real under the complex Lie equivalence. -/
 theorem skew_generator_control (z : ℂ) (i : base.support) :
     lieEquivalence (z ⊗ₜ[ℝ] compactSkewGenerator i) =
       z ⊗ₜ[ℝ] (generators.e i - generators.f i) := by
   change forward _ = _
   simp only [compactSkewGenerator, forward_element, tmul_zero, add_zero]
 
-/-- The inverse cancels the Cartan generator's imaginary factor with -I. -/
 theorem inverse_cartan_control (z : ℂ) (i : base.support) :
     lieEquivalence.symm (z ⊗ₜ[ℝ] generators.h i) =
       (-(Complex.I*z)) ⊗ₜ[ℝ] compactCartanGenerator i := by
@@ -228,7 +206,6 @@ theorem inverse_cartan_control (z : ℂ) (i : base.support) :
   exact backward_symmetric z (dagger_h i)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The mixed bracket has its earned imaginary coefficient on actual generators. -/
 theorem mixed_bracket_control (i : base.support) :
     lieEquivalence ⁅(1 : ℂ) ⊗ₜ[ℝ] compactSkewGenerator i,
       (1 : ℂ) ⊗ₜ[ℝ] compactCartanGenerator i⁆ =
@@ -237,7 +214,6 @@ theorem mixed_bracket_control (i : base.support) :
     LieAlgebra.ExtendScalars.bracket_tmul, mul_one, one_mul]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Two imaginary symmetric factors reverse the bracket sign. -/
 theorem imaginary_bracket_control (p q : Algebra)
     (hp : p ∈ symmetricSpace) (hq : q ∈ symmetricSpace) :
     lieEquivalence ⁅(1 : ℂ) ⊗ₜ[ℝ] element 0 p skewAlgebra.zero_mem hp,
@@ -249,7 +225,6 @@ theorem imaginary_bracket_control (p q : Algebra)
     Complex.I_mul_I, neg_tmul]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The transported mixed bracket is genuinely nonzero, as its real predecessor is. -/
 theorem mixed_bracket_nonzero (i : base.support) :
     lieEquivalence ⁅(1 : ℂ) ⊗ₜ[ℝ] compactSkewGenerator i,
       (1 : ℂ) ⊗ₜ[ℝ] compactCartanGenerator i⁆ ≠ 0 := by
@@ -274,7 +249,6 @@ private theorem symmetric_generator_bracket_nonzero (i : base.support) :
   exact (generators.sl2 i).h_ne_zero hh.symm
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The minus sign cannot be dropped: an actual pair of symmetric generators rejects it. -/
 theorem imaginary_sign_negative_control (i : base.support) :
     lieEquivalence ⁅(1 : ℂ) ⊗ₜ[ℝ] compactCartanGenerator i,
       (1 : ℂ) ⊗ₜ[ℝ] element 0 (generators.e i + generators.f i)
@@ -292,8 +266,6 @@ theorem imaginary_sign_negative_control (i : base.support) :
   exact symmetric_generator_bracket_nonzero i
     ((Module.FaithfullyFlat.one_tmul_eq_zero_iff ℝ Algebra _).mp ht)
 
-#check lieEquivalence
-#check mixed_bracket_control
 example : Module.finrank ℝ Compact = 248 := compact_dimension
 assert_pure_kernel SplitComplex
 assert_pure_kernel CompactComplex
@@ -320,12 +292,4 @@ assert_pure_kernel mixed_bracket_control
 assert_pure_kernel imaginary_bracket_control
 assert_pure_kernel mixed_bracket_nonzero
 assert_pure_kernel imaginary_sign_negative_control
-#print axioms lieEquivalence
-#print axioms backward_forward
-#print axioms compact_dimension
-#print axioms compact_complex_dimension
-#print axioms mixed_bracket_control
-#print axioms imaginary_bracket_control
-#print axioms mixed_bracket_nonzero
-#print axioms imaginary_sign_negative_control
 end PhysProof.E8GeckCompactComplexification

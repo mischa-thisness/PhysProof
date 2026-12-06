@@ -1,16 +1,7 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Geometry.FiberBundle.QuaternionSphereAction
 
-/-!
-# Moving frames on the quaternion sphere
+/-! Moving frames on the quaternion sphere — Differentiate a left frame change on the actual product manifold. -/
 
-Differentiate a left frame change on the actual product manifold. Its base
-derivative contributes the inhomogeneous term required by gauge covariance.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped Manifold ContDiff
 
@@ -19,7 +10,6 @@ namespace PhysProof.UnitaryBundleLift.QuaternionSphere
 abbrev totalModel := (𝓘(ℝ, ℝ × ℝ)).prod (𝓡 3)
 abbrev ambientModel := (𝓘(ℝ, ℝ × ℝ)).prod 𝓘(ℝ, Quaternion ℝ)
 
-/-- The fibre coordinate after a genuine, base-dependent left frame change. -/
 def frameFiber (u : SmoothUnitaryFrame (Quaternion ℝ))
     (z : (ℝ × ℝ) × QuaternionSphere) : QuaternionSphere :=
   ⟨u.val z.1 * (z.2 : Quaternion ℝ), (mem_unitary_iff _).mp
@@ -35,7 +25,6 @@ theorem frameFiber_smooth (u : SmoothUnitaryFrame (Quaternion ℝ)) :
     exact ((u.smooth.comp contDiff_fst).mul contDiff_snd).contMDiff.of_le le_top
   exact hf.comp (contMDiff_id.prodMap contMDiff_coe_sphere)
 
-/-- The actual manifold differential includes both base and fibre motion. -/
 def dFrameFiber (u : SmoothUnitaryFrame (Quaternion ℝ)) (x : ℝ × ℝ)
     (g : QuaternionSphere) : ((ℝ × ℝ) × TangentSpace (𝓡 3) g) →L[ℝ]
       TangentSpace (𝓡 3) (frameFiber u (x, g)) :=
@@ -87,8 +76,6 @@ theorem dInclude_dFrameFiber (u : SmoothUnitaryFrame (Quaternion ℝ))
   rw [heval] at h₁
   exact h₁.symm
 
-/-- The gauge-transformed form agrees after applying the actual differential
-of the moving left frame, including its base derivative. -/
 theorem connectionForm_frame (u : SmoothUnitaryFrame (Quaternion ℝ))
     (P : SmoothPlanarConnection (Quaternion ℝ)) (x v : ℝ × ℝ)
     (g : QuaternionSphere) (w : TangentSpace (𝓡 3) g) :
@@ -97,17 +84,12 @@ theorem connectionForm_frame (u : SmoothUnitaryFrame (Quaternion ℝ))
   rw [connectionForm_apply, dInclude_dFrameFiber, connectionForm_apply]
   exact u.form_gauge P x v g (dInclude g w)
 
-/-- A moving frame contributes nonzero fibre velocity even when the original
-sphere tangent is zero. This catches omission of the base derivative term. -/
 theorem rotating_frame_derivative :
     dInclude (frameFiber SmoothUnitaryFrame.rotating ((0, 0), 1))
       (dFrameFiber SmoothUnitaryFrame.rotating (0, 0) 1 ((1, 0), 0)) = quatI := by
   rw [dInclude_dFrameFiber, SmoothUnitaryFrame.rotating_fderiv_origin]
   simp
 
-#check frameFiber
-#check dFrameFiber
-#check connectionForm_frame
 assert_pure_kernel frameFiber_smooth
 assert_pure_kernel dInclude_dFrameFiber
 assert_pure_kernel connectionForm_frame

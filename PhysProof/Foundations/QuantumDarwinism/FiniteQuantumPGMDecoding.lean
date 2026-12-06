@@ -1,62 +1,7 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPOVMOrthogonalization
 
-/- @dashboard
-id: finite_quantum_pgm_decoding
-label: Actual finite Pretty Good Measurement decoding
-phase: 6
-difficulty: very-hard
-blocks:
-blockedBy: finite_quantum_povm_orthogonalization
-desc: Singular-safe Pretty Good Measurement bounds readout error directly by the Holevo deficit.
-relevance: Removes externally supplied POVMs from finite quantum record orthogonalization.
-ref: Hausladen and Wootters (1994); Barnum and Knill (2002); Holevo–Gram square-root identity
-integrity: 100
-findings: 0
-contagion: 0
----
-The Pretty Good Measurement is constructed on arbitrary finite ensembles, including singular
-mean states, noncommuting records, and zero-prior labels, with the kernel complement assigned
-to an explicit default outcome. Its exact weighted success equals the squared Frobenius mass
-of the diagonal label blocks of the Gram state's square root, yielding a direct Holevo-deficit
-decoding inequality and an enlarged-space cq orthogonalization bound without any supplied POVM.
-Original opaque Quantum Darwinism interfaces and axioms remain unchanged.
--/
+/-! Singular-safe Pretty Good Measurement and Holevo-deficit decoding — Given any finite ensemble `(p, ρ)` with mean state `ρbar = ensembleMean p ρ`. -/
 
-/-!
-# Singular-safe Pretty Good Measurement and Holevo-deficit decoding
-
-Given any finite ensemble `(p, ρ)` with mean state `ρbar = ensembleMean p ρ`, the
-Moore–Penrose inverse square root `invSqrt ρbar.M` constructs a normalized label POVM
-`pgmPOVM p ρ` even when `ρbar` is singular or `p` has zero weights.
-
-## Main results
-* `invSqrt_nonneg`, `invSqrt_conj_self`: spectral inverse square root properties on PSD matrices.
-* `gramState_sqrt_eq`: exact identity `(gramState p ρ).M.sqrt.mat = (Kᴴ * R * K)ᵀ` via
-  uniqueness of the positive square root.
-* `pgm_weightedSuccess_eq_gramSqrt_blocks`: exact weighted success equals the sum of squared
-  Frobenius norms of the diagonal label blocks of `(gramState p ρ).M.sqrt`.
-* `pgm_error_le_holevoDeficit`:
-  `1 - weightedSuccess p ρ (pgmPOVM p ρ) ≤ Hₛ p - holevoInformation p ρ`.
-* `holevo_pair_trace_bound`: division-free pairwise trace-distance separation bounded by the
-  Holevo deficit.
-* `pgm_orthogonalRecord_cq_distance`: enlarged-space cq orthogonalization distance bounded by
-  `Real.sqrt (Hₛ p - holevoInformation p ρ)` without any externally supplied POVM.
-* `pgm_perfect_iff_holevo_saturation`: `pgmPOVM` achieves success `1` iff Holevo information
-  saturates the pointer entropy `Hₛ p`.
-
-## Controls
-* `pgm_blockRecord_control`: mixed singular orthogonal records (`weightedSuccess = 1`).
-* `pgm_inactiveRecords_control`: singular/zero-prior ensemble with overlapping inactive record.
-* `orientation_pgm_control`: noncommuting exact-rational pure qubit ensemble (`orientationRecords`)
-  with exact `weightedSuccess = 9/10`, exact `holevoInformation = Real.binEntropy (1/5)`, and
-  strictly nontrivial bound `Real.sqrt (3 * (Hₛ - holevoInformation)) < 1`.
--/
-
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder Kronecker
 
@@ -72,7 +17,6 @@ open SpectrumBroadcastDiagonalCriterion (fairWeights fairWeights_apply)
 
 variable {ι d : Type*} [Fintype ι] [DecidableEq ι] [Fintype d] [DecidableEq d]
 
-/-- Spectral Moore–Penrose inverse square root, mapping zero eigenvalues to zero. -/
 def invSqrt (A : HermitianMat d ℂ) : HermitianMat d ℂ :=
   A.cfc (fun x => if x = 0 then 0 else (Real.sqrt x)⁻¹)
 
@@ -108,8 +52,6 @@ theorem ensembleMean_HermitianMat (p : ProbDistribution ι) (ρ : ι → MState 
   change (p i : ℂ) * (ρ i).m x y = (p i : ℝ) • (ρ i).m x y
   simp [Complex.real_smul]
 
-/-- Singular-safe Pretty Good Measurement (square-root measurement) for an arbitrary finite
-ensemble, assigning the kernel complement of the mean state to an explicit default outcome. -/
 def pgmPOVM (p : ProbDistribution ι) (ρ : ι → MState d) : POVM ι d where
   mats i :=
     let ρbar := ensembleMean p ρ
@@ -143,7 +85,6 @@ def pgmPOVM (p : ProbDistribution ι) (ρ : ι → MState d) : POVM ι d where
               rw [← ensembleMean_HermitianMat p ρ, HermitianMat.conjLinear_apply]
     rw [hsum, invSqrt_conj_self ρbar.M ρbar.nonneg, add_sub_cancel]
 
-/-- The kernel-complement completion term carries zero weighted expectation on every state. -/
 theorem pgm_complement_inner_zero (p : ProbDistribution ι) (ρ : ι → MState d) (i : ι) :
     (p i : ℝ) * ⟪1 - (ensembleMean p ρ).M.supportProj, (ρ i).M⟫ = 0 := by
   let ρbar := ensembleMean p ρ
@@ -188,7 +129,6 @@ theorem pgm_weightedSuccess_eq_sum_conj (p : ProbDistribution ι) (ρ : ι → M
   rw [hcomp, add_zero]
   ring
 
-/-- A complex matrix whose Gram product `Q * Qᴴ` vanishes is identically zero. -/
 theorem matrix_eq_zero_of_mul_conjTranspose_eq_zero {m n : Type*} [Fintype n]
     (Q : Matrix m n ℂ) (hQ : Q * Qᴴ = 0) : Q = 0 := by
   ext x z
@@ -202,7 +142,6 @@ theorem matrix_eq_zero_of_mul_conjTranspose_eq_zero {m n : Type*} [Fintype n]
     hre z (Finset.mem_univ z)
   exact norm_eq_zero.mp (eq_zero_of_pow_eq_zero hz)
 
-/-- The support projector of the mean state fixes the ensemble purification amplitude matrix. -/
 theorem supportProj_mul_ensemblePurification_ketMatrix
     (p : ProbDistribution ι) (ρ : ι → MState d) :
     (ensembleMean p ρ).M.supportProj.mat * ketMatrix (ensemblePurification p ρ) =
@@ -227,7 +166,6 @@ theorem supportProj_mul_ensemblePurification_ketMatrix
   rw [Matrix.sub_mul, Matrix.one_mul, sub_eq_zero] at hQ
   exact hQ.symm
 
-/-- Exact Gram square-root identity: `(gramState p ρ).M.sqrt.mat = (Kᴴ * R * K)ᵀ`. -/
 theorem gramState_sqrt_eq (p : ProbDistribution ι) (ρ : ι → MState d) :
     (gramState p ρ).M.sqrt.mat =
       ((ketMatrix (ensemblePurification p ρ))ᴴ * (invSqrt (ensembleMean p ρ).M).mat *
@@ -285,8 +223,6 @@ theorem gramState_sqrt_eq (p : ProbDistribution ι) (ρ : ι → MState d) :
         (HermitianMat.zero_le_iff.mp (HermitianMat.sqrt_nonneg (gramState p ρ).M)))
   exact h2.symm.trans h1
 
-/-- Exact PGM weighted success equals the total squared Frobenius norm of the diagonal label
-blocks of the square root of the complementary Gram state. -/
 theorem pgm_weightedSuccess_eq_gramSqrt_blocks (p : ProbDistribution ι) (ρ : ι → MState d) :
     weightedSuccess p ρ (pgmPOVM p ρ) =
       ∑ i, ∑ k, ∑ l, ‖(gramState p ρ).M.sqrt.mat (i, k) (i, l)‖ ^ 2 := by
@@ -346,8 +282,6 @@ theorem pgm_weightedSuccess_eq_gramSqrt_blocks (p : ProbDistribution ι) (ρ : �
     ((p i : ℂ) ^ 2 * (((ρ i).M.conj R.mat).mat * (ρ i).m).trace).re
   rw [← Complex.ofReal_pow, Complex.re_ofReal_mul]
 
-/-- Quantum Holevo-deficit decoding inequality: the Pretty Good Measurement error is bounded
-directly by the missing Holevo information `Hₛ p - holevoInformation p ρ` in natural logs. -/
 theorem pgm_error_le_holevoDeficit (p : ProbDistribution ι) (ρ : ι → MState d) :
     1 - weightedSuccess p ρ (pgmPOVM p ρ) ≤ Hₛ p - holevoInformation p ρ := by
   let G := gramState p ρ
@@ -400,7 +334,6 @@ theorem pgm_error_le_holevoDeficit (p : ProbDistribution ι) (ρ : ι → MState
   unfold holevoInformation
   linarith
 
-/-- Division-free pairwise trace-distance separation bounded by the ensemble Holevo deficit. -/
 theorem holevo_pair_trace_bound (p : ProbDistribution ι) (ρ : ι → MState d)
     (i j : ι) (hij : i ≠ j) :
     min (p i : ℝ) (p j : ℝ) * (1 - TrDistance (ρ i) (ρ j)) ≤
@@ -421,23 +354,18 @@ theorem holevo_pair_trace_bound (p : ProbDistribution ι) (ρ : ι → MState d)
     min (p i : ℝ) (p j : ℝ) * (a i + a j) at hpair
   nlinarith
 
-/-- Weighted gentle orthogonalization bound for the canonical PGM dilation. -/
 theorem pgm_orthogonalRecord_weighted_distance (p : ProbDistribution ι) (ρ : ι → MState d) :
     ∑ i, (p i : ℝ) * TrDistance (povmEmbedded (pgmPOVM p ρ) (ρ i))
       (orthogonalRecord (pgmPOVM p ρ) ρ i) ≤ Real.sqrt (Hₛ p - holevoInformation p ρ) :=
   (orthogonalRecord_weighted_distance p ρ (pgmPOVM p ρ)).trans
     (Real.sqrt_le_sqrt (pgm_error_le_holevoDeficit p ρ))
 
-/-- Full enlarged-space cq orthogonalization bound using only the canonical PGM, with no
-externally supplied measurement. -/
 theorem pgm_orthogonalRecord_cq_distance (p : ProbDistribution ι) (ρ : ι → MState d) :
     TrDistance (cqState p (fun i => povmEmbedded (pgmPOVM p ρ) (ρ i)))
       (cqState p (orthogonalRecord (pgmPOVM p ρ) ρ)) ≤
         Real.sqrt (Hₛ p - holevoInformation p ρ) :=
   (traceDistance_cq_le p _ _).trans (pgm_orthogonalRecord_weighted_distance p ρ)
 
-/-- The canonical Pretty Good Measurement achieves perfect decoding iff Holevo information
-saturates the pointer entropy. -/
 theorem pgm_perfect_iff_holevo_saturation (p : ProbDistribution ι) (ρ : ι → MState d) :
     weightedSuccess p ρ (pgmPOVM p ρ) = 1 ↔ holevoInformation p ρ = Hₛ p := by
   constructor
@@ -449,10 +377,6 @@ theorem pgm_perfect_iff_holevo_saturation (p : ProbDistribution ι) (ρ : ι →
     have hn := (weightedError_bounds p ρ (pgmPOVM p ρ)).1
     linarith
 
-/-! ### Concrete non-vacuous controls -/
-
-/-- Exact mixed orthogonal control: `pgmPOVM` attains success `1` and exact enlarged cq equality
-on three genuinely mixed, singular records. -/
 theorem pgm_blockRecord_control :
     weightedSuccess (ProbDistribution.uniform : ProbDistribution (Fin 3)) blockRecord
       (pgmPOVM ProbDistribution.uniform blockRecord) = 1 ∧
@@ -473,8 +397,6 @@ theorem pgm_blockRecord_control :
     (pgm_perfect_iff_holevo_saturation _ _).mpr hχ
   exact ⟨hw, hχ, blockRecord_mixed, zeroError_cq _ _ _ hw⟩
 
-/-- Singular/zero-prior control: an overlapping inactive record does not spoil exact PGM
-decoding or enlarged-space orthogonalization. -/
 theorem pgm_inactiveRecords_control :
     inactivePrior 2 = 0 ∧
     (inactiveRecords 0).m * (inactiveRecords 2).m ≠ 0 ∧
@@ -493,7 +415,6 @@ theorem pgm_inactiveRecords_control :
   exact ⟨inactive_saturation_control.2.1, inactive_saturation_control.2.2,
     hw, hχ, zeroError_cq _ _ _ hw⟩
 
-/-- Explicit unitary diagonalizing the mean state of `orientationRecords`. -/
 def orientationMeanUnitary : Matrix.unitaryGroup (Fin 2) ℂ :=
   ⟨((Real.sqrt 5 : ℂ)⁻¹) • !![(2 : ℂ), -1; 1, 2], by
     have hs : (Real.sqrt 5 : ℂ)⁻¹ * (Real.sqrt 5 : ℂ)⁻¹ = (5 : ℂ)⁻¹ := by
@@ -594,9 +515,6 @@ theorem orientation_invSqrt_matrix :
     simp [orientationMeanUnitary, Complex.conj_ofReal] <;>
     field_simp [hs0] <;> norm_num
 
-/-- Noncommuting exact-rational control on `orientationRecords`: PGM achieves exact success `9/10`,
-exact Holevo information `Real.binEntropy (1/5)`, strictly positive deficit, and a strictly
-nontrivial three-fragment-scale bound `Real.sqrt (3 * (Hₛ - holevoInformation)) < 1`. -/
 theorem orientation_pgm_control :
     (orientationRecords 0).m * (orientationRecords 1).m ≠
       (orientationRecords 1).m * (orientationRecords 0).m ∧
@@ -706,14 +624,6 @@ theorem orientation_pgm_control :
   exact ⟨hnc, hsucc, hχ, hpos, hlt,
     pgm_orthogonalRecord_cq_distance fairWeights orientationRecords⟩
 
-#check invSqrt
-#check pgmPOVM
-#check pgm_weightedSuccess_eq_gramSqrt_blocks
-#check pgm_error_le_holevoDeficit
-#check holevo_pair_trace_bound
-#check pgm_orthogonalRecord_cq_distance
-#check pgm_perfect_iff_holevo_saturation
-
 assert_pure_kernel invSqrt
 assert_pure_kernel invSqrt_nonneg
 assert_pure_kernel invSqrt_conj_self
@@ -738,17 +648,5 @@ assert_pure_kernel orientation_mean_matrix
 assert_pure_kernel orientation_mean_diag
 assert_pure_kernel orientation_invSqrt_matrix
 assert_pure_kernel orientation_pgm_control
-
-#print axioms invSqrt_conj_self
-#print axioms pgmPOVM
-#print axioms gramState_sqrt_eq
-#print axioms pgm_weightedSuccess_eq_gramSqrt_blocks
-#print axioms pgm_error_le_holevoDeficit
-#print axioms holevo_pair_trace_bound
-#print axioms pgm_orthogonalRecord_cq_distance
-#print axioms pgm_perfect_iff_holevo_saturation
-#print axioms pgm_blockRecord_control
-#print axioms pgm_inactiveRecords_control
-#print axioms orientation_pgm_control
 
 end PhysProof.QuantumDarwinism.FiniteQuantumPGMDecoding

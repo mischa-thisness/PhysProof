@@ -3,14 +3,7 @@ import Mathlib.Analysis.Complex.PhragmenLindelof
 import Mathlib.Analysis.Complex.SqrtDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
-/-!
-# Exponential decay from an analytic real collar
-
-The sine map transfers the cut plane to a vertical strip. The spectral bound
-earns a uniform bound for an exponential weight there, including the growth
-hypothesis of Phragmen--Lindelof. Applying that theorem on smaller closed strips
-and taking their width to pi proves the estimate at the center of the collar.
--/
+/-! Exponential decay from an analytic real collar — The sine map transfers the cut plane to a vertical strip. -/
 
 noncomputable section
 open Complex Set Filter
@@ -19,7 +12,6 @@ open scoped Topology
 namespace PhysProof.AnalyticCollarDecay
 open RealAxisGluing
 
-/-- The explicit strip-to-collar map. Surjectivity is not needed. -/
 def sineMap (r : ℝ) (w : ℂ) : ℂ := r * Complex.sin w
 
 theorem sineMap_re (r : ℝ) (w : ℂ) :
@@ -54,12 +46,10 @@ theorem sineMap_mem {r : ℝ} (hr : 0 < r) {w : ℂ} (hw : |w.re| < Real.pi / 2)
     rw [sineMap_im]
     exact mul_ne_zero (mul_ne_zero hr.ne' hc.ne') (Real.sinh_eq_zero.not.mpr hy)
 
-/-- The hyperbolic excess is positive and vanishes at imaginary infinity. -/
 theorem hyperbolic_excess (y : ℝ) :
     Real.cosh y - |Real.sinh y| = Real.exp (-|y|) := by
   rw [Real.abs_sinh, ← Real.cosh_abs, Real.cosh_sub_sinh]
 
-/-- The weight cancels the large imaginary part of the spectral envelope. -/
 def weighted (F : ℂ → ℂ) (r μ : ℝ) (w : ℂ) : ℂ :=
   F (sineMap r w) * Complex.exp ((μ * r : ℝ) * Complex.cos w)
 
@@ -84,7 +74,6 @@ theorem norm_weighted_le {F : ℂ → ℂ} {r μ C : ℝ}
       congr 2
       ring
 
-/-- Uniform boundedness on the entire open strip is earned from the envelope. -/
 theorem norm_weighted_le_uniform {F : ℂ → ℂ} {r μ C : ℝ}
     (hr : 0 < r) (hμ : 0 ≤ μ) (hC : 0 ≤ C)
     (hbound : ∀ z ∈ collarDomain r, ‖F z‖ ≤ C * Real.exp (-μ * |z.im|))
@@ -107,7 +96,6 @@ theorem analyticAt_weighted {F : ℂ → ℂ} {r μ : ℝ}
   exact ((hF _ (sineMap_mem hr hw)).comp hs).mul
     ((analyticAt_const.mul Complex.analyticAt_cos).cexp)
 
-/-- A smaller closed strip stays wholly inside the analytic domain. -/
 theorem substrip_estimate {F : ℂ → ℂ} {r μ C a : ℝ}
     (hr : 0 < r) (hμ : 0 ≤ μ) (hC : 0 ≤ C)
     (hF : AnalyticOnNhd ℂ F (collarDomain r))
@@ -148,7 +136,6 @@ theorem substrip_estimate {F : ℂ → ℂ} {r μ C a : ℝ}
     (z := 0) (by simpa using ha.le) (by simpa using ha.le)
   simpa [weighted, sineMap, norm_mul, Complex.norm_exp] using h
 
-/-- The locality collar and the two spectral bounds earn the full radius exponent. -/
 theorem collar_decay {F : ℂ → ℂ} {r μ C : ℝ}
     (hr : 0 < r) (hμ : 0 ≤ μ) (hC : 0 ≤ C)
     (hF : AnalyticOnNhd ℂ F (collarDomain r))
@@ -169,11 +156,6 @@ theorem collar_decay {F : ℂ → ℂ} {r μ C : ℝ}
   simpa only [mul_assoc, ← Real.exp_add, show μ * r + -μ * r = 0 by ring,
     Real.exp_zero, mul_one] using h
 
-#check collar_decay
-#check substrip_estimate
-#check norm_weighted_le_uniform
-
-/-- The square-root radicand stays off its branch cut throughout the collar domain. -/
 theorem radicand_mem_slitPlane {r : ℝ} (hr : 0 < r) {z : ℂ}
     (hz : z ∈ collarDomain r) : (r : ℂ)^2 - z^2 ∈ Complex.slitPlane := by
   have hre : ((r : ℂ)^2 - z^2).re = r^2 - z.re^2 + z.im^2 := by
@@ -195,7 +177,6 @@ theorem radicand_mem_slitPlane {r : ℝ} (hr : 0 < r) {z : ℂ}
     have hx' := abs_lt.mp hx
     nlinarith [sq_nonneg z.im, mul_pos (sub_pos.mpr hx'.2) (by linarith : 0 < r + z.re)]
 
-/-- Reverse triangle inequality gives the square-root height bound, even off the collar. -/
 theorem sqrt_height_le (r : ℝ) (z : ℂ) :
     |z.im| ≤ (Complex.sqrt ((r : ℂ)^2 - z^2)).re := by
   rw [Complex.sqrt, Complex.cpow_inv_two_re]
@@ -208,7 +189,6 @@ theorem sqrt_height_le (r : ℝ) (z : ℂ) :
   rw [sq_abs, hre]
   nlinarith [Complex.sq_norm_sub_sq_re z]
 
-/-- A nonzero scalar analytic witness saturating the full-radius estimate. -/
 def sharp (r μ : ℝ) (z : ℂ) : ℂ :=
   Complex.exp (-(μ : ℂ) * Complex.sqrt ((r : ℂ)^2 - z^2))
 
@@ -243,7 +223,6 @@ theorem sharp_control {r μ : ℝ} (hr : 0 < r) (hμ : 0 ≤ μ) :
   refine ⟨analyticOnNhd_sharp hr, norm_sharp_le r hμ, sharp_ne_zero r μ, ?_⟩
   rw [sharp_zero hr, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
 
-/-- A continuous envelope alone has no center decay. -/
 def nonanalyticProfile (z : ℂ) : ℂ := (Real.exp (-|z.im|) : ℂ)
 
 theorem nonanalytic_control :
@@ -289,10 +268,5 @@ assert_pure_kernel sharp_ne_zero
 assert_pure_kernel sharp_control
 assert_pure_kernel nonanalyticProfile
 assert_pure_kernel nonanalytic_control
-
-#print axioms substrip_estimate
-#print axioms collar_decay
-#print axioms sharp_control
-#print axioms nonanalytic_control
 
 end PhysProof.AnalyticCollarDecay

@@ -1,36 +1,7 @@
-/- @dashboard
-id: binary_readout_channel
-label: Binary confusion and outcome-dependent loss as POVMs
-domain: quantum_info
-phase: 3
-difficulty: medium
-blocks: qd_readout_bridge
-blockedBy: repeated_measurement_witness
-desc: Constructs noisy measurement effects and derives uniform calibration and retained-outcome laws.
-relevance: A stated detector-error tolerance needs an operational measurement model.
-ref: Bourennane et al. (2004), witness Eq.1; readout extension derived here
-url: https://arxiv.org/html/quant-ph/0309043
--/
-/- PLAIN
-A fixed readout can mistake no for yes or yes for no. We construct its quantum
-measurement and bound the resulting probability error for every input state.
-Discarding detections is different: unequal retention changes the proportions
-in the retained sample, even if the original measurement was exact.
-confidence: 100
-breaks: Channel parameters are supplied, not measured; conditioning requires positive retention and does not establish fair sampling.
--/
 import PhysProof.Physics.Quantum.RepeatedMeasurementWitness
 
-/-!
-All confusion and retention parameters are fixed independently of the input
-state, so the effects define one POVM on every density operator. The total
-retention probability depends on the state by the Born rule. The conditioned
-distribution is not asserted to be an affine quantum measurement.
-The formulas below are a derived model extension, not a calibration reported
-by the cited experiment. Local implementation of a target projector is separate.
--/
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
+/-! Binary confusion and outcome-dependent loss as POVMs — All confusion and retention parameters are fixed independently of the input state. -/
+
 set_option linter.style.longLine false
 open scoped BigOperators RealInnerProductSpace
 noncomputable section
@@ -51,7 +22,6 @@ theorem no_probability (Λ : POVM Bool d) (ρ : MState d) :
   unfold yesProbability
   linarith
 
-/-- Alpha is no-to-yes error; beta is yes-to-no error, fixed for every state. -/
 structure Confusion where
   alpha : ℝ
   beta : ℝ
@@ -60,7 +30,6 @@ structure Confusion where
   beta_nonneg : 0 ≤ beta
   beta_le_one : beta ≤ 1
 
-/-- A normalized classical conditional reporting law for each ideal outcome. -/
 def reportGiven (r : Confusion) (ideal : Bool) : ProbDistribution Bool :=
   ProbDistribution.mk'
     (fun report => if ideal then (if report then 1-r.beta else r.beta)
@@ -89,7 +58,6 @@ def confused (Λ : POVM Bool d) (r : Confusion) : POVM Bool d where
       _ = Λ.mats true + Λ.mats false := by module
       _ = 1 := by simpa only [Fintype.sum_bool] using Λ.normalized
 
-/-- Actual Born probability after the classical confusion channel. -/
 theorem confused_probability (Λ : POVM Bool d) (ρ : MState d) (r : Confusion) :
     yesProbability (confused Λ r) ρ =
       (1-r.beta)*yesProbability Λ ρ + r.alpha*(1-yesProbability Λ ρ) := by
@@ -104,7 +72,6 @@ theorem confused_affine (Λ : POVM Bool d) (ρ : MState d) (r : Confusion) :
   rw [confused_probability]
   ring
 
-/-- The quantum output is the classical reporting channel applied to the Born law. -/
 theorem classical_postprocessing (Λ : POVM Bool d) (ρ : MState d) (r : Confusion) :
     yesProbability (confused Λ r) ρ =
       ∑ b : Bool, (Λ.measure ρ b : ℝ) * (reportGiven r b true : ℝ) := by
@@ -114,7 +81,6 @@ theorem classical_postprocessing (Λ : POVM Bool d) (ρ : MState d) (r : Confusi
   rw [confused_probability, no_probability]
   ring
 
-/-- The calibration envelope is uniform in the input density. -/
 theorem calibration_bound (Λ : POVM Bool d) (ρ : MState d) (r : Confusion) :
     |yesProbability (confused Λ r) ρ - yesProbability Λ ρ| ≤ max r.alpha r.beta := by
   rw [confused_probability]
@@ -131,7 +97,6 @@ theorem calibrated_to_delta (Λ : POVM Bool d) (ρ : MState d) (r : Confusion)
     |yesProbability (confused Λ r) ρ - yesProbability Λ ρ| ≤ delta :=
   (calibration_bound Λ ρ r).trans (max_le hα hβ)
 
-/-- With nonnegative slope the null ceiling has a sharper affine transfer. -/
 theorem monotone_ceiling (Λ : POVM Bool d) (ρ : MState d) (r : Confusion)
     (c : ℝ) (hs : r.alpha + r.beta ≤ 1) (hc : yesProbability Λ ρ ≤ c) :
     yesProbability (confused Λ r) ρ ≤ r.alpha+(1-r.alpha-r.beta)*c := by
@@ -159,7 +124,6 @@ structure Retention where
   no_nonneg : 0 ≤ no
   no_le_one : no ≤ 1
 
-/-- `none` is discarded; `some b` is a retained report b. -/
 def lossy (Λ : POVM Bool d) (r : Retention) : POVM (Option Bool) d where
   mats b := match b with
     | none => (1-r.yes) • Λ.mats true + (1-r.no) • Λ.mats false
@@ -210,7 +174,6 @@ theorem retention_eq (Λ : POVM Bool d) (ρ : MState d) (r : Retention) :
     retention Λ ρ r = r.yes*yesProbability Λ ρ + r.no*(1-yesProbability Λ ρ) := by
   rw [retention, loss_yes, loss_no]
 
-/-- The retained distribution is defined only with a positive Born denominator. -/
 def retained (Λ : POVM Bool d) (ρ : MState d) (r : Retention)
     (hD : 0 < retention Λ ρ r) : ProbDistribution Bool :=
   ProbDistribution.mk'
@@ -234,7 +197,6 @@ theorem retained_bias (Λ : POVM Bool d) (ρ : MState d) (r : Retention)
   rw [he]
   ring
 
-/-- Equal fixed retention rates remove the selection bias whenever retention is positive. -/
 theorem equal_retention (Λ : POVM Bool d) (ρ : MState d) (r : Retention)
     (hD : 0 < retention Λ ρ r) (he : r.yes = r.no) :
     (retained Λ ρ r hD true : ℝ) = yesProbability Λ ρ := by
@@ -242,14 +204,11 @@ theorem equal_retention (Λ : POVM Bool d) (ρ : MState d) (r : Retention)
   rw [he, sub_self, mul_zero, zero_div] at h
   linarith
 
-/-- No positive-denominator conditional law can be supplied when all detections are lost. -/
 theorem zero_retention (Λ : POVM Bool d) (ρ : MState d) (r : Retention)
     (hy : r.yes = 0) (hn : r.no = 0) : retention Λ ρ r = 0 := by
   rw [retention_eq, hy, hn]
   ring
 
-#check confused_probability
-#check retained_bias
 assert_pure_kernel reportGiven
 assert_pure_kernel confused
 assert_pure_kernel lossy

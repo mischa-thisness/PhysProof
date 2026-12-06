@@ -5,6 +5,7 @@ lean/patches/PrimeNumberTheoremAnd-lean4341.patch, new file Erdos970/ResidueCalc
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 Retained upstream notices are in NOTICE.md; see LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.Complex.RemovableSingularity
@@ -12,6 +13,8 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.Meromorphic.NormalForm
 import PhysProof.Analysis.ComplexAnalysis.Residues.Rectangle
 import Mathlib.Tactic.Abel
+
+/-! Complex Residue Calculus: Residue Calc On Rectangles — Formalizes `HIntegral`, `VIntegral`, `residue_eq_zero_of_not_pole_of_meromorphicAt`, `sumResiduesIn_inter_eq_of_set_eq`. -/
 
 namespace PhysProof.ComplexAnalysis.RectangleResidues
 

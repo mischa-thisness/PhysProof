@@ -3,12 +3,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Reflections in the concrete orthogonal matrix group
-
-Transport between Euclidean isometries and their matrices lets the in-house
-special orthogonal group reuse Mathlib's Cartan–Dieudonné factorization.
--/
+/-! Reflections in the concrete orthogonal matrix group — Transport between Euclidean isometries and their matrices lets the in-house special orthogonal group reuse Mathlib's. -/
 
 noncomputable section
 
@@ -18,7 +13,6 @@ open Matrix Module
 
 abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
 
-/-- Matrix of a Euclidean isometry in the standard orthonormal basis. -/
 def matrixHom (n : ℕ) : (Vec n ≃ₗᵢ[ℝ] Vec n) →* Matrix (Fin n) (Fin n) ℝ where
   toFun e := (Matrix.toEuclideanLin).symm e.toLinearMap
   map_one' := Matrix.toLpLin_symm_id 2
@@ -34,7 +28,6 @@ theorem matrixHom_orthogonal {n : ℕ} (e : Vec n ≃ₗᵢ[ℝ] Vec n) :
     Matrix.conjTranspose_eq_transpose_of_trivial] at h
   convert h using 1 <;> rfl
 
-/-- A concrete orthogonal matrix acts by a Euclidean linear isometry. -/
 def isometryOfOrthogonal {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (hA : A * A.transpose = 1) : Vec n ≃ₗᵢ[ℝ] Vec n := by
   let e : Vec n ≃ₗ[ℝ] Vec n :=
@@ -77,7 +70,6 @@ theorem matrixHom_injective (n : ℕ) : Function.Injective (matrixHom n) := by
   intro x
   exact congrArg (fun T : Vec n →ₗ[ℝ] Vec n => T x) hlin
 
-/-- The faithful action of the concrete special orthogonal matrix group. -/
 def isometryHom (n : ℕ) : SpecialOrthogonalGroup n →* (Vec n ≃ₗᵢ[ℝ] Vec n) where
   toFun A := isometryOfOrthogonal A.val A.property.1
   map_one' := by
@@ -103,7 +95,6 @@ theorem isometryHom_injective (n : ℕ) : Function.Injective (isometryHom n) := 
     LinearMap.det (isometryHom n A).toLinearMap = 1 := by
   rw [← matrixHom_det, matrixHom_isometryHom, A.property.2]
 
-/-- Determinant-one Euclidean isometries give concrete special orthogonal matrices. -/
 def toSpecialOrthogonal {n : ℕ} (e : Vec n ≃ₗᵢ[ℝ] Vec n)
     (hdet : LinearMap.det e.toLinearMap = 1) : SpecialOrthogonalGroup n :=
   ⟨matrixHom n e, matrixHom_orthogonal e, (matrixHom_det e).trans hdet⟩
@@ -115,7 +106,6 @@ def toSpecialOrthogonal {n : ℕ} (e : Vec n ≃ₗᵢ[ℝ] Vec n)
   rw [matrixHom_isometryHom]
   rfl
 
-/-- Reflection across the hyperplane perpendicular to `v`. The zero normal gives identity. -/
 def reflectionMatrix {n : ℕ} (v : Vec n) : Matrix (Fin n) (Fin n) ℝ :=
   matrixHom n ((ℝ ∙ v)ᗮ.reflection)
 
@@ -163,8 +153,6 @@ theorem det_prod_reflectionMatrix {n : ℕ} (l : List (Vec n))
     simp only [List.map_cons, List.prod_cons, Matrix.det_mul, List.length_cons]
     rw [reflectionMatrix_det hv, ih ht, pow_succ, mul_comm]
 
-/-- Cartan–Dieudonné with zero factors removed: every determinant-one matrix is
-a product of an even number of genuine hyperplane reflections, at most `n`. -/
 theorem exists_even_reflection_factorization {n : ℕ} (A : SpecialOrthogonalGroup n) :
     ∃ l : List (Vec n), (∀ v ∈ l, v ≠ 0) ∧ l.length ≤ n ∧ Even l.length ∧
       A.val = (l.map reflectionMatrix).prod := by
@@ -187,7 +175,6 @@ theorem exists_even_reflection_factorization {n : ℕ} (A : SpecialOrthogonalGro
   · apply (neg_one_pow_eq_one_iff_even (by norm_num : (-1 : ℝ) ≠ 1)).mp
     rw [← det_prod_reflectionMatrix t ht, ← htprod, A.property.2]
 
-/-- The product of two genuine hyperplane reflections is a special orthogonal matrix. -/
 def reflectionPair {n : ℕ} (v w : Vec n) (hv : v ≠ 0) (hw : w ≠ 0) :
     SpecialOrthogonalGroup n :=
   ⟨reflectionMatrix v * reflectionMatrix w, by
@@ -198,8 +185,6 @@ def reflectionPair {n : ℕ} (v w : Vec n) (hv : v ≠ 0) (hw : w ≠ 0) :
     · rw [Matrix.det_mul, reflectionMatrix_det hv, reflectionMatrix_det hw]
       norm_num⟩
 
-/-- Reflection pairs generate SO(n). The membership hypothesis is on an explicit
-generating family, and the conclusion follows from even reflection factorization. -/
 theorem eq_top_of_reflectionPair_mem {n : ℕ} (N : Subgroup (SpecialOrthogonalGroup n))
     (hN : ∀ (v w : Vec n) (hv : v ≠ 0) (hw : w ≠ 0), reflectionPair v w hv hw ∈ N) :
     N = ⊤ := by
@@ -237,7 +222,6 @@ theorem eq_top_of_reflectionPair_mem {n : ℕ} (N : Subgroup (SpecialOrthogonalG
   have hAB : A = B := Subtype.ext (hprod.trans hBval.symm)
   rwa [hAB]
 
-/-- A genuine single reflection is excluded by determinant one. -/
 theorem reflectionMatrix_not_specialOrthogonal {n : ℕ} {v : Vec n} (hv : v ≠ 0) :
     ¬ ∃ A : SpecialOrthogonalGroup n, A.val = reflectionMatrix v := by
   rintro ⟨A, hA⟩
@@ -245,7 +229,6 @@ theorem reflectionMatrix_not_specialOrthogonal {n : ℕ} {v : Vec n} (hv : v ≠
   rw [hA, reflectionMatrix_det hv] at hdet
   norm_num at hdet
 
-/-- The nonidentity half-turn in two dimensions requires exactly two factors. -/
 theorem two_dimensional_nontrivial_factorization :
     ∃ l : List (Vec 2), (∀ v ∈ l, v ≠ 0) ∧ l.length = 2 ∧
       (-1 : Matrix (Fin 2) (Fin 2) ℝ) = (l.map reflectionMatrix).prod := by
@@ -267,8 +250,6 @@ theorem two_dimensional_nontrivial_factorization :
   obtain ⟨k, hk⟩ := he
   omega
 
-#check matrixHom
-#check isometryOfOrthogonal
 assert_pure_kernel matrixHom_orthogonal
 assert_pure_kernel isometryOfOrthogonal
 assert_pure_kernel matrixHom_isometryOfOrthogonal
@@ -287,7 +268,5 @@ assert_pure_kernel isometryHom_toSpecialOrthogonal
 assert_pure_kernel eq_top_of_reflectionPair_mem
 assert_pure_kernel reflectionMatrix_not_specialOrthogonal
 assert_pure_kernel two_dimensional_nontrivial_factorization
-
-#print axioms eq_top_of_reflectionPair_mem
 
 end PhysProof.SpecialOrthogonalReflections

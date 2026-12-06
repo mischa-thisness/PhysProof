@@ -6,11 +6,14 @@ PhysProof changes: namespace/imports and local Mathlib compatibility.
 The Diophantine encoding dependency is omitted; the counter simulation is retained.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Foundations.Computability.CounterUniversality.MacroMachine
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Data.Nat.SuccPred
 import Mathlib.Data.Nat.Cast.Order.Ring
 import Mathlib.Computability.TuringMachine.ToPartrec
+
+/-! Counter-Machine Universality: Turing Simulation — Formalizes `Symbol`, `Store`, `restrict_respects`, `restrict_eval_dom`. -/
 
 namespace PhysProof.CounterUniversality
 

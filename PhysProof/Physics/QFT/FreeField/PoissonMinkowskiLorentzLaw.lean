@@ -1,48 +1,7 @@
-/- @dashboard
-id: poisson_minkowski_lorentz_law
-label: Whole-Spacetime Poisson Lorentz Law
-phase: 6
-difficulty: hard
-blocks:
-blockedBy: poisson_minkowski_window_law
-desc: The actual infinite random-measure law is invariant under restricted Lorentz transformations.
-relevance: Establishes full Giry law equality from earned bounded-window covariance.
-diffRationale: Recovers the Giry space using ENNReal bounded evaluations and exhaustion.
-ref: Mathlib Giry measurable evaluations and projective-limit uniqueness
-url: https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Measure/GiryMonad.html
--/
-
 import PhysProof.Physics.QFT.FreeField.PoissonMinkowskiWindowLaw
 
-/-!
-# Whole-spacetime Lorentz invariance of the actual Poisson measure law
+/-! Bounded measurable evaluations with values in `ℝ≥0∞` generate the actual Giry sigma-algebra on all measures on spacetime. -/
 
-Bounded measurable evaluations with values in `ℝ≥0∞` generate the actual Giry
-sigma-algebra on all measures on spacetime. Exhaustion by closed balls recovers
-every measurable evaluation, without any finite-mass or local-finiteness premise.
-Finite joint evaluation laws, hence full bounded-restriction laws, determine a
-probability law on measures. Applying this to the constructed infinite sample
-and its transformed law proves restricted-Lorentz invariance on all spacetime.
-
-The controls distinguish an infinite atom from zero despite identical real
-valued evaluations, establish the full zero-density law, exhibit positive
-one-event probability at positive density, and use a boost that actually moves
-the unit cube. No total spacetime mass is assumed finite. Translation covariance,
-partition independence, global simplicity and the old opaque sprinkling interface
-are not changed or asserted here.
--/
-
-/- PLAIN
-The entire infinite random cloud has the same probability law after a restricted
-Lorentz transformation. The proof uses the full laws in all bounded windows and
-proves that these windows determine the whole law. Infinite masses remain visible:
-converting them to real numbers would lose information and invalidate this step.
-confidence: 95
-breaks: The result concerns the constructed random counting measure and the existing
-restricted Lorentz group. It does not retire the separate opaque sprinkling axiom.
--/
-
-set_option autoImplicit false
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
 
@@ -55,13 +14,9 @@ open PoissonMinkowskiCovariance (unitCube unitCube_measurable unitCube_volume
 abbrev BoundedRegion :=
   {A : Set Spacetime // MeasurableSet A ∧ Bornology.IsBounded A}
 
-/-- Extended nonnegative evaluation retains infinite masses. -/
 noncomputable def boundedEvaluations (ν : Measure Spacetime) (A : BoundedRegion) :
     ℝ≥0∞ := ν A.1
 
-#check boundedEvaluations
-
-/-- Countable bounded exhaustion works for every measure, including infinite atoms. -/
 theorem measure_eq_iSup_bounded (ν : Measure Spacetime) (A : Set Spacetime) :
     ν A = ⨆ n : ℕ, ν (A ∩ Metric.closedBall 0 n) := by
   have hm : Monotone (fun n : ℕ => A ∩ Metric.closedBall (0 : Spacetime) n) := by
@@ -73,7 +28,6 @@ theorem measure_eq_iSup_bounded (ν : Measure Spacetime) (A : Set Spacetime) :
 theorem boundedEvaluations_measurable : Measurable boundedEvaluations :=
   Measurable.of_eval (fun A => Measure.measurable_coe A.2.1)
 
-/-- The comap is the actual Giry space, with no measurable-image shortcut. -/
 theorem boundedEvaluations_comap :
     MeasurableSpace.comap boundedEvaluations inferInstance =
       (inferInstance : MeasurableSpace (Measure Spacetime)) := by
@@ -95,7 +49,6 @@ theorem boundedEvaluations_comap :
     exact measure_eq_iSup_bounded ν A
   simpa only [MeasurableSpace.comap_id] using hi.comap_le
 
-/-- Finite joint bounded evaluations determine probability laws on arbitrary measures. -/
 theorem measureLaw_ext_bounded
     (P Q : Measure (Measure Spacetime)) [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
     (h : ∀ (ι : Type) [Fintype ι] (A : ι → Set Spacetime),
@@ -116,7 +69,6 @@ theorem measureLaw_ext_bounded
   obtain ⟨T, hT, rfl⟩ := hS'
   rw [← Measure.map_apply hm hT, ← Measure.map_apply hm hT, he]
 
-/-- Full bounded restrictions determine the whole law, including all joint dependence. -/
 theorem measureLaw_ext_of_bounded_restrictions
     (P Q : Measure (Measure Spacetime)) [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
     (h : ∀ W, MeasurableSet W → Bornology.IsBounded W →
@@ -141,7 +93,6 @@ theorem measureLaw_ext_of_bounded_restrictions
     _ = Q.map E := by
       rw [Measure.map_map hm (measure_restrict_measurable W hW), he]
 
-/-- Full actual random-measure invariance under the existing restricted Lorentz group. -/
 theorem countingMeasureLaw_lorentz (ρ : ℝ≥0) (Λ : RestrictedLorentzGroup) :
     (countingMeasureLaw ρ).map
         (fun ν : Measure Spacetime => ν.map (lorentzEuclidean Λ)) =
@@ -185,15 +136,11 @@ theorem countingMeasureLaw_lorentz (ρ : ℝ≥0) (Λ : RestrictedLorentzGroup) 
     _ = (countingMeasureLaw ρ).map (fun ν => ν.restrict W) :=
       (countingMeasureLaw_restrict_bounded ρ W hW hbW).symm
 
-/-- An infinite atom is a valid measure, and must remain distinct from zero. -/
 noncomputable def infiniteAtom : Measure Spacetime := (∞ : ℝ≥0∞) • Measure.dirac 0
-
-#check infiniteAtom
 
 theorem infiniteAtom_singleton : infiniteAtom {0} = ∞ := by
   simp [infiniteAtom, Measure.smul_apply]
 
-/-- Every real-valued evaluation loses this distinction, even on bounded regions. -/
 theorem infiniteAtom_real_evaluations (A : Set Spacetime) :
     infiniteAtom.real A = (0 : Measure Spacetime).real A := by
   simp [infiniteAtom, measureReal_def, Measure.smul_apply, ENNReal.toReal_mul]
@@ -209,7 +156,6 @@ example : boundedEvaluations infiniteAtom
     ⟨{0}, measurableSet_singleton _, Bornology.isBounded_singleton⟩ = ∞ :=
   infiniteAtom_singleton
 
-/-- Zero intensity gives the zero measure on all spacetime, not just zero scalar marginals. -/
 theorem countingMeasureLaw_zero :
     countingMeasureLaw 0 = Measure.dirac (0 : Measure Spacetime) := by
   have hc : Measurable (fun ν : FiniteMeasure Spacetime => (ν : Measure Spacetime)) :=
@@ -220,7 +166,6 @@ theorem countingMeasureLaw_zero :
     Measure.map_dirac' hc, Measure.map_dirac' (measure_restrict_measurable W hW)]
   simp
 
-/-- The positive-density whole-space law has positive probability of one point in the cube. -/
 theorem countingMeasureLaw_one_pos (ρ : ℝ≥0) (hρ : 0 < ρ) :
     0 < ((countingMeasureLaw ρ).map
       (fun ν : Measure Spacetime => ν.real unitCube)).real {1} := by
@@ -246,7 +191,6 @@ theorem countingMeasureLaw_ne_dirac_zero (ρ : ℝ≥0) (hρ : 0 < ρ) :
   rw [h, Measure.map_dirac' hm] at hp
   simp [measureReal_def] at hp
 
-/-- The law is invariant under a boost that genuinely changes the cube. -/
 theorem rationalBoost_law :
     (lorentzEuclidean rationalBoost) '' unitCube ≠ unitCube ∧
     (countingMeasureLaw 1).map
@@ -269,10 +213,5 @@ assert_pure_kernel countingMeasureLaw_zero
 assert_pure_kernel countingMeasureLaw_one_pos
 assert_pure_kernel countingMeasureLaw_ne_dirac_zero
 assert_pure_kernel rationalBoost_law
-
-#print axioms boundedEvaluations_comap
-#print axioms measureLaw_ext_of_bounded_restrictions
-#print axioms countingMeasureLaw_lorentz
-#print axioms countingMeasureLaw_ne_dirac_zero
 
 end PhysProof.PoissonMinkowskiLorentzLaw

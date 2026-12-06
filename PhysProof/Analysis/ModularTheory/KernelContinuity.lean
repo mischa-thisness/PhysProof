@@ -5,6 +5,7 @@ lean/OAI/Analysis/ModularRecovery/KernelContinuity.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.PositiveKernels
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
@@ -12,9 +13,9 @@ import Mathlib.Analysis.CStarAlgebra.SpecialFunctions.PosPart
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 
-namespace PhysProof.ModularTheory
-
 /-! Scalar kernel bounds, continuity, and spectral representations. -/
+
+namespace PhysProof.ModularTheory
 
 universe u uι
 

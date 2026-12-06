@@ -1,33 +1,20 @@
 import PhysProof.Algebra.LieGroup.OctonionQuaternionCommutator
 import Mathlib.GroupTheory.Subgroup.Center
 
-/-!
-# The finite center of the quaternion fixer
-
-The actual pointwise quaternion fixer has exactly two central elements: identity
-and the grading involution. A nonconstant path in its intersection with a
-subgroup therefore contains a noncentral element, even when its endpoint is the
-central grading involution. No connectedness of the intersection is assumed.
-This supplies the noncentral input for a later normal-subgroup classification;
-that classification and simplicity are not asserted here.
--/
+/-! The finite center of the quaternion fixer — The actual pointwise quaternion fixer has exactly two central elements: identity and the grading involution. -/
 
 noncomputable section
 open scoped Quaternion
 
 namespace PhysProof.Octonion
 
-/-- The grading involution as an element of the actual quaternion fixer. -/
 def quaternionFixerGrading : quaternionSubalgebraFixer :=
   ⟨gradingAut, by intro a; simp [gradingAut, gradingEquiv]⟩
-
-#check quaternionFixerGrading
 
 theorem quaternionFixerGrading_ne_one : quaternionFixerGrading ≠ 1 := by
   intro h
   exact gradingAut_ne_one (congrArg Subtype.val h)
 
-/-- Grading is central in the fixer, although it is not the identity. -/
 theorem quaternionFixerGrading_mem_center :
     quaternionFixerGrading ∈ Subgroup.center quaternionSubalgebraFixer := by
   rw [Subgroup.mem_center_iff]
@@ -40,8 +27,6 @@ theorem quaternionFixerGrading_mem_center :
   intro x
   simp [equiv_mul_apply, gradingAut, gradingEquiv]
 
-/-- The center of the concrete quaternion fixer consists exactly of identity
-and grading. Two coordinate commutations suffice for the forward implication. -/
 theorem quaternionFixer_mem_center_iff (g : quaternionSubalgebraFixer) :
     g ∈ Subgroup.center quaternionSubalgebraFixer ↔
       g = 1 ∨ g = quaternionFixerGrading := by
@@ -91,8 +76,6 @@ theorem quaternionFixer_mem_center_iff (g : quaternionSubalgebraFixer) :
     · exact (Subgroup.center quaternionSubalgebraFixer).one_mem
     · exact quaternionFixerGrading_mem_center
 
-/-- A path in the actual intersection with distinct endpoints cannot remain
-in the two-point center. Its noncentral point need not be its endpoint. -/
 theorem exists_noncentral_of_joined_ne_one (N : Subgroup Aut)
     (k : ↥(N ⊓ quaternionSubalgebraFixer)) (hk : k ≠ 1)
     (hp : Joined (1 : ↥(N ⊓ quaternionSubalgebraFixer)) k) :
@@ -122,8 +105,6 @@ theorem exists_noncentral_of_joined_ne_one (N : Subgroup Aut)
       ⟨incl 1, q.source_mem_range, incl k, q.target_mem_range, hne⟩
   exact hinfinite hfinite
 
-/-- Every nontrivial connected normal subgroup of actual octonion
-automorphisms has a noncentral element in the quaternion fixer. -/
 theorem exists_noncentral_quaternion_inter (N : Subgroup Aut) [N.Normal]
     [ConnectedSpace N] (hN : N ≠ ⊥) :
     ∃ f : quaternionSubalgebraFixer,
@@ -131,16 +112,10 @@ theorem exists_noncentral_quaternion_inter (N : Subgroup Aut) [N.Normal]
   obtain ⟨k, hk, hp⟩ := exists_joined_ne_one_quaternion_inter N hN
   exact exists_noncentral_of_joined_ne_one N k hk hp
 
-#check quaternionFixer_mem_center_iff
-#check exists_noncentral_of_joined_ne_one
-#check exists_noncentral_quaternion_inter
-
--- The endpoint may be central and nonidentity at the same time.
 example : quaternionFixerGrading ≠ 1 ∧
     quaternionFixerGrading ∈ Subgroup.center quaternionSubalgebraFixer :=
   ⟨quaternionFixerGrading_ne_one, quaternionFixerGrading_mem_center⟩
 
--- A path ending at central grading still has a noncentral intermediate point.
 example : ∃ f : quaternionSubalgebraFixer,
     f.val ∈ quaternionSubalgebraFixer ∧ f ∉ Subgroup.center quaternionSubalgebraFixer := by
   let incl : quaternionSubalgebraFixer →
@@ -153,7 +128,6 @@ example : ∃ f : quaternionSubalgebraFixer,
     exact gradingAut_ne_one (congrArg Subtype.val h)
   · exact ⟨p.map hc⟩
 
--- The normal connected endpoint is instantiated on the whole actual group.
 example : ∃ f : quaternionSubalgebraFixer, f ∉ Subgroup.center quaternionSubalgebraFixer := by
   letI : ConnectedSpace (⊤ : Subgroup Aut) :=
     Subtype.connectedSpace (show IsConnected (↑(⊤ : Subgroup Aut) : Set Aut) from
@@ -166,7 +140,6 @@ example : ∃ f : quaternionSubalgebraFixer, f ∉ Subgroup.center quaternionSub
   obtain ⟨f, _, hf⟩ := exists_noncentral_quaternion_inter ⊤ htop
   exact ⟨f, hf⟩
 
--- The bottom subgroup cannot satisfy the conclusion.
 example : ¬ ∃ f : quaternionSubalgebraFixer,
     f.val ∈ (⊥ : Subgroup Aut) ∧ f ∉ Subgroup.center quaternionSubalgebraFixer := by
   rintro ⟨f, hf, hc⟩
@@ -179,5 +152,3 @@ assert_pure_kernel PhysProof.Octonion.quaternionFixerGrading_mem_center
 assert_pure_kernel PhysProof.Octonion.quaternionFixer_mem_center_iff
 assert_pure_kernel PhysProof.Octonion.exists_noncentral_of_joined_ne_one
 assert_pure_kernel PhysProof.Octonion.exists_noncentral_quaternion_inter
-#print axioms PhysProof.Octonion.quaternionFixer_mem_center_iff
-#print axioms PhysProof.Octonion.exists_noncentral_quaternion_inter

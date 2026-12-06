@@ -5,12 +5,13 @@ lean/OAI/Analysis/ModularRecovery/PolarCutoff.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.TomitaResolvent
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 
-namespace PhysProof.ModularTheory
-
 /-! Continuous functional calculus and bounded polar truncation in C*-algebras. -/
+
+namespace PhysProof.ModularTheory
 
 universe uA
 

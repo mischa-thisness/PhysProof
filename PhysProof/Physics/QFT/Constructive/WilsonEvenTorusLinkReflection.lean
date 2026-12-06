@@ -1,55 +1,10 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Physics.QFT.Constructive.WilsonEvenTorusReflection
 import PhysProof.Physics.QFT.Constructive.WilsonLinkReflection
 import PhysProof.Physics.QFT.Constructive.WilsonLinkAction
 import PhysProof.Physics.QFT.Constructive.WilsonPositivePairing
 
-/-!
-# Even-torus link reflection positivity (`d ≥ 1`, `L = 2m`)
+/-! Even-torus link reflection positivity (`d ≥ 1`, `L = 2m`) — This module generalizes the Osterwalder–Seiler link-reflection action splitting, crossing-link Haar doubling. -/
 
-This module generalizes the Osterwalder–Seiler link-reflection action splitting,
-crossing-link Haar doubling, and exponential-kernel link reflection positivity
-($\beta \ge 0$) from $d = 4, L = 4$ to arbitrary spacetime dimension $d$ and
-arbitrary even torus side length $L = 2m$ (`[NeZero m]`).
-
-## Mathematical structure
-
-For an even side length $L = 2m$ ($m \ge 1$), link reflection in direction
-$\nu : \mathrm{Fin}\ d$ acts on coordinates in $\mathbb{Z}/2m\mathbb{Z}$ by
-$z \mapsto 1 - z$ on sites (`linkReflectSite`) and $z \mapsto -z$ on the base
-sites of normal links (`linkReflectEdge`):
-
-1. **Crossing cuts (`CutSiteEven m ν` / `CrossingEven m ν`):**
-   Normal links `(x, ν)` with `(x ν).val = 0 ∨ (x ν).val = m` are fixed as
-   unoriented links and inverted by `linkReflectConfig`. They lie on the two
-   reflection hyperplanes $x_\nu = 1/2$ (between $0$ and $1$) and
-   $x_\nu = m + 1/2$ (between $m$ and $m+1$). Indexing half-links directly by
-   `CutSiteEven m ν := {x : Site d (2 * m) // (x ν).val = 0 ∨ (x ν).val = m}`
-   keeps the two cuts disjoint for every $m \ge 1$ (since $0 \ne m$), including
-   the minimal even torus $m = 1$ ($L = 2$).
-2. **Positive internal half (`InternalEven m ν`):**
-   * Normal links `(x, ν)` with `1 ≤ (x ν).val ∧ (x ν).val < m`.
-   * Tangential links `(x, μ)` ($\mu \ne \nu$) with
-     `1 ≤ (x ν).val ∧ (x ν).val ≤ m`.
-3. **Doubled Haar coordinates (`glueEven`):**
-   Each crossing link is reconstructed as `(boundary Y c)⁻¹ * boundary X c` at
-   the lower cut `(c.1 ν).val = 0` and `(boundary X c)⁻¹ * boundary Y c` at the
-   upper cut `(c.1 ν).val = m`. This map pushes the product Haar measure on two
-   independent half-configurations (`HalfConfigEven N m ν`) forward to the exact
-   full-torus Haar measure and exchanges the two halves under `linkReflectConfig`.
-4. **Action factorization and exponential-kernel positivity (`wilsonAction_glueEven`,
-   `actual_scalar_positive_even`, `scalar_link_reflection_positive_even`):**
-   Every crossing plaquette factors as the normalized trace pairing
-   `normalizedTrace (crossingFeatureEven m ν p X * (crossingFeatureEven m ν p Y)⁻¹)`.
-   Expanding the exponential of the crossing-plaquette sum via
-   `WilsonPositiveKernel.integral_exp_sum_normalizedTrace_nonneg` yields scalar
-   and matrix link reflection positivity for every $\beta \ge 0$.
--/
-
-set_option autoImplicit false
 set_option maxRecDepth 10000
 noncomputable section
 
@@ -62,8 +17,6 @@ open scoped ENNReal BigOperators
 
 variable {N d m : ℕ} [NeZero m]
 
-/-! ## Section 1: `ZMod (2 * m)` arithmetic for link reflection (`z ↦ 1 - z` and `z ↦ -z`) -/
-
 instance fact_one_lt_two_mul : Fact (1 < 2 * m) :=
   ⟨by have := NeZero.pos m; omega⟩
 
@@ -73,7 +26,6 @@ theorem val_one_even : (1 : ZMod (2 * m)).val = 1 :=
 theorem eq_zero_of_val_eq_zero {z : ZMod (2 * m)} (hz : z.val = 0) : z = 0 := by
   rw [← ZMod.natCast_zmod_val z, hz, Nat.cast_zero]
 
-/-- Exact value of `(1 - z).val` in `ZMod (2 * m)` for `m ≥ 1`. -/
 theorem val_one_sub_even (z : ZMod (2 * m)) :
     (1 - z).val =
       if z.val = 0 then 1
@@ -102,17 +54,12 @@ theorem val_one_sub_even (z : ZMod (2 * m)) :
           _ = 1 := by rw [ZMod.natCast_self (2 * m), zero_add]
       rw [← hcast, ZMod.val_natCast_of_lt hlt']
 
-/-- Normal-link partition arithmetic on `ZMod (2 * m)`: reflected internal normal
-links are precisely those that are neither crossing (`0` or `m`) nor positive
-internal (`1 ≤ z.val < m`). -/
 theorem even_normal (z : ZMod (2 * m)) :
     (1 ≤ (-z).val ∧ (-z).val < m) ↔
       ¬ (z.val = 0 ∨ z.val = m) ∧ ¬ (1 ≤ z.val ∧ z.val < m) := by
   have hm := NeZero.pos m
   rcases val_neg_even z with ⟨hz0, hneg0⟩ | ⟨hpos, hlt, hneg⟩ <;> omega
 
-/-- Tangential-link partition arithmetic on `ZMod (2 * m)`: `z ↦ 1 - z` exchanges
-the positive half `1 ≤ z.val ≤ m` with its complement. -/
 theorem even_tangent (z : ZMod (2 * m)) :
     (1 ≤ (1 - z).val ∧ (1 - z).val ≤ m) ↔ ¬ (1 ≤ z.val ∧ z.val ≤ m) := by
   rw [val_one_sub_even]
@@ -121,13 +68,10 @@ theorem even_tangent (z : ZMod (2 * m)) :
   split_ifs <;> omega
 
 omit [NeZero m] in
-/-- Crossing normal links are disjoint from positive internal normal links. -/
 theorem even_crossing_not_normal (z : ZMod (2 * m)) (h : z.val = 0 ∨ z.val = m) :
     ¬ (1 ≤ z.val ∧ z.val < m) := by
   omega
 
-/-- At the upper midpoint cut `z.val = m`, `1 - z = z + 1` in `ZMod (2 * m)` because
-`-z = z`. -/
 theorem one_sub_eq_add_one_of_val_eq_half (z : ZMod (2 * m)) (hz : z.val = m) :
     1 - z = z + 1 := by
   have hneg : -z = z := (neg_eq_self_even_iff z).mpr (Or.inr hz)
@@ -136,7 +80,6 @@ theorem one_sub_eq_add_one_of_val_eq_half (z : ZMod (2 * m)) (hz : z.val = m) :
     _ = 1 + z := by rw [hneg]
     _ = z + 1 := add_comm 1 z
 
-/-- At the upper cut `(p ν).val = m`, `linkReflectSite ν p = shift p ν`. -/
 theorem linkReflectSite_plane_half (ν : Fin d) (p : Site d (2 * m)) (hp : (p ν).val = m) :
     linkReflectSite ν p = shift p ν := by
   funext j
@@ -145,7 +88,6 @@ theorem linkReflectSite_plane_half (ν : Fin d) (p : Site d (2 * m)) (hp : (p ν
     simp [linkReflectSite, shift, shiftBy, one_sub_eq_add_one_of_val_eq_half (p ν) hp]
   · simp [linkReflectSite, shift, shiftBy, hj]
 
-/-- At the lower cut `(p ν).val = 0`, `linkReflectSite ν (shift p ν) = p`. -/
 theorem linkReflectSite_shift_plane_zero (ν : Fin d) (p : Site d (2 * m))
     (hp : (p ν).val = 0) :
     linkReflectSite ν (shift p ν) = p := by
@@ -156,10 +98,6 @@ theorem linkReflectSite_shift_plane_zero (ν : Fin d) (p : Site d (2 * m))
     simp [linkReflectSite, shift, shiftBy, hp0]
   · simp [linkReflectSite, shift, shiftBy, hj]
 
-/-! ## Section 2: Link-reflection edge partition and doubled Haar coordinates -/
-
-/-- Stored links lying wholly in the positive half of `Edge d (2 * m)` under
-link reflection across `ν`. -/
 def InternalEven (m : ℕ) (ν : Fin d) (e : Edge d (2 * m)) : Prop :=
   if e.2 = ν then 1 ≤ (e.1 ν).val ∧ (e.1 ν).val < m
   else 1 ≤ (e.1 ν).val ∧ (e.1 ν).val ≤ m
@@ -169,26 +107,20 @@ instance (m : ℕ) (ν : Fin d) : DecidablePred (InternalEven m ν) := fun _ => 
 
 abbrev InternalEdgeEven (m : ℕ) (ν : Fin d) := {e : Edge d (2 * m) // InternalEven m ν e}
 
-/-- Sites indexing the two midpoint cuts `(x ν).val = 0` and `(x ν).val = m`.
-Because `0 ≠ m` for `[NeZero m]`, the two cuts are disjoint for every `m ≥ 1`. -/
 abbrev CutSiteEven (m : ℕ) (ν : Fin d) :=
   {x : Site d (2 * m) // (x ν).val = 0 ∨ (x ν).val = m}
 
 abbrev HalfEdgeEven (m : ℕ) (ν : Fin d) := InternalEdgeEven m ν ⊕ CutSiteEven m ν
 abbrev HalfConfigEven (N m : ℕ) (ν : Fin d) := ConfigSpace N (HalfEdgeEven m ν)
 
-/-- Internal-link coordinate of a half configuration. -/
 def internalEven {ν : Fin d} (X : HalfConfigEven N m ν) (e : InternalEdgeEven m ν) :
     GaugeGroup N :=
   X (.inl e)
 
-/-- Half-link coordinate at a midpoint cut, oriented from the midpoint into the
-positive half. -/
 def boundaryEven {ν : Fin d} (X : HalfConfigEven N m ν) (c : CutSiteEven m ν) :
     GaugeGroup N :=
   X (.inr c)
 
-/-- Product Haar measure on the independent coordinates of one half-torus. -/
 def halfMeasureEven (N m : ℕ) [NeZero m] (ν : Fin d) : Measure (HalfConfigEven N m ν) :=
   configMeasure N (HalfEdgeEven m ν)
 
@@ -196,7 +128,6 @@ instance halfMeasureEven_isProbability (N m : ℕ) [NeZero m] (ν : Fin d) :
     IsProbabilityMeasure (halfMeasureEven N m ν) := by
   unfold halfMeasureEven; infer_instance
 
-/-- Stored normal links crossing either of the two link-reflection cuts. -/
 def CrossingEven (m : ℕ) (ν : Fin d) (e : Edge d (2 * m)) : Prop :=
   e.2 = ν ∧ ((e.1 ν).val = 0 ∨ (e.1 ν).val = m)
 
@@ -205,7 +136,6 @@ instance (m : ℕ) (ν : Fin d) : DecidablePred (CrossingEven m ν) := fun _ => 
 
 abbrev CrossingEdgeEven (m : ℕ) (ν : Fin d) := {e : Edge d (2 * m) // CrossingEven m ν e}
 
-/-- Full crossing link associated to a cut site `c`. -/
 def crossEdgeEven (m : ℕ) (ν : Fin d) (c : CutSiteEven m ν) : Edge d (2 * m) :=
   (c.1, ν)
 
@@ -214,7 +144,6 @@ theorem crossEdgeEven_crossing (m : ℕ) (ν : Fin d) (c : CutSiteEven m ν) :
     CrossingEven m ν (crossEdgeEven m ν c) :=
   ⟨rfl, c.2⟩
 
-/-- Cut site of a crossing edge. -/
 def crossEndpointEven (m : ℕ) (ν : Fin d) (e : CrossingEdgeEven m ν) : CutSiteEven m ν :=
   ⟨e.1.1, e.2.2⟩
 
@@ -228,7 +157,6 @@ theorem crossEdgeEven_crossEndpointEven (m : ℕ) (ν : Fin d) (e : CrossingEdge
     crossEdgeEven m ν (crossEndpointEven m ν e) = e :=
   Prod.ext rfl e.2.1.symm
 
-/-- Bijection between cut sites and crossing normal links. -/
 def crossingEdgeEquivEven (m : ℕ) (ν : Fin d) : CutSiteEven m ν ≃ CrossingEdgeEven m ν where
   toFun c := ⟨crossEdgeEven m ν c, crossEdgeEven_crossing m ν c⟩
   invFun := crossEndpointEven m ν
@@ -246,8 +174,6 @@ theorem crossingEven_not_internalEven (ν : Fin d) (e : Edge d (2 * m))
     (h : CrossingEven m ν e) : ¬ InternalEven m ν e := by
   simpa only [InternalEven, if_pos h.1] using even_crossing_not_normal (e.1 ν) h.2
 
-/-- Reflected internal links are exactly the links that are neither crossing nor
-positive internal. -/
 theorem internalEven_reflect_iff (ν : Fin d) (e : Edge d (2 * m)) :
     InternalEven m ν (linkReflectEdge ν e) ↔
       ¬ CrossingEven m ν e ∧ ¬ InternalEven m ν e := by
@@ -257,13 +183,11 @@ theorem internalEven_reflect_iff (ν : Fin d) (e : Edge d (2 * m)) :
   · simpa [InternalEven, CrossingEven, linkReflectEdge, linkReflectSite, h]
       using even_tangent (e.1 ν)
 
-/-- Tripartition of `Edge d (2 * m)` under link reflection. -/
 theorem link_partition_even (ν : Fin d) (e : Edge d (2 * m)) :
     CrossingEven m ν e ∨ InternalEven m ν e ∨ InternalEven m ν (linkReflectEdge ν e) := by
   rw [internalEven_reflect_iff]
   tauto
 
-/-- Every crossing edge is fixed by `linkReflectEdge`. -/
 theorem linkReflectEdge_crossingEven (ν : Fin d) (e : Edge d (2 * m))
     (h : CrossingEven m ν e) : linkReflectEdge ν e = e := by
   have hx := (reflectSite_fixed_even_iff ν e.1).2 h.2
@@ -272,7 +196,6 @@ theorem linkReflectEdge_crossingEven (ν : Fin d) (e : Edge d (2 * m))
 abbrev FullIndexEven (m : ℕ) (ν : Fin d) :=
   CutSiteEven m ν ⊕ (InternalEdgeEven m ν ⊕ InternalEdgeEven m ν)
 
-/-- Map from decomposed link indices to `Edge d (2 * m)`. -/
 def splitEdgeEven (ν : Fin d) : FullIndexEven m ν → Edge d (2 * m)
   | .inl c => crossEdgeEven m ν c
   | .inr (.inl e) => e.1
@@ -323,9 +246,6 @@ theorem splitEdgeEven_bijective (ν : Fin d) :
 def splitEdgeEquiv_link_even (ν : Fin d) : FullIndexEven m ν ≃ Edge d (2 * m) :=
   Equiv.ofBijective (splitEdgeEven ν) (splitEdgeEven_bijective ν)
 
-/-- Reconstruct a crossing link from its two half-links. At the lower cut
-`(c.1 ν).val = 0`, the stored link goes from negative to positive (`y⁻¹ * x`);
-at the upper cut `(c.1 ν).val = m`, it goes from positive to negative (`x⁻¹ * y`). -/
 def crossingValueEven (ν : Fin d) (c : CutSiteEven m ν) (x y : GaugeGroup N) :
     GaugeGroup N :=
   if (c.1 ν).val = 0 then y⁻¹ * x else x⁻¹ * y
@@ -373,7 +293,6 @@ theorem measurePreserving_halfDataEven (ν : Fin d) :
     (ν := configMeasure N (CutSiteEven m ν))
   exact h4.comp (h3.comp (h2.comp h1))
 
-/-- Orientation adjustment on negative internal normal links. -/
 def orientEven (ν : Fin d) (i : FullIndexEven m ν) (g : GaugeGroup N) : GaugeGroup N :=
   match i with
   | .inr (.inr e) => if e.1.2 = ν then g⁻¹ else g
@@ -406,8 +325,6 @@ def orientEquivEven (ν : Fin d) (i : FullIndexEven m ν) : GaugeGroup N ≃ᵐ 
   measurable_toFun := (continuous_orientEven ν i).measurable
   measurable_invFun := (continuous_orientEven ν i).measurable
 
-/-- Measurable equivalence splitting `ConfigSpace N (Edge d (2 * m))` into
-crossing, positive internal, and reflected-positive internal coordinates. -/
 def splitConfigEquiv_link_even (ν : Fin d) :
     ConfigSpace N (Edge d (2 * m)) ≃ᵐ FullDataEven N m ν :=
   (MeasurableEquiv.piCongrLeft (fun _ => GaugeGroup N) (splitEdgeEquiv_link_even ν)).symm |>.trans
@@ -454,7 +371,6 @@ theorem measurePreserving_splitConfig_link_even (ν : Fin d) :
       (fun _ : InternalEdgeEven m ν ⊕ InternalEdgeEven m ν => suHaar N))
   exact h4.comp (h3.comp (h2.comp h1))
 
-/-- Reconstruct a full configuration on `Edge d (2 * m)` from two half-configurations. -/
 def glueEven (ν : Fin d) (X Y : HalfConfigEven N m ν) : ConfigSpace N (Edge d (2 * m)) :=
   (splitConfigEquiv_link_even ν).symm (halfDataEven ν (X, Y))
 
@@ -539,7 +455,6 @@ theorem crossingValueEven_swap (ν : Fin d) (c : CutSiteEven m ν) (x y : GaugeG
     crossingValueEven ν c y x = (crossingValueEven ν c x y)⁻¹ := by
   by_cases h : (c.1 ν).val = 0 <;> simp [crossingValueEven, h]
 
-/-- Link reflection exchanges the two doubled half-configurations on `Edge d (2 * m)`. -/
 theorem linkReflectConfig_glueEven (ν : Fin d) (X Y : HalfConfigEven N m ν) :
     linkReflectConfig ν (glueEven ν X Y) = glueEven ν Y X := by
   apply (splitConfigEquiv_link_even ν).injective
@@ -561,7 +476,6 @@ theorem linkReflectConfig_glueEven (ν : Fin d) (X Y : HalfConfigEven N m ν) :
         linkReflectConfig ν (glueEven ν Y X) e
       rw [linkReflectConfig_involutive, glueEven_internal, glueEven_reflected_internal]
 
-/-- Positive-half completion with identity on the reflected half. -/
 def completionEven (ν : Fin d) (X : HalfConfigEven N m ν) : ConfigSpace N (Edge d (2 * m)) :=
   glueEven ν X 1
 
@@ -595,7 +509,6 @@ theorem partitionZ_glueEven (ν : Fin d) (β : ℝ) :
   integral_glueEven ν _
     ((measurable_const.mul (continuous_wilsonGibbsAction _).measurable).exp)
 
-/-- Normalized Wilson Gibbs law in doubled half-link coordinates on `Edge d (2 * m)`. -/
 def doubledGibbsEven (ν : Fin d) (β : ℝ) :
     Measure (HalfConfigEven N m ν × HalfConfigEven N m ν) :=
   gibbsMeasure ((halfMeasureEven N m ν).prod (halfMeasureEven N m ν))
@@ -656,20 +569,15 @@ theorem integral_wilsonGibbs_glueEven_density (ν : Fin d) (β : ℝ)
   exact (integral_glueEven ν _
     (((measurable_const.mul (continuous_wilsonGibbsAction _).measurable).exp).mul hF)).symm
 
-/-! ## Section 3: Plaquette partition and crossing-interaction factorization -/
-
-/-- A torus plaquette's plane contains the reflection normal `ν`. -/
 def CrossesEven (m : ℕ) (ν : Fin d) (p : TorusPlaq d (2 * m)) : Prop :=
   p.2.1.1 = ν ∨ p.2.1.2 = ν
 
 instance (ν : Fin d) : DecidablePred (CrossesEven m ν) := fun _ => by
   unfold CrossesEven; infer_instance
 
-/-- Plaquettes crossing either of the two link-reflection cuts `(p.1 ν).val = 0` or `m`. -/
 def CrossingPlaqEven (m : ℕ) (ν : Fin d) (p : TorusPlaq d (2 * m)) : Prop :=
   CrossesEven m ν p ∧ ((p.1 ν).val = 0 ∨ (p.1 ν).val = m)
 
-/-- Plaquettes lying wholly within the positive internal half `{1, ..., m}`. -/
 def PositivePlaqEven (m : ℕ) (ν : Fin d) (p : TorusPlaq d (2 * m)) : Prop :=
   if CrossesEven m ν p then 1 ≤ (p.1 ν).val ∧ (p.1 ν).val < m
   else 1 ≤ (p.1 ν).val ∧ (p.1 ν).val ≤ m
@@ -702,7 +610,6 @@ theorem plaquette_partition_even (ν : Fin d) (p : TorusPlaq d (2 * m)) :
   rw [positivePlaqEven_reflect_iff]
   tauto
 
-/-- Every link of a positive internal plaquette belongs to `InternalEven m ν`. -/
 theorem positivePlaqEven_support (ν : Fin d) (p : TorusPlaq d (2 * m))
     (hp : PositivePlaqEven m ν p) (i : Fin 4) :
     InternalEven m ν (plaqTuple p i).1 := by
@@ -721,11 +628,9 @@ theorem positivePlaqEven_support (ν : Fin d) (p : TorusPlaq d (2 * m))
     fin_cases i <;>
       simp [InternalEven, plaqTuple, shift, shiftBy, h1, h2, Ne.symm h1, Ne.symm h2, hp]
 
-/-- Action of the positive internal plaquettes on `TorusPlaq d (2 * m)`. -/
 def positiveActionEven (ν : Fin d) (U : ConfigSpace N (Edge d (2 * m))) : ℝ :=
   ∑ p : TorusPlaq d (2 * m), if PositivePlaqEven m ν p then plaqAction (plaqTuple p) U else 0
 
-/-- Action of the crossing plaquettes at both cuts on `TorusPlaq d (2 * m)`. -/
 def crossingActionEven (ν : Fin d) (U : ConfigSpace N (Edge d (2 * m))) : ℝ :=
   ∑ p : TorusPlaq d (2 * m), if CrossingPlaqEven m ν p then plaqAction (plaqTuple p) U else 0
 
@@ -749,7 +654,6 @@ theorem continuous_crossingActionEven (ν : Fin d) :
   · simpa [h] using
       (continuous_const : Continuous (fun _ : ConfigSpace N (Edge d (2 * m)) => (0 : ℝ)))
 
-/-- Exact link-reflection decomposition of the full Wilson action on `TorusPlaq d (2 * m)`. -/
 theorem wilsonAction_link_split_even (ν : Fin d) (U : ConfigSpace N (Edge d (2 * m))) :
     wilsonGibbsAction (torusPlaquettes d (2 * m)) U =
       crossingActionEven ν U + positiveActionEven ν U +
@@ -778,7 +682,6 @@ theorem wilsonAction_link_split_even (ν : Fin d) (U : ConfigSpace N (Edge d (2 
 abbrev CrossingPlaquetteEven (m : ℕ) (ν : Fin d) :=
   {p : TorusPlaq d (2 * m) // CrossingPlaqEven m ν p}
 
-/-- Tangential direction of a crossing plaquette on `TorusPlaq d (2 * m)`. -/
 def crossingDirectionEven (ν : Fin d) (p : CrossingPlaquetteEven m ν) : Fin d :=
   if p.1.2.1.1 = ν then p.1.2.1.2 else p.1.2.1.1
 
@@ -790,16 +693,13 @@ theorem crossingDirectionEven_ne (ν : Fin d) (p : CrossingPlaquetteEven m ν) :
   · exact fun h' => (ne_of_lt p.1.2.2) (h.trans h'.symm)
   · exact h
 
-/-- Cut site of a crossing plaquette. -/
 def crossingCutSite (ν : Fin d) (p : CrossingPlaquetteEven m ν) : CutSiteEven m ν :=
   ⟨p.1.1, p.2.2⟩
 
-/-- Tangential translation preserves `CutSiteEven m ν`. -/
 def cutShiftEven (ν : Fin d) (c : CutSiteEven m ν) (μ : Fin d) (hμ : μ ≠ ν) :
     CutSiteEven m ν :=
   ⟨shift c.1 μ, by simpa [shift, shiftBy, Ne.symm hμ] using c.2⟩
 
-/-- Positive-side endpoint of the normal link at cut site `c`. -/
 def posEndpointEven (ν : Fin d) (c : CutSiteEven m ν) : Site d (2 * m) :=
   if (c.1 ν).val = 0 then shift c.1 ν else c.1
 
@@ -815,12 +715,10 @@ theorem posEndpointEven_mem (ν : Fin d) (c : CutSiteEven m ν) :
     rw [posEndpointEven, if_neg hne, hm_eq]
     omega
 
-/-- Positive-side tangential edge of a crossing plaquette at cut `c` in direction `μ`. -/
 def tangentEdgeEven (ν : Fin d) (c : CutSiteEven m ν) (μ : Fin d) (hμ : μ ≠ ν) :
     InternalEdgeEven m ν :=
   ⟨(posEndpointEven ν c, μ), by simpa [InternalEven, hμ] using posEndpointEven_mem ν c⟩
 
-/-- Group-valued half-plaquette transport in one half-configuration. -/
 def halfTransportEven (ν : Fin d) (c : CutSiteEven m ν) (μ : Fin d) (hμ : μ ≠ ν)
     (X : HalfConfigEven N m ν) : GaugeGroup N :=
   boundaryEven X c * internalEven X (tangentEdgeEven ν c μ hμ) *
@@ -831,8 +729,6 @@ theorem continuous_halfTransportEven (ν : Fin d) (c : CutSiteEven m ν)
   unfold halfTransportEven boundaryEven internalEven
   fun_prop
 
-/-- At the lower cut `(c.1 ν).val = 0`, the crossing square holonomy trace equals
-the trace pairing of its two half transports. -/
 theorem square_zero_even (ν : Fin d) (c : CutSiteEven m ν) (hc : (c.1 ν).val = 0)
     (μ : Fin d) (hμ : μ ≠ ν) (X Y : HalfConfigEven N m ν) :
     normalizedTrace (squareHolonomy (glueEven ν X Y) c.1 ν μ) =
@@ -859,8 +755,6 @@ theorem square_zero_even (ν : Fin d) (c : CutSiteEven m ν) (hc : (c.1 ν).val 
     hnegative]
   exact crossing_trace _ _ _ _ _ _
 
-/-- At the upper cut `(c.1 ν).val = m`, the crossing square holonomy trace also equals
-the trace pairing of its two half transports. -/
 theorem square_half_even (ν : Fin d) (c : CutSiteEven m ν) (hc : (c.1 ν).val = m)
     (μ : Fin d) (hμ : μ ≠ ν) (X Y : HalfConfigEven N m ν) :
     normalizedTrace (squareHolonomy (glueEven ν X Y) c.1 ν μ) =
@@ -888,7 +782,6 @@ theorem square_half_even (ν : Fin d) (c : CutSiteEven m ν) (hc : (c.1 ν).val 
     hinternal, crossing_trace]
   exact trace_pair_symm _ _
 
-/-- Group-valued half-plaquette feature of a crossing plaquette on `TorusPlaq d (2 * m)`. -/
 def crossingFeatureEven (ν : Fin d) (p : CrossingPlaquetteEven m ν)
     (X : HalfConfigEven N m ν) : GaugeGroup N :=
   halfTransportEven ν (crossingCutSite ν p)
@@ -914,8 +807,6 @@ theorem crossing_observable_normal_first_even (ν : Fin d) (p : CrossingPlaquett
     simp only [crossingDirectionEven, if_neg h1, h2]
     rw [squareHolonomy_swap, normalizedTrace_inv]
 
-/-- Every crossing plaquette on `TorusPlaq d (2 * m)` is the trace pairing of its
-two half-configuration features. -/
 theorem crossing_plaq_glueEven (ν : Fin d) (p : CrossingPlaquetteEven m ν)
     (X Y : HalfConfigEven N m ν) :
     plaqObservable (plaqTuple p.1) (glueEven ν X Y) =
@@ -928,7 +819,6 @@ theorem crossing_plaq_glueEven (ν : Fin d) (p : CrossingPlaquetteEven m ν)
   · exact square_half_even ν (crossingCutSite ν p) hcm
       (crossingDirectionEven ν p) (crossingDirectionEven_ne ν p) X Y
 
-/-- Internal action of a half-configuration on `Edge d (2 * m)`. -/
 def halfActionEven (ν : Fin d) (X : HalfConfigEven N m ν) : ℝ :=
   positiveActionEven ν (completionEven ν X)
 
@@ -970,8 +860,6 @@ theorem crossingActionEven_glue (ν : Fin d) (X Y : HalfConfigEven N m ν) :
   simp only [plaqAction, crossing_plaq_glueEven, Finset.sum_sub_distrib, Finset.sum_const,
     Finset.card_univ, nsmul_eq_mul, mul_one]
 
-/-- Exact factorization of the full Wilson action on `TorusPlaq d (2 * m)` in
-doubled Haar coordinates. -/
 theorem wilsonAction_glueEven (ν : Fin d) (X Y : HalfConfigEven N m ν) :
     wilsonGibbsAction (torusPlaquettes d (2 * m)) (glueEven ν X Y) =
       (Fintype.card (CrossingPlaquetteEven m ν) : ℝ) +
@@ -982,9 +870,6 @@ theorem wilsonAction_glueEven (ν : Fin d) (X Y : HalfConfigEven N m ν) :
     linkReflectConfig_glueEven, positiveActionEven_glue]
   ring
 
-/-! ## Section 4: Exponential-kernel link reflection positivity (`β ≥ 0`) -/
-
-/-- Normalized Wilson density pulled back to doubled Haar coordinates on `Edge d (2 * m)`. -/
 def doubledWeightEven (ν : Fin d) (β : ℝ)
     (p : HalfConfigEven N m ν × HalfConfigEven N m ν) : ℝ :=
   (partitionZ (configMeasure N (Edge d (2 * m)))
@@ -1027,8 +912,6 @@ theorem integral_doubledWeightEven_one (ν : Fin d) (β : ℝ) :
   letI := wilsonGibbs_isProbability (N := N) (torusPlaquettes d (2 * m)) β
   simpa using integral_doubledWeightEven (N := N) (m := m) ν β (fun _ => 1) measurable_const
 
-/-- Scalar link reflection positivity in doubled coordinates on `Edge d (2 * m)`
-for every `β ≥ 0`. -/
 theorem actual_scalar_positive_even (ν : Fin d) {β : ℝ} (hβ : 0 ≤ β) :
     WilsonPositivePairing.ScalarPositive (halfMeasureEven N m ν)
       (doubledWeightEven ν β) := by
@@ -1084,8 +967,6 @@ theorem actual_scalar_positive_even (ν : Fin d) {β : ℝ} (hβ : 0 ≤ β) :
       (halfMeasureEven N m ν) hfm hfb (crossingFeatureEven ν)
       (fun q => (continuous_crossingFeatureEven ν q).measurable) hβ)
 
-/-- Matrix pairing under the normalized Wilson density on `Edge d (2 * m)` in
-doubled half-link coordinates. -/
 def matrixPairingEven (ν : Fin d) (β : ℝ)
     (F G : HalfConfigEven N m ν → GaugeGroup N) : ℝ :=
   WilsonPositivePairing.matrixPairing (halfMeasureEven N m ν)
@@ -1114,11 +995,6 @@ theorem internal_observable_glueEven {Y : Type*} (ν : Fin d)
   intro e he
   rw [glueEven_internal ν X Y' ⟨e, he⟩, completionEven_internal ν X ⟨e, he⟩]
 
-/-- **Even-Torus Scalar Link Reflection Positivity (`β ≥ 0`):**
-For any gauge rank `N`, dimension `d`, even side length `L = 2 * m` (`[NeZero m]`),
-direction `ν : Fin d`, coupling `β ≥ 0`, and bounded measurable observable `F`
-supported on `InternalEven m ν`,
-`0 ≤ ∫ U, F U * F (linkReflectConfig ν U) ∂wilsonGibbs (torusPlaquettes d (2 * m)) β`. -/
 theorem scalar_link_reflection_positive_even (ν : Fin d) {β : ℝ} (hβ : 0 ≤ β)
     (F : ConfigSpace N (Edge d (2 * m)) → ℝ) (hF : Measurable F)
     (hFb : ∃ M, ∀ U, |F U| ≤ M) (hFl : DependsOn F {e | InternalEven m ν e}) :
@@ -1143,10 +1019,6 @@ theorem scalar_link_reflection_positive_even (ν : Fin d) {β : ℝ} (hβ : 0 �
     ring
   simpa only [hid, WilsonPositivePairing.scalarPairing] using hp
 
-/-! ## Section 5: Nonconstant half-link and internal-link controls on `Edge d (2 * m)` -/
-
-/-- A half-link observable reading the normalized trace of a boundary half-link at the
-origin cut `0 : Site d (2 * m)`. -/
 def originCutSite (ν : Fin d) : CutSiteEven m ν :=
   ⟨0, Or.inl (by simp)⟩
 
@@ -1168,8 +1040,6 @@ theorem halfLinkTraceEven_nonconstant (ν : Fin d) :
   norm_num [halfLinkTraceEven, boundaryEven, normalizedTrace, centerFlip, coe_negOneSU2,
     Matrix.trace, Fin.sum_univ_two]
 
-/-- Nonconstant half-link control on `HalfConfigEven 2 m ν`: the doubled-coordinate
-reflection pairing of `halfLinkTraceEven` is nonnegative for every `β ≥ 0` and `m ≥ 1`. -/
 theorem halfLinkTraceEven_pair_nonneg (ν : Fin d) {β : ℝ} (hβ : 0 ≤ β) :
     0 ≤ WilsonPositivePairing.scalarPairing (halfMeasureEven 2 m ν)
       (doubledWeightEven ν β) (halfLinkTraceEven ν) (halfLinkTraceEven ν) := by
@@ -1177,8 +1047,6 @@ theorem halfLinkTraceEven_pair_nonneg (ν : Fin d) {β : ℝ} (hβ : 0 ≤ β) :
   exact actual_scalar_positive_even ν hβ (halfLinkTraceEven ν)
     ⟨(continuous_halfLinkTraceEven ν).measurable, ⟨M, hM⟩⟩
 
-/-- Tangential link observable at level `1` on `Edge d (2 * m)`, which belongs to
-`InternalEven m ν` for every `m ≥ 1` (`[NeZero m]`) whenever `μ ≠ ν`. -/
 def internalTangentLinkTraceEven (ν μ : Fin d)
     (U : ConfigSpace 2 (Edge d (2 * m))) : ℝ :=
   normalizedTrace (U (shift (0 : Site d (2 * m)) ν, μ))
@@ -1210,8 +1078,6 @@ theorem internalTangentLinkTraceEven_nonconstant (ν μ : Fin d) :
   norm_num [internalTangentLinkTraceEven, normalizedTrace, centerFlip, coe_negOneSU2,
     Matrix.trace, Fin.sum_univ_two]
 
-/-- Original-law link reflection positivity applied to the nonconstant tangential
-internal link observable on `Edge d (2 * m)` for any `m ≥ 1` and `μ ≠ ν`. -/
 theorem internalTangentLinkTraceEven_pair_nonneg (ν μ : Fin d) (hμ : μ ≠ ν)
     {β : ℝ} (hβ : 0 ≤ β) :
     0 ≤ ∫ U, internalTangentLinkTraceEven ν μ U *
@@ -1222,7 +1088,6 @@ theorem internalTangentLinkTraceEven_pair_nonneg (ν μ : Fin d) (hμ : μ ≠ �
     (continuous_internalTangentLinkTraceEven ν μ).measurable
     ⟨M, hM⟩ (internalTangentLinkTraceEven_dependsOn ν μ hμ)
 
--- Concrete L = 6 (m = 3) instantiation on Edge 4 6
 example (ν : Fin 4) {β : ℝ} (hβ : 0 ≤ β) :
     0 ≤ WilsonPositivePairing.scalarPairing (halfMeasureEven 2 3 ν)
       (doubledWeightEven (m := 3) ν β)
@@ -1234,16 +1099,6 @@ example {β : ℝ} (hβ : 0 ≤ β) :
         internalTangentLinkTraceEven (d := 4) (m := 3) 0 1 (linkReflectConfig 0 U)
       ∂wilsonGibbs (torusPlaquettes 4 6) β :=
   internalTangentLinkTraceEven_pair_nonneg (m := 3) 0 1 (by decide) hβ
-
-#check @wilsonAction_link_split_even
-#check @measurePreserving_glueEven_wilsonGibbs
-#check @wilsonAction_glueEven
-#check @actual_scalar_positive_even
-#check @actual_matrix_sq_le_even
-#check @scalar_link_reflection_positive_even
-#check @halfLinkTraceEven_nonconstant
-#check @halfLinkTraceEven_pair_nonneg
-#check @internalTangentLinkTraceEven_pair_nonneg
 
 assert_pure_kernel val_one_even
 assert_pure_kernel eq_zero_of_val_eq_zero
@@ -1383,13 +1238,5 @@ assert_no_sorry halfLinkTraceEven_nonconstant
 assert_no_sorry halfLinkTraceEven_pair_nonneg
 assert_no_sorry internalTangentLinkTraceEven_nonconstant
 assert_no_sorry internalTangentLinkTraceEven_pair_nonneg
-
-#print axioms wilsonAction_link_split_even
-#print axioms measurePreserving_glueEven_wilsonGibbs
-#print axioms wilsonAction_glueEven
-#print axioms actual_scalar_positive_even
-#print axioms scalar_link_reflection_positive_even
-#print axioms halfLinkTraceEven_pair_nonneg
-#print axioms internalTangentLinkTraceEven_pair_nonneg
 
 end PhysProof.WilsonEvenTorusLinkReflection

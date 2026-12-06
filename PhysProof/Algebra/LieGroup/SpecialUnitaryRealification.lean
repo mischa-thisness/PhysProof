@@ -1,20 +1,10 @@
 import PhysProof.Algebra.LieGroup.SpecialOrthogonalReflections
 import Mathlib.RingTheory.Norm.Transitivity
 
-/-!
-# Faithful realification of the native special unitary group
-
-The explicit real basis `1, I` in each complex coordinate identifies complex
-Euclidean n-space with real Euclidean 2n-space. Conjugating the matrix action by
-this isometry gives a continuous faithful homomorphism SU(n) → SO(2n).
-The determinant calculation uses restriction of scalars, without a covering
-lift or a hypothesis asserting that the image lies in the desired group.
--/
+/-! Faithful realification of the native special unitary group — The explicit real basis `1, I` in each complex coordinate identifies complex Euclidean n-space with real Euclidean. -/
 
 noncomputable section
 
--- The real scalar actions inherited through PiLp and complex inner products are
--- definitionally equal; allow elaboration to unfold their instance wrappers.
 set_option backward.isDefEq.respectTransparency false
 
 namespace PhysProof.SpecialUnitaryRealification
@@ -36,11 +26,9 @@ local instance (n : ℕ) : LinearMap.CompatibleSMul (CVec n) (CVec n) ℝ ℂ wh
   map_smul f c x := by
     rw [← smul_one_smul ℂ c x, map_smul, smul_one_smul]
 
-/-- Coordinate `i` contributes its real part followed by its imaginary part. -/
 def coordinateIndex (n : ℕ) : (Σ _ : Fin n, Fin 2) ≃ Fin (n * 2) :=
   (Equiv.sigmaEquivProd (Fin n) (Fin 2)).trans finProdFinEquiv
 
-/-- The real orthonormal coordinates are explicitly the pairs `(re zᵢ, im zᵢ)`. -/
 def realCoordinates (n : ℕ) : CVec n ≃ₗᵢ[ℝ] RVec n :=
   ((Pi.orthonormalBasis fun _ : Fin n => Complex.orthonormalBasisOneI).reindex
     (coordinateIndex n)).repr
@@ -50,7 +38,6 @@ def realCoordinates (n : ℕ) : CVec n ≃ₗᵢ[ℝ] RVec n :=
   simp only [realCoordinates, OrthonormalBasis.repr_reindex, Equiv.symm_apply_apply]
   rfl
 
-/-- Realification of every complex matrix, before imposing the unitary equations. -/
 def realMatrix (n : ℕ) : Matrix (Fin n) (Fin n) ℂ →ₗ[ℝ]
     Matrix (Fin (n * 2)) (Fin (n * 2)) ℝ :=
   (Matrix.toEuclideanLin.symm.toLinearMap).comp
@@ -67,7 +54,6 @@ theorem realMatrix_apply (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ) (v : RVec n)
   rw [LinearEquiv.apply_symm_apply]
   rfl
 
-/-- The real and complex matrix actions intertwine on every vector. -/
 theorem realMatrix_action (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ) (z : CVec n) :
     (realMatrix n A).toEuclideanLin (realCoordinates n z) =
       realCoordinates n (A.toEuclideanLin z) := by
@@ -102,7 +88,6 @@ theorem realMatrix_injective (n : ℕ) : Function.Injective (realMatrix n) := by
     congrArg (fun M : Matrix (Fin (n * 2)) (Fin (n * 2)) ℝ =>
       M.toEuclideanLin (realCoordinates n z)) h
 
-/-- The real determinant is the algebra norm of the original complex determinant. -/
 theorem realMatrix_det (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ) :
     (realMatrix n A).det = Algebra.norm ℝ A.det := by
   have h : (realMatrix n A).toEuclideanLin =
@@ -116,7 +101,6 @@ theorem realMatrix_det (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ) :
   change LinearMap.det (realMatrix n A).toEuclideanLin = _
   rw [h, LinearMap.det_conj, LinearMap.det_restrictScalars, LinearMap.det_toLpLin]
 
-/-- A native special unitary matrix acts isometrically on complex Euclidean space. -/
 def complexIsometry {n : ℕ} (U : SU n) : CVec n ≃ₗᵢ[ℂ] CVec n := by
   have hu : U.val * U.val.conjTranspose = 1 :=
     Matrix.mem_unitaryGroup_iff.mp (Matrix.specialUnitaryGroup_le_unitaryGroup U.prop)
@@ -142,7 +126,6 @@ def complexIsometry {n : ℕ} (U : SU n) : CVec n ≃ₗᵢ[ℂ] CVec n := by
   rw [← Matrix.toLpLin_mul_same, mul_eq_one_comm.mp hu, Matrix.toLpLin_one]
   rfl
 
-/-- The same isometry in the explicit real coordinate system. -/
 def realIsometry {n : ℕ} (U : SU n) : RVec n ≃ₗᵢ[ℝ] RVec n :=
   let e : CVec n ≃ₗᵢ[ℝ] CVec n :=
     { (complexIsometry U).toLinearEquiv.restrictScalars ℝ with
@@ -153,7 +136,6 @@ theorem realMatrix_orthogonal {n : ℕ} (U : SU n) :
     realMatrix n U.val * (realMatrix n U.val).transpose = 1 :=
   SpecialOrthogonalReflections.matrixHom_orthogonal (realIsometry U)
 
-/-- The faithful realification homomorphism on the actual native SU(n) carrier. -/
 def realification (n : ℕ) : SU n →* SpecialOrthogonalGroup (n * 2) where
   toFun U := ⟨realMatrix n U.val, realMatrix_orthogonal U, by
     rw [realMatrix_det, show U.val.det = 1 from U.prop.2, map_one]⟩
@@ -169,11 +151,9 @@ theorem realification_injective (n : ℕ) : Function.Injective (realification n)
   intro U V h
   exact Subtype.ext (realMatrix_injective n (congrArg Subtype.val h))
 
-/-- Continuity uses the given matrix subspace topologies. -/
 theorem continuous_realification (n : ℕ) : Continuous (realification n) :=
   ((realMatrix n).continuous_of_finiteDimensional.comp continuous_subtype_val).subtype_mk _
 
-/-- Rank zero has the unique empty matrix, and its image is identity. -/
 theorem realification_zero_control (U : SU 0) : U = 1 ∧ realification 0 U = 1 := by
   have hu : U = 1 := by
     apply Subtype.ext
@@ -181,7 +161,6 @@ theorem realification_zero_control (U : SU 0) : U = 1 ∧ realification 0 U = 1 
     exact Fin.elim0 i
   exact ⟨hu, hu ▸ (realification 0).map_one⟩
 
-/-- The determinant-one condition makes SU(1) a singleton. -/
 theorem realification_one_control (U : SU 1) : U = 1 ∧ realification 1 U = 1 := by
   have hu : U = 1 := by
     apply Subtype.ext
@@ -193,7 +172,6 @@ theorem realification_one_control (U : SU 1) : U = 1 ∧ realification 1 U = 1 :
     exact hd
   exact ⟨hu, hu ▸ (realification 1).map_one⟩
 
-/-- A genuine SU(5) phase rotation in the first two complex coordinates. -/
 def su5Phase : SU 5 := ⟨Matrix.diagonal ![Complex.I, -Complex.I, 1, 1, 1], by
   apply Matrix.mem_specialUnitaryGroup_iff.mpr
   constructor
@@ -212,7 +190,6 @@ theorem su5Phase_complex_action (z : ℂ) :
   rw [Matrix.diagonal_mulVec_single]
   rfl
 
-/-- This image rotates the first real axis into its imaginary partner. -/
 theorem su5Phase_real_action :
     (realification 5 su5Phase).val.toEuclideanLin
         (realCoordinates 5 (EuclideanSpace.single 0 1)) =
@@ -225,7 +202,6 @@ theorem su5Phase_nonidentity : realification 5 su5Phase ≠ 1 := by
   have hi := congrArg (fun U : SU 5 => (U.val 0 0).im) hu
   norm_num [su5Phase] at hi
 
-/-- Squaring the phase gives the paired-sign half-turn in SU(5). -/
 def su5HalfTurn : SU 5 := su5Phase ^ 2
 
 theorem su5HalfTurn_matrix :
@@ -263,10 +239,6 @@ example (z : CVec 5) :
     realCoordinates 5 z (coordinateIndex 5 ⟨0, 1⟩) = (z 0).im :=
   realCoordinates_apply 5 z 0 1
 
-#check realCoordinates
-#check realification
-#check realification_action
-
 assert_pure_kernel realCoordinates
 assert_pure_kernel realCoordinates_apply
 assert_pure_kernel realMatrix_det
@@ -283,12 +255,5 @@ assert_pure_kernel su5Phase_nonidentity
 assert_pure_kernel su5HalfTurn_matrix
 assert_pure_kernel su5HalfTurn_real_action
 assert_pure_kernel su5HalfTurn_nonidentity
-
-#print axioms realMatrix_det
-#print axioms realification
-#print axioms realification_injective
-#print axioms continuous_realification
-#print axioms su5Phase_nonidentity
-#print axioms su5HalfTurn_real_action
 
 end PhysProof.SpecialUnitaryRealification

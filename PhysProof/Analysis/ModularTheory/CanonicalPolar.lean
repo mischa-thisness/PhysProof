@@ -5,15 +5,16 @@ lean/OAI/Analysis/ModularRecovery/CanonicalPolar.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.CanonicalGraph
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 
+/-! Real continuous functional calculus and canonical polar operators. -/
+
 set_option backward.isDefEq.respectTransparency false
 
 namespace PhysProof.ModularTheory
-
-/-! Real continuous functional calculus and canonical polar operators. -/
 
 universe u uE u𝕜
 

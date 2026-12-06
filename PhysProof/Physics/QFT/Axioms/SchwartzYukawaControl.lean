@@ -1,71 +1,3 @@
-/- @dashboard
-id: schwartz_yukawa_o4_control
-label: O(4)-Invariant Schwartz Yukawa 2-Point Control
-phase: 3
-difficulty: hard
-status: done
-blocks:
-blockedBy: os_axioms
-desc: >
-  Pure-kernel O(d) and O(4) Euclidean-invariant, zero-tadpole, rank >= 2 massive free-scalar
-  (Yukawa) 2-point Schwinger functional on Schwartz space, linked to its positive-time
-  spatial-momentum Laplace representation via 1D improper integration and Fourier inversion,
-  satisfying OS reflection positivity, Riemann-Lebesgue clustering, and
-  SchwartzOSMassGapHypotheses while strictly violating rank-1 Cauchy-Schwarz equality.
-relevance: >
-  Supplies the genuine rotationally invariant massive free-scalar 2-point positive control on
-  SchwartzSpace4 that neither rank-1 product controls (SchwartzOSTheory, SchwartzPositiveControls)
-  nor the axis-split Gaussian kernel (SchwartzMassiveControl, which breaks O(4) time-space
-  rotation symmetry) provided.
-diffRationale: >
-  Combines Schwartz-space Fourier analysis and Plancherel/inversion machinery on general
-  finite-dimensional real inner-product spaces with Riemann-Lebesgue cocompact decay, a
-  4D-to-(1D x 3D) measure-preserving Fubini factorization, and 1D Laplace-Fourier inversion on
-  positive-time Schwartz test functions.
-ref: >
-  Osterwalder & Schrader, Commun. Math. Phys. 31 (1973) 83-112; Glimm & Jaffe, Quantum Physics
-  (2nd ed., Springer 1987) Ch. 6-7
-integrity: 100
-findings: 0
-contagion: 0
-auditDate: 2026-11-12
----
-# O(4)-Invariant Schwartz Yukawa 2-Point Positive Control
-
-Constructs the momentum-space Yukawa / massive free Euclidean scalar 2-point Schwinger functional
-on Schwartz test functions in pure Lean kernel (`0 sorry`, `0` custom axioms), proves full
-orthogonal `O(E)` / `O(4)` rotation-reflection invariance and Euclidean translation invariance,
-bridges the momentum-space propagator `((2π ‖ξ‖)² + m²)⁻¹` to the positive-time spatial-momentum
-Laplace representation via `∫_{0}^{∞} e^{-ω t} cos(p₀ t) dt = ω / (p₀² + ω²)`
-and 1D Fourier inversion, inhabits `SchwartzEuclideanTwoPoint` and `SchwartzOSMassGapHypotheses`,
-and establishes strict Cauchy-Schwarz inequality (`rank ≥ 2`) both on full `SchwartzSpace4` and on
-positive-time test functions.
--/
-
-/- PLAIN
-Earlier test models for imaginary-time quantum fields in this library either had no spatial life
-at all (rank-one toys where every state is a multiple of one wave) or glued time decay to spatial
-bell curves in a way that treated the time axis differently from the three space axes, breaking
-four-dimensional rotational symmetry. This file builds the genuine massive free-particle two-point
-correlation (the 4D Yukawa propagator) on smooth rapidly-falling test waves by weighting each
-four-momentum wave by 1 / (p^2 + m^2), proving it is completely unchanged under any 4D rotation
-or shift, decays at large separation, satisfies Osterwalder-Schrader reflection positivity with
-exponential mass-gap decay, and genuinely spans multiple independent directions.
-confidence: 88
-breaks: Calling the 2-point correlation a "free-particle model" covers only the two-point
-(single-particle) sector S_1 = 0, S_2 = (-Delta + m^2)^{-1}; Wick-factorized higher n-point
-Schwinger functionals and non-Gaussian interactions are not constructed in this file.
-<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.6"
-  stroke-linecap="round" stroke-linejoin="round">
-  <circle cx="40" cy="40" r="28" stroke="var(--text2)" stroke-dasharray="3 3"/>
-  <circle cx="40" cy="40" r="16" stroke="var(--green)" stroke-width="2"/>
-  <line x1="8" y1="40" x2="72" y2="40" stroke="var(--text2)"/>
-  <line x1="40" y1="8" x2="40" y2="72" stroke="var(--text2)"/>
-  <path d="M 42 36 Q 52 20 68 34" stroke="var(--amber)" stroke-width="2.2"/>
-  <circle cx="40" cy="40" r="2.8" fill="var(--green)" stroke="none"/>
-</svg>
--/
-
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.Analysis.Fourier.RiemannLebesgueLemma
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -75,80 +7,7 @@ import Mathlib.Util.AssertNoSorry
 import PhysProof.Physics.QFT.Axioms.SchwartzMassiveControl
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# O(4)-Invariant Massive Euclidean Yukawa 2-Point Positive Control on Schwartz Space
-
-## Context and Purpose
-
-Prior positive controls on `SchwartzSpace4` left a structural gap between Euclidean symmetry and
-non-degenerate dynamics:
-- `integralProductSchwartzTwoPoint` (`SchwartzOSTheory.lean`) and `timeKernelForm`
-  (`SchwartzPositiveControls.lean`) are rank-1 models on which Cauchy-Schwarz holds with equality
-  everywhere;
-- `massiveGaussianSchwartzTwoPoint` (`SchwartzMassiveControl.lean`) has mass-gap
-  semigroup decay (no rank theorem is proved for it), but its kernel `exp(-m |x₀ - y₀| - (1/2) ‖x⃗ - y⃗‖²)` splits time from space by
-  hand and **violates `O(4)` Euclidean rotation invariance** (proved in
-  `SchwartzMassiveControl.lean`: `massiveGaussianKernel_not_O4_invariant` and
-  `massiveGaussianSchwartzTwoPoint_not_O4_invariant`).
-
-This module constructs the canonical **massive free Euclidean scalar (Yukawa) 2-point Schwinger
-functional** in pure Lean kernel (`0 sorry`, `0` custom axioms):
-
-$$S_{2,m}(f, g) =
-  \operatorname{Re} \int_{E} \frac{\overline{\widehat{f}(\xi)} \, \widehat{g}(\xi)}
-    {(2\pi)^2 \|\xi\|^2 + m^2} \, d\xi$$
-
-first on `𝓢(E, ℝ)` for **any** finite-dimensional real inner-product space `E` (giving exact
-`O(E)` orthogonal invariance, translation invariance, strict Euclidean positive-definiteness, and
-Riemann-Lebesgue cluster decomposition), and then specialized to `Spacetime4 = ℝ⁴`, where:
-
-1. **1D Laplace-Fourier Identity (`integral_Ioi_exp_neg_mul_cos` & `fourierInv_yukawaSlice`)**:
-   Elementary improper integration establishes
-   `∫ t in Set.Ioi 0, Real.exp (-ω * t) * Real.cos (p₀ * t) = ω / (p₀ ^ 2 + ω ^ 2)` for `ω > 0`,
-   hence `𝓕(t ↦ (2ω)⁻¹ e^{-ω |t|})(ξ₀) = ((2π ξ₀)² + ω²)⁻¹` and its 1D Fourier inverse.
-2. **Exact Coordinate/Momentum-to-Laplace Bridge (`yukawaForm_timeReflect_eq_laplace`)**:
-   Splitting `Spacetime4 ≃ᵐ ℝ × ℝ³` (`measurePreserving_spacetimeSplit`) and applying Fubini on
-   each spatial momentum fiber `ξ⃗ ∈ ℝ³` with dispersion `ω_m(ξ⃗) = √((2π)² ‖ξ⃗‖² + m²)` identifies
-   `S_{2,m}(θf, g)` on positive-time Schwartz test functions with the spatial-momentum Laplace
-   pairing `∫_{ℝ³} (2 ω_m(ξ⃗))⁻¹ Re(conj(ℒ_m f ξ⃗) · ℒ_m g ξ⃗) dξ⃗`.
-3. **`SchwartzEuclideanTwoPoint` & `SchwartzOSMassGapHypotheses` Inhabitation**:
-   `yukawaSchwartzTwoPoint m hm` (`S₁ = 0`, `S₂ = yukawaForm m`) inhabits
-   `SchwartzEuclideanTwoPoint` with full `O(4)` invariance (`yukawaForm_o4_invariant`) and
-   satisfies `SchwartzOSMassGapHypotheses (yukawaSchwartzTwoPoint m hm) m`.
-4. **Strict Cauchy-Schwarz (Rank ≥ 2) & Exclusion of All Rank-1 Factorizations**:
-   Both `yukawaForm m` on `SchwartzSpace4` and its OS reflection pairing `(f, g) ↦ S_{2,m}(θf, g)`
-   on positive-time Schwartz test functions satisfy strict Cauchy-Schwarz inequality (`B(f₁, f₂)² <
-   B(f₁, f₁) B(f₂, f₂)`), ruling out every rank-1 product `productTwoPoint L`, every
-   `reflectedProductForm L`, and `timeKernelForm`.
-
-## Honest Scope Note
-
-This module constructs and verifies the **2-point** (`S₁ = 0`, `S₂`) Euclidean massive free-scalar
-control on `SchwartzSpace4` (and `𝓢(E, ℝ)`), in compliance with `DIRECTIVES.md` ("Schwartz OS
-prototype: controls before more generic lemmas": no generic lemmas about `OSPreHilbert` or
-`osTimeTranslate` for arbitrary `B` are added). Extending `S₂` via Wick's theorem to an all-orders
-Gaussian Schwinger family `S_n` across `n : ℕ` and constructing non-Gaussian interacting theories
-remain separate higher-order tasks.
--/
-
-/-!
-## Scope note (integration review, 2026-11-13)
-
-Added when this module was integrated. It says what the declarations below state.
-
-* "Yukawa" here means the free massive scalar covariance, defined as a Fourier multiplier
-  `((2π)² ‖ξ‖² + m²)⁻¹`. No position-space kernel and no Green identity for `-Δ + m²` is
-  proved; the identification with the propagator is by definition.
-* `yukawa_satisfies_massGapHypotheses` gives a lower bound on the decay rate. The same
-  bundle holds for every rate `0 < m' ≤ m`, and nothing here shows that `m` is the gap.
-* `yukawa_semigroup_decay` is an inequality, not an exact formula; the exact mode scaling
-  is `yukawaLaplaceMode_timeShift`.
-* This module carried its own `swapTimeSpace01` and a second O(4)-breaking theorem for the
-  Gaussian control. They duplicated declarations of `SchwartzMassiveControl.lean` and were
-  removed at integration, because the two modules could not be built together.
--/
-
-set_option autoImplicit false
+/-! Prior positive controls on `SchwartzSpace4` left a structural gap between Euclidean symmetry and non-degenerate dynamics: - `integralProductSchwartzTwoPoint. -/
 
 noncomputable section
 
@@ -157,15 +16,11 @@ open scoped SchwartzMap FourierTransform RealInnerProductSpace BigOperators
 
 namespace PhysProof.Physics.QFT.Axioms
 
-/-! ## 1. General O(E)-Invariant Fourier-Yukawa Functional on `𝓢(E, ℝ)` -/
-
 section GeneralInnerProduct
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- Complexification `f ↦ (x ↦ (f x : ℂ))` as a continuous `ℝ`-linear map
-`𝓢(E, ℝ) →L[ℝ] 𝓢(E, ℂ)`. -/
 def schwartzComplexify : 𝓢(E, ℝ) →L[ℝ] 𝓢(E, ℂ) :=
   SchwartzMap.postcompCLM (𝕜 := ℝ) Complex.ofRealCLM
 
@@ -181,8 +36,6 @@ theorem schwartzComplexify_injective :
   have hx := congrArg (fun u : 𝓢(E, ℂ) => (u x).re) h
   simpa [schwartzComplexify_apply] using hx
 
-/-- Real-linear Fourier transform `f ↦ 𝓕(complexify f)` on real-valued Schwartz space
-`𝓢(E, ℝ) →L[ℝ] 𝓢(E, ℂ)`. -/
 def schwartzFourierReal : 𝓢(E, ℝ) →L[ℝ] 𝓢(E, ℂ) :=
   (SchwartzMap.fourierTransformCLM ℝ).comp schwartzComplexify
 
@@ -194,7 +47,6 @@ theorem schwartzFourierReal_apply_eq_integral (f : 𝓢(E, ℝ)) (ξ : E) :
   rw [schwartzFourierReal_apply, SchwartzMap.fourier_coe, Real.fourier_eq]
   rfl
 
-/-- Fourier inversion makes `schwartzFourierReal` injective on `𝓢(E, ℝ)`. -/
 theorem schwartzFourierReal_injective :
     Function.Injective (schwartzFourierReal (E := E)) := by
   intro f g h
@@ -202,8 +54,6 @@ theorem schwartzFourierReal_injective :
   have hinv := congrArg (𝓕⁻ : 𝓢(E, ℂ) → 𝓢(E, ℂ)) h
   simpa [schwartzFourierReal_apply, FourierTransform.fourierInv_fourier_eq] using hinv
 
-/-- Pullback of a real Schwartz function on `E` along an orthogonal transformation
-`R : E ≃ₗᵢ[ℝ] E`. -/
 def schwartzOrthogonalPullback (R : E ≃ₗᵢ[ℝ] E) : 𝓢(E, ℝ) →L[ℝ] 𝓢(E, ℝ) :=
   SchwartzMap.compCLMOfContinuousLinearEquiv ℝ R.toContinuousLinearEquiv
 
@@ -211,8 +61,6 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 @[simp] theorem schwartzOrthogonalPullback_apply (R : E ≃ₗᵢ[ℝ] E) (f : 𝓢(E, ℝ)) (x : E) :
     schwartzOrthogonalPullback R f x = f (R x) := rfl
 
-/-- Orthogonal equivariance of `schwartzFourierReal`:
-`𝓕(f ∘ R)(ξ) = (𝓕 f)(R ξ)` for every `R : E ≃ₗᵢ[ℝ] E`. -/
 theorem schwartzFourierReal_orthogonal (R : E ≃ₗᵢ[ℝ] E) (f : 𝓢(E, ℝ)) (ξ : E) :
     schwartzFourierReal (schwartzOrthogonalPullback R f) ξ = schwartzFourierReal f (R ξ) := by
   have hcomp : (schwartzComplexify (schwartzOrthogonalPullback R f) : E → ℂ) =
@@ -222,8 +70,6 @@ theorem schwartzFourierReal_orthogonal (R : E ≃ₗᵢ[ℝ] E) (f : 𝓢(E, ℝ
   rw [schwartzFourierReal_apply, SchwartzMap.fourier_coe, hcomp,
     Real.fourier_comp_linearIsometry R, ← SchwartzMap.fourier_coe, schwartzFourierReal_apply]
 
-/-- Translation phase law for `schwartzFourierReal`: shifting `f` by `a` (`x ↦ f(x - a)`)
-multiplies its Fourier transform at `ξ` by `𝐞 (-⟪a, ξ⟫)`. -/
 theorem schwartzFourierReal_compSubConst (a : E) (f : 𝓢(E, ℝ)) (ξ : E) :
     schwartzFourierReal (SchwartzMap.compSubConstCLM ℝ a f) ξ =
       𝐞 (-⟪a, ξ⟫) • schwartzFourierReal f ξ := by
@@ -240,7 +86,6 @@ theorem schwartzFourierReal_compSubConst (a : E) (f : 𝓢(E, ℝ)) (ξ : E) :
   rw [inner_add_left, neg_add, AddChar.map_add_eq_mul, Circle.coe_mul]
   ring
 
-/-- Momentum-space Yukawa / massive Klein-Gordon multiplier `((2π)² ‖ξ‖² + m²)⁻¹` on `E`. -/
 def yukawaMultiplier (m : ℝ) (ξ : E) : ℝ :=
   ((2 * Real.pi) ^ 2 * ‖ξ‖ ^ 2 + m ^ 2)⁻¹
 
@@ -274,7 +119,6 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
     yukawaMultiplier m (R ξ) = yukawaMultiplier m ξ := by
   simp [yukawaMultiplier, R.norm_map]
 
-/-- Complex momentum-space integrand `conj(𝓕 f ξ) * 𝓕 g ξ * ((2π)² ‖ξ‖² + m²)⁻¹`. -/
 def yukawaIntegrand (m : ℝ) (f g : 𝓢(E, ℝ)) (ξ : E) : ℂ :=
   starRingEnd ℂ (schwartzFourierReal f ξ) * schwartzFourierReal g ξ * (yukawaMultiplier m ξ : ℂ)
 
@@ -300,12 +144,9 @@ theorem integrable_yukawaIntegrand {m : ℝ} (hm : 0 < m) (f g : 𝓢(E, ℝ)) :
     (schwartzFourierReal g).continuous).mul
     (Complex.continuous_ofReal.comp (yukawaMultiplier_continuous hm))).aestronglyMeasurable
 
-/-- Raw pairing `S_{2,m}(f, g) = Re ∫_E conj(𝓕 f ξ) * 𝓕 g ξ * ((2π)² ‖ξ‖² + m²)⁻¹ dξ`. -/
 def yukawaPairingGeneral (m : ℝ) (f g : 𝓢(E, ℝ)) : ℝ :=
   (∫ ξ : E, yukawaIntegrand m f g ξ).re
 
-/-- Bilinear massive Euclidean Yukawa 2-point form on `𝓢(E, ℝ)` for `m > 0`.
-Linearity uses `integrable_yukawaIntegrand`, which needs `0 < m`. -/
 def yukawaFormGeneral (m : ℝ) (hm : 0 < m) : 𝓢(E, ℝ) →ₗ[ℝ] 𝓢(E, ℝ) →ₗ[ℝ] ℝ :=
   LinearMap.mk₂ ℝ (yukawaPairingGeneral m)
     (fun f₁ f₂ g => by
@@ -347,7 +188,6 @@ def yukawaFormGeneral (m : ℝ) (hm : 0 < m) : 𝓢(E, ℝ) →ₗ[ℝ] 𝓢(E, 
 @[simp] theorem yukawaFormGeneral_apply {m : ℝ} (hm : 0 < m) (f g : 𝓢(E, ℝ)) :
     yukawaFormGeneral m hm f g = (∫ ξ : E, yukawaIntegrand m f g ξ).re := rfl
 
-/-- Exchange symmetry `S_{2,m}(f, g) = S_{2,m}(g, f)`. -/
 theorem yukawaFormGeneral_symm {m : ℝ} (hm : 0 < m) (f g : 𝓢(E, ℝ)) :
     yukawaFormGeneral m hm f g = yukawaFormGeneral m hm g f := by
   simp only [yukawaFormGeneral_apply]
@@ -360,7 +200,6 @@ theorem yukawaFormGeneral_symm {m : ℝ} (hm : 0 < m) (f g : 𝓢(E, ℝ)) :
     ring
   rw [hconj, Complex.conj_re]
 
-/-- Pointwise `L¹` bound `|S_{2,m}(f, g)| ≤ (∫ ‖𝓕 f‖) * m⁻² * ‖(complexify g).toLp 1‖`. -/
 theorem abs_yukawaFormGeneral_le {m : ℝ} (hm : 0 < m) (f g : 𝓢(E, ℝ)) :
     |yukawaFormGeneral m hm f g| ≤
       ((∫ ξ : E, ‖schwartzFourierReal f ξ‖) * (m ^ 2)⁻¹) *
@@ -380,7 +219,6 @@ theorem abs_yukawaFormGeneral_le {m : ℝ} (hm : 0 < m) (f g : 𝓢(E, ℝ)) :
         rw [integral_mul_const]
         ring
 
-/-- Separate Schwartz continuity of `yukawaFormGeneral` in its second argument. -/
 theorem yukawaFormGeneral_continuous_right {m : ℝ} (hm : 0 < m) (f : 𝓢(E, ℝ)) :
     Continuous (fun g : 𝓢(E, ℝ) => yukawaFormGeneral m hm f g) := by
   let L : 𝓢(E, ℝ) →L[ℝ] Lp ℂ 1 (volume : Measure E) :=
@@ -396,7 +234,6 @@ theorem yukawaFormGeneral_continuous_right {m : ℝ} (hm : 0 < m) (f : 𝓢(E, �
   rw [Real.dist_eq, ← map_sub, dist_eq_norm, ← map_sub]
   exact abs_yukawaFormGeneral_le hm f (g - g₀)
 
-/-- Separate Schwartz continuity of `yukawaFormGeneral` in its first argument. -/
 theorem yukawaFormGeneral_continuous_left {m : ℝ} (hm : 0 < m) (g : 𝓢(E, ℝ)) :
     Continuous (fun f : 𝓢(E, ℝ) => yukawaFormGeneral m hm f g) := by
   have heq : (fun f : 𝓢(E, ℝ) => yukawaFormGeneral m hm f g) =
@@ -406,7 +243,6 @@ theorem yukawaFormGeneral_continuous_left {m : ℝ} (hm : 0 < m) (g : 𝓢(E, �
   rw [heq]
   exact yukawaFormGeneral_continuous_right hm g
 
-/-- Diagonal identity `S_{2,m}(f, f) = ∫_E ‖𝓕 f ξ‖² * ((2π)² ‖ξ‖² + m²)⁻¹ dξ`. -/
 theorem yukawaFormGeneral_self_eq {m : ℝ} (hm : 0 < m) (f : 𝓢(E, ℝ)) :
     yukawaFormGeneral m hm f f =
       ∫ ξ : E, ‖schwartzFourierReal f ξ‖ ^ 2 * yukawaMultiplier m ξ := by
@@ -420,14 +256,11 @@ theorem yukawaFormGeneral_self_eq {m : ℝ} (hm : 0 < m) (f : 𝓢(E, ℝ)) :
   simp_rw [hreal]
   rw [integral_complex_ofReal, Complex.ofReal_re]
 
-/-- Non-negativity `0 ≤ S_{2,m}(f, f)` on all of `𝓢(E, ℝ)`. -/
 theorem yukawaFormGeneral_self_nonneg {m : ℝ} (hm : 0 < m) (f : 𝓢(E, ℝ)) :
     0 ≤ yukawaFormGeneral m hm f f := by
   rw [yukawaFormGeneral_self_eq hm]
   exact integral_nonneg fun ξ => mul_nonneg (sq_nonneg _) (yukawaMultiplier_nonneg m ξ)
 
-/-- **Strict Euclidean Positive-Definiteness**: For any nonzero `f : 𝓢(E, ℝ)`,
-`0 < S_{2,m}(f, f)`. -/
 theorem yukawaFormGeneral_self_pos_of_ne_zero {m : ℝ} (hm : 0 < m) {f : 𝓢(E, ℝ)} (hf : f ≠ 0) :
     0 < yukawaFormGeneral m hm f f := by
   rw [yukawaFormGeneral_self_eq hm]
@@ -463,9 +296,6 @@ theorem yukawaFormGeneral_self_eq_zero_iff {m : ℝ} (hm : 0 < m) (f : 𝓢(E, �
   by_contra hne
   exact (yukawaFormGeneral_self_pos_of_ne_zero hm hne).ne' h
 
-/-- **Exact `O(E)` Orthogonal Invariance**: For every linear isometry equivalence
-`R : E ≃ₗᵢ[ℝ] E` (any rotation or reflection of `E`),
-`S_{2,m}(f ∘ R, g ∘ R) = S_{2,m}(f, g)`. -/
 theorem yukawaFormGeneral_orthogonal_invariant {m : ℝ} (hm : 0 < m)
     (R : E ≃ₗᵢ[ℝ] E) (f g : 𝓢(E, ℝ)) :
     yukawaFormGeneral m hm (schwartzOrthogonalPullback R f) (schwartzOrthogonalPullback R g) =
@@ -481,8 +311,6 @@ theorem yukawaFormGeneral_orthogonal_invariant {m : ℝ} (hm : 0 < m)
   rw [hcongr]
   exact R.measurePreserving.integral_comp R.toHomeomorph.measurableEmbedding (yukawaIntegrand m f g)
 
-/-- **Exact Euclidean Translation Invariance**: Shifting both `f` and `g` by `a ∈ E` preserves
-`S_{2,m}` identically (`conj(e^{-2πi ⟨a, ξ⟩}) * e^{-2πi ⟨a, ξ⟩} = 1`). -/
 theorem yukawaFormGeneral_translate_invariant {m : ℝ} (hm : 0 < m)
     (a : E) (f g : 𝓢(E, ℝ)) :
     yukawaFormGeneral m hm (SchwartzMap.compSubConstCLM ℝ a f)
@@ -504,8 +332,6 @@ theorem yukawaFormGeneral_translate_invariant {m : ℝ} (hm : 0 < m)
     _ = starRingEnd ℂ (schwartzFourierReal f ξ) * schwartzFourierReal g ξ *
           (yukawaMultiplier m ξ : ℂ) := by rw [hunit, one_mul]
 
-/-- **Relative Cluster Decomposition via Riemann-Lebesgue**: Shifting *only* `g` by `a ∈ E` sends
-`S_{2,m}(f, τ_a g) → 0` along `Bornology.cobounded E`. -/
 theorem yukawaFormGeneral_cluster {m : ℝ} (hm : 0 < m) (f g : 𝓢(E, ℝ)) :
     Tendsto (fun a : E => yukawaFormGeneral m hm f (SchwartzMap.compSubConstCLM ℝ a g))
       (Bornology.cobounded E) (𝓝 0) := by
@@ -525,11 +351,6 @@ theorem yukawaFormGeneral_cluster {m : ℝ} (hm : 0 < m) (f g : 𝓢(E, ℝ)) :
 
 end GeneralInnerProduct
 
-/-! ## 2. 1D Laplace-Fourier Identity and Fourier Inversion of `e^{-ω |t|}` -/
-
-/-- **1D Laplace-Cosine Improper Integral**:
-For every `ω > 0` and real frequency `p₀ : ℝ`,
-`∫_{0}^{∞} e^{-ω t} cos(p₀ t) dt = ω / (p₀² + ω²)`. -/
 theorem integral_Ioi_exp_neg_mul_cos {ω : ℝ} (hω : 0 < ω) (p₀ : ℝ) :
     (∫ t : ℝ in Set.Ioi (0 : ℝ), Real.exp (-ω * t) * Real.cos (p₀ * t)) =
       ω / (p₀ ^ 2 + ω ^ 2) := by
@@ -576,8 +397,6 @@ theorem integral_Ioi_exp_neg_mul_cos {ω : ℝ} (hω : 0 < ω) (p₀ : ℝ) :
     Complex.ofReal_im, Complex.I_re, Complex.I_im]
   ring
 
-/-- Two-sided complex 1D Fourier integral of `(2ω)⁻¹ e^{-ω |t|}`:
-`𝓕(t ↦ (2ω)⁻¹ e^{-ω |t|})(ξ₀) = ((2π ξ₀)² + ω²)⁻¹`. -/
 theorem fourier_exp_neg_abs {ω : ℝ} (hω : 0 < ω) (ξ₀ : ℝ) :
     𝓕 (fun t : ℝ => (((2 * ω)⁻¹ : ℝ) : ℂ) * Complex.ofReal (Real.exp (-ω * |t|))) ξ₀ =
       ((((2 * Real.pi * ξ₀) ^ 2 + ω ^ 2)⁻¹ : ℝ) : ℂ) := by
@@ -661,9 +480,6 @@ theorem integrable_yukawaSliceMultiplier {ω : ℝ} (hω : 0 < ω) :
   field_simp [hω2]
   ring
 
-/-- **1D Fourier Inversion of the Massive Slice Propagator**:
-For `ω > 0` and any `u : ℝ`,
-`∫ ξ₀ : ℝ, 𝐞(ξ₀ * u) • (((2π ξ₀)² + ω²)⁻¹ : ℂ) = (2ω)⁻¹ e^{-ω |u|}`. -/
 theorem fourierInv_yukawaSlice {ω : ℝ} (hω : 0 < ω) (u : ℝ) :
     (∫ ξ₀ : ℝ, 𝐞 (ξ₀ * u) • ((((2 * Real.pi * ξ₀) ^ 2 + ω ^ 2)⁻¹ : ℝ) : ℂ)) =
       (((2 * ω)⁻¹ : ℝ) : ℂ) * Complex.ofReal (Real.exp (-ω * |u|)) := by
@@ -685,13 +501,8 @@ theorem fourierInv_yukawaSlice {ω : ℝ} (hω : 0 < ω) (u : ℝ) :
   congr 1 with ξ₀
   simp only [conj_trivial, mul_comm ξ₀ u]
 
-/-! ## 3. 4D Spacetime Time-Space Split, Spatial-Momentum Laplace Bridge, and OS Positivity -/
-
-/-- Three-dimensional Euclidean spatial momentum/coordinate space `ℝ³`. -/
 abbrev EuclideanSpace3 : Type := EuclideanSpace ℝ (Fin 3)
 
-/-- Measure-preserving decomposition `Spacetime4 ≃ᵐ ℝ × EuclideanSpace3` splitting time `x₀`
-from spatial vector `x⃗ = (x₁, x₂, x₃)`. -/
 def spacetimeSplit : Spacetime4 ≃ᵐ ℝ × EuclideanSpace3 :=
   (MeasurableEquiv.toLp 2 (Fin (4 * 1) → ℝ)).symm.trans
     ((MeasurableEquiv.piFinSuccAbove (fun _ : Fin 4 => ℝ) 0).trans
@@ -800,7 +611,6 @@ theorem continuous_spacetimeSplit_symm :
   exact ((continuous_apply j).comp (PiLp.continuous_ofLp 2 (fun _ : Fin 3 => ℝ))).comp
     continuous_snd
 
-/-- Relativistic spatial-momentum dispersion energy `ω_m(ξ⃗) = √((2π)² ‖ξ⃗‖² + m²)`. -/
 def yukawaDispersion (m : ℝ) (ξ : EuclideanSpace3) : ℝ :=
   Real.sqrt ((2 * Real.pi) ^ 2 * ‖ξ‖ ^ 2 + m ^ 2)
 
@@ -830,7 +640,6 @@ theorem yukawaMultiplier_spacetimeSplit_symm (m ξ₀ : ℝ) (ξ : EuclideanSpac
   congr 1
   ring
 
-/-- Spatial-slice 3D Fourier transform `ψ_f(ξ⃗, t) = ∫_{ℝ³} 𝐞(-⟪y, ξ⃗⟫) f(t, y) dy`. -/
 def spatialSliceFourier (f : SchwartzSpace4) (ξ : EuclideanSpace3) (t : ℝ) : ℂ :=
   ∫ y : EuclideanSpace3, 𝐞 (-⟪y, ξ⟫) • (f (spacetimeSplit.symm (t, y)) : ℂ)
 
@@ -867,7 +676,6 @@ theorem integrable_spatialSliceFourier (f : SchwartzSpace4) (ξ : EuclideanSpace
     rw [Circle.norm_smul, Complex.norm_real]
   exact hjoint_int.integral_prod_left
 
-/-- Decomposition of the 4D Fourier transform into the 1D time integral of `spatialSliceFourier`. -/
 theorem schwartzFourierReal_spacetimeSplit_symm (f : SchwartzSpace4)
     (ξ₀ : ℝ) (ξ : EuclideanSpace3) :
     schwartzFourierReal f (spacetimeSplit.symm (ξ₀, ξ)) =
@@ -902,8 +710,6 @@ theorem spatialSliceFourier_timeReflect (f : SchwartzSpace4) (ξ : EuclideanSpac
   congr 1 with y
   rw [timeReflect_apply, timeReflectConfig_spacetimeSplit_symm]
 
-/-- Conjugate time-reflected 4D Fourier decomposition:
-`conj(𝓕(θf)(ξ₀, ξ⃗)) = ∫ s : ℝ, 𝐞(-(s * ξ₀)) • conj(ψ_f(ξ⃗, s))`. -/
 theorem conj_schwartzFourierReal_timeReflect (f : SchwartzSpace4)
     (ξ₀ : ℝ) (ξ : EuclideanSpace3) :
     starRingEnd ℂ (schwartzFourierReal (timeReflect f) (spacetimeSplit.symm (ξ₀, ξ))) =
@@ -921,11 +727,6 @@ theorem conj_schwartzFourierReal_timeReflect (f : SchwartzSpace4)
   rw [Circle.smul_def, Circle.smul_def, smul_eq_mul, smul_eq_mul,
     map_mul, ← Circle.coe_inv_eq_conj, ← AddChar.map_neg_eq_inv]
 
-/-- Spatial-momentum Laplace mode on `ℝ³`:
-`ℒ_m f (ξ⃗) = ∫ t : ℝ, e^{-ω_m(ξ⃗) |t|} ψ_f(ξ⃗, t) dt`.
-Using `|t|` makes the integrand unconditionally integrable on `ℝ` for every `f : SchwartzSpace4`
-and `m : ℝ`, while agreeing identically with `e^{-ω_m(ξ⃗) t}` on `{t > 0}` whenever
-`PositiveTimeSupported f`. -/
 def yukawaLaplaceMode (m : ℝ) (f : SchwartzSpace4) (ξ : EuclideanSpace3) : ℂ :=
   ∫ t : ℝ, Complex.ofReal (Real.exp (-yukawaDispersion m ξ * |t|)) * spatialSliceFourier f ξ t
 
@@ -945,7 +746,6 @@ theorem integrable_yukawaLaplaceMode_integrand (m : ℝ) (f : SchwartzSpace4) (�
   · rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
     exact mul_le_of_le_one_left (norm_nonneg _) (exp_neg_yukawaDispersion_mul_abs_le_one m ξ t)
 
-/-- Joint product-integral formula for `yukawaLaplaceMode` over `ℝ × ℝ³`. -/
 theorem yukawaLaplaceMode_eq_prod_integral (m : ℝ) (f : SchwartzSpace4) (ξ : EuclideanSpace3) :
     yukawaLaplaceMode m f ξ =
       ∫ p : ℝ × EuclideanSpace3,
@@ -976,7 +776,6 @@ theorem yukawaLaplaceMode_eq_prod_integral (m : ℝ) (f : SchwartzSpace4) (ξ : 
   dsimp
   rw [← integral_const_mul]
 
-/-- Continuity of `ξ⃗ ↦ yukawaLaplaceMode m f ξ⃗` on `ℝ³` via Lebesgue dominated convergence. -/
 theorem continuous_yukawaLaplaceMode (m : ℝ) (f : SchwartzSpace4) :
     Continuous (yukawaLaplaceMode m f) := by
   have heq : yukawaLaplaceMode m f = fun ξ : EuclideanSpace3 =>
@@ -1010,10 +809,6 @@ theorem continuous_yukawaLaplaceMode (m : ℝ) (f : SchwartzSpace4) :
     exact hchar.smul (continuous_const : Continuous fun _ : EuclideanSpace3 =>
       (f (spacetimeSplit.symm p) : ℂ))
 
-/-- **1D Fiber Fubini-Laplace Identity**:
-For positive-time Schwartz test functions `f, g` and any spatial momentum `ξ⃗ ∈ ℝ³` (`m > 0`),
-integrating `yukawaIntegrand m (timeReflect f) g` along the temporal frequency fiber `ξ₀ ∈ ℝ`
-evaluates to `(2 ω_m(ξ⃗))⁻¹ * conj(ℒ_m f ξ⃗) * ℒ_m g ξ⃗`. -/
 theorem yukawaSlice_fubini_identity {m : ℝ} (hm : 0 < m)
     {f g : SchwartzSpace4} (hf : PositiveTimeSupported f) (hg : PositiveTimeSupported g)
     (ξ : EuclideanSpace3) :
@@ -1115,8 +910,6 @@ theorem yukawaSlice_fubini_identity {m : ℝ} (hm : 0 < m)
   dsimp [yukawaLaplaceMode, ω]
   ring
 
-/-- Integrability of `(2 ω_m(ξ⃗))⁻¹ * conj(ℒ_m f ξ⃗) * ℒ_m g ξ⃗` on `ℝ³`
-for positive-time `f, g`. -/
 theorem integrable_yukawaLaplaceFiber {m : ℝ} (hm : 0 < m)
     {f g : SchwartzSpace4} (hf : PositiveTimeSupported f) (hg : PositiveTimeSupported g) :
     Integrable (fun ξ : EuclideanSpace3 =>
@@ -1132,10 +925,6 @@ theorem integrable_yukawaLaplaceFiber {m : ℝ} (hm : 0 < m)
   refine hright.congr (Eventually.of_forall fun ξ => ?_)
   exact yukawaSlice_fubini_identity hm hf hg ξ
 
-/-- **Coordinate/Momentum-to-Laplace Bridge (`yukawaForm_timeReflect_eq_laplace`)**:
-For positive-time Schwartz test functions `f, g` and `m > 0`, the 4D momentum-space Yukawa
-pairing `S_{2,m}(θf, g)` equals the spatial-momentum Laplace integral
-`∫_{ℝ³} (2 ω_m(ξ⃗))⁻¹ Re(conj(ℒ_m f ξ⃗) · ℒ_m g ξ⃗) dξ⃗`. -/
 theorem yukawaForm_timeReflect_eq_laplace {m : ℝ} (hm : 0 < m)
     {f g : SchwartzSpace4} (hf : PositiveTimeSupported f) (hg : PositiveTimeSupported g) :
     yukawaFormGeneral m hm (timeReflect f) g =
@@ -1157,8 +946,6 @@ theorem yukawaForm_timeReflect_eq_laplace {m : ℝ} (hm : 0 < m)
   rw [RCLike.re_to_complex, mul_assoc, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
     zero_mul, sub_zero]
 
-/-- Diagonal positive-time Laplace norm formula:
-`S_{2,m}(θf, f) = ∫_{ℝ³} (2 ω_m(ξ⃗))⁻¹ ‖ℒ_m f ξ⃗‖² dξ⃗` for positive-time `f`. -/
 theorem yukawaForm_timeReflect_self_eq_laplace {m : ℝ} (hm : 0 < m)
     {f : SchwartzSpace4} (hf : PositiveTimeSupported f) :
     yukawaFormGeneral m hm (timeReflect f) f =
@@ -1177,8 +964,6 @@ theorem integrable_yukawaLaplaceNormSq {m : ℝ} (hm : 0 < m)
   rw [mul_assoc, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero,
     mul_comm (starRingEnd ℂ _), Complex.mul_conj, Complex.normSq_eq_norm_sq, Complex.ofReal_re]
 
-/-- **Osterwalder-Schrader Reflection Positivity** of the 4D massive Yukawa 2-point form on
-positive-time Schwartz test functions: `0 ≤ S_{2,m}(θf, f)`. -/
 theorem yukawaForm_reflection_pos {m : ℝ} (hm : 0 < m)
     (f : SchwartzSpace4) (hf : SupportedInPositiveTime f) :
     0 ≤ yukawaFormGeneral m hm (timeReflect f) f := by
@@ -1186,23 +971,18 @@ theorem yukawaForm_reflection_pos {m : ℝ} (hm : 0 < m)
   refine integral_nonneg fun ξ => mul_nonneg ?_ (sq_nonneg _)
   exact inv_nonneg.mpr (mul_nonneg (by norm_num) (yukawaDispersion_pos hm ξ).le)
 
-/-- Four-dimensional massive Euclidean Yukawa 2-point bilinear form on `SchwartzSpace4`. -/
 def yukawaForm (m : ℝ) (hm : 0 < m) : SchwartzSpace4 →ₗ[ℝ] SchwartzSpace4 →ₗ[ℝ] ℝ :=
   yukawaFormGeneral m hm
 
 @[simp] theorem yukawaForm_apply {m : ℝ} (hm : 0 < m) (f g : SchwartzSpace4) :
     yukawaForm m hm f g = (∫ ξ : Spacetime4, yukawaIntegrand m f g ξ).re := rfl
 
-/-- **Exact `O(4)` Euclidean Rotation-Reflection Invariance** of `yukawaForm`:
-For every `R : Spacetime4 ≃ₗᵢ[ℝ] Spacetime4`, `S_{2,m}(f ∘ R, g ∘ R) = S_{2,m}(f, g)`. -/
 theorem yukawaForm_o4_invariant {m : ℝ} (hm : 0 < m)
     (R : Spacetime4 ≃ₗᵢ[ℝ] Spacetime4) (f g : SchwartzSpace4) :
     yukawaForm m hm (schwartzOrthogonalPullback R f) (schwartzOrthogonalPullback R g) =
       yukawaForm m hm f g :=
   yukawaFormGeneral_orthogonal_invariant hm R f g
 
-/-- Euclidean time-reflection invariance `S_{2,m}(θf, θg) = S_{2,m}(f, g)` as a special case
-of `O(4)` invariance applied to `timeReflectIsometry4 ∈ O(4)`. -/
 theorem yukawaForm_reflection_symm {m : ℝ} (hm : 0 < m) (f g : SchwartzSpace4) :
     yukawaForm m hm (timeReflect f) (timeReflect g) = yukawaForm m hm f g := by
   have htr : ∀ h : SchwartzSpace4,
@@ -1213,15 +993,11 @@ theorem yukawaForm_reflection_symm {m : ℝ} (hm : 0 < m) (f g : SchwartzSpace4)
   rw [htr f, htr g]
   exact yukawaForm_o4_invariant hm timeReflectIsometry4 f g
 
-/-- Simultaneous 4D Euclidean translation invariance `S_{2,m}(τ_a f, τ_a g) = S_{2,m}(f, g)`. -/
 theorem yukawaForm_translation_invariant {m : ℝ} (hm : 0 < m)
     (a : Spacetime4) (f g : SchwartzSpace4) :
     yukawaForm m hm (translate a f) (translate a g) = yukawaForm m hm f g :=
   yukawaFormGeneral_translate_invariant hm a f g
 
-/-- **O(4)-Invariant Massive Euclidean Yukawa `SchwartzEuclideanTwoPoint` Control (`m > 0`)**:
-Inhabits `SchwartzEuclideanTwoPoint` with zero tadpole `S₁ = 0` and exact momentum-space
-propagator `((2π)² ‖ξ‖² + m²)⁻¹`. -/
 def yukawaSchwartzTwoPoint (m : ℝ) (hm : 0 < m) : SchwartzEuclideanTwoPoint where
   S₁ := 0
   S₂ := yukawaForm m hm
@@ -1243,7 +1019,6 @@ def yukawaSchwartzTwoPoint (m : ℝ) (hm : 0 < m) : SchwartzEuclideanTwoPoint wh
     (m : ℝ) (hm : 0 < m) (f g : SchwartzSpace4) :
     (yukawaSchwartzTwoPoint m hm).S₂ f g = yukawaForm m hm f g := rfl
 
-/-- Single-order OS reflection positivity of `yukawaForm m hm` in `PhysProof.OSSchwartz`. -/
 theorem isOSReflectionPositive_yukawaForm {m : ℝ} (hm : 0 < m) :
     PhysProof.OSSchwartz.IsOSReflectionPositive (yukawaForm m hm) where
   symm f g _ _ := by
@@ -1254,12 +1029,9 @@ theorem isOSReflectionPositive_yukawaForm {m : ℝ} (hm : 0 < m) :
       _ = yukawaForm m hm (timeReflect g) f := yukawaFormGeneral_symm hm f (timeReflect g)
   nonneg f hf := yukawaForm_reflection_pos hm f hf
 
-/-- Block-translation invariance of `yukawaForm m hm` in `PhysProof.OSSchwartz`. -/
 theorem isBlockTranslateInvariant_yukawaForm {m : ℝ} (hm : 0 < m) :
     PhysProof.OSSchwartz.IsBlockTranslateInvariant (yukawaForm m hm) :=
   fun a f g => yukawaForm_translation_invariant hm (PhysProof.OSSchwartz.blockDisp 1 a) f g
-
-/-! ## 4. Mass-Gap Semigroup Decay, Strict Cauchy-Schwarz (Rank ≥ 2), and O(4) Discrimination -/
 
 theorem spatialSliceFourier_timeShift (τ : ℝ) (f : SchwartzSpace4)
     (ξ : EuclideanSpace3) (t : ℝ) :
@@ -1268,9 +1040,6 @@ theorem spatialSliceFourier_timeShift (τ : ℝ) (f : SchwartzSpace4)
   congr 1 with y
   rw [timeShift_apply, spacetimeSplit_symm_sub_timeDisp]
 
-/-- Forward Euclidean time translation (`τ ≥ 0`) scales each spatial-momentum Laplace mode of a
-positive-time test function by its dispersion factor `e^{-ω_m(ξ⃗) τ}`:
-`ℒ_m (timeShift τ f) ξ⃗ = e^{-ω_m(ξ⃗) τ} · ℒ_m f ξ⃗`. -/
 theorem yukawaLaplaceMode_timeShift (m : ℝ) {f : SchwartzSpace4}
     (hf : PositiveTimeSupported f) {τ : ℝ} (hτ : 0 ≤ τ) (ξ : EuclideanSpace3) :
     yukawaLaplaceMode m (timeShift τ f) ξ =
@@ -1299,10 +1068,6 @@ theorem yukawaLaplaceMode_timeShift (m : ℝ) {f : SchwartzSpace4}
   rw [abs_of_pos (by linarith), abs_of_pos hs, mul_add, Real.exp_add, Complex.ofReal_mul]
   ring
 
-/-- **Exact Dispersion-Resolved Semigroup Formula** and **Exponential Mass-Gap Decay Bound**:
-Because `ω_m(ξ⃗) = √((2π)² ‖ξ⃗‖² + m²) ≥ m` for every spatial momentum `ξ⃗ ∈ ℝ³`, forward time
-shift `τ ≥ 0` satisfies
-`S_{2,m}(θf, timeShift τ f) ≤ e^{-m τ} S_{2,m}(θf, f)` for every positive-time `f`. -/
 theorem yukawa_semigroup_decay {m : ℝ} (hm : 0 < m)
     {f : SchwartzSpace4} (hf : PositiveTimeSupported f) {τ : ℝ} (hτ : 0 ≤ τ) :
     (yukawaSchwartzTwoPoint m hm).S₂ (timeReflect f) (timeShift τ f) ≤
@@ -1347,7 +1112,6 @@ theorem yukawa_semigroup_decay {m : ℝ} (hm : 0 < m)
           ((2 * yukawaDispersion m ξ)⁻¹ * ‖yukawaLaplaceMode m f ξ‖ ^ 2) :=
         mul_le_mul_of_nonneg_right hexp_le hnonneg
 
-/-- Strict positivity of the zero-spatial-momentum Laplace mode on `positiveTimeWitness`. -/
 theorem yukawaLaplaceMode_positiveTimeWitness_zero_ne_zero {m : ℝ} (hm : 0 < m) :
     yukawaLaplaceMode m positiveTimeWitness 0 ≠ 0 := by
   rw [yukawaLaplaceMode_eq_prod_integral]
@@ -1389,8 +1153,6 @@ theorem yukawaLaplaceMode_positiveTimeWitness_zero_ne_zero {m : ℝ} (hm : 0 < m
     rw [PhysProof.OSSchwartz.shiftedBump, PhysProof.OSSchwartz.blockTranslate_apply]
     exact (default : ContDiffBump (0 : Spacetime4)).nonneg_normed _
 
-/-- Strict reflection positivity `0 < S_{2,m}(θ positiveTimeWitness, positiveTimeWitness)` of
-the 4D Yukawa 2-point functional. -/
 theorem yukawa_positiveTimeWitness_pos {m : ℝ} (hm : 0 < m) :
     0 < (yukawaSchwartzTwoPoint m hm).S₂
       (timeReflect positiveTimeWitness) positiveTimeWitness := by
@@ -1417,9 +1179,6 @@ theorem yukawa_connected_variance_pos {m : ℝ} (hm : 0 < m) :
   rw [yukawaSchwartzTwoPoint_S₁_apply, sq, zero_mul]
   exact yukawa_positiveTimeWitness_pos hm
 
-/-- **`SchwartzOSMassGapHypotheses` Inhabitation by the O(4)-Invariant Yukawa Control**:
-For every `m > 0`, `yukawaSchwartzTwoPoint m hm` satisfies all hypotheses of
-`SchwartzOSMassGapHypotheses` in pure kernel. -/
 theorem yukawa_satisfies_massGapHypotheses {m : ℝ} (hm : 0 < m) :
     SchwartzOSMassGapHypotheses (yukawaSchwartzTwoPoint m hm) m where
   mass_pos := hm
@@ -1429,7 +1188,6 @@ theorem yukawa_satisfies_massGapHypotheses {m : ℝ} (hm : 0 < m) :
     simp only [yukawaSchwartzTwoPoint_S₁_apply, mul_zero, sq, sub_zero]
     exact yukawa_semigroup_decay hm hf hτ
 
-/-- `yukawaSchwartzTwoPoint m hm` is strictly distinct from `zeroSchwartzTwoPoint`. -/
 theorem yukawaSchwartzTwoPoint_ne_zero {m : ℝ} (hm : 0 < m) :
     yukawaSchwartzTwoPoint m hm ≠ zeroSchwartzTwoPoint := by
   intro h
@@ -1437,7 +1195,6 @@ theorem yukawaSchwartzTwoPoint_ne_zero {m : ℝ} (hm : 0 < m) :
   rw [h, zeroSchwartzTwoPoint_connected_variance_eq] at hpos
   exact lt_irrefl _ hpos
 
-/-- `yukawaSchwartzTwoPoint m hm` is strictly distinct from `integralProductSchwartzTwoPoint`. -/
 theorem yukawaSchwartzTwoPoint_ne_integralProduct {m : ℝ} (hm : 0 < m) :
     yukawaSchwartzTwoPoint m hm ≠ integralProductSchwartzTwoPoint := by
   intro h
@@ -1445,7 +1202,6 @@ theorem yukawaSchwartzTwoPoint_ne_integralProduct {m : ℝ} (hm : 0 < m) :
   rw [h, integralProductSchwartzTwoPoint_connected_variance_eq] at hpos
   exact lt_irrefl _ hpos
 
-/-- Rank-1 factorized bilinear 2-point form `(S₁ ⊗ S₁)(f, g) = S₁ f * S₁ g` on `𝓢(E, ℝ)`. -/
 def productTwoPoint {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (S₁ : 𝓢(E, ℝ) →ₗ[ℝ] ℝ) : 𝓢(E, ℝ) →ₗ[ℝ] 𝓢(E, ℝ) →ₗ[ℝ] ℝ :=
   LinearMap.mk₂ ℝ (fun f g => S₁ f * S₁ g)
@@ -1458,9 +1214,6 @@ def productTwoPoint {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (S₁ : 𝓢(E, ℝ) →ₗ[ℝ] ℝ) (f g : 𝓢(E, ℝ)) :
     productTwoPoint S₁ f g = S₁ f * S₁ g := rfl
 
-/-- **Rank-1 Cauchy-Schwarz Equality**: Every rank-1 product form `S₁ ⊗ S₁` satisfies
-`((S₁ ⊗ S₁)(f₁, f₂))² = (S₁ ⊗ S₁)(f₁, f₁) * (S₁ ⊗ S₁)(f₂, f₂)` with **equality** for all
-`f₁, f₂`. -/
 theorem rankOne_cauchySchwarz_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (S₁ : 𝓢(E, ℝ) →ₗ[ℝ] ℝ) (f₁ f₂ : 𝓢(E, ℝ)) :
     (productTwoPoint S₁ f₁ f₂) ^ 2 =
@@ -1468,8 +1221,6 @@ theorem rankOne_cauchySchwarz_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace
   simp only [productTwoPoint_apply]
   ring
 
-/-- Every `reflectedProductForm L` satisfies OS Cauchy-Schwarz with **equality** for all
-`f₁, f₂`. -/
 theorem reflectedRankOne_os_cauchySchwarz_eq
     (L : PhysProof.OSSchwartz.Functional 1) (f₁ f₂ : SchwartzSpace4) :
     (PhysProof.OSSchwartz.reflectedProductForm L (timeReflect f₁) f₂) ^ 2 =
@@ -1480,8 +1231,6 @@ theorem reflectedRankOne_os_cauchySchwarz_eq
     PhysProof.OSSchwartz.timeReflect_involutive]
   ring
 
-/-- `timeKernelForm` (`e^{-|x₀ - y₀|}`) satisfies OS Cauchy-Schwarz with **equality** on all
-positive-time test functions `f₁, f₂`. -/
 theorem timeKernelForm_os_cauchySchwarz_eq {f₁ f₂ : SchwartzSpace4}
     (hf₁ : PositiveTimeSupported f₁) (hf₂ : PositiveTimeSupported f₂) :
     (PhysProof.OSSchwartz.timeKernelForm (timeReflect f₁) f₂) ^ 2 =
@@ -1493,7 +1242,6 @@ theorem timeKernelForm_os_cauchySchwarz_eq {f₁ f₂ : SchwartzSpace4}
     PhysProof.OSSchwartz.timeKernelForm_timeReflect_eq hf₂ hf₂]
   ring
 
-/-- Purely spatial translation ray `r ↦ (0, r, 0, 0) ∈ Spacetime4` along the `x₁`-axis. -/
 def spatialRay (r : ℝ) : Spacetime4 :=
   PiLp.single (β := fun _ : Fin (4 * 1) => ℝ) 2 (1 : Fin (4 * 1)) r
 
@@ -1550,9 +1298,6 @@ theorem PositiveTimeSupported.translate_spatialRay {f : SchwartzSpace4}
   rw [map_sub, coord0_spatialRay, sub_zero]
   exact hk
 
-/-- **Strict Euclidean Cauchy-Schwarz Inequality (`yukawaTwoPoint_strict_cauchySchwarz`)**:
-For every `m > 0`, there exist Schwartz test functions `f₁, f₂ : SchwartzSpace4` with
-`(S_{2,m}(f₁, f₂))² < S_{2,m}(f₁, f₁) * S_{2,m}(f₂, f₂)` (`rank ≥ 2`). -/
 theorem yukawaTwoPoint_strict_cauchySchwarz {m : ℝ} (hm : 0 < m) :
     ∃ f₁ f₂ : SchwartzSpace4,
       (yukawaForm m hm f₁ f₂) ^ 2 < yukawaForm m hm f₁ f₁ * yukawaForm m hm f₂ f₂ := by
@@ -1582,10 +1327,6 @@ theorem yukawaTwoPoint_strict_cauchySchwarz {m : ℝ} (hm : 0 < m) :
     sq_lt_sq.mpr (by rw [abs_of_pos (half_pos hc_pos)]; exact hr)
   nlinarith [hc_pos]
 
-/-- **Strict Positive-Time OS Cauchy-Schwarz Inequality
-(`yukawa_positiveTime_strict_cauchySchwarz`)**:
-For every `m > 0`, there exist positive-time Schwartz test functions `f₁, f₂` with
-`(S_{2,m}(θf₁, f₂))² < S_{2,m}(θf₁, f₁) * S_{2,m}(θf₂, f₂)`. -/
 theorem yukawa_positiveTime_strict_cauchySchwarz {m : ℝ} (hm : 0 < m) :
     ∃ f₁ f₂ : SchwartzSpace4,
       PositiveTimeSupported f₁ ∧ PositiveTimeSupported f₂ ∧
@@ -1616,9 +1357,6 @@ theorem yukawa_positiveTime_strict_cauchySchwarz {m : ℝ} (hm : 0 < m) :
     sq_lt_sq.mpr (by rw [abs_of_pos (half_pos hc_pos)]; exact hr)
   nlinarith [hc_pos]
 
-/-- **Impossibility of Rank-1 Factorization (`yukawaForm_ne_productTwoPoint`)**:
-For every `m > 0` and **every** linear functional `S₁ : SchwartzSpace4 →ₗ[ℝ] ℝ` (even
-discontinuous!), `yukawaForm m hm ≠ productTwoPoint S₁`. -/
 theorem yukawaForm_ne_productTwoPoint {m : ℝ} (hm : 0 < m)
     (S₁ : SchwartzSpace4 →ₗ[ℝ] ℝ) :
     yukawaForm m hm ≠ productTwoPoint S₁ := by
@@ -1627,8 +1365,6 @@ theorem yukawaForm_ne_productTwoPoint {m : ℝ} (hm : 0 < m)
   rw [h, rankOne_cauchySchwarz_eq] at hlt
   exact lt_irrefl _ hlt
 
-/-- **Impossibility of Reflected Rank-1 Factorization (`yukawaForm_ne_reflectedProductForm`)**:
-For every `m > 0` and every `L : Functional 1`, `yukawaForm m hm ≠ reflectedProductForm L`. -/
 theorem yukawaForm_ne_reflectedProductForm {m : ℝ} (hm : 0 < m)
     (L : PhysProof.OSSchwartz.Functional 1) :
     yukawaForm m hm ≠ PhysProof.OSSchwartz.reflectedProductForm L := by
@@ -1637,10 +1373,6 @@ theorem yukawaForm_ne_reflectedProductForm {m : ℝ} (hm : 0 < m)
   rw [h, reflectedRankOne_os_cauchySchwarz_eq] at hlt
   exact lt_irrefl _ hlt
 
-/-- **Distinctness from `timeKernelForm` (`yukawaForm_ne_timeKernelForm`)**:
-`yukawaForm m hm` cannot equal `timeKernelForm` at any `m > 0`, because `timeKernelForm`
-satisfies OS Cauchy-Schwarz with equality on positive-time test functions whereas `yukawaForm`
-satisfies strict OS Cauchy-Schwarz. -/
 theorem yukawaForm_ne_timeKernelForm {m : ℝ} (hm : 0 < m) :
     yukawaForm m hm ≠ PhysProof.OSSchwartz.timeKernelForm := by
   intro h
@@ -1648,10 +1380,6 @@ theorem yukawaForm_ne_timeKernelForm {m : ℝ} (hm : 0 < m) :
   rw [h, timeKernelForm_os_cauchySchwarz_eq hf₁ hf₂] at hlt
   exact lt_irrefl _ hlt
 
-/-- **Rank ≥ 2 of the Single-Order Yukawa OS Pre-Hilbert Quotient**:
-Unlike `reflectedProductForm L` (rank `≤ 1`) and `timeKernelForm` (rank `= 1`) in
-`SchwartzPositiveControls.lean`, the positive-time OS quotient of `yukawaForm m hm` has
-dimension at least `2`. -/
 theorem two_le_rank_osPreHilbert_yukawaForm {m : ℝ} (hm : 0 < m) :
     (2 : Cardinal) ≤ Module.rank ℝ
       (PhysProof.OSSchwartz.OSPreHilbert (yukawaForm m hm)
@@ -1681,30 +1409,6 @@ theorem two_le_rank_osPreHilbert_yukawaForm {m : ℝ} (hm : 0 < m) :
   simp only [ip, map_smul, LinearMap.smul_apply, smul_eq_mul] at hlt
   linarith [ (by ring :
     (c₁ * (c₂ * ip v₀ v₀)) ^ 2 = (c₁ * (c₁ * ip v₀ v₀)) * (c₂ * (c₂ * ip v₀ v₀))) ]
-
-/-! ## 5. Inline Verification, Concrete Examples, and Pure-Kernel / No-Sorry Guards -/
-
-#check @yukawaFormGeneral
-#check @yukawaFormGeneral_orthogonal_invariant
-#check @yukawaFormGeneral_translate_invariant
-#check @yukawaFormGeneral_self_pos_of_ne_zero
-#check @yukawaFormGeneral_cluster
-#check @integral_Ioi_exp_neg_mul_cos
-#check @fourier_exp_neg_abs
-#check @fourierInv_yukawaSlice
-#check @yukawaForm_timeReflect_eq_laplace
-#check @yukawaForm_reflection_pos
-#check @yukawaForm_o4_invariant
-#check @yukawaSchwartzTwoPoint
-#check @yukawa_semigroup_decay
-#check @yukawa_satisfies_massGapHypotheses
-#check @rankOne_cauchySchwarz_eq
-#check @yukawaTwoPoint_strict_cauchySchwarz
-#check @yukawa_positiveTime_strict_cauchySchwarz
-#check @yukawaForm_ne_productTwoPoint
-#check @yukawaForm_ne_reflectedProductForm
-#check @yukawaForm_ne_timeKernelForm
-#check @two_le_rank_osPreHilbert_yukawaForm
 
 example :
     (∫ t : ℝ in Set.Ioi (0 : ℝ), Real.exp (-1 * t) * Real.cos (0 * t)) = 1 := by

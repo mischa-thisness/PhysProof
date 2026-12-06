@@ -1,28 +1,12 @@
 import PhysProof.Algebra.LieGroup.EuclideanSpin10SpinorIrreducible
 import Mathlib.Algebra.Lie.Classical
 
-/-!
-# The orthogonal Lie algebra acting on the actual Spin(10) spinors
+/-! The orthogonal Lie algebra acting on the actual Spin(10) spinors — The source is Mathlib's real skew-matrix Lie algebra, with its usual matrix commutator. -/
 
-The source is Mathlib's real skew-matrix Lie algebra, with its usual matrix
-commutator. The target operators are built from the existing Clifford action.
-The normalization is one quarter of the full skew-matrix sum, equivalently
-one half of each upper-triangular coordinate bivector.
-
-No manifold or canonical tangent identification of the original Spin group is
-asserted merely by constructing this algebraic action. The original anomaly
-interface remains unchanged.
--/
-
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.EuclideanSpin10LieAction
 open EuclideanSpin10Spinor EuclideanSpin10SpinorUnitary EuclideanSpin10BivectorTrace
 open scoped Matrix
--- RC2: `LieRing.ofAssociativeRing` is an `@[instance_reducible] def`, no longer a global
--- instance (Mathlib/Algebra/Lie/OfAssociative.lean:45-63); restore the 4.30 instance locally,
--- at the priority 4.30 gave it. Needed for `LieRing (Module.End ℂ DiracSpace)` and
--- `LieRing (Module.End ℂ (chiral b))` under `→ₗ⁅ℝ⁆` and for the commutator bracket.
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 abbrev So10 := LieAlgebra.Orthogonal.so (Fin 10) ℝ
@@ -90,7 +74,6 @@ theorem bracket_mul (A B C : Module.End ℂ DiracSpace) :
   simp only [end_bracket]
   noncomm_ring
 
-/-- The actual Clifford quadratic operator; defined linearly on all real matrices. -/
 def rawAction : Matrix (Fin 10) (Fin 10) ℝ →ₗ[ℝ] Module.End ℂ DiracSpace where
   toFun A := (1 / 4 : ℝ) • ∑ i, ∑ j, A i j • (gamma i * gamma j)
   map_add' A B := by
@@ -104,14 +87,12 @@ def rawAction : Matrix (Fin 10) (Fin 10) ℝ →ₗ[ℝ] Module.End ℂ DiracSpa
     intro j _
     exact smul_comm (1 / 4 : ℝ) c _
 
-/-- Restrict the actual quadratic operator to the genuine orthogonal Lie algebra. -/
 def diracAction : So10 →ₗ[ℝ] Module.End ℂ DiracSpace :=
   rawAction.comp So10.subtype
 
 theorem diracAction_apply (A : So10) :
     diracAction A = (1 / 4 : ℝ) • ∑ i, ∑ j, A.val i j • (gamma i * gamma j) := rfl
 
-/-- The genuine skew-matrix action on every Clifford vector. -/
 theorem diracAction_gamma (A : So10) (k : Fin 10) :
     ⁅diracAction A, gamma k⁆ = ∑ i, A.val i k • gamma i := by
   rw [diracAction_apply]
@@ -177,7 +158,6 @@ theorem quadratic_right (A : So10) (B : Matrix (Fin 10) (Fin 10) ℝ) :
   intro k _
   rw [so_entry_skew A k i, mul_neg, neg_smul]
 
-/-- The actual Clifford operator preserves the standard matrix commutator. -/
 theorem diracAction_lie (A B : So10) :
     diracAction ⁅A, B⁆ = ⁅diracAction A, diracAction B⁆ := by
   rw [diracAction_apply B, end_lie_smul]
@@ -190,7 +170,6 @@ theorem diracAction_lie (A B : So10) :
   simp only [Matrix.sub_apply, sub_eq_add_neg, add_smul, neg_smul,
     Finset.sum_add_distrib, Finset.sum_neg_distrib, smul_add, smul_neg]
 
-/-- A genuine real Lie algebra representation on the full Clifford spinor space. -/
 def diracLieHom : So10 →ₗ⁅ℝ⁆ Module.End ℂ DiracSpace where
   __ := diracAction
   map_lie' := by intro A B; exact diracAction_lie A B
@@ -218,7 +197,6 @@ theorem chiral_end_bracket (b : Bool) (F G : Module.End ℂ (chiral b)) :
   intro v
   rfl
 
-/-- Restriction to each actual parity subspace, with preservation proved from the action. -/
 def chiralLieHom (b : Bool) : So10 →ₗ⁅ℝ⁆ Module.End ℂ (chiral b) where
   toFun A := (diracAction A).restrict (diracAction_preserves b A)
   map_add' A B := by
@@ -248,7 +226,6 @@ def chiralLieHom (b : Bool) : So10 →ₗ⁅ℝ⁆ Module.End ℂ (chiral b) whe
 theorem chiralLieHom_coe (b : Bool) (A : So10) (v : chiral b) :
     (chiralLieHom b A v : DiracSpace) = diracAction A v := rfl
 
-/-- Coordinates of the actual restricted operator in the proved chiral basis. -/
 def chiralOperatorMatrix (b : Bool) : Module.End ℂ (chiral b) ≃ₐ[ℂ]
     Matrix (ChiralIndex b) (ChiralIndex b) ℂ :=
   ((chiralCoordinates b).conjAlgEquiv ℂ).trans LinearMap.toMatrixAlgEquiv'
@@ -274,7 +251,6 @@ theorem chiralMatrixAction_apply (b : Bool) (A : So10) :
   rw [← dirac_pairSpin, chiralBivector, chiralMatrix_entry]
   rfl
 
-/-- The full symmetric cubic tensor of each actual orthogonal Lie algebra action vanishes. -/
 theorem chiralMatrixAction_cubic (b : Bool) (A B C : So10) :
     Matrix.trace (chiralMatrixAction b A *
       (chiralMatrixAction b B * chiralMatrixAction b C +
@@ -317,9 +293,7 @@ assert_pure_kernel chiralOperatorMatrix
 assert_pure_kernel chiralMatrixAction
 assert_pure_kernel chiralMatrixAction_apply
 assert_pure_kernel chiralMatrixAction_cubic
-#print axioms chiralMatrixAction_cubic
 
-/-- The actual elementary skew matrix, normalized independently of the spinor action. -/
 def coordinateSkew (i j : Fin 10) : So10 :=
   ⟨Matrix.single i j 1 - Matrix.single j i 1, by
     rw [LieAlgebra.Orthogonal.mem_so]
@@ -358,7 +332,6 @@ theorem gamma_sum_zero (c : Fin 10 → ℝ) (h : ∑ i, c i • gamma i = 0) (k 
   have hr : (0 : ℝ) = 2 * c k := by exact_mod_cast hz
   linarith
 
-/-- The constructed full-spinor Lie action is faithful. -/
 theorem diracLieHom_injective : Function.Injective diracLieHom := by
   apply (injective_iff_map_eq_zero diracLieHom).mpr
   intro A hA
@@ -374,9 +347,7 @@ assert_pure_kernel coordinateSkew_action
 assert_pure_kernel gamma_anticommutator
 assert_pure_kernel gamma_sum_zero
 assert_pure_kernel diracLieHom_injective
-#print axioms diracLieHom_injective
 
-/-- The actual chiral coordinate matrices preserve the standard commutator. -/
 theorem chiralMatrixAction_lie (b : Bool) (A B : So10) :
     chiralMatrixAction b ⁅A, B⁆ =
       chiralMatrixAction b A * chiralMatrixAction b B -
@@ -386,10 +357,7 @@ theorem chiralMatrixAction_lie (b : Bool) (A B : So10) :
     map_sub, map_mul, map_mul]
 
 assert_pure_kernel chiralMatrixAction_lie
-#print axioms chiralMatrixAction_lie
 
-/-- The elementary rotation generator has the expected half-bivector normalization
-on both actual chiral representations. -/
 theorem chiralMatrixAction_coordinate (b : Bool) (i j : Fin 10) (hij : i ≠ j) :
     chiralMatrixAction b (coordinateSkew i j) =
       (1 / 2 : ℂ) • chiralBivector b i j := by
@@ -403,7 +371,6 @@ theorem chiralMatrixAction_coordinate (b : Bool) (i j : Fin 10) (hij : i ≠ j) 
   rw [← dirac_pairSpin, chiralBivector, chiralMatrix_entry]
   rfl
 
-/-- Cubic cancellation occurs in a nonzero representation with nonzero quadratic trace. -/
 theorem chiral_quadratic_control (b : Bool) (i j : Fin 10) (hij : i ≠ j) :
     Matrix.trace (chiralMatrixAction b (coordinateSkew i j) *
       chiralMatrixAction b (coordinateSkew i j)) = -4 := by
@@ -416,7 +383,6 @@ open scoped Matrix.Norms.Operator
 attribute [local instance] realComplex_isBoundedSMul chiralMatrix_normedSpace
   chiralMatrix_isBoundedSMul
 
-/-- The normalized generator is the actual derivative of a curve in the constructed Spin group. -/
 theorem chiral_rotation_derivative (b : Bool) (i j : Fin 10) (hij : i ≠ j) :
     HasDerivAt (fun t : ℝ => chiralMatrix b (rotationSpin i j hij (t / 2)))
       (chiralMatrixAction b (coordinateSkew i j)) 0 := by
@@ -455,27 +421,21 @@ example (A B C : So10) : Matrix.trace (chiralMatrixAction true A *
 assert_pure_kernel chiralMatrixAction_coordinate
 assert_pure_kernel chiral_quadratic_control
 assert_pure_kernel chiral_rotation_derivative
-#print axioms chiral_quadratic_control
-#print axioms chiral_rotation_derivative
 
 assert_pure_kernel chiral_end_bracket
 assert_pure_kernel dirac_pairSpin
 assert_pure_kernel diracAction_preserves
 assert_pure_kernel chiralLieHom
 assert_pure_kernel chiralLieHom_coe
-#print axioms chiralLieHom
 
 assert_pure_kernel quadratic_left
 assert_pure_kernel quadratic_right
 assert_pure_kernel diracAction_lie
 assert_pure_kernel diracLieHom
-#print axioms diracLieHom
 
 assert_pure_kernel diracAction_apply
 assert_pure_kernel diracAction_gamma
-#print axioms diracAction_gamma
 
-#check diracAction
 assert_pure_kernel So10
 assert_pure_kernel so_entry_skew
 assert_pure_kernel so_entry_diag
@@ -490,8 +450,6 @@ assert_pure_kernel gamma_pair_bracket
 assert_pure_kernel bracket_mul
 assert_pure_kernel rawAction
 assert_pure_kernel diracAction
-#print axioms gamma_pair_bracket
-#print axioms diracAction
 
 end PhysProof.EuclideanSpin10LieAction
 end

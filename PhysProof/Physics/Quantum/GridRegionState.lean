@@ -1,20 +1,12 @@
 import PhysProof.Physics.Quantum.GridNestedReduction
 
-/-!
-# Embedding a finite region state in the actual grid
+/-! Embedding a finite region state in the actual grid — A normalized ket on a region and one on its exterior determine a normalized grid vector. -/
 
-A normalized ket on a region and one on its exterior determine a normalized
-grid vector. Its actual reduction is the pure region ket. This lets finite
-entanglement examples test the grid reduction without expanding all exterior
-configurations.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators ComplexOrder
 namespace PhysProof.GridQuantumState
 variable {L q : ℕ}
 
-/-- Change the finite coordinates of a normalized ket. -/
 def reindexKet {α β : Type*} [Fintype α] [Fintype β]
     (e : α ≃ β) (ψ : Ket β) : Ket α where
   vec := fun x => ψ.vec (e x)
@@ -22,7 +14,6 @@ def reindexKet {α β : Type*} [Fintype α] [Fintype β]
     rw [e.sum_comp (fun x => ‖ψ.vec x‖ ^ 2)]
     exact ψ.normalized'
 
-/-- A product across a chosen grid cut, with arbitrary states on its two sides. -/
 def regionProductState (A : Finset (Vertex L))
     (ψ : Ket (RegionConfiguration q A)) (ξ : Ket (RegionConfiguration q Aᶜ)) :
     State L q := WithLp.toLp 2 (reindexKet (configurationEquiv A).symm (ψ.prod ξ)).vec
@@ -50,7 +41,6 @@ theorem reducedMState_regionProductState (A : Finset (Vertex L))
   rw [reducedMState_eq_traceRight, splitKet_regionProductState,
     MState.pure_prod_pure, MState.traceRight_prod_eq]
 
-/-- The finite nested state is the actual reduction of the embedded grid vector. -/
 theorem nestedReducedMState_regionProductState {S A : Finset (Vertex L)}
     (hSA : S ⊆ A)
     (ψ : Ket (RegionConfiguration q S × RegionConfiguration q (A \ S)))
@@ -72,8 +62,6 @@ example (A : Finset (Vertex 2))
   rw [vonNeumannEntropy_eq_library _ (regionProductState_norm A ψ ξ),
     reducedMState_regionProductState, Sᵥₙ_of_pure_zero]
 
-#check reindexKet
-#check regionProductState
 assert_pure_kernel regionProductState_norm
 assert_pure_kernel splitKet_regionProductState
 assert_pure_kernel reducedMState_regionProductState

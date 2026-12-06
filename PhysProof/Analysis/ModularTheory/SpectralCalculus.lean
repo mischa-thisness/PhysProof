@@ -5,15 +5,16 @@ lean/OAI/Analysis/ModularRecovery/SpectralCalculus.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.Model
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
-namespace PhysProof.ModularTheory
-
 /-! Unitary spectral characters, spectral support, and half-exponential bounds. -/
+
+namespace PhysProof.ModularTheory
 
 universe u
 

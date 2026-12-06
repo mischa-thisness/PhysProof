@@ -6,19 +6,12 @@ PhysProof/Topology/PresentationVanKampen.lean, which record upstream attribution
 Changes: abstract two-chart and product criteria, chart restriction, concrete tests.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Topology.PresentationVanKampen
 import PhysProof.Topology.SphereCover
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Simple connectedness from two product charts
-
-Two simply connected open sets with path-connected nonempty intersection cover a
-simply connected space. The proof uses the existing van Kampen surjectivity
-result, specialized to one complementary chart. Product and chart-restriction
-lemmas support bundle constructions without assuming simple connectedness of
-the total space.
--/
+/-! Simple connectedness from two product charts — Two simply connected open sets with path-connected nonempty intersection cover a simply connected space. -/
 
 namespace PhysProof.TwoChartSimplyConnected
 
@@ -27,7 +20,6 @@ noncomputable section
 
 variable {X Y F : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace F]
 
-/-- Product paths give path connectedness of a product. -/
 theorem pathConnected_prod [PathConnectedSpace X] [PathConnectedSpace Y] :
     PathConnectedSpace (X × Y) where
   nonempty := ⟨(Classical.choice (PathConnectedSpace.nonempty : Nonempty X),
@@ -35,7 +27,6 @@ theorem pathConnected_prod [PathConnectedSpace X] [PathConnectedSpace Y] :
   joined x y := ⟨(PathConnectedSpace.somePath x.1 y.1).prod
     (PathConnectedSpace.somePath x.2 y.2)⟩
 
-/-- The product of simply connected spaces is simply connected. -/
 theorem simplyConnected_prod [SimplyConnectedSpace X] [SimplyConnectedSpace Y] :
     SimplyConnectedSpace (X × Y) := by
   letI : PathConnectedSpace (X × Y) := pathConnected_prod
@@ -54,7 +45,6 @@ theorem simplyConnected_prod [SimplyConnectedSpace X] [SimplyConnectedSpace Y] :
     prop' := by intro t s hs; exact Prod.ext (H.prop t s hs) (K.prop t s hs)
   }⟩
 
-/-- Loops based in the first chart are null-homotopic. -/
 theorem loops_nullhomotopic_of_mem (U V : Set X)
     (hU : IsOpen U) (hV : IsOpen V) (hcover : U ∪ V = univ)
     [SimplyConnectedSpace U] [SimplyConnectedSpace V]
@@ -74,8 +64,6 @@ theorem loops_nullhomotopic_of_mem (U V : Set X)
   apply Path.Homotopic.Quotient.eq.mp
   exact congrArg FundamentalGroup.toPath hp
 
-/-- A two-open-cover form of the simply connected van Kampen criterion.
-The intersection hypothesis includes nonemptiness. -/
 theorem of_open_cover (U V : Set X)
     (hU : IsOpen U) (hV : IsOpen V) (hcover : U ∪ V = univ)
     [SimplyConnectedSpace U] [SimplyConnectedSpace V]
@@ -93,8 +81,6 @@ theorem of_open_cover (U V : Set X)
       (by simpa only [union_comm] using hcover)
       (by simpa only [inter_comm] using hUV) ⟨x, hx⟩ p
 
-/-- Charts which are products of simply connected spaces satisfy the two-chart
-criterion whenever their intersection is path connected. -/
 theorem of_homeomorph_products {A B : Type*} [TopologicalSpace A] [TopologicalSpace B]
     [SimplyConnectedSpace A] [SimplyConnectedSpace B] [SimplyConnectedSpace F]
     (U V : Set X) (hU : IsOpen U) (hV : IsOpen V) (hcover : U ∪ V = univ)
@@ -106,8 +92,6 @@ theorem of_homeomorph_products {A B : Type*} [TopologicalSpace A] [TopologicalSp
   letI : SimplyConnectedSpace V := eV.toHomotopyEquiv.simplyConnectedSpace
   exact of_open_cover U V hU hV hcover hUV
 
-/-- Restrict a product chart to the inverse image of an intersection. The
-first-coordinate identity is the only compatibility needed for the restriction. -/
 def preimage_inter_homeomorph (f : X → Y) (hf : Continuous f) (U V : Set Y)
     (e : (f ⁻¹' U) ≃ₜ U × F)
     (he : ∀ x : f ⁻¹' U, ((e x).1 : Y) = f x) :
@@ -143,9 +127,6 @@ def preimage_inter_homeomorph (f : X → Y) (hf : Continuous f) (U V : Set Y)
       ((e.continuous.comp (continuous_subtype_val.subtype_mk _)).snd)
   · exact (continuous_subtype_val.comp (e.symm.continuous.comp hg)).subtype_mk _
 
-/-- A bundle with two simply connected base charts and simply connected fiber
-is simply connected when the base-chart overlap is path connected. Only the first
-chart must explicitly identify its first coordinate with the bundle map. -/
 theorem of_preimage_products (f : X → Y) (hf : Continuous f) (U V : Set Y)
     (hU : IsOpen U) (hV : IsOpen V) (hcover : U ∪ V = univ)
     [SimplyConnectedSpace U] [SimplyConnectedSpace V] [SimplyConnectedSpace F]
@@ -162,20 +143,11 @@ theorem of_preimage_products (f : X → Y) (hf : Continuous f) (U V : Set Y)
   change IsPathConnected (f ⁻¹' (U ∩ V))
   exact isPathConnected_iff_pathConnectedSpace.mpr inferInstance
 
-#check simplyConnected_prod
-#check of_open_cover
-#check of_homeomorph_products
-#check preimage_inter_homeomorph
-#check of_preimage_products
-
-/-- A concrete product with a noncontractible sphere factor exercises the
-product theorem without reducing both factors to contractibility. -/
 example : SimplyConnectedSpace (Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1 × ℝ) := by
   letI : SimplyConnectedSpace (Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :=
     SphereCover.sphere_three_simplyConnected
   exact simplyConnected_prod
 
-/-- Two proper, overlapping open rays give a concrete cover test. -/
 example : SimplyConnectedSpace ℝ := by
   letI : ContractibleSpace (Iio (1 : ℝ)) :=
     (convex_Iio (1 : ℝ)).contractibleSpace ⟨0, by norm_num⟩
@@ -190,8 +162,6 @@ example : SimplyConnectedSpace ℝ := by
   · exact ((convex_Iio (1 : ℝ)).inter (convex_Ioi (0 : ℝ))).isPathConnected
       ⟨1 / 2, by norm_num⟩
 
-/-- A concrete noncontractible fiber tests the full chart criterion over two
-proper open rays of the real line. -/
 theorem real_sphere_three_simplyConnected :
     SimplyConnectedSpace (ℝ × Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) := by
   let S := Metric.sphere (0 : EuclideanSpace ℝ (Fin 4)) 1
@@ -229,9 +199,6 @@ assert_pure_kernel of_homeomorph_products
 assert_pure_kernel preimage_inter_homeomorph
 assert_pure_kernel of_preimage_products
 assert_pure_kernel real_sphere_three_simplyConnected
-
-#print axioms of_preimage_products
-#print axioms real_sphere_three_simplyConnected
 
 end
 

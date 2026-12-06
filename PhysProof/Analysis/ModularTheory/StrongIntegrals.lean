@@ -5,6 +5,7 @@ lean/OAI/Analysis/ModularRecovery/StrongIntegrals.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.KernelContinuity
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.CStarAlgebra.Classes
@@ -13,9 +14,9 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Topology.UniformSpace.Uniformizable
 import Mathlib.Data.Real.StarOrdered
 
-namespace PhysProof.ModularTheory
-
 /-! Strong operator integrals and positivity under Gaussian integration. -/
+
+namespace PhysProof.ModularTheory
 
 universe uE uX uY
 

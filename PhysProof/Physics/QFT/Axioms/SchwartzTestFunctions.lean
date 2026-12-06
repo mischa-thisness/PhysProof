@@ -1,87 +1,43 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 import Mathlib.Analysis.Calculus.BumpFunction.Normed
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# A noncollapsing test-function domain for the OS statement repair
+/-! A noncollapsing test-function domain for the OS statement repair — This is a domain prototype, not a replacement OS axiom system. -/
 
-This is a domain prototype, not a replacement OS axiom system. At order n,
-real Schwartz functions on Euclidean R^(4n) carry continuous translations.
-Integration is a nonzero continuous translation-invariant real-linear
-functional. A normalized smooth bump has integral 1 and is not a translation
-coboundary *in this space*. Hence the all-functions antiderivative used in
-OSTheoryCollapse cannot remain a Schwartz function for this witness.
-
-Real scalars deliberately match the legacy interface. Complexification,
-reflection positivity, clustering and a nondegenerate mass-gap definition
-still need a joint specification before any consumer migration. None of the
-legacy OSTheory axioms or regression statements are changed here.
-
-Sections 8-11 (sessions 963-967) add, for one order `n` and one real bilinear form
-`B`, a reflection-twisted pairing on positive-time test functions, its null quotient
-`OSPreHilbert B hB`, symmetry lifts and a forward time-translation semigroup with
-log-convexity. These are single-order algebraic results and do not settle the
-reflection-positivity specification above (open decision
-`s920-ostheory-test-function-restatement`; PROTOTYPES item 3 asks for the reflected
-tensor-product form across orders): `B` is not tied to a Schwinger functional, is not
-required to be continuous, and different orders are never paired. The only
-reflection-positive forms built here are the factorized `reflectedProductForm L`. Their
-quotients have dimension at most 1, and when translation invariant their time evolution
-is the identity. `SchwartzPositiveControls.lean` proves these facts, gives a positive-time
-witness at every `n`, and builds a rank-one time-kernel form on `Test 1` with
-`T(t) = e^{-t} • id` (a toy control, not a mass-gap model).
--/
-set_option autoImplicit false
 noncomputable section
 open MeasureTheory
 open scoped SchwartzMap
 
 namespace PhysProof.OSSchwartz
 
-/-- Flat configuration space with four coordinates per point, including n = 0. -/
 abbrev Configuration (n : ℕ) := EuclideanSpace ℝ (Fin (4 * n))
 
-/-- Proposed real test-function type, with its Schwartz topology. -/
 abbrev Test (n : ℕ) := SchwartzMap (Configuration n) ℝ
 
-/-- Continuous real-linear Schwinger functional: continuity is part of the type. -/
 abbrev Functional (n : ℕ) := Test n →L[ℝ] ℝ
 
-/-- Translation uses the convention τ_a f(x) = f(x-a). -/
 def translate {n : ℕ} (a : Configuration n) : Test n →L[ℝ] Test n :=
   SchwartzMap.compSubConstCLM ℝ a
 
 @[simp] theorem translate_apply {n : ℕ} (a x : Configuration n) (f : Test n) :
     translate a f x = f (x - a) := rfl
 
-/-- The action is continuous in the Schwartz topology for each displacement. -/
 theorem translate_continuous {n : ℕ} (a : Configuration n) :
     Continuous (translate a : Test n → Test n) := (translate a).continuous
 
-/-- The inverse translation is in the same function space. -/
 theorem translate_inverse {n : ℕ} (a : Configuration n) (f : Test n) :
     translate (-a) (translate a f) = f := by
   ext x
   simp
 
-/-- Continuous action of a linear coordinate equivalence, with explicit pullback convention.
-An orthogonal Euclidean transformation supplies such an equivalence. -/
 def pullback {n : ℕ} (e : Configuration n ≃L[ℝ] Configuration n) :
     Test n →L[ℝ] Test n := SchwartzMap.compCLMOfContinuousLinearEquiv ℝ e
 
-/-- The zero-order convention is evaluation on the unique configuration.
-This specifies normalization without assuming a constant Schwartz function in
-positive dimension. It is not a full OS axiom structure. -/
 def Normalized (S : (n : ℕ) → Functional n) : Prop :=
   ∀ f : Test 0, S 0 f = f 0
 
-/-- Lebesgue integration, a continuous functional on the Schwartz space. -/
 def integral (n : ℕ) : Functional n := SchwartzMap.integralCLM ℝ volume
 
 @[simp] theorem integral_apply {n : ℕ} (f : Test n) :
@@ -91,7 +47,6 @@ theorem integral_translate {n : ℕ} (a : Configuration n) (f : Test n) :
     integral n (translate a f) = integral n f := by
   exact integral_sub_right_eq_self (fun x => f x) a
 
-/-- An actual compactly supported smooth witness, normalized by its positive integral. -/
 def unitBump (n : ℕ) : Test n :=
   let b : ContDiffBump (0 : Configuration n) := default
   (b.hasCompactSupport_normed (μ := volume)).toSchwartzMap b.contDiff_normed
@@ -105,13 +60,10 @@ theorem integral_ne_zero (n : ℕ) : integral n ≠ 0 := by
   rw [integral_unitBump] at hx
   exact one_ne_zero hx
 
-/-- Every Schwartz coboundary has zero integral. -/
 theorem integral_coboundary {n : ℕ} (a : Configuration n) (f : Test n) :
     integral n (f - translate a f) = 0 := by
   rw [map_sub, integral_translate, sub_self]
 
-/-- The old universal coboundary premise fails on a concrete Schwartz witness,
-for every displacement, including the unit translation used by the collapse proof. -/
 theorem unitBump_not_coboundary {n : ℕ} (a : Configuration n) :
     ¬ ∃ f : Test n, f - translate a f = unitBump n := by
   rintro ⟨f, hf⟩
@@ -119,8 +71,6 @@ theorem unitBump_not_coboundary {n : ℕ} (a : Configuration n) :
   rw [hf, integral_unitBump] at h
   norm_num at h
 
-/-- Pointwise version: any all-functions antiderivative for this witness fails
-membership in Schwartz space. This is an obstruction, not a missing tactic. -/
 theorem antiderivative_not_schwartz {n : ℕ} (a : Configuration n)
     (F : Configuration n → ℝ) (hF : ∀ x, F x - F (x - a) = unitBump n x) :
     ¬ ∃ f : Test n, (f : Configuration n → ℝ) = F := by
@@ -130,13 +80,8 @@ theorem antiderivative_not_schwartz {n : ℕ} (a : Configuration n)
   ext x
   simpa only [SchwartzMap.sub_apply, translate_apply, hf] using hF x
 
-/-! ### Block spacetime translations, time reflection, and point permutations -/
-
-/-- Four-dimensional Euclidean spacetime `ℝ⁴`. -/
 abbrev Spacetime := EuclideanSpace ℝ (Fin 4)
 
-/-- Replicate a single spacetime displacement `a ∈ ℝ⁴` across all `n` 4-coordinate blocks
-of `Configuration n = ℝ^{4n}`. -/
 def blockDisp (n : ℕ) (a : Spacetime) : Configuration n :=
   (WithLp.equiv 2 (Fin (4 * n) → ℝ)).symm
     (fun i => WithLp.equiv 2 (Fin 4 → ℝ) a ⟨(i : ℕ) % 4, by omega⟩)
@@ -167,7 +112,6 @@ theorem blockDisp_add (n : ℕ) (a b : Spacetime) :
   rw [blockDisp_coord]
   rfl
 
-/-- Simultaneous translation of all `n` spacetime arguments by `a ∈ ℝ⁴` on `Test n`. -/
 def blockTranslate {n : ℕ} (a : Spacetime) : Test n →L[ℝ] Test n :=
   translate (blockDisp n a)
 
@@ -190,14 +134,10 @@ theorem integral_blockTranslate {n : ℕ} (a : Spacetime) (f : Test n) :
     integral n (blockTranslate a f) = integral n f :=
   integral_translate (blockDisp n a) f
 
-/-- `unitBump n` is not a coboundary under any simultaneous block spacetime shift `a ∈ ℝ⁴`
-(including the unit Euclidean-time translation that collapses all-functions `OSTheory`). -/
 theorem unitBump_not_blockCoboundary {n : ℕ} (a : Spacetime) :
     ¬ ∃ f : Test n, f - blockTranslate a f = unitBump n :=
   unitBump_not_coboundary (blockDisp n a)
 
-/-- Simultaneous Euclidean time reflection on `Configuration n = ℝ^{4n}`: negates coordinate
-`4k` (time) in each 4-block and preserves spatial coordinates `4k + 1, 4k + 2, 4k + 3`. -/
 def timeReflectConfig (n : ℕ) (x : Configuration n) : Configuration n :=
   (WithLp.equiv 2 (Fin (4 * n) → ℝ)).symm
     (fun i =>
@@ -218,7 +158,6 @@ def timeReflectConfig (n : ℕ) (x : Configuration n) : Configuration n :=
   rw [timeReflectConfig_coord, timeReflectConfig_coord]
   split_ifs <;> ring
 
-/-- Block time reflection packaged as a linear equivalence on `Configuration n`. -/
 def timeReflectLinearEquiv (n : ℕ) : Configuration n ≃ₗ[ℝ] Configuration n where
   toFun := timeReflectConfig n
   invFun := timeReflectConfig n
@@ -245,12 +184,9 @@ def timeReflectLinearEquiv (n : ℕ) : Configuration n ≃ₗ[ℝ] Configuration
     rw [timeReflectConfig_coord]
     split_ifs <;> ring
 
-/-- Continuous linear equivalence on `Configuration n` induced by block time reflection. -/
 def timeReflectCLE (n : ℕ) : Configuration n ≃L[ℝ] Configuration n :=
   (timeReflectLinearEquiv n).toContinuousLinearEquiv
 
-/-- Simultaneous Euclidean time reflection as a continuous linear map on Schwartz test
-functions `Test n`. -/
 def timeReflect {n : ℕ} : Test n →L[ℝ] Test n :=
   pullback (timeReflectCLE n)
 
@@ -262,9 +198,6 @@ def timeReflect {n : ℕ} : Test n →L[ℝ] Test n :=
   ext x
   simp [timeReflect_apply, timeReflectConfig_involutive]
 
-/-- Action of a permutation `σ ∈ S_n` on the `n` 4-coordinate blocks of `Configuration n`:
-the `k`-th block of the output comes from the `σ⁻¹(k)`-th block of `x`, matching
-`OsterwalderSchrader.permuteTestFn`. -/
 def blockPermConfig (n : ℕ) (σ : Equiv.Perm (Fin n)) (x : Configuration n) :
     Configuration n :=
   (WithLp.equiv 2 (Fin (4 * n) → ℝ)).symm
@@ -315,7 +248,6 @@ theorem blockPermConfig_apply_symm (n : ℕ) (σ : Equiv.Perm (Fin n))
     blockPermConfig n σ (blockPermConfig n σ.symm x) = x :=
   blockPermConfig_symm_apply n σ.symm x
 
-/-- Block point permutation packaged as a linear equivalence on `Configuration n`. -/
 def blockPermLinearEquiv (n : ℕ) (σ : Equiv.Perm (Fin n)) :
     Configuration n ≃ₗ[ℝ] Configuration n where
   toFun := blockPermConfig n σ
@@ -338,13 +270,10 @@ def blockPermLinearEquiv (n : ℕ) (σ : Equiv.Perm (Fin n)) :
       c * WithLp.equiv 2 (Fin (4 * n) → ℝ) (blockPermConfig n σ x) i
     rw [blockPermConfig_coord]
 
-/-- Continuous linear equivalence on `Configuration n` induced by block point permutation. -/
 def blockPermCLE (n : ℕ) (σ : Equiv.Perm (Fin n)) :
     Configuration n ≃L[ℝ] Configuration n :=
   (blockPermLinearEquiv n σ).toContinuousLinearEquiv
 
-/-- Unsigned permutation of the `n` spacetime arguments as a continuous linear map on Schwartz
-test functions `Test n` (a right action: `permute_mul` in `SchwartzPositiveControls.lean`). -/
 def permute {n : ℕ} (σ : Equiv.Perm (Fin n)) : Test n →L[ℝ] Test n :=
   pullback (blockPermCLE n σ)
 
@@ -362,17 +291,11 @@ def permute {n : ℕ} (σ : Equiv.Perm (Fin n)) : Test n →L[ℝ] Test n :=
   ext x
   simp [permute_apply, blockPermConfig_apply_symm]
 
-/-! ### Positive-time Schwartz subspace and OS semigroup / permutation invariance -/
-
-/-- A Schwartz test function `f : Test n` is supported in the positive-time half-space if it
-vanishes whenever any of its `n` spacetime arguments has nonpositive Euclidean time coordinate
-(index `4k`). -/
 def SupportedInPositiveTime {n : ℕ} (f : Test n) : Prop :=
   ∀ x : Configuration n,
     (∃ k : Fin n, WithLp.equiv 2 (Fin (4 * n) → ℝ) x ⟨4 * (k : ℕ), by omega⟩ ≤ 0) →
     f x = 0
 
-/-- The positive-time Schwartz test functions form an `ℝ`-submodule of `Test n`. -/
 def positiveTimeSubmodule (n : ℕ) : Submodule ℝ (Test n) where
   carrier := {f | SupportedInPositiveTime f}
   zero_mem' := by
@@ -388,7 +311,6 @@ def positiveTimeSubmodule (n : ℕ) : Submodule ℝ (Test n) where
 @[simp] theorem mem_positiveTimeSubmodule {n : ℕ} (f : Test n) :
     f ∈ positiveTimeSubmodule n ↔ SupportedInPositiveTime f := Iff.rfl
 
-/-- Argument permutation `permute σ` preserves the positive-time Schwartz subspace. -/
 theorem SupportedInPositiveTime.permute {n : ℕ} (σ : Equiv.Perm (Fin n)) {f : Test n}
     (hf : SupportedInPositiveTime f) :
     SupportedInPositiveTime (permute σ f) := by
@@ -405,9 +327,6 @@ theorem SupportedInPositiveTime.permute {n : ℕ} (σ : Equiv.Perm (Fin n)) {f :
   rw [hidx]
   exact hk
 
-/-- Forward Euclidean-time block translation (`a₀ ≥ 0`) preserves the positive-time Schwartz
-subspace (the domain invariance a forward time-translation semigroup needs; no contraction
-property is proved in this file). -/
 theorem SupportedInPositiveTime.blockTranslate_of_time_nonneg {n : ℕ} {a : Spacetime}
     (ha : 0 ≤ WithLp.equiv 2 (Fin 4 → ℝ) a 0) {f : Test n}
     (hf : SupportedInPositiveTime f) :
@@ -428,10 +347,6 @@ theorem SupportedInPositiveTime.blockTranslate_of_time_nonneg {n : ℕ} {a : Spa
   rw [hmod]
   linarith
 
-/-! ### Euclidean symmetry intertwining and negative-time reflection duality -/
-
-/-- Euclidean time reflection on a single spacetime vector `a ∈ ℝ⁴`: negates coordinate `0`
-(time) and preserves spatial coordinates `1, 2, 3`. -/
 def timeReflectSpacetime (a : Spacetime) : Spacetime :=
   (WithLp.equiv 2 (Fin 4 → ℝ)).symm
     (fun j =>
@@ -481,8 +396,6 @@ theorem timeReflectConfig_blockDisp (n : ℕ) (a : Spacetime) :
   funext i
   rw [timeReflectConfig_coord, blockDisp_coord, blockDisp_coord, timeReflectSpacetime_coord]
 
-/-- **Time-reflection / translation intertwining on `Test n`.** Reflecting time after
-translating by `a ∈ ℝ⁴` equals translating by `timeReflectSpacetime a` after reflecting time. -/
 theorem timeReflect_blockTranslate {n : ℕ} (a : Spacetime) (f : Test n) :
     timeReflect (blockTranslate a f) = blockTranslate (timeReflectSpacetime a) (timeReflect f) := by
   ext x
@@ -501,8 +414,6 @@ theorem timeReflectConfig_blockPermConfig (n : ℕ) (σ : Equiv.Perm (Fin n))
     omega
   simp only [hmod]
 
-/-- **Time-reflection / point-permutation commutation on `Test n`.** Simultaneous time reflection
-commutes with argument permutation `permute σ`. -/
 theorem timeReflect_permute {n : ℕ} (σ : Equiv.Perm (Fin n)) (f : Test n) :
     timeReflect (permute σ f) = permute σ (timeReflect f) := by
   ext x
@@ -524,22 +435,16 @@ theorem blockPermConfig_blockDisp (n : ℕ) (σ : Equiv.Perm (Fin n)) (a : Space
     omega
   rw [hmod]
 
-/-- **Point-permutation / block-translation commutation on `Test n`.** Argument
-permutation commutes with simultaneous spacetime translation. -/
 theorem permute_blockTranslate {n : ℕ} (σ : Equiv.Perm (Fin n)) (a : Spacetime) (f : Test n) :
     permute σ (blockTranslate a f) = blockTranslate a (permute σ f) := by
   ext x
   simp only [permute_apply, blockTranslate_apply, blockPermConfig_sub, blockPermConfig_blockDisp]
 
-/-- A Schwartz test function `f : Test n` is supported in the negative-time half-space if it
-vanishes whenever any of its `n` spacetime arguments has nonnegative Euclidean time coordinate
-(index `4k`). -/
 def SupportedInNegativeTime {n : ℕ} (f : Test n) : Prop :=
   ∀ x : Configuration n,
     (∃ k : Fin n, 0 ≤ WithLp.equiv 2 (Fin (4 * n) → ℝ) x ⟨4 * (k : ℕ), by omega⟩) →
     f x = 0
 
-/-- The negative-time Schwartz test functions form an `ℝ`-submodule of `Test n`. -/
 def negativeTimeSubmodule (n : ℕ) : Submodule ℝ (Test n) where
   carrier := {f | SupportedInNegativeTime f}
   zero_mem' := by
@@ -555,8 +460,6 @@ def negativeTimeSubmodule (n : ℕ) : Submodule ℝ (Test n) where
 @[simp] theorem mem_negativeTimeSubmodule {n : ℕ} (f : Test n) :
     f ∈ negativeTimeSubmodule n ↔ SupportedInNegativeTime f := Iff.rfl
 
-/-- Time reflection maps positive-time Schwartz test functions into negative-time Schwartz
-test functions (the geometric half-space flip underlying OS reflection positivity). -/
 theorem SupportedInPositiveTime.timeReflect {n : ℕ} {f : Test n}
     (hf : SupportedInPositiveTime f) :
     SupportedInNegativeTime (timeReflect f) := by
@@ -569,8 +472,6 @@ theorem SupportedInPositiveTime.timeReflect {n : ℕ} {f : Test n}
   simp only [hmod, ↓reduceIte]
   linarith
 
-/-- Time reflection maps negative-time Schwartz test functions into positive-time Schwartz
-test functions. -/
 theorem SupportedInNegativeTime.timeReflect {n : ℕ} {f : Test n}
     (hf : SupportedInNegativeTime f) :
     SupportedInPositiveTime (timeReflect f) := by
@@ -587,8 +488,6 @@ theorem SupportedInNegativeTime.timeReflect {n : ℕ} {f : Test n}
     SupportedInNegativeTime (timeReflect f) ↔ SupportedInPositiveTime f :=
   ⟨fun h => by simpa using h.timeReflect, fun h => h.timeReflect⟩
 
-/-- Backward Euclidean-time block translation (`a₀ ≤ 0`) preserves the negative-time Schwartz
-subspace. -/
 theorem SupportedInNegativeTime.blockTranslate_of_time_nonpos {n : ℕ} {a : Spacetime}
     (ha : WithLp.equiv 2 (Fin 4 → ℝ) a 0 ≤ 0) {f : Test n}
     (hf : SupportedInNegativeTime f) :
@@ -609,10 +508,6 @@ theorem SupportedInNegativeTime.blockTranslate_of_time_nonpos {n : ℕ} {a : Spa
   rw [hmod]
   linarith
 
-/-! ### Spatial parity reflection, PT spacetime inversion, and half-space invariance -/
-
-/-- Spatial parity reflection on a single spacetime vector `a ∈ ℝ⁴`: preserves Euclidean time
-coordinate `0` and negates spatial coordinates `1, 2, 3`. -/
 def spaceReflectSpacetime (a : Spacetime) : Spacetime :=
   (WithLp.equiv 2 (Fin 4 → ℝ)).symm
     (fun j =>
@@ -652,8 +547,6 @@ def spaceReflectSpacetime (a : Spacetime) : Spacetime :=
   rw [spaceReflectSpacetime_coord]
   split_ifs <;> ring
 
-/-- Composing Euclidean time reflection and spatial parity gives full spacetime PT
-inversion `-a`. -/
 @[simp] theorem timeReflectSpacetime_spaceReflectSpacetime (a : Spacetime) :
     timeReflectSpacetime (spaceReflectSpacetime a) = -a := by
   apply (WithLp.equiv 2 (Fin 4 → ℝ)).injective
@@ -676,8 +569,6 @@ inversion `-a`. -/
       else WithLp.equiv 2 (Fin 4 → ℝ) a j)) = -(WithLp.equiv 2 (Fin 4 → ℝ) a j)
   split_ifs <;> ring
 
-/-- Simultaneous spatial parity reflection on `Configuration n`: preserves the Euclidean time
-coordinate (`i % 4 = 0`) of each 4-block and negates the three spatial coordinates (`i % 4 ≠ 0`). -/
 def spaceReflectConfig (n : ℕ) (x : Configuration n) : Configuration n :=
   (WithLp.equiv 2 (Fin (4 * n) → ℝ)).symm
     (fun i =>
@@ -698,7 +589,6 @@ def spaceReflectConfig (n : ℕ) (x : Configuration n) : Configuration n :=
   rw [spaceReflectConfig_coord, spaceReflectConfig_coord]
   split_ifs <;> ring
 
-/-- Block spatial parity reflection packaged as a linear equivalence on `Configuration n`. -/
 def spaceReflectLinearEquiv (n : ℕ) : Configuration n ≃ₗ[ℝ] Configuration n where
   toFun := spaceReflectConfig n
   invFun := spaceReflectConfig n
@@ -725,13 +615,9 @@ def spaceReflectLinearEquiv (n : ℕ) : Configuration n ≃ₗ[ℝ] Configuratio
     rw [spaceReflectConfig_coord]
     split_ifs <;> ring
 
-/-- Continuous linear equivalence on `Configuration n` induced by block spatial parity
-reflection. -/
 def spaceReflectCLE (n : ℕ) : Configuration n ≃L[ℝ] Configuration n :=
   (spaceReflectLinearEquiv n).toContinuousLinearEquiv
 
-/-- Simultaneous spatial parity reflection as a continuous linear map on Schwartz test
-functions `Test n`. -/
 def spaceReflect {n : ℕ} : Test n →L[ℝ] Test n :=
   pullback (spaceReflectCLE n)
 
@@ -753,9 +639,6 @@ theorem spaceReflectConfig_blockDisp (n : ℕ) (a : Spacetime) :
   funext i
   rw [spaceReflectConfig_coord, blockDisp_coord, blockDisp_coord, spaceReflectSpacetime_coord]
 
-/-- **Spatial-parity / translation intertwining on `Test n`.** Reflecting spatial coordinates
-after translating by `a ∈ ℝ⁴` equals translating by `spaceReflectSpacetime a` after reflecting
-spatial coordinates. -/
 theorem spaceReflect_blockTranslate {n : ℕ} (a : Spacetime) (f : Test n) :
     spaceReflect (blockTranslate a f) =
       blockTranslate (spaceReflectSpacetime a) (spaceReflect f) := by
@@ -775,15 +658,11 @@ theorem spaceReflectConfig_blockPermConfig (n : ℕ) (σ : Equiv.Perm (Fin n))
     omega
   simp only [hmod]
 
-/-- **Spatial-parity / point-permutation commutation on `Test n`.** Simultaneous spatial parity
-reflection commutes with argument permutation `permute σ`. -/
 theorem spaceReflect_permute {n : ℕ} (σ : Equiv.Perm (Fin n)) (f : Test n) :
     spaceReflect (permute σ f) = permute σ (spaceReflect f) := by
   ext x
   simp only [spaceReflect_apply, permute_apply, spaceReflectConfig_blockPermConfig]
 
-/-- Composing block time reflection and block spatial parity gives full configuration PT
-inversion `-x`. -/
 @[simp] theorem timeReflectConfig_spaceReflectConfig (n : ℕ) (x : Configuration n) :
     timeReflectConfig n (spaceReflectConfig n x) = -x := by
   apply (WithLp.equiv 2 (Fin (4 * n) → ℝ)).injective
@@ -806,15 +685,12 @@ inversion `-x`. -/
       else WithLp.equiv 2 (Fin (4 * n) → ℝ) x i)) = -(WithLp.equiv 2 (Fin (4 * n) → ℝ) x i)
   split_ifs <;> ring
 
-/-- **Time-reflection / spatial-parity commutation on `Test n`.** Euclidean time reflection
-commutes with spatial parity reflection. -/
 theorem timeReflect_spaceReflect {n : ℕ} (f : Test n) :
     timeReflect (spaceReflect f) = spaceReflect (timeReflect f) := by
   ext x
   simp only [timeReflect_apply, spaceReflect_apply, timeReflectConfig_spaceReflectConfig,
     spaceReflectConfig_timeReflectConfig]
 
-/-- Spatial parity reflection preserves the positive-time Schwartz subspace. -/
 theorem SupportedInPositiveTime.spaceReflect {n : ℕ} {f : Test n}
     (hf : SupportedInPositiveTime f) :
     SupportedInPositiveTime (spaceReflect f) := by
@@ -831,7 +707,6 @@ theorem SupportedInPositiveTime.spaceReflect {n : ℕ} {f : Test n}
     SupportedInPositiveTime (spaceReflect f) ↔ SupportedInPositiveTime f :=
   ⟨fun h => by simpa using h.spaceReflect, fun h => h.spaceReflect⟩
 
-/-- Spatial parity reflection preserves the negative-time Schwartz subspace. -/
 theorem SupportedInNegativeTime.spaceReflect {n : ℕ} {f : Test n}
     (hf : SupportedInNegativeTime f) :
     SupportedInNegativeTime (spaceReflect f) := by
@@ -848,28 +723,6 @@ theorem SupportedInNegativeTime.spaceReflect {n : ℕ} {f : Test n}
     SupportedInNegativeTime (spaceReflect f) ↔ SupportedInNegativeTime f :=
   ⟨fun h => by simpa using h.spaceReflect, fun h => h.spaceReflect⟩
 
-/-! ## 8. Single-order reflection-twisted pairing and its quotient
-
-In Osterwalder–Schrader reconstruction (Osterwalder–Schrader 1973 §3, 1975 §II; Glimm–Jaffe 1987
-§6.1) the Schwinger functions pair test functions of all orders through `S_{n+m}(Θ f ⊗ g)`.
-This section is a single-order prototype: it takes one order `n` and an arbitrary real bilinear
-form `B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ`, not tied to any Schwinger functional, and forms the
-time-reflected pairing `⟨f, g⟩_{θ, B} := B (timeReflect f) g`. Restricted to the positive-time
-Schwartz subspace `positiveTimeSubmodule n`, this pairs negative-time reflected test functions
-`timeReflect f ∈ negativeTimeSubmodule n` with positive-time test functions
-`g ∈ positiveTimeSubmodule n`.
-
-When `B` satisfies `IsOSReflectionPositive B` (symmetry and non-negativity on positive-time
-test functions), `positiveTimeReflectionPairing B` satisfies the Cauchy–Schwarz inequality
-`(B (θ f) g)² ≤ B (θ f) f · B (θ g) g`, its null set
-`{f ∈ positiveTimeSubmodule n | B (θ f) f = 0}` is a linear submodule `osNullSubmodule B hB`,
-and the quotient `OSPreHilbert B hB := (positiveTimeSubmodule n) ⧸ (osNullSubmodule B hB)` carries
-a positive-definite symmetric form (§9). It is a single-order prototype, not the OS physical
-space: that space is built from finite sequences of all orders and then completed. -/
-
-/-- The reflection-twisted bilinear pairing
-`⟨f, g⟩_{θ, B} := B (timeReflect f) g` associated to a bilinear form
-`B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ`. -/
 def reflectionPairing {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ) :
     Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ :=
   B.comp timeReflect.toLinearMap
@@ -883,8 +736,6 @@ def reflectionPairing {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ) 
   ext f g
   simp [reflectionPairing_apply, timeReflect_involutive]
 
-/-- Restriction of the reflection-twisted bilinear pairing `B (timeReflect f) g` to the
-positive-time Schwartz subspace `positiveTimeSubmodule n`. -/
 def positiveTimeReflectionPairing {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ) :
     positiveTimeSubmodule n →ₗ[ℝ] positiveTimeSubmodule n →ₗ[ℝ] ℝ :=
   ((reflectionPairing B).comp (positiveTimeSubmodule n).subtype).compl₂
@@ -894,22 +745,10 @@ def positiveTimeReflectionPairing {n : ℕ} (B : Test n →ₗ[ℝ] Test n →�
     (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ) (f g : positiveTimeSubmodule n) :
     positiveTimeReflectionPairing B f g = B (timeReflect (f : Test n)) (g : Test n) := rfl
 
-/-- Evaluating `positiveTimeReflectionPairing B f g` pairs a negative-time reflected test
-function `timeReflect f ∈ negativeTimeSubmodule n` against `g ∈ positiveTimeSubmodule n`. -/
 theorem timeReflect_coe_mem_negativeTimeSubmodule {n : ℕ} (f : positiveTimeSubmodule n) :
     timeReflect (f : Test n) ∈ negativeTimeSubmodule n :=
   f.2.timeReflect
 
-/-- **Single-order reflection positivity** of a bilinear form
-`B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ`: symmetry of `B (timeReflect f) g` and non-negativity of
-`B (timeReflect f) f` on positive-time Schwartz test functions. It is modelled on the order-`n`
-diagonal block of the Osterwalder–Schrader axioms, read with `B (u, v) = S_{2n}(u ⊗ v)`, so that
-`B (timeReflect f) g` plays the role of `S_{2n}(Θ f ⊗ g)`: non-negativity comes from positivity
-(E2 in OS 1973; OS3 in Glimm–Jaffe), symmetry from Euclidean invariance and permutation
-symmetry. It is not the axiom: `B` is not tied to a Schwinger functional, need not be
-continuous, different orders are never paired, and symmetry is assumed. Prototype
-simplifications: real scalars, unordered positive times, vanishing whenever some block time is
-`≤ 0`, and no argument reversal in `timeReflect`. -/
 structure IsOSReflectionPositive {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ) : Prop where
   symm : ∀ ⦃f g : Test n⦄, SupportedInPositiveTime f → SupportedInPositiveTime g →
     B (timeReflect f) g = B (timeReflect g) f
@@ -961,9 +800,6 @@ theorem pairing_smul_add_smul_self_nonneg (hB : IsOSReflectionPositive B)
   rw [← hB.pairing_smul_add_smul_self]
   exact hB.pairing_self_nonneg (a • f + b • g)
 
-/-- **Cauchy–Schwarz inequality for the reflected pairing on `positiveTimeSubmodule n`:**
-for any reflection-positive bilinear pairing `B`,
-`(B (timeReflect f) g)² ≤ B (timeReflect f) f · B (timeReflect g) g`. -/
 theorem cauchy_schwarz (hB : IsOSReflectionPositive B) (f g : positiveTimeSubmodule n) :
     (positiveTimeReflectionPairing B f g) ^ 2 ≤
       positiveTimeReflectionPairing B f f * positiveTimeReflectionPairing B g g := by
@@ -992,8 +828,6 @@ theorem cauchy_schwarz (hB : IsOSReflectionPositive B) (f g : positiveTimeSubmod
     have hac : 0 ≤ a * c - b ^ 2 := nonneg_of_mul_nonneg_right hquad hc_pos
     linarith
 
-/-- If a positive-time test function `f` has zero reflection norm `B (timeReflect f) f = 0`,
-it is reflection-orthogonal to every `g ∈ positiveTimeSubmodule n`. -/
 theorem apply_eq_zero_of_self_eq_zero (hB : IsOSReflectionPositive B)
     {f : positiveTimeSubmodule n} (hf : positiveTimeReflectionPairing B f f = 0)
     (g : positiveTimeSubmodule n) :
@@ -1018,8 +852,6 @@ theorem self_smul_eq_zero (_hB : IsOSReflectionPositive B)
 
 end IsOSReflectionPositive
 
-/-- **Single-order OS null submodule (`𝒩 ⊂ Test₊`):** the subspace of positive-time Schwartz
-test functions of zero reflection norm `B (timeReflect f) f = 0`. -/
 def osNullSubmodule {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) : Submodule ℝ (positiveTimeSubmodule n) where
   carrier := {f | positiveTimeReflectionPairing B f f = 0}
@@ -1031,33 +863,16 @@ def osNullSubmodule {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (f : positiveTimeSubmodule n) :
     f ∈ osNullSubmodule B hB ↔ positiveTimeReflectionPairing B f f = 0 := Iff.rfl
 
-/-- A positive-time test function belongs to `osNullSubmodule B hB` iff it is orthogonal to
-every `g ∈ positiveTimeSubmodule n` under `positiveTimeReflectionPairing B`. -/
 theorem mem_osNullSubmodule_iff_forall_orthog {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (f : positiveTimeSubmodule n) :
     f ∈ osNullSubmodule B hB ↔
       ∀ g : positiveTimeSubmodule n, positiveTimeReflectionPairing B f g = 0 :=
   ⟨fun hf g => hB.apply_eq_zero_of_self_eq_zero hf g, fun h => h f⟩
 
-/-- **Single-order OS quotient** `(positiveTimeSubmodule n) ⧸ (osNullSubmodule B hB)`, before
-completion. It is a prototype, not the OS pre-Hilbert space, which is built from finite
-sequences of all orders (see §8). -/
 abbrev OSPreHilbert {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) : Type :=
   (positiveTimeSubmodule n) ⧸ (osNullSubmodule B hB)
 
-/-- Factorized bilinear form `B_L(f, g) := L (timeReflect f) · L g` associated to a continuous
-linear functional `L : Functional n`. Under `reflectionPairing`, the double time reflection
-cancels by `timeReflect_involutive`, yielding the product `⟨f, g⟩_{θ, B_L} = L f · L g`
-(a square on the diagonal).
-This is a degenerate witness: its positivity does not use the positive-time condition, its OS
-quotient has dimension at most 1, and when it is block-translation invariant its time
-evolution is the identity (`rank_osPreHilbert_reflectedProductForm_le_one`,
-`osTimeTranslate_reflectedProductForm_eq_id` in `SchwartzPositiveControls.lean`). It has the
-factorized shape of `PhysProof.ReflPos.pointReflectionPositive`, whose docstring calls that
-witness degenerate as physics. Unlike that witness, `reflectedProductForm (integral n)` is
-block-translation invariant (`isBlockTranslateInvariant_reflectedProductForm_integral`), so
-here the degeneracy is the rank bound and the identity time evolution. -/
 def reflectedProductForm {n : ℕ} (L : Functional n) : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ :=
   ((LinearMap.mul ℝ ℝ).comp (L.toLinearMap.comp timeReflect.toLinearMap)).compl₂ L.toLinearMap
 
@@ -1069,9 +884,6 @@ def reflectedProductForm {n : ℕ} (L : Functional n) : Test n →ₗ[ℝ] Test 
     reflectionPairing (reflectedProductForm L) f g = L f * L g := by
   simp [reflectionPairing_apply, reflectedProductForm_apply, timeReflect_involutive]
 
-/-- Every continuous linear functional `L : Functional n` gives a form satisfying
-`IsOSReflectionPositive`; the positive-time hypotheses are not used, because the reflected
-pairing is `L f · L g`. -/
 theorem isOSReflectionPositive_reflectedProductForm {n : ℕ} (L : Functional n) :
     IsOSReflectionPositive (reflectedProductForm L) where
   symm f g _ _ := by
@@ -1080,18 +892,10 @@ theorem isOSReflectionPositive_reflectedProductForm {n : ℕ} (L : Functional n)
     simp only [reflectedProductForm_apply, timeReflect_involutive]
     exact mul_self_nonneg (L f)
 
-/-- Evaluating the reflection-twisted form of `reflectedProductForm (integral n)` on `unitBump n`
-gives `1`, so this form is not the zero map on `Test n`. For `n ≥ 1`, `unitBump n` is not
-supported in positive time (`unitBump_not_supportedInPositiveTime` in
-`SchwartzPositiveControls.lean`), so this says nothing about the positive-time pairing or
-`OSPreHilbert`; nontriviality there is `osPreHilbert_reflectedProductForm_integral_nontrivial`
-in `SchwartzPositiveControls.lean`. -/
 theorem reflectionPairing_reflectedProductForm_integral_unitBump (n : ℕ) :
     reflectionPairing (reflectedProductForm (integral n)) (unitBump n) (unitBump n) = 1 := by
   rw [reflectionPairing_reflectedProductForm_apply, integral_unitBump, mul_one]
 
-/-- The bilinear form `reflectedProductForm (integral n)` is non-zero on `Test n` for
-every `n : ℕ`. -/
 theorem reflectedProductForm_integral_ne_zero (n : ℕ) :
     reflectedProductForm (integral n) ≠ 0 := by
   intro h0
@@ -1099,17 +903,6 @@ theorem reflectedProductForm_integral_ne_zero (n : ℕ) :
   rw [h0] at h1
   simp [reflectionPairing] at h1
 
-/-! ## 9. Strictly positive-definite inner product on the single-order quotient `OSPreHilbert B hB`
-
-Using `Submodule.liftQ` in both arguments together with `mem_osNullSubmodule_iff_forall_orthog`
-and `IsOSReflectionPositive.pairing_symm`, the positive-semidefinite reflection pairing
-`positiveTimeReflectionPairing B` descends to a symmetric bilinear form
-`osInnerProduct B hB : OSPreHilbert B hB →ₗ[ℝ] OSPreHilbert B hB →ₗ[ℝ] ℝ` whose diagonal
-`osInnerProduct B hB x x` is strictly positive on every non-zero class `x ≠ 0` in the
-quotient `OSPreHilbert B hB`. -/
-
-/-- Canonical linear quotient projection `positiveTimeSubmodule n →ₗ[ℝ] OSPreHilbert B hB` modulo
-the single-order null submodule `osNullSubmodule B hB`. -/
 def osQuotientMk {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) :
     positiveTimeSubmodule n →ₗ[ℝ] OSPreHilbert B hB :=
@@ -1131,8 +924,6 @@ theorem osQuotientMk_eq_iff {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ]
       positiveTimeReflectionPairing B (f - g) (f - g) = 0 := by
   rw [← sub_eq_zero, ← map_sub, osQuotientMk_eq_zero_iff]
 
-/-- Every element of `osNullSubmodule B hB` lies in the right kernel of
-`positiveTimeReflectionPairing B f`. -/
 theorem osNullSubmodule_le_ker_right {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (f : positiveTimeSubmodule n) :
     osNullSubmodule B hB ≤ LinearMap.ker (positiveTimeReflectionPairing B f) := by
@@ -1140,7 +931,6 @@ theorem osNullSubmodule_le_ker_right {n : ℕ} (B : Test n →ₗ[ℝ] Test n �
   rw [LinearMap.mem_ker, hB.pairing_symm f g]
   exact (mem_osNullSubmodule_iff_forall_orthog B hB g).mp hg f
 
-/-- First-stage quotient lift of `positiveTimeReflectionPairing B` in the second argument. -/
 def osInnerProductAux {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) :
     positiveTimeSubmodule n →ₗ[ℝ] OSPreHilbert B hB →ₗ[ℝ] ℝ where
@@ -1157,7 +947,6 @@ def osInnerProductAux {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (f g : positiveTimeSubmodule n) :
     osInnerProductAux B hB f (osQuotientMk B hB g) = positiveTimeReflectionPairing B f g := rfl
 
-/-- Every element of `osNullSubmodule B hB` lies in the kernel of `osInnerProductAux B hB`. -/
 theorem osNullSubmodule_le_ker_osInnerProductAux {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) :
     osNullSubmodule B hB ≤ LinearMap.ker (osInnerProductAux B hB) := by
@@ -1166,8 +955,6 @@ theorem osNullSubmodule_le_ker_osInnerProductAux {n : ℕ} (B : Test n →ₗ[�
   ext g
   exact (mem_osNullSubmodule_iff_forall_orthog B hB f).mp hf g
 
-/-- **Single-order OS quotient inner product** on `OSPreHilbert B hB`, obtained by lifting
-`positiveTimeReflectionPairing B` across `osNullSubmodule B hB` in both arguments. -/
 def osInnerProduct {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) :
     OSPreHilbert B hB →ₗ[ℝ] OSPreHilbert B hB →ₗ[ℝ] ℝ :=
@@ -1179,7 +966,6 @@ def osInnerProduct {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     osInnerProduct B hB (osQuotientMk B hB f) (osQuotientMk B hB g) =
       positiveTimeReflectionPairing B f g := rfl
 
-/-- Symmetry of the single-order quotient inner product on `OSPreHilbert B hB`. -/
 theorem osInnerProduct_symm {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (x y : OSPreHilbert B hB) :
     osInnerProduct B hB x y = osInnerProduct B hB y x := by
@@ -1187,15 +973,12 @@ theorem osInnerProduct_symm {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ]
   rcases osQuotientMk_surjective B hB y with ⟨g, rfl⟩
   exact hB.pairing_symm f g
 
-/-- Non-negativity of the diagonal single-order quotient inner product. -/
 theorem osInnerProduct_self_nonneg {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (x : OSPreHilbert B hB) :
     0 ≤ osInnerProduct B hB x x := by
   rcases osQuotientMk_surjective B hB x with ⟨f, rfl⟩
   exact hB.pairing_self_nonneg f
 
-/-- **Cauchy–Schwarz inequality on the single-order quotient `OSPreHilbert B hB`:**
-`(⟨x, y⟩_{OS})² ≤ ⟨x, x⟩_{OS} · ⟨y, y⟩_{OS}`. -/
 theorem osInnerProduct_cauchy_schwarz {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (x y : OSPreHilbert B hB) :
     (osInnerProduct B hB x y) ^ 2 ≤
@@ -1204,23 +987,18 @@ theorem osInnerProduct_cauchy_schwarz {n : ℕ} (B : Test n →ₗ[ℝ] Test n �
   rcases osQuotientMk_surjective B hB y with ⟨g, rfl⟩
   exact hB.cauchy_schwarz f g
 
-/-- **Strict positive-definiteness on `OSPreHilbert B hB`:** the quotient inner product of `x`
-with itself vanishes if and only if `x = 0` in `OSPreHilbert B hB`. -/
 @[simp] theorem osInnerProduct_self_eq_zero_iff {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (x : OSPreHilbert B hB) :
     osInnerProduct B hB x x = 0 ↔ x = 0 := by
   rcases osQuotientMk_surjective B hB x with ⟨f, rfl⟩
   rw [osInnerProduct_mk_mk, osQuotientMk_eq_zero_iff]
 
-/-- The diagonal quotient inner product is strictly positive if and only if `x ≠ 0`. -/
 theorem osInnerProduct_self_pos_iff {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (x : OSPreHilbert B hB) :
     0 < osInnerProduct B hB x x ↔ x ≠ 0 := by
   rw [lt_iff_le_and_ne, ne_comm, Ne, osInnerProduct_self_eq_zero_iff]
   exact ⟨fun h => h.2, fun h => ⟨osInnerProduct_self_nonneg B hB x, h⟩⟩
 
-/-- **Non-degeneracy of `osInnerProduct`:** if `x` is orthogonal to every `y ∈ OSPreHilbert B hB`,
-then `x = 0`. -/
 theorem osInnerProduct_eq_zero_of_forall_right {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) {x : OSPreHilbert B hB}
     (h : ∀ y : OSPreHilbert B hB, osInnerProduct B hB x y = 0) :
@@ -1240,18 +1018,12 @@ theorem osInnerProduct_eq_zero_of_forall_right {n : ℕ} (B : Test n →ₗ[ℝ]
   rw [osQuotientMk_eq_zero_iff, positiveTimeReflectionPairing_reflectedProductForm_apply,
     mul_self_eq_zero]
 
-/-- Every `0`-point Schwartz test function is vacuously supported in positive Euclidean time. -/
 theorem supportedInPositiveTime_of_zero (f : Test 0) : SupportedInPositiveTime f :=
   fun _ ⟨k, _⟩ => Fin.elim0 k
 
-/-- The normalized bump `unitBump 0` (built from Mathlib's default `ContDiffBump`; on the
-one-point space `Configuration 0` it is the constant `1`) as an element of
-`positiveTimeSubmodule 0`. -/
 def zeroPointUnitBump : positiveTimeSubmodule 0 :=
   ⟨unitBump 0, supportedInPositiveTime_of_zero (unitBump 0)⟩
 
-/-- On the `0`-point vacuum sector, the quotient class of `zeroPointUnitBump` has unit OS inner
-product with itself. -/
 theorem osInnerProduct_zeroPointUnitBump_self :
     osInnerProduct (reflectedProductForm (integral 0))
       (isOSReflectionPositive_reflectedProductForm (integral 0))
@@ -1263,7 +1035,6 @@ theorem osInnerProduct_zeroPointUnitBump_self :
   change integral 0 (unitBump 0) * integral 0 (unitBump 0) = 1
   rw [integral_unitBump, mul_one]
 
-/-- The quotient class of `zeroPointUnitBump` in `OSPreHilbert` is non-zero. -/
 theorem osQuotientMk_zeroPointUnitBump_ne_zero :
     osQuotientMk (reflectedProductForm (integral 0))
       (isOSReflectionPositive_reflectedProductForm (integral 0)) zeroPointUnitBump ≠ 0 := by
@@ -1272,11 +1043,6 @@ theorem osQuotientMk_zeroPointUnitBump_ne_zero :
   rw [integral_unitBump]
   exact one_ne_zero
 
-/-- The quotient `OSPreHilbert` for `reflectedProductForm (integral 0)` is nontrivial.
-Here `integral 0` is evaluation at the single point (`integral 0 f = f 0`), the normalization
-`Normalized` imposes on every theory, the collapsed legacy one included. So the `0`-point
-sector is the vacuum line every OS theory has, and this is not a witness against collapse;
-positive-time nontriviality at every `n` is in `SchwartzPositiveControls.lean`. -/
 theorem osPreHilbert_reflectedProductForm_integral_zero_nontrivial :
     Nontrivial (OSPreHilbert (reflectedProductForm (integral 0))
       (isOSReflectionPositive_reflectedProductForm (integral 0))) :=
@@ -1284,21 +1050,6 @@ theorem osPreHilbert_reflectedProductForm_integral_zero_nontrivial :
       (isOSReflectionPositive_reflectedProductForm (integral 0)) zeroPointUnitBump,
     0, osQuotientMk_zeroPointUnitBump_ne_zero⟩⟩
 
-/-! ## 10. Orthogonal symmetry lifts on the single-order quotient `OSPreHilbert B hB`
-
-Because Euclidean time reflection `timeReflect` commutes with both spatial parity reflection
-(`timeReflect_spaceReflect`) and argument permutation (`timeReflect_permute`), any
-reflection-positive bilinear form `B` that is invariant under spatial parity
-(`IsSpaceReflectInvariant B`) or argument permutation (`IsPermuteInvariant B`) preserves
-`positiveTimeReflectionPairing B` and its null submodule `osNullSubmodule B hB`. Consequently,
-`Submodule.mapQ` lifts both symmetries to well-defined linear operators on the quotient
-`OSPreHilbert B hB`: `osSpaceReflect` is involutive, and `osPermute` satisfies the identity and
-inverse laws. No composition law is proved here; `permute` composes as a right action
-(`permute_mul` in `SchwartzPositiveControls.lean`). The lifts commute with each other and
-preserve `osInnerProduct B hB`. -/
-
-/-- Restriction of simultaneous spatial parity reflection `spaceReflect` to the positive-time
-Schwartz submodule `positiveTimeSubmodule n`. -/
 def positiveTimeSpaceReflect {n : ℕ} :
     positiveTimeSubmodule n →ₗ[ℝ] positiveTimeSubmodule n :=
   spaceReflect.toLinearMap.restrict (fun _ hf => hf.spaceReflect)
@@ -1312,8 +1063,6 @@ def positiveTimeSpaceReflect {n : ℕ} :
   ext x
   exact congrArg (fun g : Test n => g x) (spaceReflect_involutive (f : Test n))
 
-/-- Restriction of argument permutation `permute σ` to the positive-time Schwartz
-submodule `positiveTimeSubmodule n`. -/
 def positiveTimePermute {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     positiveTimeSubmodule n →ₗ[ℝ] positiveTimeSubmodule n :=
   (permute σ).toLinearMap.restrict (fun _ hf => hf.permute σ)
@@ -1334,7 +1083,6 @@ def positiveTimePermute {n : ℕ} (σ : Equiv.Perm (Fin n)) :
   ext x
   exact congrArg (fun g : Test n => g x) (permute_symm_apply σ (f : Test n))
 
-/-- Spatial parity reflection and point permutation commute on `positiveTimeSubmodule n`. -/
 theorem positiveTimeSpaceReflect_positiveTimePermute {n : ℕ} (σ : Equiv.Perm (Fin n))
     (f : positiveTimeSubmodule n) :
     positiveTimeSpaceReflect (positiveTimePermute σ f) =
@@ -1342,19 +1090,12 @@ theorem positiveTimeSpaceReflect_positiveTimePermute {n : ℕ} (σ : Equiv.Perm 
   ext x
   exact congrArg (fun g : Test n => g x) (spaceReflect_permute σ (f : Test n))
 
-/-- Spatial-parity invariance of a bilinear form `B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ`. -/
 def IsSpaceReflectInvariant {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ) : Prop :=
   ∀ f g : Test n, B (spaceReflect f) (spaceReflect g) = B f g
 
-/-- Invariance of a bilinear form `B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ` under the same argument
-permutation in both slots. This is weaker than Bose symmetry of a Schwinger function, which
-for `B (u, v) = S_{2n}(u ⊗ v)` gives invariance in each slot separately; under that slot-wise
-invariance the lift `osPermute σ` is the identity. -/
 def IsPermuteInvariant {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ) : Prop :=
   ∀ (σ : Equiv.Perm (Fin n)) (f g : Test n), B (permute σ f) (permute σ g) = B f g
 
-/-- Spatial-parity invariance of `B` implies invariance of `positiveTimeReflectionPairing B` under
-`positiveTimeSpaceReflect`, using `timeReflect_spaceReflect`. -/
 theorem positiveTimeReflectionPairing_spaceReflect {n : ℕ}
     {B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ} (hS : IsSpaceReflectInvariant B)
     (f g : positiveTimeSubmodule n) :
@@ -1364,8 +1105,6 @@ theorem positiveTimeReflectionPairing_spaceReflect {n : ℕ}
     timeReflect_spaceReflect]
   exact hS (timeReflect (f : Test n)) (g : Test n)
 
-/-- Diagonal permutation invariance of `B` (`IsPermuteInvariant B`) implies invariance of
-`positiveTimeReflectionPairing B` under `positiveTimePermute σ`, using `timeReflect_permute`. -/
 theorem positiveTimeReflectionPairing_permute {n : ℕ}
     {B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ} (hP : IsPermuteInvariant B)
     (σ : Equiv.Perm (Fin n)) (f g : positiveTimeSubmodule n) :
@@ -1375,8 +1114,6 @@ theorem positiveTimeReflectionPairing_permute {n : ℕ}
     timeReflect_permute]
   exact hP σ (timeReflect (f : Test n)) (g : Test n)
 
-/-- The single-order null submodule `osNullSubmodule B hB` is stable under
-`positiveTimeSpaceReflect` whenever `B` is spatial-parity invariant. -/
 theorem osNullSubmodule_le_comap_positiveTimeSpaceReflect {n : ℕ}
     (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ) (hB : IsOSReflectionPositive B)
     (hS : IsSpaceReflectInvariant B) :
@@ -1386,8 +1123,6 @@ theorem osNullSubmodule_le_comap_positiveTimeSpaceReflect {n : ℕ}
     positiveTimeReflectionPairing_spaceReflect hS]
   exact hf
 
-/-- The single-order null submodule `osNullSubmodule B hB` is stable under
-`positiveTimePermute σ` whenever `B` is permutation invariant. -/
 theorem osNullSubmodule_le_comap_positiveTimePermute {n : ℕ}
     (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ) (hB : IsOSReflectionPositive B)
     (hP : IsPermuteInvariant B) (σ : Equiv.Perm (Fin n)) :
@@ -1397,8 +1132,6 @@ theorem osNullSubmodule_le_comap_positiveTimePermute {n : ℕ}
     positiveTimeReflectionPairing_permute hP σ]
   exact hf
 
-/-- **Quotient spatial-parity operator on `OSPreHilbert B hB`:** lifted from
-`positiveTimeSpaceReflect` across `osNullSubmodule B hB` via `Submodule.mapQ`. -/
 def osSpaceReflect {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hS : IsSpaceReflectInvariant B) :
     OSPreHilbert B hB →ₗ[ℝ] OSPreHilbert B hB :=
@@ -1418,10 +1151,6 @@ def osSpaceReflect {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
   rcases osQuotientMk_surjective B hB x with ⟨f, rfl⟩
   simp [osSpaceReflect_mk]
 
-/-- **Quotient argument-permutation operator on `OSPreHilbert B hB`:** lifted from
-`positiveTimePermute σ` across `osNullSubmodule B hB` via `Submodule.mapQ`. If `B` is also
-invariant under `permute σ` in its first slot alone (`B (permute σ f) g = B f g` for all `f g`),
-as Bose symmetry of a Schwinger function would give, this lift is the identity. -/
 def osPermute {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hP : IsPermuteInvariant B)
     (σ : Equiv.Perm (Fin n)) :
@@ -1449,8 +1178,6 @@ def osPermute {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
   rcases osQuotientMk_surjective B hB x with ⟨f, rfl⟩
   simp [osPermute_mk]
 
-/-- Spatial parity reflection and point permutation commute on the single-order
-quotient `OSPreHilbert B hB`. -/
 theorem osSpaceReflect_osPermute {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hS : IsSpaceReflectInvariant B)
     (hP : IsPermuteInvariant B) (σ : Equiv.Perm (Fin n)) (x : OSPreHilbert B hB) :
@@ -1459,8 +1186,6 @@ theorem osSpaceReflect_osPermute {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ
   rcases osQuotientMk_surjective B hB x with ⟨f, rfl⟩
   simp [osSpaceReflect_mk, osPermute_mk, positiveTimeSpaceReflect_positiveTimePermute]
 
-/-- **Orthogonality of spatial parity on `OSPreHilbert B hB`:** `osSpaceReflect` preserves the
-single-order quotient inner product `osInnerProduct B hB`. -/
 @[simp] theorem osInnerProduct_osSpaceReflect {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hS : IsSpaceReflectInvariant B)
     (x y : OSPreHilbert B hB) :
@@ -1470,8 +1195,6 @@ single-order quotient inner product `osInnerProduct B hB`. -/
   rcases osQuotientMk_surjective B hB y with ⟨g, rfl⟩
   exact positiveTimeReflectionPairing_spaceReflect hS f g
 
-/-- **Orthogonality of argument permutations on `OSPreHilbert B hB`:** `osPermute σ` preserves the
-single-order quotient inner product `osInnerProduct B hB`. -/
 @[simp] theorem osInnerProduct_osPermute {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hP : IsPermuteInvariant B)
     (σ : Equiv.Perm (Fin n)) (x y : OSPreHilbert B hB) :
@@ -1481,33 +1204,11 @@ single-order quotient inner product `osInnerProduct B hB`. -/
   rcases osQuotientMk_surjective B hB y with ⟨g, rfl⟩
   exact positiveTimeReflectionPairing_permute hP σ f g
 
-/-! ## 11. Forward-time translation semigroup on `OSPreHilbert`
-
-Unlike `spaceReflect` and `permute σ`, which commute with Euclidean time reflection
-`timeReflect`, a forward-time spacetime translation `blockTranslate a` (`a₀ ≥ 0`) intertwines
-with `timeReflect` via
-`timeReflect (blockTranslate a f) = blockTranslate (timeReflectSpacetime a) (timeReflect f)`.
-When `B` is translation-invariant (`IsBlockTranslateInvariant B`), shifting both arguments of
-`B` by `-timeReflectSpacetime a = spaceReflectSpacetime a` yields the reflection-pairing adjoint
-identity `⟨T_a f, g⟩_{θ, B} = ⟨f, T_{spaceReflectSpacetime a} g⟩_{θ, B}`.
-By Cauchy–Schwarz off-diagonal orthogonality
-(`IsOSReflectionPositive.apply_eq_zero_of_self_eq_zero`),
-`osNullSubmodule B hB` is stable under `positiveTimeBlockTranslate a ha`, inducing the quotient
-semigroup `osBlockTranslate B hB hT a ha` on `OSPreHilbert B hB`. For pure Euclidean time shifts
-`timeSpacetime t` (`t ≥ 0`), `spaceReflectSpacetime (timeSpacetime t) = timeSpacetime t`, so the
-quotient time-translation operator `osTimeTranslate B hB hT t ht` is symmetric with respect to
-`osInnerProduct B hB`. No contraction or decay is proved; on the factorized witnesses the
-translation is the identity, and `SchwartzPositiveControls.lean` gives a form on which it is
-`e^{-t} • id`. -/
-
-/-- Block spacetime translations compose additively on `Test n`. -/
 theorem blockTranslate_add {n : ℕ} (a b : Spacetime) (f : Test n) :
     blockTranslate (a + b) f = blockTranslate a (blockTranslate b f) := by
   ext x
   simp [blockTranslate_apply, blockDisp_add, sub_sub]
 
-/-- Restriction of forward-time block spacetime translation `blockTranslate a` (`0 ≤ a₀`) to the
-positive-time Schwartz submodule `positiveTimeSubmodule n`. -/
 def positiveTimeBlockTranslate {n : ℕ} (a : Spacetime)
     (ha : 0 ≤ WithLp.equiv 2 (Fin 4 → ℝ) a 0) :
     positiveTimeSubmodule n →ₗ[ℝ] positiveTimeSubmodule n :=
@@ -1540,22 +1241,17 @@ theorem time_nonneg_add {a b : Spacetime}
     0 ≤ WithLp.equiv 2 (Fin 4 → ℝ) (a + b) 0 :=
   add_nonneg ha hb
 
-/-- Spatial parity reflection preserves non-negativity of the Euclidean time coordinate `a₀`. -/
 theorem time_nonneg_spaceReflectSpacetime {a : Spacetime}
     (ha : 0 ≤ WithLp.equiv 2 (Fin 4 → ℝ) a 0) :
     0 ≤ WithLp.equiv 2 (Fin 4 → ℝ) (spaceReflectSpacetime a) 0 := by
   simpa [spaceReflectSpacetime_coord] using ha
 
-/-- Negating the Euclidean time reflection of a spacetime vector `a ∈ ℝ⁴` equals its spatial
-parity reflection `spaceReflectSpacetime a`. -/
 @[simp] theorem neg_timeReflectSpacetime_eq_spaceReflectSpacetime (a : Spacetime) :
     -timeReflectSpacetime a = spaceReflectSpacetime a := by
   have h := timeReflectSpacetime_spaceReflectSpacetime (spaceReflectSpacetime a)
   rw [spaceReflectSpacetime_involutive] at h
   exact neg_eq_iff_eq_neg.mpr h
 
-/-- Simultaneous block translation invariance of a bilinear form
-`B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ`. -/
 def IsBlockTranslateInvariant {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ) : Prop :=
   ∀ (a : Spacetime) (f g : Test n), B (blockTranslate a f) (blockTranslate a g) = B f g
 
@@ -1567,9 +1263,6 @@ theorem IsBlockTranslateInvariant.apply_left {n : ℕ}
   rw [blockTranslate_inverse] at h
   exact h.symm
 
-/-- **Reflection-pairing adjoint law for forward-time block translations:** under
-`IsBlockTranslateInvariant B`, `positiveTimeBlockTranslate a ha` in the left slot moves to
-`positiveTimeBlockTranslate (spaceReflectSpacetime a)` in the right slot. -/
 theorem positiveTimeReflectionPairing_blockTranslate {n : ℕ}
     {B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ} (hT : IsBlockTranslateInvariant B)
     (a : Spacetime) (ha : 0 ≤ WithLp.equiv 2 (Fin 4 → ℝ) a 0)
@@ -1581,9 +1274,6 @@ theorem positiveTimeReflectionPairing_blockTranslate {n : ℕ}
   simp only [positiveTimeReflectionPairing_apply, coe_positiveTimeBlockTranslate,
     timeReflect_blockTranslate, hT.apply_left, neg_timeReflectSpacetime_eq_spaceReflectSpacetime]
 
-/-- **Stability of `osNullSubmodule B hB` under forward-time block translations:** combines the
-adjoint identity `positiveTimeReflectionPairing_blockTranslate` with Cauchy–Schwarz off-diagonal
-orthogonality `IsOSReflectionPositive.apply_eq_zero_of_self_eq_zero`. -/
 theorem osNullSubmodule_le_comap_positiveTimeBlockTranslate {n : ℕ}
     (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ) (hB : IsOSReflectionPositive B)
     (hT : IsBlockTranslateInvariant B) (a : Spacetime)
@@ -1597,8 +1287,6 @@ theorem osNullSubmodule_le_comap_positiveTimeBlockTranslate {n : ℕ}
     (positiveTimeBlockTranslate (spaceReflectSpacetime a)
       (time_nonneg_spaceReflectSpacetime ha) (positiveTimeBlockTranslate a ha f))
 
-/-- **Quotient forward-time block translation operator on `OSPreHilbert B hB`:** lifted from
-`positiveTimeBlockTranslate a ha` across `osNullSubmodule B hB` via `Submodule.mapQ`. -/
 def osBlockTranslate {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hT : IsBlockTranslateInvariant B)
     (a : Spacetime) (ha : 0 ≤ WithLp.equiv 2 (Fin 4 → ℝ) a 0) :
@@ -1622,7 +1310,6 @@ def osBlockTranslate {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
   rcases osQuotientMk_surjective B hB x with ⟨f, rfl⟩
   simp [osBlockTranslate_mk]
 
-/-- Semigroup composition law for forward-time block translations on `OSPreHilbert B hB`. -/
 theorem osBlockTranslate_add {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hT : IsBlockTranslateInvariant B)
     (a b : Spacetime)
@@ -1636,9 +1323,6 @@ theorem osBlockTranslate_add {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ
   simp only [osBlockTranslate_mk]
   rw [positiveTimeBlockTranslate_add a b ha hb hab f]
 
-/-- **Quotient inner-product adjoint identity for forward-time block translations:** the adjoint
-of `osBlockTranslate B hB hT a ha` with respect to `osInnerProduct B hB` is
-`osBlockTranslate B hB hT (spaceReflectSpacetime a) (time_nonneg_spaceReflectSpacetime ha)`. -/
 theorem osInnerProduct_osBlockTranslate_left {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hT : IsBlockTranslateInvariant B)
     (a : Spacetime) (ha : 0 ≤ WithLp.equiv 2 (Fin 4 → ℝ) a 0)
@@ -1651,8 +1335,6 @@ theorem osInnerProduct_osBlockTranslate_left {n : ℕ} (B : Test n →ₗ[ℝ] T
   rcases osQuotientMk_surjective B hB y with ⟨g, rfl⟩
   exact positiveTimeReflectionPairing_blockTranslate hT a ha f g
 
-/-- Whenever `spaceReflectSpacetime a = a` (pure Euclidean time displacement), `osBlockTranslate`
-is symmetric with respect to `osInnerProduct B hB`. -/
 theorem osInnerProduct_osBlockTranslate_symm_of_spaceReflectSpacetime_eq {n : ℕ}
     (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ) (hB : IsOSReflectionPositive B)
     (hT : IsBlockTranslateInvariant B) (a : Spacetime)
@@ -1669,7 +1351,6 @@ theorem osInnerProduct_osBlockTranslate_symm_of_spaceReflectSpacetime_eq {n : �
   ext z
   simp [coe_positiveTimeBlockTranslate, has]
 
-/-- Pure Euclidean time displacement `(t, 0, 0, 0) ∈ ℝ⁴`. -/
 def timeSpacetime (t : ℝ) : Spacetime :=
   (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun j => if (j : ℕ) = 0 then t else 0)
 
@@ -1686,16 +1367,12 @@ def timeSpacetime (t : ℝ) : Spacetime :=
   rw [spaceReflectSpacetime_coord, timeSpacetime_coord]
   split_ifs <;> ring
 
-/-- **Quotient Euclidean time-translation semigroup `osTimeTranslate` on `OSPreHilbert B hB`**
-for `t ≥ 0`. -/
 def osTimeTranslate {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hT : IsBlockTranslateInvariant B)
     (t : ℝ) (ht : 0 ≤ t) :
     OSPreHilbert B hB →ₗ[ℝ] OSPreHilbert B hB :=
   osBlockTranslate B hB hT (timeSpacetime t) (by simpa [timeSpacetime_coord] using ht)
 
-/-- **Symmetry of `osTimeTranslate` on `OSPreHilbert B hB`:** forward Euclidean time translation
-is symmetric with respect to `osInnerProduct B hB`. -/
 theorem osInnerProduct_osTimeTranslate_symm {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hT : IsBlockTranslateInvariant B)
     (t : ℝ) (ht : 0 ≤ t) (x y : OSPreHilbert B hB) :
@@ -1734,8 +1411,6 @@ theorem timeSpacetime_neg (t : ℝ) :
   rw [← neg_inj, neg_timeReflectSpacetime_eq_spaceReflectSpacetime,
     spaceReflectSpacetime_timeSpacetime, ← timeSpacetime_neg, neg_neg]
 
-/-- Congruence for `osBlockTranslate` across equal forward-time spacetime displacements and
-proof-irrelevant non-negativity witnesses. -/
 theorem osBlockTranslate_congr {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hT : IsBlockTranslateInvariant B)
     {a b : Spacetime} (hab : a = b)
@@ -1745,8 +1420,6 @@ theorem osBlockTranslate_congr {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[�
   subst hab
   rfl
 
-/-- Congruence for `osTimeTranslate` across equal Euclidean times `s = t` and proof-irrelevant
-non-negativity witnesses `hs : 0 ≤ s`, `ht : 0 ≤ t`. -/
 theorem osTimeTranslate_congr {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hT : IsBlockTranslateInvariant B)
     {s t : ℝ} (hst : s = t) (hs : 0 ≤ s) (ht : 0 ≤ t) :
@@ -1772,8 +1445,6 @@ theorem osTimeTranslate_congr {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[�
     (by simp) (by simp)]
   exact osBlockTranslate_zero B hB hT (by simp) x
 
-/-- **Semigroup composition law for `osTimeTranslate` on `OSPreHilbert B hB`:**
-`T(s + t) x = T(s) (T(t) x)` for all `s, t ≥ 0`. -/
 theorem osTimeTranslate_add {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hT : IsBlockTranslateInvariant B)
     (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t)
@@ -1818,8 +1489,6 @@ theorem osInnerProduct_osTimeTranslate_add {n : ℕ} (B : Test n →ₗ[ℝ] Tes
   rw [osTimeTranslate_add B hB hT s t hs ht hst y,
     ← osInnerProduct_osTimeTranslate_symm B hB hT s hs x]
 
-/-- **Half-step square-root factorization of `osTimeTranslate` on `OSPreHilbert B hB`:**
-`⟪x, T(t) x⟫_OS = ⟪T(t/2) x, T(t/2) x⟫_OS` for every `t ≥ 0`. -/
 theorem osInnerProduct_osTimeTranslate_self_eq_half {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hT : IsBlockTranslateInvariant B)
     (t : ℝ) (ht : 0 ≤ t) (x : OSPreHilbert B hB) :
@@ -1832,8 +1501,6 @@ theorem osInnerProduct_osTimeTranslate_self_eq_half {n : ℕ} (B : Test n →ₗ
     (add_nonneg hhalf hhalf) x x,
     osTimeTranslate_congr B hB hT (add_halves t) (add_nonneg hhalf hhalf) ht]
 
-/-- **Positivity of the Euclidean time-translation semigroup `osTimeTranslate`:**
-`0 ≤ ⟪x, T(t) x⟫_OS` for every `t ≥ 0` and `x ∈ OSPreHilbert B hB`. -/
 theorem osInnerProduct_osTimeTranslate_self_nonneg {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hT : IsBlockTranslateInvariant B)
     (t : ℝ) (ht : 0 ≤ t) (x : OSPreHilbert B hB) :
@@ -1841,8 +1508,6 @@ theorem osInnerProduct_osTimeTranslate_self_nonneg {n : ℕ} (B : Test n →ₗ[
   rw [osInnerProduct_osTimeTranslate_self_eq_half B hB hT t ht x]
   exact osInnerProduct_self_nonneg B hB _
 
-/-- **Additive OS semigroup Cauchy–Schwarz log-convexity:** for all `s, t ≥ 0`,
-`⟪x, T(s + t) x⟫_OS ^ 2 ≤ ⟪x, T(2 * s) x⟫_OS * ⟪x, T(2 * t) x⟫_OS`. -/
 theorem osInnerProduct_osTimeTranslate_add_self_sq_le {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hT : IsBlockTranslateInvariant B)
     (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t)
@@ -1867,8 +1532,6 @@ theorem osInnerProduct_osTimeTranslate_add_self_sq_le {n : ℕ} (B : Test n →�
       osTimeTranslate_congr B hB hT (by ring : t + t = 2 * t) (add_nonneg ht ht) h2t]
   rwa [hs2, ht2] at hcs
 
-/-- **OS semigroup Cauchy–Schwarz log-convexity:** for every `t ≥ 0` and `x ∈ OSPreHilbert B hB`,
-`⟪x, T(t) x⟫_OS ^ 2 ≤ ⟪x, x⟫_OS * ⟪x, T(2 * t) x⟫_OS`. -/
 theorem osInnerProduct_osTimeTranslate_self_sq_le {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hT : IsBlockTranslateInvariant B)
     (t : ℝ) (ht : 0 ≤ t) (h2t : 0 ≤ 2 * t := by linarith)
@@ -1883,8 +1546,6 @@ theorem osInnerProduct_osTimeTranslate_self_sq_le {n : ℕ} (B : Test n →ₗ[�
     osTimeTranslate_zero B hB hT le_rfl x] at h
   exact h
 
-/-- **Dyadic kernel halving for `osTimeTranslate`:** if `T(2t) x = 0` in `OSPreHilbert B hB`,
-then `T(t) x = 0`. -/
 theorem osTimeTranslate_eq_zero_of_two_mul_eq_zero {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hT : IsBlockTranslateInvariant B)
     (t : ℝ) (ht : 0 ≤ t) (h2t : 0 ≤ 2 * t := by linarith)
@@ -1896,8 +1557,6 @@ theorem osTimeTranslate_eq_zero_of_two_mul_eq_zero {n : ℕ} (B : Test n →ₗ[
     osTimeTranslate_congr B hB hT (by ring : t + t = 2 * t) (add_nonneg ht ht) h2t,
     h, map_zero]
 
-/-- **Natural-number power identity:** the `k`-th operator power of the Euclidean time translation
-`osTimeTranslate B hB hT a ha` equals translation by `k * a` (the semigroup law). -/
 theorem osTimeTranslate_pow {n : ℕ} (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ)
     (hB : IsOSReflectionPositive B) (hT : IsBlockTranslateInvariant B)
     (a : ℝ) (ha : 0 ≤ a) (k : ℕ) :
@@ -1928,11 +1587,6 @@ theorem osInnerProduct_osTimeTranslate_pow_self_nonneg {n : ℕ}
   exact osInnerProduct_osTimeTranslate_self_nonneg B hB hT ((k : ℝ) * a)
     (mul_nonneg (Nat.cast_nonneg k) ha) x
 
-/-- **Natural-number power OS log-convexity (additive steps `j + k`):**
-for any step `a ≥ 0` (including `a = 0`) and `j, k : ℕ`,
-`⟪x, T(a)^(j+k) x⟫_OS ^ 2 ≤ ⟪x, T(a)^(2j) x⟫_OS * ⟪x, T(a)^(2k) x⟫_OS`.
-The inequality has the same shape as `re_inner_transfer_pow_add_self_sq_le` in
-`WilsonTransferL2SquareRoot.lean`; there is no formal link between the two settings. -/
 theorem osInnerProduct_osTimeTranslate_pow_add_self_sq_le {n : ℕ}
     (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ) (hB : IsOSReflectionPositive B)
     (hT : IsBlockTranslateInvariant B) (a : ℝ) (ha : 0 ≤ a) (j k : ℕ)
@@ -1958,10 +1612,6 @@ theorem osInnerProduct_osTimeTranslate_pow_add_self_sq_le {n : ℕ}
     (by linarith) (mul_nonneg (Nat.cast_nonneg (2 * k)) ha)] at h
   exact h
 
-/-- **Three-step consecutive OS log-convexity on `OSPreHilbert B hB`:** for any step `a ≥ 0`
-(including `a = 0`), `⟪x, T(a)^(k+1) x⟫_OS ^ 2 ≤ ⟪x, T(a)^k x⟫_OS * ⟪x, T(a)^(k+2) x⟫_OS`.
-Same inequality shape as `re_inner_transfer_pow_succ_self_sq_le` in
-`WilsonTransferL2SquareRoot.lean`; there is no formal link between the two settings. -/
 theorem osInnerProduct_osTimeTranslate_pow_succ_self_sq_le {n : ℕ}
     (B : Test n →ₗ[ℝ] Test n →ₗ[ℝ] ℝ) (hB : IsOSReflectionPositive B)
     (hT : IsBlockTranslateInvariant B) (a : ℝ) (ha : 0 ≤ a) (k : ℕ)
@@ -1988,23 +1638,17 @@ theorem osInnerProduct_osTimeTranslate_pow_succ_self_sq_le {n : ℕ}
     (by linarith) (mul_nonneg (Nat.cast_nonneg (k + 2)) ha)] at h
   exact h
 
-/-- The factorized reflection-positive pairing `reflectedProductForm (integral n)` is invariant
-under all block spacetime translations `blockTranslate a`. -/
 theorem isBlockTranslateInvariant_reflectedProductForm_integral (n : ℕ) :
     IsBlockTranslateInvariant (reflectedProductForm (integral n)) := by
   intro a f g
   simp only [reflectedProductForm_apply, timeReflect_blockTranslate, integral_blockTranslate]
 
-/-- Any functional `L : Functional n` invariant under `spaceReflect` induces a spatial-parity
-invariant factorized pairing `reflectedProductForm L`. -/
 theorem isSpaceReflectInvariant_reflectedProductForm {n : ℕ} {L : Functional n}
     (hL : ∀ f : Test n, L (spaceReflect f) = L f) :
     IsSpaceReflectInvariant (reflectedProductForm L) := by
   intro f g
   simp [reflectedProductForm_apply, timeReflect_spaceReflect, hL]
 
-/-- Any functional `L : Functional n` invariant under argument permutations `permute σ` induces a
-permutation-invariant factorized pairing `reflectedProductForm L`. -/
 theorem isPermuteInvariant_reflectedProductForm {n : ℕ} {L : Functional n}
     (hL : ∀ (σ : Equiv.Perm (Fin n)) (f : Test n), L (permute σ f) = L f) :
     IsPermuteInvariant (reflectedProductForm L) := by
@@ -2053,57 +1697,6 @@ example (t : ℝ) (ht : 0 ≤ t)
         (isBlockTranslateInvariant_reflectedProductForm_integral 2) t ht x) :=
   osInnerProduct_osTimeTranslate_self_nonneg _ _ _ t ht x
 
-#check Functional
-#check integral_translate
-#check antiderivative_not_schwartz
-#check blockTranslate_inverse
-#check unitBump_not_blockCoboundary
-#check timeReflect_involutive
-#check spaceReflect_involutive
-#check permute_symm_apply
-#check positiveTimeSubmodule
-#check SupportedInPositiveTime.permute
-#check SupportedInPositiveTime.blockTranslate_of_time_nonneg
-#check timeReflect_blockTranslate
-#check timeReflect_permute
-#check permute_blockTranslate
-#check negativeTimeSubmodule
-#check supportedInNegativeTime_timeReflect_iff
-#check SupportedInNegativeTime.blockTranslate_of_time_nonpos
-#check spaceReflect_blockTranslate
-#check spaceReflect_permute
-#check timeReflect_spaceReflect
-#check supportedInPositiveTime_spaceReflect_iff
-#check supportedInNegativeTime_spaceReflect_iff
-#check reflectionPairing
-#check positiveTimeReflectionPairing
-#check IsOSReflectionPositive
-#check IsOSReflectionPositive.cauchy_schwarz
-#check osNullSubmodule
-#check mem_osNullSubmodule_iff_forall_orthog
-#check OSPreHilbert
-#check isOSReflectionPositive_reflectedProductForm
-#check reflectedProductForm_integral_ne_zero
-#check osQuotientMk
-#check osInnerProduct
-#check osInnerProduct_cauchy_schwarz
-#check osInnerProduct_self_eq_zero_iff
-#check osInnerProduct_self_pos_iff
-#check osPreHilbert_reflectedProductForm_integral_zero_nontrivial
-#check positiveTimeSpaceReflect
-#check positiveTimePermute
-#check osSpaceReflect
-#check osPermute
-#check osInnerProduct_osSpaceReflect
-#check osInnerProduct_osPermute
-#check osBlockTranslate
-#check osTimeTranslate
-#check osInnerProduct_osTimeTranslate_symm
-#check osTimeTranslate_add
-#check osInnerProduct_osTimeTranslate_self_nonneg
-#check osInnerProduct_osTimeTranslate_self_sq_le
-#check osInnerProduct_osTimeTranslate_pow_succ_self_sq_le
-#check isBlockTranslateInvariant_reflectedProductForm_integral
 assert_pure_kernel translate_continuous
 assert_pure_kernel translate_inverse
 assert_pure_kernel integral_translate

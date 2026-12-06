@@ -7,7 +7,6 @@ open Set Matrix
 namespace PhysProof.CommFrames
 open FreeScalarLorentzFrameClustering
 
-/-- Positive Hermitian square root of the Hermitian matrix of `u`. -/
 def rootMat (a b c d : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![(a : ℂ), (c : ℂ) - (d : ℂ) * Complex.I; (c : ℂ) + (d : ℂ) * Complex.I, (b : ℂ)]
 
@@ -41,7 +40,6 @@ theorem toHermitian_time : toHermitian2 (Pi.single 0 1) = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [toHermitian2]
 
-/-- **Frames reach every future unit timelike vector.** -/
 theorem frameTime_surjective {u : MinkowskiSpace} (hu : lorentzInner u u = -1) (hu0 : 0 < u 0) :
     ∃ g : PoincareCover, frameTime g = u := by
   have hsq : (u 0) ^ 2 - (u 1) ^ 2 - (u 2) ^ 2 - (u 3) ^ 2 = 1 := by
@@ -130,7 +128,6 @@ theorem frameTime_surjective {u : MinkowskiSpace} (hu : lorentzInner u u = -1) (
     rw [this, hsum', hdiff]
     field_simp
 
-/-- Sanity: the frame time of any `g` is future directed: the vector has positive time part. -/
 theorem frameTime_future (g : PoincareCover) : 0 < frameTime g 0 := by
   have h := (sl2c_to_lorentz g.2).property.2.2
   have he : frameTime g 0 = (sl2c_to_lorentz g.2).val 0 0 := by
@@ -142,8 +139,5 @@ theorem frameTime_future (g : PoincareCover) : 0 < frameTime g 0 := by
     | exact h
     | exact lt_of_lt_of_le one_pos h
     | positivity
-
-#print axioms frameTime_surjective
-#print axioms frameTime_future
 
 end PhysProof.CommFrames

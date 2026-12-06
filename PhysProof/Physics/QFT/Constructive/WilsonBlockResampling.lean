@@ -3,24 +3,8 @@ import PhysProof.Physics.QFT.Constructive.WilsonActivatedSwap
 import PhysProof.Physics.QFT.Constructive.PlaquettePositivity
 import Mathlib.MeasureTheory.Integral.Prod
 
-/-!
-# Actual block heat-bath resampling
+/-! Actual block heat-bath resampling — Replace a fixed finite block of links by fresh product-Haar links. -/
 
-Replace a fixed finite block of links by fresh product-Haar links, then weight
-and normalize using the actual Wilson action with the outside links held fixed.
-The resulting operator preserves constants and positivity, maps bounded
-measurable observables to bounded measurable observables, satisfies detailed
-balance for the constructed Wilson law, and is idempotent for the same block.
-
-All couplings are real; no closed-active-plaquette or strong-coupling hypothesis
-is needed. The pair-Haar swap transports both weights and the fiber normalizer.
-A uniform positive lower bound on that normalizer supplies genuine product
-integrability before Fubini is used. This is an operator construction, not a
-bundled Markov kernel, conditional-expectation identification or convergence
-theorem. No continuum or existing Wilson-loop interface claim is made.
--/
-
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.WilsonBlockResampling
 
@@ -29,7 +13,6 @@ open LatticeRectangle WilsonPlaquetteGraph WilsonTorusGauge WilsonOpenPathSelect
 
 variable {N : ℕ} {E : Type*}
 
-/-- Insert the second configuration's links on the block, retaining the outside. -/
 def replaceBlock (B : Finset E) (U V : ConfigSpace N E) : ConfigSpace N E :=
   (swapBlock B (U, V)).1
 
@@ -98,7 +81,6 @@ theorem fiberLaw_isProbability (P : Finset (Fin 4 → E × Bool)) (B : Finset E)
     (U : ConfigSpace N E) : IsProbabilityMeasure (fiberLaw P B β U) :=
   gibbsMeasure_isProbability _ _ (continuous_fiberAction P B U) β
 
-/-- The actual heat-bath average of an observable after inserting the new links. -/
 def heatBath (P : Finset (Fin 4 → E × Bool)) (B : Finset E) (β : ℝ)
     (F : ConfigSpace N E → ℝ) (U : ConfigSpace N E) : ℝ :=
   ∫ V, F (replaceBlock B U V) ∂fiberLaw P B β U
@@ -182,7 +164,6 @@ theorem heatBath_nonneg (P : Finset (Fin 4 → E × Bool)) (B : Finset E) (β : 
     simp only [fiberAction, replaceBlock_replace]
   simp only [fiberZ, ha]
 
-/-- Both the fiber density and observable depend on the original outside links only. -/
 @[simp] theorem heatBath_replace (P : Finset (Fin 4 → E × Bool)) (B : Finset E) (β : ℝ)
     (F : ConfigSpace N E → ℝ) (U V : ConfigSpace N E) :
     heatBath P B β F (replaceBlock B U V) = heatBath P B β F U := by
@@ -199,7 +180,6 @@ theorem heatBath_idempotent (P : Finset (Fin 4 → E × Bool)) (B : Finset E) (�
   simp only [heatBath_replace]
   simp
 
-/-- An observable depending only on the retained links is fixed by resampling. -/
 theorem heatBath_of_dependsOn_compl (P : Finset (Fin 4 → E × Bool)) (B : Finset E) (β : ℝ)
     {F : ConfigSpace N E → ℝ} (hF : DependsOn F (B : Set E)ᶜ) (U : ConfigSpace N E) :
     heatBath P B β F U = F U := by
@@ -213,7 +193,6 @@ theorem heatBath_of_dependsOn_compl (P : Finset (Fin 4 → E × Bool)) (B : Fins
   simp only [heatBath, he]
   simp
 
-/-- Bounded measurability survives the operator, with genuine Wilson integrability. -/
 theorem heatBath_admissible (P : Finset (Fin 4 → E × Bool)) (B : Finset E) (β : ℝ)
     {F : ConfigSpace N E → ℝ} (hF : Measurable F) {M : ℝ}
     (hbound : ∀ U, |F U| ≤ M) :
@@ -238,7 +217,6 @@ theorem heatBath_univ (P : Finset (Fin 4 → E × Bool)) (β : ℝ)
   simp only [heatBath, fiberLaw, ha, replaceBlock_univ]
   rfl
 
-/-- Uniform reciprocal control, stronger than pointwise positivity, for Fubini. -/
 theorem exists_weight_fiber_bound (P : Finset (Fin 4 → E × Bool)) (B : Finset E) (β : ℝ) :
     ∃ C D : ℝ, 0 ≤ C ∧ 0 ≤ D ∧ ∀ U : ConfigSpace N E,
       |weight P β U| ≤ C ∧ |(fiberZ P B β U)⁻¹| ≤ D := by
@@ -327,7 +305,6 @@ theorem balanceIntegrand_swap (P : Finset (Fin 4 → E × Bool)) (B : Finset E) 
   rw [fiberZ_replace]
   ring
 
-/-- Detailed balance for actual bounded measurable observables and the actual Wilson law. -/
 theorem detailed_balance (P : Finset (Fin 4 → E × Bool)) (B : Finset E) (β : ℝ)
     {F G : ConfigSpace N E → ℝ} (hF : Measurable F) (hG : Measurable G)
     {MF MG : ℝ} (hMF : 0 ≤ MF) (hMG : 0 ≤ MG)
@@ -343,7 +320,6 @@ theorem detailed_balance (P : Finset (Fin 4 → E × Bool)) (B : Finset E) (β :
     (balanceIntegrand P B β F G)
   simpa only [balanceIntegrand_swap] using h.symm
 
-/-- Replacing the block by its normalized Gibbs fiber preserves the Wilson expectation. -/
 theorem stationary (P : Finset (Fin 4 → E × Bool)) (B : Finset E) (β : ℝ)
     {F : ConfigSpace N E → ℝ} (hF : Measurable F) {M : ℝ} (hM : 0 ≤ M)
     (hbound : ∀ U, |F U| ≤ M) :
@@ -352,9 +328,6 @@ theorem stationary (P : Finset (Fin 4 → E × Bool)) (B : Finset E) (β : ℝ)
     detailed_balance P B β (F := fun _ => (1 : ℝ)) measurable_const hF zero_le_one hM
       (fun _ => by norm_num) hbound
 
-/-! ## Actual finite controls -/
-
-/-- Full-block averaging kills this open-path mean while the same observable fluctuates. -/
 theorem whole_block_openPath (U : ConfigSpace 2 (Edge 4 4)) :
     heatBath (torusPlaquettes 4 4) Finset.univ (1 / 320)
       (loopObservable controlPath) U = 0 ∧
@@ -366,7 +339,6 @@ theorem whole_block_openPath (U : ConfigSpace 2 (Edge 4 4)) :
 def properBlock : Finset (Edge 2 4) := plaqEdges originSquare
 def properAction : Finset (Fin 4 → Edge 2 4 × Bool) := {plaqTuple originSquare}
 
-/-- Four actual plaquette links form a proper block in the side-four torus. -/
 theorem properBlock_ne_univ : properBlock ≠ Finset.univ := by
   intro h
   have hn : ((![(2 : ZMod 4), 1], (0 : Fin 2)) : Edge 2 4) ∉ properBlock := by decide
@@ -390,7 +362,6 @@ theorem properAction_replace (U V : ConfigSpace 2 (Edge 2 4)) :
   change e ∈ plaqEdges originSquare at he
   simp [replaceBlock, swapBlock, properBlock, he]
 
-/-- This proper-block test has its entire singleton action inside the block. -/
 theorem proper_heatBath_eq_expectation (β : ℝ) (U : ConfigSpace 2 (Edge 2 4)) :
     heatBath properAction properBlock β originObservable U =
       plaqExpectation (N := 2) properAction β (plaqTuple originSquare) := by
@@ -406,7 +377,6 @@ theorem proper_heatBath_pos {β : ℝ} (hβ : 0 < β) (U : ConfigSpace 2 (Edge 2
   exact plaqExpectation_pos (originSquare.1, (0 : Fin 2)) (plaqTuple originSquare)
     rfl (by decide) (by decide) (by decide) hβ
 
-/-- Plain Haar replacement has zero mean here, unlike the positive-beta heat bath. -/
 theorem proper_plainHaar_zero (U : ConfigSpace 2 (Edge 2 4)) :
     (∫ V, originObservable (replaceBlock properBlock U V) ∂configMeasure 2 (Edge 2 4)) = 0 := by
   simp only [originObservable_replace]
@@ -414,8 +384,6 @@ theorem proper_plainHaar_zero (U : ConfigSpace 2 (Edge 2 4)) :
     (plaqTuple originSquare) rfl (by decide) (by decide) (by decide)
   simpa only [plaqExpectation, wilsonGibbs_zero, originObservable] using h
 
-/-- A block cutting the plaquette retains genuine outside-action dependence.
-This is an action-value control, not a claim about unequal normalized fiber laws. -/
 theorem cut_block_action_dependence :
     fiberAction properAction {(originSquare.1, (1 : Fin 2))}
       (1 : ConfigSpace 2 (Edge 2 4)) 1 = 0 ∧
@@ -446,14 +414,6 @@ example (U : ConfigSpace 2 (Edge 2 4)) :
 example (U : ConfigSpace 2 (Edge 4 4)) :
     heatBath (torusPlaquettes 4 4) ∅ (-1) (loopObservable controlPath) U =
       loopObservable controlPath U := heatBath_empty _ _ _ _
-
-#check @fiberZ_pos
-#check @fiberLaw_isProbability
-#check @heatBath_admissible
-#check @detailed_balance
-#check @stationary
-#check @heatBath_idempotent
-#check @proper_heatBath_pos
 
 assert_no_sorry fiberZ_pos
 assert_no_sorry heatBath_admissible
@@ -493,9 +453,5 @@ assert_pure_kernel proper_heatBath_eq_expectation
 assert_pure_kernel proper_heatBath_pos
 assert_pure_kernel proper_plainHaar_zero
 assert_pure_kernel cut_block_action_dependence
-#print axioms detailed_balance
-#print axioms stationary
-#print axioms heatBath_idempotent
-#print axioms proper_heatBath_pos
 
 end PhysProof.WilsonBlockResampling

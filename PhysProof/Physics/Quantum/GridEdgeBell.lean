@@ -1,14 +1,7 @@
 import PhysProof.Physics.Quantum.GridBellGate
 
-/-!
-# A Bell pair on any actual grid edge
+/-! A Bell pair on any actual grid edge — The same Hadamard/CNOT gate prepares a Bell pair on either orientation of any forward edge of a qubit grid. -/
 
-The same Hadamard/CNOT gate prepares a Bell pair on either orientation of
-any forward edge of a qubit grid. The exterior is the zero product state.
-The actual whole-edge reduction is pure, while either endpoint has entropy
-`log 2`. No sum of entropies across a many-edge cut is asserted here.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators ComplexOrder
 namespace PhysProof.GridQuantumState
@@ -33,26 +26,21 @@ private def pairCoordinates (A : Finset (Vertex L)) (a b : Vertex L)
     rcases hv with rfl | rfl <;> simp [Ne.symm hab]
   right_inv p := by simp [Ne.symm hab]
 
-/-- Ordered endpoint values are coordinates for configurations of an actual edge. -/
 def edgeBellCoordinates (e : Edge L) : RegionConfiguration 2 (EdgeSites e) ≃ Fin 2 × Fin 2 :=
   pairCoordinates (EdgeSites e) e.val.1 e.val.2 (edge_endpoints_ne e) rfl
 
-/-- The canonical Bell ket on the two endpoints. -/
 def edgeBellKet (e : Edge L) : Ket (RegionConfiguration 2 (EdgeSites e)) :=
   reindexKet (edgeBellCoordinates e) (Ket.MES (Fin 2))
 
-/-- Hadamard/CNOT in the actual edge's local configuration coordinates. -/
 def edgeBellGate (e : Edge L) : Matrix.unitaryGroup (RegionConfiguration 2 (EdgeSites e)) ℂ :=
   reindexUnitary (edgeBellCoordinates e) bellPairGate
 
-/-- The actual grid Bell vector, with every exterior site in its zero basis state. -/
 def edgeBellState (e : Edge L) : State L 2 :=
   regionProductState (EdgeSites e) (edgeBellKet e) (Ket.basis (fun _ => 0))
 
 theorem edgeBellState_norm (e : Edge L) : ‖edgeBellState e‖ = 1 :=
   regionProductState_norm _ _ _
 
-/-- The named local unitary prepares this exact grid vector from the zero product state. -/
 theorem edgeBellGate_prepares (e : Edge L) :
     asMap (liftLocal (EdgeSites e) (edgeBellGate e).val)
       (productGround (fun _ => 0)) = edgeBellState e := by
@@ -63,7 +51,6 @@ theorem edgeBellGate_prepares (e : Edge L) :
   change bellPairGate.val (edgeBellCoordinates e x) (0, 0) = _
   exact bellPairGate_zero_column _
 
-/-- The full two-site marginal is the actual pure Bell ket. -/
 theorem edgeBellState_reduction (e : Edge L) :
     reducedMState (edgeBellState e) (edgeBellState_norm e) (EdgeSites e) =
       MState.pure (edgeBellKet e) := reducedMState_regionProductState _ _ _
@@ -99,14 +86,12 @@ private theorem pair_endpoint_entropy (A : Finset (Vertex L)) (a b : Vertex L)
     traceRight_pure_MES, MState.uniform, Sᵥₙ_ofClassical, Hₛ_uniform, Finset.card_univ]
   norm_num
 
-/-- The second endpoint has a maximally mixed qubit marginal. -/
 theorem edgeBellState_entropy_right (e : Edge L) :
     vonNeumannEntropy (edgeBellState e) {e.val.2} = Real.log 2 := by
   apply pair_endpoint_entropy (EdgeSites e) e.val.1 e.val.2 (edge_endpoints_ne e) rfl
   intro x
   rfl
 
-/-- Reversing the singleton split proves the same entropy at the first endpoint. -/
 theorem edgeBellState_entropy_left (e : Edge L) :
     vonNeumannEntropy (edgeBellState e) {e.val.1} = Real.log 2 := by
   apply pair_endpoint_entropy (EdgeSites e) e.val.2 e.val.1 (Ne.symm (edge_endpoints_ne e))
@@ -114,7 +99,6 @@ theorem edgeBellState_entropy_left (e : Edge L) :
   intro x
   simp [edgeBellKet, edgeBellCoordinates, pairCoordinates, reindexKet, Ket.MES, eq_comm]
 
--- A vertical edge away from the old fixed 2×2 example has both positive endpoint entropies.
 example : ∃ e : Edge 3, ‖edgeBellState e‖ = 1 ∧
     vonNeumannEntropy (edgeBellState e) {e.val.1} = Real.log 2 ∧
     vonNeumannEntropy (edgeBellState e) {e.val.2} = Real.log 2 ∧ 0 < Real.log 2 := by
@@ -122,8 +106,6 @@ example : ∃ e : Edge 3, ‖edgeBellState e‖ = 1 ∧
   exact ⟨e, edgeBellState_norm e, edgeBellState_entropy_left e,
     edgeBellState_entropy_right e, Real.log_pos (by norm_num)⟩
 
-#check edgeBellGate_prepares
-#check edgeBellState_reduction
 assert_pure_kernel edgeBellCoordinates
 assert_pure_kernel edgeBellKet
 assert_pure_kernel edgeBellGate
@@ -133,7 +115,4 @@ assert_pure_kernel edgeBellGate_prepares
 assert_pure_kernel edgeBellState_reduction
 assert_pure_kernel edgeBellState_entropy_right
 assert_pure_kernel edgeBellState_entropy_left
-#print axioms edgeBellGate_prepares
-#print axioms edgeBellState_entropy_left
-#print axioms edgeBellState_entropy_right
 end PhysProof.GridQuantumState

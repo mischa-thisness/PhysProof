@@ -1,14 +1,7 @@
 import PhysProof.Analysis.SpectralTheory.BorelPVM4FunctionalCalculus
 import PhysProof.Physics.QFT.FreeField.FreeScalarMassiveJointSupport
 
-/-!
-# Actual free-scalar operators and coefficients in the future tube
-
-The original joint PVM and massive vacuum-complement projection define the
-operators. Coefficient regularity is proved on the full complex spacetime, with
-no moment hypotheses on the states. The original arbitrary-region HK majorant
-and generic OS construction are not asserted by this module.
--/
+/-! Actual free-scalar operators and coefficients in the future tube — The original joint PVM and massive vacuum-complement projection define the operators. -/
 
 noncomputable section
 open MeasureTheory Set Filter
@@ -41,7 +34,6 @@ theorem continuous_margin : Continuous margin := by
 
 theorem isOpen_futureTube : IsOpen futureTube := isOpen_lt continuous_const continuous_margin
 
-/-- The positive massive cone bounds every spatial coordinate by the energy. -/
 theorem massive_spatial_le {m : ℝ} {q : MinkowskiSpace} (hq : q ∈ massiveBand m) :
     ‖spatialPart q‖ ≤ q 0 := by
   have h := hq.2
@@ -55,7 +47,6 @@ theorem massive_coordinate_le {m : ℝ} {q : MinkowskiSpace} (hq : q ∈ massive
   · exact (show |q j.succ| ≤ ‖spatialPart q‖ from
       (PiLp.norm_apply_le (spatialPart q) j)).trans (massive_spatial_le hq)
 
-/-- A positive tube margin dominates the actual positive Fourier phase. -/
 theorem phase_margin_lower {m : ℝ} {q : MinkowskiSpace} (hq : q ∈ massiveBand m)
     (z : ComplexSpacetime) : q 0 * margin z ≤ phasePairing q (imagPart z) := by
   rw [phasePairing_eq]
@@ -66,7 +57,6 @@ theorem phase_margin_lower {m : ℝ} {q : MinkowskiSpace} (hq : q ∈ massiveBan
   dsimp [margin]
   nlinarith
 
-/-- The invariant phase lower bound also includes null and real boundary directions. -/
 theorem massive_phase_lower_closed (m : ℝ) (hm : 0 < m) {q y : MinkowskiSpace}
     (hq : q ∈ massiveBand m) (hy : ‖spatialPart y‖ ≤ y 0) :
     (2 * Real.pi * m) * Real.sqrt (-lorentzInner y y) ≤ phasePairing q y := by
@@ -88,7 +78,6 @@ theorem massive_phase_lower_closed (m : ℝ) (hm : 0 < m) {q y : MinkowskiSpace}
   have hcs := neg_le_of_abs_le (abs_real_inner_le_norm (spatialPart q) (spatialPart y))
   linarith
 
-/-- Cut the entire joint symbol to the earned massive band. -/
 def cutSymbol (m : ℝ) (z : ComplexSpacetime) : MinkowskiSpace → ℂ :=
   (massiveBand m).indicator (fun q => tubeSymbol q z)
 
@@ -127,7 +116,6 @@ theorem cutSymbol_le_one (m : ℝ) (hm : 0 < m) {z : ComplexSpacetime}
   have hk : 0 ≤ 2 * Real.pi * m := by positivity
   nlinarith [Real.sqrt_nonneg (-lorentzInner (imagPart z) (imagPart z))]
 
-/-- The full complex-linear differential of the phase. -/
 def phaseForm (q : MinkowskiSpace) : ComplexSpacetime →L[ℂ] ℂ :=
   Complex.I • ∑ i : Fin 4, (q i : ℂ) •
     ContinuousLinearMap.proj (R := ℂ) (φ := fun _ : Fin 4 => ℂ) i
@@ -156,7 +144,6 @@ theorem phaseForm_bound {m : ℝ} {q : MinkowskiSpace} (hq : q ∈ massiveBand m
         (norm_nonneg _) hq.1
     _ = (4 * q 0) * ‖h‖ := by simp; ring
 
-/-- A CLM-valued derivative, defined even outside the tube. -/
 def derivativeSymbol (m : ℝ) (z : ComplexSpacetime) (q : MinkowskiSpace) :
     ComplexSpacetime →L[ℂ] ℂ := cutSymbol m z q • phaseForm q
 
@@ -173,7 +160,6 @@ theorem cutSymbol_hasFDerivAt (m : ℝ) (q : MinkowskiSpace) (z : ComplexSpaceti
   · simp only [cutSymbol, indicator_of_notMem hq, derivativeSymbol, zero_smul]
     exact hasFDerivAt_const 0 z
 
-/-- Uniform domination on a positive-margin neighborhood, with no state moments. -/
 theorem derivativeSymbol_bound (m : ℝ) {a : ℝ} (ha : 0 < a)
     {z : ComplexSpacetime} (hz : a ≤ margin z) (q : MinkowskiSpace) :
     ‖derivativeSymbol m z q‖ ≤ 4 / a := by
@@ -194,7 +180,6 @@ theorem derivativeSymbol_bound (m : ℝ) {a : ℝ} (ha : 0 < a)
   · simp only [derivativeSymbol, cutSymbol, indicator_of_notMem hq, zero_smul, norm_zero]
     positivity
 
-/-- A full Fréchet derivative under every finite positive measure on joint momentum. -/
 theorem hasFDerivAt_integral_cutSymbol (m : ℝ) (hm : 0 < m)
     (μ : Measure MinkowskiSpace) [IsFiniteMeasure μ] {z : ComplexSpacetime}
     (hz : z ∈ futureTube) :
@@ -217,7 +202,6 @@ theorem hasFDerivAt_integral_cutSymbol (m : ℝ) (hm : 0 < m)
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- The massive part of the actual joint operator on the closed future tube. -/
 def operator (z : closedFutureTube) : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm :=
   BorelPVM4.boundedOp (momentumPVM m hm) (cutSymbol m z)
     (cutSymbol_measurable m z) (cutSymbol_le_one m hm z.property)
@@ -238,7 +222,6 @@ theorem continuous_operator_apply (v : ScalarFockSpace m hm) :
     (fun z => cutSymbol_measurable m z) (fun z => cutSymbol_le_one m hm z.property)
     (fun q => (continuous_cutSymbol m q).comp continuous_subtype_val) v
 
-/-- The actual joint coefficient, with the vacuum removed in both slots. -/
 def correlation (u v : ScalarFockSpace m hm) (z : ComplexSpacetime) : ℂ :=
   BorelPVM4.integral (momentumPVM m hm) (cutSymbol m z) (centered m hm u) (centered m hm v)
 
@@ -253,7 +236,6 @@ theorem norm_correlation_le (u v : ScalarFockSpace m hm) {z : ComplexSpacetime}
         ‖centered m hm v‖ :=
   BorelPVM4.norm_integral_le _ _ (cutSymbol_measurable m z) (cutSymbol_bound m hm hz) _ _
 
-/-- Explicit complex-linear derivative of the polarized actual coefficient. -/
 def correlationDerivative (u v : ScalarFockSpace m hm) (z : ComplexSpacetime) :
     ComplexSpacetime →L[ℂ] ℂ :=
   let E := momentumPVM m hm
@@ -280,7 +262,6 @@ theorem hasFDerivAt_correlation (u v : ScalarFockSpace m hm) {z : ComplexSpaceti
       (4 : ℂ)⁻¹ * (a - b + Complex.I * (c - d)) := by ring
   exact algebra _ _ _ _
 
-/-- Every complex affine line has an analytic restriction on its open tube domain. -/
 theorem analyticOnNhd_line (u v : ScalarFockSpace m hm) (z h : ComplexSpacetime) :
     AnalyticOnNhd ℂ (fun w : ℂ => correlation m hm u v (z + w • h))
       {w | z + w • h ∈ futureTube} := by
@@ -290,8 +271,6 @@ theorem analyticOnNhd_line (u v : ScalarFockSpace m hm) (z h : ComplexSpacetime)
       (by fun_prop : DifferentiableAt ℂ (fun w : ℂ => z + w • h) w)).differentiableWithinAt
   · exact isOpen_futureTube.preimage (by fun_prop)
 
-
-/-- The closed cone is stable under addition, including its real boundary. -/
 theorem closedFutureTube_add {z w : ComplexSpacetime}
     (hz : z ∈ closedFutureTube) (hw : w ∈ closedFutureTube) : z + w ∈ closedFutureTube := by
   have he : spatialPart (imagPart (z + w)) =
@@ -331,7 +310,6 @@ theorem ofRealSpace_mem (x : MinkowskiSpace) : ofRealSpace x ∈ closedFutureTub
   have hs : spatialPart 0 = 0 := by ext i; rfl
   simp [closedFutureTube, margin, hi, hs]
 
-/-- The uncut real symbol is globally unitary, so its joint calculus is defined. -/
 theorem realSymbol_norm (x q : MinkowskiSpace) : ‖tubeSymbol q (ofRealSpace x)‖ = 1 := by
   simp [tubeSymbol_norm, ofRealSpace, phasePairing]
 
@@ -371,8 +349,6 @@ theorem realOperator_coordinate (i : Fin 4) (t : ℝ) :
     (expFun_measurable t) (fun q => (BorelPVM.expFun_norm t q).le)).trans
       (coordinate_expOp_eq_translation m hm i t)
 
--- Local elaboration transparency resolves the existing ScalarFockSpace/CLM instance aliases.
--- Kernel checking and every strict axiom guard remain enabled.
 set_option backward.isDefEq.respectTransparency false in
 theorem translation_add (x y : MinkowskiSpace) :
     translation m hm (x + y) = (translation m hm x).comp (translation m hm y) := by
@@ -383,7 +359,6 @@ theorem translation_add (x y : MinkowskiSpace) :
   rw [he, poincare_translation, poincare_translation, poincare_translation] at h
   exact h
 
-/-- The actual public translation is earned from all four spectral coordinates. -/
 theorem realOperator_eq_translation (x : MinkowskiSpace) :
     realOperator m hm x = translation m hm x := by
   have hx : x = Pi.single 0 (x 0) + Pi.single 1 (x 1) + Pi.single 2 (x 2) +
@@ -393,7 +368,6 @@ theorem realOperator_eq_translation (x : MinkowskiSpace) :
     realOperator_coordinate, translation_add, translation_add, translation_add]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The closed-tube boundary is exactly public translation after vacuum subtraction. -/
 theorem operator_real (x : MinkowskiSpace) :
     operator m hm ⟨ofRealSpace x, ofRealSpace_mem x⟩ =
       (translation m hm x).comp (centered m hm) := by
@@ -439,7 +413,6 @@ theorem correlation_zero (u v : ScalarFockSpace m hm) :
   exact congrArg (inner ℂ (centered m hm u)) (centered_idempotent m hm v)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- All real spacetime boundary coefficients use the public translation family. -/
 theorem correlation_real (u v : ScalarFockSpace m hm) (x : MinkowskiSpace) :
     correlation m hm u v (ofRealSpace x) = inner ℂ u (translation m hm x v) -
       inner ℂ u (vacuum (OneParticleSpace m hm)) *
@@ -474,7 +447,6 @@ theorem correlation_real (u v : ScalarFockSpace m hm) (x : MinkowskiSpace) :
   rw [hl, he, inner_sub_right, inner_smul_right]
   ring
 
-/-- Strong closed-tube continuity also supplies the actual coefficient boundary limits. -/
 theorem continuous_correlation (u v : ScalarFockSpace m hm) :
     Continuous (fun z : closedFutureTube => correlation m hm u v z) := by
   have he : (fun z : closedFutureTube => correlation m hm u v z) =
@@ -483,8 +455,6 @@ theorem continuous_correlation (u v : ScalarFockSpace m hm) :
   rw [he]
   exact continuous_const.inner (continuous_operator_apply m hm _)
 
-
-/-- Complex time is the zeroth coordinate of the same spacetime construction. -/
 def temporal (z : ℂ) : ComplexSpacetime := Pi.single 0 z
 
 theorem temporal_margin (z : ℂ) : margin (temporal z) = z.im := by
@@ -520,7 +490,6 @@ theorem cutSymbol_temporal (z : ℂ) : cutSymbol m (temporal z) =
   · simp only [cutSymbol, indicator_of_notMem hq, zero_mul]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Temporal restriction agrees with the actual old energy calculus after centering. -/
 theorem operator_temporal (z : ℂ) (hz : 0 ≤ z.im) :
     operator m hm ⟨temporal z, temporal_mem hz⟩ =
       (BorelPVM.offDiagOpB ((momentumPVM m hm).marginalPVMB 0)
@@ -559,7 +528,6 @@ theorem correlation_imaginary (u v : ScalarFockSpace m hm) (τ : ℝ) (hτ : 0 �
   rw [correlation_temporal m hm u v _ (by simpa using hτ)]
   exact FreeScalarComplexTimeCorrelation.correlation_imaginary m hm u v τ hτ
 
-/-- The semigroup has the vacuum-complement identity, rather than the full-space identity. -/
 theorem operator_centered (z : closedFutureTube) :
     (operator m hm z).comp (centered m hm) = operator m hm z := by
   have h := (operator_add m hm z ⟨0, by simpa [ofRealSpace] using ofRealSpace_mem 0⟩).symm
@@ -575,7 +543,6 @@ theorem operator_vacuum (z : closedFutureTube) :
     T (vacuum (OneParticleSpace m hm))) (operator_centered m hm z)
   exact h.symm.trans ((congrArg (operator m hm z) hc).trans (map_zero _))
 
-/-- The public real boundary is a strong limit from the entire closed future tube. -/
 theorem operator_boundary_value (x : MinkowskiSpace) (v : ScalarFockSpace m hm) :
     Tendsto (fun z : closedFutureTube => operator m hm z v)
       (𝓝 ⟨ofRealSpace x, ofRealSpace_mem x⟩)
@@ -585,7 +552,6 @@ theorem operator_boundary_value (x : MinkowskiSpace) (v : ScalarFockSpace m hm) 
 
 open FreeScalarVacuumAlgebraNet
 
-/-- Continuation of actual bounded-observable vacuum coefficients. -/
 def observableCorrelation (A B : globalAlgebra m hm) (z : ComplexSpacetime) : ℂ :=
   correlation m hm
     ((A : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm).adjoint
@@ -630,7 +596,6 @@ theorem analyticOnNhd_observable_line (A B : globalAlgebra m hm) (z h : ComplexS
     AnalyticOnNhd ℂ (fun w : ℂ => observableCorrelation m hm A B (z + w • h))
       {w | z + w • h ∈ futureTube} := analyticOnNhd_line m hm _ _ z h
 
-/-- The actual one-particle control remains nonzero and contracts at positive imaginary time. -/
 theorem oneParticle_control :
     ∃ f : SchwartzSpace4, massShellRestriction m hm f ≠ 0 ∧
       let Ψ := oneParticleEmbedding (OneParticleSpace m hm) (massShellRestriction m hm f)
@@ -653,8 +618,6 @@ theorem oneParticle_control :
     rw [he]
     exact hd τ hτ
 
-
-/-- A nonzero boundary coefficient stays nonzero at sufficiently small positive height. -/
 theorem positive_height_control (A B : globalAlgebra m hm)
     (h0 : 0 < (observableCorrelation m hm A B 0).re) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ τ : ℝ, 0 < τ → τ < ε →
@@ -681,8 +644,6 @@ theorem positive_height_control (A B : globalAlgebra m hm)
   exact (lt_irrefl 0) hpos
 
 open FreeScalarSubregionClustering in
-/-- The construction is nontrivial on an actual bounded-region nonscalar observable,
-including strictly interior tube points. No separated cross coefficient is asserted nonzero. -/
 theorem local_observable_control :
     Bornology.IsBounded (modeRegion m hm) ∧ (modeRegion m hm).Nonempty ∧
       ∃ C : regionAlgebra m hm (modeRegion m hm),
@@ -711,9 +672,7 @@ theorem local_observable_control :
     Complex.ofReal_re, Complex.I_im, mul_one, Complex.ofReal_im, Complex.I_re,
     mul_zero, add_zero] using hτ
 
-
 set_option backward.isDefEq.respectTransparency false in
-/-- The imaginary-time operator is the existing Euclidean evolution with its vacuum removed. -/
 theorem operator_imaginary (τ : ℝ) (hτ : 0 ≤ τ) :
     operator m hm ⟨temporal ((τ : ℂ) * Complex.I), temporal_mem (by simpa using hτ)⟩ =
       (evolution m hm τ hτ).comp (centered m hm) := by
@@ -742,7 +701,6 @@ theorem operator_imaginary (τ : ℝ) (hτ : 0 ≤ τ) :
   rw [centered_idempotent m hm v]
   rfl
 
-/-- In the strict tube the actual massive operator is a strict contraction. -/
 theorem norm_operator_lt_one (z : closedFutureTube) (hz : z.val ∈ futureTube) :
     ‖operator m hm z‖ < 1 := by
   apply (norm_operator_le m hm z).trans_lt
@@ -752,7 +710,6 @@ theorem norm_operator_lt_one (z : closedFutureTube) (hz : z.val ∈ futureTube) 
   have hk : 0 < 2 * Real.pi * m := by positivity
   nlinarith [mul_pos hk hs]
 
-/-- The same invariant tube bound for actual bounded observables has their operator norms. -/
 theorem norm_observableCorrelation_le (A B : globalAlgebra m hm) {z : ComplexSpacetime}
     (hz : z ∈ closedFutureTube) :
     ‖observableCorrelation m hm A B z‖ ≤ Real.exp (-(2 * Real.pi * m) *
@@ -776,8 +733,6 @@ theorem norm_observableCorrelation_le (A B : globalAlgebra m hm) {z : ComplexSpa
   · exact norm_nonneg _
   · positivity
 
-
-/-- Joint complex differentiability, without asserting a multivariable power-series certificate. -/
 theorem differentiableOn_correlation (u v : ScalarFockSpace m hm) :
     DifferentiableOn ℂ (correlation m hm u v) futureTube :=
   fun _ hz => (hasFDerivAt_correlation m hm u v hz).differentiableAt.differentiableWithinAt
@@ -792,9 +747,6 @@ theorem observableCorrelation_boundary_value (A B : globalAlgebra m hm) (x : Min
   simpa only [observableCorrelation_real] using h
 
 include hm in
-/-- A genuine null imaginary direction is a closed-tube boundary point, not an interior
-point. Actual shell phases approach zero there; this is a pointwise shell control,
-not a claim of nonzero spectral projections at arbitrarily low directional frequency. -/
 theorem null_boundary_control :
     let z : ComplexSpacetime := fun i => Complex.I * (nullDirection i : ℂ)
     z ∈ closedFutureTube ∧ z ∉ futureTube ∧
@@ -819,10 +771,6 @@ theorem null_boundary_control :
   rw [hy]
   exact null_no_positive_frequency_gap m hm ε hε
 
-#check operator_real
-#check operator_imaginary
-#check hasFDerivAt_correlation
-#check local_observable_control
 example : temporal Complex.I ∈ futureTube := by
   simp [futureTube, temporal_margin]
 example (u v : ScalarFockSpace 1 one_pos) :
@@ -909,15 +857,5 @@ assert_pure_kernel norm_observableCorrelation_le
 assert_pure_kernel differentiableOn_correlation
 assert_pure_kernel observableCorrelation_boundary_value
 assert_pure_kernel null_boundary_control
-#print axioms operator_real
-#print axioms operator_imaginary
-#print axioms operator_add
-#print axioms operator_boundary_value
-#print axioms norm_observableCorrelation_le
-#print axioms hasFDerivAt_correlation
-#print axioms analyticOnNhd_line
-#print axioms local_observable_control
-#print axioms oneParticle_control
-#print axioms null_boundary_control
 
 end PhysProof.FreeScalarFutureTubeCorrelation

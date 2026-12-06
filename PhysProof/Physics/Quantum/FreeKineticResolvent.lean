@@ -1,17 +1,8 @@
 import PhysProof.Physics.Quantum.KineticMultiplierCore
 import PhysProof.Analysis.UnboundedOperator.ConjugateBoundedRange
 
-/-!
-# Positive real resolvents of free kinetic energy
+/-! Positive real resolvents of free kinetic energy — For every positive `a`, the reciprocal of `a + 2 π² ‖p‖²` is bounded by `a⁻¹`. -/
 
-For every positive `a`, the reciprocal of `a + 2 π² ‖p‖²` is bounded by
-`a⁻¹`. Fourier conjugation gives a bounded right inverse of `freeKinetic + a`,
-including explicit membership in the maximal kinetic domain.
-
-PLAIN: Adding a positive offset makes division by kinetic energy safe even
-at zero momentum. Increasing the offset uniformly shrinks this inverse.
-PLG confidence: 95 — this inverse concerns the free operator, before the potential.
--/
 noncomputable section
 namespace PhysProof.HydrogenForm
 open MeasureTheory CoulombAtom
@@ -39,9 +30,6 @@ theorem shiftedKineticInverseSymbol_cancel (a : ℝ) (ha : 0 < a) (p : Space) :
   rw [Complex.ofReal_inv, ← Complex.ofReal_add]
   exact mul_inv_cancel₀ hc
 
-/-- At zero shift and zero momentum the cancellation law fails.
-This is a direct computation from the symbol definitions (a tautology of
-construction), used only to show why the positive-shift hypothesis matters. -/
 theorem shiftedKineticInverse_zero_shift_control :
     ((0 : ℂ) + kineticSymbol 0) * shiftedKineticInverseSymbol 0 0 ≠ 1 := by
   simp [kineticSymbol, shiftedKineticInverseSymbol]
@@ -119,7 +107,6 @@ theorem freeKineticResolvent_action (a : ℝ) (ha : 0 < a) (g : CoulombHilbert) 
     (shiftedKineticInverse a ha) (shiftedKineticInverse_mem_domain a ha) (a : ℂ)
     (shiftedKineticInverse_action a ha) g
 
-#check freeKineticResolvent_action
 example (g : CoulombHilbert) : ‖freeKineticResolvent 1 (by norm_num) g‖ ≤ ‖g‖ := by
   simpa using freeKineticResolvent_norm_le 1 (by norm_num) g
 assert_pure_kernel shiftedKineticInverseSymbol_measurable

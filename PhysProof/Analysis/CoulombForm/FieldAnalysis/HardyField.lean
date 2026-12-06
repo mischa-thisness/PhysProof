@@ -5,6 +5,7 @@ Source: lean/OAI/Analysis/CoulombIonization/FieldAnalysis/HardyField.lean
 PhysProof changes: namespace/imports; IntegratedStability retains only the
 Hardy and energy-lower-bound section. See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
@@ -15,6 +16,8 @@ import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Tactic
 import PhysProof.Analysis.CoulombForm.Variational.FatouIntegrable
 import PhysProof.Analysis.CoulombForm.Variational.HardySquare
+
+/-! Coulomb Quadratic Form: Hardy Field — Formalizes `hardyDenom`, `hardyField`, `linear_regularized_hardy_bound`, `linear_hardy_integrable_bound`. -/
 
 namespace PhysProof
 
@@ -127,7 +130,6 @@ lemma hardyField_potential {ε : ℝ} (hε : 0 < ε) (x : Space) :
   norm_num only [Nat.cast_ofNat]
   rw [he]
   exact le_add_of_nonneg_right (by positivity)
-
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasureSpace E] [BorelSpace E]

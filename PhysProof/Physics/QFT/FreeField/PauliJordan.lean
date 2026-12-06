@@ -3,29 +3,7 @@ import Mathlib.Analysis.Fourier.Convolution
 import Mathlib.MeasureTheory.Function.L2Space
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# The mass-shell distribution behind free-scalar locality
-
-This module constructs the positive-frequency mass-shell functional and its
-imaginary part as continuous real-linear functionals on the actual real-valued
-`SchwartzSpace4`. It constructs a real Schwartz correlation and identifies its
-distribution pairing with twice the imaginary one-particle inner product.
-The correlation's nonzero points inherit spacelike separation of the original
-tests. It also identifies the antisymmetric one-particle pairing with an
-absolutely convergent integral. These are analytic ingredients for the
-Pauli–Jordan support theorem; the spacelike-support assertion is not proved here.
-
-The Fourier convention is the existing positive-exponent inverse Fourier
-transform, including Mathlib's `2π`. No field or spectral construction changes.
-The distribution is Lorentz invariant and odd under simultaneous reflection of
-all four coordinates. A distribution-localization argument is still needed to
-establish support in the causal cone.
-
-Reference: Streater–Wightman, *PCT, Spin and Statistics*, §3.3.
-Charter layers 2 and 9: the remaining target is the annihilation theorem for
-this concrete mass-shell functional on spacelike-supported real Schwartz tests,
-including the causal-boundary and noncompact-tail approximation steps.
--/
+/-! The mass-shell distribution behind free-scalar locality — This module constructs the positive-frequency mass-shell functional and its imaginary part as continuous real-linear. -/
 
 noncomputable section
 
@@ -37,8 +15,6 @@ namespace PhysProof.PauliJordan
 abbrev Position := EuclideanSpace ℝ (Fin 4)
 abbrev Momentum := EuclideanSpace ℝ (Fin 3)
 
-/-- The actual mass-shell Fourier restriction, now as a continuous real-linear map.
-Its value is the existing `massShellRestrictionSchwartz`, with no new model choice. -/
 def restrictionCLM (m : ℝ) (hm : 0 < m) :
     SchwartzSpace4 →L[ℝ] SchwartzMap Momentum ℂ :=
   ((SchwartzMap.compCLM ℂ (massShellEmbed_hasTemperateGrowth m hm)
@@ -49,14 +25,10 @@ def restrictionCLM (m : ℝ) (hm : 0 < m) :
 @[simp] theorem restrictionCLM_apply (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
     restrictionCLM m hm f = massShellRestrictionSchwartz m hm f := rfl
 
-/-- Integration of the positive-frequency Fourier restriction against `d³p/(2ωp)`.
-Temperate growth of the mass-shell measure makes this a tempered distribution. -/
 def positiveFrequency (m : ℝ) (hm : 0 < m) : SchwartzSpace4 →L[ℝ] ℂ :=
   ((SchwartzMap.integralCLM ℂ (massShellMeasure m hm)).restrictScalars ℝ).comp
     (restrictionCLM m hm)
 
-/-- The real Pauli–Jordan functional in the repository's Fourier normalization:
-twice the imaginary part of the positive-frequency mass-shell distribution. -/
 def distribution (m : ℝ) (hm : 0 < m) : SchwartzSpace4 →L[ℝ] ℝ :=
   (2 : ℝ) • (Complex.imCLM.comp (positiveFrequency m hm))
 
@@ -78,8 +50,6 @@ theorem restriction_integrable (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
       2 * (∫ p, massShellRestrictionFn m hm f p ∂massShellMeasure m hm).im := by
   simp [distribution, positiveFrequency_apply]
 
-/-- The Pauli–Jordan functional is an integral of an integrable real function,
-not an unconstrained or junk-integral representation. -/
 theorem distribution_eq_integral_im (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
     distribution m hm f =
       ∫ p, 2 * (massShellRestrictionFn m hm f p).im ∂massShellMeasure m hm := by
@@ -87,8 +57,6 @@ theorem distribution_eq_integral_im (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) 
   congr 1
   exact (Complex.imCLM.integral_comp_comm (restriction_integrable m hm f)).symm
 
-/-- Inverse pullback by a proper orthochronous Lorentz transformation on the
-actual real Schwartz space. -/
 def lorentzPullback (Λ : RestrictedLorentzGroup) : SchwartzSpace4 →L[ℝ] SchwartzSpace4 :=
   SchwartzMap.compCLMOfContinuousLinearEquiv ℝ
     (PoincareFourierAction.lorentzEuclidean Λ).symm
@@ -98,16 +66,12 @@ def lorentzPullback (Λ : RestrictedLorentzGroup) : SchwartzSpace4 →L[ℝ] Sch
     lorentzPullback Λ f x = f ((PoincareFourierAction.lorentzEuclidean Λ).symm x) := by
   simp [lorentzPullback]
 
-/-- The embedding in the scalar construction is the independently constructed
-positive mass shell whose Lorentz-invariant measure has already been proved. -/
 theorem massShellEmbed_eq_shell (m : ℝ) (hm : 0 < m) :
     massShellEmbed m hm = MassShellLorentz.shell m := by
   funext p
   ext i
   exact Fin.cases rfl (fun _ => rfl) i
 
-/-- Lorentz pullback of a test function becomes the transpose Lorentz map on
-the actual positive mass shell, by the Fourier change of variables. -/
 theorem restriction_lorentzPullback (m : ℝ) (hm : 0 < m)
     (Λ : RestrictedLorentzGroup) (f : SchwartzSpace4) (p : Momentum) :
     massShellRestrictionFn m hm (lorentzPullback Λ f) p =
@@ -133,8 +97,6 @@ theorem restriction_lorentzPullback (m : ℝ) (hm : 0 < m)
   exact (MassShellLorentz.shell_shellMap m hm
     (MassShellLorentz.transposeLorentz Λ) p).symm
 
-/-- The positive-frequency distribution is Lorentz invariant because the
-transpose Lorentz action preserves the concrete massive-shell measure. -/
 theorem positiveFrequency_lorentzPullback (m : ℝ) (hm : 0 < m)
     (Λ : RestrictedLorentzGroup) (f : SchwartzSpace4) :
     positiveFrequency m hm (lorentzPullback Λ f) = positiveFrequency m hm f := by
@@ -144,7 +106,6 @@ theorem positiveFrequency_lorentzPullback (m : ℝ) (hm : 0 < m)
       (MassShellLorentz.shellHomeomorph m hm
         (MassShellLorentz.transposeLorentz Λ)).measurableEmbedding _
 
-/-- Lorentz invariance of the concrete Pauli–Jordan distribution. -/
 theorem distribution_lorentzPullback (m : ℝ) (hm : 0 < m)
     (Λ : RestrictedLorentzGroup) (f : SchwartzSpace4) :
     distribution m hm (lorentzPullback Λ f) = distribution m hm f := by
@@ -152,7 +113,6 @@ theorem distribution_lorentzPullback (m : ℝ) (hm : 0 < m)
     2 * (positiveFrequency m hm f).im
   rw [positiveFrequency_lorentzPullback]
 
-/-- Reflection of all spacetime coordinates, preserving the real Schwartz test space. -/
 def reflect : SchwartzSpace4 →L[ℝ] SchwartzSpace4 :=
   SchwartzMap.compCLMOfContinuousLinearEquiv ℝ
     (LinearIsometryEquiv.neg ℝ (E := Position)).toContinuousLinearEquiv
@@ -165,8 +125,6 @@ def reflect : SchwartzSpace4 →L[ℝ] SchwartzSpace4 :=
   ext x
   simp
 
-/-- Reality of the input test function makes the inverse Fourier transform at
-opposite momenta complex conjugate. This is a Fourier-integral identity. -/
 theorem inverseFourier_neg_eq_conj (f : SchwartzSpace4) (ξ : Position) :
     fourierInv (toComplexSchwartz f) (-ξ) =
       starRingEnd ℂ (fourierInv (toComplexSchwartz f) ξ) := by
@@ -180,7 +138,6 @@ theorem inverseFourier_neg_eq_conj (f : SchwartzSpace4) (ξ : Position) :
   push_cast
   ring
 
-/-- Spacetime reflection conjugates the actual mass-shell wave function. -/
 theorem restriction_reflect (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) (p : Momentum) :
     massShellRestrictionFn m hm (reflect f) p =
       starRingEnd ℂ (massShellRestrictionFn m hm f p) := by
@@ -199,7 +156,6 @@ theorem positiveFrequency_reflect (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
   simp only [positiveFrequency_apply, restriction_reflect]
   exact integral_conj
 
-/-- The constructed mass-shell Pauli–Jordan distribution is odd. -/
 theorem distribution_reflect (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
     distribution m hm (reflect f) = -distribution m hm f := by
   change 2 * (positiveFrequency m hm (reflect f)).im =
@@ -207,24 +163,19 @@ theorem distribution_reflect (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
   rw [positiveFrequency_reflect]
   simp
 
-/-- Reflection-even real test functions give zero against this odd distribution. -/
 theorem distribution_eq_zero_of_reflect_eq (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
     (hf : reflect f = f) : distribution m hm f = 0 := by
   have h := distribution_reflect m hm f
   rw [hf] at h
   linarith
 
-/-- The Schwartz convolution underlying the real spacetime correlation. -/
 def complexCorrelation (f g : SchwartzSpace4) : SchwartzMap Position ℂ :=
   SchwartzMap.convolution (ContinuousLinearMap.mul ℂ ℂ)
     (toComplexSchwartz (reflect f)) (toComplexSchwartz g)
 
-/-- The actual real Schwartz correlation, with argument `z = y - x`.
-Its integral formula below ensures that taking the real part loses no data. -/
 def correlation (f g : SchwartzSpace4) : SchwartzSpace4 :=
   SchwartzMap.postcompCLM Complex.reCLM (complexCorrelation f g)
 
-/-- The correlation integral converges at every spacetime argument. -/
 theorem correlation_integrable (f g : SchwartzSpace4) (z : Position) :
     Integrable (fun x => f (-x) * g (z - x)) := by
   let h : SchwartzSpace4 := SchwartzMap.pairing (ContinuousLinearMap.mul ℝ ℝ)
@@ -251,14 +202,12 @@ theorem complexCorrelation_apply (f g : SchwartzSpace4) (z : Position) :
   rw [complexCorrelation_apply]
   rfl
 
-/-- The convolution of the two real tests is already real-valued. -/
 theorem toComplex_correlation (f g : SchwartzSpace4) :
     toComplexSchwartz (correlation f g) = complexCorrelation f g := by
   ext z
   change ((correlation f g z : ℝ) : ℂ) = _
   rw [correlation_apply, complexCorrelation_apply]
 
-/-- The inverse Fourier convention has the same convolution/product identity. -/
 theorem inverseFourier_convolution (f g : SchwartzMap Position ℂ) (ξ : Position) :
     fourierInv (SchwartzMap.convolution (ContinuousLinearMap.mul ℂ ℂ) f g) ξ =
       fourierInv f ξ * fourierInv g ξ := by
@@ -266,8 +215,6 @@ theorem inverseFourier_convolution (f g : SchwartzMap Position ℂ) (ξ : Positi
   rw [SchwartzMap.fourier_convolution]
   rfl
 
-/-- The transform of the real spacetime correlation is exactly the product
-that occurs in the one-particle covariance, including its conjugation. -/
 theorem restriction_correlation (m : ℝ) (hm : 0 < m)
     (f g : SchwartzSpace4) (p : Momentum) :
     massShellRestrictionFn m hm (correlation f g) p =
@@ -279,8 +226,6 @@ theorem restriction_correlation (m : ℝ) (hm : 0 < m)
   rw [restriction_reflect]
   rfl
 
-/-- A nonzero correlation can occur only at a difference of points where both
-original tests are nonzero. This is the support statement needed for locality. -/
 theorem correlation_ne_zero_support (f g : SchwartzSpace4) (z : Position)
     (hz : correlation f g z ≠ 0) :
     ∃ x : Position, f x ≠ 0 ∧ g (z + x) ≠ 0 := by
@@ -296,8 +241,6 @@ theorem correlation_ne_zero_support (f g : SchwartzSpace4) (z : Position)
   · rw [hx, zero_mul]
   · rw [show g (z - x) = 0 by simpa only [sub_eq_add_neg] using h (-x) hx, mul_zero]
 
-/-- Spacelike separation in the original locality statement puts every
-nonzero point of the actual correlation outside the causal cone. -/
 theorem correlation_spacelike (f g : SchwartzSpace4)
     (hsep : ∀ x y : Position, f x ≠ 0 → g y ≠ 0 →
       lorentzInner (WithLp.ofLp x - WithLp.ofLp y)
@@ -313,8 +256,6 @@ theorem correlation_spacelike (f g : SchwartzSpace4)
   rw [heq] at h
   simpa [lorentzInner, Matrix.mulVec_neg] using h
 
-/-- Products of mass-shell restrictions occurring in the two-point function are
-integrable by the actual `L²` bounds. -/
 theorem restriction_product_integrable (m : ℝ) (hm : 0 < m) (f g : SchwartzSpace4) :
     Integrable (fun p => starRingEnd ℂ (massShellRestrictionFn m hm f p) *
       massShellRestrictionFn m hm g p) (massShellMeasure m hm) := by
@@ -327,8 +268,6 @@ theorem restriction_product_integrable (m : ℝ) (hm : 0 < m) (f g : SchwartzSpa
   rw [hf, hg]
   simp [RCLike.inner_apply, mul_comm]
 
-/-- The one-particle inner product is the positive-frequency mass-shell integral,
-with the conjugation convention fixed by Mathlib's inner product. -/
 theorem restriction_inner_eq_integral (m : ℝ) (hm : 0 < m) (f g : SchwartzSpace4) :
     @inner ℂ (OneParticleSpace m hm) _
       (massShellRestriction m hm f) (massShellRestriction m hm g) =
@@ -344,8 +283,6 @@ theorem restriction_inner_eq_integral (m : ℝ) (hm : 0 < m) (f g : SchwartzSpac
   rw [hf, hg]
   simp [RCLike.inner_apply, mul_comm]
 
-/-- The distribution on the real spacetime correlation is the exact scalar
-whose vanishing gives free-field locality. This uses the actual wave functions. -/
 theorem distribution_correlation (m : ℝ) (hm : 0 < m) (f g : SchwartzSpace4) :
     distribution m hm (correlation f g) =
       2 * (@inner ℂ (OneParticleSpace m hm) _
@@ -353,8 +290,6 @@ theorem distribution_correlation (m : ℝ) (hm : 0 < m) (f g : SchwartzSpace4) :
   rw [distribution_apply, restriction_inner_eq_integral]
   simp only [restriction_correlation]
 
-/-- The scalar whose vanishing is equivalent to locality has this absolutely
-convergent momentum-space integral. This does not assume locality. -/
 theorem antisymmetric_inner_eq_integral (m : ℝ) (hm : 0 < m) (f g : SchwartzSpace4) :
     @inner ℂ (OneParticleSpace m hm) _
         (massShellRestriction m hm f) (massShellRestriction m hm g) -
@@ -366,11 +301,6 @@ theorem antisymmetric_inner_eq_integral (m : ℝ) (hm : 0 < m) (f g : SchwartzSp
   rw [restriction_inner_eq_integral, restriction_inner_eq_integral,
     integral_sub (restriction_product_integrable m hm f g)
       (restriction_product_integrable m hm g f)]
-
-#check restrictionCLM
-#check distribution
-#check distribution_correlation
-#check antisymmetric_inner_eq_integral
 
 example (f : SchwartzSpace4) : distribution 1 one_pos (reflect f) =
     -distribution 1 one_pos f := distribution_reflect 1 one_pos f
@@ -410,13 +340,5 @@ assert_pure_kernel distribution_correlation
 assert_pure_kernel restriction_product_integrable
 assert_pure_kernel restriction_inner_eq_integral
 assert_pure_kernel antisymmetric_inner_eq_integral
-
-#print axioms distribution
-#print axioms distribution_lorentzPullback
-#print axioms distribution_reflect
-#print axioms correlation_spacelike
-#print axioms restriction_inner_eq_integral
-#print axioms distribution_correlation
-#print axioms antisymmetric_inner_eq_integral
 
 end PhysProof.PauliJordan

@@ -1,14 +1,6 @@
 import PhysProof.Algebra.LieGroup.EuclideanSpin
 
-/-!
-# The actual vector action of Euclidean Clifford spin groups
-
-Clifford conjugation preserves the embedded vector space. An explicit linear
-projection through the exterior algebra extracts those vectors and gives a
-continuous quadratic-form-preserving action. The scalar -1 acts trivially,
-while concrete products of coordinate vectors do not commute. No full kernel,
-surjectivity, covering, compactness or connectedness theorem is assumed here.
--/
+/-! The actual vector action of Euclidean Clifford spin groups — Clifford conjugation preserves the embedded vector space. -/
 
 noncomputable section
 
@@ -18,7 +10,6 @@ open CliffordAlgebra
 
 local instance : Invertible (2 : ℝ) := invertibleOfNonzero (by norm_num)
 
-/-- Extract the degree-one vector after the canonical exterior comparison. -/
 def vectorProjection (n : ℕ) : Clifford n →ₗ[ℝ] (Fin n → ℝ) :=
   ExteriorAlgebra.ιInv.comp (equivExterior (quadraticForm n)).toLinearMap
 
@@ -39,7 +30,6 @@ theorem iota_vectorProjection_of_mem (n : ℕ) (x : Clifford n)
   obtain ⟨v, rfl⟩ := hx
   rw [vectorProjection_iota]
 
-/-- Actual Clifford conjugation by a spin element, as a real linear map. -/
 noncomputable def cliffordConjugation {n : ℕ} (g : Spin n) : Clifford n →ₗ[ℝ] Clifford n where
   toFun x := g.val * x * star g.val
   map_add' x y := by simp only [mul_add, add_mul]
@@ -53,7 +43,6 @@ theorem cliffordConjugation_iota_mem {n : ℕ} (g : Spin n) (v : Fin n → ℝ) 
   rw [ConjAct.units_smul_def, ConjAct.ofConjAct_toConjAct] at h
   exact h
 
-/-- Restriction of actual conjugation to the embedded vector space. -/
 def vectorActionLinear {n : ℕ} (g : Spin n) : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ) :=
   (vectorProjection n).comp ((cliffordConjugation g).comp (ι (quadraticForm n)))
 
@@ -77,7 +66,6 @@ theorem vectorActionLinear_mul {n : ℕ} (g h : Spin n) (v : Fin n → ℝ) :
   rw [star_mul]
   noncomm_ring
 
-/-- The genuine linear action of the entire Euclidean spin group on vectors. -/
 def vectorAction (n : ℕ) : Spin n →* ((Fin n → ℝ) ≃ₗ[ℝ] (Fin n → ℝ)) where
   toFun g :=
     { vectorActionLinear g with
@@ -104,7 +92,6 @@ theorem vectorAction_spec {n : ℕ} (g : Spin n) (v : Fin n → ℝ) :
       g.val * ι (quadraticForm n) v * star g.val :=
   iota_vectorActionLinear g v
 
-/-- The conjugation action preserves the actual positive quadratic form. -/
 theorem vectorAction_preserves_quadratic {n : ℕ} (g : Spin n) (v : Fin n → ℝ) :
     quadraticForm n (vectorAction n g v) = quadraticForm n v := by
   apply (algebraMap ℝ (Clifford n)).injective
@@ -123,7 +110,6 @@ theorem vectorAction_preserves_quadratic {n : ℕ} (g : Spin n) (v : Fin n → �
       rw [ι_sq_scalar, ← Algebra.commutes, mul_assoc,
         spinGroup.mul_star_self_of_mem g.property, mul_one]
 
-/-- Joint continuity uses the existing finite-dimensional Clifford topology. -/
 theorem continuous_vectorAction (n : ℕ) :
     Continuous (fun z : Spin n × (Fin n → ℝ) => vectorAction n z.1 z.2) := by
   change Continuous (fun z : Spin n × (Fin n → ℝ) =>
@@ -133,15 +119,12 @@ theorem continuous_vectorAction (n : ℕ) :
     ((IsModuleTopology.continuous_of_linearMap (ι (quadraticForm n))).comp continuous_snd)).mul
       ((continuous_clifford_star n).comp (continuous_subtype_val.comp continuous_fst))
 
-/-- A positive unit vector conjugates by the line reflection with its axis. -/
 theorem iota_unit_conjugation {n : ℕ} (v : Fin n → ℝ)
     (hv : quadraticForm n v = 1) (x : Fin n → ℝ) :
     ι (quadraticForm n) v * ι (quadraticForm n) x * ι (quadraticForm n) v =
       ι (quadraticForm n) (QuadraticMap.polar (quadraticForm n) v x • v - x) := by
   simpa only [hv, one_smul] using ι_mul_ι_mul_ι (Q := quadraticForm n) v x
 
-/-- The action of an actual unit-vector pair is the composition of its two
-line reflections, hence also the corresponding two hyperplane reflections. -/
 theorem vectorAction_pair {n : ℕ} (v w : Fin n → ℝ)
     (hv : quadraticForm n v = 1) (hw : quadraticForm n w = 1) (x : Fin n → ℝ) :
     vectorAction n (pair v w hv hw) x =
@@ -159,7 +142,6 @@ theorem vectorAction_pair {n : ℕ} (v w : Fin n → ℝ)
           ι (quadraticForm n) v := by noncomm_ring
     _ = _ := by rw [iota_unit_conjugation w hw, iota_unit_conjugation v hv]
 
-/-- A coordinate pair really moves vectors: it reverses its first axis. -/
 theorem vectorAction_pair_axis_left {n : ℕ} (i j : Fin n) (hij : i ≠ j) :
     vectorAction n (pair (axis i) (axis j) (quadraticForm_axis i)
       (quadraticForm_axis j)) (axis i) = -axis i := by
@@ -171,7 +153,6 @@ theorem vectorAction_pair_axis_left {n : ℕ} (i j : Fin n) (hij : i ≠ j) :
     nsmul_eq_mul, Nat.cast_ofNat]
   ring
 
-/-- The nonidentity Clifford scalar -1 is killed by the actual vector action. -/
 theorem vectorAction_minusOne {n : ℕ} (i : Fin n) :
     vectorAction n (minusOne i) = 1 := by
   apply LinearEquiv.ext
@@ -182,7 +163,6 @@ theorem vectorAction_minusOne {n : ℕ} (i : Fin n) :
   change (-1 : Clifford n) * ι (quadraticForm n) v * star (-1 : Clifford n) = _
   simp
 
-/-- Consecutive orthogonal coordinate pairs anticommute inside the Clifford group. -/
 theorem axis_pairs_reverse {n : ℕ} (i j k : Fin n)
     (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) :
     pair (axis j) (axis k) (quadraticForm_axis j) (quadraticForm_axis k) *
@@ -199,8 +179,6 @@ theorem axis_pairs_reverse {n : ℕ} (i j k : Fin n)
     ι_mul_ι_comm_of_isOrtho (axes_orthogonal j i hij.symm),
     ι_mul_ι_comm_of_isOrtho (axes_orthogonal k j hjk.symm), neg_mul_neg, neg_one_mul]
 
-/-- These concrete spin elements fail to commute, although their vector actions
-are commuting coordinate half-turns. -/
 theorem axis_pairs_not_commute {n : ℕ} (i j k : Fin n)
     (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) :
     pair (axis i) (axis j) (quadraticForm_axis i) (quadraticForm_axis j) *
@@ -218,7 +196,6 @@ theorem axis_pairs_not_commute {n : ℕ} (i j k : Fin n)
     simpa only [one_mul] using h
   exact minusOne_ne_one i (mul_right_cancel h').symm
 
-/-- The noncommutativity has a concrete value: the commutator is scalar -1. -/
 theorem axis_pairs_commutator {n : ℕ} (i j k : Fin n)
     (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) :
     let a := pair (axis i) (axis j) (quadraticForm_axis i) (quadraticForm_axis j)
@@ -236,15 +213,9 @@ theorem axis_pairs_commutator {n : ℕ} (i j k : Fin n)
   rw [hfwd]
   group
 
-/-- An earned nonabelian field for the actual Spin(10) carrier. -/
 theorem spin10_not_commutative : ¬ ∀ g h : Spin 10, g * h = h * g := by
   intro h
   exact axis_pairs_not_commute (0 : Fin 10) 1 2 (by decide) (by decide) (by decide) (h _ _)
-
-#check vectorAction
-#check vectorAction_preserves_quadratic
-#check continuous_vectorAction
-#check spin10_not_commutative
 
 example : ∃ g : Spin 10, g ≠ 1 ∧ vectorAction 10 g = 1 :=
   ⟨minusOne 0, minusOne_ne_one _, vectorAction_minusOne _⟩
@@ -269,8 +240,5 @@ assert_pure_kernel vectorAction_minusOne
 assert_pure_kernel axis_pairs_not_commute
 assert_pure_kernel axis_pairs_commutator
 assert_pure_kernel spin10_not_commutative
-#print axioms vectorAction_preserves_quadratic
-#print axioms continuous_vectorAction
-#print axioms spin10_not_commutative
 
 end PhysProof.EuclideanSpin

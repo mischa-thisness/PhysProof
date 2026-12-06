@@ -1,5 +1,6 @@
 import PhysProof.Physics.QFT.HKClustering.Commutation
 import PhysProof.Physics.QFT.HKClustering.Frames
+
 /-! Frames, controls, and the relation between commutation clustering and `HKTheory.hasMassGap`. -/
 
 noncomputable section
@@ -8,12 +9,8 @@ open scoped Topology
 namespace PhysProof.Commutation
 open FreeScalarLocalityBoundaryMatching FreeScalarLorentzFrameClustering
 
-/-! ## A. Frames -/
-
-/-- Translation by `t` along a direction `u`, in the cover. -/
 def dirElement (u : MinkowskiSpace) (t : ℝ) : PoincareCover := (t • u, (1 : SL2C))
 
-/-- The all-directions form of the predicate: the premise and bound for every unit timelike `u`. -/
 def HasDirectionalCommutationClustering (hk : HKTheory) (Δ : ℝ) : Prop :=
   0 < Δ ∧ ∃ C : ℝ, 0 < C ∧
     ∀ u : MinkowskiSpace, lorentzInner u u = -1 →
@@ -31,14 +28,12 @@ theorem dirElement_time (t : ℝ) : dirElement (Pi.single 0 1) t = timeElement t
 theorem unit_time : lorentzInner (Pi.single 0 1 : MinkowskiSpace) (Pi.single 0 1) = -1 := by
   norm_num [lorentzInner_apply, Pi.single_apply, Fin.ext_iff]
 
-/-- All directions imply the lab form, for every theory: take `u = e₀`. -/
 theorem lab_of_directional (hk : HKTheory) {Δ : ℝ}
     (h : HasDirectionalCommutationClustering hk Δ) : HasCommutationClustering hk Δ := by
   obtain ⟨hΔ, C, hC, hb⟩ := h
   refine ⟨hΔ, C, hC, fun a b r hr hc => hb _ unit_time a b r hr fun t ht => ?_⟩
   rw [dirElement_time]; exact hc t ht
 
-/-- The group law. `HKTheory` does not state it; the actual free net satisfies it. -/
 def HasGroupLaw (hk : HKTheory) : Prop :=
   ∀ (g k : PoincareCover) (a : hk.net.globalAlgebra),
     hk.poincareAction (g * k) a = hk.poincareAction g (hk.poincareAction k a)
@@ -47,7 +42,6 @@ theorem theory_hasGroupLaw (m : ℝ) (hm : 0 < m) :
     HasGroupLaw (FreeScalarVacuumAlgebraNet.theory m hm) :=
   FreeScalarVacuumAlgebraNet.action_mul m hm
 
-/-- The cover identity behind conjugating a boosted translation back to the lab frame. -/
 theorem time_mul_inv (g : PoincareCover) (t : ℝ) :
     timeElement t * g⁻¹ = g⁻¹ * dirElement (frameTime g) t := by
   obtain ⟨a, A⟩ := g
@@ -71,8 +65,6 @@ theorem dirElement_neg (u : MinkowskiSpace) (t : ℝ) :
     simp
   · rfl
 
-/-- **The lab form implies all directions under the group law**, at the same `Δ` and `C`, using
-`vacuum_invariant` and contractivity. The group law is the one extra hypothesis. -/
 theorem directional_of_lab (hk : HKTheory) (hg : HasGroupLaw hk) {Δ : ℝ}
     (h : HasCommutationClustering hk Δ) : HasDirectionalCommutationClustering hk Δ := by
   obtain ⟨hΔ, C, hC, hb⟩ := h
@@ -112,7 +104,6 @@ theorem directional_of_lab (hk : HKTheory) (hg : HasGroupLaw hk) {Δ : ℝ}
     rw [hgu]
     exact hc t ht
 
-/-- On the actual free net both forms have the same exact gap set. -/
 theorem directional_iff (m : ℝ) (hm : 0 < m) {Δ : ℝ} :
     HasDirectionalCommutationClustering (FreeScalarVacuumAlgebraNet.theory m hm) Δ ↔
       0 < Δ ∧ Δ ≤ 2 * Real.pi * m :=
@@ -120,9 +111,6 @@ theorem directional_iff (m : ℝ) (hm : 0 < m) {Δ : ℝ} :
     fun h => directional_of_lab _ (theory_hasGroupLaw m hm)
       ((hasCommutationClustering_iff m hm).2 h)⟩
 
-/-! ## B. Controls -/
-
-/-- The one-point net: every local algebra and the global algebra are `C(PUnit, ℂ)`. -/
 abbrev Pt : Type := C(PUnit.{1}, ℂ)
 
 def onePointNet : LocalAlgebraNet.{0, 0} where
@@ -148,8 +136,6 @@ def onePointHK : HKTheory.{0, 0} where
   vacuum_invariant := fun _ _ => rfl
   spectralCondition := fun _ _ => rfl
 
-/-- **Control, expected.** The one-point net satisfies the predicate at every positive rate. The
-predicate carries no nontriviality of its own. -/
 theorem onePoint_hasCommutationClustering {Δ : ℝ} (hΔ : 0 < Δ) :
     HasCommutationClustering onePointHK Δ := by
   refine ⟨hΔ, 1, one_pos, fun a b r _ _ => ?_⟩
@@ -159,8 +145,6 @@ theorem onePoint_hasCommutationClustering {Δ : ℝ} (hΔ : 0 < Δ) :
     exact sub_self _
   rw [h0, norm_zero]
   positivity
-
-/-! The two-point state, used for the failing controls. -/
 
 abbrev Two : Type := Bool → ℂ
 
@@ -197,15 +181,12 @@ theorem sgn_variance : avg (sgn * sgn) - avg sgn * avg sgn = 1 := by
   simp only [avg_apply, Pi.mul_apply, sgn]
   norm_num
 
-/-- `C e^{-C} < 1`, the arithmetic behind every failing control below. -/
 theorem mul_exp_neg_lt_one {C : ℝ} : C * Real.exp (-C) < 1 := by
   have h1 : C + 1 ≤ Real.exp C := Real.add_one_le_exp C
   have h3 : Real.exp (-C) = (Real.exp C)⁻¹ := Real.exp_neg C
   rw [h3, ← div_eq_mul_inv, div_lt_one (Real.exp_pos C)]
   linarith
 
-/-- If an element has variance one, norm at most one, and its time translates commute with it at
-every radius, the predicate fails at every rate. -/
 theorem not_clustering_of_commuting_variance (hk : HKTheory) (a : hk.net.globalAlgebra)
     (hn : ‖a‖ ≤ 1) (hv : hk.vacuum (a * a) - hk.vacuum a * hk.vacuum a = 1)
     (hc : ∀ t : ℝ, Commute (hk.poincareAction (timeElement t) a) a) (Δ : ℝ) :
@@ -220,7 +201,6 @@ theorem not_clustering_of_commuting_variance (hk : HKTheory) (a : hk.net.globalA
   have := mul_exp_neg_lt_one (C := C)
   nlinarith
 
-/-- Two-point constant net. Every stored field holds. -/
 def twoConstNet : LocalAlgebraNet.{0, 0} where
   algebra := fun _ => Two
   algebraInst := fun _ => inferInstance
@@ -241,20 +221,16 @@ def twoConstHK : HKTheory.{0, 0} where
   vacuum_invariant := fun _ _ => rfl
   spectralCondition := fun _ _ => rfl
 
-/-- **Negated control.** The predicate fails at every rate on the two-point constant net. -/
 theorem twoConst_not_clustering (Δ : ℝ) : ¬ HasCommutationClustering twoConstHK Δ :=
   not_clustering_of_commuting_variance twoConstHK sgn sgn_norm_le sgn_variance
     (fun _ => @Commute.all Two _ _ _) Δ
 
-/-- **Negated control on the actual net.** It fails above `2πm`, and at nonpositive rates. -/
 theorem free_not_clustering_above (m : ℝ) (hm : 0 < m) {Δ : ℝ} (h : 2 * Real.pi * m < Δ) :
     ¬ HasCommutationClustering (FreeScalarVacuumAlgebraNet.theory m hm) Δ :=
   fun hc => absurd ((hasCommutationClustering_iff m hm).1 hc).2 (not_le.2 h)
 
 theorem not_clustering_of_nonpos (hk : HKTheory) {Δ : ℝ} (h : Δ ≤ 0) :
     ¬ HasCommutationClustering hk Δ := fun hc => absurd hc.1 (not_lt.2 h)
-
-/-! ### The premise fires with nonzero covariance on the actual net, at every radius. -/
 
 section Fires
 open FreeScalarVacuumAlgebraNet FreeScalarCompactLocalMode FreeScalarSubregionClustering
@@ -263,7 +239,6 @@ open FreeScalarSeparatedCovarianceNonzero
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- Spatial center at distance `R`, as in `evidence/rate/L3_Controls.lean`. -/
 def far (R : ℝ) : MinkowskiSpace := ![0, R, 0, 0]
 
 theorem far_collar {R : ℝ} {x : MinkowskiSpace} (hx : x ∈ Metric.ball (far R) (1 / 4))
@@ -328,9 +303,6 @@ theorem far_interior {R : ℝ} (hR : 9 / 2 < R) :
   rw [hone] at h
   exact h
 
-/-- **Non-vacuity on the actual net.** At every radius there is a pair of global elements whose
-commutation premise holds and whose truncated correlation is not zero, so the bound is the genuine
-inequality `0 < ‖cov‖ ≤ ‖a‖ ‖b‖ exp(-2π m r)`. -/
 theorem premise_fires_every_radius {r : ℝ} (hr : 0 < r) :
     ∃ a b : globalAlgebra m hm,
       (∀ t : ℝ, |t| < r → Commute (action m hm (timeElement t) a) b) ∧
@@ -348,13 +320,5 @@ theorem premise_fires_every_radius {r : ℝ} (hr : 0 < r) :
     simpa only [map_star] using hne
 
 end Fires
-
-#print axioms lab_of_directional
-#print axioms directional_of_lab
-#print axioms directional_iff
-#print axioms onePoint_hasCommutationClustering
-#print axioms twoConst_not_clustering
-#print axioms free_not_clustering_above
-#print axioms premise_fires_every_radius
 
 end PhysProof.Commutation

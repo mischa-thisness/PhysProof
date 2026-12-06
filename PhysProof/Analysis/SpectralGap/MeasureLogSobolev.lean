@@ -6,23 +6,13 @@ Modified by Codex for PhysProof, 2026-10-06: general probability-measure proof,
 finite-space constant-shift bridge, and connection to LogSobInequality.
 See LICENSES/Apache-2.0.txt. This file retains its Apache-2.0 provenance.
 -/
+
 import Mathlib.Probability.Moments.Variance
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import PhysProof.Analysis.SpectralGap.CorrelationDecay
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# A measure-based log-Sobolev to Poincaré bridge
-
-For nonnegative random variables, variance is bounded by the entropy of the
-square. On a finite sample space every real function can be shifted to be
-nonnegative. A Dirichlet form invariant under constant shifts therefore gives
-the Poincaré-shaped bound from a genuine measure entropy inequality.
-
-The log-Sobolev inequality is a hypothesis; this does not prove it for Haar or
-Wilson–Gibbs measures. The resulting constant is `2 / α`, not the sharp constant
-that requires linearization of the logarithmic Sobolev inequality.
--/
+/-! A measure-based log-Sobolev to Poincaré bridge — For nonnegative random variables, variance is bounded by the entropy of the square. -/
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Filter
@@ -31,11 +21,9 @@ namespace PhysProof.MeasureLogSobolev
 
 variable {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
 
-/-- Entropy of a density relative to the actual probability measure `μ`. -/
 def entropy (g : Ω → ℝ) : ℝ :=
   (∫ x, g x * Real.log (g x) ∂μ) - (∫ x, g x ∂μ) * Real.log (∫ x, g x ∂μ)
 
-/-- The scalar logarithmic lower bound used before integrating. -/
 theorem scalar_entropy_lower {z b : ℝ} (hz : 0 ≤ z) (hb : 0 < b) :
     2 * z ^ 2 - 2 * z * b ≤ z ^ 2 * (Real.log (z ^ 2) - Real.log (b ^ 2)) := by
   by_cases hz0 : z = 0
@@ -51,8 +39,6 @@ theorem scalar_entropy_lower {z b : ℝ} (hz : 0 ≤ z) (hb : 0 < b) :
   norm_num only [Nat.cast_ofNat]
   nlinarith only [hmul]
 
-/-- The missing analytic bound, with its essential nonnegativity premise.
-The integrability assumptions prevent undefined-integral artifacts. -/
 theorem variance_le_entropy_square {f : Ω → ℝ} (hf : MemLp f 2 μ)
     (hnonneg : ∀ᵐ x ∂μ, 0 ≤ f x)
     (hlog : Integrable (fun x => f x ^ 2 * Real.log (f x ^ 2)) μ) :
@@ -92,17 +78,14 @@ theorem variance_le_entropy_square {f : Ω → ℝ} (hf : MemLp f 2 μ)
 section Finite
 variable [Fintype Ω] [MeasurableSingletonClass Ω]
 
-/-- A concrete finite shift, chosen independently of the desired variance bound. -/
 def positiveShift (f : Ω → ℝ) : ℝ := ∑ x, |f x|
 
 omit [MeasurableSpace Ω] [MeasurableSingletonClass Ω] in
-/-- Adding the finite absolute-value sum makes every coordinate nonnegative. -/
 theorem shifted_nonneg (f : Ω → ℝ) (x : Ω) : 0 ≤ f x + positiveShift f := by
   have hh : |f x| ≤ positiveShift f :=
     Finset.single_le_sum (fun y _ => abs_nonneg (f y)) (Finset.mem_univ x)
   linarith [neg_abs_le (f x)]
 
-/-- Every finite random variable has its variance controlled by shifted-square entropy. -/
 theorem variance_le_shifted_entropy (f : Ω → ℝ) :
     variance f μ ≤ entropy μ (fun x => (f x + positiveShift f) ^ 2) := by
   have h := variance_le_entropy_square μ
@@ -113,8 +96,6 @@ theorem variance_le_shifted_entropy (f : Ω → ℝ) :
   rwa [variance_add_const (show AEStronglyMeasurable f μ from
     Integrable.of_finite.aestronglyMeasurable)] at h
 
-/-- A finite probability-measure log-Sobolev inequality, with a shift-invariant
-energy form. The entropy is defined by integration, not an unconstrained field. -/
 structure FiniteLSI (α : ℝ) where
   constant_pos : 0 < α
   dirichlet : (Ω → ℝ) → ℝ
@@ -123,7 +104,6 @@ structure FiniteLSI (α : ℝ) where
   lsi_bound : ∀ f, (∀ x, 0 ≤ f x) →
     entropy μ (fun x => f x ^ 2) ≤ 2 / α * dirichlet f
 
-/-- A measure-backed instance of the existing abstract interface. -/
 def FiniteLSI.toLogSobInequality {α : ℝ} (h : FiniteLSI μ α) :
     PhysProof.LogSobInequality (Ω → ℝ) α where
   constant_pos := h.constant_pos
@@ -134,18 +114,13 @@ def FiniteLSI.toLogSobInequality {α : ℝ} (h : FiniteLSI μ α) :
     simpa only [h.shift_invariant] using
       h.lsi_bound (fun x => f x + positiveShift f) (shifted_nonneg f)
 
-/-- Poincaré-shaped control with the variance/entropy bridge proved from the measure.
-No variance domination hypothesis is assumed. -/
 theorem FiniteLSI.poincare {α : ℝ} (h : FiniteLSI μ α) (f : Ω → ℝ) :
     variance f μ ≤ 2 / α * h.dirichlet f := by
   exact PhysProof.lsi_implies_poincare α (h.toLogSobInequality)
     (fun g => variance g μ) (variance_le_shifted_entropy μ) f
 
-#check @variance_le_entropy_square
-#check @FiniteLSI.poincare
 example (f : Bool → ℝ) : 0 ≤ f true + positiveShift f := shifted_nonneg f true
 
-/-- A signed observable on an actual probability space exercises the shift. -/
 example :
     variance (fun x : Bool => if x then (-1 : ℝ) else 2) (Measure.dirac true) ≤
       entropy (Measure.dirac true) (fun x : Bool =>

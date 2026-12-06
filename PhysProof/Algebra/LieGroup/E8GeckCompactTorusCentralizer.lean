@@ -1,12 +1,6 @@
 import PhysProof.Algebra.LieGroup.E8GeckCompactMaximalTorus
 
-/-!
-# The centralizer of the actual compact E8 torus
-
-The Cartan is fixed pointwise by a commuting automorphism. Actual one-dimensional
-split root spaces and real coefficient extraction then constrain the simple-root
-planes. No global centralizer or classification theorem is assumed.
--/
+/-! The centralizer of the actual compact E8 torus — The Cartan is fixed pointwise by a commuting automorphism. -/
 
 noncomputable section
 namespace PhysProof.E8GeckCompactTorusCentralizer
@@ -18,11 +12,9 @@ open E8GeckCompactTorus E8GeckCompactMaximalTorus TensorProduct LieModule LieAlg
 open scoped TensorProduct Topology Matrix
 local instance : IsTriangularizable ℝ Cartan Algebra := cartan_triangularizable
 
-/-- Commutation with every element of the actual eight-circle subgroup. -/
 def Centralizes (g : IdentityAut) : Prop :=
   ∀ t ∈ torusSubgroup, g * t = t * g
 
-/-- A commuting automorphism fixes each actual compact Cartan vector pointwise. -/
 theorem centralizing_fixes_cartan (g : IdentityAut) (hg : Centralizes g) (h : Cartan) :
     compactAction g (embedding h) = embedding h := by
   let x := toCompact.symm (embedding h)
@@ -43,7 +35,6 @@ theorem centralizing_fixes_cartan (g : IdentityAut) (hg : Centralizes g) (h : Ca
   change toCompact (equiv g.val x) = embedding h
   rw [hf, toCompact.apply_symm_apply]
 
-/-- Fixing the imaginary compact Cartan fixes the split Cartan after complexification. -/
 theorem splitEnd_fixes_cartan (f : Compact →ₗ⁅ℝ⁆ Compact)
     (hf : ∀ h : Cartan, f (embedding h) = embedding h) (h : Cartan) :
     splitEnd f ((1 : ℂ) ⊗ₜ[ℝ] (h : Algebra)) = (1 : ℂ) ⊗ₜ[ℝ] (h : Algebra) := by
@@ -62,9 +53,7 @@ theorem splitEnd_fixes_cartan (f : Compact →ₗ⁅ℝ⁆ Compact)
   rw [ht, map_smul] at hx
   exact (smul_right_injective SplitComplex Complex.I_ne_zero) hx
 
--- The named split tensor Lie instance is the actual scalar-extension instance.
 set_option backward.isDefEq.respectTransparency false in
-/-- A coefficient map sends the actual transformed simple root into its real root space. -/
 theorem coefficient_root_mem (T : SplitComplex →ₗ⁅ℂ⁆ SplitComplex)
     (hT : ∀ h : Cartan, T ((1 : ℂ) ⊗ₜ[ℝ] (h : Algebra)) =
       (1 : ℂ) ⊗ₜ[ℝ] (h : Algebra))
@@ -91,7 +80,6 @@ theorem coefficient_root_mem (T : SplitComplex →ₗ⁅ℂ⁆ SplitComplex)
   exact ⟨1, by simpa only [pow_one, LinearMap.sub_apply, toEnd_apply_apply,
     LinearMap.smul_apply, Module.End.one_apply, sub_eq_zero] using! hp⟩
 
-/-- Every vector in an actual simple-root space is a scalar multiple of its nonzero generator. -/
 theorem simple_root_scalar (i : base.support) (x : Algebra)
     (hx : x ∈ rootSpace Cartan (generators.baseSupp' i).val) :
     ∃ a : ℝ, x = a • generators.e i := by
@@ -108,7 +96,6 @@ theorem simple_root_scalar (i : base.support) (x : Algebra)
   exact ⟨a, (congrArg Subtype.val ha).symm⟩
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The complex scalar on an actual simple root is earned from its two real coefficients. -/
 theorem complex_simple_root_scalar (T : SplitComplex →ₗ⁅ℂ⁆ SplitComplex)
     (hT : ∀ h : Cartan, T ((1 : ℂ) ⊗ₜ[ℝ] (h : Algebra)) =
       (1 : ℂ) ⊗ₜ[ℝ] (h : Algebra)) (i : base.support) :
@@ -121,12 +108,10 @@ theorem complex_simple_root_scalar (T : SplitComplex →ₗ⁅ℂ⁆ SplitComple
   rw [← real_imag_decomposition (T _), ha, hb, ← smul_tmul, ← smul_tmul, ← add_tmul]
   simp only [Complex.real_smul, mul_one]
 
-/-- Real coefficient extraction on the actual compact complexification. -/
 def compactRe : CompactComplex →ₗ[ℝ] Compact :=
   (TensorProduct.lid ℝ Compact).toLinearMap.comp
     (TensorProduct.map Complex.reLm LinearMap.id)
 
-/-- Imaginary coefficient extraction on the actual compact complexification. -/
 def compactIm : CompactComplex →ₗ[ℝ] Compact :=
   (TensorProduct.lid ℝ Compact).toLinearMap.comp
     (TensorProduct.map Complex.imLm LinearMap.id)
@@ -138,7 +123,6 @@ def compactIm : CompactComplex →ₗ[ℝ] Compact :=
     compactIm (z ⊗ₜ[ℝ] x) = z.im • x := rfl
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The complex simple-root eigenvector is the actual combination of its two compact axes. -/
 theorem simple_root_tensor (i : base.support) :
     lieEquivalence ((1 : ℂ) ⊗ₜ[ℝ] compactSkewGenerator i -
       Complex.I ⊗ₜ[ℝ] compactSymmetricGenerator i) =
@@ -149,7 +133,6 @@ theorem simple_root_tensor (i : base.support) :
   abel
 
 set_option backward.isDefEq.respectTransparency false in
-/-- A split root scalar determines both actual real compact axes. -/
 theorem root_scalar_axes (f : Compact →ₗ⁅ℝ⁆ Compact) (i : base.support) (z : ℂ)
     (hz : splitEnd f ((1 : ℂ) ⊗ₜ[ℝ] generators.e i) = z ⊗ₜ[ℝ] generators.e i) :
     f (compactSkewGenerator i) =
@@ -181,7 +164,6 @@ theorem root_scalar_axes (f : Compact →ₗ⁅ℝ⁆ Compact) (i : base.support
     zero_smul, one_smul, zero_sub] at hi
   exact ⟨hr, by simpa only [neg_neg, neg_sub] using congrArg Neg.neg hi⟩
 
-/-- The area form on every compact simple-root plane is a nonzero actual Cartan bracket. -/
 theorem plane_bracket (i : base.support) :
     ⁅compactSkewGenerator i, compactSymmetricGenerator i⁆ =
       (2 : ℝ) • embedding (generators.h' i) := by
@@ -197,7 +179,6 @@ theorem plane_bracket (i : base.support) :
   simp only [sub_lie, lie_add, lie_self, add_zero, hfe, (generators.sl2 i).lie_e_f]
   module
 
-/-- Every displayed compact root-plane bracket is nonzero. -/
 theorem plane_bracket_ne_zero (i : base.support) :
     ⁅compactSkewGenerator i, compactSymmetricGenerator i⁆ ≠ 0 := by
   rw [plane_bracket]
@@ -206,7 +187,6 @@ theorem plane_bracket_ne_zero (i : base.support) :
   have hh : generators.h' i = 0 := embedding_injective (by simpa only [map_zero] using h)
   exact (generators.sl2 i).h_ne_zero (congrArg Subtype.val hh)
 
-/-- The actual alternating bracket detects the oriented area of a root-plane action. -/
 theorem rotated_bracket (x y : Compact) (c s : ℝ) :
     ⁅c • x + s • y, c • y - s • x⁆ = (c*c+s*s) • ⁅x,y⁆ := by
   have hyx : ⁅y,x⁆ = -⁅x,y⁆ := (lie_skew y x).symm
@@ -214,7 +194,6 @@ theorem rotated_bracket (x y : Compact) (c s : ℝ) :
     smul_neg]
   module
 
-/-- Cartan fixation and bracket preservation force the simple-root scalar onto the unit circle. -/
 theorem root_scalar_norm (f : Compact →ₗ⁅ℝ⁆ Compact)
     (hf : ∀ h : Cartan, f (embedding h) = embedding h) (i : base.support) (z : ℂ)
     (hz : splitEnd f ((1 : ℂ) ⊗ₜ[ℝ] generators.e i) = z ⊗ₜ[ℝ] generators.e i) :
@@ -229,7 +208,6 @@ theorem root_scalar_norm (f : Compact →ₗ⁅ℝ⁆ Compact)
     smul_left_injective ℝ (plane_bracket_ne_zero i) (by simpa only [one_smul] using ha.symm)
   rw [Complex.norm_def, Complex.normSq_apply, hs, Real.sqrt_one]
 
-/-- Each centralizing element has an actual phase on every actual simple-root plane. -/
 theorem centralizing_phases (g : IdentityAut) (hg : Centralizes g) :
     ∃ t : base.support → ℝ, ∀ i,
       compactAction g (compactSkewGenerator i) =
@@ -248,7 +226,6 @@ theorem centralizing_phases (g : IdentityAut) (hg : Centralizes g) :
   rw [hc, hs]
   exact root_scalar_axes _ i (z i) (hz i)
 
-/-- The determinant-one Cartan matrix also has the actual right inverse. -/
 theorem real_right_inverse :
     E8CartanGeometry.cartan * CartanMatrix.E₈.adjugate.map (Int.castRingHom ℝ) = 1 := by
   change (CartanMatrix.E₈.map (Int.castRingHom ℝ)) *
@@ -256,7 +233,6 @@ theorem real_right_inverse :
   rw [← Matrix.map_mul, Matrix.mul_adjugate, E8CartanGeometry.integer_det, one_smul,
     Matrix.map_one _ (map_zero _) (map_one _)]
 
-/-- Every prescribed family of eight root angles comes from actual coroot coordinates. -/
 theorem angle_surjective (t : base.support → ℝ) :
     ∃ a : Fin 8 → ℝ, ∀ i, angle a i = t i := by
   refine ⟨CartanMatrix.E₈.adjugate.map (Int.castRingHom ℝ) *ᵥ (fun j => t (baseIndex j)), ?_⟩
@@ -264,7 +240,6 @@ theorem angle_surjective (t : base.support → ℝ) :
   obtain ⟨j, rfl⟩ := baseIndex_bijective.surjective i
   rw [angle_matrix, Matrix.mulVec_mulVec, real_right_inverse, Matrix.one_mulVec]
 
-/-- Agreement on the two axes of every simple-root plane determines an actual automorphism. -/
 theorem actions_equal_of_planes (g h : IdentityAut)
     (hX : ∀ i, compactAction g (compactSkewGenerator i) =
       compactAction h (compactSkewGenerator i))
@@ -286,7 +261,6 @@ theorem actions_equal_of_planes (g h : IdentityAut)
   rw [LieEquiv.symm_apply_apply]
   exact determined_by_simple_planes f hx hy x
 
-/-- Every globally commuting automorphism is the actual torus element with those root phases. -/
 theorem centralizing_mem_torus (g : IdentityAut) (hg : Centralizes g) : g ∈ torusSubgroup := by
   obtain ⟨t, ht⟩ := centralizing_phases g hg
   obtain ⟨a, ha⟩ := angle_surjective t
@@ -298,31 +272,26 @@ theorem centralizing_mem_torus (g : IdentityAut) (hg : Centralizes g) : g ∈ to
       rw [(ht i).2, (cartanExp_rotates a i).2, ha]
   exact (mem_torus_iff g).mpr ⟨a, he.symm⟩
 
-/-- Full centralization is exactly membership in the constructed eight-circle subgroup. -/
 theorem centralizes_iff_mem (g : IdentityAut) : Centralizes g ↔ g ∈ torusSubgroup :=
   ⟨centralizing_mem_torus g, fun hg _ ht => torus_commutes hg ht⟩
 
-/-- Equality with Mathlib's actual group centralizer, including every connected component. -/
 theorem centralizer_eq :
     Subgroup.centralizer (torusSubgroup : Set IdentityAut) = torusSubgroup := by
   ext g
   rw [Subgroup.mem_centralizer_iff, ← centralizes_iff_mem]
   exact ⟨fun h t ht => (h t ht).symm, fun h t ht => (h t ht).symm⟩
 
-/-- No abelian supergroup is larger, even without a connectedness premise. -/
 theorem maximal_abelian (H : Subgroup IdentityAut) (hTH : torusSubgroup ≤ H)
     (hcomm : ∀ g ∈ H, ∀ h ∈ H, g * h = h * g) : H = torusSubgroup := by
   apply le_antisymm _ hTH
   intro g hg
   exact centralizing_mem_torus g (fun t ht => hcomm g hg t (hTH ht))
 
-/-- The nontrivial half-turn really belongs to the full centralizer. -/
 theorem half_turn_control : Centralizes (cartanExp (Pi.single 2 Real.pi)) ∧
     cartanExp (Pi.single 2 Real.pi) ≠ 1 := by
   refine ⟨(centralizes_iff_mem _).mpr ?_, half_turn_ne_one⟩
   exact (mem_torus_iff _).mpr ⟨_, rfl⟩
 
-/-- A proper actual centralizer gives an actual noncommuting ambient element and torus element. -/
 theorem noncentralizing_control :
     ∃ g : IdentityAut, ∃ t ∈ torusSubgroup, g * t ≠ t * g := by
   by_contra! h
@@ -331,20 +300,15 @@ theorem noncentralizing_control :
   intro g _
   exact centralizing_mem_torus g (h g)
 
-/-- Any strictly larger subgroup, connected or not, contains an actual noncommuting pair. -/
 theorem larger_nonabelian (H : Subgroup IdentityAut) (hTH : torusSubgroup < H) :
     ∃ g ∈ H, ∃ h ∈ H, g * h ≠ h * g := by
   by_contra! hc
   exact hTH.ne (maximal_abelian H hTH.le hc).symm
 
-#check centralizer_eq
-#check maximal_abelian
 example : Centralizes (cartanExp (Pi.single 2 Real.pi)) := half_turn_control.1
 example : Subgroup.centralizer (torusSubgroup : Set IdentityAut) ≠ ⊤ := by
   rw [centralizer_eq]
   exact torus_ne_top
-#check centralizing_fixes_cartan
-#check complex_simple_root_scalar
 assert_pure_kernel Centralizes
 assert_pure_kernel centralizing_fixes_cartan
 assert_pure_kernel splitEnd_fixes_cartan
@@ -372,12 +336,4 @@ assert_pure_kernel maximal_abelian
 assert_pure_kernel half_turn_control
 assert_pure_kernel noncentralizing_control
 assert_pure_kernel larger_nonabelian
-#print axioms centralizer_eq
-#print axioms maximal_abelian
-#print axioms half_turn_control
-#print axioms noncentralizing_control
-#print axioms centralizing_phases
-#print axioms root_scalar_axes
-#print axioms centralizing_fixes_cartan
-#print axioms complex_simple_root_scalar
 end PhysProof.E8GeckCompactTorusCentralizer

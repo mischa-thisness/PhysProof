@@ -1,14 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FockIsometricIntertwiner
 
-/-!
-# Strong continuity of bounded Fock implementers
-
-Continuous one-particle label orbits force continuous orbits on the completed
-Bose Fock space, provided the labels have dense complex span and the bounded
-maps fix the vacuum and implement the corresponding Segal covariance. The
-proof uses the exact pure-tensor action, its dense span, and the uniform
-isometry estimate. No translation generator or Stone tie is assumed.
--/
+/-! Strong continuity of bounded Fock implementers — Continuous one-particle label orbits force continuous orbits on the completed Bose Fock space. -/
 
 noncomputable section
 open Set Filter
@@ -16,9 +8,6 @@ open scoped Topology
 
 namespace PhysProof.FockStrongContinuity
 
-/-- For a family of isometries, continuity of the parameter orbits on a dense
-    set extends to every vector by the uniform distance estimate. The parameter
-    space may be any topological space; it need not be first countable. -/
 theorem continuous_orbit_of_dense_isometry
     {α X Y : Type*} [TopologicalSpace α] [PseudoMetricSpace X] [PseudoMetricSpace Y]
     (D : Set X) (hD : Dense D) (U : α → X → Y)
@@ -43,9 +32,6 @@ open BoseFockSpace FockIsometricIntertwiner
 
 variable (h : Type*) [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteSpace h]
 
-/-- Segal covariance on the finite-particle domain determines continuous
-    parameter orbits on the algebraic span of allowed pure tensors. Only the
-    one-particle orbits of the allowed labels need to be continuous. -/
 theorem continuous_orbit_pureSpan_of_covariance
     {α : Type*} [TopologicalSpace α] (S : Set h)
     (T : α → h →ₗᵢ[ℂ] h) (U : α → BoseFockSpace h →L[ℂ] BoseFockSpace h)
@@ -70,9 +56,6 @@ theorem continuous_orbit_pureSpan_of_covariance
   | add x y _ _ hx hy => simpa only [map_add] using hx.fun_add hy
   | smul c x _ hx => simpa only [map_smul] using hx.fun_const_smul c
 
-/-- Strong continuity of the actual completed Fock implementers follows from
-    continuous one-particle orbits on a complex-total set. Isometry of each
-    bounded implementer is derived from covariance, not assumed separately. -/
 theorem continuous_orbit_of_covariance
     {α : Type*} [TopologicalSpace α] (S : Set h)
     (hS : Dense ((Submodule.span ℂ S) : Set h))
@@ -86,8 +69,6 @@ theorem continuous_orbit_of_covariance
     (fun a => U a) (fun a => isometry_of_covariance h S hS (T a) (U a) (hΩ a) (hcov a))
     (continuous_orbit_pureSpan_of_covariance h S T U hΩ hcov hcont) x
 
-/-- Indexed-label form of strong continuity. The labels themselves need not be
-    dense or complex-linear: only their complex span is required to be dense. -/
 theorem continuous_orbit_of_indexed_covariance
     {α ι : Type*} [TopologicalSpace α] (R : ι → h)
     (hR : Dense ((Submodule.span ℂ (Set.range R)) : Set h))
@@ -103,10 +84,6 @@ theorem continuous_orbit_of_indexed_covariance
   · rintro _ ⟨f, rfl⟩
     exact hcont f
 
-/-! ## Concrete controls -/
-
-/-- The indexed theorem applies to real labels in the nonzero one-mode Fock
-    space. The labels are not dense in `ℂ`, but their complex span is all of it. -/
 theorem real_label_identity_control (x : BoseFockSpace ℂ) :
     Continuous (fun _ : ℝ => (1 : BoseFockSpace ℂ →L[ℂ] BoseFockSpace ℂ) x) := by
   apply continuous_orbit_of_indexed_covariance ℂ (fun r : ℝ => (r : ℂ))
@@ -121,14 +98,10 @@ theorem real_label_identity_control (x : BoseFockSpace ℂ) :
   rw [hs]
   exact dense_univ
 
-/-- A genuine nonconstant two-particle pure-tensor curve has continuous Fock
-    norm topology, the same multilinear topology used in the orbit proof. -/
 theorem two_particle_curve_control :
     Continuous (fun t : ℝ => pureFock ℂ 2 (fun _ => (t : ℂ))) :=
   (pureFock ℂ 2).cont.comp (continuous_pi (fun _ => Complex.continuous_ofReal))
 
-/-- The preceding curve really varies: its value at zero vanishes, while its
-    value at one is the nonzero two-creation vacuum ladder. -/
 theorem two_particle_curve_nonconstant_control :
     pureFock ℂ 2 (fun _ => (0 : ℂ)) ≠ pureFock ℂ 2 (fun _ => (1 : ℂ)) := by
   have h0 : pureFock ℂ 2 (fun _ => (0 : ℂ)) = 0 :=
@@ -138,8 +111,6 @@ theorem two_particle_curve_nonconstant_control :
     exact norm_pos_iff.mp (DomainEscaper.norm_y_pos (1 : ℂ) (by norm_num) 2)
   exact fun he => h1 (he.symm.trans h0)
 
-/-- A parameter-dependent isometry with a jump. It fixes zero for every
-    parameter, so continuity on the singleton zero cannot replace density. -/
 def signJump (t x : ℝ) : ℝ := if t = 0 then x else -x
 
 theorem signJump_isometry (t : ℝ) : Isometry (signJump t) := by
@@ -147,9 +118,6 @@ theorem signJump_isometry (t : ℝ) : Isometry (signJump t) := by
   intro x y
   by_cases ht : t = 0 <;> simp [signJump, ht]
 
-/-- All maps in the family are isometries and all zero-label orbits are
-    continuous, but the orbit of `1` is discontinuous. This rejects deletion
-    of the dense-set premise in the completion step. -/
 theorem density_needed_control :
     (∀ t, Isometry (signJump t)) ∧
     (∀ x ∈ ({0} : Set ℝ), Continuous (fun t => signJump t x)) ∧
@@ -180,8 +148,5 @@ assert_pure_kernel two_particle_curve_control
 assert_pure_kernel two_particle_curve_nonconstant_control
 assert_pure_kernel signJump_isometry
 assert_pure_kernel density_needed_control
-
-#check @continuous_orbit_of_indexed_covariance
-#print axioms continuous_orbit_of_indexed_covariance
 
 end PhysProof.FockStrongContinuity

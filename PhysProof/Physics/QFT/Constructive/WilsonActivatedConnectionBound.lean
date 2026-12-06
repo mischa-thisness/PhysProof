@@ -2,27 +2,7 @@ import PhysProof.Physics.QFT.Constructive.WilsonActivatedConnectivity
 import PhysProof.Physics.QFT.Constructive.WilsonActivatedTwoCopy
 import Mathlib.Combinatorics.SimpleGraph.Metric
 
-set_option autoImplicit false
-
-/-!
-# Connection probabilities under the actual two-copy union law
-
-The actual union law satisfies prescribed-set bounds for distinct plaquettes,
-also after restricting the pair of configurations to an arbitrary measurable
-set. Connection between disjoint link supports supplies an active simple path.
-Finite path enumeration and an explicitly summable geometric tail therefore
-bound this connection event, with the conditioning mass retained as a factor.
-
-The cutoff uses the extended distance of the existing plaquette graph. Its
-value for disconnected vertices is infinity; no disconnected-distance zero is
-used. The endpoint count charges the starting support only because fixed-length
-path enumeration already sums over all terminal plaquettes.
-
-This is a probability estimate for the actual auxiliary union mark. No swap
-invariance, covariance comparison, correlation decay, continuum limit or mass
-gap is claimed. Direct support overlap is handled separately and can have
-probability one even at zero coupling.
--/
+/-! Connection probabilities under the actual two-copy union law — The actual union law satisfies prescribed-set bounds for distinct plaquettes. -/
 
 noncomputable section
 namespace PhysProof.WilsonActivatedConnectionBound
@@ -33,27 +13,19 @@ open scoped BigOperators ENNReal
 
 variable {N d L : ℕ} [NeZero L]
 
-/-- The previously proved uniform degree constant of the actual plaquette graph. -/
 abbrev degreeBound (d : ℕ) : ℕ := 4 * (2 * (d - 1) - 1)
 
-/-- The distinct actual oriented tuples used by a plaquette walk. -/
 def pathTuples {p r : TorusPlaq d L} (w : (plaqGraph d L).Walk p r) :=
   w.support.toFinset.image plaqTuple
 
-/-- The exact finite set of simple walks at one length and specified endpoints. -/
 def simplePaths (n : ℕ) (p r : TorusPlaq d L) :=
   ((plaqGraph d L).finsetWalkLength n p r).filter (fun w => w.IsPath)
 
-/-- There is an active simple path of length n from this starting plaquette. -/
 def activePathEvent (p : TorusPlaq d L) (n : ℕ) : Set (Activation (torusPlaquettes d L)) :=
   {C | ∃ r, ∃ w ∈ simplePaths n p r, pathTuples w ⊆ C.val}
 
-/-- A cutoff no larger than any actual endpoint-to-endpoint extended graph distance. -/
 def SeparatedAt (S T : Finset (Edge d L)) (m : ℕ) : Prop :=
   ∀ p ∈ touching S, ∀ r ∈ touching T, (m : ℕ∞) ≤ (plaqGraph d L).edist p r
-
-#check @activePathEvent
-#check @SeparatedAt
 
 private theorem pathTuples_subset {p r : TorusPlaq d L} (w : (plaqGraph d L).Walk p r) :
     pathTuples w ⊆ torusPlaquettes d L := by
@@ -66,7 +38,6 @@ private theorem pathTuples_card {p r : TorusPlaq d L} (w : (plaqGraph d L).Walk 
     (hw : w.IsPath) : (pathTuples w).card = w.length + 1 :=
   torus_path_tuple_card w hw
 
-/-- The prescribed-set estimate applied to all actual simple paths at a fixed length. -/
 theorem unionJoint_activePathEvent_le {β : ℝ} (hβ : 0 ≤ β)
     (H : Set (ConfigSpace N (Edge d L) × ConfigSpace N (Edge d L))) (hH : MeasurableSet H)
     (p : TorusPlaq d L) (n : ℕ) :
@@ -104,7 +75,6 @@ theorem unionJoint_activePathEvent_le {β : ℝ} (hβ : 0 ≤ β)
         ENNReal.ofReal_pow hq, ENNReal.ofReal_natCast]
       simp [pathCount, simplePaths, Finset.sum_mul, mul_assoc]
 
-/-- Disjoint connected supports force a path in the distance-cutoff tail. -/
 theorem connected_subset_path_tail {S T : Finset (Edge d L)} (hST : Disjoint S T)
     (m : ℕ) (hsep : SeparatedAt S T m) :
     {C : Activation (torusPlaquettes d L) | Connected C S T} ⊆
@@ -118,8 +88,6 @@ theorem connected_subset_path_tail {S T : Finset (Edge d L)} (hST : Disjoint S T
     ⟨hp, Set.mem_iUnion.mpr ⟨k, r, w, ?_, hactive⟩⟩⟩
   exact Finset.mem_filter.mpr ⟨SimpleGraph.mem_finsetWalkLength_iff.mpr hk, hw⟩
 
-/-- The actual union-law connection bound, retaining arbitrary measurable pair-link conditioning.
-The inequality is undivided and therefore also applies to zero conditioning mass. -/
 theorem unionJoint_connected_le {β : ℝ} (hβ : 0 ≤ β)
     (hsmall : (degreeBound d : ℝ) * activationBound (2 * β) < 1)
     (H : Set (ConfigSpace N (Edge d L) × ConfigSpace N (Edge d L))) (hH : MeasurableSet H)
@@ -171,7 +139,6 @@ theorem unionJoint_connected_le {β : ℝ} (hβ : 0 ≤ β)
       dsimp [tail]
       ring
 
-/-- Forgetting the pair-link conditioning gives the actual union connection probability. -/
 theorem unionJoint_connection_probability_le {β : ℝ} (hβ : 0 ≤ β)
     (hsmall : (degreeBound d : ℝ) * activationBound (2 * β) < 1)
     (S T : Finset (Edge d L)) (hST : Disjoint S T) (m : ℕ) (hsep : SeparatedAt S T m) :
@@ -183,7 +150,6 @@ theorem unionJoint_connection_probability_le {β : ℝ} (hβ : 0 ≤ β)
   simpa only [Set.univ_prod_univ, measure_univ, mul_one] using
     unionJoint_connected_le (N := N) hβ hsmall Set.univ MeasurableSet.univ S T hST m hsep
 
-/-- The source-support incidence estimate removes the explicit starting-plaquette count. -/
 theorem unionJoint_connected_le_support_card {β : ℝ} (hβ : 0 ≤ β)
     (hsmall : (degreeBound d : ℝ) * activationBound (2 * β) < 1)
     (H : Set (ConfigSpace N (Edge d L) × ConfigSpace N (Edge d L))) (hH : MeasurableSet H)
@@ -203,7 +169,6 @@ theorem unionJoint_connected_le_support_card {β : ℝ} (hβ : 0 ≤ β)
     (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hcard hq)
       (pow_nonneg (mul_nonneg (Nat.cast_nonneg _) hq) _)) (sub_nonneg.mpr hsmall.le)
 
-/-- In four dimensions beta below 1/80 supplies the doubled-weight geometric condition. -/
 theorem unionJoint_four_connected_le {β : ℝ} (hβ : 0 ≤ β) (hβsmall : β < 1 / 80)
     (H : Set (ConfigSpace N (Edge 4 L) × ConfigSpace N (Edge 4 L))) (hH : MeasurableSet H)
     (S T : Finset (Edge 4 L)) (hST : Disjoint S T) (m : ℕ) (hsep : SeparatedAt S T m) :
@@ -216,9 +181,6 @@ theorem unionJoint_four_connected_le {β : ℝ} (hβ : 0 ≤ β) (hβsmall : β 
       doubled_degree_four_lt_one hβsmall
   simpa [degreeBound] using unionJoint_connected_le hβ hsmall H hH S T hST m hsep
 
-/-! ## Empty, stationary, overlap and disconnected controls -/
-
-/-- At length zero the root plaquette alone must be active. -/
 theorem activePathEvent_zero (p : TorusPlaq d L) :
     activePathEvent p 0 = {C | Active C p} := by
   classical
@@ -232,7 +194,6 @@ theorem activePathEvent_zero (p : TorusPlaq d L) :
     · change plaqTuple p ∈ C.val at hp
       simpa [pathTuples] using hp
 
-/-- The stationary event retains exponent one under arbitrary measurable pair-link conditioning. -/
 theorem unionJoint_stationary_le {β : ℝ} (hβ : 0 ≤ β)
     (H : Set (ConfigSpace N (Edge d L) × ConfigSpace N (Edge d L))) (hH : MeasurableSet H)
     (p : TorusPlaq d L) :
@@ -241,14 +202,12 @@ theorem unionJoint_stationary_le {β : ℝ} (hβ : 0 ≤ β)
         unionJoint (torusPlaquettes d L) β (H ×ˢ Set.univ) := by
   simpa [activePathEvent_zero] using unionJoint_activePathEvent_le hβ H hH p 0
 
-/-- An empty source support has zero connection mass at every coupling. -/
 theorem unionJoint_connected_empty (β : ℝ)
     (H : Set (ConfigSpace N (Edge d L) × ConfigSpace N (Edge d L)))
     (T : Finset (Edge d L)) :
     unionJoint (torusPlaquettes d L) β (H ×ˢ {C | Connected C ∅ T}) = 0 := by
   simp
 
-/-- Zero conditioning mass forces zero connection mass, without any coupling restriction. -/
 theorem unionJoint_connected_of_zero_conditioning (β : ℝ)
     (H : Set (ConfigSpace N (Edge d L) × ConfigSpace N (Edge d L)))
     (S T : Finset (Edge d L))
@@ -256,7 +215,6 @@ theorem unionJoint_connected_of_zero_conditioning (β : ℝ)
     unionJoint (torusPlaquettes d L) β (H ×ˢ {C | Connected C S T}) = 0 := by
   exact measure_mono_null (Set.prod_mono_right (Set.subset_univ _)) hH
 
-/-- A simple path cannot reach a distance cutoff at or beyond the number of vertices. -/
 theorem connected_event_empty_of_card_le (S T : Finset (Edge d L))
     (hST : Disjoint S T) (m : ℕ) (hsep : SeparatedAt S T m)
     (hm : Fintype.card (TorusPlaq d L) ≤ m) :
@@ -268,7 +226,6 @@ theorem connected_event_empty_of_card_le (S T : Finset (Edge d L))
   have hlt := hw.length_lt
   omega
 
-/-- The finite-vertex cutoff gives zero connection mass at arbitrary coupling. -/
 theorem unionJoint_connected_of_card_le (β : ℝ)
     (H : Set (ConfigSpace N (Edge d L) × ConfigSpace N (Edge d L)))
     (S T : Finset (Edge d L)) (hST : Disjoint S T) (m : ℕ)
@@ -277,7 +234,6 @@ theorem unionJoint_connected_of_card_le (β : ℝ)
   rw [connected_event_empty_of_card_le S T hST m hsep hm]
   simp
 
-/-- Direct overlap gives exactly the conditioning mass, including at beta zero. -/
 theorem unionJoint_connected_overlap (β : ℝ)
     (H : Set (ConfigSpace N (Edge d L) × ConfigSpace N (Edge d L)))
     {S T : Finset (Edge d L)} (hST : (S ∩ T).Nonempty) :
@@ -287,7 +243,6 @@ theorem unionJoint_connected_overlap (β : ℝ)
     Set.eq_univ_of_forall fun C => connected_of_overlap C hST
   rw [hevent]
 
-/-- The geometric estimate gives zero connection mass between disjoint supports at beta zero. -/
 theorem unionJoint_connected_zero
     (H : Set (ConfigSpace N (Edge d L) × ConfigSpace N (Edge d L))) (hH : MeasurableSet H)
     (S T : Finset (Edge d L)) (hST : Disjoint S T) :
@@ -298,7 +253,6 @@ theorem unionJoint_connected_zero
   apply le_antisymm _ bot_le
   simpa [activationBound] using unionJoint_connected_le (le_refl 0) hsmall H hH S T hST 0 hsep
 
-/-- If every touching endpoint pair is disconnected, the actual connection event is empty. -/
 theorem connected_event_empty_of_disconnected (S T : Finset (Edge d L))
     (hST : Disjoint S T)
     (hdisc : ∀ p ∈ touching S, ∀ r ∈ touching T, (plaqGraph d L).edist p r = ⊤) :
@@ -308,7 +262,6 @@ theorem connected_event_empty_of_disconnected (S T : Finset (Edge d L))
   obtain ⟨p, hp, r, hr, w, _, _, _⟩ := connected_disjoint_has_prescribed_path hST hC
   simpa [hdisc p hp r hr] using w.edist_le
 
-/-- Disconnected endpoints give zero mass under the actual law without a smallness condition. -/
 theorem unionJoint_connected_disconnected (β : ℝ)
     (H : Set (ConfigSpace N (Edge d L) × ConfigSpace N (Edge d L)))
     (S T : Finset (Edge d L)) (hST : Disjoint S T)
@@ -330,7 +283,6 @@ example : unionJoint (N := 2) (torusPlaquettes 2 1) 0
   letI := unionJoint_isProbability (N := 2) (torusPlaquettes 2 1) (le_refl 0)
   simp
 
-/-- A positive-coupling SU(2) control on the 4-D side-three torus gives a bound below one. -/
 theorem su2_four_three_connection_le_three_tenths :
     unionJoint (N := 2) (torusPlaquettes 4 3) (1 / 160)
       (Set.univ ×ˢ {C | Connected C {((0 : Site 4 3), 0)} {((0 : Site 4 3), 1)}}) ≤
@@ -359,14 +311,11 @@ theorem su2_four_three_connection_le_three_tenths :
   apply (div_le_iff₀ hden).mpr
   linarith
 
-/-- A kernel-checkable positive-distance geometry: two horizontal links displaced in x
-on the side-three two-dimensional torus have no common touching plaquette. -/
 theorem two_three_touching_disjoint :
     Disjoint (touching {((![0, 0] : Site 2 3), 0)})
       (touching {((![1, 0] : Site 2 3), 0)}) := by
   decide
 
-/-- The preceding concrete geometry gives a genuine positive extended-distance cutoff. -/
 theorem two_three_separated_one :
     SeparatedAt {((![0, 0] : Site 2 3), 0)} {((![1, 0] : Site 2 3), 0)} 1 := by
   intro p hp r hr
@@ -376,7 +325,6 @@ theorem two_three_separated_one :
     exact Finset.disjoint_left.mp two_three_touching_disjoint hp hr
   exact Order.one_le_iff_pos.mpr ((plaqGraph 2 3).edist_pos_of_ne hpr)
 
-/-- A positive-coupling, positive-separation SU(2) example under the actual finite union law. -/
 theorem su2_two_three_separated_connection_le_one_over_180 :
     unionJoint (N := 2) (torusPlaquettes 2 3) (1 / 160)
       (Set.univ ×ˢ {C | Connected C {((![0, 0] : Site 2 3), 0)}
@@ -406,10 +354,6 @@ theorem su2_two_three_separated_connection_le_one_over_180 :
   apply hb.trans (ENNReal.ofReal_le_ofReal ?_)
   apply (div_le_iff₀ hden).mpr
   nlinarith [mul_nonneg hq0 (sub_nonneg.mpr hq)]
-
-#check @unionJoint_connected_le
-#check @unionJoint_connected_le_support_card
-#check @unionJoint_four_connected_le
 
 assert_pure_kernel unionJoint_activePathEvent_le
 assert_pure_kernel connected_subset_path_tail

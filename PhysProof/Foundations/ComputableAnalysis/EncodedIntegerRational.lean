@@ -5,25 +5,7 @@ import PhysProof.Util.AssertPureKernel
 import Mathlib.Tactic.Linarith
 import Mathlib.Data.Nat.GCD.Basic
 
-/-!
-# Effective integer and rational data under the existing encodings
-
-This module proves computability properties for Mathlib's actual integer and
-rational instances. No alternative encoding is installed globally. The integer operations use the
-existing zigzag code. For rationals, the raw reduced-fraction code is distinguished
-from the ranked code inherited through `Primcodable.ofDenumerable`; a terminating
-effective search bridges the two. These results provide arithmetic infrastructure,
-not the finite-lattice spectral-gap decision procedure.
--/
-
-/- PLAIN
-A rational number has both a numerator-and-denominator record and a catalogue
-number. The proof supplies an effective lookup between them, checking the actual
-catalogue order rather than treating the catalogue number as the record itself.
-confidence: 90
-breaks: The catalogue is infinite; termination follows from the input rational's
-existing record, with no uniform running-time bound claimed for the search.
--/
+/-! Effective integer and rational data under the existing encodings — This module proves computability properties for Mathlib's actual integer and rational instances. -/
 
 namespace PhysProof.EncodedIntegerRational
 
@@ -130,12 +112,10 @@ assert_pure_kernel primrec_int_sub
 assert_pure_kernel primrec_int_mul
 assert_pure_kernel primrec_int_le
 
-/-- Divisibility is an exact test of the natural remainder. -/
 theorem primrec_nat_dvd : PrimrecRel (fun a b : ℕ => a ∣ b) :=
   (Primrec.eq.comp (Primrec.nat_mod.comp Primrec.snd Primrec.fst)
     (Primrec.const 0)).of_eq (fun _ => Nat.dvd_iff_mod_eq_zero.symm)
 
-/-- A bounded divisor search computes gcd, including gcd(0,0). -/
 theorem primrec_nat_gcd : Primrec₂ Nat.gcd := by
   have hp : PrimrecRel (fun p : ℕ × ℕ => fun k : ℕ => k ∣ p.1 ∧ k ∣ p.2) :=
     (primrec_nat_dvd.comp Primrec.snd (Primrec.fst.comp Primrec.fst)).and
@@ -163,13 +143,11 @@ theorem primrec_nat_coprime : PrimrecRel Nat.Coprime :=
 assert_pure_kernel primrec_nat_gcd
 assert_pure_kernel primrec_nat_coprime
 
-/-- The original, unranked rational encoding, used only as intermediate data. -/
 def rawRatCode (q : ℚ) : ℕ := @Encodable.encode ℚ Rat.instEncodable q
 
 @[simp] theorem rawRatCode_eq (q : ℚ) :
     rawRatCode q = Nat.pair (encode q.num) q.den := rfl
 
-/-- Exactly the canonical reduced fractions admitted by the raw encoding. -/
 def RawRatValid (n : ℕ) : Prop :=
   0 < n.unpair.2 ∧ (Denumerable.ofNat ℤ n.unpair.1).natAbs.Coprime n.unpair.2
 
@@ -191,7 +169,6 @@ theorem rawRatValid_iff (n : ℕ) : RawRatValid n ↔ n ∈ Set.range rawRatCode
     rw [show Denumerable.ofNat ℤ (encode q.num) = q.num from Denumerable.ofNat_encode q.num]
     exact ⟨q.pos, q.reduced⟩
 
-/-- Rank in the old raw-code range; this is the actual global rational code. -/
 def rawRatRank (n : ℕ) : ℕ :=
   (List.range n).countP (fun k => @decide (k ∈ Set.range rawRatCode)
     (@Encodable.decidableRangeEncode ℚ Rat.instEncodable k))
@@ -222,8 +199,6 @@ assert_pure_kernel encode_rat_eq_rank
 assert_pure_kernel primrec_rawRatValid
 assert_pure_kernel primrec_rawRatRank
 
-/-- Recover the reduced numerator/denominator code by unbounded effective search.
-The search terminates because the supplied rational already provides a valid code. -/
 theorem computable_rawRatCode : Computable rawRatCode := by
   let search : ℚ → ℕ → Option ℕ := fun q n =>
     if RawRatValid n ∧ rawRatRank n = @encode ℚ Primcodable.toEncodable q then some n else none
@@ -273,16 +248,13 @@ assert_pure_kernel computable_rawRatCode
 assert_pure_kernel computable_rat_num
 assert_pure_kernel computable_rat_den
 
-/-- Numerator and denominator can be retrieved together under the same instance. -/
 theorem computable_rat_parts : Computable (fun q : ℚ => (q.num, q.den)) :=
   computable_rat_num.pair computable_rat_den
 
-/-- The integer computation surface handles negative operands and zero. -/
 theorem integer_arithmetic_control :
     (-7 : ℤ) * (-11) = 77 ∧ (-7 : ℤ) * 11 = -77 ∧
       (-7 : ℤ) + 7 = 0 ∧ Int.natAbs (-37) = 37 := by decide
 
-/-- The rational projections return the reduced fraction, including negative signs. -/
 theorem rational_reduction_control :
     ((-14 / 21 : ℚ).num, (-14 / 21 : ℚ).den) = (-2, 3) ∧
       ((0 : ℚ).num, (0 : ℚ).den) = (0, 1) := by
@@ -291,7 +263,6 @@ theorem rational_reduction_control :
   norm_num at hn hd ⊢
   exact ⟨hn, by exact_mod_cast hd⟩
 
-/-- Zero denominators and unreduced fractions are excluded by the actual raw codec. -/
 theorem invalid_raw_code_control :
     ¬RawRatValid (Nat.pair (encode (2 : ℤ)) 4) ∧
       ¬RawRatValid (Nat.pair (encode (1 : ℤ)) 0) := by
@@ -305,17 +276,10 @@ example : Computable (fun q : ℚ => q.num * (q.den : ℤ)) :=
   primrec_int_mul.to_comp.comp computable_rat_num
     (primrec_int_ofNat.to_comp.comp computable_rat_den)
 
-#check primrec_int_add
-#check primrec_int_mul
-#check computable_rat_num
-#check computable_rat_den
-
 assert_pure_kernel computable_rat_parts
 assert_pure_kernel integer_arithmetic_control
 assert_pure_kernel rational_reduction_control
 assert_pure_kernel invalid_raw_code_control
-#print axioms computable_rat_num
-#print axioms computable_rat_den
 
 assert_pure_kernel primrec_int_ofNat
 assert_pure_kernel primrec_int_negSucc

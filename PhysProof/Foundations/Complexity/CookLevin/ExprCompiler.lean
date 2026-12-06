@@ -5,7 +5,10 @@ Source: RankGraph/ExprLayout.lean, lines 7–431.
 PhysProof changes: scoped extraction, namespaces, imports, local Mathlib names.
 See compiler-source-manifest.json and NOTICE.md.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.BoundedExpr
+
+/-! Cook–Levin Reduction: Expr Compiler — Formalizes `Layout`, `temp`, `correct_bit`, `correct`. -/
 
 namespace PhysProof.CookLevin
 
@@ -123,7 +126,6 @@ theorem correct_add {r : Nat} {e f : Expr r} (he : e.Correct) (hf : f.Correct) :
 end Expr
 end BoundedExpr
 
-
 namespace BoundedExpr.Expr
 open StackDSL StackDSL.Code StackDSL.Ops
 open scoped BigOperators
@@ -194,7 +196,6 @@ theorem correct_mul {r : Nat} {e g : Expr r} (he : e.Correct) (hg : g.Correct) :
 
 end BoundedExpr.Expr
 
-
 namespace BoundedExpr.Expr
 open StackDSL StackDSL.Code StackDSL.Ops
 
@@ -235,7 +236,6 @@ theorem correct_sub {r : Nat} {e g : Expr r} (he : e.Correct) (hg : g.Correct) :
   omega
 
 end BoundedExpr.Expr
-
 
 namespace BoundedExpr.Expr
 open StackDSL StackDSL.Code StackDSL.Ops
@@ -327,7 +327,6 @@ theorem correct_sum {r : Nat} {b : Expr r} {e : Expr (r+1)}
 
 end BoundedExpr.Expr
 
-
 namespace BoundedExpr.Expr
 open StackDSL StackDSL.Code StackDSL.Ops
 
@@ -368,7 +367,6 @@ theorem correct_zero {r : Nat} {e : Expr r} (he : e.Correct) : e.zero.Correct :=
   · simp [eval,u]
 
 end BoundedExpr.Expr
-
 
 namespace BoundedExpr.Expr
 open StackDSL StackDSL.Code StackDSL.Ops
@@ -417,7 +415,6 @@ theorem correct_bit {r : Nat} {e : Expr r} (he : e.Correct) : e.bit.Correct := b
   omega
 
 end BoundedExpr.Expr
-
 
 namespace BoundedExpr.Expr
 

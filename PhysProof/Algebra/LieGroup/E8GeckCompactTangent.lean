@@ -1,13 +1,7 @@
 import PhysProof.Algebra.LieGroup.E8GeckCompactManifold
 import Mathlib.Geometry.Manifold.GroupLieAlgebra
 
-/-!
-# The canonical tangent Lie algebra of the constructed compact E8 group
-
-The bracket used here is Mathlib's bracket of actual left-invariant vector fields.
-The faithful manifold inclusion is differentiated before the operator commutator
-is compared with the compact E8 bracket.
--/
+/-! The bracket used here is Mathlib's bracket of actual left-invariant vector fields. -/
 
 noncomputable section
 namespace PhysProof.E8GeckCompactTangent
@@ -31,14 +25,12 @@ local instance : CompleteSpace Model := FiniteDimensional.complete ℝ Model
 
 abbrev Tangent := GroupLieAlgebra 𝓘(ℝ, Model) Carrier
 
-/-- The actual inclusion derivative, with its ambient tangent model made explicit. -/
 def differential : Tangent →L[ℝ] Operator := kernel.subtypeL
 
 theorem differential_eq_mfderiv : differential =
     (mfderiv 𝓘(ℝ, Model) 𝓘(ℝ, Operator) (operator : Carrier → Operator) 1 :
       Tangent →L[ℝ] Operator) := inclusion_mfderiv.symm
 
-/-- Pull the genuine invariant field into the identity chart. -/
 def chartField (v : Tangent) : Model → Model :=
   VectorField.mpullbackWithin 𝓘(ℝ, Model) 𝓘(ℝ, Model)
     (extChartAt 𝓘(ℝ, Model) (1 : Carrier)).symm (mulInvariantVectorField v)
@@ -72,7 +64,6 @@ def chartField (v : Tangent) : Model → Model :=
   rw [he, mfderiv_id]
   rfl
 
-/-- The chart derivative at its center is the identity, so this is the canonical bracket. -/
 theorem canonical_bracket_coordinates (v w : Tangent) :
     ⁅v,w⁆ = VectorField.lieBracket ℝ (chartField v) (chartField w) 0 := by
   rw [GroupLieAlgebra.bracket_def]
@@ -85,7 +76,6 @@ theorem canonical_bracket_coordinates (v w : Tangent) :
   simp only [chartField, modelWithCornersSelf_coe, Set.range_id, ContinuousLinearMap.id_apply]
   exact congrFun VectorField.lieBracketWithin_univ 0
 
-/-- Smoothness of actual invariant fields gives differentiability of their chart expression. -/
 theorem chartField_differentiable (v : Tangent) : DifferentiableAt ℝ (chartField v) 0 := by
   have h0 := mdifferentiableAt_mulInvariantVectorField v (g := (1 : Carrier))
   have h1 := h0.mdifferentiableWithinAt (s := Set.univ)
@@ -94,7 +84,6 @@ theorem chartField_differentiable (v : Tangent) : DifferentiableAt ℝ (chartFie
   simpa only [chartField, Set.preimage_univ, Set.univ_inter, modelWithCornersSelf_coe, Set.range_id,
     identity_chart_center, differentiableWithinAt_univ] using! h
 
-/-- The actual manifold inclusion carries left-invariant fields to left multiplication. -/
 theorem inclusion_left_field (g : Carrier) (v : Tangent) :
     (mfderiv 𝓘(ℝ, Model) 𝓘(ℝ, Operator) (operator : Carrier → Operator) g)
       (mulInvariantVectorField v g) = (fun A : Operator => operator g * A) (differential v) := by
@@ -114,7 +103,6 @@ theorem inclusion_left_field (g : Carrier) (v : Tangent) :
       (by simp : (ω : WithTop ℕ∞) ≠ 0)
   · exact hf 1
 
-/-- The actual faithful inclusion expressed in the identity chart. -/
 def inclusionChart (X : Model) : Operator :=
   operator ((extChartAt 𝓘(ℝ, Model) (1 : Carrier)).symm X)
 
@@ -138,7 +126,6 @@ theorem inclusionChart_derivative : fderiv ℝ inclusionChart 0 = kernel.subtype
         (0 : Model) kernel.subtypeL.hasFDerivAt
   exact h.fderiv
 
-/-- The chart pullback is transported by the derivative of the actual inclusion. -/
 theorem inclusionChart_field (v : Tangent) {X : Model}
     (hX : X ∈ (extChartAt 𝓘(ℝ, Model) (1 : Carrier)).target) :
     fderiv ℝ inclusionChart X (chartField v X) =
@@ -173,7 +160,6 @@ theorem inclusionChart_field (v : Tangent) {X : Model}
   rw [hv]
   exact inclusion_left_field (φ.symm X) v
 
-/-- The derivative of the faithful inclusion sends the canonical tangent bracket to a commutator. -/
 theorem inclusion_bracket (v w : Tangent) :
     (differential ⁅v,w⁆ : Operator) =
       (differential v : Operator) * (differential w : Operator) -
@@ -203,7 +189,6 @@ theorem inclusion_bracket (v w : Tangent) :
   rw [canonical_bracket_coordinates]
   exact hb
 
-/-- The existing linear identification now preserves the canonical bracket. -/
 def tangentEquiv : Tangent ≃ₗ⁅ℝ⁆ Space where
   __ := modelEquiv.toLinearEquiv
   map_lie' := by
@@ -220,14 +205,11 @@ def tangentEquiv : Tangent ≃ₗ⁅ℝ⁆ Space where
     rw [adjointOperator_lie, model_adjoint (⁅v,w⁆ : Tangent), model_adjoint v, model_adjoint w]
     exact inclusion_bracket v w
 
-/-- A genuine Lie equivalence reaches the original constructed compact real E8 algebra. -/
 def compactEquiv : Tangent ≃ₗ⁅ℝ⁆ E8GeckCompactDual.Compact :=
   tangentEquiv.trans toCompact
 
-/-- The canonical tangent algebra has the proved dimension. -/
 theorem dimension : Module.finrank ℝ Tangent = 248 := tangent_dimension
 
-/-- The actual derivative of the inclusion agrees with the adjoint representation. -/
 theorem derivative_eq_adjoint (v : Tangent) :
     (mfderiv 𝓘(ℝ, Model) 𝓘(ℝ, Operator) (operator : Carrier → Operator) 1 v : Operator) =
       adjointOperator (tangentEquiv v) := by
@@ -235,12 +217,10 @@ theorem derivative_eq_adjoint (v : Tangent) :
   change kernel.subtypeL v = adjointOperator (modelEquiv v)
   exact (model_adjoint v).symm
 
-/-- Every actual compact-algebra element is realized by a unique canonical tangent vector. -/
 theorem unique_tangent (x : Space) : ∃! v : Tangent, tangentEquiv v = x :=
   ⟨tangentEquiv.symm x, tangentEquiv.apply_symm_apply x,
     fun _ hv => tangentEquiv.injective (hv.trans (tangentEquiv.apply_symm_apply x).symm)⟩
 
-/-- The two earned compact generators give a nonzero canonical tangent bracket. -/
 theorem nonabelian_control :
     ⁅tangentEquiv.symm skewVector, tangentEquiv.symm cartanVector⁆ ≠ 0 := by
   intro h
@@ -249,7 +229,6 @@ theorem nonabelian_control :
     tangentEquiv.apply_symm_apply, map_zero] at hc
   exact bracket_control hc
 
-/-- The two orders of the concrete bracket have different signs. -/
 theorem sign_control :
     ⁅tangentEquiv.symm skewVector, tangentEquiv.symm cartanVector⁆ ≠
       ⁅tangentEquiv.symm cartanVector, tangentEquiv.symm skewVector⁆ := by
@@ -263,19 +242,12 @@ theorem sign_control :
       tangentEquiv.symm cartanVector⁆ + z) hn).trans (add_neg_cancel _)
   exact nonabelian_control ((smul_eq_zero.mp hz).resolve_left (by norm_num))
 
-/-- The canonical bracket vanishes on a direction with itself. -/
 theorem diagonal_bracket_control (v : Tangent) : ⁅v,v⁆ = 0 := lie_self v
 
-/-- The actual inclusion derivative remains faithful on the canonical tangent algebra. -/
 theorem differential_injective : Function.Injective differential := Subtype.val_injective
 
-/-- Its image is exactly the actual bracket-derivation kernel. -/
 theorem differential_range : LinearMap.range differential.toLinearMap = kernel :=
   kernel.range_subtype
-
-#check Tangent
-#check tangentEquiv
-#check compactEquiv
 
 assert_pure_kernel Tangent
 assert_pure_kernel differential
@@ -303,12 +275,4 @@ assert_pure_kernel diagonal_bracket_control
 assert_pure_kernel differential_injective
 assert_pure_kernel differential_range
 
-#print axioms PhysProof.E8GeckCompactTangent.chartField_differentiable
-#print axioms PhysProof.E8GeckCompactTangent.inclusion_bracket
-#print axioms PhysProof.E8GeckCompactTangent.compactEquiv
-#print axioms PhysProof.E8GeckCompactTangent.derivative_eq_adjoint
-#print axioms PhysProof.E8GeckCompactTangent.dimension
-#print axioms PhysProof.E8GeckCompactTangent.differential_range
-#print axioms PhysProof.E8GeckCompactTangent.nonabelian_control
-#print axioms PhysProof.E8GeckCompactTangent.sign_control
 end PhysProof.E8GeckCompactTangent

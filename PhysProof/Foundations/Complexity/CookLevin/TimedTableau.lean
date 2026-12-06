@@ -1,16 +1,8 @@
 import PhysProof.Foundations.Complexity.CookLevin.TableauAcceptance
 import PhysProof.Foundations.Complexity.CookLevin.ReverseVerifier
 
-/-!
-# A polynomial-time reduction from NP to encoded CNF satisfiability
+/-! A polynomial-time reduction from NP to encoded CNF satisfiability — The fixed-width tableau's query arithmetic and local tests have explicit bounded expression witnesses. -/
 
-The fixed-width tableau's query arithmetic and local tests have explicit bounded
-expression witnesses. The compiler constructs an actual finite-alphabet TM2
-printing CNF, and its formula is satisfiable exactly when the verifier accepts.
-The original exact-certificate NP class is connected by the proved encoding
-bridge. This is NP hardness of the specified encoded CNF language. SAT membership
-in NP, a 3-CNF conversion, P versus NP, and byte-Brainfuck simulation are separate.
--/
 namespace PhysProof.CookLevin.TimedTableau
 open BoundedExpr NPTableau
 
@@ -51,8 +43,6 @@ theorem decode_bits (V : NPVerifier) (input : List Bool) :
     CNFSerialization.decode (bits V input) = some (formula V input) :=
   CNFSerialization.decode_encode _
 
-/-- Malformed encodings are outside this language. Formula satisfiability is the
-usual existence of a Boolean assignment to its natural-numbered variables. -/
 def EncodedSAT (input : List Bool) : Prop :=
   ∃ f, CNFSerialization.decode input = some f ∧ f.Satisfiable
 
@@ -66,7 +56,6 @@ theorem accepts_iff (V : NPVerifier) (input : List Bool) :
     rw [← he] at hf
     exact (formula_satisfiable_iff V input).1 hf
 
-/-- A many-one reduction with its actual timed machine and finite work alphabets. -/
 structure Reduction (source target : List Bool → Prop) where
   map : List Bool → List Bool
   computation : Turing.TM2ComputableInPolyTime id id map
@@ -76,8 +65,6 @@ structure Reduction (source target : List Bool → Prop) where
 noncomputable def verifierReduction (V : NPVerifier) : Reduction V.Accepts EncodedSAT :=
   ⟨bits V, computation V, computation_finite V, accepts_iff V⟩
 
-/-- Every original exact-concatenation NP language reduces to this same encoded
-CNF language. Neither NP definition is changed or assumed equivalent here. -/
 theorem originalNP_reduces (L : Complexity.DecisionProblem) (hL : Complexity.InNP L) :
     Nonempty (Reduction (fun input => L input = true) EncodedSAT) := by
   obtain ⟨V, hV⟩ := (ReverseVerifier.inNP_iff_framed L).1 hL
@@ -94,8 +81,6 @@ example : ¬EncodedSAT [false, true] := by
   simp [EncodedSAT, CNFSerialization.decode, CNFSerialization.readList,
     CNFSerialization.readMany, readHeader]
 
-#check computation
-#check originalNP_reduces
 assert_pure_kernel formula_satisfiable_iff
 assert_pure_kernel computation
 assert_pure_kernel computation_finite

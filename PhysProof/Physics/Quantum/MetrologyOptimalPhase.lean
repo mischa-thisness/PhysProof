@@ -1,44 +1,8 @@
-/- @dashboard
-id: metrology_optimal_phase
-label: Optimal photon-event bias and dark-fringe limit
-domain: information_theory
-phase: 10
-difficulty: medium
-blocks: metrology_optimal_phase_bridge
-blockedBy: metrology_sensitivity
-desc: Derives a global maximum of actual photon-normalized event information, an attaining physical phase, and the perfect-visibility dark limit.
-relevance: The strongest fringe slope need not give the most information, and a dark-endpoint limit differs from evaluation at zero probability.
-ref: Okamoto et al. (2008), equations 6-8
-url: https://arxiv.org/abs/0804.0087
--/
-
-/- PLAIN
-The best working phase depends on both visibility and intrinsic efficiency.
-This proof finds that phase, checks it against every other phase, and shows why
-a perfect dark fringe needs a limiting calculation.
-confidence: 93
-breaks: The effective event fringe is assumed; preparation, losses, detector calibration and finite-sample estimator performance remain separate obligations.
--/
-
 import PhysProof.Physics.Quantum.MetrologySensitivity
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
-/-!
-# Optimal bias of a specified binary interference fringe
+/-! Optimal bias of a specified binary interference fringe — For the Bernoulli event law of `MetrologySensitivity`, this module optimizes the actual score information per spent photon. -/
 
-For the Bernoulli event law of `MetrologySensitivity`, this module optimizes
-the actual score information per spent photon. A square certificate proves
-the global bound and an arcsine phase attains it. The efficiency and visibility
-are model inputs; neither detector calibration nor an efficient estimator is
-derived. The normalization counts unsuccessful trials as photon expenditure.
-
-The algebra is the excess-noise rearrangement in Okamoto et al. (2008),
-arXiv:0804.0087v1, Eqs. (6)--(8). Our rationalized optimizer also covers eta=1.
-The perfect-visibility dark fringe needs a separate limiting statement: the
-totalized score formula at probability zero is not its regular limiting value.
--/
-
-set_option autoImplicit false
 noncomputable section
 
 namespace PhysProof.MetrologyOptimalPhase
@@ -56,9 +20,6 @@ def optimalPhase (N : ℕ) (eta V : ℝ) : ℝ := Real.arcsin (optimalSine eta V
 def maximumInformation (N : ℕ) (eta V : ℝ) : ℝ :=
   (N : ℝ) * eta * V^2 / (eta * V^2 + rootScale (excessA eta V) (excessB eta V))
 
-#check optimalPhase
-#check maximumInformation
-
 theorem excess_domain (eta V : ℝ) (he : 0 < eta) (he1 : eta ≤ 1)
     (hv : 0 ≤ V) (hv1 : V < 1) :
     0 ≤ excessB eta V ∧ excessB eta V < excessA eta V := by
@@ -71,8 +32,6 @@ theorem excess_domain (eta V : ℝ) (he : 0 < eta) (he1 : eta ≤ 1)
   · unfold excessA excessB
     nlinarith [mul_pos h1 h2]
 
-/-- The radical produces an interior bias and a global square certificate.
-These premises are domain constraints, not the optimization conclusion. -/
 theorem square_certificate (A B : ℝ) (hB : 0 ≤ B) (hAB : B < A) :
     0 < rootScale A B ∧ -1 < biasSine A B ∧ biasSine A B < 1 ∧
       ∀ s : ℝ, A+B*s-rootScale A B*(1-s^2) =
@@ -125,8 +84,6 @@ theorem optimal_phase_attains_sine (N : ℕ) (eta V : ℝ) (hN : 0 < N)
   rw [mul_div_cancel₀ _ hNr]
   exact Real.sin_arcsin hlo.le hhi.le
 
-/-- Information is bounded at every physical phase, including zero-slope
-extrema, for strictly subunit visibility. -/
 theorem information_le_maximum (N : ℕ) (eta V phi : ℝ) (hN : 0 < N)
     (he : 0 < eta) (he1 : eta ≤ 1) (hv : 0 ≤ V) (hv1 : V < 1) :
     informationPerPhoton N eta V phi ≤ maximumInformation N eta V := by
@@ -214,7 +171,6 @@ theorem inefficient_positive_visibility_shifts_bias (eta V : ℝ)
   unfold optimalSine biasSine
   exact div_neg_of_neg_of_pos (neg_neg_of_pos hBpos) (by positivity)
 
-/-- A useful parametrization of regular physical phases. -/
 def phaseOfSine (N : ℕ) (s : ℝ) : ℝ := Real.arcsin s / N
 
 theorem phase_of_sine (N : ℕ) (s : ℝ) (hN : 0 < N) (hs : s ∈ Set.Icc (-1 : ℝ) 1) :
@@ -224,8 +180,6 @@ theorem phase_of_sine (N : ℕ) (s : ℝ) (hN : 0 < N) (hs : s ∈ Set.Icc (-1 :
   rw [mul_div_cancel₀ _ hNr]
   exact Real.sin_arcsin hs.1 hs.2
 
-/-- At V=1 the regular expression cancels a factor that vanishes at the dark
-endpoint. The cancellation is valid only for the stated open interval. -/
 theorem perfect_visibility_regular (N : ℕ) (eta s : ℝ) (hN : 0 < N)
     (he : 0 < eta) (he1 : eta ≤ 1) (hs : s ∈ Set.Ioo (-1 : ℝ) 1) :
     informationPerPhoton N eta 1 (phaseOfSine N s) =
@@ -251,8 +205,6 @@ theorem perfect_visibility_regular (N : ℕ) (eta s : ℝ) (hN : 0 < N)
   field_simp
   <;> ring
 
-/-- This is a nonempty one-sided approach by actual physical phases, not
-evaluation at an isolated totalized 0/0 expression. -/
 theorem dark_approach_nonempty : NeBot (𝓝[Set.Ioo (-1 : ℝ) 1] (-1)) :=
   left_nhdsWithin_Ioo_neBot (by norm_num)
 
@@ -317,8 +269,6 @@ theorem subunit_visibility_dark_limit (N : ℕ) (eta V : ℝ) (hN : 0 < N)
   have hcos : (Real.cos (N*phaseOfSine N s))^2 = 1-s^2 := by nlinarith
   rw [hcos]
 
-/-- Positive limiting information is not the totalized score value at the
-zero-probability dark point. -/
 theorem dark_limit_differs_from_value (N : ℕ) (eta : ℝ) (hN : 0 < N) (he : 0 < eta) :
     informationPerPhoton N eta 1 ((-Real.pi/2)/(N : ℝ)) < (N : ℝ)*eta := by
   rw [exact_dark_totalized_information N eta 1 hN]
@@ -337,8 +287,6 @@ theorem zero_visibility_control (N : ℕ) (eta phi : ℝ) :
     informationPerPhoton N eta 0 phi = 0 := by
   simp [informationPerPhoton, information, score, eventSlope]
 
-/-- An inhabited interior example where maximum slope is strictly suboptimal.
-These rational parameters are synthetic controls, not an experimental fit. -/
 theorem shifted_optimum_control :
     optimalSine (50/77) (4/5) = -1/3 ∧
     informationPerPhoton 4 (50/77) (4/5) (optimalPhase 4 (50/77) (4/5)) = 160/121 ∧
@@ -362,9 +310,6 @@ theorem shifted_optimum_control :
   · rw [hinfo, quadrature_information 4 (50/77) (4/5) (by norm_num) (by norm_num) (by norm_num)]
     norm_num
 
-#check information_global_maximum
-#check perfect_visibility_dark_limit
-#check subunit_visibility_dark_limit
 assert_pure_kernel square_certificate
 assert_pure_kernel optimal_sine_interior
 assert_pure_kernel optimal_phase_attains_sine

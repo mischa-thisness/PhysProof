@@ -3,14 +3,7 @@ import PhysProof.Physics.QFT.FreeField.FreeScalarEuclideanDecay
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 
-/-!
-# A compact real test with a genuine local free-scalar excitation
-
-A unit-ball bump multiplied by a cosine has a strictly positive real inverse
-Fourier coefficient at the chosen mass-shell point. This proves nonzero mass-shell
-restriction, not merely nonzero spacetime smearing. Its actual Segal group supplies
-a nonscalar bounded observable in a bounded open spacetime box.
--/
+/-! A compact real test with a genuine local free-scalar excitation — A unit-ball bump multiplied by a cosine has a strictly positive real inverse Fourier coefficient at the chosen. -/
 
 noncomputable section
 open MeasureTheory Set
@@ -19,17 +12,14 @@ open scoped Topology
 namespace PhysProof.FreeScalarCompactLocalMode
 open BoseFockSpace FreeScalarVacuumAlgebraNet
 
-/-- A fixed nonnegative smooth bump with unit outer radius. -/
 def bump : ContDiffBump (0 : PauliJordan.Position) :=
   ⟨1 / 2, 1, by norm_num, by norm_num⟩
 
-/-- The inverse-Fourier phase at the specified Euclidean frequency. -/
 def phase (q x : PauliJordan.Position) : ℝ := 2 * Real.pi * inner ℝ x q
 
 theorem phase_contDiff (q : PauliJordan.Position) {n : ℕ∞} : ContDiff ℝ n (phase q) := by
   exact contDiff_const.mul (contDiff_id.inner ℝ contDiff_const)
 
-/-- Cosine modulation keeps this test real and compactly supported. -/
 def test (q : PauliJordan.Position) : SchwartzSpace4 :=
   (bump.hasCompactSupport.mul_right (f' := fun x => Real.cos (phase q x))).toSchwartzMap
     (bump.contDiff.mul (Real.contDiff_cos.comp (phase_contDiff q)))
@@ -47,7 +37,6 @@ theorem test_compact (q : PauliJordan.Position) :
 @[simp] theorem test_zero (q : PauliJordan.Position) : test q 0 = 1 := by
   simp [test_apply, phase]
 
-/-- The actual bounded open region used by the local observable. -/
 def box : Set MinkowskiSpace := {x | ∀ i : Fin 4, |x i| < 1}
 
 theorem box_open : IsOpen box := by
@@ -73,7 +62,6 @@ theorem test_support (q : PauliJordan.Position) :
   intro i
   simpa only [Real.norm_eq_abs] using (PiLp.norm_apply_le x i).trans_lt hn
 
-/-- Positivity is earned by an integral of a nonnegative compact function nonzero at zero. -/
 theorem inverseFourier_test_re_pos (q : PauliJordan.Position) :
     0 < (FourierTransform.fourierInv (toComplexSchwartz (test q)) q).re := by
   let F : PauliJordan.Position → ℂ := fun x =>
@@ -106,7 +94,6 @@ theorem inverseFourier_test_re_pos (q : PauliJordan.Position) :
   rw [hf, hr]
   simpa only [hF] using hpos
 
-/-- The actual L² mass-shell mode cannot vanish: continuity upgrades ae equality. -/
 theorem massShell_test_ne_zero (m : ℝ) (hm : 0 < m) :
     massShellRestriction m hm (test (massShellEmbed m hm 0)) ≠ 0 := by
   let f := test (massShellEmbed m hm 0)
@@ -131,8 +118,6 @@ theorem massShell_test_ne_zero (m : ℝ) (hm : 0 < m) :
 set_option allowUnsafeReducibility true in
 attribute [local reducible] BoseFockSpace ScalarFockSpace
 
-/-- A centered nonscalar bounded observable lives in the actual bounded box algebra.
-Its positive variance is earned from a nonzero vacuum-to-one-particle coefficient. -/
 theorem local_observable_control (m : ℝ) (hm : 0 < m) :
     ∃ A : regionAlgebra m hm box,
       vacuumState m hm (embed m hm box A) = 0 ∧
@@ -171,8 +156,6 @@ theorem local_observable_control (m : ℝ) (hm : 0 < m) :
     rw [hd, ContinuousLinearMap.smul_apply, ContinuousLinearMap.id_apply]
     exact (inner_smul_right _ _ _).trans (by rw [h0, mul_zero])
 
-#check test
-#check local_observable_control
 example : massShellRestriction 1 (by norm_num) (test (massShellEmbed 1 (by norm_num) 0)) ≠ 0 :=
   massShell_test_ne_zero 1 (by norm_num)
 
@@ -186,8 +169,5 @@ assert_pure_kernel test_support
 assert_pure_kernel inverseFourier_test_re_pos
 assert_pure_kernel massShell_test_ne_zero
 assert_pure_kernel local_observable_control
-#print axioms inverseFourier_test_re_pos
-#print axioms massShell_test_ne_zero
-#print axioms local_observable_control
 
 end PhysProof.FreeScalarCompactLocalMode

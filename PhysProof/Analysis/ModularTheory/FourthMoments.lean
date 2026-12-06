@@ -5,17 +5,18 @@ lean/OAI/Analysis/ModularRecovery/FourthMoments.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.Mean
 import Mathlib.Algebra.Lie.OfAssociative
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Topology.ContinuousMap.Bounded.Basic
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 
+/-! Exact noncommutative fourth-moment pairings and overlap subtraction. -/
+
 set_option backward.isDefEq.respectTransparency false
 
 namespace PhysProof.ModularTheory
-
-/-! Exact noncommutative fourth-moment pairings and overlap subtraction. -/
 
 universe u uA uB uι
 

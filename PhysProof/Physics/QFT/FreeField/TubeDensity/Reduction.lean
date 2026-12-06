@@ -2,10 +2,7 @@ import PhysProof.Physics.QFT.FreeField.FreeScalarFiniteTubeCovarianceReduction
 import PhysProof.Physics.QFT.FreeField.SegalSmearingStrongContinuity
 import PhysProof.Physics.QFT.FreeField.FreeScalarLocalityDecay
 
-/-! Reduction of the open premise of the free-scalar tube refutation (`TubeVacuumApproximation` in
-`FreeScalarFiniteTubeCovarianceReduction`) to its exact one-particle core: real-linear density of the
-tube's one-particle vectors. `TubeDensity.Density` proves that density, and `TubeDensity.Refutation`
-concludes that `HKTheory.hasMassGap` fails on the free massive net at every `Δ`. -/
+/-! Reduction of the open premise of the free-scalar tube refutation (`TubeVacuumApproximation` in `FreeScalarFiniteTubeCovarianceReduction`) to its exact one-particle core. -/
 
 noncomputable section
 open Set Filter
@@ -22,30 +19,17 @@ open FreeScalarMassiveJointSupport FreeScalarTubeBoundaryGluing
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-! ## The one-particle core -/
-
-/-- Mass-shell restrictions of real Schwartz tests supported in a Minkowski region:
-the project's own `localizedOneParticle`, in the net's coordinates. -/
 def shellVectors (O : Set MinkowskiSpace) : Set (OneParticleSpace m hm) :=
   FreeScalarLocalAlgebras.localizedOneParticle m hm (WithLp.ofLp ⁻¹' O)
 
-/-- **The exact one-particle core of the open premise.** Every mass-shell restriction of a
-real test supported in the fixed remote box is a one-particle-norm limit of mass-shell
-restrictions of real tests supported in the thin tube, at every tube index. No complex
-coefficients occur: the closure is taken of the real-test vectors themselves, which already
-form a real subspace (`shellSubmodule` below). -/
 def OneParticleTubeDensity : Prop :=
   ∀ n : ℕ, shellVectors m hm separatedBox ⊆ closure (shellVectors m hm (tubeSequence n))
 
-/-- Introduction rule for `shellVectors`. The anonymous constructor is the definition of the set,
-not a conditional form that repackages a hypothesis. -/
 theorem mem_shellVectors {O : Set MinkowskiSpace} {f : SchwartzSpace4}
     (hf : Function.support f ⊆ WithLp.ofLp ⁻¹' O) :
     massShellRestriction m hm f ∈ shellVectors m hm O :=
   ⟨f, hf, rfl⟩
 
-/-- The real-test vectors of a region are already a real subspace, so "real-linear span" and
-"set of real-test vectors" are the same thing in `OneParticleTubeDensity`. -/
 def shellSubmodule (O : Set MinkowskiSpace) : Submodule ℝ (OneParticleSpace m hm) where
   carrier := shellVectors m hm O
   add_mem' := by
@@ -75,12 +59,8 @@ def shellSubmodule (O : Set MinkowskiSpace) : Submodule ℝ (OneParticleSpace m 
 @[simp] theorem coe_shellSubmodule (O : Set MinkowskiSpace) :
     (shellSubmodule m hm O : Set (OneParticleSpace m hm)) = shellVectors m hm O := rfl
 
-/-! ## Weyl operators and the elementary reduction -/
-
-/-- The actual Segal unitary at one-particle vector `v` and real time `t`. -/
 def weyl (v : OneParticleSpace m hm) (t : ℝ) : Op m hm := ((segalUnitaryGroup v).U t).toClm
 
-/-- A Segal unitary with a scalar removed. -/
 def centeredWeyl (v : OneParticleSpace m hm) (t : ℝ) (c : ℂ) : Op m hm :=
   weyl m hm v t - c • 1
 
@@ -112,9 +92,6 @@ theorem centeredWeyl_mem {O : Set MinkowskiSpace} {v : OneParticleSpace m hm}
   · exact Subalgebra.smul_mem (regionAlgebra m hm O).toSubalgebra
       (Subalgebra.one_mem _) c
 
-/-- **The continuity step.** Tube-density of a single one-particle vector gives the fixed-norm
-tube approximation of the centered Segal unitary at that vector, with the explicit constant
-`1 + ‖c‖`. The only analytic input is the existing `continuous_smearing`. -/
 theorem tubeVacuumApproximation_of_mem_closure {w : OneParticleSpace m hm} (t : ℝ) (c : ℂ)
     (hw : ∀ n, w ∈ closure (shellVectors m hm (tubeSequence n))) :
     TubeVacuumApproximation m hm (centeredWeyl m hm w t c) (1 + ‖c‖) := by
@@ -135,20 +112,9 @@ theorem tubeVacuumApproximation_of_mem_closure {w : OneParticleSpace m hm} (t : 
   rw [he]
   exact hclose
 
-#print axioms tubeVacuumApproximation_of_mem_closure
-
-/-! ## The explicit witness
-
-`local_observable_control` and `separated_box_nonzero_control` hide their witness behind
-existentials. The proof there shows what it is: `U - c`, with `U` an actual Segal unitary of the
-cosine-modulated bump test and `c` its vacuum expectation, translated by a point `x` of the open
-neighborhood. It is not a polynomial in the field. We rebuild it so the shape is available. -/
-
 set_option allowUnsafeReducibility true in
 attribute [local reducible] BoseFockSpace ScalarFockSpace
 
-/-- Conjugation by the public Poincare representation sends a centered Segal unitary at a test
-restriction to the centered Segal unitary at the transformed test restriction. -/
 theorem conjugation_centeredWeyl (g : PoincareCover) (f : SchwartzSpace4) (t : ℝ) (c : ℂ) :
     conjugation m hm g (centeredWeyl m hm (massShellRestriction m hm f) t c) =
       centeredWeyl m hm (massShellRestriction m hm (poincareActTestFn g f)) t c := by
@@ -162,7 +128,6 @@ theorem conjugation_centeredWeyl (g : PoincareCover) (f : SchwartzSpace4) (t : �
     exact h
   simp only [centeredWeyl, map_sub, map_smul, map_one, hU]
 
-/-- The transported test of the witness lands in the remote box. -/
 theorem translated_test_mem {x : MinkowskiSpace} (hx : x ∈ separatedNeighborhood)
     (q : PauliJordan.Position) :
     massShellRestriction m hm (poincareActTestFn (translationElement x) (test q)) ∈
@@ -177,9 +142,6 @@ theorem translated_test_mem {x : MinkowskiSpace} (hx : x ∈ separatedNeighborho
   rw [poincareRegion_preimage]
   exact Set.preimage_mono (shifted_box_subset hx)
 
-/-- **The actual witness, explicitly.** The pair of the refutation is (adjoint of) a centered
-Segal unitary at the bump test on the unit box, and the same centered Segal unitary at the test
-translated by `x`, on the remote box. Its covariance is nonzero. -/
 theorem explicit_witness :
     ∃ (t : ℝ) (c : ℂ) (x : MinkowskiSpace),
       x ∈ separatedNeighborhood ∧ ‖c‖ ≤ 1 ∧
@@ -244,13 +206,6 @@ theorem explicit_witness :
     rw [vacuumCovariance_eq_public, hD, hi] at hz
     exact hz
 
-#print axioms explicit_witness
-
-/-! ## The reduction -/
-
-/-- The weakest form this proof uses: only the translates of the one witness test, with the
-translation still ranging over the neighborhood because the proof of nonzero covariance selects
-it nonconstructively. -/
 def WitnessTubeDensity : Prop :=
   ∀ x ∈ separatedNeighborhood, ∀ n : ℕ,
     massShellRestriction m hm
@@ -261,8 +216,6 @@ theorem witnessTubeDensity_of_density (hd : OneParticleTubeDensity m hm) :
     WitnessTubeDensity m hm :=
   fun _ hx n => hd n (translated_test_mem m hm hx _)
 
-/-- The witness density gives the fixed-norm tube approximation for the actual witness, with the
-explicit constant `2`. -/
 theorem tubeApproximation_of_witnessDensity (hd : WitnessTubeDensity m hm) :
     ∃ (A : regionAlgebra m hm box) (D : regionAlgebra m hm separatedBox),
       vacuumCovariance m hm A D ≠ 0 ∧ TubeVacuumApproximation m hm D 2 := by
@@ -274,14 +227,12 @@ theorem tubeApproximation_of_witnessDensity (hd : WitnessTubeDensity m hm) :
   obtain ⟨Dn, hn, herr⟩ := happ n ε hε
   exact ⟨Dn, hn.trans (by linarith), herr⟩
 
-/-- `hasMassGap` on the actual net unpacks to the bounded-region estimate. -/
 theorem bounded_estimate_of_hasMassGap {Δ : ℝ} (h : (theory m hm).hasMassGap Δ) :
     ∃ C : ℝ, 0 < C ∧ BoundedCovarianceEstimate m hm Δ C := by
   obtain ⟨_, C, hC, hb⟩ := h
   refine ⟨C, hC, fun O V _ _ A B hl d hd hs => ?_⟩
   exact hb O V A B hl d hd hs
 
-/-- The witness form already refutes `hasMassGap` on the actual net at every rate. -/
 theorem not_hasMassGap_of_witnessTubeDensity (hd : WitnessTubeDensity m hm) (Δ : ℝ) :
     ¬ (theory m hm).hasMassGap Δ := by
   intro hgap
@@ -290,23 +241,10 @@ theorem not_hasMassGap_of_witnessTubeDensity (hd : WitnessTubeDensity m hm) (Δ 
   exact no_bounded_estimate_of_tube_approximation m hm A D hne 2 (by norm_num) happ
     Δ C hgap.1 hC.le hb
 
-/-- **The final reduction.** The one-particle density statement alone refutes `hasMassGap` on the
-actual free scalar net at every rate. -/
 theorem not_hasMassGap_of_oneParticleTubeDensity (hd : OneParticleTubeDensity m hm) :
     ∀ Δ : ℝ, ¬ (theory m hm).hasMassGap Δ :=
   not_hasMassGap_of_witnessTubeDensity m hm (witnessTubeDensity_of_density m hm hd)
 
-#print axioms tubeApproximation_of_witnessDensity
-#print axioms not_hasMassGap_of_witnessTubeDensity
-#print axioms not_hasMassGap_of_oneParticleTubeDensity
-
-/-! ## Real-Hilbert duality: density is symplectic uniqueness
-
-This is the Hahn-Banach step of the proof path, on the actual one-particle space. -/
-
-/-- A closed real subspace of a complex Hilbert space is separated from an outside vector by a
-vector that is symplectically orthogonal to it. The separator lives in the full complex Hilbert
-space and has no regularity. -/
 theorem exists_symplectic_separator {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (K : Submodule ℝ H) (hK : IsClosed (K : Set H)) {f : H} (hf : f ∉ K) :
     ∃ v : H, (∀ k ∈ K, (inner ℂ v k).im = 0) ∧ (inner ℂ v f).im ≠ 0 := by
@@ -341,15 +279,11 @@ theorem exists_symplectic_separator {H : Type*} [NormedAddCommGroup H] [InnerPro
     simp [hf_decomp]
     exact hw0
 
-/-- **The dual form of the core.** Every one-particle vector symplectically orthogonal to the
-tube's real-test vectors is symplectically orthogonal to the remote box's. Here `v` is an
-arbitrary L² class on the mass shell. -/
 def SymplecticTubeUniqueness : Prop :=
   ∀ n : ℕ, ∀ v : OneParticleSpace m hm,
     (∀ h ∈ shellVectors m hm (tubeSequence n), (inner ℂ v h).im = 0) →
     ∀ f ∈ shellVectors m hm separatedBox, (inner ℂ v f).im = 0
 
-/-- **Density and symplectic uniqueness are the same statement.** -/
 theorem oneParticleTubeDensity_iff_symplecticTubeUniqueness :
     OneParticleTubeDensity m hm ↔ SymplecticTubeUniqueness m hm := by
   constructor
@@ -367,14 +301,6 @@ theorem oneParticleTubeDensity_iff_symplecticTubeUniqueness :
     obtain ⟨v, hv, hvf⟩ := exists_symplectic_separator K hKc (f := f) hnot
     exact hvf (hu n v (fun h hh => hv h (subset_closure hh)) f hf)
 
-/-! ## Causal controls
-
-Real density is sensitive to causal geometry, unlike complex density. A vector in the closure of
-`shellVectors O` is symplectically orthogonal to every test spacelike to `O`, so density cannot
-hold for a target with nonzero symplectic pairing against `O'`. The remote box passes this test:
-the necessary condition is a kernel theorem. -/
-
-/-- Spacelike regions have symplectically orthogonal closed real subspaces. -/
 theorem symplectic_zero_of_spacelike {O V : Set MinkowskiSpace} (hVO : V ⊆ causalComplement O)
     {v w : OneParticleSpace m hm} (hv : v ∈ shellVectors m hm V)
     (hw : w ∈ closure (shellVectors m hm O)) : (inner ℂ v w).im = 0 := by
@@ -391,17 +317,12 @@ theorem symplectic_zero_of_spacelike {O V : Set MinkowskiSpace} (hVO : V ⊆ cau
   have hyO : WithLp.ofLp y ∈ O := hg hy
   exact hVO hxV _ hyO
 
-/-- Real density fails as soon as one test spacelike to `O` pairs nontrivially with the target. -/
 theorem not_mem_closure_of_symplectic_ne {O W : Set MinkowskiSpace}
     (hW : W ⊆ causalComplement O) {g f : OneParticleSpace m hm}
     (hg : g ∈ shellVectors m hm W) (hne : (inner ℂ g f).im ≠ 0) :
     f ∉ closure (shellVectors m hm O) := fun hf =>
   hne (symplectic_zero_of_spacelike m hm hW hg hf)
 
-/-- **The necessary condition for `OneParticleTubeDensity` holds, unconditionally.** Every test
-spacelike to the tube is symplectically orthogonal to every test in the remote box. So the causal
-obstruction above does not apply, and the geometry of `separatedBox_subset_causalCompletion_tube`
-is exactly what the density statement needs on this side. -/
 theorem density_necessary_condition (n : ℕ) {g f : OneParticleSpace m hm}
     (hg : g ∈ shellVectors m hm (causalComplement (tubeSequence n)))
     (hf : f ∈ shellVectors m hm separatedBox) : (inner ℂ g f).im = 0 := by
@@ -411,33 +332,13 @@ theorem density_necessary_condition (n : ℕ) {g f : OneParticleSpace m hm}
   exact symplectic_zero_of_spacelike m hm
     (causalComplement_tube_subset_causalComplement_separatedBox hn) hg (subset_closure hf)
 
-#print axioms exists_symplectic_separator
-#print axioms oneParticleTubeDensity_iff_symplecticTubeUniqueness
-#print axioms symplectic_zero_of_spacelike
-#print axioms not_mem_closure_of_symplectic_ne
-#print axioms density_necessary_condition
-
-/-- The dual form of the core refutes `hasMassGap` as well. -/
 theorem not_hasMassGap_of_symplecticTubeUniqueness (hu : SymplecticTubeUniqueness m hm) :
     ∀ Δ : ℝ, ¬ (theory m hm).hasMassGap Δ :=
   not_hasMassGap_of_oneParticleTubeDensity m hm
     ((oneParticleTubeDensity_iff_symplecticTubeUniqueness m hm).mpr hu)
 
-#print axioms not_hasMassGap_of_symplecticTubeUniqueness
-
-/-! ## Geometry re-exposed: the box lies strictly inside the tube's diamond -/
-
 example {T : ℝ} (hT : 8 ≤ T) {a : MinkowskiSpace} (ha : a ∈ separatedBox) :
     |a 0| + ‖spatialPart (a - tubeCenter T)‖ < T - 1 := diamond_margin hT ha
-#print axioms diamond_margin
-#print axioms separatedBox_in_diamond
-
-/-! ## Sideways consistency with the proved decay
-
-The proved time-collar bound could refute density if the common time collar of the unit box and
-the tube grew with the tube index. It does not: the collar radius is at least `55/4` for every
-tube and fails at `17` for every tube, so the proved bound is a fixed number along the sequence and
-the nonzero limit that density produces is compatible with it. -/
 
 theorem tube_collar {T : ℝ} (hT : 8 ≤ T) {t : ℝ} (ht : |t| < 55 / 4) :
     poincareActOnRegion (timeElement t) (tube T) ⊆ causalComplement box := by
@@ -496,7 +397,6 @@ theorem tube_collar_stops_at_17 {T : ℝ} (hT : 8 ≤ T) :
   have he : -(T + 16) ^ 2 + (T + 16) ^ 2 + (0 : ℝ) ^ 2 + (0 : ℝ) ^ 2 = 0 := by ring
   linarith
 
-/-- Every pair on (unit box, tube) has the fixed unconditional bound, uniform in the index. -/
 theorem uniform_collar_bound (n : ℕ) (A : regionAlgebra m hm box)
     (B : regionAlgebra m hm (tubeSequence n)) :
     ‖vacuumCovariance m hm A B‖ ≤
@@ -506,21 +406,5 @@ theorem uniform_collar_bound (n : ℕ) (A : regionAlgebra m hm box)
     linarith
   exact FreeScalarLocalityDecay.vacuum_covariance_le_norms m hm box (tubeSequence n)
     (by norm_num) (fun t ht => tube_collar hn ht) A B
-
-#print axioms tube_collar
-#print axioms tube_collar_stops_at_17
-#print axioms uniform_collar_bound
-
-#check @OneParticleTubeDensity
-#check @WitnessTubeDensity
-#check @SymplecticTubeUniqueness
-#check @explicit_witness
-#check @tubeVacuumApproximation_of_mem_closure
-#check @tubeApproximation_of_witnessDensity
-#check @not_hasMassGap_of_oneParticleTubeDensity
-#check @not_hasMassGap_of_witnessTubeDensity
-#check @not_hasMassGap_of_symplecticTubeUniqueness
-#check @oneParticleTubeDensity_iff_symplecticTubeUniqueness
-#check @density_necessary_condition
 
 end PhysProof.TubeDensityReduction

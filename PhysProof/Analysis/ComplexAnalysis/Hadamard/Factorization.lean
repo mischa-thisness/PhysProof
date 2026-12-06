@@ -5,11 +5,14 @@ lean/patches/PrimeNumberTheoremAnd-lean4341.patch, new file SiegelZeros/Factoriz
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 Retained upstream notices are in NOTICE.md; see LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Meromorphic.NormalForm
 import Mathlib.Tactic
 import PhysProof.Analysis.ComplexAnalysis.Hadamard.DivisorLimits
+
+/-! Hadamard Factorization: Factorization — Formalizes `hadamardDenom`, `differentiable_divisorCanonicalProduct_univ`, `divisor_hadamardQuotient_eq_zero`. -/
 
 namespace PhysProof.ComplexAnalysis.HadamardSupport
 

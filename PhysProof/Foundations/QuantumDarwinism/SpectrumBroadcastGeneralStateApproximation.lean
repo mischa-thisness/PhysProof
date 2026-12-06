@@ -1,16 +1,7 @@
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastIsometricApproximation
 
-/-!
-# General-state SBS approximation in a specified common pointer basis
+/-! The full input density matrix, including its off-diagonal pointer blocks, is embedded by the same three local isometries used for all conditional labels. -/
 
-The full input density matrix, including its off-diagonal pointer blocks, is
-embedded by the same three local isometries used for all conditional labels.
-The direct coherence cost is its actual distance to pointer dephasing. A separate
-entropy corollary uses the proved dephasing gap, with natural logarithms and half
-trace norm. The common pointer is specified, not discovered. The SBS reference
-lives in enlarged fragment spaces; no original-dimensional conclusion is asserted.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder Kronecker
 
@@ -26,12 +17,10 @@ open SpectrumBroadcastDiagonalCriterion (totalCorrelation FixedPointerSBS3)
 variable {ι d e : Type*} [Fintype ι] [DecidableEq ι]
   [Fintype d] [DecidableEq d] [Fintype e] [DecidableEq e]
 
-/-- The entire density matrix is embedded; off-diagonal pointer blocks are retained. -/
 def pointerEmbedding (V : Matrix e d ℂ) (hV : Vᴴ * V = 1)
     (ρ : MState (ι × d)) : MState (ι × e) :=
   embedState ((1 : Matrix ι ι ℂ) ⊗ₖ V) (tensor_isometry 1 V (by simp) hV) ρ
 
-/-- Covariance of every matrix block, including off-diagonal ones. -/
 theorem pointerEmbedding_block (V : Matrix e d ℂ) (hV : Vᴴ * V = 1)
     (ρ : MState (ι × d)) (s t : ι) (x y : e) :
     (pointerEmbedding V hV ρ).m (s,x) (t,y) =
@@ -41,7 +30,6 @@ theorem pointerEmbedding_block (V : Matrix e d ℂ) (hV : Vᴴ * V = 1)
     Matrix.submatrix_apply]
   simp [apply_ite]
 
-/-- Actual unnormalized positive conditional blocks transform by rectangular conjugation. -/
 theorem principalBlock_embedding (V : Matrix e d ℂ) (hV : Vᴴ * V = 1)
     (ρ : MState (ι × d)) (i : ι) :
     principalBlock (pointerEmbedding V hV ρ) i = (principalBlock ρ i).conj V := by
@@ -49,7 +37,6 @@ theorem principalBlock_embedding (V : Matrix e d ℂ) (hV : Vᴴ * V = 1)
   ext x y
   exact pointerEmbedding_block V hV ρ i i x y
 
-/-- Environment isometries preserve the actual Born prior in the specified pointer basis. -/
 theorem pointerPrior_embedding (V : Matrix e d ℂ) (hV : Vᴴ * V = 1)
     (ρ : MState (ι × d)) : pointerPrior (pointerEmbedding V hV ρ) = pointerPrior ρ := by
   ext i
@@ -58,8 +45,6 @@ theorem pointerPrior_embedding (V : Matrix e d ℂ) (hV : Vᴴ * V = 1)
   rw [trace_eq_re_trace,trace_eq_re_trace,conj_apply_mat,Matrix.trace_mul_cycle,hV,
     Matrix.one_mul]
 
-/-- Every normalized conditional transports exactly. The zero-Born branch uses
-its actual environment marginal, whose covariance has also been proved. -/
 theorem pointerConditional_embedding (V : Matrix e d ℂ) (hV : Vᴴ * V = 1)
     (ρ : MState (ι × d)) (i : ι) :
     pointerConditional (pointerEmbedding V hV ρ) i =
@@ -75,7 +60,6 @@ theorem pointerConditional_embedding (V : Matrix e d ℂ) (hV : Vᴴ * V = 1)
     rw [Matrix.mul_smul,Matrix.smul_mul]
   · exact embedState_tensor_traceLeft 1 V (by simp) hV ρ
 
-/-- The actual dephasing channel commutes with an environment-only rectangular isometry. -/
 theorem pointerDephase_embedding (V : Matrix e d ℂ) (hV : Vᴴ * V = 1)
     (ρ : MState (ι × d)) :
     pointerDephase (pointerEmbedding V hV ρ) = pointerEmbedding V hV (pointerDephase ρ) := by
@@ -91,13 +75,11 @@ theorem pointerDephase_embedding (V : Matrix e d ℂ) (hV : Vᴴ * V = 1)
       (embedState_cq V hV _ _).symm
     _ = _ := congrArg (pointerEmbedding V hV) (pointerDephase_eq_cq ρ).symm
 
-/-- Entropy of coherence is invariant under the actual environment embedding. -/
 theorem dephasingGap_embedding (V : Matrix e d ℂ) (hV : Vᴴ * V = 1)
     (ρ : MState (ι × d)) : dephasingGap (pointerEmbedding V hV ρ) = dephasingGap ρ := by
   rw [dephasingGap,pointerDephase_embedding]
   simp only [pointerEmbedding,embedState_entropy,dephasingGap]
 
-/-- The direct half-trace-distance coherence cost is invariant as well. -/
 theorem dephasingDistance_embedding (V : Matrix e d ℂ) (hV : Vᴴ * V = 1)
     (ρ : MState (ι × d)) :
     TrDistance (pointerEmbedding V hV ρ) (pointerDephase (pointerEmbedding V hV ρ)) =
@@ -105,8 +87,6 @@ theorem dephasingDistance_embedding (V : Matrix e d ℂ) (hV : Vᴴ * V = 1)
   rw [pointerDephase_embedding]
   exact traceDistance_embedState _ _ _ _
 
-/-- Recover a supplied cq conditional only at active labels. At a zero weight the
-canonical conditional is the actual marginal, and need not be the supplied state. -/
 theorem pointerConditional_cq_active (p : ProbDistribution ι) (τ : ι → MState d)
     (i : ι) (hi : p i ≠ 0) : pointerConditional (cqState p τ) i = τ i := by
   unfold pointerConditional
@@ -116,7 +96,6 @@ theorem pointerConditional_cq_active (p : ProbDistribution ι) (τ : ι → MSta
   rw [principalBlock_cq,smul_smul,inv_mul_cancel₀ (Prob.zero_lt_coe hi).ne',one_smul]
   rfl
 
-#check pointerEmbedding
 assert_pure_kernel pointerEmbedding
 assert_pure_kernel pointerEmbedding_block
 assert_pure_kernel principalBlock_embedding
@@ -126,9 +105,6 @@ assert_pure_kernel pointerDephase_embedding
 assert_pure_kernel dephasingGap_embedding
 assert_pure_kernel dephasingDistance_embedding
 assert_pure_kernel pointerConditional_cq_active
-#print axioms pointerConditional_embedding
-#print axioms dephasingGap_embedding
-
 
 variable {a b c X Y Z : Type*} [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
   [Fintype c] [DecidableEq c] [Fintype X] [DecidableEq X]
@@ -142,8 +118,6 @@ omit [Fintype ι] [Fintype a] [Fintype b] [Fintype c] in
 local instance cqThreeSpaceDecidableEq :
     DecidableEq (ι × ((ι × (a × ι)) × (ι × (b × ι)) × (ι × (c × ι)))) := inferInstance
 
-/-- The readout settings select one local dilation per whole ensemble. This map
-then acts on any full joint density matrix, without first dephasing it. -/
 def decodedJointEmbedding (p : ProbDistribution ι) (τ : ι → MState (a × b × c))
     (ΛA : POVM X a) (ΛB : POVM Y b) (ΛC : POVM Z c) (ρ : MState (ι × (a × b × c))) :=
   pointerEmbedding (threeDilation
@@ -168,8 +142,6 @@ theorem decodedJointEmbedding_cq (p : ProbDistribution ι) (τ : ι → MState (
       cqState p (decodedEnsemble p τ ΛA ΛB ΛC) :=
   threeEmbedding_cq _ _ _ _ _
 
-/-- Sharper direct coherence-cost theorem for the original arbitrary density matrix.
-The first error is actual half trace distance, before any entropy bound is applied. -/
 theorem arbitrary_isometricSBS_distance (ρ : MState (ι × (a × b × c)))
     (ΛA : POVM X a) (ΛB : POVM Y b) (ΛC : POVM Z c) :
     let p := pointerPrior ρ
@@ -194,8 +166,6 @@ theorem arbitrary_isometricSBS_distance (ρ : MState (ι × (a × b × c)))
   rw [decodedJointEmbedding_distance,hd] at ht
   exact ht.trans (by linarith [h.2])
 
-/-- Entropy corollary: the coherence root is earned from support-sensitive Umegaki.
-Natural logarithms and half trace norm are used; the coefficients are nonsharp. -/
 theorem arbitrary_isometricSBS_approximation (ρ : MState (ι × (a × b × c)))
     (ΛA : POVM X a) (ΛB : POVM Y b) (ΛC : POVM Z c) :
     let p := pointerPrior ρ
@@ -208,9 +178,6 @@ theorem arbitrary_isometricSBS_approximation (ρ : MState (ι × (a × b × c)))
   obtain ⟨hs,ht⟩ := arbitrary_isometricSBS_distance ρ ΛA ΛB ΛC
   exact ⟨hs,ht.trans (add_le_add (add_le_add (traceDistance_dephase_le ρ) (le_refl _)) (le_refl _))⟩
 
-/-- Under actual local invariance in this same pointer basis, original-state full
-quantum conditional correlation pays for both coherence and dephased correlation.
-No exact local information-saturation premise is required. -/
 theorem locally_fixed_isometricSBS_approximation (ρ : MState (ι × (a × b × c)))
     (hf : LocalPointerFixed ρ) (ΛA : POVM X a) (ΛB : POVM Y b) (ΛC : POVM Z c) :
     let p := pointerPrior ρ
@@ -245,20 +212,14 @@ assert_pure_kernel decodedJointEmbedding_cq
 assert_pure_kernel arbitrary_isometricSBS_distance
 assert_pure_kernel arbitrary_isometricSBS_approximation
 assert_pure_kernel locally_fixed_isometricSBS_approximation
-#print axioms arbitrary_isometricSBS_distance
-#print axioms arbitrary_isometricSBS_approximation
-#print axioms locally_fixed_isometricSBS_approximation
-
 
 open FiniteQuantumHolevoSaturation
 open SpectrumBroadcastDiagonalCriterion (fairWeights)
 
-/-- Positive cq weights identify all supplied conditionals with the canonical extractor. -/
 theorem pointerConditional_cq_positive (p : ProbDistribution ι) (τ : ι → MState d)
     (hp : ∀ i, p i ≠ 0) : pointerConditional (cqState p τ) = τ :=
   funext (fun i => pointerConditional_cq_active p τ i (hp i))
 
-/-- Weighted full correlation is unchanged by canonical extraction, even at zero weights. -/
 theorem canonical_correlation_cq (p : ProbDistribution ι) (τ : ι → MState (a × b × c)) :
     quantumConditionalCorrelation (pointerPrior (cqState p τ))
       (pointerConditional (cqState p τ)) = quantumConditionalCorrelation p τ := by
@@ -290,8 +251,6 @@ theorem coherent_measurement_deficit :
   simp only [measurementDeficit,coherentRecords,MState.traceRight_prod_eq,
     MState.traceLeft_prod_eq,hm,sub_self,zero_add]
 
-/-- The newly added coherence error is necessary for this actual coherent input:
-its local measurements are perfect and its dephased conditional correlation is zero. -/
 theorem coherent_full_state_control :
     quantumConditionalCorrelation coherentPrior coherentRecords = 0 ∧
     measurementDeficit coherentPrior coherentRecords
@@ -333,8 +292,6 @@ theorem coherent_full_state_control :
   · rw [hd,← coherent_gap]; exact coherent_control.2.2.2.1
   · rw [← coherent_gap]; exact coherent_control.2.1
 
-/-- The same coherent input satisfies the actual local-invariance premise; its
-original-state quantum conditional correlation, unlike its dephased one, is positive. -/
 theorem coherent_original_correlation_control :
     LocalPointerFixed coherentDensity ∧
     conditionalTotalCorrelation coherentDensity = Real.binEntropy (9/25) ∧
@@ -347,8 +304,6 @@ theorem coherent_original_correlation_control :
       coordinatePOVM coordinatePOVM coordinatePOVM).1⟩
 
 open SpectrumBroadcastIndependenceBoundary in
-/-- Perfect readout and zero pointer coherence still leave a positive actual
-approximation error for the correlated parity state. -/
 theorem parity_full_state_control :
     dephasingGap (cqState fairWeights conditionalState) = 0 ∧
     measurementDeficit fairWeights conditionalState recordPOVM recordPOVM recordPOVM = 0 ∧
@@ -359,8 +314,6 @@ theorem parity_full_state_control :
   rw [decodedJointEmbedding_cq]
   exact ⟨(dephasingGap_zero_iff _).mpr (pointerDephase_cq _ _).symm,parity_isometric_control⟩
 
-/-- The third independent error source is actual finite readout loss. Original
-full-support records are retained, while the enlarged-state approximation converges. -/
 theorem noisy_full_state_control (t : Prob) (ht : 0 < (t : ℝ)) (ht1 : (t : ℝ) < 1) :
     dephasingGap (cqState fairWeights (noisyTriple t)) = 0 ∧
     quantumConditionalCorrelation fairWeights (noisyTriple t) = 0 ∧
@@ -386,7 +339,6 @@ theorem noisy_full_state_distance_tendsto :
       (nhds 0) (nhds 0) := by
   simpa only [decodedJointEmbedding_cq] using noisyTriple_distance_tendsto
 
-/-- Actual mixed orthogonal records give equality of full embedded state and SBS reference. -/
 theorem mixed_full_state_control :
     (∀ i, (blockRecord i).m*(blockRecord i).m ≠ (blockRecord i).m) ∧
     ∃ Λ : POVM (Fin 3) (Fin 3 × Fin 2),
@@ -405,12 +357,7 @@ assert_pure_kernel parity_full_state_control
 assert_pure_kernel noisy_full_state_control
 assert_pure_kernel noisy_full_state_distance_tendsto
 assert_pure_kernel mixed_full_state_control
-#print axioms coherent_full_state_control
-#print axioms noisy_full_state_distance_tendsto
 
-
-/-- The canonical extractor deliberately replaces an invisible supplied block
-by the actual environment marginal, here the active product state. -/
 theorem inactive_canonical_conditionals :
     pointerConditional (cqState (ProbDistribution.constant (0 : Fin 2)) inactiveQuantumBlocks) =
       fun _ => inactiveQuantumBlocks 0 := by
@@ -426,7 +373,6 @@ theorem inactive_canonical_conditionals :
   · exact pointerConditional_cq_active _ _ _ (by simp [ProbDistribution.constant])
   · simpa [pointerConditional,pointerPrior_cq,ProbDistribution.constant_eq] using hm
 
-/-- A zero-prior supplied entangled state is not the canonical fallback state. -/
 theorem inactive_canonical_distinct :
     pointerConditional (cqState (ProbDistribution.constant (0 : Fin 2)) inactiveQuantumBlocks) 1 ≠
       inactiveQuantumBlocks 1 := by
@@ -438,7 +384,6 @@ theorem inactive_canonical_distinct :
   rw [← he,hzero] at hpos
   exact (lt_irrefl 0) hpos
 
-/-- The actual zero-Born fallback commutes with every earned environment isometry. -/
 theorem inactive_fallback_embedding (V : Matrix e (Fin 2 × Fin 2 × Fin 2) ℂ)
     (hV : Vᴴ * V = 1) :
     pointerConditional (pointerEmbedding V hV
@@ -446,8 +391,6 @@ theorem inactive_fallback_embedding (V : Matrix e (Fin 2 × Fin 2 × Fin 2) ℂ)
       embedState V hV (inactiveQuantumBlocks 0) := by
   rw [pointerConditional_embedding,inactive_canonical_conditionals]
 
-/-- The invisible entangled/overlapping label imposes no restriction on the actual state;
-canonical extraction and the full-state isometric construction still give exact SBS. -/
 theorem inactive_full_state_control :
     let ρ := cqState (ProbDistribution.constant (0 : Fin 2)) inactiveQuantumBlocks
     let p := pointerPrior ρ
@@ -477,12 +420,6 @@ assert_pure_kernel inactive_canonical_distinct
 assert_pure_kernel inactive_fallback_embedding
 assert_pure_kernel inactive_full_state_control
 assert_pure_kernel FiniteQuantumPOVMOrthogonalization.original_dimension_boundary
-#print axioms inactive_full_state_control
-#print axioms inactive_fallback_embedding
-
-#check arbitrary_isometricSBS_distance
-#check arbitrary_isometricSBS_approximation
-#check locally_fixed_isometricSBS_approximation
 
 end PhysProof.QuantumDarwinism.SpectrumBroadcastGeneralStateApproximation
 end

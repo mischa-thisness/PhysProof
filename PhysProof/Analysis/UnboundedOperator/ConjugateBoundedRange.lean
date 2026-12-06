@@ -1,14 +1,8 @@
 import PhysProof.Analysis.UnboundedOperator.UnitaryConjugation
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Transporting bounded maps into unbounded operator domains
+/-! Transporting bounded maps into unbounded operator domains — A bounded map whose values belong to an unbounded operator's domain keeps this property after unitary conjugation. -/
 
-A bounded map whose values belong to an unbounded operator's domain keeps
-this property after unitary conjugation. The domain and action proofs are
-performed for an abstract unitary map, avoiding expansion of a concrete
-Fourier extension while checking these transport identities.
--/
 noncomputable section
 namespace PhysProof.UnboundedOperator
 variable {H K : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -37,8 +31,6 @@ theorem conjugateBoundedMap_action (e : H ≃ₗᵢ[ℂ] K) (T : UnboundedOperat
   rw [he, conjugate_apply_mk, hact, map_sub, map_smul, e.symm_apply_apply]
   rfl
 
-#check conjugateBoundedMap_mem_domain
-#check conjugateBoundedMap_action
 assert_pure_kernel conjugateBoundedMap_mem_domain
 assert_pure_kernel conjugateBoundedMap_action
 end PhysProof.UnboundedOperator

@@ -1,27 +1,3 @@
-/-
-Dedicated to the public domain under CC0 1.0 Universal (see LICENSE).
--/
-
-/- @dashboard
-id: formalization_manifest
-label: Live Lean Environment Exporter for formalization.yaml & Tag Dossiers
-phase: 0
-difficulty: easy
-blocks:
-blockedBy: phys_tag_attribute, headline_scope_command, probe_premises, live_axiom_inventory
-desc: Whole-environment Lean Meta exporter (#formalization_env_json) emitting kernel-verified counts of modules, declarations, live axioms, native_decide auxiliaries, sorry carriers, headline scopes, PP-XXXX tags, lit_refs, premise-witness checks, pretty-printed signatures, and direct constant dependency edges.
-relevance: Powers live generation of formalization.yaml (mathlib-initiative v0.4) and Gerby-style per-tag dossiers on physproof.thisness.us directly from the compiled Lean Environment with zero stale sidecar stores.
-ref: PhysProof/Util/PhysTagAttribute.lean, PhysProof/Util/HeadlineScope.lean, PhysProof/Util/ProbePremises.lean, PhysProof/Axioms/LiveAxiomInventory.lean
-integrity: 100
-findings: 0
-contagion: 0
----
-# Formalization Manifest Exporter
-
-Exports live compiled Lean environment metadata as structured JSON for
-`formalization.yaml` (schema v0.4) and Gerby-style per-tag dossiers.
--/
-
 import Lean.Elab.Command
 import Lean.Data.Json
 import Lean.Meta.Basic
@@ -31,7 +7,11 @@ import PhysProof.Util.HeadlineScope
 import PhysProof.Util.ProbePremises
 import PhysProof.Util.SorryCarriers
 import PhysProof.Util.AssertNativeCount
+import PhysProof.Util.ProjectScope
 import PhysProof.Axioms.LiveAxiomInventory
+import PhysProof.Validation.PermanentSorryRegistry
+
+/-! Whole-environment Lean Meta exporter (#formalization_env_json) emitting kernel-verified counts of modules, declarations, live axioms, native_decide auxiliaries, sorry carriers. -/
 
 set_option linter.style.longLine false
 
@@ -39,13 +19,9 @@ open Lean Meta Elab Command
 
 namespace PhysProof.Manifest
 
-/-- Whether a constant belongs to a `PhysProof` module (excluding Mathlib/core/vendored). -/
 def isPhysProofModuleConst (env : Environment) (n : Name) : Bool :=
-  match env.getModuleIdxFor? n with
-  | some idx => (`PhysProof).isPrefixOf env.header.moduleNames[idx.toNat]!
-  | none => ((privateToUserName? n).getD n).getRoot == `PhysProof
+  PhysProof.ProjectScope.isPhysProofModuleDecl env n
 
-/-- Whether a constant is a user-authored reportable declaration (not compiler boilerplate). -/
 def isReportableDecl (env : Environment) (n : Name) : Bool :=
   let u := (privateToUserName? n).getD n
   isPhysProofModuleConst env n
@@ -53,13 +29,38 @@ def isReportableDecl (env : Environment) (n : Name) : Bool :=
     && !u.components.any (· == `_native)
     && !(env.getProjectionFnInfo? n).isSome
     && !(match u.components.reverse with
-      | leaf :: _ =>
-        [`rec, `recOn, `casesOn, `brecOn, `below, `ibelow, `binductionOn,
-         `noConfusion, `noConfusionType, `ctorIdx, `toCtorIdx, `mk, `inj, `injEq,
-         `sizeOf_spec, `eq_def, `congr_simp, `ofNat].contains leaf
+      | leaf :: _ => PhysProof.ProjectScope.generatedLeafNames.contains leaf
       | [] => false)
 
-/-- Classify a `ConstantInfo` into a short kind tag. -/
+private def exprNatLit? (e : Expr) : Option Nat :=
+  let e := e.consumeMData
+  match e with
+  | .lit (.natVal n) => some n
+  | _ =>
+    if e.isAppOfArity ``OfNat.ofNat 3 then
+      match (e.getAppArgs[1]!).consumeMData with
+      | .lit (.natVal n) => some n
+      | _ => none
+    else
+      none
+
+private def eqTheoremRhsNat (env : Environment) (decl : Name) : Nat :=
+  match env.find? decl with
+  | some ci =>
+    let ty := ci.type.consumeMData
+    if ty.isAppOfArity ``Eq 3 then
+      (exprNatLit? ty.appArg!).getD 0
+    else
+      0
+  | none => 0
+
+run_elab do
+  let eqTy ← Lean.Elab.Term.elabType (← `((258 : Nat) = 258))
+  Lean.Elab.Term.synthesizeSyntheticMVarsNoPostponing
+  let eqTy ← instantiateMVars eqTy
+  unless eqTy.isAppOfArity ``Eq 3 && exprNatLit? eqTy.appArg! == some 258 do
+    throwError "FormalizationManifest self-test: Eq RHS nat extraction failed"
+
 def constKind : ConstantInfo → String
   | .thmInfo _ => "theorem"
   | .defnInfo _ => "def"
@@ -70,7 +71,6 @@ def constKind : ConstantInfo → String
   | .recInfo _ => "recursor"
   | .quotInfo _ => "quot"
 
-/-- Direct project-side reportable constants referenced by `decl` in its type or body. -/
 def directProjectDeps (env : Environment) (decl : Name) : Array String := Id.run do
   let some ci := env.find? decl | return #[]
   let mut used := ci.type.getUsedConstants
@@ -88,8 +88,6 @@ def directProjectDeps (env : Environment) (decl : Name) : Array String := Id.run
         out := out.push ds
   return out.qsort (· < ·)
 
-/-- Build a reverse-dependency map restricted to the set of `targetDecls` in a single pass over
-the project constants in `env`. -/
 def reverseDepsFor (env : Environment) (targets : Array Name) : Std.HashMap Name (Array String) :=
   Id.run do
     let targetSet : Std.HashSet Name := targets.foldl (fun s n => s.insert n) {}
@@ -109,7 +107,6 @@ def reverseDepsFor (env : Environment) (targets : Array Name) : Std.HashMap Name
             rev := rev.insert d (cur.push ns)
     return rev
 
-/-- Pretty-print the type of `decl` with concise notation, falling back to `toString`. -/
 def ppDeclSignature (decl : Name) : MetaM String := do
   let some ci := (← getEnv).find? decl | return ""
   try
@@ -119,16 +116,13 @@ def ppDeclSignature (decl : Name) : MetaM String := do
   catch _ =>
     return toString ci.type
 
-/-- Collect full live environment JSON for `formalization.yaml` and tag dossiers. -/
 def buildEnvManifestJson : TermElabM Json := do
   let env ← getEnv
-  -- 1. Module counts
   let modNames := env.header.moduleNames
   let physMods := modNames.filter (fun m => (`PhysProof).isPrefixOf m)
   let vendoredMods := modNames.filter (fun m =>
-    (`ClassicalInfo).isPrefixOf m || (`QuantumInfo).isPrefixOf m)
+    PhysProof.ProjectScope.vendoredModuleRoots.contains m.getRoot)
 
-  -- 2. Single scan of project constants for counts, sorrys, and native_decide auxiliaries
   let mut totalProjectDecls : Nat := 0
   let mut directSorryTheorems : Array Json := #[]
   let mut directSorryDefs : Array Json := #[]
@@ -154,7 +148,6 @@ def buildEnvManifestJson : TermElabM Json := do
         | .defnInfo _ => directSorryDefs := directSorryDefs.push entry
         | _ => pure ()
 
-  -- 3. Live axioms (via LiveAxiomInventory) & transitive sorry-def carriers
   let liveAxs := PhysProof.Axioms.collectEnvPhysProofAxioms env
   let liveAxJson := liveAxs.map fun (full, short) =>
     Json.mkObj [
@@ -162,9 +155,9 @@ def buildEnvManifestJson : TermElabM Json := do
       ("shortName", toJson short),
       ("module", toJson (PhysProof.Tag.declModuleName env full))
     ]
+  let vendoredAxs := PhysProof.Axioms.collectEnvVendoredAxioms env
   let (defsScanned, sorryDefNames) := PhysProof.SorryCarriers.sorryDefCarriers env
 
-  -- 4. Headline scopes + premise probes
   let hsEntries := PhysProof.HeadlineScope.allEntries env
   let mut hsMap : Std.HashMap Name Json := {}
   let mut hsJsonArr : Array Json := #[]
@@ -190,7 +183,6 @@ def buildEnvManifestJson : TermElabM Json := do
     hsMap := hsMap.insert e.declName baseObj
     hsJsonArr := hsJsonArr.push baseObj
 
-  -- 5. Tags, litRefs, tiers, and direct/reverse declaration dependency edges
   let tags := PhysProof.Tag.allTags env
   let litRefs := PhysProof.Tag.allLitRefs env
   let tiers := PhysProof.Tag.allTierEntries env
@@ -234,6 +226,10 @@ def buildEnvManifestJson : TermElabM Json := do
   let witnesses := PhysProof.ProbePremises.allWitnesses env
   let kpCount := (tiers.filter (·.tier == .kernelPure)).size
   let frCount := (tiers.filter (·.tier == .frontier)).size
+  let permSorryMods := PhysProof.Validation.permanentSorryModules.toArray.map toString
+  let omnibusPredictions := eqTheoremRhsNat env `PhysProof.validationRegistry_length
+  let omnibusRefutations := eqTheoremRhsNat env `PhysProof.refutationRegistry_length
+  let omnibusBands := eqTheoremRhsNat env `PhysProof.bandRegistry_length
 
   return Json.mkObj [
     ("leanVersion", toJson Lean.versionString),
@@ -251,10 +247,18 @@ def buildEnvManifestJson : TermElabM Json := do
       ("directSorryDefs", Json.arr directSorryDefs),
       ("transitiveSorryDefCarriers", toJson (sorryDefNames.map toString))
     ]),
+    ("permanentSorryModules", toJson permSorryMods),
+    ("omnibus", Json.mkObj [
+      ("predictions", toJson omnibusPredictions),
+      ("refutations", toJson omnibusRefutations),
+      ("bands", toJson omnibusBands)
+    ]),
     ("axioms", Json.mkObj [
       ("liveProjectAxiomsCount", toJson liveAxs.size),
+      ("vendoredAxiomsCount", toJson vendoredAxs.size),
       ("nativeDecideAuxCount", toJson nativeAxioms.size),
       ("liveProjectAxioms", Json.arr liveAxJson),
+      ("vendoredAxioms", toJson vendoredAxs),
       ("nativeDecideAux", Json.arr nativeAxioms)
     ]),
     ("tiers", Json.mkObj [
@@ -270,10 +274,6 @@ def buildEnvManifestJson : TermElabM Json := do
 
 end PhysProof.Manifest
 
-/-- `#formalization_env_json` prints a comprehensive JSON snapshot of the live compiled
-`PhysProof` environment (modules, declarations, axioms, sorrys, headline scopes, PP-XXXX tag
-dossiers with pretty-printed signatures and direct dependency edges, lit_refs, and 0F5X premise
-witness checks). Run after `import PhysProof`. -/
 elab "#formalization_env_json" : command => do
   let j ← liftTermElabM <|
     withTheReader Core.Context (fun c => { c with maxHeartbeats := 0 }) <|

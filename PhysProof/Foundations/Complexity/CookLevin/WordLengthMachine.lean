@@ -1,16 +1,8 @@
 import PhysProof.Foundations.Complexity.CookLevin.PolynomialMachine
 import PhysProof.Foundations.Complexity.PolyTimeClosure
 
-/-!
-# Measuring words before computing certificate bounds
+/-! Measuring words before computing certificate bounds — Two actual machines count every input bit, including false bits. -/
 
-Two actual machines count every input bit, including false bits. A generic
-three-label machine preserves its source and unrelated tapes, using empty
-scratch space. A standalone two-label machine consumes its source and halts
-cleanly with the unary length. Composing the latter with the fixed-polynomial
-calculator computes p(|input|) in polynomial time. No certificate normalization
-or equivalence of NP definitions is asserted here.
--/
 namespace PhysProof.CookLevin.Machines.WordLengthMachine
 open Turing StateTransition
 open Complexity.Binary (Trace)
@@ -26,7 +18,6 @@ private theorem transducedLength (bits : List Bool) :
 section Preserving
 variable {K : Type} [DecidableEq K]
 
-/-- Scan, emit one true for either input bit, then restore the source. -/
 def preservingProgram (source scratch destination : K) :
     Fin 3 → TM2.Stmt (fun _ : K => Bool) (Fin 3)
       (MachineTransducerCopy.State Unit Unit)
@@ -35,8 +26,6 @@ def preservingProgram (source scratch destination : K) :
       (fun _ _ => [true]) 0 () false
   | _ => MachineTransfer.loopAt scratch source id false 2 none
 
-/-- Exact linear runtime and the complete frame condition: only destination
-changes; the source is restored and scratch remains empty. -/
 theorem preservingTrace (source scratch destination : K)
     (hs : source ≠ scratch) (hd : source ≠ destination) (ht : scratch ≠ destination)
     (base : K → List Bool) (empty : base scratch = []) :
@@ -51,8 +40,6 @@ theorem preservingTrace (source scratch destination : K)
     base empty () () none
   simpa only [transducedLength, List.reverse_replicate] using h
 
-/-- If the destination holds a delimiter and a suffix, the result is the
-encoded length followed by that same suffix. -/
 theorem preservingUnary (source scratch destination : K)
     (hs : source ≠ scratch) (hd : source ≠ destination) (ht : scratch ≠ destination)
     (base : K → List Bool) (empty : base scratch = [])
@@ -66,7 +53,6 @@ theorem preservingUnary (source scratch destination : K)
     preservingTrace source scratch destination hs hd ht base empty
 end Preserving
 
-/-- An independent clean-output machine, usable by generic TM2 composition. -/
 def machine : FinTM2 where
   K := Bool
   k₀ := false
@@ -83,7 +69,6 @@ def machine : FinTM2 where
           (.push true (fun _ => true) (.load (fun _ => none) (.goto fun _ => true)))
           (.load (fun _ => none) .halt))
 
--- Expose bundled configuration types to Lean 4.36 tactic matching.
 attribute [local implicit_reducible] machine FinTM2.Cfg
 
 def scanCfg (input output : List Bool) : machine.Cfg :=
@@ -139,8 +124,6 @@ noncomputable def computableInPolyTime :
       simpa only [List.map_id] using (lengthTrace bits).iterate_eq
     · simp
 
-/-- An actual polynomial-time computation of the bound, still separate from
-the certificate comparison/padding and verifier composition. -/
 noncomputable def polynomialBound (p : Polynomial ℕ) :
     TM2ComputableInPolyTime id natBits (fun bits : List Bool => p.eval bits.length) :=
   Complexity.tm2PolyTimeComp computableInPolyTime (PolynomialMachine.computableInPolyTime p)
@@ -149,8 +132,6 @@ example : Trace machine.step 5 (initList machine [false, true, false])
     (haltList machine [true, true, true, false]) := lengthTrace [false, true, false]
 example : Trace machine.step 2 (initList machine []) (haltList machine [false]) := lengthTrace []
 
-/- A false bit is data here, not a delimiter. The nonempty suffix and unrelated
-tape make this a nontrivial inhabitant of the preservation conclusion. -/
 private def exampleTapes : Fin 4 → List Bool
   | 0 => [false, true, false]
   | 1 => []
@@ -171,9 +152,6 @@ example :
     (Function.update exampleTapes 2 [true, true, true, false, true, false]) 3 =
       [false, false] := by decide
 
-
-#check preservingUnary
-#check polynomialBound
 assert_pure_kernel preservingTrace
 assert_pure_kernel computableInPolyTime
 assert_pure_kernel polynomialBound

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: PhysProof
+message: "If you use or reference PhysProof, please cite it using the metadata below."
+type: software
+authors:
+  - name: Mischa
+repository-code: "https://github.com/mischa-thisness/PhysProof"
+url: "https://physproof.thisness.us/"
+license: CC0-1.0
+keywords:
+  - lean4
+  - mathlib
+  - formal-verification
+  - mathematical-physics
+  - quantum-information
+  - quantum-field-theory
+  - operator-theory
+abstract: >-
+  Standalone Lean 4 + Mathlib formalization of mathematical physics, quantum
+  information, operator theory, and computational metatheory, paired with
+  compile-time axiom inventories, graded headline-scope ledgers, permanent
+  PP-XXXX tags, and 0F5X-style premise-witness checks.

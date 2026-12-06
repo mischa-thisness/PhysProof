@@ -1,22 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarTubeApproximationError
 
-/-!
-# Stability of norm-budget best finite-tube error
-
-The best-error infimum is 1-Lipschitz in the target's vacuum image. The proof
-compares the same feasible operator against both targets and uses the order
-properties of an infimum; it assumes neither a minimizing operator nor
-compactness, clustering, or existence of an approximating sequence.
-
-Scaling feasible operators also shows that increasing a nonnegative norm
-budget by `δ` reduces best error by at most `δ`. Combining the two estimates
-gives a joint bound for changes in both target and budget.
-
-A lower error floor therefore survives target perturbations smaller than that
-floor. These are conditional transfer rules for a supplied floor, not proofs of
-a new clustering estimate. Budget antitonicity compares budgets at a fixed tube
-index and makes no claim that the tube regions grow with their index.
--/
+/-! Stability of norm-budget best finite-tube error — The best-error infimum is 1-Lipschitz in the target's vacuum image. -/
 
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
@@ -29,8 +13,6 @@ open FreeScalarFiniteTubeGeometry FreeScalarTubeApproximationError
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- Reusing one trial operator changes its forward-vacuum error by at most the
-distance between the target vacuum images. No locality is needed for this step. -/
 theorem trial_error_le (B D E : Op m hm) :
     ‖(B - D) (vacuum (OneParticleSpace m hm))‖ ≤
       ‖(B - E) (vacuum (OneParticleSpace m hm))‖ +
@@ -42,8 +24,6 @@ theorem trial_error_le (B D E : Op m hm) :
       (E (vacuum (OneParticleSpace m hm)))
       (D (vacuum (OneParticleSpace m hm)))
 
-/-- One side of best-error stability, obtained by comparing every feasible
-trial at the same nonnegative budget. No optimizer is selected. -/
 theorem bestError_sub_le (D E : Op m hm) (K : ℝ) (hK : 0 ≤ K) (n : ℕ) :
     bestError m hm D K n - ‖(D - E) (vacuum (OneParticleSpace m hm))‖ ≤
       bestError m hm E K n := by
@@ -55,8 +35,6 @@ theorem bestError_sub_le (D E : Op m hm) (K : ℝ) (hK : 0 ≤ K) (n : ℕ) :
   have hcompare := trial_error_le m hm B D E
   linarith
 
-/-- Best error is 1-Lipschitz in the target's vacuum image, uniformly in the
-tube index and in every nonnegative budget. -/
 theorem abs_bestError_sub_le (D E : Op m hm) (K : ℝ) (hK : 0 ≤ K) (n : ℕ) :
     |bestError m hm D K n - bestError m hm E K n| ≤
       ‖(D - E) (vacuum (OneParticleSpace m hm))‖ := by
@@ -68,8 +46,6 @@ theorem abs_bestError_sub_le (D E : Op m hm) (K : ℝ) (hK : 0 ≤ K) (n : ℕ) 
   rw [hsym] at hED
   exact abs_le.mpr ⟨by linarith, by linarith⟩
 
-/-- Targets with the same vacuum image have the same best error. This does not
-assert equality of the target operators on other vectors. -/
 theorem bestError_eq_of_vacuum_image_eq (D E : Op m hm)
     (hDE : D (vacuum (OneParticleSpace m hm)) = E (vacuum (OneParticleSpace m hm)))
     (K : ℝ) (hK : 0 ≤ K) (n : ℕ) :
@@ -78,8 +54,6 @@ theorem bestError_eq_of_vacuum_image_eq (D E : Op m hm)
   simp only [sub_apply, hDE, sub_self, norm_zero] at h
   exact sub_eq_zero.mp (abs_eq_zero.mp (le_antisymm h (abs_nonneg _)))
 
-/-- Since the vacuum has norm one, an operator-norm perturbation also bounds
-the change in best error. The vacuum-image bound above can be sharper. -/
 theorem abs_bestError_sub_le_opNorm (D E : Op m hm)
     (K : ℝ) (hK : 0 ≤ K) (n : ℕ) :
     |bestError m hm D K n - bestError m hm E K n| ≤ ‖D - E‖ := by
@@ -88,8 +62,6 @@ theorem abs_bestError_sub_le_opNorm (D E : Op m hm)
   have hΩ : ‖Ω‖ = 1 := vacuum_norm _
   simpa only [hΩ, mul_one] using! (D - E).le_opNorm Ω
 
-/-- Conditional floor transfer: an explicit vacuum-image perturbation budget
-`δ` reduces a supplied best-error lower bound by at most `δ`. -/
 theorem bestError_lower_bound_of_target_perturbation
     (D E : Op m hm) (K : ℝ) (hK : 0 ≤ K) (n : ℕ) (a δ : ℝ)
     (hfloor : a ≤ bestError m hm D K n)
@@ -98,8 +70,6 @@ theorem bestError_lower_bound_of_target_perturbation
   have h := bestError_sub_le m hm D E K hK n
   linarith
 
-/-- A supplied floor remains explicitly positive when the target perturbation
-budget is strictly smaller than that floor. -/
 theorem bestError_positive_floor_of_target_perturbation
     (D E : Op m hm) (K : ℝ) (hK : 0 ≤ K) (n : ℕ) (a δ : ℝ)
     (hfloor : a ≤ bestError m hm D K n)
@@ -109,9 +79,6 @@ theorem bestError_positive_floor_of_target_perturbation
   ⟨sub_pos.mpr hsmall,
     bestError_lower_bound_of_target_perturbation m hm D E K hK n a δ hfloor hperturb⟩
 
-/-- The same perturbation budget transfers a uniform eventual positive floor
-along any nonnegative norm-budget schedule. The original floor is a premise;
-no physical decay estimate is inferred from this transfer. -/
 theorem eventually_bestError_positive_floor_of_target_perturbation
     (D E : Op m hm) (K : ℕ → ℝ) (hK : ∀ n, 0 ≤ K n) (a δ : ℝ)
     (hfloor : ∀ᶠ n in atTop, a ≤ bestError m hm D (K n) n)
@@ -122,8 +89,6 @@ theorem eventually_bestError_positive_floor_of_target_perturbation
   filter_upwards [hfloor] with n hn
   exact bestError_lower_bound_of_target_perturbation m hm D E (K n) (hK n) n a δ hn hperturb
 
-/-- Enlarging a nonnegative norm budget can only decrease the best error at
-the same tube index: every old feasible operator remains feasible. -/
 theorem bestError_antitone_budget (D : Op m hm) (K₁ K₂ : ℝ)
     (hK₁ : 0 ≤ K₁) (hK : K₁ ≤ K₂) (n : ℕ) :
     bestError m hm D K₂ n ≤ bestError m hm D K₁ n := by
@@ -131,9 +96,6 @@ theorem bestError_antitone_budget (D : Op m hm) (K₁ K₂ : ℝ)
   rintro e ⟨B, hB, rfl⟩
   exact csInf_le (errorSet_bddBelow m hm D K₂ n) ⟨B, hB.trans hK, rfl⟩
 
-/-- At fixed tube index, enlarging the norm budget by `L - K` can improve
-best error by at most that amount. Scaling each feasible trial supplies the
-comparison; no minimizing trial or approximate minimizer is assumed. -/
 theorem bestError_budget_difference (D : Op m hm) (K L : ℝ)
     (hK : 0 ≤ K) (hKL : K ≤ L) (n : ℕ) :
     0 ≤ bestError m hm D K n - bestError m hm D L n ∧
@@ -180,8 +142,6 @@ theorem bestError_budget_difference (D : Op m hm) (K L : ℝ)
     linarith
   linarith
 
-/-- Best error is 1-Lipschitz in its nonnegative norm budget, at each fixed
-tube index and target. -/
 theorem abs_bestError_sub_le_budget (D : Op m hm) (K L : ℝ)
     (hK : 0 ≤ K) (hL : 0 ≤ L) (n : ℕ) :
     |bestError m hm D K n - bestError m hm D L n| ≤ |K - L| := by
@@ -193,8 +153,6 @@ theorem abs_bestError_sub_le_budget (D : Op m hm) (K L : ℝ)
     rw [abs_of_nonpos (by linarith), abs_of_nonneg (sub_nonneg.mpr hLK)]
     linarith
 
-/-- Simultaneous changes in target and nonnegative budget add at most their
-vacuum-image distance and budget distance to the best-error change. -/
 theorem abs_bestError_sub_le_target_budget (D E : Op m hm) (K L : ℝ)
     (hK : 0 ≤ K) (hL : 0 ≤ L) (n : ℕ) :
     |bestError m hm D K n - bestError m hm E L n| ≤
@@ -209,8 +167,6 @@ theorem abs_bestError_sub_le_target_budget (D E : Op m hm) (K L : ℝ)
   rw [hsum] at htriangle
   exact htriangle.trans (add_le_add ht hb)
 
-/-- The stability constant one is attained by the identity and zero targets
-at zero budget, on the actual normalized free-field vacuum. -/
 theorem zero_budget_stability_sharp (n : ℕ) :
     |bestError m hm (1 : Op m hm) 0 n - bestError m hm 0 0 n| = 1 ∧
       ‖((1 : Op m hm) - 0) (vacuum (OneParticleSpace m hm))‖ = 1 := by
@@ -228,8 +184,6 @@ example (n : ℕ) :
     |bestError m hm (1 : Op m hm) 0 n - bestError m hm 0 0 n| = 1 :=
   (zero_budget_stability_sharp m hm n).1
 
--- The budget coefficient one is attained by the identity target from budget
--- zero to budget one. The identity belongs to every actual local algebra.
 example (n : ℕ) :
     bestError m hm (1 : Op m hm) 0 n - bestError m hm (1 : Op m hm) 1 n = 1 := by
   have hzero : bestError m hm (1 : Op m hm) 1 n = 0 := by
@@ -256,13 +210,6 @@ example (E : Op m hm) (n : ℕ)
   norm_num at h ⊢
   exact h
 
-#check abs_bestError_sub_le
-#check bestError_eq_of_vacuum_image_eq
-#check eventually_bestError_positive_floor_of_target_perturbation
-#check bestError_antitone_budget
-#check bestError_budget_difference
-#check abs_bestError_sub_le_target_budget
-
 assert_pure_kernel trial_error_le
 assert_pure_kernel bestError_sub_le
 assert_pure_kernel abs_bestError_sub_le
@@ -276,19 +223,5 @@ assert_pure_kernel bestError_budget_difference
 assert_pure_kernel abs_bestError_sub_le_budget
 assert_pure_kernel abs_bestError_sub_le_target_budget
 assert_pure_kernel zero_budget_stability_sharp
-
-#print axioms trial_error_le
-#print axioms bestError_sub_le
-#print axioms abs_bestError_sub_le
-#print axioms bestError_eq_of_vacuum_image_eq
-#print axioms abs_bestError_sub_le_opNorm
-#print axioms bestError_lower_bound_of_target_perturbation
-#print axioms bestError_positive_floor_of_target_perturbation
-#print axioms eventually_bestError_positive_floor_of_target_perturbation
-#print axioms bestError_antitone_budget
-#print axioms bestError_budget_difference
-#print axioms abs_bestError_sub_le_budget
-#print axioms abs_bestError_sub_le_target_budget
-#print axioms zero_budget_stability_sharp
 
 end PhysProof.FreeScalarTubeErrorStability

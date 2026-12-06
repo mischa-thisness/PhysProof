@@ -1,21 +1,7 @@
 import PhysProof.Physics.QFT.HKClustering.FredenhagenCore
 import PhysProof.Physics.QFT.FreeField.FreeScalarComplexTimeCorrelation
 
-/-!
-# Fredenhagen's 1985 cluster theorem, abstract form
-
-Commun. Math. Phys. 97, 461-463. No regions and no net: a Hilbert space, a self-adjoint generator
-with spectrum in `{0} ∪ [m, ∞)`, a unique normalized zero eigenvector `Ω`, bounded `A`, `B`, and
-commutation of the time translate of `A` with `B` on `|t| ≤ τ`. Conclusion:
-`|⟪Ω,ABΩ⟫ - ⟪Ω,AΩ⟫⟪Ω,BΩ⟫| ≤ e^{-mτ} (‖A*Ω‖ ‖BΩ‖ ‖AΩ‖ ‖B*Ω‖)^{1/2}`.
-
-The generator is represented by the repo's `BorelPVM`, its proved spectral-theorem grade:
-`U t = E.expOp t = ∫ e^{itλ} dE`, a strongly continuous unitary group by `expOp_strong_continuity`.
-`SpectralMeasureB T hsa` attaches such a PVM to any self-adjoint `T` (corollary below).
-
-The only inputs specific to the free net in `FreeScalarComplexTimeCorrelation` were the gap and the
-rank-one zero projection. Both are hypotheses here.
--/
+/-! Fredenhagen' cluster theorem, abstract form — Commun. Math. Phys. 97, 461-463. -/
 
 noncomputable section
 open MeasureTheory Set Filter
@@ -26,20 +12,15 @@ open RealAxisGluing FreeScalarComplexTimeCorrelation
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The measurability witness for the complement of `{0} ∪ [m, ∞)`. -/
 theorem measurableSet_offSpectrum (m : ℝ) : MeasurableSet ({0} ∪ Ici m : Set ℝ)ᶜ :=
   ((measurableSet_singleton 0).union measurableSet_Ici).compl
 
-/-- Fredenhagen's spectral hypotheses on a PVM `E` and a vector `Ω`: positive `m`, no spectrum off
-`{0} ∪ [m, ∞)`, unit `Ω`, and zero-energy projection exactly the projection onto the line of `Ω`
-(this last clause is the nondegeneracy). -/
 structure GappedVacuum (E : BorelPVM H) (m : ℝ) (Ω : H) : Prop where
   mass_pos : 0 < m
   support : E.proj ({0} ∪ Ici m)ᶜ (measurableSet_offSpectrum m) = OrthogonalProjection.zero
   unit : ‖Ω‖ = 1
   zero_eq : (E.proj {0} (measurableSet_singleton 0)).toClm = InnerProductSpace.rankOne ℂ Ω Ω
 
-/-- Remove the component along `Ω`. -/
 def centered (Ω v : H) : H := v - inner ℂ Ω v • Ω
 
 namespace GappedVacuum
@@ -82,7 +63,6 @@ theorem spectral_centered_eq (h : GappedVacuum E m Ω) (v : H) :
   rw [h.proj_zero_apply]
   rfl
 
-/-- A centered vector lies in the band above the gap. -/
 theorem above_centered (h : GappedVacuum E m Ω) (v : H) :
     (E.proj (Ici m) measurableSet_Ici).toClm (centered Ω v) = centered Ω v := by
   rw [← h.spectral_centered_eq]
@@ -95,7 +75,6 @@ theorem norm_centered_le (h : GappedVacuum E m Ω) (v : H) : ‖centered Ω v‖
   rw [← he]
   exact (E.proj _ _).norm_apply_le v
 
-/-- The vacuum is invariant under the group. -/
 theorem expOp_vacuum (h : GappedVacuum E m Ω) (t : ℝ) : E.expOp t Ω = Ω := by
   let s : Set ℝ := {0}
   have hs : MeasurableSet s := measurableSet_singleton 0
@@ -121,13 +100,11 @@ theorem expOp_vacuum (h : GappedVacuum E m Ω) (t : ℝ) : E.expOp t Ω = Ω := 
   rw [show (E.proj s hs).toClm Ω = Ω from h.proj_zero_vacuum] at ha
   exact ha
 
-/-- The group preserves the coefficient against the vacuum. -/
 theorem inner_vacuum_expOp (h : GappedVacuum E m Ω) (t : ℝ) (x : H) :
     inner ℂ Ω (E.expOp t x) = inner ℂ Ω x := by
   have := BorelPVM.expOp_inner_preserving E t Ω x
   rwa [h.expOp_vacuum] at this
 
-/-- The connected coefficient, as a centered matrix element of the group. -/
 theorem centered_coefficient (h : GappedVacuum E m Ω) (t : ℝ) (u v : H) :
     inner ℂ (centered Ω u) (E.expOp t (centered Ω v)) =
       inner ℂ u (E.expOp t v) - inner ℂ u Ω * inner ℂ Ω v := by
@@ -144,7 +121,6 @@ theorem centered_coefficient (h : GappedVacuum E m Ω) (t : ℝ) (u v : H) :
 
 end GappedVacuum
 
-/-- The positive-energy spectral continuation of a matrix element. -/
 def cont (E : BorelPVM H) (Δ : ℝ) (u v : H) (z : ℂ) : ℂ :=
   BorelPVM.offDiagIntegralB E (symbol Δ z) u v
 
@@ -173,7 +149,6 @@ theorem analyticOnNhd_cont (E : BorelPVM H) {Δ : ℝ} (hΔ : 0 ≤ Δ) (u v : H
     fun _ hz => (differentiableAt_cont E hΔ u v hz).differentiableWithinAt).analyticOnNhd
       (isOpen_lt continuous_const Complex.continuous_im)
 
-/-- On a vector above the gap the real boundary is the group matrix element. -/
 theorem cont_real (E : BorelPVM H) {Δ : ℝ} (hΔ : 0 ≤ Δ) (u : H) {v : H}
     (hv : (E.proj (Ici Δ) measurableSet_Ici).toClm v = v) (t : ℝ) :
     cont E Δ u v (t : ℂ) = inner ℂ u (E.expOp t v) := by
@@ -182,8 +157,6 @@ theorem cont_real (E : BorelPVM H) {Δ : ℝ} (hΔ : 0 ≤ Δ) (u : H) {v : H}
     (fun x => (BorelPVM.expFun_norm t x).le) measurableSet_Ici
     (symbol_measurable Δ (t : ℂ)) hb u v hv
 
-/-- **Vector form.** Four vectors whose connected coefficients match on `|t| < τ`. No operators
-appear; this is the abstract content of the analytic-continuation argument. -/
 theorem vector_form {E : BorelPVM H} {m : ℝ} {Ω : H} (h : GappedVacuum E m Ω)
     {τ : ℝ} (hτ : 0 < τ) (a b c d : H)
     (hmatch : ∀ t : ℝ, |t| < τ →
@@ -249,15 +222,12 @@ theorem vector_form {E : BorelPVM H} {m : ℝ} {Ω : H} (h : GappedVacuum E m Ω
     exact this
   rwa [hzero] at hcore
 
-/-- The connected coefficient of two bounded operators, in the order Fredenhagen writes it. -/
 def covariance (Ω : H) (A B : H →L[ℂ] H) : ℂ :=
   inner ℂ Ω (A (B Ω)) - inner ℂ Ω (A Ω) * inner ℂ Ω (B Ω)
 
-/-- Commutation of the time translate of `A` with `B` on the open interval `|t| < τ`. -/
 def CommutesOnCollar (E : BorelPVM H) (τ : ℝ) (A B : H →L[ℂ] H) : Prop :=
   ∀ t : ℝ, |t| < τ → Commute ((E.expOp t).comp (A.comp (E.expOp (-t)))) B
 
-/-- Commutation on the interval gives equality of the two vacuum boundary values. -/
 theorem boundary_match {E : BorelPVM H} {m : ℝ} {Ω : H} (h : GappedVacuum E m Ω)
     {τ : ℝ} {A B : H →L[ℂ] H} (hc : CommutesOnCollar E τ A B) (t : ℝ) (ht : |t| < τ) :
     inner ℂ Ω (A (E.expOp t (B Ω))) = inner ℂ Ω (B (E.expOp (-t) (A Ω))) := by
@@ -267,8 +237,6 @@ theorem boundary_match {E : BorelPVM H} {m : ℝ} {Ω : H} (h : GappedVacuum E m
   rw [h.inner_vacuum_expOp, h.expOp_vacuum] at he
   exact he
 
-/-- **Sharper form.** Exact `e^{-mτ}`, with the vectors centered, and with commutation only on the
-open interval. -/
 theorem fredenhagen_centered {E : BorelPVM H} {m : ℝ} {Ω : H} (h : GappedVacuum E m Ω)
     {τ : ℝ} (hτ : 0 < τ) {A B : H →L[ℂ] H} (hc : CommutesOnCollar E τ A B) :
     ‖covariance Ω A B‖ ≤ Real.exp (-m * τ) * Real.sqrt
@@ -285,7 +253,6 @@ theorem fredenhagen_centered {E : BorelPVM H} {m : ℝ} {Ω : H} (h : GappedVacu
   simp only [ContinuousLinearMap.adjoint_inner_left] at hv
   exact hv
 
-/-- **Fredenhagen 1985, abstract form, on the open interval.** -/
 theorem fredenhagen_open {E : BorelPVM H} {m : ℝ} {Ω : H} (h : GappedVacuum E m Ω)
     {τ : ℝ} (hτ : 0 < τ) {A B : H →L[ℂ] H} (hc : CommutesOnCollar E τ A B) :
     ‖covariance Ω A B‖ ≤ Real.exp (-m * τ) *
@@ -304,9 +271,6 @@ theorem fredenhagen_open {E : BorelPVM H} {m : ℝ} {Ω : H} (h : GappedVacuum E
           (mul_nonneg (norm_nonneg _) (norm_nonneg _))
     _ = _ := by ring
 
-/-- **Fredenhagen's theorem as he states it**, hypotheses unbundled: spectrum in `{0} ∪ [m, ∞)`,
-`m > 0`, `Ω` a unit vector with `E{0}` the projection onto its line, `A` and `B` bounded, and
-`[e^{itH} A e^{-itH}, B] = 0` for `|t| ≤ τ`, `τ > 0`. -/
 theorem fredenhagen_1985 (E : BorelPVM H) {m τ : ℝ} (hm : 0 < m) (hτ : 0 < τ)
     (hsupp : E.proj ({0} ∪ Ici m)ᶜ (measurableSet_offSpectrum m) = OrthogonalProjection.zero)
     (Ω : H) (hΩ : ‖Ω‖ = 1)
@@ -320,8 +284,6 @@ theorem fredenhagen_1985 (E : BorelPVM H) {m τ : ℝ} (hm : 0 < m) (hτ : 0 < �
   rw [← Real.sqrt_eq_rpow]
   exact fredenhagen_open ⟨hm, hsupp, hΩ, hzero⟩ hτ (fun t ht => hcomm t ht.le)
 
-/-- The same for a self-adjoint operator `T`, with `E` the Borel spectral measure of `T`. The
-generator is then `T` by `RepresentsBW`, and `spectral_theoremB` makes `E` unique. -/
 theorem fredenhagen_1985_selfAdjoint (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     (S : SpectralMeasureB T hsa) {m τ : ℝ} (hm : 0 < m) (hτ : 0 < τ)
     (hsupp : S.pvm.proj ({0} ∪ Ici m)ᶜ (measurableSet_offSpectrum m) = OrthogonalProjection.zero)
@@ -337,7 +299,6 @@ theorem fredenhagen_1985_selfAdjoint (T : UnboundedOperator H) (hsa : T.IsSelfAd
         (‖A.adjoint Ω‖ * ‖B Ω‖ * ‖A Ω‖ * ‖B.adjoint Ω‖) ^ (1 / 2 : ℝ) :=
   fredenhagen_1985 S.pvm hm hτ hsupp Ω hΩ hzero A B hcomm
 
-/-- The leg product under the square root is at most the product of operator norms. -/
 theorem sqrt_legs_le_norms {Ω : H} (hΩ : ‖Ω‖ = 1) (A B : H →L[ℂ] H) :
     Real.sqrt (‖A.adjoint Ω‖ * ‖B Ω‖ * ‖A Ω‖ * ‖B.adjoint Ω‖) ≤ ‖A‖ * ‖B‖ := by
   have hA : ‖A Ω‖ ≤ ‖A‖ := by
@@ -358,7 +319,6 @@ theorem sqrt_legs_le_norms {Ω : H} (hΩ : ‖Ω‖ = 1) (A B : H →L[ℂ] H) :
           (mul_nonneg (norm_nonneg _) (norm_nonneg _))
     _ = _ := by ring
 
-/-- Operator-norm corollary, the form the collar predicate of the review uses. -/
 theorem fredenhagen_norms {E : BorelPVM H} {m : ℝ} {Ω : H} (h : GappedVacuum E m Ω)
     {τ : ℝ} (hτ : 0 < τ) {A B : H →L[ℂ] H} (hc : CommutesOnCollar E τ A B) :
     ‖covariance Ω A B‖ ≤ ‖A‖ * ‖B‖ * Real.exp (-m * τ) := by
@@ -366,7 +326,6 @@ theorem fredenhagen_norms {E : BorelPVM H} {m : ℝ} {Ω : H} (h : GappedVacuum 
   rw [mul_comm]
   exact mul_le_mul_of_nonneg_right (sqrt_legs_le_norms h.unit A B) (Real.exp_pos _).le
 
-/-- The geometric mean of the two leg products beats their maximum, which is the older repo form. -/
 theorem sqrt_mul_le_max {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     Real.sqrt (x * y) ≤ max x y := by
   apply Real.sqrt_le_iff.mpr
@@ -374,7 +333,6 @@ theorem sqrt_mul_le_max {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
   rw [sq]
   exact mul_le_mul (le_max_left _ _) (le_max_right _ _) hy (le_max_of_le_left hx)
 
-/-- Commutation for every time forces zero covariance (let `τ → ∞`). -/
 theorem covariance_eq_zero_of_forall_commute {E : BorelPVM H} {m : ℝ} {Ω : H}
     (h : GappedVacuum E m Ω) {A B : H →L[ℂ] H}
     (hc : ∀ t : ℝ, Commute ((E.expOp t).comp (A.comp (E.expOp (-t)))) B) :
@@ -391,14 +349,5 @@ theorem covariance_eq_zero_of_forall_commute {E : BorelPVM H} {m : ℝ} {Ω : H}
     apply ge_of_tendsto hlim
     filter_upwards [eventually_gt_atTop 0] with τ hτ using hb τ hτ
   exact norm_le_zero_iff.mp hle
-
-#print axioms vector_form
-#print axioms fredenhagen_centered
-#print axioms fredenhagen_open
-#print axioms fredenhagen_1985
-#print axioms fredenhagen_1985_selfAdjoint
-#print axioms covariance_eq_zero_of_forall_commute
-#print axioms fredenhagen_norms
-#print axioms sqrt_mul_le_max
 
 end PhysProof.Fredenhagen

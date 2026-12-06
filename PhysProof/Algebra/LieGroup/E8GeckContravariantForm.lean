@@ -1,25 +1,11 @@
 import PhysProof.Algebra.LieGroup.E8GeckConstruction
 
-/-!
-# Positive contravariant geometry of the concrete E8 defining representation
-
-The Cartan block uses the absolute Cartan matrix, and root coordinates are
-orthonormal. The resulting positive symmetric bilinear form makes raising and
-lowering generators adjoint and Cartan generators self-adjoint. Its adjoint
-preserves the actual generated matrix Lie algebra. The unweighted transpose
-fails an explicit adjacent-root control.
-
-No dimension of the Lie algebra, semisimplicity, compact form or compact group
-is asserted here. All original E8 axioms remain unchanged.
--/
+/-! The Cartan block uses the absolute Cartan matrix, and root coordinates are orthonormal. -/
 
 noncomputable section
 namespace PhysProof.E8GeckContravariantForm
 open Matrix E8RootSystem E8SimpleBase E8GeckConstruction
 local instance : DecidableEq Root := Classical.decEq _
--- RC2: `LieRing.ofAssociativeRing` is an `@[instance_reducible] def`, no longer a global
--- instance (Mathlib/Algebra/Lie/OfAssociative.lean:45-63); restore the 4.30 instance locally,
--- at the priority 4.30 gave it, exactly as Mathlib's own consumers do.
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 def finiteGram : Matrix (Fin 8) (Fin 8) ℝ :=
@@ -37,8 +23,6 @@ theorem finiteGram_factorization :
   ext i j
   simp only [signMatrix, diagonal_mul, mul_diagonal, diagonal_conjTranspose,
     star_trivial]
-  -- RC2: `CartanMatrix.E₈` is now `abbrev E₈ := E 8` over a generic formula; its 4.30 literal
-  -- is `CartanMatrix.E_eight_eq` (Mathlib/LinearAlgebra/Matrix/Cartan/Basic.lean:95-107).
   fin_cases i <;> fin_cases j <;>
     norm_num [finiteGram, treeSign, E8CartanGeometry.cartan, CartanMatrix.E_eight_eq]
 
@@ -68,8 +52,6 @@ theorem cartanGram_positive : cartanGram.PosDef := by
   exact finiteGram_positive.submatrix baseEquiv.symm.injective
 
 def gram : Matrix Coordinate Coordinate ℝ := fromBlocks cartanGram 0 0 1
-
-#check gram
 
 theorem gram_quadratic (x : Coordinate → ℝ) :
     x ⬝ᵥ (gram *ᵥ x) =
@@ -153,9 +135,6 @@ theorem raising_lowering_adjoint (i : base.support) :
     have h := congrArg (fun A : Matrix base.support base.support ℝ => A b a)
       cartanGram_positive.isHermitian
     simpa only [conjTranspose_apply, star_trivial] using h
-  -- RC2: new root-namespace simp aliases `mul_apply`/`zero_apply`
-  -- (Mathlib/Algebra/Group/IsApply.lean:89,111) now win over `open Matrix`;
-  -- qualify to the lemmas these names meant in 4.30.
   ext (a | a) (b | b)
   · simp [raising, lowering, RootPairing.GeckConstruction.e,
       RootPairing.GeckConstruction.f, gram, Matrix.mul_apply, Fintype.sum_sum_type]
@@ -190,8 +169,6 @@ theorem raising_lowering_adjoint (i : base.support) :
     · rw [if_neg h, if_neg (mt heq.mpr h)]
 
 theorem gram_symmetric : gramᵀ = gram := by
-  -- RC2: `simpa ... using` now closes at reducible transparency (Lean/Elab/Tactic/Simpa.lean:49-56,
-  -- 120-121), so `gramᵀ.map star` no longer unifies with `gramᵀ`; rewrite `ᴴ` to `ᵀ` directly.
   simpa only [IsHermitian, conjTranspose_eq_transpose_of_trivial] using
     gram_positive.isHermitian
 
@@ -206,7 +183,6 @@ theorem weight_self_adjoint (i : base.support) :
     transpose_zero, diagonal_transpose, fromBlocks_multiply,
     Matrix.zero_mul, Matrix.mul_zero, zero_add, add_zero, one_mul, mul_one]
 
-/-- Adjoint with respect to the proved positive Gram matrix. -/
 def adjoint (A : Matrix Coordinate Coordinate ℝ) : Matrix Coordinate Coordinate ℝ :=
   gram⁻¹ * Aᵀ * gram
 
@@ -258,7 +234,6 @@ theorem adjoint_lie (A B : Matrix Coordinate Coordinate ℝ) :
     simp only [adjoint, transpose_sub, mul_sub, sub_mul]
   simp only [Ring.lie_def, hsub, adjoint_mul]
 
-/-- The actual generated E8 matrix Lie algebra is stable under this adjoint. -/
 theorem adjoint_mem {A : Matrix Coordinate Coordinate ℝ} (hA : A ∈ matrixAlgebra) :
     adjoint A ∈ matrixAlgebra := by
   change A ∈ RootPairing.GeckConstruction.lieAlgebra base at hA
@@ -336,7 +311,6 @@ theorem adjacent_gram_control :
 theorem root_length_control (a : Root) : gram (Sum.inr a) (Sum.inr a) = 1 := by
   simp [gram]
 
-/-- The unweighted Euclidean transpose is not the required adjoint. -/
 theorem unweighted_transpose_fails :
     (raising (baseIndex 0))ᵀ ≠ lowering (baseIndex 0) := by
   intro heq
@@ -369,24 +343,18 @@ assert_pure_kernel cartan_length_control
 assert_pure_kernel adjacent_gram_control
 assert_pure_kernel root_length_control
 assert_pure_kernel unweighted_transpose_fails
-#print axioms form_adjoint
-#print axioms unweighted_transpose_fails
 
 assert_pure_kernel adjoint_involutive
 assert_pure_kernel adjoint_mem
-#print axioms adjoint_mem
 
 assert_pure_kernel raising_lowering_adjoint
 assert_pure_kernel lowering_raising_adjoint
 assert_pure_kernel weight_self_adjoint
-#print axioms raising_lowering_adjoint
 
 assert_pure_kernel finiteGram_positive
 assert_pure_kernel cartanGram_positive
 assert_pure_kernel gram_positive
 assert_pure_kernel chainBot_zero_of_sum
 assert_pure_kernel chainTop_zero_of_difference
-#print axioms gram_positive
-#print axioms chainBot_zero_of_sum
 
 end PhysProof.E8GeckContravariantForm

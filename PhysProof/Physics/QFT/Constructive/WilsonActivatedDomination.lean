@@ -1,27 +1,6 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Physics.QFT.Constructive.WilsonActivatedMeasure
 
-/-!
-# Conditional finite-event bounds for activated Wilson plaquettes
-
-For the actual joint law constructed in `WilsonActivatedMeasure`, at `β ≥ 0`,
-the single-plaquette activated fraction is at most `q = 1 - exp(-2β)` even
-after fixing every other activation label and restricting to an arbitrary
-measurable link event. The inequalities are undivided, so zero-mass
-conditioning events are included.
-
-The finite-set extension bounds prescribed activation of `R` by `q^|R|`,
-retaining an arbitrary outside mark. Cardinality counts distinct plaquettes.
-This is a finite-event estimate, not yet a coupling or stochastic-domination
-theorem for all increasing events. No independence of the integrated marks,
-duplicated-system covariance comparison, correlation decay, or mass gap is
-claimed.
--/
-
-set_option autoImplicit false
+/-! Conditional finite-event bounds for activated Wilson plaquettes — For the actual joint law constructed in `WilsonActivatedMeasure`, at `β ≥ 0`. -/
 
 noncomputable section
 namespace PhysProof.WilsonGibbs
@@ -31,24 +10,19 @@ open scoped BigOperators ENNReal
 
 variable {N : ℕ} {E : Type*}
 
-/-- The uniform scalar activation bound for the actual action interval `[0,2]`. -/
 def activationBound (β : ℝ) : ℝ := 1 - Real.exp (-2 * β)
 
-/-- The activation bound is nonnegative at nonnegative Wilson coupling. -/
 theorem activationBound_nonneg {β : ℝ} (hβ : 0 ≤ β) : 0 ≤ activationBound β := by
   unfold activationBound
   exact sub_nonneg.mpr (Real.exp_le_one_iff.mpr (by linarith))
 
-/-- The activation bound stays strictly below one. -/
 theorem activationBound_lt_one (β : ℝ) : activationBound β < 1 := by
   unfold activationBound
   linarith [Real.exp_pos (-2 * β)]
 
-/-- The exponential activation bound has the useful linear upper bound `2β`. -/
 theorem activationBound_le_two_mul (β : ℝ) : activationBound β ≤ 2 * β :=
   uniformActivation_le_two_mul β
 
-/-- The genuine plaquette activity satisfies the undivided scalar activation bound. -/
 theorem activity_le_activationBound {β : ℝ} (hβ : 0 ≤ β)
     (p : Fin 4 → E × Bool) (U : ConfigSpace N E) :
     activity β (plaqAction p U) ≤
@@ -60,18 +34,15 @@ theorem activity_le_activationBound {β : ℝ} (hβ : 0 ≤ β)
   rw [activationProbability_eq_ratio] at h
   exact (div_le_iff₀ hpos).mp h
 
-/-- The subset mark associated with an explicit inclusion into the plaquette family. -/
 def activationOfSubset (P A : Finset (Fin 4 → E × Bool)) (hA : A ⊆ P) : Activation P :=
   ⟨A, Finset.mem_powerset.mpr hA⟩
 
 open Classical in
-/-- Insert one plaquette into an existing valid activation mark. -/
 def insertActivation (P : Finset (Fin 4 → E × Bool)) (p : Fin 4 → E × Bool)
     (hp : p ∈ P) (A : Activation P) : Activation P :=
   activationOfSubset P (insert p A.val)
     (Finset.insert_subset hp (Finset.mem_powerset.mp A.property))
 
-/-- Inserting an absent plaquette multiplies the fiber weight by its actual activity. -/
 theorem activationWeight_insert (P : Finset (Fin 4 → E × Bool))
     (p : Fin 4 → E × Bool) (hp : p ∈ P) (A : Activation P) (hpA : p ∉ A.val)
     (β : ℝ) (U : ConfigSpace N E) :
@@ -81,7 +52,6 @@ theorem activationWeight_insert (P : Finset (Fin 4 → E × Bool))
   simp only [activationWeight, insertActivation, activationOfSubset, Finset.prod_insert hpA]
   ring
 
-/-- The conditional single-plaquette inequality holds at every configuration before integration. -/
 theorem activationWeight_insert_le (P : Finset (Fin 4 → E × Bool))
     (p : Fin 4 → E × Bool) (hp : p ∈ P) (A : Activation P) (hpA : p ∉ A.val)
     {β : ℝ} (hβ : 0 ≤ β) (U : ConfigSpace N E) :
@@ -96,8 +66,6 @@ theorem activationWeight_insert_le (P : Finset (Fin 4 → E × Bool))
 section FiniteEdges
 variable [Fintype E]
 
-/-- After fixing every other mark and any measurable link event, the active fraction
-is bounded by `q`. No division by the conditioning mass is used. -/
 theorem activatedJoint_single_plaquette (P : Finset (Fin 4 → E × Bool))
     (p : Fin 4 → E × Bool) (hp : p ∈ P) (A : Activation P) (hpA : p ∉ A.val)
     {β : ℝ} (hβ : 0 ≤ β) (S : Set (ConfigSpace N E)) (hS : MeasurableSet S) :
@@ -122,10 +90,6 @@ theorem activatedJoint_single_plaquette (P : Finset (Fin 4 → E × Bool))
 
 end FiniteEdges
 
-/-! The finite-set argument uses exact subset bookkeeping, before integrating.
-The following reindexing lemma does not assume a probabilistic independence law. -/
-
-/-- Subsets with a prescribed outside part are exactly `B ∪ C`, for `C ⊆ R`. -/
 theorem sum_powerset_prescribed_outside {α M : Type*} [DecidableEq α] [AddCommMonoid M]
     (P R B : Finset α) (hR : R ⊆ P) (hB : B ⊆ P \ R) (f : Finset α → M) :
     (∑ A ∈ P.powerset with A \ R = B, f A) = ∑ C ∈ R.powerset, f (B ∪ C) := by
@@ -154,7 +118,6 @@ theorem sum_powerset_prescribed_outside {α M : Type*} [DecidableEq α] [AddComm
     change B ∪ (A ∩ R) = A
     rw [← hc, Finset.sdiff_union_inter]
 
-/-- Products of genuine activities obey the prescribed-set scalar bound. -/
 theorem prod_activity_le_activationBound (R : Finset (Fin 4 → E × Bool))
     {β : ℝ} (hβ : 0 ≤ β) (U : ConfigSpace N E) :
     (∏ p ∈ R, activity β (plaqAction p U)) ≤
@@ -165,7 +128,6 @@ theorem prod_activity_le_activationBound (R : Finset (Fin 4 → E × Bool))
     _ = _ := by rw [Finset.prod_mul_distrib, Finset.prod_const]
 
 open Classical in
-/-- Summing every inside mark with the same outside part gives its exact product density. -/
 theorem sum_activationWeight_outside (P R B : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) (hB : B ⊆ P \ R) (β : ℝ) (U : ConfigSpace N E) :
     (∑ A : Activation P, if A.val \ R = B then activationWeight P β A U else 0) =
@@ -190,7 +152,6 @@ theorem sum_activationWeight_outside (P R B : Finset (Fin 4 → E × Bool))
     _ = _ := by rw [← Finset.mul_sum, ← Finset.prod_one_add]
 
 open Classical in
-/-- Prescribing every mark in `R` obeys the uniform power bound at each link configuration. -/
 theorem activationWeight_prescribed_le (P R B : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) (hB : B ⊆ P \ R) {β : ℝ} (hβ : 0 ≤ β)
     (U : ConfigSpace N E) :
@@ -214,7 +175,6 @@ section FiniteEdges
 variable [Fintype E]
 
 open Classical in
-/-- The rectangle formula with the finite real density sum under the integral. -/
 theorem activatedJoint_rectangle_integral (P : Finset (Fin 4 → E × Bool))
     {β : ℝ} (hβ : 0 ≤ β) (S : Set (ConfigSpace N E)) (hS : MeasurableSet S)
     (T : Set (Activation P)) :
@@ -242,8 +202,6 @@ theorem activatedJoint_rectangle_integral (P : Finset (Fin 4 → E × Bool))
     · simp only [hA, ↓reduceIte]; exact measurable_const
 
 open Classical in
-/-- The prescribed-set estimate retains both an arbitrary outside activation mark
-and an arbitrary measurable link event. It remains meaningful at zero conditioning mass. -/
 theorem activatedJoint_prescribed_outside (P R B : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) (hB : B ⊆ P \ R) {β : ℝ} (hβ : 0 ≤ β)
     (S : Set (ConfigSpace N E)) (hS : MeasurableSet S) :
@@ -267,7 +225,6 @@ theorem activatedJoint_prescribed_outside (P R B : Finset (Fin 4 → E × Bool))
 
 omit [Fintype E] in
 open Classical in
-/-- With a fixed outside part, containing `R` identifies exactly the mark `B ∪ R`. -/
 theorem prescribed_outside_event (P R B : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) (hB : B ⊆ P \ R) :
     {A : Activation P | A.val \ R = B ∧ R ⊆ A.val} =
@@ -291,8 +248,6 @@ theorem prescribed_outside_event (P R B : Finset (Fin 4 → E × Bool))
     · exact Finset.subset_union_right
 
 open Classical in
-/-- Event formulation of the conditional prescribed-set estimate. The exponent
-is the number of distinct plaquettes in `R`. -/
 theorem activatedJoint_prescribed_cylinder (P R B : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) (hB : B ⊆ P \ R) {β : ℝ} (hβ : 0 ≤ β)
     (S : Set (ConfigSpace N E)) (hS : MeasurableSet S) :
@@ -304,7 +259,6 @@ theorem activatedJoint_prescribed_cylinder (P R B : Finset (Fin 4 → E × Bool)
 
 end FiniteEdges
 
-/-- Supersets of `R` inside `P` are exactly `R ∪ B` for `B ⊆ P \ R`. -/
 theorem sum_powerset_containing {α M : Type*} [DecidableEq α] [AddCommMonoid M]
     (P R : Finset α) (hR : R ⊆ P) (f : Finset α → M) :
     (∑ A ∈ P.powerset with R ⊆ A, f A) = ∑ B ∈ (P \ R).powerset, f (R ∪ B) := by
@@ -327,7 +281,6 @@ theorem sum_powerset_containing {α M : Type*} [DecidableEq α] [AddCommMonoid M
     exact Finset.union_sdiff_of_subset (Finset.mem_filter.mp hA).2
 
 open Classical in
-/-- The exact pointwise density of the event that every plaquette in `R` is active. -/
 theorem sum_activationWeight_containing (P R : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) (β : ℝ) (U : ConfigSpace N E) :
     (∑ A : Activation P, if R ⊆ A.val then activationWeight P β A U else 0) =
@@ -351,7 +304,6 @@ theorem sum_activationWeight_containing (P R : Finset (Fin 4 → E × Bool))
       ring
     _ = _ := by rw [← Finset.mul_sum, ← Finset.prod_one_add]
 
-/-- The full sum of fiber densities is the elementary product expansion. -/
 theorem sum_activationWeight_product (P : Finset (Fin 4 → E × Bool))
     (β : ℝ) (U : ConfigSpace N E) :
     (∑ A : Activation P, activationWeight P β A U) =
@@ -364,7 +316,6 @@ theorem sum_activationWeight_product (P : Finset (Fin 4 → E × Bool))
     ← Finset.mul_sum, ← Finset.prod_one_add]
 
 open Classical in
-/-- Uniform prescribed-set density bound without fixing the outside mark. -/
 theorem sum_activationWeight_containing_le (P R : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) {β : ℝ} (hβ : 0 ≤ β) (U : ConfigSpace N E) :
     (∑ A : Activation P, if R ⊆ A.val then activationWeight P β A U else 0) ≤
@@ -389,8 +340,6 @@ section FiniteEdges
 variable [Fintype E]
 
 open Classical in
-/-- The prescribed activation event has relative mass at most `q^|R|` even within
-an arbitrary measurable link event. -/
 theorem activatedJoint_prescribed_links (P R : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) {β : ℝ} (hβ : 0 ≤ β)
     (S : Set (ConfigSpace N E)) (hS : MeasurableSet S) :
@@ -411,7 +360,6 @@ theorem activatedJoint_prescribed_links (P R : Finset (Fin 4 → E × Bool))
       ((ENNReal.ofReal (partitionZ (configMeasure N E) (wilsonGibbsAction P) β))⁻¹)
 
 open Classical in
-/-- Actual joint-law bound for prescribed activation of a finite set of distinct plaquettes. -/
 theorem activatedJoint_prescribed (P R : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) {β : ℝ} (hβ : 0 ≤ β) :
     activatedJoint (N := N) P β (Set.univ ×ˢ {A : Activation P | R ⊆ A.val}) ≤
@@ -426,8 +374,6 @@ section Controls
 variable [Fintype E]
 
 open Classical in
-/-- Zero conditioning mass forces zero prescribed-cylinder mass; no conditional
-probability is manufactured by dividing by zero. -/
 theorem activatedJoint_prescribed_cylinder_of_zero (P R B : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) (hB : B ⊆ P \ R) {β : ℝ} (hβ : 0 ≤ β)
     (S : Set (ConfigSpace N E)) (hS : MeasurableSet S)
@@ -438,7 +384,6 @@ theorem activatedJoint_prescribed_cylinder_of_zero (P R B : Finset (Fin 4 → E 
   exact hle.antisymm zero_le
 
 open Classical in
-/-- At zero coupling every nonempty prescribed activation event has mass zero. -/
 theorem activatedJoint_prescribed_zero (P R : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) (hne : R.Nonempty) :
     activatedJoint (N := N) P 0 (Set.univ ×ˢ {A : Activation P | R ⊆ A.val}) = 0 := by
@@ -446,7 +391,6 @@ theorem activatedJoint_prescribed_zero (P R : Finset (Fin 4 → E × Bool))
   have h := activatedJoint_prescribed (N := N) P R hR (le_refl 0)
   simpa [activationBound, Finset.card_ne_zero.mpr hne] using h
 
-/-- Prescribing no plaquettes imposes no condition, including for empty `P`. -/
 theorem activatedJoint_prescribed_empty (P : Finset (Fin 4 → E × Bool))
     {β : ℝ} (hβ : 0 ≤ β) :
     activatedJoint (N := N) P β
@@ -456,15 +400,6 @@ theorem activatedJoint_prescribed_empty (P : Finset (Fin 4 → E × Bool))
 
 end Controls
 
-#check @insertActivation
-#check @activatedJoint_single_plaquette
-#check @activatedJoint_prescribed_cylinder
-#check @activatedJoint_prescribed_links
-#check @activatedJoint_prescribed
-#check @activatedJoint_prescribed_cylinder_of_zero
-
-/-- The actual SU(2) anchor scalar bound is attained at the identity; the center
-flip has zero activity. This is pointwise information, not a Haar-mass claim. -/
 example (β : ℝ) :
     activationProbability β (plaqAction (N := 2) anchorPlaquette 1) = activationBound β ∧
       activity β (plaqAction (N := 2) anchorPlaquette (centerFlip 0)) = 0 :=
@@ -479,13 +414,10 @@ example : activatedJoint (N := 2) (E := Fin 8) ∅ (1 / 32)
     (Set.univ ×ˢ {A : Activation ∅ | (∅ : Finset (Fin 4 → Fin 8 × Bool)) ⊆ A.val}) = 1 :=
   activatedJoint_prescribed_empty _ (by norm_num)
 
-/-- The link-event restriction may have zero measure, even be empty. -/
 example (β : ℝ) :
     activatedJoint (N := 2) {anchorPlaquette} β
       ((∅ : Set (ConfigSpace 2 (Fin 8))) ×ˢ {anchorActive}) = 0 := by simp
 
-/-- Repeating a plaquette does not square its activation bound: the prescribed
-set contains one distinct plaquette. -/
 example {β : ℝ} (hβ : 0 ≤ β) :
     activatedJoint (N := 2) {anchorPlaquette} β
       (Set.univ ×ˢ {A : Activation {anchorPlaquette} |
@@ -494,13 +426,10 @@ example {β : ℝ} (hβ : 0 ≤ β) :
   simpa using activatedJoint_prescribed (N := 2) {anchorPlaquette} {anchorPlaquette}
     (Finset.Subset.refl _) hβ
 
-/-- Two distinct four-edge plaquettes on the eight-edge SU(2) test configuration. -/
 def shiftedAnchorPlaquette : Fin 4 → Fin 8 × Bool :=
   ![((4 : Fin 8), true), ((5 : Fin 8), true),
     ((6 : Fin 8), false), ((7 : Fin 8), false)]
 
-/-- Distinctness of the concrete plaquette functions is checked in the kernel by definitional
-reduction of the finite decision procedure. -/
 theorem anchor_ne_shifted : anchorPlaquette ≠ shiftedAnchorPlaquette := by decide
 
 example {β : ℝ} (hβ : 0 ≤ β) :
@@ -547,10 +476,5 @@ assert_pure_kernel activatedJoint_prescribed_cylinder_of_zero
 assert_pure_kernel activatedJoint_prescribed_zero
 assert_pure_kernel activatedJoint_prescribed_empty
 assert_pure_kernel anchor_ne_shifted
-
-#print axioms activatedJoint_single_plaquette
-#print axioms activatedJoint_prescribed_cylinder
-#print axioms activatedJoint_prescribed
-#print axioms activatedJoint_prescribed_zero
 
 end PhysProof.WilsonGibbs

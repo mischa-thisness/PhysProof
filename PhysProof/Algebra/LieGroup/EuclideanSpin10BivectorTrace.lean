@@ -1,32 +1,10 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Algebra.LieGroup.EuclideanSpin10SpinorUnitary
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.Complex.Basic
 
-/-!
-# Cubic traces of the actual Spin(10) bivector action
-
-The Clifford matrices and both sixteen-dimensional chiral coordinate spaces are
-the previously constructed ones. Transpose conjugacy gives the full Dirac trace
-cancellation. A Clifford generator unused by each triple pairs the two chiral
-traces. Trilinearity extends this to arbitrary complex combinations of all 45
-coordinate bivectors.
-
-Each generator is also the derivative at the identity of an actual curve in the
-original Clifford spin group under the actual chiral representation. Its
-quadratic trace is -16, providing a nonzero-action control.
-
-This proves the concrete cubic tensor calculation. Irreducibility, identification
-of the full canonical Lie algebra with this bivector space, and migration of the
-original opaque anomaly interface remain separate obligations.
--/
-
-set_option autoImplicit false
+/-! Cubic traces of the actual Spin(10) bivector action — The Clifford matrices and both sixteen-dimensional chiral coordinate spaces are the previously constructed ones. -/
 
 namespace PhysProof.EuclideanSpin10BivectorTrace
 open EuclideanSpin10Spinor EuclideanSpin10SpinorUnitary
@@ -55,8 +33,6 @@ theorem rawCharge_gamma : ∀ (i : Fin 10) (s : BasisIndex),
       transposeSign i * (rawPhase i s * rawCharge (EuclideanSpin10Spinor.flip i s)) :=
   by decide
 
-/-- By definition `transposeSign` is +1 on even axes and -1 on odd axes.
-The kernel checks the actual Gaussian-integer phase identity over all 10 × 32 cases. -/
 theorem rawPhase_flip_sign : ∀ (i : Fin 10) (s : BasisIndex),
     rawPhase i (EuclideanSpin10Spinor.flip i s) = transposeSign i * rawPhase i s :=
   by decide
@@ -112,7 +88,6 @@ theorem charge_gamma (i : Fin 10) : charge * gamma i =
 theorem transpose_gamma_charge (i : Fin 10) : (G i)ᵀ * C = C * G i := by
   rw [gamma_transpose,Matrix.smul_mul,← map_mul,← map_mul,charge_gamma,map_smul]
 
-/-- A genuine Clifford bivector, acting on the constructed Dirac space. -/
 def bivector (i j : Fin 10) : Matrix BasisIndex BasisIndex ℂ := G i * G j
 
 theorem bivector_transpose_charge (i j : Fin 10) (hij : i ≠ j) :
@@ -150,8 +125,6 @@ theorem trace_triple_reverse (X Y Z : Matrix BasisIndex BasisIndex ℂ)
     exact neg_neg _
   rw [he,Matrix.trace_neg,trace_C_conj]
 
-/-- The symmetric cubic trace vanishes on the genuine transpose-skew action.
-This intermediate statement concerns the full Dirac space. -/
 theorem dirac_symmetric_cubic (X Y Z : Matrix BasisIndex BasisIndex ℂ)
     (hX : Xᵀ * C = -(C * X)) (hY : Yᵀ * C = -(C * Y))
     (hZ : Zᵀ * C = -(C * Z)) :
@@ -207,7 +180,6 @@ def flipChiral (i : Fin 10) (b : Bool) : ChiralIndex b ≃ ChiralIndex (!b) wher
   left_inv s := by apply Subtype.ext; exact flip_square i s.val
   right_inv s := by apply Subtype.ext; exact flip_square i s.val
 
-/-- The actual diagonal trace on the sixteen coordinates of one chirality. -/
 def chiralTrace (b : Bool) (M : Matrix BasisIndex BasisIndex ℂ) : ℂ :=
   ∑ s : ChiralIndex b, M s.val s.val
 
@@ -245,7 +217,6 @@ theorem G_commutes_bivector (u i j : Fin 10) (hui : u ≠ i) (huj : u ≠ j) :
     G_anticommute u j huj,mul_neg]
   exact (neg_neg _).trans (Matrix.mul_assoc _ _ _).symm
 
-/-- Six axis indices cannot exhaust the ten genuine Clifford generators. -/
 theorem unused_axis (i j k l m n : Fin 10) :
     ∃ u : Fin 10, u ≠ i ∧ u ≠ j ∧ u ≠ k ∧ u ≠ l ∧ u ≠ m ∧ u ≠ n := by
   let axes := [i,j,k,l,m,n]
@@ -257,7 +228,6 @@ theorem unused_axis (i j k l m n : Fin 10) :
   refine ⟨u,?_⟩
   simpa [axes] using hu
 
-/-- Each of the two actual chiral traces vanishes on every generator triple. -/
 theorem chiral_bivector_symmetric_cubic (b : Bool) (i j k l m n : Fin 10)
     (hij : i ≠ j) (hkl : k ≠ l) (hmn : m ≠ n) :
     chiralTrace b (bivector i j * (bivector k l * bivector m n +
@@ -271,7 +241,6 @@ theorem chiral_bivector_symmetric_cubic (b : Bool) (i j k l m n : Fin 10)
     (dirac_symmetric_cubic _ _ _ (bivector_transpose_charge i j hij)
       (bivector_transpose_charge k l hkl) (bivector_transpose_charge m n hmn))
 
-/-- The actual Clifford spin element formed from two unit coordinate axes. -/
 def pairSpin (i j : Fin 10) : EuclideanSpin.Spin 10 :=
   EuclideanSpin.pair (EuclideanSpin.axis i) (EuclideanSpin.axis j)
     (EuclideanSpin.quadraticForm_axis _) (EuclideanSpin.quadraticForm_axis _)
@@ -286,7 +255,6 @@ theorem diracMatrix_pairSpin (i j : Fin 10) :
   rw [map_mul,cliffordRep_vector,cliffordRep_vector,he,he,map_mul]
   rfl
 
-/-- The same bivector on the actual sixteen-dimensional representation. -/
 def chiralBivector (b : Bool) (i j : Fin 10) :
     Matrix (ChiralIndex b) (ChiralIndex b) ℂ := chiralMatrix b (pairSpin i j)
 
@@ -312,7 +280,6 @@ theorem chiral_matrix_symmetric_cubic (b : Bool) (i j k l m n : Fin 10)
     trace_chiralMatrix,trace_chiralMatrix]
   simpa only [map_mul,diracMatrix_pairSpin] using h
 
-/-- The symmetric cubic trace of three matrices in one fixed chirality. -/
 def cubicTrace (b : Bool) (X Y Z : Matrix (ChiralIndex b) (ChiralIndex b) ℂ) : ℂ :=
   Matrix.trace (X * (Y * Z + Z * Y))
 
@@ -354,18 +321,14 @@ theorem cubicTrace_smul_right (b : Bool) (r : ℂ)
   simp only [cubicTrace,Matrix.smul_mul,Matrix.mul_smul,← smul_add,
     Matrix.trace_smul,smul_eq_mul]
 
-/-- The 45 independent coordinate bivector positions. -/
 abbrev BivectorIndex := {p : Fin 10 × Fin 10 // p.1 < p.2}
 
 theorem bivectorIndex_card : Fintype.card BivectorIndex = 45 := by decide
 
-/-- Complex linear combinations of the actual coordinate bivectors. -/
 def chiralBivectorAction (b : Bool) (c : BivectorIndex → ℂ) :
     Matrix (ChiralIndex b) (ChiralIndex b) ℂ :=
   ∑ p : BivectorIndex, c p • chiralBivector b p.val.1 p.val.2
 
-/-- The full symmetric cubic tensor vanishes on the constructed chiral bivector
-space, for arbitrary complex coefficients and either chirality. -/
 theorem chiralBivectorAction_cubic_zero (b : Bool) (a c d : BivectorIndex → ℂ) :
     Matrix.trace (chiralBivectorAction b a *
       (chiralBivectorAction b c * chiralBivectorAction b d +
@@ -400,7 +363,6 @@ theorem chiralBivector_square (b : Bool) (i j : Fin 10) (hij : i ≠ j) :
 theorem chiralIndex_card (b : Bool) : Fintype.card (ChiralIndex b) = 16 := by
   cases b <;> decide
 
-/-- A nonzero quadratic trace distinguishes this action from the zero action. -/
 theorem chiralBivector_quadratic_trace (b : Bool) (i j : Fin 10) (hij : i ≠ j) :
     Matrix.trace (chiralBivector b i j * chiralBivector b i j) = -16 := by
   rw [chiralBivector_square b i j hij,Matrix.trace_neg]
@@ -418,7 +380,6 @@ example : Matrix.trace (chiralBivector false 0 1 * chiralBivector false 0 1) = -
 example : Matrix.trace (chiralBivector true 8 9 * chiralBivector true 8 9) = -16 :=
   chiralBivector_quadratic_trace true 8 9 (by decide)
 
-/-- An actual unit vector moving in the coordinate two-plane. -/
 def rotationAxis (i j : Fin 10) (t : ℝ) : Fin 10 → ℝ :=
   Real.cos t • EuclideanSpin.axis i + Real.sin t • EuclideanSpin.axis j
 
@@ -432,7 +393,6 @@ theorem rotationAxis_unit (i j : Fin 10) (hij : i ≠ j) (t : ℝ) :
     smul_eq_mul,mul_one]
   nlinarith [Real.sin_sq_add_cos_sq t]
 
-/-- A curve in the original Clifford spin group, through its identity. -/
 def rotationSpin (i j : Fin 10) (hij : i ≠ j) (t : ℝ) : EuclideanSpin.Spin 10 :=
   EuclideanSpin.pair (EuclideanSpin.axis i) (rotationAxis i j t)
     (EuclideanSpin.quadraticForm_axis _) (rotationAxis_unit i j hij t)
@@ -489,8 +449,6 @@ local instance chiralMatrix_isBoundedSMul (b : Bool) :
     IsBoundedSMul ℝ (Matrix (ChiralIndex b) (ChiralIndex b) ℂ) :=
   Matrix.linftyOpIsBoundedSMul
 
-/-- The bivectors used in the cubic calculation are derivatives of actual spin
-curves in the actual chiral representation, at the identity. -/
 theorem chiralBivector_hasDerivAt (b : Bool) (i j : Fin 10) (hij : i ≠ j) :
     HasDerivAt (fun t : ℝ => chiralMatrix b (rotationSpin i j hij t))
       (chiralBivector b i j) 0 := by
@@ -518,7 +476,6 @@ assert_pure_kernel rotationSpin_zero
 assert_pure_kernel diracMatrix_rotationSpin
 assert_pure_kernel chiralMatrix_rotationSpin
 assert_pure_kernel chiralBivector_hasDerivAt
-#print axioms chiralBivector_hasDerivAt
 
 assert_pure_kernel cubicTrace
 assert_pure_kernel cubicTrace_sum_left
@@ -536,10 +493,7 @@ assert_pure_kernel chiralBivector_square
 assert_pure_kernel chiralIndex_card
 assert_pure_kernel chiralBivector_quadratic_trace
 assert_pure_kernel chiralBivector_ne_zero
-#print axioms chiralBivectorAction_cubic_zero
-#print axioms chiralBivector_quadratic_trace
 
-#check chiral_matrix_symmetric_cubic
 assert_pure_kernel unused_axis
 assert_pure_kernel chiral_bivector_symmetric_cubic
 assert_pure_kernel pairSpin
@@ -548,8 +502,6 @@ assert_pure_kernel chiralBivector
 assert_pure_kernel trace_chiralMatrix
 assert_pure_kernel chiralTrace_add
 assert_pure_kernel chiral_matrix_symmetric_cubic
-#print axioms chiral_matrix_symmetric_cubic
-#check bivector_transpose_charge
 assert_pure_kernel chiralTrace_split
 assert_pure_kernel chiralTrace_zero_of_commute
 assert_pure_kernel G_anticommute
@@ -561,13 +513,11 @@ assert_pure_kernel diagonal_flip_of_commute
 assert_pure_kernel flipChiral
 assert_pure_kernel chiralTrace
 assert_pure_kernel chiralTrace_flip
-#print axioms chiralTrace_flip
 assert_pure_kernel C_mul_C_assoc
 assert_pure_kernel trace_C_conj
 assert_pure_kernel transpose_of_skew_charge
 assert_pure_kernel trace_triple_reverse
 assert_pure_kernel dirac_symmetric_cubic
-#print axioms dirac_symmetric_cubic
 assert_pure_kernel flipAll
 assert_pure_kernel rawCharge
 assert_pure_kernel transposeSign
@@ -586,7 +536,5 @@ assert_pure_kernel charge_gamma
 assert_pure_kernel transpose_gamma_charge
 assert_pure_kernel bivector
 assert_pure_kernel bivector_transpose_charge
-#print axioms charge_gamma
-#print axioms bivector_transpose_charge
 end
 end PhysProof.EuclideanSpin10BivectorTrace

@@ -2,25 +2,17 @@ import PhysProof.Foundations.Complexity.CookLevin.Encoding
 import PhysProof.Foundations.Complexity.CookLevin.FiniteAlphabetBridge
 import PhysProof.Foundations.Complexity.PolyTimeClosure
 
-/-!
-# A linear-time unary-header removal machine
+/-! A linear-time unary-header removal machine — An actual TM2 removes the leading unary header in at most input length plus one steps. -/
 
-An actual TM2 removes the leading unary header in at most input length plus one
-steps. Composing it with an original polynomial-time verifier computes that
-verifier on the concatenated input/certificate from a source-framed input.
-This conversion does not enforce certificate length or prove NP-class equality.
--/
 namespace PhysProof.CookLevin
 open Turing StateTransition
 open Complexity.Binary (Trace)
 
-/-- Remove all leading true bits and the next delimiter, if present. -/
 def stripHeader : List Bool → List Bool
   | [] => []
   | false :: rest => rest
   | true :: rest => stripHeader rest
 
-/-- Exact number of TM2 transitions used by header removal. -/
 def headerSteps : List Bool → ℕ
   | [] | false :: _ => 1
   | true :: rest => headerSteps rest + 1
@@ -39,7 +31,6 @@ def stripHeaderMachine : FinTM2 where
       (.branch id (.load (fun _ => false) (.goto (fun _ => ())))
         (.load (fun _ => false) .halt)))
 
--- Expose bundled configuration types to Lean 4.36 tactic matching.
 attribute [local implicit_reducible] stripHeaderMachine FinTM2.Cfg
 
 theorem stripHeader_step_true (rest : List Bool) :
@@ -102,8 +93,6 @@ theorem stripHeader_pairBits (p : List Bool × List Bool) :
   simpa only [pairBits, List.append_assoc] using
     stripHeader_natBits p.1.length (p.1 ++ p.2)
 
-/-- Framed input is converted by an actual polynomial-time machine before checking.
-This only runs the original verifier; it does not impose a certificate-length test. -/
 noncomputable def framedOriginalVerifier (V : Complexity.DecisionProblem)
     (h : TM2ComputableInPolyTime id (fun b : Bool => [b]) V) :
     TM2ComputableInPolyTime pairBits (fun b : Bool => [b]) (fun p => V (p.1 ++ p.2)) := by
@@ -114,9 +103,6 @@ noncomputable def framedOriginalVerifier (V : Complexity.DecisionProblem)
     outputsFun := fun p => by
       simpa only [Function.comp_apply, stripHeader_pairBits, id_eq] using c.outputsFun (pairBits p) }
 
-
-/-- Original NP has a finite-alphabet framed verifier when its exact-length
-certificate clause is retained. This is deliberately not `CookLevin.InNP`. -/
 theorem original_inNP_has_framed_exact_verifier (L : Complexity.DecisionProblem)
     (hL : Complexity.InNP L) :
     ∃ V : NPVerifier, ∀ x, L x = true ↔ ∃ w,
@@ -130,7 +116,6 @@ example : stripHeader (pairBits ([true,false],[false,true])) =
 example : headerSteps [true,true,false,true] = 3 := rfl
 example : stripHeader [true,true] = [] := rfl
 
-#check framedOriginalVerifier
 assert_pure_kernel stripHeaderComputable
 assert_pure_kernel framedOriginalVerifier
 assert_pure_kernel original_inNP_has_framed_exact_verifier

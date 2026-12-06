@@ -2,15 +2,11 @@
 SPDX-License-Identifier: Apache-2.0
 Original PhysProof integration for the quantum verifier extracted from OpenAI math.
 -/
+
 import PhysProof.Foundations.Complexity.QMAGateAction
 
-/-! # Exact Toffoli synthesis on arbitrary distinct wires
+/-! Exact Toffoli synthesis on arbitrary distinct wires — The chosen logical wires sit at arbitrary pairwise-distinct positions in a larger register. -/
 
-The chosen logical wires sit at arbitrary pairwise-distinct positions in a
-larger register. Painting their bits preserves every spectator. The actual
-33-gate H/T/CNOT word is proved equal to the Toffoli permutation matrix,
-including its phases. This supplies a gate, not a uniform NP verifier.
--/
 namespace PhysProof.Complexity.Quantum
 open Matrix
 open scoped BigOperators
@@ -108,16 +104,14 @@ theorem circuit_cons_action (work witness : ℕ) (g : QMAGate) (gs : List QMAGat
     simp [qmaCircuitMatrix]
   rw [hg, ← Matrix.mulVec_mulVec]
 
-/-- By construction the empty word folds to the identity matrix; Mathlib's
-identity action supplies the vector equality. -/
 theorem circuit_nil_action (work witness : ℕ) (v : SourceSpinBasis (work + 1) → ℂ) :
     qmaCircuitMatrix ⟨work, witness, []⟩ *ᵥ v = v := by
   simp [qmaCircuitMatrix]
 
-/-- Standard exact CCX word, with each T-dagger expanded into seven T gates.
-Gate order selected from Qiskit d6ec0bac4dd354a26cda24794d7ac68123bebdb6,
-crates/circuit/src/standard_gate/mod.rs:1316-1331 (Apache-2.0).
-The word is proved below against the unchanged Lean matrices. -/
+/-
+33-gate CCX (Toffoli) decomposition word selected from Qiskit
+(`d6ec0bac4dd354a26cda24794d7ac68123bebdb6`, `crates/circuit/src/standard_gate/mod.rs:1316-1331`, Apache-2.0).
+-/
 def qmaToffoliGates (a b c : ℕ) : List QMAGate :=
   [.hadamard c, .controlledNot b c] ++ List.replicate 7 (.phaseT c) ++
   [.controlledNot a c, .phaseT c, .controlledNot b c] ++
@@ -125,7 +119,6 @@ def qmaToffoliGates (a b c : ℕ) : List QMAGate :=
   [.controlledNot a c, .phaseT b, .phaseT c, .hadamard c,
     .controlledNot a b, .phaseT a] ++ List.replicate 7 (.phaseT b) ++ [.controlledNot a b]
 
-/-- The explicit gate word has 33 letters by construction. -/
 theorem toffoliGates_length (a b c : ℕ) : (qmaToffoliGates a b c).length = 33 := by
   simp [qmaToffoliGates]
 
@@ -198,7 +191,6 @@ theorem toffoli_paintThree_basis {work : ℕ} (s : SourceSpinBasis (work + 1))
       Complex.I_pow_eq_pow_mod 23, Complex.I_pow_eq_pow_mod 24, Complex.I_pow_eq_pow_mod 25,
       Complex.I_pow_eq_pow_mod 26, Complex.I_pow_eq_pow_mod 27, Complex.I_pow_eq_pow_mod 28] <;> ring
 
-/-- Painting twice replaces the same three coordinates by construction. -/
 theorem paintThree_paintThree {work : ℕ} (s : SourceSpinBasis (work + 1))
     (w : Fin 3 → Fin (work + 1)) (b c : SourceSpinBasis 3) :
     qmaPaintThree (qmaPaintThree s w b) w c = qmaPaintThree s w c := by
@@ -238,8 +230,6 @@ theorem toffoli_basis (work witness : ℕ) (w : Fin 3 → Fin (work + 1))
   simp only [paintThree_original] at h
   convert h using 1 <;> rfl
 
-/-- The actual 33-gate word is the exact Toffoli permutation matrix on arbitrary
-distinct wires, with every phase and spectator coordinate preserved. -/
 theorem toffoli_implements (work witness : ℕ) (w : Fin 3 → Fin (work + 1))
     (hw : Function.Injective w) :
     QMACircuit.ImplementsPermutation
@@ -268,20 +258,11 @@ theorem toffoli_wellFormed (work witness : ℕ) (hwitness : witness ≤ work)
   simp [QMACircuit.WellFormed, QMAGate.WellFormed, qmaToffoliGates,
     hwitness, h01, h02, h12, h0, h1, h2]
 
-#check toffoli_implements
-#check toffoli_wellFormed
 example : QMACircuit.ImplementsPermutation ⟨2, 2, qmaToffoliGates 0 1 2⟩
     (qmaToffoliPermutation 2 id Function.injective_id) :=
   toffoli_implements 2 2 id Function.injective_id
-/-- By construction this truth table flips 110 to 111; the kernel evaluates
-the finite computation. The full circuit equality is a separate theorem above. -/
 example : qmaToffoliBits ![1, 1, 0] = ![1, 1, 1] := by decide
-/-- By construction a zero control preserves 101; the kernel evaluates this
-finite truth-table example. -/
 example : qmaToffoliBits ![1, 0, 1] = ![1, 0, 1] := by decide
-#check hadamard_paintThree
-#check phaseT_paintThree
-#check controlledNot_paintThree_basis
 assert_pure_kernel paintThree_at
 assert_pure_kernel paintThree_original
 assert_pure_kernel paintThree_injective

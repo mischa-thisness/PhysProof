@@ -5,8 +5,11 @@ Source: lean/OAI/Geometry/PlaneColoring/Assembly.lean
 PhysProof changes: namespace and import paths; Lean 4.30 compatibility.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Tactic
 import Mathlib.Topology.MetricSpace.Pseudo.Defs
+
+/-! Plane Coloring: Assembly — Formalizes `exists_unit_distance_coloring_of_center_cover`. -/
 
 namespace PhysProof
 
@@ -14,9 +17,6 @@ noncomputable section
 
 namespace PlaneColoring
 
-/-- A covering by small cells, whose equally colored distinct centers are far
-apart, gives a proper coloring of the unit-distance graph. The covering need
-not form a partition: classical choice assigns boundary points to one cell. -/
 theorem exists_unit_distance_coloring_of_center_cover
     {X I : Type*} [PseudoMetricSpace X] {k : ℕ}
     (center : I → X) (color : I → Fin k) (r : ℝ)

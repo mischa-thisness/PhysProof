@@ -1,29 +1,13 @@
 import PhysProof.Targets.GridIsoperimetry.Core
 
-/-!
-# Grid Isoperimetry — Bounded-Use Edge Circuits & Multi-Family Indexed Unions
+/-! First parallel arm shard of `PhysProof.Targets.GridIsoperimetry` (imports `Core` only): - Bounded-use edge-circuit linear area-law hierarchy (`2 D log q`). -/
 
-First parallel arm shard of `PhysProof.Targets.GridIsoperimetry` (imports `Core` only):
-- Bounded-use edge-circuit linear area-law hierarchy (`2 * D * log q`).
-- Multi-region joint dynamical-and-geometric minimum hierarchy.
-- Finite-family (`s.biUnion f`) and multi-family (`s.biUnion f`, `t.biUnion g`,
-  `u.biUnion h`) union entropy, mutual information, tripartite information, and
-  narrow-box mixed `properBox`-left / `everyLine`-right 4-partition CMI bounds.
--/
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.GridAreaLaw
 open GridQuantumState
 
 variable {L : ℕ}
 
-/-! ### Bounded-Use Edge-Circuit Linear Area-Law Hierarchy (`2 * D * log q`) -/
-
-/-- **Two-region union entropy bound for a bounded-use edge circuit:**
-For any state prepared from `productGround c` by an edge circuit `gs` using each edge at most
-`D` times, and any regions `A, B` (with no geometric strip or box hypothesis),
-`vonNeumannEntropy (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) (A ∪ B) ≤
-  (2 * D * log q) * (boundary A + boundary B)`. -/
 theorem vonNeumannEntropy_union_edge_circuit_le_add_boundary {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (c : Configuration L q) (D : ℕ)
     (hD : ∀ e : Edge L, (gs.map EdgeGate.edge).count e ≤ D) :
@@ -34,9 +18,6 @@ theorem vonNeumannEntropy_union_edge_circuit_le_add_boundary {q : ℕ}
   have hnonneg : 0 ≤ 2 * (D : ℝ) * Real.log q := by positivity
   linarith [mul_le_mul_of_nonneg_left hbu hnonneg]
 
-/-- **Indexed finite-union (`biUnion`) entropy bound for a bounded-use edge circuit:**
-For any finite family `s` of regions `f i`, a `D`-bounded-use edge circuit state satisfies
-`vonNeumannEntropy Ω (s.biUnion f) ≤ (2 * D * log q) * ∑ i ∈ s, boundary (f i)`. -/
 theorem vonNeumannEntropy_biUnion_edge_circuit_le_sum_boundary {q : ℕ} {ι : Type*}
     (gs : List (EdgeGate L q)) (s : Finset ι) (f : ι → Finset (Vertex L))
     (c : Configuration L q) (D : ℕ)
@@ -50,9 +31,6 @@ theorem vonNeumannEntropy_biUnion_edge_circuit_le_sum_boundary {q : ℕ} {ι : T
   have hnonneg : 0 ≤ 2 * (D : ℝ) * Real.log q := by positivity
   linarith [mul_le_mul_of_nonneg_left hbu hnonneg]
 
-/-- **Three-region union entropy bound for a bounded-use edge circuit:**
-For any regions `A, B, C` and a `D`-bounded-use edge circuit state,
-`vonNeumannEntropy Ω (A ∪ B ∪ C) ≤ (2 * D * log q) * (boundary A + boundary B + boundary C)`. -/
 theorem vonNeumannEntropy_union₃_edge_circuit_le_add_boundary {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (c : Configuration L q) (D : ℕ)
     (hD : ∀ e : Edge L, (gs.map EdgeGate.edge).count e ≤ D) :
@@ -67,9 +45,6 @@ theorem vonNeumannEntropy_union₃_edge_circuit_le_add_boundary {q : ℕ}
     mul_le_mul_of_nonneg_left (by linarith) hnonneg
   exact h1.trans h2
 
-/-- **Complementary-cut mutual-information bound for a bounded-use edge circuit:**
-For any region `A` and a `D`-bounded-use edge circuit state `Ω`,
-`mutualInformation Ω A Aᶜ ≤ (4 * D * log q) * boundary A`. -/
 theorem mutualInfo_compl_right_edge_circuit_le_boundary {q : ℕ}
     (gs : List (EdgeGate L q)) (A : Finset (Vertex L)) (c : Configuration L q) (D : ℕ)
     (hD : ∀ e : Edge L, (gs.map EdgeGate.edge).count e ≤ D) :
@@ -80,9 +55,6 @@ theorem mutualInfo_compl_right_edge_circuit_le_boundary {q : ℕ}
   rw [mutualInformation_compl_right _ hΩ A]
   linarith [entropy_edge_circuit_le_boundary gs A c D hD]
 
-/-- **Complementary-cut two-sided conditional-entropy bound for a bounded-use edge circuit:**
-For any region `A` and a `D`-bounded-use edge circuit state `Ω`,
-`|conditionalEntropy Ω A Aᶜ| ≤ (2 * D * log q) * boundary A`. -/
 theorem abs_condEntropy_compl_right_edge_circuit_le_boundary {q : ℕ}
     (gs : List (EdgeGate L q)) (A : Finset (Vertex L)) (c : Configuration L q) (D : ℕ)
     (hD : ∀ e : Edge L, (gs.map EdgeGate.edge).count e ≤ D) :
@@ -94,9 +66,6 @@ theorem abs_condEntropy_compl_right_edge_circuit_le_boundary {q : ℕ}
     abs_of_nonneg (vonNeumannEntropy_nonneg _ hΩ A)]
   exact entropy_edge_circuit_le_boundary gs A c D hD
 
-/-- **Negated conditional-entropy bound for a bounded-use edge circuit:**
-For any regions `A, B` and a `D`-bounded-use edge circuit state `Ω`,
-`-conditionalEntropy Ω A B ≤ (2 * D * log q) * boundary B`. -/
 theorem neg_conditionalEntropy_edge_circuit_le_boundary {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (c : Configuration L q) (D : ℕ)
     (hD : ∀ e : Edge L, (gs.map EdgeGate.edge).count e ≤ D) :
@@ -107,9 +76,6 @@ theorem neg_conditionalEntropy_edge_circuit_le_boundary {q : ℕ}
   exact (neg_conditionalEntropy_le_vonNeumannEntropy _ hΩ A B).trans
     (entropy_edge_circuit_le_boundary gs B c D hD)
 
-/-- **Two-sided conditional-entropy bound for a bounded-use edge circuit:**
-For any regions `A, B` and a `D`-bounded-use edge circuit state `Ω`,
-`|conditionalEntropy Ω A B| ≤ (2 * D * log q) * (boundary A + boundary B)`. -/
 theorem abs_conditionalEntropy_edge_circuit_le_add_boundary {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (c : Configuration L q) (D : ℕ)
     (hD : ∀ e : Edge L, (gs.map EdgeGate.edge).count e ≤ D) :
@@ -124,9 +90,6 @@ theorem abs_conditionalEntropy_edge_circuit_le_add_boundary {q : ℕ}
   have hnonneg : 0 ≤ 2 * (D : ℝ) * Real.log q := by positivity
   nlinarith
 
-/-- **One-sided mutual-information bound for a bounded-use edge circuit:**
-For any regions `A, B` and a `D`-bounded-use edge circuit state `Ω`,
-`mutualInformation Ω A B ≤ (2 * D * log q) * (boundary A + boundary B)`. -/
 theorem mutualInformation_edge_circuit_le_add_boundary {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (c : Configuration L q) (D : ℕ)
     (hD : ∀ e : Edge L, (gs.map EdgeGate.edge).count e ≤ D) :
@@ -138,9 +101,6 @@ theorem mutualInformation_edge_circuit_le_add_boundary {q : ℕ}
   have hB := entropy_edge_circuit_le_boundary gs B c D hD
   linarith [mutualInformation_le_add_vonNeumannEntropy _ hΩ A B]
 
-/-- **Two-sided mutual-information bound for a bounded-use edge circuit:**
-For any regions `A, B` and a `D`-bounded-use edge circuit state `Ω`,
-`|mutualInformation Ω A B| ≤ (2 * D * log q) * (boundary A + boundary B)`. -/
 theorem abs_mutualInformation_edge_circuit_le_add_boundary {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (c : Configuration L q) (D : ℕ)
     (hD : ∀ e : Edge L, (gs.map EdgeGate.edge).count e ≤ D) :
@@ -153,9 +113,6 @@ theorem abs_mutualInformation_edge_circuit_le_add_boundary {q : ℕ}
     (vonNeumannEntropy_union_edge_circuit_le_add_boundary gs A B c D hD)
   linarith
 
-/-- **Complementary-union conditional-mutual-information bound for a bounded-use edge circuit:**
-For any disjoint regions `A, B` and a `D`-bounded-use edge circuit state `Ω`,
-`|conditionalMutualInformation Ω A B (A ∪ B)ᶜ| ≤ (2 * D * log q) * (boundary A + boundary B)`. -/
 theorem abs_condMutualInfo_compl_union_edge_circuit_le_add_boundary {q : ℕ}
     (gs : List (EdgeGate L q)) {A B : Finset (Vertex L)} (hAB : Disjoint A B)
     (c : Configuration L q) (D : ℕ)
@@ -168,11 +125,6 @@ theorem abs_condMutualInfo_compl_union_edge_circuit_le_add_boundary {q : ℕ}
   rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hAB]
   exact abs_mutualInformation_edge_circuit_le_add_boundary gs A B c D hD
 
-/-- **Symmetric `(1, 1, 2)` two-sided conditional-mutual-information bound for a bounded-use
-edge circuit:**
-For any regions `A, B, C` and a `D`-bounded-use edge circuit state `Ω`,
-`|conditionalMutualInformation Ω A B C| ≤
-  (2 * D * log q) * (boundary A + boundary B + 2 * boundary C)`. -/
 theorem abs_condMutualInfo_edge_circuit_le_boundary {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (c : Configuration L q) (D : ℕ)
     (hD : ∀ e : Edge L, (gs.map EdgeGate.edge).count e ≤ D) :
@@ -190,11 +142,6 @@ theorem abs_condMutualInfo_edge_circuit_le_boundary {q : ℕ}
   rw [abs_le]
   constructor <;> linarith
 
-/-- **Symmetric factor-of-2 two-sided tripartite-information bound for a bounded-use edge
-circuit:**
-For any regions `A, B, C` and a `D`-bounded-use edge circuit state `Ω`,
-`|tripartiteInformation Ω A B C| ≤
-  (4 * D * log q) * (boundary A + boundary B + boundary C)`. -/
 theorem abs_tripartiteInfo_edge_circuit_le_add_boundary {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (c : Configuration L q) (D : ℕ)
     (hD : ∀ e : Edge L, (gs.map EdgeGate.edge).count e ≤ D) :
@@ -215,11 +162,6 @@ theorem abs_tripartiteInfo_edge_circuit_le_add_boundary {q : ℕ}
   rw [abs_le]
   constructor <;> linarith
 
-/-- **Joint dynamical-and-geometric minimum bound for a bounded-use edge circuit:**
-When `A` satisfies both the column-strip dichotomy on `S` and the row-strip dichotomy on `R`,
-any `D`-bounded-use edge circuit state satisfies the minimum of the dynamical (`2 * D`) and
-geometric (`min(|S|, |R|)`) area-law bounds:
-`vonNeumannEntropy Ω A ≤ (min (2 * D) (min |S| |R|) * log q) * boundary A`. -/
 theorem vonNeumannEntropy_edge_circuit_le_min_depth_dichotomy {q : ℕ}
     (gs : List (EdgeGate L q)) (A : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -239,12 +181,6 @@ theorem vonNeumannEntropy_edge_circuit_le_min_depth_dichotomy {q : ℕ}
     exact vonNeumannEntropy_le_min_colSupport_rowSupport_mul_log_bdry_of_dichotomy
       _ hΩ A S R hAS hAR
 
-/-- **Percolating complement-box three-region union mutual-information bound:**
-If `A` satisfies both the column-strip dichotomy on `S` and the row-strip dichotomy on `R`, and
-`C` meets every row and every column with `Cᶜ` supported in `R × S`, then for *any* region `B`
-(with zero geometric hypotheses on `B`),
-`|mutualInformation Ω A (B ∪ C)| ≤
-  (min(|S|, |R|) * log q) * (boundary A + boundary B + boundary C)`. -/
 theorem abs_mutualInfo_union_right_le_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} (Ω : State L q) (hΩ : ‖Ω‖ = 1) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
     (hAS : ((∀ i : Fin L, ∃ j, (i, j) ∉ A) ∧ (∀ i j : Fin L, (i, j) ∈ A → j ∈ S)) ∨
@@ -270,10 +206,6 @@ theorem abs_mutualInfo_union_right_le_min_colRow_compl_log_bdry_of_everyLine
   rw [abs_le]
   constructor <;> linarith
 
-/-- **Three-region union mutual-information bound for a bounded-use edge circuit:**
-For any regions `A, B, C` and a `D`-bounded-use edge circuit state `Ω`,
-`|mutualInformation Ω A (B ∪ C)| ≤
-  (2 * D * log q) * (boundary A + boundary B + boundary C)`. -/
 theorem abs_mutualInfo_union_right_edge_circuit_le_add_boundary {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (c : Configuration L q) (D : ℕ)
     (hD : ∀ e : Edge L, (gs.map EdgeGate.edge).count e ≤ D) :
@@ -291,12 +223,6 @@ theorem abs_mutualInfo_union_right_edge_circuit_le_add_boundary {q : ℕ}
   rw [abs_le]
   constructor <;> linarith
 
-/-! ### Multi-Region Joint Dynamical-and-Geometric Minimum Hierarchy -/
-
-/-- **Joint dynamical-and-geometric complementary-cut mutual-information bound:**
-When `A` satisfies both the column-strip dichotomy on `S` and the row-strip dichotomy on `R`,
-any `D`-bounded-use edge circuit state `Ω` satisfies
-`mutualInformation Ω A Aᶜ ≤ (2 * min (2 * D) (min |S| |R|) * log q) * boundary A`. -/
 theorem mutualInfo_compl_right_edge_circuit_le_two_min_depth_dichotomy {q : ℕ}
     (gs : List (EdgeGate L q)) (A : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -316,10 +242,6 @@ theorem mutualInfo_compl_right_edge_circuit_le_two_min_depth_dichotomy {q : ℕ}
     exact mutualInfo_compl_right_le_two_min_colSupport_rowSupport_log_bdry_of_dichotomy
       _ hΩ A S R hAS hAR
 
-/-- **Joint dynamical-and-geometric complementary-cut conditional-entropy bound:**
-When `A` satisfies both the column-strip dichotomy on `S` and the row-strip dichotomy on `R`,
-any `D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalEntropy Ω A Aᶜ| ≤ (min (2 * D) (min |S| |R|) * log q) * boundary A`. -/
 theorem abs_condEntropy_compl_right_edge_circuit_le_min_depth_dichotomy {q : ℕ}
     (gs : List (EdgeGate L q)) (A : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -339,10 +261,6 @@ theorem abs_condEntropy_compl_right_edge_circuit_le_min_depth_dichotomy {q : ℕ
     exact abs_condEntropy_compl_right_le_min_colSupport_rowSupport_log_bdry_of_dichotomy
       _ hΩ A S R hAS hAR
 
-/-- **Joint dynamical-and-geometric negated conditional-entropy bound:**
-For any region `A` (with zero geometric hypotheses on `A`) and any conditioning region `B`
-satisfying both the column-strip dichotomy on `S` and the row-strip dichotomy on `R`,
-`-conditionalEntropy Ω A B ≤ (min (2 * D) (min |S| |R|) * log q) * boundary B`. -/
 theorem neg_conditionalEntropy_edge_circuit_le_min_depth_dichotomy {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -362,10 +280,6 @@ theorem neg_conditionalEntropy_edge_circuit_le_min_depth_dichotomy {q : ℕ}
     exact neg_conditionalEntropy_le_min_colSupport_rowSupport_mul_log_bdry_of_dichotomy
       _ hΩ A B S R hBS hBR
 
-/-- **Joint dynamical-and-geometric shared-box mutual-information upper bound:**
-Whenever `A` and `B` satisfy both the column-strip dichotomy on `S` and the row-strip dichotomy
-on `R`, any `D`-bounded-use edge circuit state `Ω` satisfies
-`mutualInformation Ω A B ≤ (min (2 * D) (min |S| |R|) * log q) * (boundary A + boundary B)`. -/
 theorem mutualInformation_edge_circuit_le_min_depth_dichotomy {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -390,13 +304,6 @@ theorem mutualInformation_edge_circuit_le_min_depth_dichotomy {q : ℕ}
     exact mutualInformation_le_min_colSupport_rowSupport_log_add_bdry_of_dichotomy
       _ hΩ A B S R hAS hAR hBS hBR
 
-/-- **Asymmetric two-region joint dynamical-and-geometric mutual-information bound:**
-Whenever `A` satisfies the 2D dichotomy for `(SA, RA)` and `B` satisfies it for `(SB, RB)`
-independently, any `D`-bounded-use edge circuit state `Ω` selects the tighter of `2 * D` and
-`min(|S|, |R|)` for each region separately:
-`mutualInformation Ω A B ≤
-  (min (2 * D) (min |SA| |RA|) * log q) * boundary A +
-    (min (2 * D) (min |SB| |RB|) * log q) * boundary B`. -/
 theorem mutualInformation_edge_circuit_le_add_min_depth_dichotomy {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (SA RA SB RB : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -418,12 +325,6 @@ theorem mutualInformation_edge_circuit_le_add_min_depth_dichotomy {q : ℕ}
     vonNeumannEntropy_edge_circuit_le_min_depth_dichotomy gs A SA RA c D hD hAS hAR,
     vonNeumannEntropy_edge_circuit_le_min_depth_dichotomy gs B SB RB c D hD hBS hBR]
 
-/-- **Asymmetric 4-partition joint dynamical-and-geometric conditional-mutual-information bound:**
-For disjoint `A, B` satisfying the 2D dichotomy for `(SA, RA)` and `(SB, RB)` respectively,
-any `D`-bounded-use edge circuit state `Ω` satisfies
-`conditionalMutualInformation Ω A B (A ∪ B)ᶜ ≤
-  (min (2 * D) (min |SA| |RA|) * log q) * boundary A +
-    (min (2 * D) (min |SB| |RB|) * log q) * boundary B`. -/
 theorem condMutualInfo_compl_union_edge_circuit_le_add_min_depth_dichotomy {q : ℕ}
     (gs : List (EdgeGate L q)) {A B : Finset (Vertex L)} (hAB : Disjoint A B)
     (SA RA SB RB : Finset (Fin L)) (c : Configuration L q) (D : ℕ)
@@ -446,11 +347,6 @@ theorem condMutualInfo_compl_union_edge_circuit_le_add_min_depth_dichotomy {q : 
   exact mutualInformation_edge_circuit_le_add_min_depth_dichotomy
     gs A B SA RA SB RB c D hD hAS hAR hBS hBR
 
-/-- **Joint dynamical-and-geometric two-region union-entropy bound (`properBox`):**
-When `A, B` are supported in a proper 2D box `R × S`, any `D`-bounded-use edge circuit state `Ω`
-satisfies
-`vonNeumannEntropy Ω (A ∪ B) ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + boundary B)`. -/
 theorem vonNeumannEntropy_union_edge_circuit_le_min_depth_properBox {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -472,11 +368,6 @@ theorem vonNeumannEntropy_union_edge_circuit_le_min_depth_properBox {q : ℕ}
     exact vonNeumannEntropy_union_le_min_colSupport_rowSupport_log_add_bdry_of_properBox
       _ hΩ A B S R hproperS hproperR hSA hSB hRA hRB
 
-/-- **Joint dynamical-and-geometric two-sided conditional-entropy bound (`properBox`):**
-When `A, B` are supported in a proper 2D box `R × S`, any `D`-bounded-use edge circuit state `Ω`
-satisfies
-`|conditionalEntropy Ω A B| ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + boundary B)`. -/
 theorem abs_conditionalEntropy_edge_circuit_le_min_depth_properBox {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -498,11 +389,6 @@ theorem abs_conditionalEntropy_edge_circuit_le_min_depth_properBox {q : ℕ}
     exact abs_conditionalEntropy_le_min_colSupport_rowSupport_log_add_bdry_of_properBox
       _ hΩ A B S R hproperS hproperR hSA hSB hRA hRB
 
-/-- **Joint dynamical-and-geometric two-sided mutual-information bound (`properBox`):**
-When `A, B` are supported in a proper 2D box `R × S`, any `D`-bounded-use edge circuit state `Ω`
-satisfies
-`|mutualInformation Ω A B| ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + boundary B)`. -/
 theorem abs_mutualInformation_edge_circuit_le_min_depth_properBox {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -524,11 +410,6 @@ theorem abs_mutualInformation_edge_circuit_le_min_depth_properBox {q : ℕ}
     exact abs_mutualInformation_le_min_colSupport_rowSupport_log_add_bdry_of_properBox
       _ hΩ A B S R hproperS hproperR hSA hSB hRA hRB
 
-/-- **Joint dynamical-and-geometric three-region union-entropy bound (`properBox`):**
-When `A, B, C` are supported in a proper 2D box `R × S`, any `D`-bounded-use edge circuit state
-`Ω` satisfies
-`vonNeumannEntropy Ω (A ∪ B ∪ C) ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + boundary B + boundary C)`. -/
 theorem vonNeumannEntropy_union₃_edge_circuit_le_min_depth_properBox {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -553,11 +434,6 @@ theorem vonNeumannEntropy_union₃_edge_circuit_le_min_depth_properBox {q : ℕ}
     exact vonNeumannEntropy_union₃_le_min_colSupport_rowSupport_log_add_bdry_of_properBox
       _ hΩ A B C S R hproperS hproperR hSA hSB hSC hRA hRB hRC
 
-/-- **Joint dynamical-and-geometric three-region union mutual-information bound (`properBox`):**
-When `A, B, C` are supported in a proper 2D box `R × S`, any `D`-bounded-use edge circuit state
-`Ω` satisfies
-`|mutualInformation Ω A (B ∪ C)| ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + boundary B + boundary C)`. -/
 theorem abs_mutualInfo_union_right_edge_circuit_le_min_depth_properBox {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -582,12 +458,6 @@ theorem abs_mutualInfo_union_right_edge_circuit_le_min_depth_properBox {q : ℕ}
     exact abs_mutualInfo_union_right_le_min_colSupport_rowSupport_log_bdry_of_properBox
       _ hΩ A B C S R hproperS hproperR hSA hRA hSB hRB hSC hRC
 
-/-- **Symmetric `(1, 1, 2)` joint dynamical-and-geometric conditional-mutual-information bound
-(`properBox`):**
-When `A, B, C` are supported in a proper 2D box `R × S`, any `D`-bounded-use edge circuit state
-`Ω` satisfies
-`|conditionalMutualInformation Ω A B C| ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + boundary B + 2 * boundary C)`. -/
 theorem abs_condMutualInfo_edge_circuit_le_symm_min_depth_properBox {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -612,12 +482,6 @@ theorem abs_condMutualInfo_edge_circuit_le_symm_min_depth_properBox {q : ℕ}
     exact abs_condMutualInfo_le_symm_min_colSupport_rowSupport_log_bdry_of_properBox
       _ hΩ A B C S R hproperS hproperR hSA hRA hSB hRB hSC hRC
 
-/-- **Symmetric factor-of-2 joint dynamical-and-geometric tripartite-information bound
-(`properBox`):**
-When `A, B, C` are supported in a proper 2D box `R × S`, any `D`-bounded-use edge circuit state
-`Ω` satisfies
-`|tripartiteInformation Ω A B C| ≤
-  2 * (min (2 * D) (min |S| |R|) * log q) * (boundary A + boundary B + boundary C)`. -/
 theorem abs_tripartiteInfo_edge_circuit_le_two_min_depth_properBox {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -642,11 +506,6 @@ theorem abs_tripartiteInfo_edge_circuit_le_two_min_depth_properBox {q : ℕ}
     exact abs_tripartiteInfo_le_two_min_colSupport_rowSupport_log_bdry_of_properBox
       _ hΩ A B C S R hproperS hproperR hSA hSB hSC hRA hRB hRC
 
-/-- **Joint dynamical-and-geometric two-region union-entropy bound (`everyLine`):**
-If `B` meets every row and every column with `Bᶜ` supported in `R × S`, then for *any* region
-`A` (with zero geometric hypotheses on `A`), any `D`-bounded-use edge circuit state `Ω` satisfies
-`vonNeumannEntropy Ω (A ∪ B) ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + boundary B)`. -/
 theorem vonNeumannEntropy_union_edge_circuit_le_min_depth_everyLine {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -667,11 +526,6 @@ theorem vonNeumannEntropy_union_edge_circuit_le_min_depth_everyLine {q : ℕ}
     exact vonNeumannEntropy_union_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
       _ hΩ A B S R hrowB hcolB hSB hRB
 
-/-- **Joint dynamical-and-geometric two-sided conditional-entropy bound (`everyLine`):**
-If `B` meets every row and every column with `Bᶜ` supported in `R × S`, then for *any* region
-`A` (with zero geometric hypotheses on `A`), any `D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalEntropy Ω A B| ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + boundary B)`. -/
 theorem abs_conditionalEntropy_edge_circuit_le_min_depth_everyLine {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -692,12 +546,6 @@ theorem abs_conditionalEntropy_edge_circuit_le_min_depth_everyLine {q : ℕ}
     exact abs_conditionalEntropy_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
       _ hΩ A B S R hrowB hcolB hSB hRB
 
-/-- **Joint dynamical-and-geometric two-sided mutual-information bound (`everyLine`):**
-If `A` satisfies both the column-strip dichotomy on `S` and the row-strip dichotomy on `R`, and
-`B` meets every row and every column with `Bᶜ` supported in `R × S`, any `D`-bounded-use edge
-circuit state `Ω` satisfies
-`|mutualInformation Ω A B| ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + boundary B)`. -/
 theorem abs_mutualInformation_edge_circuit_le_min_depth_everyLine {q : ℕ}
     (gs : List (EdgeGate L q)) (A B : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -722,12 +570,6 @@ theorem abs_mutualInformation_edge_circuit_le_min_depth_everyLine {q : ℕ}
     exact abs_mutualInformation_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
       _ hΩ A B S R hAS hAR hrowB hcolB hSB hRB
 
-/-- **Joint dynamical-and-geometric three-region union-entropy bound (`everyLine`):**
-If `C` meets every row and every column with `Cᶜ` supported in `R × S`, then for *any* regions
-`A, B` (with zero geometric hypotheses on `A` or `B`), any `D`-bounded-use edge circuit state
-`Ω` satisfies
-`vonNeumannEntropy Ω (A ∪ B ∪ C) ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + boundary B + boundary C)`. -/
 theorem vonNeumannEntropy_union₃_edge_circuit_le_min_depth_everyLine {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -749,12 +591,6 @@ theorem vonNeumannEntropy_union₃_edge_circuit_le_min_depth_everyLine {q : ℕ}
     exact vonNeumannEntropy_union₃_le_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
       _ hΩ A B C S R hrowC hcolC hSC hRC
 
-/-- **Joint dynamical-and-geometric three-region union mutual-information bound (`everyLine`):**
-If `A` satisfies both the column-strip dichotomy on `S` and the row-strip dichotomy on `R`, and
-`C` meets every row and every column with `Cᶜ` supported in `R × S`, then for *any* region `B`
-(with zero geometric hypotheses on `B`), any `D`-bounded-use edge circuit state `Ω` satisfies
-`|mutualInformation Ω A (B ∪ C)| ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + boundary B + boundary C)`. -/
 theorem abs_mutualInfo_union_right_edge_circuit_le_min_depth_everyLine {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -780,13 +616,6 @@ theorem abs_mutualInfo_union_right_edge_circuit_le_min_depth_everyLine {q : ℕ}
     exact abs_mutualInfo_union_right_le_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ A B C S R hAS hAR hrowC hcolC hSC hRC
 
-/-- **Symmetric `(1, 1, 2)` joint dynamical-and-geometric conditional-mutual-information bound
-(`everyLine`):**
-If `C` meets every row and every column with `Cᶜ` supported in `R × S`, then for *any* regions
-`A, B` (with zero geometric hypotheses on `A` or `B`), any `D`-bounded-use edge circuit state
-`Ω` satisfies
-`|conditionalMutualInformation Ω A B C| ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + boundary B + 2 * boundary C)`. -/
 theorem abs_condMutualInfo_edge_circuit_le_symm_min_depth_everyLine {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -808,13 +637,6 @@ theorem abs_condMutualInfo_edge_circuit_le_symm_min_depth_everyLine {q : ℕ}
     exact abs_condMutualInfo_le_symm_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
       _ hΩ A B C S R hrowC hcolC hSC hRC
 
-/-- **Symmetric factor-of-2 joint dynamical-and-geometric tripartite-information bound
-(`everyLine`):**
-If `A` satisfies both the column-strip dichotomy on `S` and the row-strip dichotomy on `R`, and
-`B` and `C` both meet every row and every column with `Bᶜ, Cᶜ` supported in `R × S`, any
-`D`-bounded-use edge circuit state `Ω` satisfies
-`|tripartiteInformation Ω A B C| ≤
-  2 * (min (2 * D) (min |S| |R|) * log q) * (boundary A + boundary B + boundary C)`. -/
 theorem abs_tripartiteInfo_edge_circuit_le_two_min_depth_everyLine {q : ℕ}
     (gs : List (EdgeGate L q)) (A B C : Finset (Vertex L)) (S R : Finset (Fin L))
     (c : Configuration L q) (D : ℕ)
@@ -844,28 +666,6 @@ theorem abs_tripartiteInfo_edge_circuit_le_two_min_depth_everyLine {q : ℕ}
     exact abs_tripartiteInfo_le_two_min_colSupport_rowSupport_compl_log_bdry_of_everyLine
       _ hΩ A B C S R hAS hAR hrowB hcolB hSB hRB hrowC hcolC hSC hRC
 
-/-! ### Finite-Family Indexed-Union (`s.biUnion f`) Linear Area-Law Hierarchy
-
-We lift the single-region, two-region, and three-region linear-boundary bounds to arbitrary
-finite-family indexed unions `s.biUnion f` (`s : Finset ι`, `f : ι → Finset (Vertex L)`) by
-combining subadditivity of the grid perimeter (`boundary_biUnion_le s f`:
-`boundary (s.biUnion f) ≤ ∑ k ∈ s, boundary (f k)`) with two dual set-theoretic closure mechanisms:
-1. **Universal downward box closure (`properColStrip`, `properRowStrip`, `properBox`):** If every
-   member `f k` (`k ∈ s`) is supported in `S` (or `R × S`), then `s.biUnion f` is also supported in
-   `S` (or `R × S`) for *every* `s : Finset ι` (including `s = ∅`, where `s.biUnion f = ∅`
-   satisfies the support condition vacuously).
-2. **Existential upward percolating-complement closure (`everyRow`, `everyCol`, `everyLine`):**
-   Whereas `s = ∅` cannot percolate (confirming the Heartbeat #828 falsifier), the presence of a
-   *single* percolating anchor `k₀ ∈ s` whose region `f k₀` meets every row/column with `(f k₀)ᶜ`
-   supported in `S` (or `R × S`) forces `s.biUnion f` (and `A ∪ s.biUnion f`) to percolate with
-   complement contained in `(f k₀)ᶜ ⊆ R × S`, while leaving all other regions `f k` (`k ≠ k₀`)
-   completely unconstrained. -/
-
-/-- **Proper-column-strip indexed-union (`biUnion`) entropy bound:**
-If `S` is a proper column strip (`∃ j₀ : Fin L, j₀ ∉ S`) and every region `f k` (`k ∈ s`) has
-column support in `S`, then `s.biUnion f` also has column support in `S`, so
-`vonNeumannEntropy Ω (s.biUnion f) ≤ (|S| * log q) * ∑ k ∈ s, boundary (f k)` for every unit
-vector `Ω`. -/
 theorem vonNeumannEntropy_biUnion_le_colSupport_mul_log_sum_bdry_of_properColStrip
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L)) (S : Finset (Fin L))
@@ -885,11 +685,6 @@ theorem vonNeumannEntropy_biUnion_le_colSupport_mul_log_sum_bdry_of_properColStr
     mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg q)
   linarith [mul_le_mul_of_nonneg_left hbu hnonneg]
 
-/-- **Proper-row-strip indexed-union (`biUnion`) entropy bound:**
-If `R` is a proper row strip (`∃ i₀ : Fin L, i₀ ∉ R`) and every region `f k` (`k ∈ s`) has row
-support in `R`, then `s.biUnion f` also has row support in `R`, so
-`vonNeumannEntropy Ω (s.biUnion f) ≤ (|R| * log q) * ∑ k ∈ s, boundary (f k)` for every unit
-vector `Ω`. -/
 theorem vonNeumannEntropy_biUnion_le_rowSupport_mul_log_sum_bdry_of_properRowStrip
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L)) (R : Finset (Fin L))
@@ -909,11 +704,6 @@ theorem vonNeumannEntropy_biUnion_le_rowSupport_mul_log_sum_bdry_of_properRowStr
     mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg q)
   linarith [mul_le_mul_of_nonneg_left hbu hnonneg]
 
-/-- **Proper 2D rectangular-box indexed-union (`biUnion`) entropy bound:**
-If `S` is a proper column strip, `R` is a proper row strip, and every region `f k` (`k ∈ s`) is
-supported in `R × S`, then
-`vonNeumannEntropy Ω (s.biUnion f) ≤ (min(|S|, |R|) * log q) * ∑ k ∈ s, boundary (f k)` for every
-unit vector `Ω`. -/
 theorem vonNeumannEntropy_biUnion_le_min_colSupport_rowSupport_log_sum_bdry_of_properBox
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L)) (S R : Finset (Fin L))
@@ -930,11 +720,6 @@ theorem vonNeumannEntropy_biUnion_le_min_colSupport_rowSupport_log_sum_bdry_of_p
     exact vonNeumannEntropy_biUnion_le_rowSupport_mul_log_sum_bdry_of_properRowStrip
       Ω hΩ s f R hproperR hfR
 
-/-- **Percolating complement-strip indexed-union (`biUnion`) entropy bound (columns):**
-If at least one anchor index `k₀ ∈ s` has `f k₀` meeting every row and `(f k₀)ᶜ` column-supported
-in `S` (with *zero* geometric hypotheses on `f k` for `k ≠ k₀`), then `s.biUnion f` also meets
-every row with `(s.biUnion f)ᶜ ⊆ (f k₀)ᶜ` column-supported in `S`, so
-`vonNeumannEntropy Ω (s.biUnion f) ≤ (|S| * log q) * ∑ k ∈ s, boundary (f k)`. -/
 theorem vonNeumannEntropy_biUnion_le_colSupport_compl_log_sum_bdry_of_everyRow
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L)) (S : Finset (Fin L))
@@ -958,11 +743,6 @@ theorem vonNeumannEntropy_biUnion_le_colSupport_compl_log_sum_bdry_of_everyRow
     mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg q)
   linarith [mul_le_mul_of_nonneg_left hbu hnonneg]
 
-/-- **Percolating complement-strip indexed-union (`biUnion`) entropy bound (rows):**
-If at least one anchor index `k₀ ∈ s` has `f k₀` meeting every column and `(f k₀)ᶜ` row-supported
-in `R` (with *zero* geometric hypotheses on `f k` for `k ≠ k₀`), then `s.biUnion f` also meets
-every column with `(s.biUnion f)ᶜ ⊆ (f k₀)ᶜ` row-supported in `R`, so
-`vonNeumannEntropy Ω (s.biUnion f) ≤ (|R| * log q) * ∑ k ∈ s, boundary (f k)`. -/
 theorem vonNeumannEntropy_biUnion_le_rowSupport_compl_log_sum_bdry_of_everyCol
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L)) (R : Finset (Fin L))
@@ -986,10 +766,6 @@ theorem vonNeumannEntropy_biUnion_le_rowSupport_compl_log_sum_bdry_of_everyCol
     mul_nonneg (Nat.cast_nonneg _) (Real.log_natCast_nonneg q)
   linarith [mul_le_mul_of_nonneg_left hbu hnonneg]
 
-/-- **Percolating complement-box indexed-union (`biUnion`) entropy bound (`everyLine`):**
-If at least one anchor index `k₀ ∈ s` has `f k₀` meeting every row and every column with
-`(f k₀)ᶜ` supported in `R × S` (with *zero* geometric hypotheses on `f k` for `k ≠ k₀`), then
-`vonNeumannEntropy Ω (s.biUnion f) ≤ (min(|S|, |R|) * log q) * ∑ k ∈ s, boundary (f k)`. -/
 theorem vonNeumannEntropy_biUnion_le_min_colRow_compl_log_sum_bdry_of_everyLine
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L)) (S R : Finset (Fin L))
@@ -1008,11 +784,6 @@ theorem vonNeumannEntropy_biUnion_le_min_colRow_compl_log_sum_bdry_of_everyLine
     exact vonNeumannEntropy_biUnion_le_rowSupport_compl_log_sum_bdry_of_everyCol
       Ω hΩ s f R hk₀ hcol₀ hR₀
 
-/-- **Proper 2D rectangular-box union-with-indexed-union (`A ∪ s.biUnion f`) entropy bound:**
-If `S` is a proper column strip, `R` is a proper row strip, and `A` and every `f k` (`k ∈ s`) are
-supported in `R × S`, then
-`vonNeumannEntropy Ω (A ∪ s.biUnion f) ≤
-  (min(|S|, |R|) * log q) * (boundary A + ∑ k ∈ s, boundary (f k))`. -/
 theorem vonNeumannEntropy_union_biUnion_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1041,13 +812,6 @@ theorem vonNeumannEntropy_union_biUnion_le_min_colRow_log_bdry_of_properBox
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (Real.log_natCast_nonneg q)
   linarith [mul_le_mul_of_nonneg_left hbu hnonneg]
 
-/-- **Percolating complement-box union-with-indexed-union (`A ∪ s.biUnion f`) entropy bound
-(`everyLine`):**
-If at least one anchor index `k₀ ∈ s` has `f k₀` meeting every row and every column with
-`(f k₀)ᶜ` supported in `R × S`, then for *any* region `A` and *any* satellite regions `f k`
-(`k ≠ k₀`, with zero geometric hypotheses on `A` or `f k`),
-`vonNeumannEntropy Ω (A ∪ s.biUnion f) ≤
-  (min(|S|, |R|) * log q) * (boundary A + ∑ k ∈ s, boundary (f k))`. -/
 theorem vonNeumannEntropy_union_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1081,11 +845,6 @@ theorem vonNeumannEntropy_union_biUnion_le_min_colRow_compl_log_bdry_of_everyLin
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (Real.log_natCast_nonneg q)
   linarith [mul_le_mul_of_nonneg_left hbu hnonneg]
 
-/-- **Union-with-indexed-union (`A ∪ s.biUnion f`) entropy bound for a bounded-use edge circuit:**
-For any region `A` and finite family `s` of regions `f k`, any `D`-bounded-use edge circuit state
-`Ω` satisfies
-`vonNeumannEntropy Ω (A ∪ s.biUnion f) ≤
-  (2 * D * log q) * (boundary A + ∑ k ∈ s, boundary (f k))`. -/
 theorem vonNeumannEntropy_union_biUnion_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (A : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1100,12 +859,6 @@ theorem vonNeumannEntropy_union_biUnion_edge_circuit_le_add_sum_boundary
   have hnonneg : 0 ≤ 2 * (D : ℝ) * Real.log q := by positivity
   linarith [mul_le_mul_of_nonneg_left hbu hnonneg]
 
-/-- **Proper 2D rectangular-box two-sided conditional-entropy bound conditioned on an indexed
-union (`|S_Ω(A | s.biUnion f)|`):**
-If `S` is a proper column strip, `R` is a proper row strip, and `A` and every `f k` (`k ∈ s`) are
-supported in `R × S`, then
-`|conditionalEntropy Ω A (s.biUnion f)| ≤
-  (min(|S|, |R|) * log q) * (boundary A + ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_condEntropy_biUnion_right_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1134,13 +887,6 @@ theorem abs_condEntropy_biUnion_right_le_min_colRow_log_bdry_of_properBox
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (Real.log_natCast_nonneg q)
   linarith [mul_le_mul_of_nonneg_left hbu hnonneg]
 
-/-- **Percolating complement-box two-sided conditional-entropy bound conditioned on an indexed
-union (`|S_Ω(A | s.biUnion f)|`, `everyLine`):**
-If at least one anchor index `k₀ ∈ s` has `f k₀` meeting every row and every column with
-`(f k₀)ᶜ` supported in `R × S`, then for *any* region `A` and *any* satellite regions `f k`
-(`k ≠ k₀`, with zero geometric hypotheses on `A` or `f k`),
-`|conditionalEntropy Ω A (s.biUnion f)| ≤
-  (min(|S|, |R|) * log q) * (boundary A + ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_condEntropy_biUnion_right_le_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1174,12 +920,6 @@ theorem abs_condEntropy_biUnion_right_le_min_colRow_compl_log_bdry_of_everyLine
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (Real.log_natCast_nonneg q)
   linarith [mul_le_mul_of_nonneg_left hbu hnonneg]
 
-/-- **Two-sided conditional-entropy bound conditioned on an indexed union for a bounded-use edge
-circuit:**
-For any region `A` and finite family `s` of regions `f k`, any `D`-bounded-use edge circuit state
-`Ω` satisfies
-`|conditionalEntropy Ω A (s.biUnion f)| ≤
-  (2 * D * log q) * (boundary A + ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_condEntropy_biUnion_right_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (A : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1194,12 +934,6 @@ theorem abs_condEntropy_biUnion_right_edge_circuit_le_add_sum_boundary
   have hnonneg : 0 ≤ 2 * (D : ℝ) * Real.log q := by positivity
   linarith [mul_le_mul_of_nonneg_left hbu hnonneg]
 
-/-- **Proper 2D rectangular-box two-sided mutual-information bound against an indexed union
-(`|I_Ω(A : s.biUnion f)|`):**
-If `S` is a proper column strip, `R` is a proper row strip, and `A` and every `f k` (`k ∈ s`) are
-supported in `R × S`, then
-`|mutualInformation Ω A (s.biUnion f)| ≤
-  (min(|S|, |R|) * log q) * (boundary A + ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_mutualInfo_biUnion_right_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1228,13 +962,6 @@ theorem abs_mutualInfo_biUnion_right_le_min_colRow_log_bdry_of_properBox
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (Real.log_natCast_nonneg q)
   linarith [mul_le_mul_of_nonneg_left hbu hnonneg]
 
-/-- **Percolating complement-box two-sided mutual-information bound against an indexed union
-(`|I_Ω(A : s.biUnion f)|`, `everyLine`):**
-If `A` satisfies both the column-strip dichotomy on `S` and the row-strip dichotomy on `R`, and
-at least one anchor index `k₀ ∈ s` has `f k₀` meeting every row and every column with `(f k₀)ᶜ`
-supported in `R × S` (with *zero* geometric hypotheses on `f k` for `k ≠ k₀`), then
-`|mutualInformation Ω A (s.biUnion f)| ≤
-  (min(|S|, |R|) * log q) * (boundary A + ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_mutualInfo_biUnion_right_le_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1273,12 +1000,6 @@ theorem abs_mutualInfo_biUnion_right_le_min_colRow_compl_log_bdry_of_everyLine
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (Real.log_natCast_nonneg q)
   linarith [mul_le_mul_of_nonneg_left hbu hnonneg]
 
-/-- **Two-sided mutual-information bound against an indexed union for a bounded-use edge
-circuit:**
-For any region `A` and finite family `s` of regions `f k`, any `D`-bounded-use edge circuit state
-`Ω` satisfies
-`|mutualInformation Ω A (s.biUnion f)| ≤
-  (2 * D * log q) * (boundary A + ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_mutualInfo_biUnion_right_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (A : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1293,12 +1014,6 @@ theorem abs_mutualInfo_biUnion_right_edge_circuit_le_add_sum_boundary
   have hnonneg : 0 ≤ 2 * (D : ℝ) * Real.log q := by positivity
   linarith [mul_le_mul_of_nonneg_left hbu hnonneg]
 
-/-- **Symmetric `(1, 1, 2)` 2D rectangular-box conditional-mutual-information bound conditioned on
-an indexed union (`|I_Ω(A : B | s.biUnion f)|`, `properBox`):**
-If `S` is a proper column strip, `R` is a proper row strip, and `A, B` and every `f k` (`k ∈ s`)
-are supported in `R × S`, then
-`|conditionalMutualInformation Ω A B (s.biUnion f)| ≤
-  (min(|S|, |R|) * log q) * (boundary A + boundary B + 2 * ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_condMutualInfo_biUnion_cond_le_symm_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A B : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1330,13 +1045,6 @@ theorem abs_condMutualInfo_biUnion_cond_le_symm_min_colRow_log_bdry_of_properBox
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (Real.log_natCast_nonneg q)
   linarith [mul_le_mul_of_nonneg_left h2bu hnonneg]
 
-/-- **Symmetric `(1, 1, 2)` percolating complement-box conditional-mutual-information bound
-conditioned on an indexed union (`|I_Ω(A : B | s.biUnion f)|`, `everyLine`):**
-If at least one anchor index `k₀ ∈ s` has `f k₀` meeting every row and every column with
-`(f k₀)ᶜ` supported in `R × S`, then for *any* regions `A, B` and *any* satellite regions `f k`
-(`k ≠ k₀`, with zero geometric hypotheses on `A`, `B`, or `f k`),
-`|conditionalMutualInformation Ω A B (s.biUnion f)| ≤
-  (min(|S|, |R|) * log q) * (boundary A + boundary B + 2 * ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_condMutualInfo_biUnion_cond_le_symm_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A B : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1371,12 +1079,6 @@ theorem abs_condMutualInfo_biUnion_cond_le_symm_min_colRow_compl_log_bdry_of_eve
     mul_nonneg (le_min (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (Real.log_natCast_nonneg q)
   linarith [mul_le_mul_of_nonneg_left h2bu hnonneg]
 
-/-- **Symmetric `(1, 1, 2)` conditional-mutual-information bound conditioned on an indexed union
-for a bounded-use edge circuit:**
-For any regions `A, B` and finite family `s` of regions `f k`, any `D`-bounded-use edge circuit
-state `Ω` satisfies
-`|conditionalMutualInformation Ω A B (s.biUnion f)| ≤
-  (2 * D * log q) * (boundary A + boundary B + 2 * ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_condMutualInfo_biUnion_cond_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (A B : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1393,11 +1095,6 @@ theorem abs_condMutualInfo_biUnion_cond_edge_circuit_le_add_sum_boundary
   have hnonneg : 0 ≤ 2 * (D : ℝ) * Real.log q := by positivity
   linarith [mul_le_mul_of_nonneg_left h2bu hnonneg]
 
-/-- **Joint dynamical-and-geometric indexed-union (`s.biUnion f`) entropy bound (`properBox`):**
-When `S` is a proper column strip, `R` is a proper row strip, and every `f k` (`k ∈ s`) is
-supported in `R × S`, any `D`-bounded-use edge circuit state `Ω` satisfies
-`vonNeumannEntropy Ω (s.biUnion f) ≤
-  (min (2 * D) (min |S| |R|) * log q) * ∑ k ∈ s, boundary (f k)`. -/
 theorem vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_properBox
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L)) (S R : Finset (Fin L))
@@ -1419,12 +1116,6 @@ theorem vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_properBox
     exact vonNeumannEntropy_biUnion_le_min_colSupport_rowSupport_log_sum_bdry_of_properBox
       _ hΩ s f S R hproperS hproperR hfS hfR
 
-/-- **Joint dynamical-and-geometric indexed-union (`s.biUnion f`) entropy bound (`everyLine`):**
-When at least one anchor index `k₀ ∈ s` has `f k₀` meeting every row and every column with
-`(f k₀)ᶜ` supported in `R × S` (with zero geometric hypotheses on `f k` for `k ≠ k₀`), any
-`D`-bounded-use edge circuit state `Ω` satisfies
-`vonNeumannEntropy Ω (s.biUnion f) ≤
-  (min (2 * D) (min |S| |R|) * log q) * ∑ k ∈ s, boundary (f k)`. -/
 theorem vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L)) (S R : Finset (Fin L))
@@ -1448,12 +1139,6 @@ theorem vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_everyLine
     exact vonNeumannEntropy_biUnion_le_min_colRow_compl_log_sum_bdry_of_everyLine
       _ hΩ s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Joint dynamical-and-geometric union-with-indexed-union (`A ∪ s.biUnion f`) entropy bound
-(`properBox`):**
-When `S, R` are proper strips and `A` and every `f k` (`k ∈ s`) are supported in `R × S`, any
-`D`-bounded-use edge circuit state `Ω` satisfies
-`vonNeumannEntropy Ω (A ∪ s.biUnion f) ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + ∑ k ∈ s, boundary (f k))`. -/
 theorem vonNeumannEntropy_union_biUnion_edge_circuit_le_min_depth_properBox
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (A : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1477,13 +1162,6 @@ theorem vonNeumannEntropy_union_biUnion_edge_circuit_le_min_depth_properBox
     exact vonNeumannEntropy_union_biUnion_le_min_colRow_log_bdry_of_properBox
       _ hΩ A s f S R hproperS hproperR hSA hRA hfS hfR
 
-/-- **Joint dynamical-and-geometric union-with-indexed-union (`A ∪ s.biUnion f`) entropy bound
-(`everyLine`):**
-When at least one anchor index `k₀ ∈ s` has `f k₀` meeting every row and every column with
-`(f k₀)ᶜ` supported in `R × S` (with zero geometric hypotheses on `A` or `f k` for `k ≠ k₀`),
-any `D`-bounded-use edge circuit state `Ω` satisfies
-`vonNeumannEntropy Ω (A ∪ s.biUnion f) ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + ∑ k ∈ s, boundary (f k))`. -/
 theorem vonNeumannEntropy_union_biUnion_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (A : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1507,12 +1185,6 @@ theorem vonNeumannEntropy_union_biUnion_edge_circuit_le_min_depth_everyLine
     exact vonNeumannEntropy_union_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ A s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Joint dynamical-and-geometric two-sided conditional-entropy bound conditioned on an indexed
-union (`|S_Ω(A | s.biUnion f)|`, `properBox`):**
-When `S, R` are proper strips and `A` and every `f k` (`k ∈ s`) are supported in `R × S`, any
-`D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalEntropy Ω A (s.biUnion f)| ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_condEntropy_biUnion_right_edge_circuit_le_min_depth_properBox
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (A : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1536,13 +1208,6 @@ theorem abs_condEntropy_biUnion_right_edge_circuit_le_min_depth_properBox
     exact abs_condEntropy_biUnion_right_le_min_colRow_log_bdry_of_properBox
       _ hΩ A s f S R hproperS hproperR hSA hRA hfS hfR
 
-/-- **Joint dynamical-and-geometric two-sided conditional-entropy bound conditioned on an indexed
-union (`|S_Ω(A | s.biUnion f)|`, `everyLine`):**
-When at least one anchor index `k₀ ∈ s` has `f k₀` meeting every row and every column with
-`(f k₀)ᶜ` supported in `R × S` (with zero geometric hypotheses on `A` or `f k` for `k ≠ k₀`),
-any `D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalEntropy Ω A (s.biUnion f)| ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_condEntropy_biUnion_right_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (A : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1566,12 +1231,6 @@ theorem abs_condEntropy_biUnion_right_edge_circuit_le_min_depth_everyLine
     exact abs_condEntropy_biUnion_right_le_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ A s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Joint dynamical-and-geometric two-sided mutual-information bound against an indexed union
-(`|I_Ω(A : s.biUnion f)|`, `properBox`):**
-When `S, R` are proper strips and `A` and every `f k` (`k ∈ s`) are supported in `R × S`, any
-`D`-bounded-use edge circuit state `Ω` satisfies
-`|mutualInformation Ω A (s.biUnion f)| ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_mutualInfo_biUnion_right_edge_circuit_le_min_depth_properBox
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (A : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1595,14 +1254,6 @@ theorem abs_mutualInfo_biUnion_right_edge_circuit_le_min_depth_properBox
     exact abs_mutualInfo_biUnion_right_le_min_colRow_log_bdry_of_properBox
       _ hΩ A s f S R hproperS hproperR hSA hRA hfS hfR
 
-/-- **Joint dynamical-and-geometric two-sided mutual-information bound against an indexed union
-(`|I_Ω(A : s.biUnion f)|`, `everyLine`):**
-When `A` satisfies both the column-strip dichotomy on `S` and the row-strip dichotomy on `R`, and
-at least one anchor index `k₀ ∈ s` has `f k₀` meeting every row and every column with `(f k₀)ᶜ`
-supported in `R × S` (with zero geometric hypotheses on `f k` for `k ≠ k₀`), any `D`-bounded-use
-edge circuit state `Ω` satisfies
-`|mutualInformation Ω A (s.biUnion f)| ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_mutualInfo_biUnion_right_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (A : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1630,12 +1281,6 @@ theorem abs_mutualInfo_biUnion_right_edge_circuit_le_min_depth_everyLine
     exact abs_mutualInfo_biUnion_right_le_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ A s f S R hAS hAR hk₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Symmetric `(1, 1, 2)` joint dynamical-and-geometric conditional-mutual-information bound
-conditioned on an indexed union (`|I_Ω(A : B | s.biUnion f)|`, `properBox`):**
-When `S, R` are proper strips and `A, B` and every `f k` (`k ∈ s`) are supported in `R × S`, any
-`D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalMutualInformation Ω A B (s.biUnion f)| ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + boundary B + 2 * ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_condMutualInfo_biUnion_cond_edge_circuit_le_symm_min_depth_properBox
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (A B : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1661,13 +1306,6 @@ theorem abs_condMutualInfo_biUnion_cond_edge_circuit_le_symm_min_depth_properBox
     exact abs_condMutualInfo_biUnion_cond_le_symm_min_colRow_log_bdry_of_properBox
       _ hΩ A B s f S R hproperS hproperR hSA hRA hSB hRB hfS hfR
 
-/-- **Symmetric `(1, 1, 2)` joint dynamical-and-geometric conditional-mutual-information bound
-conditioned on an indexed union (`|I_Ω(A : B | s.biUnion f)|`, `everyLine`):**
-When at least one anchor index `k₀ ∈ s` has `f k₀` meeting every row and every column with
-`(f k₀)ᶜ` supported in `R × S` (with zero geometric hypotheses on `A`, `B`, or `f k` for
-`k ≠ k₀`), any `D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalMutualInformation Ω A B (s.biUnion f)| ≤
-  (min (2 * D) (min |S| |R|) * log q) * (boundary A + boundary B + 2 * ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_condMutualInfo_biUnion_cond_edge_circuit_le_symm_min_depth_everyLine
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (A B : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1691,29 +1329,6 @@ theorem abs_condMutualInfo_biUnion_cond_edge_circuit_le_symm_min_depth_everyLine
     exact abs_condMutualInfo_biUnion_cond_le_symm_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ A B s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-! ### Multi-Family Indexed-Union (`s.biUnion f`, `t.biUnion g`, `u.biUnion h`) and
-Indexed-Union Tripartite-Information Linear Area-Law Hierarchy
-
-We complete the indexed-union hierarchy by lifting:
-1. **Indexed-union tripartite information** (`|I₃(A : B : s.biUnion f)|`) across `properBox`,
-   `everyLine`, `D`-bounded-use edge circuits, and the joint `min(2D, min(|S|, |R|)) * log q`
-   prefactor.
-2. **Two-family indexed unions** (`s.biUnion f` and `t.biUnion g` over independent index types
-   `ι, κ`) for union entropy `S_Ω(s.biUnion f ∪ t.biUnion g)`, conditional entropy
-   `|S_Ω(s.biUnion f | t.biUnion g)|`, and mutual information
-   `|I_Ω(s.biUnion f : t.biUnion g)|`, including the mixed `properBox`-left / `everyLine`-right
-   regime confirming the Heartbeat #829 falsifier.
-3. **Three-family indexed unions** (`s.biUnion f`, `t.biUnion g`, `u.biUnion h` over independent
-   index types `ι, κ, μ`) for symmetric `(1, 1, 2)` conditional mutual information
-   `|I_Ω(s.biUnion f : t.biUnion g | u.biUnion h)|` and symmetric factor-of-2 tripartite
-   information `|I₃(s.biUnion f : t.biUnion g : u.biUnion h)|`. -/
-
-/-- **Proper 2D rectangular-box indexed-union tripartite-information bound
-(`|I₃(A : B : s.biUnion f)|`):**
-If `S` is a proper column strip, `R` is a proper row strip, and `A, B` together with every `f k`
-(`k ∈ s`) are supported in `R × S`, then
-`|tripartiteInformation Ω A B (s.biUnion f)| ≤
-  2 * (min(|S|, |R|) * log q) * (boundary A + boundary B + ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_tripartiteInfo_biUnion_right_le_two_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A B : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1746,14 +1361,6 @@ theorem abs_tripartiteInfo_biUnion_right_le_two_min_colRow_log_bdry_of_properBox
         (Real.log_natCast_nonneg q))
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Percolating complement-box indexed-union tripartite-information bound
-(`|I₃(A : B : s.biUnion f)|`, `everyLine`):**
-If `A` satisfies both the column-strip dichotomy on `S` and the row-strip dichotomy on `R`, `B`
-meets every row and every column with `Bᶜ` supported in `R × S`, and at least one anchor index
-`k₀ ∈ s` has `f k₀` meeting every row and every column with `(f k₀)ᶜ` supported in `R × S` (with
-zero geometric hypotheses on `f k` for `k ≠ k₀`), then
-`|tripartiteInformation Ω A B (s.biUnion f)| ≤
-  2 * (min(|S|, |R|) * log q) * (boundary A + boundary B + ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_tripartiteInfo_biUnion_right_le_two_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A B : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1798,12 +1405,6 @@ theorem abs_tripartiteInfo_biUnion_right_le_two_min_colRow_compl_log_bdry_of_eve
         (Real.log_natCast_nonneg q))
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Indexed-union tripartite-information bound for a bounded-use edge circuit
-(`|I₃(A : B : s.biUnion f)|`):**
-For any regions `A, B`, any finite family `(f k)_{k ∈ s}`, and a `D`-bounded-use edge circuit state
-`Ω`,
-`|tripartiteInformation Ω A B (s.biUnion f)| ≤
-  (4 * D * log q) * (boundary A + boundary B + ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_tripartiteInfo_biUnion_right_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (A B : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1820,13 +1421,6 @@ theorem abs_tripartiteInfo_biUnion_right_edge_circuit_le_add_sum_boundary
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Joint dynamical-and-geometric indexed-union tripartite-information bound
-(`|I₃(A : B : s.biUnion f)|`, `properBox`):**
-When `S, R` are proper strips and `A, B` and every `f k` (`k ∈ s`) are supported in `R × S`, any
-`D`-bounded-use edge circuit state `Ω` satisfies
-`|tripartiteInformation Ω A B (s.biUnion f)| ≤
-  2 * (min (2 * D) (min |S| |R|) * log q) *
-    (boundary A + boundary B + ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_tripartiteInfo_biUnion_right_edge_circuit_le_two_min_depth_properBox
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (A B : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1853,16 +1447,6 @@ theorem abs_tripartiteInfo_biUnion_right_edge_circuit_le_two_min_depth_properBox
     exact abs_tripartiteInfo_biUnion_right_le_two_min_colRow_log_bdry_of_properBox
       _ hΩ A B s f S R hproperS hproperR hSA hRA hSB hRB hfS hfR
 
-/-- **Joint dynamical-and-geometric indexed-union tripartite-information bound
-(`|I₃(A : B : s.biUnion f)|`, `everyLine`):**
-When `A` satisfies both the column-strip dichotomy on `S` and the row-strip dichotomy on `R`, `B`
-meets every row and every column with `Bᶜ` supported in `R × S`, and at least one anchor index
-`k₀ ∈ s` has `f k₀` meeting every row and every column with `(f k₀)ᶜ` supported in `R × S` (with
-zero geometric hypotheses on `f k` for `k ≠ k₀`), any `D`-bounded-use edge circuit state `Ω`
-satisfies
-`|tripartiteInformation Ω A B (s.biUnion f)| ≤
-  2 * (min (2 * D) (min |S| |R|) * log q) *
-    (boundary A + boundary B + ∑ k ∈ s, boundary (f k))`. -/
 theorem abs_tripartiteInfo_biUnion_right_edge_circuit_le_two_min_depth_everyLine
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (A B : Finset (Vertex L)) (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1895,12 +1479,6 @@ theorem abs_tripartiteInfo_biUnion_right_edge_circuit_le_two_min_depth_everyLine
     exact abs_tripartiteInfo_biUnion_right_le_two_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ A B s f S R hAS hAR hrowB hcolB hSB hRB hk₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Proper 2D rectangular-box two-family indexed-union entropy bound
-(`S_Ω(s.biUnion f ∪ t.biUnion g)`):**
-If `S` is a proper column strip, `R` is a proper row strip, and every `f k` (`k ∈ s`) and `g l`
-(`l ∈ t`) are supported in `R × S`, then
-`vonNeumannEntropy Ω (s.biUnion f ∪ t.biUnion g) ≤
-  (min(|S|, |R|) * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1931,13 +1509,6 @@ theorem vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_log_bdry_of_proper
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Percolating complement-box two-family indexed-union entropy bound
-(`S_Ω(s.biUnion f ∪ t.biUnion g)`, `everyLine`):**
-If at least one anchor index `l₀ ∈ t` has `g l₀` meeting every row and every column with
-`(g l₀)ᶜ` supported in `R × S`, then for *any* indexed family `s.biUnion f` and *any* satellite
-regions `g l` (`l ≠ l₀`) (with zero geometric hypotheses on `f k` or `g l` for `l ≠ l₀`),
-`vonNeumannEntropy Ω (s.biUnion f ∪ t.biUnion g) ≤
-  (min(|S|, |R|) * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1960,12 +1531,6 @@ theorem vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_compl_log_bdry_of_
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Two-family indexed-union entropy bound for a bounded-use edge circuit
-(`S_Ω(s.biUnion f ∪ t.biUnion g)`):**
-For any finite families `(f k)_{k ∈ s}` and `(g l)_{l ∈ t}` and a `D`-bounded-use edge circuit
-state `Ω`,
-`vonNeumannEntropy Ω (s.biUnion f ∪ t.biUnion g) ≤
-  (2 * D * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -1984,13 +1549,6 @@ theorem vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_add_sum_boundary
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Joint dynamical-and-geometric two-family indexed-union entropy bound
-(`S_Ω(s.biUnion f ∪ t.biUnion g)`, `properBox`):**
-When `S, R` are proper strips and every `f k` (`k ∈ s`) and `g l` (`l ∈ t`) are supported in
-`R × S`, any `D`-bounded-use edge circuit state `Ω` satisfies
-`vonNeumannEntropy Ω (s.biUnion f ∪ t.biUnion g) ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_min_depth_properBox
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2016,14 +1574,6 @@ theorem vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_min_depth_proper
     exact vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_log_bdry_of_properBox
       _ hΩ s f t g S R hproperS hproperR hfS hfR hgS hgR
 
-/-- **Joint dynamical-and-geometric two-family indexed-union entropy bound
-(`S_Ω(s.biUnion f ∪ t.biUnion g)`, `everyLine`):**
-When at least one anchor index `l₀ ∈ t` has `g l₀` meeting every row and every column with
-`(g l₀)ᶜ` supported in `R × S` (with zero geometric hypotheses on `f k` or `g l` for `l ≠ l₀`),
-any `D`-bounded-use edge circuit state `Ω` satisfies
-`vonNeumannEntropy Ω (s.biUnion f ∪ t.biUnion g) ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2049,12 +1599,6 @@ theorem vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_min_depth_everyL
     exact vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ s f t g S R hl₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Proper 2D rectangular-box two-family indexed-union conditional-entropy bound
-(`|S_Ω(s.biUnion f | t.biUnion g)|`):**
-If `S` is a proper column strip, `R` is a proper row strip, and every `f k` (`k ∈ s`) and `g l`
-(`l ∈ t`) are supported in `R × S`, then
-`|conditionalEntropy Ω (s.biUnion f) (t.biUnion g)| ≤
-  (min(|S|, |R|) * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_condEntropy_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2085,13 +1629,6 @@ theorem abs_condEntropy_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Percolating complement-box two-family indexed-union conditional-entropy bound
-(`|S_Ω(s.biUnion f | t.biUnion g)|`, `everyLine`):**
-If at least one anchor index `l₀ ∈ t` has `g l₀` meeting every row and every column with
-`(g l₀)ᶜ` supported in `R × S`, then for *any* indexed family `s.biUnion f` and *any* satellite
-regions `g l` (`l ≠ l₀`) (with zero geometric hypotheses on `f k` or `g l` for `l ≠ l₀`),
-`|conditionalEntropy Ω (s.biUnion f) (t.biUnion g)| ≤
-  (min(|S|, |R|) * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_condEntropy_biUnion_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2114,12 +1651,6 @@ theorem abs_condEntropy_biUnion_biUnion_le_min_colRow_compl_log_bdry_of_everyLin
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Two-family indexed-union conditional-entropy bound for a bounded-use edge circuit
-(`|S_Ω(s.biUnion f | t.biUnion g)|`):**
-For any finite families `(f k)_{k ∈ s}` and `(g l)_{l ∈ t}` and a `D`-bounded-use edge circuit
-state `Ω`,
-`|conditionalEntropy Ω (s.biUnion f) (t.biUnion g)| ≤
-  (2 * D * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_condEntropy_biUnion_biUnion_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2139,13 +1670,6 @@ theorem abs_condEntropy_biUnion_biUnion_edge_circuit_le_add_sum_boundary
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Joint dynamical-and-geometric two-family indexed-union conditional-entropy bound
-(`|S_Ω(s.biUnion f | t.biUnion g)|`, `properBox`):**
-When `S, R` are proper strips and every `f k` (`k ∈ s`) and `g l` (`l ∈ t`) are supported in
-`R × S`, any `D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalEntropy Ω (s.biUnion f) (t.biUnion g)| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_condEntropy_biUnion_biUnion_edge_circuit_le_min_depth_properBox
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2171,14 +1695,6 @@ theorem abs_condEntropy_biUnion_biUnion_edge_circuit_le_min_depth_properBox
     exact abs_condEntropy_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox
       _ hΩ s f t g S R hproperS hproperR hfS hfR hgS hgR
 
-/-- **Joint dynamical-and-geometric two-family indexed-union conditional-entropy bound
-(`|S_Ω(s.biUnion f | t.biUnion g)|`, `everyLine`):**
-When at least one anchor index `l₀ ∈ t` has `g l₀` meeting every row and every column with
-`(g l₀)ᶜ` supported in `R × S` (with zero geometric hypotheses on `f k` or `g l` for `l ≠ l₀`),
-any `D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalEntropy Ω (s.biUnion f) (t.biUnion g)| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_condEntropy_biUnion_biUnion_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2204,12 +1720,6 @@ theorem abs_condEntropy_biUnion_biUnion_edge_circuit_le_min_depth_everyLine
     exact abs_condEntropy_biUnion_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ s f t g S R hl₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Proper 2D rectangular-box two-family indexed-union mutual-information bound
-(`|I_Ω(s.biUnion f : t.biUnion g)|`):**
-If `S` is a proper column strip, `R` is a proper row strip, and every `f k` (`k ∈ s`) and `g l`
-(`l ∈ t`) are supported in `R × S`, then
-`|mutualInformation Ω (s.biUnion f) (t.biUnion g)| ≤
-  (min(|S|, |R|) * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_mutualInfo_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2240,15 +1750,6 @@ theorem abs_mutualInfo_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Two-anchor percolating complement-box two-family indexed-union mutual-information bound
-(`|I_Ω(s.biUnion f : t.biUnion g)|`, `everyLine`):**
-If `s.biUnion f` has a percolating anchor `k₀ ∈ s` (`f k₀` meets every row and column with
-`(f k₀)ᶜ` supported in `R × S`) and `t.biUnion g` has a percolating anchor `l₀ ∈ t` (`g l₀`
-meets every row and column with `(g l₀)ᶜ` supported in `R × S`), then with **zero** properness
-hypotheses on `S, R` and **zero** geometric hypotheses on satellite members `f k` (`k ≠ k₀`) or
-`g l` (`l ≠ l₀`),
-`|mutualInformation Ω (s.biUnion f) (t.biUnion g)| ≤
-  (min(|S|, |R|) * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_mutualInfo_biUnion_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2288,13 +1789,6 @@ theorem abs_mutualInfo_biUnion_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Mixed `properBox`-left / `everyLine`-right two-family indexed-union mutual-information bound
-(confirming the Heartbeat #829 falsifier):**
-When only `t.biUnion g` has a percolating anchor `l₀ ∈ t` while `s.biUnion f` is a bounded
-`properBox` family (`∀ k ∈ s, f k ⊆ R × S`), `s.biUnion f` satisfies the `Or.inl` branch of the
-2D dichotomy on `S` and `R` via `hproperS : ∃ j₀ ∉ S` and `hproperR : ∃ i₀ ∉ R`, yielding
-`|mutualInformation Ω (s.biUnion f) (t.biUnion g)| ≤
-  (min(|S|, |R|) * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_mutualInfo_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox_everyLine
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2340,12 +1834,6 @@ theorem abs_mutualInfo_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox_every
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Two-family indexed-union mutual-information bound for a bounded-use edge circuit
-(`|I_Ω(s.biUnion f : t.biUnion g)|`):**
-For any finite families `(f k)_{k ∈ s}` and `(g l)_{l ∈ t}` and a `D`-bounded-use edge circuit
-state `Ω`,
-`|mutualInformation Ω (s.biUnion f) (t.biUnion g)| ≤
-  (2 * D * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_mutualInfo_biUnion_biUnion_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2365,13 +1853,6 @@ theorem abs_mutualInfo_biUnion_biUnion_edge_circuit_le_add_sum_boundary
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Joint dynamical-and-geometric two-family indexed-union mutual-information bound
-(`|I_Ω(s.biUnion f : t.biUnion g)|`, `properBox`):**
-When `S, R` are proper strips and every `f k` (`k ∈ s`) and `g l` (`l ∈ t`) are supported in
-`R × S`, any `D`-bounded-use edge circuit state `Ω` satisfies
-`|mutualInformation Ω (s.biUnion f) (t.biUnion g)| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_mutualInfo_biUnion_biUnion_edge_circuit_le_min_depth_properBox
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2397,14 +1878,6 @@ theorem abs_mutualInfo_biUnion_biUnion_edge_circuit_le_min_depth_properBox
     exact abs_mutualInfo_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox
       _ hΩ s f t g S R hproperS hproperR hfS hfR hgS hgR
 
-/-- **Joint dynamical-and-geometric two-family indexed-union mutual-information bound
-(`|I_Ω(s.biUnion f : t.biUnion g)|`, `everyLine`):**
-When `k₀ ∈ s` is a percolating anchor for `s.biUnion f` and `l₀ ∈ t` is a percolating anchor for
-`t.biUnion g` (with zero properness hypotheses on `S, R` and zero geometric hypotheses on
-satellite regions), any `D`-bounded-use edge circuit state `Ω` satisfies
-`|mutualInformation Ω (s.biUnion f) (t.biUnion g)| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_mutualInfo_biUnion_biUnion_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2435,13 +1908,6 @@ theorem abs_mutualInfo_biUnion_biUnion_edge_circuit_le_min_depth_everyLine
     exact abs_mutualInfo_biUnion_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ s f t g S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀
 
-/-- **Symmetric `(1, 1, 2)` proper 2D rectangular-box three-family indexed-union
-conditional-mutual-information bound (`|I_Ω(s.biUnion f : t.biUnion g | u.biUnion h)|`):**
-If `S` is a proper column strip, `R` is a proper row strip, and every `f k` (`k ∈ s`), `g l`
-(`l ∈ t`), and `h m` (`m ∈ u`) are supported in `R × S`, then
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
-  (min(|S|, |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + 2 * ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_condMutualInfo_biUnion₃_le_symm_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2485,16 +1951,6 @@ theorem abs_condMutualInfo_biUnion₃_le_symm_min_colRow_log_bdry_of_properBox
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Symmetric `(1, 1, 2)` percolating complement-box three-family indexed-union
-conditional-mutual-information bound (`|I_Ω(s.biUnion f : t.biUnion g | u.biUnion h)|`,
-`everyLine`):**
-If at least one anchor index `m₀ ∈ u` has `h m₀` meeting every row and every column with
-`(h m₀)ᶜ` supported in `R × S`, then for *any* indexed families `s.biUnion f` and `t.biUnion g`
-and *any* satellite regions `h m` (`m ≠ m₀`) (with zero geometric hypotheses on `f k`, `g l`,
-or `h m` for `m ≠ m₀`),
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
-  (min(|S|, |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + 2 * ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_condMutualInfo_biUnion₃_le_symm_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2520,13 +1976,6 @@ theorem abs_condMutualInfo_biUnion₃_le_symm_min_colRow_compl_log_bdry_of_every
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Symmetric `(1, 1, 2)` three-family indexed-union conditional-mutual-information bound for
-a bounded-use edge circuit (`|I_Ω(s.biUnion f : t.biUnion g | u.biUnion h)|`):**
-For any finite families `(f k)_{k ∈ s}`, `(g l)_{l ∈ t}`, and `(h m)_{m ∈ u}` and a
-`D`-bounded-use edge circuit state `Ω`,
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
-  (2 * D * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + 2 * ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_condMutualInfo_biUnion₃_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2550,14 +1999,6 @@ theorem abs_condMutualInfo_biUnion₃_edge_circuit_le_add_sum_boundary
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Symmetric `(1, 1, 2)` joint dynamical-and-geometric three-family indexed-union
-conditional-mutual-information bound (`|I_Ω(s.biUnion f : t.biUnion g | u.biUnion h)|`,
-`properBox`):**
-When `S, R` are proper strips and every `f k` (`k ∈ s`), `g l` (`l ∈ t`), and `h m` (`m ∈ u`)
-are supported in `R × S`, any `D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + 2 * ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_condMutualInfo_biUnion₃_edge_circuit_le_symm_min_depth_properBox
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2586,15 +2027,6 @@ theorem abs_condMutualInfo_biUnion₃_edge_circuit_le_symm_min_depth_properBox
     exact abs_condMutualInfo_biUnion₃_le_symm_min_colRow_log_bdry_of_properBox
       _ hΩ s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR
 
-/-- **Symmetric `(1, 1, 2)` joint dynamical-and-geometric three-family indexed-union
-conditional-mutual-information bound (`|I_Ω(s.biUnion f : t.biUnion g | u.biUnion h)|`,
-`everyLine`):**
-When at least one anchor index `m₀ ∈ u` has `h m₀` meeting every row and every column with
-`(h m₀)ᶜ` supported in `R × S` (with zero geometric hypotheses on `f k`, `g l`, or `h m` for
-`m ≠ m₀`), any `D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + 2 * ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_condMutualInfo_biUnion₃_edge_circuit_le_symm_min_depth_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2621,13 +2053,6 @@ theorem abs_condMutualInfo_biUnion₃_edge_circuit_le_symm_min_depth_everyLine
     exact abs_condMutualInfo_biUnion₃_le_symm_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ s f t g u h S R hm₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Symmetric factor-of-2 proper 2D rectangular-box three-family indexed-union
-tripartite-information bound (`|I₃(s.biUnion f : t.biUnion g : u.biUnion h)|`):**
-If `S` is a proper column strip, `R` is a proper row strip, and every `f k` (`k ∈ s`), `g l`
-(`l ∈ t`), and `h m` (`m ∈ u`) are supported in `R × S`, then
-`|tripartiteInformation Ω (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
-  2 * (min(|S|, |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_tripartiteInfo_biUnion₃_le_two_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2672,15 +2097,6 @@ theorem abs_tripartiteInfo_biUnion₃_le_two_min_colRow_log_bdry_of_properBox
         (Real.log_natCast_nonneg q))
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Symmetric factor-of-2 three-anchor percolating complement-box three-family indexed-union
-tripartite-information bound (`|I₃(s.biUnion f : t.biUnion g : u.biUnion h)|`, `everyLine`):**
-If `k₀ ∈ s`, `l₀ ∈ t`, and `m₀ ∈ u` are percolating anchors for the three families (`f k₀`,
-`g l₀`, `h m₀` each meet every row and every column with complements supported in `R × S`), then
-with **zero** properness hypotheses on `S, R` and **zero** geometric hypotheses on satellite
-regions,
-`|tripartiteInformation Ω (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
-  2 * (min(|S|, |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_tripartiteInfo_biUnion₃_le_two_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2744,13 +2160,6 @@ theorem abs_tripartiteInfo_biUnion₃_le_two_min_colRow_compl_log_bdry_of_everyL
         (Real.log_natCast_nonneg q))
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Three-family indexed-union tripartite-information bound for a bounded-use edge circuit
-(`|I₃(s.biUnion f : t.biUnion g : u.biUnion h)|`):**
-For any finite families `(f k)_{k ∈ s}`, `(g l)_{l ∈ t}`, and `(h m)_{m ∈ u}` and a
-`D`-bounded-use edge circuit state `Ω`,
-`|tripartiteInformation Ω (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
-  (4 * D * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2774,13 +2183,6 @@ theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_add_sum_boundary
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Symmetric factor-of-2 joint dynamical-and-geometric three-family indexed-union
-tripartite-information bound (`|I₃(s.biUnion f : t.biUnion g : u.biUnion h)|`, `properBox`):**
-When `S, R` are proper strips and every `f k` (`k ∈ s`), `g l` (`l ∈ t`), and `h m` (`m ∈ u`)
-are supported in `R × S`, any `D`-bounded-use edge circuit state `Ω` satisfies
-`|tripartiteInformation Ω (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
-  2 * (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_two_min_depth_properBox
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2809,14 +2211,6 @@ theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_two_min_depth_properBox
     exact abs_tripartiteInfo_biUnion₃_le_two_min_colRow_log_bdry_of_properBox
       _ hΩ s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR
 
-/-- **Symmetric factor-of-2 joint dynamical-and-geometric three-family indexed-union
-tripartite-information bound (`|I₃(s.biUnion f : t.biUnion g : u.biUnion h)|`, `everyLine`):**
-When `k₀ ∈ s`, `l₀ ∈ t`, and `m₀ ∈ u` are percolating anchors for the three families (with zero
-properness hypotheses on `S, R` and zero geometric hypotheses on satellite regions), any
-`D`-bounded-use edge circuit state `Ω` satisfies
-`|tripartiteInformation Ω (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
-  2 * (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_two_min_depth_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2854,16 +2248,6 @@ theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_two_min_depth_everyLine
       _ hΩ s f t g u h S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀
       hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀
 
-/-! ### Three-Family Union Entropy, Union Mutual Information, Mixed-Regime Tripartite Information,
-and Complementary-Cut / 4-Partition Indexed-Union Hierarchy -/
-
-/-- **Proper 2D rectangular-box three-family indexed-union entropy bound
-(`S_Ω(s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)`):**
-If `S` is a proper column strip, `R` is a proper row strip, and every `f k` (`k ∈ s`), `g l`
-(`l ∈ t`), and `h m` (`m ∈ u`) are supported in `R × S`, then
-`vonNeumannEntropy Ω (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h) ≤
-  (min(|S|, |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem vonNeumannEntropy_biUnion₃_union_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2908,15 +2292,6 @@ theorem vonNeumannEntropy_biUnion₃_union_le_min_colRow_log_bdry_of_properBox
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Percolating complement-box three-family indexed-union entropy bound
-(`S_Ω(s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)`, `everyLine`):**
-If at least one anchor index `m₀ ∈ u` has `h m₀` meeting every row and every column with
-`(h m₀)ᶜ` supported in `R × S`, then for *any* indexed families `s.biUnion f` and `t.biUnion g`
-and *any* satellite regions `h m` (`m ≠ m₀`) (with zero geometric hypotheses on `f k`, `g l`,
-or `h m` for `m ≠ m₀`),
-`vonNeumannEntropy Ω (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h) ≤
-  (min(|S|, |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem vonNeumannEntropy_biUnion₃_union_le_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2945,13 +2320,6 @@ theorem vonNeumannEntropy_biUnion₃_union_le_min_colRow_compl_log_bdry_of_every
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Three-family indexed-union entropy bound for a bounded-use edge circuit
-(`S_Ω(s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)`):**
-For any finite families `(f k)_{k ∈ s}`, `(g l)_{l ∈ t}`, and `(h m)_{m ∈ u}` and a
-`D`-bounded-use edge circuit state `Ω`,
-`vonNeumannEntropy Ω (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h) ≤
-  (2 * D * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem vonNeumannEntropy_biUnion₃_union_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -2977,13 +2345,6 @@ theorem vonNeumannEntropy_biUnion₃_union_edge_circuit_le_add_sum_boundary
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Joint dynamical-and-geometric three-family indexed-union entropy bound
-(`S_Ω(s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)`, `properBox`):**
-When `S, R` are proper strips and every `f k` (`k ∈ s`), `g l` (`l ∈ t`), and `h m` (`m ∈ u`)
-are supported in `R × S`, any `D`-bounded-use edge circuit state `Ω` satisfies
-`vonNeumannEntropy Ω (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h) ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem vonNeumannEntropy_biUnion₃_union_edge_circuit_le_min_depth_properBox
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -3011,14 +2372,6 @@ theorem vonNeumannEntropy_biUnion₃_union_edge_circuit_le_min_depth_properBox
     exact vonNeumannEntropy_biUnion₃_union_le_min_colRow_log_bdry_of_properBox
       _ hΩ s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR
 
-/-- **Joint dynamical-and-geometric three-family indexed-union entropy bound
-(`S_Ω(s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)`, `everyLine`):**
-When at least one anchor index `m₀ ∈ u` has `h m₀` meeting every row and every column with
-`(h m₀)ᶜ` supported in `R × S` (with zero geometric hypotheses on `f k`, `g l`, or `h m` for
-`m ≠ m₀`), any `D`-bounded-use edge circuit state `Ω` satisfies
-`vonNeumannEntropy Ω (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h) ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem vonNeumannEntropy_biUnion₃_union_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -3044,13 +2397,6 @@ theorem vonNeumannEntropy_biUnion₃_union_edge_circuit_le_min_depth_everyLine
     exact vonNeumannEntropy_biUnion₃_union_le_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ s f t g u h S R hm₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Proper 2D rectangular-box three-family union mutual-information bound
-(`|I_Ω(s.biUnion f : t.biUnion g ∪ u.biUnion h)|`):**
-If `S` is a proper column strip, `R` is a proper row strip, and every `f k` (`k ∈ s`), `g l`
-(`l ∈ t`), and `h m` (`m ∈ u`) are supported in `R × S`, then
-`|mutualInformation Ω (s.biUnion f) (t.biUnion g ∪ u.biUnion h)| ≤
-  (min(|S|, |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_mutualInfo_biUnion_union_right_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -3104,16 +2450,6 @@ theorem abs_mutualInfo_biUnion_union_right_le_min_colRow_log_bdry_of_properBox
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Two-anchor percolating complement-box three-family union mutual-information bound
-(`|I_Ω(s.biUnion f : t.biUnion g ∪ u.biUnion h)|`, `everyLine`, confirming Part 1 of the
-Heartbeat #830 falsifier):**
-If `s.biUnion f` has a percolating anchor `k₀ ∈ s` and `u.biUnion h` has a percolating anchor
-`m₀ ∈ u` (`f k₀` and `h m₀` each meet every row and column with complements supported in `R × S`),
-then with **zero** geometric hypotheses on the middle family `t.biUnion g` and **zero** properness
-hypotheses on `S, R`,
-`|mutualInformation Ω (s.biUnion f) (t.biUnion g ∪ u.biUnion h)| ≤
-  (min(|S|, |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_mutualInfo_biUnion_union_right_le_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -3172,14 +2508,6 @@ theorem abs_mutualInfo_biUnion_union_right_le_min_colRow_compl_log_bdry_of_every
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Mixed `properBox`-left / `everyLine`-right three-family union mutual-information bound
-(`|I_Ω(s.biUnion f : t.biUnion g ∪ u.biUnion h)|`):**
-When `s.biUnion f` is a bounded `properBox` family (`∀ k ∈ s, f k ⊆ R × S`) and `u.biUnion h` has a
-percolating anchor `m₀ ∈ u`, then with **zero** geometric hypotheses on the middle family
-`t.biUnion g`,
-`|mutualInformation Ω (s.biUnion f) (t.biUnion g ∪ u.biUnion h)| ≤
-  (min(|S|, |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_mutualInfo_biUnion_union_right_le_min_colRow_log_bdry_of_properBox_everyLine
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -3244,13 +2572,6 @@ theorem abs_mutualInfo_biUnion_union_right_le_min_colRow_log_bdry_of_properBox_e
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Three-family union mutual-information bound for a bounded-use edge circuit
-(`|I_Ω(s.biUnion f : t.biUnion g ∪ u.biUnion h)|`):**
-For any finite families `(f k)_{k ∈ s}`, `(g l)_{l ∈ t}`, and `(h m)_{m ∈ u}` and a
-`D`-bounded-use edge circuit state `Ω`,
-`|mutualInformation Ω (s.biUnion f) (t.biUnion g ∪ u.biUnion h)| ≤
-  (2 * D * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_mutualInfo_biUnion_union_right_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -3276,13 +2597,6 @@ theorem abs_mutualInfo_biUnion_union_right_edge_circuit_le_add_sum_boundary
       (Real.log_natCast_nonneg q)
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Joint dynamical-and-geometric three-family union mutual-information bound
-(`|I_Ω(s.biUnion f : t.biUnion g ∪ u.biUnion h)|`, `properBox`):**
-When `S, R` are proper strips and every `f k` (`k ∈ s`), `g l` (`l ∈ t`), and `h m` (`m ∈ u`)
-are supported in `R × S`, any `D`-bounded-use edge circuit state `Ω` satisfies
-`|mutualInformation Ω (s.biUnion f) (t.biUnion g ∪ u.biUnion h)| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_mutualInfo_biUnion_union_right_edge_circuit_le_min_depth_properBox
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -3311,14 +2625,6 @@ theorem abs_mutualInfo_biUnion_union_right_edge_circuit_le_min_depth_properBox
     exact abs_mutualInfo_biUnion_union_right_le_min_colRow_log_bdry_of_properBox
       _ hΩ s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR
 
-/-- **Joint dynamical-and-geometric three-family union mutual-information bound
-(`|I_Ω(s.biUnion f : t.biUnion g ∪ u.biUnion h)|`, `everyLine`):**
-When `k₀ ∈ s` is a percolating anchor for `s.biUnion f` and `m₀ ∈ u` is a percolating anchor for
-`u.biUnion h` (with zero geometric hypotheses on the middle family `t.biUnion g`), any
-`D`-bounded-use edge circuit state `Ω` satisfies
-`|mutualInformation Ω (s.biUnion f) (t.biUnion g ∪ u.biUnion h)| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_mutualInfo_biUnion_union_right_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -3350,16 +2656,6 @@ theorem abs_mutualInfo_biUnion_union_right_edge_circuit_le_min_depth_everyLine
     exact abs_mutualInfo_biUnion_union_right_le_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ s f t g u h S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀
 
-/-- **Mixed `properBox`-left / `everyLine`-middle-and-right three-family tripartite-information bound
-(`|I₃(s.biUnion f : t.biUnion g : u.biUnion h)|`, confirming Part 2 of the Heartbeat #830 falsifier):**
-Unlike three-family union mutual information `|I_Ω(s.biUnion f : t.biUnion g ∪ u.biUnion h)|` where
-the middle family `t.biUnion g` is unconstrained under `m₀ ∈ u`, in tripartite information
-`|I₃(F : G : H)|` the middle family `G = t.biUnion g` also appears inside `S_Ω(G)` and `S_Ω(F ∪ G)`
-without `H = u.biUnion h`; when `s.biUnion f` is a bounded `properBox` family (`hproperS, hproperR,
-hfS, hfR`) while both `t.biUnion g` (`l₀ ∈ t`) and `u.biUnion h` (`m₀ ∈ u`) have percolating anchors,
-`|tripartiteInformation Ω (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
-  2 * (min(|S|, |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_tripartiteInfo_biUnion₃_le_two_min_colRow_log_bdry_of_properBox_everyLine
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -3429,14 +2725,6 @@ theorem abs_tripartiteInfo_biUnion₃_le_two_min_colRow_log_bdry_of_properBox_ev
         (Real.log_natCast_nonneg q))
   exact le_trans h1 (mul_le_mul_of_nonneg_left (by linarith) hcoef)
 
-/-- **Joint dynamical-and-geometric mixed `properBox`-left / `everyLine`-middle-and-right
-three-family tripartite-information bound (`|I₃(s.biUnion f : t.biUnion g : u.biUnion h)|`):**
-When `s.biUnion f` is supported in a proper box `R × S` while `t.biUnion g` (`l₀ ∈ t`) and
-`u.biUnion h` (`m₀ ∈ u`) have percolating anchors, any `D`-bounded-use edge circuit state `Ω`
-satisfies
-`|tripartiteInformation Ω (s.biUnion f) (t.biUnion g) (u.biUnion h)| ≤
-  2 * (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_two_min_depth_properBox_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -3472,12 +2760,6 @@ theorem abs_tripartiteInfo_biUnion₃_edge_circuit_le_two_min_depth_properBox_ev
       _ hΩ s f t g u h S R hproperS hproperR hfS hfR hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀
       hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀
 
-/-- **Proper 2D rectangular-box complementary-cut indexed-union mutual-information bound
-(`I_Ω(s.biUnion f : (s.biUnion f)ᶜ)`):**
-If `S` is a proper column strip, `R` is a proper row strip, and every `f k` (`k ∈ s`) is supported
-in `R × S`, then for every unit vector `Ω`,
-`mutualInformation Ω (s.biUnion f) (s.biUnion f)ᶜ ≤
-  2 * (min(|S|, |R|) * log q) * ∑ k ∈ s, boundary (f k)`. -/
 theorem mutualInfo_biUnion_compl_right_le_two_min_colRow_log_sum_bdry_of_properBox
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L)) (S R : Finset (Fin L))
@@ -3490,12 +2772,6 @@ theorem mutualInfo_biUnion_compl_right_le_two_min_colRow_log_sum_bdry_of_properB
   linarith [vonNeumannEntropy_biUnion_le_min_colSupport_rowSupport_log_sum_bdry_of_properBox
     Ω hΩ s f S R hproperS hproperR hfS hfR]
 
-/-- **Percolating complement-box complementary-cut indexed-union mutual-information bound
-(`I_Ω(s.biUnion f : (s.biUnion f)ᶜ)`, `everyLine`):**
-If at least one anchor index `k₀ ∈ s` has `f k₀` meeting every row and every column with `(f k₀)ᶜ`
-supported in `R × S` (with zero geometric hypotheses on `f k` for `k ≠ k₀`), then
-`mutualInformation Ω (s.biUnion f) (s.biUnion f)ᶜ ≤
-  2 * (min(|S|, |R|) * log q) * ∑ k ∈ s, boundary (f k)`. -/
 theorem mutualInfo_biUnion_compl_right_le_two_min_colRow_compl_log_sum_bdry_of_everyLine
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L)) (S R : Finset (Fin L))
@@ -3510,11 +2786,6 @@ theorem mutualInfo_biUnion_compl_right_le_two_min_colRow_compl_log_sum_bdry_of_e
   linarith [vonNeumannEntropy_biUnion_le_min_colRow_compl_log_sum_bdry_of_everyLine
     Ω hΩ s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀]
 
-/-- **Complementary-cut indexed-union mutual-information bound for a bounded-use edge circuit
-(`I_Ω(s.biUnion f : (s.biUnion f)ᶜ)`):**
-For any finite family `(f k)_{k ∈ s}` and a `D`-bounded-use edge circuit state `Ω`,
-`mutualInformation Ω (s.biUnion f) (s.biUnion f)ᶜ ≤
-  (4 * D * log q) * ∑ k ∈ s, boundary (f k)`. -/
 theorem mutualInfo_biUnion_compl_right_edge_circuit_le_sum_boundary
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -3529,12 +2800,6 @@ theorem mutualInfo_biUnion_compl_right_edge_circuit_le_sum_boundary
   rw [mutualInformation_compl_right _ hΩ (s.biUnion f)]
   linarith [vonNeumannEntropy_biUnion_edge_circuit_le_sum_boundary gs s f c D hD]
 
-/-- **Joint dynamical-and-geometric complementary-cut indexed-union mutual-information bound
-(`I_Ω(s.biUnion f : (s.biUnion f)ᶜ)`, `properBox`):**
-When `S, R` are proper strips and every `f k` (`k ∈ s`) is supported in `R × S`, any
-`D`-bounded-use edge circuit state `Ω` satisfies
-`mutualInformation Ω (s.biUnion f) (s.biUnion f)ᶜ ≤
-  2 * (min (2 * D) (min |S| |R|) * log q) * ∑ k ∈ s, boundary (f k)`. -/
 theorem mutualInfo_biUnion_compl_right_edge_circuit_le_two_min_depth_properBox
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L)) (S R : Finset (Fin L))
@@ -3557,13 +2822,6 @@ theorem mutualInfo_biUnion_compl_right_edge_circuit_le_two_min_depth_properBox
     exact mutualInfo_biUnion_compl_right_le_two_min_colRow_log_sum_bdry_of_properBox
       _ hΩ s f S R hproperS hproperR hfS hfR
 
-/-- **Joint dynamical-and-geometric complementary-cut indexed-union mutual-information bound
-(`I_Ω(s.biUnion f : (s.biUnion f)ᶜ)`, `everyLine`):**
-When at least one anchor index `k₀ ∈ s` has `f k₀` meeting every row and every column with
-`(f k₀)ᶜ` supported in `R × S` (with zero geometric hypotheses on `f k` for `k ≠ k₀`), any
-`D`-bounded-use edge circuit state `Ω` satisfies
-`mutualInformation Ω (s.biUnion f) (s.biUnion f)ᶜ ≤
-  2 * (min (2 * D) (min |S| |R|) * log q) * ∑ k ∈ s, boundary (f k)`. -/
 theorem mutualInfo_biUnion_compl_right_edge_circuit_le_two_min_depth_everyLine
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L)) (S R : Finset (Fin L))
@@ -3588,12 +2846,6 @@ theorem mutualInfo_biUnion_compl_right_edge_circuit_le_two_min_depth_everyLine
     exact mutualInfo_biUnion_compl_right_le_two_min_colRow_compl_log_sum_bdry_of_everyLine
       _ hΩ s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Proper 2D rectangular-box complementary-cut indexed-union conditional-entropy bound
-(`|S_Ω(s.biUnion f | (s.biUnion f)ᶜ)|`):**
-If `S` is a proper column strip, `R` is a proper row strip, and every `f k` (`k ∈ s`) is supported
-in `R × S`, then for every unit vector `Ω`,
-`|conditionalEntropy Ω (s.biUnion f) (s.biUnion f)ᶜ| ≤
-  (min(|S|, |R|) * log q) * ∑ k ∈ s, boundary (f k)`. -/
 theorem abs_condEntropy_biUnion_compl_right_le_min_colRow_log_sum_bdry_of_properBox
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L)) (S R : Finset (Fin L))
@@ -3607,12 +2859,6 @@ theorem abs_condEntropy_biUnion_compl_right_le_min_colRow_log_sum_bdry_of_proper
   exact vonNeumannEntropy_biUnion_le_min_colSupport_rowSupport_log_sum_bdry_of_properBox
     Ω hΩ s f S R hproperS hproperR hfS hfR
 
-/-- **Percolating complement-box complementary-cut indexed-union conditional-entropy bound
-(`|S_Ω(s.biUnion f | (s.biUnion f)ᶜ)|`, `everyLine`):**
-If at least one anchor index `k₀ ∈ s` has `f k₀` meeting every row and every column with `(f k₀)ᶜ`
-supported in `R × S` (with zero geometric hypotheses on `f k` for `k ≠ k₀`), then
-`|conditionalEntropy Ω (s.biUnion f) (s.biUnion f)ᶜ| ≤
-  (min(|S|, |R|) * log q) * ∑ k ∈ s, boundary (f k)`. -/
 theorem abs_condEntropy_biUnion_compl_right_le_min_colRow_compl_log_sum_bdry_of_everyLine
     {q : ℕ} {ι : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L)) (S R : Finset (Fin L))
@@ -3628,11 +2874,6 @@ theorem abs_condEntropy_biUnion_compl_right_le_min_colRow_compl_log_sum_bdry_of_
   exact vonNeumannEntropy_biUnion_le_min_colRow_compl_log_sum_bdry_of_everyLine
     Ω hΩ s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Complementary-cut indexed-union conditional-entropy bound for a bounded-use edge circuit
-(`|S_Ω(s.biUnion f | (s.biUnion f)ᶜ)|`):**
-For any finite family `(f k)_{k ∈ s}` and a `D`-bounded-use edge circuit state `Ω`,
-`|conditionalEntropy Ω (s.biUnion f) (s.biUnion f)ᶜ| ≤
-  (2 * D * log q) * ∑ k ∈ s, boundary (f k)`. -/
 theorem abs_condEntropy_biUnion_compl_right_edge_circuit_le_sum_boundary
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -3648,12 +2889,6 @@ theorem abs_condEntropy_biUnion_compl_right_edge_circuit_le_sum_boundary
     abs_of_nonneg (vonNeumannEntropy_nonneg _ hΩ (s.biUnion f))]
   exact vonNeumannEntropy_biUnion_edge_circuit_le_sum_boundary gs s f c D hD
 
-/-- **Joint dynamical-and-geometric complementary-cut indexed-union conditional-entropy bound
-(`|S_Ω(s.biUnion f | (s.biUnion f)ᶜ)|`, `properBox`):**
-When `S, R` are proper strips and every `f k` (`k ∈ s`) is supported in `R × S`, any
-`D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalEntropy Ω (s.biUnion f) (s.biUnion f)ᶜ| ≤
-  (min (2 * D) (min |S| |R|) * log q) * ∑ k ∈ s, boundary (f k)`. -/
 theorem abs_condEntropy_biUnion_compl_right_edge_circuit_le_min_depth_properBox
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L)) (S R : Finset (Fin L))
@@ -3676,13 +2911,6 @@ theorem abs_condEntropy_biUnion_compl_right_edge_circuit_le_min_depth_properBox
     exact abs_condEntropy_biUnion_compl_right_le_min_colRow_log_sum_bdry_of_properBox
       _ hΩ s f S R hproperS hproperR hfS hfR
 
-/-- **Joint dynamical-and-geometric complementary-cut indexed-union conditional-entropy bound
-(`|S_Ω(s.biUnion f | (s.biUnion f)ᶜ)|`, `everyLine`):**
-When at least one anchor index `k₀ ∈ s` has `f k₀` meeting every row and every column with
-`(f k₀)ᶜ` supported in `R × S` (with zero geometric hypotheses on `f k` for `k ≠ k₀`), any
-`D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalEntropy Ω (s.biUnion f) (s.biUnion f)ᶜ| ≤
-  (min (2 * D) (min |S| |R|) * log q) * ∑ k ∈ s, boundary (f k)`. -/
 theorem abs_condEntropy_biUnion_compl_right_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L)) (S R : Finset (Fin L))
@@ -3707,13 +2935,6 @@ theorem abs_condEntropy_biUnion_compl_right_edge_circuit_le_min_depth_everyLine
     exact abs_condEntropy_biUnion_compl_right_le_min_colRow_compl_log_sum_bdry_of_everyLine
       _ hΩ s f S R hk₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Proper 2D rectangular-box 4-partition complementary-union two-family conditional
-mutual-information bound (`|I_Ω(s.biUnion f : t.biUnion g | (s.biUnion f ∪ t.biUnion g)ᶜ)|`):**
-For disjoint indexed unions `Disjoint (s.biUnion f) (t.biUnion g)` supported in a proper box `R × S`,
-pure-state 4-partition duality `I_Ω(F : G | (F ∪ G)ᶜ) = I_Ω(F : G)` eliminates the factor-of-2
-conditioner penalty, yielding
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
-  (min(|S|, |R|) * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_condMutualInfo_biUnion_compl_union_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     {s : Finset ι} {f : ι → Finset (Vertex L)}
@@ -3733,14 +2954,6 @@ theorem abs_condMutualInfo_biUnion_compl_union_le_min_colRow_log_bdry_of_properB
   exact abs_mutualInfo_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox
     Ω hΩ s f t g S R hproperS hproperR hfS hfR hgS hgR
 
-/-- **Two-anchor percolating complement-box 4-partition complementary-union two-family conditional
-mutual-information bound (`|I_Ω(s.biUnion f : t.biUnion g | (s.biUnion f ∪ t.biUnion g)ᶜ)|`,
-`everyLine`):**
-For disjoint indexed unions `Disjoint (s.biUnion f) (t.biUnion g)` with percolating anchors
-`k₀ ∈ s` and `l₀ ∈ t` (with zero properness hypotheses on `S, R` and zero geometric hypotheses on
-satellite members),
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
-  (min(|S|, |R|) * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_condMutualInfo_biUnion_compl_union_le_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     {s : Finset ι} {f : ι → Finset (Vertex L)}
@@ -3765,12 +2978,6 @@ theorem abs_condMutualInfo_biUnion_compl_union_le_min_colRow_compl_log_bdry_of_e
   exact abs_mutualInfo_biUnion_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
     Ω hΩ s f t g S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀
 
-/-- **4-Partition complementary-union two-family conditional mutual-information bound for a
-bounded-use edge circuit (`|I_Ω(s.biUnion f : t.biUnion g | (s.biUnion f ∪ t.biUnion g)ᶜ)|`):**
-For disjoint indexed unions `Disjoint (s.biUnion f) (t.biUnion g)` and a `D`-bounded-use edge
-circuit state `Ω`,
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
-  (2 * D * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     {s : Finset ι} {f : ι → Finset (Vertex L)}
@@ -3787,14 +2994,6 @@ theorem abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_add_sum_boundary
   rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
   exact abs_mutualInfo_biUnion_biUnion_edge_circuit_le_add_sum_boundary gs s f t g c D hD
 
-/-- **Joint dynamical-and-geometric 4-partition complementary-union two-family conditional
-mutual-information bound (`|I_Ω(s.biUnion f : t.biUnion g | (s.biUnion f ∪ t.biUnion g)ᶜ)|`,
-`properBox`):**
-For disjoint indexed unions `Disjoint (s.biUnion f) (t.biUnion g)` supported in a proper box
-`R × S` and any `D`-bounded-use edge circuit state `Ω`,
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_min_depth_properBox
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     {s : Finset ι} {f : ι → Finset (Vertex L)}
@@ -3821,14 +3020,6 @@ theorem abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_min_depth_properB
     exact abs_condMutualInfo_biUnion_compl_union_le_min_colRow_log_bdry_of_properBox
       _ hΩ hdisj S R hproperS hproperR hfS hfR hgS hgR
 
-/-- **Joint dynamical-and-geometric 4-partition complementary-union two-family conditional
-mutual-information bound (`|I_Ω(s.biUnion f : t.biUnion g | (s.biUnion f ∪ t.biUnion g)ᶜ)|`,
-`everyLine`):**
-For disjoint indexed unions `Disjoint (s.biUnion f) (t.biUnion g)` with percolating anchors
-`k₀ ∈ s` and `l₀ ∈ t` and any `D`-bounded-use edge circuit state `Ω`,
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     {s : Finset ι} {f : ι → Finset (Vertex L)}
@@ -3860,17 +3051,6 @@ theorem abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_min_depth_everyLi
     exact abs_condMutualInfo_biUnion_compl_union_le_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ hdisj S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀
 
-/-! ### Narrow-Box Mixed `properBox`-Left / `everyLine`-Right 4-Partition CMI, Multi-Family
-Complementary-Cut Bounds, and Three-Family 4-Partition Complementary-Union CMI Hierarchy -/
-
-/-- **Joint dynamical-and-geometric mixed `properBox`-left / `everyLine`-right two-family
-indexed-union mutual-information bound (`|I_Ω(s.biUnion f : t.biUnion g)|`):**
-When `s.biUnion f` is a bounded `properBox` family (`∀ k ∈ s, f k ⊆ R × S` with `∃ j₀ ∉ S` and
-`∃ i₀ ∉ R`) and `t.biUnion g` has a percolating anchor `l₀ ∈ t` (`(g l₀)ᶜ ⊆ R × S`), any
-`D`-bounded-use edge circuit state `Ω` satisfies
-`|mutualInformation Ω (s.biUnion f) (t.biUnion g)| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_mutualInfo_biUnion_biUnion_edge_circuit_le_min_depth_properBox_everyLine
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -3899,15 +3079,6 @@ theorem abs_mutualInfo_biUnion_biUnion_edge_circuit_le_min_depth_properBox_every
     exact abs_mutualInfo_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox_everyLine
       _ hΩ s f t g S R hproperS hproperR hfS hfR hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀
 
-/-- **Joint dynamical-and-geometric mixed `properBox`-left / `everyLine`-right three-family union
-mutual-information bound (`|I_Ω(s.biUnion f : t.biUnion g ∪ u.biUnion h)|`):**
-When `s.biUnion f` is a bounded `properBox` family (`∀ k ∈ s, f k ⊆ R × S` with `∃ j₀ ∉ S` and
-`∃ i₀ ∉ R`) and `u.biUnion h` has a percolating anchor `m₀ ∈ u` (`(h m₀)ᶜ ⊆ R × S`, with zero
-geometric hypotheses on the middle family `t.biUnion g`), any `D`-bounded-use edge circuit state
-`Ω` satisfies
-`|mutualInformation Ω (s.biUnion f) (t.biUnion g ∪ u.biUnion h)| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_mutualInfo_biUnion_union_right_edge_circuit_le_min_depth_properBox_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -3938,16 +3109,6 @@ theorem abs_mutualInfo_biUnion_union_right_edge_circuit_le_min_depth_properBox_e
     exact abs_mutualInfo_biUnion_union_right_le_min_colRow_log_bdry_of_properBox_everyLine
       _ hΩ s f t g u h S R hproperS hproperR hfS hfR hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀
 
-/-- **Narrow-box mixed `properBox`-left / `everyLine`-right 4-partition complementary-union
-two-family conditional mutual-information bound (resolving the Heartbeat #831 falsifier):**
-Whereas two disjoint `everyLine` anchors `f k₀` and `g l₀` sharing a single complement box `R × S`
-force `(f k₀)ᶜ ∪ (g l₀)ᶜ = univ ⊆ R × S` (`R = S = univ`), a bounded `properBox` family
-`s.biUnion f ⊆ R × S` and a percolating anchor `l₀ ∈ t` with `(g l₀)ᶜ ⊆ R × S` (equivalently
-`(R × S)ᶜ = (Rᶜ × univ) ∪ (univ × Sᶜ) ⊆ g l₀`) are completely compatible with
-`Disjoint (s.biUnion f) (t.biUnion g)` for strictly narrow boxes `R × S ⊂neq univ`
-(`min(|S|, |R|) < L`), yielding
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
-  (min(|S|, |R|) * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_condMutualInfo_biUnion_compl_union_le_min_colRow_log_bdry_of_properBox_everyLine
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     {s : Finset ι} {f : ι → Finset (Vertex L)}
@@ -3970,14 +3131,6 @@ theorem abs_condMutualInfo_biUnion_compl_union_le_min_colRow_log_bdry_of_properB
   exact abs_mutualInfo_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox_everyLine
     Ω hΩ s f t g S R hproperS hproperR hfS hfR hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀
 
-/-- **Joint dynamical-and-geometric narrow-box mixed `properBox`-left / `everyLine`-right
-4-partition complementary-union two-family conditional mutual-information bound:**
-When `Disjoint (s.biUnion f) (t.biUnion g)`, `s.biUnion f` is a bounded `properBox` family in
-`R × S`, and `l₀ ∈ t` is a percolating anchor with `(g l₀)ᶜ ⊆ R × S`, any `D`-bounded-use edge
-circuit state `Ω` satisfies
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_min_depth_properBox_everyLine
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     {s : Finset ι} {f : ι → Finset (Vertex L)}
@@ -4007,12 +3160,6 @@ theorem abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_min_depth_properB
     exact abs_condMutualInfo_biUnion_compl_union_le_min_colRow_log_bdry_of_properBox_everyLine
       _ hΩ hdisj S R hproperS hproperR hfS hfR hl₀ hrowg₀ hcolg₀ hSg₀ hRg₀
 
-/-- **Proper 2D rectangular-box two-family union complementary-cut mutual-information bound
-(`I_Ω(s.biUnion f ∪ t.biUnion g : (s.biUnion f ∪ t.biUnion g)ᶜ)`):**
-If `S, R` are proper strips and every `f k` (`k ∈ s`) and `g l` (`l ∈ t`) are supported in `R × S`,
-then for every unit vector `Ω`,
-`mutualInformation Ω (s.biUnion f ∪ t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ ≤
-  2 * (min(|S|, |R|) * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem mutualInfo_biUnion_union_biUnion_compl_right_le_two_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4030,13 +3177,6 @@ theorem mutualInfo_biUnion_union_biUnion_compl_right_le_two_min_colRow_log_bdry_
   linarith [vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_log_bdry_of_properBox
     Ω hΩ s f t g S R hproperS hproperR hfS hfR hgS hgR]
 
-/-- **Percolating complement-box two-family union complementary-cut mutual-information bound
-(`I_Ω(s.biUnion f ∪ t.biUnion g : (s.biUnion f ∪ t.biUnion g)ᶜ)`, `everyLine`):**
-If at least one anchor index `l₀ ∈ t` has `g l₀` meeting every row and every column with `(g l₀)ᶜ`
-supported in `R × S` (with zero geometric hypotheses on `s.biUnion f` or on `g l` for `l ≠ l₀`),
-then
-`mutualInformation Ω (s.biUnion f ∪ t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ ≤
-  2 * (min(|S|, |R|) * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem mutualInfo_biUnion_union_biUnion_compl_right_le_two_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4054,12 +3194,6 @@ theorem mutualInfo_biUnion_union_biUnion_compl_right_le_two_min_colRow_compl_log
   linarith [vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
     Ω hΩ s f t g S R hl₀ hrow₀ hcol₀ hS₀ hR₀]
 
-/-- **Two-family union complementary-cut mutual-information bound for a bounded-use edge circuit
-(`I_Ω(s.biUnion f ∪ t.biUnion g : (s.biUnion f ∪ t.biUnion g)ᶜ)`):**
-For any finite families `(f k)_{k ∈ s}` and `(g l)_{l ∈ t}` and a `D`-bounded-use edge circuit
-state `Ω`,
-`mutualInformation Ω (s.biUnion f ∪ t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ ≤
-  (4 * D * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4076,13 +3210,6 @@ theorem mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_add_sum_bou
   linarith [vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_add_sum_boundary
     gs s f t g c D hD]
 
-/-- **Joint dynamical-and-geometric two-family union complementary-cut mutual-information bound
-(`I_Ω(s.biUnion f ∪ t.biUnion g : (s.biUnion f ∪ t.biUnion g)ᶜ)`, `properBox`):**
-When `S, R` are proper strips and every `f k` (`k ∈ s`) and `g l` (`l ∈ t`) are supported in
-`R × S`, any `D`-bounded-use edge circuit state `Ω` satisfies
-`mutualInformation Ω (s.biUnion f ∪ t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ ≤
-  2 * (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_two_min_depth_properBox
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4109,14 +3236,6 @@ theorem mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_two_min_dep
     exact mutualInfo_biUnion_union_biUnion_compl_right_le_two_min_colRow_log_bdry_of_properBox
       _ hΩ s f t g S R hproperS hproperR hfS hfR hgS hgR
 
-/-- **Joint dynamical-and-geometric two-family union complementary-cut mutual-information bound
-(`I_Ω(s.biUnion f ∪ t.biUnion g : (s.biUnion f ∪ t.biUnion g)ᶜ)`, `everyLine`):**
-When at least one anchor index `l₀ ∈ t` has `g l₀` meeting every row and every column with
-`(g l₀)ᶜ` supported in `R × S` (with zero geometric hypotheses on `s.biUnion f` or on `g l` for
-`l ≠ l₀`), any `D`-bounded-use edge circuit state `Ω` satisfies
-`mutualInformation Ω (s.biUnion f ∪ t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ ≤
-  2 * (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_two_min_depth_everyLine
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4143,12 +3262,6 @@ theorem mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_two_min_dep
     exact mutualInfo_biUnion_union_biUnion_compl_right_le_two_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ s f t g S R hl₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Proper 2D rectangular-box two-family union complementary-cut conditional-entropy bound
-(`|S_Ω(s.biUnion f ∪ t.biUnion g | (s.biUnion f ∪ t.biUnion g)ᶜ)|`):**
-If `S, R` are proper strips and every `f k` (`k ∈ s`) and `g l` (`l ∈ t`) are supported in `R × S`,
-then for every unit vector `Ω`,
-`|conditionalEntropy Ω (s.biUnion f ∪ t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
-  (min(|S|, |R|) * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_condEntropy_biUnion_union_biUnion_compl_right_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4167,13 +3280,6 @@ theorem abs_condEntropy_biUnion_union_biUnion_compl_right_le_min_colRow_log_bdry
   exact vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_log_bdry_of_properBox
     Ω hΩ s f t g S R hproperS hproperR hfS hfR hgS hgR
 
-/-- **Percolating complement-box two-family union complementary-cut conditional-entropy bound
-(`|S_Ω(s.biUnion f ∪ t.biUnion g | (s.biUnion f ∪ t.biUnion g)ᶜ)|`, `everyLine`):**
-If at least one anchor index `l₀ ∈ t` has `g l₀` meeting every row and every column with `(g l₀)ᶜ`
-supported in `R × S` (with zero geometric hypotheses on `s.biUnion f` or on `g l` for `l ≠ l₀`),
-then
-`|conditionalEntropy Ω (s.biUnion f ∪ t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
-  (min(|S|, |R|) * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_condEntropy_biUnion_union_biUnion_compl_right_le_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι κ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4192,12 +3298,6 @@ theorem abs_condEntropy_biUnion_union_biUnion_compl_right_le_min_colRow_compl_lo
   exact vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
     Ω hΩ s f t g S R hl₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Two-family union complementary-cut conditional-entropy bound for a bounded-use edge circuit
-(`|S_Ω(s.biUnion f ∪ t.biUnion g | (s.biUnion f ∪ t.biUnion g)ᶜ)|`):**
-For any finite families `(f k)_{k ∈ s}` and `(g l)_{l ∈ t}` and a `D`-bounded-use edge circuit
-state `Ω`,
-`|conditionalEntropy Ω (s.biUnion f ∪ t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
-  (2 * D * log q) * (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_condEntropy_biUnion_union_biUnion_compl_right_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4215,13 +3315,6 @@ theorem abs_condEntropy_biUnion_union_biUnion_compl_right_edge_circuit_le_add_su
   exact vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_add_sum_boundary
     gs s f t g c D hD
 
-/-- **Joint dynamical-and-geometric two-family union complementary-cut conditional-entropy bound
-(`|S_Ω(s.biUnion f ∪ t.biUnion g | (s.biUnion f ∪ t.biUnion g)ᶜ)|`, `properBox`):**
-When `S, R` are proper strips and every `f k` (`k ∈ s`) and `g l` (`l ∈ t`) are supported in
-`R × S`, any `D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalEntropy Ω (s.biUnion f ∪ t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_condEntropy_biUnion_union_biUnion_compl_right_edge_circuit_le_min_depth_properBox
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4248,14 +3341,6 @@ theorem abs_condEntropy_biUnion_union_biUnion_compl_right_edge_circuit_le_min_de
     exact abs_condEntropy_biUnion_union_biUnion_compl_right_le_min_colRow_log_bdry_of_properBox
       _ hΩ s f t g S R hproperS hproperR hfS hfR hgS hgR
 
-/-- **Joint dynamical-and-geometric two-family union complementary-cut conditional-entropy bound
-(`|S_Ω(s.biUnion f ∪ t.biUnion g | (s.biUnion f ∪ t.biUnion g)ᶜ)|`, `everyLine`):**
-When at least one anchor index `l₀ ∈ t` has `g l₀` meeting every row and every column with
-`(g l₀)ᶜ` supported in `R × S` (with zero geometric hypotheses on `s.biUnion f` or on `g l` for
-`l ≠ l₀`), any `D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalEntropy Ω (s.biUnion f ∪ t.biUnion g) (s.biUnion f ∪ t.biUnion g)ᶜ| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l))`. -/
 theorem abs_condEntropy_biUnion_union_biUnion_compl_right_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4282,14 +3367,6 @@ theorem abs_condEntropy_biUnion_union_biUnion_compl_right_edge_circuit_le_min_de
     exact abs_condEntropy_biUnion_union_biUnion_compl_right_le_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ s f t g S R hl₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Proper 2D rectangular-box three-family union complementary-cut mutual-information bound
-(`I_Ω(s.biUnion f ∪ t.biUnion g ∪ u.biUnion h : (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ)`):**
-If `S, R` are proper strips and every `f k` (`k ∈ s`), `g l` (`l ∈ t`), and `h m` (`m ∈ u`) are
-supported in `R × S`, then for every unit vector `Ω`,
-`mutualInformation Ω (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)
-    (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ ≤
-  2 * (min(|S|, |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem mutualInfo_biUnion₃_union_compl_right_le_two_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4311,16 +3388,6 @@ theorem mutualInfo_biUnion₃_union_compl_right_le_two_min_colRow_log_bdry_of_pr
   linarith [vonNeumannEntropy_biUnion₃_union_le_min_colRow_log_bdry_of_properBox
     Ω hΩ s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR]
 
-/-- **Percolating complement-box three-family union complementary-cut mutual-information bound
-(`I_Ω(s.biUnion f ∪ t.biUnion g ∪ u.biUnion h : (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ)`,
-`everyLine`):**
-If at least one anchor index `m₀ ∈ u` has `h m₀` meeting every row and every column with `(h m₀)ᶜ`
-supported in `R × S` (with zero geometric hypotheses on `s.biUnion f`, `t.biUnion g`, or `h m` for
-`m ≠ m₀`), then
-`mutualInformation Ω (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)
-    (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ ≤
-  2 * (min(|S|, |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem mutualInfo_biUnion₃_union_compl_right_le_two_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4340,14 +3407,6 @@ theorem mutualInfo_biUnion₃_union_compl_right_le_two_min_colRow_compl_log_bdry
   linarith [vonNeumannEntropy_biUnion₃_union_le_min_colRow_compl_log_bdry_of_everyLine
     Ω hΩ s f t g u h S R hm₀ hrow₀ hcol₀ hS₀ hR₀]
 
-/-- **Three-family union complementary-cut mutual-information bound for a bounded-use edge circuit
-(`I_Ω(s.biUnion f ∪ t.biUnion g ∪ u.biUnion h : (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ)`):**
-For any finite families `(f k)_{k ∈ s}`, `(g l)_{l ∈ t}`, and `(h m)_{m ∈ u}` and a
-`D`-bounded-use edge circuit state `Ω`,
-`mutualInformation Ω (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)
-    (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ ≤
-  (4 * D * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4367,15 +3426,6 @@ theorem mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_add_sum_boundary
   linarith [vonNeumannEntropy_biUnion₃_union_edge_circuit_le_add_sum_boundary
     gs s f t g u h c D hD]
 
-/-- **Joint dynamical-and-geometric three-family union complementary-cut mutual-information bound
-(`I_Ω(s.biUnion f ∪ t.biUnion g ∪ u.biUnion h : (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ)`,
-`properBox`):**
-When `S, R` are proper strips and every `f k` (`k ∈ s`), `g l` (`l ∈ t`), and `h m` (`m ∈ u`)
-are supported in `R × S`, any `D`-bounded-use edge circuit state `Ω` satisfies
-`mutualInformation Ω (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)
-    (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ ≤
-  2 * (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_two_min_depth_properBox
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4406,16 +3456,6 @@ theorem mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_two_min_depth_pr
     exact mutualInfo_biUnion₃_union_compl_right_le_two_min_colRow_log_bdry_of_properBox
       _ hΩ s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR
 
-/-- **Joint dynamical-and-geometric three-family union complementary-cut mutual-information bound
-(`I_Ω(s.biUnion f ∪ t.biUnion g ∪ u.biUnion h : (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ)`,
-`everyLine`):**
-When at least one anchor index `m₀ ∈ u` has `h m₀` meeting every row and every column with
-`(h m₀)ᶜ` supported in `R × S` (with zero geometric hypotheses on `s.biUnion f`, `t.biUnion g`, or
-`h m` for `m ≠ m₀`), any `D`-bounded-use edge circuit state `Ω` satisfies
-`mutualInformation Ω (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)
-    (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ ≤
-  2 * (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_two_min_depth_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4444,14 +3484,6 @@ theorem mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_two_min_depth_ev
     exact mutualInfo_biUnion₃_union_compl_right_le_two_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ s f t g u h S R hm₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Proper 2D rectangular-box three-family union complementary-cut conditional-entropy bound
-(`|S_Ω(s.biUnion f ∪ t.biUnion g ∪ u.biUnion h | (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ)|`):**
-If `S, R` are proper strips and every `f k` (`k ∈ s`), `g l` (`l ∈ t`), and `h m` (`m ∈ u`) are
-supported in `R × S`, then for every unit vector `Ω`,
-`|conditionalEntropy Ω (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)
-    (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ| ≤
-  (min(|S|, |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_condEntropy_biUnion₃_union_compl_right_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4474,16 +3506,6 @@ theorem abs_condEntropy_biUnion₃_union_compl_right_le_min_colRow_log_bdry_of_p
   exact vonNeumannEntropy_biUnion₃_union_le_min_colRow_log_bdry_of_properBox
     Ω hΩ s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR
 
-/-- **Percolating complement-box three-family union complementary-cut conditional-entropy bound
-(`|S_Ω(s.biUnion f ∪ t.biUnion g ∪ u.biUnion h | (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ)|`,
-`everyLine`):**
-If at least one anchor index `m₀ ∈ u` has `h m₀` meeting every row and every column with `(h m₀)ᶜ`
-supported in `R × S` (with zero geometric hypotheses on `s.biUnion f`, `t.biUnion g`, or `h m` for
-`m ≠ m₀`), then
-`|conditionalEntropy Ω (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)
-    (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ| ≤
-  (min(|S|, |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_condEntropy_biUnion₃_union_compl_right_le_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4504,14 +3526,6 @@ theorem abs_condEntropy_biUnion₃_union_compl_right_le_min_colRow_compl_log_bdr
   exact vonNeumannEntropy_biUnion₃_union_le_min_colRow_compl_log_bdry_of_everyLine
     Ω hΩ s f t g u h S R hm₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Three-family union complementary-cut conditional-entropy bound for a bounded-use edge circuit
-(`|S_Ω(s.biUnion f ∪ t.biUnion g ∪ u.biUnion h | (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ)|`):**
-For any finite families `(f k)_{k ∈ s}`, `(g l)_{l ∈ t}`, and `(h m)_{m ∈ u}` and a
-`D`-bounded-use edge circuit state `Ω`,
-`|conditionalEntropy Ω (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)
-    (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ| ≤
-  (2 * D * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_condEntropy_biUnion₃_union_compl_right_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4532,15 +3546,6 @@ theorem abs_condEntropy_biUnion₃_union_compl_right_edge_circuit_le_add_sum_bou
   exact vonNeumannEntropy_biUnion₃_union_edge_circuit_le_add_sum_boundary
     gs s f t g u h c D hD
 
-/-- **Joint dynamical-and-geometric three-family union complementary-cut conditional-entropy bound
-(`|S_Ω(s.biUnion f ∪ t.biUnion g ∪ u.biUnion h | (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ)|`,
-`properBox`):**
-When `S, R` are proper strips and every `f k` (`k ∈ s`), `g l` (`l ∈ t`), and `h m` (`m ∈ u`)
-are supported in `R × S`, any `D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalEntropy Ω (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)
-    (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_condEntropy_biUnion₃_union_compl_right_edge_circuit_le_min_depth_properBox
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4571,16 +3576,6 @@ theorem abs_condEntropy_biUnion₃_union_compl_right_edge_circuit_le_min_depth_p
     exact abs_condEntropy_biUnion₃_union_compl_right_le_min_colRow_log_bdry_of_properBox
       _ hΩ s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR
 
-/-- **Joint dynamical-and-geometric three-family union complementary-cut conditional-entropy bound
-(`|S_Ω(s.biUnion f ∪ t.biUnion g ∪ u.biUnion h | (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ)|`,
-`everyLine`):**
-When at least one anchor index `m₀ ∈ u` has `h m₀` meeting every row and every column with
-`(h m₀)ᶜ` supported in `R × S` (with zero geometric hypotheses on `s.biUnion f`, `t.biUnion g`, or
-`h m` for `m ≠ m₀`), any `D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalEntropy Ω (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)
-    (s.biUnion f ∪ t.biUnion g ∪ u.biUnion h)ᶜ| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_condEntropy_biUnion₃_union_compl_right_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     (s : Finset ι) (f : ι → Finset (Vertex L))
@@ -4609,16 +3604,6 @@ theorem abs_condEntropy_biUnion₃_union_compl_right_edge_circuit_le_min_depth_e
     exact abs_condEntropy_biUnion₃_union_compl_right_le_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ s f t g u h S R hm₀ hrow₀ hcol₀ hS₀ hR₀
 
-/-- **Proper 2D rectangular-box three-family 4-partition complementary-union conditional
-mutual-information bound (`|I_Ω(s.biUnion f : t.biUnion g ∪ u.biUnion h |
-(s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h))ᶜ)|`):**
-For disjoint indexed unions `Disjoint (s.biUnion f) (t.biUnion g ∪ u.biUnion h)` supported in a
-proper box `R × S`, pure-state 4-partition duality eliminates the factor-of-2 conditioner penalty,
-yielding
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
-    (s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h))ᶜ| ≤
-  (min(|S|, |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_log_bdry_of_properBox
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     {s : Finset ι} {f : ι → Finset (Vertex L)}
@@ -4641,15 +3626,6 @@ theorem abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_log_bdr
   exact abs_mutualInfo_biUnion_union_right_le_min_colRow_log_bdry_of_properBox
     Ω hΩ s f t g u h S R hproperS hproperR hfS hfR hgS hgR hhS hhR
 
-/-- **Two-anchor percolating complement-box three-family 4-partition complementary-union
-conditional mutual-information bound (`|I_Ω(s.biUnion f : t.biUnion g ∪ u.biUnion h |
-(s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h))ᶜ)|`, `everyLine`):**
-For disjoint indexed unions `Disjoint (s.biUnion f) (t.biUnion g ∪ u.biUnion h)` with percolating
-anchors `k₀ ∈ s` and `m₀ ∈ u` (and zero geometric hypotheses on the middle family `t.biUnion g`),
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
-    (s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h))ᶜ| ≤
-  (min(|S|, |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_compl_log_bdry_of_everyLine
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     {s : Finset ι} {f : ι → Finset (Vertex L)}
@@ -4675,16 +3651,6 @@ theorem abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_compl_l
   exact abs_mutualInfo_biUnion_union_right_le_min_colRow_compl_log_bdry_of_everyLine
     Ω hΩ s f t g u h S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀
 
-/-- **Narrow-box mixed `properBox`-left / `everyLine`-right three-family 4-partition
-complementary-union conditional mutual-information bound:**
-When `Disjoint (s.biUnion f) (t.biUnion g ∪ u.biUnion h)`, `s.biUnion f` is a bounded `properBox`
-family in `R × S`, and `m₀ ∈ u` is a percolating anchor with `(h m₀)ᶜ ⊆ R × S` (with zero
-geometric hypotheses on the middle family `t.biUnion g`, compatible with strictly narrow boxes
-`R × S ⊂neq univ`),
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
-    (s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h))ᶜ| ≤
-  (min(|S|, |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_log_bdry_of_properBox_everyLine
     {q : ℕ} {ι κ μ : Type*} (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     {s : Finset ι} {f : ι → Finset (Vertex L)}
@@ -4708,14 +3674,6 @@ theorem abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_log_bdr
   exact abs_mutualInfo_biUnion_union_right_le_min_colRow_log_bdry_of_properBox_everyLine
     Ω hΩ s f t g u h S R hproperS hproperR hfS hfR hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀
 
-/-- **Three-family 4-partition complementary-union conditional mutual-information bound for a
-bounded-use edge circuit:**
-For disjoint indexed unions `Disjoint (s.biUnion f) (t.biUnion g ∪ u.biUnion h)` and a
-`D`-bounded-use edge circuit state `Ω`,
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
-    (s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h))ᶜ| ≤
-  (2 * D * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_add_sum_boundary
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     {s : Finset ι} {f : ι → Finset (Vertex L)}
@@ -4735,14 +3693,6 @@ theorem abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_add_s
   rw [conditionalMutualInformation_compl_union_eq_mutualInformation _ hΩ hdisj]
   exact abs_mutualInfo_biUnion_union_right_edge_circuit_le_add_sum_boundary gs s f t g u h c D hD
 
-/-- **Joint dynamical-and-geometric three-family 4-partition complementary-union conditional
-mutual-information bound (`properBox`):**
-When `Disjoint (s.biUnion f) (t.biUnion g ∪ u.biUnion h)` and all three families are supported in
-a proper box `R × S`, any `D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
-    (s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h))ᶜ| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_depth_properBox
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     {s : Finset ι} {f : ι → Finset (Vertex L)}
@@ -4774,15 +3724,6 @@ theorem abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_d
     exact abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_log_bdry_of_properBox
       _ hΩ hdisj S R hproperS hproperR hfS hfR hgS hgR hhS hhR
 
-/-- **Joint dynamical-and-geometric three-family 4-partition complementary-union conditional
-mutual-information bound (`everyLine`):**
-When `Disjoint (s.biUnion f) (t.biUnion g ∪ u.biUnion h)` with percolating anchors `k₀ ∈ s` and
-`m₀ ∈ u` (and zero geometric hypotheses on `t.biUnion g`), any `D`-bounded-use edge circuit state
-`Ω` satisfies
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
-    (s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h))ᶜ| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_depth_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     {s : Finset ι} {f : ι → Finset (Vertex L)}
@@ -4817,15 +3758,6 @@ theorem abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_d
     exact abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_compl_log_bdry_of_everyLine
       _ hΩ hdisj S R hk₀ hrowf₀ hcolf₀ hSf₀ hRf₀ hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀
 
-/-- **Joint dynamical-and-geometric narrow-box mixed `properBox`-left / `everyLine`-right
-three-family 4-partition complementary-union conditional mutual-information bound:**
-When `Disjoint (s.biUnion f) (t.biUnion g ∪ u.biUnion h)`, `s.biUnion f` is a bounded `properBox`
-family in `R × S`, and `m₀ ∈ u` is a percolating anchor with `(h m₀)ᶜ ⊆ R × S` (and zero geometric
-hypotheses on `t.biUnion g`), any `D`-bounded-use edge circuit state `Ω` satisfies
-`|conditionalMutualInformation Ω (s.biUnion f) (t.biUnion g ∪ u.biUnion h)
-    (s.biUnion f ∪ (t.biUnion g ∪ u.biUnion h))ᶜ| ≤
-  (min (2 * D) (min |S| |R|) * log q) *
-    (∑ k ∈ s, boundary (f k) + ∑ l ∈ t, boundary (g l) + ∑ m ∈ u, boundary (h m))`. -/
 theorem abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_depth_properBox_everyLine
     {q : ℕ} {ι κ μ : Type*} (gs : List (EdgeGate L q))
     {s : Finset ι} {f : ι → Finset (Vertex L)}
@@ -4858,12 +3790,6 @@ theorem abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_d
     exact abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_log_bdry_of_properBox_everyLine
       _ hΩ hdisj S R hproperS hproperR hfS hfR hm₀ hrowh₀ hcolh₀ hSh₀ hRh₀
 
-
-/-! ## Tests and controls (Circuit & Multi-Family Hierarchy) -/
-
--- Strict narrow-box mixed `properBox`-left / `everyLine`-right 4-partition CMI witness at `L = 2`:
--- `S = R = {0}` has `min |S| |R| = 1 < 2`, `f 0 = {(0, 0)} ⊆ R × S`, and
--- `g 0 = {(0, 1), (1, 0), (1, 1)}` meets every row and column with `(g 0)ᶜ = {(0, 0)} ⊆ R × S`.
 example :
     |conditionalMutualInformation bellGridState
         (({0} : Finset (Fin 1)).biUnion (fun _ => ({(0, 0)} : Finset (Vertex 2))))
@@ -4881,161 +3807,6 @@ example :
     bellGridState bellGridState_norm (by decide) ({0} : Finset (Fin 2)) ({0} : Finset (Fin 2))
     ⟨1, by decide⟩ ⟨1, by decide⟩ (by decide) (by decide) (l₀ := 0) (by decide)
     (by decide) (by decide) (by decide) (by decide)
-
-
-#check vonNeumannEntropy_union_edge_circuit_le_add_boundary
-#check vonNeumannEntropy_biUnion_edge_circuit_le_sum_boundary
-#check vonNeumannEntropy_union₃_edge_circuit_le_add_boundary
-#check mutualInfo_compl_right_edge_circuit_le_boundary
-#check abs_condEntropy_compl_right_edge_circuit_le_boundary
-#check neg_conditionalEntropy_edge_circuit_le_boundary
-#check abs_conditionalEntropy_edge_circuit_le_add_boundary
-#check mutualInformation_edge_circuit_le_add_boundary
-#check abs_mutualInformation_edge_circuit_le_add_boundary
-#check abs_condMutualInfo_compl_union_edge_circuit_le_add_boundary
-#check abs_condMutualInfo_edge_circuit_le_boundary
-#check abs_tripartiteInfo_edge_circuit_le_add_boundary
-#check vonNeumannEntropy_edge_circuit_le_min_depth_dichotomy
-#check abs_mutualInfo_union_right_le_min_colRow_compl_log_bdry_of_everyLine
-#check abs_mutualInfo_union_right_edge_circuit_le_add_boundary
-#check mutualInfo_compl_right_edge_circuit_le_two_min_depth_dichotomy
-#check abs_condEntropy_compl_right_edge_circuit_le_min_depth_dichotomy
-#check neg_conditionalEntropy_edge_circuit_le_min_depth_dichotomy
-#check mutualInformation_edge_circuit_le_min_depth_dichotomy
-#check mutualInformation_edge_circuit_le_add_min_depth_dichotomy
-#check condMutualInfo_compl_union_edge_circuit_le_add_min_depth_dichotomy
-#check vonNeumannEntropy_union_edge_circuit_le_min_depth_properBox
-#check abs_conditionalEntropy_edge_circuit_le_min_depth_properBox
-#check abs_mutualInformation_edge_circuit_le_min_depth_properBox
-#check vonNeumannEntropy_union₃_edge_circuit_le_min_depth_properBox
-#check abs_mutualInfo_union_right_edge_circuit_le_min_depth_properBox
-#check abs_condMutualInfo_edge_circuit_le_symm_min_depth_properBox
-#check abs_tripartiteInfo_edge_circuit_le_two_min_depth_properBox
-#check vonNeumannEntropy_union_edge_circuit_le_min_depth_everyLine
-#check abs_conditionalEntropy_edge_circuit_le_min_depth_everyLine
-#check abs_mutualInformation_edge_circuit_le_min_depth_everyLine
-#check vonNeumannEntropy_union₃_edge_circuit_le_min_depth_everyLine
-#check abs_mutualInfo_union_right_edge_circuit_le_min_depth_everyLine
-#check abs_condMutualInfo_edge_circuit_le_symm_min_depth_everyLine
-#check abs_tripartiteInfo_edge_circuit_le_two_min_depth_everyLine
-#check vonNeumannEntropy_biUnion_le_colSupport_mul_log_sum_bdry_of_properColStrip
-#check vonNeumannEntropy_biUnion_le_rowSupport_mul_log_sum_bdry_of_properRowStrip
-#check vonNeumannEntropy_biUnion_le_min_colSupport_rowSupport_log_sum_bdry_of_properBox
-#check vonNeumannEntropy_biUnion_le_colSupport_compl_log_sum_bdry_of_everyRow
-#check vonNeumannEntropy_biUnion_le_rowSupport_compl_log_sum_bdry_of_everyCol
-#check vonNeumannEntropy_biUnion_le_min_colRow_compl_log_sum_bdry_of_everyLine
-#check vonNeumannEntropy_union_biUnion_le_min_colRow_log_bdry_of_properBox
-#check vonNeumannEntropy_union_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
-#check vonNeumannEntropy_union_biUnion_edge_circuit_le_add_sum_boundary
-#check abs_condEntropy_biUnion_right_le_min_colRow_log_bdry_of_properBox
-#check abs_condEntropy_biUnion_right_le_min_colRow_compl_log_bdry_of_everyLine
-#check abs_condEntropy_biUnion_right_edge_circuit_le_add_sum_boundary
-#check abs_mutualInfo_biUnion_right_le_min_colRow_log_bdry_of_properBox
-#check abs_mutualInfo_biUnion_right_le_min_colRow_compl_log_bdry_of_everyLine
-#check abs_mutualInfo_biUnion_right_edge_circuit_le_add_sum_boundary
-#check abs_condMutualInfo_biUnion_cond_le_symm_min_colRow_log_bdry_of_properBox
-#check abs_condMutualInfo_biUnion_cond_le_symm_min_colRow_compl_log_bdry_of_everyLine
-#check abs_condMutualInfo_biUnion_cond_edge_circuit_le_add_sum_boundary
-#check vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_properBox
-#check vonNeumannEntropy_biUnion_edge_circuit_le_min_depth_everyLine
-#check vonNeumannEntropy_union_biUnion_edge_circuit_le_min_depth_properBox
-#check vonNeumannEntropy_union_biUnion_edge_circuit_le_min_depth_everyLine
-#check abs_condEntropy_biUnion_right_edge_circuit_le_min_depth_properBox
-#check abs_condEntropy_biUnion_right_edge_circuit_le_min_depth_everyLine
-#check abs_mutualInfo_biUnion_right_edge_circuit_le_min_depth_properBox
-#check abs_mutualInfo_biUnion_right_edge_circuit_le_min_depth_everyLine
-#check abs_condMutualInfo_biUnion_cond_edge_circuit_le_symm_min_depth_properBox
-#check abs_condMutualInfo_biUnion_cond_edge_circuit_le_symm_min_depth_everyLine
-#check abs_tripartiteInfo_biUnion_right_le_two_min_colRow_log_bdry_of_properBox
-#check abs_tripartiteInfo_biUnion_right_le_two_min_colRow_compl_log_bdry_of_everyLine
-#check abs_tripartiteInfo_biUnion_right_edge_circuit_le_add_sum_boundary
-#check abs_tripartiteInfo_biUnion_right_edge_circuit_le_two_min_depth_properBox
-#check abs_tripartiteInfo_biUnion_right_edge_circuit_le_two_min_depth_everyLine
-#check vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_log_bdry_of_properBox
-#check vonNeumannEntropy_biUnion_union_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
-#check vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_add_sum_boundary
-#check vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_min_depth_properBox
-#check vonNeumannEntropy_biUnion_union_biUnion_edge_circuit_le_min_depth_everyLine
-#check abs_condEntropy_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox
-#check abs_condEntropy_biUnion_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
-#check abs_condEntropy_biUnion_biUnion_edge_circuit_le_add_sum_boundary
-#check abs_condEntropy_biUnion_biUnion_edge_circuit_le_min_depth_properBox
-#check abs_condEntropy_biUnion_biUnion_edge_circuit_le_min_depth_everyLine
-#check abs_mutualInfo_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox
-#check abs_mutualInfo_biUnion_biUnion_le_min_colRow_compl_log_bdry_of_everyLine
-#check abs_mutualInfo_biUnion_biUnion_le_min_colRow_log_bdry_of_properBox_everyLine
-#check abs_mutualInfo_biUnion_biUnion_edge_circuit_le_add_sum_boundary
-#check abs_mutualInfo_biUnion_biUnion_edge_circuit_le_min_depth_properBox
-#check abs_mutualInfo_biUnion_biUnion_edge_circuit_le_min_depth_everyLine
-#check abs_condMutualInfo_biUnion₃_le_symm_min_colRow_log_bdry_of_properBox
-#check abs_condMutualInfo_biUnion₃_le_symm_min_colRow_compl_log_bdry_of_everyLine
-#check abs_condMutualInfo_biUnion₃_edge_circuit_le_add_sum_boundary
-#check abs_condMutualInfo_biUnion₃_edge_circuit_le_symm_min_depth_properBox
-#check abs_condMutualInfo_biUnion₃_edge_circuit_le_symm_min_depth_everyLine
-#check abs_tripartiteInfo_biUnion₃_le_two_min_colRow_log_bdry_of_properBox
-#check abs_tripartiteInfo_biUnion₃_le_two_min_colRow_compl_log_bdry_of_everyLine
-#check abs_tripartiteInfo_biUnion₃_edge_circuit_le_add_sum_boundary
-#check abs_tripartiteInfo_biUnion₃_edge_circuit_le_two_min_depth_properBox
-#check abs_tripartiteInfo_biUnion₃_edge_circuit_le_two_min_depth_everyLine
-#check vonNeumannEntropy_biUnion₃_union_le_min_colRow_log_bdry_of_properBox
-#check vonNeumannEntropy_biUnion₃_union_le_min_colRow_compl_log_bdry_of_everyLine
-#check vonNeumannEntropy_biUnion₃_union_edge_circuit_le_add_sum_boundary
-#check vonNeumannEntropy_biUnion₃_union_edge_circuit_le_min_depth_properBox
-#check vonNeumannEntropy_biUnion₃_union_edge_circuit_le_min_depth_everyLine
-#check abs_mutualInfo_biUnion_union_right_le_min_colRow_log_bdry_of_properBox
-#check abs_mutualInfo_biUnion_union_right_le_min_colRow_compl_log_bdry_of_everyLine
-#check abs_mutualInfo_biUnion_union_right_le_min_colRow_log_bdry_of_properBox_everyLine
-#check abs_mutualInfo_biUnion_union_right_edge_circuit_le_add_sum_boundary
-#check abs_mutualInfo_biUnion_union_right_edge_circuit_le_min_depth_properBox
-#check abs_mutualInfo_biUnion_union_right_edge_circuit_le_min_depth_everyLine
-#check abs_tripartiteInfo_biUnion₃_le_two_min_colRow_log_bdry_of_properBox_everyLine
-#check abs_tripartiteInfo_biUnion₃_edge_circuit_le_two_min_depth_properBox_everyLine
-#check mutualInfo_biUnion_compl_right_le_two_min_colRow_log_sum_bdry_of_properBox
-#check mutualInfo_biUnion_compl_right_le_two_min_colRow_compl_log_sum_bdry_of_everyLine
-#check mutualInfo_biUnion_compl_right_edge_circuit_le_sum_boundary
-#check mutualInfo_biUnion_compl_right_edge_circuit_le_two_min_depth_properBox
-#check mutualInfo_biUnion_compl_right_edge_circuit_le_two_min_depth_everyLine
-#check abs_condEntropy_biUnion_compl_right_le_min_colRow_log_sum_bdry_of_properBox
-#check abs_condEntropy_biUnion_compl_right_le_min_colRow_compl_log_sum_bdry_of_everyLine
-#check abs_condEntropy_biUnion_compl_right_edge_circuit_le_sum_boundary
-#check abs_condEntropy_biUnion_compl_right_edge_circuit_le_min_depth_properBox
-#check abs_condEntropy_biUnion_compl_right_edge_circuit_le_min_depth_everyLine
-#check abs_condMutualInfo_biUnion_compl_union_le_min_colRow_log_bdry_of_properBox
-#check abs_condMutualInfo_biUnion_compl_union_le_min_colRow_compl_log_bdry_of_everyLine
-#check abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_add_sum_boundary
-#check abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_min_depth_properBox
-#check abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_min_depth_everyLine
-#check abs_mutualInfo_biUnion_biUnion_edge_circuit_le_min_depth_properBox_everyLine
-#check abs_mutualInfo_biUnion_union_right_edge_circuit_le_min_depth_properBox_everyLine
-#check abs_condMutualInfo_biUnion_compl_union_le_min_colRow_log_bdry_of_properBox_everyLine
-#check abs_condMutualInfo_biUnion_compl_union_edge_circuit_le_min_depth_properBox_everyLine
-#check mutualInfo_biUnion_union_biUnion_compl_right_le_two_min_colRow_log_bdry_of_properBox
-#check mutualInfo_biUnion_union_biUnion_compl_right_le_two_min_colRow_compl_log_bdry_of_everyLine
-#check mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_add_sum_boundary
-#check mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_two_min_depth_properBox
-#check mutualInfo_biUnion_union_biUnion_compl_right_edge_circuit_le_two_min_depth_everyLine
-#check abs_condEntropy_biUnion_union_biUnion_compl_right_le_min_colRow_log_bdry_of_properBox
-#check abs_condEntropy_biUnion_union_biUnion_compl_right_le_min_colRow_compl_log_bdry_of_everyLine
-#check abs_condEntropy_biUnion_union_biUnion_compl_right_edge_circuit_le_add_sum_boundary
-#check abs_condEntropy_biUnion_union_biUnion_compl_right_edge_circuit_le_min_depth_properBox
-#check abs_condEntropy_biUnion_union_biUnion_compl_right_edge_circuit_le_min_depth_everyLine
-#check mutualInfo_biUnion₃_union_compl_right_le_two_min_colRow_log_bdry_of_properBox
-#check mutualInfo_biUnion₃_union_compl_right_le_two_min_colRow_compl_log_bdry_of_everyLine
-#check mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_add_sum_boundary
-#check mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_two_min_depth_properBox
-#check mutualInfo_biUnion₃_union_compl_right_edge_circuit_le_two_min_depth_everyLine
-#check abs_condEntropy_biUnion₃_union_compl_right_le_min_colRow_log_bdry_of_properBox
-#check abs_condEntropy_biUnion₃_union_compl_right_le_min_colRow_compl_log_bdry_of_everyLine
-#check abs_condEntropy_biUnion₃_union_compl_right_edge_circuit_le_add_sum_boundary
-#check abs_condEntropy_biUnion₃_union_compl_right_edge_circuit_le_min_depth_properBox
-#check abs_condEntropy_biUnion₃_union_compl_right_edge_circuit_le_min_depth_everyLine
-#check abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_log_bdry_of_properBox
-#check abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_compl_log_bdry_of_everyLine
-#check abs_condMutualInfo_biUnion_union_right_compl_union_le_min_colRow_log_bdry_of_properBox_everyLine
-#check abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_add_sum_boundary
-#check abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_depth_properBox
-#check abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_depth_everyLine
-#check abs_condMutualInfo_biUnion_union_right_compl_union_edge_circuit_le_min_depth_properBox_everyLine
 
 assert_pure_kernel vonNeumannEntropy_union_edge_circuit_le_add_boundary
 assert_pure_kernel vonNeumannEntropy_biUnion_edge_circuit_le_sum_boundary

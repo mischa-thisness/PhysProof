@@ -1,27 +1,16 @@
 import PhysProof.Algebra.LieGroup.E8GeckKillingForm
 
-/-!
-# A real matrix compact dual of the actual E8 algebra
-
-The block matrix [[k,-p],[p,k]] realizes the skew/symmetric compact dual.
-Its underlying real vector space is equivalent to the split algebra; the
-bracket on the symmetric part changes sign, so this is not a Lie equivalence.
-No compact group or replacement of an original E8 interface is asserted.
--/
+/-! A real matrix compact dual of the actual E8 algebra — The block matrix [[k,-p],[p,k]] realizes the skew/symmetric compact dual. -/
 
 noncomputable section
 namespace PhysProof.E8GeckCompactDual
 open Matrix E8RootSystem E8SimpleBase E8GeckConstruction E8GeckContravariantForm
 open E8GeckRealStructure
 local instance : DecidableEq Root := Classical.decEq _
--- RC2: `LieRing.ofAssociativeRing` is an `@[instance_reducible] def`, no longer a global
--- instance (Mathlib/Algebra/Lie/OfAssociative.lean:45-63); restore the 4.30 instance locally,
--- at the priority 4.30 gave it, exactly as Mathlib's own consumers do.
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 abbrev Doubled := Coordinate ⊕ Coordinate
 
-/-- The actual real block matrix for a skew part and an imaginary symmetric part. -/
 def block (k p : Algebra) : Matrix Doubled Doubled ℝ :=
   fromBlocks k.val (-p.val) p.val k.val
 
@@ -51,7 +40,6 @@ theorem block_eq_zero {k p : Algebra} : block k p = 0 ↔ k = 0 ∧ p = 0 := by
   · rintro ⟨rfl, rfl⟩
     exact block_zero
 
-/-- This sign change is the compact-dual bracket, derived by actual matrix multiplication. -/
 theorem block_lie (k p l q : Algebra) :
     ⁅block k p, block l q⁆ = block (⁅k,l⁆ - ⁅p,q⁆) (⁅k,q⁆ + ⁅p,l⁆) := by
   change ⁅fromBlocks k.val (-p.val) p.val k.val,
@@ -61,7 +49,6 @@ theorem block_lie (k p l q : Algebra) :
   simp only [Ring.lie_def, fromBlocks_multiply, sub_eq_add_neg, fromBlocks_neg, fromBlocks_add]
   congr 1 <;> first | noncomm_ring | abel
 
-/-- A concrete Lie subalgebra of 496 by 496 real matrices. -/
 def compactAlgebra : LieSubalgebra ℝ (Matrix Doubled Doubled ℝ) where
   carrier := {A | ∃ k ∈ skewAlgebra, ∃ p ∈ symmetricSpace, A = block k p}
   zero_mem' := ⟨0, skewAlgebra.zero_mem, 0, symmetricSpace.zero_mem, block_zero.symm⟩
@@ -83,7 +70,6 @@ def compactAlgebra : LieSubalgebra ℝ (Matrix Doubled Doubled ℝ) where
 
 abbrev Compact := ↥compactAlgebra
 
-/-- The compact-dual element supplied by actual skew and symmetric parts. -/
 def element (k p : Algebra) (hk : k ∈ skewAlgebra) (hp : p ∈ symmetricSpace) : Compact :=
   ⟨block k p, k, hk, p, hp, rfl⟩
 
@@ -99,7 +85,6 @@ theorem parts_smul (t : ℝ) (x : Algebra) :
   simp only [skewPart, symmetricPart, dagger_smul]
   constructor <;> module
 
-/-- Real linear transport only: no bracket preservation is claimed. -/
 def realMap : Algebra →ₗ[ℝ] Compact where
   toFun x := element (skewPart x) (symmetricPart x)
     (dagger_skewPart x) (dagger_symmetricPart x)
@@ -131,7 +116,6 @@ def realEquivalence : Algebra ≃ₗ[ℝ] Compact := LinearEquiv.ofBijective rea
 theorem finrank_eq : Module.finrank ℝ Compact = Module.finrank ℝ Algebra :=
   realEquivalence.finrank_eq.symm
 
-/-- Centrality is tested against both actual summands, then reduced to the proved split center. -/
 theorem compact_central_eq_zero (x : Compact) (hx : x ∈ LieAlgebra.center ℝ Compact) :
     x = 0 := by
   obtain ⟨k, hk, p, hp, he⟩ := x.property
@@ -177,7 +161,6 @@ theorem compact_center_eq_bot : LieAlgebra.center ℝ Compact = ⊥ := by
   rw [LieSubmodule.eq_bot_iff]
   exact compact_central_eq_zero
 
-/-- The positive Gram form on the doubled actual representation. -/
 def doubleGram : Matrix Doubled Doubled ℝ := fromBlocks gram 0 0 gram
 
 theorem doubleGram_quadratic (x : Doubled → ℝ) :
@@ -211,7 +194,6 @@ theorem doubleGram_positive : doubleGram.PosDef := by
       simp only [star_trivial] at h
       linarith
 
-/-- Every compact-dual matrix is skew-adjoint for the actual positive doubled Gram form. -/
 theorem block_adjoint (k p : Algebra) (hk : k ∈ skewAlgebra) (hp : p ∈ symmetricSpace) :
     PositiveAdjointMatrixLieAlgebra.adjoint doubleGram (block k p) = -block k p := by
   have hkd := congrArg Subtype.val hk
@@ -247,7 +229,6 @@ theorem compact_isSemisimple : LieAlgebra.IsSemisimple ℝ Compact :=
   PositiveAdjointMatrixLieAlgebra.isSemisimple_of_center_eq_bot doubleGram_positive
     compactAlgebra compact_adjoint_stable compact_center_eq_bot
 
-/-- Strict negativity is earned from squared bracket lengths and the actual zero center. -/
 theorem killing_negative {x : Compact} (hx : x ≠ 0) : killingForm ℝ Compact x x < 0 := by
   classical
   letI : InnerProductSpace.Core ℝ Compact :=
@@ -298,7 +279,6 @@ theorem killing_eq_zero_iff (x : Compact) : killingForm ℝ Compact x x = 0 ↔ 
     exact (ne_of_lt (killing_negative hn)) h
   · rintro rfl; simp
 
-/-- A genuine nonzero symmetric Cartan generator inside the compact dual. -/
 def compactCartanGenerator (i : base.support) : Compact :=
   element 0 (generators.h i) skewAlgebra.zero_mem (dagger_h i)
 
@@ -312,14 +292,11 @@ theorem compact_generator_negative (i : base.support) :
     killingForm ℝ Compact (compactCartanGenerator i) (compactCartanGenerator i) < 0 :=
   killing_negative (compactCartanGenerator_ne_zero i)
 
-/-- The actual split Cartan generator has positive Killing square, while its
-compact-dual counterpart has negative square. -/
 theorem opposite_sign_control (i : base.support) :
     0 < killingForm ℝ Algebra (generators.h i) (generators.h i) ∧
       killingForm ℝ Compact (compactCartanGenerator i) (compactCartanGenerator i) < 0 :=
   ⟨(E8GeckKillingForm.generator_signs i).1, compact_generator_negative i⟩
 
-/-- A concrete skew Chevalley generator inside the compact dual. -/
 def compactSkewGenerator (i : base.support) : Compact :=
   element (generators.e i - generators.f i) 0 (generator_controls i).1 symmetricSpace.zero_mem
 
@@ -350,8 +327,6 @@ example : killingForm ℝ Compact (compactCartanGenerator (baseIndex 0))
 example : ⁅compactSkewGenerator (baseIndex 0), compactCartanGenerator (baseIndex 0)⁆ ≠ 0 :=
   compact_nonzero_bracket _
 
-#check compactAlgebra
-#check realEquivalence
 assert_pure_kernel block
 assert_pure_kernel block_zero
 assert_pure_kernel block_add
@@ -385,12 +360,5 @@ assert_pure_kernel compact_generator_negative
 assert_pure_kernel opposite_sign_control
 assert_pure_kernel compactSkewGenerator
 assert_pure_kernel compact_nonzero_bracket
-#print axioms block_lie
-#print axioms realEquivalence
-#print axioms compact_center_eq_bot
-#print axioms compact_isSemisimple
-#print axioms killing_negative
-#print axioms opposite_sign_control
-#print axioms compact_nonzero_bracket
 
 end PhysProof.E8GeckCompactDual
