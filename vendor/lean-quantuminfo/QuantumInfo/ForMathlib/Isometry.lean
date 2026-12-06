@@ -282,7 +282,10 @@ theorem Matrix.cfc_conj_unitary' (f : ℝ → ℝ) (u : unitaryGroup d 𝕜) :
     cfc f (uᴴ * A * u.val) = uᴴ * (cfc f A) * u.val := by
   simpa only [inv_inv] using! cfc_conj_unitary f u⁻¹
 
-theorem Matrix.cfc_reindex (f : ℝ → ℝ) (e : d ≃ d₂) :
+/-- Reindexing commutes with continuous functional calculus.
+(Renamed from `Matrix.cfc_reindex` to avoid an environment collision with
+`TauCeti.Analysis.Matrix.FunctionalCalculus.Matrix.cfc_reindex`.) -/
+theorem Matrix.cfc_reindex_isometry (f : ℝ → ℝ) (e : d ≃ d₂) :
     cfc f (reindex e e A) = reindex e e (cfc f A) := by
   rw [reindex_eq_conj, reindex_eq_conj]
   convert Matrix.cfc_conj_isometry f (u := (Matrix.reindex e (Equiv.refl d) : Matrix d d 𝕜 → Matrix d₂ d 𝕜) 1) ?_ ?_

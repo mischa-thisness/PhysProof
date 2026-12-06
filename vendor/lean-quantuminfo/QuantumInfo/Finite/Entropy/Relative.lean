@@ -6,6 +6,7 @@ Authors: Alex Meiburg
 import QuantumInfo.Finite.Entropy.VonNeumann
 
 import QuantumInfo.ForMathlib.HermitianMat.Unitary
+import PhysProof.ThirdParty.DeepMind.PaperLib.InformationTheory.QuantumEntropy.DataProcessing
 
 set_option backward.isDefEq.respectTransparency false
 
@@ -2087,6 +2088,34 @@ theorem qRelativeEnt.lowerSemicontinuous (ρ : MState d) : LowerSemicontinuous f
     · simp at junk
     · exact hy
 
+/-- Bridge between `HermitianMat.ker` inclusion and `Matrix.mulVecLin` kernel inclusion. -/
+theorem hermitianMat_ker_le_iff_mulVecLin {A B : HermitianMat d ℂ} :
+    A.ker ≤ B.ker ↔ LinearMap.ker A.mat.mulVecLin ≤ LinearMap.ker B.mat.mulVecLin := by
+  constructor
+  · intro h v hv
+    rw [LinearMap.mem_ker, Matrix.mulVecLin_apply] at hv ⊢
+    exact (HermitianMat.mem_ker_iff_mulVec_zero B _).mp
+      (h ((HermitianMat.mem_ker_iff_mulVec_zero A (WithLp.toLp 2 v)).mpr hv))
+  · intro h v hv
+    rw [HermitianMat.mem_ker_iff_mulVec_zero] at hv ⊢
+    exact h hv
+
+/-- Bridge identifying `QuantumInfo`'s `qRelativeEnt` (coerced to `EReal`) with
+`PaperLib`'s `Matrix.relativeEntropy`. -/
+theorem qRelativeEnt_toEReal_eq (ρ σ : MState d) :
+    (𝐃(ρ‖σ) : EReal) = Matrix.relativeEntropy ρ.M.mat σ.M.mat := by
+  by_cases hker : σ.M.ker ≤ ρ.M.ker
+  · have hker' : LinearMap.ker σ.M.mat.mulVecLin ≤ LinearMap.ker ρ.M.mat.mulVecLin :=
+      hermitianMat_ker_le_iff_mulVecLin.mp hker
+    rw [Matrix.relativeEntropy_of_ker_le hker']
+    simp only [qRelativeEnt, SandwichedRelRentropy, zero_lt_one, ↓reduceDIte, hker, ↓reduceIte]
+    rfl
+  · have hker' : ¬LinearMap.ker σ.M.mat.mulVecLin ≤ LinearMap.ker ρ.M.mat.mulVecLin :=
+      mt hermitianMat_ker_le_iff_mulVecLin.mpr hker
+    rw [Matrix.relativeEntropy_of_not_ker_le hker']
+    simp only [qRelativeEnt, SandwichedRelRentropy, zero_lt_one, ↓reduceDIte, hker,
+      EReal.coe_ennreal_top]
+
 /-- Joint convexity of Quantum relative entropy. We can't state this with `ConvexOn` because that requires
 an `AddCommMonoid`, which `MState`s are not. Instead we state it with `Mixable`.
 
@@ -2099,7 +2128,28 @@ TODO:
 theorem qRelativeEnt_joint_convexity :
   ∀ (ρ₁ ρ₂ σ₁ σ₂ : MState d), ∀ (p : Prob),
     𝐃(p [ρ₁ ↔ ρ₂]‖p [σ₁ ↔ σ₂]) ≤ p * 𝐃(ρ₁‖σ₁) + (1 - p) * 𝐃(ρ₂‖σ₂) := by
-  sorry
+  intro ρ₁ ρ₂ σ₁ σ₂ p
+  have hmix : ∀ (x₁ x₂ : MState d),
+      (p [x₁ ↔ x₂]).M.mat = (p : ℝ) • x₁.M.mat + (1 - (p : ℝ)) • x₂.M.mat := by
+    intro x₁ x₂
+    have hM : (p [x₁ ↔ x₂]).M = (p : ℝ) • x₁.M + ((1 - p : Prob) : ℝ) • x₂.M := by
+      change Mixable.to_U (Mixable.mix p x₁ x₂) = _
+      simp only [Mixable.mix, Mixable.mix_ab, Mixable.to_U_of_mkT]
+      rfl
+    rw [hM, HermitianMat.mat_add, HermitianMat.mat_smul, HermitianMat.mat_smul, Prob.coe_one_minus]
+  rw [← EReal.coe_ennreal_le_coe_ennreal_iff, EReal.coe_ennreal_add, EReal.coe_ennreal_mul,
+    EReal.coe_ennreal_mul, qRelativeEnt_toEReal_eq, qRelativeEnt_toEReal_eq, qRelativeEnt_toEReal_eq,
+    hmix ρ₁ ρ₂, hmix σ₁ σ₂]
+  have hp_coe : ((p.toNNReal : ENNReal) : EReal) = ((p : ℝ) : EReal) := by
+    rw [EReal.coe_nnreal_eq_coe_real]; rfl
+  have h1p_coe : ((1 - (p.toNNReal : ENNReal) : ENNReal) : EReal) = ((1 - (p : ℝ)) : EReal) := by
+    have hsub : (1 : ENNReal) - (p.toNNReal : ENNReal) = ((1 - p.toNNReal : NNReal) : ENNReal) := by
+      rw [ENNReal.coe_sub, ENNReal.coe_one]
+    rw [hsub, EReal.coe_nnreal_eq_coe_real, NNReal.coe_sub p.coe_le_one]
+    rfl
+  rw [hp_coe, h1p_coe]
+  exact Matrix.jointConvex_relativeEntropy ρ₁.psd ρ₂.psd σ₁.psd σ₂.psd
+    p.zero_le_coe (sub_nonneg.mpr p.coe_le_one) (add_sub_cancel _ _)
 
 @[simp]
 theorem qRelEntropy_self (ρ : MState d) : 𝐃(ρ‖ρ) = 0 := by

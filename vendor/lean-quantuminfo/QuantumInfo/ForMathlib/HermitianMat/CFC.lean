@@ -116,7 +116,7 @@ end commute
 theorem cfc_reindex (e : d ≃ d₂) : (A.reindex e).cfc f = (A.cfc f).reindex e := by
   rw [HermitianMat.ext_iff]
   simp only [mat_cfc, mat_reindex]
-  exact Matrix.cfc_reindex f e
+  exact Matrix.cfc_reindex_isometry f e
 
 theorem spectrum_cfc_eq_image (A : HermitianMat d 𝕜) (f : ℝ → ℝ) :
     spectrum ℝ (A.cfc f).mat = f '' (spectrum ℝ A.mat) := by

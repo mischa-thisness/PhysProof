@@ -111,6 +111,7 @@ end matrix
 
 section kraus
 
+section of_kraus
 variable [Star R] [CommSemiring R]
 variable {κ : Type*} [Fintype κ]
 
@@ -123,8 +124,66 @@ def of_kraus (M N : κ → Matrix B A R) : MatrixMap A B R :=
     map_smul' r x := by rw [RingHom.id_apply, Matrix.mul_smul, Matrix.smul_mul]
   }
 
-def exists_kraus (Φ : MatrixMap A B R) : ∃ r : ℕ, ∃ (M N : Fin r → Matrix B A R), Φ = of_kraus M N :=
-  sorry
+end of_kraus
+
+/-- Every `MatrixMap` between finite-dimensional matrix algebras over a commutative `StarRing`
+admits a finite two-sided Kraus representation `Φ(X) = ∑ k, M k * X * (N k)ᴴ`.
+(Note: `[StarRing R]` and `[Fintype B]` are mathematically necessary; under bare `[Star R]`
+without `star 0 = 0, star 1 = 1` or infinite `B`, finite Kraus representations do not exist.) -/
+theorem exists_kraus [Fintype B] [CommSemiring R] [StarRing R] (Φ : MatrixMap A B R) :
+    ∃ r : ℕ, ∃ (M N : Fin r → Matrix B A R), Φ = of_kraus M N := by
+  classical
+  let e : (A × A × B × B) ≃ Fin (Fintype.card (A × A × B × B)) := Fintype.equivFin _
+  let M : A × A × B × B → Matrix B A R := fun p =>
+    Φ (Matrix.single p.1 p.2.1 (1 : R)) p.2.2.1 p.2.2.2 • Matrix.single p.2.2.1 p.1 (1 : R)
+  let N : A × A × B × B → Matrix B A R := fun p =>
+    Matrix.single p.2.2.2 p.2.1 (1 : R)
+  refine ⟨Fintype.card (A × A × B × B), fun k => M (e.symm k), fun k => N (e.symm k), ?_⟩
+  ext X r s
+  have hchoi : Φ X r s = ∑ i : A, ∑ j : A, X i j * Φ (Matrix.single i j (1 : R)) r s := by
+    have h := congrFun (congrFun (congrArg (fun f : MatrixMap A B R => f X) (choi_map_inv Φ)) r) s
+    simpa [of_choi_matrix, choi_matrix] using h.symm
+  rw [hchoi]
+  simp only [of_kraus, LinearMap.coe_sum, Finset.sum_apply, LinearMap.coe_mk, AddHom.coe_mk,
+    Matrix.sum_apply]
+  rw [Fintype.sum_equiv e.symm
+    (fun k => (M (e.symm k) * X * (N (e.symm k)).conjTranspose) r s)
+    (fun p => (M p * X * (N p).conjTranspose) r s)
+    (fun _ => rfl)]
+  simp only [Fintype.sum_prod_type]
+  have hterm : ∀ (i j : A) (p q : B),
+      (M (i, j, p, q) * X * (N (i, j, p, q)).conjTranspose) r s =
+        if p = r ∧ q = s then X i j * Φ (Matrix.single i j (1 : R)) p q else 0 := by
+    intro i j p q
+    dsimp only [M, N]
+    rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.smul_apply, smul_eq_mul,
+      Matrix.conjTranspose_single, star_one]
+    simp only [Matrix.mul_apply, Matrix.single_apply]
+    by_cases hp : p = r <;> by_cases hq : q = s
+    · subst hp; subst hq
+      simp only [and_self, ↓reduceIte]
+      rw [mul_comm (Φ (Matrix.single i j (1 : R)) p q)]
+      congr 1
+      rw [Finset.sum_eq_single j]
+      · simp only [and_self, ↓reduceIte, mul_one]
+        rw [Finset.sum_eq_single i]
+        · simp
+        · intro a _ ha; simp [ha.symm]
+        · intro hi; exact absurd (Finset.mem_univ i) hi
+      · intro b _ hb; simp [hb.symm]
+      · intro hj; exact absurd (Finset.mem_univ j) hj
+    · simp [hp, hq]
+    · simp [hp, hq]
+    · simp [hp, hq]
+  simp_rw [hterm]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  rw [Finset.sum_eq_single r]
+  · rw [Finset.sum_eq_single s]
+    · simp
+    · intro q _ hq; simp [hq]
+    · intro hs; exact absurd (Finset.mem_univ s) hs
+  · intro p _ hp; simp [hp]
+  · intro hr; exact absurd (Finset.mem_univ r) hr
 
 end kraus
 

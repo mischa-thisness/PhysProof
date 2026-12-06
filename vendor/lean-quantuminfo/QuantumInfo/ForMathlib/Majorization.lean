@@ -498,7 +498,18 @@ lemma exists_sorting_equiv (M : Matrix d d ℂ) :
             refine Fin.cases ?_ ?_ i
             · exact congrArg (x :: lb).get h0 |>.symm
             · intro j; exact congrArg (x :: lb).get (hs j) |>.symm ▸ hσ j⟩
-        | swap => sorry -- swap: mathematically trivial but Lean 4.29 GetElem limitation
+        | @swap x y l =>
+          let a : Fin (y :: x :: l).length := 0
+          let b : Fin (y :: x :: l).length := Fin.succ 0
+          refine ⟨Equiv.swap a b, fun i => ?_⟩
+          refine Fin.cases ?_ (fun j => Fin.cases ?_ (fun k => ?_) j) i
+          · exact (congrArg (x :: y :: l).get (Equiv.swap_apply_left a b)).symm
+          · exact (congrArg (x :: y :: l).get (Equiv.swap_apply_right a b)).symm
+          · have h0 : k.succ.succ ≠ a := fun h => by
+              have := congrArg Fin.val h; simp [a] at this
+            have h1 : k.succ.succ ≠ b := fun h => by
+              have := congrArg Fin.val h; simp [b] at this
+            exact (congrArg (x :: y :: l).get (Equiv.swap_apply_of_ne_of_ne h0 h1)).symm
         | trans _ _ ih1 ih2 =>
           obtain ⟨σ₁, hσ₁⟩ := ih1; obtain ⟨σ₂, hσ₂⟩ := ih2
           exact ⟨σ₁.trans σ₂, fun i => by simp only [List.get_eq_getElem, Equiv.trans_apply] at *; rw [hσ₁, hσ₂]⟩
@@ -589,7 +600,18 @@ lemma exists_subset_prod_eq_sorted_prod (M : Matrix d d ℂ) (k : ℕ)
               refine Fin.cases ?_ ?_ i
               · exact congrArg (x :: lb).get h0 |>.symm
               · intro j; exact congrArg (x :: lb).get (hs j) |>.symm ▸ hσ j⟩
-          | swap => sorry -- swap: mathematically trivial but Lean 4.29 GetElem limitation
+          | @swap x y l =>
+            let a : Fin (y :: x :: l).length := 0
+            let b : Fin (y :: x :: l).length := Fin.succ 0
+            refine ⟨Equiv.swap a b, fun i => ?_⟩
+            refine Fin.cases ?_ (fun j => Fin.cases ?_ (fun k => ?_) j) i
+            · exact (congrArg (x :: y :: l).get (Equiv.swap_apply_left a b)).symm
+            · exact (congrArg (x :: y :: l).get (Equiv.swap_apply_right a b)).symm
+            · have h0 : k.succ.succ ≠ a := fun h => by
+                have := congrArg Fin.val h; simp [a] at this
+              have h1 : k.succ.succ ≠ b := fun h => by
+                have := congrArg Fin.val h; simp [b] at this
+              exact (congrArg (x :: y :: l).get (Equiv.swap_apply_of_ne_of_ne h0 h1)).symm
           | trans _ _ ih1 ih2 =>
             obtain ⟨σ₁, hσ₁⟩ := ih1; obtain ⟨σ₂, hσ₂⟩ := ih2
             exact ⟨σ₁.trans σ₂, fun i => by simp only [List.get_eq_getElem, Equiv.trans_apply] at *; rw [hσ₁, hσ₂]⟩
