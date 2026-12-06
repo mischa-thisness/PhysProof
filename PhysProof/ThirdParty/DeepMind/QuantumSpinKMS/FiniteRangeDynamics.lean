@@ -31,40 +31,7 @@ import Mathlib.Data.Nat.Factorial.BigOperators
 import Mathlib.Topology.MetricSpace.Cauchy
 import Mathlib.Topology.Order.Compact
 
-/-!
-# Thermodynamic-Limit $C^*$-Dynamics for Finite-Range Quantum Spin Systems
-
-Self-contained construction of the strongly continuous one-parameter thermodynamic-limit
-automorphism group `τ_t^{ℤ^D}` on the quasi-local spin $C^*$-algebra
-`CStarAlgebra.QuasiLocalSpinAlgebra (Lattice D) (Fin q)` for uniformly bounded finite-range
-interactions `H_Λ = H^0_Λ + V_Λ`, proving item (i) of the thermodynamic-limit corollary of
-`arXiv:2508.15907v1` (Section 2.2) directly under standard Lean axioms.
-
-## Main declarations
-
-* Finite-volume $C^*$-dynamics: `finiteVolumeAction`, `finiteVolumeAction_def`,
-  `finiteVolumeAction_embedLocalSpin_self`, `finiteVolumeAction_embedLocalSpin_eq_exp`.
-* Hadamard power series for inner matrix dynamics: `adCLM`, `adCLM_apply`, `hasSum_hadamard_exp`.
-* Locality and factorial commutator estimates: `ballExpand`, `iterBallExpand`, `activeBallCenters`,
-  `adCLM_I_H_inclusion`, `iterComm`, `iterAd_H_eq_inclusion_iterComm`, `norm_iterAd_H_le`,
-  `norm_iterComm_le`.
-* Uniform Cauchy property on compact time intervals: `uniformCauchySeqOn_finiteVolumeAction`.
-* Thermodynamic-limit dynamics (Corollary (i)): `infiniteVolumeAction`,
-  `tendsto_finiteVolumeAction_atTop`, `tendsto_finiteVolumeAction_embedLocalSpin_atTop`,
-  `tendstoUniformlyOn_finiteVolumeAction_atTop`, `tendsto_finiteVolumeAction_of_exhaustion`,
-  `infiniteVolumeAction_eq_of_bounds`.
-
-## Source correspondence
-
-Formalizes `arXiv:2508.15907v1`:
-* Section 2.2, Corollary (DoC and LI in the thermodynamic limit), item (i): existence and strong
-  continuity of `τ_t^{ℤ^D}(A) = lim_{Λ ↗ ℤ^D} τ_t^Λ(A)` on the quasi-local $C^*$-algebra,
-  independent of the exhausting sequence `(Λ_n)_n`.
-
-## Formalization Notes
-
-None.
--/
+/-! Thermodynamic-Limit $C^*$-Dynamics for Finite-Range Quantum Spin Systems — Self-contained construction of the strongly continuous one-parameter thermodynamic-limit. -/
 
 public section
 
@@ -73,14 +40,10 @@ namespace Papers.arxiv_2508_15907
 open Complex Filter Finset Matrix Topology TauCeti.QuantumSpin
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
-/-! ### 1. Finite-Volume $C^*$-Dynamics -/
-
 section FiniteVolumeDynamics
 
 variable {D q : ℕ}
 
-/-- The finite-volume Heisenberg dynamics `τ_t^Λ` lifted as an inner one-parameter $C^*$-action
-on the quasi-local spin algebra `QuasiLocalSpinAlgebra (Lattice D) (Fin q)`. -/
 noncomputable def finiteVolumeAction [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (hh : ∀ x, (h x).IsHermitian)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (hv : ∀ x, (v x).IsHermitian)
@@ -89,7 +52,6 @@ noncomputable def finiteVolumeAction [NeZero q] (R : ℕ)
       (CStarAlgebra.QuasiLocalSpinAlgebra (Lattice D) (Fin q)) :=
   CStarAlgebra.localSpinInnerAction (toInteraction R h hh v hv) Λ
 
-/-- Definitional expansion of `finiteVolumeAction`. -/
 theorem finiteVolumeAction_def [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (hh : ∀ x, (h x).IsHermitian)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (hv : ∀ x, (v x).IsHermitian)
@@ -98,8 +60,6 @@ theorem finiteVolumeAction_def [NeZero q] (R : ℕ)
       CStarAlgebra.localSpinInnerAction (toInteraction R h hh v hv) Λ :=
   (rfl)
 
-/-- On the finite region `Λ`, `finiteVolumeAction` agrees with the local matrix dynamics of
-`toInteraction R h hh v hv`. -/
 theorem finiteVolumeAction_embedLocalSpin_self [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (hh : ∀ x, (h x).IsHermitian)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (hv : ∀ x, (v x).IsHermitian)
@@ -108,8 +68,6 @@ theorem finiteVolumeAction_embedLocalSpin_self [NeZero q] (R : ℕ)
       CStarAlgebra.embedLocalSpin Λ ((toInteraction R h hh v hv).localDynamics Λ t A) :=
   CStarAlgebra.localSpinInnerAction_embedLocalSpin_self (toInteraction R h hh v hv) Λ t A
 
-/-- Explicit exponential conjugation formula for `finiteVolumeAction` on an observable `A`
-localized in a subregion `X ⊆ Λ`. -/
 theorem finiteVolumeAction_embedLocalSpin_eq_exp [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (hh : ∀ x, (h x).IsHermitian)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (hv : ∀ x, (v x).IsHermitian)
@@ -125,8 +83,6 @@ theorem finiteVolumeAction_embedLocalSpin_eq_exp [NeZero q] (R : ℕ)
   simp only [toAdd_ofAdd, smul_smul, neg_mul, neg_smul, mul_comm I (t : ℂ)]
 
 end FiniteVolumeDynamics
-
-/-! ### 2. Hadamard Power Series for Inner Matrix Dynamics -/
 
 section HadamardSeries
 
@@ -187,18 +143,13 @@ private lemma exp_mulRightCLM_apply (B X : Matrix ι ι ℂ) :
         simp [mulLeftCLM_apply]
   exact h1.unique h2
 
-/-- The commutator superoperator `ad_B(X) = B * X - X * B` as a continuous `ℂ`-linear map on
-`Matrix ι ι ℂ`. -/
 noncomputable def adCLM (B : Matrix ι ι ℂ) : Matrix ι ι ℂ →L[ℂ] Matrix ι ι ℂ :=
   mulLeftCLM B - mulRightCLM B
 
-/-- Evaluation of `adCLM B` on a matrix `X`. -/
 @[simp]
 theorem adCLM_apply (B X : Matrix ι ι ℂ) : adCLM B X = B * X - X * B :=
   (rfl)
 
-/-- **Hadamard power series** for inner matrix conjugation:
-`∑_{n=0}^∞ (t^n / n!) (ad_B)^n(A) = exp(t B) * A * exp(-t B)`. -/
 theorem hasSum_hadamard_exp (B A : Matrix ι ι ℂ) (t : ℝ) :
     HasSum (fun n : ℕ ↦ ((t : ℂ) ^ n / (n.factorial : ℂ)) • ((adCLM B) ^ n) A)
       (NormedSpace.exp ((t : ℂ) • B) * A * NormedSpace.exp (-(t : ℂ) • B)) := by
@@ -240,31 +191,24 @@ theorem hasSum_hadamard_exp (B A : Matrix ι ι ℂ) (t : ℝ) :
 
 end HadamardSeries
 
-/-! ### 3. Exact Locality and Factorial Norm Bounds on Iterated Commutators -/
-
 section IteratedCommutators
 
 variable {D q : ℕ}
 
-/-- One-step `2R`-ball expansion of a finite lattice region `S`. -/
 def ballExpand (R : ℕ) (S : Finset (Lattice D)) : Finset (Lattice D) :=
   S.biUnion (latticeBall (2 * R))
 
-/-- Definitional expansion of `ballExpand`. -/
 theorem ballExpand_def (R : ℕ) (S : Finset (Lattice D)) :
     ballExpand R S = S.biUnion (latticeBall (2 * R)) :=
   (rfl)
 
-/-- Every region is contained in its `2R`-ball expansion. -/
 theorem subset_ballExpand (R : ℕ) (S : Finset (Lattice D)) : S ⊆ ballExpand R S := fun y hy ↦
   Finset.mem_biUnion.mpr ⟨y, hy, self_mem_latticeBall (2 * R) y⟩
 
-/-- Monotonicity of `ballExpand`. -/
 theorem ballExpand_mono (R : ℕ) {S₁ S₂ : Finset (Lattice D)} (h : S₁ ⊆ S₂) :
     ballExpand R S₁ ⊆ ballExpand R S₂ :=
   Finset.biUnion_subset_biUnion_of_subset_left _ h
 
-/-- `n`-fold iterated `2R`-ball expansion of a finite lattice region `S`. -/
 @[expose] def iterBallExpand (R : ℕ) : ℕ → Finset (Lattice D) → Finset (Lattice D)
   | 0, S => S
   | n + 1, S => ballExpand R (iterBallExpand R n S)
@@ -278,47 +222,39 @@ theorem iterBallExpand_succ (R : ℕ) (n : ℕ) (S : Finset (Lattice D)) :
     iterBallExpand R (n + 1) S = ballExpand R (iterBallExpand R n S) :=
   (rfl)
 
-/-- `iterBallExpand R n` is monotone in the region argument. -/
 theorem iterBallExpand_mono_set (R : ℕ) :
     ∀ (n : ℕ) {S₁ S₂ : Finset (Lattice D)}, S₁ ⊆ S₂ → iterBallExpand R n S₁ ⊆ iterBallExpand R n S₂
   | 0, _, _, h => h
   | n + 1, _, _, h => ballExpand_mono R (iterBallExpand_mono_set R n h)
 
-/-- `iterBallExpand R n S` is monotone in the step count `n`. -/
 theorem iterBallExpand_mono (R : ℕ) {m n : ℕ} (hmn : m ≤ n) (S : Finset (Lattice D)) :
     iterBallExpand R m S ⊆ iterBallExpand R n S := by
   induction hmn with
   | refl => exact Finset.Subset.rfl
   | step _ ih => exact ih.trans (subset_ballExpand R _)
 
-/-- The initial region `S` is contained in `iterBallExpand R n S`. -/
 theorem subset_iterBallExpand (R : ℕ) (n : ℕ) (S : Finset (Lattice D)) :
     S ⊆ iterBallExpand R n S :=
   iterBallExpand_mono R (Nat.zero_le n) S
 
-/-- Shifting one step of `ballExpand` inside `iterBallExpand`. -/
 theorem iterBallExpand_succ_eq (R : ℕ) (S : Finset (Lattice D)) :
     ∀ n : ℕ, iterBallExpand R (n + 1) S = iterBallExpand R n (ballExpand R S)
   | 0 => rfl
   | n + 1 => by rw [iterBallExpand_succ, iterBallExpand_succ_eq R S n, iterBallExpand_succ]
 
-/-- Centers `x` whose `R`-ball intersects `S`. -/
 def activeBallCenters (R : ℕ) (S : Finset (Lattice D)) : Finset (Lattice D) :=
   S.biUnion (latticeBall R)
 
-/-- Definitional expansion of `activeBallCenters`. -/
 theorem activeBallCenters_def (R : ℕ) (S : Finset (Lattice D)) :
     activeBallCenters R S = S.biUnion (latticeBall R) :=
   (rfl)
 
-/-- A site `x` lies in `activeBallCenters R S` iff `B_R(x)` intersects `S`. -/
 theorem mem_activeBallCenters_iff {R : ℕ} {S : Finset (Lattice D)} {x : Lattice D} :
     x ∈ activeBallCenters R S ↔ ¬ Disjoint (latticeBall R x) S := by
   rw [activeBallCenters, Finset.mem_biUnion, Finset.not_disjoint_iff]
   exact ⟨fun ⟨y, hyS, hxy⟩ ↦ ⟨y, mem_latticeBall_comm.mp hxy, hyS⟩,
     fun ⟨y, hyx, hyS⟩ ↦ ⟨y, hyS, mem_latticeBall_comm.mp hyx⟩⟩
 
-/-- For every active center `x ∈ activeBallCenters R S`, `B_R(x) ⊆ ballExpand R S`. -/
 theorem latticeBall_subset_ballExpand {R : ℕ} {S : Finset (Lattice D)} {x : Lattice D}
     (hx : x ∈ activeBallCenters R S) : latticeBall R x ⊆ ballExpand R S := by
   obtain ⟨y, hyS, hxy⟩ := Finset.mem_biUnion.mp hx
@@ -330,8 +266,6 @@ theorem latticeBall_subset_ballExpand {R : ℕ} {S : Finset (Lattice D)} {x : La
     _ ≤ R + R := Nat.add_le_add h1 h2
     _ = 2 * R := by omega
 
-/-- Iterated expansion of `S ∪ B_R(x)` for `x ∈ activeBallCenters R S` stays in
-`iterBallExpand R (n + 1) S`. -/
 theorem iterBallExpand_union_latticeBall_subset (R n : ℕ) (S : Finset (Lattice D))
     {x : Lattice D} (hx : x ∈ activeBallCenters R S) :
     iterBallExpand R n (S ∪ latticeBall R x) ⊆ iterBallExpand R (n + 1) S := by
@@ -339,7 +273,6 @@ theorem iterBallExpand_union_latticeBall_subset (R n : ℕ) (S : Finset (Lattice
   exact iterBallExpand_mono_set R n
     (Finset.union_subset (subset_ballExpand R S) (latticeBall_subset_ballExpand hx))
 
-/-- Cardinality bound `#(activeBallCenters R S) ≤ #S * #B_R(0)`. -/
 theorem card_activeBallCenters_le (R : ℕ) (S : Finset (Lattice D)) :
     #(activeBallCenters R S) ≤ #S * #(latticeBall R (0 : Lattice D)) := by
   calc #(activeBallCenters R S)
@@ -358,7 +291,6 @@ private def ballComm {R : ℕ} (v : (x : Lattice D) → LocalAlg (latticeBall R 
   I • (inclusion Finset.subset_union_right (v x) * inclusion Finset.subset_union_left A -
     inclusion Finset.subset_union_left A * inclusion Finset.subset_union_right (v x))
 
-/-- Single-step commutator decomposition of `ad_{i H_Λ}` on an observable localized in `S ⊆ Λ`. -/
 theorem adCLM_I_H_inclusion (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
     {S Λ : Finset (Lattice D)} (hSΛ : S ⊆ Λ) (A : LocalAlg S q) :
@@ -414,8 +346,6 @@ theorem adCLM_I_H_inclusion (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) 
       (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) fun _ _ ↦ by
         simp only [map_smul, map_sub, map_mul, inclusion_inclusion]
 
-/-- The volume-independent `n`-fold iterated commutator `ad_{i H}^n(A)`, explicitly localized in
-`iterBallExpand R n S`. -/
 def iterComm (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) :
     (n : ℕ) → (S : Finset (Lattice D)) → LocalAlg S q → LocalAlg (iterBallExpand R n S) q
@@ -434,9 +364,6 @@ theorem iterComm_zero (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (A : LocalAlg S q) : iterComm R h v 0 S A = A :=
   (rfl)
 
-/-- Exact locality of iterated commutators: whenever `iterBallExpand R n S ⊆ Λ`, the `n`-fold
-commutator with `i H_Λ` coincides with the inclusion of `iterComm R h v n S A` and is independent
-of `Λ`. -/
 theorem iterAd_H_eq_inclusion_iterComm (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (Λ : Finset (Lattice D)) :
@@ -475,7 +402,6 @@ private lemma norm_I_smul_commutator_le {ι : Type*} [Fintype ι] [DecidableEq �
     _ ≤ ‖X‖ * ‖A‖ + ‖A‖ * ‖X‖ := add_le_add (norm_mul_le X A) (norm_mul_le A X)
     _ = 2 * ‖X‖ * ‖A‖ := by ring
 
-/-- Uniform-in-volume factorial norm bound for iterated commutators `ad_{i H_Λ}^n(A)`. -/
 theorem norm_iterAd_H_le [NeZero q] (R : ℕ)
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
@@ -558,7 +484,6 @@ theorem norm_iterAd_H_le [NeZero q] (R : ℕ)
         _ = ‖A‖ * K ^ (n + 1) * ∏ j ∈ Finset.range (n + 1), ((#S + j * b : ℕ) : ℝ) := by
             rw [hprod_shift]
 
-/-- Factorial norm bound for the volume-independent iterated commutator `iterComm`. -/
 theorem norm_iterComm_le [NeZero q] (R : ℕ)
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
@@ -595,8 +520,6 @@ private lemma prod_add_mul_le (k n b : ℕ) (hb : 1 ≤ b) :
     _ = b ^ n * 2 ^ (k + n) * n.factorial := by ring
 
 end IteratedCommutators
-
-/-! ### 4. Small-Time Uniform Cauchy Property and Compactness Group-Extension -/
 
 section UniformCauchy
 
@@ -846,9 +769,6 @@ private lemma uniformCauchySeqOn_finiteVolumeAction_natMul_smallTime :
 
 end FixedInteraction
 
-/-- **Uniform Cauchy property on arbitrary compact time intervals `[-T, T]`**: for every observable
-`a` in the quasi-local $C^*$-algebra and every `T : ℝ`, the finite-volume orbits `t ↦ τ_t^Λ(a)` are
-uniformly Cauchy on `[-T, T]` along `Filter.atTop : Filter (Finset (Lattice D))`. -/
 theorem uniformCauchySeqOn_finiteVolumeAction [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (hh : ∀ x, (h x).IsHermitian)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (hv : ∀ x, (v x).IsHermitian)
@@ -877,15 +797,10 @@ theorem uniformCauchySeqOn_finiteVolumeAction [NeZero q] (R : ℕ)
 
 end UniformCauchy
 
-/-! ### 5. Thermodynamic-Limit $C^*$-Dynamics (Corollary (i)) -/
-
 section ThermodynamicLimitDynamics
 
 variable {D q : ℕ}
 
-/-- **Thermodynamic-limit $C^*$-dynamics `τ_t^{ℤ^D}`** (Corollary (i), `arXiv:2508.15907v1`):
-the strongly continuous one-parameter group of `*`-automorphisms on the quasi-local spin
-$C^*$-algebra obtained as the norm limit of the finite-volume dynamics `τ_t^Λ` along `Λ ↗ ℤ^D`. -/
 noncomputable def infiniteVolumeAction [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (hh : ∀ x, (h x).IsHermitian)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (hv : ∀ x, (v x).IsHermitian)
@@ -897,9 +812,6 @@ noncomputable def infiniteVolumeAction [NeZero q] (R : ℕ)
     (CStarAlgebra.dense_iUnion_range_embedLocalSpin (L := Lattice D) (S := Fin q))
     (fun a _ T ↦ uniformCauchySeqOn_finiteVolumeAction R h hh v hv hCint hnorm_h hnorm_v a T)
 
-/-- **Strong convergence of finite-volume dynamics along `Filter.atTop`** (Corollary (i)):
-for every `t : ℝ` and every observable `a` in the quasi-local $C^*$-algebra,
-`τ_t^Λ(a) → τ_t^{ℤ^D}(a)` in norm as `Λ ↗ ℤ^D`. -/
 theorem tendsto_finiteVolumeAction_atTop [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (hh : ∀ x, (h x).IsHermitian)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (hv : ∀ x, (v x).IsHermitian)
@@ -915,8 +827,6 @@ theorem tendsto_finiteVolumeAction_atTop [NeZero q] (R : ℕ)
     (fun b _ T ↦ uniformCauchySeqOn_finiteVolumeAction R h hh v hv hCint hnorm_h hnorm_v b T)
     t a
 
-/-- Specialization of `tendsto_finiteVolumeAction_atTop` to strictly local observables
-`A ∈ 𝒜_X ⊆ 𝒜_loc`. -/
 theorem tendsto_finiteVolumeAction_embedLocalSpin_atTop [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (hh : ∀ x, (h x).IsHermitian)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (hv : ∀ x, (v x).IsHermitian)
@@ -931,8 +841,6 @@ theorem tendsto_finiteVolumeAction_embedLocalSpin_atTop [NeZero q] (R : ℕ)
   tendsto_finiteVolumeAction_atTop R h hh v hv hCint hnorm_h hnorm_v t
     (CStarAlgebra.embedLocalSpin X A)
 
-/-- Uniform convergence of finite-volume orbits `t ↦ τ_t^Λ(a)` to `t ↦ τ_t^{ℤ^D}(a)` on every
-compact time interval `[-T, T]`. -/
 theorem tendstoUniformlyOn_finiteVolumeAction_atTop [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (hh : ∀ x, (h x).IsHermitian)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (hv : ∀ x, (v x).IsHermitian)
@@ -947,9 +855,6 @@ theorem tendstoUniformlyOn_finiteVolumeAction_atTop [NeZero q] (R : ℕ)
     |>.tendstoUniformlyOn_of_tendsto fun t _ ↦
       tendsto_finiteVolumeAction_atTop R h hh v hv hCint hnorm_h hnorm_v t a
 
-/-- **Exhaustion independence** (Corollary (i), `arXiv:2508.15907v1`): along any exhausting sequence
-`Λ : ℕ → Finset (Lattice D)` with `Filter.Tendsto Λ Filter.atTop Filter.atTop`, the finite-volume
-dynamics `τ_t^{Λ_n}(a)` converges in norm to the same thermodynamic-limit action `τ_t^{ℤ^D}(a)`. -/
 theorem tendsto_finiteVolumeAction_of_exhaustion [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (hh : ∀ x, (h x).IsHermitian)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (hv : ∀ x, (v x).IsHermitian)
@@ -963,8 +868,6 @@ theorem tendsto_finiteVolumeAction_of_exhaustion [NeZero q] (R : ℕ)
       (nhds (infiniteVolumeAction R h hh v hv hCint hnorm_h hnorm_v (.ofAdd t) a)) :=
   (tendsto_finiteVolumeAction_atTop R h hh v hv hCint hnorm_h hnorm_v t a).comp hΛ
 
-/-- `infiniteVolumeAction` is independent of the choice of uniform interaction norm bound
-`C_int`. -/
 theorem infiniteVolumeAction_eq_of_bounds [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (hh : ∀ x, (h x).IsHermitian)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (hv : ∀ x, (v x).IsHermitian)

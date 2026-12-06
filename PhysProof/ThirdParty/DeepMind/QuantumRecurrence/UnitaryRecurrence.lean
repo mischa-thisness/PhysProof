@@ -27,57 +27,7 @@ import PhysProof.ThirdParty.DeepMind.PaperLib.InformationTheory.QuantumEntropy.P
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import TauCeti.Analysis.Matrix.L2OpNorm
 
-/-!
-# Recurrence Bounds for Diagonal Unitary Quantum Channels
-
-This module formalizes Section II of the Supplemental Material ("Recurrence for dynamics in the
-space of unitary channels", `PRL_supplement.tex:38-133`) of Marcin Kotowski and Michał Oszmaniec,
-*"Tight bounds on recurrence time in closed quantum systems"* (`arXiv:2601.10409v3`) on canonical
-CPTP channels (`QuantumInformation.IsQuantumChannel`) with the Kitaev–Watrous diamond norm
-`channelDiamondNorm` (`QuantumInformation.blockLift` + `Matrix.nuclearNorm`), under standard Lean
-axioms:
-
-1. **Canonical CPTP channels and diamond norm**: `QuantumChannelSpace d` (`MetricSpace` via
-   `channelDiamondNorm`), `unitaryChannelOfMatrix` (`QuantumInformation.krausConjLinearMap`),
-   global-phase invariance, and two-sided unitary composition invariance.
-2. **Projective distance and variational diamond-norm identities**: `diagonalUnitaryMatrix`,
-   `diagonalUnitaryGroup`, `unitaryPhaseAct`, `unitaryProjDist`,
-   `unitaryDiamondDist`, `ancillaUnitaryDiamondDist`, `traceNorm_blockLift_diagonalUnitary_sub_le`,
-   exact equality with `channelDiamondNorm`, and two-sided equivalence.
-3. **Diagonal channel flow, exit time, packing number, and recurrence**: `diagonalChannelFlow`,
-   `diagonalUnitarySubspace`, Lemma S3, `phaseBinMap` and
-   Lemma S4, and Theorem S1.
-
-General Hermitian Hamiltonian evolution and general-`H` Theorem S1 live in
-`PhysProof.ThirdParty.DeepMind.QuantumRecurrence.GeneralUnitaryRecurrence`.
-
-## Source correspondence
-
-*  (`PRL_supplement.tex:39-41`): `unitaryProjDist`
-*  (`PRL_supplement.tex:43-45`):
-  `traceNorm_blockLift_diagonalUnitary_sub_le`,
-  `channelDiamondNorm_diagonalUnitary_sub_eq_ancillaUnitaryDiamondDist`,
-  `channelDiamondNorm_diagonalUnitary_sub_eq_unitaryDiamondDist`,
-  `ancillaUnitaryDiamondDist_eq_unitaryDiamondDist`, `unitaryProjDist_le_channelDiamondNorm`,
-  `channelDiamondNorm_le_two_mul_unitaryProjDist`, `unitaryProjDist_le_unitaryDiamondDist`,
-  `unitaryDiamondDist_le_two_mul_unitaryProjDist`
-*  (`PRL_supplement.tex:65-89`, Lemma S3):
-  `hasFiniteExitTime_diagonalChannelFlow`, `exitTime_diagonalChannelFlow_le`,
-  `exitTime_diagonalChannelFlow_lt`
-*  (`PRL_supplement.tex:93-133`, Lemma S4): `phaseBinMap`,
-  `bddAbove_packingCardSet_diagonalUnitarySubspace`,
-  `packingNumber_diagonalUnitarySubspace_le_ceil`, `packingNumber_diagonalUnitarySubspace_le`,
-  `packingNumber_diagonalUnitarySubspace_lt`
-*  (`PRL_supplement.tex:50-61`, Theorem S1): `unitary_recTime_le`,
-  `unitary_recTime_lt`, `unitary_recTime_lt_of_eigenvalue_gap`
-
-## Formalization notes
-
-* Canonical CPTP channels and the Kitaev–Watrous diamond norm are formalized using
-  `QuantumInformation.IsQuantumChannel`, `QuantumInformation.blockLift`, and `Matrix.nuclearNorm`
-  (`channelDiamondNorm`) because `PaperLib.Analysis.OperatorSpace.Choi` does not currently
-  compile against `TauCeti` `v4.36.0`.
--/
+/-! Recurrence Bounds for Diagonal Unitary Quantum Channels — This module formalizes Section II of the Supplemental Material ("Recurrence for dynamics in the. -/
 
 public section
 
@@ -126,8 +76,6 @@ private lemma norm_exp_I_sub_exp_I_le_abs (a b : ℝ) :
   have hab : 2 * |(a - b) / 2| = |a - b| := by
     rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]; ring
   linarith [Real.abs_sin_le_abs (x := (a - b) / 2)]
-
-/-! ### 1. Canonical CPTP Quantum Channel Space and Kitaev–Watrous Diamond Norm -/
 
 section CanonicalChannels
 
@@ -217,12 +165,9 @@ private lemma one_kronecker_mem_unitaryGroup {κ n : Type*} [Fintype κ] [Decida
     show U * Uᴴ = 1 by simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp hU,
     Matrix.one_kronecker_one]
 
-/-- The space of completely positive, trace-preserving (CPTP) quantum channels on `d × d` complex
-matrices (`QuantumInformation.IsQuantumChannel`). -/
 @[expose] def QuantumChannelSpace (d : ℕ) : Type :=
   { Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ //
     QuantumInformation.IsQuantumChannel Φ }
-/-- Composition of two CPTP channels in `QuantumChannelSpace d`. -/
 def QuantumChannelSpace.comp (Ψ Φ : QuantumChannelSpace d) : QuantumChannelSpace d :=
   ⟨Ψ.1.comp Φ.1, Ψ.2.comp Φ.2⟩
 theorem QuantumChannelSpace.comp_def (Ψ Φ : QuantumChannelSpace d) :
@@ -230,9 +175,6 @@ theorem QuantumChannelSpace.comp_def (Ψ Φ : QuantumChannelSpace d) :
 @[simp, grind =] theorem QuantumChannelSpace.comp_coe (Ψ Φ : QuantumChannelSpace d) :
     (QuantumChannelSpace.comp Ψ Φ).1 = Ψ.1.comp Φ.1 := by rfl
 
-/-- The canonical Kitaev–Watrous diamond norm `‖Φ‖_⋄ = sup_{‖X‖₁ ≤ 1} ‖(id_d ⊗ Φ)(X)‖₁` on linear
-superoperators `Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ`, defined via
-`QuantumInformation.blockLift` and `Matrix.nuclearNorm`. -/
 noncomputable def channelDiamondNorm
     (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ) : ℝ :=
   sSup { r : ℝ | ∃ X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ,
@@ -312,11 +254,9 @@ noncomputable instance instMetricSpaceQuantumChannelSpace (d : ℕ) :
   eq_of_dist_eq_zero {Φ Ψ} h :=
     Subtype.ext (sub_eq_zero.mp (channelDiamondNorm_eq_zero_iff.mp h))
 
-/-- The metric distance on `QuantumChannelSpace d` is `channelDiamondNorm (Φ.1 - Ψ.1)`. -/
 @[simp, grind =] theorem QuantumChannelSpace.dist_eq (Φ Ψ : QuantumChannelSpace d) :
     dist Φ Ψ = channelDiamondNorm (Φ.1 - Ψ.1) := by rfl
 
-/-- The identity quantum channel `X ↦ X` in `QuantumChannelSpace d`. -/
 def idQuantumChannel (d : ℕ) : QuantumChannelSpace d :=
   ⟨LinearMap.id, QuantumInformation.isQuantumChannel_id⟩
 theorem idQuantumChannel_def (d : ℕ) :
@@ -333,7 +273,6 @@ private lemma isQuantumChannel_krausConjLinearMap_unitary (U : Matrix.unitaryGro
     show (U : Matrix (Fin d) (Fin d) ℂ)ᴴ * (U : Matrix (Fin d) (Fin d) ℂ) = 1 by
       simpa [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp U.2, one_mul]
 
-/-- The unitary quantum channel `X ↦ U X Uᴴ` for `U : Matrix.unitaryGroup (Fin d) ℂ`. -/
 noncomputable def unitaryChannelOfMatrix (U : Matrix.unitaryGroup (Fin d) ℂ) :
     QuantumChannelSpace d :=
   ⟨QuantumInformation.krausConjLinearMap (U : Matrix (Fin d) (Fin d) ℂ),
@@ -353,8 +292,6 @@ theorem unitaryChannelOfMatrix_mul_coe (U V : Matrix.unitaryGroup (Fin d) ℂ) :
   simp [unitaryChannelOfMatrix_coe, QuantumInformation.krausConjLinearMap_apply,
     Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
-/-- Global-phase invariance of unitary quantum channels: multiplying `U` by `e^{iθ}` gives the
-same element of `QuantumChannelSpace d`. -/
 theorem unitaryChannelOfMatrix_phase_smul (θ : ℝ) (U : Matrix.unitaryGroup (Fin d) ℂ)
     {V : Matrix.unitaryGroup (Fin d) ℂ} (hV : (V : Matrix (Fin d) (Fin d) ℂ) =
       Complex.exp (Complex.I * (θ : ℂ)) • (U : Matrix (Fin d) (Fin d) ℂ)) :
@@ -365,7 +302,6 @@ theorem unitaryChannelOfMatrix_phase_smul (θ : ℝ) (U : Matrix.unitaryGroup (F
   rw [← mul_assoc, mul_comm (star _), exp_I_mul_star_exp_I, sub_self, Complex.ofReal_zero,
     mul_zero, Complex.exp_zero, one_mul]
 
-/-- Left composition with a unitary conjugation channel preserves `channelDiamondNorm`. -/
 theorem channelDiamondNorm_comp_unitary_left (U : Matrix.unitaryGroup (Fin d) ℂ)
     (Δ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ) :
     channelDiamondNorm ((QuantumInformation.krausConjLinearMap
@@ -383,7 +319,6 @@ theorem channelDiamondNorm_comp_unitary_left (U : Matrix.unitaryGroup (Fin d) �
     rw [Matrix.nuclearNorm_mul_unitary, Matrix.nuclearNorm_unitary_mul]
   simp only [channelDiamondNorm_def, htn]
 
-/-- Right composition with a unitary conjugation channel preserves `channelDiamondNorm`. -/
 theorem channelDiamondNorm_comp_unitary_right (U : Matrix.unitaryGroup (Fin d) ℂ)
     (Δ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ) :
     channelDiamondNorm (Δ.comp (QuantumInformation.krausConjLinearMap
@@ -408,7 +343,6 @@ theorem channelDiamondNorm_comp_unitary_right (U : Matrix.unitaryGroup (Fin d) �
       (QuantumInformation.blockLift (Fin d) Δ (Wm * (Wmi * Y * Wm) * Wmi)).nuclearNorm
     rw [hWX]
 
-/-- Left composition with a unitary channel preserves distance on `QuantumChannelSpace d`. -/
 theorem dist_unitaryChannelOfMatrix_comp_left (U : Matrix.unitaryGroup (Fin d) ℂ)
     (Φ Ψ : QuantumChannelSpace d) :
     dist (QuantumChannelSpace.comp (unitaryChannelOfMatrix U) Φ)
@@ -419,7 +353,6 @@ theorem dist_unitaryChannelOfMatrix_comp_left (U : Matrix.unitaryGroup (Fin d) �
       ext X i j; simp [LinearMap.sub_apply, LinearMap.comp_apply, map_sub],
     unitaryChannelOfMatrix_coe, channelDiamondNorm_comp_unitary_left]
 
-/-- Right composition with a unitary channel preserves distance on `QuantumChannelSpace d`. -/
 theorem dist_unitaryChannelOfMatrix_comp_right (U : Matrix.unitaryGroup (Fin d) ℂ)
     (Φ Ψ : QuantumChannelSpace d) :
     dist (QuantumChannelSpace.comp Φ (unitaryChannelOfMatrix U))
@@ -432,13 +365,10 @@ theorem dist_unitaryChannelOfMatrix_comp_right (U : Matrix.unitaryGroup (Fin d) 
 
 end CanonicalChannels
 
-/-! ### 2. Diagonal Unitary Group Embeddings -/
-
 section DiagonalUnitaryMatrices
 
 variable {d : ℕ}
 
-/-- Diagonal unitary matrix `diag(e^{i u_1}, …, e^{i u_d})` associated with `u : Fin d → ℝ`. -/
 noncomputable def diagonalUnitaryMatrix (u : Fin d → ℝ) : Matrix (Fin d) (Fin d) ℂ :=
   Matrix.diagonal fun k ↦ Complex.exp (Complex.I * (u k : ℂ))
 theorem diagonalUnitaryMatrix_def (u : Fin d → ℝ) :
@@ -460,7 +390,6 @@ theorem diagonalUnitaryMatrix_mem_unitaryGroup (u : Fin d → ℝ) :
   · subst hij; simp [RCLike.star_def, Complex.mul_conj']
   · simp [hij]
 
-/-- Diagonal unitary group element in `Matrix.unitaryGroup (Fin d) ℂ` for `u : Fin d → ℝ`. -/
 noncomputable def diagonalUnitaryGroup (u : Fin d → ℝ) : Matrix.unitaryGroup (Fin d) ℂ :=
   ⟨diagonalUnitaryMatrix u, diagonalUnitaryMatrix_mem_unitaryGroup u⟩
 @[simp, grind =] theorem diagonalUnitaryGroup_coe (u : Fin d → ℝ) :
@@ -472,8 +401,6 @@ theorem diagonalUnitaryGroup_add (u v : Fin d → ℝ) :
   Subtype.ext (diagonalUnitaryMatrix_add u v)
 
 end DiagonalUnitaryMatrices
-
-/-! ### 3. Diagonal Unitary Actions, Projective Distance, and Pure-State Variational Norm -/
 
 section UnitaryDistances
 
@@ -502,8 +429,6 @@ private lemma ciSup_two_mul_pureTraceDist_nonneg {m : ℕ}
       (mul_nonneg (by positivity) (pureTraceDist_nonneg _ _))
   · rw [not_nonempty_iff] at hne; simp
 
-/-- Action of a diagonal unitary operator `diag(e^{i u_1}, …, e^{i u_d})` with phase vector
-`u : Fin d → ℝ` on a state vector `ψ : EuclideanSpace ℂ (Fin d)`. -/
 noncomputable def unitaryPhaseAct (u : Fin d → ℝ) (ψ : EuclideanSpace ℂ (Fin d)) :
     EuclideanSpace ℂ (Fin d) :=
   WithLp.toLp 2 (fun k ↦ Complex.exp (Complex.I * (u k : ℂ)) * ψ k)
@@ -535,8 +460,6 @@ theorem isPureStateVec_unitaryPhaseAct {u : Fin d → ℝ} {ψ : EuclideanSpace 
     (hψ : IsPureStateVec ψ) : IsPureStateVec (unitaryPhaseAct u ψ) := by
   simpa [isPureStateVec_iff] using hψ.norm_eq_one
 
-/-- Projective operator-norm distance `D(U, V) = inf_φ sup_k ‖e^{i u_k} - e^{i (v_k + φ)}‖`
-between diagonal unitary operators. -/
 noncomputable def unitaryProjDist (u v : Fin d → ℝ) : ℝ :=
   ⨅ φ : ℝ, ⨆ k : Fin d,
     ‖Complex.exp (Complex.I * (u k : ℂ)) - Complex.exp (Complex.I * ((v k + φ : ℝ) : ℂ))‖
@@ -553,9 +476,6 @@ theorem unitaryProjDist_le (u v : Fin d → ℝ) (φ : ℝ) :
 @[simp] theorem unitaryProjDist_self (u : Fin d → ℝ) : unitaryProjDist u u = 0 :=
   le_antisymm (by simpa using unitaryProjDist_le u u 0) (unitaryProjDist_nonneg u u)
 
-/-- Pure-state variational supremum characterization `sup_{‖ψ‖=1} 2 d_tr(U ψ, V ψ)` of the
-canonical diamond norm `channelDiamondNorm` between diagonal unitary channels (proved equal in
-`channelDiamondNorm_diagonalUnitary_sub_eq_unitaryDiamondDist`). -/
 noncomputable def unitaryDiamondDist (u v : Fin d → ℝ) : ℝ :=
   ⨆ ψ : PureState d, 2 * pureTraceDist (unitaryPhaseAct u ψ.1) (unitaryPhaseAct v ψ.1)
 theorem unitaryDiamondDist_def (u v : Fin d → ℝ) :
@@ -655,7 +575,6 @@ private lemma two_mul_pureTraceDist_unitaryPhaseAct_twoSuperpos
   rw [pureTraceDist_def, hfid, show 1 - (1 / 4 : ℝ) * ‖1 + z‖ ^ 2 = (1 / 2 * ‖1 - z‖) ^ 2 by
     linarith, Real.sqrt_sq (mul_nonneg (by norm_num) (norm_nonneg _)), ← hdiff_norm]; ring
 
-/-- Lower comparison bound `unitaryProjDist u v ≤ unitaryDiamondDist u v`. -/
 theorem unitaryProjDist_le_unitaryDiamondDist (u v : Fin d → ℝ) :
     unitaryProjDist u v ≤ unitaryDiamondDist u v := by
   by_cases hd : d = 0
@@ -670,7 +589,6 @@ theorem unitaryProjDist_le_unitaryDiamondDist (u v : Fin d → ℝ) :
     · rw [← two_mul_pureTraceDist_unitaryPhaseAct_twoSuperpos u v (Ne.symm hkk₀)]
       exact unitaryDiamondDist_le u v (twoSuperposPureState (Ne.symm hkk₀))
 
-/-- Upper comparison bound `unitaryDiamondDist u v ≤ 2 * unitaryProjDist u v`. -/
 theorem unitaryDiamondDist_le_two_mul_unitaryProjDist (u v : Fin d → ℝ) :
     unitaryDiamondDist u v ≤ 2 * unitaryProjDist u v := by
   by_cases hne : Nonempty (PureState d)
@@ -711,14 +629,10 @@ theorem unitaryDiamondDist_le_two_mul_unitaryProjDist (u v : Fin d → ℝ) :
 
 end UnitaryDistances
 
-/-! ### 4. Ancilla Stabilization and Exact Variational Equality with Canonical Diamond Norm -/
-
 section AncillaDiamondDistance
 
 variable {d : ℕ}
 
-/-- Bipartite action `(U ⊗ I) |Ψ⟩` of a diagonal unitary operator with phase vector `u : Fin d → ℝ`
-on `EuclideanSpace ℂ (Fin (d * d))` via `finProdFinEquiv : Fin d × Fin d ≃ Fin (d * d)`. -/
 noncomputable def ancillaUnitaryPhaseAct (u : Fin d → ℝ)
     (Ψ : EuclideanSpace ℂ (Fin (d * d))) : EuclideanSpace ℂ (Fin (d * d)) :=
   WithLp.toLp 2 fun K ↦ Complex.exp (Complex.I * (u (finProdFinEquiv.symm K).1 : ℂ)) * Ψ K
@@ -736,10 +650,6 @@ theorem isPureStateVec_ancillaUnitaryPhaseAct {u : Fin d → ℝ}
   simp_rw [ancillaUnitaryPhaseAct_apply, norm_mul, norm_exp_I_ofReal, one_mul]
   exact isPureStateVec_iff_sum_norm_sq.mp hΨ
 
-/-- Ancilla-stabilized pure-state variational supremum characterization
-`sup_{‖Ψ‖=1, Ψ ∈ ℂ^d ⊗ ℂ^d} 2 d_tr((U ⊗ I) Ψ, (V ⊗ I) Ψ)` of the canonical diamond norm
-`channelDiamondNorm` between diagonal unitary channels (proved equal in
-`channelDiamondNorm_diagonalUnitary_sub_eq_ancillaUnitaryDiamondDist`). -/
 noncomputable def ancillaUnitaryDiamondDist (u v : Fin d → ℝ) : ℝ :=
   ⨆ Ψ : PureState (d * d),
     2 * pureTraceDist (ancillaUnitaryPhaseAct u Ψ.1) (ancillaUnitaryPhaseAct v Ψ.1)
@@ -891,9 +801,6 @@ private lemma exists_center_ball_phase (hd : 0 < d) (u v : Fin d → ℝ) :
     rw [show z₀ + ((1 : ℝ) : ℂ) * (w k - z₀) = w k by simp, hw_norm k] at h1
     exact Real.le_sqrt_of_sq_le (by nlinarith)
 
-/-- Arbitrary-ancilla trace-norm bound for a difference of diagonal unitary channels: for any
-finite ancilla index type `κ` and any bipartite matrix `X`,
-`‖(id_κ ⊗ (𝐔 - 𝐕))(X)‖₁ ≤ unitaryDiamondDist u v * ‖X‖₁`. -/
 theorem traceNorm_blockLift_diagonalUnitary_sub_le {κ : Type*} [Fintype κ]
     (u v : Fin d → ℝ) (X : Matrix (κ × Fin d) (κ × Fin d) ℂ) :
     (QuantumInformation.blockLift κ
@@ -977,8 +884,6 @@ theorem traceNorm_blockLift_diagonalUnitary_sub_le {κ : Type*} [Fintype κ]
       _ ≤ unitaryDiamondDist u v * X.nuclearNorm :=
           mul_le_mul_of_nonneg_right (hC_norm.trans h2r_le) (Matrix.nuclearNorm_nonneg X)
 
-/-- For diagonal unitary channels, ancilla stabilization on pure states does not increase
-distinguishability: `ancillaUnitaryDiamondDist u v = unitaryDiamondDist u v`. -/
 theorem ancillaUnitaryDiamondDist_eq_unitaryDiamondDist (u v : Fin d → ℝ) :
     ancillaUnitaryDiamondDist u v = unitaryDiamondDist u v := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
@@ -1039,8 +944,6 @@ theorem ancillaUnitaryDiamondDist_le_two_mul_unitaryProjDist (u v : Fin d → �
   rw [ancillaUnitaryDiamondDist_eq_unitaryDiamondDist]
   exact unitaryDiamondDist_le_two_mul_unitaryProjDist u v
 
-/-- Exact variational equality between `channelDiamondNorm` of a difference of diagonal unitary
-channels and the ancilla-stabilized pure-state supremum `ancillaUnitaryDiamondDist`. -/
 theorem channelDiamondNorm_diagonalUnitary_sub_eq_ancillaUnitaryDiamondDist (u v : Fin d → ℝ) :
     channelDiamondNorm (QuantumInformation.krausConjLinearMap (diagonalUnitaryMatrix u) -
         QuantumInformation.krausConjLinearMap (diagonalUnitaryMatrix v)) =
@@ -1067,8 +970,6 @@ theorem channelDiamondNorm_diagonalUnitary_sub_eq_ancillaUnitaryDiamondDist (u v
     exact (traceNorm_blockLift_diagonalUnitary_sub_le u v X).trans
       (mul_le_of_le_one_right (unitaryDiamondDist_nonneg u v) hX)
 
-/-- Exact variational equality between `channelDiamondNorm` of a difference of diagonal unitary
-channels and the single-system pure-state supremum `unitaryDiamondDist`. -/
 theorem channelDiamondNorm_diagonalUnitary_sub_eq_unitaryDiamondDist (u v : Fin d → ℝ) :
     channelDiamondNorm (QuantumInformation.krausConjLinearMap (diagonalUnitaryMatrix u) -
         QuantumInformation.krausConjLinearMap (diagonalUnitaryMatrix v)) =
@@ -1076,8 +977,6 @@ theorem channelDiamondNorm_diagonalUnitary_sub_eq_unitaryDiamondDist (u v : Fin 
   rw [channelDiamondNorm_diagonalUnitary_sub_eq_ancillaUnitaryDiamondDist,
     ancillaUnitaryDiamondDist_eq_unitaryDiamondDist]
 
-/-- Metric distance in `QuantumChannelSpace d` between diagonal unitary channels equals
-`unitaryDiamondDist`. -/
 theorem dist_unitaryChannelOfMatrix_diagonalUnitaryGroup (u v : Fin d → ℝ) :
     dist (unitaryChannelOfMatrix (diagonalUnitaryGroup u))
         (unitaryChannelOfMatrix (diagonalUnitaryGroup v)) = unitaryDiamondDist u v := by
@@ -1090,14 +989,12 @@ theorem unitaryDiamondDist_triangle (u v w : Fin d → ℝ) :
     unitaryDiamondDist u w ≤ unitaryDiamondDist u v + unitaryDiamondDist v w := by
   simp only [← dist_unitaryChannelOfMatrix_diagonalUnitaryGroup]; exact dist_triangle _ _ _
 
-/-- Lower comparison bound between projective distance and `channelDiamondNorm`. -/
 theorem unitaryProjDist_le_channelDiamondNorm (u v : Fin d → ℝ) :
     unitaryProjDist u v ≤ channelDiamondNorm
       (QuantumInformation.krausConjLinearMap (diagonalUnitaryMatrix u) -
         QuantumInformation.krausConjLinearMap (diagonalUnitaryMatrix v)) := by
   rw [channelDiamondNorm_diagonalUnitary_sub_eq_unitaryDiamondDist]
   exact unitaryProjDist_le_unitaryDiamondDist u v
-/-- Upper comparison bound between `channelDiamondNorm` and projective distance. -/
 theorem channelDiamondNorm_le_two_mul_unitaryProjDist (u v : Fin d → ℝ) :
     channelDiamondNorm (QuantumInformation.krausConjLinearMap (diagonalUnitaryMatrix u) -
         QuantumInformation.krausConjLinearMap (diagonalUnitaryMatrix v)) ≤
@@ -1106,8 +1003,6 @@ theorem channelDiamondNorm_le_two_mul_unitaryProjDist (u v : Fin d → ℝ) :
   exact unitaryDiamondDist_le_two_mul_unitaryProjDist u v
 
 end AncillaDiamondDistance
-
-/-! ### 5. Canonical Diagonal Channel Flow, Exit Time, Packing Number, and Recurrence -/
 
 section UnitaryChannelsAndRecurrence
 
@@ -1129,8 +1024,6 @@ private lemma traceNorm_blockLift_le_of_isQuantumChannel
   rw [traceNorm_eq_schattenNorm_one, traceNorm_eq_schattenNorm_one]
   exact hpos.schattenNorm_one_map_le_of_isTracePreserving htp X
 
-/-- Unitary channel time evolution `Φ₀ ↦ 𝐔_t ∘ Φ₀` on `QuantumChannelSpace d` generated by a
-diagonal Hamiltonian with eigenvalues `lam : Fin d → ℝ`. -/
 noncomputable def diagonalChannelFlow (lam : Fin d → ℝ) (t : ℝ) (Φ₀ : QuantumChannelSpace d) :
     QuantumChannelSpace d :=
   QuantumChannelSpace.comp (unitaryChannelOfMatrix (diagonalUnitaryGroup fun k ↦ lam k * t)) Φ₀
@@ -1158,7 +1051,6 @@ theorem diagonalChannelFlow_add (lam : Fin d → ℝ) (s t : ℝ) (Φ₀ : Quant
       unitaryChannelOfMatrix (diagonalUnitaryGroup fun k ↦ lam k * t) := by
   apply Subtype.ext; rw [diagonalChannelFlow_coe, idQuantumChannel_coe, LinearMap.comp_id]
 
-/-- The invariant torus of diagonal unitary quantum channels inside `QuantumChannelSpace d`. -/
 noncomputable def diagonalUnitarySubspace (d : ℕ) : Set (QuantumChannelSpace d) :=
   Set.range fun u : Fin d → ℝ ↦ unitaryChannelOfMatrix (diagonalUnitaryGroup u)
 theorem diagonalUnitarySubspace_def (d : ℕ) :
@@ -1176,7 +1068,6 @@ theorem diagonalChannelFlow_mem_diagonalUnitarySubspace (lam : Fin d → ℝ) (t
   rcases hΦ₀ with ⟨u, rfl⟩; refine ⟨(fun k ↦ lam k * t) + u, ?_⟩; apply Subtype.ext; dsimp only
   rw [diagonalUnitaryGroup_add, unitaryChannelOfMatrix_mul_coe, diagonalChannelFlow_coe]
 
-/-- `diagonalChannelFlow lam` is an isometric flow on `QuantumChannelSpace d`. -/
 theorem isIsometricFlow_diagonalChannelFlow (lam : Fin d → ℝ) :
     IsIsometricFlow (diagonalChannelFlow lam) where
   map_zero Φ₀ := diagonalChannelFlow_zero lam Φ₀
@@ -1184,7 +1075,6 @@ theorem isIsometricFlow_diagonalChannelFlow (lam : Fin d → ℝ) :
   isometry t Φ Ψ := dist_unitaryChannelOfMatrix_comp_left
     (diagonalUnitaryGroup fun k ↦ lam k * t) Φ Ψ
 
-/-- The map `t ↦ diagonalChannelFlow lam t Φ₀` is continuous on `QuantumChannelSpace d`. -/
 theorem continuous_diagonalChannelFlow (lam : Fin d → ℝ) (Φ₀ : QuantumChannelSpace d) :
     Continuous fun t ↦ diagonalChannelFlow lam t Φ₀ := by
   rw [Metric.continuous_iff]; intro t ε hε
@@ -1257,22 +1147,18 @@ private lemma diagonalChannelFlow_exit_witness (lam : Fin d → ℝ) {k_min k_ma
   have hhalf_pi := mul_lt_mul_of_pos_right (by linarith [Real.pi_pos] : Real.pi / 2 < Real.pi) hε
   exact ⟨by positivity, hdist, div_lt_div_of_pos_right (by linarith) hgap_pos⟩
 
-/-- Finiteness of the exit time for `diagonalChannelFlow` when `lam k_min < lam k_max` and
-`0 < ε ≤ 2`. -/
 theorem hasFiniteExitTime_diagonalChannelFlow (lam : Fin d → ℝ) {k_min k_max : Fin d}
     (hgap : lam k_min < lam k_max) {ε : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 2) :
     HasFiniteExitTime (fun t ↦ diagonalChannelFlow lam t (idQuantumChannel d))
       (idQuantumChannel d) ε := by
   rcases diagonalChannelFlow_exit_witness lam hgap hε hε2 with ⟨ht₀_pos, hdist, _⟩
   exact ⟨_, ht₀_pos, hdist⟩
-/-- Non-strict exit-time upper bound `exitTime ≤ π * ε / (lam k_max - lam k_min)`. -/
 theorem exitTime_diagonalChannelFlow_le (lam : Fin d → ℝ) {k_min k_max : Fin d}
     (hgap : lam k_min < lam k_max) {ε : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 2) :
     exitTime (fun t ↦ diagonalChannelFlow lam t (idQuantumChannel d)) (idQuantumChannel d) ε ≤
       Real.pi * ε / (lam k_max - lam k_min) := by
   rcases diagonalChannelFlow_exit_witness lam hgap hε hε2 with ⟨ht₀_pos, hdist, ht₀_lt⟩
   exact (exitTime_le_of_mem ht₀_pos hdist).trans ht₀_lt.le
-/-- Strict exit-time upper bound `exitTime < π * ε / (lam k_max - lam k_min)`. -/
 theorem exitTime_diagonalChannelFlow_lt (lam : Fin d → ℝ) {k_min k_max : Fin d}
     (hgap : lam k_min < lam k_max) {ε : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 2) :
     exitTime (fun t ↦ diagonalChannelFlow lam t (idQuantumChannel d)) (idQuantumChannel d) ε <
@@ -1280,8 +1166,6 @@ theorem exitTime_diagonalChannelFlow_lt (lam : Fin d → ℝ) {k_min k_max : Fin
   rcases diagonalChannelFlow_exit_witness lam hgap hε hε2 with ⟨ht₀_pos, hdist, ht₀_lt⟩
   exact (exitTime_le_of_mem ht₀_pos hdist).trans_lt ht₀_lt
 
-/-- Torus discretization map assigning to `u : Fin d → ℝ` the `(d - 1)`-tuple of bins
-`⌊m * fract ((u_{j+1} - u_0) / (2π))⌋₊ ∈ Fin m`. -/
 noncomputable def phaseBinMap (d m : ℕ) (hm : 0 < m) (u : Fin d → ℝ) : Fin (d - 1) → Fin m :=
   fun j ↦
     have _hj : j.1 < d - 1 := j.2
@@ -1290,8 +1174,6 @@ noncomputable def phaseBinMap (d m : ℕ) (hm : 0 < m) (u : Fin d → ℝ) : Fin
       rw [Nat.floor_lt (mul_nonneg (Nat.cast_nonneg m) (Int.fract_nonneg x))]
       simpa using mul_lt_mul_of_pos_left (Int.fract_lt_one x) (Nat.cast_pos.mpr hm)⟩
 
-/-- Phase vectors `u, v : Fin d → ℝ` (`0 < d`) in the same `phaseBinMap` cell satisfy
-`unitaryProjDist u v < 2 * π / m`. -/
 theorem unitaryProjDist_lt_of_phaseBinMap_eq {d m : ℕ} (hm : 0 < m) (hd : 0 < d)
     {u v : Fin d → ℝ} (hbin : phaseBinMap d m hm u = phaseBinMap d m hm v) :
     unitaryProjDist u v < 2 * Real.pi / (m : ℝ) := by
@@ -1378,7 +1260,6 @@ private lemma diagonalUnitarySubspace_dist_lt_of_phaseBinMap_eq (d : ℕ) {ε : 
       linarith [(div_le_iff₀ hε).mp (Nat.le_ceil (4 * Real.pi / ε))]
     exact (unitaryDiamondDist_le_two_mul_unitaryProjDist _ _).trans_lt (by linarith)
 
-/-- Boundedness of the packing-cardinality set for `diagonalUnitarySubspace d`. -/
 theorem bddAbove_packingCardSet_diagonalUnitarySubspace (d : ℕ) {ε : ℝ} (hε : 0 < ε) :
     BddAbove (packingCardSet (diagonalUnitarySubspace d) ε) :=
   bddAbove_packingCardSet_of_partition
@@ -1386,7 +1267,6 @@ theorem bddAbove_packingCardSet_diagonalUnitarySubspace (d : ℕ) {ε : ℝ} (h�
       phaseBinMap d ⌈4 * Real.pi / ε⌉₊ (Nat.ceil_pos.mpr (by positivity)) (chooseDiagPhase Φ))
     fun _ hΦ _ hΨ hbin ↦ diagonalUnitarySubspace_dist_lt_of_phaseBinMap_eq d hε hΦ hΨ hbin
 
-/-- Ceiling packing-number upper bound `packingNumber ≤ ⌈4 * π / ε⌉₊ ^ (d - 1)`. -/
 theorem packingNumber_diagonalUnitarySubspace_le_ceil (d : ℕ) {ε : ℝ} (hε : 0 < ε) :
     packingNumber (diagonalUnitarySubspace d) ε ≤ ⌈4 * Real.pi / ε⌉₊ ^ (d - 1) := by
   simpa [Fintype.card_fun, Fintype.card_fin] using packingNumber_le_of_partition
@@ -1394,22 +1274,18 @@ theorem packingNumber_diagonalUnitarySubspace_le_ceil (d : ℕ) {ε : ℝ} (hε 
       phaseBinMap d ⌈4 * Real.pi / ε⌉₊ (Nat.ceil_pos.mpr (by positivity)) (chooseDiagPhase Φ))
     fun _ hΦ _ hΨ hbin ↦ diagonalUnitarySubspace_dist_lt_of_phaseBinMap_eq d hε hΦ hΨ hbin
 
-/-- Non-strict packing-number bound `(packingNumber : ℝ) ≤ (4 * π / ε + 1) ^ (d - 1)`. -/
 theorem packingNumber_diagonalUnitarySubspace_le (d : ℕ) {ε : ℝ} (hε : 0 < ε) :
     (packingNumber (diagonalUnitarySubspace d) ε : ℝ) ≤ (4 * Real.pi / ε + 1) ^ (d - 1) :=
   (by exact_mod_cast packingNumber_diagonalUnitarySubspace_le_ceil d hε :
     (packingNumber (diagonalUnitarySubspace d) ε : ℝ) ≤ (⌈4 * Real.pi / ε⌉₊ : ℝ) ^ (d - 1)).trans
     (pow_le_pow_left₀ (Nat.cast_nonneg _) (Nat.ceil_lt_add_one (by positivity)).le (d - 1))
 
-/-- Strict packing-number bound for `2 ≤ d`: `(packingNumber : ℝ) < (4 * π / ε + 1) ^ (d - 1)`. -/
 theorem packingNumber_diagonalUnitarySubspace_lt {d : ℕ} (hd : 2 ≤ d) {ε : ℝ} (hε : 0 < ε) :
     (packingNumber (diagonalUnitarySubspace d) ε : ℝ) < (4 * Real.pi / ε + 1) ^ (d - 1) :=
   (by exact_mod_cast packingNumber_diagonalUnitarySubspace_le_ceil d hε :
     (packingNumber (diagonalUnitarySubspace d) ε : ℝ) ≤ (⌈4 * Real.pi / ε⌉₊ : ℝ) ^ (d - 1)).trans_lt
     (pow_lt_pow_left₀ (Nat.ceil_lt_add_one (by positivity)) (Nat.cast_nonneg _) (by omega))
 
-/-- Non-strict recurrence-time bound for diagonal unitary channel evolution on
-`QuantumChannelSpace d`: `recTime ≤ exitTime * (4 * π / ε + 1) ^ (d - 1)`. -/
 theorem unitary_recTime_le (lam : Fin d → ℝ) {ε : ℝ} (hε : 0 < ε) :
     recTime (fun t ↦ diagonalChannelFlow lam t (idQuantumChannel d)) (idQuantumChannel d) ε ≤
       exitTime (fun t ↦ diagonalChannelFlow lam t (idQuantumChannel d)) (idQuantumChannel d) ε *
@@ -1422,8 +1298,6 @@ theorem unitary_recTime_le (lam : Fin d → ℝ) {ε : ℝ} (hε : 0 < ε) :
     (mul_le_mul_of_nonneg_left (packingNumber_diagonalUnitarySubspace_le d hε)
       (exitTime_nonneg _ _ _))
 
-/-- Strict recurrence-time bound in terms of exit time for diagonal unitary channel evolution on
-`QuantumChannelSpace d` when `lam k_min < lam k_max` and `0 < ε ≤ 2`. -/
 theorem unitary_recTime_lt (lam : Fin d → ℝ) {k_min k_max : Fin d}
     (hgap : lam k_min < lam k_max) {ε : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 2) :
     recTime (fun t ↦ diagonalChannelFlow lam t (idQuantumChannel d)) (idQuantumChannel d) ε <
@@ -1441,8 +1315,6 @@ theorem unitary_recTime_lt (lam : Fin d → ℝ) {k_min k_max : Fin d}
         (diagonalChannelFlow_zero lam (idQuantumChannel d)) hε
         (hasFiniteExitTime_diagonalChannelFlow lam hgap hε hε2)))
 
-/-- Spectral-gap recurrence-time bound for diagonal unitary channel evolution on
-`QuantumChannelSpace d`: `recTime < (π * ε / (lam k_max - lam k_min)) * (4 * π / ε + 1)^(d-1)`. -/
 theorem unitary_recTime_lt_of_eigenvalue_gap (lam : Fin d → ℝ) {k_min k_max : Fin d}
     (hgap : lam k_min < lam k_max) {ε : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 2) :
     recTime (fun t ↦ diagonalChannelFlow lam t (idQuantumChannel d)) (idQuantumChannel d) ε <

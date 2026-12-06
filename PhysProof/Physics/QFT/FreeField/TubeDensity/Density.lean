@@ -4,9 +4,8 @@ import PhysProof.Physics.QFT.FreeField.TubeDensity.GaussianDecay
 import PhysProof.Physics.QFT.FreeField.TubeDensity.Lerch
 import PhysProof.Physics.QFT.FreeField.TubeDensity.ExpMoments
 import PhysProof.Physics.QFT.FreeField.TubeDensity.Pieces
-/-! Real-linear density of the tube's one-particle vectors (`oneParticleTubeDensity`), proved from the
-Gaussian transmutation law (`Transmutation`), Gaussian decay (`GaussianDecay`), a Lerch-type lemma
-(`Lerch`), exponential moments (`ExpMoments`) and a partition of unity (`Pieces`). -/
+
+/-! Real-linear density of the tube's one-particle vectors (`oneParticleTubeDensity`), from the Gaussian transmutation law (`Transmutation`), Gaussian decay (`GaussianDecay`). -/
 
 noncomputable section
 open MeasureTheory Set Filter
@@ -18,7 +17,6 @@ open FreeScalarKleinGordonRegularization FreeScalarLocalRealKleinGordon
 open FreeScalarFiniteTubeGeometry FreeScalarSeparatedCovarianceNonzero
 open FreeScalarMassiveJointSupport TubeDensityReduction
 
-/-- Gaussian times exponential tilt is integrable. -/
 theorem integrable_gaussian_tilt {l : ℝ} (hl : 0 < l) (a : E3) :
     Integrable (fun y : E3 => Real.exp (-l * ‖y‖ ^ 2) * Real.exp (inner ℝ a y)) := by
   have h := GaussianFourier.integrable_cexp_neg_mul_sq_norm_add (V := E3)
@@ -33,7 +31,6 @@ theorem integrable_gaussian_tilt {l : ℝ} (hl : 0 < l) (a : E3) :
     ring_nf
   rw [this, Complex.ofReal_re]
 
-/-- **Unique continuation from the time axis, abstract form.** -/
 theorem unique_continuation_of_transmutation {κ : ℝ} {u : ℝ → E3 → ℝ}
     (hT : GaussianTransmutation κ u)
     (hcont : Continuous fun z : ℝ × E3 => u z.1 z.2)
@@ -69,7 +66,6 @@ theorem unique_continuation_of_transmutation {κ : ℝ} {u : ℝ → E3 → ℝ}
   have hzero := eq_zero_of_exp_moments hslice hmom (x - c₀) (by simpa using hR1)
   simpa using hzero
 
-/-- The regularized coefficient vanishes on the whole diamond of the tube. -/
 theorem coefficient_vanishes_on_diamond (m : ℝ) (hm : 0 < m) (v : OneParticleSpace m hm)
     {T r : ℝ} (hr : r < 1 / 4)
     (hvan : ∀ g : SchwartzSpace4,
@@ -98,7 +94,6 @@ theorem coefficient_vanishes_on_diamond (m : ℝ) (hm : 0 < m) (v : OneParticleS
     rw [e2, sub_zero] at h2
     exact ⟨ht, by linarith, by linarith, by linarith⟩
 
-/-- A test with support in a small ball about a diamond point is annihilated. -/
 theorem realFunctional_eq_zero_of_local (m : ℝ) (hm : 0 < m) (v : OneParticleSpace m hm)
     {T r : ℝ} (hr : r < 1 / 4)
     (hvan : ∀ g : SchwartzSpace4,
@@ -144,7 +139,6 @@ theorem realFunctional_eq_zero_of_local (m : ℝ) (hm : 0 < m) (v : OneParticleS
   rw [← h1]
   exact h0
 
-/-- **The tube uniqueness obligation of `finite_tube_closure_criterion`.** -/
 theorem tube_annihilator_propagates (m : ℝ) (hm : 0 < m) (n : ℕ) (v : OneParticleSpace m hm)
     (hv : ∀ f : SchwartzSpace4, HasCompactSupport (f : PauliJordan.Position → ℝ) →
       Function.support f ⊆ WithLp.ofLp ⁻¹' tubeSequence n → realFunctional m hm v f = 0)
@@ -166,14 +160,12 @@ theorem tube_annihilator_propagates (m : ℝ) (hm : 0 < m) (n : ℕ) (v : OnePar
   · intro y hy
     exact target_tsupport_margin hT hr g hg y hy
 
-/-- The closed real subspace of the remote box lies in that of every tube. -/
 theorem closure_le (m : ℝ) (hm : 0 < m) (n : ℕ) :
     (localReal m hm separatedBox).topologicalClosure ≤
       (localReal m hm (tubeSequence n)).topologicalClosure :=
   (finite_tube_closure_criterion m hm n).mpr fun v hv g hgc hg =>
     tube_annihilator_propagates m hm n v hv g hgc hg
 
-/-- **Headline 1.** -/
 theorem oneParticleTubeDensity (m : ℝ) (hm : 0 < m) : OneParticleTubeDensity m hm := by
   intro n w hw
   obtain ⟨f, hf, rfl⟩ := hw
@@ -186,14 +178,8 @@ theorem oneParticleTubeDensity (m : ℝ) (hm : 0 < m) : OneParticleTubeDensity m
   obtain ⟨h, hh, rfl⟩ := (mem_localReal m hm _ _).mp hu
   exact ⟨h, hh, rfl⟩
 
-/-- **Headline 2: `hasMassGap` fails on the actual free scalar net, at every rate.** -/
 theorem not_hasMassGap (m : ℝ) (hm : 0 < m) (Δ : ℝ) :
     ¬ (FreeScalarVacuumAlgebraNet.theory m hm).hasMassGap Δ :=
   not_hasMassGap_of_oneParticleTubeDensity m hm (oneParticleTubeDensity m hm) Δ
-
-#print axioms unique_continuation_of_transmutation
-#print axioms tube_annihilator_propagates
-#print axioms oneParticleTubeDensity
-#print axioms not_hasMassGap
 
 end PhysProof.TubeDensity

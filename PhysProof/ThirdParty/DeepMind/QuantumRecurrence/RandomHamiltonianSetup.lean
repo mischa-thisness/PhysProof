@@ -24,59 +24,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Probability.Moments.SubGaussian
 
-/-!
-# Random Hamiltonian Eigenvalue Model, Effective Dimension, and Exit-Time Concentration
-
-This module formalizes the probabilistic random-Hamiltonian setup, initial-state families,
-effective dimension, Hoeffding concentration, and high-probability exit-time and short-time
-separation bounds of Marcin Kotowski and Michał Oszmaniec, *"Tight bounds on recurrence time in
-closed quantum systems"* (`arXiv:2601.10409v3`, Supplemental Material):
-
-1. **Canonical i.i.d. uniform `[-1, 1]` eigenvalue model**: `IsUniformEigenvalues`,
-   `uniformCubeMeasure d`, `isUniformEigenvalues_uniformCubeMeasure`,
-   `IsUniformEigenvalues.hasLaw_uniformCubeMeasure`, sub-indexing/permutation invariance, and
-   unitary eigenbasis bridges for `exitTime` and `recTime`.
-2. **Initial states and effective dimension**: `uniformSuperpositionVec`,
-   `uniformSuperpositionPureState`, `effectiveDimension`, `smallEffDimStateVec`,
-   `permutedSmallEffDimStateVec`, and the identities/upper bound of .
-3. **Hoeffding's inequality (Proposition S3)**: sub-Gaussian proof of `hoeffding_ineq_sharp`
-   and `hoeffding_ineq`.
-4. **Moment and exit-time concentration (Propositions S6 and S2)**: `goodMomentEvent`,
-   `prop_eff_support_hk`, and `prop_texit_bound`.
-5. **Short-time separation up to `T = √2 / 9` (Propositions S4 and S7)**: `prop_200_separation`,
-   `prop_200`, `prop_200_eta`, and `counterexample_prop200_exitTime_lt` at `d = 800, ε = 1 / 10`.
-
-## Main declarations
-
-* `IsUniformEigenvalues`, `uniformCubeMeasure`, `isUniformEigenvalues_uniformCubeMeasure`,
-  `uniformSuperpositionVec`, `uniformSuperpositionPureState`, `effectiveDimension`,
-  `smallEffDimStateVec`, `permutedSmallEffDimStateVec`, `hoeffding_ineq_sharp`, `hoeffding_ineq`,
-  `goodMomentEvent`, `prop_eff_support_hk`, `prop_texit_bound`, `prop_200_separation`, `prop_200`,
-  `prop_200_eta`, `counterexample_prop200_exitTime_lt`.
-
-## Source correspondence
-
-*  (`PRL_supplement.tex:167-169`) ↔ `uniformSuperpositionVec`,
-  `uniformSuperpositionPureState`.
-*  (`PRL_supplement.tex:186-227`) ↔ `goodMomentEvent`, `prop_texit_bound`.
-*  (`PRL_supplement.tex:207-212`, display `209-211`) ↔
-  `hoeffding_ineq_sharp`, `hoeffding_ineq`.
-*  (`PRL_supplement.tex:229-235`) ↔ `prop_200_separation`, `prop_200`,
-  `counterexample_prop200_exitTime_lt`.
-* ,  (`PRL_supplement.tex:420-422, 426-437`) ↔
-  `effectiveDimension`, `smallEffDimStateVec`, `permutedSmallEffDimStateVec`,
-  `effectiveDimension_smallEffDimStateVec`, `effectiveDimension_smallEffDimStateVec_lt`.
-*  (`PRL_supplement.tex:451-463`) ↔ `prop_eff_support_hk`.
-*  (`PRL_supplement.tex:465-471`) ↔ `prop_200_eta_separation`, `prop_200_eta`.
-
-## Formalization notes
-
-* Propositions S4 (, `PRL_supplement.tex:229-231`) and S7 (,
-  `PRL_supplement.tex:465-467`) in `arXiv:2601.10409v3`: at `t = t_exit(ε)` continuity gives
-  `d_tr(ψ₀, ψ_t) = ε`, so strict separation holds on `(t_exit(ε), T]`; moreover, under `ε < 1 / 9`
-  alone, `t_exit(ε) < T = √2 / 9` fails with high probability at `d = 800, ε = 1 / 10`
-  (`counterexample_prop200_exitTime_lt`). Both hold for `0 < ε ≤ 1 / (9 * √10)`.
--/
+/-! Random Hamiltonian Eigenvalue Model, Effective Dimension, and Exit-Time Concentration — This module formalizes the probabilistic random-Hamiltonian setup, initial-state families,. -/
 
 public section
 
@@ -84,12 +32,8 @@ namespace PhysProof.ThirdParty.DeepMind.QuantumRecurrence
 
 open scoped ENNReal NNReal InnerProductSpace Matrix
 
-/-! ### 1. Canonical i.i.d. Uniform `[-1, 1]` Eigenvalue Model and Eigenbasis Bridges -/
-
 section UniformEigenvalueModel
 
-/-- Predicate stating that `lam : Ω → Fin d → ℝ` is a family of mutually independent random
-variables under `P`, each uniformly distributed on `[-1, 1]` (`PRL_supplement.tex:166`). -/
 def IsUniformEigenvalues {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (P : MeasureTheory.Measure Ω) (lam : Ω → Fin d → ℝ) : Prop :=
   ProbabilityTheory.iIndepFun (fun k ω ↦ lam ω k) P ∧
@@ -118,7 +62,6 @@ theorem IsUniformEigenvalues.isUniform {d : ℕ} {Ω : Type*} [MeasurableSpace �
     MeasureTheory.pdf.IsUniform (fun ω ↦ lam ω k) (Set.Icc (-1 : ℝ) 1) P MeasureTheory.volume :=
   h.2 k
 
-/-- Any measure supporting `IsUniformEigenvalues P lam` is a probability measure. -/
 theorem IsUniformEigenvalues.isProbabilityMeasure {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ} (h : IsUniformEigenvalues P lam) :
     MeasureTheory.IsProbabilityMeasure P := h.1.isProbabilityMeasure
@@ -131,13 +74,11 @@ theorem IsUniformEigenvalues.aemeasurable {d : ℕ} {Ω : Type*} [MeasurableSpac
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ} (h : IsUniformEigenvalues P lam) :
     AEMeasurable lam P := aemeasurable_pi_iff.mpr h.aemeasurable_coord
 
-/-- Sub-indexing `IsUniformEigenvalues` along an injective map `g : Fin m → Fin d`. -/
 theorem IsUniformEigenvalues.precomp {m d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ} (h : IsUniformEigenvalues P lam)
     {g : Fin m → Fin d} (hg : Function.Injective g) :
     IsUniformEigenvalues P (fun ω i ↦ lam ω (g i)) := ⟨h.1.precomp hg, fun i ↦ h.2 (g i)⟩
 
-/-- Permutation invariance of `IsUniformEigenvalues` under `σ : Equiv.Perm (Fin d)`. -/
 theorem IsUniformEigenvalues.perm {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ} (h : IsUniformEigenvalues P lam)
     (σ : Equiv.Perm (Fin d)) :
@@ -153,8 +94,6 @@ private lemma isProbabilityMeasure_cond_Icc :
   · rw [volume_Icc_neg_one_one]; norm_num
   · rw [volume_Icc_neg_one_one]; exact ENNReal.ofNat_ne_top
 
-/-- The canonical product probability measure on `Fin d → ℝ` representing `d` independent uniform
-random variables on `[-1, 1]`. -/
 noncomputable def uniformCubeMeasure (d : ℕ) : MeasureTheory.Measure (Fin d → ℝ) :=
   MeasureTheory.Measure.pi
     (fun _ : Fin d ↦ ProbabilityTheory.cond MeasureTheory.volume (Set.Icc (-1 : ℝ) 1))
@@ -162,14 +101,11 @@ noncomputable def uniformCubeMeasure (d : ℕ) : MeasureTheory.Measure (Fin d �
 theorem uniformCubeMeasure_def (d : ℕ) : uniformCubeMeasure d = MeasureTheory.Measure.pi
     (fun _ : Fin d ↦ ProbabilityTheory.cond MeasureTheory.volume (Set.Icc (-1 : ℝ) 1)) := by rfl
 
-/-- `uniformCubeMeasure d` is a probability measure for every `d : ℕ`. -/
 instance instIsProbabilityMeasureUniformCubeMeasure (d : ℕ) :
     MeasureTheory.IsProbabilityMeasure (uniformCubeMeasure d) := by
   have := isProbabilityMeasure_cond_Icc
   rw [uniformCubeMeasure_def]; infer_instance
 
-/-- Joint non-vacuity on the canonical product space: the identity coordinate map `id` on
-`Fin d → ℝ` satisfies `IsUniformEigenvalues` under `uniformCubeMeasure d`. -/
 theorem isUniformEigenvalues_uniformCubeMeasure (d : ℕ) :
     IsUniformEigenvalues (uniformCubeMeasure d) id := by
   have := isProbabilityMeasure_cond_Icc
@@ -180,8 +116,6 @@ theorem isUniformEigenvalues_uniformCubeMeasure (d : ℕ) :
   · exact (MeasureTheory.measurePreserving_eval
       (fun _ : Fin d ↦ ProbabilityTheory.cond MeasureTheory.volume (Set.Icc (-1 : ℝ) 1)) k).hasLaw
 
-/-- Under `IsUniformEigenvalues P lam`, the joint push-forward law of `lam` is
-`uniformCubeMeasure d`. -/
 theorem IsUniformEigenvalues.hasLaw_uniformCubeMeasure {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ} (h : IsUniformEigenvalues P lam) :
     ProbabilityTheory.HasLaw lam (uniformCubeMeasure d) P where
@@ -189,8 +123,6 @@ theorem IsUniformEigenvalues.hasLaw_uniformCubeMeasure {d : ℕ} {Ω : Type*} [M
   map_eq := by simpa only [uniformCubeMeasure_def, (h.2 _).map_eq] using
     h.1.map_fun_eq_pi_map h.aemeasurable_coord
 
-/-- Explicit density representation of `uniformCubeMeasure d` as `(2⁻¹) ^ d` times Lebesgue measure
-restricted to the hypercube `[-1, 1]^d`. -/
 theorem uniformCubeMeasure_eq_smul_restrict (d : ℕ) :
     uniformCubeMeasure d =
       (((2 : ℝ≥0∞)⁻¹) ^ d) •
@@ -214,7 +146,6 @@ theorem uniformCubeMeasure_eq_smul_restrict (d : ℕ) :
     rw [ProbabilityTheory.cond_apply measurableSet_Icc, volume_Icc_neg_one_one, Set.inter_comm]
   simp_rw [hcond, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
-/-- The complement of `[-1, 1]^d` has `uniformCubeMeasure d`-measure zero. -/
 theorem uniformCubeMeasure_compl_cube_eq_zero (d : ℕ) :
     uniformCubeMeasure d (Set.univ.pi fun _ : Fin d ↦ Set.Icc (-1 : ℝ) 1)ᶜ = 0 := by
   let Q : Set (Fin d → ℝ) := Set.univ.pi fun _ : Fin d ↦ Set.Icc (-1 : ℝ) 1
@@ -223,8 +154,6 @@ theorem uniformCubeMeasure_compl_cube_eq_zero (d : ℕ) :
     MeasureTheory.Measure.restrict_apply hQ.compl, Set.compl_inter_self,
     MeasureTheory.measure_empty, smul_zero]
 
-/-- For any set `A : Set (Fin d → ℝ)` of finite Lebesgue measure, its `uniformCubeMeasure d`
-probability is at most `volume.real A / 2 ^ d`. -/
 theorem uniformCubeMeasure_real_le {d : ℕ} {A : Set (Fin d → ℝ)}
     (hA : MeasureTheory.volume A ≠ ⊤) :
     (uniformCubeMeasure d).real A ≤ MeasureTheory.volume.real A / (2 : ℝ) ^ d := by
@@ -237,8 +166,6 @@ theorem uniformCubeMeasure_real_le {d : ℕ} {A : Set (Fin d → ℝ)}
   rw [ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_inv, ENNReal.toReal_ofNat] at hreal
   simpa [MeasureTheory.Measure.real, div_eq_inv_mul, inv_pow] using hreal
 
-/-- Outer-measure complement bound for probability measures: if `Aᶜ ⊆ B`, then
-`1 - P.real B ≤ P.real A` without requiring measurability of `A` or `B`. -/
 theorem one_sub_measureReal_le_of_compl_subset {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} [MeasureTheory.IsProbabilityMeasure P]
     {A B : Set Ω} (hAB : Aᶜ ⊆ B) :
@@ -249,7 +176,6 @@ theorem one_sub_measureReal_le_of_compl_subset {Ω : Type*} [MeasurableSpace Ω]
     simpa using MeasureTheory.measureReal_mono huniv (MeasureTheory.measure_ne_top P (A ∪ B))
   linarith [MeasureTheory.measureReal_union_le (μ := P) A B]
 
-/-- Unitary change of basis `toEigenbasis` lifted to `PureState d`. -/
 noncomputable def toEigenbasisPureState {d : ℕ} (H : Matrix (Fin d) (Fin d) ℂ)
     (hH : H.IsHermitian) (ψ₀ : PureState d) : PureState d :=
   ⟨toEigenbasis H hH ψ₀.1, isPureStateVec_toEigenbasis hH ψ₀.2⟩
@@ -260,7 +186,6 @@ theorem toEigenbasisPureState_def {d : ℕ} (H : Matrix (Fin d) (Fin d) ℂ) (hH
     (hH : H.IsHermitian) (ψ₀ : PureState d) :
     (toEigenbasisPureState H hH ψ₀).1 = toEigenbasis H hH ψ₀.1 := by rfl
 
-/-- Unitary change of basis `fromEigenbasis` lifted to `PureState d`. -/
 noncomputable def fromEigenbasisPureState {d : ℕ} (H : Matrix (Fin d) (Fin d) ℂ)
     (hH : H.IsHermitian) (ψ₀ : PureState d) : PureState d :=
   ⟨fromEigenbasis H hH ψ₀.1, isPureStateVec_fromEigenbasis hH ψ₀.2⟩
@@ -275,7 +200,6 @@ theorem fromEigenbasisPureState_def {d : ℕ} (H : Matrix (Fin d) (Fin d) ℂ) (
     toEigenbasisPureState H hH (fromEigenbasisPureState H hH ψ₀) = ψ₀ :=
   Subtype.ext (toEigenbasis_fromEigenbasis H hH ψ₀.1)
 
-/-- Unitary invariance of `exitTime` under `toEigenbasisPureState`. -/
 theorem exitTime_evolvePureState_eq_eigenEvolvePureState {d : ℕ} (H : Matrix (Fin d) (Fin d) ℂ)
     (hH : H.IsHermitian) (ψ₀ : PureState d) (ε : ℝ) :
     exitTime (fun t ↦ evolvePureState H hH t ψ₀) ψ₀ ε =
@@ -284,7 +208,6 @@ theorem exitTime_evolvePureState_eq_eigenEvolvePureState {d : ℕ} (H : Matrix (
   rw [exitTime_def, exitTime_def]; congr 1; ext t
   simp [mem_exitTimeSet, PureState.dist_eq, pureTraceDist_evolveVec_eq_eigenEvolveVec]
 
-/-- Unitary invariance of `recTime` under `toEigenbasisPureState`. -/
 theorem recTime_evolvePureState_eq_eigenEvolvePureState {d : ℕ} (H : Matrix (Fin d) (Fin d) ℂ)
     (hH : H.IsHermitian) (ψ₀ : PureState d) (ε : ℝ) :
     recTime (fun t ↦ evolvePureState H hH t ψ₀) ψ₀ ε =
@@ -296,12 +219,8 @@ theorem recTime_evolvePureState_eq_eigenEvolvePureState {d : ℕ} (H : Matrix (F
 
 end UniformEigenvalueModel
 
-/-! ### 2. Initial States and Effective Dimension -/
-
 section InitialStatesAndEffectiveDimension
 
-/-- The uniform eigenbasis superposition vector `|ψ₀⟩ = ∑_{k=1}^d (1 / √d) |k⟩`
-(, `PRL_supplement.tex:167-169`). -/
 noncomputable def uniformSuperpositionVec (d : ℕ) : EuclideanSpace ℂ (Fin d) :=
   WithLp.toLp 2 fun _ : Fin d ↦ ((1 / Real.sqrt d : ℝ) : ℂ)
 theorem uniformSuperpositionVec_def (d : ℕ) :
@@ -315,7 +234,6 @@ theorem norm_uniformSuperpositionVec_apply_sq {d : ℕ} (hd : 1 ≤ d) (k : Fin 
   rw [uniformSuperpositionVec_apply, Complex.norm_real, Real.norm_of_nonneg (by positivity),
     div_pow, one_pow, Real.sq_sqrt hd_pos.le]
 
-/-- For `1 ≤ d`, `uniformSuperpositionVec d` is a unit pure quantum state vector. -/
 theorem isPureStateVec_uniformSuperpositionVec {d : ℕ} (hd : 1 ≤ d) :
     IsPureStateVec (uniformSuperpositionVec d) := by
   have hd_pos : (0 : ℝ) < d := Nat.cast_pos.mpr (by omega)
@@ -323,7 +241,6 @@ theorem isPureStateVec_uniformSuperpositionVec {d : ℕ} (hd : 1 ≤ d) :
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
     mul_one_div_cancel hd_pos.ne']
 
-/-- The uniform superposition state in `PureState d` for `1 ≤ d`. -/
 noncomputable def uniformSuperpositionPureState {d : ℕ} (hd : 1 ≤ d) : PureState d :=
   ⟨uniformSuperpositionVec d, isPureStateVec_uniformSuperpositionVec hd⟩
 theorem uniformSuperpositionPureState_def {d : ℕ} (hd : 1 ≤ d) : uniformSuperpositionPureState hd =
@@ -331,8 +248,6 @@ theorem uniformSuperpositionPureState_def {d : ℕ} (hd : 1 ≤ d) : uniformSupe
 @[simp] theorem uniformSuperpositionPureState_coe {d : ℕ} (hd : 1 ≤ d) :
     (uniformSuperpositionPureState hd).1 = uniformSuperpositionVec d := by rfl
 
-/-- Effective dimension (inverse participation ratio) `d_eff = (∑_k ‖ψ k‖ ^ 4)⁻¹`
-(`PRL_supplement.tex:420-422`). -/
 noncomputable def effectiveDimension {d : ℕ} (ψ : EuclideanSpace ℂ (Fin d)) : ℝ :=
   (∑ k : Fin d, ‖ψ k‖ ^ 4)⁻¹
 theorem effectiveDimension_def {d : ℕ} (ψ : EuclideanSpace ℂ (Fin d)) :
@@ -354,7 +269,6 @@ theorem sum_norm_pow_four_pos_of_isPureStateVec {d : ℕ} {ψ : EuclideanSpace �
 theorem effectiveDimension_pos {d : ℕ} {ψ : EuclideanSpace ℂ (Fin d)} (hψ : IsPureStateVec ψ) :
     0 < effectiveDimension ψ := inv_pos.mpr (sum_norm_pow_four_pos_of_isPureStateVec hψ)
 
-/-- For any pure state vector `ψ`, `1 ≤ effectiveDimension ψ`. -/
 theorem one_le_effectiveDimension {d : ℕ} {ψ : EuclideanSpace ℂ (Fin d)}
     (hψ : IsPureStateVec ψ) : 1 ≤ effectiveDimension ψ := by
   have hpos := sum_norm_pow_four_pos_of_isPureStateVec hψ
@@ -368,7 +282,6 @@ theorem one_le_effectiveDimension {d : ℕ} {ψ : EuclideanSpace ℂ (Fin d)}
     nlinarith [sq_nonneg (‖ψ k‖ ^ 2)]
   rw [effectiveDimension_def]; exact (one_le_inv₀ hpos).mpr hle1
 
-/-- The uniform superposition state in dimension `d ≥ 1` has effective dimension `d`. -/
 @[simp] theorem effectiveDimension_uniformSuperpositionVec {d : ℕ} (hd : 1 ≤ d) :
     effectiveDimension (uniformSuperpositionVec d) = (d : ℝ) := by
   have hd_pos : (0 : ℝ) < d := Nat.cast_pos.mpr (by omega)
@@ -379,8 +292,6 @@ theorem one_le_effectiveDimension {d : ℕ} {ψ : EuclideanSpace ℂ (Fin d)}
   simp_rw [hterm]; rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp [hd_pos.ne']
 
-/-- Initial state vector with small effective dimension (,
-`PRL_supplement.tex:426-429`). -/
 noncomputable def smallEffDimStateVec (d : ℕ) (η : ℝ) : EuclideanSpace ℂ (Fin d) :=
   WithLp.toLp 2 fun k : Fin d ↦ if k.1 = 0 then ((Real.sqrt η : ℝ) : ℂ)
     else ((Real.sqrt ((1 - η) / ((d : ℝ) - 1)) : ℝ) : ℂ)
@@ -392,7 +303,6 @@ theorem smallEffDimStateVec_def (d : ℕ) (η : ℝ) : smallEffDimStateVec d η 
     smallEffDimStateVec d η k = if k.1 = 0 then ((Real.sqrt η : ℝ) : ℂ)
       else ((Real.sqrt ((1 - η) / ((d : ℝ) - 1)) : ℝ) : ℂ) := by rfl
 
-/-- Permuted low-effective-dimension state vector (`PRL_supplement.tex:429`). -/
 noncomputable def permutedSmallEffDimStateVec (d : ℕ) (η : ℝ) (σ : Equiv.Perm (Fin d)) :
     EuclideanSpace ℂ (Fin d) := WithLp.toLp 2 fun k : Fin d ↦ smallEffDimStateVec d η (σ k)
 theorem permutedSmallEffDimStateVec_def (d : ℕ) (η : ℝ) (σ : Equiv.Perm (Fin d)) :
@@ -413,7 +323,6 @@ theorem norm_smallEffDimStateVec_apply_sq {d : ℕ} (hd : 2 ≤ d) {η : ℝ} (h
   · rw [Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.sq_sqrt hη0]
   · rw [Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), Real.sq_sqrt hdiv_nn]
 
-/-- For `2 ≤ d` and `0 ≤ η ≤ 1`, `smallEffDimStateVec d η` is a unit pure quantum state vector. -/
 theorem isPureStateVec_smallEffDimStateVec {d : ℕ} (hd : 2 ≤ d) {η : ℝ} (hη0 : 0 ≤ η)
     (hη1 : η ≤ 1) : IsPureStateVec (smallEffDimStateVec d η) := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : d ≠ 0)
@@ -424,7 +333,6 @@ theorem isPureStateVec_smallEffDimStateVec {d : ℕ} (hd : 2 ≤ d) {η : ℝ} (
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
     mul_div_cancel₀ _ hn_pos.ne']; ring
 
-/-- For `2 ≤ d` and `0 ≤ η ≤ 1`, `permutedSmallEffDimStateVec d η σ` is a unit pure state vector. -/
 theorem isPureStateVec_permutedSmallEffDimStateVec {d : ℕ} (hd : 2 ≤ d) {η : ℝ} (hη0 : 0 ≤ η)
     (hη1 : η ≤ 1) (σ : Equiv.Perm (Fin d)) :
     IsPureStateVec (permutedSmallEffDimStateVec d η σ) := by
@@ -432,7 +340,6 @@ theorem isPureStateVec_permutedSmallEffDimStateVec {d : ℕ} (hd : 2 ≤ d) {η 
   rw [Equiv.sum_comp σ fun k ↦ ‖smallEffDimStateVec d η k‖ ^ 2]
   exact isPureStateVec_iff_sum_norm_sq.mp (isPureStateVec_smallEffDimStateVec hd hη0 hη1)
 
-/-- The state `smallEffDimStateVec d η` packaged in `PureState d`. -/
 noncomputable def smallEffDimPureState {d : ℕ} (hd : 2 ≤ d) {η : ℝ} (hη0 : 0 ≤ η)
     (hη1 : η ≤ 1) : PureState d :=
   ⟨smallEffDimStateVec d η, isPureStateVec_smallEffDimStateVec hd hη0 hη1⟩
@@ -442,7 +349,6 @@ theorem smallEffDimPureState_def {d : ℕ} (hd : 2 ≤ d) {η : ℝ} (hη0 : 0 �
 @[simp] theorem smallEffDimPureState_coe {d : ℕ} (hd : 2 ≤ d) {η : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1) :
     (smallEffDimPureState hd hη0 hη1).1 = smallEffDimStateVec d η := by rfl
 
-/-- The permuted state `permutedSmallEffDimStateVec d η σ` packaged in `PureState d`. -/
 noncomputable def permutedSmallEffDimPureState {d : ℕ} (hd : 2 ≤ d) {η : ℝ} (hη0 : 0 ≤ η)
     (hη1 : η ≤ 1) (σ : Equiv.Perm (Fin d)) : PureState d :=
   ⟨permutedSmallEffDimStateVec d η σ, isPureStateVec_permutedSmallEffDimStateVec hd hη0 hη1 σ⟩
@@ -454,7 +360,6 @@ theorem permutedSmallEffDimPureState_def {d : ℕ} (hd : 2 ≤ d) {η : ℝ} (h�
     (hη1 : η ≤ 1) (σ : Equiv.Perm (Fin d)) :
     (permutedSmallEffDimPureState hd hη0 hη1 σ).1 = permutedSmallEffDimStateVec d η σ := by rfl
 
-/-- Effective dimension is invariant under permuting coordinates of `smallEffDimStateVec`. -/
 @[simp] theorem effectiveDimension_permutedSmallEffDimStateVec (d : ℕ) (η : ℝ)
     (σ : Equiv.Perm (Fin d)) : effectiveDimension (permutedSmallEffDimStateVec d η σ) =
       effectiveDimension (smallEffDimStateVec d η) := by
@@ -462,8 +367,6 @@ theorem permutedSmallEffDimPureState_def {d : ℕ} (hd : 2 ≤ d) {η : ℝ} (h�
   simp_rw [permutedSmallEffDimStateVec_apply]
   exact Equiv.sum_comp σ fun k ↦ ‖smallEffDimStateVec d η k‖ ^ 4
 
-/-- First identity in  (`PRL_supplement.tex:435`):
-`effectiveDimension (smallEffDimStateVec d η) = (η ^ 2 + (1 - η) ^ 2 / (d - 1))⁻¹`. -/
 theorem effectiveDimension_smallEffDimStateVec_eq_inv {d : ℕ} (hd : 2 ≤ d) {η : ℝ}
     (hη0 : 0 ≤ η) (hη1 : η ≤ 1) :
     effectiveDimension (smallEffDimStateVec d η) =
@@ -482,8 +385,6 @@ theorem effectiveDimension_smallEffDimStateVec_eq_inv {d : ℕ} (hd : 2 ≤ d) {
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   field_simp [hn_pos.ne']
 
-/-- Exact rational formula in  (`PRL_supplement.tex:435-436`):
-`effectiveDimension (smallEffDimStateVec d η) = (d - 1) / (d * η ^ 2 + 1 - 2 * η)`. -/
 theorem effectiveDimension_smallEffDimStateVec {d : ℕ} (hd : 2 ≤ d) {η : ℝ}
     (hη0 : 0 ≤ η) (hη1 : η ≤ 1) :
     effectiveDimension (smallEffDimStateVec d η) =
@@ -498,9 +399,6 @@ theorem effectiveDimension_smallEffDimStateVec {d : ℕ} (hd : 2 ≤ d) {η : �
   rw [effectiveDimension_smallEffDimStateVec_eq_inv hd hη0 hη1]
   field_simp [hd1_pos.ne', hden_pos.ne']; ring
 
-/-- Upper bound in  (`PRL_supplement.tex:436`): when `2 ≤ d`,
-`2 / d < η`, and `η ≤ 1`,
-`effectiveDimension (smallEffDimStateVec d η) < 1 / (η ^ 2 - 2 * η / d)`. -/
 theorem effectiveDimension_smallEffDimStateVec_lt {d : ℕ} (hd : 2 ≤ d) {η : ℝ}
     (hη_low : 2 / (d : ℝ) < η) (hη1 : η ≤ 1) :
     effectiveDimension (smallEffDimStateVec d η) < 1 / (η ^ 2 - 2 * η / (d : ℝ)) := by
@@ -519,14 +417,8 @@ theorem effectiveDimension_smallEffDimStateVec_lt {d : ℕ} (hd : 2 ≤ d) {η :
 
 end InitialStatesAndEffectiveDimension
 
-/-! ### 3. Hoeffding's Inequality -/
-
 section Hoeffding
 
-/-- Sharp Hoeffding inequality (with the optimal factor `2` in the exponent) for finite sums of
-mutually independent almost-surely bounded random variables, derived from
-`ProbabilityTheory.hasSubgaussianMGF_of_mem_Icc` and
-`ProbabilityTheory.HasSubgaussianMGF.measure_sum_ge_le_of_iIndepFun`. -/
 theorem hoeffding_ineq_sharp_finset {ι Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {X : ι → Ω → ℝ} {a b : ι → ℝ} (s : Finset ι)
     (h_indep : ProbabilityTheory.iIndepFun X P)
@@ -556,7 +448,6 @@ theorem hoeffding_ineq_sharp_finset {ι Ω : Type*} [MeasurableSpace Ω]
   · simp [hS]
   · field_simp [hS]
 
-/-- Sharp Hoeffding inequality indexed over a `Fintype` `ι`. -/
 theorem hoeffding_ineq_sharp {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {X : ι → Ω → ℝ} {a b : ι → ℝ}
     (h_indep : ProbabilityTheory.iIndepFun X P)
@@ -567,10 +458,6 @@ theorem hoeffding_ineq_sharp {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω]
       Real.exp (-2 * δ ^ 2 / ∑ k : ι, (b k - a k) ^ 2) :=
   hoeffding_ineq_sharp_finset Finset.univ h_indep (fun k _ ↦ h_meas k) (fun k _ ↦ h_bdd k) hδ
 
-/-- Hoeffding's inequality (, `PRL_supplement.tex:207-212`, display
-`209-211`): for mutually independent random variables `X k` satisfying `a k ≤ X k ≤ b k` almost
-surely and `0 < δ`,
-`P.real {ω | δ ≤ ∑ k, X k ω - ∑ k, ∫ X k} ≤ exp (-δ ^ 2 / ∑ k, (b k - a k) ^ 2)`. -/
 theorem hoeffding_ineq {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {X : ι → Ω → ℝ} {a b : ι → ℝ}
     (h_indep : ProbabilityTheory.iIndepFun X P)
@@ -584,11 +471,8 @@ theorem hoeffding_ineq {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω]
 
 end Hoeffding
 
-/-! ### 4. Moments of Uniform `[-1, 1]` and Propositions S6 & S2 -/
-
 section MomentConcentrationAndExitTime
 
-/-- Almost-sure `[-1, 1]` bound for a `pdf.IsUniform` random variable on `[-1, 1]`. -/
 theorem ae_mem_Icc_of_isUniform_neg_one_one {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {Y : Ω → ℝ}
     (hu : MeasureTheory.pdf.IsUniform Y (Set.Icc (-1 : ℝ) 1) P MeasureTheory.volume) :
@@ -598,8 +482,6 @@ theorem ae_mem_Icc_of_isUniform_neg_one_one {Ω : Type*} [MeasurableSpace Ω]
   rw [hu.measure_preimage measurableSet_Icc.compl, Set.inter_compl_self,
     MeasureTheory.measure_empty, ENNReal.zero_div]
 
-/-- General power-moment formula for a random variable `Y` uniformly distributed on `[-1, 1]`:
-`∫ ω, (Y ω) ^ m ∂P = (1 - (-1) ^ (m + 1)) / (2 * (m + 1))`. -/
 theorem integral_pow_of_isUniform_neg_one_one {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {Y : Ω → ℝ}
     (hu : MeasureTheory.pdf.IsUniform Y (Set.Icc (-1 : ℝ) 1) P MeasureTheory.volume) (m : ℕ) :
@@ -631,8 +513,6 @@ private lemma integral_pow_four_of_isUniform_neg_one_one {Ω : Type*} [Measurabl
     ∫ ω, (Y ω) ^ 4 ∂P = 1 / 5 := by
   have h := integral_pow_of_isUniform_neg_one_one hu 4; norm_num at h; exact h
 
-/-- For a diagonal Hamiltonian `diagonalHamiltonian μ`, shifting by `⟨H⟩ I` shifts each diagonal
-entry by `expectation ψ₀ (diagonalHamiltonian μ)`. -/
 @[simp] theorem shiftedHamiltonian_diagonalHamiltonian {d : ℕ} (ψ₀ : EuclideanSpace ℂ (Fin d))
     (μ : Fin d → ℝ) : shiftedHamiltonian ψ₀ (diagonalHamiltonian μ) =
       diagonalHamiltonian (fun k ↦ μ k - expectation ψ₀ (diagonalHamiltonian μ)) := by
@@ -641,7 +521,6 @@ entry by `expectation ψ₀ (diagonalHamiltonian μ)`. -/
   · subst hij; simp
   · simp [Matrix.diagonal_apply_ne _ hij, Matrix.one_apply_ne hij]
 
-/-- Standard variance identity `⟨ΔH²⟩ = ⟨H²⟩ - ⟨H⟩²` for a diagonal Hamiltonian on a pure state. -/
 theorem hamiltonianVariance_diagonalHamiltonian_eq {d : ℕ} {ψ₀ : EuclideanSpace ℂ (Fin d)}
     (hψ : IsPureStateVec ψ₀) (μ : Fin d → ℝ) :
     hamiltonianVariance ψ₀ (diagonalHamiltonian μ) =
@@ -660,15 +539,12 @@ theorem hamiltonianVariance_diagonalHamiltonian_eq {d : ℕ} {ψ₀ : EuclideanS
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [hexpand, hc_sum, hsum1]; ring
 
-/-- Fourth central moment formula `⟨ΔH⁴⟩ = ∑_k ‖ψ₀ k‖² (μ k - ⟨H⟩)⁴` for a diagonal Hamiltonian. -/
 theorem hamiltonianFourthMoment_diagonalHamiltonian_eq {d : ℕ} (ψ₀ : EuclideanSpace ℂ (Fin d))
     (μ : Fin d → ℝ) : hamiltonianFourthMoment ψ₀ (diagonalHamiltonian μ) =
       ∑ k : Fin d, ‖ψ₀ k‖ ^ 2 * (μ k - expectation ψ₀ (diagonalHamiltonian μ)) ^ 4 := by
   rw [hamiltonianFourthMoment_def, shiftedHamiltonian_diagonalHamiltonian,
     expectation_diagonalHamiltonian_pow]
 
-/-- The high-probability good moment event for `lam : Ω → Fin d → ℝ` and initial state `ψ₀`, on
-which `|⟨H⟩| < 1 / 10`, `7 / 30 < ⟨H²⟩ < 1 / 2`, and `∀ k, |λ_k| ≤ 1`. -/
 def goodMomentEvent {d : ℕ} {Ω : Type*} (lam : Ω → Fin d → ℝ) (ψ₀ : PureState d) : Set Ω :=
   { ω : Ω | |expectation ψ₀.1 (diagonalHamiltonian (lam ω))| < 1 / 10 ∧
     7 / 30 < expectation ψ₀.1 (diagonalHamiltonian (lam ω) ^ 2) ∧
@@ -711,8 +587,6 @@ private lemma hoeffding_weighted_comp {d : ℕ} {Ω : Type*} [MeasurableSpace Ω
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun k _ ↦ by ring
   rwa [hba] at hb
 
-/-- Sharp upper bound `≤ 4 * exp (-effectiveDimension ψ₀.1 / 200)` on the failure probability of
-`goodMomentEvent lam ψ₀` under `IsUniformEigenvalues P lam`. -/
 theorem measureReal_compl_goodMomentEvent_le_sharp {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
     (h : IsUniformEigenvalues P lam) (ψ₀ : PureState d) :
@@ -817,7 +691,6 @@ theorem measureReal_compl_goodMomentEvent_le_sharp {d : ℕ} {Ω : Type*} [Measu
   have h5 := MeasureTheory.measureReal_union_le (μ := P) E₃ E₄
   linarith
 
-/-- Failure-probability bound `P.real (goodMomentEvent lam ψ₀)ᶜ ≤ 5 * exp (-d_eff / 400)`. -/
 theorem measureReal_compl_goodMomentEvent_le {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
     (h : IsUniformEigenvalues P lam) (ψ₀ : PureState d) :
@@ -828,8 +701,6 @@ theorem measureReal_compl_goodMomentEvent_le {d : ℕ} {Ω : Type*} [MeasurableS
       Real.exp (-effectiveDimension ψ₀.1 / 400) := Real.exp_le_exp.mpr (by linarith)
   linarith [Real.exp_pos (-effectiveDimension ψ₀.1 / 400)]
 
-/-- High-probability concentration of `goodMomentEvent`:
-`1 - 5 * exp (-effectiveDimension ψ₀.1 / 400) ≤ P.real (goodMomentEvent lam ψ₀)`. -/
 theorem prob_goodMomentEvent_ge {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
     (h : IsUniformEigenvalues P lam) (ψ₀ : PureState d) :
@@ -839,8 +710,6 @@ theorem prob_goodMomentEvent_ge {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (goodMomentEvent lam ψ₀)ᶜ ⊆ (goodMomentEvent lam ψ₀)ᶜ)
   linarith [measureReal_compl_goodMomentEvent_le h ψ₀]
 
-/-- Deterministic variance bounds on `goodMomentEvent` (,
-`PRL_supplement.tex:188-190`): `67 / 300 < ⟨ΔH²⟩ ≤ ⟨H²⟩ < 1 / 2`. -/
 theorem goodMomentEvent.variance_bounds {d : ℕ} {Ω : Type*} {lam : Ω → Fin d → ℝ}
     {ψ₀ : PureState d} {ω : Ω} (hω : ω ∈ goodMomentEvent lam ψ₀) :
     67 / 300 < hamiltonianVariance ψ₀.1 (diagonalHamiltonian (lam ω)) ∧
@@ -854,7 +723,6 @@ theorem goodMomentEvent.variance_bounds {d : ℕ} {Ω : Type*} {lam : Ω → Fin
   exact ⟨by linarith, by linarith [sq_nonneg (expectation ψ₀.1 (diagonalHamiltonian (lam ω)))],
     h2_hi⟩
 
-/-- Deterministic fourth-central-moment bound on `goodMomentEvent`: `√⟨ΔH⁴⟩ ≤ 121 / 100`. -/
 theorem goodMomentEvent.sqrt_fourthMoment_le {d : ℕ} {Ω : Type*} {lam : Ω → Fin d → ℝ}
     {ψ₀ : PureState d} {ω : Ω} (hω : ω ∈ goodMomentEvent lam ψ₀) :
     Real.sqrt (hamiltonianFourthMoment ψ₀.1 (diagonalHamiltonian (lam ω))) ≤ 121 / 100 := by
@@ -877,8 +745,6 @@ theorem goodMomentEvent.sqrt_fourthMoment_le {d : ℕ} {Ω : Type*} {lam : Ω �
       _ = (121 / 100 : ℝ) ^ 2 := by rw [← Finset.sum_mul, hsum1, one_mul]; norm_num
   exact (Real.sqrt_le_sqrt hm4_le).trans_eq (Real.sqrt_sq (by norm_num))
 
-/-- Deterministic critical-scale lower bound on `goodMomentEvent` (,
-`PRL_supplement.tex:192-194`): `1 / 9 < 67 / 430 < criticalScale ψ₀.1 H`. -/
 theorem goodMomentEvent.one_div_nine_lt_criticalScale {d : ℕ} {Ω : Type*} {lam : Ω → Fin d → ℝ}
     {ψ₀ : PureState d} {ω : Ω} (hω : ω ∈ goodMomentEvent lam ψ₀) :
     1 / 9 < criticalScale ψ₀.1 (diagonalHamiltonian (lam ω)) := by
@@ -887,8 +753,6 @@ theorem goodMomentEvent.one_div_nine_lt_criticalScale {d : ℕ} {Ω : Type*} {la
   have hs4_nn := Real.sqrt_nonneg (hamiltonianFourthMoment ψ₀.1 (diagonalHamiltonian (lam ω)))
   rw [criticalScale_def, div_lt_div_iff₀ (by norm_num : (0 : ℝ) < 9) (by linarith)]; linarith
 
-/-- Deterministic exit-time lower bound on `goodMomentEvent` (`PRL_supplement.tex:196-198`):
-whenever `0 < ε` and `HasFiniteExitTime` holds, `√2 * ε < exitTime ... ε`. -/
 theorem goodMomentEvent.sqrt_two_mul_lt_exitTime_of_hasFiniteExitTime {d : ℕ} {Ω : Type*}
     {lam : Ω → Fin d → ℝ} {ψ₀ : PureState d} {ω : Ω} (hω : ω ∈ goodMomentEvent lam ψ₀)
     {ε : ℝ} (hε : 0 < ε)
@@ -905,8 +769,6 @@ theorem goodMomentEvent.sqrt_two_mul_lt_exitTime_of_hasFiniteExitTime {d : ℕ} 
   rwa [show ε / Real.sqrt (1 / 2) = Real.sqrt 2 * ε by
     rw [one_div, Real.sqrt_inv, div_inv_eq_mul, mul_comm]] at hlt
 
-/-- Deterministic finiteness and lower bound on `exitTime` on `goodMomentEvent` for all
-`0 < ε ≤ 1 / 9`. -/
 theorem goodMomentEvent.exitTime_gt_of_le_one_div_nine {d : ℕ} {Ω : Type*}
     {lam : Ω → Fin d → ℝ} {ψ₀ : PureState d} {ω : Ω} (hω : ω ∈ goodMomentEvent lam ψ₀)
     {ε : ℝ} (hε : 0 < ε) (hε_hi : ε ≤ 1 / 9) :
@@ -916,8 +778,6 @@ theorem goodMomentEvent.exitTime_gt_of_le_one_div_nine {d : ℕ} {Ω : Type*}
     (hε_hi.trans_lt (goodMomentEvent.one_div_nine_lt_criticalScale hω))
   exact ⟨hfin, goodMomentEvent.sqrt_two_mul_lt_exitTime_of_hasFiniteExitTime hω hε hfin⟩
 
-/-- Deterministic exit-time upper bound on `goodMomentEvent` (,
-`PRL_supplement.tex:200-202`): for `0 < ε < 1 / 10`, `exitTime ... ε < 2 * √5 * ε`. -/
 theorem goodMomentEvent.exitTime_lt_two_mul_sqrt_five {d : ℕ} {Ω : Type*}
     {lam : Ω → Fin d → ℝ} {ψ₀ : PureState d} {ω : Ω} (hω : ω ∈ goodMomentEvent lam ψ₀)
     {ε : ℝ} (hε : 0 < ε) (hε_hi : ε < 1 / 10) :
@@ -942,13 +802,6 @@ theorem goodMomentEvent.exitTime_lt_two_mul_sqrt_five {d : ℕ} {Ω : Type*}
     exact Real.sqrt_lt_sqrt (by norm_num) hc'_gt
   exact hle.trans_lt ((div_lt_div_of_pos_left hε (by positivity) hsqrt_gt).trans_eq (by field_simp))
 
-/-- High-probability variance, critical-scale, and exit-time bounds for an arbitrary pure initial
-state `ψ₀` under `IsUniformEigenvalues P lam` (,
-`PRL_supplement.tex:451-463`): with probability at least
-`1 - 5 * exp (-effectiveDimension ψ₀.1 / 400)`, simultaneously `⟨ΔH²⟩ ≤ ⟨H²⟩ < 1 / 2`,
-`1 / 9 < criticalScale ψ₀.1 H`, `√2 * ε < exitTime ... ε` whenever `0 < ε` and
-`HasFiniteExitTime`, finiteness and `√2 * ε < exitTime ... ε` for `0 < ε ≤ 1 / 9`, and
-`exitTime ... ε < 2 * √5 * ε` for `0 < ε < 1 / 10`. -/
 theorem prop_eff_support_hk {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
     (h : IsUniformEigenvalues P lam) (ψ₀ : PureState d) :
@@ -974,9 +827,6 @@ theorem prop_eff_support_hk {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     fun _ hε0 hε1 ↦ goodMomentEvent.exitTime_gt_of_le_one_div_nine hω hε0 hε1,
     fun _ hε0 hε1 ↦ goodMomentEvent.exitTime_lt_two_mul_sqrt_five hω hε0 hε1⟩
 
-/-- High-probability variance, critical-scale, and exit-time bounds for the uniform superposition
-state `uniformSuperpositionPureState hd` (,
-`PRL_supplement.tex:186-203`): specialization of `prop_eff_support_hk` (`d_eff = d`). -/
 theorem prop_texit_bound {d : ℕ} (hd : 1 ≤ d) {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ} (h : IsUniformEigenvalues P lam) :
     1 - 5 * Real.exp (-(d : ℝ) / 400) ≤
@@ -1007,12 +857,8 @@ theorem prop_texit_bound {d : ℕ} (hd : 1 ≤ d) {Ω : Type*} [MeasurableSpace 
 
 end MomentConcentrationAndExitTime
 
-/-! ### 5. Propositions S4 & S7 and Counterexample -/
-
 section ShortTimeSeparation
 
-/-- Deterministic separation on `goodMomentEvent`: for `0 < ε < 1 / 9`, `√2 / 9 < exitTime (1 / 9)`
-and `ε < d_tr(ψ₀, ψ_t)` on `(exitTime ... ε, max (exitTime ... ε) (√2 / 9)]`. -/
 theorem goodMomentEvent.separation_up_to_T {d : ℕ} {Ω : Type*} {lam : Ω → Fin d → ℝ}
     {ψ₀ : PureState d} {ω : Ω} (hω : ω ∈ goodMomentEvent lam ψ₀)
     {ε : ℝ} (hε0 : 0 < ε) (hε_hi : ε < 1 / 9) :
@@ -1037,8 +883,6 @@ theorem goodMomentEvent.separation_up_to_T {d : ℕ} {Ω : Type*} {lam : Ω → 
         by simpa only [evolvePureState_diagonalHamiltonian] using
           ht.2.trans (max_le hmono_exit.le hT.le)⟩
 
-/-- Deterministic exit-before-`T` and separation on `(exitTime ... ε, √2 / 9]` on `goodMomentEvent`
-whenever `0 < ε ≤ 1 / (9 * √10)`. -/
 theorem goodMomentEvent.exitTime_lt_and_separation {d : ℕ} {Ω : Type*} {lam : Ω → Fin d → ℝ}
     {ψ₀ : PureState d} {ω : Ω} (hω : ω ∈ goodMomentEvent lam ψ₀)
     {ε : ℝ} (hε0 : 0 < ε) (hε_hi : ε ≤ 1 / (9 * Real.sqrt 10)) :
@@ -1062,9 +906,6 @@ theorem goodMomentEvent.exitTime_lt_and_separation {d : ℕ} {Ω : Type*} {lam :
   have hsep := (goodMomentEvent.separation_up_to_T hω hε0 (by linarith)).2
   exact ⟨hexit_lt_T, fun t ht ↦ hsep t ⟨ht.1, ht.2.trans (le_max_right _ _)⟩⟩
 
-/-- Short-time trace-distance separation past `t_exit(ε)` up to `max (t_exit(ε)) (√2 / 9)` for
-any pure initial state `ψ₀` (, `PRL_supplement.tex:465-471`), valid for
-all `0 < ε < 1 / 9` with probability `≥ 1 - 5 * exp (-effectiveDimension ψ₀.1 / 400)`. -/
 theorem prop_200_eta_separation {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ} (h : IsUniformEigenvalues P lam)
     (ψ₀ : PureState d) {ε : ℝ} (hε0 : 0 < ε) (hε_hi : ε < 1 / 9) :
@@ -1078,9 +919,6 @@ theorem prop_200_eta_separation {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
   exact (prob_goodMomentEvent_ge h ψ₀).trans
     (MeasureTheory.measureReal_mono fun _ hω ↦ goodMomentEvent.separation_up_to_T hω hε0 hε_hi)
 
-/-- Short-time trace-distance separation past `t_exit(ε)` up to `max (t_exit(ε)) (√2 / 9)` for
-the uniform superposition state (, `PRL_supplement.tex:229-235`), valid for all
-`0 < ε < 1 / 9` with probability `≥ 1 - 5 * exp (-d / 400)`. -/
 theorem prop_200_separation {d : ℕ} (hd : 1 ≤ d) {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
     (h : IsUniformEigenvalues P lam) {ε : ℝ} (hε0 : 0 < ε) (hε_hi : ε < 1 / 9) :
@@ -1099,10 +937,6 @@ theorem prop_200_separation {d : ℕ} (hd : 1 ≤ d) {Ω : Type*} [MeasurableSpa
   simpa [effectiveDimension_uniformSuperpositionVec hd] using
     prop_200_eta_separation h (uniformSuperpositionPureState hd) hε0 hε_hi
 
-/-- Short-time exit and separation up to `T = √2 / 9` for any pure initial state `ψ₀`
-(, `PRL_supplement.tex:465-471`): for `0 < ε ≤ 1 / (9 * √10)`,
-`t_exit(ε) < √2 / 9` and `d_tr > ε` on `(t_exit(ε), √2 / 9]` with probability
-`≥ 1 - 5 * exp (-effectiveDimension ψ₀.1 / 400)`. -/
 theorem prop_200_eta {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ} (h : IsUniformEigenvalues P lam)
     (ψ₀ : PureState d) {ε : ℝ} (hε0 : 0 < ε) (hε_hi : ε ≤ 1 / (9 * Real.sqrt 10)) :
@@ -1117,9 +951,6 @@ theorem prop_200_eta {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (MeasureTheory.measureReal_mono fun _ hω ↦
       goodMomentEvent.exitTime_lt_and_separation hω hε0 hε_hi)
 
-/-- Short-time exit and separation up to `T = √2 / 9` for the uniform superposition state
-(, `PRL_supplement.tex:229-235`): specialization of `prop_200_eta` to
-`uniformSuperpositionPureState hd` for `0 < ε ≤ 1 / (9 * √10)`. -/
 theorem prop_200 {d : ℕ} (hd : 1 ≤ d) {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
     (h : IsUniformEigenvalues P lam) {ε : ℝ} (hε0 : 0 < ε) (hε_hi : ε ≤ 1 / (9 * Real.sqrt 10)) :
@@ -1135,10 +966,6 @@ theorem prop_200 {d : ℕ} (hd : 1 ≤ d) {Ω : Type*} [MeasurableSpace Ω]
   simpa [effectiveDimension_uniformSuperpositionVec hd] using
     prop_200_eta h (uniformSuperpositionPureState hd) hε0 hε_hi
 
-/-- Counterexample to the un-narrowed `t_exit(ε) < T` assertion of
-(`PRL_supplement.tex:229-231`): at `d = 800`, `ψ₀ = uniformSuperpositionPureState`, and
-`ε = 1 / 10 < 1 / 9`, the probability under `uniformCubeMeasure 800` that
-`exitTime ... (1 / 10) < √2 / 9` is strictly smaller than `1 - 5 * exp (-800 / 400)`. -/
 theorem counterexample_prop200_exitTime_lt :
     let ψ₀ := uniformSuperpositionPureState (by norm_num : 1 ≤ 800)
     (uniformCubeMeasure 800).real

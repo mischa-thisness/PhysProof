@@ -25,60 +25,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
-/-!
-# Irreducible Decomposition Proof of No Four-Valent Invariant Perfect Qubit Tensors
-
-This module formalizes Theorem 3.5 (`Chapters/Limitations_on_spin.tex`, )
-and its irreducible spin-`0` / spin-`1` phase-walk proof in Appendix A
-(`Chapters/no_4_v_irred.tex`, Proof I) of Mansuroglu and Sahlmann (`arXiv:2210.02483v1`) under
-standard Lean axioms.
-
-## Main declarations
-
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.fourValSym`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.fourValAntisym`:
-  canonical symmetric (`ε^{a(c} ε^{d)b}`, spin-`1`) and antisymmetric (`ε^{a[c} ε^{d]b}`,
-  spin-`0`) `SU(2)`-invariant 4-qubit tensors across `(0, 1) → (2, 3)`.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.exists_eq_smul_fourValSym_add_fourValAntisym`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.exists_phases_of_fourVal_isometry`:
-  spin-`1` / spin-`0` phase decomposition (`Chapters/Limitations_on_spin.tex`, eq. (3.5);
-  `Chapters/no_4_v_irred.tex`, eq. (A.2)).
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.repartition_swap13_exp_eq`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.repartition_swap13_cos_sin_eq`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.repartition_swap12_exp_eq`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.repartition_swap12_cos_sin_eq`:
-  repartition inner-product and complex-plane walk equations (`Chapters/no_4_v_irred.tex`,
-  eqs. (A.3)–(A.9) and (A.12)–(A.18)).
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.cos_walk_sum_of_squares`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.two_mul_arccos_seven_ninths_lt_pi_sub`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.exists_periodic_Icc_of_cos_eq_one`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.exists_periodic_Icc_of_cos_eq_neg_one`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.not_exists_periodic_Icc_arccos_seven_ninths`:
-  sum-of-squares phase forcing and disjointness of the `2π`-periodic `arccos(7/9)` phase
-  intervals (`Chapters/no_4_v_irred.tex`, eqs. (A.10)–(A.11) and (A.19)–(A.21)).
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.eq_zero_of_isInvariantPerfectTensor_four_stdSpinHalf`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.eq_zero_of_isInvariantPerfectTensor_four_qubits_uniform`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.eq_zero_of_isInvariantPerfectTensor_four_qubits_irred`:
-  Theorem 3.5 for `stdSpinHalf` and for arbitrary continuous unitary
-  representations isomorphic to `symPower (d i)` with at least one qubit leg.
-
-## Source correspondence
-
-* `Chapters/Limitations_on_spin.tex`:
-  - Theorem 3.5 (, eq. ):
-    `exists_phases_of_fourVal_isometry`,
-    `eq_zero_of_isInvariantPerfectTensor_four_stdSpinHalf`,
-    `eq_zero_of_isInvariantPerfectTensor_four_qubits_irred`.
-* `Chapters/no_4_v_irred.tex`:
-  - Eqs. (A.2)–(A.9): `inner_fourValSym_permute_swap13_fourValSym`,
-    `repartition_swap13_exp_eq`, `repartition_swap13_cos_sin_eq`.
-  - Eqs. (A.10)–(A.11), (A.12)–(A.21): `repartition_swap12_exp_eq`,
-    `repartition_swap12_cos_sin_eq`, `two_mul_arccos_seven_ninths_lt_pi_sub`,
-    `not_exists_periodic_Icc_arccos_seven_ninths`.
-
-## Formalization Notes
-
-None.
--/
+/-! Irreducible Decomposition Proof of No Four-Valent Invariant Perfect Qubit Tensors — This module formalizes Theorem 3.5 (`Chapters/Limitations_on_spin.tex`, ). -/
 
 public section
 noncomputable section
@@ -87,8 +34,6 @@ open Finset Matrix TauCeti TauCeti.SU2
 open scoped InnerProductSpace
 
 namespace PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor
-
-/-! ### 1. Symmetric and Antisymmetric Four-Valent Binor Tensors -/
 
 section FourValBinorTensors
 
@@ -113,40 +58,32 @@ private lemma vec4_one {α : Type*} (a b c d : α) : (![a, b, c, d] : Fin 4 → 
 private lemma vec4_two {α : Type*} (a b c d : α) : (![a, b, c, d] : Fin 4 → α) 2 = c := rfl
 private lemma vec4_three {α : Type*} (a b c d : α) : (![a, b, c, d] : Fin 4 → α) 3 = d := rfl
 
-/-- Canonical symmetric (spin-`1`) `SU(2)`-invariant 4-qubit tensor `ε^{a(c} ε^{d)b}` across the
-bipartition `(0, 1) → (2, 3)`. -/
 def fourValSym : EuclideanSpace ℂ (Fin 4 → Fin 2) :=
   WithLp.toLp 2 fun τ ↦
     (2 : ℂ)⁻¹ * (leviCivita (τ 0) (τ 2) * leviCivita (τ 3) (τ 1) +
       leviCivita (τ 0) (τ 3) * leviCivita (τ 2) (τ 1))
 
-/-- Definitional expansion of `fourValSym`. -/
 theorem fourValSym_def :
     fourValSym = WithLp.toLp 2 fun τ ↦
       (2 : ℂ)⁻¹ * (leviCivita (τ 0) (τ 2) * leviCivita (τ 3) (τ 1) +
         leviCivita (τ 0) (τ 3) * leviCivita (τ 2) (τ 1)) := by rfl
 
-/-- Entrywise evaluation of `fourValSym` at a 4-qubit index tuple `τ`. -/
 @[simp, grind =]
 theorem fourValSym_apply (τ : Fin 4 → Fin 2) :
     fourValSym.ofLp τ =
       (2 : ℂ)⁻¹ * (leviCivita (τ 0) (τ 2) * leviCivita (τ 3) (τ 1) +
         leviCivita (τ 0) (τ 3) * leviCivita (τ 2) (τ 1)) := by rfl
 
-/-- Canonical antisymmetric (spin-`0`) `SU(2)`-invariant 4-qubit tensor `ε^{a[c} ε^{d]b}` across
-the bipartition `(0, 1) → (2, 3)`. -/
 def fourValAntisym : EuclideanSpace ℂ (Fin 4 → Fin 2) :=
   WithLp.toLp 2 fun τ ↦
     (2 : ℂ)⁻¹ * (leviCivita (τ 0) (τ 2) * leviCivita (τ 3) (τ 1) -
       leviCivita (τ 0) (τ 3) * leviCivita (τ 2) (τ 1))
 
-/-- Definitional expansion of `fourValAntisym`. -/
 theorem fourValAntisym_def :
     fourValAntisym = WithLp.toLp 2 fun τ ↦
       (2 : ℂ)⁻¹ * (leviCivita (τ 0) (τ 2) * leviCivita (τ 3) (τ 1) -
         leviCivita (τ 0) (τ 3) * leviCivita (τ 2) (τ 1)) := by rfl
 
-/-- Entrywise evaluation of `fourValAntisym` at a 4-qubit index tuple `τ`. -/
 @[simp, grind =]
 theorem fourValAntisym_apply (τ : Fin 4 → Fin 2) :
     fourValAntisym.ofLp τ =
@@ -198,7 +135,6 @@ private lemma isInvariantTensor_binorBase :
   rw [hfact, su2_mul_leviCivita_mul_transpose g (σ 0) (σ 2),
     su2_mul_leviCivita_mul_transpose g (σ 3) (σ 1)]
 
-/-- `fourValSym` is `SU(2)`-invariant under `stdSpinHalf` on every leg. -/
 theorem isInvariantTensor_fourValSym :
     IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) fourValSym := by
   have heq : fourValSym =
@@ -214,7 +150,6 @@ theorem isInvariantTensor_fourValSym :
   exact isInvariantTensor_smul _ (isInvariantTensor_add isInvariantTensor_binorBase
     (isInvariantTensor_permuteTensor stdSpinHalf (Equiv.swap 2 3) isInvariantTensor_binorBase))
 
-/-- `fourValAntisym` is `SU(2)`-invariant under `stdSpinHalf` on every leg. -/
 theorem isInvariantTensor_fourValAntisym :
     IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) fourValAntisym := by
   have heq : fourValAntisym =
@@ -231,34 +166,27 @@ theorem isInvariantTensor_fourValAntisym :
     (isInvariantTensor_smul _ (isInvariantTensor_permuteTensor stdSpinHalf (Equiv.swap 2 3)
       isInvariantTensor_binorBase)))
 
-/-- Squared norm of the spin-`1` tensor `fourValSym`: `⟪fourValSym, fourValSym⟫_ℂ = 3`. -/
 theorem inner_fourValSym_self : ⟪fourValSym, fourValSym⟫_ℂ = 3 := by
   rw [PiLp.inner_apply, sum_fin4_fin2]
   simp [Fin.sum_univ_two, fourValSym_apply, vec4_two, vec4_three]
   norm_num
 
-/-- Squared norm of the spin-`0` tensor `fourValAntisym`: `⟪fourValAntisym, fourValAntisym⟫_ℂ = 1`.
--/
 theorem inner_fourValAntisym_self : ⟪fourValAntisym, fourValAntisym⟫_ℂ = 1 := by
   rw [PiLp.inner_apply, sum_fin4_fin2]
   simp [Fin.sum_univ_two, fourValAntisym_apply, vec4_two, vec4_three]
   norm_num
 
-/-- Orthogonality of `fourValSym` and `fourValAntisym`. -/
 @[simp]
 theorem inner_fourValSym_fourValAntisym : ⟪fourValSym, fourValAntisym⟫_ℂ = 0 := by
   rw [PiLp.inner_apply, sum_fin4_fin2]
   simp [Fin.sum_univ_two, fourValSym_apply, fourValAntisym_apply,
     vec4_two, vec4_three, map_ofNat]
 
-/-- Symmetry of orthogonality between `fourValAntisym` and `fourValSym`. -/
 @[simp]
 theorem inner_fourValAntisym_fourValSym : ⟪fourValAntisym, fourValSym⟫_ℂ = 0 :=
   inner_eq_zero_symm.mp inner_fourValSym_fourValAntisym
 
 end FourValBinorTensors
-
-/-! ### 2. Spin-1 / Spin-0 Phase Decomposition Across `(0, 1) → (2, 3)` -/
 
 section PhaseDecomposition
 
@@ -407,8 +335,6 @@ private lemma fourMat_eq_of_commute_gKron {J : Matrix (Fin 2 × Fin 2) (Fin 2 ×
       hz01_00, hz01_11, hz10_00, hz10_11, he_11, he_1010, he_1001, he_00] <;>
     ring
 
-/-- Every `SU(2)`-invariant 4-qubit tensor decomposes as a linear combination of the symmetric
-(spin-`1`) and antisymmetric (spin-`0`) binor tensors `fourValSym` and `fourValAntisym`. -/
 theorem exists_eq_smul_fourValSym_add_fourValAntisym
     {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hI : IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) I) :
@@ -480,9 +406,6 @@ private lemma bipartitionEquiv01_symm_complEquiv01
       ![a ⟨0, by decide⟩, a ⟨1, by decide⟩, cd.1, cd.2] := by
   ext k; fin_cases k <;> simp [complEquiv01]
 
-/-- Spin-`1` / spin-`0` phase decomposition: any `SU(2)`-invariant 4-qubit tensor `I` satisfying
-`(bipartitionOp {0, 1} I)† (bipartitionOp {0, 1} I) = l • id` admits real phases `φ_s, φ_a : ℝ`
-such that `I = √l • (e^{i φ_s} • fourValSym + e^{i φ_a} • fourValAntisym)`. -/
 theorem exists_phases_of_fourVal_isometry
     {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hI : IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) I)
@@ -552,9 +475,6 @@ theorem exists_phases_of_fourVal_isometry
     rw [ha_norm]; exact Complex.norm_mul_exp_arg_mul_I μ_a
   rw [h1, h2]
 
-/-- Non-vacuity of `exists_phases_of_fourVal_isometry`: `fourValSym + fourValAntisym` is a
-nonzero `SU(2)`-invariant 4-qubit tensor that is an exact isometry (`l = 1`) across the single
-balanced bipartition `{0, 1}`. -/
 theorem bipartitionOp_fourValSym_add_fourValAntisym_isometry :
     IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) (fourValSym + fourValAntisym) ∧
       fourValSym + fourValAntisym ≠ 0 ∧
@@ -593,8 +513,6 @@ theorem bipartitionOp_fourValSym_add_fourValAntisym_isometry :
 
 end PhaseDecomposition
 
-/-! ### 3. Repartition Inner-Product Walk Equations -/
-
 section RepartitionWalk
 
 private lemma swap13_zero : (Equiv.swap (1 : Fin 4) 3) 0 = 0 := by decide
@@ -602,7 +520,6 @@ private lemma swap13_two : (Equiv.swap (1 : Fin 4) 3) 2 = 2 := by decide
 private lemma swap12_zero : (Equiv.swap (1 : Fin 4) 2) 0 = 0 := by decide
 private lemma swap12_three : (Equiv.swap (1 : Fin 4) 2) 3 = 3 := by decide
 
-/-- Inner product `⟪fourValSym, permuteTensor (Equiv.swap 1 3) fourValSym⟫_ℂ = -3/2`. -/
 theorem inner_fourValSym_permute_swap13_fourValSym :
     ⟪fourValSym, permuteTensor (d := 1) (Equiv.swap 1 3) fourValSym⟫_ℂ = -(3 / 2 : ℂ) := by
   rw [PiLp.inner_apply, sum_fin4_fin2]
@@ -610,7 +527,6 @@ theorem inner_fourValSym_permute_swap13_fourValSym :
     vec4_two, vec4_three, map_ofNat]
   norm_num
 
-/-- Inner product `⟪fourValSym, permuteTensor (Equiv.swap 1 3) fourValAntisym⟫_ℂ = -3/2`. -/
 theorem inner_fourValSym_permute_swap13_fourValAntisym :
     ⟪fourValSym, permuteTensor (d := 1) (Equiv.swap 1 3) fourValAntisym⟫_ℂ = -(3 / 2 : ℂ) := by
   rw [PiLp.inner_apply, sum_fin4_fin2]
@@ -618,7 +534,6 @@ theorem inner_fourValSym_permute_swap13_fourValAntisym :
     fourValAntisym_apply, vec4_two, vec4_three, map_ofNat]
   norm_num
 
-/-- Inner product `⟪fourValAntisym, permuteTensor (Equiv.swap 1 3) fourValSym⟫_ℂ = -3/2`. -/
 theorem inner_fourValAntisym_permute_swap13_fourValSym :
     ⟪fourValAntisym, permuteTensor (d := 1) (Equiv.swap 1 3) fourValSym⟫_ℂ = -(3 / 2 : ℂ) := by
   rw [PiLp.inner_apply, sum_fin4_fin2]
@@ -626,7 +541,6 @@ theorem inner_fourValAntisym_permute_swap13_fourValSym :
     fourValAntisym_apply, vec4_two, vec4_three, map_ofNat]
   norm_num
 
-/-- Inner product `⟪fourValAntisym, permuteTensor (Equiv.swap 1 3) fourValAntisym⟫_ℂ = 1/2`. -/
 theorem inner_fourValAntisym_permute_swap13_fourValAntisym :
     ⟪fourValAntisym, permuteTensor (d := 1) (Equiv.swap 1 3) fourValAntisym⟫_ℂ = (1 / 2 : ℂ) := by
   rw [PiLp.inner_apply, sum_fin4_fin2]
@@ -634,7 +548,6 @@ theorem inner_fourValAntisym_permute_swap13_fourValAntisym :
     vec4_two, vec4_three, map_ofNat]
   norm_num
 
-/-- Inner product `⟪fourValSym, permuteTensor (Equiv.swap 1 2) fourValSym⟫_ℂ = -3/2`. -/
 theorem inner_fourValSym_permute_swap12_fourValSym :
     ⟪fourValSym, permuteTensor (d := 1) (Equiv.swap 1 2) fourValSym⟫_ℂ = -(3 / 2 : ℂ) := by
   rw [PiLp.inner_apply, sum_fin4_fin2]
@@ -642,7 +555,6 @@ theorem inner_fourValSym_permute_swap12_fourValSym :
     vec4_two, vec4_three, map_ofNat]
   norm_num
 
-/-- Inner product `⟪fourValSym, permuteTensor (Equiv.swap 1 2) fourValAntisym⟫_ℂ = 3/2`. -/
 theorem inner_fourValSym_permute_swap12_fourValAntisym :
     ⟪fourValSym, permuteTensor (d := 1) (Equiv.swap 1 2) fourValAntisym⟫_ℂ = (3 / 2 : ℂ) := by
   rw [PiLp.inner_apply, sum_fin4_fin2]
@@ -650,7 +562,6 @@ theorem inner_fourValSym_permute_swap12_fourValAntisym :
     fourValAntisym_apply, vec4_two, vec4_three, map_ofNat]
   norm_num
 
-/-- Inner product `⟪fourValAntisym, permuteTensor (Equiv.swap 1 2) fourValSym⟫_ℂ = 3/2`. -/
 theorem inner_fourValAntisym_permute_swap12_fourValSym :
     ⟪fourValAntisym, permuteTensor (d := 1) (Equiv.swap 1 2) fourValSym⟫_ℂ = (3 / 2 : ℂ) := by
   rw [PiLp.inner_apply, sum_fin4_fin2]
@@ -658,7 +569,6 @@ theorem inner_fourValAntisym_permute_swap12_fourValSym :
     fourValAntisym_apply, vec4_two, vec4_three, map_ofNat]
   norm_num
 
-/-- Inner product `⟪fourValAntisym, permuteTensor (Equiv.swap 1 2) fourValAntisym⟫_ℂ = 1/2`. -/
 theorem inner_fourValAntisym_permute_swap12_fourValAntisym :
     ⟪fourValAntisym, permuteTensor (d := 1) (Equiv.swap 1 2) fourValAntisym⟫_ℂ = (1 / 2 : ℂ) := by
   rw [PiLp.inner_apply, sum_fin4_fin2]
@@ -740,8 +650,6 @@ private lemma repartition_invol_inner_eq {σ : Equiv.Perm (Fin 4)}
   apply mul_left_cancel₀ hl0
   linear_combination hLHS.symm.trans hRHS
 
-/-- Complex exponential inner-product identity under the swap `Equiv.swap 1 3` on a normalized
-spin-`1` / spin-`0` phase decomposition. -/
 theorem repartition_swap13_exp_eq {l φ_s φ_a ψ_s ψ_a : ℝ} (hl : 0 < l)
     {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hφ : I = (Real.sqrt l : ℂ) •
@@ -761,8 +669,6 @@ theorem repartition_swap13_exp_eq {l φ_s φ_a ψ_s ψ_a : ℝ} (hl : 0 < l)
     inner_fourValAntisym_permute_swap13_fourValAntisym] at h
   linear_combination h
 
-/-- Real and imaginary walk equations for the swap `Equiv.swap 1 3`, expressed in
-`θ_s = ψ_s - φ_s`, `θ_a = ψ_a - φ_a`, and `Δφ = φ_a - φ_s`. -/
 theorem repartition_swap13_cos_sin_eq {l φ_s φ_a ψ_s ψ_a : ℝ} (hl : 0 < l)
     {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hφ : I = (Real.sqrt l : ℂ) •
@@ -792,8 +698,6 @@ theorem repartition_swap13_cos_sin_eq {l φ_s φ_a ψ_s ψ_a : ℝ} (hl : 0 < l)
   rw [ha1, ha2] at hre him
   exact ⟨by linarith, by linarith⟩
 
-/-- Complex exponential inner-product identity under the swap `Equiv.swap 1 2` on a normalized
-spin-`1` / spin-`0` phase decomposition. -/
 theorem repartition_swap12_exp_eq {l φ_s φ_a ψ_s ψ_a : ℝ} (hl : 0 < l)
     {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hφ : I = (Real.sqrt l : ℂ) •
@@ -813,8 +717,6 @@ theorem repartition_swap12_exp_eq {l φ_s φ_a ψ_s ψ_a : ℝ} (hl : 0 < l)
     inner_fourValAntisym_permute_swap12_fourValAntisym] at h
   linear_combination h
 
-/-- Real and imaginary walk equations for the swap `Equiv.swap 1 2`, expressed in
-`θ̃_s = ψ_s - φ_s`, `θ̃_a = ψ_a - φ_a`, and `Δφ = φ_a - φ_s`. -/
 theorem repartition_swap12_cos_sin_eq {l φ_s φ_a ψ_s ψ_a : ℝ} (hl : 0 < l)
     {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hφ : I = (Real.sqrt l : ℂ) •
@@ -846,11 +748,8 @@ theorem repartition_swap12_cos_sin_eq {l φ_s φ_a ψ_s ψ_a : ℝ} (hl : 0 < l)
 
 end RepartitionWalk
 
-/-! ### 4. Sum-of-Squares Phase Forcing and `arccos(7/9)` Interval Disjointness -/
-
 section PhaseContradiction
 
-/-- Exact sum-of-squares algebraic identity on the unit circle underlying the cosine walk. -/
 theorem cos_walk_sum_of_squares {c₁ s₁ c₂ s₂ c s : ℝ}
     (h₁ : c₁ ^ 2 + s₁ ^ 2 = 1) (h₂ : c₂ ^ 2 + s₂ ^ 2 = 1) (h : c ^ 2 + s ^ 2 = 1) :
     8 + 3 * c₁ + 3 * (c₁ * c + s₁ * s) + 3 * (c₂ * c - s₂ * s) - c₂ =
@@ -858,9 +757,6 @@ theorem cos_walk_sum_of_squares {c₁ s₁ c₂ s₂ c s : ℝ}
         (1 / 4) * ((3 * c - 1 + 2 * c₂) ^ 2 + (2 * s₂ - 3 * s) ^ 2) := by
   linear_combination -3 * h₁ - h₂ - 3 * h
 
-/-- Solution forcing for the first cosine-walk equation:
-`-(3/2) cos θ_s - (3/2) cos(θ_a + Δφ) - (3/2) cos(θ_s - Δφ) + (1/2) cos θ_a = 4` forces
-`Real.cos Δφ = 1` and `Real.cos θ_s = -1`. -/
 theorem cos_eq_one_of_swap13_cos_walk {θ_s θ_a Δφ : ℝ}
     (hw : -(3 / 2 : ℝ) * Real.cos θ_s - (3 / 2 : ℝ) * Real.cos (θ_a + Δφ) -
       (3 / 2 : ℝ) * Real.cos (θ_s - Δφ) + (1 / 2 : ℝ) * Real.cos θ_a = 4) :
@@ -889,9 +785,6 @@ theorem cos_eq_one_of_swap13_cos_walk {θ_s θ_a Δφ : ℝ}
       Real.cos_sq_add_sin_sq Δφ + 4 * Real.cos_sq_add_sin_sq θ_s
   exact ⟨by linarith, by linarith⟩
 
-/-- Solution forcing for the second cosine-walk equation:
-`-(3/2) cos θ_s + (3/2) cos(θ_a + Δφ) + (3/2) cos(θ_s - Δφ) + (1/2) cos θ_a = 4` forces
-`Real.cos Δφ = -1` and `Real.cos θ_s = -1`. -/
 theorem cos_eq_neg_one_of_swap12_cos_walk {θ_s θ_a Δφ : ℝ}
     (hw : -(3 / 2 : ℝ) * Real.cos θ_s + (3 / 2 : ℝ) * Real.cos (θ_a + Δφ) +
       (3 / 2 : ℝ) * Real.cos (θ_s - Δφ) + (1 / 2 : ℝ) * Real.cos θ_a = 4) :
@@ -908,7 +801,6 @@ theorem cos_eq_neg_one_of_swap12_cos_walk {θ_s θ_a Δφ : ℝ}
   rw [Real.cos_add_pi] at hc
   exact ⟨by linarith, hs⟩
 
-/-- Strict trigonometric inequality `2 * arccos(7/9) < π - 2 * arccos(7/9)`. -/
 theorem two_mul_arccos_seven_ninths_lt_pi_sub :
     2 * Real.arccos (7 / 9) < Real.pi - 2 * Real.arccos (7 / 9) := by
   have hsq : (Real.sqrt 2 / 2) ^ 2 < (7 / 9 : ℝ) ^ 2 := by
@@ -926,8 +818,6 @@ theorem two_mul_arccos_seven_ninths_lt_pi_sub :
   have hlt_pi4 : Real.arccos (7 / 9) < Real.pi / 4 := lt_of_le_of_ne hle hne
   linarith
 
-/-- Any phase difference `Δφ` satisfying `Real.cos Δφ = 1` lies in the `2π`-periodic interval
-union `[-2x, 2x] + 2π ℤ` with `x = arccos(7/9)`. -/
 theorem exists_periodic_Icc_of_cos_eq_one {Δφ : ℝ} (h : Real.cos Δφ = 1) :
     ∃ k : ℤ, Δφ - 2 * Real.pi * k ∈
       Set.Icc (-2 * Real.arccos (7 / 9)) (2 * Real.arccos (7 / 9)) := by
@@ -938,8 +828,6 @@ theorem exists_periodic_Icc_of_cos_eq_one {Δφ : ℝ} (h : Real.cos Δφ = 1) :
   rw [h0]
   exact ⟨by linarith, by linarith⟩
 
-/-- Any phase difference `Δφ` satisfying `Real.cos Δφ = -1` lies in the `2π`-periodic interval
-union `[π - 2x, π + 2x] + 2π ℤ` with `x = arccos(7/9)`. -/
 theorem exists_periodic_Icc_of_cos_eq_neg_one {Δφ : ℝ} (h : Real.cos Δφ = -1) :
     ∃ k : ℤ, Δφ - 2 * Real.pi * k ∈
       Set.Icc (Real.pi - 2 * Real.arccos (7 / 9)) (Real.pi + 2 * Real.arccos (7 / 9)) := by
@@ -951,7 +839,6 @@ theorem exists_periodic_Icc_of_cos_eq_neg_one {Δφ : ℝ} (h : Real.cos Δφ = 
   rw [hpi]
   exact ⟨by linarith, by linarith⟩
 
-/-- Disjointness of the two `2π`-periodic `arccos(7/9)` phase intervals. -/
 theorem not_exists_periodic_Icc_arccos_seven_ninths (Δφ : ℝ)
     (h₁ : ∃ k : ℤ, Δφ - 2 * Real.pi * k ∈
       Set.Icc (-2 * Real.arccos (7 / 9)) (2 * Real.arccos (7 / 9)))
@@ -978,8 +865,6 @@ theorem not_exists_periodic_Icc_arccos_seven_ninths (Δφ : ℝ)
 
 end PhaseContradiction
 
-/-! ### 5. Nonexistence of Four-Valent Invariant Perfect Qubit Tensors -/
-
 section FourValentVanishing
 
 private lemma scale_eq_of_permuteTensor {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
@@ -999,7 +884,6 @@ private lemma scale_eq_of_permuteTensor {I : EuclideanSpace ℂ (Fin 4 → Fin 2
   norm_num at hn1 hn2
   linarith
 
-/-- Every 4-valent `SU(2)`-invariant perfect qubit tensor on `stdSpinHalf` vanishes. -/
 theorem eq_zero_of_isInvariantPerfectTensor_four_stdSpinHalf
     {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hI : IsInvariantPerfectTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) I) :
@@ -1029,8 +913,6 @@ theorem eq_zero_of_isInvariantPerfectTensor_four_stdSpinHalf
     (exists_periodic_Icc_of_cos_eq_one hc1)
     (exists_periodic_Icc_of_cos_eq_neg_one hc2)
 
-/-- For any continuous unitary 2-dimensional site representations `π i ≃ symPower 1`, every
-4-valent `SU(2)`-invariant perfect tensor vanishes. -/
 theorem eq_zero_of_isInvariantPerfectTensor_four_qubits_uniform
     {π : ∀ _ : Fin 4, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin 2))}
     (hπu : ∀ i, ContRepresentation.IsUnitary (π i))
@@ -1057,9 +939,6 @@ theorem eq_zero_of_isInvariantPerfectTensor_four_qubits_uniform
   have h0 := eq_zero_of_isInvariantPerfectTensor_four_stdSpinHalf hstd
   exact (siteTransport_eq_zero_iff (d := fun _ ↦ 1) hV I).mp h0
 
-/-- For any continuous unitary irreducible `SU(2)` site representations `π i ≃ symPower (d i)` on
-4 legs encoding at least one qubit (`∃ i₀, d i₀ = 1`), every `SU(2)`-invariant perfect tensor
-vanishes. -/
 theorem eq_zero_of_isInvariantPerfectTensor_four_qubits_irred {d : Fin 4 → ℕ}
     {π : ∀ i : Fin 4, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     (hπc : ∀ i, Continuous (π i))

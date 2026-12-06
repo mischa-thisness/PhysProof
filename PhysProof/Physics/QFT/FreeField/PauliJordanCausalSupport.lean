@@ -1,21 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.PauliJordanFinitePropagation
 
-/-!
-# Testwise causal support of the actual Pauli–Jordan distribution
-
-The actual spatial time kernel annihilates every real Schwartz test vanishing
-on its closed causal ball. Time slicing then proves that the four-dimensional
-distribution annihilates every real Schwartz test whose nonzero points are
-spacelike. Applied to the actual correlation of separated tests, this gives the
-imaginary mass-shell inner-product identity needed for free-field locality.
-
-No compact-support restriction or density/tail premise is added to these
-endpoints. The finite-propagation theorem, reflection bridge and actual
-Lorentz-coordinate calculation supply the support argument. Because the
-Pauli–Jordan chain imports only the acyclic mass-shell base `ScalarMassShell`,
-`ScalarField` imports this module and discharges spacelike locality directly
-from `im_massShell_inner_eq_zero_of_spacelike` in the pure kernel.
--/
+/-! Testwise causal support of the actual Pauli–Jordan distribution — The actual spatial time kernel annihilates every real Schwartz test vanishing on its closed causal ball. -/
 
 noncomputable section
 
@@ -24,13 +9,11 @@ open scoped Topology ContDiff
 
 namespace PhysProof.PauliJordan
 
-/-- Reflection at the spatial origin is an actual involution on real Schwartz tests. -/
 theorem reflectedTranslation_zero_involutive (h : SpatialSchwartz) :
     reflectedTranslation 0 (reflectedTranslation 0 h) = h := by
   ext y
   simp only [reflectedTranslation_apply, zero_sub, neg_neg]
 
-/-- Actual spatial causal support, for arbitrary real Schwartz tests. -/
 theorem timeKernel_eq_zero_of_closedBall (m : ℝ) (hm : 0 < m)
     (t : ℝ) (h : SpatialSchwartz)
     (hzero : ∀ y ∈ Metric.closedBall (0 : Momentum) |t|, h y = 0) :
@@ -44,14 +27,12 @@ theorem timeKernel_eq_zero_of_closedBall (m : ℝ) (hm : 0 < m)
   rw [classicalSolution_eq_timeKernel, reflectedTranslation_zero_involutive] at hz
   exact hz
 
-/-- The actual Lorentz form has signature `(-,+,+,+)` in position coordinates. -/
 theorem lorentzSquare_coordinates (z : Position) :
     lorentzInner (WithLp.ofLp z) (WithLp.ofLp z) =
       -(z 0) ^ 2 + (z 1) ^ 2 + (z 2) ^ 2 + (z 3) ^ 2 := by
   simp [lorentzInner, minkowskiMetric, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
   ring
 
-/-- The actual split coordinates identify the closed causal ball exactly. -/
 theorem lorentzSquare_split (t : ℝ) (y : Momentum) :
     lorentzInner (WithLp.ofLp (massShellCoordinates.symm (t, y)))
       (WithLp.ofLp (massShellCoordinates.symm (t, y))) = ‖y‖ ^ 2 - t ^ 2 := by
@@ -61,8 +42,6 @@ theorem lorentzSquare_split (t : ℝ) (y : Momentum) :
   simp only [Real.norm_eq_abs, sq_abs, Fin.sum_univ_three]
   ring
 
-/-- A test whose nonzero points are spacelike vanishes on every spatial
-slice's closed causal ball, including its lightlike boundary. -/
 theorem spatialSlice_eq_zero_on_causalBall (f : SchwartzSpace4)
     (hspace : ∀ z : Position, f z ≠ 0 →
       lorentzInner (WithLp.ofLp z) (WithLp.ofLp z) > 0)
@@ -77,8 +56,6 @@ theorem spatialSlice_eq_zero_on_causalBall (f : SchwartzSpace4)
   rw [sq_abs] at hs
   linarith
 
-/-- Testwise causal support of the actual four-dimensional distribution on
-arbitrary real Schwartz tests. Pointwise spacelike support is sufficient. -/
 theorem distribution_eq_zero_of_spacelike (m : ℝ) (hm : 0 < m)
     (f : SchwartzSpace4)
     (hspace : ∀ z : Position, f z ≠ 0 →
@@ -91,8 +68,6 @@ theorem distribution_eq_zero_of_spacelike (m : ℝ) (hm : 0 < m)
   exact timeKernel_eq_zero_of_closedBall m hm t (spatialSlice f t)
     (spatialSlice_eq_zero_on_causalBall f hspace t)
 
-/-- The exact separated-test imaginary inner-product identity, now obtained
-from the constructed distribution and finite propagation. -/
 theorem im_massShell_inner_eq_zero_of_spacelike (m : ℝ) (hm : 0 < m)
     (f g : SchwartzSpace4)
     (hsep : ∀ x y : Position, f x ≠ 0 → g y ≠ 0 →
@@ -105,8 +80,6 @@ theorem im_massShell_inner_eq_zero_of_spacelike (m : ℝ) (hm : 0 < m)
   rw [distribution_correlation] at hz
   linarith
 
-/-- A nonzero compact spacetime bump, centered at `(0,4,0,0)`, satisfies the
-spacelike-support hypothesis and is annihilated by the actual distribution. -/
 theorem distribution_spacelike_compact_control (m : ℝ) (hm : 0 < m) :
     ∃ f : SchwartzSpace4, HasCompactSupport (f : Position → ℝ) ∧
       f (EuclideanSpace.single (1 : Fin 4) (4 : ℝ)) = 1 ∧
@@ -139,12 +112,6 @@ theorem distribution_spacelike_compact_control (m : ℝ) (hm : 0 < m) :
     nlinarith [sq_nonneg (z 2), sq_nonneg (z 3)]
   exact ⟨f, b.hasCompactSupport, hc, hs, distribution_eq_zero_of_spacelike m hm f hs⟩
 
-#check timeKernel_eq_zero_of_closedBall
-#check distribution_eq_zero_of_spacelike
-#check im_massShell_inner_eq_zero_of_spacelike
-
-/-- The support result coexists with an actual nonzero time kernel, whose
-normalization is fixed by its independently constructed initial velocity. -/
 example (m : ℝ) (hm : 0 < m) :
     ∃ h : SpatialSchwartz, ∃ t : ℝ, timeKernel m hm t h ≠ 0 :=
   timeKernel_nonzero m hm
@@ -163,10 +130,5 @@ assert_pure_kernel distribution_eq_zero_of_spacelike
 assert_pure_kernel im_massShell_inner_eq_zero_of_spacelike
 assert_pure_kernel distribution_spacelike_compact_control
 assert_pure_kernel timeKernel_nonzero
-
-#print axioms timeKernel_eq_zero_of_closedBall
-#print axioms distribution_eq_zero_of_spacelike
-#print axioms im_massShell_inner_eq_zero_of_spacelike
-#print axioms distribution_spacelike_compact_control
 
 end PhysProof.PauliJordan

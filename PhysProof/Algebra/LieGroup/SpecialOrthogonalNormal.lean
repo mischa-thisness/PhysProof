@@ -6,16 +6,7 @@ import PhysProof.Algebra.LieGroup.SpecialOrthogonalSubspace
 import PhysProof.Algebra.LieGroup.SpecialOrthogonalStabilizer
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Normal-subgroup reductions for special orthogonal groups
-
-A line-preserving real linear map is scalar. In odd dimension a scalar
-orientation-preserving isometry is the identity. Consequently every nonidentity
-such isometry has a nontrivial line-reflection commutator supported on a plane.
-These are the geometric reductions for the SO(3) normal-subgroup argument.
-This module does not import SOConnectivity, whose SO(3) theorem supplies the
-base case only when the eventual general-dimensional assembly is applied.
--/
+/-! Normal-subgroup reductions for special orthogonal groups — A line-preserving real linear map is scalar. -/
 
 noncomputable section
 
@@ -27,7 +18,6 @@ section Linear
 
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
-/-- An endomorphism preserving every real line is a scalar map. -/
 theorem exists_scalar_of_preserves_lines (f : E →ₗ[ℝ] E)
     (h : ∀ x, f x ∈ ℝ ∙ x) : ∃ a : ℝ, f = a • 1 := by
   apply LinearMap.exists_eq_smul_id_of_forall_notLinearIndependent
@@ -36,7 +26,6 @@ theorem exists_scalar_of_preserves_lines (f : E →ₗ[ℝ] E)
   have hc := hx.eq_zero_of_pair' (show a • x = (1 : ℝ) • f x by simpa using ha)
   exact one_ne_zero hc.2
 
-/-- A nonscalar endomorphism moves a nonzero vector out of its own line. -/
 theorem exists_moved_line (f : E →ₗ[ℝ] E) (h : ¬ ∃ a : ℝ, f = a • 1) :
     ∃ v, v ≠ 0 ∧ f v ∉ ℝ ∙ v := by
   have hex : ∃ v, f v ∉ ℝ ∙ v := by
@@ -49,8 +38,6 @@ theorem exists_moved_line (f : E →ₗ[ℝ] E) (h : ¬ ∃ a : ℝ, f = a • 1
   subst v
   exact hv (by simp)
 
-
-/-- Enlarge a finite-dimensional subspace to any available intermediate dimension. -/
 theorem exists_superspace_finrank [FiniteDimensional ℝ E]
     (K : Submodule ℝ E) (k : ℕ) (hK : finrank ℝ K ≤ k) (hk : k ≤ finrank ℝ E) :
     ∃ L : Submodule ℝ E, K ≤ L ∧ finrank ℝ L = k := by
@@ -79,7 +66,6 @@ section Isometry
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E]
 
-/-- A reflection determines its fixed subspace. -/
 theorem reflection_injective :
     Function.Injective (fun K : Submodule ℝ E => K.reflection) := by
   intro K L h
@@ -87,12 +73,10 @@ theorem reflection_injective :
   ext x
   rw [← Submodule.reflection_eq_self_iff, ← Submodule.reflection_eq_self_iff, h]
 
-/-- The commutator with the reflection fixing the line through `v`. -/
 def lineCommutator (f : E ≃ₗᵢ[ℝ] E) (v : E) : E ≃ₗᵢ[ℝ] E :=
   f * (ℝ ∙ v).reflection * f⁻¹ * (ℝ ∙ v).reflection
 
 omit [FiniteDimensional ℝ E] in
-/-- Conjugation transports the fixed line, expressing the commutator as two reflections. -/
 theorem lineCommutator_eq (f : E ≃ₗᵢ[ℝ] E) (v : E) :
     lineCommutator f v = (ℝ ∙ f v).reflection * (ℝ ∙ v).reflection := by
   have hm : (ℝ ∙ v).map f.toLinearMap = ℝ ∙ f v := by
@@ -103,7 +87,6 @@ theorem lineCommutator_eq (f : E ≃ₗᵢ[ℝ] E) (v : E) :
   simp only [hm] at h
   convert h.symm using 1 <;> rfl
 
-/-- Moving the line makes the line-reflection commutator nonidentity. -/
 theorem lineCommutator_ne_one (f : E ≃ₗᵢ[ℝ] E) (v : E)
     (hv : f v ∉ ℝ ∙ v) : lineCommutator f v ≠ 1 := by
   intro he
@@ -114,7 +97,6 @@ theorem lineCommutator_ne_one (f : E ≃ₗᵢ[ℝ] E) (v : E)
   exact hv (hs ▸ Submodule.mem_span_singleton_self (f v))
 
 omit [FiniteDimensional ℝ E] in
-/-- The commutator fixes the orthogonal complement of the two moved lines. -/
 theorem lineCommutator_apply_orthogonal (f : E ≃ₗᵢ[ℝ] E) (v x : E)
     (hx : x ∈ ((ℝ ∙ v) ⊔ (ℝ ∙ f v))ᗮ) : lineCommutator f v x = x := by
   have hv : x ∈ (ℝ ∙ v)ᗮ := Submodule.orthogonal_le le_sup_left hx
@@ -125,7 +107,6 @@ theorem lineCommutator_apply_orthogonal (f : E ≃ₗᵢ[ℝ] E) (v x : E)
     Submodule.reflection_mem_subspace_orthogonalComplement_eq_neg hfv, neg_neg]
 
 omit [FiniteDimensional ℝ E] in
-/-- The support subspace has dimension at most two, including degenerate inputs. -/
 theorem finrank_lineCommutator_support_le_two (f : E ≃ₗᵢ[ℝ] E) (v : E) :
     finrank ℝ ((ℝ ∙ v) ⊔ (ℝ ∙ f v) : Submodule ℝ E) ≤ 2 := by
   classical
@@ -138,7 +119,6 @@ theorem finrank_lineCommutator_support_le_two (f : E ≃ₗᵢ[ℝ] E) (v : E) :
   exact h.trans (Finset.card_insert_le _ _ |>.trans (by simp))
 
 omit [FiniteDimensional ℝ E] in
-/-- A scalar isometry has scalar ratio one or minus one. -/
 theorem scalar_isometry_ratio [Nontrivial E] (f : E ≃ₗᵢ[ℝ] E) (a : ℝ)
     (ha : f.toLinearMap = a • 1) : a = 1 ∨ a = -1 := by
   obtain ⟨x, hx⟩ := exists_ne (0 : E)
@@ -149,7 +129,6 @@ theorem scalar_isometry_ratio [Nontrivial E] (f : E ≃ₗᵢ[ℝ] E) (a : ℝ)
   exact (abs_eq (by norm_num : (0 : ℝ) ≤ 1)).mp habs
 
 omit [FiniteDimensional ℝ E] in
-/-- An orientation-preserving scalar isometry in odd dimension is the identity. -/
 theorem scalar_isometry_eq_one_of_odd [Nontrivial E] (f : E ≃ₗᵢ[ℝ] E)
     (hodd : Odd (finrank ℝ E)) (hdet : LinearMap.det f.toLinearMap = 1)
     (hscalar : ∃ a : ℝ, f.toLinearMap = a • 1) : f = 1 := by
@@ -162,14 +141,12 @@ theorem scalar_isometry_eq_one_of_odd [Nontrivial E] (f : E ≃ₗᵢ[ℝ] E)
     norm_num at hdet
 
 omit [FiniteDimensional ℝ E] in
-/-- Every nonidentity orientation-preserving isometry in odd dimension moves a line. -/
 theorem exists_moved_line_of_odd [Nontrivial E] (f : E ≃ₗᵢ[ℝ] E)
     (hodd : Odd (finrank ℝ E)) (hdet : LinearMap.det f.toLinearMap = 1)
     (hne : f ≠ 1) : ∃ v, v ≠ 0 ∧ f v ∉ ℝ ∙ v := by
   exact exists_moved_line f.toLinearMap fun hs =>
     hne (scalar_isometry_eq_one_of_odd f hodd hdet hs)
 
-/-- The line reflection has determinant one in odd dimension. -/
 theorem det_lineReflection_of_odd (v : E) (hv : v ≠ 0)
     (hodd : Odd (finrank ℝ E)) : LinearMap.det (ℝ ∙ v).reflection.toLinearMap = 1 := by
   rw [Submodule.det_reflection]
@@ -181,9 +158,6 @@ theorem det_lineReflection_of_odd (v : E) (hv : v ≠ 0)
     rwa [he] at hh
   exact heven.neg_one_pow
 
-
-/-- Every nonidentity special isometry in odd dimension produces a nonidentity
-special commutator supported on a subspace of dimension at most two. -/
 theorem exists_nontrivial_plane_commutator [Nontrivial E] (f : E ≃ₗᵢ[ℝ] E)
     (hodd : Odd (finrank ℝ E)) (hdet : LinearMap.det f.toLinearMap = 1)
     (hne : f ≠ 1) :
@@ -200,9 +174,6 @@ theorem exists_nontrivial_plane_commutator [Nontrivial E] (f : E ≃ₗᵢ[ℝ] 
   rw [map_mul, det_lineReflection_of_odd _ (by simpa using hv) hodd,
     det_lineReflection_of_odd _ hv hodd, one_mul]
 
-#check exists_nontrivial_plane_commutator
-
--- A concrete half turn in three dimensions inhabits the nonidentity input.
 example : ∃ f : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3),
     LinearMap.det f.toLinearMap = 1 ∧ f ≠ 1 := by
   let u : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 1
@@ -224,8 +195,6 @@ example : ∃ f : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (
   have hc := congrArg (fun x : EuclideanSpace ℝ (Fin 3) => x 1) h
   norm_num [w, PiLp.single_apply] at hc
 
--- Oddness is necessary: minus identity in dimension two has determinant one,
--- preserves every line, and is not identity.
 example : ∃ f : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2),
     LinearMap.det f.toLinearMap = 1 ∧ f ≠ 1 ∧
       ∀ x, f x ∈ ℝ ∙ x := by
@@ -261,8 +230,6 @@ section NormalSubgroup
 
 open SpecialOrthogonalReflections SpecialOrthogonalSubspace
 
-/-- A nontrivial normal subgroup in odd dimension contains a nonidentity
-rotation supported on some three-dimensional subspace. -/
 theorem exists_supported_member_of_odd {n : ℕ} (hn : 3 ≤ n) (hodd : Odd n)
     (N : Subgroup (SpecialOrthogonalGroup n)) [N.Normal] (hne : N ≠ ⊥) :
     ∃ (K : Submodule ℝ (Vec n)) (C : SpecialOrthogonalGroup n),
@@ -299,9 +266,6 @@ theorem exists_supported_member_of_odd {n : ℕ} (hn : 3 ≤ n) (hodd : Odd n)
     rw [hCf]
     exact hfix x (Submodule.orthogonal_le hK hx)
 
-/-- SO(3) simplicity turns one nonidentity supported element of a normal
-subgroup into an entire embedded SO(3). The premise is discharged by the
-independent three-dimensional theorem at the final assembly site. -/
 theorem exists_threePlane_range_le_of_odd
     (hSO3 : ∀ M : Subgroup (SpecialOrthogonalGroup 3), M.Normal → M ≠ ⊥ → M = ⊤)
     {n : ℕ} (hn : 3 ≤ n) (hodd : Odd n)
@@ -328,8 +292,6 @@ theorem exists_threePlane_range_le_of_odd
   rw [htop]
   trivial
 
-/-- All k-dimensional rotation subgroups generate SO(n) for k ≥ 2, because every pair
-of hyperplane reflections is supported on a subspace of dimension at most two. -/
 theorem eq_top_of_all_range_le {n k : ℕ} (hk : 2 ≤ k) (hkn : k ≤ n)
     (N : Subgroup (SpecialOrthogonalGroup n))
     (hplanes : ∀ (K : Submodule ℝ (Vec n)) (b : OrthonormalBasis (Fin k) ℝ K),
@@ -365,15 +327,12 @@ theorem eq_top_of_all_range_le {n k : ℕ} (hk : 2 ≤ k) (hkn : k ≤ n)
   rw [Submodule.reflection_mem_subspace_eq_self hwx,
     Submodule.reflection_mem_subspace_eq_self hvx]
 
-/-- Specialization of generation to three-dimensional subspaces. -/
 theorem eq_top_of_all_threePlane_range_le {n : ℕ} (hn : 3 ≤ n)
     (N : Subgroup (SpecialOrthogonalGroup n))
     (hplanes : ∀ (K : Submodule ℝ (Vec n)) (b : OrthonormalBasis (Fin 3) ℝ K),
       (embed b).range ≤ N) : N = ⊤ :=
   eq_top_of_all_range_le (by decide) hn N hplanes
 
-/-- A normal subgroup containing all rotations on one subspace of dimension
-at least two is the whole special orthogonal group. -/
 theorem eq_top_of_range_le {n k : ℕ} {K : Submodule ℝ (Vec n)} (hk : 2 ≤ k)
     (b : OrthonormalBasis (Fin k) ℝ K)
     (N : Subgroup (SpecialOrthogonalGroup n)) [N.Normal]
@@ -387,8 +346,6 @@ theorem eq_top_of_range_le {n k : ℕ} {K : Submodule ℝ (Vec n)} (hk : 2 ≤ k
   intro L bL
   exact range_le_of_normal b bL N hK
 
-/-- Every nontrivial normal subgroup of SO(n) is all of SO(n) for odd n ≥ 3,
-using the independent simplicity theorem for SO(3) as the base case. -/
 theorem normal_eq_top_of_odd
     (hSO3 : ∀ M : Subgroup (SpecialOrthogonalGroup 3), M.Normal → M ≠ ⊥ → M = ⊤)
     {n : ℕ} (hn : 3 ≤ n) (hodd : Odd n)
@@ -396,9 +353,6 @@ theorem normal_eq_top_of_odd
   obtain ⟨K, b, hK⟩ := exists_threePlane_range_le_of_odd hSO3 hn hodd N hne
   exact eq_top_of_range_le (by decide : 2 ≤ 3) b N hK
 
-/-- In even dimension, a noncommuting pair with the second map fixing both
-`v` and `A⁻¹ v` produces a nonidentity normal-subgroup element in an odd-dimensional
-vector stabilizer. Odd simplicity and range generation then give the whole group. -/
 theorem eq_top_of_noncommuting_fixed_pair
     (hSO3 : ∀ M : Subgroup (SpecialOrthogonalGroup 3), M.Normal → M ≠ ⊥ → M = ⊤)
     {n : ℕ} (hn : 6 ≤ n) (heven : Even n)
@@ -454,8 +408,6 @@ theorem eq_top_of_noncommuting_fixed_pair
   rw [htop]
   trivial
 
-/-- Every normal subgroup of SO(n), n ≥ 5, is central or is the whole group.
-This is an abstract subgroup result; no closedness or connectedness is assumed. -/
 theorem normal_le_center_or_eq_top
     (hSO3 : ∀ M : Subgroup (SpecialOrthogonalGroup 3), M.Normal → M ≠ ⊥ → M = ⊤)
     {n : ℕ} (hn : 5 ≤ n) (N : Subgroup (SpecialOrthogonalGroup n)) [N.Normal] :
@@ -485,9 +437,6 @@ theorem normal_le_center_or_eq_top
     apply hcentral
     simp only [hbot, bot_le]
 
-/-- Connected normal subgroups of SO(n), n ≥ 5, are trivial or the whole group.
-The finite central case is removed by connectedness; the SO(3) base theorem is
-supplied independently at the original statement's assembly site. -/
 theorem connected_normal_eq_bot_or_top
     (hSO3 : ∀ M : Subgroup (SpecialOrthogonalGroup 3), M.Normal → M ≠ ⊥ → M = ⊤)
     {n : ℕ} (hn : 5 ≤ n) (N : Subgroup (SpecialOrthogonalGroup n))
@@ -495,8 +444,6 @@ theorem connected_normal_eq_bot_or_top
   rcases normal_le_center_or_eq_top hSO3 hn N with hc | ht
   · exact Or.inl (SpecialOrthogonalCenter.connected_eq_bot_of_le_center (by omega) N hc)
   · exact Or.inr ht
-
-#check connected_normal_eq_bot_or_top
 
 assert_pure_kernel exists_supported_member_of_odd
 assert_pure_kernel normal_le_center_or_eq_top

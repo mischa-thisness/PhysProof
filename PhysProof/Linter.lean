@@ -1,76 +1,6 @@
 /-
-Copyright (c) 2024 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
-
-/- @dashboard
-id: linter
-label: PhysProof Compile-Time Linters
-phase: 0
-difficulty: easy
-blocks:
-blockedBy:
-desc: Three compile-time linters -- vacuousDecl, sorryInDef, barePropField -- that catch fraud patterns the token-counting sorry scanner cannot see.
-relevance: The integrity layer. vacuousDecl catches True-typed conclusions; sorryInDef catches silent axiom contagion via "def ... := sorry"; barePropField catches structure fields typed as bare Prop.
-ref: detect-vacuous.py, axiom-contagion.py, vacuous-axiom-audit.py
-links:
-  - Carneiro 2024: Lean4Lean: Verifying a Typechecker for Lean, in Lean | https://arxiv.org/abs/2403.14064 | paper
-integrity: 100
-findings: 0
-contagion: 0
----
-# PhysProof Compile-Time Linters
-
-Three build-gated linters that catch fraud patterns at compile time.
--/
-
-/- NARRATIVE
-This file is PhysProof's elaborator-level honesty enforcement. Three
-custom Lean linters run during compilation and refuse to let the worst
-fraud patterns past the type checker: vacuousDecl catches any declaration
-whose conclusion reduces to True; sorryInDef catches sorry in a def body,
-which silently poisons every downstream declaration that uses its value;
-barePropField catches structure fields typed as the raw Prop sort, which
-can be instantiated with True and trivialize every theorem that depends on
-them. These patterns were caught repeatedly in audits before the linters
-existed; they now cause hard compile errors instead of being merely reported
-by offline scripts, closing the "merge-and-hope" loophole.
--/
-
-/- PLAIN
-Picture a quality inspector with a magnifying glass at the factory door, opening every sealed box before it ships. The **vacuousDecl** check rejects boxes stamped 'theorem' that are actually empty inside (their claim collapses to the always-true 'True'); the **sorryInDef** check rejects a part stamped 'finished' that secretly has a hole, because everything built on top of it inherits that hole; and the **barePropField** check rejects a form with a blank slot anyone could fill with 'no requirement at all'. Crucially, the inspector drops a hard barrier and stops the whole line on a violation instead of just filing a memo, so a hollow proof can never quietly leave the building.
-confidence: 80
-breaks: The conveyor image doesn't convey that these checks run inside the Lean type checker at compile time, nor the bare-Prop-vs-caller-filled-relation nuance the real linter preserves.
-<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-  <line x1="6" y1="64" x2="74" y2="64" stroke="var(--text2)"/>
-  <circle cx="12" cy="68" r="2" stroke="var(--text2)"/>
-  <circle cx="68" cy="68" r="2" stroke="var(--text2)"/>
-  <rect x="10" y="52" width="13" height="12" stroke="var(--amber)"/>
-  <rect x="29" y="52" width="13" height="12" stroke="var(--amber)"/>
-  <circle cx="35.5" cy="58" r="2.6" stroke="var(--amber)"/>
-  <rect x="48" y="52" width="13" height="12" stroke="var(--amber)"/>
-  <line x1="51" y1="58" x2="58" y2="58" stroke="var(--amber)"/>
-  <line x1="66" y1="40" x2="66" y2="64" stroke="var(--red)" stroke-width="2.4"/>
-  <circle cx="66" cy="36" r="3" fill="var(--red)" stroke="var(--red)"/>
-  <circle cx="24" cy="24" r="8" stroke="var(--green)" stroke-width="2.2"/>
-  <line x1="30" y1="30" x2="37" y2="37" stroke="var(--green)" stroke-width="2.4"/>
-</svg>
--/
-
-/- REFERENCES
-TEXTBOOK: Avigad, Theorem Proving in Lean 4 (online textbook, 2024)
-  url: https://leanprover.github.io/theorem_proving_in_lean4/
-  "Reference for Lean 4 elaborator hooks and custom linters"
-
-PAPER: de Moura & Ullrich, "The Lean 4 Theorem Prover and Programming Language", CADE 28 (2021)
-  url: https://doi.org/10.1007/978-3-030-79876-5_37
-  doi: 10.1007/978-3-030-79876-5_37
-  "Meta-programming facilities used to implement vacuousDecl/sorryInDef/barePropField"
-
-PAPER: Ringer et al., "QED at Large: A Survey of Engineering of Formally Verified Software", Found. Trends Program. Lang. 5 (2019)
-  url: https://doi.org/10.1561/2500000045
-  doi: 10.1561/2500000045
-  "Compile-time discipline as a prerequisite for large verification projects"
+Original PhysProof linters are dedicated to the public domain under CC0-1.0 (see LICENSE).
+The `checkUnivs` adapter below is ported from Batteries under Apache-2.0 (see LICENSES/Apache-2.0.txt).
 -/
 
 import Mathlib.Tactic.Linter.Lint
@@ -78,35 +8,7 @@ import Lean.Util.CollectLevelParams
 import Lean.Util.ForEachExpr
 import PhysProof.Util.ProjectScope
 
-/-! # PhysProof Compile-Time Linters
-
-Three linters for catching integrity issues at compile time:
-
-## `vacuousDecl` (enabled by default)
-Catches declarations with vacuous conclusions:
-- Conclusion is literally `True`
-- Existential with `True` body: `∃ x, True`
-- Structure field typed as `True`
-
-Matches the patterns detected by `scripts/detect-vacuous.py`.
-
-## `sorryInDef` (disabled — opt-in via `#lint- only sorryInDef`)
-Catches definitions (`def`, not `theorem`) whose value rests on `sorry`, either in
-the body or through any sorried theorem or definition it uses transitively. A sorry
-under a def value creates silent axiom contagion: downstream code inherits an
-invisible sorry dependency. Matches the patterns detected by `scripts/axiom-contagion.py`.
-
-## `barePropField` (disabled — opt-in via `#lint- only barePropField`)
-Catches structure fields whose raw type is the bare `Prop` sort
-(e.g. `smooth : Prop`). These can be instantiated with `True`, making
-dependent theorems trivially satisfiable. Fields that are relations
-(`T → T → Prop`), sets (`Set T`), or predicates (`T → Prop`) carry real
-content via the caller's choice of instance and are **not** flagged.
-Matches the patterns detected by `scripts/vacuous-axiom-audit.py`.
-
-The three project-specific linters only check declarations from `PhysProof` modules
-(decided by module, not by name) and skip auto-generated names.
--/
+/-! PhysProof Compile-Time Linters — Six custom `@[env_linter]` honesty checks (`vacuousDecl`, `sorryInDef`, `barePropField`, `checkUnivs`, `universeBumpWitness`, `unusedPhysicsHyp`). -/
 
 public meta section
 
@@ -114,21 +16,9 @@ namespace PhysProof.Linter
 
 open Lean Meta
 
-/-- Check whether `declName` is declared in a `PhysProof` module (or in the file being
-elaborated), so the project-specific linters check it.
-
-**2026-12 (audit SEC-7).** This used to test the NAME: its root, after unwrapping
-`_private` mangling, had to be `PhysProof`. Declarations written outside
-`namespace PhysProof` (`bells_theorem`, `TrianglePattern.*`, the root-level `cqft_val_*`
-checks, `Seminorm.*` extensions) were therefore never linted. Membership is now decided
-by the declaring module (`PhysProof.ProjectScope.isPhysProofModuleDecl`), which covers
-`private` declarations without unwrapping and agrees with `LiveAxiomInventory`. -/
 private def isPhysProofDecl (env : Environment) (declName : Name) : Bool :=
   PhysProof.ProjectScope.isPhysProofModuleDecl env declName
 
--- Two-sided regression (audit SEC-7): a declaration outside `namespace PhysProof` in a
--- project module (here, the file being elaborated) is linted; a core declaration is not.
--- The fixture is added and removed again, so it never enters the environment.
 run_elab withoutModifyingEnv do
   let rootName := `linterSelfTestRootDecl
   let ty := mkApp3 (mkConst ``Eq [1]) (mkConst ``Nat) (mkNatLit 0) (mkNatLit 0)
@@ -139,13 +29,6 @@ run_elab withoutModifyingEnv do
   if isPhysProofDecl (← getEnv) ``Nat.add_comm then
     throwError "Linter scope claimed a core declaration"
 
-/-- True when `e` is a genuine standard order comparison (`<`, `≤`, `>`, `≥`) on `ℝ` using
-`Real.instLT` or `Real.instLE`. In Lean/Mathlib `v4.36.0`, calling `whnf` on `Real.instLT` or
-`Real.instLE` unfolds `Real.lt`/`Real.le` into `Quotient.liftOn₂` and forces full WHNF reduction
-of the real operands (hitting `maxRecDepth` on finite-sum entropies or `allSuccess _ 40`), whereas
-the genuine real order relations never reduce to `True`, `And`, `∀`, or `∃ T : Type (u + 1), ...`.
-Requiring the exact `Real.instLT`/`Real.instLE` constant ensures spoofed local `LT ℝ`/`LE ℝ`
-instances are still unfolded. -/
 private def isRealOrderExpr (e : Expr) : MetaM Bool := do
   let fn := e.getAppFn
   let args := e.getAppArgs
@@ -156,8 +39,6 @@ private def isRealOrderExpr (e : Expr) : MetaM Bool := do
       return (← withReducible (whnf args[1]!)).isConstOf `Real.instLE
   return false
 
-/-- Like `forallTelescopeReducing`, but stops before unfolding genuine `Real.instLT`/`Real.instLE`
-order comparisons (which cannot reduce to a `∀`-binder). -/
 private partial def forallTelescopeSafe {α : Type} (ty : Expr) (k : Array Expr → Expr → MetaM α) :
     MetaM α := do
   forallTelescope ty fun xs body => do
@@ -171,8 +52,6 @@ private partial def forallTelescopeSafe {α : Type} (ty : Expr) (k : Array Expr 
       forallTelescopeReducing body fun ys concl =>
         k (xs ++ ys) concl
 
-/-- Check if an expression reduces to `True` (or a conjunction of `True`-equivalent
-propositions such as `True ∧ True`) after `whnf`. -/
 private partial def isTrueExpr (e : Expr) : MetaM Bool := do
   let er ← withReducible (whnf e)
   if er.isConstOf ``True then
@@ -185,13 +64,6 @@ private partial def isTrueExpr (e : Expr) : MetaM Bool := do
     return true
   return false
 
-/-- Inspect an existential body (including nested existentials `∃ x y, True` and
-conjunctions of vacuous existentials/`True`) with each witness introduced into the local
-context. Reducing a raw lambda body can panic when a match scrutinizes its bound variable.
-When `forDef` is `true` (checking the RHS of a `Prop`-valued `def`), an existential
-`∃ _ : D, True` over a parameter-dependent type `D` that is not automatically `Nonempty`
-(e.g., `Nonempty (Constructor task)` written as an existential) is treated as a genuine
-inhabitation predicate rather than vacuous. -/
 private partial def hasTrueExistsBodyAux (forDef : Bool) (ty : Expr) : MetaM Bool := do
   let tyr ← withReducible (whnf ty)
   if let some (dom, pred) := tyr.app2? ``Exists then
@@ -211,12 +83,9 @@ private partial def hasTrueExistsBodyAux (forDef : Bool) (ty : Expr) : MetaM Boo
       return rhsVac
   return false
 
-/-- Inspect an existential proposition for a `True` (or nested `∃ ..., True`) body. -/
 private def hasTrueExistsBody (ty : Expr) : MetaM Bool :=
   hasTrueExistsBodyAux false ty
 
--- Two-sided regression: real Boolean-dependent propositions must not crash or
--- be labelled vacuous, while literal, reducible, nested, and conjunctive True bodies are detected.
 run_elab do
   let genuine ← Lean.Elab.Term.elabType
     (← `(∃ b : Bool, (if b then (1 : Nat) else 2) = 1))
@@ -235,49 +104,28 @@ run_elab do
   unless ← hasTrueExistsBody reducibleBody do
     throwError "Reducible True existential was missed"
 
-/-- Check if a declaration is a structure field projection whose parent structure
-has `@[nolint vacuousDecl]`. If so, skip it (the nolint covers the field too). -/
 private def isNolintedFieldProjection (declName : Name) : MetaM Bool := do
   let env ← getEnv
-  -- A field projection `Foo.bar` has parent name `Foo`
   if let Name.str parent _ := declName then
     if isStructure env parent then
-      -- Check if parent has @[nolint vacuousDecl]
       return !(← Batteries.Tactic.Lint.shouldBeLinted `vacuousDecl parent)
   return false
 
-/-- Check if a declaration has a vacuous conclusion.
-Only checks declarations from `PhysProof` modules (including `private` ones); skips
-auto-generated names. -/
 private def checkVacuousConclusion (declName : Name) : MetaM (Option MessageData) := do
-  -- Only check PhysProof declarations
   unless isPhysProofDecl (← getEnv) declName do return none
-  -- Skip auto-generated declarations
   if ← Batteries.Tactic.Lint.isAutoDecl declName then return none
-  -- Skip field projections of nolinted structures
   if ← isNolintedFieldProjection declName then return none
   let env ← getEnv
   let info ← getConstInfo declName
-  -- Check Prop-typed declarations (theorems/lemmas/Prop axioms)
   if ← isProp info.type then
     return ← forallTelescopeSafe info.type fun _ ty => do
-      -- Check: conclusion is literally True (or True ∧ True)
       if ← isTrueExpr ty then
         return some m!"declaration has conclusion `True` — this proves nothing. \
           Use a real mathematical statement or mark as `sorry`."
-          -- SORRY STATUS: N/A (the word `sorry` above is part of the
-          --   linter's diagnostic message, not a `sorry` proof term.
-          --   Audit regex can't distinguish; this comment silences it.)
-          -- DIFFICULTY: trivial (false positive)
-          -- STRATEGY: no proof needed
-          -- REFERENCE: `scripts/sorry-doc-audit.py` regex false positive
-      -- Check: ∃ x, True (including nested existentials)
       if ← hasTrueExistsBody ty then
         return some m!"existential with `True` body — witness exists trivially. \
           Strengthen the existential body to a real property."
       return none
-  -- Check Prop-returning definitions (`def Foo ... : Prop := True` or `∃ ..., True`),
-  -- excluding projections and constructors.
   if let .defnInfo val := info then
     if !env.isProjectionFn declName && !env.isConstructor declName then
       let returnsProp ← forallTelescopeReducing val.type fun _ ty => do
@@ -289,7 +137,6 @@ private def checkVacuousConclusion (declName : Name) : MetaM (Option MessageData
           if ← hasTrueExistsBodyAux true body then
             return some m!"Prop definition has existential `True` body — predicate holds vacuously."
           return none
-  -- Check structures for True-typed fields
   if isStructure env declName then
     if let some structInfo := getStructureInfo? env declName then
       for fieldName in structInfo.fieldNames do
@@ -316,28 +163,9 @@ Use `@[nolint vacuousDecl]` to suppress for known exceptions. -/
   errorsFound := "VACUOUS DECLARATIONS FOUND. These declarations have conclusions \
     with no mathematical content."
 
-/-- Package roots whose modules can contain `sorry`: this project and the vendored
-Lean-QuantumInfo closure. Mathlib, Batteries and core cannot import these modules, so
-no constant outside them can reach a `sorry` declared here, and the traversal below
-does not descend into them. A constant with no module index belongs to the file being
-elaborated and is always traversed. -/
-private def sorrySourceRoots : List Name := [`PhysProof, `ClassicalInfo, `QuantumInfo]
-
-/-- Is `c` declared in a module that can carry `sorry` (see `sorrySourceRoots`)? -/
 private def isSorrySourceConst (env : Environment) (c : Name) : Bool :=
-  match env.getModuleIdxFor? c with
-  | some idx =>
-    match env.header.moduleNames[idx.toNat]? with
-    | some m => sorrySourceRoots.contains m.getRoot
-    | none => true
-  | none => true
+  PhysProof.ProjectScope.isProjectDecl env c
 
-/-- Does constant `c` reach `sorryAx` through its type or value, following every
-constant it uses (definitions, user theorems and auxiliary proofs alike) that is
-declared in a `sorrySourceRoots` module? Memoised in the state; a constant being
-visited counts as sorry-free while its own traversal is in progress, which only
-matters for self-reference and cannot hide a `sorry` that the rest of the traversal
-reaches. -/
 private partial def constReachesSorry (env : Environment) (c : Name) :
     StateM (Std.HashMap Name Bool) Bool := do
   if let some b := (← get)[c]? then return b
@@ -355,35 +183,14 @@ private partial def constReachesSorry (env : Environment) (c : Name) :
   modify (·.insert c r)
   return r
 
-/-- Does `e` contain `sorryAx`, directly or through the transitive closure of the
-project constants it uses? Unlike `Lean.collectAxioms` this stops at Mathlib and core,
-which cannot reach project code, so it costs one traversal of the project part of the
-closure. Measured on the root environment (2026-12-02): the whole `sorryInDef` pass
-over 10 753 project definitions takes about 30 s. -/
 public def exprReachesSorry (env : Environment) (e : Expr) : Bool :=
   e.hasSorry ||
     Id.run ((e.getUsedConstants.anyM fun d =>
       if isSorrySourceConst env d then constReachesSorry env d else pure false).run' {})
 
-/-- Does the declaration `n` reach `sorryAx` (see `exprReachesSorry`)? Shared with the
-root gate `assert_sorry_def_carriers_confined` (`PhysProof/Util/SorryCarriers.lean`). -/
 public def constReachesSorryAx (env : Environment) (n : Name) : Bool :=
   Id.run ((constReachesSorry env n).run' {})
 
-/-- Check if a definition's value rests on `sorry`.
-
-Only flags `def`/`abbrev` (ConstantInfo.defnInfo) — not theorems. A `sorry` in a
-theorem proof is honest (visible to sorry-counting), but a `sorry` under a definition
-creates silent axiom contagion: downstream code using the value inherits an
-invisible sorry dependency.
-
-**2026-12 (audit SEC-2).** This used to scan only the definition's own body and its
-auxiliary `_proof_` constants, so a definition built from a sorried *theorem* passed:
-`parallelTransport` is `(horizontalLift_exists_unconditional …).choose.lift 1`, and it,
-`holonomy` and `holonomyGroup` all carried `sorryAx` while the root `#lint` reported
-nothing. The check now follows the whole project-side closure (`exprReachesSorry`),
-the same question `#print axioms` answers, so a sorried theorem used for data is
-caught however many definitions sit in between. -/
 private def checkSorryInDef (declName : Name) : MetaM (Option MessageData) := do
   unless isPhysProofDecl (← getEnv) declName do return none
   if ← Batteries.Tactic.Lint.isAutoDecl declName then return none
@@ -392,13 +199,6 @@ private def checkSorryInDef (declName : Name) : MetaM (Option MessageData) := do
   match info with
   | .defnInfo val =>
     if exprReachesSorry env val.type || exprReachesSorry env val.value then
-      -- SORRY STATUS: N/A (occurrences of the word `sorry` in the
-      --   diagnostic string below are error-message text, not `sorry`
-      --   tokens. The audit regex matches the word inside string
-      --   literals; this annotation silences the false positive.)
-      -- DIFFICULTY: trivial (false positive)
-      -- STRATEGY: no proof needed
-      -- REFERENCE: `scripts/sorry-doc-audit.py` regex false positive
       return some m!"definition rests on `sorry` (in its body, or through a sorried \
         theorem or definition it uses) — this creates silent axiom contagion. \
         Downstream code inheriting this value gets an invisible sorry dependency. \
@@ -427,24 +227,9 @@ not, so a suppression cannot hide a new one. -/
 @[env_linter] public def sorryInDef : Batteries.Tactic.Lint.Linter where
   test := checkSorryInDef
   noErrorsFound := "No sorry'd definitions found in PhysProof."
-    -- SORRY STATUS: N/A (the word `sorry` in the string literal above
-    --   is diagnostic text, not a `sorry` proof term. This annotation
-    --   silences a `scripts/sorry-doc-audit.py` regex false positive.)
-    -- DIFFICULTY: trivial (false positive)
-    -- STRATEGY: no proof needed
-    -- REFERENCE: `scripts/sorry-doc-audit.py` regex false positive
   errorsFound := "SORRY IN DEFINITIONS FOUND. These definitions rest on sorry, in \
     their bodies or through what they use, causing silent axiom contagion downstream."
-    -- SORRY STATUS: N/A (the word `sorry` in the string literal above
-    --   is diagnostic text, not a `sorry` proof term.)
-    -- DIFFICULTY: trivial (false positive)
-    -- STRATEGY: no proof needed
-    -- REFERENCE: `scripts/sorry-doc-audit.py` regex false positive
 
-/-- Inspect a structure's projection constants after peeling `indVal.numParams + 1`
-leading binders (the structure parameters plus `self`), returning all fields whose
-declared field type whnf-reduces to bare `Prop` (`Sort 0`) without peeling further
-predicate/relation arguments (`R : T → T → Prop`, `p : T → Prop`, `A : Set T`). -/
 public def findBarePropFields (declName : Name) : MetaM (Array Name) := do
   let env ← getEnv
   let some (.inductInfo indVal) := env.find? declName | return #[]
@@ -461,20 +246,6 @@ public def findBarePropFields (declName : Name) : MetaM (Array Name) := do
         bareFields := bareFields.push fieldName
   return bareFields
 
-/-- Check if a structure has bare `Prop`-typed fields.
-
-**Historical & current scope note (2026-11-12):**
-In Lean's environment, `env.find? (declName ++ fieldName)` returns the structure
-*projection* function `(params...) → (self : Struct ...) → FieldType`, whose raw
-type is always a `.forallE` (taking at least `self`). Because the s253 check below
-tests `(← whnf fieldInfo.type).isProp` without peeling `indVal.numParams + 1`
-projection binders, `checkBarePropField` currently never fires (a pre-existing
-no-op noted in the 2026-11-12 integration review). Use `findBarePropFields` above
-for accurate `numParams + 1` inspection: across `PhysProof` on `main`, the sole
-structure with bare `Prop` fields is `SheafOfSorriesAgenda` (`H0_claim`, `H1_claim`,
-`H2_claim` in `SheafOfSorries.lean`), which lacks `@[nolint barePropField]`; wiring
-`checkBarePropField` to `findBarePropFields` therefore awaits annotating
-`SheafOfSorriesAgenda` and updating `.nolint-registry` in a coordinated root pass. -/
 private def checkBarePropField (declName : Name) : MetaM (Option MessageData) := do
   unless isPhysProofDecl (← getEnv) declName do return none
   if ← Batteries.Tactic.Lint.isAutoDecl declName then return none
@@ -500,35 +271,14 @@ Use `@[nolint barePropField]` to suppress documented exceptions. -/
   errorsFound := "BARE PROP FIELDS FOUND. These structure fields have type `Prop` \
     with no mathematical content."
 
-/-! ## Legacy environment universe gate
-
-Lean 4.36 moved universe checking to the default-on declaration linter
-`linter.checkUnivs`. Keep the imported-environment, error-producing `#lint`
-gate used by `PhysProof.lean` as well. This adapter preserves the old algorithm
-and normal `@[nolint checkUnivs]` handling, using RC2's generated-name classifier.
-
-The three exact-name exceptions below preserve the existing 4.30 suppressions:
-`PhysProof.LocalAlgebraNet`, `PhysProof.HKTheory`, and
-`TrianglePattern.TriangleFamily` intentionally bundle multiple universes. Their
-old attributes were removed during the RC1 migration; the first two also keep
-their declaration-local built-in linter options. No new exception is added.
-The built-in declaration linter remains enabled independently.
-
+/-
 Adapted from Batteries `Batteries/Tactic/Lint/Misc.lean` at
 `bf597c77bf9b8e66720d724928207f5911533113`.
 Copyright (c) 2020 Floris van Doorn. All rights reserved.
-Released under the Apache 2.0 license, reproduced in
-`META/lean436-rc2-prep-2026-10-29/BATTERIES-APACHE-2.0.txt`.
+Released under the Apache 2.0 license, reproduced in `LICENSES/Apache-2.0.txt`.
 Authors: Floris van Doorn, Robert Y. Lewis, Arthur Paulino, Gabriel Ebner.
 -/
 
-/--
-`univParamsGrouped e` computes for each `level` `u` of `e` the parameters that occur in `u`,
-and returns the corresponding set of lists of parameters.
-In pseudo-mathematical form, this returns `{{p : parameter | p ∈ u} | (u : level) ∈ e}`
-FIXME: We use `Array Name` instead of `HashSet Name`, since `HashSet` does not have an equality
-instance. It will ignore `nm₀.proof_i` declarations.
--/
 private def univParamsGrouped (e : Expr) (nm₀ : Name) : Std.HashSet (Array Name) :=
   runST fun σ => do
     let res ← ST.mkRef (σ := σ) {}
@@ -543,11 +293,6 @@ private def univParamsGrouped (e : Expr) (nm₀ : Name) : Std.HashSet (Array Nam
       | _ => pure ()
     res.get
 
-/--
-The good parameters are the parameters that occur somewhere in the set as a singleton or
-(recursively) with only other good parameters.
-All other parameters in the set are bad.
--/
 private partial def badParams (l : Array (Array Name)) : Array Name :=
   let goodLevels := l.filterMap fun
     | #[u] => some u
@@ -588,8 +333,6 @@ a higher universe level than `α`.
     if bad.isEmpty then return none
     return m!"universes {bad} only occur together."
 
--- Preserve both sides of the legacy universe criterion without introducing
--- deliberately malformed universe-polymorphic declarations into the environment.
 run_elab do
   let u := Level.param `u
   let v := Level.param `v
@@ -602,24 +345,6 @@ run_elab do
   unless (badParams good.toArray).isEmpty do
     throwError "Legacy universe gate rejected a universe paired with a good parameter"
 
-/-! ## Stacks-inspired specification linters (`universeBumpWitness` & `unusedPhysicsHyp`)
-
-Inspired by Axiom Math's Stacks Project in Lean (https://github.com/AxiomMath/Stacks), whose
-site (stacks.axiommath.ai, built from commit `f8e70c5dd04bfabcb423d5e325461f527c85a5d6`) lists
-Stacks Tag 0780 with status `wrong`: `exists_generating_family` in
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/QuasicoherentGenerators.lean` states
-`∃ (T : Type (u + 1)) (F : T → QuasicoherentModule B S hS G), ∀ M, ...` and is proved by
-taking `T` to be the type of all quasi-coherent modules and `F := fun M => M`, so the "set"
-of generators carries no size bound; its flatness hypotheses `_hs`, `_ht` are unused.
-`universeBumpWitness` targets the first pattern. `unusedPhysicsHyp` targets the second but
-skips `_`-prefixed names, so it would not flag `_hs`, `_ht`.
--/
-
-/-- Check whether a proposition's conclusion is an existential `∃ (T : Sort v), ...`
-whose witness domain is a bumped universe sort (`Sort (u + k)` with `k ≥ 2`, i.e.
-`Type (u + 1)` or higher). Such universe-bumped type existentials often allow
-degenerate `ULift`, `PUnit`, or tautological self-indexing witnesses unless
-accompanied by an explicit small-index cardinal/universe bound. -/
 private def hasUniverseBumpTypeWitness (ty : Expr) : MetaM Bool := do
   forallTelescopeSafe ty fun _ concl => do
     if let some (dom, _) := concl.app2? ``Exists then
@@ -628,9 +353,6 @@ private def hasUniverseBumpTypeWitness (ty : Expr) : MetaM Bool := do
         return !v.isZero && v.getOffset ≥ 2
     return false
 
--- Two-sided regression for `hasUniverseBumpTypeWitness`:
--- flags `∃ (T : Type (u + 1)), ...` (`Sort (u + 2)`), while permitting both value
--- existentials (`∃ n : Nat, ...`) and ground-universe type existentials (`∃ T : Type, ...`).
 run_elab do
   let u := Level.param `u
   let bumpedSort := Expr.sort (.succ (.succ u))
@@ -664,19 +386,6 @@ Use `@[nolint universeBumpWitness]` when a universe bump is genuinely intended. 
         (`Type (u + 1)` or higher); check for degenerate `ULift`/`PUnit` witnesses."
     return none
 
-/-- Return the user-facing names of explicit outer `Prop` hypotheses in a proof term `val`
-(of type `ty`) that are not hygiene-generated anonymous binders, not prefixed with `_`,
-do not appear in the type of any subsequent outer binder or in the instantiated conclusion
-type, and do not appear in the remaining proof body.
-
-Crucially, `lambdaBoundedTelescope val ty.getNumHeadForalls` peels at most
-`ty.getNumHeadForalls` syntactic lambda binders from `val`. When a theorem's conclusion
-is a `def`-wrapped quantification (e.g. `ExprCompiler.correct_lit : ∀ r n, Correct r n`
-where `Correct r n` unfolds to `∀ L x a s h, ...`), inner lambdas belonging to that
-`def` stay inside `body`: `instantiateForall ty xs` never unfolds the `def`-wrapped
-conclusion, inner binders of the `def` are not misclassified as outer theorem hypotheses,
-and `body.containsFVar` still detects every occurrence of an outer hypothesis inside
-inner binder types and inner proof terms. -/
 public def findUnusedExplicitPropHyps (ty val : Expr) : MetaM (Array Name) := do
   if val.hasSorry then return #[]
   lambdaBoundedTelescope val ty.getNumHeadForalls fun xs body => do
@@ -699,10 +408,6 @@ public def findUnusedExplicitPropHyps (ty val : Expr) : MetaM (Array Name) := do
             unused := unused.push cleanName
     return unused
 
--- Two-sided regression for `findUnusedExplicitPropHyps`:
--- flags an unused explicit `Prop` hypothesis (`hpos : n > 0`), while passing used
--- hypotheses, underscore-prefixed hypotheses (`_hpos`), anonymous `_` binders, and
--- hypotheses appearing in the conclusion type (e.g. proof-irrelevant `Fin.mk` indices).
 run_elab do
   let unusedTerm ← withLocalDeclD `n (mkConst ``Nat) fun n => do
     withLocalDeclD `hpos (← mkAppM ``GT.gt #[n, mkNatLit 0]) fun hpos => do
@@ -738,11 +443,6 @@ run_elab do
       let stmtFlagged ← findUnusedExplicitPropHyps stmtTy stmtVal
       unless stmtFlagged.isEmpty do
         throwError s!"unusedPhysicsHyp falsely flagged a hypothesis used in the conclusion: {stmtFlagged}"
-  -- Bounded-telescope regression (`ExprCompiler.correct_lit` style):
-  -- when `stmtTy` has 1 outer forall `(n : Nat) → ...` whose body reduces to a 2-argument
-  -- forall `(k : Nat) → (hk : k > n) → k = k`, `val` has 3 syntactic lambdas `fun n k hk => rfl`,
-  -- and `findUnusedExplicitPropHyps` must peel only `n` (`getNumHeadForalls == 1`) without
-  -- throwing or inspecting inner `hk`.
   withoutModifyingEnv do
     let defSpecName := `_unusedPhysicsHyp_test_wrappedSpec
     let specVal ← withLocalDeclD `n (mkConst ``Nat) fun n => do

@@ -16,22 +16,7 @@ import Mathlib.Analysis.Real.Cardinality
 import Mathlib.Tactic
 import PhysProof.Util.AssertPureKernel
 
-
-/-!
-# Kolmogorov extension for real-valued coordinates
-
-A consistent family of finite-dimensional probability measures extends to a
-unique probability measure on the full product, for an arbitrary index type.
-The binary case uses compactness of cylinders; a measurable Cantor-space
-encoding transfers the result to real coordinates.
-
-This supplies the product-space existence step of charter Layer 3 (connected to
-`CylindricalMeasure` in `PhysProof/Analysis/Measure/CylindricalExtension.lean`).
-It does not establish concentration on continuous linear functionals or Minlos's
-theorem. In particular, `minlos_extension_axiom` is not discharged by this module.
-Source: https://github.com/openai/math/tree/adc7f1241b42e322a6451854ab7e4b4c146bf78a/lean/OAI/Probability/StrongRayleigh
--/
-
+/-! Kolmogorov extension for real-valued coordinates — A consistent family of finite-dimensional probability measures extends to a unique probability measure on the full product. -/
 
 namespace PhysProof.MeasureExtension
 
@@ -44,13 +29,11 @@ open scoped ENNReal Topology
 
 namespace Kolmogorov
 
-/-- A cylinder depending on finitely many binary coordinates is closed. -/
 theorem binary_cylinder_isClosed {I : Type u_1} {s : Set (I → Bool)}
     (hs : s ∈ measurableCylinders (fun _ : I => Bool)) : IsClosed s := by
   obtain ⟨S, t, ht, rfl⟩ := (mem_measurableCylinders s).mp hs
   exact (isClosed_discrete t).preimage S.continuous_restrict
 
-/-- A decreasing sequence of closed binary cylinders with empty intersection is eventually empty. -/
 theorem binary_cylinders_eventually_empty {I : Type u_2} {s : ℕ → Set (I → Bool)}
     (hs : ∀ n, s n ∈ measurableCylinders (fun _ : I => Bool))
     (hanti : Antitone s) (hempty : (⋂ n, s n) = ∅) :
@@ -64,7 +47,6 @@ theorem binary_cylinders_eventually_empty {I : Type u_2} {s : ℕ → Set (I →
   rw [hempty] at hi
   exact Set.not_nonempty_empty hi
 
-/-- Compact binary cylinders extend any consistent finite probability family to its full product. -/
 theorem binary_projective_exists {I : Type u_3}
     (P : (S : Finset I) → Measure (S → Bool))
     [∀ S, IsProbabilityMeasure (P S)]
@@ -104,7 +86,6 @@ theorem binary_projective_exists {I : Type u_3}
   have : IsProbabilityMeasure μ := hlim.isProbabilityMeasure
   exact ⟨⟨μ, inferInstance⟩, hlim⟩
 
-/-- The binary product extension is unique on the product sigma algebra. -/
 theorem binary_projective_exists_unique {I : Type u_4}
     (P : (S : Finset I) → Measure (S → Bool))
     [∀ S, IsProbabilityMeasure (P S)]
@@ -120,7 +101,6 @@ end
 
 end PhysProof.MeasureExtension
 
-
 namespace PhysProof.MeasureExtension
 
 universe u_1 u_2 u_3 u_4
@@ -132,27 +112,22 @@ namespace Kolmogorov.CantorProjective
 
 variable {I : Type u_1} {E : Type u_2} [MeasurableSpace E]
 
-/-- The original coordinate sites used by a finite collection of encoded bits. -/
 def sites (A : Finset (I × ℕ)) : Finset I := by
   classical
   exact A.image Prod.fst
 
-/-- Every encoded bit has its original coordinate among the finite sites. -/
 lemma mem_sites {A : Finset (I × ℕ)} (a : A) : a.1.1 ∈ sites A := by
   classical
   exact Finset.mem_image.mpr ⟨a.1, a.2, rfl⟩
 
-/-- Restricting the bit indices can only remove coordinate sites. -/
 lemma sites_mono {A B : Finset (I × ℕ)} (h : B ⊆ A) : sites B ⊆ sites A := by
   classical
   exact Finset.image_subset_image h
 
-/-- Read a finite collection of bits from real or other Cantor-encoded coordinates. -/
 def extract (e : E ≃ᵐ (ℕ → Bool)) (A : Finset (I × ℕ))
     (x : sites A → E) : A → Bool :=
   fun a => e (x ⟨a.1.1, mem_sites a⟩) a.1.2
 
-/-- Reading finitely many encoded bits is measurable. -/
 lemma measurable_extract (e : E ≃ᵐ (ℕ → Bool)) (A : Finset (I × ℕ)) :
     Measurable (extract e A) := by
   apply measurable_pi_iff.mpr
@@ -160,12 +135,10 @@ lemma measurable_extract (e : E ≃ᵐ (ℕ → Bool)) (A : Finset (I × ℕ)) :
   exact (measurable_pi_apply a.1.2).comp
     (e.measurable.comp (measurable_pi_apply (⟨a.1.1, mem_sites a⟩ : sites A)))
 
-/-- The finite binary marginals induced by the original probability family. -/
 def bitFamily (e : E ≃ᵐ (ℕ → Bool))
     (P : (S : Finset I) → Measure (S → E)) (A : Finset (I × ℕ)) : Measure (A → Bool) :=
   (P (sites A)).map (extract e A)
 
-/-- Encoding preserves normalization of each marginal. -/
 instance bitFamily_isProbabilityMeasure (e : E ≃ᵐ (ℕ → Bool))
     (P : (S : Finset I) → Measure (S → E)) [∀ S, IsProbabilityMeasure (P S)]
     (A : Finset (I × ℕ)) : IsProbabilityMeasure (bitFamily e P A) :=
@@ -173,7 +146,6 @@ instance bitFamily_isProbabilityMeasure (e : E ≃ᵐ (ℕ → Bool))
     unfold bitFamily
     infer_instance
 
-/-- Consistent coordinate marginals induce consistent binary marginals. -/
 lemma bitFamily_projective (e : E ≃ᵐ (ℕ → Bool))
     (P : (S : Finset I) → Measure (S → E))
     (hP : IsProjectiveMeasureFamily (α := fun _ : I => E) P) :
@@ -186,7 +158,6 @@ lemma bitFamily_projective (e : E ≃ᵐ (ℕ → Bool))
       (measurable_extract e A)]
   congr 1
 
-/-- The encoded binary family admits a full product probability measure. -/
 theorem exists_bit_limit (e : E ≃ᵐ (ℕ → Bool))
     (P : (S : Finset I) → Measure (S → E)) [∀ S, IsProbabilityMeasure (P S)]
     (hP : IsProjectiveMeasureFamily (α := fun _ : I => E) P) :
@@ -195,12 +166,10 @@ theorem exists_bit_limit (e : E ≃ᵐ (ℕ → Bool))
         (bitFamily e P) :=
   binary_projective_exists (bitFamily e P) (bitFamily_projective e P hP)
 
-/-- Read the encoded bits from any larger finite collection of sites. -/
 def extractFrom (e : E ≃ᵐ (ℕ → Bool)) (A : Finset (I × ℕ)) (S : Finset I)
     (hAS : sites A ⊆ S) (x : S → E) : A → Bool :=
   fun a => e (x ⟨a.1.1, hAS (mem_sites a)⟩) a.1.2
 
-/-- Reading bits from a larger finite coordinate set is measurable. -/
 lemma measurable_extractFrom (e : E ≃ᵐ (ℕ → Bool)) (A : Finset (I × ℕ))
     (S : Finset I) (hAS : sites A ⊆ S) : Measurable (extractFrom e A S hAS) := by
   apply measurable_pi_iff.mpr
@@ -208,7 +177,6 @@ lemma measurable_extractFrom (e : E ≃ᵐ (ℕ → Bool)) (A : Finset (I × ℕ
   exact (measurable_pi_apply a.1.2).comp
     (e.measurable.comp (measurable_pi_apply (⟨a.1.1, hAS (mem_sites a)⟩ : S)))
 
-/-- Projectivity identifies the bit law computed from any sufficient finite set. -/
 lemma bitFamily_eq_map_of_sites_subset (e : E ≃ᵐ (ℕ → Bool))
     (P : (S : Finset I) → Measure (S → E))
     (hP : IsProjectiveMeasureFamily (α := fun _ : I => E) P)
@@ -219,7 +187,6 @@ lemma bitFamily_eq_map_of_sites_subset (e : E ≃ᵐ (ℕ → Bool))
     Measure.map_map (measurable_extract e A) (Finset.measurable_restrict₂ _)]
   rfl
 
-/-- The binary limit has the required law on every finite collection of observations. -/
 theorem map_finite_observations (e : E ≃ᵐ (ℕ → Bool))
     (P : (S : Finset I) → Measure (S → E))
     (hP : IsProjectiveMeasureFamily (α := fun _ : I => E) P)
@@ -251,7 +218,6 @@ theorem map_finite_observations (e : E ≃ᵐ (ℕ → Bool))
       rw [Measure.map_map hr (measurable_extractFrom e A S hAS)]
       rfl
 
-/-- Measurably encode an entire coordinate configuration as a single array of bits. -/
 def encodeEquiv (e : E ≃ᵐ (ℕ → Bool)) (J : Type u_4) :
     (J → E) ≃ᵐ ((J × ℕ) → Bool) where
   toFun x p := e (x p.1) p.2
@@ -265,7 +231,6 @@ def encodeEquiv (e : E ≃ᵐ (ℕ → Bool)) (J : Type u_4) :
     exact measurable_pi_iff.mpr (fun j => e.symm.measurable.comp
       (measurable_pi_iff.mpr (fun n => measurable_pi_apply (j, n))))
 
-/-- Every finite-site marginal agrees after the Cantor encoding. -/
 theorem encoded_marginal (e : E ≃ᵐ (ℕ → Bool))
     (P : (S : Finset I) → Measure (S → E)) [∀ S, IsProbabilityMeasure (P S)]
     (hP : IsProjectiveMeasureFamily (α := fun _ : I => E) P)
@@ -287,7 +252,6 @@ theorem encoded_marginal (e : E ≃ᵐ (ℕ → Bool))
   exact map_finite_observations e P hP μ hμ
     (fun a : A => (a.1.1.1, a.1.2)) S (fun a => a.1.1.2)
 
-/-- Decoding the binary limit recovers the original finite coordinate laws. -/
 theorem decoded_isProjectiveLimit (e : E ≃ᵐ (ℕ → Bool))
     (P : (S : Finset I) → Measure (S → E)) [∀ S, IsProbabilityMeasure (P S)]
     (hP : IsProjectiveMeasureFamily (α := fun _ : I => E) P)
@@ -307,7 +271,6 @@ theorem decoded_isProjectiveLimit (e : E ≃ᵐ (ℕ → Bool))
   rw [heq]
   exact encoded_marginal e P hP μ hμ S
 
-/-- Any coordinate space measurably equivalent to Cantor space admits this extension. -/
 theorem projective_exists_of_cantor_equiv (e : E ≃ᵐ (ℕ → Bool))
     (P : (S : Finset I) → Measure (S → E)) [∀ S, IsProbabilityMeasure (P S)]
     (hP : IsProjectiveMeasureFamily (α := fun _ : I => E) P) :
@@ -317,7 +280,6 @@ theorem projective_exists_of_cantor_equiv (e : E ≃ᵐ (ℕ → Bool))
   refine ⟨μ.map (encodeEquiv e I).symm, ?_⟩
   exact decoded_isProjectiveLimit e P hP (μ : Measure _) hμ
 
-/-- Kolmogorov extension for real coordinates, without countability of the index set. -/
 theorem real_projective_exists
     (P : (S : Finset I) → Measure (S → ℝ)) [∀ S, IsProbabilityMeasure (P S)]
     (hP : IsProjectiveMeasureFamily (α := fun _ : I => ℝ) P) :
@@ -335,8 +297,6 @@ end PhysProof.MeasureExtension
 namespace PhysProof.MeasureExtension.Kolmogorov
 open MeasureTheory
 
-/-- Uniqueness of the real-valued extension on the product sigma algebra.
-This extends the source existence result using Mathlib's projective-limit uniqueness. -/
 theorem real_projective_exists_unique {I : Type*}
     (P : (S : Finset I) → Measure (S → ℝ)) [∀ S, IsProbabilityMeasure (P S)]
     (hP : IsProjectiveMeasureFamily (α := fun _ : I => ℝ) P) :
@@ -345,13 +305,6 @@ theorem real_projective_exists_unique {I : Type*}
   obtain ⟨μ, hμ⟩ := CantorProjective.real_projective_exists P hP
   exact ⟨μ, hμ, fun ν hν => Subtype.ext (hν.unique hμ)⟩
 
-#check @binary_projective_exists_unique
-#check @CantorProjective.projective_exists_of_cantor_equiv
-#check @CantorProjective.real_projective_exists
-#check @real_projective_exists_unique
-
-/-- The hypotheses are inhabited: consistent point-mass marginals on countably
-many real coordinates have an extension. -/
 example : ∃ μ : ProbabilityMeasure (ℕ → ℝ),
     IsProjectiveLimit (α := fun _ : ℕ => ℝ) (μ : Measure (ℕ → ℝ))
       (fun S => Measure.dirac (fun _ : S => (0 : ℝ))) := by

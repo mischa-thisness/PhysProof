@@ -21,35 +21,12 @@ public import TauCeti.Algebra.Lie.Killing.Duality
 import TauCeti.Algebra.Lie.GeneralLinear.Killing
 import TauCeti.LinearAlgebra.Matrix.Trace.LinearMap
 
-/-!
-# Dynkin Index and Invariant-Form Retractions of Lie Algebra Homomorphisms
-
-Theory of invariant-form ratios (Dynkin indices) for Lie algebra homomorphisms, adjoint pullback
-retractions induced by nondegenerate invariant bilinear forms, and the normalized trace form and
-adjoint Dynkin index of `sl n R`.
-
-## Main declarations
-
-* `LieHom.HasFormRatio`, `LieHom.formRatio`, `LieHom.killingFormRatio`: invariant-form ratio
-  predicate and extracted scalar, with uniqueness, functoriality, injectivity, and existence for
-  irreducible Killing and split simple Lie algebras (`existsUnique_hasFormRatio_of_isKilling`,
-  `existsUnique_hasFormRatio_normalizedKillingForm`).
-* `LinearMap.BilinForm.adjointRetractRaw`, `LinearMap.BilinForm.adjointRetract`,
-  `LieHom.killingAdjointRetractRaw`, `LieHom.killingAdjointRetract`: adjoint pullback and
-  normalized retraction with retraction, duality, orthogonal kernel, direct-sum splitting, and
-  `𝔤`-equivariance theorems.
-* `LinearMap.BilinForm.endTraceForm`, `LieAlgebra.hasFormRatio_ad_endTraceForm_iff`,
-  `LieAlgebra.SpecialLinear.traceBilinForm`, `killingForm_eq_smul_traceBilinForm`,
-  `hasFormRatio_ad_traceBilinForm`, `slEmbedding`, `hasFormRatio_slEmbedding`.
-* Concrete `[Nontrivial]` witnesses on `sl (Fin 2) ℚ` and `sl (Fin 3) ℚ`.
--/
+/-! Dynkin Index and Invariant-Form Retractions of Lie Algebra Homomorphisms — Theory of invariant-form ratios (Dynkin indices) for Lie algebra homomorphisms, adjoint pullback. -/
 
 public section
 
 open LinearMap (BilinForm)
 open Module (Dual)
-
-/-! ## Invariant-form ratios and the Dynkin index -/
 
 namespace LieHom
 
@@ -58,15 +35,12 @@ section FormRatioRing
 variable {R 𝔤 𝔰 𝔱 : Type*} [CommRing R]
 variable [LieRing 𝔤] [LieAlgebra R 𝔤] [LieRing 𝔰] [LieAlgebra R 𝔰] [LieRing 𝔱] [LieAlgebra R 𝔱]
 
-/-- A Lie algebra homomorphism `φ : 𝔤 →ₗ⁅R⁆ 𝔰` has *invariant-form ratio* `m : R` with respect to
-bilinear forms `κ₁` on `𝔤` and `κ₂` on `𝔰` if `κ₂ (φ x) (φ y) = m * κ₁ x y` for all `x, y : 𝔤`. -/
 def HasFormRatio (φ : 𝔤 →ₗ⁅R⁆ 𝔰) (κ₁ : BilinForm R 𝔤) (κ₂ : BilinForm R 𝔰) (m : R) : Prop :=
   ∀ x y : 𝔤, κ₂ (φ x) (φ y) = m * κ₁ x y
 
 theorem hasFormRatio_def (φ : 𝔤 →ₗ⁅R⁆ 𝔰) (κ₁ : BilinForm R 𝔤) (κ₂ : BilinForm R 𝔰) (m : R) :
     φ.HasFormRatio κ₁ κ₂ m ↔ ∀ x y : 𝔤, κ₂ (φ x) (φ y) = m * κ₁ x y := by rfl
 
-/-- `φ.HasFormRatio κ₁ κ₂ m` holds iff the pullback of `κ₂` along `φ` equals `m • κ₁`. -/
 theorem hasFormRatio_iff_comp_eq_smul (φ : 𝔤 →ₗ⁅R⁆ 𝔰) (κ₁ : BilinForm R 𝔤) (κ₂ : BilinForm R 𝔰)
     (m : R) : φ.HasFormRatio κ₁ κ₂ m ↔ κ₂.comp φ.toLinearMap φ.toLinearMap = m • κ₁ := by
   constructor
@@ -74,11 +48,9 @@ theorem hasFormRatio_iff_comp_eq_smul (φ : 𝔤 →ₗ⁅R⁆ 𝔰) (κ₁ : Bi
   · intro h x y
     simpa [BilinForm.comp_apply, smul_eq_mul] using congrArg (fun B : BilinForm R 𝔤 ↦ B x y) h
 
-/-- The identity Lie homomorphism has form ratio `1` for any bilinear form `κ`. -/
 theorem hasFormRatio_id (κ : BilinForm R 𝔤) :
     (LieHom.id : 𝔤 →ₗ⁅R⁆ 𝔤).HasFormRatio κ κ 1 := fun _ _ ↦ by simp
 
-/-- The zero Lie homomorphism has form ratio `0` for any bilinear forms `κ₁, κ₂`. -/
 theorem hasFormRatio_zero (κ₁ : BilinForm R 𝔤) (κ₂ : BilinForm R 𝔰) :
     (0 : 𝔤 →ₗ⁅R⁆ 𝔰).HasFormRatio κ₁ κ₂ 0 := fun _ _ ↦ by simp
 
@@ -91,23 +63,19 @@ theorem HasFormRatio.comp_eq_smul {m : R} (h : φ.HasFormRatio κ₁ κ₂ m) :
     κ₂.comp φ.toLinearMap φ.toLinearMap = m • κ₁ :=
   (hasFormRatio_iff_comp_eq_smul φ κ₁ κ₂ m).mp h
 
-/-- Form ratios multiply under composition of Lie homomorphisms. -/
 theorem HasFormRatio.comp {ψ : 𝔰 →ₗ⁅R⁆ 𝔱} {κ₃ : BilinForm R 𝔱} {m₁ m₂ : R}
     (hψ : ψ.HasFormRatio κ₂ κ₃ m₂) (hφ : φ.HasFormRatio κ₁ κ₂ m₁) :
     (ψ.comp φ).HasFormRatio κ₁ κ₃ (m₂ * m₁) := fun x y ↦ by
   simp only [LieHom.comp_apply, hψ (φ x) (φ y), hφ x y, mul_assoc]
 
-/-- Scaling the target bilinear form by `c` multiplies the form ratio by `c`. -/
 theorem HasFormRatio.smul_right {m : R} (h : φ.HasFormRatio κ₁ κ₂ m) (c : R) :
     φ.HasFormRatio κ₁ (c • κ₂) (c * m) := fun x y ↦ by
   simp only [LinearMap.smul_apply, smul_eq_mul, h x y, mul_assoc]
 
-/-- A form ratio `m` relative to `c • κ₁` yields form ratio `m * c` relative to `κ₁`. -/
 theorem HasFormRatio.of_smul_left {c m : R} (h : φ.HasFormRatio (c • κ₁) κ₂ m) :
     φ.HasFormRatio κ₁ κ₂ (m * c) := fun x y ↦ by
   simpa only [LinearMap.smul_apply, smul_eq_mul, mul_assoc] using h x y
 
-/-- Over an integral domain, the invariant-form ratio is unique whenever `κ₁ ≠ 0`. -/
 theorem HasFormRatio.unique [IsDomain R] (hκ₁ : κ₁ ≠ 0) {m₁ m₂ : R}
     (h₁ : φ.HasFormRatio κ₁ κ₂ m₁) (h₂ : φ.HasFormRatio κ₁ κ₂ m₂) : m₁ = m₂ := by
   have hex : ∃ x y : 𝔤, κ₁ x y ≠ 0 := by
@@ -115,8 +83,6 @@ theorem HasFormRatio.unique [IsDomain R] (hκ₁ : κ₁ ≠ 0) {m₁ m₂ : R}
   obtain ⟨x, y, hxy⟩ := hex
   exact mul_right_cancel₀ hxy ((h₁ x y).symm.trans (h₂ x y))
 
-/-- Over an integral domain, a Lie homomorphism with nonzero form ratio relative to a
-left-separating domain form `κ₁` is injective. -/
 theorem HasFormRatio.injective_of_separatingLeft [IsDomain R] {m : R}
     (h : φ.HasFormRatio κ₁ κ₂ m) (hm : m ≠ 0) (hκ₁ : κ₁.SeparatingLeft) :
     Function.Injective φ := by
@@ -126,38 +92,30 @@ theorem HasFormRatio.injective_of_separatingLeft [IsDomain R] {m : R}
     rw [← h (x₁ - x₂) y, map_sub, hx, sub_self, map_zero, LinearMap.zero_apply]
   exact (mul_eq_zero.mp hmul).resolve_left hm
 
-/-- The invariant-form ratio of `φ : 𝔤 →ₗ⁅R⁆ 𝔰` relative to `κ₁` and `κ₂`, given an existence
-proof `h : ∃ m, φ.HasFormRatio κ₁ κ₂ m`. -/
 noncomputable def formRatio (φ : 𝔤 →ₗ⁅R⁆ 𝔰) (κ₁ : BilinForm R 𝔤) (κ₂ : BilinForm R 𝔰)
     (h : ∃ m : R, φ.HasFormRatio κ₁ κ₂ m) : R := Classical.choose h
 
 theorem formRatio_def (φ : 𝔤 →ₗ⁅R⁆ 𝔰) (κ₁ : BilinForm R 𝔤) (κ₂ : BilinForm R 𝔰)
     (h : ∃ m : R, φ.HasFormRatio κ₁ κ₂ m) : φ.formRatio κ₁ κ₂ h = Classical.choose h := by rfl
 
-/-- `φ.formRatio κ₁ κ₂ h` satisfies the invariant-form ratio relation `HasFormRatio`. -/
 theorem formRatio_spec (φ : 𝔤 →ₗ⁅R⁆ 𝔰) (κ₁ : BilinForm R 𝔤) (κ₂ : BilinForm R 𝔰)
     (h : ∃ m : R, φ.HasFormRatio κ₁ κ₂ m) :
     φ.HasFormRatio κ₁ κ₂ (φ.formRatio κ₁ κ₂ h) := Classical.choose_spec h
 
-/-- Over an integral domain with `κ₁ ≠ 0`, `φ.formRatio κ₁ κ₂ h = m` holds iff
-`φ.HasFormRatio κ₁ κ₂ m`. -/
 theorem formRatio_eq_iff [IsDomain R] (hκ₁ : κ₁ ≠ 0) (h : ∃ m : R, φ.HasFormRatio κ₁ κ₂ m)
     {m : R} : φ.formRatio κ₁ κ₂ h = m ↔ φ.HasFormRatio κ₁ κ₂ m :=
   ⟨fun hm ↦ hm ▸ φ.formRatio_spec κ₁ κ₂ h, fun hm ↦ (φ.formRatio_spec κ₁ κ₂ h).unique hκ₁ hm⟩
 
-/-- The form ratio of the identity homomorphism is `1` whenever `κ ≠ 0` over an integral domain. -/
 theorem formRatio_id [IsDomain R] {κ : BilinForm R 𝔤} (hκ : κ ≠ 0)
     (h : ∃ m : R, (LieHom.id : 𝔤 →ₗ⁅R⁆ 𝔤).HasFormRatio κ κ m := ⟨1, hasFormRatio_id κ⟩) :
     (LieHom.id : 𝔤 →ₗ⁅R⁆ 𝔤).formRatio κ κ h = 1 :=
   (formRatio_eq_iff hκ h).mpr (hasFormRatio_id κ)
 
-/-- The form ratio of the zero homomorphism is `0` whenever `κ₁ ≠ 0` over an integral domain. -/
 theorem formRatio_zero [IsDomain R] (hκ₁ : κ₁ ≠ 0)
     (h : ∃ m : R, (0 : 𝔤 →ₗ⁅R⁆ 𝔰).HasFormRatio κ₁ κ₂ m := ⟨0, hasFormRatio_zero κ₁ κ₂⟩) :
     (0 : 𝔤 →ₗ⁅R⁆ 𝔰).formRatio κ₁ κ₂ h = 0 :=
   (formRatio_eq_iff hκ₁ h).mpr (hasFormRatio_zero κ₁ κ₂)
 
-/-- Over an integral domain with `κ₁ ≠ 0`, `formRatio` is multiplicative under composition. -/
 theorem formRatio_comp [IsDomain R] {κ₃ : BilinForm R 𝔱} (hκ₁ : κ₁ ≠ 0)
     (φ : 𝔤 →ₗ⁅R⁆ 𝔰) (ψ : 𝔰 →ₗ⁅R⁆ 𝔱)
     (h₁ : ∃ m₁ : R, φ.HasFormRatio κ₁ κ₂ m₁) (h₂ : ∃ m₂ : R, ψ.HasFormRatio κ₂ κ₃ m₂)
@@ -173,7 +131,6 @@ section FormRatioField
 
 variable {K 𝔤 𝔰 : Type*} [Field K] [LieRing 𝔤] [LieAlgebra K 𝔤] [LieRing 𝔰] [LieAlgebra K 𝔰]
 
-/-- Scaling the domain bilinear form by a nonzero scalar `c` scales the form ratio by `c⁻¹`. -/
 theorem HasFormRatio.smul_left {φ : 𝔤 →ₗ⁅K⁆ 𝔰} {κ₁ : BilinForm K 𝔤} {κ₂ : BilinForm K 𝔰}
     {m c : K} (h : φ.HasFormRatio κ₁ κ₂ m) (hc : c ≠ 0) :
     φ.HasFormRatio (c • κ₁) κ₂ (c⁻¹ * m) := fun x y ↦ by
@@ -184,9 +141,6 @@ section IsKilling
 
 variable [IsAlgClosed K] [LieModule.IsIrreducible K 𝔤 𝔤] [LieAlgebra.IsKilling K 𝔤]
 
-/-- Over an algebraically closed field `K`, every Lie homomorphism `φ : 𝔤 →ₗ⁅K⁆ 𝔰` from an
-irreducible Killing Lie algebra `𝔤` into a Lie algebra carrying an invariant form `κ₂` admits a
-unique form ratio with respect to `killingForm K 𝔤` and `κ₂`. -/
 theorem existsUnique_hasFormRatio_of_isKilling {κ₂ : BilinForm K 𝔰}
     (hκ₂ : κ₂.lieInvariant 𝔰) (φ : 𝔤 →ₗ⁅K⁆ 𝔰) :
     ∃! m : K, φ.HasFormRatio (killingForm K 𝔤) κ₂ m := by
@@ -197,9 +151,6 @@ theorem existsUnique_hasFormRatio_of_isKilling {κ₂ : BilinForm K 𝔰}
   exact ⟨m, hratio, fun m' hm' ↦
     hm'.unique (LieAlgebra.IsKilling.killingForm_nondegenerate K 𝔤).ne_zero hratio⟩
 
-/-- Existence and uniqueness of the form ratio relative to any nonzero scalar multiple
-`c • killingForm K 𝔤` on an irreducible Killing Lie algebra `𝔤` over an algebraically closed
-field `K`. -/
 theorem existsUnique_hasFormRatio_of_smul_killingForm {c : K} (hc : c ≠ 0)
     {κ₂ : BilinForm K 𝔰} (hκ₂ : κ₂.lieInvariant 𝔰) (φ : 𝔤 →ₗ⁅K⁆ 𝔰) :
     ∃! m : K, φ.HasFormRatio (c • killingForm K 𝔤) κ₂ m := by
@@ -208,8 +159,6 @@ theorem existsUnique_hasFormRatio_of_smul_killingForm {c : K} (hc : c ≠ 0)
   have hcκ := smul_ne_zero hc (LieAlgebra.IsKilling.killingForm_nondegenerate K 𝔤).ne_zero
   exact ⟨c⁻¹ * m₀, hm₀.smul_left hc, fun m' hm' ↦ hm'.unique hcκ (hm₀.smul_left hc)⟩
 
-/-- The Killing-form ratio of `φ : 𝔤 →ₗ⁅K⁆ 𝔰` from an irreducible Killing Lie algebra `𝔤` over
-an algebraically closed field `K` to an `𝔰`-invariant form `κ₂`. -/
 noncomputable def killingFormRatio (φ : 𝔤 →ₗ⁅K⁆ 𝔰) {κ₂ : BilinForm K 𝔰}
     (hκ₂ : κ₂.lieInvariant 𝔰) : K :=
   φ.formRatio (killingForm K 𝔤) κ₂ (existsUnique_hasFormRatio_of_isKilling hκ₂ φ).exists
@@ -218,12 +167,10 @@ theorem killingFormRatio_def (φ : 𝔤 →ₗ⁅K⁆ 𝔰) {κ₂ : BilinForm K
     φ.killingFormRatio hκ₂ = φ.formRatio (killingForm K 𝔤) κ₂
       (existsUnique_hasFormRatio_of_isKilling hκ₂ φ).exists := by rfl
 
-/-- `φ.killingFormRatio hκ₂` satisfies `HasFormRatio (killingForm K 𝔤) κ₂`. -/
 theorem killingFormRatio_spec (φ : 𝔤 →ₗ⁅K⁆ 𝔰) {κ₂ : BilinForm K 𝔰} (hκ₂ : κ₂.lieInvariant 𝔰) :
     φ.HasFormRatio (killingForm K 𝔤) κ₂ (φ.killingFormRatio hκ₂) :=
   φ.formRatio_spec (killingForm K 𝔤) κ₂ (existsUnique_hasFormRatio_of_isKilling hκ₂ φ).exists
 
-/-- `φ.killingFormRatio hκ₂ = m` iff `φ.HasFormRatio (killingForm K 𝔤) κ₂ m`. -/
 theorem killingFormRatio_eq_iff (φ : 𝔤 →ₗ⁅K⁆ 𝔰) {κ₂ : BilinForm K 𝔰} (hκ₂ : κ₂.lieInvariant 𝔰)
     {m : K} : φ.killingFormRatio hκ₂ = m ↔ φ.HasFormRatio (killingForm K 𝔤) κ₂ m := by
   have _i := LieModule.nontrivial_of_isIrreducible K 𝔤 𝔤
@@ -237,10 +184,6 @@ section NormalizedKilling
 variable [CharZero K] [IsAlgClosed K] [FiniteDimensional K 𝔤] [LieAlgebra.IsSimple K 𝔤]
 variable {H : LieSubalgebra K 𝔤} [H.IsCartanSubalgebra] [LieModule.IsTriangularizable K H 𝔤]
 
-/-- For a finite-dimensional split simple Lie algebra `𝔤` over an algebraically closed field `K`
-of characteristic zero with root base `b`, every Lie homomorphism `φ : 𝔤 →ₗ⁅K⁆ 𝔰` admits a unique
-form ratio with respect to the normalized Killing form `(2 * h^∨)⁻¹ • killingForm K 𝔤` and any
-`𝔰`-invariant bilinear form `κ₂`. -/
 theorem existsUnique_hasFormRatio_normalizedKillingForm
     (b : (LieAlgebra.IsKilling.rootSystem H).Base)
     {κ₂ : BilinForm K 𝔰} (hκ₂ : κ₂.lieInvariant 𝔰) (φ : 𝔤 →ₗ⁅K⁆ 𝔰) :
@@ -254,8 +197,6 @@ end FormRatioField
 
 end LieHom
 
-/-! ## Adjoint pullback maps and invariant-form retractions -/
-
 namespace LinearMap.BilinForm
 
 section AdjointRetractSemiring
@@ -264,8 +205,6 @@ variable {R M₁ M₂ : Type*} [CommSemiring R]
 variable [AddCommMonoid M₁] [Module R M₁] [AddCommMonoid M₂] [Module R M₂]
 variable {κ₁ : BilinForm R M₁} {κ₂ : BilinForm R M₂}
 
-/-- The unnormalized adjoint pullback `ν₁⁻¹ ∘ f* ∘ ν₂ : M₂ →ₗ[R] M₁` of `f : M₁ →ₗ[R] M₂` with
-respect to dual identifications `ν₁, ν₂`. -/
 def adjointRetractRaw (ν₁ : M₁ ≃ₗ[R] Dual R M₁) (ν₂ : M₂ ≃ₗ[R] Dual R M₂) (f : M₁ →ₗ[R] M₂) :
     M₂ →ₗ[R] M₁ := ν₁.symm.toLinearMap ∘ₗ f.dualMap ∘ₗ ν₂.toLinearMap
 
@@ -280,12 +219,10 @@ theorem apply_adjointRetractRaw_left (ν₁ : M₁ ≃ₗ[R] Dual R M₁) (ν₂
 
 variable {ν₁ : M₁ ≃ₗ[R] Dual R M₁} {ν₂ : M₂ ≃ₗ[R] Dual R M₂}
 
-/-- Bilinear-form evaluation: `κ₁ (adjointRetractRaw ν₁ ν₂ f y) x = κ₂ y (f x)`. -/
 theorem bilin_adjointRetractRaw_left (hν₁ : ∀ x y, ν₁ x y = κ₁ x y) (hν₂ : ∀ x y, ν₂ x y = κ₂ x y)
     (f : M₁ →ₗ[R] M₂) (y : M₂) (x : M₁) : κ₁ (adjointRetractRaw ν₁ ν₂ f y) x = κ₂ y (f x) := by
   rw [← hν₁, ← hν₂, apply_adjointRetractRaw_left]
 
-/-- If `f` pulls `κ₂` back to `m • κ₁`, then `adjointRetractRaw ν₁ ν₂ f ∘ₗ f = m • id`. -/
 theorem adjointRetractRaw_comp_eq_smul (hν₁ : ∀ x y, ν₁ x y = κ₁ x y)
     (hν₂ : ∀ x y, ν₂ x y = κ₂ x y) {f : M₁ →ₗ[R] M₂} {m : R}
     (hf : ∀ x y : M₁, κ₂ (f x) (f y) = m * κ₁ x y) :
@@ -295,8 +232,6 @@ theorem adjointRetractRaw_comp_eq_smul (hν₁ : ∀ x y, ν₁ x y = κ₁ x y)
     hν₂, map_smul, LinearMap.smul_apply, hν₁, smul_eq_mul]
   exact hf x y
 
-/-- For symmetric forms `κ₁, κ₂`, transporting `(adjointRetractRaw ν₁ ν₂ f).dualMap` via
-`ν₁, ν₂⁻¹` recovers `f`. -/
 theorem dual_adjointRetractRaw (hν₁ : ∀ x y, ν₁ x y = κ₁ x y) (hν₂ : ∀ x y, ν₂ x y = κ₂ x y)
     (hκ₁ : κ₁.IsSymm) (hκ₂ : κ₂.IsSymm) (f : M₁ →ₗ[R] M₂) :
     ν₂.symm.toLinearMap ∘ₗ (adjointRetractRaw ν₁ ν₂ f).dualMap ∘ₗ ν₁.toLinearMap = f := by
@@ -305,7 +240,6 @@ theorem dual_adjointRetractRaw (hν₁ : ∀ x y, ν₁ x y = κ₁ x y) (hν₂
     LinearMap.dualMap_apply, hν₁, hν₂]
   rw [hκ₁.eq x (adjointRetractRaw ν₁ ν₂ f y), bilin_adjointRetractRaw_left hν₁ hν₂, hκ₂.eq]
 
-/-- The kernel of `f.dualMap ∘ₗ ν₂` equals `κ₂.orthogonal (range f)` when `κ₂` is reflexive. -/
 theorem ker_dualMap_comp_eq_orthogonal (hν₂ : ∀ x y, ν₂ x y = κ₂ x y) (hκ₂ : κ₂.IsRefl)
     (f : M₁ →ₗ[R] M₂) :
     LinearMap.ker (f.dualMap ∘ₗ ν₂.toLinearMap) = κ₂.orthogonal (LinearMap.range f) := by
@@ -315,8 +249,6 @@ theorem ker_dualMap_comp_eq_orthogonal (hν₂ : ∀ x y, ν₂ x y = κ₂ x y)
     forall_exists_index, forall_apply_eq_imp_iff, hν₂]
   exact forall_congr' fun x ↦ hκ₂.eq_iff
 
-/-- The kernel of `adjointRetractRaw ν₁ ν₂ f` equals `κ₂.orthogonal (range f)` when `κ₂` is
-reflexive. -/
 theorem ker_adjointRetractRaw (ν₁ : M₁ ≃ₗ[R] Dual R M₁) (hν₂ : ∀ x y, ν₂ x y = κ₂ x y)
     (hκ₂ : κ₂.IsRefl) (f : M₁ →ₗ[R] M₂) :
     LinearMap.ker (adjointRetractRaw ν₁ ν₂ f) = κ₂.orthogonal (LinearMap.range f) := by
@@ -331,8 +263,6 @@ variable {K V₁ V₂ : Type*} [Field K]
 variable [AddCommGroup V₁] [Module K V₁] [AddCommGroup V₂] [Module K V₂]
 variable {κ₁ : BilinForm K V₁} {κ₂ : BilinForm K V₂}
 
-/-- The normalized adjoint retraction `m⁻¹ • adjointRetractRaw ν₁ ν₂ f : V₂ →ₗ[K] V₁` attached to
-a nonzero form ratio `m : K`. All retraction identities require `m ≠ 0`. -/
 def adjointRetract (ν₁ : V₁ ≃ₗ[K] Dual K V₁) (ν₂ : V₂ ≃ₗ[K] Dual K V₂) (f : V₁ →ₗ[K] V₂) (m : K) :
     V₂ →ₗ[K] V₁ := m⁻¹ • adjointRetractRaw ν₁ ν₂ f
 
@@ -346,22 +276,17 @@ theorem apply_adjointRetract_left (ν₁ : V₁ ≃ₗ[K] Dual K V₁) (ν₂ : 
 
 variable {ν₁ : V₁ ≃ₗ[K] Dual K V₁} {ν₂ : V₂ ≃ₗ[K] Dual K V₂}
 
-/-- Bilinear-form evaluation: `κ₁ (adjointRetract ν₁ ν₂ f m y) x = m⁻¹ * κ₂ y (f x)`. -/
 theorem bilin_adjointRetract_left (hν₁ : ∀ x y, ν₁ x y = κ₁ x y) (hν₂ : ∀ x y, ν₂ x y = κ₂ x y)
     (f : V₁ →ₗ[K] V₂) (m : K) (y : V₂) (x : V₁) :
     κ₁ (adjointRetract ν₁ ν₂ f m y) x = m⁻¹ * κ₂ y (f x) := by
   rw [← hν₁, ← hν₂, apply_adjointRetract_left]
 
-/-- **Invariant-form retraction**: when `f` has nonzero form ratio `m` relative to `κ₁, κ₂`,
-`adjointRetract ν₁ ν₂ f m` is a left inverse to `f`. -/
 theorem adjointRetract_comp (hν₁ : ∀ x y, ν₁ x y = κ₁ x y) (hν₂ : ∀ x y, ν₂ x y = κ₂ x y)
     {f : V₁ →ₗ[K] V₂} {m : K} (hm : m ≠ 0) (hf : ∀ x y : V₁, κ₂ (f x) (f y) = m * κ₁ x y) :
     adjointRetract ν₁ ν₂ f m ∘ₗ f = LinearMap.id := by
   rw [adjointRetract_def, LinearMap.smul_comp, adjointRetractRaw_comp_eq_smul hν₁ hν₂ hf,
     smul_smul, inv_mul_cancel₀ hm, one_smul]
 
-/-- For symmetric forms `κ₁, κ₂`, transporting `(adjointRetract ν₁ ν₂ f m).dualMap` via
-`ν₁, ν₂⁻¹` equals `m⁻¹ • f`. -/
 theorem dual_adjointRetract (hν₁ : ∀ x y, ν₁ x y = κ₁ x y) (hν₂ : ∀ x y, ν₂ x y = κ₂ x y)
     (hκ₁ : κ₁.IsSymm) (hκ₂ : κ₂.IsSymm) (f : V₁ →ₗ[K] V₂) (m : K) :
     ν₂.symm.toLinearMap ∘ₗ (adjointRetract ν₁ ν₂ f m).dualMap ∘ₗ ν₁.toLinearMap = m⁻¹ • f := by
@@ -369,24 +294,18 @@ theorem dual_adjointRetract (hν₁ : ∀ x y, ν₁ x y = κ₁ x y) (hν₂ : 
     rw [adjointRetract_def]; exact map_smul Module.Dual.transpose m⁻¹ (adjointRetractRaw ν₁ ν₂ f)
   rw [hdual, LinearMap.smul_comp, LinearMap.comp_smul, dual_adjointRetractRaw hν₁ hν₂ hκ₁ hκ₂ f]
 
-/-- For symmetric forms `κ₁, κ₂` and `m ≠ 0`, transporting `(m • adjointRetract ν₁ ν₂ f m).dualMap`
-via `ν₁, ν₂⁻¹` recovers `f`. -/
 theorem dual_smul_adjointRetract (hν₁ : ∀ x y, ν₁ x y = κ₁ x y) (hν₂ : ∀ x y, ν₂ x y = κ₂ x y)
     (hκ₁ : κ₁.IsSymm) (hκ₂ : κ₂.IsSymm) (f : V₁ →ₗ[K] V₂) {m : K} (hm : m ≠ 0) :
     ν₂.symm.toLinearMap ∘ₗ (m • adjointRetract ν₁ ν₂ f m).dualMap ∘ₗ ν₁.toLinearMap = f := by
   rw [adjointRetract_def, smul_smul, mul_inv_cancel₀ hm, one_smul]
   exact dual_adjointRetractRaw hν₁ hν₂ hκ₁ hκ₂ f
 
-/-- For `m ≠ 0` and a reflexive form `κ₂`, the kernel of `adjointRetract ν₁ ν₂ f m` equals
-`κ₂.orthogonal (range f)`. -/
 theorem ker_adjointRetract (ν₁ : V₁ ≃ₗ[K] Dual K V₁) (hν₂ : ∀ x y, ν₂ x y = κ₂ x y)
     (hκ₂ : κ₂.IsRefl) (f : V₁ →ₗ[K] V₂) {m : K} (hm : m ≠ 0) :
     LinearMap.ker (adjointRetract ν₁ ν₂ f m) = κ₂.orthogonal (LinearMap.range f) := by
   rw [adjointRetract_def, LinearMap.ker_smul _ _ (inv_ne_zero hm),
     ker_adjointRetractRaw ν₁ hν₂ hκ₂ f]
 
-/-- Direct-sum decomposition `V₂ = range f ⊕ ker (adjointRetract ν₁ ν₂ f m)` for a nonzero form
-ratio `m`. -/
 theorem isCompl_range_ker_adjointRetract (hν₁ : ∀ x y, ν₁ x y = κ₁ x y)
     (hν₂ : ∀ x y, ν₂ x y = κ₂ x y) {f : V₁ →ₗ[K] V₂} {m : K} (hm : m ≠ 0)
     (hf : ∀ x y : V₁, κ₂ (f x) (f y) = m * κ₁ x y) :
@@ -402,8 +321,6 @@ theorem isCompl_range_ker_adjointRetract (hν₁ : ∀ x y, ν₁ x y = κ₁ x 
     refine Submodule.add_mem_sup (LinearMap.mem_range_self f (r y)) ?_
     rw [LinearMap.mem_ker, map_sub, hr, sub_self]
 
-/-- Direct-sum orthogonal decomposition `V₂ = range f ⊕ (range f)^⊥` induced by a nonzero form
-ratio `m` when `κ₂` is reflexive. -/
 theorem isCompl_range_orthogonal_of_adjointRetract (hν₁ : ∀ x y, ν₁ x y = κ₁ x y)
     (hν₂ : ∀ x y, ν₂ x y = κ₂ x y) (hκ₂ : κ₂.IsRefl) {f : V₁ →ₗ[K] V₂} {m : K} (hm : m ≠ 0)
     (hf : ∀ x y : V₁, κ₂ (f x) (f y) = m * κ₁ x y) :
@@ -415,8 +332,6 @@ end AdjointRetractField
 
 end LinearMap.BilinForm
 
-/-! ### Lie equivariance and Killing-duality specializations -/
-
 namespace LieHom
 
 section Equivariance
@@ -425,14 +340,11 @@ variable {R 𝔤 𝔰 : Type*} [CommRing R] [LieRing 𝔤] [LieAlgebra R 𝔤] [
 variable {κ₁ : BilinForm R 𝔤} {κ₂ : BilinForm R 𝔰}
 variable {ν₁ : 𝔤 ≃ₗ[R] Dual R 𝔤} {ν₂ : 𝔰 ≃ₗ[R] Dual R 𝔰}
 
-/-- When `φ.HasFormRatio κ₁ κ₂ m`, `adjointRetractRaw ν₁ ν₂ φ ∘ₗ φ = m • id`. -/
 theorem adjointRetractRaw_comp_eq_smul (hν₁ : ∀ x y, ν₁ x y = κ₁ x y)
     (hν₂ : ∀ x y, ν₂ x y = κ₂ x y) {φ : 𝔤 →ₗ⁅R⁆ 𝔰} {m : R} (hφ : φ.HasFormRatio κ₁ κ₂ m) :
     BilinForm.adjointRetractRaw ν₁ ν₂ φ.toLinearMap ∘ₗ φ.toLinearMap = m • LinearMap.id :=
   BilinForm.adjointRetractRaw_comp_eq_smul hν₁ hν₂ hφ
 
-/-- **`𝔤`-equivariance of `adjointRetractRaw`**: for Lie-invariant forms `κ₁, κ₂`,
-`adjointRetractRaw ν₁ ν₂ φ ⁅φ x, y⁆ = ⁅x, adjointRetractRaw ν₁ ν₂ φ y⁆`. -/
 theorem adjointRetractRaw_map_lie (hν₁ : ∀ x y, ν₁ x y = κ₁ x y) (hν₂ : ∀ x y, ν₂ x y = κ₂ x y)
     (hκ₁ : κ₁.lieInvariant 𝔤) (hκ₂ : κ₂.lieInvariant 𝔰) (φ : 𝔤 →ₗ⁅R⁆ 𝔰) (x : 𝔤) (y : 𝔰) :
     BilinForm.adjointRetractRaw ν₁ ν₂ φ.toLinearMap ⁅φ x, y⁆ =
@@ -450,8 +362,6 @@ variable {K 𝔤 𝔰 : Type*} [Field K] [LieRing 𝔤] [LieAlgebra K 𝔤] [Lie
 variable {κ₁ : BilinForm K 𝔤} {κ₂ : BilinForm K 𝔰}
 variable {ν₁ : 𝔤 ≃ₗ[K] Dual K 𝔤} {ν₂ : 𝔰 ≃ₗ[K] Dual K 𝔰}
 
-/-- **`𝔤`-equivariance of `adjointRetract`**: for Lie-invariant forms `κ₁, κ₂`,
-`adjointRetract ν₁ ν₂ φ m ⁅φ x, y⁆ = ⁅x, adjointRetract ν₁ ν₂ φ m y⁆`. -/
 theorem adjointRetract_map_lie (hν₁ : ∀ x y, ν₁ x y = κ₁ x y) (hν₂ : ∀ x y, ν₂ x y = κ₂ x y)
     (hκ₁ : κ₁.lieInvariant 𝔤) (hκ₂ : κ₂.lieInvariant 𝔰) (φ : 𝔤 →ₗ⁅K⁆ 𝔰) (m : K) (x : 𝔤) (y : 𝔰) :
     BilinForm.adjointRetract ν₁ ν₂ φ.toLinearMap m ⁅φ x, y⁆ =
@@ -459,7 +369,6 @@ theorem adjointRetract_map_lie (hν₁ : ∀ x y, ν₁ x y = κ₁ x y) (hν₂
   simp only [BilinForm.adjointRetract_def, LinearMap.smul_apply,
     adjointRetractRaw_map_lie hν₁ hν₂ hκ₁ hκ₂, lie_smul]
 
-/-- When `φ.HasFormRatio κ₁ κ₂ m` with `m ≠ 0`, `adjointRetract ν₁ ν₂ φ m` retracts `φ`. -/
 theorem adjointRetract_comp (hν₁ : ∀ x y, ν₁ x y = κ₁ x y) (hν₂ : ∀ x y, ν₂ x y = κ₂ x y)
     {φ : 𝔤 →ₗ⁅K⁆ 𝔰} {m : K} (hm : m ≠ 0) (hφ : φ.HasFormRatio κ₁ κ₂ m) :
     BilinForm.adjointRetract ν₁ ν₂ φ.toLinearMap m ∘ₗ φ.toLinearMap = LinearMap.id :=
@@ -475,7 +384,6 @@ variable {K 𝔤 𝔰 : Type*} [Field K]
 variable [LieRing 𝔤] [LieAlgebra K 𝔤] [FiniteDimensional K 𝔤] [LieAlgebra.IsKilling K 𝔤]
 variable [LieRing 𝔰] [LieAlgebra K 𝔰] [FiniteDimensional K 𝔰] [LieAlgebra.IsKilling K 𝔰]
 
-/-- The raw Killing-duality adjoint pullback `𝔰 →ₗ[K] 𝔤` attached to `φ : 𝔤 →ₗ⁅K⁆ 𝔰`. -/
 noncomputable def killingAdjointRetractRaw (φ : 𝔤 →ₗ⁅K⁆ 𝔰) : 𝔰 →ₗ[K] 𝔤 :=
   BilinForm.adjointRetractRaw
     (killingDuality K 𝔤).toLinearEquiv (killingDuality K 𝔰).toLinearEquiv φ.toLinearMap
@@ -490,19 +398,16 @@ theorem killingForm_killingAdjointRetractRaw_left (φ : 𝔤 →ₗ⁅K⁆ 𝔰)
   BilinForm.bilin_adjointRetractRaw_left
     (killingDuality_apply K 𝔤) (killingDuality_apply K 𝔰) φ.toLinearMap y x
 
-/-- When `φ` has Killing-form ratio `m`, `φ.killingAdjointRetractRaw ∘ₗ φ = m • id`. -/
 theorem killingAdjointRetractRaw_comp_eq_smul {φ : 𝔤 →ₗ⁅K⁆ 𝔰} {m : K}
     (hφ : φ.HasFormRatio (killingForm K 𝔤) (killingForm K 𝔰) m) :
     φ.killingAdjointRetractRaw ∘ₗ φ.toLinearMap = m • LinearMap.id :=
   adjointRetractRaw_comp_eq_smul (killingDuality_apply K 𝔤) (killingDuality_apply K 𝔰) hφ
 
-/-- `𝔤`-equivariance of `killingAdjointRetractRaw`. -/
 theorem killingAdjointRetractRaw_map_lie (φ : 𝔤 →ₗ⁅K⁆ 𝔰) (x : 𝔤) (y : 𝔰) :
     φ.killingAdjointRetractRaw ⁅φ x, y⁆ = ⁅x, φ.killingAdjointRetractRaw y⁆ :=
   adjointRetractRaw_map_lie (killingDuality_apply K 𝔤) (killingDuality_apply K 𝔰)
     (LieModule.traceForm_lieInvariant K 𝔤 𝔤) (LieModule.traceForm_lieInvariant K 𝔰 𝔰) φ x y
 
-/-- The normalized Killing-duality retraction `m⁻¹ • φ.killingAdjointRetractRaw : 𝔰 →ₗ[K] 𝔤`. -/
 noncomputable def killingAdjointRetract (φ : 𝔤 →ₗ⁅K⁆ 𝔰) (m : K) : 𝔰 →ₗ[K] 𝔤 :=
   BilinForm.adjointRetract
     (killingDuality K 𝔤).toLinearEquiv (killingDuality K 𝔰).toLinearEquiv φ.toLinearMap m
@@ -512,19 +417,16 @@ theorem killingAdjointRetract_def (φ : 𝔤 →ₗ⁅K⁆ 𝔰) (m : K) :
       (killingDuality K 𝔤).toLinearEquiv (killingDuality K 𝔰).toLinearEquiv φ.toLinearMap m := by
   rfl
 
-/-- Retraction property `φ.killingAdjointRetract m ∘ₗ φ = id` for a nonzero Killing-form ratio. -/
 theorem killingAdjointRetract_comp {φ : 𝔤 →ₗ⁅K⁆ 𝔰} {m : K} (hm : m ≠ 0)
     (hφ : φ.HasFormRatio (killingForm K 𝔤) (killingForm K 𝔰) m) :
     φ.killingAdjointRetract m ∘ₗ φ.toLinearMap = LinearMap.id :=
   adjointRetract_comp (killingDuality_apply K 𝔤) (killingDuality_apply K 𝔰) hm hφ
 
-/-- `𝔤`-equivariance of `killingAdjointRetract`. -/
 theorem killingAdjointRetract_map_lie (φ : 𝔤 →ₗ⁅K⁆ 𝔰) (m : K) (x : 𝔤) (y : 𝔰) :
     φ.killingAdjointRetract m ⁅φ x, y⁆ = ⁅x, φ.killingAdjointRetract m y⁆ :=
   adjointRetract_map_lie (killingDuality_apply K 𝔤) (killingDuality_apply K 𝔰)
     (LieModule.traceForm_lieInvariant K 𝔤 𝔤) (LieModule.traceForm_lieInvariant K 𝔰 𝔰) φ m x y
 
-/-- Transporting `(φ.killingAdjointRetract m).dualMap` via Killing duality yields `m⁻¹ • φ`. -/
 theorem dual_killingAdjointRetract (φ : 𝔤 →ₗ⁅K⁆ 𝔰) (m : K) :
     (killingDuality K 𝔰).toLinearEquiv.symm.toLinearMap ∘ₗ
         (φ.killingAdjointRetract m).dualMap ∘ₗ (killingDuality K 𝔤).toLinearEquiv.toLinearMap =
@@ -533,8 +435,6 @@ theorem dual_killingAdjointRetract (φ : 𝔤 →ₗ⁅K⁆ 𝔰) (m : K) :
     (BilinForm.isSymm_iff.mpr (LieModule.traceForm_isSymm K 𝔤 𝔤))
     (BilinForm.isSymm_iff.mpr (LieModule.traceForm_isSymm K 𝔰 𝔰)) φ.toLinearMap m
 
-/-- For `m ≠ 0`, transporting `(m • φ.killingAdjointRetract m).dualMap` via Killing duality
-recovers `φ`. -/
 theorem dual_smul_killingAdjointRetract (φ : 𝔤 →ₗ⁅K⁆ 𝔰) {m : K} (hm : m ≠ 0) :
     (killingDuality K 𝔰).toLinearEquiv.symm.toLinearMap ∘ₗ
         (m • φ.killingAdjointRetract m).dualMap ∘ₗ (killingDuality K 𝔤).toLinearEquiv.toLinearMap =
@@ -543,16 +443,12 @@ theorem dual_smul_killingAdjointRetract (φ : 𝔤 →ₗ⁅K⁆ 𝔰) {m : K} (
     (BilinForm.isSymm_iff.mpr (LieModule.traceForm_isSymm K 𝔤 𝔤))
     (BilinForm.isSymm_iff.mpr (LieModule.traceForm_isSymm K 𝔰 𝔰)) φ.toLinearMap hm
 
-/-- The kernel of `φ.killingAdjointRetract m` (`m ≠ 0`) is the Killing orthogonal complement of
-`range φ`. -/
 theorem ker_killingAdjointRetract (φ : 𝔤 →ₗ⁅K⁆ 𝔰) {m : K} (hm : m ≠ 0) :
     LinearMap.ker (φ.killingAdjointRetract m) =
       (killingForm K 𝔰).orthogonal (LinearMap.range φ.toLinearMap) :=
   BilinForm.ker_adjointRetract (killingDuality K 𝔤).toLinearEquiv (killingDuality_apply K 𝔰)
     (LieModule.traceForm_isSymm K 𝔰 𝔰).isRefl φ.toLinearMap hm
 
-/-- Direct-sum decomposition `𝔰 = range φ ⊕ ker (φ.killingAdjointRetract m)` for a nonzero
-Killing-form ratio `m`. -/
 theorem isCompl_range_ker_killingAdjointRetract {φ : 𝔤 →ₗ⁅K⁆ 𝔰} {m : K} (hm : m ≠ 0)
     (hφ : φ.HasFormRatio (killingForm K 𝔤) (killingForm K 𝔰) m) :
     IsCompl (LinearMap.range φ.toLinearMap) (LinearMap.ker (φ.killingAdjointRetract m)) :=
@@ -563,8 +459,6 @@ end KillingDuality
 
 end LieHom
 
-/-! ## Endomorphism trace form and the adjoint Dynkin index of `sl n R` -/
-
 attribute [local instance 100] LieRing.ofAssociativeRing
 
 namespace LinearMap.BilinForm
@@ -573,7 +467,6 @@ section EndTraceForm
 
 variable (R M : Type*) [CommRing R] [AddCommGroup M] [Module R M]
 
-/-- The trace bilinear form `(A, B) ↦ LinearMap.trace R M (A ∘ₗ B)` on `Module.End R M`. -/
 noncomputable def endTraceForm : BilinForm R (Module.End R M) :=
   LinearMap.compr₂ (LinearMap.mul R (Module.End R M)) (LinearMap.trace R M)
 
@@ -587,10 +480,8 @@ theorem endTraceForm_apply (A B : Module.End R M) :
 theorem endTraceForm_comm (A B : Module.End R M) :
     endTraceForm R M A B = endTraceForm R M B A := LinearMap.trace_mul_comm R A B
 
-/-- `endTraceForm R M` is symmetric. -/
 theorem endTraceForm_isSymm : (endTraceForm R M).IsSymm := ⟨endTraceForm_comm R M⟩
 
-/-- `endTraceForm R M` is Lie-invariant for the commutator bracket on `Module.End R M`. -/
 theorem endTraceForm_lieInvariant : (endTraceForm R M).lieInvariant (Module.End R M) := by
   intro A B C
   rw [endTraceForm_apply, endTraceForm_apply, LieRing.of_associative_ring_bracket,
@@ -606,8 +497,6 @@ namespace LieAlgebra
 
 variable {R L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
 
-/-- The adjoint representation `LieAlgebra.ad R L : L →ₗ⁅R⁆ Module.End R L` has form ratio `m`
-from `κ` to `endTraceForm R L` iff `killingForm R L = m • κ`. -/
 theorem hasFormRatio_ad_endTraceForm_iff (κ : BilinForm R L) (m : R) :
     (LieAlgebra.ad R L).HasFormRatio κ (BilinForm.endTraceForm R L) m ↔
       killingForm R L = m • κ := by
@@ -625,8 +514,6 @@ section TraceBilinForm
 
 variable (n R : Type*) [Fintype n] [DecidableEq n] [CommRing R]
 
-/-- The trace bilinear form `(X, Y) ↦ ((X : Matrix n n R) * Y).trace` on `sl n R`, restricted
-from `TauCeti.traceBilinForm R n`. -/
 def traceBilinForm : BilinForm R (sl n R) :=
   (TauCeti.traceBilinForm R n).comp (sl n R).incl.toLinearMap (sl n R).incl.toLinearMap
 
@@ -643,14 +530,11 @@ theorem traceBilinForm_comm (X Y : sl n R) :
     traceBilinForm n R X Y = traceBilinForm n R Y X := by
   rw [traceBilinForm_apply, traceBilinForm_apply, Matrix.trace_mul_comm]
 
-/-- `traceBilinForm n R` is symmetric. -/
 theorem traceBilinForm_isSymm : (traceBilinForm n R).IsSymm := ⟨traceBilinForm_comm n R⟩
 
-/-- `traceBilinForm n R` is Lie-invariant under the adjoint action of `sl n R`. -/
 theorem traceBilinForm_lieInvariant : (traceBilinForm n R).lieInvariant (sl n R) :=
   BilinForm.lieInvariant.compl₁₂ (TauCeti.traceBilinForm_lieInvariant R n) (sl n R).incl
 
-/-- `traceBilinForm n R` is nondegenerate whenever `Fintype.card n` is a unit in `R`. -/
 theorem traceBilinForm_nondegenerate (hn : IsUnit (Fintype.card n : R)) :
     (traceBilinForm n R).Nondegenerate := by
   obtain ⟨u, hu⟩ := hn
@@ -679,8 +563,6 @@ private def slProj (i₀ : n) : Matrix n n R →ₗ[R] sl n R where
     simp only [RingHom.id_apply, SetLike.val_smul, Matrix.trace_smul, smul_eq_mul, smul_sub,
       smul_smul]
 
-/-- **Exact Killing-to-trace comparison on `sl n R`**: unconditionally over every commutative
-ring `R`, `killingForm R (sl n R) = (2 * Fintype.card n) • traceBilinForm n R`. -/
 theorem killingForm_eq_smul_traceBilinForm :
     killingForm R (sl n R) = (2 * (Fintype.card n : R)) • traceBilinForm n R := by
   ext X Y; simp only [LinearMap.smul_apply, smul_eq_mul, traceBilinForm_apply]
@@ -701,17 +583,12 @@ theorem killingForm_eq_smul_traceBilinForm :
     have hgl := Matrix.killingForm_apply (X : Matrix n n R) (Y : Matrix n n R)
     rw [killingForm_apply_apply] at hgl; rw [hgl, mem_sl_iff.mp X.2]; ring
 
-/-- **Adjoint Dynkin index of `sl n R`**: `LieAlgebra.ad R (sl n R)` has form ratio
-`2 * Fintype.card n` from `traceBilinForm n R` to `endTraceForm R (sl n R)`. -/
 theorem hasFormRatio_ad_traceBilinForm :
     (LieAlgebra.ad R (sl n R)).HasFormRatio (traceBilinForm n R)
       (BilinForm.endTraceForm R (sl n R)) (2 * (Fintype.card n : R)) :=
   (LieAlgebra.hasFormRatio_ad_endTraceForm_iff (traceBilinForm n R) _).mpr
     (killingForm_eq_smul_traceBilinForm n R)
 
-/-- If `φ : 𝔤 →ₗ⁅R⁆ sl n R` has form ratio `m` from `κ` to `traceBilinForm n R`, then
-`(LieAlgebra.ad R (sl n R)).comp φ` has form ratio `2 * Fintype.card n * m` to
-`endTraceForm R (sl n R)`. -/
 theorem hasFormRatio_ad_comp_of_hasFormRatio_traceBilinForm {𝔤 : Type*} [LieRing 𝔤]
     [LieAlgebra R 𝔤] {κ : BilinForm R 𝔤} {φ : 𝔤 →ₗ⁅R⁆ sl n R} {m : R}
     (hφ : φ.HasFormRatio κ (traceBilinForm n R) m) :
@@ -743,8 +620,6 @@ private theorem glEmbedding_mul (f : m ↪ n) (A B : Matrix m m R) :
       B * (1 : Matrix n n R).submatrix f id by
     rw [← Matrix.mul_assoc, Matrix.submatrix_one_mul_submatrix_one, Matrix.one_mul]]
 
-/-- The **corner embedding** `sl m R →ₗ⁅R⁆ sl n R` induced by an injection `f : m ↪ n`,
-restricting `TauCeti.glEmbedding R f` to traceless matrices. -/
 def slEmbedding (f : m ↪ n) : sl m R →ₗ⁅R⁆ sl n R where
   toFun X := ⟨TauCeti.glEmbedding R f X.1, by
     rw [mem_sl_iff, trace_glEmbedding]; exact mem_sl_iff.mp X.2⟩
@@ -756,18 +631,14 @@ def slEmbedding (f : m ↪ n) : sl m R →ₗ⁅R⁆ sl n R where
 theorem val_slEmbedding (f : m ↪ n) (X : sl m R) :
     (slEmbedding R f X : Matrix n n R) = TauCeti.glEmbedding R f X.1 := by rfl
 
-/-- The corner embedding `slEmbedding R f : sl m R →ₗ⁅R⁆ sl n R` is injective. -/
 theorem slEmbedding_injective (f : m ↪ n) : Function.Injective (slEmbedding R f) :=
   fun _ _ h ↦ Subtype.ext (TauCeti.glEmbedding_injective f (congrArg Subtype.val h))
 
-/-- Every corner embedding `slEmbedding R f : sl m R →ₗ⁅R⁆ sl n R` has trace-form ratio `1`. -/
 theorem hasFormRatio_slEmbedding (f : m ↪ n) :
     (slEmbedding R f).HasFormRatio (traceBilinForm m R) (traceBilinForm n R) 1 := fun X Y ↦ by
   simp only [traceBilinForm_apply, val_slEmbedding, glEmbedding_mul, trace_glEmbedding, one_mul]
 
 end Embedding
-
-/-! ## Concrete `[Nontrivial]` positive and negative witnesses -/
 
 section Witnesses
 
@@ -778,16 +649,11 @@ private theorem traceBilinForm_sl2_cartan_self :
   simp only [val_singleSubSingle, Matrix.trace, Matrix.diag_apply, Fin.sum_univ_two,
     Matrix.mul_apply, Matrix.sub_apply, Matrix.single_apply]; norm_num
 
-/-- **Positive witness (corner embedding)**: the standard upper-left embedding
-`sl (Fin 2) ℚ →ₗ⁅ℚ⁆ sl (Fin 3) ℚ` has trace-form ratio `1`. -/
 theorem hasFormRatio_sl2ToSl3_witness :
     (slEmbedding ℚ (Fin.castLEEmb (by decide : 2 ≤ 3))).HasFormRatio
       (traceBilinForm (Fin 2) ℚ) (traceBilinForm (Fin 3) ℚ) 1 :=
   hasFormRatio_slEmbedding ℚ (Fin.castLEEmb (by decide : 2 ≤ 3))
 
-/-- **Positive witness (adjoint retraction)**: for the upper-left embedding
-`φ : sl (Fin 2) ℚ →ₗ⁅ℚ⁆ sl (Fin 3) ℚ`, the adjoint retraction `r` satisfies `r ∘ₗ φ = id`, fixes
-the nonzero Cartan element `E₀₀ - E₁₁`, and annihilates the nonzero orthogonal element `E₀₂`. -/
 theorem adjointRetract_sl2ToSl3_witness :
     let emb : Fin 2 ↪ Fin 3 := Fin.castLEEmb (by decide : 2 ≤ 3)
     let φ : sl (Fin 2) ℚ →ₗ⁅ℚ⁆ sl (Fin 3) ℚ := slEmbedding ℚ emb
@@ -821,16 +687,12 @@ theorem adjointRetract_sl2ToSl3_witness :
       (by rintro ⟨i, hi⟩; fin_cases i <;> simp [emb] at hi) 0
   exact ⟨hcomp, hH_ne, hrH, hE02_ne, hrE02⟩
 
-/-- **Positive witness (adjoint Dynkin index of `sl₂`)**: `LieAlgebra.ad ℚ (sl (Fin 2) ℚ)` has
-form ratio `4 = 2 * 2` from `traceBilinForm (Fin 2) ℚ` to `endTraceForm ℚ (sl (Fin 2) ℚ)`. -/
 theorem hasFormRatio_ad_sl2_witness :
     (LieAlgebra.ad ℚ (sl (Fin 2) ℚ)).HasFormRatio (traceBilinForm (Fin 2) ℚ)
       (BilinForm.endTraceForm ℚ (sl (Fin 2) ℚ)) 4 := by
   have h := hasFormRatio_ad_traceBilinForm (Fin 2) ℚ
   simpa only [Fintype.card_fin, Nat.cast_ofNat, show (2 : ℚ) * 2 = 4 by norm_num] using h
 
-/-- **Negative witness (identity map on `sl₂`)**: the identity homomorphism on `sl (Fin 2) ℚ` does
-not have trace-form ratio `0`. -/
 theorem not_hasFormRatio_id_sl2_zero_witness :
     ¬ (LieHom.id : sl (Fin 2) ℚ →ₗ⁅ℚ⁆ sl (Fin 2) ℚ).HasFormRatio
       (traceBilinForm (Fin 2) ℚ) (traceBilinForm (Fin 2) ℚ) 0 := by
@@ -838,8 +700,6 @@ theorem not_hasFormRatio_id_sl2_zero_witness :
   have hH := h (singleSubSingle (0 : Fin 2) 1 1) (singleSubSingle (0 : Fin 2) 1 1)
   rw [LieHom.id_apply, traceBilinForm_sl2_cartan_self, zero_mul] at hH; norm_num at hH
 
-/-- **Negative witness (corner embedding `sl₂ ↪ sl₃`)**: the standard upper-left embedding
-`sl (Fin 2) ℚ →ₗ⁅ℚ⁆ sl (Fin 3) ℚ` does not have trace-form ratio `0`. -/
 theorem not_hasFormRatio_sl2ToSl3_zero_witness :
     ¬ (slEmbedding ℚ (Fin.castLEEmb (by decide : 2 ≤ 3))).HasFormRatio
       (traceBilinForm (Fin 2) ℚ) (traceBilinForm (Fin 3) ℚ) 0 := by

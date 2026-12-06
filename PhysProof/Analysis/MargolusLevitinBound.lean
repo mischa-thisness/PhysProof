@@ -3,14 +3,7 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# The Margolus–Levitin inequality for spectral probability measures
-
-The scalar estimate is the one used in Margolus and Levitin,
-*The maximum speed of dynamical evolution*, §2.1, equation (8).
-The measure formulation covers continuous as well as discrete spectra.
-No orthogonalization bound is included among its premises.
--/
+/-! The Margolus–Levitin inequality for spectral probability measures — The scalar estimate is the one used in Margolus and Levitin, The maximum speed of dynamical evolution, §2.1. -/
 
 noncomputable section
 open MeasureTheory Set
@@ -18,7 +11,6 @@ open scoped Topology
 
 namespace PhysProof.Analysis
 
-/-- The area under decreasing cosine exceeds its endpoint rectangle. -/
 theorem mul_cos_le_sin_of_nonneg {x : ℝ} (hx : 0 ≤ x) (hxpi : x ≤ Real.pi) :
     x * Real.cos x ≤ Real.sin x := by
   have hmono : MonotoneOn (fun y : ℝ => Real.sin y - y * Real.cos y)
@@ -37,7 +29,6 @@ theorem mul_cos_le_sin_of_nonneg {x : ℝ} (hx : 0 ≤ x) (hxpi : x ≤ Real.pi)
   have h := hmono ⟨le_rfl, Real.pi_pos.le⟩ ⟨hx, hxpi⟩ hx
   simpa using h
 
-/-- The global trigonometric estimate behind the mean-energy speed limit. -/
 theorem margolus_levitin_cos_lower_bound {x : ℝ} (hx : 0 ≤ x) :
     1 - 2 / Real.pi * (x + Real.sin x) ≤ Real.cos x := by
   have hp : 0 < Real.pi := Real.pi_pos
@@ -70,12 +61,9 @@ theorem margolus_levitin_cos_lower_bound {x : ℝ} (hx : 0 ≤ x) :
     have hcancel : (2 / Real.pi) * Real.pi = 2 := div_mul_cancel₀ 2 hp.ne'
     nlinarith
 
-#check margolus_levitin_cos_lower_bound
-
 assert_pure_kernel mul_cos_le_sin_of_nonneg
 assert_pure_kernel margolus_levitin_cos_lower_bound
 
-/-- Sine of an integrable real function is integrable over a finite measure. -/
 theorem integrable_sin_of_integrable {α : Type*} [MeasurableSpace α]
     {μ : Measure α} [IsFiniteMeasure μ] {f : α → ℝ} (hf : Integrable f μ) :
     Integrable (fun x => Real.sin (f x)) μ :=
@@ -83,7 +71,6 @@ theorem integrable_sin_of_integrable {α : Type*} [MeasurableSpace α]
     (Real.continuous_sin.comp_aestronglyMeasurable hf.aestronglyMeasurable)
     (Filter.Eventually.of_forall (fun x => by simpa using Real.abs_sin_le_one (f x)))
 
-/-- Cosine of an integrable real function is integrable over a finite measure. -/
 theorem integrable_cos_of_integrable {α : Type*} [MeasurableSpace α]
     {μ : Measure α} [IsFiniteMeasure μ] {f : α → ℝ} (hf : Integrable f μ) :
     Integrable (fun x => Real.cos (f x)) μ :=
@@ -91,7 +78,6 @@ theorem integrable_cos_of_integrable {α : Type*} [MeasurableSpace α]
     (Real.continuous_cos.comp_aestronglyMeasurable hf.aestronglyMeasurable)
     (Filter.Eventually.of_forall (fun x => by simpa using Real.abs_cos_le_one (f x)))
 
-/-- Integrating the scalar estimate gives the survival-amplitude bound. -/
 theorem margolus_levitin_integral_lower_bound {α : Type*} [MeasurableSpace α]
     {μ : Measure α} [IsProbabilityMeasure μ] {f : α → ℝ}
     (hf : Integrable f μ) (hpos : ∀ᵐ x ∂μ, 0 ≤ f x) :
@@ -109,7 +95,6 @@ theorem margolus_levitin_integral_lower_bound {α : Type*} [MeasurableSpace α]
   · exact integrable_const (1 : ℝ)
   · exact (hf.add hs).const_mul (2 / Real.pi)
 
-/-- Orthogonality forces a mean phase of at least `π/2`. -/
 theorem margolus_levitin_mean_phase_bound {α : Type*} [MeasurableSpace α]
     {μ : Measure α} [IsProbabilityMeasure μ] {f : α → ℝ}
     (hf : Integrable f μ) (hpos : ∀ᵐ x ∂μ, 0 ≤ f x)
@@ -126,9 +111,6 @@ theorem margolus_levitin_mean_phase_bound {α : Type*} [MeasurableSpace α]
 assert_pure_kernel margolus_levitin_integral_lower_bound
 assert_pure_kernel margolus_levitin_mean_phase_bound
 
-/-- The energy-time bound for an arbitrary nonnegative spectral distribution.
-The cosine and sine equations are the real and imaginary parts of genuine
-orthogonality, not assumptions about the desired energy-time inequality. -/
 theorem margolus_levitin_spectral_action_bound (μ : Measure ℝ) [IsProbabilityMeasure μ]
     (hbar E τ : ℝ) (hhbar : 0 < hbar) (hτ : 0 ≤ τ)
     (hpos : ∀ᵐ ε ∂μ, 0 ≤ ε) (hint : Integrable (fun ε : ℝ => ε) μ)
@@ -144,7 +126,6 @@ theorem margolus_levitin_spectral_action_bound (μ : Measure ℝ) [IsProbability
   have hmul := (le_div_iff₀ hhbar).1 hphase
   nlinarith only [hmul]
 
-/-- The nonnegative-energy condition is necessary for the scalar estimate. -/
 theorem margolus_levitin_scalar_negative_control :
     ¬ (1 - 2 / Real.pi * (-Real.pi + Real.sin (-Real.pi)) ≤ Real.cos (-Real.pi)) := by
   simp only [Real.sin_neg, Real.sin_pi, neg_zero, add_zero, Real.cos_neg, Real.cos_pi]

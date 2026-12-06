@@ -13,45 +13,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.Spectral.LebesgueD
 import Mathlib.MeasureTheory.Measure.Decomposition.Lebesgue
 import TauCeti.Analysis.InnerProductSpace.ProjValMeasure.Null
 
-/-!
-# Two-Way and Three-Way Spectral Lebesgue Decompositions and Local Purity
-
-Building on the spectral subspaces and projections from
-`PaperLib.Analysis.Spectral.LebesgueDecomposition.Basic`, this module establishes the two-way
-continuous/pure-point orthogonal decomposition, the three-way orthogonal Hilbert-space Lebesgue
-decomposition `H = ℋ_ac(P) ⊕ ℋ_sc(P) ⊕ ℋ_pp(P)`, invariance of each spectral subspace under
-spectral projections, commutation of `acProjection`, `scProjection`, and `ppProjection` with all
-bounded Borel spectral integrals, the unique three-way scalar measure decomposition of `P.diag ψ`,
-and subspace/projection/cyclic-set characterizations of local spectral purity on measurable sets.
-
-## Main declarations
-
-- Two-way decomposition (`TauCeti.ProjValMeasure`): `countable_positiveSingletons_diag`,
-  `purePointSubspace_eq_topologicalClosure_iSup_range`,
-  `purePointSubspace_eq_continuousSubspace_orthogonal`,
-  `continuousSubspace_eq_purePointSubspace_orthogonal`,
-  `isCompl_continuousSubspace_purePointSubspace`, `continuousSubspace_sup_purePointSubspace`,
-  `starProjection_continuousSubspace_add_ppProjection`.
-- Three-way orthogonal decomposition, invariance, and commutation (`TauCeti.ProjValMeasure`):
-  `absolutelyContinuousSubspace_le_continuousSubspace`, `orthogonal_absolutelyContinuousSubspace`,
-  `orthogonal_singularSubspace`, `singularContinuousSubspace_eq_inf_orthogonal`,
-  `isOrtho_absolutelyContinuousSubspace_singularContinuousSubspace`,
-  `isOrtho_absolutelyContinuousSubspace_purePointSubspace`,
-  `isOrtho_singularContinuousSubspace_purePointSubspace`, `sup_spectralSubspaces_eq_top`,
-  `acProjection_add_scProjection`, `acProjection_add_scProjection_add_ppProjection`,
-  `image_proj_absolutelyContinuousSubspace_subset`, `commute_acProjection_proj`,
-  `commute_scProjection_proj`, `commute_ppProjection_proj`, `commute_acProjection_integral`,
-  `commute_scProjection_integral`, `commute_ppProjection_integral`.
-- Scalar measure decomposition and uniqueness (`TauCeti.ProjValMeasure`):
-  `diag_acProjection_absolutelyContinuous`, `positiveSingletons_diag_scProjection`,
-  `mutuallySingular_diag_scProjection`, `diag_ppProjection_compl_positiveSingletons`,
-  `diag_eq_add_diag_projections`, `eq_diag_projections_of_measure_decomp`.
-- Local purity and cyclic criteria (`TauCeti.ProjValMeasure`):
-  `isPurelyAbsolutelyContinuousOn_iff_range_le`,
-  `isPurelyAbsolutelyContinuousOn_iff_proj_mul_eq_zero`, `isPurelyAtomicOn_iff_range_le`,
-  `isPurelyAtomicOn_iff_proj_mul_eq_zero`, `isPurelyAbsolutelyContinuousOn_iff_forall_mem`,
-  `isPurelyAtomicOn_iff_forall_mem`.
--/
+/-! Two-Way and Three-Way Spectral Lebesgue Decompositions and Local Purity — Building on the spectral subspaces and projections from. -/
 
 public section
 
@@ -59,8 +21,6 @@ noncomputable section
 
 open MeasureTheory Filter Set Topology
 open scoped InnerProductSpace ENNReal
-
-/-! ### Measure-theoretic and orthogonal-projection helpers -/
 
 private lemma measure_eq_zero_of_countable_of_forall_singleton {X : Type*} [MeasurableSpace X]
     {μ : Measure X} {s : Set X} (hs : s.Countable) (h : ∀ x ∈ s, μ {x} = 0) : μ s = 0 := by
@@ -152,10 +112,6 @@ section Decomposition
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-! ### Continuous and pure-point orthogonal decomposition
-(`\label{thm:spectral-continuous-pure-point}`) -/
-
-/-- For every `ψ`, the atom set of its diagonal scalar measure `P.diag ψ` is countable. -/
 theorem countable_positiveSingletons_diag (P : ProjValMeasure ℝ H) (ψ : H) :
     (Measure.positiveSingletons (P.diag ψ)).Countable :=
   Measure.countable_positiveSingletons (P.diag ψ)
@@ -205,8 +161,6 @@ private lemma purePointSubspace_le_continuousSubspace_orthogonal (P : ProjValMea
     _ = ⟪P.proj A hAm φ, ψ⟫_ℂ := ((P.isSelfAdjoint_proj A hAm).isSymmetric φ ψ).symm
     _ = 0 := by rw [hφA, inner_zero_left]
 
-/-- The pure-point spectral subspace equals the closed linear span of the ranges of all singleton
-spectral projections `P({x})`. -/
 theorem purePointSubspace_eq_topologicalClosure_iSup_range (P : ProjValMeasure ℝ H) :
     P.purePointSubspace =
       (⨆ x : ℝ, (P.proj {x} (measurableSet_singleton x)).range).topologicalClosure := by
@@ -220,42 +174,30 @@ theorem purePointSubspace_eq_topologicalClosure_iSup_range (P : ProjValMeasure �
     _ = Mᗮᗮ := by rw [P.orthogonal_topologicalClosure_iSup_range_singleton]
     _ = M := M.orthogonal_orthogonal
 
-/-- The pure-point spectral subspace is the orthogonal complement of the continuous spectral
-subspace. -/
 theorem purePointSubspace_eq_continuousSubspace_orthogonal (P : ProjValMeasure ℝ H) :
     P.purePointSubspace = P.continuousSubspaceᗮ := by
   rw [P.purePointSubspace_eq_topologicalClosure_iSup_range,
     ← P.orthogonal_topologicalClosure_iSup_range_singleton, Submodule.orthogonal_orthogonal]
 
-/-- The continuous spectral subspace is the orthogonal complement of the pure-point spectral
-subspace. -/
 theorem continuousSubspace_eq_purePointSubspace_orthogonal (P : ProjValMeasure ℝ H) :
     P.continuousSubspace = P.purePointSubspaceᗮ := by
   rw [P.purePointSubspace_eq_continuousSubspace_orthogonal, Submodule.orthogonal_orthogonal]
 
-/-- The continuous and pure-point spectral subspaces are orthogonal complements in `H`. -/
 theorem isCompl_continuousSubspace_purePointSubspace (P : ProjValMeasure ℝ H) :
     IsCompl P.continuousSubspace P.purePointSubspace := by
   rw [P.purePointSubspace_eq_continuousSubspace_orthogonal]
   exact P.continuousSubspace.isCompl_orthogonal
 
-/-- The continuous and pure-point spectral subspaces span `H`. -/
 theorem continuousSubspace_sup_purePointSubspace (P : ProjValMeasure ℝ H) :
     P.continuousSubspace ⊔ P.purePointSubspace = ⊤ :=
   P.isCompl_continuousSubspace_purePointSubspace.sup_eq_top
 
-/-- The orthogonal projections onto `ℋ_c(P)` and `ℋ_pp(P)` sum to the identity operator on `H`. -/
 theorem starProjection_continuousSubspace_add_ppProjection (P : ProjValMeasure ℝ H) :
     P.continuousSubspace.starProjection + P.ppProjection = ContinuousLinearMap.id ℂ H := by
   have hpp : P.ppProjection = P.continuousSubspaceᗮ.starProjection := by
     rw [ppProjection_def]; congr 1; exact P.purePointSubspace_eq_continuousSubspace_orthogonal
   rw [hpp, Submodule.starProjection_orthogonal, add_sub_cancel]
 
-/-! ### Three-way orthogonal Lebesgue decomposition and commutation
-(`\label{thm:spectral-three-way-lebesgue}`) -/
-
-/-- Every vector with an absolutely continuous diagonal measure has a continuous diagonal measure,
-so `ℋ_ac(P) ≤ ℋ_c(P)`. -/
 theorem absolutelyContinuousSubspace_le_continuousSubspace (P : ProjValMeasure ℝ H) :
     P.absolutelyContinuousSubspace ≤ P.continuousSubspace :=
   fun _ hψ ↦ (mem_continuousSubspace_iff P _).2 fun _ ↦
@@ -277,8 +219,6 @@ private lemma singularSubspace_le_orthogonal_absolutelyContinuousSubspace
     _ = ⟪P.proj N hNm φ, η⟫_ℂ := ((P.isSelfAdjoint_proj N hNm).isSymmetric φ η).symm
     _ = 0 := by rw [hφN, inner_zero_left]
 
-/-- The orthogonal complement of the absolutely continuous spectral subspace is the singular
-spectral subspace: `ℋ_ac(P)ᗮ = ℋ_s(P)`. -/
 theorem orthogonal_absolutelyContinuousSubspace (P : ProjValMeasure ℝ H) :
     P.absolutelyContinuousSubspaceᗮ = P.singularSubspace := by
   refine le_antisymm ?_ P.singularSubspace_le_orthogonal_absolutelyContinuousSubspace
@@ -314,13 +254,10 @@ theorem orthogonal_absolutelyContinuousSubspace (P : ProjValMeasure ℝ H) :
       h_ac_mem h_ac_orth
   rw [← h_decomp, h_ac_zero, zero_add]; exact h_s_mem
 
-/-- The orthogonal complement of the singular spectral subspace is the absolutely continuous
-spectral subspace: `ℋ_s(P)ᗮ = ℋ_ac(P)`. -/
 theorem orthogonal_singularSubspace (P : ProjValMeasure ℝ H) :
     P.singularSubspaceᗮ = P.absolutelyContinuousSubspace := by
   rw [← P.orthogonal_absolutelyContinuousSubspace, Submodule.orthogonal_orthogonal]
 
-/-- The singular continuous spectral subspace equals `ℋ_c(P) ⊓ ℋ_ac(P)ᗮ`. -/
 theorem singularContinuousSubspace_eq_inf_orthogonal (P : ProjValMeasure ℝ H) :
     P.singularContinuousSubspace = P.continuousSubspace ⊓ P.absolutelyContinuousSubspaceᗮ := by
   rw [singularContinuousSubspace_def, P.orthogonal_absolutelyContinuousSubspace]
@@ -339,81 +276,68 @@ private theorem purePointSubspace_le_orthogonal_singularContinuousSubspace
   rw [P.purePointSubspace_eq_continuousSubspace_orthogonal, singularContinuousSubspace_def]
   exact Submodule.orthogonal_le inf_le_left
 
-/-- `ℋ_ac(P)` and `ℋ_sc(P)` are mutually orthogonal subspaces of `H`. -/
 theorem isOrtho_absolutelyContinuousSubspace_singularContinuousSubspace (P : ProjValMeasure ℝ H) :
     P.absolutelyContinuousSubspace.IsOrtho P.singularContinuousSubspace :=
   Submodule.isOrtho_iff_le.2 (Submodule.le_orthogonal_iff_le_orthogonal.2
     P.singularContinuousSubspace_le_orthogonal_absolutelyContinuousSubspace)
 
-/-- The absolutely continuous and pure-point spectral subspaces are mutually orthogonal. -/
 theorem isOrtho_absolutelyContinuousSubspace_purePointSubspace (P : ProjValMeasure ℝ H) :
     P.absolutelyContinuousSubspace.IsOrtho P.purePointSubspace :=
   Submodule.isOrtho_iff_le.2 (Submodule.le_orthogonal_iff_le_orthogonal.2
     P.purePointSubspace_le_orthogonal_absolutelyContinuousSubspace)
 
-/-- The singular continuous and pure-point spectral subspaces are mutually orthogonal. -/
 theorem isOrtho_singularContinuousSubspace_purePointSubspace (P : ProjValMeasure ℝ H) :
     P.singularContinuousSubspace.IsOrtho P.purePointSubspace :=
   Submodule.isOrtho_iff_le.2 (Submodule.le_orthogonal_iff_le_orthogonal.2
     P.purePointSubspace_le_orthogonal_singularContinuousSubspace)
 
-/-- The continuous spectral subspace splits orthogonally as `ℋ_ac(P) ⊔ ℋ_sc(P)`. -/
 theorem absolutelyContinuousSubspace_sup_singularContinuousSubspace (P : ProjValMeasure ℝ H) :
     P.absolutelyContinuousSubspace ⊔ P.singularContinuousSubspace = P.continuousSubspace := by
   rw [P.singularContinuousSubspace_eq_inf_orthogonal, inf_comm]
   exact Submodule.sup_orthogonal_inf_of_hasOrthogonalProjection
     P.absolutelyContinuousSubspace_le_continuousSubspace
 
-/-- The three spectral subspaces `ℋ_ac(P)`, `ℋ_sc(P)`, and `ℋ_pp(P)` span `H`. -/
 theorem sup_spectralSubspaces_eq_top (P : ProjValMeasure ℝ H) :
     P.absolutelyContinuousSubspace ⊔ P.singularContinuousSubspace ⊔ P.purePointSubspace = ⊤ := by
   rw [P.absolutelyContinuousSubspace_sup_singularContinuousSubspace,
     P.continuousSubspace_sup_purePointSubspace]
 
-/-- The projections `P.acProjection` and `P.scProjection` satisfy `P_ac * P_sc = 0`. -/
 @[simp] theorem acProjection_mul_scProjection (P : ProjValMeasure ℝ H) :
     P.acProjection * P.scProjection = 0 := by
   rw [acProjection_def, scProjection_def]
   exact starProjection_mul_starProjection_eq_zero
     P.singularContinuousSubspace_le_orthogonal_absolutelyContinuousSubspace
 
-/-- The projections `P.scProjection` and `P.acProjection` satisfy `P_sc * P_ac = 0`. -/
 @[simp] theorem scProjection_mul_acProjection (P : ProjValMeasure ℝ H) :
     P.scProjection * P.acProjection = 0 := by
   rw [scProjection_def, acProjection_def]
   exact starProjection_mul_starProjection_eq_zero (Submodule.le_orthogonal_iff_le_orthogonal.2
     P.singularContinuousSubspace_le_orthogonal_absolutelyContinuousSubspace)
 
-/-- The projections `P.acProjection` and `P.ppProjection` satisfy `P_ac * P_pp = 0`. -/
 @[simp] theorem acProjection_mul_ppProjection (P : ProjValMeasure ℝ H) :
     P.acProjection * P.ppProjection = 0 := by
   rw [acProjection_def, ppProjection_def]
   exact starProjection_mul_starProjection_eq_zero
     P.purePointSubspace_le_orthogonal_absolutelyContinuousSubspace
 
-/-- The projections `P.ppProjection` and `P.acProjection` satisfy `P_pp * P_ac = 0`. -/
 @[simp] theorem ppProjection_mul_acProjection (P : ProjValMeasure ℝ H) :
     P.ppProjection * P.acProjection = 0 := by
   rw [ppProjection_def, acProjection_def]
   exact starProjection_mul_starProjection_eq_zero (Submodule.le_orthogonal_iff_le_orthogonal.2
     P.purePointSubspace_le_orthogonal_absolutelyContinuousSubspace)
 
-/-- The projections `P.scProjection` and `P.ppProjection` satisfy `P_sc * P_pp = 0`. -/
 @[simp] theorem scProjection_mul_ppProjection (P : ProjValMeasure ℝ H) :
     P.scProjection * P.ppProjection = 0 := by
   rw [scProjection_def, ppProjection_def]
   exact starProjection_mul_starProjection_eq_zero
     P.purePointSubspace_le_orthogonal_singularContinuousSubspace
 
-/-- The projections `P.ppProjection` and `P.scProjection` satisfy `P_pp * P_sc = 0`. -/
 @[simp] theorem ppProjection_mul_scProjection (P : ProjValMeasure ℝ H) :
     P.ppProjection * P.scProjection = 0 := by
   rw [ppProjection_def, scProjection_def]
   exact starProjection_mul_starProjection_eq_zero (Submodule.le_orthogonal_iff_le_orthogonal.2
     P.purePointSubspace_le_orthogonal_singularContinuousSubspace)
 
-/-- The sum of the absolutely continuous and singular continuous projections equals the orthogonal
-projection onto `ℋ_c(P)`. -/
 theorem acProjection_add_scProjection (P : ProjValMeasure ℝ H) :
     P.acProjection + P.scProjection = P.continuousSubspace.starProjection := by
   ext ψ; symm
@@ -441,28 +365,21 @@ theorem acProjection_add_scProjection (P : ProjValMeasure ℝ H) :
         P.singularContinuousSubspace_le_orthogonal_absolutelyContinuousSubspace
         (P.acProjection_apply_mem ψ))
 
-/-- The spectral projections `P_ac`, `P_sc`, and `P_pp` sum to the identity on `H`. -/
 theorem acProjection_add_scProjection_add_ppProjection (P : ProjValMeasure ℝ H) :
     P.acProjection + P.scProjection + P.ppProjection = ContinuousLinearMap.id ℂ H := by
   rw [P.acProjection_add_scProjection, P.starProjection_continuousSubspace_add_ppProjection]
 
-/-- Every vector in `H` decomposes as the sum of its absolutely continuous, singular continuous,
-and pure-point projections. -/
 theorem acProjection_apply_add_scProjection_apply_add_ppProjection_apply
     (P : ProjValMeasure ℝ H) (ψ : H) :
     P.acProjection ψ + P.scProjection ψ + P.ppProjection ψ = ψ := by
   simpa using DFunLike.congr_fun P.acProjection_add_scProjection_add_ppProjection ψ
 
-/-! ### Invariance under spectral projections and commutation with Borel calculus -/
-
-/-- For measurable `U`, `P.proj U hU` preserves membership in `P.continuousSubspace`. -/
 theorem proj_apply_mem_continuousSubspace (P : ProjValMeasure ℝ H) {U : Set ℝ}
     (hU : MeasurableSet U) {ψ : H} (hψ : ψ ∈ P.continuousSubspace) :
     P.proj U hU ψ ∈ P.continuousSubspace := by
   rw [mem_continuousSubspace_iff] at hψ ⊢; intro x
   rw [P.diag_proj hU]; exact le_antisymm ((Measure.restrict_apply_le _ _).trans (hψ x).le) zero_le
 
-/-- For measurable `U`, `P.proj U hU` preserves membership in `P.purePointSubspace`. -/
 theorem proj_apply_mem_purePointSubspace (P : ProjValMeasure ℝ H) {U : Set ℝ}
     (hU : MeasurableSet U) {ψ : H} (hψ : ψ ∈ P.purePointSubspace) :
     P.proj U hU ψ ∈ P.purePointSubspace := by
@@ -471,66 +388,56 @@ theorem proj_apply_mem_purePointSubspace (P : ProjValMeasure ℝ H) {U : Set ℝ
     (P.countable_positiveSingletons_diag ψ)
     (le_antisymm ((Measure.restrict_apply_le _ _).trans hψ.le) zero_le)
 
-/-- For measurable `U`, `P.proj U hU` preserves membership in `P.absolutelyContinuousSubspace`. -/
 theorem proj_apply_mem_absolutelyContinuousSubspace (P : ProjValMeasure ℝ H) {U : Set ℝ}
     (hU : MeasurableSet U) {ψ : H} (hψ : ψ ∈ P.absolutelyContinuousSubspace) :
     P.proj U hU ψ ∈ P.absolutelyContinuousSubspace := by
   rw [mem_absolutelyContinuousSubspace_iff] at hψ ⊢; rw [P.diag_proj hU]
   exact Measure.restrict_le_self.absolutelyContinuous.trans hψ
 
-/-- For measurable `U`, `P.proj U hU` preserves membership in `P.singularSubspace`. -/
 theorem proj_apply_mem_singularSubspace (P : ProjValMeasure ℝ H) {U : Set ℝ}
     (hU : MeasurableSet U) {ψ : H} (hψ : ψ ∈ P.singularSubspace) :
     P.proj U hU ψ ∈ P.singularSubspace := by
   rw [mem_singularSubspace_iff] at hψ ⊢; rw [P.diag_proj hU]; exact hψ.restrict U
 
-/-- For measurable `U`, `P.proj U hU` preserves membership in `P.singularContinuousSubspace`. -/
 theorem proj_apply_mem_singularContinuousSubspace (P : ProjValMeasure ℝ H) {U : Set ℝ}
     (hU : MeasurableSet U) {ψ : H} (hψ : ψ ∈ P.singularContinuousSubspace) :
     P.proj U hU ψ ∈ P.singularContinuousSubspace := by
   rw [singularContinuousSubspace_def] at hψ ⊢
   exact ⟨P.proj_apply_mem_continuousSubspace hU hψ.1, P.proj_apply_mem_singularSubspace hU hψ.2⟩
 
-/-- Every spectral projection maps `ℋ_ac(P)` into `ℋ_ac(P)`. -/
 theorem image_proj_absolutelyContinuousSubspace_subset (P : ProjValMeasure ℝ H) {U : Set ℝ}
     (hU : MeasurableSet U) :
     P.proj U hU '' (P.absolutelyContinuousSubspace : Set H) ⊆
       (P.absolutelyContinuousSubspace : Set H) := by
   rintro _ ⟨ψ, hψ, rfl⟩; exact P.proj_apply_mem_absolutelyContinuousSubspace hU hψ
 
-/-- Every spectral projection maps `ℋ_sc(P)` into `ℋ_sc(P)`. -/
 theorem image_proj_singularContinuousSubspace_subset (P : ProjValMeasure ℝ H) {U : Set ℝ}
     (hU : MeasurableSet U) :
     P.proj U hU '' (P.singularContinuousSubspace : Set H) ⊆
       (P.singularContinuousSubspace : Set H) := by
   rintro _ ⟨ψ, hψ, rfl⟩; exact P.proj_apply_mem_singularContinuousSubspace hU hψ
 
-/-- Every spectral projection maps `ℋ_pp(P)` into `ℋ_pp(P)`. -/
 theorem image_proj_purePointSubspace_subset (P : ProjValMeasure ℝ H) {U : Set ℝ}
     (hU : MeasurableSet U) :
     P.proj U hU '' (P.purePointSubspace : Set H) ⊆ (P.purePointSubspace : Set H) := by
   rintro _ ⟨ψ, hψ, rfl⟩; exact P.proj_apply_mem_purePointSubspace hU hψ
 
-/-- For measurable `U`, the submodule image of `ℋ_ac(P)` under `P.proj U hU` lies in `ℋ_ac(P)`. -/
 theorem map_proj_absolutelyContinuousSubspace_le (P : ProjValMeasure ℝ H) {U : Set ℝ}
     (hU : MeasurableSet U) :
     P.absolutelyContinuousSubspace.map (P.proj U hU : H →ₗ[ℂ] H) ≤
       P.absolutelyContinuousSubspace :=
   Submodule.map_le_iff_le_comap.2 fun _ hψ ↦ P.proj_apply_mem_absolutelyContinuousSubspace hU hψ
 
-/-- For measurable `U`, the submodule image of `ℋ_sc(P)` under `P.proj U hU` lies in `ℋ_sc(P)`. -/
 theorem map_proj_singularContinuousSubspace_le (P : ProjValMeasure ℝ H) {U : Set ℝ}
     (hU : MeasurableSet U) :
     P.singularContinuousSubspace.map (P.proj U hU : H →ₗ[ℂ] H) ≤ P.singularContinuousSubspace :=
   Submodule.map_le_iff_le_comap.2 fun _ hψ ↦ P.proj_apply_mem_singularContinuousSubspace hU hψ
 
-/-- For measurable `U`, the submodule image of `ℋ_pp(P)` under `P.proj U hU` lies in `ℋ_pp(P)`. -/
 theorem map_proj_purePointSubspace_le (P : ProjValMeasure ℝ H) {U : Set ℝ}
     (hU : MeasurableSet U) :
     P.purePointSubspace.map (P.proj U hU : H →ₗ[ℂ] H) ≤ P.purePointSubspace :=
   Submodule.map_le_iff_le_comap.2 fun _ hψ ↦ P.proj_apply_mem_purePointSubspace hU hψ
 
-/-- The absolutely continuous projection `P_ac` commutes with every `P(U)`. -/
 theorem commute_acProjection_proj (P : ProjValMeasure ℝ H) {U : Set ℝ} (hU : MeasurableSet U) :
     Commute P.acProjection (P.proj U hU) := by
   rw [acProjection_def]
@@ -545,7 +452,6 @@ theorem commute_acProjection_proj (P : ProjValMeasure ℝ H) {U : Set ℝ} (hU :
     (fun ψ ↦ P.purePointSubspace_le_orthogonal_absolutelyContinuousSubspace
       (P.proj_apply_mem_purePointSubspace hU (P.ppProjection_apply_mem ψ)))
 
-/-- The singular continuous projection `P_sc` commutes with every spectral projection `P(U)`. -/
 theorem commute_scProjection_proj (P : ProjValMeasure ℝ H) {U : Set ℝ} (hU : MeasurableSet U) :
     Commute P.scProjection (P.proj U hU) := by
   rw [scProjection_def]
@@ -561,7 +467,6 @@ theorem commute_scProjection_proj (P : ProjValMeasure ℝ H) {U : Set ℝ} (hU :
     (fun ψ ↦ P.purePointSubspace_le_orthogonal_singularContinuousSubspace
       (P.proj_apply_mem_purePointSubspace hU (P.ppProjection_apply_mem ψ)))
 
-/-- The pure-point projection `P_pp` commutes with every spectral projection `P(U)`. -/
 theorem commute_ppProjection_proj (P : ProjValMeasure ℝ H) {U : Set ℝ} (hU : MeasurableSet U) :
     Commute P.ppProjection (P.proj U hU) := by
   rw [ppProjection_def]
@@ -578,49 +483,34 @@ theorem commute_ppProjection_proj (P : ProjValMeasure ℝ H) {U : Set ℝ} (hU :
       P.purePointSubspace_le_orthogonal_singularContinuousSubspace
       (P.proj_apply_mem_singularContinuousSubspace hU (P.scProjection_apply_mem ψ)))
 
-/-- The absolutely continuous projection `P_ac` commutes with every bounded Borel spectral
-integral `P.integral φ`. -/
 theorem commute_acProjection_integral (P : ProjValMeasure ℝ H) (φ : BoundedBorelFunction ℝ) :
     Commute P.acProjection (P.integral φ) :=
   (P.forall_commute_integral_iff P.acProjection).2 (fun _ hB ↦ P.commute_acProjection_proj hB) φ
 
-/-- The singular continuous projection `P_sc` commutes with every bounded Borel spectral integral
-`P.integral φ`. -/
 theorem commute_scProjection_integral (P : ProjValMeasure ℝ H) (φ : BoundedBorelFunction ℝ) :
     Commute P.scProjection (P.integral φ) :=
   (P.forall_commute_integral_iff P.scProjection).2 (fun _ hB ↦ P.commute_scProjection_proj hB) φ
 
-/-- The pure-point projection `P_pp` commutes with every bounded Borel spectral integral
-`P.integral φ`. -/
 theorem commute_ppProjection_integral (P : ProjValMeasure ℝ H) (φ : BoundedBorelFunction ℝ) :
     Commute P.ppProjection (P.integral φ) :=
   (P.forall_commute_integral_iff P.ppProjection).2 (fun _ hB ↦ P.commute_ppProjection_proj hB) φ
 
-/-! ### Three-way scalar measure decomposition and uniqueness -/
-
-/-- For every `ψ`, `P.diag (P.acProjection ψ)` is absolutely continuous relative to `volume`. -/
 theorem diag_acProjection_absolutelyContinuous (P : ProjValMeasure ℝ H) (ψ : H) :
     P.diag (P.acProjection ψ) ≪ volume :=
   (mem_absolutelyContinuousSubspace_iff P _).1 (P.acProjection_apply_mem ψ)
 
-/-- For every `ψ`, the diagonal scalar measure of `P.scProjection ψ` has no atoms. -/
 @[simp] theorem positiveSingletons_diag_scProjection (P : ProjValMeasure ℝ H) (ψ : H) :
     Measure.positiveSingletons (P.diag (P.scProjection ψ)) = ∅ := by
   ext x; simp [((mem_singularContinuousSubspace_iff P _).1 (P.scProjection_apply_mem ψ)).1 x]
 
-/-- For every `ψ`, `P.diag (P.scProjection ψ)` is mutually singular with respect to `volume`. -/
 theorem mutuallySingular_diag_scProjection (P : ProjValMeasure ℝ H) (ψ : H) :
     (P.diag (P.scProjection ψ)).MutuallySingular volume :=
   ((mem_singularContinuousSubspace_iff P _).1 (P.scProjection_apply_mem ψ)).2
 
-/-- For every `ψ`, the diagonal scalar measure of `P.ppProjection ψ` vanishes outside its atom
-set. -/
 @[simp] theorem diag_ppProjection_compl_positiveSingletons (P : ProjValMeasure ℝ H) (ψ : H) :
     P.diag (P.ppProjection ψ) (Measure.positiveSingletons (P.diag (P.ppProjection ψ)))ᶜ = 0 :=
   (mem_purePointSubspace_iff P _).1 (P.ppProjection_apply_mem ψ)
 
-/-- Every diagonal scalar measure `P.diag ψ` decomposes into the sum of the diagonal measures of
-`P_ac ψ`, `P_sc ψ`, and `P_pp ψ`. -/
 theorem diag_eq_add_diag_projections (P : ProjValMeasure ℝ H) (ψ : H) :
     P.diag ψ = P.diag (P.acProjection ψ) + P.diag (P.scProjection ψ) +
       P.diag (P.ppProjection ψ) := by
@@ -649,11 +539,6 @@ theorem diag_eq_add_diag_projections (P : ProjValMeasure ℝ H) (ψ : H) :
     rw [h_ac_pp, h_sc_pp, add_zero]
   rw [h123, h12]
 
-/-- Uniqueness of the three-way Lebesgue decomposition of `P.diag ψ`: if
-`P.diag ψ = ν_ac + ν_sc + ν_pp` with `ν_ac ≪ volume`, `Measure.positiveSingletons ν_sc = ∅`,
-`ν_sc ⟂ₘ volume`, and `ν_pp (Measure.positiveSingletons ν_pp)ᶜ = 0`, then `ν_ac`, `ν_sc`, and
-`ν_pp` coincide with `P.diag (P.acProjection ψ)`, `P.diag (P.scProjection ψ)`, and
-`P.diag (P.ppProjection ψ)`. -/
 theorem eq_diag_projections_of_measure_decomp (P : ProjValMeasure ℝ H) (ψ : H)
     {ν_ac ν_sc ν_pp : Measure ℝ} (hsum : P.diag ψ = ν_ac + ν_sc + ν_pp) (hac : ν_ac ≪ volume)
     (hsc_cont : Measure.positiveSingletons ν_sc = ∅) (hsc_sing : ν_sc.MutuallySingular volume)
@@ -700,11 +585,6 @@ theorem eq_diag_projections_of_measure_decomp (P : ProjValMeasure ℝ H) (ψ : H
       (P.diag_ppProjection_compl_positiveSingletons ψ))
   exact ⟨hac_eq, hsc_eq, hpp_eq⟩
 
-/-! ### Subspace characterizations of local spectral purity and cyclic criterion
-(`\label{prop:spectral-local-purity-cyclic}`) -/
-
-/-- For a measurable set `U`, `P` is purely absolutely continuous on `U` if and only if the range
-of `P(U)` lies in `ℋ_ac(P)`. -/
 theorem isPurelyAbsolutelyContinuousOn_iff_range_le (P : ProjValMeasure ℝ H) {U : Set ℝ}
     (hU : MeasurableSet U) :
     P.IsPurelyAbsolutelyContinuousOn U ↔ (P.proj U hU).range ≤ P.absolutelyContinuousSubspace := by
@@ -713,8 +593,6 @@ theorem isPurelyAbsolutelyContinuousOn_iff_range_le (P : ProjValMeasure ℝ H) {
     rw [mem_absolutelyContinuousSubspace_iff, ← P.restrict_diag_eq_diag_proj hU]; exact h ψ
   · rw [P.restrict_diag_eq_diag_proj hU, ← mem_absolutelyContinuousSubspace_iff]; exact h ⟨ψ, rfl⟩
 
-/-- For a measurable set `U`, `P` is purely absolutely continuous on `U` if and only if
-`P(U) P_sc = 0` and `P(U) P_pp = 0`. -/
 theorem isPurelyAbsolutelyContinuousOn_iff_proj_mul_eq_zero (P : ProjValMeasure ℝ H) {U : Set ℝ}
     (hU : MeasurableSet U) :
     P.IsPurelyAbsolutelyContinuousOn U ↔
@@ -735,8 +613,6 @@ theorem isPurelyAbsolutelyContinuousOn_iff_proj_mul_eq_zero (P : ProjValMeasure 
         (Submodule.le_orthogonal_iff_le_orthogonal.2
           P.purePointSubspace_le_orthogonal_absolutelyContinuousSubspace hw))
 
-/-- For a measurable set `U`, `P` is purely atomic on `U` if and only if the range of `P(U)` lies
-in `ℋ_pp(P)`. -/
 theorem isPurelyAtomicOn_iff_range_le (P : ProjValMeasure ℝ H) {U : Set ℝ}
     (hU : MeasurableSet U) :
     P.IsPurelyAtomicOn U ↔ (P.proj U hU).range ≤ P.purePointSubspace := by
@@ -745,8 +621,6 @@ theorem isPurelyAtomicOn_iff_range_le (P : ProjValMeasure ℝ H) {U : Set ℝ}
     rw [mem_purePointSubspace_iff, ← P.restrict_diag_eq_diag_proj hU]; exact h ψ
   · rw [P.restrict_diag_eq_diag_proj hU, ← mem_purePointSubspace_iff]; exact h ⟨ψ, rfl⟩
 
-/-- For a measurable set `U`, `P` is purely atomic on `U` if and only if `P(U) P_ac = 0` and
-`P(U) P_sc = 0`. -/
 theorem isPurelyAtomicOn_iff_proj_mul_eq_zero (P : ProjValMeasure ℝ H) {U : Set ℝ}
     (hU : MeasurableSet U) :
     P.IsPurelyAtomicOn U ↔
@@ -767,9 +641,6 @@ theorem isPurelyAtomicOn_iff_proj_mul_eq_zero (P : ProjValMeasure ℝ H) {U : Se
       exact starProjection_apply_eq_zero_of_mem_orthogonal
         (P.purePointSubspace_le_orthogonal_singularContinuousSubspace hw))
 
-/-- Cyclic-set criterion for local absolute continuity: if `S` is `P`-cyclic and `U` is measurable,
-then `P` is purely absolutely continuous on `U` if and only if `(P.diag v).restrict U ≪ volume` for
-every `v ∈ S`. -/
 theorem isPurelyAbsolutelyContinuousOn_iff_forall_mem (P : ProjValMeasure ℝ H) {S : Set H}
     (hS : (Submodule.span ℂ
       {w : H | ∃ (B : Set ℝ) (hB : MeasurableSet B) (v : H),
@@ -784,9 +655,6 @@ theorem isPurelyAbsolutelyContinuousOn_iff_forall_mem (P : ProjValMeasure ℝ H)
   rw [Measure.restrict_apply hE]
   exact (P.proj_eq_zero_iff_forall_diag_apply_eq_zero (E ∩ U) (hE.inter hU)).1 hproj0 ψ
 
-/-- Countable cyclic-set criterion for local pure atomicity: if `S` is a countable `P`-cyclic set
-and `U` is measurable, then `P` is purely atomic on `U` if and only if `(P.diag v).restrict U` is
-purely atomic for every `v ∈ S`. -/
 theorem isPurelyAtomicOn_iff_forall_mem (P : ProjValMeasure ℝ H) {S : Set H} (hSc : S.Countable)
     (hS : (Submodule.span ℂ
       {w : H | ∃ (B : Set ℝ) (hB : MeasurableSet B) (v : H),

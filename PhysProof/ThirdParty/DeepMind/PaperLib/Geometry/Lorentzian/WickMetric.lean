@@ -28,46 +28,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Conformal
 import TauCeti.Geometry.Manifold.Riemannian.Gradient.Basic
 import TauCeti.Topology.Algebra.Module.BilinearForm
 
-/-!
-# Temporal Functions, Wick-Rotated Metrics, and Compact Metric Comparison
-
-This module develops the Riemannian and causal comparison tools around smooth temporal functions
-on a Lorentzian manifold:
-
-* **Lorentzian gradients and temporal functions**: `TauCeti.Manifold.lorentzGrad`, smooth temporal
-  functions `TauCeti.Manifold.IsTemporalFunction`, steep temporal functions
-  `TauCeti.Manifold.IsSteepTemporalFunction`, and `h`-steep temporal functions
-  `TauCeti.Manifold.IsHSteepTemporalFunction`.
-* **Müller--Sánchez decomposition and Wick-rotated Riemannian metric**: the lapse function
-  `TauCeti.Manifold.temporalLapse`, the spatial bilinear form
-  `TauCeti.Manifold.temporalSpatialBilin` satisfying the orthogonal splitting `g = -α dτ² + ḡ`,
-  and the smooth Wick-rotated Riemannian metric `TauCeti.Manifold.wickMetric` (`g_W = dτ² + α⁻¹ ḡ`)
-  together with its pointwise causal norm bounds.
-* **Complete conformal rescaling and compact comparison**: the conformal Nomizu--Ozeki theorem
-  `TauCeti.Manifold.exists_complete_conformal_contMDiffRiemannianMetric` producing a complete
-  proper rescaling `g_R = Ω² g₀` (`Ω ≥ 1`), the general topological local-to-compact bi-Lipschitz
-  lemma `TauCeti.Manifold.exists_biLip_on_compact_of_local`, Burtscher's theorem on the
-  bi-Lipschitz equivalence of any two smooth Riemannian metrics on compact subsets
-  `TauCeti.Manifold.exists_biLip_riemannianDist_on_compact`, and the conformal length and distance
-  comparison bounds on compact subsets (`TauCeti.Manifold.exists_biLip_conformal_on_compact`).
-* **Non-vacuity witnesses**: `2`-dimensional Minkowski space with `τ(x, t) = t` as a steep
-  temporal function whose Wick metric is the standard Euclidean metric, contrasted with non-steep
-  and non-temporal witnesses.
-
-## Main declarations
-
-* `TauCeti.Manifold.lorentzGrad`, `TauCeti.Manifold.contMDiff_lorentzGrad`
-* `TauCeti.Manifold.IsTemporalFunction`, `TauCeti.Manifold.IsSteepTemporalFunction`,
-  `TauCeti.Manifold.IsHSteepTemporalFunction`
-* `TauCeti.Manifold.temporalLapse`, `TauCeti.Manifold.temporalSpatialBilin`,
-  `TauCeti.Manifold.muller_sanchez_decomp`
-* `TauCeti.Manifold.wickMetric`, `TauCeti.Manifold.abs_mvfderiv_le_wick_norm`,
-  `TauCeti.Manifold.wick_norm_le_sqrt_two_mul_abs_mvfderiv`
-* `TauCeti.Manifold.exists_complete_conformal_contMDiffRiemannianMetric`
-* `TauCeti.Manifold.exists_biLip_on_compact_of_local`,
-  `TauCeti.Manifold.exists_biLip_riemannianDist_on_compact`,
-  `TauCeti.Manifold.exists_biLip_conformal_on_compact`
--/
+/-! Temporal Functions, Wick-Rotated Metrics, and Compact Metric Comparison — This module develops the Riemannian and causal comparison tools around smooth temporal functions. -/
 
 public section
 
@@ -85,13 +46,10 @@ variable
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
 
-/-- The **Lorentzian gradient** `∇_g f` of a scalar function `f : X → ℝ` with respect to a smooth
-nondegenerate metric `g`, defined pointwise as the sharp musical dual of `df`. -/
 @[expose] def lorentzGrad (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (f : X → ℝ) (x : X) : TangentSpace I x :=
   g.sharp x (mvfderiv I f x)
 
-/-- Unfolding lemma for `TauCeti.Manifold.lorentzGrad`. -/
 theorem lorentzGrad_def (g : ContMDiffNondegenerateMetric (I := I) (M := X)) (f : X → ℝ) (x : X) :
     lorentzGrad g f x = g.sharp x (mvfderiv I f x) :=
   rfl
@@ -108,26 +66,20 @@ theorem apply_apply_lorentzGrad (g : ContMDiffNondegenerateMetric (I := I) (M :=
     g x v (lorentzGrad g f x) = mvfderiv I f x v :=
   g.apply_apply_sharp x (mvfderiv I f x) v
 
-/-- A tangent vector equals `lorentzGrad g f x` iff pairing with `g x` reproduces `df_x`. -/
 theorem eq_lorentzGrad_iff (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (f : X → ℝ) (x : X) (w : TangentSpace I x) :
     w = lorentzGrad g f x ↔ ∀ v, g x w v = mvfderiv I f x v :=
   g.eq_sharp_iff x w (mvfderiv I f x)
 
-/-- The Lorentzian gradient of a smooth function is a smooth vector field. -/
 theorem contMDiff_lorentzGrad (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     {f : X → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) ∞ f) :
     ContMDiff I I.tangent ∞ (fun x : X ↦ TotalSpace.mk' E x (lorentzGrad g f x)) :=
   g.contMDiff_sharp le_rfl (ContMDiff.contMDiff_totalSpaceMk_mvfderiv (n := ∞) (by simpa using hf))
 
-/-- A smooth function `τ : X → ℝ` is a **temporal function** with respect to a time orientation
-`τ_or` for `g` if its gradient `∇τ` is everywhere past-directed timelike, equivalently `-∇τ` is
-everywhere future-directed timelike. -/
 def IsTemporalFunction {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ_or : TimeOrientation g) (τ : X → ℝ) : Prop :=
   ContMDiff I 𝓘(ℝ, ℝ) ∞ τ ∧ ∀ x : X, IsFutureTimelikeVector τ_or x (-lorentzGrad g τ x)
 
-/-- Unfolding lemma for `TauCeti.Manifold.IsTemporalFunction`. -/
 theorem isTemporalFunction_def {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ_or : TimeOrientation g) (τ : X → ℝ) :
     IsTemporalFunction τ_or τ ↔
@@ -159,8 +111,6 @@ theorem IsTemporalFunction.grad_ne_zero {g : ContMDiffNondegenerateMetric (I := 
   have h := hτ.grad_timelike x
   simp only [h0, map_zero, lt_self_iff_false] at h
 
-/-- Along any future-directed causal vector `v` in a Lorentzian spacetime `(X, g, τ_or)`, the
-differential `dτ(v)` of a temporal function is strictly positive. -/
 theorem IsTemporalFunction.mvfderiv_pos_of_isFutureCausalVector {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ_or : TimeOrientation g} {τ : X → ℝ} (hτ : IsTemporalFunction τ_or τ)
@@ -170,12 +120,10 @@ theorem IsTemporalFunction.mvfderiv_pos_of_isFutureCausalVector {n : ℕ}
   rw [map_neg, neg_apply, apply_lorentzGrad_apply] at hneg
   linarith
 
-/-- A temporal function `τ` is **steep** if `g(∇τ, ∇τ) ≤ -1` everywhere on `X`. -/
 def IsSteepTemporalFunction {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ_or : TimeOrientation g) (τ : X → ℝ) : Prop :=
   IsTemporalFunction τ_or τ ∧ ∀ x : X, g x (lorentzGrad g τ x) (lorentzGrad g τ x) ≤ -1
 
-/-- Unfolding lemma for `TauCeti.Manifold.IsSteepTemporalFunction`. -/
 theorem isSteepTemporalFunction_def {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ_or : TimeOrientation g) (τ : X → ℝ) :
     IsSteepTemporalFunction τ_or τ ↔
@@ -194,8 +142,6 @@ theorem IsSteepTemporalFunction.isTemporalFunction
     (hτ : IsSteepTemporalFunction τ_or τ) : IsTemporalFunction τ_or τ :=
   hτ.1
 
-/-- Given a smooth Riemannian metric `h`, a temporal function `τ` is **`h`-steep** if
-`√(h(v, v)) ≤ dτ(v)` for every future-directed causal vector `v`. -/
 def IsHSteepTemporalFunction {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ_or : TimeOrientation g)
     (h : Bundle.ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
@@ -204,7 +150,6 @@ def IsHSteepTemporalFunction {g : ContMDiffNondegenerateMetric (I := I) (M := X)
     ∀ (x : X) (v : TangentSpace I x), IsFutureCausalVector τ_or x v →
       Real.sqrt (h.inner x v v) ≤ mvfderiv I τ x v
 
-/-- Unfolding lemma for `TauCeti.Manifold.IsHSteepTemporalFunction`. -/
 theorem isHSteepTemporalFunction_def {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ_or : TimeOrientation g)
     (h : Bundle.ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
@@ -232,8 +177,6 @@ theorem IsHSteepTemporalFunction.isTemporalFunction
     (hτ : IsHSteepTemporalFunction τ_or h τ) : IsTemporalFunction τ_or τ :=
   hτ.1
 
-/-- In a Lorentzian spacetime, `h`-steepness of a temporal function is equivalent to the squared
-inequality `h(v, v) ≤ dτ(v)²` for all future-directed causal vectors `v`. -/
 theorem isHSteepTemporalFunction_iff_sq {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     (τ_or : TimeOrientation g)
@@ -266,12 +209,10 @@ variable
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
 
-/-- The **temporal lapse function** `α = (-g(∇τ, ∇τ))⁻¹` associated to a temporal function `τ`. -/
 @[expose] def temporalLapse (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (τ : X → ℝ) (x : X) : ℝ :=
   (-g x (lorentzGrad g τ x) (lorentzGrad g τ x))⁻¹
 
-/-- Unfolding lemma for `TauCeti.Manifold.temporalLapse`. -/
 theorem temporalLapse_def (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (τ : X → ℝ) (x : X) :
     temporalLapse g τ x = (-g x (lorentzGrad g τ x) (lorentzGrad g τ x))⁻¹ :=
@@ -290,15 +231,12 @@ private theorem contMDiff_grad_self_pairing
   have hpair := g.contMDiff.clm_bundle_apply₂ hgrad hgrad
   exact fun x ↦ (contMDiffAt_totalSpace_iff.mp (hpair x)).2
 
-/-- The temporal lapse function `α = (-g(∇τ, ∇τ))⁻¹` of a temporal function is smooth. -/
 theorem contMDiff_temporalLapse {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     {τ_or : TimeOrientation g} {τ : X → ℝ} (hτ : IsTemporalFunction τ_or τ) :
     ContMDiff I 𝓘(ℝ, ℝ) ∞ (temporalLapse g τ) :=
   (contMDiff_grad_self_pairing g hτ.contMDiff).neg.inv₀ fun x ↦
     neg_ne_zero.mpr (hτ.grad_timelike x).ne
 
-/-- The **spatial bilinear form** `ḡ = g + α dτ ⊗ dτ` in the Müller--Sánchez orthogonal
-splitting of `g` along the temporal function `τ`. -/
 @[expose] def temporalSpatialBilin (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (τ : X → ℝ) (x : X) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
   g x + temporalLapse g τ x • (mvfderiv I τ x).smulRight (mvfderiv I τ x)
@@ -328,7 +266,6 @@ theorem temporalSpatialBilin_lorentzGrad_left
   field_simp [hne]
   ring
 
-/-- The spatial bilinear form `ḡ` is positive semidefinite on every tangent space. -/
 theorem temporalSpatialBilin_nonneg {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ_or : TimeOrientation g} {τ : X → ℝ} (hτ : IsTemporalFunction τ_or τ)
@@ -358,7 +295,6 @@ theorem temporalSpatialBilin_nonneg {n : ℕ}
   rw [heq]
   exact hnn
 
-/-- The spatial bilinear form `ḡ` is strictly positive definite on `ker(dτ_x)`. -/
 theorem temporalSpatialBilin_pos_of_ker {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ_or : TimeOrientation g} {τ : X → ℝ} (hτ : IsTemporalFunction τ_or τ)
@@ -368,7 +304,6 @@ theorem temporalSpatialBilin_pos_of_ker {n : ℕ}
   refine hg.pos_of_ortho_timelike (hτ.grad_timelike x) ?_ hv
   rwa [apply_lorentzGrad_apply]
 
-/-- **Müller--Sánchez orthogonal decomposition**: `g = -α dτ² + ḡ`. -/
 theorem muller_sanchez_decomp (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (τ : X → ℝ) (x : X) (v w : TangentSpace I x) :
     g x v w =
@@ -433,8 +368,6 @@ private theorem wickInner_pos {n : ℕ} {g : ContMDiffNondegenerateMetric (I := 
       mul_nonneg hα.le hsp
     linarith
 
-/-- The **Wick-rotated smooth Riemannian metric** `g_W = dτ² + α⁻¹ ḡ = α⁻¹ g + 2 dτ²`
-associated to a temporal function `τ` on a Lorentzian spacetime `(X, g, τ_or)`. -/
 @[expose] def wickMetric {n : ℕ} {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (hg : IsLorentzianMetric n g) {τ_or : TimeOrientation g} {τ : X → ℝ}
     (hτ : IsTemporalFunction τ_or τ) :
@@ -500,7 +433,6 @@ theorem g_eq_wickMetric_sub_two_sq {n : ℕ}
   rw [wickMetric_inner]
   ring
 
-/-- For every tangent vector `v`, `|dτ(v)|` is bounded by the `g_W`-norm of `v`. -/
 theorem abs_mvfderiv_le_wick_norm {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ_or : TimeOrientation g} {τ : X → ℝ} (hτ : IsTemporalFunction τ_or τ)
@@ -514,8 +446,6 @@ theorem abs_mvfderiv_le_wick_norm {n : ℕ}
   rw [← Real.sqrt_sq_eq_abs]
   exact Real.sqrt_le_sqrt hle
 
-/-- For every causal tangent vector `v` (`g(v, v) ≤ 0`), the `g_W`-norm of `v` is bounded by
-`√2 |dτ(v)|`. -/
 theorem wick_norm_le_sqrt_two_mul_abs_mvfderiv {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ_or : TimeOrientation g} {τ : X → ℝ} (hτ : IsTemporalFunction τ_or τ)
@@ -541,8 +471,6 @@ variable
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X]
 
-/-- Helper: for any smooth function `f : X → ℝ`, the conformally rescaled metric
-`g = φ · g₀` with `1 + ‖∇_{g₀} f‖²_{g₀} ≤ φ` makes `f` 1-Lipschitz for `riemannianEDist`. -/
 private theorem ofReal_abs_sub_le_riemannianEDist_rescale [IsManifold I ∞ X]
     (g₀ : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
     (f : X → ℝ) (hf : ContMDiff I 𝓘(ℝ) ∞ f)
@@ -646,9 +574,6 @@ private theorem ofReal_abs_sub_le_riemannianEDist_rescale [IsManifold I ∞ X]
         exact ENNReal.ofReal_le_ofReal (hbound t ht)
     _ = pathELength I γ 0 1 := pathELength_eq_lintegral_mfderiv_Ioo.symm
 
-/-- **Conformal Nomizu--Ozeki theorem**: given any smooth Riemannian metric `g₀` on a preconnected
-Hausdorff second-countable smooth manifold modelled on a finite-dimensional space, there exists a
-smooth conformal factor `Ω ≥ 1` such that `g_R = Ω² g₀` is proper and complete. -/
 theorem exists_complete_conformal_contMDiffRiemannianMetric
     [T2Space X] [SecondCountableTopology X] [PreconnectedSpace X] [IsManifold I ∞ X]
     (g₀ : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x)) :
@@ -722,9 +647,6 @@ theorem exists_complete_conformal_contMDiffRiemannianMetric
 
 section CompactComparison
 
-/-- **Local-to-compact bi-Lipschitz extension**: on any topological space `Y`, two continuous
-nonnegative functions `d₁, d₂ : Y → Y → ℝ` that are strictly positive off the diagonal on a compact
-set `K` and locally bi-Lipschitz around every point of `K` are globally bi-Lipschitz on `K`. -/
 theorem exists_biLip_on_compact_of_local {Y : Type*} [TopologicalSpace Y]
     (d₁ d₂ : Y → Y → ℝ) {K : Set Y} (hK : IsCompact K)
     (hd₁_cont : Continuous (fun p : Y × Y ↦ d₁ p.1 p.2))
@@ -800,8 +722,6 @@ theorem exists_biLip_on_compact_of_local {Y : Type*} [TopologicalSpace Y]
 
 variable [IsManifold I ∞ X]
 
-/-- Pointwise comparison of path velocity enorms between two smooth Riemannian metrics `h₁, h₂`
-when `h₂.inner (γ t) v v ≤ C ^ 2 * h₁.inner (γ t) v v`. -/
 private theorem enorm_mfderiv_withMetric_le
     (h₁ h₂ : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
     (γ : ℝ → X) (t : ℝ) {C : ℝ} (hC : 0 ≤ C)
@@ -850,8 +770,6 @@ private theorem enorm_mfderiv_withMetric_le
       ENNReal.ofReal C * ‖(0 : ℝ →L[ℝ] TangentSpace I _) (1 : ℝ)‖ₑ
     simp
 
-/-- For any conformal rescaling `g_R = Ω² g₀` with `Ω ≥ 1`, path lengths for `g₀` are bounded
-above by path lengths for `g_R`. -/
 theorem pathELength_le_rescale
     (g₀ : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
     {Ω : X → ℝ} (hΩ : ContMDiff I 𝓘(ℝ, ℝ) ∞ Ω) (hΩ_ge : ∀ x : X, 1 ≤ Ω x)
@@ -875,8 +793,6 @@ theorem pathELength_le_rescale
   rw [ENNReal.ofReal_one, one_mul] at hle
   exact hle
 
-/-- For any conformal rescaling `g_R = Ω² g₀` with `Ω ≥ 1`, the Riemannian extended distance for
-`g₀` is bounded above by that for `g_R`. -/
 theorem riemannianEDist_le_rescale
     (g₀ : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
     {Ω : X → ℝ} (hΩ : ContMDiff I 𝓘(ℝ, ℝ) ∞ Ω) (hΩ_ge : ∀ x : X, 1 ≤ Ω x)
@@ -905,8 +821,6 @@ theorem riemannianEDist_le_rescale
   rw [heq] at hlen
   exact hed.trans hlen
 
-/-- Along any curve remaining in a set `K` where `Ω ≤ c_K` (`c_K ≥ 0`), the `g_R`-length for
-`g_R = Ω² g₀` is at most `c_K` times the `g₀`-length. -/
 theorem pathELength_rescale_le_of_mapsTo
     (g₀ : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
     {Ω : X → ℝ} (hΩ : ContMDiff I 𝓘(ℝ, ℝ) ∞ Ω) (hΩ_ge : ∀ x : X, 1 ≤ Ω x)
@@ -932,8 +846,6 @@ theorem pathELength_rescale_le_of_mapsTo
     · exact (g₀.pos (γ t) v hv0).le
   exact mul_le_mul_of_nonneg_right hsq hnn
 
-/-- On any compact set `K`, there exists `c_K ≥ 1` (`max_{x ∈ K} Ω(x)` when `K` is nonempty)
-controlling `g_R`-lengths of curves inside `K` in terms of their `g₀`-lengths. -/
 theorem exists_pathELength_rescale_le_of_compact
     (g₀ : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
     {Ω : X → ℝ} (hΩ : ContMDiff I 𝓘(ℝ, ℝ) ∞ Ω) (hΩ_ge : ∀ x : X, 1 ≤ Ω x)
@@ -956,7 +868,6 @@ theorem exists_pathELength_rescale_le_of_compact
     exact pathELength_rescale_le_of_mapsTo g₀ hΩ hΩ_ge zero_le_one
       (fun _ hx ↦ False.elim (Set.notMem_empty _ hx)) hγK
 
-/-- Local equivalence of two smooth Riemannian metric tensors on tangent spaces near a point. -/
 private theorem exists_nhds_inner_le_mul
     (h₁ h₂ : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x)) (x₀ : X) :
     ∃ V ∈ 𝓝 x₀, ∃ M ≥ (1 : ℝ), ∀ y ∈ V, ∀ v : TangentSpace I y,
@@ -1042,8 +953,6 @@ private theorem exists_nhds_inner_le_mul
   · rw [← hn₂, ← hn₁, ← mul_pow]; exact pow_le_pow_left₀ (norm_nonneg v₂) hv₂_le 2
   · rw [← hn₁, ← hn₂, ← mul_pow]; exact pow_le_pow_left₀ (norm_nonneg v₁) hv₁_le 2
 
-/-- Local distance bound from one Riemannian metric to another on a neighborhood where the metric
-tensors are bounded by a constant `M`. -/
 private theorem dist_le_mul_of_nhds_inner_le [T2Space X] [PreconnectedSpace X]
     (h₁ h₂ : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
     {x₀ : X} {V : Set X} (hV : V ∈ 𝓝 x₀) {M : ℝ} (hM : 0 < M)
@@ -1158,8 +1067,6 @@ private theorem dist_le_mul_of_nhds_inner_le [T2Space X] [PreconnectedSpace X]
     _ = M * dist (WithMetric.toWithMetric h₁ p) (WithMetric.toWithMetric h₁ q) + M * δ := by ring
     _ ≤ M * dist (WithMetric.toWithMetric h₁ p) (WithMetric.toWithMetric h₁ q) + ε := by linarith
 
-/-- **Burtscher's theorem**: any two smooth Riemannian metrics `h₁, h₂` on a preconnected Hausdorff
-finite-dimensional smooth manifold are bi-Lipschitz equivalent on every compact subset `K`. -/
 theorem exists_biLip_riemannianDist_on_compact [T2Space X] [PreconnectedSpace X]
     (h₁ h₂ : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
     {K : Set X} (hK : IsCompact K) :
@@ -1199,9 +1106,6 @@ theorem exists_biLip_riemannianDist_on_compact [T2Space X] [PreconnectedSpace X]
     rw [one_div, inv_mul_le_iff₀ (by positivity)]
     exact hle₂₁ p hp.2 q hq.2
 
-/-- **Conformal distance comparison on compact sets** (`lem:complete`): for `g_R = Ω² g₀` with
-`Ω ≥ 1`, on any compact set `K` and any prescribed lower bound `c_K`, there exists `C_K ≥ c_K`
-such that `d_{g₀}(p, q) ≤ d_{g_R}(p, q) ≤ C_K d_{g₀}(p, q)` for all `p, q ∈ K`. -/
 theorem exists_biLip_conformal_on_compact [T2Space X] [PreconnectedSpace X]
     (g₀ : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
     {Ω : X → ℝ} (hΩ : ContMDiff I 𝓘(ℝ, ℝ) ∞ Ω) (hΩ_ge : ∀ x : X, 1 ≤ Ω x)
@@ -1237,7 +1141,6 @@ end CompleteConformalAndBurtscher
 
 section Witness
 
-/-- `2`-dimensional Minkowski space `minkowskiMetric2` has Lorentzian signature `(1, 1)`. -/
 theorem isLorentzianMetric_minkowskiMetric2 :
     IsLorentzianMetric 1 (minkowskiMetric2 :
       ContMDiffNondegenerateMetric (I := 𝓘(ℝ, ℝ × ℝ)) (M := ℝ × ℝ)) := by
@@ -1284,9 +1187,6 @@ private theorem lorentzGrad_snd_minkowski (x : ℝ × ℝ) :
   change (0 : ℝ) * (w : ℝ × ℝ).1 - (-1 : ℝ) * (w : ℝ × ℝ).2 = (w : ℝ × ℝ).2
   ring
 
-/-- **Non-vacuity witness**: on `2`-dimensional Minkowski space `(ℝ × ℝ, dx² - dt², ∂_t)`,
-the coordinate function `τ(x, t) = t` is a steep temporal function, with lapse `1` and Wick metric
-equal to the standard Euclidean inner product `v.1 * w.1 + v.2 * w.2`. -/
 theorem minkowski_snd_steepTemporal_and_wickMetric :
     ∃ (hτ : IsSteepTemporalFunction minkowskiTimeOrientation2 (Prod.snd : ℝ × ℝ → ℝ)),
       (∀ x : ℝ × ℝ, temporalLapse minkowskiMetric2 Prod.snd x = 1) ∧
@@ -1317,9 +1217,6 @@ theorem minkowski_snd_steepTemporal_and_wickMetric :
     mvfderiv_snd_minkowski]
   ring
 
-/-- **Negative witness**: on `2`-dimensional Minkowski space, `τ(x, t) = t / 2` is temporal
-(`IsTemporalFunction`) yet not steep (`¬ IsSteepTemporalFunction`), and the constant zero function
-is not temporal (`¬ IsTemporalFunction`). -/
 theorem minkowski_temporal_not_steep_and_not_temporal_witness :
     (IsTemporalFunction minkowskiTimeOrientation2 (fun p : ℝ × ℝ ↦ (1 / 2 : ℝ) * p.2) ∧
       ¬ IsSteepTemporalFunction minkowskiTimeOrientation2 (fun p : ℝ × ℝ ↦ (1 / 2 : ℝ) * p.2)) ∧

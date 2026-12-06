@@ -27,27 +27,12 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 import TauCeti.Algebra.Polynomial.Splits
 
-/-!
-# Polymer Partition Functions, Mayer Series, and the Gruber-Kunz Criterion
-Finite-volume polymer partition representations and Proposition 5.2 (`\label{prop:gruber-kunz}`)
-of `arXiv:2606.29404v1` under standard Lean axioms.
-## Main declarations
-* `Papers.«arxiv-2606.29404».polymersInFinset`, `polymerPartitionFun_eq_sum_finset`,
-  `polymerPartitionFun_empty`, `polymerPartitionFun_insert`: finite-volume representations.
-* `Papers.«arxiv-2606.29404».polymerPartitionFun_ratio_bounds`, `polymerPartitionFun_prod_bounds`,
-  `polymerPartitionFunReal_neg_norm_pos_and_bounds`: ratio bounds, product bounds, positivity.
-* `Papers.«arxiv-2606.29404».gruber_kunz`, `gruber_kunz_summable`, `gruber_kunz_of_finset`:
-  Gruber-Kunz convergence, bounds, and $\Xi_\Lambda(w) = \exp(\Omega_\Lambda(w)) \ne 0$.
-## Source correspondence
-* `arXiv:2606.29404v1`, Subsections 2.6 and 5.4 (`\label{prop:gruber-kunz}`).
--/
+/-! Polymer Partition Functions, Mayer Series, and the Gruber-Kunz Criterion — Finite-volume polymer partition representations and Proposition 5.2 (`\label{prop:gruber-kunz}`). -/
 
 public section
 namespace Papers.arxiv_2606_29404
 open scoped ENNReal NNReal
 
-/-! ### 1. Finite-Volume Polymer Partition Function Identities -/
-/-- Finite set $\mathbb P(F) = \{P \subseteq F \mid P \ne \varnothing\}$ of polymers in $F$. -/
 noncomputable def polymersInFinset {X : Type*} (F : Finset X) : Finset (Polymer X) :=
   @Finset.subtype (Finset X) Finset.Nonempty (Classical.decPred _) F.powerset
 lemma polymersInFinset_def {X : Type*} (F : Finset X) : polymersInFinset F =
@@ -132,9 +117,6 @@ private lemma hGK_mono {X : Type*} {α : X → ℝ} {w u : Polymer X → ℂ}
     rw [← ofReal_norm, ← ofReal_norm]; exact ENNReal.ofReal_le_ofReal (hu P.1)) le_rfl).trans
     (hGK y)
 
-/-- Finite-volume subset-sum representation $\Xi_F(w) = \sum_{\mathfrak p \subseteq \mathbb P(F)}
-\mathbf 1_{\text{disjoint}(\mathfrak p)} \prod_{P \in \mathfrak p} w(P)$ for $F \Subset
-\mathbb X$. -/
 theorem polymerPartitionFun_eq_sum_finset {X : Type*} (w : Polymer X → ℂ) (F : Finset X) :
     polymerPartitionFun w (F : Set X) = ∑ p ∈ (polymersInFinset F).powerset,
       @ite _ ((p : Set (Polymer X)).PairwiseDisjoint Subtype.val)
@@ -162,15 +144,12 @@ private lemma polymerPartitionFun_eq_sum_disjPolys {X : Type*} (w : Polymer X �
   classical
   rw [polymerPartitionFun_eq_sum_finset]; unfold disjPolys; rw [Finset.sum_filter]
 
-/-- Empty-volume normalization $\Xi_\varnothing(w) = 1$. -/
 @[simp] theorem polymerPartitionFun_empty {X : Type*} (w : Polymer X → ℂ) :
     polymerPartitionFun w (∅ : Set X) = 1 := by
   rw [← Finset.coe_empty, polymerPartitionFun_eq_sum_finset, polymersInFinset_empty,
     Finset.powerset_empty, Finset.sum_singleton]
   split_ifs with h <;> [simp; exact absurd (by simp) h]
 
-/-- Single-site recursive expansion $\Xi_F(w) = \Xi_{F \setminus \{x\}}(w) +
-\sum_{P \in \mathbb P(F),\, x \in P} w(P) \Xi_{F \setminus P}(w)$. -/
 theorem polymerPartitionFun_insert {X : Type*} [DecidableEq X] (w : Polymer X → ℂ)
     (F : Finset X) (x : X) : polymerPartitionFun w (F : Set X) =
       polymerPartitionFun w ((F.erase x : Finset X) : Set X) +
@@ -215,7 +194,6 @@ theorem polymerPartitionFun_insert {X : Type*} [DecidableEq X] (w : Polymer X �
               hd hQp hPp hQP⟩), hd.subset (Finset.erase_subset _ p)⟩⟩, Finset.insert_erase hPp⟩)
       fun ⟨P, q⟩ hPq ↦ (Finset.prod_insert (hnd (Finset.mem_sigma.mp hPq).2)).symm
 
-/-! ### 2. Inductive Ratio Bounds and Real-Activity Positivity -/
 private lemma sum_filter_le_of_hGK {X : Type*} [DecidableEq X] {r α : X → ℝ}
     (hp : IsDobrushinPair r α) {u : Polymer X → ℂ}
     (hGK : ∀ y : X, ∑' P : {P : Polymer X // y ∈ P.1},
@@ -233,9 +211,6 @@ private lemma sum_filter_le_of_hGK {X : Type*} [DecidableEq X] {r α : X → ℝ
   rw [ENNReal.ofReal_mul (norm_nonneg _), ofReal_norm, finsetPow_def,
     ENNReal.ofReal_prod_of_nonneg fun z _ ↦ by linarith [hp.alpha_nonneg z]]; rfl
 
-/-- Inductive ratio bounds for finite-volume polymer partition functions under the Gruber-Kunz
-condition: $0 < |\Xi_F(u)|$ and $(1 - r(x)) |\Xi_{F \setminus \{x\}}(u)| \le |\Xi_F(u)| \le
-(1 + r(x)) |\Xi_{F \setminus \{x\}}(u)|$ for every $x \in F$. -/
 theorem polymerPartitionFun_ratio_bounds {X : Type*} [DecidableEq X] {r α : X → ℝ}
     (hp : IsDobrushinPair r α) {u : Polymer X → ℂ}
     (hGK : ∀ y : X, ∑' P : {P : Polymer X // y ∈ P.1},
@@ -300,8 +275,6 @@ theorem polymerPartitionFun_ratio_bounds {X : Type*} [DecidableEq X] {r α : X �
         (by have := Finset.card_erase_add_one hx₀; lia)).1) (hrat x₀ hx₀).1, hrat⟩
     · rw [Finset.not_nonempty_iff_eq_empty.mp hGne]; simp [Ξ]
 
-/-- Finite-volume product bounds $\prod_{x \in F} (1 - r(x)) \le |\Xi_F(u)| \le
-\prod_{x \in F} (1 + r(x))$ under the Gruber-Kunz condition. -/
 theorem polymerPartitionFun_prod_bounds {X : Type*} {r α : X → ℝ} (hp : IsDobrushinPair r α)
     {u : Polymer X → ℂ}
     (hGK : ∀ y : X, ∑' P : {P : Polymer X // y ∈ P.1},
@@ -331,8 +304,6 @@ private lemma polymerPartitionFunReal_norm_eq {X : Type*} (v : Polymer X → ℝ
   rw [polymerPartitionFun_ofReal, ← polymerPartitionFunReal_eq_sum, Complex.norm_real,
     Real.norm_of_nonneg hv]
 
-/-- Real-activity positivity and lower bound at $-|w|$ on finite subsets $F \Subset \mathbb X$:
-$0 < \Xi_F(-|w|)$ and $\prod_{x \in F} (1 - r(x)) \le \Xi_F(-|w|)$. -/
 theorem polymerPartitionFunReal_neg_norm_pos_and_bounds {X : Type*} {r α : X → ℝ}
     (hp : IsDobrushinPair r α) {w : Polymer X → ℂ}
     (hGK : ∀ y : X, ∑' P : {P : Polymer X // y ∈ P.1},
@@ -361,8 +332,6 @@ theorem polymerPartitionFunReal_neg_norm_pos_and_bounds {X : Type*} {r α : X �
   exact ⟨hf1_pos, polymerPartitionFunReal_norm_eq _ F hf1_pos.le ▸
     (polymerPartitionFun_prod_bounds hp (hGK_mono hGK fun P ↦ by simp) F).1⟩
 
-
-/-! ### 3. Polynomial Factorization, Coefficient Matching, and Finite-Volume Mayer Bound -/
 private noncomputable def polyConfigsUpTo {X : Type*} [DecidableEq X] (F : Finset X) (N : ℕ) :
     Finset (Polymer X →₀ ℕ) := ((Finset.univ : Finset (polymersInFinset F → Fin (N + 1))).image
   fun f ↦ ∑ P : polymersInFinset F, (f P).1 • diracConfig P.1).filter fun n ↦ configCard n ≤ N
@@ -746,7 +715,6 @@ private lemma finset_ursell_norm_sum_le {X : Type*} {r α : X → ℝ} (hp : IsD
       rw [(hcoeff m).2]; exact Finset.sum_nonneg fun n _ ↦
         absTerm_nonneg (norm_nonneg (polymerUrsell n))).trans htsum_re_le))
 
-/-! ### 4. Passage to Arbitrary $r$-Finite Reference Volumes (Proposition 5.2) -/
 private lemma ofReal_poissonUrsellTerm {X : Type*} (w : Polymer X → ℂ) (c : (Polymer X →₀ ℕ) → ℝ)
     (n : Polymer X →₀ ℕ) : ENNReal.ofReal (absTerm w c n) =
       configPow (fun P ↦ ‖w P‖ₑ) n / (configFactorial n : ℝ≥0∞) * ENNReal.ofReal (c n) := by
@@ -819,8 +787,6 @@ private lemma gruber_kunz_conv {X : Type*} {w : Polymer X → ℂ} {Λ : Set X}
   rw [convExp_polymerUrsell, ← polymerPartitionFun_eq_pe, ← polymerMayerSeries_eq_pe] at hce
   exact ⟨hce.2.1, summable_poissonEval hfin_v, hce.2.2⟩
 
-/-- Absolute summability of the polymer partition and Mayer series on every $r$-finite volume under
-the Gruber-Kunz condition. -/
 theorem gruber_kunz_summable {X : Type*} {r α : X → ℝ} (hp : IsDobrushinPair r α)
     {w : Polymer X → ℂ}
     (hGK : ∀ x : X, ∑' P : {P : Polymer X // x ∈ P.1},
@@ -834,14 +800,6 @@ theorem gruber_kunz_summable {X : Type*} {r α : X → ℝ} (hp : IsDobrushinPai
     Λ).trans_lt hΛ.summable_neg_log_one_sub.tsum_ofReal_lt_top) (v := w) fun _ ↦ rfl
   exact ⟨hbw, huw⟩
 
-/-- Proposition 5.2 (Gruber-Kunz criterion): if $\sum_{P \ni x} |w(P)| (1 + \alpha)^P \le
-\alpha(x)$ for all $x \in \mathbb X$, then on every $r$-finite reference volume $\Lambda \subseteq
-\mathbb X$:
-1. $0 < (1 - r)^\Lambda \le \Xi_\Lambda(-|w|) \le |\Xi_\Lambda(w)| \le \Xi_\Lambda(|w|) \le
-   (1 + r)^\Lambda < \infty$;
-2. $|\Omega_\Lambda(w)| \le \pi^{|w| \mathbf 1_{\mathbb P(\Lambda)}}[|\varphi_{\mathbb P}|] =
-   -\Omega_\Lambda(-|w|) \le -\log(1 - r)[\Lambda] < \infty$;
-3. $\Xi_\Lambda(w) = \exp(\Omega_\Lambda(w)) \ne 0$. -/
 theorem gruber_kunz {X : Type*} {r α : X → ℝ} (hp : IsDobrushinPair r α) {w : Polymer X → ℂ}
     (hGK : ∀ x : X, ∑' P : {P : Polymer X // x ∈ P.1},
       ‖w P.1‖ₑ * finsetPow (fun z ↦ ENNReal.ofReal (1 + α z)) P.1.1 ≤ ENNReal.ofReal (α x))
@@ -965,8 +923,6 @@ theorem gruber_kunz {X : Type*} {r α : X → ℝ} (hp : IsDobrushinPair r α) {
     ⟨hΩ_norm_enn, hΩ_enn_eq, hΩ_enn_eq ▸ hursell_le,
       hΛ.summable_neg_log_one_sub.tsum_ofReal_lt_top⟩, ⟨hexp_w, hexp_w ▸ Complex.exp_ne_zero _⟩⟩
 
-/-- Variant of `gruber_kunz` accepting the site-sum condition indexed over finite subsets
-$\{S \Subset \mathbb X \mid x \in S\}$. -/
 theorem gruber_kunz_of_finset {X : Type*} {r α : X → ℝ} (hp : IsDobrushinPair r α)
     {w : Polymer X → ℂ}
     (hGK : ∀ x : X, ∑' S : {S : Finset X // x ∈ S},

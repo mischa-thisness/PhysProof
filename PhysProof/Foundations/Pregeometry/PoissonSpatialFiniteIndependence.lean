@@ -1,47 +1,7 @@
-/- @dashboard
-id: finite_spatial_poisson_mutual_independence
-label: Finite Spatial Poisson Mutual Independence
-phase: 6
-difficulty: medium
-blocks:
-blockedBy:
-desc: Every finite family of disjoint measurable regions has independent Poisson counts.
-relevance: Constructs the full finite joint law of the existing random spatial sample.
-diffRationale: Computes joint characteristic functions and integrable Poisson averaging.
-ref: Mathlib iIndepFun_iff_charFunDual_pi
-url: https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/Independence/CharacteristicFunction.html
--/
-
 import PhysProof.Foundations.Pregeometry.PoissonSpatialIndependence
 import Mathlib.Probability.Distributions.Uniform
 
-/-!
-# Mutual independence of finite spatial Poisson counts
-
-For every finite family of pairwise-disjoint measurable regions, the actual
-`spatialLaw` has mutually independent Poisson counts. The proof computes a
-single-position vector transform, uses independent positions at fixed sample
-size, and averages over the Poisson size with an explicit integrability proof.
-Pairwise independence alone is not used to infer mutual independence.
-
-Uniform placement at three locations with intensity three gives a product of
-three unit-rate Poisson laws and positive probability of one count at each
-location. Counts retain multiplicities. Noncollision, random counting-measure
-bundling, infinite-spacetime consistency, and Lorentz covariance remain separate
-obligations. Existing opaque sprinkling statements are unchanged.
--/
-
-/- PLAIN
-Divide the space into finitely many disjoint regions. The random counts in all
-of them have a product probability law: knowing any collection of these counts
-does not change the distribution of the others. A three-location example checks
-the genuinely joint statement and has positive probability of one point in each.
-confidence: 95
-breaks: This finite sampling model still allows repeated spatial positions and
-does not construct a Lorentz-invariant process on an infinite spacetime.
--/
-
-set_option autoImplicit false
+/-! Mutual independence of finite spatial Poisson counts — For every finite family of pairwise-disjoint measurable regions. -/
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -50,7 +10,6 @@ namespace PhysProof.Pregeometry.PoissonSpatial
 
 variable {ι : Type*} [Fintype ι]
 
-/-- The dual characteristic function of a finite real vector law has norm at most one. -/
 theorem norm_charFunDual_finite_le_one (ν : Measure (ι → ℝ)) [IsProbabilityMeasure ν]
     (L : StrongDual ℝ (ι → ℝ)) : ‖charFunDual ν L‖ ≤ 1 := by
   rw [charFunDual_eq_charFun_map_one]
@@ -58,7 +17,6 @@ theorem norm_charFunDual_finite_le_one (ν : Measure (ι → ℝ)) [IsProbabilit
 
 variable {X : Type*} [MeasurableSpace X]
 
-/-- A position lies in at most one of the disjoint regions. -/
 theorem charFunDual_disjoint_indicator_family [DecidableEq ι]
     (μ : Measure X) [IsProbabilityMeasure μ] (A : ι → Set X)
     (hA : ∀ i, MeasurableSet (A i))
@@ -105,7 +63,6 @@ theorem charFunDual_disjoint_indicator_family [DecidableEq ι]
   simp only [integral_indicator_const _ (hA _), integral_const, probReal_univ, one_smul]
   rfl
 
-/-- Fixed-size count vectors are sums of independent position marks. -/
 theorem charFunDual_count_family_fixed_size
     (μ : Measure X) [IsProbabilityMeasure μ] (A : ι → Set X)
     (hA : ∀ i, MeasurableSet (A i)) (n : ℕ) (L : StrongDual ℝ (ι → ℝ)) :
@@ -132,7 +89,6 @@ theorem charFunDual_count_family_fixed_size
       (measurePreserving_eval_infinitePi (fun _ : ℕ => μ) j).map_eq]
   simp [hcoord, mark]
 
-/-- The full finite-vector transform is calculated by integrable Poisson averaging. -/
 theorem charFunDual_countIn_family [DecidableEq ι]
     (r : ℝ≥0) (μ : Measure X) [IsProbabilityMeasure μ] (A : ι → Set X)
     (hA : ∀ i, MeasurableSet (A i))
@@ -163,7 +119,6 @@ theorem charFunDual_countIn_family [DecidableEq ι]
   simp only [add_sub_cancel_left, Finset.mul_sum, mul_assoc]
 
 omit [Fintype ι] in
-/-- Counts of a finite disjoint family are mutually independent under the actual spatial law. -/
 theorem countIn_iIndepFun_of_pairwise_disjoint [Finite ι]
     (r : ℝ≥0) (μ : Measure X) [IsProbabilityMeasure μ] (A : ι → Set X)
     (hA : ∀ i, MeasurableSet (A i))
@@ -180,9 +135,6 @@ theorem countIn_iIndepFun_of_pairwise_disjoint [Finite ι]
   rw [charFunDual_real_eq_charFun, charFun_countIn r μ (A i) (hA i)]
   rfl
 
-#check countIn_iIndepFun_of_pairwise_disjoint
-
-/-- The joint finite count law is the product of its Poisson marginal laws. -/
 theorem countIn_family_law_of_pairwise_disjoint
     (r : ℝ≥0) (μ : Measure X) [IsProbabilityMeasure μ] (A : ι → Set X)
     (hA : ∀ i, MeasurableSet (A i))
@@ -195,23 +147,18 @@ theorem countIn_family_law_of_pairwise_disjoint
       (countIn_iIndepFun_of_pairwise_disjoint r μ A hA hdisj)
   simpa only [countIn_law r μ _ (hA _)] using hind
 
-/-- Uniform placement at three locations is a concrete probability measure. -/
 noncomputable def uniformThreePlacement : Measure (Fin 3) :=
   (PMF.ofFintype (fun _ : Fin 3 => (1 / 3 : ℝ≥0∞)) (by simp [ENNReal.mul_inv_cancel])).toMeasure
-
-#check uniformThreePlacement
 
 instance uniformThreePlacement_isProbabilityMeasure : IsProbabilityMeasure uniformThreePlacement :=
   inferInstanceAs (IsProbabilityMeasure
     (PMF.ofFintype (fun _ : Fin 3 => (1 / 3 : ℝ≥0∞)) (by simp [ENNReal.mul_inv_cancel])).toMeasure)
 
-/-- Every one of the three locations has positive probability one third. -/
 theorem uniformThreePlacement_singleton (i : Fin 3) :
     uniformThreePlacement {i} = (1 / 3 : ℝ≥0∞) := by
   rw [uniformThreePlacement, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton i)]
   simp
 
-/-- Three proper nonempty regions have the product of three unit-rate Poisson laws. -/
 theorem uniformThree_counts_law :
     (spatialLaw 3 uniformThreePlacement).map (fun ω => fun i : Fin 3 => countIn {i} ω) =
       Measure.pi (fun _ : Fin 3 => (poissonMeasure 1).map (fun n : ℕ => (n : ℝ))) := by
@@ -221,7 +168,6 @@ theorem uniformThree_counts_law :
       simpa using hij)]
   simp [uniformThreePlacement_singleton, ENNReal.toNNReal_ofNat]
 
-/-- The three-way control gives positive probability to one count at every location. -/
 theorem uniformThree_all_one_pos :
     0 < ((spatialLaw 3 uniformThreePlacement).map
       (fun ω => fun i : Fin 3 => countIn {i} ω)).real {fun _ : Fin 3 => (1 : ℝ)} := by
@@ -242,8 +188,5 @@ assert_pure_kernel countIn_iIndepFun_of_pairwise_disjoint
 assert_pure_kernel countIn_family_law_of_pairwise_disjoint
 assert_pure_kernel uniformThree_counts_law
 assert_pure_kernel uniformThree_all_one_pos
-
-#print axioms countIn_iIndepFun_of_pairwise_disjoint
-#print axioms uniformThree_all_one_pos
 
 end PhysProof.Pregeometry.PoissonSpatial

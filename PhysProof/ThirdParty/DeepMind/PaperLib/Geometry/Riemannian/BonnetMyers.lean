@@ -23,46 +23,13 @@ import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Compact
 import TauCeti.Geometry.Manifold.Riemannian.Isometry.Geodesic
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.VectorSpace
 
-/-!
-# The Bonnet–Myers Diameter, Compactness, and Finite Fundamental Group Theorem
-
-Pointwise sectional-to-Ricci curvature bounds (`namespace CovariantDerivative`), the Bonnet–Myers
-length bound for minimizing geodesic segments, pairwise distance bound, diameter bound, compactness,
-and finiteness of the fundamental group via the universal Riemannian covering
-(`namespace TauCeti.Manifold`), plus sharpness witnesses on round unit spheres and flat Euclidean
-space (`namespace TauCeti`).
-
-## Main declarations
-* `CovariantDerivative.sum_inner_curvatureTensor_orthogonal_eq_ricciTensor`,
-  `CovariantDerivative.le_ricciTensor_of_le_sectionalCurvature_fixed`,
-  `CovariantDerivative.ricciTensor_le_of_sectionalCurvature_le_fixed`,
-  `CovariantDerivative.le_ricciTensor_of_le_sectionalCurvature`,
-  `CovariantDerivative.ricciTensor_pos_of_sectionalCurvature_pos`: orthogonal curvature trace and
-  pointwise sectional-to-Ricci bridges.
-* `TauCeti.Manifold.sub_le_pi_div_sqrt_of_isGeodesicCurveOn_of_ricciTensor_ge`,
-  `TauCeti.Manifold.le_pi_div_sqrt_of_isGeodesicCurveOn_of_ricciTensor_ge`,
-  `TauCeti.Manifold.pathELength_le_ofReal_pi_div_sqrt_of_isGeodesicCurveOn_of_ricciTensor_ge`,
-  `TauCeti.Manifold.dist_le_pi_div_sqrt_of_completeSpace_of_ricciTensor_ge`,
-  `TauCeti.Manifold.isBounded_univ_of_completeSpace_of_ricciTensor_ge`,
-  `TauCeti.Manifold.diam_le_pi_div_sqrt_of_completeSpace_of_ricciTensor_ge`,
-  `TauCeti.Manifold.compactSpace_of_completeSpace_of_ricciTensor_ge`,
-  `TauCeti.Manifold.riemannianEDist_le_pi_div_sqrt_of_isGeodesicallyCompleteAt_of_ricciTensor_ge`,
-  `TauCeti.Manifold.compactSpace_of_isGeodesicallyCompleteAt_of_ricciTensor_ge`,
-  `TauCeti.Manifold.finite_fundamentalGroup_of_completeSpace_of_ricciTensor_ge`,
-  `TauCeti.Manifold.finite_fundamentalGroup_of_isGeodesicallyCompleteAt_of_ricciTensor_ge`,
-  `TauCeti.Manifold.compactSpace_of_completeSpace_of_sectionalCurvature_ge`,
-  `TauCeti.Manifold.finite_fundamentalGroup_of_completeSpace_of_sectionalCurvature_ge`.
-* `TauCeti.riemannianEDist_neg_sphere`, `TauCeti.riemannianEDist_sphere_le_pi`,
-  `TauCeti.iSup_riemannianEDist_sphere_eq_pi`, `TauCeti.diam_ofRiemannianMetric_sphere_eq_pi`,
-  `TauCeti.completeSpace_and_ricciTensor_eq_zero_and_not_compactSpace_euclideanSpace`.
--/
+/-! The Bonnet–Myers Diameter, Compactness, and Finite Fundamental Group Theorem — Pointwise sectional-to-Ricci curvature bounds (`namespace CovariantDerivative`), the Bonnet–Myers. -/
 
 public noncomputable section
 
 open Bundle CovariantDerivative Filter Function Manifold MeasureTheory Metric Module Set
 open scoped ContDiff ENNReal InnerProductSpace Manifold RealInnerProductSpace Topology
 
-/-! ### 1. Orthogonal curvature trace and sectional-to-Ricci bridges -/
 namespace CovariantDerivative
 section SectionalRicci
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -72,9 +39,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (cov : CovariantDerivative I E (fun x : M ↦ TangentSpace I x))
   [ContMDiffCovariantDerivative cov ∞]
 
-/-- **Orthogonal-complement trace formula for Ricci curvature.** Because `R(w, w) w = 0`, the sum of
-`⟪R(e_i, w) w, e_i⟫` over any orthonormal basis `(e_i)` of `(ℝ ∙ w)ᗮ` equals
-`cov.ricciTensor x w w` for every `w` (including `w = 0`). -/
 theorem sum_inner_curvatureTensor_orthogonal_eq_ricciTensor
     (x : M) (w : TangentSpace I x) {ι : Type*} [Fintype ι]
     (b : OrthonormalBasis ι ℝ (ℝ ∙ w)ᗮ) :
@@ -139,7 +103,6 @@ private theorem sum_det_gram_stdOrthonormalBasis (x : M) (v : TangentSpace I x) 
     nsmul_eq_mul, b.sum_inner_mul_inner v v, TauCeti.finrank_tangentSpace,
     real_inner_self_eq_norm_sq]; ring
 
-/-- **Lower Ricci bound from a lower sectional-curvature bound along planes through `v`.** -/
 theorem le_ricciTensor_of_le_sectionalCurvature_fixed
     [IsContMDiffRiemannianBundle I 2 E (fun x : M ↦ TangentSpace I x)]
     (hcov : CovariantDerivative.IsMetricCompatible (V := fun x : M ↦ TangentSpace I x) cov)
@@ -157,7 +120,6 @@ theorem le_ricciTensor_of_le_sectionalCurvature_fixed
     _ ≤ ∑ i, ⟪b i, cov.curvatureTensor x (b i) v v⟫_ℝ :=
           Finset.sum_le_sum fun i _ ↦ by rw [real_inner_comm]; exact hnum (b i)
 
-/-- **Upper Ricci bound from an upper sectional-curvature bound along planes through `v`.** -/
 theorem ricciTensor_le_of_sectionalCurvature_le_fixed
     [IsContMDiffRiemannianBundle I 2 E (fun x : M ↦ TangentSpace I x)]
     (hcov : CovariantDerivative.IsMetricCompatible (V := fun x : M ↦ TangentSpace I x) cov)
@@ -175,9 +137,6 @@ theorem ricciTensor_le_of_sectionalCurvature_le_fixed
     _ = ((Module.finrank ℝ E : ℝ) - 1) * k * ‖v‖ ^ 2 := by
           rw [sum_det_gram_stdOrthonormalBasis]; ring
 
-/-- **Pointwise lower Ricci bound from a lower sectional-curvature bound at `x`.** If every tangent
-two-plane at `x` has sectional curvature at least `k`, then
-`((finrank ℝ E : ℝ) - 1) * k * ‖v‖ ^ 2 ≤ cov.ricciTensor x v v` for every `v : TangentSpace I x`. -/
 theorem le_ricciTensor_of_le_sectionalCurvature
     [IsContMDiffRiemannianBundle I 2 E (fun x : M ↦ TangentSpace I x)]
     (hcov : CovariantDerivative.IsMetricCompatible (V := fun x : M ↦ TangentSpace I x) cov)
@@ -188,8 +147,6 @@ theorem le_ricciTensor_of_le_sectionalCurvature
     ((Module.finrank ℝ E : ℝ) - 1) * k * ‖v‖ ^ 2 ≤ cov.ricciTensor x v v :=
   cov.le_ricciTensor_of_le_sectionalCurvature_fixed hcov (fun u huv ↦ hK u v huv)
 
-/-- **Strict positivity of Ricci curvature from strictly positive sectional curvature** in dimension
-`finrank ℝ E ≥ 2` on any nonzero tangent vector `v ≠ 0`. -/
 theorem ricciTensor_pos_of_sectionalCurvature_pos
     [IsContMDiffRiemannianBundle I 2 E (fun x : M ↦ TangentSpace I x)]
     (hcov : CovariantDerivative.IsMetricCompatible (V := fun x : M ↦ TangentSpace I x) cov)
@@ -220,15 +177,12 @@ theorem ricciTensor_pos_of_sectionalCurvature_pos
 end SectionalRicci
 end CovariantDerivative
 
-/-! ### 2. Bonnet–Myers geodesic length, diameter, compactness, and finite `π₁` -/
 namespace TauCeti.Manifold
 
 section BonnetMyers
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
 
-/-- Pointwise trace of the tidal curvature operator over the parallel-transported normal frame along
-a unit-speed geodesic segment `γ` on `[a, b]`. -/
 private theorem sum_curvatureTensor_geodesicParallelSection_eq_ricciTensor
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I ∞ M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -268,11 +222,6 @@ private theorem sum_curvatureTensor_geodesicParallelSection_eq_ricciTensor
     (leviCivitaConnection I M).sum_inner_curvatureTensor_orthogonal_eq_ricciTensor
       (γ t) (curveVelocityWithin I γ (Icc a b) t) bt
 
-/-- **Bonnet–Myers Theorem, Part (a) (general interval `[a, b]`).** On a boundaryless `C^∞`
-Riemannian manifold `(M, g)` of dimension `n = finrank ℝ E ≥ 2` whose extended metric agrees with
-the Riemannian extended distance (`[IsRiemannianManifold I M]`), if
-`Ric_x(v, v) ≥ (n - 1) k ‖v‖²` everywhere for some `k > 0`, then every unit-speed minimizing
-geodesic segment `γ : [a, b] → M` (`a ≤ b`) satisfies `b - a ≤ π / √k`. -/
 theorem sub_le_pi_div_sqrt_of_isGeodesicCurveOn_of_ricciTensor_ge
     {M : Type*} [EMetricSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -442,11 +391,6 @@ theorem sub_le_pi_div_sqrt_of_isGeodesicCurveOn_of_ricciTensor_ge
     mul_neg_of_pos_of_neg (mul_pos hn_pos (half_pos hL_pos)) (sub_neg.mpr hsq_lt)
   linarith
 
-/-- **Bonnet–Myers Theorem, Part (a) (length bound for unit-speed minimizing geodesics on
-`[0, L]`).** Let `(M, g)` be a boundaryless `C^∞` Riemannian manifold of dimension
-`n = finrank ℝ E ≥ 2` whose extended metric agrees with the Riemannian extended distance
-(`[IsRiemannianManifold I M]`), and suppose `Ric_x(v, v) ≥ (n - 1) k ‖v‖²` for some `k > 0`. Then
-every unit-speed minimizing geodesic segment `γ : [0, L] → M` (`0 ≤ L`) satisfies `L ≤ π / √k`. -/
 theorem le_pi_div_sqrt_of_isGeodesicCurveOn_of_ricciTensor_ge
     {M : Type*} [EMetricSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -463,9 +407,6 @@ theorem le_pi_div_sqrt_of_isGeodesicCurveOn_of_ricciTensor_ge
   simpa only [sub_zero] using
     sub_le_pi_div_sqrt_of_isGeodesicCurveOn_of_ricciTensor_ge hn hk hRic hL hγ hunit hmin
 
-/-- **Bonnet–Myers Theorem, Part (a) (length bound for arbitrary-speed minimizing geodesics).**
-Under the hypotheses of Bonnet–Myers, every minimizing geodesic segment `γ : [a, b] → M` (`a ≤ b`,
-including constant geodesics) satisfies `pathELength I γ a b ≤ ENNReal.ofReal (π / √k)`. -/
 theorem pathELength_le_ofReal_pi_div_sqrt_of_isGeodesicCurveOn_of_ricciTensor_ge
     {M : Type*} [EMetricSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -528,9 +469,6 @@ theorem pathELength_le_ofReal_pi_div_sqrt_of_isGeodesicCurveOn_of_ricciTensor_ge
       exact ENNReal.ofReal_le_ofReal (le_pi_div_sqrt_of_isGeodesicCurveOn_of_ricciTensor_ge
         hn hk hRic hL_pos.le hγφ hvel0 hminφ)
 
-/-- **Bonnet–Myers Theorem, Part (b) (sharp pairwise distance bound).** On a complete boundaryless
-`C^∞` Riemannian manifold `(M, g)` of dimension `n ≥ 2` with `Ric_x(v, v) ≥ (n - 1) k ‖v‖²`
-(`k > 0`), every pair of points satisfies `dist p q ≤ π / √k`. -/
 theorem dist_le_pi_div_sqrt_of_completeSpace_of_ricciTensor_ge
     {M : Type*} [MetricSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -550,8 +488,6 @@ theorem dist_le_pi_div_sqrt_of_completeSpace_of_ricciTensor_ge
   rw [hlen, edist_dist] at hbound
   exact (ENNReal.ofReal_le_ofReal_iff (div_nonneg Real.pi_pos.le (Real.sqrt_nonneg k))).mp hbound
 
-/-- **Bonnet–Myers Theorem, Part (b) (boundedness).** Under the hypotheses of Bonnet–Myers,
-`(Set.univ : Set M)` is metrically bounded. -/
 theorem isBounded_univ_of_completeSpace_of_ricciTensor_ge
     {M : Type*} [MetricSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -565,8 +501,6 @@ theorem isBounded_univ_of_completeSpace_of_ricciTensor_ge
   Metric.isBounded_iff.mpr ⟨Real.pi / Real.sqrt k, fun p _ q _ ↦
     dist_le_pi_div_sqrt_of_completeSpace_of_ricciTensor_ge hn hk hRic p q⟩
 
-/-- **Bonnet–Myers Theorem, Part (b) (diameter bound).** Under the hypotheses of Bonnet–Myers,
-`Metric.diam (Set.univ : Set M) ≤ π / √k`. -/
 theorem diam_le_pi_div_sqrt_of_completeSpace_of_ricciTensor_ge
     {M : Type*} [MetricSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -580,8 +514,6 @@ theorem diam_le_pi_div_sqrt_of_completeSpace_of_ricciTensor_ge
   Metric.diam_le_of_forall_dist_le (div_nonneg Real.pi_pos.le (Real.sqrt_nonneg k)) fun p _ q _ ↦
     dist_le_pi_div_sqrt_of_completeSpace_of_ricciTensor_ge hn hk hRic p q
 
-/-- **Bonnet–Myers Theorem, Part (b) (compactness).** Every complete boundaryless `C^∞` Riemannian
-manifold `(M, g)` of dimension `n ≥ 2` with `Ric_x(v, v) ≥ (n - 1) k ‖v‖²` (`k > 0`) is compact. -/
 theorem compactSpace_of_completeSpace_of_ricciTensor_ge
     {M : Type*} [MetricSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -596,10 +528,6 @@ theorem compactSpace_of_completeSpace_of_ricciTensor_ge
   exact isCompact_univ_iff.mp (Metric.isCompact_of_isClosed_isBounded isClosed_univ
     (isBounded_univ_of_completeSpace_of_ricciTensor_ge hn hk hRic))
 
-/-- **Intrinsic Bonnet–Myers pairwise distance bound** on a preconnected Hausdorff boundaryless
-`C^∞` Riemannian manifold `(M, g)` (without a pre-installed `MetricSpace M`): if `(M, g)` is
-geodesically complete at some point `x₀` and `Ric_x(v, v) ≥ (n - 1) k ‖v‖²` (`n ≥ 2`, `k > 0`),
-then `riemannianEDist I p q ≤ ENNReal.ofReal (π / √k)` for all `p, q : M`. -/
 theorem riemannianEDist_le_pi_div_sqrt_of_isGeodesicallyCompleteAt_of_ricciTensor_ge
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [PreconnectedSpace M]
     [IsManifold I ∞ M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -620,9 +548,6 @@ theorem riemannianEDist_le_pi_div_sqrt_of_isGeodesicallyCompleteAt_of_ricciTenso
   exact ENNReal.ofReal_le_ofReal
     (dist_le_pi_div_sqrt_of_completeSpace_of_ricciTensor_ge hn hk hRic p q)
 
-/-- **Intrinsic Bonnet–Myers compactness theorem** on a preconnected Hausdorff boundaryless `C^∞`
-Riemannian manifold `(M, g)` (without a pre-installed `MetricSpace M`) that is geodesically complete
-at every point (including when `M` is empty). -/
 theorem compactSpace_of_isGeodesicallyCompleteAt_of_ricciTensor_ge
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [PreconnectedSpace M]
     [IsManifold I ∞ M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -645,10 +570,6 @@ theorem compactSpace_of_isGeodesicallyCompleteAt_of_ricciTensor_ge
       (completeSpace_iff_isGeodesicallyCompleteAt (I := I) x₀).mpr (hcomp x₀)
     exact compactSpace_of_completeSpace_of_ricciTensor_ge (I := I) hn hk hRic
 
-/-- **Intrinsic Bonnet–Myers Theorem, Part (c) (finiteness of `π₁` under geodesic completeness).**
-On any Hausdorff boundaryless `C^∞` Riemannian manifold `(M, g)` of dimension `n ≥ 2` with
-`Ric_x(v, v) ≥ (n - 1) k ‖v‖²` (`k > 0`), if `(M, g)` is geodesically complete at the basepoint
-`p : M`, then `FundamentalGroup M p` is finite. -/
 theorem finite_fundamentalGroup_of_isGeodesicallyCompleteAt_of_ricciTensor_ge
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [T2Space M] [IsManifold I ∞ M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -751,10 +672,6 @@ theorem finite_fundamentalGroup_of_isGeodesicallyCompleteAt_of_ricciTensor_ge
     compactSpace_of_completeSpace_of_ricciTensor_ge (I := I) hn hk hRic_U
   exact TauCeti.UniversalCover.finite_fundamentalGroup_of_compactSpace p
 
-/-- **Bonnet–Myers Theorem, Part (c) (finiteness of the fundamental group).** On a complete
-boundaryless `C^∞` Riemannian manifold `(M, g)` of dimension `n ≥ 2` with
-`Ric_x(v, v) ≥ (n - 1) k ‖v‖²` (`k > 0`), the fundamental group `FundamentalGroup M p` at every
-basepoint `p : M` is finite. -/
 theorem finite_fundamentalGroup_of_completeSpace_of_ricciTensor_ge
     {M : Type*} [MetricSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -771,9 +688,6 @@ theorem finite_fundamentalGroup_of_completeSpace_of_ricciTensor_ge
   exact finite_fundamentalGroup_of_isGeodesicallyCompleteAt_of_ricciTensor_ge
     (isGeodesicallyCompleteAt_of_completeSpace (I := I) p) hn hk hRic
 
-/-- **Bonnet–Myers compactness under a positive lower sectional-curvature bound.** If `(M, g)` is a
-complete boundaryless `C^∞` Riemannian manifold of dimension `n ≥ 2` whose sectional curvature is
-bounded below by `k > 0`, then `M` is compact and `Metric.diam (Set.univ : Set M) ≤ π / √k`. -/
 theorem compactSpace_of_completeSpace_of_sectionalCurvature_ge
     {M : Type*} [MetricSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -794,7 +708,6 @@ theorem compactSpace_of_completeSpace_of_sectionalCurvature_ge
   exact ⟨compactSpace_of_completeSpace_of_ricciTensor_ge hn hk hRic,
     diam_le_pi_div_sqrt_of_completeSpace_of_ricciTensor_ge hn hk hRic⟩
 
-/-- **Bonnet–Myers finite fundamental group under a positive lower sectional-curvature bound.** -/
 theorem finite_fundamentalGroup_of_completeSpace_of_sectionalCurvature_ge
     {M : Type*} [MetricSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
@@ -814,15 +727,12 @@ theorem finite_fundamentalGroup_of_completeSpace_of_sectionalCurvature_ge
 end BonnetMyers
 end TauCeti.Manifold
 
-/-! ### 3. Sharpness witnesses on round unit spheres and flat Euclidean space -/
 namespace TauCeti
 section SphereSharpness
 open TauCeti.Manifold
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   {n : ℕ} [Fact (Module.finrank ℝ E = n + 1)]
 
-/-- On the round unit `n`-sphere (`1 ≤ n`), antipodal points lie at intrinsic Riemannian distance
-`π`. -/
 theorem riemannianEDist_neg_sphere (hn : 1 ≤ n) (p : sphere (0 : E) 1) :
     riemannianEDist (𝓡 n) p (-p) = ENNReal.ofReal Real.pi := by
   have : FiniteDimensional ℝ E := FiniteDimensional.of_fact_finrank_eq_succ (K := ℝ) (V := E) n
@@ -877,8 +787,6 @@ theorem riemannianEDist_neg_sphere (hn : 1 ≤ n) (p : sphere (0 : E) 1) :
     rw [Real.cos_pi, hcos] at hgt; exact lt_irrefl _ hgt
   rw [← hv_enorm, ← ofReal_norm, hv_eq_pi]
 
-/-- On the round unit `n`-sphere (`2 ≤ n`), Bonnet–Myers with `k = 1` (`Ric = (n - 1) g`) bounds the
-intrinsic Riemannian distance between every pair of points by `π`. -/
 theorem riemannianEDist_sphere_le_pi (hn : 2 ≤ n) (p q : sphere (0 : E) 1) :
     riemannianEDist (𝓡 n) p q ≤ ENNReal.ofReal Real.pi := by
   have : FiniteDimensional ℝ E := FiniteDimensional.of_fact_finrank_eq_succ (K := ℝ) (V := E) n
@@ -891,9 +799,6 @@ theorem riemannianEDist_sphere_le_pi (hn : 2 ≤ n) (p q : sphere (0 : E) 1) :
       rw [hdim, ricciTensor_sphere, real_inner_self_eq_norm_sq, mul_one]) p q
   rwa [Real.sqrt_one, div_one] at hbound
 
-/-- **Sharpness of the Bonnet–Myers diameter bound on the round unit `n`-sphere (`2 ≤ n`, extended
-distance).** The intrinsic Riemannian diameter `⨆ p q : Sⁿ, riemannianEDist (𝓡 n) p q` equals
-`π = π / √1`, attained by antipodal pairs `(p, -p)`. -/
 theorem iSup_riemannianEDist_sphere_eq_pi (hn : 2 ≤ n) :
     (⨆ (p : sphere (0 : E) 1) (q : sphere (0 : E) 1), riemannianEDist (𝓡 n) p q) =
       ENNReal.ofReal Real.pi := by
@@ -909,9 +814,6 @@ theorem iSup_riemannianEDist_sphere_eq_pi (hn : 2 ≤ n) :
     _ ≤ ⨆ (p : sphere (0 : E) 1) (q : sphere (0 : E) 1), riemannianEDist (𝓡 n) p q :=
         le_iSup (fun p : sphere (0 : E) 1 ↦ ⨆ q : sphere (0 : E) 1, riemannianEDist (𝓡 n) p q) p₀
 
-/-- **Sharpness of the Bonnet–Myers real diameter bound on the round unit `n`-sphere (`2 ≤ n`).**
-Equipped with its intrinsic Riemannian metric `MetricSpace.ofRiemannianMetric (𝓡 n) Sⁿ`, the unit
-sphere has real metric diameter `Metric.diam Set.univ = π = π / √1`. -/
 theorem diam_ofRiemannianMetric_sphere_eq_pi (hn : 2 ≤ n) :
     have : NeZero n := ⟨by omega⟩
     have : ConnectedSpace (sphere (0 : E) 1) := connectedSpace_sphere n
@@ -941,10 +843,6 @@ theorem diam_ofRiemannianMetric_sphere_eq_pi (hn : 2 ≤ n) :
 end SphereSharpness
 
 section FlatNonCompactSharpness
-/-- **Sharpness of strict Ricci positivity (`k > 0`) in Bonnet–Myers.** Flat
-`EuclideanSpace ℝ (Fin 2)` is a complete `2`-dimensional boundaryless smooth Riemannian manifold
-satisfying `Ric = 0` (i.e. `Ric_x(v, v) ≥ (n - 1) · 0 · ‖v‖²`), yet it is non-compact
-(`¬ CompactSpace`). -/
 theorem completeSpace_and_ricciTensor_eq_zero_and_not_compactSpace_euclideanSpace :
     2 ≤ Module.finrank ℝ (EuclideanSpace ℝ (Fin 2)) ∧
       IsRiemannianManifold 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 2)) ∧

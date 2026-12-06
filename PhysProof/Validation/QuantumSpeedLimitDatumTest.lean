@@ -1,39 +1,3 @@
-/- @dashboard
-id: quantum_speed_limit_datum_test
-label: Margolus-Levitin Falsifier Chain — spectral realization test
-domain: information_theory
-phase: 10
-difficulty: easy
-blocks:
-blockedBy: measurement, consistency, falsifiability, margolus_levitin_foundations
-desc: The empirical implication for the proved Margolus-Levitin action bound. If every value in a measurement interval is realized by the constructed spectral unitary model, the entire interval lies at or above pi*hbar/2. A sub-floor value refutes that realization premise. Existing measurement statements and data remain unchanged.
-relevance: Separates the proved quantum speed limit from experimental identification with its model. The formal bound applies to nonnegative spectral probability measures with finite mean energy and vanishing overlap. Identifying a measured system with that model is still an explicit premise.
-diffRationale: The two original universally quantified implications are preserved. Strict kernel guards replace obsolete positive pins on the two retired project axioms. No measurement, interval, experimental claim, or theorem body changes.
-ref: Margolus-Levitin Physica D 120 (1998); Ness et al., Sci. Adv. 7, eabj9119 (2021)
-url: https://doi.org/10.1016/S0167-2789(98)00054-2
-links:
-  - Margolus & Levitin 1998: The maximum speed of dynamical evolution | https://doi.org/10.1016/S0167-2789(98)00054-2 | paper
-  - Ness et al. 2021: Observing crossover between quantum speed limits | https://doi.org/10.1126/sciadv.abj9119 | paper
-integrity: 100
-findings: 0
-contagion: 0
--/
-
-/- PLAIN
-The Margolus-Levitin theorem sets a minimum energy-times-time cost for a quantum state to evolve to an orthogonal state under the specified spectral unitary model. This file asks whether a measurement can fit that model. If an interval contains a value below the proved floor, not every value in it can come from such an evolution. The theorem checks the implication; identifying a real experiment with the model remains separate.
-confidence: 84
-breaks: "Fit that model" hides two identification steps the kernel never checks: that the measured energy is the mean of a nonnegative spectral distribution, and that the measured duration is the first time the state becomes orthogonal. A sub-floor reading would first be read as a failure of one of those identifications, not of the proved floor, and only a physicist, not the kernel, can decide which.
-<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-  <line x1="10" y1="56" x2="70" y2="56" stroke="var(--text2)"/>
-  <line x1="10" y1="40" x2="70" y2="40" stroke="var(--green)" stroke-width="2.4" stroke-dasharray="5 3"/>
-  <text x="12" y="36" font-size="7" fill="var(--green)" stroke="none">πℏ/2</text>
-  <rect x="24" y="26" width="12" height="14" stroke="var(--text2)"/>
-  <rect x="46" y="18" width="12" height="22" stroke="var(--text2)"/>
-  <path d="M30 62 L30 50" stroke="var(--amber)" stroke-width="2.2"/>
-  <polyline points="26,54 30,50 34,54" stroke="var(--amber)" stroke-width="2.2"/>
-  <circle cx="52" cy="66" r="3" stroke="var(--text2)" stroke-dasharray="2 2"/>
-</svg>
--/
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.Falsifiability
 import PhysProof.Foundations.InformationThermodynamics.MargolusLevitin
@@ -41,72 +5,13 @@ import PhysProof.Util.AssertNotAxiom
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
--- The @dashboard / PLAIN blocks above carry long prose lines (session 269).
+/-! Margolus-Levitin Falsifier Chain — spectral realization test — The empirical implication for the Margolus-Levitin action bound. -/
+
 set_option linter.style.longLine false
 namespace PhysProof
 
 open PhysProof.Axioms
 
-/-! # Testing the realization premise of the proved Margolus-Levitin bound
-
-`margolus_levitin_action_lower_bound_axiom` retains its historical name but is now
-a theorem of `Axioms.MathLibDebt`. The original action inequality is derived from
-an arbitrary nonnegative spectral probability measure with finite first moment.
-`ArisesFromOrthogonalizingEvolution` is a definition with actual unitary L²
-realizations, including sharp equal two-level witnesses for every positive energy.
-
-A measured action value alone does not identify its experimental system with the
-spectral model. The honest empirical implication therefore retains the same premise:
-
-    (∀ x in the datum's interval, some orthogonalizing evolution realizes x)
-      → the datum lies at or above π ℏ / 2
-
-A datum dipping below the floor refutes that realization premise. The mathematical
-bound is now proved; its applicability to the measured system remains a separate
-question about the data, model, energy calibration, and orthogonality condition.
-
-**Why the datum stays abstract.** Fixing a concrete measurement would make the second
-theorem's antecedent refutable in-file, which is the s725 vacuous-antecedent class (repaired
-at `Validation/ParticlePhysics/SpectralTest.lean:419-431`, where a
-`¬consistentWith → ¬T` shape was provable from the in-file consistency fact alone, leaving
-the hypothesis as dead weight). Here the polarity is the reverse: because `m` is
-universally quantified and no concrete measurement is fixed, the antecedent is genuinely
-open, and the pair is falsifiable in form without being vacuous.
-
-**What would close it (F1b).** An action datum in joule-seconds with a scalar and an
-uncertainty, taken in the ML-limited regime — a saturating point would satisfy the positive
-lock trivially. Ness et al. 2021 (Sci. Adv. 7, eabj9119) observe the MT/ML crossover but
-publish no such scalar; Bason et al. 2012 was not obtained. Note also that
-`piHbarHalfJouleSeconds` is exactly `π ℏ / 2 = h / 4` with the SI-exact `h`
-(`piHbarHalfJouleSeconds_eq_planck_div_four`, s919), so the chain's floor carries no
-rounding: a datum is adjudicated against the Margolus-Levitin floor itself, and a
-saturating datum sits exactly on it. Until s919 this note called the constant a 5-digit
-truncation; it was in fact `1.6566 × 10⁻³⁴` J·s, rounded UP about `5 × 10⁻⁵` relative
-above `h / 4`, so a narrow datum at true saturation would have satisfied the hypothesis of
-`ml_falsified_by_sub_threshold_datum` and wrongly refuted the realization premise.
-
-## Theorems
-- `ml_axiom_predicts_action_datum_in_Ici` : the positive direction, under the realization
-  premise. Uses the proved ML theorem through the Foundations wrapper.
-- `ml_falsified_by_sub_threshold_datum` : the modus tollens, via `Measurement.falsifies`.
-
-## Kernel closure
-The original realization premise and both empirical implication statements are preserved.
-The spectral evolution construction and analytic inequality discharge the former
-Margolus-Levitin axioms. Strict `assert_pure_kernel` guards replace the historical
-positive axiom pins, so any project axiom or admission in this chain fails the build.
--/
-
-/-- **The proved ML bound implies that a realized action datum clears the floor.**
-
-    If every value in the measurement's interval is the action product `⟨E⟩ · τ` of some
-    genuine orthogonalizing evolution, then the whole interval lies in
-    `[π ℏ / 2, ∞)` — the measurement is consistent with the Margolus-Levitin bound.
-
-    The realization hypothesis `hT` is the physical content; the inequality itself comes
-    from the proved theorem `InformationThermodynamics.margolus_levitin_action_lower_bound`. -/
 theorem ml_axiom_predicts_action_datum_in_Ici (m : Measurement)
     (hT : ∀ x ∈ m.interval, ∃ e : OrthogonalizingEvolution,
       e.meanEnergyJoules * e.durationSeconds = x) :
@@ -116,43 +21,15 @@ theorem ml_axiom_predicts_action_datum_in_Ici (m : Measurement)
   rw [Set.mem_Ici, ← he]
   exact InformationThermodynamics.margolus_levitin_action_lower_bound e
 
-/-- **A sub-threshold action datum refutes the realization premise.**
-
-    The modus tollens of the above, via `Measurement.falsifies`. If a measurement's interval
-    is *not* contained in `[π ℏ / 2, ∞)` — some value dips below the Margolus-Levitin floor
-    — then it is false that every value in that interval arises from an orthogonalizing
-    evolution.
-
-    **Reading the refutation honestly.** The conclusion negates the realization
-    premise. A measured sub-floor value does not refute the proved mathematical
-    theorem; it calls into question whether that experimental value belongs to the
-    specified positive-energy unitary model, or whether the measurement and its
-    calibration describe the intended evolution. -/
 theorem ml_falsified_by_sub_threshold_datum (m : Measurement)
     (hViolation : ¬ m.consistentWith (Set.Ici piHbarHalfJouleSeconds)) :
     ¬ (∀ x ∈ m.interval, ∃ e : OrthogonalizingEvolution,
       e.meanEnergyJoules * e.durationSeconds = x) :=
   Measurement.falsifies (fun hT => ml_axiom_predicts_action_datum_in_Ici m hT) hViolation
 
-#check ml_axiom_predicts_action_datum_in_Ici
-#check ml_falsified_by_sub_threshold_datum
-
-/-! ## Pure-kernel derivation of the exact SI `h / 4` floor and datum characterization -/
-
-/-- The exact 2019-SI Margolus–Levitin action floor `π ℏ / 2 = h / 4` in J·s,
-    computed directly from `h = (662607015 / 10⁸) × 10⁻³⁴` J·s. -/
 noncomputable def qsl_datum_planckActionFloorJouleSeconds : ℝ :=
   (662607015 / 100000000) * (10 : ℝ) ^ (-34 : ℤ) / 4
 
-/-- **Derived SI `h / 4` floor and saturation-point lock (pure kernel).**
-    Connects the threshold constant `piHbarHalfJouleSeconds` used in the datum
-    falsifier chain to the exact SI `h / 4` formula
-    `qsl_datum_planckActionFloorJouleSeconds`
-    (`InformationThermodynamics.piHbarHalfJouleSeconds_eq_planck_div_four`),
-    proves that the exact saturation point `h / 4` lies in the theoretical bound
-    `Set.Ici piHbarHalfJouleSeconds` while sitting strictly below the pre-s919
-    rounded-up value `1.6566 × 10⁻³⁴` J·s, and bundles the `> 10⁻³⁴` J·s
-    magnitude floor and the rational `(π/2) × (2/π)` reciprocal lock. -/
 theorem qsl_datum_planck_floor_threshold_matches_derived :
     piHbarHalfJouleSeconds = qsl_datum_planckActionFloorJouleSeconds ∧
     Set.Ici piHbarHalfJouleSeconds = Set.Ici qsl_datum_planckActionFloorJouleSeconds ∧
@@ -171,12 +48,6 @@ theorem qsl_datum_planck_floor_threshold_matches_derived :
   · unfold qsl_datum_planckActionFloorJouleSeconds
     norm_num
 
-/-- **Derived pure-kernel characterization of datum consistency and falsification
-    at the exact SI `h / 4` floor.**
-    For any `m : Measurement`, consistency with `Set.Ici piHbarHalfJouleSeconds`
-    is equivalent to the lower 1σ edge `(m.value : ℝ) − m.uncertainty` clearing
-    the derived `h / 4` floor `qsl_datum_planckActionFloorJouleSeconds`, and any
-    violation implies the lower 1σ edge dips strictly below `h / 4`. -/
 theorem qsl_datum_consistency_and_falsifier_matches_derived (m : Measurement) :
     (m.consistentWith (Set.Ici piHbarHalfJouleSeconds) ↔
       qsl_datum_planckActionFloorJouleSeconds ≤ (m.value : ℝ) - m.uncertainty) ∧
@@ -192,20 +63,12 @@ theorem qsl_datum_consistency_and_falsifier_matches_derived (m : Measurement) :
     rw [heq, Set.Icc_subset_Ici_iff m.interval_nonempty]
   refine ⟨hiff, fun hnot => lt_of_not_ge (mt hiff.mpr hnot)⟩
 
-/-- The exact 2019-SI Planck constant `h = (662607015 / 10⁸) × 10⁻³⁴` J·s. -/
 noncomputable def qsl_dat_w7_planckConstantJouleSeconds : ℝ :=
   (662607015 / 100000000) * (10 : ℝ) ^ (-34 : ℤ)
 
-/-- The exact 2019-SI Lloyd reciprocal action factor `2 / (π ℏ) = 4 / h` in `(J·s)⁻¹`. -/
 noncomputable def qsl_dat_w7_lloydReciprocalFloorPerJouleSecond : ℝ :=
   4 / qsl_dat_w7_planckConstantJouleSeconds
 
-/-- **Derived 2019-SI Planck quarter-action and Lloyd reciprocity lock (pure kernel).**
-    Connects `piHbarHalfJouleSeconds` to `qsl_dat_w7_planckConstantJouleSeconds / 4`,
-    the fourfold action identity `4 * piHbarHalfJouleSeconds = h`, the exact reciprocal
-    identity `piHbarHalfJouleSeconds * (4 / h) = 1`, the s919 positivity and rounding guards
-    (`piHbarHalfJouleSeconds_pos`, `piHbarHalfJouleSeconds_le_planck_div_four`), and
-    strict containment of `piHbarHalfJouleSeconds` in `(10⁻³⁴, 1.6566 × 10⁻³⁴)` J·s. -/
 theorem qsl_dat_w7_si_planck_quarter_and_reciprocity_matches_derived :
     piHbarHalfJouleSeconds = qsl_dat_w7_planckConstantJouleSeconds / 4 ∧
     4 * piHbarHalfJouleSeconds = qsl_dat_w7_planckConstantJouleSeconds ∧
@@ -230,13 +93,6 @@ theorem qsl_dat_w7_si_planck_quarter_and_reciprocity_matches_derived :
     unfold qsl_dat_w7_planckConstantJouleSeconds
     norm_num
 
-/-- **Derived saturating-datum and sub-threshold falsification equivalence (pure kernel).**
-    For any `m : Measurement`, consistency with `Set.Ici piHbarHalfJouleSeconds` holds iff
-    every point in `m.interval` clears `h / 4`, any datum whose lower 1σ edge saturates `h / 4`
-    is consistent with `Set.Ici piHbarHalfJouleSeconds` and contains `piHbarHalfJouleSeconds`
-    in `m.interval` while sitting strictly below the pre-s919 rounded-up value
-    `1.6566 × 10⁻³⁴` J·s, and a sub-threshold lower 1σ edge is equivalent to
-    `¬ m.consistentWith (Set.Ici piHbarHalfJouleSeconds)`. -/
 theorem qsl_dat_w7_saturating_and_sub_threshold_datum_matches_derived (m : Measurement) :
     (m.consistentWith (Set.Ici piHbarHalfJouleSeconds) ↔
       ∀ x ∈ m.interval, qsl_dat_w7_planckConstantJouleSeconds / 4 ≤ x) ∧
@@ -265,13 +121,6 @@ theorem qsl_dat_w7_saturating_and_sub_threshold_datum_matches_derived (m : Measu
       norm_num
   · rw [hcons, not_le]
 
-#check qsl_datum_planckActionFloorJouleSeconds
-#check qsl_datum_planck_floor_threshold_matches_derived
-#check qsl_datum_consistency_and_falsifier_matches_derived
-#check qsl_dat_w7_planckConstantJouleSeconds
-#check qsl_dat_w7_lloydReciprocalFloorPerJouleSecond
-#check qsl_dat_w7_si_planck_quarter_and_reciprocity_matches_derived
-#check qsl_dat_w7_saturating_and_sub_threshold_datum_matches_derived
 example : piHbarHalfJouleSeconds = qsl_datum_planckActionFloorJouleSeconds :=
   qsl_datum_planck_floor_threshold_matches_derived.1
 example : piHbarHalfJouleSeconds * qsl_dat_w7_lloydReciprocalFloorPerJouleSecond = 1 :=
@@ -283,25 +132,15 @@ assert_pure_kernel qsl_dat_w7_lloydReciprocalFloorPerJouleSecond
 assert_pure_kernel qsl_dat_w7_si_planck_quarter_and_reciprocity_matches_derived
 assert_pure_kernel qsl_dat_w7_saturating_and_sub_threshold_datum_matches_derived
 
-/-- Pure-kernel Margolus-Levitin minimum orthogonalization duration `τ_min(E) = (π ℏ / 2) / E`
-    in seconds at mean energy `E` joules. -/
 noncomputable def qsl_dat_s989_minDurationSeconds (E : ℝ) : ℝ :=
   piHbarHalfJouleSeconds / E
 
-/-- Pure-kernel Lloyd maximum orthogonalization rate `R_max(E) = E / (π ℏ / 2)`
-    in operations per second at mean energy `E` joules. -/
 noncomputable def qsl_dat_s989_maxOpsPerSecond (E : ℝ) : ℝ :=
   E / piHbarHalfJouleSeconds
 
-/-- Pre-s919 rounded-up action constant `1.6566 × 10⁻³⁴` J·s that sat `8.24625 × 10⁻³⁹` J·s
-    above the exact SI `h / 4` floor. -/
 noncomputable def qsl_dat_s989_legacyRoundedFloorJouleSeconds : ℝ :=
   (16566 / 10000) * (10 : ℝ) ^ (-34 : ℤ)
 
-/-- **Derived Margolus-Levitin energy-duration reciprocity and unit-joule Lloyd rate enclosure (pure kernel).**
-    Proves that `qsl_dat_s989_maxOpsPerSecond E = E * (4 / h)`, that for any `E ≠ 0`
-    `E * τ_min(E) = π ℏ / 2` and `τ_min(E) * R_max(E) = 1`, and that the unit-joule
-    Lloyd operation ceiling `4 / h` lies in `[6.03676 × 10³³, 6.03677 × 10³³]` `(J·s)⁻¹`. -/
 theorem qsl_dat_s989_energy_time_reciprocity_and_unit_joule_rate_matches_derived :
     (∀ E : ℝ, qsl_dat_s989_maxOpsPerSecond E =
       E * qsl_dat_w7_lloydReciprocalFloorPerJouleSecond) ∧
@@ -332,12 +171,6 @@ theorem qsl_dat_s989_energy_time_reciprocity_and_unit_joule_rate_matches_derived
     rw [Set.mem_Icc]
     constructor <;> norm_num
 
-/-- **Derived pre-s919 rounding gap `8.24625 × 10⁻³⁹` J·s and false-rejection guard for saturating data (pure kernel).**
-    Computes the exact upward rounding excess
-    `1.6566 × 10⁻³⁴ − h / 4 = (824625 / 10¹⁰) × 10⁻³⁴` J·s of the pre-s919 constant and
-    proves that any measurement `m` whose lower 1σ edge saturates the true `h / 4` floor
-    is consistent with `Set.Ici piHbarHalfJouleSeconds` while failing consistency with
-    `Set.Ici qsl_dat_s989_legacyRoundedFloorJouleSeconds`. -/
 theorem qsl_dat_s989_legacy_rounding_gap_and_saturating_false_rejection_matches_derived
     (m : Measurement) :
     qsl_dat_s989_legacyRoundedFloorJouleSeconds - piHbarHalfJouleSeconds =
@@ -370,25 +203,12 @@ theorem qsl_dat_s989_legacy_rounding_gap_and_saturating_false_rejection_matches_
     rw [Set.mem_Ici, hsat] at hge
     linarith
 
-#check qsl_dat_s989_minDurationSeconds
-#check qsl_dat_s989_maxOpsPerSecond
-#check qsl_dat_s989_legacyRoundedFloorJouleSeconds
-#check qsl_dat_s989_energy_time_reciprocity_and_unit_joule_rate_matches_derived
-#check qsl_dat_s989_legacy_rounding_gap_and_saturating_false_rejection_matches_derived
 assert_pure_kernel qsl_dat_s989_minDurationSeconds
 assert_pure_kernel qsl_dat_s989_maxOpsPerSecond
 assert_pure_kernel qsl_dat_s989_legacyRoundedFloorJouleSeconds
 assert_pure_kernel qsl_dat_s989_energy_time_reciprocity_and_unit_joule_rate_matches_derived
 assert_pure_kernel qsl_dat_s989_legacy_rounding_gap_and_saturating_false_rejection_matches_derived
 
-/-- **Derived inverse-energy duration scaling, four-step Planck-quantum identity, and `1` J minimum duration enclosure (pure kernel).**
-    Proves that at unit energy `E = 1` J the Margolus-Levitin minimum orthogonalization
-    duration equals the action floor (`qsl_dat_s989_minDurationSeconds 1 = piHbarHalfJouleSeconds`),
-    four orthogonal steps at `1` J span one full Planck quantum
-    (`4 * qsl_dat_s989_minDurationSeconds 1 = qsl_dat_w7_planckConstantJouleSeconds`),
-    scaling the energy by any `k ≠ 0` scales the minimum duration by `1 / k` and the
-    maximum rate by `k`, and the unit-joule minimum duration lies strictly inside
-    `[1.656517537 × 10⁻³⁴, 1.656517538 × 10⁻³⁴]` s. -/
 theorem qsl_dat_s993_min_duration_scaling_and_unit_energy_enclosure_matches_derived :
     qsl_dat_s989_minDurationSeconds 1 = piHbarHalfJouleSeconds ∧
     4 * qsl_dat_s989_minDurationSeconds 1 = qsl_dat_w7_planckConstantJouleSeconds ∧
@@ -412,13 +232,6 @@ theorem qsl_dat_s993_min_duration_scaling_and_unit_energy_enclosure_matches_deri
     unfold qsl_dat_w7_planckConstantJouleSeconds
     constructor <;> norm_num
 
-/-- **Derived relative rounding excess (`6597 / 132521403 ≈ 4.978 × 10⁻⁵`) and strict-interior `[h/4, 1.6566 × 10⁻³⁴)` false-rejection guard (pure kernel).**
-    Proves that the relative upward rounding error
-    `(qsl_dat_s989_legacyRoundedFloorJouleSeconds - piHbarHalfJouleSeconds) / piHbarHalfJouleSeconds`
-    equals `6597 / 132521403` and lies in `[4.978 × 10⁻⁵, 4.979 × 10⁻⁵]`, and that EVERY
-    measurement `m` whose lower `1σ` edge lies in the half-open rounding gap
-    `Set.Ico piHbarHalfJouleSeconds qsl_dat_s989_legacyRoundedFloorJouleSeconds` is consistent
-    with the exact `h / 4` floor while failing consistency with the pre-s919 rounded constant. -/
 theorem qsl_dat_s993_relative_rounding_excess_and_half_gap_datum_matches_derived
     (m : Measurement) :
     (qsl_dat_s989_legacyRoundedFloorJouleSeconds - piHbarHalfJouleSeconds) /
@@ -454,19 +267,9 @@ theorem qsl_dat_s993_relative_rounding_excess_and_half_gap_datum_matches_derived
       rw [Set.mem_Ici] at hge
       linarith [hmem_ico.2]
 
-#check qsl_dat_s993_min_duration_scaling_and_unit_energy_enclosure_matches_derived
-#check qsl_dat_s993_relative_rounding_excess_and_half_gap_datum_matches_derived
 assert_pure_kernel qsl_dat_s993_min_duration_scaling_and_unit_energy_enclosure_matches_derived
 assert_pure_kernel qsl_dat_s993_relative_rounding_excess_and_half_gap_datum_matches_derived
 
-/-! ## Wave 19 (s997): Lloyd rate additivity, duration–rate reciprocal lock & midpoint gap datum -/
-
-/-- **Derived additivity of `qsl_dat_s989_maxOpsPerSecond`, reciprocal duration–rate product, and `[1, 2]` J band.**
-    Proves that `qsl_dat_s989_maxOpsPerSecond` is additive (`maxOps(E₁ + E₂) = maxOps(E₁) + maxOps(E₂)`)
-    and homogeneous (`maxOps(α E) = α · maxOps(E)`), proves the exact reciprocal identity
-    `qsl_dat_s989_minDurationSeconds ΔE * qsl_dat_s989_maxOpsPerSecond ΔE = 1` for every `ΔE ≠ 0`,
-    and shows that across the `[1, 2]` J energy band `qsl_dat_s989_maxOpsPerSecond E` lies inside
-    `[6.036760 × 10³³, 1.2073522 × 10³⁴]` ops/s. -/
 theorem qsl_dat_s997_max_ops_additivity_and_duration_product_matches_derived :
     (∀ E₁ E₂ : ℝ,
       qsl_dat_s989_maxOpsPerSecond (E₁ + E₂) =
@@ -498,13 +301,6 @@ theorem qsl_dat_s997_max_ops_additivity_and_duration_product_matches_derived :
     rw [hrate]
     constructor <;> nlinarith [hE.1, hE.2, htight.1, htight.2]
 
-/-- **Derived legacy-to-exact floor ratio (`132528000 / 132521403`) and rounding-gap midpoint witness.**
-    Proves that `qsl_dat_s989_legacyRoundedFloorJouleSeconds / piHbarHalfJouleSeconds = 132528000 / 132521403`
-    and lies in `[1.000049, 1.000050]`, evaluates the exact arithmetic midpoint of the s919
-    rounding gap `(piHbarHalfJouleSeconds + qsl_dat_s989_legacyRoundedFloorJouleSeconds) / 2`
-    to `265049403 / (16 * 10 ^ 41) ∈ [1.6565587 × 10⁻³⁴, 1.6565588 × 10⁻³⁴]` J·s, and proves
-    that this midpoint satisfies the exact `h / 4` floor (`∈ Set.Ici piHbarHalfJouleSeconds`)
-    while violating the pre-s919 rounded constant (`∉ Set.Ici qsl_dat_s989_legacyRoundedFloorJouleSeconds`). -/
 theorem qsl_dat_s997_legacy_floor_ratio_and_midpoint_datum_witness_matches_derived :
     qsl_dat_s989_legacyRoundedFloorJouleSeconds / piHbarHalfJouleSeconds =
       132528000 / 132521403 ∧
@@ -540,21 +336,9 @@ theorem qsl_dat_s997_legacy_floor_ratio_and_midpoint_datum_witness_matches_deriv
     unfold qsl_dat_w7_planckConstantJouleSeconds qsl_dat_s989_legacyRoundedFloorJouleSeconds
     norm_num
 
-#check qsl_dat_s997_max_ops_additivity_and_duration_product_matches_derived
-#check qsl_dat_s997_legacy_floor_ratio_and_midpoint_datum_witness_matches_derived
 assert_pure_kernel qsl_dat_s997_max_ops_additivity_and_duration_product_matches_derived
 assert_pure_kernel qsl_dat_s997_legacy_floor_ratio_and_midpoint_datum_witness_matches_derived
 
-/-! ## Wave 23 (s1001): Two-energy minimum-duration difference (`1 → 2` J octave drop) & quartile gap witnesses -/
-
-/-- **Derived two-energy minimum-duration difference and `1 → 2` J octave duration drop.**
-    Proves that for any nonzero energy spreads `E₁, E₂ ≠ 0`,
-    `qsl_dat_s989_minDurationSeconds E₁ − qsl_dat_s989_minDurationSeconds E₂ = piHbarHalfJouleSeconds · (E₂ − E₁) / (E₁ E₂)`,
-    proves that doubling the energy spread halves the minimum orthogonalization duration
-    (`minDuration(E) − minDuration(2 E) = (1 / 2) · minDuration(E)`), evaluates the exact
-    `1 → 2` J duration drop `minDuration(1) − minDuration(2) = 132521403 / (16 × 10⁴¹)` s
-    inside `[8.282587 × 10⁻³⁵, 8.282588 × 10⁻³⁵]` s, and shows that `2 · minDuration(2)`
-    lies in `Set.Ici piHbarHalfJouleSeconds`. -/
 theorem qsl_dat_s1001_min_duration_difference_and_octave_energy_drop_matches_derived :
     (∀ E₁ E₂ : ℝ, E₁ ≠ 0 → E₂ ≠ 0 →
       qsl_dat_s989_minDurationSeconds E₁ - qsl_dat_s989_minDurationSeconds E₂ =
@@ -590,15 +374,6 @@ theorem qsl_dat_s1001_min_duration_difference_and_octave_energy_drop_matches_der
     unfold qsl_dat_w7_planckConstantJouleSeconds
     norm_num
 
-/-- **Derived convex-interpolation excess over `h / 4` and quartile/three-quartile rounding-gap witnesses.**
-    Proves that for any convex weight `w : ℝ`, the excess of
-    `(1 − w) · piHbarHalfJouleSeconds + w · qsl_dat_s989_legacyRoundedFloorJouleSeconds`
-    above `piHbarHalfJouleSeconds` equals `w · (qsl_dat_s989_legacyRoundedFloorJouleSeconds − piHbarHalfJouleSeconds)`,
-    evaluates the quarter-gap (`w = 1/4`) and three-quarter-gap (`w = 3/4`) action datums to
-    `530092209 / (32 × 10⁴¹)` and `530105403 / (32 × 10⁴¹)` J·s inside
-    `[1.6565381 × 10⁻³⁴, 1.6565794 × 10⁻³⁴]` J·s, and proves that any zero-uncertainty
-    measurement at the quarter-gap datum is `.consistentWith (Set.Ici piHbarHalfJouleSeconds)`
-    while failing `.consistentWith (Set.Ici qsl_dat_s989_legacyRoundedFloorJouleSeconds)`. -/
 theorem qsl_dat_s1001_quarter_and_three_quarter_gap_witnesses_matches_derived :
     (∀ w : ℝ,
       ((1 - w) * piHbarHalfJouleSeconds +
@@ -654,20 +429,9 @@ theorem qsl_dat_s1001_quarter_and_three_quarter_gap_witnesses_matches_derived :
       unfold qsl_dat_w7_planckConstantJouleSeconds qsl_dat_s989_legacyRoundedFloorJouleSeconds at hge
       norm_num at hge
 
-#check qsl_dat_s1001_min_duration_difference_and_octave_energy_drop_matches_derived
-#check qsl_dat_s1001_quarter_and_three_quarter_gap_witnesses_matches_derived
 assert_pure_kernel qsl_dat_s1001_min_duration_difference_and_octave_energy_drop_matches_derived
 assert_pure_kernel qsl_dat_s1001_quarter_and_three_quarter_gap_witnesses_matches_derived
 
-/-! ## Wave 27 (s1005): Decade energy duration drop (`9/10`), rate convexity & three-quarter gap witness -/
-
-/-- **Derived `qsl_dat_s989_maxOpsPerSecond` affine convexity and `1 → 10` J decade duration drop (`9/10`).**
-    Proves that `qsl_dat_s989_maxOpsPerSecond` preserves affine combinations `w E₁ + (1 − w) E₂`
-    in energy spread, proves that a tenfold energy increase reduces `qsl_dat_s989_minDurationSeconds`
-    by `9 / 10` of its initial value (`minDuration(E) − minDuration(10 E) = (9 / 10) · minDuration(E)`),
-    evaluates the `1 → 10` J duration drop `minDuration(1) − minDuration(10) = 1192692627 / (80 × 10⁴¹)` s
-    inside `[1.4908657 × 10⁻³⁴, 1.4908658 × 10⁻³⁴]` s, and shows that `10 · minDuration(10)`
-    lies in `Set.Ici piHbarHalfJouleSeconds`. -/
 theorem qsl_dat_s1005_decade_energy_duration_drop_and_ops_convexity_matches_derived :
     (∀ w E₁ E₂ : ℝ,
       qsl_dat_s989_maxOpsPerSecond (w * E₁ + (1 - w) * E₂) =
@@ -703,15 +467,6 @@ theorem qsl_dat_s1005_decade_energy_duration_drop_and_ops_convexity_matches_deri
     unfold qsl_dat_w7_planckConstantJouleSeconds
     norm_num
 
-/-- **Derived legacy-floor deficit complement, interquartile action-gap span, and three-quarter datum witness.**
-    Proves that for any convex weight `w : ℝ`, the deficit of
-    `(1 − w) · piHbarHalfJouleSeconds + w · qsl_dat_s989_legacyRoundedFloorJouleSeconds` below
-    `qsl_dat_s989_legacyRoundedFloorJouleSeconds` equals
-    `(1 − w) · (qsl_dat_s989_legacyRoundedFloorJouleSeconds − piHbarHalfJouleSeconds)`, evaluates the
-    interquartile action-gap span (`w = 3/4` minus `w = 1/4`) to `6597 / (16 × 10⁴¹)` J·s inside
-    `[4.12 × 10⁻³⁹, 4.13 × 10⁻³⁹]` J·s, and proves that any zero-uncertainty measurement at the
-    three-quarter-gap datum is `.consistentWith (Set.Ici piHbarHalfJouleSeconds)` while failing
-    `.consistentWith (Set.Ici qsl_dat_s989_legacyRoundedFloorJouleSeconds)`. -/
 theorem qsl_dat_s1005_legacy_deficit_complement_and_three_quarter_witness_matches_derived :
     (∀ w : ℝ,
       qsl_dat_s989_legacyRoundedFloorJouleSeconds -
@@ -759,20 +514,9 @@ theorem qsl_dat_s1005_legacy_deficit_complement_and_three_quarter_witness_matche
       unfold qsl_dat_w7_planckConstantJouleSeconds qsl_dat_s989_legacyRoundedFloorJouleSeconds at hge
       norm_num at hge
 
-#check qsl_dat_s1005_decade_energy_duration_drop_and_ops_convexity_matches_derived
-#check qsl_dat_s1005_legacy_deficit_complement_and_three_quarter_witness_matches_derived
 assert_pure_kernel qsl_dat_s1005_decade_energy_duration_drop_and_ops_convexity_matches_derived
 assert_pure_kernel qsl_dat_s1005_legacy_deficit_complement_and_three_quarter_witness_matches_derived
 
-/-! ## Wave 31 (s1009): Fivefold energy duration drop (`4/5`) & one-eighth / seven-eighths gap witnesses -/
-
-/-- **Derived `1 → 5` J fivefold energy duration drop (`4/5`) and `qsl_dat_s989_maxOpsPerSecond` difference linearity.**
-    Proves that `qsl_dat_s989_maxOpsPerSecond (E₂ − E₁) = maxOps(E₂) − maxOps(E₁)` for all `E₁, E₂ : ℝ`,
-    proves that a fivefold energy increase reduces `qsl_dat_s989_minDurationSeconds` by `4 / 5` of its
-    initial value (`minDuration(E) − minDuration(5 E) = (4 / 5) · minDuration(E)`), evaluates the
-    `1 → 5` J duration drop `minDuration(1) − minDuration(5) = 132521403 / 10⁴²` s inside
-    `[1.3252140 × 10⁻³⁴, 1.3252141 × 10⁻³⁴]` s, and shows that `5 · minDuration(5)` lies in
-    `Set.Ici piHbarHalfJouleSeconds`. -/
 theorem qsl_dat_s1009_fivefold_drop_matches_derived :
     (∀ E₁ E₂ : ℝ,
       qsl_dat_s989_maxOpsPerSecond E₂ - qsl_dat_s989_maxOpsPerSecond E₁ =
@@ -807,12 +551,6 @@ theorem qsl_dat_s1009_fivefold_drop_matches_derived :
     unfold qsl_dat_w7_planckConstantJouleSeconds
     norm_num
 
-/-- **Derived `7/8 − 1/8` inter-octile action-gap span (`19791 / (32 × 10⁴¹)`) and one-eighth datum witness.**
-    Evaluates the inter-octile action-gap span between `(piHbarHalf + 7 · legacy) / 8` and
-    `(7 · piHbarHalf + legacy) / 8` to `19791 / (32 × 10⁴¹)` J·s inside
-    `[6.18 × 10⁻³⁹, 6.19 × 10⁻³⁹]` J·s, and proves that any zero-uncertainty measurement at the
-    one-eighth-gap datum `(7 · piHbarHalf + legacy) / 8` is `.consistentWith (Set.Ici piHbarHalfJouleSeconds)`
-    while failing `.consistentWith (Set.Ici qsl_dat_s989_legacyRoundedFloorJouleSeconds)`. -/
 theorem qsl_dat_s1009_eighth_witness_matches_derived :
     (piHbarHalfJouleSeconds + 7 * qsl_dat_s989_legacyRoundedFloorJouleSeconds) / 8 -
       (7 * piHbarHalfJouleSeconds + qsl_dat_s989_legacyRoundedFloorJouleSeconds) / 8 =
@@ -855,15 +593,11 @@ theorem qsl_dat_s1009_eighth_witness_matches_derived :
       unfold qsl_dat_w7_planckConstantJouleSeconds qsl_dat_s989_legacyRoundedFloorJouleSeconds at hge
       norm_num at hge
 
-#check qsl_dat_s1009_fivefold_drop_matches_derived
-#check qsl_dat_s1009_eighth_witness_matches_derived
 assert_pure_kernel qsl_dat_s1009_fivefold_drop_matches_derived
 assert_pure_kernel qsl_dat_s1009_eighth_witness_matches_derived
 
 end PhysProof
 
--- The spectral construction now proves the Margolus-Levitin bound. Keep
--- both original empirical implication statements under strict kernel guards.
 namespace PhysProof
 assert_no_sorry ml_axiom_predicts_action_datum_in_Ici
 assert_no_sorry ml_falsified_by_sub_threshold_datum

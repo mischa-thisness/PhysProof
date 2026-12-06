@@ -20,48 +20,23 @@ rewrote module imports/namespaces to `PhysProof.ThirdParty.DeepMind.*`.
 import Mathlib.Data.List.Forall2
 import PhysProof.Linter
 
-/-!
-# Base Syntax: Universe Levels, Expressions, and Local Contexts
-
-This module formalizes the core syntactic objects of Section 2.1 (`main.tex:144-185`) and the
-local context translation structures of Section 3.1 (`main.tex:391-409`) of Mario Carneiro,
-*Lean4Lean: Verifying a Typechecker for Lean, in Lean* (`arXiv:2403.14064`):
-
-- `VLevel`: universe level expressions, semantics (`VLevel.eval`), well-formedness (`VLevel.WF`),
-  extensional equivalence (`VLevel.Equiv`), and level instantiation (`VLevel.inst`).
-- `VExpr`: pure de Bruijn expressions (`bvar`, `sort`, `const`, `app`, `lam`, `forallE`), lifting
-  (`VExpr.liftN`, `VExpr.lift`), substitution (`VExpr.inst`), level instantiation (`VExpr.instL`),
-  and closedness (`VExpr.ClosedN`).
-- `Lookup`, `WeakN`, `InstN`, and `CtxClosed`: de Bruijn context lookup, weakening, substitution,
-  and closed-context predicates with their structural commutation laws.
-- `VLocalDecl`, `VLCtx`, and `VLCtx.toCtx`: local contexts with let-bindings (Section 3.1).
--/
+/-! Base Syntax: Universe Levels, Expressions, and Local Contexts — This module formalizes the core syntactic objects of Section 2.1 (`main.tex:144-185`) and the. -/
 
 namespace PhysProof.ThirdParty.DeepMind.Lean4Lean
 
-/-! ### Universe levels (`VLevel`, `main.tex:169-176`) -/
-
-/-- Universe level expressions (`main.tex:169-176`). -/
 inductive VLevel where
-  /-- Universe level `0` (`Prop`). -/
   | zero : VLevel
-  /-- Successor universe level `u + 1`. -/
   | succ : VLevel → VLevel
-  /-- Maximum of two universe levels. -/
   | max : VLevel → VLevel → VLevel
-  /-- Impredicative maximum: `if b = 0 then 0 else max a b`. -/
   | imax : VLevel → VLevel → VLevel
-  /-- Universe parameter indexed by a natural number `< n`. -/
   | param : ℕ → VLevel
   deriving DecidableEq, Repr
 
 namespace VLevel
 
-/-- Impredicative maximum on natural numbers (`main.tex:174`). -/
 def natIMax (a b : ℕ) : ℕ :=
   if b = 0 then 0 else Nat.max a b
 
-/-- Evaluation `⟦l⟧_v` of a universe level under an assignment `v : ℕ → ℕ` (`main.tex:218`). -/
 def eval (v : ℕ → ℕ) : VLevel → ℕ
   | .zero => 0
   | .succ l => l.eval v + 1
@@ -77,7 +52,6 @@ def eval (v : ℕ → ℕ) : VLevel → ℕ
     eval v (.imax l₁ l₂) = natIMax (l₁.eval v) (l₂.eval v) := by rfl
 @[simp] theorem eval_param (v : ℕ → ℕ) (i : ℕ) : eval v (.param i) = v i := by rfl
 
-/-- Well-formedness judgment `n ⊢ l ok`: every `param i` satisfies `i < n` (`main.tex:218`). -/
 def WF (n : ℕ) : VLevel → Prop
   | .zero => True
   | .succ l => l.WF n
@@ -88,25 +62,20 @@ def WF (n : ℕ) : VLevel → Prop
 @[simp, nolint vacuousDecl] theorem wf_zero (n : ℕ) : WF n .zero := by trivial
 @[simp] theorem wf_succ (n : ℕ) (l : VLevel) : WF n (.succ l) ↔ l.WF n := by rfl
 
-/-- Characterization of `WF` on `VLevel.max`. -/
 theorem wf_max_iff (n : ℕ) (l₁ l₂ : VLevel) :
     WF n (.max l₁ l₂) ↔ l₁.WF n ∧ l₂.WF n := by rfl
 
-/-- Characterization of `WF` on `VLevel.imax`. -/
 theorem wf_imax_iff (n : ℕ) (l₁ l₂ : VLevel) :
     WF n (.imax l₁ l₂) ↔ l₁.WF n ∧ l₂.WF n := by rfl
 
 @[simp] theorem wf_param (n i : ℕ) : WF n (.param i) ↔ i < n := by rfl
 
-/-- Constructor lemma for `WF` on `VLevel.max`. -/
 theorem WF.max {n : ℕ} {l₁ l₂ : VLevel} (h₁ : l₁.WF n) (h₂ : l₂.WF n) :
     (VLevel.max l₁ l₂).WF n := ⟨h₁, h₂⟩
 
-/-- Constructor lemma for `WF` on `VLevel.imax`. -/
 theorem WF.imax {n : ℕ} {l₁ l₂ : VLevel} (h₁ : l₁.WF n) (h₂ : l₂.WF n) :
     (VLevel.imax l₁ l₂).WF n := ⟨h₁, h₂⟩
 
-/-- Monotonicity of level well-formedness in the universe parameter bound `n`. -/
 theorem WF.mono {n m : ℕ} {l : VLevel} (h : l.WF n) (hnm : n ≤ m) : l.WF m := by
   induction l with
   | zero => exact trivial
@@ -115,40 +84,31 @@ theorem WF.mono {n m : ℕ} {l : VLevel} (h : l.WF n) (hnm : n ≤ m) : l.WF m :
   | imax l₁ l₂ ih₁ ih₂ => exact ⟨ih₁ h.1, ih₂ h.2⟩
   | param i => exact Nat.lt_of_lt_of_le h hnm
 
-/-- Extensional equivalence `l₁ ≡ l₂` of universe levels (`main.tex:218`). -/
 def Equiv (l₁ l₂ : VLevel) : Prop :=
   ∀ v : ℕ → ℕ, l₁.eval v = l₂.eval v
 
-/-- Characterization of level equivalence via evaluation. -/
 theorem equiv_iff {l₁ l₂ : VLevel} :
     Equiv l₁ l₂ ↔ ∀ v : ℕ → ℕ, l₁.eval v = l₂.eval v := by rfl
 
-/-- Reflexivity of level equivalence. -/
 theorem Equiv.refl (l : VLevel) : Equiv l l := fun _ ↦ rfl
 
-/-- Symmetry of level equivalence. -/
 theorem Equiv.symm {l₁ l₂ : VLevel} (h : Equiv l₁ l₂) : Equiv l₂ l₁ :=
   fun v ↦ (h v).symm
 
-/-- Transitivity of level equivalence. -/
 theorem Equiv.trans {l₁ l₂ l₃ : VLevel} (h₁ : Equiv l₁ l₂) (h₂ : Equiv l₂ l₃) :
     Equiv l₁ l₃ := fun v ↦ (h₁ v).trans (h₂ v)
 
-/-- Congruence of `VLevel.succ` under level equivalence. -/
 theorem Equiv.succ {l₁ l₂ : VLevel} (h : Equiv l₁ l₂) : Equiv (.succ l₁) (.succ l₂) :=
   fun v ↦ congrArg (· + 1) (h v)
 
-/-- Congruence of `VLevel.max` under level equivalence. -/
 theorem Equiv.max {l₁ l₂ l₁' l₂' : VLevel} (h₁ : Equiv l₁ l₁') (h₂ : Equiv l₂ l₂') :
     Equiv (.max l₁ l₂) (.max l₁' l₂') :=
   fun v ↦ by simp only [eval_max, h₁ v, h₂ v]
 
-/-- Congruence of `VLevel.imax` under level equivalence. -/
 theorem Equiv.imax {l₁ l₂ l₁' l₂' : VLevel} (h₁ : Equiv l₁ l₁') (h₂ : Equiv l₂ l₂') :
     Equiv (.imax l₁ l₂) (.imax l₁' l₂') :=
   fun v ↦ by simp only [eval_imax, h₁ v, h₂ v]
 
-/-- Parallel universe level instantiation `l[ū ↦ ls]` (`main.tex:198,229`). -/
 def inst (l : VLevel) (ls : List VLevel) : VLevel :=
   match l with
   | .zero => .zero
@@ -167,7 +127,6 @@ def inst (l : VLevel) (ls : List VLevel) : VLevel :=
 @[simp] theorem inst_param (i : ℕ) (ls : List VLevel) :
     inst (.param i) ls = ls.getD i .zero := by rfl
 
-/-- Evaluation of an instantiated level reduces to evaluating under the instantiated assignment. -/
 theorem eval_inst (l : VLevel) (ls : List VLevel) (v : ℕ → ℕ) :
     (l.inst ls).eval v = l.eval (fun i ↦ (ls.getD i .zero).eval v) := by
   induction l with
@@ -177,14 +136,12 @@ theorem eval_inst (l : VLevel) (ls : List VLevel) (v : ℕ → ℕ) :
   | imax l₁ l₂ ih₁ ih₂ => simp only [inst_imax, eval_imax, ih₁, ih₂]
   | param i => rfl
 
-/-- Instantiation preserves level equivalence in the target level. -/
 theorem Equiv.inst_left {l₁ l₂ : VLevel} (h : Equiv l₁ l₂) (ls : List VLevel) :
     Equiv (l₁.inst ls) (l₂.inst ls) := by
   intro v
   rw [eval_inst, eval_inst]
   exact h _
 
-/-- Well-formedness of an instantiated level when all replacement levels are well-formed. -/
 theorem wf_inst {l : VLevel} {ls : List VLevel} {n' : ℕ}
     (hls : ∀ l' ∈ ls, l'.WF n') : (l.inst ls).WF n' := by
   induction l with
@@ -198,7 +155,6 @@ theorem wf_inst {l : VLevel} {ls : List VLevel} {n' : ℕ}
     | none => exact trivial
     | some l' => exact hls l' (List.mem_of_getElem? hget)
 
-/-- Composition law for nested level instantiation. -/
 theorem inst_inst (l : VLevel) (ls₁ ls₂ : List VLevel) :
     (l.inst ls₁).inst ls₂ = l.inst (ls₁.map (·.inst ls₂)) := by
   induction l with
@@ -210,7 +166,6 @@ theorem inst_inst (l : VLevel) (ls₁ ls₂ : List VLevel) :
     simp only [inst_param, List.getD_eq_getElem?_getD, List.getElem?_map]
     cases ls₁[i]? <;> rfl
 
-/-- Pointwise equivalent level lists yield equivalent `List.getD` lookups. -/
 theorem equiv_getD_of_forall₂ {ls₁ ls₂ : List VLevel}
     (h : List.Forall₂ Equiv ls₁ ls₂) (i : ℕ) :
     Equiv (ls₁.getD i .zero) (ls₂.getD i .zero) := by
@@ -221,7 +176,6 @@ theorem equiv_getD_of_forall₂ {ls₁ ls₂ : List VLevel}
     | zero => exact hd
     | succ i => exact ih i
 
-/-- Instantiation preserves level equivalence in the replacement list. -/
 theorem Equiv.inst_right (l : VLevel) {ls₁ ls₂ : List VLevel}
     (h : List.Forall₂ Equiv ls₁ ls₂) :
     Equiv (l.inst ls₁) (l.inst ls₂) := by
@@ -234,7 +188,6 @@ theorem Equiv.inst_right (l : VLevel) {ls₁ ls₂ : List VLevel}
   | imax l₁ l₂ ih₁ ih₂ => simp only [eval_imax, ih₁, ih₂]
   | param i => exact equiv_getD_of_forall₂ h i v
 
-/-- Mapping level instantiation across pointwise equivalent lists preserves equivalence. -/
 theorem forall₂_equiv_map_inst {ls₁ ls₂ : List VLevel}
     (h : List.Forall₂ Equiv ls₁ ls₂) (ls : List VLevel) :
     List.Forall₂ Equiv (ls₁.map (·.inst ls)) (ls₂.map (·.inst ls)) := by
@@ -244,27 +197,17 @@ theorem forall₂_equiv_map_inst {ls₁ ls₂ : List VLevel}
 
 end VLevel
 
-/-! ### Expressions (`VExpr`, `main.tex:149-156`) -/
-
-/-- Pure de Bruijn expressions of the verified Lean base theory (`main.tex:149-156`). -/
 inductive VExpr where
-  /-- Bound de Bruijn variable `bvar n`, counting from the inside out. -/
   | bvar (deBruijnIndex : ℕ)
-  /-- Type universe `Sort u`. -/
   | sort (u : VLevel)
-  /-- Global constant `c` instantiated with universe levels `us`. -/
   | const (declName : Lean.Name) (us : List VLevel)
-  /-- Function application `fn arg`. -/
   | app (fn arg : VExpr)
-  /-- Lambda abstraction `λ x : binderType. body`. -/
   | lam (binderType body : VExpr)
-  /-- Dependent product `∀ x : binderType. body`. -/
   | forallE (binderType body : VExpr)
   deriving DecidableEq, Repr
 
 namespace VExpr
 
-/-- Shift all free de Bruijn indices `≥ k` in `e` upward by `n` (`main.tex:179,338`). -/
 def liftN (n : ℕ) (e : VExpr) (k : ℕ := 0) : VExpr :=
   match e with
   | .bvar i => if i < k then .bvar i else .bvar (i + n)
@@ -274,7 +217,6 @@ def liftN (n : ℕ) (e : VExpr) (k : ℕ := 0) : VExpr :=
   | .lam A e => .lam (A.liftN n k) (e.liftN n (k + 1))
   | .forallE A B => .forallE (A.liftN n k) (B.liftN n (k + 1))
 
-/-- Shift all free de Bruijn indices in `e` upward by `1`. -/
 abbrev lift (e : VExpr) : VExpr :=
   e.liftN 1 0
 
@@ -291,8 +233,6 @@ abbrev lift (e : VExpr) : VExpr :=
 @[simp] theorem liftN_forallE (n : ℕ) (A B : VExpr) (k : ℕ) :
     liftN n (.forallE A B) k = .forallE (A.liftN n k) (B.liftN n (k + 1)) := by rfl
 
-/-- Substitute `e₀` for de Bruijn index `k` in `e`, decrementing indices `> k`
-(`main.tex:179`). -/
 def inst (e e₀ : VExpr) (k : ℕ := 0) : VExpr :=
   match e with
   | .bvar i => if i < k then .bvar i else if i = k then e₀.liftN k 0 else .bvar (i - 1)
@@ -316,7 +256,6 @@ def inst (e e₀ : VExpr) (k : ℕ := 0) : VExpr :=
 @[simp] theorem inst_forallE (A B e₀ : VExpr) (k : ℕ) :
     inst (.forallE A B) e₀ k = .forallE (A.inst e₀ k) (B.inst e₀ (k + 1)) := by rfl
 
-/-- Instantiate universe parameters in an expression (`main.tex:198,229`). -/
 def instL (e : VExpr) (ls : List VLevel) : VExpr :=
   match e with
   | .bvar i => .bvar i
@@ -339,8 +278,6 @@ def instL (e : VExpr) (ls : List VLevel) : VExpr :=
 @[simp] theorem instL_forallE (A B : VExpr) (ls : List VLevel) :
     instL (.forallE A B) ls = .forallE (A.instL ls) (B.instL ls) := by rfl
 
-/-- Predicate asserting all free de Bruijn variables in `e` have indices `< k`
-(`main.tex:227`). -/
 def ClosedN (e : VExpr) (k : ℕ) : Prop :=
   match e with
   | .bvar i => i < k
@@ -355,31 +292,24 @@ def ClosedN (e : VExpr) (k : ℕ) : Prop :=
 @[simp, nolint vacuousDecl] theorem closedN_const (c : Lean.Name) (ls : List VLevel) (k : ℕ) :
     ClosedN (.const c ls) k := by trivial
 
-/-- Characterization of `ClosedN` on `VExpr.app`. -/
 theorem closedN_app_iff (f a : VExpr) (k : ℕ) :
     ClosedN (.app f a) k ↔ f.ClosedN k ∧ a.ClosedN k := by rfl
 
-/-- Characterization of `ClosedN` on `VExpr.lam`. -/
 theorem closedN_lam_iff (A e : VExpr) (k : ℕ) :
     ClosedN (.lam A e) k ↔ A.ClosedN k ∧ e.ClosedN (k + 1) := by rfl
 
-/-- Characterization of `ClosedN` on `VExpr.forallE`. -/
 theorem closedN_forallE_iff (A B : VExpr) (k : ℕ) :
     ClosedN (.forallE A B) k ↔ A.ClosedN k ∧ B.ClosedN (k + 1) := by rfl
 
-/-- Constructor lemma for `ClosedN` on `VExpr.app`. -/
 theorem ClosedN.app {f a : VExpr} {k : ℕ} (hf : f.ClosedN k) (ha : a.ClosedN k) :
     (VExpr.app f a).ClosedN k := ⟨hf, ha⟩
 
-/-- Constructor lemma for `ClosedN` on `VExpr.lam`. -/
 theorem ClosedN.lam {A e : VExpr} {k : ℕ} (hA : A.ClosedN k) (he : e.ClosedN (k + 1)) :
     (VExpr.lam A e).ClosedN k := ⟨hA, he⟩
 
-/-- Constructor lemma for `ClosedN` on `VExpr.forallE`. -/
 theorem ClosedN.forallE {A B : VExpr} {k : ℕ} (hA : A.ClosedN k) (hB : B.ClosedN (k + 1)) :
     (VExpr.forallE A B).ClosedN k := ⟨hA, hB⟩
 
-/-- Lifting by `0` is the identity. -/
 @[simp] theorem liftN_zero (e : VExpr) (k : ℕ) : e.liftN 0 k = e := by
   induction e generalizing k with
   | bvar i => simp only [liftN_bvar, Nat.add_zero, ite_self]
@@ -389,7 +319,6 @@ theorem ClosedN.forallE {A B : VExpr} {k : ℕ} (hA : A.ClosedN k) (hB : B.Close
   | lam A e ihA ihe => simp only [liftN_lam, ihA, ihe]
   | forallE A B ihA ihB => simp only [liftN_forallE, ihA, ihB]
 
-/-- Consecutive lifts at overlapping cutoffs combine into a single lift. -/
 theorem liftN_liftN_of_le (e : VExpr) {k₁ k₂ n₁ n₂ : ℕ}
     (h₁ : k₁ ≤ k₂) (h₂ : k₂ ≤ k₁ + n₁) :
     (e.liftN n₁ k₁).liftN n₂ k₂ = e.liftN (n₁ + n₂) k₁ := by
@@ -411,7 +340,6 @@ theorem liftN_liftN_of_le (e : VExpr) {k₁ k₂ n₁ n₂ : ℕ}
   | forallE A B ihA ihB =>
     simp only [liftN_forallE, ihA h₁ h₂, ihB (Nat.add_le_add_right h₁ 1) (by omega)]
 
-/-- Commutation of two lifts when the second cutoff is below or equal to the first. -/
 theorem liftN_liftN_comm (e : VExpr) {k₁ k₂ n₁ n₂ : ℕ} (h : k₂ ≤ k₁) :
     (e.liftN n₁ k₁).liftN n₂ k₂ = (e.liftN n₂ k₂).liftN n₁ (k₁ + n₂) := by
   induction e generalizing k₁ k₂ with
@@ -443,7 +371,6 @@ theorem liftN_liftN_comm (e : VExpr) {k₁ k₂ n₁ n₂ : ℕ} (h : k₂ ≤ k
     rw [show k₁ + 1 + n₂ = k₁ + n₂ + 1 by omega] at hstep
     rw [hstep]
 
-/-- Lifting at a lower cutoff commutes with substitution at a higher cutoff. -/
 theorem liftN_inst_lo (e e₀ : VExpr) {n k₁ k₂ : ℕ} (h : k₂ ≤ k₁) :
     (e.inst e₀ k₁).liftN n k₂ = (e.liftN n k₂).inst e₀ (k₁ + n) := by
   induction e generalizing k₁ k₂ with
@@ -481,7 +408,6 @@ theorem liftN_inst_lo (e e₀ : VExpr) {n k₁ k₂ : ℕ} (h : k₂ ≤ k₁) :
     rw [show k₁ + 1 + n = k₁ + n + 1 by omega] at hstep
     rw [hstep]
 
-/-- Lifting at a higher cutoff commutes with substitution at a lower cutoff. -/
 theorem liftN_inst_hi (e e₀ : VExpr) {n k₁ k₂ : ℕ} (h : k₁ ≤ k₂) :
     (e.inst e₀ k₁).liftN n k₂ = (e.liftN n (k₂ + 1)).inst (e₀.liftN n (k₂ - k₁)) k₁ := by
   induction e generalizing k₁ k₂ with
@@ -522,7 +448,6 @@ theorem liftN_inst_hi (e e₀ : VExpr) {n k₁ k₂ : ℕ} (h : k₁ ≤ k₂) :
     rw [show k₂ + 1 - (k₁ + 1) = k₂ - k₁ by omega] at hstep
     rw [hstep]
 
-/-- Substituting into a lifted variable slot cancels one unit of lifting. -/
 theorem inst_liftN_of_le (e e₀ : VExpr) {n k₁ k₂ : ℕ}
     (h₁ : k₁ ≤ k₂) (h₂ : k₂ < k₁ + n) :
     (e.liftN n k₁).inst e₀ k₂ = e.liftN (n - 1) k₁ := by
@@ -545,12 +470,10 @@ theorem inst_liftN_of_le (e e₀ : VExpr) {n k₁ k₂ : ℕ}
   | forallE A B ihA ihB =>
     simp only [liftN_forallE, inst_forallE, ihA h₁ h₂, ihB (Nat.add_le_add_right h₁ 1) (by omega)]
 
-/-- Substituting into a single lifted slot at `k` recovers the original expression. -/
 @[simp] theorem inst_liftN_one (e e₀ : VExpr) (k : ℕ) :
     (e.liftN 1 k).inst e₀ k = e := by
   rw [inst_liftN_of_le e e₀ (Nat.le_refl k) (by omega), liftN_zero]
 
-/-- Substitution commutation lemma for sequential substitutions. -/
 theorem inst_inst_comm (e a b : VExpr) {k₁ k₂ : ℕ} (h : k₁ ≤ k₂) :
     (e.inst a k₁).inst b k₂ = (e.inst b (k₂ + 1)).inst (a.inst b (k₂ - k₁)) k₁ := by
   induction e generalizing k₁ k₂ with
@@ -595,8 +518,6 @@ theorem inst_inst_comm (e a b : VExpr) {k₁ k₂ : ℕ} (h : k₁ ≤ k₂) :
     rw [show k₂ + 1 - (k₁ + 1) = k₂ - k₁ by omega] at hstep
     rw [hstep]
 
-/-- Lifting above variable `k` and substituting `bvar 0` at `k` is the identity
-(used in `lem:defeqDF_l`, `main.tex:246`). -/
 @[simp] theorem inst_bvar_zero_liftN (e : VExpr) (k : ℕ) :
     (e.liftN 1 (k + 1)).inst (.bvar 0) k = e := by
   induction e generalizing k with
@@ -617,7 +538,6 @@ theorem inst_inst_comm (e a b : VExpr) {k₁ k₂ : ℕ} (h : k₁ ≤ k₂) :
   | lam A e ihA ihe => simp only [liftN_lam, inst_lam, ihA, ihe]
   | forallE A B ihA ihB => simp only [liftN_forallE, inst_forallE, ihA, ihB]
 
-/-- Level instantiation commutes with lifting. -/
 theorem instL_liftN (e : VExpr) (n k : ℕ) (ls : List VLevel) :
     (e.liftN n k).instL ls = (e.instL ls).liftN n k := by
   induction e generalizing k with
@@ -630,7 +550,6 @@ theorem instL_liftN (e : VExpr) (n k : ℕ) (ls : List VLevel) :
   | lam A e ihA ihe => simp only [liftN_lam, instL_lam, ihA, ihe]
   | forallE A B ihA ihB => simp only [liftN_forallE, instL_forallE, ihA, ihB]
 
-/-- Level instantiation commutes with term substitution. -/
 theorem instL_inst (e e₀ : VExpr) (k : ℕ) (ls : List VLevel) :
     (e.inst e₀ k).instL ls = (e.instL ls).inst (e₀.instL ls) k := by
   induction e generalizing k with
@@ -647,7 +566,6 @@ theorem instL_inst (e e₀ : VExpr) (k : ℕ) (ls : List VLevel) :
   | lam A e ihA ihe => simp only [inst_lam, instL_lam, ihA, ihe]
   | forallE A B ihA ihB => simp only [inst_forallE, instL_forallE, ihA, ihB]
 
-/-- Composition law for nested expression level instantiation. -/
 theorem instL_instL (e : VExpr) (ls₁ ls₂ : List VLevel) :
     (e.instL ls₁).instL ls₂ = e.instL (ls₁.map (·.inst ls₂)) := by
   induction e with
@@ -663,7 +581,6 @@ theorem instL_instL (e : VExpr) (ls₁ ls₂ : List VLevel) :
   | lam A e ihA ihe => simp only [instL_lam, ihA, ihe]
   | forallE A B ihA ihB => simp only [instL_forallE, ihA, ihB]
 
-/-- Monotonicity of `ClosedN` in the variable bound. -/
 theorem ClosedN.mono {e : VExpr} {k k' : ℕ} (h : e.ClosedN k) (hkk' : k ≤ k') :
     e.ClosedN k' := by
   induction e generalizing k k' with
@@ -674,7 +591,6 @@ theorem ClosedN.mono {e : VExpr} {k k' : ℕ} (h : e.ClosedN k) (hkk' : k ≤ k'
   | lam A e ihA ihe => exact ⟨ihA h.1 hkk', ihe h.2 (Nat.add_le_add_right hkk' 1)⟩
   | forallE A B ihA ihB => exact ⟨ihA h.1 hkk', ihB h.2 (Nat.add_le_add_right hkk' 1)⟩
 
-/-- Lifting above the closedness bound leaves an expression unchanged (`main.tex:236`). -/
 theorem ClosedN.liftN_eq {e : VExpr} {k k' : ℕ} (h : e.ClosedN k) (n : ℕ) (hkk' : k ≤ k') :
     e.liftN n k' = e := by
   induction e generalizing k k' with
@@ -689,7 +605,6 @@ theorem ClosedN.liftN_eq {e : VExpr} {k k' : ℕ} (h : e.ClosedN k) (n : ℕ) (h
   | forallE A B ihA ihB =>
     simp only [liftN_forallE, ihA h.1 hkk', ihB h.2 (Nat.add_le_add_right hkk' 1)]
 
-/-- Substituting above the closedness bound leaves an expression unchanged. -/
 theorem ClosedN.inst_eq {e : VExpr} {k k' : ℕ} (h : e.ClosedN k) (e₀ : VExpr) (hkk' : k ≤ k') :
     e.inst e₀ k' = e := by
   induction e generalizing k k' with
@@ -704,7 +619,6 @@ theorem ClosedN.inst_eq {e : VExpr} {k k' : ℕ} (h : e.ClosedN k) (e₀ : VExpr
   | forallE A B ihA ihB =>
     simp only [inst_forallE, ihA h.1 hkk', ihB h.2 (Nat.add_le_add_right hkk' 1)]
 
-/-- Lifting shifts the closedness bound upward by `n`. -/
 theorem ClosedN.liftN {e : VExpr} {k : ℕ} (h : e.ClosedN k) (n m : ℕ) :
     (e.liftN n m).ClosedN (k + n) := by
   induction e generalizing k m with
@@ -726,7 +640,6 @@ theorem ClosedN.liftN {e : VExpr} {k : ℕ} (h : e.ClosedN k) (n m : ℕ) :
     rw [show k + n + 1 = k + 1 + n by omega]
     exact ihB h.2 (m + 1)
 
-/-- Substitution preserves closedness when `e₀` is closed at `k - m` (`main.tex:235`). -/
 theorem ClosedN.inst_of_sub {e e₀ : VExpr} {k m : ℕ}
     (he : e.ClosedN (k + 1)) (he₀ : e₀.ClosedN (k - m)) (hm : m ≤ k) :
     (e.inst e₀ m).ClosedN k := by
@@ -755,13 +668,11 @@ theorem ClosedN.inst_of_sub {e e₀ : VExpr} {k m : ℕ}
     rw [show k + 1 - (m + 1) = k - m by omega]
     exact he₀
 
-/-- Top-level substitution at index `0` preserves closedness (`main.tex:235`). -/
 theorem ClosedN.inst_zero {e e₀ : VExpr} {k : ℕ}
     (he : e.ClosedN (k + 1)) (he₀ : e₀.ClosedN k) :
     (e.inst e₀ 0).ClosedN k :=
   he.inst_of_sub (by simpa only [Nat.sub_zero] using he₀) (Nat.zero_le k)
 
-/-- Level instantiation preserves closedness (`main.tex:235`). -/
 @[simp] theorem closedN_instL (e : VExpr) (ls : List VLevel) (k : ℕ) :
     (e.instL ls).ClosedN k ↔ e.ClosedN k := by
   induction e generalizing k with
@@ -774,24 +685,17 @@ theorem ClosedN.inst_zero {e e₀ : VExpr} {k : ℕ}
 
 end VExpr
 
-/-! ### Context Lookup, Weakening, Substitution, and Closedness -/
-
-/-- Context lookup judgment `Γ ∋ i : A` in de Bruijn form (`fig:typing`, `main.tex:189-191`). -/
 inductive Lookup : List VExpr → ℕ → VExpr → Prop where
-  /-- Rule `l-zero`: variable `0` in `A :: Γ` has type `A.lift`. -/
   | zero {A : VExpr} {Γ : List VExpr} : Lookup (A :: Γ) 0 A.lift
-  /-- Rule `l-succ`: variable `n + 1` in `B :: Γ` has lifted type from `Γ`. -/
   | succ {B A : VExpr} {Γ : List VExpr} {n : ℕ} :
       Lookup Γ n A → Lookup (B :: Γ) (n + 1) A.lift
 
-/-- Every valid lookup index is strictly less than the context length. -/
 theorem Lookup.lt_length {Γ : List VExpr} {i : ℕ} {A : VExpr} (h : Lookup Γ i A) :
     i < Γ.length := by
   induction h with
   | zero => exact Nat.zero_lt_succ _
   | succ _ ih => exact Nat.succ_lt_succ ih
 
-/-- Context lookup is functional: a de Bruijn index determines its type uniquely. -/
 theorem Lookup.unique {Γ : List VExpr} {i : ℕ} {A B : VExpr}
     (h₁ : Lookup Γ i A) (h₂ : Lookup Γ i B) : A = B := by
   induction h₁ generalizing B with
@@ -802,7 +706,6 @@ theorem Lookup.unique {Γ : List VExpr} {i : ℕ} {A B : VExpr}
     cases h₂ with
     | succ h₂' => exact congrArg VExpr.lift (ih h₂')
 
-/-- Level instantiation preserves context lookup. -/
 theorem Lookup.instL {Γ : List VExpr} {i : ℕ} {A : VExpr} (h : Lookup Γ i A) (ls : List VLevel) :
     Lookup (Γ.map (·.instL ls)) i (A.instL ls) := by
   induction h with
@@ -812,16 +715,11 @@ theorem Lookup.instL {Γ : List VExpr} {i : ℕ} {A : VExpr} (h : Lookup Γ i A)
   | @succ B A Γ n _ ih =>
     simpa only [List.map_cons, VExpr.instL_liftN] using (Lookup.succ (B := B.instL ls) ih)
 
-/-- Context closedness predicate: every entry `A` in `Γ` is closed with respect to the
-outer context below it (`main.tex:227`). -/
 inductive CtxClosed : List VExpr → Prop where
-  /-- The empty context is closed. -/
   | nil : CtxClosed []
-  /-- Extending a closed context `Γ` by a type closed at `Γ.length` yields a closed context. -/
   | cons {A : VExpr} {Γ : List VExpr} :
       CtxClosed Γ → A.ClosedN Γ.length → CtxClosed (A :: Γ)
 
-/-- Any type looked up in a closed context is closed at the context length. -/
 theorem Lookup.closedN {Γ : List VExpr} {i : ℕ} {A : VExpr}
     (hΓ : CtxClosed Γ) (h : Lookup Γ i A) : A.ClosedN Γ.length := by
   induction h with
@@ -832,25 +730,18 @@ theorem Lookup.closedN {Γ : List VExpr} {i : ℕ} {A : VExpr}
     cases hΓ with
     | cons hΓ' _ => exact (ih hΓ').liftN 1 0
 
-/-- Context weakening relation `WeakN n k Γ₁ Γ₂`: `Γ₂` is obtained from `Γ₁` by inserting `n`
-binders at depth `k` and lifting the `k` inner binder types by `n` (`main.tex:228,338`). -/
 inductive WeakN : ℕ → ℕ → List VExpr → List VExpr → Prop where
-  /-- Inserting `0` binders at depth `0` is the identity. -/
   | id {Γ : List VExpr} : WeakN 0 0 Γ Γ
-  /-- Inserting one additional binder `A` at depth `0`. -/
   | step {n : ℕ} {A : VExpr} {Γ₁ Γ₂ : List VExpr} :
       WeakN n 0 Γ₁ Γ₂ → WeakN (n + 1) 0 Γ₁ (A :: Γ₂)
-  /-- Advancing under one inner binder `A`, lifting `A` by `n` at cutoff `k`. -/
   | succ {n k : ℕ} {A : VExpr} {Γ₁ Γ₂ : List VExpr} :
       WeakN n k Γ₁ Γ₂ → WeakN n (k + 1) (A :: Γ₁) (A.liftN n k :: Γ₂)
 
-/-- Prepending any binder list `Δ` to `Γ` gives `WeakN Δ.length 0 Γ (Δ ++ Γ)`. -/
 theorem WeakN.append_left (Δ Γ : List VExpr) : WeakN Δ.length 0 Γ (Δ ++ Γ) := by
   induction Δ with
   | nil => exact .id
   | cons A Δ ih => exact .step ih
 
-/-- Weakening lifts context lookups, shifting indices `≥ k` upward by `n`. -/
 theorem WeakN.lookup {n k i : ℕ} {Γ₁ Γ₂ : List VExpr} {A : VExpr}
     (hW : WeakN n k Γ₁ Γ₂) (hL : Lookup Γ₁ i A) :
     Lookup Γ₂ (if i < k then i else i + n) (A.liftN n k) := by
@@ -892,24 +783,17 @@ theorem WeakN.lookup {n k i : ℕ} {Γ₁ Γ₂ : List VExpr} {A : VExpr}
         rw [show j + 1 + n = j + n + 1 by omega]
         exact hstep
 
-/-- Context substitution relation `InstN e₀ A Γ₀ k Γ₁ Γ₂`: `Γ₁` has binder `A` at depth `k`
-above base context `Γ₀`, and `Γ₂` replaces that variable by `e₀` across the `k` inner binders
-(`main.tex:230`). -/
 inductive InstN (e₀ A : VExpr) (Γ₀ : List VExpr) : ℕ → List VExpr → List VExpr → Prop where
-  /-- Base case `k = 0`: dropping the innermost binder `A` above `Γ₀`. -/
   | zero : InstN e₀ A Γ₀ 0 (A :: Γ₀) Γ₀
-  /-- Inductive case: substituting `e₀` at depth `k` into inner binder `B`. -/
   | succ {k : ℕ} {B : VExpr} {Γ₁ Γ₂ : List VExpr} :
       InstN e₀ A Γ₀ k Γ₁ Γ₂ → InstN e₀ A Γ₀ (k + 1) (B :: Γ₁) (B.inst e₀ k :: Γ₂)
 
-/-- The resulting context `Γ₂` of `InstN e₀ A Γ₀ k Γ₁ Γ₂` is a `k`-step weakening of `Γ₀`. -/
 theorem InstN.weakN {e₀ A : VExpr} {Γ₀ Γ₁ Γ₂ : List VExpr} {k : ℕ}
     (hI : InstN e₀ A Γ₀ k Γ₁ Γ₂) : WeakN k 0 Γ₀ Γ₂ := by
   induction hI with
   | zero => exact .id
   | succ _ ih => exact .step ih
 
-/-- Lookup under context substitution splits into indices `< k`, `= k`, and `> k`. -/
 theorem InstN.lookup {e₀ A : VExpr} {Γ₀ Γ₁ Γ₂ : List VExpr} {k i : ℕ} {B : VExpr}
     (hI : InstN e₀ A Γ₀ k Γ₁ Γ₂) (hL : Lookup Γ₁ i B) :
     (i < k ∧ Lookup Γ₂ i (B.inst e₀ k)) ∨
@@ -956,24 +840,15 @@ theorem InstN.lookup {e₀ A : VExpr} {Γ₀ Γ₁ Γ₂ : List VExpr} {k i : �
         rw [hj]
         exact Lookup.succ hL2
 
-/-! ### Local Contexts with `let`-Bindings (`VLocalDecl`, `VLCtx`, `main.tex:394-408`) -/
-
-/-- Local declaration in a typechecker context (`main.tex:394-396`). -/
 inductive VLocalDecl where
-  /-- Regular variable binding `x : type`. -/
   | vlam (type : VExpr)
-  /-- Local `let` definition `x : type := value`. -/
   | vlet (type value : VExpr)
   deriving DecidableEq, Repr
 
-/-- Locally nameless local context mapping optional free-variable identifiers to
-local declarations (`main.tex:398`). -/
 abbrev VLCtx (FVarId : Type*) := List (Option FVarId × VLocalDecl)
 
 namespace VLCtx
 
-/-- Forget `vlet` entries and free-variable names to obtain a pure de Bruijn context
-(`main.tex:404-408`). -/
 def toCtx {FVarId : Type*} : VLCtx FVarId → List VExpr
   | [] => []
   | (_, .vlam α) :: Δ => α :: toCtx Δ

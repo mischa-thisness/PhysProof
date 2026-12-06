@@ -21,41 +21,17 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
 
 public import PhysProof.ThirdParty.DeepMind.Chaitin.SubstMachine
 
-/-!
-# Object-Level Substitution Combinators, Concrete Equations, and Meta-Level Exactness
-
-Defines `substTermComb` and `substFormComb` via `firstHitComb` over `substStepComb`, proves
-exact completion-time uniqueness (`dSubstUnique`), establishes concrete object-level substitution
-equations (`dSubstTermConcrete`, `dSubstFormConcrete`) and dynamic numeral invariance
-(`dSubstTermNum`), and derives meta-level exact evaluation (`evalFun_substTermComb`,
-`evalFun_substFormComb`).
-
-## Main definitions
-
-- `substDonePred`, `substTermComb`, `substFormComb`
-- `codeTermWithSubst`, `codeFormWithSubst`
-
-## Main results
-
-- `dSubstUnique`, `dSubstTermOfRun`, `dSubstFormOfRun`
-- `dSubstTermConcrete`, `dSubstFormConcrete`, `dSubstTermNum`
-- `evalFun_substTermComb`, `evalFun_substFormComb`
--/
+/-! Object-Level Substitution Combinators, Concrete Equations, and Meta-Level Exactness — Defines `substTermComb` and `substFormComb` via `firstHitComb` over `substStepComb`, proves. -/
 
 public section
 
 namespace PhysProof.ThirdParty.DeepMind.Chaitin
 
-/-! ### Section 2: `substTermComb`, `substFormComb`, and Exact Time Uniqueness -/
-
-/-- Completion predicate `substDonePred ⟨init, t⟩`: `O` iff `iter substStepComb ⟨init, t⟩` is
-nonzero with empty work stack `w = O`. -/
 public def substDonePred : Fun :=
   let st : Term := .app (iterComb substStepComb) (.pair (.var 0) (.var 1))
   abstract2 (.app andComb (.pair (.app notComb st)
     (.app .left (.app .right (.app predComb st)))))
 
-/-- Object-level term substitution combinator `substTermComb ⟨ct, ⟨v, u⟩⟩`. -/
 public def substTermComb : Fun :=
   let ct : Term := .var 0
   let v : Term := .app .left (.var 1)
@@ -65,7 +41,6 @@ public def substTermComb : Fun :=
   abstract2 (.app headComb (.app .right (.app .right (.app predComb
     (.app (iterComb substStepComb) (.pair init tStar))))))
 
-/-- Object-level formula substitution combinator `substFormComb ⟨cA, ⟨v, u⟩⟩`. -/
 public def substFormComb : Fun :=
   let cA : Term := .var 0
   let v : Term := .app .left (.var 1)
@@ -75,9 +50,6 @@ public def substFormComb : Fun :=
   abstract2 (.app headComb (.app .right (.app .right (.app predComb
     (.app (iterComb substStepComb) (.pair init tStar))))))
 
-/-- Exact completion-time uniqueness lemma in `T`:
-if `iter substStepComb ⟨init, t⟩ = substDoneState v u res` and `t ≤ bound`, then
-`firstHitComb substDonePred ⟨init, s bound⟩ = t`. -/
 public def dSubstUnique (init v u res t bound : Term)
     (htLe : Deriv (.eq (.app subComb (.pair t bound)) .zero))
     (hRun : Deriv (.eq (.app (iterComb substStepComb) (.pair init t)) (substDoneState v u res))) :
@@ -149,7 +121,6 @@ public def dSubstUnique (init v u res t bound : Term)
       (DerivCtx.eqTrans (DerivCtx.eqSymm (.ofDeriv hRun)) hRunT0)
   exact .mp (.mp (dLeAntisymm fh t) hFhLeT) hTLeFh
 
-/-- Extracting `substTermComb` from a terminating run within `2 * ct` steps. -/
 public def dSubstTermOfRun (ct v u res t : Term)
     (htLe : Deriv (.eq (.app subComb (.pair t (.app doubleComb ct))) .zero))
     (hRun : Deriv (.eq (.app (iterComb substStepComb)
@@ -177,7 +148,6 @@ public def dSubstTermOfRun (ct v u res t : Term)
       (dCongApp headComb (.axRightPair .zero (consTerm res .zero)))
       (dHeadCons res .zero))
 
-/-- Extracting `substFormComb` from a terminating run within `2 * cA` steps. -/
 public def dSubstFormOfRun (cA v u res t : Term)
     (htLe : Deriv (.eq (.app subComb (.pair t (.app doubleComb cA))) .zero))
     (hRun : Deriv (.eq (.app (iterComb substStepComb)
@@ -205,9 +175,6 @@ public def dSubstFormOfRun (cA v u res t : Term)
       (dCongApp headComb (.axRightPair .zero (consTerm res .zero)))
       (dHeadCons res .zero))
 
-/-! ### Section 4: Concrete Substitution Equations, `dSubstTermNum`, and Meta-Level Exactness -/
-
-/-- Object-level code term representing `t.subst v u` where `u` is an arbitrary term code. -/
 @[expose]
 public def codeTermWithSubst : Term → Nat → Term → Term
   | .zero, _, _ => codeTermZeroTerm
@@ -229,7 +196,6 @@ public def codeTermWithSubst : Term → Nat → Term → Term
     codeTermWithSubst (.app f t) v u =
       codeTermAppTerm (numeral (codeFun f)) (codeTermWithSubst t v u) := rfl
 
-/-- Object-level code term representing `A.subst v u` where `u` is an arbitrary term code. -/
 @[expose]
 public def codeFormWithSubst : Formula → Nat → Term → Term
   | .eq t₁ t₂, v, u => codeFormEqTerm (codeTermWithSubst t₁ v u) (codeTermWithSubst t₂ v u)
@@ -245,7 +211,6 @@ public def codeFormWithSubst : Formula → Nat → Term → Term
     codeFormWithSubst (.imp A B) v u =
       codeFormImpTerm (codeFormWithSubst A v u) (codeFormWithSubst B v u) := rfl
 
-/-- Exact step count of `substStepComb` on a concrete `Term`. -/
 public def substTermSteps : Term → Nat
   | .zero => 1
   | .var _ => 1
@@ -253,7 +218,6 @@ public def substTermSteps : Term → Nat
   | .pair t₁ t₂ => substTermSteps t₁ + substTermSteps t₂ + 2
   | .app _ t => substTermSteps t + 2
 
-/-- Exact step count of `substStepComb` on a concrete `Formula`. -/
 public def substFormSteps : Formula → Nat
   | .eq t₁ t₂ => substTermSteps t₁ + substTermSteps t₂ + 2
   | .neg A => substFormSteps A + 2
@@ -428,8 +392,6 @@ private def dSubstRunConcreteForm : (A : Formula) → (v : Nat) → (u : Term) �
         (numeral (substFormSteps A)) (numeral (codeFormula B)) (codeFormWithSubst B v u)
         (numeral (substFormSteps B)) (numeral v) u ihA ihB)
 
-/-- Exact object-level term substitution inside `T` for any concrete `t : Term`, `v : Nat`, and
-arbitrary term code `u : Term`. -/
 public def dSubstTermConcrete (t : Term) (v : Nat) (u : Term) :
     Deriv (.eq (.app substTermComb (.pair (numeral (codeTerm t)) (.pair (numeral v) u)))
       (codeTermWithSubst t v u)) :=
@@ -439,8 +401,6 @@ public def dSubstTermConcrete (t : Term) (v : Nat) (u : Term) :
       (dLeNumeral (substTermSteps_le t)))
     (dSubstRunConcreteTerm t v u)
 
-/-- Exact object-level formula substitution inside `T` for any concrete `A : Formula`, `v : Nat`,
-and arbitrary term code `u : Term`. -/
 public def dSubstFormConcrete (A : Formula) (v : Nat) (u : Term) :
     Deriv (.eq (.app substFormComb (.pair (numeral (codeFormula A)) (.pair (numeral v) u)))
       (codeFormWithSubst A v u)) :=
@@ -450,7 +410,6 @@ public def dSubstFormConcrete (A : Formula) (v : Nat) (u : Term) :
       (dLeNumeral (substFormSteps_le A)))
     (dSubstRunConcreteForm A v u)
 
-/-- Substitution machine run for an encoded numeral `numComb · x` in `s (doubleComb x)` steps. -/
 public def dSubstRunNum (x v u : Term) :
     Deriv (.eq (.app (iterComb substStepComb)
       (.pair (substInitState v u (subCmdTerm (.app numComb x))) (.succ (.app doubleComb x))))
@@ -494,7 +453,6 @@ public def dSubstRunNum (x v u : Term) :
             (.eqRefl .zero))))))
   exact hRunInd.subst3 x v u
 
-/-- Bound `s (doubleComb x) ≤ doubleComb (numComb x)` inside `T`. -/
 public def dSuccDoubleLeDoubleNum (x : Term) :
     Deriv (.eq (.app subComb (.pair (.succ (.app doubleComb x))
       (.app doubleComb (.app numComb x)))) .zero) := by
@@ -546,8 +504,6 @@ public def dSuccDoubleLeDoubleNum (x : Term) :
       exact .mp (.mp (.ofDeriv (dLeTrans _ _ _)) hStepB) (.ofDeriv hDblMono)
   exact hB.subst 0 x
 
-/-- Dynamic invariance of encoded numerals under substitution:
-`substTermComb ⟨numComb · x, ⟨v, u⟩⟩ = numComb · x` in `T`. -/
 public def dSubstTermNum (x v u : Term) :
     Deriv (.eq (.app substTermComb (.pair (.app numComb x) (.pair v u))) (.app numComb x)) :=
   dSubstTermOfRun (.app numComb x) v u (.app numComb x) (.succ (.app doubleComb x))
@@ -590,7 +546,6 @@ private theorem evalTerm_codeFormWithSubst (A : Formula) (v : Nat) (u : Term) :
     simp only [codeFormWithSubst, evalTerm_codeFormImpTerm, Formula.subst_imp, codeFormula_imp,
       tagCode_eq, ihA, ihB]
 
-/-- Meta-level exact evaluation of `substTermComb`. -/
 @[simp]
 public theorem evalFun_substTermComb (t : Term) (v : Nat) (u : Term) :
     evalFun substTermComb (cantorPair (codeTerm t) (cantorPair v (codeTerm u))) =
@@ -600,7 +555,6 @@ public theorem evalFun_substTermComb (t : Term) (v : Nat) (u : Term) :
     evalTerm_codeTermWithSubst] at h
   exact h
 
-/-- Meta-level exact evaluation of `substFormComb`. -/
 @[simp]
 public theorem evalFun_substFormComb (A : Formula) (v : Nat) (u : Term) :
     evalFun substFormComb (cantorPair (codeFormula A) (cantorPair v (codeTerm u))) =

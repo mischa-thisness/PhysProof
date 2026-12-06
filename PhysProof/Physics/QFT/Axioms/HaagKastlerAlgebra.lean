@@ -1,7 +1,3 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import Mathlib.Algebra.Star.Subalgebra
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -10,47 +6,7 @@ import PhysProof.Analysis.SpectralTheory.BorelPVM4FunctionalCalculus
 import PhysProof.Physics.QFT.Axioms.HaagKastler
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Multiplicative StarSubalgebra Haag-Kastler Net and Joint Mass Gap
-
-This module provides a Hilbert-space operator-algebraic Haag-Kastler net specification
-(`BoundedHKNet`) repairing three structural weaknesses identified in legacy algebraic QFT
-interfaces:
-
-1. **Genuine multiplicative `*-subalgebra` local algebras (`StarSubalgebra ℂ (H →L[ℂ] H)`):**
-   Every bounded causal diamond `O : CausalDiamond` is assigned a unital `*-subalgebra` of
-   bounded Hilbert-space operators `H →L[ℂ] H`, closed under operator composition `A * B`,
-   identity `1 = ContinuousLinearMap.id ℂ H`, and Hilbert-space adjoint
-   `star A = ContinuousLinearMap.adjoint A`.
-2. **Non-redundant Poincaré covariance and 4D SNAG joint spectral condition:**
-   Spacetime translations `translationRep : MinkowskiSpace → (H →L[ℂ] H)` are tied directly
-   to a joint 4-momentum Borel projection-valued measure `jointMomentumPVM : BorelPVM4 H`
-   via the 4D Stone-Naimark-Ambrose-Godement (SNAG) spectral integral
-   `U(a) = ∫_{ℝ⁴} exp(i p · a) dE(p)`, whose support lies in `forwardLightCone` (replacing
-   duplicate vacuum-invariance placeholders).
-3. **Joint energy-momentum mass-gap predicate (`BoundedHKNet.hasJointMassGap`):**
-   Tests the joint 4-momentum Borel spectral measure on the relativistic mass hyperboloid
-   interior `{p ∈ V⁺ | -η(p, p) ≥ Δ²}` together with vacuum ray uniqueness at `p = 0` and
-   non-vanishing massive spectral projection, excluding vacuum-only 1D models while admitting
-   a pure-kernel 2-state gapped qubit positive control (`gappedQubitBoundedHKNet`).
--/
-
-set_option autoImplicit false
-
-/-!
-## Scope note (integration review, 2026-11-12)
-
-Added when this module was integrated. It says what the declarations below state; nothing
-in the module was changed.
-
-* `BoundedHKNet` ties only the translations to `jointMomentumPVM`. It has no unitary
-  Lorentz implementation and no Lorentz invariance of the spectrum.
-* Its gapped positive control, `gappedQubitBoundedHKNet`, assigns the same commutative
-  algebra (`qubitDiagonalStarSubalgebra`) to every region and uses the identity
-  Poincaré action (`StarAlgHom.id`); its momentum spectrum is the two points `0` and
-  `(Δ, 0, 0, 0)`, which is not a Lorentz-invariant set.
-  Read "non-redundant Poincaré covariance" and "relativistic joint mass gap" with that limit.
--/
+/-! Multiplicative StarSubalgebra Haag-Kastler Net and Joint Mass Gap — This module provides a Hilbert-space operator-algebraic Haag-Kastler net specification (`BoundedHKNet`). -/
 
 noncomputable section
 
@@ -59,13 +15,9 @@ namespace PhysProof.Physics.QFT.Axioms
 open MeasureTheory Set PhysProof Function
 open scoped BigOperators
 
-/-- Local helper avoiding deprecated `ContinuousLinearMap.mul_apply`. -/
 private theorem clm_mul_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (A B : E →L[ℂ] E) (x : E) : (A * B) x = A (B x) := rfl
 
-/-! ## 1. Bounded Causal Diamonds and Spacelike Separation -/
-
-/-- The identity element of `PoincareCover` acts as the identity on spacetime regions. -/
 theorem poincareActOnRegion_one (S : Set MinkowskiSpace) :
     poincareActOnRegion (1 : PoincareCover) S = S := by
   change (fun x : MinkowskiSpace =>
@@ -77,7 +29,6 @@ theorem poincareActOnRegion_one (S : Set MinkowskiSpace) :
     exact Matrix.one_mulVec x
   rw [hid, Set.image_id]
 
-/-- `poincareActOnRegion` respects multiplication in `PoincareCover`. -/
 theorem poincareActOnRegion_mul (g₁ g₂ : PoincareCover) (S : Set MinkowskiSpace) :
     poincareActOnRegion (g₁ * g₂) S =
       poincareActOnRegion g₁ (poincareActOnRegion g₂ S) := by
@@ -91,15 +42,10 @@ theorem poincareActOnRegion_mul (g₁ g₂ : PoincareCover) (S : Set MinkowskiSp
     Matrix.mulVec_add, ← Matrix.mulVec_mulVec]
   abel
 
-/-- A bounded causal diamond in 4D Minkowski spacetime: a nonempty subset realized as the
-Poincaré image `poincareActOnRegion g (DoubleCone x y)` of a nonempty double cone. -/
 @[ext]
 structure CausalDiamond where
-  /-- Underlying subset of Minkowski spacetime `ℝ⁴`. -/
   region : Set MinkowskiSpace
-  /-- Every causal diamond is nonempty. -/
   nonempty : region.Nonempty
-  /-- Realization as a Poincaré-transformed double cone. -/
   is_poincare_doubleCone :
     ∃ (g : PoincareCover) (x y : MinkowskiSpace),
       region = poincareActOnRegion g (DoubleCone x y)
@@ -111,7 +57,6 @@ instance : HasSubset CausalDiamond where
 theorem CausalDiamond.subset_def (O₁ O₂ : CausalDiamond) :
     (O₁ ⊆ O₂) ↔ O₁.region ⊆ O₂.region := Iff.rfl
 
-/-- Construct a `CausalDiamond` directly from a nonempty `DoubleCone x y`. -/
 def CausalDiamond.ofDoubleCone (x y : MinkowskiSpace)
     (h : (DoubleCone x y).Nonempty) : CausalDiamond where
   region := DoubleCone x y
@@ -123,7 +68,6 @@ theorem CausalDiamond.ofDoubleCone_region (x y : MinkowskiSpace)
     (h : (DoubleCone x y).Nonempty) :
     (CausalDiamond.ofDoubleCone x y h).region = DoubleCone x y := rfl
 
-/-- Covariant action of `PoincareCover` on `CausalDiamond`. -/
 def CausalDiamond.poincareAct (g : PoincareCover) (O : CausalDiamond) : CausalDiamond where
   region := poincareActOnRegion g O.region
   nonempty := O.nonempty.image _
@@ -143,47 +87,35 @@ theorem CausalDiamond.poincareAct_mul (g₁ g₂ : PoincareCover) (O : CausalDia
   ext z
   simp [CausalDiamond.poincareAct, poincareActOnRegion_mul]
 
-/-- Pure spacetime translation of a causal diamond by `a ∈ MinkowskiSpace`. -/
 def CausalDiamond.translate (a : MinkowskiSpace) (O : CausalDiamond) : CausalDiamond :=
   O.poincareAct (a, 1)
 
-/-- Two causal diamonds are spacelike separated when every point of `O₂` lies in the
-causal complement `O₁'` (`lorentzInner (y - x) (y - x) > 0`). -/
 def SpacelikeSeparated (O₁ O₂ : CausalDiamond) : Prop :=
   O₂.region ⊆ causalComplement O₁.region
 
-/-- Spacelike separation of causal diamonds is symmetric. -/
 theorem SpacelikeSeparated.symm {O₁ O₂ : CausalDiamond}
     (h : SpacelikeSeparated O₁ O₂) : SpacelikeSeparated O₂ O₁ := by
   intro x hx y hy
   have hyx : lorentzInner (y - x) (y - x) > 0 := h hy x hx
   rwa [lorentzInner_sub_self_comm x y]
 
-/-- Spacelike separation is preserved upon shrinking either causal diamond. -/
 theorem SpacelikeSeparated.mono {O₁' O₁ O₂' O₂ : CausalDiamond}
     (h₁ : O₁' ⊆ O₁) (h₂ : O₂' ⊆ O₂) (hsep : SpacelikeSeparated O₁ O₂) :
     SpacelikeSeparated O₁' O₂' :=
   Set.Subset.trans h₂ (Set.Subset.trans hsep (causalComplement_antitone h₁))
 
-/-- Concrete right causal diamond centered at `(0, a + 4, 0, 0)`. -/
 def rightCausalDiamond (a : ℝ) : CausalDiamond :=
   CausalDiamond.ofDoubleCone ![-1, a + 4, 0, 0] ![1, a + 4, 0, 0]
     (rightDoubleCone_nonempty a)
 
-/-- Concrete left causal diamond centered at `(0, -(a + 4), 0, 0)`. -/
 def leftCausalDiamond (a : ℝ) : CausalDiamond :=
   CausalDiamond.ofDoubleCone ![-1, -(a + 4), 0, 0] ![1, -(a + 4), 0, 0]
     (leftDoubleCone_nonempty a)
 
-/-- For `a > 0`, `leftCausalDiamond a` and `rightCausalDiamond a` are genuinely
-spacelike separated. -/
 theorem spacelikeSeparated_right_left {a : ℝ} (ha : 0 < a) :
     SpacelikeSeparated (rightCausalDiamond a) (leftCausalDiamond a) :=
   (rightDoubleCone_leftDoubleCone_causalCompletion_separated ha).2.2.1
 
-/-! ## 2. Joint 4-Momentum SNAG Symbol and Relativistic Mass Hyperboloid -/
-
-/-- The 4D SNAG Fourier phase `p ↦ exp(i ∑_μ p_μ a_μ)` for a spacetime translation `a`. -/
 def snagPhase (a : MinkowskiSpace) (p : Fin 4 → ℝ) : ℂ :=
   Complex.exp (Complex.I * ((∑ μ : Fin 4, p μ * a μ : ℝ) : ℂ))
 
@@ -211,7 +143,6 @@ theorem snagPhase_add (a b : MinkowskiSpace) (p : Fin 4 → ℝ) :
   congr 1
   simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib, Complex.ofReal_add]
 
-/-- Continuity of the Lorentz self-inner-product `p ↦ lorentzInner p p` on `Fin 4 → ℝ`. -/
 theorem continuous_lorentzInner_self :
     Continuous (fun p : Fin 4 → ℝ => lorentzInner p p) := by
   have heq : (fun p : Fin 4 → ℝ => lorentzInner p p) =
@@ -221,24 +152,19 @@ theorem continuous_lorentzInner_self :
   rw [heq]
   fun_prop
 
-/-- `forwardLightCone` is Borel measurable in `Fin 4 → ℝ`. -/
 theorem measurableSet_forwardLightCone : MeasurableSet forwardLightCone := by
   change MeasurableSet ({p : Fin 4 → ℝ | 0 ≤ p 0} ∩ {p : Fin 4 → ℝ | lorentzInner p p ≤ 0})
   exact (isClosed_le continuous_const (continuous_apply 0)).measurableSet.inter
     (isClosed_le continuous_lorentzInner_self continuous_const).measurableSet
 
-/-- The interior and boundary of the forward relativistic mass hyperboloid of mass `Δ`:
-`H_Δ⁺ = { p ∈ V⁺ | Δ² ≤ -η(p, p) = p₀² - |p⃗|² }`. -/
 def massHyperboloidInterior (Δ : ℝ) : Set (Fin 4 → ℝ) :=
   { p | p ∈ forwardLightCone ∧ Δ ^ 2 ≤ -lorentzInner p p }
 
-/-- `massHyperboloidInterior Δ` is Borel measurable in `Fin 4 → ℝ`. -/
 theorem measurableSet_massHyperboloidInterior (Δ : ℝ) :
     MeasurableSet (massHyperboloidInterior Δ) :=
   measurableSet_forwardLightCone.inter
     (isClosed_le continuous_const continuous_lorentzInner_self.neg).measurableSet
 
-/-- Every point in `massHyperboloidInterior Δ` with `Δ > 0` is strictly nonzero. -/
 theorem zero_notMem_massHyperboloidInterior {Δ : ℝ} (hΔ : 0 < Δ) :
     (0 : Fin 4 → ℝ) ∉ massHyperboloidInterior Δ := by
   rintro ⟨_, hmass⟩
@@ -248,26 +174,13 @@ theorem zero_notMem_massHyperboloidInterior {Δ : ℝ} (hΔ : 0 < Δ) :
   rw [hz, neg_zero] at hmass
   nlinarith
 
-/-! ## 3. Multiplicative StarSubalgebra Haag-Kastler Net (`BoundedHKNet`) -/
-
-/-- A concrete Hilbert-space Haag-Kastler local observable net with genuine operator
-multiplication (`StarSubalgebra ℂ (H →L[ℂ] H)`), Einstein causality, Poincaré covariance,
-normalized vacuum vector `Ω`, and 4D SNAG joint energy-momentum spectral measure. -/
 structure BoundedHKNet (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] where
-  /-- Assignment of a unital `*-subalgebra` of bounded operators `H →L[ℂ] H` to each
-  bounded causal diamond `O`. Multiplication is operator composition `A * B` and `star`
-  is `ContinuousLinearMap.adjoint`. -/
   localAlg : CausalDiamond → StarSubalgebra ℂ (H →L[ℂ] H)
-  /-- **HK1 (Isotony):** Larger causal diamonds carry larger `*-subalgebras`. -/
   isotony : ∀ {O₁ O₂ : CausalDiamond}, O₁ ⊆ O₂ → localAlg O₁ ≤ localAlg O₂
-  /-- **HK2 (Einstein Causality):** Observables localized in spacelike-separated causal
-  diamonds commute under operator multiplication (`A * B = B * A`). -/
   einstein_causality :
     ∀ {O₁ O₂ : CausalDiamond}, SpacelikeSeparated O₁ O₂ →
       ∀ A ∈ localAlg O₁, ∀ B ∈ localAlg O₂, Commute A B
-  /-- **HK3a (Poincaré `*-automorphism` action):** Group action of `PoincareCover` by
-  unital `*-homomorphisms` of `H →L[ℂ] H` mapping `localAlg O` into `localAlg (g · O)`. -/
   poincareAction : PoincareCover → ((H →L[ℂ] H) →⋆ₐ[ℂ] (H →L[ℂ] H))
   poincareAction_one : poincareAction 1 = StarAlgHom.id ℂ (H →L[ℂ] H)
   poincareAction_mul :
@@ -276,16 +189,12 @@ structure BoundedHKNet (H : Type*) [NormedAddCommGroup H]
   poincare_covariant :
     ∀ (g : PoincareCover) (O : CausalDiamond) (A : H →L[ℂ] H),
       A ∈ localAlg O → poincareAction g A ∈ localAlg (O.poincareAct g)
-  /-- **HK3b (Unitary spacetime translation group):** Unitary operators `U(a)` (`a ∈ ℝ⁴`)
-  implementing spacetime translations on local observables. -/
   translationRep : MinkowskiSpace → (H →L[ℂ] H)
   translation_implements_local :
     ∀ (a : MinkowskiSpace) (O : CausalDiamond) (A : H →L[ℂ] H),
       A ∈ localAlg O →
       poincareAction (a, 1) A =
         translationRep a * A * ContinuousLinearMap.adjoint (translationRep a)
-  /-- **HK4 (Normalized vacuum vector):** Unit vector `Ω ∈ H` (`‖Ω‖ = 1`) invariant under
-  spacetime translations and inducing a Poincaré-invariant state on all local algebras. -/
   Ω : H
   Ω_norm : ‖Ω‖ = 1
   translation_Ω : ∀ a : MinkowskiSpace, translationRep a Ω = Ω
@@ -293,9 +202,6 @@ structure BoundedHKNet (H : Type*) [NormedAddCommGroup H]
     ∀ (g : PoincareCover) (O : CausalDiamond) (A : H →L[ℂ] H),
       A ∈ localAlg O →
       @inner ℂ H _ Ω (poincareAction g A Ω) = @inner ℂ H _ Ω (A Ω)
-  /-- **HK5 (Joint energy-momentum Borel PVM and SNAG tie):** Joint 4-momentum spectral
-  measure `E` on `ℝ⁴` generating `translationRep a = ∫ exp(i p · a) dE(p)` and supported
-  in the closed forward light cone `V⁺`, with `Ω` at zero 4-momentum. -/
   jointMomentumPVM : BorelPVM4 H
   translation_eq_snag :
     ∀ a : MinkowskiSpace,
@@ -313,41 +219,31 @@ section Consequences
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- Verify that the `Star` operation inherited by every `localAlg O` is literally the
-Hilbert-space operator adjoint `ContinuousLinearMap.adjoint`. -/
 theorem star_eq_adjoint_on_clm (A : H →L[ℂ] H) :
     star A = ContinuousLinearMap.adjoint A :=
   ContinuousLinearMap.star_eq_adjoint A
 
-/-- Every local algebra contains the identity operator `1 = ContinuousLinearMap.id ℂ H`. -/
 theorem BoundedHKNet.localAlg_one_mem (net : BoundedHKNet H) (O : CausalDiamond) :
     (1 : H →L[ℂ] H) ∈ net.localAlg O :=
   (net.localAlg O).one_mem
 
-/-- Every local algebra is closed under genuine operator multiplication `A * B`. -/
 theorem BoundedHKNet.localAlg_mul_mem (net : BoundedHKNet H) {O : CausalDiamond}
     {A B : H →L[ℂ] H} (hA : A ∈ net.localAlg O) (hB : B ∈ net.localAlg O) :
     A * B ∈ net.localAlg O :=
   (net.localAlg O).mul_mem hA hB
 
-/-- Every local algebra is closed under Hilbert-space operator adjoint
-`ContinuousLinearMap.adjoint`. -/
 theorem BoundedHKNet.localAlg_star_mem (net : BoundedHKNet H) {O : CausalDiamond}
     {A : H →L[ℂ] H} (hA : A ∈ net.localAlg O) :
     ContinuousLinearMap.adjoint A ∈ net.localAlg O := by
   rw [← ContinuousLinearMap.star_eq_adjoint]
   exact star_mem hA
 
-/-- **Einstein Causality Commutator Vanishing:** For spacelike-separated causal diamonds
-`O₁, O₂`, the operator commutator `[A, B] = A * B - B * A` vanishes identically on `H`. -/
 theorem BoundedHKNet.commutator_eq_zero_of_spacelike (net : BoundedHKNet H)
     {O₁ O₂ : CausalDiamond} (hsep : SpacelikeSeparated O₁ O₂)
     {A B : H →L[ℂ] H} (hA : A ∈ net.localAlg O₁) (hB : B ∈ net.localAlg O₂) :
     A * B - B * A = 0 :=
   sub_eq_zero.mpr (net.einstein_causality hsep A hA B hB)
 
-/-- **Isotony + Locality Monotonicity:** Sub-diamonds `O₁' ⊆ O₁` and `O₂' ⊆ O₂` of
-spacelike-separated diamonds have mutually commuting local observables. -/
 theorem BoundedHKNet.isotony_commute_mono (net : BoundedHKNet H)
     {O₁' O₁ O₂' O₂ : CausalDiamond}
     (h₁ : O₁' ⊆ O₁) (h₂ : O₂' ⊆ O₂) (hsep : SpacelikeSeparated O₁ O₂)
@@ -355,8 +251,6 @@ theorem BoundedHKNet.isotony_commute_mono (net : BoundedHKNet H)
     Commute A B :=
   net.einstein_causality hsep A (net.isotony h₁ hA) B (net.isotony h₂ hB)
 
-/-- Spacetime translations automatically form a group representation (`U(0) = 1` and
-`U(a + b) = U(a) * U(b)`) by the SNAG multiplicative functional calculus! -/
 theorem BoundedHKNet.translationRep_zero (net : BoundedHKNet H) :
     net.translationRep 0 = 1 := by
   rw [net.translation_eq_snag 0]
@@ -388,8 +282,6 @@ theorem BoundedHKNet.translationRep_add (net : BoundedHKNet H)
   funext q
   rw [snagPhase_add, mul_comm]
 
-/-- Spacetime translations are strongly continuous on every state `ψ ∈ H` via
-`BorelPVM4.continuous_boundedOp_apply`. -/
 theorem BoundedHKNet.translationRep_stronglyContinuous (net : BoundedHKNet H) (ψ : H) :
     Continuous (fun a : MinkowskiSpace => net.translationRep a ψ) := by
   have heq : (fun a : MinkowskiSpace => net.translationRep a ψ) =
@@ -402,13 +294,6 @@ theorem BoundedHKNet.translationRep_stronglyContinuous (net : BoundedHKNet H) (�
     snagPhase snagPhase_measurable snagPhase_norm_le_one
     (fun q => by unfold snagPhase; fun_prop) ψ
 
-/-- **Joint Energy-Momentum Mass-Gap Predicate:**
-A `BoundedHKNet` has a relativistic joint mass gap `Δ > 0` when:
-1. `0 < Δ`;
-2. `jointMomentumPVM` vanishes on every Borel set disjoint from
-   `{0} ∪ massHyperboloidInterior Δ`;
-3. `Ω` spans the zero-4-momentum subspace `E({0}) H`;
-4. The massive spectral subspace `E(massHyperboloidInterior Δ) H` is non-zero. -/
 def BoundedHKNet.hasJointMassGap (net : BoundedHKNet H) (Δ : ℝ) : Prop :=
   0 < Δ ∧
   (∀ (S : Set (Fin 4 → ℝ)) (hS : MeasurableSet S),
@@ -423,9 +308,6 @@ def BoundedHKNet.hasJointMassGap (net : BoundedHKNet H) (Δ : ℝ) : Prop :=
 
 end Consequences
 
-/-! ## 4. Vacuum-Only 1D Control and Its Exclusion by `hasJointMassGap` -/
-
-/-- For a Dirac joint PVM at `0 ∈ ℝ⁴`, the SNAG spectral integral of `snagPhase a` is `1`. -/
 theorem boundedOp_diracPVM4_zero_snagPhase
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (a : MinkowskiSpace) :
@@ -450,8 +332,6 @@ theorem boundedOp_diracPVM4_zero_snagPhase
     ENNReal.toReal_ofReal (sq_nonneg ‖v‖)]
   simp [Complex.real_smul, inner_self_eq_norm_sq_to_K]
 
-/-- Vacuum-only 1-dimensional `BoundedHKNet` on `ℂ` (`Ω = 1`, trivial translations,
-full commutative algebra `ℂ →L[ℂ] ℂ`). -/
 def vacuumBoundedHKNet : BoundedHKNet ℂ where
   localAlg _ := ⊤
   isotony _ := le_rfl
@@ -494,9 +374,6 @@ def vacuumBoundedHKNet : BoundedHKNet ℂ where
   vacuum_zero_momentum := by
     simp [diracPVM4, OrthogonalProjection.id]
 
-/-- **Negative Control (Vacuum Exclusion):** `vacuumBoundedHKNet` does NOT satisfy
-`hasJointMassGap Δ` for any `Δ : ℝ`, because its joint spectral projection onto
-`massHyperboloidInterior Δ` vanishes! -/
 theorem not_hasJointMassGap_vacuumBoundedHKNet (Δ : ℝ) :
     ¬ vacuumBoundedHKNet.hasJointMassGap Δ := by
   rintro ⟨hΔ, _, _, hnonzero⟩
@@ -505,15 +382,10 @@ theorem not_hasJointMassGap_vacuumBoundedHKNet (Δ : ℝ) :
     zero_notMem_massHyperboloidInterior hΔ
   simp [vacuumBoundedHKNet, diracPVM4, hnot]
 
-/-! ## 5. Non-Vacuous 2-State Gapped Qubit Positive Control on `EuclideanSpace ℂ (Fin 2)` -/
-
-/-- Two-dimensional Hilbert space `ℂ²` for the gapped 2-state positive control. -/
 abbrev QubitHilbert : Type := EuclideanSpace ℂ (Fin 2)
 
-/-- Unit vacuum vector `e₀ = (1, 0)` in `QubitHilbert`. -/
 def qubitVacuum : QubitHilbert := EuclideanSpace.single 0 1
 
-/-- Unit orthogonal excited state `e₁ = (0, 1)` in `QubitHilbert`. -/
 def qubitExcited : QubitHilbert := EuclideanSpace.single 1 1
 
 theorem qubitVacuum_norm : ‖qubitVacuum‖ = 1 := by
@@ -526,7 +398,6 @@ theorem qubitVacuum_inner_excited :
     @inner ℂ QubitHilbert _ qubitVacuum qubitExcited = 0 := by
   simp [qubitVacuum, qubitExcited, PiLp.inner_apply]
 
-/-- Coordinate projection `P_i : QubitHilbert →L[ℂ] QubitHilbert` onto basis slot `i`. -/
 def qubitProjCLM (i : Fin 2) : QubitHilbert →L[ℂ] QubitHilbert :=
   LinearMap.mkContinuous
     { toFun := fun v => EuclideanSpace.single i (v i)
@@ -580,15 +451,12 @@ theorem qubitProjCLM_adjoint (i : Fin 2) :
   rw [ContinuousLinearMap.adjoint_inner_left]
   exact (qubitProjCLM_self_adjoint i u v).symm
 
-/-- `qubitProjCLM i` packaged as an `OrthogonalProjection QubitHilbert`. -/
 def qubitOrthProj (i : Fin 2) : OrthogonalProjection QubitHilbert where
   toClm := qubitProjCLM i
   idempotent := qubitProjCLM_mul_self i
   self_adjoint := qubitProjCLM_self_adjoint i
 
 open Classical in
-/-- Sum of `qubitProjCLM 0` and `qubitProjCLM 1` gated by membership of `p₀, p₁ ∈ S`
-is an `OrthogonalProjection QubitHilbert`. -/
 def twoPointOrthProj (p₀ p₁ : Fin 4 → ℝ) (S : Set (Fin 4 → ℝ)) :
     OrthogonalProjection QubitHilbert where
   toClm :=
@@ -611,7 +479,6 @@ def twoPointOrthProj (p₀ p₁ : Fin 4 → ℝ) (S : Set (Fin 4 → ℝ)) :
     · simp [h0, h1]
 
 open Classical in
-/-- Helper: disjoint-union countable additivity for a single gated projection term. -/
 private theorem tendsto_gated_iUnion {f : ℕ → Set (Fin 4 → ℝ)}
     (hf : Pairwise (Disjoint on f)) (p : Fin 4 → ℝ) (w : QubitHilbert) :
     Filter.Tendsto
@@ -634,7 +501,6 @@ private theorem tendsto_gated_iUnion {f : ℕ → Set (Fin 4 → ℝ)}
     simp only [h, ↓reduceIte, hnot, Finset.sum_const_zero]
     exact tendsto_const_nhds
 
-/-- Extensionality for `OrthogonalProjection` via its underlying `toClm`. -/
 private theorem orthProj_ext {K : Type*} [NormedAddCommGroup K]
     [InnerProductSpace ℂ K] [CompleteSpace K]
     {P Q : OrthogonalProjection K} (h : P.toClm = Q.toClm) : P = Q := by
@@ -643,8 +509,6 @@ private theorem orthProj_ext {K : Type*} [NormedAddCommGroup K]
   cases h
   rfl
 
-/-- Joint 2-state Borel PVM on `QubitHilbert` placing vacuum projection `P₀` at `p₀`
-and excited projection `P₁` at `p₁`. -/
 def twoPointBorelPVM4 (p₀ p₁ : Fin 4 → ℝ) : BorelPVM4 QubitHilbert where
   proj S _ := twoPointOrthProj p₀ p₁ S
   proj_empty := by
@@ -680,7 +544,6 @@ def twoPointBorelPVM4 (p₀ p₁ : Fin 4 → ℝ) : BorelPVM4 QubitHilbert where
     exact (tendsto_gated_iUnion hd p₀ (qubitProjCLM 0 v)).add
       (tendsto_gated_iUnion hd p₁ (qubitProjCLM 1 v))
 
-/-- Scalar spectral measure of `twoPointBorelPVM4 p₀ p₁` at `v ∈ QubitHilbert`. -/
 theorem scalarMeasure_twoPointBorelPVM4 (p₀ p₁ : Fin 4 → ℝ) (v : QubitHilbert) :
     BorelPVM4.scalarMeasure (twoPointBorelPVM4 p₀ p₁) v =
       ENNReal.ofReal (‖v 0‖ ^ 2) • Measure.dirac p₀ +
@@ -711,7 +574,6 @@ theorem scalarMeasure_twoPointBorelPVM4 (p₀ p₁ : Fin 4 → ℝ) (v : QubitHi
     simp
   · simp [twoPointBorelPVM4, twoPointOrthProj, h0, h1]
 
-/-- Explicit evaluation of `BorelPVM4.boundedOp` on `twoPointBorelPVM4 p₀ p₁`. -/
 theorem boundedOp_twoPointBorelPVM4 (p₀ p₁ : Fin 4 → ℝ)
     (f : (Fin 4 → ℝ) → ℂ) {C : ℝ} (hf : Measurable f) (hb : ∀ q, ‖f q‖ ≤ C) :
     BorelPVM4.boundedOp (twoPointBorelPVM4 p₀ p₁) f hf hb =
@@ -738,9 +600,6 @@ theorem boundedOp_twoPointBorelPVM4 (p₀ p₁ : Fin 4 → ℝ)
   push_cast
   ring
 
-/-- The 2-dimensional diagonal `*-subalgebra` of `QubitHilbert →L[ℂ] QubitHilbert`,
-defined cleanly as the commutant `{ A | Commute A (qubitProjCLM 0) }` of the self-adjoint
-vacuum projector `P₀`. -/
 def qubitDiagonalStarSubalgebra : StarSubalgebra ℂ (QubitHilbert →L[ℂ] QubitHilbert) where
   carrier := { A | Commute A (qubitProjCLM 0) }
   mul_mem' {A B} hA hB := Commute.mul_left hA hB
@@ -756,8 +615,6 @@ def qubitDiagonalStarSubalgebra : StarSubalgebra ℂ (QubitHilbert →L[ℂ] Qub
       rw [ContinuousLinearMap.star_eq_adjoint, qubitProjCLM_adjoint]
     rw [← hP0, ← star_mul, ← star_mul, hA.eq]
 
-/-- Every operator in `qubitDiagonalStarSubalgebra` acts diagonally in the `{e₀, e₁}` basis:
-`(A v) i = (A (EuclideanSpace.single i 1) i) * v i`. -/
 theorem qubitDiagonal_apply (A : QubitHilbert →L[ℂ] QubitHilbert)
     (hA : A ∈ qubitDiagonalStarSubalgebra) (v : QubitHilbert) (j : Fin 2) :
     (A v) j = (A (EuclideanSpace.single j 1) j) * v j := by
@@ -785,7 +642,6 @@ theorem qubitDiagonal_apply (A : QubitHilbert →L[ℂ] QubitHilbert)
     simp [hAe0]
     ring
 
-/-- Any two operators in `qubitDiagonalStarSubalgebra` commute (`A * B = B * A`). -/
 theorem qubitDiagonal_commute {A B : QubitHilbert →L[ℂ] QubitHilbert}
     (hA : A ∈ qubitDiagonalStarSubalgebra) (hB : B ∈ qubitDiagonalStarSubalgebra) :
     Commute A B := by
@@ -796,8 +652,6 @@ theorem qubitDiagonal_commute {A B : QubitHilbert →L[ℂ] QubitHilbert}
     qubitDiagonal_apply B hB (A v) j, qubitDiagonal_apply A hA v j]
   ring
 
-/-- `qubitProjCLM 1` belongs to `qubitDiagonalStarSubalgebra` and is NOT a scalar multiple
-of `1`, certifying that every local algebra in `gappedQubitBoundedHKNet` is non-scalar. -/
 theorem qubitProjCLM_one_mem_diagonal_and_nonscalar :
     qubitProjCLM 1 ∈ qubitDiagonalStarSubalgebra ∧
     ¬ ∃ c : ℂ, qubitProjCLM 1 = c • (1 : QubitHilbert →L[ℂ] QubitHilbert) := by
@@ -810,7 +664,6 @@ theorem qubitProjCLM_one_mem_diagonal_and_nonscalar :
     simp [qubitVacuum, qubitExcited, ContinuousLinearMap.one_def] at h0 h1
     exact one_ne_zero (h1.trans h0.symm)
 
-/-- The massive rest-frame 4-momentum `p_Δ = (Δ, 0, 0, 0) ∈ ℝ⁴`. -/
 def restMassFourMomentum (Δ : ℝ) : Fin 4 → ℝ := Pi.single 0 Δ
 
 theorem restMassFourMomentum_mem_massHyperboloidInterior {Δ : ℝ} (hΔ : 0 < Δ) :
@@ -823,11 +676,6 @@ theorem restMassFourMomentum_mem_massHyperboloidInterior {Δ : ℝ} (hΔ : 0 < �
   · rw [lorentzInner_self_eq]
     simp [restMassFourMomentum]
 
-/-- **2-State Gapped Qubit Positive Control (`gappedQubitBoundedHKNet`):**
-On `QubitHilbert = EuclideanSpace ℂ (Fin 2)` with mass gap `Δ > 0`, unit vacuum
-`qubitVacuum = (1, 0)`, orthogonal excited state `qubitExcited = (0, 1)`, diagonal
-2-dimensional observable `*-subalgebra`, and 4D SNAG translation group
-`U(a) = P₀ + exp(i Δ a₀) P₁` generated by `twoPointBorelPVM4 0 (Δ, 0, 0, 0)`. -/
 def gappedQubitBoundedHKNet (Δ : ℝ) (hΔ : 0 < Δ) : BoundedHKNet QubitHilbert where
   localAlg _ := qubitDiagonalStarSubalgebra
   isotony _ := le_rfl
@@ -901,9 +749,6 @@ def gappedQubitBoundedHKNet (Δ : ℝ) (hΔ : 0 < Δ) : BoundedHKNet QubitHilber
     fin_cases j <;>
       simp [twoPointBorelPVM4, twoPointOrthProj, hne, qubitVacuum]
 
-/-- **Positive Control Theorem:** For every `Δ > 0`, `gappedQubitBoundedHKNet Δ hΔ`
-satisfies `hasJointMassGap Δ` and possesses the unit excited state `qubitExcited = (0, 1)`
-orthogonal to `Ω = (1, 0)` with non-trivial time-evolution phase `U(π / Δ, 0, 0, 0) e₁ = -e₁`. -/
 theorem gappedQubitBoundedHKNet_hasJointMassGap {Δ : ℝ} (hΔ : 0 < Δ) :
     (gappedQubitBoundedHKNet Δ hΔ).hasJointMassGap Δ := by
   have hp_mem : restMassFourMomentum Δ ∈ massHyperboloidInterior Δ :=
@@ -940,9 +785,6 @@ theorem gappedQubitBoundedHKNet_hasJointMassGap {Δ : ℝ} (hΔ : 0 < Δ) :
     simp [gappedQubitBoundedHKNet, twoPointBorelPVM4, twoPointOrthProj,
       h0_not, hp_mem, qubitExcited, OrthogonalProjection.zero] at happ
 
-/-- **Joint Satisfiability Certificate:** `BoundedHKNet`, `hasJointMassGap Δ`, and an
-orthogonal unit excited state with non-trivial dynamical time evolution are jointly
-satisfiable in pure kernel for every `Δ > 0`. -/
 theorem boundedHKNet_jointMassGap_satisfiable {Δ : ℝ} (hΔ : 0 < Δ) :
     ∃ (net : BoundedHKNet QubitHilbert) (ψ₁ : QubitHilbert),
       net.hasJointMassGap Δ ∧
@@ -960,22 +802,6 @@ theorem boundedHKNet_jointMassGap_satisfiable {Δ : ℝ} (hΔ : 0 < Δ) :
   fin_cases j <;>
     simp [gappedQubitBoundedHKNet, qubitExcited, hexp]
 
-/-! ## 6. Inline `#check` and Concrete `example` Instantiations -/
-
-#check @BoundedHKNet
-#check @BoundedHKNet.localAlg_mul_mem
-#check @BoundedHKNet.localAlg_star_mem
-#check @BoundedHKNet.commutator_eq_zero_of_spacelike
-#check @BoundedHKNet.isotony_commute_mono
-#check @BoundedHKNet.hasJointMassGap
-#check @vacuumBoundedHKNet
-#check @not_hasJointMassGap_vacuumBoundedHKNet
-#check @gappedQubitBoundedHKNet
-#check @gappedQubitBoundedHKNet_hasJointMassGap
-#check @boundedHKNet_jointMassGap_satisfiable
-
--- Concrete instantiation at Δ = 1 on spacelike-separated causal diamonds `rightCausalDiamond 1`
--- and `leftCausalDiamond 1`.
 example : (gappedQubitBoundedHKNet 1 one_pos).hasJointMassGap 1 ∧
     ¬ vacuumBoundedHKNet.hasJointMassGap 1 :=
   ⟨gappedQubitBoundedHKNet_hasJointMassGap one_pos,
@@ -987,8 +813,6 @@ example {A B : QubitHilbert →L[ℂ] QubitHilbert}
     A * B - B * A = 0 :=
   (gappedQubitBoundedHKNet 1 one_pos).commutator_eq_zero_of_spacelike
     (spacelikeSeparated_right_left one_pos) hA hB
-
-/-! ## 7. Pure-Kernel and Sorry-Free Verification Guards -/
 
 assert_no_sorry CausalDiamond
 assert_no_sorry SpacelikeSeparated

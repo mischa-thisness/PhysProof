@@ -4,15 +4,7 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
-/-!
-# An actual smooth shrinking-cone weight
-
-The temporal cutoff is an explicit product of smooth transitions. It is one
-near the entire interval `[0,T]` and compactly supported in time. The radial
-factor uses `(T-t+ε)^2 - ‖x-x₀‖^2`. The speed-one differential inequality holds
-only on `[0,T]`, including the cone boundary. No global compact-time monotonicity
-or finite-propagation conclusion is assumed.
--/
+/-! An actual smooth shrinking-cone weight — The temporal cutoff is an explicit product of smooth transitions. -/
 
 noncomputable section
 open MeasureTheory
@@ -20,7 +12,6 @@ open scoped Topology ContDiff RealInnerProductSpace
 
 namespace PhysProof.PauliJordan
 
-/-- A nonnegative compact temporal cutoff, equal to one on `[-1,T+1]`. -/
 def coneTimeCutoff (T t : ℝ) : ℝ :=
   Real.smoothTransition (t + 2) * Real.smoothTransition (T + 2 - t)
 
@@ -31,7 +22,6 @@ def coneTimeCutoff (T t : ℝ) : ℝ :=
 theorem coneTimeCutoff_nonneg (T t : ℝ) : 0 ≤ coneTimeCutoff T t :=
   mul_nonneg (Real.smoothTransition.nonneg _) (Real.smoothTransition.nonneg _)
 
-/-- The cutoff is actually one on an open neighborhood of each interval point. -/
 theorem coneTimeCutoff_eventually_one (T t : ℝ) (ht : t ∈ Set.Icc 0 T) :
     coneTimeCutoff T =ᶠ[𝓝 t] fun _ => 1 := by
   filter_upwards [Ioo_mem_nhds (show -1 < t by linarith [ht.1])
@@ -52,7 +42,6 @@ theorem coneTimeCutoff_hasCompactSupport (T : ℝ) : HasCompactSupport (coneTime
     lt_of_not_ge (fun h => hp.2 (Real.smoothTransition.zero_of_nonpos h))
   exact ⟨by linarith, by linarith⟩
 
-/-- Quadratic argument of the radial transition. -/
 def coneArgument (T ε : ℝ) (x₀ : Momentum) (z : ClassicalParameter) : ℝ :=
   (T - z.1 + ε) ^ 2 - ‖z.2 - x₀‖ ^ 2
 
@@ -62,7 +51,6 @@ def coneArgument (T ε : ℝ) (x₀ : Momentum) (z : ClassicalParameter) : ℝ :
   exact (((contDiff_const.sub contDiff_fst).add contDiff_const).pow 2).sub
     ((contDiff_norm_sq ℝ).comp (contDiff_snd.sub contDiff_const))
 
-/-- The actual compact spacetime weight. -/
 def coneWeight (T ε : ℝ) (x₀ : Momentum) (z : ClassicalParameter) : ℝ :=
   coneTimeCutoff T z.1 * Real.smoothTransition (coneArgument T ε x₀ z)
 
@@ -75,7 +63,6 @@ theorem coneWeight_nonneg (T ε : ℝ) (x₀ : Momentum) (z : ClassicalParameter
     0 ≤ coneWeight T ε x₀ z :=
   mul_nonneg (coneTimeCutoff_nonneg _ _) (Real.smoothTransition.nonneg _)
 
-/-- Positivity of the transition argument bounds the spatial radius. -/
 theorem coneArgument_radius {T ε t : ℝ} {x₀ x : Momentum}
     (hr : 0 ≤ T - t + ε) (hq : 0 < coneArgument T ε x₀ (t, x)) :
     ‖x - x₀‖ < T - t + ε := by
@@ -83,7 +70,6 @@ theorem coneArgument_radius {T ε t : ℝ} {x₀ x : Momentum}
   dsimp [coneArgument] at hq
   nlinarith [hr]
 
-/-- The support lies in an explicit compact time-space rectangle. -/
 theorem coneWeight_hasCompactSupport (T ε : ℝ) (hT : 0 ≤ T) (hε : 0 < ε)
     (x₀ : Momentum) : HasCompactSupport (coneWeight T ε x₀) := by
   apply HasCompactSupport.of_support_subset_isCompact
@@ -111,7 +97,6 @@ theorem coneWeight_hasCompactSupport (T ε : ℝ) (hT : 0 ≤ T) (hε : 0 < ε)
   dsimp [coneArgument] at hq
   nlinarith
 
-/-- Initial spatial topological support is contained in the closed initial ball. -/
 theorem coneWeight_initial_tsupport (T ε : ℝ) (hT : 0 ≤ T) (hε : 0 < ε)
     (x₀ : Momentum) :
     tsupport (fun x : Momentum => coneWeight T ε x₀ (0, x)) ⊆
@@ -123,7 +108,6 @@ theorem coneWeight_initial_tsupport (T ε : ℝ) (hT : 0 ≤ T) (hε : 0 < ε)
   have hr := coneArgument_radius (show 0 ≤ T - 0 + ε by linarith [hT, hε]) hq
   simpa only [Metric.mem_closedBall, dist_eq_norm, sub_zero] using hr.le
 
-/-- The actual weight is strictly positive at the cone tip. -/
 theorem coneWeight_tip_pos (T ε : ℝ) (hT : 0 ≤ T) (hε : 0 < ε) (x₀ : Momentum) :
     0 < coneWeight T ε x₀ (T, x₀) := by
   rw [coneWeight, coneTimeCutoff_one T T ⟨hT, le_rfl⟩, one_mul]
@@ -131,7 +115,6 @@ theorem coneWeight_tip_pos (T ε : ℝ) (hT : 0 ≤ T) (hε : 0 < ε) (x₀ : Mo
   simp only [coneArgument, sub_self, zero_add, norm_zero, zero_pow (by decide : 2 ≠ 0), sub_zero]
   exact sq_pos_of_pos hε
 
-/-- The transition derivative is zero on the closed zero side, including its boundary. -/
 theorem smoothTransition_deriv_zero_of_nonpos {a : ℝ} (ha : a ≤ 0) :
     deriv Real.smoothTransition a = 0 := by
   have hm : IsLocalMin Real.smoothTransition a := Filter.Eventually.of_forall fun b => by
@@ -139,7 +122,6 @@ theorem smoothTransition_deriv_zero_of_nonpos {a : ℝ} (ha : a ≤ 0) :
     exact Real.smoothTransition.nonneg b
   exact hm.deriv_eq_zero
 
-/-- Actual directional derivative of the quadratic radial argument. -/
 theorem jointDerivative_coneArgument (T ε : ℝ) (x₀ : Momentum) (v z : ClassicalParameter) :
     jointDerivative (coneArgument T ε x₀) v z =
       -2 * (T - z.1 + ε) * v.1 - 2 * ⟪z.2 - x₀, v.2⟫ := by
@@ -159,7 +141,6 @@ theorem jointDerivative_coneArgument (T ε : ℝ) (x₀ : Momentum) (v z : Class
     innerSL_apply_apply, smul_eq_mul, zero_sub]
   ring
 
-/-- The temporal cutoff contributes no derivative anywhere in the target interval. -/
 theorem jointDerivative_coneWeight (T ε t : ℝ) (x₀ x : Momentum)
     (ht : t ∈ Set.Icc 0 T) (v : ClassicalParameter) :
     jointDerivative (coneWeight T ε x₀) v (t, x) =
@@ -181,7 +162,6 @@ theorem jointDerivative_coneWeight (T ε t : ℝ) (x₀ x : Momentum)
   simp only [ContinuousLinearMap.smul_apply, smul_eq_mul]
   rw [← jointDerivative, jointDerivative_coneArgument]
 
-/-- Spatial gradient of a spacetime weight, using actual joint coordinate derivatives. -/
 def weightSpatialGradient (φ : ClassicalParameter → ℝ) (z : ClassicalParameter) : Momentum :=
   WithLp.toLp 2 (fun i => jointDerivative φ (spaceDirection i) z)
 
@@ -203,7 +183,6 @@ theorem coneWeight_spatialGradient (T ε t : ℝ) (x₀ x : Momentum) (ht : t �
     RCLike.conj_to_real, one_mul, PiLp.smul_apply, smul_eq_mul]
   ring
 
-/-- Speed-one weight inequality on the specified finite interval, including its boundary. -/
 theorem coneWeight_speed_bound (T ε : ℝ) (hε : 0 < ε) (x₀ : Momentum)
     (t : ℝ) (ht : t ∈ Set.Icc 0 T) (x : Momentum) :
     jointDerivative (coneWeight T ε x₀) timeDirection (t, x) +
@@ -221,7 +200,6 @@ theorem coneWeight_speed_bound (T ε : ℝ) (hε : 0 < ε) (x₀ : Momentum)
     nlinarith
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The actual energy-flux bound controls the rate produced by any weight. -/
 theorem localizedEnergyRate_le (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (φ : ClassicalParameter → ℝ) (z : ClassicalParameter) :
     localizedEnergyRate m hm h φ z ≤
@@ -241,7 +219,6 @@ theorem localizedEnergyRate_le (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
   rw [hi, add_mul]
   exact add_le_add le_rfl hb
 
-/-- The actual localized energy derivative is nonpositive on the finite cone interval. -/
 theorem deriv_coneLocalizedEnergy_nonpos (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (T ε : ℝ) (hT : 0 ≤ T) (hε : 0 < ε) (x₀ : Momentum)
     (t : ℝ) (ht : t ∈ Set.Icc 0 T) :
@@ -254,8 +231,6 @@ theorem deriv_coneLocalizedEnergy_nonpos (m : ℝ) (hm : 0 < m) (h : SpatialSchw
     (mul_nonpos_of_nonpos_of_nonneg (coneWeight_speed_bound T ε hε x₀ t ht x)
       (localEnergy_nonneg m hm h (t, x)))
 
-/-- Nonincrease of the actual weighted field energy on `[0,T]`, earned from
-its integral identity and the explicitly constructed cone weight. -/
 theorem coneLocalizedEnergy_antitoneOn (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (T ε : ℝ) (hT : 0 ≤ T) (hε : 0 < ε) (x₀ : Momentum) :
     AntitoneOn (localizedEnergy m hm h (coneWeight T ε x₀)) (Set.Icc 0 T) := by
@@ -266,7 +241,6 @@ theorem coneLocalizedEnergy_antitoneOn (m : ℝ) (hm : 0 < m) (h : SpatialSchwar
     hd.continuous.continuousOn hd.differentiableOn
     (fun t ht => deriv_coneLocalizedEnergy_nonpos m hm h T ε hT hε x₀ t (interior_subset ht))
 
-/-- The weight is also strictly positive at the center of its initial spatial ball. -/
 theorem coneWeight_initial_center_pos (T ε : ℝ) (hT : 0 ≤ T) (hε : 0 < ε)
     (x₀ : Momentum) : 0 < coneWeight T ε x₀ (0, x₀) := by
   rw [coneWeight, coneTimeCutoff_one T 0 ⟨le_rfl, hT⟩, one_mul]
@@ -275,8 +249,6 @@ theorem coneWeight_initial_center_pos (T ε : ℝ) (hT : 0 ≤ T) (hε : 0 < ε)
     sub_zero]
   exact sq_pos_of_pos (add_pos_of_nonneg_of_pos hT hε)
 
-/-- A compact real test gives strictly positive initial energy for this actual
-cone weight. Thus interval monotonicity is tested on a nonzero weight and field. -/
 theorem coneLocalizedEnergy_compact_positive (m : ℝ) (hm : 0 < m)
     (T ε : ℝ) (hT : 0 ≤ T) (hε : 0 < ε) :
     ∃ h : SpatialSchwartz, HasCompactSupport (h : Momentum → ℝ) ∧
@@ -293,9 +265,6 @@ theorem coneLocalizedEnergy_compact_positive (m : ℝ) (hm : 0 < m)
   change coneWeight T ε 0 (0, 0) * localEnergy m hm h (0, 0) ≠ 0
   exact ne_of_gt (mul_pos (coneWeight_initial_center_pos T ε hT hε 0) he)
 
-#check coneWeight_speed_bound
-#check coneLocalizedEnergy_antitoneOn
-
 example : 0 < coneWeight 1 1 (0 : Momentum) (1, 0) :=
   coneWeight_tip_pos 1 1 (by norm_num) (by norm_num) 0
 
@@ -310,9 +279,5 @@ assert_pure_kernel coneWeight_speed_bound
 assert_pure_kernel localizedEnergyRate_le
 assert_pure_kernel coneLocalizedEnergy_antitoneOn
 assert_pure_kernel coneLocalizedEnergy_compact_positive
-
-#print axioms coneWeight_speed_bound
-#print axioms coneLocalizedEnergy_antitoneOn
-#print axioms coneLocalizedEnergy_compact_positive
 
 end PhysProof.PauliJordan

@@ -4,8 +4,11 @@ Adapted from OpenAI math adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 Source: Machines/MachineAffineLookup.lean. See unary-source-manifest.json and NOTICE.md.
 PhysProof changes: generic extraction, namespaces, local natBits encoding.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.UnaryLoops
 import PhysProof.Foundations.Complexity.CookLevin.TransducerCopy
+
+/-! Cook–Levin Reduction: Unary Multiply — Formalizes `Label`, `Alphabet`, `programTrace`, `programInPolynomialTime`. -/
 
 namespace PhysProof.CookLevin.Machines
 namespace MachineUnaryMultiply
@@ -294,7 +297,6 @@ def programInPolynomialTime (slots : Fin 5 ↪ K) (base : K → List Bool) (a b 
 
 end MachineUnaryMultiply
 
-#check MachineUnaryMultiply.programInPolynomialTime
 assert_pure_kernel MachineUnaryMultiply.multiplyInTime
 assert_pure_kernel MachineUnaryMultiply.programInPolynomialTime
 end PhysProof.CookLevin.Machines

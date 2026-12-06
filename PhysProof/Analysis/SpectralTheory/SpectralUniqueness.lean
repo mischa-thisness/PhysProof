@@ -1,72 +1,3 @@
-/- @dashboard
-id: spectral_measure_uniqueness
-label: Spectral Measure Uniqueness
-phase: 1
-difficulty: very-hard
-blocks:
-blockedBy: borel_pvm
-desc: Stages 4-5 of the spectral general-case program, COMPLETE since s781. Opens with a kernel-checked statement finding — uniqueness FAILS at the landed scalar grade (RepresentsB): the Dirac Borel PVMs at +1 and -1 both represent the identity operator, and the negation pushforward doubles every asymmetric witness. Defines the repaired weak-operator grade RepresentsBW (scalar clauses + first-moment tie on the domain), proves it kills the mirror witness, proves EXISTENCE at the repaired grade (spectral_existsBW, s775, via the §16 first-moment chain), proves UNIQUENESS (spectral_uniqueBW, s781: resolvent agreement on the dense range of T-z, sampled-sum matrix elements, Poisson/Stieltjes inversion of the diagonal measures, per-band projection extensionality), and packages the exists-unique front theorem spectral_theoremB — the honest successor of the legacy spectral_theorem_axiom.
-relevance: The bank (META/spectral-general-case-program-2026-07-23.md) priced Stage 4 against full Option C, whose first-moment clause s772 deliberately withheld from RepresentsB as unproved. This file is the s742 pattern applied at stage scale — fix the statement before the code: the exists-unique front theorem is FALSE over RepresentsB and lives one grade up. Route (ii) for spectral_uniqueBW is pre-registered in the bank; the existence brick reduces by polarization to the diagonal first moment of the constructed lift.
-ref: META/spectral-general-case-program-2026-07-23.md, BoundedTransformLift.lean
-integrity: 100
-findings: 0
-contagion: 0
-links:
-  - Reed & Simon, Methods of Modern Mathematical Physics Vol. I, Thm VIII.6 | https://doi.org/10.1016/B978-0-12-585001-8.X5001-6 | source
-  - Schmüdgen, Unbounded Self-adjoint Operators on Hilbert Space, Thm 5.8 | https://doi.org/10.1007/978-94-007-4753-1 | source
-  - Rudin, Real and Complex Analysis, 3rd ed., Thm 2.14 (RMK) | https://doi.org/10.1007/978-3-642-61715-9 | source
----
-# Spectral measure uniqueness (Stage 4): the statement finding, and the repaired grade
-
-Uniqueness of the representing Borel PVM fails at scalar grade — kernel-checked
-counterexample — and is restored at the weak-operator grade `RepresentsBW`.
--/
-
-/- NARRATIVE
-Stage 4 of the spectral general-case program was banked as "uniqueness at
-Borel grade": the front theorem `spectral_theoremB : ∃! E, RepresentsB T hsa E`.
-The session-774 pricing recheck — the five-for-five discipline the arc's own
-journals mandate — found the statement is FALSE as banked. `RepresentsB`
-(landed s772) carries exactly two clauses, the domain characterization and the
-energy identity, and both only ever see the scalar measures through `λ²`.
-Squaring forgets signs: pushing any representing PVM forward along `t ↦ −t`
-preserves both clauses, so every witness asymmetric about the origin doubles.
-The concrete two-witness pair is the identity operator with the Dirac PVMs at
-+1 and −1.
-
-The repair is the clause s772 deliberately withheld because it was unproved:
-the first-moment tie `⟪Tx, y⟫ = ∫ λ dμ_{x,y}`, stated here with BOTH states in
-the domain (with `y` free in `H` the four polarization integrals can silently
-degenerate to Bochner-junk `0` off the domain, making the clause false at the
-intended witness — a second statement near-miss caught at design time).
-`RepresentsBW` = `RepresentsB` + that clause. This file proves the repaired
-grade actually discriminates — the mirror Dirac witness FAILS it — and then
-closes both Stage-4/5 targets over it: existence (s775, the
-polarization-reduced diagonal first moment of the constructed lift) and
-uniqueness (s781, the R-road: A1 vertical split → A2 dense range of `T − z`
-via the adjoint domain → A3 resolvent agreement over the R4c left inverse →
-B sampled-sum matrix elements → C Poisson/Stieltjes inversion of the
-diagonal measures → per-band projection extensionality → `BorelPVM.ext`).
-The C₀/Stone–Weierstrass leg of the banked route (ii) was replaced by the
-route-(i) Stieltjes-inversion engine at the measure level after the C0
-recon found no Mathlib shortcut; everything else is route (ii) as
-pre-registered. `spectral_theoremB` packages `∃!` — Stage 5's front
-theorem, the honest successor of the legacy `spectral_theorem_axiom`.
--/
-
-/- REFERENCES
-[1] Reed, M., Simon, B., "Methods of Modern Mathematical Physics I: Functional
-    Analysis", Academic Press (1972), Thm VIII.6 — uniqueness of the spectral
-    resolution for an unbounded self-adjoint operator.
-    doi:10.1016/B978-0-12-585001-8.X5001-6
-[2] Schmüdgen, K., "Unbounded Self-adjoint Operators on Hilbert Space",
-    Springer GTM 265 (2012), Thm 5.8 — the spectral theorem, Borel-grade
-    statement and uniqueness. doi:10.1007/978-94-007-4753-1
-[3] Rudin, W., "Real and Complex Analysis", 3rd ed., McGraw-Hill (1987),
-    Thm 2.14 — Riesz–Markov–Kakutani, the construction underlying the
-    existence witness. doi:10.1007/978-3-642-61715-9 (German ed.)
--/
-
 import PhysProof.Analysis.SpectralTheory.BoundedTransformLift
 import PhysProof.Analysis.SpectralTheory.BoundedBorelIntegration
 import PhysProof.Analysis.UnboundedOperator.DiagonalMassGap
@@ -78,6 +9,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
+/-! Spectral Measure Uniqueness — Stages 4-5 of the spectral general-case program, COMPLETE since. -/
+
 open MeasureTheory Set
 open scoped ENNReal
 
@@ -86,40 +19,19 @@ namespace PhysProof
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [CompleteSpace H]
 
-/-! ## The identity operator, as an unbounded operator
-
-The cheapest everywhere-defined self-adjoint operator — the concrete stage on
-which scalar-grade non-uniqueness is exhibited. -/
-
 namespace UnboundedOperator
 
-/-- The identity, wrapped as an `UnboundedOperator` with domain `⊤` via
-`ofContinuousLinearMap`. Its second moment is total: `‖idOp x‖ = ‖x‖`, so a
-representing measure at scalar grade only has to put the right mass at the
-right *distance* from the origin — which side is invisible. That degeneracy
-is what `representsB_not_unique` exhibits. -/
 noncomputable def idOp : UnboundedOperator H :=
   ofContinuousLinearMap 1
 
-/-- The identity operator is self-adjoint (the bounded-to-unbounded bridge at
-the identity CLM, which is self-adjoint in the star algebra sense). -/
 theorem idOp_isSelfAdjoint : (idOp (H := H)).IsSelfAdjoint :=
   ofContinuousLinearMap_isSelfAdjoint (_root_.IsSelfAdjoint.one (H →L[ℂ] H))
 
 end UnboundedOperator
 
-/-! ## The Dirac Borel PVM
-
-The atomic PVM concentrated at one point `a : ℝ` — projection `id` on sets
-containing `a`, `zero` elsewhere. The minimal nontrivial `BorelPVM` instance,
-and (paired with `idOp`) one half of the non-uniqueness witness. -/
-
 namespace BorelPVM
 
 open Classical in
-/-- **The Dirac Borel PVM at `a`**: `E(S) = 1` if `a ∈ S`, else `0`. The
-σ-additivity law holds because the partial sums are eventually constant — a
-disjoint family contains `a` in at most one member. -/
 noncomputable def dirac (a : ℝ) : BorelPVM H where
   proj S _ := if a ∈ S then OrthogonalProjection.id else OrthogonalProjection.zero
   proj_empty := by simp
@@ -170,9 +82,6 @@ noncomputable def dirac (a : ℝ) : BorelPVM H where
       rw [htarget]
       exact tendsto_atTop_of_eventually_const (fun n (_ : 0 ≤ n) => hzero n)
 
-/-- The scalar spectral measure of the Dirac PVM is the mass `‖x‖²` at the
-point `a`: the Born-rule distribution of a state against `dirac a` is a
-point-mass, whatever the state. -/
 theorem scalarPVMMeasureB_dirac (a : ℝ) (x : H) :
     scalarPVMMeasureB (dirac a) x
       = (ENNReal.ofReal (‖x‖ * ‖x‖)) • Measure.dirac a := by
@@ -183,19 +92,11 @@ theorem scalarPVMMeasureB_dirac (a : ℝ) (x : H) :
   · simp [dirac, ha, OrthogonalProjection.id, Set.indicator_of_mem]
   · simp [dirac, ha, OrthogonalProjection.zero, Set.indicator_of_notMem]
 
-/-- Every ℂ-valued symbol integrates against the Dirac scalar measure to
-`‖x‖² · f a`. -/
 theorem integral_scalarPVMMeasureB_dirac (a : ℝ) (x : H) (f : ℝ → ℂ) :
     ∫ t, f t ∂(scalarPVMMeasureB (dirac a) x) = (‖x‖ * ‖x‖ : ℝ) • f a := by
   rw [scalarPVMMeasureB_dirac, integral_smul_measure, integral_dirac,
     ENNReal.toReal_ofReal (mul_self_nonneg _)]
 
-/-- **The off-diagonal spectral integral of the Dirac PVM is
-`f(a) · ⟪x, y⟫`** — the four-diagonal polarization combination collapses to
-the polarization identity for the inner product itself. This is the engine
-behind both halves of the sign-discrimination story below: at `a = 1` it
-*verifies* the first-moment tie for the identity operator, at `a = −1` it
-*refutes* it. -/
 theorem offDiagIntegralB_dirac (a : ℝ) (f : ℝ → ℂ) (x y : H) :
     offDiagIntegralB (dirac a) f x y = f a * @inner ℂ H _ x y := by
   simp only [offDiagIntegralB, integral_scalarPVMMeasureB_dirac]
@@ -206,20 +107,10 @@ theorem offDiagIntegralB_dirac (a : ℝ) (f : ℝ → ℂ) (x y : H) :
 
 end BorelPVM
 
-/-! ## Stage 4, part 1 — non-uniqueness at scalar grade
-
-Three kernel-checked facts: the Dirac PVMs at `±1` both represent `idOp` at
-scalar grade; the negation pushforward preserves `RepresentsB` for EVERY
-operator and witness; and therefore the exists-unique front theorem the bank
-scheduled for Stage 5 is false over `RepresentsB`. -/
-
 namespace BoundedTransformLift
 
 open UnboundedOperator BorelPVM
 
-/-- **The Dirac PVM at any `a` with `a² = 1` represents the identity operator
-at scalar grade.** Both clauses of `RepresentsB` see the point-mass only
-through `λ²`, which cannot tell `+1` from `−1`. -/
 theorem representsB_dirac_idOp (a : ℝ) (ha : a ^ 2 = 1) :
     RepresentsB idOp idOp_isSelfAdjoint (dirac (H := H) a) := by
   constructor
@@ -236,12 +127,6 @@ theorem representsB_dirac_idOp (a : ℝ) (ha : a ^ 2 = 1) :
     show ‖x.1‖ * ‖x.1‖ * 1 = ‖(1 : H →L[ℂ] H) x.1‖ ^ 2
     simp [sq]
 
-/-- **The negation pushforward preserves scalar-grade representation** — for
-every operator, every self-adjointness witness, every representing PVM. This
-is the general mechanism behind non-uniqueness: both `RepresentsB` clauses
-factor through `λ²`, and `(−λ)² = λ²`. Any representing PVM not symmetric
-about the origin therefore has a distinct mirror twin representing the same
-operator. -/
 theorem representsB_negPushforward {T : UnboundedOperator H}
     {hsa : T.IsSelfAdjoint} {E : BorelPVM H}
     (h : RepresentsB T hsa E) :
@@ -263,14 +148,6 @@ theorem representsB_negPushforward {T : UnboundedOperator H}
     simp only [neg_sq] at hcov
     exact hcov.trans (h2 x)
 
-/-- **Non-uniqueness at scalar grade** (session 774 statement finding). The
-front theorem the bank scheduled for Stage 5, `∃! E, RepresentsB T hsa E`, is
-FALSE: the identity operator is represented at scalar grade by both the Dirac
-PVM at `+1` and the Dirac PVM at `−1`, which differ on the band `{1}`.
-
-Uniqueness of the spectral resolution is real mathematics (Reed & Simon
-Thm VIII.6) — but it is a theorem about a *stronger* predicate than the
-scalar grade. The repaired grade is `RepresentsBW` below. -/
 theorem representsB_not_unique [Nontrivial H] :
     ∃ (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) (E₁ E₂ : BorelPVM H),
       RepresentsB T hsa E₁ ∧ RepresentsB T hsa E₂ ∧ E₁ ≠ E₂ := by
@@ -286,35 +163,6 @@ theorem representsB_not_unique [Nontrivial H] :
   norm_num [OrthogonalProjection.id, OrthogonalProjection.zero] at happ
   exact hx₀ happ
 
-/-! ## Stage 4, part 2 — the repaired grade `RepresentsBW`
-
-The clause that restores uniqueness is the first-moment (weak-operator) tie —
-Option C's clause (2), which s772 deliberately withheld from `RepresentsB`
-because it was unproved at the constructed lift. Stating it costs nothing and
-makes the honest Stage-4/5 targets statable; proving it at the lift is the
-next brick. -/
-
-/-- **Weak-operator-grade representation** (the s148 "Option C" statement,
-both clauses): scalar-grade representation PLUS the first-moment tie
-`⟪Tx, y⟫ = ∫ λ dμ_{x,y}` for `x, y ∈ D(T)`, with the right-hand side the
-four-diagonal polarization combination `offDiagIntegralB`.
-
-**Why `y` ranges over the domain, not `H`.** `offDiagIntegralB` is a
-combination of four Bochner integrals against the diagonal measures at
-`x ± y` and `x ± iy`. For `y` outside `D(T)` those states leave the domain,
-their first moments need not converge, and the Bochner convention silently
-returns `0` — the clause would then be *false at the intended witness*. On
-`D(T) × D(T)` every polarization state stays in the domain (a subspace), and
-clause (1) of the scalar grade makes each first moment finite (`|λ| ≤ 1 + λ²`
-against a finite measure with finite second moment). Nothing is lost for
-uniqueness: for a bounded band `S`, clause (1) puts `E(S)v` in `D(T)` for
-EVERY `v : H`, so the route-(ii) resolvent argument lives entirely inside
-`D(T) × D(T)`.
-
-The `hsa` parameter is carried for signature uniformity with the
-representation-predicate family (`PVMRepresents` — deleted s905 — `PVMRepresentsC`,
-`RepresentsC`, `RepresentsB`) — explicit binder, per the s772 lesson on
-variable-inclusion. -/
 def RepresentsBW (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     (E : BorelPVM H) : Prop :=
   RepresentsB T hsa E ∧
@@ -322,9 +170,6 @@ def RepresentsBW (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     @inner ℂ H _ (T.toFun x) (↑y : H)
       = BorelPVM.offDiagIntegralB E (fun lam => (lam : ℂ)) (↑x : H) (↑y : H)
 
-/-- **The repaired grade is inhabited**: the Dirac PVM at `+1` represents the
-identity operator at weak-operator grade. The first-moment tie holds with
-value `1 · ⟪x, y⟫`. -/
 theorem representsBW_dirac_one_idOp :
     RepresentsBW idOp idOp_isSelfAdjoint (dirac (H := H) 1) := by
   refine ⟨representsB_dirac_idOp 1 (by norm_num), ?_⟩
@@ -333,11 +178,6 @@ theorem representsBW_dirac_one_idOp :
   show @inner ℂ H _ ((1 : H →L[ℂ] H) x.1) (↑y : H) = _
   simp
 
-/-- **The repaired grade discriminates**: the mirror Dirac witness at `−1`
-FAILS weak-operator-grade representation of the identity. The first-moment
-tie sees the sign that `λ²` erased — this is the kernel-checked verification
-that `RepresentsBW` actually repairs the non-uniqueness defect exhibited by
-`representsB_not_unique`, rather than merely adding a clause. -/
 theorem not_representsBW_dirac_neg_idOp [Nontrivial H] :
     ¬ RepresentsBW idOp idOp_isSelfAdjoint (dirac (H := H) (-1)) := by
   rintro ⟨-, htie⟩
@@ -355,20 +195,6 @@ theorem not_representsBW_dirac_neg_idOp [Nontrivial H] :
   have hinner : @inner ℂ H _ x₀ x₀ = 0 := by linear_combination h / 2
   exact hx₀ (inner_self_eq_zero.mp hinner)
 
-/-! ## Stage 4, part 3 — existence closed at the repaired grade (s775)
-
-Both targets are stated over `RepresentsBW` — the grade at which the
-exists-unique front theorem is the true classical statement (Reed & Simon
-Thm VIII.6, Schmüdgen Thm 5.8). Existence closed in s775 via the §16
-first-moment chain of `BoundedTransformLift.lean`; uniqueness closed in
-s781 via the R-road (parts 4–6 below). -/
-
-/-- **The constructed lift represents at weak-operator grade** (s775).
-
-The scalar clauses are `spectral_existsB`'s pair (s772); the first-moment
-clause is `inner_toFun_eq_offDiagIntegralB` (§16 of the lift file, s775) —
-proved with NO truncation ladder: the density law turns the unbounded
-symbol into `t·√(1 − t²)`, bounded, and the RMK identity applies directly. -/
 theorem representsBW_lift (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     [Nontrivial H] :
     RepresentsBW T hsa (spectralBorelPVMUnbounded T hsa) :=
@@ -376,32 +202,11 @@ theorem representsBW_lift (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     fun x => energy_identity T hsa x⟩,
    fun x y => inner_toFun_eq_offDiagIntegralB T hsa x y⟩
 
-/-- **Weak-operator-grade existence** — the Stage-4 existence half, CLOSED
-(s775): every unbounded self-adjoint operator has a Borel PVM representing
-it at the grade that reads signs. Companion to `spectral_existsB` (scalar
-grade, s772); the witness is the same constructed lift. -/
 theorem spectral_existsBW (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     [Nontrivial H] :
     ∃ E : BorelPVM H, RepresentsBW T hsa E :=
   ⟨spectralBorelPVMUnbounded T hsa, representsBW_lift T hsa⟩
 
-/-! ## Stage 4, part 4 — R4: the resolvent left-inverse (s780)
-
-Route (ii)'s operator-analytic step, over the R0–R3 bounded-Borel
-integration layer (`BoundedBorelIntegration.lean`). The chain: bounded
-bands sit inside the domain (R4a, via clause (1) + the diagonal
-band-restriction law), the first-moment clause localizes to bands (R4b,
-via the diagonal band first moment `offDiagIntegralB_id_proj_self`), the
-sampled identity operator converges strongly to `T` on the domain (the
-tie `S_n(id)x → Tx`, by a Pythagoras + second-moment-oscillation
-argument that consumes only the three `RepresentsBW` clauses), and the
-level-`n` multiplicativity `S_n((t−z)⁻¹)∘S_n(t−z) = S_n(1) = E([−n,n))`
-turns that tie into the left inverse `R_E(z)(T − z)x = x` (R4c). -/
-
-/-- **Modulus bound for the resolvent symbol**: for `t` real and
-`Im z ≠ 0`, `‖(t − z)⁻¹‖ ≤ 1/|Im z|` — a real point can approach the
-pole no closer than the pole's distance from the axis. This is the `C`
-that feeds `integralBoundedB` for the resolvent symbol. -/
 theorem resolventSymbol_norm_le {z : ℂ} (hz : z.im ≠ 0) (t : ℝ) :
     ‖((t : ℂ) - z)⁻¹‖ ≤ 1 / |z.im| := by
   have h := Complex.abs_im_le_norm ((t : ℂ) - z)
@@ -410,10 +215,6 @@ theorem resolventSymbol_norm_le {z : ℂ} (hz : z.im ≠ 0) (t : ℝ) :
   rw [norm_inv, ← one_div]
   exact one_div_le_one_div_of_le (abs_pos.mpr hz) h
 
-/-- **Uniform continuity of the resolvent symbol** on the reals: the
-difference of resolvent values is `|a − b|/(|a−z||b−z|) ≤ |a−b|/Im²z`,
-so `δ = ε·Im²z` works — the symbol is Lipschitz with constant
-`1/Im²z`. Feeds the `huc` slot of `integralBoundedB`. -/
 theorem resolventSymbol_uniformContinuous {z : ℂ} (hz : z.im ≠ 0) :
     UniformContinuous (fun t : ℝ => ((t : ℂ) - z)⁻¹) := by
   have hne : ∀ t : ℝ, (t : ℂ) - z ≠ 0 := by
@@ -449,13 +250,6 @@ theorem resolventSymbol_uniformContinuous {z : ℂ} (hz : z.im ≠ 0) :
     _ ≤ ε * (‖(a : ℂ) - z‖ * ‖(b : ℂ) - z‖) :=
         mul_le_mul_of_nonneg_left hDlow hε.le
 
-/-- **R4a — bounded bands land in the domain**: for a scalar-grade
-representing PVM, `E(S)w ∈ D(T)` for every state `w` and every bounded
-measurable band `S ⊆ [−N, N]`. Clause (1) reduces membership to
-integrability of `λ²` against `μ_{E(S)w}`, the band-restriction law
-turns that measure into `μ_w|_S`, and on `S` the symbol `λ²` is bounded
-by `N²` against a finite measure. Physically: cutting a state to a
-finite energy window always yields a finite-energy state. -/
 theorem proj_band_mem_domain (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E : BorelPVM H)
     (h : RepresentsB T hsa E) {S : Set ℝ} (hS : MeasurableSet S)
@@ -470,9 +264,6 @@ theorem proj_band_mem_domain (T : UnboundedOperator H)
   rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg t)]
   exact sq_le_sq' h1.1 h1.2
 
-/-- The identity symbol is integrable against the diagonal measure of
-every domain state: clause (1) gives the second moment, and
-`|λ| ≤ 1 + λ²` against a finite measure gives the first. -/
 theorem integrable_id_of_representsB (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E : BorelPVM H)
     (h : RepresentsB T hsa E) (x : T.domain) :
@@ -487,14 +278,6 @@ theorem integrable_id_of_representsB (T : UnboundedOperator H)
   rw [Real.norm_eq_abs]
   nlinarith [sq_nonneg (|t| - 1), sq_abs t, abs_nonneg t]
 
-/-- **R4b — the per-band weak tie, general-state orientation**: for
-`x ∈ D(T)`, any `w : H`, and a bounded band `S`,
-`⟪w, E(S)(Tx)⟫ = conj (offDiagIntegralB E id x (E(S)w))`. The band
-projection moves to the other side (self-adjointness), Hermitian
-symmetry conjugates, and clause (2) of `RepresentsBW` applies because
-R4a puts `E(S)w` in the domain. Conjugation convention: Mathlib's inner
-product is conjugate-linear in the FIRST slot, and clause (2) carries
-`Tx` in the first slot — moving it to the second costs one `conj`. -/
 theorem inner_proj_toFun_eq_conj_offDiagIntegralB
     (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) (E : BorelPVM H)
     (hbw : RepresentsBW T hsa E) (x : T.domain) (w : H) {S : Set ℝ}
@@ -513,12 +296,6 @@ theorem inner_proj_toFun_eq_conj_offDiagIntegralB
     _ = (starRingEnd ℂ) (BorelPVM.offDiagIntegralB E (fun lam => (lam : ℂ))
           (↑x : H) ((E.proj S hS).toClm w)) := by rw [h2]
 
-/-- **R4b — the per-band weak tie, diagonal orientation** (the form the
-strong-tie argument consumes): for `x ∈ D(T)` and a bounded band `S`,
-`⟪Tx, E(S)x⟫ = ∫_S λ dμ_x` — real-valued, and supported on the band.
-Clause (2) of `RepresentsBW` at the pair `(x, E(S)x)` (in the domain by
-R4a), evaluated by the diagonal band first moment
-`offDiagIntegralB_id_proj_self`. -/
 theorem inner_toFun_proj_self_eq_setIntegral
     (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) (E : BorelPVM H)
     (hbw : RepresentsBW T hsa E) (x : T.domain) {S : Set ℝ}
@@ -531,13 +308,6 @@ theorem inner_toFun_proj_self_eq_setIntegral
   rw [h2, BorelPVM.offDiagIntegralB_id_proj_self E (↑x : H) hS
     (integrable_id_of_representsB T hsa E hbw.1 x)]
 
-/-- Per-band second-moment expansion: for `x ∈ D(T)`, a bounded band `S`,
-and any sample point `a`,
-`‖E(S)(Tx) − a·E(S)x‖² = ‖E(S)(Tx)‖² + ∫_S ((t−a)² − t²) dμ_x`.
-The cross term is the diagonal R4b band tie; the quadratic term is the
-band mass. At `a = λ_k` on a dyadic cell the integrand is
-`≤ (2⁻ⁿ)² − t²` — the per-cell engine of the strong-tie oscillation
-argument. -/
 private theorem norm_proj_toFun_sub_smul_sq (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E : BorelPVM H)
     (hbw : RepresentsBW T hsa E) (x : T.domain) {S : Set ℝ}
@@ -553,7 +323,6 @@ private theorem norm_proj_toFun_sub_smul_sq (T : UnboundedOperator H)
   have hμ1 : MeasureTheory.Integrable (fun t : ℝ => t)
       (BorelPVM.scalarPVMMeasureB E (↑x : H)) :=
     integrable_id_of_representsB T hsa E hbw.1 x
-  -- +- the band tie, collapsed to the projected pair
   have hpq : @inner ℂ H _ ((E.proj S hS).toClm (T.toFun x))
       ((E.proj S hS).toClm (↑x : H))
       = ((∫ t in S, t ∂(BorelPVM.scalarPVMMeasureB E (↑x : H)) : ℝ) : ℂ) := by
@@ -589,13 +358,6 @@ private theorem norm_proj_toFun_sub_smul_sq (T : UnboundedOperator H)
   simp only [pow_two] at hexp
   linarith [hexp]
 
-/-- The window-vs-sampled second-moment identity at resolution `n`:
-`‖E([−n,n))(Tx) − S_n(id)x‖²
-  = ‖E([−n,n))(Tx)‖² + Σ_k ∫_{c_k} ((t−λ_k)² − t²) dμ_x` —
-Pythagoras over the orthogonal per-cell components
-`E(c_k)(Tx) − λ_k·E(c_k)x = E(c_k)(Tx − λ_k·x)` plus the per-cell band
-expansion. The middle term is the oscillation payload: `(t−λ_k)² ≤ 4⁻ⁿ`
-on the cell, while the `−t²` parts reassemble to the window energy. -/
 private theorem window_diff_sq_eq (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E : BorelPVM H)
     (hbw : RepresentsBW T hsa E) (x : T.domain) (n : ℕ) :
@@ -698,16 +460,6 @@ private theorem window_diff_sq_eq (T : UnboundedOperator H)
     norm_proj_toFun_sub_smul_sq T hsa E hbw x measurableSet_Ico
       (BorelPVM.dyadic_cell_subset_Icc n (Finset.mem_range.mp hk)) _)
 
-/-- **The strong sampled-identity tie on the domain**: for ANY Borel PVM
-representing `T` at weak-operator grade, the dyadic sampled-identity
-operators converge strongly to `T` on `D(T)` — `S_n(id)x → Tx`. The
-square `‖E([−n,n))(Tx) − S_n(id)x‖²` splits (`window_diff_sq_eq`) into
-the window energy of `Tx` (→ `‖Tx‖²` by window exhaustion), an
-oscillation term (`≤ 4⁻ⁿ·‖x‖² → 0`), and minus the window second moment
-(→ `∫λ²dμ_x = ‖Tx‖²` by the energy clause) — so it squeezes to zero,
-consuming ALL three `RepresentsBW` clauses and nothing else. This is the
-operator-analytic content of R4: an abstract weak-operator representation
-already determines `T`'s action strongly. -/
 theorem tendsto_stepApprox_id_of_representsBW (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E : BorelPVM H)
     (hbw : RepresentsBW T hsa E) (x : T.domain) :
@@ -720,13 +472,11 @@ theorem tendsto_stepApprox_id_of_representsBW (T : UnboundedOperator H)
       (BorelPVM.scalarPVMMeasureB E (↑x : H)) :=
     integrable_id_of_representsB T hsa E hbw.1 x
   have hWTx := E.tendsto_proj_Ico_to_id (T.toFun x)
-  -- +- X_n → ‖Tx‖²: window energies of Tx
   have hX : Filter.Tendsto (fun n : ℕ =>
       ‖(E.proj (Ico (-(n : ℝ)) n) measurableSet_Ico).toClm (T.toFun x)‖
       * ‖(E.proj (Ico (-(n : ℝ)) n) measurableSet_Ico).toClm (T.toFun x)‖)
       Filter.atTop (nhds (‖T.toFun x‖ * ‖T.toFun x‖)) :=
     hWTx.norm.mul hWTx.norm
-  -- +- Z_n → ‖Tx‖²: window second moments, energy clause
   have hwin_union : (⋃ n : ℕ, Ico (-(n : ℝ)) (n : ℝ)) = univ := by
     ext t
     simp only [Set.mem_iUnion, Set.mem_univ, iff_true, Set.mem_Ico]
@@ -743,7 +493,6 @@ theorem tendsto_stepApprox_id_of_representsBW (T : UnboundedOperator H)
     (by rw [hwin_union]; exact MeasureTheory.integrableOn_univ.mpr hμ2)
   rw [hwin_union, MeasureTheory.setIntegral_univ, hbw.1.2 x] at hZ0
   rw [show ‖T.toFun x‖ ^ 2 = ‖T.toFun x‖ * ‖T.toFun x‖ from pow_two _] at hZ0
-  -- +- Y_n ≤ 4⁻ⁿ·total mass: the oscillation bound
   have hY_le : ∀ n : ℕ,
       Finset.sum (Finset.range (2 * n * 2^n)) (fun k =>
         ∫ t in Ico (((-(n : ℤ) * (2 : ℤ)^n + (k : ℤ) : ℤ) : ℝ) / (2 : ℝ)^n)
@@ -821,7 +570,6 @@ theorem tendsto_stepApprox_id_of_representsBW (T : UnboundedOperator H)
     have hnn : (0 : ℝ) ≤ ((1 : ℝ) / 2^n)^2 := by positivity
     have := mul_le_mul_of_nonneg_right hmr hnn
     linarith [this]
-  -- +- the 4⁻ⁿ envelope vanishes
   have hpow_eq : ∀ n : ℕ, ((1 : ℝ) / 2^n)^2 = ((1 : ℝ) / 4)^n := by
     intro n
     rw [← one_div_pow, ← pow_mul, mul_comm n 2, pow_mul]
@@ -834,7 +582,6 @@ theorem tendsto_stepApprox_id_of_representsBW (T : UnboundedOperator H)
       ((BorelPVM.scalarPVMMeasureB E (↑x : H) univ).toReal)
     rw [zero_mul] at h4
     exact h4.congr (fun n => by rw [hpow_eq n])
-  -- +- squeeze the squared distance to zero
   have hθsq : Filter.Tendsto (fun n : ℕ =>
       ‖(E.proj (Ico (-(n : ℝ)) n) measurableSet_Ico).toClm (T.toFun x)
         - (BorelPVM.stepApprox E (fun t => (t : ℂ)) n) (↑x : H)‖
@@ -858,7 +605,6 @@ theorem tendsto_stepApprox_id_of_representsBW (T : UnboundedOperator H)
       rw [show ‖T.toFun x‖ * ‖T.toFun x‖
           + ((0 : ℝ) - ‖T.toFun x‖ * ‖T.toFun x‖) = 0 from by ring] at hcomb
       exact hcomb
-  -- +- pass from the square to the vector limit
   have hθ : Filter.Tendsto (fun n : ℕ =>
       (E.proj (Ico (-(n : ℝ)) n) measurableSet_Ico).toClm (T.toFun x)
         - (BorelPVM.stepApprox E (fun t => (t : ℂ)) n) (↑x : H))
@@ -871,24 +617,6 @@ theorem tendsto_stepApprox_id_of_representsBW (T : UnboundedOperator H)
   rw [sub_zero] at hfinal
   exact hfinal.congr (fun n => sub_sub_cancel _ _)
 
-/-- **R4c — the resolvent left-inverse over `RepresentsBW`** (route (ii)'s
-R4 step; together with R5 — resolvent-algebra agreement, C₀ density,
-bounded-continuous agreement, polarization, and projection
-extensionality — it closes `spectral_uniqueBW`).
-
-For `Im z ≠ 0` and any Borel PVM representing `T` at weak-operator
-grade, the bounded Borel integral of the resolvent symbol is a LEFT
-inverse of `T − z` on the domain:
-`R_E(z)(Tx − z·x) = x` for `x ∈ D(T)`, where
-`R_E(z) = ∫ (t − z)⁻¹ dE` is `integralBoundedB` at the resolvent symbol
-with contraction constant `1/|Im z|`.
-
-The proof is the strong tie plus level-`n` algebra:
-`S_n((t−z)⁻¹)∘S_n(t−z) = S_n(1) = E([−n,n))`, so
-`S_n((t−z)⁻¹)(Tx − z·x) = E([−n,n))x + S_n((t−z)⁻¹)(error_n)` with
-`‖error_n‖ ≤ ‖Tx − S_n(id)x‖ + |z|·‖x − E([−n,n))x‖ → 0` — window
-exhaustion and the strong tie kill the error, and the defining
-convergence of `integralBoundedB` identifies the limit. -/
 theorem resolvent_left_inverse_of_representsBW (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E : BorelPVM H)
     (hbw : RepresentsBW T hsa E) (z : ℂ) (hz : z.im ≠ 0)
@@ -903,7 +631,6 @@ theorem resolvent_left_inverse_of_representsBW (T : UnboundedOperator H)
     apply hz
     have him := congrArg Complex.im h
     simpa using him
-  -- +- the sampled difference operator, split into id and window parts
   have hg : ∀ n : ℕ, (BorelPVM.stepApprox E (fun t => ((t : ℂ) - z)) n) (↑x : H)
       = (BorelPVM.stepApprox E (fun t => (t : ℂ)) n) (↑x : H)
         - z • (E.proj (Ico (-(n : ℝ)) n) measurableSet_Ico).toClm (↑x : H) := by
@@ -915,7 +642,6 @@ theorem resolvent_left_inverse_of_representsBW (T : UnboundedOperator H)
     rw [h1, BorelPVM.stepApprox_sub', h2, BorelPVM.stepApprox_smul]
     simp only [ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply]
     rw [BorelPVM.stepApprox_one_apply]
-  -- +- level-n resolvent algebra: S_n(f)∘S_n(t−z) = window projection
   have hmul : ∀ n : ℕ, (BorelPVM.stepApprox E (fun t : ℝ => ((t : ℂ) - z)⁻¹) n)
       ((BorelPVM.stepApprox E (fun t => ((t : ℂ) - z)) n) (↑x : H))
       = (E.proj (Ico (-(n : ℝ)) n) measurableSet_Ico).toClm (↑x : H) := by
@@ -925,7 +651,6 @@ theorem resolvent_left_inverse_of_representsBW (T : UnboundedOperator H)
         = (fun _ : ℝ => (1 : ℂ)) from
       funext fun t => inv_mul_cancel₀ (hne t)]
     exact BorelPVM.stepApprox_one_apply E n (↑x : H)
-  -- +- rewrite each sampled resolvent value through the algebra
   have hterm : ∀ n : ℕ,
       (BorelPVM.stepApprox E (fun t : ℝ => ((t : ℂ) - z)⁻¹) n)
         (T.toFun x - z • (↑x : H))
@@ -937,7 +662,6 @@ theorem resolvent_left_inverse_of_representsBW (T : UnboundedOperator H)
         + (E.proj (Ico (-(n : ℝ)) n) measurableSet_Ico).toClm (↑x : H) := by
     intro n
     rw [← hg n, ← hmul n, ← map_add, sub_add_cancel]
-  -- +- the error term vanishes: strong tie + window exhaustion
   have hstrong := tendsto_stepApprox_id_of_representsBW T hsa E hbw x
   have hWx := E.tendsto_proj_Ico_to_id (↑x : H)
   have hres : Filter.Tendsto (fun n : ℕ =>
@@ -984,7 +708,6 @@ theorem resolvent_left_inverse_of_representsBW (T : UnboundedOperator H)
     · have hcomb := ((h1.norm.add (h2.norm.const_mul ‖z‖)).const_mul
         (1 / |z.im|))
       simpa using hcomb
-  -- +- assemble the two limits and identify with the integral
   have hkey : Filter.Tendsto (fun n : ℕ =>
       (BorelPVM.stepApprox E (fun t : ℝ => ((t : ℂ) - z)⁻¹) n)
         (T.toFun x - z • (↑x : H)))
@@ -997,21 +720,7 @@ theorem resolvent_left_inverse_of_representsBW (T : UnboundedOperator H)
       (T.toFun x - z • (↑x : H)))
     hkey
 
-/-! ## Stage 4, part 5 — R5: the agreement argument (s781)
-
-Route (ii)'s closing chain. Step A: the A1 vertical-component split
-`‖(T−z)x‖² = ‖(T−Re z)x‖² + Im²z·‖x‖²` (cross term killed by symmetry),
-its lower-bound corollary A1′, the dense-range theorem A2 for `T − z`
-off the real axis (orthogonal-complement + adjoint-domain + A1′ at `z̄`),
-and the resolvent-agreement theorem A3: two weak-operator-grade
-representing PVMs have the same resolvent at every non-real `z`,
-because both resolvents are left inverses of `T − z` (R4c) on a dense
-range (A2). -/
-
 omit [CompleteSpace H] in
-/-- The ℂ-valued self-inner-product is the coerced squared norm. Complex
-twin of `inner_self_eq_norm_mul_norm`, stated with the `Complex.ofReal`
-coercion the polarization plumbing in this file uses. -/
 private theorem inner_self_complex (v : H) :
     @inner ℂ H _ v v = ((‖v‖ ^ 2 : ℝ) : ℂ) := by
   apply Complex.ext
@@ -1020,15 +729,6 @@ private theorem inner_self_complex (v : H) :
   · rw [Complex.ofReal_im]
     exact inner_self_im (𝕜 := ℂ) v
 
-/-- **A1 — the vertical-component split**: for self-adjoint `T` and any
-`z : ℂ`, `‖(T − z)x‖² = ‖(T − Re z)x‖² + (Im z)²·‖x‖²` on the domain.
-Expanding `‖u − (Im z·i)·x‖²`, the cross term is
-`2·Re[(Im z·i)·⟪u, x⟫]` with `u = (T − Re z)x`; symmetry of `T` makes
-`⟪Tx, x⟫` — hence `⟪u, x⟫` — real, and multiplying a real by `i` has no
-real part. Physically: the defect of a self-adjoint operator against a
-non-real spectral parameter splits orthogonally into a horizontal
-(real-shift) and a vertical (imaginary) component — the vertical one
-can never be cancelled. -/
 theorem norm_sub_smul_sq (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     (z : ℂ) (x : T.domain) :
     ‖T.toFun x - z • (↑x : H)‖ ^ 2
@@ -1041,7 +741,6 @@ theorem norm_sub_smul_sq (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
         + ((z.im : ℂ) * Complex.I) • (↑x : H) from by
       rw [← add_smul, Complex.re_add_im]]
     abel
-  -- +- the diagonal form ⟪(T − Re z)x, x⟫ is real, by symmetry
   have hreal : ∃ r : ℝ,
       @inner ℂ H _ (T.toFun x - (z.re : ℂ) • (↑x : H)) (↑x : H)
         = (r : ℂ) := by
@@ -1070,10 +769,6 @@ theorem norm_sub_smul_sq (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
       Complex.norm_real, Real.norm_eq_abs, sq_abs]
   rw [hnormw]
 
-/-- **A1′ — the resolvent-defect lower bound**: `|Im z|·‖x‖ ≤ ‖(T − z)x‖`
-on the domain of a self-adjoint operator — the vertical component of the
-A1 split alone. Both the injectivity of `T − z` and (through the adjoint
-at `z̄`) the dense-range leg A2 consume exactly this estimate. -/
 theorem abs_im_mul_norm_le_norm_sub_smul (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (z : ℂ) (x : T.domain) :
     |z.im| * ‖(↑x : H)‖ ≤ ‖T.toFun x - z • (↑x : H)‖ := by
@@ -1085,18 +780,6 @@ theorem abs_im_mul_norm_le_norm_sub_smul (T : UnboundedOperator H)
   nlinarith [mul_nonneg (abs_nonneg z.im) (norm_nonneg (↑x : H)),
     norm_nonneg (T.toFun x - z • (↑x : H))]
 
-/-- **A2 — dense range of `T − z` off the real axis**: for self-adjoint
-`T` and `Im z ≠ 0`, `{Tx − z·x : x ∈ D(T)}` is dense in `H`.
-
-Orthogonal-complement argument: a vector `w` annihilating the range
-satisfies `⟪w, Tx⟫ = ⟪z̄·w, x⟫` for all `x ∈ D(T)` — which is literally
-the defining property of membership in `D(T*)` with Riesz witness
-`z̄·w`; self-adjointness (domain equality + value agreement, with the
-witness pinned by density) turns `w` into a domain element with
-`Tw = z̄·w`, and the A1′ lower bound at `z̄` (imaginary part `−Im z ≠ 0`)
-collapses `w = 0`. Physically: a self-adjoint Hamiltonian admits no
-approximate eigenstate at a non-real energy, so driving the system at a
-complex frequency reaches every target state to arbitrary precision. -/
 theorem dense_range_sub_smul (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (z : ℂ) (hz : z.im ≠ 0) :
     Dense (Set.range (fun x : T.domain => T.toFun x - z • (↑x : H))) := by
@@ -1120,7 +803,6 @@ theorem dense_range_sub_smul (T : UnboundedOperator H)
     rw [Submodule.eq_bot_iff]
     intro w hw
     rw [Submodule.mem_orthogonal] at hw
-    -- +- annihilating the range = the adjoint-domain shape at witness z̄·w
     have hw' : ∀ x : T.domain, @inner ℂ H _ w (T.toFun x)
         = @inner ℂ H _ ((starRingEnd ℂ) z • w) (↑x : H) := by
       intro x
@@ -1136,7 +818,6 @@ theorem dense_range_sub_smul (T : UnboundedOperator H)
     have hw_dom : w ∈ (T.domain : Set H) := by
       rw [hsa.1]
       exact hmem
-    -- +- the Riesz witness is pinned by density, so Tw = z̄·w
     have hval := hsa.2 ⟨w, hw_dom⟩ hmem
     have hchoose : (⟨w, hmem⟩ : T.adjointDomain).property.choose
         = (starRingEnd ℂ) z • w := by
@@ -1146,7 +827,6 @@ theorem dense_range_sub_smul (T : UnboundedOperator H)
         hw' ⟨v, hv⟩]
     have hTw : T.toFun ⟨w, hw_dom⟩ = (starRingEnd ℂ) z • w :=
       hval.symm.trans hchoose
-    -- +- A1′ at z̄ collapses w
     have hzero : T.toFun ⟨w, hw_dom⟩
         - (starRingEnd ℂ) z • ((⟨w, hw_dom⟩ : T.domain) : H) = 0 := by
       rw [show ((⟨w, hw_dom⟩ : T.domain) : H) = w from rfl, hTw, sub_self]
@@ -1160,14 +840,6 @@ theorem dense_range_sub_smul (T : UnboundedOperator H)
     exact norm_eq_zero.mp hnorm
   rw [horth, Submodule.bot_orthogonal_eq_top]
 
-/-- **A3 — resolvent agreement**: two Borel PVMs representing `T` at
-weak-operator grade have the SAME resolvent operator at every non-real
-`z` — `∫ (t−z)⁻¹ dE₁ = ∫ (t−z)⁻¹ dE₂` as continuous linear maps. Both
-are left inverses of `T − z` on the domain (R4c), so they agree on
-`range (T − z)`; that range is dense (A2), and continuous maps agreeing
-on a dense set agree everywhere. This is the operator-level half of the
-agreement argument; B2 pushes it down to the diagonal spectral
-measures. -/
 theorem resolvent_agree (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     (E₁ E₂ : BorelPVM H)
     (h₁ : RepresentsBW T hsa E₁) (h₂ : RepresentsBW T hsa E₂)
@@ -1191,15 +863,6 @@ theorem resolvent_agree (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
       resolvent_left_inverse_of_representsBW T hsa E₂ h₂ z hz hC hf huc x]
   exact ContinuousLinearMap.ext (fun w => congrFun hfun w)
 
-/-- **B2 — the diagonal resolvent integrals agree**: for two Borel PVMs
-representing `T` at weak-operator grade, every state `x`, and every
-non-real `z`, `∫ (t−z)⁻¹ dμ¹_x = ∫ (t−z)⁻¹ dμ²_x` — the operator-level
-agreement (A3), read through the matrix-element bridge. The chain: the
-sampled sums `pvmSumB` at `(x, x)` converge BOTH to the matrix element
-`⟪x, R_E(z)x⟫` (R3b) and to the genuine integral `∫ (t−z)⁻¹ dμ_x`
-(R5-support B1), so the two are equal; A3 makes the matrix elements
-agree across the two PVMs. This is the step where uniqueness leaves
-operator theory and becomes a statement about measures on ℝ. -/
 theorem integral_resolvent_eq_of_representsBW (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E₁ E₂ : BorelPVM H)
     (h₁ : RepresentsBW T hsa E₁) (h₂ : RepresentsBW T hsa E₂)
@@ -1209,7 +872,6 @@ theorem integral_resolvent_eq_of_representsBW (T : UnboundedOperator H)
   have hC : (0 : ℝ) ≤ 1 / |z.im| := by positivity
   have hf := resolventSymbol_norm_le hz
   have huc := resolventSymbol_uniformContinuous hz
-  -- +- matrix element = genuine integral, per PVM (R3b + B1 + limit uniqueness)
   have hkey : ∀ E : BorelPVM H,
       @inner ℂ H _ x (BorelPVM.integralBoundedB E
           (fun t : ℝ => ((t : ℂ) - z)⁻¹) (1 / |z.im|) hC hf huc x)
@@ -1220,24 +882,6 @@ theorem integral_resolvent_eq_of_representsBW (T : UnboundedOperator H)
   rw [← hkey E₁, ← hkey E₂,
     resolvent_agree T hsa E₁ E₂ h₁ h₂ z hz hC hf huc]
 
-/-! ## Stage 4, part 6 — R5, step C: measure uniqueness from resolvent
-integrals (s781)
-
-The drawer decides (bank §12 C0 recon): Mathlib has no
-Stieltjes-from-resolvent tool — `Measure.ext_of_charFun` needs Fourier
-data and `ext_of_forall_lintegral_eq_of_IsFiniteMeasure` needs ALL
-bounded continuous functions (a Stone–Weierstrass leg away). Route β is
-therefore built here in full: the imaginary part of the resolvent
-transform is the Poisson kernel; integrating over `[a, b]` and swapping
-(Fubini for the explicit bounded kernel) yields
-`∫ arctan((b−t)/y) − arctan((a−t)/y) dμ`; as `y ↓ 0` dominated
-convergence produces `π·μ(Ioo a b) + (π/2)·μ{a} + (π/2)·μ{b}`; a
-symmetric shrink at both endpoints then recovers every `μ(Icc a b)` —
-the moving endpoint atoms vanish because disjoint singletons of a
-finite measure are summable — and `Measure.ext_of_Icc` closes. -/
-
-/-- **The Poisson kernel is the imaginary part of the resolvent symbol**:
-`Im (t − (s + iy))⁻¹ = y/((t−s)² + y²)`. -/
 private theorem im_resolventSymbol (y s t : ℝ) :
     (((t : ℂ) - ((s : ℂ) + (y : ℂ) * Complex.I))⁻¹).im
       = y / ((t - s) ^ 2 + y ^ 2) := by
@@ -1247,10 +891,6 @@ private theorem im_resolventSymbol (y s t : ℝ) :
   rw [Complex.normSq_apply, hre, him]
   ring_nf
 
-/-- **The Poisson transform is computable from the resolvent transform**:
-against any finite measure, `∫ y/((t−s)²+y²) dμ = Im ∫ (t−(s+iy))⁻¹ dμ`.
-`integral_im` moves `Im` through the Bochner integral (the resolvent
-symbol is bounded continuous, hence integrable). -/
 private theorem integral_poisson_eq_im_integral (μ : Measure ℝ)
     [IsFiniteMeasure μ] (y s : ℝ) (hy : y ≠ 0) :
     ∫ t, y / ((t - s) ^ 2 + y ^ 2) ∂μ
@@ -1270,10 +910,6 @@ private theorem integral_poisson_eq_im_integral (μ : Measure ℝ)
           (im_resolventSymbol y s t).symm)
     _ = (∫ t, ((t : ℂ) - ((s : ℂ) + (y : ℂ) * Complex.I))⁻¹ ∂μ).im := h2
 
-/-- **The window integral of the Poisson kernel is an arctan difference**:
-`∫_a^b y/((t−s)²+y²) ds = arctan((b−t)/y) − arctan((a−t)/y)` for `y > 0`.
-Fundamental theorem of calculus at the antiderivative
-`s ↦ arctan((s−t)/y)`. -/
 private theorem integral_poissonKernel_eq_arctan (y t a b : ℝ) (hy : 0 < y) :
     ∫ s in a..b, y / ((t - s) ^ 2 + y ^ 2)
       = Real.arctan ((b - t) / y) - Real.arctan ((a - t) / y) := by
@@ -1300,11 +936,6 @@ private theorem integral_poissonKernel_eq_arctan (y t a b : ℝ) (hy : 0 < y) :
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
     (hcont.intervalIntegrable a b)]
 
-/-- **Fubini for the Poisson kernel**: the `μ`-integral of the arctan
-difference is the window integral of the Poisson transform. The kernel
-is jointly continuous and bounded by `1/y`, and both measures (Lebesgue
-on the window, `μ` on ℝ) are finite, so `intervalIntegral_integral_swap`
-applies. -/
 private theorem integral_arctan_diff_eq (μ : Measure ℝ) [IsFiniteMeasure μ]
     (y a b : ℝ) (hy : 0 < y) (hab : a ≤ b) :
     ∫ t, (Real.arctan ((b - t) / y) - Real.arctan ((a - t) / y)) ∂μ
@@ -1334,10 +965,6 @@ private theorem integral_arctan_diff_eq (μ : Measure ℝ) [IsFiniteMeasure μ]
     = ∫ s in a..b, y / ((t - s) ^ 2 + y ^ 2)
   rw [integral_poissonKernel_eq_arctan y t a b hy]
 
-/-- **The Stieltjes inversion limit**: as `y = 1/(n+1) ↓ 0`, the arctan
-integrals converge to `π·μ(Ioo a b) + (π/2)·μ{a} + (π/2)·μ{b}` —
-dominated convergence under the constant bound `π`, with the pointwise
-limit `π` strictly inside, `π/2` at the endpoints, `0` outside. -/
 private theorem tendsto_integral_arctan_diff (μ : Measure ℝ)
     [IsFiniteMeasure μ] (a b : ℝ) (hab : a < b) :
     Filter.Tendsto (fun n : ℕ =>
@@ -1380,7 +1007,6 @@ private theorem tendsto_integral_arctan_diff (μ : Measure ℝ)
       integral_indicator_const _ (measurableSet_singleton a),
       integral_indicator_const _ (measurableSet_singleton b)]
     simp [MeasureTheory.measureReal_def]
-  -- +- limits of the arctan arguments
   have harg : ∀ c : ℝ, 0 < c → Filter.Tendsto
       (fun n : ℕ => c / (1 / ((n : ℝ) + 1))) Filter.atTop Filter.atTop := by
     intro c hc
@@ -1414,7 +1040,6 @@ private theorem tendsto_integral_arctan_diff (μ : Measure ℝ)
       Filter.atTop (nhds 0) := by
     simp only [zero_div, Real.arctan_zero]
     exact tendsto_const_nhds
-  -- +- the pointwise limit, five cases
   have hlim : ∀ t : ℝ, Filter.Tendsto (fun n : ℕ =>
       Real.arctan ((b - t) / (1 / ((n : ℝ) + 1)))
         - Real.arctan ((a - t) / (1 / ((n : ℝ) + 1))))
@@ -1495,7 +1120,6 @@ private theorem tendsto_integral_arctan_diff (μ : Measure ℝ)
         have h3 := (hbot (b - t) (by linarith)).sub (hbot (a - t) (by linarith))
         rw [sub_self] at h3
         exact h3
-  -- +- dominated convergence under the constant bound π
   have hbdd : ∀ (n : ℕ) (t : ℝ),
       ‖Real.arctan ((b - t) / (1 / ((n : ℝ) + 1)))
         - Real.arctan ((a - t) / (1 / ((n : ℝ) + 1)))‖ ≤ Real.pi := by
@@ -1518,21 +1142,11 @@ private theorem tendsto_integral_arctan_diff (μ : Measure ℝ)
   rw [hint_f] at hdct
   exact hdct
 
-/-- **C — measure uniqueness from resolvent-integral agreement** (the R5
-Poisson/Stieltjes-inversion engine): two finite Borel measures on ℝ with
-equal resolvent transforms at every non-real `z` are EQUAL. Chain:
-imaginary parts give Poisson-transform agreement; the arctan/Fubini
-identity gives agreement of `π·μ(Ioo a b) + ½π·(endpoint atoms)` for all
-`a < b`; a symmetric shrink `(a − 1/(n+1), b + 1/(n+1)) ↓ [a, b]` kills
-the moving endpoint atoms (disjoint singletons of a finite measure are
-summable, so their masses tend to zero) and recovers every closed
-interval; `Measure.ext_of_Icc` closes. -/
 theorem measure_ext_of_integral_resolvent_eq (μ ν : Measure ℝ)
     [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (h : ∀ z : ℂ, z.im ≠ 0 →
       ∫ t, ((t : ℂ) - z)⁻¹ ∂μ = ∫ t, ((t : ℂ) - z)⁻¹ ∂ν) :
     μ = ν := by
-  -- +- 1. the Poisson transforms agree
   have hpoisson : ∀ y : ℝ, 0 < y → ∀ s : ℝ,
       ∫ t, y / ((t - s) ^ 2 + y ^ 2) ∂μ
         = ∫ t, y / ((t - s) ^ 2 + y ^ 2) ∂ν := by
@@ -1541,7 +1155,6 @@ theorem measure_ext_of_integral_resolvent_eq (μ ν : Measure ℝ)
       simpa using hy.ne'
     rw [integral_poisson_eq_im_integral μ y s hy.ne',
       integral_poisson_eq_im_integral ν y s hy.ne', h _ hzim]
-  -- +- 2. the arctan-difference integrals agree
   have hG : ∀ (a b : ℝ), a ≤ b → ∀ y : ℝ, 0 < y →
       ∫ t, (Real.arctan ((b - t) / y) - Real.arctan ((a - t) / y)) ∂μ
         = ∫ t, (Real.arctan ((b - t) / y)
@@ -1552,7 +1165,6 @@ theorem measure_ext_of_integral_resolvent_eq (μ ν : Measure ℝ)
     apply intervalIntegral.integral_congr
     intro s _
     exact hpoisson y hy s
-  -- +- 3. the G-functional agrees at every a < b
   have hGlim : ∀ (a b : ℝ), a < b →
       Real.pi * (μ (Set.Ioo a b)).toReal + Real.pi / 2 * (μ {a}).toReal
         + Real.pi / 2 * (μ {b}).toReal
@@ -1563,7 +1175,6 @@ theorem measure_ext_of_integral_resolvent_eq (μ ν : Measure ℝ)
       ((tendsto_integral_arctan_diff μ a b hab).congr fun n => ?_)
       (tendsto_integral_arctan_diff ν a b hab)
     exact hG a b hab.le _ (by positivity)
-  -- +- 4. equality on every closed interval, by symmetric shrink
   have hIcc : ∀ ⦃a b : ℝ⦄, a ≤ b → μ (Set.Icc a b) = ν (Set.Icc a b) := by
     intro a b hab
     have he_pos : ∀ n : ℕ, (0 : ℝ) < 1 / ((n : ℝ) + 1) :=
@@ -1598,7 +1209,6 @@ theorem measure_ext_of_integral_resolvent_eq (μ ν : Measure ℝ)
           linarith
       · intro ht n
         exact ⟨by linarith [he_pos n, ht.1], by linarith [he_pos n, ht.2]⟩
-    -- continuity from above, in toReal form
     have hcont : ∀ (ρ : Measure ℝ), IsFiniteMeasure ρ →
         Filter.Tendsto (fun n => (ρ (s n)).toReal) Filter.atTop
           (nhds ((ρ (Set.Icc a b)).toReal)) := by
@@ -1609,7 +1219,6 @@ theorem measure_ext_of_integral_resolvent_eq (μ ν : Measure ℝ)
         ⟨0, measure_ne_top ρ _⟩
       rw [hinter] at h0
       exact (ENNReal.tendsto_toReal (measure_ne_top ρ _)).comp h0
-    -- the moving endpoint atoms vanish
     have hatom : ∀ (ρ : Measure ℝ), IsFiniteMeasure ρ →
         ∀ g : ℕ → ℝ, Function.Injective g →
         Filter.Tendsto (fun n => (ρ {g n}).toReal) Filter.atTop (nhds 0) := by
@@ -1673,39 +1282,8 @@ theorem measure_ext_of_integral_resolvent_eq (μ ν : Measure ℝ)
       mul_left_cancel₀ Real.pi_ne_zero hlimeq
     exact (ENNReal.toReal_eq_toReal_iff' (measure_ne_top μ _)
       (measure_ne_top ν _)).mp htoReal
-  -- +- 5. closed intervals determine the measure
   exact MeasureTheory.Measure.ext_of_Icc μ ν hIcc
 
-/-! ### The diagonal-measure step, named (s832)
-
-Through s831 the composition of C with B2 lived only as an anonymous `have`
-inside `spectral_uniqueBW`'s proof, so the fact it establishes — *two PVMs
-representing the same operator induce the same diagonal spectral measure* —
-was proved and unreachable. That fact is exactly what the legacy
-measurable-grade chain in `SpectralTheorem.lean` **axiomatized**, as the
-private `scalarMeasure_agree_Ico_of_represents` — deleted in s839 with the rest
-of that warrant-empty chain (`prop-2026-08-13-001`), the deletion this naming
-made safe — whose docstring said
-the warrant is missing because "the Stieltjes inversion formula and
-Herglotz–Nevanlinna representation are not in Mathlib v4.30" and would cost
-"~500–800 lines of complex-analytic infrastructure". Sessions 775–781 built
-that infrastructure in-house, one file over; nobody connected the two
-because the connecting statement had no name.
-
-The two theorems below are that name. They add no mathematics — the proof of
-the first is the `have` verbatim — and they are what makes the axiom's
-content *citable* rather than merely present. -/
-
-/-- **The diagonal spectral measures agree** (B2 ∘ C, named s832): two Borel
-PVMs representing the same self-adjoint operator at weak-operator grade
-induce the *same* scalar spectral measure at every state.
-
-This is the measure-level heart of `spectral_uniqueBW`, extracted so it can
-be cited. It is strictly stronger than the legacy private axiom
-`SpectralTheorem.scalarMeasure_agree_Ico_of_represents` (deleted s839), which
-asserted the same agreement only on half-open intervals and only at the
-measurable grade (whose predicate `PVMRepresents` carried two REFUTED axioms in
-its type; deleted s905). -/
 theorem scalarPVMMeasureB_agree_of_representsBW (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E₁ E₂ : BorelPVM H)
     (h₁ : RepresentsBW T hsa E₁) (h₂ : RepresentsBW T hsa E₂) (x : H) :
@@ -1713,18 +1291,6 @@ theorem scalarPVMMeasureB_agree_of_representsBW (T : UnboundedOperator H)
   measure_ext_of_integral_resolvent_eq _ _
     (fun z hz => integral_resolvent_eq_of_representsBW T hsa E₁ E₂ h₁ h₂ z hz x)
 
-/-- **The legacy axiom's conclusion, proved at the successor grade** (s832).
-
-`SpectralTheorem.scalarMeasure_agree_Ico_of_represents` was a private *axiom*
-(deleted s839) asserting exactly this equality — scalar spectral measures of two
-representing PVMs agree on `Ico a b` — over the measurable-grade predicate.
-Here it is a *theorem* over `RepresentsBW`, with the standard kernel closure
-and nothing else, and without the `a < b` side condition the axiom carries.
-
-Stated separately from `scalarPVMMeasureB_agree_of_representsBW` because the
-interval form is the one the legacy chain consumes, so the correspondence
-between the axiom and its built replacement is visible at a glance rather
-than reconstructed by a reader. -/
 theorem scalarPVMMeasureB_Ico_agree_of_representsBW (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E₁ E₂ : BorelPVM H)
     (h₁ : RepresentsBW T hsa E₁) (h₂ : RepresentsBW T hsa E₂)
@@ -1733,46 +1299,13 @@ theorem scalarPVMMeasureB_Ico_agree_of_representsBW (T : UnboundedOperator H)
       = BorelPVM.scalarPVMMeasureB E₂ x (Set.Ico a b) := by
   rw [scalarPVMMeasureB_agree_of_representsBW T hsa E₁ E₂ h₁ h₂ x]
 
-/-- **Weak-operator-grade uniqueness — the Stage-4 R-road, CLOSED (s781).**
-
-Two Borel PVMs representing the same self-adjoint operator at
-weak-operator grade are EQUAL. The agreement chain, R0–R5 end to end:
-lower bound `‖(T−z)x‖ ≥ |Im z|·‖x‖` (A1, symmetry kills the cross term)
-→ dense range of `T − z` off the real axis (A2, adjoint-domain
-membership + A1′ at `z̄`) → resolvent agreement `R_{E₁}(z) = R_{E₂}(z)`
-(A3: both are R4c left inverses on the dense range) → equal diagonal
-resolvent transforms (B2: matrix elements are limits of sampled sums,
-R3b + B1) → equal diagonal spectral measures (C: Poisson-kernel
-Stieltjes inversion, symmetric shrink, `Measure.ext_of_Icc`) → equal
-band projections (diagonal collapse +
-`OrthogonalProjection.ext_of_diag_inner`) → equal PVMs (`BorelPVM.ext`).
-
-Physically: the energy content a self-adjoint Hamiltonian assigns to
-every state at every complex driving frequency pins down the full
-band-resolved spectral decomposition — there is exactly one way to
-distribute a self-adjoint operator over energy bands.
-
-The scalar-grade analogue of this statement is FALSE
-(`representsB_not_unique`) — the strengthened hypothesis is not
-decorative: the first-moment clause is exactly what the strong tie
-`tendsto_stepApprox_id_of_representsBW` consumes. Route (ii) of the
-program bank, with the C₀/Stone–Weierstrass leg replaced by the
-pre-registered route-(i) fallback engine at the measure level (Stieltjes
-inversion) — the C0 recon found no Mathlib shortcut and the Poisson
-route is self-contained. -/
 theorem spectral_uniqueBW (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     (E₁ E₂ : BorelPVM H)
     (h₁ : RepresentsBW T hsa E₁) (h₂ : RepresentsBW T hsa E₂) :
     E₁ = E₂ := by
-  -- +- the diagonal spectral measures agree at every state (B2 + C).
-  -- s832: this step is now the named `scalarPVMMeasureB_agree_of_representsBW`
-  -- above rather than an anonymous `have`, so the fact is citable outside
-  -- this proof — it is the content the legacy measurable-grade chain
-  -- axiomatizes.
   have hμ : ∀ x : H, BorelPVM.scalarPVMMeasureB E₁ x
       = BorelPVM.scalarPVMMeasureB E₂ x :=
     fun x => scalarPVMMeasureB_agree_of_representsBW T hsa E₁ E₂ h₁ h₂ x
-  -- +- band projections agree: diagonal matrix elements are measure masses
   refine BorelPVM.ext (fun S hS => ?_)
   refine OrthogonalProjection.ext_of_diag_inner _ _ (fun x => ?_)
   rw [E₁.inner_proj_collapse x x hS, E₂.inner_proj_collapse x x hS,
@@ -1789,23 +1322,6 @@ theorem spectral_uniqueBW (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     exact h2
   exact_mod_cast h3
 
-/-! ## Stage 5 — the exists-unique front theorem -/
-
-/-- **The spectral theorem at Borel grade** (Stage 5's front theorem,
-s781): every unbounded self-adjoint operator on a nontrivial complex
-Hilbert space is represented by EXACTLY ONE Borel PVM at the
-sign-reading weak-operator grade. Existence is the constructed lift
-(`representsBW_lift`, s775 — RMK + bounded transform + the §16
-first-moment chain); uniqueness is the R-road agreement argument
-(`spectral_uniqueBW`, s781).
-
-Per the program bank §0/§5 this is the honest successor of the legacy
-private `spectral_theorem_axiom`: the exists-unique statement that axiom
-asserted — at the grade where it is actually true (`RepresentsB`
-uniqueness is FALSE, `representsB_not_unique`) — now carried by a
-kernel-checked term with no spectral axioms, over measurable bands only
-(the all-sets `proj` field is what made the axiom's existence half
-unprovable in ZFC). Its deprecation remains a level-2 proposal. -/
 theorem spectral_theoremB (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     [Nontrivial H] :
     ∃! E : BorelPVM H, RepresentsBW T hsa E :=
@@ -1815,14 +1331,11 @@ theorem spectral_theoremB (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
 
 end BoundedTransformLift
 
-/-! ## Inline probes (CLAUDE.md core principle 6) -/
-
 section Probes
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [CompleteSpace H]
 
--- The Dirac PVM projects to the identity exactly on bands containing its atom.
 example (x : H) :
     ((BorelPVM.dirac (H := H) 1).proj {1}
       (measurableSet_singleton 1)).toClm x = x := by
@@ -1833,8 +1346,6 @@ example (x : H) :
       (measurableSet_singleton 1)).toClm x = 0 := by
   norm_num [BorelPVM.dirac, OrthogonalProjection.zero]
 
--- The scalar measure of the Dirac PVM has total mass ‖x‖² and second moment
--- ‖x‖² at a = ±1 — exactly what RepresentsB checks, sign-blind.
 example (x : H) :
     ∫ lam, lam ^ 2
       ∂(BorelPVM.scalarPVMMeasureB (BorelPVM.dirac (H := H) (-1)) x)
@@ -1843,7 +1354,6 @@ example (x : H) :
     ENNReal.toReal_ofReal (mul_self_nonneg _)]
   norm_num
 
--- The first moment at −1 carries the sign the second moment erased.
 example (x : H) :
     ∫ lam : ℝ, lam
       ∂(BorelPVM.scalarPVMMeasureB (BorelPVM.dirac (H := H) (-1)) x)
@@ -1852,21 +1362,16 @@ example (x : H) :
     ENNReal.toReal_ofReal (mul_self_nonneg _)]
   norm_num
 
--- The two-witness pair, projected back out of the existential: scalar grade
--- accepts the mirror witness…
 example [Nontrivial H] :
     BoundedTransformLift.RepresentsB UnboundedOperator.idOp
       UnboundedOperator.idOp_isSelfAdjoint (BorelPVM.dirac (H := H) (-1)) :=
   BoundedTransformLift.representsB_dirac_idOp (-1) (by norm_num)
 
--- …and weak-operator grade refuses it.
 example [Nontrivial H] :
     ¬ BoundedTransformLift.RepresentsBW UnboundedOperator.idOp
       UnboundedOperator.idOp_isSelfAdjoint (BorelPVM.dirac (H := H) (-1)) :=
   BoundedTransformLift.not_representsBW_dirac_neg_idOp
 
--- R4: the resolvent symbol at z = i is bounded by 1 and uniformly
--- continuous — the two integralBoundedB hypotheses are dischargeable.
 example (t : ℝ) : ‖((t : ℂ) - Complex.I)⁻¹‖ ≤ 1 / |Complex.I.im| :=
   BoundedTransformLift.resolventSymbol_norm_le (by simp) t
 
@@ -1874,8 +1379,6 @@ example : UniformContinuous (fun t : ℝ => ((t : ℂ) - Complex.I)⁻¹) :=
   BoundedTransformLift.resolventSymbol_uniformContinuous (z := Complex.I)
     (by simp)
 
--- R4: the left inverse, fully instantiated at z = i for any
--- weak-operator-grade representation.
 example (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) (E : BorelPVM H)
     (hbw : BoundedTransformLift.RepresentsBW T hsa E) (x : T.domain) :
     BorelPVM.integralBoundedB E (fun t : ℝ => ((t : ℂ) - Complex.I)⁻¹)
@@ -1886,20 +1389,15 @@ example (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) (E : BorelPVM H)
   BoundedTransformLift.resolvent_left_inverse_of_representsBW T hsa E hbw
     Complex.I (by simp) _ _ _ x
 
--- R5/A1′: the resolvent-defect lower bound, instantiated at z = i.
 example (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) (x : T.domain) :
     |Complex.I.im| * ‖(↑x : H)‖ ≤ ‖T.toFun x - Complex.I • (↑x : H)‖ :=
   BoundedTransformLift.abs_im_mul_norm_le_norm_sub_smul T hsa Complex.I x
 
--- R5/C: the measure-uniqueness engine's hypothesis is reflexively
--- dischargeable — the statement is not vacuously strong.
 example (μ : MeasureTheory.Measure ℝ) [MeasureTheory.IsFiniteMeasure μ] :
     μ = μ :=
   BoundedTransformLift.measure_ext_of_integral_resolvent_eq μ μ
     (fun _ _ => rfl)
 
--- R5: uniqueness pins the two known representations of the identity to
--- each other — the Dirac PVM at +1 IS the constructed lift.
 example [Nontrivial H] :
     BorelPVM.dirac (H := H) 1
       = BoundedTransformLift.spectralBorelPVMUnbounded
@@ -1908,13 +1406,10 @@ example [Nontrivial H] :
     BoundedTransformLift.representsBW_dirac_one_idOp
     (BoundedTransformLift.representsBW_lift _ _)
 
--- Stage 5: the front theorem projects back to weak-operator existence.
 example (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) [Nontrivial H] :
     ∃ E : BorelPVM H, BoundedTransformLift.RepresentsBW T hsa E :=
   (BoundedTransformLift.spectral_theoremB T hsa).exists
 
--- s832: the named diagonal-measure step is reachable from outside the
--- uniqueness proof — the property the extraction exists to give it.
 example (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint) (E₁ E₂ : BorelPVM H)
     (h₁ : BoundedTransformLift.RepresentsBW T hsa E₁)
     (h₂ : BoundedTransformLift.RepresentsBW T hsa E₂) (x : H) :
@@ -1927,20 +1422,12 @@ end Probes
 
 end PhysProof
 
--- ============================================================
--- Sorry regression guards (auto-generated from .sorry-db)
 namespace PhysProof
 assert_no_sorry BoundedTransformLift.spectral_existsBW
 assert_no_sorry BoundedTransformLift.spectral_uniqueBW
 
--- s832: the extracted diagonal-measure step. Pinned pure-kernel because the
--- whole point of naming it is that it is the axiom-free replacement for a
--- private axiom in `SpectralTheorem.lean`; if it ever acquires an axiom the
--- claim in `SpectralGeneralCaseAudit.lean` §14g stops being true and the
--- build says so.
 assert_no_sorry BoundedTransformLift.scalarPVMMeasureB_agree_of_representsBW
 assert_no_sorry BoundedTransformLift.scalarPVMMeasureB_Ico_agree_of_representsBW
 assert_pure_kernel BoundedTransformLift.scalarPVMMeasureB_agree_of_representsBW
 assert_pure_kernel BoundedTransformLift.scalarPVMMeasureB_Ico_agree_of_representsBW
 end PhysProof
--- ============================================================

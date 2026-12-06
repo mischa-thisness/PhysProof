@@ -19,35 +19,7 @@ import TauCeti.Analysis.Fourier.Monomial
 import TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus
 import TauCeti.Topology.Instances.AddCircle.UnitAddTorus
 
-/-!
-# Kronecker Equidistribution and Line Containment in Lifted Orbit Closures
-
-This module develops discrete Kronecker--Weyl equidistribution and forward-orbit density on the
-unit additive torus `UnitAddTorus d` under non-resonant translations, primitive module elements and
-basis $\mathbb{Z}$-lattices, Kronecker's line-containment dichotomy for lifted modulo-$\mathbb{Z}$
-orbit closures $S(\theta) = \mathbb{Z}\theta + \mathbb{Z}^\iota \subseteq \mathbb{R}^\iota$, and
-primitive directional constancy of continuous lattice-periodic functions under irrational shifts.
-
-## Main declarations
-
-- `UnitAddTorus.torusMk`, `UnitAddTorus.torusMkAddMonoidHom`, `UnitAddTorus.IsNonResonantModZ`
-- `UnitAddTorus.tendsto_cesaro_add_nsmul_mFourier_of_isNonResonantModZ`,
-  `UnitAddTorus.tendsto_cesaro_mFourier_of_isNonResonantModZ`,
-  `UnitAddTorus.tendsto_cesaro_add_nsmul_continuousMap_complex_of_isNonResonantModZ`,
-  `UnitAddTorus.tendsto_cesaro_continuousMap_complex_of_isNonResonantModZ`,
-  `UnitAddTorus.denseRange_add_nsmul_torusMk_of_isNonResonantModZ`,
-  `UnitAddTorus.denseRange_nsmul_torusMk_of_isNonResonantModZ`
-- `Module.isUnimodular_int_iff`, `Module.IsUnimodular.ne_zero`, `Module.IsUnimodular.neg`,
-  `ZLattice.basisLattice`, `ZLattice.IsLatticePeriodic`
-- `Dynamics.modZOrbitSet`, `Dynamics.modZRelationSubmodule`
-- `Dynamics.isClosed_modZOrbitSet_of_forall_rat`,
-  `Dynamics.closure_modZOrbitSet_eq_self_of_forall_rat`,
-  `Dynamics.not_exists_line_subset_closure_modZOrbitSet_of_forall_rat`,
-  `Dynamics.exists_primitive_line_subset_closure_modZOrbitSet`,
-  `Dynamics.kronecker_line_closure_modZOrbitSet_tfae`
-- `Dynamics.exists_primitive_line_const_of_zPeriodic`,
-  `Dynamics.exists_primitive_basisLattice_line_const_of_isLatticePeriodic`
--/
+/-! Kronecker Equidistribution and Line Containment in Lifted Orbit Closures — This module develops discrete Kronecker--Weyl equidistribution and forward-orbit density on the. -/
 
 @[expose] public section
 
@@ -57,72 +29,53 @@ section TorusMk
 
 variable {d : Type*}
 
-/-- Coordinatewise quotient projection `d → ℝ → UnitAddTorus d`. -/
 def torusMk (x : d → ℝ) : UnitAddTorus d := fun i ↦ (x i : UnitAddCircle)
 
-/-- Definitional formula for `UnitAddTorus.torusMk`. -/
 lemma torusMk_def (x : d → ℝ) : torusMk x = fun i ↦ (x i : UnitAddCircle) := rfl
 
-/-- Coordinate evaluation of `UnitAddTorus.torusMk` at `i : d`. -/
 @[simp, grind =] lemma torusMk_apply (x : d → ℝ) (i : d) : torusMk x i = (x i : UnitAddCircle) :=
   rfl
 
-/-- `UnitAddTorus.torusMk` sends `0` to `0`. -/
 @[simp] lemma torusMk_zero : torusMk (0 : d → ℝ) = 0 := by ext i; simp
 
-/-- `UnitAddTorus.torusMk` preserves addition. -/
 lemma torusMk_add (x y : d → ℝ) : torusMk (x + y) = torusMk x + torusMk y := by ext i; simp
 
-/-- `UnitAddTorus.torusMk` preserves negation. -/
 lemma torusMk_neg (x : d → ℝ) : torusMk (-x) = -torusMk x := by ext i; simp
 
-/-- `UnitAddTorus.torusMk` preserves subtraction. -/
 lemma torusMk_sub (x y : d → ℝ) : torusMk (x - y) = torusMk x - torusMk y := by ext i; simp
 
-/-- `UnitAddTorus.torusMk` commutes with `ℕ`-scalar multiplication. -/
 lemma torusMk_nsmul (m : ℕ) (x : d → ℝ) : torusMk (m • x) = m • torusMk x := by ext i; simp
 
-/-- `UnitAddTorus.torusMk` commutes with `ℤ`-scalar multiplication. -/
 lemma torusMk_zsmul (m : ℤ) (x : d → ℝ) : torusMk (m • x) = m • torusMk x := by ext i; simp
 
-/-- `UnitAddTorus.torusMk` vanishes on integer coordinate vectors. -/
 @[simp] lemma torusMk_intCast (z : d → ℤ) : torusMk (fun i ↦ (z i : ℝ)) = 0 := by ext i; simp
 
-/-- `UnitAddTorus.torusMk` is invariant under adding an integer coordinate vector. -/
 @[simp] lemma torusMk_add_intCast (x : d → ℝ) (z : d → ℤ) :
     torusMk (x + fun i ↦ (z i : ℝ)) = torusMk x := by rw [torusMk_add, torusMk_intCast, add_zero]
 
-/-- `UnitAddTorus.torusMk` bundled as an additive homomorphism `(d → ℝ) →+ UnitAddTorus d`. -/
 def torusMkAddMonoidHom (d : Type*) : (d → ℝ) →+ UnitAddTorus d where
   toFun := torusMk
   map_zero' := torusMk_zero
   map_add' := torusMk_add
 
-/-- Underlying function of `UnitAddTorus.torusMkAddMonoidHom d`. -/
 lemma coe_torusMkAddMonoidHom (d : Type*) : ⇑(torusMkAddMonoidHom d) = torusMk := rfl
 
-/-- Evaluation of `UnitAddTorus.torusMkAddMonoidHom d` agrees with `UnitAddTorus.torusMk`. -/
 @[simp, grind =] lemma torusMkAddMonoidHom_apply (x : d → ℝ) :
     torusMkAddMonoidHom d x = torusMk x := rfl
 
-/-- `UnitAddTorus.torusMk` is an open quotient map from `d → ℝ` onto `UnitAddTorus d`. -/
 theorem isOpenQuotientMap_torusMk : IsOpenQuotientMap (torusMk (d := d)) :=
   TauCeti.UnitAddTorus.isOpenQuotientMap_coe
 
-/-- `UnitAddTorus.torusMk` is continuous. -/
 @[fun_prop] theorem continuous_torusMk : Continuous (torusMk (d := d)) :=
   isOpenQuotientMap_torusMk.continuous
 
-/-- `UnitAddTorus.torusMk` is surjective. -/
 theorem surjective_torusMk : Function.Surjective (torusMk (d := d)) :=
   TauCeti.UnitAddTorus.surjective_coe
 
-/-- Two vectors in `d → ℝ` have equal torus image iff they differ by an integer vector. -/
 theorem torusMk_eq_iff {x y : d → ℝ} :
     torusMk x = torusMk y ↔ ∃ m : d → ℤ, y = x + fun i ↦ (m i : ℝ) :=
   TauCeti.UnitAddTorus.coe_eq_coe_iff
 
-/-- `torusMk x = 0` if and only if `x` is an integer coordinate vector. -/
 theorem torusMk_eq_zero_iff {x : d → ℝ} : torusMk x = 0 ↔ ∃ z : d → ℤ, x = fun i ↦ (z i : ℝ) := by
   rw [← torusMk_zero, eq_comm, torusMk_eq_iff]; simp
 
@@ -135,19 +88,16 @@ open scoped Topology
 
 variable {d : Type*} [Fintype d]
 
-/-- Evaluation of `mFourier k` on `torusMk x` as $\exp(2\pi i \sum_{j \in d} k_j x_j)$. -/
 theorem mFourier_torusMk (k : d → ℤ) (x : d → ℝ) :
     mFourier k (torusMk x) = Complex.exp (2 * Real.pi * Complex.I * ∑ j : d, (k j : ℂ) * x j) :=
   TauCeti.UnitAddTorus.mFourier_coe_apply k x
 
-/-- Along `ℕ`-multiples of a torus element, `mFourier k` raises its value to the `m`-th power. -/
 theorem mFourier_nsmul (k : d → ℤ) (m : ℕ) (x : UnitAddTorus d) :
     mFourier k (m • x) = mFourier k x ^ m := by
   induction m with
   | zero => simp [mFourier]
   | succ m ih => rw [succ_nsmul, mFourier_apply_add, ih, pow_succ]
 
-/-- `mFourier k (torusMk α) = 1` if and only if $\sum_{j \in d} k_j \alpha_j \in \mathbb{Z}$. -/
 theorem mFourier_torusMk_eq_one_iff {k : d → ℤ} {α : d → ℝ} :
     mFourier k (torusMk α) = 1 ↔ ∃ m : ℤ, ∑ j : d, (k j : ℝ) * α j = (m : ℝ) := by
   rw [mFourier_torusMk, Complex.exp_eq_one_iff]
@@ -159,51 +109,39 @@ theorem mFourier_torusMk_eq_one_iff {k : d → ℤ} {α : d → ℝ} :
       (mul_left_cancel₀ h2pi (by rw [hm, mul_comm]; push_cast; rfl))⟩,
     fun ⟨m, hm⟩ ↦ ⟨m, by rw [hm, mul_comm]; push_cast; rfl⟩⟩
 
-/-- A frequency vector `α : d → ℝ` over finite `d` is *non-resonant modulo `ℤ^d`* if
-$\sum_{j \in d} \gamma_j \alpha_j \notin \mathbb{Z}$ for all nonzero $\gamma \in \mathbb{Z}^d$. -/
 def IsNonResonantModZ (α : d → ℝ) : Prop :=
   ∀ γ : d → ℤ, γ ≠ 0 → ∀ m : ℤ, ∑ j : d, (γ j : ℝ) * α j ≠ (m : ℝ)
 
-/-- Definitional equality for `UnitAddTorus.IsNonResonantModZ`. -/
 lemma isNonResonantModZ_def (α : d → ℝ) :
     IsNonResonantModZ α = (∀ γ : d → ℤ, γ ≠ 0 → ∀ m : ℤ, ∑ j : d, (γ j : ℝ) * α j ≠ (m : ℝ)) := rfl
 
-/-- Characterization of `UnitAddTorus.IsNonResonantModZ α` by non-integrality of all nontrivial
-integer linear combinations of coordinates of `α`. -/
 @[simp, grind =] lemma isNonResonantModZ_iff {α : d → ℝ} :
     IsNonResonantModZ α ↔ ∀ γ : d → ℤ, γ ≠ 0 → ∀ m : ℤ, ∑ j : d, (γ j : ℝ) * α j ≠ (m : ℝ) :=
   Iff.rfl
 
-/-- `IsNonResonantModZ α` holds iff `mFourier k (torusMk α) ≠ 1` for every `k ≠ 0`. -/
 theorem isNonResonantModZ_iff_mFourier_torusMk_ne_one {α : d → ℝ} :
     IsNonResonantModZ α ↔ ∀ k : d → ℤ, k ≠ 0 → mFourier k (torusMk α) ≠ 1 := by
   simp [isNonResonantModZ_iff, ne_eq, mFourier_torusMk_eq_one_iff]
 
-/-- In dimension $1$ (`Fin 1`), `fun _ ↦ √2` is non-resonant modulo $\mathbb{Z}$. -/
 theorem isNonResonantModZ_const_sqrt_two_fin_one : IsNonResonantModZ (fun _ : Fin 1 ↦ √2) := by
   intro γ hγ m hm; simp only [Fin.sum_univ_one] at hm
   have hγ0 : γ 0 ≠ 0 := fun h0 ↦ hγ (by ext i; rw [Fin.eq_zero i, h0]; rfl)
   exact irrational_sqrt_two.ne_rational m (γ 0)
     (eq_div_of_mul_eq (Int.cast_ne_zero.mpr hγ0) (by linarith))
 
-/-- Positive non-vacuity witness for `UnitAddTorus.IsNonResonantModZ` on `Fin 1 → ℝ`. -/
 theorem exists_isNonResonantModZ_fin_one : ∃ α : Fin 1 → ℝ, IsNonResonantModZ α :=
   ⟨fun _ ↦ √2, isNonResonantModZ_const_sqrt_two_fin_one⟩
 
-/-- On any nonempty finite index type `d`, `0` is resonant modulo $\mathbb{Z}^d$. -/
 theorem not_isNonResonantModZ_zero [Nonempty d] : ¬ IsNonResonantModZ (0 : d → ℝ) := by
   rcases ‹Nonempty d› with ⟨j₀⟩
   exact fun h0 ↦ h0 (fun _ ↦ 1) (fun heq ↦ one_ne_zero (congr_fun heq j₀)) 0 (by simp)
 
-/-- Non-tautology witness for `UnitAddTorus.IsNonResonantModZ` on any nonempty finite `d`. -/
 theorem exists_not_isNonResonantModZ [Nonempty d] : ∃ α : d → ℝ, ¬ IsNonResonantModZ α :=
   ⟨0, not_isNonResonantModZ_zero⟩
 
-/-- On an empty index type `d`, every `α : d → ℝ` is vacuously non-resonant modulo `ℤ^d`. -/
 theorem isNonResonantModZ_of_isEmpty [IsEmpty d] (α : d → ℝ) : IsNonResonantModZ α :=
   fun γ hγ ↦ False.elim (hγ (Subsingleton.elim γ 0))
 
-/-- Discrete Cesàro equidistribution of `mFourier k` along `m ↦ m • torusMk α`. -/
 theorem tendsto_cesaro_mFourier_of_isNonResonantModZ {α : d → ℝ} (hα : IsNonResonantModZ α)
     (k : d → ℤ) :
     Tendsto (fun N : ℕ ↦ (N : ℂ)⁻¹ * ∑ m ∈ Finset.range N, mFourier k (m • torusMk α))
@@ -233,7 +171,6 @@ theorem tendsto_cesaro_mFourier_of_isNonResonantModZ {α : d → ℝ} (hα : IsN
     rw [norm_mul, norm_inv, Complex.norm_natCast]
     exact mul_le_mul_of_nonneg_left (hbound N) (by positivity)
 
-/-- Discrete Cesàro equidistribution of `mFourier k` along `m ↦ x₀ + m • torusMk α`. -/
 theorem tendsto_cesaro_add_nsmul_mFourier_of_isNonResonantModZ {α : d → ℝ}
     (hα : IsNonResonantModZ α) (x₀ : UnitAddTorus d) (k : d → ℤ) :
     Tendsto (fun N : ℕ ↦ (N : ℂ)⁻¹ * ∑ m ∈ Finset.range N, mFourier k (x₀ + m • torusMk α))
@@ -269,8 +206,6 @@ private lemma tendsto_cesaro_span_mFourier_of_isNonResonantModZ {α : d → ℝ}
     rw [h_int]; refine (ihf.const_mul c).congr fun N ↦ ?_
     simp only [ContinuousMap.smul_apply, smul_eq_mul, ← Finset.mul_sum, mul_left_comm]
 
-/-- **Discrete Kronecker--Weyl equidistribution** at base point `0`: Cesàro averages of
-`F : C(UnitAddTorus d, ℂ)` along `m ↦ m • torusMk α` converge to `∫ y, F y`. -/
 theorem tendsto_cesaro_continuousMap_complex_of_isNonResonantModZ {α : d → ℝ}
     (hα : IsNonResonantModZ α) (F : C(UnitAddTorus d, ℂ)) :
     Tendsto (fun N : ℕ ↦ (N : ℂ)⁻¹ * ∑ m ∈ Finset.range N, F (m • torusMk α))
@@ -315,8 +250,6 @@ theorem tendsto_cesaro_continuousMap_complex_of_isNonResonantModZ {α : d → �
           ‖∫ y, (F - P) y‖ := norm_sub_le_of_le (norm_add_le _ _) le_rfl
     _ < ε := by linarith
 
-/-- **Discrete Kronecker--Weyl equidistribution** from base point `x₀`: Cesàro averages of
-`F : C(UnitAddTorus d, ℂ)` along `m ↦ x₀ + m • torusMk α` converge to `∫ y, F y`. -/
 theorem tendsto_cesaro_add_nsmul_continuousMap_complex_of_isNonResonantModZ {α : d → ℝ}
     (hα : IsNonResonantModZ α) (x₀ : UnitAddTorus d) (F : C(UnitAddTorus d, ℂ)) :
     Tendsto (fun N : ℕ ↦ (N : ℂ)⁻¹ * ∑ m ∈ Finset.range N, F (x₀ + m • torusMk α))
@@ -326,8 +259,6 @@ theorem tendsto_cesaro_add_nsmul_continuousMap_complex_of_isNonResonantModZ {α 
   rwa [show (∫ y : UnitAddTorus d, Fx₀ y) = ∫ y, F y from
     integral_add_left_eq_self (fun y : UnitAddTorus d ↦ F y) x₀] at hlim
 
-/-- **Kronecker's forward-orbit density theorem** from base point `x₀`: if $\alpha \in \mathbb{R}^d$
-satisfies `IsNonResonantModZ`, then `{x₀ + m • torusMk α | m : ℕ}` is dense in `UnitAddTorus d`. -/
 theorem denseRange_add_nsmul_torusMk_of_isNonResonantModZ {α : d → ℝ}
     (hα : IsNonResonantModZ α) (x₀ : UnitAddTorus d) :
     DenseRange (fun m : ℕ ↦ x₀ + m • torusMk α) := by
@@ -350,8 +281,6 @@ theorem denseRange_add_nsmul_torusMk_of_isNonResonantModZ {α : d → ℝ}
       (tendsto_const_nhds.congr fun N ↦ (h_avg_zero N).symm)
   exact hint_pos.ne' (Complex.ofReal_eq_zero.mp (integral_ofReal.symm.trans hint_zero_c))
 
-/-- **Kronecker's forward-orbit density theorem** at base point `0`: if $\alpha \in \mathbb{R}^d$
-satisfies `IsNonResonantModZ`, then `{m • torusMk α | m : ℕ}` is dense in `UnitAddTorus d`. -/
 theorem denseRange_nsmul_torusMk_of_isNonResonantModZ {α : d → ℝ} (hα : IsNonResonantModZ α) :
     DenseRange (fun m : ℕ ↦ m • torusMk α) := by
   simpa only [zero_add] using denseRange_add_nsmul_torusMk_of_isNonResonantModZ hα 0
@@ -362,64 +291,52 @@ end UnitAddTorus
 
 namespace Module
 
-/-- An element `w` of an additive abelian group `M` is `ℤ`-unimodular (primitive) iff `φ w = 1`
-for some additive homomorphism `φ : M →+ ℤ`. -/
 theorem isUnimodular_int_iff {M : Type*} [AddCommGroup M] {w : M} :
     Module.IsUnimodular ℤ w ↔ ∃ φ : M →+ ℤ, φ w = 1 := by
   rw [Module.isUnimodular_iff]
   exact ⟨fun ⟨f, hf⟩ ↦ ⟨f.toAddMonoidHom, hf⟩, fun ⟨φ, hφ⟩ ↦ ⟨φ.toIntLinearMap, hφ⟩⟩
 
-/-- Every `R`-unimodular element over a nontrivial semiring `R` is nonzero. -/
 theorem IsUnimodular.ne_zero {R M : Type*} [Semiring R] [Nontrivial R] [AddCommMonoid M]
     [Module R M] {v : M} (hv : Module.IsUnimodular R v) : v ≠ 0 := by
   rcases Module.isUnimodular_iff.mp hv with ⟨f, hf⟩
   rintro rfl; exact zero_ne_one (f.map_zero.symm.trans hf)
 
-/-- Zero is never `R`-unimodular over a nontrivial semiring `R`. -/
 theorem not_isUnimodular_zero (R M : Type*) [Semiring R] [Nontrivial R] [AddCommMonoid M]
     [Module R M] : ¬ Module.IsUnimodular R (0 : M) :=
   fun hv ↦ hv.ne_zero rfl
 
-/-- Negation preserves `R`-unimodularity in a module over a ring `R`. -/
 theorem IsUnimodular.neg {R M : Type*} [Ring R] [AddCommGroup M] [Module R M] {v : M}
     (hv : Module.IsUnimodular R v) : Module.IsUnimodular R (-v) := by
   rcases Module.isUnimodular_iff.mp hv with ⟨f, hf⟩
   exact Module.isUnimodular_of_apply_eq_one (f := -f) (by simp [hf])
 
-/-- `-v` is `R`-unimodular if and only if `v` is `R`-unimodular. -/
 @[simp] theorem isUnimodular_neg_iff {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     {v : M} : Module.IsUnimodular R (-v) ↔ Module.IsUnimodular R v :=
   ⟨fun h ↦ neg_neg v ▸ h.neg, IsUnimodular.neg⟩
 
-/-- Additive group isomorphisms preserve `ℤ`-unimodularity (primitivity). -/
 theorem IsUnimodular.map_addEquiv_int {M M' : Type*} [AddCommGroup M] [AddCommGroup M'] {w : M}
     (hw : Module.IsUnimodular ℤ w) (e : M ≃+ M') : Module.IsUnimodular ℤ (e w) := by
   rcases isUnimodular_int_iff.mp hw with ⟨φ, hφ⟩
   exact isUnimodular_int_iff.mpr ⟨φ.comp e.symm.toAddMonoidHom, by simp [hφ]⟩
 
-/-- Additive group isomorphisms preserve and reflect `ℤ`-unimodularity (primitivity). -/
 @[simp] theorem _root_.AddEquiv.isUnimodular_int_apply_iff {M M' : Type*} [AddCommGroup M]
     [AddCommGroup M'] (e : M ≃+ M') {w : M} :
     Module.IsUnimodular ℤ (e w) ↔ Module.IsUnimodular ℤ w :=
   ⟨fun h ↦ by simpa using h.map_addEquiv_int e.symm, fun h ↦ h.map_addEquiv_int e⟩
 
-/-- Every standard basis vector `Pi.single i₀ 1` in `ι → R` is `R`-unimodular. -/
 theorem isUnimodular_pi_single_one {R ι : Type*} [Semiring R] [DecidableEq ι] (i₀ : ι) :
     Module.IsUnimodular R (Pi.single i₀ (1 : R) : ι → R) :=
   Module.isUnimodular_of_apply_eq_one (f := LinearMap.proj i₀) (by simp)
 
-/-- Positive non-vacuity witness for `Module.IsUnimodular` on `ι → R` for nonempty `ι`. -/
 theorem exists_isUnimodular_pi {R ι : Type*} [Semiring R] [Nonempty ι] :
     ∃ w : ι → R, Module.IsUnimodular R w := by
   classical rcases ‹Nonempty ι› with ⟨i₀⟩; exact ⟨Pi.single i₀ 1, isUnimodular_pi_single_one i₀⟩
 
-/-- No even multiple `2 • w` in an additive abelian group `M` is `ℤ`-unimodular (primitive). -/
 theorem not_isUnimodular_int_two_nsmul {M : Type*} [AddCommGroup M] (w : M) :
     ¬ Module.IsUnimodular ℤ (2 • w) := by
   intro hw; rcases isUnimodular_int_iff.mp hw with ⟨φ, hφ⟩
   rw [map_nsmul, nsmul_eq_mul] at hφ; omega
 
-/-- Non-tautology witness on `ι → ℤ` for nonempty `ι`: a nonzero non-primitive vector exists. -/
 theorem exists_ne_zero_and_not_isUnimodular_int {ι : Type*} [Nonempty ι] :
     ∃ w : ι → ℤ, w ≠ 0 ∧ ¬ Module.IsUnimodular ℤ w := by
   rcases ‹Nonempty ι› with ⟨i₀⟩
@@ -434,24 +351,18 @@ section BasisLattice
 
 variable {ι E : Type*} [AddCommGroup E] [Module ℝ E]
 
-/-- Basis `ℤ`-lattice $\Lambda(b) = \mathrm{span}_{\mathbb{Z}}(\mathrm{range}\,b) \le E$ of `b`. -/
 noncomputable def basisLattice (b : Module.Basis ι ℝ E) : Submodule ℤ E :=
   Submodule.span ℤ (Set.range b)
 
-/-- Definitional formula for `ZLattice.basisLattice b` as the `ℤ`-span of `Set.range b`. -/
 lemma basisLattice_def (b : Module.Basis ι ℝ E) : basisLattice b = Submodule.span ℤ (Set.range b) :=
   rfl
 
-/-- Every basis element `b i` belongs to `ZLattice.basisLattice b`. -/
 lemma basis_mem_basisLattice (b : Module.Basis ι ℝ E) (i : ι) : b i ∈ basisLattice b :=
   Submodule.subset_span (Set.mem_range_self i)
 
-/-- Coordinate characterization of `ZLattice.basisLattice b` via `b.repr`. -/
 theorem mem_basisLattice_iff_repr (b : Module.Basis ι ℝ E) {x : E} :
     x ∈ basisLattice b ↔ ∀ i : ι, ∃ z : ℤ, (z : ℝ) = b.repr x i := b.mem_span_iff_repr_mem ℤ x
 
-/-- Finite-sum characterization of `ZLattice.basisLattice b` when `ι` is finite: `x` lies in
-`basisLattice b` iff $x = \sum_{i \in \iota} z_i b_i$ for some `z : ι → ℤ`. -/
 @[simp, grind =] theorem mem_basisLattice_iff [Fintype ι] (b : Module.Basis ι ℝ E) {x : E} :
     x ∈ basisLattice b ↔ ∃ z : ι → ℤ, x = ∑ i : ι, z i • b i := by
   rw [mem_basisLattice_iff_repr]; refine ⟨fun h ↦ ?_, ?_⟩
@@ -466,12 +377,10 @@ theorem mem_basisLattice_iff_repr (b : Module.Basis ι ℝ E) {x : E} :
     · intro j _ hji; simp [Finsupp.single_eq_of_ne hji.symm]
     · simp
 
-/-- Non-vacuity witness for `ZLattice.basisLattice` on nonempty `ι`. -/
 theorem exists_mem_basisLattice_ne_zero [Nonempty ι] (b : Module.Basis ι ℝ E) :
     ∃ x : E, x ∈ basisLattice b ∧ x ≠ 0 :=
   let ⟨i₀⟩ := ‹Nonempty ι›; ⟨b i₀, basis_mem_basisLattice b i₀, b.ne_zero i₀⟩
 
-/-- Non-tautology witness for `ZLattice.basisLattice` on nonempty `ι`. -/
 theorem exists_notMem_basisLattice [Nonempty ι] (b : Module.Basis ι ℝ E) :
     ∃ x : E, x ∉ basisLattice b := by
   rcases ‹Nonempty ι› with ⟨i₀⟩; refine ⟨(1 / 2 : ℝ) • b i₀, fun h ↦ ?_⟩
@@ -489,37 +398,29 @@ section Add
 
 variable {E Y S : Type*} [Add E] [SetLike S E]
 
-/-- `f : E → Y` is *`Λ`-periodic* if `f (x + v) = f x` for all `x : E` and `v ∈ Λ`. -/
 def IsLatticePeriodic (Λ : S) (f : E → Y) : Prop := ∀ x : E, ∀ v ∈ Λ, f (x + v) = f x
 
-/-- Definitional equality for `ZLattice.IsLatticePeriodic`. -/
 lemma isLatticePeriodic_def (Λ : S) (f : E → Y) :
     IsLatticePeriodic Λ f = (∀ x : E, ∀ v ∈ Λ, f (x + v) = f x) := rfl
 
-/-- Characterization of `ZLattice.IsLatticePeriodic Λ f` as shift invariance under all `v ∈ Λ`. -/
 @[simp, grind =] lemma isLatticePeriodic_iff {Λ : S} {f : E → Y} :
     IsLatticePeriodic Λ f ↔ ∀ x : E, ∀ v ∈ Λ, f (x + v) = f x := Iff.rfl
 
-/-- Every constant map is `Λ`-periodic. -/
 theorem isLatticePeriodic_const (Λ : S) (c : Y) : IsLatticePeriodic Λ (fun _ : E ↦ c) :=
   fun _ _ _ ↦ rfl
 
 end Add
 
-/-- A `Λ`-periodic map on an additive group `E` with additive subgroup `Λ` is invariant under
-subtracting elements of `Λ`. -/
 theorem IsLatticePeriodic.sub {E Y S : Type*} [AddGroup E] [SetLike S E] [AddSubgroupClass S E]
     {Λ : S} {f : E → Y} (hf : IsLatticePeriodic Λ f) (x : E) {v : E}
     (hv : v ∈ Λ) : f (x - v) = f x := by rw [sub_eq_add_neg, hf x (-v) (neg_mem hv)]
 
 end LatticePeriodic
 
-/-- Non-constant periodic witness: `ℝ → UnitAddCircle` is periodic modulo `ℤ`. -/
 theorem isLatticePeriodic_coe_unitAddCircle :
     IsLatticePeriodic (AddSubgroup.zmultiples (1 : ℝ)) (fun x : ℝ ↦ (x : UnitAddCircle)) := by
   intro x v hv; rcases AddSubgroup.mem_zmultiples_iff.mp hv with ⟨m, rfl⟩; simp
 
-/-- Non-periodic witness: `id : ℝ → ℝ` is not periodic modulo `ℤ`. -/
 theorem not_isLatticePeriodic_zmultiples_one_id :
     ¬ IsLatticePeriodic (AddSubgroup.zmultiples (1 : ℝ)) (id : ℝ → ℝ) := by
   intro h; have h01 := h 0 1 (AddSubgroup.mem_zmultiples 1); norm_num at h01
@@ -530,38 +431,29 @@ namespace Dynamics
 
 section ModZOrbitAndRelations
 
-/-- For any index type `ι` and `θ : ι → ℝ`, `Dynamics.modZOrbitSet θ` is the lifted modulo-`ℤ`
-orbit set $S(\theta) = \{m\theta + z \mid m \in \mathbb{Z},\; z \in \mathbb{Z}^\iota\}$. -/
 def modZOrbitSet {ι : Type*} (θ : ι → ℝ) : Set (ι → ℝ) :=
   {y : ι → ℝ | ∃ (m : ℤ) (z : ι → ℤ), y = fun i ↦ (m : ℝ) * θ i + (z i : ℝ)}
 
-/-- Definitional equality for `Dynamics.modZOrbitSet`. -/
 lemma modZOrbitSet_def {ι : Type*} (θ : ι → ℝ) :
     modZOrbitSet θ = {y : ι → ℝ | ∃ (m : ℤ) (z : ι → ℤ), y = fun i ↦ (m : ℝ) * θ i + (z i : ℝ)} :=
   rfl
 
-/-- Membership characterization of `Dynamics.modZOrbitSet θ`. -/
 @[simp, grind =] lemma mem_modZOrbitSet_iff {ι : Type*} {θ y : ι → ℝ} :
     y ∈ modZOrbitSet θ ↔ ∃ (m : ℤ) (z : ι → ℤ), y = fun i ↦ (m : ℝ) * θ i + (z i : ℝ) := Iff.rfl
 
-/-- `0` belongs to `Dynamics.modZOrbitSet θ`. -/
 lemma zero_mem_modZOrbitSet {ι : Type*} (θ : ι → ℝ) : (0 : ι → ℝ) ∈ modZOrbitSet θ :=
   ⟨0, 0, by ext i; simp⟩
 
-/-- `θ` belongs to `Dynamics.modZOrbitSet θ`. -/
 lemma self_mem_modZOrbitSet {ι : Type*} (θ : ι → ℝ) : θ ∈ modZOrbitSet θ := ⟨1, 0, by ext i; simp⟩
 
-/-- Every integer vector `z : ι → ℤ` cast to `ι → ℝ` belongs to `Dynamics.modZOrbitSet θ`. -/
 lemma intCast_mem_modZOrbitSet {ι : Type*} (θ : ι → ℝ) (z : ι → ℤ) :
     (fun i : ι ↦ (z i : ℝ)) ∈ modZOrbitSet θ := ⟨0, z, by ext i; simp⟩
 
-/-- Non-vacuity witness on nonempty `ι`: `modZOrbitSet θ` contains a nonzero vector. -/
 theorem exists_mem_modZOrbitSet_ne_zero {ι : Type*} [Nonempty ι] (θ : ι → ℝ) :
     ∃ y : ι → ℝ, y ∈ modZOrbitSet θ ∧ y ≠ 0 :=
   let ⟨i₀⟩ := ‹Nonempty ι›
   ⟨fun _ ↦ 1, ⟨0, fun _ ↦ 1, by ext i; simp⟩, fun h0 ↦ one_ne_zero (congr_fun h0 i₀)⟩
 
-/-- Non-tautology witness on nonempty `ι`: `fun _ ↦ 1 / 2` does not belong to `modZOrbitSet 0`. -/
 theorem exists_notMem_modZOrbitSet {ι : Type*} [Nonempty ι] :
     ∃ y : ι → ℝ, y ∉ modZOrbitSet (0 : ι → ℝ) := by
   rcases ‹Nonempty ι› with ⟨i₀⟩; refine ⟨fun _ ↦ (1 / 2 : ℝ), fun ⟨m, z, hy⟩ ↦ ?_⟩
@@ -570,9 +462,6 @@ theorem exists_notMem_modZOrbitSet {ι : Type*} [Nonempty ι] :
     Int.cast_injective (by push_cast; linarith : ((1 : ℤ) : ℝ) = ((2 * z i₀ : ℤ) : ℝ))
   omega
 
-/-- For finite `ι` and `θ : ι → ℝ`, `Dynamics.modZRelationSubmodule θ` is the integer relation
-submodule $L(\theta) = \{k \in \mathbb{Z}^\iota \mid \exists m \in \mathbb{Z},\;
-\sum_{i \in \iota} k_i \theta_i = m\} \le \mathbb{Z}^\iota$. -/
 def modZRelationSubmodule {ι : Type*} [Fintype ι] (θ : ι → ℝ) : Submodule ℤ (ι → ℤ) where
   carrier := {k : ι → ℤ | ∃ m : ℤ, ∑ i : ι, (k i : ℝ) * θ i = (m : ℝ)}
   zero_mem' := ⟨0, by simp⟩
@@ -582,28 +471,23 @@ def modZRelationSubmodule {ι : Type*} [Fintype ι] (θ : ι → ℝ) : Submodul
     simp only [Pi.smul_apply, smul_eq_mul, Int.cast_mul]
     rw [← hma, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring⟩
 
-/-- Underlying carrier set of `Dynamics.modZRelationSubmodule θ`. -/
 @[simp, grind =] lemma coe_modZRelationSubmodule {ι : Type*} [Fintype ι] (θ : ι → ℝ) :
     ((modZRelationSubmodule θ : Submodule ℤ (ι → ℤ)) : Set (ι → ℤ)) =
       {k : ι → ℤ | ∃ m : ℤ, ∑ i : ι, (k i : ℝ) * θ i = (m : ℝ)} := rfl
 
-/-- Membership characterization of `Dynamics.modZRelationSubmodule θ`. -/
 @[simp, grind =] lemma mem_modZRelationSubmodule_iff {ι : Type*} [Fintype ι] {θ : ι → ℝ}
     {k : ι → ℤ} : k ∈ modZRelationSubmodule θ ↔ ∃ m : ℤ, ∑ i : ι, (k i : ℝ) * θ i = (m : ℝ) :=
   Iff.rfl
 
-/-- `modZRelationSubmodule θ = ⊥` if and only if `UnitAddTorus.IsNonResonantModZ θ`. -/
 theorem modZRelationSubmodule_eq_bot_iff_isNonResonantModZ {ι : Type*} [Fintype ι] {θ : ι → ℝ} :
     modZRelationSubmodule θ = ⊥ ↔ UnitAddTorus.IsNonResonantModZ θ := by
   rw [Submodule.eq_bot_iff, UnitAddTorus.isNonResonantModZ_iff]
   exact ⟨fun h γ hγ m hm ↦ hγ (h γ ⟨m, hm⟩), fun h k ⟨m, hm⟩ ↦ by by_contra hk; exact h k hk m hm⟩
 
-/-- Non-vacuity witness on finite nonempty `ι`: `modZRelationSubmodule 0` has a nonzero element. -/
 theorem exists_mem_modZRelationSubmodule_ne_zero {ι : Type*} [Fintype ι] [Nonempty ι] :
     ∃ k : ι → ℤ, k ∈ modZRelationSubmodule (0 : ι → ℝ) ∧ k ≠ 0 :=
   let ⟨i₀⟩ := ‹Nonempty ι›; ⟨fun _ ↦ 1, ⟨0, by simp⟩, fun h0 ↦ one_ne_zero (congr_fun h0 i₀)⟩
 
-/-- Non-tautology witness on finite nonempty `ι`: `modZRelationSubmodule θ ≠ ⊤` for `θ = √2`. -/
 theorem exists_notMem_modZRelationSubmodule {ι : Type*} [Fintype ι] [Nonempty ι] :
     ∃ (θ : ι → ℝ) (k : ι → ℤ), k ∉ modZRelationSubmodule θ := by
   classical
@@ -640,8 +524,6 @@ private lemma exists_pos_nat_mul_mem_int_of_forall_rat {ι : Type*} [Finite ι] 
       : (D : ℚ) * q i = (p i : ℚ))
   exact ⟨m * p i + (D : ℤ) * z i, by push_cast; linear_combination (m : ℝ) * hpi⟩
 
-/-- If every coordinate of $\theta \in \mathbb{R}^\iota$ over a finite index type `ι` is rational,
-then `Dynamics.modZOrbitSet θ` is closed in `ι → ℝ`. -/
 theorem isClosed_modZOrbitSet_of_forall_rat {ι : Type*} [Finite ι] {θ : ι → ℝ}
     (hθ : ∀ i : ι, ¬ Irrational (θ i)) : IsClosed (modZOrbitSet θ) := by
   cases nonempty_fintype ι
@@ -680,14 +562,10 @@ theorem isClosed_modZOrbitSet_of_forall_rat {ι : Type*} [Finite ι] {θ : ι �
     exact (mul_lt_mul_of_pos_left hdiff hD_posR).trans_eq (mul_one_div_cancel hD_posR.ne')
   linarith
 
-/-- When all coordinates of $\theta \in \mathbb{R}^\iota$ over finite `ι` are rational,
-$\overline{S(\theta)} = S(\theta)$. -/
 theorem closure_modZOrbitSet_eq_self_of_forall_rat {ι : Type*} [Finite ι] {θ : ι → ℝ}
     (hθ : ∀ i : ι, ¬ Irrational (θ i)) : closure (modZOrbitSet θ) = modZOrbitSet θ :=
   (isClosed_modZOrbitSet_of_forall_rat hθ).closure_eq
 
-/-- When all coordinates of $\theta \in \mathbb{R}^\iota$ over finite `ι` are rational,
-$\overline{S(\theta)}$ contains no nonzero real line $\mathbb{R}v$. -/
 theorem not_exists_line_subset_closure_modZOrbitSet_of_forall_rat {ι : Type*} [Finite ι]
     {θ : ι → ℝ} (hθ : ∀ i : ι, ¬ Irrational (θ i)) :
     ¬ ∃ v : ι → ℝ, v ≠ 0 ∧ ∀ t : ℝ, t • v ∈ closure (modZOrbitSet θ) := by
@@ -904,9 +782,6 @@ private lemma exists_primitive_line_subset_closure_modZOrbitSet_fin {n : ℕ} {�
         linarith) hδ_pos
     _ = ε := mul_div_cancel₀ ε hMbound_pos.ne'
 
-/-- **Kronecker primitive-line theorem**: if $\theta \in \mathbb{R}^\iota$ over finite `ι` has an
-irrational coordinate, then there exists a primitive `w : ι → ℤ` such that the real line
-`t ↦ fun i ↦ t * (w i : ℝ)` lies in `closure (modZOrbitSet θ)`. -/
 theorem exists_primitive_line_subset_closure_modZOrbitSet {ι : Type*} [Finite ι] {θ : ι → ℝ}
     (hθ : ∃ i₀ : ι, Irrational (θ i₀)) :
     ∃ w : ι → ℤ, Module.IsUnimodular ℤ w ∧
@@ -929,9 +804,6 @@ theorem exists_primitive_line_subset_closure_modZOrbitSet {ι : Type*} [Finite �
   exact closure_mono h_img (image_closure_subset_closure_image
     (continuous_pi fun i ↦ continuous_apply (e i)) ⟨_, hw_line_fin t, rfl⟩)
 
-/-- **Kronecker line-containment dichotomy** (`List.TFAE`) for $S(\theta)$: irrational coordinate
-of `θ`, primitive integer line in $\overline{S(\theta)}$, or nonzero real line in
-$\overline{S(\theta)}$. -/
 theorem kronecker_line_closure_modZOrbitSet_tfae {ι : Type*} [Finite ι] (θ : ι → ℝ) :
     List.TFAE [∃ i₀ : ι, Irrational (θ i₀),
       ∃ w : ι → ℤ, Module.IsUnimodular ℤ w ∧
@@ -946,9 +818,6 @@ theorem kronecker_line_closure_modZOrbitSet_tfae {ι : Type*} [Finite ι] (θ : 
     by_contra! hrat; exact not_exists_line_subset_closure_modZOrbitSet_of_forall_rat hrat h3
   tfae_finish
 
-/-- If `f : (ι → ℝ) → Y` into a Hausdorff space `Y` over finite `ι` is continuous,
-$\mathbb{Z}^\iota$-periodic, and `θ`-periodic for `θ : ι → ℝ` with an irrational coordinate, then
-`f` is constant along a primitive integer line `t ↦ x + t • fun i ↦ (w i : ℝ)`. -/
 theorem exists_primitive_line_const_of_zPeriodic {ι Y : Type*} [Finite ι]
     [TopologicalSpace Y] [T2Space Y] {f : (ι → ℝ) → Y} (hf_cont : Continuous f)
     (hf_int : ∀ (x : ι → ℝ) (z : ι → ℤ), f (x + fun i ↦ (z i : ℝ)) = f x)
@@ -977,11 +846,6 @@ theorem exists_primitive_line_const_of_zPeriodic {ι Y : Type*} [Finite ι]
     isClosed_eq (hf_cont.comp (continuous_const.add continuous_id)) continuous_const
   exact hclosed.closure_subset_iff.mpr (hf_orbit x) (hw_line t)
 
-/-- If `f : E → Y` on a topological real vector space `E` with finite basis `b : Basis ι ℝ E` into
-a Hausdorff space `Y` is continuous, `basisLattice b`-periodic, and invariant under `h : E` with an
-irrational coordinate `b.repr h i₀`, then there exists a primitive `w : ι → ℤ` such that
-$v = \sum_{i \in \iota} w_i b_i \in \Lambda(b) \setminus \{0\}$ satisfies `f (x + t • v) = f x` for
-all `t : ℝ` and `x : E`. -/
 theorem exists_primitive_basisLattice_line_const_of_isLatticePeriodic {ι E Y : Type*} [Fintype ι]
     [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] [ContinuousAdd E] [ContinuousSMul ℝ E]
     [TopologicalSpace Y] [T2Space Y] (b : Basis ι ℝ E) {f : E → Y} (hf_cont : Continuous f)

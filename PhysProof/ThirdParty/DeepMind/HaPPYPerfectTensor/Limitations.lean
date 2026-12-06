@@ -28,67 +28,7 @@ import TauCeti.RepresentationTheory.Continuous.Schur
 import TauCeti.RepresentationTheory.Rep.DirectSum.Character
 import TauCeti.RepresentationTheory.SU2.Exhaustion
 
-/-!
-# Spin Quantum Number Limitations for SU(2)-Invariant Perfect Tensors
-
-This module formalizes Section 3 (`Chapters/Limitations_on_spin.tex`, Lemmas 3.1–3.3 and
-Example 3.4) and the 3-valent automatic-perfectness remark in Section 4
-(`Chapters/sufficient_cond.tex`, line 100) of Mansuroglu and Sahlmann (`arXiv:2210.02483v1`) under
-standard Lean axioms.
-
-Here spin `j_i` is represented by `d i = 2 * j_i : ℕ`, so `d i = 1` corresponds to a qubit
-(`j_i = 1/2`, dimension `2`) and `d i = 4` corresponds to spin `2` (dimension `5`).
-
-## Main declarations
-
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.character_tensorAction_eq_prod`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.prod_symPowerCharacter_mem_span_le`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.le_sum_spin_of_irreducible_subrepresentation`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.exists_irreducible_subrepresentation_sum_spin`:
-  product character formula and Clebsch–Gordan degree bounds for `tensorAction`.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.intertwinerSubrep`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.irreducible_intertwinerSubrep`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.intertwinerOfTensor_eq_smul_on_irreducible`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.exists_smul_of_intertwinerOfTensor`:
-  Lemma 3.1 (mapping of irreducible spin-`j` sectors to spin-`j` sectors with uniform
-  squared modulus `|μ_j|^2 = λ(A)`).
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sum_spin_le_of_card_le`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sum_spin_eq_of_balanced`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.spin_eq_of_even_valence`:
-  Lemma 3.2 (equal spins across all legs for even-valence invariant perfect tensors).
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sum_spin_le_of_odd_valence`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sum_largest_spins_le_of_odd_valence`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.exists_sorted_spins_le_of_odd_valence`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sorted_sum_spin_le_iff`:
-  Lemma 3.3 (spin-sum bounds for odd-valence invariant perfect tensors).
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.not_isInvariantPerfectTensor_four_qubits_spin_two`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.exists_nonzero_isInvariantTensor_four_qubits_spin_two`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.even_of_isInvariantTensor_qubits`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.all_qubits_of_even_valence_exists_qubit`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_of_isInvariantTensor_fin_three`:
-  Example 3.4 and automatic perfectness of 3-valent `SU(2)`-invariant tensors.
-
-## Source correspondence
-
-* `Chapters/Limitations_on_spin.tex`:
-  - Lemma 3.1: `intertwinerSubrep`,
-    `irreducible_intertwinerSubrep`, `intertwinerOfTensor_eq_smul_on_irreducible`,
-    `exists_smul_of_intertwinerOfTensor`.
-  - Lemma 3.2 (, eq. ):
-    `sum_spin_le_of_card_le`, `sum_spin_eq_of_balanced`, `spin_eq_of_even_valence`.
-  - Lemma 3.3 (, eq. ):
-    `sum_spin_le_of_odd_valence`, `sum_largest_spins_le_of_odd_valence`,
-    `exists_sorted_spins_le_of_odd_valence`, `sorted_sum_spin_le_iff`.
-  - Example 3.4: `not_isInvariantPerfectTensor_four_qubits_spin_two`,
-    `exists_nonzero_isInvariantTensor_four_qubits_spin_two`,
-    `even_of_isInvariantTensor_qubits`, `all_qubits_of_even_valence_exists_qubit`.
-* `Chapters/sufficient_cond.tex`:
-  - Remark following Algorithm 4.6 (line 100): `isPerfectTensor_of_isInvariantTensor_fin_three`.
-
-## Formalization Notes
-
-None.
--/
+/-! Spin Quantum Number Limitations for SU(2)-Invariant Perfect Tensors — This module formalizes Section 3 (`Chapters/Limitations_on_spin.tex`, Lemmas 3.1–3.3 and. -/
 
 public section
 noncomputable section
@@ -98,8 +38,6 @@ open scoped InnerProductSpace
 
 namespace PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor
 
-/-! ### 1. Character and Irreducible Subrepresentation Degree Bounds for `tensorAction` -/
-
 section TensorActionBounds
 
 private lemma trace_toEuclideanLin {α : Type*} [Fintype α] [DecidableEq α] (M : Matrix α α ℂ) :
@@ -108,8 +46,6 @@ private lemma trace_toEuclideanLin {α : Type*} [Fintype α] [DecidableEq α] (M
     LinearMap.trace_eq_matrix_trace ℂ (EuclideanSpace.basisFun α ℂ).toBasis,
     LinearMap.toMatrix_toLin]
 
-/-- The character of `tensorAction π` at `g : SU2` factors as the product of the irreducible
-characters `symPowerCharacter (d i) g` across all sites `i : ι`. -/
 theorem character_tensorAction_eq_prod {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ι → ℕ}
     {π : ∀ i : ι, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     (hπc : ∀ i, Continuous (π i))
@@ -128,8 +64,6 @@ theorem character_tensorAction_eq_prod {ι : Type*} [Fintype ι] [DecidableEq ι
     symPowerCharacter_apply]
   exact congrFun (Representation.char_iso (hπe i).some) g
 
-/-- Any finite product `∏ i ∈ s, symPowerCharacter (d i)` expands as a `ℂ`-linear combination of
-`symPowerCharacter m` for `m ≤ ∑ i ∈ s, d i` with top coefficient `1` at `m = ∑ i ∈ s, d i`. -/
 theorem prod_symPowerCharacter_mem_span_le {ι : Type*} (s : Finset ι) (d : ι → ℕ) :
     ∃ c : ℕ → ℂ, c (∑ i ∈ s, d i) = 1 ∧
       ∏ i ∈ s, symPowerCharacter (d i) =
@@ -333,8 +267,6 @@ private lemma tensorAction_orthogonal_decomposition {ι : Type*} [Fintype ι] [D
     obtain ⟨j, hj⟩ := Finset.card_pos.mp hpos
     exact ⟨j, (Finset.mem_filter.mp hj).2⟩
 
-/-- Every irreducible subrepresentation of `tensorAction π` isomorphic to `symPower m` satisfies
-`m ≤ ∑ i : ι, d i`. -/
 theorem le_sum_spin_of_irreducible_subrepresentation {ι : Type*} [Fintype ι] [DecidableEq ι]
     {d : ι → ℕ}
     {π : ∀ i : ι, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
@@ -423,8 +355,6 @@ theorem le_sum_spin_of_irreducible_subrepresentation {ι : Type*} [Fintype ι] [
   obtain ⟨j, rfl⟩ := hex_j
   exact hmU_le j
 
-/-- `tensorAction π` contains an irreducible subrepresentation isomorphic to the maximal coupled
-spin representation `symPower (∑ i : ι, d i)`. -/
 theorem exists_irreducible_subrepresentation_sum_spin {ι : Type*} [Fintype ι] [DecidableEq ι]
     {d : ι → ℕ}
     {π : ∀ i : ι, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
@@ -440,12 +370,8 @@ theorem exists_irreducible_subrepresentation_sum_spin {ι : Type*} [Fintype ι] 
 
 end TensorActionBounds
 
-/-! ### 2. Lemma 3.1: Action of an Invariant Perfect Tensor on Irreducible Sectors -/
-
 section Proposition31
 
-/-- The `SU(2)`-subrepresentation of `H_{Aᶜ}` obtained by mapping a subrepresentation `W` of `H_A`
-along the equivariant bipartition operator `intertwinerOfTensor A U I`. -/
 def intertwinerSubrep {n : ℕ} {d : Fin n → ℕ}
     {π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     {I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))} (hI : IsInvariantTensor π I)
@@ -462,7 +388,6 @@ def intertwinerSubrep {n : ℕ} {d : Fin n → ℕ}
     refine ⟨tensorAction (fun i : A ↦ π i.1) g w, W.apply_mem_toSubmodule g hw, ?_⟩
     exact LinearMap.congr_fun (intertwinerOfTensor_isIntertwining hI A hU_inv g) w
 
-/-- Definitional expansion of `intertwinerSubrep`. -/
 theorem intertwinerSubrep_def {n : ℕ} {d : Fin n → ℕ}
     {π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     {I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))} (hI : IsInvariantTensor π I)
@@ -479,8 +404,6 @@ theorem intertwinerSubrep_def {n : ℕ} {d : Fin n → ℕ}
             LinearMap.congr_fun (intertwinerOfTensor_isIntertwining hI A hU_inv g) w⟩ } := by
   rfl
 
-/-- The underlying submodule of `intertwinerSubrep` is the image of `W` under
-`intertwinerOfTensor A U I`. -/
 @[simp, grind =]
 theorem toSubmodule_intertwinerSubrep {n : ℕ} {d : Fin n → ℕ}
     {π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
@@ -551,11 +474,6 @@ private def intertwinerSubrepLinearEquiv {n : ℕ} {d : Fin n → ℕ}
     tensorAction (fun i : {i : Fin n // i ∉ A} ↦ π i.1) g (intertwinerOfTensor A U I w.1)
   exact LinearMap.congr_fun (intertwinerOfTensor_isIntertwining hI_inv A hU_inv g) w.1
 
-/-- **Lemma 3.1(1)** (`Chapters/Limitations_on_spin.tex`, ):
-for any nontrivial `SU(2)`-invariant perfect tensor `I` and bipartition `2 * A.card ≤ n`,
-`intertwinerOfTensor A U I` maps every irreducible spin-`m` subrepresentation `W ≤ H_A` onto an
-irreducible spin-`m` subrepresentation `intertwinerSubrep _ A _ W ≤ H_{Aᶜ}` with underlying
-submodule `W.toSubmodule.map (intertwinerOfTensor A U I)`. -/
 theorem irreducible_intertwinerSubrep {n : ℕ} {d : Fin n → ℕ}
     {π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     {I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))}
@@ -579,8 +497,6 @@ theorem irreducible_intertwinerSubrep {n : ℕ} {d : Fin n → ℕ}
     (fun g w ↦ Representation.IntertwiningMap.isIntertwining _ _ eJ.toIntertwiningMap g w)
     hW_irr, ⟨eJ.symm.trans hW_eq.some⟩⟩
 
-/-- Existence of a unitary `SU(2)`-intertwining linear isometry equivalence
-`Φ : W.toSubmodule ≃ₗᵢ[ℂ] (intertwinerSubrep _ A _ W).toSubmodule` for Lemma 3.1(2). -/
 theorem exists_unitary_intertwiner_on_intertwinerSubrep {n : ℕ} {d : Fin n → ℕ}
     {π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     {I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))}
@@ -628,10 +544,6 @@ theorem exists_unitary_intertwiner_on_intertwinerSubrep {n : ℕ} {d : Fin n →
     tensorAction (fun i : {i : Fin n // i ∉ A} ↦ π i.1) g (c • (eJ w).1)
   rw [hg, map_smul]
 
-/-- **Lemma 3.1(2), fixed-scaling form**: given `(bipartitionOp A I).adjoint ∘ₗ bipartitionOp
-A I = l • id`, on any irreducible subrepresentation `W ≤ H_A` and any unitary `SU(2)`-intertwining
-linear isometry equivalence `Φ : W.toSubmodule ≃ₗᵢ[ℂ] (intertwinerSubrep _ A _ W).toSubmodule`,
-`intertwinerOfTensor A U I` acts as `μ • Φ` for a scalar `μ : ℂ` satisfying `‖μ‖ ^ 2 = l`. -/
 theorem exists_smul_of_intertwinerOfTensor {n : ℕ} {d : Fin n → ℕ}
     {π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     {I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))} (hI_inv : IsInvariantTensor π I)
@@ -685,11 +597,6 @@ theorem exists_smul_of_intertwinerOfTensor {n : ℕ} {d : Fin n → ℕ}
           rw [hiso]
   exact ⟨μ, hJw_eq, mul_right_cancel₀ hw₀_pos.ne' hnorm_eq.symm⟩
 
-/-- **Lemma 3.1(2)** (`Chapters/Limitations_on_spin.tex`, ):
-for any nontrivial `SU(2)`-invariant perfect tensor `I` and bipartition `2 * A.card ≤ n`, there
-exists a strictly positive bipartition scale `l > 0` (`I_A† I_A = l • 1`) such that on **every**
-irreducible subrepresentation `W ≤ H_A`, `intertwinerOfTensor A U I` acts as `μ • Φ` with uniform
-squared modulus `‖μ‖ ^ 2 = l` independent of the spin sector `W`. -/
 theorem intertwinerOfTensor_eq_smul_on_irreducible {n : ℕ} {d : Fin n → ℕ}
     {π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     {I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))}
@@ -719,13 +626,8 @@ theorem intertwinerOfTensor_eq_smul_on_irreducible {n : ℕ} {d : Fin n → ℕ}
 
 end Proposition31
 
-/-! ### 3. Lemma 3.2: Even-Valence Spin Equality -/
-
 section Proposition32
 
-/-- General spin-sum inequality (`Chapters/Limitations_on_spin.tex`, eq. (3.2)): for any nontrivial
-`SU(2)`-invariant perfect tensor `I` and any subset `A` with `2 * A.card ≤ n`,
-`∑ i ∈ A, d i ≤ ∑ i ∈ Finset.univ \ A, d i`. -/
 theorem sum_spin_le_of_card_le {n : ℕ} {d : Fin n → ℕ}
     {π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     (hπc : ∀ i, Continuous (π i))
@@ -757,9 +659,6 @@ theorem sum_spin_le_of_card_le {n : ℕ} {d : Fin n → ℕ}
       (fun i : (Finset.univ \ A : Finset (Fin n)) ↦ d i.1) (fun _ ↦ rfl)
   omega
 
-/-- Balanced-bipartition spin-sum equality (`Chapters/Limitations_on_spin.tex`,
-): when `n = 2 * k` and `A.card = k`,
-`∑ i ∈ A, d i = ∑ i ∈ Finset.univ \ A, d i`. -/
 theorem sum_spin_eq_of_balanced {n k : ℕ} {d : Fin n → ℕ}
     {π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     (hπc : ∀ i, Continuous (π i))
@@ -778,9 +677,6 @@ theorem sum_spin_eq_of_balanced {n k : ℕ} {d : Fin n → ℕ}
   rw [hsdiff] at h2
   exact le_antisymm h1 h2
 
-/-- **Lemma 3.2** (`Chapters/Limitations_on_spin.tex`, ): every
-nontrivial `SU(2)`-invariant perfect tensor of even valence `n` has equal spins on all legs
-(`∀ i j : Fin n, d i = d j`). -/
 theorem spin_eq_of_even_valence {n : ℕ} {d : Fin n → ℕ}
     {π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     (hπc : ∀ i, Continuous (π i))
@@ -827,8 +723,6 @@ theorem spin_eq_of_even_valence {n : ℕ} {d : Fin n → ℕ}
   omega
 
 end Proposition32
-
-/-! ### 4. Lemma 3.3: Odd-Valence Spin Bounds -/
 
 section Proposition33
 
@@ -883,9 +777,6 @@ private lemma odd_valence_perm_split {k : ℕ} (d : Fin (2 * k + 1) → ℕ)
   refine ⟨L, by simp [L], hmemL, by simp [L, embL], ?_⟩
   rw [hcompl, Finset.sum_image fun s₁ _ s₂ _ hs ↦ hfR_inj hs]
 
-/-- **Lemma 3.3, subset form** (`Chapters/Limitations_on_spin.tex`, ):
-for any nontrivial `SU(2)`-invariant perfect tensor `I` of odd valence `2 * k + 1` and any
-`k`-element subset `A`, `∑ i ∈ A, d i ≤ ∑ i ∈ Finset.univ \ A, d i`. -/
 theorem sum_spin_le_of_odd_valence {k : ℕ} {d : Fin (2 * k + 1) → ℕ}
     {π : ∀ i : Fin (2 * k + 1), ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     (hπc : ∀ i, Continuous (π i))
@@ -897,11 +788,6 @@ theorem sum_spin_le_of_odd_valence {k : ℕ} {d : Fin (2 * k + 1) → ℕ}
     ∑ i ∈ A, d i ≤ ∑ i ∈ Finset.univ \ A, d i :=
   sum_spin_le_of_card_le hπc hπu hπe hI hI_ne A (by omega)
 
-/-- **Lemma 3.3, index-ordered form** (`Chapters/Limitations_on_spin.tex`,
-): for any nontrivial `SU(2)`-invariant perfect tensor `I` of odd valence
-`2 * k + 1` and any leg permutation `σ : Equiv.Perm (Fin (2 * k + 1))` (in particular one sorting
-`d` in nonincreasing order), the sum of the first `k` spins is at most the sum of the remaining
-`k + 1` spins. -/
 theorem sum_largest_spins_le_of_odd_valence {k : ℕ} {d : Fin (2 * k + 1) → ℕ}
     {π : ∀ i : Fin (2 * k + 1), ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     (hπc : ∀ i, Continuous (π i))
@@ -916,9 +802,6 @@ theorem sum_largest_spins_le_of_odd_valence {k : ℕ} {d : Fin (2 * k + 1) → �
   rw [← hL_sum, ← hR_sum]
   exact sum_spin_le_of_odd_valence hπc hπu hπe hI hI_ne L hL_card
 
-/-- Decreasingly sorted existence form of Lemma 3.3: there exists a
-permutation `σ` sorting `d` in nonincreasing order (`Antitone (d ∘ σ)`) such that
-`∑ r : Fin k, d (σ (Fin.castLE _ r)) ≤ ∑ s : Fin (k + 1), d (σ (Fin.cast _ (Fin.natAdd k s)))`. -/
 theorem exists_sorted_spins_le_of_odd_valence {k : ℕ} {d : Fin (2 * k + 1) → ℕ}
     {π : ∀ i : Fin (2 * k + 1), ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     (hπc : ∀ i, Continuous (π i))
@@ -933,8 +816,6 @@ theorem exists_sorted_spins_le_of_odd_valence {k : ℕ} {d : Fin (2 * k + 1) →
   have hσ : Antitone (d ∘ σ) := Tuple.monotone_sort (fun i ↦ OrderDual.toDual (d i))
   exact ⟨σ, hσ, sum_largest_spins_le_of_odd_valence hπc hπu hπe hI hI_ne σ⟩
 
-/-- Equivalence between the decreasingly sorted inequality and all
-`(k, k + 1)`-bipartition inequalities (`Chapters/Limitations_on_spin.tex`, line 66). -/
 theorem sorted_sum_spin_le_iff {k : ℕ} (d : Fin (2 * k + 1) → ℕ)
     (σ : Equiv.Perm (Fin (2 * k + 1))) (hσ : Antitone (d ∘ σ)) :
     (∑ r : Fin k, d (σ (Fin.castLE (by omega) r)) ≤
@@ -981,8 +862,6 @@ theorem sorted_sum_spin_le_iff {k : ℕ} (d : Fin (2 * k + 1) → ℕ)
     exact hforall L hL_card
 
 end Proposition33
-
-/-! ### 5. Example 3.4 and Automatic Perfectness of 3-Valent Invariant Tensors -/
 
 section ExamplesAndValenceThree
 
@@ -1035,9 +914,6 @@ private def tensorActionSingletonEquiv {n : ℕ} {d : Fin n → ℕ}
   rw [hprod]
   rfl
 
-/-- **Example 3.4(1)** (`Chapters/Limitations_on_spin.tex`, line 70): no nontrivial
-`SU(2)`-invariant tensor on four qubits and one spin-`2` particle (`d = ![1, 1, 1, 1, 4]`) can be
-perfect. -/
 theorem not_isInvariantPerfectTensor_four_qubits_spin_two
     {π : ∀ i : Fin 5, ContRepresentation ℂ SU2
       (EuclideanSpace ℂ (Fin (![1, 1, 1, 1, 4] i + 1)))}
@@ -1053,9 +929,6 @@ theorem not_isInvariantPerfectTensor_four_qubits_spin_two
   revert hle
   decide
 
-/-- Non-vacuity witness for Example 3.4(1): there exist continuous unitary site representations
-`π i ≃ symPower (![1, 1, 1, 1, 4] i)` and a **nonzero** `SU(2)`-invariant tensor `I ≠ 0` on
-`1/2 ⊗ 1/2 ⊗ 1/2 ⊗ 1/2 ⊗ 2`. -/
 theorem exists_nonzero_isInvariantTensor_four_qubits_spin_two :
     ∃ (π : ∀ i : Fin 5, ContRepresentation ℂ SU2
         (EuclideanSpace ℂ (Fin (![1, 1, 1, 1, 4] i + 1))))
@@ -1130,8 +1003,6 @@ theorem exists_nonzero_isInvariantTensor_four_qubits_spin_two :
     exact hg
   exact ⟨π, I, hπc, hπu, hπe, hI_ne, hI_inv⟩
 
-/-- Parity law for `SU(2)`-invariant tensors: evaluating at the central element `spinNegOne = -1`
-forces `Even (∑ i : Fin n, d i)` whenever `I ≠ 0`. -/
 theorem even_sum_spin_of_isInvariantTensor {n : ℕ} {d : Fin n → ℕ}
     {π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     (hπe : ∀ i, Nonempty ((π i).toRepresentation.Equiv (symPower (d i))))
@@ -1176,8 +1047,6 @@ theorem even_sum_spin_of_isInvariantTensor {n : ℕ} {d : Fin n → ℕ}
     exact sub_eq_zero.mp ((smul_eq_zero.mp hsub).resolve_right hI_ne)
   exact (neg_one_pow_eq_one_iff_even (by norm_num : (-1 : ℂ) ≠ 1)).mp hpow
 
-/-- **Example 3.4(3a)** (`Chapters/Limitations_on_spin.tex`, line 72): every nontrivial
-`SU(2)`-invariant tensor encoding qubits on all legs (`d = fun _ ↦ 1`) has even valence `Even n`. -/
 theorem even_of_isInvariantTensor_qubits {n : ℕ}
     {π : ∀ _ : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin 2))}
     (hπe : ∀ i, Nonempty ((π i).toRepresentation.Equiv (symPower 1)))
@@ -1186,9 +1055,6 @@ theorem even_of_isInvariantTensor_qubits {n : ℕ}
     Even n := by
   simpa using even_sum_spin_of_isInvariantTensor (d := fun _ ↦ 1) hπe hI hI_ne
 
-/-- **Example 3.4(3b)** (`Chapters/Limitations_on_spin.tex`, line 74): if an even-valence
-nontrivial `SU(2)`-invariant perfect tensor encodes at least one qubit (`∃ i₀, d i₀ = 1`), then
-every leg is a qubit (`∀ k, d k = 1`). -/
 theorem all_qubits_of_even_valence_exists_qubit {n : ℕ} {d : Fin n → ℕ}
     {π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     (hπc : ∀ i, Continuous (π i))
@@ -1217,9 +1083,6 @@ private lemma unitary_adjoint_toLinearMap {V : Type*} [NormedAddCommGroup V]
   rw [hmul] at h
   exact h
 
-/-- **Automatic perfectness of 3-valent invariant tensors** (`Chapters/sufficient_cond.tex`,
-line 100): for `n = 3` and arbitrary spins `d : Fin 3 → ℕ` with unitary site representations
-`π i ≃ symPower (d i)`, every `SU(2)`-invariant tensor `I` is automatically perfect. -/
 theorem isPerfectTensor_of_isInvariantTensor_fin_three {d : Fin 3 → ℕ}
     {π : ∀ i : Fin 3, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     (hπu : ∀ i, ContRepresentation.IsUnitary (π i))

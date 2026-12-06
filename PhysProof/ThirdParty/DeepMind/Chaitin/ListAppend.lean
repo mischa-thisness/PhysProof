@@ -21,93 +21,54 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
 
 public import PhysProof.ThirdParty.DeepMind.Chaitin.Arithmetic
 
-/-!
-# Object-Level List Append, Membership Framing, First-Hit Search, and Strict Stack Framing
-
-Constructs `dropComb`, `lenComb`, and `appendComb` inside Guard's Basic Recursive Arithmetic `T`
-and proves their exact recursive laws `append O l₂ = l₂` and
-`append (cons h t) l₂ = cons h (append t l₂)` without accumulator-varying induction.
-Also establishes list-membership monotonicity under append (`dMemAppendLeft`, `dMemAppendRight`),
-primitive recursive boolean connectives (`notComb`, `andComb`, `orComb`, `ltComb`),
-the least-witness search combinator `firstHitComb`, and the generic strict stack-framing theorem
-`dStrictFrame` reused by the AST well-formedness, substitution, proof-verifier, and CK-machine
-evaluators.
-
-## Main definitions
-
-- `dropComb`, `lenComb`, `appendComb`
-- `notComb`, `andComb`, `orComb`, `ltComb`
-- `firstHitComb`
-
-## Main results
-
-- `dDropZero`, `dDropConsSucc`, `dLenNil`, `dLenCons`, `dLenDrop`
-- `dAppendNil`, `dAppendCons`, `evalFun_appendComb`
-- `dMemAppendLeft`, `dMemAppendRight`
-- `dFirstHitLe`, `dFirstHitSound`, `dFirstHitMinimal`, `dFirstHitComplete`
-- `dStrictFrame`
--/
+/-! Object-Level List Append, Membership Framing, First-Hit Search, and Strict Stack Framing — Constructs `dropComb`, `lenComb`, and `appendComb` inside Guard's Basic Recursive Arithmetic `T`. -/
 
 public section
 
 namespace PhysProof.ThirdParty.DeepMind.Chaitin
 
-/-! ### Section 1: List Drop and Length Inside `T` -/
-
-/-- One-step safe tail combinator: `O ↦ O`, `cons h t ↦ t`. -/
 public def safeTailComb : Fun :=
   abstract (.app ifZeroComb (.pair (.pair .zero (.app tailComb (.var 0))) (.var 0)))
 
-/-- `safeTailComb · O = O` in `T`. -/
 public def dSafeTailNil : Deriv (.eq (.app safeTailComb .zero) .zero) :=
   dEqTrans (dAbstract _ rfl .zero) (dIfZeroZero _ _)
 
-/-- `safeTailComb · (consTerm h t) = t` in `T`. -/
 public def dSafeTailCons (h t : Term) :
     Deriv (.eq (.app safeTailComb (consTerm h t)) t) :=
   dEqTrans3 (dAbstract _ rfl (consTerm h t)) (dIfZeroSucc _ _ _) (dTailCons h t)
 
-/-- `n`-fold drop combinator `dropComb ⟨l, n⟩`. -/
 public def dropComb : Fun := iterComb safeTailComb
 
-/-- `dropComb ⟨l, O⟩ = l` in `T`. -/
 public def dDropZero (l : Term) : Deriv (.eq (.app dropComb (.pair l .zero)) l) :=
   dIterZero safeTailComb l
 
-/-- `dropComb ⟨l, s n⟩ = safeTailComb (dropComb ⟨l, n⟩)` in `T`. -/
 public def dDropSucc (l n : Term) :
     Deriv (.eq (.app dropComb (.pair l (.succ n)))
       (.app safeTailComb (.app dropComb (.pair l n)))) :=
   dIterSucc safeTailComb l n
 
-/-- `dropComb ⟨cons h t, s n⟩ = dropComb ⟨t, n⟩` in `T`. -/
 public def dDropConsSucc (h t n : Term) :
     Deriv (.eq (.app dropComb (.pair (consTerm h t) (.succ n))) (.app dropComb (.pair t n))) :=
   dEqTrans (dIterSuccLeft safeTailComb (consTerm h t) n)
     (dCongApp dropComb (dCongPair (dSafeTailCons h t) (.axRefl n)))
 
-/-- One-step length scanner on state `⟨l, acc⟩`. -/
 public def lenStepComb : Fun :=
   abstract2 (.app ifZeroComb (.pair
     (.pair (.pair .zero (.var 1)) (.pair (.app tailComb (.var 0)) (.succ (.var 1))))
     (.var 0)))
 
-/-- `lenStepComb ⟨O, acc⟩ = ⟨O, acc⟩` in `T`. -/
 public def dLenStepNil (acc : Term) :
     Deriv (.eq (.app lenStepComb (.pair .zero acc)) (.pair .zero acc)) :=
   dEqTrans (dAbstract2 _ rfl .zero acc) (dIfZeroZero _ _)
 
-/-- `lenStepComb ⟨cons h t, acc⟩ = ⟨t, s acc⟩` in `T`. -/
 public def dLenStepCons (h t acc : Term) :
     Deriv (.eq (.app lenStepComb (.pair (consTerm h t) acc)) (.pair t (.succ acc))) :=
   dEqTrans3 (dAbstract2 _ rfl (consTerm h t) acc) (dIfZeroSucc _ _ _)
     (dCongPair (dTailCons h t) (.axRefl (.succ acc)))
 
-/-- List length combinator `lenComb · l`. -/
 public def lenComb : Fun :=
   abstract (.app .right (.app (iterComb lenStepComb) (.pair (.pair (.var 0) .zero) (.var 0))))
 
-/-- After `l` steps of `lenStepComb` from `⟨l, acc⟩`, the remaining list is `O`. -/
 public def dLenIterEmpty (l acc : Term) :
     Deriv (.eq (.app .left (.app (iterComb lenStepComb) (.pair (.pair l acc) l))) .zero) := by
   let lV := Term.var 1
@@ -189,7 +150,6 @@ public def dLenIterEmpty (l acc : Term) :
     (dEqTrans (dCongApp subComb (dCongPair (.axRefl _) (dEqSymm (dSubSelf l))))
       (hInd.subst3 l l acc))
 
-/-- Running `lenStepComb` for `l + m` steps yields the same state as `l` steps. -/
 public def dLenIterExtra (l acc m : Term) :
     Deriv (.eq (.app (iterComb lenStepComb) (.pair (.pair l acc) (.app addComb (.pair l m))))
       (.app (iterComb lenStepComb) (.pair (.pair l acc) l))) := by
@@ -204,8 +164,6 @@ public def dLenIterExtra (l acc m : Term) :
       (dEqSymm hSplit)
   exact dEqTrans (dIterAdd lenStepComb _ l m) (.mp (dIterFixed lenStepComb sEnd m) hFix)
 
-/-- Accumulator-shift invariant for `lenStepComb`:
-`iter lenStepComb ⟨l, acc⟩ n = ⟨left (iter ⟨l, O⟩ n), acc + right (iter ⟨l, O⟩ n)⟩`. -/
 public def dLenIterShift (l acc n : Term) :
     Deriv (.eq (.app (iterComb lenStepComb) (.pair (.pair l acc) n))
       (.pair (.app .left (.app (iterComb lenStepComb) (.pair (.pair l .zero) n)))
@@ -283,12 +241,10 @@ public def dLenIterShift (l acc n : Term) :
                 (DerivCtx.congPair (.eqRefl accV) (DerivCtx.eqSymm hR0)))))
   exact hInd.subst3 n l acc
 
-/-- `lenComb · O = O` in `T`. -/
 public def dLenNil : Deriv (.eq (.app lenComb .zero) .zero) :=
   dEqTrans3 (dAbstract _ rfl .zero)
     (dCongApp .right (dIterZero lenStepComb _)) (.axRightPair .zero .zero)
 
-/-- `lenComb · (consTerm h t) = s (lenComb · t)` in `T`. -/
 public def dLenCons (h t : Term) :
     Deriv (.eq (.app lenComb (consTerm h t)) (.succ (.app lenComb t))) := by
   have htLe : Deriv (.eq (.app subComb (.pair t (.pair h t))) .zero) := by
@@ -310,7 +266,6 @@ public def dLenCons (h t : Term) :
     (dEqTrans (.axRightPair _ _) (dEqTrans (dSuccAdd .zero _) (dCongSucc (dZeroAdd _))))
     (dCongSucc (dEqSymm (dAbstract _ rfl t)))
 
-/-- `lenComb · l = O ⊃ l = O` in `T`. -/
 public def dLenEqZero (l : Term) :
     Deriv (.imp (.eq (.app lenComb l) .zero) (.eq l .zero)) := by
   refine (DerivCtx.casesZeroSucc l ?_ ?_).deduct.toDeriv
@@ -325,7 +280,6 @@ public def dLenEqZero (l : Term) :
         (DerivCtx.congApp lenComb (DerivCtx.eqSymm hCons)) .hyp1
     exact DerivCtx.exFalso _ (.succNeZero _) hLenS
 
-/-- Exact length of `dropComb`: `len (drop l n) = len l - n` in `T`. -/
 public def dLenDrop (l n : Term) :
     Deriv (.eq (.app lenComb (.app dropComb (.pair l n)))
       (.app subComb (.pair (.app lenComb l) n))) := by
@@ -370,15 +324,10 @@ public def dLenDrop (l n : Term) :
           (DerivCtx.eqSymm (.ofDeriv (dSubSucc (.app lenComb lV) nV)))
   exact hInd.subst2 n l
 
-/-- Dropping `len l` elements empties `l`: `drop l (len l) = O` in `T`. -/
 public def dDropLenZero (l : Term) :
     Deriv (.eq (.app dropComb (.pair l (.app lenComb l))) .zero) :=
   .mp (dLenEqZero _) (dEqTrans (dLenDrop l (.app lenComb l)) (dSubSelf (.app lenComb l)))
 
-/-! ### Section 2: Object-Level List Append `appendComb` -/
-
-/-- Auxiliary `prec`-based builder `buildAppendComb ⟨⟨l₁, l₂⟩, k⟩`:
-prepends the last `k` elements of `l₁` onto `l₂`. -/
 public def buildAppendComb : Fun :=
   .prec .right (abstract3
     (consTerm
@@ -386,12 +335,10 @@ public def buildAppendComb : Fun :=
         (.app subComb (.pair (.app lenComb (.app .left (.var 0))) (.succ (.var 1)))))))
       (.var 2)))
 
-/-- `buildAppendComb ⟨⟨l₁, l₂⟩, O⟩ = l₂` in `T`. -/
 public def dBuildAppendZero (l₁ l₂ : Term) :
     Deriv (.eq (.app buildAppendComb (.pair (.pair l₁ l₂) .zero)) l₂) :=
   dEqTrans (.axPrecZero .right _ (.pair l₁ l₂)) (.axRightPair l₁ l₂)
 
-/-- `buildAppendComb ⟨⟨l₁, l₂⟩, s k⟩ = cons (head (drop l₁ (len l₁ - s k))) (buildAppend ... k)`. -/
 public def dBuildAppendSucc (l₁ l₂ k : Term) :
     Deriv (.eq (.app buildAppendComb (.pair (.pair l₁ l₂) (.succ k)))
       (consTerm
@@ -411,7 +358,6 @@ public def dBuildAppendSucc (l₁ l₂ k : Term) :
     (.axRefl (.app buildAppendComb (.pair (.pair l₁ l₂) k))))
   exact dEqTrans3 h1 h2 h3
 
-/-- Helper arithmetic lemma: `k ≤ m ⊃ s m - k = s (m - k)` in `T`. -/
 public def dSuccSubOfLe (k m : Term) :
     Deriv (.imp (.eq (.app subComb (.pair k m)) .zero)
       (.eq (.app subComb (.pair (.succ m) k)) (.succ (.app subComb (.pair m k))))) := by
@@ -426,8 +372,6 @@ public def dSuccSubOfLe (k m : Term) :
     (DerivCtx.congApp subComb (DerivCtx.congPair hSM (.eqRefl k)))
     (.ofDeriv (dSubAddCancel k (.succ (.app subComb (.pair m k)))))).deduct.toDeriv
 
-/-- Invariance of `buildAppend` on prefixes `k ≤ len t`:
-`k ≤ len t ⊃ buildAppend ⟨⟨cons h t, l₂⟩, k⟩ = buildAppend ⟨⟨t, l₂⟩, k⟩`. -/
 public def dBuildAppendConsPrefix (h t l₂ k : Term) :
     Deriv (.imp (.eq (.app subComb (.pair k (.app lenComb t))) .zero)
       (.eq (.app buildAppendComb (.pair (.pair (consTerm h t) l₂) k))
@@ -470,24 +414,20 @@ public def dBuildAppendConsPrefix (h t l₂ k : Term) :
         (DerivCtx.eqSymm (.ofDeriv (dBuildAppendSucc tV lV kV)))).deduct
   exact hInd.subst4 k h t l₂
 
-/-- Object-level list append combinator `appendComb ⟨l₁, l₂⟩`. -/
 public def appendComb : Fun :=
   abstract2 (.app buildAppendComb (.pair (.pair (.var 0) (.var 1)) (.app lenComb (.var 0))))
 
-/-- Unfolding equation for `appendComb` in `T`. -/
 public def dAppendUnfold (l₁ l₂ : Term) :
     Deriv (.eq (.app appendComb (.pair l₁ l₂))
       (.app buildAppendComb (.pair (.pair l₁ l₂) (.app lenComb l₁)))) :=
   dAbstract2 _ rfl l₁ l₂
 
-/-- `appendComb ⟨O, l₂⟩ = l₂` in `T`. -/
 public def dAppendNil (l₂ : Term) :
     Deriv (.eq (.app appendComb (.pair .zero l₂)) l₂) :=
   dEqTrans3 (dAppendUnfold .zero l₂)
     (dCongApp buildAppendComb (dCongPair (.axRefl _) dLenNil))
     (dBuildAppendZero .zero l₂)
 
-/-- `appendComb ⟨cons h t, l₂⟩ = cons h (appendComb ⟨t, l₂⟩)` in `T`. -/
 public def dAppendCons (h t l₂ : Term) :
     Deriv (.eq (.app appendComb (.pair (consTerm h t) l₂))
       (consTerm h (.app appendComb (.pair t l₂)))) := by
@@ -511,7 +451,6 @@ public def dAppendCons (h t l₂ : Term) :
   exact dEqTrans3 hUnf (dBuildAppendSucc (consTerm h t) l₂ (.app lenComb t))
     (dCongSucc (dCongPair hHead hTail))
 
-/-- Associativity of `appendComb`: `append (append l₁ l₂) l₃ = append l₁ (append l₂ l₃)` in `T`. -/
 public def dAppendAssoc (l₁ l₂ l₃ : Term) :
     Deriv (.eq (.app appendComb (.pair (.app appendComb (.pair l₁ l₂)) l₃))
       (.app appendComb (.pair l₁ (.app appendComb (.pair l₂ l₃))))) := by
@@ -540,7 +479,6 @@ public def dAppendAssoc (l₁ l₂ l₃ : Term) :
     (hInd.subst4 (.app lenComb l₁) l₁ l₂ l₃)
     (dEqSymm (dAppendUnfold l₁ (.app appendComb (.pair l₂ l₃))))
 
-/-- Meta-level exact evaluation of `appendComb` on encoded lists. -/
 public theorem evalFun_appendComb (l₁ l₂ : List Nat) :
     evalFun appendComb (cantorPair (encodeList l₁) (encodeList l₂)) = encodeList (l₁ ++ l₂) := by
   induction l₁ with
@@ -556,9 +494,6 @@ public theorem evalFun_appendComb (l₁ l₂ : List Nat) :
     simp only [encodeList_cons, consCode_eq, List.cons_append]
     rw [hstep, ih]
 
-/-! ### Section 3: Membership Monotonicity Under Append -/
-
-/-- Right-append membership monotonicity: `mem x l₂ = O ⊃ mem x (append l₁ l₂) = O` in `T`. -/
 public def dMemAppendRight (x l₁ l₂ : Term) :
     Deriv (.imp (.eq (.app memComb (.pair x l₂)) .zero)
       (.eq (.app memComb (.pair x (.app appendComb (.pair l₁ l₂)))) .zero)) := by
@@ -584,7 +519,6 @@ public def dMemAppendRight (x l₁ l₂ : Term) :
     (DerivCtx.congApp memComb (DerivCtx.congPair (.eqRefl x) (.ofDeriv (dAppendUnfold l₁ l₂))))
     (.mp (.ofDeriv hInst) .hyp0)).deduct.toDeriv
 
-/-- Left-append membership monotonicity: `mem x l₁ = O ⊃ mem x (append l₁ l₂) = O` in `T`. -/
 public def dMemAppendLeft (x l₁ l₂ : Term) :
     Deriv (.imp (.eq (.app memComb (.pair x l₁)) .zero)
       (.eq (.app memComb (.pair x (.app appendComb (.pair l₁ l₂)))) .zero)) := by
@@ -700,27 +634,20 @@ public def dMemAppendLeft (x l₁ l₂ : Term) :
     (DerivCtx.congApp memComb (DerivCtx.congPair (.eqRefl x) (.ofDeriv (dAppendUnfold l₁ l₂))))
     (.mp (.mp (.ofDeriv hInst) (.ofDeriv (dSubSelf (.app lenComb l₁)))) hMemSuf)).deduct.toDeriv
 
-/-! ### Section 4: Primitive Recursive Boolean Connectives (`O` = true) -/
-
-/-- Boolean negation combinator (`O ↦ s O`, `s _ ↦ O`). -/
 public def notComb : Fun :=
   abstract (.app ifZeroComb (.pair (.pair (.succ .zero) .zero) (.var 0)))
 
-/-- `notComb · O = s O` in `T`. -/
 public def dNotZero : Deriv (.eq (.app notComb .zero) (.succ .zero)) :=
   dEqTrans (dAbstract _ rfl .zero) (dIfZeroZero (.succ .zero) .zero)
 
-/-- `notComb · (s x) = O` in `T`. -/
 public def dNotSucc (x : Term) : Deriv (.eq (.app notComb (.succ x)) .zero) :=
   dEqTrans (dAbstract _ rfl (.succ x)) (dIfZeroSucc (.succ .zero) .zero x)
 
-/-- `x ≠ O ⊃ notComb · x = O` in `T`. -/
 public def dNotOfNeZero (x : Term) :
     Deriv (.imp (.neg (.eq x .zero)) (.eq (.app notComb x) .zero)) :=
   (DerivCtx.eqTrans (.ofDeriv (dAbstract _ rfl x))
     (.mp (.ofDeriv (dIfZeroNeZero (.succ .zero) .zero x)) .hyp0)).deduct.toDeriv
 
-/-- `notComb · x = O ⊃ x ≠ O` in `T`. -/
 public def dNeZeroOfNot (x : Term) :
     Deriv (.imp (.eq (.app notComb x) .zero) (.neg (.eq x .zero))) :=
   (DerivCtx.negIntro
@@ -728,37 +655,30 @@ public def dNeZeroOfNot (x : Term) :
       (DerivCtx.congApp notComb (DerivCtx.eqSymm .hyp0)) .hyp1)
     (.succNeZero .zero)).deduct.toDeriv
 
-/-- Boolean conjunction (`andComb ⟨a, b⟩ = a + b`; `O` iff `a = O ∧ b = O`). -/
 public def andComb : Fun := addComb
 
-/-- `a = O ⊃ b = O ⊃ andComb ⟨a, b⟩ = O` in `T`. -/
 public def dAndIntro (a b : Term) :
     Deriv (.imp (.eq a .zero) (.imp (.eq b .zero) (.eq (.app andComb (.pair a b)) .zero))) :=
   (DerivCtx.eqTrans (DerivCtx.congApp addComb (DerivCtx.congPair .hyp1 .hyp0))
     (.ofDeriv (dAddZero .zero))).deduct.deduct.toDeriv
 
-/-- `andComb ⟨a, b⟩ = O ⊃ a = O` in `T`. -/
 public def dAndLeft (a b : Term) :
     Deriv (.imp (.eq (.app andComb (.pair a b)) .zero) (.eq a .zero)) :=
   dAddEqZeroLeft a b
 
-/-- `andComb ⟨a, b⟩ = O ⊃ b = O` in `T`. -/
 public def dAndRight (a b : Term) :
     Deriv (.imp (.eq (.app andComb (.pair a b)) .zero) (.eq b .zero)) :=
   dAddEqZeroRight a b
 
-/-- Boolean disjunction (`orComb ⟨a, b⟩ = if a = O then O else b`). -/
 public def orComb : Fun :=
   abstract2 (.app ifZeroComb (.pair (.pair .zero (.var 1)) (.var 0)))
 
-/-- `a = O ⊃ orComb ⟨a, b⟩ = O` in `T`. -/
 public def dOrLeft (a b : Term) :
     Deriv (.imp (.eq a .zero) (.eq (.app orComb (.pair a b)) .zero)) :=
   (DerivCtx.eqTrans3 (.ofDeriv (dAbstract2 _ rfl a b))
     (DerivCtx.congApp ifZeroComb (DerivCtx.congPair (.eqRefl _) .hyp0))
     (.ofDeriv (dIfZeroZero .zero b))).deduct.toDeriv
 
-/-- `b = O ⊃ orComb ⟨a, b⟩ = O` in `T`. -/
 public def dOrRight (a b : Term) :
     Deriv (.imp (.eq b .zero) (.eq (.app orComb (.pair a b)) .zero)) := by
   refine (DerivCtx.byCases (P := .eq a .zero) ?_ ?_).deduct.toDeriv
@@ -766,7 +686,6 @@ public def dOrRight (a b : Term) :
   · exact DerivCtx.eqTrans3 (.ofDeriv (dAbstract2 _ rfl a b))
       (.mp (.ofDeriv (dIfZeroNeZero .zero b a)) .hyp0) .hyp1
 
-/-- `orComb ⟨a, b⟩ = O ⊃ a ≠ O ⊃ b = O` in `T`. -/
 public def dOrElim (a b : Term) :
     Deriv (.imp (.eq (.app orComb (.pair a b)) .zero)
       (.imp (.neg (.eq a .zero)) (.eq b .zero))) :=
@@ -774,19 +693,13 @@ public def dOrElim (a b : Term) :
     (DerivCtx.eqSymm (.mp (.ofDeriv (dIfZeroNeZero .zero b a)) .hyp0))
     (DerivCtx.eqSymm (.ofDeriv (dAbstract2 _ rfl a b))) .hyp1).deduct.deduct.toDeriv
 
-/-- Strict inequality combinator `ltComb ⟨a, b⟩ = s a - b` (`O` iff `a < b`). -/
 public def ltComb : Fun :=
   abstract2 (.app subComb (.pair (.succ (.var 0)) (.var 1)))
 
-/-- `ltComb ⟨a, b⟩ = s a - b` in `T`. -/
 public def dLtComb (a b : Term) :
     Deriv (.eq (.app ltComb (.pair a b)) (.app subComb (.pair (.succ a) b))) :=
   dAbstract2 _ rfl a b
 
-/-! ### Section 5: Least-Witness Search Combinator `firstHitComb` -/
-
-/-- `firstHitComb P ⟨param, k⟩` returns the least `j < k` such that `P ⟨param, j⟩ = O`, or `k`
-if no such `j < k` exists. -/
 public def firstHitComb (P : Fun) : Fun :=
   .prec .zero (abstract3
     (.app ifZeroComb (.pair
@@ -796,12 +709,10 @@ public def firstHitComb (P : Fun) : Fun :=
         (.var 2))
       (.app subComb (.pair (.var 1) (.var 2))))))
 
-/-- `firstHitComb P ⟨param, O⟩ = O` in `T`. -/
 public def dFirstHitZero (P : Fun) (param : Term) :
     Deriv (.eq (.app (firstHitComb P) (.pair param .zero)) .zero) :=
   dEqTrans (.axPrecZero .zero _ param) (.axZero param)
 
-/-- Recursive step equation of `firstHitComb P` in `T`. -/
 public def dFirstHitSucc (P : Fun) (param k : Term) :
     Deriv (.eq (.app (firstHitComb P) (.pair param (.succ k)))
       (.app ifZeroComb (.pair
@@ -812,7 +723,6 @@ public def dFirstHitSucc (P : Fun) (param k : Term) :
   dEqTrans (.axPrecSucc .zero _ param k)
     (dAbstract3 _ rfl param k (.app (firstHitComb P) (.pair param k)))
 
-/-- `firstHitComb P ⟨param, k⟩ ≤ k` in `T`. -/
 public def dFirstHitLe (P : Fun) (param k : Term) :
     Deriv (.eq (.app subComb (.pair (.app (firstHitComb P) (.pair param k)) k)) .zero) := by
   let pV := Term.var 1
@@ -853,7 +763,6 @@ public def dFirstHitLe (P : Fun) (param k : Term) :
           (.mp (.ofDeriv (dLeSuccRight (fh kV) kV)) .hyp1)
   exact hInd.subst2 k param
 
-/-- Soundness of `firstHitComb`: if `firstHit P ⟨param, k⟩ ≠ k`, then `P ⟨param, firstHit⟩ = O`. -/
 public def dFirstHitSound (P : Fun) (param k : Term) :
     Deriv (.imp (.neg (.eq (.app (firstHitComb P) (.pair param k)) k))
       (.eq (.app P (.pair param (.app (firstHitComb P) (.pair param k)))) .zero)) := by
@@ -898,7 +807,6 @@ public def dFirstHitSound (P : Fun) (param k : Term) :
           (DerivCtx.congApp P (DerivCtx.congPair (.eqRefl pV) hVal)) (.mp .hyp2 hNeK)
   exact hInd.subst2 k param
 
-/-- Minimality of `firstHitComb`: if `j < firstHit P ⟨param, k⟩`, then `P ⟨param, j⟩ ≠ O`. -/
 public def dFirstHitMinimal (P : Fun) (param k j : Term) :
     Deriv (.imp (.eq (.app subComb (.pair (.succ j) (.app (firstHitComb P) (.pair param k))))
         .zero)
@@ -972,8 +880,6 @@ public def dFirstHitMinimal (P : Fun) (param k j : Term) :
           (DerivCtx.congApp subComb (DerivCtx.congPair (.eqRefl _) (DerivCtx.eqSymm hVal))) .hyp1)
   exact hInd.subst3 k param j
 
-/-- Completeness of `firstHitComb`: if `P ⟨param, j⟩ = O`, then `firstHit P ⟨param, k⟩ ≤ j`
-(for any `k`). In particular, when `j < k`, `firstHit P ⟨param, k⟩ ≠ k`. -/
 public def dFirstHitComplete (P : Fun) (param k j : Term) :
     Deriv (.imp (.eq (.app P (.pair param j)) .zero)
       (.eq (.app subComb (.pair (.app (firstHitComb P) (.pair param k)) j)) .zero)) := by
@@ -986,12 +892,6 @@ public def dFirstHitComplete (P : Fun) (param k j : Term) :
       .mp (.ofDeriv (dGtOfNotLe (.app (firstHitComb P) (.pair param k)) j)) .hyp0
     exact DerivCtx.exFalso _ (.mp (.ofDeriv (dFirstHitMinimal P param k j)) hLt) .hyp1
 
-/-! ### Section 6: Universal Strict Stack-Framing Theorem -/
-
-/-- Generic strict stack-framing theorem in `T`:
-if `step · O = O` (absorbing error state `O`) and `step` commutes with `frame ⟨·, ctx⟩` on every
-non-failing state (`step · s ≠ O`), then any `t`-step non-failing run `iter step ⟨s, t⟩ ≠ O`
-commutes with `frame ⟨·, ctx⟩`. -/
 public def dStrictFrame (step frame : Fun)
     (hErr : Deriv (.eq (.app step .zero) .zero))
     (hStep : (s ctx : Term) → Deriv (.imp (.neg (.eq (.app step s) .zero))

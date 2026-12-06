@@ -1,33 +1,7 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumPerfectRecords
 
-/- @dashboard
-id: finite_quantum_record_nondisturbance
-label: Nondisturbing quantum record readout
-phase: 6
-difficulty: hard
-blocks:
-blockedBy: finite_quantum_perfect_records
-desc: Actual CP readout branches and a CPTP channel preserve orthogonal quantum records.
-relevance: Earns nondisturbing readout without assuming independence or changing opaque QD.
-ref: Projective measurement and the Luders instrument
-integrity: 100
-findings: 0
-contagion: 0
----
-# Actual nondisturbing readout
+/-! Nondisturbing quantum record readout — Actual CP readout branches and a CPTP channel preserve orthogonal quantum records. -/
 
-The readout effects are the preceding leaf's actual support projections with
-an explicit complementary default outcome. The branch maps and their channel
-are constructed from those matrices. No branch-normalization assumption is
-introduced: wrong-label branches are zero and the correct branch retains the
-actual input density matrix. Readout alone does not imply independence or SBS.
--/
-
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder
 open HermitianMat
@@ -37,7 +11,6 @@ open FiniteQuantumPerfectRecords FiniteQuantumRecordDiscrimination
 
 variable {d ι : Type*} [Fintype d] [DecidableEq d] [Fintype ι] [DecidableEq ι]
 
-/-- Each selected projector annihilates the unused complementary subspace. -/
 theorem selectedProjection_mul_complement (a : Finset ι) (ρ : ι → MState d)
     (horth : ∀ i ∈ a, ∀ j ∈ a, i ≠ j → (ρ i).m * (ρ j).m = 0) (i : ι) :
     (selectedProjection a ρ i).mat * (1 - ∑ j, selectedProjection a ρ j).mat = 0 := by
@@ -51,7 +24,6 @@ theorem selectedProjection_mul_complement (a : Finset ι) (ρ : ι → MState d)
     · simp
   rw [mat_sub, mat_one, mul_sub, mul_one, hs, sub_self]
 
-/-- The completed effects are actual projections, not just positive contractions. -/
 theorem selectedPOVM_projective (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
     (horth : ∀ i ∈ a, ∀ j ∈ a, i ≠ j → (ρ i).m * (ρ j).m = 0) (i : ι) :
     IsStarProjection ((selectedPOVM i0 a ρ horth).mats i).mat := by
@@ -68,7 +40,6 @@ theorem selectedPOVM_projective (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
     · exact selectedProjection_mul_complement a ρ horth i
   · simpa using hp
 
-/-- Distinct completed readout projections have zero product. -/
 theorem selectedPOVM_orthogonal (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
     (horth : ∀ i ∈ a, ∀ j ∈ a, i ≠ j → (ρ i).m * (ρ j).m = 0)
     (j k : ι) (hjk : j ≠ k) :
@@ -87,13 +58,9 @@ theorem selectedPOVM_orthogonal (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
   · simp only [if_neg hj, if_pos hk, add_zero, mat_add, mul_add, hz, hPR, add_zero]
   · simp only [if_neg hj, if_neg hk, add_zero, hz]
 
-/-- Conjugation by an effect is CP. For a projection it is the actual Luders branch;
-    no square-root-instrument identification is claimed for general effects. -/
 def effectBranch (Λ : POVM ι d) (j : ι) : CPMap d d ℂ where
   toLinearMap := MatrixMap.conj (Λ.mats j).mat
   cp := MatrixMap.conj_isCompletelyPositive _
-
-#check effectBranch
 
 omit [DecidableEq ι] in
 theorem effectBranch_map (Λ : POVM ι d) (j : ι) (X : Matrix d d ℂ) :
@@ -110,12 +77,9 @@ theorem projective_kraus_normalized (Λ : POVM ι d)
     _ = ∑ j, (Λ.mats j).mat := Finset.sum_congr rfl fun j _ => (hp j).isIdempotentElem
     _ = 1 := by rw [← mat_finset_sum, Λ.normalized, mat_one]
 
-/-- A genuine CPTP channel, with Kraus normalization earned from projectivity. -/
 def ludersChannel (Λ : POVM ι d) (hp : ∀ j, IsStarProjection (Λ.mats j).mat) :
     CPTPMap d d :=
   CPTPMap.of_kraus_CPTPMap (fun j => (Λ.mats j).mat) (projective_kraus_normalized Λ hp)
-
-#check ludersChannel
 
 omit [DecidableEq ι] in
 theorem ludersChannel_map (Λ : POVM ι d)
@@ -124,7 +88,6 @@ theorem ludersChannel_map (Λ : POVM ι d)
   change (MatrixMap.of_kraus (fun j => (Λ.mats j).mat) (fun j => (Λ.mats j).mat)) X = _
   simp [MatrixMap.of_kraus, effectBranch_map, conjTranspose_mat]
 
-/- Every branch has exactly its Born probability as its unnormalized output trace. -/
 omit [DecidableEq ι] in
 theorem effectBranch_trace (Λ : POVM ι d)
     (hp : ∀ j, IsStarProjection (Λ.mats j).mat) (j : ι) (σ : MState d) :
@@ -135,7 +98,6 @@ theorem effectBranch_trace (Λ : POVM ι d)
   exact (inner_eq_re_trace (Λ.mats j) σ.M).symm
 
 omit [DecidableEq ι] in
-/-- Actual branch probabilities are nonnegative and at most one. -/
 theorem effectBranch_trace_bounds (Λ : POVM ι d)
     (hp : ∀ j, IsStarProjection (Λ.mats j).mat) (j : ι) (σ : MState d) :
     0 ≤ ((effectBranch Λ j).map σ.m).trace.re ∧
@@ -143,7 +105,6 @@ theorem effectBranch_trace_bounds (Λ : POVM ι d)
   rw [effectBranch_trace Λ hp]
   exact (Λ.measure σ j).2
 
-/-- The complement has zero action on every selected record. -/
 theorem selectedComplement_mul_state (a : Finset ι) (ρ : ι → MState d)
     (horth : ∀ i ∈ a, ∀ j ∈ a, i ≠ j → (ρ i).m * (ρ j).m = 0)
     (i : ι) (hi : i ∈ a) : (1 - ∑ j, selectedProjection a ρ j).mat * (ρ i).m = 0 := by
@@ -151,7 +112,6 @@ theorem selectedComplement_mul_state (a : Finset ι) (ρ : ι → MState d)
   simp_rw [selectedProjection_mul_state a ρ horth i hi]
   simp
 
-/-- Actual effect action; the default complement contributes zero on active records. -/
 theorem selectedPOVM_mul_state (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
     (horth : ∀ i ∈ a, ∀ j ∈ a, i ≠ j → (ρ i).m * (ρ j).m = 0)
     (i : ι) (hi : i ∈ a) (j : ι) :
@@ -164,7 +124,6 @@ theorem selectedPOVM_mul_state (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
   · rw [if_pos hj0, selectedComplement_mul_state a ρ horth i hi, add_zero]
   · rw [if_neg hj0, mat_zero, zero_mul, add_zero]
 
-/-- The completely positive branch retains the record exactly on its correct label. -/
 theorem selectedBranch_record (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
     (horth : ∀ i ∈ a, ∀ j ∈ a, i ≠ j → (ρ i).m * (ρ j).m = 0)
     (i : ι) (hi : i ∈ a) (j : ι) :
@@ -180,7 +139,6 @@ theorem selectedBranch_record (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
       Matrix.conjTranspose_conjTranspose] using congrArg Matrix.conjTranspose h
   · simp [hji]
 
-/-- The genuine nonselective CPTP channel preserves every active density state. -/
 theorem selectedChannel_record (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
     (horth : ∀ i ∈ a, ∀ j ∈ a, i ≠ j → (ρ i).m * (ρ j).m = 0)
     (i : ι) (hi : i ∈ a) :
@@ -191,7 +149,6 @@ theorem selectedChannel_record (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
   simp_rw [selectedBranch_record i0 a ρ horth i hi]
   simp
 
-/-- The actual complete outcome distribution is concentrated at the active record label. -/
 theorem selectedPOVM_Born (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
     (horth : ∀ i ∈ a, ∀ j ∈ a, i ≠ j → (ρ i).m * (ρ j).m = 0)
     (i : ι) (hi : i ∈ a) (j : ι) :
@@ -200,7 +157,6 @@ theorem selectedPOVM_Born (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
   rw [selectedBranch_record i0 a ρ horth i hi j]
   split_ifs <;> simp
 
-/-- The actual three mixed records have a single nondisturbing projective readout. -/
 def mixedReadout : POVM (Fin 3) (Fin 3 × Fin 2) :=
   selectedPOVM 0 Finset.univ blockRecord (fun i _ j _ hij => blockRecord_orthogonal i j hij)
 
@@ -209,9 +165,6 @@ theorem mixedReadout_projective (j : Fin 3) : IsStarProjection (mixedReadout.mat
 
 def mixedChannel : CPTPMap (Fin 3 × Fin 2) (Fin 3 × Fin 2) :=
   ludersChannel mixedReadout mixedReadout_projective
-
-#check mixedReadout
-#check mixedChannel
 
 theorem three_mixed_nondisturbance_control (i : Fin 3) :
     mixedChannel (blockRecord i) = blockRecord i ∧
@@ -235,7 +188,6 @@ theorem inactive_selected_orthogonal :
   intro i hi j hj hij
   fin_cases i <;> fin_cases j <;> simp_all [inactiveRecords]
 
-/-- The explicit complementary default is the inactive label in this control. -/
 def inactiveReadout : POVM (Fin 3) (Fin 2) :=
   selectedPOVM 2 {0, 1} inactiveRecords inactive_selected_orthogonal
 
@@ -246,10 +198,6 @@ theorem inactiveReadout_projective (j : Fin 3) :
 def inactiveChannel : CPTPMap (Fin 2) (Fin 2) :=
   ludersChannel inactiveReadout inactiveReadout_projective
 
-#check inactiveReadout
-#check inactiveChannel
-
-/-- An inactive duplicate is preserved but is read as label zero, never its inactive label. -/
 theorem inactive_overlap_control :
     weightedSuccess inactivePrior inactiveRecords inactiveReadout = 1 ∧
     (∀ i ∈ ({0, 1} : Finset (Fin 3)), inactiveChannel (inactiveRecords i) = inactiveRecords i) ∧
@@ -272,7 +220,6 @@ theorem inactive_overlap_control :
   · rw [show inactiveRecords 2 = inactiveRecords 0 from rfl]; simpa using hb 0
   · rw [show inactiveRecords 2 = inactiveRecords 0 from rfl]; simpa using hb 2
 
-/-- The concrete basis POVM supplies a projective channel on the overlapping controls. -/
 theorem basisReadout_projective (j : Fin 2) : IsStarProjection (basisPOVM.mats j).mat := by
   constructor
   · change (basisPOVM.mats j).mat * (basisPOVM.mats j).mat = (basisPOVM.mats j).mat
@@ -285,9 +232,6 @@ theorem basisReadout_projective (j : Fin 2) : IsStarProjection (basisPOVM.mats j
 
 def basisChannel : CPTPMap (Fin 2) (Fin 2) := ludersChannel basisPOVM basisReadout_projective
 
-#check basisChannel
-
-/-- A direct matrix computation shows the basis readout erases this off-diagonal coherence. -/
 theorem basisChannel_xState (r : Prob) : basisChannel (xState r) = zState 0 := by
   apply MState.ext_m
   rw [CPTPMap.mat_coe_eq_apply_mat]
@@ -301,8 +245,6 @@ theorem basisChannel_xState (r : Prob) : basisChannel (xState r) = zState 0 := b
       HermitianMat.mat_sub, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply,
       -HermitianMat.mat_apply]
 
-/-- Overlapping active mixed records cannot all be read perfectly.
-    An explicit projective readout disturbs one of them. -/
 theorem overlapping_active_control :
     (¬ ∃ Λ : POVM (Fin 3) (Fin 2),
       ∀ i, (Λ.measure (nonorthogonalRecords i) i : ℝ) = 1) ∧
@@ -314,7 +256,6 @@ theorem overlapping_active_control :
   rw [zState_matrix, xState_matrix] at he
   norm_num at he
 
-/-- An actual normalized cq density state, with a classical label register and quantum records. -/
 def cqState (w : ProbDistribution ι) (ρ : ι → MState d) : MState (ι × d) where
   M := ∑ i, (w i : ℝ) • ((MState.ofClassical (ProbDistribution.constant i)).prod (ρ i)).M
   nonneg := Finset.sum_nonneg fun i _ => smul_nonneg (w i).2.1 (MState.prod _ _).nonneg
@@ -328,13 +269,8 @@ def cqState (w : ProbDistribution ι) (ρ : ι → MState d) : MState (ι × d) 
       | @insert i s hi ih => simp [Finset.sum_insert hi, ih]
     exact (ht Finset.univ).trans w.normalized
 
-#check cqState
-
-/-- Act only on the quantum record and retain the classical register. -/
 def localReadout (Λ : POVM ι d) (hp : ∀ j, IsStarProjection (Λ.mats j).mat) :
     CPTPMap (ι × d) (ι × d) := CPTPMap.prod (CPTPMap.id (dIn := ι)) (ludersChannel Λ hp)
-
-#check localReadout
 
 open scoped Kronecker in
 theorem localReadout_record_product (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
@@ -351,8 +287,6 @@ theorem localReadout_record_product (i0 : ι) (a : Finset ι) (ρ : ι → MStat
   rw [h]
   rfl
 
-/-- The local CPTP readout preserves the entire cq joint state. Zero-weight records
-    require neither support selection nor orthogonality with active records. -/
 theorem cqState_nondisturbance (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
     (horth : ∀ i ∈ a, ∀ j ∈ a, i ≠ j → (ρ i).m * (ρ j).m = 0)
     (w : ProbDistribution ι) (hw : ∀ i, w i ≠ 0 → i ∈ a) :
@@ -373,14 +307,12 @@ theorem cqState_nondisturbance (i0 : ι) (a : Finset ι) (ρ : ι → MState d)
       (localReadout_record_product i0 a ρ horth i (hw i hi)
         (MState.ofClassical (ProbDistribution.constant i)))
 
-/-- Positive three-label cq data are preserved as an actual joint density state. -/
 theorem mixed_cq_control :
     localReadout mixedReadout mixedReadout_projective
       (cqState ProbDistribution.uniform blockRecord) =
     cqState ProbDistribution.uniform blockRecord := by
   exact cqState_nondisturbance 0 Finset.univ blockRecord _ _ (fun i _ => Finset.mem_univ i)
 
-/-- The inactive duplicated record also satisfies the full cq preservation theorem. -/
 theorem inactive_cq_control :
     localReadout inactiveReadout inactiveReadout_projective
       (cqState inactivePrior inactiveRecords) = cqState inactivePrior inactiveRecords := by
@@ -425,24 +357,5 @@ assert_pure_kernel localReadout_record_product
 assert_pure_kernel cqState_nondisturbance
 assert_pure_kernel mixed_cq_control
 assert_pure_kernel inactive_cq_control
-
-#print axioms selectedPOVM_projective
-#print axioms selectedPOVM_orthogonal
-#print axioms effectBranch
-#print axioms ludersChannel
-#print axioms effectBranch_trace
-#print axioms selectedBranch_record
-#print axioms selectedChannel_record
-#print axioms selectedPOVM_Born
-#print axioms three_mixed_nondisturbance_control
-#print axioms inactive_overlap_control
-#print axioms basisChannel_xState
-#print axioms overlapping_active_control
-
-#print axioms cqState
-#print axioms localReadout
-#print axioms cqState_nondisturbance
-#print axioms mixed_cq_control
-#print axioms inactive_cq_control
 
 end PhysProof.QuantumDarwinism.FiniteQuantumRecordNondisturbance

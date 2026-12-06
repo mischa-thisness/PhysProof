@@ -1,9 +1,7 @@
 import PhysProof.Foundations.Complexity.CookLevin.CNFFamilyMachine
 
-/-! A polynomial-time CNF printer for fixed-width local Boolean verifiers.
-The raw event functions must have bounded-expression witnesses and agree with
-the finite verifier on valid indices. These are constructive syntax obligations,
-not assumptions of polynomial runtime or satisfiability. -/
+/-! A polynomial-time CNF printer for fixed-width local Boolean verifiers. -/
+
 noncomputable section
 open scoped Classical
 namespace PhysProof.CookLevin
@@ -117,14 +115,11 @@ theorem computation_finite (F : Family k) : FiniteAlphabet F.computation.tm :=
   Output.realizes_alphabet CNFSerialization.encode F.formula
     (Classical.choose F.bits_def) (fun x => Classical.choose_spec F.bits_def x Fin.elim0)
 
-#check computation
 assert_pure_kernel computation
 assert_pure_kernel computation_finite
 assert_pure_kernel satisfiable_iff
 end Family
 
-/-- A zero-slot event tests the distinction between printing an empty clause and
-printing no clause. Both cases still have actual timed machines. -/
 def zeroSlots (accept : Bool) : Family 0 where
   verifier := fun _ => {
     «variables» := 0
@@ -143,8 +138,6 @@ example : (zeroSlots false).formula [] = [[]] := rfl
 example : (zeroSlots true).formula [] = [] := rfl
 example : CNFSerialization.encode ((zeroSlots false).formula []) = [true, false, false] := rfl
 example : CNFSerialization.encode ((zeroSlots true).formula []) = [false] := rfl
-#check (zeroSlots false).computation.outputsFun
-#check (zeroSlots true).computation.outputsFun
 assert_pure_kernel zeroSlots
 end CSPWriter
 end PhysProof.CookLevin

@@ -24,20 +24,7 @@ import TauCeti.Analysis.Contour.Curve.Rectangle
 import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Basic
 import TauCeti.NumberTheory.LSeries.RiemannZeta
 
-/-!
-# Zero-Counting Function and Riemann–Siegel Theta Function
-
-This module defines the Riemann–Siegel theta function `riemannSiegelTheta` and the zero-counting
-function `zetaZeroCount` (counting zeros of `zetaEntireCompletion` with `0 < Im ρ ≤ T` with
-multiplicity), and proves:
-
-1. Exact L-path argument principle identity `pi_mul_zetaZeroCount_eq` relating `π * N(T)` to
-   `θ(T) + π + arg ζ(2 + iT) - ∫_{1/2}^2 Im(ζ'/ζ(x + iT)) dx`.
-2. Exact zero count `abs_zetaZeroCount_sub_lt_half_of_re_pos`: whenever `Re ζ(σ + iT) > 0` for
-   all `σ ∈ [1/2, 2]`, `|N(T) - (θ(T) / π + 1)| < 1 / 2`.
-3. Explicit Stirling bound `abs_riemannSiegelTheta_sub_le` for `θ(T)` (`T ≥ 1`).
-4. Finite-height RH bridge `riemannHypothesis_of_zetaZeroCount_le_card`.
--/
+/-! Zero-Counting Function and Riemann–Siegel Theta Function — This module defines the Riemann–Siegel theta function `riemannSiegelTheta` and the zero-counting. -/
 
 open Complex Real MeasureTheory Set Filter Topology
 open scoped ComplexConjugate ComplexOrder
@@ -46,25 +33,19 @@ namespace ExplicitPrimeAbundancy
 
 public section
 
-/-- The Riemann–Siegel theta function
-`θ(T) = Im(logGamma(1/4 + i T / 2)) - (T / 2) log π`. -/
 noncomputable def riemannSiegelTheta (T : ℝ) : ℝ :=
   (TauCeti.logGamma ((1 / 4 : ℂ) + ((T / 2 : ℝ) : ℂ) * I)).im - (T / 2) * Real.log π
 
-/-- Defining formula for `riemannSiegelTheta`. -/
 theorem riemannSiegelTheta_eq (T : ℝ) :
     riemannSiegelTheta T =
       (TauCeti.logGamma ((1 / 4 : ℂ) + ((T / 2 : ℝ) : ℂ) * I)).im -
         (T / 2) * Real.log π := by
   rw [riemannSiegelTheta]
 
-/-- Number of nontrivial zeros of the Riemann zeta function with `0 < Im ρ ≤ T`,
-counted with multiplicity via `zetaEntireCompletion`. -/
 noncomputable def zetaZeroCount (T : ℝ) : ℕ :=
   ∑ᶠ ρ : ℂ, if 0 < ρ.im ∧ ρ.im ≤ T then
     analyticOrderNatAt TauCeti.LFunctions.zetaEntireCompletion ρ else 0
 
-/-- Defining formula for `zetaZeroCount`. -/
 theorem zetaZeroCount_eq (T : ℝ) :
     zetaZeroCount T =
       ∑ᶠ ρ : ℂ, if 0 < ρ.im ∧ ρ.im ≤ T then
@@ -77,7 +58,6 @@ theorem riemannSiegelTheta_zero : riemannSiegelTheta 0 = 0 := by
   have hq : (1 / 4 : ℂ) = ((1 / 4 : ℝ) : ℂ) := by norm_num
   rw [hq, TauCeti.logGamma_ofReal (by norm_num : (0 : ℝ) < 1 / 4), Complex.ofReal_im]
 
-/-- The Riemann–Siegel theta function is continuous on `ℝ`. -/
 theorem continuous_riemannSiegelTheta : Continuous riemannSiegelTheta := by
   have hmap : Continuous (fun T : ℝ ↦ (1 / 4 : ℂ) + ((T / 2 : ℝ) : ℂ) * I) :=
     continuous_const.add
@@ -89,8 +69,6 @@ theorem continuous_riemannSiegelTheta : Continuous riemannSiegelTheta := by
     TauCeti.differentiableOn_logGamma.continuousOn.comp_continuous hmap hslit
   exact (Complex.continuous_im.comp hlg).sub
     ((continuous_id.div_const 2).mul continuous_const)
-
-/-! ### 1. Basic properties of zeros of `zetaEntireCompletion` -/
 
 private theorem zetaEntireCompletion_anal :
     AnalyticOnNhd ℂ TauCeti.LFunctions.zetaEntireCompletion Set.univ :=
@@ -137,7 +115,6 @@ private theorem zetaEntireCompletion_ne_zero_of_im_eq_zero {s : ℂ} (hs : s.im 
   rw [← hsr, hζ0] at hlt
   exact lt_irrefl _ hlt
 
-/-- The set of zeros of `zetaEntireCompletion` with `|Im ρ| ≤ T` is finite. -/
 theorem finite_zeros_zetaEntireCompletion_strip (T : ℝ) :
     {ρ : ℂ | TauCeti.LFunctions.zetaEntireCompletion ρ = 0 ∧ |ρ.im| ≤ T}.Finite := by
   obtain ⟨R, S, hRgt, _, hS_iff, _⟩ :=
@@ -173,7 +150,6 @@ private theorem finite_support_zetaZeroCount (T : ℝ) :
     · rw [abs_of_pos hcond.1]; exact hcond.2
   · exact (hρ rfl).elim
 
-/-- The zero-counting function `zetaZeroCount` is monotone nondecreasing. -/
 theorem zetaZeroCount_mono {T₁ T₂ : ℝ} (h : T₁ ≤ T₂) :
     zetaZeroCount T₁ ≤ zetaZeroCount T₂ := by
   have hfin1 := finite_support_zetaZeroCount T₁
@@ -195,8 +171,6 @@ theorem zetaZeroCount_mono {T₁ T₂ : ℝ} (h : T₁ ≤ T₂) :
   · exact Nat.zero_le _
   · exact le_rfl
 
-/-- `zetaZeroCount` is constant across intervals `(T₁, T₂]` containing no zeros of
-`zetaEntireCompletion`. -/
 theorem zetaZeroCount_eq_of_no_zeros {T₁ T₂ : ℝ} (h : T₁ ≤ T₂)
     (hno : ∀ ρ : ℂ, TauCeti.LFunctions.zetaEntireCompletion ρ = 0 →
       ¬(T₁ < ρ.im ∧ ρ.im ≤ T₂)) :
@@ -215,8 +189,6 @@ theorem zetaZeroCount_eq_of_no_zeros {T₁ T₂ : ℝ} (h : T₁ ≤ T₂)
         fun h0 ↦ hno ρ h0 ⟨hgt, h2.2⟩
       simp [h2, analyticOrderNatAt_zetaEntireCompletion_eq_zero hne]
     · simp [h1, h2]
-
-/-! ### 2. Symmetries, continuity helpers, and L-path argument principle -/
 
 private theorem analyticOrderNatAt_zetaEntireCompletion_conj (s : ℂ) :
     analyticOrderNatAt TauCeti.LFunctions.zetaEntireCompletion (conj s) =
@@ -318,7 +290,6 @@ private theorem continuousAt_digamma_slitPlane {z : ℂ} (hz : z ∈ slitPlane) 
     exact (TauCeti.deriv_logGamma hw).symm
   exact hlg_an.deriv.continuousAt.congr (heq.mono fun _ h ↦ h.symm)
 
-/-- Continuity of `x ↦ Im(ζ'/ζ(x + iT))` on a real interval avoiding zeros of `ζ`. -/
 theorem continuousOn_logDeriv_zeta_horiz {T a b : ℝ} (hT : 0 < T)
     (hne : ∀ x ∈ Icc a b, riemannZeta ((x : ℂ) + (T : ℂ) * I) ≠ 0) :
     ContinuousOn
@@ -790,9 +761,6 @@ private theorem xiPrefactor_horizontal_integral {T : ℝ} (hT : 0 < T) :
   rw [hftc, show ((2 : ℝ) : ℂ) = 2 by norm_num,
     show (((1 / 2 : ℝ) : ℂ)) = (1 / 2 : ℂ) by push_cast; norm_num, hFhalf_im]
 
-/-- Exact L-path argument principle identity: for `0 < T` with no zero of
-`zetaEntireCompletion` on `Im s = T`,
-`π * N(T) = θ(T) + π + arg ζ(2 + iT) - ∫_{1/2}^2 Im(ζ'/ζ(x + iT)) dx`. -/
 theorem pi_mul_zetaZeroCount_eq {T : ℝ} (hT : 0 < T)
     (hno : ∀ ρ : ℂ, TauCeti.LFunctions.zetaEntireCompletion ρ = 0 → ρ.im ≠ T) :
     π * (zetaZeroCount T : ℝ) =
@@ -916,10 +884,6 @@ theorem pi_mul_zetaZeroCount_eq {T : ℝ} (hT : 0 < T)
   rw [hxi_L, hvert_eq, hhoriz_eq]
   ring
 
-/-! ### 3. Exact zero count when `Re ζ(σ + iT) > 0` on `[1/2, 2]` -/
-
-/-- If `Re ζ(σ + iT) > 0` for all `σ ∈ [1/2, 2]`, then `ζ` has no zeros on `Im s = T` and
-`|N(T) - (θ(T) / π + 1)| < 1 / 2`, which uniquely pins down `N(T)`. -/
 theorem abs_zetaZeroCount_sub_lt_half_of_re_pos {T : ℝ} (hT : 0 < T)
     (hre : ∀ σ : ℝ, 1 / 2 ≤ σ → σ ≤ 2 →
       0 < (riemannZeta ((σ : ℂ) + (T : ℂ) * I)).re) :
@@ -985,10 +949,6 @@ theorem abs_zetaZeroCount_sub_lt_half_of_re_pos {T : ℝ} (hT : 0 < T)
   rw [habs_eq, div_lt_iff₀ Real.pi_pos]
   linarith [harg_lt]
 
-/-! ### 4. Stirling approximation for `riemannSiegelTheta` -/
-
-/-- Explicit Stirling approximation for the Riemann–Siegel theta function: for `1 ≤ T`,
-`|θ(T) - ((T / 2) log (T / (2π)) - T / 2 - π / 8)| ≤ 5 / T`. -/
 theorem abs_riemannSiegelTheta_sub_le {T : ℝ} (hT : 1 ≤ T) :
     |riemannSiegelTheta T - ((T / 2) * Real.log (T / (2 * π)) - T / 2 - π / 8)| ≤ 5 / T := by
   set s : ℂ := (1 / 4 : ℂ) + ((T / 2 : ℝ) : ℂ) * I
@@ -1111,11 +1071,6 @@ theorem abs_riemannSiegelTheta_sub_le {T : ℝ} (hT : 1 ≤ T) :
           rw [this]
           exact div_le_div_of_nonneg_right (by norm_num) hT_pos.le
 
-/-! ### 5. Finite-height Riemann Hypothesis bridge from certified critical-line zeros -/
-
-/-- If `Z` is a finite set of real heights in `(0, T]` at which `ζ(1/2 + it) = 0`, and
-`zetaZeroCount T ≤ Z.card`, then every zero `ρ` of `riemannZeta` with `0 < Re ρ` and
-`|Im ρ| ≤ T` lies on the critical line `Re ρ = 1 / 2` with `|Im ρ| ∈ Z`. -/
 theorem riemannHypothesis_of_zetaZeroCount_le_card {T : ℝ} {Z : Finset ℝ}
     (hZ_pos : ∀ t ∈ Z, 0 < t ∧ t ≤ T)
     (hZ_zero : ∀ t ∈ Z, riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I) = 0)

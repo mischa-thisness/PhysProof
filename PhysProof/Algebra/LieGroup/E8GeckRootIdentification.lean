@@ -2,14 +2,7 @@ import PhysProof.Algebra.LieGroup.E8GeckKillingForm
 import Mathlib.Algebra.DirectSum.Module
 import Mathlib.LinearAlgebra.Dimension.Constructions
 
-/-!
-# The actual split E8 root system and dimension
-
-The real Cartan action is self-adjoint for the earned weighted inner product.
-Its real eigenspaces span, so the Cartan splits over the real field. The actual
-root system is identified with the constructed 240-root E8 system by their
-proved Cartan matrices. No algebraic closure or dimension is assumed.
--/
+/-! The actual split E8 root system and dimension — The real Cartan action is self-adjoint for the earned weighted inner product. -/
 
 noncomputable section
 namespace PhysProof.E8GeckRootIdentification
@@ -19,7 +12,6 @@ open scoped DirectSum
 local instance : DecidableEq Root := Classical.decEq _
 local instance : LieAlgebra.IsKilling ℝ Algebra := E8GeckKillingForm.isKilling
 
-/-- Every element of the actual Cartan is fixed by the weighted adjoint. -/
 theorem cartan_dagger_fixed {x : Algebra} (hx : x ∈ Cartan) : dagger x = x := by
   change x ∈ Cartan.toSubmodule at hx
   rw [generators.coe_cartan_eq_span] at hx
@@ -31,7 +23,6 @@ theorem cartan_dagger_fixed {x : Algebra} (hx : x ∈ Cartan) : dagger x = x := 
   | add y z _ _ hy hz => rw [dagger_add, hy, hz]
   | smul t y _ hy => rw [dagger_smul, hy]
 
-/-- The actual Cartan adjoint action is self-adjoint for the weighted trace pairing. -/
 theorem cartan_ad_selfAdjoint (h : Cartan) (x y : Algebra) :
     PositiveAdjointMatrixLieAlgebra.tracePair gram (⁅(h : Algebra), x⁆ : Algebra) y =
       PositiveAdjointMatrixLieAlgebra.tracePair gram x (⁅(h : Algebra), y⁆ : Algebra) := by
@@ -42,7 +33,6 @@ theorem cartan_ad_selfAdjoint (h : Cartan) (x y : Algebra) :
   rw [hd] at hh
   exact hh
 
-/-- The actual Cartan splits over ℝ, earned from real self-adjoint spectral theory. -/
 theorem cartan_triangularizable : IsTriangularizable ℝ Cartan Algebra := by
   letI : InnerProductSpace.Core ℝ Algebra :=
     PositiveAdjointMatrixLieAlgebra.traceCore gram_positive matrixAlgebra
@@ -61,7 +51,6 @@ theorem cartan_triangularizable : IsTriangularizable ℝ Cartan Algebra := by
 
 local instance : IsTriangularizable ℝ Cartan Algebra := cartan_triangularizable
 
-/-- The proved concrete E8 roots are exactly the roots of the actual real Cartan action. -/
 def rootEquivalence : pairing.Equiv (LieAlgebra.IsKilling.rootSystem Cartan) :=
   base.equivOfCartanMatrixEq _ generators.baseSupportEquiv <| by
     intro i j
@@ -77,7 +66,6 @@ theorem actual_rootSpace_dimension (α : Cartan.root) :
     Module.finrank ℝ (rootSpace Cartan α.val) = 1 :=
   LieAlgebra.IsKilling.finrank_rootSpace_eq_one α.val (Cartan.isNonZero_coe_root α)
 
-/-- Actual simple-root characters have the certified E8 Cartan pairings. -/
 theorem simple_root_pairing (i j : Fin 8) :
     generators.baseSupp (baseIndex i) (generators.h' (baseIndex j)) =
       (CartanMatrix.E₈ i j : ℝ) := by
@@ -88,12 +76,8 @@ theorem pairing_controls :
       generators.baseSupp (baseIndex 0) (generators.h' (baseIndex 2)) = -1 ∧
       generators.baseSupp (baseIndex 0) (generators.h' (baseIndex 1)) = 0 := by
   rw [simple_root_pairing, simple_root_pairing, simple_root_pairing]
-  -- RC2: `CartanMatrix.E₈` is now a deprecated `abbrev E₈ := E 8` over a generic if-formula
-  -- (Mathlib/LinearAlgebra/Matrix/Cartan/Basic.lean:59-65, 95-107); its 4.30 literal body is
-  -- the lemma `CartanMatrix.E_eight_eq`, so rewrite with that instead of unfolding `E₈`.
   norm_num [CartanMatrix.E_eight_eq, Matrix.cons_val_two]
 
-/-- Index the zero weight separately from the actual nonzero roots. -/
 def rootCharacter : Option Cartan.root → (Cartan → ℝ)
   | none => 0
   | some α => α.val
@@ -114,7 +98,6 @@ theorem rootCharacter_injective : Function.Injective rootCharacter := by
       ext z
       exact congrFun h z
 
-/-- The zero-weight and root spaces, as actual subspaces of the algebra. -/
 def rootFamily (i : Option Cartan.root) : Submodule ℝ Algebra :=
   (rootSpace Cartan (rootCharacter i)).toSubmodule
 
@@ -133,15 +116,9 @@ theorem rootFamily_spans : (⨆ i, rootFamily i) = ⊤ := by
   by_cases hχ : χ = 0
   · subst χ
     exact le_iSup (fun i => rootSpace Cartan (rootCharacter i)) none
-  -- RC2: `simpa ... using` now closes at reducible transparency, so the semireducible
-  -- `Weight.IsZero` under the goal's `IsNonZero` abbrev no longer unfolds in the final match
-  -- against `hχ : ¬χ = 0` (Lean/Elab/Tactic/Simpa.lean:119-121, 165-177;
-  -- Init/Tactics.lean:814-817; 4.30 used ambient isDefEq, Simpa.lean:82). `using!` selects
-  -- the 4.30 default-transparency close.
   let α : Cartan.root := ⟨⟨χ, hz⟩, by simpa [LieSubalgebra.root, Weight.IsZero] using! hχ⟩
   exact le_iSup (fun i => rootSpace Cartan (rootCharacter i)) (some α)
 
-/-- An internal direct-sum decomposition of the actual algebra, including its Cartan. -/
 def rootDecomposition : (⨁ i, rootFamily i) ≃ₗ[ℝ] Algebra := by
   classical
   exact LinearEquiv.ofBijective (DirectSum.coeLinearMap rootFamily)
@@ -156,7 +133,6 @@ theorem zero_weight_dimension : Module.finrank ℝ (rootFamily none) = 8 := by
 theorem nonzero_weight_dimension (α : Cartan.root) :
     Module.finrank ℝ (rootFamily (some α)) = 1 := actual_rootSpace_dimension α
 
-/-- The generated Lie algebra itself, not merely its defining representation, has dimension 248. -/
 theorem algebra_dimension : Module.finrank ℝ Algebra = 248 := by
   classical
   calc
@@ -189,10 +165,4 @@ assert_pure_kernel rootDecomposition
 assert_pure_kernel zero_weight_dimension
 assert_pure_kernel nonzero_weight_dimension
 assert_pure_kernel algebra_dimension
-#print axioms cartan_triangularizable
-#print axioms rootEquivalence
-#print axioms actual_root_card
-#print axioms pairing_controls
-#print axioms rootDecomposition
-#print axioms algebra_dimension
 end PhysProof.E8GeckRootIdentification

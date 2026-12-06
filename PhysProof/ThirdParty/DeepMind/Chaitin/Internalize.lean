@@ -21,22 +21,11 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
 
 public import PhysProof.ThirdParty.DeepMind.Chaitin.Verifier
 
-/-!
-# Internalized Computation Evaluation: Theorem 12 and `Σ₁`-Completeness
-
-This module proves Theorem 12 (`arXiv:2606.12462`, Section 6): for every combinator `f : Fun`,
-there is an object combinator `derivBuilder f : Fun` (`D_f ∈ Fun_1`) such that for every term `x`,
-`T ⊢ thComb (derivBuilder f · x) = code (f · num(x) = num(f · x))`.
-
-As an immediate corollary, we obtain `dSigma1Complete` (Step 4 of the sorites descent):
-`T ⊢ (f · x = O) ⊃ thComb (derivBuilder f · x) = code (f · num(x) = O)`.
--/
+/-! Internalized Computation Evaluation: Theorem 12 and `Σ₁`-Completeness — This module proves Theorem 12 (`arXiv:2606.12462`, Section 6): for every combinator `f : Fun`,. -/
 
 namespace PhysProof.ThirdParty.DeepMind.Chaitin
 
 public section
-
-/-! ### Section 1: Internal Proof-Building Helpers for Equality Reasoning -/
 
 private theorem eval_numeral_subst (n v : Nat) (u : Term) :
     (numeral n).subst v u = numeral n := by
@@ -66,7 +55,6 @@ private theorem numeral_varsLt (k n : Nat) : (numeral n).varsLt k = true := by
   | zero => rfl
   | succ n ih => exact ih
 
-/-- `isFunComb (numeral (codeFun f)) = O` inside `T`. -/
 public def dIsFunCode (f : Fun) : Deriv (.eq (.app isFunComb (numeral (codeFun f))) .zero) :=
   dEqTrans (evalFun_numeral isFunComb (codeFun f))
     (by rw [evalFun_isFunComb_codeFun f]; exact .axRefl .zero)
@@ -114,11 +102,9 @@ private def dThMkAxSucc {spec res : Term} (hAx : Deriv (.eq (.app axComb spec) (
       (DerivCtx.eqTrans (DerivCtx.eqSymm (.ofDeriv hAx)) .hyp0) (.succNeZero res)).toDeriv)
     hAx
 
-/-- Proof-building combinator for `t = t`. -/
 public def mkReflComb : Fun :=
   abstract (.app mkAxComb (.pair (numeral 3) (.var 0)))
 
-/-- Proof-building combinator for symmetry: `⟨d, ⟨ca, cb⟩⟩ ↦ (cb = ca)`. -/
 public def mkSymmComb : Fun :=
   let d := Term.var 0
   let ca := Term.app .left (.var 1)
@@ -126,7 +112,6 @@ public def mkSymmComb : Fun :=
   abstract2 (.app mkMPComb (.pair (.pair d (.app mkAxComb (.pair (numeral 4) (.pair ca cb))))
     (.pair (codeFormEqTerm ca cb) (codeFormEqTerm cb ca))))
 
-/-- Proof-building combinator for transitivity: `⟨⟨d₁, d₂⟩, ⟨ca, ⟨cb, cc⟩⟩⟩ ↦ (ca = cc)`. -/
 public def mkTransComb : Fun :=
   let d₁ := Term.app .left (.var 0)
   let d₂ := Term.app .right (.var 0)
@@ -139,7 +124,6 @@ public def mkTransComb : Fun :=
   abstract2 (.app mkMPComb (.pair (.pair d₂ step1)
     (.pair (codeFormEqTerm cb cc) (codeFormEqTerm ca cc))))
 
-/-- Proof-building combinator for successor congruence: `⟨d, ⟨ca, cb⟩⟩ ↦ (s ca = s cb)`. -/
 public def mkCongSuccComb : Fun :=
   let d := Term.var 0
   let ca := Term.app .left (.var 1)
@@ -148,7 +132,6 @@ public def mkCongSuccComb : Fun :=
     (.pair (codeFormEqTerm ca cb)
       (codeFormEqTerm (codeTermSuccTerm ca) (codeTermSuccTerm cb)))))
 
-/-- Proof-building combinator for pair congruence: `⟨⟨d₁, d₂⟩, ⟨⟨a₁, b₁⟩, ⟨a₂, b₂⟩⟩⟩`. -/
 public def mkCongPairComb : Fun :=
   let d₁ := Term.app .left (.var 0)
   let d₂ := Term.app .right (.var 0)
@@ -162,7 +145,6 @@ public def mkCongPairComb : Fun :=
     (.pair (codeFormEqTerm a₁ b₁) (codeFormImpTerm (codeFormEqTerm a₂ b₂) eqP)))
   abstract2 (.app mkMPComb (.pair (.pair d₂ step1) (.pair (codeFormEqTerm a₂ b₂) eqP)))
 
-/-- Proof-building combinator for application congruence: `⟨d, ⟨cf, ⟨ca, cb⟩⟩⟩`. -/
 public def mkCongAppComb : Fun :=
   let d := Term.var 0
   let cf := Term.app .left (.var 1)
@@ -173,7 +155,6 @@ public def mkCongAppComb : Fun :=
     (.pair (codeFormEqTerm ca cb)
       (codeFormEqTerm (codeTermAppTerm cf ca) (codeTermAppTerm cf cb)))))
 
-/-- Soundness of `mkReflComb` in `T`. -/
 public def dThMkRefl (ct : Term) (ht : Deriv (.eq (.app isTermComb ct) .zero)) :
     Deriv (.eq (.app thComb (.app mkReflComb ct)) (codeFormEqTerm ct ct)) := by
   have hAbs : Deriv (.eq (.app mkReflComb ct) (.app mkAxComb (.pair (numeral 3) ct))) := by
@@ -182,7 +163,6 @@ public def dThMkRefl (ct : Term) (ht : Deriv (.eq (.app isTermComb ct) .zero)) :
       Term.subst_app, ↓reduceIte, eval_numeral_subst] using h
   exact dEqTrans (dCongApp thComb hAbs) (dThMkAxSucc (dAxRefl ct ht))
 
-/-- Soundness of `mkSymmComb` in `T`. -/
 public def dThMkSymm (d ca cb : Term)
     (ha : Deriv (.eq (.app isTermComb ca) .zero))
     (hb : Deriv (.eq (.app isTermComb cb) .zero)) :
@@ -209,7 +189,6 @@ public def dThMkSymm (d ca cb : Term)
     (.mp (.mp (.mp (.ofDeriv (dThMkMP d _ (codeFormEqTerm ca cb) (codeFormEqTerm cb ca)))
       (.succNeZero _)) .hyp0) (.ofDeriv hAx))).deduct.toDeriv
 
-/-- Soundness of `mkTransComb` in `T`. -/
 public def dThMkTrans (d₁ d₂ ca cb cc : Term)
     (ha : Deriv (.eq (.app isTermComb ca) .zero))
     (hb : Deriv (.eq (.app isTermComb cb) .zero))
@@ -265,7 +244,6 @@ public def dThMkTrans (d₁ d₂ ca cb cc : Term)
     (.mp (.mp (.mp (.ofDeriv (dThMkMP d₂ step1 (codeFormEqTerm cb cc) (codeFormEqTerm ca cc)))
       (.succNeZero _)) .hyp0) hS1)).deduct.deduct.toDeriv
 
-/-- Soundness of `mkCongSuccComb` in `T`. -/
 public def dThMkCongSucc (d ca cb : Term)
     (ha : Deriv (.eq (.app isTermComb ca) .zero))
     (hb : Deriv (.eq (.app isTermComb cb) .zero)) :
@@ -296,7 +274,6 @@ public def dThMkCongSucc (d ca cb : Term)
     (.mp (.mp (.mp (.ofDeriv (dThMkMP d _ (codeFormEqTerm ca cb) _))
       (.succNeZero _)) .hyp0) (.ofDeriv hAx))).deduct.toDeriv
 
-/-- Soundness of `mkCongPairComb` in `T`. -/
 public def dThMkCongPair (d₁ d₂ a₁ b₁ a₂ b₂ : Term)
     (ha₁ : Deriv (.eq (.app isTermComb a₁) .zero))
     (hb₁ : Deriv (.eq (.app isTermComb b₁) .zero))
@@ -370,7 +347,6 @@ public def dThMkCongPair (d₁ d₂ a₁ b₁ a₂ b₂ : Term)
     (.mp (.mp (.mp (.ofDeriv (dThMkMP d₂ step1 (codeFormEqTerm a₂ b₂) eqP))
       (.succNeZero _)) .hyp0) hS1)).deduct.deduct.toDeriv
 
-/-- Soundness of `mkCongAppComb` in `T`. -/
 public def dThMkCongApp (d cf ca cb : Term)
     (hf : Deriv (.eq (.app isFunComb cf) .zero))
     (ha : Deriv (.eq (.app isTermComb ca) .zero))
@@ -409,8 +385,6 @@ public def dThMkCongApp (d cf ca cb : Term)
   exact (DerivCtx.eqTrans (DerivCtx.congApp thComb (.ofDeriv hAbs))
     (.mp (.mp (.mp (.ofDeriv (dThMkMP d ax (codeFormEqTerm ca cb) _))
       (.succNeZero _)) .hyp0) (.ofDeriv hAx))).deduct.toDeriv
-
-/-! ### Section 2: Simultaneous Builder for `left`, `right`, and `pair` on Numerals -/
 
 private def plrBaseTerm : Term :=
   .pair (.app mkAxComb (.pair (numeral 17) .zero))
@@ -469,9 +443,6 @@ private def plrStepBody : Term :=
       (.pair (codeTermSuccTerm (codeTermPairTerm sna nr)) snk)))
   Term.app ifZeroComb (.pair (.pair (.pair dL0 (.pair dR0 dP0)) (.pair dLS (.pair dRS dPS))) l)
 
-/-- Simultaneous proof builder on `k`: returns `⟨dL, ⟨dR, dP⟩⟩` proving
-`left (num k) = num (left k)`, `right (num k) = num (right k)`, and
-`pair (num (left k)) (num (right k)) = num k`. -/
 public def plrBuilder : Fun :=
   .comp (.prec (abstract plrBaseTerm) (abstract3 plrStepBody)) (.pair .zero idComb)
 
@@ -794,11 +765,9 @@ private def dPlrCorrect (k : Term) :
     (DerivCtx.conjLeft (DerivCtx.conjRight (.ofDeriv hInst))).toDeriv,
     (DerivCtx.conjRight (DerivCtx.conjRight (.ofDeriv hInst))).toDeriv)
 
-/-- Proof builder for pairing numerals: `pair (num a) (num b) = num (pair a b)`. -/
 public def pairNumBuilder : Fun :=
   .comp .right (.comp .right plrBuilder)
 
-/-- `T ⊢ thComb (pairNumBuilder · ⟨a, b⟩) = code (pair (num a) (num b) = num (pair a b))`. -/
 public def dPairNumBuilder (a b : Term) :
     Deriv (.eq (.app thComb (.app pairNumBuilder (.pair a b)))
       (codeFormEqTerm (codeTermPairTerm (.app numComb a) (.app numComb b))
@@ -812,8 +781,6 @@ public def dPairNumBuilder (a b : Term) :
         (dCongApp numComb (.axLeftPair a b))
         (dCongApp numComb (.axRightPair a b)))))
       (.axRefl _))))
-
-/-! ### Section 3: Theorem 12 (`derivBuilder` / `D_f`) and `Σ₁`-Completeness -/
 
 private def compBuilder (f g df dg : Fun) : Fun :=
   let x := Term.var 0
@@ -913,8 +880,6 @@ private def precBuilder (f g df dg : Fun) : Fun :=
     (.pair (codeTermAppTerm cp nx)
       (.pair (codeTermAppTerm cp pAN) (.app numComb (.app (.prec f g) (.pair a n)))))))
 
-/-- Theorem 12 combinator `D_f ∈ Fun_1` (structural recursion on `f : Fun`): maps any input `x`
-to a proof code of `f · num(x) = num(f · x)`. -/
 public def derivBuilder : Fun → Fun
   | .zero => abstract (.app mkAxComb (.pair (numeral 11) (.app numComb (.var 0))))
   | .succ => abstract (.app mkAxComb (.pair (numeral 12) (.app numComb (.var 0))))
@@ -928,8 +893,6 @@ private theorem onlyVar0_codeTermApp_num (c : Nat) (t : Term) (ht : t.onlyVar0 =
     (codeTermAppTerm (numeral c) t).onlyVar0 = true := by
   simp only [codeTermAppTerm_onlyVar0, numeral_onlyVar0, ht]; rfl
 
-/-- Theorem 12 (Coquand / Guard): for every combinator `f : Fun` and term `x`,
-`T ⊢ thComb (derivBuilder f · x) = code (f · num(x) = num(f · x))`. -/
 public def dTheorem12 : (f : Fun) → (x : Term) →
     Deriv (.eq (.app thComb (.app (derivBuilder f) x))
       (codeFormEqTerm (codeTermAppTerm (numeral (codeFun f)) (.app numComb x))
@@ -1352,8 +1315,6 @@ public def dTheorem12 : (f : Fun) → (x : Term) →
         (dCongSucc (dCongPair (.axRefl _) (dCongPair (dEqSymm (dCodeFunPrec f g)) (.axRefl _))))
         (dCongApp numComb (dCongApp (.prec f g) (dPairLeftRight x))))))
 
-/-- `Σ₁`-completeness for primitive recursive predicates in `T` (Step 4 of the sorites descent):
-`T ⊢ (f · x = O) ⊃ thComb (derivBuilder f · x) = code (f · num(x) = O)`. -/
 public def dSigma1Complete (f : Fun) (x : Term) :
     Deriv (.imp (.eq (.app f x) .zero)
       (.eq (.app thComb (.app (derivBuilder f) x))

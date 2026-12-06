@@ -12,39 +12,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lie.BiInvariant
 public import PhysProof.ThirdParty.DeepMind.PaperLib.Algebra.Lie.Normed
 public import TauCeti.Geometry.Manifold.Riemannian.LieGroup.BiInvariant
 
-/-!
-# Metric Lie Algebras, Left-Invariant Curvature, and Milnor's 3D Unimodular Structure Theorem
-
-Algebraic Riemannian geometry of finite-dimensional real metric Lie algebras, bridge to
-left-invariant Riemannian metrics in `TauCeti`, and Milnor's structure theorem for 3D unimodular
-metric Lie algebras. We build on `PaperLib.NormedLieRing` via `LieAlgebra.InnerProductLieAlgebra`
-to prevent typeclass diamonds between `NormedAddCommGroup`/`InnerProductSpace` and
-`LieRing`/`LieAlgebra`.
-
-## Main declarations
-
-* `LieAlgebra.InnerProductLieAlgebra`, `LieAlgebra.metricLeviCivita`,
-  `LieAlgebra.inner_metricLeviCivita`, `LieAlgebra.metricLeviCivita_sub_swap`,
-  `LieAlgebra.inner_metricLeviCivita_add`, `LieAlgebra.eq_metricLeviCivita_iff`,
-  `LieAlgebra.map_metricLeviCivita`.
-* `LieAlgebra.eulerArnoldDrift`, `LieAlgebra.inner_eulerArnoldDrift`,
-  `LieAlgebra.norm_sq_eq_of_hasDerivAt_neg_eulerArnoldDrift`,
-  `LieAlgebra.norm_eq_of_hasDerivAt_neg_eulerArnoldDrift`.
-* `LieAlgebra.metricCurvature`, `LieAlgebra.metricCurvature_cyclic_eq_zero`,
-  `LieAlgebra.inner_metricCurvature_swap_pairs`, `LieAlgebra.metricSectionalNum`,
-  `LieAlgebra.metricRicci`, `LieAlgebra.metricRicci_symm`.
-* `CovariantDerivative.IsLeviCivitaConnection.apply_mulInvariantVectorField_eq_metricLeviCivita`,
-  `curvatureOperator_mulInvariantVectorField_eq_metricCurvature`,
-  `curvatureTensor_mulInvariantVectorField_eq_metricCurvature`,
-  `ricciTensor_mulInvariantVectorField_eq_metricRicci`.
-* `LieAlgebra.IsMilnorBasis`, `LieAlgebra.exists_isMilnorBasis_of_isUnimodular`,
-  `LieAlgebra.milnorMu`, `LieAlgebra.IsMilnorBasis.metricLeviCivita_zero_one`,
-  `LieAlgebra.IsMilnorBasis.metricSectionalNum_zero_one`,
-  `LieAlgebra.IsMilnorBasis.metricRicci_zero_zero`,
-  `LieAlgebra.IsMilnorBasis.hasDerivAt_neg_eulerArnoldDrift_iff`.
-* `LieAlgebra.Milnor3`, `LieAlgebra.Milnor3.isMilnorBasis`, `LieAlgebra.AffineLineProdReal`,
-  `LieAlgebra.AffineLineProdReal.not_isUnimodular`.
--/
+/-! Metric Lie Algebras, Left-Invariant Curvature, and Milnor's 3D Unimodular Structure Theorem. -/
 
 @[expose] public section
 
@@ -54,8 +22,6 @@ noncomputable section
 
 namespace LieAlgebra
 
-/-- A diamond-free inner product Lie algebra over `𝕜`, extending `PaperLib.NormedLieAlgebra` and
-`InnerProductSpace` over a common `PaperLib.NormedLieRing`. -/
 class InnerProductLieAlgebra (𝕜 : Type*) [RCLike 𝕜] (L : Type*) [PaperLib.NormedLieRing L]
     extends PaperLib.NormedLieAlgebra 𝕜 L, InnerProductSpace 𝕜 L
 
@@ -64,8 +30,6 @@ section MetricLieAlgebra
 variable {L : Type*} [PaperLib.NormedLieRing L] [InnerProductLieAlgebra ℝ L]
   [FiniteDimensional ℝ L]
 
-/-- The algebraic Levi-Civita connection $\nabla_X Y$ of a finite-dimensional real metric Lie
-algebra, defined via Riesz representation of the Koszul functional. -/
 def metricLeviCivita (X Y : L) : L :=
   (InnerProductSpace.toDual ℝ L).symm
     (LinearMap.toContinuousLinearMap
@@ -76,7 +40,6 @@ def metricLeviCivita (X Y : L) : L :=
           simp only [real_inner_smul_right, lie_smul, smul_lie, real_inner_smul_left,
             RingHom.id_apply]; ring })
 
-/-- Definitional unfolding of `LieAlgebra.metricLeviCivita`. -/
 theorem metricLeviCivita_def (X Y : L) :
     metricLeviCivita X Y =
       (InnerProductSpace.toDual ℝ L).symm
@@ -89,19 +52,14 @@ theorem metricLeviCivita_def (X Y : L) :
                 RingHom.id_apply]; ring }) :=
   rfl
 
-/-- The algebraic Koszul formula:
-$\langle \nabla_X Y, Z \rangle = \frac{1}{2}(\langle [X, Y], Z \rangle - \langle [Y, Z], X \rangle +
-\langle [Z, X], Y \rangle)$. -/
 theorem inner_metricLeviCivita (X Y Z : L) :
     ⟪metricLeviCivita X Y, Z⟫ = (⟪⁅X, Y⁆, Z⟫ - ⟪⁅Y, Z⁆, X⟫ + ⟪⁅Z, X⁆, Y⟫) / 2 := by
   rw [metricLeviCivita_def, InnerProductSpace.toDual_symm_apply]; rfl
 
-/-- Cleared-denominator algebraic Koszul formula. -/
 theorem two_mul_inner_metricLeviCivita (X Y Z : L) :
     2 * ⟪metricLeviCivita X Y, Z⟫ = ⟪⁅X, Y⁆, Z⟫ - ⟪⁅Y, Z⁆, X⟫ + ⟪⁅Z, X⁆, Y⟫ := by
   rw [inner_metricLeviCivita]; ring
 
-/-- Characterization of `metricLeviCivita X Y` by the Koszul inner product identity. -/
 theorem eq_metricLeviCivita_iff (X Y W : L) :
     W = metricLeviCivita X Y ↔
       ∀ Z : L, 2 * ⟪W, Z⟫ = ⟪⁅X, Y⁆, Z⟫ - ⟪⁅Y, Z⁆, X⟫ + ⟪⁅Z, X⁆, Y⟫ := by
@@ -163,8 +121,6 @@ theorem metricLeviCivita_sub_right (X Y₁ Y₂ : L) :
     metricLeviCivita X (Y₁ - Y₂) = metricLeviCivita X Y₁ - metricLeviCivita X Y₂ := by
   rw [sub_eq_add_neg, metricLeviCivita_add_right, metricLeviCivita_neg_right, ← sub_eq_add_neg]
 
-/-- Torsion-freeness of the algebraic Levi-Civita connection:
-$\nabla_X Y - \nabla_Y X = [X, Y]$. -/
 theorem metricLeviCivita_sub_swap (X Y : L) :
     metricLeviCivita X Y - metricLeviCivita Y X = ⁅X, Y⁆ := by
   refine ext_inner_right ℝ fun Z ↦ ?_
@@ -172,16 +128,12 @@ theorem metricLeviCivita_sub_swap (X Y : L) :
     ← lie_skew X Z, ← lie_skew Y Z]
   simp only [inner_neg_left]; ring
 
-/-- Metric compatibility of the algebraic Levi-Civita connection:
-$\langle \nabla_X Y, Z \rangle + \langle Y, \nabla_X Z \rangle = 0$. -/
 theorem inner_metricLeviCivita_add (X Y Z : L) :
     ⟪metricLeviCivita X Y, Z⟫ + ⟪Y, metricLeviCivita X Z⟫ = 0 := by
   rw [real_inner_comm (metricLeviCivita X Z) Y, inner_metricLeviCivita, inner_metricLeviCivita,
     ← lie_skew Y Z, ← lie_skew X Y, ← lie_skew X Z]
   simp only [inner_neg_left]; ring
 
-/-- Uniqueness of the algebraic Levi-Civita connection from torsion-freeness and metric
-compatibility. -/
 theorem eq_metricLeviCivita_of_torsionFree_of_metricCompatible (U : L → L → L)
     (htor : ∀ X Y, U X Y - U Y X = ⁅X, Y⁆)
     (hmet : ∀ X Y Z, ⟪U X Y, Z⟫ + ⟪Y, U X Z⟫ = 0) (X Y : L) :
@@ -196,7 +148,6 @@ theorem eq_metricLeviCivita_of_torsionFree_of_metricCompatible (U : L → L → 
   rw [real_inner_comm (U Z Y) X] at h3
   linarith
 
-/-- Equivariance of `metricLeviCivita` under isometric Lie algebra equivalences. -/
 theorem map_metricLeviCivita {L₂ : Type*} [PaperLib.NormedLieRing L₂] [InnerProductLieAlgebra ℝ L₂]
     [FiniteDimensional ℝ L₂] (e : L ≃ₗᵢ[ℝ] L₂) (he : ∀ X Y, e ⁅X, Y⁆ = ⁅e X, e Y⁆) (X Y : L) :
     e (metricLeviCivita X Y) = metricLeviCivita (e X) (e Y) := by
@@ -205,21 +156,14 @@ theorem map_metricLeviCivita {L₂ : Type*} [PaperLib.NormedLieRing L₂] [Inner
   rw [e.inner_map_map, two_mul_inner_metricLeviCivita, ← he X Y, ← he Y W, ← he W X,
     e.inner_map_map, e.inner_map_map, e.inner_map_map]
 
-/-! ### Euler--Arnold Drift and Norm Conservation -/
-
-/-- The Euler--Arnold geodesic drift $B(u) \coloneqq \nabla_u u$ on a metric Lie algebra. -/
 def eulerArnoldDrift (u : L) : L := metricLeviCivita u u
 
-/-- Definitional unfolding of `LieAlgebra.eulerArnoldDrift`. -/
 theorem eulerArnoldDrift_def (u : L) : eulerArnoldDrift u = metricLeviCivita u u := rfl
 
-/-- Characterization of the Euler--Arnold drift:
-$\langle B(u), v \rangle = \langle [v, u], u \rangle$. -/
 theorem inner_eulerArnoldDrift (u v : L) : ⟪eulerArnoldDrift u, v⟫ = ⟪⁅v, u⁆, u⟫ := by
   rw [eulerArnoldDrift_def, inner_metricLeviCivita, lie_self, inner_zero_left, ← lie_skew v u,
     inner_neg_left]; ring
 
-/-- Orthogonality of the Euler--Arnold drift: $\langle B(u), u \rangle = 0$. -/
 @[simp]
 theorem inner_eulerArnoldDrift_self (u : L) : ⟪eulerArnoldDrift u, u⟫ = 0 := by
   rw [inner_eulerArnoldDrift, lie_self, inner_zero_left]
@@ -233,7 +177,6 @@ theorem eulerArnoldDrift_smul (c : ℝ) (u : L) :
   rw [eulerArnoldDrift_def, metricLeviCivita_smul_left, metricLeviCivita_smul_right, smul_smul,
     ← sq, eulerArnoldDrift_def]
 
-/-- Norm-squared conservation along $\dot{u}(t) = -\nabla_{u(t)} u(t)$. -/
 theorem norm_sq_eq_of_hasDerivAt_neg_eulerArnoldDrift {u : ℝ → L}
     (hu : ∀ t : ℝ, HasDerivAt u (-(eulerArnoldDrift (u t))) t) (t : ℝ) :
     ‖u t‖ ^ 2 = ‖u 0‖ ^ 2 := by
@@ -248,23 +191,16 @@ theorem norm_sq_eq_of_hasDerivAt_neg_eulerArnoldDrift {u : ℝ → L}
   simpa only [real_inner_self_eq_norm_sq] using
     is_const_of_deriv_eq_zero (fun s ↦ (hderiv s).differentiableAt) (fun s ↦ (hderiv s).deriv) t 0
 
-/-- Norm conservation along $\dot{u}(t) = -\nabla_{u(t)} u(t)$. -/
 theorem norm_eq_of_hasDerivAt_neg_eulerArnoldDrift {u : ℝ → L}
     (hu : ∀ t : ℝ, HasDerivAt u (-(eulerArnoldDrift (u t))) t) (t : ℝ) :
     ‖u t‖ = ‖u 0‖ :=
   (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
     (norm_sq_eq_of_hasDerivAt_neg_eulerArnoldDrift hu t)
 
-/-! ### Algebraic Riemann, Sectional, and Ricci Curvature -/
-
-/-- The algebraic Riemann curvature operator
-$R(X, Y) Z = \nabla_X \nabla_Y Z - \nabla_Y \nabla_X Z - \nabla_{[X, Y]} Z$, matching `TauCeti`'s
-Lee sign convention. -/
 def metricCurvature (X Y Z : L) : L :=
   metricLeviCivita X (metricLeviCivita Y Z) - metricLeviCivita Y (metricLeviCivita X Z) -
     metricLeviCivita ⁅X, Y⁆ Z
 
-/-- Definitional unfolding of `LieAlgebra.metricCurvature`. -/
 theorem metricCurvature_def (X Y Z : L) :
     metricCurvature X Y Z =
       metricLeviCivita X (metricLeviCivita Y Z) - metricLeviCivita Y (metricLeviCivita X Z) -
@@ -281,7 +217,6 @@ theorem metricCurvature_smul_first (c : ℝ) (X Y Z : L) :
   simp only [metricCurvature_def, metricLeviCivita_smul_left, metricLeviCivita_smul_right, smul_lie,
     smul_sub]
 
-/-- Antisymmetry in the first two slots: $R(X, Y) Z = -R(Y, X) Z$. -/
 theorem metricCurvature_swap (X Y Z : L) :
     metricCurvature X Y Z = -metricCurvature Y X Z := by
   simp only [metricCurvature_def, ← lie_skew X Y, metricLeviCivita_neg_left]; abel
@@ -290,8 +225,6 @@ theorem metricCurvature_swap (X Y Z : L) :
 theorem metricCurvature_self (X Z : L) : metricCurvature X X Z = 0 := by
   simp only [metricCurvature_def, lie_self, metricLeviCivita_zero_left, sub_self]
 
-/-- Skew-symmetry in the last two slots:
-$\langle R(X, Y) Z, W \rangle + \langle Z, R(X, Y) W \rangle = 0$. -/
 theorem inner_metricCurvature_add (X Y Z W : L) :
     ⟪metricCurvature X Y Z, W⟫ + ⟪Z, metricCurvature X Y W⟫ = 0 := by
   simp only [metricCurvature_def, inner_sub_left, inner_sub_right]
@@ -301,14 +234,11 @@ theorem inner_metricCurvature_add (X Y Z W : L) :
     inner_metricLeviCivita_add X Z (metricLeviCivita Y W),
     inner_metricLeviCivita_add ⁅X, Y⁆ Z W]
 
-/-- Skew-symmetry in the last two slots:
-$\langle R(X, Y) Z, W \rangle = -\langle R(X, Y) W, Z \rangle$. -/
 theorem inner_metricCurvature_swap_right (X Y Z W : L) :
     ⟪metricCurvature X Y Z, W⟫ = -⟪metricCurvature X Y W, Z⟫ := by
   have h := inner_metricCurvature_add X Y Z W
   rw [real_inner_comm (metricCurvature X Y W) Z] at h; linarith
 
-/-- First Bianchi identity: $R(X, Y) Z + R(Y, Z) X + R(Z, X) Y = 0$. -/
 theorem metricCurvature_cyclic_eq_zero (X Y Z : L) :
     metricCurvature X Y Z + metricCurvature Y Z X + metricCurvature Z X Y = 0 := by
   have htor (A B C : L) :
@@ -324,7 +254,6 @@ theorem metricCurvature_cyclic_eq_zero (X Y Z : L) :
   rw [hsum, metricLeviCivita_sub_swap, metricLeviCivita_sub_swap, metricLeviCivita_sub_swap,
     lie_jacobi]
 
-/-- Pair-interchange symmetry: $\langle R(X, Y) Z, W \rangle = \langle R(Z, W) X, Y \rangle$. -/
 theorem inner_metricCurvature_swap_pairs (X Y Z W : L) :
     ⟪metricCurvature X Y Z, W⟫ = ⟪metricCurvature Z W X, Y⟫ := by
   let R : L → L → L → L → ℝ := fun a b c d ↦ ⟪metricCurvature a b c, d⟫
@@ -341,15 +270,11 @@ theorem inner_metricCurvature_swap_pairs (X Y Z W : L) :
   rw [hlast Y Z W X, hlast Z W Y X, hlast W Y Z X] at h₄
   dsimp only [R] at h₁ h₂ h₃ h₄ ⊢; linarith
 
-/-- The sectional curvature numerator $\langle R(X, Y) Y, X \rangle$, matching `TauCeti`'s
-`CovariantDerivative.sectionalCurvature`. -/
 def metricSectionalNum (X Y : L) : ℝ := ⟪metricCurvature X Y Y, X⟫
 
-/-- Definitional unfolding of `LieAlgebra.metricSectionalNum`. -/
 theorem metricSectionalNum_def (X Y : L) :
     metricSectionalNum X Y = ⟪metricCurvature X Y Y, X⟫ := rfl
 
-/-- Symmetry of the sectional curvature numerator. -/
 theorem metricSectionalNum_comm (X Y : L) :
     metricSectionalNum X Y = metricSectionalNum Y X := by
   rw [metricSectionalNum_def, metricSectionalNum_def, metricCurvature_swap X Y, inner_neg_left,
@@ -359,15 +284,12 @@ theorem metricSectionalNum_comm (X Y : L) :
 theorem metricSectionalNum_self (X : L) : metricSectionalNum X X = 0 := by
   rw [metricSectionalNum_def, metricCurvature_self, inner_zero_left]
 
-/-- The algebraic Ricci bilinear form $\mathrm{Ric}(X, Y) = \mathrm{tr}(W \mapsto R(W, X) Y)$,
-matching `TauCeti`'s `CovariantDerivative.ricciTensor`. -/
 def metricRicci (X Y : L) : ℝ :=
   LinearMap.trace ℝ L
     { toFun := fun W ↦ metricCurvature W X Y
       map_add' := fun W₁ W₂ ↦ metricCurvature_add_first W₁ W₂ X Y
       map_smul' := fun c W ↦ metricCurvature_smul_first c W X Y }
 
-/-- Definitional unfolding of `LieAlgebra.metricRicci`. -/
 theorem metricRicci_def (X Y : L) :
     metricRicci X Y =
       LinearMap.trace ℝ L
@@ -376,12 +298,10 @@ theorem metricRicci_def (X Y : L) :
           map_smul' := fun c W ↦ metricCurvature_smul_first c W X Y } :=
   rfl
 
-/-- Orthonormal-basis trace formula for `metricRicci`. -/
 theorem metricRicci_eq_sum_inner {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ L) (X Y : L) :
     metricRicci X Y = ∑ i, ⟪b i, metricCurvature (b i) X Y⟫ := by
   rw [metricRicci_def, LinearMap.trace_eq_sum_inner _ b]; rfl
 
-/-- Diagonal Ricci curvature as a sum of sectional curvature numerators. -/
 theorem metricRicci_self_eq_sum_sectionalNum {ι : Type*} [Fintype ι]
     (b : OrthonormalBasis ι ℝ L) (X : L) :
     metricRicci X X = ∑ i, metricSectionalNum (b i) X := by
@@ -389,7 +309,6 @@ theorem metricRicci_self_eq_sum_sectionalNum {ι : Type*} [Fintype ι]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [metricSectionalNum_def, real_inner_comm]
 
-/-- Symmetry of the algebraic Ricci tensor: $\mathrm{Ric}(X, Y) = \mathrm{Ric}(Y, X)$. -/
 theorem metricRicci_symm (X Y : L) : metricRicci X Y = metricRicci Y X := by
   let b := stdOrthonormalBasis ℝ L
   rw [metricRicci_eq_sum_inner b, metricRicci_eq_sum_inner b]
@@ -406,8 +325,6 @@ end MetricLieAlgebra
 
 end LieAlgebra
 
-/-! ### Manifold Bridge to Left-Invariant Riemannian Metrics in `TauCeti` -/
-
 open Bundle Manifold VectorField
 open scoped ContDiff Manifold
 
@@ -420,8 +337,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G]
   [LieGroup I 3 G] [RiemannianBundle (fun g : G ↦ TangentSpace I g)]
 
-/-- Canonical `PaperLib.NormedLieRing` structure on `TangentSpace I (1 : G)` equipped with a
-`RiemannianBundle` metric. -/
 @[instance_reducible]
 def LieAlgebra.normedLieRingTangentSpaceOne :
     PaperLib.NormedLieRing (TangentSpace I (1 : G)) :=
@@ -454,8 +369,6 @@ def LieAlgebra.normedLieRingTangentSpaceOne :
       ℝ (TangentSpace I (1 : G)) (TangentSpace I (1 : G)) _ _ instNorm instNS instFD
       instNorm instNS B }
 
-/-- Canonical `LieAlgebra.InnerProductLieAlgebra ℝ` structure on `TangentSpace I (1 : G)` equipped
-with a `RiemannianBundle` metric. -/
 @[instance_reducible]
 def LieAlgebra.innerProductLieAlgebraTangentSpaceOne :
     @LieAlgebra.InnerProductLieAlgebra ℝ _ (TangentSpace I (1 : G))
@@ -472,8 +385,6 @@ def LieAlgebra.innerProductLieAlgebraTangentSpaceOne :
       change ⁅x, c • y⁆ = c • ⁅x, y⁆
       exact @LieAlgebra.lie_smul ℝ (GroupLieAlgebra I G) _ _ _ c x y }
 
-/-- Finite-dimensionality of `TangentSpace I (1 : G)` with its `InnerProductLieAlgebra`
-structure. -/
 theorem LieAlgebra.finiteDimensionalTangentSpaceOne :
     let _ := LieAlgebra.normedLieRingTangentSpaceOne (I := I) (G := G)
     let _ := LieAlgebra.innerProductLieAlgebraTangentSpaceOne (I := I) (G := G)
@@ -498,8 +409,6 @@ variable [LieGroup I 3 G] [RiemannianBundle (fun g : G ↦ TangentSpace I g)]
   [IsContMDiffRiemannianBundle I 1 E (fun g : G ↦ TangentSpace I g)]
   {cov : CovariantDerivative I E (fun g : G ↦ TangentSpace I g)}
 
-/-- On any $C^3$ finite-dimensional real Lie group equipped with a $C^1$ left-invariant Riemannian
-metric, $\nabla_{X_a} X_b = X_{\nabla_a b}$. -/
 theorem apply_mulInvariantVectorField_eq_metricLeviCivita (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       ⟪mulInvariantVectorField a g, mulInvariantVectorField b g⟫ = ⟪a, b⟫)
@@ -526,8 +435,6 @@ variable [LieGroup I ∞ G] [RiemannianBundle (fun g : G ↦ TangentSpace I g)]
   [IsContMDiffRiemannianBundle I 1 E (fun g : G ↦ TangentSpace I g)]
   {cov : CovariantDerivative I E (fun g : G ↦ TangentSpace I g)}
 
-/-- On a smooth finite-dimensional real Lie group with a left-invariant Riemannian metric, the
-curvature operator on left-invariant vector fields agrees with `LieAlgebra.metricCurvature`. -/
 theorem curvatureOperator_mulInvariantVectorField_eq_metricCurvature
     (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
@@ -564,9 +471,6 @@ variable [LieGroup I ∞ G] [T2Space G] [RiemannianBundle (fun g : G ↦ Tangent
   {cov : CovariantDerivative I E (fun g : G ↦ TangentSpace I g)}
   [ContMDiffCovariantDerivative cov ∞]
 
-/-- On a smooth finite-dimensional real Lie group with a left-invariant Riemannian metric, the
-pointwise curvature tensor on left-invariant vector fields agrees with
-`LieAlgebra.metricCurvature`. -/
 theorem curvatureTensor_mulInvariantVectorField_eq_metricCurvature
     (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
@@ -585,8 +489,6 @@ theorem curvatureTensor_mulInvariantVectorField_eq_metricCurvature
     (contMDiff_mulInvariantVectorField_infty b) (contMDiff_mulInvariantVectorField_infty c),
     hcov.curvatureOperator_mulInvariantVectorField_eq_metricCurvature hL]
 
-/-- On a smooth finite-dimensional real Lie group with a left-invariant Riemannian metric, the
-Ricci tensor on left-invariant vector fields is constant and equals `LieAlgebra.metricRicci`. -/
 theorem ricciTensor_mulInvariantVectorField_eq_metricRicci
     (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
@@ -623,8 +525,6 @@ end CurvatureBridge
 
 end CovariantDerivative.IsLeviCivitaConnection
 
-/-! ### Milnor's Structure Theorem for 3D Unimodular Metric Lie Algebras -/
-
 namespace LieAlgebra
 
 section Milnor3D
@@ -633,13 +533,9 @@ section Basic
 
 variable {L : Type*} [PaperLib.NormedLieRing L] [InnerProductLieAlgebra ℝ L]
 
-/-- An orthonormal basis $(e_0, e_1, e_2)$ is a *Milnor basis* with structure constants
-$(l_1, l_2, l_3)$ if $[e_1, e_2] = l_1 e_0$, $[e_2, e_0] = l_2 e_1$, and
-$[e_0, e_1] = l_3 e_2$. -/
 def IsMilnorBasis (e : OrthonormalBasis (Fin 3) ℝ L) (l₁ l₂ l₃ : ℝ) : Prop :=
   ⁅e 1, e 2⁆ = l₁ • e 0 ∧ ⁅e 2, e 0⁆ = l₂ • e 1 ∧ ⁅e 0, e 1⁆ = l₃ • e 2
 
-/-- Characterization of `LieAlgebra.IsMilnorBasis` by its three cyclic bracket relations. -/
 @[simp, grind =]
 theorem isMilnorBasis_iff (e : OrthonormalBasis (Fin 3) ℝ L) (l₁ l₂ l₃ : ℝ) :
     IsMilnorBasis e l₁ l₂ l₃ ↔
@@ -665,7 +561,6 @@ theorem lie_zero_two (h : IsMilnorBasis e l₁ l₂ l₃) : ⁅e 0, e 2⁆ = -l�
 theorem lie_one_zero (h : IsMilnorBasis e l₁ l₂ l₃) : ⁅e 1, e 0⁆ = -l₃ • e 2 := by
   rw [← lie_skew, h.lie_zero_one, neg_smul]
 
-/-- Reversing $(e_0, e_1, e_2) \mapsto (e_2, e_1, e_0)$ negates and reverses the parameters. -/
 theorem reverse_params (h : IsMilnorBasis e l₁ l₂ l₃) :
     IsMilnorBasis (e.reindex (Equiv.swap (0 : Fin 3) 2)) (-l₃) (-l₂) (-l₁) := by
   have h0 : Equiv.swap (0 : Fin 3) 2 0 = 2 := by decide
@@ -674,7 +569,6 @@ theorem reverse_params (h : IsMilnorBasis e l₁ l₂ l₃) :
   simp only [isMilnorBasis_iff, OrthonormalBasis.reindex_apply, Equiv.symm_swap, h0, h1, h2]
   exact ⟨h.lie_one_zero, h.lie_zero_two, h.lie_two_one⟩
 
-/-- Negating $e_2$ reverses orientation and negates all three structure constants. -/
 theorem neg_params (h : IsMilnorBasis e l₁ l₂ l₃) :
     ∃ e' : OrthonormalBasis (Fin 3) ℝ L,
       e' 0 = e 0 ∧ e' 1 = e 1 ∧ e' 2 = -e 2 ∧ IsMilnorBasis e' (-l₁) (-l₂) (-l₃) := by
@@ -699,7 +593,6 @@ theorem neg_params (h : IsMilnorBasis e l₁ l₂ l₃) :
   · rw [h2, h0, h1, neg_lie, h.lie_two_zero, neg_smul]
   · rw [h0, h1, h2, h.lie_zero_one, neg_smul, smul_neg, neg_neg]
 
-/-- Any metric Lie algebra admitting a Milnor basis is unimodular. -/
 theorem isUnimodular (h : IsMilnorBasis e l₁ l₂ l₃) : IsUnimodular ℝ L := by
   rw [isUnimodular_iff]; intro x
   rw [LinearMap.trace_eq_sum_inner _ e, Fin.sum_univ_three]
@@ -745,9 +638,6 @@ section FiniteDim3D
 variable {L : Type*} [PaperLib.NormedLieRing L] [InnerProductLieAlgebra ℝ L]
   [FiniteDimensional ℝ L]
 
-/-- **Milnor's structure theorem for 3D unimodular metric Lie algebras.** Every three-dimensional
-unimodular finite-dimensional real metric Lie algebra admits an orthonormal Milnor basis
-$(e_0, e_1, e_2)$ with structure constants $l_1 \ge l_2 \ge l_3$ and $0 \le l_2$. -/
 theorem exists_isMilnorBasis_of_isUnimodular (hdim : Module.finrank ℝ L = 3)
     [IsUnimodular ℝ L] :
     ∃ (e : OrthonormalBasis (Fin 3) ℝ L) (l₁ l₂ l₃ : ℝ),
@@ -844,13 +734,9 @@ theorem exists_isMilnorBasis_of_isUnimodular (hdim : Module.finrank ℝ L = 3)
   · exact ⟨e₁.reindex (Equiv.swap (0 : Fin 3) 2), -ν 2, -ν 1, -ν 0,
       by linarith, by linarith, by linarith, he₁.reverse_params⟩
 
-/-! ### Exact Koszul Connection, Curvature, Ricci, and Euler--Arnold Formulas -/
-
-/-- Milnor connection parameters $\mu_i = \frac{1}{2}(l_1 + l_2 + l_3) - l_i$. -/
 def milnorMu (l₁ l₂ l₃ : ℝ) (i : Fin 3) : ℝ :=
   ![(l₂ + l₃ - l₁) / 2, (l₃ + l₁ - l₂) / 2, (l₁ + l₂ - l₃) / 2] i
 
-/-- Definitional unfolding of `LieAlgebra.milnorMu`. -/
 theorem milnorMu_def (l₁ l₂ l₃ : ℝ) (i : Fin 3) :
     milnorMu l₁ l₂ l₃ i = ![(l₂ + l₃ - l₁) / 2, (l₃ + l₁ - l₂) / 2, (l₁ + l₂ - l₃) / 2] i :=
   rfl
@@ -872,7 +758,6 @@ private theorem eq_of_inner_basis (w₁ w₂ : L) (hw : ∀ k : Fin 3, ⟪w₁, 
   rw [← e.sum_repr' z, Fin.sum_univ_three]
   simp only [inner_add_right, real_inner_smul_right, hw]
 
-/-- Diagonal Koszul formula in a Milnor basis: $\nabla_{e_i} e_i = 0$. -/
 theorem metricLeviCivita_self (h : IsMilnorBasis e l₁ l₂ l₃) (i : Fin 3) :
     metricLeviCivita (e i) (e i) = 0 := by
   refine eq_of_inner_basis (e := e) _ _ fun k ↦ ?_
@@ -957,7 +842,6 @@ theorem metricLeviCivita_two_one (h : IsMilnorBasis e l₁ l₂ l₃) :
     h.metricLeviCivita_one_two, h.lie_one_two, ← sub_smul]
   congr 1; simp only [milnorMu_one, milnorMu_two]; ring
 
-/-- In a Milnor basis, $R(e_i, e_j) e_k = 0$ whenever $i, j, k$ are pairwise distinct. -/
 theorem metricCurvature_eq_zero_of_distinct (h : IsMilnorBasis e l₁ l₂ l₃) {i j k : Fin 3}
     (hij : i ≠ j) (hjk : j ≠ k) (hki : k ≠ i) :
     metricCurvature (e i) (e j) (e k) = 0 := by
@@ -974,7 +858,6 @@ theorem metricCurvature_eq_zero_of_distinct (h : IsMilnorBasis e l₁ l₂ l₃)
       simp only [metricLeviCivita_smul_left, metricLeviCivita_smul_right, h.metricLeviCivita_self,
         smul_zero, sub_self]
 
-/-- Exact curvature tensor $R(e_0, e_1) e_1$ in a Milnor basis. -/
 theorem metricCurvature_zero_one_one (h : IsMilnorBasis e l₁ l₂ l₃) :
     metricCurvature (e 0) (e 1) (e 1) =
       (milnorMu l₁ l₂ l₃ 0 * milnorMu l₁ l₂ l₃ 2 + milnorMu l₁ l₂ l₃ 1 * milnorMu l₁ l₂ l₃ 2 -
@@ -985,7 +868,6 @@ theorem metricCurvature_zero_one_one (h : IsMilnorBasis e l₁ l₂ l₃) :
     zero_sub, ← neg_smul, ← sub_smul]
   congr 1; simp only [milnorMu_zero, milnorMu_one, milnorMu_two]; ring
 
-/-- Exact curvature tensor $R(e_1, e_2) e_2$ in a Milnor basis. -/
 theorem metricCurvature_one_two_two (h : IsMilnorBasis e l₁ l₂ l₃) :
     metricCurvature (e 1) (e 2) (e 2) =
       (milnorMu l₁ l₂ l₃ 1 * milnorMu l₁ l₂ l₃ 0 + milnorMu l₁ l₂ l₃ 2 * milnorMu l₁ l₂ l₃ 0 -
@@ -996,7 +878,6 @@ theorem metricCurvature_one_two_two (h : IsMilnorBasis e l₁ l₂ l₃) :
     zero_sub, ← neg_smul, ← sub_smul]
   congr 1; simp only [milnorMu_zero, milnorMu_one, milnorMu_two]; ring
 
-/-- Exact curvature tensor $R(e_2, e_0) e_0$ in a Milnor basis. -/
 theorem metricCurvature_two_zero_zero (h : IsMilnorBasis e l₁ l₂ l₃) :
     metricCurvature (e 2) (e 0) (e 0) =
       (milnorMu l₁ l₂ l₃ 2 * milnorMu l₁ l₂ l₃ 1 + milnorMu l₁ l₂ l₃ 0 * milnorMu l₁ l₂ l₃ 1 -
@@ -1007,7 +888,6 @@ theorem metricCurvature_two_zero_zero (h : IsMilnorBasis e l₁ l₂ l₃) :
     zero_sub, ← neg_smul, ← sub_smul]
   congr 1; simp only [milnorMu_zero, milnorMu_one, milnorMu_two]; ring
 
-/-- Sectional curvature $K(e_0, e_1) = \mu_1 \mu_3 + \mu_2 \mu_3 - \mu_1 \mu_2$. -/
 theorem metricSectionalNum_zero_one (h : IsMilnorBasis e l₁ l₂ l₃) :
     metricSectionalNum (e 0) (e 1) =
       milnorMu l₁ l₂ l₃ 0 * milnorMu l₁ l₂ l₃ 2 + milnorMu l₁ l₂ l₃ 1 * milnorMu l₁ l₂ l₃ 2 -
@@ -1015,7 +895,6 @@ theorem metricSectionalNum_zero_one (h : IsMilnorBasis e l₁ l₂ l₃) :
   rw [metricSectionalNum_def, h.metricCurvature_zero_one_one, real_inner_smul_left,
     e.inner_eq_one 0, mul_one]
 
-/-- Sectional curvature $K(e_1, e_2) = \mu_2 \mu_1 + \mu_3 \mu_1 - \mu_2 \mu_3$. -/
 theorem metricSectionalNum_one_two (h : IsMilnorBasis e l₁ l₂ l₃) :
     metricSectionalNum (e 1) (e 2) =
       milnorMu l₁ l₂ l₃ 1 * milnorMu l₁ l₂ l₃ 0 + milnorMu l₁ l₂ l₃ 2 * milnorMu l₁ l₂ l₃ 0 -
@@ -1023,7 +902,6 @@ theorem metricSectionalNum_one_two (h : IsMilnorBasis e l₁ l₂ l₃) :
   rw [metricSectionalNum_def, h.metricCurvature_one_two_two, real_inner_smul_left,
     e.inner_eq_one 1, mul_one]
 
-/-- Sectional curvature $K(e_2, e_0) = \mu_3 \mu_2 + \mu_1 \mu_2 - \mu_3 \mu_1$. -/
 theorem metricSectionalNum_two_zero (h : IsMilnorBasis e l₁ l₂ l₃) :
     metricSectionalNum (e 2) (e 0) =
       milnorMu l₁ l₂ l₃ 2 * milnorMu l₁ l₂ l₃ 1 + milnorMu l₁ l₂ l₃ 0 * milnorMu l₁ l₂ l₃ 1 -
@@ -1031,7 +909,6 @@ theorem metricSectionalNum_two_zero (h : IsMilnorBasis e l₁ l₂ l₃) :
   rw [metricSectionalNum_def, h.metricCurvature_two_zero_zero, real_inner_smul_left,
     e.inner_eq_one 2, mul_one]
 
-/-- A Milnor basis diagonalizes the Ricci tensor: $\mathrm{Ric}(e_i, e_j) = 0$ for $i \ne j$. -/
 theorem metricRicci_eq_zero_of_ne (h : IsMilnorBasis e l₁ l₂ l₃) {i j : Fin 3} (hij : i ≠ j) :
     metricRicci (e i) (e j) = 0 := by
   rw [metricRicci_eq_sum_inner e]
@@ -1046,30 +923,24 @@ theorem metricRicci_eq_zero_of_ne (h : IsMilnorBasis e l₁ l₂ l₃) {i j : Fi
       rw [real_inner_comm, hz]
     · rw [h.metricCurvature_eq_zero_of_distinct hki hij (Ne.symm hkj), inner_zero_right]
 
-/-- Diagonal Ricci curvature $\mathrm{Ric}(e_0, e_0) = 2 \mu_2 \mu_3$. -/
 theorem metricRicci_zero_zero (h : IsMilnorBasis e l₁ l₂ l₃) :
     metricRicci (e 0) (e 0) = 2 * milnorMu l₁ l₂ l₃ 1 * milnorMu l₁ l₂ l₃ 2 := by
   rw [metricRicci_self_eq_sum_sectionalNum e, Fin.sum_univ_three, metricSectionalNum_self,
     zero_add, metricSectionalNum_comm (e 1) (e 0), h.metricSectionalNum_zero_one,
     h.metricSectionalNum_two_zero]; ring
 
-/-- Diagonal Ricci curvature $\mathrm{Ric}(e_1, e_1) = 2 \mu_3 \mu_1$. -/
 theorem metricRicci_one_one (h : IsMilnorBasis e l₁ l₂ l₃) :
     metricRicci (e 1) (e 1) = 2 * milnorMu l₁ l₂ l₃ 2 * milnorMu l₁ l₂ l₃ 0 := by
   rw [metricRicci_self_eq_sum_sectionalNum e, Fin.sum_univ_three, metricSectionalNum_self,
     add_zero, h.metricSectionalNum_zero_one, metricSectionalNum_comm (e 2) (e 1),
     h.metricSectionalNum_one_two]; ring
 
-/-- Diagonal Ricci curvature $\mathrm{Ric}(e_2, e_2) = 2 \mu_1 \mu_2$. -/
 theorem metricRicci_two_two (h : IsMilnorBasis e l₁ l₂ l₃) :
     metricRicci (e 2) (e 2) = 2 * milnorMu l₁ l₂ l₃ 0 * milnorMu l₁ l₂ l₃ 1 := by
   rw [metricRicci_self_eq_sum_sectionalNum e, Fin.sum_univ_three, metricSectionalNum_self,
     add_zero, metricSectionalNum_comm (e 0) (e 2), h.metricSectionalNum_two_zero,
     h.metricSectionalNum_one_two]; ring
 
-/-! ### Euler--Arnold Scalar ODEs in a Milnor Basis -/
-
-/-- First coordinate of the Euler--Arnold drift: $\langle B(u), e_0 \rangle = y z (l_3 - l_2)$. -/
 theorem inner_eulerArnoldDrift_zero (h : IsMilnorBasis e l₁ l₂ l₃) (u : L) :
     ⟪eulerArnoldDrift u, e 0⟫ = ⟪u, e 1⟫ * ⟪u, e 2⟫ * (l₃ - l₂) := by
   rw [inner_eulerArnoldDrift]
@@ -1079,7 +950,6 @@ theorem inner_eulerArnoldDrift_zero (h : IsMilnorBasis e l₁ l₂ l₃) (u : L)
   simp only [lie_add, lie_smul, lie_self, smul_zero, zero_add, h.lie_zero_one, h.lie_zero_two,
     inner_add_left, real_inner_smul_left, real_inner_comm (e _) u]; ring
 
-/-- Second coordinate of the Euler--Arnold drift: $\langle B(u), e_1 \rangle = x z (l_1 - l_3)$. -/
 theorem inner_eulerArnoldDrift_one (h : IsMilnorBasis e l₁ l₂ l₃) (u : L) :
     ⟪eulerArnoldDrift u, e 1⟫ = ⟪u, e 0⟫ * ⟪u, e 2⟫ * (l₁ - l₃) := by
   rw [inner_eulerArnoldDrift]
@@ -1089,7 +959,6 @@ theorem inner_eulerArnoldDrift_one (h : IsMilnorBasis e l₁ l₂ l₃) (u : L) 
   simp only [lie_add, lie_smul, lie_self, smul_zero, add_zero, h.lie_one_zero, h.lie_one_two,
     inner_add_left, real_inner_smul_left, real_inner_comm (e _) u]; ring
 
-/-- Third coordinate of the Euler--Arnold drift: $\langle B(u), e_2 \rangle = x y (l_2 - l_1)$. -/
 theorem inner_eulerArnoldDrift_two (h : IsMilnorBasis e l₁ l₂ l₃) (u : L) :
     ⟪eulerArnoldDrift u, e 2⟫ = ⟪u, e 0⟫ * ⟪u, e 1⟫ * (l₂ - l₁) := by
   rw [inner_eulerArnoldDrift]
@@ -1099,7 +968,6 @@ theorem inner_eulerArnoldDrift_two (h : IsMilnorBasis e l₁ l₂ l₃) (u : L) 
   simp only [lie_add, lie_smul, lie_self, smul_zero, add_zero, h.lie_two_zero, h.lie_two_one,
     inner_add_left, real_inner_smul_left, real_inner_comm (e _) u]; ring
 
-/-- Explicit expansion of the Euler--Arnold drift in a Milnor basis. -/
 theorem eulerArnoldDrift_eq (h : IsMilnorBasis e l₁ l₂ l₃) (u : L) :
     eulerArnoldDrift u =
       (⟪u, e 1⟫ * ⟪u, e 2⟫ * (l₃ - l₂)) • e 0 +
@@ -1110,8 +978,6 @@ theorem eulerArnoldDrift_eq (h : IsMilnorBasis e l₁ l₂ l₃) (u : L) :
     real_inner_comm (eulerArnoldDrift u) (e 1), h.inner_eulerArnoldDrift_one,
     real_inner_comm (eulerArnoldDrift u) (e 2), h.inner_eulerArnoldDrift_two]
 
-/-- Equivalence between $\dot{u} = -B(u)$ and the three scalar Euler--Arnold ODEs in a Milnor
-basis. -/
 theorem hasDerivAt_neg_eulerArnoldDrift_iff (h : IsMilnorBasis e l₁ l₂ l₃) (u : ℝ → L) (t : ℝ) :
     HasDerivAt u (-(eulerArnoldDrift (u t))) t ↔
       HasDerivAt (fun s ↦ ⟪u s, e 0⟫) (-(⟪u t, e 1⟫ * ⟪u t, e 2⟫ * (l₃ - l₂))) t ∧
@@ -1141,11 +1007,6 @@ end FiniteDim3D
 
 end Milnor3D
 
-/-! ### Explicit 3D Unimodular Carrier `Milnor3` and Non-Unimodular Sharpness Witness -/
-
-/-- The canonical three-dimensional unimodular metric Lie algebra on `EuclideanSpace ℝ (Fin 3)`
-realizing all six Bianchi--Milnor classes ($\mathrm{SU}(2)$, $\widetilde{E}_2$,
-$\widetilde{\mathrm{SL}}_2(\mathbb{R})$, $\mathrm{Sol}_3$, $\mathrm{Nil}_3$, $\mathbb{R}^3$). -/
 def Milnor3 (_l₁ _l₂ _l₃ : ℝ) : Type :=
   EuclideanSpace ℝ (Fin 3)
 
@@ -1153,10 +1014,8 @@ namespace Milnor3
 
 variable {l₁ l₂ l₃ : ℝ}
 
-/-- Underlying Euclidean coordinate vector of an element of `Milnor3 l₁ l₂ l₃`. -/
 def toEuclidean (u : Milnor3 l₁ l₂ l₃) : EuclideanSpace ℝ (Fin 3) := u
 
-/-- Construct an element of `Milnor3 l₁ l₂ l₃` from `EuclideanSpace ℝ (Fin 3)`. -/
 def ofEuclidean (u : EuclideanSpace ℝ (Fin 3)) : Milnor3 l₁ l₂ l₃ := u
 
 @[ext]
@@ -1164,7 +1023,6 @@ theorem ext {u v : Milnor3 l₁ l₂ l₃} (h : ∀ i : Fin 3, u.toEuclidean i =
     u = v :=
   PiLp.ext h
 
-/-- Normed Lie ring structure on `Milnor3 l₁ l₂ l₃`. -/
 instance instNormedLieRing : PaperLib.NormedLieRing (Milnor3 l₁ l₂ l₃) :=
   let instN : NormedAddCommGroup (EuclideanSpace ℝ (Fin 3)) := inferInstance
   let br (u v : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
@@ -1212,7 +1070,6 @@ instance instNormedLieRing : PaperLib.NormedLieRing (Milnor3 l₁ l₂ l₃) :=
       fin_cases i <;> · dsimp [br]; ring
     exists_norm_lie_le := PaperLib.NormedLieRing.exists_norm_bilinear_le_of_finiteDimensional B }
 
-/-- Inner product Lie algebra structure on `Milnor3 l₁ l₂ l₃`. -/
 instance instInnerProductLieAlgebra : InnerProductLieAlgebra ℝ (Milnor3 l₁ l₂ l₃) :=
   let instIPS : InnerProductSpace ℝ (EuclideanSpace ℝ (Fin 3)) := inferInstance
   { toNormedSpace := instIPS.toNormedSpace
@@ -1237,17 +1094,14 @@ instance instInnerProductLieAlgebra : InnerProductLieAlgebra ℝ (Milnor3 l₁ l
           c * (l₃ * (u.toEuclidean 0 * v.toEuclidean 1 - u.toEuclidean 1 * v.toEuclidean 0))
         ring }
 
-/-- Canonical linear isometry between `Milnor3 l₁ l₂ l₃` and `EuclideanSpace ℝ (Fin 3)`. -/
 def euclideanEquiv (l₁ l₂ l₃ : ℝ) : Milnor3 l₁ l₂ l₃ ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3) :=
   ({ toFun := toEuclidean, invFun := ofEuclidean, left_inv := fun _ ↦ rfl,
      right_inv := fun _ ↦ rfl, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl } :
     Milnor3 l₁ l₂ l₃ ≃ₗ[ℝ] EuclideanSpace ℝ (Fin 3)).isometryOfInner fun _ _ ↦ rfl
 
-/-- Finite-dimensionality of `Milnor3 l₁ l₂ l₃`. -/
 instance instFiniteDimensional : FiniteDimensional ℝ (Milnor3 l₁ l₂ l₃) :=
   (euclideanEquiv l₁ l₂ l₃).symm.toLinearEquiv.finiteDimensional
 
-/-- Nontriviality of `Milnor3 l₁ l₂ l₃`. -/
 instance instNontrivial : Nontrivial (Milnor3 l₁ l₂ l₃) :=
   inferInstanceAs (Nontrivial (EuclideanSpace ℝ (Fin 3)))
 
@@ -1270,7 +1124,6 @@ theorem toEuclidean_lie_two (u v : Milnor3 l₁ l₂ l₃) :
     (⁅u, v⁆ : Milnor3 l₁ l₂ l₃).toEuclidean 2 =
       l₃ * (u.toEuclidean 0 * v.toEuclidean 1 - u.toEuclidean 1 * v.toEuclidean 0) := rfl
 
-/-- The standard orthonormal basis of `Milnor3 l₁ l₂ l₃`. -/
 def orthonormalBasis (l₁ l₂ l₃ : ℝ) : OrthonormalBasis (Fin 3) ℝ (Milnor3 l₁ l₂ l₃) :=
   (EuclideanSpace.basisFun (Fin 3) ℝ).map (euclideanEquiv l₁ l₂ l₃).symm
 
@@ -1281,30 +1134,24 @@ theorem toEuclidean_orthonormalBasis (l₁ l₂ l₃ : ℝ) (i j : Fin 3) :
   change (EuclideanSpace.basisFun (Fin 3) ℝ i) j = if j = i then 1 else 0
   simp [EuclideanSpace.basisFun_apply, EuclideanSpace.single, PiLp.single_apply]
 
-/-- The standard orthonormal basis of `Milnor3 l₁ l₂ l₃` is a Milnor basis. -/
 theorem isMilnorBasis (l₁ l₂ l₃ : ℝ) :
     IsMilnorBasis (orthonormalBasis l₁ l₂ l₃) l₁ l₂ l₃ := by
   refine ⟨?_, ?_, ?_⟩ <;>
     · refine ext fun i ↦ ?_
       fin_cases i <;> simp
 
-/-- Every `Milnor3 l₁ l₂ l₃` is unimodular. -/
 instance instIsUnimodular : IsUnimodular ℝ (Milnor3 l₁ l₂ l₃) :=
   (isMilnorBasis l₁ l₂ l₃).isUnimodular
 
-/-- Dimension of `Milnor3 l₁ l₂ l₃`. -/
 theorem finrank : Module.finrank ℝ (Milnor3 l₁ l₂ l₃) = 3 :=
   (euclideanEquiv l₁ l₂ l₃).toLinearEquiv.finrank_eq.trans
     (finrank_euclideanSpace_fin (𝕜 := ℝ) (n := 3))
 
-/-- Verification on bi-invariant $\mathrm{SU}(2)$ (`Milnor3 2 2 2`): $K(e_0, e_1) = +1$. -/
 theorem su2_metricSectionalNum_zero_one :
     metricSectionalNum (orthonormalBasis 2 2 2 0) (orthonormalBasis 2 2 2 1) = 1 := by
   rw [(isMilnorBasis 2 2 2).metricSectionalNum_zero_one]
   norm_num [milnorMu_zero, milnorMu_one, milnorMu_two]
 
-/-- Verification on bi-invariant $\mathrm{SU}(2)$ (`Milnor3 2 2 2`):
-$\mathrm{Ric}(e_0, e_0) = +2$. -/
 theorem su2_metricRicci_zero_zero :
     metricRicci (orthonormalBasis 2 2 2 0) (orthonormalBasis 2 2 2 0) = 2 := by
   rw [(isMilnorBasis 2 2 2).metricRicci_zero_zero]
@@ -1312,18 +1159,13 @@ theorem su2_metricRicci_zero_zero :
 
 end Milnor3
 
-/-- The three-dimensional non-unimodular metric Lie algebra
-$\mathfrak{aff}(1, \mathbb{R}) \oplus \mathbb{R}$ on `EuclideanSpace ℝ (Fin 3)`, serving as a
-sharpness witness for unimodularity in Milnor's theorem. -/
 def AffineLineProdReal : Type :=
   EuclideanSpace ℝ (Fin 3)
 
 namespace AffineLineProdReal
 
-/-- Underlying Euclidean coordinate vector of an element of `AffineLineProdReal`. -/
 def toEuclidean (u : AffineLineProdReal) : EuclideanSpace ℝ (Fin 3) := u
 
-/-- Construct an element of `AffineLineProdReal` from `EuclideanSpace ℝ (Fin 3)`. -/
 def ofEuclidean (u : EuclideanSpace ℝ (Fin 3)) : AffineLineProdReal := u
 
 @[ext]
@@ -1331,7 +1173,6 @@ theorem ext {u v : AffineLineProdReal} (h : ∀ i : Fin 3, u.toEuclidean i = v.t
     u = v :=
   PiLp.ext h
 
-/-- Normed Lie ring structure on `AffineLineProdReal`. -/
 instance instNormedLieRing : PaperLib.NormedLieRing AffineLineProdReal :=
   let instN : NormedAddCommGroup (EuclideanSpace ℝ (Fin 3)) := inferInstance
   let br (u v : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
@@ -1381,7 +1222,6 @@ instance instNormedLieRing : PaperLib.NormedLieRing AffineLineProdReal :=
       fin_cases i <;> · dsimp [br]; ring
     exists_norm_lie_le := PaperLib.NormedLieRing.exists_norm_bilinear_le_of_finiteDimensional B }
 
-/-- Inner product Lie algebra structure on `AffineLineProdReal`. -/
 instance instInnerProductLieAlgebra : InnerProductLieAlgebra ℝ AffineLineProdReal :=
   let instIPS : InnerProductSpace ℝ (EuclideanSpace ℝ (Fin 3)) := inferInstance
   { toNormedSpace := instIPS.toNormedSpace
@@ -1400,17 +1240,14 @@ instance instInnerProductLieAlgebra : InnerProductLieAlgebra ℝ AffineLineProdR
         ring
       · change (0 : ℝ) = c * 0; ring }
 
-/-- Canonical linear isometry between `AffineLineProdReal` and `EuclideanSpace ℝ (Fin 3)`. -/
 def euclideanEquiv : AffineLineProdReal ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3) :=
   ({ toFun := toEuclidean, invFun := ofEuclidean, left_inv := fun _ ↦ rfl,
      right_inv := fun _ ↦ rfl, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl } :
     AffineLineProdReal ≃ₗ[ℝ] EuclideanSpace ℝ (Fin 3)).isometryOfInner fun _ _ ↦ rfl
 
-/-- Finite-dimensionality of `AffineLineProdReal`. -/
 instance instFiniteDimensional : FiniteDimensional ℝ AffineLineProdReal :=
   euclideanEquiv.symm.toLinearEquiv.finiteDimensional
 
-/-- Nontriviality of `AffineLineProdReal`. -/
 instance instNontrivial : Nontrivial AffineLineProdReal :=
   inferInstanceAs (Nontrivial (EuclideanSpace ℝ (Fin 3)))
 
@@ -1427,11 +1264,9 @@ theorem toEuclidean_lie_one (u v : AffineLineProdReal) :
 theorem toEuclidean_lie_two (u v : AffineLineProdReal) :
     (⁅u, v⁆ : AffineLineProdReal).toEuclidean 2 = 0 := rfl
 
-/-- Dimension of `AffineLineProdReal`. -/
 theorem finrank : Module.finrank ℝ AffineLineProdReal = 3 :=
   euclideanEquiv.toLinearEquiv.finrank_eq.trans (finrank_euclideanSpace_fin (𝕜 := ℝ) (n := 3))
 
-/-- `AffineLineProdReal` is not unimodular: $\mathrm{tr}(\mathrm{ad}_{e_0}) = 1 \ne 0$. -/
 theorem not_isUnimodular : ¬ IsUnimodular ℝ AffineLineProdReal := by
   intro h
   let b := (EuclideanSpace.basisFun (Fin 3) ℝ).map euclideanEquiv.symm
@@ -1455,7 +1290,6 @@ theorem not_isUnimodular : ¬ IsUnimodular ℝ AffineLineProdReal := by
     simp [hb]
   linarith
 
-/-- Sharpness of unimodularity: `AffineLineProdReal` admits no Milnor basis. -/
 theorem not_exists_isMilnorBasis :
     ¬ ∃ (e : OrthonormalBasis (Fin 3) ℝ AffineLineProdReal) (l₁ l₂ l₃ : ℝ),
         IsMilnorBasis e l₁ l₂ l₃ := by

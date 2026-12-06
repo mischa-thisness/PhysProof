@@ -1,14 +1,8 @@
 import PhysProof.Foundations.Complexity.CookLevin.CNFExpansion
 import PhysProof.Foundations.Complexity.CookLevin.Encoding
 
-/-!
-# A lossless Boolean serialization of CNF
+/-! A lossless Boolean serialization of CNF — Literals carry polarity followed by a unary variable index. -/
 
-Literals carry polarity followed by a unary variable index. Clauses and formulas
-carry unary list lengths. The zero-clause formula differs from the formula with
-one empty clause. Round-trip and output-size proofs do not assert a TM2 runtime;
-an actual generator for the tableau reduction remains a separate construction.
--/
 namespace PhysProof.CookLevin.CNFSerialization
 open CNFExpansion
 
@@ -154,7 +148,6 @@ example : decode [false, true] = none := rfl
 example : decode (encode [[(0, true), (2, false)], []]) = some [[(0, true), (2, false)], []] :=
   decode_encode _
 
-#check compile_length_le
 assert_pure_kernel decode_encode
 assert_pure_kernel encode_injective
 assert_pure_kernel numbered_satisfiable_iff

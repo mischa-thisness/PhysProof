@@ -23,64 +23,7 @@ module
 public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
 public import PhysProof.ThirdParty.DeepMind.AQFTDHR.TensorBraiding
 
-/-!
-# Simple Covariant 1-Cocycles and Conjugates
-
-Formalization of the first half of Section 3.6 (, equations `(ceq)`,
-`(con:0)`–`(con:3)`, `(con:5)`, the conjugate Roberts cocycle lemma, Lemma `\ref{con:2a}`, and
-Theorem `\ref{con:4}`) of *Where Charged Sectors are Localizable: A Viewpoint from Covariant
-Cohomology* (`arXiv:2306.08449`), under standard Lean axioms.
-
-## Main declarations
-
-* `IsConjugatePair`, `isConjugatePair_iff_app`, `IsConjugatePair.symm`,
-  `IsConjugatePair.exactPairing`, `IsConjugatePair.exactPairingSymm`,
-  `IsConjugatePair.ofExactPairing`
-* `CovariantCocycle.HasConjugate`, `CovariantCocycle.hasConjugate_iff_exists_exactPairing`,
-  `CovariantCocycle.hasConjugate_iff_hasRightDual`,
-  `CovariantCocycle.hasConjugate_iff_hasLeftDual`, `unitCocycle_hasConjugate`,
-  `CovariantCocycle.HasConjugate.of_unitaryIso`, `CovariantCocycle.HasConjugate.tensor`
-* `CovariantCocycle.IsSimpleWith`, `CovariantCocycle.IsSimple`, `unitCocycle_isSimpleWith`,
-  `CovariantCocycle.IsSimpleWith.of_unitaryIso`, `CovariantCocycle.IsSimpleWith.evalRhoAt_left`,
-  `CovariantCocycle.IsSimpleWith.evalRhoAt_right`,
-  `CovariantCocycle.IsSimpleWith.conj_transporter_evalPath_left`,
-  `CovariantCocycle.IsSimpleWith.conj_transporter_evalPath_right`
-* `CovariantCocycle.simpleConjRoberts`, `CovariantCocycle.simpleConjRoberts_eq_of_perp`,
-  `CovariantCocycle.simpleConjRoberts_mem_alg`, `CovariantCocycle.simpleConjRoberts_cocycle`
-* `CovariantCocycle.simpleConjEvalPath`, `CovariantCocycle.simpleConjTransporter`,
-  `CovariantCocycle.simpleConjRhoAt`, `CovariantCocycle.simpleConjRhoAt_rhoAt`,
-  `CovariantCocycle.rhoAt_simpleConjRhoAt`
-* `CovariantCocycle.simpleConjCocycle`, `CovariantCocycle.tensor_simpleConjCocycle`,
-  `CovariantCocycle.simpleConjCocycle_tensor`, `isConjugatePair_simpleConjCocycle`,
-  `CovariantCocycle.IsSimple.hasConjugate`, `CovariantCocycle.IsSimple.isIrreducible`,
-  `CovariantCocycle.IsSimpleWith.simpleConjCocycle`,
-  `CovariantCocycle.IsSimpleWith.braidOp_simpleConjCocycle_right`,
-  `CovariantCocycle.IsSimpleWith.braidOp_simpleConjCocycle_left`
-
-## Source correspondence
-
-* Section 3.6 (`eq. ceq`): `IsConjugatePair`, `isConjugatePair_iff_app`,
-  `IsConjugatePair.exactPairing`, `CovariantCocycle.HasConjugate`.
-* Section 3.6 (`Def. con:0`, `eqs. con:1–con:2`): `CovariantCocycle.IsSimpleWith`,
-  `CovariantCocycle.IsSimple`, `CovariantCocycle.IsSimpleWith.evalRhoAt_left`,
-  `CovariantCocycle.IsSimpleWith.evalRhoAt_right`,
-  `CovariantCocycle.IsSimpleWith.conj_transporter_evalPath_left`,
-  `CovariantCocycle.IsSimpleWith.conj_transporter_evalPath_right`.
-* Section 3.6 (Lemma on `\bar X_b`): `CovariantCocycle.simpleConjRoberts`,
-  `CovariantCocycle.simpleConjRoberts_eq_of_perp`,
-  `CovariantCocycle.simpleConjRoberts_mem_alg`,
-  `CovariantCocycle.simpleConjRoberts_cocycle`.
-* Section 3.6 (`Lemma con:2a`, `eq. con:3`): `CovariantCocycle.simpleConjEvalPath_eq_of_inSet_perp`,
-  `CovariantCocycle.simpleConjRhoAt_rhoAt`, `CovariantCocycle.rhoAt_simpleConjRhoAt`.
-* Section 3.6 (`Theorem con:4`, `eq. con:5`): `CovariantCocycle.simpleConjCocycle`,
-  `CovariantCocycle.tensor_simpleConjCocycle`, `CovariantCocycle.simpleConjCocycle_tensor`,
-  `isConjugatePair_simpleConjCocycle`, `CovariantCocycle.IsSimple.hasConjugate`,
-  `CovariantCocycle.IsSimple.isIrreducible`.
-
-## Formalization Notes
-
-None.
--/
+/-! Simple Covariant 1-Cocycles and Conjugates — Formalization of the first half of Section 3.6 (, equations `(ceq)`,. -/
 
 @[expose] public section
 
@@ -90,8 +33,6 @@ open CategoryTheory CategoryTheory.MonoidalCategory CategoryTheory.BraidedCatego
 open scoped Papers.arxiv_2306_08449
 
 universe uK uP uH
-
-/-! ### Conjugate equations `(ceq)` and Mathlib `ExactPairing` bridge -/
 
 section ConjugateEquations
 variable {K : Type uK} {P : Type uP} {H : Type uH}
@@ -118,9 +59,6 @@ private theorem assoc_hom_app (X Y Z : CovariantCocycle net) (a : K) :
 private theorem assoc_inv_app (X Y Z : CovariantCocycle net) (a : K) :
     (α_ X Y Z).inv.app a = 1 := eqToHom_app (tensor_assoc X Y Z).symm a
 
-/-- Categorical conjugate equations on a pair of covariant 1-cocycles `(X, Xbar)` and intertwiners
-`r ∈ (I, Xbar ⊗ X)`, `rbar ∈ (I, X ⊗ Xbar)`:
-`(rbar^* ⊗ 1_X) ∘ (1_X ⊗ r) = 1_X` and `(r^* ⊗ 1_{Xbar}) ∘ (1_{Xbar} ⊗ rbar) = 1_{Xbar}`. -/
 def IsConjugatePair (X Xbar : CovariantCocycle net)
     (r : Intertwiner (unitCocycle net) (Xbar.tensor X))
     (rbar : Intertwiner (unitCocycle net) (X.tensor Xbar)) : Prop :=
@@ -136,8 +74,6 @@ theorem isConjugatePair_def (X Xbar : CovariantCocycle net)
         ((ρ_ Xbar).inv ≫ (Xbar ◁ rbar) ≫ (α_ Xbar X Xbar).inv ≫
           (r.star ▷ Xbar) ≫ (λ_ Xbar).hom = 𝟙 Xbar)) := rfl
 
-/-- Componentwise operator characterization of `IsConjugatePair`: at every `a ∈ K`,
-`(rbar_a)^* ρ^X,(a)_a(r_a) = 1` and `(r_a)^* ρ^{Xbar},(a)_a(rbar_a) = 1`. -/
 theorem isConjugatePair_iff_app {X Xbar : CovariantCocycle net}
     {r : Intertwiner (unitCocycle net) (Xbar.tensor X)}
     {rbar : Intertwiner (unitCocycle net) (X.tensor Xbar)} :
@@ -162,7 +98,6 @@ theorem isConjugatePair_iff_app {X Xbar : CovariantCocycle net}
       one_mul, mul_one]
     exact h a
 
-/-- Symmetry of the conjugate equations swapping `(X, r)` and `(Xbar, rbar)`. -/
 theorem IsConjugatePair.symm {X Xbar : CovariantCocycle net}
     {r : Intertwiner (unitCocycle net) (Xbar.tensor X)}
     {rbar : Intertwiner (unitCocycle net) (X.tensor Xbar)}
@@ -195,8 +130,6 @@ theorem IsConjugatePair.evaluation_coevaluation {X Xbar : CovariantCocycle net}
     leftUnitor_hom_app, rightUnitor_inv_app, Intertwiner.star_app, mul_one]
   simpa only [star_mul, star_star, ← X.rhoAt_star, star_one] using congrArg star (happ a)
 
-/-- Any solution `(r, rbar)` of `IsConjugatePair X Xbar r rbar` induces a Mathlib `ExactPairing`
-between `X` and `Xbar` with coevaluation `rbar` and evaluation `r^*`. -/
 @[implicit_reducible]
 noncomputable def IsConjugatePair.exactPairing {X Xbar : CovariantCocycle net}
     {r : Intertwiner (unitCocycle net) (Xbar.tensor X)}
@@ -207,7 +140,6 @@ noncomputable def IsConjugatePair.exactPairing {X Xbar : CovariantCocycle net}
   coevaluation_evaluation' := h.coevaluation_evaluation
   evaluation_coevaluation' := h.evaluation_coevaluation
 
-/-- Symmetric `ExactPairing Xbar X` induced by `IsConjugatePair X Xbar r rbar`. -/
 @[implicit_reducible]
 noncomputable def IsConjugatePair.exactPairingSymm {X Xbar : CovariantCocycle net}
     {r : Intertwiner (unitCocycle net) (Xbar.tensor X)}
@@ -215,8 +147,6 @@ noncomputable def IsConjugatePair.exactPairingSymm {X Xbar : CovariantCocycle ne
     (h : IsConjugatePair X Xbar r rbar) : ExactPairing Xbar X :=
   h.symm.exactPairing
 
-/-- Every categorical `ExactPairing X Xbar` in `CovariantCocycle net` yields a solution
-`((ε_ X Xbar)^*, η_ X Xbar)` of the `C^*`-conjugate equations `IsConjugatePair`. -/
 theorem IsConjugatePair.ofExactPairing (X Xbar : CovariantCocycle net) [ExactPairing X Xbar] :
     IsConjugatePair X Xbar (ExactPairing.evaluation X Xbar).star
       (ExactPairing.coevaluation X Xbar) := by
@@ -231,8 +161,6 @@ theorem IsConjugatePair.ofExactPairing (X Xbar : CovariantCocycle net) [ExactPai
       one_mul, mul_one] using
       congrArg (fun t => t.app a) (ExactPairing.coevaluation_evaluation X Xbar)
 
-/-- Predicate that a covariant 1-cocycle `X` admits a conjugate object `Xbar` satisfying the
-conjugate equations. -/
 def CovariantCocycle.HasConjugate (X : CovariantCocycle net) : Prop :=
   ∃ (Xbar : CovariantCocycle net)
     (r : Intertwiner (unitCocycle net) (Xbar.tensor X))
@@ -246,56 +174,47 @@ theorem CovariantCocycle.hasConjugate_def (X : CovariantCocycle net) :
         (rbar : Intertwiner (unitCocycle net) (X.tensor Xbar)),
         IsConjugatePair X Xbar r rbar := rfl
 
-/-- `X` admits a `C^*`-conjugate if and only if it admits a categorical `ExactPairing`. -/
 theorem CovariantCocycle.hasConjugate_iff_exists_exactPairing (X : CovariantCocycle net) :
     X.HasConjugate ↔ ∃ Xbar : CovariantCocycle net, Nonempty (ExactPairing X Xbar) :=
   ⟨fun ⟨Xbar, _, _, h⟩ => ⟨Xbar, ⟨h.exactPairing⟩⟩,
    fun ⟨Xbar, ⟨h⟩⟩ => ⟨Xbar, _, _, @IsConjugatePair.ofExactPairing _ _ _ _ _ _ _ _ _ _ X Xbar h⟩⟩
 
-/-- Right dual witness extracted from `X.HasConjugate`. -/
 @[implicit_reducible]
 noncomputable def CovariantCocycle.HasConjugate.hasRightDual {X : CovariantCocycle net}
     (h : X.HasConjugate) : HasRightDual X :=
   { rightDual := h.choose, exact := h.choose_spec.choose_spec.choose_spec.exactPairing }
 
-/-- Left dual witness extracted from `X.HasConjugate`. -/
 @[implicit_reducible]
 noncomputable def CovariantCocycle.HasConjugate.hasLeftDual {X : CovariantCocycle net}
     (h : X.HasConjugate) : HasLeftDual X :=
   { leftDual := h.choose, exact := h.choose_spec.choose_spec.choose_spec.exactPairingSymm }
 
-/-- `X` has a conjugate if and only if it has a categorical right dual in `CovariantCocycle net`. -/
 theorem CovariantCocycle.hasConjugate_iff_hasRightDual (X : CovariantCocycle net) :
     X.HasConjugate ↔ Nonempty (HasRightDual X) :=
   ⟨fun h => ⟨h.hasRightDual⟩, fun ⟨h⟩ =>
     (X.hasConjugate_iff_exists_exactPairing).mpr ⟨h.rightDual, ⟨h.exact⟩⟩⟩
 
-/-- `X` has a conjugate if and only if it has a categorical left dual in `CovariantCocycle net`. -/
 theorem CovariantCocycle.hasConjugate_iff_hasLeftDual (X : CovariantCocycle net) :
     X.HasConjugate ↔ Nonempty (HasLeftDual X) :=
   ⟨fun h => ⟨h.hasLeftDual⟩, fun ⟨h⟩ =>
     ⟨h.leftDual, _, _, (@IsConjugatePair.ofExactPairing _ _ _ _ _ _ _ _ _ _ h.leftDual X
       h.exact).symm⟩⟩
 
-/-- The identity cocycle `unitCocycle net` has a conjugate (itself). -/
 theorem unitCocycle_hasConjugate : (unitCocycle net).HasConjugate :=
   ((unitCocycle net).hasConjugate_iff_exists_exactPairing).mpr
     ⟨unitCocycle net, ⟨exactPairingUnit⟩⟩
 
-/-- Existence of conjugates is invariant under categorical isomorphism. -/
 theorem CovariantCocycle.HasConjugate.of_iso {X Y : CovariantCocycle net}
     (i : X ≅ Y) (hX : X.HasConjugate) : Y.HasConjugate := by
   rw [CovariantCocycle.hasConjugate_iff_exists_exactPairing] at hX ⊢
   obtain ⟨Xbar, ⟨hp⟩⟩ := hX
   exact ⟨Xbar, ⟨@exactPairingCongrLeft _ _ _ Y X Xbar hp i.symm⟩⟩
 
-/-- Existence of conjugates is invariant under unitary isomorphism in `Z^1_c(\mathcal{A}_K)`. -/
 theorem CovariantCocycle.HasConjugate.of_unitaryIso {X Y : CovariantCocycle net}
     (u : (covariantCocycleCStarCategory net).UnitaryIso X Y) (hX : X.HasConjugate) :
     Y.HasConjugate :=
   hX.of_iso ⟨u.hom, u.hom.star, u.starHom_comp_hom, u.hom_comp_starHom⟩
 
-/-- The tensor product of two cocycles having conjugates also has a conjugate. -/
 theorem CovariantCocycle.HasConjugate.tensor {X Y : CovariantCocycle net}
     (hX : X.HasConjugate) (hY : Y.HasConjugate) : (X.tensor Y).HasConjugate := by
   rw [CovariantCocycle.hasConjugate_iff_exists_exactPairing] at hX hY ⊢
@@ -303,8 +222,6 @@ theorem CovariantCocycle.HasConjugate.tensor {X Y : CovariantCocycle net}
   exact ⟨Ybar.tensor Xbar, ⟨@ExactPairing.tensor _ _ _ X Y Xbar Ybar hpX hpY⟩⟩
 
 end ConjugateEquations
-
-/-! ### Simple cocycles (`Def. con:0`) and transport relations `(con:1)`–`(con:2)` -/
 
 section SimpleCocycles
 variable {K : Type uK} {P : Type uP} {H : Type uH}
@@ -319,8 +236,6 @@ private theorem smul_smul_of_sign {E : Type*} [MulAction ℂ E] {χ : ℤ}
     (hχ : χ = 1 ∨ χ = -1) (x : E) : (χ : ℂ) • ((χ : ℂ) • x) = x := by
   rw [smul_smul, intCast_mul_self_of_sign hχ, one_smul]
 
-/-- A covariant 1-cocycle `X` is simple with statistics sign `χ ∈ {1, -1}` if its self-braiding
-satisfies `ε(X, X) = χ · 1_{X ⊗ X}`. -/
 def CovariantCocycle.IsSimpleWith (X : CovariantCocycle net) (χ : ℤ) : Prop :=
   (χ = 1 ∨ χ = -1) ∧ braiding X X = (χ : ℂ) • Intertwiner.id (X.tensor X)
 
@@ -328,18 +243,15 @@ theorem CovariantCocycle.isSimpleWith_def (X : CovariantCocycle net) (χ : ℤ) 
     X.IsSimpleWith χ =
       ((χ = 1 ∨ χ = -1) ∧ braiding X X = (χ : ℂ) • Intertwiner.id (X.tensor X)) := rfl
 
-/-- A covariant 1-cocycle `X` is simple if `ε(X, X) = χ · 1_{X ⊗ X}` for some `χ ∈ {1, -1}`. -/
 def CovariantCocycle.IsSimple (X : CovariantCocycle net) : Prop :=
   ∃ χ : ℤ, X.IsSimpleWith χ
 
 theorem CovariantCocycle.isSimple_def (X : CovariantCocycle net) :
     X.IsSimple = ∃ χ : ℤ, X.IsSimpleWith χ := rfl
 
-/-- The identity cocycle `unitCocycle net` is simple with Bose sign `χ = 1`. -/
 theorem unitCocycle_isSimpleWith : (unitCocycle net).IsSimpleWith 1 :=
   ⟨Or.inl rfl, Intertwiner.ext (funext fun a => by simp)⟩
 
-/-- The identity cocycle `unitCocycle net` is simple. -/
 theorem unitCocycle_isSimple : (unitCocycle net).IsSimple := ⟨1, unitCocycle_isSimpleWith⟩
 
 namespace CovariantCocycle
@@ -356,7 +268,6 @@ theorem IsSimpleWith.braidOp_eq {X : CovariantCocycle net} {χ : ℤ}
   simpa only [braiding_app, Intertwiner.smul_app, Intertwiner.id_app] using
     congrArg (fun t => t.app a) hX.2
 
-/-- `IsSimpleWith χ` is preserved under unitary isomorphism in `Z^1_c(\mathcal{A}_K)`. -/
 theorem IsSimpleWith.of_unitaryIso {X Y : CovariantCocycle net} {χ : ℤ}
     (u : (covariantCocycleCStarCategory net).UnitaryIso X Y) (hX : X.IsSimpleWith χ) :
     Y.IsSimpleWith χ := by
@@ -373,14 +284,11 @@ theorem IsSimpleWith.of_unitaryIso {X Y : CovariantCocycle net} {χ : ℤ}
     _ = (χ : ℂ) • Intertwiner.id (Y.tensor Y) := by
           rw [hX.2, Intertwiner.comp_smul, Intertwiner.comp_id, Intertwiner.smul_comp, hunit]
 
-/-- `IsSimple` is preserved under unitary isomorphism in `Z^1_c(\mathcal{A}_K)`. -/
 theorem IsSimple.of_unitaryIso {X Y : CovariantCocycle net}
     (u : (covariantCocycleCStarCategory net).UnitaryIso X Y) (hX : X.IsSimple) :
     Y.IsSimple :=
   let ⟨χ, hXχ⟩ := hX; ⟨χ, hXχ.of_unitaryIso u⟩
 
-/-- Left-endpoint transport relation for a simple cocycle: for `o ⊥ o'` and any path
-`p : o → o'`, `evalRhoAt X X o p = χ • X.evalPath p`. -/
 theorem IsSimpleWith.evalRhoAt_left {X : CovariantCocycle net} {χ : ℤ}
     (hX : X.IsSimpleWith χ) {o o' : K} (hperp : CausalPoset.perp o o')
     (p : CausalPath K o o') : X.evalRhoAt X o p = (χ : ℂ) • X.evalPath p := by
@@ -393,8 +301,6 @@ theorem IsSimpleWith.evalRhoAt_left {X : CovariantCocycle net} {χ : ℤ}
           rw [← mul_assoc, X.evalPath_mul_star, one_mul]
     _ = (χ : ℂ) • X.evalPath p := by rw [← hbraid, mul_smul_comm, mul_one]
 
-/-- Right-endpoint transport relation for a simple cocycle: for `o ⊥ o'` and any path
-`p : o → o'`, `evalRhoAt X X o' p = χ • X.evalPath p`. -/
 theorem IsSimpleWith.evalRhoAt_right {X : CovariantCocycle net} {χ : ℤ}
     (hX : X.IsSimpleWith χ) {o o' : K} (hperp : CausalPoset.perp o o')
     (p : CausalPath K o o') : X.evalRhoAt X o' p = (χ : ℂ) • X.evalPath p := by
@@ -402,23 +308,18 @@ theorem IsSimpleWith.evalRhoAt_right {X : CovariantCocycle net} {χ : ℤ}
   rw [X.evalRhoAt_rev, X.evalPath_rev] at hrev
   simpa only [star_star, star_smul, star_intCast] using congrArg star hrev
 
-/-- Left-endpoint transporter-conjugation relation for a simple cocycle along a path `p : o → o'`
-in the causal complement of `a` (`o ⊥ o'`). -/
 theorem IsSimpleWith.conj_transporter_evalPath_left {X : CovariantCocycle net} {χ : ℤ}
     (hX : X.IsSimpleWith χ) {a o o' : K} (hperp : CausalPoset.perp o o')
     {p : CausalPath K o o'} (hp : p.InSet { x | CausalPoset.perp a x }) :
     X.transporter a o * X.evalPath p * star (X.transporter a o) = (χ : ℂ) • X.evalPath p := by
   rw [← evalRhoAt_eq_conj_transporter_of_inSet_perp X X hp, hX.evalRhoAt_left hperp p]
 
-/-- Right-endpoint transporter-conjugation relation for a simple cocycle along a path `p : o → o'`
-in the causal complement of `a` (`o ⊥ o'`). -/
 theorem IsSimpleWith.conj_transporter_evalPath_right {X : CovariantCocycle net} {χ : ℤ}
     (hX : X.IsSimpleWith χ) {a o o' : K} (hperp : CausalPoset.perp o o')
     {p : CausalPath K o o'} (hp : p.InSet { x | CausalPoset.perp a x }) :
     X.transporter a o' * X.evalPath p * star (X.transporter a o') = (χ : ℂ) • X.evalPath p := by
   rw [← evalRhoAt_eq_conj_transporter_of_inSet_perp X X hp, hX.evalRhoAt_right hperp p]
 
-/-- Localized morphism form at `o` for a path `p : o → o'` (`o ⊥ o'`) contained in `↓s`. -/
 theorem IsSimpleWith.rhoAt_evalPath_left {X : CovariantCocycle net} {χ : ℤ}
     (hX : X.IsSimpleWith χ) {s o o' : K} (hperp : CausalPoset.perp o o')
     {p : CausalPath K o o'} (hp : p.InSet { x | x ≤ s }) :
@@ -426,7 +327,6 @@ theorem IsSimpleWith.rhoAt_evalPath_left {X : CovariantCocycle net} {χ : ℤ}
   hX.conj_transporter_evalPath_left hperp
     (CausalPath.inSet_mono (fun _ hx => CausalPoset.perp_right_mono (perp_perpWitness s) hx) hp)
 
-/-- Localized morphism form at `o'` for a path `p : o → o'` (`o ⊥ o'`) contained in `↓s`. -/
 theorem IsSimpleWith.rhoAt_evalPath_right {X : CovariantCocycle net} {χ : ℤ}
     (hX : X.IsSimpleWith χ) {s o o' : K} (hperp : CausalPoset.perp o o')
     {p : CausalPath K o o'} (hp : p.InSet { x | x ≤ s }) :
@@ -437,8 +337,6 @@ theorem IsSimpleWith.rhoAt_evalPath_right {X : CovariantCocycle net} {χ : ℤ}
 end CovariantCocycle
 end SimpleCocycles
 
-/-! ### Conjugate Roberts 1-cocycle `\bar X_b` -/
-
 namespace CovariantCocycle
 
 section SimpleConjRoberts
@@ -447,8 +345,6 @@ variable {K : Type uK} {P : Type uP} {H : Type uH}
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {net : ObservableNet K P H}
 
-/-- Conjugate Roberts 1-cocycle `\bar X_b := X_{p_{a, ∂₀ b}} X_{p_{∂₁ b, a}}` evaluated at the
-canonical witness `a = perpWitness |b| ⊥ |b|`. -/
 noncomputable def simpleConjRoberts (X : CovariantCocycle net) (b : Simplex1 K) : H →L[ℂ] H :=
   X.transporter b.d0 (perpWitness b.supp) * X.transporter (perpWitness b.supp) b.d1
 
@@ -477,7 +373,6 @@ theorem simpleConjRoberts_mem_globalVN (X : CovariantCocycle net) (b : Simplex1 
     star (X.simpleConjRoberts b) = X.simpleConjRoberts b.rev := by
   simp [simpleConjRoberts_def, star_mul]
 
-/-- Applying `X.rhoAt b.d1 b.supp` to `X.simpleConjRoberts b` recovers `star (X.roberts b)`. -/
 theorem rhoAt_simpleConjRoberts (X : CovariantCocycle net) (b : Simplex1 K) :
     X.rhoAt b.d1 b.supp (X.simpleConjRoberts b) = star (X.roberts b) := by
   rw [rhoAt_def, simpleConjRoberts_def]
@@ -557,8 +452,6 @@ private theorem simpleConjRoberts_aux_path {X : CovariantCocycle net} {χ : ℤ}
   | _, _, .step _ _, hq =>
     (simpleConjRoberts_aux_path hX b hq.2).trans (simpleConjRoberts_aux_step hX b hq.1)
 
-/-- Independence of `\bar X_b = X_{p_{a, ∂₀ b}} X_{p_{∂₁ b, a}}` from the choice of `a ⊥ |b|`
-for any simple covariant 1-cocycle `X`. -/
 theorem simpleConjRoberts_eq_of_perp {X : CovariantCocycle net} (hX : X.IsSimple)
     {b : Simplex1 K} {a : K} (ha : CausalPoset.perp a b.supp) :
     X.simpleConjRoberts b = X.transporter b.d0 a * X.transporter a b.d1 := by
@@ -569,7 +462,6 @@ theorem simpleConjRoberts_eq_of_perp {X : CovariantCocycle net} (hX : X.IsSimple
 
 alias IsSimple.simpleConjRoberts_eq_of_perp := simpleConjRoberts_eq_of_perp
 
-/-- Local algebra membership `\bar X_b ∈ 𝒜(|b|)` for a simple covariant 1-cocycle `X`. -/
 theorem simpleConjRoberts_mem_alg {X : CovariantCocycle net} (hX : X.IsSimple)
     (b : Simplex1 K) : X.simpleConjRoberts b ∈ net.alg b.supp := by
   refine net.mem_alg_of_commute_perp (X.simpleConjRoberts_mem_globalVN b) fun d hd A hA => ?_
@@ -584,8 +476,6 @@ theorem simpleConjRoberts_mem_alg {X : CovariantCocycle net} (hX : X.IsSimple)
 
 alias IsSimple.simpleConjRoberts_mem_alg := simpleConjRoberts_mem_alg
 
-/-- Roberts 1-cocycle identity `\bar X_{∂₀ c} \bar X_{∂₂ c} = \bar X_{∂₁ c}` for a simple
-covariant 1-cocycle `X`. -/
 theorem simpleConjRoberts_cocycle {X : CovariantCocycle net} (hX : X.IsSimple)
     (c : Simplex2 K) :
     X.simpleConjRoberts c.d0 * X.simpleConjRoberts c.d2 = X.simpleConjRoberts c.d1 := by
@@ -606,15 +496,12 @@ alias IsSimple.simpleConjRoberts_cocycle := simpleConjRoberts_cocycle
 
 end SimpleConjRoberts
 
-/-! ### Inverse localized net morphism `\bar ρ` and `Lemma con:2a` -/
-
 section SimpleConjRhoAt
 variable {K : Type uK} {P : Type uP} {H : Type uH}
   [CausalPoset K] [Monoid P] [CausalSymmetry K P]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {net : ObservableNet K P H}
 
-/-- Path evaluation `\bar X_p` of `simpleConjRoberts` along a simplicial path `p : a → o`. -/
 noncomputable def simpleConjEvalPath (X : CovariantCocycle net) :
     {a o : K} → CausalPath K a o → (H →L[ℂ] H)
   | _, _, .single b => X.simpleConjRoberts b
@@ -655,8 +542,6 @@ theorem simpleConjEvalPath_mem_globalVN (X : CovariantCocycle net) {a o : K}
     (p : CausalPath K a o) : X.simpleConjEvalPath p ∈ net.globalVN :=
   net.mem_globalVN_of_mem_globalCStar (X.simpleConjEvalPath_mem_globalCStar p)
 
-/-- Telescoping evaluation `\bar X_p = X_{p_{a, o'}} X_{p_{o, a}}` for any path `p : o → o'`
-in the causal complement of `a`. -/
 theorem simpleConjEvalPath_eq_of_inSet_perp {X : CovariantCocycle net} (hX : X.IsSimple)
     {a : K} : ∀ {o o' : K} {p : CausalPath K o o'},
       p.InSet { x | CausalPoset.perp a x } →
@@ -715,7 +600,6 @@ theorem simpleConjEvalPath_eq_of_endpoints {X : CovariantCocycle net} (hX : X.Is
     X.simpleConjEvalPath p = X.simpleConjEvalPath q :=
   X.simpleConjEvalPath_eq_of_homotopic hX (CausalPoset.k7 p q)
 
-/-- Canonical charge transporter `\bar X(a → o)` associated with `simpleConjRoberts`. -/
 noncomputable def simpleConjTransporter (X : CovariantCocycle net) (a o : K) : H →L[ℂ] H :=
   X.simpleConjEvalPath (CausalPoset.k6_total a o).some
 
@@ -765,7 +649,6 @@ theorem star_simpleConjTransporter {X : CovariantCocycle net} (hX : X.IsSimple)
     _ = X.simpleConjTransporter o a := by
           rw [mul_assoc, X.simpleConjTransporter_mul_star, mul_one]
 
-/-- When `a ⊥ o` and `a ⊥ o'`, `\bar X(o → o') = X(o' → a) X(a → o)`. -/
 theorem simpleConjTransporter_eq_of_perp {X : CovariantCocycle net} (hX : X.IsSimple)
     {a o o' : K} (ho : CausalPoset.perp a o) (ho' : CausalPoset.perp a o') :
     X.simpleConjTransporter o o' = X.transporter o' a * X.transporter a o := by
@@ -775,8 +658,6 @@ theorem simpleConjTransporter_eq_of_perp {X : CovariantCocycle net} (hX : X.IsSi
     X.simpleConjEvalPath_eq_of_inSet_perp hX
       (CausalPath.inSet_mono (fun _ hx => CausalPoset.perp_symm hx) hp)]
 
-/-- Localized net morphism `\bar ρ^(o)_s(A) := \bar X(s~ → o) A \bar X(s~ → o)^*` associated with
-`simpleConjRoberts`. -/
 noncomputable def simpleConjRhoAt (X : CovariantCocycle net) (o s : K) (A : H →L[ℂ] H) :
     H →L[ℂ] H :=
   X.simpleConjTransporter (perpWitness s) o * A *
@@ -787,13 +668,11 @@ theorem simpleConjRhoAt_def (X : CovariantCocycle net) (o s : K) (A : H →L[ℂ
       X.simpleConjTransporter (perpWitness s) o * A *
         star (X.simpleConjTransporter (perpWitness s) o) := rfl
 
-/-- `X.simpleConjRhoAt o s` bundled as a unital `⋆`-algebra automorphism of `B(H)`. -/
 noncomputable def simpleConjRhoAtStarAlgEquiv (X : CovariantCocycle net) (o s : K) :
     (H →L[ℂ] H) ≃⋆ₐ[ℂ] (H →L[ℂ] H) :=
   Unitary.conjStarAlgAut ℂ (H →L[ℂ] H)
     ⟨X.simpleConjTransporter (perpWitness s) o, X.simpleConjTransporter_mem_unitary _ _⟩
 
-/-- `X.simpleConjRhoAt o s` bundled as a unital `⋆`-algebra endomorphism of `B(H)`. -/
 noncomputable def simpleConjRhoAtStarAlgHom (X : CovariantCocycle net) (o s : K) :
     (H →L[ℂ] H) →⋆ₐ[ℂ] (H →L[ℂ] H) :=
   (X.simpleConjRhoAtStarAlgEquiv o s).toStarAlgHom
@@ -836,7 +715,6 @@ theorem simpleConjRhoAt_mem_globalVN (X : CovariantCocycle net) (o : K) {s : K}
     {A : H →L[ℂ] H} (hA : A ∈ net.alg s) : X.simpleConjRhoAt o s A ∈ net.globalVN :=
   net.mem_globalVN_of_mem_globalCStar (X.simpleConjRhoAt_mem_globalCStar o hA)
 
-/-- Independence of `\bar ρ^(o)_s(A)` from the choice of `c ⊥ s` for `A ∈ 𝒜(s)`. -/
 theorem simpleConjRhoAt_eq_of_perp {X : CovariantCocycle net} (hX : X.IsSimple)
     {o s c : K} (hc : CausalPoset.perp c s) {A : H →L[ℂ] H} (hA : A ∈ net.alg s) :
     X.simpleConjRhoAt o s A =
@@ -864,7 +742,6 @@ theorem simpleConjRhoAt_eq_of_perp {X : CovariantCocycle net} (hX : X.IsSimple)
 
 alias IsSimple.simpleConjRhoAt_eq_of_perp := simpleConjRhoAt_eq_of_perp
 
-/-- Compatibility of `\bar ρ^(o)` with region inclusions `s ≤ s'` on `𝒜(s)`. -/
 theorem simpleConjRhoAt_eq_of_le {X : CovariantCocycle net} (hX : X.IsSimple)
     {o s s' : K} (hs : s ≤ s') {A : H →L[ℂ] H} (hA : A ∈ net.alg s) :
     X.simpleConjRhoAt o s' A = X.simpleConjRhoAt o s A := by
@@ -873,7 +750,6 @@ theorem simpleConjRhoAt_eq_of_le {X : CovariantCocycle net} (hX : X.IsSimple)
 
 alias IsSimple.simpleConjRhoAt_eq_of_le := simpleConjRhoAt_eq_of_le
 
-/-- Localization property `\bar ρ^(o)_s(A) = A` when `s ⊥ o` and `A ∈ 𝒜(s)`. -/
 theorem simpleConjRhoAt_eq_self_of_perp {X : CovariantCocycle net} (hX : X.IsSimple)
     {o s : K} (h : CausalPoset.perp s o) {A : H →L[ℂ] H} (hA : A ∈ net.alg s) :
     X.simpleConjRhoAt o s A = A := by
@@ -884,7 +760,6 @@ theorem simpleConjRhoAt_eq_self_of_perp {X : CovariantCocycle net} (hX : X.IsSim
     X.simpleConjEvalPath_commute_of_inSet_perp hX hp hA,
     mul_assoc, X.simpleConjEvalPath_mul_star, mul_one]
 
-/-- Stability `\bar ρ^(o)_{o'}(𝒜(o')) ⊆ 𝒜(o')` when `o ≤ o'`. -/
 theorem simpleConjRhoAt_mem_alg_of_le {X : CovariantCocycle net} (hX : X.IsSimple)
     {o o' : K} (ho : o ≤ o') {A : H →L[ℂ] H} (hA : A ∈ net.alg o') :
     X.simpleConjRhoAt o o' A ∈ net.alg o' := by
@@ -916,7 +791,6 @@ theorem simpleConjRhoAt_mem_alg_of_le {X : CovariantCocycle net} (hX : X.IsSimpl
 
 alias IsSimple.simpleConjRhoAt_mem_alg_of_le := simpleConjRhoAt_mem_alg_of_le
 
-/-- Left-inverse relation `\bar ρ^(o)_{o'}(ρ^(o)_{o'}(A)) = A` for `o ≤ o'` and `A ∈ 𝒜(o')`. -/
 theorem simpleConjRhoAt_rhoAt {X : CovariantCocycle net} (hX : X.IsSimple)
     {o o' : K} (ho : o ≤ o') {A : H →L[ℂ] H} (hA : A ∈ net.alg o') :
     X.simpleConjRhoAt o o' (X.rhoAt o o' A) = A := by
@@ -941,7 +815,6 @@ theorem simpleConjRhoAt_rhoAt {X : CovariantCocycle net} (hX : X.IsSimple)
 
 alias IsSimple.simpleConjRhoAt_rhoAt := simpleConjRhoAt_rhoAt
 
-/-- Right-inverse relation `ρ^(o)_{o'}(\bar ρ^(o)_{o'}(A)) = A` for `o ≤ o'` and `A ∈ 𝒜(o')`. -/
 theorem rhoAt_simpleConjRhoAt {X : CovariantCocycle net} (hX : X.IsSimple)
     {o o' : K} (ho : o ≤ o') {A : H →L[ℂ] H} (hA : A ∈ net.alg o') :
     X.rhoAt o o' (X.simpleConjRhoAt o o' A) = A :=
@@ -951,8 +824,6 @@ theorem rhoAt_simpleConjRhoAt {X : CovariantCocycle net} (hX : X.IsSimple)
 alias IsSimple.rhoAt_simpleConjRhoAt := rhoAt_simpleConjRhoAt
 
 end SimpleConjRhoAt
-
-/-! ### Conjugate covariant 1-cocycle (`Theorem con:4` & `eq. con:5`) -/
 
 section SimpleConjCocycle
 variable {K : Type uK} {P : Type uP} {H : Type uH}
@@ -995,8 +866,6 @@ theorem simpleConjCocycle_cocycle_eq {X : CovariantCocycle net} (hX : X.IsSimple
       (net.isotony c.d2_le (star_mem (X.op_mem_alg g c.d2))),
     hshift, hB₀_rho]
 
-/-- Conjugate covariant 1-cocycle `\bar X_b(g) := \bar ρ^(∂₁ b)_{|b|}(X_b(g)^*)` associated with
-a simple covariant 1-cocycle `X`. -/
 noncomputable def simpleConjCocycle (X : CovariantCocycle net) (hX : X.IsSimple) :
     CovariantCocycle net where
   op g b := X.simpleConjRhoAt b.d1 b.supp (star (X.op g b))
@@ -1032,7 +901,6 @@ noncomputable def simpleConjCocycle (X : CovariantCocycle net) (hX : X.IsSimple)
     (X.simpleConjCocycle hX).rhoAt o s A = X.simpleConjRhoAt o s A := by
   simp [rhoAt_def, simpleConjRhoAt_def, X.simpleConjCocycle_transporter hX]
 
-/-- Strict right-inverse identity `X ⊗ \bar X = I` for a simple covariant 1-cocycle `X`. -/
 @[simp] theorem tensor_simpleConjCocycle {X : CovariantCocycle net} (hX : X.IsSimple) :
     X.tensor (X.simpleConjCocycle hX) = unitCocycle net := by
   refine CovariantCocycle.ext (funext₂ fun g b => ?_)
@@ -1040,7 +908,6 @@ noncomputable def simpleConjCocycle (X : CovariantCocycle net) (hX : X.IsSimple)
     X.rhoAt_simpleConjRhoAt hX b.d1_le (star_mem (X.op_mem_alg g b)),
     X.op_mul_star_op, unitCocycle_op]
 
-/-- Strict left-inverse identity `\bar X ⊗ X = I` for a simple covariant 1-cocycle `X`. -/
 @[simp] theorem simpleConjCocycle_tensor {X : CovariantCocycle net} (hX : X.IsSimple) :
     (X.simpleConjCocycle hX).tensor X = unitCocycle net := by
   refine CovariantCocycle.ext (funext₂ fun g b => ?_)
@@ -1056,20 +923,16 @@ variable {K : Type uK} {P : Type uP} {H : Type uH}
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {net : ObservableNet K P H}
 
-/-- The pair `(X, X.simpleConjCocycle hX)` satisfies the conjugate equations via the identity
-intertwiners induced by `\bar X ⊗ X = I` and `X ⊗ \bar X = I`. -/
 theorem isConjugatePair_simpleConjCocycle {X : CovariantCocycle net} (hX : X.IsSimple) :
     IsConjugatePair X (X.simpleConjCocycle hX)
       (eqToHom (CovariantCocycle.simpleConjCocycle_tensor hX).symm)
       (eqToHom (CovariantCocycle.tensor_simpleConjCocycle hX).symm) := by
   rw [isConjugatePair_iff_app]; exact ⟨fun a => by simp, fun a => by simp⟩
 
-/-- Every simple covariant 1-cocycle admits a conjugate in `Z^1_c(\mathcal{A}_K)`. -/
 theorem CovariantCocycle.IsSimple.hasConjugate {X : CovariantCocycle net}
     (hX : X.IsSimple) : X.HasConjugate :=
   ⟨X.simpleConjCocycle hX, _, _, isConjugatePair_simpleConjCocycle hX⟩
 
-/-- Every simple covariant 1-cocycle is irreducible. -/
 theorem CovariantCocycle.IsSimple.isIrreducible {X : CovariantCocycle net}
     (hX : X.IsSimple) : X.IsIrreducible := by
   obtain ⟨χ, hXχ⟩ := hX
@@ -1102,7 +965,6 @@ theorem CovariantCocycle.IsSimple.isIrreducible {X : CovariantCocycle net}
   obtain ⟨c, hc⟩ := net.eq_smul_one_of_forall_mem_alg fun a => hconst a ▸ t.mem_alg a
   exact ⟨c, Intertwiner.ext (funext fun a => by simp [hconst a, hc])⟩
 
-/-- Componentwise right-tensor hexagon identity `ε(X, Y ⊗ Z)_a = ρ^Y,(a)_a(ε(X, Z)_a) ε(X, Y)_a`. -/
 theorem braidOp_tensor_right (X Y Z : CovariantCocycle net) (a : K) :
     braidOp X (Y.tensor Z) a = Y.rhoAt a a (braidOp X Z a) * braidOp X Y a := by
   have h := congrArg (fun t => t.app a) (hexagon_forward X Y Z)
@@ -1110,7 +972,6 @@ theorem braidOp_tensor_right (X Y Z : CovariantCocycle net) (a : K) :
     braidingIso_hom, braiding_app, one_mul, mul_one] at h
   exact h
 
-/-- Componentwise left-tensor hexagon identity `ε(X ⊗ Y, Z)_a = ε(X, Z)_a ρ^X,(a)_a(ε(Y, Z)_a)`. -/
 theorem braidOp_tensor_left (X Y Z : CovariantCocycle net) (a : K) :
     braidOp (X.tensor Y) Z a = braidOp X Z a * X.rhoAt a a (braidOp Y Z a) := by
   have h := congrArg star (braidOp_tensor_right Z X Y a)
@@ -1118,7 +979,6 @@ theorem braidOp_tensor_left (X Y Z : CovariantCocycle net) (a : K) :
 
 namespace CovariantCocycle.IsSimpleWith
 
-/-- If `X` is simple with sign `χ`, then `ε(X, \bar X)_a = χ • 1`. -/
 theorem braidOp_simpleConjCocycle_right {X : CovariantCocycle net} {χ : ℤ}
     (hX : X.IsSimpleWith χ) (a : K) :
     braidOp X (X.simpleConjCocycle ⟨χ, hX⟩) a = (χ : ℂ) • 1 := by
@@ -1129,15 +989,12 @@ theorem braidOp_simpleConjCocycle_right {X : CovariantCocycle net} {χ : ℤ}
   rw [smul_smul_of_sign hX.1] at hsmul
   exact X.rhoAt_injective a a (by simpa only [X.rhoAt_smul, X.rhoAt_one] using hsmul)
 
-/-- If `X` is simple with sign `χ`, then `ε(\bar X, X)_a = χ • 1`. -/
 theorem braidOp_simpleConjCocycle_left {X : CovariantCocycle net} {χ : ℤ}
     (hX : X.IsSimpleWith χ) (a : K) :
     braidOp (X.simpleConjCocycle ⟨χ, hX⟩) X a = (χ : ℂ) • 1 := by
   rw [← braidOp_star X (X.simpleConjCocycle ⟨χ, hX⟩) a,
     hX.braidOp_simpleConjCocycle_right a, star_smul, star_intCast, star_one]
 
-/-- If `X` is simple with statistics sign `χ`, then its conjugate `X.simpleConjCocycle ⟨χ, hX⟩`
-is also simple with the same sign `χ`. -/
 theorem simpleConjCocycle {X : CovariantCocycle net} {χ : ℤ}
     (hX : X.IsSimpleWith χ) :
     (X.simpleConjCocycle ⟨χ, hX⟩).IsSimpleWith χ := by
@@ -1154,12 +1011,10 @@ theorem simpleConjCocycle {X : CovariantCocycle net} {χ : ℤ}
 
 end CovariantCocycle.IsSimpleWith
 
-/-- The conjugate `X.simpleConjCocycle hX` of a simple cocycle is simple. -/
 theorem CovariantCocycle.IsSimple.simpleConjCocycle_isSimple {X : CovariantCocycle net}
     (hX : X.IsSimple) : (X.simpleConjCocycle hX).IsSimple :=
   let ⟨χ, hXχ⟩ := hX; ⟨χ, hXχ.simpleConjCocycle⟩
 
-/-- The conjugate `X.simpleConjCocycle hX` of a simple cocycle is irreducible. -/
 theorem CovariantCocycle.IsSimple.simpleConjCocycle_isIrreducible {X : CovariantCocycle net}
     (hX : X.IsSimple) : (X.simpleConjCocycle hX).IsIrreducible :=
   hX.simpleConjCocycle_isSimple.isIrreducible

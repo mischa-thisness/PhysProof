@@ -27,42 +27,13 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Data.Fintype.CardEmbedding
 
-/-!
-# Convolution Power Series, Shift-Derivation Chain Rules, and Poisson Evaluation
-
-This module develops the algebraic, combinatorial, and analytic properties of the formal Poisson
-convolution power series $\exp_\ast$, $\log_\ast$, and $\bullet^{\ast -1}$ from
-`arXiv:2606.29404v1` under standard Lean axioms.
-
-## Main declarations
-
-* `Papers.«arxiv-2606.29404».convExp_eq_sum`, `convLog_eq_sum`, `convInv_eq_sum`,
-  `convExp_apply_zero`, `convLog_apply_zero`, `convInv_apply_zero`: pointwise finite truncation
-  and evaluation at the empty configuration.
-* `Papers.«arxiv-2606.29404».poissonConv_convInv_self`, `convInv_poissonConv_self`,
-  `convExp_add`, `convExp_sum`, `convLog_convExp`, `convExp_convLog`, `convLog_poissonFinConv`,
-  `convInv_poissonFinConv`, `shiftDeriv_dirac_convExp`, `shiftDeriv_dirac_convLog`,
-  `shiftDeriv_dirac_convInv`: convolution algebra and first-order shift-derivation identities.
-* `Papers.«arxiv-2606.29404».convExp_tupleConfig`, `convLog_tupleConfig`,
-  `shiftDeriv_tupleConfig_convExp`, `shiftDeriv_tupleConfig_convLog`: unordered partition formulas
-  and higher-order Faà di Bruno identities on finite particle tuples.
-* `Papers.«arxiv-2606.29404».poissonEvalENNReal_norm_convExp_le`, `poissonEval_convExp`,
-  `poissonEval_convLog`, `poissonEval_convInv`: absolute dominance bounds and multivariate Poisson
-  evaluation identities.
-
-## Source correspondence
-
-* `arXiv:2606.29404v1`, Subsections 3.2--3.3 (`\label{eq:D-exp}`, `\label{eq:D-log}`) and
-  Subsection 5.3.
--/
+/-! Convolution Power Series, Shift-Derivation Chain Rules, and Poisson Evaluation — This module develops the algebraic, combinatorial, and analytic properties of the formal Poisson. -/
 
 public section
 
 namespace Papers.arxiv_2606_29404
 
 open scoped ENNReal NNReal
-
-/-! ### 1. Pointwise Finite Truncation and Values at Zero -/
 
 private lemma sub_convOne_zero {X : Type*} {h : (X →₀ ℕ) → ℂ} (hh : h 0 = 1) :
     (h - (convOne : (X →₀ ℕ) → ℂ)) 0 = 0 := by simp [hh]
@@ -73,17 +44,14 @@ private lemma convExp_eq_sum_range {X : Type*} {g : (X →₀ ℕ) → ℂ} (hg 
   (convExp_apply g n).trans <| tsum_eq_sum fun m hm ↦ by
     rw [poissonConvPow_eq_zero_of_card_lt hg (by rw [Finset.mem_range] at hm; lia), zero_div]
 
-/-- Pointwise finite truncation of the convolution exponential $\exp_\ast g$ when $g(0) = 0$. -/
 theorem convExp_eq_sum {X : Type*} {g : (X →₀ ℕ) → ℂ} (hg : g 0 = 0) (n : X →₀ ℕ) :
     convExp g n =
       ∑ m ∈ Finset.range (configCard n + 1), poissonConvPow g m n / (m.factorial : ℂ) :=
   convExp_eq_sum_range hg n (Nat.lt_succ_self _)
 
-/-- Value $(\exp_\ast g)(0) = 1$ at the empty configuration whenever $g(0) = 0$. -/
 theorem convExp_apply_zero {X : Type*} {g : (X →₀ ℕ) → ℂ} (hg : g 0 = 0) :
     convExp g 0 = 1 := by simp [convExp_eq_sum hg 0]
 
-/-- Convolution exponential $\exp_\ast 0 = 1_\ast$ of the zero function. -/
 @[simp]
 theorem convExp_zero {X : Type*} : convExp (0 : (X →₀ ℕ) → ℂ) = convOne := by
   ext n; rw [convExp_eq_sum (Pi.zero_apply 0) n, Finset.sum_eq_single 0]
@@ -101,18 +69,15 @@ private lemma convLog_eq_sum_Icc {X : Type*} {h : (X →₀ ℕ) → ℂ} (hh : 
   simp only [Finset.mem_Icc, not_and_or, not_le] at hm
   simp [hm0, poissonConvPow_eq_zero_of_card_lt (sub_convOne_zero hh) (by lia : configCard n < m)]
 
-/-- Pointwise finite truncation of the convolution logarithm $\log_\ast h$ when $h(0) = 1$. -/
 theorem convLog_eq_sum {X : Type*} {h : (X →₀ ℕ) → ℂ} (hh : h 0 = 1) (n : X →₀ ℕ) :
     convLog h n =
       ∑ m ∈ Finset.Icc 1 (configCard n),
         (-1 : ℂ) ^ (m - 1) * poissonConvPow (h - convOne) m n / (m : ℂ) :=
   convLog_eq_sum_Icc hh n le_rfl
 
-/-- Value $(\log_\ast h)(0) = 0$ at the empty configuration whenever $h(0) = 1$. -/
 theorem convLog_apply_zero {X : Type*} {h : (X →₀ ℕ) → ℂ} (hh : h 0 = 1) :
     convLog h 0 = 0 := by simp [convLog_eq_sum hh 0]
 
-/-- Convolution logarithm $\log_\ast 1_\ast = 0$ of the convolution identity. -/
 @[simp]
 theorem convLog_convOne {X : Type*} : convLog (convOne : (X →₀ ℕ) → ℂ) = 0 := by
   ext n; rw [convLog_eq_sum convOne_zero n, sub_self, Pi.zero_apply]
@@ -127,25 +92,20 @@ private lemma convInv_eq_sum_range {X : Type*} {h : (X →₀ ℕ) → ℂ} (hh 
     rw [poissonConvPow_eq_zero_of_card_lt (sub_convOne_zero hh)
       (by rw [Finset.mem_range] at hm; lia), mul_zero]
 
-/-- Pointwise finite truncation of the convolution reciprocal $h^{\ast -1}$ when $h(0) = 1$. -/
 theorem convInv_eq_sum {X : Type*} {h : (X →₀ ℕ) → ℂ} (hh : h 0 = 1) (n : X →₀ ℕ) :
     convInv h n =
       ∑ m ∈ Finset.range (configCard n + 1), (-1 : ℂ) ^ m * poissonConvPow (h - convOne) m n :=
   convInv_eq_sum_range hh n (Nat.lt_succ_self _)
 
-/-- Value $h^{\ast -1}(0) = 1$ at the empty configuration whenever $h(0) = 1$. -/
 theorem convInv_apply_zero {X : Type*} {h : (X →₀ ℕ) → ℂ} (hh : h 0 = 1) :
     convInv h 0 = 1 := by simp [convInv_eq_sum hh 0]
 
-/-- Convolution reciprocal $1_\ast^{\ast -1} = 1_\ast$ of the convolution identity. -/
 @[simp]
 theorem convInv_convOne {X : Type*} : convInv (convOne : (X →₀ ℕ) → ℂ) = convOne := by
   ext n; rw [convInv_eq_sum convOne_zero n, sub_self, Finset.sum_eq_single 0]
   · simp
   · intro m _ hm0; obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm0; simp
   · simp
-
-/-! ### 2. Convolution Algebra, Shift-Derivation Chain Rules, and Mutual Inverses -/
 
 private lemma configCard_eq_zero {X : Type*} {n : X →₀ ℕ} : configCard n = 0 ↔ n = 0 := by
   classical
@@ -193,7 +153,6 @@ private lemma poissonConv_trunc_left {X : Type*} (f b : (X →₀ ℕ) → ℂ) 
     poissonConv f b n = ∑ m ∈ Finset.range N, poissonConv (a m) b n := by
   simp_rw [poissonConv_comm _ b]; exact poissonConv_trunc_right b f n a hf
 
-/-- Right convolution inverse identity $h \ast h^{\ast -1} = 1_\ast$ whenever $h(0) = 1$. -/
 theorem poissonConv_convInv_self {X : Type*} {h : (X →₀ ℕ) → ℂ} (hh : h 0 = 1) :
     poissonConv h (convInv h) = convOne := by
   ext n; let g := h - convOne; let N := configCard n + 1
@@ -210,12 +169,9 @@ theorem poissonConv_convInv_self {X : Type*} {h : (X →₀ ℕ) → ℂ} (hh : 
     poissonConvPow_eq_zero_of_card_lt (sub_convOne_zero hh) (Nat.lt_succ_self _)]
   simp
 
-/-- Left convolution inverse identity $h^{\ast -1} \ast h = 1_\ast$ whenever $h(0) = 1$. -/
 theorem convInv_poissonConv_self {X : Type*} {h : (X →₀ ℕ) → ℂ} (hh : h 0 = 1) :
     poissonConv (convInv h) h = convOne := by rw [poissonConv_comm, poissonConv_convInv_self hh]
 
-/-- Uniqueness of the convolution reciprocal: if $h \ast k = 1_\ast$ and $h(0) = 1$, then
-$k = h^{\ast -1}$. -/
 theorem eq_convInv_of_poissonConv_eq_convOne {X : Type*} {h k : (X →₀ ℕ) → ℂ} (hh : h 0 = 1)
     (hk : poissonConv h k = convOne) : k = convInv h := by
   rw [← convOne_poissonConv k, ← convInv_poissonConv_self hh, poissonConv_assoc, hk,
@@ -249,8 +205,6 @@ private lemma shiftDeriv_dirac_series {X : Type*} (x : X) {f g p : (X →₀ ℕ
     smul_eq_mul, show (fun r ↦ c' k * poissonConvPow g k r) = c' k • poissonConvPow g k from rfl,
     smul_poissonConv, Pi.smul_apply, smul_eq_mul, hc k]; ring
 
-/-- First-order shift derivation chain rule $D^x \exp_\ast g = (\exp_\ast g) \ast (D^x g)$
-whenever $g(0) = 0$. -/
 theorem shiftDeriv_dirac_convExp {X : Type*} (x : X) {g : (X →₀ ℕ) → ℂ} (hg : g 0 = 0) :
     shiftDeriv (diracConfig x) (convExp g) =
       poissonConv (convExp g) (shiftDeriv (diracConfig x) g) :=
@@ -260,8 +214,6 @@ theorem shiftDeriv_dirac_convExp {X : Type*} (x : X) {g : (X →₀ ℕ) → ℂ
       (Finset.sum_congr rfl fun _ _ ↦ div_eq_inv_mul _ _))
     fun k ↦ by rw [Nat.factorial_succ, Nat.cast_mul]; field_simp
 
-/-- First-order shift derivation chain rule $D^x \log_\ast h = h^{\ast -1} \ast (D^x h)$ whenever
-$h(0) = 1$. -/
 theorem shiftDeriv_dirac_convLog {X : Type*} (x : X) {h : (X →₀ ℕ) → ℂ} (hh : h 0 = 1) :
     shiftDeriv (diracConfig x) (convLog h) =
       poissonConv (convInv h) (shiftDeriv (diracConfig x) h) := by
@@ -281,8 +233,6 @@ theorem shiftDeriv_dirac_convLog {X : Type*} (x : X) {h : (X →₀ ℕ) → ℂ
   · have : ((k + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k)
     simp; field_simp
 
-/-- First-order shift derivation rule $D^x(h^{\ast -1}) = -(h^{\ast -1} \ast h^{\ast -1}) \ast
-D^x h$ whenever $h(0) = 1$. -/
 theorem shiftDeriv_dirac_convInv {X : Type*} (x : X) {h : (X →₀ ℕ) → ℂ} (hh : h 0 = 1) :
     shiftDeriv (diracConfig x) (convInv h) =
       -poissonConv (poissonConv (convInv h) (convInv h)) (shiftDeriv (diracConfig x) h) := by
@@ -295,8 +245,6 @@ theorem shiftDeriv_dirac_convInv {X : Type*} (x : X) {h : (X →₀ ℕ) → ℂ
   rw [← neg_neg (shiftDeriv (diracConfig x) (convInv h)), ← hmul, poissonConv_assoc,
     poissonConv_comm (shiftDeriv (diracConfig x) h) (convInv h), ← poissonConv_assoc]
 
-/-- Exponential homomorphism $\exp_\ast(g_1 + g_2) = (\exp_\ast g_1) \ast (\exp_\ast g_2)$
-whenever $g_1(0) = g_2(0) = 0$. -/
 theorem convExp_add {X : Type*} {g₁ g₂ : (X →₀ ℕ) → ℂ} (hg₁ : g₁ 0 = 0) (hg₂ : g₂ 0 = 0) :
     convExp (g₁ + g₂) = poissonConv (convExp g₁) (convExp g₂) := by
   suffices ∀ c n, configCard n = c → convExp (g₁ + g₂) n = poissonConv (convExp g₁) (convExp g₂) n
@@ -387,8 +335,6 @@ private lemma poissonFinConv_option {L X R : Type*} [Fintype L] [CommSemiring R]
   rw [show multiMultinomial n (fun x ↦ Option.elim x k ks') = multiMultinomial n ks from rfl,
     hmult, Nat.cast_mul, Fintype.prod_option]; rfl
 
-/-- Finite product formula $\exp_\ast(\sum_{l \in L} g_l) = \Conv_{l \in L} \exp_\ast g_l$
-whenever $g_l(0) = 0$ for all $l \in L$. -/
 theorem convExp_sum {L X : Type*} [Fintype L] (gs : L → (X →₀ ℕ) → ℂ) (hgs : ∀ l, gs l 0 = 0) :
     convExp (∑ l : L, gs l) = poissonFinConv (fun l ↦ convExp (gs l)) := by
   refine Fintype.induction_empty_option (P := fun L _ ↦ ∀ gs : L → (X →₀ ℕ) → ℂ,
@@ -404,7 +350,6 @@ theorem convExp_sum {L X : Type*} [Fintype L] (gs : L → (X →₀ ℕ) → ℂ
         (fun l ↦ convExp (gs (some l))) from funext fun | none => rfl | some _ => rfl,
       poissonFinConv_option]
 
-/-- Left inverse identity $\log_\ast(\exp_\ast g) = g$ whenever $g(0) = 0$. -/
 theorem convLog_convExp {X : Type*} {g : (X →₀ ℕ) → ℂ} (hg : g 0 = 0) :
     convLog (convExp g) = g := by
   have hexp0 : convExp g 0 = 1 := convExp_apply_zero hg
@@ -412,7 +357,6 @@ theorem convLog_convExp {X : Type*} {g : (X →₀ ℕ) → ℂ} (hg : g 0 = 0) 
   rw [shiftDeriv_dirac_convLog x hexp0, shiftDeriv_dirac_convExp x hg, ← poissonConv_assoc,
     convInv_poissonConv_self hexp0, convOne_poissonConv]
 
-/-- Right inverse identity $\exp_\ast(\log_\ast h) = h$ whenever $h(0) = 1$. -/
 theorem convExp_convLog {X : Type*} {h : (X →₀ ℕ) → ℂ} (hh : h 0 = 1) :
     convExp (convLog h) = h := by
   have hlog0 : convLog h 0 = 0 := convLog_apply_zero hh
@@ -427,29 +371,21 @@ theorem convExp_convLog {X : Type*} {h : (X →₀ ℕ) → ℂ} (hh : h 0 = 1) 
   rw [← poissonConv_convOne (convExp (convLog h)), ← convInv_poissonConv_self hh,
     ← poissonConv_assoc, hk_one, convOne_poissonConv]
 
-/-- Uniqueness of the convolution logarithm: if $g(0) = 0$ and $\exp_\ast g = h$, then
-$g = \log_\ast h$. -/
 theorem eq_convLog_of_convExp_eq {X : Type*} {g h : (X →₀ ℕ) → ℂ} (hg : g 0 = 0)
     (hgh : convExp g = h) : g = convLog h := by rw [← hgh, convLog_convExp hg]
 
-/-- Binary logarithmic homomorphism $\log_\ast(h_1 \ast h_2) = \log_\ast h_1 + \log_\ast h_2$
-whenever $h_1(0) = h_2(0) = 1$. -/
 theorem convLog_poissonConv {X : Type*} {h₁ h₂ : (X →₀ ℕ) → ℂ} (hh₁ : h₁ 0 = 1)
     (hh₂ : h₂ 0 = 1) : convLog (poissonConv h₁ h₂) = convLog h₁ + convLog h₂ :=
   (eq_convLog_of_convExp_eq (by simp [convLog_apply_zero hh₁, convLog_apply_zero hh₂]) <| by
     rw [convExp_add (convLog_apply_zero hh₁) (convLog_apply_zero hh₂), convExp_convLog hh₁,
       convExp_convLog hh₂]).symm
 
-/-- Finite logarithmic homomorphism $\log_\ast(\Conv_{l \in L} h_l) = \sum_{l \in L} \log_\ast h_l$
-whenever $h_l(0) = 1$ for all $l \in L$. -/
 theorem convLog_poissonFinConv {L X : Type*} [Fintype L] (hs : L → (X →₀ ℕ) → ℂ)
     (hhs : ∀ l, hs l 0 = 1) : convLog (poissonFinConv hs) = ∑ l : L, convLog (hs l) :=
   (eq_convLog_of_convExp_eq (by simp [convLog_apply_zero (hhs _)]) <| by
     rw [convExp_sum _ (fun l ↦ convLog_apply_zero (hhs l))]
     exact congrArg poissonFinConv (funext fun l ↦ convExp_convLog (hhs l))).symm
 
-/-- Binary reciprocal homomorphism $(h_1 \ast h_2)^{\ast -1} = h_1^{\ast -1} \ast h_2^{\ast -1}$
-whenever $h_1(0) = h_2(0) = 1$. -/
 theorem convInv_poissonConv {X : Type*} {h₁ h₂ : (X →₀ ℕ) → ℂ} (hh₁ : h₁ 0 = 1)
     (hh₂ : h₂ 0 = 1) : convInv (poissonConv h₁ h₂) = poissonConv (convInv h₁) (convInv h₂) :=
   (eq_convInv_of_poissonConv_eq_convOne (by simp [hh₁, hh₂]) <| by
@@ -461,8 +397,6 @@ private lemma convInv_convExp {X : Type*} {g : (X →₀ ℕ) → ℂ} (hg : g 0
   (eq_convInv_of_poissonConv_eq_convOne (convExp_apply_zero hg)
     (by rw [← convExp_add hg (by simp [hg]), add_neg_cancel, convExp_zero])).symm
 
-/-- Finite reciprocal homomorphism $(\Conv_{l \in L} h_l)^{\ast -1} = \Conv_{l \in L} h_l^{\ast -1}$
-whenever $h_l(0) = 1$ for all $l \in L$. -/
 theorem convInv_poissonFinConv {L X : Type*} [Fintype L] (hs : L → (X →₀ ℕ) → ℂ)
     (hhs : ∀ l, hs l 0 = 1) :
     convInv (poissonFinConv hs) = poissonFinConv (fun l ↦ convInv (hs l)) := by
@@ -471,8 +405,6 @@ theorem convInv_poissonFinConv {L X : Type*} [Fintype L] (hs : L → (X →₀ �
     ← convExp_sum _ hlog, convInv_convExp (by simp [hlog]), ← Finset.sum_neg_distrib,
     convExp_sum _ (fun l ↦ by simp [hlog l])]
   exact congrArg poissonFinConv (funext fun l ↦ (convInv_convExp (hlog l)).symm)
-
-/-! ### 3. Unordered Partition Formulas and Higher-Order Faà di Bruno Identities -/
 
 private lemma poissonFinConv_apply_zero {L X R : Type*} [Fintype L] [CommSemiring R]
     (fs : L → (X →₀ ℕ) → R) : poissonFinConv fs 0 = ∏ l : L, fs l 0 := by
@@ -847,8 +779,6 @@ private lemma shiftDeriv_tupleConfig_series {J X : Type*} [Fintype J] (xs : J �
   exact hshift ▸ (poissonConv_trunc_left (p m) (Pm m) n _
     fun r _ ↦ hp m hmJ (M - m) r (by dsimp [M]; lia : configCard r < M - m)).symm
 
-/-- Higher-order Faà di Bruno identity for shift derivations of $\exp_\ast g$ along a finite
-particle tuple $\mathbf x \in \mathbb X^J$. -/
 theorem shiftDeriv_tupleConfig_convExp {J X : Type*} [Fintype J] (xs : J → X)
     {g : (X →₀ ℕ) → ℂ} (hg : g 0 = 0) :
     shiftDeriv (tupleConfig xs) (convExp g) =
@@ -882,9 +812,6 @@ theorem shiftDeriv_tupleConfig_convExp {J X : Type*} [Fintype J] (xs : J → X)
     (t := Finset.range (Fintype.card J + 1))
     fun P _ ↦ Finset.mem_range.mpr (Nat.lt_succ_of_le (partitionParts_card_le P))]
 
-/-- Partition-product formula $(\exp_\ast g)(\mathbf x) = \sum_{\mathfrak p \in \mathfrak P_J}
-\prod_{P \in \mathfrak p} g(\mathbf x_P)$ for any finitely indexed tuple $\mathbf x \in \mathbb X^J$
-when $g(0) = 0$. -/
 theorem convExp_tupleConfig {J X : Type*} [Fintype J] (xs : J → X) {g : (X →₀ ℕ) → ℂ}
     (hg : g 0 = 0) :
     convExp g (tupleConfig xs) =
@@ -972,8 +899,6 @@ private lemma poissonConvPow_convInv_eq {X : Type*} {h : (X →₀ ℕ) → ℂ}
       _ = negBinomSeries (h - convOne) (r + 1) := by
             rw [← poissonConv_assoc, convInv_poissonConv_self hh, convOne_poissonConv]
 
-/-- Higher-order Faà di Bruno identity for shift derivations of $\log_\ast h$ along a non-empty
-finite particle tuple $\mathbf x \in \mathbb X^J$. -/
 theorem shiftDeriv_tupleConfig_convLog {J X : Type*} [Fintype J] [Nonempty J] (xs : J → X)
     {h : (X →₀ ℕ) → ℂ} (hh : h 0 = 1) :
     shiftDeriv (tupleConfig xs) (convLog h) =
@@ -1060,8 +985,6 @@ theorem shiftDeriv_tupleConfig_convLog {J X : Type*} [Fintype J] [Nonempty J] (x
         poissonConvPow (convInv h) m from by simp [p, hm0],
       smul_poissonConv, mul_smul]
 
-/-- Möbius partition formula for the convolution logarithm on a non-empty finite tuple
-$\mathbf x \in \mathbb X^J$ when $h(0) = 1$. -/
 theorem convLog_tupleConfig {J X : Type*} [Fintype J] [Nonempty J] (xs : J → X)
     {h : (X →₀ ℕ) → ℂ} (hh : h 0 = 1) :
     convLog h (tupleConfig xs) =
@@ -1075,8 +998,6 @@ theorem convLog_tupleConfig {J X : Type*} [Fintype J] [Nonempty J] (xs : J → X
     ← Finset.prod_coe_sort (partitionParts P) (fun B ↦ h (tupleSubConfig xs B))]
   congr 1; exact Finset.prod_congr rfl fun B _ ↦ by
     rw [poissonConv_apply_zero, convInv_apply_zero hh, one_mul, shiftDeriv_apply, add_zero]
-
-/-! ### 4. Multivariate Poisson Evaluation of Convolution Power Series -/
 
 private lemma enorm_configPow {X : Type*} (z : X → ℂ) (n : X →₀ ℕ) :
     ‖configPow z n‖ₑ = configPow (fun x ↦ ‖z x‖ₑ) n := by
@@ -1172,8 +1093,6 @@ private lemma tsum_pow_div_factorial_ennreal (u : ℝ≥0) :
     rw [← ENNReal.coe_pow, ← ENNReal.ofReal_coe_nnreal, NNReal.coe_pow, ← ENNReal.ofReal_natCast,
       ← ENNReal.ofReal_div_of_pos (Nat.cast_pos.mpr (Nat.factorial_pos m))]
 
-/-- Absolute domination bound $\pi^z[|\exp_\ast g|] \le e^{\pi^z[|g|]}$ in $\overline{\mathbb R}_+$
-whenever $g(0) = 0$. -/
 theorem poissonEvalENNReal_norm_convExp_le {X : Type*} (z : X → ℝ≥0∞) {g : (X →₀ ℕ) → ℂ}
     (hg : g 0 = 0) :
     poissonEvalENNReal z (fun n ↦ ‖convExp g n‖ₑ) ≤
@@ -1193,8 +1112,6 @@ theorem poissonEvalENNReal_norm_convExp_le {X : Type*} (z : X → ℝ≥0∞) {g
   rw [expENNReal_coe, ← tsum_pow_div_factorial_ennreal u]
   exact tsum_le_tsum fun m ↦ ENNReal.div_le_div_right (hu ▸ enorm_poissonConvPow_le z g m) _
 
-/-- Summability and exponential evaluation $\pi^z[\exp_\ast g] = \exp(\pi^z[g])$ under
-$\pi^{|z|}[|g|] < \infty$ when $g(0) = 0$. -/
 theorem poissonEval_convExp {X : Type*} {z : X → ℂ} {g : (X →₀ ℕ) → ℂ} (hg : g 0 = 0)
     (h : poissonEvalENNReal (fun x ↦ ‖z x‖ₑ) (fun n ↦ ‖g n‖ₑ) < ⊤) :
     poissonEvalENNReal (fun x ↦ ‖z x‖ₑ) (fun n ↦ ‖convExp g n‖ₑ) < ⊤ ∧
@@ -1221,8 +1138,6 @@ theorem poissonEval_convExp {X : Type*} {z : X → ℂ} {g : (X →₀ ℕ) → 
         m, div_eq_mul_inv]]
   exact (Complex.exp_eq_exp_ℂ ▸ NormedSpace.expSeries_div_hasSum_exp (poissonEval z g)).tsum_eq
 
-/-- Absolute domination, series representation, and logarithmic evaluation $\pi^z[\log_\ast h] =
-\log(\pi^z[h])$ under $\pi^{|z|}[|h - 1_\ast|] < 1$. -/
 theorem poissonEval_convLog {X : Type*} {z : X → ℂ} {h : (X →₀ ℕ) → ℂ}
     (hsub : poissonEvalENNReal (fun x ↦ ‖z x‖ₑ)
       (fun n ↦ ‖(h - (convOne : (X →₀ ℕ) → ℂ)) n‖ₑ) < 1) :
@@ -1296,8 +1211,6 @@ theorem poissonEval_convLog {X : Type*} {z : X → ℂ} {h : (X →₀ ℕ) → 
   exact ⟨hbound, hfin, summable_poissonEval hfin, hseries, hseries.trans hhasSum.tsum_eq,
     (hseries.trans hhasSum.tsum_eq).trans (by rw [one_add_poissonEval_sub (hsub.trans_le le_top)])⟩
 
-/-- Absolute domination and reciprocal evaluation $\pi^z[h^{\ast -1}] = (\pi^z[h])^{-1}$ under
-$\pi^{|z|}[|h - 1_\ast|] < 1$ when $h(0) = 1$. -/
 theorem poissonEval_convInv {X : Type*} {z : X → ℂ} {h : (X →₀ ℕ) → ℂ} (hh : h 0 = 1)
     (hsub : poissonEvalENNReal (fun x ↦ ‖z x‖ₑ)
       (fun n ↦ ‖(h - (convOne : (X →₀ ℕ) → ℂ)) n‖ₑ) < 1) :

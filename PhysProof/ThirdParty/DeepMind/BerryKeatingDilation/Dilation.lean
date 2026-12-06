@@ -25,50 +25,7 @@ public import PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.MellinDilation
 
 import TauCeti.Analysis.Distribution.DuBoisReymond
 
-/-!
-# Essential Self-Adjointness of Dilation and Free BBM Spectral Reduction
-
-This module establishes the Mellin intertwining relation `(𝓜 (D ψ))(τ) = 2 τ (𝓜 ψ)(τ)` on
-`C_c^∞(0, ∞)`, proves essential self-adjointness of `dilationCore` via deficiency indices `(0, 0)`
-and diagonalizes its closure `D̄ = 𝓜⁻¹ (2τ) 𝓜`, and establishes the spectral reduction of the free
-transported Bender--Brody--Müller realization `H̃_BBM = Δ̄⁻¹ D̄ Δ̄` on `H̃_{η₀}` together with
-the minimal symmetric operator `T = D̄|_{Δ 𝓓₀}` (`arXiv:2607.19067v1`).
-
-## Main declarations
-
-* `Papers.«arxiv-2607.19067».coeFn_mellinUnitary_testDilation`,
-  `Papers.«arxiv-2607.19067».dilationCore_le_unitaryConj_twoTauMulOp`: Mellin `2τ`-intertwining.
-* `Papers.«arxiv-2607.19067».isEssentiallySelfAdjoint_dilationCore`,
-  `Papers.«arxiv-2607.19067».dilationClosure`,
-  `Papers.«arxiv-2607.19067».isSelfAdjoint_dilationClosure`,
-  `Papers.«arxiv-2607.19067».dilationClosure_eq_unitaryConj_twoTauMulOp`,
-  `Papers.«arxiv-2607.19067».realSpectralPVM_dilationClosure`: essential self-adjointness and
-  Mellin diagonalization of `D̄`.
-* `Papers.«arxiv-2607.19067».freeBbmRealization`,
-  `Papers.«arxiv-2607.19067».completedShiftDiff_freeBbmRealization_coe`,
-  `Papers.«arxiv-2607.19067».isSelfAdjoint_freeBbmRealization`,
-  `Papers.«arxiv-2607.19067».spectrum_freeBbmRealization`,
-  `Papers.«arxiv-2607.19067».pointSpectrum_freeBbmRealization`,
-  `Papers.«arxiv-2607.19067».isPurelyAbsolutelyContinuousOn_freeBbmRealization`,
-  `Papers.«arxiv-2607.19067».absolutelyContinuousSubspace_freeBbmRealization`,
-  `Papers.«arxiv-2607.19067».exists_isCyclicVector_freeBbmRealization`,
-  `Papers.«arxiv-2607.19067».transportedMinimalOp`, `Papers.«arxiv-2607.19067».formalBbmCoreOp`:
-  free realization `H̃_BBM`, simple AC real spectrum, and minimal operator `T = D̄|_{Δ 𝓓₀}`.
-
-## Source correspondence
-
-* Free transported realization and Proposition S7 (`main.tex` `eq:completed-h`, `eq:compat`;
-  `supp.tex` `eq:S-completed-H`, `prop:S-compat`): `dilationClosure`, `freeBbmRealization`,
-  `coe_mem_freeBbmRealization_domain`, `completedShiftDiff_freeBbmRealization_coe`.
-* Mellin diagonalization and Theorem S8 (`main.tex` `eq:mellin`, `eq:main`; `supp.tex` L283--286,
-  `thm:S-main`): `coeFn_mellinUnitary_testDilation`, `isEssentiallySelfAdjoint_dilationCore`,
-  `dilationClosure_eq_unitaryConj_twoTauMulOp`, `isSelfAdjoint_freeBbmRealization`,
-  `unitaryConj_completedShiftDiff_freeBbmRealization`, `spectrum_freeBbmRealization`,
-  `pointSpectrum_freeBbmRealization`, `isPurelyAbsolutelyContinuousOn_freeBbmRealization`,
-  `absolutelyContinuousSubspace_freeBbmRealization`, `exists_isCyclicVector_freeBbmRealization`.
-* Transported minimal symmetric operator (`main.tex` L90, L236; `supp.tex` `eq:S-T`, L294--298):
-  `transportedMinimalOp`, `formalBbmCoreOp`.
--/
+/-! Essential Self-Adjointness of Dilation and Free BBM Spectral Reduction — This module establishes the Mellin intertwining relation `(𝓜 (D ψ))(τ) = 2 τ (𝓜 ψ)(τ)` on. -/
 
 public section
 
@@ -78,8 +35,6 @@ namespace PhysProof.ThirdParty.DeepMind.BerryKeatingDilation
 
 open MeasureTheory Set Filter TopologicalSpace ContinuousLinearMap
 open scoped InnerProductSpace Distributions ENNReal Topology FourierTransform ContDiff LinearPMap
-
-/-! ### 1. Mellin intertwining and essential self-adjointness of `dilationCore` -/
 
 private def logCoordTestFun (ψ : TestDomain) (t : ℝ) : ℂ :=
   Real.exp (t / 2) • (ψ : ℝ → ℂ) (Real.exp t)
@@ -150,8 +105,6 @@ private theorem logCoordTestFun_testDilation_eq (ψ : TestDomain) (t : ℝ) :
   simp only [logCoordTestFun, testDilation_apply, dilationDiffFun_apply, Complex.real_smul,
     Complex.ofReal_div, Complex.ofReal_ofNat, Complex.ofReal_one]; ring
 
-/-- Mellin intertwining on `C_c^∞(0, ∞)`: `(𝓜 (D ψ))(τ) = 2 τ (𝓜 ψ)(τ)` almost everywhere on
-`ℝ`. -/
 theorem coeFn_mellinUnitary_testDilation (ψ : TestDomain) :
     (mellinUnitary (testDomainToL2 (testDilation ψ)) : ℝ → ℂ) =ᵐ[volume]
       fun τ : ℝ ↦ ((2 * τ : ℝ) : ℂ) * (mellinUnitary (testDomainToL2 ψ) : ℝ → ℂ) τ := by
@@ -233,8 +186,6 @@ theorem coeFn_mellinUnitary_testDilation (ψ : TestDomain) :
   rw [integral_sub hF1 (hF2.const_mul _), MeasureTheory.integral_const_mul, sub_eq_zero] at htot
   simpa [Real.fourier_real_eq_integral_exp_smul, smul_eq_mul, w, G, g] using htot
 
-/-- The core dilation operator `dilationCore` is restricted from the unitary conjugate of
-multiplication by `2τ` under `mellinUnitary`. -/
 theorem dilationCore_le_unitaryConj_twoTauMulOp :
     dilationCore ≤ LinearPMap.unitaryConj mellinUnitary.symm twoTauMulOp := by
   refine ⟨fun u hu ↦ ?_, ?_⟩
@@ -461,12 +412,10 @@ private theorem orthogonal_range_smulSub_mul_I_eq_bot (μ : ℝ) :
       (Lp.coeFn_zero ℂ 2 volume).symm)
   exact logCoordEquiv.injective (hh_zero.trans (map_zero logCoordEquiv).symm)
 
-/-- The positive deficiency subspace of `dilationCore` on `C_c^∞(0, ∞)` is trivial. -/
 theorem deficiencyPlus_dilationCore : dilationCore.deficiencyPlus = ⊥ := by
   rw [LinearPMap.deficiencyPlus_eq_range_orthogonal dense_dilationCore_domain]
   simpa using orthogonal_range_smulSub_mul_I_eq_bot (-1)
 
-/-- The negative deficiency subspace of `dilationCore` on `C_c^∞(0, ∞)` is trivial. -/
 theorem deficiencyMinus_dilationCore : dilationCore.deficiencyMinus = ⊥ := by
   rw [LinearPMap.deficiencyMinus_eq_range_orthogonal dense_dilationCore_domain]
   simpa using orthogonal_range_smulSub_mul_I_eq_bot 1
@@ -477,7 +426,6 @@ private theorem range_smulSub_le_of_le {A B : HalfLineL2 →ₗ.[ℂ] HalfLineL2
   rw [LinearPMap.smulSub_apply, LinearPMap.smulSub_apply,
     ← h.2 (x := x) (y := ⟨x.1, h.1 x.2⟩) rfl]
 
-/-- The dilation generator `D = -i(2x ∂_x + 1)` is essentially self-adjoint on `C_c^∞(0, ∞)`. -/
 theorem isEssentiallySelfAdjoint_dilationCore : dilationCore.IsEssentiallySelfAdjoint := by
   have hc := isFormalAdjoint_dilationCore.isClosable dense_dilationCore_domain
   have hdens_cl := LinearPMap.dense_closure_domain dense_dilationCore_domain
@@ -495,29 +443,23 @@ theorem isEssentiallySelfAdjoint_dilationCore : dilationCore.IsEssentiallySelfAd
     (LinearPMap.isSelfAdjoint_iff_deficiency_eq_bot hdens_cl
       isFormalAdjoint_dilationCore.closure hc.closure_isClosed).mpr ⟨hplus, hminus⟩⟩
 
-/-- The self-adjoint closure `D̄` of the dilation generator `D` on `C_c^∞(0, ∞) ⊂ L²(ℝ₊)`. -/
 def dilationClosure : HalfLineL2 →ₗ.[ℂ] HalfLineL2 := dilationCore.closure
 
-/-- Definitional expansion of `dilationClosure`. -/
 theorem dilationClosure_def : dilationClosure = dilationCore.closure := (rfl)
 
-/-- `dilationCore` is restricted from its closure `dilationClosure`. -/
 theorem dilationCore_le_dilationClosure : dilationCore ≤ dilationClosure :=
   dilationClosure_def ▸ dilationCore.le_closure
 
-/-- The closure `D̄` of `dilationCore` is self-adjoint on `L²(ℝ₊)`. -/
 theorem isSelfAdjoint_dilationClosure : IsSelfAdjoint dilationClosure :=
   dilationClosure_def ▸ isEssentiallySelfAdjoint_dilationCore.isSelfAdjoint_closure
 
 private theorem measurable_twoTau : Measurable (fun τ : ℝ ↦ 2 * τ) :=
   measurable_const.mul measurable_id
 
-/-- Multiplication by `2τ` on `L²(ℝ)` is self-adjoint. -/
 theorem isSelfAdjoint_twoTauMulOp : IsSelfAdjoint twoTauMulOp :=
   twoTauMulOp_def ▸ MeasureTheory.isSelfAdjoint_mulRealLp volume (fun τ : ℝ ↦ 2 * τ)
     measurable_twoTau.aemeasurable
 
-/-- Mellin diagonalization: the self-adjoint dilation closure `D̄` equals `𝓜⁻¹ (2τ) 𝓜`. -/
 theorem dilationClosure_eq_unitaryConj_twoTauMulOp :
     dilationClosure = LinearPMap.unitaryConj mellinUnitary.symm twoTauMulOp :=
   dilationClosure_def ▸ (isEssentiallySelfAdjoint_dilationCore.eq_closure_of_le_of_isSelfAdjoint
@@ -536,8 +478,6 @@ private theorem realSpectralPVM_twoTauMulOp :
   rw [twoTauMulOp_def, MeasureTheory.resolvent_mulRealLp_eq_integral_mulRealLpPVM volume
     (fun τ : ℝ ↦ 2 * τ) measurable_twoTau (by simp)]
 
-/-- The spectral projection-valued measure of `D̄` is the `mellinUnitary.symm`-conjugate of the
-multiplication PVM for `τ ↦ 2τ` on `L²(ℝ)`. -/
 theorem realSpectralPVM_dilationClosure :
     dilationClosure.realSpectralPVM isSelfAdjoint_dilationClosure =
       (MeasureTheory.mulRealLpPVM (volume : Measure ℝ) (fun τ : ℝ ↦ 2 * τ)
@@ -548,31 +488,23 @@ theorem realSpectralPVM_dilationClosure :
     LinearPMap.realSpectralPVM_unitaryConj mellinUnitary.symm isSelfAdjoint_twoTauMulOp,
     realSpectralPVM_twoTauMulOp]
 
-/-! ### 2. Free transported realization `H̃_BBM`, minimal operator `T`, and spectral reduction -/
-
-/-- Free transported Bender--Brody--Müller realization `H̃_BBM = Δ̄⁻¹ D̄ Δ̄` on `H̃_{η₀}`. -/
 def freeBbmRealization : BbmCompletion →ₗ.[ℂ] BbmCompletion :=
   LinearPMap.unitaryConj completedShiftDiff.symm dilationClosure
 
-/-- Definitional expansion of `freeBbmRealization`. -/
 theorem freeBbmRealization_def :
     freeBbmRealization = LinearPMap.unitaryConj completedShiftDiff.symm dilationClosure := (rfl)
 
-/-- Domain identity `Dom(H̃_BBM) = Δ̄⁻¹ Dom(D̄)` on the metric completion `H̃_{η₀}`. -/
 @[simp] theorem mem_freeBbmRealization_domain_iff {Ψ : BbmCompletion} :
     Ψ ∈ freeBbmRealization.domain ↔ completedShiftDiff Ψ ∈ dilationClosure.domain := by
   rw [freeBbmRealization_def, LinearPMap.mem_unitaryConj_domain_iff,
     LinearIsometryEquiv.symm_symm]
 
-/-- Every test vector `ψ ∈ 𝓓₀` viewed in `H̃_{η₀}` lies in `Dom(H̃_BBM)`. -/
 theorem coe_mem_freeBbmRealization_domain (ψ : TestDomain) :
     (BbmCore.ofTestDomain ψ : BbmCompletion) ∈ freeBbmRealization.domain := by
   rw [mem_freeBbmRealization_domain_iff, completedShiftDiff_coe]
   exact dilationCore_le_dilationClosure.1
     (testDomainToL2_testShiftDiff ψ ▸ testDomainToL2_mem_dilationCore_domain (testShiftDiff ψ))
 
-/-- Compatibility of `H̃_BBM` with the formal BBM expression on `𝓓₀`:
-`Δ̄ (H̃_BBM ψ) = D (Δ ψ)` in `L²(ℝ₊)`. -/
 theorem completedShiftDiff_freeBbmRealization_coe (ψ : TestDomain) :
     completedShiftDiff (freeBbmRealization
       ⟨(BbmCore.ofTestDomain ψ : BbmCompletion), coe_mem_freeBbmRealization_domain ψ⟩) =
@@ -589,7 +521,6 @@ theorem completedShiftDiff_freeBbmRealization_coe (ψ : TestDomain) :
     testDomainToL2_mem_dilationCore_domain (testShiftDiff ψ)⟩) heq.symm).symm.trans
     (dilationCore_apply_testDomainToL2 _ _)
 
-/-- Equivalent operator-core form of `Δ̄ (H̃_BBM ψ) = D (Δ ψ)` on `𝓓₀`. -/
 theorem completedShiftDiff_freeBbmRealization_coe_eq_dilationCore (ψ : TestDomain) :
     completedShiftDiff (freeBbmRealization
       ⟨(BbmCore.ofTestDomain ψ : BbmCompletion), coe_mem_freeBbmRealization_domain ψ⟩) =
@@ -605,16 +536,13 @@ theorem completedShiftDiff_freeBbmRealization_coe_eq_dilationCore (ψ : TestDoma
     Subtype.ext (testDomainToL2_testShiftDiff ψ).symm
   rw [hsub, dilationCore_apply_testDomainToL2]
 
-/-- The free transported realization `H̃_BBM` is self-adjoint on `H̃_{η₀}`. -/
 theorem isSelfAdjoint_freeBbmRealization : IsSelfAdjoint freeBbmRealization :=
   freeBbmRealization_def ▸ LinearPMap.isSelfAdjoint_unitaryConj isSelfAdjoint_dilationClosure
 
-/-- Conjugating `H̃_BBM` by `Δ̄` recovers the self-adjoint dilation closure `D̄`. -/
 theorem unitaryConj_completedShiftDiff_freeBbmRealization :
     LinearPMap.unitaryConj completedShiftDiff freeBbmRealization = dilationClosure := by
   rw [freeBbmRealization_def, LinearPMap.unitaryConj_unitaryConj_symm]
 
-/-- Spectral PVM unitary transport between `H̃_BBM` and `D̄`. -/
 theorem realSpectralPVM_freeBbmRealization :
     freeBbmRealization.realSpectralPVM isSelfAdjoint_freeBbmRealization =
       (dilationClosure.realSpectralPVM isSelfAdjoint_dilationClosure).unitaryConj
@@ -670,7 +598,6 @@ private theorem pointSpectrum_unitaryConj_eq {H H' : Type*} [NormedAddCommGroup 
       fun h ↦ hx0 (U.injective (by simpa using h)), ?_⟩
     rw [LinearPMap.unitaryConj_apply_map, hAx, U.map_smul]
 
-/-- The spectrum of the self-adjoint dilation closure `D̄` is the entire real line `ℝ ⊂ ℂ`. -/
 theorem spectrum_dilationClosure : dilationClosure.spectrum = Complex.ofReal '' Set.univ := by
   rw [dilationClosure_eq_unitaryConj_twoTauMulOp, spectrum_unitaryConj_eq, twoTauMulOp_def,
     MeasureTheory.spectrum_mulRealLp_eq_ofReal_essentialRange volume (fun τ : ℝ ↦ 2 * τ)
@@ -681,12 +608,10 @@ theorem spectrum_dilationClosure : dilationClosure.spectrum = Complex.ofReal '' 
     ext y; exact ⟨fun _ ↦ trivial, fun _ ↦ ⟨y / 2, trivial, by ring⟩⟩
   rw [himg, closure_univ]
 
-/-- The spectrum of the free transported realization `H̃_BBM` is the entire real line `ℝ ⊂ ℂ`. -/
 theorem spectrum_freeBbmRealization :
     freeBbmRealization.spectrum = Complex.ofReal '' Set.univ := by
   rw [freeBbmRealization_def, spectrum_unitaryConj_eq, spectrum_dilationClosure]
 
-/-- The self-adjoint dilation closure `D̄` has empty point spectrum. -/
 theorem pointSpectrum_dilationClosure : dilationClosure.pointSpectrum = ∅ := by
   rw [dilationClosure_eq_unitaryConj_twoTauMulOp, pointSpectrum_unitaryConj_eq]
   ext z; simp only [LinearPMap.mem_pointSpectrum_iff, Set.mem_empty_iff_false, iff_false,
@@ -702,11 +627,9 @@ theorem pointSpectrum_dilationClosure : dilationClosure.pointSpectrum = ∅ := b
     exact hg_ne (no_eigenvalue_twoTauMulOp_of_preimage_null hnull g heig)
   · exact hg_ne (isSelfAdjoint_twoTauMulOp.isFormalAdjoint.eq_zero_of_apply_eq_smul hz heig)
 
-/-- The free transported realization `H̃_BBM` has empty point spectrum. -/
 theorem pointSpectrum_freeBbmRealization : freeBbmRealization.pointSpectrum = ∅ := by
   rw [freeBbmRealization_def, pointSpectrum_unitaryConj_eq, pointSpectrum_dilationClosure]
 
-/-- Every real point lies in the continuous spectrum of `H̃_BBM`. -/
 theorem continuousSpectrum_freeBbmRealization :
     freeBbmRealization.continuousSpectrum = Complex.ofReal '' Set.univ := by
   ext z; rw [isSelfAdjoint_freeBbmRealization.mem_continuousSpectrum_iff,
@@ -719,7 +642,6 @@ private theorem map_volume_twoTau_ac :
       (s := Set.univ) (g_inv := fun y : ℝ ↦ y / 2) measurable_twoTau (fun x _ ↦ by ring)
       ((differentiable_id.div_const 2).differentiableOn)
 
-/-- The pure-point spectral subspace of `D̄` is trivial. -/
 theorem purePointSubspace_dilationClosure :
     (dilationClosure.realSpectralPVM isSelfAdjoint_dilationClosure).purePointSubspace = ⊥ := by
   rw [realSpectralPVM_dilationClosure,
@@ -727,7 +649,6 @@ theorem purePointSubspace_dilationClosure :
   exact MeasureTheory.purePointSubspace_mulRealLpPVM_eq_bot volume (fun τ : ℝ ↦ 2 * τ)
     measurable_twoTau map_volume_twoTau_ac
 
-/-- The pure-point spectral subspace of `H̃_BBM` is trivial. -/
 theorem purePointSubspace_freeBbmRealization :
     (freeBbmRealization.realSpectralPVM
       isSelfAdjoint_freeBbmRealization).purePointSubspace = ⊥ := by
@@ -735,7 +656,6 @@ theorem purePointSubspace_freeBbmRealization :
     TauCeti.ProjValMeasure.purePointSubspace_unitaryConj_eq_bot_iff]
   exact purePointSubspace_dilationClosure
 
-/-- The spectral PVM of `D̄` is purely absolutely continuous on `ℝ`. -/
 theorem isPurelyAbsolutelyContinuousOn_dilationClosure :
     (dilationClosure.realSpectralPVM isSelfAdjoint_dilationClosure).IsPurelyAbsolutelyContinuousOn
       Set.univ := by
@@ -744,7 +664,6 @@ theorem isPurelyAbsolutelyContinuousOn_dilationClosure :
   exact MeasureTheory.isPurelyAbsolutelyContinuousOn_mulRealLpPVM volume (fun τ : ℝ ↦ 2 * τ)
     measurable_twoTau map_volume_twoTau_ac Set.univ
 
-/-- The spectral PVM of `H̃_BBM` is purely absolutely continuous on `ℝ`. -/
 theorem isPurelyAbsolutelyContinuousOn_freeBbmRealization :
     (freeBbmRealization.realSpectralPVM
       isSelfAdjoint_freeBbmRealization).IsPurelyAbsolutelyContinuousOn Set.univ := by
@@ -752,7 +671,6 @@ theorem isPurelyAbsolutelyContinuousOn_freeBbmRealization :
     TauCeti.ProjValMeasure.isPurelyAbsolutelyContinuousOn_unitaryConj_iff]
   exact isPurelyAbsolutelyContinuousOn_dilationClosure
 
-/-- The absolutely continuous subspace of `D̄` spans all of `L²(ℝ₊)`. -/
 theorem absolutelyContinuousSubspace_dilationClosure :
     (dilationClosure.realSpectralPVM
       isSelfAdjoint_dilationClosure).absolutelyContinuousSubspace = ⊤ := by
@@ -761,7 +679,6 @@ theorem absolutelyContinuousSubspace_dilationClosure :
   exact MeasureTheory.absolutelyContinuousSubspace_mulRealLpPVM_eq_top volume (fun τ : ℝ ↦ 2 * τ)
     measurable_twoTau map_volume_twoTau_ac
 
-/-- The absolutely continuous subspace of `H̃_BBM` spans all of `H̃_{η₀}`. -/
 theorem absolutelyContinuousSubspace_freeBbmRealization :
     (freeBbmRealization.realSpectralPVM
       isSelfAdjoint_freeBbmRealization).absolutelyContinuousSubspace = ⊤ := by
@@ -769,7 +686,6 @@ theorem absolutelyContinuousSubspace_freeBbmRealization :
     TauCeti.ProjValMeasure.absolutelyContinuousSubspace_unitaryConj_eq_top_iff]
   exact absolutelyContinuousSubspace_dilationClosure
 
-/-- `D̄` has simple spectrum (multiplicity one): it admits a cyclic vector in `L²(ℝ₊)`. -/
 theorem exists_isCyclicVector_dilationClosure :
     ∃ v : HalfLineL2,
       (dilationClosure.realSpectralPVM isSelfAdjoint_dilationClosure).IsCyclicVector v := by
@@ -799,7 +715,6 @@ theorem exists_isCyclicVector_dilationClosure :
   exact ⟨mellinUnitary.symm w,
     realSpectralPVM_dilationClosure ▸ hw_cyc.unitaryConj mellinUnitary.symm⟩
 
-/-- `H̃_BBM` has simple spectrum (multiplicity one): it admits a cyclic vector in `H̃_{η₀}`. -/
 theorem exists_isCyclicVector_freeBbmRealization :
     ∃ v : BbmCompletion,
       (freeBbmRealization.realSpectralPVM isSelfAdjoint_freeBbmRealization).IsCyclicVector v := by
@@ -807,33 +722,25 @@ theorem exists_isCyclicVector_freeBbmRealization :
   exact ⟨completedShiftDiff.symm u,
     realSpectralPVM_freeBbmRealization ▸ hu.unitaryConj completedShiftDiff.symm⟩
 
-/-! ### 3. Transported minimal symmetric operator `T = D̄|_{Δ 𝓓₀}` -/
-
-/-- Transported minimal operator `T = D̄|_{Δ 𝓓₀}` on `L²(ℝ₊)` with domain `Δ 𝓓₀`. -/
 def transportedMinimalOp : HalfLineL2 →ₗ.[ℂ] HalfLineL2 :=
   dilationClosure.domRestrict deltaTestSubmodule
 
-/-- Definitional expansion of `transportedMinimalOp`. -/
 theorem transportedMinimalOp_def :
     transportedMinimalOp = dilationClosure.domRestrict deltaTestSubmodule := (rfl)
 
-/-- The domain of `transportedMinimalOp` is `Δ 𝓓₀ = deltaTestSubmodule`. -/
 @[simp] theorem transportedMinimalOp_domain :
     transportedMinimalOp.domain = deltaTestSubmodule := by
   rw [transportedMinimalOp_def, LinearPMap.domRestrict_domain, inf_eq_left]
   exact le_testDomainSubmodule_deltaTestSubmodule.trans
     (dilationCore_domain.symm ▸ dilationCore_le_dilationClosure.1)
 
-/-- `transportedMinimalOp` is a restriction of `dilationClosure`. -/
 theorem transportedMinimalOp_le_dilationClosure : transportedMinimalOp ≤ dilationClosure :=
   transportedMinimalOp_def ▸ LinearPMap.domRestrict_le
 
-/-- Every shifted-difference test state `Δ ψ` (`ψ ∈ 𝓓₀`) lies in `Dom(T)`. -/
 theorem shiftDiff_mem_transportedMinimalOp_domain (ψ : TestDomain) :
     shiftDiff (testDomainToL2 ψ) ∈ transportedMinimalOp.domain :=
   transportedMinimalOp_domain.symm ▸ mem_deltaTestSubmodule_iff.2 ⟨ψ, rfl⟩
 
-/-- Evaluation of `transportedMinimalOp` on `Δ ψ` (`ψ ∈ 𝓓₀`). -/
 @[simp] theorem transportedMinimalOp_apply_shiftDiff (ψ : TestDomain)
     (hv : shiftDiff (testDomainToL2 ψ) ∈ transportedMinimalOp.domain) :
     transportedMinimalOp ⟨shiftDiff (testDomainToL2 ψ), hv⟩ =
@@ -848,41 +755,33 @@ theorem shiftDiff_mem_transportedMinimalOp_domain (ψ : TestDomain) :
     dilationCore_le_dilationClosure.2 (testDomainToL2_testShiftDiff ψ)
   rw [h1, ← h2, dilationCore_apply_testDomainToL2]
 
-/-- The minimal operator `T = D̄|_{Δ 𝓓₀}` has dense domain in `L²(ℝ₊)`. -/
 theorem dense_transportedMinimalOp_domain :
     Dense (transportedMinimalOp.domain : Set HalfLineL2) :=
   transportedMinimalOp_domain.symm ▸ dense_deltaTestSubmodule
 
-/-- The minimal operator `T = D̄|_{Δ 𝓓₀}` is formally symmetric on `L²(ℝ₊)`. -/
 theorem isFormalAdjoint_transportedMinimalOp :
     transportedMinimalOp.IsFormalAdjoint transportedMinimalOp :=
   isSelfAdjoint_dilationClosure.isFormalAdjoint.mono
     transportedMinimalOp_le_dilationClosure transportedMinimalOp_le_dilationClosure
 
-/-- Formal BBM core operator `Δ̄⁻¹ T Δ̄` on `H̃_{η₀}` corresponding to `Δ⁻¹ D Δ` on `𝓓₀`. -/
 def formalBbmCoreOp : BbmCompletion →ₗ.[ℂ] BbmCompletion :=
   LinearPMap.unitaryConj completedShiftDiff.symm transportedMinimalOp
 
-/-- Definitional expansion of `formalBbmCoreOp`. -/
 theorem formalBbmCoreOp_def :
     formalBbmCoreOp = LinearPMap.unitaryConj completedShiftDiff.symm transportedMinimalOp := (rfl)
 
-/-- Domain membership criterion for `formalBbmCoreOp`. -/
 @[simp] theorem mem_formalBbmCoreOp_domain_iff {Ψ : BbmCompletion} :
     Ψ ∈ formalBbmCoreOp.domain ↔ completedShiftDiff Ψ ∈ deltaTestSubmodule := by
   rw [formalBbmCoreOp_def, LinearPMap.mem_unitaryConj_domain_iff,
     LinearIsometryEquiv.symm_symm, transportedMinimalOp_domain]
 
-/-- `formalBbmCoreOp` is restricted from `freeBbmRealization`. -/
 theorem formalBbmCoreOp_le_freeBbmRealization : formalBbmCoreOp ≤ freeBbmRealization := by
   rw [formalBbmCoreOp_def, freeBbmRealization_def]
   exact LinearPMap.unitaryConj_le_unitaryConj transportedMinimalOp_le_dilationClosure
 
-/-- `formalBbmCoreOp` is densely defined on `H̃_{η₀}`. -/
 theorem dense_formalBbmCoreOp_domain : Dense (formalBbmCoreOp.domain : Set BbmCompletion) :=
   formalBbmCoreOp_def ▸ LinearPMap.dense_unitaryConj_domain _ _ dense_transportedMinimalOp_domain
 
-/-- `formalBbmCoreOp` is formally symmetric on `H̃_{η₀}`. -/
 theorem isFormalAdjoint_formalBbmCoreOp : formalBbmCoreOp.IsFormalAdjoint formalBbmCoreOp :=
   formalBbmCoreOp_def ▸ isFormalAdjoint_transportedMinimalOp.unitaryConj
 

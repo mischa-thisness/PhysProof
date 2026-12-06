@@ -28,55 +28,7 @@ import Mathlib.GroupTheory.Perm.Fin
 import TauCeti.LinearAlgebra.Trace.Idempotent
 import TauCeti.RepresentationTheory.Continuous.Schur
 
-/-!
-# Penrose Binor Calculus, Symmetrizers, Spin Paths, and Theta Networks
-
-This module formalizes Appendix B (`Chapters/thetaNet.tex`, lines 1–63) and the theta-network and
-coupling-path prerequisites of Section 4 (`Chapters/sufficient_cond.tex`, lines 13–40, 54–60) of
-Mansuroglu and Sahlmann (`arXiv:2210.02483v1`) under standard Lean axioms. Throughout, the natural
-number `d : ℕ` denotes twice the `SU(2)` spin quantum number (`d = 2j`).
-
-## Main declarations
-
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.wirePerm`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.symProj`: qubit wire-permutation
-  matrices and the normalized symmetrizer on `(ℂ²)^{⊗ d}`, with idempotence, self-adjointness,
-  `SU(2)`-commutation, and `trace_symProj`.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.appendId`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.rightPartialTrace_symProj`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.contractStep`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.stepDownNorm`: tensoring
-  with an identity wire, partial trace of `symProj (d + 1)`, Levi-Civita binor contraction, and
-  the Clebsch–Gordan projector resolution `appendId_symProj_eq_add`.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.symSubrep`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.symContRep`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isIrreducible_symSubrep`: identification of the range of `symProj d`
-  with the irreducible symmetric-power representation `TauCeti.SU2.symPower d`, together with the
-  matrix Schur lemmas `eq_zero_of_equivariant_symProj_ne` and
-  `exists_eq_smul_symProj_of_equivariant`.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.SpinPath`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.PackedSpinPath`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.spinSeq`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.stepMap`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.thetaVal`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.thetaNetwork`: inductive spin
-  coupling paths on `(ℂ²)^{⊗ (m + 1)}`, loop-state evaluation, theta-network orthogonality and
-  product formula, and the resolution of the identity `sum_stepMap_conjTranspose_mul`.
-
-## Source correspondence
-
-* `Chapters/thetaNet.tex`:
-  - Lemma B.1 (, eqs. (B.4)–(B.6)): `symProj_succ_mul_appendId_symProj`,
-    `rightPartialTrace_symProj`, `contractStep_mul_conjTranspose`, `stepDownNorm_mul_conjTranspose`,
-    `eq_zero_of_equivariant_symProj_ne`.
-  - Lemma B.2 (, eq. (B.7), `j₁ = k₁ = 1/2`; general case in
-    `ThetaLoops.lean`): `stepMap_mul_conjTranspose_self`, `stepMap_mul_conjTranspose_eq_zero`.
-  - Corollary B.3 (, eq. (B.8), `j₁ = k₁ = 1/2`; general case in
-    `ThetaLoops.lean`): `trace_stepMap_mul_conjTranspose`, `thetaNetwork_eq_ite`,
-    `thetaVal_eq_two_mul_prod`.
-* `Chapters/sufficient_cond.tex`:
-  - Remark 4.2(1) (admissible spin coupling sequences): `IsValidSpinSeq`, `spinSeqEquiv`.
-  - Definition 4.3 (, `j₁ = 1/2`; general case in `ThetaLoops.lean`):
-    `thetaVal`, `thetaNetwork`.
-  - Maximal spin path: `maxSpinPath`, `thetaVal_maxSpinPath`.
-
-## Formalization Notes
-
-None.
--/
+/-! Penrose Binor Calculus, Symmetrizers, Spin Paths, and Theta Networks — This module formalizes Appendix B (`Chapters/thetaNet.tex`, lines 1–63) and the theta-network and. -/
 
 public section
 noncomputable section
@@ -86,15 +38,11 @@ open scoped InnerProductSpace
 
 namespace PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor
 
-/-! ### 1. Wire permutations and the qubit symmetrizer -/
-
 section Symmetrizer
 
-/-- Permutation matrix acting by permuting `d` spin-`1/2` tensor legs according to `σ`. -/
 def wirePerm {d : ℕ} (σ : Equiv.Perm (Fin d)) : Matrix (Fin d → Fin 2) (Fin d → Fin 2) ℂ :=
   Matrix.of fun x y ↦ if x ∘ σ = y then 1 else 0
 
-/-- Definitional expansion of `wirePerm`. -/
 theorem wirePerm_def {d : ℕ} (σ : Equiv.Perm (Fin d)) :
     wirePerm σ = Matrix.of fun x y ↦ if x ∘ σ = y then 1 else 0 := by rfl
 
@@ -104,7 +52,6 @@ theorem wirePerm_def {d : ℕ} (σ : Equiv.Perm (Fin d)) :
 @[simp] theorem wirePerm_one {d : ℕ} : wirePerm (1 : Equiv.Perm (Fin d)) = 1 := by
   ext x y; simp [Matrix.one_apply]
 
-/-- Composition law for wire-permutation matrices. -/
 theorem wirePerm_mul {d : ℕ} (σ τ : Equiv.Perm (Fin d)) :
     wirePerm (σ * τ) = wirePerm σ * wirePerm τ := by
   ext x z; simp only [Matrix.mul_apply, wirePerm_apply, ite_mul, one_mul, zero_mul,
@@ -119,7 +66,6 @@ theorem wirePerm_mul {d : ℕ} (σ τ : Equiv.Perm (Fin d)) :
     · simpa only [Function.comp_apply, Equiv.symm_apply_apply] using (congr_fun h (σ i)).symm
   simp only [Matrix.conjTranspose_apply, wirePerm_apply, apply_ite star, star_one, star_zero, heq]
 
-/-- Every wire permutation commutes with uniform tensor-power matrices `M^{⊗ d}`. -/
 theorem wirePerm_commute_piKronecker {d : ℕ} (σ : Equiv.Perm (Fin d))
     (M : Matrix (Fin 2) (Fin 2) ℂ) :
     Commute (wirePerm σ) (Matrix.piKronecker fun _ : Fin d ↦ M) := by
@@ -133,11 +79,9 @@ theorem wirePerm_commute_piKronecker {d : ℕ} (σ : Equiv.Perm (Fin d))
   simp only [heq, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Function.comp_apply]
   symm; rw [← Equiv.prod_comp σ (fun i ↦ M (x i) (z (σ.symm i)))]; simp
 
-/-- Normalized symmetrizer projecting `(ℂ²)^{⊗ d}` onto its symmetric subspace of spin `d / 2`. -/
 def symProj (d : ℕ) : Matrix (Fin d → Fin 2) (Fin d → Fin 2) ℂ :=
   ((Nat.factorial d : ℂ)⁻¹) • ∑ σ : Equiv.Perm (Fin d), wirePerm σ
 
-/-- Definitional expansion of `symProj`. -/
 theorem symProj_def (d : ℕ) :
     symProj d = ((Nat.factorial d : ℂ)⁻¹) • ∑ σ : Equiv.Perm (Fin d), wirePerm σ := by rfl
 
@@ -153,7 +97,6 @@ theorem symProj_def (d : ℕ) :
   rw [symProj_def, Nat.factorial_one, Nat.cast_one, inv_one, one_smul,
     Fintype.sum_subsingleton _ (1 : Equiv.Perm (Fin 1)), wirePerm_one]
 
-/-- Explicit matrix entries of the two-qubit symmetrizer `symProj 2`. -/
 theorem symProj_two_apply (x y : Fin 2 → Fin 2) :
     symProj 2 x y =
       (2 : ℂ)⁻¹ * ((if x = y then 1 else 0) + (if (x ∘ Equiv.swap 0 1) = y then 1 else 0)) := by
@@ -188,18 +131,14 @@ theorem symProj_two_apply (x y : Fin 2 → Fin 2) :
     Fintype.card_fin, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
   rw [inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero d)), one_smul]
 
-/-- `symProj d` is an idempotent matrix. -/
 theorem isIdempotentElem_symProj (d : ℕ) : IsIdempotentElem (symProj d) := symProj_mul_self d
 
-/-- `symProj d` commutes with uniform tensor powers `M^{⊗ d}` of any `2 × 2` matrix `M`. -/
 theorem symProj_commute_piKronecker (d : ℕ) (M : Matrix (Fin 2) (Fin 2) ℂ) :
     Commute (symProj d) (Matrix.piKronecker fun _ : Fin d ↦ M) := by
   rw [symProj_def]
   exact (Commute.sum_left _ _ _ fun σ _ ↦ wirePerm_commute_piKronecker σ M).smul_left _
 
 end Symmetrizer
-
-/-! ### 2. Right partial trace, Levi-Civita contraction, and Clebsch–Gordan projectors -/
 
 section BinorContraction
 
@@ -246,13 +185,11 @@ private lemma decomposeLastSymm_bijective (d : ℕ) :
       congrArg (fun σ : Equiv.Perm (Fin (d + 1)) ↦ σ (Fin.castSucc i)) hext)
   subst hτ; rfl
 
-/-- Tensor product `M ⊗ 1` appending an identity operator on an extra final spin-`1/2` wire. -/
 def appendId {d₁ d₂ : ℕ} (M : Matrix (Fin d₁ → Fin 2) (Fin d₂ → Fin 2) ℂ) :
     Matrix (Fin (d₁ + 1) → Fin 2) (Fin (d₂ + 1) → Fin 2) ℂ :=
   Matrix.of fun x y ↦
     M (Fin.init x) (Fin.init y) * (if x (Fin.last d₁) = y (Fin.last d₂) then 1 else 0)
 
-/-- Definitional expansion of `appendId`. -/
 theorem appendId_def {d₁ d₂ : ℕ} (M : Matrix (Fin d₁ → Fin 2) (Fin d₂ → Fin 2) ℂ) :
     appendId M = Matrix.of fun x y ↦
       M (Fin.init x) (Fin.init y) * (if x (Fin.last d₁) = y (Fin.last d₂) then 1 else 0) := by rfl
@@ -292,7 +229,6 @@ theorem appendId_sum {d₁ d₂ : ℕ} {ι : Type*} (s : Finset ι)
     appendId (∑ i ∈ s, f i) = ∑ i ∈ s, appendId (f i) := by
   ext x y; simp only [appendId_apply, Matrix.sum_apply]; split_ifs <;> simp
 
-/-- Multiplicativity of `appendId` under matrix multiplication. -/
 theorem appendId_mul {d₁ d₂ d₃ : ℕ} (M : Matrix (Fin d₁ → Fin 2) (Fin d₂ → Fin 2) ℂ)
     (N : Matrix (Fin d₂ → Fin 2) (Fin d₃ → Fin 2) ℂ) :
     appendId (M * N) = appendId M * appendId N := by
@@ -374,7 +310,6 @@ private lemma appendId_wirePerm {d : ℕ} (τ : Equiv.Perm (Fin d)) :
   by_cases h1 : Fin.init x ∘ ⇑τ = Fin.init y <;> by_cases h2 : x (Fin.last d) = y (Fin.last d) <;>
     simp [h1, h2]
 
-/-- Absorbing `appendId (symProj d)` on the right of `symProj (d + 1)`. -/
 @[simp] theorem symProj_succ_mul_appendId_symProj (d : ℕ) :
     symProj (d + 1) * appendId (symProj d) = symProj (d + 1) := by
   rw [symProj_def d, appendId_smul, appendId_sum, Matrix.mul_smul, Matrix.mul_sum]
@@ -383,7 +318,6 @@ private lemma appendId_wirePerm {d : ℕ} (τ : Equiv.Perm (Fin d)) :
     ← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
   rw [inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero d)), one_smul]
 
-/-- Absorbing `appendId (symProj d)` on the left of `symProj (d + 1)`. -/
 @[simp] theorem appendId_symProj_mul_symProj_succ (d : ℕ) :
     appendId (symProj d) * symProj (d + 1) = symProj (d + 1) := by
   rw [symProj_def d, appendId_smul, appendId_sum, Matrix.smul_mul, Matrix.sum_mul]
@@ -392,8 +326,6 @@ private lemma appendId_wirePerm {d : ℕ} (τ : Equiv.Perm (Fin d)) :
     ← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
   rw [inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero d)), one_smul]
 
-/-- Right partial trace of `symProj (d + 1)` over its final spin-`1/2` wire evaluates to
-`((d + 2) / (d + 1)) • symProj d`. -/
 theorem rightPartialTrace_symProj (d : ℕ) :
     Matrix.of (fun x y : Fin d → Fin 2 ↦
       ∑ u : Fin 2, symProj (d + 1) (Fin.snoc x u) (Fin.snoc y u)) =
@@ -460,7 +392,6 @@ theorem rightPartialTrace_symProj (d : ℕ) :
   have hfac : (Nat.factorial d : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero d)
   field_simp [hd1, hfac]
 
-/-- The trace of `symProj d` equals the dimension `d + 1` of the spin-`(d / 2)` representation. -/
 @[simp] theorem trace_symProj (d : ℕ) : (symProj d).trace = (d : ℂ) + 1 := by
   induction d with
   | zero => rw [symProj_zero, Matrix.trace_one, Fintype.card_pi]; simp
@@ -474,12 +405,10 @@ theorem rightPartialTrace_symProj (d : ℕ) :
     have hd1 : (d : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero d
     push_cast; field_simp [hd1]; ring
 
-/-- Levi-Civita binor contraction coupling spin `(d + 1) / 2` and spin `1 / 2` down to `d / 2`. -/
 def contractStep (d : ℕ) : Matrix (Fin d → Fin 2) (Fin (d + 2) → Fin 2) ℂ :=
   Matrix.of fun y z ↦
     ∑ u : Fin 2, symProj (d + 1) (Fin.snoc y u) (Fin.init z) * leviCivita u (z (Fin.last (d + 1)))
 
-/-- Definitional expansion of `contractStep`. -/
 theorem contractStep_def (d : ℕ) :
     contractStep d = Matrix.of fun y z ↦
       ∑ u : Fin 2,
@@ -514,7 +443,6 @@ private lemma rawContract_mul_appendId_symProj (d : ℕ) :
     by_cases hy : y = y' <;> by_cases hv : v = z (Fin.last (d + 1)) <;> simp [hy, hv, mul_comm]
   simp_rw [hterm]; simp [contractStep_apply]
 
-/-- Left-invariance of `contractStep d` under the output symmetrizer `symProj d`. -/
 @[simp] theorem symProj_mul_contractStep (d : ℕ) : symProj d * contractStep d = contractStep d := by
   ext y z; simp only [Matrix.mul_apply, contractStep_apply, Finset.mul_sum]; rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun u _ ↦ ?_
@@ -524,12 +452,10 @@ private lemma rawContract_mul_appendId_symProj (d : ℕ) :
     rw [Matrix.mul_apply, sum_fin_succ_pi] at hmat; simpa [appendId_snoc, ite_mul] using hmat
   simp_rw [← mul_assoc]; rw [← Finset.sum_mul, habs]
 
-/-- Right-invariance of `contractStep d` under `appendId (symProj (d + 1))`. -/
 @[simp] theorem contractStep_mul_appendId_symProj (d : ℕ) :
     contractStep d * appendId (symProj (d + 1)) = contractStep d := by
   rw [← rawContract_mul_appendId_symProj, Matrix.mul_assoc, ← appendId_mul, symProj_mul_self]
 
-/-- `SU(2)`-equivariance of `contractStep d`. -/
 theorem contractStep_su2_equivariant (d : ℕ) (g : SU2) :
     (Matrix.piKronecker fun _ : Fin d ↦ (g : Matrix (Fin 2) (Fin 2) ℂ)) * contractStep d =
       contractStep d *
@@ -583,7 +509,6 @@ theorem contractStep_su2_equivariant (d : ℕ) (g : SU2) :
         rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
     _ = _ := by rw [hlevi]; ring
 
-/-- Loop contraction identity for `contractStep d * (contractStep d)ᴴ`. -/
 theorem contractStep_mul_conjTranspose (d : ℕ) :
     contractStep d * (contractStep d)ᴴ = ((d + 2 : ℂ) / (d + 1)) • symProj d := by
   ext x y; rw [Matrix.mul_apply, sum_fin_succ_pi]
@@ -609,11 +534,9 @@ theorem contractStep_mul_conjTranspose (d : ℕ) :
       congr_fun₂ (symProj_mul_self (d + 1)) (Fin.snoc x u) (Fin.snoc y u)
   simp_rw [hproj]; exact congr_fun₂ (rightPartialTrace_symProj d) x y
 
-/-- Normalized downward coupling operator with `stepDownNorm d * (stepDownNorm d)ᴴ = symProj d`. -/
 def stepDownNorm (d : ℕ) : Matrix (Fin d → Fin 2) (Fin (d + 2) → Fin 2) ℂ :=
   ((Real.sqrt (((d : ℝ) + 1) / ((d : ℝ) + 2)) : ℝ) : ℂ) • contractStep d
 
-/-- Definitional expansion of `stepDownNorm`. -/
 theorem stepDownNorm_def (d : ℕ) : stepDownNorm d =
     ((Real.sqrt (((d : ℝ) + 1) / ((d : ℝ) + 2)) : ℝ) : ℂ) • contractStep d := by rfl
 
@@ -621,7 +544,6 @@ theorem stepDownNorm_def (d : ℕ) : stepDownNorm d =
     stepDownNorm d y z =
       ((Real.sqrt (((d : ℝ) + 1) / ((d : ℝ) + 2)) : ℝ) : ℂ) * contractStep d y z := by rfl
 
-/-- Normalized downward loop identity `stepDownNorm d * (stepDownNorm d)ᴴ = symProj d`. -/
 @[simp] theorem stepDownNorm_mul_conjTranspose (d : ℕ) :
     stepDownNorm d * (stepDownNorm d)ᴴ = symProj d := by
   rw [stepDownNorm_def, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
@@ -639,7 +561,6 @@ theorem stepDownNorm_def (d : ℕ) : stepDownNorm d =
       congrArg Complex.ofReal hreal
   rw [hc, one_smul]
 
-/-- Orthogonality between `contractStep d` and the symmetric spin-`(d + 2) / 2` projector. -/
 @[simp] theorem contractStep_mul_symProj_succ_succ (d : ℕ) :
     contractStep d * symProj (d + 2) = 0 := by
   rw [← rawContract_mul_appendId_symProj, Matrix.mul_assoc, appendId_symProj_mul_symProj_succ]
@@ -672,14 +593,11 @@ theorem stepDownNorm_def (d : ℕ) : stepDownNorm d =
   simp only [Matrix.neg_apply, Matrix.zero_apply] at hyz ⊢
   linear_combination (1 / 2 : ℂ) * hyz
 
-/-- Orthogonality `symProj (d + 2) * (contractStep d)ᴴ = 0`. -/
 @[simp] theorem symProj_succ_succ_mul_contractStep_conjTranspose (d : ℕ) :
     symProj (d + 2) * (contractStep d)ᴴ = 0 := by
   have h := congrArg Matrix.conjTranspose (contractStep_mul_symProj_succ_succ d)
   rwa [Matrix.conjTranspose_mul, symProj_conjTranspose, Matrix.conjTranspose_zero] at h
 
-/-- Clebsch–Gordan projector resolution decomposing `(symProj (d + 1)) ⊗ 1` into its spin
-`(d + 2) / 2` and spin `d / 2` orthogonal summands. -/
 theorem appendId_symProj_eq_add (d : ℕ) :
     appendId (symProj (d + 1)) =
       symProj (d + 2) + ((d + 1 : ℂ) / (d + 2)) • ((contractStep d)ᴴ * contractStep d) := by
@@ -736,11 +654,8 @@ theorem appendId_symProj_eq_add (d : ℕ) :
 
 end BinorContraction
 
-/-! ### 3. Irreducibility of the symmetrized representation and matrix Schur lemma -/
-
 section IrreducibilityAndSchur
 
-/-- The trace of `symProj d * g^{⊗ d}` equals the `SU(2)` character `(symPower d).character g`. -/
 theorem trace_symProj_mul_piKronecker (d : ℕ) (g : SU2) :
     (symProj d * Matrix.piKronecker (fun _ : Fin d ↦ (g : Matrix (Fin 2) (Fin 2) ℂ))).trace =
       (symPower d).character g := by
@@ -772,8 +687,6 @@ theorem trace_symProj_mul_piKronecker (d : ℕ) (g : SU2) :
       (symPower d).character g by field_simp [hd1, hd2]] at hres
     linear_combination -hres + trace_mul_character_symPower d g
 
-/-- `SU(2)`-invariant symmetric subrepresentation `range (symProj d).toEuclideanLin` inside the
-`d`-qubit tensor-product representation. -/
 def symSubrep (d : ℕ) :
     Subrepresentation (tensorAction (fun _ : Fin d ↦ stdSpinHalf)).toRepresentation where
   toSubmodule := LinearMap.range (symProj d).toEuclideanLin
@@ -789,25 +702,21 @@ def symSubrep (d : ℕ) :
       Matrix.toLpLin_mul_same, LinearMap.comp_apply]
     exact ⟨_, rfl⟩
 
-/-- Definitional expansion of `(symSubrep d).toSubmodule`. -/
 theorem symSubrep_toSubmodule (d : ℕ) :
     (symSubrep d).toSubmodule = LinearMap.range (symProj d).toEuclideanLin := by rfl
 
 @[simp] theorem mem_symSubrep_iff {d : ℕ} (v : EuclideanSpace ℂ (Fin d → Fin 2)) :
     v ∈ symSubrep d ↔ v ∈ LinearMap.range (symProj d).toEuclideanLin := Iff.rfl
 
-/-- Invariance of `(symSubrep d).toSubmodule` under `tensorAction`. -/
 theorem symSubrep_mem_apply (d : ℕ) (g : SU2)
     (v : EuclideanSpace ℂ (Fin d → Fin 2)) (hv : v ∈ (symSubrep d).toSubmodule) :
     tensorAction (fun _ : Fin d ↦ stdSpinHalf) g v ∈ (symSubrep d).toSubmodule :=
   (symSubrep d).apply_mem_toSubmodule g hv
 
-/-- Restricted continuous `SU(2)` representation on `(symSubrep d).toSubmodule`. -/
 def symContRep (d : ℕ) : ContRepresentation ℂ SU2 (symSubrep d).toSubmodule :=
   ContRepresentation.subrepresentation (tensorAction (fun _ : Fin d ↦ stdSpinHalf))
     (symSubrep d).toSubmodule (symSubrep_mem_apply d)
 
-/-- Definitional expansion of `symContRep`. -/
 theorem symContRep_def (d : ℕ) :
     symContRep d = ContRepresentation.subrepresentation
       (tensorAction (fun _ : Fin d ↦ stdSpinHalf))
@@ -818,12 +727,10 @@ theorem symContRep_def (d : ℕ) :
       tensorAction (fun _ : Fin d ↦ stdSpinHalf) g v.1 := by
   rw [symContRep_def, ContRepresentation.coe_subrepresentation_apply]
 
-/-- Continuity of `symContRep d`. -/
 theorem continuous_symContRep (d : ℕ) : Continuous (symContRep d) :=
   ContRepresentation.continuous_subrepresentation
     (continuous_tensorAction fun _ ↦ continuous_stdSpinHalf)
 
-/-- The character of `symContRep d` coincides with `symPowerCharacter d`. -/
 theorem character_symContRep (d : ℕ) :
     ContRepresentation.character (symContRep d) (continuous_symContRep d) =
       symPowerCharacter d := by
@@ -861,7 +768,6 @@ theorem character_symContRep (d : ℕ) :
     LinearMap.toMatrix_toLin]
   exact trace_symProj_mul_piKronecker d g
 
-/-- `symSubrep d` is isomorphic as an `SU(2)` representation to `TauCeti.SU2.symPower d`. -/
 theorem nonempty_equiv_symSubrep_symPower (d : ℕ) :
     Nonempty ((symSubrep d).toRepresentation.Equiv (symPower d)) := by
   obtain ⟨φ⟩ := nonempty_equiv_su2IrrepModel d
@@ -871,7 +777,6 @@ theorem nonempty_equiv_symSubrep_symPower (d : ℕ) :
   rw [symContRep_def, (symSubrep d).toRepresentation_subrepresentation_toSubmodule] at ψ
   exact ⟨ψ.trans φ.symm⟩
 
-/-- `symSubrep d` is an irreducible representation of `SU(2)`. -/
 theorem isIrreducible_symSubrep (d : ℕ) :
     Representation.IsIrreducible (symSubrep d).toRepresentation := by
   obtain ⟨e⟩ := nonempty_equiv_symSubrep_symPower d
@@ -914,8 +819,6 @@ private def symIntertwinerOfMatrix {d₁ d₂ : ℕ}
     rw [← LinearMap.comp_apply, ← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same,
       ← Matrix.toLpLin_mul_same, (heq g).symm]
 
-/-- Matrix Schur vanishing: any `SU(2)`-equivariant matrix between distinct symmetrized spaces
-(`d₁ ≠ d₂`) vanishes. -/
 theorem eq_zero_of_equivariant_symProj_ne {d₁ d₂ : ℕ} (hne : d₁ ≠ d₂)
     (M : Matrix (Fin d₁ → Fin 2) (Fin d₂ → Fin 2) ℂ)
     (hL : symProj d₁ * M = M) (hR : M * symProj d₂ = M)
@@ -941,8 +844,6 @@ theorem eq_zero_of_equivariant_symProj_ne {d₁ d₂ : ℕ} (hne : d₁ ≠ d₂
     rw [← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same, hR]
   exact hval.symm.trans (by rw [hf0]; rfl)
 
-/-- Matrix Schur scalar lemma: any `SU(2)`-equivariant endomorphism supported on `symProj d` is a
-scalar multiple of `symProj d`. -/
 theorem exists_eq_smul_symProj_of_equivariant {d : ℕ}
     (M : Matrix (Fin d → Fin 2) (Fin d → Fin 2) ℂ)
     (hL : symProj d * M = M) (hR : M * symProj d = M)
@@ -963,24 +864,15 @@ theorem exists_eq_smul_symProj_of_equivariant {d : ℕ}
 
 end IrreducibilityAndSchur
 
-/-! ### 4. Spin coupling paths, step maps, theta networks, and resolution of the identity -/
-
 section SpinPathsAndTheta
 
-/-- Inductive spin-coupling paths on `m + 1` spin-`1/2` wires starting at `2 j_1 = 1` and ending
-at `2 j_{m + 1} = d`. -/
 inductive SpinPath : ℕ → ℕ → Type
-  /-- Base path on a single spin-`1/2` wire (`2 j_1 = 1`). -/
   | base : SpinPath 0 1
-  /-- Upward Clebsch–Gordan step incrementing `2 j` from `d` to `d + 1`. -/
   | up {m d : ℕ} (p : SpinPath m d) : SpinPath (m + 1) (d + 1)
-  /-- Downward Clebsch–Gordan step decrementing `2 j` from `d + 1` to `d`. -/
   | down {m d : ℕ} (p : SpinPath m (d + 1)) : SpinPath (m + 1) d
 
-/-- Sigma bundle of all spin-coupling paths on `m + 1` qubits paired with their final spin `d`. -/
 abbrev PackedSpinPath (m : ℕ) : Type := Σ d : ℕ, SpinPath m d
 
-/-- Sequence of intermediate doubled spins `2 j_1, …, 2 j_{m + 1}` along a `SpinPath m d`. -/
 def spinSeq {m d : ℕ} : SpinPath m d → Fin (m + 1) → ℕ
   | .base => fun _ ↦ 1
   | .up (d := d') p => Fin.snoc (spinSeq p) (d' + 1)
@@ -1005,7 +897,6 @@ theorem spinSeq_base : spinSeq SpinPath.base = fun _ ↦ 1 := by rfl
 @[simp] theorem spinSeq_last {m d : ℕ} (p : SpinPath m d) : spinSeq p (Fin.last m) = d := by
   cases p <;> simp
 
-/-- Consecutive doubled spins along `spinSeq p` differ by `1`. -/
 theorem spinSeq_step {m d : ℕ} (p : SpinPath m d) :
     ∀ a : Fin m, spinSeq p a.succ = spinSeq p a.castSucc + 1 ∨
       spinSeq p a.castSucc = spinSeq p a.succ + 1 := by
@@ -1022,7 +913,6 @@ theorem spinSeq_step {m d : ℕ} (p : SpinPath m d) :
     | cast i =>
       rw [spinSeq_down, Fin.succ_castSucc, Fin.snoc_castSucc, Fin.snoc_castSucc]; exact ih i
 
-/-- Injectivity of `spinSeq` on `PackedSpinPath m`. -/
 theorem packed_spinSeq_injective (m : ℕ) :
     Function.Injective (fun s : PackedSpinPath m ↦ spinSeq s.2) := by
   induction m with
@@ -1053,16 +943,13 @@ theorem packed_spinSeq_injective (m : ℕ) :
           (by simpa only [spinSeq_down, Fin.init_snoc] using congrArg Fin.init h)
         cases hq; rfl
 
-/-- Injectivity of `spinSeq` on `SpinPath m d`. -/
 theorem spinSeq_injective (m d : ℕ) : Function.Injective (spinSeq (m := m) (d := d)) :=
   fun p q h ↦ eq_of_heq (Sigma.mk.inj_iff.mp
     (packed_spinSeq_injective m (a₁ := ⟨d, p⟩) (a₂ := ⟨d, q⟩) h)).2
 
-/-- Decidable equality instance for `PackedSpinPath m`. -/
 instance instDecidableEqPackedSpinPath (m : ℕ) : DecidableEq (PackedSpinPath m) :=
   (packed_spinSeq_injective m).decidableEq
 
-/-- Decidable equality instance for `SpinPath m d`. -/
 instance instDecidableEqSpinPath (m d : ℕ) : DecidableEq (SpinPath m d) :=
   (spinSeq_injective m d).decidableEq
 
@@ -1095,29 +982,23 @@ private def packedSuccEquiv (m : ℕ) :
 @[simp] private lemma packedSuccEquiv_inr {m d : ℕ} (p : SpinPath m (d + 1)) (h : d + 1 ≠ 0) :
     packedSuccEquiv m (Sum.inr ⟨⟨d + 1, p⟩, h⟩) = ⟨d, .down p⟩ := rfl
 
-/-- Finite type instance for `PackedSpinPath m`. -/
 instance instFinitePackedSpinPath : ∀ m : ℕ, Finite (PackedSpinPath m)
   | 0 => Finite.of_equiv Unit packedZeroEquiv
   | m + 1 => let _ := instFinitePackedSpinPath m; Finite.of_equiv _ (packedSuccEquiv m)
 
-/-- Finite enumeration instance for `PackedSpinPath m`. -/
 instance instFintypePackedSpinPath (m : ℕ) : Fintype (PackedSpinPath m) :=
   Fintype.ofFinite (PackedSpinPath m)
 
-/-- Finite enumeration instance for `SpinPath m d`. -/
 instance instFintypeSpinPath (m d : ℕ) : Fintype (SpinPath m d) :=
   have : Finite (SpinPath m d) :=
     Finite.of_injective (fun p : SpinPath m d ↦ (⟨d, p⟩ : PackedSpinPath m))
       fun _ _ h ↦ eq_of_heq (Sigma.mk.inj_iff.mp h).2
   Fintype.ofFinite (SpinPath m d)
 
-/-- Admissibility condition characterizing valid doubled-spin coupling sequences on `m + 1` qubits
-ending at `d`. -/
 def IsValidSpinSeq (m d : ℕ) (j : Fin (m + 1) → ℕ) : Prop :=
   j 0 = 1 ∧ j (Fin.last m) = d ∧
     ∀ a : Fin m, j a.succ = j a.castSucc + 1 ∨ j a.castSucc = j a.succ + 1
 
-/-- Definitional expansion of `IsValidSpinSeq`. -/
 theorem isValidSpinSeq_def (m d : ℕ) (j : Fin (m + 1) → ℕ) :
     IsValidSpinSeq m d j = (j 0 = 1 ∧ j (Fin.last m) = d ∧
       ∀ a : Fin m, j a.succ = j a.castSucc + 1 ∨ j a.castSucc = j a.succ + 1) := by rfl
@@ -1169,7 +1050,6 @@ private lemma spinSeq_spinPathOfValidSeq (m : ℕ) :
           spinSeq (SpinPath.down (heq ▸ q)) = Fin.snoc (spinSeq q) d := by rintro _ _ rfl; rfl
       rw [hcast _ hdown, ih _ (Fin.init j) hj', ← hj.2.1]; exact Fin.snoc_init_self j
 
-/-- Bijection between `SpinPath m d` and valid doubled-spin sequences on `Fin (m + 1)`. -/
 def spinSeqEquiv (m d : ℕ) : SpinPath m d ≃ {j : Fin (m + 1) → ℕ // IsValidSpinSeq m d j} where
   toFun p := ⟨spinSeq p, isValidSpinSeq_spinSeq p⟩
   invFun j := spinPathOfValidSeq m d j.1 j.2
@@ -1179,7 +1059,6 @@ def spinSeqEquiv (m d : ℕ) : SpinPath m d ≃ {j : Fin (m + 1) → ℕ // IsVa
 @[simp] theorem coe_spinSeqEquiv_apply {m d : ℕ} (p : SpinPath m d) :
     (spinSeqEquiv m d p : Fin (m + 1) → ℕ) = spinSeq p := by rfl
 
-/-- Maximal spin-coupling path incrementing spin at every step (`1, 2, …, m + 1`). -/
 def maxSpinPath : ∀ m : ℕ, SpinPath m (m + 1)
   | 0 => .base
   | m + 1 => .up (maxSpinPath m)
@@ -1194,7 +1073,6 @@ def maxSpinPath : ∀ m : ℕ, SpinPath m (m + 1)
   | zero => rw [Fin.eq_zero i]; rfl
   | succ m ih => induction i using Fin.lastCases with | last => simp | cast j => simp [ih j]
 
-/-- Stepwise Clebsch–Gordan binor coupling matrix associated with a `SpinPath m d`. -/
 def stepMap {m d : ℕ} : SpinPath m d → Matrix (Fin d → Fin 2) (Fin (m + 1) → Fin 2) ℂ
   | .base => 1
   | .up (d := d') p => symProj (d' + 1) * appendId (stepMap p)
@@ -1206,7 +1084,6 @@ def stepMap {m d : ℕ} : SpinPath m d → Matrix (Fin d → Fin 2) (Fin (m + 1)
 @[simp] theorem stepMap_down {m d : ℕ} (p : SpinPath m (d + 1)) :
     stepMap (SpinPath.down p) = contractStep d * appendId (stepMap p) := by rfl
 
-/-- Positive real evaluation of the diagonal theta network associated with a `SpinPath m d`. -/
 def thetaVal {m d : ℕ} : SpinPath m d → ℝ
   | .base => 2
   | .up (d := d') p => thetaVal p * (((d' : ℝ) + 2) / ((d' : ℝ) + 1))
@@ -1218,7 +1095,6 @@ def thetaVal {m d : ℕ} : SpinPath m d → ℝ
 @[simp] theorem thetaVal_down {m d : ℕ} (p : SpinPath m (d + 1)) :
     thetaVal (SpinPath.down p) = thetaVal p := by rfl
 
-/-- Diagonal theta-network values are strictly positive. -/
 theorem thetaVal_pos {m d : ℕ} (p : SpinPath m d) : 0 < thetaVal p := by
   induction p with
   | base => norm_num
@@ -1228,7 +1104,6 @@ theorem thetaVal_pos {m d : ℕ} (p : SpinPath m d) : 0 < thetaVal p := by
 theorem thetaVal_ne_zero {m d : ℕ} (p : SpinPath m d) : (thetaVal p : ℂ) ≠ 0 :=
   Complex.ofReal_ne_zero.mpr (thetaVal_pos p).ne'
 
-/-- Explicit evaluation `thetaVal (maxSpinPath m) = m + 2` for the maximal spin path. -/
 @[simp] theorem thetaVal_maxSpinPath (m : ℕ) : thetaVal (maxSpinPath m) = (m : ℝ) + 2 := by
   induction m with
   | zero => simp
@@ -1237,7 +1112,6 @@ theorem thetaVal_ne_zero {m d : ℕ} (p : SpinPath m d) : (thetaVal p : ℂ) ≠
     have hm : (m : ℝ) + 1 + 1 ≠ 0 := by positivity
     push_cast; field_simp [hm]; ring
 
-/-- Explicit product formula for `thetaVal p` in terms of consecutive doubled spins `spinSeq p`. -/
 theorem thetaVal_eq_two_mul_prod {m d : ℕ} (p : SpinPath m d) :
     thetaVal p = 2 * ∏ a : Fin m,
       ((if spinSeq p a.succ = spinSeq p a.castSucc + 1 then
@@ -1262,7 +1136,6 @@ theorem thetaVal_eq_two_mul_prod {m d : ℕ} (p : SpinPath m d) :
     rw [← ih]; have hno : ¬ d' = d' + 1 + 1 := by omega
     simp [stepF, Fin.succ_last, spinSeq_last, hno]
 
-/-- Output-side projection invariance `symProj d * stepMap p = stepMap p`. -/
 @[simp] theorem symProj_mul_stepMap {m d : ℕ} (p : SpinPath m d) :
     symProj d * stepMap p = stepMap p := by
   cases p with
@@ -1270,7 +1143,6 @@ theorem thetaVal_eq_two_mul_prod {m d : ℕ} (p : SpinPath m d) :
   | up _ => rw [stepMap_up, ← Matrix.mul_assoc, symProj_mul_self]
   | down _ => rw [stepMap_down, ← Matrix.mul_assoc, symProj_mul_contractStep]
 
-/-- `SU(2)`-equivariance of the step coupling matrix `stepMap p`. -/
 theorem stepMap_su2_equivariant {m d : ℕ} (p : SpinPath m d) (g : SU2) :
     (Matrix.piKronecker fun _ : Fin d ↦ (g : Matrix (Fin 2) (Fin 2) ℂ)) * stepMap p =
       stepMap p * (Matrix.piKronecker fun _ : Fin (m + 1) ↦ (g : Matrix (Fin 2) (Fin 2) ℂ)) := by
@@ -1293,8 +1165,6 @@ private lemma mul_appendId_mul_conjTranspose_mul {d₁ d₂ m a b : ℕ}
   rw [Matrix.conjTranspose_mul, appendId_conjTranspose, Matrix.mul_assoc L,
     ← Matrix.mul_assoc (appendId M), ← appendId_mul, ← Matrix.mul_assoc]
 
-/-- Diagonal loop-state evaluation `stepMap p * (stepMap p)ᴴ = (thetaVal p / (d + 1)) • symProj d`.
--/
 theorem stepMap_mul_conjTranspose_self {m d : ℕ} (p : SpinPath m d) :
     stepMap p * (stepMap p)ᴴ = ((thetaVal p : ℂ) / ((d : ℂ) + 1)) • symProj d := by
   induction p with
@@ -1324,7 +1194,6 @@ theorem stepMap_mul_conjTranspose_self {m d : ℕ} (p : SpinPath m d) :
       simpa [Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_add] using
         congrArg Complex.ofReal hsc]
 
-/-- Off-diagonal loop-state orthogonality: distinct spin paths contract to zero. -/
 theorem stepMap_mul_conjTranspose_eq_zero {m d₁ d₂ : ℕ} (p : SpinPath m d₁) (q : SpinPath m d₂)
     (hne : (⟨d₁, p⟩ : PackedSpinPath m) ≠ ⟨d₂, q⟩) :
     stepMap p * (stepMap q)ᴴ = 0 := by
@@ -1360,20 +1229,15 @@ theorem stepMap_mul_conjTranspose_eq_zero {m d₁ d₂ : ℕ} (p : SpinPath m d�
         rw [stepMap_down, stepMap_down, mul_appendId_mul_conjTranspose_mul, ih p' q' hpq,
           appendId_zero, Matrix.mul_zero, Matrix.zero_mul]
 
-/-- Two-path theta network evaluating `(stepMap p * (stepMap q)ᴴ).trace` when `d₁ = d₂`, and `0`
-otherwise. -/
 def thetaNetwork {m d₁ d₂ : ℕ} (p : SpinPath m d₁) (q : SpinPath m d₂) : ℂ :=
   if h : d₁ = d₂ then (stepMap p * (stepMap (h ▸ q))ᴴ).trace else 0
 
-/-- Definitional expansion of `thetaNetwork`. -/
 theorem thetaNetwork_def {m d₁ d₂ : ℕ} (p : SpinPath m d₁) (q : SpinPath m d₂) :
     thetaNetwork p q = if h : d₁ = d₂ then (stepMap p * (stepMap (h ▸ q))ᴴ).trace else 0 := by rfl
 
 @[simp] theorem thetaNetwork_same {m d : ℕ} (p q : SpinPath m d) :
     thetaNetwork p q = (stepMap p * (stepMap q)ᴴ).trace := by simp [thetaNetwork_def]
 
-/-- Trace orthogonality and evaluation of `stepMap p * (stepMap q)ᴴ` for two spin paths sharing the
-same final spin `d`. -/
 theorem trace_stepMap_mul_conjTranspose {m d : ℕ} (p q : SpinPath m d) :
     (stepMap p * (stepMap q)ᴴ).trace = if p = q then (thetaVal p : ℂ) else 0 := by
   by_cases hpq : p = q
@@ -1390,7 +1254,6 @@ theorem trace_stepMap_mul_conjTranspose {m d : ℕ} (p q : SpinPath m d) :
 theorem thetaNetwork_self {m d : ℕ} (p : SpinPath m d) : thetaNetwork p p = (thetaVal p : ℂ) := by
   simp [thetaNetwork_same, trace_stepMap_mul_conjTranspose]
 
-/-- General orthogonality formula for two-path theta networks. -/
 theorem thetaNetwork_eq_ite {m d₁ d₂ : ℕ} (p : SpinPath m d₁) (q : SpinPath m d₂) :
     thetaNetwork p q =
       if (⟨d₁, p⟩ : PackedSpinPath m) = ⟨d₂, q⟩ then (thetaVal p : ℂ) else 0 := by
@@ -1404,7 +1267,6 @@ theorem thetaNetwork_eq_ite {m d₁ d₂ : ℕ} (p : SpinPath m d₁) (q : SpinP
   · have hpack : (⟨d₁, p⟩ : PackedSpinPath m) ≠ ⟨d₂, q⟩ := fun h ↦ hd (congrArg Sigma.fst h)
     simp [thetaNetwork_def, hd, hpack]
 
-/-- Complete resolution of the identity on `(ℂ²)^{⊗ (m + 1)}` by orthogonal `stepMap` projectors. -/
 theorem sum_stepMap_conjTranspose_mul (m : ℕ) :
     (∑ s : PackedSpinPath m,
       (((s.1 : ℂ) + 1) / (thetaVal s.2 : ℂ)) • ((stepMap s.2)ᴴ * stepMap s.2)) = 1 := by

@@ -21,43 +21,20 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
 
 public import PhysProof.ThirdParty.DeepMind.Chaitin.Deduction
 
-/-!
-# PRA Arithmetic Combinators, Numeral Completeness, Iteration, and List Membership
-
-Builds primitive recursive arithmetic combinators and their provable laws inside Guard's Basic
-Recursive Arithmetic `T` (`arXiv:2606.12462`, Sections 6–7).
-
-## Main definitions
-
-- `predComb`, `addComb`, `subComb`, `ifZeroComb`, `eq0Comb`, `mulComb`, `doubleComb`,
-  `pow3Comb`, `constBinComb`, `div3Comb`, `mod3Comb`, `iterComb`, `headComb`, `tailComb`,
-  `memComb`
-
-## Main results
-
-- `dLeAddSub`, `dLeAntisymm`, `dLeTrans`, `dEq0True`, `dEq0False`, `dAddLePair`
-- `evalFun_numeral`, `dNumeralNe`, `astSize_constBinComb_le`
-- `dIterAdd`, `dIterFixed`, `dMemHead`, `dMemTail`, `evalFun_memComb_eq_zero_iff`
--/
+/-! PRA Arithmetic Combinators, Numeral Completeness, Iteration, and List Membership — Builds primitive recursive arithmetic combinators and their provable laws inside Guard's Basic. -/
 
 public section
 
 namespace PhysProof.ThirdParty.DeepMind.Chaitin
 
-/-! ### Section 3: Core Arithmetic Combinators and `T`-Laws -/
-
-/-- Unary predecessor combinator `pred : Fun` (`0 ↦ 0`, `n + 1 ↦ n`). -/
 public def predComb : Fun := abstract (.app pred2Comb (.pair .zero (.var 0)))
 
-/-- `predComb · O = O` in `T`. -/
 public def dPredZero : Deriv (.eq (.app predComb .zero) .zero) :=
   dEqTrans (dAbstract _ rfl .zero) (dPred2Zero .zero)
 
-/-- `predComb · s(t) = t` in `T`. -/
 public def dPredSucc (t : Term) : Deriv (.eq (.app predComb (.succ t)) t) :=
   dEqTrans (dAbstract _ rfl (.succ t)) (dPred2Succ .zero t)
 
-/-- Evaluation of `predComb` is `Nat.pred`. -/
 @[simp]
 public theorem evalFun_predComb (n : Nat) : evalFun predComb n = n - 1 := by
   cases n with
@@ -66,20 +43,16 @@ public theorem evalFun_predComb (n : Nat) : evalFun predComb n = n - 1 := by
     simpa only [evalForm_eq, evalTerm_app, evalTerm_succ, evalTerm_numeral,
       Nat.add_sub_cancel] using (dPredSucc (numeral k)).sound (fun _ ↦ 0)
 
-/-- Zero-or-successor lemma using `predComb`: `t ≠ O ⊃ t = s(predComb · t)`. -/
 public def dZeroOrSuccPred (t : Term) :
     Deriv (.imp (.neg (.eq t .zero)) (.eq t (.succ (.app predComb t)))) :=
   (DerivCtx.eqTrans (.mp (.ofDeriv (dZeroOrSucc t)) .hyp0)
     (DerivCtx.congSucc (DerivCtx.eqSymm (.ofDeriv (dAbstract _ rfl t))))).deduct.toDeriv
 
-/-- Binary addition combinator `addComb · ⟨x, y⟩ = x + y`. -/
 public def addComb : Fun := .prec idComb (.comp .succ (.comp .right .right))
 
-/-- `addComb ⟨x, O⟩ = x` in `T`. -/
 public def dAddZero (x : Term) : Deriv (.eq (.app addComb (.pair x .zero)) x) :=
   dEqTrans (.axPrecZero idComb _ x) (dIdComb x)
 
-/-- `addComb ⟨x, s(y)⟩ = s(addComb ⟨x, y⟩)` in `T`. -/
 public def dAddSucc (x y : Term) :
     Deriv (.eq (.app addComb (.pair x (.succ y))) (.succ (.app addComb (.pair x y)))) :=
   dEqTrans3 (.axPrecSucc idComb _ x y)
@@ -87,7 +60,6 @@ public def dAddSucc (x y : Term) :
     (dCongSucc (dEqTrans (.axComp .right .right _)
       (dEqTrans (dCongApp .right (.axRightPair x _)) (.axRightPair y _))))
 
-/-- `addComb ⟨O, y⟩ = y` in `T`. -/
 public def dZeroAdd (y : Term) : Deriv (.eq (.app addComb (.pair .zero y)) y) := by
   let A : Formula := .eq (.app addComb (.pair .zero (.var 0))) (.var 0)
   have hInd : Deriv A :=
@@ -95,7 +67,6 @@ public def dZeroAdd (y : Term) : Deriv (.eq (.app addComb (.pair .zero y)) y) :=
       (DerivCtx.eqTrans (.ofDeriv (dAddSucc .zero (.var 0))) (DerivCtx.congSucc .hyp0))
   exact hInd.substEq 0 y (by rfl)
 
-/-- `addComb ⟨s(x), y⟩ = s(addComb ⟨x, y⟩)` in `T`. -/
 public def dSuccAdd (x y : Term) :
     Deriv (.eq (.app addComb (.pair (.succ x) y)) (.succ (.app addComb (.pair x y)))) := by
   let A : Formula :=
@@ -109,7 +80,6 @@ public def dSuccAdd (x y : Term) :
         (DerivCtx.congSucc (DerivCtx.eqSymm (.ofDeriv (dAddSucc (.var 1) (.var 0)))))
   exact hInd.subst2 y x
 
-/-- Addition associativity in `T`. -/
 public def dAddAssoc (x y z : Term) :
     Deriv (.eq (.app addComb (.pair (.app addComb (.pair x y)) z))
       (.app addComb (.pair x (.app addComb (.pair y z))))) := by
@@ -126,7 +96,6 @@ public def dAddAssoc (x y z : Term) :
             (DerivCtx.eqSymm (.ofDeriv (dAddSucc (.var 2) (.var 0)))))))
   exact hInd.subst3 z x y
 
-/-- Addition commutativity in `T`. -/
 public def dAddComm (x y : Term) :
     Deriv (.eq (.app addComb (.pair x y)) (.app addComb (.pair y x))) := by
   let A : Formula :=
@@ -139,7 +108,6 @@ public def dAddComm (x y : Term) :
         (DerivCtx.eqSymm (.ofDeriv (dSuccAdd (.var 0) (.var 1))))
   exact hInd.subst2 y x
 
-/-- If `x + y = O` then `y = O`, proved inside `T`. -/
 public def dAddEqZeroRight (x y : Term) :
     Deriv (.imp (.eq (.app addComb (.pair x y)) .zero) (.eq y .zero)) := by
   refine (DerivCtx.casesZeroSucc y .hyp0 ?_).deduct.toDeriv
@@ -154,13 +122,11 @@ public def dAddEqZeroRight (x y : Term) :
       DerivCtx.eqTrans (DerivCtx.eqSymm (.ofDeriv (dAddSucc x _))) hEq
     exact DerivCtx.exFalso _ (.succNeZero _) hS
 
-/-- If `x + y = O` then `x = O`, proved inside `T`. -/
 public def dAddEqZeroLeft (x y : Term) :
     Deriv (.imp (.eq (.app addComb (.pair x y)) .zero) (.eq x .zero)) :=
   (DerivCtx.mp (.ofDeriv (dAddEqZeroRight y x))
     (DerivCtx.eqTrans (.ofDeriv (dAddComm y x)) .hyp0)).deduct.toDeriv
 
-/-- Evaluation of `addComb` is `Nat.add`. -/
 @[simp]
 public theorem evalFun_addComb (a b : Nat) : evalFun addComb (cantorPair a b) = a + b := by
   induction b with
@@ -172,14 +138,11 @@ public theorem evalFun_addComb (a b : Nat) : evalFun addComb (cantorPair a b) = 
     simp only [evalForm_eq, evalTerm_app, evalTerm_pair, evalTerm_numeral, evalTerm_succ] at h
     omega
 
-/-- Truncated subtraction combinator `subComb · ⟨x, y⟩ = x - y`. -/
 public def subComb : Fun := .prec idComb (.comp predComb (.comp .right .right))
 
-/-- `subComb ⟨x, O⟩ = x` in `T`. -/
 public def dSubZero (x : Term) : Deriv (.eq (.app subComb (.pair x .zero)) x) :=
   dEqTrans (.axPrecZero idComb _ x) (dIdComb x)
 
-/-- `subComb ⟨x, s(y)⟩ = pred(subComb ⟨x, y⟩)` in `T`. -/
 public def dSubSucc (x y : Term) :
     Deriv (.eq (.app subComb (.pair x (.succ y))) (.app predComb (.app subComb (.pair x y)))) :=
   dEqTrans3 (.axPrecSucc idComb _ x y)
@@ -187,7 +150,6 @@ public def dSubSucc (x y : Term) :
     (dCongApp predComb (dEqTrans (.axComp .right .right _)
       (dEqTrans (dCongApp .right (.axRightPair x _)) (.axRightPair y _))))
 
-/-- `subComb ⟨O, y⟩ = O` in `T`. -/
 public def dZeroSub (y : Term) : Deriv (.eq (.app subComb (.pair .zero y)) .zero) := by
   let A : Formula := .eq (.app subComb (.pair .zero (.var 0))) .zero
   have hInd : Deriv A :=
@@ -196,7 +158,6 @@ public def dZeroSub (y : Term) : Deriv (.eq (.app subComb (.pair .zero y)) .zero
         (DerivCtx.congApp predComb .hyp0) (.ofDeriv dPredZero))
   exact hInd.substEq 0 y (by rfl)
 
-/-- `subComb ⟨s(x), s(y)⟩ = subComb ⟨x, y⟩` in `T`. -/
 public def dSuccSubSucc (x y : Term) :
     Deriv (.eq (.app subComb (.pair (.succ x) (.succ y))) (.app subComb (.pair x y))) := by
   let A : Formula :=
@@ -212,7 +173,6 @@ public def dSuccSubSucc (x y : Term) :
         (DerivCtx.eqSymm (.ofDeriv (dSubSucc (.var 1) (.var 0))))
   exact hInd.subst2 y x
 
-/-- `subComb ⟨x, x⟩ = O` in `T`. -/
 public def dSubSelf (x : Term) : Deriv (.eq (.app subComb (.pair x x)) .zero) := by
   let A : Formula := .eq (.app subComb (.pair (.var 0) (.var 0))) .zero
   have hInd : Deriv A :=
@@ -220,7 +180,6 @@ public def dSubSelf (x : Term) : Deriv (.eq (.app subComb (.pair x x)) .zero) :=
       (DerivCtx.eqTrans (.ofDeriv (dSuccSubSucc (.var 0) (.var 0))) .hyp0)
   exact hInd.substEq 0 x (by rfl)
 
-/-- `(x + z) - x = z` inside `T`. -/
 public def dSubAddCancel (x z : Term) :
     Deriv (.eq (.app subComb (.pair (.app addComb (.pair x z)) x)) z) := by
   let A : Formula :=
@@ -235,7 +194,6 @@ public def dSubAddCancel (x z : Term) :
         .hyp0
   exact hInd.subst2 x z
 
-/-- `x - (x + z) = O` inside `T`. -/
 public def dSubLeAdd (x z : Term) :
     Deriv (.eq (.app subComb (.pair x (.app addComb (.pair x z)))) .zero) := by
   let A : Formula :=
@@ -250,8 +208,6 @@ public def dSubLeAdd (x z : Term) :
         .hyp0
   exact hInd.subst2 x z
 
-/-- Symmetric order trichotomy in `T`:
-`(x - y = O ⊃ x + (y - x) = y) ∧ (x - y ≠ O ⊃ y + (x - y) = x)`. -/
 public def dSubTrichotomy (x y : Term) :
     Deriv (Formula.conj
       (.imp (.eq (.app subComb (.pair x y)) .zero)
@@ -337,19 +293,16 @@ public def dSubTrichotomy (x y : Term) :
             (.ofDeriv (dAddZero xV)) (DerivCtx.eqSymm hEqSY)).deduct
   exact hInd.subst2 y x
 
-/-- `x - y = O ⊃ x + (y - x) = y` in `T`. -/
 public def dLeAddSub (x y : Term) :
     Deriv (.imp (.eq (.app subComb (.pair x y)) .zero)
       (.eq (.app addComb (.pair x (.app subComb (.pair y x)))) y)) :=
   (DerivCtx.conjLeft (.ofDeriv (dSubTrichotomy x y))).toDeriv
 
-/-- `x - y ≠ O ⊃ y + (x - y) = x` in `T`. -/
 public def dGtAddSub (x y : Term) :
     Deriv (.imp (.neg (.eq (.app subComb (.pair x y)) .zero))
       (.eq (.app addComb (.pair y (.app subComb (.pair x y)))) x)) :=
   (DerivCtx.conjRight (.ofDeriv (dSubTrichotomy x y))).toDeriv
 
-/-- Strict inequality from negated `≤`: `x - y ≠ O ⊃ s y ≤ x` in `T`. -/
 public def dGtOfNotLe (x y : Term) :
     Deriv (.imp (.neg (.eq (.app subComb (.pair x y)) .zero))
       (.eq (.app subComb (.pair (.succ y) x)) .zero)) := by
@@ -367,7 +320,6 @@ public def dGtOfNotLe (x y : Term) :
     (DerivCtx.congApp subComb (DerivCtx.congPair (.eqRefl (.succ y)) hX))
     (.ofDeriv (dSubLeAdd (.succ y) d))).deduct.toDeriv
 
-/-- Antisymmetry of `≤` (`x - y = O ⊃ y - x = O ⊃ x = y`) in `T`. -/
 public def dLeAntisymm (x y : Term) :
     Deriv (.imp (.eq (.app subComb (.pair x y)) .zero)
       (.imp (.eq (.app subComb (.pair y x)) .zero) (.eq x y))) := by
@@ -376,7 +328,6 @@ public def dLeAntisymm (x y : Term) :
     (DerivCtx.congApp addComb (DerivCtx.congPair (.eqRefl x) (DerivCtx.eqSymm .hyp0)))
     (.mp (.ofDeriv (dLeAddSub x y)) .hyp1)).deduct).deduct.toDeriv
 
-/-- Transitivity of `≤` (`x - y = O ⊃ y - z = O ⊃ x - z = O`) in `T`. -/
 public def dLeTrans (x y z : Term) :
     Deriv (.imp (.eq (.app subComb (.pair x y)) .zero)
       (.imp (.eq (.app subComb (.pair y z)) .zero)
@@ -397,14 +348,12 @@ public def dLeTrans (x y z : Term) :
     (DerivCtx.congApp subComb (DerivCtx.congPair (.eqRefl x) hZ2))
     (.ofDeriv (dSubLeAdd x _))).deduct.deduct.toDeriv
 
-/-- `x ≤ y ⊃ x ≤ s y` inside `T`. -/
 public def dLeSuccRight (x y : Term) :
     Deriv (.imp (.eq (.app subComb (.pair x y)) .zero)
       (.eq (.app subComb (.pair x (.succ y))) .zero)) :=
   (DerivCtx.eqTrans3 (.ofDeriv (dSubSucc x y))
     (DerivCtx.congApp predComb .hyp0) (.ofDeriv dPredZero)).deduct.toDeriv
 
-/-- `s x ≤ y ⊃ x ≤ y` inside `T`. -/
 public def dLeOfLt (x y : Term) :
     Deriv (.imp (.eq (.app subComb (.pair (.succ x) y)) .zero)
       (.eq (.app subComb (.pair x y)) .zero)) := by
@@ -413,7 +362,6 @@ public def dLeOfLt (x y : Term) :
   exact (DerivCtx.mp (DerivCtx.mp (.ofDeriv (dLeTrans x (.succ x) y)) (.ofDeriv h1))
     .hyp0).deduct.toDeriv
 
-/-- `x ≤ y ⊃ (x + z) ≤ (y + z)` in `T`. -/
 public def dLeAddRight (x y z : Term) :
     Deriv (.imp (.eq (.app subComb (.pair x y)) .zero)
       (.eq (.app subComb (.pair (.app addComb (.pair x z)) (.app addComb (.pair y z)))) .zero))
@@ -432,7 +380,6 @@ public def dLeAddRight (x y z : Term) :
     (DerivCtx.congApp subComb (DerivCtx.congPair (.eqRefl _) hYZ))
     (.ofDeriv (dSubLeAdd _ _))).deduct.toDeriv
 
-/-- `y ≤ z ⊃ (x + y) ≤ (x + z)` in `T`. -/
 public def dLeAddLeft (x y z : Term) :
     Deriv (.imp (.eq (.app subComb (.pair y z)) .zero)
       (.eq (.app subComb (.pair (.app addComb (.pair x y)) (.app addComb (.pair x z)))) .zero)) :=
@@ -441,7 +388,6 @@ public def dLeAddLeft (x y z : Term) :
       (DerivCtx.congPair (.ofDeriv (dAddComm x y)) (.ofDeriv (dAddComm x z))))
     (.mp (.ofDeriv (dLeAddRight y z x)) .hyp0)).deduct.toDeriv
 
-/-- Evaluation of `subComb` is `Nat.sub`. -/
 @[simp]
 public theorem evalFun_subComb (a b : Nat) : evalFun subComb (cantorPair a b) = a - b := by
   induction b with
@@ -454,15 +400,12 @@ public theorem evalFun_subComb (a b : Nat) : evalFun subComb (cantorPair a b) = 
       evalFun_predComb] at h
     omega
 
-/-- Conditional combinator `ifZeroComb · ⟨⟨a, b⟩, c⟩ = if c = 0 then a else b`. -/
 public def ifZeroComb : Fun := .prec .left (.comp .right .left)
 
-/-- `ifZeroComb ⟨⟨a, b⟩, O⟩ = a` in `T`. -/
 public def dIfZeroZero (a b : Term) :
     Deriv (.eq (.app ifZeroComb (.pair (.pair a b) .zero)) a) :=
   dEqTrans (.axPrecZero .left (.comp .right .left) (.pair a b)) (.axLeftPair a b)
 
-/-- `ifZeroComb ⟨⟨a, b⟩, s c⟩ = b` in `T`. -/
 public def dIfZeroSucc (a b c : Term) :
     Deriv (.eq (.app ifZeroComb (.pair (.pair a b) (.succ c))) b) :=
   dEqTrans4 (.axPrecSucc .left (.comp .right .left) (.pair a b) c)
@@ -470,7 +413,6 @@ public def dIfZeroSucc (a b c : Term) :
     (dCongApp .right (.axLeftPair (.pair a b) _))
     (.axRightPair a b)
 
-/-- `c ≠ O ⊃ ifZeroComb ⟨⟨a, b⟩, c⟩ = b` in `T`. -/
 public def dIfZeroNeZero (a b c : Term) :
     Deriv (.imp (.neg (.eq c .zero)) (.eq (.app ifZeroComb (.pair (.pair a b) c)) b)) :=
   (DerivCtx.eqTrans
@@ -478,7 +420,6 @@ public def dIfZeroNeZero (a b c : Term) :
       (DerivCtx.congPair (.eqRefl _) (.mp (.ofDeriv (dZeroOrSucc c)) .hyp0)))
     (.ofDeriv (dIfZeroSucc a b _))).deduct.toDeriv
 
-/-- Evaluation of `ifZeroComb`. -/
 @[simp]
 public theorem evalFun_ifZeroComb (a b c : Nat) :
     evalFun ifZeroComb (cantorPair (cantorPair a b) c) = if c = 0 then a else b := by
@@ -491,12 +432,10 @@ public theorem evalFun_ifZeroComb (a b c : Nat) :
       Nat.add_eq_zero_iff, Nat.one_ne_zero, and_false, ↓reduceIte] using
       (dIfZeroSucc (numeral a) (numeral b) (numeral k)).sound (fun _ ↦ 0)
 
-/-- Equality-test combinator `eq0Comb ⟨x, y⟩ = (x - y) + (y - x)` (`O` iff `x = y`). -/
 public def eq0Comb : Fun :=
   abstract2 (.app addComb (.pair (.app subComb (.pair (.var 0) (.var 1)))
     (.app subComb (.pair (.var 1) (.var 0)))))
 
-/-- `x = y ⊃ eq0Comb ⟨x, y⟩ = O` in `T`. -/
 public def dEq0True (x y : Term) :
     Deriv (.imp (.eq x y) (.eq (.app eq0Comb (.pair x y)) .zero)) := by
   refine (DerivCtx.eqTrans4 (.ofDeriv (dAbstract2 _ rfl x y))
@@ -507,7 +446,6 @@ public def dEq0True (x y : Term) :
         (.ofDeriv (dSubSelf y)))))
     (.ofDeriv (dAddZero .zero)) (.eqRefl .zero)).deduct.toDeriv
 
-/-- `eq0Comb ⟨x, y⟩ = O ⊃ x = y` in `T`. -/
 public def dEq0False (x y : Term) :
     Deriv (.imp (.eq (.app eq0Comb (.pair x y)) .zero) (.eq x y)) := by
   have hUnf : DerivCtx [.eq (.app eq0Comb (.pair x y)) .zero]
@@ -517,7 +455,6 @@ public def dEq0False (x y : Term) :
   have h2 := DerivCtx.mp (.ofDeriv (dAddEqZeroRight _ _)) hUnf
   exact (DerivCtx.mp (.mp (.ofDeriv (dLeAntisymm x y)) h1) h2).deduct.toDeriv
 
-/-- Evaluation of `eq0Comb`. -/
 @[simp]
 public theorem evalFun_eq0Comb (a b : Nat) :
     evalFun eq0Comb (cantorPair a b) = (a - b) + (b - a) := by
@@ -526,7 +463,6 @@ public theorem evalFun_eq0Comb (a b : Nat) :
   simpa only [eq0Comb, evalForm_eq, evalTerm_app, evalTerm_pair, evalTerm_numeral, Term.subst2_app,
     Term.subst2_pair, Term.subst2_var0, Term.subst2_var1, evalFun_addComb, evalFun_subComb] using h
 
-/-- `left k + right k ≤ k` inside `T`. -/
 public def dLeftAddRightLe (k : Term) :
     Deriv (.eq (.app subComb (.pair (.app addComb (.pair (.app .left k) (.app .right k))) k))
       .zero) := by
@@ -575,7 +511,6 @@ public def dLeftAddRightLe (k : Term) :
           (.mp (.ofDeriv (dLeSuccRight _ (.var 0))) .hyp1)
   exact hInd.substEq 0 k (by rfl)
 
-/-- `x + y ≤ ⟨x, y⟩` inside `T`. -/
 public def dAddLePair (x y : Term) :
     Deriv (.eq (.app subComb (.pair (.app addComb (.pair x y)) (.pair x y))) .zero) :=
   dEqTrans
@@ -584,17 +519,14 @@ public def dAddLePair (x y : Term) :
       (.axRefl _)))
     (dLeftAddRightLe (.pair x y))
 
-/-- Doubling combinator `doubleComb · x = 2 * x` (compact size for `O(log n)` numerals). -/
 public def doubleComb : Fun :=
   .comp (.prec .zero (.comp .succ (.comp .succ (.comp .right .right)))) (.pair .zero idComb)
 
-/-- `doubleComb · O = O` in `T`. -/
 public def dDoubleZero : Deriv (.eq (.app doubleComb .zero) .zero) :=
   dEqTrans4 (.axComp _ _ .zero)
     (dCongApp _ (dEqTrans (.axPair .zero idComb .zero) (dCongPair (.axZero .zero) (dIdComb .zero))))
     (.axPrecZero _ _ .zero) (.axZero .zero)
 
-/-- `doubleComb · s(x) = s(s(doubleComb · x))` in `T`. -/
 public def dDoubleSucc (x : Term) :
     Deriv (.eq (.app doubleComb (.succ x)) (.succ (.succ (.app doubleComb x)))) := by
   let core : Fun := .prec .zero (.comp .succ (.comp .succ (.comp .right .right)))
@@ -610,7 +542,6 @@ public def dDoubleSucc (x : Term) :
         (dEqTrans (dCongApp .right (.axRightPair .zero _)) (.axRightPair x _)))))
   exact dEqTrans3 (hUnf (.succ x)) hStep (dCongSucc (dCongSucc (dEqSymm (hUnf x))))
 
-/-- Evaluation of `doubleComb` is `2 * n`. -/
 @[simp]
 public theorem evalFun_doubleComb (n : Nat) : evalFun doubleComb n = 2 * n := by
   induction n with
@@ -621,8 +552,6 @@ public theorem evalFun_doubleComb (n : Nat) : evalFun doubleComb n = 2 * n := by
     simp only [evalForm_eq, evalTerm_app, evalTerm_succ, evalTerm_numeral] at h
     omega
 
-/-- Compact `O(log₂ n)` constant combinator outputting `n` on every input, built by binary
-recursion using `doubleComb` and `Fun.succ`. -/
 public def constBinComb (n : Nat) : Fun :=
   if n = 0 then .zero
   else if n % 2 = 0 then .comp doubleComb (constBinComb (n / 2))
@@ -634,7 +563,6 @@ private def dDoubleNumeral : (m : Nat) → Deriv (.eq (.app doubleComb (numeral 
     have hEq : 2 * (m + 1) = (2 * m + 1) + 1 := by omega
     hEq ▸ dEqTrans (dDoubleSucc (numeral m)) (dCongSucc (dCongSucc (dDoubleNumeral m)))
 
-/-- `constBinComb n · x = numeral n` inside `T`. -/
 public def dConstBinComb (n : Nat) (x : Term) :
     Deriv (.eq (.app (constBinComb n) x) (numeral n)) :=
   if h0 : n = 0 then by
@@ -663,18 +591,15 @@ public def dConstBinComb (n : Nat) (x : Term) :
         (dEqTrans (dCongSucc (dCongApp doubleComb hHalf)) hD)
 termination_by n
 
-/-- Evaluation of `constBinComb n` is constantly `n`. -/
 @[simp]
 public theorem evalFun_constBinComb (n x : Nat) : evalFun (constBinComb n) x = n := by
   have h := (dConstBinComb n (numeral x)).sound (fun _ ↦ 0)
   simpa only [evalForm_eq, evalTerm_app, evalTerm_numeral] using h
 
-/-- Exact `astSize` of `doubleComb`. -/
 public theorem astSize_doubleComb : astSize doubleComb = 15 := by
   simp only [doubleComb, astSize_idComb, astSize_comp, astSize_prec, astSize_pair, astSize_zero,
     astSize_succ, astSize_right]
 
-/-- Logarithmic size bound `astSize (constBinComb n) ≤ 20 * (Nat.log2 n + 1)`. -/
 public theorem astSize_constBinComb_le (n : Nat) :
     astSize (constBinComb n) ≤ 20 * (Nat.log2 n + 1) := by
   induction n using Nat.strongRecOn with
@@ -708,21 +633,17 @@ public theorem astSize_constBinComb_le (n : Nat) :
         · simp only [hev, ↓reduceIte, astSize_comp, astSize_succ, astSize_doubleComb]
           omega
 
-/-- Binary multiplication combinator `mulComb ⟨x, y⟩ = x * y`. -/
 public def mulComb : Fun :=
   .prec .zero (abstract3 (.app addComb (.pair (.var 2) (.var 0))))
 
-/-- `mulComb ⟨x, O⟩ = O` in `T`. -/
 public def dMulZero (x : Term) : Deriv (.eq (.app mulComb (.pair x .zero)) .zero) :=
   dEqTrans (.axPrecZero .zero _ x) (.axZero x)
 
-/-- `mulComb ⟨x, s y⟩ = mulComb ⟨x, y⟩ + x` in `T`. -/
 public def dMulSucc (x y : Term) :
     Deriv (.eq (.app mulComb (.pair x (.succ y)))
       (.app addComb (.pair (.app mulComb (.pair x y)) x))) :=
   dEqTrans (.axPrecSucc .zero _ x y) (dAbstract3 _ rfl x y (.app mulComb (.pair x y)))
 
-/-- Evaluation of `mulComb` is `Nat.mul`. -/
 @[simp]
 public theorem evalFun_mulComb (a b : Nat) : evalFun mulComb (cantorPair a b) = a * b := by
   induction b with
@@ -735,27 +656,22 @@ public theorem evalFun_mulComb (a b : Nat) : evalFun mulComb (cantorPair a b) = 
       evalFun_addComb] at h
     rw [h, ih, Nat.mul_succ]
 
-/-- Unary triple combinator `tripleComb · x = 3 * x`. -/
 public def tripleComb : Fun :=
   abstract (.app addComb (.pair (.var 0) (.app addComb (.pair (.var 0) (.var 0)))))
 
-/-- `tripleComb · x = x + (x + x)` in `T`. -/
 public def dTriple (x : Term) :
     Deriv (.eq (.app tripleComb x) (.app addComb (.pair x (.app addComb (.pair x x))))) :=
   dAbstract _ rfl x
 
-/-- Base-3 exponential combinator `pow3Comb · n = 3 ^ n`. -/
 public def pow3Comb : Fun :=
   .comp (.prec (.comp .succ .zero) (.comp tripleComb (.comp .right .right))) (.pair .zero idComb)
 
-/-- `pow3Comb · O = s O` in `T`. -/
 public def dPow3Zero : Deriv (.eq (.app pow3Comb .zero) (.succ .zero)) :=
   dEqTrans4 (.axComp _ _ .zero)
     (dCongApp _ (dEqTrans (.axPair .zero idComb .zero) (dCongPair (.axZero .zero) (dIdComb .zero))))
     (.axPrecZero _ _ .zero)
     (dEqTrans3 (.axComp .succ .zero .zero) (.axSucc _) (dCongSucc (.axZero .zero)))
 
-/-- `pow3Comb · s n = tripleComb (pow3Comb · n)` in `T`. -/
 public def dPow3Succ (n : Term) :
     Deriv (.eq (.app pow3Comb (.succ n)) (.app tripleComb (.app pow3Comb n))) := by
   let core : Fun := .prec (.comp .succ .zero) (.comp tripleComb (.comp .right .right))
@@ -770,7 +686,6 @@ public def dPow3Succ (n : Term) :
         (dEqTrans (dCongApp .right (.axRightPair .zero _)) (.axRightPair n _))))
   exact dEqTrans3 (hUnf (.succ n)) hStep (dCongApp tripleComb (dEqSymm (hUnf n)))
 
-/-- Evaluation of `pow3Comb` is `3 ^ n`. -/
 @[simp]
 public theorem evalFun_pow3Comb (n : Nat) : evalFun pow3Comb n = 3 ^ n := by
   induction n with
@@ -785,31 +700,25 @@ public theorem evalFun_pow3Comb (n : Nat) : evalFun pow3Comb n = 3 ^ n := by
     rw [h, ih, h3, Nat.pow_succ]
     omega
 
-/-- One-step `(q, r)` increment modulo 3: `(q, 2) ↦ (q + 1, 0)`, else `(q, r + 1)`. -/
 public def divMod3StepComb : Fun :=
   abstract (.app ifZeroComb (.pair
     (.pair (.pair (.succ (.app .left (.var 0))) .zero)
       (.pair (.app .left (.var 0)) (.succ (.app .right (.var 0)))))
     (.app eq0Comb (.pair (.app .right (.var 0)) (numeral 2)))))
 
-/-- Combined `(n / 3, n % 3)` combinator defined by primitive recursion. -/
 public def divMod3Comb : Fun :=
   .comp (.prec .zero (.comp divMod3StepComb (.comp .right .right))) (.pair .zero idComb)
 
-/-- Quotient by 3 combinator `div3Comb · n = n / 3`. -/
 public def div3Comb : Fun := .comp .left divMod3Comb
 
-/-- Remainder modulo 3 combinator `mod3Comb · n = n % 3`. -/
 public def mod3Comb : Fun := .comp .right divMod3Comb
 
-/-- `divMod3Comb · O = ⟨O, O⟩` in `T`. -/
 public def dDivMod3Zero : Deriv (.eq (.app divMod3Comb .zero) (.pair .zero .zero)) :=
   dEqTrans4 (.axComp _ _ .zero)
     (dCongApp _ (dEqTrans (.axPair .zero idComb .zero) (dCongPair (.axZero .zero) (dIdComb .zero))))
     (.axPrecZero _ _ .zero)
     (dEqTrans (.axZero .zero) (dEqSymm .axPairZeroZero))
 
-/-- `divMod3Comb · s n = divMod3StepComb (divMod3Comb · n)` in `T`. -/
 public def dDivMod3Succ (n : Term) :
     Deriv (.eq (.app divMod3Comb (.succ n)) (.app divMod3StepComb (.app divMod3Comb n))) := by
   let core : Fun := .prec .zero (.comp divMod3StepComb (.comp .right .right))
@@ -824,7 +733,6 @@ public def dDivMod3Succ (n : Term) :
         (dEqTrans (dCongApp .right (.axRightPair .zero _)) (.axRightPair n _))))
   exact dEqTrans3 (hUnf (.succ n)) hStep (dCongApp divMod3StepComb (dEqSymm (hUnf n)))
 
-/-- Evaluation of `divMod3Comb` equals `⟨n / 3, n % 3⟩`. -/
 @[simp]
 public theorem evalFun_divMod3Comb (n : Nat) :
     evalFun divMod3Comb n = cantorPair (n / 3) (n % 3) := by
@@ -863,17 +771,13 @@ public theorem evalFun_divMod3Comb (n : Nat) :
       · congr 1 <;> omega
       · rename_i hne; exact absurd trivial hne
 
-/-- Evaluation of `div3Comb` is `n / 3`. -/
 @[simp]
 public theorem evalFun_div3Comb (n : Nat) : evalFun div3Comb n = n / 3 := by
   simp only [div3Comb, evalFun_comp, evalFun_left, evalFun_divMod3Comb, cantorLeft_cantorPair]
 
-/-- Evaluation of `mod3Comb` is `n % 3`. -/
 @[simp]
 public theorem evalFun_mod3Comb (n : Nat) : evalFun mod3Comb n = n % 3 := by
   simp only [mod3Comb, evalFun_comp, evalFun_right, evalFun_divMod3Comb, cantorRight_cantorPair]
-
-/-! ### Section 4: Numeral Completeness for All Combinators `Fun` -/
 
 private def dPairNumeralAux : (d a b : Nat) → a + b = d →
     Deriv (.eq (.pair (numeral a) (numeral b)) (numeral (cantorPair a b)))
@@ -893,12 +797,10 @@ private def dPairNumeralAux : (d a b : Nat) → a + b = d →
       (dCongSucc (dPairNumeralAux (d + 1) (a + 1) b (by omega)))
 termination_by d _ b => (d, b)
 
-/-- Cantor pairing evaluates on numerals inside `T`. -/
 public def dPairNumeral (a b : Nat) :
     Deriv (.eq (.pair (numeral a) (numeral b)) (numeral (cantorPair a b))) :=
   dPairNumeralAux (a + b) a b rfl
 
-/-- Left projection evaluates on numerals inside `T`. -/
 public def dLeftNumeral (n : Nat) :
     Deriv (.eq (.app .left (numeral n)) (numeral (cantorLeft n))) := by
   have hn : cantorPair (cantorLeft n) (cantorRight n) = n := cantorPair_cantorLeft_cantorRight n
@@ -907,7 +809,6 @@ public def dLeftNumeral (n : Nat) :
   exact dEqTrans (dCongApp .left (dEqSymm h1))
     (.axLeftPair (numeral (cantorLeft n)) (numeral (cantorRight n)))
 
-/-- Right projection evaluates on numerals inside `T`. -/
 public def dRightNumeral (n : Nat) :
     Deriv (.eq (.app .right (numeral n)) (numeral (cantorRight n))) := by
   have hn : cantorPair (cantorLeft n) (cantorRight n) = n := cantorPair_cantorLeft_cantorRight n
@@ -933,8 +834,6 @@ private def evalFun_numeral_prec (f g : Fun)
       (dCongApp g (dEqTrans (dCongPair (.axRefl _) (dPairNumeral m _)) (dPairNumeral a _)))
       (ihg _)
 
-/-- Numeral completeness for every combinator `f : Fun` and input `n : Nat`:
-`T ⊢ f · k_n = k_{evalFun f n}`. -/
 public def evalFun_numeral : (f : Fun) → (n : Nat) →
     Deriv (.eq (.app f (numeral n)) (numeral (evalFun f n)))
   | .zero, n => by rw [evalFun_zero]; exact .axZero (numeral n)
@@ -959,7 +858,6 @@ public def evalFun_numeral : (f : Fun) → (n : Nat) →
     rw [hn] at h2
     exact dEqTrans (dCongApp (.prec f g) (dEqSymm h1)) h2
 
-/-- Distinct numerals are provably unequal in `T`. -/
 public def dNumeralNe : {a b : Nat} → a ≠ b → Deriv (.neg (.eq (numeral a) (numeral b)))
   | 0, 0, h => absurd rfl h
   | 0, b + 1, _ => (DerivCtx.zeroNeSucc (numeral b)).toDeriv
@@ -968,18 +866,13 @@ public def dNumeralNe : {a b : Nat} → a ≠ b → Deriv (.neg (.eq (numeral a)
     have hab : a ≠ b := fun heq ↦ h (congrArg Nat.succ heq)
     (DerivCtx.negIntro (DerivCtx.succInj .hyp0) (.ofDeriv (dNumeralNe hab))).toDeriv
 
-/-! ### Section 5: Generic Iteration, List Operations, and Membership -/
-
-/-- Generic `n`-step iteration combinator `iterComb step · ⟨s, n⟩ = step^n(s)`. -/
 public def iterComb (step : Fun) : Fun :=
   .prec idComb (.comp step (.comp .right .right))
 
-/-- `iterComb step ⟨s, O⟩ = s` in `T`. -/
 public def dIterZero (step : Fun) (s : Term) :
     Deriv (.eq (.app (iterComb step) (.pair s .zero)) s) :=
   dEqTrans (.axPrecZero idComb _ s) (dIdComb s)
 
-/-- `iterComb step ⟨s, s n⟩ = step (iterComb step ⟨s, n⟩)` in `T`. -/
 public def dIterSucc (step : Fun) (s n : Term) :
     Deriv (.eq (.app (iterComb step) (.pair s (.succ n)))
       (.app step (.app (iterComb step) (.pair s n)))) :=
@@ -988,7 +881,6 @@ public def dIterSucc (step : Fun) (s n : Term) :
     (dCongApp step (dEqTrans (.axComp .right .right _)
       (dEqTrans (dCongApp .right (.axRightPair s _)) (.axRightPair n _))))
 
-/-- Iteration additivity `step^{m + n}(s) = step^n(step^m(s))` in `T`. -/
 public def dIterAdd (step : Fun) (s m n : Term) :
     Deriv (.eq (.app (iterComb step) (.pair s (.app addComb (.pair m n))))
       (.app (iterComb step) (.pair (.app (iterComb step) (.pair s m)) n))) := by
@@ -1008,7 +900,6 @@ public def dIterAdd (step : Fun) (s m n : Term) :
         (DerivCtx.eqSymm (.ofDeriv (dIterSucc step _ (.var 0))))
   exact hInd.subst3 n s m
 
-/-- One-step shift `step^{n + 1}(s) = step^n(step(s))` in `T`. -/
 public def dIterSuccLeft (step : Fun) (s n : Term) :
     Deriv (.eq (.app (iterComb step) (.pair s (.succ n)))
       (.app (iterComb step) (.pair (.app step s) n))) :=
@@ -1020,7 +911,6 @@ public def dIterSuccLeft (step : Fun) (s n : Term) :
       (dEqTrans (dIterSucc step s .zero) (dCongApp step (dIterZero step s))) (.axRefl n)))
     (.axRefl _)
 
-/-- Fixed-point preservation `step(s) = s ⊃ step^n(s) = s` in `T`. -/
 public def dIterFixed (step : Fun) (s n : Term) :
     Deriv (.imp (.eq (.app step s) s) (.eq (.app (iterComb step) (.pair s n)) s)) := by
   let A : Formula :=
@@ -1033,7 +923,6 @@ public def dIterFixed (step : Fun) (s n : Term) :
         (DerivCtx.congApp step (.mp .hyp1 .hyp0)) .hyp0).deduct
   exact hInd.subst2 n s
 
-/-- Meta-level `n`-fold iteration on `Nat`. -/
 public def natIter (f : Nat → Nat) : Nat → Nat → Nat
   | 0, x => x
   | n + 1, x => f (natIter f n x)
@@ -1042,14 +931,12 @@ public def natIter (f : Nat → Nat) : Nat → Nat → Nat
 @[simp] public theorem natIter_succ (f : Nat → Nat) (n x : Nat) :
     natIter f (n + 1) x = f (natIter f n x) := by rfl
 
-/-- Left-step identity `natIter f (n + 1) x = natIter f n (f x)`. -/
 public theorem natIter_succ_left (f : Nat → Nat) (n x : Nat) :
     natIter f (n + 1) x = natIter f n (f x) := by
   induction n with
   | zero => simp only [natIter_succ, natIter_zero]
   | succ n ih => rw [natIter_succ, ih, natIter_succ]
 
-/-- Evaluation of `iterComb` equals `natIter`. -/
 public theorem evalFun_iterComb (step : Fun) (s n : Nat) :
     evalFun (iterComb step) (cantorPair s n) = natIter (evalFun step) n s := by
   induction n with
@@ -1061,7 +948,6 @@ public theorem evalFun_iterComb (step : Fun) (s n : Nat) :
     simp only [evalForm_eq, evalTerm_app, evalTerm_pair, evalTerm_numeral, evalTerm_succ] at h
     rw [h, ih, natIter_succ]
 
-/-- Cons term `consTerm h t = s ⟨h, t⟩` matching `consCode`. -/
 @[expose]
 public def consTerm (h t : Term) : Term := .succ (.pair h t)
 
@@ -1079,46 +965,37 @@ public def consTerm (h t : Term) : Term := .succ (.pair h t)
     evalTerm ρ (consTerm h t) = cantorPair (evalTerm ρ h) (evalTerm ρ t) + 1 := by
   simp only [consTerm, evalTerm_succ, evalTerm_pair]
 
-/-- Head combinator `headComb · (cons h t) = h`. -/
 public def headComb : Fun := .comp .left predComb
 
-/-- Tail combinator `tailComb · (cons h t) = t`. -/
 public def tailComb : Fun := .comp .right predComb
 
-/-- `headComb · (consTerm h t) = h` in `T`. -/
 public def dHeadCons (h t : Term) : Deriv (.eq (.app headComb (consTerm h t)) h) :=
   dEqTrans3 (.axComp .left predComb (consTerm h t))
     (dCongApp .left (dPredSucc (.pair h t))) (.axLeftPair h t)
 
-/-- `tailComb · (consTerm h t) = t` in `T`. -/
 public def dTailCons (h t : Term) : Deriv (.eq (.app tailComb (consTerm h t)) t) :=
   dEqTrans3 (.axComp .right predComb (consTerm h t))
     (dCongApp .right (dPredSucc (.pair h t))) (.axRightPair h t)
 
-/-- Evaluation of `headComb` on `0`. -/
 @[simp]
 public theorem evalFun_headComb_zero : evalFun headComb 0 = 0 := by
   simp only [headComb, evalFun_comp, evalFun_left, evalFun_predComb, Nat.zero_sub, cantorLeft_zero]
 
-/-- Evaluation of `tailComb` on `0`. -/
 @[simp]
 public theorem evalFun_tailComb_zero : evalFun tailComb 0 = 0 := by
   simp only [tailComb, evalFun_comp, evalFun_right, evalFun_predComb, Nat.zero_sub,
     cantorRight_zero]
 
-/-- Evaluation of `headComb` on `consCode`. -/
 @[simp]
 public theorem evalFun_headComb_cons (h t : Nat) : evalFun headComb (consCode h t) = h := by
   simp only [headComb, consCode_eq, evalFun_comp, evalFun_left, evalFun_predComb,
     Nat.add_sub_cancel, cantorLeft_cantorPair]
 
-/-- Evaluation of `tailComb` on `consCode`. -/
 @[simp]
 public theorem evalFun_tailComb_cons (h t : Nat) : evalFun tailComb (consCode h t) = t := by
   simp only [tailComb, consCode_eq, evalFun_comp, evalFun_right, evalFun_predComb,
     Nat.add_sub_cancel, cantorRight_cantorPair]
 
-/-- One step of list membership scanning state `⟨x, ⟨l, found⟩⟩` (`found = 0` means found). -/
 public def memStepComb : Fun :=
   abstract3 (.app ifZeroComb (.pair
     (.pair (.pair (.var 0) (.pair .zero (.var 2)))
@@ -1127,17 +1004,14 @@ public def memStepComb : Fun :=
           (.app eq0Comb (.pair (.app headComb (.var 1)) (.var 0))))))))
     (.var 1)))
 
-/-- List membership combinator `memComb ⟨x, l⟩ = 0` iff `x` occurs in encoded list `l`. -/
 public def memComb : Fun :=
   abstract2 (.app .right (.app .right
     (.app (iterComb memStepComb) (.pair (.pair (.var 0) (.pair (.var 1) (.succ .zero))) (.var 1)))))
 
-/-- `memStepComb` keeps empty list `l = O` fixed. -/
 public def dMemStepNil (x f : Term) :
     Deriv (.eq (.app memStepComb (.pair x (.pair .zero f))) (.pair x (.pair .zero f))) :=
   dEqTrans (dAbstract3 _ rfl x .zero f) (dIfZeroZero _ _)
 
-/-- `memStepComb` advances one cons cell `consTerm h t`. -/
 public def dMemStepCons (x h t f : Term) :
     Deriv (.eq (.app memStepComb (.pair x (.pair (consTerm h t) f)))
       (.pair x (.pair t (.app ifZeroComb (.pair (.pair .zero f)
@@ -1149,7 +1023,6 @@ public def dMemStepCons (x h t f : Term) :
         (dCongApp eq0Comb (dCongPair (dHeadCons h t) (.axRefl x)))))))
     (.axRefl _)
 
-/-- If `memStep` reaches `found = O`, it stays at `found = O` forever. -/
 public def dMemStepFound (x l : Term) :
     Deriv (.eq (.app .right (.app .right (.app memStepComb (.pair x (.pair l .zero))))) .zero) := by
   refine (DerivCtx.casesZeroSucc l ?_ ?_).toDeriv
@@ -1177,7 +1050,6 @@ public def dMemStepFound (x l : Term) :
       (DerivCtx.congApp .right (.ofDeriv (.axRightPair x _)))
       (DerivCtx.eqTrans (.ofDeriv (.axRightPair _ _)) hIf)
 
-/-- After `l` steps of `memStepComb` from any `⟨x, ⟨l, f⟩⟩`, the remaining list is empty (`O`). -/
 public def dMemIterEmpty (x l f : Term) :
     Deriv (.eq (.app .left (.app .right
       (.app (iterComb memStepComb) (.pair (.pair x (.pair l f)) l)))) .zero) := by
@@ -1285,7 +1157,6 @@ public def dMemIterEmpty (x l f : Term) :
   exact dEqTrans (dEqSymm (dSubZero _))
     (dEqTrans (dCongApp subComb (dCongPair (.axRefl _) (dEqSymm (dSubSelf l)))) hInst)
 
-/-- Running `memStepComb` for `l + m` steps yields the same state as `l` steps. -/
 public def dMemIterExtra (x l f m : Term) :
     Deriv (.eq (.app (iterComb memStepComb)
       (.pair (.pair x (.pair l f)) (.app addComb (.pair l m))))
@@ -1305,7 +1176,6 @@ public def dMemIterExtra (x l f m : Term) :
       (dEqSymm hSplit)
   exact dEqTrans (dIterAdd memStepComb _ l m) (.mp (dIterFixed memStepComb sEnd m) hFix)
 
-/-- Once the found flag is `O`, `iterComb memStepComb` preserves `found = O`. -/
 public def dMemIterFoundZero (x l n : Term) :
     Deriv (.eq (.app .right (.app .right
       (.app (iterComb memStepComb) (.pair (.pair x (.pair l .zero)) n)))) .zero) := by
@@ -1332,7 +1202,6 @@ public def dMemIterFoundZero (x l n : Term) :
         (.ofDeriv (dMemStepFound _ _))
   exact hInd.subst3 n x l
 
-/-- Membership of the head element: `memComb ⟨x, cons h t⟩ = O` whenever `h = x`. -/
 public def dMemHead (x h t : Term) :
     Deriv (.imp (.eq h x) (.eq (.app memComb (.pair x (consTerm h t))) .zero)) := by
   let Γ : List Formula := [.eq h x]
@@ -1352,7 +1221,6 @@ public def dMemHead (x h t : Term) :
         (.eqRefl (.pair h t))))))
     (.ofDeriv (dMemIterFoundZero x t (.pair h t)))).deduct.toDeriv
 
-/-- `memComb ⟨x, O⟩ = s O` in `T`. -/
 public def dMemNil (x : Term) :
     Deriv (.eq (.app memComb (.pair x .zero)) (.succ .zero)) :=
   dEqTrans4 (dAbstract2 _ rfl x .zero)
@@ -1360,8 +1228,6 @@ public def dMemNil (x : Term) :
     (dCongApp .right (.axRightPair x (.pair .zero (.succ .zero))))
     (.axRightPair .zero (.succ .zero))
 
-/-- Head-mismatch reduction for `memComb`:
-`h ≠ x ⊃ memComb ⟨x, cons h t⟩ = memComb ⟨x, t⟩` in `T`. -/
 public def dMemConsNe (x h t : Term) :
     Deriv (.imp (.neg (.eq h x))
       (.eq (.app memComb (.pair x (consTerm h t))) (.app memComb (.pair x t)))) := by
@@ -1399,7 +1265,6 @@ public def dMemConsNe (x h t : Term) :
       (dEqSymm (dAbstract2 _ rfl x t))
   exact (DerivCtx.eqTrans hStep1 (.ofDeriv hStep2)).deduct.toDeriv
 
-/-- Membership monotonicity under cons: `memComb ⟨x, t⟩ = O ⊃ memComb ⟨x, cons h t⟩ = O`. -/
 public def dMemTail (x h t : Term) :
     Deriv (.imp (.eq (.app memComb (.pair x t)) .zero)
       (.eq (.app memComb (.pair x (consTerm h t))) .zero)) := by
@@ -1439,7 +1304,6 @@ public def dMemTail (x h t : Term) :
         (dEqSymm (dAbstract2 _ rfl x t))
     exact DerivCtx.eqTrans3 hStep1 (.ofDeriv hStep2) .hyp1
 
-/-- Meta-level exact characterization of `memComb` on encoded lists. -/
 public theorem evalFun_memComb_eq_zero_iff (x : Nat) (l : List Nat) :
     evalFun memComb (cantorPair x (encodeList l)) = 0 ↔ x ∈ l := by
   have hIterAux : ∀ (n : Nat) (xs : List Nat) (f : Nat),

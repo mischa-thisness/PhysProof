@@ -22,60 +22,9 @@ import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import TauCeti.Algebra.Lie.Derivation.BaseChange
 import TauCeti.Algebra.Lie.NilpotentExtension
 
-/-!
-# Invertible Derivations, Jacobson's Nilpotency Theorem, and Symplectic Quadratic Lie Algebras
-
-This module develops three connected pillars around invertible derivations of Lie algebras:
-
-1. **Generalized eigenspaces and Jacobson's 1955 theorem**: building on
-   `LieDerivation.pow_sub_smul_one_apply_lie` and `LieDerivation.lie_mem_maxGenEigenspace` from
-   `TauCeti.Algebra.Lie.Derivation.JordanChevalley`, we provide the range-indexed twisted Leibniz
-   rule (`LieDerivation.pow_sub_smul_one_apply_lie_range`), triviality of the zero generalized
-   eigenspace for injective derivations (`LieDerivation.maxGenEigenspace_zero_eq_bot_of_injective`),
-   **Jacobson's 1955 theorem** (`LieAlgebra.isNilpotent_of_bijective_lieDerivation` and
-   `LieAlgebra.isNilpotent_of_injective_lieDerivation`), and the $3$-dimensional characteristic-$2$
-   sharpness counterexample `LieAlgebra.CharTwoNonNilp` with bijective derivation
-   `LieAlgebra.charTwoNonNilpDeriv`.
-2. **Symplectic quadratic Lie algebras (`[BBM]` theorem)**: defining scalar-valued Lie $2$-cocycles
-   `LinearMap.BilinForm.IsLieTwoCocycle`, we construct the canonical alternating $B$-skew Lie
-   derivation `LinearMap.BilinForm.sympQuadLieDerivation` (`B (D x) y = ω x y`), prove its
-   bijectivity and resulting characteristic-zero nilpotency
-   (`LieAlgebra.isNilpotent_of_symplecticQuadratic`), and establish symmetry, nondegeneracy,
-   left-multiplication skewness, Lie-admissibility, and Koszul's formula for the deformed metric
-   `LinearMap.BilinForm.deformedMetric` and any Chu product.
-3. **Cotangent symplectic quadratic lifts and witnesses**: for any $R$-Lie algebra $T$ and
-   derivation $\delta \in \mathrm{Der}_R(T)$, we lift $\delta$ to an alternating
-   `Cotangent.bilinForm`-skew derivation `LieAlgebra.Cotangent.liftDeriv` on $T^* T$, define the
-   associated alternating $2$-cocycle `LieAlgebra.Cotangent.liftOmega`, prove bijectivity and
-   nondegeneracy under projectivity of $T$ and bijectivity of $\delta$, and provide nontrivial
-   positive and negative witnesses.
-
-## Main declarations
-
-* `LieDerivation.pow_sub_smul_one_apply_lie_range`,
-  `LieDerivation.maxGenEigenspace_zero_eq_bot_of_injective`,
-  `LieAlgebra.isNilpotent_of_bijective_lieDerivation`,
-  `LieAlgebra.isNilpotent_of_injective_lieDerivation`, `LieAlgebra.CharTwoNonNilp`,
-  `LieAlgebra.charTwoNonNilpDeriv`, `LieAlgebra.bijective_charTwoNonNilpDeriv`,
-  `LieAlgebra.not_isNilpotent_charTwoNonNilp`.
-* `LinearMap.BilinForm.IsLieTwoCocycle`, `LinearMap.BilinForm.isLieTwoCocycle_bilinDeriv`,
-  `LinearMap.BilinForm.sympQuadDeriv`, `LinearMap.BilinForm.sympQuadLieDerivation`,
-  `LinearMap.BilinForm.isAltBilinSkew_sympQuadLieDerivation`,
-  `LinearMap.BilinForm.bijective_sympQuadLieDerivation`,
-  `LieAlgebra.isNilpotent_of_symplecticQuadratic`, `LinearMap.BilinForm.deformedMetric`,
-  `LinearMap.BilinForm.deformedMetric_leftMul_skew`, `LinearMap.BilinForm.sub_eq_lie_of_chu`,
-  `LinearMap.BilinForm.two_nsmul_apply_leftMul_eq_koszul`,
-  `LinearMap.BilinForm.two_nsmul_deformedMetric_sympQuad_eq_koszul`.
-* `LieAlgebra.Cotangent.liftDeriv`, `LieAlgebra.Cotangent.isAltBilinSkew_liftDeriv`,
-  `LieAlgebra.Cotangent.bijective_liftDeriv`, `LieAlgebra.Cotangent.liftOmega`,
-  `LieAlgebra.Cotangent.isAlt_liftOmega`, `LieAlgebra.Cotangent.isLieTwoCocycle_liftOmega`,
-  `LieAlgebra.Cotangent.nondegenerate_liftOmega`, `LieAlgebra.Cotangent.abelianLiftWitness`,
-  `LieAlgebra.Cotangent.not_nondegenerate_liftOmega_zero`.
--/
+/-! Invertible Derivations, Jacobson's Nilpotency Theorem, and Symplectic Quadratic Lie Algebras. -/
 
 public section
-
-/-! ### Part 1: Generalized Eigenspaces and Jacobson's 1955 Theorem -/
 
 namespace LieDerivation
 
@@ -83,7 +32,6 @@ section GeneralizedEigenspace
 
 variable {R L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
 
-/-- Range-indexed form of the twisted Leibniz rule for a Lie derivation `D`. -/
 theorem pow_sub_smul_one_apply_lie_range (D : LieDerivation R L L) (μ ν : R) (n : ℕ) (a b : L) :
     (((D : Module.End R L) - (μ + ν) • 1) ^ n) ⁅a, b⁆ =
       ∑ i ∈ Finset.range (n + 1), n.choose i •
@@ -94,7 +42,6 @@ theorem pow_sub_smul_one_apply_lie_range (D : LieDerivation R L L) (μ ν : R) (
     (fun i j ↦ n.choose i •
       ⁅(((D : Module.End R L) - μ • 1) ^ i) a, (((D : Module.End R L) - ν • 1) ^ j) b⁆) n
 
-/-- An injective Lie derivation has trivial zero generalized eigenspace. -/
 theorem maxGenEigenspace_zero_eq_bot_of_injective (D : LieDerivation R L L)
     (hD : Function.Injective D) :
     Module.End.maxGenEigenspace (D : Module.End R L) 0 = ⊥ := by
@@ -315,8 +262,6 @@ private lemma isNilpotent_of_bijective_lieDerivation_algClosed {F M : Type*} [Fi
         (H.add_mem (H.smul_mem t hDmα_sub) (hH_inv h hh))
     exact hH_max H' ⟨hH'_inv, hH'_nilp⟩ hH'_gt
 
-/-- **Jacobson's 1955 theorem**: every finite-dimensional Lie algebra over a field of
-characteristic zero admitting a bijective Lie derivation is nilpotent. -/
 theorem isNilpotent_of_bijective_lieDerivation {K L : Type*} [Field K] [CharZero K]
     [LieRing L] [LieAlgebra K L] [FiniteDimensional K L]
     (D : LieDerivation K L L) (hD : Function.Bijective D) : LieRing.IsNilpotent L := by
@@ -344,8 +289,6 @@ theorem isNilpotent_of_bijective_lieDerivation {K L : Type*} [Field K] [CharZero
       (m := x - y)).mp h0)
   exact hι_inj.lieAlgebra_isNilpotent
 
-/-- **Jacobson's 1955 theorem (injective form)**: every finite-dimensional Lie algebra over a field
-of characteristic zero admitting an injective Lie derivation is nilpotent. -/
 theorem isNilpotent_of_injective_lieDerivation {K L : Type*} [Field K] [CharZero K]
     [LieRing L] [LieAlgebra K L] [FiniteDimensional K L]
     (D : LieDerivation K L L) (hD : Function.Injective D) : LieRing.IsNilpotent L :=
@@ -353,20 +296,10 @@ theorem isNilpotent_of_injective_lieDerivation {K L : Type*} [Field K] [CharZero
 
 end Jacobson
 
-/-! ### Part 2: Characteristic-$2$ Sharpness Counterexample -/
-
 section CharTwoCounterexample
 
-/-- Explicit $3$-dimensional non-nilpotent Lie algebra over $\mathbb{F}_2 = \mathrm{ZMod}\,2$
-admitting a bijective derivation of order $3$, demonstrating sharpness of the characteristic-zero
-hypothesis in Jacobson's theorem.
-
-On coordinates `(u₀, u₁, u₂)` its bracket is
-`[u, v] = (u₂ (v₀ + v₁) + v₂ (u₀ + u₁), u₂ v₁ + v₂ u₁, 0)`, i.e.
-`[e₂, e₀] = e₀`, `[e₂, e₁] = e₀ + e₁`, and `[e₀, e₁] = 0`. -/
 @[ext]
 structure CharTwoNonNilp where
-  /-- Coordinate tuple in `Fin 3 → ZMod 2`. -/
   coords : Fin 3 → ZMod 2
 
 namespace CharTwoNonNilp
@@ -407,7 +340,6 @@ instance : Module (ZMod 2) CharTwoNonNilp :=
     { toFun := CharTwoNonNilp.coords, map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
     (fun _ _ h ↦ CharTwoNonNilp.ext h) (fun _ _ ↦ rfl)
 
-/-- Linear equivalence identifying `CharTwoNonNilp` with `Fin 3 → ZMod 2`. -/
 def toCoordsLinearEquiv : CharTwoNonNilp ≃ₗ[ZMod 2] (Fin 3 → ZMod 2) where
   toFun u := u.coords; invFun f := ⟨f⟩; left_inv _ := rfl; right_inv _ := rfl
   map_add' _ _ := rfl; map_smul' _ _ := rfl
@@ -416,7 +348,6 @@ instance : Module.Finite (ZMod 2) CharTwoNonNilp := Module.Finite.equiv toCoords
 
 instance : Nontrivial CharTwoNonNilp := toCoordsLinearEquiv.symm.injective.nontrivial
 
-/-- Explicit Lie bracket on `CharTwoNonNilp`. -/
 instance : Bracket CharTwoNonNilp CharTwoNonNilp where
   bracket u v :=
     ⟨![u.coords 2 * (v.coords 0 + v.coords 1) + v.coords 2 * (u.coords 0 + u.coords 1),
@@ -431,7 +362,6 @@ instance : Bracket CharTwoNonNilp CharTwoNonNilp where
 
 @[simp, grind =] theorem lie_coords_two (u v : CharTwoNonNilp) : ⁅u, v⁆.coords 2 = 0 := rfl
 
-/-- Coordinatewise extensionality for `CharTwoNonNilp`. -/
 theorem ext_coords {u v : CharTwoNonNilp} (h0 : u.coords 0 = v.coords 0)
     (h1 : u.coords 1 = v.coords 1) (h2 : u.coords 2 = v.coords 2) : u = v := by
   ext i; fin_cases i <;> assumption
@@ -468,10 +398,8 @@ instance : LieAlgebra (ZMod 2) CharTwoNonNilp where
     (by simp only [lie_coords_zero, smul_coords, Pi.smul_apply, smul_eq_mul]; ring)
     (by simp only [lie_coords_one, smul_coords, Pi.smul_apply, smul_eq_mul]; ring) (by simp)
 
-/-- First basis vector `e₀ = (1, 0, 0)` in `CharTwoNonNilp`. -/
 def e₀ : CharTwoNonNilp := ⟨![1, 0, 0]⟩
 
-/-- Third basis vector `e₂ = (0, 0, 1)` in `CharTwoNonNilp`. -/
 def e₂ : CharTwoNonNilp := ⟨![0, 0, 1]⟩
 
 @[simp] theorem lie_e₂_e₀ : ⁅e₂, e₀⁆ = e₀ := ext_coords (by decide) (by decide) (by decide)
@@ -481,8 +409,6 @@ theorem e₀_ne_zero : e₀ ≠ 0 := fun h ↦
 
 end CharTwoNonNilp
 
-/-- Explicit invertible Lie derivation on `CharTwoNonNilp` sending
-`(u₀, u₁, u₂) ↦ (u₁, u₀ + u₁, u₂)`. -/
 def charTwoNonNilpDeriv : LieDerivation (ZMod 2) CharTwoNonNilp CharTwoNonNilp where
   toFun u := ⟨![u.coords 1, u.coords 0 + u.coords 1, u.coords 2]⟩
   map_add' u v := CharTwoNonNilp.ext_coords rfl
@@ -508,8 +434,6 @@ def charTwoNonNilpDeriv : LieDerivation (ZMod 2) CharTwoNonNilp CharTwoNonNilp w
               (2 : ZMod 2) * (u2 * v1 + v2 * u0 + v2 * u1) := by ring
         _ = _ := by rw [h2]; ring
 
-/-- `charTwoNonNilpDeriv` is bijective, with explicit inverse
-`(u₀, u₁, u₂) ↦ (u₀ + u₁, u₀, u₂)`. -/
 theorem bijective_charTwoNonNilpDeriv : Function.Bijective charTwoNonNilpDeriv := by
   let inv : CharTwoNonNilp → CharTwoNonNilp :=
     fun u ↦ ⟨![u.coords 0 + u.coords 1, u.coords 0, u.coords 2]⟩
@@ -526,7 +450,6 @@ theorem bijective_charTwoNonNilpDeriv : Function.Bijective charTwoNonNilpDeriv :
         = u.coords 1 + (2 : ZMod 2) * u.coords 0 := by ring
       _ = u.coords 1 := by rw [h2]; ring
 
-/-- `CharTwoNonNilp` is not nilpotent: `(ad e₂)^n e₀ = e₀ ≠ 0` for all `n : ℕ`. -/
 theorem not_isNilpotent_charTwoNonNilp : ¬ LieRing.IsNilpotent CharTwoNonNilp := by
   intro hnilp
   obtain ⟨n, hn⟩ := LieModule.isNilpotent_toEnd_of_isNilpotent (ZMod 2) CharTwoNonNilp
@@ -542,20 +465,15 @@ theorem not_isNilpotent_charTwoNonNilp : ¬ LieRing.IsNilpotent CharTwoNonNilp :
 end CharTwoCounterexample
 end LieAlgebra
 
-/-! ### Part 3: Symplectic Quadratic Lie Algebras and Koszul's Formula -/
-
 namespace LinearMap.BilinForm
 
 section LieTwoCocycle
 
 variable {R L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
 
-/-- A bilinear form `ω` on a Lie algebra `L` is a scalar-valued *Lie $2$-cocycle* if
-`ω [x, y] z + ω [y, z] x + ω [z, x] y = 0` for all `x, y, z ∈ L`. -/
 def IsLieTwoCocycle (ω : LinearMap.BilinForm R L) : Prop :=
   ∀ x y z : L, ω ⁅x, y⁆ z + ω ⁅y, z⁆ x + ω ⁅z, x⁆ y = 0
 
-/-- Definitional unfolding of `LinearMap.BilinForm.IsLieTwoCocycle`. -/
 theorem isLieTwoCocycle_def (ω : LinearMap.BilinForm R L) :
     ω.IsLieTwoCocycle = ∀ x y z : L, ω ⁅x, y⁆ z + ω ⁅y, z⁆ x + ω ⁅z, x⁆ y = 0 := by rfl
 
@@ -563,8 +481,6 @@ theorem isLieTwoCocycle_def (ω : LinearMap.BilinForm R L) :
 theorem isLieTwoCocycle_iff {ω : LinearMap.BilinForm R L} :
     ω.IsLieTwoCocycle ↔ ∀ x y z : L, ω ⁅x, y⁆ z + ω ⁅y, z⁆ x + ω ⁅z, x⁆ y = 0 := Iff.rfl
 
-/-- For a symmetric Lie-invariant bilinear form `B` and a `B`-skew Lie derivation `D`, the
-bilinear form `(x, y) ↦ B (D x) y` satisfies the Lie $2$-cocycle identity. -/
 theorem isLieTwoCocycle_bilinDeriv (B : LinearMap.BilinForm R L) (hBs : B.IsSymm)
     (hBinv : B.lieInvariant L) (D : LieDerivation R L L) (hD : D.IsBilinSkew B) :
     IsLieTwoCocycle (B.compl₁₂ D.toLinearMap LinearMap.id) := by
@@ -581,18 +497,13 @@ theorem isLieTwoCocycle_bilinDeriv (B : LinearMap.BilinForm R L) (hBs : B.IsSymm
     (hBinv.apply_lie_cyclic hBs (D y) z x).trans (hBinv.apply_lie_cyclic hBs x (D y) z)
   rw [h1, h2, h3, hc1, hc2]; abel
 
-/-- For a symmetric Lie-invariant bilinear form `B` and an alternating `B`-skew Lie derivation `D`,
-the bilinear form `(x, y) ↦ B (D x) y` is alternating. -/
 theorem isAlt_bilinDeriv (B : LinearMap.BilinForm R L) (D : LieDerivation R L L)
     (hD : D.IsAltBilinSkew B) : (B.compl₁₂ D.toLinearMap LinearMap.id).IsAlt := fun x ↦ by
   simpa using LieDerivation.isAltBilinSkew_iff.mp hD x
 
-/-- The *deformed bilinear form* `B_f(x, y) = B (f x) (f y)` obtained by pulling back `B` along a
-linear endomorphism `f`. -/
 def deformedMetric (B : LinearMap.BilinForm R L) (f : L →ₗ[R] L) : LinearMap.BilinForm R L :=
   B.compl₁₂ f f
 
-/-- Definitional unfolding of `LinearMap.BilinForm.deformedMetric`. -/
 theorem deformedMetric_def (B : LinearMap.BilinForm R L) (f : L →ₗ[R] L) :
     B.deformedMetric f = B.compl₁₂ f f := by rfl
 
@@ -600,21 +511,17 @@ theorem deformedMetric_def (B : LinearMap.BilinForm R L) (f : L →ₗ[R] L) :
 theorem deformedMetric_apply (B : LinearMap.BilinForm R L) (f : L →ₗ[R] L) (x y : L) :
     B.deformedMetric f x y = B (f x) (f y) := by rfl
 
-/-- Pulling back a symmetric bilinear form yields a symmetric bilinear form. -/
 theorem isSymm_deformedMetric {B : LinearMap.BilinForm R L} (hBs : B.IsSymm) (f : L →ₗ[R] L) :
     (B.deformedMetric f).IsSymm :=
   BilinForm.isSymm_iff.mpr (LinearMap.isSymm_iff_eq_flip.mpr (LinearMap.ext fun x ↦
     LinearMap.ext fun y ↦ hBs.eq (f x) (f y)))
 
-/-- Pulling back a nondegenerate bilinear form along a bijective linear endomorphism preserves
-nondegeneracy. -/
 theorem nondegenerate_deformedMetric {B : LinearMap.BilinForm R L} (hB : B.Nondegenerate)
     {f : L →ₗ[R] L} (hf : Function.Bijective f) : (B.deformedMetric f).Nondegenerate := by
   refine ⟨fun x hx ↦ hf.1 ?_, fun y hy ↦ hf.1 ?_⟩
   · rw [map_zero]; refine hB.1 (f x) fun w ↦ ?_; obtain ⟨y, rfl⟩ := hf.2 w; exact hx y
   · rw [map_zero]; refine hB.2 (f y) fun w ↦ ?_; obtain ⟨x, rfl⟩ := hf.2 w; exact hy x
 
-/-- Left-multiplication skew-symmetry for Chu's product with respect to `B.deformedMetric f`. -/
 theorem deformedMetric_leftMul_skew {B ω : LinearMap.BilinForm R L} (hBs : B.IsSymm)
     (hBinv : B.lieInvariant L) {f : L →ₗ[R] L} (hf : ∀ u v, B (f u) v = ω u v)
     {mul : L → L → L} (hchu : ∀ x y z, ω (mul x y) z = -ω y ⁅x, z⁆) (x y z : L) :
@@ -625,9 +532,6 @@ theorem deformedMetric_leftMul_skew {B ω : LinearMap.BilinForm R L} (hBs : B.Is
     hBinv x (f z) (f y), neg_neg]
   abel
 
-/-- Lie-admissibility of Chu's product: if `ω` is an alternating left-separating Lie $2$-cocycle
-and `mul` satisfies Chu's identity `ω (mul x y) z = -ω y [x, z]`, then
-`mul x y - mul y x = [x, y]`. -/
 theorem sub_eq_lie_of_chu {ω : LinearMap.BilinForm R L} (hωa : ω.IsAlt)
     (hωsep : ω.SeparatingLeft) (hωc : ω.IsLieTwoCocycle) {mul : L → L → L}
     (hchu : ∀ x y z, ω (mul x y) z = -ω y ⁅x, z⁆) (x y : L) :
@@ -642,9 +546,6 @@ theorem sub_eq_lie_of_chu {ω : LinearMap.BilinForm R L} (hωa : ω.IsAlt)
     abel
   rw [hsum, hωc x y z, neg_zero]
 
-/-- **Koszul's formula** (in $2$-scaled characteristic-free form): for any symmetric bilinear form
-`g` and Lie-admissible product `mul` whose left multiplications are `g`-skew,
-`2 • g (mul x y) z = g [x, y] z + g [z, x] y + g [z, y] x`. -/
 theorem two_nsmul_apply_leftMul_eq_koszul {g : LinearMap.BilinForm R L} (hg : g.IsSymm)
     {mul : L → L → L} (hlie : ∀ x y, mul x y - mul y x = ⁅x, y⁆)
     (hskew : ∀ x y z, g (mul x y) z + g y (mul x z) = 0) (x y z : L) :
@@ -668,12 +569,10 @@ section SymplecticQuadratic
 
 variable {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L] [FiniteDimensional K L]
 
-/-- Unique linear endomorphism `D` satisfying `B (D x) y = ω x y`. -/
 noncomputable def sympQuadDeriv (B : LinearMap.BilinForm K L) (hB : B.Nondegenerate)
     (ω : LinearMap.BilinForm K L) : L →ₗ[K] L :=
   ω.symmCompOfNondegenerate B hB
 
-/-- Definitional unfolding of `LinearMap.BilinForm.sympQuadDeriv`. -/
 theorem sympQuadDeriv_def (B : LinearMap.BilinForm K L) (hB : B.Nondegenerate)
     (ω : LinearMap.BilinForm K L) :
     sympQuadDeriv B hB ω = ω.symmCompOfNondegenerate B hB := by rfl
@@ -683,8 +582,6 @@ theorem bilin_sympQuadDeriv_apply (B : LinearMap.BilinForm K L) (hB : B.Nondegen
     (ω : LinearMap.BilinForm K L) (x y : L) : B (sympQuadDeriv B hB ω x) y = ω x y :=
   ω.symmCompOfNondegenerate_left_apply hB y x
 
-/-- The canonical Lie derivation `D` associated to a symplectic quadratic Lie algebra `(L, B, ω)`
-via `B (D x) y = ω x y`. -/
 noncomputable def sympQuadLieDerivation (B : LinearMap.BilinForm K L) (hBs : B.IsSymm)
     (hB : B.Nondegenerate) (hBinv : B.lieInvariant L)
     (ω : LinearMap.BilinForm K L) (hωa : ω.IsAlt) (hωc : ω.IsLieTwoCocycle) :
@@ -724,7 +621,6 @@ theorem bilin_sympQuadLieDerivation_apply (B : LinearMap.BilinForm K L) (hBs : B
     B (sympQuadLieDerivation B hBs hB hBinv ω hωa hωc x) y = ω x y :=
   bilin_sympQuadDeriv_apply B hB ω x y
 
-/-- `sympQuadLieDerivation` is alternating `B`-skew. -/
 theorem isAltBilinSkew_sympQuadLieDerivation (B : LinearMap.BilinForm K L) (hBs : B.IsSymm)
     (hB : B.Nondegenerate) (hBinv : B.lieInvariant L)
     (ω : LinearMap.BilinForm K L) (hωa : ω.IsAlt) (hωc : ω.IsLieTwoCocycle) :
@@ -732,14 +628,12 @@ theorem isAltBilinSkew_sympQuadLieDerivation (B : LinearMap.BilinForm K L) (hBs 
   rw [LieDerivation.isAltBilinSkew_iff]
   intro x; rw [bilin_sympQuadLieDerivation_apply]; exact hωa.self_eq_zero x
 
-/-- `sympQuadLieDerivation` is `B`-skew. -/
 theorem isBilinSkew_sympQuadLieDerivation (B : LinearMap.BilinForm K L) (hBs : B.IsSymm)
     (hB : B.Nondegenerate) (hBinv : B.lieInvariant L)
     (ω : LinearMap.BilinForm K L) (hωa : ω.IsAlt) (hωc : ω.IsLieTwoCocycle) :
     (sympQuadLieDerivation B hBs hB hBinv ω hωa hωc).IsBilinSkew B :=
   (isAltBilinSkew_sympQuadLieDerivation B hBs hB hBinv ω hωa hωc).isBilinSkew hBs
 
-/-- When `ω` is nondegenerate, `sympQuadLieDerivation` is bijective. -/
 theorem bijective_sympQuadLieDerivation (B : LinearMap.BilinForm K L) (hBs : B.IsSymm)
     (hB : B.Nondegenerate) (hBinv : B.lieInvariant L)
     (ω : LinearMap.BilinForm K L) (hωa : ω.IsAlt) (hω : ω.Nondegenerate)
@@ -749,8 +643,6 @@ theorem bijective_sympQuadLieDerivation (B : LinearMap.BilinForm K L) (hBs : B.I
       ((ω.toDual hω).trans (B.toDual hB).symm) := funext fun _ ↦ rfl
   rw [heq]; exact ((ω.toDual hω).trans (B.toDual hB).symm).bijective
 
-/-- `[BBM]` Koszul formula for the deformed metric of a symplectic quadratic Lie algebra `(L, B, ω)`
-and any product satisfying Chu's identity. -/
 theorem two_nsmul_deformedMetric_sympQuad_eq_koszul (B : LinearMap.BilinForm K L) (hBs : B.IsSymm)
     (hB : B.Nondegenerate) (hBinv : B.lieInvariant L)
     (ω : LinearMap.BilinForm K L) (hωa : ω.IsAlt) (hω : ω.Nondegenerate)
@@ -772,8 +664,6 @@ end LinearMap.BilinForm
 
 namespace LieAlgebra
 
-/-- **`[BBM]` nilpotency theorem**: every finite-dimensional symplectic quadratic Lie algebra over a
-field of characteristic zero is nilpotent. -/
 theorem isNilpotent_of_symplecticQuadratic {K L : Type*} [Field K] [CharZero K]
     [LieRing L] [LieAlgebra K L] [FiniteDimensional K L]
     (B : LinearMap.BilinForm K L) (hBs : B.IsSymm) (hB : B.Nondegenerate)
@@ -785,8 +675,6 @@ theorem isNilpotent_of_symplecticQuadratic {K L : Type*} [Field K] [CharZero K]
 
 end LieAlgebra
 
-/-! ### Part 4: Symplectic Quadratic Lift to `LieAlgebra.Cotangent R T` and Witnesses -/
-
 namespace LieAlgebra.Cotangent
 
 section Lift
@@ -795,8 +683,6 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 
 variable {R T : Type*} [CommRing R] [LieRing T] [LieAlgebra R T]
 
-/-- Lift of a Lie derivation `δ : LieDerivation R T T` to a Lie derivation on `Cotangent R T`,
-acting by `(α, x) ↦ (-α ∘ δ, δ x)`. -/
 def liftDeriv (δ : LieDerivation R T T) :
     LieDerivation R (Cotangent R T) (Cotangent R T) where
   toFun u := ⟨-(u.dual.comp δ.toLinearMap), PUnit.unit, δ u.act⟩
@@ -836,17 +722,14 @@ def liftDeriv (δ : LieDerivation R T T) :
 @[simp, grind =] theorem liftDeriv_act (δ : LieDerivation R T T) (u : Cotangent R T) :
     (liftDeriv δ u).act = δ u.act := by rfl
 
-/-- `liftDeriv δ` is alternating `Cotangent.bilinForm R T`-skew in every characteristic. -/
 theorem isAltBilinSkew_liftDeriv (δ : LieDerivation R T T) :
     (liftDeriv δ).IsAltBilinSkew (bilinForm R T) := by
   rw [LieDerivation.isAltBilinSkew_iff]; intro u; rw [bilinForm_apply]; simp
 
-/-- `liftDeriv δ` is `Cotangent.bilinForm R T`-skew in every characteristic. -/
 theorem isBilinSkew_liftDeriv (δ : LieDerivation R T T) :
     (liftDeriv δ).IsBilinSkew (bilinForm R T) :=
   (isAltBilinSkew_liftDeriv δ).isBilinSkew (DoubleExtension.isSymm_bilinForm _ _)
 
-/-- If `δ` is bijective, its cotangent lift `liftDeriv δ` is bijective. -/
 theorem bijective_liftDeriv {δ : LieDerivation R T T} (hδ : Function.Bijective δ) :
     Function.Bijective (liftDeriv δ) := by
   let e : T ≃ₗ[R] T := LinearEquiv.ofBijective δ.toLinearMap hδ
@@ -864,16 +747,12 @@ theorem bijective_liftDeriv {δ : LieDerivation R T T} (hδ : Function.Bijective
     · rfl
     · exact e.apply_symm_apply u.act
 
-/-- The canonical alternating bilinear $2$-cocycle `ω_δ(u, v) = B(liftDeriv δ u, v)` on
-`Cotangent R T`. -/
 def liftOmega (δ : LieDerivation R T T) : LinearMap.BilinForm R (Cotangent R T) :=
   (bilinForm R T).compl₁₂ (liftDeriv δ).toLinearMap LinearMap.id
 
-/-- Definitional unfolding of `LieAlgebra.Cotangent.liftOmega`. -/
 theorem liftOmega_def (δ : LieDerivation R T T) :
     liftOmega δ = (bilinForm R T).compl₁₂ (liftDeriv δ).toLinearMap LinearMap.id := by rfl
 
-/-- Unfolding `liftOmega δ u v` via `bilinForm R T (liftDeriv δ u) v`. -/
 theorem liftOmega_eq_bilinForm_liftDeriv (δ : LieDerivation R T T)
     (u v : Cotangent R T) : liftOmega δ u v = bilinForm R T (liftDeriv δ u) v := by rfl
 
@@ -881,17 +760,14 @@ theorem liftOmega_eq_bilinForm_liftDeriv (δ : LieDerivation R T T)
     liftOmega δ u v = v.dual (δ u.act) - u.dual (δ v.act) := by
   rw [liftOmega_eq_bilinForm_liftDeriv, bilinForm_apply]; simp [sub_eq_neg_add]
 
-/-- `liftOmega δ` is alternating in every characteristic. -/
 theorem isAlt_liftOmega (δ : LieDerivation R T T) : (liftOmega δ).IsAlt :=
   LinearMap.BilinForm.isAlt_bilinDeriv (bilinForm R T) (liftDeriv δ) (isAltBilinSkew_liftDeriv δ)
 
-/-- `liftOmega δ` is a Lie $2$-cocycle on `Cotangent R T`. -/
 theorem isLieTwoCocycle_liftOmega (δ : LieDerivation R T T) : (liftOmega δ).IsLieTwoCocycle :=
   LinearMap.BilinForm.isLieTwoCocycle_bilinDeriv (bilinForm R T)
     (DoubleExtension.isSymm_bilinForm _ _) (DoubleExtension.lieInvariant_bilinForm _ _)
     (liftDeriv δ) (isBilinSkew_liftDeriv δ)
 
-/-- When `T` is a projective `R`-module and `δ` is bijective, `liftOmega δ` is nondegenerate. -/
 theorem nondegenerate_liftOmega [Module.Projective R T] {δ : LieDerivation R T T}
     (hδ : Function.Bijective δ) : (liftOmega δ).Nondegenerate := by
   have hB : (bilinForm R T).Nondegenerate := nondegenerate_bilinForm
@@ -907,9 +783,6 @@ section Witnesses
 open scoped TrivialLieModule
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-/-- Over any nontrivial commutative ring `R`, the identity derivation on the abelian Lie algebra
-`TrivialLieModule R PUnit.{1} R` lifts to a nontrivial symplectic quadratic structure on its
-cotangent Lie algebra `Cotangent R (TrivialLieModule R PUnit.{1} R)`. -/
 theorem abelianLiftWitness (R : Type*) [CommRing R] [Nontrivial R] :
     let T := TrivialLieModule R PUnit.{1} R
     let δ : LieDerivation R T T :=
@@ -928,8 +801,6 @@ theorem abelianLiftWitness (R : Type*) [CommRing R] [Nontrivial R] :
   have hact := congrArg (fun u : Cotangent R T ↦ (TrivialLieModule.equiv R PUnit.{1} R) u.act) h
   simp at hact
 
-/-- Negative sharpness witness: for the zero derivation `δ = 0` on any nontrivial Lie algebra `T`,
-`liftOmega (0 : LieDerivation R T T)` is degenerate. -/
 theorem not_nondegenerate_liftOmega_zero (R T : Type*) [CommRing R] [LieRing T] [LieAlgebra R T]
     [Nontrivial T] : ¬ (liftOmega (0 : LieDerivation R T T)).Nondegenerate := by
   intro hnd; obtain ⟨t, ht⟩ := exists_ne (0 : T)

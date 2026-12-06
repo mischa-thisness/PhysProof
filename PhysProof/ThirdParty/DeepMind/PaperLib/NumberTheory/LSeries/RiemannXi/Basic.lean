@@ -18,142 +18,75 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import TauCeti.NumberTheory.LSeries.RiemannZeta
 
-/-!
-# The Riemann $\xi$-Function, Vertical-Strip Decay, and Vertical-Line Contour Shifting
-
-This module defines the classical Riemann $\xi$-function and Hardy–Riemann $\Xi$-function
-directly on top of `TauCeti.LFunctions.zetaEntireCompletion` and develops their analytic
-properties, uniform exponential vertical-strip decay, vertical integrability, and general
-vertical-line contour-shifting and single-pole residue theorems for `verticalLineIntegral`:
-
-1. **Canonical definitions and basic symmetries**:
-   $\xi(s) = \frac{1}{2}\,\text{zetaEntireCompletion}(s)$ (`riemannXi`) and
-   $\Xi(\tau) = \xi(\frac{1}{2} + i\tau)$ (`riemannBigXi`), entireness, functional equations
-   $\xi(1 - s) = \xi(s)$ and $\Xi(-\tau) = \Xi(\tau)$, Schwarz reflection
-   $\xi(\overline{s}) = \overline{\xi(s)}$, reality on $\mathbb{R}$ and on the critical line,
-   special values $\xi(0) = \xi(1) = \frac{1}{2}$ and $\mathrm{Re}\,\xi(\frac{1}{2}) > 0$,
-   explicit Gamma–zeta factorizations, and zero equivalences with $\zeta(s)$ and Hardy's $Z(t)$.
-2. **Uniform exponential decay and vertical integrability**:
-   for every vertical strip $a \le \mathrm{Re}(s) \le b$ and every $\delta < \pi / 4$,
-   $\|\xi(s)\| \le C e^{-\delta |\mathrm{Im}(s)|}$ uniformly on the strip
-   (`exists_norm_riemannXi_le_exp_neg_mul`), yielding `Complex.VerticalIntegrable` for $\xi$,
-   subexponentially and polynomially weighted products with $\xi$, $x^{-s}\xi(s)$ ($x > 0$), and
-   $\xi(s) / (s - w)$ ($\mathrm{Re}(s) \ne \mathrm{Re}(w)$).
-3. **Vertical-line contour shifting and simple-pole residues**:
-   general Cauchy–Goursat contour shift `verticalLineIntegral_eq_of_differentiableOn_strip` and
-   single simple-pole residue shift `verticalLineIntegral_sub_eq_of_simple_pole` for
-   `verticalLineIntegral`, together with uniform-decay corollaries and direct applications to
-   $\xi(s)$ and $\xi(s) / (s - w)$.
-
-## Main declarations
-
-- `riemannXi`, `riemannXi_def`, `two_mul_riemannXi`, `riemannBigXi`, `riemannBigXi_def`
-- `differentiable_riemannXi`, `analyticOnNhd_riemannXi`, `continuous_riemannXi`,
-  `differentiable_riemannBigXi`, `analyticOnNhd_riemannBigXi`, `continuous_riemannBigXi`
-- `riemannXi_one_sub`, `riemannBigXi_neg`, `riemannXi_conj`, `riemannXi_ofReal_im_eq_zero`,
-  `riemannBigXi_ofReal_im_eq_zero`
-- `riemannXi_zero`, `riemannXi_one`, `riemannXi_half_ne_zero`, `riemannXi_half_re_pos`
-- `riemannXi_eq_mul_completedRiemannZeta`, `riemannXi_eq_mul_Gamma_mul_riemannZeta`,
-  `riemannXi_eq_zero_iff_riemannZeta_eq_zero`, `re_mem_Ioo_of_riemannXi_eq_zero`,
-  `riemannBigXi_ofReal_eq_zero_iff_hardyZ`
-- `exists_norm_riemannXi_le_exp_neg_mul`, `verticalIntegrable_riemannXi`,
-  `verticalIntegrable_riemannXi_mul_of_norm_le`, `verticalIntegrable_mul_riemannXi_of_norm_le`,
-  `verticalIntegrable_riemannXi_mul_of_poly_bound`, `verticalIntegrable_cpow_neg_mul_riemannXi`,
-  `verticalIntegrable_riemannXi_div_sub`
-- `verticalLineIntegral_eq_of_differentiableOn_strip`,
-  `verticalLineIntegral_eq_of_differentiableOn_strip_of_uniform_decay`,
-  `verticalLineIntegral_sub_eq_of_simple_pole`,
-  `verticalLineIntegral_sub_eq_of_simple_pole_of_uniform_decay`,
-  `verticalLineIntegral_riemannXi_eq`, `verticalLineIntegral_riemannXi_div_sub_eq`
--/
+/-! The Riemann $\xi$-Function, Vertical-Strip Decay, and Vertical-Line Contour Shifting — This module defines the classical Riemann $\xi$-function and Hardy–Riemann $\Xi$-function. -/
 
 @[expose] public section
 
 open Complex Real Filter MeasureTheory Set Topology
 open scoped ComplexConjugate ComplexOrder Interval
 
-/-! ### 1. Canonical definitions, analyticity, symmetries, special values, and zeros -/
-
 section BasicProperties
 
-/-- The Riemann $\xi$-function $\xi(s) = \frac{1}{2} s(s - 1) \pi^{-s/2} \Gamma(s/2) \zeta(s)$,
-defined globally as $\frac{1}{2}$ times `TauCeti.LFunctions.zetaEntireCompletion`. -/
 noncomputable def riemannXi (s : ℂ) : ℂ :=
   (1 / 2 : ℂ) * TauCeti.LFunctions.zetaEntireCompletion s
 
-/-- Definitional unfolding of `riemannXi`. -/
 theorem riemannXi_def (s : ℂ) :
     riemannXi s = (1 / 2 : ℂ) * TauCeti.LFunctions.zetaEntireCompletion s :=
   rfl
 
-/-- Twice `riemannXi` equals `TauCeti.LFunctions.zetaEntireCompletion`. -/
 @[simp, grind =]
 theorem two_mul_riemannXi (s : ℂ) :
     2 * riemannXi s = TauCeti.LFunctions.zetaEntireCompletion s := by
   rw [riemannXi_def]
   ring
 
-/-- The centered Riemann $\Xi$-function $\Xi(\tau) = \xi(\frac{1}{2} + i\tau)$. -/
 noncomputable def riemannBigXi (τ : ℂ) : ℂ :=
   riemannXi (1 / 2 + τ * I)
 
-/-- Definitional unfolding of `riemannBigXi`. -/
 theorem riemannBigXi_def (τ : ℂ) :
     riemannBigXi τ = riemannXi (1 / 2 + τ * I) :=
   rfl
 
-/-- `riemannXi` is an entire function. -/
 @[fun_prop]
 theorem differentiable_riemannXi : Differentiable ℂ riemannXi :=
   (differentiable_const (1 / 2 : ℂ)).mul TauCeti.LFunctions.differentiable_zetaEntireCompletion
 
-/-- `riemannXi` is complex analytic on all of `ℂ`. -/
 theorem analyticOnNhd_riemannXi : AnalyticOnNhd ℂ riemannXi univ :=
   differentiable_riemannXi.differentiableOn.analyticOnNhd isOpen_univ
 
-/-- `riemannXi` is continuous on `ℂ`. -/
 @[fun_prop]
 theorem continuous_riemannXi : Continuous riemannXi :=
   differentiable_riemannXi.continuous
 
-/-- `riemannBigXi` is an entire function. -/
 @[fun_prop]
 theorem differentiable_riemannBigXi : Differentiable ℂ riemannBigXi :=
   differentiable_riemannXi.comp
     ((differentiable_const (1 / 2 : ℂ)).add (differentiable_id.mul_const I))
 
-/-- `riemannBigXi` is complex analytic on all of `ℂ`. -/
 theorem analyticOnNhd_riemannBigXi : AnalyticOnNhd ℂ riemannBigXi univ :=
   differentiable_riemannBigXi.differentiableOn.analyticOnNhd isOpen_univ
 
-/-- `riemannBigXi` is continuous on `ℂ`. -/
 @[fun_prop]
 theorem continuous_riemannBigXi : Continuous riemannBigXi :=
   differentiable_riemannBigXi.continuous
 
-/-- Functional equation $\xi(1 - s) = \xi(s)$. -/
 theorem riemannXi_one_sub (s : ℂ) : riemannXi (1 - s) = riemannXi s := by
   rw [riemannXi_def, riemannXi_def, TauCeti.LFunctions.zetaEntireCompletion_one_sub]
 
-/-- Evenness $\Xi(-\tau) = \Xi(\tau)$ of the centered Riemann $\Xi$-function. -/
 theorem riemannBigXi_neg (τ : ℂ) : riemannBigXi (-τ) = riemannBigXi τ := by
   rw [riemannBigXi_def, riemannBigXi_def,
     show (1 / 2 : ℂ) + -τ * I = 1 - (1 / 2 + τ * I) by ring, riemannXi_one_sub]
 
-/-- Schwarz reflection symmetry $\xi(\overline{s}) = \overline{\xi(s)}$. -/
 theorem riemannXi_conj (s : ℂ) :
     riemannXi (starRingEnd ℂ s) = starRingEnd ℂ (riemannXi s) := by
   rw [riemannXi_def, riemannXi_def, map_mul, ExplicitPrimeAbundancy.zetaEntireCompletion_conj]
   congr 1
   simp [map_ofNat]
 
-/-- `riemannXi` takes real values on the real axis. -/
 theorem riemannXi_ofReal_im_eq_zero (x : ℝ) : (riemannXi (x : ℂ)).im = 0 := by
   refine Complex.conj_eq_iff_im.mp ?_
   rw [← riemannXi_conj, Complex.conj_ofReal]
 
-/-- `riemannBigXi` takes real values on the real axis (equivalently, $\xi$ is real on the
-critical line $\mathrm{Re}(s) = \frac{1}{2}$). -/
 theorem riemannBigXi_ofReal_im_eq_zero (t : ℝ) : (riemannBigXi (t : ℂ)).im = 0 := by
   refine Complex.conj_eq_iff_im.mp ?_
   rw [riemannBigXi_def, ← riemannXi_conj]
@@ -162,29 +95,23 @@ theorem riemannBigXi_ofReal_im_eq_zero (t : ℝ) : (riemannBigXi (t : ℂ)).im =
     ring
   rw [hconj, riemannXi_one_sub]
 
-/-- Special value $\xi(0) = \frac{1}{2}$. -/
 @[simp]
 theorem riemannXi_zero : riemannXi 0 = 1 / 2 := by
   simp [riemannXi_def]
 
-/-- Special value $\xi(1) = \frac{1}{2}$. -/
 @[simp]
 theorem riemannXi_one : riemannXi 1 = 1 / 2 := by
   simp [riemannXi_def]
 
-/-- Nonvanishing at the center of symmetry: $\xi(\frac{1}{2}) \ne 0$. -/
 theorem riemannXi_half_ne_zero : riemannXi (1 / 2) ≠ 0 := by
   rw [riemannXi_def]
   exact mul_ne_zero (by norm_num) ExplicitPrimeAbundancy.zetaEntireCompletion_half_ne_zero
 
-/-- Away from $s = 0$ and $s = 1$, $\xi(s) = \frac{1}{2} s(s - 1)\Lambda(s)$. -/
 theorem riemannXi_eq_mul_completedRiemannZeta {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1) :
     riemannXi s = (1 / 2 : ℂ) * s * (s - 1) * completedRiemannZeta s := by
   rw [riemannXi_def, TauCeti.LFunctions.zetaEntireCompletion_eq_mul hs0 hs1]
   ring
 
-/-- Away from $s = 0$, $s = 1$, and the nonpositive even integers $s = -2n$ ($n \in \mathbb{N}$),
-$\xi(s) = (s - 1)\pi^{-s/2}\Gamma(1 + s/2)\zeta(s)$. -/
 theorem riemannXi_eq_mul_Gamma_mul_riemannZeta {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1)
     (hsneg : ∀ n : ℕ, s / 2 ≠ -(n : ℂ)) :
     riemannXi s =
@@ -202,7 +129,6 @@ theorem riemannXi_eq_mul_Gamma_mul_riemannZeta {s : ℂ} (hs0 : s ≠ 0) (hs1 : 
   rw [hcomp, Gammaℝ_def, hGam]
   ring
 
-/-- Strict positivity of the real value $\xi(\frac{1}{2}) > 0$. -/
 theorem riemannXi_half_re_pos : 0 < (riemannXi (1 / 2)).re := by
   have h0 : (1 / 2 : ℂ) ≠ 0 := by norm_num
   have h1 : (1 / 2 : ℂ) ≠ 1 := by norm_num
@@ -235,8 +161,6 @@ theorem riemannXi_half_re_pos : 0 < (riemannXi (1 / 2)).re := by
     nlinarith
   exact mul_pos_of_neg_of_neg hfac_neg hζ_re
 
-/-- Inside the open critical strip $0 < \mathrm{Re}(s) < 1$, $\xi(s) = 0$ if and only if
-$\zeta(s) = 0$. -/
 theorem riemannXi_eq_zero_iff_riemannZeta_eq_zero {s : ℂ} (h0 : 0 < s.re) (h1 : s.re < 1) :
     riemannXi s = 0 ↔ riemannZeta s = 0 := by
   have hs0 : s ≠ 0 := fun h ↦ by simp [h] at h0
@@ -253,7 +177,6 @@ theorem riemannXi_eq_zero_iff_riemannZeta_eq_zero {s : ℂ} (h0 : 0 < s.re) (h1 
     · exact Complex.Gamma_ne_zero_of_re_pos (by simp; linarith)
   simp [hpre]
 
-/-- Every zero of `riemannXi` lies in the open critical strip $0 < \mathrm{Re}(s) < 1$. -/
 theorem re_mem_Ioo_of_riemannXi_eq_zero {s : ℂ} (hs : riemannXi s = 0) :
     0 < s.re ∧ s.re < 1 := by
   have hcomp : TauCeti.LFunctions.zetaEntireCompletion s = 0 := by
@@ -261,7 +184,6 @@ theorem re_mem_Ioo_of_riemannXi_eq_zero {s : ℂ} (hs : riemannXi s = 0) :
   have hstrip := ExplicitPrimeAbundancy.zero_strip_of_zetaEntireCompletion_eq_zero hcomp
   exact ⟨hstrip.1, hstrip.2.1⟩
 
-/-- Real zeros of $\Xi(t)$ coincide with the zeros of Hardy's $Z$-function $Z(t)$. -/
 theorem riemannBigXi_ofReal_eq_zero_iff_hardyZ (t : ℝ) :
     riemannBigXi (t : ℂ) = 0 ↔ hardyZ t = 0 := by
   rw [riemannBigXi_def,
@@ -270,12 +192,8 @@ theorem riemannBigXi_ofReal_eq_zero_iff_hardyZ (t : ℝ) :
 
 end BasicProperties
 
-/-! ### 2. Uniform exponential vertical-strip decay and vertical integrability -/
-
 section VerticalDecay
 
-/-- Elementary polynomial-vs-exponential domination: for `η > 0`, `k : ℕ`, and `u ≥ 0`,
-`u ^ k ≤ k! * η⁻¹ ^ k * exp (η * u)`. -/
 private lemma pow_le_factorial_mul_inv_pow_mul_exp {η u : ℝ} (hη : 0 < η) (hu : 0 ≤ u) (k : ℕ) :
     u ^ k ≤ (k.factorial : ℝ) * η⁻¹ ^ k * Real.exp (η * u) := by
   have hpow := Real.pow_div_factorial_le_exp (η * u) (mul_nonneg hη.le hu) k
@@ -290,7 +208,6 @@ private lemma pow_le_factorial_mul_inv_pow_mul_exp {η u : ℝ} (hη : 0 < η) (
     linear_combination u ^ k * hη_cancel
   linarith
 
-/-- Uniform Stirling bound for `Γ(s / 2)` on `1/2 ≤ Re s ≤ B` (`1 ≤ B`) and `|Im s| ≥ 2`. -/
 private lemma norm_Gamma_half_le_of_half_le_re {B : ℝ} (hB : 1 ≤ B) {s : ℂ}
     (hs_lo : (1 / 2 : ℝ) ≤ s.re) (hs_hi : s.re ≤ B) (him2 : 2 ≤ |s.im|) :
     ‖Complex.Gamma (s / 2)‖ ≤
@@ -359,8 +276,6 @@ private lemma norm_Gamma_half_le_of_half_le_re {B : ℝ} (hB : 1 ≤ B) {s : ℂ
     _ = Real.exp (Real.pi * B / 4 + 3) * (|s.im| + B + 2) ^ m *
           Real.exp (-(Real.pi / 4) * |s.im|) := by ring
 
-/-- Uniform exponential decay of `riemannXi` on the right-half strip `1/2 ≤ Re s ≤ B`
-(with `1 ≤ B`) for any decay rate `δ < π / 4`. -/
 private lemma exists_norm_riemannXi_le_exp_of_half_le_re {B δ : ℝ} (hB : 1 ≤ B)
     (hδ : δ < Real.pi / 4) :
     ∃ C > 0, ∀ s : ℂ, (1 / 2 : ℝ) ≤ s.re → s.re ≤ B →
@@ -451,9 +366,6 @@ private lemma exists_norm_riemannXi_le_exp_of_half_le_re {B δ : ℝ} (hB : 1 �
       _ ≤ max (max C₁ 1) C₂ * Real.exp (-δ * |s.im|) :=
           mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.exp_pos _).le
 
-/-- **Uniform exponential vertical-strip decay of `riemannXi`.** For any vertical strip
-$a \le \mathrm{Re}(s) \le b$ and any decay exponent $\delta < \pi / 4$, there exists $C > 0$ such
-that $\|\xi(s)\| \le C e^{-\delta |\mathrm{Im}(s)|}$ for all $s$ in the strip. -/
 theorem exists_norm_riemannXi_le_exp_neg_mul {a b δ : ℝ} (hδ : δ < Real.pi / 4) :
     ∃ C > 0, ∀ s : ℂ, a ≤ s.re → s.re ≤ b → ‖riemannXi s‖ ≤ C * Real.exp (-δ * |s.im|) := by
   set B : ℝ := max (max b (1 - a)) 1
@@ -471,9 +383,6 @@ theorem exists_norm_riemannXi_le_exp_neg_mul {a b δ : ℝ} (hδ : δ < Real.pi 
     rw [← him]
     exact hbd (1 - s) h1s_lo h1s_hi
 
-/-- Vertical integrability of `riemannXi s * g s` along $\mathrm{Re}(s) = \sigma$ whenever `g` is
-a.e. strongly measurable on the line and grows at most subexponentially with rate
-$\delta < \pi / 4$: $\|g(\sigma + i t)\| \le C e^{\delta |t|}$. -/
 theorem verticalIntegrable_riemannXi_mul_of_norm_le {g : ℂ → ℂ} {σ δ C : ℝ}
     (hδ : δ < Real.pi / 4)
     (hg_meas : AEStronglyMeasurable (fun y : ℝ ↦ g ((σ : ℂ) + (y : ℂ) * I)) volume)
@@ -501,8 +410,6 @@ theorem verticalIntegrable_riemannXi_mul_of_norm_le {g : ℂ → ℂ} {σ δ C :
           congr 2
           ring
 
-/-- Vertical integrability of `g s * riemannXi s` along $\mathrm{Re}(s) = \sigma$ under
-subexponential growth $\|g(\sigma + i t)\| \le C e^{\delta |t|}$ with $\delta < \pi / 4$. -/
 theorem verticalIntegrable_mul_riemannXi_of_norm_le {g : ℂ → ℂ} {σ δ C : ℝ}
     (hδ : δ < Real.pi / 4)
     (hg_meas : AEStronglyMeasurable (fun y : ℝ ↦ g ((σ : ℂ) + (y : ℂ) * I)) volume)
@@ -511,8 +418,6 @@ theorem verticalIntegrable_mul_riemannXi_of_norm_le {g : ℂ → ℂ} {σ δ C :
   refine (verticalIntegrable_riemannXi_mul_of_norm_le hδ hg_meas hg_bound).congr
     (Eventually.of_forall fun y ↦ mul_comm _ _)
 
-/-- Vertical integrability of `riemannXi s * g s` along $\mathrm{Re}(s) = \sigma$ whenever `g` has
-at most polynomial growth $\|g(\sigma + i t)\| \le C (1 + |t|)^k$ ($k \in \mathbb{N}$). -/
 theorem verticalIntegrable_riemannXi_mul_of_poly_bound {g : ℂ → ℂ} {σ C : ℝ} {k : ℕ}
     (hg_meas : AEStronglyMeasurable (fun y : ℝ ↦ g ((σ : ℂ) + (y : ℂ) * I)) volume)
     (hg_bound : ∀ y : ℝ, ‖g ((σ : ℂ) + (y : ℂ) * I)‖ ≤ C * (1 + |y|) ^ k) :
@@ -536,14 +441,11 @@ theorem verticalIntegrable_riemannXi_mul_of_poly_bound {g : ℂ → ℂ} {σ C :
         rw [mul_add, mul_one, Real.exp_add]
         ring
 
-/-- `riemannXi` is vertically integrable on every vertical line $\mathrm{Re}(s) = \sigma$. -/
 theorem verticalIntegrable_riemannXi (σ : ℝ) : Complex.VerticalIntegrable riemannXi σ := by
   have h := verticalIntegrable_riemannXi_mul_of_norm_le (g := fun _ ↦ (1 : ℂ)) (σ := σ) (δ := 0)
     (C := 1) (by linarith [Real.pi_pos]) aestronglyMeasurable_const (fun _ ↦ by simp)
   exact h.congr (Eventually.of_forall fun _ ↦ mul_one _)
 
-/-- For $x > 0$ and any $\sigma \in \mathbb{R}$, $s \mapsto x^{-s}\xi(s)$ is vertically integrable
-along $\mathrm{Re}(s) = \sigma$. -/
 theorem verticalIntegrable_cpow_neg_mul_riemannXi {x : ℝ} (hx : 0 < x) (σ : ℝ) :
     Complex.VerticalIntegrable (fun s ↦ (x : ℂ) ^ (-s) * riemannXi s) σ := by
   have hx_ne : (x : ℂ) ≠ 0 := ofReal_ne_zero.mpr hx.ne'
@@ -559,8 +461,6 @@ theorem verticalIntegrable_cpow_neg_mul_riemannXi {x : ℝ} (hx : 0 < x) (σ : �
   rw [Complex.norm_cpow_eq_rpow_re_of_pos hx]
   simp
 
-/-- For $\sigma \ne \mathrm{Re}(w)$, $s \mapsto \xi(s) / (s - w)$ is vertically integrable along
-$\mathrm{Re}(s) = \sigma$. -/
 theorem verticalIntegrable_riemannXi_div_sub {σ : ℝ} {w : ℂ} (hσ : σ ≠ w.re) :
     Complex.VerticalIntegrable (fun s ↦ riemannXi s / (s - w)) σ := by
   have hdist : 0 < |σ - w.re| := abs_pos.mpr (sub_ne_zero.mpr hσ)
@@ -581,12 +481,8 @@ theorem verticalIntegrable_riemannXi_div_sub {σ : ℝ} {w : ℂ} (hσ : σ ≠ 
 
 end VerticalDecay
 
-/-! ### 3. General vertical-line contour shifting and simple-pole residues -/
-
 section ContourShifting
 
-/-- Helper: pass from a constant rectangle boundary integral `2 * π * I * R` for all sufficiently
-large heights `T` to `verticalLineIntegral b f - verticalLineIntegral a f = R`. -/
 private lemma verticalLineIntegral_sub_of_rect_boundary_eq {a b : ℝ} {f : ℂ → ℂ} {R : ℂ}
     (hint_a : Complex.VerticalIntegrable f a)
     (hint_b : Complex.VerticalIntegrable f b)
@@ -626,11 +522,6 @@ private lemma verticalLineIntegral_sub_of_rect_boundary_eq {a b : ℝ} {f : ℂ 
         field_simp [h2pi]
     _ = 2 * (Real.pi : ℂ) * I * R := hlimit_eq
 
-/-- **Vertical-line Cauchy–Goursat contour shift.** If $a \le b$, $f$ is continuous on the closed
-vertical strip $\{z : a \le \mathrm{Re}(z) \le b\}$, complex differentiable on the open strip
-$\{z : a < \mathrm{Re}(z) < b\}$, vertically integrable along $\mathrm{Re}(z) = a$ and
-$\mathrm{Re}(z) = b$, and the horizontal segments $\int_a^b f(x \pm i T)\,dx$ tend to $0$ as
-$T \to +\infty$, then `verticalLineIntegral a f = verticalLineIntegral b f`. -/
 theorem verticalLineIntegral_eq_of_differentiableOn_strip {a b : ℝ} {f : ℂ → ℂ}
     (hab : a ≤ b)
     (hcont : ContinuousOn f {z : ℂ | a ≤ z.re ∧ z.re ≤ b})
@@ -664,8 +555,6 @@ theorem verticalLineIntegral_eq_of_differentiableOn_strip {a b : ℝ} {f : ℂ �
     simpa only [hz_re, hw_re, hz_im, hw_im, smul_eq_mul, mul_zero] using hcg
   exact (sub_eq_zero.mp hsub).symm
 
-/-- Helper: uniform vanishing of a horizontal segment integrand on `x ∈ [a, b]` implies the
-horizontal interval integral tends to `0`. -/
 private lemma tendsto_intervalIntegral_zero_of_uniform_bound {a b : ℝ} {F : ℝ → ℝ → ℂ} {B : ℝ → ℝ}
     (hab : a ≤ b) (hB : Tendsto B atTop (𝓝 0))
     (hbound : ∀ᶠ T in atTop, ∀ x ∈ Icc a b, ‖F T x‖ ≤ B T) :
@@ -677,9 +566,6 @@ private lemma tendsto_intervalIntegral_zero_of_uniform_bound {a b : ℝ} {F : �
   exact intervalIntegral.norm_integral_le_of_norm_le_const fun x hx ↦
     hT x (by rw [uIoc_of_le hab] at hx; exact ⟨hx.1.le, hx.2⟩)
 
-/-- **Vertical-line contour shift under uniform horizontal decay.** Specialization of
-`verticalLineIntegral_eq_of_differentiableOn_strip` when `‖f (x ± i T)‖ ≤ B T` uniformly for
-`x ∈ [a, b]` with `B T → 0` as `T → +∞`. -/
 theorem verticalLineIntegral_eq_of_differentiableOn_strip_of_uniform_decay
     {a b : ℝ} {f : ℂ → ℂ} {B : ℝ → ℝ}
     (hab : a ≤ b)
@@ -695,13 +581,6 @@ theorem verticalLineIntegral_eq_of_differentiableOn_strip_of_uniform_decay
     (tendsto_intervalIntegral_zero_of_uniform_bound hab hB (hbound.mono fun _ h x hx ↦ (h x hx).1))
     (tendsto_intervalIntegral_zero_of_uniform_bound hab hB (hbound.mono fun _ h x hx ↦ (h x hx).2))
 
-/-- **Vertical-line single simple-pole residue theorem.** If $a < \mathrm{Re}(w) < b$, $g$ is
-continuous on the closed strip $\{z : a \le \mathrm{Re}(z) \le b\}$ and complex differentiable on
-the open strip $\{z : a < \mathrm{Re}(z) < b\}$, $z \mapsto g(z) / (z - w)$ is vertically
-integrable along $\mathrm{Re}(z) = a$ and $\mathrm{Re}(z) = b$, and its horizontal segments
-$\int_a^b \frac{g(x \pm i T)}{x \pm i T - w}\,dx$ tend to $0$ as $T \to +\infty$, then
-$$\mathcal{I}_{(b)}\!\left(\frac{g(z)}{z - w}\right) -
-  \mathcal{I}_{(a)}\!\left(\frac{g(z)}{z - w}\right) = g(w).$$ -/
 theorem verticalLineIntegral_sub_eq_of_simple_pole {a b : ℝ} {w : ℂ} {g : ℂ → ℂ}
     (haw : a < w.re) (hwb : w.re < b)
     (hcont : ContinuousOn g {z : ℂ | a ≤ z.re ∧ z.re ≤ b})
@@ -828,9 +707,6 @@ theorem verticalLineIntegral_sub_eq_of_simple_pole {a b : ℝ} {w : ℂ} {g : �
   rw [hbot_eq, htop_eq, hright_eq, hleft_eq]
   linear_combination hh_zero + g w * hinv
 
-/-- **Vertical-line simple-pole residue theorem under uniform horizontal decay.** Specialization
-of `verticalLineIntegral_sub_eq_of_simple_pole` when `‖g (x ± i T)‖ ≤ B T` uniformly for
-`x ∈ [a, b]` with `B T → 0` as `T → +∞`. -/
 theorem verticalLineIntegral_sub_eq_of_simple_pole_of_uniform_decay
     {a b : ℝ} {w : ℂ} {g : ℂ → ℂ} {B : ℝ → ℝ}
     (haw : a < w.re) (hwb : w.re < b)
@@ -869,7 +745,6 @@ theorem verticalLineIntegral_sub_eq_of_simple_pole_of_uniform_decay
     rw [norm_div]
     exact (div_le_self (norm_nonneg _) hden).trans (hT x hx).2
 
-/-- Helper producing a vanishing uniform horizontal bound for `riemannXi` on `x ∈ [a, b]`. -/
 private lemma exists_uniform_horizontal_decay_riemannXi (a b : ℝ) :
     ∃ B : ℝ → ℝ, Tendsto B atTop (𝓝 0) ∧
       ∀ᶠ T : ℝ in atTop, ∀ x ∈ Icc a b,
@@ -888,8 +763,6 @@ private lemma exists_uniform_horizontal_decay_riemannXi (a b : ℝ) :
     · simpa [abs_of_nonneg hT] using hbd ((x : ℂ) + ((-T : ℝ) : ℂ) * I) (by simpa using hx.1)
         (by simpa using hx.2)
 
-/-- The vertical-line integral of `riemannXi` is independent of the vertical line
-$\mathrm{Re}(s) = a$. -/
 theorem verticalLineIntegral_riemannXi_eq (a b : ℝ) :
     verticalLineIntegral a riemannXi = verticalLineIntegral b riemannXi := by
   suffices hle : ∀ u v : ℝ, u ≤ v →
@@ -903,9 +776,6 @@ theorem verticalLineIntegral_riemannXi_eq (a b : ℝ) :
     continuous_riemannXi.continuousOn differentiable_riemannXi.differentiableOn
     (verticalIntegrable_riemannXi u) (verticalIntegrable_riemannXi v) hB hbound
 
-/-- **Cauchy strip representation of `riemannXi`.** For any $a < \mathrm{Re}(w) < b$,
-$$\mathcal{I}_{(b)}\!\left(\frac{\xi(z)}{z - w}\right) -
-  \mathcal{I}_{(a)}\!\left(\frac{\xi(z)}{z - w}\right) = \xi(w).$$ -/
 theorem verticalLineIntegral_riemannXi_div_sub_eq {a b : ℝ} {w : ℂ}
     (haw : a < w.re) (hwb : w.re < b) :
     verticalLineIntegral b (fun z ↦ riemannXi z / (z - w)) -

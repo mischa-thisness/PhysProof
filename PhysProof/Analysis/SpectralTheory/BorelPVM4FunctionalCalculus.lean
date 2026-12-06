@@ -2,13 +2,7 @@ import PhysProof.Analysis.SpectralTheory.BorelSpectralMeasure
 import PhysProof.Analysis.UnboundedOperator.BorelGradeCalculus
 import Mathlib.MeasureTheory.Constructions.Polish.EmbeddingReal
 
-/-!
-# Bounded functional calculus for the original joint Borel PVM
-
-A standard-Borel encoding transports the already proved scalar calculus. The
-intrinsic scalar-measure formula and indicator theorem recover the original
-joint PVM, including non-rectangular Borel sets. No all-sets extension is used.
--/
+/-! Bounded functional calculus for the original joint Borel PVM — A standard-Borel encoding transports the already scalar calculus. -/
 
 noncomputable section
 open MeasureTheory Set
@@ -17,7 +11,6 @@ open scoped BigOperators
 namespace PhysProof.BorelPVM4
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- Push a joint PVM forward by an arbitrary measurable real function. -/
 def pushforward (E : BorelPVM4 H) (f : (Fin 4 → ℝ) → ℝ) (hf : Measurable f) :
     BorelPVM H where
   proj S hS := E.proj (f ⁻¹' S) (hS.preimage hf)
@@ -29,10 +22,8 @@ def pushforward (E : BorelPVM4 H) (f : (Fin 4 → ℝ) → ℝ) (hf : Measurable
       (fun i => (hs i).preimage hf) (fun i j hij => (hd hij).preimage f) v
     rwa [E.proj_congr preimage_iUnion.symm _ _] at h
 
-/-- A measurable code for four real spectral coordinates. -/
 def code : (Fin 4 → ℝ) → ℝ := embeddingReal (Fin 4 → ℝ)
 
-/-- A measurable left inverse, arbitrary only outside the code image. -/
 def decode : ℝ → (Fin 4 → ℝ) := (measurableEmbedding_embeddingReal (Fin 4 → ℝ)).invFun
 
 theorem code_measurable : Measurable code := measurable_embeddingReal _
@@ -42,10 +33,8 @@ theorem decode_measurable : Measurable decode :=
 @[simp] theorem decode_code (q : Fin 4 → ℝ) : decode (code q) = q :=
   (measurableEmbedding_embeddingReal (Fin 4 → ℝ)).leftInverse_invFun q
 
-/-- The scalar PVM used internally by the construction. -/
 def encoded (E : BorelPVM4 H) : BorelPVM H := E.pushforward code code_measurable
 
-/-- The finite positive scalar spectral measure on the original joint space. -/
 def scalarMeasure (E : BorelPVM4 H) (v : H) : Measure (Fin 4 → ℝ) :=
   Measure.map decode (BorelPVM.scalarPVMMeasureB (encoded E) v)
 
@@ -54,7 +43,6 @@ instance scalarMeasure_finite (E : BorelPVM4 H) (v : H) :
   unfold scalarMeasure
   infer_instance
 
-/-- The encoding recovers the original joint projection on every Borel set. -/
 theorem scalarMeasure_apply (E : BorelPVM4 H) (v : H)
     (S : Set (Fin 4 → ℝ)) (hS : MeasurableSet S) :
     scalarMeasure E v S = ENNReal.ofReal (‖(E.proj S hS).toClm v‖ ^ 2) := by
@@ -70,14 +58,12 @@ theorem scalarMeasure_univ (E : BorelPVM4 H) (v : H) :
   rw [scalarMeasure_apply E v univ MeasurableSet.univ, E.proj_univ]
   rfl
 
-/-- Change of variables, valid for any strongly measurable Banach-valued symbol. -/
 theorem integral_scalarMeasure {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (E : BorelPVM4 H) (v : H) (f : (Fin 4 → ℝ) → F) (hf : StronglyMeasurable f) :
     ∫ q, f q ∂scalarMeasure E v =
       ∫ t, f (decode t) ∂BorelPVM.scalarPVMMeasureB (encoded E) v :=
   integral_map_of_stronglyMeasurable decode_measurable hf
 
-/-- Complex polarization of four positive joint scalar integrals. -/
 def integral (E : BorelPVM4 H) (f : (Fin 4 → ℝ) → ℂ) (u v : H) : ℂ :=
   ((∫ q, f q ∂scalarMeasure E (u + v)) - (∫ q, f q ∂scalarMeasure E (u - v)) +
     ((∫ q, f q ∂scalarMeasure E (u - Complex.I • v)) -
@@ -89,7 +75,6 @@ theorem integral_eq_encoded (E : BorelPVM4 H) (f : (Fin 4 → ℝ) → ℂ)
   simp only [integral, integral_scalarMeasure E _ f hf.stronglyMeasurable,
     BorelPVM.offDiagIntegralB, Function.comp_apply]
 
-/-- The bounded joint calculus, with measurable and global bound witnesses. -/
 def boundedOp (E : BorelPVM4 H) (f : (Fin 4 → ℝ) → ℂ) {C : ℝ}
     (hf : Measurable f) (hb : ∀ q, ‖f q‖ ≤ C) : H →L[ℂ] H :=
   BorelPVM.offDiagOpB (encoded E) (f ∘ decode) (hf.comp decode_measurable)
@@ -112,12 +97,10 @@ theorem boundedOp_congr (E : BorelPVM4 H) {f g : (Fin 4 → ℝ) → ℂ} (h : f
   subst g
   exact BorelPVM.offDiagOpB_bound_irrel _ _ _ _ _ _
 
-/-- A global indicator bound on the joint space. -/
 theorem indicator_bound (S : Set (Fin 4 → ℝ)) (q : Fin 4 → ℝ) :
     ‖S.indicator (fun _ => (1 : ℂ)) q‖ ≤ 1 := by
   by_cases h : q ∈ S <;> simp [h]
 
-/-- Full recovery of the original joint PVM, with no rectangular-set restriction. -/
 theorem boundedOp_indicator (E : BorelPVM4 H) (S : Set (Fin 4 → ℝ))
     (hS : MeasurableSet S) :
     boundedOp E (S.indicator (fun _ => (1 : ℂ)))
@@ -163,7 +146,6 @@ theorem norm_boundedOp_apply_sq (E : BorelPVM4 H) (f : (Fin 4 → ℝ) → ℂ) 
   rw [integral_scalarMeasure E v _ (hf.norm.pow_const 2).stronglyMeasurable]
   exact BorelPVM.norm_offDiagOpB_apply_sq _ _ _ _ _
 
-/-- Joint scalar measures push forward to the actual scalar PVM measures. -/
 theorem scalarMeasure_pushforward (E : BorelPVM4 H) (f : (Fin 4 → ℝ) → ℝ)
     (hf : Measurable f) (v : H) :
     BorelPVM.scalarPVMMeasureB (E.pushforward f hf) v = Measure.map f (scalarMeasure E v) := by
@@ -173,7 +155,6 @@ theorem scalarMeasure_pushforward (E : BorelPVM4 H) (f : (Fin 4 → ℝ) → ℝ
     scalarMeasure_apply E v _ (hS.preimage hf)]
   simp only [pushforward, sq]
 
-/-- The encoded construction has the expected measurable change-of-variables law. -/
 theorem boundedOp_pushforward (E : BorelPVM4 H) (φ : (Fin 4 → ℝ) → ℝ)
     (hφ : Measurable φ) (f : ℝ → ℂ) {C : ℝ}
     (hf : Measurable f) (hb : ∀ t, ‖f t‖ ≤ C) :
@@ -188,14 +169,12 @@ theorem boundedOp_pushforward (E : BorelPVM4 H) (φ : (Fin 4 → ℝ) → ℝ)
     exact integral_map_of_stronglyMeasurable hφ hf.stronglyMeasurable
   simp only [integral, BorelPVM.offDiagIntegralB, hi, Function.comp_apply]
 
-/-- Compatibility with each pre-existing coordinate marginal calculus. -/
 theorem boundedOp_coordinate (E : BorelPVM4 H) (i : Fin 4) (f : ℝ → ℂ) {C : ℝ}
     (hf : Measurable f) (hb : ∀ t, ‖f t‖ ≤ C) :
     boundedOp E (fun q => f (q i)) (hf.comp (measurable_pi_apply i)) (fun q => hb (q i)) =
       BorelPVM.offDiagOpB (E.marginalPVMB i) f hf hb :=
   boundedOp_pushforward E (fun q => q i) (measurable_pi_apply i) f hf hb
 
-/-- The sharp polarized estimate in the original joint variables. -/
 theorem norm_integral_le (E : BorelPVM4 H) (f : (Fin 4 → ℝ) → ℂ) {C : ℝ}
     (hf : Measurable f) (hb : ∀ q, ‖f q‖ ≤ C) (u v : H) :
     ‖integral E f u v‖ ≤ C * ‖u‖ * ‖v‖ := by
@@ -203,8 +182,6 @@ theorem norm_integral_le (E : BorelPVM4 H) (f : (Fin 4 → ℝ) → ℂ) {C : �
   exact BorelPVM.norm_offDiagIntegralB_le_sharp _
     (hf.comp decode_measurable) (fun t => hb (decode t)) _ _
 
-/-- Uniformly bounded, pointwise continuous symbols give strong continuity.
-The claim is continuity on each vector, without an operator-norm continuity assertion. -/
 theorem continuous_boundedOp_apply {X : Type*} [TopologicalSpace X] [SequentialSpace X]
     (E : BorelPVM4 H) (f : X → (Fin 4 → ℝ) → ℂ) {C : ℝ}
     (hf : ∀ x, Measurable (f x)) (hb : ∀ x q, ‖f x q‖ ≤ C)
@@ -217,8 +194,6 @@ theorem continuous_boundedOp_apply {X : Type*} [TopologicalSpace X] [SequentialS
     ((hf x).comp decode_measurable) (fun t => hb x (decode t))
     (fun t => ((hc (decode t)).tendsto x).comp hx) v
 
-#check boundedOp_indicator
-#check boundedOp_coordinate
 example (E : BorelPVM4 H) :
     boundedOp E (fun _ => (1 : ℂ)) measurable_const (fun _ => le_rfl) = 1 := by
   simpa using boundedOp_const E (1 : ℂ) (C := 1) (fun _ => by simp)
@@ -252,10 +227,5 @@ assert_pure_kernel boundedOp_pushforward
 assert_pure_kernel boundedOp_coordinate
 assert_pure_kernel norm_integral_le
 assert_pure_kernel continuous_boundedOp_apply
-#print axioms scalarMeasure_apply
-#print axioms boundedOp_indicator
-#print axioms boundedOp_coordinate
-#print axioms norm_boundedOp_apply_sq
-#print axioms continuous_boundedOp_apply
 
 end PhysProof.BorelPVM4

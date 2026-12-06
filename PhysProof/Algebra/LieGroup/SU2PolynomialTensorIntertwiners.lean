@@ -3,22 +3,14 @@ import Mathlib.LinearAlgebra.TensorProduct.Pi
 import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.Algebra.Polynomial.Eval.Degree
 
-/-!
-# Actual polynomial tensor intertwiners for native SU(2)
+/-! Actual polynomial tensor intertwiners for native SU(2) — The two variable blocks are independent. -/
 
-The two variable blocks are independent. Coefficient extraction, determinant
-invariance and polarization construct actual injective intertwiners. Direct-sum
-completeness and isometric normalization are separate obligations.
--/
-
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators TensorProduct
 open MvPolynomial
 namespace PhysProof.SU2PolynomialTensorIntertwiners
 open SU2PolynomialRepresentation SU2PolynomialUnitarity
 
-/-- Polynomials with the specified degree in each independent variable block. -/
 def biHomogeneous (n m : ℕ) : Submodule ℂ BiPoly where
   carrier := {p | p.IsHomogeneous m ∧ ∀ e, (p.coeff e).IsHomogeneous n}
   zero_mem' := ⟨isHomogeneous_zero _ _ _, by simp [isHomogeneous_zero]⟩
@@ -29,7 +21,6 @@ def biHomogeneous (n m : ℕ) : Submodule ℂ BiPoly where
 abbrev BiHomogeneous (n m : ℕ) := biHomogeneous n m
 abbrev BiVec (n m : ℕ) := Fin (m + 1) → Vec n
 
-/-- Products of genuine homogeneous polynomials have the expected bidegree. -/
 theorem pair_mem (n m : ℕ) (p : Homogeneous n) (q : Homogeneous m) :
     pair p.val q.val ∈ biHomogeneous n m := by
   refine ⟨(q.property.map C).C_mul p.val, ?_⟩
@@ -39,17 +30,14 @@ theorem pair_mem (n m : ℕ) (p : Homogeneous n) (q : Homogeneous m) :
   rw [he]
   exact p.property.C_mul _
 
-/-- The actual product monomial in the two independent blocks. -/
 def biMonomial (n m : ℕ) (i : Fin (n + 1)) (j : Fin (m + 1)) : BiHomogeneous n m :=
   ⟨pair (monomialVector n i).val (monomialVector m j).val, pair_mem n m _ _⟩
 
-/-- Expand a rectangular coefficient array into its actual bipolynomial. -/
 def biEncode (n m : ℕ) : BiVec n m →ₗ[ℂ] BiHomogeneous n m where
   toFun v := ∑ j, ∑ i, v j i • biMonomial n m i j
   map_add' v w := by simp [add_smul, Finset.sum_add_distrib]
   map_smul' c v := by simp [Finset.smul_sum, smul_smul]
 
-/-- Extract both monomial indices. -/
 def biDecode (n m : ℕ) : BiHomogeneous n m →ₗ[ℂ] BiVec n m where
   toFun p j i := (p.val.coeff (exponent m j)).coeff (exponent n i)
   map_add' p q := by ext j i; simp
@@ -81,14 +69,12 @@ def biDecode (n m : ℕ) : BiHomogeneous n m →ₗ[ℂ] BiVec n m where
     simp [biEncode, biMonomial, coeff_sum, coeff_smul, coeff_pair, monomialVector, coeff_monomial,
       hne, p.property.1.coeff_eq_zero he]
 
-/-- The coordinate equivalence is proved by actual coefficient extraction. -/
 def biCoordinates (n m : ℕ) : BiHomogeneous n m ≃ₗ[ℂ] BiVec n m :=
   { biDecode n m with
     invFun := biEncode n m
     left_inv := biEncode_biDecode n m
     right_inv := biDecode_biEncode n m }
 
-/-- The actual tensor product identifies with the bidegree polynomial space. -/
 def tensorCoordinates (n m : ℕ) : (Vec n ⊗[ℂ] Vec m) ≃ₗ[ℂ] BiHomogeneous n m :=
   (TensorProduct.piScalarRight ℂ ℂ (Vec n) (Fin (m + 1))).trans (biCoordinates n m).symm
 
@@ -98,7 +84,6 @@ theorem biEncode_coe (n m : ℕ) (v : BiVec n m) :
   simp only [biEncode, biMonomial, LinearMap.coe_mk, AddHom.coe_mk, Submodule.coe_sum,
     Submodule.coe_smul]
 
-/-- A pure tensor is sent to the product of its actual polynomial factors. -/
 theorem tensorCoordinates_tmul (n m : ℕ) (v : Vec n) (w : Vec m) :
     (tensorCoordinates n m (v ⊗ₜ[ℂ] w)).val = pair (encode n v).val (encode m w).val := by
   simp only [tensorCoordinates, LinearEquiv.trans_apply, TensorProduct.piScalarRight_apply,
@@ -114,7 +99,6 @@ theorem tensorCoordinates_tmul (n m : ℕ) (v : Vec n) (w : Vec m) :
   intro j _
   ring
 
-/-- Native simultaneous substitution in the two independent variable blocks. -/
 def biSubstitute (A : Matrix (Fin 2) (Fin 2) ℂ) : BiPoly →ₐ[ℂ] BiPoly :=
   ((MvPolynomial.aeval (fun j => ∑ i : Fin 2, C (C (A i j)) * X i) :
     BiPoly →ₐ[Poly] BiPoly).restrictScalars ℂ).comp
@@ -132,7 +116,6 @@ def biSubstitute (A : Matrix (Fin 2) (Fin 2) ℂ) : BiPoly →ₐ[ℂ] BiPoly :=
     simp [biSubstitute]]
   exact congrArg (fun f : Poly →ₐ[ℂ] BiPoly => C (substitute A p) * f q) h
 
-/-- Bidegrees add under actual polynomial multiplication. -/
 theorem bi_mul {n m a b : ℕ} {p q : BiPoly}
     (hp : p ∈ biHomogeneous n m) (hq : q ∈ biHomogeneous a b) :
     p*q ∈ biHomogeneous (n+a) (m+b) := by
@@ -142,7 +125,6 @@ theorem bi_mul {n m a b : ℕ} {p q : BiPoly}
   rw [coeff_mul]
   exact IsHomogeneous.sum _ _ _ (fun ij _ => (hp.2 ij.1).mul (hq.2 ij.2))
 
-/-- The constant one belongs to bidegree (0,0). -/
 theorem bi_one : (1 : BiPoly) ∈ biHomogeneous 0 0 := by
   refine ⟨isHomogeneous_one _ _, ?_⟩
   intro e
@@ -151,14 +133,12 @@ theorem bi_one : (1 : BiPoly) ∈ biHomogeneous 0 0 := by
   · subst e; simp [coeff_one, isHomogeneous_one]
   · simp [coeff_one, Ne.symm h, isHomogeneous_zero]
 
-/-- Bidegrees multiply by the exponent under powers. -/
 theorem bi_pow {n m : ℕ} {p : BiPoly} (hp : p ∈ biHomogeneous n m) (r : ℕ) :
     p^r ∈ biHomogeneous (n*r) (m*r) := by
   induction r with
   | zero => simpa using bi_one
   | succ r ih => simpa [pow_succ, Nat.mul_succ] using bi_mul ih hp
 
-/-- The simultaneous substitution preserves the actual bidegree space. -/
 theorem biSubstitute_mem (n m : ℕ) (A : Matrix (Fin 2) (Fin 2) ℂ)
     (p : BiHomogeneous n m) : biSubstitute A p.val ∈ biHomogeneous n m := by
   have he := congrArg Subtype.val (biEncode_biDecode n m p)
@@ -173,7 +153,6 @@ theorem biSubstitute_mem (n m : ℕ) (A : Matrix (Fin 2) (Fin 2) ℂ)
     ⟨_, substitute_homogeneous A n (monomialVector n i)⟩
     ⟨_, substitute_homogeneous A m (monomialVector m j)⟩)
 
-/-- The bridge intertwines the actual tensor action on every tensor. -/
 theorem tensorCoordinates_action (n m : ℕ) (U : SU2) (v : Vec n ⊗[ℂ] Vec m) :
     (tensorCoordinates n m (TensorProduct.map (action n U) (action m U) v)).val =
       biSubstitute U.val (tensorCoordinates n m v).val := by
@@ -186,7 +165,6 @@ theorem tensorCoordinates_action (n m : ℕ) (U : SU2) (v : Vec n ⊗[ℂ] Vec m
     · exact congrArg Subtype.val (encode_decode m (polynomialAction m U (encode m w)))
   | add v w hv hw => simpa [map_add] using congrArg₂ (· + ·) hv hw
 
-/-- The actual alternating determinant polynomial. -/
 def delta : BiPoly := pair (X 0) (X 1) - pair (X 1) (X 0)
 
 theorem delta_mem : delta ∈ biHomogeneous 1 1 :=
@@ -194,7 +172,6 @@ theorem delta_mem : delta ∈ biHomogeneous 1 1 :=
     (pair_mem 1 1 ⟨X 0, isHomogeneous_X _ _⟩ ⟨X 1, isHomogeneous_X _ _⟩)
     (pair_mem 1 1 ⟨X 1, isHomogeneous_X _ _⟩ ⟨X 0, isHomogeneous_X _ _⟩)
 
-/-- The determinant factor is computed for every matrix before restriction to SU(2). -/
 theorem biSubstitute_delta (A : Matrix (Fin 2) (Fin 2) ℂ) :
     biSubstitute A delta = A.det • delta := by
   simp only [delta, map_sub, biSubstitute_pair]
@@ -204,15 +181,12 @@ theorem biSubstitute_delta (A : Matrix (Fin 2) (Fin 2) ℂ) :
 theorem delta_invariant (U : SU2) : biSubstitute U.val delta = delta := by
   rw [biSubstitute_delta, U.property.2, one_smul]
 
-/-- Substitute X+tY, retaining t as a genuine independent univariate variable. -/
 def polarizationSubstitution : Poly →ₐ[ℂ] Polynomial BiPoly :=
   MvPolynomial.aeval (fun i => Polynomial.C (C (X i)) + Polynomial.C (X i) * Polynomial.X)
 
-/-- Polarization is actual coefficient extraction, not an assumed intertwiner. -/
 def polarization (b : ℕ) : Poly →ₗ[ℂ] BiPoly :=
   ((Polynomial.lcoeff BiPoly b).restrictScalars ℂ).comp polarizationSubstitution.toLinearMap
 
-/-- Substitution commutes with the parameterized polynomial map. -/
 theorem polarizationSubstitution_natural (A : Matrix (Fin 2) (Fin 2) ℂ) :
     (Polynomial.mapAlgHom (biSubstitute A)).comp polarizationSubstitution =
       polarizationSubstitution.comp (substitute A) := by
@@ -221,14 +195,12 @@ theorem polarizationSubstitution_natural (A : Matrix (Fin 2) (Fin 2) ℂ) :
   simp [polarizationSubstitution, biSubstitute, substitute_X, Fin.sum_univ_two]
   ring
 
-/-- Coefficient extraction earns native equivariance of polarization. -/
 theorem polarization_natural (A : Matrix (Fin 2) (Fin 2) ℂ) (b : ℕ) (p : Poly) :
     biSubstitute A (polarization b p) = polarization b (substitute A p) := by
   have h := congrArg (fun f : Poly →ₐ[ℂ] Polynomial BiPoly => (f p).coeff b)
     (polarizationSubstitution_natural A)
   simpa [polarization, Polynomial.coeff_mapAlgHom_apply] using h
 
-/-- Each parameter coefficient has the prescribed bidegree, and vanishes above d. -/
 def weightedSeries (d : ℕ) : Submodule ℂ (Polynomial BiPoly) where
   carrier := {F | ∀ k, F.coeff k ∈ biHomogeneous (d-k) k ∧ (d<k → F.coeff k=0)}
   zero_mem' := by simp
@@ -241,7 +213,6 @@ def weightedSeries (d : ℕ) : Submodule ℂ (Polynomial BiPoly) where
     exact ⟨by simpa using (biHomogeneous (d-k) k).smul_mem c (hF k).1,
       fun hk => by simp [(hF k).2 hk]⟩
 
-/-- Product coefficients earn the sum of the total degrees. -/
 theorem weightedSeries_mul {a b : ℕ} {F G : Polynomial BiPoly}
     (hF : F ∈ weightedSeries a) (hG : G ∈ weightedSeries b) :
     F*G ∈ weightedSeries (a+b) := by
@@ -266,7 +237,6 @@ theorem weightedSeries_mul {a b : ℕ} {F G : Polynomial BiPoly}
     have hj : b < ij.2 := by omega
     simp [(hG ij.2).2 hj]
 
-/-- Constant polynomials carry zero total degree. -/
 theorem weightedSeries_one : (1 : Polynomial BiPoly) ∈ weightedSeries 0 := by
   intro k
   by_cases hk : k=0
@@ -279,7 +249,6 @@ theorem weightedSeries_pow {a : ℕ} {F : Polynomial BiPoly}
   | zero => simpa using weightedSeries_one
   | succ r ih => simpa [pow_succ, Nat.mul_succ] using weightedSeries_mul ih hF
 
-/-- Each substituted variable has one unit of total degree split between X and Y. -/
 theorem weightedSeries_variable (i : Fin 2) :
     polarizationSubstitution (X i) ∈ weightedSeries 1 := by
   have hX : (C (X i) : BiPoly) ∈ biHomogeneous 1 0 := by
@@ -293,7 +262,6 @@ theorem weightedSeries_variable (i : Fin 2) :
   · simpa [polarizationSubstitution] using hY
   · simp [polarizationSubstitution]
 
-/-- The actual monomial basis proves the weighted coefficient support. -/
 theorem weightedSeries_monomial (n : ℕ) (i : Fin (n + 1)) :
     polarizationSubstitution (monomialVector n i).val ∈ weightedSeries n := by
   rw [monomialVector_coe, map_mul, map_pow, map_pow]
@@ -301,7 +269,6 @@ theorem weightedSeries_monomial (n : ℕ) (i : Fin (n + 1)) :
     weightedSeries_mul (weightedSeries_pow (weightedSeries_variable 0) (n-i))
       (weightedSeries_pow (weightedSeries_variable 1) i)
 
-/-- Every actual homogeneous input has the earned coefficient support. -/
 theorem weightedSeries_homogeneous (n : ℕ) (p : Homogeneous n) :
     polarizationSubstitution p.val ∈ weightedSeries n := by
   have he := congrArg Subtype.val (encode_decode n p)
@@ -316,10 +283,8 @@ theorem polarization_mem (n b : ℕ) (p : Homogeneous n) :
     polarization b p.val ∈ biHomogeneous (n-b) b :=
   (weightedSeries_homogeneous n p b).1
 
-/-- The expected source degree; the inequality on r will be retained explicitly. -/
 def degree (n m r : ℕ) : ℕ := n+m-2*r
 
-/-- The coefficient-defined determinant-polarization map, before coordinate transport. -/
 def rawPolynomialMap (n m r : ℕ) : Vec (degree n m r) →ₗ[ℂ] BiPoly :=
   (LinearMap.mulLeft ℂ (delta^r)).comp ((polarization (m-r)).comp
     ((Homogeneous (degree n m r)).subtype.comp (encode (degree n m r))))
@@ -332,7 +297,6 @@ theorem rawPolynomialMap_mem (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
   have h2 : 1*r + (m-r) = m := by omega
   simpa only [h1,h2] using! h
 
-/-- The actual map from a spin component into the tensor product. -/
 def rawInjection (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m) :
     Vec (degree n m r) →ₗ[ℂ] (Vec n ⊗[ℂ] Vec m) :=
   (tensorCoordinates n m).symm.toLinearMap.comp
@@ -343,7 +307,6 @@ def rawInjection (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m) :
     (tensorCoordinates n m (rawInjection n m r hn hm v)).val = rawPolynomialMap n m r v := by
   simp [rawInjection]
 
-/-- The explicit determinant and coefficient naturality earn the intertwining equation. -/
 theorem rawInjection_equivariant (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
     (U : SU2) (v : Vec (degree n m r)) :
     rawInjection n m r hn hm (action (degree n m r) U v) =
@@ -358,7 +321,6 @@ theorem rawInjection_equivariant (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
   congr 2
   exact congrArg Subtype.val (encode_decode _ (polynomialAction _ U (encode _ v)))
 
-/-- This is a bundled intertwiner of the actual native representations. -/
 def rawIntertwiner (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m) :
     Representation.IntertwiningMap (representation (degree n m r))
       (Representation.tprod (representation n) (representation m)) :=
@@ -368,7 +330,6 @@ def rawIntertwiner (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m) :
       intro v
       exact rawInjection_equivariant n m r hn hm U v }
 
-/-- A coefficient identity for a genuine binomial polynomial over any commutative ring. -/
 theorem coefficient_linear_power (a b : BiPoly) (d k : ℕ) :
     ((Polynomial.C a + Polynomial.C b * Polynomial.X)^d).coeff k =
       a^(d-k) * (d.choose k : BiPoly) * b^k := by
@@ -379,7 +340,6 @@ theorem coefficient_linear_power (a b : BiPoly) (d k : ℕ) :
       Polynomial.comp_C_mul_X_coeff
     _ = _ := by rw [Polynomial.coeff_X_add_C_pow]
 
-/-- The highest input has an explicit nonzero polarized image. -/
 theorem polarization_highest (d b : ℕ) :
     polarization b ((X 0 : Poly)^d) =
       (d.choose b : ℂ) • pair ((X 0)^(d-b)) ((X 0)^b) := by
@@ -390,7 +350,6 @@ theorem polarization_highest (d b : ℕ) :
   simp [pair, Algebra.smul_def]
   ring
 
-/-- The exact highest-vector image before normalization. -/
 theorem rawPolynomialMap_highest (n m r : ℕ) :
     rawPolynomialMap n m r (SU2PolynomialIrreducibility.basisVector (degree n m r) 0) =
       delta^r * ((degree n m r).choose (m-r) : ℂ) •
@@ -400,7 +359,6 @@ theorem rawPolynomialMap_highest (n m r : ℕ) :
   rw [SU2PolynomialIrreducibility.encode_basisVector, monomialVector_coe]
   simpa using congrArg (delta^r * ·) (polarization_highest (degree n m r) (m-r))
 
-/-- An actual evaluation that detects every highest-image polynomial. -/
 def witnessEvaluation : BiPoly →+* ℂ :=
   (MvPolynomial.eval ![1,1]).comp (MvPolynomial.map (MvPolynomial.eval ![1,0]))
 
@@ -411,7 +369,6 @@ theorem witnessEvaluation_highest (n m r : ℕ) :
   rw [rawPolynomialMap_highest]
   simp [witnessEvaluation, delta, pair, Algebra.smul_def]
 
-/-- The highest coefficient is positive for every allowed component, including degree zero. -/
 theorem component_choose_pos (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m) :
     0 < (degree n m r).choose (m-r) := by
   apply Nat.choose_pos
@@ -435,7 +392,6 @@ theorem rawIntertwiner_ne_zero (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m) :
     witnessEvaluation (tensorCoordinates n m (0 : Vec n ⊗[ℂ] Vec m)).val at hv
   exact hnz (by simpa using hv)
 
-/-- Actual irreducibility and the earned nonzero image give injectivity. -/
 theorem rawInjection_injective (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m) :
     Function.Injective (rawInjection n m r hn hm) := by
   letI := SU2PolynomialIrreducibility.representation_irreducible (degree n m r)
@@ -443,7 +399,6 @@ theorem rawInjection_injective (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m) :
     (rawIntertwiner n m r hn hm)).resolve_right
     (rawIntertwiner_ne_zero n m r hn hm)
 
-/-- The tensor of the two actual diagonal normalization equivalences. -/
 def tensorNormalization (n m : ℕ) : (Vec n ⊗[ℂ] Vec m) ≃ₗ[ℂ] (Vec n ⊗[ℂ] Vec m) :=
   TensorProduct.congr (normalization n) (normalization m)
 
@@ -455,20 +410,17 @@ theorem tensorNormalization_intertwines (n m : ℕ) (U : SU2) (v : Vec n ⊗[ℂ
   | tmul v w => simp [tensorNormalization, TensorProduct.map_tmul, normalization_intertwines]
   | add v w hv hw => simpa [map_add] using congrArg₂ (· + ·) hv hw
 
-/-- The actual component map in the reviewed unitary coordinates on both sides. -/
 def injection (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m) :
     Vec (degree n m r) →ₗ[ℂ] (Vec n ⊗[ℂ] Vec m) :=
   (tensorNormalization n m).symm.toLinearMap.comp
     ((rawInjection n m r hn hm).comp (normalization (degree n m r)).toLinearMap)
 
-/-- The normalized actual component remains injective. -/
 theorem injection_injective (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m) :
     Function.Injective (injection n m r hn hm) := by
   have h := (tensorNormalization n m).symm.injective.comp
     ((rawInjection_injective n m r hn hm).comp (normalization (degree n m r)).injective)
   exact h
 
-/-- Full native equivariance holds in the normalized tensor representation. -/
 theorem injection_equivariant (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
     (U : SU2) (v : Vec (degree n m r)) :
     injection n m r hn hm (normalizedAction (degree n m r) U v) =
@@ -479,7 +431,6 @@ theorem injection_equivariant (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
     LinearEquiv.apply_symm_apply, tensorNormalization_intertwines, normalization_intertwines]
   exact rawInjection_equivariant n m r hn hm U _
 
-/-- A nonzero injective intertwiner into the actual normalized tensor action. -/
 def intertwiner (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m) :
     Representation.IntertwiningMap (normalizedRepresentation (degree n m r))
       (Representation.tprod (normalizedRepresentation n) (normalizedRepresentation m)) :=
@@ -489,7 +440,6 @@ def intertwiner (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m) :
       intro v
       exact injection_equivariant n m r hn hm U v }
 
-/-- Specialize the first variable block at (1,0), retaining the second block. -/
 def highestProjection : BiPoly →+* Poly := MvPolynomial.map (MvPolynomial.eval ![1,0])
 
 theorem highestProjection_coeff (n m : ℕ) (p : BiHomogeneous n m) (e : Fin 2 →₀ ℕ) :
@@ -500,7 +450,6 @@ theorem highestProjection_coeff (n m : ℕ) (p : BiHomogeneous n m) (e : Fin 2 �
   rw [encode_decode] at h
   exact h
 
-/-- The full highest-image polynomial after specializing the first block at (1,0). -/
 theorem highestProjection_image (n m r : ℕ) (hm : r ≤ m) :
     highestProjection
       (rawPolynomialMap n m r (SU2PolynomialIrreducibility.basisVector (degree n m r) 0)) =
@@ -509,7 +458,6 @@ theorem highestProjection_image (n m r : ℕ) (hm : r ≤ m) :
   simp [highestProjection, delta, pair, Algebra.smul_def, monomialVector_coe]
   ring
 
-/-- An explicit actual coefficient of every allowed component is nonzero. -/
 theorem highest_image_coefficient (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m) :
     ((rawPolynomialMap n m r (SU2PolynomialIrreducibility.basisVector (degree n m r) 0)).coeff
       (exponent m ⟨r, by omega⟩)).coeff (exponent n 0) =
@@ -519,7 +467,6 @@ theorem highest_image_coefficient (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m) :
   rw [highestProjection_coeff n m ⟨_, rawPolynomialMap_mem n m r hn hm _⟩] at h
   simpa [monomialVector, coeff_monomial] using h
 
-/-- Actual rectangular coordinates of a tensor, with the first factor in the inner index. -/
 def entries (n m : ℕ) : (Vec n ⊗[ℂ] Vec m) ≃ₗ[ℂ] BiVec n m :=
   TensorProduct.piScalarRight ℂ ℂ (Vec n) (Fin (m + 1))
 
@@ -537,7 +484,6 @@ theorem entries_tensorNormalization (n m : ℕ) (v : Vec n ⊗[ℂ] Vec m)
   | tmul v w => simp [tensorNormalization, entries, normalization_apply]; ring
   | add v w hv hw => simp [map_add, hv, hw]; ring
 
-/-- The normalized entries divide by both target binomial square roots. -/
 theorem entries_injection (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
     (v : Vec (degree n m r)) (i : Fin (n + 1)) (j : Fin (m + 1)) :
     entries n m (injection n m r hn hm v) j i =
@@ -549,7 +495,6 @@ theorem entries_injection (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
   apply (eq_div_iff (mul_ne_zero (scale_ne_zero n i) (scale_ne_zero m j))).2
   simpa [mul_comm] using! h.symm
 
-/-- At parameter degree zero, polarization is the actual first-factor inclusion. -/
 theorem polarization_zero (p : Poly) : polarization 0 p = C p := by
   have h : ((Polynomial.aeval (0 : BiPoly)).restrictScalars ℂ).comp
       polarizationSubstitution = IsScalarTower.toAlgHom ℂ Poly BiPoly := by
@@ -565,7 +510,6 @@ theorem weightedSeries_natDegree {d : ℕ} {F : Polynomial BiPoly}
   intro k hk
   exact (hF k).2 hk
 
-/-- The coefficient of a single substituted variable's power is explicit. -/
 theorem polarization_variable_power (d b : ℕ) (i : Fin 2) :
     polarization b ((X i : Poly)^d) =
       (d.choose b : ℂ) • pair ((X i)^(d-b)) ((X i)^b) := by
@@ -576,7 +520,6 @@ theorem polarization_variable_power (d b : ℕ) (i : Fin 2) :
   simp [pair, Algebra.smul_def]
   ring
 
-/-- On every homogeneous polynomial, the top coefficient is the second-factor inclusion. -/
 theorem polarization_top (n : ℕ) (p : Homogeneous n) :
     polarization n p.val = MvPolynomial.map C p.val := by
   have hm (i : Fin (n + 1)) : polarization n (monomialVector n i).val =
@@ -602,7 +545,6 @@ theorem polarization_top (n : ℕ) (p : Homogeneous n) :
   rw [hm]
   simp [Algebra.smul_def]
 
-/-- The raw degree-zero right factor is genuinely the scalar-unit tensor inclusion. -/
 theorem raw_zero_right (n : ℕ) (v : Vec n) :
     rawInjection n 0 0 (Nat.zero_le _) (Nat.zero_le _) v =
       v ⊗ₜ[ℂ] SU2PolynomialIrreducibility.basisVector 0 0 := by
@@ -613,13 +555,11 @@ theorem raw_zero_right (n : ℕ) (v : Vec n) :
   change delta^0 * polarization 0 (encode n v).val = _
   simp [polarization_zero, monomialVector_coe, pair]
 
-/-- The actual polynomial encoding is compatible with equality of degrees. -/
 theorem encode_cast (n m : ℕ) (h : n = m) (v : Vec n) :
     (encode n v).val = (encode m (fun j => v ⟨j, by omega⟩)).val := by
   subst m
   rfl
 
-/-- The raw degree-zero left factor is the corresponding scalar-unit inclusion. -/
 theorem raw_zero_left (m : ℕ) (v : Vec (degree 0 m 0)) :
     rawInjection 0 m 0 (Nat.zero_le _) (Nat.zero_le _) v =
       SU2PolynomialIrreducibility.basisVector 0 0 ⊗ₜ[ℂ]
@@ -635,7 +575,6 @@ theorem raw_zero_left (m : ℕ) (v : Vec (degree 0 m 0)) :
   rw [he]
   simp [polarization_top, monomialVector_coe, pair]
 
-/-- The normalization acts diagonally on the actual monomial coordinate vector. -/
 theorem normalization_basisVector (n : ℕ) (k : Fin (n + 1)) :
     normalization n (SU2PolynomialIrreducibility.basisVector n k) =
       scale n k • SU2PolynomialIrreducibility.basisVector n k := by
@@ -645,7 +584,6 @@ theorem normalization_basisVector (n : ℕ) (k : Fin (n + 1)) :
   · subst i; simp [normalization_apply, SU2PolynomialIrreducibility.basisVector]
   · simp [normalization_apply, SU2PolynomialIrreducibility.basisVector, h]
 
-/-- Determinant one is essential: a concrete dilation multiplies the alternating polynomial. -/
 theorem determinant_negative_control :
     biSubstitute (!![2,0;0,1]) delta = (2:ℂ) • delta ∧
       biSubstitute (!![2,0;0,1]) delta ≠ delta := by
@@ -656,7 +594,6 @@ theorem determinant_negative_control :
     have he := congrArg witnessEvaluation h
     norm_num [Matrix.det_fin_two, witnessEvaluation, delta, pair, Algebra.smul_def] at he
 
-/-- The raw map on every actual monomial coordinate vector. -/
 theorem rawPolynomialMap_basis (n m r : ℕ) (k : Fin (degree n m r + 1)) :
     rawPolynomialMap n m r (SU2PolynomialIrreducibility.basisVector (degree n m r) k) =
       delta^r * polarization (m-r) (monomialVector (degree n m r) k).val := by
@@ -664,7 +601,6 @@ theorem rawPolynomialMap_basis (n m r : ℕ) (k : Fin (degree n m r + 1)) :
     (encode _ (SU2PolynomialIrreducibility.basisVector _ k)).val = _
   rw [SU2PolynomialIrreducibility.encode_basisVector]
 
-/-- Explicit coordinates on each normalized basis vector, without hidden degree conversions. -/
 theorem entries_injection_basis (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
     (k : Fin (degree n m r + 1)) (i : Fin (n + 1)) (j : Fin (m + 1)) :
     entries n m (injection n m r hn hm
@@ -676,7 +612,6 @@ theorem entries_injection_basis (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
   rw [entries_injection, normalization_basisVector, map_smul, rawPolynomialMap_basis]
   simp [coeff_smul]
 
-/-- Coefficient extraction fixes the ordered fundamental singlet without a basis permutation. -/
 theorem singlet_entries (i j : Fin 2) :
     entries 1 1 (injection 1 1 1 (by omega) (by omega)
       (SU2PolynomialIrreducibility.basisVector 0 0)) j i =
@@ -687,13 +622,11 @@ theorem singlet_entries (i j : Fin 2) :
     simpa [degree, scale, polarization_zero, monomialVector_coe, delta, pair,
       exponent, coeff_C_mul, coeff_sub] using! h
 
-/-- The mixed quadratic coefficient retains both ordered product terms. -/
 theorem polarization_pair_variables (i j : Fin 2) :
     polarization 1 ((X i : Poly)*X j) = pair (X i) (X j) + pair (X j) (X i) := by
   simp [polarization, polarizationSubstitution, Polynomial.mul_coeff_one, pair]
   ring
 
-/-- The full ordered fundamental triplet entries, before the final factor 1/2. -/
 theorem triplet_entries (k : Fin 3) (i j : Fin 2) :
     entries 1 1 (injection 1 1 0 (by omega) (by omega)
       (SU2PolynomialIrreducibility.basisVector 2 k)) j i =
@@ -711,11 +644,9 @@ theorem triplet_entries (k : Fin 3) (i j : Fin 2) :
     norm_num [Finsupp.ext_iff, Fin.forall_fin_two, Finsupp.single_apply,
       coeff_one, coeff_X'] at h <;> exact h
 
-/-- The standard Hilbert squared norm in the proved actual product coordinates. -/
 def tensorCoefficientNormSq (n m : ℕ) (v : Vec n ⊗[ℂ] Vec m) : ℝ :=
   ∑ j, ∑ i, Complex.normSq (entries n m v j i)
 
-/-- The alternating injection needs its genuine sqrt(2) normalization. -/
 theorem singlet_norm_control :
     tensorCoefficientNormSq 1 1 (injection 1 1 1 (by omega) (by omega)
       (SU2PolynomialIrreducibility.basisVector 0 0)) = 2 := by
@@ -725,7 +656,6 @@ theorem singlet_norm_control :
   simp only [Fin.sum_univ_two, singlet_entries]
   norm_num
 
-/-- An injective equivariant map is not automatically an isometry. -/
 theorem triplet_norm_control :
     tensorCoefficientNormSq 1 1 (injection 1 1 0 (by omega) (by omega)
       (SU2PolynomialIrreducibility.basisVector 2 0)) = 4 := by
@@ -735,7 +665,6 @@ theorem triplet_norm_control :
   simp only [Fin.sum_univ_two, triplet_entries]
   norm_num
 
-/-- The explicit coefficient sum is the actual standard Euclidean squared norm. -/
 theorem tensorCoefficientNormSq_eq (n m : ℕ) (v : Vec n ⊗[ℂ] Vec m) :
     tensorCoefficientNormSq n m v =
       ‖(WithLp.toLp 2 (fun ij : Fin (n + 1) × Fin (m + 1) =>
@@ -747,13 +676,11 @@ theorem tensorCoefficientNormSq_eq (n m : ℕ) (v : Vec n ⊗[ℂ] Vec m) :
   rw [← Finset.univ_product_univ, Finset.sum_product]
   exact Finset.sum_comm
 
-/-- The coordinate conjugation formula for the actual injection. -/
 theorem injection_apply (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
     (v : Vec (degree n m r)) : injection n m r hn hm v =
       (tensorNormalization n m).symm
         (rawInjection n m r hn hm (normalization (degree n m r) v)) := rfl
 
-/-- The normalized right scalar factor is the exact scalar-unit inclusion. -/
 theorem zero_right (n : ℕ) (v : Vec n) :
     injection n 0 0 (Nat.zero_le _) (Nat.zero_le _) v =
       v ⊗ₜ[ℂ] SU2PolynomialIrreducibility.basisVector 0 0 := by
@@ -764,7 +691,6 @@ theorem zero_right (n : ℕ) (v : Vec n) :
     normalization n v ⊗ₜ[ℂ] normalization 0 (SU2PolynomialIrreducibility.basisVector 0 0)
   rw [normalization_basisVector, scale_zero, one_smul]
 
-/-- All circle angles and all weights act on the actual injected component vectors. -/
 theorem component_circle_weight (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
     (t : ℝ) (k : Fin (degree n m r + 1)) :
     TensorProduct.map (normalizedAction n (SpecialUnitaryGroup.SU2.u1Subgroup t))
@@ -784,7 +710,6 @@ theorem component_circle_weight (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
     · simp [SU2PolynomialIrreducibility.basisVector, hj]
   rw [h, map_smul]
 
-/-- Central parity is retained by the actual injected tensor vector. -/
 theorem component_central_parity (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
     (v : Vec (degree n m r)) :
     TensorProduct.map (normalizedAction n SpecialUnitaryGroup.SU2.negOne)
@@ -792,15 +717,11 @@ theorem component_central_parity (n m r : ℕ) (hn : r ≤ n) (hm : r ≤ m)
       (-1:ℂ)^(degree n m r) • injection n m r hn hm v := by
   rw [← injection_equivariant, normalized_central_parity, map_smul]
 
-/-- The zero-degree component is not a vacuous zero-space injection. -/
 theorem zero_component_nonzero :
     injection 0 0 0 (by omega) (by omega)
       (SU2PolynomialIrreducibility.basisVector 0 0) ≠ 0 := by
   apply (map_ne_zero_iff _ (injection_injective 0 0 0 (by omega) (by omega))).2
   exact SU2PolynomialIrreducibility.basisVector_ne_zero 0 0
-
-#check intertwiner
-#check injection_injective
 
 assert_pure_kernel biHomogeneous
 assert_pure_kernel BiHomogeneous
@@ -890,14 +811,4 @@ assert_pure_kernel zero_right
 assert_pure_kernel component_circle_weight
 assert_pure_kernel component_central_parity
 assert_pure_kernel zero_component_nonzero
-#print axioms PhysProof.SU2PolynomialTensorIntertwiners.tensorCoordinates
-#print axioms PhysProof.SU2PolynomialTensorIntertwiners.polarization_natural
-#print axioms PhysProof.SU2PolynomialTensorIntertwiners.intertwiner
-#print axioms PhysProof.SU2PolynomialTensorIntertwiners.injection_injective
-#print axioms PhysProof.SU2PolynomialTensorIntertwiners.highest_image_coefficient
-#print axioms PhysProof.SU2PolynomialTensorIntertwiners.raw_zero_left
-#print axioms PhysProof.SU2PolynomialTensorIntertwiners.component_circle_weight
-#print axioms PhysProof.SU2PolynomialTensorIntertwiners.determinant_negative_control
-#print axioms PhysProof.SU2PolynomialTensorIntertwiners.triplet_norm_control
-#print axioms PhysProof.SU2PolynomialTensorIntertwiners.zero_component_nonzero
 end PhysProof.SU2PolynomialTensorIntertwiners

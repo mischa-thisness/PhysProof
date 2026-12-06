@@ -21,59 +21,7 @@ import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.UnboundedOperator.Friedri
 import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 import Mathlib.Analysis.PSeries
 
-/-!
-# Deficiency Subspaces and von Neumann's First Formula
-
-This module develops the theory of von Neumann deficiency subspaces and deficiency indices for
-densely defined closed symmetric partial linear maps on complex Hilbert spaces, culminating in
-von Neumann's first formula decomposing the adjoint domain into a graph-orthogonal direct sum
-`dom(T†) = dom(T) ⊕ K_+ ⊕ K_-` and the deficiency-index criterion for self-adjointness.
-
-## Main declarations
-
-* `LinearPMap.deficiencySubspace`, `LinearPMap.deficiencySubspace_def`,
-  `LinearPMap.mem_deficiencySubspace_iff`, `LinearPMap.deficiencyPlus`,
-  `LinearPMap.deficiencyPlus_def`, `LinearPMap.mem_deficiencyPlus_iff`,
-  `LinearPMap.deficiencyMinus`, `LinearPMap.deficiencyMinus_def`,
-  `LinearPMap.mem_deficiencyMinus_iff`, `LinearPMap.deficiencySubspace_le_adjoint_domain`,
-  `LinearPMap.deficiencyPlus_le_adjoint_domain`, `LinearPMap.deficiencyMinus_le_adjoint_domain`,
-  `LinearPMap.isClosed_deficiencySubspace`, `LinearPMap.isClosed_deficiencyPlus`,
-  `LinearPMap.isClosed_deficiencyMinus`, `LinearPMap.deficiencySubspace_eq_range_orthogonal`,
-  `LinearPMap.deficiencyPlus_eq_range_orthogonal`, `LinearPMap.deficiencyMinus_eq_range_orthogonal`:
-  deficiency subspaces `ker(T† - z I)`, closedness, and orthogonal-complement characterizations.
-* `LinearPMap.IsFormalAdjoint.norm_sub_im_smul_sq`,
-  `LinearPMap.IsFormalAdjoint.abs_im_mul_norm_le_norm_sub_smul`,
-  `LinearPMap.IsFormalAdjoint.isClosed_range_sub_smul_of_im_ne_zero`:
-  Pythagorean shift identity, lower bound, and closed range of `T - z I` for `z.im ≠ 0`.
-* `LinearPMap.graphInner`, `LinearPMap.graphInner_def`,
-  `LinearPMap.graphInner_eq_zero_of_mem_domain_mem_deficiencyPlus`,
-  `LinearPMap.graphInner_eq_zero_of_mem_domain_mem_deficiencyMinus`,
-  `LinearPMap.graphInner_eq_zero_of_mem_deficiencyPlus_mem_deficiencyMinus`:
-  graph inner product on `T†.domain` and pairwise graph-orthogonality of `T.domain`, `K_+`, `K_-`.
-* `LinearPMap.adjoint_domain_eq_sup_deficiency`,
-  `LinearPMap.existsUnique_decomp_adjoint_domain`,
-  `LinearPMap.adjoint_apply_of_decomp`:
-  von Neumann's first formula (`dom(T†) = dom(T) ⊕ K_+ ⊕ K_-`) with unique decomposition and
-  explicit adjoint action.
-* `LinearPMap.deficiencyIndexPlus`, `LinearPMap.deficiencyIndexPlus_def`,
-  `LinearPMap.deficiencyIndexMinus`, `LinearPMap.deficiencyIndexMinus_def`,
-  `LinearPMap.isSelfAdjoint_iff_deficiency_eq_bot`,
-  `LinearPMap.isSelfAdjoint_iff_deficiencyIndex_eq_zero`:
-  cardinal deficiency indices and the self-adjointness criterion.
-* `LinearPMap.deficiencyPlus_zero`, `LinearPMap.deficiencyMinus_zero`,
-  `LinearPMap.exists_selfAdjoint_deficiency_eq_bot_euclideanSpace`,
-  `LinearPMap.exists_closedSymmetric_deficiencyIndex_two_l2`:
-  nontrivial witnesses on `EuclideanSpace ℂ (Fin 2)` (deficiency `(0, 0)`) and on `ℓ²(ℕ)`
-  (explicit densely defined closed symmetric operator with deficiency indices `(2, 2)`).
-
-## References
-
-* M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis,
-  Self-Adjointness*, Academic Press (1975), Section X.1.
-* K. Schmüdgen, *Unbounded Self-adjoint Operators on Hilbert Space*, Springer (2012), Chapter 3
-  (Theorem 3.7).
-* J. Weidmann, *Linear Operators in Hilbert Spaces*, Springer (1980), Chapter 8.
--/
+/-! Deficiency Subspaces and von Neumann's First Formula — This module develops the theory of von Neumann deficiency subspaces and deficiency indices for. -/
 
 @[expose] public section
 
@@ -84,14 +32,10 @@ open scoped InnerProductSpace LinearPMap ComplexConjugate
 
 namespace LinearPMap
 
-/-! ### Deficiency subspaces and orthogonal-complement characterization -/
-
 section DeficiencySubspace
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The deficiency subspace `K_z(T) = ker(T† - z I)` of a partial linear map `T` at `z : ℂ`,
-consisting of all `u ∈ T†.domain` such that `T† u = z • u`. -/
 def deficiencySubspace (T : H →ₗ.[ℂ] H) (z : ℂ) : Submodule ℂ H where
   carrier := {u : H | ∃ hu : u ∈ T†.domain, T† ⟨u, hu⟩ = z • u}
   zero_mem' := ⟨T†.domain.zero_mem, by
@@ -108,7 +52,6 @@ def deficiencySubspace (T : H →ₗ.[ℂ] H) (z : ℂ) : Submodule ℂ H where
     have hsmul : (⟨c • u, T†.domain.smul_mem c hu⟩ : T†.domain) = c • ⟨u, hu⟩ := rfl
     rw [hsmul, map_smul, hTu, smul_comm]
 
-/-- Definitional carrier characterization of `LinearPMap.deficiencySubspace`. -/
 theorem deficiencySubspace_def (T : H →ₗ.[ℂ] H) (z : ℂ) :
     (T.deficiencySubspace z : Set H) = {u : H | ∃ hu : u ∈ T†.domain, T† ⟨u, hu⟩ = z • u} := rfl
 
@@ -116,20 +59,16 @@ theorem deficiencySubspace_def (T : H →ₗ.[ℂ] H) (z : ℂ) :
 theorem mem_deficiencySubspace_iff (T : H →ₗ.[ℂ] H) (z : ℂ) (u : H) :
     u ∈ T.deficiencySubspace z ↔ ∃ hu : u ∈ T†.domain, T† ⟨u, hu⟩ = z • u := Iff.rfl
 
-/-- The positive deficiency subspace `K_+(T) = ker(T† - i I)`. -/
 def deficiencyPlus (T : H →ₗ.[ℂ] H) : Submodule ℂ H := T.deficiencySubspace I
 
-/-- Definitional expansion of `LinearPMap.deficiencyPlus`. -/
 theorem deficiencyPlus_def (T : H →ₗ.[ℂ] H) : T.deficiencyPlus = T.deficiencySubspace I := rfl
 
 @[simp, grind =]
 theorem mem_deficiencyPlus_iff (T : H →ₗ.[ℂ] H) (u : H) :
     u ∈ T.deficiencyPlus ↔ ∃ hu : u ∈ T†.domain, T† ⟨u, hu⟩ = I • u := Iff.rfl
 
-/-- The negative deficiency subspace `K_-(T) = ker(T† + i I) = ker(T† - (-i) I)`. -/
 def deficiencyMinus (T : H →ₗ.[ℂ] H) : Submodule ℂ H := T.deficiencySubspace (-I)
 
-/-- Definitional expansion of `LinearPMap.deficiencyMinus`. -/
 theorem deficiencyMinus_def (T : H →ₗ.[ℂ] H) :
     T.deficiencyMinus = T.deficiencySubspace (-I) := rfl
 
@@ -137,19 +76,15 @@ theorem deficiencyMinus_def (T : H →ₗ.[ℂ] H) :
 theorem mem_deficiencyMinus_iff (T : H →ₗ.[ℂ] H) (u : H) :
     u ∈ T.deficiencyMinus ↔ ∃ hu : u ∈ T†.domain, T† ⟨u, hu⟩ = (-I) • u := Iff.rfl
 
-/-- Every deficiency subspace lies in the adjoint domain. -/
 theorem deficiencySubspace_le_adjoint_domain (T : H →ₗ.[ℂ] H) (z : ℂ) :
     T.deficiencySubspace z ≤ T†.domain := fun _ ⟨hu, _⟩ ↦ hu
 
-/-- The positive deficiency subspace lies in the adjoint domain. -/
 theorem deficiencyPlus_le_adjoint_domain (T : H →ₗ.[ℂ] H) : T.deficiencyPlus ≤ T†.domain :=
   T.deficiencySubspace_le_adjoint_domain I
 
-/-- The negative deficiency subspace lies in the adjoint domain. -/
 theorem deficiencyMinus_le_adjoint_domain (T : H →ₗ.[ℂ] H) : T.deficiencyMinus ≤ T†.domain :=
   T.deficiencySubspace_le_adjoint_domain (-I)
 
-/-- Every deficiency subspace of a densely defined operator is closed in `H`. -/
 theorem isClosed_deficiencySubspace {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H)) (z : ℂ) :
     _root_.IsClosed (T.deficiencySubspace z : Set H) := by
   have hpre : (T.deficiencySubspace z : Set H) =
@@ -161,17 +96,12 @@ theorem isClosed_deficiencySubspace {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain
   rw [hpre]
   exact (adjoint_isClosed hd).preimage (continuous_id.prodMk (continuous_const.smul continuous_id))
 
-/-- The positive deficiency subspace of a densely defined operator is closed in `H`. -/
 theorem isClosed_deficiencyPlus {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H)) :
     _root_.IsClosed (T.deficiencyPlus : Set H) := isClosed_deficiencySubspace hd I
 
-/-- The negative deficiency subspace of a densely defined operator is closed in `H`. -/
 theorem isClosed_deficiencyMinus {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H)) :
     _root_.IsClosed (T.deficiencyMinus : Set H) := isClosed_deficiencySubspace hd (-I)
 
-/-- **Orthogonal-complement characterization of deficiency subspaces.** For a densely defined
-operator `T` and any `z : ℂ`, `ker(T† - z I) = (ran(T - conj z I))⊥`, where the range of
-`T - conj z I` equals `(T.smulSub (conj z)).range`. -/
 theorem deficiencySubspace_eq_range_orthogonal {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H))
     (z : ℂ) : T.deficiencySubspace z = (T.smulSub (conj z)).rangeᗮ := by
   ext u
@@ -187,12 +117,10 @@ theorem deficiencySubspace_eq_range_orthogonal {T : H →ₗ.[ℂ] H} (hd : Dens
     obtain ⟨hu, hTu⟩ := exists_adjoint_apply_eq_of_inner_smul_sub_eq_zero hd h0
     exact ⟨hu, by simpa only [Complex.conj_conj] using hTu⟩
 
-/-- The positive deficiency subspace equals `(ran(-i I - T))⊥ = (ran(T + i I))⊥`. -/
 theorem deficiencyPlus_eq_range_orthogonal {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H)) :
     T.deficiencyPlus = (T.smulSub (-I)).rangeᗮ := by
   rw [deficiencyPlus_def, deficiencySubspace_eq_range_orthogonal hd I, Complex.conj_I]
 
-/-- The negative deficiency subspace equals `(ran(i I - T))⊥ = (ran(T - i I))⊥`. -/
 theorem deficiencyMinus_eq_range_orthogonal {T : H →ₗ.[ℂ] H} (hd : Dense (T.domain : Set H)) :
     T.deficiencyMinus = (T.smulSub I).rangeᗮ := by
   rw [deficiencyMinus_def, deficiencySubspace_eq_range_orthogonal hd (-I), _root_.map_neg,
@@ -200,14 +128,10 @@ theorem deficiencyMinus_eq_range_orthogonal {T : H →ₗ.[ℂ] H} (hd : Dense (
 
 end DeficiencySubspace
 
-/-! ### Nonreal shift estimates, closed range, and graph-norm orthogonality -/
-
 section ShiftAndGraphInner
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
-/-- **Pythagorean identity for complex shifts of a symmetric operator.** For a symmetric partial
-linear map `T`, `‖T x - z • x‖² = ‖T x - z.re • x‖² + z.im² * ‖x‖²`. -/
 theorem IsFormalAdjoint.norm_sub_im_smul_sq {T : H →ₗ.[ℂ] H} (hsym : T.IsFormalAdjoint T)
     (z : ℂ) (x : T.domain) :
     ‖T x - z • (x : H)‖ ^ 2 =
@@ -216,15 +140,12 @@ theorem IsFormalAdjoint.norm_sub_im_smul_sq {T : H →ₗ.[ℂ] H} (hsym : T.IsF
     hsym.norm_smul_sub_sq z x, add_comm]
   rfl
 
-/-- Lower bound for nonreal shifts: `|z.im| * ‖x‖ ≤ ‖T x - z • x‖` for symmetric `T`. -/
 theorem IsFormalAdjoint.abs_im_mul_norm_le_norm_sub_smul {T : H →ₗ.[ℂ] H}
     (hsym : T.IsFormalAdjoint T) (z : ℂ) (x : T.domain) :
     |z.im| * ‖(x : H)‖ ≤ ‖T x - z • (x : H)‖ := by
   rw [norm_sub_rev]
   exact hsym.abs_im_mul_norm_le_norm_smul_sub z x
 
-/-- For a closed symmetric operator `T` and any nonreal `z : ℂ`, the range of `T - z I` is closed
-in `H`. -/
 theorem IsFormalAdjoint.isClosed_range_sub_smul_of_im_ne_zero [CompleteSpace H] {T : H →ₗ.[ℂ] H}
     (hsym : T.IsFormalAdjoint T) (hcl : T.IsClosed) {z : ℂ} (hz : z.im ≠ 0) :
     _root_.IsClosed (Set.range fun x : T.domain ↦ T x - z • (x : H)) := by
@@ -238,12 +159,9 @@ theorem IsFormalAdjoint.isClosed_range_sub_smul_of_im_ne_zero [CompleteSpace H] 
 
 variable [CompleteSpace H]
 
-/-- The graph inner product `⟪u, v⟫_T := ⟪u, v⟫ + ⟪T† u, T† v⟫` on the adjoint domain `T†.domain`.
--/
 def graphInner (T : H →ₗ.[ℂ] H) (u v : T†.domain) : ℂ :=
   ⟪(u : H), (v : H)⟫_ℂ + ⟪T† u, T† v⟫_ℂ
 
-/-- Definitional expansion of `LinearPMap.graphInner`. -/
 theorem graphInner_def (T : H →ₗ.[ℂ] H) (u v : T†.domain) :
     T.graphInner u v = ⟪(u : H), (v : H)⟫_ℂ + ⟪T† u, T† v⟫_ℂ := rfl
 
@@ -263,7 +181,6 @@ theorem graphInner_self_eq_zero_iff (T : H →ₗ.[ℂ] H) (u : T†.domain) :
     exact Subtype.ext (norm_eq_zero.mp (sq_eq_zero_iff.mp hu0))
   · rintro rfl; simp
 
-/-- Every element of `T.domain` is graph-orthogonal in `T†.domain` to `K_+(T)`. -/
 theorem graphInner_eq_zero_of_mem_domain_mem_deficiencyPlus {T : H →ₗ.[ℂ] H}
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T)
     {u v : T†.domain} (hu : (u : H) ∈ T.domain) (hv : (v : H) ∈ T.deficiencyPlus) :
@@ -279,7 +196,6 @@ theorem graphInner_eq_zero_of_mem_domain_mem_deficiencyPlus {T : H →ₗ.[ℂ] 
   simp only [Complex.I_sq]
   ring
 
-/-- Every element of `T.domain` is graph-orthogonal in `T†.domain` to `K_-(T)`. -/
 theorem graphInner_eq_zero_of_mem_domain_mem_deficiencyMinus {T : H →ₗ.[ℂ] H}
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T)
     {u v : T†.domain} (hu : (u : H) ∈ T.domain) (hv : (v : H) ∈ T.deficiencyMinus) :
@@ -295,7 +211,6 @@ theorem graphInner_eq_zero_of_mem_domain_mem_deficiencyMinus {T : H →ₗ.[ℂ]
   simp only [Complex.I_sq]
   ring
 
-/-- The deficiency subspaces `K_+(T)` and `K_-(T)` are mutually graph-orthogonal in `T†.domain`. -/
 theorem graphInner_eq_zero_of_mem_deficiencyPlus_mem_deficiencyMinus {T : H →ₗ.[ℂ] H}
     {u v : T†.domain} (hu : (u : H) ∈ T.deficiencyPlus) (hv : (v : H) ∈ T.deficiencyMinus) :
     T.graphInner u v = 0 := by
@@ -309,8 +224,6 @@ theorem graphInner_eq_zero_of_mem_deficiencyPlus_mem_deficiencyMinus {T : H →�
   ring
 
 end ShiftAndGraphInner
-
-/-! ### von Neumann's first formula and deficiency-index criterion -/
 
 section VonNeumannFirst
 
@@ -422,8 +335,6 @@ private theorem decomp_eq_zero_of_sum_eq_zero {T : H →ₗ.[ℂ] H}
   have hc_eq : (uMinus : H) = 0 := congrArg Subtype.val ((T.graphInner_self_eq_zero_iff c).mp hc0)
   exact ⟨Subtype.ext ha_eq, Subtype.ext hb_eq, Subtype.ext hc_eq⟩
 
-/-- **von Neumann's first formula (submodule form).** For a densely defined closed symmetric
-operator `T` on a complex Hilbert space, `dom(T†) = dom(T) ⊔ K_+(T) ⊔ K_-(T)`. -/
 theorem adjoint_domain_eq_sup_deficiency {T : H →ₗ.[ℂ] H}
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T) (hcl : T.IsClosed) :
     T†.domain = T.domain ⊔ T.deficiencyPlus ⊔ T.deficiencyMinus := by
@@ -435,9 +346,6 @@ theorem adjoint_domain_eq_sup_deficiency {T : H →ₗ.[ℂ] H}
   rw [heq']
   exact Submodule.add_mem_sup (Submodule.add_mem_sup u₀.2 uPlus.2) uMinus.2
 
-/-- **von Neumann's first formula (unique decomposition).** Every vector `u ∈ T†.domain` of a
-densely defined closed symmetric operator `T` decomposes uniquely as `u = u₀ + uPlus + uMinus` with
-`u₀ ∈ T.domain`, `uPlus ∈ K_+(T)`, and `uMinus ∈ K_-(T)`. -/
 theorem existsUnique_decomp_adjoint_domain {T : H →ₗ.[ℂ] H}
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T) (hcl : T.IsClosed)
     (u : T†.domain) :
@@ -457,9 +365,6 @@ theorem existsUnique_decomp_adjoint_domain {T : H →ₗ.[ℂ] H}
   obtain ⟨h0, h1, h2⟩ := decomp_eq_zero_of_sum_eq_zero hd hsym hdiff
   exact Prod.ext (sub_eq_zero.mp h0) (Prod.ext (sub_eq_zero.mp h1) (sub_eq_zero.mp h2))
 
-/-- **Adjoint action in von Neumann's first formula.** If `u = u₀ + uPlus + uMinus` with
-`u₀ ∈ T.domain`, `uPlus ∈ K_+(T)`, and `uMinus ∈ K_-(T)`, then
-`T† u = T u₀ + i uPlus - i uMinus`. -/
 theorem adjoint_apply_of_decomp {T : H →ₗ.[ℂ] H}
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T)
     (u : T†.domain) (u₀ : T.domain) (uPlus : T.deficiencyPlus) (uMinus : T.deficiencyMinus)
@@ -478,19 +383,13 @@ theorem adjoint_apply_of_decomp {T : H →ₗ.[ℂ] H}
     exact h
   rw [hu, map_add, map_add, ha, hb, hc, neg_smul, sub_eq_add_neg]
 
-/-! ### Deficiency indices and the self-adjointness criterion -/
-
-/-- The positive deficiency index `n_+(T) = dim_ℂ K_+(T)` as a cardinal. -/
 def deficiencyIndexPlus (T : H →ₗ.[ℂ] H) : Cardinal := Module.rank ℂ T.deficiencyPlus
 
-/-- Definitional expansion of `LinearPMap.deficiencyIndexPlus`. -/
 theorem deficiencyIndexPlus_def (T : H →ₗ.[ℂ] H) :
     T.deficiencyIndexPlus = Module.rank ℂ T.deficiencyPlus := rfl
 
-/-- The negative deficiency index `n_-(T) = dim_ℂ K_-(T)` as a cardinal. -/
 def deficiencyIndexMinus (T : H →ₗ.[ℂ] H) : Cardinal := Module.rank ℂ T.deficiencyMinus
 
-/-- Definitional expansion of `LinearPMap.deficiencyIndexMinus`. -/
 theorem deficiencyIndexMinus_def (T : H →ₗ.[ℂ] H) :
     T.deficiencyIndexMinus = Module.rank ℂ T.deficiencyMinus := rfl
 
@@ -504,9 +403,6 @@ theorem deficiencyIndexMinus_eq_zero_iff (T : H →ₗ.[ℂ] H) :
     T.deficiencyIndexMinus = 0 ↔ T.deficiencyMinus = ⊥ := by
   rw [deficiencyIndexMinus_def, rank_zero_iff, Submodule.subsingleton_iff_eq_bot]
 
-/-- **Deficiency-subspace criterion for self-adjointness.** A densely defined closed symmetric
-operator `T` on a complex Hilbert space is self-adjoint if and only if both deficiency subspaces
-vanish: `K_+(T) = ⊥ ∧ K_-(T) = ⊥`. -/
 theorem isSelfAdjoint_iff_deficiency_eq_bot {T : H →ₗ.[ℂ] H}
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T) (hcl : T.IsClosed) :
     IsSelfAdjoint T ↔ T.deficiencyPlus = ⊥ ∧ T.deficiencyMinus = ⊥ := by
@@ -531,9 +427,6 @@ theorem isSelfAdjoint_iff_deficiency_eq_bot {T : H →ₗ.[ℂ] H}
     rw [isSelfAdjoint_def]
     exact (eq_of_le_of_domain_eq (hsym.le_adjoint hd) hdom.symm).symm
 
-/-- **Deficiency-index criterion for self-adjointness.** A densely defined closed symmetric
-operator `T` on a complex Hilbert space is self-adjoint if and only if `n_+(T) = 0 ∧ n_-(T) = 0`.
--/
 theorem isSelfAdjoint_iff_deficiencyIndex_eq_zero {T : H →ₗ.[ℂ] H}
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T) (hcl : T.IsClosed) :
     IsSelfAdjoint T ↔ T.deficiencyIndexPlus = 0 ∧ T.deficiencyIndexMinus = 0 := by
@@ -542,24 +435,18 @@ theorem isSelfAdjoint_iff_deficiencyIndex_eq_zero {T : H →ₗ.[ℂ] H}
 
 end VonNeumannFirst
 
-/-! ### Concrete nontrivial witnesses -/
-
 section Witnesses
 
-/-- The zero operator on any complex Hilbert space has trivial positive deficiency subspace. -/
 theorem deficiencyPlus_zero {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] : (0 : H →ₗ.[ℂ] H).deficiencyPlus = ⊥ :=
   ((isSelfAdjoint_iff_deficiency_eq_bot isSelfAdjoint_zero.dense_domain
     isSelfAdjoint_zero.isFormalAdjoint isSelfAdjoint_zero.isClosed).mp isSelfAdjoint_zero).1
 
-/-- The zero operator on any complex Hilbert space has trivial negative deficiency subspace. -/
 theorem deficiencyMinus_zero {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] : (0 : H →ₗ.[ℂ] H).deficiencyMinus = ⊥ :=
   ((isSelfAdjoint_iff_deficiency_eq_bot isSelfAdjoint_zero.dense_domain
     isSelfAdjoint_zero.isFormalAdjoint isSelfAdjoint_zero.isClosed).mp isSelfAdjoint_zero).2
 
-/-- Positive witness on `EuclideanSpace ℂ (Fin 2)`: the zero operator is self-adjoint with
-deficiency subspaces `⊥` and deficiency indices `(0, 0)`. -/
 theorem exists_selfAdjoint_deficiency_eq_bot_euclideanSpace :
     ∃ T : EuclideanSpace ℂ (Fin 2) →ₗ.[ℂ] EuclideanSpace ℂ (Fin 2),
       IsSelfAdjoint T ∧ T.deficiencyPlus = ⊥ ∧ T.deficiencyMinus = ⊥ ∧
@@ -567,8 +454,6 @@ theorem exists_selfAdjoint_deficiency_eq_bot_euclideanSpace :
   ⟨0, isSelfAdjoint_zero, deficiencyPlus_zero, deficiencyMinus_zero,
     (deficiencyIndexPlus_eq_zero_iff 0).mpr deficiencyPlus_zero,
     (deficiencyIndexMinus_eq_zero_iff 0).mpr deficiencyMinus_zero⟩
-
-/-! #### Explicit `(2, 2)` closed symmetric operator on `ℓ²(ℕ)` -/
 
 section L2Witness
 
@@ -918,8 +803,6 @@ private lemma rank_deficiency_restrictedDiagOp (t : ℝ) :
     Cardinal.mk_fintype, Fintype.card_fin]
   rfl
 
-/-- Infinite-dimensional nontrivial witness on `ℓ²(ℕ)`: there exists a densely defined, closed,
-symmetric, non-self-adjoint operator `T` on `ℓ²(ℕ)` with deficiency indices `(2, 2)`. -/
 theorem exists_closedSymmetric_deficiencyIndex_two_l2 :
     ∃ T : lp (fun _ : ℕ ↦ ℂ) 2 →ₗ.[ℂ] lp (fun _ : ℕ ↦ ℂ) 2,
       Dense (T.domain : Set (lp (fun _ : ℕ ↦ ℂ) 2)) ∧

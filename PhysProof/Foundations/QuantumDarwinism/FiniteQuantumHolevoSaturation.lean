@@ -1,32 +1,7 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastQuantumApproximation
 
-/- @dashboard
-id: finite_quantum_holevo_saturation
-label: Holevo saturation and perfect quantum records
-phase: 6
-difficulty: very-hard
-blocks:
-blockedBy: spectrum_broadcast_quantum_approximation
-desc: Actual cq entropy saturation earns orthogonal active quantum records.
-relevance: Connects mutual-information saturation to the content-bearing SBS criterion.
-integrity: 100
-findings: 0
-contagion: 0
----
-# Exact Holevo saturation
+/-! Holevo saturation and perfect quantum records — Actual cq entropy saturation earns orthogonal active quantum records. -/
 
-Finite actual density matrices are retained, including singular states and
-zero-weight labels. The original opaque Quantum Darwinism interfaces remain
-unchanged. Saturation here means chi equals pointer entropy; it does not mean
-accessible information merely attains chi. Full conditional independence remains
-an independent requirement for SBS.
--/
-
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder Kronecker
 open HermitianMat Complex
@@ -38,7 +13,6 @@ open FiniteQuantumRecordNondisturbance FiniteQuantumRecordDiscrimination
 
 variable {d ι : Type*} [Fintype d] [DecidableEq d] [Fintype ι] [DecidableEq ι]
 
-/-- Pairing with a diagonal operator depends only on the actual matrix diagonal. -/
 theorem inner_diagonal_eq (G : MState d) (q : ProbDistribution d)
     (hdiag : ∀ i, G.m i i = (q i : ℂ)) (f : ℝ → ℝ) :
     ⟪G.M,diagonal ℂ (fun i => f (q i : ℝ))⟫ =
@@ -53,7 +27,6 @@ theorem inner_diagonal_eq (G : MState d) (q : ProbDistribution d)
   change G.m i i * _ = (MState.ofClassical q).m i i * _
   simp [hdiag,SpectrumBroadcastIndependenceBoundary.classical_apply]
 
-/-- Positivity earns support containment even when diagonal probabilities vanish. -/
 theorem diagonal_kernel_le (G : MState d) (q : ProbDistribution d)
     (hdiag : ∀ i, G.m i i = (q i : ℂ)) :
     (MState.ofClassical q).M.ker ≤ G.M.ker := by
@@ -82,7 +55,6 @@ theorem diagonal_kernel_le (G : MState d) (q : ProbDistribution d)
   change G.m.mulVec (v : d → ℂ) = 0
   rw [hm,← Matrix.mulVec_mulVec,hp,Matrix.mulVec_zero]
 
-/-- The actual relative-entropy trace is the diagonal entropy gain, with support earned. -/
 theorem diagonal_relative_inner (G : MState d) (q : ProbDistribution d)
     (hdiag : ∀ i, G.m i i = (q i : ℂ)) :
     ⟪G.M,G.M.log-(MState.ofClassical q).M.log⟫ = Hₛ q-Sᵥₙ G := by
@@ -110,11 +82,8 @@ theorem entropy_eq_diagonal_iff (G : MState d) (q : ProbDistribution d)
   rw [← relative_inner_eq_zero_iff G _ (diagonal_kernel_le G q hdiag),
     diagonal_relative_inner G q hdiag,sub_eq_zero,eq_comm]
 
-/-- The actual mean state is the quantum marginal of the cq ensemble. -/
 def ensembleMean (p : ProbDistribution ι) (ρ : ι → MState d) : MState d :=
   (cqState p ρ).traceLeft
-
-#check ensembleMean
 
 theorem ensembleMean_apply (p : ProbDistribution ι) (ρ : ι → MState d) (x y : d) :
     (ensembleMean p ρ).m x y = ∑ i, (p i : ℂ)*(ρ i).m x y := by
@@ -135,7 +104,6 @@ theorem cq_pointer_marginal (p : ProbDistribution ι) (ρ : ι → MState d) :
     ring
   · simp [hij]
 
-/-- Joint label and eigenvalue probabilities; zero weights and eigenvalues remain. -/
 def spectralPrior (p : ProbDistribution ι) (ρ : ι → MState d) : ProbDistribution (ι × d) :=
   ProbDistribution.mk' (fun z => (p z.1 : ℝ)*((ρ z.1).spectrum z.2 : ℝ))
     (fun z => mul_nonneg Prob.zero_le_coe Prob.zero_le_coe) (by
@@ -177,7 +145,6 @@ theorem purify_row_pair (ρ : MState d) (x y : d) :
   have h := congrArg (fun σ : MState d => σ.m x y) (MState.purify_spec ρ)
   exact h
 
-/-- A normalized spectral purification whose physical marginal is the actual mean. -/
 def ensemblePurification (p : ProbDistribution ι) (ρ : ι → MState d) : Ket (d × (ι × d)) where
   vec z := (Real.sqrt (p z.2.1 : ℝ) : ℂ)*(ρ z.2.1).purify (z.1,z.2.2)
   normalized' := by
@@ -185,8 +152,6 @@ def ensemblePurification (p : ProbDistribution ι) (ρ : ι → MState d) : Ket 
     rw [Finset.sum_comm]
     simp_rw [← Finset.mul_sum,purify_norm,mul_one]
     exact p.normalized
-
-#check ensemblePurification
 
 private theorem pure_traceRight_m {α β : Type*} [Fintype α] [DecidableEq α]
     [Fintype β] [DecidableEq β] (ψ : Ket (α × β)) (x y : α) :
@@ -216,7 +181,6 @@ theorem ensemblePurification_marginal (p : ProbDistribution ι) (ρ : ι → MSt
   rw [ensembleMean_apply,Fintype.sum_prod_type]
   simp_rw [weighted_outer,← Finset.mul_sum,purify_row_pair]
 
-/-- The actual complementary Gram density state. -/
 def gramState (p : ProbDistribution ι) (ρ : ι → MState d) : MState (ι × d) :=
   (MState.pure (ensemblePurification p ρ)).traceLeft
 
@@ -225,7 +189,6 @@ theorem gramState_entropy (p : ProbDistribution ι) (ρ : ι → MState d) :
   change Sᵥₙ (MState.pure (ensemblePurification p ρ)).traceLeft = _
   rw [Sᵥₙ_of_partial_eq,ensemblePurification_marginal]
 
-/-- Spectral cross-amplitudes retain the conjugated change-of-basis coefficient. -/
 theorem purify_cross_pair (ρ σ : MState d) (k l : d) :
     (∑ x, ρ.purify (x,k)*(starRingEnd ℂ) (σ.purify (x,l))) =
       (Real.sqrt (ρ.M.H.eigenvalues k) : ℂ)*(Real.sqrt (σ.M.H.eigenvalues l) : ℂ)*
@@ -287,7 +250,6 @@ theorem gramState_diagonal (p : ProbDistribution ι) (ρ : ι → MState d) (z :
     (gramState p ρ).m z z = (spectralPrior p ρ z : ℂ) := by
   simpa only [ite_true] using gramState_same_label p ρ z.1 z.2 z.2
 
-/-- A copied label in the purifying register earns the cq entropy identity. -/
 def flaggedPurification (p : ProbDistribution ι) (ρ : ι → MState d) :
     Ket ((ι × d) × (ι × d)) where
   vec z := if z.1.1 = z.2.1 then
@@ -302,8 +264,6 @@ def flaggedPurification (p : ProbDistribution ι) (ρ : ι → MState d) :
       simp [apply_ite,mul_pow,sq_abs,Real.sq_sqrt (p i).2.1]
     simp_rw [h,← Finset.mul_sum,purify_norm,mul_one]
     exact p.normalized
-
-#check flaggedPurification
 
 private theorem flaggedPurification_apply (p : ProbDistribution ι) (ρ : ι → MState d)
     (a b : ι × d) :
@@ -352,14 +312,12 @@ theorem flaggedPurification_diagonal (p : ProbDistribution ι) (ρ : ι → MSta
     · simp [hkl]
   · simp [apply_ite,hij,Ne.symm hij]
 
-/-- Actual cq entropy, in natural logarithms, including zero-probability blocks. -/
 theorem cq_entropy (p : ProbDistribution ι) (ρ : ι → MState d) :
     Sᵥₙ (cqState p ρ) = Hₛ p + ∑ i, (p i : ℝ)*Sᵥₙ (ρ i) := by
   have h := Sᵥₙ_of_partial_eq (flaggedPurification p ρ)
   rw [flaggedPurification_cq,flaggedPurification_diagonal,Sᵥₙ_ofClassical] at h
   exact h.symm.trans (spectralPrior_entropy p ρ)
 
-/-- The actual ensemble Holevo information. -/
 def holevoInformation (p : ProbDistribution ι) (ρ : ι → MState d) : ℝ :=
   Sᵥₙ (ensembleMean p ρ) - ∑ i, (p i : ℝ)*Sᵥₙ (ρ i)
 
@@ -370,7 +328,6 @@ theorem cq_mutualInfo_eq_holevo (p : ProbDistribution ι) (ρ : ι → MState d)
   unfold holevoInformation
   ring
 
-/-- The Shannon upper bound is earned from the entropy of the actual Gram state. -/
 theorem cq_mutualInfo_le_pointerEntropy (p : ProbDistribution ι) (ρ : ι → MState d) :
     qMutualInfo (cqState p ρ) ≤ Hₛ p := by
   have h := entropy_le_diagonal (gramState p ρ) (spectralPrior p ρ) (gramState_diagonal p ρ)
@@ -378,7 +335,6 @@ theorem cq_mutualInfo_le_pointerEntropy (p : ProbDistribution ι) (ρ : ι → M
   rw [cq_mutualInfo_eq_holevo,holevoInformation]
   linarith
 
-/-- Squared Gram entries retain the actual spectral overlaps, not only eigenvalues. -/
 theorem gram_entry_norm_sq (p : ProbDistribution ι) (ρ : ι → MState d)
     (i j : ι) (k l : d) :
     ‖(gramState p ρ).m (i,k) (j,l)‖^2 = (p i : ℝ)*(p j : ℝ)*
@@ -392,7 +348,6 @@ theorem gram_entry_norm_sq (p : ProbDistribution ι) (ρ : ι → MState d)
     Real.sq_sqrt hi,Real.sq_sqrt hj]
   rfl
 
-/-- Off-label Gram block mass is the actual PSD overlap of the density matrices. -/
 theorem gram_block_norm_sq (p : ProbDistribution ι) (ρ : ι → MState d) (i j : ι) :
     (∑ k, ∑ l, ‖(gramState p ρ).m (i,k) (j,l)‖^2) =
       (p i : ℝ)*(p j : ℝ)*⟪(ρ i).M,(ρ j).M⟫ := by
@@ -403,7 +358,6 @@ theorem gram_block_norm_sq (p : ProbDistribution ι) (ρ : ι → MState d) (i j
   rw [h]
   simp_rw [gram_entry_norm_sq,← Finset.mul_sum]
 
-/-- Gram diagonality is exactly orthogonality of the active quantum records. -/
 theorem gram_eq_diagonal_iff (p : ProbDistribution ι) (ρ : ι → MState d) :
     gramState p ρ = MState.ofClassical (spectralPrior p ρ) ↔
       ∀ i j, i ≠ j → p i ≠ 0 → p j ≠ 0 → (ρ i).m*(ρ j).m = 0 := by
@@ -440,7 +394,6 @@ theorem gram_eq_diagonal_iff (p : ProbDistribution ι) (ρ : ι → MState d) :
         norm_eq_zero.mp (eq_zero_of_pow_eq_zero hl)
       simp [he,SpectrumBroadcastIndependenceBoundary.classical_apply,hij]
 
-/-- Exact cq saturation earns pairwise orthogonal supports for every active label. -/
 theorem cq_mutualInfo_eq_pointerEntropy_iff (p : ProbDistribution ι) (ρ : ι → MState d) :
     qMutualInfo (cqState p ρ) = Hₛ p ↔
       ∀ i j, i ≠ j → p i ≠ 0 → p j ≠ 0 → (ρ i).m*(ρ j).m = 0 := by
@@ -450,7 +403,6 @@ theorem cq_mutualInfo_eq_pointerEntropy_iff (p : ProbDistribution ι) (ρ : ι �
     constructor <;> intro hh <;> linarith
   rw [h,entropy_eq_diagonal_iff _ _ (gramState_diagonal p ρ),gram_eq_diagonal_iff]
 
-/-- Saturation is operational: an actual finite Born-rule POVM reads every active record. -/
 theorem cq_saturation_iff_perfect_readout (p : ProbDistribution ι) (ρ : ι → MState d) :
     qMutualInfo (cqState p ρ) = Hₛ p ↔
       ∃ Λ : POVM ι d, weightedSuccess p ρ Λ = 1 := by
@@ -459,7 +411,6 @@ theorem cq_saturation_iff_perfect_readout (p : ProbDistribution ι) (ρ : ι →
 variable {a b c : Type*} [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
   [Fintype c] [DecidableEq c]
 
-/-- Tracing out the second quantum factor of the actual cq state retains the first record. -/
 theorem cq_first_fragment (p : ProbDistribution ι) (ρ : ι → MState (a × b)) :
     (cqState p ρ).assoc'.traceRight = cqState p (fun i => (ρ i).traceRight) := by
   apply MState.ext_m
@@ -471,7 +422,6 @@ theorem cq_first_fragment (p : ProbDistribution ι) (ρ : ι → MState (a × b)
   rw [← Finset.mul_sum]
   rfl
 
-/-- A concrete factor permutation and partial trace retain the second quantum record. -/
 theorem cq_second_fragment (p : ProbDistribution ι) (ρ : ι → MState (a × b)) :
     ((cqState p ρ).relabel ((Equiv.refl ι).prodCongr (Equiv.prodComm b a))).assoc'.traceRight =
       cqState p (fun i => (ρ i).traceLeft) := by
@@ -484,7 +434,6 @@ theorem cq_second_fragment (p : ProbDistribution ι) (ρ : ι → MState (a × b
   rw [← Finset.mul_sum]
   rfl
 
-/-- Three actual pointer-fragment mutual informations saturate the pointer entropy. -/
 def LocalInformationSaturation (p : ProbDistribution ι) (τ : ι → MState (a × b × c)) : Prop :=
   qMutualInfo (cqState p (fun i => (τ i).traceRight)) = Hₛ p ∧
   qMutualInfo (cqState p (fun i => (τ i).traceLeft.traceRight)) = Hₛ p ∧
@@ -494,13 +443,11 @@ theorem local_saturation_iff_perfect (p : ProbDistribution ι) (τ : ι → MSta
     LocalInformationSaturation p τ ↔ PerfectLocalReadout p τ := by
   simp only [LocalInformationSaturation,PerfectLocalReadout,cq_saturation_iff_perfect_readout]
 
-/-- The actual fixed-pointer SBS criterion from entropy saturation and full correlation. -/
 theorem quantum_sbs_iff_local_saturation (p : ProbDistribution ι) (τ : ι → MState (a × b × c)) :
     FixedPointerSBS3 p (cqState p τ) ↔
       LocalInformationSaturation p τ ∧ quantumConditionalCorrelation p τ = 0 := by
   rw [quantum_sbs_iff_perfect_readout,local_saturation_iff_perfect]
 
-/-- Exact information saturation supplies the readout premise for the non-sharp bound. -/
 theorem saturation_quantum_approximation (p : ProbDistribution ι) (τ : ι → MState (a × b × c))
     (h : LocalInformationSaturation p τ) :
     FixedPointerSBS3 p (quantumProductReference p τ) ∧
@@ -509,7 +456,6 @@ theorem saturation_quantum_approximation (p : ProbDistribution ι) (τ : ι → 
   apply quantum_approximation
   exact (local_saturation_iff_perfect p τ).mp h
 
-/-- Vanishing actual cq mutual information makes every active record equal to the mean. -/
 theorem cq_mutualInfo_zero_active (p : ProbDistribution ι) (ρ : ι → MState d)
     (h : qMutualInfo (cqState p ρ) = 0) (i : ι) (hi : p i ≠ 0) :
     ρ i = ensembleMean p ρ := by
@@ -524,7 +470,6 @@ theorem cq_mutualInfo_zero_active (p : ProbDistribution ι) (ρ : ι → MState 
   have hp : (p i : ℂ) ≠ 0 := by exact_mod_cast (Prob.zero_lt_coe hi).ne'
   exact mul_left_cancel₀ hp hh
 
-/-- Identical records give a product cq state for every prior, including zero weights. -/
 theorem cq_constant_product (p : ProbDistribution ι) (ρ : MState d) :
     cqState p (fun _ => ρ) = (MState.ofClassical p).prod ρ := by
   apply MState.ext_m
@@ -539,7 +484,6 @@ theorem identical_records_information (p : ProbDistribution ι) (ρ : MState d) 
   apply (mutualInfo_zero_iff_product _).mpr
   simp
 
-/-- Three active, genuinely mixed, singular records saturate log 3. -/
 theorem three_mixed_saturation_control :
     qMutualInfo (cqState (ProbDistribution.uniform : ProbDistribution (Fin 3)) blockRecord) =
       Real.log 3 ∧
@@ -554,7 +498,6 @@ theorem three_mixed_saturation_control :
   refine ⟨?_,blockRecord_mixed,hq⟩
   simpa only [Hₛ_uniform,Finset.card_univ,Fintype.card_fin,Nat.cast_ofNat] using hs
 
-/-- Two active orthogonal records saturate even when a zero-prior record overlaps them. -/
 theorem inactive_saturation_control :
     qMutualInfo (cqState inactivePrior inactiveRecords) = Hₛ inactivePrior ∧
     inactivePrior 2 = 0 ∧ (inactiveRecords 0).m*(inactiveRecords 2).m ≠ 0 := by
@@ -562,7 +505,6 @@ theorem inactive_saturation_control :
     inactive_nonorthogonal_control.2.2.1,inactive_nonorthogonal_control.1,?_⟩
   exact inactive_nonorthogonal_control.2.1
 
-/-- Full-rank noncommuting qubit records carry positive but strictly incomplete information. -/
 theorem noncommuting_information_control :
     let r : Prob := ⟨1/2, by constructor <;> norm_num⟩
     let ρ : Fin 2 → MState (Fin 2) := ![zState r,xState r]
@@ -598,7 +540,6 @@ theorem noncommuting_information_control :
   · convert (mixed_determinants r).1 using 1; norm_num [r]
   · convert (mixed_determinants r).2 using 1; norm_num [r]
 
-/-- Identical active records give zero information despite a positive-entropy pointer. -/
 theorem identical_active_control (ρ : MState d) :
     qMutualInfo (cqState fairWeights (fun _ => ρ)) = 0 ∧
     0 < Hₛ fairWeights ∧
@@ -611,7 +552,6 @@ theorem identical_active_control (ρ : MState d) :
   rw [identical_records_information] at hz
   exact hp.ne' hz.symm
 
-/-- Deterministic pointers saturate zero entropy for arbitrary unused quantum records. -/
 theorem constant_prior_saturation (i : ι) (ρ : ι → MState d) :
     qMutualInfo (cqState (ProbDistribution.constant i) ρ) = 0 ∧
     Hₛ (ProbDistribution.constant i) = 0 := by
@@ -619,7 +559,6 @@ theorem constant_prior_saturation (i : ι) (ρ : ι → MState d) :
   rw [Hₛ_constant_eq_zero] at hu
   exact ⟨le_antisymm hu (mutualInfo_nonneg _),Hₛ_constant_eq_zero⟩
 
-/-- Inactive entanglement and overlapping supports coexist with zero-prior saturation. -/
 theorem inactive_entanglement_saturation_control :
     LocalInformationSaturation (ProbDistribution.constant (0 : Fin 2)) inactiveQuantumBlocks ∧
     quantumConditionalCorrelation (ProbDistribution.constant (0 : Fin 2))
@@ -630,7 +569,6 @@ theorem inactive_entanglement_saturation_control :
   exact ⟨h.1,h.2,inactive_entangled_control.2.2⟩
 
 open SpectrumBroadcastIndependenceBoundary in
-/-- The earlier parity example is the same actual cq density matrix used here. -/
 theorem parity_actual_cq : cqState fairWeights conditionalState = jointState := by
   apply MState.ext_m
   ext ⟨s,e⟩ ⟨t,f⟩
@@ -642,7 +580,6 @@ theorem parity_actual_cq : cqState fairWeights conditionalState = jointState := 
   rw [hp]
 
 open SpectrumBroadcastIndependenceBoundary in
-/-- Exact local information saturation and pairwise conditional products still do not give SBS. -/
 theorem parity_saturation_without_sbs :
     LocalInformationSaturation fairWeights conditionalState ∧
     quantumConditionalCorrelation fairWeights conditionalState = (1/2 : ℝ)*Real.log 2 ∧
@@ -725,20 +662,4 @@ assert_pure_kernel parity_saturation_without_sbs
 assert_pure_kernel MState.purify
 assert_pure_kernel MState.purify_spec
 assert_pure_kernel Sᵥₙ_of_partial_eq
-#print axioms cq_entropy
-#print axioms cq_mutualInfo_eq_holevo
-#print axioms cq_mutualInfo_le_pointerEntropy
-#print axioms cq_mutualInfo_eq_pointerEntropy_iff
-#print axioms cq_saturation_iff_perfect_readout
-#print axioms cq_first_fragment
-#print axioms cq_second_fragment
-#print axioms quantum_sbs_iff_local_saturation
-#print axioms saturation_quantum_approximation
-#print axioms three_mixed_saturation_control
-#print axioms inactive_saturation_control
-#print axioms noncommuting_information_control
-#print axioms identical_active_control
-#print axioms constant_prior_saturation
-#print axioms inactive_entanglement_saturation_control
-#print axioms parity_saturation_without_sbs
 end PhysProof.QuantumDarwinism.FiniteQuantumHolevoSaturation

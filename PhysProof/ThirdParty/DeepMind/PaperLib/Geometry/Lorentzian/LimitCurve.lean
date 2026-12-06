@@ -26,19 +26,7 @@ import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
 import TauCeti.Topology.EMetricSpace.Ascoli
 import TauCeti.Topology.UniformSpace.Ascoli
 
-/-!
-# Lorentzian Limit Curve Theorems
-
-Arzelà--Ascoli curve extraction on `WithMetric g_R` and the Lorentzian limit curve theorem for
-locally Lipschitz future-pointing causal curves.
-
-## Main declarations
-
-* `PaperLib.Geometry.Lorentzian.exists_subseq_tendstoUniformlyOn_Icc_of_lipschitzOnWith_withMetric`
-* `PaperLib.Geometry.Lorentzian.exists_subseq_tendstoUniformlyOn_Ici_of_lipschitzOnWith_withMetric`
-* `PaperLib.Geometry.Lorentzian.isLipFutureCausalCurveOn_of_tendstoUniformlyOn_Icc`
-* `PaperLib.Geometry.Lorentzian.isLipFutureCausalCurveOn_and_not_tendsto_of_tendstoUniformlyOn`
--/
+/-! Lorentzian Limit Curve Theorems — Arzelà--Ascoli curve extraction on `WithMetric g_R` and the Lorentzian limit curve theorem for. -/
 
 public section
 
@@ -129,10 +117,6 @@ private theorem exists_subseq_tendstoUniformlyOn_of_lipschitzOnWith
       _ = ε := by field_simp
   exact ⟨u, φ, hφ_mono, hu_lip, hequi.tendstoUniformlyOn_of_tendsto hs hu_tend⟩
 
-/-- **Arzelà--Ascoli extraction on `[a, b]` into a compact set.** Every sequence of curves
-`β_n : ℝ → X` mapping `[a, b]` into a compact set `K` and `C`-Lipschitz into `WithMetric g_R`
-admits a strictly increasing subsequence converging uniformly on `[a, b]` to a `C`-Lipschitz curve
-`β : ℝ → X` mapping `[a, b]` into `K`. -/
 theorem exists_subseq_tendstoUniformlyOn_Icc_of_lipschitzOnWith_withMetric [T2Space X]
     [PreconnectedSpace X]
     (g_R : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
@@ -159,10 +143,6 @@ theorem exists_subseq_tendstoUniformlyOn_Icc_of_lipschitzOnWith_withMetric [T2Sp
   change WithMetric.ofWithMetric (u t) ∈ K
   rwa [← hxu]
 
-/-- **Arzelà--Ascoli extraction on `[0, ∞)` in a complete manifold.** Every sequence of curves
-`β_n : ℝ → X` with `β_n 0 = p` that are `C`-Lipschitz on `[0, ∞)` into a complete Riemannian
-manifold `WithMetric g_R` admits a strictly increasing subsequence converging uniformly on every
-compact interval `[0, T]` (`T > 0`) to a `C`-Lipschitz curve `β : ℝ → X` with `β 0 = p`. -/
 theorem exists_subseq_tendstoUniformlyOn_Ici_of_lipschitzOnWith_withMetric [T2Space X]
     [PreconnectedSpace X] [I.Boundaryless]
     (g_R : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
@@ -256,8 +236,6 @@ theorem exists_subseq_tendstoUniformlyOn_Ici_of_lipschitzOnWith_withMetric [T2Sp
     Icc_subset_Icc_right (hm.le.trans (by exact_mod_cast Nat.le_succ m))
   exact ((hu_m m).mono hT_sub).congr_right fun t ht ↦
     tendsto_nhds_unique ((hu_m m).tendsto_at (hT_sub ht)) (hβ_tend t ht.1)
-
-/-! ### Lorentzian Limit Curve Theorem -/
 
 private theorem ortho_seminorm_integral_le {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
@@ -832,10 +810,6 @@ private theorem point_cone_bound_of_tendstoUniformlyOn_Icc [T2Space X] [Preconne
       (hcont_R.continuousAt.tendsto.comp h_slope_tend)
       (mem_of_superset (Ioo_mem_nhdsGT hδ_pos) fun h hh ↦ (h_slope_bound h hh).2)⟩
 
-/-- **Lorentzian limit curve theorem on compact intervals.** A sequence of locally Lipschitz
-future-pointing causal curves `β_seq k` on `[a, b]` with uniform positive `g_R`-speed `c > 0`
-almost everywhere, converging uniformly on `[a, b]` (in `WithMetric g_R`) to a locally Lipschitz
-curve `β`, has a locally Lipschitz future-pointing causal limit `β` on `[a, b]`. -/
 theorem isLipFutureCausalCurveOn_of_tendstoUniformlyOn_Icc [T2Space X] [PreconnectedSpace X]
     [I.Boundaryless] {n : ℕ} {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (hg : IsLorentzianMetric n g) (τ_or : TimeOrientation g)
@@ -893,11 +867,6 @@ theorem isLipFutureCausalCurveOn_of_tendstoUniformlyOn_Icc [T2Space X] [Preconne
     linarith
   exact ⟨hmd, (isFutureCausalVector_iff τ_or x₀ (curveVelocity I β t₀)).mpr ⟨hv_null, hv_time⟩⟩
 
-/-- **Global Lorentzian limit curve theorem on `[0, ∞)`.** A sequence of locally Lipschitz
-future-pointing causal curves `β_seq k` on `[0, T]` (`T > 0`) with uniform positive `g_R`-speed
-`c > 0` almost everywhere, converging uniformly on every compact interval `[0, T]` to a locally
-Lipschitz curve `β`, yields a limit curve `β` that is locally Lipschitz future-pointing causal on
-every `[a, b]` (`0 ≤ a < b`) and does not converge to any point of `X` as `t → +∞`. -/
 theorem isLipFutureCausalCurveOn_and_not_tendsto_of_tendstoUniformlyOn [T2Space X]
     [PreconnectedSpace X] [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)

@@ -1,13 +1,7 @@
 import PhysProof.Foundations.Complexity.CookLevin.MachinePrimitives
 
-/-!
-# Timed arithmetic for certificate padding
+/-! Timed arithmetic for certificate padding — Unary subtraction retains the bound counter's zero delimiter when the result saturates at zero. -/
 
-Unary subtraction retains the bound counter's zero delimiter when the result
-saturates at zero. The zero writer consumes a unary natural and outputs twice
-as many false bits, with a clean polynomial-time computation wrapper. These
-are components for the envelope construction, not the full padded verifier.
--/
 namespace PhysProof.CookLevin.Machines.UnaryPadding
 open Turing
 open Complexity.Binary (Trace)
@@ -50,7 +44,6 @@ theorem subtractEnd (left right : List Bool) :
   funext k
   cases k <;> rfl
 
-/-- Subtract any two naturals, including b>a, while preserving both suffixes. -/
 theorem subtractTrace (a b : ℕ) (leftSuffix rightSuffix : List Bool) :
     Trace (TM2.step subtractProgram) (b + 1)
       (cfg (some ()) (natBits a ++ leftSuffix) (natBits b ++ rightSuffix))
@@ -85,7 +78,6 @@ def zeroMachine : FinTM2 where
   initialState := false
   m := zeroProgram
 
--- Expose the bundled machine's component types to Lean 4.36 tactic matching.
 attribute [local implicit_reducible] zeroMachine
 
 theorem zeroStep (input output : List Bool) :
@@ -104,7 +96,6 @@ theorem zeroEnd (input output : List Bool) :
   funext k
   cases k <;> rfl
 
-/-- Two output bits per true marker; the final transition consumes the delimiter. -/
 theorem zeroTrace (n : ℕ) (inputSuffix output : List Bool) :
     Trace (TM2.step zeroProgram) (n + 1)
       (cfg (some ()) (natBits n ++ inputSuffix) output)
@@ -163,8 +154,6 @@ example : Trace (TM2.step subtractProgram) 4
 example : Trace zeroMachine.step 3 (initList zeroMachine [true, true, false])
     (haltList zeroMachine [false, false, false, false]) := zeroCleanTrace 2
 
-#check subtractTrace
-#check zeroComputable
 assert_pure_kernel subtractTrace
 assert_pure_kernel zeroComputable
 end PhysProof.CookLevin.Machines.UnaryPadding

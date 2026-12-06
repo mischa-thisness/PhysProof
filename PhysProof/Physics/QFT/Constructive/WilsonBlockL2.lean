@@ -1,25 +1,7 @@
 import PhysProof.Physics.QFT.Constructive.WilsonBlockConditionalExpectation
 
-/-!
-# L2 projection and variance of actual Wilson block averaging
+/-! L2 projection and variance of actual Wilson block averaging — For a bounded measurable real observable, the actual normalized block heat bath is the representative of Mathlib's. -/
 
-For a bounded measurable real observable, the actual normalized block heat
-bath is the representative of Mathlib's L2 conditional-expectation projection
-onto the outside information. Detailed balance, idempotence and stationarity
-then give an exact variance decomposition: the lost variance is precisely the
-integral of the squared difference between the input and its block average.
-Equality holds exactly when these functions agree almost everywhere.
-
-The assertions hold for the actual Wilson law at every real coupling. A
-proper block retaining a nonconstant full-action plaquette observable shows
-that there is no strict contraction for every observable. Whole-block
-averaging kills a genuine open-path mean while its original variance is
-positive. This concerns the averaged observable, not a randomly resampled
-stationary configuration: a stationary sample update retains the input law.
-No uniform strict factor, mixing, spectral-gap or continuum claim is made.
--/
-
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.WilsonBlockL2
 
@@ -30,7 +12,6 @@ open scoped MeasureTheory
 
 variable {N : ℕ} {E : Type*} [Fintype E]
 
-/-- Bounded measurable observables genuinely belong to L2 of the actual Wilson law. -/
 theorem memLp_two_of_bound (P : Finset (Fin 4 → E × Bool)) (β : ℝ)
     {F : ConfigSpace N E → ℝ} (hF : Measurable F) {M : ℝ}
     (hbound : ∀ U, |F U| ≤ M) : MemLp F 2 (wilsonGibbs P β) := by
@@ -38,7 +19,6 @@ theorem memLp_two_of_bound (P : Finset (Fin 4 → E × Bool)) (β : ℝ)
   exact MemLp.of_bound hF.aestronglyMeasurable M
     (Filter.Eventually.of_forall fun U => by simpa only [Real.norm_eq_abs] using hbound U)
 
-/-- Actual block averaging agrees a.e. with the bundled L2 orthogonal projection. -/
 theorem heatBath_ae_eq_condExpL2 (P : Finset (Fin 4 → E × Bool)) (B : Finset E)
     (β : ℝ) {F : ConfigSpace N E → ℝ} (hF : Measurable F) {M : ℝ} (hM : 0 ≤ M)
     (hbound : ∀ U, |F U| ≤ M) :
@@ -49,7 +29,6 @@ theorem heatBath_ae_eq_condExpL2 (P : Finset (Fin 4 → E × Bool)) (B : Finset 
     ((memLp_two_of_bound P β hF hbound).condExpL2_ae_eq_condExp
       (𝕜 := ℝ) (outsideSigma_le B)).symm
 
-/-- Idempotence and detailed balance identify the actual mixed second moment. -/
 theorem integral_mul_heatBath_eq_sq (P : Finset (Fin 4 → E × Bool)) (B : Finset E)
     (β : ℝ) {F : ConfigSpace N E → ℝ} (hF : Measurable F) {M : ℝ} (hM : 0 ≤ M)
     (hbound : ∀ U, |F U| ≤ M) :
@@ -60,7 +39,6 @@ theorem integral_mul_heatBath_eq_sq (P : Finset (Fin 4 → E × Bool)) (B : Fins
   simp_rw [heatBath_idempotent] at hd
   simpa only [pow_two] using hd.symm
 
-/-- The covariance with a block average is exactly the variance of that average. -/
 theorem covariance_heatBath_eq_variance (P : Finset (Fin 4 → E × Bool)) (B : Finset E)
     (β : ℝ) {F : ConfigSpace N E → ℝ} (hF : Measurable F) {M : ℝ} (hM : 0 ≤ M)
     (hbound : ∀ U, |F U| ≤ M) :
@@ -75,7 +53,6 @@ theorem covariance_heatBath_eq_variance (P : Finset (Fin 4 → E × Bool)) (B : 
   rw [integral_mul_heatBath_eq_sq P B β hF hM hbound,
     stationary P B β hF hM hbound, pow_two]
 
-/-- The squared residual has a genuine finite integral. -/
 theorem integrable_residual_sq (P : Finset (Fin 4 → E × Bool)) (B : Finset E)
     (β : ℝ) {F : ConfigSpace N E → ℝ} (hF : Measurable F) {M : ℝ}
     (hbound : ∀ U, |F U| ≤ M) :
@@ -84,7 +61,6 @@ theorem integrable_residual_sq (P : Finset (Fin 4 → E × Bool)) (B : Finset E)
     (memLp_two_of_bound P β (measurable_heatBath P B β hF)
       (abs_heatBath_le P B β hbound))).integrable_sq
 
-/-- Lost variance is precisely the mean squared difference from the block average. -/
 theorem variance_decomposition (P : Finset (Fin 4 → E × Bool)) (B : Finset E)
     (β : ℝ) {F : ConfigSpace N E → ℝ} (hF : Measurable F) {M : ℝ} (hM : 0 ≤ M)
     (hbound : ∀ U, |F U| ≤ M) :
@@ -105,7 +81,6 @@ theorem variance_decomposition (P : Finset (Fin 4 → E × Bool)) (B : Finset E)
     ∫ U, (F U - heatBath P B β F U) ^ 2 ∂wilsonGibbs P β at hr
   linarith
 
-/-- Conditional averaging cannot increase the actual Wilson variance. -/
 theorem variance_heatBath_le (P : Finset (Fin 4 → E × Bool)) (B : Finset E)
     (β : ℝ) {F : ConfigSpace N E → ℝ} (hF : Measurable F) {M : ℝ} (hM : 0 ≤ M)
     (hbound : ∀ U, |F U| ≤ M) :
@@ -113,7 +88,6 @@ theorem variance_heatBath_le (P : Finset (Fin 4 → E × Bool)) (B : Finset E)
   rw [variance_decomposition P B β hF hM hbound]
   exact le_add_of_nonneg_right (integral_nonneg fun _ => sq_nonneg _)
 
-/-- Equality in variance contraction holds exactly for observables already fixed a.e. -/
 theorem variance_heatBath_eq_iff (P : Finset (Fin 4 → E × Bool)) (B : Finset E)
     (β : ℝ) {F : ConfigSpace N E → ℝ} (hF : Measurable F) {M : ℝ} (hM : 0 ≤ M)
     (hbound : ∀ U, |F U| ≤ M) :
@@ -130,16 +104,12 @@ theorem variance_heatBath_eq_iff (P : Finset (Fin 4 → E × Bool)) (B : Finset 
   · intro h
     exact variance_congr h.symm
 
-/-! ## Actual controls on the averaging operation -/
-
-/-- An empty block leaves every observable, and hence its variance, unchanged. -/
 theorem variance_heatBath_empty (P : Finset (Fin 4 → E × Bool)) (β : ℝ)
     (F : ConfigSpace N E → ℝ) :
     variance (heatBath P ∅ β F) (wilsonGibbs P β) = variance F (wilsonGibbs P β) := by
   have h : heatBath P ∅ β F = F := funext (heatBath_empty P β F)
   rw [h]
 
-/-- Whole-block averaging is constant and therefore has zero variance. -/
 theorem variance_heatBath_univ (P : Finset (Fin 4 → E × Bool)) (β : ℝ)
     (F : ConfigSpace N E → ℝ) :
     variance (heatBath P Finset.univ β F) (wilsonGibbs P β) = 0 := by
@@ -149,7 +119,6 @@ theorem variance_heatBath_univ (P : Finset (Fin 4 → E × Bool)) (β : ℝ)
   rw [h, variance_eq_integral measurable_const.aemeasurable]
   simp
 
-/-- A proper displaced block retains positive full-action variance, at every real coupling. -/
 theorem proper_block_retains_variance (β : ℝ) :
     variance (heatBath (torusPlaquettes 4 4) retainedBlock β fourOriginObservable)
       (wilsonGibbs (torusPlaquettes 4 4) β) =
@@ -161,7 +130,6 @@ theorem proper_block_retains_variance (β : ℝ) :
   exact ⟨congrArg (fun F => variance F (wilsonGibbs (torusPlaquettes 4 4) β)) h,
     (retained_origin_condExp β).2⟩
 
-/-- A real full-action open-path observable fluctuates, but its whole-block average is zero. -/
 theorem killed_openPath_variance :
     0 < variance (loopObservable (N := 2) controlPath)
       (wilsonGibbs (torusPlaquettes 4 4) (1 / 320)) ∧
@@ -184,13 +152,6 @@ example : variance (heatBath (torusPlaquettes 4 4) Finset.univ (1 / 320)
     (loopObservable (N := 2) controlPath))
     (wilsonGibbs (torusPlaquettes 4 4) (1 / 320)) = 0 := killed_openPath_variance.2.2
 
-#check @heatBath_ae_eq_condExpL2
-#check @variance_decomposition
-#check @variance_heatBath_le
-#check @variance_heatBath_eq_iff
-#check @proper_block_retains_variance
-#check @killed_openPath_variance
-
 assert_no_sorry heatBath_ae_eq_condExpL2
 assert_no_sorry variance_decomposition
 assert_no_sorry variance_heatBath_le
@@ -209,9 +170,5 @@ assert_pure_kernel variance_heatBath_empty
 assert_pure_kernel variance_heatBath_univ
 assert_pure_kernel proper_block_retains_variance
 assert_pure_kernel killed_openPath_variance
-#print axioms heatBath_ae_eq_condExpL2
-#print axioms variance_decomposition
-#print axioms variance_heatBath_eq_iff
-#print axioms killed_openPath_variance
 
 end PhysProof.WilsonBlockL2

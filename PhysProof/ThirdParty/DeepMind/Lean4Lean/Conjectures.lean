@@ -19,45 +19,15 @@ rewrote module imports/namespaces to `PhysProof.ThirdParty.DeepMind.*`.
 
 import PhysProof.ThirdParty.DeepMind.Lean4Lean.Metatheory
 
-/-!
-# Conjectured Properties of the Typing Judgment (Section 2.4) and Non-Vacuity Witnesses
-
-This module formalizes the three open conjectures and six proved corollaries of Section 2.4
-(`main.tex:296-339`) of Mario Carneiro,
-*Lean4Lean: Verifying a Typechecker for Lean, in Lean* (`arXiv:2403.14064`), strictly under
-standard Lean axioms (keeping all open conjectures as explicit `Prop` predicates passed via
-hypotheses, never as axioms):
-
-- Conjecture 2.7 (`conj:IsDefEq.uniq`, `main.tex:300-302`): `UniqueTypingConjecture`.
-- Corollary 2.8 (`main.tex:305-311`):
-  1. `VEnv.IsDefEqU.trans` — transitivity of untyped definitional equality.
-  2. `VEnv.isDefEq_iff` — equivalence with the two-judgment formulation.
-  3. `VEnv.IsDefEqU.defeqDF` — untyped type conversion.
-- Conjecture 2.9 (`conj:IsDefEqU.forallE_inv`, `main.tex:314-320`):
-  `SortDefEqInvConjecture`, `ForallEDefEqInvConjecture`, `SortForallEDefEqInvConjecture`, and
-  their conjunction `DefEqInversionConjecture`.
-- Conjecture 2.10 (`conj:IsDefEqU.weakN_inv`, `main.tex:327-329`): `StrengtheningConjecture`.
-- Corollary 2.11 (`main.tex:330-336`):
-  1. `VEnv.IsDefEq.skips` — existence of a type not mentioning unused variables `Δ`.
-  2. `VEnv.IsDefEq.weakN_iff` — typed strengthening equivalence.
-  3. `VEnv.OnCtx.weakN_inv` — strengthening for well-formed contexts.
-- Unconditional non-degenerate joint-hypothesis witnesses constructed via a universe-polymorphic
-  identity definition `id.{u} : ∀ (A : Sort u), A → A` in a dependent context `A : Sort u, x : A`.
--/
+/-! Conjectured Properties of the Typing Judgment (Section 2.4) and Non-Vacuity Witnesses — This module formalizes the three open conjectures and six proved corollaries of Section 2.4. -/
 
 namespace PhysProof.ThirdParty.DeepMind.Lean4Lean
 
-/-! ### Conjecture 2.7: Unique Typing (`conj:IsDefEq.uniq`, `main.tex:300-302`) -/
-
-/-- **Conjecture 2.7** (`conj:IsDefEq.uniq`, Unique typing, `main.tex:300-302`): in a well-formed
-context `Γ`, if `Γ ⊢ e : α` and `Γ ⊢ e : β`, then `Γ ⊢ α ≡ β : U_l` for some universe level `l`.
-Formalized as an explicit `Prop` hypothesis (open conjecture, never an axiom). -/
 def UniqueTypingConjecture (E : VEnv) : Prop :=
   ∀ ⦃n : ℕ⦄ ⦃Γ : List VExpr⦄ ⦃e α β : VExpr⦄,
     E.OnCtx n Γ → E.HasType n Γ e α → E.HasType n Γ e β →
     ∃ l, E.IsDefEq n Γ α β (.sort l)
 
-/-- Characterization of `UniqueTypingConjecture`. -/
 theorem uniqueTypingConjecture_iff {E : VEnv} :
     UniqueTypingConjecture E ↔
       ∀ ⦃n : ℕ⦄ ⦃Γ : List VExpr⦄ ⦃e α β : VExpr⦄,
@@ -65,11 +35,6 @@ theorem uniqueTypingConjecture_iff {E : VEnv} :
         ∃ l, E.IsDefEq n Γ α β (.sort l) := by
   rfl
 
-/-! ### Corollary 2.8: Consequences of Unique Typing (`main.tex:305-311`) -/
-
-/-- **Corollary 2.8(1)** (`IsDefEqU.trans`, `main.tex:307`): assuming unique typing in a
-well-formed context `Γ`, untyped definitional equality is transitive: if `Γ ⊢ e₁ ≡ e₂` and
-`Γ ⊢ e₂ ≡ e₃`, then `Γ ⊢ e₁ ≡ e₃`. -/
 theorem VEnv.IsDefEqU.trans {E : VEnv} {n : ℕ} {Γ : List VExpr} {e₁ e₂ e₃ : VExpr}
     (hUniq : UniqueTypingConjecture E) (hΓ : E.OnCtx n Γ)
     (h₁ : E.IsDefEqU n Γ e₁ e₂) (h₂ : E.IsDefEqU n Γ e₂ e₃) :
@@ -79,8 +44,6 @@ theorem VEnv.IsDefEqU.trans {E : VEnv} {n : ℕ} {Γ : List VExpr} {e₁ e₂ e�
   rcases (uniqueTypingConjecture_iff.mp hUniq) hΓ hα.hasType_right hβ.hasType_left with ⟨_, hαβ⟩
   exact (VEnv.isDefEqU_iff).mpr ⟨β, (VEnv.IsDefEq.defeqDF hαβ hα).trans hβ⟩
 
-/-- **Corollary 2.8(2)** (`isDefEq_iff`, `main.tex:308`): assuming unique typing in a well-formed
-context `Γ`, `Γ ⊢ e ≡ e' : α` holds if and only if `Γ ⊢ e : α`, `Γ ⊢ e' : α`, and `Γ ⊢ e ≡ e'`. -/
 theorem VEnv.isDefEq_iff {E : VEnv} {n : ℕ} {Γ : List VExpr} {e e' α : VExpr}
     (hUniq : UniqueTypingConjecture E) (hΓ : E.OnCtx n Γ) :
     E.IsDefEq n Γ e e' α ↔ E.HasType n Γ e α ∧ E.HasType n Γ e' α ∧ E.IsDefEqU n Γ e e' := by
@@ -92,9 +55,6 @@ theorem VEnv.isDefEq_iff {E : VEnv} {n : ℕ} {Γ : List VExpr} {e e' α : VExpr
     rcases (uniqueTypingConjecture_iff.mp hUniq) hΓ hβ.hasType_left he with ⟨_, hβα⟩
     exact .defeqDF hβα hβ
 
-/-- **Corollary 2.8(3)** (`IsDefEqU.defeqDF`, `main.tex:309`): assuming unique typing in an
-ordered environment and well-formed context `Γ`, if `Γ ⊢ e ≡ e' : α` and `Γ ⊢ α ≡ β`, then
-`Γ ⊢ e ≡ e' : β`. -/
 theorem VEnv.IsDefEqU.defeqDF {E : VEnv} {n : ℕ} {Γ : List VExpr} {e e' α β : VExpr}
     (hE : E.Ordered) (hUniq : UniqueTypingConjecture E) (hΓ : E.OnCtx n Γ)
     (h : E.IsDefEq n Γ e e' α) (hαβ : E.IsDefEqU n Γ α β) :
@@ -104,30 +64,21 @@ theorem VEnv.IsDefEqU.defeqDF {E : VEnv} {n : ℕ} {Γ : List VExpr} {e e' α β
   rcases (uniqueTypingConjecture_iff.mp hUniq) hΓ hγ.hasType_left hα_sort with ⟨_, hγ_sort⟩
   exact .defeqDF (.defeqDF hγ_sort hγ) h
 
-/-! ### Conjecture 2.9: Definitional Inversion (`conj:IsDefEqU.forallE_inv`, `main.tex:314-320`) -/
-
-/-- **Conjecture 2.9(1)** (`IsDefEqU.sort_inv`, `main.tex:316`): if `Γ ⊢ U_{l₁} ≡ U_{l₂}`, then
-`l₁ ≡ l₂`. Formalized as an explicit `Prop` predicate (open conjecture). -/
 def SortDefEqInvConjecture (E : VEnv) : Prop :=
   ∀ ⦃n : ℕ⦄ ⦃Γ : List VExpr⦄ ⦃l₁ l₂ : VLevel⦄,
     E.OnCtx n Γ → E.IsDefEqU n Γ (.sort l₁) (.sort l₂) → l₁.Equiv l₂
 
-/-- Characterization of `SortDefEqInvConjecture`. -/
 theorem sortDefEqInvConjecture_iff {E : VEnv} :
     SortDefEqInvConjecture E ↔
       ∀ ⦃n : ℕ⦄ ⦃Γ : List VExpr⦄ ⦃l₁ l₂ : VLevel⦄,
         E.OnCtx n Γ → E.IsDefEqU n Γ (.sort l₁) (.sort l₂) → l₁.Equiv l₂ := by
   rfl
 
-/-- **Conjecture 2.9(2)** (`IsDefEqU.forallE_inv`, `main.tex:317`): if
-`Γ ⊢ (∀ x : α. β) ≡ (∀ x : α'. β')`, then `Γ ⊢ α ≡ α'` and `Γ, x : α ⊢ β ≡ β'`.
-Formalized as an explicit `Prop` predicate (open conjecture). -/
 def ForallEDefEqInvConjecture (E : VEnv) : Prop :=
   ∀ ⦃n : ℕ⦄ ⦃Γ : List VExpr⦄ ⦃α α' β β' : VExpr⦄,
     E.OnCtx n Γ → E.IsDefEqU n Γ (.forallE α β) (.forallE α' β') →
     E.IsDefEqU n Γ α α' ∧ E.IsDefEqU n (α :: Γ) β β'
 
-/-- Characterization of `ForallEDefEqInvConjecture`. -/
 theorem forallEDefEqInvConjecture_iff {E : VEnv} :
     ForallEDefEqInvConjecture E ↔
       ∀ ⦃n : ℕ⦄ ⦃Γ : List VExpr⦄ ⦃α α' β β' : VExpr⦄,
@@ -135,43 +86,29 @@ theorem forallEDefEqInvConjecture_iff {E : VEnv} :
         E.IsDefEqU n Γ α α' ∧ E.IsDefEqU n (α :: Γ) β β' := by
   rfl
 
-/-- **Conjecture 2.9(3)** (`IsDefEqU.sort_forallE_inv`, `main.tex:318`): a universe sort is never
-definitionally equal to a dependent product type (`Γ ⊢ U_l ≢ ∀ x : α. β`).
-Formalized as an explicit `Prop` predicate (open conjecture). -/
 def SortForallEDefEqInvConjecture (E : VEnv) : Prop :=
   ∀ ⦃n : ℕ⦄ ⦃Γ : List VExpr⦄ ⦃l : VLevel⦄ ⦃α β : VExpr⦄,
     E.OnCtx n Γ → ¬ E.IsDefEqU n Γ (.sort l) (.forallE α β)
 
-/-- Characterization of `SortForallEDefEqInvConjecture`. -/
 theorem sortForallEDefEqInvConjecture_iff {E : VEnv} :
     SortForallEDefEqInvConjecture E ↔
       ∀ ⦃n : ℕ⦄ ⦃Γ : List VExpr⦄ ⦃l : VLevel⦄ ⦃α β : VExpr⦄,
         E.OnCtx n Γ → ¬ E.IsDefEqU n Γ (.sort l) (.forallE α β) := by
   rfl
 
-/-- **Conjecture 2.9** (Definitional inversion, `conj:IsDefEqU.forallE_inv`, `main.tex:314-320`):
-combined statement of parts (1)–(3). -/
 def DefEqInversionConjecture (E : VEnv) : Prop :=
   SortDefEqInvConjecture E ∧ ForallEDefEqInvConjecture E ∧ SortForallEDefEqInvConjecture E
 
-/-- Characterization of `DefEqInversionConjecture`. -/
 theorem defEqInversionConjecture_iff {E : VEnv} :
     DefEqInversionConjecture E ↔
       SortDefEqInvConjecture E ∧ ForallEDefEqInvConjecture E ∧ SortForallEDefEqInvConjecture E := by
   rfl
 
-/-! ### Conjecture 2.10: Strengthening (`conj:IsDefEqU.weakN_inv`, `main.tex:327-329`) -/
-
-/-- **Conjecture 2.10** (`conj:IsDefEqU.weakN_inv`, Strengthening, `main.tex:327-329,338`):
-if `e, e'` do not mention variables in `Δ` (expressed via `liftN m k` across `WeakN m k Γ₁ Γ₂`),
-then `Γ, Δ, Γ' ⊢ e ≡ e'` if and only if `Γ, Γ' ⊢ e ≡ e'`. Formalized as an explicit `Prop`
-hypothesis (open conjecture, never an axiom). -/
 def StrengtheningConjecture (E : VEnv) : Prop :=
   ∀ ⦃n m k : ℕ⦄ ⦃Γ₁ Γ₂ : List VExpr⦄ ⦃e e' : VExpr⦄,
     E.OnCtx n Γ₂ → WeakN m k Γ₁ Γ₂ →
     (E.IsDefEqU n Γ₂ (e.liftN m k) (e'.liftN m k) ↔ E.IsDefEqU n Γ₁ e e')
 
-/-- Characterization of `StrengtheningConjecture`. -/
 theorem strengtheningConjecture_iff {E : VEnv} :
     StrengtheningConjecture E ↔
       ∀ ⦃n m k : ℕ⦄ ⦃Γ₁ Γ₂ : List VExpr⦄ ⦃e e' : VExpr⦄,
@@ -179,11 +116,6 @@ theorem strengtheningConjecture_iff {E : VEnv} :
         (E.IsDefEqU n Γ₂ (e.liftN m k) (e'.liftN m k) ↔ E.IsDefEqU n Γ₁ e e') := by
   rfl
 
-/-! ### Corollary 2.11: Consequences of Strengthening (`main.tex:330-336`) -/
-
-/-- **Corollary 2.11(3)** (`OnCtx.weakN_inv`, `main.tex:334`): assuming unique typing and
-strengthening in an ordered environment, if `⊢ Γ, Δ, Γ' ok` and `Γ'` does not mention variables
-in `Δ` (`WeakN m k Γ₁ Γ₂`), then `⊢ Γ, Γ' ok`. -/
 theorem VEnv.OnCtx.weakN_inv {E : VEnv} {n m k : ℕ} {Γ₁ Γ₂ : List VExpr}
     (hE : E.Ordered) (hUniq : UniqueTypingConjecture E) (hStr : StrengtheningConjecture E)
     (hW : WeakN m k Γ₁ Γ₂) (hΓ₂ : E.OnCtx n Γ₂) :
@@ -215,9 +147,6 @@ theorem VEnv.OnCtx.weakN_inv {E : VEnv} {n m k : ℕ} {Γ₁ Γ₂ : List VExpr}
         VEnv.IsDefEqU.defeqDF hE hUniq hΓ₁' hAT hT_u1
       exact .cons hΓ₁' ((VEnv.isType_iff).mpr ⟨l, (VEnv.hasType_iff).mpr hAl1⟩)
 
-/-- **Corollary 2.11(1)** (`IsDefEq.skips`, `main.tex:332`): assuming strengthening in an ordered
-environment and well-formed context `Γ₂ = Γ, Δ, Γ'`, if `Γ, Δ, Γ' ⊢ e ≡ e' : α` where `e, e'` do
-not mention `Δ`, then there exists `α'` not mentioning `Δ` such that `Γ, Δ, Γ' ⊢ e ≡ e' : α'`. -/
 theorem VEnv.IsDefEq.skips {E : VEnv} {n m k : ℕ} {Γ₁ Γ₂ : List VExpr} {e e' α : VExpr}
     (hE : E.Ordered) (hStr : StrengtheningConjecture E) (hΓ₂ : E.OnCtx n Γ₂)
     (hW : WeakN m k Γ₁ Γ₂) (h : E.IsDefEq n Γ₂ (e.liftN m k) (e'.liftN m k) α) :
@@ -227,9 +156,6 @@ theorem VEnv.IsDefEq.skips {E : VEnv} {n m k : ℕ} {Γ₁ Γ₂ : List VExpr} {
   rcases (VEnv.isDefEqU_iff).mp hu1 with ⟨α', hα'⟩
   exact ⟨α', VEnv.IsDefEq.weakN hE hW hα'⟩
 
-/-- **Corollary 2.11(2)** (`IsDefEq.weakN_iff`, `main.tex:333`): assuming unique typing and
-strengthening in an ordered environment and well-formed context `Γ₂ = Γ, Δ, Γ'`, if `e, e', α` do
-not mention `Δ`, then `Γ, Δ, Γ' ⊢ e ≡ e' : α` if and only if `Γ, Γ' ⊢ e ≡ e' : α`. -/
 theorem VEnv.IsDefEq.weakN_iff {E : VEnv} {n m k : ℕ} {Γ₁ Γ₂ : List VExpr} {e e' α : VExpr}
     (hE : E.Ordered) (hUniq : UniqueTypingConjecture E) (hStr : StrengtheningConjecture E)
     (hΓ₂ : E.OnCtx n Γ₂) (hW : WeakN m k Γ₁ Γ₂) :
@@ -250,37 +176,26 @@ theorem VEnv.IsDefEq.weakN_iff {E : VEnv} {n m k : ℕ} {Γ₁ Γ₂ : List VExp
   · intro h
     exact VEnv.IsDefEq.weakN hE hW h
 
-/-! ### Unconditional Non-Degenerate Joint-Hypothesis Witnesses -/
-
-/-- Universe-polymorphic identity declaration `id.{u} : ∀ (A : Sort u), A → A := λ A x, x`. -/
 def sampleIdDecl : VDecl :=
   .defDecl (Lean.Name.mkSimple "id") 1
     (.forallE (.sort (.param 0)) (.forallE (.bvar 0) (.bvar 1)))
     (.lam (.sort (.param 0)) (.lam (.bvar 0) (.bvar 0)))
 
-/-- Axiom declaration `P₀ : Prop` for the sample global environment. -/
 def sampleAxDecl : VDecl :=
   .axiomDecl (Lean.Name.mkSimple "P0") 0 (.sort .zero)
 
-/-- Blocked constant declaration illustrating `VDecl.block` (`main.tex:553`). -/
 def sampleBlockDecl : VDecl :=
   .block (Lean.Name.mkSimple "unsafeHelper")
 
-/-- Non-degenerate global environment containing a universe-polymorphic transparent definition
-(with an extra `VDefEq`), an axiom, and a blocked constant name. -/
 def sampleEnv : VEnv :=
   sampleBlockDecl.add (sampleAxDecl.add (sampleIdDecl.add VEnv.empty))
 
-/-- Dependent local context `A : Sort u, x : A` at universe arity `n = 1`. -/
 def sampleCtx : List VExpr :=
   [.bvar 0, .sort (.param 0)]
 
-/-- Weakened dependent local context `A : Sort u, P : Prop, x : A` obtained by inserting a binder
-into the middle of `sampleCtx`. -/
 def sampleWeakCtx : List VExpr :=
   [.bvar 1, .sort .zero, .sort (.param 0)]
 
-/-- `sampleEnv` is inductively well-formed (`VEnv.Ordered`), built via `VDecl.add_ordered`. -/
 theorem sampleEnv_ordered : sampleEnv.Ordered := by
   have hp0 : (VLevel.param 0).WF 1 := (VLevel.wf_param 1 0).mpr (Nat.zero_lt_one)
   have hsort0 : VEnv.empty.IsDefEq 1 [] (.sort (.param 0)) (.sort (.param 0))
@@ -337,10 +252,6 @@ theorem sampleEnv_ordered : sampleEnv.Ordered := by
       VEnv.addConst_constants_ne _ _ hne3, VEnv.empty_constants]
   exact VDecl.add_ordered hE2 hblkNone
 
-/-- Unconditional non-degenerate joint-hypothesis witness simultaneously inhabiting `VEnv.Ordered`,
-`VEnv.OnCtx`, `CtxClosed`, nontrivial middle-context weakening `WeakN 1 1`, and a nontrivial
-definitional equality derivation (`id.{u} A x ≡ x : A`) exercising `t-extra`, `t-app`, `t-beta`,
-and `t-bvar` in a dependent universe-polymorphic context. -/
 theorem joint_nonvacuity_metatheory :
     sampleEnv.Ordered ∧
     sampleEnv.OnCtx 1 sampleCtx ∧
@@ -454,9 +365,6 @@ theorem joint_nonvacuity_metatheory :
     simpa only [VExpr.inst_bvar, Nat.not_lt_zero, h2ne0, ↓reduceIte, VExpr.liftN_zero] using hraw
   exact ⟨hE, hCtx, hClosed, hWeakCtx, hWeak, hApp2.trans hBeta2⟩
 
-/-- Unconditional non-degenerate joint-hypothesis witness for **Lemma 2.6** (`VEnv.IsDefEq.instDF`)
-with distinct sides `f ≠ f'` and `a ≠ a'` in the dependent universe-polymorphic context
-`sampleCtx` over `sampleEnv`. -/
 theorem joint_nonvacuity_instDF :
     ∃ (α f f' β a a' : VExpr),
       sampleEnv.Ordered ∧

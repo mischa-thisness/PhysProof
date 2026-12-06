@@ -5,16 +5,17 @@ lean/OAI/Analysis/ModularRecovery/Mean.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.FiniteMoments
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 
+/-! The fixed free-ultrafilter mean of symmetric Lebesgue averages and orbit defects. -/
+
 set_option backward.isDefEq.respectTransparency false
 
 namespace PhysProof.ModularTheory
-
-/-! The fixed free-ultrafilter mean of symmetric Lebesgue averages and orbit defects. -/
 
 universe u
 

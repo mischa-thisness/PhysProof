@@ -2,14 +2,7 @@ import QuantumInfo.Finite.Entanglement
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Data.ZMod.Basic
 
-/-!
-# An actual four-qutrit perfect tensor
-
-The normalized state has amplitude one third on the nine words
-(i,j,i+j,i+2j) over ZMod3 and zero elsewhere. Three balanced cuts and both
-sides of each cut cover all six two-site marginals. No network contraction,
-HaPPY tiling or original opaque tensor-network proposition is asserted here.
--/
+/-! An actual four-qutrit perfect tensor — The normalized state has amplitude one third on the nine words (i,j,i+j,i+2j) over ZMod3 and zero elsewhere. -/
 
 noncomputable section
 open BigOperators ComplexConjugate
@@ -20,15 +13,12 @@ abbrev Qutrit := ZMod 3
 abbrev Pair := Qutrit × Qutrit
 abbrev Quad := Pair × Pair
 
-/-- The four-site code read as AB to CD. -/
 def abCD : Pair ≃ Pair := Equiv.ofBijective
   (fun x => (x.1 + x.2, x.1 + 2 * x.2)) (by decide)
 
-/-- The same code read as AC to BD. -/
 def acBD : Pair ≃ Pair := Equiv.ofBijective
   (fun x => (x.2 - x.1, 2 * x.2 - x.1)) (by decide)
 
-/-- The same code read as AD to BC. -/
 def adBC : Pair ≃ Pair := Equiv.ofBijective
   (fun x => (2 * (x.2 - x.1), 2 * x.2 - x.1)) (by decide)
 
@@ -44,18 +34,15 @@ def lastCut : Quad ≃ Quad where
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- The cuts AB|CD, AC|BD and AD|BC, in that order. -/
 def cut (p : Fin 3) : Quad ≃ Quad := ![Equiv.refl _, crossCut, lastCut] p
 
 def pairMap (p : Fin 3) : Pair ≃ Pair := ![abCD, acBD, adBC] p
 
-/-- Finite field calculation earning the support in every balanced cut. -/
 theorem cut_support (p : Fin 3) (x : Quad) :
     abCD (cut p x).1 = (cut p x).2 ↔ pairMap p x.1 = x.2 := by
   revert p x
   decide
 
-/-- A normalized permutation maximally entangled ket on a nine by nine system. -/
 def permutationKet (e : Pair ≃ Pair) : Ket Quad where
   vec x := if e x.1 = x.2 then (1 / 3 : ℂ) else 0
   normalized' := by
@@ -65,7 +52,6 @@ def permutationKet (e : Pair ≃ Pair) : Ket Quad where
 theorem permutationKet_apply (e : Pair ≃ Pair) (x : Quad) :
     permutationKet e x = if e x.1 = x.2 then (1 / 3 : ℂ) else 0 := rfl
 
-/-- The actual four-qutrit pure density operator. -/
 def state : MState Quad := MState.pure (permutationKet abCD)
 
 theorem state_amplitude (a b c d : Qutrit) :
@@ -80,7 +66,6 @@ theorem cut_state (p : Fin 3) :
   simp only [MState.relabel_m, Matrix.submatrix_apply, state, MState.pure_apply,
     permutationKet_apply, cut_support]
 
-/-- Entries of the actual maximally mixed density matrix. -/
 theorem uniform_matrix {d : Type*} [Fintype d] [DecidableEq d] [Nonempty d]
     (i j : d) : (MState.uniform : MState d).m i j =
       if i = j then (1 / Fintype.card d : ℂ) else 0 := by
@@ -88,7 +73,6 @@ theorem uniform_matrix {d : Type*} [Fintype d] [DecidableEq d] [Nonempty d]
     ((1 / (Finset.univ.card (α := d)) : ℝ) : ℂ))) i j = _
   simp [Matrix.diagonal_apply]
 
-/-- Every permutation ket has its left subsystem maximally mixed. -/
 theorem permutation_traceRight (e : Pair ≃ Pair) :
     (MState.pure (permutationKet e)).traceRight = MState.uniform := by
   apply MState.ext_m
@@ -103,7 +87,6 @@ theorem permutation_traceRight (e : Pair ≃ Pair) :
   · have hne : e j ≠ e i := fun h => hij (e.injective h).symm
     simp [hne, hij]
 
-/-- Every permutation ket has its right subsystem maximally mixed. -/
 theorem permutation_traceLeft (e : Pair ≃ Pair) :
     (MState.pure (permutationKet e)).traceLeft = MState.uniform := by
   apply MState.ext_m
@@ -125,7 +108,6 @@ theorem all_balanced_marginals (p : Fin 3) :
   rw [cut_state]
   exact ⟨permutation_traceRight _, permutation_traceLeft _⟩
 
-/-- Both one-site marginals of an actual uniform qutrit pair are uniform. -/
 theorem uniform_pair_marginals :
     (MState.uniform : MState Pair).traceRight = MState.uniform ∧
       (MState.uniform : MState Pair).traceLeft = MState.uniform := by
@@ -137,7 +119,6 @@ theorem uniform_pair_marginals :
     simp [uniform_matrix, Fintype.card_prod]
     split_ifs <;> norm_num
 
-/-- All four actual one-site marginals, using the AB|CD grouping. -/
 theorem all_single_marginals :
     state.traceRight.traceRight = MState.uniform ∧
     state.traceRight.traceLeft = MState.uniform ∧
@@ -148,7 +129,6 @@ theorem all_single_marginals :
   rw [h.1, h.2]
   exact ⟨uniform_pair_marginals.1, uniform_pair_marginals.2, uniform_pair_marginals⟩
 
-/-- Actual von Neumann entropy of the uniform finite-dimensional density operator. -/
 theorem uniform_entropy {d : Type*} [Fintype d] [DecidableEq d] [Nonempty d] :
     Sᵥₙ (MState.uniform : MState d) = Real.log (Fintype.card d) := by
   rw [MState.uniform, Sᵥₙ_ofClassical, Hₛ_uniform, Finset.card_univ]
@@ -172,7 +152,6 @@ theorem single_entropies :
 
 theorem global_entropy : Sᵥₙ state = 0 := Sᵥₙ_of_pure_zero _
 
-/-- Flatten the actual amplitude tensor and rescale by the Schmidt factor three. -/
 def scaledFlattening (p : Fin 3) : Matrix Pair Pair ℂ :=
   fun i j => 3 * permutationKet abCD (cut p (i, j))
 
@@ -181,7 +160,6 @@ theorem scaledFlattening_entry (p : Fin 3) (i j : Pair) :
   simp only [scaledFlattening, permutationKet_apply, cut_support]
   split_ifs <;> norm_num
 
-/-- All three actual balanced flattenings become unitary with the same factor three. -/
 theorem scaledFlattening_unitary (p : Fin 3) :
     scaledFlattening p ∈ Matrix.unitaryGroup Pair ℂ := by
   rw [Matrix.mem_unitaryGroup_iff]
@@ -194,7 +172,6 @@ theorem scaledFlattening_unitary (p : Fin 3) :
   · have hne : pairMap p j ≠ pairMap p i := fun h => hij ((pairMap p).injective h).symm
     simp [hne, hij]
 
-/-- A normalized pure product state provides a nonperfect control. -/
 def productState : MState Quad :=
   MState.pure ((Ket.basis (0, 0) : Ket Pair).prod (Ket.basis (0, 0)))
 
@@ -219,8 +196,6 @@ theorem support_control :
     permutationKet abCD ((0, 0), (0, 1)) = 0 := by
   norm_num [abCD]
 
-#check state
-#check all_balanced_marginals
 example : (state.relabel (cut 1)).traceRight = MState.uniform := (all_balanced_marginals 1).1
 example : Sᵥₙ state.traceRight.traceRight = Real.log 3 := single_entropies.1
 assert_pure_kernel Qutrit
@@ -257,13 +232,4 @@ assert_pure_kernel product_marginal
 assert_pure_kernel product_not_uniform
 assert_pure_kernel product_entropy_control
 assert_pure_kernel support_control
-#print axioms all_balanced_marginals
-#print axioms balanced_entropies
-#print axioms all_single_marginals
-#print axioms single_entropies
-#print axioms global_entropy
-#print axioms scaledFlattening_unitary
-#print axioms product_not_uniform
-#print axioms product_entropy_control
-#print axioms support_control
 end PhysProof.FourQutritPerfectTensor

@@ -1,142 +1,8 @@
-/-
-Copyright (c) 2026 PhysProof contributors. All rights reserved.
-Released under Apache 2.0 license.
--/
-
-/- @dashboard
-id: free_scalar_sign_defect
-label: Free Scalar Sign Defect (record of the pre-s919 inconsistency and its repair)
-phase: 3
-difficulty: hard
-blocks:
-blockedBy: free_field, fock
-desc: Kernel record: the pre-s919 free-scalar axioms were jointly inconsistent; a Fourier sign.
-relevance: Freezes the refuted convention so the record survives the s919 sign repair.
-diffRationale: Fourier shift on the shell, an L² Stone quotient, Fock isometry, PVM first moments.
-ref: Reed & Simon Vol. II §X.7; Streater & Wightman Ch. 3 (W3, W6); Reed & Simon Vol. I VIII.8
-url: https://en.wikipedia.org/wiki/Wightman_axioms
-links:
-  - Wightman axioms (Wikipedia) | https://en.wikipedia.org/wiki/Wightman_axioms | wiki
-  - Stone's theorem on one-parameter unitary groups (Wikipedia) | https://en.wikipedia.org/wiki/Stone%27s_theorem_on_one-parameter_unitary_groups | wiki
-  - Fourier transform (Mathlib) | https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Fourier/FourierTransform.html | mathlib
-integrity: 100
-findings: 0
-contagion: 0
-auditDate: 2026-10-06
----
-# Free scalar sign defect: frozen record
-
-Until session 919, `massShellRestrictionFn` in `ScalarField.lean` evaluated the FORWARD
-Fourier transform `𝓕` on the forward mass shell. With that convention the private
-axioms that make `freeScalarField m hm` a `WightmanTheory` were jointly inconsistent.
-Session 919 repaired the sign: the library now uses the inverse transform `𝓕⁻`.
-
-This module keeps the refutation as kernel-checked history that keeps compiling after
-the repair. It FREEZES the pre-s919 convention locally (`fwdShellFn`, `fwdShellL2`,
-`fwdSegalFieldFn`, definitionally the pre-s919 library objects) and states the joint
-inconsistency in hypothesis form over them. It does not use the library's current
-`massShellRestrictionFn` for that. Section 7 then checks the repair against the live
-library. The forward-shell phase fails for the repaired restriction, and the same
-Stone/covariance derivation now yields one-particle energy `≥ 2π m ‖f̃‖² > 0`, which
-the spectral condition allows.
-
-## What this is NOT
-
-1. **Not a consistency proof of the repaired axioms.** Section 7 shows that the step
-   which produced the contradiction now produces a positive number. Consistency of the
-   repaired family is a paper-level model argument (second quantisation of
-   `(u(a,A)h)(p) = e^{+2πi⟨a,ι(p)⟩} h(φ_Λ(p))`); it is not kernel-checked.
-2. **Not an attribution to one axiom.** The pre-s919 refutation is joint: vacuum
-   invariance, covariance, the Stone tie, the joint spectral measure and the spectral
-   condition cannot all hold. The repair site is the sign convention that covariance
-   reads through `segalFieldFn`.
--/
-
-/- NARRATIVE
-This file records a kernel-checked inconsistency found in session 919 in the free massive
-scalar field of ScalarField.lean, and keeps the record compiling after the repair. The
-Wightman structure for the free field is assembled from private axioms: a Poincare
-representation U on Fock space, energy-momentum operators P, their joint spectral measure,
-vacuum invariance, covariance of the Segal field phi(f) = a(f~) + a-dagger(f~), the Stone tie
-between U and P, and the spectral condition. Before the repair the one-particle wave function
-f~ was the Fourier transform of f evaluated on the forward mass shell (omega_p, p), with
-Mathlib's kernel exp(-2 pi i <x, xi>). A time shift of the test function therefore multiplied
-f~ by exp(-2 pi i t omega_p). Covariance at the vacuum, with vacuum invariance, forced U(t e0)
-to act on the one-particle vector a-dagger(f~) Omega by exactly that factor; the Stone tie
-then made P0 act there as multiplication by -2 pi omega_p, so the energy expectation was at
-most -2 pi m times the squared norm, strictly negative. The spectral condition puts the
-P0-marginal of the joint spectral measure on [0, infinity), and the marginal's first-moment
-tie makes the same expectation nonnegative. Contradiction. The repair evaluates the inverse
-transform instead; the phase becomes exp(+2 pi i t omega_p) and the energy +2 pi omega_p, at
-least 2 pi m. To keep the record valid after the repair, the old convention is frozen here as
-local definitions, and the analytic core is proved once for a general phase sign sigma: the
-one-particle energy has the sign of sigma. With sigma = -1 the frozen axioms derive False;
-with sigma = +1 and the live library the derivation yields a positive energy.
--/
-
-/- PLAIN
-Picture a building code whose floor plans were drawn with one compass needle reversed. One
-rule, fixed by those plans, says every staircase descends as you walk east (forward in time);
-another says no floor may lie below street level. A staircase that starts at street level and
-runs east must end below street level, so no building can satisfy both rules. **This file**
-is the inspector's report, kept on file after the drawings were corrected. It copies the old
-drawing convention into the report itself, so the finding still reads correctly once the
-plans are fixed. It then walks the same staircase on the corrected plans and finds that it
-climbs: positive energy, which the street-level rule allows.
-confidence: 60
-breaks: The defect is a Fourier sign (a complex conjugation), not an orientation; five axioms clash.
--/
-
 import PhysProof.Physics.QFT.FreeField.ScalarField
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
 
-/-! # The pre-s919 free-scalar axiom family was jointly inconsistent
-
-One-line answer: with the pre-s919 forward-transform convention, five of the private
-axioms that made the free scalar field a Wightman theory could not all hold, for any mass
-`m > 0`. A Fourier sign made the one-particle energy negative while the spectral
-condition made it nonnegative. The s919 repair flips the sign, and the same derivation
-now gives energy `≥ 2π m`.
-
-## Main definitions
-
-* `timeShift t`: the pure time translation `(t e₀, 1)` in `PoincareCover`.
-* `schwartzLp G`, `schwartzL2 G`: a Schwartz function on `ℝ³` as a vector of `L²(dΩ_m)`
-  (typed as `Lp` for the analysis, and as `OneParticleSpace` for Fock space).
-* `rMul σ p = σ · 2π ω_p`: the one-particle multiplier of the time-translation generator
-  when time shifts act by the phase `exp(iσ 2π t ω_p)`.
-* `fwdShellFn`, `fwdShellL2`, `fwdSegalFieldFn`: the FROZEN pre-s919 restriction
-  `f ↦ 𝓕(f)(ω_p, p)`, its `L²` element and its Segal field. At freeze time (pre-s919
-  tree) they were definitionally the library's `massShellRestrictionFn`,
-  `massShellRestriction` and `segalFieldFn`. META freeze check `FreezeCheck.lean`,
-  session 919, verified this with `rfl`.
-
-## Main results
-
-* `L2_quot_tendsto`: if time shifts act on a Schwartz restriction by `exp(iσ 2π t ω_p)`,
-  the `L²` Stone difference quotient converges to `σ 2π ω · f̃`.
-* `re_inner_K_le_of_nonpos`, `re_inner_K_ge_of_nonneg`: the one-particle energy has the
-  sign of `σ`, with magnitude at least `2π m |σ| ‖f̃‖²`.
-* `stone_oneParticle`: a one-particle vector moved by the time translations as above lies
-  in the domain of any `P 0` tied to them by Stone's theorem, with `P₀ψ = a†(σ2πω f̃)Ω`.
-* `pre_s919_free_scalar_axioms_inconsistent`: **the record.** For every `m > 0` and every
-  choice of `U`, `P`, `hsa`, `JS`, the pre-s919 statements of vacuum invariance,
-  covariance (over the frozen `fwdSegalFieldFn`), the Stone tie, the joint spectral
-  measure (as the value `JS`) and the spectral condition derive `False`.
-* `massShellRestrictionFn_not_forwardPhase`: after the repair, the library restriction
-  does NOT have the forward-shell phase `exp(-2πi t ω_p)`.
-* `fwdShellFn_eq_conj`: for real `f` the pre-s919 wave function is the complex conjugate
-  of the repaired one.
-* `repaired_oneParticle_energy_ge`: after the repair, vacuum invariance, covariance and the
-  Stone tie give `Re⟨P₀ψ, ψ⟩ ≥ 2π m ‖f̃‖²` for `ψ = a†(f̃)Ω`.
-
-## Provenance
-
-s919 axiom sweep: `META/s919-scope/axiom-sweep/free-scalar/SpectralSign.lean` (scout),
-`free-scalar-verify/SpectralCondAttribution.lean` (adversarial verification, joint
-attribution), `repair/freescalar-sign/` (sign repair and this frozen record).
--/
+/-! Free Scalar Sign Defect — Kernel record: the pre- free-scalar axioms were jointly inconsistent; a Fourier sign. -/
 
 noncomputable section
 
@@ -144,21 +10,12 @@ namespace PhysProof.FreeScalarSignDefect
 
 open MeasureTheory Filter Topology
 
-/-! ## 0. Time translations -/
-
-/-- Time translation by `t` as an element of `PoincareCover`: translation part `t e₀`,
-`SL(2,ℂ)` part the identity. At `μ = 0` this is the element that
-`WightmanTheory.translations_generated` ties to `P 0`. -/
 abbrev timeShift (t : ℝ) : PoincareCover := ((Pi.single 0 t : MinkowskiSpace), (1 : SL2C))
-
-/-! ## 1. One-particle analysis for a general phase sign `σ` -/
 
 section L2
 
 variable {α : Type} [MeasurableSpace α] {μ : Measure α}
 
-/-- The squared `L²` norm of an `Lp` element is the integral of `‖G‖²` for any a.e.
-representative `G`. -/
 theorem L2_norm_sq_eq_integral (v : Lp ℂ 2 μ) (G : α → ℂ) (hv : (v : α → ℂ) =ᵐ[μ] G) :
     ‖v‖ ^ 2 = ∫ a, ‖G a‖ ^ 2 ∂μ := by
   rw [← inner_self_eq_norm_sq (𝕜 := ℂ), MeasureTheory.L2.inner_def]
@@ -167,7 +24,6 @@ theorem L2_norm_sq_eq_integral (v : Lp ℂ 2 μ) (G : α → ℂ) (hv : (v : α 
     rw [ha, inner_self_eq_norm_sq_to_K]; push_cast; rfl
   · rw [integral_complex_ofReal]; rfl
 
-/-- An `L²` function has integrable squared norm. -/
 theorem memLp_two_integrable_sq {F : α → ℂ} (hF : MemLp F 2 μ) :
     Integrable (fun a => ‖F a‖ ^ 2) μ := by
   have := hF.integrable_norm_rpow (by norm_num) (by norm_num)
@@ -177,28 +33,20 @@ end L2
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- A Schwartz function on `ℝ³` as an element of `L²(dΩ_m)` (typed as `Lp`, for the
-analysis below). -/
 def schwartzLp (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ) :
     Lp ℂ 2 (massShellMeasure m hm) :=
   (G.memLp 2 (massShellMeasure m hm)).toLp G
 
-/-- The same vector typed as a one-particle vector (`OneParticleSpace m hm`, for Fock
-space). Definitionally `schwartzLp`. -/
 def schwartzL2 (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ) : OneParticleSpace m hm :=
   schwartzLp m hm G
 
-/-- The one-particle multiplier `r_σ(p) = σ · 2π ω_p` of the time-translation generator
-when time shifts act on one-particle wave functions by the phase `exp(iσ 2π t ω_p)`. -/
 def rMul (σ : ℝ) (p : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   σ * (2 * Real.pi) * onShellEnergy m hm p
 
-/-- `rMul` has temperate growth. -/
 theorem rMul_tg (σ : ℝ) : Function.HasTemperateGrowth (rMul m hm σ) :=
   (Function.HasTemperateGrowth.const (σ * (2 * Real.pi))).mul
     (onShellEnergy_hasTemperateGrowth m hm)
 
-/-- `K = r_σ · G` is in `L²(dΩ_m)`: it is a Schwartz function (temperate multiplier). -/
 theorem memLp_K (σ : ℝ) (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ) :
     MemLp (fun p => (rMul m hm σ p : ℂ) * G p) 2 (massShellMeasure m hm) := by
   set g := SchwartzMap.smulLeftCLM ℂ (rMul m hm σ) G
@@ -209,19 +57,16 @@ theorem memLp_K (σ : ℝ) (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ) :
   rw [← hg]
   exact g.memLp 2 (massShellMeasure m hm)
 
-/-- The difference-quotient multiplier `Q t p = (it)⁻¹ (e^{iσ2πtω_p} - 1) - r_σ(p)`. -/
 def Qm (σ t : ℝ) (p : EuclideanSpace ℝ (Fin 3)) : ℂ :=
   ((t : ℂ) * Complex.I)⁻¹ *
     (Complex.exp (Complex.I * ((σ * (2 * Real.pi * t * onShellEnergy m hm p) : ℝ) : ℂ)) - 1)
     - (rMul m hm σ p : ℂ)
 
-/-- `Qm σ t` is continuous in the momentum. -/
 theorem Qm_continuous (σ t : ℝ) : Continuous (Qm m hm σ t) := by
   have hω := (onShellEnergy_contDiff m hm).continuous
   unfold Qm rMul
   fun_prop
 
-/-- Uniform domination of the difference-quotient multiplier: `‖Q t p‖ ≤ 2 ‖r_σ(p)‖`. -/
 theorem Qm_bound (σ t : ℝ) (ht : t ≠ 0) (p : EuclideanSpace ℝ (Fin 3)) :
     ‖Qm m hm σ t p‖ ≤ 2 * ‖(rMul m hm σ p : ℂ)‖ := by
   set w := onShellEnergy m hm p with hw
@@ -244,7 +89,6 @@ theorem Qm_bound (σ t : ℝ) (ht : t ≠ 0) (p : EuclideanSpace ℝ (Fin 3)) :
       ≤ ‖((t : ℂ) * Complex.I)⁻¹ * (e - 1)‖ + ‖(rMul m hm σ p : ℂ)‖ := norm_sub_le _ _
     _ ≤ 2 * ‖(rMul m hm σ p : ℂ)‖ := by linarith
 
-/-- Pointwise, the difference-quotient multiplier tends to `0` as `t → 0`. -/
 theorem Qm_tendsto (σ : ℝ) (p : EuclideanSpace ℝ (Fin 3)) :
     Tendsto (fun t => Qm m hm σ t p) (𝓝[≠] 0) (𝓝 0) := by
   set w := onShellEnergy m hm p
@@ -282,7 +126,6 @@ theorem Qm_tendsto (σ : ℝ) (p : EuclideanSpace ℝ (Fin 3)) :
   rw [heq]
   rfl
 
-/-- Squared domination: `‖Q t p · F p‖² ≤ 4 ‖r_σ(p) F p‖²` for `t ≠ 0`. -/
 theorem Qm_sq_bound (σ t : ℝ) (ht : t ≠ 0) (F : EuclideanSpace ℝ (Fin 3) → ℂ)
     (p : EuclideanSpace ℝ (Fin 3)) :
     ‖‖Qm m hm σ t p * F p‖ ^ 2‖ ≤ 4 * ‖(rMul m hm σ p : ℂ) * F p‖ ^ 2 := by
@@ -294,7 +137,6 @@ theorem Qm_sq_bound (σ t : ℝ) (ht : t ≠ 0) (F : EuclideanSpace ℝ (Fin 3) 
         mul_le_mul_of_nonneg_right hb2 (by positivity)
     _ = 4 * (‖(rMul m hm σ p : ℂ)‖ ^ 2 * ‖F p‖ ^ 2) := by ring
 
-/-- Pointwise convergence of the squared integrand to `0`. -/
 theorem Qm_sq_tendsto (σ : ℝ) (F : EuclideanSpace ℝ (Fin 3) → ℂ)
     (p : EuclideanSpace ℝ (Fin 3)) :
     Tendsto (fun t => ‖Qm m hm σ t p * F p‖ ^ 2) (𝓝[≠] 0) (𝓝 0) := by
@@ -302,7 +144,6 @@ theorem Qm_sq_tendsto (σ : ℝ) (F : EuclideanSpace ℝ (Fin 3) → ℂ)
   rw [zero_mul, norm_zero, zero_pow two_ne_zero] at this
   exact this
 
-/-- Dominated convergence: `∫ ‖Q t · G‖² dΩ_m → 0` as `t → 0`. -/
 theorem integral_Qm_tendsto (σ : ℝ) (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ) :
     Tendsto (fun t : ℝ => ∫ p, ‖Qm m hm σ t p * G p‖ ^ 2 ∂(massShellMeasure m hm))
       (𝓝[≠] 0) (𝓝 0) := by
@@ -321,9 +162,6 @@ theorem integral_Qm_tendsto (σ : ℝ) (G : SchwartzMap (EuclideanSpace ℝ (Fin
   rw [integral_zero] at key
   exact key
 
-/-- **The `L²` Stone difference quotient converges.** If time shifts act on the Schwartz
-restriction `RS` by the phase `exp(iσ 2π t ω_p)`, then
-`‖(it)⁻¹ (f̃_t - f̃) - σ 2π ω f̃‖ → 0` in `L²(dΩ_m)` as `t → 0`. -/
 theorem L2_quot_tendsto (σ : ℝ)
     (RS : SchwartzSpace4 → SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ)
     (hshift : ∀ (t : ℝ) (f : SchwartzSpace4) (p : EuclideanSpace ℝ (Fin 3)),
@@ -370,8 +208,6 @@ theorem L2_quot_tendsto (σ : ℝ)
   rw [Real.sqrt_zero] at hsqrt
   exact hsqrt
 
-/-- Pointwise form of the one-particle expectation integrand:
-`⟨K(p), G(p)⟩ = r_σ(p) ‖G(p)‖²` almost everywhere. -/
 theorem inner_K_ae (σ : ℝ) (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ) :
     (fun p => @inner ℂ ℂ _
       (((memLp_K m hm σ G).toLp _ : Lp ℂ 2 (massShellMeasure m hm)) p)
@@ -387,7 +223,6 @@ theorem inner_K_ae (σ : ℝ) (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ)
   push_cast
   ring
 
-/-- Integrability of `r_σ ‖G‖²`. -/
 theorem integrable_rMul_sq (σ : ℝ) (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ) :
     Integrable (fun p => rMul m hm σ p * ‖G p‖ ^ 2) (massShellMeasure m hm) := by
   have := ((MeasureTheory.L2.integrable_inner (𝕜 := ℂ) ((memLp_K m hm σ G).toLp _)
@@ -395,7 +230,6 @@ theorem integrable_rMul_sq (σ : ℝ) (G : SchwartzMap (EuclideanSpace ℝ (Fin 
   refine this.congr (Eventually.of_forall fun p => ?_)
   exact RCLike.ofReal_re (K := ℂ) _
 
-/-- The one-particle expectation of `K = r_σ G` is `∫ r_σ ‖G‖² dΩ_m`. -/
 theorem re_inner_K_eq (σ : ℝ) (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ) :
     (@inner ℂ (Lp ℂ 2 (massShellMeasure m hm)) _ ((memLp_K m hm σ G).toLp _)
       (schwartzLp m hm G)).re = ∫ p, rMul m hm σ p * ‖G p‖ ^ 2 ∂(massShellMeasure m hm) := by
@@ -403,7 +237,6 @@ theorem re_inner_K_eq (σ : ℝ) (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) �
   refine (congrArg Complex.re (integral_congr_ae (inner_K_ae m hm σ G))).trans ?_
   rw [integral_complex_ofReal, Complex.ofReal_re]
 
-/-- `2π m ‖G‖² ≤ ∫ 2π ω ‖G‖²`: the on-shell energy is at least `m`. -/
 theorem two_pi_m_norm_sq_le (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ) :
     2 * Real.pi * m * ‖schwartzLp m hm G‖ ^ 2 ≤
       ∫ p, rMul m hm 1 p * ‖G p‖ ^ 2 ∂(massShellMeasure m hm) := by
@@ -417,7 +250,6 @@ theorem two_pi_m_norm_sq_le (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ) :
     unfold rMul; nlinarith [Real.pi_pos]
   exact mul_le_mul_of_nonneg_right this (by positivity)
 
-/-- `∫ r_σ ‖G‖² = σ ∫ r_1 ‖G‖²`. -/
 theorem integral_rMul_sq (σ : ℝ) (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ) :
     ∫ p, rMul m hm σ p * ‖G p‖ ^ 2 ∂(massShellMeasure m hm) =
       σ * ∫ p, rMul m hm 1 p * ‖G p‖ ^ 2 ∂(massShellMeasure m hm) := by
@@ -426,8 +258,6 @@ theorem integral_rMul_sq (σ : ℝ) (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)
   unfold rMul
   ring
 
-/-- **Negative phase, negative energy.** For `σ ≤ 0`,
-`Re⟨K, G⟩ ≤ σ · 2π m ‖G‖²`. -/
 theorem re_inner_K_le_of_nonpos (σ : ℝ) (hσ : σ ≤ 0)
     (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ) :
     (@inner ℂ (Lp ℂ 2 (massShellMeasure m hm)) _ ((memLp_K m hm σ G).toLp _)
@@ -435,8 +265,6 @@ theorem re_inner_K_le_of_nonpos (σ : ℝ) (hσ : σ ≤ 0)
   rw [re_inner_K_eq, integral_rMul_sq]
   exact mul_le_mul_of_nonpos_left (two_pi_m_norm_sq_le m hm G) hσ
 
-/-- **Positive phase, positive energy.** For `0 ≤ σ`,
-`σ · 2π m ‖G‖² ≤ Re⟨K, G⟩`. -/
 theorem re_inner_K_ge_of_nonneg (σ : ℝ) (hσ : 0 ≤ σ)
     (G : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ) :
     σ * (2 * Real.pi * m * ‖schwartzLp m hm G‖ ^ 2) ≤
@@ -445,28 +273,21 @@ theorem re_inner_K_ge_of_nonneg (σ : ℝ) (hσ : 0 ≤ σ)
   rw [re_inner_K_eq, integral_rMul_sq]
   exact mul_le_mul_of_nonneg_left (two_pi_m_norm_sq_le m hm G) hσ
 
-/-! ## 2. One-particle vectors in Fock space -/
-
 section Fock
 
 open BoseFockSpace
 
 variable {h : Type} [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteSpace h]
 
-/-- The one-particle embedding `a ↦ a†(a)Ω` into bosonic Fock space. -/
 def oneP (a : h) : BoseFockSpace h := creation h a (vacuum h)
 
-/-- The Fock vacuum has no component above the zero-particle sector. -/
 theorem vacuum_succ_zero (k : ℕ) : (vacuum h).1 (k + 1) = 0 := by
   simp only [vacuum]
   exact lp.single_apply_ne 2 0 _ (by omega : k + 1 ≠ 0)
 
-/-- A one-particle vector has no component in sectors `≥ 2`. -/
 theorem oneP_succ_succ (b : h) (k : ℕ) : (oneP b).1 (k + 2) = 0 :=
   creation_vacuum_component h b (k + 2)
 
-/-- **One-particle isometry.** `⟨a†(a)Ω, a†(b)Ω⟩ = ⟨a, b⟩`, from the adjoint relation of
-creation and annihilation and the canonical commutation relation at the vacuum. -/
 theorem inner_oneP (a b : h) :
     @inner ℂ (BoseFockSpace h) _ (oneP a) (oneP b) = @inner ℂ h _ a b := by
   have hΦ : Memℓp (fun n => match n with
@@ -503,7 +324,6 @@ theorem inner_oneP (a b : h) :
       (inner_smul_right (𝕜 := ℂ) _ _ _).trans
         ((congrArg (fun z : ℂ => inner ℂ a b * z) hvv).trans (mul_one _))
 
-/-- `oneP` preserves norms of difference-quotient expressions. -/
 theorem norm_oneP_quot (c : ℂ) (a b k : h) :
     ‖c • (oneP a - oneP b) - oneP k‖ = ‖c • (a - b) - k‖ := by
   have hX : @inner ℂ (BoseFockSpace h) _ (c • (oneP a - oneP b) - oneP k)
@@ -527,12 +347,6 @@ theorem norm_oneP_quot (c : ℂ) (a b k : h) :
 
 end Fock
 
-/-! ## 3. The Stone step: the one-particle vector is in the domain of `P 0` -/
-
-/-- **Stone step.** Suppose the time translations `U(t e₀)` move the one-particle vector
-`a†(f̃)Ω` to `a†(f̃_t)Ω`, where time shifts act on the restriction by `exp(iσ 2π t ω_p)`,
-and `P 0` is tied to `t ↦ U(t e₀)` by Stone's theorem. Then `a†(f̃)Ω` lies in the domain
-of `P 0`, and `P₀ a†(f̃)Ω = a†(σ 2π ω f̃)Ω`. -/
 theorem stone_oneParticle (σ : ℝ)
     (RS : SchwartzSpace4 → SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ)
     (hshift : ∀ (t : ℝ) (f : SchwartzSpace4) (p : EuclideanSpace ℝ (Fin 3)),
@@ -572,14 +386,10 @@ theorem stone_oneParticle (σ : ℝ)
   subst hx
   exact ⟨hψ', (congrArg Prod.snd hpair).trans hgenval⟩
 
-/-! ## 4. The spectral side: a PVM with no mass on `(-∞, 0)` has nonnegative first moments -/
-
 section SpecSide
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- **A PVM with no mass on `(-∞, 0)` has nonnegative first moments.** For a Borel PVM `E`
-with `E(Iio 0) = 0`, the real part of the first-moment form `∫ λ d⟨x, E(λ) x⟩` is `≥ 0`. -/
 theorem re_offDiag_id_nonneg (E : BorelPVM H)
     (hE : E.proj (Set.Iio 0) measurableSet_Iio = OrthogonalProjection.zero) (x : H) :
     0 ≤ (BorelPVM.offDiagIntegralB E (fun t => (t : ℂ)) x x).re := by
@@ -609,26 +419,17 @@ theorem re_offDiag_id_nonneg (E : BorelPVM H)
 
 end SpecSide
 
-/-! ## 5. The frozen pre-s919 convention (forward transform on the forward shell) -/
-
-/-- **Frozen pre-s919 `massShellRestrictionFn`:** the FORWARD Fourier transform of the
-complexified test function on the forward mass shell, `f ↦ 𝓕(f_ℂ)(ω_p, p⃗)`. At freeze time
-it was definitionally the library's `massShellRestrictionFn`. Session 919 repaired the
-library to `𝓕⁻`, and this copy keeps the refuted convention available to the record. -/
 def fwdShellFn (f : SchwartzSpace4) : EuclideanSpace ℝ (Fin 3) → ℂ :=
   fun p => FourierTransform.fourier (toComplexSchwartz f) (massShellEmbed m hm p)
 
-/-- The frozen restriction as a Schwartz function on `ℝ³`. -/
 def fwdShellSchwartz (f : SchwartzSpace4) : SchwartzMap (EuclideanSpace ℝ (Fin 3)) ℂ :=
   SchwartzMap.compCLM ℂ (massShellEmbed_hasTemperateGrowth m hm)
     (massShellEmbed_polynomialBound m hm) (FourierTransform.fourier (toComplexSchwartz f))
 
-/-- The frozen Schwartz restriction agrees with `fwdShellFn`. -/
 theorem fwdShellSchwartz_apply (f : SchwartzSpace4) (p : EuclideanSpace ℝ (Fin 3)) :
     fwdShellSchwartz m hm f p = fwdShellFn m hm f p := by
   simp [fwdShellSchwartz, fwdShellFn, SchwartzMap.compCLM_apply]
 
-/-- The frozen restriction is in `L²(dΩ_m)`. -/
 theorem fwdShellFn_memLp (f : SchwartzSpace4) :
     MemLp (fwdShellFn m hm f) 2 (massShellMeasure m hm) := by
   have heq : ⇑(fwdShellSchwartz m hm f) = fwdShellFn m hm f :=
@@ -636,34 +437,26 @@ theorem fwdShellFn_memLp (f : SchwartzSpace4) :
   rw [← heq]
   exact (fwdShellSchwartz m hm f).memLp 2 (massShellMeasure m hm)
 
-/-- **Frozen pre-s919 `massShellRestriction`** (the same `MemLp.toLp` shape). -/
 def fwdShellL2 (f : SchwartzSpace4) : OneParticleSpace m hm :=
   (fwdShellFn_memLp m hm f).toLp (fwdShellFn m hm f)
 
-/-- **Frozen pre-s919 `segalFieldFn`:** `φ(f)Ψ = a(f̃)Ψ + a†(f̃)Ψ` with the frozen
-forward-shell restriction. -/
 def fwdSegalFieldFn (f : SchwartzSpace4) : ScalarFockSpace m hm → ScalarFockSpace m hm :=
   fun Ψ =>
     BoseFockSpace.annihilation (OneParticleSpace m hm) (fwdShellL2 m hm f) Ψ +
     BoseFockSpace.creation (OneParticleSpace m hm) (fwdShellL2 m hm f) Ψ
 
-/-- The frozen `L²` element is the `L²` class of the frozen Schwartz restriction. -/
 theorem fwdShellL2_eq_schwartzL2 (f : SchwartzSpace4) :
     fwdShellL2 m hm f = schwartzL2 m hm (fwdShellSchwartz m hm f) :=
   MemLp.toLp_congr (fwdShellFn_memLp m hm f)
     ((fwdShellSchwartz m hm f).memLp 2 (massShellMeasure m hm))
     (Eventually.of_forall fun p => (fwdShellSchwartz_apply m hm f p).symm)
 
-/-- The frozen Segal field on the vacuum: `φ(f)Ω = a†(f̃)Ω`. -/
 theorem fwdSegalFieldFn_vacuum (f : SchwartzSpace4) :
     fwdSegalFieldFn m hm f (BoseFockSpace.vacuum (OneParticleSpace m hm)) =
       oneP (fwdShellL2 m hm f) := by
   unfold fwdSegalFieldFn oneP
   rw [BoseFockSpace.vacuum_annihilation, zero_add]
 
-/-- **Fourier shift on the forward shell (the refuted phase).** Under the frozen convention,
-time-translating the test function by `t` multiplies its restriction by `exp(-2πi t ω_p)`:
-the sign of Mathlib's forward kernel `e^{-2πi⟨x,ξ⟩}` on the forward shell. -/
 theorem fwdShellFn_timeShift (t : ℝ) (f : SchwartzSpace4) (p : EuclideanSpace ℝ (Fin 3)) :
     fwdShellFn m hm (poincareActTestFn (timeShift t) f) p =
       Complex.exp (Complex.I * ((-(2 * Real.pi * t * onShellEnergy m hm p) : ℝ) : ℂ)) *
@@ -690,8 +483,6 @@ theorem fwdShellFn_timeShift (t : ℝ) (f : SchwartzSpace4) (p : EuclideanSpace 
   push_cast
   ring
 
-/-- The frozen Schwartz restriction has the forward-shell phase, in the `σ = -1` form of
-the general machinery. -/
 theorem fwdShellSchwartz_timeShift (t : ℝ) (f : SchwartzSpace4)
     (p : EuclideanSpace ℝ (Fin 3)) :
     fwdShellSchwartz m hm (poincareActTestFn (timeShift t) f) p =
@@ -699,7 +490,6 @@ theorem fwdShellSchwartz_timeShift (t : ℝ) (f : SchwartzSpace4)
         fwdShellSchwartz m hm f p := by
   rw [fwdShellSchwartz_apply, fwdShellSchwartz_apply, fwdShellFn_timeShift, neg_one_mul]
 
-/-- A complex Schwartz function on `ℝ⁴` that is nonzero at a given point. -/
 theorem exists_complexSchwartz_ne_zero_at (x₀ : EuclideanSpace ℝ (Fin 4)) :
     ∃ h : SchwartzMap (EuclideanSpace ℝ (Fin 4)) ℂ, h x₀ ≠ 0 := by
   obtain ⟨g, _, hg_compact, hg_smooth, _, hg_one⟩ :=
@@ -709,7 +499,6 @@ theorem exists_complexSchwartz_ne_zero_at (x₀ : EuclideanSpace ℝ (Fin 4)) :
   change ¬(Complex.ofReal (g x₀) = 0); rw [hg_one]
   exact Complex.ofReal_ne_zero.mpr one_ne_zero
 
-/-- A frozen restriction that is nonzero at a point is nonzero in `L²`. -/
 theorem fwdShellL2_ne_zero_of_fn_ne_zero (f : SchwartzSpace4) (p₀ : EuclideanSpace ℝ (Fin 3))
     (hp₀ : fwdShellFn m hm f p₀ ≠ 0) : fwdShellL2 m hm f ≠ 0 := by
   intro heq
@@ -726,9 +515,6 @@ theorem fwdShellL2_ne_zero_of_fn_ne_zero (f : SchwartzSpace4) (p₀ : EuclideanS
   exact congr_fun
     ((Continuous.ae_eq_iff_eq (massShellMeasure m hm) hcont continuous_const).mp hae) p₀
 
-/-- Under the frozen convention some test function has a nonzero one-particle image. This
-copies the pre-s919 proof of `massShellRestriction_nonzero` (forward transform, evaluated at
-the rest point `(m, 0, 0, 0)`). -/
 theorem fwdShellL2_nonzero : ∃ f : SchwartzSpace4, fwdShellL2 m hm f ≠ 0 := by
   obtain ⟨h, hh⟩ := exists_complexSchwartz_ne_zero_at (massShellEmbed m hm 0)
   set g := FourierTransform.fourierInv h
@@ -764,21 +550,6 @@ theorem fwdShellL2_nonzero : ∃ f : SchwartzSpace4, fwdShellL2 m hm f ≠ 0 := 
     exact ⟨g_im, fwdShellL2_ne_zero_of_fn_ne_zero m hm g_im 0 him⟩
   · exact ⟨g_re, fwdShellL2_ne_zero_of_fn_ne_zero m hm g_re 0 hre⟩
 
-/-! ## 6. The record: the pre-s919 axiom family derives `False` -/
-
-/-- **The record (hypothesis form over the frozen convention).** For every `m > 0` and every
-choice of the opaque data `U` (Poincaré representation), `P` (energy–momentum operators),
-`hsa` and `JS` (joint spectral measure), the pre-s919 statements of
-`freeScalarField_vacuum_invariant_axiom`, `freeScalarField_covariance_axiom` (whose
-`segalFieldFn` was the frozen `fwdSegalFieldFn`), `freeScalarField_translations_generated_axiom`,
-`freeScalarField_jointSpectralMeasure_axiom` (as the value `JS`) and
-`freeScalarField_spectralCondition_axiom` cannot all hold.
-
-Covariance at the vacuum forces `U(t e₀)` to act on `a†(f̃)Ω` by `exp(-2πi t ω_p)`
-(`fwdShellFn_timeShift`), so the Stone generator `P₀` has `Re⟨P₀ψ, ψ⟩ ≤ -2π m ‖f̃‖² < 0`.
-The spectral condition puts the `P₀`-marginal on `[0, ∞)`, which forces
-`Re⟨P₀ψ, ψ⟩ ≥ 0`. The statement mentions no library axiom and no repaired definition, so
-it survives the s919 repair and any deletion of the axioms. -/
 theorem pre_s919_free_scalar_axioms_inconsistent
     (U : PoincareCover → (ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm))
     (P : Fin 4 → UnboundedOperator (ScalarFockSpace m hm))
@@ -797,7 +568,6 @@ theorem pre_s919_free_scalar_axioms_inconsistent
     (hspec : ∀ (S : Set (Fin 4 → ℝ)) (hS : MeasurableSet S), S ⊆ forwardLightConeᶜ →
       JS.pvm.proj S hS = OrthogonalProjection.zero) : False := by
   obtain ⟨f, hf⟩ := fwdShellL2_nonzero m hm
-  -- (1) covariance at the vacuum pins the time translations on one-particle vectors
   have hU : ∀ t : ℝ, U (timeShift t) (oneP (schwartzL2 m hm (fwdShellSchwartz m hm f))) =
       oneP (schwartzL2 m hm (fwdShellSchwartz m hm (poincareActTestFn (timeShift t) f))) := by
     intro t
@@ -808,13 +578,10 @@ theorem pre_s919_free_scalar_axioms_inconsistent
     rw [fwdSegalFieldFn_vacuum, fwdSegalFieldFn_vacuum] at hc
     rw [← fwdShellL2_eq_schwartzL2, ← fwdShellL2_eq_schwartzL2]
     exact hc
-  -- (2) the Stone step: P₀ψ = a†(-2πω f̃)Ω
   obtain ⟨hψ, hv⟩ := stone_oneParticle m hm (-1) (fwdShellSchwartz m hm)
     (fwdShellSchwartz_timeShift m hm) U P (htrans 0) f hU
   set ψ := oneP (schwartzL2 m hm (fwdShellSchwartz m hm f))
-  -- (3) first-moment tie of the P₀-marginal
   have htie := (JS.represents 0).2 ⟨ψ, hψ⟩ ⟨ψ, hψ⟩
-  -- (4) the spectral condition kills the P₀-marginal on (-∞, 0)
   have hSC : (JS.pvm.marginalPVMB 0).proj (Set.Iio 0) measurableSet_Iio =
       OrthogonalProjection.zero := by
     refine hspec ((fun p : Fin 4 → ℝ => p 0) ⁻¹' Set.Iio 0)
@@ -829,7 +596,6 @@ theorem pre_s919_free_scalar_axioms_inconsistent
         ((memLp_K m hm (-1) (fwdShellSchwartz m hm f)).toLp _ : OneParticleSpace m hm)
         (schwartzL2 m hm (fwdShellSchwartz m hm f)) :=
     inner_oneP _ _
-  -- (5) but the one-particle energy is ≤ -2π m ‖f̃‖² < 0
   have hle := re_inner_K_le_of_nonpos m hm (-1) (by norm_num) (fwdShellSchwartz m hm f)
   have hne : schwartzLp m hm (fwdShellSchwartz m hm f) ≠ 0 := by
     intro h0
@@ -849,22 +615,12 @@ theorem pre_s919_free_scalar_axioms_inconsistent
     exact h2
   linarith
 
--- ============================================================
--- s919 REPAIR CHECK (§7): everything above compiles against the pre-s919 library too
--- (META freeze check); §7 below needs the repaired library.
--- ============================================================
-
-/-! ## 7. After the repair: the live library has positive energy -/
-
-/-- The library restriction's `L²` element is the `L²` class of its Schwartz restriction. -/
 theorem massShellRestriction_eq_schwartzL2 (f : SchwartzSpace4) :
     massShellRestriction m hm f = schwartzL2 m hm (massShellRestrictionSchwartz m hm f) :=
   MemLp.toLp_congr (massShellRestrictionFn_memLp m hm f)
     ((massShellRestrictionSchwartz m hm f).memLp 2 (massShellMeasure m hm))
     (Eventually.of_forall fun p => (massShellRestrictionSchwartz_eq m hm f p).symm)
 
-/-- The repaired library restriction has the positive phase, in the `σ = 1` form of the
-general machinery (from `massShellRestrictionFn_timeTranslation`). -/
 theorem massShellRestrictionSchwartz_timeShift (t : ℝ) (f : SchwartzSpace4)
     (p : EuclideanSpace ℝ (Fin 3)) :
     massShellRestrictionSchwartz m hm (poincareActTestFn (timeShift t) f) p =
@@ -873,10 +629,6 @@ theorem massShellRestrictionSchwartz_timeShift (t : ℝ) (f : SchwartzSpace4)
   rw [massShellRestrictionSchwartz_eq, massShellRestrictionSchwartz_eq,
     massShellRestrictionFn_timeTranslation, one_mul]
 
-/-- **The refuted phase is gone.** After the s919 repair the library restriction does NOT
-satisfy the forward-shell phase law `f̃_t = exp(-2πi t ω_p) f̃`. That law is the first step
-of the refutation (`fwdShellFn_timeShift`), so the refutation no longer applies to the
-live library. -/
 theorem massShellRestrictionFn_not_forwardPhase :
     ¬ ∀ (t : ℝ) (f : SchwartzSpace4) (p : EuclideanSpace ℝ (Fin 3)),
       massShellRestrictionFn m hm (poincareActTestFn (timeShift t) f) p =
@@ -884,7 +636,6 @@ theorem massShellRestrictionFn_not_forwardPhase :
           massShellRestrictionFn m hm f p := by
   intro hfwd
   obtain ⟨f, hf⟩ := massShellRestriction_nonzero m hm
-  -- some momentum carries a nonzero value
   obtain ⟨p, hp⟩ : ∃ p, massShellRestrictionFn m hm f p ≠ 0 := by
     by_contra hall
     push Not at hall
@@ -917,10 +668,6 @@ theorem massShellRestrictionFn_not_forwardPhase :
   · exact absurd h3 (mul_ne_zero two_ne_zero Complex.I_ne_zero)
   · exact hp h3
 
-/-- **What the defect was.** For a real test function the pre-s919 one-particle wave function
-is the complex conjugate of the repaired one: `𝓕(f_ℂ)(ξ) = conj (𝓕⁻(f_ℂ)(ξ))`. So the pre-s919
-field was the repaired field conjugated by the antiunitary second quantisation of complex
-conjugation, which reverses the sign of every energy. -/
 theorem fwdShellFn_eq_conj (f : SchwartzSpace4) (p : EuclideanSpace ℝ (Fin 3)) :
     fwdShellFn m hm f p = (starRingEnd ℂ) (massShellRestrictionFn m hm f p) := by
   unfold fwdShellFn massShellRestrictionFn
@@ -935,12 +682,6 @@ theorem fwdShellFn_eq_conj (f : SchwartzSpace4) (p : EuclideanSpace ℝ (Fin 3))
   push_cast
   ring
 
-/-- **Positive energy after the repair.** For the live (repaired) library: any `U`, `P`
-satisfying vacuum invariance, covariance (with the library's `segalFieldFn`) and the Stone
-tie at `μ = 0` give, for `ψ = a†(f̃)Ω`, that `ψ ∈ dom P₀` and
-`Re⟨P₀ψ, ψ⟩ ≥ 2π m ‖f̃‖²`. This is the same derivation as the record. The step that produced
-`≤ -2π m ‖f̃‖² < 0` before s919 now produces a nonnegative number, which the spectral
-condition permits. This does not prove that the repaired family is consistent. -/
 theorem repaired_oneParticle_energy_ge
     (U : PoincareCover → (ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm))
     (P : Fin 4 → UnboundedOperator (ScalarFockSpace m hm))
@@ -987,8 +728,6 @@ theorem repaired_oneParticle_energy_ge
   rw [hv]
   exact hge.trans_eq (congrArg Complex.re hin).symm
 
-/-- Corollary: for a test function with nonzero one-particle image the repaired energy is
-strictly positive. -/
 theorem repaired_oneParticle_energy_pos
     (U : PoincareCover → (ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm))
     (P : Fin 4 → UnboundedOperator (ScalarFockSpace m hm))
@@ -1012,30 +751,10 @@ theorem repaired_oneParticle_energy_pos
   have := Real.pi_pos
   positivity
 
-#check @pre_s919_free_scalar_axioms_inconsistent
-#check @repaired_oneParticle_energy_ge
--- @audit type:axiom-trace axioms:kernel three, no sorryAx (s919; it carried
--- bosonGramPerm_cons_laplace until that FockSpace axiom was proved in the same session)
-#print axioms pre_s919_free_scalar_axioms_inconsistent
--- @audit type:axiom-trace axioms:kernel three, no sorryAx (s919)
-#print axioms massShellRestrictionFn_not_forwardPhase
--- @audit type:axiom-trace axioms:kernel three, no sorryAx (s919, after the FockSpace retirement)
-#print axioms repaired_oneParticle_energy_ge
-#print axioms repaired_oneParticle_energy_pos
-#print axioms stone_oneParticle
-#print axioms L2_quot_tendsto
-#print axioms fwdShellFn_timeShift
-
 end PhysProof.FreeScalarSignDefect
 
 end
 
--- ============================================================
--- Regression guards (session 919)
--- The Fock-space statements first rested on FockSpace's `bosonGramPerm_cons_laplace` (the
--- Fock inner product) and were pinned `assert_no_sorry`. That axiom was proved later in
--- session 919, so they are now pinned `assert_pure_kernel` as well (measured post-build:
--- META/s919-scope/postbuild/Closures.out).
 namespace PhysProof.FreeScalarSignDefect
 assert_pure_kernel L2_norm_sq_eq_integral
 assert_pure_kernel memLp_K
@@ -1064,4 +783,3 @@ assert_pure_kernel pre_s919_free_scalar_axioms_inconsistent
 assert_pure_kernel repaired_oneParticle_energy_ge
 assert_pure_kernel repaired_oneParticle_energy_pos
 end PhysProof.FreeScalarSignDefect
--- ============================================================

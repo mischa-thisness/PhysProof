@@ -13,36 +13,7 @@ public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import TauCeti.Topology.ComplexProjectiveSpace.Charts
 public import TauCeti.Topology.QuaternionicProjectiveSpace.Charts
 
-/-!
-# Projective Line Models and Explicit Hopf Homeomorphisms onto $S^2$ and $S^4$
-
-This module identifies the complex and quaternionic projective lines with the Alexandroff
-one-point compactifications of $\mathbb{C}$ and $\mathbb{H}$ via inhomogeneous coordinate ratios,
-defines the explicit quadratic complex and quaternionic Hopf maps
-$S(\mathbb{C}^2) \to S^2 \subseteq \mathbb{R}^3$ and
-$S(\mathbb{H}^2) \to S^4 \subseteq \mathbb{R}^5$, and descends them along the canonical projective
-quotient projections to explicit stereographic homeomorphisms $\mathbb{CP}^1 \simeq_t S^2$ and
-$\mathbb{HP}^1 \simeq_t S^4$.
-
-## Main declarations
-
-- `TauCeti.ComplexProjectiveSpace.homeomorphOnePoint`: homeomorphism
-  `ComplexProjectiveSpace 1 ≃ₜ OnePoint ℂ` sending $[z_0 : z_1]$ to $z_1 / z_0$ ($z_0 \neq 0$) and
-  $[0 : 1]$ to $\infty$.
-- `TauCeti.classicalHopfMap` and `TauCeti.complexHopfSection`: the explicit Hopf map
-  $S(\mathbb{C}^2) \to S^2$ and its explicit stereographic unit-vector section.
-- `TauCeti.ComplexProjectiveSpace.hopfHomeomorphSphere2`: explicit homeomorphism
-  `ComplexProjectiveSpace 1 ≃ₜ sphere (0 : EuclideanSpace ℝ (Fin 3)) 1`.
-- `TauCeti.QuaternionicProjectiveSpace.homeomorphOnePoint`: homeomorphism
-  `QuaternionicProjectiveSpace 1 ≃ₜ OnePoint ℍ` sending $[q_0 : q_1]$ to $q_1 q_0^{-1}$
-  ($q_0 \neq 0$) and $[0 : 1]$ to $\infty$.
-- `TauCeti.quaternionicHopfMap` and `TauCeti.quaternionicHopfSection`: the explicit quaternionic
-  Hopf map $S(\mathbb{H}^2) \to S^4$ sending $(q_0, q_1)$ to
-  $(\lvert q_0 \rvert^2 - \lvert q_1 \rvert^2, 2 q_1 \overline{q_0})$ and its explicit
-  stereographic unit-vector section.
-- `TauCeti.QuaternionicProjectiveSpace.hopfHomeomorphSphere4`: explicit homeomorphism
-  `QuaternionicProjectiveSpace 1 ≃ₜ sphere (0 : EuclideanSpace ℝ (Fin 5)) 1`.
--/
+/-! Projective Line Models and Explicit Hopf Homeomorphisms onto $S^2$ and $S^4$ — This module identifies the complex and quaternionic projective lines with the Alexandroff. -/
 
 public section
 
@@ -50,8 +21,6 @@ noncomputable section
 
 open Metric Set Topology
 open scoped OnePoint Quaternion RightActions
-
-/-! ### 1. Complex projective line, one-point compactification, and classical Hopf map -/
 
 namespace TauCeti.ComplexProjectiveSpace
 
@@ -79,8 +48,6 @@ private lemma affineParam_zero_const_ratio {p : ComplexProjectiveSpace 1}
     funext fun j ↦ by rw [Fin.fin_one_eq_zero j]; rfl
   rw [hfun]; exact affineParam_ratio 0 hp
 
-/-- The standard affine parametrization $z \mapsto [1 : z]$ is an open embedding of $\mathbb{C}$
-into $\mathbb{CP}^1$. -/
 theorem isOpenEmbedding_affineParam_zero_const :
     IsOpenEmbedding (fun z : ℂ ↦ affineParam (0 : Fin 2) (fun _ ↦ z)) := by
   convert ((affineChart (n := 1) 0).symm.isOpenEmbedding (affineChart_target 0)).comp
@@ -88,8 +55,6 @@ theorem isOpenEmbedding_affineParam_zero_const :
   funext z
   simp [funext (uniqueElim_const z)]
 
-/-- The image of the affine chart $z \mapsto [1 : z]$ in $\mathbb{CP}^1$ is the complement of the
-point at infinity $[0 : 1]$. -/
 theorem range_affineParam_zero_const :
     range (fun z : ℂ ↦ affineParam (0 : Fin 2) (fun _ ↦ z)) = {affineParam 1 0}ᶜ := by
   ext p; simp only [mem_range, mem_compl_iff, mem_singleton_iff]
@@ -101,16 +66,12 @@ theorem range_affineParam_zero_const :
       by_contra hnot; exact hp (eq_affineParam_one_zero_of_notMem_affineOpen_zero hnot)
     exact ⟨ratio 0 1 p, affineParam_zero_const_ratio hmem⟩
 
-/-- Explicit homeomorphism identifying the complex projective line $\mathbb{CP}^1$ with the
-one-point compactification $\mathbb{C} \cup \{\infty\}$, sending $[1 : z]$ to $z$ and $[0 : 1]$ to
-$\infty$. -/
 def homeomorphOnePoint : ComplexProjectiveSpace 1 ≃ₜ OnePoint ℂ :=
   (OnePoint.equivOfIsEmbeddingOfRangeEq (affineParam 1 0)
     (fun z : ℂ ↦ affineParam (0 : Fin 2) (fun _ ↦ z))
     isOpenEmbedding_affineParam_zero_const.isEmbedding
     range_affineParam_zero_const).symm
 
-/-- Definitional formula for `ComplexProjectiveSpace.homeomorphOnePoint`. -/
 theorem homeomorphOnePoint_def :
     homeomorphOnePoint =
       (OnePoint.equivOfIsEmbeddingOfRangeEq (affineParam 1 0)
@@ -118,50 +79,41 @@ theorem homeomorphOnePoint_def :
         isOpenEmbedding_affineParam_zero_const.isEmbedding
         range_affineParam_zero_const).symm := by rfl
 
-/-- The inverse of `ComplexProjectiveSpace.homeomorphOnePoint` sends `z : ℂ` to `[1 : z]`. -/
 @[simp, grind =]
 theorem homeomorphOnePoint_symm_coe (z : ℂ) :
     homeomorphOnePoint.symm z = affineParam 0 (fun _ ↦ z) := by rfl
 
-/-- The inverse of `ComplexProjectiveSpace.homeomorphOnePoint` sends `∞` to `[0 : 1]`. -/
 @[simp, grind =]
 theorem homeomorphOnePoint_symm_infty :
     homeomorphOnePoint.symm ∞ = affineParam 1 0 := by rfl
 
-/-- On the affine chart `affineOpen 0`, `homeomorphOnePoint` evaluates to `ratio 0 1 p`. -/
 theorem homeomorphOnePoint_apply_of_mem_affineOpen {p : ComplexProjectiveSpace 1}
     (hp : p ∈ affineOpen 0) :
     homeomorphOnePoint p = (ratio 0 1 p : OnePoint ℂ) :=
   homeomorphOnePoint.toEquiv.eq_symm_apply.1 (affineParam_zero_const_ratio hp).symm
 
-/-- Outside `affineOpen 0`, `homeomorphOnePoint` evaluates to `∞`. -/
 theorem homeomorphOnePoint_apply_of_notMem_affineOpen {p : ComplexProjectiveSpace 1}
     (hp : p ∉ affineOpen 0) :
     homeomorphOnePoint p = ∞ :=
   homeomorphOnePoint.toEquiv.eq_symm_apply.1
     (eq_affineParam_one_zero_of_notMem_affineOpen_zero hp)
 
-/-- Evaluation of `ComplexProjectiveSpace.homeomorphOnePoint` on `affineParam 0 z`. -/
 @[simp, grind =]
 theorem homeomorphOnePoint_affineParam_zero (z : Fin 1 → ℂ) :
     homeomorphOnePoint (affineParam 0 z) = (z 0 : OnePoint ℂ) := by
   rw [homeomorphOnePoint_apply_of_mem_affineOpen (by simp)]; simp
 
-/-- Evaluation of `ComplexProjectiveSpace.homeomorphOnePoint` at the point at infinity `[0 : 1]`. -/
 @[simp, grind =]
 theorem homeomorphOnePoint_affineParam_one_zero :
     homeomorphOnePoint (affineParam 1 0) = ∞ :=
   homeomorphOnePoint_apply_of_notMem_affineOpen (by simp)
 
-/-- On homogeneous representatives with $v_0 \neq 0$, `homeomorphOnePoint` evaluates to
-$v_1 / v_0$. -/
 @[simp, grind =]
 theorem homeomorphOnePoint_mk_of_ne_zero {v : sphere (0 : EuclideanSpace ℂ (Fin 2)) 1}
     (hv : v.1 0 ≠ 0) :
     homeomorphOnePoint (mk 1 v) = ((v.1 1 / v.1 0 : ℂ) : OnePoint ℂ) := by
   rw [homeomorphOnePoint_apply_of_mem_affineOpen ((mk_mem_affineOpen_iff 0 v).2 hv), ratio_mk]
 
-/-- On homogeneous representatives with $v_0 = 0$, `homeomorphOnePoint` evaluates to $\infty$. -/
 @[simp, grind =]
 theorem homeomorphOnePoint_mk_of_eq_zero {v : sphere (0 : EuclideanSpace ℂ (Fin 2)) 1}
     (hv : v.1 0 = 0) :
@@ -207,37 +159,28 @@ private lemma classicalHopfVec_mem_sphere (v : sphere (0 : EuclideanSpace ℂ (F
   have hsq : ‖classicalHopfVec v.1‖ ^ 2 = 1 := by rw [norm_classicalHopfVec_sq, hv, one_pow]
   nlinarith [norm_nonneg (classicalHopfVec v.1)]
 
-/-- The explicit classical quadratic Hopf map
-$S(\mathbb{C}^2) \to S^2 \subseteq \mathbb{R}^3$ sending $(z_0, z_1)$ to
-$(\lvert z_0 \rvert^2 - \lvert z_1 \rvert^2, 2\,\mathrm{Re}(\overline{z_0} z_1),
-2\,\mathrm{Im}(\overline{z_0} z_1))$. -/
 def classicalHopfMap :
     C(sphere (0 : EuclideanSpace ℂ (Fin 2)) 1, sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) where
   toFun v := ⟨classicalHopfVec v.1, classicalHopfVec_mem_sphere v⟩
   continuous_toFun := (continuous_classicalHopfVec.comp continuous_subtype_val).subtype_mk _
 
-/-- Coordinate vector formula for `TauCeti.classicalHopfMap`. -/
 theorem classicalHopfMap_def (v : sphere (0 : EuclideanSpace ℂ (Fin 2)) 1) :
     (classicalHopfMap v : EuclideanSpace ℝ (Fin 3)) =
       !₂[‖v.1 0‖ ^ 2 - ‖v.1 1‖ ^ 2, 2 * (star (v.1 0) * v.1 1).re,
         2 * (star (v.1 0) * v.1 1).im] := by rfl
 
-/-- Zeroth coordinate of `TauCeti.classicalHopfMap v`. -/
 @[simp, grind =]
 theorem classicalHopfMap_apply_zero (v : sphere (0 : EuclideanSpace ℂ (Fin 2)) 1) :
     (classicalHopfMap v : EuclideanSpace ℝ (Fin 3)) 0 = ‖v.1 0‖ ^ 2 - ‖v.1 1‖ ^ 2 := by rfl
 
-/-- First coordinate of `TauCeti.classicalHopfMap v`. -/
 @[simp, grind =]
 theorem classicalHopfMap_apply_one (v : sphere (0 : EuclideanSpace ℂ (Fin 2)) 1) :
     (classicalHopfMap v : EuclideanSpace ℝ (Fin 3)) 1 = 2 * (star (v.1 0) * v.1 1).re := by rfl
 
-/-- Second coordinate of `TauCeti.classicalHopfMap v`. -/
 @[simp, grind =]
 theorem classicalHopfMap_apply_two (v : sphere (0 : EuclideanSpace ℂ (Fin 2)) 1) :
     (classicalHopfMap v : EuclideanSpace ℝ (Fin 3)) 2 = 2 * (star (v.1 0) * v.1 1).im := by rfl
 
-/-- `TauCeti.classicalHopfMap` is invariant under the unit-circle scalar action on `S(ℂ²)`. -/
 @[simp, grind =]
 theorem classicalHopfMap_smul (c : sphere (0 : ℂ) 1)
     (v : sphere (0 : EuclideanSpace ℂ (Fin 2)) 1) :
@@ -266,23 +209,17 @@ private def complexChartUnit (z : ℂ) : sphere (0 : EuclideanSpace ℂ (Fin 2))
   have hw : w ≠ 0 := fun h0 ↦ one_ne_zero (congrArg (fun u : EuclideanSpace ℂ (Fin 2) ↦ u 0) h0)
   ⟨NormedSpace.normalize w, mem_sphere_zero_iff_norm.2 (NormedSpace.norm_normalize hw)⟩
 
-/-- Explicit set-theoretic unit-vector section $S^2 \to S(\mathbb{C}^2)$ of `classicalHopfMap`,
-sending $(-1, 0, 0)$ to $(0, 1)$ and every $x = (x_0, x_1, x_2)$ with $x_0 \neq -1$ to the unit
-normalization of $(1, (x_1 + i x_2) / (1 + x_0))$. -/
 def complexHopfSection (x : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     sphere (0 : EuclideanSpace ℂ (Fin 2)) 1 := by
   classical
   exact if x.1 0 = -1 then complexSouthUnit
     else complexChartUnit (((x.1 1 : ℂ) + (x.1 2 : ℂ) * Complex.I) / (1 + (x.1 0 : ℂ)))
 
-/-- At the south pole `x₀ = -1`, `TauCeti.complexHopfSection` evaluates to `(0, 1)`. -/
 theorem complexHopfSection_of_eq_neg_one {x : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1}
     (hx : x.1 0 = -1) :
     (complexHopfSection x : EuclideanSpace ℂ (Fin 2)) = !₂[0, 1] := by
   simp [complexHopfSection, complexSouthUnit, hx]
 
-/-- Away from `x₀ = -1`, `TauCeti.complexHopfSection` evaluates to the unit normalization of
-`(1, (x₁ + i x₂) / (1 + x₀))`. -/
 theorem complexHopfSection_of_ne_neg_one {x : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1}
     (hx : x.1 0 ≠ -1) :
     (complexHopfSection x : EuclideanSpace ℂ (Fin 2)) =
@@ -434,9 +371,6 @@ private lemma hopfSphere2Equiv_right_inv (x : sphere (0 : EuclideanSpace ℝ (Fi
     · change 2 * z.re / (1 + ‖z‖ ^ 2) = x.1 1; rw [hz_re, hden]; field_simp [h1x0_pos.ne']
     · change 2 * z.im / (1 + ‖z‖ ^ 2) = x.1 2; rw [hz_im, hden]; field_simp [h1x0_pos.ne']
 
-/-- Explicit homeomorphism $\mathbb{CP}^1 \simeq_t S^2$ obtained by descending `classicalHopfMap`
-along the complex Hopf projection `mk 1`, with explicit stereographic inverse away from
-$(-1, 0, 0)$. -/
 def hopfHomeomorphSphere2 :
     ComplexProjectiveSpace 1 ≃ₜ sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 :=
   have hcont : Continuous hopfToSphere2 :=
@@ -449,37 +383,29 @@ def hopfHomeomorphSphere2 :
       left_inv := hopfSphere2Equiv_left_inv
       right_inv := hopfSphere2Equiv_right_inv })
 
-/-- Definitional quotient-lift formula for `ComplexProjectiveSpace.hopfHomeomorphSphere2`. -/
 theorem hopfHomeomorphSphere2_def (p : ComplexProjectiveSpace 1) :
     hopfHomeomorphSphere2 p =
       ComplexProjectiveSpace.lift 1 classicalHopfMap classicalHopfMap_smul p := by rfl
 
-/-- Evaluating `hopfHomeomorphSphere2` on a projective class `mk 1 v` yields
-`classicalHopfMap v`. -/
 @[simp, grind =]
 theorem hopfHomeomorphSphere2_mk (v : sphere (0 : EuclideanSpace ℂ (Fin 2)) 1) :
     hopfHomeomorphSphere2 (mk 1 v) = classicalHopfMap v :=
   hopfToSphere2_mk v
 
-/-- Projecting `complexHopfSection x` to `ℂP¹` yields `hopfHomeomorphSphere2.symm x`. -/
 @[simp, grind =]
 theorem mk_complexHopfSection (x : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     mk 1 (complexHopfSection x) = hopfHomeomorphSphere2.symm x := by rfl
 
-/-- At the south pole $(-1, 0, 0)$, `hopfHomeomorphSphere2.symm` evaluates to $[0 : 1]$. -/
 theorem hopfHomeomorphSphere2_symm_of_eq_neg_one {x : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1}
     (hx : x.1 0 = -1) : hopfHomeomorphSphere2.symm x = affineParam 1 0 :=
   hopfFromSphere2_of_eq_neg_one hx
 
-/-- Away from $(-1, 0, 0)$, `hopfHomeomorphSphere2.symm` sends $(x_0, x_1, x_2)$ to
-$[1 : (x_1 + i x_2) / (1 + x_0)]$. -/
 theorem hopfHomeomorphSphere2_symm_of_ne_neg_one {x : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1}
     (hx : x.1 0 ≠ -1) :
     hopfHomeomorphSphere2.symm x =
       affineParam 0 (fun _ ↦ ((x.1 1 : ℂ) + (x.1 2 : ℂ) * Complex.I) / (1 + (x.1 0 : ℂ))) :=
   hopfFromSphere2_of_ne_neg_one hx
 
-/-- Explicit inverse-stereographic coordinates of `hopfHomeomorphSphere2 (affineParam 0 z)`. -/
 theorem hopfHomeomorphSphere2_affineParam_zero_coe (z : Fin 1 → ℂ) :
     (hopfHomeomorphSphere2 (affineParam 0 z) : EuclideanSpace ℝ (Fin 3)) =
       !₂[(1 - ‖z 0‖ ^ 2) / (1 + ‖z 0‖ ^ 2), 2 * (z 0).re / (1 + ‖z 0‖ ^ 2),
@@ -488,7 +414,6 @@ theorem hopfHomeomorphSphere2_affineParam_zero_coe (z : Fin 1 → ℂ) :
   obtain ⟨hmk, hu⟩ := affineParam_zero_eq_mk_chart (z 0)
   rw [hz, hmk, hopfHomeomorphSphere2_mk, hu]
 
-/-- `hopfHomeomorphSphere2` sends the point at infinity `[0 : 1]` to `(-1, 0, 0)`. -/
 @[simp, grind =]
 theorem hopfHomeomorphSphere2_affineParam_one_zero_coe :
     (hopfHomeomorphSphere2 (affineParam 1 0) : EuclideanSpace ℝ (Fin 3)) = !₂[-1, 0, 0] := by
@@ -497,7 +422,6 @@ theorem hopfHomeomorphSphere2_affineParam_one_zero_coe :
 
 end ComplexProjectiveSpace
 
-/-- `TauCeti.complexHopfSection` is a right inverse to `TauCeti.classicalHopfMap`. -/
 @[simp, grind =]
 theorem classicalHopfMap_complexHopfSection (x : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :
     classicalHopfMap (complexHopfSection x) = x := by
@@ -505,8 +429,6 @@ theorem classicalHopfMap_complexHopfSection (x : sphere (0 : EuclideanSpace ℝ 
     ComplexProjectiveSpace.mk_complexHopfSection, Homeomorph.apply_symm_apply]
 
 end TauCeti
-
-/-! ### 2. Quaternionic projective line, one-point compactification, and quaternionic Hopf map -/
 
 namespace TauCeti.QuaternionicProjectiveSpace
 
@@ -534,8 +456,6 @@ private lemma affineParam_zero_const_ratio {p : QuaternionicProjectiveSpace 1}
     funext fun j ↦ by rw [Fin.fin_one_eq_zero j]; rfl
   rw [hfun]; exact affineParam_ratio 0 hp
 
-/-- The standard affine parametrization $q \mapsto [1 : q]$ is an open embedding of $\mathbb{H}$
-into $\mathbb{HP}^1$. -/
 theorem isOpenEmbedding_affineParam_zero_const :
     IsOpenEmbedding (fun q : ℍ ↦ affineParam (0 : Fin 2) (fun _ ↦ q)) := by
   convert ((affineChart (n := 1) 0).symm.isOpenEmbedding (affineChart_target 0)).comp
@@ -543,8 +463,6 @@ theorem isOpenEmbedding_affineParam_zero_const :
   funext q
   simp [funext (uniqueElim_const q)]
 
-/-- The image of the affine chart $q \mapsto [1 : q]$ in $\mathbb{HP}^1$ is the complement of the
-point at infinity $[0 : 1]$. -/
 theorem range_affineParam_zero_const :
     range (fun q : ℍ ↦ affineParam (0 : Fin 2) (fun _ ↦ q)) = {affineParam 1 0}ᶜ := by
   ext p; simp only [mem_range, mem_compl_iff, mem_singleton_iff]
@@ -556,16 +474,12 @@ theorem range_affineParam_zero_const :
       by_contra hnot; exact hp (eq_affineParam_one_zero_of_notMem_affineOpen_zero hnot)
     exact ⟨ratio 0 1 p, affineParam_zero_const_ratio hmem⟩
 
-/-- Explicit homeomorphism identifying the quaternionic projective line $\mathbb{HP}^1$ with the
-one-point compactification $\mathbb{H} \cup \{\infty\}$, sending $[1 : q]$ to $q$ and $[0 : 1]$ to
-$\infty$. -/
 def homeomorphOnePoint : QuaternionicProjectiveSpace 1 ≃ₜ OnePoint ℍ :=
   (OnePoint.equivOfIsEmbeddingOfRangeEq (affineParam 1 0)
     (fun q : ℍ ↦ affineParam (0 : Fin 2) (fun _ ↦ q))
     isOpenEmbedding_affineParam_zero_const.isEmbedding
     range_affineParam_zero_const).symm
 
-/-- Definitional formula for `QuaternionicProjectiveSpace.homeomorphOnePoint`. -/
 theorem homeomorphOnePoint_def :
     homeomorphOnePoint =
       (OnePoint.equivOfIsEmbeddingOfRangeEq (affineParam 1 0)
@@ -573,50 +487,41 @@ theorem homeomorphOnePoint_def :
         isOpenEmbedding_affineParam_zero_const.isEmbedding
         range_affineParam_zero_const).symm := by rfl
 
-/-- The inverse of `QuaternionicProjectiveSpace.homeomorphOnePoint` sends `q : ℍ` to `[1 : q]`. -/
 @[simp, grind =]
 theorem homeomorphOnePoint_symm_coe (q : ℍ) :
     homeomorphOnePoint.symm q = affineParam 0 (fun _ ↦ q) := by rfl
 
-/-- The inverse of `QuaternionicProjectiveSpace.homeomorphOnePoint` sends `∞` to `[0 : 1]`. -/
 @[simp, grind =]
 theorem homeomorphOnePoint_symm_infty :
     homeomorphOnePoint.symm ∞ = affineParam 1 0 := by rfl
 
-/-- On the affine chart `affineOpen 0`, `homeomorphOnePoint` evaluates to `ratio 0 1 p`. -/
 theorem homeomorphOnePoint_apply_of_mem_affineOpen {p : QuaternionicProjectiveSpace 1}
     (hp : p ∈ affineOpen 0) :
     homeomorphOnePoint p = (ratio 0 1 p : OnePoint ℍ) :=
   homeomorphOnePoint.toEquiv.eq_symm_apply.1 (affineParam_zero_const_ratio hp).symm
 
-/-- Outside `affineOpen 0`, `homeomorphOnePoint` evaluates to `∞`. -/
 theorem homeomorphOnePoint_apply_of_notMem_affineOpen {p : QuaternionicProjectiveSpace 1}
     (hp : p ∉ affineOpen 0) :
     homeomorphOnePoint p = ∞ :=
   homeomorphOnePoint.toEquiv.eq_symm_apply.1
     (eq_affineParam_one_zero_of_notMem_affineOpen_zero hp)
 
-/-- Evaluation of `QuaternionicProjectiveSpace.homeomorphOnePoint` on `affineParam 0 q`. -/
 @[simp, grind =]
 theorem homeomorphOnePoint_affineParam_zero (q : Fin 1 → ℍ) :
     homeomorphOnePoint (affineParam 0 q) = (q 0 : OnePoint ℍ) := by
   rw [homeomorphOnePoint_apply_of_mem_affineOpen (by simp)]; simp
 
-/-- Evaluation of `QuaternionicProjectiveSpace.homeomorphOnePoint` at `[0 : 1]`. -/
 @[simp, grind =]
 theorem homeomorphOnePoint_affineParam_one_zero :
     homeomorphOnePoint (affineParam 1 0) = ∞ :=
   homeomorphOnePoint_apply_of_notMem_affineOpen (by simp)
 
-/-- On homogeneous representatives with $v_0 \neq 0$, `homeomorphOnePoint` evaluates to
-$v_1 v_0^{-1}$. -/
 @[simp, grind =]
 theorem homeomorphOnePoint_mk_of_ne_zero {v : sphere (0 : PiLp 2 fun _ : Fin 2 ↦ ℍ) 1}
     (hv : v.1 0 ≠ 0) :
     homeomorphOnePoint (mk 1 v) = ((v.1 1 * (v.1 0)⁻¹ : ℍ) : OnePoint ℍ) := by
   rw [homeomorphOnePoint_apply_of_mem_affineOpen ((mk_mem_affineOpen_iff 0 v).2 hv), ratio_mk]
 
-/-- On homogeneous representatives with $v_0 = 0$, `homeomorphOnePoint` evaluates to $\infty$. -/
 @[simp, grind =]
 theorem homeomorphOnePoint_mk_of_eq_zero {v : sphere (0 : PiLp 2 fun _ : Fin 2 ↦ ℍ) 1}
     (hv : v.1 0 = 0) :
@@ -671,49 +576,37 @@ private lemma quaternionicHopfVec_mem_sphere (v : sphere (0 : PiLp 2 fun _ : Fin
     rw [norm_quaternionicHopfVec_sq, hv, one_pow]
   nlinarith [norm_nonneg (quaternionicHopfVec v.1)]
 
-/-- The explicit quadratic quaternionic Hopf map
-$S(\mathbb{H}^2) \to S^4 \subseteq \mathbb{R}^5$ sending a unit pair $(q_0, q_1)$ to
-$(\lvert q_0 \rvert^2 - \lvert q_1 \rvert^2, 2(q_1 \overline{q_0})_{\mathrm{re}},
-2(q_1 \overline{q_0})_{\mathbf{i}}, 2(q_1 \overline{q_0})_{\mathbf{j}},
-2(q_1 \overline{q_0})_{\mathbf{k}})$. -/
 def quaternionicHopfMap :
     C(sphere (0 : PiLp 2 fun _ : Fin 2 ↦ ℍ) 1, sphere (0 : EuclideanSpace ℝ (Fin 5)) 1) where
   toFun v := ⟨quaternionicHopfVec v.1, quaternionicHopfVec_mem_sphere v⟩
   continuous_toFun := (continuous_quaternionicHopfVec.comp continuous_subtype_val).subtype_mk _
 
-/-- Coordinate vector formula for `TauCeti.quaternionicHopfMap`. -/
 theorem quaternionicHopfMap_def (v : sphere (0 : PiLp 2 fun _ : Fin 2 ↦ ℍ) 1) :
     (quaternionicHopfMap v : EuclideanSpace ℝ (Fin 5)) =
       !₂[‖v.1 0‖ ^ 2 - ‖v.1 1‖ ^ 2, 2 * (v.1 1 * star (v.1 0)).re,
         2 * (v.1 1 * star (v.1 0)).imI, 2 * (v.1 1 * star (v.1 0)).imJ,
         2 * (v.1 1 * star (v.1 0)).imK] := by rfl
 
-/-- Zeroth coordinate of `TauCeti.quaternionicHopfMap v`. -/
 @[simp, grind =]
 theorem quaternionicHopfMap_apply_zero (v : sphere (0 : PiLp 2 fun _ : Fin 2 ↦ ℍ) 1) :
     (quaternionicHopfMap v : EuclideanSpace ℝ (Fin 5)) 0 = ‖v.1 0‖ ^ 2 - ‖v.1 1‖ ^ 2 := by rfl
 
-/-- First coordinate of `TauCeti.quaternionicHopfMap v`. -/
 @[simp, grind =]
 theorem quaternionicHopfMap_apply_one (v : sphere (0 : PiLp 2 fun _ : Fin 2 ↦ ℍ) 1) :
     (quaternionicHopfMap v : EuclideanSpace ℝ (Fin 5)) 1 = 2 * (v.1 1 * star (v.1 0)).re := by rfl
 
-/-- Second coordinate of `TauCeti.quaternionicHopfMap v`. -/
 @[simp, grind =]
 theorem quaternionicHopfMap_apply_two (v : sphere (0 : PiLp 2 fun _ : Fin 2 ↦ ℍ) 1) :
     (quaternionicHopfMap v : EuclideanSpace ℝ (Fin 5)) 2 = 2 * (v.1 1 * star (v.1 0)).imI := by rfl
 
-/-- Third coordinate of `TauCeti.quaternionicHopfMap v`. -/
 @[simp, grind =]
 theorem quaternionicHopfMap_apply_three (v : sphere (0 : PiLp 2 fun _ : Fin 2 ↦ ℍ) 1) :
     (quaternionicHopfMap v : EuclideanSpace ℝ (Fin 5)) 3 = 2 * (v.1 1 * star (v.1 0)).imJ := by rfl
 
-/-- Fourth coordinate of `TauCeti.quaternionicHopfMap v`. -/
 @[simp, grind =]
 theorem quaternionicHopfMap_apply_four (v : sphere (0 : PiLp 2 fun _ : Fin 2 ↦ ℍ) 1) :
     (quaternionicHopfMap v : EuclideanSpace ℝ (Fin 5)) 4 = 2 * (v.1 1 * star (v.1 0)).imK := by rfl
 
-/-- `TauCeti.quaternionicHopfMap` is invariant under the right unit-quaternion action on `S(ℍ²)`. -/
 @[simp, grind =]
 theorem quaternionicHopfMap_op_smul (u : sphere (0 : ℍ) 1)
     (v : sphere (0 : PiLp 2 fun _ : Fin 2 ↦ ℍ) 1) :
@@ -745,24 +638,17 @@ private def quatChartUnit (q : ℍ) : sphere (0 : PiLp 2 fun _ : Fin 2 ↦ ℍ) 
   have hw : w ≠ 0 := fun h0 ↦ one_ne_zero (congrArg (fun u : PiLp 2 fun _ : Fin 2 ↦ ℍ ↦ u 0) h0)
   ⟨NormedSpace.normalize w, mem_sphere_zero_iff_norm.2 (NormedSpace.norm_normalize hw)⟩
 
-/-- Explicit set-theoretic unit-vector section $S^4 \to S(\mathbb{H}^2)$ of `quaternionicHopfMap`,
-sending $(-1, 0, 0, 0, 0)$ to $(0, 1)$ and every $x = (x_0, x_1, x_2, x_3, x_4)$ with
-$x_0 \neq -1$ to the unit normalization of
-$(1, (1 + x_0)^{-1}(x_1 + x_2 \mathbf{i} + x_3 \mathbf{j} + x_4 \mathbf{k}))$. -/
 def quaternionicHopfSection (x : sphere (0 : EuclideanSpace ℝ (Fin 5)) 1) :
     sphere (0 : PiLp 2 fun _ : Fin 2 ↦ ℍ) 1 := by
   classical
   exact if x.1 0 = -1 then quatSouthUnit
     else quatChartUnit ((1 + x.1 0)⁻¹ • (⟨x.1 1, x.1 2, x.1 3, x.1 4⟩ : ℍ))
 
-/-- At the south pole `x₀ = -1`, `TauCeti.quaternionicHopfSection` evaluates to `(0, 1)`. -/
 theorem quaternionicHopfSection_of_eq_neg_one {x : sphere (0 : EuclideanSpace ℝ (Fin 5)) 1}
     (hx : x.1 0 = -1) :
     (quaternionicHopfSection x : PiLp 2 fun _ : Fin 2 ↦ ℍ) = !₂[0, 1] := by
   simp [quaternionicHopfSection, quatSouthUnit, hx]
 
-/-- Away from `x₀ = -1`, `TauCeti.quaternionicHopfSection` evaluates to the unit normalization of
-`(1, (1 + x₀)⁻¹ • ⟨x₁, x₂, x₃, x₄⟩)`. -/
 theorem quaternionicHopfSection_of_ne_neg_one {x : sphere (0 : EuclideanSpace ℝ (Fin 5)) 1}
     (hx : x.1 0 ≠ -1) :
     (quaternionicHopfSection x : PiLp 2 fun _ : Fin 2 ↦ ℍ) =
@@ -920,9 +806,6 @@ private lemma hopfSphere4Equiv_right_inv (x : sphere (0 : EuclideanSpace ℝ (Fi
     · change 2 * q.imK / (1 + ‖q‖ ^ 2) = x.1 4
       simp only [q, Quaternion.imK_smul, smul_eq_mul, hden]; field_simp [h1x0_pos.ne']
 
-/-- Explicit homeomorphism $\mathbb{HP}^1 \simeq_t S^4$ obtained by descending
-`quaternionicHopfMap` along the quaternionic Hopf projection `mk 1`, with explicit stereographic
-inverse away from $(-1, 0, 0, 0, 0)$. -/
 def hopfHomeomorphSphere4 :
     QuaternionicProjectiveSpace 1 ≃ₜ sphere (0 : EuclideanSpace ℝ (Fin 5)) 1 :=
   have hcont : Continuous hopfToSphere4 :=
@@ -936,38 +819,29 @@ def hopfHomeomorphSphere4 :
       left_inv := hopfSphere4Equiv_left_inv
       right_inv := hopfSphere4Equiv_right_inv })
 
-/-- Definitional quotient-lift formula for `QuaternionicProjectiveSpace.hopfHomeomorphSphere4`. -/
 theorem hopfHomeomorphSphere4_def (p : QuaternionicProjectiveSpace 1) :
     hopfHomeomorphSphere4 p =
       QuaternionicProjectiveSpace.lift 1 quaternionicHopfMap quaternionicHopfMap_op_smul p := by rfl
 
-/-- Evaluating `hopfHomeomorphSphere4` on a projective class `mk 1 v` yields
-`quaternionicHopfMap v`. -/
 @[simp, grind =]
 theorem hopfHomeomorphSphere4_mk (v : sphere (0 : PiLp 2 fun _ : Fin 2 ↦ ℍ) 1) :
     hopfHomeomorphSphere4 (mk 1 v) = quaternionicHopfMap v :=
   hopfToSphere4_mk v
 
-/-- Projecting `quaternionicHopfSection x` to `ℍP¹` yields `hopfHomeomorphSphere4.symm x`. -/
 @[simp, grind =]
 theorem mk_quaternionicHopfSection (x : sphere (0 : EuclideanSpace ℝ (Fin 5)) 1) :
     mk 1 (quaternionicHopfSection x) = hopfHomeomorphSphere4.symm x := by rfl
 
-/-- At the south pole $(-1, 0, 0, 0, 0)$, `hopfHomeomorphSphere4.symm` evaluates to $[0 : 1]$. -/
 theorem hopfHomeomorphSphere4_symm_of_eq_neg_one {x : sphere (0 : EuclideanSpace ℝ (Fin 5)) 1}
     (hx : x.1 0 = -1) : hopfHomeomorphSphere4.symm x = affineParam 1 0 :=
   hopfFromSphere4_of_eq_neg_one hx
 
-/-- Away from $(-1, 0, 0, 0, 0)$, `hopfHomeomorphSphere4.symm` sends
-$(x_0, x_1, x_2, x_3, x_4)$ to
-$[1 : (1 + x_0)^{-1}(x_1 + x_2 \mathbf{i} + x_3 \mathbf{j} + x_4 \mathbf{k})]$. -/
 theorem hopfHomeomorphSphere4_symm_of_ne_neg_one {x : sphere (0 : EuclideanSpace ℝ (Fin 5)) 1}
     (hx : x.1 0 ≠ -1) :
     hopfHomeomorphSphere4.symm x =
       affineParam 0 (fun _ ↦ (1 + x.1 0)⁻¹ • (⟨x.1 1, x.1 2, x.1 3, x.1 4⟩ : ℍ)) :=
   hopfFromSphere4_of_ne_neg_one hx
 
-/-- Explicit inverse-stereographic coordinates of `hopfHomeomorphSphere4 (affineParam 0 q)`. -/
 theorem hopfHomeomorphSphere4_affineParam_zero_coe (q : Fin 1 → ℍ) :
     (hopfHomeomorphSphere4 (affineParam 0 q) : EuclideanSpace ℝ (Fin 5)) =
       !₂[(1 - ‖q 0‖ ^ 2) / (1 + ‖q 0‖ ^ 2), 2 * (q 0).re / (1 + ‖q 0‖ ^ 2),
@@ -977,7 +851,6 @@ theorem hopfHomeomorphSphere4_affineParam_zero_coe (q : Fin 1 → ℍ) :
   obtain ⟨hmk, hu⟩ := affineParam_zero_eq_mk_chart (q 0)
   rw [hq, hmk, hopfHomeomorphSphere4_mk, hu]
 
-/-- `hopfHomeomorphSphere4` sends the point at infinity `[0 : 1]` to `(-1, 0, 0, 0, 0)`. -/
 @[simp, grind =]
 theorem hopfHomeomorphSphere4_affineParam_one_zero_coe :
     (hopfHomeomorphSphere4 (affineParam 1 0) : EuclideanSpace ℝ (Fin 5)) =
@@ -987,7 +860,6 @@ theorem hopfHomeomorphSphere4_affineParam_one_zero_coe :
 
 end QuaternionicProjectiveSpace
 
-/-- `TauCeti.quaternionicHopfSection` is a right inverse to `TauCeti.quaternionicHopfMap`. -/
 @[simp, grind =]
 theorem quaternionicHopfMap_quaternionicHopfSection (x : sphere (0 : EuclideanSpace ℝ (Fin 5)) 1) :
     quaternionicHopfMap (quaternionicHopfSection x) = x := by

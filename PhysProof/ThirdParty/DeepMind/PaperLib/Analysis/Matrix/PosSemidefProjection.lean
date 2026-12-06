@@ -16,67 +16,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 import TauCeti.Analysis.Matrix.FunctionalCalculus
 import TauCeti.Analysis.Matrix.L2OpNorm
 
-/-!
-# Euclidean (Frobenius) Projection onto the Positive Semidefinite Cone
-
-This module develops the spectral positive and negative parts of a Hermitian matrix
-`A : Matrix n n 𝕜` over an `RCLike` field `𝕜` (`ℝ` or `ℂ`), together with Higham's (1988)
-Euclidean (Frobenius) nearest positive semidefinite matrix theorem, variational inequality,
-Pythagorean inequality, firm nonexpansiveness, diagonal perturbation bounds, and `Fin 2`
-witnesses.
-
-All norms and inner products use Mathlib's and TauCeti's canonical scoped Frobenius structure
-`Matrix.Norms.Frobenius` (`⟪A, B⟫_𝕜 = (Aᴴ * B).trace` and
-`‖A‖ = √(∑ i, ∑ j, ‖A i j‖ ^ 2)`). The spectral positive part is defined via Mathlib's
-Hermitian continuous functional calculus `hA.cfc (fun t : ℝ ↦ max t 0)`, agreeing with
-`cfc (fun t : ℝ ↦ max t 0) A` and `CFC.posPart` (`A⁺`) under `MatrixOrder`.
-
-## Main declarations
-
-- **Spectral positive and negative parts**:
-  `Matrix.IsHermitian.posSemidefPart`, `Matrix.IsHermitian.posSemidefPart_def`,
-  `Matrix.IsHermitian.posSemidefPart_eq_cfc`, `Matrix.IsHermitian.posSemidefPart_eq_posPart`,
-  `Matrix.IsHermitian.posSemidefPart_eq_conjStarAlgAut`,
-  `Matrix.IsHermitian.posSemidef_posSemidefPart`,
-  `Matrix.IsHermitian.isHermitian_posSemidefPart`,
-  `Matrix.IsHermitian.posSemidefPart_neg_eq_negPart`,
-  `Matrix.IsHermitian.posSemidefPart_sub_neg`,
-  `Matrix.IsHermitian.posSemidefPart_mul_neg`,
-  `Matrix.IsHermitian.neg_mul_posSemidefPart`,
-  `Matrix.IsHermitian.posSemidefPart_sub_self`,
-  `Matrix.IsHermitian.posSemidefPart_eq_self_of_posSemidef`,
-  `Matrix.IsHermitian.posSemidefPart_eq_self_iff`,
-  `Matrix.IsHermitian.posSemidefPart_eq_zero_iff`,
-  `Matrix.IsHermitian.posSemidefPart_idempotent`,
-  `Matrix.IsHermitian.posSemidefPart_zero`,
-  `Matrix.IsHermitian.posSemidefPart_one`,
-  `Matrix.IsHermitian.posSemidefPart_diagonal`,
-  `Matrix.IsHermitian.posSemidefPart_smul`,
-  `Matrix.IsHermitian.toEuclideanLin_posSemidefPart_apply_of_apply_eq_smul`,
-  `Matrix.IsHermitian.charpoly_posSemidefPart`,
-  `Matrix.IsHermitian.eigenvalues₀_posSemidefPart`.
-- **Frobenius inner product and Higham's projection theorem**:
-  `Matrix.PosSemidef.re_frobenius_inner_nonneg`,
-  `Matrix.IsHermitian.frobenius_inner_posSemidefPart_neg`,
-  `Matrix.IsHermitian.re_frobenius_inner_sub_posSemidefPart_nonpos`,
-  `Matrix.IsHermitian.frobenius_norm_sq_add_le_of_posSemidef`,
-  `Matrix.IsHermitian.frobenius_norm_sub_posSemidefPart_le`,
-  `Matrix.IsHermitian.frobenius_norm_sub_posSemidefPart_eq_iff`,
-  `Matrix.IsHermitian.frobenius_norm_posSemidefPart_sub_le_of_posSemidef`,
-  `Matrix.IsHermitian.firmly_nonexpansive_posSemidefPart`,
-  `Matrix.IsHermitian.frobenius_norm_posSemidefPart_sub_le`.
-- **Diagonal entry and Weyl perturbation corollaries**:
-  `Matrix.sum_norm_diag_sq_le_frobenius_norm_sq`,
-  `Matrix.norm_diag_le_frobenius_norm`,
-  `Matrix.abs_diag_le_frobenius_norm`,
-  `Matrix.IsHermitian.norm_diag_posSemidefPart_sub_le`,
-  `Matrix.IsHermitian.abs_diag_posSemidefPart_sub_le`,
-  `Matrix.IsHermitian.le_posSemidefPart_diag_sub_of_posSemidef`,
-  `Matrix.IsHermitian.l2_opNorm_posSemidefPart_neg_le_of_posSemidef`,
-  `Matrix.IsHermitian.diag_posSemidefPart_sub_le_l2_opNorm_of_posSemidef`.
-- **Nontrivial `Fin 2` witness**:
-  `Matrix.exists_indefinite_posSemidefPart_witness_fin_two`.
--/
+/-! Euclidean (Frobenius) Projection onto the Positive Semidefinite Cone — This module develops the spectral positive and negative parts of a Hermitian matrix. -/
 
 @[expose] public section
 
@@ -86,79 +26,60 @@ open scoped ComplexOrder InnerProductSpace MatrixOrder
 
 namespace Matrix
 
-/-! ### 1. Spectral Positive Part of a Hermitian Matrix -/
-
 section PosSemidefPart
 
 variable {𝕜 n : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n]
 
-/-- The spectral positive part $A_+ = f_+(A)$ of a Hermitian matrix `A : Matrix n n 𝕜`, where
-$f_+(t) = \max(t, 0)$, defined via the continuous functional calculus. It coincides with the
-spectral diagonalization $U\,\mathrm{diag}(\max(\lambda_i, 0))\,U^*$ and with `CFC.posPart`
-under `MatrixOrder`. -/
 def IsHermitian.posSemidefPart {A : Matrix n n 𝕜} (hA : A.IsHermitian) : Matrix n n 𝕜 :=
   hA.cfc (fun t : ℝ ↦ max t 0)
 
-/-- Definitional expansion of `Matrix.IsHermitian.posSemidefPart` via `Matrix.IsHermitian.cfc`. -/
 theorem IsHermitian.posSemidefPart_def {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     hA.posSemidefPart = hA.cfc (fun t : ℝ ↦ max t 0) := rfl
 
-/-- The spectral positive part equals `cfc (fun t : ℝ ↦ max t 0) A`. -/
 theorem IsHermitian.posSemidefPart_eq_cfc {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     hA.posSemidefPart = cfc (fun t : ℝ ↦ max t 0) A :=
   (hA.cfc_eq (fun t : ℝ ↦ max t 0)).symm
 
-/-- The spectral positive part agrees with the C⋆-algebraic positive part `A⁺` (`CFC.posPart`)
-under the Loewner order `MatrixOrder`. -/
 theorem IsHermitian.posSemidefPart_eq_posPart {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     hA.posSemidefPart = A⁺ := by
   rw [posSemidefPart_eq_cfc, CFC.posPart_def, cfcₙ_eq_cfc]
   exact cfc_congr fun t _ ↦ rfl
 
-/-- Spectral diagonalization of `hA.posSemidefPart` in the eigenvector unitary basis of `A`. -/
 theorem IsHermitian.posSemidefPart_eq_conjStarAlgAut {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     hA.posSemidefPart =
       Unitary.conjStarAlgAut 𝕜 _ hA.eigenvectorUnitary
         (diagonal (RCLike.ofReal ∘ (fun t : ℝ ↦ max t 0) ∘ hA.eigenvalues)) := rfl
 
-/-- The spectral positive part of a Hermitian matrix is positive semidefinite. -/
 theorem IsHermitian.posSemidef_posSemidefPart {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     hA.posSemidefPart.PosSemidef := by
   rw [hA.posSemidefPart_eq_posPart]
   exact nonneg_iff_posSemidef.mp (CFC.posPart_nonneg A)
 
-/-- The spectral positive part of a Hermitian matrix is Hermitian. -/
 theorem IsHermitian.isHermitian_posSemidefPart {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     hA.posSemidefPart.IsHermitian :=
   hA.posSemidef_posSemidefPart.isHermitian
 
-/-- The spectral positive part of `-A` equals the C⋆-algebraic negative part `A⁻`. -/
 theorem IsHermitian.posSemidefPart_neg_eq_negPart {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     hA.neg.posSemidefPart = A⁻ := by
   rw [hA.neg.posSemidefPart_eq_posPart, CFC.posPart_neg]
 
-/-- Jordan decomposition of a Hermitian matrix: `A = A_+ - (-A)_+`. -/
 theorem IsHermitian.posSemidefPart_sub_neg {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     hA.posSemidefPart - hA.neg.posSemidefPart = A := by
   rw [hA.posSemidefPart_eq_posPart, hA.posSemidefPart_neg_eq_negPart]
   exact CFC.posPart_sub_negPart A hA.isSelfAdjoint
 
-/-- Left product orthogonality of positive and negative spectral parts: `A_+ * (-A)_+ = 0`. -/
 @[simp]
 theorem IsHermitian.posSemidefPart_mul_neg {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     hA.posSemidefPart * hA.neg.posSemidefPart = 0 := by
   rw [hA.posSemidefPart_eq_posPart, hA.posSemidefPart_neg_eq_negPart]
   exact CFC.posPart_mul_negPart A
 
-/-- Right product orthogonality of negative and positive spectral parts: `(-A)_+ * A_+ = 0`. -/
 @[simp]
 theorem IsHermitian.neg_mul_posSemidefPart {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     hA.neg.posSemidefPart * hA.posSemidefPart = 0 := by
   rw [hA.posSemidefPart_eq_posPart, hA.posSemidefPart_neg_eq_negPart]
   exact CFC.negPart_mul_posPart A
 
-/-- A Hermitian matrix satisfies `A ≤ A_+` in the Loewner order, i.e., `A_+ - A` is positive
-semidefinite (in fact `A_+ - A = (-A)_+`). -/
 theorem IsHermitian.posSemidefPart_sub_self {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     hA.posSemidefPart - A = hA.neg.posSemidefPart := by
   have h := hA.posSemidefPart_sub_neg
@@ -166,42 +87,35 @@ theorem IsHermitian.posSemidefPart_sub_self {A : Matrix n n 𝕜} (hA : A.IsHerm
       = hA.posSemidefPart - (hA.posSemidefPart - hA.neg.posSemidefPart) := by rw [h]
     _ = hA.neg.posSemidefPart := sub_sub_cancel _ _
 
-/-- A Hermitian matrix is fixed by `posSemidefPart` if and only if it is positive semidefinite. -/
 @[simp]
 theorem IsHermitian.posSemidefPart_eq_self_iff {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     hA.posSemidefPart = A ↔ A.PosSemidef := by
   rw [hA.posSemidefPart_eq_posPart, CFC.posPart_eq_self, nonneg_iff_posSemidef]
 
-/-- Every positive semidefinite matrix equals its spectral positive part. -/
 theorem IsHermitian.posSemidefPart_eq_self_of_posSemidef {A : Matrix n n 𝕜} (hA : A.PosSemidef) :
     hA.isHermitian.posSemidefPart = A :=
   hA.isHermitian.posSemidefPart_eq_self_iff.mpr hA
 
-/-- The spectral positive part vanishes if and only if `-A` is positive semidefinite. -/
 theorem IsHermitian.posSemidefPart_eq_zero_iff {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     hA.posSemidefPart = 0 ↔ (-A).PosSemidef := by
   rw [hA.posSemidefPart_eq_posPart, CFC.posPart_eq_zero_iff A hA.isSelfAdjoint,
     ← neg_nonneg, nonneg_iff_posSemidef]
 
-/-- Idempotence of the spectral positive part: `(A_+)_+ = A_+`. -/
 @[simp]
 theorem IsHermitian.posSemidefPart_idempotent {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     hA.isHermitian_posSemidefPart.posSemidefPart = hA.posSemidefPart :=
   posSemidefPart_eq_self_of_posSemidef hA.posSemidef_posSemidefPart
 
-/-- The spectral positive part of `0` is `0`. -/
 @[simp]
 theorem IsHermitian.posSemidefPart_zero :
     (isHermitian_zero : (0 : Matrix n n 𝕜).IsHermitian).posSemidefPart = 0 :=
   posSemidefPart_eq_self_of_posSemidef PosSemidef.zero
 
-/-- The spectral positive part of the identity matrix `1` is `1`. -/
 @[simp]
 theorem IsHermitian.posSemidefPart_one :
     (isHermitian_one : (1 : Matrix n n 𝕜).IsHermitian).posSemidefPart = 1 :=
   posSemidefPart_eq_self_of_posSemidef PosSemidef.one
 
-/-- Positive real homogeneity of `posSemidefPart`: for `0 ≤ c`, `(c • A)_+ = c • A_+`. -/
 theorem IsHermitian.posSemidefPart_smul {A : Matrix n n 𝕜} (hA : A.IsHermitian) {c : ℝ}
     (hc : 0 ≤ c) (hcA : (c • A).IsHermitian := by
       rw [IsHermitian, conjTranspose_smul, star_trivial, hA.eq]) :
@@ -209,8 +123,6 @@ theorem IsHermitian.posSemidefPart_smul {A : Matrix n n 𝕜} (hA : A.IsHermitia
   rw [hcA.posSemidefPart_eq_posPart, hA.posSemidefPart_eq_posPart,
     CFC.posPart_smul_of_nonneg hc]
 
-/-- The spectral positive part of a real diagonal matrix is the diagonal matrix of entrywise
-positive parts `fun i ↦ max (d i) 0`. -/
 @[simp]
 theorem IsHermitian.posSemidefPart_diagonal (d : n → ℝ)
     (hd : (diagonal (fun i ↦ (d i : 𝕜))).IsHermitian) :
@@ -230,7 +142,6 @@ theorem IsHermitian.posSemidefPart_diagonal (d : n → ℝ)
     EuclideanSpace.basisFun_apply, PiLp.ofLp_single, Pi.single_apply, mul_ite, mul_one, mul_zero]
   by_cases hjk : j = k <;> simp [hjk]
 
-/-- On an eigenvector of `A` with real eigenvalue `μ`, `hA.posSemidefPart` acts by `max μ 0`. -/
 theorem IsHermitian.toEuclideanLin_posSemidefPart_apply_of_apply_eq_smul {A : Matrix n n 𝕜}
     (hA : A.IsHermitian) {μ : ℝ} {x : EuclideanSpace 𝕜 n}
     (hx : toEuclideanLin A x = (μ : 𝕜) • x) :
@@ -238,14 +149,12 @@ theorem IsHermitian.toEuclideanLin_posSemidefPart_apply_of_apply_eq_smul {A : Ma
   rw [hA.posSemidefPart_eq_cfc]
   exact hA.toEuclideanLin_cfc_apply_of_apply_eq_smul (fun t : ℝ ↦ max t 0) hx
 
-/-- Characteristic polynomial of `hA.posSemidefPart`: its roots are `max (hA.eigenvalues i) 0`. -/
 theorem IsHermitian.charpoly_posSemidefPart {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     hA.posSemidefPart.charpoly =
       ∏ i, (Polynomial.X - Polynomial.C ((max (hA.eigenvalues i) 0 : ℝ) : 𝕜)) := by
   rw [hA.posSemidefPart_eq_cfc]
   exact hA.charpoly_cfc_eq (fun t : ℝ ↦ max t 0)
 
-/-- The decreasingly sorted eigenvalues of `hA.posSemidefPart` are `max (hA.eigenvalues₀ k) 0`. -/
 theorem IsHermitian.eigenvalues₀_posSemidefPart {A : Matrix n n 𝕜} (hA : A.IsHermitian)
     (k : Fin (Fintype.card n)) :
     hA.isHermitian_posSemidefPart.eigenvalues₀ k = max (hA.eigenvalues₀ k) 0 := by
@@ -283,16 +192,12 @@ theorem IsHermitian.eigenvalues₀_posSemidefPart {A : Matrix n n 𝕜} (hA : A.
 
 end PosSemidefPart
 
-/-! ### 2. Frobenius Inner Product and Higham's PSD Projection Theorem -/
-
 section HighamProjection
 
 variable {𝕜 n : Type*} [RCLike 𝕜] [Fintype n]
 
 open scoped Matrix.Norms.Frobenius
 
-/-- For positive semidefinite matrices `X` and `Y` over `𝕜`, the real part of their Frobenius
-inner product `RCLike.re ⟪X, Y⟫_𝕜 = RCLike.re (Xᴴ * Y).trace` is nonnegative. -/
 theorem PosSemidef.re_frobenius_inner_nonneg {X Y : Matrix n n 𝕜}
     (hX : X.PosSemidef) (hY : Y.PosSemidef) :
     0 ≤ RCLike.re ⟪X, Y⟫_𝕜 := by
@@ -309,15 +214,11 @@ theorem PosSemidef.re_frobenius_inner_nonneg {X Y : Matrix n n 𝕜}
 
 variable [DecidableEq n]
 
-/-- Orthogonality of the positive and negative spectral parts in the Frobenius inner product:
-`⟪A_+, (-A)_+⟫_𝕜 = 0`. -/
 theorem IsHermitian.frobenius_inner_posSemidefPart_neg {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     ⟪hA.posSemidefPart, hA.neg.posSemidefPart⟫_𝕜 = 0 := by
   rw [frobenius_inner_eq_trace_conjTranspose_mul, hA.isHermitian_posSemidefPart.eq,
     hA.posSemidefPart_mul_neg, trace_zero]
 
-/-- **Variational inequality for the PSD projection**: for any Hermitian `A` and positive
-semidefinite `B`, `RCLike.re ⟪A - A_+, B - A_+⟫_𝕜 ≤ 0`. -/
 theorem IsHermitian.re_frobenius_inner_sub_posSemidefPart_nonpos {A B : Matrix n n 𝕜}
     (hA : A.IsHermitian) (hB : B.PosSemidef) :
     RCLike.re ⟪A - hA.posSemidefPart, B - hA.posSemidefPart⟫_𝕜 ≤ 0 := by
@@ -327,8 +228,6 @@ theorem IsHermitian.re_frobenius_inner_sub_posSemidefPart_nonpos {A B : Matrix n
     inner_eq_zero_symm.mp hA.frobenius_inner_posSemidefPart_neg, sub_zero, map_neg]
   exact neg_nonpos.mpr (hA.neg.posSemidef_posSemidefPart.re_frobenius_inner_nonneg hB)
 
-/-- **Pythagorean inequality for the PSD projection**: for any Hermitian `A` and positive
-semidefinite `B`, `‖A - A_+‖_F² + ‖A_+ - B‖_F² ≤ ‖A - B‖_F²`. -/
 theorem IsHermitian.frobenius_norm_sq_add_le_of_posSemidef {A B : Matrix n n 𝕜}
     (hA : A.IsHermitian) (hB : B.PosSemidef) :
     ‖A - hA.posSemidefPart‖ ^ 2 + ‖hA.posSemidefPart - B‖ ^ 2 ≤ ‖A - B‖ ^ 2 := by
@@ -340,16 +239,12 @@ theorem IsHermitian.frobenius_norm_sq_add_le_of_posSemidef {A B : Matrix n n �
     rw [hsplit, norm_sub_sq (𝕜 := 𝕜), hnorm]
   linarith [hA.re_frobenius_inner_sub_posSemidefPart_nonpos hB]
 
-/-- **Higham's nearest PSD matrix theorem (best approximation)**: for any Hermitian `A` and
-positive semidefinite `B`, `‖A - A_+‖_F ≤ ‖A - B‖_F`. -/
 theorem IsHermitian.frobenius_norm_sub_posSemidefPart_le {A B : Matrix n n 𝕜}
     (hA : A.IsHermitian) (hB : B.PosSemidef) :
     ‖A - hA.posSemidefPart‖ ≤ ‖A - B‖ := by
   refine le_of_sq_le_sq ?_ (norm_nonneg _)
   linarith [hA.frobenius_norm_sq_add_le_of_posSemidef hB, sq_nonneg ‖hA.posSemidefPart - B‖]
 
-/-- **Uniqueness of the best PSD approximation**: for Hermitian `A` and positive semidefinite `B`,
-`‖A - B‖_F = ‖A - A_+‖_F` if and only if `B = A_+`. -/
 theorem IsHermitian.frobenius_norm_sub_posSemidefPart_eq_iff {A B : Matrix n n 𝕜}
     (hA : A.IsHermitian) (hB : B.PosSemidef) :
     ‖A - B‖ = ‖A - hA.posSemidefPart‖ ↔ B = hA.posSemidefPart := by
@@ -360,16 +255,12 @@ theorem IsHermitian.frobenius_norm_sub_posSemidefPart_eq_iff {A B : Matrix n n �
     le_antisymm (by linarith) (sq_nonneg _)
   exact (sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hsq0))).symm
 
-/-- **Nonexpansiveness relative to any positive semidefinite matrix**: for any Hermitian `A` and
-positive semidefinite `B`, `‖A_+ - B‖_F ≤ ‖A - B‖_F`. -/
 theorem IsHermitian.frobenius_norm_posSemidefPart_sub_le_of_posSemidef {A B : Matrix n n 𝕜}
     (hA : A.IsHermitian) (hB : B.PosSemidef) :
     ‖hA.posSemidefPart - B‖ ≤ ‖A - B‖ := by
   refine le_of_sq_le_sq ?_ (norm_nonneg _)
   linarith [hA.frobenius_norm_sq_add_le_of_posSemidef hB, sq_nonneg ‖A - hA.posSemidefPart‖]
 
-/-- **Firm nonexpansiveness of the PSD projection**: for any two Hermitian matrices `A` and `B`,
-`‖A_+ - B_+‖_F² ≤ RCLike.re ⟪A - B, A_+ - B_+⟫_𝕜`. -/
 theorem IsHermitian.firmly_nonexpansive_posSemidefPart {A B : Matrix n n 𝕜}
     (hA : A.IsHermitian) (hB : B.IsHermitian) :
     ‖hA.posSemidefPart - hB.posSemidefPart‖ ^ 2 ≤
@@ -392,8 +283,6 @@ theorem IsHermitian.firmly_nonexpansive_posSemidefPart {A B : Matrix n n 𝕜}
   rw [hdecomp, inner_sub_left, map_sub, inner_self_eq_norm_sq (𝕜 := 𝕜)] at hsum
   linarith
 
-/-- **Global nonexpansiveness of the PSD projection**: for any two Hermitian matrices `A` and `B`,
-`‖A_+ - B_+‖_F ≤ ‖A - B‖_F`. -/
 theorem IsHermitian.frobenius_norm_posSemidefPart_sub_le {A B : Matrix n n 𝕜}
     (hA : A.IsHermitian) (hB : B.IsHermitian) :
     ‖hA.posSemidefPart - hB.posSemidefPart‖ ≤ ‖A - B‖ := by
@@ -411,15 +300,12 @@ theorem IsHermitian.frobenius_norm_posSemidefPart_sub_le {A B : Matrix n n 𝕜}
 
 end HighamProjection
 
-/-! ### 3. Diagonal Entry and Weyl Perturbation Corollaries -/
-
 section DiagonalCorollaries
 
 variable {𝕜 n : Type*} [RCLike 𝕜] [Fintype n]
 
 open scoped Matrix.Norms.Frobenius
 
-/-- The sum of squared norms of diagonal entries is bounded by the squared Frobenius norm. -/
 theorem sum_norm_diag_sq_le_frobenius_norm_sq (M : Matrix n n 𝕜) :
     ∑ i : n, ‖M i i‖ ^ 2 ≤ ‖M‖ ^ 2 := by
   have hsq : ‖M‖ ^ 2 = ∑ i : n, ∑ j : n, ‖M i j‖ ^ 2 := by
@@ -431,34 +317,26 @@ theorem sum_norm_diag_sq_le_frobenius_norm_sq (M : Matrix n n 𝕜) :
   exact Finset.single_le_sum (f := fun j ↦ ‖M i j‖ ^ 2)
     (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i)
 
-/-- Every diagonal entry of a matrix has norm at most its Frobenius norm. -/
 theorem norm_diag_le_frobenius_norm (M : Matrix n n 𝕜) (i : n) :
     ‖M i i‖ ≤ ‖M‖ :=
   norm_apply_le_frobenius_norm M i i
 
-/-- Every diagonal entry of a real matrix has absolute value at most its Frobenius norm. -/
 theorem abs_diag_le_frobenius_norm (M : Matrix n n ℝ) (i : n) :
     |M i i| ≤ ‖M‖ := by
   simpa only [Real.norm_eq_abs] using norm_diag_le_frobenius_norm M i
 
 variable [DecidableEq n]
 
-/-- Diagonal perturbation bound for the PSD projection: for Hermitian `A` and PSD `B`,
-`‖(A_+ - B) i i‖ ≤ ‖A - B‖_F`. -/
 theorem IsHermitian.norm_diag_posSemidefPart_sub_le {A B : Matrix n n 𝕜}
     (hA : A.IsHermitian) (hB : B.PosSemidef) (i : n) :
     ‖(hA.posSemidefPart - B) i i‖ ≤ ‖A - B‖ :=
   (norm_diag_le_frobenius_norm _ i).trans (hA.frobenius_norm_posSemidefPart_sub_le_of_posSemidef hB)
 
-/-- Real diagonal perturbation bound for the PSD projection: for symmetric `A` and PSD `B`,
-`|(A_+ - B) i i| ≤ ‖A - B‖_F`. -/
 theorem IsHermitian.abs_diag_posSemidefPart_sub_le {A B : Matrix n n ℝ}
     (hA : A.IsHermitian) (hB : B.PosSemidef) (i : n) :
     |(hA.posSemidefPart - B) i i| ≤ ‖A - B‖ := by
   simpa only [Real.norm_eq_abs] using hA.norm_diag_posSemidefPart_sub_le hB i
 
-/-- Projecting a real symmetric matrix onto the PSD cone can only increase its diagonal entries:
-`A i i ≤ A_+ i i`. -/
 theorem IsHermitian.le_posSemidefPart_diag_sub_of_posSemidef {A : Matrix n n ℝ}
     (hA : A.IsHermitian) (i : n) :
     0 ≤ hA.posSemidefPart i i - A i i := by
@@ -476,8 +354,6 @@ variable {𝕜 n : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n]
 
 open scoped Matrix.Norms.L2Operator
 
-/-- **Weyl operator-norm bound for the negative spectral part**: if `A` is Hermitian and `B` is
-positive semidefinite, then `‖(-A)_+‖_{2→2} ≤ ‖B - A‖_{2→2}`. -/
 theorem IsHermitian.l2_opNorm_posSemidefPart_neg_le_of_posSemidef {A B : Matrix n n 𝕜}
     (hA : A.IsHermitian) (hB : B.PosSemidef) :
     ‖hA.neg.posSemidefPart‖ ≤ ‖B - A‖ := by
@@ -507,8 +383,6 @@ theorem IsHermitian.l2_opNorm_posSemidefPart_neg_le_of_posSemidef {A B : Matrix 
     have hle := (abs_le.mp hweyl).2
     linarith
 
-/-- For real symmetric `A` and positive semidefinite `B`, the diagonal increase from PSD
-projection satisfies `0 ≤ A_+ i i - A i i ≤ ‖B - A‖_{2→2}`. -/
 theorem IsHermitian.diag_posSemidefPart_sub_le_l2_opNorm_of_posSemidef {A B : Matrix n n ℝ}
     (hA : A.IsHermitian) (hB : B.PosSemidef) (i : n) :
     hA.posSemidefPart i i - A i i ≤ ‖B - A‖ := by
@@ -523,15 +397,10 @@ theorem IsHermitian.diag_posSemidefPart_sub_le_l2_opNorm_of_posSemidef {A B : Ma
 
 end WeylBound
 
-/-! ### 4. Nontrivial `Fin 2` Witness -/
-
 section Witness
 
 open scoped Matrix.Norms.Frobenius
 
-/-- Concrete `Fin 2` non-vacuity witness: `A = diag(2, -1)` is real symmetric and indefinite,
-its PSD projection is `A_+ = diag(2, 0) ≠ A`, `A_+` is positive semidefinite, and its Frobenius
-distance to `A` is `1`, strictly smaller than `‖A - 0‖_F = √5`. -/
 theorem exists_indefinite_posSemidefPart_witness_fin_two :
     ∃ (A : Matrix (Fin 2) (Fin 2) ℝ) (hA : A.IsHermitian),
       hA.posSemidefPart ≠ A ∧

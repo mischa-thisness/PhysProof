@@ -1,10 +1,7 @@
 import PhysProof.Foundations.Complexity.CookLevin.FrameValidityMachine
 
-/-! A total finite-alphabet decoder. The output encoding is false for failure,
-and true followed by the first framed word for success. The input suffix is
-ignored and cleared, as required by CertificatePadding.decode. All non-output
-storage and the register are cleared; this is an actual computation, not just
-a decoding function with an asserted complexity class. -/
+/-! A total finite-alphabet decoder. -/
+
 namespace PhysProof.CookLevin.Machines.FrameDecoderMachine
 open Turing
 open Complexity.Binary (Trace)
@@ -61,7 +58,6 @@ def machine : FinTM2 where
   initialState := none
   m := program
 
--- Expose bundled configuration types to Lean 4.36 tactic matching.
 attribute [local implicit_reducible] machine FinTM2.Cfg FinTM2.step
 
 def cfg (label : Fin 7) (input scratch output counter : List Bool) : Cfg :=
@@ -339,7 +335,6 @@ theorem shortTrace (n : ℕ) (bits : List Bool) (h : bits.length < n) :
   simp only [List.length_nil]
   omega
 
-/-- The decoder implements its total Option-valued specification on every input. -/
 theorem allTrace (bits : List Bool) :
     ∃ steps, steps ≤ 2 * bits.length + 4 ∧
       Trace machine.step steps (initList machine bits)
@@ -404,7 +399,6 @@ theorem outputBits_injective : Function.Injective outputBits := by
   intro x y h
   cases x <;> cases y <;> simp_all [outputBits]
 
-/-- The data-level certificate envelope has an actual clean decoding trace. -/
 theorem paddedTrace (bound : ℕ) (certificate : List Bool) :
     Trace machine.step (3 * certificate.length + 2 * (bound - certificate.length) + 4)
       (initList machine (CertificatePadding.pad bound certificate))
@@ -439,9 +433,6 @@ example : Trace machine.step 8 (initList machine [true, false, false, true])
 example : Trace machine.step 4 (initList machine [false])
     (haltList machine [true]) := validTrace [] []
 
-#check validTrace
-#check allTrace
-#check computableInPolyTime
 assert_pure_kernel validTrace
 assert_pure_kernel noHeaderTrace
 assert_pure_kernel shortTrace

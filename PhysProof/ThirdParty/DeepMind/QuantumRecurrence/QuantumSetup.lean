@@ -22,75 +22,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.LinearAlgebra.TraceNorm.Day
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
-/-!
-# Finite-Dimensional Quantum States, Trace Distance, and Hamiltonian Evolution
-
-This module formalizes the finite-dimensional quantum mechanics setup of Section 1 ("Notation and
-setup") and the Appendix of Marcin Kotowski and Michał Oszmaniec, *"Tight bounds on recurrence
-time in closed quantum systems"* (`arXiv:2601.10409v3`):
-
-1. **Quantum states and rank-one density matrices**: unit state vectors in the canonical complex
-   Hilbert space `EuclideanSpace ℂ (Fin d)` (`IsPureStateVec`), rank-one pure-state density
-   matrices `|ψ⟩⟨ψ|` (`pureStateMatrix`), and global-phase invariance.
-2. **Fidelity, pure-state trace distance, Bures distance, and projective Euclidean distance**:
-   fidelity `pureFidelity ψ φ = ‖⟪ψ, φ⟫_ℂ‖ ^ 2 = Re Tr(|ψ⟩⟨ψ| |φ⟩⟨φ|)`, pure-state trace
-   distance `pureTraceDist ψ φ = √(1 - pureFidelity ψ φ)`, Bures distance
-   `pureBuresDist ψ φ = √(2 - 2 ‖⟪ψ, φ⟫_ℂ‖)`, projective Euclidean distance
-   `projEuclideanDist ψ φ = ⨅ θ : ℝ, ‖ψ - e^{iθ} φ‖` (coinciding with `pureBuresDist` on pure
-   states via `pureBuresDist_eq_projEuclideanDist`), their comparison inequalities, the triangle
-   inequality `pureTraceDist_triangle`, and the resulting
-   `PseudoMetricSpace (PureState d)` structure.
-3. **Schrödinger time evolution, spectral decomposition, and Hamiltonian moments**: diagonal
-   Hamiltonians (`diagonalHamiltonian`), eigenbasis Schrödinger evolution (`eigenEvolveVec`,
-   `eigenEvolvePureState`), general Hermitian Hamiltonian evolution (`toEigenbasis`,
-   `fromEigenbasis`, `evolveVec`, `evolvePureState`) via the spectral theorem
-   (`Matrix.IsHermitian.spectral_theorem`), and operator expectation values (`expectation`),
-   variance (`hamiltonianVariance`), and fourth central moment (`hamiltonianFourthMoment`).
-4. **Schatten-1 trace norm equivalence**: `pureTraceDist_eq_half_traceNorm` connecting
-   `pureTraceDist` to `(1 / 2) * Matrix.nuclearNorm (pureStateMatrix ψ - pureStateMatrix φ)`
-   (`PaperLib.LinearAlgebra.TraceNorm.DaySo`).
-
-## Main declarations
-
-* `IsPureStateVec`: unit-norm predicate `‖ψ‖ = 1` on
-  `EuclideanSpace ℂ (Fin d)`.
-* `pureStateMatrix`: rank-one density matrix `|ψ⟩⟨ψ|` in
-  `Matrix (Fin d) (Fin d) ℂ`.
-* `pureFidelity`: pure-state fidelity `‖⟪ψ, φ⟫_ℂ‖ ^ 2`.
-* `pureTraceDist`: pure-state trace distance `√(1 - pureFidelity ψ φ)`.
-* `pureBuresDist` and `pureBuresDist_eq_projEuclideanDist`: Bures distance
-  `√(2 - 2 ‖⟪ψ, φ⟫_ℂ‖)` and its equality with `projEuclideanDist` on pure states.
-* `projEuclideanDist`: projective Euclidean distance
-  `⨅ θ : ℝ, ‖ψ - e^{iθ} φ‖`.
-* `one_div_sqrt_two_mul_pureBuresDist_le_pureTraceDist`, `pureTraceDist_le_pureBuresDist`,
-  `one_div_sqrt_two_mul_projEuclideanDist_le_pureTraceDist`, and
-  `pureTraceDist_le_projEuclideanDist`: two-sided comparisons between Bures / projective
-  Euclidean distance and pure-state trace distance.
-* `PureState`: the subtype of unit vectors in `EuclideanSpace ℂ (Fin d)` equipped
-  with `PseudoMetricSpace` via `pureTraceDist`.
-* `eigenEvolveVec` and `evolveVec`: Schrödinger time evolution
-  `e^{-iHt} |ψ₀⟩` in the eigenbasis and for a general Hermitian Hamiltonian `H`.
-* `expectation`, `shiftedHamiltonian`,
-  `hamiltonianVariance`, `hamiltonianFourthMoment`:
-  expectation values `⟨A⟩ = Re Tr(|ψ₀⟩⟨ψ₀| A)` and second and fourth central moments of `H`.
-* `pureTraceDist_eq_half_traceNorm`: equivalence between `pureTraceDist ψ φ` and
-  `(1 / 2) * (pureStateMatrix ψ - pureStateMatrix φ).nuclearNorm`.
-
-## Source correspondence
-
-* `PRL_main.tex:262, 276` (Section "Notation and setup"): `IsPureStateVec`,
-  `pureStateMatrix`, `pureFidelity`, `pureTraceDist`, `pureTraceDist_eq_half_traceNorm`,
-  `eigenEvolveVec`, `evolveVec`, `expectation`, `hamiltonianVariance`, `hamiltonianFourthMoment`.
-*  (`PRL_appendix.tex:88-92`): `pureBuresDist`,
-  `pureBuresDist_eq_projEuclideanDist`, `one_div_sqrt_two_mul_pureBuresDist_le_pureTraceDist`,
-  `pureTraceDist_le_pureBuresDist`, `one_div_sqrt_two_mul_projEuclideanDist_le_pureTraceDist`,
-  `pureTraceDist_le_projEuclideanDist` (and auxiliary `projEuclideanDist`,
-  `projEuclideanDist_eq_sqrt`).
-
-## Formalization notes
-
-None.
--/
+/-! Finite-Dimensional Quantum States, Trace Distance, and Hamiltonian Evolution — This module formalizes the finite-dimensional quantum mechanics setup of Section 1 ("Notation and. -/
 
 @[expose] public section
 
@@ -98,14 +30,10 @@ namespace PhysProof.ThirdParty.DeepMind.QuantumRecurrence
 
 open scoped InnerProductSpace Matrix
 
-/-! ### 1. Finite-Dimensional Quantum States and Rank-One Density Matrices -/
-
 section PureStates
 
 variable {d : ℕ}
 
-/-- A vector `ψ` in the `d`-dimensional complex Hilbert space `EuclideanSpace ℂ (Fin d)` is a pure
-quantum state vector if it has unit Euclidean norm `‖ψ‖ = 1`. -/
 def IsPureStateVec (ψ : EuclideanSpace ℂ (Fin d)) : Prop :=
   ‖ψ‖ = 1
 
@@ -122,16 +50,12 @@ theorem IsPureStateVec.inner_self {ψ : EuclideanSpace ℂ (Fin d)} (hψ : IsPur
     ⟪ψ, ψ⟫_ℂ = 1 := by
   simp [inner_self_eq_norm_sq_to_K, hψ.norm_eq_one]
 
-/-- A vector `ψ : EuclideanSpace ℂ (Fin d)` is a pure quantum state vector if and only if its
-squared coordinate amplitudes sum to `1` (`∑ k, ‖ψ k‖ ^ 2 = 1`). -/
 theorem isPureStateVec_iff_sum_norm_sq {ψ : EuclideanSpace ℂ (Fin d)} :
     IsPureStateVec ψ ↔ ∑ k : Fin d, ‖ψ k‖ ^ 2 = 1 := by
   rw [isPureStateVec_iff, ← EuclideanSpace.norm_sq_eq]
   refine ⟨fun h ↦ by rw [h, one_pow], fun h ↦ ?_⟩
   nlinarith [norm_nonneg ψ]
 
-/-- The rank-one density matrix `|ψ⟩⟨ψ|` associated with a vector `ψ : EuclideanSpace ℂ (Fin d)`,
-with `(i, j)`-entry `ψ i * star (ψ j)`. -/
 def pureStateMatrix (ψ : EuclideanSpace ℂ (Fin d)) : Matrix (Fin d) (Fin d) ℂ :=
   Matrix.of fun i j ↦ ψ i * star (ψ j)
 
@@ -144,14 +68,12 @@ theorem pureStateMatrix_apply (ψ : EuclideanSpace ℂ (Fin d)) (i j : Fin d) :
     pureStateMatrix ψ i j = ψ i * star (ψ j) :=
   rfl
 
-/-- The rank-one matrix `|ψ⟩⟨ψ|` is Hermitian. -/
 @[simp]
 theorem isHermitian_pureStateMatrix (ψ : EuclideanSpace ℂ (Fin d)) :
     (pureStateMatrix ψ).IsHermitian := by
   ext i j
   simp [Matrix.conjTranspose_apply, mul_comm]
 
-/-- The trace of `|ψ⟩⟨ψ|` equals `‖ψ‖ ^ 2`. -/
 @[simp]
 theorem trace_pureStateMatrix (ψ : EuclideanSpace ℂ (Fin d)) :
     (pureStateMatrix ψ).trace = (‖ψ‖ ^ 2 : ℂ) := by
@@ -159,13 +81,10 @@ theorem trace_pureStateMatrix (ψ : EuclideanSpace ℂ (Fin d)) :
     Complex.mul_conj']
   simp_rw [← Complex.ofReal_pow, ← Complex.ofReal_sum, ← EuclideanSpace.norm_sq_eq]
 
-/-- For a unit state vector `ψ`, the density matrix `|ψ⟩⟨ψ|` has trace `1`. -/
 theorem IsPureStateVec.trace_pureStateMatrix {ψ : EuclideanSpace ℂ (Fin d)}
     (hψ : IsPureStateVec ψ) : (pureStateMatrix ψ).trace = 1 := by
   rw [PhysProof.ThirdParty.DeepMind.QuantumRecurrence.trace_pureStateMatrix, hψ.norm_eq_one, Complex.ofReal_one, one_pow]
 
-/-- The trace of the product of two rank-one matrices `|ψ⟩⟨ψ|` and `|φ⟩⟨φ|` equals
-`‖⟪ψ, φ⟫_ℂ‖ ^ 2`. -/
 @[simp]
 theorem trace_pureStateMatrix_mul_pureStateMatrix (ψ φ : EuclideanSpace ℂ (Fin d)) :
     (pureStateMatrix ψ * pureStateMatrix φ).trace = (‖⟪ψ, φ⟫_ℂ‖ ^ 2 : ℂ) := by
@@ -184,8 +103,6 @@ theorem trace_pureStateMatrix_mul_pureStateMatrix (ψ φ : EuclideanSpace ℂ (F
     simp [mul_comm]
   rw [h1, ← hinner, ← hstar, mul_comm, RCLike.star_def, Complex.mul_conj']
 
-/-- Global phase invariance of `|ψ⟩⟨ψ|`: scaling `ψ` by a unit-modulus complex scalar `c` leaves
-`pureStateMatrix` unchanged. -/
 @[simp]
 theorem pureStateMatrix_smul_of_norm_eq_one {c : ℂ} (hc : ‖c‖ = 1)
     (ψ : EuclideanSpace ℂ (Fin d)) :
@@ -199,14 +116,10 @@ theorem pureStateMatrix_smul_of_norm_eq_one {c : ℂ} (hc : ‖c‖ = 1)
 
 end PureStates
 
-/-! ### 2. Fidelity, Pure-State Trace Distance, and Projective Euclidean Distance -/
-
 section Distances
 
 variable {d : ℕ}
 
-/-- Fidelity `F(ψ, φ) = |⟨ψ | φ⟩|² = Tr(|ψ⟩⟨ψ| |φ⟩⟨φ|)` between two vectors in
-`EuclideanSpace ℂ (Fin d)`. -/
 noncomputable def pureFidelity (ψ φ : EuclideanSpace ℂ (Fin d)) : ℝ :=
   ‖⟪ψ, φ⟫_ℂ‖ ^ 2
 
@@ -214,7 +127,6 @@ theorem pureFidelity_def (ψ φ : EuclideanSpace ℂ (Fin d)) :
     pureFidelity ψ φ = ‖⟪ψ, φ⟫_ℂ‖ ^ 2 :=
   rfl
 
-/-- Fidelity coincides with the real part of the trace `Tr(|ψ⟩⟨ψ| |φ⟩⟨φ|)`. -/
 theorem pureFidelity_eq_re_trace (ψ φ : EuclideanSpace ℂ (Fin d)) :
     pureFidelity ψ φ = ((pureStateMatrix ψ * pureStateMatrix φ).trace).re := by
   rw [trace_pureStateMatrix_mul_pureStateMatrix, ← Complex.ofReal_pow, Complex.ofReal_re,
@@ -253,7 +165,6 @@ theorem pureFidelity_smul_right {ψ φ : EuclideanSpace ℂ (Fin d)} {c : ℂ} (
     pureFidelity ψ (c • φ) = pureFidelity ψ φ := by
   simp [pureFidelity_def, inner_smul_right, hc]
 
-/-- The trace distance `d_tr(ψ, φ) = √(1 - |⟨ψ | φ⟩|²)` between pure quantum states. -/
 noncomputable def pureTraceDist (ψ φ : EuclideanSpace ℂ (Fin d)) : ℝ :=
   Real.sqrt (1 - pureFidelity ψ φ)
 
@@ -294,8 +205,6 @@ theorem pureTraceDist_smul_right {ψ φ : EuclideanSpace ℂ (Fin d)} {c : ℂ} 
     pureTraceDist ψ (c • φ) = pureTraceDist ψ φ := by
   simp [pureTraceDist_def, pureFidelity_smul_right hc]
 
-/-- The projective Euclidean distance `D(|ψ⟩⟨ψ|, |φ⟩⟨φ|) = inf_θ ‖ψ - e^{iθ} φ‖₂` between vectors
-representing quantum states. -/
 noncomputable def projEuclideanDist (ψ φ : EuclideanSpace ℂ (Fin d)) : ℝ :=
   ⨅ θ : ℝ, ‖ψ - Complex.exp (Complex.I * (θ : ℂ)) • φ‖
 
@@ -320,8 +229,6 @@ private lemma norm_sub_exp_I_smul_sq {ψ φ : EuclideanSpace ℂ (Fin d)}
   simp only [RCLike.re_eq_complex_re]
   ring
 
-/-- Closed-form expression for the projective Euclidean distance between pure state vectors:
-`projEuclideanDist ψ φ = √(2 - 2 ‖⟪ψ, φ⟫_ℂ‖)`. -/
 theorem projEuclideanDist_eq_sqrt {ψ φ : EuclideanSpace ℂ (Fin d)}
     (hψ : IsPureStateVec ψ) (hφ : IsPureStateVec φ) :
     projEuclideanDist ψ φ = Real.sqrt (2 - 2 * ‖⟪ψ, φ⟫_ℂ‖) := by
@@ -358,8 +265,6 @@ theorem projEuclideanDist_eq_sqrt {ψ φ : EuclideanSpace ℂ (Fin d)}
         _ = ‖⟪ψ, φ⟫_ℂ‖ := by rw [norm_mul, norm_exp_I_mul_ofReal, one_mul]
     linarith
 
-/-- Lower bound (, `PRL_appendix.tex:88`):
-`(1 / √2) * projEuclideanDist ψ φ ≤ pureTraceDist ψ φ`. -/
 theorem one_div_sqrt_two_mul_projEuclideanDist_le_pureTraceDist
     {ψ φ : EuclideanSpace ℂ (Fin d)} (hψ : IsPureStateVec ψ) (hφ : IsPureStateVec φ) :
     (1 / Real.sqrt 2) * projEuclideanDist ψ φ ≤ pureTraceDist ψ φ := by
@@ -373,8 +278,6 @@ theorem one_div_sqrt_two_mul_projEuclideanDist_le_pureTraceDist
   refine Real.sqrt_le_sqrt ?_
   nlinarith
 
-/-- Upper bound (, `PRL_appendix.tex:88`):
-`pureTraceDist ψ φ ≤ projEuclideanDist ψ φ`. -/
 theorem pureTraceDist_le_projEuclideanDist
     {ψ φ : EuclideanSpace ℂ (Fin d)} (hψ : IsPureStateVec ψ) (hφ : IsPureStateVec φ) :
     pureTraceDist ψ φ ≤ projEuclideanDist ψ φ := by
@@ -382,8 +285,6 @@ theorem pureTraceDist_le_projEuclideanDist
   refine Real.sqrt_le_sqrt ?_
   nlinarith [sq_nonneg (1 - ‖⟪ψ, φ⟫_ℂ‖)]
 
-/-- Bures distance `D_B(ψ, φ) = √(2 - 2 |⟨ψ | φ⟩|)` between quantum state vectors
-(`PRL_appendix.tex:88`). -/
 noncomputable def pureBuresDist (ψ φ : EuclideanSpace ℂ (Fin d)) : ℝ :=
   Real.sqrt (2 - 2 * ‖⟪ψ, φ⟫_ℂ‖)
 
@@ -396,24 +297,18 @@ theorem pureBuresDist_eq_projEuclideanDist {ψ φ : EuclideanSpace ℂ (Fin d)}
     pureBuresDist ψ φ = projEuclideanDist ψ φ :=
   (projEuclideanDist_eq_sqrt hψ hφ).symm
 
-/-- Lower bound (, `PRL_appendix.tex:89-92`):
-`(1 / √2) * D_B(ψ, φ) ≤ D_tr(ψ, φ)`. -/
 theorem one_div_sqrt_two_mul_pureBuresDist_le_pureTraceDist
     {ψ φ : EuclideanSpace ℂ (Fin d)} (hψ : IsPureStateVec ψ) (hφ : IsPureStateVec φ) :
     (1 / Real.sqrt 2) * pureBuresDist ψ φ ≤ pureTraceDist ψ φ := by
   rw [pureBuresDist_eq_projEuclideanDist hψ hφ]
   exact one_div_sqrt_two_mul_projEuclideanDist_le_pureTraceDist hψ hφ
 
-/-- Upper bound (, `PRL_appendix.tex:89-92`):
-`D_tr(ψ, φ) ≤ D_B(ψ, φ)`. -/
 theorem pureTraceDist_le_pureBuresDist
     {ψ φ : EuclideanSpace ℂ (Fin d)} (hψ : IsPureStateVec ψ) (hφ : IsPureStateVec φ) :
     pureTraceDist ψ φ ≤ pureBuresDist ψ φ := by
   rw [pureBuresDist_eq_projEuclideanDist hψ hφ]
   exact pureTraceDist_le_projEuclideanDist hψ hφ
 
-/-- The pure-state trace distance satisfies the triangle inequality on pure quantum state
-vectors. -/
 theorem pureTraceDist_triangle {ψ φ χ : EuclideanSpace ℂ (Fin d)}
     (hψ : IsPureStateVec ψ) (hφ : IsPureStateVec φ) (hχ : IsPureStateVec χ) :
     pureTraceDist ψ χ ≤ pureTraceDist ψ φ + pureTraceDist φ χ := by
@@ -527,13 +422,9 @@ theorem pureTraceDist_triangle {ψ φ χ : EuclideanSpace ℂ (Fin d)}
       nlinarith [sq_nonneg c₃]
   nlinarith
 
-/-- The space of pure quantum state vectors in `EuclideanSpace ℂ (Fin d)`, equipped with the
-pure-state trace distance. -/
 def PureState (d : ℕ) : Type :=
   { ψ : EuclideanSpace ℂ (Fin d) // IsPureStateVec ψ }
 
-/-- Pseudo-metric space structure on `PureState d` induced by the pure-state trace distance
-`pureTraceDist`. -/
 noncomputable instance instPseudoMetricSpacePureState (d : ℕ) :
     PseudoMetricSpace (PureState d) where
   dist ψ φ := pureTraceDist ψ.1 φ.1
@@ -546,8 +437,6 @@ theorem PureState.dist_eq (ψ φ : PureState d) :
     dist ψ φ = pureTraceDist ψ.1 φ.1 :=
   rfl
 
-/-- The trace distance between pure states is bounded above by the Euclidean distance between
-their state vector representatives. -/
 theorem PureState.dist_le_norm_sub (ψ φ : PureState d) :
     dist ψ φ ≤ ‖ψ.1 - φ.1‖ := by
   calc
@@ -558,13 +447,10 @@ theorem PureState.dist_le_norm_sub (ψ φ : PureState d) :
 
 end Distances
 
-/-! ### 3. Schrödinger Evolution, Diagonal Hamiltonians, Expectations, and Moments -/
-
 section EvolutionAndMoments
 
 variable {d : ℕ}
 
-/-- The diagonal Hamiltonian matrix `diag(λ₁, …, λ_d)` with real eigenvalues `lam : Fin d → ℝ`. -/
 def diagonalHamiltonian (lam : Fin d → ℝ) : Matrix (Fin d) (Fin d) ℂ :=
   Matrix.diagonal fun k ↦ (lam k : ℂ)
 
@@ -572,7 +458,6 @@ theorem diagonalHamiltonian_def (lam : Fin d → ℝ) :
     diagonalHamiltonian lam = Matrix.diagonal fun k ↦ (lam k : ℂ) :=
   rfl
 
-/-- A diagonal Hamiltonian with real eigenvalues is Hermitian. -/
 @[simp]
 theorem isHermitian_diagonalHamiltonian (lam : Fin d → ℝ) :
     (diagonalHamiltonian lam).IsHermitian := by
@@ -583,8 +468,6 @@ theorem isHermitian_diagonalHamiltonian (lam : Fin d → ℝ) :
   · simp [diagonalHamiltonian, Matrix.diagonal_apply_ne _ hij,
       Matrix.diagonal_apply_ne _ (Ne.symm hij)]
 
-/-- Schrödinger time evolution in the Hamiltonian eigenbasis (`PRL_main.tex:262`):
-`|ψ_t⟩ = ∑_k a_k e^{-i λ_k t} |k⟩`. -/
 noncomputable def eigenEvolveVec (lam : Fin d → ℝ) (t : ℝ)
     (ψ₀ : EuclideanSpace ℂ (Fin d)) : EuclideanSpace ℂ (Fin d) :=
   WithLp.toLp 2 fun k ↦ ψ₀ k * Complex.exp (-Complex.I * (lam k : ℂ) * (t : ℂ))
@@ -671,8 +554,6 @@ theorem pureTraceDist_eigenEvolveVec (lam : Fin d → ℝ) (t : ℝ)
     pureTraceDist (eigenEvolveVec lam t ψ) (eigenEvolveVec lam t φ) = pureTraceDist ψ φ := by
   simp [pureTraceDist_def]
 
-/-- Inner product `⟨ψ₀ | ψ_t⟩ = ∑_k ‖ψ₀ k‖² e^{-i λ_k t}` between the initial state vector and
-its time-evolved state vector in the Hamiltonian eigenbasis. -/
 theorem inner_eigenEvolveVec (lam : Fin d → ℝ) (t : ℝ) (ψ₀ : EuclideanSpace ℂ (Fin d)) :
     ⟪ψ₀, eigenEvolveVec lam t ψ₀⟫_ℂ =
       ∑ k : Fin d, (‖ψ₀ k‖ ^ 2 : ℂ) * Complex.exp (-Complex.I * (lam k : ℂ) * (t : ℂ)) := by
@@ -684,8 +565,6 @@ theorem inner_eigenEvolveVec (lam : Fin d → ℝ) (t : ℝ) (ψ₀ : EuclideanS
     _ = (‖ψ₀ k‖ ^ 2 : ℂ) * Complex.exp (-Complex.I * (lam k : ℂ) * (t : ℂ)) := by
       rw [RCLike.star_def, Complex.mul_conj']
 
-/-- Squared pure-state trace distance from the initial state `ψ₀` to `eigenEvolveVec lam t ψ₀` in
-terms of the characteristic trigonometric sum `∑_k ‖ψ₀ k‖² e^{-i λ_k t}`. -/
 theorem pureTraceDist_sq_eigenEvolveVec {lam : Fin d → ℝ} {ψ₀ : EuclideanSpace ℂ (Fin d)}
     (hψ : IsPureStateVec ψ₀) (t : ℝ) :
     pureTraceDist ψ₀ (eigenEvolveVec lam t ψ₀) ^ 2 =
@@ -694,14 +573,11 @@ theorem pureTraceDist_sq_eigenEvolveVec {lam : Fin d → ℝ} {ψ₀ : Euclidean
   rw [sq_pureTraceDist hψ (isPureStateVec_eigenEvolveVec hψ), pureFidelity_def,
     inner_eigenEvolveVec]
 
-/-- Eigenbasis Schrödinger evolution `t ↦ eigenEvolveVec lam t ψ₀` is continuous in the Euclidean
-topology. -/
 theorem continuous_eigenEvolveVec (lam : Fin d → ℝ) (ψ₀ : EuclideanSpace ℂ (Fin d)) :
     Continuous fun t ↦ eigenEvolveVec lam t ψ₀ := by
   unfold eigenEvolveVec
   fun_prop
 
-/-- Eigenbasis Schrödinger time evolution on `PureState d`. -/
 noncomputable def eigenEvolvePureState (lam : Fin d → ℝ) (t : ℝ) (ψ : PureState d) :
     PureState d :=
   ⟨eigenEvolveVec lam t ψ.1, isPureStateVec_eigenEvolveVec ψ.2⟩
@@ -711,8 +587,6 @@ theorem eigenEvolvePureState_coe (lam : Fin d → ℝ) (t : ℝ) (ψ : PureState
     (eigenEvolvePureState lam t ψ).1 = eigenEvolveVec lam t ψ.1 :=
   rfl
 
-/-- Eigenbasis Schrödinger time evolution `t ↦ eigenEvolvePureState lam t ψ` is continuous with
-respect to the pure-state trace distance metric on `PureState d`. -/
 theorem continuous_eigenEvolvePureState (lam : Fin d → ℝ) (ψ : PureState d) :
     Continuous fun t ↦ eigenEvolvePureState lam t ψ := by
   rw [Metric.continuous_iff]
@@ -723,16 +597,10 @@ theorem continuous_eigenEvolvePureState (lam : Fin d → ℝ) (ψ : PureState d)
     simpa [dist_eq_norm] using hball s hs
   exact (PureState.dist_le_norm_sub _ _).trans_lt hlt
 
-/-! #### General Hermitian Hamiltonian Evolution via Spectral Decomposition -/
-
-/-- Unitary change of basis `U*` mapping a state vector `ψ` into the eigenbasis of a Hermitian
-Hamiltonian `H`. -/
 noncomputable def toEigenbasis (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian)
     (ψ : EuclideanSpace ℂ (Fin d)) : EuclideanSpace ℂ (Fin d) :=
   (star (hH.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ)).toEuclideanLin ψ
 
-/-- Unitary change of basis `U` mapping an eigenbasis coordinate vector back to the computational
-basis for a Hermitian Hamiltonian `H`. -/
 noncomputable def fromEigenbasis (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian)
     (ψ : EuclideanSpace ℂ (Fin d)) : EuclideanSpace ℂ (Fin d) :=
   (hH.eigenvectorUnitary : Matrix (Fin d) (Fin d) ℂ).toEuclideanLin ψ
@@ -823,9 +691,6 @@ theorem pureTraceDist_fromEigenbasis (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.Is
     pureTraceDist (fromEigenbasis H hH ψ) (fromEigenbasis H hH φ) = pureTraceDist ψ φ := by
   simp [pureTraceDist_def]
 
-/-- By the spectral theorem for Hermitian matrices (`Matrix.IsHermitian.spectral_theorem`),
-transforming `H ψ` to the eigenbasis of `H` coincides with applying the diagonal Hamiltonian of
-eigenvalues of `H` to `toEigenbasis H hH ψ`. -/
 theorem toEigenbasis_toEuclideanLin (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian)
     (ψ : EuclideanSpace ℂ (Fin d)) :
     toEigenbasis H hH (H.toEuclideanLin ψ) =
@@ -847,8 +712,6 @@ theorem toEigenbasis_toEuclideanLin (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsH
     ((diagonalHamiltonian hH.eigenvalues * star U).toEuclideanLin) ψ
   rw [hmul]
 
-/-- Schrödinger time evolution `|ψ_t⟩ = e^{-iHt} |ψ₀⟩` under a general Hermitian Hamiltonian `H`
-via spectral diagonalization (`PRL_main.tex:262`). -/
 noncomputable def evolveVec (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian) (t : ℝ)
     (ψ₀ : EuclideanSpace ℂ (Fin d)) : EuclideanSpace ℂ (Fin d) :=
   fromEigenbasis H hH (eigenEvolveVec hH.eigenvalues t (toEigenbasis H hH ψ₀))
@@ -901,7 +764,6 @@ theorem pureTraceDist_evolveVec_eq_eigenEvolveVec (H : Matrix (Fin d) (Fin d) �
         (eigenEvolveVec hH.eigenvalues t (toEigenbasis H hH ψ₀)) := by
   rw [← pureTraceDist_toEigenbasis H hH ψ₀ (evolveVec H hH t ψ₀), toEigenbasis_evolveVec]
 
-/-- Schrödinger time evolution on `PureState d` under a general Hermitian Hamiltonian `H`. -/
 noncomputable def evolvePureState (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian)
     (t : ℝ) (ψ₀ : PureState d) : PureState d :=
   ⟨evolveVec H hH t ψ₀.1, isPureStateVec_evolveVec hH ψ₀.2⟩
@@ -930,10 +792,6 @@ theorem continuous_evolvePureState (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHe
     simpa [dist_eq_norm] using hball s hs
   exact (PureState.dist_le_norm_sub _ _).trans_lt hlt
 
-/-! #### Expectation Values and Central Moments of the Hamiltonian -/
-
-/-- The quantum expectation value `⟨A⟩ = Re ⟨ψ₀ | A | ψ₀⟩ = Re Tr(|ψ₀⟩⟨ψ₀| A)` of an operator
-`A : Matrix (Fin d) (Fin d) ℂ` in state `ψ₀` (`PRL_main.tex:262`). -/
 noncomputable def expectation (ψ₀ : EuclideanSpace ℂ (Fin d))
     (A : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
   (⟪ψ₀, A.toEuclideanLin ψ₀⟫_ℂ).re
@@ -942,8 +800,6 @@ theorem expectation_def (ψ₀ : EuclideanSpace ℂ (Fin d)) (A : Matrix (Fin d)
     expectation ψ₀ A = (⟪ψ₀, A.toEuclideanLin ψ₀⟫_ℂ).re :=
   rfl
 
-/-- The expectation value `expectation ψ₀ A` agrees with the real part of the matrix trace
-`Tr(|ψ₀⟩⟨ψ₀| A)`. -/
 theorem expectation_eq_re_trace (ψ₀ : EuclideanSpace ℂ (Fin d))
     (A : Matrix (Fin d) (Fin d) ℂ) :
     expectation ψ₀ A = ((pureStateMatrix ψ₀ * A).trace).re := by
@@ -956,7 +812,6 @@ theorem expectation_eq_re_trace (ψ₀ : EuclideanSpace ℂ (Fin d))
   refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
   ring
 
-/-- The mean-shifted Hamiltonian `ΔH = H - ⟨H⟩ I` (`PRL_main.tex:262`). -/
 noncomputable def shiftedHamiltonian (ψ₀ : EuclideanSpace ℂ (Fin d))
     (H : Matrix (Fin d) (Fin d) ℂ) : Matrix (Fin d) (Fin d) ℂ :=
   H - (expectation ψ₀ H : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ)
@@ -966,7 +821,6 @@ theorem shiftedHamiltonian_def (ψ₀ : EuclideanSpace ℂ (Fin d))
     shiftedHamiltonian ψ₀ H = H - (expectation ψ₀ H : ℂ) • (1 : Matrix (Fin d) (Fin d) ℂ) :=
   rfl
 
-/-- The Hamiltonian variance `⟨ΔH²⟩ = ⟨(H - ⟨H⟩ I)²⟩` (`\varsecond`, `PRL_main.tex:262`). -/
 noncomputable def hamiltonianVariance (ψ₀ : EuclideanSpace ℂ (Fin d))
     (H : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
   expectation ψ₀ (shiftedHamiltonian ψ₀ H ^ 2)
@@ -976,7 +830,6 @@ theorem hamiltonianVariance_def (ψ₀ : EuclideanSpace ℂ (Fin d))
     hamiltonianVariance ψ₀ H = expectation ψ₀ (shiftedHamiltonian ψ₀ H ^ 2) :=
   rfl
 
-/-- The fourth central moment `⟨ΔH⁴⟩ = ⟨(H - ⟨H⟩ I)⁴⟩` (`\varfourth`, `PRL_main.tex:262`). -/
 noncomputable def hamiltonianFourthMoment (ψ₀ : EuclideanSpace ℂ (Fin d))
     (H : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
   expectation ψ₀ (shiftedHamiltonian ψ₀ H ^ 4)
@@ -986,14 +839,12 @@ theorem hamiltonianFourthMoment_def (ψ₀ : EuclideanSpace ℂ (Fin d))
     hamiltonianFourthMoment ψ₀ H = expectation ψ₀ (shiftedHamiltonian ψ₀ H ^ 4) :=
   rfl
 
-/-- For a Hermitian matrix `H`, the mean-shifted Hamiltonian `H - ⟨H⟩ I` is Hermitian. -/
 theorem isHermitian_shiftedHamiltonian {ψ₀ : EuclideanSpace ℂ (Fin d)}
     {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian) :
     (shiftedHamiltonian ψ₀ H).IsHermitian := by
   rw [Matrix.IsHermitian, shiftedHamiltonian, Matrix.conjTranspose_sub, Matrix.conjTranspose_smul,
     hH.eq, Matrix.conjTranspose_one, RCLike.star_def, Complex.conj_ofReal]
 
-/-- For a Hermitian matrix `A`, `expectation ψ₀ (A ^ 2) = ‖A.toEuclideanLin ψ₀‖ ^ 2`. -/
 theorem expectation_sq_eq_norm_sq {ψ₀ : EuclideanSpace ℂ (Fin d)}
     {A : Matrix (Fin d) (Fin d) ℂ} (hA : A.IsHermitian) :
     expectation ψ₀ (A ^ 2) = ‖A.toEuclideanLin ψ₀‖ ^ 2 := by
@@ -1002,13 +853,11 @@ theorem expectation_sq_eq_norm_sq {ψ₀ : EuclideanSpace ℂ (Fin d)}
     ← hsymm ψ₀ (A.toEuclideanLin ψ₀)]
   simpa using inner_self_eq_norm_sq (𝕜 := ℂ) (A.toEuclideanLin ψ₀)
 
-/-- The Hamiltonian variance equals `‖ΔH |ψ₀⟩‖²`. -/
 theorem hamiltonianVariance_eq_norm_sq {ψ₀ : EuclideanSpace ℂ (Fin d)}
     {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian) :
     hamiltonianVariance ψ₀ H = ‖(shiftedHamiltonian ψ₀ H).toEuclideanLin ψ₀‖ ^ 2 :=
   expectation_sq_eq_norm_sq (isHermitian_shiftedHamiltonian hH)
 
-/-- The fourth central moment of a Hermitian Hamiltonian equals `‖ΔH² |ψ₀⟩‖²`. -/
 theorem hamiltonianFourthMoment_eq_norm_sq {ψ₀ : EuclideanSpace ℂ (Fin d)}
     {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian) :
     hamiltonianFourthMoment ψ₀ H = ‖((shiftedHamiltonian ψ₀ H) ^ 2).toEuclideanLin ψ₀‖ ^ 2 := by
@@ -1030,7 +879,6 @@ theorem hamiltonianFourthMoment_nonneg {ψ₀ : EuclideanSpace ℂ (Fin d)}
   rw [hamiltonianFourthMoment_eq_norm_sq hH]
   exact sq_nonneg _
 
-/-- By Cauchy-Schwarz, `⟨ΔH²⟩² ≤ ⟨ΔH⁴⟩` for any Hermitian Hamiltonian `H` and pure state `ψ₀`. -/
 theorem sq_hamiltonianVariance_le_hamiltonianFourthMoment {ψ₀ : EuclideanSpace ℂ (Fin d)}
     {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian) (hψ : IsPureStateVec ψ₀) :
     hamiltonianVariance ψ₀ H ^ 2 ≤ hamiltonianFourthMoment ψ₀ H := by
@@ -1045,8 +893,6 @@ theorem sq_hamiltonianVariance_le_hamiltonianFourthMoment {ψ₀ : EuclideanSpac
   rw [hamiltonianFourthMoment_eq_norm_sq hH]
   nlinarith [hamiltonianVariance_nonneg (ψ₀ := ψ₀) hH]
 
-/-- The expectation value of the `m`-th power of a diagonal Hamiltonian `diag(λ₁, …, λ_d)` in
-state `ψ₀` equals `∑_k ‖ψ₀ k‖² λ_k^m`. -/
 theorem expectation_diagonalHamiltonian_pow (lam : Fin d → ℝ)
     (ψ₀ : EuclideanSpace ℂ (Fin d)) (m : ℕ) :
     expectation ψ₀ (diagonalHamiltonian lam ^ m) = ∑ k : Fin d, ‖ψ₀ k‖ ^ 2 * (lam k) ^ m := by
@@ -1067,8 +913,6 @@ theorem expectation_diagonalHamiltonian_pow (lam : Fin d → ℝ)
         ring
   rw [hinner, ← Complex.ofReal_sum, Complex.ofReal_re]
 
-/-- Transforming `shiftedHamiltonian ψ₀ H` to the eigenbasis of `H` yields the shifted diagonal
-Hamiltonian in the eigenbasis state `toEigenbasis H hH ψ₀`. -/
 theorem toEigenbasis_shiftedHamiltonian_pow (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian)
     (ψ₀ : EuclideanSpace ℂ (Fin d)) (m : ℕ) (ψ : EuclideanSpace ℂ (Fin d)) :
     toEigenbasis H hH ((shiftedHamiltonian ψ₀ H ^ m).toEuclideanLin ψ) =
@@ -1097,8 +941,6 @@ theorem toEigenbasis_shiftedHamiltonian_pow (H : Matrix (Fin d) (Fin d) ℂ) (hH
     rw [pow_succ', Matrix.toLpLin_mul_same, LinearMap.comp_apply, hstep, ih,
       pow_succ', Matrix.toLpLin_mul_same, LinearMap.comp_apply]
 
-/-- The Hamiltonian variance `⟨ΔH²⟩` is invariant under unitary transformation to the eigenbasis
-of `H`. -/
 theorem hamiltonianVariance_eq_eigenbasis {ψ₀ : EuclideanSpace ℂ (Fin d)}
     {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian) (hψ : IsPureStateVec ψ₀) :
     hamiltonianVariance ψ₀ H =
@@ -1109,8 +951,6 @@ theorem hamiltonianVariance_eq_eigenbasis {ψ₀ : EuclideanSpace ℂ (Fin d)}
     (⟪ψ₀, (shiftedHamiltonian ψ₀ H ^ 2).toEuclideanLin ψ₀⟫_ℂ).re, ← h1, norm_toEigenbasis,
     hψ.norm_eq_one, mul_one]
 
-/-- The fourth central moment `⟨ΔH⁴⟩` is invariant under unitary transformation to the eigenbasis
-of `H`. -/
 theorem hamiltonianFourthMoment_eq_eigenbasis {ψ₀ : EuclideanSpace ℂ (Fin d)}
     {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian) (hψ : IsPureStateVec ψ₀) :
     hamiltonianFourthMoment ψ₀ H =
@@ -1122,8 +962,6 @@ theorem hamiltonianFourthMoment_eq_eigenbasis {ψ₀ : EuclideanSpace ℂ (Fin d
     hψ.norm_eq_one, mul_one]
 
 end EvolutionAndMoments
-
-/-! ### 4. Schatten-1 Trace Norm Equivalence for Pure States -/
 
 section SchattenTraceNorm
 
@@ -1197,9 +1035,6 @@ private lemma trace_hermitian_sq_eq_sum_eigenvalues_sq {A : Matrix (Fin d) (Fin 
     Matrix.diagonal_apply_eq, Pi.pow_apply, ← Complex.ofReal_pow, ← Complex.ofReal_sum,
     Complex.ofReal_re]
 
-/-- For unit pure state vectors `ψ` and `φ`, half the Schatten-1 trace norm
-`(1 / 2) * ‖|ψ⟩⟨ψ| - |φ⟩⟨φ|‖₁` equals `pureTraceDist ψ φ = √(1 - |⟨ψ | φ⟩|²)`
-(`PRL_main.tex:276, 426`). -/
 theorem pureTraceDist_eq_half_traceNorm {ψ φ : EuclideanSpace ℂ (Fin d)}
     (hψ : IsPureStateVec ψ) (hφ : IsPureStateVec φ) :
     pureTraceDist ψ φ =

@@ -1,15 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarSubregionClustering
 
-/-!
-# Clustering for arbitrary shapes with a fixed cross-time width
-
-A Lorentz-square separation `d²` and cross-time bound `D` earn a coordinate-time
-locality collar of radius `sqrt (d² + D²) - D`. The actual free-field analytic
-estimate therefore has constant `exp (2*pi*m*D)`, independent of spatial size,
-region shape and observables. Simultaneous Poincare transport covers every local
-operator in the transformed regions. The original uniform arbitrary-region HK
-predicate and generic OS reconstruction remain unchanged.
--/
+/-! Clustering for arbitrary shapes with a fixed cross-time width — A Lorentz-square separation `d²` and cross-time bound `D` earn a coordinate-time locality collar of radius. -/
 
 noncomputable section
 open Set Filter
@@ -21,7 +12,6 @@ open FreeScalarLocalityBoundaryMatching FreeScalarSpatialExponentialClustering
 open FreeScalarLorentzFrameClustering FreeScalarInvariantDistanceClustering
 open FreeScalarSubregionClustering
 
-/-- Guaranteed coordinate-time collar radius from separation and cross-time width. -/
 def collarRadius (d D : ℝ) : ℝ := Real.sqrt (d ^ 2 + D ^ 2) - D
 
 theorem collarRadius_pos {d D : ℝ} (hd : 0 < d) (hD : 0 ≤ D) :
@@ -43,7 +33,6 @@ theorem distance_sub_width_le_radius {d D : ℝ} (hd : 0 ≤ d) :
   rw [Real.sqrt_sq hd] at hs
   exact sub_le_sub_right hs D
 
-/-- The actual time shift retains the project's Lorentz signature (-,+,+,+). -/
 theorem time_shift_square (x y : MinkowskiSpace) (t : ℝ) :
     lorentzInner (y + Pi.single 0 t - x) (y + Pi.single 0 t - x) =
       lorentzInner (x - y) (x - y) + 2 * t * (x 0 - y 0) - t ^ 2 := by
@@ -54,8 +43,6 @@ theorem time_shift_square (x y : MinkowskiSpace) (t : ℝ) :
     Pi.single_eq_of_ne (by decide : (3 : Fin 4) ≠ 0), add_zero]
   ring
 
-/-- Arbitrary shapes and spatial diameters are allowed: the two explicit geometric
-bounds earn the locality interval used by the actual analytic continuation. -/
 theorem time_collar {O V : Set MinkowskiSpace} {d D : ℝ}
     (hd : 0 < d) (hD : 0 ≤ D)
     (hwidth : ∀ x ∈ O, ∀ y ∈ V, |x 0 - y 0| ≤ D)
@@ -79,7 +66,6 @@ theorem time_collar {O V : Set MinkowskiSpace} {d D : ℝ}
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- The earned collar feeds the actual holomorphic continuation and operator norms. -/
 theorem covariance_le_radius {O V : Set MinkowskiSpace} {d D : ℝ}
     (hd : 0 < d) (hD : 0 ≤ D)
     (hwidth : ∀ x ∈ O, ∀ y ∈ V, |x 0 - y 0| ≤ D)
@@ -92,7 +78,6 @@ theorem covariance_le_radius {O V : Set MinkowskiSpace} {d D : ℝ}
   FreeScalarLocalityDecay.vacuum_covariance_le_norms m hm O V
     (collarRadius_pos hd hD) (time_collar hd hD hwidth hsep) A B
 
-/-- The constant depends only on the chosen cross-time bound, not spatial size. -/
 theorem covariance_le_distance {O V : Set MinkowskiSpace} {d D : ℝ}
     (hd : 0 < d) (hD : 0 ≤ D)
     (hwidth : ∀ x ∈ O, ∀ y ∈ V, |x 0 - y 0| ≤ D)
@@ -117,16 +102,12 @@ theorem covariance_le_distance {O V : Set MinkowskiSpace} {d D : ℝ}
       mul_le_mul_of_nonneg_left he (by positivity)
     _ = _ := by ring
 
-/-- Actual covariance is invariant under simultaneous public Poincare transport. -/
 theorem localCovariance_transform (g : PoincareCover) (O V : Set MinkowskiSpace)
     (A : regionAlgebra m hm O) (B : regionAlgebra m hm V) :
     localCovariance m hm (poincareActOnRegion g O) (poincareActOnRegion g V)
       (transform m hm g O A) (transform m hm g V B) = localCovariance m hm O V A B := by
   simp only [localCovariance, embed_transform, ← map_mul, vacuumState_invariant]
 
-/-- Surjectivity of actual covariance transport covers all target-region operators.
-The width hypothesis is measured in the original common frame, and separation is
-stated in the transformed regions. -/
 theorem frame_covariance_le_distance (g : PoincareCover) (O V : Set MinkowskiSpace)
     {d D : ℝ} (hd : 0 < d) (hD : 0 ≤ D)
     (hwidth : ∀ x ∈ O, ∀ y ∈ V, |x 0 - y 0| ≤ D)
@@ -150,8 +131,6 @@ theorem frame_covariance_le_distance (g : PoincareCover) (O V : Set MinkowskiSpa
   rw [localCovariance_transform, norm_transform, norm_transform]
   exact covariance_le_distance m hm hd hD hwidth hs a b
 
-/-- One positive constant precedes every region, frame, operator and distance.
-Only the fixed cross-time width is chosen before this constant. -/
 theorem uniform_time_width_bound (D : ℝ) (hD : 0 ≤ D) :
     ∃ C : ℝ, C = Real.exp ((2 * Real.pi * m) * D) ∧ 0 < C ∧
       ∀ (g : PoincareCover) (O V : Set MinkowskiSpace),
@@ -169,8 +148,6 @@ theorem uniform_time_width_bound (D : ℝ) (hD : 0 ≤ D) :
   intro g O V A B d hd hw hs
   exact frame_covariance_le_distance m hm g O V hd hD hw hs A B
 
-/-- Bounded region pairs have some finite cross-time bound. The bound is allowed
-to depend on the pair; this does not create one universal HK constant. -/
 theorem exists_time_width_of_bounded {O V : Set MinkowskiSpace}
     (hO : Bornology.IsBounded O) (hV : Bornology.IsBounded V) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ x ∈ O, ∀ y ∈ V, |x 0 - y 0| ≤ D := by
@@ -185,8 +162,6 @@ theorem exists_time_width_of_bounded {O V : Set MinkowskiSpace}
       (by simpa only [Real.norm_eq_abs] using norm_le_pi_norm y 0)
     _ ≤ R + S := add_le_add (hxR x hx) (hyS y hy)
 
-/-- Every bounded pair has a constant before every operator and distance, with
-no spatial-shape restriction. Its dependence on the pair is explicit in the order. -/
 theorem bounded_pair_bound (O V : Set MinkowskiSpace)
     (hO : Bornology.IsBounded O) (hV : Bornology.IsBounded V) :
     ∃ C : ℝ, 0 < C ∧ ∀ (g : PoincareCover),
@@ -204,7 +179,6 @@ theorem bounded_pair_bound (O V : Set MinkowskiSpace)
   intro g A B d hd hs
   exact frame_covariance_le_distance m hm g O V hd hD hw hs A B
 
-/-- Concrete rational point whose coordinate-time collar has exactly radius two. -/
 def sharpPoint : MinkowskiSpace := ![(3 : ℝ), 5, 0, 0]
 
 theorem sharp_geometry :
@@ -213,9 +187,6 @@ theorem sharp_geometry :
       collarRadius 4 3 = 2 := by
   norm_num [sharpPoint, lorentz_square, collarRadius, Matrix.cons_val_two, Matrix.cons_val_three]
 
-/-- The rational pair attains the guaranteed collar. A larger coordinate-time
-collar fails at a null displacement. This limits this method, not the physical
-covariance estimate and not the original HK assertion. -/
 theorem sharp_collar_control :
     (∀ t : ℝ, |t| < 2 →
       poincareActOnRegion (timeElement t) {sharpPoint} ⊆ causalComplement {0}) ∧
@@ -241,7 +212,6 @@ theorem sharp_collar_control :
     rw [time_shift_square, sharp_geometry.2.1] at hp
     norm_num [sharpPoint] at hp
 
-/-- The actual support mode and every spatial translate have cross-time width two. -/
 theorem mode_time_width (L : ℝ) :
     ∀ x ∈ modeRegion m hm, ∀ y ∈ translatedMode m hm L, |x 0 - y 0| ≤ 2 := by
   intro x hx y hy
@@ -253,8 +223,6 @@ theorem mode_time_width (L : ℝ) :
   simp only [Pi.add_apply, Pi.single_eq_of_ne (by decide : (0 : Fin 4) ≠ 1), add_zero]
   exact (abs_sub _ _).trans (by linarith)
 
-/-- The original-distance prefactor improves to exp(4*pi*m) for the genuine
-support-localized mode family, in every simultaneous public Poincare frame. -/
 theorem modeCorrelation_width_bound (g : PoincareCover)
     (C : regionAlgebra m hm (modeRegion m hm))
     (hC : vacuumState m hm (embed m hm (modeRegion m hm) C) = 0)
@@ -303,9 +271,6 @@ theorem modeCorrelation_width_bound (g : PoincareCover)
   rw [hr] at hb
   simpa only [pow_two, mul_assoc] using hb
 
-/-- The sharper estimate acts on a nonscalar, positive-variance actual observable.
-Its correlation is nonzero at zero and tends to zero at infinity; no separated
-cross coefficient is asserted nonzero. -/
 theorem nontrivial_time_width_control :
     ∃ C : regionAlgebra m hm (modeRegion m hm),
       vacuumState m hm (embed m hm (modeRegion m hm) C) = 0 ∧
@@ -341,10 +306,6 @@ example (g : PoincareCover) :
   have h := mode_family_geometry m hm g (by norm_num : (4 : ℝ) < 5)
   exact ⟨h.2.2.1, by simpa only [show (5 : ℝ) - 4 = 1 by norm_num] using h.2.2.2.2.2.2⟩
 
-#check uniform_time_width_bound
-#check bounded_pair_bound
-#check sharp_collar_control
-#check nontrivial_time_width_control
 assert_pure_kernel collarRadius
 assert_pure_kernel collarRadius_pos
 assert_pure_kernel collarRadius_identity
@@ -364,11 +325,4 @@ assert_pure_kernel sharp_collar_control
 assert_pure_kernel mode_time_width
 assert_pure_kernel modeCorrelation_width_bound
 assert_pure_kernel nontrivial_time_width_control
-#print axioms time_collar
-#print axioms covariance_le_radius
-#print axioms uniform_time_width_bound
-#print axioms bounded_pair_bound
-#print axioms sharp_collar_control
-#print axioms modeCorrelation_width_bound
-#print axioms nontrivial_time_width_control
 end PhysProof.FreeScalarTimeWidthClustering

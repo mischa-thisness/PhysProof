@@ -2,17 +2,7 @@ import PhysProof.Physics.QFT.HKClustering.Fredenhagen
 import PhysProof.Physics.QFT.HKClustering.FredenhagenOperator
 import PhysProof.Physics.QFT.FreeField.FreeScalarLocalityBoundaryMatching
 
-/-!
-# Fredenhagen's theorem on a `WightmanTheory`
-
-`qft.hasMassGap Δ` is a statement about the spectral measure of `P₀`. `translations_generated` defines
-`P₀` as the Stone generator of `t ↦ U(t e₀, 1)`, with the repo's generator convention
-`A x = lim (U t x - x) / (i t)`. So `U(t e₀, 1) = e^{i t P₀}` with no `2π`
-(`time_eq_expOp`), and the rate in the theorem is exactly `Δ`.
-
-The nondegeneracy clause is a hypothesis. `WightmanTheory.vacuum_unique` speaks only of vectors fixed
-by the whole cover. The sibling file `WightmanNondegeneracy.lean` shows what can be derived.
--/
+/-! Fredenhagen's theorem on a `WightmanTheory` — `qft.hasMassGap Δ` is a statement about the spectral measure of `P₀`. -/
 
 noncomputable section
 open Set Filter MeasureTheory
@@ -24,7 +14,6 @@ open Fredenhagen FredenhagenOperator FreeScalarLocalityBoundaryMatching BoundedT
 variable {FI : Type*} [Fintype FI] [DecidableEq FI]
   {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- A Wightman theory has a unit vector, so its Hilbert space is nontrivial. -/
 theorem nontrivial_of (qft : WightmanTheory FI H) : Nontrivial H := by
   refine ⟨⟨qft.vacuum, 0, ?_⟩⟩
   intro h
@@ -32,7 +21,6 @@ theorem nontrivial_of (qft : WightmanTheory FI H) : Nontrivial H := by
   rw [h, norm_zero] at hn
   exact zero_ne_one hn
 
-/-- **The translation in direction `μ` is the spectral group of any PVM representing `P_μ`.** -/
 theorem coordinate_eq_expOp (qft : WightmanTheory FI H) (μ : Fin 4) (E : BorelPVM H)
     (hE : RepresentsBW (qft.energyMomentumOp μ) (qft.momentum_selfAdjoint μ) E) (t : ℝ) :
     qft.poincareRep ((Pi.single μ t : MinkowskiSpace), (1 : SL2C)) = E.expOp t := by
@@ -46,13 +34,10 @@ theorem coordinate_eq_expOp (qft : WightmanTheory FI H) (μ : Fin 4) (E : BorelP
   rw [← hG t, hG']
   rfl
 
-/-- **Normalisation: `U(t e₀, 1) = e^{i t P₀}`, with no factor of `2π`.** The right side is
-`∫ e^{i t λ} dE(λ)` for the spectral measure on which `qft.hasMassGap` is defined. -/
 theorem time_eq_expOp (qft : WightmanTheory FI H) (t : ℝ) :
     qft.poincareRep (timeElement t) = qft.spectralMeasureH.pvm.expOp t :=
   coordinate_eq_expOp qft 0 _ qft.spectralMeasureH.represents t
 
-/-- The group law of the representation, on inverses. -/
 theorem rep_mul_inv (qft : WightmanTheory FI H) (g : PoincareCover) :
     qft.poincareRep g * qft.poincareRep g⁻¹ = 1 := by
   rw [← qft.poincareRep_mul, mul_inv_cancel, qft.poincareRep_one]
@@ -71,7 +56,6 @@ theorem rep_inv_apply (qft : WightmanTheory FI H) (g : PoincareCover) (x : H) :
   have h := congrArg (fun T : H →L[ℂ] H => T x) (rep_inv_mul qft g)
   simpa using h
 
-/-- `timeElement` negates in the cover. -/
 theorem timeElement_inv' (t : ℝ) : (timeElement t)⁻¹ = timeElement (-t) := by
   apply Prod.ext
   · change -lorentzAction (sl2c_to_lorentz (1 : SL2C)⁻¹) (Pi.single 0 t : MinkowskiSpace) =
@@ -82,28 +66,20 @@ theorem timeElement_inv' (t : ℝ) : (timeElement t)⁻¹ = timeElement (-t) := 
   · change (1 : SL2C)⁻¹ = 1
     simp
 
-/-- The energy spectrum of a Wightman theory lies below no negative number. -/
 theorem neg_energy_zero (qft : WightmanTheory FI H) :
     qft.spectralMeasureH.pvm.proj (Iio 0) measurableSet_Iio = OrthogonalProjection.zero :=
   haveI := nontrivial_of qft
   WightmanTheory.spectralMeasureH_vanishes_below_zero qft
 
-/-! ## The nondegeneracy hypothesis, in three equivalent forms -/
-
-/-- **The zero spectral subspace of `P₀` is contained in the line of the vacuum.**
-Primary form of the hypothesis that `WightmanTheory` does not state. -/
 def ZeroEnergyNondegenerate (qft : WightmanTheory FI H) : Prop :=
   ∀ ψ : H, (qft.spectralMeasureH.pvm.proj {0} (measurableSet_singleton 0)).toClm ψ = ψ →
     ∃ c : ℂ, ψ = c • qft.vacuum
 
-/-- Uniqueness under time translation alone: the form closest to `vacuum_unique`. -/
 def TimeUniqueVacuum (qft : WightmanTheory FI H) : Prop :=
   ∀ ψ : H, (∀ t : ℝ, qft.poincareRep (timeElement t) ψ = ψ) → ∃ c : ℂ, ψ = c • qft.vacuum
 
-/-- A vector fixed by the group is a zero vector of the generator, in any PVM form. -/
 theorem proj_zero_of_expOp_fixed (E : BorelPVM H) (ψ : H) (h : ∀ t : ℝ, E.expOp t ψ = ψ) :
     (E.proj {0} (measurableSet_singleton 0)).toClm ψ = ψ := by
-  -- `E.unitaryGroup` fixes `ψ`, so `ψ` is in the generator's domain with value `0`.
   have hsa := BorelPVM.unbOperatorB_isSelfAdjoint E idℂ idℂ_measurable
     BorelPVM.idℂ_real
   have hgen := BorelPVM.unitaryGroup_generator E
@@ -134,7 +110,6 @@ theorem proj_zero_of_expOp_fixed (E : BorelPVM H) (ψ : H) (h : ∀ t : ℝ, E.e
     exact tendsto_const_nhds
   exact tendsto_nhds_unique hspec h0
 
-/-- A vector in the zero spectral subspace is fixed by the group. -/
 theorem expOp_fixed_of_proj_zero (E : BorelPVM H) (ψ : H)
     (h : (E.proj {0} (measurableSet_singleton 0)).toClm ψ = ψ) (t : ℝ) : E.expOp t ψ = ψ := by
   let s : Set ℝ := {0}
@@ -161,7 +136,6 @@ theorem expOp_fixed_of_proj_zero (E : BorelPVM H) (ψ : H)
   rw [show (E.proj s hs).toClm ψ = ψ from h] at ha
   exact ha
 
-/-- Zero spectral vector of `P₀` iff fixed by every time translation. -/
 theorem mem_zero_iff_time_fixed (qft : WightmanTheory FI H) (ψ : H) :
     (qft.spectralMeasureH.pvm.proj {0} (measurableSet_singleton 0)).toClm ψ = ψ ↔
       ∀ t : ℝ, qft.poincareRep (timeElement t) ψ = ψ := by
@@ -175,7 +149,6 @@ theorem mem_zero_iff_time_fixed (qft : WightmanTheory FI H) (ψ : H) :
     rw [← time_eq_expOp]
     exact h t
 
-/-- The vacuum lies in the zero spectral subspace: this much *is* derivable. -/
 theorem vacuum_mem_zero (qft : WightmanTheory FI H) :
     (qft.spectralMeasureH.pvm.proj {0} (measurableSet_singleton 0)).toClm qft.vacuum = qft.vacuum :=
   (mem_zero_iff_time_fixed qft _).mpr fun _ => qft.vacuum_invariant _
@@ -192,7 +165,6 @@ theorem inner_vacuum_self (qft : WightmanTheory FI H) : inner ℂ qft.vacuum qft
   rw [inner_self_eq_norm_sq_to_K, qft.vacuum_norm]
   simp
 
-/-- The rank-one form, which is the shape the abstract theorem consumes. -/
 theorem zeroEnergyNondegenerate_iff_rankOne (qft : WightmanTheory FI H) :
     ZeroEnergyNondegenerate qft ↔
       (qft.spectralMeasureH.pvm.proj {0} (measurableSet_singleton 0)).toClm =
@@ -218,7 +190,6 @@ theorem zeroEnergyNondegenerate_iff_rankOne (qft : WightmanTheory FI H) :
     rw [h] at hψ
     exact hψ.symm
 
-/-- The kernel form: `P₀ v = 0` forces `v ∈ ℂ Ω`, Fredenhagen's wording. -/
 theorem zeroEnergyNondegenerate_iff_kernel (qft : WightmanTheory FI H) :
     ZeroEnergyNondegenerate qft ↔
       ∀ v : (qft.energyMomentumOp 0).domain, (qft.energyMomentumOp 0).toFun v = 0 →
@@ -231,9 +202,6 @@ theorem zeroEnergyNondegenerate_iff_kernel (qft : WightmanTheory FI H) :
     obtain ⟨hd, h0⟩ := (mem_ker_iff hrep ψ).mpr hψ
     exact h ⟨ψ, hd⟩ h0
 
-/-! ## `qft.hasMassGap` plus nondegeneracy is the abstract hypothesis -/
-
-/-- **The spectral hypotheses of Fredenhagen's theorem on a Wightman theory, at `m = Δ`.** -/
 theorem gappedVacuum_of_hasMassGap (qft : WightmanTheory FI H) {Δ : ℝ} (hgap : qft.hasMassGap Δ)
     (hnd : ZeroEnergyNondegenerate qft) :
     GappedVacuum qft.spectralMeasureH.pvm Δ qft.vacuum := by
@@ -269,8 +237,6 @@ theorem gappedVacuum_of_hasMassGap (qft : WightmanTheory FI H) {Δ : ℝ} (hgap 
   rw [hcong, BorelPVM.proj_pair_add E measurableSet_Iio measurableSet_Ioo hd Ψ, hneg, hmid]
   simp [OrthogonalProjection.zero]
 
-/-- **(a) Fredenhagen's theorem on a Wightman theory, with his exact prefactor and `m = Δ`.**
-`A` and `B` are bounded on `H`, with `[U(t e₀) A U(-t e₀), B] = 0` for `|t| ≤ τ`. -/
 theorem wightman_fredenhagen (qft : WightmanTheory FI H) {Δ τ : ℝ} (hgap : qft.hasMassGap Δ)
     (hnd : ZeroEnergyNondegenerate qft) (hτ : 0 < τ) (A B : H →L[ℂ] H)
     (hcomm : ∀ t : ℝ, |t| ≤ τ →
@@ -287,7 +253,6 @@ theorem wightman_fredenhagen (qft : WightmanTheory FI H) {Δ τ : ℝ} (hgap : q
   rw [← time_eq_expOp, ← time_eq_expOp]
   exact hcomm t ht
 
-/-- The open-interval form with the commutation written in the theorem's own predicate. -/
 theorem commutesOnCollar_of_rep (qft : WightmanTheory FI H) {r : ℝ} {A B : H →L[ℂ] H}
     (hcomm : ∀ t : ℝ, |t| < r →
       Commute ((qft.poincareRep (timeElement t)).comp (A.comp (qft.poincareRep (timeElement (-t))))) B) :
@@ -295,15 +260,5 @@ theorem commutesOnCollar_of_rep (qft : WightmanTheory FI H) {r : ℝ} {A B : H �
   intro t ht
   rw [← time_eq_expOp, ← time_eq_expOp]
   exact hcomm t ht
-
-#print axioms coordinate_eq_expOp
-#print axioms time_eq_expOp
-#print axioms mem_zero_iff_time_fixed
-#print axioms vacuum_mem_zero
-#print axioms zeroEnergyNondegenerate_iff_timeUnique
-#print axioms zeroEnergyNondegenerate_iff_rankOne
-#print axioms zeroEnergyNondegenerate_iff_kernel
-#print axioms gappedVacuum_of_hasMassGap
-#print axioms wightman_fredenhagen
 
 end PhysProof.WightmanTie

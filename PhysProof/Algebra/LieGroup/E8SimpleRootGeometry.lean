@@ -2,21 +2,13 @@ import PhysProof.Algebra.LieGroup.E8CartanGeometry
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.Reflection
 
-/-!
-# Concrete E8 simple roots and their reflections
-
-Eight explicit vectors in real coordinate space realize the proved Bourbaki
-Cartan matrix. They form a basis, and their actual orthogonal reflections
-preserve the integer span. These are root-geometry foundations, not a
-dimension theorem for a Serre quotient or a compact-group construction.
--/
+/-! Concrete E8 simple roots and their reflections — Eight explicit vectors in real coordinate space realize the Bourbaki Cartan matrix. -/
 
 noncomputable section
 namespace PhysProof.E8SimpleRootGeometry
 
 open Matrix E8CartanGeometry
 
-/-- Simple-root rows, in the same numbering as the actual Cartan matrix. -/
 def roots : Matrix (Fin 8) (Fin 8) ℝ :=
   !![1/2, -1/2, -1/2, -1/2, -1/2, -1/2, -1/2, 1/2;
      1, 1, 0, 0, 0, 0, 0, 0;
@@ -26,8 +18,6 @@ def roots : Matrix (Fin 8) (Fin 8) ℝ :=
      0, 0, 0, -1, 1, 0, 0, 0;
      0, 0, 0, 0, -1, 1, 0, 0;
      0, 0, 0, 0, 0, -1, 1, 0]
-
-#check roots
 
 theorem gram : roots * rootsᵀ = cartan := by
   ext i j
@@ -46,7 +36,6 @@ theorem root_ne_zero (i : Fin 8) : roots i ≠ 0 := by
   have := root_square i
   simp [h] at this
 
-/-- The explicit root matrix is invertible, using the earned Cartan determinant. -/
 theorem roots_isUnit : IsUnit roots := by
   apply (Matrix.isUnit_iff_isUnit_det _).mpr
   apply isUnit_iff_ne_zero.mpr
@@ -63,7 +52,6 @@ theorem roots_span : Submodule.span ℝ (Set.range roots) = ⊤ := by
   rw [← range_vecMulLinear roots]
   exact LinearMap.range_eq_top.mpr (Matrix.vecMul_surjective_iff_isUnit.mpr roots_isUnit)
 
-/-- The linear form used by the actual Euclidean root reflection. -/
 def rootForm (i : Fin 8) : Module.Dual ℝ (Fin 8 → ℝ) :=
   { toFun := fun x => roots i ⬝ᵥ x
     map_add' := dotProduct_add _
@@ -71,11 +59,8 @@ def rootForm (i : Fin 8) : Module.Dual ℝ (Fin 8 → ℝ) :=
 
 theorem rootForm_self (i : Fin 8) : rootForm i (roots i) = 2 := root_square i
 
-/-- Reflection in the hyperplane perpendicular to the ith simple root. -/
 def reflection (i : Fin 8) : (Fin 8 → ℝ) ≃ₗ[ℝ] (Fin 8 → ℝ) :=
   Module.reflection (rootForm_self i)
-
-#check reflection
 
 theorem reflection_apply (i : Fin 8) (x : Fin 8 → ℝ) :
     reflection i x = x - (roots i ⬝ᵥ x) • roots i :=
@@ -91,7 +76,6 @@ theorem reflection_root (i j : Fin 8) :
 theorem reflection_self (i : Fin 8) : reflection i (roots i) = -roots i :=
   Module.reflection_apply_self (rootForm_self i)
 
-/-- The same transformation preserves the full Euclidean bilinear form. -/
 theorem reflection_dot (i : Fin 8) (x y : Fin 8 → ℝ) :
     reflection i x ⬝ᵥ reflection i y = x ⬝ᵥ y := by
   simp only [reflection_apply, sub_dotProduct, dotProduct_sub,
@@ -102,7 +86,6 @@ theorem reflection_dot (i : Fin 8) (x y : Fin 8 → ℝ) :
 theorem reflection_square (i : Fin 8) (x : Fin 8 → ℝ) :
     reflection i x ⬝ᵥ reflection i x = x ⬝ᵥ x := reflection_dot i x x
 
-/-- The lattice is the integer span of these concrete roots. -/
 def rootLattice : Submodule ℤ (Fin 8 → ℝ) := Submodule.span ℤ (Set.range roots)
 
 theorem root_mem_lattice (i : Fin 8) : roots i ∈ rootLattice :=
@@ -133,7 +116,6 @@ theorem reflection_lattice_iff (i : Fin 8) (x : Fin 8 → ℝ) :
     simpa only [reflection_involutive i x] using reflection_mem_lattice i h
   · exact reflection_mem_lattice i
 
-/-- Adjacent roots are moved by the actual reflection. -/
 theorem adjacent_control : reflection 0 (roots 2) = roots 2 + roots 0 := by
   rw [reflection_root, E8CartanGeometry.adjacent_control]
   simp
@@ -142,7 +124,6 @@ theorem adjacent_moved : reflection 0 (roots 2) ≠ roots 2 := by
   rw [adjacent_control]
   simpa using root_ne_zero 0
 
-/-- The actual orthogonal root is fixed. -/
 theorem orthogonal_control : reflection 0 (roots 1) = roots 1 := by
   rw [reflection_root, E8CartanGeometry.orthogonal_control]
   simp
@@ -169,10 +150,5 @@ assert_pure_kernel reflection_lattice_iff
 assert_pure_kernel adjacent_control
 assert_pure_kernel adjacent_moved
 assert_pure_kernel orthogonal_control
-
-#print axioms gram
-#print axioms roots_linearIndependent
-#print axioms reflection_dot
-#print axioms reflection_lattice_iff
 
 end PhysProof.E8SimpleRootGeometry

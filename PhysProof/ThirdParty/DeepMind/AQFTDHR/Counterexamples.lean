@@ -30,53 +30,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
-/-!
-# Concrete Localization Posets, Non-Vacuity Models, and Sharpness Counterexamples
-
-Formalization of Section 2.3 (`\subsection{Meaningful examples}`, lines `867–905`) of *Where
-Charged Sectors are Localizable: A Viewpoint from Covariant Cohomology* (`arXiv:2306.08449`),
-together with concrete joint non-vacuity models and sharpness counterexamples on genuine operator
-carriers, under standard Lean axioms.
-
-## Main declarations
-
-* `CausalPath.homotopic_of_directed`
-* `OpenBall3`, `OpenBall3.strictRel`, `OpenBall3.perp`, `instCausalPosetOpenBall3`,
-  `instCausalSymmetryOpenBall3`
-* `OpenInterval1`, `OpenInterval1.perp`, `originInterval1`, `leftInterval1`, `rightInterval1`,
-  `not_complement_pathConnected_openInterval1`
-* `scalarNet`, `not_hasNonTrivialLocalAlgebras_scalarNet`, `phaseCocycle`,
-  `phaseCocycle_ne_unitCocycle`, `isIrreducible_phaseCocycle`, `braiding_phaseCocycle_self`
-* `not_exists_isometry_range_zero`, `no_isometry_range_zero`,
-  `not_splitsProjection_zero_intertwiner`, `not_exists_directSum_scalarNet`,
-  `not_exists_isDirectSum_scalarNet`
-* `scalarNet_two_globalVN_ne_top`, `diagProjTwo`, `unconstrained_intertwiner_proj_scalarNet2`,
-  `nonconstant_local_intertwiner_without_transporter`, `outerSymmetryRep`,
-  `outerSymmetryRep_covariant_and_not_mem_alg`
-
-## Source correspondence
-
-* Section 2.3 (4D Minkowski double cones parameterized by Cauchy-slice open 3-balls and
-  translation symmetries): `OpenBall3`, `instCausalPosetOpenBall3`, and
-  `instCausalSymmetryOpenBall3`.
-* Section 2.3 (disconnectivity of causal complements of double cones in 2D Minkowski space):
-  `OpenInterval1` and `not_complement_pathConnected_openInterval1`.
-* Concrete reference observable net and non-trivial irreducible covariant 1-cocycle:
-  `scalarNet`, `phaseCocycle`, `phaseCocycle_ne_unitCocycle`, `isIrreducible_phaseCocycle`, and
-  `braiding_phaseCocycle_self`.
-
-## Formalization Notes
-
-* Section 2.2 (Borchers property at `E = 0`) and Section 3.2 (subobject splitting at `e = 0`):
-  `no_isometry_range_zero` and `not_splitsProjection_zero_intertwiner`.
-* Section 3.2 (direct-sum closure without non-trivial local algebras):
-  `not_exists_directSum_scalarNet` and `not_exists_isDirectSum_scalarNet`.
-* Section 3.3 (necessity of local algebra / transporter compatibility and innerness of symmetry
-  implementers when `globalVN` is factorial without being irreducible):
-  `unconstrained_intertwiner_proj_scalarNet2`,
-  `nonconstant_local_intertwiner_without_transporter`, and
-  `outerSymmetryRep_covariant_and_not_mem_alg`.
--/
+/-! Concrete Localization Posets, Non-Vacuity Models, and Sharpness Counterexamples — Formalization of Section 2.3 (`\subsection{Meaningful examples}`, lines `867–905`) of *Where. -/
 
 @[expose] public section
 
@@ -84,13 +38,10 @@ namespace Papers.arxiv_2306_08449
 
 open scoped Papers.arxiv_2306_08449
 
-/-! ### Upward-directed posets are simply connected -/
-
 section DirectedSimpleConnectedness
 
 variable {K : Type*} [PartialOrder K]
 
-/-- The 1-simplex `x → M` with support `M` determined by an upper bound `x ≤ M`. -/
 @[reducible]
 def coneSimplex1 (x M : K) (hx : x ≤ M) : Simplex1 K :=
   ⟨M, x, M, le_rfl, hx⟩
@@ -137,8 +88,6 @@ private theorem exists_upper_bound_inSet (hdir : ∀ x y : K, ∃ m : K, x ≤ m
     obtain ⟨M, hbM, hMM₁⟩ := hdir b.supp M₁
     exact ⟨M, hbM, CausalPath.inSet_mono (fun _ hx => le_trans hx hMM₁) hM₁⟩
 
-/-- In any upward-directed poset, every pair of simplicial paths sharing the same endpoints is
-homotopic. -/
 theorem CausalPath.homotopic_of_directed (hdir : ∀ x y : K, ∃ m : K, x ≤ m ∧ y ≤ m)
     {a o : K} (p q : CausalPath K a o) : CausalPath.Homotopic p q := by
   obtain ⟨M₁, hp₁⟩ := exists_upper_bound_inSet hdir p
@@ -152,23 +101,14 @@ theorem CausalPath.homotopic_of_directed (hdir : ∀ x y : K, ∃ m : K, x ≤ m
 
 end DirectedSimpleConnectedness
 
-/-! ### 3D Cauchy-slice open-ball poset for 4D Minkowski double cones -/
-
-/-- Standard double cones centered on the `{t = 0}` Cauchy hyperplane in 4-dimensional Minkowski
-spacetime, parameterized by their open 3-balls `B(center, radius) ⊂ ℝ³`. -/
 @[ext]
 structure OpenBall3 where
-  /-- Spatial center in `ℝ³`. -/
   center : EuclideanSpace ℝ (Fin 3)
-  /-- Positive radius of the open 3-ball. -/
   radius : ℝ
-  /-- Strict positivity of the radius. -/
   radius_pos : 0 < radius
 
 namespace OpenBall3
 
-/-- Double-cone inclusion `o₁ ≤ o₂`, equivalent to `dist o₁.center o₂.center + o₁.radius ≤
-o₂.radius`. -/
 instance instLE : LE OpenBall3 where
   le o₁ o₂ := dist o₁.center o₂.center + o₁.radius ≤ o₂.radius
 
@@ -179,7 +119,6 @@ theorem le_def (o₁ o₂ : OpenBall3) :
 theorem le_iff (o₁ o₂ : OpenBall3) :
     o₁ ≤ o₂ ↔ dist o₁.center o₂.center + o₁.radius ≤ o₂.radius := Iff.rfl
 
-/-- Partial order on `OpenBall3` induced by double-cone inclusion. -/
 instance instPartialOrder : PartialOrder OpenBall3 where
   le_refl o := by simp [le_iff]
   le_trans o₁ o₂ o₃ h₁₂ h₂₃ := by
@@ -195,7 +134,6 @@ instance instPartialOrder : PartialOrder OpenBall3 where
     have hd : dist o₁.center o₂.center = 0 := by linarith
     exact OpenBall3.ext (dist_eq_zero.mp hd) (by linarith)
 
-/-- Closure inclusion `cl(o₁) ⊂ o₂` on `OpenBall3`. -/
 def strictRel (o₁ o₂ : OpenBall3) : Prop :=
   dist o₁.center o₂.center + o₁.radius < o₂.radius
 
@@ -206,8 +144,6 @@ theorem strictRel_def (o₁ o₂ : OpenBall3) :
 theorem strictRel_iff (o₁ o₂ : OpenBall3) :
     strictRel o₁ o₂ ↔ dist o₁.center o₂.center + o₁.radius < o₂.radius := Iff.rfl
 
-/-- Causal disjointness `J(cl(o₁)) ∩ cl(o₂) = ∅` on `OpenBall3`, equivalent to Euclidean closure
-disjointness `o₁.radius + o₂.radius < dist o₁.center o₂.center` in `{t = 0}`. -/
 def perp (o₁ o₂ : OpenBall3) : Prop :=
   o₁.radius + o₂.radius < dist o₁.center o₂.center
 
@@ -218,13 +154,11 @@ theorem perp_def (o₁ o₂ : OpenBall3) :
 theorem perp_iff (o₁ o₂ : OpenBall3) :
     perp o₁ o₂ ↔ o₁.radius + o₂.radius < dist o₁.center o₂.center := Iff.rfl
 
-/-- The standard unit ball centered at the origin in `ℝ³`. -/
 def unitBall : OpenBall3 := ⟨0, 1, zero_lt_one⟩
 
 @[simp] theorem unitBall_center : unitBall.center = 0 := rfl
 @[simp] theorem unitBall_radius : unitBall.radius = 1 := rfl
 
-/-- Standard first basis unit vector `(1, 0, 0)` in `ℝ³`. -/
 def e0Vec : EuclideanSpace ℝ (Fin 3) := !₂[1, 0, 0]
 
 private theorem norm_e0Vec : ‖e0Vec‖ = 1 := by
@@ -233,11 +167,9 @@ private theorem norm_e0Vec : ‖e0Vec‖ = 1 := by
     dsimp [e0Vec]; norm_num
   nlinarith [norm_nonneg e0Vec]
 
-/-- Explicit 3D cross product on `EuclideanSpace ℝ (Fin 3)`. -/
 def cross3 (u v : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   !₂[u 1 * v 2 - u 2 * v 1, u 2 * v 0 - u 0 * v 2, u 0 * v 1 - u 1 * v 0]
 
-/-- Explicit 3D Euclidean dot product on `EuclideanSpace ℝ (Fin 3)`. -/
 def dot3 (u v : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   u 0 * v 0 + u 1 * v 1 + u 2 * v 2
 
@@ -327,7 +259,6 @@ private theorem exists_unit_dir (x y : EuclideanSpace ℝ (Fin 3)) :
       exact inv_mul_cancel₀ hd
     · rw [smul_smul, mul_inv_cancel₀ hd, one_smul, add_sub_cancel]
 
-/-- Any two open 3-balls lie inside a common larger open 3-ball (`OpenBall3` is upward directed). -/
 theorem exists_common_upper_bound (a b : OpenBall3) :
     ∃ M : OpenBall3, a ≤ M ∧ b ≤ M := by
   have hpos : 0 < ‖a.center‖ + a.radius + ‖b.center‖ + b.radius + 1 := by
@@ -464,8 +395,6 @@ private theorem orthonormal_perp_path (o : OpenBall3)
   refine ⟨q₂.comp p₁, CausalPath.inSet_comp _ _ _ |>.mpr ⟨?_, hp₁⟩⟩
   simpa [q₂] using hp₂
 
-/-- Concrete `CausalPoset` instance on 3D Cauchy-slice open balls representing standard double
-cones in 4D Minkowski spacetime. -/
 instance instCausalPosetOpenBall3 : CausalPoset OpenBall3 where
   nonempty := ⟨unitBall⟩
   strictRel := strictRel
@@ -555,7 +484,6 @@ instance instCausalPosetOpenBall3 : CausalPoset OpenBall3 where
     exact ⟨hp_rad₂, hp_arc₂, hp_arc₁, hp_rad₁⟩
   k7 := CausalPath.homotopic_of_directed exists_common_upper_bound
 
-/-- Spatial translation action of `Multiplicative (EuclideanSpace ℝ (Fin 3))` on `OpenBall3`. -/
 instance instMulActionTranslation :
     MulAction (Multiplicative (EuclideanSpace ℝ (Fin 3))) OpenBall3 where
   smul g o := ⟨Multiplicative.toAdd g + o.center, o.radius, o.radius_pos⟩
@@ -573,7 +501,6 @@ theorem smul_center (g : Multiplicative (EuclideanSpace ℝ (Fin 3))) (o : OpenB
 theorem smul_radius (g : Multiplicative (EuclideanSpace ℝ (Fin 3))) (o : OpenBall3) :
     (g • o).radius = o.radius := rfl
 
-/-- Translation covariance instance (`CausalSymmetry`) on `OpenBall3`. -/
 instance instCausalSymmetryOpenBall3 :
     CausalSymmetry OpenBall3 (Multiplicative (EuclideanSpace ℝ (Fin 3))) where
   smul_mono g {a o} h := by simpa [le_iff, dist_add_left] using h
@@ -582,22 +509,14 @@ instance instCausalSymmetryOpenBall3 :
 
 end OpenBall3
 
-/-! ### Disconnectivity of causal complements of double cones in 2D Minkowski space -/
-
-/-- Open intervals `(center - radius, center + radius) ⊂ ℝ` parameterizing standard double cones
-centered on `{t = 0}` in 2-dimensional Minkowski spacetime. -/
 @[ext]
 structure OpenInterval1 where
-  /-- Spatial center in `ℝ`. -/
   center : ℝ
-  /-- Positive half-width of the interval. -/
   radius : ℝ
-  /-- Positivity of the radius. -/
   radius_pos : 0 < radius
 
 namespace OpenInterval1
 
-/-- Inclusion of 1D double cones: `|I₁.center - I₂.center| + I₁.radius ≤ I₂.radius`. -/
 instance instLE : LE OpenInterval1 where
   le I₁ I₂ := |I₁.center - I₂.center| + I₁.radius ≤ I₂.radius
 
@@ -605,7 +524,6 @@ instance instLE : LE OpenInterval1 where
 theorem le_iff (I₁ I₂ : OpenInterval1) :
     I₁ ≤ I₂ ↔ |I₁.center - I₂.center| + I₁.radius ≤ I₂.radius := Iff.rfl
 
-/-- Partial order on `OpenInterval1`. -/
 instance instPartialOrder : PartialOrder OpenInterval1 where
   le_refl I := by simp [le_iff]
   le_trans I₁ I₂ I₃ h₁₂ h₂₃ := by
@@ -619,7 +537,6 @@ instance instPartialOrder : PartialOrder OpenInterval1 where
     have hzero : |I₁.center - I₂.center| = 0 := by linarith
     exact OpenInterval1.ext (sub_eq_zero.mp (abs_eq_zero.mp hzero)) (by linarith)
 
-/-- Causal disjointness `I₁.radius + I₂.radius < |I₁.center - I₂.center|` of 1D double cones. -/
 def perp (I₁ I₂ : OpenInterval1) : Prop :=
   I₁.radius + I₂.radius < |I₁.center - I₂.center|
 
@@ -659,17 +576,12 @@ private theorem center_lt_of_path_inSet_perp {o : OpenInterval1} :
 
 end OpenInterval1
 
-/-- The reference interval `(-1, 1)` centered at `0`. -/
 def originInterval1 : OpenInterval1 := ⟨0, 1, zero_lt_one⟩
 
-/-- The interval `(-4, -2)` in the left component of the causal complement of `(-1, 1)`. -/
 def leftInterval1 : OpenInterval1 := ⟨-3, 1, zero_lt_one⟩
 
-/-- The interval `(2, 4)` in the right component of the causal complement of `(-1, 1)`. -/
 def rightInterval1 : OpenInterval1 := ⟨3, 1, zero_lt_one⟩
 
-/-- In 2-dimensional Minkowski space, the causal complement of the double cone `(-1, 1)` contains
-both `(-4, -2)` and `(2, 4)`, yet no simplicial path inside the causal complement connects them. -/
 theorem not_complement_pathConnected_openInterval1 :
     OpenInterval1.perp leftInterval1 originInterval1 ∧
       OpenInterval1.perp rightInterval1 originInterval1 ∧
@@ -683,12 +595,8 @@ theorem not_complement_pathConnected_openInterval1 :
   dsimp [rightInterval1, originInterval1] at hlt
   linarith
 
-/-! ### Concrete scalar observable net and non-unit covariant 1-cocycle -/
-
 section ScalarNetAndPhaseCocycle
 
-/-- Concrete observable net over `OpenBall3` on any nontrivial Hilbert space `H` with local
-algebras `𝒜(o) = ⊥ = ℂ · 1_H` and trivial translation representation `rep = 1`. -/
 noncomputable def scalarNet (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] [Nontrivial H] :
     ObservableNet OpenBall3 (Multiplicative (EuclideanSpace ℝ (Fin 3))) H where
@@ -771,7 +679,6 @@ private theorem eq_zero_or_one_of_mem_bot_isStarProjection {H : Type*}
       exact Or.inr (by simp [hc1])
     · exact absurd hone one_ne_zero
 
-/-- The scalar observable net `scalarNet H` does not satisfy `HasNonTrivialLocalAlgebras`. -/
 theorem not_hasNonTrivialLocalAlgebras_scalarNet (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] [Nontrivial H] :
     ¬ (scalarNet H).HasNonTrivialLocalAlgebras := by
@@ -781,7 +688,6 @@ theorem not_hasNonTrivialLocalAlgebras_scalarNet (H : Type*) [NormedAddCommGroup
   · exact hne0 rfl
   · exact hne1 rfl
 
-/-- Unitary character `g ↦ exp(i · (toAdd g)_0)` of the 3D spatial translation group. -/
 noncomputable def translationPhaseChar
     (g : Multiplicative (EuclideanSpace ℝ (Fin 3))) : ℂ :=
   Complex.exp ((Multiplicative.toAdd g 0 : ℂ) * Complex.I)
@@ -805,8 +711,6 @@ theorem translationPhaseChar_mul_star (g : Multiplicative (EuclideanSpace ℝ (F
     translationPhaseChar g * star (translationPhaseChar g) = 1 := by
   rw [mul_comm]; exact star_translationPhaseChar_mul g
 
-/-- Non-unit covariant 1-cocycle on `scalarNet ℂ` twisting translation covariance by
-`translationPhaseChar`. -/
 noncomputable def phaseCocycle : CovariantCocycle (scalarNet ℂ) where
   op g _ := translationPhaseChar g • 1
   op_mem_alg g _ := SMulMemClass.smul_mem (translationPhaseChar g) (one_mem _)
@@ -833,7 +737,6 @@ theorem phaseCocycle_evalPath {a o : OpenBall3} (p : CausalPath OpenBall3 a o) :
   | single _ => simp
   | step _ _ ih => simp [ih]
 
-/-- `phaseCocycle` is strictly distinct from the trivial cocycle `unitCocycle (scalarNet ℂ)`. -/
 theorem phaseCocycle_ne_unitCocycle : phaseCocycle ≠ unitCocycle (scalarNet ℂ) := by
   intro heq
   let g : Multiplicative (EuclideanSpace ℝ (Fin 3)) :=
@@ -846,7 +749,6 @@ theorem phaseCocycle_ne_unitCocycle : phaseCocycle ≠ unitCocycle (scalarNet �
   simp [hchr] at h
   norm_num at h
 
-/-- `phaseCocycle` is an irreducible object of `Z^1_c(scalarNet ℂ)`. -/
 theorem isIrreducible_phaseCocycle : phaseCocycle.IsIrreducible := by
   intro t
   have hconst : ∀ a : OpenBall3, t.app a = t.app OpenBall3.unitBall := fun a => by
@@ -862,7 +764,6 @@ private theorem phaseCocycle_evalRhoAt (a : OpenBall3) {a₂ o₂ : OpenBall3}
   | single _ => simp
   | step _ _ ih => simp [ih]
 
-/-- The permutation symmetry `braiding phaseCocycle phaseCocycle` is the identity intertwiner. -/
 theorem braiding_phaseCocycle_self :
     braiding phaseCocycle phaseCocycle = Intertwiner.id (phaseCocycle.tensor phaseCocycle) := by
   refine Intertwiner.ext (funext fun a => ?_)
@@ -873,12 +774,8 @@ theorem braiding_phaseCocycle_self :
 
 end ScalarNetAndPhaseCocycle
 
-/-! ### Sharpness counterexamples for zero projections, direct sums, and innerness -/
-
 section Counterexamples
 
-/-- On any nontrivial Hilbert space `H`, no bounded operator `V` is simultaneously an isometry
-(`star V * V = 1`) and has zero range projection (`V * star V = 0`). -/
 theorem not_exists_isometry_range_zero {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] [Nontrivial H] :
     ¬ ∃ V : H →L[ℂ] H, star V * V = 1 ∧ V * star V = 0 := by
@@ -889,9 +786,6 @@ theorem not_exists_isometry_range_zero {H : Type*} [NormedAddCommGroup H]
       _ = 0 := by rw [hzero, mul_zero, zero_mul]
   exact one_ne_zero h1
 
-/-- Counterexample to an unrestricted Borchers property at `E = 0`: on `scalarNet ℂ`, there exist
-regions `o, a : OpenBall3` with `strictRel o a` and a `*`-projection `E ∈ 𝒜(o)` (`E = 0`) that is
-not of the form `V * star V` for any isometry `V ∈ 𝒜(a)`. -/
 theorem no_isometry_range_zero :
     ∃ (o a : OpenBall3) (E : ℂ →L[ℂ] ℂ),
       CausalPoset.strictRel o a ∧ E ∈ (scalarNet ℂ).alg o ∧ IsStarProjection E ∧
@@ -904,9 +798,6 @@ theorem no_isometry_range_zero :
   · rintro ⟨V, _, hiso, hzero⟩
     exact not_exists_isometry_range_zero ⟨V, hiso, hzero⟩
 
-/-- Counterexample to unrestricted subobject splitting at `e = 0`: the zero intertwiner on
-`unitCocycle (scalarNet ℂ)` is a `*`-projection in `covariantCocycleCStarCategory (scalarNet ℂ)`
-that fails `CStarCategory.SplitsProjection`. -/
 theorem not_splitsProjection_zero_intertwiner :
     (covariantCocycleCStarCategory (scalarNet ℂ)).IsStarProjection
         (0 : Intertwiner (unitCocycle (scalarNet ℂ)) (unitCocycle (scalarNet ℂ))) ∧
@@ -923,8 +814,6 @@ theorem not_splitsProjection_zero_intertwiner :
     congrArg (fun t => t.app OpenBall3.unitBall) hzero
   exact not_exists_isometry_range_zero ⟨w.app OpenBall3.unitBall, hiso_app, hzero_app⟩
 
-/-- Counterexample to direct-sum closure without `HasNonTrivialLocalAlgebras`: on `scalarNet ℂ`,
-`unitCocycle (scalarNet ℂ)` admits no direct sum with itself in `Z^1_c(scalarNet ℂ)`. -/
 theorem not_exists_directSum_scalarNet :
     ¬ ∃ (Z : CovariantCocycle (scalarNet ℂ))
       (w v : Intertwiner (unitCocycle (scalarNet ℂ)) Z),
@@ -954,7 +843,6 @@ theorem not_exists_directSum_scalarNet :
     rwa [add_sub_cancel_right, sub_self] at h
   exact one_ne_zero h10
 
-/-- `CStarCategory.IsDirectSum` formulation of `not_exists_directSum_scalarNet`. -/
 theorem not_exists_isDirectSum_scalarNet :
     ¬ ∃ (Z : CovariantCocycle (scalarNet ℂ))
       (ι : ∀ i : Fin ([unitCocycle (scalarNet ℂ), unitCocycle (scalarNet ℂ)].length),
@@ -973,13 +861,11 @@ theorem not_exists_isDirectSum_scalarNet :
     (Fin.sum_univ_two (fun i : Fin 2 => (ι i).comp (ι i).star)).symm.trans hsum
   exact not_exists_directSum_scalarNet ⟨Z, ι 0, ι 1, hw_iso, hv_iso, hsum'⟩
 
-/-- Two-dimensional complex Hilbert space `ℂ²` is nontrivial, enabling `scalarNet` on `ℂ²`. -/
 local instance instNontrivialEuclideanTwo : Nontrivial (EuclideanSpace ℂ (Fin 2)) :=
   ⟨0, PiLp.single 2 (0 : Fin 2) (1 : ℂ), fun h => by
     have h0 := congrArg (fun v : EuclideanSpace ℂ (Fin 2) => v 0) h
     simp at h0⟩
 
-/-- Coordinate projection `diag(1, 0)` on `EuclideanSpace ℂ (Fin 2)`. -/
 noncomputable def diagProjTwo : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2) :=
   VonNeumannAlgebra.diagTwoStarAlgHom ![1, 0]
 
@@ -1010,18 +896,12 @@ theorem diagProjTwo_not_mem_bot :
   · exact diagProjTwo_ne_zero h
   · exact diagProjTwo_ne_one h
 
-/-- On `H₂ = EuclideanSpace ℂ (Fin 2)`, `scalarNet H₂` is factorial (`globalVN = ⊥`) without being
-irreducible (`globalVN ≠ ⊤`). -/
 theorem scalarNet_two_globalVN_ne_top :
     (scalarNet (EuclideanSpace ℂ (Fin 2))).globalVN ≠ ⊤ := by
   rw [scalarNet_globalVN]
   intro h
   exact diagProjTwo_not_mem_bot (h.symm ▸ VonNeumannAlgebra.mem_top)
 
-/-- On the non-irreducible factorial net `scalarNet (EuclideanSpace ℂ (Fin 2))`, the non-scalar
-projection `diagProjTwo` commutes with every local algebra, the reference symmetry representation,
-and the localized maps and covariant representation of `cocycleToMorphism (unitCocycle _)`, yet no
-nonzero non-identity projection exists in `Intertwiner (unitCocycle _) (unitCocycle _)`. -/
 theorem unconstrained_intertwiner_proj_scalarNet2 :
     let net₂ := scalarNet (EuclideanSpace ℂ (Fin 2))
     let ι := cocycleToMorphism (unitCocycle net₂)
@@ -1065,9 +945,6 @@ theorem unconstrained_intertwiner_proj_scalarNet2 :
     · exact hne0 (Intertwiner.ext_at OpenBall3.unitBall h0)
     · exact hne1 (Intertwiner.ext_at OpenBall3.unitBall h1)
 
-/-- Without `intertwine_transporter`, a local operator field `t_o ∈ 𝒜(o)` on `scalarNet ℂ` can
-intertwine both the localized maps and covariant representations of `cocycleToMorphism (unitCocycle
-_)` while being non-constant across `OpenBall3`, violating irreducibility of the identity object. -/
 theorem nonconstant_local_intertwiner_without_transporter :
     let net := scalarNet ℂ
     let ι := cocycleToMorphism (unitCocycle net)
@@ -1094,8 +971,6 @@ theorem nonconstant_local_intertwiner_without_transporter :
     simp only [cocycleToMorphism_transporter, unitCocycle_transporter, mul_one, one_mul, t] at h
     norm_num at h
 
-/-- Outer unitary representation `g ↦ diag(translationPhaseChar g, 1)` of the 3D translation group
-on `EuclideanSpace ℂ (Fin 2)`. -/
 noncomputable def outerSymmetryRep :
     Multiplicative (EuclideanSpace ℝ (Fin 3)) →*
       unitary (EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)) where
@@ -1125,11 +1000,6 @@ noncomputable def outerSymmetryRep :
     rw [← map_mul]; congr 1
     ext i; fin_cases i <;> simp [translationPhaseChar_mul]
 
-/-- On `net₂ = scalarNet (EuclideanSpace ℂ (Fin 2))`, `outerSymmetryRep` implements covariance of
-the identity net morphism `cocycleToMorphism (unitCocycle net₂)` and commutes with all charge
-transporters, yet the reconstructed operator `star (net₂.repOp g) * 1 * outerSymmetryRep g * 1`
-fails to lie in `net₂.alg b.supp` (and even in `net₂.globalVN`), demonstrating the necessity of
-`CovariantNetMorphism.rep_inner`. -/
 theorem outerSymmetryRep_covariant_and_not_mem_alg :
     let net₂ := scalarNet (EuclideanSpace ℂ (Fin 2))
     let ι := cocycleToMorphism (unitCocycle net₂)

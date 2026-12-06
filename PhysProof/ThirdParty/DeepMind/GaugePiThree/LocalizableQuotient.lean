@@ -25,14 +25,7 @@ import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import TauCeti.Geometry.Manifold.SmoothApprox
 
-/-!
-# Physical Gauge Group Quotient `𝒢^∞ / 𝒢^∞_0 ≃* π₃(G, 1)`
-
-Formalization of the basepoint-trivial physical gauge quotient theorem in Section 4.3
-(`SciPostversion2__1_.tex:538-544`) of Borsboom and Posthuma (`arXiv:2502.16151v4`):
-
-* `boundaryTrivialModExpEquivPiThree`: `𝒢^∞ / 𝒢^∞_0 ≃* π_ 3 G 1`.
--/
+/-! Physical Gauge Group Quotient `𝒢^∞ / 𝒢^∞_0 ≃* π₃(G, 1)` — Formalization of the basepoint-trivial physical gauge quotient theorem in Section 4.3. -/
 
 public section
 
@@ -210,7 +203,6 @@ theorem boundaryTrivialToPiThree_ker
         (1, TauCeti.cubeToSphere 3 y) = 1
       rw [TauCeti.liftProdCubeToSphere_apply]; exact H.apply_one y
 
-/-- Group isomorphism `𝒢^∞ / 𝒢^∞_0 ≃* π_3(G, 1)` (`SciPostversion2__1_.tex:542`). -/
 def boundaryTrivialModExpEquivPiThree
     [CompleteSpace EG] [FiniteDimensional ℝ EG] [IG.Boundaryless] :
     (boundaryTrivialGaugeSubgroup IG G ⧸ expGeneratedTrivialSubgroup IG G) ≃*

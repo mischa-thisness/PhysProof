@@ -27,36 +27,7 @@ public import Mathlib.Analysis.Normed.Ring.Basic
 
 import Mathlib.Tactic.NoncommRing
 
-/-!
-# Iterated Adjoint Actions and Formal Lie Bracket Expressions
-
-This module provides iterated adjoint operators `ad_X^k Y` and constructive syntactic Lie
-bracket trees in two or `N` generators (`BinaryLieExpr` and `MultiLieExpr`), together with
-homogeneous degree tracking, Jacobi-identity reduction to right-nested commutators, and
-nonnegative rational linear combinations of commutator norms used in `arXiv:2607.07692v1`.
-
-## Main declarations
-
-* `Papers.arxiv_2607_07692.adPow`: iterated commutator `ad_X^k Y`.
-* `Papers.arxiv_2607_07692.BinaryLieExpr`: formal Lie bracket trees in two generators `A, B`,
-  with `deg`, `eval`, `adPowExpr`, and `toRightNested`.
-* `Papers.arxiv_2607_07692.evalBinaryLieList`, `Papers.arxiv_2607_07692.evalBinaryNormComb`,
-  `Papers.arxiv_2607_07692.evalBinaryPolyNormComb`,
-  `Papers.arxiv_2607_07692.flattenPolyNormComb`: evaluation and triangle-inequality flattening of
-  homogeneous degree-`j` commutator norm combinations.
-* `Papers.arxiv_2607_07692.MultiLieExpr`, `Papers.arxiv_2607_07692.evalMultiLieList`,
-  `Papers.arxiv_2607_07692.evalMultiNormComb`: formal Lie bracket trees in `N` generators.
-
-## Source correspondence
-
-* Formalizes the nested commutator and homogeneous Lie polynomial structures appearing in
-  `BBCHZ.tex` Section 1, Section 2.3 (Corollary 1),
-  Section 4, Section 5 (Corollary 2), and Section 6.
-
-## Formalization Notes
-
-None.
--/
+/-! Iterated Adjoint Actions and Formal Lie Bracket Expressions — This module provides iterated adjoint operators `ad_X^k Y` and constructive syntactic Lie. -/
 
 public section
 
@@ -64,7 +35,6 @@ namespace Papers.arxiv_2607_07692
 
 section SkewHelpers
 
-/-- Commutators of skew-adjoint elements remain skew-adjoint. -/
 theorem commutator_mem_skewAdjoint {𝒜 : Type*} [Ring 𝒜] [StarRing 𝒜] {x y : 𝒜}
     (hx : x ∈ skewAdjoint 𝒜) (hy : y ∈ skewAdjoint 𝒜) :
     x * y - y * x ∈ skewAdjoint 𝒜 := by
@@ -76,13 +46,10 @@ end SkewHelpers
 
 section AdjointPower
 
-/-- Iterated adjoint action `ad_X^k Y` in an associative ring, defined by `ad_X^0 Y = Y` and
-`ad_X^(k+1) Y = X * ad_X^k Y - ad_X^k Y * X`. -/
 def adPow {𝒜 : Type*} [Ring 𝒜] (X : 𝒜) : ℕ → 𝒜 → 𝒜
   | 0, Y => Y
   | k + 1, Y => X * adPow X k Y - adPow X k Y * X
 
-/-- Definitional equation for `adPow`. -/
 theorem adPow_def {𝒜 : Type*} [Ring 𝒜] (X : 𝒜) (k : ℕ) (Y : 𝒜) :
     adPow X k Y = Nat.rec Y (fun _ acc => X * acc - acc * X) k := by
   induction k with
@@ -98,21 +65,18 @@ theorem adPow_succ {𝒜 : Type*} [Ring 𝒜] (X : 𝒜) (k : ℕ) (Y : 𝒜) :
     adPow X (k + 1) Y = X * adPow X k Y - adPow X k Y * X := by
   rw [adPow]
 
-/-- Applying `ad_X^(k+1) Y` equals applying `ad_X^k` to `[X, Y]`. -/
 theorem adPow_succ_right {𝒜 : Type*} [Ring 𝒜] (X : 𝒜) (k : ℕ) (Y : 𝒜) :
     adPow X (k + 1) Y = adPow X k (X * Y - Y * X) := by
   induction k with
   | zero => simp
   | succ k ih => rw [adPow_succ, ih, ← adPow_succ]
 
-/-- Additive index law `ad_X^(m + n) Y = ad_X^m (ad_X^n Y)`. -/
 theorem adPow_add {𝒜 : Type*} [Ring 𝒜] (X : 𝒜) (m n : ℕ) (Y : 𝒜) :
     adPow X (m + n) Y = adPow X m (adPow X n Y) := by
   induction m with
   | zero => simp
   | succ m ih => simp [Nat.succ_add, adPow_succ, ih]
 
-/-- Self-commutator vanishes for all `k ≥ 1`: `ad_X^k X = 0`. -/
 theorem adPow_self {𝒜 : Type*} [Ring 𝒜] (X : 𝒜) (k : ℕ) :
     adPow X (k + 1) X = 0 := by
   rw [adPow_succ_right, sub_self]
@@ -184,7 +148,6 @@ end AdjointPower
 
 section BinaryLie
 
-/-- Formal Lie bracket tree in two generators `A` and `B`. -/
 inductive BinaryLieExpr : Type
   | genA : BinaryLieExpr
   | genB : BinaryLieExpr
@@ -193,7 +156,6 @@ inductive BinaryLieExpr : Type
 
 namespace BinaryLieExpr
 
-/-- Homogeneous degree (number of generator occurrences `A` and `B`) of a Lie bracket tree. -/
 def deg : BinaryLieExpr → ℕ
   | genA => 1
   | genB => 1
@@ -204,7 +166,6 @@ def deg : BinaryLieExpr → ℕ
 @[simp] theorem deg_bracket (e₁ e₂ : BinaryLieExpr) :
     deg (bracket e₁ e₂) = e₁.deg + e₂.deg := by rw [deg]
 
-/-- Evaluates a formal Lie bracket tree at elements `A, B` of an associative ring. -/
 def eval {𝒜 : Type*} [Ring 𝒜] (A B : 𝒜) : BinaryLieExpr → 𝒜
   | genA => A
   | genB => B
@@ -216,7 +177,6 @@ def eval {𝒜 : Type*} [Ring 𝒜] (A B : 𝒜) : BinaryLieExpr → 𝒜
     eval A B (bracket e₁ e₂) = e₁.eval A B * e₂.eval A B - e₂.eval A B * e₁.eval A B := by
   rw [eval]
 
-/-- Evaluating a Lie bracket tree on skew-adjoint elements produces a skew-adjoint element. -/
 theorem eval_mem_skewAdjoint {𝒜 : Type*} [Ring 𝒜] [StarRing 𝒜] {A B : 𝒜}
     (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) (e : BinaryLieExpr) :
     e.eval A B ∈ skewAdjoint 𝒜 := by
@@ -225,7 +185,6 @@ theorem eval_mem_skewAdjoint {𝒜 : Type*} [Ring 𝒜] [StarRing 𝒜] {A B : �
   | genB => exact hB
   | bracket e₁ e₂ ih₁ ih₂ => exact commutator_mem_skewAdjoint ih₁ ih₂
 
-/-- Syntactic iterated bracket `ad_{e₁}^k e₂`. -/
 def adPowExpr : ℕ → BinaryLieExpr → BinaryLieExpr → BinaryLieExpr
   | 0, _, e₂ => e₂
   | k + 1, e₁, e₂ => bracket e₁ (adPowExpr k e₁ e₂)
@@ -253,23 +212,17 @@ theorem eval_adPowExpr {𝒜 : Type*} [Ring 𝒜] (A B : 𝒜) (k : ℕ) (e₁ e
   | zero => simp
   | succ k ih => simp [adPowExpr_succ, ih]
 
-/-- Non-empty generator word representing a right-nested commutator
-`[V₁, [V₂, ..., [V_{n-1}, V_n]...]]`, where `true` denotes `A` and `false` denotes `B`. -/
 structure RightNestedWord : Type where
-  /-- Leading generator (`true` for `A`, `false` for `B`). -/
   head : Bool
-  /-- Remaining generators in right-nested order. -/
   tail : List Bool
   deriving DecidableEq, Repr
 
-/-- Length (number of generators) of a right-nested commutator word. -/
 def RightNestedWord.len (w : RightNestedWord) : ℕ := 1 + w.tail.length
 
 theorem RightNestedWord.len_def (w : RightNestedWord) :
     w.len = 1 + w.tail.length := by
   rw [RightNestedWord.len]
 
-/-- Evaluates a non-empty generator list as a right-nested commutator. -/
 def evalRightNestedTail {𝒜 : Type*} [Ring 𝒜] (A B : 𝒜) (b : Bool) : List Bool → 𝒜
   | [] => if b then A else B
   | b' :: rest =>
@@ -290,7 +243,6 @@ theorem evalRightNestedTail_cons {𝒜 : Type*} [Ring 𝒜] (A B : 𝒜) (b b' :
         evalRightNestedTail A B b' rest * (if b then A else B) := by
   rw [evalRightNestedTail]
 
-/-- Evaluates a right-nested commutator `[V₁, [V₂, ..., [V_{n-1}, V_n]...]]`. -/
 def RightNestedWord.eval {𝒜 : Type*} [Ring 𝒜] (A B : 𝒜) (w : RightNestedWord) : 𝒜 :=
   evalRightNestedTail A B w.head w.tail
 
@@ -380,8 +332,6 @@ private theorem bracketRightNestedAux_eval {𝒜 : Type*} [Ring 𝒜] (A B : �
     rw [RightNestedWord.eval]
     noncomm_ring
 
-/-- Rewrites any `BinaryLieExpr` as a `ℤ`-linear combination of right-nested commutators of the
-same degree via the Jacobi identity. -/
 def toRightNested : BinaryLieExpr → List (ℤ × RightNestedWord)
   | genA => [(1, ⟨true, []⟩)]
   | genB => [(1, ⟨false, []⟩)]
@@ -390,7 +340,6 @@ def toRightNested : BinaryLieExpr → List (ℤ × RightNestedWord)
       (e₂.toRightNested).flatMap fun (c₂, w₂) =>
         (bracketRightNestedAux w₁.head w₁.tail w₂).map fun (c₃, w₃) => (c₁ * c₂ * c₃, w₃)
 
-/-- Every right-nested commutator in `e.toRightNested` has exact length `e.deg`. -/
 theorem toRightNested_len (e : BinaryLieExpr) :
     ∀ p ∈ e.toRightNested, p.2.len = e.deg := by
   induction e with
@@ -459,7 +408,6 @@ private theorem toRightNested_flatMap_both {𝒜 : Type*} [Ring 𝒜] (A B : �
     rw [toRightNested_flatMap_right, ih]
     noncomm_ring
 
-/-- Evaluating the Jacobi right-nested expansion equals `e.eval A B`. -/
 theorem toRightNested_eval {𝒜 : Type*} [Ring 𝒜] (A B : 𝒜) (e : BinaryLieExpr) :
     ((e.toRightNested).map fun p => p.1 • p.2.eval A B).sum = e.eval A B := by
   induction e with
@@ -474,42 +422,34 @@ theorem toRightNested_eval {𝒜 : Type*} [Ring 𝒜] (A B : 𝒜) (e : BinaryLi
 
 end BinaryLieExpr
 
-/-- Evaluates a `ℚ`-linear combination of formal Lie bracket trees at `(A, B)`. -/
 noncomputable def evalBinaryLieList {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜]
     (L : List (ℚ × BinaryLieExpr)) (A B : 𝒜) : 𝒜 :=
   (L.map fun p => (p.1 : ℝ) • p.2.eval A B).sum
 
-/-- Definitional equation for `evalBinaryLieList`. -/
 theorem evalBinaryLieList_def {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜]
     (L : List (ℚ × BinaryLieExpr)) (A B : 𝒜) :
     evalBinaryLieList L A B = (L.map fun p => (p.1 : ℝ) • p.2.eval A B).sum := by
   rw [evalBinaryLieList]
 
-/-- Evaluates a nonnegative rational linear combination of norms of nested commutators. -/
 noncomputable def evalBinaryNormComb {𝒜 : Type*} [NormedRing 𝒜]
     (T : List (ℚ × BinaryLieExpr)) (A B : 𝒜) : ℝ :=
   (T.map fun p => (p.1 : ℝ) * ‖p.2.eval A B‖).sum
 
-/-- Definitional equation for `evalBinaryNormComb`. -/
 theorem evalBinaryNormComb_def {𝒜 : Type*} [NormedRing 𝒜]
     (T : List (ℚ × BinaryLieExpr)) (A B : 𝒜) :
     evalBinaryNormComb T A B = (T.map fun p => (p.1 : ℝ) * ‖p.2.eval A B‖).sum := by
   rw [evalBinaryNormComb]
 
-/-- Evaluates a nonnegative rational linear combination of norms of Lie polynomials. -/
 noncomputable def evalBinaryPolyNormComb {𝒜 : Type*} [NormedRing 𝒜] [Algebra ℝ 𝒜]
     (B : List (ℚ × List (ℚ × BinaryLieExpr))) (A Bop : 𝒜) : ℝ :=
   (B.map fun b => (b.1 : ℝ) * ‖evalBinaryLieList b.2 A Bop‖).sum
 
-/-- Definitional equation for `evalBinaryPolyNormComb`. -/
 theorem evalBinaryPolyNormComb_def {𝒜 : Type*} [NormedRing 𝒜] [Algebra ℝ 𝒜]
     (B : List (ℚ × List (ℚ × BinaryLieExpr))) (A Bop : 𝒜) :
     evalBinaryPolyNormComb B A Bop =
       (B.map fun b => (b.1 : ℝ) * ‖evalBinaryLieList b.2 A Bop‖).sum := by
   rw [evalBinaryPolyNormComb]
 
-/-- Flattens a linear combination of Lie-polynomial norms into a linear combination of individual
-nested-commutator norms via the triangle inequality. -/
 def flattenPolyNormComb
     (B : List (ℚ × List (ℚ × BinaryLieExpr))) : List (ℚ × BinaryLieExpr) :=
   B.flatMap fun b => b.2.map fun p => (b.1 * |p.1|, p.2)
@@ -522,8 +462,6 @@ private theorem norm_sum_list_le {E : Type*} [SeminormedAddCommGroup E] (l : Lis
     simp only [List.sum_cons, List.map_cons]
     exact (norm_add_le hd tl.sum).trans (add_le_add le_rfl ih)
 
-/-- Triangle-inequality bound comparing `evalBinaryPolyNormComb` and its flattened commutator-norm
-expansion `flattenPolyNormComb`. -/
 theorem evalBinaryPolyNormComb_le_flatten {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜]
     (B : List (ℚ × List (ℚ × BinaryLieExpr))) (hB : ∀ b ∈ B, 0 ≤ b.1) (A Bop : 𝒜) :
     evalBinaryPolyNormComb B A Bop ≤ evalBinaryNormComb (flattenPolyNormComb B) A Bop := by
@@ -550,7 +488,6 @@ theorem evalBinaryPolyNormComb_le_flatten {𝒜 : Type*} [NormedRing 𝒜] [Norm
       simp only [List.map_cons, List.sum_cons, mul_add, ihp, Rat.cast_mul, Rat.cast_abs,
         mul_assoc]
 
-/-- `flattenPolyNormComb` preserves nonnegativity of scalar coefficients and homogeneous degree. -/
 theorem flattenPolyNormComb_mem {d : ℕ}
     (B : List (ℚ × List (ℚ × BinaryLieExpr)))
     (hB : ∀ b ∈ B, 0 ≤ b.1 ∧ ∀ p ∈ b.2, p.2.deg = d) :
@@ -566,7 +503,6 @@ end BinaryLie
 
 section MultiLie
 
-/-- Formal Lie bracket tree in `N` generators `A₁, ..., A_N`. -/
 inductive MultiLieExpr (N : ℕ) : Type
   | gen : Fin N → MultiLieExpr N
   | bracket : MultiLieExpr N → MultiLieExpr N → MultiLieExpr N
@@ -574,7 +510,6 @@ inductive MultiLieExpr (N : ℕ) : Type
 
 namespace MultiLieExpr
 
-/-- Homogeneous degree (number of generator occurrences) of an `N`-generator Lie bracket tree. -/
 def deg {N : ℕ} : MultiLieExpr N → ℕ
   | gen _ => 1
   | bracket e₁ e₂ => e₁.deg + e₂.deg
@@ -583,7 +518,6 @@ def deg {N : ℕ} : MultiLieExpr N → ℕ
 @[simp] theorem deg_bracket {N : ℕ} (e₁ e₂ : MultiLieExpr N) :
     deg (bracket e₁ e₂) = e₁.deg + e₂.deg := by rw [deg]
 
-/-- Evaluates an `N`-generator Lie bracket tree at an `N`-tuple of ring elements. -/
 def eval {N : ℕ} {𝒜 : Type*} [Ring 𝒜] (A : Fin N → 𝒜) : MultiLieExpr N → 𝒜
   | gen i => A i
   | bracket e₁ e₂ => e₁.eval A * e₂.eval A - e₂.eval A * e₁.eval A
@@ -596,8 +530,6 @@ def eval {N : ℕ} {𝒜 : Type*} [Ring 𝒜] (A : Fin N → 𝒜) : MultiLieExp
     eval A (bracket e₁ e₂) = e₁.eval A * e₂.eval A - e₂.eval A * e₁.eval A := by
   rw [eval]
 
-/-- Evaluating an `N`-generator Lie bracket tree on skew-adjoint elements yields a skew-adjoint
-element. -/
 theorem eval_mem_skewAdjoint {N : ℕ} {𝒜 : Type*} [Ring 𝒜] [StarRing 𝒜] {A : Fin N → 𝒜}
     (hA : ∀ i, A i ∈ skewAdjoint 𝒜) (e : MultiLieExpr N) :
     e.eval A ∈ skewAdjoint 𝒜 := by
@@ -605,7 +537,6 @@ theorem eval_mem_skewAdjoint {N : ℕ} {𝒜 : Type*} [Ring 𝒜] [StarRing 𝒜
   | gen i => exact hA i
   | bracket e₁ e₂ ih₁ ih₂ => exact commutator_mem_skewAdjoint ih₁ ih₂
 
-/-- Syntactic iterated bracket `ad_{e₁}^k e₂` in `N` generators. -/
 def adPowExpr {N : ℕ} : ℕ → MultiLieExpr N → MultiLieExpr N → MultiLieExpr N
   | 0, _, e₂ => e₂
   | k + 1, e₁, e₂ => bracket e₁ (adPowExpr k e₁ e₂)
@@ -635,24 +566,19 @@ theorem eval_adPowExpr {N : ℕ} {𝒜 : Type*} [Ring 𝒜] (A : Fin N → 𝒜)
 
 end MultiLieExpr
 
-/-- Evaluates a `ℚ`-linear combination of `N`-generator Lie bracket trees. -/
 noncomputable def evalMultiLieList {N : ℕ} {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜]
     (L : List (ℚ × MultiLieExpr N)) (A : Fin N → 𝒜) : 𝒜 :=
   (L.map fun p => (p.1 : ℝ) • p.2.eval A).sum
 
-/-- Definitional equation for `evalMultiLieList`. -/
 theorem evalMultiLieList_def {N : ℕ} {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜]
     (L : List (ℚ × MultiLieExpr N)) (A : Fin N → 𝒜) :
     evalMultiLieList L A = (L.map fun p => (p.1 : ℝ) • p.2.eval A).sum := by
   rw [evalMultiLieList]
 
-/-- Evaluates a nonnegative rational linear combination of norms of `N`-generator nested
-commutators. -/
 noncomputable def evalMultiNormComb {N : ℕ} {𝒜 : Type*} [NormedRing 𝒜]
     (T : List (ℚ × MultiLieExpr N)) (A : Fin N → 𝒜) : ℝ :=
   (T.map fun p => (p.1 : ℝ) * ‖p.2.eval A‖).sum
 
-/-- Definitional equation for `evalMultiNormComb`. -/
 theorem evalMultiNormComb_def {N : ℕ} {𝒜 : Type*} [NormedRing 𝒜]
     (T : List (ℚ × MultiLieExpr N)) (A : Fin N → 𝒜) :
     evalMultiNormComb T A = (T.map fun p => (p.1 : ℝ) * ‖p.2.eval A‖).sum := by

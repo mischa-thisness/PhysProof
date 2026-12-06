@@ -23,33 +23,9 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import TauCeti.Algebra.Lie.InvariantForm.Positive
 
-/-!
-# Compact Lie Algebras, Centralizers, and Orthogonal Splittings
-
-This module develops iterative Lie generation, Lie/endomorphism centralizers and exponential
-commutativity, bilinear orthogonal splittings, compact Lie algebras (`LieAlgebra.IsCompact`) with
-Bourbaki's `(1) ↔ (3)` characterization, perfect subalgebras in the derived ideal, and concrete
-`[Nontrivial]` witnesses (`u(Fin 2)`, `su(Fin 2)`, and `AffineLine ℝ`).
-
-## Main declarations
-
-* `LieSubalgebra.genSubspace`, `LieSubalgebra.iSup_genSubspace_eq_lieSpan`,
-  `LieAlgebra.centralizer`, `LieAlgebra.endCentralizer`, `LieAlgebra.adCommutant`
-* `ContinuousLinearMap.commute_iff_forall_commute_exp`, `LieAlgebra.endExp`,
-  `LieAlgebra.adCommutant_eq_endCentralizer_exp`
-* `LieIdeal.center_le_killingCompl_top`, `LieIdeal.killingCompl_top_le_radical`,
-  `LinearMap.BilinForm.orthogonal_inf_orthogonal_of_isCompl`,
-  `LinearMap.BilinForm.isCompl_orthogonal_iff_disjoint_orthogonal_top`
-* `LieAlgebra.IsCompact`, `LieAlgebra.isCompact_iff_hasCentralRadical_and_killingForm_nonpos`,
-  `LieAlgebra.orthogonal_derivedSeries_inf_orthogonal_centralizer`,
-  `LieAlgebra.isCompl_centralizer_inf_orthogonal_derivedSeries`
-* `LieAlgebra.perfect_le_derivedSeries_one`, `LieAlgebra.Unitary.derivedSeries_one_u_le_su`,
-  `LieAlgebra.Unitary.le_su_of_le_u_of_perfect`
--/
+/-! Compact Lie Algebras, Centralizers, and Orthogonal Splittings — This module develops iterative Lie generation, Lie/endomorphism centralizers and exponential. -/
 
 public section
-
-/-! ### 1. Iterative Lie subalgebra generation -/
 
 namespace LieSubalgebra
 
@@ -57,13 +33,10 @@ section GenSubspace
 
 variable (R L : Type*) [CommRing R] [LieRing L] [LieAlgebra R L] (X : Set L)
 
-/-- The `i`-th stage `Wᵢ` of iterative Lie subalgebra generation from `X`: `W₀ = span X` and
-`W_{i+1} = Wᵢ + [Wᵢ, Wᵢ]`. -/
 def genSubspace : ℕ → Submodule R L
   | 0 => Submodule.span R X
   | i + 1 => let W := genSubspace i; W ⊔ Submodule.span R {⁅x, y⁆ | (x ∈ W) (y ∈ W)}
 
-/-- Definitional recurrence for `LieSubalgebra.genSubspace`. -/
 theorem genSubspace_def (i : ℕ) :
     genSubspace R L X i = Nat.rec (Submodule.span R X)
       (fun _ W ↦ W ⊔ Submodule.span R {⁅x, y⁆ | (x ∈ W) (y ∈ W)}) i := by
@@ -71,29 +44,23 @@ theorem genSubspace_def (i : ℕ) :
   | zero => rfl
   | succ i ih => simp only [genSubspace, ih]
 
-/-- Base stage `W₀ = Submodule.span R X` of iterative Lie generation. -/
 @[simp, grind =] theorem genSubspace_zero : genSubspace R L X 0 = Submodule.span R X := (rfl)
 
-/-- Recursive step `W_{i+1} = Wᵢ ⊔ span [Wᵢ, Wᵢ]` of iterative Lie generation. -/
 @[simp, grind =] theorem genSubspace_succ (i : ℕ) :
     genSubspace R L X (i + 1) = genSubspace R L X i ⊔
       Submodule.span R {⁅x, y⁆ | (x ∈ genSubspace R L X i) (y ∈ genSubspace R L X i)} := (rfl)
 
 variable {R L X}
 
-/-- The generating set `X` is contained in the zeroth stage `genSubspace R L X 0`. -/
 theorem subset_genSubspace_zero : X ⊆ genSubspace R L X 0 := by
   rw [genSubspace_zero]; exact Submodule.subset_span
 
-/-- One-step monotonicity of `genSubspace R L X`. -/
 theorem genSubspace_le_succ (i : ℕ) : genSubspace R L X i ≤ genSubspace R L X (i + 1) := by
   rw [genSubspace_succ]; exact le_sup_left
 
-/-- Monotonicity of `genSubspace R L X` in the iteration index. -/
 theorem monotone_genSubspace : Monotone (genSubspace R L X) :=
   monotone_nat_of_le_succ genSubspace_le_succ
 
-/-- Every stage `genSubspace R L X i` lies in `(LieSubalgebra.lieSpan R L X).toSubmodule`. -/
 theorem genSubspace_le_lieSpan (i : ℕ) :
     genSubspace R L X i ≤ (LieSubalgebra.lieSpan R L X).toSubmodule := by
   induction i with
@@ -104,8 +71,6 @@ theorem genSubspace_le_lieSpan (i : ℕ) :
     rintro _ ⟨x, hx, y, hy, rfl⟩
     exact (LieSubalgebra.lieSpan R L X).lie_mem (ih hx) (ih hy)
 
-/-- The supremum of `genSubspace R L X` over `ℕ` equals
-`(LieSubalgebra.lieSpan R L X).toSubmodule`. -/
 theorem iSup_genSubspace_eq_lieSpan :
     ⨆ i : ℕ, genSubspace R L X i = (LieSubalgebra.lieSpan R L X).toSubmodule := by
   refine le_antisymm (iSup_le genSubspace_le_lieSpan) ?_
@@ -122,8 +87,6 @@ theorem iSup_genSubspace_eq_lieSpan :
   exact LieSubalgebra.lieSpan_le (K := S') |>.mpr fun x hx ↦
     Submodule.mem_iSup_of_mem (p := genSubspace R L X) 0 (subset_genSubspace_zero hx)
 
-/-- Over a Noetherian `R`-Lie algebra, `genSubspace R L X` stabilizes at
-`(LieSubalgebra.lieSpan R L X).toSubmodule` after finitely many steps. -/
 theorem exists_genSubspace_eq_lieSpan [IsNoetherian R L] :
     ∃ n : ℕ, ∀ i ≥ n, genSubspace R L X i = (LieSubalgebra.lieSpan R L X).toSubmodule := by
   let f : ℕ →o Submodule R L := ⟨genSubspace R L X, monotone_genSubspace⟩
@@ -144,15 +107,12 @@ end GenSubspace
 
 end LieSubalgebra
 
-/-! ### 2. Lie algebra and endomorphism centralizers, and exponential commutativity -/
-
 namespace LieAlgebra
 
 section Centralizer
 
 variable {R L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
 
-/-- The centralizer `{x ∈ g | ∀ y ∈ X, ⁅x, y⁆ = 0}` of a subset `X` in a Lie subalgebra `g`. -/
 def centralizer (g : LieSubalgebra R L) (X : Set L) : LieSubalgebra R L where
   carrier := {x : L | x ∈ g ∧ ∀ y ∈ X, ⁅x, y⁆ = 0}
   zero_mem' := ⟨g.zero_mem, fun y _ ↦ zero_lie y⟩
@@ -163,28 +123,22 @@ def centralizer (g : LieSubalgebra R L) (X : Set L) : LieSubalgebra R L where
   lie_mem' {a b} ha hb := ⟨g.lie_mem ha.1 hb.1, fun y hy ↦ by
     rw [lie_lie, ha.2 y hy, hb.2 y hy, lie_zero, lie_zero, sub_zero]⟩
 
-/-- Definitional carrier characterization of `LieAlgebra.centralizer`. -/
 theorem centralizer_def (g : LieSubalgebra R L) (X : Set L) :
     (centralizer g X : Set L) = {x : L | x ∈ g ∧ ∀ y ∈ X, ⁅x, y⁆ = 0} := (rfl)
 
-/-- Membership in `LieAlgebra.centralizer g X`. -/
 @[simp, grind =] theorem mem_centralizer_iff (g : LieSubalgebra R L) (X : Set L) {x : L} :
     x ∈ centralizer g X ↔ x ∈ g ∧ ∀ y ∈ X, ⁅x, y⁆ = 0 := (Iff.rfl)
 
-/-- `LieAlgebra.centralizer g X` is contained in `g`. -/
 theorem centralizer_le (g : LieSubalgebra R L) (X : Set L) : centralizer g X ≤ g := fun _ h ↦ h.1
 
-/-- `LieAlgebra.centralizer g` is antitone in the subset `X`. -/
 theorem centralizer_antitone (g : LieSubalgebra R L) {X Y : Set L} (h : X ⊆ Y) :
     centralizer g Y ≤ centralizer g X := fun _ hx ↦ ⟨hx.1, fun y hy ↦ hx.2 y (h hy)⟩
 
-/-- Every central element of `L` lies in `centralizer ⊤ X`. -/
 theorem center_le_centralizer (X : Set L) :
     (center R L).toLieSubalgebra ≤ centralizer (⊤ : LieSubalgebra R L) X := fun z hz ↦
   ⟨LieSubalgebra.mem_top z, fun y _ ↦ by
     rw [← lie_skew, (LieModule.mem_maxTrivSubmodule R L L z).mp hz y, neg_zero]⟩
 
-/-- The centralizer of `Set.univ` in `⊤` is the center of `L`. -/
 @[simp] theorem centralizer_top_univ :
     centralizer (⊤ : LieSubalgebra R L) Set.univ = (center R L).toLieSubalgebra := by
   ext z
@@ -193,7 +147,6 @@ theorem center_le_centralizer (X : Set L) :
   exact ⟨fun h y ↦ by rw [← lie_skew, h y, neg_zero],
     fun h y ↦ by rw [← lie_skew, h y, neg_zero]⟩
 
-/-- The centralizer of `lieSpan R L X` equals the centralizer of `X`. -/
 @[simp] theorem centralizer_lieSpan (g : LieSubalgebra R L) (X : Set L) :
     centralizer g (LieSubalgebra.lieSpan R L X : Set L) = centralizer g X := by
   refine le_antisymm (centralizer_antitone g LieSubalgebra.subset_lieSpan) fun x hx ↦
@@ -213,19 +166,15 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 
 variable (R V : Type*) [CommRing R] [AddCommGroup V] [Module R V]
 
-/-- The Lie subalgebra of `Module.End R V` centralizing a subset `S ⊆ Module.End R V`. -/
 def endCentralizer (S : Set (Module.End R V)) : LieSubalgebra R (Module.End R V) :=
   centralizer (⊤ : LieSubalgebra R (Module.End R V)) S
 
-/-- Definitional expansion of `LieAlgebra.endCentralizer`. -/
 theorem endCentralizer_def (S : Set (Module.End R V)) :
     endCentralizer R V S = centralizer (⊤ : LieSubalgebra R (Module.End R V)) S := (rfl)
 
-/-- Membership in `LieAlgebra.endCentralizer R V S`. -/
 @[simp, grind =] theorem mem_endCentralizer_iff (S : Set (Module.End R V)) {T : Module.End R V} :
     T ∈ endCentralizer R V S ↔ ∀ A ∈ S, ⁅T, A⁆ = 0 := by simp [endCentralizer_def]
 
-/-- Commutator characterization of `LieAlgebra.endCentralizer R V S`. -/
 theorem mem_endCentralizer_iff_commute (S : Set (Module.End R V)) {T : Module.End R V} :
     T ∈ endCentralizer R V S ↔ ∀ A ∈ S, Commute T A := by
   simp only [mem_endCentralizer_iff, LieRing.of_associative_ring_bracket, sub_eq_zero, Commute,
@@ -233,31 +182,24 @@ theorem mem_endCentralizer_iff_commute (S : Set (Module.End R V)) {T : Module.En
 
 variable {R V}
 
-/-- `LieAlgebra.endCentralizer R V` is antitone in `S`. -/
 theorem endCentralizer_antitone {S₁ S₂ : Set (Module.End R V)} (h : S₁ ⊆ S₂) :
     endCentralizer R V S₂ ≤ endCentralizer R V S₁ := centralizer_antitone ⊤ h
 
-/-- The centralizer in `gl(V)` of `lieSpan R (Module.End R V) S` equals the centralizer of
-`S`. -/
 @[simp] theorem endCentralizer_lieSpan (S : Set (Module.End R V)) :
     endCentralizer R V (LieSubalgebra.lieSpan R (Module.End R V) S : Set (Module.End R V)) =
       endCentralizer R V S := centralizer_lieSpan ⊤ S
 
 variable (R) (L : Type*) [LieRing L] [LieAlgebra R L]
 
-/-- The commutant `C_{gl(L)}(ad_X)` in `Module.End R L` of the adjoint operators of `X ⊆ L`. -/
 def adCommutant (X : Set L) : LieSubalgebra R (Module.End R L) :=
   endCentralizer R L (LieAlgebra.ad R L '' X)
 
-/-- Definitional expansion of `LieAlgebra.adCommutant`. -/
 theorem adCommutant_def (X : Set L) :
     adCommutant R L X = endCentralizer R L (LieAlgebra.ad R L '' X) := (rfl)
 
-/-- Membership in `LieAlgebra.adCommutant R L X`. -/
 @[simp, grind =] theorem mem_adCommutant_iff (X : Set L) {T : Module.End R L} :
     T ∈ adCommutant R L X ↔ ∀ x ∈ X, ⁅T, LieAlgebra.ad R L x⁆ = 0 := by simp [adCommutant_def]
 
-/-- Commutator characterization of `LieAlgebra.adCommutant R L X`. -/
 theorem mem_adCommutant_iff_commute (X : Set L) {T : Module.End R L} :
     T ∈ adCommutant R L X ↔ ∀ x ∈ X, Commute T (LieAlgebra.ad R L x) := by
   simp only [adCommutant_def, mem_endCentralizer_iff_commute, Set.mem_image,
@@ -265,11 +207,9 @@ theorem mem_adCommutant_iff_commute (X : Set L) {T : Module.End R L} :
 
 variable {R L}
 
-/-- `LieAlgebra.adCommutant R L` is antitone in `X`. -/
 theorem adCommutant_antitone {X Y : Set L} (h : X ⊆ Y) :
     adCommutant R L Y ≤ adCommutant R L X := endCentralizer_antitone (Set.image_mono h)
 
-/-- The commutant of `ad` on `lieSpan R L X` equals the commutant of `ad` on `X`. -/
 @[simp] theorem adCommutant_lieSpan (X : Set L) :
     adCommutant R L (LieSubalgebra.lieSpan R L X : Set L) = adCommutant R L X := by
   refine le_antisymm (adCommutant_antitone LieSubalgebra.subset_lieSpan) fun T hT ↦ ?_
@@ -290,8 +230,6 @@ end LieAlgebra
 
 section ExponentialCommute
 
-/-- In a complete normed real algebra `𝔸`, `a` and `b` commute if and only if `a` commutes with
-`NormedSpace.exp (t • b)` for all `t : ℝ`. -/
 theorem NormedSpace.commute_iff_forall_commute_exp {𝔸 : Type*} [NormedRing 𝔸]
     [NormedAlgebra ℝ 𝔸] [CompleteSpace 𝔸] (a b : 𝔸) :
     Commute a b ↔ ∀ t : ℝ, Commute a (NormedSpace.exp (t • b)) := by
@@ -307,8 +245,6 @@ theorem NormedSpace.commute_iff_forall_commute_exp {𝔸 : Type*} [NormedRing �
       fun t : ℝ ↦ NormedSpace.exp (t • b) * a := funext fun t ↦ (h t).eq
   exact h1.unique (heq ▸ h2)
 
-/-- For continuous linear endomorphisms `A, B : V →L[ℝ] V` on a real Banach space, `A` and `B`
-commute if and only if `A` commutes with `NormedSpace.exp (t • B)` for all `t : ℝ`. -/
 theorem ContinuousLinearMap.commute_iff_forall_commute_exp {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℝ V] [CompleteSpace V] (A B : V →L[ℝ] V) :
     Commute A B ↔ ∀ t : ℝ, Commute A (NormedSpace.exp (t • B)) :=
@@ -329,9 +265,6 @@ private noncomputable def modelConjAlgEquiv {E V : Type*} [AddCommGroup E] [Modu
     (by ext x; simp [coe_toContinuousLinearMap_end, Module.End.one_eq_id])
     (fun f g ↦ by ext x; simp [coe_toContinuousLinearMap_end, Module.End.mul_eq_comp])
 
-/-- The canonical exponential `endExp A : Module.End ℝ E` of an endomorphism of a
-finite-dimensional real vector space, computed via `NormedSpace.exp` in a normed coordinate
-model. -/
 noncomputable def LieAlgebra.endExp {E : Type*} [AddCommGroup E] [Module ℝ E]
     [FiniteDimensional ℝ E] (A : Module.End ℝ E) : Module.End ℝ E :=
   (Module.Free.chooseBasis ℝ E).equivFun.symm.conj
@@ -339,7 +272,6 @@ noncomputable def LieAlgebra.endExp {E : Type*} [AddCommGroup E] [Module ℝ E]
       (Module.Free.ChooseBasisIndex ℝ E → ℝ))
         ((Module.Free.chooseBasis ℝ E).equivFun.conj A))).toLinearMap)
 
-/-- Definitional expression for `LieAlgebra.endExp`. -/
 theorem LieAlgebra.endExp_def {E : Type*} [AddCommGroup E] [Module ℝ E] [FiniteDimensional ℝ E]
     (A : Module.End ℝ E) :
     LieAlgebra.endExp A =
@@ -348,8 +280,6 @@ theorem LieAlgebra.endExp_def {E : Type*} [AddCommGroup E] [Module ℝ E] [Finit
           (Module.Free.ChooseBasisIndex ℝ E → ℝ))
             ((Module.Free.chooseBasis ℝ E).equivFun.conj A))).toLinearMap) := (rfl)
 
-/-- For any linear equivalence `e : E ≃ₗ[ℝ] V` to a finite-dimensional real normed space `V`,
-`LieAlgebra.endExp A` agrees with conjugating `NormedSpace.exp` on `V →L[ℝ] V`. -/
 theorem LieAlgebra.endExp_eq_conj_exp {E V : Type*} [AddCommGroup E] [Module ℝ E]
     [FiniteDimensional ℝ E] [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
     (e : E ≃ₗ[ℝ] V) (A : Module.End ℝ E) :
@@ -378,8 +308,6 @@ theorem LieAlgebra.endExp_eq_conj_exp {E V : Type*} [AddCommGroup E] [Module ℝ
       (e₀ (e.symm (e x))))))
   simp
 
-/-- Two endomorphisms `A, B` of a finite-dimensional real vector space commute if and only if
-`A` commutes with `LieAlgebra.endExp (t • B)` for all `t : ℝ`. -/
 theorem LieAlgebra.commute_iff_forall_commute_endExp {E : Type*} [AddCommGroup E] [Module ℝ E]
     [FiniteDimensional ℝ E] (A B : Module.End ℝ E) :
     Commute A B ↔ ∀ t : ℝ, Commute A (LieAlgebra.endExp (t • B)) := by
@@ -392,8 +320,6 @@ theorem LieAlgebra.commute_iff_forall_commute_endExp {E : Type*} [AddCommGroup E
   refine forall_congr' fun t ↦ ?_
   rw [hcomm A (LieAlgebra.endExp (t • B)), hφ_exp, map_smul]
 
-/-- For a subspace `W` of a finite-dimensional real Lie algebra `k`, the adjoint commutant
-`adCommutant ℝ k W` equals the endomorphism centralizer of `exp (ad W)`. -/
 theorem LieAlgebra.adCommutant_eq_endCentralizer_exp {k : Type*} [LieRing k] [LieAlgebra ℝ k]
     [FiniteDimensional ℝ k] (W : Submodule ℝ k) :
     LieAlgebra.adCommutant ℝ k (W : Set k) =
@@ -412,9 +338,6 @@ end FiniteEndExp
 
 end ExponentialCommute
 
-/-! ### 3. Radicals, double orthogonal complements, and semidefinite splittings -/
-
-/-- The center of any Lie algebra is contained in the radical of its Killing form. -/
 theorem LieIdeal.center_le_killingCompl_top (R L : Type*) [CommRing R] [LieRing L]
     [LieAlgebra R L] : LieAlgebra.center R L ≤ LieIdeal.killingCompl R L ⊤ := by
   intro z hz; rw [LieIdeal.mem_killingCompl]; intro y _
@@ -423,8 +346,6 @@ theorem LieIdeal.center_le_killingCompl_top (R L : Type*) [CommRing R] [LieRing 
       (LieModule.mem_maxTrivSubmodule R L L z).mp hz w, neg_zero, LinearMap.zero_apply]
   rw [LieModule.traceForm_comm, killingForm_apply_apply, had, LinearMap.zero_comp, map_zero]
 
-/-- Over a characteristic-zero integral domain, the Killing radical of a finite-free Lie algebra
-is contained in its solvable radical. -/
 theorem LieIdeal.killingCompl_top_le_radical (R L : Type*) [CommRing R] [CharZero R] [IsDomain R]
     [LieRing L] [LieAlgebra R L] [IsNoetherian R L] [Module.Free R L] :
     LieIdeal.killingCompl R L ⊤ ≤ LieAlgebra.radical R L :=
@@ -434,8 +355,6 @@ namespace LinearMap.BilinForm
 
 section OrthogonalAndSemidefinite
 
-/-- For a symmetric bilinear form `B` on a finite-dimensional space `V` with `V = V^⊥ ⊕ Vbar`,
-every subspace `W ≤ V` satisfies `(Vbar ⊓ W^⊥)^⊥ = V^⊥ ⊔ W`. -/
 theorem orthogonal_inf_orthogonal_of_isCompl {F V : Type*} [Field F] [AddCommGroup V]
     [Module F V] [FiniteDimensional F V] {B : LinearMap.BilinForm F V} (hB : B.IsSymm)
     {Vbar : Subspace F V} (hV : IsCompl (B.orthogonal ⊤) Vbar) (W : Subspace F V) :
@@ -459,8 +378,6 @@ theorem orthogonal_inf_orthogonal_of_isCompl {F V : Type*} [Field F] [AddCommGro
 
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
-/-- For a symmetric semidefinite real bilinear form `B`, a subspace `W` is disjoint from `W^⊥`
-if and only if `W` is disjoint from the radical `V^⊥`. -/
 theorem disjoint_orthogonal_iff_disjoint_orthogonal_top {B : LinearMap.BilinForm ℝ V}
     (hB : B.IsSymm) (hsemi : (∀ x : V, 0 ≤ B x x) ∨ (∀ x : V, B x x ≤ 0)) (W : Subspace ℝ V) :
     Disjoint W (B.orthogonal W) ↔ Disjoint (B.orthogonal ⊤) W := by
@@ -479,8 +396,6 @@ theorem disjoint_orthogonal_iff_disjoint_orthogonal_top {B : LinearMap.BilinForm
       exact neg_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm hsq (sq_nonneg _)))
   exact h.le_bot ⟨hrad, hxW⟩
 
-/-- For a symmetric semidefinite bilinear form `B` on a finite-dimensional real vector space `V`,
-`V = W ⊕ W^⊥` if and only if `V^⊥ ∩ W = 0`. -/
 theorem isCompl_orthogonal_iff_disjoint_orthogonal_top [FiniteDimensional ℝ V]
     {B : LinearMap.BilinForm ℝ V} (hB : B.IsSymm)
     (hsemi : (∀ x : V, 0 ≤ B x x) ∨ (∀ x : V, B x x ≤ 0)) (W : Subspace ℝ V) :
@@ -492,12 +407,8 @@ end OrthogonalAndSemidefinite
 
 end LinearMap.BilinForm
 
-/-! ### 4. Compact Lie algebras and Bourbaki's characterization -/
-
 namespace LieAlgebra
 
-/-- A real Lie algebra `L` is **compact** if it is finite-dimensional and admits a symmetric,
-positive-definite, `ad`-invariant bilinear form. -/
 class IsCompact (L : Type*) [LieRing L] [LieAlgebra ℝ L] : Prop where
   finiteDimensional : FiniteDimensional ℝ L
   exists_posDef_lieInvariant :
@@ -509,13 +420,11 @@ section CompactBasic
 
 variable {L : Type*} [LieRing L] [LieAlgebra ℝ L]
 
-/-- Every compact Lie algebra is reductive (its solvable radical equals its center). -/
 instance (priority := 100) IsCompact.instHasCentralRadical [IsCompact L] :
     HasCentralRadical ℝ L := by
   obtain ⟨B, hsymm, hpos, hinv⟩ := IsCompact.exists_posDef_lieInvariant (L := L)
   exact LinearMap.BilinForm.hasCentralRadical_of_anisotropic B hsymm.isRefl hpos.anisotropic hinv
 
-/-- Every Lie subalgebra of a compact Lie algebra is compact. -/
 instance IsCompact.subalgebra [IsCompact L] (g : LieSubalgebra ℝ L) : IsCompact g where
   finiteDimensional := Module.Finite.of_injective g.incl.toLinearMap Subtype.val_injective
   exists_posDef_lieInvariant := by
@@ -526,7 +435,6 @@ instance IsCompact.subalgebra [IsCompact L] (g : LieSubalgebra ℝ L) : IsCompac
     rw [LinearMap.BilinForm.posDef_toQuadraticMap_iff]
     exact fun x hx ↦ hpos' (g.incl x) fun h ↦ hx (Subtype.ext h)
 
-/-- Compactness transfers along a Lie algebra equivalence over `ℝ`. -/
 theorem isCompact_of_equiv {L' : Type*} [LieRing L'] [LieAlgebra ℝ L']
     [IsCompact L] (e : L ≃ₗ⁅ℝ⁆ L') : IsCompact L' where
   finiteDimensional := e.toLinearEquiv.finiteDimensional
@@ -538,14 +446,10 @@ theorem isCompact_of_equiv {L' : Type*} [LieRing L'] [LieAlgebra ℝ L']
     rw [LinearMap.BilinForm.posDef_toQuadraticMap_iff]
     exact fun x hx ↦ hpos' (e.symm x) fun h ↦ hx (e.symm.injective (h.trans (map_zero _).symm))
 
-/-- The Killing form of a compact Lie algebra is negative semidefinite on the diagonal. -/
 theorem IsCompact.killingForm_self_nonpos [IsCompact L] (x : L) : killingForm ℝ L x x ≤ 0 := by
   obtain ⟨B, hsymm, hpos, hinv⟩ := IsCompact.exists_posDef_lieInvariant (L := L)
   exact LinearMap.BilinForm.killingForm_self_nonpos_of_posDef B hsymm hpos hinv x
 
-/-- **Bourbaki's characterization `(1) ↔ (3)`**: a finite-dimensional real Lie algebra `L` is
-compact if and only if it is reductive (`HasCentralRadical ℝ L`) and its Killing form is
-negative semidefinite (`∀ x, killingForm ℝ L x x ≤ 0`). -/
 theorem isCompact_iff_hasCentralRadical_and_killingForm_nonpos [FiniteDimensional ℝ L] :
     IsCompact L ↔ HasCentralRadical ℝ L ∧ ∀ x : L, killingForm ℝ L x x ≤ 0 := by
   refine ⟨fun _ ↦ ⟨inferInstance, IsCompact.killingForm_self_nonpos⟩, fun ⟨_, hκ⟩ ↦ ?_⟩
@@ -603,8 +507,6 @@ theorem isCompact_iff_hasCentralRadical_and_killingForm_nonpos [FiniteDimensiona
 
 end CompactBasic
 
-/-- In a finite-dimensional reductive Lie algebra over a field of characteristic zero,
-`((L' ∩ C_L(X)^⊥_κ)^⊥_κ) = C_L(X)` for any subset `X ⊆ L`. -/
 theorem orthogonal_derivedSeries_inf_orthogonal_centralizer {K L : Type*} [Field K] [CharZero K]
     [LieRing L] [LieAlgebra K L] [FiniteDimensional K L] [HasCentralRadical K L] (X : Set L) :
     (killingForm K L).orthogonal ((derivedSeries K L 1).toSubmodule ⊓
@@ -620,8 +522,6 @@ theorem orthogonal_derivedSeries_inf_orthogonal_centralizer {K L : Type*} [Field
     ← LieIdeal.toSubmodule_killingCompl, TauCeti.killingCompl_top_eq_center K L]
   exact sup_eq_right.mpr (center_le_centralizer X)
 
-/-- For a compact Lie algebra `k` and any subset `X ⊆ k`,
-`k = C_k(X) ⊕ (k' ∩ C_k(X)^⊥_κ)`. -/
 theorem isCompl_centralizer_inf_orthogonal_derivedSeries (k : Type*) [LieRing k] [LieAlgebra ℝ k]
     [IsCompact k] (X : Set k) :
     IsCompl (centralizer (⊤ : LieSubalgebra ℝ k) X).toSubmodule
@@ -648,7 +548,6 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 
 variable {N : Type*} [Fintype N] [DecidableEq N]
 
-/-- Any real Lie subalgebra of `u(N)` is compact. -/
 theorem isCompact_of_le_u {g : LieSubalgebra ℝ (Matrix N N ℂ)} (hg : g ≤ u N) :
     LieAlgebra.IsCompact g where
   finiteDimensional := instFiniteDimensionalSubalgebra g
@@ -656,20 +555,14 @@ theorem isCompact_of_le_u {g : LieSubalgebra ℝ (Matrix N N ℂ)} (hg : g ≤ u
     ⟨traceFormOfLeU hg, traceFormOfLeU_symm hg, traceFormOfLeU_posDef hg,
       traceBilinForm_lieInvariant_of_le_u hg⟩
 
-/-- `u(N)` is a compact real Lie algebra. -/
 instance instIsCompactU : LieAlgebra.IsCompact (u N) := isCompact_of_le_u le_rfl
 
-/-- `su(N)` is a compact real Lie algebra. -/
 instance instIsCompactSu : LieAlgebra.IsCompact (su N) := isCompact_of_le_u (su_le_u N)
 
 end LieAlgebra.Unitary
 
-/-! ### 5. Perfect subalgebras in the derived ideal -/
-
 namespace LieAlgebra
 
-/-- Every perfect Lie subalgebra `p` of a Lie algebra `L` is contained in the derived ideal
-`L' = derivedSeries R L 1`. -/
 theorem perfect_le_derivedSeries_one {R L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
     (p : LieSubalgebra R L) (hp : derivedSeries R p 1 = ⊤) :
     p ≤ (derivedSeries R L 1).toLieSubalgebra := by
@@ -689,7 +582,6 @@ namespace LieAlgebra.Unitary
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-/-- The derived ideal of `u(N)` is contained in `su(N)`. -/
 theorem derivedSeries_one_u_le_su {N : Type*} [Fintype N] [DecidableEq N] :
     (LieAlgebra.derivedSeries ℝ (u N) 1).toSubmodule.map (u N).incl.toLinearMap ≤
       (su N).toSubmodule := by
@@ -698,7 +590,6 @@ theorem derivedSeries_one_u_le_su {N : Type*} [Fintype N] [DecidableEq N] :
   rintro _ ⟨a, b, rfl⟩
   exact bracket_mem_su_of_mem_u a.2 b.2
 
-/-- Every perfect real Lie subalgebra of `u(N)` is contained in `su(N)`. -/
 theorem le_su_of_le_u_of_perfect {N : Type*} [Fintype N] [DecidableEq N]
     {p : LieSubalgebra ℝ (Matrix N N ℂ)} (hp_le : p ≤ u N)
     (hp : LieAlgebra.derivedSeries ℝ p 1 = ⊤) : p ≤ su N := by
@@ -713,14 +604,10 @@ theorem le_su_of_le_u_of_perfect {N : Type*} [Fintype N] [DecidableEq N]
     LieAlgebra.perfect_le_derivedSeries_one (p.ofLe hp_le) hp'
       ((LieSubalgebra.mem_ofLe hp_le ⟨x, hp_le hx⟩).mpr hx), rfl⟩
 
-/-! ### 6. Concrete `[Nontrivial]` positive and negative witnesses -/
-
-/-- `u (Fin 2)` is non-abelian. -/
 theorem not_isLieAbelian_u_fin_two : ¬IsLieAbelian (u (Fin 2)) := fun h ↦
   bracket_diagI_offDiagReal_ne_zero (congrArg Subtype.val (h.trivial
     ⟨diagI, su_le_u (Fin 2) diagI_mem_su⟩ ⟨offDiagReal, su_le_u (Fin 2) offDiagReal_mem_su⟩))
 
-/-- `{diagI, offDiagReal}` generates all of `su (Fin 2)`. -/
 theorem lieSpan_diagI_offDiagReal_eq_top_su :
     LieSubalgebra.lieSpan ℝ (su (Fin 2))
       {⟨diagI, diagI_mem_su⟩, ⟨offDiagReal, offDiagReal_mem_su⟩} = ⊤ := by
@@ -748,7 +635,6 @@ theorem lieSpan_diagI_offDiagReal_eq_top_su :
         Matrix.mul_apply, Fin.sum_univ_two, Complex.real_smul]
   rwa [heq]
 
-/-- `{centralUnit (Fin 2), diagI, offDiagReal}` generates all of `u (Fin 2)`. -/
 theorem lieSpan_centralUnit_diagI_offDiagReal_eq_top_u :
     LieSubalgebra.lieSpan ℝ (u (Fin 2))
       {centralUnit (Fin 2), ⟨diagI, su_le_u (Fin 2) diagI_mem_su⟩,
@@ -810,7 +696,6 @@ private lemma center_u_fin_two_eq_span :
       simp [h01, h10, h11, hre00, Complex.real_smul]
   exact hMeq ▸ Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
 
-/-- The center of `u (Fin 2)` has real dimension `1`. -/
 theorem finrank_center_u_fin_two : Module.finrank ℝ (LieAlgebra.center ℝ (u (Fin 2))) = 1 := by
   change Module.finrank ℝ (LieAlgebra.center ℝ (u (Fin 2))).toSubmodule = 1
   rw [center_u_fin_two_eq_span, finrank_span_singleton (centralUnit_ne_zero (N := Fin 2))]
@@ -819,8 +704,6 @@ end LieAlgebra.Unitary
 
 namespace LieAlgebra
 
-/-- The two-dimensional nonabelian real Lie algebra `TauCeti.LieAlgebra.AffineLine ℝ` is not
-compact. -/
 theorem not_isCompact_affineLine_real :
     ¬ IsCompact (TauCeti.LieAlgebra.AffineLine ℝ) := by
   intro hc

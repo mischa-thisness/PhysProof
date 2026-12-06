@@ -2,15 +2,7 @@ import PhysProof.Algebra.LieGroup.E8GeckCompactExponential
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.LinearAlgebra.Projection
 
-/-!
-# A local complement slice for the actual compact E8 automorphisms
-
-The linear bracket defect has precisely the actual derivations as its kernel.
-A genuine complementary subspace has a quantitative defect bound; the exact
-quadratic bracket equation therefore excludes small complementary motions.
-The ambient inverse function theorem then supplies local exponential coverage.
-No assertion about all automorphisms being connected, or group simplicity, is made.
--/
+/-! A local complement slice for the actual compact E8 automorphisms — The linear bracket defect has precisely the actual derivations as its kernel. -/
 
 noncomputable section
 namespace PhysProof.E8GeckCompactLocalSlice
@@ -22,7 +14,6 @@ abbrev Bilinear := Space →L[ℝ] Space →L[ℝ] Space
 
 local instance : NormedAlgebra ℚ Operator := NormedAlgebra.restrictScalars ℚ ℝ _
 
-/-- The linear part of the actual bracket-preserving equation at the identity. -/
 def defect : Operator →L[ℝ] Bilinear := LinearMap.toContinuousLinearMap {
   toFun T :=
     (ContinuousLinearMap.compL ℝ Space Space Space T).comp continuousBracket -
@@ -43,7 +34,6 @@ def defect : Operator →L[ℝ] Bilinear := LinearMap.toContinuousLinearMap {
 @[simp] theorem defect_apply (T : Operator) (x y : Space) :
     defect T x y = T ⁅x, y⁆ - ⁅T x, y⁆ - ⁅x, T y⁆ := rfl
 
-/-- The genuine linear kernel, before choosing any complement. -/
 def kernel : Submodule ℝ Operator := LinearMap.ker defect.toLinearMap
 
 theorem mem_kernel_iff (T : Operator) : T ∈ kernel ↔
@@ -63,7 +53,6 @@ theorem mem_kernel_iff (T : Operator) : T ∈ kernel ↔
 theorem continuousOperator_mem_kernel (D : Derivation) : continuousOperator D ∈ kernel :=
   (mem_kernel_iff _).mpr D.apply_lie_eq_add
 
-/-- A point of the actual kernel, with its derivation structure recovered from the equation. -/
 def kernelDerivation (X : kernel) : Derivation where
   toLinearMap := (X : Operator).toLinearMap
   leibniz' x y := by
@@ -81,7 +70,6 @@ theorem kernel_eq_derivation_image (T : Operator) :
   · rintro ⟨D,rfl⟩
     exact continuousOperator_mem_kernel D
 
-/-- The exact nonlinear remainder of the bracket-preserving equation. -/
 def quadratic (T : Operator) : Bilinear :=
   ((continuousBracket.comp T).flip.comp T).flip
 
@@ -114,7 +102,6 @@ theorem defect_eq_quadratic_of_preserves (T : Operator)
           (⁅x, y⁆ + ⁅x, T y⁆ + (⁅T x, y⁆ + ⁅T x, T y⁆)) + ⁅T x, T y⁆ := by abel
     _ = ⁅T x, T y⁆ := by rw [h]; abel
 
-/-- Choose a complementary subspace; its existence uses only finite-dimensional linear algebra. -/
 def complement : Submodule ℝ Operator := Classical.choose kernel.exists_isCompl
 
 theorem isCompl_kernel_complement : IsCompl kernel complement :=
@@ -130,7 +117,6 @@ theorem complement_defect_injective :
     Submodule.disjoint_def.mp isCompl_kernel_complement.disjoint _ hk X.property
   exact Subtype.ext hz
 
-/-- The actual complementary defect is bounded below; no spectral estimate is assumed. -/
 theorem complement_defect_bound : ∃ c : ℝ, 0 < c ∧
     ∀ T ∈ complement, ‖T‖ ≤ c * ‖defect T‖ := by
   obtain ⟨c,hc,h⟩ := (defect.toLinearMap.comp complement.subtype).injective_iff_antilipschitz.mp
@@ -140,7 +126,6 @@ theorem complement_defect_bound : ∃ c : ℝ, 0 < c ∧
   simpa only [dist_zero_right, map_zero, LinearMap.comp_apply, Submodule.subtype_apply,
     ContinuousLinearMap.coe_coe, Submodule.coe_norm] using hb
 
-/-- Exact bracket preservation cannot have a sufficiently small nonzero complement component. -/
 theorem complement_rigidity : ∃ r : ℝ, 0 < r ∧ ∀ T ∈ complement, ‖T‖ < r →
     (∀ x y, (1 + T : Operator) ⁅x, y⁆ = ⁅(1 + T : Operator) x, (1 + T : Operator) y⁆) → T = 0 := by
   obtain ⟨c,hc,hbound⟩ := complement_defect_bound
@@ -160,30 +145,16 @@ theorem complement_rigidity : ∃ r : ℝ, 0 < r ∧ ∀ T ∈ complement, ‖T�
     hb.trans (mul_le_mul_of_nonneg_left hq hc.le)
   nlinarith [mul_pos hp (sub_pos.mpr hr')]
 
-/-- Continuous projection to the actual derivation kernel. -/
 def kernelProjection : Operator →L[ℝ] kernel :=
   LinearMap.toContinuousLinearMap (kernel.linearProjOfIsCompl complement isCompl_kernel_complement)
 
-/-- The same projection as an ambient operator. -/
--- RC2 DEFINITION-BODY RESPELLING (type unchanged; flagged for Mischa's review, 2026-10-30).
--- 4.30 `Submodule.IsCompl.projection hpq` (implicit `{p q}`, 4.30
--- Mathlib/LinearAlgebra/Projection.lean:144,150) became `Submodule.projection p q hpq` with `p q`
--- explicit (RC2 Projection.lean:137); its deprecated alias (:795) keeps `p q` explicit, so the
--- 4.30 text cannot elaborate. The value is the same map in both versions, checked by `rfl`
--- against `p.subtype ∘ₗ (LinearMap.fst ℝ p q ∘ₗ ↑(prodEquivOfIsCompl p q h).symm)`
--- (META/claude-e8-rc2-batch3-2026-10-30/sameness/).
 def projectKernel : Operator →L[ℝ] Operator :=
   LinearMap.toContinuousLinearMap (Submodule.projection kernel complement isCompl_kernel_complement)
 
-/-- Continuous projection to the chosen complement. -/
--- RC2 DEFINITION-BODY RESPELLING (type unchanged; flagged for Mischa's review), as for
--- `projectKernel`.
 def projectComplement : Operator →L[ℝ] Operator :=
   LinearMap.toContinuousLinearMap
     (Submodule.projection complement kernel isCompl_kernel_complement.symm)
 
-/-- This is a tautology of construction: both maps use the same chosen projection.
-The substantive estimates are `complement_defect_bound` and `complement_rigidity`. -/
 @[simp] theorem kernelProjection_coe (T : Operator) :
     (kernelProjection T : Operator) = projectKernel T := rfl
 
@@ -193,36 +164,25 @@ theorem projectComplement_mem (T : Operator) : projectComplement T ∈ complemen
 theorem projection_sum (T : Operator) : projectKernel T + projectComplement T = T :=
   Submodule.IsCompl.projection_add_projection_eq_self isCompl_kernel_complement T
 
-/-- The ambient polynomial-complement slice, with a genuine exponential kernel factor. -/
 def slice (T : Operator) : Operator :=
   NormedSpace.exp (projectKernel T) * (1 + projectComplement T)
 
 @[simp] theorem slice_zero : slice 0 = 1 := by simp [slice]
 
-/-- Both splitting directions enter: the strict derivative of the ambient slice is the identity. -/
 theorem slice_strict_derivative : HasStrictFDerivAt slice
     (ContinuousLinearEquiv.refl ℝ Operator : Operator →L[ℝ] Operator) 0 := by
   have he : HasStrictFDerivAt (fun T => NormedSpace.exp (projectKernel T)) projectKernel 0 := by
     have h0 : HasStrictFDerivAt NormedSpace.exp (1 : Operator →L[ℝ] Operator)
         (projectKernel 0) := by simpa using (@hasStrictFDerivAt_exp_zero ℝ Operator _ _ _ _)
-    -- RC2: Lean core `simpa ... using e` now closes at reducible transparency
-    -- (Lean/Elab/Tactic/Simpa.lean:121,164-166; Init/Tactics.lean:814-816); 4.30 closed at the
-    -- ambient default. `1 ∘SL projectKernel` and `projectKernel` agree only by unfolding.
-    -- `using!` is RC2's opt-in for the 4.30 close (Init/Tactics.lean:816).
     simpa using! h0.comp 0 projectKernel.hasStrictFDerivAt
   have hq : HasStrictFDerivAt (fun T => (1 : Operator) + projectComplement T)
       projectComplement 0 := by
     simpa using projectComplement.hasStrictFDerivAt.const_add (1 : Operator)
-  -- RC2: Mathlib `convert` now runs `congr!` with `Convert.CheapConfig` (reducible
-  -- postTransparency, Mathlib/Tactic/Convert.lean:80-86,119-125), so the side goal
-  -- `slice = (fun T => ..) * ..` is no longer closed by `rfl`; `convert!` is RC2's opt-in for the
-  -- 4.30 default-transparency close (Convert.ExpensiveConfig, Convert.lean:104-109,182).
   convert! he.mul' hq using 1
   apply ContinuousLinearMap.ext
   intro T
   simpa using (projection_sum T).symm.trans (add_comm _ _)
 
-/-- The genuine ambient open partial homeomorphism supplied by the inverse function theorem. -/
 def sliceChart : OpenPartialHomeomorph Operator Operator :=
   slice_strict_derivative.toOpenPartialHomeomorph slice
 
@@ -232,32 +192,26 @@ theorem zero_mem_sliceChart_source : (0 : Operator) ∈ sliceChart.source :=
   slice_strict_derivative.mem_toOpenPartialHomeomorph_source
 
 theorem one_mem_sliceChart_target : (1 : Operator) ∈ sliceChart.target := by
-  -- RC2: reducible `simpa` close cannot unfold the def `sliceChart`; `using!` as above.
   simpa using! slice_strict_derivative.image_mem_toOpenPartialHomeomorph_target
 
-/-- The ambient local inverse is a concrete choice from the earned inverse function theorem. -/
 def sliceInverse : Operator → Operator :=
   slice_strict_derivative.localInverse slice (ContinuousLinearEquiv.refl ℝ Operator) 0
 
 @[simp] theorem sliceInverse_one : sliceInverse 1 = 0 := by
-  -- RC2: reducible `simpa` close cannot unfold the def `sliceInverse`; `using!` as above.
   simpa only [slice_zero] using! slice_strict_derivative.localInverse_apply_image
 
 theorem sliceInverse_strict_derivative : HasStrictFDerivAt sliceInverse
     (ContinuousLinearEquiv.refl ℝ Operator : Operator →L[ℝ] Operator) 1 := by
-  -- RC2: reducible `simpa` close cannot unfold the def `sliceInverse`; `using!` as above.
   simpa only [slice_zero, ContinuousLinearEquiv.refl_symm] using!
     slice_strict_derivative.to_localInverse
 
 theorem slice_right_inverse : ∀ᶠ A in 𝓝 (1 : Operator), slice (sliceInverse A) = A := by
-  -- RC2: reducible `simpa` close cannot unfold the def `sliceInverse`; `using!` as above.
   simpa only [slice_zero] using! slice_strict_derivative.eventually_right_inverse
 
 theorem slice_exponential_factor (T : Operator) :
     NormedSpace.exp (projectKernel T) = expOperator (kernelDerivation (kernelProjection T)) 1 := by
   simp only [expOperator, one_smul, continuousOperator_kernelDerivation, kernelProjection_coe]
 
-/-- Cancellation uses the actual exponential automorphism, not an assumed matrix logarithm. -/
 theorem slice_preserves_implies_complement_preserves (T : Operator)
     (h : ∀ x y, slice T ⁅x, y⁆ = ⁅slice T x, slice T y⁆) :
     ∀ x y, (1 + projectComplement T : Operator) ⁅x, y⁆ =
@@ -269,7 +223,6 @@ theorem slice_preserves_implies_complement_preserves (T : Operator)
   have hh := h x y
   simpa only [slice, slice_exponential_factor, ContinuousLinearMap.mul_apply] using hh
 
-/-- Near the identity, every actual bracket-preserver has zero complementary coordinate. -/
 theorem local_complement_vanishes : ∀ᶠ A in 𝓝 (1 : Operator),
     (∀ x y, A ⁅x, y⁆ = ⁅A x, A y⁆) → projectComplement (sliceInverse A) = 0 := by
   obtain ⟨r,hr,hrigid⟩ := complement_rigidity
@@ -284,7 +237,6 @@ theorem local_complement_vanishes : ∀ᶠ A in 𝓝 (1 : Operator),
   apply slice_preserves_implies_complement_preserves
   simpa only [hA] using hpres
 
-/-- A continuous local coordinate in the actual derivation kernel. -/
 def localGenerator (A : Operator) : kernel := kernelProjection (sliceInverse A)
 
 @[simp] theorem localGenerator_one : localGenerator 1 = 0 := by simp [localGenerator]
@@ -292,7 +244,6 @@ def localGenerator (A : Operator) : kernel := kernelProjection (sliceInverse A)
 theorem localGenerator_continuousAt : ContinuousAt localGenerator (1 : Operator) :=
   kernelProjection.continuous.continuousAt.comp sliceInverse_strict_derivative.continuousAt
 
-/-- All actual bracket-preservers in an ambient neighborhood have the local exponential formula. -/
 theorem local_exponential_formula : ∀ᶠ A in 𝓝 (1 : Operator),
     (∀ x y, A ⁅x, y⁆ = ⁅A x, A y⁆) →
       expOperator (kernelDerivation (localGenerator A)) 1 = A := by
@@ -303,7 +254,6 @@ theorem local_exponential_formula : ∀ᶠ A in 𝓝 (1 : Operator),
     _ = slice (sliceInverse A) := by rw [slice, hz hpres, add_zero, mul_one]
     _ = A := hA
 
-/-- The concrete actual automorphism group is locally covered by the earned exponentials. -/
 theorem aut_local_exponential : ∀ᶠ g : Aut in 𝓝 1,
     expAut (kernelDerivation (localGenerator (g.val : Operator))) 1 = g := by
   have hc : Continuous (fun g : Aut => (g.val : Operator)) :=
@@ -314,7 +264,6 @@ theorem aut_local_exponential : ∀ᶠ g : Aut in 𝓝 1,
   apply Units.ext
   exact hg g.property
 
-/-- Kernel coordinates are unchanged by projection. -/
 @[simp] theorem kernelProjection_left (X : kernel) : kernelProjection X = X :=
   Submodule.linearProjOfIsCompl_apply_left isCompl_kernel_complement X
 
@@ -324,12 +273,10 @@ theorem aut_local_exponential : ∀ᶠ g : Aut in 𝓝 1,
 @[simp] theorem projectComplement_left (X : kernel) : projectComplement X = 0 :=
   (Submodule.IsCompl.projection_apply_eq_zero_iff isCompl_kernel_complement.symm).mpr X.property
 
-/-- Restricting the ambient slice to the kernel recovers exactly the earned exponential. -/
 theorem slice_kernel (X : kernel) : slice X = expOperator (kernelDerivation X) 1 := by
   simp only [slice, projectKernel_left, projectComplement_left, add_zero, mul_one,
     expOperator, one_smul, continuousOperator_kernelDerivation]
 
-/-- The local coordinate is also a left inverse on sufficiently small actual derivations. -/
 theorem localGenerator_left_inverse : ∀ᶠ X : kernel in 𝓝 0,
     localGenerator (expOperator (kernelDerivation X) 1) = X := by
   have hc : Continuous (fun X : kernel => (X : Operator)) := continuous_subtype_val
@@ -340,7 +287,6 @@ theorem localGenerator_left_inverse : ∀ᶠ X : kernel in 𝓝 0,
   change kernelProjection (sliceInverse (expOperator (kernelDerivation X) 1)) = X
   rw [← slice_kernel X, hX, kernelProjection_left]
 
-/-- Fixed-time exponential injectivity is local and follows from the earned local inverse. -/
 theorem exponential_locally_injective : ∃ U ∈ 𝓝 (0 : kernel),
     Set.InjOn (fun X : kernel => expOperator (kernelDerivation X) 1) U := by
   refine ⟨{X | localGenerator (expOperator (kernelDerivation X) 1) = X},
@@ -348,7 +294,6 @@ theorem exponential_locally_injective : ∃ U ∈ 𝓝 (0 : kernel),
   intro X hX Y hY hXY
   exact hX.symm.trans ((congrArg localGenerator hXY).trans hY)
 
-/-- The identity direction has nonzero bracket defect in this actual nonabelian algebra. -/
 theorem defect_identity_control : defect (1 : Operator) = -continuousBracket := by
   ext x y
   simp only [defect_apply, ContinuousLinearMap.one_apply, ContinuousLinearMap.neg_apply]
@@ -361,7 +306,6 @@ theorem identity_not_kernel_control : (1 : Operator) ∉ kernel := by
   apply identity_not_derivation
   exact ⟨D, congrArg ContinuousLinearMap.toLinearMap hD⟩
 
-/-- The kernel has a genuinely nonzero direction, witnessed by the actual skew/Cartan bracket. -/
 theorem nonzero_kernel_control : ∃ X : kernel, X ≠ 0 := by
   let X : kernel := ⟨continuousOperator (innerEquiv skewVector),
     continuousOperator_mem_kernel _⟩
@@ -372,7 +316,6 @@ theorem nonzero_kernel_control : ∃ X : kernel, X ≠ 0 := by
   rw [continuousOperator_apply, innerEquiv_apply] at he
   exact bracket_control he
 
-/-- Bracket preservation alone includes the zero map; the local statement does not globalize. -/
 theorem zero_map_control :
     (∀ x y : Space, (0 : Operator) ⁅x, y⁆ = ⁅(0 : Operator) x, (0 : Operator) y⁆) ∧
       ¬ ∃ g : Aut, (g.val : Operator) = 0 := by
@@ -383,12 +326,6 @@ theorem zero_map_control :
     rw [hg, ContinuousLinearMap.zero_apply]
   have hx : skewVector = 0 := (equiv g).injective ((hz _).trans (map_zero _).symm)
   exact bracket_control (by rw [hx, zero_lie])
-
-#check kernel_eq_derivation_image
-#check complement_rigidity
-#check sliceChart
-#check aut_local_exponential
-#check exponential_locally_injective
 
 assert_pure_kernel Operator
 assert_pure_kernel Bilinear
@@ -444,13 +381,4 @@ assert_pure_kernel defect_identity_control
 assert_pure_kernel identity_not_kernel_control
 assert_pure_kernel nonzero_kernel_control
 assert_pure_kernel zero_map_control
-#print axioms kernel_eq_derivation_image
-#print axioms complement_rigidity
-#print axioms slice_strict_derivative
-#print axioms sliceInverse_strict_derivative
-#print axioms aut_local_exponential
-#print axioms exponential_locally_injective
-#print axioms identity_not_kernel_control
-#print axioms nonzero_kernel_control
-#print axioms zero_map_control
 end PhysProof.E8GeckCompactLocalSlice

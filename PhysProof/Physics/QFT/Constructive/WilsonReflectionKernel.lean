@@ -1,22 +1,8 @@
 import Mathlib.MeasureTheory.Integral.Prod
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# The product-integral step in reflection positivity
+/-! The product-integral step in reflection positivity — Holding the links on a reflection plane fixed leaves two independent halves. -/
 
-Holding the links on a reflection plane fixed leaves two independent halves.
-When a weighted observable on each half is the same function, their product
-integrates to the square of one half's integral. A nonnegative boundary weight
-therefore gives a nonnegative answer. This file proves that integration step;
-the geometric partition and the factorization of the actual Wilson action are
-separate obligations, not hypotheses labelled as reflection positivity.
-
-The main identity asks for genuine integrability on the whole product space.
-The bounded-measurable corollary supplies it for finite measures. In particular,
-the positivity conclusion is not obtained by making a divergent integral zero.
--/
-
-set_option autoImplicit false
 noncomputable section
 
 namespace PhysProof.WilsonReflectionKernel
@@ -26,8 +12,6 @@ open MeasureTheory
 variable {Z X : Type*} [MeasurableSpace Z] [MeasurableSpace X]
 variable (μ : Measure Z) (ν : Measure X) [SFinite μ] [SFinite ν]
 
-/-- Fubini and independence identify the reflected pairing with an integral
-of products of the two conditional averages. -/
 theorem integral_pairing_eq (c : Z → ℝ) (f g : Z → X → ℝ)
     (h : Integrable (fun p : Z × (X × X) =>
       c p.1 * (f p.1 p.2.1 * g p.1 p.2.2)) (μ.prod (ν.prod ν))) :
@@ -40,10 +24,6 @@ theorem integral_pairing_eq (c : Z → ℝ) (f g : Z → X → ℝ)
     dsimp only
     rw [integral_const_mul, integral_prod_mul]
 
-#check integral_pairing_eq
-
-/-- A factorized reflected pairing is nonnegative. This is the scalar
-integration lemma; it does not assert the factorization for any gauge model. -/
 theorem integral_self_pairing_nonneg (c : Z → ℝ) (f : Z → X → ℝ)
     (hc : ∀ z, 0 ≤ c z)
     (h : Integrable (fun p : Z × (X × X) =>
@@ -53,10 +33,7 @@ theorem integral_self_pairing_nonneg (c : Z → ℝ) (f : Z → X → ℝ)
   rw [integral_pairing_eq μ ν c f f h]
   exact integral_nonneg fun z => mul_nonneg (hc z) (mul_self_nonneg _)
 
-#check integral_self_pairing_nonneg
-
 omit [SFinite μ] [SFinite ν] in
-/-- Uniform boundedness gives the full-product integrability needed above. -/
 theorem integrable_pairing [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     {c : Z → ℝ} {f g : Z → X → ℝ}
     (hc : Measurable c) (hf : Measurable (Function.uncurry f))
@@ -79,8 +56,6 @@ theorem integrable_pairing [IsFiniteMeasure μ] [IsFiniteMeasure ν]
         ((hG p.1 p.2.2).trans (le_abs_self G)) (abs_nonneg _) (abs_nonneg _))
       (mul_nonneg (abs_nonneg _) (abs_nonneg _)) (abs_nonneg _)
 
-/-- Bounded measurable half-observables have a nonnegative reflected pairing
-for every nonnegative bounded measurable boundary weight. -/
 theorem bounded_self_pairing_nonneg [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     {c : Z → ℝ} {f : Z → X → ℝ}
     (hc : Measurable c) (hf : Measurable (Function.uncurry f))
@@ -91,8 +66,6 @@ theorem bounded_self_pairing_nonneg [IsFiniteMeasure μ] [IsFiniteMeasure ν]
   integral_self_pairing_nonneg μ ν c f hc0
     (integrable_pairing μ ν hc hf hf hC hF hF)
 
--- Nonconstant finite controls: cancellation on each independent half gives
--- zero, whereas a constant nonzero observable gives a strictly positive value.
 example :
     (∫ p : Unit × (Bool × Bool),
       (if p.2.1 then (1 : ℝ) else -1) * (if p.2.2 then (1 : ℝ) else -1)
@@ -113,8 +86,5 @@ assert_pure_kernel integral_pairing_eq
 assert_pure_kernel integral_self_pairing_nonneg
 assert_pure_kernel integrable_pairing
 assert_pure_kernel bounded_self_pairing_nonneg
-
-#print axioms integral_pairing_eq
-#print axioms bounded_self_pairing_nonneg
 
 end PhysProof.WilsonReflectionKernel

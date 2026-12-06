@@ -1,65 +1,9 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Physics.QFT.Constructive.WilsonEvenTorusLinkReflection
 import PhysProof.Physics.QFT.Constructive.WilsonLinkRectangle
 import PhysProof.Physics.QFT.Constructive.WilsonFiniteTorusSign
 
-/-!
-# Even-torus Wilson rectangle tower (`d ≥ 2`, `L = 2m`)
+/-! Even-torus Wilson rectangle tower (`d ≥ 2`, `L = 2m`) — This module combines general even-torus site reflection positivity (`C0`, `WilsonEvenTorusReflection`) and link reflection. -/
 
-This module combines general even-torus site reflection positivity (`C0`,
-`WilsonEvenTorusReflection`) and link reflection positivity (`C1`,
-`WilsonEvenTorusLinkReflection`) to derive the dyadic and odd-extent Wilson
-rectangle inequalities, and from them the rectangle tower
-$$W(1,1)^{I \cdot J} \le W(I,J)$$
-and strict positivity $0 < W(I,J)$ for $\mathrm{SU}(2)$ on `TorusPlaq d (2 * m)`
-(`[NeZero m]`) at $\beta > 0$ and $\mu \ne \nu$ for all $I, J \le m$ (and, more
-generally, across the full torus box $I, J \le 2m$). Strict positivity of $W(1,1)$
-itself comes from `WilsonFiniteTorusSign`, not from reflection positivity. At
-$I = 2m$ or $J = 2m$ the corresponding legs of `rectangleLoop` wind once around
-the torus.
-
-The tower and positivity results are lower bounds on $W(I,J)$. Nothing here
-bounds $W$ above by a quantity decaying with area, so no area law, confinement
-statement or string tension is proved (see Section 5).
-
-## Main results
-
-1. `wilsonW_site_reflection_sq_le_even` / `wilsonW_doubling_even`:
-   Site-reflection Cauchy–Schwarz $W(I, a+b)^2 \le W(I, 2a) W(I, 2b)$ and
-   even-extent doubling $W(I, a)^2 \le W(I, 2a)$ for $a, b \le m$, $\mu \ne \nu$, at
-   any real $\beta$ (doubling also needs $0 < N$).
-2. `wilsonW_link_reflection_sq_le_even` / `wilsonW_odd_strip_nonneg_even`:
-   Link-reflection Cauchy–Schwarz $W(I, a+b+1)^2 \le W(I, 2a+1) W(I, 2b+1)$ and
-   odd-strip nonnegativity $0 \le W(I, 2a+1)$ for $a + 1 \le m, b + 1 \le m$,
-   $\mu \ne \nu$, at $\beta \ge 0$.
-3. `even_torus_extent_pow_lower` / `wilsonW_extent_lower_even`:
-   Strong induction combining even doubling $w(a)^2 \le w(2a)$ ($a \le m$) with
-   the $(a, 0)$ link-reflection inequality $w(a+1)^2 \le w(2a+1) w(1)$
-   ($a + 1 \le m$) to establish $W(I, 1)^J \le W(I, J)$ for every $J \le 2m$
-   (and in particular every $J \le m$) at $\beta \ge 0$, $0 < N$, $\mu \ne \nu$.
-4. `wilsonW_half_box_lower` / `wilsonW_half_box_pos` / `wilsonW_even_box_lower` /
-   `wilsonW_even_box_pos`:
-   Two-directional rectangle tower $W(1,1)^{I \cdot J} \le W(I,J)$ and strict
-   positivity $0 < W(I,J)$ for $\mathrm{SU}(2)$ at $\beta > 0$ and $\mu \ne \nu$
-   for all $I, J \le m$ (and all $I, J \le 2m$), instantiated at $m = 3$, $d = 4$
-   (`TorusPlaq 4 6`) for the $3 \times 3$ rectangle (`wilsonW_six_three_three_lower` /
-   `wilsonW_six_three_three_pos`).
-5. `wilsonW_even_box_le_one` / `log_wilsonW_even_box_nonpos` /
-   `log_wilsonW_even_box_lower` / `neg_log_wilsonW_even_box_div_IJ_bounds`:
-   the trivial upper bound $W(I,J) \le 1$, which follows from $|W| \le 1$, holds for
-   every $\beta$, $N$, $\mu$, $\nu$, $I$, $J$ and uses no reflection positivity; and, for
-   $\mathrm{SU}(2)$ at $\beta > 0$ and $\mu \ne \nu$, its combination with the item 4
-   tower in logarithmic form, $I J \log W(1,1) \le \log W(I,J) \le 0$ for
-   $I, J \le 2m$, equivalently $0 \le -\log W(I,J)/(IJ) \le -\log W(1,1)$ for
-   $1 \le I, J \le 2m$. The upper bound $W(I,J) \le 1$ does not decay with area and
-   the tower is a lower bound on $W$, so none of these is an area law or a string
-   tension.
--/
-
-set_option autoImplicit false
 set_option maxRecDepth 10000
 noncomputable section
 
@@ -72,11 +16,7 @@ open WilsonEvenTorusReflection WilsonEvenTorusLinkReflection
 
 variable {N d m : ℕ} [NeZero m]
 
-/-! ## Section 1: Site-reflection staple locality and even-extent bounds on `Edge d (2 * m)` -/
-
 omit [NeZero m] in
-/-- A forward normal leg of height `a ≤ m` starting at `x ν = 0` uses only links
-in `ClosedPositiveEven m ν`. -/
 theorem normal_leg_mem_closedPositiveEven (ν : Fin d) (x : Site d (2 * m))
     (hx : x ν = 0) (a : ℕ) (ha : a ≤ m)
     {eb : Edge d (2 * m) × Bool} (heb : eb ∈ forwardLeg x ν a) :
@@ -89,8 +29,6 @@ theorem normal_leg_mem_closedPositiveEven (ν : Fin d) (x : Site d (2 * m))
     ZMod.val_natCast_of_lt hlt]
   omega
 
-/-- A tangential leg in direction `μ ≠ ν` at normal height `a ≤ m` above `x ν = 0`
-uses only links in `ClosedPositiveEven m ν`, for any tangential width `I`. -/
 theorem tangent_leg_mem_closedPositiveEven (ν μ : Fin d) (hμ : μ ≠ ν)
     (x : Site d (2 * m)) (hx : x ν = 0) (a : ℕ) (ha : a ≤ m) (I : ℕ)
     {eb : Edge d (2 * m) × Bool} (heb : eb ∈ forwardLeg (shiftBy x ν a) μ I) :
@@ -104,8 +42,6 @@ theorem tangent_leg_mem_closedPositiveEven (ν μ : Fin d) (hμ : μ ≠ ν)
     hx, zero_add, ZMod.val_natCast_of_lt hlt]
   exact ha
 
-/-- Every link of an open staple (`μ ≠ ν`) of height `a ≤ m` based at `x ν = 0` lies in
-`ClosedPositiveEven m ν`. -/
 theorem staple_mem_closedPositiveEven (x : Site d (2 * m)) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 0) (I a : ℕ) (ha : a ≤ m)
     {eb : Edge d (2 * m) × Bool} (heb : eb ∈ staple x μ ν I a) :
@@ -118,8 +54,6 @@ theorem staple_mem_closedPositiveEven (x : Site d (2 * m)) (μ ν : Fin d) (hμ 
   · exact reverseWalk_mem_labels
       (fun _ h => normal_leg_mem_closedPositiveEven ν _ hy a ha h) h
 
-/-- A staple (`μ ≠ ν`) of height `a ≤ m` based at `x ν = 0` depends only on
-`ClosedPositiveEven m ν`. -/
 theorem staple_dependsOn_even (x : Site d (2 * m)) (μ ν : Fin d) (hμν : μ ≠ ν)
     (hx : x ν = 0) (I a : ℕ) (ha : a ≤ m) :
     DependsOn (stapleHolonomy (N := N) x μ ν I a) (ClosedPositiveEven m ν) := by
@@ -127,7 +61,6 @@ theorem staple_dependsOn_even (x : Site d (2 * m)) (μ ν : Fin d) (hμν : μ �
   exact loopHolonomy_eq_of_eqOn _ U V h _
     (fun _ heb => staple_mem_closedPositiveEven x μ ν hμν hx I a ha heb)
 
-/-- Scalar site reflection positivity on `ClosedPositiveEven m ν` for every real `β`. -/
 theorem actual_site_scalar_RP_even (ν : Fin d) (β : ℝ) :
     ScalarReflectionPositive (N := N) ν β (ClosedPositiveEven m ν) :=
   scalar_reflection_positive_even ν β
@@ -148,9 +81,6 @@ theorem actual_site_matrix_sq_le_even (ν : Fin d) (β : ℝ)
         WilsonReflectionPairing.matrixPairing ν β G G :=
   matrixPairing_sq_le_of_scalar_RP ν β _ (actual_site_scalar_RP_even ν β) F G hF hG hFl hGl
 
-/-- Site-reflection Cauchy–Schwarz for Wilson rectangles on `TorusPlaq d (2 * m)`:
-for `μ ≠ ν`, `a, b ≤ m` and any real coupling `β`,
-`W(I, a + b)^2 ≤ W(I, 2a) * W(I, 2b)`. -/
 theorem wilsonW_site_reflection_sq_le_even (β : ℝ) (x : Site d (2 * m)) (μ ν : Fin d)
     (hμν : μ ≠ ν) (I a b : ℕ) (ha : a ≤ m) (hb : b ≤ m) :
     wilsonW (N := N) (torusPlaquettes d (2 * m)) β x μ ν I (a + b) ^ 2 ≤
@@ -166,8 +96,6 @@ theorem wilsonW_site_reflection_sq_le_even (β : ℝ) (x : Site d (2 * m)) (μ �
     integral_staple_pair_torus β (0 : Site d (2 * m)) μ ν hμν rfl] at h
   simpa only [wilsonW_base_eq β (0 : Site d (2 * m)) x] using h
 
-/-- Even-height strips `2a` (`a ≤ m`, `μ ≠ ν`) have nonnegative expectation for every
-real `β`. -/
 theorem wilsonW_even_strip_nonneg_even (β : ℝ) (x : Site d (2 * m)) (μ ν : Fin d)
     (hμν : μ ≠ ν) (I a : ℕ) (ha : a ≤ m) :
     0 ≤ wilsonW (N := N) (torusPlaquettes d (2 * m)) β x μ ν I (a + a) := by
@@ -179,8 +107,6 @@ theorem wilsonW_even_strip_nonneg_even (β : ℝ) (x : Site d (2 * m)) (μ ν : 
     integral_staple_pair_torus β (0 : Site d (2 * m)) μ ν hμν rfl] at h
   simpa only [wilsonW_base_eq β (0 : Site d (2 * m)) x] using h
 
-/-- Even-extent doubling inequality on `TorusPlaq d (2 * m)`: for `0 < N`, `μ ≠ ν`,
-`a ≤ m`, and any real `β`, `W(I, a)^2 ≤ W(I, 2a)`. -/
 theorem wilsonW_doubling_even (hN : 0 < N) (β : ℝ) (x : Site d (2 * m)) (μ ν : Fin d)
     (hμν : μ ≠ ν) (I a : ℕ) (ha : a ≤ m) :
     wilsonW (N := N) (torusPlaquettes d (2 * m)) β x μ ν I a ^ 2 ≤
@@ -188,11 +114,7 @@ theorem wilsonW_doubling_even (hN : 0 < N) (β : ℝ) (x : Site d (2 * m)) (μ �
   have h := wilsonW_site_reflection_sq_le_even (N := N) β x μ ν hμν I a 0 ha (by omega)
   simpa only [Nat.add_zero, wilsonW_I_zero hN, mul_one] using h
 
-/-! ## Section 2: Link-reflection extended staples and odd-extent bounds on `Edge d (2 * m)` -/
-
 omit [NeZero m] in
-/-- A forward normal leg of height `a` with `a + 1 ≤ m` based at `x ν = 1` uses
-only `InternalEven m ν` links. -/
 theorem normal_leg_internalEven (ν : Fin d) (x : Site d (2 * m)) (hx : x ν = 1)
     (a : ℕ) (ha : a + 1 ≤ m)
     {eb : Edge d (2 * m) × Bool} (heb : eb ∈ forwardLeg x ν a) :
@@ -207,8 +129,6 @@ theorem normal_leg_internalEven (ν : Fin d) (x : Site d (2 * m)) (hx : x ν = 1
   omega
 
 omit [NeZero m] in
-/-- A tangential leg in direction `μ ≠ ν` at height `a` (`a + 1 ≤ m`) above `x ν = 1`
-uses only `InternalEven m ν` links. -/
 theorem tangent_leg_internalEven (ν μ : Fin d) (hμ : μ ≠ ν)
     (x : Site d (2 * m)) (hx : x ν = 1) (a : ℕ) (ha : a + 1 ≤ m) (I : ℕ)
     {eb : Edge d (2 * m) × Bool} (heb : eb ∈ forwardLeg (shiftBy x ν a) μ I) :
@@ -222,8 +142,6 @@ theorem tangent_leg_internalEven (ν μ : Fin d) (hμ : μ ≠ ν)
   omega
 
 omit [NeZero m] in
-/-- Every link of an open staple (`μ ≠ ν`) of height `a` (`a + 1 ≤ m`) based at
-`x ν = 1` lies in `InternalEven m ν`. -/
 theorem staple_internalEven (x : Site d (2 * m)) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 1) (I a : ℕ) (ha : a + 1 ≤ m)
     {eb : Edge d (2 * m) × Bool} (heb : eb ∈ staple x μ ν I a) :
@@ -262,12 +180,10 @@ theorem stapleHolonomy_linkReflect_glueEven (x : Site d (2 * m)) (μ ν : Fin d)
   rw [linkReflectConfig_glueEven]
   exact stapleHolonomy_glueEven x μ ν hμ hx I b hb Y X
 
-/-- Lower cut site `back x ν` associated to a positive boundary site `x ν = 1`. -/
 def lowerCutOfOne (x : Site d (2 * m)) (ν : Fin d) (hx : x ν = 1) :
     CutSiteEven m ν :=
   ⟨back x ν, Or.inl (by simp [back, hx])⟩
 
-/-- Midpoint-extended staple in one half-configuration on `Edge d (2 * m)`. -/
 def extendedStapleEven (x : Site d (2 * m)) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 1) (I a : ℕ) (X : HalfConfigEven N m ν) : GaugeGroup N :=
   boundaryEven X (lowerCutOfOne x ν hx) *
@@ -292,8 +208,6 @@ theorem measurable_extendedStapleEven (x : Site d (2 * m)) (μ ν : Fin d) (hμ 
     Measurable (extendedStapleEven (N := N) x μ ν hμ hx I a) :=
   (continuous_extendedStapleEven x μ ν hμ hx I a).measurable
 
-/-- Pairing two midpoint-extended staples in doubled coordinates produces the
-rectangle observable of height `a + b + 1` in the glued configuration. -/
 theorem extendedStapleEven_pair_observable (x : Site d (2 * m)) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 1) (I a b : ℕ) (ha : a + 1 ≤ m) (hb : b + 1 ≤ m)
     (X Y : HalfConfigEven N m ν) :
@@ -332,8 +246,6 @@ theorem extendedStapleEven_pair_observable (x : Site d (2 * m)) (μ ν : Fin d) 
       group
     _ = _ := connector_pair_observable x μ ν hμ hx I a b (glueEven ν X Y)
 
-/-- Matrix pairing of two extended staples equals the odd-height Wilson rectangle
-expectation `W(I, a + b + 1)` on `TorusPlaq d (2 * m)`. -/
 theorem matrixPairingEven_extendedStaples (β : ℝ) (x : Site d (2 * m)) (μ ν : Fin d)
     (hμ : μ ≠ ν) (hx : x ν = 1) (I a b : ℕ) (ha : a + 1 ≤ m) (hb : b + 1 ≤ m) :
     matrixPairingEven ν β
@@ -345,9 +257,6 @@ theorem matrixPairingEven_extendedStaples (β : ℝ) (x : Site d (2 * m)) (μ ν
   rw [integral_doubledWeightEven ν β _ (continuous_loopObservable _).measurable]
   exact wilsonW_base_eq β (backBy x ν (b + 1)) x μ ν I (a + b + 1)
 
-/-- Link-reflection Cauchy–Schwarz on `TorusPlaq d (2 * m)`: for `β ≥ 0`, `μ ≠ ν`,
-and `a + 1 ≤ m`, `b + 1 ≤ m`,
-`W(I, a + b + 1)^2 ≤ W(I, 2a + 1) * W(I, 2b + 1)`. -/
 theorem wilsonW_link_reflection_sq_le_even {β : ℝ} (hβ : 0 ≤ β)
     (x : Site d (2 * m)) (μ ν : Fin d) (hμν : μ ≠ ν)
     (I a b : ℕ) (ha : a + 1 ≤ m) (hb : b + 1 ≤ m) :
@@ -366,8 +275,6 @@ theorem wilsonW_link_reflection_sq_le_even {β : ℝ} (hβ : 0 ≤ β)
     matrixPairingEven_extendedStaples β z μ ν hμν hz I b b hb hb] at h
   simpa only [wilsonW_base_eq β z x] using h
 
-/-- Odd-height strips `2a + 1` (`a + 1 ≤ m`, `μ ≠ ν`) have nonnegative expectation for
-`β ≥ 0`. -/
 theorem wilsonW_odd_strip_nonneg_even {β : ℝ} (hβ : 0 ≤ β)
     (x : Site d (2 * m)) (μ ν : Fin d) (hμν : μ ≠ ν)
     (I a : ℕ) (ha : a + 1 ≤ m) :
@@ -380,13 +287,7 @@ theorem wilsonW_odd_strip_nonneg_even {β : ℝ} (hβ : 0 ≤ β)
   rw [matrixPairingEven_extendedStaples β z μ ν hμν hz I a a ha ha] at h
   simpa only [wilsonW_base_eq β z x] using h
 
-/-! ## Section 3: Strong-induction rectangle tower on `TorusPlaq d (2 * m)` -/
-
 omit [NeZero m] in
-/-- Arithmetic step for any odd extent `2a + 1`: given `0 ≤ w(1)` and
-`0 ≤ w(2a + 1)`, combining `w(1)^(a + 1) ≤ w(a + 1)`
-with the `(a, 0)` link-reflection inequality `w(a + 1)^2 ≤ w(2a + 1) * w(1)`
-yields `w(1)^(2a + 1) ≤ w(2a + 1)`. -/
 theorem odd_extent_step {w₁ wa₁ w_odd : ℝ} {a : ℕ}
     (h₁ : 0 ≤ w₁) (hodd : 0 ≤ w_odd)
     (hih : w₁ ^ (a + 1) ≤ wa₁)
@@ -405,10 +306,6 @@ theorem odd_extent_step {w₁ wa₁ w_odd : ℝ} {a : ℕ}
       _ ≤ w_odd * w₁ := hlink
 
 omit [NeZero m] in
-/-- **Even-Torus Strong-Induction Extent Tower:**
-From `w 0 = 1`, `0 ≤ w 1`, `0 ≤ w (2a + 1)` (`a + 1 ≤ m`), even doubling `w a ^ 2 ≤ w (2a)`
-(`a ≤ m`), and `(a, 0)` link reflection `w (a + 1) ^ 2 ≤ w (2a + 1) * w 1`
-(`a + 1 ≤ m`), strong induction establishes `w 1 ^ n ≤ w n` for every `n ≤ 2 * m`. -/
 theorem even_torus_extent_pow_lower (w : ℕ → ℝ) (h0 : w 0 = 1)
     (h1_nonneg : 0 ≤ w 1)
     (hodd_nonneg : ∀ a, a + 1 ≤ m → 0 ≤ w (a + a + 1))
@@ -445,9 +342,6 @@ theorem even_torus_extent_pow_lower (w : ℕ → ℝ) (h0 : w 0 = 1)
         rw [hna]
         exact odd_extent_step h1_nonneg (hodd_nonneg a ha1_le) hih (hlink a ha1_le)
 
-/-- Single-direction rectangle power bound on `TorusPlaq d (2 * m)`: for `0 < N`,
-`β ≥ 0`, `μ ≠ ν`, any width `I`, and any height `J ≤ 2 * m`,
-`W(I, 1)^J ≤ W(I, J)`. -/
 theorem wilsonW_extent_lower_even (hN : 0 < N) {β : ℝ} (hβ : 0 ≤ β)
     (x : Site d (2 * m)) (μ ν : Fin d) (hμν : μ ≠ ν)
     (I J : ℕ) (hJ : J ≤ 2 * m) :
@@ -467,8 +361,6 @@ theorem wilsonW_extent_lower_even (hN : 0 < N) {β : ℝ} (hβ : 0 ≤ β)
       wilsonW_link_reflection_sq_le_even (N := N) hβ x μ ν hμν I a 0 ha (by omega)
   · exact hJ
 
-/-- Unit-square expectation `W(1, 1)` on `TorusPlaq d (2 * m)` is strictly positive
-for `SU(2)` whenever `β > 0` and `μ ≠ ν`. -/
 theorem wilsonW_one_one_pos_even {β : ℝ} (hβ : 0 < β)
     (x : Site d (2 * m)) (μ ν : Fin d) (hμν : μ ≠ ν) :
     0 < wilsonW (N := 2) (torusPlaquettes d (2 * m)) β x μ ν 1 1 := by
@@ -496,11 +388,6 @@ theorem wilsonW_one_one_pos_even {β : ℝ} (hβ : 0 < β)
     rw [heq]
     exact WilsonFiniteTorusSign.plaqExpectation_pos hd hL hβ (x, ⟨(ν, μ), h⟩)
 
-/-- **Full Even-Torus Rectangle Tower (`I, J ≤ 2 * m`):**
-For `SU(2)` on `TorusPlaq d (2 * m)` (`[NeZero m]`) at coupling `β > 0` and
-distinct directions `μ ≠ ν`, every rectangle with `I, J ≤ 2 * m` satisfies
-`W(1, 1)^(I * J) ≤ W(I, J)`. This is a lower bound on `W(I, J)`. At `I = 2 * m` or
-`J = 2 * m` the corresponding legs of `rectangleLoop` wind once around the torus. -/
 theorem wilsonW_even_box_lower {β : ℝ} (hβ : 0 < β)
     (x : Site d (2 * m)) (μ ν : Fin d) (hμν : μ ≠ ν)
     (I J : ℕ) (hI : I ≤ 2 * m) (hJ : J ≤ 2 * m) :
@@ -519,8 +406,6 @@ theorem wilsonW_even_box_lower {β : ℝ} (hβ : 0 < β)
       pow_le_pow_left₀ (pow_nonneg (le_of_lt hp) I) hi J
     _ ≤ _ := wilsonW_extent_lower_even (by omega) (le_of_lt hβ) x μ ν hμν I J hJ
 
-/-- Every `SU(2)` rectangle with `I, J ≤ 2 * m` on `TorusPlaq d (2 * m)` is
-strictly positive for `β > 0` and `μ ≠ ν`. -/
 theorem wilsonW_even_box_pos {β : ℝ} (hβ : 0 < β)
     (x : Site d (2 * m)) (μ ν : Fin d) (hμν : μ ≠ ν)
     (I J : ℕ) (hI : I ≤ 2 * m) (hJ : J ≤ 2 * m) :
@@ -528,9 +413,6 @@ theorem wilsonW_even_box_pos {β : ℝ} (hβ : 0 < β)
   lt_of_lt_of_le (pow_pos (wilsonW_one_one_pos_even hβ x μ ν hμν) _)
     (wilsonW_even_box_lower hβ x μ ν hμν I J hI hJ)
 
-/-- **Half-Torus Rectangle Tower (`I, J ≤ m`):**
-For `SU(2)` on `TorusPlaq d (2 * m)` (`[NeZero m]`) at `β > 0` and `μ ≠ ν`,
-every rectangle with `I, J ≤ m` satisfies `W(1, 1)^(I * J) ≤ W(I, J)`. -/
 theorem wilsonW_half_box_lower {β : ℝ} (hβ : 0 < β)
     (x : Site d (2 * m)) (μ ν : Fin d) (hμν : μ ≠ ν)
     (I J : ℕ) (hI : I ≤ m) (hJ : J ≤ m) :
@@ -538,27 +420,18 @@ theorem wilsonW_half_box_lower {β : ℝ} (hβ : 0 < β)
       wilsonW (N := 2) (torusPlaquettes d (2 * m)) β x μ ν I J :=
   wilsonW_even_box_lower hβ x μ ν hμν I J (by omega) (by omega)
 
-/-- Strict positivity `0 < W(I, J)` for all `I, J ≤ m` on `TorusPlaq d (2 * m)`
-at `β > 0` and `μ ≠ ν`. -/
 theorem wilsonW_half_box_pos {β : ℝ} (hβ : 0 < β)
     (x : Site d (2 * m)) (μ ν : Fin d) (hμν : μ ≠ ν)
     (I J : ℕ) (hI : I ≤ m) (hJ : J ≤ m) :
     0 < wilsonW (N := 2) (torusPlaquettes d (2 * m)) β x μ ν I J :=
   wilsonW_even_box_pos hβ x μ ν hμν I J (by omega) (by omega)
 
-/-! ## Section 4: Concrete `m = 3` (`L = 6`) instantiations covering `3 × 3` -/
-
-/-- At `m = 3` (`L = 6`), the `3 × 3` Wilson rectangle on `TorusPlaq 4 6` satisfies
-`W(1, 1)^9 ≤ W(3, 3)` via the site/link reflection-positivity tower, with
-`0 < W(1, 1)` from `WilsonFiniteTorusSign` (`wilsonW_one_one_pos_even`). -/
 theorem wilsonW_six_three_three_lower {β : ℝ} (hβ : 0 < β)
     (x : Site 4 (2 * 3)) (μ ν : Fin 4) (hμν : μ ≠ ν) :
     wilsonW (N := 2) (torusPlaquettes 4 (2 * 3)) β x μ ν 1 1 ^ 9 ≤
       wilsonW (N := 2) (torusPlaquettes 4 (2 * 3)) β x μ ν 3 3 :=
   wilsonW_half_box_lower (m := 3) hβ x μ ν hμν 3 3 (by omega) (by omega)
 
-/-- At `m = 3` (`L = 6`), the `3 × 3` Wilson rectangle on `TorusPlaq 4 6` is
-strictly positive for every `β > 0` and `μ ≠ ν`. -/
 theorem wilsonW_six_three_three_pos {β : ℝ} (hβ : 0 < β)
     (x : Site 4 (2 * 3)) (μ ν : Fin 4) (hμν : μ ≠ ν) :
     0 < wilsonW (N := 2) (torusPlaquettes 4 (2 * 3)) β x μ ν 3 3 :=
@@ -572,7 +445,6 @@ example :
       wilsonW (N := 2) (torusPlaquettes 4 (2 * 3)) (1 / 320) 0 0 1 3 3 :=
   wilsonW_six_three_three_lower (by norm_num) 0 0 1 (by decide)
 
--- Zero-coupling boundary control on TorusPlaq d (2 * m)
 theorem wilsonW_one_one_zero_even (x : Site d (2 * m)) (μ ν : Fin d) (hμν : μ ≠ ν) :
     wilsonW (N := 2) (torusPlaquettes d (2 * m)) 0 x μ ν 1 1 = 0 := by
   have hL : 2 ≤ 2 * m := by
@@ -594,26 +466,11 @@ theorem wilsonW_one_one_zero_even (x : Site d (2 * m)) (μ ν : Fin d) (hμν : 
     rw [heq]
     exact WilsonFiniteTorusSign.plaqExpectation_zero hL _ (x, ⟨(ν, μ), h⟩)
 
-/-! ## Section 5: Logarithmic form of the rectangle tower (`I, J ≤ 2 * m`; no area law)
-
-Everything in this section is the trivial bound `W(I, J) ≤ 1` or the rectangle tower
-`W(1, 1)^(I * J) ≤ W(I, J)` rewritten with logarithms. The tower is the opposite
-direction from an area law `W(I, J) ≤ C * exp (-σ * I * J)`, and `W(I, J) ≤ 1` does not
-decay with area: no confinement statement is proved and no string tension
-(`PhysProof.Constructive.stringTension`, an `n → ∞` limit of Creutz ratios) is
-bounded. The range includes `I = 2 * m` or `J = 2 * m`, where the
-corresponding legs of `rectangleLoop` wind once around the torus. -/
-
-/-- Upper bound `W(I, J) ≤ 1` for every rectangle on `TorusPlaq d (2 * m)`. It follows
-from `abs_wilsonW_le_one` (`|W(I, J)| ≤ 1`), holds for every `β`, `N`, `μ`, `ν`, `I`, `J`,
-uses no reflection positivity, and does not decay with area. -/
 theorem wilsonW_even_box_le_one (β : ℝ)
     (x : Site d (2 * m)) (μ ν : Fin d) (I J : ℕ) :
     wilsonW (N := N) (torusPlaquettes d (2 * m)) β x μ ν I J ≤ 1 :=
   (le_abs_self _).trans (abs_wilsonW_le_one (N := N) (torusPlaquettes d (2 * m)) β x μ ν I J)
 
-/-- Nonpositivity `log W(I, J) ≤ 0` for `SU(2)` rectangles with `I, J ≤ 2 * m` on
-`TorusPlaq d (2 * m)` at `β > 0` and `μ ≠ ν`. -/
 theorem log_wilsonW_even_box_nonpos {β : ℝ} (hβ : 0 < β)
     (x : Site d (2 * m)) (μ ν : Fin d) (hμν : μ ≠ ν)
     (I J : ℕ) (hI : I ≤ 2 * m) (hJ : J ≤ 2 * m) :
@@ -621,10 +478,6 @@ theorem log_wilsonW_even_box_nonpos {β : ℝ} (hβ : 0 < β)
   Real.log_nonpos (le_of_lt (wilsonW_even_box_pos hβ x μ ν hμν I J hI hJ))
     (wilsonW_even_box_le_one β x μ ν I J)
 
-/-- **Logarithmic Rectangle Tower Bound (`I, J ≤ 2 * m`):**
-For `SU(2)` on `TorusPlaq d (2 * m)` (`[NeZero m]`) at `β > 0` and `μ ≠ ν`,
-`(I * J : ℝ) * log W(1, 1) ≤ log W(I, J)` across the full `2m × 2m` rectangle family.
-This is `wilsonW_even_box_lower` after taking logarithms, a lower bound on `W(I, J)`. -/
 theorem log_wilsonW_even_box_lower {β : ℝ} (hβ : 0 < β)
     (x : Site d (2 * m)) (μ ν : Fin d) (hμν : μ ≠ ν)
     (I J : ℕ) (hI : I ≤ 2 * m) (hJ : J ≤ 2 * m) :
@@ -636,16 +489,6 @@ theorem log_wilsonW_even_box_lower {β : ℝ} (hβ : 0 < β)
     (wilsonW_even_box_lower hβ x μ ν hμν I J hI hJ)
   rwa [Real.log_pow, Nat.cast_mul] at hlog
 
-/-- **Finite-volume bounds on `-log W(I, J) / (I * J)` (`1 ≤ I, J ≤ 2 * m`):**
-For `SU(2)` on `TorusPlaq d (2 * m)` (`[NeZero m]`) at `β > 0` and `μ ≠ ν`, the
-normalized negative logarithm `-log W(I, J) / (I * J)` is nonnegative and bounded above
-by the `1 × 1` value `-log W(1, 1)`. The first conjunct reduces to `W(I, J) ≤ 1`
-(`wilsonW_even_box_le_one`, true at every coupling); the second is
-`wilsonW_even_box_lower` in log form, a lower bound on `W(I, J)`. Neither is an area
-law. At `I = 2 * m` or `J = 2 * m` a pair of legs of `rectangleLoop` winds once around
-the torus, so `I * J` is only a normalization there. No string
-tension is bounded: nothing here concerns `PhysProof.Constructive.stringTension`, an
-`n → ∞` limit. -/
 theorem neg_log_wilsonW_even_box_div_IJ_bounds {β : ℝ} (hβ : 0 < β)
     (x : Site d (2 * m)) (μ ν : Fin d) (hμν : μ ≠ ν)
     (I J : ℕ) (hI1 : 1 ≤ I) (hI : I ≤ 2 * m) (hJ1 : 1 ≤ J) (hJ : J ≤ 2 * m) :
@@ -672,21 +515,6 @@ example :
         -Real.log (wilsonW (N := 2) (torusPlaquettes 4 (2 * 3)) (1 / 320) 0 0 1 1 1) :=
   neg_log_wilsonW_even_box_div_IJ_bounds (m := 3) (by norm_num) 0 0 1 (by decide)
     3 3 (by omega) (by omega) (by omega) (by omega)
-
-#check @wilsonW_site_reflection_sq_le_even
-#check @wilsonW_link_reflection_sq_le_even
-#check @even_torus_extent_pow_lower
-#check @wilsonW_extent_lower_even
-#check @wilsonW_half_box_lower
-#check @wilsonW_half_box_pos
-#check @wilsonW_even_box_lower
-#check @wilsonW_even_box_pos
-#check @wilsonW_six_three_three_lower
-#check @wilsonW_six_three_three_pos
-#check @wilsonW_even_box_le_one
-#check @log_wilsonW_even_box_nonpos
-#check @log_wilsonW_even_box_lower
-#check @neg_log_wilsonW_even_box_div_IJ_bounds
 
 assert_pure_kernel normal_leg_mem_closedPositiveEven
 assert_pure_kernel tangent_leg_mem_closedPositiveEven
@@ -743,22 +571,6 @@ assert_no_sorry wilsonW_even_box_le_one
 assert_no_sorry log_wilsonW_even_box_nonpos
 assert_no_sorry log_wilsonW_even_box_lower
 assert_no_sorry neg_log_wilsonW_even_box_div_IJ_bounds
-
-#print axioms wilsonW_site_reflection_sq_le_even
-#print axioms wilsonW_link_reflection_sq_le_even
-#print axioms even_torus_extent_pow_lower
-#print axioms wilsonW_half_box_lower
-#print axioms wilsonW_half_box_pos
-#print axioms wilsonW_even_box_lower
-#print axioms wilsonW_six_three_three_lower
-#print axioms wilsonW_six_three_three_pos
-#print axioms log_wilsonW_even_box_lower
-#print axioms neg_log_wilsonW_even_box_div_IJ_bounds
-
-/-! ### Deprecated names
-
-Renamed on 2026-10-17 because the old name described bounds on `-log W(I, J) / (I * J)` as
-string-tension bounds. The old name remains as a deprecated alias for existing callers. -/
 
 @[deprecated neg_log_wilsonW_even_box_div_IJ_bounds (since := "2026-10-17")]
 alias effective_stringTension_even_box_bounds := neg_log_wilsonW_even_box_div_IJ_bounds

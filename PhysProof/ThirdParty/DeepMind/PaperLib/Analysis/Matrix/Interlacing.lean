@@ -13,60 +13,7 @@ public import Mathlib.Analysis.Matrix.PosDef
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 import TauCeti.Analysis.Matrix.Eigenvalues.Interlacing
 
-/-!
-# Eigenvalue Interlacing, Rayleigh Quotients, and Subspace Courant-Fischer Bounds
-
-For Hermitian matrices over `[RCLike 𝕜]`, this module develops ascending eigenvalues
-`Matrix.IsHermitian.eigenvaluesInc`, general, tight, and single-step eigenvalue interlacing
-(`Matrix.Interlaces`, `Matrix.TightlyInterlaces`, `Matrix.StepInterlaces`), Cauchy interlacing,
-Poincare separation, the real Rayleigh quotient `Matrix.rayleighQuotient`, and subspace-restricted
-Courant-Fischer min-max and max-min functionals with exact pullback along injective linear maps.
-
-## Main declarations
-
-- `IsHermitian.eigenvaluesInc`: nondecreasing eigenvalues with monotonicity, diagonal evaluation,
-  reindexing/unitary congruence invariance, negation reversal, and PSD nonnegativity.
-- `Interlaces`, `TightlyInterlaces`, `StepInterlaces`: ascending interlacing predicates with
-  reflexivity, transitivity, chain induction, reindexing, Cauchy submatrix, and Poincare separation.
-- `rayleighQuotient`: real Rayleigh quotient `(x ⬝ᵥ A *ᵥ x) / (x ⬝ᵥ x)` with scale invariance,
-  Euclidean inner-product bridge, isometric pullback, and spectral bounds.
-- `subspaceSupNonZero`, `subspaceInfNonZero`, `minMaxFunctional`, `maxMinFunctional`,
-  `minMaxSubspaceFunctional`, `maxMinSubspaceFunctional`: variational functionals with negation
-  duality, ascending Courant-Fischer identities, subspace monotonicity, injective-map pullback,
-  and variational Rayleigh interlacing (`Interlaces.of_rayleighQuotient_bounds`).
-- `exists_tightlyInterlaces_fin_two`, `exists_interlaces_and_not_tightlyInterlaces_fin_two`,
-  `exists_not_interlaces_fin_two`: explicit `Fin 2` non-vacuity and separation witnesses.
-
-## Source correspondence
-
-- `\label{def:matrix-interlacing-asc-rayleigh}`: `IsHermitian.eigenvaluesInc`, `rayleighQuotient`.
-- `\label{prop:matrix-interlacing-asc-rayleigh}`: `IsHermitian.eigenvaluesInc_mono`,
-  `eigenvaluesInc_congr`, `eigenvaluesInc_diagonal`, `eigenvaluesInc_reindex`,
-  `eigenvaluesInc_conjTranspose_mul_mul_of_unitary`, `eigenvaluesInc_neg`,
-  `PosSemidef.eigenvaluesInc_nonneg`, `rayleighQuotient_smul`,
-  `rayleighQuotient_eq_re_inner_div_sq_norm`, `rayleighQuotient_eq_inner_of_norm_eq_one`,
-  `rayleighQuotient_le_of_le_smul`, `rayleighQuotient_conjTranspose_mul_mul`,
-  `eigenvaluesInc_zero_le_rayleighQuotient`, `rayleighQuotient_le_eigenvaluesInc_last`,
-  `bddBelow_rayleighQuotient`, `bddAbove_rayleighQuotient`.
-- `\label{def:matrix-interlacing-predicates}`: `Interlaces`, `TightlyInterlaces`, `StepInterlaces`.
-- `\label{thm:matrix-interlacing-cauchy-poincare}`: `Interlaces.refl`, `trans`,
-  `interlaces_of_chain`, `Interlaces.reindex`, `submatrix`, `of_isometry`,
-  `conjTranspose_mul_mul`, `TightlyInterlaces.interlaces`, `refl`, `StepInterlaces.interlaces`,
-  `stepInterlaces_iff_card_succ_eq_and_interlaces`.
-- `\label{def:matrix-interlacing-minmax-functionals}`: `subspaceSupNonZero`, `subspaceInfNonZero`,
-  `minMaxFunctional`, `maxMinFunctional`, `minMaxSubspaceFunctional`, `maxMinSubspaceFunctional`.
-- `\label{thm:matrix-interlacing-courant-fischer}`: `subspaceInfNonZero_neg`,
-  `maxMinSubspaceFunctional_neg`, `minMaxSubspaceFunctional_neg`, `maxMinFunctional_neg`,
-  `eigenvaluesInc_eq_maxMinFunctional`, `eigenvaluesInc_eq_minMaxFunctional`,
-  `minMaxFunctional_le_minMaxSubspaceFunctional`, `maxMinSubspaceFunctional_le_maxMinFunctional`,
-  `minMaxSubspaceFunctional_mono`, `maxMinSubspaceFunctional_mono`,
-  `subspaceSupNonZero_map_of_injective`, `minMaxSubspaceFunctional_map_of_injective`,
-  `maxMinSubspaceFunctional_map_of_injective`, `minMaxSubspaceFunctional_range`,
-  `maxMinSubspaceFunctional_range`, `minMaxSubspaceFunctional_map_linearEquiv`,
-  `maxMinSubspaceFunctional_map_linearEquiv`, `Interlaces.of_rayleighQuotient_bounds`.
-- `\label{prop:matrix-interlacing-witnesses}`: `exists_tightlyInterlaces_fin_two`,
-  `exists_interlaces_and_not_tightlyInterlaces_fin_two`, `exists_not_interlaces_fin_two`.
--/
+/-! Eigenvalue Interlacing, Rayleigh Quotients, and Subspace Courant-Fischer Bounds — For Hermitian matrices over `[RCLike 𝕜]`, this module develops ascending eigenvalues. -/
 
 @[expose] public section
 
@@ -74,14 +21,10 @@ open scoped ComplexOrder InnerProductSpace Matrix
 
 namespace Matrix
 
-/-! ### Ascending Eigenvalues of Hermitian Matrices -/
-
 section EigenvaluesInc
 
 variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
-/-- Nondecreasing enumeration of the eigenvalues of a Hermitian matrix, repeated by multiplicity,
-obtained by reversing `Matrix.IsHermitian.eigenvalues₀`. -/
 noncomputable def IsHermitian.eigenvaluesInc {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     Fin (Fintype.card n) → ℝ := fun i ↦ hA.eigenvalues₀ i.rev
 
@@ -93,17 +36,13 @@ theorem IsHermitian.eigenvaluesInc_rev_eq_eigenvalues₀ {A : Matrix n n 𝕜} (
     (i : Fin (Fintype.card n)) : hA.eigenvaluesInc i.rev = hA.eigenvalues₀ i := by
   simp only [eigenvaluesInc_def, Fin.rev_rev]
 
-/-- The ascending eigenvalue enumeration of a Hermitian matrix is monotone (nondecreasing). -/
 theorem IsHermitian.eigenvaluesInc_mono {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     Monotone hA.eigenvaluesInc := fun _ _ hij ↦ hA.eigenvalues₀_antitone (Fin.rev_le_rev.mpr hij)
 
-/-- Ascending eigenvalues depend only on the matrix, not on the proof of Hermiticity. -/
 theorem IsHermitian.eigenvaluesInc_congr {A B : Matrix n n 𝕜} (h : A = B)
     (hA : A.IsHermitian) (hB : B.IsHermitian) : hA.eigenvaluesInc = hB.eigenvaluesInc := by
   subst h; rfl
 
-/-- For a real diagonal matrix indexed by `Fin k` with monotone diagonal entries `d`, the
-ascending eigenvalue enumeration recovers `d`. -/
 theorem IsHermitian.eigenvaluesInc_diagonal {k : ℕ} {d : Fin k → ℝ} (hd : Monotone d)
     (hD : (diagonal fun i : Fin k ↦ (d i : 𝕜)).IsHermitian) (i : Fin (Fintype.card (Fin k))) :
     hD.eigenvaluesInc i = d (Fin.cast (Fintype.card_fin k) i) := by
@@ -123,7 +62,6 @@ theorem IsHermitian.eigenvaluesInc_diagonal {k : ℕ} {d : Fin k → ℝ} (hd : 
     (fun _ _ hrs ↦ hd (by simpa only [Fin.le_def, Fin.val_cast] using Fin.rev_le_rev.mpr hrs)) hw
   simpa only [eigenvaluesInc_def, IsHermitian.eigenvalues₀, μ, Fin.rev_rev] using congrFun heq i.rev
 
-/-- Negating a Hermitian matrix reverses and negates its ascending eigenvalue list. -/
 theorem IsHermitian.eigenvaluesInc_neg {A : Matrix n n 𝕜} (hA : A.IsHermitian)
     (j : Fin (Fintype.card n)) : hA.neg.eigenvaluesInc j = -hA.eigenvaluesInc j.rev := by
   have hT := isSymmetric_toEuclideanLin_iff.mpr hA
@@ -138,13 +76,10 @@ theorem IsHermitian.eigenvaluesInc_neg {A : Matrix n n 𝕜} (hA : A.IsHermitian
     (fun _ _ hrs ↦ neg_le_neg (hA.eigenvalues₀_antitone (Fin.rev_le_rev.mpr hrs))) hw
   simpa only [eigenvaluesInc_def, IsHermitian.eigenvalues₀, μ, Fin.rev_rev] using congrFun heq j.rev
 
-/-- Every ascending eigenvalue of a positive semidefinite matrix is nonnegative. -/
 theorem PosSemidef.eigenvaluesInc_nonneg {A : Matrix n n 𝕜} (hA : A.PosSemidef)
     (i : Fin (Fintype.card n)) : 0 ≤ hA.isHermitian.eigenvaluesInc i := hA.eigenvalues₀_nonneg i.rev
 
 end EigenvaluesInc
-
-/-! ### Eigenvalue Interlacing Predicates, Cauchy Interlacing, and Poincare Separation -/
 
 section Interlacing
 
@@ -158,24 +93,18 @@ private noncomputable def toEuclideanLinearIsometry {U : Matrix n m 𝕜} (hU : 
     change ⟪x, (toEuclideanLin Uᴴ ∘ₗ toEuclideanLin U) y⟫_𝕜 = ⟪x, y⟫_𝕜
     rw [toEuclideanLin, toEuclideanLin, ← toLpLin_mul_same, hU, toLpLin_one, LinearMap.id_apply]
 
-/-- Eigenvalue interlacing: `|m| ≤ |n|` and `λᵢ(A) ≤ λᵢ(B) ≤ λ_{i + (|n| - |m|)}(A)` for all
-`i : Fin |m|`. -/
 def Interlaces {B : Matrix m m 𝕜} {A : Matrix n n 𝕜}
     (hB : B.IsHermitian) (hA : A.IsHermitian) : Prop :=
   ∃ hcard : Fintype.card m ≤ Fintype.card n, ∀ i : Fin (Fintype.card m),
     hA.eigenvaluesInc (Fin.castLE hcard i) ≤ hB.eigenvaluesInc i ∧
     hB.eigenvaluesInc i ≤ hA.eigenvaluesInc ⟨i.1 + (Fintype.card n - Fintype.card m), by omega⟩
 
-/-- Tight eigenvalue interlacing: `|m| ≤ |n|` and every ascending eigenvalue of `B` equals either
-the lower or upper interlacing bound of `A`. -/
 def TightlyInterlaces {B : Matrix m m 𝕜} {A : Matrix n n 𝕜}
     (hB : B.IsHermitian) (hA : A.IsHermitian) : Prop :=
   ∃ hcard : Fintype.card m ≤ Fintype.card n, ∀ i : Fin (Fintype.card m),
     hA.eigenvaluesInc (Fin.castLE hcard i) = hB.eigenvaluesInc i ∨
     hB.eigenvaluesInc i = hA.eigenvaluesInc ⟨i.1 + (Fintype.card n - Fintype.card m), by omega⟩
 
-/-- Single-step (codimension-one) eigenvalue interlacing: `|m| + 1 = |n|` and
-`λᵢ(A) ≤ λᵢ(B) ≤ λ_{i+1}(A)` for all `i : Fin |m|`. -/
 def StepInterlaces {B : Matrix m m 𝕜} {A : Matrix n n 𝕜}
     (hB : B.IsHermitian) (hA : A.IsHermitian) : Prop :=
   ∃ hcard : Fintype.card m + 1 = Fintype.card n, ∀ i : Fin (Fintype.card m),
@@ -218,8 +147,6 @@ private lemma interlaces_of_eigenvalues₀ {B : Matrix m m 𝕜} {A : Matrix n n
     refine (hup i.rev).trans (le_of_eq (congrArg hA.eigenvalues₀ (Fin.ext ?_)))
     simp only [Fin.val_rev, Fin.val_castLE]; have := i.2; omega
 
-/-- **Operator-isometry interlacing**: if a Hermitian matrix `B` is the compression of a Hermitian
-matrix `A` along a linear isometry `ι`, then `B` interlaces `A`. -/
 theorem Interlaces.of_isometry {B : Matrix m m 𝕜} {A : Matrix n n 𝕜}
     (hB : B.IsHermitian) (hA : A.IsHermitian)
     (ι : EuclideanSpace 𝕜 m →ₗᵢ[𝕜] EuclideanSpace 𝕜 n)
@@ -235,15 +162,11 @@ theorem Interlaces.of_isometry {B : Matrix m m 𝕜} {A : Matrix n n 𝕜}
       (isSymmetric_toEuclideanLin_iff.mpr hA) (isSymmetric_toEuclideanLin_iff.mpr hB)
       finrank_euclideanSpace finrank_euclideanSpace ι hBA hcard)
 
-/-- **Cauchy interlacing theorem**: every principal submatrix `A.submatrix f f` of a Hermitian
-matrix `A` interlaces `A`. -/
 theorem Interlaces.submatrix {A : Matrix n n 𝕜} (hA : A.IsHermitian) (f : m ↪ n) :
     Interlaces (hA.submatrix f) hA :=
   interlaces_of_eigenvalues₀ (Fintype.card_le_of_embedding f)
     (hA.eigenvalues₀_le_eigenvalues₀_submatrix f) (hA.eigenvalues₀_submatrix_le f)
 
-/-- **Poincare separation theorem**: for any isometric matrix `U : Matrix n m 𝕜` (`Uᴴ * U = 1`),
-the compression `Uᴴ * A * U` interlaces the Hermitian matrix `A`. -/
 theorem Interlaces.conjTranspose_mul_mul {A : Matrix n n 𝕜} (hA : A.IsHermitian)
     {U : Matrix n m 𝕜} (hU : Uᴴ * U = 1) :
     Interlaces (isHermitian_conjTranspose_mul_mul U hA) hA :=
@@ -253,7 +176,6 @@ theorem Interlaces.conjTranspose_mul_mul {A : Matrix n n 𝕜} (hA : A.IsHermiti
         ⟪A.toEuclideanLin (U.toEuclideanLin x), U.toEuclideanLin x⟫_𝕜
       rw [← inner_conj_symm, ← inner_toEuclideanLin_toEuclideanLin, inner_conj_symm]
 
-/-- Reindexing a Hermitian matrix by an index equivalence preserves its ascending eigenvalues. -/
 theorem IsHermitian.eigenvaluesInc_reindex {A : Matrix n n 𝕜} (hA : A.IsHermitian) (e : n ≃ m)
     (i : Fin (Fintype.card m)) :
     (hA.reindex e).eigenvaluesInc i =
@@ -267,8 +189,6 @@ theorem IsHermitian.eigenvaluesInc_reindex {A : Matrix n n 𝕜} (hA : A.IsHermi
       (Fin.ext (by simp only [Fin.val_cast]; omega)))))
     ((le_of_eq (congrArg hA.eigenvaluesInc (Fin.ext rfl))).trans (hsub.le_eigenvaluesInc i))
 
-/-- Unitary congruence `Uᴴ * A * U` (for any square `U` with `Uᴴ * U = 1`) preserves the ascending
-eigenvalues of a Hermitian matrix `A`. -/
 theorem IsHermitian.eigenvaluesInc_conjTranspose_mul_mul_of_unitary {A U : Matrix n n 𝕜}
     (hA : A.IsHermitian) (hU : Uᴴ * U = 1) (i : Fin (Fintype.card n)) :
     (isHermitian_conjTranspose_mul_mul U hA).eigenvaluesInc i = hA.eigenvaluesInc i := by
@@ -277,11 +197,9 @@ theorem IsHermitian.eigenvaluesInc_conjTranspose_mul_mul_of_unitary {A U : Matri
     ((hinter.eigenvaluesInc_le i).trans (le_of_eq (congrArg hA.eigenvaluesInc (Fin.ext (by simp)))))
     ((le_of_eq (congrArg hA.eigenvaluesInc (Fin.ext rfl))).trans (hinter.le_eigenvaluesInc i))
 
-/-- Every Hermitian matrix interlaces itself. -/
 theorem Interlaces.refl {A : Matrix n n 𝕜} (hA : A.IsHermitian) : Interlaces hA hA :=
   ⟨le_rfl, fun i ↦ ⟨le_rfl, le_of_eq (congrArg hA.eigenvaluesInc (Fin.ext (by simp)))⟩⟩
 
-/-- Transitivity of eigenvalue interlacing. -/
 theorem Interlaces.trans {C : Matrix l l 𝕜} {B : Matrix m m 𝕜} {A : Matrix n n 𝕜}
     {hC : C.IsHermitian} {hB : B.IsHermitian} {hA : A.IsHermitian}
     (hCB : Interlaces hC hB) (hBA : Interlaces hB hA) : Interlaces hC hA := by
@@ -293,8 +211,6 @@ theorem Interlaces.trans {C : Matrix l l 𝕜} {B : Matrix m m 𝕜} {A : Matrix
     (congrArg hA.eigenvaluesInc (Fin.ext (by
       have := hCB.card_le; have := hBA.card_le; simp only [j]; omega)))))
 
-/-- Transitivity along a finite reduction chain of Hermitian matrices: if each successor interlaces
-its predecessor, then the last matrix interlaces the first. -/
 theorem interlaces_of_chain {k : ℕ} {α : Fin (k + 1) → Type*}
     [∀ j, Fintype (α j)] [∀ j, DecidableEq (α j)]
     {M : ∀ j, Matrix (α j) (α j) 𝕜} (hM : ∀ j, (M j).IsHermitian)
@@ -305,7 +221,6 @@ theorem interlaces_of_chain {k : ℕ} {α : Fin (k + 1) → Type*}
   | succ k ih =>
     exact (hstep (Fin.last k)).trans (ih (fun j ↦ hM j.castSucc) (fun j ↦ hstep j.castSucc))
 
-/-- Reindexing both matrices preserves eigenvalue interlacing. -/
 theorem Interlaces.reindex {m' n' : Type*} [Fintype m'] [DecidableEq m']
     [Fintype n'] [DecidableEq n'] {B : Matrix m m 𝕜} {A : Matrix n n 𝕜}
     {hB : B.IsHermitian} {hA : A.IsHermitian} (h : Interlaces hB hA)
@@ -333,7 +248,6 @@ theorem TightlyInterlaces.card_le {B : Matrix m m 𝕜} {A : Matrix n n 𝕜}
     {hB : B.IsHermitian} {hA : A.IsHermitian} (h : TightlyInterlaces hB hA) :
     Fintype.card m ≤ Fintype.card n := h.1
 
-/-- Tight eigenvalue interlacing implies eigenvalue interlacing. -/
 theorem TightlyInterlaces.interlaces {B : Matrix m m 𝕜} {A : Matrix n n 𝕜}
     {hB : B.IsHermitian} {hA : A.IsHermitian} (h : TightlyInterlaces hB hA) :
     Interlaces hB hA := by
@@ -346,7 +260,6 @@ theorem TightlyInterlaces.interlaces {B : Matrix m m 𝕜} {A : Matrix n n 𝕜}
   · exact ⟨hlow.le, hlow ▸ hmono⟩
   · exact ⟨hhigh.symm ▸ hmono, hhigh.le⟩
 
-/-- Every Hermitian matrix tightly interlaces itself. -/
 theorem TightlyInterlaces.refl {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     TightlyInterlaces hA hA := ⟨le_rfl, fun _ ↦ Or.inl rfl⟩
 
@@ -362,7 +275,6 @@ theorem StepInterlaces.card_succ_eq {B : Matrix m m 𝕜} {A : Matrix n n 𝕜}
     {hB : B.IsHermitian} {hA : A.IsHermitian} (h : StepInterlaces hB hA) :
     Fintype.card m + 1 = Fintype.card n := h.1
 
-/-- Single-step interlacing implies general eigenvalue interlacing. -/
 theorem StepInterlaces.interlaces {B : Matrix m m 𝕜} {A : Matrix n n 𝕜}
     {hB : B.IsHermitian} {hA : A.IsHermitian} (h : StepInterlaces hB hA) :
     Interlaces hB hA :=
@@ -370,8 +282,6 @@ theorem StepInterlaces.interlaces {B : Matrix m m 𝕜} {A : Matrix n n 𝕜}
     (congrArg hA.eigenvaluesInc
       (Fin.ext (by have := h.card_succ_eq; simp only [Fin.val_cast, Fin.val_succ]; omega))))⟩⟩
 
-/-- Single-step interlacing is equivalent to codimension-one cardinality together with general
-interlacing. -/
 theorem stepInterlaces_iff_card_succ_eq_and_interlaces {B : Matrix m m 𝕜} {A : Matrix n n 𝕜}
     (hB : B.IsHermitian) (hA : A.IsHermitian) :
     StepInterlaces hB hA ↔ Fintype.card m + 1 = Fintype.card n ∧ Interlaces hB hA :=
@@ -381,14 +291,10 @@ theorem stepInterlaces_iff_card_succ_eq_and_interlaces {B : Matrix m m 𝕜} {A 
 
 end Interlacing
 
-/-! ### Real Matrix Rayleigh Quotient -/
-
 section RayleighQuotient
 
 variable {m n : Type*} [Fintype m] [Fintype n]
 
-/-- The Rayleigh quotient `(x ⬝ᵥ (A *ᵥ x)) / (x ⬝ᵥ x)` of a real square matrix `A` at `x : n → ℝ`.
-By totalized real division, `rayleighQuotient A 0 = 0`. -/
 noncomputable def rayleighQuotient (A : Matrix n n ℝ) (x : n → ℝ) : ℝ :=
   (dotProduct x (A *ᵥ x)) / (dotProduct x x)
 
@@ -399,7 +305,6 @@ theorem rayleighQuotient_def (A : Matrix n n ℝ) (x : n → ℝ) :
 theorem rayleighQuotient_zero (A : Matrix n n ℝ) : rayleighQuotient A 0 = 0 := by
   simp [rayleighQuotient_def]
 
-/-- The real Rayleigh quotient is invariant under nonzero scalar multiplication. -/
 theorem rayleighQuotient_smul (A : Matrix n n ℝ) {c : ℝ} (hc : c ≠ 0) (x : n → ℝ) :
     rayleighQuotient A (c • x) = rayleighQuotient A x := by
   rw [rayleighQuotient_def, rayleighQuotient_def, mulVec_smul, smul_dotProduct, dotProduct_smul,
@@ -418,8 +323,6 @@ private lemma dotProduct_self_pos_of_ne_zero {x : n → ℝ} (hx : x ≠ 0) : 0 
   exact (Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ mul_self_nonneg (x j)).mp h.symm i
     (Finset.mem_univ i)
 
-/-- Bridge from `Matrix.rayleighQuotient` to the inner product and squared norm on
-`EuclideanSpace ℝ n`. -/
 theorem rayleighQuotient_eq_re_inner_div_sq_norm [DecidableEq n] (A : Matrix n n ℝ)
     (x : EuclideanSpace ℝ n) :
     rayleighQuotient A x.ofLp = RCLike.re ⟪A.toEuclideanLin x, x⟫_ℝ / ‖x‖ ^ 2 := by
@@ -430,8 +333,6 @@ theorem rayleighQuotient_eq_re_inner_div_sq_norm [DecidableEq n] (A : Matrix n n
     rw [EuclideanSpace.norm_sq_eq]; simp only [dotProduct, Real.norm_eq_abs, sq, abs_mul_abs_self]
   rw [rayleighQuotient_def, hnum, hden]
 
-/-- On unit vectors in `EuclideanSpace ℝ n`, `Matrix.rayleighQuotient` agrees with
-`⟪A.toEuclideanLin x, x⟫_ℝ`. -/
 theorem rayleighQuotient_eq_inner_of_norm_eq_one [DecidableEq n] (A : Matrix n n ℝ)
     {x : EuclideanSpace ℝ n} (hx : ‖x‖ = 1) :
     rayleighQuotient A x.ofLp = ⟪A.toEuclideanLin x, x⟫_ℝ := by
@@ -445,13 +346,10 @@ theorem le_rayleighQuotient_iff {A : Matrix n n ℝ} {x : n → ℝ} (hx : x ≠
     c ≤ rayleighQuotient A x ↔ c * (x ⬝ᵥ x) ≤ x ⬝ᵥ A *ᵥ x := by
   rw [rayleighQuotient_def, le_div_iff₀ (dotProduct_self_pos_of_ne_zero hx)]
 
-/-- If `x ⬝ᵥ A *ᵥ x ≤ x ⬝ᵥ (c • x)` for a nonzero vector `x`, then `rayleighQuotient A x ≤ c`. -/
 theorem rayleighQuotient_le_of_le_smul {A : Matrix n n ℝ} {x : n → ℝ} (hx : x ≠ 0) {c : ℝ}
     (h : x ⬝ᵥ A *ᵥ x ≤ x ⬝ᵥ (c • x)) : rayleighQuotient A x ≤ c := by
   rw [rayleighQuotient_le_iff hx]; simpa only [dotProduct_smul, smul_eq_mul] using h
 
-/-- Pulling a real matrix back by an isometric matrix `U` (`Uᵀ * U = 1`) pulls back its Rayleigh
-quotient. -/
 theorem rayleighQuotient_conjTranspose_mul_mul [DecidableEq m] (A : Matrix n n ℝ)
     {U : Matrix n m ℝ} (hU : Uᵀ * U = 1) (x : m → ℝ) :
     rayleighQuotient (Uᵀ * A * U) x = rayleighQuotient A (U *ᵥ x) := by
@@ -462,8 +360,6 @@ theorem rayleighQuotient_conjTranspose_mul_mul [DecidableEq m] (A : Matrix n n �
       _ = (U *ᵥ x) ⬝ᵥ (U *ᵥ x) := by rw [← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
   rw [rayleighQuotient_def, rayleighQuotient_def, hnum, hden]
 
-/-- Every Rayleigh quotient of a real symmetric matrix at a nonzero vector is at least its smallest
-eigenvalue. -/
 theorem IsHermitian.eigenvaluesInc_zero_le_rayleighQuotient [DecidableEq n] [Nonempty n]
     {A : Matrix n n ℝ} (hA : A.IsHermitian) {x : n → ℝ} (hx : x ≠ 0) :
     hA.eigenvaluesInc ⟨0, Fintype.card_pos⟩ ≤ rayleighQuotient A x := by
@@ -490,8 +386,6 @@ theorem IsHermitian.eigenvaluesInc_zero_le_rayleighQuotient [DecidableEq n] [Non
           (hA.eigenvalues₀_antitone (by rw [Fin.le_def, Fin.val_rev]; have := i.2; dsimp; omega))
           (sq_nonneg _)
 
-/-- Every Rayleigh quotient of a real symmetric matrix at a nonzero vector is at most its largest
-eigenvalue. -/
 theorem IsHermitian.rayleighQuotient_le_eigenvaluesInc_last [DecidableEq n] [Nonempty n]
     {A : Matrix n n ℝ} (hA : A.IsHermitian) {x : n → ℝ} (hx : x ≠ 0) :
     rayleighQuotient A x ≤
@@ -502,8 +396,6 @@ theorem IsHermitian.rayleighQuotient_le_eigenvaluesInc_last [DecidableEq n] [Non
       ⟨Fintype.card n - 1, Nat.sub_lt Fintype.card_pos Nat.one_pos⟩ from Fin.ext (by simp)] at hneg
   linarith
 
-/-- The Rayleigh quotient of a real symmetric matrix is bounded below on nonzero vectors of any
-subspace. -/
 theorem IsHermitian.bddBelow_rayleighQuotient {A : Matrix n n ℝ}
     (hA : A.IsHermitian) (B : Submodule ℝ (n → ℝ)) :
     BddBelow {r : ℝ | ∃ x ∈ B, x ≠ 0 ∧ rayleighQuotient A x = r} := by
@@ -514,8 +406,6 @@ theorem IsHermitian.bddBelow_rayleighQuotient {A : Matrix n n ℝ}
   · exact ⟨0, fun _ ⟨x, _, hx, _⟩ ↦ by
       rw [not_nonempty_iff] at hne; exact (hx (Subsingleton.elim x 0)).elim⟩
 
-/-- The Rayleigh quotient of a real symmetric matrix is bounded above on nonzero vectors of any
-subspace. -/
 theorem IsHermitian.bddAbove_rayleighQuotient {A : Matrix n n ℝ}
     (hA : A.IsHermitian) (B : Submodule ℝ (n → ℝ)) :
     BddAbove {r : ℝ | ∃ x ∈ B, x ≠ 0 ∧ rayleighQuotient A x = r} := by
@@ -525,35 +415,27 @@ theorem IsHermitian.bddAbove_rayleighQuotient {A : Matrix n n ℝ}
 
 end RayleighQuotient
 
-/-! ### Ascending Courant-Fischer and Subspace Min-Max / Max-Min Functionals -/
-
 section MinMaxFunctionals
 
 variable {m n : Type*}
 
-/-- Supremum of `f : (n → ℝ) → ℝ` over nonzero vectors in a subspace `F`. -/
 noncomputable def subspaceSupNonZero (f : (n → ℝ) → ℝ) (F : Submodule ℝ (n → ℝ)) : ℝ :=
   sSup {r : ℝ | ∃ x ∈ F, x ≠ 0 ∧ f x = r}
 
-/-- Infimum of `f : (n → ℝ) → ℝ` over nonzero vectors in a subspace `F`. -/
 noncomputable def subspaceInfNonZero (f : (n → ℝ) → ℝ) (F : Submodule ℝ (n → ℝ)) : ℝ :=
   sInf {r : ℝ | ∃ x ∈ F, x ≠ 0 ∧ f x = r}
 
-/-- Global Courant-Fischer min-max functional over `k`-dimensional subspaces of `n → ℝ`. -/
 noncomputable def minMaxFunctional (f : (n → ℝ) → ℝ) (k : ℕ) : ℝ :=
   sInf {r : ℝ | ∃ F : Submodule ℝ (n → ℝ), Module.finrank ℝ F = k ∧ subspaceSupNonZero f F = r}
 
-/-- Global Courant-Fischer max-min functional over `k`-dimensional subspaces of `n → ℝ`. -/
 noncomputable def maxMinFunctional (f : (n → ℝ) → ℝ) (k : ℕ) : ℝ :=
   sSup {r : ℝ | ∃ F : Submodule ℝ (n → ℝ), Module.finrank ℝ F = k ∧ subspaceInfNonZero f F = r}
 
-/-- Subspace-restricted min-max functional over `k`-dimensional subspaces `F ≤ B`. -/
 noncomputable def minMaxSubspaceFunctional (f : (n → ℝ) → ℝ) (B : Submodule ℝ (n → ℝ))
     (k : ℕ) : ℝ :=
   sInf {r : ℝ | ∃ F : Submodule ℝ (n → ℝ),
     F ≤ B ∧ Module.finrank ℝ F = k ∧ subspaceSupNonZero f F = r}
 
-/-- Subspace-restricted max-min functional over `k`-dimensional subspaces `F ≤ B`. -/
 noncomputable def maxMinSubspaceFunctional (f : (n → ℝ) → ℝ) (B : Submodule ℝ (n → ℝ))
     (k : ℕ) : ℝ :=
   sSup {r : ℝ | ∃ F : Submodule ℝ (n → ℝ),
@@ -601,7 +483,6 @@ private lemma sSup_neg_image (s : Set ℝ) : sSup ((fun r ↦ -r) '' s) = -sInf 
     ext r; simp only [Set.mem_image, exists_exists_and_eq_and, neg_neg, exists_eq_right]
   rw [hinv] at h; linarith
 
-/-- Negation duality between `subspaceInfNonZero` and `subspaceSupNonZero`. -/
 theorem subspaceInfNonZero_neg (f : (n → ℝ) → ℝ) (F : Submodule ℝ (n → ℝ)) :
     subspaceInfNonZero (fun x ↦ -f x) F = -subspaceSupNonZero f F := by
   rw [subspaceInfNonZero_def, subspaceSupNonZero_def, ← sInf_neg_image]
@@ -609,7 +490,6 @@ theorem subspaceInfNonZero_neg (f : (n → ℝ) → ℝ) (F : Submodule ℝ (n �
   exact ⟨fun ⟨x, hxF, hx0, hr⟩ ↦ ⟨f x, ⟨x, hxF, hx0, rfl⟩, hr⟩,
     fun ⟨_, ⟨x, hxF, hx0, rfl⟩, hr⟩ ↦ ⟨x, hxF, hx0, hr⟩⟩
 
-/-- Negation duality between `maxMinSubspaceFunctional` and `minMaxSubspaceFunctional`. -/
 theorem maxMinSubspaceFunctional_neg (f : (n → ℝ) → ℝ) (B : Submodule ℝ (n → ℝ)) (k : ℕ) :
     maxMinSubspaceFunctional (fun x ↦ -f x) B k = -minMaxSubspaceFunctional f B k := by
   rw [maxMinSubspaceFunctional_def, minMaxSubspaceFunctional_def, ← sSup_neg_image]
@@ -617,12 +497,10 @@ theorem maxMinSubspaceFunctional_neg (f : (n → ℝ) → ℝ) (B : Submodule �
   exact ⟨fun ⟨F, hFB, hFk, hr⟩ ↦ ⟨subspaceSupNonZero f F, ⟨F, hFB, hFk, rfl⟩, hr⟩,
     fun ⟨_, ⟨F, hFB, hFk, rfl⟩, hr⟩ ↦ ⟨F, hFB, hFk, hr⟩⟩
 
-/-- Negation duality between `minMaxSubspaceFunctional` and `maxMinSubspaceFunctional`. -/
 theorem minMaxSubspaceFunctional_neg (f : (n → ℝ) → ℝ) (B : Submodule ℝ (n → ℝ)) (k : ℕ) :
     minMaxSubspaceFunctional (fun x ↦ -f x) B k = -maxMinSubspaceFunctional f B k := by
   have h := maxMinSubspaceFunctional_neg (fun x ↦ -f x) B k; simp only [neg_neg] at h; linarith
 
-/-- Negation duality between `maxMinFunctional` and `minMaxFunctional`. -/
 theorem maxMinFunctional_neg (f : (n → ℝ) → ℝ) (k : ℕ) :
     maxMinFunctional (fun x ↦ -f x) k = -minMaxFunctional f k := by
   simpa only [maxMinSubspaceFunctional_top, minMaxSubspaceFunctional_top] using
@@ -641,9 +519,6 @@ private lemma exists_submodule_le_finrank_eq (B : Submodule ℝ (n → ℝ)) {k 
     Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact (v j).2),
     by rw [finrank_span_eq_card hv', Fintype.card_fin]⟩
 
-/-- **Ascending Courant-Fischer max-min theorem**: for a real symmetric matrix `A`, the `j`-th
-ascending eigenvalue equals the max-min of its Rayleigh quotient over subspaces of dimension
-`|n| - j`. -/
 theorem IsHermitian.eigenvaluesInc_eq_maxMinFunctional [Fintype n] [DecidableEq n]
     {A : Matrix n n ℝ} (hA : A.IsHermitian) (j : Fin (Fintype.card n)) :
     hA.eigenvaluesInc j = maxMinFunctional (rayleighQuotient A) (Fintype.card n - j.1) := by
@@ -692,9 +567,6 @@ theorem IsHermitian.eigenvaluesInc_eq_maxMinFunctional [Fintype n] [DecidableEq 
   exact le_antisymm (hlow.trans (le_csSup hbddA ⟨F₀, hF₀dim, rfl⟩))
     (csSup_le ⟨_, F₀, hF₀dim, rfl⟩ fun _ ⟨F, hF, hr⟩ ↦ hr ▸ hupper F hF)
 
-/-- **Ascending Courant-Fischer min-max theorem**: for a real symmetric matrix `A`, the `j`-th
-ascending eigenvalue equals the min-max of its Rayleigh quotient over subspaces of dimension
-`j + 1`. -/
 theorem IsHermitian.eigenvaluesInc_eq_minMaxFunctional [Fintype n] [DecidableEq n]
     {A : Matrix n n ℝ} (hA : A.IsHermitian) (j : Fin (Fintype.card n)) :
     hA.eigenvaluesInc j = minMaxFunctional (rayleighQuotient A) (j.1 + 1) := by
@@ -705,7 +577,6 @@ theorem IsHermitian.eigenvaluesInc_eq_minMaxFunctional [Fintype n] [DecidableEq 
       funext (rayleighQuotient_neg_matrix A), maxMinFunctional_neg] at hneg
   linarith
 
-/-- Restricting the min-max functional to a subspace `B` can only increase it. -/
 theorem minMaxFunctional_le_minMaxSubspaceFunctional {f : (n → ℝ) → ℝ}
     (B : Submodule ℝ (n → ℝ)) {k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ Module.finrank ℝ B)
     (hlo : BddBelow {r : ℝ | ∃ x : n → ℝ, x ≠ 0 ∧ f x = r}) :
@@ -720,7 +591,6 @@ theorem minMaxFunctional_le_minMaxSubspaceFunctional {f : (n → ℝ) → ℝ}
     · rw [subspaceSupNonZero_def, Real.sSup_of_not_bddAbove hb]; exact min_le_right m 0
   exact csInf_le_csInf hbdd ⟨_, F₁, hFB₁, hFk₁, rfl⟩ fun _ ⟨F, _, hFk, hr⟩ ↦ ⟨F, hFk, hr⟩
 
-/-- Restricting the max-min functional to a subspace `B` can only decrease it. -/
 theorem maxMinSubspaceFunctional_le_maxMinFunctional {f : (n → ℝ) → ℝ}
     (B : Submodule ℝ (n → ℝ)) {k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ Module.finrank ℝ B)
     (hhi : BddAbove {r : ℝ | ∃ x : n → ℝ, x ≠ 0 ∧ f x = r}) :
@@ -732,7 +602,6 @@ theorem maxMinSubspaceFunctional_le_maxMinFunctional {f : (n → ℝ) → ℝ}
     maxMinSubspaceFunctional_top] at h
   linarith
 
-/-- Pointwise monotonicity of `minMaxSubspaceFunctional` on nonzero vectors of `B`. -/
 theorem minMaxSubspaceFunctional_mono {f₁ f₂ : (n → ℝ) → ℝ}
     (B : Submodule ℝ (n → ℝ)) {k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ Module.finrank ℝ B)
     (hle : ∀ x ∈ B, x ≠ 0 → f₁ x ≤ f₂ x)
@@ -758,7 +627,6 @@ theorem minMaxSubspaceFunctional_mono {f₁ f₂ : (n → ℝ) → ℝ}
       hrx ▸ (hle x (hFB hxF) hx0).trans (le_csSup hbF₂ ⟨x, hxF, hx0, rfl⟩)
   exact hr ▸ (csInf_le hbdd₁ ⟨F, hFB, hFk, rfl⟩).trans hsup
 
-/-- Pointwise monotonicity of `maxMinSubspaceFunctional` on nonzero vectors of `B`. -/
 theorem maxMinSubspaceFunctional_mono {f₁ f₂ : (n → ℝ) → ℝ}
     (B : Submodule ℝ (n → ℝ)) {k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ Module.finrank ℝ B)
     (hle : ∀ x ∈ B, x ≠ 0 → f₁ x ≤ f₂ x)
@@ -771,7 +639,6 @@ theorem maxMinSubspaceFunctional_mono {f₁ f₂ : (n → ℝ) → ℝ}
     ⟨-m₁, fun _ ⟨x, hx, hx0, hr⟩ ↦ hr ▸ neg_le_neg (hm₁ ⟨x, hx, hx0, rfl⟩)⟩
   rw [minMaxSubspaceFunctional_neg, minMaxSubspaceFunctional_neg] at h; linarith
 
-/-- Pulling back `subspaceSupNonZero` across an injective linear map. -/
 theorem subspaceSupNonZero_map_of_injective (f : (n → ℝ) → ℝ)
     {e : (m → ℝ) →ₗ[ℝ] (n → ℝ)} (he : Function.Injective e) (G : Submodule ℝ (m → ℝ)) :
     subspaceSupNonZero f (G.map e) = subspaceSupNonZero (f ∘ e) G := by
@@ -781,7 +648,6 @@ theorem subspaceSupNonZero_map_of_injective (f : (n → ℝ) → ℝ)
     fun ⟨x, hxG, hx0, hr⟩ ↦ ⟨e x, ⟨x, hxG, rfl⟩,
       fun hex0 ↦ hx0 (he (hex0.trans (map_zero e).symm)), hr⟩⟩
 
-/-- Pulling back `minMaxSubspaceFunctional` across an injective linear map `e`. -/
 theorem minMaxSubspaceFunctional_map_of_injective (f : (n → ℝ) → ℝ)
     {e : (m → ℝ) →ₗ[ℝ] (n → ℝ)} (he : Function.Injective e)
     (B : Submodule ℝ (m → ℝ)) (k : ℕ) :
@@ -801,7 +667,6 @@ theorem minMaxSubspaceFunctional_map_of_injective (f : (n → ℝ) → ℝ)
   exact ⟨G, fun x hx ↦ by obtain ⟨b, hbB, hbe⟩ := hFB hx; exact he hbe ▸ hbB, hGk,
     by rw [← subspaceSupNonZero_map_of_injective f he G, hGe, hr]⟩
 
-/-- Pulling back `maxMinSubspaceFunctional` across an injective linear map `e`. -/
 theorem maxMinSubspaceFunctional_map_of_injective (f : (n → ℝ) → ℝ)
     {e : (m → ℝ) →ₗ[ℝ] (n → ℝ)} (he : Function.Injective e)
     (B : Submodule ℝ (m → ℝ)) (k : ℕ) :
@@ -811,27 +676,23 @@ theorem maxMinSubspaceFunctional_map_of_injective (f : (n → ℝ) → ℝ)
     minMaxSubspaceFunctional_neg] at h
   linarith
 
-/-- Pulling back `minMaxSubspaceFunctional` on `LinearMap.range e` to `minMaxFunctional (f ∘ e)`. -/
 theorem minMaxSubspaceFunctional_range (f : (n → ℝ) → ℝ)
     {e : (m → ℝ) →ₗ[ℝ] (n → ℝ)} (he : Function.Injective e) (k : ℕ) :
     minMaxSubspaceFunctional f (LinearMap.range e) k = minMaxFunctional (f ∘ e) k := by
   rw [← Submodule.map_top, minMaxSubspaceFunctional_map_of_injective f he ⊤ k,
     minMaxSubspaceFunctional_top]
 
-/-- Pulling back `maxMinSubspaceFunctional` on `LinearMap.range e` to `maxMinFunctional (f ∘ e)`. -/
 theorem maxMinSubspaceFunctional_range (f : (n → ℝ) → ℝ)
     {e : (m → ℝ) →ₗ[ℝ] (n → ℝ)} (he : Function.Injective e) (k : ℕ) :
     maxMinSubspaceFunctional f (LinearMap.range e) k = maxMinFunctional (f ∘ e) k := by
   rw [← Submodule.map_top, maxMinSubspaceFunctional_map_of_injective f he ⊤ k,
     maxMinSubspaceFunctional_top]
 
-/-- Transporting `minMaxSubspaceFunctional` across a linear equivalence. -/
 theorem minMaxSubspaceFunctional_map_linearEquiv (f : (n → ℝ) → ℝ)
     (e : (m → ℝ) ≃ₗ[ℝ] (n → ℝ)) (B : Submodule ℝ (m → ℝ)) (k : ℕ) :
     minMaxSubspaceFunctional f (B.map e.toLinearMap) k = minMaxSubspaceFunctional (f ∘ e) B k :=
   minMaxSubspaceFunctional_map_of_injective f e.injective B k
 
-/-- Transporting `maxMinSubspaceFunctional` across a linear equivalence. -/
 theorem maxMinSubspaceFunctional_map_linearEquiv (f : (n → ℝ) → ℝ)
     (e : (m → ℝ) ≃ₗ[ℝ] (n → ℝ)) (B : Submodule ℝ (m → ℝ)) (k : ℕ) :
     maxMinSubspaceFunctional f (B.map e.toLinearMap) k = maxMinSubspaceFunctional (f ∘ e) B k :=
@@ -868,9 +729,6 @@ private lemma eigenvaluesInc_le_of_rayleigh_le [Fintype m] [DecidableEq m]
     _ = hB.eigenvaluesInc j := by
         rw [minMaxSubspaceFunctional_top]; exact (hB.eigenvaluesInc_eq_minMaxFunctional j).symm
 
-/-- **Variational Rayleigh interlacing**: if injective linear maps `e₁, e₂ : (m → ℝ) →ₗ[ℝ] (n → ℝ)`
-sandwich the Rayleigh quotient of `B` via `R_A(e₁ x) ≤ R_B(x) ≤ R_A(e₂ x)` on nonzero vectors,
-then `B` interlaces `A`. -/
 theorem Interlaces.of_rayleighQuotient_bounds [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n] {B : Matrix m m ℝ} {A : Matrix n n ℝ}
     (hB : B.IsHermitian) (hA : A.IsHermitian)
@@ -890,8 +748,6 @@ theorem Interlaces.of_rayleighQuotient_bounds [Fintype m] [DecidableEq m]
 
 end MinMaxFunctionals
 
-/-! ### Non-Vacuity and Separation Witnesses on `Fin 2` -/
-
 section Witnesses
 
 private lemma mono_zero_one : Monotone (![0, 1] : Fin 2 → ℝ) := fun i j hij ↦ by
@@ -900,8 +756,6 @@ private lemma mono_zero_one : Monotone (![0, 1] : Fin 2 → ℝ) := fun i j hij 
 private lemma mono_one (c : ℝ) : Monotone (![c] : Fin 1 → ℝ) := fun i j _ ↦ by
   fin_cases i; fin_cases j; exact le_rfl
 
-/-- Non-vacuity witness on `Fin 2`: `diag ![0]` tightly and single-step interlaces
-`diag ![0, 1]`. -/
 theorem exists_tightlyInterlaces_fin_two :
     ∃ (B : Matrix (Fin 1) (Fin 1) ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ)
       (hB : B.IsHermitian) (hA : A.IsHermitian),
@@ -914,8 +768,6 @@ theorem exists_tightlyInterlaces_fin_two :
   exact ⟨_, _, hB, hA, ht, (stepInterlaces_iff_card_succ_eq_and_interlaces hB hA).mpr
     ⟨by simp, ht.interlaces⟩⟩
 
-/-- Separation witness on `Fin 2`: `diag ![1 / 2]` single-step interlaces `diag ![0, 1]` without
-tightly interlacing it. -/
 theorem exists_interlaces_and_not_tightlyInterlaces_fin_two :
     ∃ (B : Matrix (Fin 1) (Fin 1) ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ)
       (hB : B.IsHermitian) (hA : A.IsHermitian),
@@ -934,7 +786,6 @@ theorem exists_interlaces_and_not_tightlyInterlaces_fin_two :
   · change (0 : ℝ) = 1 / 2 at h1; norm_num at h1
   · change (1 / 2 : ℝ) = 1 at h2; norm_num at h2
 
-/-- Non-tautology witness on `Fin 2`: `diag ![2]` does not interlace `diag ![0, 1]`. -/
 theorem exists_not_interlaces_fin_two :
     ∃ (B : Matrix (Fin 1) (Fin 1) ℝ) (A : Matrix (Fin 2) (Fin 2) ℝ)
       (hB : B.IsHermitian) (hA : A.IsHermitian), ¬ Interlaces hB hA := by

@@ -2,15 +2,7 @@ import PhysProof.Physics.QFT.FreeField.PauliJordanLocalEnergy
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.Calculus.ParametricIntegral
 
-/-!
-# Compactly localized energy of the actual real Pauli–Jordan field
-
-A smooth compact spacetime weight localizes the existing real classical field.
-Compact support supplies actual integrability and a common compact spatial
-majorant for differentiation under the integral. No finiteness of the total
-unweighted field energy is assumed. Shrinking-cone weights and finite
-propagation are not asserted here.
--/
+/-! Compactly localized energy of the actual real Pauli–Jordan field — A smooth compact spacetime weight localizes the existing real classical field. -/
 
 noncomputable section
 
@@ -19,7 +11,6 @@ open scoped Topology ContDiff
 
 namespace PhysProof.PauliJordan
 
-/-- A compact spacetime support projects to a common compact spatial support. -/
 theorem compact_spatial_slice {F : ClassicalParameter → ℝ} (hc : HasCompactSupport F)
     (t : ℝ) : HasCompactSupport (fun x : Momentum => F (t, x)) := by
   refine HasCompactSupport.intro (hc.image continuous_snd) ?_
@@ -28,15 +19,12 @@ theorem compact_spatial_slice {F : ClassicalParameter → ℝ} (hc : HasCompactS
   intro ht
   exact hx ⟨(t, x), ht, rfl⟩
 
-/-- Every time slice of a continuous compact spacetime function is integrable. -/
 theorem integrable_compact_spatial_slice {F : ClassicalParameter → ℝ}
     (hF : Continuous F) (hc : HasCompactSupport F) (t : ℝ) :
     Integrable (fun x : Momentum => F (t, x)) :=
   (hF.comp (continuous_const.prodMk continuous_id)).integrable_of_hasCompactSupport
     (compact_spatial_slice hc t)
 
-/-- An actual integrable indicator majorant, uniform in time. In particular it
-is a common spatial majorant on every neighborhood of every time. -/
 theorem compact_spatial_majorant {F : ClassicalParameter → ℝ}
     (hF : Continuous F) (hc : HasCompactSupport F) :
     ∃ K : Set Momentum, ∃ C : ℝ, IsCompact K ∧
@@ -56,7 +44,6 @@ theorem compact_spatial_majorant {F : ClassicalParameter → ℝ}
       exact hx ⟨(t, x), ht, rfl⟩
     simp only [hz, norm_zero, Set.indicator_of_notMem hx, le_refl]
 
-/-- Actual directional derivative in the joint spacetime parameter. -/
 def jointDerivative (F : ClassicalParameter → ℝ) (v z : ClassicalParameter) : ℝ :=
   fderiv ℝ F z v
 
@@ -69,8 +56,6 @@ theorem compact_jointDerivative {F : ClassicalParameter → ℝ} (hc : HasCompac
     (v : ClassicalParameter) : HasCompactSupport (jointDerivative F v) :=
   hc.fderiv_apply ℝ v
 
-/-- Time differentiation of a compact spacetime integral with an earned
-integrable majorant for its actual derivative. -/
 theorem hasDerivAt_integral_compact_spacetime {F : ClassicalParameter → ℝ}
     (hF : ContDiff ℝ ∞ F) (hc : HasCompactSupport F) (t : ℝ) :
     HasDerivAt (fun s : ℝ => ∫ x : Momentum, F (s, x))
@@ -95,7 +80,6 @@ theorem hasDerivAt_integral_compact_spacetime {F : ClassicalParameter → ℝ}
     (Filter.Eventually.of_forall fun x s _ => hb s x) hbound
     (Filter.Eventually.of_forall fun x s _ => hd s x)).2
 
-/-- Spatial differentiation of a slice is the joint spatial directional derivative. -/
 theorem fderiv_spatial_slice {F : ClassicalParameter → ℝ} (hF : ContDiff ℝ ∞ F)
     (t : ℝ) (x : Momentum) (i : Fin 3) :
     fderiv ℝ (fun y : Momentum => F (t, y)) x (EuclideanSpace.single i (1 : ℝ)) =
@@ -107,14 +91,11 @@ theorem fderiv_spatial_slice {F : ClassicalParameter → ℝ} (hF : ContDiff ℝ
     ContinuousLinearMap.id_apply, spaceDirection, jointDerivative] using
     congrArg (fun L : Momentum →L[ℝ] ℝ => L (EuclideanSpace.single i (1 : ℝ))) hs.fderiv
 
-/-- Integrability of a compact smooth factor times a continuous spacetime function. -/
 theorem integrable_compact_slice_product {F G : ClassicalParameter → ℝ}
     (hF : Continuous F) (hc : HasCompactSupport F) (hG : Continuous G) (t : ℝ) :
     Integrable (fun x : Momentum => F (t, x) * G (t, x)) :=
   integrable_compact_spatial_slice (hF.mul hG) hc.mul_right t
 
-/-- Spatial integration by parts with all three product integrability obligations
-proved from the weight's compact support and the functions' smoothness. -/
 theorem integral_compact_spatial_parts {F G : ClassicalParameter → ℝ}
     (hF : ContDiff ℝ ∞ F) (hc : HasCompactSupport F) (hG : ContDiff ℝ ∞ G)
     (t : ℝ) (i : Fin 3) :
@@ -131,24 +112,20 @@ theorem integral_compact_spatial_parts {F G : ClassicalParameter → ℝ}
     (fun x _ => (hF.comp (contDiff_const.prodMk contDiff_id)).differentiable (by simp) x)
     (fun x _ => (hG.comp (contDiff_const.prodMk contDiff_id)).differentiable (by simp) x)
 
-/-- Energy of the actual field localized by a spacetime weight. -/
 def localizedEnergy (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (φ : ClassicalParameter → ℝ) (t : ℝ) : ℝ :=
   ∫ x : Momentum, φ (t, x) * localEnergy m hm h (t, x)
 
-/-- The local weight-work density, with the actual energy and flux. -/
 def localizedEnergyRate (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     (φ : ClassicalParameter → ℝ) (z : ClassicalParameter) : ℝ :=
   jointDerivative φ timeDirection z * localEnergy m hm h z +
     ∑ i : Fin 3, jointDerivative φ (spaceDirection i) z * localFlux m hm h z i
 
-/-- The weighted energy integral is convergent at every time. -/
 theorem integrable_localizedEnergy (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     {φ : ClassicalParameter → ℝ} (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ)
     (t : ℝ) : Integrable (fun x : Momentum => φ (t, x) * localEnergy m hm h (t, x)) :=
   integrable_compact_slice_product hφ.continuous hc (contDiff_localEnergy m hm h).continuous t
 
-/-- Each term of the actual weight-work rate has a convergent spatial integral. -/
 theorem integrable_localizedEnergyRate (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     {φ : ClassicalParameter → ℝ} (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ)
     (t : ℝ) : Integrable (fun x : Momentum => localizedEnergyRate m hm h φ (t, x)) := by
@@ -166,7 +143,6 @@ theorem integrable_localizedEnergyRate (m : ℝ) (hm : 0 < m) (h : SpatialSchwar
       (contDiff_localFlux_apply m hm h i).continuous t
   exact h0.add (integrable_finsetSum Finset.univ (fun i _ => h1 i))
 
-/-- Product rule for actual joint directional derivatives. -/
 theorem jointDerivative_mul {F G : ClassicalParameter → ℝ}
     (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ ∞ G) (v z : ClassicalParameter) :
     jointDerivative (fun y => F y * G y) v z =
@@ -176,8 +152,6 @@ theorem jointDerivative_mul {F G : ClassicalParameter → ℝ}
   simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
   ring
 
-/-- The actual compact-weight identity. The only auxiliary hypotheses are
-smoothness and compact support of the chosen weight. -/
 theorem hasDerivAt_localizedEnergy (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     {φ : ClassicalParameter → ℝ} (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ)
     (t : ℝ) : HasDerivAt (localizedEnergy m hm h φ)
@@ -227,22 +201,17 @@ theorem hasDerivAt_localizedEnergy (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
       _ = _ := rfl
   exact (hasDerivAt_integral_compact_spacetime (hφ.mul he) hc.mul_right t).congr_deriv hid
 
-/-- The ordinary derivative form of the earned compact-weight integral identity. -/
 theorem deriv_localizedEnergy (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     {φ : ClassicalParameter → ℝ} (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ)
     (t : ℝ) : deriv (localizedEnergy m hm h φ) t =
       ∫ x : Momentum, localizedEnergyRate m hm h φ (t, x) :=
   (hasDerivAt_localizedEnergy m hm h hφ hc t).deriv
 
-/-- Nonnegative weights give nonnegative actual localized energy. -/
 theorem localizedEnergy_nonneg (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz)
     {φ : ClassicalParameter → ℝ} (hφ : ∀ z, 0 ≤ φ z) (t : ℝ) :
     0 ≤ localizedEnergy m hm h φ t :=
   integral_nonneg (fun x => mul_nonneg (hφ (t, x)) (localEnergy_nonneg m hm h (t, x)))
 
-/-- A nonzero smooth compact weight and a compact real test have strictly
-positive localized initial energy. This checks the weight assumptions on an
-actual nonzero field, without imposing a global compact-time monotonicity condition. -/
 theorem localizedEnergy_compact_positive (m : ℝ) (hm : 0 < m) :
     ∃ h : SpatialSchwartz, HasCompactSupport (h : Momentum → ℝ) ∧
       ∃ φ : ClassicalParameter → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧
@@ -263,9 +232,6 @@ theorem localizedEnergy_compact_positive (m : ℝ) (hm : 0 < m) :
   change φ (0, 0) * localEnergy m hm h (0, 0) ≠ 0
   simpa only [hz, one_mul] using ne_of_gt he
 
-#check hasDerivAt_localizedEnergy
-#check localizedEnergy_compact_positive
-
 example (h : SpatialSchwartz) {φ : ClassicalParameter → ℝ}
     (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ) :
     HasDerivAt (localizedEnergy 1 one_pos h φ)
@@ -280,9 +246,5 @@ assert_pure_kernel integrable_localizedEnergyRate
 assert_pure_kernel hasDerivAt_localizedEnergy
 assert_pure_kernel deriv_localizedEnergy
 assert_pure_kernel localizedEnergy_compact_positive
-
-#print axioms hasDerivAt_localizedEnergy
-#print axioms integral_compact_spatial_parts
-#print axioms localizedEnergy_compact_positive
 
 end PhysProof.PauliJordan

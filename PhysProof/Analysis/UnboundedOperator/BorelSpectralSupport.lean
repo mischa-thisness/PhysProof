@@ -2,51 +2,13 @@ import PhysProof.Analysis.UnboundedOperator.BorelGradeUnbounded
 import PhysProof.Analysis.UnboundedOperator.Spectrum
 import Mathlib.MeasureTheory.Measure.Support
 
-/-!
-# Spectral support from the resolvent bound
-
-A bounded inverse for `T - r` bounds a state's norm by its shifted output norm.
-On a sufficiently small spectral band about `r`, the Borel calculus supplies
-an incompatible upper bound unless that state's projection is zero. Scalar
-measure support then extends local vanishing to any spectrum-free interval.
-
-The legacy all-sets corollary uses the given `SpectralMeasure` representation
-tie and projection monotonicity. It constructs no all-sets spectral measure,
-requires no `Nontrivial H`, and imposes no measurability on its final subset.
-
-## Provenance: the Mac line's proof, kept beside `BorelGradeUnbounded.lean` §10
-
-Two lines of the repository proved `supp E ⊆ σ(∫ λ dE)` independently after
-session 912: this module (Mac seat, commit 32aa06acd, 2026-09-27) and
-`BorelGradeUnbounded.lean` §10 (commit 460a785f1, 2026-09-29). The merge keeps
-both. `mathlib_debt_spectralMeasure_vanishes_off_spectrum` in
-`ItFromBitBridge.lean` is proved from §10 and does not import this module; the
-names here are distinct from §10's, statement for statement:
-
-* `local_band_shift_bound` is `norm_unbOpB_idℂ_sub_smul_le_of_band` (same
-  statement up to its `let` binders; here via the sharp operator bound, there
-  via an L² integral);
-* `proj_eq_zero_of_local_bands` is `proj_Ioo_eq_zero_of_forall_band` (same
-  statement; here via `MeasureTheory.Measure.support`, there via a countable
-  subcover);
-* `local_proj_zero_of_resolvent`, `proj_Ioo_eq_zero_of_off_spectrum` and
-  `proj_mem_unbDomainB_of_boundedOn` restate
-  `exists_band_proj_zero_of_mem_resolventSet`,
-  `proj_Ioo_eq_zero_of_forall_mem_resolventSet` and
-  `proj_mem_unbDomainB_of_subset` (equivalent, differently spelled);
-* `unbOpB_proj_of_boundedOn` has no twin: it generalises `unbOpB_proj_symBddSet`
-  to any measurable set on which the symbol is bounded, and is the indicator
-  case of the product rule `unbOpB_offDiagOpB`;
-* `SpectralMeasure.proj_eq_zero_of_off_spectrum` is the retired theorem without
-  its redundant `a < b`.
--/
+/-! Spectral support from the resolvent bound — A bounded inverse for `T - r` bounds a state's norm by its shifted output norm. -/
 
 open MeasureTheory Filter Set
 namespace PhysProof.BorelPVM
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 open ProjectionValuedMeasure (symTrunc symTrunc_measurable symTrunc_norm_le symTrunc_eq_of_le)
 
-/-- A projection onto a band where the symbol is bounded belongs to its true domain. -/
 theorem proj_mem_unbDomainB_of_boundedOn (E : BorelPVM H) (f : ℝ → ℂ)
     (hf : Measurable f) {S : Set ℝ} (hS : MeasurableSet S) {C : ℝ}
     (hb : ∀ t ∈ S, ‖f t‖ ≤ C) (x : H) :
@@ -59,7 +21,6 @@ theorem proj_mem_unbDomainB_of_boundedOn (E : BorelPVM H) (f : ℝ → ℂ)
   rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
   exact pow_le_pow_left₀ (norm_nonneg _) (hb t ht) 2
 
-/-- On a bounded band, unbounded integration agrees with bounded integration of the restricted symbol. -/
 theorem unbOpB_proj_of_boundedOn (E : BorelPVM H) (f : ℝ → ℂ)
     (hf : Measurable f) {S : Set ℝ} (hS : MeasurableSet S) {C : ℝ}
     (hb : ∀ t ∈ S, ‖f t‖ ≤ C)
@@ -92,7 +53,6 @@ theorem unbOpB_proj_of_boundedOn (E : BorelPVM H) (f : ℝ → ℂ)
     · simp [Set.indicator_of_notMem ht]
   rw [offDiagOpB_congr E heq hms hbm ((measurable_const.indicator hS).mul hf) hbs]
 
-/-- The shifted operator has norm at most the band radius on states projected into that band. -/
 theorem local_band_shift_bound (E : BorelPVM H) (r ε : ℝ) (hε : 0 < ε) (x : H) :
     let S := Set.Ioo (r - ε) (r + ε)
     let y := (E.proj S measurableSet_Ioo).toClm x
@@ -148,7 +108,6 @@ theorem local_band_shift_bound (E : BorelPVM H) (r ε : ℝ) (hε : 0 < ε) (x :
   rw [hval, ← hgval, ← hsub]
   exact norm_offDiagOpB_apply_le_sharp E _ (hf.sub hg) hdiff y
 
-/-- A bounded inverse forces every state projection onto a sufficiently small band to vanish. -/
 theorem local_proj_zero_of_resolvent (E : BorelPVM H) (r : ℝ)
     (hr : (r : ℂ) ∈ (unbOperatorB E idℂ idℂ_measurable).resolventSet) :
     ∃ ε : ℝ, 0 < ε ∧
@@ -181,7 +140,6 @@ theorem local_proj_zero_of_resolvent (E : BorelPVM H) (r : ℝ)
     have := mul_le_mul_of_nonneg_left hu (norm_nonneg R)
     nlinarith [norm_nonneg y]
   exact norm_eq_zero.mp hn
-/-- Scalar measure support extends local zero bands to the entire open interval. -/
 theorem proj_eq_zero_of_local_bands (E : BorelPVM H) (a b : ℝ)
     (hlocal : ∀ r ∈ Ioo a b, ∃ ε : ℝ, 0 < ε ∧
       E.proj (Ioo (r - ε) (r + ε)) measurableSet_Ioo = OrthogonalProjection.zero) :
@@ -210,13 +168,11 @@ theorem proj_eq_zero_of_local_bands (E : BorelPVM H) (a b : ℝ)
   rw [heq] at hop
   exact hop
 
-
 end PhysProof.BorelPVM
 
 namespace PhysProof.BorelPVM
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The Borel spectral projection vanishes on every open interval disjoint from the operator spectrum. -/
 theorem proj_Ioo_eq_zero_of_off_spectrum (E : BorelPVM H) (a b : ℝ)
     (hspec : ∀ r ∈ Set.Ioo a b,
       (r : ℂ) ∉ (unbOperatorB E idℂ idℂ_measurable).spectrum) :
@@ -237,7 +193,6 @@ end PhysProof.BorelPVM
 namespace PhysProof
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The existing all-sets representation has zero projection on arbitrary subsets of a spectrum-free interval. -/
 theorem SpectralMeasure.proj_eq_zero_of_off_spectrum (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E : SpectralMeasure T hsa) (a b : ℝ)
     (hspec : ∀ r ∈ Set.Ioo a b, (r : ℂ) ∉ T.spectrum)
@@ -263,9 +218,6 @@ assert_pure_kernel PhysProof.BorelPVM.local_band_shift_bound
 assert_pure_kernel PhysProof.BorelPVM.proj_eq_zero_of_local_bands
 assert_pure_kernel PhysProof.BorelPVM.proj_Ioo_eq_zero_of_off_spectrum
 
-#check @PhysProof.SpectralMeasure.proj_eq_zero_of_off_spectrum
-
--- Concrete boundary controls: an open gap excludes the mass at its endpoint.
 example : (PhysProof.BorelPVM.dirac 1 : PhysProof.BorelPVM ℂ).proj
     (Set.Ioo (0 : ℝ) 1) measurableSet_Ioo = PhysProof.OrthogonalProjection.zero := by
   simp [PhysProof.BorelPVM.dirac]
@@ -273,23 +225,3 @@ example : (PhysProof.BorelPVM.dirac 1 : PhysProof.BorelPVM ℂ).proj
 example : ((PhysProof.BorelPVM.dirac 1 : PhysProof.BorelPVM ℂ).proj
     ({1} : Set ℝ) (measurableSet_singleton 1)).toClm (1 : ℂ) = 1 := by
   simp [PhysProof.BorelPVM.dirac, PhysProof.OrthogonalProjection.id]
-
-/- @dashboard
-id: borel_spectral_support
-label: Spectral support from resolvents
-phase: 1
-difficulty: hard
-blocks:
-blockedBy: borel_grade_unbounded, spectrum
-desc: Proves that spectral projection vanishes on intervals outside an operator's spectrum, using the bounded resolvent and the genuine Borel integration domain.
-relevance: An independent second proof (Mac line, 2026-09-27) of the spectral-support fact that retired the reverse It-from-Bit bridge's axiom at its original signature. In the merged tree that theorem is proved in ItFromBitBridge.lean from BorelGradeUnbounded.lean §10 and does not import this module; the corollary here is the same statement without its redundant a < b. The legacy corollary assumes an existing all-sets spectral measure; it does not construct one or prove the Stone correspondence.
--/
-
-/- PLAIN
-A spectral filter cannot find weight in a band outside the operator's spectrum.
-The proof compares two estimates for a state selected by a narrow band: the
-bounded inverse demands more shifted output than that band permits. The only
-possibility is zero selected state. Measure support joins these local facts
-across the interval; existing projection laws handle all its subsets.
-confidence: 97
--/

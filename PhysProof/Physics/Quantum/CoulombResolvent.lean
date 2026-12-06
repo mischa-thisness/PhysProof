@@ -3,19 +3,8 @@ import PhysProof.Physics.Quantum.CoulombGraphExtension
 import PhysProof.Analysis.UnboundedOperator.RealResolventCriterion
 import Mathlib.Analysis.SpecificLimits.Normed
 
-/-!
-# A real resolvent for the concrete Coulomb operator
+/-! A real resolvent for the concrete Coulomb operator — The positive free resolvent maps continuously into the full kinetic graph. -/
 
-The positive free resolvent maps continuously into the full kinetic graph.
-For the explicit shift `1 + 32 Z²`, the potential composed with this map has
-norm at most `3/4`. The Neumann inverse then solves every shifted Coulomb
-equation. Symmetry and the real-shift criterion give self-adjointness.
-
-PLAIN: The free equation is solved first. At a sufficiently large offset,
-the potential is a small correction, and a convergent geometric inverse
-solves the corrected equation on the same domain.
-PLG confidence: 93 — smallness is measured after the inverse, not for the raw potential.
--/
 noncomputable section
 namespace PhysProof.HydrogenForm
 open MeasureTheory CoulombAtom
@@ -116,13 +105,11 @@ theorem coulombOperator_shift_surjective (Z : ℝ) :
       abel
     _ = y := hg
 
-/-- The full kinetic-domain Coulomb operator is self-adjoint for every real charge. -/
 theorem coulombOperator_isSelfAdjoint (Z : ℝ) : (coulombOperator Z).IsSelfAdjoint := by
   apply UnboundedOperator.isSelfAdjoint_of_surjective_real_shift
     (coulombOperator_isSymmetric Z) (-coulombShift Z)
   simpa only [Complex.ofReal_neg] using coulombOperator_shift_surjective Z
 
-#check coulombOperator_isSelfAdjoint
 example : (coulombOperator 1).IsSelfAdjoint := coulombOperator_isSelfAdjoint 1
 assert_pure_kernel freeGraphResolvent_fst_bound
 assert_pure_kernel freeGraphResolvent_snd_bound

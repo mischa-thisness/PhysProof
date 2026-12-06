@@ -5,6 +5,7 @@ lean/OAI/Analysis/ModularRecovery/PositiveKernels.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.Commutant
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Range
 import Mathlib.Algebra.Order.Monoid.Submonoid
@@ -13,12 +14,11 @@ import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Algebra.Ring.IsFormallyReal
 import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 
--- Compatibility with reducible scalar-tower instances at the older pin.
+/-! Positive operator kernels, matrix pairings, and norm bounds. -/
+
 set_option backward.isDefEq.respectTransparency false
 
 namespace PhysProof.ModularTheory
-
-/-! Positive operator kernels, matrix pairings, and norm bounds. -/
 
 universe u uA uM uN
 

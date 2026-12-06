@@ -28,45 +28,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Topology.Algebra.Monoid
 
-/-!
-# Basic Definitions: SU(2)-Invariant Tensors, Bipartitions, and Perfect Tensors
-
-This module formalizes Section 2 (`Chapters/Basic_Def.tex`) of Mansuroglu and Sahlmann
-(`arXiv:2210.02483v1`), establishing the canonical `SU(2)` spin-`1/2` representation,
-multipartite tensor-product actions, ordered and subset bipartitions, composition of compatible
-bipartitioned tensors, leg-permutation repartitions, and perfect tensors under standard Lean
-axioms.
-
-## Main declarations
-
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.leviCivita`: the antisymmetric `2 × 2` Levi-Civita tensor `ε` and
-  its Penrose binor resolution identity `leviCivita_binor_identity`.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.stdSpinHalf`: continuous unitary irreducible spin-`1/2`
-  representation of `TauCeti.SU2` on `EuclideanSpace ℂ (Fin 2)`.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.tensorAction`: tensor-product unitary representation of `SU(2)` on
-  `EuclideanSpace ℂ (∀ i : ι, Fin (d i + 1))`.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.IsInvariantTensor`: `SU(2)`-invariance of a multilinear state.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.bipartitionOp`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.orderedBipartitionOp`:
-  linear operators induced by subset and ordered-tuple bipartitions (`Chapters/Basic_Def.tex`,
-  Definition 2.2), together with composition `orderedBipartitionMatrix_mul`.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.IsPerfectTensor`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.IsInvariantPerfectTensor`: scaled partial-isometry condition
-  `I† I = λ • 1` across all bipartitions with `2 * A.card ≤ n` (`Chapters/Basic_Def.tex`,
-  Definition 2.3), connected to `Matrix.subsetMarginal` and leg permutations
-  `permuteTensorHet` / `permuteTensor`.
-
-## Source correspondence
-
-* `Chapters/Basic_Def.tex`:
-  - Definition 2.1 (`SU(2)`-invariant tensor): `IsInvariantTensor`.
-  - Definition 2.2 (bipartition & composition): `bipartitionMatrix`, `bipartitionOp`,
-    `orderedBipartitionMatrix`, `orderedBipartitionOp`, `orderedBipartitionMatrix_mul`.
-  - Definition 2.3 (perfect tensor): `IsPerfectTensor`, `IsInvariantPerfectTensor`.
-
-## Formalization Notes
-
-None.
--/
+/-! Basic Definitions: SU(2)-Invariant Tensors, Bipartitions, and Perfect Tensors — This module formalizes Section 2 (`Chapters/Basic_Def.tex`) of Mansuroglu and Sahlmann. -/
 
 public section
 noncomputable section
@@ -76,15 +38,11 @@ open scoped InnerProductSpace
 
 namespace PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor
 
-/-! ### 1. Explicit spin-1/2 representation and the Levi-Civita form -/
-
 section SpinHalf
 
-/-- The standard `2 × 2` antisymmetric Levi-Civita matrix `ε = [[0, 1], [-1, 0]]`. -/
 def leviCivita : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of ![![0, 1], ![-1, 0]]
 
-/-- Definitional unfolding of `leviCivita`. -/
 theorem leviCivita_def : leviCivita = Matrix.of ![![0, 1], ![-1, 0]] := by rfl
 
 @[simp]
@@ -118,15 +76,11 @@ theorem leviCivita_mul_conjTranspose : leviCivita * leviCivitaᴴ = 1 := by
 theorem leviCivita_conjTranspose_mul : leviCivitaᴴ * leviCivita = 1 := by
   simp
 
-/-- Penrose binor crossing identity `ε_{a,b} ε_{c,d} = δ_{a,c} δ_{b,d} - δ_{a,d} δ_{b,c}`
-(`Chapters/thetaNet.tex`, eq. (B.3)). -/
 theorem leviCivita_binor_identity (a b c d : Fin 2) :
     leviCivita a b * leviCivita c d =
       (if a = c ∧ b = d then 1 else 0) - (if a = d ∧ b = c then 1 else 0) := by
   fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> simp
 
-/-- Every `g : SU2` preserves the bilinear form `leviCivita`: `gᵀ * leviCivita * g = leviCivita`.
--/
 @[simp]
 theorem su2_transpose_mul_leviCivita_mul (g : SU2) :
     (g : Matrix (Fin 2) (Fin 2) ℂ)ᵀ * leviCivita * (g : Matrix (Fin 2) (Fin 2) ℂ) =
@@ -142,8 +96,6 @@ theorem su2_transpose_mul_leviCivita_mul (g : SU2) :
   · linear_combination -hdet
   · ring
 
-/-- Explicit continuous unitary spin-`1/2` representation of `SU(2)` on `EuclideanSpace ℂ (Fin 2)`.
--/
 def stdSpinHalf : ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin 2)) :=
   ContRepresentation.ofMonoidHom
     { toFun g := LinearMap.toContinuousLinearMap
@@ -151,7 +103,6 @@ def stdSpinHalf : ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin 2)) :=
       map_one' := by ext x i; simp [Matrix.toLpLin_one]
       map_mul' g h := by ext x i; simp [Matrix.toLpLin_mul_same] }
 
-/-- Definitional expansion of `stdSpinHalf`. -/
 theorem stdSpinHalf_def :
     stdSpinHalf = ContRepresentation.ofMonoidHom
       { toFun := fun g : SU2 ↦ LinearMap.toContinuousLinearMap
@@ -163,7 +114,6 @@ theorem stdSpinHalf_def :
 theorem stdSpinHalf_apply (g : SU2) (x : EuclideanSpace ℂ (Fin 2)) :
     stdSpinHalf g x = Matrix.toEuclideanLin (g : Matrix (Fin 2) (Fin 2) ℂ) x := by rfl
 
-/-- `stdSpinHalf` is continuous. -/
 theorem continuous_stdSpinHalf : Continuous stdSpinHalf := by
   refine continuous_clm_apply.2 fun x ↦ ?_
   change Continuous fun g : SU2 ↦ WithLp.toLp 2 (fun i ↦ (stdSpinHalf g x).ofLp i)
@@ -175,7 +125,6 @@ theorem continuous_stdSpinHalf : Continuous stdSpinHalf := by
   refine continuous_finsetSum _ fun j _ ↦ Continuous.mul ?_ continuous_const
   exact (continuous_apply j).comp ((continuous_apply i).comp continuous_subtype_val)
 
-/-- `stdSpinHalf` is unitary on `EuclideanSpace ℂ (Fin 2)`. -/
 theorem isUnitary_stdSpinHalf : ContRepresentation.IsUnitary stdSpinHalf := by
   rw [ContRepresentation.isUnitary_iff_norm_map]
   intro g
@@ -189,7 +138,6 @@ theorem isUnitary_stdSpinHalf : ContRepresentation.IsUnitary stdSpinHalf := by
   rw [stdSpinHalf_apply, stdSpinHalf_apply, ← LinearMap.adjoint_inner_right,
     ← LinearMap.comp_apply, hid, LinearMap.id_apply]
 
-/-- `stdSpinHalf` is equivalent to `TauCeti.SU2.symPower 1`. -/
 theorem nonempty_equiv_stdSpinHalf_symPower_one :
     Nonempty (stdSpinHalf.toRepresentation.Equiv (symPower 1)) := by
   let φ := (nonempty_equiv_su2IrrepModel 1).some
@@ -216,7 +164,6 @@ theorem nonempty_equiv_stdSpinHalf_symPower_one :
     (su2IrrepModel 1).rep (su2IrrepModel 1).continuous_rep).mpr hchar
   exact ⟨ψ.trans φ.symm⟩
 
-/-- `stdSpinHalf` is irreducible. -/
 theorem isIrreducible_stdSpinHalf : Representation.IsIrreducible stdSpinHalf.toRepresentation := by
   obtain ⟨e⟩ := nonempty_equiv_stdSpinHalf_symPower_one
   exact Representation.isIrreducible_of_linearEquiv e.symm.toLinearEquiv
@@ -226,16 +173,12 @@ theorem isIrreducible_stdSpinHalf : Representation.IsIrreducible stdSpinHalf.toR
 
 end SpinHalf
 
-/-! ### 2. Tensor-product SU(2) actions, bipartitions, and perfect tensors -/
-
 section TensorDefinitions
 
-/-- Extract the underlying matrix of a continuous representation on `EuclideanSpace ℂ (Fin k)`. -/
 def siteMatrix {k : ℕ} (π : ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin k)))
     (g : SU2) : Matrix (Fin k) (Fin k) ℂ :=
   Matrix.toEuclideanLin.symm (π g).toLinearMap
 
-/-- Definitional expansion of `siteMatrix`. -/
 theorem siteMatrix_def {k : ℕ} (π : ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin k)))
     (g : SU2) : siteMatrix π g = Matrix.toEuclideanLin.symm (π g).toLinearMap := by rfl
 
@@ -295,7 +238,6 @@ theorem siteMatrix_mul_conjTranspose {k : ℕ}
         rw [siteMatrix_conjTranspose_mul hπ g, Matrix.one_mul]
     _ = 1 := hinv'
 
-/-- Tensor-product action of `SU(2)` on `EuclideanSpace ℂ (∀ i : ι, Fin (d i + 1))`. -/
 def tensorAction {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ι → ℕ}
     (π : ∀ i : ι, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))) :
     ContRepresentation ℂ SU2 (EuclideanSpace ℂ (∀ i : ι, Fin (d i + 1))) :=
@@ -315,14 +257,12 @@ theorem tensorAction_apply {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ι �
     tensorAction π g x =
       Matrix.toEuclideanLin (Matrix.piKronecker fun i ↦ siteMatrix (π i) g) x := by rfl
 
-/-- Definitional expansion of `tensorAction`. -/
 theorem tensorAction_def {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ι → ℕ}
     (π : ∀ i : ι, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))) (g : SU2) :
     (tensorAction π g).toLinearMap =
       Matrix.toEuclideanLin (Matrix.piKronecker fun i ↦ siteMatrix (π i) g) :=
   LinearMap.ext fun x ↦ tensorAction_apply π g x
 
-/-- Continuity of `tensorAction π` when every site representation `π i` is continuous. -/
 theorem continuous_tensorAction {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ι → ℕ}
     {π : ∀ i : ι, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     (hπ : ∀ i, Continuous (π i)) : Continuous (tensorAction π) := by
@@ -350,7 +290,6 @@ theorem continuous_tensorAction {ι : Type*} [Fintype ι] [DecidableEq ι] {d : 
   exact ((continuous_apply (σ i)).comp
     (EuclideanSpace.equiv _ ℂ).continuous).comp ((continuous_clm_apply.1 (hπ i)) _)
 
-/-- Unitarity of `tensorAction π` when every site representation `π i` is unitary. -/
 theorem isUnitary_tensorAction {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ι → ℕ}
     {π : ∀ i : ι, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     (hπ : ∀ i, ContRepresentation.IsUnitary (π i)) :
@@ -371,14 +310,11 @@ theorem isUnitary_tensorAction {ι : Type*} [Fintype ι] [DecidableEq ι] {d : �
     inner ℂ v w
   rw [← LinearMap.adjoint_inner_right, ← LinearMap.comp_apply, hid, LinearMap.id_apply]
 
-/-- An `n`-valent tensor `I` is `SU(2)`-invariant under site representations `π` if
-`tensorAction π g I = I` for all `g ∈ SU(2)`. -/
 def IsInvariantTensor {n : ℕ} {d : Fin n → ℕ}
     (π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1))))
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) : Prop :=
   ∀ g : SU2, tensorAction π g I = I
 
-/-- Definitional expansion of `IsInvariantTensor`. -/
 theorem isInvariantTensor_def {n : ℕ} {d : Fin n → ℕ}
     (π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1))))
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) :
@@ -406,7 +342,6 @@ theorem isInvariantTensor_smul {n : ℕ} {d : Fin n → ℕ}
     (hI : IsInvariantTensor π I) :
     IsInvariantTensor π (c • I) := fun g ↦ by rw [map_smul, hI g]
 
-/-- Canonical splitting `(∀ i : Fin n, α i) ≃ (∀ i : A, α i) × (∀ i : {i // i ∉ A}, α i)`. -/
 def bipartitionEquiv {n : ℕ} (A : Finset (Fin n)) (α : Fin n → Type*) :
     (∀ i : Fin n, α i) ≃ (∀ i : A, α i) × (∀ i : {i : Fin n // i ∉ A}, α i) :=
   Equiv.piEquivPiSubtypeProd (fun i : Fin n ↦ i ∈ A) α
@@ -423,13 +358,11 @@ theorem bipartitionEquiv_symm_notMem {n : ℕ} (A : Finset (Fin n)) {α : Fin n 
     (bipartitionEquiv A α).symm (a, b) i = b ⟨i, hi⟩ := by
   simp [bipartitionEquiv, hi]
 
-/-- Matricization of a tensor `I` across the bipartition `(A, Aᶜ)`. -/
 def bipartitionMatrix {n : ℕ} {d : Fin n → ℕ} (A : Finset (Fin n))
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) :
     Matrix (∀ i : {i : Fin n // i ∉ A}, Fin (d i + 1)) (∀ i : A, Fin (d i + 1)) ℂ :=
   Matrix.of fun b a ↦ I.ofLp ((bipartitionEquiv A (fun i ↦ Fin (d i + 1))).symm (a, b))
 
-/-- Definitional expansion of `bipartitionMatrix`. -/
 theorem bipartitionMatrix_def {n : ℕ} {d : Fin n → ℕ} (A : Finset (Fin n))
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) :
     bipartitionMatrix A I =
@@ -443,14 +376,12 @@ theorem bipartitionMatrix_apply {n : ℕ} {d : Fin n → ℕ} (A : Finset (Fin n
     bipartitionMatrix A I b a =
       I.ofLp ((bipartitionEquiv A (fun i ↦ Fin (d i + 1))).symm (a, b)) := by rfl
 
-/-- The linear map `H_A →ₗ[ℂ] H_{Aᶜ}` induced by a bipartition `A : Finset (Fin n)`. -/
 def bipartitionOp {n : ℕ} {d : Fin n → ℕ} (A : Finset (Fin n))
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) :
     EuclideanSpace ℂ (∀ i : A, Fin (d i + 1)) →ₗ[ℂ]
       EuclideanSpace ℂ (∀ i : {i : Fin n // i ∉ A}, Fin (d i + 1)) :=
   (bipartitionMatrix A I).toEuclideanLin
 
-/-- Definitional expansion of `bipartitionOp`. -/
 theorem bipartitionOp_def {n : ℕ} {d : Fin n → ℕ} (A : Finset (Fin n))
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) :
     bipartitionOp A I = (bipartitionMatrix A I).toEuclideanLin := by rfl
@@ -473,9 +404,6 @@ theorem bipartitionOp_eq_zero_iff {n : ℕ} {d : Fin n → ℕ} (A : Finset (Fin
   refine ⟨fun h ↦ (bipartitionOp_injective A) ?_, fun h ↦ ?_⟩ <;>
     rw [h, bipartitionOp_def, h0, map_zero]
 
-/-- Ordered-tuple bipartition matrix associated with an index ordering
-`e : Fin k ⊕ Fin m ≃ Fin n`, modeling ordered bipartitions `(A, B)` (`Chapters/Basic_Def.tex`,
-Definition 2.2). -/
 def orderedBipartitionMatrix {n k m : ℕ} {d : Fin n → ℕ} (e : Fin k ⊕ Fin m ≃ Fin n)
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) :
     Matrix (∀ j : Fin m, Fin (d (e (Sum.inr j)) + 1))
@@ -487,15 +415,12 @@ def orderedBipartitionMatrix {n k m : ℕ} {d : Fin n → ℕ} (e : Fin k ⊕ Fi
       | Sum.inr j =>
           (e.eq_symm_apply.mp hs.symm) ▸ b j
 
-/-- Ordered-tuple bipartition operator associated with `e : Fin k ⊕ Fin m ≃ Fin n`. -/
 def orderedBipartitionOp {n k m : ℕ} {d : Fin n → ℕ} (e : Fin k ⊕ Fin m ≃ Fin n)
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) :
     EuclideanSpace ℂ (∀ i : Fin k, Fin (d (e (Sum.inl i)) + 1)) →ₗ[ℂ]
       EuclideanSpace ℂ (∀ j : Fin m, Fin (d (e (Sum.inr j)) + 1)) :=
   (orderedBipartitionMatrix e I).toEuclideanLin
 
-/-- Composition of two compatible ordered-bipartitioned tensors contracts over the shared
-intermediate tuple (`Chapters/Basic_Def.tex`, Definition 2.2, eq. (2.2)). -/
 theorem orderedBipartitionMatrix_mul {n₁ n₂ k m l : ℕ} {d₁ : Fin n₁ → ℕ} {d₂ : Fin n₂ → ℕ}
     (e₁ : Fin k ⊕ Fin m ≃ Fin n₁) (e₂ : Fin m ⊕ Fin l ≃ Fin n₂)
     (hd : ∀ j : Fin m, d₁ (e₁ (Sum.inr j)) = d₂ (e₂ (Sum.inl j)))
@@ -514,15 +439,11 @@ theorem orderedBipartitionMatrix_mul {n₁ n₂ k m l : ℕ} {d₁ : Fin n₁ �
   simp only [Matrix.mul_apply, Matrix.submatrix_apply, id_eq]
   exact Finset.sum_congr rfl fun b _ ↦ mul_comm _ _
 
-/-- A tensor `I` is **perfect** if for every bipartition `(A, Aᶜ)` with `|A| ≤ |Aᶜ|`
-(`2 * A.card ≤ n`), `bipartitionOp A I` is a scaled partial isometry: `(I_A)† I_A = λ • 1` for
-some real scalar `λ : ℝ`. -/
 def IsPerfectTensor {n : ℕ} {d : Fin n → ℕ}
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) : Prop :=
   ∀ A : Finset (Fin n), 2 * A.card ≤ n →
     ∃ l : ℝ, (bipartitionOp A I).adjoint ∘ₗ bipartitionOp A I = (l : ℂ) • LinearMap.id
 
-/-- Definitional expansion of `IsPerfectTensor`. -/
 theorem isPerfectTensor_def {n : ℕ} {d : Fin n → ℕ}
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) :
     IsPerfectTensor I = (∀ A : Finset (Fin n), 2 * A.card ≤ n →
@@ -536,14 +457,11 @@ theorem isPerfectTensor_iff {n : ℕ} {d : Fin n → ℕ}
       ∃ l : ℝ, (bipartitionOp A I).adjoint ∘ₗ bipartitionOp A I = (l : ℂ) • LinearMap.id :=
   Iff.rfl
 
-/-- An **invariant perfect tensor** (IPT) is a tensor that is both `SU(2)`-invariant and perfect.
--/
 def IsInvariantPerfectTensor {n : ℕ} {d : Fin n → ℕ}
     (π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1))))
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) : Prop :=
   IsInvariantTensor π I ∧ IsPerfectTensor I
 
-/-- Definitional expansion of `IsInvariantPerfectTensor`. -/
 theorem isInvariantPerfectTensor_def {n : ℕ} {d : Fin n → ℕ}
     (π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1))))
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) :
@@ -555,7 +473,6 @@ theorem isInvariantPerfectTensor_iff {n : ℕ} {d : Fin n → ℕ}
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) :
     IsInvariantPerfectTensor π I ↔ IsInvariantTensor π I ∧ IsPerfectTensor I := Iff.rfl
 
-/-- Matrix form of `(bipartitionOp A I).adjoint ∘ₗ bipartitionOp A I = c • id`. -/
 theorem bipartitionOp_adjoint_comp_eq_smul_iff {n : ℕ} {d : Fin n → ℕ}
     (A : Finset (Fin n)) (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) (c : ℂ) :
     (bipartitionOp A I).adjoint ∘ₗ bipartitionOp A I = c • LinearMap.id ↔
@@ -568,9 +485,6 @@ theorem bipartitionOp_adjoint_comp_eq_smul_iff {n : ℕ} {d : Fin n → ℕ}
   rw [h1]
   exact Matrix.toEuclideanLin.injective.eq_iff
 
-/-- Relation between `bipartitionMatrix` Gramians and `Matrix.subsetMarginal` of pure states:
-`subsetMarginal A (rankOneDensity (star ∘ I)) = (bipartitionMatrix A I)ᴴ * bipartitionMatrix A I`.
--/
 theorem subsetMarginal_rankOneDensity_conj_eq_bipartitionMatrix_gram {n : ℕ} {d : Fin n → ℕ}
     (A : Finset (Fin n)) (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) :
     Matrix.subsetMarginal A (Matrix.rankOneDensity (fun σ ↦ star (I.ofLp σ))) =
@@ -579,8 +493,6 @@ theorem subsetMarginal_rankOneDensity_conj_eq_bipartitionMatrix_gram {n : ℕ} {
   simp only [Matrix.subsetMarginal_apply, Matrix.rankOneDensity_apply, star_star,
     Matrix.mul_apply, Matrix.conjTranspose_apply, bipartitionMatrix_apply, bipartitionEquiv]
 
-/-- Norm-squared identity for a scaled partial isometry: if `(I_A)† I_A = l • 1`, then
-`‖I‖ ^ 2 = l * ∏ i ∈ A, (d i + 1)`. -/
 theorem norm_sq_eq_scale_mul_dim_of_bipartitionOp {n : ℕ} {d : Fin n → ℕ}
     {I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))} (A : Finset (Fin n)) {l : ℝ}
     (hl : (bipartitionOp A I).adjoint ∘ₗ bipartitionOp A I = (l : ℂ) • LinearMap.id) :
@@ -603,8 +515,6 @@ theorem norm_sq_eq_scale_mul_dim_of_bipartitionOp {n : ℕ} {d : Fin n → ℕ}
     rw [← hsum, htr]; push_cast; rfl
   exact_mod_cast heq
 
-/-- For a nontrivial tensor `I ≠ 0`, any scaling factor `λ` satisfying `(I_A)† I_A = λ • 1` is
-strictly positive. -/
 theorem IsPerfectTensor.scale_pos {n : ℕ} {d : Fin n → ℕ}
     {I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))} (hI : I ≠ 0)
     (A : Finset (Fin n)) {l : ℝ}
@@ -636,8 +546,6 @@ private lemma piPermEquiv_symm_apply_val {n : ℕ} {d : Fin n → ℕ} (σ : Equ
     (τ : ∀ j : Fin n, Fin (d (σ.symm j) + 1)) (i : Fin n) :
     ((piPermEquiv (d := d) σ).symm τ i).val = (τ (σ i)).val := rfl
 
-/-- Unitary permutation of tensor legs on a heterogeneous-spin multipartite space
-`EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))`, sending leg `i` to slot `σ.symm i`. -/
 def permuteTensorHet {n : ℕ} {d : Fin n → ℕ} (σ : Equiv.Perm (Fin n)) :
     EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1)) ≃ₗᵢ[ℂ]
       EuclideanSpace ℂ (∀ j : Fin n, Fin (d (σ.symm j) + 1)) where
@@ -684,8 +592,6 @@ private lemma siteMatrix_cast_apply {n : ℕ} {d : Fin n → ℕ}
     (Fin.ext (fin_val_congr τ (σ.apply_symm_apply j)).symm)
     (Fin.ext (fin_val_congr ρ (σ.apply_symm_apply j)).symm)
 
-/-- `SU(2)`-invariance is preserved under arbitrary heterogeneous leg permutations, transporting
-the site representations along `σ.symm`. -/
 theorem isInvariantTensor_permuteTensorHet {n : ℕ} {d : Fin n → ℕ}
     (π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1))))
     (σ : Equiv.Perm (Fin n)) {I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))}
@@ -710,9 +616,6 @@ theorem isInvariantTensor_permuteTensorHet {n : ℕ} {d : Fin n → ℕ}
   refine Finset.prod_congr rfl fun j _ ↦ ?_
   exact siteMatrix_cast_apply π σ g j τ ρ
 
-/-- Permuting tensor legs conjugates the bipartition operator across `A` into the bipartition
-operator across `A.map σ.symm.toEmbedding` up to canonical coordinate reindexing, for arbitrary
-heterogeneous local dimensions `d : Fin n → ℕ`. -/
 theorem bipartitionOp_permuteTensorHet_adjoint_comp_iff {n : ℕ} {d : Fin n → ℕ}
     (σ : Equiv.Perm (Fin n)) (A : Finset (Fin n))
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) (c : ℂ) :
@@ -805,7 +708,6 @@ theorem bipartitionOp_permuteTensorHet_adjoint_comp_iff {n : ℕ} {d : Fin n →
     simpa [Matrix.submatrix_apply, Matrix.smul_apply, Matrix.one_apply, eA.injective.eq_iff]
       using he
 
-/-- Perfectness is preserved under arbitrary heterogeneous permutations of tensor legs. -/
 theorem isPerfectTensor_permuteTensorHet_iff {n : ℕ} {d : Fin n → ℕ} (σ : Equiv.Perm (Fin n))
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) :
     IsPerfectTensor (d := fun j ↦ d (σ.symm j)) (permuteTensorHet σ I) ↔
@@ -822,8 +724,6 @@ theorem isPerfectTensor_permuteTensorHet_iff {n : ℕ} {d : Fin n → ℕ} (σ :
     obtain ⟨l, hl⟩ := h (A.map σ.symm.toEmbedding) (by simpa using hA)
     exact ⟨l, (bipartitionOp_permuteTensorHet_adjoint_comp_iff σ A I (l : ℂ)).mpr hl⟩
 
-/-- Unitary permutation of tensor legs on a uniform-spin multipartite space
-`EuclideanSpace ℂ (Fin n → Fin (d + 1))`. -/
 def permuteTensor {n d : ℕ} (σ : Equiv.Perm (Fin n)) :
     EuclideanSpace ℂ (Fin n → Fin (d + 1)) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (Fin n → Fin (d + 1)) where
   toFun I := WithLp.toLp 2 fun τ ↦ I.ofLp (τ ∘ σ)
@@ -866,8 +766,6 @@ theorem isInvariantTensor_permuteTensor {n d : ℕ}
   rw [permuteTensor_eq_permuteTensorHet]
   exact isInvariantTensor_permuteTensorHet (fun _ ↦ π) σ hI
 
-/-- Permuting tensor legs conjugates the bipartition operator across `A` into the bipartition
-operator across `A.map σ.symm.toEmbedding` up to canonical coordinate reindexing. -/
 theorem bipartitionOp_permuteTensor_adjoint_comp_iff {n d : ℕ}
     (σ : Equiv.Perm (Fin n)) (A : Finset (Fin n))
     (I : EuclideanSpace ℂ (Fin n → Fin (d + 1))) (c : ℂ) :
@@ -878,7 +776,6 @@ theorem bipartitionOp_permuteTensor_adjoint_comp_iff {n d : ℕ}
   rw [permuteTensor_eq_permuteTensorHet]
   exact bipartitionOp_permuteTensorHet_adjoint_comp_iff σ A I c
 
-/-- Perfectness is preserved under arbitrary permutations of tensor legs. -/
 theorem isPerfectTensor_permuteTensor_iff {n d : ℕ} (σ : Equiv.Perm (Fin n))
     (I : EuclideanSpace ℂ (Fin n → Fin (d + 1))) :
     IsPerfectTensor (permuteTensor σ I) ↔ IsPerfectTensor I := by

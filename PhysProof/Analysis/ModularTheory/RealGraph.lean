@@ -5,15 +5,16 @@ lean/OAI/Analysis/ModularRecovery/RealGraph.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.TomitaFundamental
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 
-namespace PhysProof.ModularTheory
-
 /-! Real Hilbert graphs and commutation with orthogonal projections. -/
+
+namespace PhysProof.ModularTheory
 
 universe u uE
 

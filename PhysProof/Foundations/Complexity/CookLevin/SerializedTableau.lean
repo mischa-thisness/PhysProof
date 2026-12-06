@@ -1,13 +1,7 @@
 import PhysProof.Foundations.Complexity.CookLevin.CNFSerialization
 
-/-!
-# Polynomial-size serialized CNF for an NP verifier
+/-! Polynomial-size serialized CNF for an NP verifier — This joins the checked tableau, Boolean codec, indexed CNF expansion and lossless serialization. -/
 
-This joins the checked tableau, Boolean codec, indexed CNF expansion and lossless
-serialization. Acceptance and satisfiability coincide and the number of output
-bits has an explicit polynomial bound. No TM2 runtime for generating these bits
-is asserted here, so this is not yet a polynomial-time Cook–Levin reduction.
--/
 namespace PhysProof.CookLevin.SerializedTableau
 open CNFExpansion
 attribute [local instance] Turing.FinTM2.ΛFin
@@ -115,14 +109,11 @@ theorem eventPolynomial_eval (V : NPVerifier) (n : ℕ) :
     (eventPolynomial V).eval n = events V n := by
   simp [eventPolynomial, horizonPolynomial_eval, capacityPolynomial_eval, events]
 
-/-- A polynomial bound on output bits. This proves size, not generation time. -/
 theorem bits_length_le (V : NPVerifier) (input : List Bool) :
     (bits V input).length ≤ (sizePolynomial V).eval input.length := by
   simpa [bits, formula, sizePolynomial, eventPolynomial_eval, variablePolynomial_eval] using
     CNFSerialization.compile_length_le (indexed V input)
 
-/-- The literal bit string decodes to a satisfiable formula exactly on accepted
-inputs; the decoded formula is exhibited, not assumed. Runtime remains open. -/
 theorem accepted_iff_decodes_satisfiable (V : NPVerifier) (input : List Bool) :
     V.Accepts input ↔ ∃ f, CNFSerialization.decode (bits V input) = some f ∧ f.Satisfiable := by
   rw [decode_bits]
@@ -134,8 +125,6 @@ theorem accepted_iff_decodes_satisfiable (V : NPVerifier) (input : List Bool) :
     rw [← he] at hf
     exact (formula_satisfiable_iff V input).1 hf
 
-#check bits_length_le
-#check accepted_iff_decodes_satisfiable
 assert_pure_kernel formula_satisfiable_iff
 assert_pure_kernel decode_bits
 assert_pure_kernel bits_length_le

@@ -5,11 +5,14 @@ lean/patches/PrimeNumberTheoremAnd-lean4341.patch, new file SiegelZeros/Products
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 Retained upstream notices are in NOTICE.md; see LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Analytic.Order
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Tactic
+
+/-! Hadamard Factorization: Products — Formalizes `pow_div_one_sub_le_two_mul`, `neg_log_one_sub_eq_tsum`, `log_norm_weierstrassFactor_ge_neg_two_pow`. -/
 
 namespace PhysProof.ComplexAnalysis.HadamardSupport
 

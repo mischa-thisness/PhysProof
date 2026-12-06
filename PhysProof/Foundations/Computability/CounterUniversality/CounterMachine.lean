@@ -6,8 +6,11 @@ PhysProof changes: namespace/imports and local Mathlib compatibility.
 The Diophantine encoding dependency is omitted; the counter simulation is retained.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Data.Nat.SuccPred
 import Mathlib.Tactic
+
+/-! Counter-Machine Universality: Counter Machine — Formalizes `Instr`, `Machine`, `haltsAt_unique`, `value_bound`. -/
 
 namespace PhysProof.CounterUniversality
 

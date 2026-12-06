@@ -1,12 +1,6 @@
 import PhysProof.Algebra.LieGroup.E8RootOrbitCertificate
 
-/-!
-# Integral simple-root coordinates of the finite E8 roots
-
-This witness table uses the orbit enumeration already proved to exhaust all
-240 roots. Lean checks the exact integer reconstruction and the same-sign
-property. The Python generator is not part of the trusted proof boundary.
--/
+/-! Integral simple-root coordinates of the finite E8 roots — This witness table uses the orbit enumeration already to exhaust all 240 roots. -/
 
 set_option Elab.async false
 namespace PhysProof.E8SimpleBaseCertificate
@@ -33,8 +27,6 @@ def coefficientBlocks : Fin 15 → Fin 16 → (Fin 8 → ℤ) :=
 def coefficient (k : Fin 240) : Fin 8 → ℤ :=
   coefficientBlocks (blockRow k) (blockColumn k)
 
-#check coefficient
-
 theorem reconstruction : ∀ k : Fin 240, ∀ j : Fin 8,
     node k j = ∑ i : Fin 8, coefficient k i * simple i j := by decide +kernel
 
@@ -45,6 +37,4 @@ example : coefficient 0 0 = 1 := rfl
 
 assert_pure_kernel reconstruction
 assert_pure_kernel same_sign
-#print axioms reconstruction
-#print axioms same_sign
 end PhysProof.E8SimpleBaseCertificate

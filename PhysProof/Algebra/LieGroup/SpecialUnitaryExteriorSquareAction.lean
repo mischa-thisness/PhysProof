@@ -1,16 +1,6 @@
 import PhysProof.Algebra.LieGroup.SpecialUnitaryLocPathConnected
 
-/-!
-# The six-dimensional real exterior-square action of native SU(4)
-
-The ordered two-vector coordinates are `01,02,03,12,13,23`. The complementary
-wedge pairing and the Hermitian norm earn an invariant real six-dimensional
-space. Its mixed coordinates `03,13,23` retain the color-block convention
-needed for the separately proposed Pati--Salam construction.
-
-This file constructs the vector action only. A Spin lift, its full kernel,
-and replacement of the original GUT maps are separate obligations.
--/
+/-! The six-dimensional real exterior-square action of native SU(4) — The ordered two-vector coordinates are `01,02,03,12,13,23`. -/
 
 noncomputable section
 namespace PhysProof.SpecialUnitaryExteriorSquareAction
@@ -30,22 +20,17 @@ local instance : LinearMap.CompatibleSMul WedgeSpace WedgeSpace ℝ ℂ where
   map_smul f c x := by
     rw [← smul_one_smul ℂ c x, map_smul, smul_one_smul]
 
-/-- First index of the lexicographically ordered two-element subsets of four axes. -/
 def lowerIndex : Fin 6 → Fin 4 := ![0, 0, 0, 1, 1, 2]
-/-- Second index, in the same fixed order `01,02,03,12,13,23`. -/
 def upperIndex : Fin 6 → Fin 4 := ![1, 2, 3, 2, 3, 3]
 
-/-- The actual matrix of second minors, before imposing any unitary equations. -/
 def compound (A : Matrix (Fin 4) (Fin 4) ℂ) : Matrix (Fin 6) (Fin 6) ℂ :=
   fun i j => A (lowerIndex i) (lowerIndex j) * A (upperIndex i) (upperIndex j) -
     A (lowerIndex i) (upperIndex j) * A (upperIndex i) (lowerIndex j)
 
-/-- Coordinates of the alternating two-vector `u ∧ v`. -/
 def wedge (u v : Fin 4 → ℂ) : Fin 6 → ℂ :=
   fun i => u (lowerIndex i) * v (upperIndex i) - u (upperIndex i) * v (lowerIndex i)
 
 set_option maxHeartbeats 4000000 in
--- Six explicit alternating-coordinate polynomial identities.
 theorem compound_wedge (A : Matrix (Fin 4) (Fin 4) ℂ) (u v : Fin 4 → ℂ) :
     compound A *ᵥ wedge u v = wedge (A *ᵥ u) (A *ᵥ v) := by
   ext i
@@ -58,7 +43,6 @@ theorem compound_wedge (A : Matrix (Fin 4) (Fin 4) ℂ) (u v : Fin 4 → ℂ) :
   fin_cases i <;> fin_cases j <;> norm_num [compound, lowerIndex, upperIndex, Matrix.one_apply, Fin.ext_iff]
 
 set_option maxHeartbeats 8000000 in
--- Thirty-six fixed second-minor multiplication identities.
 theorem compound_mul (A B : Matrix (Fin 4) (Fin 4) ℂ) :
     compound (A * B) = compound A * compound B := by
   ext i j
@@ -71,13 +55,11 @@ theorem compound_conjTranspose (A : Matrix (Fin 4) (Fin 4) ℂ) :
   simp only [compound, Matrix.conjTranspose_apply, star_sub, StarMul.star_mul]
   ring
 
-/-- The symmetric pairing obtained by wedging two two-vectors to the ordered volume. -/
 def pairingMatrix : Matrix (Fin 6) (Fin 6) ℂ :=
   !![0, 0, 0, 0, 0, 1; 0, 0, 0, 0, -1, 0; 0, 0, 0, 1, 0, 0;
      0, 0, 1, 0, 0, 0; 0, -1, 0, 0, 0, 0; 1, 0, 0, 0, 0, 0]
 
 set_option maxHeartbeats 16000000 in
--- The fixed 4-by-4 determinant and complementary minors expand to finite polynomials.
 set_option maxRecDepth 4000 in
 theorem compound_pairing (A : Matrix (Fin 4) (Fin 4) ℂ) :
     (compound A).transpose * pairingMatrix * compound A = A.det • pairingMatrix := by
@@ -97,7 +79,6 @@ theorem compound_unitary (U : SU4) : compound U.val * (compound U.val).conjTrans
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num [pairingMatrix, Matrix.conjTranspose_apply]
 
-/-- Unitarity and volume preservation earn commutation with the real structure. -/
 theorem compound_real_structure (U : SU4) :
     compound U.val * pairingMatrix = pairingMatrix * (compound U.val).map star := by
   have hp := compound_pairing U.val
@@ -115,17 +96,14 @@ theorem compound_real_structure (U : SU4) :
   simpa only [Matrix.conjTranspose_mul, pairingMatrix_conjTranspose,
     Matrix.conjTranspose_conjTranspose, Matrix.transpose_conjTranspose] using hc.symm
 
-/-- The conjugate-linear complementary-wedge involution. -/
 def hodge (w : WedgeSpace) : WedgeSpace :=
   toLp 2 (pairingMatrix *ᵥ ((starRingEnd ℂ) ∘ ofLp w))
 
-/-- Mixed wedges `03,13,23` give the explicit six real coordinates. -/
 def embed : MixedSpace →ₗ[ℝ] WedgeSpace where
   toFun z := toLp 2 ![star (z 2), -star (z 1), z 0, star (z 0), z 1, z 2]
   map_add' z w := by ext i; fin_cases i <;> simp [add_comm]
   map_smul' r z := by ext i; fin_cases i <;> simp
 
-/-- Extract the three mixed coordinates without a nonconstructive basis choice. -/
 def extract : WedgeSpace →ₗ[ℝ] MixedSpace where
   toFun w := toLp 2 ![w 2, w 4, w 5]
   map_add' z w := by ext i; fin_cases i <;> simp [add_comm]
@@ -152,7 +130,6 @@ theorem embed_extract_of_fixed (w : WedgeSpace) (hw : hodge w = w) :
   ext i
   fin_cases i <;> simp [embed, extract, h0, h1, h3]
 
-/-- The coordinate embedding has the exact factor two in its squared norm. -/
 theorem embed_norm_sq (z : MixedSpace) : ‖embed z‖ ^ 2 = 2 * ‖z‖ ^ 2 := by
   simp [EuclideanSpace.norm_sq_eq, embed, Fin.sum_univ_succ]
   ring
@@ -169,7 +146,6 @@ theorem hodge_compound (U : SU4) (w : WedgeSpace) :
   rw [hm, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
   exact congrArg (fun M => M *ᵥ ((starRingEnd ℂ) ∘ ofLp w)) (compound_real_structure U).symm
 
-/-- A unitary second compound acts isometrically in the genuine complex coordinate norm. -/
 def compoundIsometry (U : SU4) : WedgeSpace ≃ₗᵢ[ℂ] WedgeSpace := by
   let e : WedgeSpace ≃ₗ[ℂ] WedgeSpace :=
     { (compound U.val).toEuclideanLin with
@@ -198,7 +174,6 @@ def compoundIsometry (U : SU4) : WedgeSpace ≃ₗᵢ[ℂ] WedgeSpace := by
   rw [← Matrix.toLpLin_mul_same, mul_eq_one_comm.mp (compound_unitary U), Matrix.toLpLin_one]
   rfl
 
-/-- The complex-linear compound also acts real-linearly, with scalar compatibility proved directly. -/
 def compoundRealLinear (U : SU4) : WedgeSpace →ₗ[ℝ] WedgeSpace where
   toFun := (compound U.val).toEuclideanLin
   map_add' := map_add _
@@ -206,11 +181,9 @@ def compoundRealLinear (U : SU4) : WedgeSpace →ₗ[ℝ] WedgeSpace where
     change (compound U.val).toEuclideanLin (r • w) = r • (compound U.val).toEuclideanLin w
     rw [← smul_one_smul ℂ r w, map_smul, smul_one_smul]
 
-/-- The actual real-linear action in the mixed coordinates. -/
 def mixedAction (U : SU4) : MixedSpace →ₗ[ℝ] MixedSpace :=
   extract.comp ((compoundRealLinear U).comp embed)
 
-/-- Intertwining is earned from preservation of the fixed space. -/
 theorem embed_mixedAction (U : SU4) (z : MixedSpace) :
     embed (mixedAction U z) = (compound U.val).toEuclideanLin (embed z) := by
   apply embed_extract_of_fixed
@@ -239,7 +212,6 @@ theorem mixedAction_norm (U : SU4) (z : MixedSpace) : ‖mixedAction U z‖ = �
   rw [← embed_mixedAction, embed_norm_sq, embed_norm_sq] at h
   nlinarith [norm_nonneg (mixedAction U z), norm_nonneg z]
 
-/-- The induced Euclidean isometry retains the original complex-three-space real topology. -/
 def mixedIsometry (U : SU4) : MixedSpace ≃ₗᵢ[ℝ] MixedSpace :=
   { mixedAction U with
     invFun := mixedAction U⁻¹
@@ -251,7 +223,6 @@ def mixedIsometry (U : SU4) : MixedSpace ≃ₗᵢ[ℝ] MixedSpace :=
       rw [← mixedAction_mul, mul_inv_cancel, mixedAction_one]
     norm_map' := mixedAction_norm U }
 
-/-- The real coordinate isometry, with each complex coordinate ordered as real then imaginary. -/
 def realIsometry (U : SU4) : RVec 3 ≃ₗᵢ[ℝ] RVec 3 :=
   (((realCoordinates 3).symm.trans (mixedIsometry U)).trans (realCoordinates 3))
 
@@ -265,7 +236,6 @@ theorem realIsometry_mul (U V : SU4) (x : RVec 3) :
     realIsometry (U * V) x = realIsometry U (realIsometry V x) := by
   simp only [realIsometry_apply, LinearIsometryEquiv.symm_apply_apply, mixedAction_mul]
 
-/-- Matrix of the earned real isometry in the existing Euclidean coordinate basis. -/
 def actionMatrix (U : SU4) : Matrix (Fin 6) (Fin 6) ℝ :=
   LinearMap.toMatrix (EuclideanSpace.basisFun (Fin 6) ℝ).toBasis
     (EuclideanSpace.basisFun (Fin 6) ℝ).toBasis (realIsometry U).toLinearMap
@@ -356,7 +326,6 @@ theorem continuous_actionMatrix : Continuous actionMatrix := by
       (continuous_id.prodMk continuous_const)
   exact (PiLp.continuous_apply 2 (fun _ : Fin 6 => ℝ) i).comp hc
 
-/-- Connectedness of native SU(4) fixes the determinant of this orthogonal action. -/
 theorem actionMatrix_det (U : SU4) : (actionMatrix U).det = 1 := by
   letI : SimplyConnectedSpace SU4 := SpecialUnitarySimplyConnected.simplyConnected 4 (by omega)
   have hs (V : SU4) : (actionMatrix V).det = 1 ∨ (actionMatrix V).det = -1 := by
@@ -369,7 +338,6 @@ theorem actionMatrix_det (U : SU4) : (actionMatrix U).det = 1 := by
     (x := U) (y := (1 : SU4)) (Set.mem_univ _) (Set.mem_univ _)
   simpa using h
 
-/-- The actual native SU(4) action on the six-dimensional real fixed space. -/
 def exteriorSquareAction : SU4 →* SpecialOrthogonalGroup 6 where
   toFun U := ⟨actionMatrix U, actionMatrix_orthogonal U, actionMatrix_det U⟩
   map_one' := Subtype.ext actionMatrix_one
@@ -378,21 +346,18 @@ def exteriorSquareAction : SU4 →* SpecialOrthogonalGroup 6 where
 theorem continuous_exteriorSquareAction : Continuous exteriorSquareAction :=
   continuous_actionMatrix.subtype_mk _
 
-/-- The vector formula includes the exact mixed-wedge coordinate identification. -/
 theorem exteriorSquareAction_coordinates (U : SU4) (z : MixedSpace) :
     (exteriorSquareAction U).val *ᵥ ofLp (realCoordinates 3 z) =
       ofLp (realCoordinates 3 (mixedAction U z)) := by
   rw [show (exteriorSquareAction U).val = actionMatrix U from rfl, actionMatrix_mulVec,
     realIsometry_apply, LinearIsometryEquiv.symm_apply_apply]
 
-/-- A diagonal matrix acts on each wedge by the product of its two entries. -/
 theorem compound_diagonal (d : Fin 4 → ℂ) :
     compound (Matrix.diagonal d) = Matrix.diagonal (fun i => d (lowerIndex i) * d (upperIndex i)) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [compound, lowerIndex, upperIndex, Matrix.diagonal_apply, Fin.ext_iff]
 
-/-- The genuine negative identity in native SU(4). -/
 def negativeIdentity : SU4 := ⟨Matrix.diagonal ![-1, -1, -1, -1], by
   rw [Matrix.mem_specialUnitaryGroup_iff]
   constructor
@@ -403,7 +368,6 @@ def negativeIdentity : SU4 := ⟨Matrix.diagonal ![-1, -1, -1, -1], by
     fin_cases i <;> fin_cases j <;> norm_num [Matrix.diagonal, Matrix.one_apply, Fin.ext_iff]
   · norm_num [Matrix.det_diagonal, Fin.prod_univ_succ]⟩
 
-/-- The order-four central scalar `iI` belongs to SU(4). -/
 def quarterIdentity : SU4 := ⟨Matrix.diagonal ![Complex.I, Complex.I, Complex.I, Complex.I], by
   rw [Matrix.mem_specialUnitaryGroup_iff]
   constructor
@@ -445,7 +409,6 @@ theorem mixedAction_quarterIdentity (z : MixedSpace) : mixedAction quarterIdenti
   change extract (-(embed z)) = -z
   rw [map_neg, extract_embed]
 
-/-- Both central actions are calculated, including a nontrivial scalar action. -/
 theorem central_action_controls : exteriorSquareAction negativeIdentity = 1 ∧
     (exteriorSquareAction quarterIdentity).val = -1 ∧ negativeIdentity ≠ 1 := by
   have hn : (realIsometry negativeIdentity).toLinearMap = LinearMap.id := by
@@ -464,7 +427,6 @@ theorem central_action_controls : exteriorSquareAction negativeIdentity = 1 ∧
   · change actionMatrix quarterIdentity = -1
     rw [actionMatrix, hi, map_neg, LinearMap.toMatrix_id]
 
-/-- Unit complex scalars give unitary diagonal matrices with the stipulated determinant. -/
 def diagonalElement (d : Fin 4 → Circle) (hd : ∏ i, (d i : ℂ) = 1) : SU4 :=
   ⟨Matrix.diagonal (fun i => (d i : ℂ)), by
     rw [Matrix.mem_specialUnitaryGroup_iff]
@@ -479,7 +441,6 @@ def diagonalElement (d : Fin 4 → Circle) (hd : ∏ i, (d i : ℂ) = 1) : SU4 :
       simp [Matrix.diagonal_apply, Matrix.one_apply, h]
     · simpa only [Matrix.det_diagonal] using hd⟩
 
-/-- A circle from identity to `-I₄`; its wedge action has winding minus one. -/
 def balancedCircle (t : ℝ) : SU4 :=
   diagonalElement ![Circle.exp t, Circle.exp t, (Circle.exp t)⁻¹, (Circle.exp t)⁻¹] (by
     simp [Fin.prod_univ_succ])
@@ -508,7 +469,6 @@ theorem balancedCircle_pi : balancedCircle Real.pi = negativeIdentity := by
     simp [balancedCircle, diagonalElement, negativeIdentity, Matrix.diagonal,
       Circle.coe_exp, Complex.exp_pi_mul_I]
 
-/-- The exact mixed-coordinate action: only the last complex coordinate rotates. -/
 theorem balancedCircle_mixed (t : ℝ) (z : MixedSpace) :
     mixedAction (balancedCircle t) z = toLp 2
       ![z 0, z 1, ((Circle.exp t : ℂ)⁻¹) ^ 2 * z 2] := by
@@ -532,12 +492,10 @@ theorem balancedCircle_scalar (t : ℝ) : ((Circle.exp t : ℂ)⁻¹) ^ 2 =
       rw [Circle.coe_exp, Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin]
       simp only [Real.cos_neg, Real.sin_neg, Complex.ofReal_neg, neg_mul, sub_eq_add_neg]
 
-/-- Evaluation in the explicit interleaved real coordinates, spelled with `ofLp`. -/
 theorem realCoordinates_eval (z : MixedSpace) (i : Fin 3) (j : Fin 2) :
     ofLp (realCoordinates 3 z) (coordinateIndex 3 ⟨i, j⟩) = ![(z i).re, (z i).im] j :=
   realCoordinates_apply 3 z i j
 
-/-- The last real coordinate plane rotates through angle `-2t`, with both signs explicit. -/
 theorem balancedCircle_rotation (t : ℝ) (z : MixedSpace) :
     let y := (exteriorSquareAction (balancedCircle t)).val *ᵥ ofLp (realCoordinates 3 z)
     y (coordinateIndex 3 ⟨2, 0⟩) = Real.cos (2*t) * (z 2).re + Real.sin (2*t) * (z 2).im ∧
@@ -551,7 +509,6 @@ theorem balancedCircle_rotation (t : ℝ) (z : MixedSpace) :
     Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
   constructor <;> ring
 
-/-- The half-turn sends an explicit nonzero mixed vector to its negative. -/
 theorem halfTurn_control :
     mixedAction (balancedCircle (Real.pi / 2)) (toLp 2 ![0, 0, 1]) =
       (toLp 2 ![0, 0, -1] : MixedSpace) ∧
@@ -574,13 +531,11 @@ theorem halfTurn_control :
   change (1 : ℂ) = -1 at this
   norm_num at this
 
-/-- A unit phase remains unitary at every integral power. -/
 theorem circle_power_unitary (α : Circle) (k : ℤ) :
     (starRingEnd ℂ) ((α : ℂ) ^ k) * (α : ℂ) ^ k = 1 := by
   have hn : ‖(α : ℂ) ^ k‖ = 1 := by rw [norm_zpow]; simp [Circle.norm_coe]
   rw [← Complex.inv_eq_conj hn, inv_mul_cancel₀ (zpow_ne_zero _ (Circle.coe_ne_zero α))]
 
-/-- Scaling a unitary matrix by a unit phase preserves the Hermitian equation. -/
 theorem scaled_unitary {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ)
     (hM : M ∈ Matrix.unitaryGroup (Fin n) ℂ) (α : Circle) (k : ℤ) :
     ((α : ℂ) ^ k • M).conjTranspose * ((α : ℂ) ^ k • M) = 1 := by
@@ -589,7 +544,6 @@ theorem scaled_unitary {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ)
   rw [circle_power_unitary, one_smul]
   exact Matrix.mem_unitaryGroup_iff'.mp hM
 
-/-- The corrected color/lepton block, defined without importing a physics module. -/
 def colorMatrix (h : SU 3) (α : Circle) : Matrix (Fin 4) (Fin 4) ℂ :=
   Matrix.reindex finSumFinEquiv finSumFinEquiv
     (Matrix.fromBlocks ((α : ℂ) • h.val) 0 0
@@ -622,7 +576,6 @@ theorem colorMatrix_mem (h : SU 3) (α : Circle) :
     rw [_root_.zpow_neg]
     exact mul_inv_cancel₀ (pow_ne_zero _ (Circle.coe_ne_zero α))
 
-/-- An actual SU(4) element for every native color transformation and phase. -/
 def colorElement (h : SU 3) (α : Circle) : SU4 := ⟨colorMatrix h α, colorMatrix_mem h α⟩
 
 theorem colorMatrix_entries (h : SU 3) (α : Circle) : colorMatrix h α =
@@ -635,7 +588,6 @@ theorem colorMatrix_entries (h : SU 3) (α : Circle) : colorMatrix h α =
   change (α : ℂ) ^ (-3 : ℤ) * 1 = (α : ℂ) ^ (-3 : ℤ)
   exact mul_one _
 
-/-- The mixed wedges recover exactly the `α⁻² h` color action. -/
 theorem color_mixedAction (h : SU 3) (α : Circle) (z : MixedSpace) :
     mixedAction (colorElement h α) z =
       (((α : ℂ) ^ (-2 : ℤ) • h.val).toEuclideanLin z) := by
@@ -648,16 +600,11 @@ theorem color_mixedAction (h : SU 3) (α : Circle) (z : MixedSpace) :
       _root_.zpow_neg, zpow_natCast] <;>
     field_simp <;> ring
 
-/-- The actual SO(6) action agrees with the corrected color block on every vector. -/
 theorem color_vector_action (h : SU 3) (α : Circle) (z : MixedSpace) :
     (exteriorSquareAction (colorElement h α)).val *ᵥ ofLp (realCoordinates 3 z) =
       ofLp (realCoordinates 3 (((α : ℂ) ^ (-2 : ℤ) • h.val).toEuclideanLin z)) := by
   rw [exteriorSquareAction_coordinates, color_mixedAction]
 
-#check compound_wedge
-#check compound_pairing
-#check exteriorSquareAction
-#check color_vector_action
 assert_pure_kernel compound_wedge
 assert_pure_kernel compound_one
 assert_pure_kernel compound_mul
@@ -685,12 +632,5 @@ assert_pure_kernel halfTurn_control
 assert_pure_kernel colorMatrix_mem
 assert_pure_kernel color_mixedAction
 assert_pure_kernel color_vector_action
-
-#print axioms compound_pairing
-#print axioms exteriorSquareAction
-#print axioms continuous_exteriorSquareAction
-#print axioms balancedCircle_rotation
-#print axioms central_action_controls
-#print axioms color_vector_action
 
 end PhysProof.SpecialUnitaryExteriorSquareAction

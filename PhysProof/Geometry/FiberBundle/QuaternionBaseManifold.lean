@@ -1,19 +1,8 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Geometry.FiberBundle.NormedBaseTransport
 import PhysProof.Geometry.FiberBundle.QuaternionSphereCurve
 
-/-!
-# Actual quaternion-bundle tangents over a real normed base
+/-! Actual quaternion-bundle tangents over a real normed base — A locally smooth one-form gives a connection on the genuine product manifold `E × S³`. -/
 
-A locally smooth one-form gives a connection on the genuine product manifold
-`E × S³`. Manifold horizontality recovers the coordinate ODE, so the existing
-solver constructs horizontal curves from every initial sphere point. This is
-an open coordinate domain, not an arbitrary manifold atlas or a legacy migration.
--/
-set_option autoImplicit false
 noncomputable section
 open Set Metric
 open scoped Manifold ContDiff
@@ -32,7 +21,6 @@ abbrev totalModel (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :=
 abbrev ambientModel (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :=
   (𝓘(ℝ, E)).prod 𝓘(ℝ, Quaternion ℝ)
 
-/-- The ambient connection form is continuous linear in the total vector. -/
 def ambientForm (P : OpenBaseConnection E (Quaternion ℝ)) (x : E) (g : Quaternion ℝ) :
     (E × Quaternion ℝ) →L[ℝ] Quaternion ℝ :=
   (ContinuousLinearMap.mul ℝ (Quaternion ℝ) (star g)).comp
@@ -57,7 +45,6 @@ theorem ambientForm_eq_zero_iff (P : OpenBaseConnection E (Quaternion ℝ))
   · intro h
     simp [h]
 
-/-- Restrict the ambient form through the actual inclusion differential. -/
 def connectionForm (P : OpenBaseConnection E (Quaternion ℝ)) (x : E)
     (g : QuaternionSphere) : (E × TangentSpace (𝓡 3) g) →L[ℝ] Quaternion ℝ :=
   (ambientForm P x g).comp
@@ -79,7 +66,6 @@ theorem connectionForm_anti (P : OpenBaseConnection E (Quaternion ℝ))
     star_star, P.anti x hx v]
   noncomm_ring [hw']
 
-/-- A base velocity selects exactly one horizontal sphere tangent. -/
 theorem unique_horizontal (P : OpenBaseConnection E (Quaternion ℝ))
     (x v : E) (hx : x ∈ P.domain) (g : QuaternionSphere) :
     ∃! w : TangentSpace (𝓡 3) g, connectionForm P x g (v, w) = 0 := by
@@ -115,7 +101,6 @@ theorem totalInclude_derivative (z : Total E) (v : TangentSpace (totalModel E) z
   rw [ambientModel, ← modelWithCornersSelf_prod, chartedSpaceSelf_prod] at h
   exact h
 
-/-- Smooth evaluation on the actual tangent bundle over the open base domain. -/
 def totalConnectionForm (P : OpenBaseConnection E (Quaternion ℝ))
     (p : TangentBundle (totalModel E) (Total E)) : Quaternion ℝ :=
   connectionForm P p.1.1 p.1.2 p.2
@@ -157,7 +142,6 @@ theorem totalConnectionForm_smooth (P : OpenBaseConnection E (Quaternion ℝ)) :
     rfl
   exact heq ▸ hform
 
-/-- A base path paired with a sphere-valued curve lives in the genuine product manifold. -/
 def totalCurve {a b : ℝ} (γ : BaseIntervalPath E a b) (g : ℝ → QuaternionSphere) : ℝ → Total E :=
   fun t => (γ.pos t, g t)
 
@@ -190,8 +174,6 @@ theorem totalCurve_derivative {a b t : ℝ} (γ : BaseIntervalPath E a b)
   rw [hval] at heq
   exact (totalInclude_derivative _ _).symm.trans heq.symm
 
-/-- The genuine product tangent of a horizontal ODE solution is in the
-kernel of the smooth total-space connection form. -/
 theorem totalCurve_horizontal {a b t : ℝ} (P : OpenBaseConnection E (Quaternion ℝ))
     (γ : BaseIntervalPath E a b) (g : ℝ → QuaternionSphere) (hab : a < b)
     (ht : t ∈ Icc a b)
@@ -205,7 +187,6 @@ theorem totalCurve_horizontal {a b t : ℝ} (P : OpenBaseConnection E (Quaternio
   rw [h]
   exact (ambientForm_eq_zero_iff P (γ.pos t) (γ.vel t) (g t) _).mpr rfl
 
-/-- Horizontality stated using the actual manifold derivative of the total curve. -/
 def IsHorizontal {a b : ℝ} (P : OpenBaseConnection E (Quaternion ℝ))
     (γ : BaseIntervalPath E a b) (g : ℝ → QuaternionSphere) : Prop :=
   ∀ t ∈ Icc a b,
@@ -213,8 +194,6 @@ def IsHorizontal {a b : ℝ} (P : OpenBaseConnection E (Quaternion ℝ))
     totalConnectionForm P ⟨totalCurve γ g t,
       mfderivWithin 𝓘(ℝ, ℝ) (totalModel E) (totalCurve γ g) (Icc a b) t 1⟩ = 0
 
-/-- The manifold kernel condition recovers the ODE; no velocity equation is
-assumed as an extra premise of manifold horizontality. -/
 theorem IsHorizontal.ode {a b : ℝ} {P : OpenBaseConnection E (Quaternion ℝ)}
     {γ : BaseIntervalPath E a b} {g : ℝ → QuaternionSphere} (hg : IsHorizontal P γ g)
     (hab : a < b) :
@@ -233,7 +212,6 @@ theorem IsHorizontal.ode {a b : ℝ} {P : OpenBaseConnection E (Quaternion ℝ)}
   have hv := (ambientForm_eq_zero_iff P (γ.pos t) (γ.vel t) (g t) _).mp hz
   exact hd.congr_deriv hv
 
-/-- The geometric kernel condition is equivalent to the coordinate equation. -/
 theorem horizontal_iff_ode {a b : ℝ} (P : OpenBaseConnection E (Quaternion ℝ))
     (γ : BaseIntervalPath E a b) (g : ℝ → QuaternionSphere) (hab : a < b) :
     IsHorizontal P γ g ↔ P.Horizontal γ (fun r => (g r : Quaternion ℝ)) := by
@@ -243,7 +221,6 @@ theorem horizontal_iff_ode {a b : ℝ} (P : OpenBaseConnection E (Quaternion ℝ
     exact ⟨totalCurve_mdifferentiableWithinAt γ g ht (h t ht).differentiableWithinAt,
       totalCurve_horizontal P γ g hab ht (h t ht)⟩
 
-/-- Uniqueness is on the specified time interval, with no condition on exterior representatives. -/
 theorem horizontal_unique {a b : ℝ} {P : OpenBaseConnection E (Quaternion ℝ)}
     {γ : BaseIntervalPath E a b} {g k : ℝ → QuaternionSphere}
     (hab : a < b) (hc : P.Contains γ) (hg : IsHorizontal P γ g) (hk : IsHorizontal P γ k)
@@ -253,8 +230,6 @@ theorem horizontal_unique {a b : ℝ} {P : OpenBaseConnection E (Quaternion ℝ)
   intro t ht
   exact Subtype.ext (h ht)
 
-/-- Every initial sphere point has a horizontal manifold lift. Its derivative
-and vanishing connection form are constructed from the existing ODE solver. -/
 theorem exists_horizontal {a b : ℝ} (P : OpenBaseConnection E (Quaternion ℝ))
     (γ : BaseIntervalPath E a b) (hab : a < b) (hc : P.Contains γ) (z : QuaternionSphere) :
     ∃ g : ℝ → QuaternionSphere, g a = z ∧ IsHorizontal P γ g := by
@@ -273,14 +248,12 @@ theorem exists_horizontal {a b : ℝ} (P : OpenBaseConnection E (Quaternion ℝ)
   · exact totalCurve_mdifferentiableWithinAt γ k ht (hk t ht).differentiableWithinAt
   · exact totalCurve_horizontal P γ k hab ht (hk t ht)
 
-/-- Changing a point on the interval destroys horizontality from the same start. -/
 theorem not_horizontal_of_ne {a b : ℝ} {P : OpenBaseConnection E (Quaternion ℝ)}
     {γ : BaseIntervalPath E a b} {g k : ℝ → QuaternionSphere}
     (hab : a < b) (hc : P.Contains γ) (hg : IsHorizontal P γ g)
     (h0 : g a = k a) {t : ℝ} (ht : t ∈ Icc a b) (hne : g t ≠ k t) :
     ¬ IsHorizontal P γ k := fun hk => hne (horizontal_unique hab hc hg hk h0 ht)
 
-/-- A proper open base domain containing the four-coordinate example path. -/
 def fourCoordinateConnection : OpenBaseConnection NormedBaseExample.Base (Quaternion ℝ) where
   domain := {x | -1 < x 0}
   isOpen_domain := isOpen_lt continuous_const (continuous_apply 0)
@@ -307,10 +280,6 @@ example (z : QuaternionSphere) : ∃ g : ℝ → QuaternionSphere, g 0 = z ∧
     IsHorizontal NormedBaseExample.connection NormedBaseExample.path g :=
   exists_horizontal _ _ zero_lt_one (fun _ _ => mem_univ _) z
 
-#check connectionForm
-#check totalConnectionForm_smooth
-#check exists_horizontal
-#check horizontal_unique
 assert_pure_kernel ambientForm_eq_zero_iff
 assert_pure_kernel connectionForm_anti
 assert_pure_kernel unique_horizontal

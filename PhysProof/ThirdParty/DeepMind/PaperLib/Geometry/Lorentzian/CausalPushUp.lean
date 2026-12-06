@@ -23,33 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Topology.ClusterPt
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
-/-!
-# Locally Lipschitz Push-Up, Causal Simplicity, and Strong Causality
-
-Building on `PaperLib.Geometry.Lorentzian.LocalConeChart`, this module proves:
-1. **Locally Lipschitz push-up** (`Lorentzian.ChronoLt.trans_lipCausalLe`,
-   `Lorentzian.LipCausalLe.trans_chronoLt`) via exponential time-tilting in flat-cone coordinates
-   and hyperboloid Jensen polygonal approximation.
-2. **Bernal--Sánchez causal simplicity and strong causality** from compact causal diamonds alone:
-   closedness of the causal relation (`Lorentzian.isClosed_lipCausalLe_of_compact_segments`),
-   upgrade from piecewise-smooth to locally Lipschitz global hyperbolicity
-   (`Lorentzian.isLipGloballyHyperbolic_of_isGloballyHyperbolic`), small causal diamond
-   neighborhood bases (`Lorentzian.exists_small_lipCausalSegment`), compactness of causal hulls
-   `J(K₁, K₂)` (`Lorentzian.isCompact_iUnion₂_lipCausalSegment`), and non-imprisonment of
-   inextendible locally Lipschitz causal curves
-   (`Lorentzian.eventually_notMem_compact_of_isInextendibleLipFutureCausalCurve`).
-
-## Main declarations
-
-* `Lorentzian.ChronoLt.trans_lipCausalLe`, `Lorentzian.LipCausalLe.trans_chronoLt`,
-  `Lorentzian.ChronoLt.trans_causalLe`, `Lorentzian.CausalLe.trans_chronoLt`
-* `Lorentzian.isClosed_lipCausalLe_of_compact_segments`,
-  `Lorentzian.isLipGloballyHyperbolic_of_isGloballyHyperbolic`,
-  `Lorentzian.exists_small_lipCausalSegment`,
-  `Lorentzian.isCompact_iUnion₂_lipCausalSegment`,
-  `Lorentzian.eventually_notMem_compact_of_isInextendibleLipFutureCausalCurve`,
-  `Lorentzian.minkowski2_isLipGloballyHyperbolic`
--/
+/-! Locally Lipschitz Push-Up, Causal Simplicity, and Strong Causality — Building on `PaperLib.Geometry.Lorentzian.LocalConeChart`, this module proves:. -/
 
 public section
 
@@ -62,16 +36,12 @@ open scoped ContDiff ENNReal Manifold NNReal Topology
 
 namespace Lorentzian
 
-/-! ### 1. Hyperboloid Convexity and Locally Lipschitz Push-Up -/
-
 section PushUp
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
 
-/-- If `u_tl` is future-pointing timelike at `y`, `g y v v < 0`, and `g y u_tl v < 0`, then `v` is
-future-pointing timelike at `y`. -/
 private theorem isFutureTimelikeVector_of_pairing_timelike {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ : TimeOrientation g} {y : X} {u_tl v : TangentSpace I y}
@@ -86,9 +56,6 @@ private theorem isFutureTimelikeVector_of_pairing_timelike {n : ℕ}
     rw [map_neg] at hneg_pair
     linarith
 
-/-- **Strict reverse Cauchy--Schwarz on future hyperboloids.**
-If `g x v v ≤ -c`, `g x w w ≤ -c` (`0 ≤ c`), `g x (τ x) v < 0`, and `g x (τ x) w < 0`, then
-`g x v w ≤ -c`. -/
 private theorem apply_le_neg_of_apply_self_le_neg {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ : TimeOrientation g} {x : X} {v w : TangentSpace I x} {c : ℝ} (hc : 0 ≤ c)
@@ -194,8 +161,6 @@ private theorem norm_deriv_le_of_lipschitzOnWith_Icc {F : Type*} [NormedAddCommG
     ‖deriv f s‖ ≤ M :=
   norm_deriv_le_of_lipschitzOn (Icc_mem_nhds hs.1 hs.2) hlip
 
-/-- Polygonal chord approximation of a Lipschitz curve whose velocity lies almost everywhere in a
-strict future hyperboloid. -/
 private theorem polygonal_chronoLt_of_ae_hyperboloid {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ : TimeOrientation g} {p p₀ : X} {c_in c_out : ℝ}
@@ -521,7 +486,6 @@ private theorem polygonal_chronoLt_of_ae_hyperboloid {n : ℕ}
   have hend := hchain N le_rfl
   rwa [hptN, hw_end, C.invCoord_zero] at hend
 
-/-- Single-chart exponential-tilt and polygonal-chord push-up step. -/
 private theorem chronoLt_at_limit_of_isLipFutureCausalCurveOn [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ : TimeOrientation g} {p : X} {γ : ℝ → X} {a b t_lim : ℝ}
@@ -978,7 +942,6 @@ private theorem chronoLt_at_limit_of_isLipFutureCausalCurveOn [I.Boundaryless] {
     (fun hw₁ hw₂ ↦ hGF_dist (hball_2r₁ hw₁).2.1 (hball_2r₁ hw₂).2.1)
     hGF_pull hlip_w hw_in_2r₁ hw_start_ch hw_end hae_w
 
-/-- **Locally Lipschitz future push-up**: `p ≪ x` and `LipCausalLe τ x y` imply `p ≪ y`. -/
 theorem ChronoLt.trans_lipCausalLe [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ : TimeOrientation g} {p x y : X} (hpx : ChronoLt τ p x) (hxy : LipCausalLe τ x y) :
@@ -1023,7 +986,6 @@ theorem ChronoLt.trans_lipCausalLe [I.Boundaryless] {n : ℕ}
       linarith
   exact (le_csSup hbdd ht'_mem).not_gt ht'_gt
 
-/-- **Locally Lipschitz past push-up**: `LipCausalLe τ x y` and `y ≪ q` imply `x ≪ q`. -/
 theorem LipCausalLe.trans_chronoLt [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ : TimeOrientation g} {x y q : X} (hxy : LipCausalLe τ x y) (hyq : ChronoLt τ y q) :
@@ -1032,14 +994,12 @@ theorem LipCausalLe.trans_chronoLt [I.Boundaryless] {n : ℕ}
   rw [← lipCausalLe_reverse_iff] at hxy
   exact hyq.trans_lipCausalLe hg hxy
 
-/-- Piecewise-smooth future push-up: `p ≪ x` and `CausalLe τ x y` imply `p ≪ y`. -/
 theorem ChronoLt.trans_causalLe [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ : TimeOrientation g} {p x y : X} (hpx : ChronoLt τ p x) (hxy : CausalLe τ x y) :
     ChronoLt τ p y :=
   hpx.trans_lipCausalLe hg hxy.lipCausalLe
 
-/-- Piecewise-smooth past push-up: `CausalLe τ x y` and `y ≪ q` imply `x ≪ q`. -/
 theorem CausalLe.trans_chronoLt [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ : TimeOrientation g} {x y q : X} (hxy : CausalLe τ x y) (hyq : ChronoLt τ y q) :
@@ -1047,8 +1007,6 @@ theorem CausalLe.trans_chronoLt [I.Boundaryless] {n : ℕ}
   LipCausalLe.trans_chronoLt hg hxy.lipCausalLe hyq
 
 end PushUp
-
-/-! ### 2. Bernal--Sánchez Causal Simplicity, Strong Causality, and Lipschitz Equivalence -/
 
 section BernalSanchez
 
@@ -1102,9 +1060,6 @@ private theorem isClosed_lipCausalPast_of_compact_segments [I.Boundaryless] [T2S
   simpa only [lipCausalLe_reverse_iff] using
     isClosed_lipCausalFuture_of_compact_segments hg hcomp_rev q
 
-/-- **Causal simplicity from compact causal segments (Bernal--Sánchez Lemma 3.1).**
-Whenever every Lipschitz causal segment `lipCausalSegment τ u v` is compact, the Lipschitz causal
-relation `{(x, y) | LipCausalLe τ x y}` is closed in `X × X`. -/
 theorem isClosed_lipCausalLe_of_compact_segments [I.Boundaryless] [T2Space X] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ : TimeOrientation g} (hcomp : ∀ u v : X, IsCompact (lipCausalSegment τ u v)) :
@@ -1137,7 +1092,6 @@ private theorem lipCausalLe_iff_causalLe_of_compact_segments [I.Boundaryless] [T
   exact (isClosed_causalPast_of_compact_segments hg hcomp y).mem_of_tendsto hp_tend
     (Eventually.of_forall fun m ↦ (hp_ch m |>.trans_lipCausalLe hg hxy).causalLe)
 
-/-- **Upgrade from piecewise-smooth to locally Lipschitz global hyperbolicity.** -/
 theorem isLipGloballyHyperbolic_of_isGloballyHyperbolic [I.Boundaryless] [T2Space X] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     (hgh : IsGloballyHyperbolic n g τ) :
@@ -1151,9 +1105,6 @@ theorem isLipGloballyHyperbolic_of_isGloballyHyperbolic [I.Boundaryless] [T2Spac
       (isCausalSpacetime_iff τ).mp hcaus x y ((heq x y).mp hxy) ((heq y x).mp hyx), fun u v ↦ ?_⟩
   rw [hseg]; exact hcomp u v
 
-/-- **Strong causality / small causal diamonds (Bernal--Sánchez Theorem 3.2).**
-In a Lipschitz globally hyperbolic spacetime, every neighborhood `W` of `p : X` contains a causal
-diamond `lipCausalSegment τ p_minus p_plus ⊆ W` with `p_minus ≪ p ≪ p_plus`. -/
 theorem exists_small_lipCausalSegment [I.Boundaryless] [T2Space X] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     (hgh : IsLipGloballyHyperbolic n g τ) (p : X) {W : Set X} (hW : W ∈ 𝓝 p) :
@@ -1206,9 +1157,6 @@ theorem exists_small_lipCausalSegment [I.Boundaryless] [T2Space X] {n : ℕ}
   have heq_pz : p = z_star := (isLipCausalSpacetime_iff τ).mp hcaus p z_star hp_le_z hz_le_p
   exact hz_star_K₀.2 (heq_pz ▸ mem_interior_iff_mem_nhds.mpr hW)
 
-/-- **Compactness of causal hulls `J(K₁, K₂)`.**
-In a Lipschitz globally hyperbolic spacetime, for any compact sets `K₁, K₂ : Set X`,
-`⋃ x ∈ K₁, ⋃ y ∈ K₂, lipCausalSegment τ x y` is compact. -/
 theorem isCompact_iUnion₂_lipCausalSegment [I.Boundaryless] [T2Space X] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     (hgh : IsLipGloballyHyperbolic n g τ) {K₁ K₂ : Set X}
@@ -1275,9 +1223,6 @@ theorem isCompact_iUnion₂_lipCausalSegment [I.Boundaryless] [T2Space X] {n : �
     exact hmem_N ⟨hs.1, hs.2⟩
   exact hH_comp.of_isClosed_subset hJ_closed hsub
 
-/-- **Non-imprisonment of inextendible locally Lipschitz causal curves.**
-In a Lipschitz globally hyperbolic spacetime, every inextendible locally Lipschitz future-pointing
-causal curve eventually leaves every compact set `K` as `t → +∞` and as `t → -∞`. -/
 theorem eventually_notMem_compact_of_isInextendibleLipFutureCausalCurve
     [I.Boundaryless] [T2Space X] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
@@ -1327,10 +1272,6 @@ theorem eventually_notMem_compact_of_isInextendibleLipFutureCausalCurve
 
 end BernalSanchez
 
-/-! ### 3. Non-Vacuity Witness on Minkowski Space -/
-
-/-- **Non-vacuity witness**: `2`-dimensional Minkowski space `(ℝ × ℝ, dx² - dt², ∂_t)` is
-Lipschitz globally hyperbolic. -/
 theorem minkowski2_isLipGloballyHyperbolic :
     IsLipGloballyHyperbolic 1
       (minkowskiMetric2 : ContMDiffNondegenerateMetric (I := 𝓘(ℝ, ℝ × ℝ)) (M := ℝ × ℝ))

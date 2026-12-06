@@ -30,21 +30,7 @@ import TauCeti.Analysis.Contour.Winding.Number.Basic
 import TauCeti.Analysis.Contour.Winding.Number.Rectangle
 import TauCeti.Analysis.SpecialFunctions.Gamma.Stirling.Basic
 
-/-!
-# Hardy Z Function and Rational-Weight Mellin Kernel
-
-This module builds the foundational analytic identities underlying the rational-weight smoothed
-approximate functional equation for `ζ(s)` and Hardy's `Z(t)`:
-
-1. **Complex trigonometric/hyperbolic lower bounds and rectangle simple-pole residue theorem**
-   (`integral_boundary_rect_inv_sub`, `integral_boundary_rect_eq_of_simple_pole`), derived from
-   TauCeti's `windingNumber_rectBoundary_eq_one` and `integral_rectBoundary`.
-2. **Hardy's Z function** `hardyZ t = Re(e^{i θ(t)} ζ(1/2 + i t))`: continuity, realness of
-   `e^{i θ(t)} ζ(1/2 + i t)`, and `hardyZ t = 0 ↔ ζ(1/2 + i t) = 0`.
-3. **Sech Fourier transform** `∫_{-∞}^∞ e^{i x v} / cosh(π v) dv = 1 / cosh(x / 2)` and the
-   shifted Mellin transforms for the rational-weight kernel `K_A(w) = (π/A) / sin(π w / A)`
-   giving `f_A(y) = 1 / (1 + e^{-A y})` together with its first and second derivatives.
--/
+/-! Hardy Z Function and Rational-Weight Mellin Kernel — This module builds the foundational analytic identities underlying the rational-weight smoothed. -/
 
 open Complex Real MeasureTheory Set Filter Topology
 open scoped ComplexConjugate
@@ -53,9 +39,6 @@ namespace ExplicitPrimeAbundancy
 
 public section
 
-/-! ### 1. Hyperbolic, integrability, and rectangle simple-pole helpers -/
-
-/-- Exact norm-squared formula `‖sin(a + b i)‖^2 = sin(a)^2 + sinh(b)^2`. -/
 theorem sq_norm_sin_add_mul_I (a b : ℝ) :
     ‖Complex.sin ((a : ℂ) + (b : ℂ) * I)‖ ^ 2 = Real.sin a ^ 2 + Real.sinh b ^ 2 := by
   have hsin : Complex.sin ((a : ℂ) + (b : ℂ) * I) =
@@ -74,7 +57,6 @@ theorem sq_norm_sin_add_mul_I (a b : ℝ) :
     nlinarith [Real.sin_sq_add_cos_sq a]
   nlinarith
 
-/-- Lower bound `|sin a| ≤ ‖sin(a + b i)‖`. -/
 theorem abs_sin_le_norm_sin_add_mul_I (a b : ℝ) :
     |Real.sin a| ≤ ‖Complex.sin ((a : ℂ) + (b : ℂ) * I)‖ := by
   have hsq : |Real.sin a| ^ 2 ≤ ‖Complex.sin ((a : ℂ) + (b : ℂ) * I)‖ ^ 2 := by
@@ -82,7 +64,6 @@ theorem abs_sin_le_norm_sin_add_mul_I (a b : ℝ) :
     nlinarith [sq_nonneg (Real.sinh b)]
   nlinarith [abs_nonneg (Real.sin a), norm_nonneg (Complex.sin ((a : ℂ) + (b : ℂ) * I))]
 
-/-- Lower bound `|sinh b| ≤ ‖sin(a + b i)‖`. -/
 theorem abs_sinh_le_norm_sin_add_mul_I (a b : ℝ) :
     |Real.sinh b| ≤ ‖Complex.sin ((a : ℂ) + (b : ℂ) * I)‖ := by
   have hsq : |Real.sinh b| ^ 2 ≤ ‖Complex.sin ((a : ℂ) + (b : ℂ) * I)‖ ^ 2 := by
@@ -90,7 +71,6 @@ theorem abs_sinh_le_norm_sin_add_mul_I (a b : ℝ) :
     nlinarith [sq_nonneg (Real.sin a)]
   nlinarith [abs_nonneg (Real.sinh b), norm_nonneg (Complex.sin ((a : ℂ) + (b : ℂ) * I))]
 
-/-- Exact norm-squared formula `‖cosh(a + b i)‖^2 = sinh(a)^2 + cos(b)^2`. -/
 theorem sq_norm_cosh_add_mul_I (a b : ℝ) :
     ‖Complex.cosh ((a : ℂ) + (b : ℂ) * I)‖ ^ 2 = Real.sinh a ^ 2 + Real.cos b ^ 2 := by
   have hcosh : Complex.cosh ((a : ℂ) + (b : ℂ) * I) =
@@ -109,7 +89,6 @@ theorem sq_norm_cosh_add_mul_I (a b : ℝ) :
     nlinarith [Real.sin_sq_add_cos_sq b]
   nlinarith
 
-/-- Lower bound `|sinh a| ≤ ‖cosh(a + b i)‖`. -/
 theorem abs_sinh_le_norm_cosh_add_mul_I (a b : ℝ) :
     |Real.sinh a| ≤ ‖Complex.cosh ((a : ℂ) + (b : ℂ) * I)‖ := by
   have hsq : |Real.sinh a| ^ 2 ≤ ‖Complex.cosh ((a : ℂ) + (b : ℂ) * I)‖ ^ 2 := by
@@ -117,7 +96,6 @@ theorem abs_sinh_le_norm_cosh_add_mul_I (a b : ℝ) :
     nlinarith [sq_nonneg (Real.cos b)]
   nlinarith [abs_nonneg (Real.sinh a), norm_nonneg (Complex.cosh ((a : ℂ) + (b : ℂ) * I))]
 
-/-- Identity `|sinh x| = sinh |x|` for real `x`. -/
 theorem abs_sinh_eq_sinh_abs (x : ℝ) : |Real.sinh x| = Real.sinh |x| := by
   rcases le_total 0 x with h | h
   · rw [abs_of_nonneg h, abs_of_nonneg]
@@ -129,7 +107,6 @@ theorem abs_sinh_eq_sinh_abs (x : ℝ) : |Real.sinh x| = Real.sinh |x| := by
     · simp
     · exact (Real.sinh_neg_iff.mpr hlt).le
 
-/-- `Real.sinh` tends to `+∞` at `+∞`. -/
 theorem tendsto_sinh_atTop : Tendsto Real.sinh atTop atTop := by
   have hlin : Tendsto (fun x : ℝ ↦ Real.exp x / 2 - 1) atTop atTop :=
     (Real.tendsto_exp_atTop.atTop_div_const (by norm_num : (0 : ℝ) < 2)).atTop_add
@@ -140,7 +117,6 @@ theorem tendsto_sinh_atTop : Tendsto Real.sinh atTop atTop := by
   have he : Real.exp (-x) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
   linarith
 
-/-- Elementary global bound `(sinh u)⁻¹ ≤ (u⁻¹ + 2) * exp (-u)` for all `0 < u`. -/
 theorem inv_sinh_le_of_pos {u : ℝ} (hu : 0 < u) :
     (Real.sinh u)⁻¹ ≤ (u⁻¹ + 2) * Real.exp (-u) := by
   have hsh : 0 < Real.sinh u := Real.sinh_pos_iff.mpr hu
@@ -164,7 +140,6 @@ theorem inv_sinh_le_of_pos {u : ℝ} (hu : 0 < u) :
   rw [hprod, one_le_div (by positivity)]
   nlinarith [hexp_neg]
 
-/-- For `1 ≤ u`, `(sinh u)⁻¹ ≤ 3 * exp (-u)`. -/
 theorem inv_sinh_le_three_exp_neg {u : ℝ} (hu : 1 ≤ u) :
     (Real.sinh u)⁻¹ ≤ 3 * Real.exp (-u) := by
   have hu0 : 0 < u := by linarith
@@ -173,7 +148,6 @@ theorem inv_sinh_le_three_exp_neg {u : ℝ} (hu : 1 ≤ u) :
   have h3 : u⁻¹ + 2 ≤ 3 := by linarith
   exact h1.trans (mul_le_mul_of_nonneg_right h3 (Real.exp_pos _).le)
 
-/-- `v ↦ exp (-c * |v|)` is integrable on `ℝ` for every `0 < c`. -/
 theorem integrable_exp_neg_mul_abs {c : ℝ} (hc : 0 < c) :
     Integrable (fun v : ℝ ↦ Real.exp (-c * |v|)) volume := by
   have h1 : IntegrableOn (fun v : ℝ ↦ Real.exp (-c * |v|)) (Set.Ioi 0) volume :=
@@ -185,7 +159,6 @@ theorem integrable_exp_neg_mul_abs {c : ℝ} (hc : 0 < c) :
   rw [← integrableOn_univ, ← Set.Iic_union_Ioi (a := (0 : ℝ))]
   exact h2.union h1
 
-/-- `v ↦ (|v| + b) ^ k * exp (-c * |v|)` is integrable on `ℝ` for `0 < c`, `0 ≤ b`, `k : ℕ`. -/
 theorem integrable_add_abs_pow_mul_exp_neg {c b : ℝ} (hc : 0 < c) (hb : 0 ≤ b) (k : ℕ) :
     Integrable (fun v : ℝ ↦ (|v| + b) ^ k * Real.exp (-c * |v|)) volume := by
   have hrate : 0 < c / 2 := half_pos hc
@@ -220,8 +193,6 @@ theorem integrable_add_abs_pow_mul_exp_neg {c b : ℝ} (hc : 0 < c) (hb : 0 ≤ 
     _ = K * Real.exp (-(c / 2) * |v|) := by
         simp only [K]; linear_combination ((k.factorial : ℝ) * (2 / c) ^ k) * heq
 
-/-- The rectangle boundary integral of `(w - p)⁻¹` around any point `p` strictly inside the
-rectangle equals `2 * π * I`. -/
 theorem integral_boundary_rect_inv_sub {z w p : ℂ}
     (hp : p ∈ Ioo z.re w.re ×ℂ Ioo z.im w.im) :
     (∫ x : ℝ in z.re..w.re, ((x : ℂ) + (z.im : ℂ) * I - p)⁻¹) -
@@ -263,9 +234,6 @@ theorem integral_boundary_rect_inv_sub {z w p : ℂ}
   rw [hcomm, hint_eq] at hrect
   simpa [smul_eq_mul] using hrect.symm
 
-/-- Rectangle residue theorem for a single simple pole `p` strictly inside the rectangle: if
-`f` is holomorphic on the rectangle except at `p`, and `f(u) - r / (u - p)` has a finite limit as
-`u → p`, then the boundary integral of `f` equals `2 * π * I * r`. -/
 theorem integral_boundary_rect_eq_of_simple_pole {f : ℂ → ℂ} {z w p r L : ℂ}
     (hp : p ∈ Ioo z.re w.re ×ℂ Ioo z.im w.im)
     (hdiff : ∀ u ∈ Complex.Rectangle z w, u ≠ p → DifferentiableAt ℂ f u)
@@ -411,9 +379,6 @@ theorem integral_boundary_rect_eq_of_simple_pole {f : ℂ → ℂ} {z w p r L : 
   simp only [smul_eq_mul] at hrect_zero
   linear_combination hrect_zero + r * hinv
 
-/-! ### 2. Schwarz reflection for `completedRiemannZeta` and Hardy's Z function -/
-
-/-- Schwarz reflection for `completedRiemannZeta` away from its poles `0` and `1`. -/
 theorem completedRiemannZeta_conj {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1) :
     completedRiemannZeta (conj s) = conj (completedRiemannZeta s) := by
   have hcs0 : conj s ≠ 0 := by simpa using hs0
@@ -425,19 +390,16 @@ theorem completedRiemannZeta_conj {s : ℂ} (hs0 : s ≠ 0) (hs1 : s ≠ 1) :
   have hne : conj s * (conj s - 1) ≠ 0 := mul_ne_zero hcs0 (sub_ne_zero.mpr hcs1)
   exact mul_left_cancel₀ hne h3
 
-/-- Hardy's Z function `Z(t) = Re(exp (i * θ(t)) * ζ(1/2 + i t))`. -/
 noncomputable def hardyZ (t : ℝ) : ℝ :=
   (Complex.exp (I * (riemannSiegelTheta t : ℂ)) *
     riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)).re
 
-/-- Defining formula for `hardyZ`. -/
 theorem hardyZ_eq (t : ℝ) :
     hardyZ t =
       (Complex.exp (I * (riemannSiegelTheta t : ℂ)) *
         riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I)).re := by
   rw [hardyZ]
 
-/-- `hardyZ` is continuous on `ℝ`. -/
 theorem continuous_hardyZ : Continuous hardyZ := by
   have h1 : Continuous (fun t : ℝ ↦ Complex.exp (I * (riemannSiegelTheta t : ℂ))) :=
     Complex.continuous_exp.comp
@@ -452,8 +414,6 @@ theorem continuous_hardyZ : Continuous hardyZ := by
       (f := fun t : ℝ ↦ (1 / 2 : ℂ) + (t : ℂ) * I) hmap.continuousAt
   exact Complex.continuous_re.comp (h1.mul h2)
 
-/-- Exact relation between `Gammaℝ (1/2 + i t)` and `riemannSiegelTheta t`:
-`Gammaℝ (1/2 + i t) = (π ^ (-1/4) * ‖Γ(1/4 + i t / 2)‖) * exp (i * θ(t))`. -/
 theorem Gammaℝ_half_add_im_eq (t : ℝ) :
     Gammaℝ ((1 / 2 : ℂ) + (t : ℂ) * I) =
       ((π ^ (-(1 / 4 : ℝ)) *
@@ -496,7 +456,6 @@ theorem Gammaℝ_half_add_im_eq (t : ℝ) :
           Complex.exp (I * (riemannSiegelTheta t : ℂ)) := by
         simp only [hth, Complex.exp_add, Complex.ofReal_mul]; ring
 
-/-- `exp (i * θ(t)) * ζ(1/2 + i t)` is purely real and equals `(hardyZ t : ℂ)`. -/
 theorem exp_riemannSiegelTheta_mul_zeta_eq_hardyZ (t : ℝ) :
     Complex.exp (I * (riemannSiegelTheta t : ℂ)) * riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I) =
       (hardyZ t : ℂ) := by
@@ -531,7 +490,6 @@ theorem exp_riemannSiegelTheta_mul_zeta_eq_hardyZ (t : ℝ) :
     exact (mul_eq_zero.mp h1.symm).resolve_left hc_pos.ne'
   exact Complex.ext (by simp [hardyZ, s]) (by simp [him])
 
-/-- Exact identity relating `completedRiemannZeta (1/2 + i t)` and `hardyZ t`. -/
 theorem completedRiemannZeta_half_add_im_eq_hardyZ (t : ℝ) :
     completedRiemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I) =
       ((π ^ (-(1 / 4 : ℝ)) *
@@ -556,7 +514,6 @@ theorem completedRiemannZeta_half_add_im_eq_hardyZ (t : ℝ) :
         rw [hΓ, mul_assoc]
     _ = _ := by rw [exp_riemannSiegelTheta_mul_zeta_eq_hardyZ t]
 
-/-- `hardyZ t = 0` if and only if `ζ(1/2 + i t) = 0`. -/
 theorem hardyZ_eq_zero_iff (t : ℝ) :
     hardyZ t = 0 ↔ riemannZeta ((1 / 2 : ℂ) + (t : ℂ) * I) = 0 := by
   constructor
@@ -567,10 +524,6 @@ theorem hardyZ_eq_zero_iff (t : ℝ) :
   · intro h
     rw [hardyZ, h, mul_zero, Complex.zero_re]
 
-/-! ### 3. Sech Fourier transform and rational-weight Mellin transforms -/
-
-/-- Exact Fourier transform of `1 / cosh(π v)`:
-`∫_{-∞}^∞ e^{i x v} / cosh(π v) dv = 1 / cosh(x / 2)`. -/
 theorem integral_sech_fourier (x : ℝ) :
     ∫ v : ℝ, Complex.exp (I * (x : ℂ) * (v : ℂ)) / Complex.cosh ((π : ℂ) * (v : ℂ)) =
       ((1 / Real.cosh (x / 2) : ℝ) : ℂ) := by
@@ -831,46 +784,36 @@ theorem integral_sech_fourier (x : ℝ) :
     nlinarith [he1, he2]
   exact hrhs_real.symm
 
-/-- The rational-weight Mellin kernel `(π / A) / sin(π w / A)`. -/
 noncomputable def ratKernel (A : ℝ) (w : ℂ) : ℂ :=
   ((π / A : ℝ) : ℂ) / Complex.sin (((π / A : ℝ) : ℂ) * w)
 
-/-- Defining formula for `ratKernel`. -/
 theorem ratKernel_eq (A : ℝ) (w : ℂ) :
     ratKernel A w = ((π / A : ℝ) : ℂ) / Complex.sin (((π / A : ℝ) : ℂ) * w) := by
   rw [ratKernel]
 
-/-- The rotated Mellin kernel `K_A(w) = ((π / A) / sin(π w / A)) * exp(-i (π / 4) w)`. -/
 noncomputable def expRatKernel (A : ℝ) (w : ℂ) : ℂ :=
   ratKernel A w * Complex.exp (-I * ((π / 4 : ℝ) : ℂ) * w)
 
-/-- Defining formula for `expRatKernel`. -/
 theorem expRatKernel_eq (A : ℝ) (w : ℂ) :
     expRatKernel A w = ratKernel A w * Complex.exp (-I * ((π / 4 : ℝ) : ℂ) * w) := by
   rw [expRatKernel]
 
-/-- Zeroth-order rational weight `f_A(y) = 1 / (1 + e^{-A y})`. -/
 noncomputable def ratWeight0 (A y : ℝ) : ℝ :=
   1 / (1 + Real.exp (-A * y))
 
-/-- Defining formula for `ratWeight0`. -/
 theorem ratWeight0_eq (A y : ℝ) : ratWeight0 A y = 1 / (1 + Real.exp (-A * y)) := by
   rw [ratWeight0]
 
-/-- First derivative `f_A'(y) = A e^{-A y} / (1 + e^{-A y})^2`. -/
 noncomputable def ratWeight1 (A y : ℝ) : ℝ :=
   A * Real.exp (-A * y) / (1 + Real.exp (-A * y)) ^ 2
 
-/-- Defining formula for `ratWeight1`. -/
 theorem ratWeight1_eq (A y : ℝ) :
     ratWeight1 A y = A * Real.exp (-A * y) / (1 + Real.exp (-A * y)) ^ 2 := by
   rw [ratWeight1]
 
-/-- Second derivative `f_A''(y) = A^2 e^{-A y} (e^{-A y} - 1) / (1 + e^{-A y})^3`. -/
 noncomputable def ratWeight2 (A y : ℝ) : ℝ :=
   A ^ 2 * Real.exp (-A * y) * (Real.exp (-A * y) - 1) / (1 + Real.exp (-A * y)) ^ 3
 
-/-- Defining formula for `ratWeight2`. -/
 theorem ratWeight2_eq (A y : ℝ) :
     ratWeight2 A y =
       A ^ 2 * Real.exp (-A * y) * (Real.exp (-A * y) - 1) / (1 + Real.exp (-A * y)) ^ 3 := by
@@ -939,7 +882,6 @@ theorem hasDerivAt_ratWeight1 (A y : ℝ) :
   field_simp [hp]
   ring
 
-/-- `sin(π w / A) ≠ 0` on the open strip `0 < Re w < A`. -/
 theorem ratKernel_sin_ne_zero {A : ℝ} (hA : 0 < A) {w : ℂ}
     (hre0 : 0 < w.re) (hreA : w.re < A) :
     Complex.sin (((π / A : ℝ) : ℂ) * w) ≠ 0 := by
@@ -955,7 +897,6 @@ theorem ratKernel_sin_ne_zero {A : ℝ} (hA : 0 < A) {w : ℂ}
       exact mul_lt_mul_of_pos_left hreA Real.pi_pos)
   linarith [abs_of_pos hsin_pos]
 
-/-- Exponential decay bound for `ratKernel A (σ + i v)` on `0 < σ < A`. -/
 theorem norm_ratKernel_le_decay {A σ : ℝ} (hA : 0 < A) (hσ0 : 0 < σ) (hσA : σ < A) (v : ℝ) :
     ‖ratKernel A ((σ : ℂ) + (v : ℂ) * I)‖ ≤
       (π / A) * (Real.exp 1 / Real.sin (π * σ / A) + 3) * Real.exp (-(π / A) * |v|) := by
@@ -998,8 +939,6 @@ theorem norm_ratKernel_le_decay {A σ : ℝ} (hA : 0 < A) (hσ0 : 0 < σ) (hσA 
         mul_le_mul_of_nonneg_left hgoal (by positivity)
     _ = _ := by ring
 
-/-- Exact Mellin inversion identity for `ratKernel A`: for `0 < σ₀ < A` and all `y ∈ ℝ`,
-`(2π)⁻¹ ∫_{-∞}^∞ e^{y(σ₀ + i v)} (π/A) / sin(π(σ₀ + i v)/A) dv = 1 / (1 + e^{-A y})`. -/
 theorem integral_ratKernel_exp {A σ₀ : ℝ} (hA : 0 < A) (hσ₀ : 0 < σ₀) (hσ₀A : σ₀ < A) (y : ℝ) :
     ((2 * π : ℝ) : ℂ)⁻¹ *
       ∫ v : ℝ, Complex.exp ((y : ℂ) * ((σ₀ : ℂ) + (v : ℂ) * I)) *
@@ -1175,8 +1114,6 @@ theorem integral_ratKernel_exp {A σ₀ : ℝ} (hA : 0 < A) (hσ₀ : 0 < σ₀)
   · simpa [a, b, min_eq_left hle, max_eq_right hle] using hshift
   · simpa [a, b, min_eq_right hle, max_eq_left hle] using hshift.symm
 
-/-- First derivative under the integral sign for `ratKernel`:
-`(2π)⁻¹ ∫_{-∞}^∞ (σ₀ + i v) e^{y(σ₀ + i v)} K_A(σ₀ + i v) dv = f_A'(y)`. -/
 theorem integral_ratKernel_mul_exp {A σ₀ : ℝ} (hA : 0 < A) (hσ₀ : 0 < σ₀) (hσ₀A : σ₀ < A)
     (y : ℝ) :
     ((2 * π : ℝ) : ℂ)⁻¹ *
@@ -1263,8 +1200,6 @@ theorem integral_ratKernel_mul_exp {A σ₀ : ℝ} (hA : 0 < A) (hσ₀ : 0 < σ
     (hasDerivAt_ratWeight0 A y).ofReal_comp
   exact hderiv_lhs.unique hderiv_rhs
 
-/-- Second derivative under the integral sign for `ratKernel`:
-`(2π)⁻¹ ∫_{-∞}^∞ (σ₀ + i v)^2 e^{y(σ₀ + i v)} K_A(σ₀ + i v) dv = f_A''(y)`. -/
 theorem integral_ratKernel_mul_sq_exp {A σ₀ : ℝ} (hA : 0 < A) (hσ₀ : 0 < σ₀) (hσ₀A : σ₀ < A)
     (y : ℝ) :
     ((2 * π : ℝ) : ℂ)⁻¹ *

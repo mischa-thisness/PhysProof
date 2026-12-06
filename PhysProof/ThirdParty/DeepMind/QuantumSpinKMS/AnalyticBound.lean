@@ -30,41 +30,7 @@ import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 
-/-!
-# Inclusion-Exclusion Decomposition, Yarotsky Analyticity Bounds, and Trace-Norm Estimates
-
-Inclusion-exclusion expansions of `exp(-β H_Λ)` and `exp(-β (H_Λ + W))` into cluster operators
-`T_op` and `T_tilde_op`, Gibbs numerator expansions over `Z0` and `Z0_tilde`, contraction
-semigroup norm bounds via quadratic forms, Yarotsky's multivariate Schwarz lemma on polydisks,
-operator-norm bounds for `T_op` (`lem:TInorm`) and `T_tilde_op` (`lem:LPPL-TInorm`), and
-trace-norm bounds for cluster weights, matching Sections 3.2, 3.3, 3.5, and 4.1 of
-`arXiv:2508.15907v1`.
-
-## Main declarations
-
-* Inclusion-exclusion and Gibbs numerator expansions: `inclusion_exclusion_finset`,
-  `exp_neg_beta_H_eq_sum_T_op`, `exp_neg_beta_H_add_W_eq_sum_T_tilde_op`,
-  `trace_mul_exp_div_Z0_eq_sum`, `trace_exp_div_Z0_eq_sum`,
-  `trace_mul_exp_add_W_div_Z0_tilde_eq_sum`, `trace_exp_add_W_div_Z0_tilde_eq_sum`.
-* Contraction semigroup and polydisk Schwarz lemma: `norm_exp_neg_smul_le_of_re_inner_ge`,
-  `polydisk_schwarz_bound`.
-* Cluster operator norm bounds: `norm_T_tilde_op_le`, `norm_T_op_le`.
-* Trace-norm bounds: `norm_trace_mul_inclusion_exp_le`, `norm_trace_mul_T_op_div_Z0_le`,
-  `exp_neg_le_re_Z0_tilde`, `norm_trace_mul_T_tilde_op_div_Z0_tilde_le`.
-
-## Source correspondence
-
-Formalizes `arXiv:2508.15907v1`:
-* `sec:analytic` (inclusion-exclusion decomposition and `lem:TInorm`);
-* `sec:cluster` (Gibbs numerator cluster expansion over `Z0`);
-* `sec:pfmain` (trace-norm bound for unperturbed cluster weights);
-* `sec:proof-LPPL` (`lem:LPPL-TInorm`, perturbed Gibbs expansion, lower bound on `Z0_tilde`,
-  and trace-norm bound for perturbed cluster weights).
-
-## Formalization Notes
-
-None.
--/
+/-! Inclusion-Exclusion Decomposition, Yarotsky Analyticity Bounds, and Trace-Norm Estimates — Inclusion-exclusion expansions of `exp(-β H_Λ)` and `exp(-β (H_Λ + W))` into cluster operators. -/
 
 public section
 
@@ -72,8 +38,6 @@ namespace Papers.arxiv_2508_15907
 
 open Matrix Finset
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder InnerProductSpace
-
-/-! ### 1. Inclusion-Exclusion and Gibbs Numerator Expansions -/
 
 section InclusionExclusion
 
@@ -98,8 +62,6 @@ private lemma sum_powerset_neg_one_pow_card {α : Type*} [DecidableEq α] (S : F
       obtain ⟨K', _, rfl⟩ := Finset.mem_image.mp hK₂
       exact ha (Finset.mem_powerset.mp hK₁ (Finset.mem_insert_self a K'))
 
-/-- Inclusion-exclusion identity on finite sets:
-`∑_{I ⊆ Γ} ∑_{M ⊆ I} (-1)^{|I| - |M|} f(M) = f(Γ)`. -/
 theorem inclusion_exclusion_finset {α E : Type*} [AddCommGroup E]
     (f : Finset α → E) (Γ : Finset α) :
     ∑ I ∈ Γ.powerset, ∑ M ∈ I.powerset, ((-1 : ℤ) ^ (#I - #M)) • f M = f Γ := by
@@ -149,8 +111,6 @@ private lemma zsmul_neg_one_pow_eq_smul {E : Type*} [AddCommGroup E] [Module ℂ
     ((-1 : ℤ) ^ n) • x = ((-1 : ℂ) ^ n) • x := by
   rw [← Int.cast_smul_eq_zsmul ℂ]; simp
 
-/-- Inclusion-exclusion expansion of `exp(-β (H_Λ + W))` into perturbed cluster operators
-`T_tilde_op` (`sec:proof-LPPL`). -/
 theorem exp_neg_beta_H_add_W_eq_sum_T_tilde_op (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (β : ℝ)
@@ -179,8 +139,6 @@ theorem exp_neg_beta_H_add_W_eq_sum_T_tilde_op (R : ℕ)
   rw [zsmul_neg_one_pow_eq_smul]
   simp only [f, hMsub, ↓reduceDIte]
 
-/-- Inclusion-exclusion expansion of `exp(-β H_Λ)` into cluster operators `T_op`
-(`sec:analytic`). -/
 theorem exp_neg_beta_H_eq_sum_T_op (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (β : ℝ)
@@ -207,7 +165,6 @@ private lemma Z0_tilde_eq_mul_sdiff (h : Lattice D → Matrix (Fin q) (Fin q) �
   rw [← Z0_tilde_union_of_disjoint h W hX Finset.disjoint_sdiff β]
   exact hcast (A ∪ (Λ \ A)) Λ (Finset.union_sdiff_of_subset hA) (hX.trans Finset.subset_union_left)
 
-/-- Cluster expansion of `Tr(O exp(-β H_Λ)) / Z^0_Λ` (`sec:cluster`). -/
 theorem trace_mul_exp_div_Z0_eq_sum [NeZero q] (R : ℕ)
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (β : ℝ)
@@ -245,7 +202,6 @@ theorem trace_mul_exp_div_Z0_eq_sum [NeZero q] (R : ℕ)
       (Finset.union_sdiff_of_subset hΓ), ← Z0_def, Z0_eq_mul_sdiff h hΓ β]
   exact mul_div_mul_right _ _ (Z0_ne_zero hh (Λ \ Γ) β)
 
-/-- Cluster expansion of `Z_Λ / Z^0_Λ` (`sec:cluster`, `O = 1`, `Ω = ∅`). -/
 theorem trace_exp_div_Z0_eq_sum [NeZero q] (R : ℕ)
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (β : ℝ)
@@ -269,7 +225,6 @@ theorem trace_exp_div_Z0_eq_sum [NeZero q] (R : ℕ)
   rw [map_one, one_mul]
   exact hcast (regionClosure R Λ I.1 ∪ ∅) (regionClosure R Λ I.1) (Finset.union_empty _) _
 
-/-- Cluster expansion of `Tr(O exp(-β (H_Λ + W))) / Z̃^0_Λ` (`sec:proof-LPPL`). -/
 theorem trace_mul_exp_add_W_div_Z0_tilde_eq_sum [NeZero q] (R : ℕ)
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (β : ℝ)
@@ -314,7 +269,6 @@ theorem trace_mul_exp_add_W_div_Z0_tilde_eq_sum [NeZero q] (R : ℕ)
     Z0_tilde_eq_mul_sdiff h W Finset.subset_union_right hΓ β]
   exact mul_div_mul_right _ _ (Z0_ne_zero hh (Λ \ Γ) β)
 
-/-- Cluster expansion of `Z̃_Λ / Z̃^0_Λ` (`sec:proof-LPPL`, `O = 1`, `Ω = ∅`). -/
 theorem trace_exp_add_W_div_Z0_tilde_eq_sum [NeZero q] (R : ℕ)
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (β : ℝ)
@@ -345,8 +299,6 @@ theorem trace_exp_add_W_div_Z0_tilde_eq_sum [NeZero q] (R : ℕ)
 
 end InclusionExclusion
 
-/-! ### 2. Contraction Semigroup Bound and Yarotsky Polydisk Schwarz Lemma -/
-
 section SemigroupAndSchwarz
 
 private lemma toEuclideanLin_mul_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -361,8 +313,6 @@ private lemma norm_toEuclideanLin_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     ‖A.toEuclideanLin ψ‖ ≤ ‖A‖ * ‖ψ‖ :=
   (Matrix.toEuclideanCLM (n := ι) (𝕜 := ℂ) A).le_opNorm ψ
 
-/-- Contraction semigroup bound: if `Re ⟪ψ, B ψ⟫ ≥ c ‖ψ‖²` for all `ψ`, then
-`‖exp(-β B)‖ ≤ exp(-β c)` for every `β ≥ 0`. -/
 theorem norm_exp_neg_smul_le_of_re_inner_ge {ι : Type*} [Fintype ι] [DecidableEq ι]
     {B : Matrix ι ι ℂ} {c β : ℝ} (hβ : 0 ≤ β)
     (hB : ∀ ψ : EuclideanSpace ℂ ι, c * ‖ψ‖ ^ 2 ≤ (⟪ψ, B.toEuclideanLin ψ⟫_ℂ).re) :
@@ -428,10 +378,6 @@ theorem norm_exp_neg_smul_le_of_re_inner_ge {ι : Type*} [Fintype ι] [Decidable
     linarith
   exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp hsq
 
-/-- Yarotsky's multivariate Schwarz lemma on a polydisk (`Yarotsky2006`, Lemma 2): if `F` is
-coordinatewise holomorphic on `|z_x| < R` (`x ∈ I`), uniformly bounded by `M` there, and vanishes
-whenever any coordinate `z_y = 0` (`y ∈ I`), then
-`‖F z‖ ≤ M * ∏_{y ∈ I} (‖z_y‖ / R)`. -/
 theorem polydisk_schwarz_bound {α E : Type*} [DecidableEq α]
     [NormedAddCommGroup E] [NormedSpace ℂ E]
     (I : Finset α) {R M : ℝ} (hR : 0 < R) (F : (α → ℂ) → E)
@@ -490,8 +436,6 @@ theorem polydisk_schwarz_bound {α E : Type*} [DecidableEq α]
       _ = M * ∏ y ∈ insert x s, (‖z y‖ / R) := by rw [Finset.prod_insert hx]; dsimp only [R₂]; ring
 
 end SemigroupAndSchwarz
-
-/-! ### 3. Operator-Norm Bounds for `T_op` and `T_tilde_op` (`lem:TInorm`, `lem:LPPL-TInorm`) -/
 
 section ClusterNormBounds
 
@@ -712,8 +656,6 @@ private lemma norm_T_tilde_op_le_of_pos {R : ℕ}
       ≤ (2 : ℝ) ^ #I * Real.exp (β * ‖W‖) * a ^ #I := hschwarz
     _ = (2 * a) ^ #I * Real.exp (β * ‖W‖) := by rw [mul_pow]; ring
 
-/-- Analyticity norm bound for perturbed cluster operators (`lem:LPPL-TInorm`):
-`‖T̃_I^Γ‖ ≤ (2a)^{|I|} exp(β ‖W‖)`. -/
 theorem norm_T_tilde_op_le {R : ℕ}
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
@@ -740,8 +682,6 @@ theorem norm_T_tilde_op_le {R : ℕ}
       hev
   · exact norm_T_tilde_op_le_of_pos W hβ ha_pos ha1 hh hfb hX hsub
 
-/-- Analyticity norm bound for unperturbed cluster operators (`lem:TInorm`):
-`‖T_I^Γ‖ ≤ (2a)^{|I|}`. -/
 theorem norm_T_op_le {R : ℕ}
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
@@ -754,8 +694,6 @@ theorem norm_T_op_le {R : ℕ}
     norm_T_tilde_op_le (0 : LocalAlg ∅ q) hβ ha0 ha1 hh hfb (Finset.empty_subset Γ) hsub
 
 end ClusterNormBounds
-
-/-! ### 4. Trace-Norm Bounds for Cluster Weights (`sec:pfmain`, `sec:proof-LPPL`) -/
 
 section TraceNormBounds
 
@@ -775,9 +713,6 @@ private lemma matrix_trace_eq_sum_inner {ι κ : Type*} [Fintype ι] [DecidableE
   rw [h1, ← LinearMap.trace_eq_sum_inner M.toEuclideanLin (EuclideanSpace.basisFun ι ℂ),
     LinearMap.trace_eq_sum_inner M.toEuclideanLin b]
 
-/-- Trace-norm estimate for a product `O * (T ⊗ E)` on a disjoint decomposition `A ⊔ B = Γ`
-with positive semidefinite `E`:
-`‖Tr(O (T ⊗ E))‖ ≤ ‖O‖ ‖T‖ q^{|A|} Re(Tr E)`. -/
 theorem norm_trace_mul_inclusion_exp_le {A B Γ : Finset (Lattice D)}
     (hA : A ⊆ Γ) (hB : B ⊆ Γ) (hd : Disjoint A B) (hAB : A ∪ B = Γ)
     (O : LocalAlg Γ q) (T : LocalAlg A q) (E : LocalAlg B q) (hE : E.PosSemidef) :
@@ -910,8 +845,6 @@ theorem norm_trace_mul_inclusion_exp_le {A B Γ : Finset (Lattice D)}
         simp only [← Finset.sum_mul, ← hE_tr, Finset.sum_const, Finset.card_univ, Fintype.card_fun,
           Fintype.card_fin, Fintype.card_coe, nsmul_eq_mul, Nat.cast_pow]; ring
 
-/-- Trace-norm bound on unperturbed cluster weights (`sec:pfmain`):
-`‖Tr(O T_I^{\overline{I} ∪ Ω}) / Z^0_{\overline{I} ∪ Ω}‖ ≤ ‖O‖ (2a q^{(2R+1)^D})^{|I|}`. -/
 theorem norm_trace_mul_T_op_div_Z0_le [NeZero q] {R : ℕ}
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
@@ -969,8 +902,6 @@ theorem norm_trace_mul_T_op_div_Z0_le [NeZero q] {R : ℕ}
     _ ≤ ‖O‖ * (2 * a) ^ #I * ((q : ℝ) ^ ((2 * R + 1) ^ D)) ^ #I := by gcongr
     _ = ‖O‖ * (2 * a * (q : ℝ) ^ ((2 * R + 1) ^ D)) ^ #I := by simp only [mul_pow]; ring
 
-/-- Lower bound on the perturbed unperturbed partition function `Z̃^0_Γ` (`sec:proof-LPPL`):
-`exp(-β ‖W‖) ≤ Re(Z̃^0_Γ)`. -/
 theorem exp_neg_le_re_Z0_tilde {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {X Γ : Finset (Lattice D)} {W : LocalAlg X q} {β : ℝ}
     (hβ : 0 ≤ β) (hh : ∀ z, IsGappedOnSite (h z)) (hW : W.IsHermitian) (hX : X ⊆ Γ) :
@@ -1035,9 +966,6 @@ theorem exp_neg_le_re_Z0_tilde {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     _ ≤ (Z0_tilde h W Γ hX β).re := by
         simpa only [Z0_tilde_def, B, RCLike.re_to_complex] using hmono
 
-/-- Trace-norm bound on perturbed cluster weights (`sec:proof-LPPL`):
-`‖Tr(O T̃_I^{\overline{I} ∪ Ω ∪ X}) / Z̃^0_{\overline{I} ∪ Ω ∪ X}‖` is bounded by
-`‖O‖ e^{2β‖W‖} q^{|X|} (2a q^{(2R+1)^D})^{|I|}`. -/
 theorem norm_trace_mul_T_tilde_op_div_Z0_tilde_le [NeZero q] {R : ℕ}
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}

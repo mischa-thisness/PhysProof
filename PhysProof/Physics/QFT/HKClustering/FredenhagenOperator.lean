@@ -1,13 +1,6 @@
 import PhysProof.Physics.QFT.HKClustering.Fredenhagen
-/-!
-# Fredenhagen's hypotheses in operator language
 
-`gappedVacuum_iff`: for a self-adjoint `T` with Borel spectral measure `E`, the PVM predicate
-`GappedVacuum E m Ω` is equivalent to Fredenhagen's own wording: real spectrum of `T` in
-`{0} ∪ [m, ∞)`, and `Ω` the unique normalized zero eigenvector of `T`. So the PVM form of the theorem
-is not a reformulation that changed the hypotheses. `fredenhagen_1985_verbatim` states the theorem
-that way.
--/
+/-! Fredenhagen's hypotheses in operator language — Formalizes `measure_compl_zero_iff`, `mem_ker_iff`, `group_generator_eq`, `fredenhagen_1985_verbatim`. -/
 
 noncomputable section
 open MeasureTheory Set Filter
@@ -18,8 +11,6 @@ open Fredenhagen BorelPVM BoundedTransformLift
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- A vector with `E{0}` fixing it has its scalar spectral measure concentrated at zero, and
-conversely. -/
 theorem measure_compl_zero_iff (E : BorelPVM H) (v : H) :
     scalarPVMMeasureB E v ({0}ᶜ : Set ℝ) = 0 ↔
       (E.proj {0} (measurableSet_singleton 0)).toClm v = v := by
@@ -35,7 +26,6 @@ theorem measure_compl_zero_iff (E : BorelPVM H) (v : H) :
     rw [h, sub_self]
     simp
 
-/-- **The zero spectral subspace is the kernel of `T`.** -/
 theorem mem_ker_iff {T : UnboundedOperator H} {hsa : T.IsSelfAdjoint} {E : BorelPVM H}
     (hE : RepresentsBW T hsa E) (v : H) :
     (∃ hv : v ∈ T.domain, T.toFun ⟨v, hv⟩ = 0) ↔
@@ -71,7 +61,6 @@ theorem mem_ker_iff {T : UnboundedOperator H} {hsa : T.IsSelfAdjoint} {E : Borel
     have : ‖T.toFun ⟨v, hv⟩‖ ^ 2 = 0 := he.symm
     exact norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp this)
 
-/-- The off-spectrum set is the union of the negative half line and the open gap. -/
 theorem offSpectrum_eq {m : ℝ} (hm : 0 < m) :
     ({0} ∪ Ici m : Set ℝ)ᶜ = (⋃ n : ℕ, Ioo (-(n + 1 : ℝ)) 0) ∪ Ioo 0 m := by
   ext x
@@ -88,7 +77,6 @@ theorem offSpectrum_eq {m : ℝ} (hm : 0 < m) :
     · exact ⟨h2.ne, by linarith⟩
     · exact ⟨h1.ne', h2⟩
 
-/-- Real spectrum in `{0} ∪ [m, ∞)` is exactly the `support` clause. -/
 theorem support_iff {T : UnboundedOperator H} {hsa : T.IsSelfAdjoint} {E : BorelPVM H}
     (hE : RepresentsBW T hsa E) {m : ℝ} (hm : 0 < m) :
     E.proj ({0} ∪ Ici m)ᶜ (measurableSet_offSpectrum m) = OrthogonalProjection.zero ↔
@@ -136,7 +124,6 @@ theorem support_iff {T : UnboundedOperator H} {hsa : T.IsSelfAdjoint} {E : Borel
       intro r hr
       exact hres r hr.1.ne' hr.2
 
-/-- Nondegeneracy in `E` is exactly "`Ω` is the unique normalized zero eigenvector of `T`". -/
 theorem zero_eq_iff {T : UnboundedOperator H} {hsa : T.IsSelfAdjoint} {E : BorelPVM H}
     (hE : RepresentsBW T hsa E) {Ω : H} (hΩ : ‖Ω‖ = 1) :
     (E.proj {0} (measurableSet_singleton 0)).toClm = InnerProductSpace.rankOne ℂ Ω Ω ↔
@@ -173,7 +160,6 @@ theorem zero_eq_iff {T : UnboundedOperator H} {hsa : T.IsSelfAdjoint} {E : Borel
     rw [hc', hcoef]
     rfl
 
-/-- **`GappedVacuum` is exactly Fredenhagen's hypotheses on `T`.** -/
 theorem gappedVacuum_iff {T : UnboundedOperator H} {hsa : T.IsSelfAdjoint} {E : BorelPVM H}
     (hE : RepresentsBW T hsa E) {m : ℝ} {Ω : H} :
     GappedVacuum E m Ω ↔
@@ -187,16 +173,11 @@ theorem gappedVacuum_iff {T : UnboundedOperator H} {hsa : T.IsSelfAdjoint} {E : 
   · rintro ⟨hm, hs, hΩ, hk⟩
     exact ⟨hm, (support_iff hE hm).mpr hs, hΩ, (zero_eq_iff hE hΩ).mpr hk⟩
 
-/-- The group in the statement below is `e^{itT}`: its generator is `T` (the repo's Stone theorem at
-Borel grade, with `expOp` as the group). -/
 theorem group_generator_eq (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     (S : SpectralMeasureB T hsa) : (BorelPVM.unitaryGroup S.pvm).generator = T := by
   rw [BorelPVM.unitaryGroup_generator]
   exact (BorelPVM.eq_unbOperatorB_of_representsBW T hsa S.pvm S.represents).symm
 
-/-- **Fredenhagen's theorem in his own wording.** `T` self-adjoint, real spectrum in `{0} ∪ [m, ∞)`,
-`m > 0`, `Ω` the unique normalized eigenvector with eigenvalue `0`, `A` and `B` bounded, and
-`[e^{itT} A e^{-itT}, B] = 0` for `|t| ≤ τ`, `τ > 0`. -/
 theorem fredenhagen_1985_verbatim (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     (S : SpectralMeasureB T hsa) {m τ : ℝ} (hm : 0 < m) (hτ : 0 < τ)
     (hspec : ∀ r : ℝ, (r : ℂ) ∈ T.spectrum → r = 0 ∨ m ≤ r)
@@ -212,12 +193,5 @@ theorem fredenhagen_1985_verbatim (T : UnboundedOperator H) (hsa : T.IsSelfAdjoi
   have h : GappedVacuum S.pvm m Ω :=
     (gappedVacuum_iff S.represents).mpr ⟨hm, hspec, hΩ, hker, huniq⟩
   exact fredenhagen_1985 S.pvm hm hτ h.support Ω hΩ h.zero_eq A B hcomm
-
-#print axioms mem_ker_iff
-#print axioms support_iff
-#print axioms zero_eq_iff
-#print axioms gappedVacuum_iff
-#print axioms group_generator_eq
-#print axioms fredenhagen_1985_verbatim
 
 end PhysProof.FredenhagenOperator

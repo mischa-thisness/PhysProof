@@ -2,15 +2,7 @@ import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Compact smooth functions as restrictions to a graph
-
-A smooth compactly supported function on a real normed vector space
-extends to a Schwartz function on one extra real coordinate, along any continuous
-graph. A time cutoff equal to one over the compact support supplies the extension.
-This is an analytic ingredient for density of free-field mass-shell restrictions;
-it uses no field, representation, or spectral assumption.
--/
+/-! Compact smooth functions as restrictions to a graph — A smooth compactly supported function on a real normed vector space extends to a Schwartz function on one extra real. -/
 
 noncomputable section
 open Set Function
@@ -20,8 +12,6 @@ namespace PhysProof.GraphRestrictionDensity
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Every compact smooth function is the restriction of a Schwartz function to
-    the graph of a continuous real function. The graph need not be linear. -/
 theorem exists_schwartz_extension (a : E → ℝ) (ha : Continuous a)
     (g : E → ℂ) (hg : HasCompactSupport g) (hgs : ContDiff ℝ ∞ g) :
     ∃ F : SchwartzMap (ℝ × E) ℂ, ∀ x, F (a x, x) = g x := by
@@ -49,8 +39,6 @@ theorem exists_schwartz_extension (a : E → ℝ) (ha : Continuous a)
 
 private def controlBump : ContDiffBump (0 : ℝ) := ⟨1, 2, by norm_num, by norm_num⟩
 
-/-- A genuinely nonlinear graph admits an extension of a nonzero compact
-    packet, with its central value exactly preserved. -/
 theorem nonlinear_graph_nonzero_control :
     ∃ F : SchwartzMap (ℝ × ℝ) ℂ,
       (∀ x : ℝ, F (x ^ 2, x) = (controlBump x : ℂ)) ∧ F (0, 0) = 1 := by
@@ -65,7 +53,6 @@ theorem nonlinear_graph_nonzero_control :
 
 assert_pure_kernel nonlinear_graph_nonzero_control
 
-#check @exists_schwartz_extension
 assert_pure_kernel exists_schwartz_extension
 
 end PhysProof.GraphRestrictionDensity

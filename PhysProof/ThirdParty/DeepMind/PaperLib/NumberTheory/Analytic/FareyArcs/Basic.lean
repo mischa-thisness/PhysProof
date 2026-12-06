@@ -13,77 +13,31 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.NumberTheory.Analytic.Farey
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.NumberTheory.DiophantineApproximation.Basic
 
-/-!
-# Farey Major/Minor Arc Dissection and Linear Exponential Sum Bounds
-
-This module develops the Farey major/minor arc dissection of $[0, 1)$ together with the
-basic spacing, disjointness, Dirichlet rational-approximation, and linear exponential-sum
-bounds built on `PaperLib.NumberTheory.Analytic.FareyArcs.Defs`:
-
-- Individual Farey major arcs `CircleMethod.majorArc`, major-arc unions
-  `CircleMethod.majorArcUnion`, and minor-arc complements `CircleMethod.minorArcs`, together
-  with interval characterizations (`CircleMethod.majorArc_eq_Icc`,
-  `CircleMethod.majorArc_one_one_eq_union`), measurability, partitioning of $[0, 1)$, and
-  non-vacuity witnesses (`CircleMethod.zero_mem_majorArcUnion`,
-  `CircleMethod.half_mem_minorArcs_one`).
-- Farey spacing (`CircleMethod.inv_mul_le_distInt_div_sub_div`), pairwise disjointness of
-  reduced major arcs (`CircleMethod.disjoint_majorArc`), and Dirichlet rational approximation
-  on minor arcs (`CircleMethod.exists_rat_approx_of_mem_minorArcs`).
-- Linear geometric and logarithmic exponential-sum bounds
-  (`CircleMethod.four_mul_distInt_le_norm_stdExp_sub_one`,
-  `CircleMethod.norm_sum_Ioc_stdExp_le_expSumCap`,
-  `CircleMethod.norm_sum_Icc_log_mul_stdExp_le`).
-
-## Main declarations
-
-- `CircleMethod.majorArc`, `CircleMethod.majorArcUnion`, `CircleMethod.minorArcs`: individual
-  Farey major arcs, reduced major-arc unions, and minor-arc complements in $[0, 1)$.
-- `CircleMethod.majorArc_eq_Icc`, `CircleMethod.majorArc_one_one_eq_union`: explicit interval
-  descriptions of interior and wrap-around major arcs.
-- `CircleMethod.zero_mem_majorArcUnion`, `CircleMethod.half_mem_minorArcs_one`: non-vacuity
-  witnesses for major and minor arcs.
-- `CircleMethod.inv_mul_le_distInt_div_sub_div`, `CircleMethod.disjoint_majorArc`,
-  `CircleMethod.exists_rat_approx_of_mem_minorArcs`: Farey spacing, major-arc disjointness,
-  and Dirichlet rational approximation on minor arcs.
-- `CircleMethod.four_mul_distInt_le_norm_stdExp_sub_one`,
-  `CircleMethod.norm_sum_Ioc_stdExp_le_expSumCap`,
-  `CircleMethod.norm_sum_Icc_log_mul_stdExp_le`: linear geometric-progression and logarithmic
-  partial-summation exponential-sum bounds.
--/
+/-! Farey Major/Minor Arc Dissection and Linear Exponential Sum Bounds — This module develops the Farey major/minor arc dissection of $[0, 1)$ together with the. -/
 
 public section
 
 namespace CircleMethod
 
-/-! ### Farey major and minor arcs -/
-
-/-- Individual Farey major arc $\mathfrak{M}(q, a; K) = \{\alpha \in [0, 1) :
-\|\alpha - a/q\| \le (q K)^{-1}\}$. -/
 def majorArc (q a : ℕ) (K : ℝ) : Set ℝ :=
   {α : ℝ | α ∈ Set.Ico (0 : ℝ) 1 ∧ Real.distInt (α - (a : ℝ) / q) ≤ 1 / ((q : ℝ) * K)}
 
-/-- Definitional equality for `CircleMethod.majorArc`. -/
 theorem majorArc_def (q a : ℕ) (K : ℝ) :
     majorArc q a K =
       {α : ℝ | α ∈ Set.Ico (0 : ℝ) 1 ∧ Real.distInt (α - (a : ℝ) / q) ≤ 1 / ((q : ℝ) * K)} := by
   rfl
 
-/-- Membership characterization for an individual Farey major arc `CircleMethod.majorArc`. -/
 @[simp, grind =]
 theorem mem_majorArc_iff {q a : ℕ} {K α : ℝ} :
     α ∈ majorArc q a K ↔
       α ∈ Set.Ico 0 1 ∧ Real.distInt (α - (a : ℝ) / q) ≤ 1 / ((q : ℝ) * K) := by rfl
 
-/-- Every individual major arc lies in $[0, 1)$. -/
 theorem majorArc_subset_Ico (q a : ℕ) (K : ℝ) : majorArc q a K ⊆ Set.Ico 0 1 := fun _ h ↦ h.1
 
-/-- Measurability of each individual major arc `CircleMethod.majorArc`. -/
 theorem measurableSet_majorArc (q a : ℕ) (K : ℝ) : MeasurableSet (majorArc q a K) := by
   have hcont : Continuous fun α : ℝ ↦ Real.distInt (α - (a : ℝ) / q) := by fun_prop
   exact measurableSet_Ico.inter (hcont.measurable measurableSet_Iic)
 
-/-- For $q \ge 2$, $1 \le a < q$, and $K \ge 2$, the major arc $\mathfrak{M}(q, a; K)$ is the
-closed interval $[a/q - (q K)^{-1}, a/q + (q K)^{-1}]$ inside $(0, 1)$. -/
 theorem majorArc_eq_Icc {q a : ℕ} {K : ℝ} (hq : 2 ≤ q) (ha : 1 ≤ a) (haq : a < q)
     (hK : 2 ≤ K) :
     majorArc q a K =
@@ -119,8 +73,6 @@ theorem majorArc_eq_Icc {q a : ℕ} {K : ℝ} (hq : 2 ≤ q) (ha : 1 ≤ a) (haq
     rw [Int.cast_zero, sub_zero, abs_le]
     exact ⟨by linarith, by linarith⟩
 
-/-- For $K > 2$, the major arc $\mathfrak{M}(1, 1; K)$ around $1 \equiv 0 \pmod 1$ splits in
-$[0, 1)$ into $[0, K^{-1}] \cup [1 - K^{-1}, 1)$. -/
 theorem majorArc_one_one_eq_union {K : ℝ} (hK : 2 < K) :
     majorArc 1 1 K = Set.Icc 0 (1 / K) ∪ Set.Ico (1 - 1 / K) 1 := by
   have hK_half : 1 / K < 1 / 2 := (one_div_lt_one_div (by linarith) two_pos).mpr hK
@@ -156,18 +108,14 @@ theorem majorArc_one_one_eq_union {K : ℝ} (hK : 2 < K) :
       rw [Int.cast_zero, sub_zero, abs_sub_comm, abs_of_nonneg (by linarith)]
       linarith
 
-/-- Union $\mathfrak{M}(Q, K) = \bigcup_{1 \le q \le Q} \bigcup_{\gcd(a, q) = 1}
-\mathfrak{M}(q, a; K)$ of reduced Farey major arcs up to denominator $Q$. -/
 def majorArcUnion (Q : ℕ) (K : ℝ) : Set ℝ :=
   ⋃ q ∈ Finset.Icc 1 Q, ⋃ a ∈ (Finset.Icc 1 q).filter (Nat.Coprime · q), majorArc q a K
 
-/-- Definitional equality for `CircleMethod.majorArcUnion`. -/
 theorem majorArcUnion_def (Q : ℕ) (K : ℝ) :
     majorArcUnion Q K =
       ⋃ q ∈ Finset.Icc 1 Q, ⋃ a ∈ (Finset.Icc 1 q).filter (Nat.Coprime · q),
         majorArc q a K := by rfl
 
-/-- Membership characterization for `CircleMethod.majorArcUnion`. -/
 theorem mem_majorArcUnion_iff {Q : ℕ} {K α : ℝ} :
     α ∈ majorArcUnion Q K ↔
       ∃ q ∈ Finset.Icc 1 Q, ∃ a ∈ Finset.Icc 1 q, Nat.Coprime a q ∧ α ∈ majorArc q a K := by
@@ -175,52 +123,41 @@ theorem mem_majorArcUnion_iff {Q : ℕ} {K α : ℝ} :
   exact ⟨fun ⟨q, hq, a, ⟨ha, hcop⟩, hα⟩ ↦ ⟨q, hq, a, ha, hcop, hα⟩,
     fun ⟨q, hq, a, ha, hcop, hα⟩ ↦ ⟨q, hq, a, ⟨ha, hcop⟩, hα⟩⟩
 
-/-- The major-arc union lies in $[0, 1)$. -/
 theorem majorArcUnion_subset_Ico (Q : ℕ) (K : ℝ) : majorArcUnion Q K ⊆ Set.Ico 0 1 := by
   intro α hα
   rcases mem_majorArcUnion_iff.mp hα with ⟨q, _, a, _, _, hmem⟩
   exact majorArc_subset_Ico q a K hmem
 
-/-- Inclusion of an individual reduced major arc into `CircleMethod.majorArcUnion`. -/
 theorem subset_majorArcUnion {Q q a : ℕ} {K : ℝ} (hq : q ∈ Finset.Icc 1 Q)
     (ha : a ∈ Finset.Icc 1 q) (hcop : Nat.Coprime a q) :
     majorArc q a K ⊆ majorArcUnion Q K :=
   fun _ hα ↦ mem_majorArcUnion_iff.mpr ⟨q, hq, a, ha, hcop, hα⟩
 
-/-- Measurability of `CircleMethod.majorArcUnion`. -/
 theorem measurableSet_majorArcUnion (Q : ℕ) (K : ℝ) : MeasurableSet (majorArcUnion Q K) :=
   Finset.measurableSet_biUnion _ fun q _ ↦
     Finset.measurableSet_biUnion _ fun a _ ↦ measurableSet_majorArc q a K
 
-/-- Minor-arc complement $\mathfrak{m}(Q, K) = [0, 1) \setminus \mathfrak{M}(Q, K)$. -/
 def minorArcs (Q : ℕ) (K : ℝ) : Set ℝ :=
   Set.Ico 0 1 \ majorArcUnion Q K
 
-/-- Definitional equality for `CircleMethod.minorArcs`. -/
 theorem minorArcs_def (Q : ℕ) (K : ℝ) : minorArcs Q K = Set.Ico 0 1 \ majorArcUnion Q K := by rfl
 
-/-- Membership characterization for the minor-arc complement `CircleMethod.minorArcs`. -/
 @[simp, grind =]
 theorem mem_minorArcs_iff {Q : ℕ} {K α : ℝ} :
     α ∈ minorArcs Q K ↔ α ∈ Set.Ico 0 1 ∧ α ∉ majorArcUnion Q K := by rfl
 
-/-- Minor arcs form a subset of $[0, 1)$. -/
 theorem minorArcs_subset_Ico (Q : ℕ) (K : ℝ) : minorArcs Q K ⊆ Set.Ico 0 1 := Set.sdiff_subset
 
-/-- Major and minor arcs are disjoint. -/
 theorem disjoint_majorArcUnion_minorArcs (Q : ℕ) (K : ℝ) :
     Disjoint (majorArcUnion Q K) (minorArcs Q K) := disjoint_sdiff_self_right
 
-/-- Major and minor arcs partition $[0, 1)$. -/
 theorem majorArcUnion_union_minorArcs (Q : ℕ) (K : ℝ) :
     majorArcUnion Q K ∪ minorArcs Q K = Set.Ico 0 1 :=
   Set.union_sdiff_cancel' (fun _ h ↦ h) (majorArcUnion_subset_Ico Q K)
 
-/-- Measurability of `CircleMethod.minorArcs`. -/
 theorem measurableSet_minorArcs (Q : ℕ) (K : ℝ) : MeasurableSet (minorArcs Q K) :=
   measurableSet_Ico.diff (measurableSet_majorArcUnion Q K)
 
-/-- Non-vacuity witness: $0 \in \mathfrak{M}(Q, K)$ whenever $Q \ge 1$ and $K > 0$. -/
 theorem zero_mem_majorArcUnion {Q : ℕ} (hQ : 1 ≤ Q) {K : ℝ} (hK : 0 < K) :
     (0 : ℝ) ∈ majorArcUnion Q K := by
   refine subset_majorArcUnion (Finset.mem_Icc.mpr ⟨le_rfl, hQ⟩)
@@ -230,7 +167,6 @@ theorem zero_mem_majorArcUnion {Q : ℕ} (hQ : 1 ≤ Q) {K : ℝ} (hK : 0 < K) :
   simp only [Nat.cast_one, div_one, zero_sub, Real.distInt_neg, Real.distInt_one, one_mul]
   exact (one_div_pos.mpr hK).le
 
-/-- Non-vacuity witness: $1/2 \in \mathfrak{m}(1, K)$ whenever $K > 2$. -/
 theorem half_mem_minorArcs_one {K : ℝ} (hK : 2 < K) : (1 / 2 : ℝ) ∈ minorArcs 1 K := by
   rw [mem_minorArcs_iff]
   refine ⟨by norm_num, ?_⟩
@@ -251,10 +187,6 @@ theorem half_mem_minorArcs_one {K : ℝ} (hK : 2 < K) : (1 / 2 : ℝ) ∈ minorA
     exact (one_div_lt_one_div (by linarith) two_pos).mpr hK
   linarith [hmem.2]
 
-/-! ### Farey spacing, major-arc disjointness, and minor-arc Dirichlet approximation -/
-
-/-- Distinct reduced fractions $a/q$ and $a'/q'$ in $(0, 1]$ satisfy the Farey spacing bound
-$\|a/q - a'/q'\| \ge (q q')^{-1}$. -/
 theorem inv_mul_le_distInt_div_sub_div {q q' a a' : ℕ}
     (hq : 1 ≤ q) (hq' : 1 ≤ q') (ha : 1 ≤ a) (haq : a ≤ q)
     (ha' : 1 ≤ a') (ha'q' : a' ≤ q')
@@ -305,8 +237,6 @@ theorem inv_mul_le_distInt_div_sub_div {q q' a a' : ℕ}
     exact hne (Prod.ext rfl (Int.ofNat.inj (sub_eq_zero.mp hdiff)))
   exact_mod_cast Int.one_le_abs hN_ne
 
-/-- Pairwise disjointness of individual reduced major arcs $\mathfrak{M}(q, a; K)$ for
-$1 \le q, q' \le Q$ whenever $K > 2Q$. -/
 theorem disjoint_majorArc {Q q q' a a' : ℕ} {K : ℝ}
     (hq : q ∈ Finset.Icc 1 Q) (hq' : q' ∈ Finset.Icc 1 Q)
     (ha : a ∈ Finset.Icc 1 q) (ha' : a' ∈ Finset.Icc 1 q')
@@ -340,9 +270,6 @@ theorem disjoint_majorArc {Q q q' a a' : ℕ} {K : ℝ}
     linarith [mul_lt_mul_of_pos_left hsum_le (mul_pos hq_pos hq'_pos)]
   linarith
 
-/-- On the minor arcs $\mathfrak{m}(Q, K)$ with $Q \ge 1$ and $K > 2Q$, Dirichlet's approximation
-theorem produces a reduced rational $a/q$ with $Q < q \le K$ and
-$|\alpha - a/q| \le (q K)^{-1}$. -/
 theorem exists_rat_approx_of_mem_minorArcs {Q : ℕ} {K α : ℝ}
     (hQ : 1 ≤ Q) (hK : 2 * (Q : ℝ) < K) (hα : α ∈ minorArcs Q K) :
     ∃ (q : ℕ) (a : ℤ), IsCoprime a (q : ℤ) ∧ Q < q ∧ (q : ℝ) ≤ K ∧
@@ -399,9 +326,6 @@ theorem exists_rat_approx_of_mem_minorArcs {Q : ℕ} {K α : ℝ}
   rw [hshift, Real.distInt_add_intCast]
   exact (Real.distInt_le_abs_sub_int _ 0).trans (by simpa using happrox)
 
-/-! ### Linear geometric and logarithmic exponential sum bounds -/
-
-/-- Lower bound $|e(\beta) - 1| \ge 4\|\beta\|$ by concavity of $\sin(\pi t)$ on $[0, 1/2]$. -/
 theorem four_mul_distInt_le_norm_stdExp_sub_one (β : ℝ) :
     4 * Real.distInt β ≤ ‖stdExp β - 1‖ := by
   set δ : ℝ := β - round β
@@ -445,8 +369,6 @@ private lemma sum_Ioc_add_nat_stdExp (A : ℤ) (N : ℕ) (β : ℝ) :
     rw [show ((A + (N : ℤ) + 1 : ℤ) : ℝ) * β = ((A + 1 : ℤ) : ℝ) * β + (N : ℝ) * β by
       push_cast; ring, stdExp_add, stdExp_nat_mul]
 
-/-- Pointwise geometric-progression bound $\bigl|\sum_{k = A + 1}^{B} e(k\beta)\bigr| \le
-\kappa(B - A, \beta)$ for integers $A \le B$. -/
 theorem norm_sum_Ioc_stdExp_le_expSumCap {A B : ℤ} (hAB : A ≤ B) (β : ℝ) :
     ‖∑ k ∈ Finset.Ioc A B, stdExp (k * β)‖ ≤ Real.expSumCap ((B - A : ℤ) : ℝ) β := by
   set N : ℕ := (B - A).toNat
@@ -485,8 +407,6 @@ private lemma sum_Ico_log_succ_sub (k : ℕ) (hk : 1 ≤ k) :
     rw [show 1 + (m + 1) = (1 + m) + 1 by omega, Finset.sum_Ico_succ_top h1, ih h1]
     ring
 
-/-- Partial-summation bound $\bigl|\sum_{1 \le k \le K} (\log k)\,e(k\beta)\bigr| \le
-(\log K)\,\kappa(K, \beta)$ for $K \ge 1$. -/
 theorem norm_sum_Icc_log_mul_stdExp_le {K : ℝ} (hK : 1 ≤ K) (β : ℝ) :
     ‖∑ k ∈ Finset.Icc 1 ⌊K⌋₊, (Real.log k : ℂ) * stdExp (k * β)‖ ≤
       Real.log K * Real.expSumCap K β := by

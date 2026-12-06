@@ -22,34 +22,7 @@ public import Mathlib.Analysis.InnerProductSpace.Completion
 public import Mathlib.Analysis.Normed.Operator.Extend
 public import PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.Defs
 
-/-!
-# Metric Completion of the Half-Line Test Core
-
-This module establishes the density of the shift-difference test image `Δ 𝓓₀` in `L²(ℝ₊)` and
-constructs the Hilbert-space completion `H̃_{η₀}` of `(𝓓₀, ‖Δ ·‖_{L²(ℝ₊)})` together with its
-canonical unitary identification `Δ̄ : H̃_{η₀} ≃ₗᵢ[ℂ] L²(ℝ₊)` for `arXiv:2607.19067v1`.
-
-## Main declarations
-
-* `Papers.«arxiv-2607.19067».ae_zero_of_ae_periodic_one`,
-  `Papers.«arxiv-2607.19067».ker_shiftDiff_adjoint`,
-  `Papers.«arxiv-2607.19067».denseRange_shiftDiff`,
-  `Papers.«arxiv-2607.19067».deltaTestSubmodule`,
-  `Papers.«arxiv-2607.19067».dense_deltaTestSubmodule`: vanishing of one-periodic `L²(ℝ₊)`
-  functions, triviality of `ker Δ†`, and density of `Δ 𝓓₀` in `L²(ℝ₊)`.
-* `Papers.«arxiv-2607.19067».BbmCore`, `Papers.«arxiv-2607.19067».BbmCompletion`,
-  `Papers.«arxiv-2607.19067».coreShiftDiffIsometry`,
-  `Papers.«arxiv-2607.19067».completedShiftDiff`: the `η₀`-normed test core, its Hilbert
-  completion `H̃_{η₀}`, and the unitary extension `Δ̄ : H̃_{η₀} ≃ₗᵢ[ℂ] L²(ℝ₊)`.
-
-## Source correspondence
-
-* Lemma S5 (`supp.tex` `lem:S-density`; `main.tex` eqs. (185)--(192)):
-  `ae_zero_of_ae_periodic_one`, `ker_shiftDiff_adjoint`, `denseRange_shiftDiff`,
-  `deltaTestSubmodule`, `dense_deltaTestSubmodule`.
-* Theorem S6 (`supp.tex` `thm:S-completion`, `eq:S-eta-norm`; `main.tex` `eq:eta-norm`,
-  `eq:unitary-delta`): `BbmCore`, `BbmCompletion`, `coreShiftDiffIsometry`, `completedShiftDiff`.
--/
+/-! Metric Completion of the Half-Line Test Core — This module establishes the density of the shift-difference test image `Δ 𝓓₀` in `L²(ℝ₊)` and. -/
 
 public section
 
@@ -60,10 +33,6 @@ namespace PhysProof.ThirdParty.DeepMind.BerryKeatingDilation
 open MeasureTheory Set Filter TopologicalSpace ContinuousLinearMap
 open scoped InnerProductSpace ENNReal Topology
 
-/-! ### Density of `Δ 𝓓₀` and unitary completion isomorphism -/
-
-/-- Any function in `L²(ℝ₊)` that is one-periodic almost everywhere on `(0, ∞)` vanishes in
-`L²(ℝ₊)`. -/
 theorem ae_zero_of_ae_periodic_one (g : HalfLineL2)
     (hper : ∀ᵐ x ∂halfLineMeasure, (g : ℝ → ℂ) (x + 1) = (g : ℝ → ℂ) x) : g = 0 := by
   have hper_vol : ∀ᵐ x ∂(volume : Measure ℝ), 0 < x → (g : ℝ → ℂ) (x + 1) = (g : ℝ → ℂ) x :=
@@ -160,7 +129,6 @@ theorem ae_zero_of_ae_periodic_one (g : HalfLineL2)
   filter_upwards [hf_ae] with x hx
   simpa [f] using hx
 
-/-- The adjoint `Δ†` of the shift-difference operator has trivial kernel in `L²(ℝ₊)`. -/
 theorem ker_shiftDiff_adjoint : LinearMap.ker shiftDiff.adjoint.toLinearMap = ⊥ := by
   rw [Submodule.eq_bot_iff]
   intro g hg
@@ -173,7 +141,6 @@ theorem ker_shiftDiff_adjoint : LinearMap.ker shiftDiff.adjoint.toLinearMap = �
   rw [hx1, Pi.zero_apply, sub_eq_zero] at hx2
   exact hx2.symm
 
-/-- The shift-difference operator `Δ = I - Ŝ` has dense range in `L²(ℝ₊)`. -/
 theorem denseRange_shiftDiff : DenseRange shiftDiff := by
   let K : Submodule ℂ HalfLineL2 := LinearMap.range shiftDiff.toLinearMap
   have horth : K.topologicalClosureᗮ = ⊥ := by
@@ -186,7 +153,6 @@ theorem denseRange_shiftDiff : DenseRange shiftDiff := by
   have hu : u ∈ K.topologicalClosure := by rw [htop]; trivial
   exact Submodule.topologicalClosure_coe K ▸ hu
 
-/-- The image subspace `Δ 𝓓₀ ⊆ L²(ℝ₊)` of smooth compactly supported test functions under `Δ`. -/
 def deltaTestSubmodule : Submodule ℂ HalfLineL2 :=
   testDomainSubmodule.map shiftDiff.toLinearMap
 
@@ -205,13 +171,11 @@ theorem mem_deltaTestSubmodule_iff {v : HalfLineL2} :
   · rintro ⟨ψ, rfl⟩
     exact ⟨testDomainToL2 ψ, ⟨ψ, rfl⟩, rfl⟩
 
-/-- `Δ 𝓓₀` is a `ℂ`-subspace of `𝓓₀`. -/
 theorem le_testDomainSubmodule_deltaTestSubmodule :
     deltaTestSubmodule ≤ testDomainSubmodule := by
   rintro v ⟨u, hu, rfl⟩
   exact shiftDiff_mem_testDomainSubmodule hu
 
-/-- The shift-difference test image `Δ 𝓓₀` is dense in `L²(ℝ₊)`. -/
 theorem dense_deltaTestSubmodule : Dense (deltaTestSubmodule : Set HalfLineL2) := by
   have hset : (deltaTestSubmodule : Set HalfLineL2) = Set.range (shiftDiff ∘ testDomainToL2) := by
     ext v
@@ -219,9 +183,6 @@ theorem dense_deltaTestSubmodule : Dense (deltaTestSubmodule : Set HalfLineL2) :
   rw [hset]
   exact denseRange_shiftDiff.comp denseRange_testDomainToL2 shiftDiff.continuous
 
-/-! ### Metric core `BbmCore` and Hilbert completion `BbmCompletion` -/
-
-/-- Normed additive group structure on `BbmCore` with `‖c‖ = ‖Δ c‖_{L²(ℝ₊)}`. -/
 instance instNormedAddCommGroupBbmCore : NormedAddCommGroup BbmCore where
   add a b := ⟨a.toTestDomain + b.toTestDomain⟩
   zero := ⟨0⟩
@@ -254,7 +215,6 @@ instance instNormedAddCommGroupBbmCore : NormedAddCommGroup BbmCore where
       ‖shiftDiff (testDomainToL2 (-a.toTestDomain + b.toTestDomain))‖
     rw [map_add, map_neg, map_add, map_neg, dist_eq_norm_neg_add]
 
-/-- Pre-Hilbert `η₀`-inner product structure on `BbmCore` induced by `Δ : 𝓓₀ → L²(ℝ₊)`. -/
 instance instInnerProductSpaceBbmCore : InnerProductSpace ℂ BbmCore where
   smul c a := ⟨c • a.toTestDomain⟩
   one_smul a := BbmCore.ext (one_smul ℂ a.toTestDomain)
@@ -333,13 +293,11 @@ theorem BbmCore.inner_ofTestDomain (φ ψ : TestDomain) :
       ⟪shiftDiff (testDomainToL2 φ), shiftDiff (testDomainToL2 ψ)⟫_ℂ :=
   (rfl)
 
-/-- Compatibility of the `BbmCore` inner product with the bounded metric operator `η₀ = Δ† Δ`. -/
 theorem BbmCore.inner_eq_bbmMetricOp (c₁ c₂ : BbmCore) :
     ⟪c₁, c₂⟫_ℂ =
       ⟪testDomainToL2 c₁.toTestDomain, bbmMetricOp (testDomainToL2 c₂.toTestDomain)⟫_ℂ :=
   (inner_bbmMetricOp_eq_inner_shiftDiff _ _).symm
 
-/-- Linear isometry `c ↦ Δ c` from the `η₀`-normed test core `BbmCore` into `L²(ℝ₊)`. -/
 def coreShiftDiffIsometry : BbmCore →ₗᵢ[ℂ] HalfLineL2 where
   toFun c := shiftDiff (testDomainToL2 c.toTestDomain)
   map_add' a b := by simp [map_add]
@@ -351,7 +309,6 @@ theorem coreShiftDiffIsometry_apply (c : BbmCore) :
     coreShiftDiffIsometry c = shiftDiff (testDomainToL2 c.toTestDomain) :=
   (rfl)
 
-/-- `coreShiftDiffIsometry` has dense range `Δ 𝓓₀` in `L²(ℝ₊)`. -/
 theorem denseRange_coreShiftDiffIsometry : DenseRange coreShiftDiffIsometry := by
   have hrange : Set.range coreShiftDiffIsometry = (deltaTestSubmodule : Set HalfLineL2) := by
     ext v
@@ -361,7 +318,6 @@ theorem denseRange_coreShiftDiffIsometry : DenseRange coreShiftDiffIsometry := b
   rw [DenseRange, hrange]
   exact dense_deltaTestSubmodule
 
-/-- `BbmCore` is nontrivial. -/
 instance instNontrivialBbmCore : Nontrivial BbmCore := by
   obtain ⟨v, hv⟩ := exists_ne (0 : HalfLineL2)
   obtain ⟨c, hc⟩ := Metric.mem_closure_iff.1 (denseRange_coreShiftDiffIsometry v) (‖v‖ / 2)
@@ -371,13 +327,9 @@ instance instNontrivialBbmCore : Nontrivial BbmCore := by
   rw [hx0, map_zero, dist_zero_right] at hdist
   linarith [norm_nonneg v]
 
-/-- The Hilbert-space metric completion `H̃_{η₀}` of `C_c^∞(0, ∞)` with respect to the norm
-`‖ψ‖_{η₀} = ‖Δ ψ‖_{L²(ℝ₊)}`. -/
 abbrev BbmCompletion : Type :=
   UniformSpace.Completion BbmCore
 
-/-- Unitary extension `Δ̄ : H̃_{η₀} ≃ₗᵢ[ℂ] L²(ℝ₊)` of the shift-difference map from `BbmCore` to
-its metric completion. -/
 def completedShiftDiff : BbmCompletion ≃ₗᵢ[ℂ] HalfLineL2 :=
   LinearIsometryEquiv.ofSurjective coreShiftDiffIsometry.fromCompletion <| by
     let F := coreShiftDiffIsometry.fromCompletion
@@ -389,7 +341,6 @@ def completedShiftDiff : BbmCompletion ≃ₗᵢ[ℂ] HalfLineL2 :=
     have hdense : Dense (Set.range F) := denseRange_coreShiftDiffIsometry.mono hsub
     rw [← Set.range_eq_univ, ← hclosed.closure_eq, hdense.closure_eq]
 
-/-- `BbmCompletion` is nontrivial. -/
 instance instNontrivialBbmCompletion : Nontrivial BbmCompletion :=
   completedShiftDiff.toEquiv.symm.injective.nontrivial
 

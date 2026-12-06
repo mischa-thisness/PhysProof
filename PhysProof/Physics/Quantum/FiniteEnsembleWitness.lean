@@ -1,36 +1,7 @@
-/- @dashboard
-id: finite_ensemble_witness
-label: Finite mixtures as density operators and fidelity measurements
-domain: quantum_info
-phase: 3
-difficulty: medium
-blocks: qd_density_witness_bridge
-blockedBy: branching_state_cuts
-desc: Constructs density mixtures and target POVMs with a direct matrix Born identity.
-relevance: Connects overlap bounds to actual quantum states and an ideal observable.
-ref: Bourennane et al. (2004), witness Eq.1 and Appendix
-url: https://arxiv.org/html/quant-ph/0309043
--/
-/- PLAIN
-Different preparation lists can describe the same mixed state. We construct that
-state and a yes-or-no test for a normalized target. Its yes probability is the
-weighted squared overlap, derived from the matrix Born rule. A witness subtracts
-that probability from a target-dependent ceiling.
-confidence: 100
-breaks: Local tomography settings, calibration and statistical errors need separate models.
--/
 import PhysProof.Physics.Quantum.BranchingStateCuts
 import QuantumInfo.Finite.POVM
 
-/-!
-Finite normalized mixtures and an explicit target-projector measurement.
-The trace identity is proved here without `MState.pure_inner`, which is an
-unproved declaration in the pinned dependency. No arbitrary measured density is
-assumed to have a particular product decomposition.
--/
-
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
+/-! Finite mixtures as density operators and fidelity measurements — Finite normalized mixtures and an explicit target-projector measurement. -/
 
 open scoped BigOperators ComplexConjugate RealInnerProductSpace
 
@@ -38,7 +9,6 @@ namespace PhysProof.FiniteEnsembleWitness
 
 variable {d : Type*} [Fintype d] [DecidableEq d]
 
-/-- Preserve every coordinate of an existing unit Euclidean vector. -/
 noncomputable def ket (v : EuclideanSpace ℂ d) (hv : ‖v‖ = 1) : Ket d where
   vec := v
   normalized' := by simp only [← EuclideanSpace.norm_sq_eq, hv, one_pow]
@@ -51,7 +21,6 @@ theorem density_matrix (v : EuclideanSpace ℂ d) (hv : ‖v‖ = 1) :
   rfl
 
 omit [DecidableEq d] in
-/-- Direct matrix trace calculation, before specializing to normalized vectors. -/
 theorem rankOne_trace (v w : EuclideanSpace ℂ d) :
     (Matrix.vecMulVec (v : d → ℂ) (star (v : d → ℂ)) *
       Matrix.vecMulVec (w : d → ℂ) (star (w : d → ℂ))).trace =
@@ -64,14 +33,12 @@ theorem rankOne_trace (v w : EuclideanSpace ℂ d) :
   rw [h₁, h₂]
   rfl
 
-/-- The Hilbert--Schmidt Born overlap equals the squared amplitude overlap. -/
 theorem density_inner (v w : EuclideanSpace ℂ d) (hv : ‖v‖ = 1) (hw : ‖w‖ = 1) :
     ⟪(density v hv).M, (density w hw).M⟫ = GHZFidelityWitness.pureFidelity v w := by
   rw [HermitianMat.inner_eq_re_trace, density_matrix, density_matrix, rankOne_trace]
   change (inner ℂ v w * star (inner ℂ v w)).re = ‖inner ℂ v w‖ ^ 2
   rw [Complex.star_def, Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
 
-/-- The complement is positive because a normalized density is at most identity. -/
 noncomputable def targetPOVM (v : EuclideanSpace ℂ d) (hv : ‖v‖ = 1) : POVM Bool d where
   mats b := if b then (density v hv).M else 1 - (density v hv).M
   nonneg b := by
@@ -80,7 +47,6 @@ noncomputable def targetPOVM (v : EuclideanSpace ℂ d) (hv : ‖v‖ = 1) : POV
     · exact (density v hv).nonneg
   normalized := by simp
 
-/-- Actual positive normalized Born probability for an arbitrary mixed input. -/
 noncomputable def acceptance (v : EuclideanSpace ℂ d) (hv : ‖v‖ = 1)
     (ρ : MState d) : ℝ := (targetPOVM v hv).measure ρ true
 
@@ -109,14 +75,12 @@ theorem inner_sum {J : Type*} (A : HermitianMat d ℂ) (s : Finset J)
   | empty => simp
   | @insert j s hj ih => simp [Finset.sum_insert, hj, HermitianMat.inner_add_right, ih]
 
-/-- A genuine density operator, constructed from arbitrary finite normalized weights. -/
 noncomputable def mixture {J : Type*} [Fintype J] (p : J → ℝ) (ρ : J → MState d)
     (hp : ∀ j, 0 ≤ p j) (hs : ∑ j, p j = 1) : MState d where
   M := ∑ j, p j • (ρ j).M
   nonneg := Finset.sum_nonneg (fun j _ => smul_nonneg (hp j) (ρ j).nonneg)
   tr := by simpa only [trace_sum, HermitianMat.trace_smul, MState.tr, mul_one] using hs
 
-/-- Linearity follows at the actual Born measurement, not from a fidelity premise. -/
 theorem acceptance_mixture {J : Type*} [Fintype J]
     (v : EuclideanSpace ℂ d) (hv : ‖v‖ = 1) (p : J → ℝ) (ρ : J → MState d)
     (hp : ∀ j, 0 ≤ p j) (hs : ∑ j, p j = 1) :
@@ -131,7 +95,6 @@ theorem acceptance_ensemble {J : Type*} [Fintype J]
       GHZFidelityWitness.ensembleFidelity v p w := by
   simp only [acceptance_mixture, acceptance_pure, GHZFidelityWitness.ensembleFidelity]
 
-/-- A target witness is Hermitian; it need not itself be a positive effect. -/
 noncomputable def witness (v : EuclideanSpace ℂ d) (hv : ‖v‖ = 1) (c : ℝ) :
     HermitianMat d ℂ := c • 1 - (density v hv).M
 
@@ -143,8 +106,6 @@ theorem witness_expectation (v : EuclideanSpace ℂ d) (hv : ‖v‖ = 1)
 
 open GHZBipartitionMap
 
-/-- Every component has a physical nonempty proper cut, unit local factors,
-and a nonnegative normalized weight. No overlap bound is a structure field. -/
 structure CutEnsemble (n N : ℕ) where
   cut : Fin N → NontrivialCut n
   weight : Fin N → ℝ
@@ -165,8 +126,6 @@ noncomputable def CutEnsemble.toDensity {n N : ℕ} (E : CutEnsemble n N) :
     MState (Fin n → Bool) :=
   mixture E.weight (fun j => density (E.vector j) (E.vector_unit j)) E.nonneg E.normalized
 
-/-- Explicit finite product-mixture representability of a density operator.
-No claim about an experimental reconstruction is built into this predicate. -/
 def RepresentedBiseparable {n : ℕ} (ρ : MState (Fin n → Bool)) : Prop :=
   ∃ N, ∃ E : CutEnsemble n N, E.toDensity = ρ
 
@@ -179,9 +138,6 @@ example (v : EuclideanSpace ℂ d) (hv : ‖v‖ = 1) :
     acceptance v hv (density v hv) = 1 := by
   simp [acceptance_pure, GHZFidelityWitness.pureFidelity, inner_self_eq_norm_sq_to_K, hv]
 
-#check mixture
-#check targetPOVM
-#check RepresentedBiseparable
 assert_pure_kernel rankOne_trace
 assert_pure_kernel density_inner
 assert_pure_kernel targetPOVM

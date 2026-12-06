@@ -24,15 +24,7 @@ public import PhysProof.ThirdParty.DeepMind.GaugePiThree.MomentumMapVariation
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Positivity
 
-/-!
-# Gauss-Law Constraint Surface
-
-Formalization of the Gauss-law constraint surface characterization in Section 4.2 of Borsboom and
-Posthuma (`arXiv:2502.16151v4`, `SciPostversion2__1_.tex:473-479`):
-
-* `constraintSurface`, `mem_constraintSurface_iff`,
-  `mem_constraintSurface_iff_forall_momentumPairing_eq_zero`: `C = μ⁻¹(0)`.
--/
+/-! Gauss-Law Constraint Surface — Formalization of the Gauss-law constraint surface characterization in Section 4.2 of Borsboom and. -/
 
 public section
 
@@ -43,19 +35,14 @@ open scoped ContDiff Manifold RealInnerProductSpace
 
 namespace Papers.arxiv_2502_16151
 
-/-! ### Constraint Surface `C = μ⁻¹(0)` (`SciPostversion2__1_.tex:473-479`) -/
-
 section ConstraintSurface
 open scoped Topology
-/-- Local `Fact` recording `finrank ℝ Space3 = 3` for constraint-surface proofs. -/
 local instance instFactFinrankSpace3Constraint : Fact (Module.finrank ℝ Space3 = 3) :=
   ⟨by simp⟩
 variable {EG HG : Type*} [NormedAddCommGroup EG] [NormedSpace ℝ EG] [CompleteSpace EG]
   [TopologicalSpace HG] {IG : ModelWithCorners ℝ EG HG} {G : Type*} [TopologicalSpace G]
   [ChartedSpace HG G] [Group G] [LieGroup IG ∞ G] [FiniteDimensional ℝ EG]
 
-/-- The Gauss-law constraint surface `C = μ⁻¹(0) = {(A, E) | D_A E = 0}`
-(`SciPostversion2__1_.tex:473-479`). -/
 def constraintSurface (A : Space3LieForm IG G 1) (E : Space3LieForm IG G 2) : Prop :=
   covDerivTwo A E = 0
 
@@ -78,9 +65,6 @@ private theorem dense_interior_compactSpace3 :
     norm_smul, norm_neg, Real.norm_of_nonneg hsp.le]
   exact (mul_le_mul_of_nonneg_left hx1 hsp.le).trans_lt (by linarith [min_le_right (1/2) (r/2)])
 
-/-- **Constraint-surface characterization**: for symmetric positive-definite `κ`,
-`(A, E) ∈ C` iff `⟨μ(A, E), ξ⟩ = 0` for all `ξ ∈ boundaryZeroLieIdeal IG G`
-(`SciPostversion2__1_.tex:473-479`). -/
 theorem mem_constraintSurface_iff_forall_momentumPairing_eq_zero
     {κ : AdjointLieFiber IG G →L[ℝ] AdjointLieFiber IG G →L[ℝ] ℝ}
     (hsym : IsSymmPosDefPairing IG G κ) (A : Space3LieForm IG G 1) (E : Space3LieForm IG G 2) :

@@ -12,40 +12,7 @@ public import Mathlib.Analysis.MellinTransform
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
-/-!
-# Vertical-Line Bromwich Integrals and the Laplace–Riesz Kernel
-
-This module develops the normalized vertical-line Bromwich contour integral and the damped
-Laplace–Riesz kernel used in analytic number theory:
-
-1. **Vertical-line contour integrals and Mellin inversion bridge**: the normalized contour integral
-   $\mathcal{I}_{(a)}(f) = \frac{1}{2\pi}\int_{\mathbb{R}} f(a + y i)\,dy$ along
-   $\mathrm{Re}(z) = a$ (`verticalLineIntegral`), its bridge to `mellinInv`
-   (`mellinInv_eq_verticalLineIntegral`), its linearity and congruence properties under
-   `Complex.VerticalIntegrable`, positive argument scaling (`verticalIntegrable_scale`,
-   `verticalLineIntegral_scale`), and term-by-term series integration under a summable $L^1$ norm
-   bound (`hasSum_verticalLineIntegral`, `verticalLineIntegral_tsum`).
-2. **Damped Laplace–Riesz kernel**: the truncated power kernel
-   $f_{a, s}(x) = \mathbf{1}_{(0, \infty)}(x)\frac{x^{s-1}}{\Gamma(s)}e^{-a x}$
-   (`laplaceRieszKernel`), its vanishing at the non-positive integer poles of $\Gamma(s)$
-   (`laplaceRieszKernel_of_Gamma_eq_zero`, `laplaceRieszKernel_neg_nat`), its indicator,
-   $\max(x, 0)$, and exponential damping representations, its continuity on $\mathbb{R}$ for
-   $\mathrm{Re}(s) > 1$ (`continuous_laplaceRieszKernel`), and its Bochner integrability and
-   Laplace and Mellin integral evaluations (`integrable_laplaceRieszKernel`,
-   `integral_laplaceRieszKernel`, `integrable_laplaceRieszKernel_mul_exp_neg_mul`,
-   `integral_laplaceRieszKernel_mul_exp_neg_mul`, `mellinConvergent_laplaceRieszKernel`,
-   `mellin_laplaceRieszKernel`).
-
-## Main declarations
-
-- `verticalLineIntegral`, `mellinInv_eq_verticalLineIntegral`, `verticalIntegrable_scale`,
-  `verticalLineIntegral_scale`, `hasSum_verticalLineIntegral`, `verticalLineIntegral_tsum`
-- `laplaceRieszKernel`, `laplaceRieszKernel_of_pos`, `laplaceRieszKernel_of_nonpos`,
-  `laplaceRieszKernel_neg_nat`, `continuous_laplaceRieszKernel`
-- `integrable_laplaceRieszKernel`, `integral_laplaceRieszKernel`
-- `integrable_laplaceRieszKernel_mul_exp_neg_mul`, `integral_laplaceRieszKernel_mul_exp_neg_mul`
-- `mellinConvergent_laplaceRieszKernel`, `mellin_laplaceRieszKernel`
--/
+/-! Vertical-Line Bromwich Integrals and the Laplace–Riesz Kernel — This module develops the normalized vertical-line Bromwich contour integral and the damped. -/
 
 @[expose] public section
 
@@ -53,80 +20,60 @@ section VerticalLineAndLaplaceRieszKernel
 
 open MeasureTheory Set
 
-/-- The normalized contour integral $\frac{1}{2\pi i} \int_{(a)} f(z)\,dz$ along the vertical line
-$\mathrm{Re}(z) = a$, parameterized by $z = a + y i$ with $dz = i\,dy$ so that
-$\frac{i}{2\pi i} = \frac{1}{2\pi}$. -/
 noncomputable def verticalLineIntegral (a : ℝ) (f : ℂ → ℂ) : ℂ :=
   (1 / (2 * (Real.pi : ℂ))) * ∫ y : ℝ, f (a + y * Complex.I)
 
-/-- Unfolding lemma for `verticalLineIntegral`. -/
 lemma verticalLineIntegral_def (a : ℝ) (f : ℂ → ℂ) :
     verticalLineIntegral a f = (1 / (2 * (Real.pi : ℂ))) * ∫ y : ℝ, f (a + y * Complex.I) :=
   (rfl)
 
-/-- Bridge expressing the inverse Mellin transform `mellinInv` along $\mathrm{Re}(s) = \sigma$ as
-the `verticalLineIntegral` of $s \mapsto x^{-s} f(s)$. -/
 lemma mellinInv_eq_verticalLineIntegral (σ : ℝ) (f : ℂ → ℂ) (x : ℝ) :
     mellinInv σ f x = verticalLineIntegral σ (fun s : ℂ ↦ (Complex.ofReal x) ^ (-s) * f s) := by
   simp [mellinInv, verticalLineIntegral_def, Complex.real_smul]
 
-/-- The vertical line integral of the zero function is zero. -/
 @[simp, grind =]
 lemma verticalLineIntegral_zero (a : ℝ) : verticalLineIntegral a (fun _ ↦ 0) = 0 := by
   simp [verticalLineIntegral_def]
 
-/-- The vertical line integral commutes with negation. -/
 @[simp]
 lemma verticalLineIntegral_neg (a : ℝ) (f : ℂ → ℂ) :
     verticalLineIntegral a (fun z ↦ -f z) = -verticalLineIntegral a f := by
   simp [verticalLineIntegral_def, integral_neg]
 
-/-- Left scalar multiplication factors out of `verticalLineIntegral`. -/
 @[simp]
 lemma verticalLineIntegral_const_mul (a : ℝ) (c : ℂ) (f : ℂ → ℂ) :
     verticalLineIntegral a (fun z ↦ c * f z) = c * verticalLineIntegral a f := by
   simp only [verticalLineIntegral_def, integral_const_mul]
   ring
 
-/-- Right scalar multiplication factors out of `verticalLineIntegral`. -/
 @[simp]
 lemma verticalLineIntegral_mul_const (a : ℝ) (c : ℂ) (f : ℂ → ℂ) :
     verticalLineIntegral a (fun z ↦ f z * c) = verticalLineIntegral a f * c := by
   simp only [verticalLineIntegral_def, integral_mul_const]
   ring
 
-/-- Division by a constant factors out of `verticalLineIntegral`. -/
 @[simp]
 lemma verticalLineIntegral_div_const (a : ℝ) (c : ℂ) (f : ℂ → ℂ) :
     verticalLineIntegral a (fun z ↦ f z / c) = verticalLineIntegral a f / c := by
   simp only [verticalLineIntegral_def, integral_div, mul_div_assoc]
 
-/-- The vertical line integral is additive on functions satisfying `Complex.VerticalIntegrable`
-along $\mathrm{Re}(z) = a$. -/
 lemma verticalLineIntegral_add {a : ℝ} {f g : ℂ → ℂ}
     (hf : Complex.VerticalIntegrable f a) (hg : Complex.VerticalIntegrable g a) :
     verticalLineIntegral a (fun z ↦ f z + g z) =
       verticalLineIntegral a f + verticalLineIntegral a g := by
   simp only [verticalLineIntegral_def, integral_add hf hg, mul_add]
 
-/-- The vertical line integral respects subtraction of functions satisfying
-`Complex.VerticalIntegrable` along $\mathrm{Re}(z) = a$. -/
 lemma verticalLineIntegral_sub {a : ℝ} {f g : ℂ → ℂ}
     (hf : Complex.VerticalIntegrable f a) (hg : Complex.VerticalIntegrable g a) :
     verticalLineIntegral a (fun z ↦ f z - g z) =
       verticalLineIntegral a f - verticalLineIntegral a g := by
   simp only [verticalLineIntegral_def, integral_sub hf hg, mul_sub]
 
-/-- Congruence lemma for `verticalLineIntegral` when two functions agree on the vertical line
-$\mathrm{Re}(z) = a$. -/
 lemma verticalLineIntegral_congr {a : ℝ} {f g : ℂ → ℂ}
     (h : ∀ y : ℝ, f (a + y * Complex.I) = g (a + y * Complex.I)) :
     verticalLineIntegral a f = verticalLineIntegral a g := by
   simp only [verticalLineIntegral_def, h]
 
-/-- Scaling invariance of `Complex.VerticalIntegrable` for $N > 0$: $z \mapsto f(N z)$ is
-vertically integrable along $\mathrm{Re}(z) = a$ if and only if $f$ is vertically integrable along
-$\mathrm{Re}(s) = N a$. -/
 lemma verticalIntegrable_scale {a N : ℝ} (hN : 0 < N) (f : ℂ → ℂ) :
     Complex.VerticalIntegrable (fun z ↦ f (N * z)) a ↔
       Complex.VerticalIntegrable f (N * a) := by
@@ -140,9 +87,6 @@ lemma verticalIntegrable_scale {a N : ℝ} (hN : 0 < N) (f : ℂ → ℂ) :
   rw [h_eq]
   exact integrable_comp_mul_left_iff (fun y : ℝ ↦ f (↑(N * a) + ↑y * Complex.I)) hN.ne'
 
-/-- Change of variables $s = N z$ in a vertical line integral for $N > 0$:
-$$\frac{1}{2\pi i} \int_{(a)} f(N z)\,dz =
-  \frac{1}{N} \frac{1}{2\pi i} \int_{(N a)} f(s)\,ds.$$ -/
 theorem verticalLineIntegral_scale {a N : ℝ} (hN : 0 < N) (f : ℂ → ℂ) :
     verticalLineIntegral a (fun z ↦ f (N * z)) =
       (N : ℂ)⁻¹ * verticalLineIntegral (N * a) f := by
@@ -156,8 +100,6 @@ theorem verticalLineIntegral_scale {a N : ℝ} (hN : 0 < N) (f : ℂ → ℂ) :
     abs_of_pos (inv_pos.mpr hN), Complex.real_smul, Complex.ofReal_inv]
   ring
 
-/-- Term-by-term integration of an infinite series along a vertical line $\mathrm{Re}(z) = a$
-under `Complex.VerticalIntegrable` and a summable $L^1$ norm bound. -/
 theorem hasSum_verticalLineIntegral {ι : Type*} [Countable ι] {a : ℝ} {F : ι → ℂ → ℂ}
     (h_int : ∀ m : ι, Complex.VerticalIntegrable (F m) a)
     (h_sum : Summable fun m : ι ↦ ∫ y : ℝ, ‖F m (a + y * Complex.I)‖) :
@@ -166,8 +108,6 @@ theorem hasSum_verticalLineIntegral {ι : Type*} [Countable ι] {a : ℝ} {F : �
   simpa only [verticalLineIntegral_def] using
     (hasSum_integral_of_summable_integral_norm h_int h_sum).mul_left (1 / (2 * (Real.pi : ℂ)))
 
-/-- Exchange of `verticalLineIntegral` and `tsum` under `Complex.VerticalIntegrable` and a
-summable $L^1$ norm bound. -/
 theorem verticalLineIntegral_tsum {ι : Type*} [Countable ι] {a : ℝ} {F : ι → ℂ → ℂ}
     (h_int : ∀ m : ι, Complex.VerticalIntegrable (F m) a)
     (h_sum : Summable fun m : ι ↦ ∫ y : ℝ, ‖F m (a + y * Complex.I)‖) :
@@ -175,35 +115,25 @@ theorem verticalLineIntegral_tsum {ι : Type*} [Countable ι] {a : ℝ} {F : ι 
       ∑' m : ι, verticalLineIntegral a (F m) :=
   (hasSum_verticalLineIntegral h_int h_sum).tsum_eq.symm
 
-/-- The damped Laplace–Riesz kernel
-$$f_{a, s}(x) = \mathbf{1}_{(0, \infty)}(x) \frac{x^{s - 1}}{\Gamma(s)} e^{-a x}$$
-on $\mathbb{R}$. At non-positive integers $s = -n$ ($n \in \mathbb{N}$), where
-`Complex.Gamma` vanishes at its simple poles, division by zero makes $f_{a, s}$ vanish
-identically, matching the entire reciprocal factor $1 / \Gamma(s)$. -/
 noncomputable def laplaceRieszKernel (a : ℝ) (s : ℂ) (x : ℝ) : ℂ :=
   if 0 < x then (x : ℂ) ^ (s - 1) / Complex.Gamma s * Complex.exp (-((a : ℂ) * x)) else 0
 
-/-- Unfolding lemma for `laplaceRieszKernel`. -/
 lemma laplaceRieszKernel_def (a : ℝ) (s : ℂ) (x : ℝ) :
     laplaceRieszKernel a s x =
       if 0 < x then (x : ℂ) ^ (s - 1) / Complex.Gamma s * Complex.exp (-((a : ℂ) * x)) else 0 :=
   rfl
 
-/-- For $x > 0$, the damped Laplace–Riesz kernel evaluates to
-$\frac{x^{s - 1}}{\Gamma(s)} e^{-a x}$. -/
 @[simp, grind =]
 lemma laplaceRieszKernel_of_pos (a : ℝ) (s : ℂ) {x : ℝ} (hx : 0 < x) :
     laplaceRieszKernel a s x =
       (Complex.ofReal x) ^ (s - 1) / Complex.Gamma s * Complex.exp (-(Complex.ofReal a * x)) := by
   simp [laplaceRieszKernel_def, hx]
 
-/-- For $x \le 0$, the damped Laplace–Riesz kernel vanishes: $f_{a, s}(x) = 0$. -/
 @[simp, grind =]
 lemma laplaceRieszKernel_of_nonpos (a : ℝ) (s : ℂ) {x : ℝ} (hx : x ≤ 0) :
     laplaceRieszKernel a s x = 0 := by
   simp [laplaceRieszKernel_def, not_lt.mpr hx]
 
-/-- Representation of `laplaceRieszKernel` as a `Set.indicator` on $(0, \infty)$. -/
 lemma laplaceRieszKernel_eq_indicator (a : ℝ) (s : ℂ) :
     laplaceRieszKernel a s =
       Set.indicator (Ioi 0)
@@ -213,22 +143,17 @@ lemma laplaceRieszKernel_eq_indicator (a : ℝ) (s : ℂ) :
   · rw [laplaceRieszKernel_of_pos a s hx, Set.indicator_of_mem (mem_Ioi.mpr hx)]
   · rw [laplaceRieszKernel_of_nonpos a s (not_lt.mp hx), Set.indicator_of_notMem (mt mem_Ioi.mp hx)]
 
-/-- Whenever `Complex.Gamma` vanishes at $s$, `laplaceRieszKernel` vanishes identically. -/
 lemma laplaceRieszKernel_of_Gamma_eq_zero (a : ℝ) {s : ℂ} (hs : Complex.Gamma s = 0) (x : ℝ) :
     laplaceRieszKernel a s x = 0 := by
   by_cases hx : 0 < x
   · rw [laplaceRieszKernel_of_pos a s hx, hs, div_zero, zero_mul]
   · exact laplaceRieszKernel_of_nonpos a s (not_lt.mp hx)
 
-/-- At every non-positive integer $s = -n$ ($n \in \mathbb{N}$), `laplaceRieszKernel` vanishes
-identically. -/
 @[simp, grind =]
 lemma laplaceRieszKernel_neg_nat (a : ℝ) (n : ℕ) (x : ℝ) :
     laplaceRieszKernel a (-(n : ℂ)) x = 0 :=
   laplaceRieszKernel_of_Gamma_eq_zero a (Complex.Gamma_neg_nat_eq_zero n) x
 
-/-- For $s \ne 1$, `laplaceRieszKernel` at $(a, s, x)$ equals
-$(\max(x, 0))^{s - 1} / \Gamma(s) \cdot e^{-a x}$ for all $x \in \mathbb{R}$. -/
 lemma laplaceRieszKernel_eq_max {a : ℝ} {s : ℂ} (hs : s ≠ 1) (x : ℝ) :
     laplaceRieszKernel a s x =
       ((max x 0 : ℝ) : ℂ) ^ (s - 1) / Complex.Gamma s * Complex.exp (-((a : ℂ) * x)) := by
@@ -237,7 +162,6 @@ lemma laplaceRieszKernel_eq_max {a : ℝ} {s : ℂ} (hs : s ≠ 1) (x : ℝ) :
   · rw [laplaceRieszKernel_of_nonpos a s (not_lt.mp hx), max_eq_right (not_lt.mp hx),
       Complex.ofReal_zero, Complex.zero_cpow (sub_ne_zero.mpr hs), zero_div, zero_mul]
 
-/-- For $\mathrm{Re}(s) > 1$, `laplaceRieszKernel` is continuous on all of $\mathbb{R}$. -/
 theorem continuous_laplaceRieszKernel {a : ℝ} {s : ℂ} (hs : 1 < s.re) :
     Continuous (laplaceRieszKernel a s) := by
   have hs1 : 0 < (s - 1).re := by
@@ -251,8 +175,6 @@ theorem continuous_laplaceRieszKernel {a : ℝ} {s : ℂ} (hs : 1 < s.re) :
   refine Continuous.div_const ?_ _
   exact (Complex.continuous_ofReal_cpow_const hs1).comp (continuous_id.max continuous_const)
 
-/-- Multiplying `laplaceRieszKernel` by $e^{-b x}$ shifts the real damping parameter from $a$ to
-$a + b$. -/
 lemma laplaceRieszKernel_mul_exp_neg_mul (a b : ℝ) (s : ℂ) (x : ℝ) :
     laplaceRieszKernel a s x * Complex.exp (-(Complex.ofReal b * x)) =
       laplaceRieszKernel (a + b) s x := by
@@ -265,8 +187,6 @@ lemma laplaceRieszKernel_mul_exp_neg_mul (a b : ℝ) (s : ℂ) (x : ℝ) :
   · rw [laplaceRieszKernel_of_nonpos a s (not_lt.mp hx),
       laplaceRieszKernel_of_nonpos (a + b) s (not_lt.mp hx), zero_mul]
 
-/-- For $a > 0$ and $\mathrm{Re}(s) > 0$, `laplaceRieszKernel` is Bochner-integrable on
-$\mathbb{R}$. -/
 theorem integrable_laplaceRieszKernel {a : ℝ} (ha : 0 < a) {s : ℂ} (hs : 0 < s.re) :
     Integrable (laplaceRieszKernel a s) := by
   rw [laplaceRieszKernel_eq_indicator, integrable_indicator_iff measurableSet_Ioi]
@@ -288,8 +208,6 @@ theorem integrable_laplaceRieszKernel {a : ℝ} (ha : 0 < a) {s : ℂ} (hs : 0 <
     _ = (x : ℂ) ^ (s - 1) / Complex.Gamma s * Complex.exp (-((a : ℂ) * x)) := by
       rw [div_self ha_ne, one_mul]
 
-/-- For $a > 0$ and $\mathrm{Re}(s) > 0$, the integral of `laplaceRieszKernel` over $\mathbb{R}$
-equals $1 / a^s$. -/
 theorem integral_laplaceRieszKernel {a : ℝ} (ha : 0 < a) {s : ℂ} (hs : 0 < s.re) :
     (∫ x : ℝ, laplaceRieszKernel a s x) = 1 / (a : ℂ) ^ s := by
   rw [laplaceRieszKernel_eq_indicator, integral_indicator measurableSet_Ioi]
@@ -306,24 +224,17 @@ theorem integral_laplaceRieszKernel {a : ℝ} (ha : 0 < a) {s : ℂ} (hs : 0 < s
   rw [one_div (a : ℂ), Complex.inv_cpow _ _ harg, ← one_div]
   field_simp
 
-/-- For $a + b > 0$ and $\mathrm{Re}(s) > 0$, the Laplace integrand
-$x \mapsto f_{a, s}(x) e^{-b x}$ is Bochner-integrable on $\mathbb{R}$. -/
 theorem integrable_laplaceRieszKernel_mul_exp_neg_mul {a b : ℝ} (hab : 0 < a + b)
     {s : ℂ} (hs : 0 < s.re) :
     Integrable (fun x : ℝ ↦ laplaceRieszKernel a s x * Complex.exp (-(Complex.ofReal b * x))) := by
   simpa only [laplaceRieszKernel_mul_exp_neg_mul] using integrable_laplaceRieszKernel hab hs
 
-/-- Real Laplace transform evaluation of `laplaceRieszKernel`: for $a + b > 0$ and
-$\mathrm{Re}(s) > 0$, $\int_{\mathbb{R}} f_{a, s}(x) e^{-b x}\,dx = 1 / (a + b)^s$. -/
 theorem integral_laplaceRieszKernel_mul_exp_neg_mul {a b : ℝ} (hab : 0 < a + b)
     {s : ℂ} (hs : 0 < s.re) :
     (∫ x : ℝ, laplaceRieszKernel a s x * Complex.exp (-(Complex.ofReal b * x))) =
       1 / ((a + b : ℝ) : ℂ) ^ s := by
   simpa only [laplaceRieszKernel_mul_exp_neg_mul] using integral_laplaceRieszKernel hab hs
 
-/-- Scalar multiplication identity connecting `laplaceRieszKernel` at shifted arguments:
-for $x > 0$ and $\Gamma(s) \neq 0, \Gamma(s + z - 1) \neq 0$,
-$\Gamma(s) (x^{z - 1} f_{a, s}(x)) = \Gamma(s + z - 1) f_{a, s + z - 1}(x)$. -/
 lemma gamma_mul_cpow_smul_laplaceRieszKernel_on_Ioi (a : ℝ) {s : ℂ}
     (hs_gamma : Complex.Gamma s ≠ 0) (z : ℂ) {x : ℝ} (hx : 0 < x)
     (hG : Complex.Gamma (s + z - 1) ≠ 0) :
@@ -348,8 +259,6 @@ lemma gamma_mul_cpow_smul_laplaceRieszKernel_on_Ioi (a : ℝ) {s : ℂ}
           Complex.exp (-((a : ℂ) * x))) := by
         field_simp
 
-/-- For $a > 0$ and $\mathrm{Re}(s + z) > 1$, the Mellin transform of `laplaceRieszKernel`
-converges (`MellinConvergent`) at $z$. -/
 theorem mellinConvergent_laplaceRieszKernel {a : ℝ} (ha : 0 < a) {s z : ℂ}
     (hsz : 1 < (s + z).re) :
     MellinConvergent (laplaceRieszKernel a s) z := by
@@ -365,9 +274,6 @@ theorem mellinConvergent_laplaceRieszKernel {a : ℝ} (ha : 0 < a) {s z : ℂ}
     rw [mul_assoc, ← gamma_mul_cpow_smul_laplaceRieszKernel_on_Ioi a hs_gamma z hx hG,
       inv_mul_cancel_left₀ hs_gamma]
 
-/-- Mellin transform evaluation of `laplaceRieszKernel`: for $a > 0$, $\Gamma(s) \neq 0$, and
-$\mathrm{Re}(s + z) > 1$,
-$\mathcal{M}(f_{a, s})(z) = \frac{\Gamma(s + z - 1)}{\Gamma(s)\,a^{s + z - 1}}$. -/
 theorem mellin_laplaceRieszKernel {a : ℝ} (ha : 0 < a) {s z : ℂ}
     (hs_gamma : Complex.Gamma s ≠ 0) (hsz : 1 < (s + z).re) :
     mellin (laplaceRieszKernel a s) z =

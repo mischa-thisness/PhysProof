@@ -33,23 +33,7 @@ import TauCeti.Geometry.Manifold.DifferentialForm.VectorField
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.VectorField.LieBracket
 
-/-!
-# Affine Connection Space, Central Equivariance, and `SU(2)` Witnesses
-
-Formalization of the affine connection-space remark (`Remark \ref{affineremark}`), central
-equivariance of right multiplication, and non-degenerate `SU(2)` connection witnesses from
-Sections 1–2 of Borsboom and Posthuma (`arXiv:2502.16151v4`, `SciPostversion2__1_.tex`):
-
-* `principalConnectionAffineEquivOfRef`, `add_connections_eval_fundamental`,
-  `sub_connections_eval_fundamental`, `not_isPrincipalConnection_add`,
-  `not_isPrincipalConnection_sub`: affine-space structure on `Conn(P)` wrt `A_ref`
-  (`Remark \ref{affineremark}`, `SciPostversion2__1_.tex:223-225`).
-* `rightMul_equivariant_iff_mem_center`: right multiplication `x ↦ x · h₁` is right-equivariant
-  iff `h₁ ∈ Z(G)` (`SciPostversion2__1_.tex:178`).
-* `trivialBundleFlatConnection`, `trivialBundleUnitSection`, `trivialBundleConnectionOfBaseForm`,
-  and explicit non-flat `SU(2)` connection witnesses (`su2NonFlatConnection`) on
-  `Space3 × SU(2)`.
--/
+/-! Affine Connection Space, Central Equivariance, and `SU(2)` Witnesses — Formalization of the affine connection-space remark (`Remark \ref{affineremark}`), central. -/
 
 public section
 
@@ -59,8 +43,6 @@ open Bundle Filter Manifold Metric MulOpposite Set TauCeti
 open scoped ContDiff Manifold
 
 namespace Papers.arxiv_2502_16151
-
-/-! ### Affine Space Remark (`Remark \ref{affineremark}`, `SciPostversion2__1_.tex:223-225`) -/
 
 section AffineSpaceRemark
 
@@ -76,8 +58,6 @@ variable {EB HB B EG HG : Type*}
   [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)] [TauCeti.PrincipalBundle G P]
   [ContMDiffFiberBundle ∞ G P IB IG] [FiniteDimensional ℝ EB]
 
-/-- Relative to `A_ref`, `A_ref` corresponds to `0` (`Remark \ref{affineremark}`,
-`SciPostversion2__1_.tex:224`). -/
 @[simp]
 theorem principalConnectionEquivAdjointLieFormOfRef_self (A_ref : PrincipalConnection IB IG G P) :
     principalConnectionEquivAdjointLieFormOfRef A_ref A_ref = 0 := by
@@ -86,8 +66,6 @@ theorem principalConnectionEquivAdjointLieFormOfRef_self (A_ref : PrincipalConne
     (adjointLieFormEquivHorizontalAdForm 1).apply_symm_apply, map_zero]
   exact HorizontalAdForm.ext fun x v ↦ sub_self (A_ref.toForm.1 x v)
 
-/-- `principalConnectionEquivAdjointLieFormOfRef A_ref` translates `η +ᵥ A` into addition in
-`Ω¹(B, Ad(P))` (`Remark \ref{affineremark}`, `SciPostversion2__1_.tex:224`). -/
 theorem principalConnectionEquivAdjointLieFormOfRef_vadd (A_ref : PrincipalConnection IB IG G P)
     (η : HorizontalAdForm (IB := IB) (IG := IG) (G := G) (P := P) 1)
     (A : PrincipalConnection IB IG G P) :
@@ -101,8 +79,6 @@ theorem principalConnectionEquivAdjointLieFormOfRef_vadd (A_ref : PrincipalConne
   change (A.toForm.1 x v + η.1.1 x v) - A_ref.toForm.1 x v =
     η.1.1 x v + (A.toForm.1 x v - A_ref.toForm.1 x v); abel
 
-/-- `principalConnectionEquivAdjointLieFormOfRef A_ref` sends connection differences `A -ᵥ A'`
-to differences in `Ω¹(B, Ad(P))` (`Remark \ref{affineremark}`, `SciPostversion2__1_.tex:224`). -/
 theorem principalConnectionEquivAdjointLieFormOfRef_vsub
     (A_ref A A' : PrincipalConnection IB IG G P) :
     let _ : Nonempty (PrincipalConnection IB IG G P) := ⟨A_ref⟩
@@ -116,17 +92,13 @@ theorem principalConnectionEquivAdjointLieFormOfRef_vsub
   change (A.toForm.1 x v - A_ref.toForm.1 x v) - (A'.toForm.1 x v - A_ref.toForm.1 x v) =
     A.toForm.1 x v - A'.toForm.1 x v; abel
 
-/-- Local `AddCommGroup` structure on total-space `1`-forms. -/
 private local instance instAddCommGroupTotalSpaceLieForm1 :
     AddCommGroup (TotalSpaceLieForm IB IG G P 1) := Submodule.addCommGroup _
 
-/-- Local `AddCommGroup` structure on horizontal `Ad`-equivariant `1`-forms. -/
 private local instance instAddCommGroupHorizontalAdForm1 :
     AddCommGroup (HorizontalAdForm (IB := IB) (IG := IG) (G := G) (P := P) 1) :=
   Submodule.addCommGroup _
 
-/-- Affine-space identification `Conn(P) ≃ᵃ[ℝ] Ω¹(B, Ad(P))` wrt `A_ref`
-(`Remark \ref{affineremark}`, `SciPostversion2__1_.tex:224-225`). -/
 def principalConnectionAffineEquivOfRef [Nonempty (PrincipalConnection IB IG G P)]
     (A_ref : PrincipalConnection IB IG G P) :
     PrincipalConnection IB IG G P ≃ᵃ[ℝ] AdjointLieForm IB IG G P 1 where
@@ -141,8 +113,6 @@ theorem principalConnectionAffineEquivOfRef_apply [Nonempty (PrincipalConnection
       principalConnectionEquivAdjointLieFormOfRef A_ref A := (rfl)
 
 omit [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EG] [TauCeti.PrincipalBundle G P] in
-/-- Adding two principal connection 1-forms yields `(A + A')(X_ξ) = 2 ξ`
-(`Remark \ref{affineremark}`, `SciPostversion2__1_.tex:224`). -/
 theorem add_connections_eval_fundamental (A A' : PrincipalConnection IB IG G P)
     (x : ManifoldTotalSpace G P) (ξ : GroupLieAlgebra IG G) :
     (A.toForm + A'.toForm).1 x ![TauCeti.rightFundamentalVectorField (IB.prod IG) ξ x] =
@@ -150,16 +120,12 @@ theorem add_connections_eval_fundamental (A A' : PrincipalConnection IB IG G P)
   change A.toForm.1 x _ + A'.toForm.1 x _ = _; rw [A.vertical_eval, A'.vertical_eval, two_smul]
 
 omit [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EG] [TauCeti.PrincipalBundle G P] in
-/-- Subtracting two principal connection 1-forms yields `(A - A')(X_ξ) = 0`
-(`Remark \ref{affineremark}`, `SciPostversion2__1_.tex:224`). -/
 theorem sub_connections_eval_fundamental (A A' : PrincipalConnection IB IG G P)
     (x : ManifoldTotalSpace G P) (ξ : GroupLieAlgebra IG G) :
     (A.toForm - A'.toForm).1 x ![TauCeti.rightFundamentalVectorField (IB.prod IG) ξ x] = 0 := by
   change A.toForm.1 x _ - A'.toForm.1 x _ = 0; rw [A.vertical_eval, A'.vertical_eval, sub_self]
 
 omit [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EG] [TauCeti.PrincipalBundle G P] in
-/-- Principal connections are not closed under addition (`Remark \ref{affineremark}`,
-`SciPostversion2__1_.tex:224`). -/
 theorem not_isPrincipalConnection_add
     (hG : Nontrivial (GroupLieAlgebra IG G)) (hP : Nonempty (ManifoldTotalSpace G P))
     (A A' : PrincipalConnection IB IG G P) : ¬ IsPrincipalConnection (A.toForm + A'.toForm) := by
@@ -170,8 +136,6 @@ theorem not_isPrincipalConnection_add
   exact hξ (add_eq_left.mp (by rw [← two_smul ℝ]; exact congrArg AdjointLieFiber.val h1))
 
 omit [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EG] [TauCeti.PrincipalBundle G P] in
-/-- Principal connections are not closed under subtraction (`Remark \ref{affineremark}`,
-`SciPostversion2__1_.tex:224`). -/
 theorem not_isPrincipalConnection_sub
     (hG : Nontrivial (GroupLieAlgebra IG G)) (hP : Nonempty (ManifoldTotalSpace G P))
     (A A' : PrincipalConnection IB IG G P) : ¬ IsPrincipalConnection (A.toForm - A'.toForm) := by
@@ -183,14 +147,11 @@ theorem not_isPrincipalConnection_sub
 
 omit [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EG] [∀ b, MulAction Gᵐᵒᵖ (P b)]
   [TauCeti.PrincipalBundle G P] in
-/-- Equivalence between subtraction `f - g` and `f + (-1 : ℝ) • g` on total-space 1-forms. -/
 theorem totalSpaceForm_add_neg_one_smul_eq_sub (f g : TotalSpaceLieForm IB IG G P 1) :
     f + (-1 : ℝ) • g = f - g := by
   rw [neg_one_smul, ← sub_eq_add_neg]
 
 omit [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EG] [TauCeti.PrincipalBundle G P] in
-/-- Subtracting two principal connection 1-forms (expressed as `A + (-1) • A'`) does not yield a
-principal connection (`Remark \ref{affineremark}`, `SciPostversion2__1_.tex:224`). -/
 theorem not_isPrincipalConnection_add_neg_one_smul
     (hG : Nontrivial (GroupLieAlgebra IG G)) (hP : Nonempty (ManifoldTotalSpace G P))
     (A A' : PrincipalConnection IB IG G P) :
@@ -210,8 +171,6 @@ variable {B G : Type*} [TopologicalSpace B] [Group G] [TopologicalSpace G]
   {P : B → Type*} [TopologicalSpace (TotalSpace G P)] [∀ b, TopologicalSpace (P b)]
   [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)] [TauCeti.PrincipalBundle G P]
 
-/-- Right multiplication `x ↦ x · h₁` on `P` is right-`G`-equivariant if and only if `h₁` lies
-in the center `Z(G)` (`SciPostversion2__1_.tex:178`). -/
 theorem rightMul_equivariant_iff_mem_center [Nonempty (ManifoldTotalSpace G P)] (h₁ : G) :
     (∀ (x : ManifoldTotalSpace G P) (h₂ : G), op h₁ • (op h₂ • x) = op h₂ • (op h₁ • x)) ↔
       h₁ ∈ Subgroup.center G := by
@@ -227,29 +186,22 @@ theorem rightMul_equivariant_iff_mem_center [Nonempty (ManifoldTotalSpace G P)] 
 
 end RightMulEquivariant
 
-/-! ### Non-Degenerate `SU(2)` Bundle and Curvature Witness -/
-
 section NonDegenerateWitness
 
-/-- Model vector space for `TauCeti.SU2` inherited from `unitary ℍ[ℝ]`. -/
 abbrev SU2ChartModel :=
   LieSubalgebra.toSubmodule
     (TauCeti.Lie.lieSubalgebraOfSubgroup (I := 𝓘(ℝ, Quaternion ℝ))
       (unitarySubgroup (Quaternion ℝ)ˣ))
 
-/-- Smooth manifold model for `TauCeti.SU2` pulled back from `unitary ℍ[ℝ]`. -/
 abbrev su2Model := Unitary.model (Quaternion ℝ)
 
-/-- Smooth charted space structure on `TauCeti.SU2` pulled back from `unitary ℍ[ℝ]`. -/
 scoped instance instChartedSpaceSU2 : ChartedSpace SU2ChartModel TauCeti.SU2 :=
   Quaternion.unitaryContinuousMulEquivSpecialUnitaryGroup.symm.toHomeomorph.pullbackChartedSpace
 
-/-- Smooth manifold structure on `TauCeti.SU2` pulled back from `unitary ℍ[ℝ]`. -/
 scoped instance instIsManifoldSU2 : IsManifold su2Model ∞ TauCeti.SU2 :=
   Quaternion.unitaryContinuousMulEquivSpecialUnitaryGroup.symm.toHomeomorph.pullback_isManifold
     su2Model ∞
 
-/-- Smooth Lie group structure on `TauCeti.SU2` pulled back from `unitary ℍ[ℝ]`. -/
 scoped instance instLieGroupSU2 : LieGroup su2Model ∞ TauCeti.SU2 :=
   Quaternion.unitaryContinuousMulEquivSpecialUnitaryGroup.symm.lieGroup_pullbackChartedSpace
 
@@ -264,7 +216,6 @@ variable {EB HB B EG HG : Type*}
   (G : Type*) [TopologicalSpace G] [ChartedSpace HG G] [Group G] [LieGroup IG ∞ G]
   [CompleteSpace EG] [FiniteDimensional ℝ EG]
 
-/-- Smooth fiber projection `(b, g) ↦ g` from the trivial bundle `B × G` onto `G`. -/
 def trivialBundleFiberProj :
     C^∞⟮IB.prod IG, ManifoldTotalSpace G (Bundle.Trivial B G); IG, G⟯ :=
   ⟨fun x ↦ (ManifoldTotalSpace.diffeomorphProd ∞ B G IB IG x).2,
@@ -285,7 +236,6 @@ private theorem trivialBundleFiberProj_op_smul (h : G)
     ManifoldTotalSpace.diffeomorphProd_homeomorph]
   rfl
 
-/-- The canonical flat Maurer-Cartan principal connection `A₀ = g⁻¹ dg` on `B × G`. -/
 def trivialBundleFlatConnection :
     PrincipalConnection IB IG G (Bundle.Trivial B G) where
   toForm := leftMaurerCartanForm (trivialBundleFiberProj IB IG G)
@@ -341,7 +291,6 @@ def trivialBundleFlatConnection :
       exact congrArg AdjointLieFiber.mk (mfderiv_inv_mul_mulInvariantVectorField ξ _)
 
 omit [FiniteDimensional ℝ EB] in
-/-- The Maurer-Cartan connection on `B × G` has zero curvature. -/
 theorem curvatureForm_trivialBundleFlatConnection :
     curvatureForm (B := B) (trivialBundleFlatConnection IB IG G) = 0 := by
   let gProj := trivialBundleFiberProj (B := B) IB IG G
@@ -369,8 +318,6 @@ theorem curvatureForm_trivialBundleFlatConnection :
 
 omit [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [LieGroup IG ∞ G]
   [CompleteSpace EG] [FiniteDimensional ℝ EG] in
-/-- Canonical unit trivializing section `b ↦ (b, 1)` of the trivial principal bundle `B × G`
-(`Remark \ref{affineremark}`, `SciPostversion2__1_.tex:224`). -/
 def trivialBundleUnitSection : B → ManifoldTotalSpace G (Bundle.Trivial B G) :=
   fun b ↦ (ManifoldTotalSpace.diffeomorphProd ∞ B G IB IG).symm (b, (1 : G))
 
@@ -383,7 +330,6 @@ omit [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [LieGroup IG ∞ G]
 
 omit [IsManifold IB ∞ B] [FiniteDimensional ℝ EB] [LieGroup IG ∞ G]
   [CompleteSpace EG] [FiniteDimensional ℝ EG] in
-/-- The canonical unit trivializing section `b ↦ (b, 1)` of `B × G` is smooth. -/
 theorem contMDiff_trivialBundleUnitSection :
     ContMDiff IB (IB.prod IG) ∞ (trivialBundleUnitSection (B := B) IB IG G) :=
   (ManifoldTotalSpace.diffeomorphProd ∞ B G IB IG).symm.contMDiff.comp
@@ -397,8 +343,6 @@ theorem trivialBundleFiberProj_unitSection (b : B) :
     IB IG).symm (b, (1 : G)))).2 = 1; rw [Diffeomorph.apply_symm_apply]
 
 omit [FiniteDimensional ℝ EB] [FiniteDimensional ℝ EG] in
-/-- Pulling the canonical flat connection on `B × G` back along the unit section `b ↦ (b, 1)`
-yields the zero form (`Remark \ref{affineremark}`, `SciPostversion2__1_.tex:224`). -/
 theorem mpullback_trivialBundleUnitSection_flatConnection :
     SmoothForm.mpullback (trivialBundleUnitSection (B := B) IB IG G)
         (contMDiff_trivialBundleUnitSection (B := B) IB IG G)
@@ -418,8 +362,6 @@ theorem mpullback_trivialBundleUnitSection_flatConnection :
 
 variable {IB IG G}
 
-/-- Principal connection on `B × G` obtained by adding `Ad_{g⁻¹}(π^* a)` for `a ∈ Ω¹(B, 𝔤)` to
-the flat Maurer-Cartan connection. -/
 def trivialBundleConnectionOfBaseForm (a : SmoothForm IB B (AdjointLieFiber IG G) 1) :
     PrincipalConnection IB IG G (Bundle.Trivial B G) :=
   let gProj := trivialBundleFiberProj (B := B) IB IG G
@@ -494,8 +436,6 @@ theorem trivialBundleConnectionOfBaseForm_toForm_apply
   dsimp only [trivialBundleConnectionOfBaseForm, vadd_connection_toForm]
   simp [AdjointLieFiber.adjointCLM_apply]
 
-/-- Pulling `trivialBundleConnectionOfBaseForm a` back along the unit section `b ↦ (b, 1)`
-recovers `a` (`Remark \ref{affineremark}`, `SciPostversion2__1_.tex:224`). -/
 theorem mpullback_trivialBundleUnitSection_connectionOfBaseForm
     (a : SmoothForm IB B (AdjointLieFiber IG G) 1) :
     SmoothForm.mpullback (trivialBundleUnitSection (B := B) IB IG G)
@@ -606,7 +546,6 @@ private theorem curvatureForm_nonFlatConnectionOfGenerator_ne_zero
 
 end TrivialBundleConnections
 
-/-- The Lie algebra `𝔰𝔲(2)` is nontrivial (`dim 𝔰𝔲(2) = 3 > 0`). -/
 theorem nontrivial_groupLieAlgebra_su2 : Nontrivial (GroupLieAlgebra su2Model TauCeti.SU2) := by
   by_contra hsub; rw [not_nontrivial_iff_subsingleton] at hsub
   have hdim : Module.finrank ℝ SU2ChartModel = 0 :=
@@ -624,7 +563,6 @@ theorem nontrivial_groupLieAlgebra_su2 : Nontrivial (GroupLieAlgebra su2Model Ta
     simp only [Circle.coe_neg, Circle.coe_one, inv_neg, inv_one] at htr; norm_num at htr
   exact hne (mem_singleton_iff.mp (huniv.symm ▸ mem_univ _))
 
-/-- A fixed nonzero Lie algebra element in `GroupLieAlgebra su2Model TauCeti.SU2`. -/
 def su2WitnessGenerator : GroupLieAlgebra su2Model TauCeti.SU2 :=
   let _ := nontrivial_groupLieAlgebra_su2
   (exists_ne (0 : GroupLieAlgebra su2Model TauCeti.SU2)).choose
@@ -633,13 +571,10 @@ theorem su2WitnessGenerator_ne_zero : su2WitnessGenerator ≠ 0 :=
   let _ := nontrivial_groupLieAlgebra_su2
   (exists_ne (0 : GroupLieAlgebra su2Model TauCeti.SU2)).choose_spec
 
-/-- Explicit non-flat principal `SU(2)`-connection on `Space3 × SU(2)` with base 1-form
-`a(x) = x₁ ξ₀ dx₀`. -/
 def su2NonFlatConnection :
     PrincipalConnection 𝓘(ℝ, Space3) su2Model TauCeti.SU2 (Bundle.Trivial Space3 TauCeti.SU2) :=
   nonFlatConnectionOfGenerator su2WitnessGenerator
 
-/-- The non-flat `SU(2)` connection has non-vanishing curvature `F(A) ≠ 0`. -/
 theorem curvatureForm_su2NonFlatConnection_ne_zero : curvatureForm su2NonFlatConnection ≠ 0 :=
   curvatureForm_nonFlatConnectionOfGenerator_ne_zero su2WitnessGenerator_ne_zero
 
@@ -657,8 +592,6 @@ theorem not_isPrincipalConnection_su2NonFlat_add :
   not_isPrincipalConnection_add nontrivial_groupLieAlgebra_su2 su2Trivial_nonempty
     su2NonFlatConnection su2NonFlatConnection
 
-/-- Difference `su2NonFlatConnection - su2NonFlatConnection` (written `A + (-1 : ℝ) • A`) is not
-a principal connection (`Remark \ref{affineremark}`, `SciPostversion2__1_.tex:224`). -/
 theorem not_isPrincipalConnection_su2NonFlat_sub :
     ¬ IsPrincipalConnection
       (su2NonFlatConnection.toForm + (-1 : ℝ) • su2NonFlatConnection.toForm) :=
@@ -672,8 +605,6 @@ theorem not_isPrincipalConnection_su2NonFlat_add_flat :
     su2NonFlatConnection
     (trivialBundleFlatConnection (B := Space3) 𝓘(ℝ, Space3) su2Model TauCeti.SU2)
 
-/-- Difference `su2NonFlatConnection - trivialBundleFlatConnection` (written `A + (-1 : ℝ) • A₀`)
-is not a principal connection (`Remark \ref{affineremark}`, `SciPostversion2__1_.tex:224`). -/
 theorem not_isPrincipalConnection_su2NonFlat_sub_flat :
     ¬ IsPrincipalConnection (su2NonFlatConnection.toForm +
       (-1 : ℝ) • (trivialBundleFlatConnection (B := Space3) 𝓘(ℝ, Space3) su2Model

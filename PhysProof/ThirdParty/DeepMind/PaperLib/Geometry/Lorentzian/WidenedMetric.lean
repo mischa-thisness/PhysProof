@@ -20,28 +20,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lorentzian.Tempora
 import PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lorentzian.WickMetric
 import TauCeti.Geometry.Manifold.VectorBundle.Hom
 
-/-!
-# Smooth Widened Lorentzian Metrics and Cone Monotonicity
-
-Pointwise cone widening
-`g̃_λ(y)(v, w) = g_y(v, w) - λ(y) (-g_y(τ y, τ y))⁻¹ g_y(τ y, v) g_y(τ y, w)`
-of a smooth Lorentzian metric `g` along its time-orientation vector field `τ`: preservation of
-signature `(n, 1)`, strict causal-to-timelike cone domination (`g ≺ g̃_λ`), monotonicity of locally
-Lipschitz future-causal curves in `λ`, and recovery of `g`-causal curves from `g_{1/(m+1)}`-causal
-curves as `m → ∞`.
-
-## Main declarations
-
-* `Lorentzian.widenedMetric`, `Lorentzian.widenedMetric_apply`,
-  `Lorentzian.widenedTimeOrientation`, `Lorentzian.widenedTimeOrientation_apply`,
-  `Lorentzian.constWidenedMetric`, `Lorentzian.constWidenedTimeOrientation`
-* `Lorentzian.isLorentzianMetric_widenedMetric`,
-  `Lorentzian.isFutureTimelikeVector_widenedTimeOrientation_of_isFutureCausalVector`,
-  `Lorentzian.isLipFutureCausalCurveOn_widened_mono`,
-  `Lorentzian.isLipFutureCausalCurveOn_widened_of_base`,
-  `Lorentzian.isLipFutureCausalCurveOn_of_forall_constWidened`,
-  `Lorentzian.widenedMetric_minkowski2_witness`
--/
+/-! Smooth Widened Lorentzian Metrics and Cone Monotonicity — Pointwise cone widening. -/
 
 public section
 
@@ -96,8 +75,6 @@ private theorem contMDiff_smulRight_timeCovector
   rfl
 
 omit [FiniteDimensional ℝ E] in
-/-- Smooth widened symmetric nondegenerate metric
-`g̃_y(v, w) = g_y(v, w) - λ(y) (-g_y(τ y, τ y))⁻¹ g_y(τ y, v) g_y(τ y, w)`. -/
 def widenedMetric (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (τ : TimeOrientation g) (lam : X → ℝ) (hlam_sm : ContMDiff I 𝓘(ℝ, ℝ) ∞ lam)
     (hlam_pos : ∀ x, 0 < lam x) :
@@ -170,7 +147,6 @@ private theorem widenedMetric_apply_timeField (g : ContMDiffNondegenerateMetric 
   ring
 
 omit [FiniteDimensional ℝ E] in
-/-- Canonical time orientation `τ̃(x) = τ(x)` for `widenedMetric`. -/
 def widenedTimeOrientation (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (τ : TimeOrientation g) (lam : X → ℝ) (hlam_sm : ContMDiff I 𝓘(ℝ, ℝ) ∞ lam)
     (hlam_pos : ∀ x, 0 < lam x) :
@@ -191,7 +167,6 @@ theorem widenedTimeOrientation_apply (g : ContMDiffNondegenerateMetric (I := I) 
   rfl
 
 omit [FiniteDimensional ℝ E] in
-/-- Widening along `τ` preserves Lorentzian signature `(n, 1)`. -/
 theorem isLorentzianMetric_widenedMetric {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     (τ : TimeOrientation g) (lam : X → ℝ) (hlam_sm : ContMDiff I 𝓘(ℝ, ℝ) ∞ lam)
@@ -263,8 +238,6 @@ theorem isLorentzianMetric_widenedMetric {n : ℕ}
     exact hequiv.sigNeg_eq
 
 omit [FiniteDimensional ℝ E] in
-/-- **Strict cone domination**: every future-pointing `g`-causal vector is future-pointing
-`g̃_λ`-timelike. -/
 theorem isFutureTimelikeVector_widenedTimeOrientation_of_isFutureCausalVector
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     (lam : X → ℝ) (hlam_sm : ContMDiff I 𝓘(ℝ, ℝ) ∞ lam) (hlam_pos : ∀ x, 0 < lam x)
@@ -282,8 +255,6 @@ theorem isFutureTimelikeVector_widenedTimeOrientation_of_isFutureCausalVector
   exact ⟨by linarith, mul_neg_of_pos_of_neg (by linarith [hlam_pos x]) hv_t⟩
 
 omit [FiniteDimensional ℝ E] in
-/-- Monotonicity of locally Lipschitz future-causal curves with respect to the widening factor on
-`(a, b)`. -/
 theorem isLipFutureCausalCurveOn_widened_mono
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     {lam₁ lam₂ : X → ℝ} (hlam₁_sm : ContMDiff I 𝓘(ℝ, ℝ) ∞ lam₁) (hlam₁_pos : ∀ x, 0 < lam₁ x)
@@ -317,7 +288,6 @@ theorem isLipFutureCausalCurveOn_widened_mono
   exact ⟨by linarith, mul_neg_of_pos_of_neg (by linarith [hlam₂_pos (γ t)]) htv_neg⟩
 
 omit [FiniteDimensional ℝ E] in
-/-- Any locally Lipschitz future-causal curve for `(g, τ)` is future-causal for `(g̃_λ, τ̃_λ)`. -/
 theorem isLipFutureCausalCurveOn_widened_of_base
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     (lam : X → ℝ) (hlam_sm : ContMDiff I 𝓘(ℝ, ℝ) ∞ lam) (hlam_pos : ∀ x, 0 < lam x)
@@ -330,22 +300,18 @@ theorem isLipFutureCausalCurveOn_widened_of_base
       lam hlam_sm hlam_pos hfc).isFutureCausalVector⟩⟩
 
 omit [FiniteDimensional ℝ E] in
-/-- Constant-widening metric `g_ε = g - ε (-g(τ, τ))⁻¹ (g τ)^2`. -/
 abbrev constWidenedMetric (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (τ : TimeOrientation g) (ε : ℝ) (hε : 0 < ε) :
     ContMDiffNondegenerateMetric (I := I) (M := X) :=
   widenedMetric g τ (fun _ ↦ ε) contMDiff_const (fun _ ↦ hε)
 
 omit [FiniteDimensional ℝ E] in
-/-- Canonical time orientation `τ` for the constant-widening metric `constWidenedMetric`. -/
 abbrev constWidenedTimeOrientation (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (τ : TimeOrientation g) (ε : ℝ) (hε : 0 < ε) :
     TimeOrientation (constWidenedMetric g τ ε hε) :=
   widenedTimeOrientation g τ (fun _ ↦ ε) contMDiff_const (fun _ ↦ hε)
 
 omit [FiniteDimensional ℝ E] in
-/-- A fixed locally Lipschitz curve on `[a, b]` that is future-causal for `g_{1 / (m + 1)}` for
-every `m : ℕ` is future-causal for `g`. -/
 theorem isLipFutureCausalCurveOn_of_forall_constWidened
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     {γ : ℝ → X} {a b : ℝ} (hab : a < b) (hloc : IsLocalLipschitzCurveOn I γ (Icc a b))
@@ -384,9 +350,6 @@ theorem isLipFutureCausalCurveOn_of_forall_constWidened
 
 end WidenedMetric
 
-
-/-- **Non-vacuity witness**: constant unit widening of `2`-dimensional Minkowski space has signature
-`(1, 1)` and sends every future `g`-causal vector into the open future timelike cone. -/
 theorem widenedMetric_minkowski2_witness :
     IsLorentzianMetric 1 (constWidenedMetric minkowskiMetric2 minkowskiTimeOrientation2 1 one_pos) ∧
       ∀ (x : ℝ × ℝ) (v : TangentSpace 𝓘(ℝ, ℝ × ℝ) x),

@@ -24,42 +24,13 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 
-/-!
-# Correlation Hierarchy, Single-Site Insertion Formulas, and Dominating Bounds
-
-This module formalizes the rooted conditional partition/Mayer/correlation consistency identities,
-multiplicativity and submultiplicativity of $\rho$ and $\xi_\Lambda$, single-site insertion
-equations for $Z_{\Lambda \cup \{x\}}$, $M_{\Lambda \cup \{x\}}$, and $\widehat z_\Lambda$, and the
-Kirkwood-Salsburg dominating correlation bounds from `arXiv:2606.29404v1` under standard Lean
-axioms.
-
-## Main declarations
-
-* `Papers.«arxiv-2606.29404».condPartitionFun_zero_zero`, `condMayerSeries_zero_zero`,
-  `condCorrelation_diracConfig_zero`, `condCorrelation_zero_left`, `absCorrSeries_zero_left`:
-  consistency and normalization identities.
-* `Papers.«arxiv-2606.29404».absCorrSeries_add_left_le`, `condCorrelation_add_left`,
-  `absCorrSeries_insert_diracConfig_le`, `effectiveActivity_insert_eq_tsum`,
-  `effectiveActivity_insert_eq`, `condCorrelation_ks_eq`,
-  `absCorrSeries_diracConfig_le_tsum_ksKernel`: effective-activity insertion identities and
-  Kirkwood-Salsburg correlation bounds.
-* `Papers.«arxiv-2606.29404».poissonEvalENNReal_boltzmannFactor_insert_le`,
-  `volPartitionFun_insert`, `poissonEvalENNReal_ursellFun_insert_diff_le`,
-  `poissonEval_ursellFun_insert_diff_eq_tsum`, `poissonEval_ursellFun_insert_diff`: single-site
-  partition-function and Mayer-series bounds.
-
-## Source correspondence
-
-* `arXiv:2606.29404v1`, Subsections 4.2--4.3 and Subsections 5.1--5.3.
--/
+/-! Correlation Hierarchy, Single-Site Insertion Formulas, and Dominating Bounds — This module formalizes the rooted conditional partition/Mayer/correlation consistency identities,. -/
 
 public section
 
 namespace Papers.arxiv_2606_29404
 
 open scoped ENNReal NNReal
-
-/-! ### Effective-Activity Induction and Dominating Correlation Bounds -/
 
 private def fin2PairEquiv (α : Type*) : α × α ≃ (Fin 2 → α) where
   toFun p i := if i = 0 then p.1 else p.2
@@ -243,28 +214,24 @@ private lemma norm_effectiveActivity_lt_one {X : Type*} {V : Potential X} {z : X
     ← configPow_diracConfig (fun y ↦ ‖z y‖ₑ) x, ← absCorrSeries_def]
   exact hlt
 
-/-- Consistency $Z(0, z \mid 0) = Z(z)$. -/
 @[simp]
 theorem condPartitionFun_zero_zero {X : Type*} (V : Potential X) (z : X → ℂ) :
     condPartitionFun V 0 z 0 = partitionFun V z := by
   rw [condPartitionFun_def, partitionFun_def, shiftDeriv_zero]
   congr 1; ext k; exact (boltzmannFactor_def V k).symm
 
-/-- Consistency $M(0, z \mid 0) = M(z)$. -/
 @[simp]
 theorem condMayerSeries_zero_zero {X : Type*} (V : Potential X) (z : X → ℂ) :
     condMayerSeries V 0 z 0 = mayerSeries V z := by
   rw [condMayerSeries_def, mayerSeries_def, shiftDeriv_zero]
   congr 1; ext k; exact (ursellFun_def V k).symm
 
-/-- Consistency $\rho(\delta_x, z \mid 0) = \rho(x, z)$. -/
 @[simp]
 theorem condCorrelation_diracConfig_zero {X : Type*} (V : Potential X) (x : X) (z : X → ℂ) :
     condCorrelation V (diracConfig x) z 0 = correlation V x z := by
   rw [condCorrelation_def, correlation_def]; congr 1; ext k
   exact convBoltzmann_diracConfig_zero V x k
 
-/-- Normalization $\rho(0, z \mid \mathbf b) = 1$. -/
 @[simp]
 theorem condCorrelation_zero_left {X : Type*} (V : Potential X) (z : X → ℂ) (b : X →₀ ℕ) :
     condCorrelation V 0 z b = 1 := by
@@ -272,7 +239,6 @@ theorem condCorrelation_zero_left {X : Type*} (V : Potential X) (z : X → ℂ) 
   rw [poissonEval_def, tsum_eq_single (0 : X →₀ ℕ) (fun _ hn ↦ by simp [convOne_of_ne_zero hn])]
   simp
 
-/-- Normalization $\xi_\Lambda(0 \mid \mathbf b) = 1$. -/
 @[simp]
 theorem absCorrSeries_zero_left {X : Type*} (V : Potential X) (z : X → ℂ) (Λ : Set X)
     (b : X →₀ ℕ) :
@@ -281,8 +247,6 @@ theorem absCorrSeries_zero_left {X : Type*} (V : Potential X) (z : X → ℂ) (�
   rw [poissonEvalENNReal_def,
     tsum_eq_single (0 : X →₀ ℕ) (fun _ hn ↦ by simp [convOne_of_ne_zero hn])]; simp
 
-/-- Submultiplicativity $\xi_\Lambda(\mathbf m + \mathbf n \mid \mathbf b) \le
-\xi_\Lambda(\mathbf m \mid \mathbf n + \mathbf b) \, \xi_\Lambda(\mathbf n \mid \mathbf b)$. -/
 theorem absCorrSeries_add_left_le {X : Type*} (V : Potential X) (z : X → ℂ) (Λ : Set X)
     (m n b : X →₀ ℕ) :
     absCorrSeries V z Λ (m + n) b ≤
@@ -292,8 +256,6 @@ theorem absCorrSeries_add_left_le {X : Type*} (V : Potential X) (z : X → ℂ) 
   exact (mul_le_mul_right (poissonEvalENNReal_enorm_poissonConv_le _ _ _) _).trans
     (le_of_eq (by ring))
 
-/-- Conditional multiplicativity $\rho(\mathbf m + \mathbf n, z \mid \mathbf b) =
-\rho(\mathbf m, z \mid \mathbf n + \mathbf b) \, \rho(\mathbf n, z \mid \mathbf b)$. -/
 theorem condCorrelation_add_left {X : Type*} (V : Potential X) {z : X → ℂ} {m n b : X →₀ ℕ}
     (hm : poissonEvalENNReal (fun x ↦ ‖z x‖ₑ) (fun k ↦ ‖convBoltzmann V m k (n + b)‖ₑ) < ⊤)
     (hn : poissonEvalENNReal (fun x ↦ ‖z x‖ₑ) (fun k ↦ ‖convBoltzmann V n k b‖ₑ) < ⊤) :
@@ -301,7 +263,6 @@ theorem condCorrelation_add_left {X : Type*} (V : Potential X) {z : X → ℂ} {
   rw [condCorrelation_def, condCorrelation_def, condCorrelation_def]
   simp_rw [convBoltzmann_add_left]; exact poissonEval_poissonConv hm hn
 
-/-- Single-site insertion inequality for $\xi_{\Lambda \cup \{x\}}(\delta_x \mid \mathbf b)$. -/
 theorem absCorrSeries_insert_diracConfig_le {X : Type*} {V : Potential X} (hV : IsSimplePotential V)
     (z : X → ℂ) (Λ : Set X) (x : X) (b : X →₀ ℕ) :
     absCorrSeries V z (insert x Λ) (diracConfig x) b ≤
@@ -335,7 +296,6 @@ theorem absCorrSeries_insert_diracConfig_le {X : Type*} {V : Potential X} (hV : 
       (ENNReal.natCast_ne_top _), mul_one, ← mul_pow, pow_succ',
     absCorrSeries_def, configPow_diracConfig]
 
-/-- Geometric series identity for $z(x) \rho_{\Lambda \cup \{x\}}(x, z)$. -/
 theorem effectiveActivity_insert_eq_tsum {X : Type*} {V : Potential X} (hV : IsSimplePotential V)
     {z : X → ℂ} {Λ : Set X} {x : X} (hx : x ∉ Λ)
     (hlt : absCorrSeries V z Λ (diracConfig x) 0 < 1) :
@@ -375,9 +335,6 @@ theorem effectiveActivity_insert_eq_tsum {X : Type*} {V : Potential X} (hV : IsS
   have hfac0 : (m.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)
   field_simp [hfac0]; ring
 
-/-- Closed-form single-site effective-activity update
-$z(x) \rho_{\Lambda \cup \{x\}}(x, z) = \widehat z_\Lambda(x, z) / (1 +
-\widehat z_\Lambda(x, z))$. -/
 theorem effectiveActivity_insert_eq {X : Type*} {V : Potential X} (hV : IsSimplePotential V)
     {z : X → ℂ} {Λ : Set X} {x : X} (hx : x ∉ Λ)
     (hlt : absCorrSeries V z Λ (diracConfig x) 0 < 1) :
@@ -387,7 +344,6 @@ theorem effectiveActivity_insert_eq {X : Type*} {V : Potential X} (hV : IsSimple
     tsum_geometric_of_norm_lt_one (by rw [norm_neg]; exact norm_effectiveActivity_lt_one hlt),
     sub_neg_eq_add, div_eq_mul_inv]
 
-/-- Kirkwood-Salsburg correlation equation for $\rho(\mathbf m + \mathbf n, z \mid \mathbf b)$. -/
 theorem condCorrelation_ks_eq {X : Type*} (V : Potential X) {z : X → ℂ} {m n b : X →₀ ℕ}
     (h : ∑' ks : Fin 2 → (X →₀ ℕ),
       (∏ l : Fin 2, configPow (fun x ↦ ‖z x‖ₑ) (ks l) / (configFactorial (ks l) : ℝ≥0∞)) *
@@ -423,7 +379,6 @@ theorem condCorrelation_ks_eq {X : Type*} (V : Potential X) {z : X → ℂ} {m n
     Nat.reduceEqDiff, condCorrelation_def, poissonEval_def, ← tsum_mul_left]
   exact tsum_congr fun _ ↦ by ring
 
-/-- Kirkwood-Salsburg dominating inequality for $\xi_\Lambda(\delta_x \mid B)$. -/
 theorem absCorrSeries_diracConfig_le_tsum_ksKernel {X : Type*} {V : Potential X}
     (hV : IsSimplePotential V) (z : X → ℂ) (Λ : Set X) (x : X) (B : Finset X) :
     absCorrSeries V z Λ (diracConfig x) (finsetConfig B) ≤
@@ -503,8 +458,6 @@ private lemma boltzmannFactor_nsmul_diracConfig_add_eq_zero {X : Type*} {V : Pot
     simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul, diracConfig_apply_self,
       mul_one] at hx; lia
 
-/-- Single-site insertion dominating bound for
-$\pi^{|z| \mathbf 1_{\Lambda \cup \{x\}}}[|\kappa|]$. -/
 theorem poissonEvalENNReal_boltzmannFactor_insert_le {X : Type*} {V : Potential X}
     (hV : IsSimplePotential V) (z : X → ℂ) {Λ : Set X} {x : X} (hx : x ∉ Λ) :
     poissonEvalENNReal (restrictActivity (insert x Λ) fun y ↦ ‖z y‖ₑ)
@@ -530,8 +483,6 @@ theorem poissonEvalENNReal_boltzmannFactor_insert_le {X : Type*} {V : Potential 
     rw [poissonShiftENNReal_apply, poissonEvalENNReal_def]
     simp [shiftDeriv_apply, boltzmannFactor_nsmul_diracConfig_add_eq_zero hV h2]
 
-/-- Single-site partition function insertion identity
-$Z_{\Lambda \cup \{x\}}(z) = Z_\Lambda(z) (1 + \widehat z_\Lambda(x, z))$. -/
 theorem volPartitionFun_insert {X : Type*} {V : Potential X} (hV : IsSimplePotential V) {z : X → ℂ}
     {Λ : Set X} {x : X} (hx : x ∉ Λ)
     (hZ : poissonEvalENNReal (restrictActivity Λ fun y ↦ ‖z y‖ₑ)
@@ -601,7 +552,6 @@ private lemma poissonEvalENNReal_ursellFun_insert_diff_eq {X : Type*} (V : Poten
   · rw [configPow_restrictActivity_eq_zero_of_not_isSupportedOn hsup, ENNReal.zero_div, zero_mul]
     simp [hsup]
 
-/-- Single-site Mayer series difference dominating bound. -/
 theorem poissonEvalENNReal_ursellFun_insert_diff_le {X : Type*} {V : Potential X}
     (hV : IsSimplePotential V) (z : X → ℂ) {Λ : Set X} {x : X} (hx : x ∉ Λ) :
     poissonEvalENNReal (fun y ↦ ‖z y‖ₑ)
@@ -649,7 +599,6 @@ theorem poissonEvalENNReal_ursellFun_insert_diff_le {X : Type*} {V : Potential X
         (ENNReal.natCast_ne_top _), mul_one, ← mul_pow, ← div_eq_mul_inv,
       absCorrSeries_def, configPow_diracConfig]
 
-/-- Single-site Mayer series difference expansion. -/
 theorem poissonEval_ursellFun_insert_diff_eq_tsum {X : Type*} {V : Potential X}
     (hV : IsSimplePotential V) {z : X → ℂ} {Λ : Set X} {x : X} (hx : x ∉ Λ)
     (hlt : absCorrSeries V z Λ (diracConfig x) 0 < 1) :
@@ -710,9 +659,6 @@ theorem poissonEval_ursellFun_insert_diff_eq_tsum {X : Type*} {V : Potential X}
     have hfac0 : ((m - 1).factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
     rw [hfac_eq, mul_pow]; field_simp [hm0, hfac0]
 
-/-- Logarithmic single-site Mayer series difference identity
-$\pi^z[\varphi \mathbf 1_{\mathbf N(\Lambda \cup \{x\}) \setminus \mathbf N(\Lambda)}] =
-\log(1 + \widehat z_\Lambda(x, z))$. -/
 theorem poissonEval_ursellFun_insert_diff {X : Type*} {V : Potential X} (hV : IsSimplePotential V)
     {z : X → ℂ} {Λ : Set X} {x : X} (hx : x ∉ Λ)
     (hlt : absCorrSeries V z Λ (diracConfig x) 0 < 1) :

@@ -1,14 +1,7 @@
 import PhysProof.Foundations.Complexity.CookLevin.WordLengthMachine
 
-/-!
-# Actual unary equality and order comparators
+/-! Actual unary equality and order comparators — Compare two separately framed natural numbers by consuming matching true markers. -/
 
-Compare two separately framed natural numbers by consuming matching true
-markers. The first nonmatching pair or the two delimiters ends the machine.
-The conclusion records the exact residual operand tapes and preserves the
-output suffix. This is a machine component, not yet a clean-output verifier
-for a serialized input/certificate pair.
--/
 namespace PhysProof.CookLevin.Machines.UnaryCompare
 open Turing
 open Complexity.Binary (Trace)
@@ -36,8 +29,6 @@ theorem stepHeads (accept : Bool → Bool → Bool) (x y : Bool) (left right out
     change some (TM2.Cfg.mk _ _ _) = some (TM2.Cfg.mk _ _ _) <;>
     congr 2 <;> funext k <;> fin_cases k <;> rfl
 
-/-- Counts actual TM2 steps; consumes a delimiter or a mismatching true marker
-from each operand on the final transition. It never consumes either suffix. -/
 theorem scanTrace (accept : Bool → Bool → Bool) (a b : ℕ) (leftSuffix rightSuffix output : List Bool) :
     Trace (TM2.step (programFor accept)) (min a b + 1)
       (cfg (some ()) (natBits a ++ leftSuffix) (natBits b ++ rightSuffix) output)
@@ -65,7 +56,6 @@ theorem scanTrace (accept : Bool → Bool → Bool) (a b : ℕ) (leftSuffix righ
       simpa [natBits, List.replicate_succ, Nat.succ_eq_add_one] using
         Trace.cons step (ih b)
 
-/-- The scanner cannot reach past either unary delimiter into its suffix. -/
 theorem leftSuffixPreserved (a b : ℕ) (suffix : List Bool) :
     (natBits a ++ suffix).drop (min a b + 1) =
       (natBits a).drop (min a b + 1) ++ suffix := by
@@ -96,7 +86,6 @@ private theorem leFlag (a b : ℕ) :
   · have hl : b < a := by omega
     simp [Nat.min_eq_right (Nat.le_of_lt hl), hl, h]
 
-/-- Equality, with an exact runtime and explicit residual operand contents. -/
 theorem compareTrace (a b : ℕ) (leftSuffix rightSuffix output : List Bool) :
     Trace (TM2.step program) (min a b + 1)
       (cfg (some ()) (natBits a ++ leftSuffix) (natBits b ++ rightSuffix) output)
@@ -105,7 +94,6 @@ theorem compareTrace (a b : ℕ) (leftSuffix rightSuffix output : List Bool) :
   simpa only [equalFlag] using
     scanTrace (fun x y => x == y) a b leftSuffix rightSuffix output
 
-/-- The same finite scanner decides the bound relation a ≤ b. -/
 theorem leTrace (a b : ℕ) (leftSuffix rightSuffix output : List Bool) :
     Trace (TM2.step leProgram) (min a b + 1)
       (cfg (some ()) (natBits a ++ leftSuffix) (natBits b ++ rightSuffix) output)
@@ -132,8 +120,6 @@ example : Trace (TM2.step leProgram) 2
     (cfg (some ()) [true, true, true, false] [true, false] [])
     (cfg none [true, false] [] [false]) := leTrace 3 1 [] [] []
 
-#check compareTrace
-#check leTrace
 assert_pure_kernel leTrace
 assert_pure_kernel compareTrace
 end PhysProof.CookLevin.Machines.UnaryCompare

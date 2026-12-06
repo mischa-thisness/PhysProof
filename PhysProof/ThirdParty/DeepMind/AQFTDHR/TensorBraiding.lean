@@ -27,42 +27,7 @@ public import PhysProof.ThirdParty.DeepMind.AQFTDHR.NetMorphisms
 import Mathlib.Analysis.CStarAlgebra.Basic
 import Mathlib.Analysis.CStarAlgebra.Classes
 
-/-!
-# Tensor Product and Permutation Symmetry on $Z^1_c(\mathcal{A}_K)$
-
-Formalization of Sections 3.4 and 3.5 (, Proposition `\ref{tens:3}`,
-, Lemmas `\ref{sim:1}`–`\ref{sim:3}`, and Proposition `\ref{sim:5}`) of
-*Where Charged Sectors are Localizable: A Viewpoint from Covariant Cohomology*
-(`arXiv:2306.08449`), under standard Lean axioms.
-
-## Main declarations
-
-* `CovariantCocycle.tensor`, `Intertwiner.tensor`, `Intertwiner.tensor_comp`,
-  `Intertwiner.tensor_id`, `Intertwiner.tensor_star`, `unitCocycle_tensor`,
-  `tensor_unitCocycle`
-* `CovariantCocycle.crossOp`, `CovariantCocycle.crossRoberts`, `CovariantCocycle.evalRhoAt`,
-  `CovariantCocycle.crossEqualPath`, `CovariantCocycle.crossPath`
-* `CovariantCocycle.crossPath_eq_of_homotopic`, `CovariantCocycle.crossPath_eq_of_endpoints`,
-  `CovariantCocycle.crossPath_eq_swap_of_perp_endpoints`, `CovariantCocycle.crossOp_covariant`,
-  `CovariantCocycle.crossOp_covariant_adj`
-* `braidOp`, `braidOp_eq_of_perp`, `braidOp_mem_alg`, `braiding`, `braidingIso`,
-  `braiding_isUnitary`, `braiding_symmetry`, `braiding_naturality`
-* `rhoAt_tensor_eq`, `tensor_assoc`, `tensorHom_assoc`,
-  `instMonoidalCategoryCovariantCocycle`, `hexagon_forward`, `hexagon_reverse`,
-  `instBraidedCategoryCovariantCocycle`, `instSymmetricCategoryCovariantCocycle`
-
-## Source correspondence
-
-* Section 3.4 (`tens:1`, `tens:2`, `Prop. tens:3`): `CovariantCocycle.tensor`,
-  `Intertwiner.tensor`, `tensor_assoc`, and `instMonoidalCategoryCovariantCocycle`.
-* Section 3.5 (`Lemma sim:1`–`Lemma sim:3`, `Prop. sim:5`): `crossOp`, `crossPath`,
-  `crossPath_eq_of_homotopic`, `crossPath_eq_swap_of_perp_endpoints`, `crossOp_covariant`,
-  `braiding`, and `instSymmetricCategoryCovariantCocycle`.
-
-## Formalization Notes
-
-None.
--/
+/-! Tensor Product and Permutation Symmetry on $Z^1_c(\mathcal{A}_K)$ — Formalization of Sections 3.4 and 3.5 (, Proposition `\ref{tens:3}`,. -/
 
 @[expose] public section
 
@@ -73,16 +38,12 @@ open scoped Papers.arxiv_2306_08449
 
 universe uK uP uH
 
-/-! ### Tensor product of covariant 1-cocycles and intertwiners (§3.4) -/
-
 section TensorStructure
 variable {K : Type uK} {P : Type uP} {H : Type uH}
   [CausalPoset K] [Monoid P] [CausalSymmetry K P]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {net : ObservableNet K P H}
 
-/-- Tensor product `(X ⊗ Y)_b(g) := X_b(g) ρ^X,(∂₁ b)_{|b|}(Y_b(g))` (`eq. tens:1`) of two
-covariant 1-cocycles `X` and `Y`. -/
 noncomputable def CovariantCocycle.tensor (X Y : CovariantCocycle net) :
     CovariantCocycle net where
   op g b := X.op g b * X.rhoAt b.d1 b.supp (Y.op g b)
@@ -125,8 +86,6 @@ namespace CovariantCocycle
     (X.tensor Y).vertexOp o g = X.vertexOp o g * X.rhoAt o o (Y.vertexOp o g) := rfl
 end CovariantCocycle
 
-/-- Tensor product `(t ⊗ s)_a := t_a ρ^X,(a)_a(s_a)` (`eq. tens:2`) of intertwiners
-`t ∈ (X, Y)` and `s ∈ (Z, L)`. -/
 noncomputable def Intertwiner.tensor {X Y Z L : CovariantCocycle net}
     (t : Intertwiner X Y) (s : Intertwiner Z L) : Intertwiner (X.tensor Z) (Y.tensor L) where
   app a := t.app a * X.rhoAt a a (s.app a)
@@ -218,8 +177,6 @@ theorem tensor_id_unitCocycle {X Y : CovariantCocycle net} (t : Intertwiner X Y)
 
 end TensorStructure
 
-/-! ### Permutation cross-product `X × Y` and `Lemmas sim:1–sim:3` (§3.5) -/
-
 private theorem unitary_swap_mul {E : Type*} [Ring E] [StarRing E] {A B C D : E}
     (hA : star A * A = 1) (hD : D * star D = 1) (h : A * B = C * D) :
     B * star D = star A * C := by
@@ -236,15 +193,12 @@ variable {K : Type uK} {P : Type uP} {H : Type uH}
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {net : ObservableNet K P H}
 
-/-- Cross-product operator `(X × Y)_{b₁, b₂}(g) := X_{b₁}(g) ρ^X,(∂₁ b₁)_{|b₂|}(Y_{b₂}(g))`
-on a pair of 1-simplices `b₁, b₂`. -/
 noncomputable def crossOp (X Y : CovariantCocycle net) (g : P) (b₁ b₂ : Simplex1 K) :
     H →L[ℂ] H := X.op g b₁ * X.rhoAt b₁.d1 b₂.supp (Y.op g b₂)
 
 theorem crossOp_def (X Y : CovariantCocycle net) (g : P) (b₁ b₂ : Simplex1 K) :
     X.crossOp Y g b₁ b₂ = X.op g b₁ * X.rhoAt b₁.d1 b₂.supp (Y.op g b₂) := rfl
 
-/-- Roberts specialization `(X × Y)_{b₁, b₂} := (X × Y)_{b₁, b₂}(1)`. -/
 noncomputable def crossRoberts (X Y : CovariantCocycle net) (b₁ b₂ : Simplex1 K) :
     H →L[ℂ] H := X.crossOp Y 1 b₁ b₂
 
@@ -297,8 +251,6 @@ theorem crossRoberts_eq_swap_of_perp (X Y : CovariantCocycle net) {b₁ b₂ : S
     (hperp : CausalPoset.perp b₁.supp b₂.supp) : X.crossRoberts Y b₁ b₂ = Y.crossRoberts X b₂ b₁ :=
   X.crossOp_eq_swap_of_perp Y 1 hperp
 
-/-- Path transport of `Y.roberts` through `X.rhoAt a₁`: product of `X.rhoAt a₁ d.supp (Y.roberts d)`
-along a simplicial path `q : a₂ → o₂`. -/
 noncomputable def evalRhoAt (X Y : CovariantCocycle net) (a₁ : K) :
     {a₂ o₂ : K} → CausalPath K a₂ o₂ → (H →L[ℂ] H)
   | _, _, .single d => X.rhoAt a₁ d.supp (Y.roberts d)
@@ -391,8 +343,6 @@ private theorem absurd_single_eq_step {a₂ : K} {b d : Simplex1 K}
   simp only [CausalPath.length_single, CausalPath.length_step] at h
   omega
 
-/-- Cross-product `(X × Y)_{p, q}` along equal-length simplicial paths `p : a₁ → o₁` and
-`q : a₂ → o₂`. -/
 noncomputable def crossEqualPath (X Y : CovariantCocycle net) :
     {a₁ o₁ a₂ o₂ : K} → (p : CausalPath K a₁ o₁) → (q : CausalPath K a₂ o₂) →
       p.length = q.length → (H →L[ℂ] H)
@@ -416,7 +366,6 @@ noncomputable def crossEqualPath (X Y : CovariantCocycle net) :
     X.crossEqualPath Y (.step b p) (.step d q) h =
       X.crossRoberts Y b d * X.crossEqualPath Y p q (Nat.succ.inj h) := rfl
 
-/-- Key decomposition of `crossEqualPath` into `X.evalPath p * X.evalRhoAt Y a₁ q`. -/
 theorem crossEqualPath_eq_evalPath_mul_evalRhoAt (X Y : CovariantCocycle net) :
     ∀ {a₁ o₁ a₂ o₂ : K} (p : CausalPath K a₁ o₁) (q : CausalPath K a₂ o₂)
       (h : p.length = q.length),
@@ -432,8 +381,6 @@ theorem crossEqualPath_eq_evalPath_mul_evalRhoAt (X Y : CovariantCocycle net) :
   | _, _, _, _, .step _ p, .single _, h =>
     False.elim (absurd_single_eq_step (K := K) (q := p) h.symm)
 
-/-- Cross-product `(X × Y)_{p, q}` for arbitrary-length paths `p : a₁ → o₁` and `q : a₂ → o₂`,
-defined by padding the shorter path with degenerate simplices on the right. -/
 noncomputable def crossPath (X Y : CovariantCocycle net) {a₁ o₁ a₂ o₂ : K}
     (p : CausalPath K a₁ o₁) (q : CausalPath K a₂ o₂) : H →L[ℂ] H :=
   X.crossEqualPath Y (p.padRight (q.length - p.length))
@@ -444,7 +391,6 @@ theorem crossPath_def (X Y : CovariantCocycle net) {a₁ o₁ a₂ o₂ : K}
     X.crossPath Y p q = X.crossEqualPath Y (p.padRight (q.length - p.length))
       (q.padRight (p.length - q.length)) (by simp only [CausalPath.length_padRight]; omega) := rfl
 
-/-- Fundamental decomposition `(X × Y)_{p, q} = X_p · evalRhoAt(X, Y, a₁, q)`. -/
 theorem crossPath_eq_evalPath_mul_evalRhoAt (X Y : CovariantCocycle net) {a₁ o₁ a₂ o₂ : K}
     (p : CausalPath K a₁ o₁) (q : CausalPath K a₂ o₂) :
     X.crossPath Y p q = X.evalPath p * X.evalRhoAt Y a₁ q := by
@@ -482,7 +428,6 @@ theorem crossPath_mem_globalVN (X Y : CovariantCocycle net) {a₁ o₁ a₂ o₂
     X.crossPath Y p q ∈ net.globalVN :=
   net.mem_globalVN_of_mem_globalCStar (X.crossPath_mem_globalCStar Y p q)
 
-/-- **Lemma (`sim:1`)**: `(X × Y)_{p, q}` is invariant under path homotopy. -/
 theorem crossPath_eq_of_homotopic (X Y : CovariantCocycle net) {a₁ o₁ a₂ o₂ : K}
     {p p' : CausalPath K a₁ o₁} {q q' : CausalPath K a₂ o₂}
     (hp : CausalPath.Homotopic p p') (hq : CausalPath.Homotopic q q') :
@@ -490,7 +435,6 @@ theorem crossPath_eq_of_homotopic (X Y : CovariantCocycle net) {a₁ o₁ a₂ o
   rw [crossPath_eq_evalPath_mul_evalRhoAt, crossPath_eq_evalPath_mul_evalRhoAt,
     X.evalPath_eq_of_homotopic hp, X.evalRhoAt_eq_of_homotopic Y a₁ hq]
 
-/-- Endpoint invariance of `(X × Y)_{p, q}` from simple connectedness (**K7**). -/
 theorem crossPath_eq_of_endpoints (X Y : CovariantCocycle net) {a₁ o₁ a₂ o₂ : K}
     (p p' : CausalPath K a₁ o₁) (q q' : CausalPath K a₂ o₂) :
     X.crossPath Y p q = X.crossPath Y p' q' :=
@@ -542,8 +486,6 @@ theorem crossEqualPath_eq_swap_of_disjointPaths (X Y : CovariantCocycle net)
   | step h _ ih =>
     rw [crossEqualPath_step, crossEqualPath_step, X.crossRoberts_eq_swap_of_perp Y h, ih]
 
-/-- **Lemma (`sim:2`)**: if `∂₁ p ⊥ ∂₁ q` and `∂₀ p ⊥ ∂₀ q`, then
-`(X × Y)_{p, q} = (Y × X)_{q, p}`. -/
 theorem crossPath_eq_swap_of_perp_endpoints (X Y : CovariantCocycle net) {a₁ o₁ a₂ o₂ : K}
     (ha : CausalPoset.perp a₁ a₂) (ho : CausalPoset.perp o₁ o₂)
     (p : CausalPath K a₁ o₁) (q : CausalPath K a₂ o₂) :
@@ -560,8 +502,6 @@ theorem op_eq_vertexOp_mul_roberts (X : CovariantCocycle net) (g : P) (b : Simpl
   have h := X.cocycle_eq (Simplex2.mkDegenLeft b) g 1
   simpa only [mul_one, one_smul, ObservableNet.autInv_one, ← vertexOp_def, ← roberts_def] using h
 
-/-- **Lemma (`sim:3`)**: covariance identity for `X × Y` when `∂₀ b = ∂₁ b₁` and
-`∂₀ b̃ = ∂₁ b₂`. -/
 theorem crossOp_covariant (X Y : CovariantCocycle net) (g : P)
     {b btilde b₁ b₂ : Simplex1 K} (hb₁ : b.d0 = b₁.d1) (hb₂ : btilde.d0 = b₂.d1) :
     net.autInv g (X.crossRoberts Y (g • b₁) (g • b₂)) * X.crossOp Y g b btilde =
@@ -601,7 +541,6 @@ theorem crossOp_covariant (X Y : CovariantCocycle net) (g : P)
           X.rhoAt b.d1 btilde.supp (Y.roberts btilde) := by rw [hX1, hY1]; simp only [mul_assoc]
     _ = _ := by rw [hshift2, crossOp_def, crossRoberts_eq]; simp only [mul_assoc]
 
-/-- Adjoint covariance identity (`eq. sim:3a`) for `X × Y`. -/
 theorem crossOp_covariant_adj (X Y : CovariantCocycle net) (g : P)
     {b btilde b₁ b₂ : Simplex1 K} (hb₁ : b.d0 = b₁.d1) (hb₂ : btilde.d0 = b₂.d1) :
     X.crossOp Y g b btilde * star (X.crossRoberts Y b btilde) =
@@ -694,8 +633,6 @@ private theorem crossOp_covariant_right (X Y : CovariantCocycle net) (g : P) :
       ← X.evalPath_mul_rhoAt (.single b) b₂.supp (Y.roberts b₂), mul_assoc,
       CausalPath.comp_step, crossPath_eq_evalPath_mul_evalRhoAt, evalRhoAt_step]
 
-/-- Path form of **Lemma (`sim:3`)** for arbitrary paths `p : ∂₀ b → c₁` and
-`q : ∂₀ b̃ → c₂`. -/
 theorem crossOp_covariant_path (X Y : CovariantCocycle net) (g : P) (b btilde : Simplex1 K)
     {c₁ c₂ : K} (p : CausalPath K b.d0 c₁) (q : CausalPath K btilde.d0 c₂) :
     net.autInv g (X.crossPath Y (p.smul g) (q.smul g)) * X.crossOp Y g b btilde =
@@ -714,7 +651,6 @@ theorem crossOp_covariant_path (X Y : CovariantCocycle net) (g : P) (b btilde : 
     ← mul_assoc, X.crossOp_covariant_right Y g q (Simplex1.degen c₁) (Simplex1.degen btilde.d0) rfl,
     mul_assoc, hjoin]
 
-/-- Adjoint path form of **Lemma (`sim:3`)** (`eq. sim:3a` for paths). -/
 theorem crossOp_covariant_path_adj (X Y : CovariantCocycle net) (g : P) (b btilde : Simplex1 K)
     {c₁ c₂ : K} (p : CausalPath K b.d0 c₁) (q : CausalPath K btilde.d0 c₂) :
     net.autInv g (star (X.crossPath Y (p.smul g) (q.smul g))) *
@@ -731,17 +667,12 @@ theorem crossOp_covariant_path_adj (X Y : CovariantCocycle net) (g : P) (b btild
 end CrossProduct
 end CovariantCocycle
 
-/-! ### Permutation symmetry `ε(X, Y)` (`Prop. sim:5`) -/
-
 section Braiding
 variable {K : Type uK} {P : Type uP} {H : Type uH}
   [CausalPoset K] [Monoid P] [CausalSymmetry K P]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {net : ObservableNet K P H}
 
-/-- Component `ε(X, Y)_a := (Y × X)^*_{q, p} (X × Y)_{p, q}` (`eq. sim:4`) of the permutation
-symmetry at `a ∈ K`, evaluated on the canonical path pair `p = σ₀(a)` (`a → a`) and
-`q : a → a~` (`a ⊥ a~`). -/
 noncomputable def braidOp (X Y : CovariantCocycle net) (a : K) : H →L[ℂ] H :=
   let p : CausalPath K a a := CausalPath.single (Simplex1.degen a)
   let q : CausalPath K a (perpWitness a) := (CausalPoset.k6_total a (perpWitness a)).some
@@ -753,8 +684,6 @@ theorem braidOp_def (X Y : CovariantCocycle net) (a : K) :
         X.crossPath Y (CausalPath.single (Simplex1.degen a))
           (CausalPoset.k6_total a (perpWitness a)).some := rfl
 
-/-- Path independence of `ε(X, Y)_a`: any pair `p : a → c₁`, `q : a → c₂` with `c₁ ⊥ c₂`
-computes `braidOp X Y a`. -/
 theorem braidOp_eq_of_perp (X Y : CovariantCocycle net) {a c₁ c₂ : K}
     (hc : CausalPoset.perp c₁ c₂) (p : CausalPath K a c₁) (q : CausalPath K a c₂) :
     braidOp X Y a = star (Y.crossPath X q p) * X.crossPath Y p q := by
@@ -821,8 +750,6 @@ private theorem commute_star_of_unitary {W A : H →L[ℂ] H}
     _ = (star W * W) * A * star W := by rw [← mul_assoc A W, ← hWA]; simp only [mul_assoc]
     _ = A * star W := by rw [hW1, one_mul]
 
-/-- Local algebra membership `ε(X, Y)_a ∈ 𝒜(a)`, proved via **K4**, **K6 (complement)**, and
-relative Haag duality. -/
 theorem braidOp_mem_alg (X Y : CovariantCocycle net) (a : K) :
     braidOp X Y a ∈ net.alg a := by
   refine net.mem_alg_of_commute_perp (braidOp_mem_globalVN X Y a) fun d hd A hA => ?_
@@ -838,8 +765,6 @@ theorem braidOp_mem_alg (X Y : CovariantCocycle net) (a : K) :
   rw [braidOp_eq_of_perp X Y (CausalPoset.perp_symm hc₂a) p q, mul_assoc, hXY, ← mul_assoc,
     hYXs, mul_assoc]
 
-/-- **Proposition (`sim:5`)**: the operators `ε(X, Y)_a` define a unitary intertwiner
-`ε(X, Y) ∈ (X ⊗ Y, Y ⊗ X)`. -/
 noncomputable def braiding (X Y : CovariantCocycle net) :
     Intertwiner (X.tensor Y) (Y.tensor X) where
   app := braidOp X Y
@@ -888,8 +813,6 @@ theorem braiding_symmetry (X Y : CovariantCocycle net) :
     (braiding Y X).comp (braiding X Y) = Intertwiner.id (X.tensor Y) := by
   rw [← braiding_star X Y]; exact braiding_star_comp X Y
 
-/-- The permutation symmetry `ε(X, Y)` bundled as a categorical isomorphism
-`X ⊗ Y ≅ Y ⊗ X` in `Z^1_c(\mathcal{A}_K)`. -/
 noncomputable def braidingIso (X Y : CovariantCocycle net) : X.tensor Y ≅ Y.tensor X where
   hom := braiding X Y
   inv := braiding Y X
@@ -928,9 +851,6 @@ private theorem rhoAt_app_mul_evalRhoAt {Y Z L : CovariantCocycle net}
       Y.rhoAt_eq_of_le (o := a₁) d.d1_le (s.mem_alg d.d1), mul_assoc,
       rhoAt_app_mul_evalRhoAt s a₁ q, ← mul_assoc]
 
-/-- Intertwining compatibility of `crossPath`: for any `t ∈ (X, Y)`, `s ∈ (Z, L)` and paths
-`p : a₁ → o₁`, `q : a₂ → o₂`, `(t_{o₁} ρ^X,(o₁)_{o₂}(s_{o₂})) (X × Z)_{p, q} =
-(Y × L)_{p, q} (ρ^Y,(a₁)_{a₂}(s_{a₂}) t_{a₁})`. -/
 theorem Intertwiner.intertwine_crossPath {X Y Z L : CovariantCocycle net}
     (t : Intertwiner X Y) (s : Intertwiner Z L) {a₁ o₁ a₂ o₂ : K}
     (p : CausalPath K a₁ o₁) (q : CausalPath K a₂ o₂) :
@@ -950,7 +870,6 @@ theorem Intertwiner.intertwine_crossPath {X Y Z L : CovariantCocycle net}
           rw [intertwine_evalRhoAt t a₁ q]; simp only [mul_assoc]
     _ = _ := by rw [rhoAt_app_mul_evalRhoAt s a₁ q]; simp only [mul_assoc]
 
-/-- Naturality of the permutation symmetry `ε(Y, L) ∘ (t ⊗ s) = (s ⊗ t) ∘ ε(X, Z)`. -/
 theorem braiding_naturality {X Y Z L : CovariantCocycle net}
     (t : Intertwiner X Y) (s : Intertwiner Z L) :
     (s.tensor t).comp (braiding X Z) = (braiding Y L).comp (t.tensor s) := by
@@ -996,8 +915,6 @@ private theorem evalRhoAt_unitCocycle_right (X : CovariantCocycle net) (a₁ : K
 
 end Braiding
 
-/-! ### Strict associativity, monoidal & symmetric structure -/
-
 section MonoidalAndSymmetric
 open CategoryTheory.MonoidalCategory CategoryTheory.BraidedCategory
 
@@ -1006,8 +923,6 @@ variable {K : Type uK} {P : Type uP} {H : Type uH}
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {net : ObservableNet K P H}
 
-/-- Evaluation of `evalRhoAt` along a path `q` in `c^⊥` equals conjugation of `Y.evalPath q` by
-`X.transporter c o`. -/
 theorem evalRhoAt_eq_conj_transporter_of_inSet_perp (X Y : CovariantCocycle net)
     {o c a₂ o₂ : K} {q : CausalPath K a₂ o₂} (hq : q.InSet { x | CausalPoset.perp c x }) :
     X.evalRhoAt Y o q = X.transporter c o * Y.evalPath q * star (X.transporter c o) := by
@@ -1062,8 +977,6 @@ private theorem rhoAt_tensor_eq_conj_of_perp (Y Z : CovariantCocycle net)
     CausalPath.inSet_mono (fun _ hx => CausalPoset.perp_symm hx) hr
   exact rhoAt_tensor_eq_of_common_perp Y Z hcs hc's r hr' hA
 
-/-- Composition identity `ρ^(X ⊗ Y),(o)_a(A) = ρ^X,(o)_a(ρ^Y,(o)_a(A))` for `o ≤ a` and
-`A ∈ 𝒜(a)`. -/
 theorem rhoAt_tensor_eq (X Y : CovariantCocycle net)
     {o a : K} (ho : o ≤ a) {A : H →L[ℂ] H} (hA : A ∈ net.alg a) :
     (X.tensor Y).rhoAt o a A = X.rhoAt o a (Y.rhoAt o a A) := by
@@ -1072,15 +985,12 @@ theorem rhoAt_tensor_eq (X Y : CovariantCocycle net)
   rw [rhoAt_tensor_eq_conj_of_perp X Y hc'o hc'a hA,
     ← X.rhoAt_eq_of_perp hc'a (Y.rhoAt_mem_alg_of_le ho hA)]
 
-/-- Strict associativity `(X ⊗ Y) ⊗ Z = X ⊗ (Y ⊗ Z)` of the tensor product on
-`Z^1_c(\mathcal{A}_K)`. -/
 theorem tensor_assoc (X Y Z : CovariantCocycle net) :
     (X.tensor Y).tensor Z = X.tensor (Y.tensor Z) := by
   refine CovariantCocycle.ext (funext₂ fun g b => ?_)
   simp only [CovariantCocycle.tensor_op, mul_assoc, X.rhoAt_mul]
   rw [rhoAt_tensor_eq X Y b.d1_le (Z.op_mem_alg g b)]
 
-/-- Associativity of `Intertwiner.tensor` via `eqToHom (tensor_assoc ...)`. -/
 theorem tensorHom_assoc {X₁ X₂ Y₁ Y₂ Z₁ Z₂ : CovariantCocycle net}
     (t : Intertwiner X₁ X₂) (s : Intertwiner Y₁ Y₂) (u : Intertwiner Z₁ Z₂) :
     (t.tensor s).tensor u ≫ eqToHom (tensor_assoc X₂ Y₂ Z₂) =
@@ -1091,7 +1001,6 @@ theorem tensorHom_assoc {X₁ X₂ Y₁ Y₂ Z₁ Z₂ : CovariantCocycle net}
     mul_assoc, X₁.rhoAt_mul]
   rw [rhoAt_tensor_eq X₁ Y₁ le_rfl (u.mem_alg a)]
 
-/-- Scoped `MonoidalCategoryStruct` on `CovariantCocycle net`. -/
 noncomputable scoped instance instMonoidalCategoryStructCovariantCocycle :
     MonoidalCategoryStruct (CovariantCocycle net) where
   tensorObj X Y := X.tensor Y
@@ -1116,8 +1025,6 @@ private theorem associator_hom_app (X Y Z : CovariantCocycle net)
 private theorem associator_inv_app (X Y Z : CovariantCocycle net)
     (a : K) : (α_ X Y Z).inv.app a = 1 := eqToHom_app (tensor_assoc X Y Z).symm a
 
-/-- Scoped strict `MonoidalCategory` instance on `CovariantCocycle net` (**Proposition `tens:3`**,
-§3.4). -/
 noncomputable scoped instance instMonoidalCategoryCovariantCocycle :
     MonoidalCategory (CovariantCocycle net) where
   tensorHom_def f g := by
@@ -1211,7 +1118,6 @@ private theorem whiskerRight_braiding_app (X Y Z : CovariantCocycle net) (a : K)
 private theorem braidingIso_hom_app (X Y : CovariantCocycle net) (a : K) :
     (braidingIso X Y).hom.app a = braidOp X Y a := rfl
 
-/-- First hexagon identity for `braidingIso` in `CovariantCocycle net`. -/
 theorem hexagon_forward (X Y Z : CovariantCocycle net) :
     (α_ X Y Z).hom ≫ (braidingIso X (Y ⊗ Z)).hom ≫ (α_ Y Z X).hom =
       (braidingIso X Y).hom ▷ Z ≫ (α_ Y X Z).hom ≫ Y ◁ (braidingIso X Z).hom := by
@@ -1221,7 +1127,6 @@ theorem hexagon_forward (X Y Z : CovariantCocycle net) :
     whiskerLeft_braiding_app, whiskerRight_braiding_app, braidingIso_hom_app]
   simp only [one_mul, mul_one]; exact braidOp_tensor_right_eq X Y Z a
 
-/-- Second hexagon identity for `braidingIso`, derived from `hexagon_forward` via `star`. -/
 theorem hexagon_reverse (X Y Z : CovariantCocycle net) :
     (α_ X Y Z).inv ≫ (braidingIso (X ⊗ Y) Z).hom ≫ (α_ Z X Y).inv =
       X ◁ (braidingIso Y Z).hom ≫ (α_ X Z Y).inv ≫ (braidingIso X Z).hom ▷ Y := by
@@ -1236,7 +1141,6 @@ theorem hexagon_reverse (X Y Z : CovariantCocycle net) :
     whiskerLeft_braiding_app, whiskerRight_braiding_app, braidingIso_hom_app]
   simpa only [one_mul, mul_one] using h
 
-/-- Scoped `BraidedCategory` instance on `CovariantCocycle net`. -/
 noncomputable scoped instance instBraidedCategoryCovariantCocycle :
     BraidedCategory (CovariantCocycle net) where
   braiding := braidingIso
@@ -1245,8 +1149,6 @@ noncomputable scoped instance instBraidedCategoryCovariantCocycle :
   hexagon_forward := hexagon_forward
   hexagon_reverse := hexagon_reverse
 
-/-- Scoped `SymmetricCategory` instance on `CovariantCocycle net` (**Proposition `sim:5`**,
-§3.5). -/
 noncomputable scoped instance instSymmetricCategoryCovariantCocycle :
     SymmetricCategory (CovariantCocycle net) where
   symmetry X Y := braiding_symmetry X Y

@@ -1,27 +1,11 @@
 import PhysProof.Physics.Quantum.GridBellGapObstruction
 
-/-!
-# Quantitative separation from the opposite-corner Bell state
+/-! Quantitative separation from the opposite-corner Bell state — At fixed positive gap and bounded local-term norm, exact normalized eigenvectors of local two-by-two grid. -/
 
-At fixed positive gap and bounded local-term norm, exact normalized eigenvectors
-of local two-by-two grid Hamiltonians stay separated from the fixed
-opposite-corner Bell state. The ordinary vector-norm distance is at least
-`Δ / (2 * opNorm H + Δ)`, and hence at least `Δ / (16 * J + Δ)` when each
-of the four onsite and four forward-edge terms has norm at most `J`.
-
-The comparison uses the actual orthogonal Bell-minus partner and the equality
-of its local energy with Bell-plus. The eigenvector equation is exact: there
-is no claim about an approximate eigen-equation or a residual tolerance. The
-constants are not asserted optimal, and the result is a finite-state norm
-estimate, not an asymptotic family or a gapped area-law theorem.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators ComplexOrder
 namespace PhysProof.GridQuantumState
 
-/-- Normalized vector expectations vary by at most twice the global operator
-norm times the vector distance. Hermiticity is not needed for this estimate. -/
 theorem abs_expectation_sub_le_opNorm_mul_distance {L q : ℕ} (H : Operator L q)
     (u v : State L q) (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) :
     |(inner ℂ u (asMap H u)).re - (inner ℂ v (asMap H v)).re| ≤
@@ -51,8 +35,6 @@ theorem abs_expectation_sub_le_opNorm_mul_distance {L q : ℕ} (H : Operator L q
     _ ≤ ‖u - v‖ * opNorm H + opNorm H * ‖u - v‖ := add_le_add hfirst hsecond
     _ = _ := by ring
 
-/-- The fixed Bell-minus partner is orthogonal to the target, so any overlap
-with it is controlled by distance to that target. No norm premise is needed. -/
 theorem oppositeCornerBellMinus_overlap_le_distance (Ψ : State 2 2) :
     ‖inner ℂ Ψ oppositeCornerBellMinus‖ ≤ ‖Ψ - oppositeCornerBell‖ := by
   have hi : inner ℂ Ψ oppositeCornerBellMinus =
@@ -62,8 +44,6 @@ theorem oppositeCornerBellMinus_overlap_le_distance (Ψ : State 2 2) :
   simpa [oppositeCornerBellMinus_norm] using
     norm_inner_le_norm (𝕜 := ℂ) (Ψ - oppositeCornerBell) oppositeCornerBellMinus
 
-/-- The undivided separation estimate remains meaningful at zero gap. The
-supplied vector is an exact eigenvector, approximating the fixed Bell target. -/
 theorem oppositeCornerBell_gap_le_distance_mul {J E₀ Δ : ℝ}
     {hv : Vertex 2 → Operator 2 2} {he : Edge 2 → Operator 2 2}
     (hlocal : IsGridHamiltonian J hv he) (Ψ : State 2 2) (hΨ : ‖Ψ‖ = 1)
@@ -101,7 +81,6 @@ theorem oppositeCornerBell_gap_le_distance_mul {J E₀ Δ : ℝ}
     have hpositive := mul_nonneg (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hM0) hd0
     nlinarith
 
-/-- A positive gap yields an explicit lower bound on ordinary vector distance. -/
 theorem oppositeCornerBell_distance_lower_bound {J E₀ Δ : ℝ}
     {hv : Vertex 2 → Operator 2 2} {he : Edge 2 → Operator 2 2}
     (hlocal : IsGridHamiltonian J hv he) (Ψ : State 2 2) (hΨ : ‖Ψ‖ = 1)
@@ -114,14 +93,12 @@ theorem oppositeCornerBell_distance_lower_bound {J E₀ Δ : ℝ}
   apply (div_le_iff₀ hden).2
   simpa [mul_comm] using oppositeCornerBell_gap_le_distance_mul hlocal Ψ hΨ hΔ.le heigen hgap
 
-/-- There are four forward edges in the actual open two-by-two grid. -/
 theorem card_edge_two : Fintype.card (Edge 2) = 4 := by
   classical
   change Fintype.card {e : Vertex 2 × Vertex 2 // ForwardAdjacent e.1 e.2} = 4
   rw [Fintype.card_subtype, Finset.card_filter]
   norm_num [ForwardAdjacent, Vertex, Fintype.sum_prod_type, Fin.sum_univ_two]
 
-/-- Four onsite and four forward-edge terms bound the global operator norm. -/
 theorem IsGridHamiltonian.opNorm_le_eight_mul {q : ℕ} {J : ℝ}
     {hv : Vertex 2 → Operator 2 q} {he : Edge 2 → Operator 2 q}
     (hlocal : IsGridHamiltonian J hv he) : opNorm (Hamiltonian hv he) ≤ 8 * J := by
@@ -142,8 +119,6 @@ theorem IsGridHamiltonian.opNorm_le_eight_mul {q : ℕ} {J : ℝ}
     _ ≤ 4 * J + 4 * J := add_le_add hsite hedge
     _ = _ := by ring
 
-/-- The local term bound gives a concrete denominator. Nonnegativity of `J`
-follows from the actual onsite norm bound, so no extra sign premise is added. -/
 theorem oppositeCornerBell_distance_lower_bound_of_grid {J E₀ Δ : ℝ}
     {hv : Vertex 2 → Operator 2 2} {he : Edge 2 → Operator 2 2}
     (hlocal : IsGridHamiltonian J hv he) (Ψ : State 2 2) (hΨ : ‖Ψ‖ = 1)
@@ -161,7 +136,6 @@ theorem oppositeCornerBell_distance_lower_bound_of_grid {J E₀ Δ : ℝ}
       mul_le_mul_of_nonneg_right (by linarith [hlocal.opNorm_le_eight_mul]) (norm_nonneg _)
     _ = _ := mul_comm _ _
 
--- Unit-gap models with local term bound two give the concrete constant 1/33.
 example {E₀ : ℝ} {hv : Vertex 2 → Operator 2 2} {he : Edge 2 → Operator 2 2}
     (hlocal : IsGridHamiltonian 2 hv he) (Ψ : State 2 2) (hΨ : ‖Ψ‖ = 1)
     (heigen : asMap (Hamiltonian hv he) Ψ = (E₀ : ℂ) • Ψ)
@@ -172,7 +146,6 @@ example {E₀ : ℝ} {hv : Vertex 2 → Operator 2 2} {he : Edge 2 → Operator 
   norm_num at h
   exact h
 
--- The zero-gap endpoint permits distance zero; its undivided estimate still applies.
 example : (0 : ℝ) ≤ (2 * opNorm (0 : Operator 2 2) + 0) *
     ‖oppositeCornerBell - oppositeCornerBell‖ := by
   have hlocal : IsGridHamiltonian 1
@@ -193,7 +166,6 @@ example : (0 : ℝ) ≤ (2 * opNorm (0 : Operator 2 2) + 0) *
   simp only [Hamiltonian, Finset.sum_const_zero, add_zero] at h
   simpa only [add_zero] using h
 
--- An actual adjacent Bell state has the required local unique ground and unit gap.
 example : (1 : ℝ) / 33 ≤ ‖bellGridState - oppositeCornerBell‖ := by
   have hg := bellGrid_ground_gap
   have h := oppositeCornerBell_distance_lower_bound_of_grid hg.1
@@ -201,8 +173,6 @@ example : (1 : ℝ) / 33 ≤ ‖bellGridState - oppositeCornerBell‖ := by
   norm_num at h
   exact h
 
-#check abs_expectation_sub_le_opNorm_mul_distance
-#check oppositeCornerBell_distance_lower_bound_of_grid
 assert_pure_kernel abs_expectation_sub_le_opNorm_mul_distance
 assert_pure_kernel oppositeCornerBellMinus_overlap_le_distance
 assert_pure_kernel oppositeCornerBell_gap_le_distance_mul
@@ -210,7 +180,4 @@ assert_pure_kernel oppositeCornerBell_distance_lower_bound
 assert_pure_kernel card_edge_two
 assert_pure_kernel IsGridHamiltonian.opNorm_le_eight_mul
 assert_pure_kernel oppositeCornerBell_distance_lower_bound_of_grid
-#print axioms abs_expectation_sub_le_opNorm_mul_distance
-#print axioms oppositeCornerBell_gap_le_distance_mul
-#print axioms oppositeCornerBell_distance_lower_bound_of_grid
 end PhysProof.GridQuantumState

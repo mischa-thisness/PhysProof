@@ -1,7 +1,7 @@
 import PhysProof.Foundations.Complexity.CookLevin.MachinePrimitives
 
-/-! Transfers between Boolean-equivalent tape alphabets with a Boolean register.
-The exact trace retains every other tape, including nonempty saved context. -/
+/-! Transfers between Boolean-equivalent tape alphabets with a Boolean register. The exact trace retains every other tape, including nonempty saved context. -/
+
 namespace PhysProof.CookLevin.Machines.BitTransfer
 open Turing
 open Complexity.Binary (Trace)
@@ -75,6 +75,5 @@ theorem fromTapes (src dst : K) (hne : src ≠ dst)
     trace src dst hne ea eb label target code hcode base
       ((base src).map ea) ((base dst).map eb) s
 
-#check fromTapes
 assert_pure_kernel fromTapes
 end PhysProof.CookLevin.Machines.BitTransfer

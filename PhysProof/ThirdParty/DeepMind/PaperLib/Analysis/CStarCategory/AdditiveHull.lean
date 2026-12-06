@@ -13,31 +13,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.CStarCategory.Basi
 
 import Mathlib.Analysis.CStarAlgebra.Hom
 
-/-!
-# Intrinsic Additive Hull of a $C^*$-Category
-
-This module constructs the intrinsic additive hull `A.additiveHull` of a (possibly non-unital)
-complex $C^*$-category `A`, proves that the singleton inclusion `A.toAdditiveHull` is full,
-faithful, and isometric, develops finite $*$-direct sums (`CStarCategory.IsDirectSum`) with
-automatic pairwise orthogonality and uniqueness up to unitary isomorphism, and proves the universal
-property (`CStarFunctor.liftAdditiveHull`) extending any $C^*$-functor into a unital $C^*$-category
-with finite $*$-direct sums uniquely up to natural unitary isomorphism
-(`CStarFunctor.liftAdditiveHullChangeSumIso`), together with `[Nontrivial]` witnesses.
-
-## Main declarations
-* `CStarCategory.AdditiveHullHom`, `CStarCategory.additiveHull`,
-  `CStarCategory.instHasIdentitiesAdditiveHull`, `CStarCategory.additiveHull_isUnital_iff`
-* `CStarCategory.toAdditiveHull`, `CStarCategory.toAdditiveHull_isFaithful`,
-  `CStarCategory.toAdditiveHull_isFull`, `CStarCategory.toAdditiveHull_norm_map`
-* `CStarCategory.IsDirectSum`, `CStarCategory.starHom_comp_eq_zero_of_sum_comp_starHom_eq_idObj`,
-  `CStarCategory.directSumUnitaryIso`, `CStarCategory.AdditiveHull.isDirectSum_inSingleton`
-* `CStarFunctor.liftAdditiveHull`, `CStarFunctor.liftAdditiveHullUnitaryIso`,
-  `CStarFunctor.liftAdditiveHull_unique`, `CStarFunctor.liftAdditiveHullChangeSumIso`,
-  `CStarFunctor.liftAdditiveHull_changeSum_naturality`
-* `CStarCategory.isDirectSum_inSingleton_complex_witness`,
-  `CStarCategory.not_isDirectSum_zero_complex_witness`,
-  `CStarCategory.not_isUnital_additiveHull_zeroAtInfty_nat`
--/
+/-! Intrinsic Additive Hull of a $C^*$-Category — This module constructs the intrinsic additive hull `A.additiveHull` of a (possibly non-unital). -/
 
 @[expose] public section
 open scoped NNReal
@@ -56,29 +32,19 @@ namespace CStarCategory
   map_sum ({ toFun := B.starHom, map_zero' := B.starHom_zero, map_add' := B.starHom_add } :
     B.Hom x y →+ B.Hom y x) f s
 
-/-! ### Morphisms in the intrinsic additive hull -/
-
-/-- A morphism `xs → ys` in the intrinsic additive hull of `A`, given by a matrix whose
-`(j, i)`-entry belongs to `A.Hom (xs.get i) (ys.get j)`. -/
 @[ext]
 structure AdditiveHullHom (A : CStarCategory.{u, v}) (xs ys : List A.Obj) : Type v where
-  /-- Matrix entry from `xs.get i` to `ys.get j`. -/
   entry : ∀ (j : Fin ys.length) (i : Fin xs.length), A.Hom (xs.get i) (ys.get j)
 
 namespace AdditiveHullHom
 section Algebraic
 variable {A : CStarCategory.{u, v}} {xs ys zs ws : List A.Obj}
 
-/-- Zero matrix morphism in `AdditiveHullHom A xs ys`. -/
 instance : Zero (AdditiveHullHom A xs ys) := ⟨⟨fun _ _ ↦ 0⟩⟩
-/-- Entrywise addition on `AdditiveHullHom A xs ys`. -/
 instance : Add (AdditiveHullHom A xs ys) := ⟨fun f g ↦ ⟨fun j i ↦ f.entry j i + g.entry j i⟩⟩
-/-- Entrywise negation on `AdditiveHullHom A xs ys`. -/
 instance : Neg (AdditiveHullHom A xs ys) := ⟨fun f ↦ ⟨fun j i ↦ -f.entry j i⟩⟩
-/-- Entrywise complex scalar multiplication on `AdditiveHullHom A xs ys`. -/
 instance : SMul ℂ (AdditiveHullHom A xs ys) := ⟨fun c f ↦ ⟨fun j i ↦ c • f.entry j i⟩⟩
 
-/-- Entrywise additive commutative group structure on `AdditiveHullHom A xs ys`. -/
 instance instAddCommGroup : AddCommGroup (AdditiveHullHom A xs ys) where
   add_assoc _ _ _ := by ext; exact add_assoc _ _ _
   zero_add _ := by ext; exact zero_add _
@@ -88,7 +54,6 @@ instance instAddCommGroup : AddCommGroup (AdditiveHullHom A xs ys) where
   neg_add_cancel _ := by ext; exact neg_add_cancel _
   add_comm _ _ := by ext; exact add_comm _ _
 
-/-- Entrywise complex vector space structure on `AdditiveHullHom A xs ys`. -/
 instance instModule : Module ℂ (AdditiveHullHom A xs ys) where
   one_smul _ := by ext; exact one_smul ℂ _
   mul_smul _ _ _ := by ext; exact mul_smul _ _ _
@@ -107,7 +72,6 @@ instance instModule : Module ℂ (AdditiveHullHom A xs ys) where
     (i : Fin xs.length) : (c • f).entry j i = c • f.entry j i := rfl
 
 variable (A) in
-/-- Matrix composition of morphisms in `A.additiveHull`. -/
 def comp (g : AdditiveHullHom A ys zs) (f : AdditiveHullHom A xs ys) : AdditiveHullHom A xs zs :=
   ⟨fun k i ↦ ∑ j : Fin ys.length, A.comp (g.entry k j) (f.entry j i)⟩
 @[simp, grind =] lemma comp_entry (g : AdditiveHullHom A ys zs) (f : AdditiveHullHom A xs ys)
@@ -115,7 +79,6 @@ def comp (g : AdditiveHullHom A ys zs) (f : AdditiveHullHom A xs ys) : AdditiveH
     (comp A g f).entry k i = ∑ j : Fin ys.length, A.comp (g.entry k j) (f.entry j i) := rfl
 
 variable (A) in
-/-- Conjugate-transpose involution on morphisms in `A.additiveHull`. -/
 def starHom (f : AdditiveHullHom A xs ys) : AdditiveHullHom A ys xs :=
   ⟨fun i j ↦ A.starHom (f.entry j i)⟩
 @[simp, grind =] lemma starHom_entry (f : AdditiveHullHom A xs ys) (i : Fin xs.length)
@@ -143,19 +106,14 @@ lemma starHom_comp (g : AdditiveHullHom A ys zs) (f : AdditiveHullHom A xs ys) :
     starHom A (comp A g f) = comp A (starHom A f) (starHom A g) := by ext; simp [starHom_sum]
 end Algebraic
 
-/-! ### Column pairing, Cauchy–Schwarz, and operator norm -/
-
 section Norm
 variable (A : CStarCategory.{u, v})
 
-/-- The `A.Hom w w`-valued pairing on columns `b c : ∀ i : Fin xs.length, A.Hom w (xs.get i)`. -/
 noncomputable def colInner {w : A.Obj} {xs : List A.Obj}
     (b c : ∀ i : Fin xs.length, A.Hom w (xs.get i)) : A.Hom w w :=
   ∑ i : Fin xs.length, A.comp (A.starHom (b i)) (c i)
-/-- The column norm `√‖colInner A b b‖`. -/
 noncomputable def colNorm {w : A.Obj} {xs : List A.Obj}
     (b : ∀ i : Fin xs.length, A.Hom w (xs.get i)) : ℝ := √‖colInner A b b‖
-/-- Left action of a matrix `f : AdditiveHullHom A xs ys` on a column `b`. -/
 noncomputable def mulCol {w : A.Obj} {xs ys : List A.Obj} (f : AdditiveHullHom A xs ys)
     (b : ∀ i : Fin xs.length, A.Hom w (xs.get i)) : ∀ j : Fin ys.length, A.Hom w (ys.get j) :=
   fun j ↦ ∑ i : Fin xs.length, A.comp (f.entry j i) (b i)
@@ -284,7 +242,6 @@ private lemma colNorm_mulCol_le_sum {w : A.Obj} {xs ys : List A.Obj} (f : Additi
     _ ≤ (∑ j : Fin ys.length, ∑ i : Fin xs.length, ‖f.entry j i‖) ^ 2 :=
         Finset.sum_sq_le_sq_sum_of_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
 
-/-- Column-pairing operator norm on `AdditiveHullHom A xs ys`. -/
 noncomputable instance instNorm {xs ys : List A.Obj} : Norm (AdditiveHullHom A xs ys) where
   norm f := ↑(⨆ (w : A.Obj)
     (b : { b : ∀ i : Fin xs.length, A.Hom w (xs.get i) // colNorm A b ≤ 1 }),
@@ -404,7 +361,6 @@ lemma norm_star_comp_self {xs ys : List A.Obj} (f : AdditiveHullHom A xs ys) :
   exact le_antisymm ((norm_comp_le (starHom A f) f).trans_eq (by rw [hstar_eq, sq]))
     (sq_norm_le_norm_star_comp_self f)
 
-/-- `NormedSpace.Core` data on `AdditiveHullHom A xs ys` for the column-pairing operator norm. -/
 lemma normedSpaceCore (xs ys : List A.Obj) : NormedSpace.Core ℂ (AdditiveHullHom A xs ys) where
   norm_nonneg := norm_nonneg'
   norm_smul c f := by
@@ -437,11 +393,9 @@ lemma normedSpaceCore (xs ys : List A.Obj) : NormedSpace.Core ℂ (AdditiveHullH
     fun h ↦ h ▸ le_antisymm (by simpa using norm_le_sum_norm_entry (0 : AdditiveHullHom A xs ys))
       (norm_nonneg' _)⟩
 
-/-- Normed additive commutative group structure on `AdditiveHullHom A xs ys`. -/
 noncomputable instance instNormedAddCommGroup (xs ys : List A.Obj) :
     NormedAddCommGroup (AdditiveHullHom A xs ys) :=
   fast_instance% NormedAddCommGroup.ofCore (normedSpaceCore xs ys)
-/-- Complex normed vector space structure on `AdditiveHullHom A xs ys`. -/
 noncomputable instance instNormedSpace (xs ys : List A.Obj) :
     NormedSpace ℂ (AdditiveHullHom A xs ys) :=
   fast_instance% NormedSpace.ofCore (normedSpaceCore xs ys)
@@ -455,7 +409,6 @@ noncomputable instance instNormedSpace (xs ys : List A.Obj) :
   | empty => simp
   | insert a s ha ih => simp [Finset.sum_insert ha, ih]
 
-/-- Completeness of `AdditiveHullHom A xs ys` under the column-pairing operator norm. -/
 noncomputable instance instCompleteSpace (xs ys : List A.Obj) :
     CompleteSpace (AdditiveHullHom A xs ys) := by
   refine Metric.complete_of_cauchySeq_tendsto fun F hF ↦ ?_
@@ -488,12 +441,9 @@ noncomputable instance instCompleteSpace (xs ys : List A.Obj) :
     _ = ε := by simp only [δ, Nat.cast_mul]; rw [mul_div_cancel₀ _ (by positivity)]
 end Norm
 
-/-! ### Block embeddings -/
-
 section Embed
 variable {A : CStarCategory.{u, v}}
 
-/-- Transport a morphism across object equalities. -/
 def castHom {x x' y y' : A.Obj} (hx : x = x') (hy : y = y') (a : A.Hom x y) : A.Hom x' y' :=
   hx ▸ hy ▸ a
 @[simp] lemma castHom_rfl {x y : A.Obj} (a : A.Hom x y) : castHom rfl rfl a = a := rfl
@@ -517,9 +467,6 @@ variable {xs ys zs ws : List A.Obj}
   (embX : Fin xs.length ↪ Fin zs.length) (hX : ∀ i, zs.get (embX i) = xs.get i)
   (embY : Fin ys.length ↪ Fin ws.length) (hY : ∀ j, ws.get (embY j) = ys.get j)
 
-/-- Embed `f : AdditiveHullHom A xs ys` into `AdditiveHullHom A zs ws` along index injections
-`embX : Fin xs.length ↪ Fin zs.length` and `embY : Fin ys.length ↪ Fin ws.length` preserving
-objects, padding missing entries with `0`. -/
 noncomputable def embedHom (f : AdditiveHullHom A xs ys) : AdditiveHullHom A zs ws := by
   classical exact ⟨fun l k ↦ if hl : ∃ j : Fin ys.length, embY j = l then
     if hk : ∃ i : Fin xs.length, embX i = k then
@@ -610,7 +557,6 @@ lemma embedHom_comp {xs ys zs us vs ws : List A.Obj}
     exact Finset.sum_eq_zero fun m _ ↦ by
       rw [embedHom_apply_of_not_mem_right _ _ _ _ _ m hk, A.comp_zero]
 
-/-- Diagonal identity matrix in `AdditiveHullHom A xs xs` when `A` is unital. -/
 noncomputable def idHom [A.HasIdentities] (xs : List A.Obj) : AdditiveHullHom A xs xs :=
   ⟨fun j i ↦ @dite _ (i = j) (Classical.propDecidable _)
     (fun h ↦ h ▸ A.idObj (xs.get i)) (fun _ ↦ 0)⟩
@@ -638,12 +584,9 @@ lemma starHom_idHom [A.HasIdentities] (xs : List A.Obj) :
 end Embed
 end AdditiveHullHom
 
-/-! ### Intrinsic additive hull `CStarCategory` -/
-
 section AdditiveHullCategory
 open AdditiveHullHom
 
-/-- The Banach $*$-category underlying the intrinsic additive hull of `A`. -/
 noncomputable def additiveHullBanach (A : CStarCategory.{u, v}) : BanachStarCategory.{u, v} where
   Obj := List A.Obj
   Hom xs ys := AdditiveHullHom A xs ys
@@ -660,11 +603,9 @@ noncomputable def additiveHullBanach (A : CStarCategory.{u, v}) : BanachStarCate
   starHom_smul c f := starHom_smul c f
   starHom_comp g f := starHom_comp g f
 
-/-- Index embedding of `xs` into the left block of `xs ++ ys`. -/
 def appendLeftEmb {α : Type u} (xs ys : List α) : Fin xs.length ↪ Fin (xs ++ ys).length :=
   ⟨fun i ↦ Fin.cast List.length_append.symm (Fin.castAdd ys.length i),
     fun _ _ h ↦ Fin.ext (by simpa using congrArg Fin.val h)⟩
-/-- Index embedding of `ys` into the right block of `xs ++ ys`. -/
 def appendRightEmb {α : Type u} (xs ys : List α) : Fin ys.length ↪ Fin (xs ++ ys).length :=
   ⟨fun j ↦ Fin.cast List.length_append.symm (Fin.natAdd xs.length j),
     fun _ _ h ↦ Fin.ext (by
@@ -690,9 +631,6 @@ private lemma append_cases {α : Type u} (xs ys : List α) (k : Fin (xs ++ ys).l
   · have hlen : k.1 < xs.length + ys.length := by simpa [List.length_append] using k.2
     exact Or.inr ⟨⟨k.1 - xs.length, by omega⟩, Fin.ext (by simp only [appendRightEmb_val]; omega)⟩
 
-/-- The intrinsic additive hull `A.additiveHull` of a $C^*$-category `A`. Objects are finite lists
-of objects of `A`, morphisms are matrices of morphisms in `A`, and the norm is the column-pairing
-operator norm. -/
 noncomputable def additiveHull (A : CStarCategory.{u, v}) : CStarCategory.{u, v} :=
   ofSpectrumNonneg (additiveHullBanach A) (fun f ↦ AdditiveHullHom.norm_star_comp_self f)
     (fun {xs ys} f ↦ by
@@ -748,7 +686,6 @@ noncomputable def additiveHull (A : CStarCategory.{u, v}) : CStarCategory.{u, v}
     A.additiveHull.comp g f = comp A g f := rfl
 @[simp, grind =] lemma additiveHull_starHom (A : CStarCategory.{u, v}) {xs ys : List A.Obj}
     (f : AdditiveHullHom A xs ys) : A.additiveHull.starHom f = starHom A f := rfl
-/-- When `A` is unital, its additive hull `A.additiveHull` is also unital. -/
 noncomputable instance instHasIdentitiesAdditiveHull (A : CStarCategory.{u, v})
     [A.HasIdentities] : A.additiveHull.HasIdentities where
   idObj xs := idHom xs
@@ -756,16 +693,12 @@ noncomputable instance instHasIdentitiesAdditiveHull (A : CStarCategory.{u, v})
   comp_idObj {xs ys} f := comp_idHom (A := A) (xs := xs) (ys := ys) f
 @[simp, grind =] lemma additiveHull_idObj (A : CStarCategory.{u, v}) [A.HasIdentities]
     (xs : List A.Obj) : (A.additiveHull.idObj xs : AdditiveHullHom A xs xs) = idHom xs := rfl
-/-- Morphisms in `A.additiveHull` out of the empty list form a zero space. -/
 theorem additiveHull_subsingleton_of_nil_left (A : CStarCategory.{u, v}) (ys : List A.Obj) :
     Subsingleton (A.additiveHull.Hom [] ys) :=
   ⟨fun f g ↦ AdditiveHullHom.ext (x := f) (y := g) (funext fun _ ↦ funext fun i ↦ Fin.elim0 i)⟩
-/-- Morphisms in `A.additiveHull` into the empty list form a zero space. -/
 theorem additiveHull_subsingleton_of_nil_right (A : CStarCategory.{u, v}) (xs : List A.Obj) :
     Subsingleton (A.additiveHull.Hom xs []) :=
   ⟨fun f g ↦ AdditiveHullHom.ext (x := f) (y := g) (funext fun j ↦ Fin.elim0 j)⟩
-/-- Canonical full, faithful, isometric singleton inclusion `A ↪ A.additiveHull` sending `x`
-to `[x]` and `a : A.Hom x y` to the `1 × 1` matrix `[a]`. -/
 noncomputable def toAdditiveHull (A : CStarCategory.{u, v}) : CStarFunctor A A.additiveHull where
   obj x := [x]
   map {x y} a := ⟨fun j i ↦ castHom (by simp [Fin.eq_zero i]) (by simp [Fin.eq_zero j]) a⟩
@@ -783,26 +716,21 @@ noncomputable def toAdditiveHull (A : CStarCategory.{u, v}) : CStarFunctor A A.a
     (a : A.Hom x y) (j : Fin ([y] : List A.Obj).length) (i : Fin ([x] : List A.Obj).length) :
     (A.toAdditiveHull.map a : AdditiveHullHom A [x] [y]).entry j i =
       castHom (by simp [Fin.eq_zero i]) (by simp [Fin.eq_zero j]) a := rfl
-/-- The singleton inclusion `A.toAdditiveHull` is faithful. -/
 theorem toAdditiveHull_isFaithful (A : CStarCategory.{u, v}) : A.toAdditiveHull.IsFaithful :=
   fun x y _ _ hfg ↦ by simpa using congrArg (fun M : AdditiveHullHom A [x] [y] ↦ M.entry 0 0) hfg
-/-- The singleton inclusion `A.toAdditiveHull` is full. -/
 theorem toAdditiveHull_isFull (A : CStarCategory.{u, v}) : A.toAdditiveHull.IsFull :=
   fun x y M ↦
     let M' : AdditiveHullHom A [x] [y] := M
     ⟨M'.entry 0 0, by
       change AdditiveHullHom.mk _ = M'; ext j i; rw [Fin.eq_zero j, Fin.eq_zero i]; rfl⟩
-/-- The singleton inclusion `A.toAdditiveHull` is isometric on every morphism space. -/
 theorem toAdditiveHull_norm_map (A : CStarCategory.{u, v}) {x y : A.Obj} (a : A.Hom x y) :
     ‖A.toAdditiveHull.map a‖ = ‖a‖ :=
   A.toAdditiveHull.norm_map_eq_of_faithful A.toAdditiveHull_isFaithful a
-/-- When `A` is unital, `A.toAdditiveHull` is a unital $C^*$-functor. -/
 theorem toAdditiveHull_isUnitalFunctor (A : CStarCategory.{u, v}) [A.HasIdentities] :
     A.toAdditiveHull.IsUnitalFunctor := fun x ↦ by
   change AdditiveHullHom.mk _ = idHom [x]
   ext j i; rw [Fin.eq_zero j, Fin.eq_zero i]; simp [idHom_entry]
 end AdditiveHullCategory
-/-- `A.additiveHull` is unital if and only if `A` is unital. -/
 theorem additiveHull_isUnital_iff (A : CStarCategory.{u, v}) :
     A.additiveHull.IsUnital ↔ A.IsUnital := by
   refine ⟨fun ⟨hId⟩ ↦ A.isUnital_iff_exists.mpr ?_, fun ⟨_⟩ ↦ ⟨inferInstance⟩⟩
@@ -817,8 +745,6 @@ theorem additiveHull_isUnital_iff (A : CStarCategory.{u, v}) :
   · rw [A.toAdditiveHull.map_comp, hid_eq x]
     exact @HasIdentities.comp_idObj A.additiveHull hId [x] [y] (A.toAdditiveHull.map f)
 
-/-! ### Finite $*$-direct sums and universal property of the additive hull -/
-
 section DirectSums
 open AdditiveHullHom
 lemma idHom_entry_self {A : CStarCategory.{u, v}} [A.HasIdentities]
@@ -827,8 +753,6 @@ lemma idHom_entry_self {A : CStarCategory.{u, v}} [A.HasIdentities]
 lemma idHom_entry_of_ne {A : CStarCategory.{u, v}} [A.HasIdentities]
     (xs : List A.Obj) {j i : Fin xs.length} (h : i ≠ j) :
     (idHom xs).entry j i = 0 := by simp [idHom_entry, h]
-/-- Any finite family of isometries into `s` in a unital $C^*$-category `B` whose range projections
-sum to `idObj s` is automatically pairwise orthogonal. -/
 theorem starHom_comp_eq_zero_of_sum_comp_starHom_eq_idObj
     {B : CStarCategory.{u, v}} [B.HasIdentities] {n : ℕ} {x : Fin n → B.Obj} {s : B.Obj}
     {ι : ∀ i : Fin n, B.Hom (x i) s} (h_iso : ∀ i : Fin n, B.IsIsometry (ι i))
@@ -854,8 +778,6 @@ theorem starHom_comp_eq_zero_of_sum_comp_starHom_eq_idObj
 section IndexedDirectSum
 variable {B : CStarCategory.{u, v}} [B.HasIdentities] {n : ℕ} {x : Fin n → B.Obj} {s₁ s₂ : B.Obj}
   {ι₁ : ∀ i : Fin n, B.Hom (x i) s₁} {ι₂ : ∀ i : Fin n, B.Hom (x i) s₂}
-/-- Canonical unitary isomorphism `s₁ ≅ s₂` between any two `Fin n`-indexed $*$-direct sums of the
-same family `x : Fin n → B.Obj` in a unital $C^*$-category `B`. -/
 noncomputable def directSumUnitaryIso (h_iso₁ : ∀ i, B.IsIsometry (ι₁ i))
     (h_id₁ : (∑ i, B.comp (ι₁ i) (B.starHom (ι₁ i))) = B.idObj s₁)
     (h_iso₂ : ∀ i, B.IsIsometry (ι₂ i))
@@ -896,7 +818,6 @@ lemma directSumUnitaryIso_comp_inHom (h_iso₁ : ∀ i, B.IsIsometry (ι₁ i))
     fun m _ hmi ↦ by rw [B.comp_assoc,
       B.starHom_comp_eq_zero_of_sum_comp_starHom_eq_idObj h_iso₁ h_id₁ hmi.symm, B.comp_zero]]
   rw [B.comp_assoc, (B.isIsometry_iff _).mp (h_iso₁ i), B.comp_idObj]
-/-- Uniqueness of the morphism intertwining two `Fin n`-indexed $*$-direct-sum inclusion systems. -/
 theorem eq_directSumUnitaryIso_hom {h_iso₁ : ∀ i, B.IsIsometry (ι₁ i)}
     (h_id₁ : (∑ i, B.comp (ι₁ i) (B.starHom (ι₁ i))) = B.idObj s₁)
     {h_iso₂ : ∀ i, B.IsIsometry (ι₂ i)}
@@ -908,9 +829,6 @@ theorem eq_directSumUnitaryIso_hom {h_iso₁ : ∀ i, B.IsIsometry (ι₁ i)}
     _ = ∑ i, B.comp (ι₂ i) (B.starHom (ι₁ i)) := by
         rw [comp_sum]; exact Finset.sum_congr rfl fun i _ ↦ by rw [← B.comp_assoc, hv i]
 end IndexedDirectSum
-/-- Predicate asserting that `s` with structure maps `ι i : B.Hom (xs.get i) s` is a finite
-$*$-direct sum of `xs` in a unital $C^*$-category `B`: every `ι i` is an isometry and
-`∑ i, ι i ∘ (ι i)^* = idObj s`. -/
 def IsDirectSum {B : CStarCategory.{u, v}} [B.HasIdentities] (xs : List B.Obj) (s : B.Obj)
     (ι : ∀ i : Fin xs.length, B.Hom (xs.get i) s) : Prop :=
   (∀ i : Fin xs.length, B.IsIsometry (ι i)) ∧
@@ -923,22 +841,17 @@ lemma isDirectSum_def {B : CStarCategory.{u, v}} [B.HasIdentities] (xs : List B.
     (xs : List B.Obj) (s : B.Obj) (ι : ∀ i : Fin xs.length, B.Hom (xs.get i) s) :
     B.IsDirectSum xs s ι ↔ (∀ i, B.IsIsometry (ι i)) ∧
       (∑ i, B.comp (ι i) (B.starHom (ι i))) = B.idObj s := Iff.rfl
-/-- Structure maps of a finite $*$-direct sum are automatically pairwise orthogonal. -/
 theorem IsDirectSum.starHom_comp_of_ne {B : CStarCategory.{u, v}} [B.HasIdentities]
     {xs : List B.Obj} {s : B.Obj} {ι : ∀ i : Fin xs.length, B.Hom (xs.get i) s}
     (h : B.IsDirectSum xs s ι) {i j : Fin xs.length} (hij : i ≠ j) :
     B.comp (B.starHom (ι j)) (ι i) = 0 :=
   B.starHom_comp_eq_zero_of_sum_comp_starHom_eq_idObj h.1 h.2 hij
-/-- Equivalence of `IsDirectSum` with the three-condition formulation including pairwise
-orthogonality. -/
 theorem isDirectSum_iff_with_orth {B : CStarCategory.{u, v}} [B.HasIdentities]
     (xs : List B.Obj) (s : B.Obj) (ι : ∀ i : Fin xs.length, B.Hom (xs.get i) s) :
     B.IsDirectSum xs s ι ↔ (∀ i, B.IsIsometry (ι i)) ∧
       (∀ ⦃i j⦄, i ≠ j → B.comp (B.starHom (ι j)) (ι i) = 0) ∧
       (∑ i, B.comp (ι i) (B.starHom (ι i))) = B.idObj s :=
   ⟨fun h ↦ ⟨h.1, fun _ _ hij ↦ h.starHom_comp_of_ne hij, h.2⟩, fun h ↦ ⟨h.1, h.2.2⟩⟩
-/-- Canonical unitary isomorphism `s₁ ≅ s₂` between any two finite $*$-direct sums `(s₁, ι₁)` and
-`(s₂, ι₂)` of the same list `xs` in `B`. -/
 noncomputable def IsDirectSum.unitaryIso {B : CStarCategory.{u, v}} [B.HasIdentities]
     {xs : List B.Obj} {s₁ s₂ : B.Obj} {ι₁ : ∀ i, B.Hom (xs.get i) s₁}
     {ι₂ : ∀ i, B.Hom (xs.get i) s₂} (h₁ : B.IsDirectSum xs s₁ ι₁) (h₂ : B.IsDirectSum xs s₂ ι₂) :
@@ -948,14 +861,12 @@ noncomputable def IsDirectSum.unitaryIso {B : CStarCategory.{u, v}} [B.HasIdenti
     {ι₂ : ∀ i, B.Hom (xs.get i) s₂} (h₁ : B.IsDirectSum xs s₁ ι₁) (h₂ : B.IsDirectSum xs s₂ ι₂)
     (i : Fin xs.length) : B.comp (h₁.unitaryIso h₂).hom (ι₁ i) = ι₂ i :=
   B.directSumUnitaryIso_comp_inHom h₁.1 h₁.2 i
-/-- Uniqueness of the comparison isomorphism between two finite $*$-direct sums. -/
 theorem IsDirectSum.eq_unitaryIso_hom {B : CStarCategory.{u, v}} [B.HasIdentities]
     {xs : List B.Obj} {s₁ s₂ : B.Obj} {ι₁ : ∀ i, B.Hom (xs.get i) s₁}
     {ι₂ : ∀ i, B.Hom (xs.get i) s₂} (h₁ : B.IsDirectSum xs s₁ ι₁) (h₂ : B.IsDirectSum xs s₂ ι₂)
     {v : B.Hom s₁ s₂} (hv : ∀ i, B.comp v (ι₁ i) = ι₂ i) : v = (h₁.unitaryIso h₂).hom :=
   B.eq_directSumUnitaryIso_hom h₁.2 (h_iso₂ := h₂.1) (h_id₂ := h₂.2) hv
 namespace AdditiveHull
-/-- Canonical column inclusion `[xs.get i] → xs` in `A.additiveHull` when `A` is unital. -/
 noncomputable def inSingleton {A : CStarCategory.{u, v}} [A.HasIdentities]
     (xs : List A.Obj) (i : Fin xs.length) : AdditiveHullHom A [xs.get i] xs :=
   ⟨fun j k ↦ @dite _ (i = j) (Classical.propDecidable _)
@@ -975,7 +886,6 @@ private lemma comp_castHom_idObj_starHom {A : CStarCategory.{u, v}} [A.HasIdenti
     A.comp (castHom hx hy (A.idObj x)) (A.starHom (castHom hx hy (A.idObj x))) = A.idObj z := by
   subst hx hy; rw [castHom_rfl, A.starHom_idObj, A.idObj_comp]
 
-/-- Each singleton column inclusion `inSingleton xs i` is an isometry in `A.additiveHull`. -/
 theorem isIsometry_inSingleton {A : CStarCategory.{u, v}} [A.HasIdentities]
     (xs : List A.Obj) (i : Fin xs.length) : A.additiveHull.IsIsometry (inSingleton xs i) := by
   classical
@@ -985,7 +895,6 @@ theorem isIsometry_inSingleton {A : CStarCategory.{u, v}} [A.HasIdentities]
       simp [inSingleton_entry, Ne.symm hji]]
   simp only [starHom_entry, inSingleton_entry, ↓reduceDIte]
   exact comp_starHom_castHom_idObj _ _
-/-- Range projections of `inSingleton xs i` sum to `idHom xs`. -/
 theorem sum_inSingleton_comp_starHom {A : CStarCategory.{u, v}} [A.HasIdentities]
     (xs : List A.Obj) :
     (∑ i : Fin xs.length, comp A (inSingleton xs i) (starHom A (inSingleton xs i))) = idHom xs := by
@@ -1002,10 +911,8 @@ theorem sum_inSingleton_comp_starHom {A : CStarCategory.{u, v}} [A.HasIdentities
   · rw [idHom_entry_of_ne xs hij, show (inSingleton xs j).entry i 0 = 0 from by
       simp [inSingleton_entry, Ne.symm hij]; rfl, A.starHom_zero, A.comp_zero]
 
-/-- Transport the source object list of an `AdditiveHullHom` along an equality. -/
 def castSrc {A : CStarCategory.{u, v}} {xs xs' ys : List A.Obj} (h : xs = xs')
     (f : AdditiveHullHom A xs ys) : AdditiveHullHom A xs' ys := h ▸ f
-/-- Canonical column inclusion `(xs.map (fun x ↦ [x])).get i → xs` in `A.additiveHull`. -/
 noncomputable def inSingletonMap {A : CStarCategory.{u, v}} [A.HasIdentities]
     (xs : List A.Obj) (i : Fin (xs.map (fun x ↦ [x])).length) :
     AdditiveHullHom A ((xs.map (fun x ↦ [x])).get i) xs :=
@@ -1017,7 +924,6 @@ private lemma comp_castSrc_starHom {A : CStarCategory.{u, v}} {xs xs' ys : List 
     (h : xs = xs') (f : AdditiveHullHom A xs ys) :
     comp A (castSrc h f) (starHom A (castSrc h f)) = comp A f (starHom A f) := by subst h; rfl
 
-/-- Every list `xs` in `A.additiveHull` is the $*$-direct sum of its singletons `[xs.get i]`. -/
 theorem isDirectSum_inSingleton {A : CStarCategory.{u, v}} [A.HasIdentities] (xs : List A.Obj) :
     A.additiveHull.IsDirectSum (xs.map (fun x ↦ [x])) xs (inSingletonMap xs) := by
   refine ⟨fun i ↦ (isIsometry_castSrc _ _).mpr (isIsometry_inSingleton xs _), ?_⟩
@@ -1031,30 +937,25 @@ theorem isDirectSum_inSingleton {A : CStarCategory.{u, v}} [A.HasIdentities] (xs
 
 lemma reflEmb_get {α : Type u} (xs : List α) (i : Fin xs.length) :
     xs.get ((Function.Embedding.refl (Fin xs.length)) i) = xs.get i := rfl
-/-- Left inclusion `xs → xs ++ ys` for binary direct sums in `A.additiveHull`. -/
 noncomputable def inLeft {A : CStarCategory.{u, v}} [A.HasIdentities]
     (xs ys : List A.Obj) : AdditiveHullHom A xs (xs ++ ys) :=
   embedHom (Function.Embedding.refl (Fin xs.length)) (reflEmb_get xs)
     (appendLeftEmb xs ys) (appendLeftEmb_get xs ys) (idHom xs)
-/-- Right inclusion `ys → xs ++ ys` for binary direct sums in `A.additiveHull`. -/
 noncomputable def inRight {A : CStarCategory.{u, v}} [A.HasIdentities]
     (xs ys : List A.Obj) : AdditiveHullHom A ys (xs ++ ys) :=
   embedHom (Function.Embedding.refl (Fin ys.length)) (reflEmb_get ys)
     (appendRightEmb xs ys) (appendRightEmb_get xs ys) (idHom ys)
 
-/-- The left block inclusion `inLeft xs ys` is an isometry in `A.additiveHull`. -/
 theorem isIsometry_inLeft {A : CStarCategory.{u, v}} [A.HasIdentities] (xs ys : List A.Obj) :
     A.additiveHull.IsIsometry (inLeft xs ys) := by
   change comp A (starHom A (inLeft xs ys)) (inLeft xs ys) = idHom xs
   rw [inLeft, embedHom_starHom, embedHom_comp, starHom_idHom, idHom_comp]
   ext j i; exact (embedHom_apply _ _ _ _ _ j i).trans (castHom_rfl _)
-/-- The right block inclusion `inRight xs ys` is an isometry in `A.additiveHull`. -/
 theorem isIsometry_inRight {A : CStarCategory.{u, v}} [A.HasIdentities] (xs ys : List A.Obj) :
     A.additiveHull.IsIsometry (inRight xs ys) := by
   change comp A (starHom A (inRight xs ys)) (inRight xs ys) = idHom ys
   rw [inRight, embedHom_starHom, embedHom_comp, starHom_idHom, idHom_comp]
   ext j i; exact (embedHom_apply _ _ _ _ _ j i).trans (castHom_rfl _)
-/-- Orthogonality `(inRight xs ys)^* ∘ inLeft xs ys = 0` in `A.additiveHull`. -/
 theorem starHom_inRight_comp_inLeft {A : CStarCategory.{u, v}} [A.HasIdentities]
     (xs ys : List A.Obj) : comp A (starHom A (inRight xs ys)) (inLeft xs ys) = 0 := by
   ext j i; rw [comp_entry, zero_entry]; refine Finset.sum_eq_zero fun k _ ↦ ?_
@@ -1067,8 +968,6 @@ theorem starHom_inRight_comp_inLeft {A : CStarCategory.{u, v}} [A.HasIdentities]
       (fun ⟨m, hm⟩ ↦ appendLeftEmb_ne_appendRightEmb xs ys m n hm), A.comp_zero]
 private lemma castHom_idObj_same {A : CStarCategory.{u, v}} [A.HasIdentities] {x y : A.Obj}
     (h : x = y) : castHom h h (A.idObj x) = A.idObj y := by subst h; rfl
-/-- Partition of unity `inLeft ∘ inLeft^* + inRight ∘ inRight^* = idObj (xs ++ ys)` in
-`A.additiveHull`. -/
 theorem inLeft_comp_starHom_add_inRight {A : CStarCategory.{u, v}} [A.HasIdentities]
     (xs ys : List A.Obj) :
     comp A (inLeft xs ys) (starHom A (inLeft xs ys)) +
@@ -1120,7 +1019,6 @@ variable {A : CStarCategory.{u₁, v₁}} {B : CStarCategory.{u₂, v₂}} (F : 
   (sumObj : List A.Obj → B.Obj)
   (inHom : ∀ (xs : List A.Obj) (i : Fin xs.length), B.Hom (F.obj (xs.get i)) (sumObj xs))
 
-/-- Block-matrix sum realizing the action of `liftAdditiveHull` on morphisms. -/
 noncomputable def liftAdditiveHullMap {xs ys : List A.Obj}
     (f : AdditiveHullHom A xs ys) : B.Hom (sumObj xs) (sumObj ys) :=
   ∑ j : Fin ys.length, ∑ i : Fin xs.length,
@@ -1128,9 +1026,6 @@ noncomputable def liftAdditiveHullMap {xs ys : List A.Obj}
 
 variable [B.HasIdentities]
 
-/-- Universal property of `A.additiveHull`: any $C^*$-functor `F : CStarFunctor A B` into a unital
-$C^*$-category `B` equipped with chosen objects `sumObj xs` and pairwise orthogonal isometric
-inclusions `inHom xs i` extends canonically to a $C^*$-functor `A.additiveHull → B`. -/
 noncomputable def liftAdditiveHull
     (h_iso : ∀ (xs : List A.Obj) (i : Fin xs.length), B.IsIsometry (inHom xs i))
     (h_orth : ∀ (xs : List A.Obj) ⦃i j : Fin xs.length⦄,
@@ -1183,8 +1078,6 @@ noncomputable def liftAdditiveHull
       CStarCategory.starHom_sum, B.starHom_comp, B.starHom_involutive, B.comp_assoc]
     exact Finset.sum_comm
 
-/-- Canonical unitary isomorphism `F.obj x ≅ sumObj [x]` comparing `F` with `F.liftAdditiveHull`
-composed with `A.toAdditiveHull`. -/
 noncomputable def liftAdditiveHullUnitaryIso (h_iso : ∀ xs i, B.IsIsometry (inHom xs i))
     (h_id : ∀ xs, (∑ i, B.comp (inHom xs i) (B.starHom (inHom xs i))) = B.idObj (sumObj xs))
     (x : A.Obj) : B.UnitaryIso (F.obj x) (sumObj [x]) where
@@ -1209,8 +1102,6 @@ lemma liftAdditiveHull_map {xs ys : List A.Obj} (f : AdditiveHullHom A xs ys) :
       ∑ j : Fin ys.length, ∑ i : Fin xs.length,
         B.comp (inHom ys j) (B.comp (F.map (f.entry j i)) (B.starHom (inHom xs i))) := rfl
 
-/-- When `A` is unital, `F` is unital, and `inHom` satisfies the direct-sum partition of unity,
-`F.liftAdditiveHull` is a unital $C^*$-functor. -/
 theorem liftAdditiveHull_isUnitalFunctor [A.HasIdentities] (hF : F.IsUnitalFunctor)
     (h_id : ∀ xs, (∑ i, B.comp (inHom xs i) (B.starHom (inHom xs i))) = B.idObj (sumObj xs)) :
     (F.liftAdditiveHull sumObj inHom h_iso h_orth).IsUnitalFunctor := fun xs ↦ by
@@ -1225,8 +1116,6 @@ theorem liftAdditiveHull_isUnitalFunctor [A.HasIdentities] (hF : F.IsUnitalFunct
   change liftAdditiveHullMap F sumObj inHom (AdditiveHullHom.idHom xs') = B.idObj (sumObj xs')
   dsimp only [liftAdditiveHullMap]; simp_rw [hj]; exact h_id xs'
 
-/-- Naturality of `liftAdditiveHullUnitaryIso`: `(liftAdditiveHull.comp A.toAdditiveHull)` agrees
-with `F` up to conjugation by `inHom [x] 0`. -/
 theorem liftAdditiveHull_comp_toAdditiveHull_naturality {x y : A.Obj} (a : A.Hom x y) :
     B.comp (((F.liftAdditiveHull sumObj inHom h_iso h_orth).map (A.toAdditiveHull.map a) :
         B.Hom (sumObj [x]) (sumObj [y]))) (inHom [x] 0) = B.comp (inHom [y] 0) (F.map a) := by
@@ -1246,7 +1135,6 @@ theorem liftAdditiveHull_comp_toAdditiveHull_naturality {x y : A.Obj} (a : A.Hom
     B.comp (x := F.obj x) (y := F.obj y) (z := sumObj [y]) iy (F.map a)
   rw [hlhs, B.comp_assoc, B.comp_assoc (F.map a), hiso_x, B.comp_idObj]
 
-/-- Uniqueness of `F.liftAdditiveHull` for a fixed direct-sum system `(sumObj, inHom)`. -/
 theorem liftAdditiveHull_unique
     (h_id : ∀ xs, (∑ i, B.comp (inHom xs i) (B.starHom (inHom xs i))) = B.idObj (sumObj xs))
     (G : CStarFunctor A.additiveHull B) (hG_obj : G.obj = sumObj)
@@ -1287,9 +1175,6 @@ variable {A : CStarCategory.{u₁, v₁}} {B : CStarCategory.{u₂, v₂}} [B.Ha
   (sumObj₂ : List A.Obj → B.Obj)
   (inHom₂ : ∀ (xs : List A.Obj) (i : Fin xs.length), B.Hom (F.obj (xs.get i)) (sumObj₂ xs))
 
-/-- Canonical natural unitary isomorphism `sumObj₁ xs ≅ sumObj₂ xs` comparing the additive-hull
-extensions of `F` defined using any two direct-sum systems `(sumObj₁, inHom₁)` and
-`(sumObj₂, inHom₂)`. -/
 noncomputable def liftAdditiveHullChangeSumIso (h_iso₁ : ∀ xs i, B.IsIsometry (inHom₁ xs i))
     (h_id₁ : ∀ xs, (∑ i, B.comp (inHom₁ xs i) (B.starHom (inHom₁ xs i))) = B.idObj (sumObj₁ xs))
     (h_iso₂ : ∀ xs i, B.IsIsometry (inHom₂ xs i))
@@ -1311,9 +1196,6 @@ lemma liftAdditiveHullChangeSumIso_comp_inHom (xs : List A.Obj) (i : Fin xs.leng
       xs).hom (inHom₁ xs i) = inHom₂ xs i :=
   B.directSumUnitaryIso_comp_inHom (h_iso₁ xs) (h_id₁ xs) i
 
-/-- Uniqueness up to natural unitary isomorphism across direct-sum systems:
-`liftAdditiveHullChangeSumIso` intertwines `F.liftAdditiveHull sumObj₁ inHom₁` and
-`F.liftAdditiveHull sumObj₂ inHom₂` on every morphism `f` of `A.additiveHull`. -/
 theorem liftAdditiveHull_changeSum_naturality
     {h_orth₁ : ∀ xs ⦃i j⦄, i ≠ j → B.comp (B.starHom (inHom₁ xs j)) (inHom₁ xs i) = 0}
     {h_orth₂ : ∀ xs ⦃i j⦄, i ≠ j → B.comp (B.starHom (inHom₂ xs j)) (inHom₂ xs i) = 0}
@@ -1342,8 +1224,6 @@ theorem liftAdditiveHull_changeSum_naturality
     F.liftAdditiveHullChangeSumIso_comp_inHom sumObj₁ inHom₁ sumObj₂ inHom₂ ys j,
     B.comp_assoc (inHom₂ ys j), B.comp_assoc (F.map (f.entry j i)), h_star_u i]
 
-/-- Uniqueness of the comparison unitary isomorphism: `liftAdditiveHullChangeSumIso` is the unique
-morphism `sumObj₁ xs → sumObj₂ xs` intertwining `inHom₁ xs` and `inHom₂ xs`. -/
 theorem liftAdditiveHull_changeSum_unique {xs : List A.Obj} {v : B.Hom (sumObj₁ xs) (sumObj₂ xs)}
     (hv : ∀ i : Fin xs.length, B.comp v (inHom₁ xs i) = inHom₂ xs i) :
     v = (F.liftAdditiveHullChangeSumIso sumObj₁ inHom₁ sumObj₂ inHom₂ h_iso₁ h_id₁ h_iso₂ h_id₂
@@ -1354,14 +1234,10 @@ end ChangeSum
 end LiftAdditiveHull
 end CStarFunctor
 
-/-! ### Non-vacuity witnesses -/
-
 namespace CStarCategory
 section Witnesses
 open scoped ZeroAtInfty
 
-/-- Positive `[Nontrivial]` non-vacuity witness: in `(ofCStarAlgebra ℂ).additiveHull`, `[u, u]` has
-a nontrivial `2 × 2` endomorphism algebra and is the $*$-direct sum of its singletons. -/
 theorem isDirectSum_inSingleton_complex_witness :
     let C := ofCStarAlgebra.{0, 0} ℂ
     let xs : List C.Obj := [PUnit.unit, PUnit.unit]
@@ -1374,8 +1250,6 @@ theorem isDirectSum_inSingleton_complex_witness :
   rw [idHom_entry_self, AdditiveHullHom.zero_entry] at h00
   exact one_ne_zero (show (1 : ℂ) = 0 from h00)
 
-/-- Negative `[Nontrivial]` non-vacuity witness: on the same nontrivial `2 × 2` endomorphism
-carrier in `(ofCStarAlgebra ℂ).additiveHull`, the zero family fails `IsDirectSum`. -/
 theorem not_isDirectSum_zero_complex_witness :
     let C := ofCStarAlgebra.{0, 0} ℂ
     let xs : List C.Obj := [PUnit.unit, PUnit.unit]
@@ -1394,8 +1268,6 @@ theorem not_isDirectSum_zero_complex_witness :
       by rw [AdditiveHullHom.zero_entry, C.zero_comp]] at h00
   exact zero_ne_one (show (0 : ℂ) = 1 from h00)
 
-/-- Non-unital `[Nontrivial]` non-vacuity witness: `(ofCStarAlgebra C₀(ℕ, ℂ)).additiveHull` has
-nontrivial `2 × 2` matrix morphism spaces while failing `IsUnital`. -/
 theorem not_isUnital_additiveHull_zeroAtInfty_nat :
     let A₀ := ofCStarAlgebra.{0, 0} C₀(ℕ, ℂ)
     let xs : List A₀.Obj := [PUnit.unit, PUnit.unit]

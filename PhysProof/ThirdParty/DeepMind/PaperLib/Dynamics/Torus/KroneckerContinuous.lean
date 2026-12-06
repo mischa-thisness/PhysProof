@@ -12,42 +12,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.Dynamics.Torus.KroneckerApp
 
 import Mathlib.Analysis.Real.Cardinality
 
-/-!
-# Continuous-Multiplier Simultaneous Kronecker Approximation
-
-This module develops continuous positive real-multiplier simultaneous Kronecker Diophantine
-approximation for $\mathbb{Q}$-linearly independent families $s : \iota \to \mathbb{R}$ over a
-finite index type $\iota$, together with Mondal's open-interval partition lemma into $Q$ equal
-subintervals of $(0, 1)$ modulo $1$.
-
-By uncountability of $(0, \infty)$ against the countability of rational linear combinations,
-every $\mathbb{Q}$-linearly independent family $s : \iota \to \mathbb{R}$ admits a positive
-scaling $t > 0$ such that $\{1\} \cup \{t s_j \mid j \in \iota\}$ remains $\mathbb{Q}$-linearly
-independent. Applying integer-multiplier Kronecker approximation to $t s$ with multiplier $q \ge 1$
-then produces $r = q t > 0$ simultaneously approximating any real target modulo $\mathbb{Z}^\iota$,
-yielding density of $\{r s \bmod \mathbb{Z}^\iota \mid r > 0\}$ in `UnitAddTorus ι` and Mondal's
-partition lemma.
-
-## Main declarations
-
-- `UnitAddTorus.exists_pos_linearIndependent_option_smul`,
-  `UnitAddTorus.exists_pos_linearIndependent_cons_smul`
-- `UnitAddTorus.exists_pos_abs_mul_sub_sub_lt`,
-  `UnitAddTorus.denseRange_pos_smul_torusMk`,
-  `UnitAddTorus.exists_pos_dist_torusMk_lt`
-- `UnitAddTorus.exists_pos_mem_Ioo_div_mod_one`,
-  `UnitAddTorus.exists_pos_mem_Ioo_div_mod_one_finset`,
-  `UnitAddTorus.exists_pos_mem_Ioo_div_mod_one_set`
-- `UnitAddTorus.linearIndependent_vecCons_one_sqrt_two`,
-  `UnitAddTorus.exists_pos_abs_mul_vecCons_one_sqrt_two_sub_sub_lt`,
-  `UnitAddTorus.exists_pos_mem_Ioo_div_mod_one_vecCons_one_sqrt_two`
-- `UnitAddTorus.not_linearIndependent_vecCons_zero`,
-  `UnitAddTorus.not_exists_pos_abs_mul_vecCons_zero_sub_half_lt`,
-  `UnitAddTorus.not_exists_pos_mem_Ioo_div_mod_one_vecCons_zero`,
-  `UnitAddTorus.not_linearIndependent_vecCons_one_two`,
-  `UnitAddTorus.not_exists_pos_abs_mul_vecCons_one_two_sub_lt`,
-  `UnitAddTorus.not_exists_pos_mem_Ioo_div_mod_one_vecCons_one_two`
--/
+/-! Continuous-Multiplier Simultaneous Kronecker Approximation — This module develops continuous positive real-multiplier simultaneous Kronecker Diophantine. -/
 
 @[expose] public section
 
@@ -55,8 +20,6 @@ namespace UnitAddTorus
 
 section ContinuousScaling
 
-/-- Given a `ℚ`-linearly independent family `s : ι → ℝ` over a finite index type `ι`, there exists
-`t > 0` such that `Option.elim' (1 : ℝ) (fun j ↦ t * s j)` is `ℚ`-linearly independent. -/
 theorem exists_pos_linearIndependent_option_smul {ι : Type*} [Finite ι] {s : ι → ℝ}
     (hs : LinearIndependent ℚ s) :
     ∃ t : ℝ, 0 < t ∧ LinearIndependent ℚ (Option.elim' (1 : ℝ) (fun j ↦ t * s j)) := by
@@ -108,9 +71,6 @@ theorem exists_pos_linearIndependent_option_smul {ι : Type*} [Finite ι] {s : �
   | none => exact hnone
   | some j => exact hc_some j
 
-/-- `Fin k` specialization of `exists_pos_linearIndependent_option_smul`: if `s : Fin k → ℝ` is
-`ℚ`-linearly independent, then there exists `t > 0` such that `Fin.cons (1 : ℝ) (fun j ↦ t * s j)`
-is `ℚ`-linearly independent. -/
 theorem exists_pos_linearIndependent_cons_smul {k : ℕ} {s : Fin k → ℝ}
     (hs : LinearIndependent ℚ s) :
     ∃ t : ℝ, 0 < t ∧ LinearIndependent ℚ (Fin.cons (1 : ℝ) (fun j ↦ t * s j)) := by
@@ -127,10 +87,6 @@ end ContinuousScaling
 
 section ContinuousKroneckerApprox
 
-/-- **Continuous-multiplier simultaneous Kronecker approximation**: if `s : ι → ℝ` is
-`ℚ`-linearly independent over a finite index type `ι`, then for every target `α : ι → ℝ` and
-`ε > 0`, there exist `r > 0` and `p : ι → ℤ` such that `|r * s j - p j - α j| < ε` for all
-`j : ι`. -/
 theorem exists_pos_abs_mul_sub_sub_lt {ι : Type*} [Finite ι] {s : ι → ℝ}
     (hs : LinearIndependent ℚ s) (α : ι → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ (r : ℝ) (p : ι → ℤ), 0 < r ∧ ∀ j : ι, |r * s j - (p j : ℝ) - α j| < ε := by
@@ -141,9 +97,6 @@ theorem exists_pos_abs_mul_sub_sub_lt {ι : Type*} [Finite ι] {s : ι → ℝ}
   refine ⟨(q : ℝ) * t, p, mul_pos (Nat.cast_pos.mpr hq_ge) ht_pos, fun j ↦ ?_⟩
   simpa only [mul_assoc] using hqp j
 
-/-- **Continuous-multiplier torus density**: if `s : ι → ℝ` is `ℚ`-linearly independent over a
-finite index type `ι`, then the positive-ray projection `{torusMk (r • s) | r > 0}` is dense in
-`UnitAddTorus ι`. -/
 theorem denseRange_pos_smul_torusMk {ι : Type*} [Finite ι] {s : ι → ℝ}
     (hs : LinearIndependent ℚ s) :
     DenseRange (fun r : Set.Ioi (0 : ℝ) ↦ torusMk ((r : ℝ) • s)) := by
@@ -170,8 +123,6 @@ theorem denseRange_pos_smul_torusMk {ι : Type*} [Finite ι] {s : ι → ℝ}
     (QuotientAddGroup.norm_mk_le_norm).trans_eq (Real.norm_eq_abs _)
   exact lt_of_le_of_lt hle (hrp j)
 
-/-- Metric distance form of continuous-multiplier torus density on `UnitAddTorus ι`: for every
-`z : UnitAddTorus ι` and `ε > 0`, there exists `r > 0` with `dist (torusMk (r • s)) z < ε`. -/
 theorem exists_pos_dist_torusMk_lt {ι : Type*} [Fintype ι] {s : ι → ℝ}
     (hs : LinearIndependent ℚ s) (z : UnitAddTorus ι) {ε : ℝ} (hε : 0 < ε) :
     ∃ r : ℝ, 0 < r ∧ dist (torusMk (r • s)) z < ε := by
@@ -184,10 +135,6 @@ end ContinuousKroneckerApprox
 
 section OpenIntervalPartition
 
-/-- **Mondal's open-interval partition lemma (indexed form)**: given a `ℚ`-linearly independent
-family `s : ι → ℝ` over a finite index type `ι`, `0 < Q`, and an assignment `q : ι → Fin Q`,
-there exists `r > 0` such that for every `j : ι`, there exists `p : ℤ` with
-`r * s j - p ∈ Set.Ioo ((q j : ℝ) / Q) (((q j : ℝ) + 1) / Q)`. -/
 theorem exists_pos_mem_Ioo_div_mod_one {ι : Type*} [Finite ι] {s : ι → ℝ}
     (hs : LinearIndependent ℚ s) {Q : ℕ} (hQ : 0 < Q) (q : ι → Fin Q) :
     ∃ r : ℝ, 0 < r ∧
@@ -210,10 +157,6 @@ theorem exists_pos_mem_Ioo_div_mod_one {ι : Type*} [Finite ι] {s : ι → ℝ}
       ring
     linarith
 
-/-- **Mondal's open-interval partition lemma (`Finset` partition form)**: if `S : Finset ℝ` is
-`ℚ`-linearly independent and partitioned into `Q > 0` pairwise disjoint finsets `P q`, then there
-exists `r > 0` such that for every `q : Fin Q` and `x ∈ P q`, there exists `p : ℤ` with
-`r * x - p ∈ Set.Ioo ((q : ℝ) / Q) (((q : ℝ) + 1) / Q)`. -/
 theorem exists_pos_mem_Ioo_div_mod_one_finset {S : Finset ℝ}
     (hS : LinearIndependent ℚ ((↑) : S → ℝ)) {Q : ℕ} (hQ : 0 < Q)
     {P : Fin Q → Finset ℝ} (hcover : Finset.univ.biUnion P = S)
@@ -236,10 +179,6 @@ theorem exists_pos_mem_Ioo_div_mod_one_finset {S : Finset ℝ}
     exact Finset.disjoint_left.mp (hdisj hne) (hqFn ⟨x, hxS⟩) hx
   simpa only [hq_eq] using hr ⟨x, hxS⟩
 
-/-- **Mondal's open-interval partition lemma (finite `Set` partition form)**: if `S : Set ℝ` is
-finite, `ℚ`-linearly independent, and partitioned into `Q > 0` pairwise disjoint subsets `P q`, then
-there exists `r > 0` such that for every `q : Fin Q` and `x ∈ P q`, there exists `p : ℤ` with
-`r * x - p ∈ Set.Ioo ((q : ℝ) / Q) (((q : ℝ) + 1) / Q)`. -/
 theorem exists_pos_mem_Ioo_div_mod_one_set {S : Set ℝ} (hS_fin : S.Finite)
     (hS : LinearIndependent ℚ ((↑) : S → ℝ)) {Q : ℕ} (hQ : 0 < Q)
     {P : Fin Q → Set ℝ} (hcover : (⋃ q : Fin Q, P q) = S)
@@ -275,8 +214,6 @@ private lemma half_le_abs_int_add_half (k : ℤ) : (1 / 2 : ℝ) ≤ |(k : ℝ) 
       abs_of_pos (by norm_num : (0 : ℝ) < 2)]
   linarith
 
-/-- Positive `ℚ`-linear independence witness: the vector `![1, √2] : Fin 2 → ℝ` is `ℚ`-linearly
-independent. -/
 theorem linearIndependent_vecCons_one_sqrt_two :
     LinearIndependent ℚ (![1, √2] : Fin 2 → ℝ) := by
   have heq : (![1, √2] : Fin 2 → ℝ) = Fin.cons (1 : ℝ) (fun _ : Fin 1 ↦ √2) := by
@@ -285,14 +222,11 @@ theorem linearIndependent_vecCons_one_sqrt_two :
   rw [heq]
   exact linearIndependent_cons_one_sqrt_two_fin_one
 
-/-- Positive non-vacuity witness for continuous-multiplier Kronecker approximation at
-`s = ![1, √2]`. -/
 theorem exists_pos_abs_mul_vecCons_one_sqrt_two_sub_sub_lt (α : Fin 2 → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ (r : ℝ) (p : Fin 2 → ℤ), 0 < r ∧
       ∀ j : Fin 2, |r * (![1, √2] : Fin 2 → ℝ) j - (p j : ℝ) - α j| < ε :=
   exists_pos_abs_mul_sub_sub_lt linearIndependent_vecCons_one_sqrt_two α hε
 
-/-- Positive non-vacuity witness for Mondal's open-interval partition lemma at `s = ![1, √2]`. -/
 theorem exists_pos_mem_Ioo_div_mod_one_vecCons_one_sqrt_two {Q : ℕ} (hQ : 0 < Q)
     (q : Fin 2 → Fin Q) :
     ∃ r : ℝ, 0 < r ∧
@@ -300,15 +234,12 @@ theorem exists_pos_mem_Ioo_div_mod_one_vecCons_one_sqrt_two {Q : ℕ} (hQ : 0 < 
         r * (![1, √2] : Fin 2 → ℝ) j - (p : ℝ) ∈ Set.Ioo ((q j : ℝ) / Q) (((q j : ℝ) + 1) / Q) :=
   exists_pos_mem_Ioo_div_mod_one linearIndependent_vecCons_one_sqrt_two hQ q
 
-/-- Negative linear-independence witness: `![0] : Fin 1 → ℝ` is not `ℚ`-linearly independent. -/
 theorem not_linearIndependent_vecCons_zero : ¬ LinearIndependent ℚ (![0] : Fin 1 → ℝ) := by
   intro hli
   have h0 : (1 : ℚ) • (![0] : Fin 1 → ℝ) 0 = 0 := by simp
   have hne := (Fintype.linearIndependent_iff.mp hli) (fun _ ↦ 1) (by simp) 0
   exact one_ne_zero hne
 
-/-- Sharpness witness (`s = ![0]`): continuous-multiplier Kronecker approximation fails for
-`s = ![0]`, target `α = ![1 / 2]`, and tolerance `ε = 1 / 4`. -/
 theorem not_exists_pos_abs_mul_vecCons_zero_sub_half_lt :
     ¬ ∃ (r : ℝ) (p : Fin 1 → ℤ), 0 < r ∧
       ∀ j : Fin 1, |r * (![0] : Fin 1 → ℝ) j - (p j : ℝ) - (1 / 2 : ℝ)| < 1 / 4 := by
@@ -322,8 +253,6 @@ theorem not_exists_pos_abs_mul_vecCons_zero_sub_half_lt :
     exact half_le_abs_int_add_half (p 0)
   linarith
 
-/-- Sharpness witness (`s = ![0]`): Mondal's open-interval partition lemma fails for `s = ![0]`,
-`Q = 2`, and `q = ![0]`. -/
 theorem not_exists_pos_mem_Ioo_div_mod_one_vecCons_zero :
     ¬ ∃ r : ℝ, 0 < r ∧
       ∀ j : Fin 1, ∃ p : ℤ,
@@ -339,7 +268,6 @@ theorem not_exists_pos_mem_Ioo_div_mod_one_vecCons_zero :
     exact_mod_cast this
   omega
 
-/-- Negative linear-independence witness: `![1, 2] : Fin 2 → ℝ` is not `ℚ`-linearly independent. -/
 theorem not_linearIndependent_vecCons_one_two :
     ¬ LinearIndependent ℚ (![1, 2] : Fin 2 → ℝ) := by
   intro hli
@@ -348,8 +276,6 @@ theorem not_linearIndependent_vecCons_one_two :
     simp [Rat.smul_def]) 0
   norm_num at hc
 
-/-- Sharpness witness (`s = ![1, 2]`): continuous-multiplier Kronecker approximation fails for
-`s = ![1, 2]`, target `α = ![0, 1 / 2]`, and tolerance `ε = 1 / 8`. -/
 theorem not_exists_pos_abs_mul_vecCons_one_two_sub_lt :
     ¬ ∃ (r : ℝ) (p : Fin 2 → ℤ), 0 < r ∧
       ∀ j : Fin 2, |r * (![1, 2] : Fin 2 → ℝ) j - (p j : ℝ) - (![0, 1 / 2] : Fin 2 → ℝ) j| <
@@ -369,8 +295,6 @@ theorem not_exists_pos_abs_mul_vecCons_one_two_sub_lt :
       _ = 3 / 8 := by norm_num
   linarith [half_le_abs_int_add_half (p 1 - 2 * p 0)]
 
-/-- Sharpness witness (`s = ![1, 2]`): Mondal's open-interval partition lemma fails for
-`s = ![1, 2]`, `Q = 3`, and `q = ![0, 2]`. -/
 theorem not_exists_pos_mem_Ioo_div_mod_one_vecCons_one_two :
     ¬ ∃ r : ℝ, 0 < r ∧
       ∀ j : Fin 2, ∃ p : ℤ,

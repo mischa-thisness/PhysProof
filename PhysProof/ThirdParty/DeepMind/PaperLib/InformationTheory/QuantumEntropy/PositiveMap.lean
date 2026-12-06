@@ -25,41 +25,7 @@ import TauCeti.Analysis.Matrix.PosDef
 import TauCeti.Analysis.Matrix.Spectrum
 import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.EckartYoung
 
-/-!
-# Positive, Unital, and Trace-Preserving Linear Maps on Matrix Algebras
-
-For finite-dimensional matrix algebras `Matrix n n 𝕜` over an `RCLike` field `𝕜` (`ℝ` or `ℂ`),
-this module defines positive, unital, and trace-preserving linear maps together with the
-Hilbert–Schmidt adjoint `Matrix.hsAdjoint`. It establishes duality between unitality and trace
-preservation and between positivity of a map and positivity of its adjoint over `ℂ`, proves
-trace–operator-norm duality and equality attainment on matrices via singular value decomposition,
-and deduces the Russo–Dye / Choi operator-norm contraction bound for positive unital maps and the
-dual trace-norm contraction bound for positive trace-preserving maps.
-
-## Main declarations
-
-- `Matrix.IsPositiveLinearMap`, `Matrix.IsUnitalLinearMap`,
-  `Matrix.IsTracePreservingLinearMap`, `Matrix.hsAdjoint`.
-- `Matrix.trace_conjTranspose_hsAdjoint_mul`,
-  `Matrix.hsAdjoint_eq_of_trace_conjTranspose_mul_eq`,
-  `Matrix.hsAdjoint_hsAdjoint`, `Matrix.hsAdjoint_id`, `Matrix.hsAdjoint_comp`,
-  `Matrix.isUnitalLinearMap_hsAdjoint_iff`, `Matrix.isTracePreservingLinearMap_hsAdjoint_iff`,
-  `Matrix.conjTranspose_hsAdjoint_of_map_conjTranspose`,
-  `Matrix.trace_hsAdjoint_mul_of_map_conjTranspose`,
-  `Matrix.hsAdjoint_eq_of_trace_mul_eq_of_map_conjTranspose`,
-  `Matrix.IsPositiveLinearMap.isHermitian`, `Matrix.IsPositiveLinearMap.map_conjTranspose`,
-  `Matrix.IsPositiveLinearMap.conjTranspose_hsAdjoint`,
-  `Matrix.IsPositiveLinearMap.trace_hsAdjoint_mul`,
-  `Matrix.PosSemidef.trace_mul_nonneg_complex`, `Matrix.IsPositiveLinearMap.toHsAdjoint`,
-  `Matrix.isPositiveLinearMap_hsAdjoint_iff`,
-  `Matrix.IsPositiveLinearMap.maps_isDensityMatrix_of_isTracePreserving`.
-- `Matrix.norm_trace_conjTranspose_mul_le_opNorm_mul_schattenNorm_one`,
-  `Matrix.norm_trace_conjTranspose_mul_le_schattenNorm_one_mul_opNorm`,
-  `Matrix.exists_opNorm_le_one_trace_conjTranspose_mul_eq`.
-- `Matrix.IsPositiveLinearMap.opNorm_map_le_of_isUnital`,
-  `Matrix.IsPositiveLinearMap.schattenNorm_one_map_le_of_isTracePreserving`.
-- `Matrix.transposeLinearMap`, `Matrix.exists_positive_unital_map_fin_two`.
--/
+/-! Positive, Unital, and Trace-Preserving Linear Maps on Matrix Algebras — For finite-dimensional matrix algebras `Matrix n n 𝕜` over an `RCLike` field `𝕜` (`ℝ` or `ℂ`),. -/
 
 @[expose] public section
 
@@ -70,14 +36,10 @@ open scoped ComplexOrder ENNReal MatrixOrder Matrix.Norms.L2Operator
 
 namespace Matrix
 
-/-! ### Section 1: Positive, Unital, and Trace-Preserving Maps and Hilbert–Schmidt Adjoint -/
-
 section Defs
 
 variable {𝕜 n m : Type*} [RCLike 𝕜]
 
-/-- A `𝕜`-linear map `Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜` is *positive* if it maps positive
-semidefinite matrices to positive semidefinite matrices. -/
 def IsPositiveLinearMap (Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜) : Prop :=
   ∀ ⦃A : Matrix n n 𝕜⦄, A.PosSemidef → (Φ A).PosSemidef
 
@@ -87,7 +49,6 @@ theorem isPositiveLinearMap_def (Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m �
 @[simp, grind =] theorem isPositiveLinearMap_iff {Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜} :
     IsPositiveLinearMap Φ ↔ ∀ ⦃A : Matrix n n 𝕜⦄, A.PosSemidef → (Φ A).PosSemidef := Iff.rfl
 
-/-- A `𝕜`-linear map `Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜` is *unital* if `Φ 1 = 1`. -/
 def IsUnitalLinearMap [DecidableEq n] [DecidableEq m]
     (Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜) : Prop :=
   Φ 1 = 1
@@ -100,8 +61,6 @@ theorem isUnitalLinearMap_def [DecidableEq n] [DecidableEq m]
     {Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜} :
     IsUnitalLinearMap Φ ↔ Φ 1 = 1 := Iff.rfl
 
-/-- A `𝕜`-linear map `Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜` is *trace-preserving* if
-`(Φ X).trace = X.trace` for all `X`. -/
 def IsTracePreservingLinearMap [Fintype n] [Fintype m]
     (Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜) : Prop :=
   ∀ X : Matrix n n 𝕜, (Φ X).trace = X.trace
@@ -114,10 +73,6 @@ theorem isTracePreservingLinearMap_def [Fintype n] [Fintype m]
     {Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜} :
     IsTracePreservingLinearMap Φ ↔ ∀ X : Matrix n n 𝕜, (Φ X).trace = X.trace := Iff.rfl
 
-/-- The Hilbert–Schmidt adjoint `hsAdjoint Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜` of a
-linear map `Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜` with respect to the Hilbert–Schmidt inner
-product `(X, Y) ↦ (Xᴴ * Y).trace`, characterized by
-`((hsAdjoint Φ Y)ᴴ * X).trace = (Yᴴ * Φ X).trace`. -/
 def hsAdjoint [Fintype m] [DecidableEq n] (Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜) :
     Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜 where
   toFun Y := Matrix.of fun i j ↦ ((Φ (Matrix.single i j 1))ᴴ * Y).trace
@@ -140,8 +95,6 @@ section AdjointDuality
 
 variable {𝕜 n m : Type*} [RCLike 𝕜] [Fintype n] [Fintype m]
 
-/-- Fundamental Hilbert–Schmidt adjoint identity for `Matrix.hsAdjoint`:
-`((hsAdjoint Φ Y)ᴴ * X).trace = (Yᴴ * Φ X).trace`. -/
 @[simp] theorem trace_conjTranspose_hsAdjoint_mul [DecidableEq n]
     (Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜) (Y : Matrix m m 𝕜) (X : Matrix n n 𝕜) :
     ((hsAdjoint Φ Y)ᴴ * X).trace = (Yᴴ * Φ X).trace := by
@@ -166,7 +119,6 @@ variable {𝕜 n m : Type*} [RCLike 𝕜] [Fintype n] [Fintype m]
           smul_eq_mul]
     _ = (Yᴴ * Φ X).trace := by rw [← hX]
 
-/-- Characterization of `hsAdjoint Φ` by the Hilbert–Schmidt inner-product adjoint identity. -/
 theorem hsAdjoint_eq_of_trace_conjTranspose_mul_eq [DecidableEq n]
     (Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜) (Ψ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜)
     (h : ∀ (Y : Matrix m m 𝕜) (X : Matrix n n 𝕜), ((Ψ Y)ᴴ * X).trace = (Yᴴ * Φ X).trace) :
@@ -198,7 +150,6 @@ theorem hsAdjoint_eq_of_trace_conjTranspose_mul_eq [DecidableEq n]
     rw [← h5, h4, ← h1, h2]
   exact star_injective h3
 
-/-- Double Hilbert–Schmidt adjoint recovers the original map. -/
 @[simp] theorem hsAdjoint_hsAdjoint [DecidableEq n] [DecidableEq m]
     (Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜) :
     hsAdjoint (hsAdjoint Φ) = Φ := by
@@ -206,14 +157,12 @@ theorem hsAdjoint_eq_of_trace_conjTranspose_mul_eq [DecidableEq n]
   have h := congrArg star (trace_conjTranspose_hsAdjoint_mul Φ Y X)
   simpa only [← trace_conjTranspose, conjTranspose_mul, conjTranspose_conjTranspose] using h.symm
 
-/-- The Hilbert–Schmidt adjoint of the identity map is the identity map. -/
 @[simp] theorem hsAdjoint_id [DecidableEq n] :
     hsAdjoint (LinearMap.id : Matrix n n 𝕜 →ₗ[𝕜] Matrix n n 𝕜) = LinearMap.id :=
   hsAdjoint_eq_of_trace_conjTranspose_mul_eq LinearMap.id LinearMap.id fun Y X ↦ by
     rw [LinearMap.id_apply, LinearMap.id_apply]
 
 omit [Fintype n] in
-/-- The Hilbert–Schmidt adjoint reverses composition of linear maps. -/
 @[simp] theorem hsAdjoint_comp [DecidableEq n] [DecidableEq m] {k : Type*} [Fintype k]
     (Ψ : Matrix m m 𝕜 →ₗ[𝕜] Matrix k k 𝕜) (Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜) :
     hsAdjoint (Ψ.comp Φ) = (hsAdjoint Φ).comp (hsAdjoint Ψ) := by
@@ -222,7 +171,6 @@ omit [Fintype n] in
   have h1 := congrArg star (trace_conjTranspose_hsAdjoint_mul Ψ Z (Φ (Matrix.single i j 1)))
   simpa only [← trace_conjTranspose, conjTranspose_mul, conjTranspose_conjTranspose] using h1.symm
 
-/-- `hsAdjoint Φ` is unital if and only if `Φ` is trace-preserving. -/
 theorem isUnitalLinearMap_hsAdjoint_iff [DecidableEq n] [DecidableEq m]
     (Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜) :
     IsUnitalLinearMap (hsAdjoint Φ) ↔ IsTracePreservingLinearMap Φ := by
@@ -239,14 +187,12 @@ theorem isUnitalLinearMap_hsAdjoint_iff [DecidableEq n] [DecidableEq m]
     · have hnone : ∀ x : n, ¬ (j = x ∧ i = x) := fun x ⟨h1, h2⟩ ↦ hij (h2.trans h1.symm)
       simp [hij, hnone]
 
-/-- `hsAdjoint Φ` is trace-preserving if and only if `Φ` is unital. -/
 theorem isTracePreservingLinearMap_hsAdjoint_iff [DecidableEq n] [DecidableEq m]
     (Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜) :
     IsTracePreservingLinearMap (hsAdjoint Φ) ↔ IsUnitalLinearMap Φ := by
   rw [← isUnitalLinearMap_hsAdjoint_iff, hsAdjoint_hsAdjoint]
 
 omit [Fintype n] in
-/-- If `Φ` commutes with conjugate transpose (`Φ Aᴴ = (Φ A)ᴴ`), then so does `hsAdjoint Φ`. -/
 theorem conjTranspose_hsAdjoint_of_map_conjTranspose [DecidableEq n]
     {Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜} (hconj : ∀ A : Matrix n n 𝕜, Φ Aᴴ = (Φ A)ᴴ)
     (Y : Matrix m m 𝕜) :
@@ -258,8 +204,6 @@ theorem conjTranspose_hsAdjoint_of_map_conjTranspose [DecidableEq n]
     rw [← hconj (Matrix.single j i 1), conjTranspose_single, star_one]
   rw [hs, conjTranspose_conjTranspose, trace_mul_comm]
 
-/-- If `Φ` commutes with conjugate transpose (`Φ Aᴴ = (Φ A)ᴴ`), then `hsAdjoint Φ` also
-satisfies the bilinear trace-duality identity `(hsAdjoint Φ Y * X).trace = (Y * Φ X).trace`. -/
 theorem trace_hsAdjoint_mul_of_map_conjTranspose [DecidableEq n]
     {Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜} (hconj : ∀ A : Matrix n n 𝕜, Φ Aᴴ = (Φ A)ᴴ)
     (Y : Matrix m m 𝕜) (X : Matrix n n 𝕜) :
@@ -270,8 +214,6 @@ theorem trace_hsAdjoint_mul_of_map_conjTranspose [DecidableEq n]
     _ = ((Yᴴ)ᴴ * Φ X).trace := trace_conjTranspose_hsAdjoint_mul Φ Yᴴ X
     _ = (Y * Φ X).trace := by rw [conjTranspose_conjTranspose]
 
-/-- Characterization of `hsAdjoint Φ` via the bilinear trace pairing when `Φ` commutes with
-conjugate transpose. -/
 theorem hsAdjoint_eq_of_trace_mul_eq_of_map_conjTranspose [DecidableEq n]
     {Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜} (hconj : ∀ A : Matrix n n 𝕜, Φ Aᴴ = (Φ A)ᴴ)
     (Ψ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜)
@@ -304,13 +246,10 @@ theorem hsAdjoint_eq_of_trace_mul_eq_of_map_conjTranspose [DecidableEq n]
 
 end AdjointDuality
 
-/-! ### Section 2: Hermiticity, Conjugate Transpose, and Positivity Duality -/
-
 section PositivityDuality
 
 variable {𝕜 n m : Type*} [RCLike 𝕜]
 
-/-- Every positive linear map preserves Hermiticity. -/
 theorem IsPositiveLinearMap.isHermitian [Finite n]
     {Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜} (hΦ : IsPositiveLinearMap Φ)
     {A : Matrix n n 𝕜} (hA : A.IsHermitian) : (Φ A).IsHermitian := by
@@ -333,7 +272,6 @@ theorem IsPositiveLinearMap.isHermitian [Finite n]
   rw [hdecomp, map_sub]
   exact (hΦ hApos).isHermitian.sub (hΦ hAneg).isHermitian
 
-/-- Over `ℂ`, every positive linear map commutes with conjugate transpose (`Φ (Xᴴ) = (Φ X)ᴴ`). -/
 theorem IsPositiveLinearMap.map_conjTranspose [Finite n]
     {Φ : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ} (hΦ : IsPositiveLinearMap Φ) (X : Matrix n n ℂ) :
     Φ Xᴴ = (Φ X)ᴴ := by
@@ -362,15 +300,11 @@ theorem IsPositiveLinearMap.map_conjTranspose [Finite n]
           rw [two_smul]; abel
   exact smul_right_injective (Matrix m m ℂ) (by norm_num : (2 : ℂ) ≠ 0) hsum
 
-/-- Over `ℂ`, the Hilbert–Schmidt adjoint of a positive linear map commutes with conjugate
-transpose. -/
 theorem IsPositiveLinearMap.conjTranspose_hsAdjoint [Finite n] [Fintype m] [DecidableEq n]
     {Φ : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ} (hΦ : IsPositiveLinearMap Φ) (Y : Matrix m m ℂ) :
     (hsAdjoint Φ Y)ᴴ = hsAdjoint Φ Yᴴ :=
   conjTranspose_hsAdjoint_of_map_conjTranspose hΦ.map_conjTranspose Y
 
-/-- Over `ℂ`, the Hilbert–Schmidt adjoint of a positive linear map satisfies the bilinear
-trace-duality identity `(hsAdjoint Φ Y * X).trace = (Y * Φ X).trace`. -/
 theorem IsPositiveLinearMap.trace_hsAdjoint_mul [Fintype n] [Fintype m] [DecidableEq n]
     {Φ : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ} (hΦ : IsPositiveLinearMap Φ)
     (Y : Matrix m m ℂ) (X : Matrix n n ℂ) :
@@ -386,7 +320,6 @@ private lemma posSemidef_re_trace_mul_nonneg [Fintype m] {A B : Matrix m m 𝕜}
   exact Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦
     mul_nonneg (mul_nonneg (hA.eigenvalues_nonneg i) (hB.eigenvalues_nonneg j)) (sq_nonneg _)
 
-/-- Trace of the product of two positive semidefinite matrices over `ℂ` is nonnegative (`≥ 0`). -/
 theorem PosSemidef.trace_mul_nonneg_complex [Fintype m] {A B : Matrix m m ℂ}
     (hA : A.PosSemidef) (hB : B.PosSemidef) : 0 ≤ (A * B).trace := by
   have hreal : star (A * B).trace = (A * B).trace := by
@@ -395,7 +328,6 @@ theorem PosSemidef.trace_mul_nonneg_complex [Fintype m] {A B : Matrix m m ℂ}
   rw [Complex.le_def]
   exact ⟨posSemidef_re_trace_mul_nonneg hA hB, him.symm⟩
 
-/-- Over `ℂ`, the Hilbert–Schmidt adjoint of a positive linear map is positive. -/
 theorem IsPositiveLinearMap.toHsAdjoint [Finite n] [Fintype m] [DecidableEq n]
     {Φ : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ} (hΦ : IsPositiveLinearMap Φ) :
     IsPositiveLinearMap (hsAdjoint Φ) := by
@@ -424,7 +356,6 @@ theorem IsPositiveLinearMap.toHsAdjoint [Finite n] [Fintype m] [DecidableEq n]
   rw [hquad, hΦ.trace_hsAdjoint_mul Y Pv]
   exact hY.trace_mul_nonneg_complex (hΦ hPv)
 
-/-- Over `ℂ`, `hsAdjoint Φ` is positive if and only if `Φ` is positive. -/
 theorem isPositiveLinearMap_hsAdjoint_iff [Finite n] [Fintype m] [DecidableEq n]
     (Φ : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ) :
     IsPositiveLinearMap (hsAdjoint Φ) ↔ IsPositiveLinearMap Φ := by
@@ -432,15 +363,12 @@ theorem isPositiveLinearMap_hsAdjoint_iff [Finite n] [Fintype m] [DecidableEq n]
   let : Fintype n := Fintype.ofFinite n
   exact ⟨fun h ↦ by simpa only [hsAdjoint_hsAdjoint] using h.toHsAdjoint, fun h ↦ h.toHsAdjoint⟩
 
-/-- A positive trace-preserving linear map sends density matrices to density matrices. -/
 theorem IsPositiveLinearMap.maps_isDensityMatrix_of_isTracePreserving [Fintype n] [Fintype m]
     {Φ : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜} (hΦ : IsPositiveLinearMap Φ)
     (htp : IsTracePreservingLinearMap Φ) {ρ : Matrix n n 𝕜} (hρ : Matrix.IsDensityMatrix ρ) :
     Matrix.IsDensityMatrix (Φ ρ) :=
   isDensityMatrix_iff.mpr ⟨hΦ hρ.posSemidef, (htp ρ).trans hρ.trace⟩
 
-/-- Over `ℂ`, the Hilbert–Schmidt adjoint of a unital positive linear map sends density matrices
-to density matrices. -/
 theorem IsPositiveLinearMap.hsAdjoint_maps_isDensityMatrix_of_isUnital
     [Fintype n] [Fintype m] [DecidableEq n] [DecidableEq m]
     {Φ : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ} (hΦ : IsPositiveLinearMap Φ)
@@ -451,13 +379,10 @@ theorem IsPositiveLinearMap.hsAdjoint_maps_isDensityMatrix_of_isUnital
 
 end PositivityDuality
 
-/-! ### Section 3: Trace–Operator-Norm Duality for Schatten `1`-Norm -/
-
 section SchattenMatrix
 
 variable {𝕜 n m : Type*} [RCLike 𝕜] [Fintype n] [Fintype m] [DecidableEq m]
 
-/-- Hilbert–Schmidt trace pairing in terms of `Matrix.toEuclideanLin` and `LinearMap.adjoint`. -/
 theorem trace_adjoint_toEuclideanLin_comp (B A : Matrix n m 𝕜) :
     LinearMap.trace 𝕜 (EuclideanSpace 𝕜 m)
       ((LinearMap.adjoint (Matrix.toEuclideanLin B)) ∘ₗ Matrix.toEuclideanLin A) =
@@ -531,8 +456,6 @@ private lemma linearMap_comp_sum {E F G : Type*} [AddCommMonoid E] [AddCommMonoi
     f ∘ₗ (∑ i ∈ s, g i) = ∑ i ∈ s, f ∘ₗ g i := by
   ext x; simp
 
-/-- **Trace–operator-norm duality inequality**:
-`‖(Bᴴ * A).trace‖ ≤ ‖B‖ * schattenNorm 1 A`. -/
 theorem norm_trace_conjTranspose_mul_le_opNorm_mul_schattenNorm_one (B A : Matrix n m 𝕜) :
     ‖(Bᴴ * A).trace‖ ≤ ‖B‖ * schattenNorm 1 A := by
   set TA : EuclideanSpace 𝕜 m →ₗ[𝕜] EuclideanSpace 𝕜 n := Matrix.toEuclideanLin A
@@ -622,8 +545,6 @@ theorem norm_trace_conjTranspose_mul_le_opNorm_mul_schattenNorm_one (B A : Matri
               Finset.sum_congr rfl fun i _ ↦ by norm_num
           _ = schattenNorm 1 A := hA1
 
-/-- **Symmetric trace–operator-norm duality inequality**:
-`‖(Bᴴ * A).trace‖ ≤ schattenNorm 1 B * ‖A‖`. -/
 theorem norm_trace_conjTranspose_mul_le_schattenNorm_one_mul_opNorm
     (B A : Matrix n m 𝕜) :
     ‖(Bᴴ * A).trace‖ ≤ schattenNorm 1 B * ‖A‖ := by
@@ -635,8 +556,6 @@ theorem norm_trace_conjTranspose_mul_le_schattenNorm_one_mul_opNorm
   rw [htr, mul_comm]
   exact norm_trace_conjTranspose_mul_le_opNorm_mul_schattenNorm_one A B
 
-/-- **Attainment of the Schatten `1`-norm by a contraction**: for any `A : Matrix n m 𝕜`, there
-exists `B : Matrix n m 𝕜` with `‖B‖ ≤ 1` and `(Bᴴ * A).trace = schattenNorm 1 A`. -/
 theorem exists_opNorm_le_one_trace_conjTranspose_mul_eq (A : Matrix n m 𝕜) :
     ∃ B : Matrix n m 𝕜, ‖B‖ ≤ 1 ∧ (Bᴴ * A).trace = (schattenNorm 1 A : 𝕜) := by
   set TA : EuclideanSpace 𝕜 m →ₗ[𝕜] EuclideanSpace 𝕜 n := Matrix.toEuclideanLin A
@@ -699,8 +618,6 @@ theorem exists_opNorm_le_one_trace_conjTranspose_mul_eq (A : Matrix n m 𝕜) :
     rw [hsum_eq, ← RCLike.ofReal_sum, sum_min_finrank_singularValues_eq_schattenNorm_one A]
 
 end SchattenMatrix
-
-/-! ### Section 4: Russo–Dye Contraction for Positive Unital Maps and Trace-Norm Contraction -/
 
 section Contraction
 
@@ -1014,8 +931,6 @@ private lemma opNorm_map_unitary_le_one {n m : Type*} [Fintype n] [Fintype m]
           rw [← map_sum, h1, inner_self_eq_norm_sq]
         rw [hsum_id w, hsum_id v, Real.sqrt_sq (norm_nonneg w), Real.sqrt_sq (norm_nonneg v)]
 
-/-- **Russo–Dye / Choi contraction theorem**: every positive unital linear map
-`Φ : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ` is a contraction in the Euclidean operator norm. -/
 theorem IsPositiveLinearMap.opNorm_map_le_of_isUnital {n m : Type*} [Fintype n] [Fintype m]
     [DecidableEq n] [DecidableEq m] {Φ : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ}
     (hΦ : IsPositiveLinearMap Φ) (hu : IsUnitalLinearMap Φ) (X : Matrix n n ℂ) :
@@ -1174,8 +1089,6 @@ theorem IsPositiveLinearMap.opNorm_map_le_of_isUnital {n m : Type*} [Fintype n] 
         · exact opNorm_map_unitary_le_one hΦ hu (hU_unitary z₂ hz₂_norm)
     _ = 1 := by norm_num
 
-/-- **Trace-norm contraction for positive trace-preserving maps**: every positive trace-preserving
-linear map `Ψ : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ` is a contraction in the Schatten `1`-norm. -/
 theorem IsPositiveLinearMap.schattenNorm_one_map_le_of_isTracePreserving
     {n m : Type*} [Fintype n] [Fintype m] [DecidableEq n] [DecidableEq m]
     {Ψ : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ} (hΨ : IsPositiveLinearMap Ψ)
@@ -1202,11 +1115,8 @@ theorem IsPositiveLinearMap.schattenNorm_one_map_le_of_isTracePreserving
 
 end Contraction
 
-/-! ### Section 5: Non-Vacuity Witness (Matrix Transpose Map on `Fin 2`) -/
-
 section Witness
 
-/-- The matrix transpose linear map `X ↦ Xᵀ` on `Matrix n n 𝕜`. -/
 def transposeLinearMap (𝕜 n : Type*) [CommSemiring 𝕜] :
     Matrix n n 𝕜 →ₗ[𝕜] Matrix n n 𝕜 where
   toFun X := Xᵀ
@@ -1216,7 +1126,6 @@ def transposeLinearMap (𝕜 n : Type*) [CommSemiring 𝕜] :
 @[simp] theorem transposeLinearMap_apply {𝕜 n : Type*} [CommSemiring 𝕜] (X : Matrix n n 𝕜) :
     transposeLinearMap 𝕜 n X = Xᵀ := rfl
 
-/-- The transpose linear map is self-adjoint with respect to `hsAdjoint`. -/
 @[simp] theorem hsAdjoint_transposeLinearMap {𝕜 n : Type*} [RCLike 𝕜] [Fintype n]
     [DecidableEq n] :
     hsAdjoint (transposeLinearMap 𝕜 n) = transposeLinearMap 𝕜 n := by
@@ -1226,23 +1135,18 @@ def transposeLinearMap (𝕜 n : Type*) [CommSemiring 𝕜] :
     transpose_mul, transpose_transpose, trace_mul_comm]
   rfl
 
-/-- The transpose linear map is positive on `Matrix n n ℂ`. -/
 theorem isPositiveLinearMap_transposeLinearMap (n : Type*) :
     IsPositiveLinearMap (transposeLinearMap ℂ n) := by
   intro A hA
   exact hA.transpose
 
-/-- The transpose linear map is unital. -/
 theorem isUnitalLinearMap_transposeLinearMap (n : Type*) [DecidableEq n] :
     IsUnitalLinearMap (transposeLinearMap ℂ n) := by
   simp [IsUnitalLinearMap]
 
-/-- The transpose linear map is trace-preserving. -/
 theorem isTracePreservingLinearMap_transposeLinearMap (n : Type*) [Fintype n] :
     IsTracePreservingLinearMap (transposeLinearMap ℂ n) := fun X ↦ trace_transpose X
 
-/-- Concrete `Fin 2` witness: `transposeLinearMap ℂ (Fin 2)` is a nontrivial unital, positive,
-and trace-preserving linear map on `Matrix (Fin 2) (Fin 2) ℂ`. -/
 theorem exists_positive_unital_map_fin_two :
     ∃ Φ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ,
       Φ ≠ LinearMap.id ∧ IsPositiveLinearMap Φ ∧ IsUnitalLinearMap Φ ∧

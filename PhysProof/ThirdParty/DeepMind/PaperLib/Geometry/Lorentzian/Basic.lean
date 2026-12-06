@@ -29,55 +29,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.LinearAlgebra.BilinearForm.PosSemidef
 import TauCeti.LinearAlgebra.QuadraticForm.Signature
 
-/-!
-# Lorentzian Metrics, Causality, Cauchy Surfaces, and Smooth Splittings
-
-This module develops the intrinsic differential-geometric foundations of Lorentzian causality
-on smooth manifolds modelled on real normed spaces:
-
-* Lorentzian metrics of signature `(n, 1)` (`TauCeti.Manifold.IsLorentzianMetric`) and pointwise
-  causal classification of tangent vectors (`IsTimelikeVector`, `IsCausalVector`,
-  `IsLightlikeVector`, `IsSpacelikeVector`).
-* Time orientations (`TauCeti.Manifold.TimeOrientation`) and future-pointing causal and timelike
-  vectors (`IsFutureCausalVector`, `IsFutureTimelikeVector`), together with positive definiteness
-  on the orthogonal complement of a timelike vector, hemichotomy of causal vectors, reverse
-  Cauchy--Schwarz inequalities, and convexity of the future causal cone.
-* Future-pointing piecewise-smooth causal curves (`IsFutureCausalCurveOn`), globally smooth
-  future-pointing timelike curves (`IsFutureTimelikeCurve`), the causal preorder (`CausalLe`),
-  causal spacetimes (`IsCausalSpacetime`, characterized by the absence of closed future-pointing
-  causal curves), causal segments (`causalSegment`), and globally hyperbolic spacetimes
-  (`IsGloballyHyperbolic`).
-* Inextendible future-pointing causal curves (`IsInextendibleFutureCausalCurve`), Cauchy
-  surfaces (`IsCauchySurface`), smooth spacelike embeddings (`IsSpacelikeEmbedding`), smooth
-  spacetime splittings (`IsSmoothSpacetimeSplitting`, `HasSmoothSpacetimeSplitting`,
-  `GloballyHyperbolicSplitting`), and the smooth uniqueness theorem for spacelike Cauchy
-  surfaces (`diffeomorph_of_isCauchySurface_of_splitting`).
-* Nontrivial positive and negative witnesses on Minkowski space `ℝ × ℝ` and on the timelike
-  circle `Circle`.
-
-## Main declarations
-
-* `TauCeti.Manifold.IsLorentzianMetric`, `TauCeti.Manifold.isLorentzianMetric_of_signature_eq`
-* `TauCeti.Manifold.IsTimelikeVector`, `TauCeti.Manifold.IsCausalVector`,
-  `TauCeti.Manifold.IsLightlikeVector`, `TauCeti.Manifold.IsSpacelikeVector`
-* `TauCeti.Manifold.TimeOrientation`, `TauCeti.Manifold.IsFutureCausalVector`,
-  `TauCeti.Manifold.IsFutureTimelikeVector`
-* `TauCeti.Manifold.IsLorentzianMetric.pos_of_ortho_timelike`,
-  `TauCeti.Manifold.IsLorentzianMetric.isFutureCausalVector_or_neg`,
-  `TauCeti.Manifold.IsLorentzianMetric.apply_nonpos_of_isFutureCausalVector`,
-  `TauCeti.Manifold.IsLorentzianMetric.isFutureCausalVector_add`
-* `TauCeti.Manifold.IsFutureCausalCurveOn`, `TauCeti.Manifold.IsFutureTimelikeCurve`
-* `TauCeti.Manifold.CausalLe`, `TauCeti.Manifold.CausalLe.refl`,
-  `TauCeti.Manifold.CausalLe.trans`, `TauCeti.Manifold.IsCausalSpacetime`,
-  `TauCeti.Manifold.isCausalSpacetime_iff_no_closed_futureCausalCurve`,
-  `TauCeti.Manifold.causalSegment`, `TauCeti.Manifold.IsGloballyHyperbolic`
-* `TauCeti.Manifold.IsInextendibleFutureCausalCurve`, `TauCeti.Manifold.IsCauchySurface`,
-  `TauCeti.Manifold.IsSpacelikeEmbedding`, `TauCeti.Manifold.IsSmoothSpacetimeSplitting`,
-  `TauCeti.Manifold.HasSmoothSpacetimeSplitting`, `TauCeti.Manifold.GloballyHyperbolicSplitting`,
-  `TauCeti.Manifold.diffeomorph_of_isCauchySurface_of_splitting`
-* `TauCeti.Manifold.exists_lorentzian_causal_witness`,
-  `TauCeti.Manifold.exists_lorentzian_not_causal_witness`
--/
+/-! Lorentzian Metrics, Causality, Cauchy Surfaces, and Smooth Splittings — This module develops the intrinsic differential-geometric foundations of Lorentzian causality. -/
 
 public section
 
@@ -94,10 +46,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
 
-/-! ### 1. Lorentzian Metrics and Causal Character of Tangent Vectors -/
-
-/-- A smooth symmetric nondegenerate metric `g` on `X` is a **Lorentzian metric** of spatial
-dimension `n` (signature `(n, 1)`) if its pointwise signature is `(n, 1)` at every point of `X`. -/
 def IsLorentzianMetric (n : ℕ) (g : ContMDiffNondegenerateMetric (I := I) (M := X)) : Prop :=
   ∀ x : X, g.signature x = (n, 1)
 
@@ -108,26 +56,20 @@ theorem isLorentzianMetric_def (n : ℕ) (g : ContMDiffNondegenerateMetric (I :=
 theorem isLorentzianMetric_iff (n : ℕ) (g : ContMDiffNondegenerateMetric (I := I) (M := X)) :
     IsLorentzianMetric n g ↔ ∀ x : X, g.signature x = (n, 1) := Iff.rfl
 
-/-- On a preconnected smooth manifold modelled on a finite-dimensional space, signature `(n, 1)` at
-a single point propagates to a Lorentzian metric on the whole manifold. -/
 theorem isLorentzianMetric_of_signature_eq [FiniteDimensional ℝ E] [PreconnectedSpace X]
     {n : ℕ} {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {x₀ : X}
     (hx₀ : g.signature x₀ = (n, 1)) : IsLorentzianMetric n g := fun x ↦
   (g.signature_eq x x₀).trans hx₀
 
-/-- A tangent vector `v` at `x` is **timelike** for `g` if `g x v v < 0`. -/
 def IsTimelikeVector (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (x : X) (v : TangentSpace I x) : Prop := g x v v < 0
 
-/-- A tangent vector `v` at `x` is **causal** for `g` if `g x v v ≤ 0` and `v ≠ 0`. -/
 def IsCausalVector (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (x : X) (v : TangentSpace I x) : Prop := g x v v ≤ 0 ∧ v ≠ 0
 
-/-- A tangent vector `v` at `x` is **lightlike** (null) for `g` if `g x v v = 0` and `v ≠ 0`. -/
 def IsLightlikeVector (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (x : X) (v : TangentSpace I x) : Prop := g x v v = 0 ∧ v ≠ 0
 
-/-- A tangent vector `v` at `x` is **spacelike** for `g` if `0 < g x v v`. -/
 def IsSpacelikeVector (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (x : X) (v : TangentSpace I x) : Prop := 0 < g x v v
 
@@ -220,15 +162,9 @@ theorem isSpacelikeVector_neg_iff (g : ContMDiffNondegenerateMetric (I := I) (M 
     (x : X) (v : TangentSpace I x) : IsSpacelikeVector g x (-v) ↔ IsSpacelikeVector g x v := by
   simp
 
-/-! ### 2. Time Orientations and Future Cones -/
-
-/-- A **time orientation** for a smooth symmetric nondegenerate metric `g` on `X` is a globally
-smooth tangent vector field that is everywhere timelike. -/
 @[ext]
 structure TimeOrientation (g : ContMDiffNondegenerateMetric (I := I) (M := X)) where
-  /-- The underlying smooth tangent vector field. -/
   timeField : Cₛ^∞⟮I; E, fun x : X ↦ TangentSpace I x⟯
-  /-- The vector field is everywhere timelike for `g`. -/
   timelike (x : X) : g x (timeField x) (timeField x) < 0
 
 namespace TimeOrientation
@@ -249,14 +185,10 @@ theorem apply_ne_zero {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
 
 end TimeOrientation
 
-/-- A tangent vector `v` at `x` is **future-pointing causal** with respect to a time orientation
-`τ` if `g x v v ≤ 0` and `g x (τ x) v < 0`. -/
 def IsFutureCausalVector {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ : TimeOrientation g) (x : X) (v : TangentSpace I x) : Prop :=
   g x v v ≤ 0 ∧ g x (τ x) v < 0
 
-/-- A tangent vector `v` at `x` is **future-pointing timelike** with respect to a time orientation
-`τ` if `g x v v < 0` and `g x (τ x) v < 0`. -/
 def IsFutureTimelikeVector {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ : TimeOrientation g) (x : X) (v : TangentSpace I x) : Prop :=
   g x v v < 0 ∧ g x (τ x) v < 0
@@ -335,8 +267,6 @@ section LorentzCone
 
 variable [FiniteDimensional ℝ E]
 
-/-- In a Lorentzian metric of signature `(n, 1)`, any vector `u` orthogonal to a timelike vector
-`T` satisfies `0 ≤ g x u u`. -/
 theorem IsLorentzianMetric.nonneg_of_ortho_timelike
     {n : ℕ} {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (hg : IsLorentzianMetric n g) {x : X} {T u : TangentSpace I x}
@@ -362,8 +292,6 @@ theorem IsLorentzianMetric.nonneg_of_ortho_timelike
   rw [Fintype.card_fin, hsig] at hcard
   omega
 
-/-- **Positive definiteness on `T^\perp`.** In a Lorentzian metric of signature `(n, 1)`, the
-metric is strictly positive definite on the orthogonal complement of any timelike vector `T`. -/
 theorem IsLorentzianMetric.pos_of_ortho_timelike
     {n : ℕ} {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (hg : IsLorentzianMetric n g) {x : X} {T u : TangentSpace I x}
@@ -393,7 +321,6 @@ theorem IsLorentzianMetric.pos_of_ortho_timelike
       g.apply_comm x u T, hu, hortho_perp w hw, mul_zero, add_zero]
   exact hu0 ((g.nondegenerate x).1 u hall)
 
-/-- Cauchy--Schwarz on `T^\perp` for Lorentzian signature `(n, 1)`. -/
 private theorem IsLorentzianMetric.sq_apply_le_mul_of_ortho_timelike
     {n : ℕ} {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (hg : IsLorentzianMetric n g) {x : X} {T u z : TangentSpace I x}
@@ -413,8 +340,6 @@ private theorem IsLorentzianMetric.sq_apply_le_mul_of_ortho_timelike
       g x u u * g x z z - g x u z ^ 2 := by dsimp only [t]; field_simp [huu.ne']; ring
   nlinarith
 
-/-- **Hemichotomy of causal vectors.** Every causal vector is either future-pointing or has
-future-pointing negation, exclusively. -/
 theorem IsLorentzianMetric.isFutureCausalVector_or_neg
     {n : ℕ} {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (hg : IsLorentzianMetric n g) (τ : TimeOrientation g) {x : X} {v : TangentSpace I x}
@@ -431,7 +356,6 @@ theorem IsLorentzianMetric.isFutureCausalVector_or_neg
       ⟨by simpa using hv.1, by simp only [map_neg]; linarith⟩
     exact Or.inr ⟨hf, by simpa using hf.not_neg⟩
 
-/-- Orthogonal splitting decomposition of two future-pointing vectors along `τ x`. -/
 private theorem IsLorentzianMetric.reverse_cs_decomp
     {n : ℕ} {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (hg : IsLorentzianMetric n g) {τ : TimeOrientation g} {x : X}
@@ -464,8 +388,6 @@ private theorem IsLorentzianMetric.reverse_cs_decomp
     simp only [map_add, map_smul, add_apply, smul_apply, smul_eq_mul, hu, hz, g.apply_comm x u T, a]
     ring
 
-/-- **Reverse Cauchy--Schwarz inequality (non-strict).** In a Lorentzian metric of signature
-`(n, 1)`, the metric pairing of any two future-pointing causal vectors is nonpositive. -/
 theorem IsLorentzianMetric.apply_nonpos_of_isFutureCausalVector
     {n : ℕ} {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (hg : IsLorentzianMetric n g) {τ : TimeOrientation g} {x : X}
@@ -483,8 +405,6 @@ theorem IsLorentzianMetric.apply_nonpos_of_isFutureCausalVector
   have hr : r ≤ a * α * β := by nlinarith [mul_pos (mul_pos ha hα) hβ]
   linarith
 
-/-- **Strict reverse Cauchy--Schwarz inequality.** The metric pairing of a future-pointing
-timelike vector with any future-pointing causal vector is strictly negative. -/
 theorem IsLorentzianMetric.apply_neg_of_isFutureTimelikeVector
     {n : ℕ} {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (hg : IsLorentzianMetric n g) {τ : TimeOrientation g} {x : X}
@@ -503,8 +423,6 @@ theorem IsLorentzianMetric.apply_neg_of_isFutureTimelikeVector
   have hr : r < a * α * β := by nlinarith [mul_pos (mul_pos ha hα) hβ]
   linarith
 
-/-- **Convexity of the future causal cone.** In a Lorentzian metric of signature `(n, 1)`, the sum
-of two future-pointing causal vectors is future-pointing causal. -/
 theorem IsLorentzianMetric.isFutureCausalVector_add
     {n : ℕ} {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (hg : IsLorentzianMetric n g) {τ : TimeOrientation g} {x : X}
@@ -516,8 +434,6 @@ theorem IsLorentzianMetric.isFutureCausalVector_add
   · simp only [map_add, add_apply, g.apply_comm x w v]; linarith [hv.1, hw.1]
   · simp only [map_add]; linarith [hv.2, hw.2]
 
-/-- The sum of a future-pointing timelike vector and a future-pointing causal vector is
-future-pointing timelike. -/
 theorem IsLorentzianMetric.isFutureTimelikeVector_add_left
     {n : ℕ} {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (hg : IsLorentzianMetric n g) {τ : TimeOrientation g} {x : X}
@@ -531,11 +447,6 @@ theorem IsLorentzianMetric.isFutureTimelikeVector_add_left
 
 end LorentzCone
 
-/-! ### 3. Future-Pointing Curves, Causal Preorder, and Global Hyperbolicity -/
-
-/-- A curve `γ : ℝ → X` is **future-pointing causal on `[a, b]`** if there is a finite strict
-partition `a = t₀ < t₁ < ... < t_{k+1} = b` such that on every closed subinterval `[tᵢ, tᵢ₊₁]`,
-`γ` is smooth and its within-interval velocity is future-pointing causal everywhere there. -/
 def IsFutureCausalCurveOn {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ : TimeOrientation g) (γ : ℝ → X) (a b : ℝ) : Prop :=
   ∃ (k : ℕ) (p : Fin (k + 2) → ℝ),
@@ -544,8 +455,6 @@ def IsFutureCausalCurveOn {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
       ∀ i : Fin (k + 1), ∀ t ∈ Icc (p i.castSucc) (p i.succ),
         IsFutureCausalVector τ (γ t) (curveVelocityWithin I γ (Icc (p i.castSucc) (p i.succ)) t)
 
-/-- A curve `γ : ℝ → X` is **future-pointing timelike** if it is globally smooth on `ℝ` and its
-velocity at every time `t : ℝ` is future-pointing timelike. -/
 def IsFutureTimelikeCurve {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ : TimeOrientation g) (γ : ℝ → X) : Prop :=
   ContMDiff 𝓘(ℝ, ℝ) I ∞ γ ∧ ∀ t : ℝ, IsFutureTimelikeVector τ (γ t) (curveVelocity I γ t)
@@ -563,8 +472,6 @@ theorem isFutureTimelikeCurve_iff {g : ContMDiffNondegenerateMetric (I := I) (M 
       ContMDiff 𝓘(ℝ, ℝ) I ∞ γ ∧ ∀ t : ℝ, IsFutureTimelikeVector τ (γ t) (curveVelocity I γ t) :=
   Iff.rfl
 
-/-- A smooth curve on `[a, b]` (`a < b`) whose within-interval velocity is everywhere
-future-pointing causal is a one-piece future-pointing causal curve on `[a, b]`. -/
 theorem IsFutureCausalCurveOn.of_contMDiffOn
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     {γ : ℝ → X} {a b : ℝ} (hab : a < b)
@@ -574,8 +481,6 @@ theorem IsFutureCausalCurveOn.of_contMDiffOn
   ⟨0, ![a, b], rfl, rfl, Fin.forall_fin_one.2 (by simpa), Fin.forall_fin_one.2 (by simpa),
     Fin.forall_fin_one.2 fun t ht ↦ hvel t ht⟩
 
-/-- A globally smooth future-pointing timelike curve is future-pointing causal on every
-nondegenerate compact interval `[a, b]`. -/
 theorem IsFutureTimelikeCurve.isFutureCausalCurveOn
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     {γ : ℝ → X} (hγ : IsFutureTimelikeCurve τ γ) {a b : ℝ} (hab : a < b) :
@@ -595,7 +500,6 @@ theorem IsFutureCausalCurveOn.isPiecewiseContMDiffOn
   obtain ⟨k, p, hpa, hpb, hp, hsm, -⟩ := h
   exact IsPiecewiseContMDiffOn.of_partition p hpa hpb hp hsm
 
-/-- Induction over the smooth future-pointing pieces of a future-pointing causal curve. -/
 @[elab_as_elim]
 theorem IsFutureCausalCurveOn.induction_on
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
@@ -724,8 +628,6 @@ theorem IsFutureCausalCurveOn.comp_add_const
       exact hvel (t + c) (hmaps ht))
     (fun _ _ _ _ _ ih₁ ih₂ ↦ ih₁.trans ih₂)
 
-/-- The **causal relation** `CausalLe τ x y` holds if either `x = y` or there exists a
-future-pointing causal curve on some `[a, b]` from `x` to `y`. -/
 def CausalLe {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ : TimeOrientation g) (x y : X) : Prop :=
   x = y ∨ ∃ (γ : ℝ → X) (a b : ℝ), IsFutureCausalCurveOn τ γ a b ∧ γ a = x ∧ γ b = y
@@ -746,8 +648,6 @@ theorem causalLe_iff {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
 theorem CausalLe.refl {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ : TimeOrientation g) (x : X) : CausalLe τ x x := Or.inl rfl
 
-/-- Concatenating two future-pointing causal curves meeting at a common endpoint produces a
-future-pointing causal curve between their outer endpoints. -/
 theorem exists_isFutureCausalCurveOn_concat
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     {γ₁ γ₂ : ℝ → X} {a₁ b₁ a₂ b₂ : ℝ}
@@ -781,7 +681,6 @@ theorem CausalLe.trans {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
   obtain ⟨γ, a, b, hγ, ha, hb⟩ := exists_isFutureCausalCurveOn_concat h₁ h₂ (h₁b.trans h₂a.symm)
   exact Or.inr ⟨γ, a, b, hγ, ha, hb⟩
 
-/-- A spacetime `(X, g, τ)` is **causal** if the causal preorder `CausalLe τ` is antisymmetric. -/
 def IsCausalSpacetime {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ : TimeOrientation g) : Prop :=
   ∀ x y : X, CausalLe τ x y → CausalLe τ y x → x = y
@@ -795,8 +694,6 @@ theorem isCausalSpacetime_iff {g : ContMDiffNondegenerateMetric (I := I) (M := X
     (τ : TimeOrientation g) :
     IsCausalSpacetime τ ↔ ∀ x y : X, CausalLe τ x y → CausalLe τ y x → x = y := Iff.rfl
 
-/-- **Causality criterion.** A spacetime is causal if and only if it admits no closed
-future-pointing causal curve. -/
 theorem isCausalSpacetime_iff_no_closed_futureCausalCurve
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (τ : TimeOrientation g) :
     IsCausalSpacetime τ ↔
@@ -840,7 +737,6 @@ theorem isCausalSpacetime_iff_no_closed_futureCausalCurve
       exists_isFutureCausalCurveOn_concat h₁ h₂ (h₁b.trans h₂a.symm)
     exact (hno γ a b hγ (ha.trans (hb.trans h₂b).symm)).elim
 
-/-- The **causal segment** `I_{x, y} = {z | x ≤_τ z ∧ z ≤_τ y}`. -/
 def causalSegment {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ : TimeOrientation g) (x y : X) : Set X := {z : X | CausalLe τ x z ∧ CausalLe τ z y}
 
@@ -854,9 +750,6 @@ theorem mem_causalSegment_iff {g : ContMDiffNondegenerateMetric (I := I) (M := X
     (τ : TimeOrientation g) (x y z : X) :
     z ∈ causalSegment τ x y ↔ CausalLe τ x z ∧ CausalLe τ z y := Iff.rfl
 
-/-- A spacetime `(X, g, τ)` is **globally hyperbolic** (of spatial dimension `n`) if `g` is a
-Lorentzian metric of signature `(n, 1)`, `(X, g, τ)` is causal, and every causal segment
-`causalSegment τ x y` is compact. -/
 def IsGloballyHyperbolic (n : ℕ) (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (τ : TimeOrientation g) : Prop :=
   IsLorentzianMetric n g ∧ IsCausalSpacetime τ ∧ ∀ x y : X, IsCompact (causalSegment τ x y)
@@ -874,11 +767,6 @@ theorem isGloballyHyperbolic_iff (n : ℕ) (g : ContMDiffNondegenerateMetric (I 
       IsLorentzianMetric n g ∧ IsCausalSpacetime τ ∧ ∀ x y : X, IsCompact (causalSegment τ x y) :=
   Iff.rfl
 
-/-! ### 4. Inextendible Curves, Cauchy Surfaces, Spacelike Embeddings, and Splittings -/
-
-/-- An **inextendible (endless) future-pointing causal curve** is a curve `γ : ℝ → X` that is
-future-pointing causal on every compact interval `[a, b]` (`a < b`) and has no limit in `X` as
-`t → +∞` or as `t → -∞`. -/
 def IsInextendibleFutureCausalCurve {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ : TimeOrientation g) (γ : ℝ → X) : Prop :=
   (∀ a b : ℝ, a < b → IsFutureCausalCurveOn τ γ a b) ∧
@@ -897,7 +785,6 @@ theorem isInextendibleFutureCausalCurve_iff {g : ContMDiffNondegenerateMetric (I
       (∀ a b : ℝ, a < b → IsFutureCausalCurveOn τ γ a b) ∧
         (¬ ∃ p : X, Tendsto γ atTop (𝓝 p)) ∧ (¬ ∃ q : X, Tendsto γ atBot (𝓝 q)) := Iff.rfl
 
-/-- In a causal spacetime, every inextendible future-pointing causal curve is injective. -/
 theorem IsInextendibleFutureCausalCurve.injective
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     (hc : IsCausalSpacetime τ) {γ : ℝ → X} (hγ : IsInextendibleFutureCausalCurve τ γ) :
@@ -910,8 +797,6 @@ theorem IsInextendibleFutureCausalCurve.injective
   · exact ((isCausalSpacetime_iff_no_closed_futureCausalCurve τ).mp hc γ t s (hγ.1 t s hgt)
       hst.symm).elim
 
-/-- A subset `S ⊆ X` is a **Cauchy surface** if every inextendible future-pointing causal curve
-meets `S` at a unique parameter value. -/
 def IsCauchySurface {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ : TimeOrientation g) (S : Set X) : Prop :=
   ∀ γ : ℝ → X, IsInextendibleFutureCausalCurve τ γ → ∃! t : ℝ, γ t ∈ S
@@ -927,8 +812,6 @@ theorem isCauchySurface_iff {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     IsCauchySurface τ S ↔
       ∀ γ : ℝ → X, IsInextendibleFutureCausalCurve τ γ → ∃! t : ℝ, γ t ∈ S := Iff.rfl
 
-/-- In a causal spacetime, a subset `S` is a Cauchy surface if and only if every inextendible
-future-pointing causal curve meets `S` in a unique point of `X`. -/
 theorem isCauchySurface_iff_existsUnique_mem_range
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     (hc : IsCausalSpacetime τ) (S : Set X) :
@@ -944,9 +827,6 @@ theorem isCauchySurface_iff_existsUnique_mem_range
     obtain ⟨p, ⟨hpS, t, rfl⟩, huniq⟩ := hS γ hγ
     exact ⟨t, hpS, fun s hs ↦ hinj (huniq (γ s) ⟨hs, ⟨s, rfl⟩⟩)⟩
 
-/-- A map `f : M → X` from a smooth manifold `M` is a **smooth spacelike embedding** if `f` is
-smooth, is a topological embedding, and maps every nonzero tangent vector to a spacelike vector
-for `g`. -/
 def IsSpacelikeEmbedding (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {G : Type*} [TopologicalSpace G] {J : ModelWithCorners ℝ F G}
@@ -974,9 +854,6 @@ theorem isSpacelikeEmbedding_iff (g : ContMDiffNondegenerateMetric (I := I) (M :
         ∀ (x : M) (v : TangentSpace J x), v ≠ 0 →
           0 < g (f x) (mfderiv J I f x v) (mfderiv J I f x v) := Iff.rfl
 
-/-- A smooth diffeomorphism `h : (M × ℝ) ≃ₘ^∞ X` is a **smooth spacetime splitting** of
-`(X, g, τ)` if every horizontal slice `M × {t}` is a smooth spacelike Cauchy surface and every
-vertical curve `t ↦ h (x, t)` is a future-pointing timelike curve. -/
 def IsSmoothSpacetimeSplitting (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (τ : TimeOrientation g)
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -1009,9 +886,6 @@ theorem isSmoothSpacetimeSplitting_iff (g : ContMDiffNondegenerateMetric (I := I
         IsCauchySurface τ (range fun x : M ↦ h (x, t))) ∧
         ∀ x : M, IsFutureTimelikeCurve τ (fun t : ℝ ↦ h (x, t)) := Iff.rfl
 
-/-- An `(n + 1)`-dimensional spacetime `(X, g, τ)` **has a smooth spacetime splitting** if there
-exist a Hausdorff second-countable smooth `n`-manifold `M` and a smooth diffeomorphism
-`h : (M × ℝ) ≃ₘ^∞ X` satisfying `IsSmoothSpacetimeSplitting g τ h`. -/
 def HasSmoothSpacetimeSplitting (n : ℕ) {Y : Type u} [TopologicalSpace Y]
     [ChartedSpace (EuclideanSpace ℝ (Fin (n + 1))) Y] [IsManifold (𝓡 (n + 1)) ∞ Y]
     (g : ContMDiffNondegenerateMetric (I := 𝓡 (n + 1)) (M := Y)) (τ : TimeOrientation g) : Prop :=
@@ -1019,7 +893,6 @@ def HasSmoothSpacetimeSplitting (n : ℕ) {Y : Type u} [TopologicalSpace Y]
     (_ : ChartedSpace (EuclideanSpace ℝ (Fin n)) M) (_ : IsManifold (𝓡 n) ∞ M)
     (h : (M × ℝ) ≃ₘ^∞⟮(𝓡 n).prod 𝓘(ℝ, ℝ), 𝓡 (n + 1)⟯ Y), IsSmoothSpacetimeSplitting g τ h
 
-/-- Characterization of `HasSmoothSpacetimeSplitting`. -/
 theorem hasSmoothSpacetimeSplitting_iff (n : ℕ) {Y : Type u} [TopologicalSpace Y]
     [ChartedSpace (EuclideanSpace ℝ (Fin (n + 1))) Y] [IsManifold (𝓡 (n + 1)) ∞ Y]
     (g : ContMDiffNondegenerateMetric (I := 𝓡 (n + 1)) (M := Y)) (τ : TimeOrientation g) :
@@ -1029,16 +902,12 @@ theorem hasSmoothSpacetimeSplitting_iff (n : ℕ) {Y : Type u} [TopologicalSpace
         (h : (M × ℝ) ≃ₘ^∞⟮(𝓡 n).prod 𝓘(ℝ, ℝ), 𝓡 (n + 1)⟯ Y),
         IsSmoothSpacetimeSplitting g τ h := Iff.rfl
 
-/-- The Bernal--Sánchez smooth splitting statement in spatial dimension `n`: every connected
-Hausdorff second-countable smooth `(n + 1)`-manifold equipped with a globally hyperbolic
-Lorentzian metric and time orientation admits a smooth spacetime splitting. -/
 def GloballyHyperbolicSplitting (n : ℕ) : Prop :=
   ∀ (Y : Type u) [TopologicalSpace Y] [T2Space Y] [SecondCountableTopology Y] [ConnectedSpace Y]
     [ChartedSpace (EuclideanSpace ℝ (Fin (n + 1))) Y] [IsManifold (𝓡 (n + 1)) ∞ Y]
     (g : ContMDiffNondegenerateMetric (I := 𝓡 (n + 1)) (M := Y)) (τ : TimeOrientation g),
     IsGloballyHyperbolic n g τ → HasSmoothSpacetimeSplitting n g τ
 
-/-- Characterization of `GloballyHyperbolicSplitting`. -/
 theorem globallyHyperbolicSplitting_iff (n : ℕ) :
     GloballyHyperbolicSplitting.{u} n ↔
       ∀ (Y : Type u) [TopologicalSpace Y] [T2Space Y] [SecondCountableTopology Y]
@@ -1047,7 +916,6 @@ theorem globallyHyperbolicSplitting_iff (n : ℕ) :
         (g : ContMDiffNondegenerateMetric (I := 𝓡 (n + 1)) (M := Y)) (τ : TimeOrientation g),
         IsGloballyHyperbolic n g τ → HasSmoothSpacetimeSplitting n g τ := Iff.rfl
 
-/-- Eliminator for `GloballyHyperbolicSplitting`. -/
 theorem GloballyHyperbolicSplitting.hasSmoothSpacetimeSplitting {n : ℕ}
     (hSplit : GloballyHyperbolicSplitting.{u} n)
     {Y : Type u} [TopologicalSpace Y] [T2Space Y] [SecondCountableTopology Y] [ConnectedSpace Y]
@@ -1055,10 +923,6 @@ theorem GloballyHyperbolicSplitting.hasSmoothSpacetimeSplitting {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := 𝓡 (n + 1)) (M := Y)} {τ : TimeOrientation g}
     (hgh : IsGloballyHyperbolic n g τ) : HasSmoothSpacetimeSplitting n g τ := hSplit Y g τ hgh
 
-/-- **Uniqueness of smooth spacelike Cauchy surfaces.** Given a smooth spacetime splitting
-`h : (M × ℝ) ≃ₘ^∞ X` and any smooth spacelike embedding `ι : S → X` from a smooth boundaryless
-manifold `S` of the same finite dimension whose image is a Cauchy surface, the projection
-`Prod.fst ∘ h.symm ∘ ι` is a smooth diffeomorphism `S ≃ₘ^∞ M`. -/
 theorem diffeomorph_of_isCauchySurface_of_splitting
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
@@ -1200,9 +1064,6 @@ theorem diffeomorph_of_isCauchySurface_of_splitting
     linarith
   exact ⟨hproj_local.diffeomorphOfBijective hproj_bij⟩
 
-/-! ### 5. Positive and Negative Non-Vacuity Witnesses -/
-
-/-- The constant Minkowski bilinear form `v, w ↦ v.1 * w.1 - v.2 * w.2` on `ℝ × ℝ`. -/
 private def minkowskiBilin2 : (ℝ × ℝ) →L[ℝ] (ℝ × ℝ) →L[ℝ] ℝ :=
   (ContinuousLinearMap.fst ℝ ℝ ℝ).smulRight (ContinuousLinearMap.fst ℝ ℝ ℝ) -
     (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (ContinuousLinearMap.snd ℝ ℝ ℝ)
@@ -1211,8 +1072,6 @@ private theorem minkowskiBilin2_apply (v w : ℝ × ℝ) :
     minkowskiBilin2 v w = v.1 * w.1 - v.2 * w.2 := by
   simp [minkowskiBilin2]
 
-/-- The standard `2`-dimensional Minkowski metric `dx² - dt²` on `ℝ × ℝ`, as a smooth symmetric
-nondegenerate metric. -/
 def minkowskiMetric2 : ContMDiffNondegenerateMetric (I := 𝓘(ℝ, ℝ × ℝ)) (M := ℝ × ℝ) where
   toContMDiffSection :=
     { toFun := fun x : ℝ × ℝ ↦
@@ -1260,13 +1119,11 @@ def minkowskiMetric2 : ContMDiffNondegenerateMetric (I := 𝓘(ℝ, ℝ × ℝ))
         rw [minkowskiBilin2_apply] at h; linarith
       exact Prod.ext h1 h2
 
-/-- Evaluation of `minkowskiMetric2` on tangent vectors. -/
 @[simp]
 theorem minkowskiMetric2_apply (x : ℝ × ℝ) (v w : TangentSpace 𝓘(ℝ, ℝ × ℝ) x) :
     minkowskiMetric2 x v w = (v : ℝ × ℝ).1 * (w : ℝ × ℝ).1 - (v : ℝ × ℝ).2 * (w : ℝ × ℝ).2 :=
   minkowskiBilin2_apply v w
 
-/-- The standard future time orientation `∂_t = (0, 1)` on `2`-dimensional Minkowski space. -/
 def minkowskiTimeOrientation2 : TimeOrientation minkowskiMetric2 where
   timeField :=
     { toFun := fun x : ℝ × ℝ ↦ (((0 : ℝ), (1 : ℝ)) : TangentSpace 𝓘(ℝ, ℝ × ℝ) x)
@@ -1281,14 +1138,11 @@ def minkowskiTimeOrientation2 : TimeOrientation minkowskiMetric2 where
     change (0 : ℝ) * 0 - 1 * 1 < 0
     norm_num
 
-/-- Evaluation of `minkowskiTimeOrientation2`. -/
 @[simp]
 theorem minkowskiTimeOrientation2_apply (x : ℝ × ℝ) :
     (minkowskiTimeOrientation2 x : ℝ × ℝ) = (0, 1) := by
   rfl
 
-/-- **Positive witness**: `2`-dimensional Minkowski space `(ℝ × ℝ, dx² - dt², ∂_t)` is a
-Lorentzian causal spacetime of signature `(1, 1)`. -/
 theorem exists_lorentzian_causal_witness :
     ∃ (g : ContMDiffNondegenerateMetric (I := 𝓘(ℝ, ℝ × ℝ)) (M := ℝ × ℝ))
       (τ : TimeOrientation g),
@@ -1346,9 +1200,6 @@ theorem exists_lorentzian_causal_witness :
       exact hmono (left_mem_Icc.mpr huv.le) (right_mem_Icc.mpr huv.le) huv
     exact hstrict.ne (congrArg Prod.snd hab)
 
-/-- **Negative witness**: the unit circle `Circle` equipped with the negated round metric `-g_{S¹}`
-admits a closed future-pointing timelike curve (`Circle.exp` on `[0, 2π]`), hence is a Lorentzian
-`(0, 1)` spacetime that is neither causal nor globally hyperbolic. -/
 theorem exists_lorentzian_not_causal_witness :
     ∃ (g : ContMDiffNondegenerateMetric (I := 𝓡 1) (M := Circle))
       (τ : TimeOrientation g),

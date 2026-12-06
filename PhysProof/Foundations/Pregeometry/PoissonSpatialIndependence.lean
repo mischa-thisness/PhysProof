@@ -1,50 +1,12 @@
-/- @dashboard
-id: poisson_spatial_disjoint_independence
-label: Independent Poisson Region Counts
-phase: 6
-difficulty: medium
-blocks:
-blockedBy:
-desc: Disjoint measurable regions have independent counts under finite spatial Poisson sampling.
-relevance: Establishes pairwise independent increments by computing the joint count law.
-diffRationale: The joint transform must be averaged over the common random cutoff.
-ref: Mathlib indepFun_iff_charFunDual_prod
-url: https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/Independence/CharacteristicFunction.html
--/
-
 import PhysProof.Foundations.Pregeometry.PoissonSpatialLaw
 
-/-!
-# Independence of disjoint-region counts
-
-The pair of counts in disjoint measurable regions has a joint characteristic
-function that factors after averaging over the Poisson sample size. This proves
-independence for the actual observables under `spatialLaw`. Coordinate placement
-independence alone would not suffice: both counts share the random cutoff.
-
-Repeated placements are retained with multiplicity. This finite sampling model
-does not establish noncollision, infinite-volume consistency or Lorentz
-covariance, and no opaque sprinkling statement is changed.
--/
-
-/- PLAIN
-A random Poisson number of drops is placed independently. The counts in two
-separate patches behave like two independently generated Poisson counts, even
-though both come from the same original batch. The calculation averages over
-the batch size before reaching that conclusion.
-confidence: 95
-breaks: Drops can share a location; the theorem does not construct a
-Lorentz-invariant process on an unbounded spacetime.
--/
-
-set_option autoImplicit false
+/-! Independence of disjoint-region counts — The pair of counts in disjoint measurable regions has a joint characteristic function that factors after averaging over the Poisson. -/
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 
 namespace PhysProof.Pregeometry.PoissonSpatial
 
-/-- A real continuous linear functional is multiplication by its value at one. -/
 theorem charFunDual_real_eq_charFun (ν : Measure ℝ) (L : StrongDual ℝ ℝ) :
     charFunDual ν L = charFun ν (L 1) := by
   rw [charFunDual_apply, charFun_apply_real]
@@ -57,7 +19,6 @@ theorem charFunDual_real_eq_charFun (ν : Measure ℝ) (L : StrongDual ℝ ℝ) 
       _ = L 1 * x := by simp [mul_comm]
   rw [hx, Complex.ofReal_mul]
 
-/-- The dual characteristic function of a probability law has norm at most one. -/
 theorem norm_charFunDual_pair_le_one (ν : Measure (ℝ × ℝ)) [IsProbabilityMeasure ν]
     (L : StrongDual ℝ (ℝ × ℝ)) : ‖charFunDual ν L‖ ≤ 1 := by
   rw [charFunDual_eq_charFun_map_one]
@@ -65,7 +26,6 @@ theorem norm_charFunDual_pair_le_one (ν : Measure (ℝ × ℝ)) [IsProbabilityM
 
 variable {X : Type*} [MeasurableSpace X]
 
-/-- Disjoint indicators have three possible joint values: neither, left, or right. -/
 theorem charFunDual_disjoint_indicators (μ : Measure X) [IsProbabilityMeasure μ]
     (A B : Set X) (hA : MeasurableSet A) (hB : MeasurableSet B) (hAB : Disjoint A B)
     (L : StrongDual ℝ (ℝ × ℝ)) :
@@ -99,7 +59,6 @@ theorem charFunDual_disjoint_indicators (μ : Measure X) [IsProbabilityMeasure �
     integral_const, probReal_univ, one_smul]
   rfl
 
-/-- Fixed-size joint counts use independent coordinate pairs, not independent regions. -/
 theorem charFunDual_count_pair_fixed_size (μ : Measure X) [IsProbabilityMeasure μ]
     (A B : Set X) (hA : MeasurableSet A) (hB : MeasurableSet B) (n : ℕ)
     (L : StrongDual ℝ (ℝ × ℝ)) :
@@ -128,7 +87,6 @@ theorem charFunDual_count_pair_fixed_size (μ : Measure X) [IsProbabilityMeasure
       (measurePreserving_eval_infinitePi (fun _ : ℕ => μ) i).map_eq]
   simp [hcoord, mark]
 
-/-- The joint transform is calculated with an independently justified Fubini step. -/
 theorem charFunDual_countIn_pair (r : ℝ≥0) (μ : Measure X) [IsProbabilityMeasure μ]
     (A B : Set X) (hA : MeasurableSet A) (hB : MeasurableSet B) (hAB : Disjoint A B)
     (L : StrongDual ℝ (ℝ × ℝ)) :
@@ -159,7 +117,6 @@ theorem charFunDual_countIn_pair (r : ℝ≥0) (μ : Measure X) [IsProbabilityMe
   congr 1
   ring
 
-/-- Counts in disjoint measurable regions are independent under the actual spatial law. -/
 theorem countIn_indepFun_of_disjoint (r : ℝ≥0) (μ : Measure X) [IsProbabilityMeasure μ]
     (A B : Set X) (hA : MeasurableSet A) (hB : MeasurableSet B) (hAB : Disjoint A B) :
     IndepFun (countIn A) (countIn B) (spatialLaw r μ) := by
@@ -172,9 +129,6 @@ theorem countIn_indepFun_of_disjoint (r : ℝ≥0) (μ : Measure X) [IsProbabili
   simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply,
     ContinuousLinearMap.inr_apply, Complex.exp_add]
 
-#check countIn_indepFun_of_disjoint
-
-/-- The pair of disjoint-region counts has the product of the two Poisson laws. -/
 theorem countIn_pair_law_of_disjoint (r : ℝ≥0) (μ : Measure X) [IsProbabilityMeasure μ]
     (A B : Set X) (hA : MeasurableSet A) (hB : MeasurableSet B) (hAB : Disjoint A B) :
     (spatialLaw r μ).map (fun ω => (countIn A ω, countIn B ω)) =
@@ -185,12 +139,10 @@ theorem countIn_pair_law_of_disjoint (r : ℝ≥0) (μ : Measure X) [IsProbabili
     (countIn_measurable B hB).aemeasurable).1
       (countIn_indepFun_of_disjoint r μ A B hA hB hAB)
 
-/-- The other Boolean location also has probability one half. -/
 theorem fairBooleanPlacement_false : fairBooleanPlacement {false} = (1 / 2 : ℝ≥0∞) := by
   rw [fairBooleanPlacement, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton false)]
   norm_num [PMF.bernoulli_apply]
 
-/-- Two proper, nonempty disjoint regions give independent unit-rate Poisson counts. -/
 theorem fairBoolean_pair_law :
     (spatialLaw 2 fairBooleanPlacement).map
       (fun ω => (countIn {true} ω, countIn {false} ω)) =
@@ -201,7 +153,6 @@ theorem fairBoolean_pair_law :
     fairBooleanPlacement_true, fairBooleanPlacement_false]
   norm_num [ENNReal.toNNReal_ofNat]
 
-/-- The positive control gives positive probability to one count in each region. -/
 theorem fairBoolean_both_one_pos :
     0 < ((spatialLaw 2 fairBooleanPlacement).map
       (fun ω => (countIn {true} ω, countIn {false} ω))).real {(1, 1)} := by
@@ -223,8 +174,5 @@ assert_pure_kernel countIn_indepFun_of_disjoint
 assert_pure_kernel countIn_pair_law_of_disjoint
 assert_pure_kernel fairBoolean_pair_law
 assert_pure_kernel fairBoolean_both_one_pos
-
-#print axioms countIn_indepFun_of_disjoint
-#print axioms fairBoolean_both_one_pos
 
 end PhysProof.Pregeometry.PoissonSpatial

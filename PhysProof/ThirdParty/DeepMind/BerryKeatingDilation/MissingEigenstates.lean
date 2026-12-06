@@ -25,81 +25,7 @@ import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
-/-!
-# Absence of Critical-Line BBM Eigenstates and Scope of the de Branges Remark
-
-This module formalizes the candidate Bender--Brody--Müller (BBM) Hurwitz-zeta eigenfunctions
-`ψ_z(x) = -ζ(z, x + 1)`, proves their Hurwitz shift-difference reduction `(Δ ψ_z)(x) = x^{-z}` on
-`(1, ∞)` and formal dilation eigenvalue relation with `E = i(2z - 1)`, establishes that `ψ_z`
-defines no state in the metric completion `H̃_{η₀}` for `Re z ≤ 1 / 2` (in contrast to `Re z > 1`,
-where `ψ_z` does define a completed state), deduces the realization-independent obstruction across
-all self-adjoint extensions of the BBM core in `H̃_{η₀}`, and proves that the immediate de Branges
-candidate `E(z) = ξ(1 / 2 + i z)` satisfies `E^\# = E` and therefore fails the strict
-Hermite--Biehler inequality (`arXiv:2607.19067v1`).
-
-## Main declarations
-
-* `Papers.«arxiv-2607.19067».hurwitzZetaReal`, `Papers.«arxiv-2607.19067».bbmEigenfunction`,
-  `Papers.«arxiv-2607.19067».bbmEigenvalue`: real-parameter Hurwitz zeta continuation `ζ(z, x)`,
-  candidate eigenfunction `ψ_z(x) = -ζ(z, x + 1)`, and spectral parameter `i(2z - 1)`.
-* `Papers.«arxiv-2607.19067».bbmEigenfunction_zero_eq_zero_iff`,
-  `Papers.«arxiv-2607.19067».shiftDiffFun_bbmEigenfunction_of_gt_one`,
-  `Papers.«arxiv-2607.19067».dilationDiffFun_shiftDiffFun_bbmEigenfunction_of_gt_one`: boundary
-  quantization condition `ψ_z(0) = 0 ↔ ζ(z) = 0`, Hurwitz shift identity `(Δ ψ_z)(x) = x^{-z}` for
-  `x > 1`, and formal dilation eigenvalue equation on `(1, ∞)`.
-* `Papers.«arxiv-2607.19067».DefinesCompletedState`,
-  `Papers.«arxiv-2607.19067».integrableOn_norm_sq_shiftDiffFun_bbmEigenfunction_Ioi_one_iff`,
-  `Papers.«arxiv-2607.19067».exists_definesCompletedState_bbmEigenfunction_of_one_lt_re`,
-  `Papers.«arxiv-2607.19067».not_exists_definesCompletedState_bbmEigenfunction`,
-  `Papers.«arxiv-2607.19067».not_exists_tendsto_core_bbmEigenfunction`: representation of
-  completed states via `Δ̄`, sharp `(1, ∞)` square-integrability threshold `Re z > 1 / 2`,
-  positive completed-state existence on `Re z > 1`, and absence of `ψ_z` (including distributional
-  limits of `η₀`-convergent core sequences) on the critical line `Re z = 1 / 2`.
-* `Papers.«arxiv-2607.19067».selfAdjointBbmRealizations`,
-  `Papers.«arxiv-2607.19067».freeBbmRealization_mem_selfAdjointBbmRealizations`,
-  `Papers.«arxiv-2607.19067».forall_operator_not_exists_bbmEigenstate`,
-  `Papers.«arxiv-2607.19067».no_selfAdjointBbmRealization_has_bbmEigenstate`:
-  realization-independent exclusion of critical-line BBM eigenstates across all self-adjoint
-  realizations in `H̃_{η₀}`.
-* `Papers.«arxiv-2607.19067».hermiteBiehlerConj`,
-  `Papers.«arxiv-2607.19067».IsStrictHermiteBiehler`,
-  `Papers.«arxiv-2607.19067».isStrictHermiteBiehler_add_I`,
-  `Papers.«arxiv-2607.19067».deBrangesXiCandidate`,
-  `Papers.«arxiv-2607.19067».hermiteBiehlerConj_deBrangesXiCandidate`,
-  `Papers.«arxiv-2607.19067».not_isStrictHermiteBiehler_deBrangesXiCandidate`: Hermite--Biehler
-  involution, strict Hermite--Biehler class, symmetry `E^\# = E` of `E(z) = ξ(1 / 2 + i z)`, and
-  failure of the strict Hermite--Biehler inequality.
-
-## Source correspondence
-
-* Candidate eigenfunctions, boundary condition, and Hurwitz shift identity (`main.tex` L60,
-  L238--243, `eq:hurwitz`; `supp.tex` Section 7 L413, L421--424): `hurwitzZetaReal`,
-  `hurwitzZetaReal_sub_add_one`, `bbmEigenfunction`, `bbmEigenvalue`,
-  `bbmEigenvalue_critical_line`, `bbmEigenfunction_zero`, `bbmEigenfunction_zero_eq_zero_iff`,
-  `shiftDiffFun_bbmEigenfunction_of_gt_one`, `shiftDiffFun_bbmEigenfunction_of_le_one`,
-  `dilationDiffFun_shiftDiffFun_bbmEigenfunction_of_gt_one`.
-* Theorem S14 (`supp.tex` `thm:S-eigenstates`, L415--426; `main.tex` L244):
-  `DefinesCompletedState`, `exists_definesCompletedState_iff_memLp`,
-  `integrableOn_norm_sq_shiftDiffFun_bbmEigenfunction_Ioi_one_iff`,
-  `not_integrableOn_norm_sq_shiftDiffFun_bbmEigenfunction_Ioi_one`,
-  `not_memLp_shiftDiffFun_bbmEigenfunction_of_re_le_half`,
-  `not_memLp_shiftDiffFun_bbmEigenfunction`,
-  `not_exists_definesCompletedState_bbmEigenfunction_of_re_le_half`,
-  `not_exists_definesCompletedState_bbmEigenfunction`,
-  `not_exists_tendsto_core_bbmEigenfunction_of_re_le_half`,
-  `not_exists_tendsto_core_bbmEigenfunction`.
-* Corollary S15 (`supp.tex` `cor:S-kill`, L428--431; `main.tex` L244--245):
-  `selfAdjointBbmRealizations`, `freeBbmRealization_mem_selfAdjointBbmRealizations`,
-  `forall_operator_not_exists_bbmEigenstate`, `no_selfAdjointBbmRealization_has_bbmEigenstate`,
-  `bbmBoundary_iff_and_no_selfAdjointBbmRealization_eigenstate`.
-* Scope of the de Branges remark (`main.tex` L246--248; `supp.tex` Section 8 L445--456):
-  `hermiteBiehlerConj`, `IsStrictHermiteBiehler`, `isStrictHermiteBiehler_add_I`,
-  `deBrangesXiCandidate`, `deBrangesXiCandidate_eq_riemannBigXi`,
-  `differentiable_deBrangesXiCandidate`, `hermiteBiehlerConj_deBrangesXiCandidate_apply`,
-  `hermiteBiehlerConj_deBrangesXiCandidate`,
-  `not_norm_hermiteBiehlerConj_lt_deBrangesXiCandidate`,
-  `not_isStrictHermiteBiehler_deBrangesXiCandidate`.
--/
+/-! Absence of Critical-Line BBM Eigenstates and Scope of the de Branges Remark — This module formalizes the candidate Bender--Brody--Müller (BBM) Hurwitz-zeta eigenfunctions. -/
 
 public section
 
@@ -110,10 +36,6 @@ namespace PhysProof.ThirdParty.DeepMind.BerryKeatingDilation
 open MeasureTheory Set Filter TopologicalSpace ContinuousLinearMap
 open scoped InnerProductSpace Distributions ENNReal Topology ContDiff LinearPMap
 
-/-! ### 1. BBM candidate eigenfunctions `ψ_z(x) = -ζ(z, x + 1)` and Hurwitz shift identity -/
-
-/-- Meromorphically continued Hurwitz zeta function `ζ(z, x)` for complex exponent `z : ℂ` and
-real shift parameter `x : ℝ` (specialized from the Lerch zeta continuation at `α = 0`). -/
 def hurwitzZetaReal (z : ℂ) (x : ℝ) : ℂ := lerchZeta 0 x z
 
 theorem hurwitzZetaReal_def : hurwitzZetaReal = fun z x ↦ lerchZeta 0 x z := (rfl)
@@ -121,30 +43,22 @@ theorem hurwitzZetaReal_def : hurwitzZetaReal = fun z x ↦ lerchZeta 0 x z := (
 @[simp] theorem hurwitzZetaReal_apply (z : ℂ) (x : ℝ) : hurwitzZetaReal z x = lerchZeta 0 x z :=
   (rfl)
 
-/-- For `x > 0` and `Re z > 1`, the Dirichlet series `∑_{n ≥ 0} (n + x)^{-z}` converges to
-`hurwitzZetaReal z x`. -/
 theorem hasSum_hurwitzZetaReal_of_one_lt_re {x : ℝ} (hx : 0 < x) {z : ℂ} (hz : 1 < z.re) :
     HasSum (fun n : ℕ ↦ 1 / (((n : ℝ) + x : ℝ) : ℂ) ^ z) (hurwitzZetaReal z x) := by
   simpa [hurwitzZetaReal_apply] using hasSum_lerchZeta_of_one_lt_re 0 hx hz
 
-/-- Series representation `ζ(z, x) = ∑'_{n : ℕ} 1 / (n + x)^z` for `x > 0` and `Re z > 1`. -/
 theorem hurwitzZetaReal_eq_tsum_of_one_lt_re {x : ℝ} (hx : 0 < x) {z : ℂ} (hz : 1 < z.re) :
     hurwitzZetaReal z x = ∑' n : ℕ, 1 / (((n : ℝ) + x : ℝ) : ℂ) ^ z :=
   (hasSum_hurwitzZetaReal_of_one_lt_re hx hz).tsum_eq.symm
 
-/-- At shift parameter `x = 1`, `hurwitzZetaReal z 1` coincides with the Riemann zeta function
-`ζ(z)`. -/
 theorem hurwitzZetaReal_one (z : ℂ) : hurwitzZetaReal z 1 = riemannZeta z := by
   rw [hurwitzZetaReal_apply, lerchZeta_zero_one_eq_riemannZeta]
 
-/-- Meromorphic Hurwitz shift recurrence `ζ(z, x) - ζ(z, x + 1) = x^{-z}` for all `x > 0` and
-`z ∈ ℂ`. -/
 theorem hurwitzZetaReal_sub_add_one {x : ℝ} (hx : 0 < x) (z : ℂ) :
     hurwitzZetaReal z x - hurwitzZetaReal z (x + 1) = (x : ℂ) ^ (-z) := by
   rw [hurwitzZetaReal_apply, hurwitzZetaReal_apply,
     lerchZeta_beta_add_one_of_int ⟨0, Int.cast_zero.symm⟩ hx z]; ring
 
-/-- The Bender--Brody--Müller candidate eigenfunction `ψ_z(x) = -ζ(z, x + 1)`. -/
 def bbmEigenfunction (z : ℂ) (x : ℝ) : ℂ := -hurwitzZetaReal z (x + 1)
 
 theorem bbmEigenfunction_def : bbmEigenfunction = fun z x ↦ -hurwitzZetaReal z (x + 1) := (rfl)
@@ -152,14 +66,12 @@ theorem bbmEigenfunction_def : bbmEigenfunction = fun z x ↦ -hurwitzZetaReal z
 @[simp] theorem bbmEigenfunction_apply (z : ℂ) (x : ℝ) :
     bbmEigenfunction z x = -lerchZeta 0 (x + 1) z := (rfl)
 
-/-- The formal Bender--Brody--Müller eigenvalue `E(z) = i(2z - 1)` associated to `ψ_z`. -/
 def bbmEigenvalue (z : ℂ) : ℂ := Complex.I * (2 * z - 1)
 
 theorem bbmEigenvalue_def : bbmEigenvalue = fun z : ℂ ↦ Complex.I * (2 * z - 1) := (rfl)
 
 @[simp] theorem bbmEigenvalue_apply (z : ℂ) : bbmEigenvalue z = Complex.I * (2 * z - 1) := (rfl)
 
-/-- On the critical line `z = 1 / 2 + i γ` (`γ ∈ ℝ`), the BBM eigenvalue equals `-2 γ`. -/
 theorem bbmEigenvalue_critical_line (γ : ℝ) :
     bbmEigenvalue ((1 / 2 : ℂ) + Complex.I * (γ : ℂ)) = ((-2 * γ : ℝ) : ℂ) := by
   rw [bbmEigenvalue_apply]; push_cast
@@ -168,16 +80,13 @@ theorem bbmEigenvalue_critical_line (γ : ℝ) :
         2 * (Complex.I * Complex.I) * (γ : ℂ) := by ring
     _ = -2 * (γ : ℂ) := by rw [Complex.I_mul_I]; ring
 
-/-- At the boundary `x = 0`, `ψ_z(0) = -ζ(z)`. -/
 theorem bbmEigenfunction_zero (z : ℂ) : bbmEigenfunction z 0 = -riemannZeta z := by
   rw [bbmEigenfunction_apply, zero_add, lerchZeta_zero_one_eq_riemannZeta]
 
-/-- The BBM Dirichlet boundary quantization condition `ψ_z(0) = 0` is equivalent to `ζ(z) = 0`. -/
 theorem bbmEigenfunction_zero_eq_zero_iff (z : ℂ) :
     bbmEigenfunction z 0 = 0 ↔ riemannZeta z = 0 := by
   rw [bbmEigenfunction_zero, neg_eq_zero]
 
-/-- Hurwitz shift-difference identity: for `x > 1`, `(Δ ψ_z)(x) = x^{-z}`. -/
 theorem shiftDiffFun_bbmEigenfunction_of_gt_one (z : ℂ) {x : ℝ} (hx : 1 < x) :
     shiftDiffFun (bbmEigenfunction z) x = (x : ℂ) ^ (-z) := by
   have hsub := hurwitzZetaReal_sub_add_one (zero_lt_one.trans hx) z
@@ -185,13 +94,10 @@ theorem shiftDiffFun_bbmEigenfunction_of_gt_one (z : ℂ) {x : ℝ} (hx : 1 < x)
   rw [shiftDiffFun_of_gt_one _ hx, bbmEigenfunction_apply, bbmEigenfunction_apply,
     sub_add_cancel, ← hsub]; ring
 
-/-- On `(-∞, 1]` (in particular on `(0, 1]`), `(Δ ψ_z)(x) = -ζ(z, x + 1)`. -/
 theorem shiftDiffFun_bbmEigenfunction_of_le_one (z : ℂ) {x : ℝ} (hx : x ≤ 1) :
     shiftDiffFun (bbmEigenfunction z) x = -hurwitzZetaReal z (x + 1) := by
   rw [shiftDiffFun_of_le_one _ hx, bbmEigenfunction_apply, hurwitzZetaReal_apply]
 
-/-- Pointwise on `(1, ∞)`, the formal dilation operator `D = -i(2x ∂_x + 1)` acts on `Δ ψ_z` with
-eigenvalue `i(2z - 1)`. -/
 theorem dilationDiffFun_shiftDiffFun_bbmEigenfunction_of_gt_one (z : ℂ) {x : ℝ} (hx : 1 < x) :
     dilationDiffFun (shiftDiffFun (bbmEigenfunction z)) x =
       bbmEigenvalue z * shiftDiffFun (bbmEigenfunction z) x := by
@@ -218,11 +124,6 @@ theorem dilationDiffFun_shiftDiffFun_bbmEigenfunction_of_gt_one (z : ℂ) {x : �
     _ = -Complex.I * (-2 * z * (x : ℂ) ^ (-z) + (x : ℂ) ^ (-z)) := by rw [hmul]
     _ = Complex.I * (2 * z - 1) * (x : ℂ) ^ (-z) := by ring
 
-/-! ### 2. Absence of critical-line BBM eigenstates from `H̃_{η₀}` -/
-
-/-- A function `ψ : ℝ → ℂ` on `(0, ∞)` defines the completed state `Ψ ∈ H̃_{η₀}` if the unitary
-shift-difference coordinate `Δ̄ Ψ ∈ L²(ℝ₊)` agrees almost everywhere on `(0, ∞)` with the
-pointwise shift difference `Δ ψ`. -/
 def DefinesCompletedState (ψ : ℝ → ℂ) (Ψ : BbmCompletion) : Prop :=
   (completedShiftDiff Ψ : ℝ → ℂ) =ᵐ[halfLineMeasure] shiftDiffFun ψ
 
@@ -234,21 +135,16 @@ theorem definesCompletedState_def (ψ : ℝ → ℂ) (Ψ : BbmCompletion) :
     DefinesCompletedState ψ Ψ ↔
       (completedShiftDiff Ψ : ℝ → ℂ) =ᵐ[halfLineMeasure] shiftDiffFun ψ := Iff.rfl
 
-/-- Every smooth compactly supported core vector `c ∈ BbmCore` defines its canonical image
-`(c : BbmCompletion)` in `H̃_{η₀}`. -/
 theorem definesCompletedState_coe (c : BbmCore) :
     DefinesCompletedState (c.toTestDomain : ℝ → ℂ) (c : BbmCompletion) := by
   rw [definesCompletedState_iff, completedShiftDiff_coe, ← testDomainToL2_testShiftDiff]
   exact (coeFn_testDomainToL2 (testShiftDiff c.toTestDomain)).trans
     (Eventually.of_forall fun x ↦ testShiftDiff_apply c.toTestDomain x)
 
-/-- A pointwise function `ψ : ℝ → ℂ` defines at most one completed state in `H̃_{η₀}`. -/
 theorem definesCompletedState_unique {ψ : ℝ → ℂ} {Ψ₁ Ψ₂ : BbmCompletion}
     (h₁ : DefinesCompletedState ψ Ψ₁) (h₂ : DefinesCompletedState ψ Ψ₂) : Ψ₁ = Ψ₂ :=
   completedShiftDiff.injective (Lp.ext_iff.mpr (h₁.trans h₂.symm))
 
-/-- A function `ψ : ℝ → ℂ` defines an element of the metric completion `H̃_{η₀}` if and only if
-its pointwise shift difference `Δ ψ` belongs to `L²(ℝ₊)`. -/
 theorem exists_definesCompletedState_iff_memLp {ψ : ℝ → ℂ} :
     (∃ Ψ : BbmCompletion, DefinesCompletedState ψ Ψ) ↔
       MemLp (shiftDiffFun ψ) 2 halfLineMeasure := by
@@ -257,13 +153,11 @@ theorem exists_definesCompletedState_iff_memLp {ψ : ℝ → ℂ} :
   rw [definesCompletedState_iff, completedShiftDiff.apply_symm_apply]
   exact MemLp.coeFn_toLp hmem
 
-/-- For `x > 1`, `‖(Δ ψ_z)(x)‖ = x^{-Re z}`. -/
 theorem norm_shiftDiffFun_bbmEigenfunction_of_gt_one (z : ℂ) {x : ℝ} (hx : 1 < x) :
     ‖shiftDiffFun (bbmEigenfunction z) x‖ = x ^ (-z.re) := by
   rw [shiftDiffFun_bbmEigenfunction_of_gt_one z hx,
     Complex.norm_cpow_eq_rpow_re_of_pos (zero_lt_one.trans hx), Complex.neg_re]
 
-/-- On the critical line `Re z = 1 / 2`, `‖(Δ ψ_z)(x)‖ = x^{-1 / 2}` for all `x > 1`. -/
 theorem norm_shiftDiffFun_bbmEigenfunction_of_re_eq_half {z : ℂ} (hz : z.re = 1 / 2) {x : ℝ}
     (hx : 1 < x) : ‖shiftDiffFun (bbmEigenfunction z) x‖ = x ^ (-(1 / 2 : ℝ)) := by
   rw [norm_shiftDiffFun_bbmEigenfunction_of_gt_one z hx, hz]
@@ -274,8 +168,6 @@ private theorem norm_sq_shiftDiffFun_bbmEigenfunction_of_gt_one (z : ℂ) {x : �
     ← Real.rpow_mul (zero_lt_one.trans hx).le]
   congr 1; ring
 
-/-- Sharpness characterization on `(1, ∞)`: `x ↦ ‖(Δ ψ_z)(x)‖²` is Lebesgue-integrable on `(1, ∞)`
-if and only if `Re z > 1 / 2`. -/
 theorem integrableOn_norm_sq_shiftDiffFun_bbmEigenfunction_Ioi_one_iff {z : ℂ} :
     IntegrableOn (fun x : ℝ ↦ ‖shiftDiffFun (bbmEigenfunction z) x‖ ^ 2) (Set.Ioi 1) volume ↔
       1 / 2 < z.re := by
@@ -285,8 +177,6 @@ theorem integrableOn_norm_sq_shiftDiffFun_bbmEigenfunction_Ioi_one_iff {z : ℂ}
   rw [integrableOn_congr_fun hcongr measurableSet_Ioi, integrableOn_Ioi_rpow_iff zero_lt_one]
   exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
 
-/-- In the half-plane `Re z > 1`, `ψ_z` has square-integrable shift difference on `(0, ∞)` and
-therefore defines a genuine completed state in `H̃_{η₀}`. -/
 theorem exists_definesCompletedState_bbmEigenfunction_of_one_lt_re {z : ℂ} (hz : 1 < z.re) :
     ∃ Ψ : BbmCompletion, DefinesCompletedState (bbmEigenfunction z) Ψ := by
   rw [exists_definesCompletedState_iff_memLp]
@@ -337,14 +227,12 @@ theorem exists_definesCompletedState_bbmEigenfunction_of_one_lt_re {z : ℂ} (hz
     measurableSet_Ioc
   rw [shiftDiffFun_bbmEigenfunction_of_le_one z hx.2]
 
-/-- For `Re z ≤ 1 / 2`, `x ↦ ‖(Δ ψ_z)(x)‖²` is not Lebesgue-integrable on `(1, ∞)`. -/
 theorem not_integrableOn_norm_sq_shiftDiffFun_bbmEigenfunction_Ioi_one {z : ℂ}
     (hz : z.re ≤ 1 / 2) :
     ¬ IntegrableOn (fun x : ℝ ↦ ‖shiftDiffFun (bbmEigenfunction z) x‖ ^ 2)
       (Set.Ioi 1) volume := by
   rw [integrableOn_norm_sq_shiftDiffFun_bbmEigenfunction_Ioi_one_iff]; linarith
 
-/-- For `Re z ≤ 1 / 2`, the shift difference `Δ ψ_z` does not belong to `L²(ℝ₊)`. -/
 theorem not_memLp_shiftDiffFun_bbmEigenfunction_of_re_le_half {z : ℂ} (hz : z.re ≤ 1 / 2) :
     ¬ MemLp (shiftDiffFun (bbmEigenfunction z)) 2 halfLineMeasure := by
   intro hmem
@@ -354,21 +242,16 @@ theorem not_memLp_shiftDiffFun_bbmEigenfunction_of_re_le_half {z : ℂ} (hz : z.
   exact not_integrableOn_norm_sq_shiftDiffFun_bbmEigenfunction_Ioi_one hz
     (hint0.mono_set (Set.Ioi_subset_Ioi zero_le_one))
 
-/-- On the critical line `Re z = 1 / 2`, the shift difference `Δ ψ_z` does not belong to
-`L²(ℝ₊)`. -/
 theorem not_memLp_shiftDiffFun_bbmEigenfunction {z : ℂ} (hz : z.re = 1 / 2) :
     ¬ MemLp (shiftDiffFun (bbmEigenfunction z)) 2 halfLineMeasure :=
   not_memLp_shiftDiffFun_bbmEigenfunction_of_re_le_half hz.le
 
-/-- For `Re z ≤ 1 / 2`, `ψ_z` does not define an element of the metric completion `H̃_{η₀}`. -/
 theorem not_exists_definesCompletedState_bbmEigenfunction_of_re_le_half {z : ℂ}
     (hz : z.re ≤ 1 / 2) :
     ¬ ∃ Ψ : BbmCompletion, DefinesCompletedState (bbmEigenfunction z) Ψ := by
   rw [exists_definesCompletedState_iff_memLp]
   exact not_memLp_shiftDiffFun_bbmEigenfunction_of_re_le_half hz
 
-/-- On the critical line `Re z = 1 / 2`, the candidate eigenfunction `ψ_z` does not define an
-element of the metric completion `H̃_{η₀}`. -/
 theorem not_exists_definesCompletedState_bbmEigenfunction {z : ℂ} (hz : z.re = 1 / 2) :
     ¬ ∃ Ψ : BbmCompletion, DefinesCompletedState (bbmEigenfunction z) Ψ :=
   not_exists_definesCompletedState_bbmEigenfunction_of_re_le_half hz.le
@@ -410,8 +293,6 @@ private theorem locallyIntegrableOn_Ioi_one_of_halfLineL2 (u : HalfLineL2) :
     exact lt_of_le_of_lt (measure_mono Set.inter_subset_left) isCompact_Icc.measure_lt_top⟩
   exact (hmem.restrict K).integrable one_le_two
 
-/-- For any smooth compactly supported test function `f ∈ C_c^∞(0, ∞)` with `tsupport f ⊆ (1, ∞)`,
-the product `(Δ ψ_z) · f` is Lebesgue-integrable on `(1, ∞)`. -/
 theorem integrableOn_shiftDiffFun_bbmEigenfunction_mul_of_tsupport_subset_Ioi_one (z : ℂ)
     {f : TestDomain} (hf : tsupport (f : ℝ → ℂ) ⊆ Set.Ioi 1) :
     IntegrableOn (fun x : ℝ ↦ shiftDiffFun (bbmEigenfunction z) x * f x) (Set.Ioi 1) volume := by
@@ -439,8 +320,6 @@ theorem integrableOn_shiftDiffFun_bbmEigenfunction_mul_of_tsupport_subset_Ioi_on
   have hx1 : 1 < x := hx
   simp [F, hx1, shiftDiffFun_bbmEigenfunction_of_gt_one z hx1]
 
-/-- For `Re z ≤ 1 / 2`, no `η₀`-convergent sequence in `BbmCore` can have shift differences
-converging weakly against smooth compactly supported test functions on `(1, ∞)` to `Δ ψ_z`. -/
 theorem not_exists_tendsto_core_bbmEigenfunction_of_re_le_half {z : ℂ} (hz : z.re ≤ 1 / 2) :
     ¬ ∃ (Ψ : BbmCompletion) (c : ℕ → BbmCore),
       Tendsto (fun n ↦ (c n : BbmCompletion)) atTop (𝓝 Ψ) ∧
@@ -545,9 +424,6 @@ theorem not_exists_tendsto_core_bbmEigenfunction_of_re_le_half {z : ℂ} (hz : z
     rw [sub_eq_zero.mp (hx hx1), shiftDiffFun_bbmEigenfunction_of_gt_one z hx1]
   exact not_integrableOn_norm_sq_shiftDiffFun_bbmEigenfunction_Ioi_one hz hint_bbm_sq
 
-/-- On the critical line `Re z = 1 / 2`, no `η₀`-convergent sequence in `BbmCore` can have shift
-differences converging weakly against smooth compactly supported test functions on `(1, ∞)` to
-`Δ ψ_z`. -/
 theorem not_exists_tendsto_core_bbmEigenfunction {z : ℂ} (hz : z.re = 1 / 2) :
     ¬ ∃ (Ψ : BbmCompletion) (c : ℕ → BbmCore),
       Tendsto (fun n ↦ (c n : BbmCompletion)) atTop (𝓝 Ψ) ∧
@@ -556,10 +432,6 @@ theorem not_exists_tendsto_core_bbmEigenfunction {z : ℂ} (hz : z.re = 1 / 2) :
           (𝓝 (∫ x in Set.Ioi 1, shiftDiffFun (bbmEigenfunction z) x * f x)) :=
   not_exists_tendsto_core_bbmEigenfunction_of_re_le_half hz.le
 
-/-! ### 3. Realization-independent obstruction across all self-adjoint BBM extensions -/
-
-/-- The family of all self-adjoint realizations on `H̃_{η₀}` extending the formal BBM symmetric
-core operator `Δ̄⁻¹ T Δ̄`. -/
 def selfAdjointBbmRealizations : Set (BbmCompletion →ₗ.[ℂ] BbmCompletion) :=
   {H | formalBbmCoreOp ≤ H ∧ IsSelfAdjoint H}
 
@@ -570,19 +442,13 @@ theorem selfAdjointBbmRealizations_def :
     {H : BbmCompletion →ₗ.[ℂ] BbmCompletion} :
     H ∈ selfAdjointBbmRealizations ↔ formalBbmCoreOp ≤ H ∧ IsSelfAdjoint H := Iff.rfl
 
-/-- The free transported realization `H̃_BBM = Δ̄⁻¹ D̄ Δ̄` belongs to
-`selfAdjointBbmRealizations`. -/
 theorem freeBbmRealization_mem_selfAdjointBbmRealizations :
     freeBbmRealization ∈ selfAdjointBbmRealizations :=
   ⟨formalBbmCoreOp_le_freeBbmRealization, isSelfAdjoint_freeBbmRealization⟩
 
-/-- The set `selfAdjointBbmRealizations` of self-adjoint realizations of the BBM formal expression
-in `H̃_{η₀}` is nonempty. -/
 theorem nonempty_selfAdjointBbmRealizations : selfAdjointBbmRealizations.Nonempty :=
   ⟨freeBbmRealization, freeBbmRealization_mem_selfAdjointBbmRealizations⟩
 
-/-- For `Re z = 1 / 2` and every unbounded linear operator `H` on `H̃_{η₀}`, no domain vector
-`Ψ ∈ Dom(H)` can represent `ψ_z` as an eigenstate with eigenvalue `i(2z - 1)`. -/
 theorem forall_operator_not_exists_bbmEigenstate (H : BbmCompletion →ₗ.[ℂ] BbmCompletion)
     {z : ℂ} (hz : z.re = 1 / 2) :
     ¬ ∃ Ψ : H.domain, DefinesCompletedState (bbmEigenfunction z) (Ψ : BbmCompletion) ∧
@@ -590,19 +456,12 @@ theorem forall_operator_not_exists_bbmEigenstate (H : BbmCompletion →ₗ.[ℂ]
   rintro ⟨Ψ, hΨ, _⟩
   exact not_exists_definesCompletedState_bbmEigenfunction hz ⟨(Ψ : BbmCompletion), hΨ⟩
 
-/-- Realization-independent obstruction: for every self-adjoint extension
-`H ∈ selfAdjointBbmRealizations` of the formal BBM core in `H̃_{η₀}` and every `z` on the critical
-line `Re z = 1 / 2`, `H` has no eigenstate in `H̃_{η₀}` represented by `ψ_z`. -/
 theorem no_selfAdjointBbmRealization_has_bbmEigenstate (H : selfAdjointBbmRealizations)
     {z : ℂ} (hz : z.re = 1 / 2) :
     ¬ ∃ Ψ : H.1.domain, DefinesCompletedState (bbmEigenfunction z) (Ψ : BbmCompletion) ∧
       H.1 Ψ = bbmEigenvalue z • (Ψ : BbmCompletion) :=
   forall_operator_not_exists_bbmEigenstate H.1 hz
 
-/-- On the critical line `z = 1 / 2 + i γ` (`γ ∈ ℝ`), although the formal boundary condition
-`ψ_z(0) = 0` is equivalent to `ζ(1 / 2 + i γ) = 0`, no self-adjoint realization
-`H ∈ selfAdjointBbmRealizations` admits a completed state `Ψ ∈ Dom(H)` representing `ψ_z` with
-ordinate eigenvalue `-2 γ`. -/
 theorem bbmBoundary_iff_and_no_selfAdjointBbmRealization_eigenstate
     (H : selfAdjointBbmRealizations) (γ : ℝ) :
     (bbmEigenfunction ((1 / 2 : ℂ) + Complex.I * (γ : ℂ)) 0 = 0 ↔
@@ -616,10 +475,6 @@ theorem bbmBoundary_iff_and_no_selfAdjointBbmRealization_eigenstate
   rw [← bbmEigenvalue_critical_line γ]
   exact no_selfAdjointBbmRealization_has_bbmEigenstate H hz
 
-/-! ### 4. Scope of the de Branges remark (`E(z) = ξ(1 / 2 + i z)`) -/
-
-/-- The Hermite--Biehler conjugate `E^\#(z) = conj(E(conj z))` of a complex function
-`E : ℂ → ℂ`. -/
 def hermiteBiehlerConj (E : ℂ → ℂ) (z : ℂ) : ℂ := starRingEnd ℂ (E (starRingEnd ℂ z))
 
 theorem hermiteBiehlerConj_def (E : ℂ → ℂ) :
@@ -628,12 +483,9 @@ theorem hermiteBiehlerConj_def (E : ℂ → ℂ) :
 @[simp] theorem hermiteBiehlerConj_apply (E : ℂ → ℂ) (z : ℂ) :
     hermiteBiehlerConj E z = starRingEnd ℂ (E (starRingEnd ℂ z)) := (rfl)
 
-/-- Hermite--Biehler conjugation `E ↦ E^\#` is an involution. -/
 @[simp] theorem hermiteBiehlerConj_hermiteBiehlerConj (E : ℂ → ℂ) :
     hermiteBiehlerConj (hermiteBiehlerConj E) = E := by ext z; simp
 
-/-- An entire function `E : ℂ → ℂ` satisfies the strict Hermite--Biehler condition if
-`‖E^\#(z)‖ < ‖E(z)‖` for every `z` in the open upper half-plane `Im z > 0`. -/
 def IsStrictHermiteBiehler (E : ℂ → ℂ) : Prop :=
   Differentiable ℂ E ∧ ∀ z : ℂ, 0 < z.im → ‖hermiteBiehlerConj E z‖ < ‖E z‖
 
@@ -645,8 +497,6 @@ theorem isStrictHermiteBiehler_def (E : ℂ → ℂ) :
     IsStrictHermiteBiehler E ↔
       Differentiable ℂ E ∧ ∀ z : ℂ, 0 < z.im → ‖hermiteBiehlerConj E z‖ < ‖E z‖ := Iff.rfl
 
-/-- Non-vacuity witness: the linear polynomial `z ↦ z + i` belongs to the strict Hermite--Biehler
-class. -/
 theorem isStrictHermiteBiehler_add_I : IsStrictHermiteBiehler (fun z : ℂ ↦ z + Complex.I) := by
   rw [isStrictHermiteBiehler_iff]
   refine ⟨differentiable_id.add (differentiable_const Complex.I), fun z hz ↦ ?_⟩
@@ -658,7 +508,6 @@ theorem isStrictHermiteBiehler_add_I : IsStrictHermiteBiehler (fun z : ℂ ↦ z
     Complex.add_re, add_zero, Complex.add_im]
   nlinarith
 
-/-- The immediate de Branges candidate entire function `E(z) = ξ(1 / 2 + i z)`. -/
 def deBrangesXiCandidate (z : ℂ) : ℂ := riemannXi ((1 / 2 : ℂ) + Complex.I * z)
 
 theorem deBrangesXiCandidate_def :
@@ -667,22 +516,18 @@ theorem deBrangesXiCandidate_def :
 @[simp] theorem deBrangesXiCandidate_apply (z : ℂ) :
     deBrangesXiCandidate z = riemannXi ((1 / 2 : ℂ) + Complex.I * z) := (rfl)
 
-/-- `deBrangesXiCandidate` coincides with Landau's completed Riemann function `Ξ(z)`. -/
 theorem deBrangesXiCandidate_eq_riemannBigXi (z : ℂ) :
     deBrangesXiCandidate z = riemannBigXi z := by
   rw [deBrangesXiCandidate_apply, riemannBigXi_def, mul_comm Complex.I z]
 
-/-- The candidate function `E(z) = ξ(1 / 2 + i z)` is entire on `ℂ`. -/
 theorem differentiable_deBrangesXiCandidate : Differentiable ℂ deBrangesXiCandidate := by
   rw [funext deBrangesXiCandidate_eq_riemannBigXi]; exact differentiable_riemannBigXi
 
-/-- Schwarz reflection step: `E^\#(z) = ξ(1 / 2 - i z)` for `E(z) = ξ(1 / 2 + i z)`. -/
 theorem hermiteBiehlerConj_deBrangesXiCandidate_apply (z : ℂ) :
     hermiteBiehlerConj deBrangesXiCandidate z = riemannXi ((1 / 2 : ℂ) - Complex.I * z) := by
   rw [hermiteBiehlerConj_apply, deBrangesXiCandidate_apply, ← riemannXi_conj]
   congr 1; simp [sub_eq_add_neg, map_ofNat]
 
-/-- Functional-equation symmetry `E^\# = E` for `E(z) = ξ(1 / 2 + i z)`. -/
 theorem hermiteBiehlerConj_deBrangesXiCandidate :
     hermiteBiehlerConj deBrangesXiCandidate = deBrangesXiCandidate := by
   ext z
@@ -690,14 +535,10 @@ theorem hermiteBiehlerConj_deBrangesXiCandidate :
     ← riemannXi_one_sub ((1 / 2 : ℂ) - Complex.I * z), deBrangesXiCandidate_apply]
   congr 1; ring
 
-/-- Pointwise failure of the strict Hermite--Biehler norm inequality `‖E^\#(z)‖ < ‖E(z)‖` for
-`E(z) = ξ(1 / 2 + i z)`. -/
 theorem not_norm_hermiteBiehlerConj_lt_deBrangesXiCandidate {z : ℂ} :
     ¬ (‖hermiteBiehlerConj deBrangesXiCandidate z‖ < ‖deBrangesXiCandidate z‖) := by
   rw [hermiteBiehlerConj_deBrangesXiCandidate]; exact lt_irrefl _
 
-/-- The immediate candidate `E(z) = ξ(1 / 2 + i z)` does not belong to the strict
-Hermite--Biehler class. -/
 theorem not_isStrictHermiteBiehler_deBrangesXiCandidate :
     ¬ IsStrictHermiteBiehler deBrangesXiCandidate := by
   rw [isStrictHermiteBiehler_iff, not_and]; intro _ h

@@ -1,26 +1,12 @@
 import PhysProof.Physics.Quantum.GridBellControl
 
-/-!
-# A matrix-entry witness against nearest-neighbor locality
+/-! A matrix-entry witness against nearest-neighbor locality — Local support forces an operator's matrix entry to vanish when the two basis configurations differ outside its support. -/
 
-Local support forces an operator's matrix entry to vanish when the two basis
-configurations differ outside its support. Thus a sum of onsite and edge terms
-cannot connect configurations changing at two distinct nonadjacent sites.
-
-An actual Bell pair on the opposite corners of a two-by-two qubit grid violates
-this constraint for its projector-complement parent `1 - |Ω⟩⟨Ω|`: the indicated
-entry is `-1/2`. The endpoints are at graph distance two. This is a finite
-witness about that particular parent matrix; it neither studies all alternative
-parents for the state nor asserts an asymptotic long-range family. Gap properties
-of generic projector-complement parents are a separate construction.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators ComplexOrder
 namespace PhysProof.GridQuantumState
 variable {L q : ℕ}
 
-/-- A supported operator cannot change a basis label outside its support. -/
 theorem SupportedOn.apply_eq_zero_of_ne {H : Operator L q}
     {S : Finset (Vertex L)} (hH : SupportedOn H S)
     {x y : Configuration L q} {v : Vertex L}
@@ -42,8 +28,6 @@ private theorem not_both_mem_edgeSites {a b : Vertex L} (hab : a ≠ b)
   · exact hbackward (by simpa [ha, hb] using e.property)
   · exact hab (ha.trans hb.symm)
 
-/-- Two nonadjacent changed sites force a zero entry in every actual grid
-Hamiltonian. The norm bound and Hermiticity are not needed for this constraint. -/
 theorem IsGridHamiltonian.apply_eq_zero_of_nonadjacent_changes
     {J : ℝ} {hv : Vertex L → Operator L q} {he : Edge L → Operator L q}
     (hH : IsGridHamiltonian J hv he) {x y : Configuration L q}
@@ -75,7 +59,6 @@ private def cornerNestedKet : Ket
       (singletonConfigurationEquiv (cornerPair \ cornerFirst) (1, 1) (by decide)))
     (Ket.MES (Fin 2))
 
-/-- The opposite-corner Bell pair, with both remaining sites in the zero state. -/
 def oppositeCornerBell : State 2 2 :=
   regionProductState cornerPair
     (reindexKet (regionSplitEquiv cornerFirst_subset).symm cornerNestedKet)
@@ -84,10 +67,8 @@ def oppositeCornerBell : State 2 2 :=
 theorem oppositeCornerBell_norm : ‖oppositeCornerBell‖ = 1 :=
   regionProductState_norm _ _ _
 
-/-- The all-zero configuration appearing in the Bell superposition. -/
 def cornerZeroConfiguration : Configuration 2 2 := fun _ => 0
 
-/-- The other Bell configuration flips exactly the two opposite corners. -/
 def cornerFlipConfiguration : Configuration 2 2 :=
   fun v => if v ∈ cornerPair then 1 else 0
 
@@ -115,7 +96,6 @@ theorem oppositeCornerBell_flip_amplitude :
   simp only [hext, ite_true, mul_one]
   norm_num [cornerFlipConfiguration, cornerPair, restrictRegion]
 
-/-- The embedded Bell pair has exactly two computational-basis components. -/
 theorem oppositeCornerBell_eq_superposition :
     oppositeCornerBell = (1 / Real.sqrt 2 : ℂ) •
       (productGround cornerZeroConfiguration + productGround cornerFlipConfiguration) := by
@@ -163,8 +143,6 @@ theorem oppositeCornerBell_eq_superposition :
     · simp [hout]
   simp [hz, productGround, Ne.symm hc0, Ne.symm hc1]
 
-/-- The raw projector-complement parent has a nonzero entry between the two
-configurations that differ at opposite corners. -/
 theorem oppositeCornerBell_parent_entry :
     (1 - Matrix.vecMulVec (oppositeCornerBell : Configuration 2 2 → ℂ)
       (star (oppositeCornerBell : Configuration 2 2 → ℂ)))
@@ -178,8 +156,6 @@ theorem oppositeCornerBell_parent_entry :
   rw [div_mul_div_comm, hs]
   norm_num
 
-/-- This specific projector-complement parent has no decomposition into onsite
-and nearest-neighbor edge terms, for any proposed term-norm bound. -/
 theorem oppositeCornerBell_parent_not_grid :
     ¬ ∃ (J : ℝ) (hv : Vertex 2 → Operator 2 2) (he : Edge 2 → Operator 2 2),
       IsGridHamiltonian J hv he ∧ Hamiltonian hv he =
@@ -195,7 +171,6 @@ theorem oppositeCornerBell_parent_not_grid :
   rw [hEq, oppositeCornerBell_parent_entry] at hz
   norm_num at hz
 
-/-- One endpoint has the actual Bell entropy, independently of locality claims. -/
 theorem oppositeCornerBell_entropy :
     vonNeumannEntropy oppositeCornerBell {(1, 1)} = Real.log 2 := by
   have hs : cornerPair \ cornerFirst = {(1, 1)} := by decide
@@ -211,8 +186,6 @@ theorem oppositeCornerBell_entropy :
     Finset.card_univ]
   norm_num
 
--- The locality class is inhabited; an actual product Hamiltonian obeys the
--- same matrix-entry zero constraint at these two configurations.
 example : IsGridHamiltonian 1 (productOnsite cornerZeroConfiguration) (fun _ => 0) :=
   productHamiltonian_isGrid _
 
@@ -226,9 +199,6 @@ example : ‖oppositeCornerBell‖ = 1 ∧
   rw [oppositeCornerBell_entropy]
   exact ⟨oppositeCornerBell_norm, Real.log_pos (by norm_num)⟩
 
-#check oppositeCornerBell
-#check oppositeCornerBell_parent_not_grid
-#check oppositeCornerBell_eq_superposition
 assert_pure_kernel SupportedOn.apply_eq_zero_of_ne
 assert_pure_kernel IsGridHamiltonian.apply_eq_zero_of_nonadjacent_changes
 assert_pure_kernel oppositeCornerBell
@@ -242,7 +212,4 @@ assert_pure_kernel oppositeCornerBell_eq_superposition
 assert_pure_kernel oppositeCornerBell_parent_entry
 assert_pure_kernel oppositeCornerBell_parent_not_grid
 assert_pure_kernel oppositeCornerBell_entropy
-#print axioms oppositeCornerBell_eq_superposition
-#print axioms oppositeCornerBell_parent_not_grid
-#print axioms oppositeCornerBell_entropy
 end PhysProof.GridQuantumState

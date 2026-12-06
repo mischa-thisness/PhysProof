@@ -29,32 +29,13 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
-/-!
-# Infinite-Dimensional Lattice Net and Non-Degenerate Sector Witnesses
-
-Constructs the genuine infinite-dimensional observable net `latticeNet` over `OpenBall3` on
-`LatticeHilbert`, proves `latticeNet.HasNonTrivialLocalAlgebras` via single-site projections and a
-Borchers shell bijection, and builds non-degenerate witnesses of `CovariantCocycle`,
-`FiniteStatCocycle`, direct-sum reducibility, and `CovariantNetMorphism` on `latticeNet`.
-
-## Main declarations
-
-* `closedBall_sdiff_equiv`, `latticeNet`, `latticeNet_hasNonTrivialLocalAlgebras`
-* `localPauliZ`, `latticePhaseCocycle`, `latticePhaseCocycle_roberts_ne_one`,
-  `isEmpty_unitaryIso_unit_latticePhase`, `latticePhaseCocycle_isSimpleWith`,
-  `latticePhaseCocycle_isIrreducible`, `latticePhaseCocycle_hasFiniteStatistics`
-* `unitFiniteStatCocycle`, `latticePhaseFiniteStatCocycle`, `exists_directSum_latticePhase_unit`
-* `latticePhaseNetMorphism`, `latticePhaseNetMorphism_transporter_ne_one`,
-  `latticePhaseNetMorphism_map_ne_self`
--/
+/-! Infinite-Dimensional Lattice Net and Non-Degenerate Sector Witnesses — Constructs the genuine infinite-dimensional observable net `latticeNet` over `OpenBall3` on. -/
 
 public section
 
 namespace Papers.arxiv_2306_08449
 
 open scoped Cardinal ENNReal InnerProduct InnerProductSpace Papers.arxiv_2306_08449
-
-/-! ### Cardinality shell bijection and Borchers shift isometries -/
 
 section ShellAndBorchers
 
@@ -104,8 +85,6 @@ private theorem closedBall_subset_of_strictRel {o a : OpenBall3} (hoa : CausalPo
     dist_triangle x o.center a.center
   linarith
 
-/-- Whenever `strictRel o a` holds on `OpenBall3`, the closed ball `cl(a)` and the shell
-`cl(a) \ cl(o)` have the same cardinality `𝔠` and hence admit a bijection. -/
 theorem closedBall_sdiff_equiv {o a : OpenBall3} (hoa : CausalPoset.strictRel o a) :
     Nonempty
       (↥(Metric.closedBall a.center a.radius) ≃
@@ -550,13 +529,8 @@ private theorem borchers_closedBall {o a : OpenBall3} (hoa : CausalPoset.strictR
 
 end ShellAndBorchers
 
-/-! ### Genuine infinite-dimensional observable net `latticeNet` -/
-
 section LatticeNetDefinition
 
-/-- Genuine infinite-dimensional observable net over `OpenBall3` on `LatticeHilbert`,
-assigning to each open 3-ball `o` the local von Neumann algebra `regionVN (closedBall o)` and
-carrying the unitary spatial translation representation `latticeTranslRep`. -/
 noncomputable def latticeNet :
     ObservableNet OpenBall3 (Multiplicative (EuclideanSpace ℝ (Fin 3))) LatticeHilbert where
   alg o := regionVN (Metric.closedBall o.center o.radius)
@@ -607,8 +581,6 @@ theorem latticeNet_repOp (g : Multiplicative (EuclideanSpace ℝ (Fin 3))) :
 theorem latticeNet_globalVN_eq_top : latticeNet.globalVN = ⊤ :=
   iSup_closedBall_regionVN_eq_top
 
-/-- `latticeNet` satisfies `HasNonTrivialLocalAlgebras` via single-site projections
-`siteOp o.center 0 0`. -/
 theorem latticeNet_hasNonTrivialLocalAlgebras : latticeNet.HasNonTrivialLocalAlgebras := by
   intro o
   refine ⟨siteOp o.center 0 0, ?_, siteOp_isStarProjection o.center 0,
@@ -618,11 +590,8 @@ theorem latticeNet_hasNonTrivialLocalAlgebras : latticeNet.HasNonTrivialLocalAlg
 
 end LatticeNetDefinition
 
-/-! ### Non-degenerate `latticePhaseCocycle`, `FiniteStatCocycle`, and `CovariantNetMorphism` -/
-
 section LatticeSectorWitnesses
 
-/-- Local diagonal Pauli-Z reflection `|0⟩⟨0|_x - |1⟩⟨1|_x` at lattice site `x`. -/
 @[expose] noncomputable def localPauliZ (x : LatticeSite) : LatticeHilbert →L[ℂ] LatticeHilbert :=
   siteOp x 0 0 - siteOp x 1 1
 
@@ -729,9 +698,6 @@ private theorem center_mem_closedBall_of_le {o s : OpenBall3} (h : o ≤ s) :
   rw [Metric.mem_closedBall]
   linarith [o.radius_pos]
 
-/-- Non-degenerate covariant 1-cocycle on `latticeNet` with nontrivial Roberts transport
-`localPauliZ b.d0.center * localPauliZ b.d1.center` and translation phase twist
-`translationPhaseChar g`. -/
 noncomputable def latticePhaseCocycle : CovariantCocycle latticeNet where
   op g b := translationPhaseChar g • (localPauliZ b.d0.center * localPauliZ b.d1.center)
   op_mem_alg g b :=
@@ -768,8 +734,6 @@ theorem latticePhaseCocycle_roberts_ne_one {b : Simplex1 OpenBall3}
   rw [latticePhaseCocycle_roberts]
   exact localPauliZ_pair_mul_ne_one hb
 
-/-- Concrete 1-simplex in `OpenBall3` with distinct centers `0` and `e0Vec`, witnessing
-`latticePhaseCocycle.roberts ≠ 1`. -/
 @[expose] def nonDegenSimplex1 : Simplex1 OpenBall3 where
   d0 := OpenBall3.unitBall
   d1 := ⟨OpenBall3.e0Vec, 1, zero_lt_one⟩
@@ -804,7 +768,6 @@ theorem latticePhaseCocycle_transporter_ne_one {a o : OpenBall3} (h : a.center �
   rw [latticePhaseCocycle_transporter]
   exact localPauliZ_pair_mul_ne_one h.symm
 
-/-- There is no unitary isomorphism between `unitCocycle latticeNet` and `latticePhaseCocycle`. -/
 theorem isEmpty_unitaryIso_unit_latticePhase :
     IsEmpty ((covariantCocycleCStarCategory latticeNet).UnitaryIso
       (unitCocycle latticeNet) latticePhaseCocycle) := by
@@ -883,7 +846,6 @@ private theorem localPauliZ_conj_pair (a x y : LatticeSite) :
   rw [mul_assoc, mul_assoc (localPauliZ x), localPauliZ_comm y a, ← mul_assoc (localPauliZ x),
     localPauliZ_comm x a, ← mul_assoc, ← mul_assoc, localPauliZ_mul_self, one_mul]
 
-/-- `latticePhaseCocycle` is simple with Bose statistics sign `χ = 1`. -/
 theorem latticePhaseCocycle_isSimpleWith : latticePhaseCocycle.IsSimpleWith 1 := by
   refine ⟨Or.inl rfl, Intertwiner.ext (funext fun a => ?_)⟩
   rw [braiding_app, Int.cast_one, one_smul, Intertwiner.id_app, braidOp_def]
@@ -928,11 +890,9 @@ theorem latticePhaseCocycle_statDim :
   CovariantCocycle.statDim_of_isSimpleWith latticePhaseCocycle_isIrreducible
     latticePhaseCocycle_hasFiniteStatistics latticePhaseCocycle_isSimpleWith
 
-/-- The trivial object `I` in `FiniteStatCocycle latticeNet`. -/
 @[reducible, expose] noncomputable def unitFiniteStatCocycle : FiniteStatCocycle latticeNet :=
   ⟨unitCocycle latticeNet, hasFiniteStatistics_unitCocycle latticeNet⟩
 
-/-- The non-trivial simple object `latticePhaseCocycle` in `FiniteStatCocycle latticeNet`. -/
 @[reducible, expose] noncomputable def latticePhaseFiniteStatCocycle :
     FiniteStatCocycle latticeNet :=
   ⟨latticePhaseCocycle, latticePhaseCocycle_hasFiniteStatistics⟩
@@ -949,8 +909,6 @@ private theorem binary_isDirectSum_two_iff {B : CStarCategory} [B.HasIdentities]
   exact ⟨fun ⟨hi, hs⟩ => ⟨hi 0, hi 1, hs⟩,
     fun ⟨h0, h1, hs⟩ => ⟨fun i => by fin_cases i <;> assumption, hs⟩⟩
 
-/-- Explicit reducible binary direct-sum witness `I ⊕ latticePhaseCocycle` inside
-`FiniteStatCocycle latticeNet`. -/
 theorem exists_directSum_latticePhase_unit :
     ∃ (Z : FiniteStatCocycle latticeNet)
       (w : Intertwiner (unitCocycle latticeNet) Z.cocycle)
@@ -1010,8 +968,6 @@ theorem exists_directSum_latticePhase_unit :
   simp only [Intertwiner.zero_app, star_zero, zero_mul] at h1
   exact zero_ne_one h1
 
-/-- Concrete non-trivial localized, transportable, covariant net morphism in
-`\Delta_c(latticeNet)` associated with `latticePhaseCocycle`. -/
 noncomputable def latticePhaseNetMorphism : CovariantNetMorphism latticeNet :=
   cocycleToMorphism latticePhaseCocycle
 

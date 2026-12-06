@@ -5,6 +5,7 @@ lean/OAI/Analysis/ModularRecovery/FourierOperators.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.StrongLimits
 import Mathlib.Algebra.Order.Monoid.Submonoid
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
@@ -12,9 +13,9 @@ import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.RingTheory.SimpleRing.Principal
 
-namespace PhysProof.ModularTheory
-
 /-! Normalized Fourier operators, Schwarz inequalities, and multiplication. -/
+
+namespace PhysProof.ModularTheory
 
 universe u uA uB uM
 

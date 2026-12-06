@@ -1,35 +1,19 @@
 import PhysProof.Algebra.LieGroup.EuclideanSpin10BivectorTrace
 import Mathlib.RepresentationTheory.Irreducible
 
-/-!
-# Irreducibility of the actual Spin(10) chiral representations
-
-The five genuine coordinate Spin pairs act diagonally and distinguish every
-occupation coordinate. Their linear combinations isolate a coordinate of any
-invariant subspace. Actual even Clifford words transport coordinates within
-one chirality. All representations and their carrier spaces are unchanged.
-
-This leaf does not identify the full canonical Spin Lie algebra or migrate the
-original opaque anomaly interface.
--/
-
-set_option autoImplicit false
+/-! Irreducibility of the actual Spin(10) chiral representations — The five genuine coordinate Spin pairs act diagonally and distinguish every occupation coordinate. -/
 
 namespace PhysProof.EuclideanSpin10SpinorIrreducible
 open EuclideanSpin10Spinor EuclideanSpin10BivectorTrace
 
-/-- The previously defined pair phase is -i on an occupied site and +i otherwise;
-ordinary kernel computation checks the actual Gaussian formula on 5 × 32 cases. -/
 theorem pairPhase_value : ∀ (k : Fin 5) (s : BasisIndex),
     pairPhase k s = if s k then (⟨0,-1⟩ : GaussianInt) else ⟨0,1⟩ := by decide
 
 noncomputable section
 
-/-- A Dirac submodule stable under the existing actual Spin representation. -/
 def Invariant (N : Submodule ℂ DiracSpace) : Prop :=
   ∀ (g : EuclideanSpin.Spin 10) (v : DiracSpace), v ∈ N → diracRep g v ∈ N
 
-/-- A genuine spectral filter formed from the actual group element `basisPair k`. -/
 def bitFilter (s : BasisIndex) (k : Fin 5) (v : DiracSpace) : DiracSpace :=
   (2 : ℂ)⁻¹ • (v - (pairPhase k s : ℂ) • diracRep (basisPair k) v)
 
@@ -45,7 +29,6 @@ theorem bitFilter_mem (N : Submodule ℂ DiracSpace) (hN : Invariant N)
     bitFilter s k v ∈ N :=
   N.smul_mem _ (N.sub_mem hv (N.smul_mem _ (hN (basisPair k) v hv)))
 
-/-- Five actual Spin spectral filters isolate one occupation coordinate. -/
 def coordinateFilter (s : BasisIndex) (v : DiracSpace) : DiracSpace :=
   bitFilter s 0 (bitFilter s 1 (bitFilter s 2 (bitFilter s 3 (bitFilter s 4 v))))
 
@@ -102,7 +85,6 @@ theorem single_mem_flip_pair (N : Submodule ℂ DiracSpace) (hN : Invariant N)
       (rawPhase i (EuclideanSpin10Spinor.flip i (EuclideanSpin10Spinor.flip j s)) : ℂ))⁻¹ h
   simpa only [smul_smul,inv_mul_cancel₀ hc,one_smul] using hi
 
-/-- Choose actual two-axis flips at the first four differing occupation sites. -/
 def route (s t : BasisIndex) : List (Fin 5) :=
   [0,1,2,3].filter (fun k => s k ≠ t k)
 
@@ -110,8 +92,6 @@ def routeIndex (l : List (Fin 5)) (s : BasisIndex) : BasisIndex :=
   l.foldl (fun u k => EuclideanSpin10Spinor.flip (evenIndex k)
     (EuclideanSpin10Spinor.flip 8 u)) s
 
-/-- Ordinary finite kernel computation checks the explicit route on all pairs
-of occupations. Equal parity forces the remaining fifth bit to match. -/
 theorem route_matches : ∀ (s t : BasisIndex), parity s = parity t →
     routeIndex (route s t) s = t := by decide
 
@@ -129,8 +109,6 @@ theorem single_mem_same_parity (N : Submodule ℂ DiracSpace) (hN : Invariant N)
   rw [← route_matches s t hp]
   exact single_mem_route N hN (route s t) s hs
 
-/-- Any invariant submodule containing a nonzero spinor of one chirality
-contains that entire actual chiral space. -/
 theorem chiral_le_of_invariant_nonzero (N : Submodule ℂ DiracSpace)
     (hN : Invariant N) (b : Bool) (v : DiracSpace) (hv : v ∈ N)
     (hb : v ∈ chiral b) (hne : v ≠ 0) : chiral b ≤ N := by
@@ -151,8 +129,6 @@ theorem chiral_le_of_invariant_nonzero (N : Submodule ℂ DiracSpace)
     simpa only [← Pi.single_smul',smul_eq_mul,mul_one] using N.smul_mem (w t) h
   · simp [hw t ht]
 
-/-- Both previously constructed sixteen-dimensional representations of the
-actual Clifford Spin group are irreducible in Mathlib's subrepresentation sense. -/
 theorem chiralRep_isIrreducible (b : Bool) :
     Representation.IsIrreducible (chiralRep b) := by
   letI : Nontrivial (chiral b) := Module.nontrivial_of_finrank_pos (R := ℂ)
@@ -185,8 +161,6 @@ theorem chiralRep_isIrreducible (b : Bool) :
 example : Representation.IsIrreducible (chiralRep false) := chiralRep_isIrreducible false
 example : Representation.IsIrreducible (chiralRep true) := chiralRep_isIrreducible true
 
-#check coordinateFilter_eq
-#check single_mem_of_coordinate_ne_zero
 assert_pure_kernel pairPhase_value
 assert_pure_kernel Invariant
 assert_pure_kernel bitFilter
@@ -206,10 +180,6 @@ assert_pure_kernel single_mem_route
 assert_pure_kernel single_mem_same_parity
 assert_pure_kernel chiral_le_of_invariant_nonzero
 assert_pure_kernel chiralRep_isIrreducible
-#print axioms coordinateFilter_eq
-#print axioms single_mem_of_coordinate_ne_zero
-#print axioms single_mem_same_parity
-#print axioms chiralRep_isIrreducible
 
 end
 end PhysProof.EuclideanSpin10SpinorIrreducible

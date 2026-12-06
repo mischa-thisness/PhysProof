@@ -2,17 +2,8 @@ import PhysProof.Foundations.Pregeometry.MyrheimMeyerDiamondTransport
 import PhysProof.Foundations.Pregeometry.PoissonSpatialNoncollision
 import Mathlib.Probability.ConditionalProbability
 
-/-!
-# Poisson sampling of every two-dimensional causal diamond
+/-! Poisson sampling of every two-dimensional causal diamond — The sample size is genuinely Poisson and the positions are iid normalized ambient-volume samples in the specified. -/
 
-The sample size is genuinely Poisson and the positions are iid normalized
-ambient-volume samples in the specified geometric diamond. Prefix laws and
-conditioning on a positive-probability size event connect this process to the
-proved finite-sample pair statistics. Empty and singleton samples remain
-explicit; the random ordering fraction is not assumed to be exactly one half.
--/
-
-set_option autoImplicit false
 noncomputable section
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal
@@ -23,13 +14,11 @@ open Pregeometry
 
 variable (D : Diamond)
 
-/-- The first n actual spacetime positions in the infinite placement sequence. -/
 def samplePrefix (n : ℕ) (x : ℕ → Event) : Fin n → Event := fun i => x i
 
 @[fun_prop] theorem measurable_samplePrefix (n : ℕ) : Measurable (samplePrefix n) := by
   exact Measurable.of_eval (fun i => measurable_pi_apply i.val)
 
-/-- The actual infinite iid sequence has the previously constructed finite product marginals. -/
 theorem samplePrefix_preserving (n : ℕ) :
     MeasurePreserving (samplePrefix n) (PoissonSpatial.placementLaw D.law) (D.iidLaw n) where
   measurable := measurable_samplePrefix n
@@ -41,16 +30,13 @@ theorem samplePrefix_preserving (n : ℕ) :
     simpa only [samplePrefix,PoissonSpatial.placementLaw,Measure.infinitePi_map_eval,iidLaw]
       using! he
 
-/-- Actual finite random sample: Poisson size, independently sampled positions. -/
 def poissonLaw (r : ℝ≥0) : Measure (ℕ × (ℕ → Event)) := PoissonSpatial.spatialLaw r D.law
 
 instance poissonLaw_isProbabilityMeasure (r : ℝ≥0) : IsProbabilityMeasure (poissonLaw D r) :=
   inferInstanceAs (IsProbabilityMeasure (PoissonSpatial.spatialLaw r D.law))
 
-/-- Observable count of directed distinct-index causal pairs among the retained points. -/
 def pairCount (ω : ℕ × (ℕ → Event)) : ℝ := causalCount (samplePrefix ω.1 ω.2)
 
-/-- Conventional ordering fraction, including the totalized value zero for sizes zero and one. -/
 def fraction (ω : ℕ × (ℕ → Event)) : ℝ := causalFraction (samplePrefix ω.1 ω.2)
 
 @[fun_prop] theorem measurable_pairCount : Measurable pairCount := by
@@ -65,7 +51,6 @@ def fraction (ω : ℕ × (ℕ → Event)) : ℝ := causalFraction (samplePrefix
     (2/((n:ℝ)*((n:ℝ)-1))) * causalCount (samplePrefix n x))
   exact measurable_const.mul ((measurable_causalCount n).comp (measurable_samplePrefix n))
 
-/-- The finite-prefix count is integrable, so its expectation is not a fallback value. -/
 theorem integrable_pairCount_slice (n : ℕ) :
     Integrable (fun x => pairCount (n,x)) (PoissonSpatial.placementLaw D.law) :=
   (samplePrefix_preserving D n).integrable_comp_of_integrable (D.causalCount_integrable n)
@@ -95,7 +80,6 @@ theorem expected_fraction_slice (n : ℕ) (hn : 2 ≤ n) :
   field_simp
   ring
 
-/-- Exact-size events have the actual Poisson probability. -/
 theorem size_probability (r : ℝ≥0) (n : ℕ) :
     (poissonLaw D r) ({n} ×ˢ (univ : Set (ℕ → Event))) = poissonMeasure r {n} := by
   simp [poissonLaw,PoissonSpatial.spatialLaw,Measure.prod_prod]
@@ -105,7 +89,6 @@ theorem size_probability_pos {r : ℝ≥0} (hr : 0 < r) (n : ℕ) :
   rw [measureReal_def,size_probability D]
   exact poissonMeasure_real_singleton_pos n hr
 
-/-- Conditioning on a possible Poisson size gives that size and the unchanged iid placement law. -/
 theorem conditional_size_law {r : ℝ≥0} (hr : 0 < r) (n : ℕ) :
     ProbabilityTheory.cond (poissonLaw D r) ({n} ×ˢ (univ : Set (ℕ → Event))) =
       (Measure.dirac n).prod (PoissonSpatial.placementLaw D.law) := by
@@ -117,7 +100,6 @@ theorem conditional_size_law {r : ℝ≥0} (hr : 0 < r) (n : ℕ) :
     Measure.restrict_univ,Measure.restrict_singleton,Measure.prod_smul_left,smul_smul,
     ENNReal.inv_mul_cancel hp (measure_ne_top _ _),one_smul]
 
-/-- Causal counts are nonnegative actual sums of indicators. -/
 theorem pairCount_nonneg (ω : ℕ × (ℕ → Event)) : 0 ≤ pairCount ω := by
   classical
   unfold pairCount causalCount
@@ -125,7 +107,6 @@ theorem pairCount_nonneg (ω : ℕ × (ℕ → Event)) : 0 ≤ pairCount ω := b
   intro ij hij
   exact Set.indicator_nonneg (fun _ _ => by norm_num) _
 
-/-- A crude quadratic bound suffices to establish integrability of the random-size pair count. -/
 theorem pairCount_le_square (ω : ℕ × (ℕ → Event)) : pairCount ω ≤ (ω.1:ℝ)^2 := by
   classical
   unfold pairCount causalCount
@@ -141,7 +122,6 @@ theorem pairCount_le_square (ω : ℕ × (ℕ → Event)) : pairCount ω ≤ (ω
       norm_cast
       simpa only [pow_two] using h
 
-/-- The real square of a Poisson variable is integrable, established from its summable series. -/
 theorem integrable_size_square (r : ℝ≥0) :
     Integrable (fun n : ℕ => (n:ℝ)^2) (poissonMeasure r) := by
   rw [integrable_poissonMeasure_iff]
@@ -153,7 +133,6 @@ theorem pairCount_integrable (r : ℝ≥0) : Integrable pairCount (poissonLaw D 
   · exact Filter.Eventually.of_forall pairCount_nonneg
   · exact Filter.Eventually.of_forall pairCount_le_square
 
-/-- Averaging the earned fixed-size count gives intensity squared divided by four. -/
 theorem expected_pairCount (r : ℝ≥0) :
     (∫ ω, pairCount ω ∂poissonLaw D r) = (r:ℝ)^2/4 := by
   rw [poissonLaw,PoissonSpatial.spatialLaw,integral_prod _ (pairCount_integrable D r)]
@@ -162,12 +141,10 @@ theorem expected_pairCount (r : ℝ≥0) :
   have h := (PoissonCount.hasSum_factorialSecondMoment r).tsum_eq
   simpa only [smul_eq_mul,mul_assoc] using congrArg (fun x : ℝ => x/4) h
 
-/-- Empty and singleton samples have zero fraction under the stated denominator convention. -/
 theorem fraction_small (ω : ℕ × (ℕ → Event)) (h : ω.1 < 2) : fraction ω = 0 := by
   have hn : ω.1 = 0 ∨ ω.1 = 1 := by omega
   rcases hn with hn | hn <;> simp [fraction,causalFraction,hn]
 
-/-- A uniform bound valid even on coincident, measure-zero configurations. -/
 theorem fraction_bounds (ω : ℕ × (ℕ → Event)) : 0 ≤ fraction ω ∧ fraction ω ≤ 4 := by
   by_cases h : ω.1 < 2
   · rw [fraction_small ω h]
@@ -182,7 +159,6 @@ theorem fraction_bounds (ω : ℕ × (ℕ → Event)) : 0 ≤ fraction ω ∧ fr
     have hc := pairCount_le_square ω
     nlinarith
 
-/-- The uniform bound makes the fraction integrable for every finite law of the sample size. -/
 theorem fraction_integrable_product (ν : Measure ℕ) [IsFiniteMeasure ν] :
     Integrable fraction (ν.prod (PoissonSpatial.placementLaw D.law)) := by
   apply (integrable_const (4:ℝ)).mono'
@@ -191,7 +167,6 @@ theorem fraction_integrable_product (ν : Measure ℕ) [IsFiniteMeasure ν] :
     rw [Real.norm_eq_abs,abs_of_nonneg (fraction_bounds ω).1]
     exact (fraction_bounds ω).2
 
-/-- The slice expectation is exactly half the indicator of a sample with at least two points. -/
 theorem expected_fraction_slice_all (n : ℕ) :
     (∫ x, fraction (n,x) ∂PoissonSpatial.placementLaw D.law) =
       (Ici (2:ℕ)).indicator (fun _ => (1:ℝ)/2) n := by
@@ -203,7 +178,6 @@ theorem expected_fraction_slice_all (n : ℕ) :
     simp_rw [hz]
     simp
 
-/-- The unconditional mean includes the possibility of fewer than two points. -/
 theorem expected_fraction_tail (r : ℝ≥0) :
     (∫ ω, fraction ω ∂poissonLaw D r) = (poissonMeasure r).real (Ici 2)/2 := by
   rw [poissonLaw,PoissonSpatial.spatialLaw,
@@ -212,7 +186,6 @@ theorem expected_fraction_tail (r : ℝ≥0) :
   rw [integral_indicator measurableSet_Ici,setIntegral_const]
   simp [measureReal_def,smul_eq_mul,div_eq_mul_inv]
 
-/-- The exact Poisson tail identifies the finite-intensity correction. -/
 theorem size_tail_real (r : ℝ≥0) :
     (poissonMeasure r).real (Ici 2) = 1-Real.exp (-(r:ℝ))*(1+r) := by
   have hs : Ici (2:ℕ) = ({0} ∪ {1})ᶜ := by ext n; simp; omega
@@ -222,12 +195,10 @@ theorem size_tail_real (r : ℝ≥0) :
   norm_num
   ring
 
-/-- Actual unconditional mean; no conditional sampling is silently substituted. -/
 theorem expected_fraction (r : ℝ≥0) :
     (∫ ω, fraction ω ∂poissonLaw D r) = (1-Real.exp (-(r:ℝ))*(1+r))/2 := by
   rw [expected_fraction_tail,size_tail_real]
 
-/-- Conditioning a product law on its sample-size coordinate preserves spatial independence. -/
 theorem conditional_size_set_law (r : ℝ≥0) (S : Set ℕ) :
     ProbabilityTheory.cond (poissonLaw D r) (S ×ˢ (univ : Set (ℕ → Event))) =
       (ProbabilityTheory.cond (poissonMeasure r) S).prod (PoissonSpatial.placementLaw D.law) := by
@@ -235,14 +206,12 @@ theorem conditional_size_set_law (r : ℝ≥0) (S : Set ℕ) :
     Measure.prod_prod,measure_univ,mul_one,← Measure.prod_restrict,
     Measure.restrict_univ,Measure.prod_smul_left]
 
-/-- The event on which an ordering fraction has a nonzero denominator is possible. -/
 theorem size_tail_pos {r : ℝ≥0} (hr : 0 < r) : poissonMeasure r (Ici 2) ≠ 0 := by
   have hp : poissonMeasure r {2} ≠ 0 :=
     ne_of_gt (ENNReal.toReal_pos_iff.mp (poissonMeasure_real_singleton_pos 2 hr)).1
   exact ne_of_gt (lt_of_lt_of_le (pos_iff_ne_zero.mpr hp)
     (measure_mono (by intro n hn; simp only [Set.mem_singleton_iff] at hn; subst n; simp)))
 
-/-- Conditional on at least two actual Poisson points, the mean ordering fraction is one half. -/
 theorem expected_fraction_conditioned {r : ℝ≥0} (hr : 0 < r) :
     (∫ ω, fraction ω ∂ProbabilityTheory.cond (poissonLaw D r)
       (Ici 2 ×ˢ (univ : Set (ℕ → Event)))) = 1/2 := by
@@ -256,7 +225,6 @@ theorem expected_fraction_conditioned {r : ℝ≥0} (hr : 0 < r) :
   rw [integral_congr_ae he]
   simp
 
-/-- Fixed-size conditional expectations use the actual conditioned random-size process. -/
 theorem expected_pairCount_given_size {r : ℝ≥0} (hr : 0 < r) (n : ℕ) :
     (∫ ω, pairCount ω ∂ProbabilityTheory.cond (poissonLaw D r)
       ({n} ×ˢ (univ : Set (ℕ → Event)))) = (n:ℝ)*((n:ℝ)-1)/4 := by
@@ -271,7 +239,6 @@ theorem expected_fraction_given_size {r : ℝ≥0} (hr : 0 < r) (n : ℕ) (hn : 
     integral_map_of_stronglyMeasurable (by fun_prop) measurable_fraction.stronglyMeasurable]
   exact expected_fraction_slice D n hn
 
-/-- Continuous geometric volume makes the actual diamond law atomless. -/
 instance diamondLaw_noAtoms : NullSingletonClass D.law := by
   letI : NullSingletonClass (volume : Measure Event) :=
     inferInstanceAs (NullSingletonClass ((volume : Measure ℝ).prod (volume : Measure ℝ)))
@@ -279,7 +246,6 @@ instance diamondLaw_noAtoms : NullSingletonClass D.law := by
   intro x
   rw [D.law_uniform,Measure.smul_apply,measure_singleton,smul_zero]
 
-/-- Every position lies in the specified geometric diamond with probability one. -/
 theorem placement_mem_region_ae : ∀ᵐ p ∂D.law, p ∈ D.region := by
   apply (mem_ae_iff_prob_eq_one D.region_measurable).mpr
   rw [Diamond.law,Measure.map_apply D.measurable_event D.region_measurable]
@@ -290,7 +256,6 @@ theorem placement_mem_region_ae : ∀ᵐ p ∂D.law, p ∈ D.region := by
     exact mem_range_self p
   rw [hp,measure_univ]
 
-/-- All retained points simultaneously belong to the actual interval. -/
 theorem retained_mem_region_ae (r : ℝ≥0) :
     ∀ᵐ ω ∂poissonLaw D r, ∀ i : Fin ω.1, ω.2 i ∈ D.region := by
   have hi : ∀ i : ℕ, ∀ᵐ x ∂PoissonSpatial.placementLaw D.law, x i ∈ D.region := by
@@ -304,18 +269,15 @@ theorem retained_mem_region_ae (r : ℝ≥0) :
   filter_upwards [h] with ω hω i
   exact hω i
 
-/-- Randomly retained positions are distinct almost surely, not merely counted with multiplicity. -/
 theorem retained_injective_ae (r : ℝ≥0) :
     ∀ᵐ ω ∂poissonLaw D r, Function.Injective (samplePrefix ω.1 ω.2) :=
   PoissonSpatial.spatialLaw_ae_noCollisions r D.law
 
-/-- There is positive probability of actually retaining two distinct spacetime points. -/
 theorem two_distinct_pos {r : ℝ≥0} (hr : 0 < r) :
     0 < (poissonLaw D r).real {ω | ω.1 = 2 ∧ ω.2 0 ≠ ω.2 1} := by
   rw [poissonLaw,PoissonSpatial.probability_two_distinct]
   exact poissonMeasure_real_singleton_pos 2 hr
 
-/-- The restricted geometric volume is finite and nonzero by the actual diamond construction. -/
 instance regionVolume_finite : IsFiniteMeasure ((volume : Measure Event).restrict D.region) :=
   ⟨by simpa only [Measure.restrict_apply_univ] using D.region_volume_ne_top.lt_top⟩
 
@@ -326,28 +288,23 @@ instance regionVolume_neZero : NeZero ((volume : Measure Event).restrict D.regio
   apply D.region_volume_ne_zero
   simpa using hv
 
-/-- Intensity is actual density times actual diamond volume. -/
 def intensity (density : ℝ≥0) : ℝ≥0 := density*(volume D.region).toNNReal
 
 theorem intensity_pos {density : ℝ≥0} (hd : 0 < density) : 0 < intensity D density :=
   mul_pos hd (ENNReal.toNNReal_pos D.region_volume_ne_zero D.region_volume_ne_top)
 
-/-- This is the existing finite-volume Poisson construction at its geometric volume,
-with equality of laws proved from the earned normalized-volume identity. -/
 theorem poissonLaw_eq_finiteVolume (density : ℝ≥0) :
     poissonLaw D (intensity D density) =
       PoissonSpatial.finiteVolumeLaw density ((volume : Measure Event).restrict D.region) := by
   simp only [poissonLaw,PoissonSpatial.finiteVolumeLaw,Measure.restrict_apply_univ,
     intensity,D.law_uniform]
 
-/-- For every measurable marked region, the same actual process has the correct count mean. -/
 theorem expected_region_count (density : ℝ≥0) (A : Set Event) (hA : MeasurableSet A) :
     (∫ ω, PoissonSpatial.countIn A ω ∂poissonLaw D (intensity D density)) =
       (density:ℝ)*(volume : Measure Event).real (A ∩ D.region) := by
   rw [poissonLaw_eq_finiteVolume,PoissonSpatial.expected_count_volume density _ A hA]
   simp only [measureReal_def,Measure.restrict_apply hA]
 
-/-- The zero-intensity model has zero pair count and zero ordering fraction in expectation. -/
 theorem zero_intensity_control :
     (∫ ω, pairCount ω ∂poissonLaw D 0) = 0 ∧
     (∫ ω, fraction ω ∂poissonLaw D 0) = 0 := by
@@ -355,7 +312,6 @@ theorem zero_intensity_control :
   · rw [expected_pairCount]; norm_num
   · rw [expected_fraction]; norm_num
 
-/-- Every finite positive intensity has a strict downward correction before conditioning. -/
 theorem unconditional_fraction_lt_half (r : ℝ≥0) :
     (∫ ω, fraction ω ∂poissonLaw D r) < 1/2 := by
   rw [expected_fraction]
@@ -363,17 +319,12 @@ theorem unconditional_fraction_lt_half (r : ℝ≥0) :
     mul_pos (Real.exp_pos _) (by positivity)
   linarith
 
-/-- Unit intensity already has a genuine pair count and a nonzero finite-size correction. -/
 theorem unit_intensity_control :
     (∫ ω, pairCount ω ∂poissonLaw D 1) = 1/4 ∧
     (∫ ω, fraction ω ∂poissonLaw D 1) = 1/2-Real.exp (-1) := by
   constructor
   · rw [expected_pairCount]; norm_num
   · rw [expected_fraction]; norm_num; ring
-
-#check @samplePrefix_preserving
-#check @conditional_size_law
-#check @expected_pairCount
 
 assert_pure_kernel samplePrefix
 assert_pure_kernel measurable_samplePrefix
@@ -422,16 +373,4 @@ assert_pure_kernel expected_region_count
 assert_pure_kernel zero_intensity_control
 assert_pure_kernel unconditional_fraction_lt_half
 assert_pure_kernel unit_intensity_control
-#print axioms samplePrefix_preserving
-#print axioms conditional_size_law
-#print axioms expected_pairCount
-#print axioms expected_fraction
-#print axioms expected_fraction_conditioned
-#print axioms expected_fraction_given_size
-#print axioms retained_injective_ae
-#print axioms retained_mem_region_ae
-#print axioms poissonLaw_eq_finiteVolume
-#print axioms expected_region_count
-#print axioms unconditional_fraction_lt_half
-#print axioms unit_intensity_control
 end PhysProof.MyrheimMeyerPoisson

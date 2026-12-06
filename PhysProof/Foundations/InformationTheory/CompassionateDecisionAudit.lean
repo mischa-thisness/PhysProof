@@ -1,19 +1,11 @@
 import PhysProof.Foundations.InformationTheory.CompassionateDecision
 import Lean.Elab.Command
 
-/-!
-Independent evidence instrument for the paper. This walks every reachable
-constant's type and value directly, crossing module boundaries and ignoring
-exported axiom caches. Each root gets a fresh visited set and one global axiom
-accumulator. Cycles are harmless: a visited node is skipped, without caching
-an incomplete per-node closure. Missing constants fail the audit.
-This is dependency inspection, not a fresh kernel replay of imported modules.
--/
+/-! Independent evidence instrument for the paper. -/
 
 open Lean Elab Command
 namespace PhysProof.CompassionateDecisionAudit
 
-/-- Direct reachability without exported axiom caches or per-node closures. -/
 partial def walk (env : Environment) (c : Name) :
     StateT (NameSet × NameSet) CommandElabM Unit := do
   if (← get).1.contains c then return
@@ -29,7 +21,6 @@ partial def walk (env : Environment) (c : Name) :
   | _ => pure ()
   for r in refs do walk env r
 
-/-- The theorem inventory is explicit so additions are reviewable. -/
 def targets : List Name := [
   ``PhysProof.CompassionateDecision.belief_change_requires_mutual_information,
   ``PhysProof.CompassionateDecision.threshold_crossing_requires_information,
@@ -85,35 +76,4 @@ run_cmd do
     logInfo m!"UNCACHED PASS {target}: {seen.size} constants; axioms {axs.toList}"
   logInfo m!"UNCACHED AUDIT COMPLETE: {targets.length} theorem roots; standard axioms only"
 
-#print axioms PhysProof.CompassionateDecision.belief_change_requires_mutual_information
-#print axioms PhysProof.CompassionateDecision.threshold_crossing_requires_information
-#print axioms PhysProof.CompassionateDecision.certain_belief_with_zero_information
-#print axioms PhysProof.CompassionateDecision.minRisk_le
-#print axioms PhysProof.CompassionateDecision.le_minRisk
-#print axioms PhysProof.CompassionateDecision.minRisk_attained
-#print axioms PhysProof.CompassionateDecision.policyRisk_const
-#print axioms PhysProof.CompassionateDecision.value_of_information_nonneg
-#print axioms PhysProof.CompassionateDecision.expectation_sub_le_totalVariation
-#print axioms PhysProof.CompassionateDecision.robust_preference
-#print axioms PhysProof.CompassionateDecision.totalVariation_symm
-#print axioms PhysProof.CompassionateDecision.product_policyRisk_ge_minPrior
-#print axioms PhysProof.CompassionateDecision.value_of_information_le_totalVariation
-#print axioms PhysProof.CompassionateDecision.zero_information_zero_value
-#print axioms PhysProof.CompassionateDecision.positive_value_requires_information
-#print axioms PhysProof.CompassionateDecision.binary_fst_half
-#print axioms PhysProof.CompassionateDecision.binary_snd_half
-#print axioms PhysProof.CompassionateDecision.binary_information_pos
-#print axioms PhysProof.CompassionateDecision.binary_prior_risk
-#print axioms PhysProof.CompassionateDecision.binary_cue_risk
-#print axioms PhysProof.CompassionateDecision.binary_cue_strict_improvement
-#print axioms PhysProof.CompassionateDecision.binary_cue_advantage
-#print axioms PhysProof.CompassionateDecision.positive_information_zero_decision_value
-#print axioms PhysProof.CompassionateDecision.avoidable_harm_increases_expected_loss
-#print axioms PhysProof.CompassionateDecision.history_dependent_response_requires_distinct_state
-#print axioms PhysProof.CompassionateDecision.distinct_response_memory_card_bound
-#print axioms PhysProof.InformationTheory.Bayes.expected_bayesSurprise_eq_mutualInfo
-#print axioms PhysProof.InformationTheory.Bayes.mutualInfo_eq_zero_iff_indep
-#print axioms PhysProof.InformationTheory.CuriosityRewards.predictiveInfo_eq_expected_logLoss_saving
-#print axioms PhysProof.InformationTheory.CuriosityRewards.expected_logLoss_saving_bounds
-#print axioms PhysProof.InformationTheory.CuriosityRewards.saving_negative_under_truth
 end PhysProof.CompassionateDecisionAudit

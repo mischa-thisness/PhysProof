@@ -1,14 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarCompactLocalMode
 import PhysProof.Physics.QFT.FreeField.FreeScalarComplexTimeCorrelation
 
-/-!
-# The lower continuation and actual local boundary matching
-
-The reversed observable coefficient at negative complex time is analytic below
-the real axis. Vacuum invariance identifies its boundary with the reverse-ordered
-actual coefficient. Actual locality therefore matches the two boundaries on a
-proved time interval. No analytic gluing or uniform Haag–Kastler decay is asserted.
--/
+/-! The lower continuation and actual local boundary matching — The reversed observable coefficient at negative complex time is analytic below the real axis. -/
 
 noncomputable section
 open MeasureTheory Set Filter
@@ -21,7 +14,6 @@ open FreeScalarCompactLocalMode FreeScalarEuclideanDecay
 set_option allowUnsafeReducibility true in
 attribute [local reducible] BoseFockSpace ScalarFockSpace
 
-/-- Pure coordinate-time translation in the existing Poincare cover. -/
 def timeElement (t : ℝ) : PoincareCover := ((Pi.single 0 t : MinkowskiSpace), (1 : SL2C))
 
 @[simp] theorem timeElement_neg (t : ℝ) : timeElement (-t) = (timeElement t)⁻¹ := by
@@ -35,7 +27,6 @@ def timeElement (t : ℝ) : PoincareCover := ((Pi.single 0 t : MinkowskiSpace), 
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- Reverse the actual observables and complex time, giving the lower companion. -/
 def lower (A B : globalAlgebra m hm) (z : ℂ) : ℂ :=
   observableCorrelation m hm B A (-z)
 
@@ -66,7 +57,6 @@ theorem norm_lower_le (A B : globalAlgebra m hm) {z : ℂ} (hz : z.im ≤ 0) :
       ((A : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm)
         (vacuum (OneParticleSpace m hm))) (show 0 ≤ (-z).im by simpa using hz)
 
-/-- Vacuum invariance gives the reverse-ordered boundary in the same public action. -/
 theorem lower_real (A B : globalAlgebra m hm) (t : ℝ) :
     lower m hm A B (t : ℂ) =
       vacuumState m hm (action m hm (timeElement t) B * A) -
@@ -86,7 +76,6 @@ theorem lower_boundary_value (A B : globalAlgebra m hm) (t : ℝ) :
   rw [← lower_real]
   exact continuousOn_lower m hm A B (t : ℂ) (by simp)
 
-/-- Actual commutation identifies the two actual continuous boundary values. -/
 theorem boundary_match_of_commute (A B : globalAlgebra m hm) (t : ℝ)
     (h : Commute A (action m hm (timeElement t) B)) :
     observableCorrelation m hm A B (t : ℂ) = lower m hm A B (t : ℂ) := by
@@ -94,7 +83,6 @@ theorem boundary_match_of_commute (A B : globalAlgebra m hm) (t : ℝ)
   change vacuumState m hm (A * action m hm (timeElement t) B) - _ = _
   rw [h.eq]
 
-/-- A geometric time collar supplies actual covariance and locality throughout its interval. -/
 theorem local_boundary_match (O V : Set MinkowskiSpace) (r : ℝ)
     (hcollar : ∀ t : ℝ, |t| < r →
       poincareActOnRegion (timeElement t) V ⊆ causalComplement O)
@@ -107,12 +95,10 @@ theorem local_boundary_match (O V : Set MinkowskiSpace) (r : ℝ)
   rw [hB']
   exact locality m hm O _ (hcollar t ht) A B'
 
-/-- Pure translations act by the actual coordinate translation on regions. -/
 theorem translation_region (a : MinkowskiSpace) (O : Set MinkowskiSpace) :
     poincareActOnRegion (a, (1 : SL2C)) O = (fun x => x + a) '' O := by
   simp [poincareActOnRegion, lorentzAction, RestrictedLorentzGroup.one_val]
 
-/-- The second box is the actual spatial translate by eight units. -/
 def spaceElement : PoincareCover := ((Pi.single 1 8 : MinkowskiSpace), (1 : SL2C))
 
 def rightBox : Set MinkowskiSpace := poincareActOnRegion spaceElement box
@@ -136,12 +122,10 @@ theorem rightBox_nonempty : rightBox.Nonempty := by
   rw [rightBox_image]
   exact ⟨_, mem_image_of_mem _ zero_mem_box⟩
 
-/-- Coordinates explicitly retain the project's signature (-,+,+,+). -/
 theorem lorentz_square (x : MinkowskiSpace) :
     lorentzInner x x = -(x 0)^2 + (x 1)^2 + (x 2)^2 + (x 3)^2 :=
   PauliJordan.lorentzSquare_coordinates (WithLp.toLp 2 x)
 
-/-- The two bounded boxes have a concrete, nonempty coordinate-time locality interval. -/
 theorem boxes_time_collar (t : ℝ) (ht : |t| < 1) :
     poincareActOnRegion (timeElement t) rightBox ⊆ causalComplement box := by
   rw [timeElement, translation_region, rightBox_image]
@@ -166,14 +150,12 @@ theorem boxes_time_collar (t : ℝ) (ht : |t| < 1) :
     Pi.single_eq_of_ne (by decide : (3 : Fin 4) ≠ 0), add_zero]
   nlinarith [sq_nonneg (y 2 - x 2), sq_nonneg (y 3 - x 3)]
 
-/-- Every pair of actual box-local observables has matching continuous boundaries. -/
 theorem boxes_boundary_match (A : regionAlgebra m hm box)
     (B : regionAlgebra m hm rightBox) (t : ℝ) (ht : |t| < 1) :
     observableCorrelation m hm (embed m hm box A) (embed m hm rightBox B) (t : ℂ) =
       lower m hm (embed m hm box A) (embed m hm rightBox B) (t : ℂ) :=
   local_boundary_match m hm box rightBox 1 boxes_time_collar A B t ht
 
-/-- Zero expectation and positive variance exclude every scalar operator. -/
 theorem nonscalar_of_positive_variance (O : Set MinkowskiSpace) (A : regionAlgebra m hm O)
     (hzero : vacuumState m hm (embed m hm O A) = 0)
     (hpos : 0 < (vacuumState m hm (star (embed m hm O A) * embed m hm O A)).re) :
@@ -194,9 +176,6 @@ theorem nonscalar_of_positive_variance (O : Set MinkowskiSpace) (A : regionAlgeb
   simp only [zero_smul, ContinuousLinearMap.zero_apply, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
     not_false_eq_true, zero_pow, lt_self_iff_false] at hpos
 
-/-- Both bounded separated regions contain centered nonscalar observables with
-positive actual variances, related by the public spatial action. Their two
-cross-correlation boundaries match; no nonzero cross coefficient is claimed. -/
 theorem local_pair_control :
     ∃ (A : regionAlgebra m hm box) (B : regionAlgebra m hm rightBox),
       vacuumState m hm (embed m hm box A) = 0 ∧
@@ -227,7 +206,6 @@ theorem local_pair_control :
     nonscalar_of_positive_variance m hm rightBox B hB0 hBp, hB, ?_⟩
   exact boxes_boundary_match m hm A B
 
-/-- A rational spacelike vector with invariant distance one. -/
 def collarCounterexample : MinkowskiSpace := ![(3/4 : ℝ), 5/4, 0, 0]
 
 theorem collarCounterexample_square :
@@ -242,8 +220,6 @@ theorem shifted_counterexample_square :
     Matrix.vecHead, Matrix.vecTail,
     Matrix.cons_val_two, Matrix.cons_val_three]
 
-/-- The exact all-pairs invariant distance premise does not provide a coordinate-time
-collar of that radius. This concerns geometry only, not the full mass-gap target. -/
 theorem lorentz_distance_does_not_supply_time_collar :
     ({collarCounterexample} : Set MinkowskiSpace) ⊆ causalComplement {0} ∧
       (∀ x ∈ ({0} : Set MinkowskiSpace), ∀ y ∈ ({collarCounterexample} : Set MinkowskiSpace),
@@ -264,8 +240,6 @@ theorem lorentz_distance_does_not_supply_time_collar :
     rw [sub_zero, shifted_counterexample_square] at hc
     norm_num at hc
 
-#check lower
-#check local_pair_control
 example : ∃ A : regionAlgebra 1 (by norm_num) box,
     vacuumState 1 (by norm_num) (embed 1 (by norm_num) box A) = 0 ∧
     0 < (vacuumState 1 (by norm_num)
@@ -299,13 +273,5 @@ assert_pure_kernel collarCounterexample
 assert_pure_kernel collarCounterexample_square
 assert_pure_kernel shifted_counterexample_square
 assert_pure_kernel lorentz_distance_does_not_supply_time_collar
-
-#print axioms analyticOnNhd_lower
-#print axioms norm_lower_le
-#print axioms lower_boundary_value
-#print axioms local_boundary_match
-#print axioms boxes_time_collar
-#print axioms local_pair_control
-#print axioms lorentz_distance_does_not_supply_time_collar
 
 end PhysProof.FreeScalarLocalityBoundaryMatching

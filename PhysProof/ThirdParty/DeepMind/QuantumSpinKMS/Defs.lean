@@ -27,32 +27,7 @@ import Mathlib.Analysis.CStarAlgebra.Hom
 import Mathlib.Analysis.CStarAlgebra.Spectrum
 import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 
-/-!
-# Local Algebras, Hamiltonians, Partition Functions, and Spectral/Form-Bound Hypotheses
-
-Finite-volume quantum spin algebras on `ℤ^D` built over `TauCeti.QuantumSpin`, finite-range
-Hamiltonians `H_Λ = H^0_Λ + V_Λ`, partition functions, Gibbs expectations, interaction bridge,
-on-site spectral gap, and relative form-boundedness, matching Section 2.1 (`sec:setup`) of
-`arXiv:2508.15907v1`.
-
-## Main declarations
-
-* Local algebras and Hamiltonians: `LocalAlg`, `siteConfigEquiv`, `siteAlgEquiv`, `siteOp`,
-  `onSiteTerm`, `H0`, `V`, `H`, `Z0`, `Z`, `gibbsExp`, and `toInteraction`
-  (`localHamiltonian_toInteraction`).
-* Spectral gap and relative form-boundedness hypotheses: `IsGappedOnSite`, `IsRelFormBounded`,
-  `configSlice`, `inner_toEuclideanLin_inclusion`, `isRelFormBounded_inclusion`, and
-  `sum_re_inner_H0_latticeBall_le`.
-
-## Source correspondence
-
-Formalizes `arXiv:2508.15907v1`:
-* `sec:setup`, `eq:relative-boundedness-assumption`, `eq:partition-function`, `eq:Gibbs-state`.
-
-## Formalization Notes
-
-None.
--/
+/-! Local Algebras, Hamiltonians, Partition Functions, and Spectral/Form-Bound Hypotheses — Finite-volume quantum spin algebras on `ℤ^D` built over `TauCeti.QuantumSpin`, finite-range. -/
 
 public section
 
@@ -61,17 +36,13 @@ namespace Papers.arxiv_2508_15907
 open Matrix Finset
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder InnerProductSpace Kronecker
 
-/-! ### 1. Local Algebras, Hamiltonians, Partition Functions, and Interaction Bridge -/
-
 section LocalAlgebras
 
-/-- The local operator algebra `𝒜_Λ = M_{q^{|Λ|}}(ℂ)` on a finite region `Λ ⊂ ℤ^D`. -/
 abbrev LocalAlg {D : ℕ} (Λ : Finset (Lattice D)) (q : ℕ) : Type :=
   Matrix (Λ → Fin q) (Λ → Fin q) ℂ
 
 variable {D q : ℕ}
 
-/-- Equivalence between configurations of a singleton region `{x}` and single-site states. -/
 def siteConfigEquiv (x : Lattice D) :
     ((({x} : Finset (Lattice D)) : Type) → Fin q) ≃ Fin q where
   toFun σ := σ ⟨x, Finset.mem_singleton_self x⟩
@@ -79,7 +50,6 @@ def siteConfigEquiv (x : Lattice D) :
   left_inv σ := funext fun ⟨_, hy⟩ ↦ by obtain rfl := Finset.mem_singleton.mp hy; rfl
   right_inv _ := rfl
 
-/-- The canonical `⋆`-algebra isomorphism `M_q(ℂ) ≃⋆ₐ[ℂ] LocalAlg {x} q`. -/
 def siteAlgEquiv (x : Lattice D) : Matrix (Fin q) (Fin q) ℂ ≃⋆ₐ[ℂ] LocalAlg {x} q where
   toFun A := A.submatrix (siteConfigEquiv x) (siteConfigEquiv x)
   invFun B := B.submatrix (siteConfigEquiv x).symm (siteConfigEquiv x).symm
@@ -90,16 +60,13 @@ def siteAlgEquiv (x : Lattice D) : Matrix (Fin q) (Fin q) ℂ ≃⋆ₐ[ℂ] Loc
   map_smul' _ _ := by ext σ τ; simp
   map_star' _ := by ext σ τ; simp [Matrix.star_eq_conjTranspose]
 
-/-- Embed a single-site operator `A ∈ M_q(ℂ)` into the singleton local algebra `LocalAlg {x} q`. -/
 def siteOp (x : Lattice D) (A : Matrix (Fin q) (Fin q) ℂ) : LocalAlg {x} q :=
   siteAlgEquiv x A
 
-/-- Definitional expansion of `siteOp`. -/
 theorem siteOp_def (x : Lattice D) (A : Matrix (Fin q) (Fin q) ℂ) :
     siteOp x A = siteAlgEquiv x A :=
   (rfl)
 
-/-- Entrywise formula for `siteOp`. -/
 theorem siteOp_apply (x : Lattice D) (A : Matrix (Fin q) (Fin q) ℂ)
     (σ τ : ({x} : Finset (Lattice D)) → Fin q) :
     siteOp x A σ τ = A (siteConfigEquiv x σ) (siteConfigEquiv x τ) :=
@@ -127,12 +94,10 @@ theorem siteOp_apply (x : Lattice D) (A : Matrix (Fin q) (Fin q) ℂ)
     siteOp x Aᴴ = (siteOp x A)ᴴ :=
   map_star (siteAlgEquiv x) A
 
-/-- `siteOp` preserves Hermiticity. -/
 theorem isHermitian_siteOp (x : Lattice D) {A : Matrix (Fin q) (Fin q) ℂ}
     (hA : A.IsHermitian) : (siteOp x A).IsHermitian :=
   (hA.isSelfAdjoint.map (siteAlgEquiv x)).isHermitian
 
-/-- `siteOp` preserves positive semidefiniteness. -/
 theorem posSemidef_siteOp (x : Lattice D) {A : Matrix (Fin q) (Fin q) ℂ}
     (hA : A.PosSemidef) : (siteOp x A).PosSemidef :=
   hA.submatrix (siteConfigEquiv x)
@@ -143,7 +108,6 @@ theorem trace_siteOp (x : Lattice D) (A : Matrix (Fin q) (Fin q) ℂ) :
   simp only [Matrix.trace, Matrix.diag, siteOp_apply]
   exact Equiv.sum_comp (siteConfigEquiv x) fun i ↦ A i i
 
-/-- `siteOp` commutes with the matrix exponential. -/
 theorem exp_siteOp (x : Lattice D) (A : Matrix (Fin q) (Fin q) ℂ) :
     NormedSpace.exp (siteOp x A) = siteOp x (NormedSpace.exp A) := by
   have hcont : Continuous (siteAlgEquiv (q := q) x) :=
@@ -155,19 +119,16 @@ theorem exp_siteOp (x : Lattice D) (A : Matrix (Fin q) (Fin q) ℂ) :
 theorem norm_siteOp (x : Lattice D) (A : Matrix (Fin q) (Fin q) ℂ) : ‖siteOp x A‖ = ‖A‖ :=
   StarAlgEquiv.norm_map (siteAlgEquiv x) A
 
-/-- Inclusion of local algebras preserves the L2 operator norm when `q ≠ 0`. -/
 theorem norm_inclusion [NeZero q] {A B : Finset (Lattice D)}
     (hsub : A ⊆ B) (X : LocalAlg A q) :
     ‖TauCeti.QuantumSpin.inclusion hsub X‖ = ‖X‖ :=
   NonUnitalStarAlgHom.norm_map (TauCeti.QuantumSpin.inclusion hsub)
     (TauCeti.QuantumSpin.inclusion_injective hsub) X
 
-/-- The on-site Hamiltonian term `h_x` embedded into `LocalAlg Λ q`. -/
 def onSiteTerm (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (Λ : Finset (Lattice D)) (x : Lattice D) (hx : x ∈ Λ) : LocalAlg Λ q :=
   TauCeti.QuantumSpin.inclusion (Finset.singleton_subset_iff.mpr hx) (siteOp x (h x))
 
-/-- Definitional expansion of `onSiteTerm`. -/
 theorem onSiteTerm_def (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (Λ : Finset (Lattice D)) (x : Lattice D) (hx : x ∈ Λ) :
     onSiteTerm h Λ x hx =
@@ -180,17 +141,14 @@ theorem inclusion_onSiteTerm (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     TauCeti.QuantumSpin.inclusion hsub (onSiteTerm h A x hx) = onSiteTerm h B x (hsub hx) := by
   simp only [onSiteTerm, TauCeti.QuantumSpin.inclusion_inclusion]
 
-/-- An on-site term is Hermitian if `h x` is Hermitian. -/
 theorem isHermitian_onSiteTerm {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {Λ : Finset (Lattice D)} {x : Lattice D} (hx : x ∈ Λ) (hh : (h x).IsHermitian) :
     (onSiteTerm h Λ x hx).IsHermitian :=
   ((isHermitian_siteOp x hh).isSelfAdjoint.map _).isHermitian
 
-/-- The unperturbed on-site Hamiltonian `H^0_Λ = ∑_{x ∈ Λ} h_x`. -/
 def H0 (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (Λ : Finset (Lattice D)) : LocalAlg Λ q :=
   ∑ x ∈ Λ.attach, onSiteTerm h Λ x.1 x.2
 
-/-- Definitional expansion of `H0`. -/
 theorem H0_def (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (Λ : Finset (Lattice D)) :
     H0 h Λ = ∑ x ∈ Λ.attach, onSiteTerm h Λ x.1 x.2 :=
   (rfl)
@@ -210,13 +168,11 @@ theorem H0_singleton (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (x : Lattice
   · intro hnot
     exact absurd (Finset.mem_attach _ _) hnot
 
-/-- `H0 h Λ` is Hermitian whenever every `h x` is Hermitian. -/
 theorem isHermitian_H0 {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     (hh : ∀ x, (h x).IsHermitian) (Λ : Finset (Lattice D)) : (H0 h Λ).IsHermitian := by
   rw [H0, Matrix.isHermitian_iff_isSelfAdjoint]
   exact isSelfAdjoint_sum _ fun x _ ↦ (isHermitian_onSiteTerm x.2 (hh x.1)).isSelfAdjoint
 
-/-- On disjoint regions, `H0` splits as the sum of the two included unperturbed Hamiltonians. -/
 theorem H0_union_of_disjoint (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     {A B : Finset (Lattice D)} (hd : Disjoint A B) :
     H0 h (A ∪ B) =
@@ -236,7 +192,6 @@ theorem H0_union_of_disjoint (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
       (fun x _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_attach _ _, Finset.disjoint_right.mp hd x.2⟩)
       (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
-/-- Splitting `H0 h B` along a subregion `A ⊆ B` and its complement `B \ A`. -/
 theorem H0_eq_inclusion_add_sdiff (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     {A B : Finset (Lattice D)} (hsub : A ⊆ B) :
     H0 h B =
@@ -256,8 +211,6 @@ theorem H0_eq_inclusion_add_sdiff (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
       (fun x _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_attach _ _, (Finset.mem_sdiff.mp x.2).2⟩)
       (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
-/-- Double-counting identity for a sum of ball-localized unperturbed Hamiltonians
-`H0 h (B_R(x))`. -/
 theorem sum_inclusion_H0_latticeBall (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     {M Γ : Finset (Lattice D)} (hM : ∀ x ∈ M, latticeBall R x ⊆ Γ) :
     ∑ x ∈ M.attach,
@@ -286,13 +239,11 @@ theorem sum_inclusion_H0_latticeBall (R : ℕ) (h : Lattice D → Matrix (Fin q)
   obtain ⟨hxM, hzx⟩ := Finset.mem_filter.mp hx
   exact ⟨⟨x, hxM⟩, Finset.mem_filter.mpr ⟨Finset.mem_attach _ _, hzx⟩, rfl⟩
 
-/-- The finite-range interaction `V_Λ = ∑_{x ∈ Λ°} v_x`. -/
 def V (R : ℕ) (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
     (Λ : Finset (Lattice D)) : LocalAlg Λ q :=
   ∑ x ∈ (regionInterior R Λ).attach,
     TauCeti.QuantumSpin.inclusion (mem_regionInterior.mp x.2).2 (v x.1)
 
-/-- Definitional expansion of `V`. -/
 theorem V_def (R : ℕ) (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
     (Λ : Finset (Lattice D)) :
     V R v Λ = ∑ x ∈ (regionInterior R Λ).attach,
@@ -304,32 +255,27 @@ theorem V_empty (R : ℕ) (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
     V R v ∅ = 0 :=
   Finset.sum_eq_zero fun x _ ↦ absurd (mem_regionInterior.mp x.2).1 (Finset.notMem_empty _)
 
-/-- `V R v Λ` is Hermitian whenever every `v x` is Hermitian. -/
 theorem isHermitian_V {R : ℕ} {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
     (hv : ∀ x, (v x).IsHermitian) (Λ : Finset (Lattice D)) : (V R v Λ).IsHermitian := by
   rw [V, Matrix.isHermitian_iff_isSelfAdjoint]
   exact isSelfAdjoint_sum _ fun x _ ↦ (hv x.1).isSelfAdjoint.map _
 
-/-- The full finite-volume Hamiltonian `H_Λ = H^0_Λ + V_Λ`. -/
 def H (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
     (Λ : Finset (Lattice D)) : LocalAlg Λ q :=
   H0 h Λ + V R v Λ
 
-/-- Definitional expansion of `H`. -/
 theorem H_def (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (Λ : Finset (Lattice D)) :
     H R h v Λ = H0 h Λ + V R v Λ :=
   (rfl)
 
-/-- `H R h v Λ` is Hermitian whenever every `h x` and `v x` is Hermitian. -/
 theorem isHermitian_H {R : ℕ} {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
     (hh : ∀ x, (h x).IsHermitian) (hv : ∀ x, (v x).IsHermitian) (Λ : Finset (Lattice D)) :
     (H R h v Λ).IsHermitian :=
   (isHermitian_H0 hh Λ).add (isHermitian_V hv Λ)
 
-/-- Decomposition of the truncated-interaction Hamiltonian on `Λ` for a subregion `Λ' ⊆ Λ`. -/
 theorem H0_add_inclusion_V_eq (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
     {Λ' Λ : Finset (Lattice D)} (hΛ' : Λ' ⊆ Λ) :
@@ -339,12 +285,10 @@ theorem H0_add_inclusion_V_eq (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q
   rw [H0_eq_inclusion_add_sdiff h hΛ', H, map_add]
   abel
 
-/-- The unperturbed partition function `Z^0_Λ = Tr exp(-β H^0_Λ)`. -/
 noncomputable def Z0 (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (Λ : Finset (Lattice D)) (β : ℝ) : ℂ :=
   (NormedSpace.exp (-(β • H0 h Λ))).trace
 
-/-- Definitional expansion of `Z0`. -/
 theorem Z0_def (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (Λ : Finset (Lattice D)) (β : ℝ) :
     Z0 h Λ β = (NormedSpace.exp (-(β • H0 h Λ))).trace :=
@@ -362,27 +306,23 @@ theorem Z0_singleton (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (x : Lattice
     exact (map_neg (siteAlgEquiv x) _).symm
   rw [Z0, H0_singleton, hsmul, exp_siteOp, trace_siteOp]
 
-/-- The full partition function `Z_Λ = Tr exp(-β H_Λ)`. -/
 noncomputable def Z (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
     (Λ : Finset (Lattice D)) (β : ℝ) : ℂ :=
   (NormedSpace.exp (-(β • H R h v Λ))).trace
 
-/-- Definitional expansion of `Z`. -/
 theorem Z_def (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
     (Λ : Finset (Lattice D)) (β : ℝ) :
     Z R h v Λ β = (NormedSpace.exp (-(β • H R h v Λ))).trace :=
   (rfl)
 
-/-- Expectation value of `A ∈ LocalAlg Λ q` in the finite-volume Gibbs state `ρ_Λ`. -/
 noncomputable def gibbsExp [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
     (Λ : Finset (Lattice D)) (hH : (H R h v Λ).IsHermitian) (β : ℝ) (A : LocalAlg Λ q) : ℂ :=
   Matrix.gibbsState (H R h v Λ) hH β A
 
-/-- Definitional expansion of `gibbsExp`. -/
 theorem gibbsExp_def [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
@@ -390,7 +330,6 @@ theorem gibbsExp_def [NeZero q] (R : ℕ)
     gibbsExp R h v Λ hH β A = Matrix.gibbsState (H R h v Λ) hH β A :=
   (rfl)
 
-/-- Gibbs expectation written as `Tr(exp(-β H_Λ) A) / Z_Λ`. -/
 theorem gibbsExp_eq_trace_exp_mul_div [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
@@ -399,7 +338,6 @@ theorem gibbsExp_eq_trace_exp_mul_div [NeZero q] (R : ℕ)
       (NormedSpace.exp (-(β • H R h v Λ)) * A).trace / Z R h v Λ β := by
   rw [gibbsExp, hH.gibbsState_apply, Z]
 
-/-- Gibbs expectation written as `Tr(A exp(-β H_Λ)) / Z_Λ`. -/
 theorem gibbsExp_eq_trace_mul_div [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
@@ -429,7 +367,6 @@ private lemma isHermitian_cast {A B : Finset (Lattice D)}
     (heq : A = B) {M : LocalAlg A q} (hM : M.IsHermitian) : (heq ▸ M).IsHermitian := by
   subst heq; exact hM
 
-/-- The canonical `TauCeti.QuantumSpin.Interaction` representing the Hamiltonian `H^0 + V`. -/
 noncomputable def toInteraction (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (hh : ∀ x, (h x).IsHermitian)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (hv : ∀ x, (v x).IsHermitian) :
@@ -453,7 +390,6 @@ noncomputable def toInteraction (R : ℕ)
       exact (latticeBall_nonempty R x).ne_empty hx
     simp [onSitePart, ballPart, h2]
 
-/-- The local Hamiltonian of `toInteraction R h hh v hv` coincides with `H R h v Λ`. -/
 theorem localHamiltonian_toInteraction (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (hh : ∀ x, (h x).IsHermitian)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (hv : ∀ x, (v x).IsHermitian)
@@ -504,18 +440,14 @@ theorem localHamiltonian_toInteraction (R : ℕ)
 
 end LocalAlgebras
 
-/-! ### 2. On-Site Gap, Relative Form-Boundedness, and Quadratic Form Inclusion -/
-
 section Hypotheses
 
-/-- Quadratic form of a matrix on `EuclideanSpace ℂ ι` expressed as a dot product. -/
 theorem inner_toEuclideanLin_eq_dotProduct {ι : Type*} [Fintype ι] [DecidableEq ι]
     (M : Matrix ι ι ℂ) (ψ : EuclideanSpace ℂ ι) :
     ⟪ψ, M.toEuclideanLin ψ⟫_ℂ = star ψ.ofLp ⬝ᵥ (M *ᵥ ψ.ofLp) := by
   simp only [PiLp.inner_apply, RCLike.inner_apply', Matrix.toLpLin_apply, dotProduct,
     Pi.star_apply, RCLike.star_def, mul_comm]
 
-/-- For a Hermitian matrix, the quadratic form `⟪ψ, M ψ⟫_ℂ` is real. -/
 theorem isHermitian_inner_toEuclideanLin_im_eq_zero {ι : Type*} [Fintype ι] [DecidableEq ι]
     {M : Matrix ι ι ℂ} (hM : M.IsHermitian) (ψ : EuclideanSpace ℂ ι) :
     (⟪ψ, M.toEuclideanLin ψ⟫_ℂ).im = 0 := by
@@ -524,7 +456,6 @@ theorem isHermitian_inner_toEuclideanLin_im_eq_zero {ι : Type*} [Fintype ι] [D
       ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, hM.eq]
   exact Complex.conj_eq_iff_im.mp hconj
 
-/-- Characterization of positive semidefiniteness via the Euclidean quadratic form. -/
 theorem posSemidef_iff_inner_toEuclideanLin_nonneg {ι : Type*} [Fintype ι] [DecidableEq ι]
     {M : Matrix ι ι ℂ} :
     M.PosSemidef ↔
@@ -548,15 +479,12 @@ theorem posSemidef_iff_inner_toEuclideanLin_nonneg {ι : Type*} [Fintype ι] [De
 
 variable {D q R : ℕ}
 
-/-- An on-site operator `h_x ≥ 0` has a unique ground state with energy `0` and spectral gap at
-least `1`. -/
 def IsGappedOnSite (hx : Matrix (Fin q) (Fin q) ℂ) : Prop :=
   hx.PosSemidef ∧ ∃ Ω : EuclideanSpace ℂ (Fin q),
     ‖Ω‖ = 1 ∧ hx.toEuclideanLin Ω = 0 ∧
       ∀ ψ : EuclideanSpace ℂ (Fin q), ⟪ψ, Ω⟫_ℂ = 0 →
         ‖ψ‖ ^ 2 ≤ (⟪ψ, hx.toEuclideanLin ψ⟫_ℂ).re
 
-/-- Definitional expansion of `IsGappedOnSite`. -/
 theorem isGappedOnSite_def (hx : Matrix (Fin q) (Fin q) ℂ) :
     IsGappedOnSite hx ↔
       hx.PosSemidef ∧ ∃ Ω : EuclideanSpace ℂ (Fin q),
@@ -565,17 +493,14 @@ theorem isGappedOnSite_def (hx : Matrix (Fin q) (Fin q) ℂ) :
             ‖ψ‖ ^ 2 ≤ (⟪ψ, hx.toEuclideanLin ψ⟫_ℂ).re :=
   Iff.rfl
 
-/-- A gapped on-site operator is positive semidefinite. -/
 theorem IsGappedOnSite.posSemidef {hx : Matrix (Fin q) (Fin q) ℂ} (h : IsGappedOnSite hx) :
     hx.PosSemidef :=
   h.1
 
-/-- A gapped on-site operator is Hermitian. -/
 theorem IsGappedOnSite.isHermitian {hx : Matrix (Fin q) (Fin q) ℂ} (h : IsGappedOnSite hx) :
     hx.IsHermitian :=
   h.1.isHermitian
 
-/-- Scaling a gapped on-site operator by `c ≥ 1` preserves `IsGappedOnSite`. -/
 theorem IsGappedOnSite.scale {hx : Matrix (Fin q) (Fin q) ℂ} {c : ℝ}
     (hc : 1 ≤ c) (h : IsGappedOnSite hx) : IsGappedOnSite ((c : ℂ) • hx) := by
   obtain ⟨hpsd, Ω, hΩnorm, hΩker, hgap⟩ := h
@@ -590,8 +515,6 @@ theorem IsGappedOnSite.scale {hx : Matrix (Fin q) (Fin q) ℂ} {c : ℝ}
     rw [hre]
     nlinarith [sq_nonneg ‖ψ‖]
 
-/-- Relative form-boundedness of `v` with respect to `H0 h` with constant `a`
-(`eq:relative-boundedness-assumption`). -/
 def IsRelFormBounded (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (a : ℝ) : Prop :=
   (∀ x, (v x).IsHermitian) ∧
@@ -600,7 +523,6 @@ def IsRelFormBounded (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
         (a / (#(latticeBall R (0 : Lattice D)) : ℝ)) *
           (⟪ψ, (H0 h (latticeBall R x)).toEuclideanLin ψ⟫_ℂ).re
 
-/-- Definitional expansion of `IsRelFormBounded`. -/
 theorem isRelFormBounded_def (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (a : ℝ) :
     IsRelFormBounded R h v a ↔
@@ -611,13 +533,11 @@ theorem isRelFormBounded_def (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q)
               (⟪ψ, (H0 h (latticeBall R x)).toEuclideanLin ψ⟫_ℂ).re :=
   Iff.rfl
 
-/-- Every relatively form-bounded interaction term `v x` is Hermitian. -/
 theorem IsRelFormBounded.isHermitian {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q} {a : ℝ}
     (hfb : IsRelFormBounded R h v a) (x : Lattice D) : (v x).IsHermitian :=
   hfb.1 x
 
-/-- The pointwise quadratic form bound of a relatively form-bounded interaction. -/
 theorem IsRelFormBounded.form_bound {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q} {a : ℝ}
     (hfb : IsRelFormBounded R h v a) (x : Lattice D)
@@ -627,15 +547,12 @@ theorem IsRelFormBounded.form_bound {h : Lattice D → Matrix (Fin q) (Fin q) �
         (⟪ψ, (H0 h (latticeBall R x)).toEuclideanLin ψ⟫_ℂ).re :=
   hfb.2 x ψ
 
-/-- Restrict a vector on `B → Fin q` to a slice on `A → Fin q` by fixing a complement
-configuration `ζ` on `B \ A`. -/
 def configSlice {A B : Finset (Lattice D)} (hsub : A ⊆ B)
     (ψ : EuclideanSpace ℂ (B → Fin q))
     (ζ : {i : B // (i : Lattice D) ∉ A} → Fin q) : EuclideanSpace ℂ (A → Fin q) :=
   WithLp.toLp 2 fun σ₀ : A → Fin q ↦
     ψ ((TauCeti.QuantumSpin.configurationEquiv hsub).symm (σ₀, ζ))
 
-/-- The quadratic form of an included observable decomposes as a sum over complement slices. -/
 theorem inner_toEuclideanLin_inclusion {A B : Finset (Lattice D)} (hsub : A ⊆ B)
     (M : LocalAlg A q) (ψ : EuclideanSpace ℂ (B → Fin q)) :
     ⟪ψ, (TauCeti.QuantumSpin.inclusion hsub M).toEuclideanLin ψ⟫_ℂ =
@@ -663,7 +580,6 @@ theorem inner_toEuclideanLin_inclusion {A B : Finset (Lattice D)} (hsub : A ⊆ 
   · intro η _ hη; simp [Ne.symm hη]
   · intro hnot; exact absurd (Finset.mem_univ ζ) hnot
 
-/-- Inclusion of local algebras preserves positive semidefiniteness. -/
 theorem posSemidef_quantumSpinInclusion {A B : Finset (Lattice D)} (hsub : A ⊆ B)
     {M : LocalAlg A q} (hM : M.PosSemidef) :
     (TauCeti.QuantumSpin.inclusion hsub M).PosSemidef := by
@@ -673,18 +589,15 @@ theorem posSemidef_quantumSpinInclusion {A B : Finset (Lattice D)} (hsub : A ⊆
   exact Finset.sum_nonneg fun ζ _ ↦
     (posSemidef_iff_inner_toEuclideanLin_nonneg.mp hM).2 (configSlice hsub ψ ζ)
 
-/-- An on-site term is positive semidefinite if `h x` is positive semidefinite. -/
 theorem posSemidef_onSiteTerm {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {Λ : Finset (Lattice D)} {x : Lattice D} (hx : x ∈ Λ) (hh : (h x).PosSemidef) :
     (onSiteTerm h Λ x hx).PosSemidef :=
   posSemidef_quantumSpinInclusion _ (posSemidef_siteOp x hh)
 
-/-- The unperturbed Hamiltonian `H0 h Λ` is positive semidefinite whenever every `h x` is. -/
 theorem H0_posSemidef {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     (hh : ∀ x, (h x).PosSemidef) (Λ : Finset (Lattice D)) : (H0 h Λ).PosSemidef :=
   Matrix.posSemidef_sum _ fun x _ ↦ posSemidef_onSiteTerm x.2 (hh x.1)
 
-/-- Lifting the relative form bound of `v x` from `B_R(x)` to any larger region `Γ ⊇ B_R(x)`. -/
 theorem isRelFormBounded_inclusion {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q} {a : ℝ}
     (hfb : IsRelFormBounded R h v a) {x : Lattice D} {Γ : Finset (Lattice D)}
@@ -697,7 +610,6 @@ theorem isRelFormBounded_inclusion {h : Lattice D → Matrix (Fin q) (Fin q) ℂ
     inner_toEuclideanLin_inclusion hsub (H0 h (latticeBall R x)) ψ, Complex.re_sum, Finset.mul_sum]
   exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun ζ _ ↦ hfb.2 x (configSlice hsub ψ ζ))
 
-/-- Covering bound for a sum of ball-localized unperturbed quadratic forms on `Γ`. -/
 theorem sum_re_inner_H0_latticeBall_le {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     (hh : ∀ z, (h z).PosSemidef) {M Γ : Finset (Lattice D)}
     (hM : ∀ x ∈ M, latticeBall R x ⊆ Γ) (ψ : EuclideanSpace ℂ (Γ → Fin q)) :

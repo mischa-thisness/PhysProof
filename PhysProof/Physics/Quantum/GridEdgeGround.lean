@@ -1,18 +1,7 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Physics.Quantum.GridLocalSupport
 
-/-!
-# A gapped grid Hamiltonian after a gate on one edge
+/-! A gapped grid Hamiltonian after a gate on one edge — Apply an arbitrary unitary supported on one edge to the product Hamiltonian. -/
 
-Apply an arbitrary unitary supported on one edge to the product Hamiltonian.
-The two affected onsite terms become a single edge term, with norm at most two.
-All other onsite terms are unchanged. The unique ground state and unit gap
-transport exactly. No claim that every such gate creates entanglement is made.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators ComplexOrder
 namespace PhysProof.GridQuantumState
@@ -39,11 +28,9 @@ theorem conjugateHamiltonian_sum {ι : Type*} (s : Finset ι) (f : ι → Operat
     conjugateHamiltonian U (∑ i ∈ s, f i) = ∑ i ∈ s, conjugateHamiltonian U (f i) := by
   simp only [conjugateHamiltonian, Finset.mul_sum, Finset.sum_mul]
 
-/-- Retain the original onsite terms away from the chosen edge. -/
 def edgeDressedOnsite (c : Configuration L q) (e : Edge L) (v : Vertex L) :
     Operator L q := if v ∈ EdgeSites e then 0 else productOnsite c v
 
-/-- Combine the affected onsite terms into one conjugated edge term. -/
 def edgeDressedInteraction (c : Configuration L q) (e : Edge L)
     (U : Matrix.unitaryGroup (Configuration L q) ℂ) (f : Edge L) : Operator L q :=
   if f = e then conjugateHamiltonian U (∑ v ∈ EdgeSites e, productOnsite c v) else 0
@@ -102,7 +89,6 @@ theorem edgeDressed_isGrid (c : Configuration L q) (e : Edge L)
   · rw [edgeDressed_total c e U hU]
     exact conjugateHamiltonian_isHermitian U _ (productHamiltonian_isGrid c).2.2
 
-/-- The dressed model has a unique normalized ground state and a unit full-system gap. -/
 theorem edgeDressed_ground_gap (c : Configuration L q) (e : Edge L)
     (U : Matrix.unitaryGroup (Configuration L q) ℂ) (hU : SupportedOn U.val (EdgeSites e)) :
     UniqueGround (Hamiltonian (edgeDressedOnsite c e) (edgeDressedInteraction c e U))
@@ -127,9 +113,6 @@ example (c : Configuration 2 2) (e : Edge 2)
   have hs : SupportedOn (liftLocalUnitary (EdgeSites e) u).val (EdgeSites e) := ⟨u.val, rfl⟩
   exact ⟨edgeDressed_isGrid c e _ hs, edgeDressed_ground_gap c e _ hs⟩
 
-#check edgeDressedOnsite
-#check edgeDressedInteraction
-#check edgeDressed_ground_gap
 assert_pure_kernel SupportedOn.sum
 assert_pure_kernel opNorm_sum_le
 assert_pure_kernel conjugateHamiltonian_sum

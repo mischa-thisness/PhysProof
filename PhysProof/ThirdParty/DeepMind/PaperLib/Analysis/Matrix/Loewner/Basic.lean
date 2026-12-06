@@ -13,58 +13,7 @@ public import TauCeti.Analysis.Matrix.GeometricMean
 import Mathlib.Data.Matrix.ColumnRowPartitioned
 import TauCeti.Analysis.Matrix.PosDef
 
-/-!
-# Quadratic-Over-Linear Form, Kiefer Subadditivity, Inversion Order, and Parallel Sum
-
-For Hermitian positive semidefinite and positive definite matrices over an `RCLike` scalar field
-`𝕜` ($\mathbb{R}$ or $\mathbb{C}$), this module develops the matrix quadratic-over-linear form,
-block Schur positivity, Kiefer's finite-sum subadditivity, Loewner order properties of inversion,
-and the Anderson–Duffin matrix parallel sum with its operator mean chain:
-
-1. `Matrix.quadOverLin X Y = Xᴴ * Y⁻¹ * X` and `Matrix.parallelSum A B = A * (A + B)⁻¹ * B`.
-2. Block Schur positivity `(fromBlocks Y X Xᴴ Z).PosSemidef ↔ quadOverLin X Y ≤ Z` for `Y > 0`,
-   Kiefer's finite-sum subadditivity, joint Loewner convexity of `quadOverLin`, and Loewner
-   antitonicity and convexity of matrix inversion.
-3. Parallel sum reciprocal formula `(A⁻¹ + B⁻¹)⁻¹`, commutativity, positivity, difference identity,
-   monotonicity, joint superadditivity and concavity, Anderson–Duffin Euclidean splitting infimum,
-   and harmonic–geometric–arithmetic operator mean chain with `TauCeti.geometricMean`.
-
-## Main declarations
-
-- `Matrix.quadOverLin`, `Matrix.parallelSum`: quadratic-over-linear form and parallel sum.
-- `Matrix.PosDef.posSemidef_fromBlocks_iff_quadOverLin_le`, `Matrix.PosDef.finset_sum`,
-  `Matrix.quadOverLin_sum_le`, `Matrix.quadOverLin_univ_sum_le`,
-  `Matrix.quadOverLin_one_sub_smul_add_smul_le`, `Matrix.convexOn_quadOverLin`.
-- `Matrix.PosDef.inv_le_inv`, `Matrix.PosDef.antitoneOn_inv`,
-  `Matrix.PosDef.inv_one_sub_smul_add_smul_le`, `Matrix.convexOn_posDef_inv`.
-- `Matrix.PosDef.add_inv_posDef`, `Matrix.PosDef.parallelSum_eq_inv_add_inv`,
-  `Matrix.PosDef.parallelSum_comm`, `Matrix.PosDef.posDef_parallelSum`,
-  `Matrix.PosDef.parallelSum_self`, `Matrix.PosDef.parallelSum_eq_sub_quadOverLin`,
-  `Matrix.PosDef.parallelSum_mono`, `Matrix.PosDef.parallelSum_add_parallelSum_le`,
-  `Matrix.concaveOn_parallelSum`, `Matrix.PosDef.re_inner_parallelSum_le_add`,
-  `Matrix.PosDef.re_inner_parallelSum_eq_add`, `Matrix.PosDef.isLeast_re_inner_parallelSum`,
-  `Matrix.PosDef.two_smul_parallelSum_le_geometricMean`,
-  `Matrix.PosDef.geometricMean_le_half_smul_add`.
-
-## Source correspondence
-
-- `\label{def:an-matrix-parallel-sum}`: `Matrix.quadOverLin`, `Matrix.quadOverLin_def`,
-  `Matrix.parallelSum`, `Matrix.parallelSum_def`.
-- `\label{thm:an-matrix-kiefer-schur}`: `Matrix.PosDef.posSemidef_fromBlocks_iff_quadOverLin_le`,
-  `Matrix.PosDef.finset_sum`, `Matrix.quadOverLin_sum_le`, `Matrix.quadOverLin_univ_sum_le`,
-  `Matrix.quadOverLin_one_sub_smul_add_smul_le`, `Matrix.convexOn_quadOverLin`,
-  `Matrix.PosDef.inv_le_inv`, `Matrix.PosDef.antitoneOn_inv`,
-  `Matrix.PosDef.inv_one_sub_smul_add_smul_le`, `Matrix.convexOn_posDef_inv`.
-- `\label{thm:an-matrix-parallel-sum-means}`: `Matrix.PosDef.add_inv_posDef`,
-  `Matrix.PosDef.parallelSum_eq_inv_add_inv`, `Matrix.PosDef.parallelSum_comm`,
-  `Matrix.PosDef.posDef_parallelSum`, `Matrix.PosDef.parallelSum_self`,
-  `Matrix.PosDef.parallelSum_eq_sub_quadOverLin`, `Matrix.PosDef.parallelSum_mono`,
-  `Matrix.PosDef.parallelSum_add_parallelSum_le`, `Matrix.concaveOn_parallelSum`,
-  `Matrix.PosDef.re_inner_parallelSum_le_add`, `Matrix.PosDef.re_inner_parallelSum_eq_add`,
-  `Matrix.PosDef.isLeast_re_inner_parallelSum`,
-  `Matrix.PosDef.two_smul_parallelSum_le_geometricMean`,
-  `Matrix.PosDef.geometricMean_le_half_smul_add`.
--/
+/-! Quadratic-Over-Linear Form, Kiefer Subadditivity, Inversion Order, and Parallel Sum — For Hermitian positive semidefinite and positive definite matrices over an `RCLike` scalar field. -/
 
 public section
 
@@ -75,47 +24,36 @@ open scoped MatrixOrder ComplexOrder InnerProductSpace
 
 namespace Matrix
 
-/-! ### Quadratic-Over-Linear Form and Anderson–Duffin Matrix Parallel Sum -/
-
 section Defs
 
 variable {m n R : Type*} [Fintype m] [DecidableEq m] [CommRing R]
 
-/-- The quadratic-over-linear matrix form $\mathcal{Q}(X, Y) = X^{\mathrm{H}} Y^{-1} X$ associated
-with `X : Matrix m n R` and a square denominator `Y : Matrix m m R`. -/
 def quadOverLin [StarRing R] (X : Matrix m n R) (Y : Matrix m m R) : Matrix n n R :=
   Xᴴ * Y⁻¹ * X
 
-/-- Definitional expansion of `Matrix.quadOverLin`. -/
 lemma quadOverLin_def [StarRing R] (X : Matrix m n R) (Y : Matrix m m R) :
     quadOverLin X Y = Xᴴ * Y⁻¹ * X := by rfl
 
-/-- The quadratic-over-linear form vanishes when its left matrix argument is `0`. -/
 @[simp, grind =]
 lemma quadOverLin_zero_left [StarRing R] (Y : Matrix m m R) :
     quadOverLin (0 : Matrix m n R) Y = 0 := by simp [quadOverLin_def]
 
-/-- The quadratic-over-linear form vanishes when its denominator matrix is `0`. -/
 @[simp, grind =]
 lemma quadOverLin_zero_right [StarRing R] (X : Matrix m n R) :
     quadOverLin X (0 : Matrix m m R) = 0 := by simp [quadOverLin_def]
 
-/-- With denominator `1`, `quadOverLin X 1` simplifies to the Gram matrix `Xᴴ * X`. -/
 @[simp, grind =]
 lemma quadOverLin_one_right [StarRing R] (X : Matrix m n R) :
     quadOverLin X (1 : Matrix m m R) = Xᴴ * X := by simp [quadOverLin_def]
 
-/-- With numerator `1`, `quadOverLin 1 Y` simplifies to `Y⁻¹`. -/
 @[simp, grind =]
 lemma quadOverLin_one_left [StarRing R] (Y : Matrix m m R) :
     quadOverLin (1 : Matrix m m R) Y = Y⁻¹ := by simp [quadOverLin_def]
 
-/-- When `Y` is Hermitian, `quadOverLin X Y` is Hermitian for every `X`. -/
 lemma isHermitian_quadOverLin [StarRing R] (X : Matrix m n R) {Y : Matrix m m R}
     (hY : Y.IsHermitian) : (quadOverLin X Y).IsHermitian :=
   isHermitian_conjTranspose_mul_mul X hY.inv
 
-/-- When `Y` is positive semidefinite, `quadOverLin X Y` is positive semidefinite for every `X`. -/
 lemma posSemidef_quadOverLin [PartialOrder R] [StarRing R] [Finite n] (X : Matrix m n R)
     {Y : Matrix m m R} (hY : Y.PosSemidef) : (quadOverLin X Y).PosSemidef := by
   cases nonempty_fintype n
@@ -127,31 +65,24 @@ section ParallelSumDefs
 
 variable {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R]
 
-/-- The Anderson–Duffin parallel sum $A : B = A (A + B)^{-1} B$ of two square matrices. -/
 def parallelSum (A B : Matrix n n R) : Matrix n n R := A * (A + B)⁻¹ * B
 
-/-- Definitional expansion of `Matrix.parallelSum`. -/
 lemma parallelSum_def (A B : Matrix n n R) : parallelSum A B = A * (A + B)⁻¹ * B := by rfl
 
-/-- The Anderson–Duffin parallel sum with `0` on the left is `0`. -/
 @[simp, grind =]
 lemma parallelSum_zero_left (B : Matrix n n R) :
     parallelSum (0 : Matrix n n R) B = 0 := by simp [parallelSum_def]
 
-/-- The Anderson–Duffin parallel sum with `0` on the right is `0`. -/
 @[simp, grind =]
 lemma parallelSum_zero_right (A : Matrix n n R) :
     parallelSum A (0 : Matrix n n R) = 0 := by simp [parallelSum_def]
 
 end ParallelSumDefs
 
-/-! ### Block Schur Positivity and Kiefer's Quadratic-Over-Linear Subadditivity -/
-
 section PosDefFinsetSum
 
 variable {𝕜 m : Type*} [RCLike 𝕜]
 
-/-- A nonempty finite sum of positive definite matrices is positive definite. -/
 theorem PosDef.finset_sum {ι : Type*} {s : Finset ι} (hs : s.Nonempty) {Y : ι → Matrix m m 𝕜}
     (hY : ∀ k ∈ s, (Y k).PosDef) : (∑ k ∈ s, Y k).PosDef := by
   classical
@@ -192,8 +123,6 @@ section KieferSchurFinite
 
 variable [Finite n]
 
-/-- Block Schur positivity characterization: for positive definite `Y`, `fromBlocks Y X Xᴴ Z` is
-positive semidefinite if and only if `quadOverLin X Y ≤ Z`. -/
 theorem PosDef.posSemidef_fromBlocks_iff_quadOverLin_le {Y : Matrix m m 𝕜} (hY : Y.PosDef)
     (X : Matrix m n 𝕜) (Z : Matrix n n 𝕜) :
     (fromBlocks Y X Xᴴ Z).PosSemidef ↔ quadOverLin X Y ≤ Z := by
@@ -201,9 +130,6 @@ theorem PosDef.posSemidef_fromBlocks_iff_quadOverLin_le {Y : Matrix m m 𝕜} (h
   let _ : Invertible Y := hY.isUnit.invertible
   rw [hY.fromBlocks₁₁ X Z, quadOverLin_def, Matrix.le_iff]
 
-/-- Kiefer's matrix Cauchy–Schwarz subadditivity over a nonempty `Finset`: for positive definite
-denominators `Y k`, `quadOverLin (∑ k ∈ s, X k) (∑ k ∈ s, Y k) ≤ ∑ k ∈ s, quadOverLin (X k) (Y k)`.
--/
 theorem quadOverLin_sum_le {ι : Type*} {s : Finset ι} (hs : s.Nonempty)
     (X : ι → Matrix m n 𝕜) {Y : ι → Matrix m m 𝕜} (hY : ∀ k ∈ s, (Y k).PosDef) :
     quadOverLin (∑ k ∈ s, X k) (∑ k ∈ s, Y k) ≤ ∑ k ∈ s, quadOverLin (X k) (Y k) := by
@@ -216,16 +142,11 @@ theorem quadOverLin_sum_le {ι : Type*} {s : Finset ι} (hs : s.Nonempty)
   exact Finset.sum_induction _ Matrix.PosSemidef (fun _ _ h₁ h₂ ↦ h₁.add h₂) PosSemidef.zero
     fun k hk ↦ ((hY k hk).posSemidef_fromBlocks_iff_quadOverLin_le (X k) _).mpr le_rfl
 
-/-- Kiefer's matrix Cauchy–Schwarz subadditivity over a nonempty `Fintype`. -/
 theorem quadOverLin_univ_sum_le {ι : Type*} [Fintype ι] [Nonempty ι]
     (X : ι → Matrix m n 𝕜) {Y : ι → Matrix m m 𝕜} (hY : ∀ k, (Y k).PosDef) :
     quadOverLin (∑ k, X k) (∑ k, Y k) ≤ ∑ k, quadOverLin (X k) (Y k) :=
   quadOverLin_sum_le Finset.univ_nonempty X fun k _ ↦ hY k
 
-/-- Joint Loewner convexity inequality for `quadOverLin`: for positive definite `Y₁, Y₂` and
-`t ∈ [0, 1]`, `(1 - t) • Y₁ + t • Y₂` is positive definite and
-`quadOverLin ((1 - t) • X₁ + t • X₂) ((1 - t) • Y₁ + t • Y₂) ≤
-  (1 - t) • quadOverLin X₁ Y₁ + t • quadOverLin X₂ Y₂`. -/
 theorem quadOverLin_one_sub_smul_add_smul_le (X₁ X₂ : Matrix m n 𝕜)
     {Y₁ Y₂ : Matrix m m 𝕜} (hY₁ : Y₁.PosDef) (hY₂ : Y₂.PosDef) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     ((1 - t) • Y₁ + t • Y₂).PosDef ∧
@@ -240,8 +161,6 @@ theorem quadOverLin_one_sub_smul_add_smul_le (X₁ X₂ : Matrix m n 𝕜)
   simpa only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
     quadOverLin_smul_same h1t, quadOverLin_smul_same ht0] using hk
 
-/-- The quadratic-over-linear map `(X, Y) ↦ quadOverLin X Y` is jointly Loewner convex on
-`Set.univ ×ˢ {Y | Y.PosDef}`. -/
 theorem convexOn_quadOverLin :
     ConvexOn ℝ (Set.univ ×ˢ {Y : Matrix m m 𝕜 | Y.PosDef})
       (fun p : Matrix m n 𝕜 × Matrix m m 𝕜 ↦ quadOverLin p.1 p.2) := by
@@ -254,13 +173,10 @@ end KieferSchurFinite
 
 end KieferSchur
 
-/-! ### Loewner Antitonicity and Convexity of Matrix Inversion -/
-
 section InversionOrder
 
 variable {𝕜 n : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n]
 
-/-- Matrix inversion is Loewner antitone on positive definite matrices: `0 < A ≤ B → B⁻¹ ≤ A⁻¹`. -/
 theorem PosDef.inv_le_inv {A B : Matrix n n 𝕜} (hA : A.PosDef) (hab : A ≤ B) : B⁻¹ ≤ A⁻¹ := by
   have hB : B.PosDef := by
     simpa only [add_sub_cancel] using hA.add_posSemidef (Matrix.le_iff.mp hab)
@@ -279,12 +195,9 @@ theorem PosDef.inv_le_inv {A B : Matrix n n 𝕜} (hA : A.PosDef) (hab : A ≤ B
   simpa only [quadOverLin_one_left] using
     (hB.posSemidef_fromBlocks_iff_quadOverLin_le 1 A⁻¹).mp hblockB
 
-/-- Matrix inversion is `AntitoneOn` the positive definite cone. -/
 theorem PosDef.antitoneOn_inv : AntitoneOn (fun A : Matrix n n 𝕜 ↦ A⁻¹) {A | A.PosDef} :=
   fun _ hA _ _ hab ↦ hA.inv_le_inv hab
 
-/-- Matrix inversion is Loewner convex on positive definite matrices:
-`((1 - t) • A + t • B)⁻¹ ≤ (1 - t) • A⁻¹ + t • B⁻¹` for `t ∈ [0, 1]`. -/
 theorem PosDef.inv_one_sub_smul_add_smul_le {A B : Matrix n n 𝕜} (hA : A.PosDef) (hB : B.PosDef)
     {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     ((1 - t) • A + t • B)⁻¹ ≤ (1 - t) • A⁻¹ + t • B⁻¹ := by
@@ -292,7 +205,6 @@ theorem PosDef.inv_one_sub_smul_add_smul_le {A B : Matrix n n 𝕜} (hA : A.PosD
   rwa [← add_smul, sub_add_cancel, one_smul, quadOverLin_one_left, quadOverLin_one_left,
     quadOverLin_one_left] at h
 
-/-- Matrix inversion is `ConvexOn` the positive definite cone `{A | A.PosDef}`. -/
 theorem convexOn_posDef_inv : ConvexOn ℝ {A : Matrix n n 𝕜 | A.PosDef} (fun A ↦ A⁻¹) := by
   refine ⟨TauCeti.convex_setOfPred_posDef, fun A hA B hB a b ha hb hab ↦ ?_⟩
   obtain rfl : a = 1 - b := by linarith
@@ -300,18 +212,13 @@ theorem convexOn_posDef_inv : ConvexOn ℝ {A : Matrix n n 𝕜 | A.PosDef} (fun
 
 end InversionOrder
 
-/-! ### Parallel Sum Algebra, Variational Infimum, Superadditivity, and Operator Mean Chain -/
-
 section ParallelSumMeans
 
 variable {𝕜 n : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n]
 
-/-- For positive definite `A` and `B`, the sum of inverses `A⁻¹ + B⁻¹` is positive definite. -/
 theorem PosDef.add_inv_posDef {A B : Matrix n n 𝕜} (hA : A.PosDef) (hB : B.PosDef) :
     (A⁻¹ + B⁻¹).PosDef := hA.inv.add hB.inv
 
-/-- Reciprocal formula for the parallel sum of positive definite matrices:
-`parallelSum A B = (A⁻¹ + B⁻¹)⁻¹`. -/
 theorem PosDef.parallelSum_eq_inv_add_inv {A B : Matrix n n 𝕜} (hA : A.PosDef) (hB : B.PosDef) :
     parallelSum A B = (A⁻¹ + B⁻¹)⁻¹ := by
   let _ : Invertible A := hA.isUnit.invertible
@@ -325,26 +232,20 @@ theorem PosDef.parallelSum_eq_inv_add_inv {A B : Matrix n n 𝕜} (hA : A.PosDef
     _ = B⁻¹ * ((A + B) * (A + B)⁻¹) * B := by rw [add_comm B A]; simp only [Matrix.mul_assoc]
     _ = 1 := by rw [Matrix.mul_inv_of_invertible, Matrix.mul_one, Matrix.inv_mul_of_invertible]
 
-/-- Commutativity of the parallel sum on positive definite matrices. -/
 theorem PosDef.parallelSum_comm {A B : Matrix n n 𝕜} (hA : A.PosDef) (hB : B.PosDef) :
     parallelSum A B = parallelSum B A := by
   rw [hA.parallelSum_eq_inv_add_inv hB, hB.parallelSum_eq_inv_add_inv hA, add_comm]
 
-/-- The parallel sum of two positive definite matrices is positive definite. -/
 theorem PosDef.posDef_parallelSum {A B : Matrix n n 𝕜} (hA : A.PosDef) (hB : B.PosDef) :
     (parallelSum A B).PosDef :=
   hA.parallelSum_eq_inv_add_inv hB ▸ (hA.add_inv_posDef hB).inv
 
-/-- Self-idempotence up to halving: `parallelSum A A = (1 / 2 : ℝ) • A` for positive definite `A`.
--/
 theorem PosDef.parallelSum_self {A : Matrix n n 𝕜} (hA : A.PosDef) :
     parallelSum A A = (1 / 2 : ℝ) • A := by
   let _ : Invertible A := hA.isUnit.invertible
   rw [hA.parallelSum_eq_inv_add_inv hA, ← two_smul ℝ A⁻¹, inv_real_smul,
     Matrix.inv_inv_of_invertible, one_div]
 
-/-- Difference identity for the parallel sum of positive definite matrices:
-`parallelSum A B = A - A * (A + B)⁻¹ * A`. -/
 theorem PosDef.parallelSum_eq_sub_quadOverLin {A B : Matrix n n 𝕜} (hA : A.PosDef) (hB : B.PosDef) :
     parallelSum A B = A - A * (A + B)⁻¹ * A := by
   let _ : Invertible (A + B) := (hA.add hB).isUnit.invertible
@@ -354,8 +255,6 @@ theorem PosDef.parallelSum_eq_sub_quadOverLin {A B : Matrix n n 𝕜} (hA : A.Po
           rw [Matrix.mul_sub, Matrix.mul_assoc A (A + B)⁻¹ (A + B)]
     _ = A - A * (A + B)⁻¹ * A := by rw [Matrix.inv_mul_of_invertible, Matrix.mul_one]
 
-/-- Loewner monotonicity of the parallel sum on positive definite matrices:
-if `0 < A₁ ≤ A₂` and `0 < B₁ ≤ B₂`, then `parallelSum A₁ B₁ ≤ parallelSum A₂ B₂`. -/
 theorem PosDef.parallelSum_mono {A₁ A₂ B₁ B₂ : Matrix n n 𝕜} (hA₁ : A₁.PosDef) (hB₁ : B₁.PosDef)
     (hA : A₁ ≤ A₂) (hB : B₁ ≤ B₂) : parallelSum A₁ B₁ ≤ parallelSum A₂ B₂ := by
   have hA₂ : A₂.PosDef := by
@@ -366,8 +265,6 @@ theorem PosDef.parallelSum_mono {A₁ A₂ B₁ B₂ : Matrix n n 𝕜} (hA₁ :
   exact (hA₂.add_inv_posDef hB₂).inv_le_inv
     (add_le_add (hA₁.inv_le_inv hA) (hB₁.inv_le_inv hB))
 
-/-- Joint Loewner superadditivity of the parallel sum on positive definite matrices:
-`parallelSum A₁ B₁ + parallelSum A₂ B₂ ≤ parallelSum (A₁ + A₂) (B₁ + B₂)`. -/
 theorem PosDef.parallelSum_add_parallelSum_le {A₁ A₂ B₁ B₂ : Matrix n n 𝕜}
     (hA₁ : A₁.PosDef) (hA₂ : A₂.PosDef) (hB₁ : B₁.PosDef) (hB₂ : B₂.PosDef) :
     parallelSum A₁ B₁ + parallelSum A₂ B₂ ≤ parallelSum (A₁ + A₂) (B₁ + B₂) := by
@@ -383,7 +280,6 @@ theorem PosDef.parallelSum_add_parallelSum_le {A₁ A₂ B₁ B₂ : Matrix n n 
     (A₁ + A₂) - (A₁ * (A₁ + B₁)⁻¹ * A₁ + A₂ * (A₂ + B₂)⁻¹ * A₂) by abel]
   exact sub_le_sub_left hk (A₁ + A₂)
 
-/-- Joint Loewner concavity of `(A, B) ↦ parallelSum A B` on `{A | A.PosDef} ×ˢ {B | B.PosDef}`. -/
 theorem concaveOn_parallelSum :
     ConcaveOn ℝ ({A : Matrix n n 𝕜 | A.PosDef} ×ˢ {B : Matrix n n 𝕜 | B.PosDef})
       (fun p : Matrix n n 𝕜 × Matrix n n 𝕜 ↦ parallelSum p.1 p.2) := by
@@ -430,8 +326,6 @@ private lemma toEuclideanLin_mul_apply (P Q : Matrix n n 𝕜) (x : EuclideanSpa
     P.toEuclideanLin (Q.toEuclideanLin x) = (P * Q).toEuclideanLin x := by
   simp only [toEuclideanLin, toLpLin_apply, mulVec_mulVec]
 
-/-- Exact attainment of the Anderson–Duffin variational infimum at
-`y_* = (A + B)⁻¹ B x` and `z_* = (A + B)⁻¹ A x`. -/
 theorem PosDef.re_inner_parallelSum_eq_add {A B : Matrix n n 𝕜} (hA : A.PosDef) (hB : B.PosDef)
     (x : EuclideanSpace 𝕜 n) :
     let y₀ : EuclideanSpace 𝕜 n := (A + B)⁻¹.toEuclideanLin (B.toEuclideanLin x)
@@ -454,8 +348,6 @@ theorem PosDef.re_inner_parallelSum_eq_add {A B : Matrix n n 𝕜} (hA : A.PosDe
       parallelSum_def, add_comm A B]
   exact ⟨hyz₀, by rw [hAy₀, hBz₀, ← map_add, ← inner_add_left, hyz₀]⟩
 
-/-- Anderson–Duffin variational inequality: for positive definite `A, B` and any Euclidean splitting
-`y + z = x`, `Re ⟪x, (parallelSum A B) x⟫ ≤ Re ⟪y, A y⟫ + Re ⟪z, B z⟫`. -/
 theorem PosDef.re_inner_parallelSum_le_add {A B : Matrix n n 𝕜} (hA : A.PosDef) (hB : B.PosDef)
     (x y z : EuclideanSpace 𝕜 n) (hxyz : y + z = x) :
     RCLike.re ⟪x, (parallelSum A B).toEuclideanLin x⟫_𝕜 ≤
@@ -485,8 +377,6 @@ theorem PosDef.re_inner_parallelSum_le_add {A B : Matrix n n 𝕜} (hA : A.PosDe
     rw [← map_add, ← inner_add_left, hyz₀]
   linarith [posSemidef_re_inner_nonneg hA.posSemidef u, posSemidef_re_inner_nonneg hB.posSemidef u]
 
-/-- `IsLeast` formulation of the Anderson–Duffin variational characterization of the parallel sum.
--/
 theorem PosDef.isLeast_re_inner_parallelSum {A B : Matrix n n 𝕜} (hA : A.PosDef) (hB : B.PosDef)
     (x : EuclideanSpace 𝕜 n) :
     IsLeast
@@ -497,8 +387,6 @@ theorem PosDef.isLeast_re_inner_parallelSum {A B : Matrix n n 𝕜} (hA : A.PosD
   exact ⟨⟨_, _, hyz, heq⟩,
     fun _ ⟨y, z, hyz', hr⟩ ↦ hr ▸ hA.re_inner_parallelSum_le_add hB x y z hyz'⟩
 
-/-- Arithmetic–geometric operator mean inequality on positive definite matrices:
-`TauCeti.geometricMean A B ≤ (1 / 2 : ℝ) • (A + B)`. -/
 theorem PosDef.geometricMean_le_half_smul_add {A B : Matrix n n 𝕜} (hA : A.PosDef) (hB : B.PosDef) :
     TauCeti.geometricMean A B ≤ (1 / 2 : ℝ) • (A + B) := by
   have h2 := TauCeti.geometricMean_add_geometricMean_le (a := A) (b := B)
@@ -507,8 +395,6 @@ theorem PosDef.geometricMean_le_half_smul_add {A B : Matrix n n 𝕜} (hA : A.Po
   rwa [← two_smul ℝ (TauCeti.geometricMean A B), smul_smul,
     show (1 / 2 : ℝ) * 2 = 1 by norm_num, one_smul] at hsmul
 
-/-- Harmonic–geometric operator mean inequality on positive definite matrices:
-`(2 : ℝ) • parallelSum A B ≤ TauCeti.geometricMean A B`. -/
 theorem PosDef.two_smul_parallelSum_le_geometricMean {A B : Matrix n n 𝕜}
     (hA : A.PosDef) (hB : B.PosDef) :
     (2 : ℝ) • parallelSum A B ≤ TauCeti.geometricMean A B := by

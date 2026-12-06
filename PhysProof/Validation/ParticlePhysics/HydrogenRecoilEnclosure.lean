@@ -1,26 +1,12 @@
-/- @dashboard
-id: hydrogen_recoil_enclosure
-label: Hydrogen — certified quadratic mass correction
-phase: 2
-difficulty: medium
-blocks: hydrogen_recoil_test, hydrogen_2026_test
-blockedBy: coulomb_finite_mass, hydrogen_dirac_enclosure
-witness_level: declared
-desc: Uniform rational bounds for the transition ratio of the displayed finite-mass model. The angular centroid term cancels, and the remaining quadratic mass term has a strictly negative effect for every positive proton/electron mass ratio. Numerical bounds use explicit coupling and mass envelopes; omitted physical terms are not bounded.
-relevance: A sign theorem and a checked numerical correction give an experimental constraint that cannot be repaired by fitting a common energy scale.
-diffRationale: Exact rational interval arithmetic with a nonzero denominator and a symbolic sign identity.
--/
-
 import PhysProof.Physics.Quantum.CoulombFiniteMass
 import PhysProof.Validation.ParticlePhysics.HydrogenDiracEnclosure
 
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
+/-! Hydrogen — certified quadratic mass correction — Uniform rational bounds for the transition ratio of the displayed finite-mass model. -/
+
 set_option linter.style.longLine false
 
 namespace PhysProof.CoulombFiniteMass
 
-/-- Authored deterministic mass envelope; no joint probability is assigned. -/
 def massRatioBox (rho : ℝ) : Prop :=
   (183615267 / 100000 : ℝ) ≤ rho ∧ rho ≤ 183615268 / 100000
 
@@ -30,7 +16,6 @@ theorem massCoefficient_pos {x rho : ℝ} (hx : CoulombDirac.couplingBox x)
   unfold massCoefficient
   positivity
 
-/-- Exact interval arithmetic; endpoint proposals are not trusted computation. -/
 theorem massCoefficient_bounds {x rho : ℝ} (hx : CoulombDirac.couplingBox x)
     (hr : massRatioBox rho) :
     (1810626863 / 125000000000000000 : ℝ) ≤ massCoefficient x rho ∧
@@ -52,7 +37,6 @@ theorem massCoefficient_bounds {x rho : ℝ} (hx : CoulombDirac.couplingBox x)
   · apply (div_le_iff₀ hd).2
     nlinarith
 
-/-- Monotonicity of the retained binding correction on nonnegative boxes. -/
 theorem quadratic_binding_bounds {b lo hi y yl yu : ℝ}
     (hb : lo ≤ b ∧ b ≤ hi) (hy : yl ≤ y ∧ y ≤ yu) (hl : 0 ≤ lo) (hyl : 0 ≤ yl) :
     lo + yl * lo ^ 2 ≤ b + y * b ^ 2 ∧ b + y * b ^ 2 ≤ hi + yu * hi ^ 2 := by
@@ -64,7 +48,6 @@ theorem quadratic_binding_bounds {b lo hi y yl yu : ℝ}
   · apply add_le_add hb.2
     exact mul_le_mul hy.2 (by nlinarith) (sq_nonneg _) (hyp.trans hy.2)
 
--- BEGIN GENERATED BINDING CERTIFICATES
 theorem oneS_binding_bounds {x rho : ℝ} (hx : CoulombDirac.couplingBox x)
     (hr : massRatioBox rho) :
     (500006660217500209 / 1000000000000000000 : ℝ) ≤ binding x rho 0 1 ∧
@@ -104,9 +87,7 @@ theorem sixP3_binding_bounds {x rho : ℝ} (hx : CoulombDirac.couplingBox x)
     (by norm_num : (0 : ℝ) ≤ (1810626863 / 125000000000000000 : ℝ))
   dsimp only [binding]
   constructor <;> linarith [h.1, h.2]
--- END GENERATED BINDING CERTIFICATES
 
-/-- Positivity holds for every positive mass ratio, without a narrow mass box. -/
 theorem transition12_pos {x rho : ℝ} (hx : CoulombDirac.couplingBox x) (hr : 0 < rho) :
     0 < transition12 x rho := by
   have h1 := CoulombDirac.oneS_binding_bounds hx
@@ -125,7 +106,6 @@ theorem transition12_pos {x rho : ℝ} (hx : CoulombDirac.couplingBox x) (hr : 0
   rw [he]
   exact mul_pos ht hs
 
-/-- The retained mass correction lowers the ratio for every positive mass. -/
 theorem transitionRatio_lt_dirac {x rho : ℝ} (hx : CoulombDirac.couplingBox x)
     (hr : 0 < rho) : transitionRatio x rho < CoulombDirac.transitionRatio x := by
   have h1 := CoulombDirac.oneS_binding_bounds hx
@@ -155,7 +135,6 @@ theorem transitionRatio_lt_dirac {x rho : ℝ} (hx : CoulombDirac.couplingBox x)
   rw [hid]
   exact hn
 
-/-- Uniform ratio enclosure for the displayed terms, not a bound on omitted physics. -/
 theorem transitionRatio_bounds {x rho : ℝ} (hx : CoulombDirac.couplingBox x)
     (hr : massRatioBox rho) :
     (29629804737761 / 100000000000000 : ℝ) ≤ transitionRatio x rho ∧
@@ -174,16 +153,12 @@ theorem transitionRatio_bounds {x rho : ℝ} (hx : CoulombDirac.couplingBox x)
     dsimp [transition12, transition26]
     linarith
 
-/-- Any common positive or negative conversion scale obeys the same ratio. -/
 theorem scale_cancels (x rho scale : ℝ) (hx : CoulombDirac.couplingBox x)
     (hr : 0 < rho) :
     scale * transition26 x rho = transitionRatio x rho * (scale * transition12 x rho) := by
   unfold transitionRatio
   field_simp [ne_of_gt (transition12_pos hx hr)]
 
-/-- The displayed finite-mass `1S–2S` energy difference evaluated on the radial
-Dirac polynomial witnesses `s1` and `s2` matches `reducedMass rho * a ^ 2 * transition12 (a ^ 2) rho`
-and is strictly positive on `couplingBox (a ^ 2)`. -/
 theorem displayed_transition12_matches_derived (a rho : ℝ) (ha : 0 < a)
     (hx : CoulombDirac.couplingBox (a ^ 2)) (hr : 0 < rho)
     (s1 : CoulombDirac.RegularPolynomialLevel a 0 (-1))
@@ -203,9 +178,6 @@ theorem displayed_transition12_matches_derived (a rho : ℝ) (ha : 0 < a)
   have hrm : 0 < reducedMass rho := by unfold reducedMass; positivity
   exact mul_pos (mul_pos hrm (sq_pos_of_pos ha)) (transition12_pos hx hr)
 
-/-- The displayed finite-mass `2S–6P` centroid to `1S–2S` ratio evaluated on the
-radial Dirac polynomial witnesses `s1`, `s2`, `p1`, and `p3` matches
-`transitionRatio (a ^ 2) rho` and lies inside its certified rational enclosure. -/
 theorem displayed_transitionRatio_matches_derived (a rho : ℝ) (ha : 0 < a)
     (hx : CoulombDirac.couplingBox (a ^ 2)) (hr : massRatioBox rho)
     (s1 : CoulombDirac.RegularPolynomialLevel a 0 (-1))
@@ -256,11 +228,6 @@ theorem displayed_transitionRatio_matches_derived (a rho : ℝ) (ha : 0 < a)
   rw [hrat]
   exact ⟨rfl, (transitionRatio_bounds hx hr).1, (transitionRatio_bounds hx hr).2⟩
 
-/-- On `couplingBox (a ^ 2)` and `massRatioBox rho`, the difference between the
-    displayed finite-mass transition ratio and the one-body Dirac transition
-    ratio evaluated on radial polynomial witnesses `s1, s2, p1, p3` equals
-    `transitionRatio (a ^ 2) rho - CoulombDirac.transitionRatio (a ^ 2)` and lies
-    in `[-208727 / 10 ^ 14, -208545 / 10 ^ 14]`. -/
 theorem hrecoil_enc_w6_ratio_shift_bounds_matches_derived (a rho : ℝ) (ha : 0 < a)
     (hx : CoulombDirac.couplingBox (a ^ 2)) (hr : massRatioBox rho)
     (s1 : CoulombDirac.RegularPolynomialLevel a 0 (-1))
@@ -284,12 +251,6 @@ theorem hrecoil_enc_w6_ratio_shift_bounds_matches_derived (a rho : ℝ) (ha : 0 
   have hdb := CoulombDirac.transitionRatio_bounds hx
   refine ⟨by rw [hdisp.1, hdirac.1], ?_, ?_⟩ <;> linarith [hrb.1, hrb.2, hdb.1, hdb.2]
 
-/-- Instantiating the displayed finite-mass model on the explicitly constructed
-    Laguerre radial polynomial levels `hydrogen1SLevel`, `hydrogen2SLevel`,
-    `hydrogen6PHalfLevel`, and `hydrogen6PThreeHalvesLevel` across the authored
-    `a` and `rho` boxes yields exact `6P` angular-centroid cancellation, strict
-    recoil lowering below `CoulombDirac.transitionRatio (a ^ 2)`, and the
-    certified rational enclosure `[29629804737761 / 10 ^ 14, 29629804737852 / 10 ^ 14]`. -/
 theorem hrecoil_enc_w6_constructed_levels_recoil_matches_derived (a rho : ℝ)
     (ha_lo : (729735255 / 100000000000 : ℝ) ≤ a)
     (ha_hi : a ≤ (729735259 / 100000000000 : ℝ))
@@ -317,11 +278,6 @@ theorem hrecoil_enc_w6_constructed_levels_recoil_matches_derived (a rho : ℝ)
     transitionRatio_lt_dirac hx hr_pos,
     ⟨hdisp.2.1, hdisp.2.2⟩⟩
 
-/-- The displayed finite-mass `2S–6P` centroid transition energy evaluated on
-    radial Dirac polynomial witnesses `s2`, `p1`, and `p3` matches
-    `reducedMass rho * a ^ 2 * transition26 (a ^ 2) rho`, is strictly positive on
-    `couplingBox (a ^ 2)` and `massRatioBox rho`, and encloses `transition26 (a ^ 2) rho`
-    in `[111113124753233816 / 10 ^ 18, 333339374259938467 / (3 * 10 ^ 18)]`. -/
 theorem hrecoil_enc_w9_displayed_transition26_bounds_matches_derived (a rho : ℝ) (ha : 0 < a)
     (hx : CoulombDirac.couplingBox (a ^ 2)) (hr : massRatioBox rho)
     (s2 : CoulombDirac.RegularPolynomialLevel a 1 (-1))
@@ -359,13 +315,6 @@ theorem hrecoil_enc_w9_displayed_transition26_bounds_matches_derived (a rho : �
   rw [h26]
   exact mul_pos (mul_pos hrm (sq_pos_of_pos ha)) ht26_pos
 
-/-- On `couplingBox x` and `massRatioBox rho`, encloses the `1S–2S` scaled binding
-    difference `transition12 x rho` in
-    `[375004579801936314 / 10 ^ 18, 375004579802801309 / 10 ^ 18]`, encloses the
-    `6P_{1/2}–6P_{3/2}` finite-mass fine-structure binding splitting
-    `binding x rho 5 1 - binding x rho 4 2` in
-    `[61635424897 / 10 ^ 18, 61635428545 / 10 ^ 18]`, and locks the reduced-mass
-    scale-cancellation identity. -/
 theorem hrecoil_enc_w9_transition12_and_6p_splitting_matches_derived (x rho : ℝ)
     (hx : CoulombDirac.couplingBox x) (hr : massRatioBox rho) :
     (375004579801936314 / 1000000000000000000 : ℝ) ≤ transition12 x rho ∧
@@ -387,11 +336,6 @@ theorem hrecoil_enc_w9_transition12_and_6p_splitting_matches_derived (x rho : �
   · linarith [h3.1, h4.2]
   · linarith [h3.2, h4.1]
 
-/-- On `couplingBox x` and `massRatioBox rho`, locks the reduced-mass partition of
-    unity `reducedMass rho + 1 / (1 + rho) = 1`, encloses `reducedMass rho` in
-    `[183615267 / 183715267, 183615268 / 183715268]`, and encloses the `6P`
-    centroid binding `(binding x rho 5 1 + 2 * binding x rho 4 2) / 3` in
-    `[20833433493376609 / (15 * 10 ^ 17), 41666866986758169 / (3 * 10 ^ 18)]`. -/
 theorem hrecoil_enc_w14_reduced_mass_and_6p_centroid_binding_matches_derived (x rho : ℝ)
     (hx : CoulombDirac.couplingBox x) (hr : massRatioBox rho) :
     reducedMass rho + 1 / (1 + rho) = 1 ∧
@@ -416,11 +360,6 @@ theorem hrecoil_enc_w14_reduced_mass_and_6p_centroid_binding_matches_derived (x 
   · linarith [h3.1, h4.1]
   · linarith [h3.2, h4.2]
 
-/-- On `couplingBox x` and `massRatioBox rho`, locks the Ritz additive identity
-    relating the `1S–6P` centroid binding difference to `transition12 x rho + transition26 x rho`
-    and `(1 + transitionRatio x rho) * transition12 x rho`, and encloses the combined
-    `1S–6P` scaled transition in
-    `[729176556832871229 / (15 * 10 ^ 17), 729176556834055163 / (15 * 10 ^ 17)]`. -/
 theorem hrecoil_enc_w14_1s_6p_transition_and_ritz_sum_matches_derived (x rho : ℝ)
     (hx : CoulombDirac.couplingBox x) (hr : massRatioBox rho) :
     binding x rho 0 1 - (binding x rho 5 1 + 2 * binding x rho 4 2) / 3 =
@@ -446,11 +385,6 @@ theorem hrecoil_enc_w14_1s_6p_transition_and_ritz_sum_matches_derived (x rho : �
   · dsimp [transition12, transition26]
     linarith [h1.2, h3.1, h4.1]
 
-/-- On `couplingBox x` and `massRatioBox rho`, locks the `1:2` weighted-average
-    decomposition of `transition26 x rho` into the individual `2S–6P_{1/2}` and
-    `2S–6P_{3/2}` finite-mass transitions, locks the doublet transition difference
-    `binding x rho 5 1 - binding x rho 4 2`, and encloses `transition26 x rho` in
-    `[111113124753233816 / 10 ^ 18, 333339374259938467 / (3 * 10 ^ 18)]`. -/
 theorem hrecoil_enc_w18_centroid_2s6p_and_doublet_average_matches_derived (x rho : ℝ)
     (hx : CoulombDirac.couplingBox x) (hr : massRatioBox rho) :
     transition26 x rho =
@@ -468,10 +402,6 @@ theorem hrecoil_enc_w18_centroid_2s6p_and_doublet_average_matches_derived (x rho
   · dsimp [transition26]; linarith [h2.1, h3.2, h4.2]
   · dsimp [transition26]; linarith [h2.2, h3.1, h4.1]
 
-/-- On `couplingBox x` and `massRatioBox rho`, locks the ratio-complement identity
-    `(1 - transitionRatio x rho) * transition12 x rho = transition12 x rho - transition26 x rho`
-    and encloses `transition12 x rho - transition26 x rho` in
-    `[791674365145870475 / (3 * 10 ^ 18), 791674365148702479 / (3 * 10 ^ 18)]`. -/
 theorem hrecoil_enc_w18_transition_difference_and_ratio_complement_matches_derived (x rho : ℝ)
     (hx : CoulombDirac.couplingBox x) (hr : massRatioBox rho) :
     (1 - transitionRatio x rho) * transition12 x rho =
@@ -492,10 +422,6 @@ theorem hrecoil_enc_w18_transition_difference_and_ratio_complement_matches_deriv
     by linarith [ht12.1, ht26.2.2.2],
     by linarith [ht12.2.1, ht26.2.2.1]⟩
 
-/-- On `couplingBox x` and `massRatioBox rho`, decomposes the individual finite-mass
-    `2S–6P_{1/2}` and `2S–6P_{3/2}` transitions around the centroid `transition26 x rho`
-    by `-2/3` and `+1/3` of the `6P` fine-structure splitting, and encloses both
-    doublet components in explicit rational intervals. -/
 theorem hrecoil_enc_w22_individual_2s_6p_doublet_transitions_matches_derived (x rho : ℝ)
     (hx : CoulombDirac.couplingBox x) (hr : massRatioBox rho) :
     binding x rho 1 1 - binding x rho 5 1 =
@@ -517,10 +443,6 @@ theorem hrecoil_enc_w22_individual_2s_6p_doublet_transitions_matches_derived (x 
     by linarith [h2.1, h3.2], by linarith [h2.2, h3.1],
     by linarith [h2.1, h4.2], by linarith [h2.2, h4.1]⟩
 
-/-- On `couplingBox x` and `massRatioBox rho`, locks the cascade-sum ratio identity
-    `(transition12 x rho + transition26 x rho) / transition12 x rho = 1 + transitionRatio x rho`
-    and the `1S–6P` doublet difference identity, and encloses both the cascade ratio
-    and the `1S–6P_{1/2}` transition in explicit rational intervals. -/
 theorem hrecoil_enc_w22_cascade_ratio_and_1s_6p_doublet_bounds_matches_derived (x rho : ℝ)
     (hx : CoulombDirac.couplingBox x) (hr : massRatioBox rho) :
     (transition12 x rho + transition26 x rho) / transition12 x rho =
@@ -549,11 +471,6 @@ theorem hrecoil_enc_w22_cascade_ratio_and_1s_6p_doublet_bounds_matches_derived (
     by linarith [hratio_id, hrat.1], by linarith [hratio_id, hrat.2],
     by linarith [h1.1, h3.2], by linarith [h1.2, h3.1]⟩
 
-/-- On `couplingBox x` and `massRatioBox rho`, decomposes the individual finite-mass
-    `1S–6P_{3/2}` and `1S–6P_{1/2}` transitions around the Ritz sum
-    `transition12 x rho + transition26 x rho`, proves their `1:2` weighted average
-    equals `transition12 x rho + transition26 x rho`, and encloses the `1S–6P_{3/2}`
-    transition in `[486117725100389900 / 10 ^ 18, 486117725101178842 / 10 ^ 18]`. -/
 theorem hrecoil_enc_w26_1s_6p3_transition_and_centroid_decomposition_matches_derived (x rho : ℝ)
     (hx : CoulombDirac.couplingBox x) (hr : massRatioBox rho) :
     binding x rho 0 1 - binding x rho 4 2 =
@@ -577,11 +494,6 @@ theorem hrecoil_enc_w26_1s_6p3_transition_and_centroid_decomposition_matches_der
     by linarith [h1.1, h4.2],
     by linarith [h1.2, h4.1]⟩
 
-/-- On `couplingBox x` and `massRatioBox rho`, locks the complement ratio identity
-    `(transition12 x rho - transition26 x rho) / transition12 x rho = 1 - transitionRatio x rho`,
-    encloses it in `[70370195262148 / 10 ^ 14, 70370195262239 / 10 ^ 14]`, and encloses
-    the finite-mass `1S–2S` excess over the Bohr `3/8` baseline in
-    `[4579801936314 / 10 ^ 18, 4579802801309 / 10 ^ 18]`. -/
 theorem hrecoil_enc_w26_transition_difference_ratio_and_1s_2s_bohr_excess_matches_derived (x rho : ℝ)
     (hx : CoulombDirac.couplingBox x) (hr : massRatioBox rho) :
     (transition12 x rho - transition26 x rho) / transition12 x rho =
@@ -611,11 +523,6 @@ theorem hrecoil_enc_w26_transition_difference_ratio_and_1s_2s_bohr_excess_matche
     by dsimp [transition12]; linarith [h1.1, h2.2],
     by dsimp [transition12]; linarith [h1.2, h2.1]⟩
 
-/-- On `couplingBox x` and `massRatioBox rho`, proves the `6P` centroid binding
-    decompositions around `binding x rho 5 1` and `binding x rho 4 2`, proves
-    `transition26 x rho - 1 / 9 = (binding x rho 1 1 - 1 / 8) - ((binding x rho 5 1 + 2 * binding x rho 4 2) / 3 - 1 / 72)`,
-    and encloses the finite-mass `2S–6P` excess over `1/9` in
-    `[2013642122704 / 10 ^ 18, 2013642201712 / 10 ^ 18]`. -/
 theorem hrecoil_enc_w30_2s_6p_bohr_excess_and_6p_centroid_decomposition_matches_derived (x rho : ℝ)
     (hx : CoulombDirac.couplingBox x) (hr : massRatioBox rho) :
     (binding x rho 5 1 + 2 * binding x rho 4 2) / 3 =
@@ -635,10 +542,6 @@ theorem hrecoil_enc_w30_2s_6p_bohr_excess_and_6p_centroid_decomposition_matches_
     by linarith [ht26.2.2.1],
     by linarith [ht26.2.2.2]⟩
 
-/-- On `couplingBox x` and `massRatioBox rho`, proves that the Ritz cascade sum
-    and transition-difference excesses over the Bohr `35/72` and `19/72` baselines
-    decompose into `(transition12 x rho - 3 / 8) ± (transition26 x rho - 1 / 9)`,
-    and encloses both excesses in explicit 18-digit rational intervals. -/
 theorem hrecoil_enc_w30_cascade_sum_and_difference_bohr_excesses_matches_derived (x rho : ℝ)
     (hx : CoulombDirac.couplingBox x) (hr : massRatioBox rho) :
     (transition12 x rho + transition26 x rho) - 35 / 72 =
@@ -661,10 +564,6 @@ theorem hrecoil_enc_w30_cascade_sum_and_difference_bohr_excesses_matches_derived
     by linarith [h12.2.1, h26.2],
     by linarith [h12.2.2, h26.1]⟩
 
-/-- On `couplingBox x` and `massRatioBox rho`, encloses the finite-mass `1S`, `2S`,
-    and `6P`-centroid binding excesses over their Schrödinger–Bohr limits `1/2`,
-    `1/8`, and `1/72` in explicit rational intervals, and proves the
-    `4 B(2S) - B(1S)` Bohr-excess decomposition. -/
 theorem hrecoil_w34_level_bohr_matches_derived (x rho : ℝ)
     (hx : CoulombDirac.couplingBox x) (hr : massRatioBox rho) :
     4 * binding x rho 1 1 - binding x rho 0 1 =
@@ -688,10 +587,6 @@ theorem hrecoil_w34_level_bohr_matches_derived (x rho : ℝ)
     by linarith [h6p.1],
     by linarith [h6p.2]⟩
 
-/-- On `couplingBox x` and `massRatioBox rho`, proves the finite-mass scaling-excess
-    identities `4 B(2S) - B(1S) = 3 B(2S) - transition12 x rho` and
-    `9 B(6P) - B(2S) = 8 B(6P) - transition26 x rho`, and encloses both scaling
-    excesses in explicit 18-digit rational intervals. -/
 theorem hrecoil_w34_scale_gap_matches_derived (x rho : ℝ)
     (hx : CoulombDirac.couplingBox x) (hr : massRatioBox rho) :
     4 * binding x rho 1 1 - binding x rho 0 1 =
@@ -716,26 +611,6 @@ theorem hrecoil_w34_scale_gap_matches_derived (x rho : ℝ)
     by linarith [h2.2, h6p.1],
     by linarith [h2.1, h6p.2]⟩
 
-#check transitionRatio_lt_dirac
-#check transitionRatio_bounds
-#check displayed_transition12_matches_derived
-#check displayed_transitionRatio_matches_derived
-#check hrecoil_enc_w6_ratio_shift_bounds_matches_derived
-#check hrecoil_enc_w6_constructed_levels_recoil_matches_derived
-#check hrecoil_enc_w9_displayed_transition26_bounds_matches_derived
-#check hrecoil_enc_w9_transition12_and_6p_splitting_matches_derived
-#check hrecoil_enc_w14_reduced_mass_and_6p_centroid_binding_matches_derived
-#check hrecoil_enc_w14_1s_6p_transition_and_ritz_sum_matches_derived
-#check hrecoil_enc_w18_centroid_2s6p_and_doublet_average_matches_derived
-#check hrecoil_enc_w18_transition_difference_and_ratio_complement_matches_derived
-#check hrecoil_enc_w22_individual_2s_6p_doublet_transitions_matches_derived
-#check hrecoil_enc_w22_cascade_ratio_and_1s_6p_doublet_bounds_matches_derived
-#check hrecoil_enc_w26_1s_6p3_transition_and_centroid_decomposition_matches_derived
-#check hrecoil_enc_w26_transition_difference_ratio_and_1s_2s_bohr_excess_matches_derived
-#check hrecoil_enc_w30_2s_6p_bohr_excess_and_6p_centroid_decomposition_matches_derived
-#check hrecoil_enc_w30_cascade_sum_and_difference_bohr_excesses_matches_derived
-#check hrecoil_w34_level_bohr_matches_derived
-#check hrecoil_w34_scale_gap_matches_derived
 example : massRatioBox (1836152673426 / 1000000000 : ℝ) := by norm_num [massRatioBox]
 assert_pure_kernel transitionRatio_lt_dirac
 assert_pure_kernel transitionRatio_bounds
@@ -759,4 +634,3 @@ assert_pure_kernel hrecoil_enc_w30_cascade_sum_and_difference_bohr_excesses_matc
 assert_pure_kernel hrecoil_w34_level_bohr_matches_derived
 assert_pure_kernel hrecoil_w34_scale_gap_matches_derived
 end PhysProof.CoulombFiniteMass
-

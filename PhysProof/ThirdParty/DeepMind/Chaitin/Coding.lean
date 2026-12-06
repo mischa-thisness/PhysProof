@@ -21,43 +21,21 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
 
 public import PhysProof.ThirdParty.DeepMind.Chaitin.ListAppend
 
-/-!
-# Object-Level AST Code Terms and Numeral Coding/Decoding in PRA
-
-Constructs object-level AST code terms matching `codeFun`, `codeTerm`, and `codeFormula`,
-conditional dispatch helpers inside Guard's Basic Recursive Arithmetic `T`, and the object-level
-numeral coding combinator `numComb` (`num`) together with its recognizer `isNumComb` and inverse
-decoder `unnumComb`.
-
-## Main definitions
-
-- `tagTerm`, `codeFun*Term`, `codeTerm*Term`, `codeForm*Term`
-- `numComb`, `isNumComb`, `unnumComb`
-
-## Main results
-
-- `dNumZero`, `dNumSucc`, `evalFun_numComb`, `dNumNumeral`, `dLeNum`
-- `dIsNumNum`, `dUnnumNum`, `dNumUnnum`
--/
+/-! Object-Level AST Code Terms and Numeral Coding/Decoding in PRA — Constructs object-level AST code terms matching `codeFun`, `codeTerm`, and `codeFormula`,. -/
 
 public section
 
 namespace PhysProof.ThirdParty.DeepMind.Chaitin
 
-/-! ### Section 1: Conditional Dispatch Helpers and AST Code Terms -/
-
-/-- `x = y` implies `ifZeroComb ⟨⟨a, b⟩, eq0Comb ⟨x, y⟩⟩ = a` in `T`. -/
 public def dIfEqTrue {x y : Term} (h : Deriv (.eq x y)) (a b : Term) :
     Deriv (.eq (.app ifZeroComb (.pair (.pair a b) (.app eq0Comb (.pair x y)))) a) :=
   dEqTrans (dCongApp ifZeroComb (dCongPair (.axRefl _) (.mp (dEq0True x y) h))) (dIfZeroZero a b)
 
-/-- `x ≠ y` implies `ifZeroComb ⟨⟨a, b⟩, eq0Comb ⟨x, y⟩⟩ = b` in `T`. -/
 public def dIfEqFalse {x y : Term} (h : Deriv (.neg (.eq x y))) (a b : Term) :
     Deriv (.eq (.app ifZeroComb (.pair (.pair a b) (.app eq0Comb (.pair x y)))) b) :=
   .mp (dIfZeroNeZero a b (.app eq0Comb (.pair x y)))
     (DerivCtx.negIntro (.mp (.ofDeriv (dEq0False x y)) .hyp0) (.ofDeriv h)).toDeriv
 
-/-- Contextual version of `dIfEqTrue`. -/
 public def DerivCtx.ifEqTrue {Γ : List Formula} {x y : Term} (h : DerivCtx Γ (.eq x y))
     (a b : Term) :
     DerivCtx Γ (.eq (.app ifZeroComb (.pair (.pair a b) (.app eq0Comb (.pair x y)))) a) :=
@@ -65,14 +43,12 @@ public def DerivCtx.ifEqTrue {Γ : List Formula} {x y : Term} (h : DerivCtx Γ (
     (DerivCtx.congApp ifZeroComb (DerivCtx.congPair (.eqRefl _) (.mp (.ofDeriv (dEq0True x y)) h)))
     (.ofDeriv (dIfZeroZero a b))
 
-/-- Contextual version of `dIfEqFalse`. -/
 public def DerivCtx.ifEqFalse {Γ : List Formula} {x y : Term} (h : DerivCtx Γ (.neg (.eq x y)))
     (a b : Term) :
     DerivCtx Γ (.eq (.app ifZeroComb (.pair (.pair a b) (.app eq0Comb (.pair x y)))) b) :=
   .mp (.ofDeriv (dIfZeroNeZero a b (.app eq0Comb (.pair x y))))
     (DerivCtx.negIntro (.mp (.ofDeriv (dEq0False x y)) .hyp0) h.shift)
 
-/-- For numerals `a ≤ b`, `T ⊢ subComb ⟨k_a, k_b⟩ = O`. -/
 public def dLeNumeral {a b : Nat} (h : a ≤ b) :
     Deriv (.eq (.app subComb (.pair (numeral a) (numeral b))) .zero) := by
   have hSub : evalFun subComb (cantorPair a b) = 0 := by
@@ -81,7 +57,6 @@ public def dLeNumeral {a b : Nat} (h : a ≤ b) :
   rw [hSub] at hEval
   exact dEqTrans (dCongApp subComb (dPairNumeral a b)) hEval
 
-/-- For numerals `b < a`, `T ⊢ subComb ⟨k_a, k_b⟩ ≠ O`. -/
 public def dNotLeNumeral {a b : Nat} (h : b < a) :
     Deriv (.neg (.eq (.app subComb (.pair (numeral a) (numeral b))) .zero)) := by
   have hNe : a - b ≠ 0 := by omega
@@ -92,28 +67,23 @@ public def dNotLeNumeral {a b : Nat} (h : b < a) :
   exact (DerivCtx.negIntro (DerivCtx.eqTrans (DerivCtx.eqSymm (.ofDeriv hEq)) .hyp0)
     (.ofDeriv (dNumeralNe hNe))).toDeriv
 
-/-- Tagged code term `tagTerm tag body = s ⟨k_tag, body⟩` matching `tagCode`. -/
 @[expose]
 public def tagTerm (tag : Nat) (body : Term) : Term :=
   .succ (.pair (numeral tag) body)
 
-/-- `tagTerm tag (numeral body) = numeral (tagCode tag body)` in `T`. -/
 public def dTagTermNumeral (tag body : Nat) :
     Deriv (.eq (tagTerm tag (numeral body)) (numeral (tagCode tag body))) := by
   rw [tagCode_eq]
   exact dCongSucc (dPairNumeral tag body)
 
-/-- `headComb (tagTerm tag body) = k_tag` in `T`. -/
 public def dHeadTagTerm (tag : Nat) (body : Term) :
     Deriv (.eq (.app headComb (tagTerm tag body)) (numeral tag)) :=
   dHeadCons (numeral tag) body
 
-/-- `tailComb (tagTerm tag body) = body` in `T`. -/
 public def dTailTagTerm (tag : Nat) (body : Term) :
     Deriv (.eq (.app tailComb (tagTerm tag body)) body) :=
   dTailCons (numeral tag) body
 
-/-- `s b ≤ tagTerm tag b` in `T`. -/
 public def dSuccLeTagTerm (tag : Nat) (b : Term) :
     Deriv (.eq (.app subComb (.pair (.succ b) (tagTerm tag b))) .zero) := by
   have h1 : Deriv (.eq (.app subComb (.pair b (.app addComb (.pair (numeral tag) b)))) .zero) :=
@@ -123,7 +93,6 @@ public def dSuccLeTagTerm (tag : Nat) (b : Term) :
     .mp (.mp (dLeTrans b _ _) h1) (dAddLePair (numeral tag) b)
   exact dEqTrans (dSuccSubSucc b (.pair (numeral tag) b)) h2
 
-/-- `s (a + b) ≤ tagTerm tag ⟨a, b⟩` in `T`. -/
 public def dSuccAddLeTagPair (tag : Nat) (a b : Term) :
     Deriv (.eq (.app subComb (.pair (.succ (.app addComb (.pair a b)))
       (tagTerm tag (.pair a b)))) .zero) := by
@@ -138,37 +107,22 @@ public def dSuccAddLeTagPair (tag : Nat) (a b : Term) :
     exact .mp (.mp (dLeTrans (.pair a b) _ _) hA) (dAddLePair (numeral tag) (.pair a b))
   exact dEqTrans (dSuccSubSucc _ _) (.mp (.mp (dLeTrans _ (.pair a b) _) h1) h2)
 
-/-- Object-level code term for `Fun.zero`. -/
 @[expose] public def codeFunZeroTerm : Term := tagTerm 0 .zero
-/-- Object-level code term for `Fun.succ`. -/
 @[expose] public def codeFunSuccTerm : Term := tagTerm 1 .zero
-/-- Object-level code term for `Fun.left`. -/
 @[expose] public def codeFunLeftTerm : Term := tagTerm 2 .zero
-/-- Object-level code term for `Fun.right`. -/
 @[expose] public def codeFunRightTerm : Term := tagTerm 3 .zero
-/-- Object-level code term for `Fun.pair`. -/
 @[expose] public def codeFunPairTerm (cf cg : Term) : Term := tagTerm 4 (.pair cf cg)
-/-- Object-level code term for `Fun.comp`. -/
 @[expose] public def codeFunCompTerm (cf cg : Term) : Term := tagTerm 5 (.pair cf cg)
-/-- Object-level code term for `Fun.prec`. -/
 @[expose] public def codeFunPrecTerm (cf cg : Term) : Term := tagTerm 6 (.pair cf cg)
 
-/-- Object-level code term for `Term.zero`. -/
 @[expose] public def codeTermZeroTerm : Term := tagTerm 0 .zero
-/-- Object-level code term for `Term.var`. -/
 @[expose] public def codeTermVarTerm (v : Term) : Term := tagTerm 1 v
-/-- Object-level code term for `Term.succ`. -/
 @[expose] public def codeTermSuccTerm (ct : Term) : Term := tagTerm 2 ct
-/-- Object-level code term for `Term.pair`. -/
 @[expose] public def codeTermPairTerm (c₁ c₂ : Term) : Term := tagTerm 3 (.pair c₁ c₂)
-/-- Object-level code term for `Term.app`. -/
 @[expose] public def codeTermAppTerm (cf ct : Term) : Term := tagTerm 4 (.pair cf ct)
 
-/-- Object-level code term for `Formula.eq`. -/
 @[expose] public def codeFormEqTerm (c₁ c₂ : Term) : Term := tagTerm 2 (.pair c₁ c₂)
-/-- Object-level code term for `Formula.neg`. -/
 @[expose] public def codeFormNegTerm (cA : Term) : Term := tagTerm 3 cA
-/-- Object-level code term for `Formula.imp`. -/
 @[expose] public def codeFormImpTerm (cA cB : Term) : Term := tagTerm 4 (.pair cA cB)
 
 @[simp] public theorem tagTerm_subst (k : Nat) (x : Term) (v : Nat) (u : Term) :
@@ -440,20 +394,15 @@ public def dSuccAddLeTagPair (tag : Nat) (a b : Term) :
       cantorPair 4 (cantorPair (evalTerm ρ cA) (evalTerm ρ cB)) + 1 := by
   simp only [codeFormImpTerm, evalTerm_tagTerm, evalTerm_pair]
 
-/-! ### Section 2: Numeral Coding `numComb`, Recognizer `isNumComb`, and Decoder `unnumComb` -/
-
-/-- Object-level numeral coding combinator `numComb` (`num`): maps `n ↦ codeTerm (numeral n)`. -/
 public def numComb : Fun :=
   abstract (.app (.prec (abstract codeTermZeroTerm) (abstract3 (codeTermSuccTerm (.var 2))))
     (.pair .zero (.var 0)))
 
-/-- `numComb · O = codeTermZeroTerm` in `T`. -/
 public def dNumZero : Deriv (.eq (.app numComb .zero) codeTermZeroTerm) :=
   dEqTrans3 (dAbstract _ rfl .zero)
     (.axPrecZero (abstract codeTermZeroTerm) _ .zero)
     (dAbstract _ rfl .zero)
 
-/-- `numComb · (s x) = codeTermSuccTerm (numComb · x)` in `T`. -/
 public def dNumSucc (x : Term) :
     Deriv (.eq (.app numComb (.succ x)) (codeTermSuccTerm (.app numComb x))) :=
   dEqTrans4 (dAbstract _ rfl (.succ x))
@@ -461,7 +410,6 @@ public def dNumSucc (x : Term) :
     (dAbstract3 _ rfl .zero x _)
     (dCongSucc (dCongPair (.axRefl (numeral 2)) (dEqSymm (dAbstract _ rfl x))))
 
-/-- Meta-level exact evaluation of `numComb`: `evalFun numComb n = codeTerm (numeral n)`. -/
 @[simp]
 public theorem evalFun_numComb (n : Nat) : evalFun numComb n = codeTerm (numeral n) := by
   induction n with
@@ -475,14 +423,12 @@ public theorem evalFun_numComb (n : Nat) : evalFun numComb n = codeTerm (numeral
       tagTerm, evalTerm_pair] at h
     rw [numeral_succ, codeTerm_succ, tagCode_eq, h, ih]
 
-/-- `T ⊢ numComb · k_n = k_{codeTerm (numeral n)}`. -/
 public def dNumNumeral (n : Nat) :
     Deriv (.eq (.app numComb (numeral n)) (numeral (codeTerm (numeral n)))) := by
   have h := evalFun_numeral numComb n
   rw [evalFun_numComb] at h
   exact h
 
-/-- Growth lower bound `x ≤ numComb · x` inside `T`. -/
 public def dLeNum (x : Term) :
     Deriv (.eq (.app subComb (.pair x (.app numComb x))) .zero) := by
   let A : Formula := .eq (.app subComb (.pair (.var 0) (.app numComb (.var 0)))) .zero
@@ -500,7 +446,6 @@ public def dLeNum (x : Term) :
           (DerivCtx.congPair (.eqRefl (.succ (.var 0))) (.ofDeriv (dNumSucc (.var 0))))) hStep
   exact hInd.subst 0 x
 
-/-- One-step numeral stripper on state `⟨c, acc⟩`: peels one `codeTermSuccTerm` wrapper. -/
 public def stripStepComb : Fun :=
   abstract2 (.app ifZeroComb (.pair
     (.pair (.pair (.var 0) (.var 1))
@@ -509,7 +454,6 @@ public def stripStepComb : Fun :=
         (.app eq0Comb (.pair (.app headComb (.var 0)) (numeral 2))))))
     (.var 0)))
 
-/-- `stripStepComb ⟨codeTermSuccTerm c, acc⟩ = ⟨c, s acc⟩` in `T`. -/
 public def dStripStepSucc (c acc : Term) :
     Deriv (.eq (.app stripStepComb (.pair (codeTermSuccTerm c) acc)) (.pair c (.succ acc))) :=
   dEqTrans4 (dAbstract2 _ rfl (codeTermSuccTerm c) acc)
@@ -517,7 +461,6 @@ public def dStripStepSucc (c acc : Term) :
     (dIfEqTrue (dHeadTagTerm 2 c) _ _)
     (dCongPair (dTailTagTerm 2 c) (.axRefl (.succ acc)))
 
-/-- `stripStepComb ⟨codeTermZeroTerm, acc⟩ = ⟨codeTermZeroTerm, acc⟩` in `T`. -/
 public def dStripStepZero (acc : Term) :
     Deriv (.eq (.app stripStepComb (.pair codeTermZeroTerm acc))
       (.pair codeTermZeroTerm acc)) :=
@@ -527,24 +470,20 @@ public def dStripStepZero (acc : Term) :
       (DerivCtx.eqTrans (DerivCtx.eqSymm (.ofDeriv (dHeadTagTerm 0 .zero))) .hyp0)
       (.ofDeriv (dNumeralNe (by decide : (0 : Nat) ≠ 2)))).toDeriv _ _)
 
-/-- `stripStepComb` leaves `⟨O, acc⟩` fixed. -/
 public def dStripStepFixed (c acc : Term) :
     Deriv (.imp (.eq c .zero) (.eq (.app stripStepComb (.pair c acc)) (.pair c acc))) :=
   (DerivCtx.eqTrans3 (.ofDeriv (dAbstract2 _ rfl c acc))
     (DerivCtx.congApp ifZeroComb (DerivCtx.congPair (.eqRefl _) .hyp0))
     (.ofDeriv (dIfZeroZero _ _))).deduct.toDeriv
 
-/-- Recognizer for encoded numerals: `isNumComb c = O` iff `c` is `numComb · n` for some `n`. -/
 public def isNumComb : Fun :=
   abstract (.app eq0Comb (.pair
     (.app .left (.app (iterComb stripStepComb) (.pair (.pair (.var 0) .zero) (.var 0))))
     codeTermZeroTerm))
 
-/-- Inverse numeral decoder `unnumComb`: recovers `n` from `numComb · n`. -/
 public def unnumComb : Fun :=
   abstract (.app .right (.app (iterComb stripStepComb) (.pair (.pair (.var 0) .zero) (.var 0))))
 
-/-- After `c` steps of `stripStepComb` from `⟨c, acc⟩`, the state is a fixed point. -/
 public def dStripIterDone (c acc : Term) :
     Deriv (.eq (.app stripStepComb (.app (iterComb stripStepComb) (.pair (.pair c acc) c)))
       (.app (iterComb stripStepComb) (.pair (.pair c acc) c))) := by
@@ -681,14 +620,12 @@ public def dStripIterDone (c acc : Term) :
       (DerivCtx.congPair (DerivCtx.eqSymm hCur0) (.eqRefl _))
       (DerivCtx.eqSymm (.ofDeriv hSplit))
 
-/-- Running `stripStepComb` for `c + m` steps equals `c` steps. -/
 public def dStripIterExtra (c acc m : Term) :
     Deriv (.eq (.app (iterComb stripStepComb) (.pair (.pair c acc) (.app addComb (.pair c m))))
       (.app (iterComb stripStepComb) (.pair (.pair c acc) c))) :=
   dEqTrans (dIterAdd stripStepComb _ c m)
     (.mp (dIterFixed stripStepComb _ m) (dStripIterDone c acc))
 
-/-- Accumulator-shift invariant for `stripStepComb`. -/
 public def dStripIterShift (c acc n : Term) :
     Deriv (.eq (.app (iterComb stripStepComb) (.pair (.pair c acc) n))
       (.pair (.app .left (.app (iterComb stripStepComb) (.pair (.pair c .zero) n)))
@@ -810,7 +747,6 @@ public def dStripIterShift (c acc n : Term) :
                 (DerivCtx.congPair (.eqRefl accV) (DerivCtx.eqSymm hR0))))
   exact hInd.subst3 n c acc
 
-/-- `isNumComb · codeTermZeroTerm = O` in `T`. -/
 public def dIsNumZero : Deriv (.eq (.app isNumComb codeTermZeroTerm) .zero) := by
   have hIter : Deriv (.eq (.app (iterComb stripStepComb)
       (.pair (.pair codeTermZeroTerm .zero) codeTermZeroTerm))
@@ -823,7 +759,6 @@ public def dIsNumZero : Deriv (.eq (.app isNumComb codeTermZeroTerm) .zero) := b
       (.axRefl codeTermZeroTerm)))
     (.mp (dEq0True codeTermZeroTerm codeTermZeroTerm) (.axRefl codeTermZeroTerm))
 
-/-- `unnumComb · codeTermZeroTerm = O` in `T`. -/
 public def dUnnumZero : Deriv (.eq (.app unnumComb codeTermZeroTerm) .zero) := by
   have hIter : Deriv (.eq (.app (iterComb stripStepComb)
       (.pair (.pair codeTermZeroTerm .zero) codeTermZeroTerm))
@@ -856,7 +791,6 @@ private def dStripStepExpand (c : Term) :
   exact dEqTrans3 hStep (dStripIterShift c (.succ .zero) c)
     (dCongPair (.axRefl _) (dEqTrans (dSuccAdd .zero _) (dCongSucc (dZeroAdd _))))
 
-/-- `isNumComb · (codeTermSuccTerm c) = isNumComb · c` in `T`. -/
 public def dIsNumSucc (c : Term) :
     Deriv (.eq (.app isNumComb (codeTermSuccTerm c)) (.app isNumComb c)) :=
   dEqTrans3 (dAbstract _ rfl (codeTermSuccTerm c))
@@ -865,14 +799,12 @@ public def dIsNumSucc (c : Term) :
       (.axRefl codeTermZeroTerm)))
     (dEqSymm (dAbstract _ rfl c))
 
-/-- `unnumComb · (codeTermSuccTerm c) = s (unnumComb · c)` in `T`. -/
 public def dUnnumSucc (c : Term) :
     Deriv (.eq (.app unnumComb (codeTermSuccTerm c)) (.succ (.app unnumComb c))) :=
   dEqTrans3 (dAbstract _ rfl (codeTermSuccTerm c))
     (dEqTrans (dCongApp .right (dStripStepExpand c)) (.axRightPair _ _))
     (dCongSucc (dEqSymm (dAbstract _ rfl c)))
 
-/-- Every `numComb · x` is recognized by `isNumComb`: `isNumComb (numComb · x) = O` in `T`. -/
 public def dIsNumNum (x : Term) :
     Deriv (.eq (.app isNumComb (.app numComb x)) .zero) := by
   let A : Formula := .eq (.app isNumComb (.app numComb (.var 0))) .zero
@@ -884,7 +816,6 @@ public def dIsNumNum (x : Term) :
         (.ofDeriv (dIsNumSucc (.app numComb (.var 0)))) .hyp0
   exact hInd.subst 0 x
 
-/-- Left inverse: `unnumComb (numComb · x) = x` in `T`. -/
 public def dUnnumNum (x : Term) :
     Deriv (.eq (.app unnumComb (.app numComb x)) x) := by
   let A : Formula := .eq (.app unnumComb (.app numComb (.var 0))) (.var 0)
@@ -916,8 +847,6 @@ private def dIterWrapZero (x : Term) :
         (DerivCtx.eqSymm (.ofDeriv (dNumSucc (.var 0))))
   exact hInd.subst 0 x
 
-/-- Right inverse on recognized numerals: `isNumComb · c = O ⊃ numComb (unnumComb · c) = c`
-in `T`. -/
 public def dNumUnnum (c : Term) :
     Deriv (.imp (.eq (.app isNumComb c) .zero)
       (.eq (.app numComb (.app unnumComb c)) c)) := by

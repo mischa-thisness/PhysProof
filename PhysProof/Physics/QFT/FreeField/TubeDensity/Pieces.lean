@@ -1,8 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.TubeDensity.Defs
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 
-/-! A continuous linear functional on Schwartz tests that kills every test with support in
-a small closed ball about a point of `S` kills every compactly supported test with support in `S`. -/
+/-! A continuous linear functional on Schwartz tests that kills every test with support in a small closed ball about a point of `S` kills every compactly supported test with support. -/
 
 noncomputable section
 open MeasureTheory
@@ -11,7 +10,6 @@ namespace PhysProof.TubeDensity
 
 abbrev E4 := EuclideanSpace ℝ (Fin 4)
 
-/-- Induction on the finite set of centres. -/
 theorem eq_zero_of_local_aux (L : SchwartzSpace4 →L[ℝ] ℝ)
     (S : Set E4) {r : ℝ} (hr : 0 < r)
     (hlocal : ∀ y ∈ S, ∀ f : SchwartzSpace4, tsupport f ⊆ Metric.closedBall y r → L f = 0)
@@ -35,7 +33,6 @@ theorem eq_zero_of_local_aux (L : SchwartzSpace4 →L[ℝ] ℝ)
     have hyS : y ∈ S := ht y (Finset.mem_insert_self _ _)
     have ht' : ∀ z ∈ t', z ∈ S := fun z hz => ht z (Finset.mem_insert_of_mem hz)
     let b : ContDiffBump y := ⟨r / 2, r, by positivity, by linarith⟩
-    -- the local piece
     have hbg_smooth : ContDiff ℝ (⊤ : ℕ∞) (fun x => b x * g x) :=
       b.contDiff.mul (g.smooth ⊤)
     have hbg_compact : HasCompactSupport (fun x => b x * g x) :=
@@ -51,7 +48,6 @@ theorem eq_zero_of_local_aux (L : SchwartzSpace4 →L[ℝ] ℝ)
       rw [b.support_eq] at this
       exact Metric.ball_subset_closedBall this
     have hlocal_piece : L bg = 0 := hlocal y hyS bg hbg_supp
-    -- the remainder
     let rest : SchwartzSpace4 := g - bg
     have hrest_apply : ∀ x, rest x = (1 - b x) * g x := fun x => by
       change g x - bg x = _
@@ -96,7 +92,5 @@ theorem eq_zero_of_local (L : SchwartzSpace4 →L[ℝ] ℝ)
   obtain ⟨t, ht, hcover⟩ := hK.elim_nhds_subcover (fun y => Metric.ball y (r / 2))
     (fun y _ => Metric.ball_mem_nhds y (by positivity))
   exact eq_zero_of_local_aux L S hr hlocal t (fun y hy => hS (ht y hy)) g hg hcover
-
-#print axioms eq_zero_of_local
 
 end PhysProof.TubeDensity

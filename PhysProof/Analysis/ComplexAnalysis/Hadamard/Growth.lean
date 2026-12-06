@@ -5,6 +5,7 @@ lean/patches/PrimeNumberTheoremAnd-lean4341.patch, new file SiegelZeros/Growth.l
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 Retained upstream notices are in NOTICE.md; see LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Meromorphic.Divisor
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -13,6 +14,8 @@ import Mathlib.Tactic
 import Mathlib.Topology.Algebra.InfiniteSum.UniformOn
 import PhysProof.Analysis.ComplexAnalysis.Hadamard.Summability
 import PhysProof.Analysis.ComplexAnalysis.Hadamard.Exponential
+
+/-! Hadamard Factorization: Growth — Formalizes `no_zero_on_sphere_of_norm_image_avoid`, `norm_inv_hadamardDenominator_le_exp_on_cartan_circle`. -/
 
 namespace PhysProof.ComplexAnalysis.HadamardSupport
 

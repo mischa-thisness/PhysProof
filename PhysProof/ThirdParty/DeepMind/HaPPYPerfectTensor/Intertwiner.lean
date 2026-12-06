@@ -25,44 +25,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Data.Matrix.Mul
 import TauCeti.RepresentationTheory.Continuous.Schur
 
-/-!
-# Unitary Invariant Forms, Equivariant Bipartition Operators, and Model Independence
-
-This module constructs unitary `SU(2)`-invariant bilinear forms on arbitrary continuous unitary
-irreducible representations of `SU(2)`, establishes the equivalence between `IsInvariantTensor`
-and `SU(2)`-equivariance of the index-raised bipartition operator `intertwinerOfTensor`
-(`Chapters/Basic_Def.tex`, Definition 2.1, and `Chapters/Repartitions.tex`, line 97), and proves
-unitary model-independence of `IsInvariantPerfectTensor` across isomorphic site representations
-under standard Lean axioms.
-
-## Main declarations
-
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.exists_unitary_invariantForm_matrix`: existence of a unitary matrix
-  `U` satisfying `(siteMatrix π g)ᵀ * U * siteMatrix π g = U` on any continuous unitary
-  representation equivalent to `TauCeti.SU2.symPower d`.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.intertwinerOfTensor`: unitary index-raised bipartition operator
-  `H_A →ₗ[ℂ] H_{Aᶜ}` (`bipartitionOp A I ∘ₗ (piKronecker U).toEuclideanLin`).
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isInvariantTensor_iff_intertwinerOfTensor`: `I` is `SU(2)`-invariant
-  iff `intertwinerOfTensor A U I` is an `SU(2)`-intertwiner (`Chapters/Basic_Def.tex`, eq. (2.1)).
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.exists_unitary_intertwining_matrix`: existence of a unitary matrix
-  intertwining any two isomorphic continuous unitary irreducible `SU(2)` site representations.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.siteTransport`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isInvariantPerfectTensor_siteTransport_iff`: transport of invariance
-  and perfectness along sitewise unitary equivalences.
-
-## Source correspondence
-
-* `Chapters/Basic_Def.tex`:
-  - Definition 2.1 (operator equivariance vs. invariant state): `intertwinerOfTensor`,
-    `isInvariantTensor_iff_intertwinerOfTensor`.
-* `Chapters/Repartitions.tex`:
-  - Remark following Lemma C.4 (isometry equivalence under index-pulling by `ε`):
-    `intertwinerOfTensor_adjoint_comp_eq_iff`.
-
-## Formalization Notes
-
-None.
--/
+/-! Unitary Invariant Forms, Equivariant Bipartition Operators, and Model Independence — This module constructs unitary `SU(2)`-invariant bilinear forms on arbitrary continuous unitary. -/
 
 public section
 noncomputable section
@@ -71,8 +34,6 @@ open Finset Matrix TauCeti TauCeti.SU2
 open scoped InnerProductSpace
 
 namespace PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor
-
-/-! ### 1. Unitary invariant forms and equivariant bipartition operators -/
 
 section EquivariantBipartition
 
@@ -146,9 +107,6 @@ private lemma exists_positive_scalar_of_commute_irred {d : ℕ}
     rw [hcalc, one_smul]
   exact ⟨s, hs_pos, hUhU, mul_eq_one_comm.mp hUhU⟩
 
-/-- Every finite-dimensional continuous unitary representation `π` of `SU(2)` equivalent to
-`symPower d` admits a unitary matrix `U` satisfying `(siteMatrix π g)ᵀ * U * siteMatrix π g = U`.
--/
 theorem exists_unitary_invariantForm_matrix {d : ℕ}
     (π : ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d + 1))))
     (hπu : ContRepresentation.IsUnitary π)
@@ -261,9 +219,6 @@ theorem exists_unitary_invariantForm_matrix {d : ℕ}
   refine ⟨(s⁻¹ : ℂ) • W, hUhU, hUUh, fun g ↦ ?_⟩
   simp only [Matrix.mul_smul, Matrix.smul_mul, hW_inv g]
 
-/-- The `SU(2)`-equivariant bipartition map `intertwinerOfTensor A U I : H_A →ₗ[ℂ] H_{Aᶜ}` obtained
-by multiplying `bipartitionOp A I` on the right by the tensor product of sitewise invariant forms
-`U i` (satisfying `gᵀ U_i g = U_i`). -/
 def intertwinerOfTensor {n : ℕ} {d : Fin n → ℕ} (A : Finset (Fin n))
     (U : ∀ i : A, Matrix (Fin (d i + 1)) (Fin (d i + 1)) ℂ)
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) :
@@ -271,7 +226,6 @@ def intertwinerOfTensor {n : ℕ} {d : Fin n → ℕ} (A : Finset (Fin n))
       EuclideanSpace ℂ (∀ i : {i : Fin n // i ∉ A}, Fin (d i + 1)) :=
   bipartitionOp A I ∘ₗ (Matrix.piKronecker U).toEuclideanLin
 
-/-- Definitional expansion of `intertwinerOfTensor`. -/
 theorem intertwinerOfTensor_def {n : ℕ} {d : Fin n → ℕ} (A : Finset (Fin n))
     (U : ∀ i : A, Matrix (Fin (d i + 1)) (Fin (d i + 1)) ℂ)
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) :
@@ -329,8 +283,6 @@ private lemma piKronecker_toEuclideanLin_eq_bipartitionMatrix_iff {n : ℕ} {d :
     rw [hentry] at he
     simpa only [bipartitionMatrix_apply, Prod.mk.eta, Equiv.symm_apply_apply] using he
 
-/-- When `I` is `SU(2)`-invariant and each `U i` satisfies `gᵀ U_i g = U_i`,
-`intertwinerOfTensor A U I` is an `SU(2)`-intertwiner `H_A → H_{Aᶜ}`. -/
 theorem intertwinerOfTensor_isIntertwining {n : ℕ} {d : Fin n → ℕ}
     {π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     {I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))} (hI : IsInvariantTensor π I)
@@ -366,9 +318,6 @@ theorem intertwinerOfTensor_isIntertwining {n : ℕ} {d : Fin n → ℕ}
     ← Matrix.mul_assoc]
   congr 1
 
-/-- Equivalence between `IsInvariantTensor π I` and `SU(2)`-equivariance of
-`intertwinerOfTensor A U I` when each `U i` is unitary and `SU(2)`-invariant
-(`Chapters/Basic_Def.tex`, Definition 2.1, eq. (2.1)). -/
 theorem isInvariantTensor_iff_intertwinerOfTensor {n : ℕ} {d : Fin n → ℕ}
     {π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     (A : Finset (Fin n))
@@ -426,8 +375,6 @@ theorem isInvariantTensor_iff_intertwinerOfTensor {n : ℕ} {d : Fin n → ℕ}
     _ = (bipartitionMatrix A I * UA) * UAᴴ := by rw [hmul_UA]
     _ = bipartitionMatrix A I := by rw [Matrix.mul_assoc, hUA_u, Matrix.mul_one]
 
-/-- When every `U i` is unitary, `intertwinerOfTensor A U I` satisfies `J† J = l • 1` if and
-only if `bipartitionOp A I` satisfies `I_A† I_A = l • 1`. -/
 theorem intertwinerOfTensor_adjoint_comp_eq_iff {n : ℕ} {d : Fin n → ℕ}
     (A : Finset (Fin n))
     {U : ∀ i : A, Matrix (Fin (d i + 1)) (Fin (d i + 1)) ℂ}
@@ -471,7 +418,6 @@ theorem intertwinerOfTensor_adjoint_comp_eq_iff {n : ℕ} {d : Fin n → ℕ}
       _ = l • (Lh ∘ₗ L) := by simp [LinearMap.comp_smul, LinearMap.smul_comp]
       _ = l • LinearMap.id := by rw [hLhL]
 
-/-- `intertwinerOfTensor A U I = 0` iff `I = 0` when each `U i` is unitary. -/
 theorem intertwinerOfTensor_eq_zero_iff {n : ℕ} {d : Fin n → ℕ}
     (A : Finset (Fin n))
     {U : ∀ i : A, Matrix (Fin (d i + 1)) (Fin (d i + 1)) ℂ}
@@ -496,12 +442,8 @@ theorem intertwinerOfTensor_eq_zero_iff {n : ℕ} {d : Fin n → ℕ}
 
 end EquivariantBipartition
 
-/-! ### 2. Unitary sitewise model-independence -/
-
 section ModelIndependence
 
-/-- Any two isomorphic continuous unitary irreducible `SU(2)` representations on
-`EuclideanSpace ℂ (Fin (d + 1))` are intertwined by a unitary matrix `V`. -/
 theorem exists_unitary_intertwining_matrix {d : ℕ}
     (π ρ : ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d + 1))))
     (hπu : ContRepresentation.IsUnitary π)
@@ -547,7 +489,6 @@ theorem exists_unitary_intertwining_matrix {d : ℕ}
   refine ⟨(s⁻¹ : ℂ) • W, hVhV, hVVh, fun g ↦ ?_⟩
   simp only [Matrix.smul_mul, Matrix.mul_smul, hW_int g]
 
-/-- Sitewise product operator `(piKronecker V).toEuclideanLin` transporting multipartite tensors. -/
 def siteTransport {n : ℕ} {d : Fin n → ℕ}
     (V : ∀ i : Fin n, Matrix (Fin (d i + 1)) (Fin (d i + 1)) ℂ) :
     EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1)) →ₗ[ℂ]
@@ -575,7 +516,6 @@ theorem siteTransport_eq_zero_iff {n : ℕ} {d : Fin n → ℕ}
     exact hL
   · intro h0; rw [h0, map_zero]
 
-/-- Sitewise unitary intertwining matrices preserve `IsInvariantTensor`. -/
 theorem isInvariantTensor_siteTransport_iff {n : ℕ} {d : Fin n → ℕ}
     {π ρ : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     {V : ∀ i : Fin n, Matrix (Fin (d i + 1)) (Fin (d i + 1)) ℂ}
@@ -606,7 +546,6 @@ theorem isInvariantTensor_siteTransport_iff {n : ℕ} {d : Fin n → ℕ}
     rw [hcomm g]
     exact congrArg (siteTransport V) (h g)
 
-/-- Sitewise unitary matrices preserve `IsPerfectTensor`. -/
 theorem isPerfectTensor_siteTransport_iff {n : ℕ} {d : Fin n → ℕ}
     {V : ∀ i : Fin n, Matrix (Fin (d i + 1)) (Fin (d i + 1)) ℂ}
     (hV : ∀ i, (V i)ᴴ * V i = 1) (hV' : ∀ i, V i * (V i)ᴴ = 1)
@@ -668,7 +607,6 @@ theorem isPerfectTensor_siteTransport_iff {n : ℕ} {d : Fin n → ℕ}
   · intro h
     rw [h]; simp [hVAt_l]
 
-/-- Sitewise unitary intertwining matrices preserve `IsInvariantPerfectTensor`. -/
 theorem isInvariantPerfectTensor_siteTransport_iff {n : ℕ} {d : Fin n → ℕ}
     {π ρ : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     {V : ∀ i : Fin n, Matrix (Fin (d i + 1)) (Fin (d i + 1)) ℂ}

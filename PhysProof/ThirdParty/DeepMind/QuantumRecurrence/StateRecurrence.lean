@@ -23,43 +23,7 @@ public import PhysProof.ThirdParty.DeepMind.QuantumRecurrence.QuantumSetup
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
-/-!
-# Quantum State Recurrence on the Reachable Torus
-
-Formalization of state-space recurrence bounds of Marcin Kotowski and Michał Oszmaniec,
-*"Tight bounds on recurrence time in closed quantum systems"* (`arXiv:2601.10409v3`):
-
-1. Reachable state torus: `phaseModulateVec`,
-   `norm_phaseModulateVec_sub_sq`, `pureTraceDist_phaseModulateVec_sq_le`, `eigenStateTorus`,
-   `stateTorus`, and isometric-flow instances for Schrödinger evolution.
-2. Packing number bound on the state torus:
-   `packingNumber_eigenStateTorus_le_pow_of_finset`, `packingNumber_eigenStateTorus_le_ceil`,
-   `packingNumber_eigenStateTorus_le`, `packingNumber_stateTorus_le_ceil`,
-   `packingNumber_stateTorus_le`.
-3. Theorem 1:
-   `eigen_recTime_le`, `state_recTime_le`, `exists_state_recurrence_le`, `state_kthRecTime_le`.
-
-## Main declarations
-
-* `phaseModulateVec`, `eigenStateTorus`, `stateTorus`: phase modulation and reachable state tori.
-* `norm_phaseModulateVec_sub_sq`, `norm_phaseModulateVec_sub_sq_le`,
-  `pureTraceDist_phaseModulateVec_sq_le`: `L²` and trace-distance bounds.
-* `packingNumber_eigenStateTorus_le`, `packingNumber_stateTorus_le`: Lemma 1 packing-number bounds
-  `≤ (2π/ε + 1)^(d-1)`.
-* `state_recTime_le`, `state_kthRecTime_le`: Theorem 1 first- (`≤ t_exit (2π/ε + 1)^(d-1)`) and
-  `k`-th (`≤ k t_exit(2ε) (4π/ε + 1)^(d-1)`) recurrence bounds.
-
-## Source correspondence
-
-*  (`PRL_appendix.tex:81-86`) ↔ `eigenStateTorus`, `stateTorus`.
-*  (`PRL_appendix.tex:160-166`) ↔ `norm_phaseModulateVec_sub_sq`,
-  `norm_phaseModulateVec_sub_sq_le`, `pureTraceDist_phaseModulateVec_sq_le`.
-*  (`PRL_appendix.tex:101-173`) ↔ `packingNumber_eigenStateTorus_le_ceil`,
-  `packingNumber_eigenStateTorus_le`, `packingNumber_stateTorus_le_ceil`,
-  `packingNumber_stateTorus_le`.
-* ,  (`PRL_main.tex:286-293`)
-  ↔ `eigen_recTime_le`, `state_recTime_le`, `exists_state_recurrence_le`, `state_kthRecTime_le`.
--/
+/-! Quantum State Recurrence on the Reachable Torus — Formalization of state-space recurrence bounds of Marcin Kotowski and Michał Oszmaniec,. -/
 
 @[expose] public section
 
@@ -67,14 +31,10 @@ namespace PhysProof.ThirdParty.DeepMind.QuantumRecurrence
 
 open scoped InnerProductSpace Matrix
 
-/-! ### 1. Reachable State Torus `𝕋_{ψ₀}` -/
-
 section StateTorus
 
 variable {d : ℕ}
 
-/-- Phase modulation of a vector `a : EuclideanSpace ℂ (Fin d)` by real phases `φ : Fin d → ℝ`,
-producing `k ↦ a k * exp (i * φ k)`. -/
 noncomputable def phaseModulateVec (a : EuclideanSpace ℂ (Fin d)) (φ : Fin d → ℝ) :
     EuclideanSpace ℂ (Fin d) :=
   WithLp.toLp 2 (fun k ↦ a k * Complex.exp (Complex.I * (φ k : ℂ)))
@@ -166,9 +126,6 @@ theorem eigenEvolveVec_eq_phaseModulateVec (lam : Fin d → ℝ) (t : ℝ)
   rw [eigenEvolveVec_apply, phaseModulateVec_apply]
   congr 2; push_cast; ring
 
-/-- Phase-modulation `L²` identity (, `PRL_appendix.tex:160-166`): exact
-squared Euclidean distance between two phase-modulated vectors `phaseModulateVec a φ` and
-`phaseModulateVec a φ'` in terms of `sin ((φ k - φ' k) / 2) ^ 2`. -/
 theorem norm_phaseModulateVec_sub_sq (a : EuclideanSpace ℂ (Fin d)) (φ φ' : Fin d → ℝ) :
     ‖phaseModulateVec a φ - phaseModulateVec a φ'‖ ^ 2 =
       ∑ k : Fin d, ‖a k‖ ^ 2 * (4 * Real.sin ((φ k - φ' k) / 2) ^ 2) := by
@@ -177,9 +134,6 @@ theorem norm_phaseModulateVec_sub_sq (a : EuclideanSpace ℂ (Fin d)) (φ φ' : 
   rw [PiLp.sub_apply, phaseModulateVec_apply, phaseModulateVec_apply, ← mul_sub, norm_mul,
     mul_pow, norm_exp_I_sub_exp_I_sq]
 
-/-- Phase-modulation cosine identity (, `PRL_appendix.tex:160-163`): exact
-squared Euclidean distance between `phaseModulateVec a φ` and `phaseModulateVec a φ'` in terms of
-`1 - cos (φ k - φ' k)`. -/
 theorem norm_phaseModulateVec_sub_sq_eq_cos (a : EuclideanSpace ℂ (Fin d)) (φ φ' : Fin d → ℝ) :
     ‖phaseModulateVec a φ - phaseModulateVec a φ'‖ ^ 2 =
       ∑ k : Fin d, 2 * ‖a k‖ ^ 2 * (1 - Real.cos (φ k - φ' k)) := by
@@ -187,8 +141,6 @@ theorem norm_phaseModulateVec_sub_sq_eq_cos (a : EuclideanSpace ℂ (Fin d)) (φ
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [one_sub_cos_eq_two_sin_sq]; ring
 
-/-- Phase-modulation quadratic upper bound (, `PRL_appendix.tex:164`):
-upper bound on `‖phaseModulateVec a φ - phaseModulateVec a φ'‖ ^ 2`. -/
 theorem norm_phaseModulateVec_sub_sq_le (a : EuclideanSpace ℂ (Fin d)) (φ φ' : Fin d → ℝ) :
     ‖phaseModulateVec a φ - phaseModulateVec a φ'‖ ^ 2 ≤
       ∑ k : Fin d, ‖a k‖ ^ 2 * (φ k - φ' k) ^ 2 := by
@@ -196,9 +148,6 @@ theorem norm_phaseModulateVec_sub_sq_le (a : EuclideanSpace ℂ (Fin d)) (φ φ'
   exact Finset.sum_le_sum fun k _ ↦
     mul_le_mul_of_nonneg_left (four_mul_sin_half_sq_le (φ k - φ' k)) (sq_nonneg _)
 
-/-- Shifted-phase pure-state trace-distance bound (`PRL_appendix.tex:88-92`, `160-166`): squared
-pure-state trace distance between two phase-modulated states bounded by shifted squared phase
-differences. -/
 theorem pureTraceDist_phaseModulateVec_sq_le {a : EuclideanSpace ℂ (Fin d)}
     (ha : IsPureStateVec a) (φ φ' : Fin d → ℝ) (θ : ℝ) :
     pureTraceDist (phaseModulateVec a φ) (phaseModulateVec a φ') ^ 2 ≤
@@ -224,8 +173,6 @@ theorem pureTraceDist_phaseModulateVec_sq_le {a : EuclideanSpace ℂ (Fin d)}
   refine hsq.trans ((norm_phaseModulateVec_sub_sq_le a φ (fun k ↦ φ' k + θ)).trans_eq ?_)
   exact Finset.sum_congr rfl fun k _ ↦ by ring
 
-/-- The eigenbasis reachable state torus `𝕋_{ψ₀}` (, `PRL_appendix.tex:81-86`)
-consisting of all pure states obtained by modulating eigenbasis amplitudes with arbitrary phases. -/
 def eigenStateTorus (ψ₀ : PureState d) : Set (PureState d) :=
   { ψ : PureState d | ∃ φ : Fin d → ℝ, ψ.1 = phaseModulateVec ψ₀.1 φ }
 
@@ -238,8 +185,6 @@ theorem mem_eigenStateTorus {ψ₀ ψ : PureState d} :
     ψ ∈ eigenStateTorus ψ₀ ↔ ∃ φ : Fin d → ℝ, ψ.1 = phaseModulateVec ψ₀.1 φ :=
   Iff.rfl
 
-/-- The reachable state torus `𝕋_{ψ₀}` for a general Hermitian Hamiltonian `H`, defined by passing
-to the eigenbasis of `H` via `toEigenbasis H hH`. -/
 noncomputable def stateTorus (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian)
     (ψ₀ : PureState d) : Set (PureState d) :=
   { ψ : PureState d | ∃ φ : Fin d → ℝ,
@@ -283,8 +228,6 @@ theorem evolvePureState_mem_stateTorus (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.
     eigenEvolveVec_eq_phaseModulateVec]
   exact ⟨fun k ↦ -hH.eigenvalues k * t, rfl⟩
 
-/-- Eigenbasis Schrödinger time evolution `eigenEvolvePureState lam` is an isometric flow on
-`PureState d`. -/
 theorem isIsometricFlow_eigenEvolvePureState (lam : Fin d → ℝ) :
     IsIsometricFlow (eigenEvolvePureState lam) where
   map_zero ψ := Subtype.ext (by rw [eigenEvolvePureState_coe, eigenEvolveVec_zero])
@@ -293,8 +236,6 @@ theorem isIsometricFlow_eigenEvolvePureState (lam : Fin d → ℝ) :
   isometry t ψ φ := by simp only [PureState.dist_eq, eigenEvolvePureState_coe,
     pureTraceDist_eigenEvolveVec]
 
-/-- Schrödinger time evolution `evolvePureState H hH` for any Hermitian Hamiltonian `H` is an
-isometric flow on `PureState d`. -/
 theorem isIsometricFlow_evolvePureState (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian) :
     IsIsometricFlow (evolvePureState H hH) where
   map_zero ψ := Subtype.ext (by rw [evolvePureState_coe, evolveVec_zero])
@@ -305,14 +246,10 @@ theorem isIsometricFlow_evolvePureState (H : Matrix (Fin d) (Fin d) ℂ) (hH : H
 
 end StateTorus
 
-/-! ### 2. Lemma 1: Packing Number Bound on `𝕋_{ψ₀}` -/
-
 section PackingTorus
 
 variable {d : ℕ}
 
-/-- Shifting the coordinates in `S` of `phaseModulateVec a φ` modulo `2 * π` relative to `i₀`
-differs from `phaseModulateVec a φ` only by the global phase `exp (-i * φ i₀)`. -/
 theorem phaseModulateVec_fract_shift {a : EuclideanSpace ℂ (Fin d)} (φ : Fin d → ℝ)
     (S : Finset (Fin d)) (i₀ : Fin d) :
     phaseModulateVec a (fun k ↦ if k ∈ S then
@@ -447,8 +384,6 @@ private lemma exists_partition_eigenStateTorus_of_finset
   have hdist_sq_lt : dist ψ ψ' ^ 2 < ε ^ 2 := by linarith
   nlinarith [dist_nonneg (x := ψ) (y := ψ'), hε]
 
-/-- Packing number bound on `eigenStateTorus ψ₀` from any coordinate subset `S` carrying
-probability at least `1 - δ` and bin count `n` satisfying `(2 * π / n)^2 + 4 * δ ≤ ε^2`. -/
 theorem packingNumber_eigenStateTorus_le_pow_of_finset (ψ₀ : PureState d)
     {S : Finset (Fin d)} (hS : S.Nonempty) {δ ε : ℝ}
     (hS_mass : 1 - δ ≤ ∑ k ∈ S, ‖ψ₀.1 k‖ ^ 2)
@@ -492,23 +427,16 @@ private lemma eigenStateTorus_univ_partition (ψ₀ : PureState d) {ε : ℝ} (h
   rw [Fintype.card_fun, Fintype.card_coe, Fintype.card_fin,
     Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
 
-/-- Finiteness of the packing number on the eigenbasis torus (,
-`PRL_appendix.tex:101-173`). -/
 theorem bddAbove_packingCardSet_eigenStateTorus (ψ₀ : PureState d) {ε : ℝ} (hε : 0 < ε) :
     BddAbove (packingCardSet (eigenStateTorus ψ₀) ε) := by
   rcases eigenStateTorus_univ_partition ψ₀ hε with ⟨α, _, f, _, hf⟩
   exact bddAbove_packingCardSet_of_partition hf
 
-/-- Ceiling packing-number bound on `eigenStateTorus ψ₀` (,
-`PRL_appendix.tex:101-173`): `packingNumber (eigenStateTorus ψ₀) ε ≤ ⌈2 * π / ε⌉₊ ^ (d - 1)`. -/
 theorem packingNumber_eigenStateTorus_le_ceil (ψ₀ : PureState d) {ε : ℝ} (hε : 0 < ε) :
     packingNumber (eigenStateTorus ψ₀) ε ≤ ⌈2 * Real.pi / ε⌉₊ ^ (d - 1) := by
   rcases eigenStateTorus_univ_partition ψ₀ hε with ⟨α, _, f, hcard, hf⟩
   exact (packingNumber_le_of_partition hf).trans_eq hcard
 
-/-- Real-valued packing-number bound on `eigenStateTorus ψ₀` (,
-`PRL_appendix.tex:101-107`, `170`): for `0 < ε`,
-`packingNumber (eigenStateTorus ψ₀) ε ≤ (2 * π / ε + 1) ^ (d - 1)`. -/
 theorem packingNumber_eigenStateTorus_le (ψ₀ : PureState d) {ε : ℝ} (hε : 0 < ε) :
     (packingNumber (eigenStateTorus ψ₀) ε : ℝ) ≤ (2 * Real.pi / ε + 1) ^ (d - 1) := by
   have hceil : (packingNumber (eigenStateTorus ψ₀) ε : ℝ) ≤
@@ -559,8 +487,6 @@ private lemma packingCardSet_stateTorus_eq (H : Matrix (Fin d) (Fin d) ℂ) (hH 
       rcases Finset.mem_image.mp hy with ⟨φ, hφB, rfl⟩
       rw [hdist_from]; exact hB.2 ψ hψB φ hφB (fun h ↦ hxy (congrArg fromPS h))
 
-/-- Packing number of `stateTorus H hH ψ₀` equals that of the eigenbasis torus
-`eigenStateTorus ⟨toEigenbasis H hH ψ₀.1, ...⟩`. -/
 theorem packingNumber_stateTorus_eq (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian)
     (ψ₀ : PureState d) (ε : ℝ) :
     packingNumber (stateTorus H hH ψ₀) ε =
@@ -568,25 +494,18 @@ theorem packingNumber_stateTorus_eq (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsH
         isPureStateVec_toEigenbasis hH ψ₀.2⟩) ε := by
   rw [packingNumber_def, packingCardSet_stateTorus_eq, ← packingNumber_def]
 
-/-- Finiteness of the packing number on `stateTorus H hH ψ₀` (,
-`PRL_appendix.tex:101-173`). -/
 theorem bddAbove_packingCardSet_stateTorus (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian)
     (ψ₀ : PureState d) {ε : ℝ} (hε : 0 < ε) :
     BddAbove (packingCardSet (stateTorus H hH ψ₀) ε) := by
   rw [packingCardSet_stateTorus_eq]
   exact bddAbove_packingCardSet_eigenStateTorus _ hε
 
-/-- Ceiling packing-number bound on `stateTorus H hH ψ₀` (,
-`PRL_appendix.tex:101-173`): `packingNumber (stateTorus H hH ψ₀) ε ≤ ⌈2 * π / ε⌉₊ ^ (d - 1)`. -/
 theorem packingNumber_stateTorus_le_ceil (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian)
     (ψ₀ : PureState d) {ε : ℝ} (hε : 0 < ε) :
     packingNumber (stateTorus H hH ψ₀) ε ≤ ⌈2 * Real.pi / ε⌉₊ ^ (d - 1) := by
   rw [packingNumber_stateTorus_eq]
   exact packingNumber_eigenStateTorus_le_ceil _ hε
 
-/-- Real-valued packing-number bound on `stateTorus H hH ψ₀` (,
-`PRL_appendix.tex:101-107`, `170`): for `0 < ε`,
-`packingNumber (stateTorus H hH ψ₀) ε ≤ (2 * π / ε + 1) ^ (d - 1)`. -/
 theorem packingNumber_stateTorus_le (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian)
     (ψ₀ : PureState d) {ε : ℝ} (hε : 0 < ε) :
     (packingNumber (stateTorus H hH ψ₀) ε : ℝ) ≤ (2 * Real.pi / ε + 1) ^ (d - 1) := by
@@ -595,16 +514,10 @@ theorem packingNumber_stateTorus_le (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsH
 
 end PackingTorus
 
-/-! ### 3. Theorem 1: Recurrence Time Bounds for Quantum States -/
-
 section RecurrenceBounds
 
 variable {d : ℕ}
 
-/-- Eigenbasis first-recurrence bound (,
-, `PRL_main.tex:286-293`): for `0 < ε`,
-`recTime (fun t ↦ eigenEvolvePureState lam t ψ₀) ψ₀ ε ≤
-  exitTime (fun t ↦ eigenEvolvePureState lam t ψ₀) ψ₀ ε * (2 * π / ε + 1) ^ (d - 1)`. -/
 theorem eigen_recTime_le (lam : Fin d → ℝ) (ψ₀ : PureState d) {ε : ℝ} (hε : 0 < ε) :
     recTime (fun t ↦ eigenEvolvePureState lam t ψ₀) ψ₀ ε ≤
       exitTime (fun t ↦ eigenEvolvePureState lam t ψ₀) ψ₀ ε *
@@ -615,10 +528,6 @@ theorem eigen_recTime_le (lam : Fin d → ℝ) (ψ₀ : PureState d) {ε : ℝ} 
   exact h1.trans (mul_le_mul_of_nonneg_left
     (packingNumber_eigenStateTorus_le ψ₀ hε) (exitTime_nonneg _ _ _))
 
-/-- General Hermitian first-recurrence bound (,
-, `PRL_main.tex:286-293`): for `0 < ε`,
-`recTime (fun t ↦ evolvePureState H hH t ψ₀) ψ₀ ε ≤
-  exitTime (fun t ↦ evolvePureState H hH t ψ₀) ψ₀ ε * (2 * π / ε + 1) ^ (d - 1)`. -/
 theorem state_recTime_le (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian)
     (ψ₀ : PureState d) {ε : ℝ} (hε : 0 < ε) :
     recTime (fun t ↦ evolvePureState H hH t ψ₀) ψ₀ ε ≤
@@ -630,10 +539,6 @@ theorem state_recTime_le (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian)
   exact h1.trans (mul_le_mul_of_nonneg_left
     (packingNumber_stateTorus_le H hH ψ₀ hε) (exitTime_nonneg _ _ _))
 
-/-- Existential witness form of  (`PRL_main.tex:286-293`): when
-`evolvePureState H hH` has finite exit time at scale `0 < ε`, there exists a return time `t`
-strictly after `exitTime` and at most `exitTime * (2 * π / ε + 1) ^ (d - 1)` with
-`dist ψ₀ (evolvePureState H hH t ψ₀) < ε`. -/
 theorem exists_state_recurrence_le (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian)
     (ψ₀ : PureState d) {ε : ℝ} (hε : 0 < ε)
     (hfin : HasFiniteExitTime (fun t ↦ evolvePureState H hH t ψ₀) ψ₀ ε) :
@@ -648,10 +553,6 @@ theorem exists_state_recurrence_le (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHe
   exact ⟨t, ht_gt, ht_le.trans (mul_le_mul_of_nonneg_left
     (packingNumber_stateTorus_le H hH ψ₀ hε) (exitTime_nonneg _ _ _)), ht_dist⟩
 
-/-- `k`-th recurrence time bound (,
-`PRL_main.tex:292`): for `0 < ε` and finite `(2 * ε)`-exit time,
-`kthRecTime (fun t ↦ evolvePureState H hH t ψ₀) ψ₀ ε k ≤
-  (k : ℝ) * exitTime (fun t ↦ evolvePureState H hH t ψ₀) ψ₀ (2 * ε) * (4 * π / ε + 1) ^ (d - 1)`. -/
 theorem state_kthRecTime_le (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian)
     (ψ₀ : PureState d) {ε : ℝ} (hε : 0 < ε)
     (hfin : HasFiniteExitTime (fun t ↦ evolvePureState H hH t ψ₀) ψ₀ (2 * ε)) (k : ℕ) :

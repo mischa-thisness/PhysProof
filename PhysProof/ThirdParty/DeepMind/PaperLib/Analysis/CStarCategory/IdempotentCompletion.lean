@@ -13,73 +13,11 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.CStarCategory.Idea
 
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Range
 
-/-!
-# Idempotent Completion of $C^*$-Categories
-
-This module develops projection splitting, idempotent (Karoubi) completeness, and the idempotent
-completion $\mathcal{A}^{\natural}$ (`CStarCategory.idempotentCompletion`) of a $C^*$-category
-$\mathcal{A}$. For any (possibly non-unital) $C^*$-category $\mathcal{A}$, its idempotent
-completion $\mathcal{A}^{\natural}$ has pairs $(x, p)$ of an object $x$ and a $*$-projection
-$p \in \mathcal{A}(x, x)$ as objects and corner subspaces $q \circ \mathcal{A}(x, y) \circ p$ as
-morphisms, forming an idempotent-complete unital $C^*$-category with identity morphisms
-$\mathrm{id}_{(x, p)} = p$.
-
-When $\mathcal{A}$ is unital, sending $x \mapsto (x, \mathrm{id}_x)$ defines a unital, full,
-faithful, isometric $C^*$-functor `CStarCategory.toIdempotentCompletion`, and every unital
-$C^*$-functor $F \colon \mathcal{A} \to \mathcal{B}$ into an idempotent-complete unital
-$C^*$-category $\mathcal{B}$ extends to a unital $C^*$-functor
-`CStarFunctor.liftIdempotentCompletion` uniquely up to a natural family of unitary isomorphisms.
-Moreover, `CStarFunctor.mapIdempotentCompletion` and
-`CStarCategory.UnitaryEquivalence.mapIdempotentCompletion` provide covariant functoriality on
-functors and unitary equivalences, `CStarFunctor.liftIdempotentCompletionUnitaryEquiv` upgrades any
-full and faithful $C^*$-functor whose image generates $\mathcal{B}$ under isometric direct summands
-to a unitary equivalence $\mathcal{A}^{\natural} \simeq_{\mathrm{u}} \mathcal{B}$, and a unital
-$C^*$-category $\mathcal{A}$ is idempotent complete if and only if it is unitarily equivalent to
-$\mathcal{A}^{\natural}$ (`CStarCategory.idempotentCompletionUnitaryEquiv`).
-
-## Main declarations
-
-* `CStarCategory.IsStarProjection.idObj_sub`, `CStarCategory.IsStarProjection.sub_of_comp_eq`,
-  `CStarCategory.SplitsProjection`, `CStarCategory.SplitsProjection.isStarProjection`,
-  `CStarCategory.IsIdempotentComplete`,
-  `CStarCategory.IsIdempotentComplete.exists_orthogonal_splitting`,
-  `CStarCategory.isIdempotentComplete_iff_orthogonal_splitting`
-* `CStarCategory.IdempotentObj`, `CStarCategory.IdempotentHom`,
-  `CStarCategory.idempotentCompletion`, `CStarCategory.instHasIdentitiesIdempotentCompletion`,
-  `CStarCategory.idempotentCompletion_isUnital`,
-  `CStarCategory.idempotentCompletion_isStarProjection_iff`,
-  `CStarCategory.idempotentCompletion_isIsometry_iff`,
-  `CStarCategory.idempotentCompletion_isUnitary_iff`,
-  `CStarCategory.isIdempotentComplete_idempotentCompletion`
-* `CStarCategory.toIdempotentCompletion`, `CStarCategory.toIdempotentCompletion_isUnitalFunctor`,
-  `CStarCategory.toIdempotentCompletion_isFaithful`, `CStarCategory.toIdempotentCompletion_isFull`,
-  `CStarCategory.toIdempotentCompletion_isometry`, `CStarCategory.idempotentObjIncl`
-* `CStarFunctor.toUnitaryEquivalence`, `CStarFunctor.mapIdempotentCompletion`,
-  `CStarFunctor.mapIdempotentCompletion_isUnitalFunctor`,
-  `CStarFunctor.mapIdempotentCompletion_comp_toIdempotentCompletion`,
-  `CStarFunctor.mapIdempotentCompletion_isFaithful`, `CStarFunctor.mapIdempotentCompletion_isFull`
-* `CStarFunctor.liftIdempotentCompletion`, `CStarFunctor.liftIdempotentCompletion_isUnitalFunctor`,
-  `CStarFunctor.liftIdempotentCompletion_isFaithful`,
-  `CStarFunctor.liftIdempotentCompletion_isFull`,
-  `CStarFunctor.liftIdempotentCompletionUnitaryEquiv`,
-  `CStarFunctor.liftIdempotentCompletionCompIso`,
-  `CStarFunctor.liftIdempotentCompletionCompIso_naturality`,
-  `CStarFunctor.liftIdempotentCompletionUniqueIso`,
-  `CStarFunctor.liftIdempotentCompletion_unique`
-* `CStarCategory.UnitaryIso.ofIntertwiningProj`,
-  `CStarCategory.UnitaryEquivalence.mapIdempotentCompletion`,
-  `CStarCategory.idempotentCompletionUnitaryEquiv`,
-  `CStarCategory.IsIdempotentComplete.of_unitaryEquivalence`,
-  `CStarCategory.isIdempotentComplete_iff_nonempty_unitaryEquiv`
-* `CStarCategory.not_isIdempotentComplete_ofCStarAlgebra_complex`,
-  `CStarCategory.isIdempotentComplete_idempotentCompletion_complex`
--/
+/-! Idempotent Completion of $C^*$-Categories — This module develops projection splitting, idempotent (Karoubi) completeness, and the idempotent. -/
 
 @[expose] public section
 
 universe u v u₁ v₁ u₂ v₂ u₃ v₃
-
-/-! ### Projection splitting and idempotent completeness -/
 
 namespace CStarCategory
 
@@ -87,15 +25,11 @@ section Splitting
 
 variable (A : CStarCategory.{u, v})
 
-/-- The zero endomorphism on any object of a $C^*$-category is a $*$-projection. -/
 theorem isStarProjection_zero (x : A.Obj) : A.IsStarProjection (0 : A.Hom x x) := by simp
 
-/-- Every identity endomorphism in a unital $C^*$-category is a $*$-projection. -/
 theorem isStarProjection_idObj [A.HasIdentities] (x : A.Obj) :
     A.IsStarProjection (A.idObj x) := by simp
 
-/-- The complementary endomorphism `A.idObj x - p` of a $*$-projection `p` in a unital
-$C^*$-category is again a $*$-projection. -/
 theorem IsStarProjection.idObj_sub {A : CStarCategory.{u, v}} [A.HasIdentities] {x : A.Obj}
     {p : A.Hom x x} (hp : A.IsStarProjection p) :
     A.IsStarProjection (A.idObj x - p) := by
@@ -103,8 +37,6 @@ theorem IsStarProjection.idObj_sub {A : CStarCategory.{u, v}} [A.HasIdentities] 
   refine ⟨?_, by rw [A.starHom_sub, A.starHom_idObj, hp.2]⟩
   rw [A.comp_sub, A.comp_idObj, A.sub_comp, A.idObj_comp, hp.1, sub_self, sub_zero]
 
-/-- If `p` and `r` are $*$-projections on `x` with `p ∘ r = r`, then `p - r` is a complementary
-$*$-projection orthogonal to `r`. -/
 theorem IsStarProjection.sub_of_comp_eq {A : CStarCategory.{u, v}} {x : A.Obj}
     {p r : A.Hom x x} (hp : A.IsStarProjection p) (hr : A.IsStarProjection r)
     (hpr : A.comp p r = r) : A.IsStarProjection (p - r) := by
@@ -114,8 +46,6 @@ theorem IsStarProjection.sub_of_comp_eq {A : CStarCategory.{u, v}} {x : A.Obj}
   refine ⟨?_, by rw [A.starHom_sub, hp.2, hr.2]⟩
   rw [A.comp_sub, A.sub_comp, A.sub_comp, hp.1, hpr, hrp, hr.1, sub_self, sub_zero]
 
-/-- For any isometry `v : A.Hom y x` in a unital $C^*$-category, its range endomorphism
-`v ∘ v^* : A.Hom x x` is a $*$-projection. -/
 theorem IsIsometry.isStarProjection_comp_starHom {A : CStarCategory.{u, v}} [A.HasIdentities]
     {x y : A.Obj} {v : A.Hom y x} (hv : A.IsIsometry v) :
     A.IsStarProjection (A.comp v (A.starHom v)) := by
@@ -124,9 +54,6 @@ theorem IsIsometry.isStarProjection_comp_starHom {A : CStarCategory.{u, v}} [A.H
   refine ⟨?_, by rw [A.starHom_comp, A.starHom_involutive]⟩
   rw [A.comp_assoc, ← A.comp_assoc (A.starHom v) v, hv, A.idObj_comp]
 
-/-- An endomorphism `p : A.Hom x x` in a unital $C^*$-category *splits as a projection* if there
-exist an object `y : A.Obj` and an isometry `v : A.Hom y x` (`v^* ∘ v = A.idObj y`) with range
-projection `v ∘ v^* = p`. -/
 def SplitsProjection [A.HasIdentities] {x : A.Obj} (p : A.Hom x x) : Prop :=
   ∃ (y : A.Obj) (v : A.Hom y x), A.IsIsometry v ∧ A.comp v (A.starHom v) = p
 
@@ -139,20 +66,16 @@ lemma splitsProjection_iff [A.HasIdentities] {x : A.Obj} (p : A.Hom x x) :
     A.SplitsProjection p ↔
       ∃ (y : A.Obj) (v : A.Hom y x), A.IsIsometry v ∧ A.comp v (A.starHom v) = p := Iff.rfl
 
-/-- Any endomorphism that splits via an isometry is automatically a $*$-projection. -/
 theorem SplitsProjection.isStarProjection {A : CStarCategory.{u, v}} [A.HasIdentities]
     {x : A.Obj} {p : A.Hom x x} (hp : A.SplitsProjection p) :
     A.IsStarProjection p := by
   obtain ⟨_, _, hv, rfl⟩ := hp
   exact hv.isStarProjection_comp_starHom
 
-/-- Every identity morphism `A.idObj x` splits via `A.idObj x` itself. -/
 theorem splitsProjection_idObj [A.HasIdentities] (x : A.Obj) :
     A.SplitsProjection (A.idObj x) :=
   ⟨x, A.idObj x, by simp, by simp⟩
 
-/-- A unital $C^*$-category `A` is *idempotent complete* (or Karoubi complete) if every
-$*$-projection in every endomorphism algebra splits via an isometry. -/
 def IsIdempotentComplete [A.HasIdentities] : Prop :=
   ∀ ⦃x : A.Obj⦄ ⦃p : A.Hom x x⦄, A.IsStarProjection p → A.SplitsProjection p
 
@@ -165,16 +88,11 @@ lemma isIdempotentComplete_iff [A.HasIdentities] :
     A.IsIdempotentComplete ↔
       ∀ ⦃x : A.Obj⦄ ⦃p : A.Hom x x⦄, A.IsStarProjection p → A.SplitsProjection p := Iff.rfl
 
-/-- In an idempotent-complete unital $C^*$-category, every $*$-projection splits. -/
 theorem IsIdempotentComplete.splitsProjection {A : CStarCategory.{u, v}} [A.HasIdentities]
     (hA : A.IsIdempotentComplete) {x : A.Obj} {p : A.Hom x x}
     (hp : A.IsStarProjection p) : A.SplitsProjection p :=
   hA hp
 
-/-- Orthogonal direct-sum splitting in an idempotent-complete unital $C^*$-category: every
-$*$-projection `p : A.Hom x x` admits complementary objects `y, z : A.Obj` and orthogonal
-isometries `v : A.Hom y x`, `w : A.Hom z x` with `v ∘ v^* = p`, `w ∘ w^* = A.idObj x - p`, and
-`v ∘ v^* + w ∘ w^* = A.idObj x`. -/
 theorem IsIdempotentComplete.exists_orthogonal_splitting {A : CStarCategory.{u, v}}
     [A.HasIdentities] (hA : A.IsIdempotentComplete) {x : A.Obj} {p : A.Hom x x}
     (hp : A.IsStarProjection p) :
@@ -196,8 +114,6 @@ theorem IsIdempotentComplete.exists_orthogonal_splitting {A : CStarCategory.{u, 
     simpa [A.starHom_comp] using congrArg A.starHom hvw
   exact ⟨y, z, v, w, hv, hw, hvp, hwp, hvw, hwv, by rw [hvp, hwp, add_sub_cancel]⟩
 
-/-- A unital $C^*$-category is idempotent complete if and only if every $*$-projection admits an
-orthogonal direct-sum splitting into two complementary isometric summands. -/
 theorem isIdempotentComplete_iff_orthogonal_splitting [A.HasIdentities] :
     A.IsIdempotentComplete ↔
       ∀ ⦃x : A.Obj⦄ ⦃p : A.Hom x x⦄, A.IsStarProjection p →
@@ -213,15 +129,9 @@ theorem isIdempotentComplete_iff_orthogonal_splitting [A.HasIdentities] :
 
 end Splitting
 
-/-! ### Construction of the idempotent completion $\mathcal{A}^{\natural}$ -/
-
-/-- Objects of the idempotent completion `A.idempotentCompletion`: pairs `(x, p)` consisting of an
-object `x : A.Obj` and a $*$-projection `p : A.Hom x x`. -/
 abbrev IdempotentObj (A : CStarCategory.{u, v}) : Type (max u v) :=
   Σ x : A.Obj, { p : A.Hom x x // A.IsStarProjection p }
 
-/-- Morphisms in `A.idempotentCompletion` from `P = (x, p)` to `Q = (y, q)`: morphisms
-`a : A.Hom x y` in the corner subspace cut out by `q ∘ (a ∘ p) = a`. -/
 abbrev IdempotentHom (A : CStarCategory.{u, v}) (P Q : A.IdempotentObj) : Type v :=
   { a : A.Hom P.1 Q.1 // A.comp Q.2.1 (A.comp a P.2.1) = a }
 
@@ -245,15 +155,12 @@ lemma comp_right_proj {P Q : A.IdempotentObj} (a : A.IdempotentHom P Q) :
     _ = A.comp Q.2.1 (A.comp a.1 (A.comp P.2.1 P.2.1)) := by rw [A.comp_assoc, A.comp_assoc]
     _ = a.1 := by rw [P.2.2.1, a.2]
 
-/-- Two-sided projection absorption `q ∘ (a ∘ p) = a` is equivalent to separate left and right
-absorption `q ∘ a = a ∧ a ∘ p = a`. -/
 theorem absorb_iff {P Q : A.IdempotentObj} {a : A.Hom P.1 Q.1} :
     A.comp Q.2.1 (A.comp a P.2.1) = a ↔ A.comp Q.2.1 a = a ∧ A.comp a P.2.1 = a := by
   refine ⟨fun h ↦ ?_, fun ⟨hl, hr⟩ ↦ by rw [hr, hl]⟩
   let a' : A.IdempotentHom P Q := ⟨a, h⟩
   exact ⟨a'.comp_left_proj, a'.comp_right_proj⟩
 
-/-- Closed complex linear subspace of `A.Hom P.1 Q.1` cut out by `q ∘ (a ∘ p) = a`. -/
 noncomputable def submodule (A : CStarCategory.{u, v}) (P Q : A.IdempotentObj) :
     Submodule ℂ (A.Hom P.1 Q.1) where
   carrier := { a : A.Hom P.1 Q.1 | A.comp Q.2.1 (A.comp a P.2.1) = a }
@@ -269,7 +176,6 @@ noncomputable def submodule (A : CStarCategory.{u, v}) (P Q : A.IdempotentObj) :
 lemma mem_submodule (A : CStarCategory.{u, v}) (P Q : A.IdempotentObj) (a : A.Hom P.1 Q.1) :
     a ∈ submodule A P Q ↔ A.comp Q.2.1 (A.comp a P.2.1) = a := Iff.rfl
 
-/-- Norm-closedness of the morphism subspace `IdempotentHom.submodule A P Q`. -/
 theorem isClosed_submodule (A : CStarCategory.{u, v}) (P Q : A.IdempotentObj) :
     IsClosed (submodule A P Q : Set (A.Hom P.1 Q.1)) :=
   isClosed_eq
@@ -277,17 +183,14 @@ theorem isClosed_submodule (A : CStarCategory.{u, v}) (P Q : A.IdempotentObj) :
       ((A.compCLM (x := P.1) (y := P.1) (z := Q.1)).flip P.2.1).continuous)
     continuous_id
 
-/-- Normed additive group structure on `A.IdempotentHom P Q`. -/
 noncomputable instance instNormedAddCommGroup (P Q : A.IdempotentObj) :
     NormedAddCommGroup (A.IdempotentHom P Q) :=
   Submodule.normedAddCommGroup (submodule A P Q)
 
-/-- Complex normed vector space structure on `A.IdempotentHom P Q`. -/
 noncomputable instance instNormedSpace (P Q : A.IdempotentObj) :
     NormedSpace ℂ (A.IdempotentHom P Q) :=
   Submodule.normedSpace (submodule A P Q)
 
-/-- Complete space instance on `A.IdempotentHom P Q` as a closed subspace of `A.Hom P.1 Q.1`. -/
 noncomputable instance instCompleteSpace (P Q : A.IdempotentObj) :
     CompleteSpace (A.IdempotentHom P Q) :=
   (isClosed_submodule A P Q).completeSpace_coe
@@ -311,7 +214,6 @@ lemma smul_coe {P Q : A.IdempotentObj} (c : ℂ) (f : A.IdempotentHom P Q) :
 @[simp, grind =]
 lemma norm_coe {P Q : A.IdempotentObj} (f : A.IdempotentHom P Q) : ‖f.1‖ = ‖f‖ := rfl
 
-/-- Composition of morphisms in `A.idempotentCompletion`, inherited directly from `A.comp`. -/
 def comp {P Q R : A.IdempotentObj} (f : A.IdempotentHom Q R) (g : A.IdempotentHom P Q) :
     A.IdempotentHom P R :=
   ⟨A.comp f.1 g.1, by
@@ -321,7 +223,6 @@ def comp {P Q R : A.IdempotentObj} (f : A.IdempotentHom Q R) (g : A.IdempotentHo
 lemma comp_coe {P Q R : A.IdempotentObj} (f : A.IdempotentHom Q R) (g : A.IdempotentHom P Q) :
     (comp f g).1 = A.comp f.1 g.1 := rfl
 
-/-- Contravariant involution on `A.IdempotentHom`, inherited directly from `A.starHom`. -/
 def starHom {P Q : A.IdempotentObj} (f : A.IdempotentHom P Q) : A.IdempotentHom Q P :=
   ⟨A.starHom f.1, by
     calc A.comp P.2.1 (A.comp (A.starHom f.1) Q.2.1)
@@ -333,7 +234,6 @@ def starHom {P Q : A.IdempotentObj} (f : A.IdempotentHom P Q) : A.IdempotentHom 
 lemma starHom_coe {P Q : A.IdempotentObj} (f : A.IdempotentHom P Q) :
     (starHom f).1 = A.starHom f.1 := rfl
 
-/-- The corner non-unital $*$-subalgebra `p ∘ A(x, x) ∘ p` inside `A.Hom P.1 P.1`. -/
 noncomputable def cornerStarSubalgebra (A : CStarCategory.{u, v}) (P : A.IdempotentObj) :
     NonUnitalStarSubalgebra ℂ (A.Hom P.1 P.1) where
   toSubmodule := submodule A P P
@@ -347,9 +247,6 @@ lemma mem_cornerStarSubalgebra (A : CStarCategory.{u, v}) (P : A.IdempotentObj)
 
 end IdempotentHom
 
-/-- The idempotent (Karoubi) completion $\mathcal{A}^{\natural}$ of a $C^*$-category `A`, with
-objects `(x, p)` for $*$-projections `p : A.Hom x x` and corner morphism spaces
-`{ a : A.Hom x y // q ∘ (a ∘ p) = a }`. -/
 @[reducible]
 noncomputable def idempotentCompletion (A : CStarCategory.{u, v}) :
     CStarCategory.{max u v, v} where
@@ -403,8 +300,6 @@ lemma idempotentCompletion_starHom_coe (A : CStarCategory.{u, v}) {P Q : A.Idemp
     (f : A.idempotentCompletion.Hom P Q) :
     (A.idempotentCompletion.starHom f).1 = A.starHom f.1 := rfl
 
-/-- Canonical `HasIdentities` instance on `A.idempotentCompletion`, with identity `p` on each
-object `(x, p)`. -/
 noncomputable instance instHasIdentitiesIdempotentCompletion (A : CStarCategory.{u, v}) :
     A.idempotentCompletion.HasIdentities where
   idObj P := ⟨P.2.1, by rw [P.2.2.1, P.2.2.1]⟩
@@ -415,35 +310,26 @@ noncomputable instance instHasIdentitiesIdempotentCompletion (A : CStarCategory.
 lemma idempotentCompletion_idObj_coe (A : CStarCategory.{u, v}) (P : A.IdempotentObj) :
     (A.idempotentCompletion.idObj P).1 = P.2.1 := rfl
 
-/-- The idempotent completion `A.idempotentCompletion` of any $C^*$-category is unital. -/
 theorem idempotentCompletion_isUnital (A : CStarCategory.{u, v}) :
     A.idempotentCompletion.IsUnital :=
   A.idempotentCompletion.isUnital_iff.mpr ⟨inferInstance⟩
 
-/-- An endomorphism `r` of `P` in `A.idempotentCompletion` is a $*$-projection if and only if its
-underlying morphism `r.1` is a $*$-projection in `A`. -/
 theorem idempotentCompletion_isStarProjection_iff (A : CStarCategory.{u, v})
     {P : A.IdempotentObj} (r : A.idempotentCompletion.Hom P P) :
     A.idempotentCompletion.IsStarProjection r ↔ A.IsStarProjection r.1 := by
   simp [Subtype.ext_iff]
 
-/-- A morphism `v : P → Q` in `A.idempotentCompletion` is an isometry if and only if
-`v.1^* ∘ v.1 = P.2.1` in `A`. -/
 theorem idempotentCompletion_isIsometry_iff (A : CStarCategory.{u, v})
     {P Q : A.IdempotentObj} (v : A.idempotentCompletion.Hom P Q) :
     A.idempotentCompletion.IsIsometry v ↔ A.comp (A.starHom v.1) v.1 = P.2.1 := by
   simp [Subtype.ext_iff]
 
-/-- A morphism `u : P → Q` in `A.idempotentCompletion` is unitary if and only if
-`u.1^* ∘ u.1 = P.2.1` and `u.1 ∘ u.1^* = Q.2.1` in `A`. -/
 theorem idempotentCompletion_isUnitary_iff (A : CStarCategory.{u, v})
     {P Q : A.IdempotentObj} (u : A.idempotentCompletion.Hom P Q) :
     A.idempotentCompletion.IsUnitary u ↔
       A.comp (A.starHom u.1) u.1 = P.2.1 ∧ A.comp u.1 (A.starHom u.1) = Q.2.1 := by
   simp [Subtype.ext_iff]
 
-/-- The idempotent completion `A.idempotentCompletion` is idempotent complete for every
-$C^*$-category `A`. -/
 theorem isIdempotentComplete_idempotentCompletion (A : CStarCategory.{u, v}) :
     A.idempotentCompletion.IsIdempotentComplete := by
   intro P r hr
@@ -454,14 +340,10 @@ theorem isIdempotentComplete_idempotentCompletion (A : CStarCategory.{u, v}) :
   · change A.comp (A.starHom r.1) r.1 = r.1; rw [hr_proj.2, hr_proj.1]
   · change A.comp r.1 (A.starHom r.1) = r.1; rw [hr_proj.2, hr_proj.1]
 
-/-! ### Canonical embedding into the idempotent completion -/
-
 section Embedding
 
 variable (A : CStarCategory.{u, v}) [A.HasIdentities]
 
-/-- Canonical unital, full, faithful, isometric $C^*$-functor `A → A.idempotentCompletion`
-sending each object `x` to `(x, A.idObj x)` and each morphism `a` to `a`. -/
 noncomputable def toIdempotentCompletion : CStarFunctor A A.idempotentCompletion where
   obj x := ⟨x, ⟨A.idObj x, A.isStarProjection_idObj x⟩⟩
   map a := ⟨a, by simp⟩
@@ -484,31 +366,24 @@ lemma toIdempotentCompletion_obj_proj (x : A.Obj) :
 lemma toIdempotentCompletion_map_coe {x y : A.Obj} (a : A.Hom x y) :
     (A.toIdempotentCompletion.map a).1 = a := rfl
 
-/-- `CStarCategory.toIdempotentCompletion` is a unital $C^*$-functor. -/
 theorem toIdempotentCompletion_isUnitalFunctor : A.toIdempotentCompletion.IsUnitalFunctor :=
   fun _ ↦ rfl
 
-/-- `CStarCategory.toIdempotentCompletion` is faithful. -/
 theorem toIdempotentCompletion_isFaithful : A.toIdempotentCompletion.IsFaithful :=
   fun _ _ _ _ h ↦ congrArg Subtype.val h
 
-/-- `CStarCategory.toIdempotentCompletion` is full. -/
 theorem toIdempotentCompletion_isFull : A.toIdempotentCompletion.IsFull :=
   fun _ _ g ↦ ⟨g.1, Subtype.ext rfl⟩
 
-/-- `CStarCategory.toIdempotentCompletion` preserves norms on all morphisms. -/
 @[simp, grind =]
 theorem norm_toIdempotentCompletion_map {x y : A.Obj} (a : A.Hom x y) :
     ‖A.toIdempotentCompletion.map a‖ = ‖a‖ :=
   A.toIdempotentCompletion.norm_map_eq_of_faithful A.toIdempotentCompletion_isFaithful a
 
-/-- `CStarCategory.toIdempotentCompletion` is an isometry on every morphism space. -/
 theorem toIdempotentCompletion_isometry (x y : A.Obj) :
     Isometry (@A.toIdempotentCompletion.map x y) :=
   A.toIdempotentCompletion.isometry_map_of_faithful A.toIdempotentCompletion_isFaithful x y
 
-/-- Canonical splitting isometry `P → A.toIdempotentCompletion.obj P.1` in
-`A.idempotentCompletion` exhibiting each `(x, p)` as an isometric direct summand of `(x, id_x)`. -/
 noncomputable def idempotentObjIncl (P : A.IdempotentObj) :
     A.idempotentCompletion.Hom P (A.toIdempotentCompletion.obj P.1) :=
   ⟨P.2.1, by simp [P.2.2.1]⟩
@@ -516,7 +391,6 @@ noncomputable def idempotentObjIncl (P : A.IdempotentObj) :
 @[simp, grind =]
 lemma idempotentObjIncl_coe (P : A.IdempotentObj) : (A.idempotentObjIncl P).1 = P.2.1 := rfl
 
-/-- `A.idempotentObjIncl P` is an isometry in `A.idempotentCompletion`. -/
 theorem idempotentObjIncl_isIsometry (P : A.IdempotentObj) :
     A.idempotentCompletion.IsIsometry (A.idempotentObjIncl P) :=
   (A.idempotentCompletion_isIsometry_iff _).mpr (by simp [P.2.2.2, P.2.2.1])
@@ -548,28 +422,22 @@ end Embedding
 
 end CStarCategory
 
-/-! ### Universal lifting property of the idempotent completion -/
-
 namespace CStarFunctor
 
 section UniversalProperty
 
 variable {A : CStarCategory.{u₁, v₁}} {B : CStarCategory.{u₂, v₂}}
 
-/-- Any $C^*$-functor maps $*$-projections to $*$-projections. -/
 theorem map_isStarProjection (F : CStarFunctor A B) {x : A.Obj} {p : A.Hom x x}
     (hp : A.IsStarProjection p) : B.IsStarProjection (F.map p) :=
   ⟨by rw [← F.map_comp, hp.1], by rw [← F.map_starHom, hp.2]⟩
 
-/-- Any unital $C^*$-functor maps isometries to isometries. -/
 theorem map_isIsometry [A.HasIdentities] [B.HasIdentities] (F : CStarFunctor A B)
     (hF : F.IsUnitalFunctor) {x y : A.Obj} {v : A.Hom x y} (hv : A.IsIsometry v) :
     B.IsIsometry (F.map v) := by
   rw [CStarCategory.isIsometry_iff] at hv ⊢
   rw [← F.map_starHom, ← F.map_comp, hv, hF x]
 
-/-- Upgrade any unital, full, faithful $C^*$-functor between unital $C^*$-categories that is
-essentially surjective up to unitary isomorphism into a `UnitaryEquivalence`. -/
 noncomputable def toUnitaryEquivalence [A.HasIdentities] [B.HasIdentities]
     (F : CStarFunctor A B) (hUnital : F.IsUnitalFunctor) (hFaithful : F.IsFaithful)
     (hFull : F.IsFull)
@@ -646,10 +514,6 @@ lemma toUnitaryEquivalence_functor [A.HasIdentities] [B.HasIdentities]
     (hEssSurj : ∀ y : B.Obj, ∃ x : A.Obj, Nonempty (B.UnitaryIso (F.obj x) y)) :
     (F.toUnitaryEquivalence hUnital hFaithful hFull hEssSurj).functor = F := rfl
 
-/-! #### Covariant functoriality on idempotent completions -/
-
-/-- Covariant functorial action of a $C^*$-functor `F : CStarFunctor A B` on idempotent
-completions, sending `(x, p)` to `(F.obj x, F.map p)` and `a` to `F.map a`. -/
 def mapIdempotentCompletion (F : CStarFunctor A B) :
     CStarFunctor A.idempotentCompletion B.idempotentCompletion where
   obj P := ⟨F.obj P.1, ⟨F.map P.2.1, F.map_isStarProjection P.2.2⟩⟩
@@ -672,8 +536,6 @@ lemma mapIdempotentCompletion_map_coe (F : CStarFunctor A B) {P Q : A.Idempotent
     (a : A.idempotentCompletion.Hom P Q) :
     (F.mapIdempotentCompletion.map a).1 = F.map a.1 := rfl
 
-/-- `F.mapIdempotentCompletion` is always a unital $C^*$-functor, even when `A` and `B` are
-non-unital. -/
 theorem mapIdempotentCompletion_isUnitalFunctor (F : CStarFunctor A B) :
     F.mapIdempotentCompletion.IsUnitalFunctor := fun _ ↦ rfl
 
@@ -689,7 +551,6 @@ lemma mapIdempotentCompletion_comp {C : CStarCategory.{u₃, v₃}} (G : CStarFu
       G.mapIdempotentCompletion.comp F.mapIdempotentCompletion := by
   ext P <;> rfl
 
-/-- Naturality of `toIdempotentCompletion` with respect to unital $C^*$-functors. -/
 theorem mapIdempotentCompletion_comp_toIdempotentCompletion [A.HasIdentities] [B.HasIdentities]
     (F : CStarFunctor A B) (hF : F.IsUnitalFunctor) :
     F.mapIdempotentCompletion.comp A.toIdempotentCompletion =
@@ -703,7 +564,6 @@ theorem mapIdempotentCompletion_comp_toIdempotentCompletion [A.HasIdentities] [B
   cases hf
   exact (Subtype.heq_iff_coe_eq (fun _ ↦ by simp [hF x, hF y])).mpr rfl
 
-/-- `F.mapIdempotentCompletion` is faithful whenever `F` is faithful. -/
 theorem mapIdempotentCompletion_isFaithful {F : CStarFunctor A B} (hF : F.IsFaithful) :
     F.mapIdempotentCompletion.IsFaithful :=
   fun _ _ _ _ h ↦ Subtype.ext (hF (congrArg Subtype.val h))
@@ -716,7 +576,6 @@ private lemma comp_proj_sandwich {P Q : A.IdempotentObj} (a₀ : A.Hom P.1 Q.1) 
           simp only [A.comp_assoc]
     _ = A.comp Q.2.1 (A.comp a₀ P.2.1) := by rw [Q.2.2.1, P.2.2.1]
 
-/-- `F.mapIdempotentCompletion` is full whenever `F` is full. -/
 theorem mapIdempotentCompletion_isFull {F : CStarFunctor A B} (hF : F.IsFull) :
     F.mapIdempotentCompletion.IsFull := fun {P Q} g ↦ by
   obtain ⟨a₀, ha₀⟩ := @hF P.1 Q.1 g.1
@@ -729,20 +588,15 @@ section Lift
 
 variable [B.HasIdentities]
 
-/-- Chosen splitting object in `B` representing the image of the $*$-projection `F.map P.2.1`
-for `P : A.IdempotentObj`. -/
 noncomputable def liftIdempotentCompletionObj (F : CStarFunctor A B) (hB : B.IsIdempotentComplete)
     (P : A.IdempotentObj) : B.Obj :=
   (hB.splitsProjection (F.map_isStarProjection P.2.2)).choose
 
-/-- Chosen splitting isometry `F.liftIdempotentCompletionObj hB P → F.obj P.1` witnessing
-the image of the $*$-projection `F.map P.2.1` in `B`. -/
 noncomputable def liftIdempotentCompletionSplitHom (F : CStarFunctor A B)
     (hB : B.IsIdempotentComplete) (P : A.IdempotentObj) :
     B.Hom (F.liftIdempotentCompletionObj hB P) (F.obj P.1) :=
   (hB.splitsProjection (F.map_isStarProjection P.2.2)).choose_spec.choose
 
-/-- Each `liftIdempotentCompletionSplitHom` is an isometry in `B`. -/
 theorem liftIdempotentCompletionSplitHom_isIsometry (F : CStarFunctor A B)
     (hB : B.IsIdempotentComplete) (P : A.IdempotentObj) :
     B.IsIsometry (F.liftIdempotentCompletionSplitHom hB P) :=
@@ -756,7 +610,6 @@ theorem starHom_comp_liftIdempotentCompletionSplitHom (F : CStarFunctor A B)
       B.idObj (F.liftIdempotentCompletionObj hB P) :=
   F.liftIdempotentCompletionSplitHom_isIsometry hB P
 
-/-- Range projection identity `v_P ∘ v_P^* = F.map P.2.1` for `liftIdempotentCompletionSplitHom`. -/
 @[simp, grind =]
 theorem comp_starHom_liftIdempotentCompletionSplitHom (F : CStarFunctor A B)
     (hB : B.IsIdempotentComplete) (P : A.IdempotentObj) :
@@ -764,8 +617,6 @@ theorem comp_starHom_liftIdempotentCompletionSplitHom (F : CStarFunctor A B)
       (B.starHom (F.liftIdempotentCompletionSplitHom hB P)) = F.map P.2.1 :=
   (hB.splitsProjection (F.map_isStarProjection P.2.2)).choose_spec.choose_spec.2
 
-/-- Universal lifting of a $C^*$-functor `F : CStarFunctor A B` into an idempotent-complete unital
-$C^*$-category `B` to a unital $C^*$-functor `A.idempotentCompletion → B`. -/
 noncomputable def liftIdempotentCompletion (F : CStarFunctor A B) (hB : B.IsIdempotentComplete) :
     CStarFunctor A.idempotentCompletion B where
   obj := F.liftIdempotentCompletionObj hB
@@ -786,15 +637,12 @@ lemma liftIdempotentCompletion_obj (F : CStarFunctor A B) (hB : B.IsIdempotentCo
     (P : A.IdempotentObj) :
     (F.liftIdempotentCompletion hB).obj P = F.liftIdempotentCompletionObj hB P := rfl
 
-/-- Explicit formula for `(F.liftIdempotentCompletion hB).map` in terms of
-`liftIdempotentCompletionSplitHom`. -/
 theorem liftIdempotentCompletion_map_eq (F : CStarFunctor A B) (hB : B.IsIdempotentComplete)
     {P Q : A.IdempotentObj} (a : A.idempotentCompletion.Hom P Q) :
     (F.liftIdempotentCompletion hB).map a =
       B.comp (B.starHom (F.liftIdempotentCompletionSplitHom hB Q))
         (B.comp (F.map a.1) (F.liftIdempotentCompletionSplitHom hB P)) := rfl
 
-/-- `F.liftIdempotentCompletion hB` is always a unital $C^*$-functor. -/
 theorem liftIdempotentCompletion_isUnitalFunctor (F : CStarFunctor A B)
     (hB : B.IsIdempotentComplete) :
     (F.liftIdempotentCompletion hB).IsUnitalFunctor := fun P ↦ by
@@ -805,7 +653,6 @@ theorem liftIdempotentCompletion_isUnitalFunctor (F : CStarFunctor A B)
     ← B.comp_assoc (B.starHom _), F.starHom_comp_liftIdempotentCompletionSplitHom hB P,
     B.idObj_comp]
 
-/-- `F.liftIdempotentCompletion hB` is faithful whenever `F` is faithful. -/
 theorem liftIdempotentCompletion_isFaithful (F : CStarFunctor A B)
     (hB : B.IsIdempotentComplete) (hF : F.IsFaithful) :
     (F.liftIdempotentCompletion hB).IsFaithful := fun {P Q} a b hab ↦ Subtype.ext <| hF <| by
@@ -825,7 +672,6 @@ theorem liftIdempotentCompletion_isFaithful (F : CStarFunctor A B)
       _ = F.map c.1 := by rw [c.2]
   rwa [hL a, hL b] at h1
 
-/-- `F.liftIdempotentCompletion hB` is full whenever `F` is full. -/
 theorem liftIdempotentCompletion_isFull (F : CStarFunctor A B)
     (hB : B.IsIdempotentComplete) (hF : F.IsFull) :
     (F.liftIdempotentCompletion hB).IsFull := fun {P Q} g ↦ by
@@ -846,10 +692,6 @@ theorem liftIdempotentCompletion_isFull (F : CStarFunctor A B)
     F.starHom_comp_liftIdempotentCompletionSplitHom hB Q, B.idObj_comp, B.comp_assoc,
     F.starHom_comp_liftIdempotentCompletionSplitHom hB P, B.comp_idObj]
 
-/-- Karoubi recognition theorem: if `F : CStarFunctor A B` is a full and faithful $C^*$-functor
-into an idempotent-complete unital $C^*$-category `B` such that every object of `B` is an
-isometric direct summand of some `F.obj x`, then `F.liftIdempotentCompletion hB` upgrades to a
-`UnitaryEquivalence A.idempotentCompletion B`. -/
 noncomputable def liftIdempotentCompletionUnitaryEquiv (F : CStarFunctor A B)
     (hB : B.IsIdempotentComplete) (hFaithful : F.IsFaithful) (hFull : F.IsFull)
     (hSummand : ∀ y : B.Obj, ∃ (x : A.Obj) (v : B.Hom y (F.obj x)), B.IsIsometry v) :
@@ -897,9 +739,6 @@ section UnitalSource
 
 variable [A.HasIdentities]
 
-/-- Canonical natural family of unitary isomorphisms
-`((F.liftIdempotentCompletion hB).comp A.toIdempotentCompletion).obj x ≅ᵤ F.obj x`
-for any unital $C^*$-functor `F : CStarFunctor A B`. -/
 noncomputable def liftIdempotentCompletionCompIso (F : CStarFunctor A B)
     (hF : F.IsUnitalFunctor) (hB : B.IsIdempotentComplete) (x : A.Obj) :
     B.UnitaryIso (((F.liftIdempotentCompletion hB).comp A.toIdempotentCompletion).obj x)
@@ -918,7 +757,6 @@ lemma liftIdempotentCompletionCompIso_hom (F : CStarFunctor A B) (hF : F.IsUnita
       B.Hom (F.liftIdempotentCompletionObj hB (A.toIdempotentCompletion.obj x)) (F.obj x)) =
       F.liftIdempotentCompletionSplitHom hB (A.toIdempotentCompletion.obj x) := rfl
 
-/-- Naturality of `F.liftIdempotentCompletionCompIso hF hB` with respect to morphisms of `A`. -/
 theorem liftIdempotentCompletionCompIso_naturality (F : CStarFunctor A B)
     (hF : F.IsUnitalFunctor) (hB : B.IsIdempotentComplete) {x y : A.Obj} (f : A.Hom x y) :
     B.comp (F.liftIdempotentCompletionCompIso hF hB y).hom
@@ -969,10 +807,6 @@ private lemma comp_w_isometry_and_proj (F : CStarFunctor A B)
             rw [← B.comp_assoc, hα_nat', B.comp_assoc]
       _ = F.map P.2.1 := by rw [hα_coiso, B.comp_idObj]
 
-/-- Canonical comparison family of unitary isomorphisms `G.obj P ≅ᵤ (F.liftIdempotentCompletion
-hB).obj P` for any unital $C^*$-functor `G : A.idempotentCompletion → B` equipped with a natural
-family of unitary isomorphisms `α : ∀ x, B.UnitaryIso ((G.comp A.toIdempotentCompletion).obj x)
-(F.obj x)`. -/
 noncomputable def liftIdempotentCompletionUniqueIso (F : CStarFunctor A B)
     (hB : B.IsIdempotentComplete) (G : CStarFunctor A.idempotentCompletion B)
     (hG : G.IsUnitalFunctor)
@@ -1031,8 +865,6 @@ lemma liftIdempotentCompletionUniqueIso_hom (F : CStarFunctor A B)
         (B.comp ((α P.1).hom : B.Hom (G.obj (A.toIdempotentCompletion.obj P.1)) (F.obj P.1))
           (G.map (A.idempotentObjIncl P))) := rfl
 
-/-- Naturality of `liftIdempotentCompletionUniqueIso` across all morphisms of
-`A.idempotentCompletion`. -/
 theorem liftIdempotentCompletionUniqueIso_naturality (F : CStarFunctor A B)
     (hB : B.IsIdempotentComplete) (G : CStarFunctor A.idempotentCompletion B)
     (hG : G.IsUnitalFunctor)
@@ -1069,8 +901,6 @@ theorem liftIdempotentCompletionUniqueIso_naturality (F : CStarFunctor A B)
       B.comp_assoc, hw_iso_P, B.comp_idObj]
   simp only [B.comp_assoc, h_vp]
 
-/-- Coherence of `liftIdempotentCompletionUniqueIso` with `liftIdempotentCompletionCompIso` along
-`A.toIdempotentCompletion`. -/
 theorem liftIdempotentCompletionUniqueIso_comp_hom (F : CStarFunctor A B)
     (hF : F.IsUnitalFunctor) (hB : B.IsIdempotentComplete)
     (G : CStarFunctor A.idempotentCompletion B) (hG : G.IsUnitalFunctor)
@@ -1092,10 +922,6 @@ theorem liftIdempotentCompletionUniqueIso_comp_hom (F : CStarFunctor A B)
     (B.comp αx (G.map (A.idempotentCompletion.idObj P₀)))) = αx
   rw [hG P₀, B.comp_idObj, ← B.comp_assoc, hcoiso, B.idObj_comp]
 
-/-- Universal uniqueness of `F.liftIdempotentCompletion hB` up to a natural family of unitary
-isomorphisms: any unital $C^*$-functor `G : A.idempotentCompletion → B` equipped with a natural
-family of unitary isomorphisms `(G.comp A.toIdempotentCompletion).obj x ≅ᵤ F.obj x` is naturally
-unitarily isomorphic to `F.liftIdempotentCompletion hB`. -/
 theorem liftIdempotentCompletion_unique (F : CStarFunctor A B) (hB : B.IsIdempotentComplete)
     (G : CStarFunctor A.idempotentCompletion B) (hG : G.IsUnitalFunctor)
     (α : ∀ x : A.Obj, B.UnitaryIso ((G.comp A.toIdempotentCompletion).obj x) (F.obj x))
@@ -1117,13 +943,8 @@ end UniversalProperty
 
 end CStarFunctor
 
-/-! ### Unitary equivalence characterization of idempotent completeness -/
-
 namespace CStarCategory
 
-/-- Construct a unitary isomorphism `P ≅ᵤ Q` in `C.idempotentCompletion` from a unitary
-isomorphism `u : C.UnitaryIso P.1 Q.1` intertwining the projections
-(`u.hom ∘ P.2.1 = Q.2.1 ∘ u.hom`). -/
 def UnitaryIso.ofIntertwiningProj {C : CStarCategory.{u, v}} [C.HasIdentities]
     {P Q : C.IdempotentObj} (u : C.UnitaryIso P.1 Q.1)
     (hinter : C.comp u.hom P.2.1 = C.comp Q.2.1 u.hom) :
@@ -1145,9 +966,6 @@ lemma UnitaryIso.ofIntertwiningProj_hom_coe {C : CStarCategory.{u, v}} [C.HasIde
     (hinter : C.comp u.hom P.2.1 = C.comp Q.2.1 u.hom) :
     (UnitaryIso.ofIntertwiningProj u hinter).hom.1 = C.comp u.hom P.2.1 := rfl
 
-/-- Any unitary equivalence `e : UnitaryEquivalence A B` between unital $C^*$-categories induces
-a unitary equivalence between their idempotent completions `A.idempotentCompletion` and
-`B.idempotentCompletion`. -/
 noncomputable def UnitaryEquivalence.mapIdempotentCompletion
     {A : CStarCategory.{u₁, v₁}} {B : CStarCategory.{u₂, v₂}}
     [A.HasIdentities] [B.HasIdentities] (e : UnitaryEquivalence A B) :
@@ -1188,9 +1006,6 @@ section Equivalence
 
 variable (A : CStarCategory.{u, v}) [A.HasIdentities]
 
-/-- Any unital $C^*$-category `A` that is already idempotent complete is unitarily equivalent to
-its idempotent completion `A.idempotentCompletion` via `A.toIdempotentCompletion` and
-`(CStarFunctor.id A).liftIdempotentCompletion hA`. -/
 noncomputable def idempotentCompletionUnitaryEquiv (hA : A.IsIdempotentComplete) :
     UnitaryEquivalence A A.idempotentCompletion where
   functor := A.toIdempotentCompletion
@@ -1248,8 +1063,6 @@ lemma idempotentCompletionUnitaryEquiv_inverse (hA : A.IsIdempotentComplete) :
     (A.idempotentCompletionUnitaryEquiv hA).inverse =
       (CStarFunctor.id A).liftIdempotentCompletion hA := rfl
 
-/-- Idempotent completeness transfers back along any unitary equivalence of unital
-$C^*$-categories. -/
 theorem IsIdempotentComplete.of_unitaryEquivalence {A : CStarCategory.{u₁, v₁}}
     {B : CStarCategory.{u₂, v₂}} [A.HasIdentities] [B.HasIdentities]
     (e : UnitaryEquivalence A B) (hB : B.IsIdempotentComplete) :
@@ -1277,16 +1090,12 @@ theorem IsIdempotentComplete.of_unitaryEquivalence {A : CStarCategory.{u₁, v�
             rw [hv_proj, ← e.unitIso_naturality p, ← A.comp_assoc]
       _ = p := by rw [u.starHom_comp_hom, A.idObj_comp]
 
-/-- Idempotent completeness transfers back along any $C^*$-equivalence of unital
-$C^*$-categories. -/
 theorem IsIdempotentComplete.of_cstarEquivalence {A : CStarCategory.{u₁, v₁}}
     {B : CStarCategory.{u₂, v₂}} [A.HasIdentities] [B.HasIdentities]
     (e : CStarEquivalence A B) (hB : B.IsIdempotentComplete) :
     A.IsIdempotentComplete :=
   IsIdempotentComplete.of_unitaryEquivalence e.toUnitaryEquivalence hB
 
-/-- A unital $C^*$-category `A` is idempotent complete if and only if it is unitarily equivalent
-to its idempotent completion `A.idempotentCompletion`. -/
 theorem isIdempotentComplete_iff_nonempty_unitaryEquiv :
     A.IsIdempotentComplete ↔ Nonempty (UnitaryEquivalence A A.idempotentCompletion) :=
   ⟨fun hA ↦ ⟨A.idempotentCompletionUnitaryEquiv hA⟩,
@@ -1295,12 +1104,8 @@ theorem isIdempotentComplete_iff_nonempty_unitaryEquiv :
 
 end Equivalence
 
-/-! ### Non-vacuity witnesses -/
-
 section Witnesses
 
-/-- In the single-object $C^*$-category `ofCStarAlgebra R` of any nontrivial unital $C^*$-algebra
-`R`, the zero projection `0` on any object `x` does not split. -/
 theorem not_splitsProjection_zero_ofCStarAlgebra (R : Type v) [CStarAlgebra R] [Nontrivial R]
     (x : (ofCStarAlgebra.{u, v} R).Obj) :
     ¬ (ofCStarAlgebra.{u, v} R).SplitsProjection
@@ -1312,24 +1117,17 @@ theorem not_splitsProjection_zero_ofCStarAlgebra (R : Type v) [CStarAlgebra R] [
   rw [hv0, (ofCStarAlgebra.{u, v} R).comp_zero] at h1
   exact zero_ne_one (show (0 : R) = 1 from h1)
 
-/-- For any nontrivial unital $C^*$-algebra `R`, the single-object $C^*$-category
-`ofCStarAlgebra R` is not idempotent complete. -/
 theorem not_isIdempotentComplete_ofCStarAlgebra (R : Type v) [CStarAlgebra R] [Nontrivial R] :
     ¬ (ofCStarAlgebra.{u, v} R).IsIdempotentComplete := fun h ↦
   let u₀ : (ofCStarAlgebra.{u, v} R).Obj := PUnit.unit
   not_splitsProjection_zero_ofCStarAlgebra R u₀
     (h ((ofCStarAlgebra.{u, v} R).isStarProjection_zero u₀))
 
-/-- Negative non-vacuity witness: `ofCStarAlgebra ℂ` has nontrivial morphism spaces, yet is not
-idempotent complete because the zero projection `0` does not split. -/
 theorem not_isIdempotentComplete_ofCStarAlgebra_complex :
     Nontrivial ((ofCStarAlgebra.{0, 0} ℂ).Hom PUnit.unit PUnit.unit) ∧
       ¬ (ofCStarAlgebra.{0, 0} ℂ).IsIdempotentComplete :=
   ⟨inferInstanceAs (Nontrivial ℂ), not_isIdempotentComplete_ofCStarAlgebra ℂ⟩
 
-/-- Positive non-vacuity witness: `(ofCStarAlgebra ℂ).idempotentCompletion` is idempotent
-complete, separates the projections `0` and `1` into non-isomorphic objects (making `Obj`
-nontrivial), and has nontrivial morphism space on `(PUnit.unit, 1)`. -/
 theorem isIdempotentComplete_idempotentCompletion_complex :
     let A₁ := ofCStarAlgebra.{0, 0} ℂ
     let u₀ : A₁.Obj := PUnit.unit

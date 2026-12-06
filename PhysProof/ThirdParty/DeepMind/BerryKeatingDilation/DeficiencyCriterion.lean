@@ -27,41 +27,7 @@ import Mathlib.Analysis.Complex.RealDeriv
 import TauCeti.Analysis.Distribution.TestFunction.LineDeriv
 import TauCeti.Analysis.Distribution.TestFunction.SmulLeft
 
-/-!
-# Distributional Deficiency Criterion for the Transported BBM Operator
-
-This module characterizes the distributional annihilator of `Δ 𝓓₀` on `(0, ∞)` as period-one
-distributions, constructs the weak distributional dilation pairing `(D - μ) g` for `g ∈ L²(ℝ₊)`,
-establishes its agreement with the classical `(D - μ) G` expression on `C¹(0, ∞) ∩ L²(ℝ₊)`, and
-proves the distributional deficiency criterion
-`g ∈ ker(T† - μ) ↔ IsPeriodOneDistribution (weakDilationSub μ g)` together with unitary
-transport onto `formalBbmCoreOp` (`arXiv:2607.19067v1`).
-
-## Main declarations
-
-* `Papers.«arxiv-2607.19067».shiftLeftDistribution`,
-  `Papers.«arxiv-2607.19067».IsPeriodOneDistribution`,
-  `Papers.«arxiv-2607.19067».forall_complexPairing_testShiftDiff_eq_zero_iff`,
-  `Papers.«arxiv-2607.19067».isPeriodOneDistribution_ofFun_iff`: period-one distributions and
-  annihilation of `Δ 𝓓₀`.
-* `Papers.«arxiv-2607.19067».weakDilationPairing`, `Papers.«arxiv-2607.19067».weakDilationSub`,
-  `Papers.«arxiv-2607.19067».weakDilationSub_toLp_of_contDiffOn`,
-  `Papers.«arxiv-2607.19067».mem_deficiencySubspace_transportedMinimalOp_iff`,
-  `Papers.«arxiv-2607.19067».mem_deficiencySubspace_of_contDiffOn_period_one`,
-  `Papers.«arxiv-2607.19067».formalBbmCoreOpDeficiencyEquiv`: distributional deficiency criterion
-  and transport to `H̃_{η₀}`.
-
-## Source correspondence
-
-* Weak pairing (`supp.tex` `eq:S-weak-pairing`, L299--308): `weakDilationPairing`,
-  `weakDilationSub`, `weakDilationPairing_eq_conj_complexPairing`,
-  `weakDilationSub_toLp_of_contDiffOn`.
-* Lemma S9 (`supp.tex` `lem:S-annihilator`): `shiftLeftDistribution`, `IsPeriodOneDistribution`,
-  `forall_apply_testShiftDiffRealCLM_eq_zero_iff`,
-  `forall_complexPairing_testShiftDiff_eq_zero_iff`, `isPeriodOneDistribution_ofFun_iff`.
-* Lemma S10 (`supp.tex` `lem:S-defcriterion`): `mem_deficiencySubspace_transportedMinimalOp_iff`,
-  `mem_deficiencySubspace_of_contDiffOn_period_one`.
--/
+/-! Distributional Deficiency Criterion for the Transported BBM Operator — This module characterizes the distributional annihilator of `Δ 𝓓₀` on `(0, ∞)` as period-one. -/
 
 public section
 noncomputable section
@@ -70,41 +36,30 @@ namespace PhysProof.ThirdParty.DeepMind.BerryKeatingDilation
 open MeasureTheory Set Filter TopologicalSpace ContinuousLinearMap
 open scoped InnerProductSpace Distributions ENNReal Topology ContDiff LinearPMap
 
-/-! ### 1. Unit-translated distributions and annihilator of `Δ 𝓓₀` -/
-
-/-- Continuous `ℝ`-linear right shift `(Ŝ φ)(x) = φ(x - 1)` on `𝓓((0, ∞), ℝ)`. -/
 def testRightShiftRealCLM : 𝓓(posHalfLineOpens, ℝ) →L[ℝ] 𝓓(posHalfLineOpens, ℝ) :=
   (TestFunction.postcompCLM (𝕜 := ℝ) Complex.reCLM).comp
     (testRightShiftCLM.comp (TestFunction.postcompCLM (𝕜 := ℝ) Complex.ofRealCLM))
-/-- Explicit formula for `testRightShiftRealCLM`. -/
 theorem testRightShiftRealCLM_def :
     testRightShiftRealCLM = (TestFunction.postcompCLM (𝕜 := ℝ) Complex.reCLM).comp
       (testRightShiftCLM.comp (TestFunction.postcompCLM (𝕜 := ℝ) Complex.ofRealCLM)) := (rfl)
-/-- Pointwise evaluation of `testRightShiftRealCLM`. -/
 @[simp] theorem testRightShiftRealCLM_apply (φ : 𝓓(posHalfLineOpens, ℝ)) (x : ℝ) :
     testRightShiftRealCLM φ x = φ (x - 1) := by
   simp only [testRightShiftRealCLM_def, ContinuousLinearMap.comp_apply,
     TestFunction.postcompCLM_apply, Function.comp_apply, testRightShiftCLM_apply,
     testRightShift_eq_sub, Complex.ofRealCLM_apply, Complex.reCLM_apply, Complex.ofReal_re]
 
-/-- Continuous `ℝ`-linear shift-difference map `Δ = I - Ŝ` on `𝓓((0, ∞), ℝ)`. -/
 def testShiftDiffRealCLM : 𝓓(posHalfLineOpens, ℝ) →L[ℝ] 𝓓(posHalfLineOpens, ℝ) :=
   ContinuousLinearMap.id ℝ 𝓓(posHalfLineOpens, ℝ) - testRightShiftRealCLM
-/-- Explicit formula for `testShiftDiffRealCLM`. -/
 theorem testShiftDiffRealCLM_def : testShiftDiffRealCLM =
     ContinuousLinearMap.id ℝ 𝓓(posHalfLineOpens, ℝ) - testRightShiftRealCLM := (rfl)
-/-- Pointwise evaluation of `testShiftDiffRealCLM`. -/
 @[simp] theorem testShiftDiffRealCLM_apply (φ : 𝓓(posHalfLineOpens, ℝ)) (x : ℝ) :
     testShiftDiffRealCLM φ x = φ x - φ (x - 1) := by
   change φ x - testRightShiftRealCLM φ x = φ x - φ (x - 1); rw [testRightShiftRealCLM_apply]
 
-/-- Distributional unit left translation `R ↦ R(· + 1)` on `𝓓'((0, ∞), ℂ)`. -/
 def shiftLeftDistribution : 𝓓'(posHalfLineOpens, ℂ) →L[ℝ] 𝓓'(posHalfLineOpens, ℂ) :=
   testRightShiftRealCLM.precompCompactConvergenceCLM ℂ
-/-- Explicit formula for `shiftLeftDistribution`. -/
 theorem shiftLeftDistribution_def :
     shiftLeftDistribution = testRightShiftRealCLM.precompCompactConvergenceCLM ℂ := (rfl)
-/-- Evaluation of `shiftLeftDistribution` on a real test function. -/
 @[simp] theorem shiftLeftDistribution_apply (R : 𝓓'(posHalfLineOpens, ℂ))
     (φ : 𝓓(posHalfLineOpens, ℝ)) :
     shiftLeftDistribution R φ = R (testRightShiftRealCLM φ) := (rfl)
@@ -121,23 +76,18 @@ private theorem testShiftDiff_postcomp_ofRealCLM (φ : 𝓓(posHalfLineOpens, �
     Pi.sub_apply, TestFunction.postcompCLM_apply, Function.comp_apply, testRightShift_eq_sub,
     testShiftDiffRealCLM_apply, map_sub]
 
-/-- Complex pairing of `shiftLeftDistribution R` equals pairing of `R` with `testRightShift`. -/
 @[simp] theorem complexPairing_shiftLeftDistribution (R : 𝓓'(posHalfLineOpens, ℂ))
     (ψ : TestDomain) :
     (shiftLeftDistribution R).complexPairing ψ = R.complexPairing (testRightShift ψ) := by
   simp only [Distribution.complexPairing_apply, shiftLeftDistribution_apply,
     testRightShiftRealCLM_postcomp]
 
-/-- Predicate asserting that `R ∈ 𝓓'((0, ∞), ℂ)` satisfies `R(· + 1) = R`. -/
 def IsPeriodOneDistribution (R : 𝓓'(posHalfLineOpens, ℂ)) : Prop := shiftLeftDistribution R = R
-/-- Unfolding characterization of `IsPeriodOneDistribution`. -/
 theorem isPeriodOneDistribution_def (R : 𝓓'(posHalfLineOpens, ℂ)) :
     IsPeriodOneDistribution R ↔ shiftLeftDistribution R = R := Iff.rfl
-/-- Simp characterization of `IsPeriodOneDistribution`. -/
 @[simp] theorem isPeriodOneDistribution_iff {R : 𝓓'(posHalfLineOpens, ℂ)} :
     IsPeriodOneDistribution R ↔ shiftLeftDistribution R = R := Iff.rfl
 
-/-- `R ∈ 𝓓'((0, ∞), ℂ)` annihilates all real shift differences `Δ φ` iff `R` is period-one. -/
 theorem forall_apply_testShiftDiffRealCLM_eq_zero_iff (R : 𝓓'(posHalfLineOpens, ℂ)) :
     (∀ φ : 𝓓(posHalfLineOpens, ℝ), R (testShiftDiffRealCLM φ) = 0) ↔
       IsPeriodOneDistribution R := by
@@ -148,7 +98,6 @@ theorem forall_apply_testShiftDiffRealCLM_eq_zero_iff (R : 𝓓'(posHalfLineOpen
   · rw [testShiftDiffRealCLM_def, sub_apply, ContinuousLinearMap.id_apply, map_sub,
       ← shiftLeftDistribution_apply, h, sub_self]
 
-/-- `R ∈ 𝓓'((0, ∞), ℂ)` annihilates `Δ 𝓓₀` under `complexPairing` iff `R` is period-one. -/
 theorem forall_complexPairing_testShiftDiff_eq_zero_iff (R : 𝓓'(posHalfLineOpens, ℂ)) :
     (∀ ψ : TestDomain, R.complexPairing (testShiftDiff ψ) = 0) ↔ IsPeriodOneDistribution R := by
   rw [← forall_apply_testShiftDiffRealCLM_eq_zero_iff]; refine ⟨fun h φ ↦ ?_, fun h ψ ↦ ?_⟩
@@ -170,7 +119,6 @@ private theorem locallyIntegrableOn_shift_add_one {r : ℝ → ℂ}
     (Homeomorph.addRight (1 : ℝ)).measurableEmbedding).2
     (hr _ hK1 (hK.image (continuous_id.add continuous_const)))
 
-/-- Pullback of a regular distribution `Distribution.ofFun` on `(0, ∞)` under unit shift. -/
 theorem shiftLeftDistribution_ofFun {r : ℝ → ℂ}
     (hr : LocallyIntegrableOn r (Set.Ioi (0 : ℝ)) volume) :
     shiftLeftDistribution (Distribution.ofFun posHalfLineOpens r volume ⊤) =
@@ -184,8 +132,6 @@ theorem shiftLeftDistribution_ofFun {r : ℝ → ℂ}
     (integral_add_right_eq_self (μ := (volume : Measure ℝ))
       (fun y : ℝ ↦ φ (y - 1) • r y) (1 : ℝ)).symm
 
-/-- A locally integrable function `r` on `(0, ∞)` defines a period-one distribution iff
-`r(x + 1) = r(x)` almost everywhere on `(0, ∞)`. -/
 theorem isPeriodOneDistribution_ofFun_iff {r : ℝ → ℂ}
     (hr : LocallyIntegrableOn r (Set.Ioi (0 : ℝ)) volume) :
     IsPeriodOneDistribution (Distribution.ofFun posHalfLineOpens r volume ⊤) ↔
@@ -199,21 +145,15 @@ theorem isPeriodOneDistribution_ofFun_iff {r : ℝ → ℂ}
     rwa [coe_posHalfLineOpens, ← halfLineMeasure_def] at hae
   · rwa [coe_posHalfLineOpens, ← halfLineMeasure_def]
 
-/-! ### 2. Weak distributional dilation `[D - μ] g` and deficiency criterion -/
-
-/-- Sesquilinear weak pairing `⟨[D - μ] g, f⟩_w := ⟪g, (D - conj μ) f⟫_{L²(ℝ₊)}`. -/
 def weakDilationPairing (μ : ℂ) (g : HalfLineL2) (f : TestDomain) : ℂ :=
   ⟪g, testDomainToL2 (testDilation f - starRingEnd ℂ μ • f)⟫_ℂ
-/-- Explicit formula for `weakDilationPairing`. -/
 theorem weakDilationPairing_def (μ : ℂ) (g : HalfLineL2) (f : TestDomain) :
     weakDilationPairing μ g f =
       ⟪g, testDomainToL2 (testDilation f - starRingEnd ℂ μ • f)⟫_ℂ := (rfl)
-/-- Simp evaluation of `weakDilationPairing`. -/
 @[simp] theorem weakDilationPairing_apply (μ : ℂ) (g : HalfLineL2) (f : TestDomain) :
     weakDilationPairing μ g f =
       ⟪g, testDomainToL2 (testDilation f - starRingEnd ℂ μ • f)⟫_ℂ := (rfl)
 
-/-- Pointwise complex conjugation `f ↦ conj ∘ f` on `C_c^∞(0, ∞)`. -/
 def conjTestDomain : TestDomain ≃ₗ⋆[ℂ] TestDomain where
   toFun f := TestFunction.postcompCLM (𝕜 := ℝ) Complex.conjCLE.toContinuousLinearMap f
   invFun f := TestFunction.postcompCLM (𝕜 := ℝ) Complex.conjCLE.toContinuousLinearMap f
@@ -221,26 +161,20 @@ def conjTestDomain : TestDomain ≃ₗ⋆[ℂ] TestDomain where
   right_inv f := by ext x; simp
   map_add' _ _ := by ext x; simp
   map_smul' _ _ := by ext x; simp
-/-- Explicit formula for `conjTestDomain`. -/
 theorem conjTestDomain_def (f : TestDomain) : conjTestDomain f =
     TestFunction.postcompCLM (𝕜 := ℝ) Complex.conjCLE.toContinuousLinearMap f := (rfl)
-/-- Pointwise evaluation of `conjTestDomain`. -/
 @[simp] theorem conjTestDomain_apply (f : TestDomain) (x : ℝ) :
     conjTestDomain f x = starRingEnd ℂ (f x) := (rfl)
-/-- `conjTestDomain` is an involution. -/
 @[simp] theorem conjTestDomain_conjTestDomain (f : TestDomain) :
     conjTestDomain (conjTestDomain f) = f := conjTestDomain.apply_symm_apply f
-/-- `conjTestDomain` commutes with `testShiftDiff`. -/
 @[simp] theorem conjTestDomain_testShiftDiff (f : TestDomain) :
     conjTestDomain (testShiftDiff f) = testShiftDiff (conjTestDomain f) := by
   ext x; simp only [conjTestDomain_apply, testShiftDiff_apply, shiftDiffFun_apply, map_sub,
     rightShiftFun_def]; split_ifs <;> simp
 
-/-- Continuous `ℝ`-linear differential map `φ ↦ 2 x φ' + φ` on `𝓓((0, ∞), ℝ)`. -/
 def formalDilationAdjRealCLM : 𝓓(posHalfLineOpens, ℝ) →L[ℝ] 𝓓(posHalfLineOpens, ℝ) :=
   (2 : ℝ) • (TestFunction.smulLeftCLM (n := (⊤ : ℕ∞)) contDiff_id).comp
     (TestFunction.lineDerivCLM ℝ (1 : ℝ)) + ContinuousLinearMap.id ℝ 𝓓(posHalfLineOpens, ℝ)
-/-- Pointwise evaluation of `formalDilationAdjRealCLM`. -/
 @[simp] theorem formalDilationAdjRealCLM_apply (φ : 𝓓(posHalfLineOpens, ℝ)) (x : ℝ) :
     formalDilationAdjRealCLM φ x = 2 * x * deriv (φ : ℝ → ℝ) x + φ x := by
   change ((2 : ℝ) • (TestFunction.smulLeftCLM (n := (⊤ : ℕ∞)) contDiff_id)
@@ -259,11 +193,9 @@ private theorem locallyIntegrableOn_halfLineL2 (g : HalfLineL2) :
   rw [IntegrableOn, hres]; have : Fact (halfLineMeasure K < ⊤) := ⟨hK.measure_lt_top⟩
   exact ((Lp.memLp g).restrict K).integrable one_le_two
 
-/-- Schwartz distribution `(D - μ) g ∈ 𝓓'((0, ∞), ℂ)` associated to `g ∈ L²(ℝ₊)` and `μ ∈ ℂ`. -/
 def weakDilationSub (μ : ℂ) (g : HalfLineL2) : 𝓓'(posHalfLineOpens, ℂ) :=
   let Rg : 𝓓'(posHalfLineOpens, ℂ) := Distribution.ofFun posHalfLineOpens (g : ℝ → ℂ) volume ⊤
   Complex.I • (formalDilationAdjRealCLM.precompCompactConvergenceCLM ℂ Rg) - μ • Rg
-/-- Explicit formula for `weakDilationSub`. -/
 theorem weakDilationSub_def (μ : ℂ) (g : HalfLineL2) : weakDilationSub μ g =
     Complex.I • (formalDilationAdjRealCLM.precompCompactConvergenceCLM ℂ
       (Distribution.ofFun posHalfLineOpens (g : ℝ → ℂ) volume ⊤)) -
@@ -281,7 +213,6 @@ private theorem integrable_testDomain_mul_loc {r : ℝ → ℂ}
   conv_rhs => rw [← Complex.re_add_im (ψ x)]
   ring
 
-/-- Integral formula for the complex pairing of `weakDilationSub μ g` with `φ ∈ C_c^∞(0, ∞)`. -/
 theorem complexPairing_weakDilationSub (μ : ℂ) (g : HalfLineL2) (φ : TestDomain) :
     (weakDilationSub μ g).complexPairing φ = ∫ x in Set.Ioi (0 : ℝ),
       (g : ℝ → ℂ) x * (Complex.I * (2 * (x : ℂ) * deriv (φ : ℝ → ℂ) x + φ x) - μ * φ x) := by
@@ -330,7 +261,6 @@ theorem complexPairing_weakDilationSub (μ : ℂ) (g : HalfLineL2) (φ : TestDom
     ← integral_const_mul, ← integral_sub hint1 hint2]
   exact setIntegral_congr_fun measurableSet_Ioi fun x _ ↦ by rw [hψ_val]; ring
 
-/-- Bridge between `weakDilationPairing` and `complexPairing` of `weakDilationSub`. -/
 theorem weakDilationPairing_eq_conj_complexPairing (μ : ℂ) (g : HalfLineL2) (f : TestDomain) :
     weakDilationPairing μ g f =
       starRingEnd ℂ ((weakDilationSub μ g).complexPairing (conjTestDomain f)) := by
@@ -353,8 +283,6 @@ private theorem continuousOn_dilationDiffFun_sub (μ : ℂ) {G : ℝ → ℂ}
     (((continuousOn_const.mul Complex.continuous_ofReal.continuousOn).mul hdG).add
       hG.continuousOn)).sub (continuousOn_const.mul hG.continuousOn)
 
-/-- For `G ∈ C¹(0, ∞) ∩ L²(ℝ₊)`, `weakDilationSub μ (hg.toLp G)` agrees with the regular
-distribution generated by `(D - μ) G`. -/
 theorem weakDilationSub_toLp_of_contDiffOn (μ : ℂ) {G : ℝ → ℂ}
     (hG : ContDiffOn ℝ 1 G (Set.Ioi (0 : ℝ))) (hg : MemLp G 2 halfLineMeasure) :
     weakDilationSub μ (hg.toLp G) = Distribution.ofFun posHalfLineOpens
@@ -426,8 +354,6 @@ theorem weakDilationSub_toLp_of_contDiffOn (μ : ℂ) {G : ℝ → ℂ}
   exact sub_eq_zero.mp ((intervalIntegral.integral_sub hf₁.intervalIntegrable
     hf₂.intervalIntegrable).symm.trans hint0)
 
-/-- **Distributional deficiency criterion**: `g ∈ L²(ℝ₊)` lies in `ker(T† - μ)` if and only if
-`(D - μ) g` is a period-one distribution on `(0, ∞)`. -/
 theorem mem_deficiencySubspace_transportedMinimalOp_iff (μ : ℂ) (g : HalfLineL2) :
     g ∈ transportedMinimalOp.deficiencySubspace μ ↔
       IsPeriodOneDistribution (weakDilationSub μ g) := by
@@ -459,8 +385,6 @@ theorem mem_deficiencySubspace_transportedMinimalOp_iff (μ : ℂ) (g : HalfLine
       weakDilationPairing_eq_conj_complexPairing, conjTestDomain_testShiftDiff,
       hper (conjTestDomain f), map_zero]
 
-/-- Smooth/`C¹` deficiency criterion: if `G ∈ C¹(0, ∞) ∩ L²(ℝ₊)` satisfies
-`(D - μ) G(x + 1) = (D - μ) G(x)` for all `x > 0`, then `G` lies in `ker(T† - μ)`. -/
 theorem mem_deficiencySubspace_of_contDiffOn_period_one {μ : ℂ} {G : ℝ → ℂ}
     (hG : ContDiffOn ℝ 1 G (Set.Ioi (0 : ℝ))) (hg : MemLp G 2 halfLineMeasure)
     (hper : ∀ x : ℝ, 0 < x →
@@ -501,13 +425,10 @@ private def unitaryConjDeficiencyEquiv {H H' : Type*} [NormedAddCommGroup H]
   map_add' _ _ := Subtype.ext (map_add U _ _)
   map_smul' c _ := Subtype.ext (map_smul U c _)
 
-/-- Linear equivalence transporting deficiency subspaces of `transportedMinimalOp` onto those of
-`formalBbmCoreOp` via `Δ̄⁻¹`. -/
 def formalBbmCoreOpDeficiencyEquiv (μ : ℂ) :
     transportedMinimalOp.deficiencySubspace μ ≃ₗ[ℂ] formalBbmCoreOp.deficiencySubspace μ :=
   (unitaryConjDeficiencyEquiv completedShiftDiff.symm dense_transportedMinimalOp_domain μ).trans
     (LinearEquiv.ofEq _ _ (congrArg (fun S ↦ S.deficiencySubspace μ) formalBbmCoreOp_def.symm))
-/-- Underlying `H̃_{η₀}` vector of `formalBbmCoreOpDeficiencyEquiv`. -/
 @[simp] theorem coe_formalBbmCoreOpDeficiencyEquiv (μ : ℂ)
     (g : transportedMinimalOp.deficiencySubspace μ) :
     (formalBbmCoreOpDeficiencyEquiv μ g : BbmCompletion) =

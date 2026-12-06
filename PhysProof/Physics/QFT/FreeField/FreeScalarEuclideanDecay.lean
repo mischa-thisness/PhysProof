@@ -1,16 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarVacuumSpectralProjection
 import PhysProof.Physics.QFT.Constructive.SpectralCorrelationDecay
 
-/-!
-# Euclidean decay for the actual free scalar field
-
-The energy marginal of the PVM generating the public translations defines the
-Euclidean semigroup. Its zero-energy projection is the actual vacuum rank-one
-operator, and the complementary spectral support starts at `2 * π * m`.
-Consequently the centered operator and every connected two-state correlation
-decay with this rate. These are Euclidean-time estimates, not spacelike
-clustering or generic Osterwalder--Schrader reconstruction.
--/
+/-! Euclidean decay for the actual free scalar field — The energy marginal of the PVM generating the public translations defines the Euclidean semigroup. -/
 
 noncomputable section
 open MeasureTheory
@@ -20,24 +11,20 @@ open BoseFockSpace
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- The Laplace calculus of the same energy PVM that generates public translations. -/
 def evolution (τ : ℝ) (hτ : 0 ≤ τ) :
     BoseFockSpace (OneParticleSpace m hm) →L[ℂ] BoseFockSpace (OneParticleSpace m hm) :=
   SpectralCorrelationDecay.laplaceOp
     ((FreeScalarTranslationSpectrum.momentumPVM m hm).marginalPVMB 0) τ hτ
 
-/-- Projection onto the normalized, actual Fock vacuum. -/
 def vacuumProjection :
     BoseFockSpace (OneParticleSpace m hm) →L[ℂ] BoseFockSpace (OneParticleSpace m hm) :=
   InnerProductSpace.rankOne ℂ (vacuum (OneParticleSpace m hm))
     (vacuum (OneParticleSpace m hm))
 
-/-- Remove the actual vacuum component. -/
 def centered :
     BoseFockSpace (OneParticleSpace m hm) →L[ℂ] BoseFockSpace (OneParticleSpace m hm) :=
   ContinuousLinearMap.id ℂ (BoseFockSpace (OneParticleSpace m hm)) - vacuumProjection m hm
 
-/-- The connected correlation subtracts the actual normalized vacuum coefficient. -/
 def connected (u v : BoseFockSpace (OneParticleSpace m hm)) (τ : ℝ) (hτ : 0 ≤ τ) : ℂ :=
   inner ℂ u (evolution m hm τ hτ v) -
     inner ℂ u (vacuum (OneParticleSpace m hm)) *
@@ -73,12 +60,10 @@ theorem norm_centered_le (v : BoseFockSpace (OneParticleSpace m hm)) : ‖center
   exact (((FreeScalarTranslationSpectrum.momentumPVM m hm).marginalPVMB 0).proj
     (Set.Ici (2 * Real.pi * m)) measurableSet_Ici).norm_apply_le v
 
-/-- The actual evolution begins at the identity. -/
 theorem evolution_zero : evolution m hm 0 (le_refl 0) =
     ContinuousLinearMap.id ℂ (BoseFockSpace (OneParticleSpace m hm)) :=
   SpectralCorrelationDecay.laplaceOp_zero _
 
-/-- Composition adds nonnegative Euclidean times. -/
 theorem evolution_add {τ₁ τ₂ : ℝ} (hτ₁ : 0 ≤ τ₁) (hτ₂ : 0 ≤ τ₂) :
     (evolution m hm τ₁ hτ₁).comp (evolution m hm τ₂ hτ₂) =
       evolution m hm (τ₁ + τ₂) (add_nonneg hτ₁ hτ₂) :=
@@ -90,7 +75,6 @@ theorem evolution_vacuumProjection (τ : ℝ) (hτ : 0 ≤ τ)
   rw [vacuumProjection_eq_zeroProjection]
   exact SpectralCorrelationDecay.laplaceOp_zeroProjection _ τ hτ v
 
-/-- The normalized vacuum is fixed at every nonnegative Euclidean time. -/
 theorem evolution_vacuum (τ : ℝ) (hτ : 0 ≤ τ) :
     evolution m hm τ hτ (vacuum (OneParticleSpace m hm)) = vacuum (OneParticleSpace m hm) := by
   have hfix : vacuumProjection m hm (vacuum (OneParticleSpace m hm)) =
@@ -106,7 +90,6 @@ theorem evolution_centered (τ : ℝ) (hτ : 0 ≤ τ) (v : BoseFockSpace (OnePa
   change evolution m hm τ hτ (v - vacuumProjection m hm v) = _
   rw [map_sub, evolution_vacuumProjection]
 
-/-- Exponential decay of every vector after removing its vacuum component. -/
 theorem norm_evolution_centered_le (τ : ℝ) (hτ : 0 ≤ τ)
     (v : BoseFockSpace (OneParticleSpace m hm)) :
     ‖evolution m hm τ hτ (centered m hm v)‖ ≤
@@ -119,7 +102,6 @@ theorem norm_sub_vacuum_le (τ : ℝ) (hτ : 0 ≤ τ) (v : BoseFockSpace (OnePa
   rw [← evolution_centered]
   exact norm_evolution_centered_le m hm τ hτ v
 
-/-- The actual operator approaches the vacuum projection in operator norm. -/
 theorem norm_evolution_sub_vacuumProjection_le (τ : ℝ) (hτ : 0 ≤ τ) :
     ‖evolution m hm τ hτ - vacuumProjection m hm‖ ≤ Real.exp (-(2 * Real.pi * m) * τ) := by
   apply ContinuousLinearMap.opNorm_le_bound _ (Real.exp_pos _).le
@@ -127,7 +109,6 @@ theorem norm_evolution_sub_vacuumProjection_le (τ : ℝ) (hτ : 0 ≤ τ) :
   exact (norm_sub_vacuum_le m hm τ hτ v).trans
     (mul_le_mul_of_nonneg_left (norm_centered_le m hm v) (Real.exp_pos _).le)
 
-/-- Exact centered-state expression for the connected correlation. -/
 theorem connected_eq_centered (u v : BoseFockSpace (OneParticleSpace m hm)) (τ : ℝ) (hτ : 0 ≤ τ) :
     connected m hm u v τ hτ =
       inner ℂ (centered m hm u) (evolution m hm τ hτ (centered m hm v)) := by
@@ -149,7 +130,6 @@ theorem connected_eq_centered (u v : BoseFockSpace (OneParticleSpace m hm)) (τ 
         (inner ℂ (vacuum (OneParticleSpace m hm)) v)).symm)
   exact h1.trans h
 
-/-- Two-state connected decay, with both actual centered norms and prefactor one. -/
 theorem norm_connected_le (u v : BoseFockSpace (OneParticleSpace m hm)) (τ : ℝ) (hτ : 0 ≤ τ) :
     ‖connected m hm u v τ hτ‖ ≤ Real.exp (-(2 * Real.pi * m) * τ) *
       ‖centered m hm u‖ * ‖centered m hm v‖ := by
@@ -157,8 +137,6 @@ theorem norm_connected_le (u v : BoseFockSpace (OneParticleSpace m hm)) (τ : �
   exact SpectralCorrelationDecay.norm_correlation_le_of_gapped _ hτ _
     (above_threshold_centered m hm v)
 
-/-- A real test gives a nonzero excitation with nonzero connected correlation at
-zero time and strict norm contraction at every positive Euclidean time. -/
 theorem oneParticle_control :
     ∃ f : SchwartzSpace4, massShellRestriction m hm f ≠ 0 ∧
       let Ψ := oneParticleEmbedding (OneParticleSpace m hm) (massShellRestriction m hm f)
@@ -189,10 +167,6 @@ example (τ : ℝ) (hτ : 0 ≤ τ) :
       Real.exp (-(2 * Real.pi * 1) * τ) :=
   norm_evolution_sub_vacuumProjection_le 1 one_pos τ hτ
 
-#check evolution
-#check norm_evolution_sub_vacuumProjection_le
-#check norm_connected_le
-#check oneParticle_control
 assert_pure_kernel evolution
 assert_pure_kernel vacuumProjection
 assert_pure_kernel centered
@@ -213,10 +187,5 @@ assert_pure_kernel norm_evolution_sub_vacuumProjection_le
 assert_pure_kernel connected_eq_centered
 assert_pure_kernel norm_connected_le
 assert_pure_kernel oneParticle_control
-#print axioms evolution_vacuum
-#print axioms evolution_add
-#print axioms norm_evolution_sub_vacuumProjection_le
-#print axioms norm_connected_le
-#print axioms oneParticle_control
 
 end PhysProof.FreeScalarEuclideanDecay

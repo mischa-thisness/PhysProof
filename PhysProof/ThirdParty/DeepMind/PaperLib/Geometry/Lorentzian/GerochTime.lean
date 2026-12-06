@@ -34,48 +34,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Distance
 import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
 import TauCeti.Geometry.Manifold.Riemannian.WithMetric.Basic
 
-/-!
-# Geroch's Volume Cauchy Time Function and Causal Slab Compactness
-
-This module constructs Geroch's continuous Cauchy time function on any Lipschitz globally
-hyperbolic Lorentzian manifold `(X, g, τ)` and proves compactness of causal past/future
-intersections with time slabs:
-
-* **Time-reversal of Cauchy time functions**:
-  `Lorentzian.isCauchyTimeFunction_neg_reverse` shows that if `τ₀` is a Cauchy time function for
-  `τ`, then `-τ₀` is a Cauchy time function for `Lorentzian.reverseTimeOrientation τ`.
-* **Geroch's volume Cauchy time function**:
-  `Lorentzian.exists_isCauchyTimeFunction_of_isLipGloballyHyperbolic` covers `(X, g, τ)` by
-  countably many `Lorentzian.FlatConeChart` cylinders, forms the normalized convergent series of
-  coordinate Lebesgue volumes of `J^-(p)` and `J^+(p)`, proves that `J^∓(p) \ I^∓(p)` meets every
-  vertical coordinate fiber in at most one point (hence has Lebesgue measure zero by Tonelli's
-  theorem), deduces continuity of `p ↦ V(J^∓(p))` by dominated convergence on indicator functions,
-  strict monotonicity along nontrivial causal pairs, and divergence `τ₀(γ(t)) → ±∞` along every
-  inextendible locally Lipschitz future-causal curve `γ`.
-* **Causal slab compactness**:
-  `Lorentzian.isCompact_lipCausalFuture_inter_le_of_isCauchyTimeFunction` and
-  `Lorentzian.isCompact_lipCausalPast_inter_ge_of_isCauchyTimeFunction` prove that for any compact
-  `K ⊆ X` and `a, b : ℝ`, `{y | ∃ x ∈ K, LipCausalLe τ x y} ∩ {y | τ₀ y ≤ b}` and
-  `{x | ∃ y ∈ K, LipCausalLe τ x y} ∩ {x | a ≤ τ₀ x}` are compact.
-* **Non-vacuity witness**: `Lorentzian.gerochTime_minkowski2_witness` on `2`-dimensional Minkowski
-  spacetime.
-
-## Main declarations
-
-* `Lorentzian.isCauchyTimeFunction_neg_reverse`
-* `Lorentzian.exists_isCauchyTimeFunction_of_isLipGloballyHyperbolic`
-* `Lorentzian.isClosed_lipCausalFuture_of_isCompact`
-* `Lorentzian.isCompact_lipCausalFuture_inter_le_of_isCauchyTimeFunction`
-* `Lorentzian.isCompact_lipCausalPast_inter_ge_of_isCauchyTimeFunction`
-* `Lorentzian.gerochTime_minkowski2_witness`
-
-## References
-
-* R. Geroch, *Domain of dependence*, J. Math. Phys. **11** (1970), 437--449.
-* S. W. Hawking and G. F. R. Ellis, *The Large Scale Structure of Space-Time*, Proposition 6.6.8.
-* A. N. Bernal and M. Sánchez, *Smoothness of time functions and the metric splitting of globally
-  hyperbolic spacetimes*, Commun. Math. Phys. **257** (2005), 43--50.
--/
+/-! Geroch's Volume Cauchy Time Function and Causal Slab Compactness — This module constructs Geroch's continuous Cauchy time function on any Lipschitz globally. -/
 
 public section
 
@@ -115,11 +74,7 @@ variable
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
 
-/-! ### 1. Time-Reversal of Inextendible Curves and Cauchy Time Functions -/
-
 omit [FiniteDimensional ℝ E] in
-/-- Reversing parameter `t ↦ -t` turns an inextendible future-causal curve for
-`reverseTimeOrientation τ` into an inextendible future-causal curve for `τ`. -/
 theorem isInextendibleLipFutureCausalCurve_of_reverse
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     {γ : ℝ → X} (hγ : IsInextendibleLipFutureCausalCurve (reverseTimeOrientation τ) γ) :
@@ -137,8 +92,6 @@ theorem isInextendibleLipFutureCausalCurve_of_reverse
   · simpa only [Function.comp_def, neg_neg] using hw.comp tendsto_neg_atTop_atBot
 
 omit [FiniteDimensional ℝ E] in
-/-- If `τ₀` is a Cauchy time function for `τ`, then `-τ₀` is a Cauchy time function for
-`reverseTimeOrientation τ`. -/
 theorem isCauchyTimeFunction_neg_reverse
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     {τ₀ : X → ℝ} (hτ₀ : IsCauchyTimeFunction τ τ₀) :
@@ -160,11 +113,6 @@ theorem isCauchyTimeFunction_neg_reverse
       (htop.comp tendsto_neg_atBot_atTop).congr fun t ↦ by simp
     exact tendsto_neg_atTop_atBot.comp h1
 
-/-! ### 2. Geroch's Volume Cauchy Time Function -/
-
-/-- In a `FlatConeChart` with inner cone slope `1 / 2`, the past horismos
-`{x | LipCausalLe τ x p} \ {x | ChronoLt τ x p}` has zero Lebesgue measure in the half-radius
-coordinate cylinder. -/
 private theorem volume_pastHorismos_eq_zero [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     (τ : TimeOrientation g) (hclosed_rel : IsClosed {q : X × X | LipCausalLe τ q.1 q.2})
@@ -210,9 +158,6 @@ private theorem volume_pastHorismos_eq_zero [I.Boundaryless] {n : ℕ}
     exact ht₁.2.2 (hch.trans_lipCausalLe hg ht₂.2.1)
   simp [hfiber]
 
-/-- Dual version: in a `FlatConeChart` with inner cone slope `1 / 2`, the future horismos
-`{y | LipCausalLe τ p y} \ {y | ChronoLt τ p y}` has zero Lebesgue measure in the half-radius
-coordinate cylinder. -/
 private theorem volume_futureHorismos_eq_zero [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     (τ : TimeOrientation g) (hclosed_rel : IsClosed {q : X × X | LipCausalLe τ q.1 q.2})
@@ -258,8 +203,6 @@ private theorem volume_futureHorismos_eq_zero [I.Boundaryless] {n : ℕ}
     exact ht₂.2.2 (LipCausalLe.trans_chronoLt hg ht₁.2.1 hch)
   simp [hfiber]
 
-/-- Sequential continuity of the Lebesgue volume of `W ∩ C.invCoord ⁻¹' J^-(p)` via dominated
-convergence on indicator functions and horismos nullity. -/
 private theorem tendsto_volume_past_of_tendsto [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     (τ : TimeOrientation g) (hclosed_rel : IsClosed {q : X × X | LipCausalLe τ q.1 q.2})
@@ -339,8 +282,6 @@ private theorem tendsto_volume_past_of_tendsto [I.Boundaryless] {n : ℕ}
       indicator_of_notMem (fun (hm : z ∈ A_set p) ↦ hzW hm.1) _
     simp only [h1, h2, tendsto_const_nhds]
 
-/-- **Geroch's volume Cauchy time function**: every Lipschitz globally hyperbolic Lorentzian
-manifold `(X, g, τ)` admits a continuous Cauchy time function `τ₀ : X → ℝ`. -/
 theorem exists_isCauchyTimeFunction_of_isLipGloballyHyperbolic
     [T2Space X] [SecondCountableTopology X] [I.Boundaryless]
     {n : ℕ} {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
@@ -762,10 +703,6 @@ theorem exists_isCauchyTimeFunction_of_isLipGloballyHyperbolic
       ⟨(isTimeFunction_iff _ _).mpr ⟨continuous_of_discreteTopology, fun p ↦ isEmptyElim p⟩,
         fun s ↦ (isLipCauchySurface_iff _ _).mpr fun γ _ ↦ isEmptyElim (γ 0)⟩⟩
 
-/-! ### 3. Compactness of Causal Future and Past Slab Intersections -/
-
-/-- On a Lipschitz globally hyperbolic spacetime, the causal future
-`{y : X | ∃ x ∈ K, LipCausalLe τ x y}` of any compact set `K ⊆ X` is closed. -/
 theorem isClosed_lipCausalFuture_of_isCompact [T2Space X] [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     (hgh : IsLipGloballyHyperbolic n g τ) {K : Set X} (hK : IsCompact K) :
@@ -788,9 +725,6 @@ theorem isClosed_lipCausalFuture_of_isCompact [T2Space X] [I.Boundaryless] {n : 
   have hmem : (x, y) ∈ U ×ˢ V := ⟨hKU hx, hy⟩
   exact hUV hmem hxy
 
-/-- **Future causal slab compactness**: if `τ₀` is a Cauchy time function on a Lipschitz globally
-hyperbolic spacetime `(X, g, τ)` and `K ⊆ X` is compact, then
-`{y | ∃ x ∈ K, LipCausalLe τ x y} ∩ {y | τ₀ y ≤ b}` is compact for every `b : ℝ`. -/
 theorem isCompact_lipCausalFuture_inter_le_of_isCauchyTimeFunction
     [T2Space X] [SecondCountableTopology X] [PreconnectedSpace X] [I.Boundaryless]
     {n : ℕ} {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
@@ -1177,9 +1111,6 @@ theorem isCompact_lipCausalFuture_inter_le_of_isCauchyTimeFunction
     rw [hS_eq]
     exact isCompact_empty
 
-/-- **Past causal slab compactness**: if `τ₀` is a Cauchy time function on a Lipschitz globally
-hyperbolic spacetime `(X, g, τ)` and `K ⊆ X` is compact, then
-`{x | ∃ y ∈ K, LipCausalLe τ x y} ∩ {x | a ≤ τ₀ x}` is compact for every `a : ℝ`. -/
 theorem isCompact_lipCausalPast_inter_ge_of_isCauchyTimeFunction
     [T2Space X] [SecondCountableTopology X] [PreconnectedSpace X] [I.Boundaryless]
     {n : ℕ} {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
@@ -1211,12 +1142,8 @@ theorem isCompact_lipCausalPast_inter_ge_of_isCauchyTimeFunction
 
 end GeneralManifold
 
-/-! ### 4. Non-Vacuity Witness on Minkowski Spacetime -/
-
 section Witness
 
-/-- Non-vacuity witness: `2`-dimensional Minkowski spacetime `ℝ × ℝ` admits a Geroch Cauchy time
-function whose future slab intersection with `{(0, 0)}` is compact. -/
 theorem gerochTime_minkowski2_witness :
     ∃ τ₀ : ℝ × ℝ → ℝ,
       IsCauchyTimeFunction minkowskiTimeOrientation2 τ₀ ∧

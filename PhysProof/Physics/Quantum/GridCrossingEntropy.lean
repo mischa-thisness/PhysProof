@@ -1,17 +1,8 @@
 import PhysProof.Physics.Quantum.GridNestedReduction
 import PhysProof.Physics.Quantum.GridComplementEntropy
 
-/-!
-# Entropy change from a gate crossing a grid cut
+/-! Entropy change from a gate crossing a grid cut — A unitary on G leaves the actual reduction on A minus G unchanged. -/
 
-A unitary on G leaves the actual reduction on A minus G unchanged. Splitting
-the reduction on A into its touched and untouched sites gives the bound
-`2 * card (A ∩ G) * log q` on the absolute entropy change. This is a finite
-local-gate bound, independent of the exterior volume; it does not construct
-a low-depth circuit for an arbitrary gapped ground state. Purity also gives
-the complementary bound with `Aᶜ ∩ G`, so either side of the cut can be used.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators ComplexOrder
 open Kronecker
@@ -61,7 +52,6 @@ theorem withinSplitOperator_liftWithin (hSA : S ⊆ A)
   simp only [hout, hx, hy, Matrix.one_apply]
   split_ifs <;> simp
 
-/-- A local unitary remains unitary when identity is added on extra sites. -/
 theorem liftWithin_unitary (hSA : S ⊆ A)
     (U : Matrix.unitaryGroup (RegionConfiguration q S) ℂ) :
     liftWithin hSA U.val ∈ Matrix.unitaryGroup (RegionConfiguration q A) ℂ := by
@@ -84,7 +74,6 @@ theorem liftWithin_unitary (hSA : S ⊆ A)
   have hu : U.val.conjTranspose * U.val = 1 := U.property.1
   rw [hu, Matrix.one_mul, Matrix.one_kronecker_one]
 
-/-- A unitary supported away from a region leaves its actual reduced matrix unchanged. -/
 theorem reducedDensity_liftLocal_disjoint (B G : Finset (Vertex L))
     (hBG : Disjoint B G) (U : Matrix.unitaryGroup (RegionConfiguration q G) ℂ)
     (Ω : State L q) :
@@ -97,7 +86,6 @@ theorem reducedDensity_liftLocal_disjoint (B G : Finset (Vertex L))
   rw [← liftLocal_liftWithin hGB U.val]
   exact reducedDensity_liftLocal_compl_unitary B _ hu Ω
 
-/-- Only sites of the region touched by the gate enter the entropy-change bound. -/
 theorem abs_entropy_change_local_gate (A G : Finset (Vertex L))
     (U : Matrix.unitaryGroup (RegionConfiguration q G) ℂ)
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) :
@@ -116,7 +104,6 @@ theorem abs_entropy_change_local_gate (A G : Finset (Vertex L))
     exact reducedDensity_liftLocal_disjoint _ G hd U Ω
   exact abs_grid_entropy_sub_le_of_remainder_eq _ Ω hn hΩ Finset.inter_subset_left hm
 
-/-- A pure state's entropy can instead be bounded by the touched sites on the other side. -/
 theorem abs_entropy_change_local_gate_compl (A G : Finset (Vertex L))
     (U : Matrix.unitaryGroup (RegionConfiguration q G) ℂ)
     (Ω : State L q) (hΩ : ‖Ω‖ = 1) :
@@ -133,8 +120,6 @@ example (U : Matrix.unitaryGroup
       vonNeumannEntropy Ω {(0, 0)}| ≤ 2 * Real.log 2 := by
   simpa using abs_entropy_change_local_gate {(0, 0)} {(0, 0), (0, 1)} U Ω hΩ
 
-#check withinSplitOperator
-#check abs_entropy_change_local_gate
 assert_pure_kernel withinSplitOperator_injective
 assert_pure_kernel withinSplitOperator_liftWithin
 assert_pure_kernel liftWithin_unitary

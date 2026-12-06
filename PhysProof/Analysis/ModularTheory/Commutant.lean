@@ -5,15 +5,16 @@ lean/OAI/Analysis/ModularRecovery/Commutant.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.RealGraph
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 
-namespace PhysProof.ModularTheory
-
 /-! The commutant core and reverse operators. -/
+
+namespace PhysProof.ModularTheory
 
 universe u
 

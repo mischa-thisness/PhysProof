@@ -4,7 +4,10 @@ Adapted from OpenAI math adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 Source: RankGraph/SumBox.lean 130–191; generic list definability only.
 See tableau-runtime-source-manifest.json and NOTICE.md.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.ExprDefinability
+
+/-! Cook–Levin Reduction: List Definability — Formalizes `LDef`, `congr`, `append`, `map`. -/
 
 noncomputable section
 open scoped Classical

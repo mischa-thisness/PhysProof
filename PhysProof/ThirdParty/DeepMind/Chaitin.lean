@@ -7,3 +7,6 @@ Modifications: top-level umbrella re-export module for `PhysProof.ThirdParty.Dee
 -/
 
 import PhysProof.ThirdParty.DeepMind.Chaitin.All
+
+/-! PhysProof.ThirdParty.DeepMind.Chaitin — Ported formalization module. -/
+

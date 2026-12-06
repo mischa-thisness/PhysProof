@@ -14,41 +14,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.NumberTheory.Equidistributi
 import TauCeti.Analysis.Fourier.Kronecker
 import TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus
 
-/-!
-# Multivariate Weyl Equidistribution and Polynomial Density on Tori
-
-This module develops the multivariate Weyl criterion for sequences on `UnitAddTorus d = (ℝ / ℤ)^d`
-over a finite index type `d`, its Cramér--Wold equivalence with one-dimensional equidistribution
-modulo one of all nontrivial integer linear combinations, the multivariate Weyl polynomial
-equidistribution and density theorems, one-dimensional density corollaries on `UnitAddCircle`, and
-positive and negative sharpness witnesses on `UnitAddTorus (Fin 2)`.
-
-## Main declarations
-
-- `UnitAddTorus.mFourier_torusMk_eq_stdExp`: character bridge to `CircleMethod.stdExp`.
-- `UnitAddTorus.tendsto_cesaro_continuousMap_of_tendsto_mFourier`,
-  `UnitAddTorus.tendsto_cesaro_continuousMap_iff_tendsto_mFourier`,
-  `UnitAddTorus.denseRange_of_tendsto_mFourier`: multivariate Weyl criterion and density on
-  `UnitAddTorus d`.
-- `UnitAddTorus.tendsto_cesaro_mFourier_of_forall_isEquidistributedModOne`,
-  `UnitAddTorus.tendsto_cesaro_continuousMap_of_forall_isEquidistributedModOne`,
-  `UnitAddTorus.forall_isEquidistributedModOne_iff_tendsto_continuousMap`,
-  `UnitAddTorus.denseRange_torusMk_of_forall_isEquidistributedModOne`,
-  `UnitAddTorus.denseRange_torusMk_shift_of_forall_isEquidistributedModOne`: Cramér--Wold reduction
-  from toral equidistribution and shifted-tail density to scalar equidistribution modulo one.
-- `UnitAddTorus.tendsto_cesaro_continuousMap_polynomial_eval`,
-  `UnitAddTorus.denseRange_torusMk_polynomial_eval`,
-  `UnitAddTorus.denseRange_torusMk_polynomial_eval_iff`,
-  `UnitAddTorus.denseRange_torusMk_polynomial_eval_shift`: multivariate Weyl polynomial
-  equidistribution and density on `UnitAddTorus d`.
-- `Real.denseRange_polynomial_eval_unitAddCircle`,
-  `Real.denseRange_polynomial_eval_unitAddCircle_iff`,
-  `Real.dense_image_pnat_polynomial_eval_unitAddCircle`: 1D Weyl polynomial density on
-  `UnitAddCircle`.
-- `UnitAddTorus.denseRange_torusMk_sqrt_two_linear_sq`,
-  `UnitAddTorus.not_denseRange_torusMk_sqrt_two_diag`: positive and negative sharpness witnesses
-  on `UnitAddTorus (Fin 2)`.
--/
+/-! Multivariate Weyl Equidistribution and Polynomial Density on Tori — This module develops the multivariate Weyl criterion for sequences on `UnitAddTorus d = (ℝ / ℤ)^d`. -/
 
 @[expose] public section
 
@@ -61,8 +27,6 @@ open scoped Topology
 
 variable {d : Type*} [Fintype d]
 
-/-- Expressing the multivariate Fourier character `mFourier k` at `torusMk y` via the
-one-dimensional standard additive character `CircleMethod.stdExp`. -/
 theorem mFourier_torusMk_eq_stdExp (k : d → ℤ) (y : d → ℝ) :
     mFourier k (torusMk y) = CircleMethod.stdExp (∑ i, (k i : ℝ) * y i) := by
   rw [mFourier_torusMk, CircleMethod.stdExp_def]; congr 1; push_cast; rfl
@@ -133,10 +97,6 @@ private lemma tendsto_cesaro_span_mFourier {x : ℕ → UnitAddTorus d}
     rw [h_int]; refine (ihf.const_mul c).congr fun N ↦ ?_
     simp only [ContinuousMap.smul_apply, smul_eq_mul, ← Finset.mul_sum, mul_left_comm]
 
-/-- **Multivariate Weyl criterion (sufficiency)**: if every nontrivial Fourier character
-`mFourier k` ($k \ne 0$) has vanishing Cesàro averages along $x : \mathbb{N} \to \mathbb{T}^d$,
-then the Cesàro averages of every continuous observable $F \in C(\mathbb{T}^d, \mathbb{C})$
-converge to its Haar integral $\int_{\mathbb{T}^d} F$. -/
 theorem tendsto_cesaro_continuousMap_of_tendsto_mFourier {x : ℕ → UnitAddTorus d}
     (hx : ∀ k : d → ℤ, k ≠ 0 →
       Tendsto (fun N : ℕ ↦ (N : ℂ)⁻¹ * ∑ m ∈ Finset.range N, mFourier k (x m))
@@ -183,10 +143,6 @@ theorem tendsto_cesaro_continuousMap_of_tendsto_mFourier {x : ℕ → UnitAddTor
           ‖∫ y, (F - P) y‖ := norm_sub_le_of_le (norm_add_le _ _) le_rfl
     _ < ε := by linarith
 
-/-- **Multivariate Weyl criterion**: a sequence $x : \mathbb{N} \to \mathbb{T}^d$ is
-equidistributed on `UnitAddTorus d` against all continuous observables
-$F \in C(\mathbb{T}^d, \mathbb{C})$ if and only if every nontrivial Fourier character
-`mFourier k` ($k \ne 0$) has vanishing Cesàro averages along $x$. -/
 theorem tendsto_cesaro_continuousMap_iff_tendsto_mFourier (x : ℕ → UnitAddTorus d) :
     (∀ F : C(UnitAddTorus d, ℂ),
       Tendsto (fun N : ℕ ↦ (N : ℂ)⁻¹ * ∑ m ∈ Finset.range N, F (x m))
@@ -197,8 +153,6 @@ theorem tendsto_cesaro_continuousMap_iff_tendsto_mFourier (x : ℕ → UnitAddTo
   ⟨fun hF k hk ↦ by simpa [TauCeti.UnitAddTorus.integral_mFourier, hk] using hF (mFourier k),
     tendsto_cesaro_continuousMap_of_tendsto_mFourier⟩
 
-/-- Any sequence $x : \mathbb{N} \to \mathbb{T}^d$ whose nontrivial Fourier averages vanish has
-dense range in `UnitAddTorus d`. -/
 theorem denseRange_of_tendsto_mFourier {x : ℕ → UnitAddTorus d}
     (hx : ∀ k : d → ℤ, k ≠ 0 →
       Tendsto (fun N : ℕ ↦ (N : ℂ)⁻¹ * ∑ m ∈ Finset.range N, mFourier k (x m))
@@ -221,9 +175,6 @@ theorem denseRange_of_tendsto_mFourier {x : ℕ → UnitAddTorus d}
       (tendsto_const_nhds.congr fun N ↦ (h_avg_zero N).symm)
   exact hint_pos.ne' (Complex.ofReal_eq_zero.mp (integral_ofReal.symm.trans hint_zero_c))
 
-/-- If every nontrivial integer linear combination $n \mapsto \sum_i k_i u_n(i)$ ($k \ne 0$) is
-equidistributed modulo $1$, then every nontrivial character `mFourier k` has vanishing Cesàro
-averages along `n ↦ torusMk (u n)`. -/
 theorem tendsto_cesaro_mFourier_of_forall_isEquidistributedModOne {u : ℕ → d → ℝ}
     (hu : ∀ k : d → ℤ, k ≠ 0 →
       Real.IsEquidistributedModOne (fun n ↦ ∑ i, (k i : ℝ) * u n i))
@@ -234,10 +185,6 @@ theorem tendsto_cesaro_mFourier_of_forall_isEquidistributedModOne {u : ℕ → d
   rw [tendsto_cesaro_range_iff_Icc (fun n ↦ (CircleMethod.norm_stdExp _).le)]
   simpa only [Nat.cast_one, one_mul] using (hu k hk).tendsto_stdExp (h := 1) le_rfl
 
-/-- **Cramér--Wold multivariate Weyl equidistribution**: if every nontrivial integer linear
-combination $n \mapsto \sum_i k_i u_n(i)$ ($k \ne 0$) is equidistributed modulo $1$, then the
-Cesàro averages of every $F \in C(\mathbb{T}^d, \mathbb{C})$ along `torusMk (u m)` converge to
-$\int_{\mathbb{T}^d} F$. -/
 theorem tendsto_cesaro_continuousMap_of_forall_isEquidistributedModOne {u : ℕ → d → ℝ}
     (hu : ∀ k : d → ℤ, k ≠ 0 →
       Real.IsEquidistributedModOne (fun n ↦ ∑ i, (k i : ℝ) * u n i))
@@ -247,10 +194,6 @@ theorem tendsto_cesaro_continuousMap_of_forall_isEquidistributedModOne {u : ℕ 
   tendsto_cesaro_continuousMap_of_tendsto_mFourier
     (fun _ hk ↦ tendsto_cesaro_mFourier_of_forall_isEquidistributedModOne hu hk) F
 
-/-- **Multivariate Weyl--Cramér--Wold equivalence**: a sequence $u : \mathbb{N} \to \mathbb{R}^d$
-is equidistributed on `UnitAddTorus d` against all continuous observables if and only if every
-nontrivial integer linear combination $n \mapsto \sum_i k_i u_n(i)$ ($k \ne 0$) is
-equidistributed modulo $1$. -/
 theorem forall_isEquidistributedModOne_iff_tendsto_continuousMap (u : ℕ → d → ℝ) :
     (∀ k : d → ℤ, k ≠ 0 →
       Real.IsEquidistributedModOne (fun n ↦ ∑ i, (k i : ℝ) * u n i)) ↔
@@ -272,8 +215,6 @@ theorem forall_isEquidistributedModOne_iff_tendsto_continuousMap (u : ℕ → d 
   rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ ↦ ?_
   simp only [Pi.smul_apply, smul_eq_mul, Int.cast_mul, Int.cast_natCast, mul_assoc]
 
-/-- If every nontrivial integer linear combination $n \mapsto \sum_i k_i u_n(i)$ ($k \ne 0$) is
-equidistributed modulo $1$, then `n ↦ torusMk (u n)` has dense range in `UnitAddTorus d`. -/
 theorem denseRange_torusMk_of_forall_isEquidistributedModOne {u : ℕ → d → ℝ}
     (hu : ∀ k : d → ℤ, k ≠ 0 →
       Real.IsEquidistributedModOne (fun n ↦ ∑ i, (k i : ℝ) * u n i)) :
@@ -281,8 +222,6 @@ theorem denseRange_torusMk_of_forall_isEquidistributedModOne {u : ℕ → d → 
   denseRange_of_tendsto_mFourier
     (fun _ hk ↦ tendsto_cesaro_mFourier_of_forall_isEquidistributedModOne hu hk)
 
-/-- Under the multivariate equidistribution hypothesis, every shifted tail
-`n ↦ torusMk (u (n + n₀))` has dense range in `UnitAddTorus d`. -/
 theorem denseRange_torusMk_shift_of_forall_isEquidistributedModOne {u : ℕ → d → ℝ}
     (hu : ∀ k : d → ℤ, k ≠ 0 →
       Real.IsEquidistributedModOne (fun n ↦ ∑ i, (k i : ℝ) * u n i))
@@ -290,8 +229,6 @@ theorem denseRange_torusMk_shift_of_forall_isEquidistributedModOne {u : ℕ → 
     DenseRange (fun n : ℕ ↦ torusMk (u (n + n₀))) :=
   denseRange_torusMk_of_forall_isEquidistributedModOne (u := fun n ↦ u (n + n₀)) fun k hk ↦
     (hu k hk).shift n₀
-
-/-! ### Multivariate Weyl polynomial equidistribution and density -/
 
 private lemma eval_sum_C_intCast_mul (k : d → ℤ) (P : d → Polynomial ℝ) (x : ℝ) :
     (∑ i, Polynomial.C (k i : ℝ) * P i).eval x = ∑ i, (k i : ℝ) * (P i).eval x := by
@@ -305,10 +242,6 @@ private lemma forall_isEquidistributedModOne_polynomial_eval {P : d → Polynomi
   simp_rw [← eval_sum_C_intCast_mul]
   exact (Real.isEquidistributedModOne_polynomial_eval_iff _).mpr (hP k hk)
 
-/-- **Multivariate Weyl polynomial equidistribution**: if for every nonzero $k \in \mathbb{Z}^d$
-the integer linear combination $\sum_i k_i P_i \in \mathbb{R}[X]$ has an irrational coefficient
-of degree $\ge 1$, then `n ↦ torusMk (fun i ↦ (P i).eval (n : ℝ))` is equidistributed on
-`UnitAddTorus d` against all continuous observables. -/
 theorem tendsto_cesaro_continuousMap_polynomial_eval {P : d → Polynomial ℝ}
     (hP : ∀ k : d → ℤ, k ≠ 0 →
       ∃ l : ℕ, 1 ≤ l ∧ Irrational ((∑ i, Polynomial.C (k i : ℝ) * P i).coeff l))
@@ -320,9 +253,6 @@ theorem tendsto_cesaro_continuousMap_polynomial_eval {P : d → Polynomial ℝ}
   tendsto_cesaro_continuousMap_of_forall_isEquidistributedModOne
     (forall_isEquidistributedModOne_polynomial_eval hP) F
 
-/-- **Multivariate Weyl polynomial density**: if for every nonzero $k \in \mathbb{Z}^d$ the
-polynomial $\sum_i k_i P_i \in \mathbb{R}[X]$ has an irrational coefficient of degree $\ge 1$,
-then `n ↦ torusMk (fun i ↦ (P i).eval (n : ℝ))` has dense range in `UnitAddTorus d`. -/
 theorem denseRange_torusMk_polynomial_eval {P : d → Polynomial ℝ}
     (hP : ∀ k : d → ℤ, k ≠ 0 →
       ∃ l : ℕ, 1 ≤ l ∧ Irrational ((∑ i, Polynomial.C (k i : ℝ) * P i).coeff l)) :
@@ -330,9 +260,6 @@ theorem denseRange_torusMk_polynomial_eval {P : d → Polynomial ℝ}
   denseRange_torusMk_of_forall_isEquidistributedModOne
     (forall_isEquidistributedModOne_polynomial_eval hP)
 
-/-- Shifted multivariate Weyl polynomial density: under the joint non-resonance hypothesis on
-`P : d → Polynomial ℝ`, every shifted tail
-`n ↦ torusMk (fun i ↦ (P i).eval ((n + n₀ : ℕ) : ℝ))` has dense range in `UnitAddTorus d`. -/
 theorem denseRange_torusMk_polynomial_eval_shift {P : d → Polynomial ℝ}
     (hP : ∀ k : d → ℤ, k ≠ 0 →
       ∃ l : ℕ, 1 ≤ l ∧ Irrational ((∑ i, Polynomial.C (k i : ℝ) * P i).coeff l))
@@ -430,10 +357,6 @@ private lemma infinite_range_mFourier_of_ne_zero {k : d → ℤ} (hk : k ≠ 0) 
   exact (Set.infinite_range_of_injective hinj).mono
     (by rintro _ ⟨m, rfl⟩; exact Set.mem_range_self (g m))
 
-/-- Complete characterization of dense polynomial orbits on `UnitAddTorus d`:
-`n ↦ torusMk (fun i ↦ (P i).eval (n : ℝ))` has dense range in `UnitAddTorus d` if and only if
-every nontrivial integer combination $\sum_i k_i P_i$ ($k \ne 0$) has an irrational coefficient
-of degree $\ge 1$. -/
 theorem denseRange_torusMk_polynomial_eval_iff (P : d → Polynomial ℝ) :
     DenseRange (fun n : ℕ ↦ torusMk (fun i ↦ (P i).eval (n : ℝ))) ↔
       ∀ k : d → ℤ, k ≠ 0 →
@@ -458,11 +381,6 @@ theorem denseRange_torusMk_polynomial_eval_iff (P : d → Polynomial ℝ) :
       _ = mFourier k '' Set.range x := hfin_im.isClosed.closure_eq
   exact infinite_range_mFourier_of_ne_zero hk (hfin_im.subset hsub)
 
-/-! ### Positive and negative sharpness witnesses on `UnitAddTorus (Fin 2)` -/
-
-/-- Positive witness on `UnitAddTorus (Fin 2)`: the polynomial pair
-$(P_0(X), P_1(X)) = (\sqrt{2}\,X, \sqrt{2}\,X^2)$ satisfies the multivariate Weyl non-resonance
-criterion and therefore has dense range in `UnitAddTorus (Fin 2)`. -/
 theorem denseRange_torusMk_sqrt_two_linear_sq :
     DenseRange (fun n : ℕ ↦
       torusMk (fun i : Fin 2 ↦
@@ -486,10 +404,6 @@ theorem denseRange_torusMk_sqrt_two_linear_sq :
     simp only [show (1 : ℕ) ≠ 2 by omega, ↓reduceIte, add_zero]
     exact irrational_sqrt_two.intCast_mul hk0
 
-/-- Negative sharpness witness on `UnitAddTorus (Fin 2)`: although both coordinates of
-$(P_0(X), P_1(X)) = (\sqrt{2}\,X, \sqrt{2}\,X)$ are individually equidistributed modulo $1$, the
-orbit lies in the closed diagonal $\{z \in \mathbb{T}^2 : z_0 = z_1\}$ which misses
-`torusMk ![0, 1 / 2]`, so the joint orbit is not dense in `UnitAddTorus (Fin 2)`. -/
 theorem not_denseRange_torusMk_sqrt_two_diag :
     ¬ DenseRange (fun n : ℕ ↦
       torusMk (fun i : Fin 2 ↦
@@ -522,8 +436,6 @@ end UnitAddTorus
 
 namespace Real
 
-/-! ### One-dimensional Weyl polynomial density corollaries on `UnitAddCircle` -/
-
 private lemma finOne_polynomial_nonresonant {P : Polynomial ℝ}
     (hP : ∃ l : ℕ, 1 ≤ l ∧ Irrational (P.coeff l)) :
     ∀ k : Fin 1 → ℤ, k ≠ 0 →
@@ -542,9 +454,6 @@ private lemma denseRange_unitAddCircle_iff_finOne (f : ℕ → ℝ) :
   exact ⟨fun h ↦ e.symm.surjective.denseRange.comp h e.symm.continuous,
     fun h ↦ e.surjective.denseRange.comp h e.continuous⟩
 
-/-- One-dimensional Weyl polynomial density on `UnitAddCircle`: if $P \in \mathbb{R}[X]$ has an
-irrational coefficient of degree $\ge 1$, then the image of $\mathbb{N}$ under $P$ modulo $1$ is
-dense in `UnitAddCircle`. -/
 theorem denseRange_polynomial_eval_unitAddCircle {P : Polynomial ℝ}
     (hP : ∃ l : ℕ, 1 ≤ l ∧ Irrational (P.coeff l)) :
     DenseRange (fun n : ℕ ↦ ((P.eval (n : ℝ) : ℝ) : UnitAddCircle)) :=
@@ -552,9 +461,6 @@ theorem denseRange_polynomial_eval_unitAddCircle {P : Polynomial ℝ}
     UnitAddTorus.denseRange_torusMk_polynomial_eval (P := fun _ : Fin 1 ↦ P)
       (finOne_polynomial_nonresonant hP)
 
-/-- Complete characterization of dense polynomial orbits in `UnitAddCircle`:
-`n ↦ ((P.eval (n : ℝ) : ℝ) : UnitAddCircle)` has dense range if and only if $P$ has an irrational
-coefficient of degree $\ge 1$. -/
 theorem denseRange_polynomial_eval_unitAddCircle_iff (P : Polynomial ℝ) :
     DenseRange (fun n : ℕ ↦ ((P.eval (n : ℝ) : ℝ) : UnitAddCircle)) ↔
       ∃ l : ℕ, 1 ≤ l ∧ Irrational (P.coeff l) := by
@@ -564,9 +470,6 @@ theorem denseRange_polynomial_eval_unitAddCircle_iff (P : Polynomial ℝ) :
     (fun _ ↦ 1) (fun h0 ↦ one_ne_zero (congr_fun h0 0))
   simpa only [Fin.sum_univ_one, Int.cast_one, map_one, one_mul] using hcond
 
-/-- Positive-integer Weyl polynomial density on `UnitAddCircle`: if $P \in \mathbb{R}[X]$ has an
-irrational coefficient of degree $\ge 1$, then $\{P(n) \bmod 1 : n \in \mathbb{N}^+\}$ is dense
-in `UnitAddCircle`. -/
 theorem dense_image_pnat_polynomial_eval_unitAddCircle {P : Polynomial ℝ}
     (hP : ∃ l : ℕ, 1 ≤ l ∧ Irrational (P.coeff l)) :
     Dense {x : UnitAddCircle | ∃ n : ℕ+, x = ((P.eval ((n : ℕ) : ℝ) : ℝ) : UnitAddCircle)} := by

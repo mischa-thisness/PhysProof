@@ -15,68 +15,14 @@ public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 
 import Mathlib.Data.Nat.Choose.Bounds
 
-/-!
-# Enumeration of Rooted Connected Induced Subsets in Bounded-Degree Graphs
-
-This module establishes Noga Alon's upper bounds (Alon 1991, *A parallel algorithmic version of the
-Local Lemma*, Lemma 2.1) on the number of $w$-element vertex subsets $W \subseteq V$ containing a
-prescribed root vertex $u \in V$ whose induced subgraph $G[W]$ is connected, when every vertex of
-$G$ has degree at most $d$:
-
-1. **Exact binomial bound $\binom{dw}{w - 1}$**: fixing a listing of $N_G(v)$ of length at most $d$
-   at each vertex $v \in V$, a $w$-step breadth-first exploration queue starting from $Q_0 = [u]$
-   visits all $w$ vertices of any connected $W \subseteq V$ ($u \in W$, $|W| = w \ge 1$) while
-   recording at step $i < w$ the index subset $S_i \subseteq \mathrm{Fin}\,d$ of newly discovered
-   $W$-neighbors of $Q_i[i]$. Because $\sum_{i=0}^{w-1} |S_i| = w - 1$ and $Q_w$ is reconstructed
-   from $(S_i)_{i < w}$ without reference to $W$, the map $W \mapsto \{(i, c) \mid c \in S_i\}$
-   injects rooted connected $w$-subsets into $(w - 1)$-subsets of $\mathrm{Fin}\,w \times
-   \mathrm{Fin}\,d$, yielding the upper bound $\binom{dw}{w - 1}$ in `Finset.filter`,
-   `Set (Finset V)`, and `Set (Set V)` formulations.
-2. **Strict exponential bound $< (e d)^w$**: combining
-   $(w - 1)!\,\binom{dw}{w - 1} \le (dw)^{w - 1}$ with the strict Taylor-series inequality
-   $1 + w^w / w! \le \sum_{i=0}^w w^i / i! \le e^w$ yields $\binom{dw}{w - 1} < (e d)^w$ for
-   $d \ge 1$ and $w \ge 1$
-   (`Nat.cast_choose_mul_sub_one_lt_exp_mul_pow`), and hence strictly fewer than $(e d)^w$ rooted
-   connected $w$-subsets for every $w \in \mathbb{N}$ whenever $d \ge 1$.
-3. **Concrete witnesses and $d = 0$ sharpness**: exact evaluations on $C_4$ ($d = 2, w = 2$, count
-   $2 \le 4$) and $K_4$ ($d = 3, w = 2$, count $3 \le 6 < (3e)^2$), together with sharpness of
-   $1 \le d$ on $K_1 = (\mathrm{Fin}\,1, \bot)$ at $d = 0, w = 1$ where the count is $1 =
-   \binom{0}{0}$ while $(e \cdot 0)^1 = 0$.
-
-## Main declarations
-
-- `Nat.cast_choose_mul_sub_one_lt_exp_mul_pow`: for $1 \le d$ and $1 \le w$,
-  `((d * w).choose (w - 1) : ℝ) < (Real.exp 1 * (d : ℝ)) ^ w`.
-- `SimpleGraph.ncard_setOf_finset_connected_induce_eq_card_filter`,
-  `SimpleGraph.ncard_setOf_connected_induce_eq_ncard_finset`: cardinality bridges between
-  `Set (Set V)`, `Set (Finset V)`, and `Finset.univ.filter`.
-- `SimpleGraph.card_filter_connected_induce_le_choose`,
-  `SimpleGraph.ncard_setOf_finset_connected_induce_le_choose`,
-  `SimpleGraph.ncard_setOf_connected_induce_le_choose`,
-  `SimpleGraph.ncard_setOf_connected_induce_le_choose_of_degree_le`: exact $\binom{dw}{w - 1}$
-  upper bounds on rooted connected induced subsets of size $w \ge 1$.
-- `SimpleGraph.card_filter_connected_induce_lt_exp_mul_pow`,
-  `SimpleGraph.ncard_setOf_finset_connected_induce_lt_exp_mul_pow`,
-  `SimpleGraph.ncard_setOf_connected_induce_lt_exp_mul_pow`,
-  `SimpleGraph.ncard_setOf_connected_induce_lt_exp_mul_pow_of_degree_le`,
-  `SimpleGraph.ncard_setOf_finset_connected_induce_le_exp_mul_pow`,
-  `SimpleGraph.ncard_setOf_connected_induce_le_exp_mul_pow`: strict and non-strict $(e d)^w$ upper
-  bounds for $d \ge 1$ and arbitrary $w \in \mathbb{N}$.
-- `SimpleGraph.ncard_setOf_connected_induce_cycleGraph_four_two`,
-  `SimpleGraph.ncard_setOf_connected_induce_top_fin_four_two`,
-  `SimpleGraph.not_ncard_setOf_connected_induce_lt_exp_mul_pow_zero`: positive and sharpness
-  witnesses.
--/
+/-! Enumeration of Rooted Connected Induced Subsets in Bounded-Degree Graphs — This module establishes Noga Alon's upper bounds (Alon 1991, *A parallel algorithmic version of the. -/
 
 @[expose] public section
 
 open scoped BigOperators Finset Nat
 
-/-! ### 1. Standalone Binomial–Exponential Inequality -/
-
 namespace Nat
 
-/-- For integers `1 ≤ d` and `1 ≤ w`, `((d * w).choose (w - 1) : ℝ) < (Real.exp 1 * d) ^ w`. -/
 theorem cast_choose_mul_sub_one_lt_exp_mul_pow {d w : ℕ} (hd : 1 ≤ d) (hw : 1 ≤ w) :
     ((d * w).choose (w - 1) : ℝ) < (Real.exp 1 * (d : ℝ)) ^ w := by
   have hdesc : (w - 1)! * (d * w).choose (w - 1) ≤ (d * w) ^ (w - 1) := by
@@ -129,8 +75,6 @@ theorem cast_choose_mul_sub_one_lt_exp_mul_pow {d w : ℕ} (hd : 1 ≤ d) (hw : 
     _ = (Real.exp 1 * (d : ℝ)) ^ w := by rw [mul_comm ((d : ℝ) ^ w), ← mul_pow]
 
 end Nat
-
-/-! ### 2. Breadth-First Queue Encoding and Exact Binomial Bounds -/
 
 namespace SimpleGraph
 
@@ -374,8 +318,6 @@ section ConnectedSubsetBounds
 
 variable {V : Type*}
 
-/-- On a finite decidable graph, the `Set.ncard` of rooted connected `Finset` subsets of size `w`
-equals the cardinality of the corresponding `Finset.univ.filter`. -/
 theorem ncard_setOf_finset_connected_induce_eq_card_filter [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (u : V) (w : ℕ) :
     {W : Finset V | u ∈ W ∧ #W = w ∧ (G.induce (W : Set V)).Connected}.ncard =
@@ -390,8 +332,6 @@ theorem ncard_setOf_finset_connected_induce_eq_card_filter [Fintype V] [Decidabl
     simp
   rw [← hcoe, Set.ncard_coe_finset]
 
-/-- On a finite vertex type, the `Set.ncard` of rooted connected vertex subsets `W : Set V` of
-cardinality `w` equals the `Set.ncard` of rooted connected `Finset` subsets of cardinality `w`. -/
 theorem ncard_setOf_connected_induce_eq_ncard_finset [Finite V] (G : SimpleGraph V)
     (u : V) (w : ℕ) :
     {W : Set V | u ∈ W ∧ W.ncard = w ∧ (G.induce W).Connected}.ncard =
@@ -412,9 +352,6 @@ theorem ncard_setOf_connected_induce_eq_ncard_finset [Finite V] (G : SimpleGraph
       · rwa [hfin.coe_toFinset]
   rw [← himg, Set.ncard_image_of_injective _ Finset.coe_injective]
 
-/-- **Rooted connected induced subset binomial bound (`Finset.filter` form)**: if every vertex of
-`G` has degree at most `d` and `1 ≤ w`, then at most `(d * w).choose (w - 1)` subsets `W : Finset V`
-satisfy `u ∈ W`, `#W = w`, and `(G.induce (W : Set V)).Connected`. -/
 theorem card_filter_connected_induce_le_choose [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] (u : V) {d w : ℕ}
     (hdeg : ∀ v, G.degree v ≤ d) (hw : 1 ≤ w) :
@@ -499,10 +436,6 @@ theorem card_filter_connected_induce_le_choose [Fintype V] [DecidableEq V]
       rw [Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
     _ = (d * w).choose (w - 1) := by rw [Nat.mul_comm]
 
-/-- **Rooted connected induced subset binomial bound (`Set (Finset V)` form)**: on a finite vertex
-type, if `(G.neighborSet v).ncard ≤ d` for all `v : V` and `1 ≤ w`, then at most
-`(d * w).choose (w - 1)` finite subsets `W : Finset V` satisfy `u ∈ W`, `#W = w`, and
-`(G.induce (W : Set V)).Connected`. -/
 theorem ncard_setOf_finset_connected_induce_le_choose [Finite V] {G : SimpleGraph V}
     (u : V) {d w : ℕ} (hdeg : ∀ v, (G.neighborSet v).ncard ≤ d) (hw : 1 ≤ w) :
     {W : Finset V | u ∈ W ∧ #W = w ∧ (G.induce (W : Set V)).Connected}.ncard ≤
@@ -514,9 +447,6 @@ theorem ncard_setOf_finset_connected_induce_le_choose [Finite V] {G : SimpleGrap
   rw [← G.ncard_neighborSet v]
   exact hdeg v
 
-/-- **Rooted connected induced subset binomial bound (`Set V` form)**: on a finite vertex type, if
-`(G.neighborSet v).ncard ≤ d` for all `v : V` and `1 ≤ w`, then at most `(d * w).choose (w - 1)`
-subsets `W : Set V` satisfy `u ∈ W`, `W.ncard = w`, and `(G.induce W).Connected`. -/
 theorem ncard_setOf_connected_induce_le_choose [Finite V] {G : SimpleGraph V}
     (u : V) {d w : ℕ} (hdeg : ∀ v, (G.neighborSet v).ncard ≤ d) (hw : 1 ≤ w) :
     {W : Set V | u ∈ W ∧ W.ncard = w ∧ (G.induce W).Connected}.ncard ≤
@@ -524,19 +454,12 @@ theorem ncard_setOf_connected_induce_le_choose [Finite V] {G : SimpleGraph V}
   rw [ncard_setOf_connected_induce_eq_ncard_finset]
   exact ncard_setOf_finset_connected_induce_le_choose u hdeg hw
 
-/-- Convenience `G.degree` wrapper for `SimpleGraph.ncard_setOf_connected_induce_le_choose`. -/
 theorem ncard_setOf_connected_induce_le_choose_of_degree_le [Finite V] {G : SimpleGraph V}
     [G.LocallyFinite] (u : V) {d w : ℕ} (hdeg : ∀ v, G.degree v ≤ d) (hw : 1 ≤ w) :
     {W : Set V | u ∈ W ∧ W.ncard = w ∧ (G.induce W).Connected}.ncard ≤
       (d * w).choose (w - 1) :=
   ncard_setOf_connected_induce_le_choose u (fun v ↦ (G.ncard_neighborSet v).trans_le (hdeg v)) hw
 
-/-! ### 3. Strict and Non-Strict Exponential Upper Bounds -/
-
-/-- **Alon's exponential bound on rooted connected induced subsets (`Set (Finset V)` form)**: on a
-finite vertex type, if `(G.neighborSet v).ncard ≤ d` for all `v : V` and `1 ≤ d`, then for every
-`w : ℕ` the number of rooted connected `Finset` subsets of size `w` containing `u` is strictly less
-than `(Real.exp 1 * d) ^ w`. -/
 theorem ncard_setOf_finset_connected_induce_lt_exp_mul_pow [Finite V] {G : SimpleGraph V}
     (u : V) {d : ℕ} (hdeg : ∀ v, (G.neighborSet v).ncard ≤ d) (hd : 1 ≤ d) (w : ℕ) :
     ({W : Finset V | u ∈ W ∧ #W = w ∧ (G.induce (W : Set V)).Connected}.ncard : ℝ) <
@@ -556,10 +479,6 @@ theorem ncard_setOf_finset_connected_induce_lt_exp_mul_pow [Finite V] {G : Simpl
             exact_mod_cast ncard_setOf_finset_connected_induce_le_choose u hdeg hw
       _ < (Real.exp 1 * (d : ℝ)) ^ w := Nat.cast_choose_mul_sub_one_lt_exp_mul_pow hd hw
 
-/-- **Alon's exponential bound on rooted connected induced subsets (`Set V` form)**: on a finite
-vertex type, if `(G.neighborSet v).ncard ≤ d` for all `v : V` and `1 ≤ d`, then for every `w : ℕ`
-the number of rooted connected subsets `W : Set V` of cardinality `w` containing `u` is strictly
-less than `(Real.exp 1 * d) ^ w`. -/
 theorem ncard_setOf_connected_induce_lt_exp_mul_pow [Finite V] {G : SimpleGraph V}
     (u : V) {d : ℕ} (hdeg : ∀ v, (G.neighborSet v).ncard ≤ d) (hd : 1 ≤ d) (w : ℕ) :
     ({W : Set V | u ∈ W ∧ W.ncard = w ∧ (G.induce W).Connected}.ncard : ℝ) <
@@ -567,7 +486,6 @@ theorem ncard_setOf_connected_induce_lt_exp_mul_pow [Finite V] {G : SimpleGraph 
   rw [ncard_setOf_connected_induce_eq_ncard_finset]
   exact ncard_setOf_finset_connected_induce_lt_exp_mul_pow u hdeg hd w
 
-/-- Convenience `G.degree` wrapper for `SimpleGraph.ncard_setOf_connected_induce_lt_exp_mul_pow`. -/
 theorem ncard_setOf_connected_induce_lt_exp_mul_pow_of_degree_le [Finite V]
     {G : SimpleGraph V} [G.LocallyFinite] (u : V) {d : ℕ}
     (hdeg : ∀ v, G.degree v ≤ d) (hd : 1 ≤ d) (w : ℕ) :
@@ -576,10 +494,6 @@ theorem ncard_setOf_connected_induce_lt_exp_mul_pow_of_degree_le [Finite V]
   ncard_setOf_connected_induce_lt_exp_mul_pow u
     (fun v ↦ (G.ncard_neighborSet v).trans_le (hdeg v)) hd w
 
-/-- **Alon's exponential bound on rooted connected induced subsets (`Finset.filter` form)**: if
-every vertex of `G` has degree at most `d` and `1 ≤ d`, then for every `w : ℕ` the count of rooted
-connected `Finset` subsets of size `w` containing `u` is strictly less than
-`(Real.exp 1 * d) ^ w`. -/
 theorem card_filter_connected_induce_lt_exp_mul_pow [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] (u : V) {d : ℕ}
     (hdeg : ∀ v, G.degree v ≤ d) (hd : 1 ≤ d) (w : ℕ) :
@@ -590,14 +504,12 @@ theorem card_filter_connected_induce_lt_exp_mul_pow [Fintype V] [DecidableEq V]
   exact ncard_setOf_finset_connected_induce_lt_exp_mul_pow u
     (fun v ↦ (G.ncard_neighborSet v).trans_le (hdeg v)) hd w
 
-/-- Non-strict exponential upper bound (`Set (Finset V)` form) for `1 ≤ d` and arbitrary `w : ℕ`. -/
 theorem ncard_setOf_finset_connected_induce_le_exp_mul_pow [Finite V] {G : SimpleGraph V}
     (u : V) {d : ℕ} (hdeg : ∀ v, (G.neighborSet v).ncard ≤ d) (hd : 1 ≤ d) (w : ℕ) :
     ({W : Finset V | u ∈ W ∧ #W = w ∧ (G.induce (W : Set V)).Connected}.ncard : ℝ) ≤
       (Real.exp 1 * (d : ℝ)) ^ w :=
   (ncard_setOf_finset_connected_induce_lt_exp_mul_pow u hdeg hd w).le
 
-/-- Non-strict exponential upper bound (`Set V` form) for `1 ≤ d` and arbitrary `w : ℕ`. -/
 theorem ncard_setOf_connected_induce_le_exp_mul_pow [Finite V] {G : SimpleGraph V}
     (u : V) {d : ℕ} (hdeg : ∀ v, (G.neighborSet v).ncard ≤ d) (hd : 1 ≤ d) (w : ℕ) :
     ({W : Set V | u ∈ W ∧ W.ncard = w ∧ (G.induce W).Connected}.ncard : ℝ) ≤
@@ -606,13 +518,8 @@ theorem ncard_setOf_connected_induce_le_exp_mul_pow [Finite V] {G : SimpleGraph 
 
 end ConnectedSubsetBounds
 
-/-! ### 4. Concrete Positive and Sharpness Witnesses -/
-
 section Witnesses
 
-/-- Positive witness on `cycleGraph 4` (`d = 2`, `w = 2` at root `0`): every vertex has degree `2`,
-and exactly `2` subsets of size `2` containing `0` induce connected subgraphs (`{0, 1}` and
-`{0, 3}`), satisfying `2 ≤ (2 * 2).choose 1 = 4`. -/
 theorem ncard_setOf_connected_induce_cycleGraph_four_two :
     (∀ v : Fin 4, ((cycleGraph 4).neighborSet v).ncard ≤ 2) ∧
       {W : Set (Fin 4) |
@@ -631,9 +538,6 @@ theorem ncard_setOf_connected_induce_cycleGraph_four_two :
     decide
   exact ⟨hncard_deg, hcount, ncard_setOf_connected_induce_le_choose 0 hncard_deg (by omega)⟩
 
-/-- Positive witness on `⊤ : SimpleGraph (Fin 4)` (`d = 3`, `w = 2` at root `0`): every vertex has
-degree `3`, and all `3` pairs containing `0` induce `K₂`, satisfying `3 ≤ (3 * 2).choose 1 = 6` and
-`(3 : ℝ) < (Real.exp 1 * 3) ^ 2`. -/
 theorem ncard_setOf_connected_induce_top_fin_four_two :
     (∀ v : Fin 4, ((⊤ : SimpleGraph (Fin 4)).neighborSet v).ncard ≤ 3) ∧
       {W : Set (Fin 4) |
@@ -658,9 +562,6 @@ theorem ncard_setOf_connected_induce_top_fin_four_two :
   exact ⟨hncard_deg, hcount, ncard_setOf_connected_induce_le_choose 0 hncard_deg (by omega),
     ncard_setOf_connected_induce_lt_exp_mul_pow 0 hncard_deg (by omega) 2⟩
 
-/-- Sharpness of `1 ≤ d` in `SimpleGraph.ncard_setOf_connected_induce_lt_exp_mul_pow`: at `d = 0`
-and `w = 1` on `⊥ : SimpleGraph (Fin 1)`, the singleton `{0}` induces a connected subgraph
-(so the count equals `1 = (0 * 1).choose 0`), whereas `(Real.exp 1 * 0) ^ 1 = 0 < 1`. -/
 theorem not_ncard_setOf_connected_induce_lt_exp_mul_pow_zero :
     (∀ v : Fin 1, ((⊥ : SimpleGraph (Fin 1)).neighborSet v).ncard ≤ 0) ∧
       {W : Set (Fin 1) |

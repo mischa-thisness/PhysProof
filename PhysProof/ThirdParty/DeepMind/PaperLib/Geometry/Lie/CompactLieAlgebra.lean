@@ -27,41 +27,7 @@ import TauCeti.Geometry.Lie.Prod
 import TauCeti.Geometry.Manifold.Instances.PUnit
 import TauCeti.Geometry.Manifold.IsManifold.InteriorChart
 
-/-!
-# Compact Lie Group Realization and Adjoint-Invariant Form Characterizations
-
-This module proves Bourbaki's Lie-group characterizations of compact real Lie algebras:
-
-1. **Compact Lie group realization** (`LieGroup.isCompact_lieAlgebra_of_compactSpace`,
-   `LieGroup.exists_compact_lieGroup_of_isCompact`,
-   `LieGroup.isCompact_iff_exists_compact_lieGroup`): a real Lie algebra `𝔤` is compact
-   (`LieAlgebra.IsCompact 𝔤`) if and only if it is isomorphic to `LeftInvariantDerivation I G` for a
-   compact finite-dimensional smooth real Lie group `G` (and in fact for a compact connected Lie
-   group modelled without boundary on a finite-dimensional real normed space).
-2. **Finite-component `Ad`-invariant definite form criterion**
-   (`LieGroup.finite_connectedComponents_of_compactSpace`,
-   `LieGroup.isCompact_lieAlgebra_of_exists_definite_symm_Ad_invariant`,
-   `LieGroup.isCompact_lieAlgebra_iff_exists_definite_symm_Ad_invariant`): for a finite-dimensional
-   smooth real Lie group `G` with finitely many connected components, `LeftInvariantDerivation I G`
-   is compact if and only if it admits a symmetric positive- or negative-definite `Ad`-invariant
-   bilinear form.
-3. **Intended-domain and sharpness witnesses**
-   (`LieGroup.exists_disconnected_compact_lieGroup_ad_invariant_posDef`,
-   `LieGroup.exists_infinite_components_not_exists_definite_Ad_invariant`): verification on the
-   disconnected compact Lie group `Circle × ℤ/2ℤ` and sharpness when
-   `[Finite (ConnectedComponents G)]` is omitted via the dyadic affine group `ℝ ⋊₂ ℤ`.
-
-## Main declarations
-
-* `LieGroup.isCompact_lieAlgebra_of_compactSpace`
-* `LieGroup.exists_compact_lieGroup_of_isCompact`
-* `LieGroup.isCompact_iff_exists_compact_lieGroup`
-* `LieGroup.finite_connectedComponents_of_compactSpace`
-* `LieGroup.isCompact_lieAlgebra_of_exists_definite_symm_Ad_invariant`
-* `LieGroup.isCompact_lieAlgebra_iff_exists_definite_symm_Ad_invariant`
-* `LieGroup.exists_disconnected_compact_lieGroup_ad_invariant_posDef`
-* `LieGroup.exists_infinite_components_not_exists_definite_Ad_invariant`
--/
+/-! Compact Lie Group Realization and Adjoint-Invariant Form Characterizations — This module proves Bourbaki's Lie-group characterizations of compact real Lie algebras:. -/
 
 public section
 
@@ -81,8 +47,6 @@ attribute [local instance] ImmersedLieSubgroupData.group
   ImmersedLieSubgroupData.normedSpace ImmersedLieSubgroupData.finiteDimensional
   ImmersedLieSubgroupData.modelTopology ImmersedLieSubgroupData.chartedSpace
   ImmersedLieSubgroupData.lieGroup ImmersedLieSubgroupData.connectedSpace
-
-/-! ### 1. Interior recharting onto a boundaryless normed model -/
 
 section InteriorRechart
 
@@ -300,12 +264,8 @@ private def interiorRechartLieEquiv {E H G : Type*} [NormedAddCommGroup E] [Norm
 
 end InteriorRechart
 
-/-! ### 2. Compact Lie group realization of compact real Lie algebras -/
-
 section Realization
 
-/-- The Lie algebra `LeftInvariantDerivation I G` of any compact finite-dimensional smooth real Lie
-group `G` is compact (`LieAlgebra.IsCompact`). -/
 theorem isCompact_lieAlgebra_of_compactSpace
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -520,9 +480,6 @@ private theorem exists_compact_semisimple_lieGroup {S : Type*} [LieRing S] [LieA
 
 end SemisimpleLeaf
 
-/-- **Bourbaki's compact Lie group realization theorem (converse)**: every compact real Lie algebra
-`𝔤` is isomorphic to `LeftInvariantDerivation 𝓘(ℝ, E) G` for a compact connected finite-dimensional
-smooth real Lie group `G` modelled without boundary on `E`. -/
 theorem exists_compact_lieGroup_of_isCompact
     {𝔤 : Type*} [LieRing 𝔤] [LieAlgebra ℝ 𝔤] [LieAlgebra.IsCompact 𝔤] :
     ∃ (E : Type) (_ : NormedAddCommGroup E) (_ : NormedSpace ℝ E) (_ : FiniteDimensional ℝ E)
@@ -565,10 +522,6 @@ theorem exists_compact_lieGroup_of_isCompact
   exact ⟨ET × ES, inferInstance, inferInstance, inferInstance, InteriorRechart Iprod Gprod,
     inferInstance, inferInstance, inferInstance, inferInstance, hcompR, hconnR, ⟨eTot⟩⟩
 
-/-- **Bourbaki's compact Lie group characterization of compact real Lie algebras**: a real Lie
-algebra `𝔤` is compact (`LieAlgebra.IsCompact 𝔤`) if and only if there exists a compact
-finite-dimensional smooth real Lie group `G` whose Lie algebra `LeftInvariantDerivation I G` is
-isomorphic to `𝔤`. -/
 theorem isCompact_iff_exists_compact_lieGroup {𝔤 : Type*} [LieRing 𝔤] [LieAlgebra ℝ 𝔤] :
     LieAlgebra.IsCompact 𝔤 ↔
       ∃ (E : Type) (_ : NormedAddCommGroup E) (_ : NormedSpace ℝ E) (_ : FiniteDimensional ℝ E)
@@ -587,11 +540,8 @@ theorem isCompact_iff_exists_compact_lieGroup {𝔤 : Type*} [LieRing 𝔤] [Lie
 
 end Realization
 
-/-! ### 3. Finite-component Lie group `Ad`-invariant definite form characterization -/
-
 section AdInvariantForm
 
-/-- Every compact smooth real Lie group `G` has finitely many connected components. -/
 theorem finite_connectedComponents_of_compactSpace
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -606,9 +556,6 @@ theorem finite_connectedComponents_of_compactSpace
     ConnectedComponents.discreteTopology_iff.mpr fun _ ↦ isOpen_connectedComponent
   exact Finite.of_finite_univ isCompact_univ.finite_of_discrete
 
-/-- If the Lie algebra `LeftInvariantDerivation I G` of a finite-dimensional smooth real Lie group
-`G` admits a symmetric positive- or negative-definite `Ad`-invariant bilinear form, then
-`LeftInvariantDerivation I G` is compact (without any component-finiteness hypothesis on `G`). -/
 theorem isCompact_lieAlgebra_of_exists_definite_symm_Ad_invariant
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -754,10 +701,6 @@ private lemma finite_quotient_connectedComponentOfOne {G : Type*} [TopologicalSp
   rw [Set.mem_smul_set_iff_inv_smul_mem, smul_eq_mul] at hg₂
   exact QuotientGroup.eq.mpr hg₂
 
-/-- **Bourbaki's finite-component Lie group characterization**: for a finite-dimensional smooth real
-Lie group `G` with finitely many connected components (`[Finite (ConnectedComponents G)]`), its Lie
-algebra `LeftInvariantDerivation I G` is compact if and only if it admits a symmetric positive- or
-negative-definite `Ad`-invariant bilinear form. -/
 theorem isCompact_lieAlgebra_iff_exists_definite_symm_Ad_invariant
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -830,8 +773,6 @@ theorem isCompact_lieAlgebra_iff_exists_definite_symm_Ad_invariant
 
 end AdInvariantForm
 
-/-! ### 4. Disconnected compact witness and infinite-component sharpness witness -/
-
 section Witnesses
 
 @[ext]
@@ -894,10 +835,6 @@ private instance instLieGroupZ2Group : LieGroup 𝓘(ℝ, PUnit.{1}) ∞ Z2Group
     filter_upwards [(isOpen_discrete ({a} : Set Z2Group)).mem_nhds rfl] with a' ha
     rw [Set.mem_singleton_iff.mp ha]
 
-/-- **Disconnected compact Lie group witness** (`Circle × ℤ/2ℤ`): there exists a compact,
-disconnected 1-dimensional smooth real Lie group `G` with finitely many connected components and
-nontrivial Lie algebra `LeftInvariantDerivation I G` that is compact and admits a symmetric
-positive-definite `Ad`-invariant bilinear form. -/
 theorem exists_disconnected_compact_lieGroup_ad_invariant_posDef :
     ∃ (E : Type) (_ : NormedAddCommGroup E) (_ : NormedSpace ℝ E) (_ : FiniteDimensional ℝ E)
       (H : Type) (_ : TopologicalSpace H) (I : ModelWithCorners ℝ E H)
@@ -1086,10 +1023,6 @@ private instance instLieGroupDyadicAff : LieGroup 𝓘(ℝ, ℝ) ∞ DyadicAff w
     exact DyadicAff.ext (by change -b.n = -a.n; rw [hb'])
       (by change -((2 : ℝ) ^ (-b.n) * b.x) = -((2 : ℝ) ^ (-a.n) * b.x); rw [hb'])
 
-/-- **Sharpness of `[Finite (ConnectedComponents G)]`**: there exists a smooth 1-dimensional real
-Lie group `G` (the dyadic affine group `ℝ ⋊₂ ℤ`) with infinitely many connected components whose
-Lie algebra `LeftInvariantDerivation 𝓘(ℝ, ℝ) G` is abelian hence compact, yet admits **no**
-positive- or negative-definite `Ad`-invariant bilinear form. -/
 theorem exists_infinite_components_not_exists_definite_Ad_invariant :
     ∃ (G : Type) (_ : TopologicalSpace G) (_ : ChartedSpace ℝ G) (_ : Group G)
       (_ : LieGroup 𝓘(ℝ, ℝ) ∞ G),

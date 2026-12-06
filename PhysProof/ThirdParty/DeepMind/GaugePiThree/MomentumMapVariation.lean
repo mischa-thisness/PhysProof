@@ -23,14 +23,7 @@ module
 public import PhysProof.ThirdParty.DeepMind.GaugePiThree.MomentumMap
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Assoc
 
-/-!
-# Symplectic Variation Identity and Momentum-Map Pairing Helpers
-
-Formalization of the symplectic 2-form, infinitesimal gauge generator, and exact symplectic
-variation identity in Section 4.1 (`arXiv:2502.16151v4`, `SciPostversion2__1_.tex:425-468`):
-`ymSymplecticForm`, `infGaugeGen`, `momentumPairing`, `momentumPairingVariation`,
-`hasDerivAt_momentumPairing`, and `momentumPairingVariation_eq`.
--/
+/-! Symplectic Variation Identity and Momentum-Map Pairing Helpers — Formalization of the symplectic 2-form, infinitesimal gauge generator, and exact symplectic. -/
 
 public section
 
@@ -43,7 +36,6 @@ namespace Papers.arxiv_2502_16151
 
 section SymplecticVariation
 
-/-- Local `Fact` recording `finrank ℝ Space3 = 3`. -/
 local instance instFactFinrankSpace3 : Fact (Module.finrank ℝ Space3 = 3) :=
   ⟨finrank_euclideanSpace_fin⟩
 
@@ -51,8 +43,6 @@ variable {EG HG : Type*} [NormedAddCommGroup EG] [NormedSpace ℝ EG] [CompleteS
   [TopologicalSpace HG] {IG : ModelWithCorners ℝ EG HG} {G : Type*} [TopologicalSpace G]
   [ChartedSpace HG G] [Group G] [LieGroup IG ∞ G]
 
-/-- Canonical symplectic 2-form on the Yang-Mills phase space `Ω¹(D³, 𝔤) × Ω²(D³, 𝔤)`:
-`ω((α₁, β₁), (α₂, β₂)) = ∫_{D³} (κ(α₁ ∧ β₂) - κ(β₁ ∧ α₂))`. -/
 def ymSymplecticForm (o : TauCeti.Manifold.Orientation (𝓡∂ 3) CompactSpace3 (Fin 3))
     (κ : AdjointLieFiber IG G →L[ℝ] AdjointLieFiber IG G →L[ℝ] ℝ)
     (v₁ v₂ : Space3LieForm IG G 1 × Space3LieForm IG G 2) : ℝ :=
@@ -70,7 +60,6 @@ theorem ymSymplecticForm_skew (o : TauCeti.Manifold.Orientation (𝓡∂ 3) Comp
   rw [ymSymplecticForm_def, ymSymplecticForm_def, bulkWedgePairing_comm_one_two o hsym v₁.1 v₂.2,
     bulkWedgePairing_comm_one_two o hsym v₂.1 v₁.2]; ring
 
-/-- Tensor a real-valued `k`-form on `CompactSpace3` with a constant Lie-algebra element `c`. -/
 def tensorLieForm {k : ℕ} (η : TauCeti.SmoothForm (𝓡∂ 3) CompactSpace3 ℝ k)
     (c : AdjointLieFiber IG G) : Space3LieForm IG G k :=
   TauCeti.SmoothForm.mapCoeff (ContinuousLinearMap.toSpanSingleton ℝ c) η
@@ -109,7 +98,6 @@ theorem mextDeriv_tensorLieForm_zero (f : C^∞⟮𝓡∂ 3, CompactSpace3; 𝓘
 
 variable [FiniteDimensional ℝ EG]
 
-/-- Infinitesimal gauge generator `X_ξ(A, E) = (D_A ξ, [E, ξ])`. -/
 def infGaugeGen (A : Space3LieForm IG G 1) (E : Space3LieForm IG G 2)
     (ξ : CompactLieGaugeAlg IG G) : Space3LieForm IG G 1 × Space3LieForm IG G 2 :=
   (covDerivZero A ξ,
@@ -120,8 +108,6 @@ theorem infGaugeGen_def (A : Space3LieForm IG G 1) (E : Space3LieForm IG G 2)
       TauCeti.SmoothForm.wedgeWith (AdjointLieFiber.lieBracketCLM IG G) E
         (gaugeAlgToZeroForm IG G ξ)) := (rfl)
 
-/-- Symplectic pairing with the infinitesimal gauge generator:
-`ω_{(A,E)}(X_ξ, (δA, δE)) = ∫_{D³} (κ(D_A ξ ∧ δE) - κ([E, ξ] ∧ δA))`. -/
 theorem ymSymplecticForm_infGaugeGen (o : TauCeti.Manifold.Orientation (𝓡∂ 3) CompactSpace3 (Fin 3))
     (κ : AdjointLieFiber IG G →L[ℝ] AdjointLieFiber IG G →L[ℝ] ℝ)
     (A δA : Space3LieForm IG G 1) (E δE : Space3LieForm IG G 2) (ξ : CompactLieGaugeAlg IG G) :
@@ -130,7 +116,6 @@ theorem ymSymplecticForm_infGaugeGen (o : TauCeti.Manifold.Orientation (𝓡∂ 
         (TauCeti.SmoothForm.wedgeWith (AdjointLieFiber.lieBracketCLM IG G) E
           (gaugeAlgToZeroForm IG G ξ)) δA := (rfl)
 
-/-- Candidate Gauss-law momentum map pairing `⟨μ(A, E), ξ⟩ = ∫_{D³} κ(D_A E ∧ ξ)`. -/
 def momentumPairing (o : TauCeti.Manifold.Orientation (𝓡∂ 3) CompactSpace3 (Fin 3))
     (κ : AdjointLieFiber IG G →L[ℝ] AdjointLieFiber IG G →L[ℝ] ℝ)
     (A : Space3LieForm IG G 1) (E : Space3LieForm IG G 2) (ξ : CompactLieGaugeAlg IG G) : ℝ :=
@@ -142,7 +127,6 @@ theorem momentumPairing_def (o : TauCeti.Manifold.Orientation (𝓡∂ 3) Compac
     momentumPairing o κ A E ξ =
       bulkWedgePairing o κ rfl (covDerivTwo A E) (gaugeAlgToZeroForm IG G ξ) := (rfl)
 
-/-- Directional derivative `d⟨μ, ξ⟩_{(A,E)}(δA, δE) = ∫_{D³} κ((D_A δE + [δA ∧ E]) ∧ ξ)`. -/
 def momentumPairingVariation (o : TauCeti.Manifold.Orientation (𝓡∂ 3) CompactSpace3 (Fin 3))
     (κ : AdjointLieFiber IG G →L[ℝ] AdjointLieFiber IG G →L[ℝ] ℝ)
     (A δA : Space3LieForm IG G 1) (E δE : Space3LieForm IG G 2) (ξ : CompactLieGaugeAlg IG G) : ℝ :=
@@ -158,8 +142,6 @@ theorem momentumPairingVariation_def (o : TauCeti.Manifold.Orientation (𝓡∂ 
         bulkWedgePairing o κ rfl (TauCeti.SmoothForm.wedgeWith
           (AdjointLieFiber.lieBracketCLM IG G) δA E) (gaugeAlgToZeroForm IG G ξ) := (rfl)
 
-/-- `momentumPairingVariation` is the exact `t = 0` directional derivative of
-`t ↦ ⟨μ(A + t δA, E + t δE), ξ⟩`. -/
 theorem hasDerivAt_momentumPairing (o : TauCeti.Manifold.Orientation (𝓡∂ 3) CompactSpace3 (Fin 3))
     (κ : AdjointLieFiber IG G →L[ℝ] AdjointLieFiber IG G →L[ℝ] ℝ)
     (A δA : Space3LieForm IG G 1) (E δE : Space3LieForm IG G 2) (ξ : CompactLieGaugeAlg IG G) :
@@ -177,8 +159,6 @@ theorem hasDerivAt_momentumPairing (o : TauCeti.Manifold.Orientation (𝓡∂ 3)
     (by simpa using (hasDerivAt_pow 2 (0 : ℝ)).mul_const c₂) |>.congr_deriv
       (add_zero c₁)).congr_of_eventuallyEq (Filter.Eventually.of_forall hexpand)
 
-/-- **Exact symplectic variation identity**:
-`d⟨μ, ξ⟩_{(A,E)}(δA, δE) = -ω_{(A,E)}(X_ξ, (δA, δE)) + ∫_{∂D³} κ(δE ∧ ξ)`. -/
 theorem momentumPairingVariation_eq (o : TauCeti.Manifold.Orientation (𝓡∂ 3) CompactSpace3 (Fin 3))
     {κ : AdjointLieFiber IG G →L[ℝ] AdjointLieFiber IG G →L[ℝ] ℝ}
     (hsym : ∀ x y, κ x y = κ y x) (hκ : IsAdInvariantPairing IG G κ)
@@ -210,7 +190,6 @@ theorem boundaryWedgePairing_eq_zero_of_mem_ideal
         (mem_boundary_compactSpace3_iff.mp u.2), map_zero]; simp]
   exact TauCeti.integralTopForm_zero _
 
-/-- Smooth radial 2-form `ι_x dVol` on `Space3`. -/
 def radialTwoForm : TauCeti.SmoothForm 𝓘(ℝ, Space3) Space3 ℝ 2 :=
   ⟨fun x ↦ stdSpace3Orientation.volumeFormL.curryLeft x, (TauCeti.isSmoothForm_modelSpace_iff.mpr
     (stdSpace3Orientation.volumeFormL.curryLeft :

@@ -31,28 +31,7 @@ import TauCeti.Topology.Algebra.ContinuousMonoidHom.QuotientKerEquiv
 import TauCeti.Topology.Algebra.Group.ClosedSubgroup
 import TauCeti.Topology.Algebra.Group.Subgroup
 
-/-!
-# Splitting, Compactness, Lattice Descent, and Schur Rigidity for Bi-Invariant Lie Metrics
-
-Infrastructure supporting Milnor's classification of connected smooth real Lie groups admitting a
-bi-invariant Riemannian metric and the Schur uniqueness characterization of bi-invariant metrics.
-
-## Main declarations
-
-* `LieAlgebra.IsAdEquivariant`, `LieAlgebra.forall_exists_pos_smul_eq_iff_isScalar`: algebraic
-  Schur uniqueness characterization of positive-definite symmetric `ad`-invariant bilinear forms
-  on finite-dimensional real Lie algebras, with positive witness on `LieAlgebra.Milnor3 1 1 1`.
-* `TauCeti.Lie.compactSpace_of_center_eq_bot_of_exists_posDef_lieInvariant`: compactness of a
-  connected finite-dimensional smooth real Lie group whose Lie algebra has trivial center and
-  admits a symmetric positive-definite `ad`-invariant bilinear form (via Bonnet--Myers).
-* `TauCeti.Lie.simplyConnected_biInvariant_splitting`: global Lie-group splitting
-  `G ≃ₜ* K × Multiplicative Z` of a simply connected smooth Lie group admitting a positive-definite
-  `ad`-invariant inner product into a compact connected Lie group `K` with finite center and a
-  central vector group `Z`.
-* `TauCeti.Lie.compact_prod_vector_quotient_of_discrete_central`: lattice descent showing that
-  the quotient of `H × Multiplicative Z` by a discrete central subgroup `Γ` (for compact `H` with
-  finite center) splits as a product of a compact Lie group and a vector group.
--/
+/-! Splitting, Compactness, Lattice Descent, and Schur Rigidity for Bi-Invariant Lie Metrics — Infrastructure supporting Milnor's classification of connected smooth real Lie groups admitting a. -/
 
 @[expose] public section
 
@@ -61,32 +40,24 @@ open scoped ContDiff Manifold InnerProductSpace RealInnerProductSpace
 
 noncomputable section
 
-/-! ### 1. Algebraic Schur Uniqueness of `ad`-Invariant Inner Products -/
-
 namespace LieAlgebra
 
 section Schur
 
 variable {L : Type*} [LieRing L] [LieAlgebra ℝ L]
 
-/-- A linear endomorphism `T : L →ₗ[ℝ] L` is *$\mathrm{ad}$-equivariant* if it commutes with
-every adjoint operator: `T ⁅x, y⁆ = ⁅x, T y⁆` for all `x, y : L`. -/
 def IsAdEquivariant (T : L →ₗ[ℝ] L) : Prop := ∀ x y : L, T ⁅x, y⁆ = ⁅x, T y⁆
 
-/-- Definitional unfolding of `LieAlgebra.IsAdEquivariant`. -/
 theorem isAdEquivariant_def (T : L →ₗ[ℝ] L) :
     IsAdEquivariant T = ∀ x y : L, T ⁅x, y⁆ = ⁅x, T y⁆ := rfl
 
-/-- Characterization of `LieAlgebra.IsAdEquivariant`. -/
 @[simp, grind =]
 theorem isAdEquivariant_iff {T : L →ₗ[ℝ] L} :
     IsAdEquivariant T ↔ ∀ x y : L, T ⁅x, y⁆ = ⁅x, T y⁆ := Iff.rfl
 
-/-- Scalar multiples of the identity are $\mathrm{ad}$-equivariant. -/
 theorem isAdEquivariant_smul_id (c : ℝ) :
     IsAdEquivariant (c • (LinearMap.id : L →ₗ[ℝ] L)) := fun x y ↦ by simp [lie_smul]
 
-/-- The sum of two $\mathrm{ad}$-equivariant endomorphisms is $\mathrm{ad}$-equivariant. -/
 theorem IsAdEquivariant.add {S T : L →ₗ[ℝ] L} (hS : IsAdEquivariant S)
     (hT : IsAdEquivariant T) : IsAdEquivariant (S + T) := fun x y ↦ by
   simp [hS x y, hT x y, lie_add]
@@ -179,11 +150,6 @@ private theorem exists_abs_bilin_le_of_posDef [FiniteDimensional ℝ L]
   · rw [not_nontrivial_iff_subsingleton] at hnt
     exact ⟨1, zero_lt_one, fun x ↦ by simp [Subsingleton.elim x 0]⟩
 
-/-- **Algebraic Schur uniqueness characterization.** Let `B₀` be a symmetric positive-definite
-`ad`-invariant bilinear form on a finite-dimensional real Lie algebra `L`. Every symmetric
-positive-definite `ad`-invariant bilinear form `B` on `L` is a positive scalar multiple of `B₀`
-if and only if every `B₀`-self-adjoint `ad`-equivariant linear endomorphism of `L` is a scalar
-multiple of the identity. -/
 theorem forall_exists_pos_smul_eq_iff_isScalar [FiniteDimensional ℝ L]
     (B₀ : LinearMap.BilinForm ℝ L) (hsymm₀ : B₀.IsSymm) (hpos₀ : B₀.toQuadraticMap.PosDef)
     (hinv₀ : B₀.lieInvariant L) :
@@ -236,8 +202,6 @@ theorem forall_exists_pos_smul_eq_iff_isScalar [FiniteDimensional ℝ L]
 
 end Schur
 
-/-! ### 2. Positive Schur Witness on $\mathfrak{so}(3) \cong \mathrm{Milnor3}\;1\;1\;1$ -/
-
 namespace Milnor3
 
 private def so3InnerBilin : LinearMap.BilinForm ℝ (Milnor3 1 1 1) := innerₗ (Milnor3 1 1 1)
@@ -254,8 +218,6 @@ private theorem so3_inner_lieInvariant :
   change ⟪⁅x, y⁆, z⟫ = -⟪y, ⁅x, z⁆⟫
   simp only [so3_inner_eq_sum, toEuclidean_lie_zero, toEuclidean_lie_one, toEuclidean_lie_two]; ring
 
-/-- On the simple three-dimensional real Lie algebra $\mathfrak{so}(3) = \mathrm{Milnor3}\;1\;1\;1$,
-every $\mathrm{ad}$-equivariant linear endomorphism is a scalar multiple of the identity. -/
 theorem isScalar_of_isAdEquivariant_so3 (T : Milnor3 1 1 1 →ₗ[ℝ] Milnor3 1 1 1)
     (hT : IsAdEquivariant T) : ∃ c : ℝ, T = c • LinearMap.id := by
   let e : Fin 3 → Milnor3 1 1 1 := fun i ↦ Milnor3.orthonormalBasis 1 1 1 i
@@ -281,9 +243,6 @@ theorem isScalar_of_isAdEquivariant_so3 (T : Milnor3 1 1 1 →ₗ[ℝ] Milnor3 1
   · exact hT1
   · exact hT2
 
-/-- **Positive Schur witness on $\mathfrak{so}(3)$.** Every symmetric positive-definite
-$\mathrm{ad}$-invariant bilinear form on `LieAlgebra.Milnor3 1 1 1` is a positive scalar multiple
-of its standard Euclidean inner product. -/
 theorem forall_exists_pos_smul_eq_so3 (B : LinearMap.BilinForm ℝ (Milnor3 1 1 1))
     (hsymm : B.IsSymm) (hpos : B.toQuadraticMap.PosDef) (hinv : B.lieInvariant (Milnor3 1 1 1)) :
     ∃ c : ℝ, 0 < c ∧ B = c • (innerₗ (Milnor3 1 1 1) : LinearMap.BilinForm ℝ (Milnor3 1 1 1)) := by
@@ -295,9 +254,6 @@ theorem forall_exists_pos_smul_eq_so3 (B : LinearMap.BilinForm ℝ (Milnor3 1 1 
     so3_inner_lieInvariant).mpr (fun T _ hT ↦ isScalar_of_isAdEquivariant_so3 T hT)
     B hsymm hpos hinv
 
-/-- Non-tautology `[Nontrivial]` negative witness for `LieAlgebra.IsAdEquivariant`: on
-$\mathfrak{so}(3) = \mathrm{Milnor3}\;1\;1\;1$, the rank-one projection onto the first
-orthonormal basis vector is not $\mathrm{ad}$-equivariant. -/
 theorem exists_not_isAdEquivariant_so3 :
     ∃ T : Milnor3 1 1 1 →ₗ[ℝ] Milnor3 1 1 1, ¬ IsAdEquivariant T := by
   let b := (Milnor3.orthonormalBasis 1 1 1).toBasis
@@ -312,8 +268,6 @@ theorem exists_not_isAdEquivariant_so3 :
 end Milnor3
 
 end LieAlgebra
-
-/-! ### 3. Compactness of Connected Centerless Groups with `ad`-Invariant Inner Products -/
 
 namespace TauCeti.Lie
 
@@ -336,10 +290,6 @@ private theorem two_le_finrank_of_center_eq_bot {F L : Type*} [Field F] [LieRing
   rw [hcenter, LieSubmodule.mem_bot] at hb0
   exact b.ne_zero 0 hb0
 
-/-- **Bonnet--Myers compactness for centerless Lie groups with an $\mathrm{ad}$-invariant inner
-product.** Let `G` be a connected finite-dimensional smooth real Lie group whose tangent Lie
-algebra `𝔤` has trivial center and admits a symmetric positive-definite `ad`-invariant bilinear
-form. Then `G` is compact (and hence has finite center). -/
 theorem compactSpace_of_center_eq_bot_of_exists_posDef_lieInvariant
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
@@ -455,8 +405,6 @@ theorem compactSpace_of_center_eq_bot_of_exists_posDef_lieInvariant
       (I := I) hn2 hk_pos hRic_bound
 
 end CompactSemisimple
-
-/-! ### 4. Global Splitting of Simply Connected Lie Groups with `ad`-Invariant Inner Products -/
 
 section SimplyConnectedSplitting
 
@@ -828,11 +776,6 @@ private theorem kernel_center_bot_of_splitting
   have : T2Space K := (𝓘(ℝ, EK)).t2Space_of_lieGroup ∞
   exact ⟨hK_compact, finite_center_of_center_eq_bot hK_center_deriv_bot⟩
 
-/-- **Global splitting of a simply connected Lie group with an $\mathrm{ad}$-invariant inner
-product.** Let `G` be a simply connected finite-dimensional smooth real Lie group whose tangent Lie
-algebra admits a symmetric positive-definite `ad`-invariant bilinear form. Then `G` splits as a
-product `K × Multiplicative Z`, where `K` is a compact connected smooth real Lie group with finite
-center and `Z` is a finite-dimensional real normed vector space. -/
 theorem simplyConnected_biInvariant_splitting
     {E : Type uE} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {H : Type uH} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -916,8 +859,6 @@ theorem simplyConnected_biInvariant_splitting
     ZE, inferInstance, inferInstance, inferInstance, ⟨splitEquiv⟩⟩
 
 end SimplyConnectedSplitting
-
-/-! ### 5. Lattice Descent from `H × Multiplicative Z` to Quotients by Discrete Central Subgroups -/
 
 section LatticeDescent
 
@@ -1065,12 +1006,6 @@ private theorem lattice_descent_quotient_compact
   have : CompactSpace (W ⧸ ΓW.toAddSubgroup) := Submodule.instCompactSpaceQuotientToAddSubgroup ΓW
   exact hqK_surj.compactSpace hqK_cont
 
-/-- **Lattice descent for quotients of `H × Multiplicative Z` by discrete central subgroups.**
-Let `H` be a compact finite-dimensional smooth real Lie group with finite center, `Z` a
-finite-dimensional real normed vector space, and `Γ` a discrete central subgroup of
-`H × Multiplicative Z`. Then `(H × Multiplicative Z) ⧸ Γ` is topologically (and hence smoothly)
-isomorphic to `K × Multiplicative V` for a compact finite-dimensional smooth real Lie group `K`
-and a finite-dimensional real normed vector space `V`. -/
 theorem compact_prod_vector_quotient_of_discrete_central
     {EH : Type uEH} [NormedAddCommGroup EH] [NormedSpace ℝ EH] [FiniteDimensional ℝ EH]
     {HH : Type uHH} [TopologicalSpace HH] {IH : ModelWithCorners ℝ EH HH}

@@ -26,20 +26,7 @@ public import TauCeti.Geometry.Lie.Exponential.Basic
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import TauCeti.Geometry.Lie.Adjoint.Exponential.Basic
 
-/-!
-# Infinitesimal Localizable Symmetries, Lie Quotient, and `𝒢^∞_0`
-
-Formalization of the first half of Section 4.3 (`SciPostversion2__1_.tex:513-544`) of Borsboom
-and Posthuma (`arXiv:2502.16151v4`):
-
-* Infinitesimal localizable symmetries (`IsLocalizable`, `localizableLieIdeal`) and equivalence
-  with boundary-vanishing parameters (`localizableLieIdeal_eq_boundaryZeroLieIdeal`).
-* Lie algebra quotients `boundaryConstantQuotientLieEquiv` (`Lie(𝒢^I) / 𝔊_∞ ≃ₗ⁅ℝ⁆ 𝔤`) and
-  `boundaryConstantQuotientLocalizableEquiv` (`Lie(𝒢^I) / 𝔊 ≃ₗ⁅ℝ⁆ 𝔤`).
-* Core group quotient `boundaryConstantModTrivialEquiv` (`𝒢^I / 𝒢^∞ ≃* G`).
-* Exponentially generated subgroup `expGeneratedSubgroup IG G` (`𝒢^∞_0`) and its normality inside
-  `boundaryConstantGaugeSubgroup IG G`.
--/
+/-! Infinitesimal Localizable Symmetries, Lie Quotient, and `𝒢^∞_0` — Formalization of the first half of Section 4.3 (`SciPostversion2__1_.tex:513-544`) of Borsboom. -/
 
 public section
 
@@ -52,8 +39,6 @@ namespace Papers.arxiv_2502_16151
 
 open scoped Papers.arxiv_2502_16151
 
-/-! ### Infinitesimal Localizable Symmetries (`SciPostversion2__1_.tex:515-534`) -/
-
 section LocalizableSymmetries
 
 variable {EG HG : Type*} [NormedAddCommGroup EG] [NormedSpace ℝ EG]
@@ -61,9 +46,6 @@ variable {EG HG : Type*} [NormedAddCommGroup EG] [NormedSpace ℝ EG]
   {G : Type*} [TopologicalSpace G] [ChartedSpace HG G] [Group G]
   [LieGroup IG ∞ G] [CompleteSpace EG] [FiniteDimensional ℝ EG]
 
-/-- Definition of an **infinitesimal localizable symmetry** (`SciPostversion2__1_.tex:515-522`):
-`ξ ∈ CompactLieGaugeAlg IG G` vanishes on `∂D³`, and for all open `U, V ⊂ CompactSpace3` with
-disjoint closures there exists `ξ' ∈ Lie(𝒢^I)` agreeing with `ξ` on `U` and vanishing on `V`. -/
 def IsLocalizable (ξ : CompactLieGaugeAlg IG G) : Prop :=
   (∀ x : CompactSpace3, ‖(x : Space3)‖ = 1 → ξ x = 0) ∧
     ∀ U V : Set CompactSpace3, IsOpen U → IsOpen V → Disjoint (closure U) (closure V) →
@@ -78,8 +60,6 @@ theorem isLocalizable_def (ξ : CompactLieGaugeAlg IG G) :
             (∀ x ∈ U, ξ' x = ξ x) ∧ (∀ x ∈ V, ξ' x = 0) :=
   Iff.rfl
 
-/-- In Yang-Mills theory on `D³`, localizability coincides with vanishing on `∂D³ = S²`
-(`SciPostversion2__1_.tex:527-534`). -/
 theorem isLocalizable_iff_mem_boundaryZeroLieIdeal (ξ : CompactLieGaugeAlg IG G) :
     IsLocalizable ξ ↔ ξ ∈ boundaryZeroLieIdeal IG G := by
   refine ⟨fun ⟨hz, _⟩ ↦ (mem_boundaryZeroLieIdeal_iff IG G ξ).mpr hz, fun hmem ↦ ?_⟩
@@ -99,8 +79,6 @@ theorem isLocalizable_iff_mem_boundaryZeroLieIdeal (ξ : CompactLieGaugeAlg IG G
   · change f x • ξ x = 0; rw [hfV (subset_closure hxV), Pi.zero_apply, zero_smul]
 
 variable (IG G) in
-/-- The Lie ideal `𝔊 ⊂ C^∞(D³, 𝔤)` of infinitesimal localizable symmetries
-(`SciPostversion2__1_.tex:513`). -/
 def localizableLieIdeal : LieIdeal ℝ (CompactLieGaugeAlg IG G) where
   carrier := {ξ | IsLocalizable ξ}
   zero_mem' := (isLocalizable_iff_mem_boundaryZeroLieIdeal 0).mpr (zero_mem _)
@@ -117,15 +95,11 @@ theorem mem_localizableLieIdeal_iff (ξ : CompactLieGaugeAlg IG G) :
     ξ ∈ localizableLieIdeal IG G ↔ IsLocalizable ξ :=
   Iff.rfl
 
-/-- `SciPostversion2__1_.tex:527-534`: the Lie ideal of infinitesimal localizable symmetries
-equals `𝔊_∞`. -/
 theorem localizableLieIdeal_eq_boundaryZeroLieIdeal :
     localizableLieIdeal IG G = boundaryZeroLieIdeal IG G := by
   ext ξ; rw [mem_localizableLieIdeal_iff, isLocalizable_iff_mem_boundaryZeroLieIdeal]
 
 end LocalizableSymmetries
-
-/-! ### Lie Algebra Quotient (`SciPostversion2__1_.tex:513, 531`) -/
 
 section LieQuotient
 
@@ -134,7 +108,6 @@ variable {EG HG : Type*} [NormedAddCommGroup EG] [NormedSpace ℝ EG]
   (G : Type*) [TopologicalSpace G] [ChartedSpace HG G] [Group G]
   [LieGroup IG ∞ G] [CompleteSpace EG] [FiniteDimensional ℝ EG]
 
-/-- Boundary evaluation `ξ ↦ ξ(northPole3)` from `Lie(𝒢^I)` to `𝔤 = AdjointLieFiber IG G`. -/
 def boundaryEvalLie : boundaryConstantLieSubalgebra IG G →ₗ⁅ℝ⁆ AdjointLieFiber IG G where
   toFun ξ := ξ.1 northPole3
   map_add' _ _ := rfl
@@ -162,7 +135,6 @@ theorem boundaryEvalLie_ker :
   exact ⟨fun h0 x hx ↦ ((mem_boundaryConstantLieSubalgebra_iff IG G ξ).mp hξ x hx).trans h0,
     fun h0 ↦ h0 northPole3 northPole3_norm⟩
 
-/-- Lie algebra isomorphism `Lie(𝒢^I) / 𝔊_∞ ≃ₗ⁅ℝ⁆ 𝔤` (`SciPostversion2__1_.tex:513, 531`). -/
 def boundaryConstantQuotientLieEquiv :
     (boundaryConstantLieSubalgebra IG G ⧸
       (boundaryZeroLieIdeal IG G).comap (boundaryConstantLieSubalgebra IG G).incl) ≃ₗ⁅ℝ⁆
@@ -179,7 +151,6 @@ def boundaryConstantQuotientLieEquiv :
       | H x => induction y using Submodule.Quotient.induction_on with
         | H y => exact LieHom.map_lie (boundaryEvalLie IG G) x y }
 
-/-- Lie algebra isomorphism `Lie(𝒢^I) / 𝔊 ≃ₗ⁅ℝ⁆ 𝔤` modulo localizable symmetries. -/
 def boundaryConstantQuotientLocalizableEquiv :
     (boundaryConstantLieSubalgebra IG G ⧸
       (localizableLieIdeal IG G).comap (boundaryConstantLieSubalgebra IG G).incl) ≃ₗ⁅ℝ⁆
@@ -198,8 +169,6 @@ def boundaryConstantQuotientLocalizableEquiv :
             (LieSubmodule.Quotient.mk x) (LieSubmodule.Quotient.mk y) }
 
 end LieQuotient
-
-/-! ### Core Gauge Group Quotient and `𝒢^∞_0` (`SciPostversion2__1_.tex:525, 538-544`) -/
 
 section CoreGroupQuotients
 
@@ -229,7 +198,6 @@ instance instNormalBoundaryTrivialComap :
   rw [← boundaryGaugeValue_ker IG G]
   exact (boundaryGaugeValue IG G).normal_ker
 
-/-- Group isomorphism `𝒢^I / 𝒢^∞ ≃* G` (`SciPostversion2__1_.tex:496, 538-544`). -/
 def boundaryConstantModTrivialEquiv :
     (boundaryConstantGaugeSubgroup IG G ⧸
       (boundaryTrivialGaugeSubgroup IG G).comap
@@ -247,7 +215,6 @@ variable {EG HG : Type*} [NormedAddCommGroup EG] [NormedSpace ℝ EG]
   (G : Type*) [TopologicalSpace G] [ChartedSpace HG G] [Group G]
   [LieGroup IG ∞ G] [CompleteSpace EG] [FiniteDimensional ℝ EG]
 
-/-- Pointwise exponential map from `C^∞(D³, 𝔤)` to `C^∞(D³, G)`. -/
 def expGaugeMap (ξ : CompactLieGaugeAlg IG G) : CompactGaugeGroup IG G :=
   let _ : T2Space G := IG.t2Space_of_lieGroup ∞
   let _ : BoundarylessManifold IG G := ContMDiffMul.boundarylessManifold
@@ -287,7 +254,6 @@ theorem expGaugeMap_mem_boundaryTrivialGaugeSubgroup
   rw [expGaugeMap_apply, (mem_boundaryZeroLieIdeal_iff IG G ξ).mp hξ x hx,
     AdjointLieFiber.val_zero, mulInvariantExp_zero]
 
-/-- Exponential of a boundary-vanishing Lie algebra parameter as an element of `𝒢^I`. -/
 def expGaugeToConstant (ξ : boundaryZeroLieIdeal IG G) : boundaryConstantGaugeSubgroup IG G :=
   ⟨expGaugeMap IG G ξ.1,
     boundaryTrivialGaugeSubgroup_le_boundaryConstantGaugeSubgroup IG G
@@ -301,8 +267,6 @@ theorem expGaugeToConstant_apply (ξ : boundaryZeroLieIdeal IG G) (x : CompactSp
     (expGaugeToConstant IG G ξ).1 x = mulInvariantExp (I := IG) (G := G) (ξ.1 x).val :=
   (rfl)
 
-/-- Subgroup `𝒢^∞_0 ⊂ 𝒢^I` generated by exponentials of infinitesimal localizable symmetries
-(`SciPostversion2__1_.tex:525, 538-540`). -/
 def expGeneratedSubgroup : Subgroup (boundaryConstantGaugeSubgroup IG G) :=
   Subgroup.closure (Set.range (expGaugeToConstant IG G))
 
@@ -316,7 +280,6 @@ theorem expGeneratedSubgroup_le_boundaryTrivial :
   rintro _ ⟨ξ, rfl⟩
   exact expGaugeMap_mem_boundaryTrivialGaugeSubgroup IG G ξ.2
 
-/-- `𝒢^∞_0` viewed as a subgroup of `𝒢^∞ = boundaryTrivialGaugeSubgroup IG G`. -/
 def expGeneratedTrivialSubgroup : Subgroup (boundaryTrivialGaugeSubgroup IG G) :=
   (expGeneratedSubgroup IG G).comap
     (Subgroup.inclusion (boundaryTrivialGaugeSubgroup_le_boundaryConstantGaugeSubgroup IG G))

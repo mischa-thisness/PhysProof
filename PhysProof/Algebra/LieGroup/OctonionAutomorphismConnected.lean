@@ -1,15 +1,6 @@
 import PhysProof.Algebra.LieGroup.OctonionQuaternionStabilizer
 
-/-!
-# Connectedness of the concrete octonion automorphism group
-
-Quaternion multiplication rotates the second quaternion summand. An explicit
-change of Cayley–Dickson generators gives two further conjugate families.
-These families normalize the images of the first two imaginary units; the
-remaining automorphism fixes the standard quaternion subalgebra pointwise.
-Every normalization factor is joined to the identity. No compact-simple G₂
-instance, orbit-surjectivity assumption, or continuous choice of factors is used.
--/
+/-! Connectedness of the concrete octonion automorphism group — Quaternion multiplication rotates the second quaternion summand. -/
 
 noncomputable section
 open scoped Quaternion
@@ -19,8 +10,6 @@ namespace PhysProof.Octonion
 def axisI : Space := (⟨0, 1, 0, 0⟩, 0)
 def axisJ : Space := (⟨0, 0, 1, 0⟩, 0)
 
-/-- A unit quaternion sends any quaternion to any prescribed unit direction,
-scaled by its norm. The zero case is included. -/
 theorem exists_unitQuaternion_mul_norm (b u : Quaternion ℝ)
     (hu : Quaternion.normSq u = 1) :
     ∃ q : UnitQuaternion, q.val * b = ‖b‖ • u := by
@@ -40,8 +29,6 @@ theorem exists_unitQuaternion_mul_norm (b u : Quaternion ℝ)
     congr 1
     field_simp
 
-/-- Exchange the quaternion generator J and the doubling generator L, keeping
-I fixed. The signs on JL and KL are forced by octonion multiplication. -/
 def quaternionExchangeEquiv : Space ≃ₗ[ℝ] Space where
   toFun x := (⟨x.1.re, x.1.imI, x.2.re, x.2.imI⟩,
     ⟨x.1.imJ, x.1.imK, -x.2.imJ, -x.2.imK⟩)
@@ -70,8 +57,6 @@ def quaternionExchangeAut : Aut :=
       (⟨x.1.re, x.1.imI, x.2.re, x.2.imI⟩,
         ⟨x.1.imJ, x.1.imK, -x.2.imJ, -x.2.imK⟩) := rfl
 
-/-- This reorientation sends the second quaternion summand to the span of
-I, J, IL and JL. -/
 def quaternionReorientAut : Aut := cycleAut * cycleAut * quaternionExchangeAut
 
 @[simp] theorem equiv_quaternionReorientAut (x : Space) :
@@ -116,8 +101,6 @@ theorem joined_one_rotateIJ (q : UnitQuaternion) : Joined (1 : Aut) (rotateIJ q)
   simp [rotateFixingI, equiv_mul_apply, axisI]
   rfl
 
-/-- Two connected quaternion families reduce an imaginary octonion to the
-I,J plane, while fixing I. No nonzero-coordinate hypothesis is needed. -/
 theorem exists_reduce_to_IJ (x : Space) (hx : x.1.re = 0) :
     ∃ g : Aut, Joined (1 : Aut) g ∧ equiv g axisI = axisI ∧
       ∃ t : ℝ, 0 ≤ t ∧ equiv g x = (⟨0, x.1.imI, t, 0⟩, 0) := by
@@ -140,8 +123,6 @@ theorem exists_reduce_to_IJ (x : Space) (hx : x.1.re = 0) :
     rw [hfirst, equiv_unitQuaternionAut, hr]
     ext <;> simp
 
-/-- Any unit imaginary octonion perpendicular to I can be sent to J by an
-automorphism fixing I and joined to the identity. -/
 theorem exists_fixI_map_to_J (x : Space) (hx : x.1.re = 0)
     (hI : x.1.imI = 0) (hn : normSq x = 1) :
     ∃ g : Aut, Joined (1 : Aut) g ∧ equiv g axisI = axisI ∧ equiv g x = axisJ := by
@@ -154,8 +135,6 @@ theorem exists_fixI_map_to_J (x : Space) (hx : x.1.re = 0)
   refine ⟨g, hg, hgi, ?_⟩
   simpa [axisJ, hI, ht1] using hgt
 
-/-- Every unit imaginary octonion can be sent to I by three explicit
-quaternion-family factors joined to the identity. -/
 theorem exists_map_to_I (x : Space) (hx : x.1.re = 0) (hn : normSq x = 1) :
     ∃ g : Aut, Joined (1 : Aut) g ∧ equiv g x = axisI := by
   obtain ⟨g, hg, _, t, _, hgt⟩ := exists_reduce_to_IJ x hx
@@ -177,8 +156,6 @@ theorem exists_map_to_I (x : Space) (hx : x.1.re = 0) (hn : normSq x = 1) :
   · simpa using (joined_one_rotateIJ q).mul hg
   · exact hq
 
-/-- Preservation of the I coordinate follows from real-part preservation of
-the product with I. It requires no additional inner-product structure. -/
 theorem equiv_imI_of_fixI (g : Aut) (hg : equiv g axisI = axisI) (x : Space) :
     (equiv g x).1.imI = x.1.imI := by
   have h := congrArg (fun y : Space => y.1.re) (equiv_mul g axisI x)
@@ -186,8 +163,6 @@ theorem equiv_imI_of_fixI (g : Aut) (hg : equiv g axisI = axisI) (x : Space) :
   rw [equiv_re, hg] at h
   simpa [axisI, mul] using h.symm
 
-/-- Fixing I and J forces an octonion automorphism to fix their entire
-quaternion subalgebra pointwise. -/
 theorem mem_quaternionFixer_of_fix_axes (g : Aut)
     (hi : equiv g axisI = axisI) (hj : equiv g axisJ = axisJ) :
     g ∈ quaternionSubalgebraFixer := by
@@ -202,8 +177,6 @@ theorem mem_quaternionFixer_of_fix_axes (g : Aut)
   rw [ha, map_add, map_add, map_add, map_smul, map_smul, map_smul, map_smul,
     equiv_one, hi, hj, hk]
 
-/-- Every actual octonion automorphism is joined to the identity: normalize
-its images of I and J, then use the connected pointwise quaternion stabilizer. -/
 theorem joined_one_aut (g : Aut) : Joined (1 : Aut) g := by
   obtain ⟨a, ha, hag⟩ := exists_map_to_I (equiv g axisI)
     (by simp [axisI]) (by rw [equiv_normSq]; norm_num [axisI, normSq, Quaternion.normSq_def'])
@@ -227,11 +200,6 @@ instance instPathConnectedSpaceAut : PathConnectedSpace Aut where
 
 theorem aut_connected : ConnectedSpace Aut := inferInstance
 
-#check exists_map_to_I
-#check exists_fixI_map_to_J
-#check joined_one_aut
-#check aut_connected
-
 example : Joined (1 : Aut) quaternionExchangeAut := joined_one_aut _
 
 end PhysProof.Octonion
@@ -244,5 +212,3 @@ assert_pure_kernel PhysProof.Octonion.exists_fixI_map_to_J
 assert_pure_kernel PhysProof.Octonion.joined_one_aut
 assert_pure_kernel PhysProof.Octonion.instPathConnectedSpaceAut
 assert_pure_kernel PhysProof.Octonion.aut_connected
-#print axioms PhysProof.Octonion.joined_one_aut
-#print axioms PhysProof.Octonion.aut_connected

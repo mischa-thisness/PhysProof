@@ -28,55 +28,7 @@ public import PhysProof.ThirdParty.DeepMind.ConstructorTheory.CoarseGraining
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Prod
 
-/-!
-# Worked Process-Theoretic Examples: Catalyst Separation and Coarse-Graining
-
-This module instantiates the process-theoretic framework of Gogioso, Wang-Maścianica, Waseem,
-Scandolo, and Coecke, *Constructor Theory as Process Theory* (`arXiv:2401.05364v1`), in Lean with
-standard axioms, connecting the finite-versus-infinite catalyst motivation in Section 1 (lines
-150–154) with conceivable tasks in Section 2, possible tasks and their symmetric monoidal
-subcategories in Section 3, and attribute coarse-graining in Section 4.
-
-## Main declarations
-
-* `isoTypeProp`, `injTypeProp`: reversible (bijective) and lossless (injective) morphism properties
-  on `Type 0`, with `IsStableUnderBraiding`, `HasPointStates injTypeProp`,
-  `not_hasPointStates_isoTypeProp`, and `injTypeProp_endo_iff_isoTypeProp_of_finite`.
-* `finiteObjProp`, `allTypeObjProp`, `finiteReversibleChoice`, `finiteReversibleSubSMC`,
-  `unboundedReversibleChoice`, `unboundedReversibleSubSMC`: choices of finite versus arbitrary
-  substrates and their induced `RelSubSMC.{0}` subcategories of possible tasks.
-* `bitResetTask`, `not_isIso_bitResetTask`, `not_isPossibleTask_finiteReversible_bitReset`,
-  `not_homProp_finiteReversibleSubSMC_bitReset`: constructor-free impossibility and impossibility
-  under any finite catalyst of resetting an arbitrary bit to `false`.
-* `Tape`, `tapeStepEquiv`, `tapeReadySet`, `tapeReadyAttr`,
-  `not_realizes_bitReset_univ_of_bijective`, `isPossibleTask_unboundedReversible_bitReset`,
-  `homProp_unboundedReversibleSubSMC_bitReset`: possibility of `bitResetTask` via a bijective
-  shift process on an infinite supply/waste tape constructor.
-* `chaoticBoolTask`, `partialFalseTask`, `not_isPossibleTask_unboundedReversible_partialFalse`,
-  `strict_hierarchy_bool_tasks`: strict four-level chain separating bijective tasks, finite-catalyst
-  possible tasks, unbounded-catalyst possible tasks, and all conceivable tasks on `Bool`.
-* `firstBitAntichain`, `parityAntichain`, `firstBitFiniteCoarseObj`, `parityFiniteCoarseObj`,
-  `firstBitUnboundedCoarseObj`, `cnotTask`, `cnotFirstBitCoarseHom`, `parityToFirstBitCoarseIso`,
-  `bitResetFirstCoarseHom`, `unboundedReversible_end_to_end_benchmark`: end-to-end integration of
-  possible-task subcategories with `CoarseGrainedCat`, `singletonEmbedding`, and
-  `forgetCoarseToRel`.
-
-## Source correspondence
-
-* Section 1, lines 150–154 (finite paint exhaustion versus infinite reusable catalyst) and
-  Section 3, Definitions 3.1–3.3 & Proposition 3.4 (lines 362–445): `finiteReversibleChoice`,
-  `unboundedReversibleChoice`, `not_isPossibleTask_finiteReversible_bitReset`, and
-  `isPossibleTask_unboundedReversible_bitReset`.
-* Section 2 (lines 188–355) and Section 3, Proposition 3.4 (lines 427–445):
-  `strict_hierarchy_bool_tasks`.
-* Section 4, Definitions 4.1–4.2, Proposition 4.3, and Remarks 4.4–4.5 (lines 448–619):
-  `firstBitAntichain`, `parityAntichain`, `cnotFirstBitCoarseHom`, `parityToFirstBitCoarseIso`,
-  `bitResetFirstCoarseHom`, and `unboundedReversible_end_to_end_benchmark`.
-
-## Formalization Notes
-
-None.
--/
+/-! Worked Process-Theoretic Examples: Catalyst Separation and Coarse-Graining — This module instantiates the process-theoretic framework of Gogioso, Wang-Maścianica, Waseem,. -/
 
 public section
 
@@ -84,25 +36,18 @@ namespace Papers.arxiv_2401_05364
 
 open CategoryTheory MonoidalCategory
 
-/-! ### Reversible and Lossless Concrete Process Theories on `Type 0` -/
-
-/-- Bijective (invertible) processes in `Type 0`. -/
 def isoTypeProp : MorphismProperty (Type 0) :=
   MorphismProperty.isomorphisms (Type 0)
 
-/-- Unfolding lemma for `isoTypeProp`. -/
 theorem isoTypeProp_def : isoTypeProp = MorphismProperty.isomorphisms (Type 0) := by rfl
 
-/-- Characterization of `isoTypeProp` as `IsIso` in `Type 0`. -/
 @[simp] theorem isoTypeProp_iff {X Y : Type 0} (f : X ⟶ Y) :
     isoTypeProp f ↔ IsIso f := Iff.rfl
 
-/-- Equivalence of `isoTypeProp` with `Function.Bijective`. -/
 theorem isoTypeProp_iff_bijective {X Y : Type 0} (f : X ⟶ Y) :
     isoTypeProp f ↔ Function.Bijective f := by
   rw [isoTypeProp_iff, isIso_iff_bijective]
 
-/-- `isoTypeProp` is closed under symmetric monoidal composition and coherence morphisms. -/
 instance instBraidedIsoTypeProp : isoTypeProp.IsStableUnderBraiding where
   toIsMonoidal :=
     { id_mem := fun X => inferInstanceAs (IsIso (𝟙 X))
@@ -118,8 +63,6 @@ instance instBraidedIsoTypeProp : isoTypeProp.IsStableUnderBraiding where
   braiding_hom_mem X Y := inferInstanceAs (IsIso (β_ X Y).hom)
   braiding_inv_mem X Y := inferInstanceAs (IsIso (β_ X Y).inv)
 
-/-- Purely bijective morphisms `isoTypeProp` do not include point-state preparations `1 ⟶ Bool`,
-since a map from a singleton to a two-element set is not surjective. -/
 theorem not_hasPointStates_isoTypeProp : ¬ HasPointStates isoTypeProp := by
   intro h
   have hbij : Function.Bijective (TypeCat.ofHom fun _ : PUnit.{1} => false) :=
@@ -127,33 +70,24 @@ theorem not_hasPointStates_isoTypeProp : ¬ HasPointStates isoTypeProp := by
   obtain ⟨_, hu⟩ := hbij.2 true
   exact Bool.false_ne_true hu
 
-/-- Lossless (injective / monic) processes in `Type 0`, which contain all bijections and all
-point-state preparations `𝟙_ (Type 0) ⟶ X` while coinciding with bijections on every finite
-endo-system. -/
 def injTypeProp : MorphismProperty (Type 0) :=
   MorphismProperty.monomorphisms (Type 0)
 
-/-- Unfolding lemma for `injTypeProp`. -/
 theorem injTypeProp_def : injTypeProp = MorphismProperty.monomorphisms (Type 0) := by rfl
 
-/-- Equivalence of `injTypeProp` with `Function.Injective`. -/
 @[simp] theorem injTypeProp_iff_injective {X Y : Type 0} (f : X ⟶ Y) :
     injTypeProp f ↔ Function.Injective f := by
   change Mono f ↔ Function.Injective f
   exact mono_iff_injective f
 
-/-- Every reversible bijection in `isoTypeProp` belongs to `injTypeProp`. -/
 theorem isoTypeProp_le_injTypeProp : isoTypeProp ≤ injTypeProp :=
   fun _ _ f hf => (injTypeProp_iff_injective f).mpr ((isoTypeProp_iff_bijective f).mp hf).1
 
-/-- On any finite type `X`, lossless endo-processes `injTypeProp` coincide with reversible
-bijections `isoTypeProp`. -/
 theorem injTypeProp_endo_iff_isoTypeProp_of_finite {X : Type 0} [Finite X] (f : X ⟶ X) :
     injTypeProp f ↔ isoTypeProp f := by
   rw [injTypeProp_iff_injective, isoTypeProp_iff_bijective]
   exact ⟨fun hinj => ⟨hinj, Finite.surjective_of_injective hinj⟩, fun hbij => hbij.1⟩
 
-/-- `injTypeProp` is closed under symmetric monoidal composition and coherence morphisms. -/
 instance instBraidedInjTypeProp : injTypeProp.IsStableUnderBraiding where
   toIsMonoidal :=
     { id_mem := fun X => (injTypeProp_iff_injective (𝟙 X)).mpr Function.injective_id
@@ -172,19 +106,14 @@ instance instBraidedInjTypeProp : injTypeProp.IsStableUnderBraiding where
   braiding_hom_mem X Y := isoTypeProp_le_injTypeProp _ (inferInstanceAs (IsIso (β_ X Y).hom))
   braiding_inv_mem X Y := isoTypeProp_le_injTypeProp _ (inferInstanceAs (IsIso (β_ X Y).inv))
 
-/-- Every point-state preparation `𝟙_ (Type 0) ⟶ X` is injective and hence belongs to
-`injTypeProp`. -/
 instance instHasPointStatesInjTypeProp : HasPointStates injTypeProp where
   point_mem ρ := (injTypeProp_iff_injective ρ).mpr fun u₁ u₂ _ =>
     Subsingleton.elim (α := PUnit) u₁ u₂
 
-/-- Object property on `Type 0` selecting finite state spaces. -/
 def finiteObjProp : ObjectProperty (Type 0) := fun X => Finite X
 
-/-- Unfolding lemma for `finiteObjProp`. -/
 @[simp] theorem finiteObjProp_iff (X : Type 0) : finiteObjProp X ↔ Finite X := Iff.rfl
 
-/-- Finite types are closed under the monoidal unit `PUnit` and Cartesian product. -/
 instance instIsMonoidalFiniteObjProp : finiteObjProp.IsMonoidal where
   prop_unit := inferInstanceAs (Finite PUnit)
   prop_tensor X Y hX hY := by
@@ -195,49 +124,34 @@ instance instIsMonoidalFiniteObjProp : finiteObjProp.IsMonoidal where
     let _ : Fintype Y := Fintype.ofFinite Y
     exact Finite.of_fintype (X × Y)
 
-/-- Object property on `Type 0` selecting all types (allowing infinite constructors). -/
 def allTypeObjProp : ObjectProperty (Type 0) := ⊤
 
-/-- Unfolding lemma for `allTypeObjProp`. -/
 @[simp] theorem allTypeObjProp_apply (X : Type 0) : allTypeObjProp X ↔ True :=
   iff_true_intro trivial
 
-/-- `allTypeObjProp` is closed under the monoidal unit and Cartesian product. -/
 instance instIsMonoidalAllTypeObjProp : allTypeObjProp.IsMonoidal where
   prop_unit := trivial
   prop_tensor _ _ _ _ := trivial
 
-/-- Concrete choice of substrates restricting systems and constructors to finite types under
-lossless processes (where every finite endo-process is a reversible bijection). -/
 abbrev finiteReversibleChoice : ChoiceOfSubstrates (WideSubcategory injTypeProp) :=
   concreteChoiceOfSubstrates injTypeProp finiteObjProp
 
-/-- Sub-SMC of `RelCat.{0}` of tasks possible using finite constructors in
-`finiteReversibleChoice`. -/
 abbrev finiteReversibleSubSMC : RelSubSMC.{0} :=
   possibleTasksRelSubSMC injTypeProp finiteObjProp
 
-/-- Concrete choice of substrates allowing arbitrary `Type 0` systems and constructors under
-lossless processes. -/
 abbrev unboundedReversibleChoice : ChoiceOfSubstrates (WideSubcategory injTypeProp) :=
   concreteChoiceOfSubstrates injTypeProp allTypeObjProp
 
-/-- Sub-SMC of `RelCat.{0}` of tasks possible using arbitrary (possibly infinite) constructors in
-`unboundedReversibleChoice`. -/
 abbrev unboundedReversibleSubSMC : RelSubSMC.{0} :=
   possibleTasksRelSubSMC injTypeProp allTypeObjProp
 
-/-- An object `X` of `RelCat.{0}` belongs to `finiteReversibleSubSMC` iff `asType X` is finite. -/
 theorem finiteReversibleSubSMC_objProp_iff (X : RelCat.{0}) :
     finiteReversibleSubSMC.objProp X ↔ Finite (asType X) :=
   concreteRelObjProp_iff_of_hasPointStates injTypeProp finiteObjProp X
 
-/-- Every object `X` of `RelCat.{0}` belongs to `unboundedReversibleSubSMC`. -/
 theorem unboundedReversibleSubSMC_objProp (X : RelCat.{0}) :
     unboundedReversibleSubSMC.objProp X :=
   (concreteRelObjProp_iff_of_hasPointStates injTypeProp allTypeObjProp X).mpr trivial
-
-/-! ### Helper Equivalences for Concrete Point-State Spaces -/
 
 private theorem wideProcessState_ext {P : MorphismProperty (Type 0)} [P.IsStableUnderBraiding]
     {X : WideSubcategory P} {ρ₁ ρ₂ : ProcessState (WideSubcategory P) X}
@@ -246,8 +160,6 @@ private theorem wideProcessState_ext {P : MorphismProperty (Type 0)} [P.IsStable
   ext u
   exact h
 
-/-- Canonical bijection evaluating a point state in `concreteChoiceOfSubstrates P SigmaObj` at
-`PUnit.unit`. -/
 def stateValEquiv {P : MorphismProperty (Type 0)} [P.IsStableUnderBraiding]
     {SigmaObj : ObjectProperty (Type 0)} [SigmaObj.IsMonoidal]
     (H : (concreteChoiceOfSubstrates P SigmaObj).Substrate) :
@@ -301,23 +213,17 @@ private theorem relIso_to_equiv {X Y : RelCat.{0}} (e : X ≅ Y) :
     rw [hid, RelCat.graphFunctor.map_id]
   exact ⟨φ, hhom, hinv⟩
 
-/-! ### Finite vs Infinite Catalyst Separation for Bit Reset -/
-
-/-- The conceivable bit-reset task `Bool ⟶ Bool` sending both `false` and `true` to `false`. -/
 def bitResetTask : ofType Bool ⟶ ofType Bool :=
   RelCat.graphFunctor.map (TypeCat.ofHom fun _ : Bool => false)
 
-/-- Unfolding lemma for `bitResetTask`. -/
 theorem bitResetTask_def :
     bitResetTask = RelCat.graphFunctor.map (TypeCat.ofHom fun _ : Bool => false) := by rfl
 
-/-- Input-output membership characterization of `bitResetTask`. -/
 @[simp] theorem mem_bitResetTask_rel (x y : Bool) :
     (x, y) ∈ bitResetTask.rel ↔ y = false := by
   rw [bitResetTask_def, mem_graphFunctor_map_rel]
   exact eq_comm
 
-/-- Constructor-free impossibility: `bitResetTask` is not an isomorphism in `RelCat.{0}`. -/
 theorem not_isIso_bitResetTask : ¬ IsIso bitResetTask := by
   intro hIso
   have hcomp : bitResetTask ≫ inv bitResetTask = 𝟙 (ofType Bool) := IsIso.hom_inv_id bitResetTask
@@ -333,37 +239,29 @@ theorem not_isIso_bitResetTask : ¬ IsIso bitResetTask := by
   rw [hcomp] at hft
   exact Bool.false_ne_true ((mem_id_rel (X := ofType Bool) false true).mp hft)
 
-/-- The constant function `Bool → Bool` underlying `bitResetTask` is not in `injTypeProp`. -/
 theorem not_injTypeProp_bitReset : ¬ injTypeProp (TypeCat.ofHom fun _ : Bool => false) := by
   rw [injTypeProp_iff_injective]
   intro hinj
   exact Bool.false_ne_true (hinj rfl)
 
-/-- `ofType Bool` bundled as an object of `finiteReversibleSubSMC.objProp.FullSubcategory`. -/
 abbrev boolFiniteSubObj : finiteReversibleSubSMC.objProp.FullSubcategory :=
   ⟨ofType Bool, (finiteReversibleSubSMC_objProp_iff (ofType Bool)).mpr
     (inferInstanceAs (Finite Bool))⟩
 
-/-- `ofType Bool` bundled as an object of `unboundedReversibleSubSMC.objProp.FullSubcategory`. -/
 abbrev boolUnboundedSubObj : unboundedReversibleSubSMC.objProp.FullSubcategory :=
   ⟨ofType Bool, unboundedReversibleSubSMC_objProp (ofType Bool)⟩
 
-/-- `Bool` as a concrete substrate in `finiteReversibleChoice`. -/
 abbrev boolFiniteSubstrate : finiteReversibleChoice.Substrate :=
   toConcreteSubstrate injTypeProp finiteObjProp boolFiniteSubObj
 
-/-- `Bool` as a concrete substrate in `unboundedReversibleChoice`. -/
 abbrev boolUnboundedSubstrate : unboundedReversibleChoice.Substrate :=
   toConcreteSubstrate injTypeProp allTypeObjProp boolUnboundedSubObj
 
-/-- The bit-reset task expressed directly on `finiteReversibleChoice.stateObj boolFiniteSubstrate`,
-mapping every point state of `Bool` to the `false` point state. -/
 def bitResetFiniteStateTask :
     finiteReversibleChoice.stateObj boolFiniteSubstrate ⟶
       finiteReversibleChoice.stateObj boolFiniteSubstrate :=
   mkRel {p | p.2 = (stateValEquiv boolFiniteSubstrate).symm false}
 
-/-- Membership characterization of `bitResetFiniteStateTask`. -/
 @[simp] theorem mem_bitResetFiniteStateTask_rel
     (ρ ρ' : finiteReversibleChoice.StateType boolFiniteSubstrate) :
     (ρ, ρ') ∈ bitResetFiniteStateTask.rel ↔
@@ -372,14 +270,11 @@ def bitResetFiniteStateTask :
   rw [mkRel_rel]
   rfl
 
-/-- The bit-reset task expressed directly on
-`unboundedReversibleChoice.stateObj boolUnboundedSubstrate`. -/
 def bitResetUnboundedStateTask :
     unboundedReversibleChoice.stateObj boolUnboundedSubstrate ⟶
       unboundedReversibleChoice.stateObj boolUnboundedSubstrate :=
   mkRel {p | p.2 = (stateValEquiv boolUnboundedSubstrate).symm false}
 
-/-- Membership characterization of `bitResetUnboundedStateTask`. -/
 @[simp] theorem mem_bitResetUnboundedStateTask_rel
     (ρ ρ' : unboundedReversibleChoice.StateType boolUnboundedSubstrate) :
     (ρ, ρ') ∈ bitResetUnboundedStateTask.rel ↔
@@ -450,15 +345,12 @@ private theorem not_isPossibleTask_finiteReversible_const
   rw [Fintype.card_prod, Fintype.card_bool] at hle
   omega
 
-/-- Impossibility with finite constructors: `bitResetFiniteStateTask` is not a possible task in
-`finiteReversibleChoice` (any finite catalyst stock is exhausted by pigeonhole). -/
 theorem not_isPossibleTask_finiteReversible_bitReset :
     ¬ IsPossibleTask finiteReversibleChoice boolFiniteSubstrate boolFiniteSubstrate
         bitResetFiniteStateTask :=
   not_isPossibleTask_finiteReversible_const ((stateValEquiv boolFiniteSubstrate).symm false)
     mem_bitResetFiniteStateTask_rel
 
-/-- `bitResetTask` does not belong to `finiteReversibleSubSMC`. -/
 theorem not_homProp_finiteReversibleSubSMC_bitReset :
     ¬ finiteReversibleSubSMC.homProp
         (ObjectProperty.homMk bitResetTask : boolFiniteSubObj ⟶ boolFiniteSubObj) := by
@@ -478,8 +370,6 @@ theorem not_homProp_finiteReversibleSubSMC_bitReset :
       (mem_bitResetTask_rel (φ.symm ρ) false).mpr rfl,
       (mem_graphFunctor_map_rel _ false (φ false)).mpr rfl⟩
 
-/-- Infinite constructor carrier consisting of a supply stream `ℕ → Bool` and a waste stream
-`ℕ → Bool`. -/
 abbrev Tape : Type 0 := (ℕ → Bool) × (ℕ → Bool)
 
 private def streamPush (b : Bool) (s : ℕ → Bool) : ℕ → Bool
@@ -488,8 +378,6 @@ private def streamPush (b : Bool) (s : ℕ → Bool) : ℕ → Bool
 
 private def streamTail (s : ℕ → Bool) : ℕ → Bool := fun n => s (n + 1)
 
-/-- Reversible shift bijection `Bool × Tape ≃ Bool × Tape` popping the head of the supply stream to
-the output bit while pushing the input bit onto the head of the waste stream. -/
 def tapeStepEquiv : Bool × Tape ≃ Bool × Tape where
   toFun p := (p.2.1 0, (streamTail p.2.1, streamPush p.1 p.2.2))
   invFun q := (q.2.2 0, (streamPush q.1 q.2.1, streamTail q.2.2))
@@ -504,13 +392,9 @@ def tapeStepEquiv : Bool × Tape ≃ Bool × Tape where
     funext k
     cases k <;> rfl
 
-/-- `tapeStepEquiv` defines a reversible bijection in `isoTypeProp` (and hence in `injTypeProp`). -/
 theorem isoTypeProp_tapeStep : isoTypeProp (TypeCat.ofHom tapeStepEquiv) :=
   (isoTypeProp_iff_bijective _).mpr tapeStepEquiv.bijective
 
-/-- Even on an infinite constructor `W`, no bijection `e : Bool × W ≃ Bool × W` can reset every
-input `(b, w)` to `false` across the unrestricted attribute `Set.univ`; a proper constructor
-attribute `P ⊂ W` is strictly necessary under bijective dynamics. -/
 theorem not_realizes_bitReset_univ_of_bijective {W : Type 0} [Nonempty W]
     (e : Bool × W ≃ Bool × W) : ¬ ∀ (b : Bool) (w : W), (e (b, w)).1 = false := by
   intro hall
@@ -519,15 +403,12 @@ theorem not_realizes_bitReset_univ_of_bijective {W : Type 0} [Nonempty W]
   have hp : (e p).1 = true := by simp [p]
   exact Bool.false_ne_true ((hall p.1 p.2).symm.trans hp)
 
-/-- Constructor attribute on `Tape` requiring every entry of the supply stream to equal `b₀`. -/
 def tapeReadySet (b₀ : Bool) : Set Tape :=
   {t : Tape | ∀ n : ℕ, t.1 n = b₀}
 
-/-- Unfolding lemma for `tapeReadySet`. -/
 @[simp] theorem mem_tapeReadySet_iff (b₀ : Bool) (t : Tape) :
     t ∈ tapeReadySet b₀ ↔ ∀ n : ℕ, t.1 n = b₀ := Iff.rfl
 
-/-- Constructor attribute on `Tape` with an inexhaustible supply of `false` states. -/
 abbrev tapeReadyAttr : Set Tape := tapeReadySet false
 
 private theorem isPossibleTask_unboundedReversible_const
@@ -590,15 +471,12 @@ private theorem isPossibleTask_unboundedReversible_const
     rw [← h2]
     exact hγ (n + 1)
 
-/-- Possibility with an infinite reusable reversible constructor: `bitResetUnboundedStateTask` is
-possible in `unboundedReversibleChoice`, realized by `tapeStepEquiv` and `tapeReadyAttr`. -/
 theorem isPossibleTask_unboundedReversible_bitReset :
     IsPossibleTask unboundedReversibleChoice boolUnboundedSubstrate boolUnboundedSubstrate
       bitResetUnboundedStateTask :=
   isPossibleTask_unboundedReversible_const ((stateValEquiv boolUnboundedSubstrate).symm false)
     mem_bitResetUnboundedStateTask_rel
 
-/-- `bitResetTask` belongs to `unboundedReversibleSubSMC`. -/
 theorem homProp_unboundedReversibleSubSMC_bitReset :
     unboundedReversibleSubSMC.homProp
       (ObjectProperty.homMk bitResetTask : boolUnboundedSubObj ⟶ boolUnboundedSubObj) := by
@@ -618,10 +496,6 @@ theorem homProp_unboundedReversibleSubSMC_bitReset :
       (mem_bitResetTask_rel (φ.symm ρ) false).mpr rfl,
       (mem_graphFunctor_map_rel _ false (φ false)).mpr rfl⟩
 
-/-! ### Strict Four-Level Hierarchy of Task Sub-SMCs on `Bool` -/
-
-/-- Every isomorphism in `RelCat.{0}` between state spaces of substrates in
-`concreteChoiceOfSubstrates injTypeProp SigmaObj` is a possible task (with trivial constructor). -/
 theorem isPossibleTask_of_isIso {SigmaObj : ObjectProperty (Type 0)} [SigmaObj.IsMonoidal]
     {H K : (concreteChoiceOfSubstrates injTypeProp SigmaObj).Substrate}
     (A : (concreteChoiceOfSubstrates injTypeProp SigmaObj).stateObj H ⟶
@@ -657,8 +531,6 @@ theorem isPossibleTask_of_isIso {SigmaObj : ObjectProperty (Type 0)} [SigmaObj.I
     simp only [eRaw, Equiv.trans_apply, Equiv.symm_apply_apply] at hval
     exact (stateValEquiv K).injective hval
 
-/-- Every `IsIso` morphism in `RelCat.{0}` between finite objects belongs to
-`finiteReversibleSubSMC`. -/
 theorem homProp_finiteReversibleSubSMC_of_isIso
     {X Y : finiteReversibleSubSMC.objProp.FullSubcategory} (f : X ⟶ Y) (hIso : IsIso f.hom) :
     finiteReversibleSubSMC.homProp f := by
@@ -666,7 +538,6 @@ theorem homProp_finiteReversibleSubSMC_of_isIso
   rw [possibleTasksRelSubSMC_homProp_iff]
   exact isPossibleTask_of_isIso _
 
-/-- Every `IsIso` morphism in `RelCat.{0}` belongs to `unboundedReversibleSubSMC`. -/
 theorem homProp_unboundedReversibleSubSMC_of_isIso
     {X Y : unboundedReversibleSubSMC.objProp.FullSubcategory} (f : X ⟶ Y) (hIso : IsIso f.hom) :
     unboundedReversibleSubSMC.homProp f := by
@@ -674,8 +545,6 @@ theorem homProp_unboundedReversibleSubSMC_of_isIso
   rw [possibleTasksRelSubSMC_homProp_iff]
   exact isPossibleTask_of_isIso _
 
-/-- Monotonicity in the substrate supply: every task between finite substrates that is possible
-with a finite constructor is also possible in `unboundedReversibleSubSMC`. -/
 theorem homProp_unboundedReversible_of_finiteReversible
     {X Y : RelCat.{0}} (hX : Finite (asType X)) (hY : Finite (asType Y)) (A : X ⟶ Y)
     (hf : finiteReversibleSubSMC.homProp
@@ -734,18 +603,14 @@ theorem homProp_unboundedReversible_of_finiteReversible
     simp only [Category.assoc, Iso.hom_inv_id_assoc]
   exact heq ▸ hcomp
 
-/-- The total non-deterministic relation `Bool ⟶ Bool` relating every input bit to every output
-bit. -/
 def chaoticBoolTask : ofType Bool ⟶ ofType Bool := mkRel Set.univ
 
-/-- Membership characterization of `chaoticBoolTask`. -/
 @[simp] theorem mem_chaoticBoolTask_rel (x y : Bool) :
     (x, y) ∈ chaoticBoolTask.rel ↔ True := by
   dsimp [chaoticBoolTask]
   rw [mkRel_rel]
   exact iff_true_intro trivial
 
-/-- `chaoticBoolTask` is not an isomorphism in `RelCat.{0}` (not deterministic). -/
 theorem not_isIso_chaoticBoolTask : ¬ IsIso chaoticBoolTask := by
   intro hIso
   have hdet := (isDeterministicRel_def chaoticBoolTask).mp
@@ -755,8 +620,6 @@ theorem not_isIso_chaoticBoolTask : ¬ IsIso chaoticBoolTask := by
     (hdet false false true ((mem_chaoticBoolTask_rel false false).mpr trivial)
       ((mem_chaoticBoolTask_rel false true).mpr trivial))
 
-/-- `chaoticBoolTask` belongs to `finiteReversibleSubSMC`, witnessed by the two-state finite
-constructor `Bool`, unrestricted attribute `Set.univ`, and the reversible swap bijection. -/
 theorem homProp_finiteReversibleSubSMC_chaoticBool :
     finiteReversibleSubSMC.homProp
       (ObjectProperty.homMk chaoticBoolTask : boolFiniteSubObj ⟶ boolFiniteSubObj) := by
@@ -783,26 +646,20 @@ theorem homProp_finiteReversibleSubSMC_chaoticBool :
       φ.symm ρ', (mem_chaoticBoolTask_rel _ _).mpr trivial,
       (mem_graphFunctor_map_rel _ (φ.symm ρ') ρ').mpr (φ.apply_symm_apply ρ')⟩
 
-/-- Partial non-empty task `{(false, false)}` on `Bool`, defined at `false` and undefined at
-`true`. -/
 def partialFalseTask : ofType Bool ⟶ ofType Bool := mkRel {(false, false)}
 
-/-- Input-output membership characterization of `partialFalseTask`. -/
 @[simp] theorem mem_partialFalseTask_rel (x y : Bool) :
     (x, y) ∈ partialFalseTask.rel ↔ x = false ∧ y = false := by
   dsimp [partialFalseTask]
   rw [mkRel_rel]
   exact Set.mem_singleton_iff.trans Prod.ext_iff
 
-/-- The partial non-empty task `{(false, false)}` expressed on `unboundedReversibleChoice` point
-states. -/
 def partialFalseUnboundedStateTask :
     unboundedReversibleChoice.stateObj boolUnboundedSubstrate ⟶
       unboundedReversibleChoice.stateObj boolUnboundedSubstrate :=
   mkRel {p | p.1 = (stateValEquiv boolUnboundedSubstrate).symm false ∧
     p.2 = (stateValEquiv boolUnboundedSubstrate).symm false}
 
-/-- Membership characterization of `partialFalseUnboundedStateTask`. -/
 @[simp] theorem mem_partialFalseUnboundedStateTask_rel
     (ρ ρ' : unboundedReversibleChoice.StateType boolUnboundedSubstrate) :
     (ρ, ρ') ∈ partialFalseUnboundedStateTask.rel ↔
@@ -838,9 +695,6 @@ private theorem not_isPossibleTask_partial_of_defined_and_undefined
     rfl
   exact hundef ρ'_out ((hreal ρ_undef ρ'_out).mpr ⟨γ₀, hγ₀, γ'_out, heq⟩)
 
-/-- Even with arbitrary infinite constructors, `partialFalseUnboundedStateTask` is impossible in
-`unboundedReversibleChoice`, because realizing `false ↦ false` forces the constructor attribute `P`
-to be nonempty, which then produces at least one output on input `true`. -/
 theorem not_isPossibleTask_unboundedReversible_partialFalse :
     ¬ IsPossibleTask unboundedReversibleChoice boolUnboundedSubstrate boolUnboundedSubstrate
         partialFalseUnboundedStateTask :=
@@ -852,9 +706,6 @@ theorem not_isPossibleTask_unboundedReversible_partialFalse :
     (fun ρ' h => Bool.false_ne_true.symm ((stateValEquiv boolUnboundedSubstrate).symm.injective
       ((mem_partialFalseUnboundedStateTask_rel _ ρ').mp h).1))
 
-/-- For any braiding-stable concrete process property `P` with point states and any monoidal
-substrate property `SigmaObj` containing `Bool`, `partialFalseTask` is impossible in
-`possibleTasksRelSubSMC P SigmaObj`. -/
 theorem not_homProp_possibleTasksRelSubSMC_partialFalse
     (P : MorphismProperty (Type 0)) [P.IsStableUnderBraiding] [HasPointStates P]
     (SigmaObj : ObjectProperty (Type 0)) [SigmaObj.IsMonoidal] (hBool : SigmaObj Bool) :
@@ -879,18 +730,14 @@ theorem not_homProp_possibleTasksRelSubSMC_partialFalse
     subst htb
     exact Bool.false_ne_true.symm ((mem_partialFalseTask_rel true b₂).mp hb₂).1
 
-/-- `partialFalseTask` does not belong to `unboundedReversibleSubSMC`. -/
 theorem not_homProp_unboundedReversibleSubSMC_partialFalse :
     ¬ unboundedReversibleSubSMC.homProp
         (ObjectProperty.homMk partialFalseTask : boolUnboundedSubObj ⟶ boolUnboundedSubObj) :=
   not_homProp_possibleTasksRelSubSMC_partialFalse injTypeProp allTypeObjProp trivial
 
-/-- `ofType Bool` bundled as an object of `conceivableTasksSubSMC`. -/
 abbrev boolConceivableSubObj : conceivableTasksSubSMC.{0}.objProp.FullSubcategory :=
   ⟨ofType Bool, by rw [conceivableTasksSubSMC_objProp]; trivial⟩
 
-/-- Complete strict four-level chain of task classes on `ofType Bool ⟶ ofType Bool`:
-`bijSubSMC < finiteReversibleSubSMC < unboundedReversibleSubSMC < conceivableTasksSubSMC`. -/
 theorem strict_hierarchy_bool_tasks :
     (∀ A : ofType Bool ⟶ ofType Bool, IsIso A →
       finiteReversibleSubSMC.homProp
@@ -919,17 +766,12 @@ theorem strict_hierarchy_bool_tasks :
    ⟨homProp_unboundedReversibleSubSMC_bitReset, not_homProp_finiteReversibleSubSMC_bitReset⟩,
    ⟨(conceivableTasksSubSMC_homProp _).mpr trivial, not_homProp_unboundedReversibleSubSMC_partialFalse⟩⟩
 
-/-! ### End-to-End Integration with Coarse-Grained Process Theories -/
-
-/-- Macrostate antichain on `Bool × Bool` observing the value of the first bit. -/
 def firstBitAntichain : Set (Set (Bool × Bool)) :=
   {{p | p.1 = false}, {p | p.1 = true}}
 
-/-- Unfolding lemma for `firstBitAntichain`. -/
 theorem firstBitAntichain_def :
     firstBitAntichain = {{p | p.1 = false}, {p | p.1 = true}} := by rfl
 
-/-- `firstBitAntichain` is an inclusion antichain of nonempty attributes on `Bool × Bool`. -/
 theorem isNonemptyAttrAntichain_firstBitAntichain :
     IsNonemptyAttrAntichain firstBitAntichain := by
   rw [isNonemptyAttrAntichain_def, isAttrAntichain_def]
@@ -943,7 +785,6 @@ theorem isNonemptyAttrAntichain_firstBitAntichain :
     · exact ⟨(false, false), rfl⟩
     · exact ⟨(true, false), rfl⟩
 
-/-- The two macrostates in `firstBitAntichain` are pairwise disjoint. -/
 theorem pairwise_disjoint_firstBitAntichain :
     firstBitAntichain.Pairwise Disjoint := by
   rintro S (rfl | rfl) T (rfl | rfl) hne
@@ -954,15 +795,12 @@ theorem pairwise_disjoint_firstBitAntichain :
     exact fun _ hp₁ hp₂ => Bool.false_ne_true (hp₂.symm.trans hp₁)
   · exact False.elim (hne rfl)
 
-/-- Macrostate antichain on `Bool × Bool` observing joint parity (`p.1 = p.2` vs `p.1 ≠ p.2`). -/
 def parityAntichain : Set (Set (Bool × Bool)) :=
   {{p | p.1 = p.2}, {p | p.1 ≠ p.2}}
 
-/-- Unfolding lemma for `parityAntichain`. -/
 theorem parityAntichain_def :
     parityAntichain = {{p | p.1 = p.2}, {p | p.1 ≠ p.2}} := by rfl
 
-/-- `parityAntichain` is an inclusion antichain of nonempty attributes on `Bool × Bool`. -/
 theorem isNonemptyAttrAntichain_parityAntichain :
     IsNonemptyAttrAntichain parityAntichain := by
   rw [isNonemptyAttrAntichain_def, isAttrAntichain_def]
@@ -976,7 +814,6 @@ theorem isNonemptyAttrAntichain_parityAntichain :
     · exact ⟨(false, false), rfl⟩
     · exact ⟨(false, true), Bool.false_ne_true⟩
 
-/-- The two macrostates in `parityAntichain` are pairwise disjoint. -/
 theorem pairwise_disjoint_parityAntichain :
     parityAntichain.Pairwise Disjoint := by
   rintro S (rfl | rfl) T (rfl | rfl) hne
@@ -987,53 +824,44 @@ theorem pairwise_disjoint_parityAntichain :
     exact fun _ hp₁ hp₂ => hp₁ hp₂
   · exact False.elim (hne rfl)
 
-/-- The `firstBitAntichain` macrostate `{p | p.1 = false}` as an element of `↥firstBitAntichain`. -/
 abbrev firstBitFalseMacro : ↥firstBitAntichain :=
   ⟨{p | p.1 = false}, by rw [firstBitAntichain_def]; exact Or.inl rfl⟩
 
-/-- The `firstBitAntichain` macrostate `{p | p.1 = true}` as an element of `↥firstBitAntichain`. -/
 abbrev firstBitTrueMacro : ↥firstBitAntichain :=
   ⟨{p | p.1 = true}, by rw [firstBitAntichain_def]; exact Or.inr rfl⟩
 
-/-- `firstBitFalseMacro` and `firstBitTrueMacro` are distinct macrostates. -/
 theorem firstBitFalseMacro_ne_trueMacro : firstBitFalseMacro ≠ firstBitTrueMacro := by
   intro h
   have hmem : ((false, false) : Bool × Bool) ∈ firstBitTrueMacro.1 :=
     congrArg Subtype.val h ▸ (rfl : ((false, false) : Bool × Bool).1 = false)
   exact Bool.false_ne_true hmem
 
-/-- Exhaustive two-element case split for `↥firstBitAntichain`. -/
 theorem eq_falseMacro_or_trueMacro (S : ↥firstBitAntichain) :
     S = firstBitFalseMacro ∨ S = firstBitTrueMacro := by
   rcases S with ⟨S, rfl | rfl⟩
   · exact Or.inl rfl
   · exact Or.inr rfl
 
-/-- `CoarseObj` over `finiteReversibleSubSMC` on `Bool × Bool` with `firstBitAntichain`. -/
 abbrev firstBitFiniteCoarseObj : CoarseGrainedCat finiteReversibleSubSMC :=
   { carrier := boolFiniteSubObj ⊗ boolFiniteSubObj
     attrs := firstBitAntichain
     antichain := isNonemptyAttrAntichain_firstBitAntichain }
 
-/-- `CoarseObj` over `finiteReversibleSubSMC` on `Bool × Bool` with `parityAntichain`. -/
 abbrev parityFiniteCoarseObj : CoarseGrainedCat finiteReversibleSubSMC :=
   { carrier := boolFiniteSubObj ⊗ boolFiniteSubObj
     attrs := parityAntichain
     antichain := isNonemptyAttrAntichain_parityAntichain }
 
-/-- `CoarseObj` over `unboundedReversibleSubSMC` on `Bool × Bool` with `firstBitAntichain`. -/
 abbrev firstBitUnboundedCoarseObj : CoarseGrainedCat unboundedReversibleSubSMC :=
   { carrier := boolUnboundedSubObj ⊗ boolUnboundedSubObj
     attrs := firstBitAntichain
     antichain := isNonemptyAttrAntichain_firstBitAntichain }
 
-/-- `CoarseObj` over `unboundedReversibleSubSMC` on `Bool × Bool` with `parityAntichain`. -/
 abbrev parityUnboundedCoarseObj : CoarseGrainedCat unboundedReversibleSubSMC :=
   { carrier := boolUnboundedSubObj ⊗ boolUnboundedSubObj
     attrs := parityAntichain
     antichain := isNonemptyAttrAntichain_parityAntichain }
 
-/-- Reversible controlled-NOT (CNOT) bijection `(a, b) ↦ (a, xor a b)` on `Bool × Bool`. -/
 def cnotEquiv : Bool × Bool ≃ Bool × Bool where
   toFun p := (p.1, xor p.1 p.2)
   invFun p := (p.1, xor p.1 p.2)
@@ -1048,21 +876,17 @@ private theorem cnotEquiv_image_firstBit (b₀ : Bool) :
     fun ha : a = b₀ => ⟨b₀, xor b₀ b, rfl, Prod.ext ha.symm ?_⟩⟩
   cases b₀ <;> cases b <;> rfl
 
-/-- The CNOT task on `ofType (Bool × Bool)` in `RelCat.{0}`. -/
 def cnotTask : ofType (Bool × Bool) ⟶ ofType (Bool × Bool) :=
   RelCat.graphFunctor.map (TypeCat.ofHom cnotEquiv)
 
-/-- Unfolding lemma for `cnotTask`. -/
 theorem cnotTask_def :
     cnotTask = RelCat.graphFunctor.map (TypeCat.ofHom cnotEquiv) := by rfl
 
-/-- `cnotTask` is an isomorphism in `RelCat.{0}`. -/
 instance instIsIsoCnotTask : IsIso cnotTask := by
   have heq : cnotTask = (equivToRelIso cnotEquiv).hom := (equivToRelIso_hom cnotEquiv).symm
   rw [heq]
   infer_instance
 
-/-- `cnotTask` is distinct from the identity task on `Bool × Bool`. -/
 theorem cnotTask_ne_id : cnotTask ≠ 𝟙 (ofType (Bool × Bool)) := by
   intro h
   have hmem : ((true, false), (true, true)) ∈ cnotTask.rel := by
@@ -1072,7 +896,6 @@ theorem cnotTask_ne_id : cnotTask ≠ 𝟙 (ofType (Bool × Bool)) := by
   have heq := (mem_id_rel (X := ofType (Bool × Bool)) (true, false) (true, true)).mp hmem
   exact Bool.false_ne_true (congrArg Prod.snd heq)
 
-/-- `cnotTask` belongs to `finiteReversibleSubSMC`. -/
 theorem homProp_finiteReversibleSubSMC_cnot :
     finiteReversibleSubSMC.homProp
       (ObjectProperty.homMk cnotTask :
@@ -1081,14 +904,11 @@ theorem homProp_finiteReversibleSubSMC_cnot :
     (X := boolFiniteSubObj ⊗ boolFiniteSubObj) (Y := boolFiniteSubObj ⊗ boolFiniteSubObj)
     (ObjectProperty.homMk cnotTask) (inferInstanceAs (IsIso cnotTask))
 
-/-- Bundled CNOT morphism in `finiteReversibleSubSMC.Cat`. -/
 def cnotFiniteCatHom :
     (⟨boolFiniteSubObj ⊗ boolFiniteSubObj⟩ : finiteReversibleSubSMC.Cat) ⟶
       ⟨boolFiniteSubObj ⊗ boolFiniteSubObj⟩ :=
   ⟨ObjectProperty.homMk cnotTask, homProp_finiteReversibleSubSMC_cnot⟩
 
-/-- Under `singletonEmbedding finiteReversibleSubSMC`, CNOT maps to a non-identity morphism on
-singleton microstates. -/
 theorem singletonEmbedding_map_cnot_ne_id :
     (singletonEmbedding finiteReversibleSubSMC).map cnotFiniteCatHom ≠
       𝟙 ((singletonEmbedding finiteReversibleSubSMC).obj
@@ -1100,12 +920,9 @@ theorem singletonEmbedding_map_cnot_ne_id :
     congrArg (finiteReversibleSubSMC.inclusion.map) hcat
   exact cnotTask_ne_id hrel
 
-/-- Single-step coarse-grained morphism induced by CNOT on `firstBitFiniteCoarseObj`. -/
 def cnotFirstBitCoarseHom : firstBitFiniteCoarseObj ⟶ firstBitFiniteCoarseObj :=
   CoarseGrainedCat.singleHom (ObjectProperty.homMk cnotTask) homProp_finiteReversibleSubSMC_cnot
 
-/-- Coarse-graining CNOT onto `firstBitAntichain` yields the identity morphism in
-`CoarseGrainedCat finiteReversibleSubSMC` (preserving control-bit macrostates identically). -/
 theorem cnotFirstBitCoarseHom_eq_id :
     cnotFirstBitCoarseHom = 𝟙 firstBitFiniteCoarseObj := by
   apply CoarseGrainedCat.hom_ext
@@ -1134,8 +951,6 @@ private theorem equiv_symm_image_image {α β : Type 0} (e : α ≃ β) (s : Set
   exact ⟨by rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩; exact (e.symm_apply_apply z).symm ▸ hz,
     fun hx => ⟨e x, ⟨x, hx, rfl⟩, e.symm_apply_apply x⟩⟩
 
-/-- Composing CNOT with coordinate swap `(a, b) ↦ (xor a b, a)` decodes parity macrostates into
-first-bit macrostates as an isomorphism in `CoarseGrainedCat finiteReversibleSubSMC`. -/
 noncomputable def parityToFirstBitCoarseIso :
     parityFiniteCoarseObj ≅ firstBitFiniteCoarseObj := by
   let decodeEquiv : Bool × Bool ≃ Bool × Bool := cnotEquiv.trans (Equiv.prodComm Bool Bool)
@@ -1256,17 +1071,12 @@ noncomputable def parityToFirstBitCoarseIso :
     ext T p
     exact Set.ext_iff.mp (equiv_symm_image_image decodeEquiv.symm T.1) p
 
-/-- Parallel composition `bitResetTask ⊗ₘ 𝟙 (ofType Bool)` resetting the first bit while leaving
-the second bit untouched. -/
 def bitResetFirstTask : ofType (Bool × Bool) ⟶ ofType (Bool × Bool) :=
   bitResetTask ⊗ₘ 𝟙 (ofType Bool)
 
-/-- Unfolding lemma for `bitResetFirstTask`. -/
 theorem bitResetFirstTask_def :
     bitResetFirstTask = bitResetTask ⊗ₘ 𝟙 (ofType Bool) := by rfl
 
-/-- `bitResetFirstTask` belongs to `unboundedReversibleSubSMC` by parallel closure of possible
-tasks. -/
 theorem homProp_unboundedReversibleSubSMC_bitResetFirst :
     unboundedReversibleSubSMC.homProp
       (ObjectProperty.homMk bitResetFirstTask :
@@ -1278,14 +1088,10 @@ theorem homProp_unboundedReversibleSubSMC_bitResetFirst :
     homProp_unboundedReversibleSubSMC_bitReset
     (unboundedReversibleSubSMC.homProp.id_mem boolUnboundedSubObj)
 
-/-- Coarse-grained morphism in `CoarseGrainedCat unboundedReversibleSubSMC` induced by
-`bitResetTask ⊗ₘ 𝟙 (ofType Bool)` on `firstBitUnboundedCoarseObj`. -/
 def bitResetFirstCoarseHom : firstBitUnboundedCoarseObj ⟶ firstBitUnboundedCoarseObj :=
   CoarseGrainedCat.singleHom
     (ObjectProperty.homMk bitResetFirstTask) homProp_unboundedReversibleSubSMC_bitResetFirst
 
-/-- Exact relational action of `bitResetFirstCoarseHom`: both `{p | p.1 = false}` and
-`{p | p.1 = true}` map uniquely to `firstBitFalseMacro`. -/
 theorem mem_bitResetFirstCoarseHom_rel (S T : ↥firstBitAntichain) :
     (S, T) ∈ ((forgetCoarseToRel unboundedReversibleSubSMC).map bitResetFirstCoarseHom).rel ↔
       T = firstBitFalseMacro := by
@@ -1309,8 +1115,6 @@ theorem mem_bitResetFirstCoarseHom_rel (S T : ↥firstBitAntichain) :
     exact (mem_tensorHom_rel bitResetTask (𝟙 (ofType Bool)) a b false b).mpr
       ⟨(mem_bitResetTask_rel a false).mpr rfl, (mem_id_rel (X := ofType Bool) b b).mpr rfl⟩
 
-/-- `bitResetFirstCoarseHom` is not the identity on `firstBitUnboundedCoarseObj` (and is not an
-isomorphism in `CoarseGrainedCat unboundedReversibleSubSMC`). -/
 theorem bitResetFirstCoarseHom_ne_id_and_not_isIso :
     bitResetFirstCoarseHom ≠ 𝟙 firstBitUnboundedCoarseObj ∧
       ¬ IsIso bitResetFirstCoarseHom := by
@@ -1349,10 +1153,6 @@ theorem bitResetFirstCoarseHom_ne_id_and_not_isIso :
   rw [hcomp] at hft
   exact firstBitFalseMacro_ne_trueMacro ((mem_id_rel (X := ofType ↥firstBitAntichain) _ _).mp hft)
 
-/-- Joint non-vacuity benchmark connecting `PossibleTaskCat unboundedReversibleChoice`,
-`possibleToRel`, `CoarseGrainedCat unboundedReversibleSubSMC`, `singletonEmbedding`,
-`forgetCoarseToRel`, `singletonCompForgetIso`, and `singletonCompForgetBraidedIso` on multi-state
-objects and non-identity tasks. -/
 theorem unboundedReversible_end_to_end_benchmark :
     let HBool : PossibleTaskCat unboundedReversibleChoice := ⟨boolUnboundedSubstrate⟩
     let resetPossibleHom : HBool ⟶ HBool :=

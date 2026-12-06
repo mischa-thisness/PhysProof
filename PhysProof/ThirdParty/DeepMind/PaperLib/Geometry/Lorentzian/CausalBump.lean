@@ -21,44 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.Dual
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
-/-!
-# Local Lorentzian Causal Bump (Hup) Functions
-
-Given a smooth Lorentzian manifold `X` equipped with a metric `(g, τ)` strictly dominated in cone
-angle by a widened Lorentzian metric `(g̃, τ̃)`, this module constructs the local hyperboloid
-causal bump ("hup") functions of Bernal and Sánchez (2005) together with the Lorentzian
-Cauchy--Schwarz domination lemma used to absorb compact cutoff caps:
-
-* **Covector-to-gradient temporal criterion**:
-  `Lorentzian.isFutureTimelikeVector_neg_lorentzGrad_of_forall_futureCausal_pos` shows via Riesz
-  duality in Minkowski-orthonormal tangent coordinates that if `df_x(v) > 0` for every
-  future-pointing `g`-causal vector `v`, then `-∇_g f(x)` is future-pointing `g`-timelike.
-* **Lorentzian Cauchy--Schwarz domination on compact caps**:
-  `Lorentzian.exists_const_dom_mvfderiv_on_compact` shows by orthogonal projection onto
-  `(∇_g Φ)⊥` that if `Φ` has `dΦ_y(v) > 0` along future `g`-causal cones on a compact set `K`
-  and `φ` is smooth, there exists `C > 0` with `C * dΦ_y(v) + dφ_y(v) > 0` on `K`.
-* **Quadratic cone domination of widened metrics**:
-  `Lorentzian.widenedMetric_quad_dom` records the exact rank-one quadratic cone margin of
-  `Lorentzian.widenedMetric`.
-* **Local future-cone hup functions**:
-  `Lorentzian.exists_local_future_hup` constructs inside any neighborhood `U_target` of `z : X`
-  a smooth nonnegative compactly supported function `φ` positive at `z` whose differential is
-  strictly positive on future `g`-causal cones wherever `φ > 0` outside a compact cutoff cap
-  `K_bad ⊆ {y | ChronoLt τ̃ z y}`.
-
-## Main declarations
-
-* `Lorentzian.isFutureTimelikeVector_neg_lorentzGrad_of_forall_futureCausal_pos`
-* `Lorentzian.exists_const_dom_mvfderiv_on_compact`
-* `Lorentzian.widenedMetric_quad_dom`
-* `Lorentzian.exists_local_future_hup`
-* `Lorentzian.causalBump_minkowski2_witness`
-
-## References
-
-* A. N. Bernal and M. Sánchez, *Smoothness of time functions and the metric splitting of globally
-  hyperbolic spacetimes*, Commun. Math. Phys. **257** (2005), 43--50, Lemma 3.2.
--/
+/-! Local Lorentzian Causal Bump (Hup) Functions — Given a smooth Lorentzian manifold `X` equipped with a metric `(g, τ)` strictly dominated in cone. -/
 
 public section
 
@@ -69,8 +32,6 @@ noncomputable section
 
 namespace Lorentzian
 
-/-! ### 1. Covector Criterion and Lorentzian Cauchy--Schwarz Domination -/
-
 section CovectorAndDomination
 
 variable
@@ -78,8 +39,6 @@ variable
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
 
-/-- **Covector-to-gradient temporal criterion**: if `df_x(v) > 0` for every future-pointing
-`g`-causal vector `v` at `x`, then `-∇_g f(x)` is future-pointing `g`-timelike. -/
 theorem isFutureTimelikeVector_neg_lorentzGrad_of_forall_futureCausal_pos {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ : TimeOrientation g} {f : X → ℝ} {x : X}
@@ -174,10 +133,6 @@ theorem isFutureTimelikeVector_neg_lorentzGrad_of_forall_futureCausal_pos {n : �
     rw [h2]; dsimp only
     exact mul_neg_of_neg_of_pos (neg_neg_of_pos hsqrt_pos) hat_pos
 
-/-- **Lorentzian Cauchy--Schwarz domination on compact sets**: if `Φ` and `φ` are smooth scalar
-functions on `X`, `K ⊆ X` is compact, and `dΦ_y(v) > 0` for all `y ∈ K` and all future-pointing
-`g`-causal `v`, then there exists `C > 0` such that `C * dΦ_y(v) + dφ_y(v) > 0` for all `y ∈ K`
-and all future-pointing `g`-causal `v`. -/
 theorem exists_const_dom_mvfderiv_on_compact {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ : TimeOrientation g} {Φ φ : X → ℝ}
@@ -356,9 +311,6 @@ theorem exists_const_dom_mvfderiv_on_compact {n : ℕ}
   · exact ⟨1, zero_lt_one, fun y hy ↦ (hKne ⟨y, hy⟩).elim⟩
 
 omit [FiniteDimensional ℝ E] in
-/-- **Quadratic cone domination of widened metrics**: for `g̃ = widenedMetric g τ λ` and
-`τ̃ = widenedTimeOrientation g τ λ`, at every `x : X` the factor `κ = λ(x) / (1 + λ(x)) ∈ (0, 1)`
-satisfies `g̃_x(v, v) ≤ g_x(v, v) - κ (-g̃_x(τ̃ x, τ̃ x))⁻¹ (g̃_x(τ̃ x, v))^2`. -/
 theorem widenedMetric_quad_dom (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (τ : TimeOrientation g) (lam : X → ℝ) (hlam_sm : ContMDiff I 𝓘(ℝ, ℝ) ∞ lam)
     (hlam_pos : ∀ x, 0 < lam x) (x : X) :
@@ -383,8 +335,6 @@ theorem widenedMetric_quad_dom (g : ContMDiffNondegenerateMetric (I := I) (M := 
   exact heq.le
 
 end CovectorAndDomination
-
-/-! ### 2. Model-Space Hyperboloid Hup Factor -/
 
 section ModelHup
 
@@ -528,8 +478,6 @@ private theorem fderiv_modelConeGlue_pos_of_pos {n : ℕ} {θ₁ θ₂ δ_t : �
 
 end ModelHup
 
-/-! ### 3. Local Future-Cone Hup Functions on Manifolds -/
-
 section LocalHup
 
 variable
@@ -537,11 +485,6 @@ variable
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
 
-/-- **Local future-cone hup function**: given Lorentzian metrics `(g, τ)` and `(g̃, τ̃)` with
-strict quadratic cone domination, any `z : X` and open neighborhood `U_target` of `z` admit a
-smooth nonnegative function `φ` supported in `U_target`, strictly positive at `z`, whose
-differential is `≥ 0` (and strictly `> 0` where `φ > 0`) along all future `g`-causal vectors
-outside a compact cap `K_bad ⊆ {y | ChronoLt τ̃ z y}`. -/
 theorem exists_local_future_hup [T2Space X] [I.Boundaryless] {n : ℕ}
     {g g_w : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (hg_w : IsLorentzianMetric n g_w)
@@ -996,12 +939,8 @@ theorem exists_local_future_hup [T2Space X] [I.Boundaryless] {n : ℕ}
 
 end LocalHup
 
-/-! ### 4. Non-Vacuity Witness on Minkowski Space -/
-
 section Witness
 
-/-- Non-vacuity witness: `2`-dimensional Minkowski space admits a compactly supported smooth local
-causal hup function at the origin inside the unit open ball. -/
 theorem causalBump_minkowski2_witness :
     ∃ (φ : ℝ × ℝ → ℝ) (K_supp K_bad : Set (ℝ × ℝ)),
       ContMDiff 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ) ∞ φ ∧

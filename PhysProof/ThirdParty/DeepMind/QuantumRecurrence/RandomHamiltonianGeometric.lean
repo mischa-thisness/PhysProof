@@ -26,44 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
-/-!
-# Geometric Lattice-Packing Tail Bounds for Random Hamiltonians
-
-This module formalizes the Euclidean ball volume bounds and geometric torus-density tail bounds of
-Marcin Kotowski and Michał Oszmaniec, *"Tight bounds on recurrence time in closed quantum systems"*
-(`arXiv:2601.10409v3`, `PRL_supplement.tex:239-303, 474-502`):
-
-1. **Euclidean ball volume bounds (`PRL_supplement.tex:295`)**: Gaussian-integral proof that
-   `vol(B(0, √d)) ≤ (√(2πe))^d < 5^d`, together with radius scaling `volume_ball_mul_sqrt_dim_le`.
-2. **Geometric probability bound for uniform superpositions (Proposition S5,
-   , `PRL_supplement.tex:239-303`,  at `241-243`)**:
-   projective-distance and nearest-lattice inequalities, exact double-sum trace-distance identity,
-   `piFinSuccAbove` slice conditioning, and `prop_geometric_bound` (`≤ (80 * ε) ^ (d - 1)`).
-3. **Geometric tail bound for low-effective-dimension states (Proposition S8,
-   , `PRL_supplement.tex:474-502`)**: dimension reduction from `d` to
-   `d - 1` proving `prop_eta_bound` and `prop_permuted_eta_bound` (`≤ (160 * ε) ^ (d - 2)`).
-
-## Main declarations
-
-* `volume_ball_sqrt_dim_le`, `volume_ball_sqrt_dim_lt_five_pow`, `volume_ball_mul_sqrt_dim_le`.
-* `projEuclideanDist_sq_uniform_eq_iInf_sin_sq`, `two_div_dim_mul_sum_sin_sq_le_pureTraceDist_sq`,
-  `sum_two_mul_sin_sq_ge_nearest_lattice`, `prop_geometric_bound`.
-* `prop_eta_bound`, `prop_permuted_eta_bound`.
-
-## Source correspondence
-
-* `PRL_supplement.tex:295` ↔ `volume_ball_sqrt_dim_le`, `volume_ball_sqrt_dim_lt_five_pow`,
-  `volume_ball_mul_sqrt_dim_le`.
-* `PRL_supplement.tex:239-303` ( at `241-243`, Jordan bound at `273`) ↔
-  `projEuclideanDist_sq_uniform_eq_iInf_sin_sq`, `two_div_dim_mul_sum_sin_sq_le_pureTraceDist_sq`,
-  `sum_two_mul_sin_sq_ge_nearest_lattice`, `prop_geometric_bound`.
-*  (`PRL_supplement.tex:474-502`) ↔
-  `prop_eta_bound`, `prop_permuted_eta_bound`.
-
-## Formalization notes
-
-None.
--/
+/-! Geometric Lattice-Packing Tail Bounds for Random Hamiltonians — This module formalizes the Euclidean ball volume bounds and geometric torus-density tail bounds of. -/
 
 public section
 
@@ -71,12 +34,8 @@ namespace PhysProof.ThirdParty.DeepMind.QuantumRecurrence
 
 open scoped ENNReal NNReal InnerProductSpace Matrix
 
-/-! ### 1. Euclidean Ball Volume Bounds (`PRL_supplement.tex:295`) -/
-
 section BallVolumeBounds
 
-/-- Gaussian-integral upper bound on the volume of the Euclidean ball of radius `√d` in `ℝ^d`
-(`PRL_supplement.tex:295`): `vol(B(0, √d)) ≤ (√(2πe))^d`. -/
 theorem volume_ball_sqrt_dim_le (d : ℕ) :
     (MeasureTheory.volume
       (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) (Real.sqrt d))).toReal ≤
@@ -127,8 +86,6 @@ theorem volume_ball_sqrt_dim_le (d : ℕ) :
   rw [hexp_pow, ← mul_pow, ← Real.sqrt_mul (by positivity)] at h1
   simpa [B, mul_assoc] using h1
 
-/-- Strict numerical ball-volume bound `vol(B(0, √d)) < 5^d` for `1 ≤ d`
-(`PRL_supplement.tex:295`). -/
 theorem volume_ball_sqrt_dim_lt_five_pow {d : ℕ} (hd : 1 ≤ d) :
     (MeasureTheory.volume
       (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) (Real.sqrt d))).toReal < (5 : ℝ) ^ d := by
@@ -139,8 +96,6 @@ theorem volume_ball_sqrt_dim_lt_five_pow {d : ℕ} (hd : 1 ≤ d) :
   exact (volume_ball_sqrt_dim_le d).trans_lt
     (pow_lt_pow_left₀ hbase (Real.sqrt_nonneg _) (by omega))
 
-/-- Scaled ball-volume upper bound in `EuclideanSpace ℝ (Fin d)`: for `1 ≤ d` and `0 ≤ s`,
-`vol(B(c, s * √d)) ≤ (s * √(2πe))^d`. -/
 theorem volume_ball_mul_sqrt_dim_le {d : ℕ} (hd : 1 ≤ d) (c : EuclideanSpace ℝ (Fin d))
     {s : ℝ} (hs : 0 ≤ s) :
     (MeasureTheory.volume (Metric.ball c (s * Real.sqrt d))).toReal ≤
@@ -156,9 +111,6 @@ theorem volume_ball_mul_sqrt_dim_le {d : ℕ} (hd : 1 ≤ d) (c : EuclideanSpace
   exact mul_le_mul_of_nonneg_left (volume_ball_sqrt_dim_le d) (pow_nonneg hs d)
 
 end BallVolumeBounds
-
-/-! ### 2. Geometric Probability Bound — Proposition S5
-(, `PRL_supplement.tex:239-303`) -/
 
 section GeometricBound
 
@@ -202,9 +154,6 @@ private lemma one_sub_re_exp_mul_inner_uniform {d : ℕ} (hd : 1 ≤ d) (lam : F
   rw [← mul_sub, ← Finset.sum_sub_distrib]
   simp_rw [one_sub_cos_eq_two_sin_sq, ← Finset.mul_sum]; ring
 
-/-- Projective-distance identity for the uniform superposition state in dimension `1 ≤ d`
-(`PRL_supplement.tex:239-303`):
-`(1 / 2) * projEuclideanDist ψ₀ ψ_t ^ 2 = ⨅ φ, (2 / d) * ∑_k sin²((λ_k t + φ) / 2)`. -/
 theorem projEuclideanDist_sq_uniform_eq_iInf_sin_sq {d : ℕ} (hd : 1 ≤ d)
     (lam : Fin d → ℝ) (t : ℝ) :
     (1 / 2 : ℝ) * projEuclideanDist (uniformSuperpositionVec d)
@@ -235,9 +184,6 @@ theorem projEuclideanDist_sq_uniform_eq_iInf_sin_sq {d : ℕ} (hd : 1 ≤ d)
     rw [← one_sub_re_exp_mul_inner_uniform hd lam t (Complex.arg ⟪ψ₀, ψt⟫_ℂ),
       exp_neg_I_arg_mul, Complex.ofReal_re]
 
-/-- Projective-distance trace inequality for the uniform superposition state in dimension `1 ≤ d`
-(`PRL_supplement.tex:239-303`): `⨅ φ, (2 / d) * ∑_k sin²((λ_k t + φ) / 2) ≤
-  pureTraceDist ψ₀ ψ_t ^ 2`. -/
 theorem two_div_dim_mul_sum_sin_sq_le_pureTraceDist_sq {d : ℕ} (hd : 1 ≤ d)
     (lam : Fin d → ℝ) (t : ℝ) :
     (⨅ φ : ℝ, (2 / (d : ℝ)) * ∑ k : Fin d, Real.sin ((lam k * t + φ) / 2) ^ 2) ≤
@@ -267,9 +213,6 @@ private lemma abs_sub_two_pi_mul_nearestInt_le (r : ℝ) :
   have h2 := hid.symm.trans_lt (mul_lt_mul_of_pos_right hhi h2pi)
   exact abs_le.mpr ⟨by linarith, by linarith⟩
 
-/-- Jordan's inequality on the torus (, `PRL_supplement.tex:273`): for
-every `y : Fin d → ℝ`, choosing the nearest `(2πℤ)^d` lattice point `2π n` satisfies
-`|y_k - 2π n_k| ≤ π` and `(2 / π²) * ∑_k (y_k - 2π n_k)² ≤ ∑_k 2 sin²(y_k / 2)`. -/
 theorem sum_two_mul_sin_sq_ge_nearest_lattice {d : ℕ} (y : Fin d → ℝ) :
     ∃ n : Fin d → ℤ,
       (∀ k : Fin d, |y k - 2 * Real.pi * (n k : ℝ)| ≤ Real.pi) ∧
@@ -685,9 +628,6 @@ private lemma slice_measure_dim_ge_two {m : ℕ} (hm : 2 ≤ m) {t ε : ℝ}
   exact hmul_le.trans (pow_le_pow_left₀ (by positivity)
     (hstep_base.trans (mul_le_mul_of_nonneg_right hconst_lt.le hε0.le)) m)
 
-/-- (, `PRL_supplement.tex:239-303`, display
- at `241-243`): for `1 ≤ d`, `IsUniformEigenvalues P lam`, `√2 / 9 < t`, and
-`0 < ε`, `P.real {d_tr(ψ₀, ψ_t) < ε} ≤ (80 * ε) ^ (d - 1)`. -/
 theorem prop_geometric_bound {d : ℕ} (hd : 1 ≤ d) {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
     (h : IsUniformEigenvalues P lam) {t ε : ℝ} (ht : Real.sqrt 2 / 9 < t) (hε0 : 0 < ε) :
@@ -815,14 +755,8 @@ theorem prop_geometric_bound {d : ℕ} (hd : 1 ≤ d) {Ω : Type*} [MeasurableSp
 
 end GeometricBound
 
-/-! ### 3. Geometric Tail Bound for Small Effective Dimension — Proposition S8
-(, `PRL_supplement.tex:474-502`) -/
-
 section EtaGeometricBound
 
-/-- (, `PRL_supplement.tex:474-502`): for `2 ≤ d`,
-`0 ≤ η ≤ 1`, `√η < ε`, and `√2 / 9 < t`,
-`P.real {d_tr(ψ₀, ψ_t) < ε} ≤ (160 * ε) ^ (d - 2)`. -/
 theorem prop_eta_bound {d : ℕ} (hd : 2 ≤ d) {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
     (h : IsUniformEigenvalues P lam) {η t ε : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1)
@@ -907,8 +841,6 @@ theorem prop_eta_bound {d : ℕ} (hd : 2 ≤ d) {Ω : Type*} [MeasurableSpace Ω
       (hb.trans_eq ?_)
     rw [show m.succ - 2 = m - 1 by omega]; ring_nf
 
-/-- (, `PRL_supplement.tex:474-502`) for
-`permutedSmallEffDimStateVec d η σ` (`σ : Equiv.Perm (Fin d)`). -/
 theorem prop_permuted_eta_bound {d : ℕ} (hd : 2 ≤ d) {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
     (h : IsUniformEigenvalues P lam) {η t ε : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1)

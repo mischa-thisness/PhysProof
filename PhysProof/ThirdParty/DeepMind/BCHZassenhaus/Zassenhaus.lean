@@ -32,52 +32,7 @@ import Mathlib.Tactic.NoncommRing
 import TauCeti.Analysis.Normed.Algebra.Basic
 import TauCeti.Analysis.SpecialFunctions.Exponential
 
-/-!
-# Recursive Zassenhaus Formula and Unitary Truncation Error Bounds
-
-This module formalizes the recursive construction of the homogeneous Zassenhaus Lie polynomials
-`C_n(A, B)` and commutator-scaling error bounds for the truncated Zassenhaus approximation to
-`exp (t • (A + B))` for skew-adjoint generators in a complete real C⋆-algebra
-(`arXiv:2607.07692v1`, Sections 1 and 6).
-
-## Main declarations
-
-* `Papers.arxiv_2607_07692.zassFExpr`, `Papers.arxiv_2607_07692.zassCExpr`,
-  `Papers.arxiv_2607_07692.zassF`, `Papers.arxiv_2607_07692.zassC`: syntactic Lie bracket lists
-  and homogeneous Zassenhaus operators, with explicit formulas for `C_2`, `C_3`, `C_4`.
-* `Papers.arxiv_2607_07692.zassCorrProd`, `Papers.arxiv_2607_07692.zassApprox`,
-  `Papers.arxiv_2607_07692.zassApprox_error_eq_reduced`, `Papers.arxiv_2607_07692.zassGenM1`,
-  `Papers.arxiv_2607_07692.zassGenM2`: truncated product, unitary reduction, and ODE generators.
-* `Papers.arxiv_2607_07692.zassM10`, `Papers.arxiv_2607_07692.zassM11`,
-  `Papers.arxiv_2607_07692.zassZ`, `Papers.arxiv_2607_07692.zassZ0`,
-  `Papers.arxiv_2607_07692.zassZ1`, `Papers.arxiv_2607_07692.zassM10_eq_zassZ0`: degree-`< q`
-  generator decompositions and order-matching identity `M_{1,0}(t) = Z_{2,0}(t)`.
-* `Papers.arxiv_2607_07692.zassenhaus_bound`, `Papers.arxiv_2607_07692.zassenhaus_bound_nonneg`,
-  `Papers.arxiv_2607_07692.zassenhaus_bound_two`,
-  `Papers.arxiv_2607_07692.zassenhaus_bound_two_unit`,
-  `Papers.arxiv_2607_07692.zassenhaus_bound_three`,
-  `Papers.arxiv_2607_07692.zassenhaus_bound_three_nonneg`,
-  `Papers.arxiv_2607_07692.zassBoundCoeffList`, `Papers.arxiv_2607_07692.zassBoundCoeff`,
-  `Papers.arxiv_2607_07692.zassenhaus_polynomial_bound`: general `q ≥ 2`, optimal `q = 2`,
-  `q = 3`, and degree-graded commutator-norm polynomial bounds.
-
-## Source correspondence
-
-* Section 1 (`\label{zass_1}`, `BBCHZ.tex:169-218`).
-* Section 6, Algorithm 1 (`\label{alg_zass}`, `BBCHZ.tex:780-815`) and truncation bounds
-  (`\label{bound_z1}`--`\label{gen_expl}`, `BBCHZ.tex:823-945`).
-
-## Formalization Notes
-
-* Algorithm 1 (`\label{alg_zass}`, Step 3, `BBCHZ.tex:804`): the stage range should read `m ≥ 2,
-  k ≥ m` rather than `n ≥ 5, k ≥ n` so that intermediate stages such as `f_{2, 4}` are defined.
-* Problem 2 (`BBCHZ.tex:825`): for signed `t ∈ ℝ`, odd powers in the norm bounds require `|t|`.
-* Equation `\label{expre_M1}` (`BBCHZ.tex:880`): `\ad_{_B}^j` is a typo for `\ad_{-B}^j`.
-* Equation `\label{expre_Z1}` (`BBCHZ.tex:898-900`): truncating each degree-`d` monomial of
-  `Z_{j+1, 0}(t)` (`j ≤ d ≤ q - 1`) at its degree-`< q` Taylor order `n_{j, d} = ⌊(q-1-d)/j⌋ + 1`
-  (rather than uniform `\ell_j = ⌊q/j⌋`, which leaves degree-`≥ q` terms for `q ≥ 4`) restores
-  `M_{1,0}(t) = Z_{2,0}(t)` and `\label{gen_expl}` for all `q ≥ 2`, `t ∈ ℝ`.
--/
+/-! Recursive Zassenhaus Formula and Unitary Truncation Error Bounds — This module formalizes the recursive construction of the homogeneous Zassenhaus Lie polynomials. -/
 
 public section
 
@@ -184,8 +139,6 @@ private theorem evalBinaryLieList_mem_skewAdjoint [StarRing 𝒜] [TopologicalSp
     rw [evalBinaryLieList_def] at ih ⊢
     exact add_mem (smul_mem_skewAdjoint (BinaryLieExpr.eval_mem_skewAdjoint hA hB hd.2)) ih
 
-/-- Syntactic stage-`m`, degree-`(k + 1)` Lie polynomial list `f_{m, k}` in the Zassenhaus
-recursion. -/
 def zassFExpr : ℕ → ℕ → List (ℚ × BinaryLieExpr)
   | 0, _ => []
   | 1, k => ((List.range k).map (· + 1)).map fun j =>
@@ -197,7 +150,6 @@ def zassFExpr : ℕ → ℕ → List (ℚ × BinaryLieExpr)
       scaleLieList ((-1 : ℚ) ^ j / (j ! : ℚ))
         (adPowLieList cExpr j (zassFExpr (m + 1) (k - (m + 2) * j)))
 
-/-- Syntactic Lie polynomial list for the degree-`n` Zassenhaus exponent `C_n(A, B)`. -/
 def zassCExpr (n : ℕ) : List (ℚ × BinaryLieExpr) :=
   if n < 2 then [] else if n ≤ 4 then scaleLieList (1 / (n : ℚ)) (zassFExpr 1 (n - 1))
   else scaleLieList (1 / (n : ℚ)) (zassFExpr ((n - 1) / 2) (n - 1))
@@ -230,7 +182,6 @@ private theorem zassCExpr_eq_scale_pred {n : ℕ} (hn : 2 ≤ n) :
       (zassFExpr_add_eq (s := (n - 1) / 2) (d := n - 1 - (n - 1) / 2) (k := n - 1)
         (by omega) (by omega) (by omega)).symm)
 
-/-- Every Lie tree in `zassFExpr m k` has homogeneous degree `k + 1`. -/
 theorem zassFExpr_deg (m : ℕ) : ∀ k, ∀ p ∈ zassFExpr m k, p.2.deg = k + 1 := by
   induction m with
   | zero => intro k p hp; simp [zassFExpr] at hp
@@ -247,27 +198,21 @@ theorem zassFExpr_deg (m : ℕ) : ∀ k, ∀ p ∈ zassFExpr m k, p.2.deg = k + 
       rw [deg_scaleLieList (deg_adPowLieList (deg_scaleLieList (ih (r + 1)))
         (ih (k - (r + 2) * j)) j) p hpj, Nat.mul_comm j (r + 2)]; omega
 
-/-- Every Lie tree in `zassCExpr n` has homogeneous degree `n`. -/
 theorem zassCExpr_deg {n : ℕ} {p : ℚ × BinaryLieExpr} (hp : p ∈ zassCExpr n) : p.2.deg = n := by
   by_cases hn : n < 2; · simp [zassCExpr, hn] at hp
   · rw [zassCExpr_eq_scale_pred (by omega)] at hp
     have := deg_scaleLieList (zassFExpr_deg (n - 1) (n - 1)) p hp; omega
 
-/-- Evaluated stage-`m` auxiliary Zassenhaus Lie polynomial `f_{m, k}(A, B)`. -/
 noncomputable def zassF (m k : ℕ) (A B : 𝒜) : 𝒜 := evalBinaryLieList (zassFExpr m k) A B
 
-/-- Definitional equation for `zassF`. -/
 theorem zassF_def (m k : ℕ) (A B : 𝒜) : zassF m k A B = evalBinaryLieList (zassFExpr m k) A B := by
   rw [zassF]
 
-/-- Evaluated degree-`n` Zassenhaus exponent `C_n(A, B)`. -/
 noncomputable def zassC (n : ℕ) (A B : 𝒜) : 𝒜 := evalBinaryLieList (zassCExpr n) A B
 
-/-- Definitional equation for `zassC`. -/
 theorem zassC_def (n : ℕ) (A B : 𝒜) : zassC n A B = evalBinaryLieList (zassCExpr n) A B := by
   rw [zassC]
 
-/-- Stage-1 formula for `f_{1, k}(A, B)` as a linear combination of `ad_B^(k - j) ad_A^j B`. -/
 theorem zassF_one (k : ℕ) (A B : 𝒜) : zassF 1 k A B = ∑ j ∈ Finset.Icc 1 k,
     ((-1 : ℝ) ^ k / ((j ! : ℝ) * ((k - j)! : ℝ))) • adPow B (k - j) (adPow A j B) := by
   rw [zassF_def, zassFExpr, evalBinaryLieList_def, List.map_map,
@@ -275,23 +220,19 @@ theorem zassF_one (k : ℕ) (A B : 𝒜) : zassF 1 k A B = ∑ j ∈ Finset.Icc 
       ((-1 : ℝ) ^ k / ((j ! : ℝ) * ((k - j)! : ℝ))) • adPow B (k - j) (adPow A j B) by ext j; simp,
     list_sum_range_shift k (by omega), Nat.add_sub_cancel_left]
 
-/-- For `2 ≤ n ≤ 4`, `C_n(A, B) = (1 / n) • f_{1, n - 1}(A, B)`. -/
 theorem zassC_of_le_four {n : ℕ} (hn2 : 2 ≤ n) (hn4 : n ≤ 4) (A B : 𝒜) :
     zassC n A B = (1 / (n : ℝ)) • zassF 1 (n - 1) A B := by
   simp [zassC_def, zassF_def, zassCExpr, show ¬ n < 2 by omega, hn4, eval_scaleLieList]
 
-/-- For `n ≥ 5`, `C_n(A, B) = (1 / n) • f_{⌊(n - 1) / 2⌋, n - 1}(A, B)`. -/
 theorem zassC_of_five_le {n : ℕ} (hn : 5 ≤ n) (A B : 𝒜) :
     zassC n A B = (1 / (n : ℝ)) • zassF ((n - 1) / 2) (n - 1) A B := by
   simp [zassC_def, zassF_def, zassCExpr, show ¬ n < 2 by omega, show ¬ n ≤ 4 by omega,
     eval_scaleLieList]
 
-/-- Uniform stage identity `C_n(A, B) = (1 / n) • f_{n - 1, n - 1}(A, B)` for all `n ≥ 2`. -/
 theorem zassC_eq_zassF_pred {n : ℕ} (hn : 2 ≤ n) (A B : 𝒜) :
     zassC n A B = (1 / (n : ℝ)) • zassF (n - 1) (n - 1) A B := by
   rw [zassC_def, zassCExpr_eq_scale_pred hn, eval_scaleLieList, ← zassF_def]; simp
 
-/-- Recursive relation for `f_{m, k}(A, B)` at every stage `m ≥ 2`. -/
 theorem zassF_rec {m k : ℕ} (hm : 2 ≤ m) (A B : 𝒜) : zassF m k A B = ∑ j ∈ Finset.range (k / m),
     ((-1 : ℝ) ^ j / (j ! : ℝ)) • adPow (zassC m A B) j (zassF (m - 1) (k - m * j) A B) := by
   obtain ⟨r, rfl⟩ : ∃ r, m = r + 2 := ⟨m - 2, by omega⟩
@@ -300,23 +241,19 @@ theorem zassF_rec {m k : ℕ} (hm : 2 ≤ m) (A B : 𝒜) : zassF m k A B = ∑ 
   rw [zassF_def, zassFExpr, eval_flatMap_range]; refine Finset.sum_congr rfl fun j _ => ?_
   rw [eval_scaleLieList, eval_adPowLieList, hc, ← zassC_def, ← zassF_def]; simp
 
-/-- Skew-adjointness of `zassF m k A B` for skew-adjoint `A` and `B`. -/
 theorem zassF_mem_skewAdjoint [StarRing 𝒜] [TopologicalSpace 𝒜] [T2Space 𝒜] [ContinuousStar 𝒜]
     [ContinuousSMul ℝ 𝒜] (m k : ℕ) {A B : 𝒜} (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) :
     zassF m k A B ∈ skewAdjoint 𝒜 := evalBinaryLieList_mem_skewAdjoint (zassFExpr m k) hA hB
 
-/-- Skew-adjointness of `zassC n A B` for skew-adjoint `A` and `B`. -/
 theorem zassC_mem_skewAdjoint [StarRing 𝒜] [TopologicalSpace 𝒜] [T2Space 𝒜] [ContinuousStar 𝒜]
     [ContinuousSMul ℝ 𝒜] (n : ℕ) {A B : 𝒜} (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) :
     zassC n A B ∈ skewAdjoint 𝒜 := evalBinaryLieList_mem_skewAdjoint (zassCExpr n) hA hB
 
-/-- Explicit formula `C_2(A, B) = -(1 / 2) • [A, B]`. -/
 theorem zassC_two (A B : 𝒜) : zassC 2 A B = -(1 / 2 : ℝ) • (A * B - B * A) := by
   rw [zassC_of_le_four (by omega) (by omega), zassF_one]
   simp only [Nat.reduceSub, Finset.Icc_self, Finset.sum_singleton, pow_one, Nat.factorial_one,
     Nat.factorial_zero, Nat.cast_one, mul_one, div_one, adPow_zero, adPow_succ, smul_smul]; norm_num
 
-/-- Explicit Hall-basis formula `C_3(A, B) = (1 / 6) • [A, [A, B]] + (1 / 3) • [B, [A, B]]`. -/
 theorem zassC_three (A B : 𝒜) :
     zassC 3 A B = (1 / 6 : ℝ) • (A * (A * B - B * A) - (A * B - B * A) * A) +
       (1 / 3 : ℝ) • (B * (A * B - B * A) - (A * B - B * A) * B) := by
@@ -326,8 +263,6 @@ theorem zassC_three (A B : 𝒜) :
     Nat.factorial_zero, Nat.cast_one, Nat.cast_ofNat, mul_one, div_one, adPow_zero, adPow_succ,
     smul_add, smul_smul]; norm_num; abel
 
-/-- Explicit Hall-basis formula
-`C_4(A, B) = -(1 / 24) • ad_A^3 B - (1 / 8) • [B, ad_A^2 B] - (1 / 8) • ad_B^2 [A, B]`. -/
 theorem zassC_four (A B : 𝒜) :
     zassC 4 A B = -(1 / 24 : ℝ) • adPow A 3 B - (1 / 8 : ℝ) • (B * adPow A 2 B - adPow A 2 B * B) -
       (1 / 8 : ℝ) • adPow B 2 (A * B - B * A) := by
@@ -346,13 +281,11 @@ section EvolutionAndBounds
 
 variable {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜]
 
-/-- Higher-order Zassenhaus factor product `exp (t^2 • C_2(A, B)) * ⋯ * exp (t^q • C_q(A, B))`. -/
 noncomputable def zassCorrProd : ℕ → ℝ → 𝒜 → 𝒜 → 𝒜
   | 0, _, _, _ => 1
   | 1, _, _, _ => 1
   | q + 2, t, A, B => zassCorrProd (q + 1) t A B * exp (t ^ (q + 2) • zassC (q + 2) A B)
 
-/-- Definitional step for `zassCorrProd` at `q + 2`. -/
 theorem zassCorrProd_add_two (q : ℕ) (t : ℝ) (A B : 𝒜) : zassCorrProd (q + 2) t A B =
     zassCorrProd (q + 1) t A B * exp (t ^ (q + 2) • zassC (q + 2) A B) := by rw [zassCorrProd]
 @[simp] theorem zassCorrProd_zero (t : ℝ) (A B : 𝒜) : zassCorrProd 0 t A B = 1 := by
@@ -369,22 +302,16 @@ theorem zassCorrProd_add_two (q : ℕ) (t : ℝ) (A B : 𝒜) : zassCorrProd (q 
   let _ := TauCeti.normedAlgebraRatOfReal (R := 𝒜)
   induction q with | zero => simp | succ q ih => cases q <;> simp [zassCorrProd_add_two, ih]
 
-/-- Truncated Zassenhaus product approximation
-`exp (t • A) * exp (t • B) * exp (t^2 • C_2(A, B)) * ⋯ * exp (t^q • C_q(A, B))`. -/
 noncomputable def zassApprox (q : ℕ) (t : ℝ) (A B : 𝒜) : 𝒜 :=
   exp (t • A) * exp (t • B) * zassCorrProd q t A B
 
-/-- Definitional equation for `zassApprox`. -/
 theorem zassApprox_def (q : ℕ) (t : ℝ) (A B : 𝒜) :
     zassApprox q t A B = exp (t • A) * exp (t • B) * zassCorrProd q t A B := by rw [zassApprox]
 
-/-- Termwise degree-`< q` Taylor truncation order `n_{j, d} = ⌊(q - 1 - d) / j⌋ + 1`. -/
 def zassOrder (q j d : ℕ) : ℕ := (q - 1 - d) / j + 1
 
-/-- Definitional equation for `zassOrder`. -/
 theorem zassOrder_def (q j d : ℕ) : zassOrder q j d = (q - 1 - d) / j + 1 := by rw [zassOrder]
 
-/-- Syntactic Lie polynomial list for the degree-`r` (`t^r`) coefficient of `Z_{j, 0}(t)`. -/
 def zassZ0Expr (q j r : ℕ) : List (ℚ × BinaryLieExpr) :=
   if j < 2 ∨ q < j ∨ r < j - 1 ∨ q ≤ r then []
   else if j = q then scaleLieList (q : ℚ) (zassCExpr q)
@@ -394,7 +321,6 @@ def zassZ0Expr (q j r : ℕ) : List (ℚ × BinaryLieExpr) :=
 termination_by q - j
 decreasing_by omega
 
-/-- Every Lie tree in `zassZ0Expr q j r` has homogeneous degree `r + 1`. -/
 theorem zassZ0Expr_deg (q j r : ℕ) : ∀ p ∈ zassZ0Expr q j r, p.2.deg = r + 1 := by
   rw [zassZ0Expr]; split_ifs with hbad hjq hrj
   · intro _ hp; simp at hp
@@ -408,27 +334,21 @@ theorem zassZ0Expr_deg (q j r : ℕ) : ∀ p ∈ zassZ0Expr q j r, p.2.deg = r +
 termination_by q - j
 decreasing_by omega
 
-/-- Evaluated degree-`r` coefficient of `Z_{j, 0}(t)`. -/
 noncomputable def zassZ0Coeff (q j r : ℕ) (A B : 𝒜) : 𝒜 := evalBinaryLieList (zassZ0Expr q j r) A B
 
-/-- Definitional equation for `zassZ0Coeff`. -/
 theorem zassZ0Coeff_def (q j r : ℕ) (A B : 𝒜) :
     zassZ0Coeff q j r A B = evalBinaryLieList (zassZ0Expr q j r) A B := by rw [zassZ0Coeff]
 
-/-- Degree-`< q` truncated polynomial part `Z_{j, 0}(t) = ∑_{r=0}^{q-1} t^r • Z_{j, 0, r}`. -/
 noncomputable def zassZ0 (q j : ℕ) (t : ℝ) (A B : 𝒜) : 𝒜 :=
   ∑ r ∈ Finset.range q, t ^ r • zassZ0Coeff q j r A B
 
-/-- Definitional equation for `zassZ0`. -/
 theorem zassZ0_def (q j : ℕ) (t : ℝ) (A B : 𝒜) :
     zassZ0 q j t A B = ∑ r ∈ Finset.range q, t ^ r • zassZ0Coeff q j r A B := by rw [zassZ0]
 
-/-- Degree-`< q` polynomial part `M_{1,0}(t)` of `M_1(t)`. -/
 noncomputable def zassM10 (q : ℕ) (t : ℝ) (A B : 𝒜) : 𝒜 :=
   ∑ n ∈ Finset.Icc 1 (q - 1), t ^ n • ∑ j ∈ Finset.range (n + 1),
     (1 / ((j ! : ℝ) * ((n - j)! : ℝ))) • adPow (-B) j (adPow (-A) (n - j) B)
 
-/-- Definitional equation for `zassM10`. -/
 theorem zassM10_def (q : ℕ) (t : ℝ) (A B : 𝒜) :
     zassM10 q t A B = ∑ n ∈ Finset.Icc 1 (q - 1), t ^ n • ∑ j ∈ Finset.range (n + 1),
       (1 / ((j ! : ℝ) * ((n - j)! : ℝ))) • adPow (-B) j (adPow (-A) (n - j) B) := by rw [zassM10]
@@ -447,7 +367,6 @@ private theorem zassM10_drop_top {n : ℕ} (hn : 1 ≤ n) (t : ℝ) (A B : 𝒜)
     smul_zero, smul_zero, add_zero, Finset.smul_sum]
   exact Finset.sum_congr rfl fun j _ => by rw [smul_smul]; congr 1; ring
 
-/-- Expression of `M_{1,0}(t)` in terms of `f_{1, n}(A, B)`. -/
 theorem zassM10_eq_sum_zassF_one (q : ℕ) (t : ℝ) (A B : 𝒜) :
     zassM10 q t A B = ∑ n ∈ Finset.Icc 1 (q - 1), t ^ n • zassF 1 n A B := by
   rw [zassM10_def]; refine Finset.sum_congr rfl fun n hn => ?_
@@ -557,7 +476,6 @@ private theorem zassZ0Coeff_eq_zassF (q j r : ℕ) (hj2 : 2 ≤ j) (hjq : j ≤ 
 termination_by q - j
 decreasing_by omega
 
-/-- Order-matching identity `M_{1,0}(t) = Z_{2,0}(t)` for all `q ≥ 2` and `t : ℝ`. -/
 theorem zassM10_eq_zassZ0 {q : ℕ} (hq : 2 ≤ q) (t : ℝ) (A B : 𝒜) :
     zassM10 q t A B = zassZ0 q 2 t A B := by
   rw [zassM10_eq_sum_zassF_one, zassZ0_eq_Icc (by omega) hq]
@@ -575,15 +493,12 @@ private def zassPairBoundList (q j d : ℕ) : List (ℚ × BinaryLieExpr) :=
   flattenPolyNormComb [(1 / (((j * ord + d + 1 : ℕ) : ℚ) * (ord ! : ℚ)),
     adPowLieList (zassCExpr j) ord (zassZ0Expr q (j + 1) d))]
 
-/-- Syntactic list of nonnegative rational weights and degree-`p` nested commutators forming
-`D_p^{[q]}(A, B)` in the polynomial Zassenhaus error bound. -/
 def zassBoundCoeffList (q p : ℕ) : List (ℚ × BinaryLieExpr) :=
   (if p = q + 1 then zassM11BoundList q else []) ++
     ((List.range (q - 2)).map (· + 2)).flatMap fun j =>
       ((List.range (q - j)).map (· + j)).flatMap fun d =>
         if j * zassOrder q j d + d + 1 = p then zassPairBoundList q j d else []
 
-/-- Every entry in `zassBoundCoeffList q p` has nonnegative weight and homogeneous degree `p`. -/
 theorem zassBoundCoeffList_mem {q p : ℕ} {x : ℚ × BinaryLieExpr}
     (hx : x ∈ zassBoundCoeffList q p) : 0 ≤ x.1 ∧ x.2.deg = p := by
   rw [zassBoundCoeffList, List.mem_append] at hx; rcases hx with hm | hz
@@ -602,12 +517,10 @@ theorem zassBoundCoeffList_mem {q p : ℕ} {x : ℚ × BinaryLieExpr}
     · simp at hmem
 
 omit [NormedAlgebra ℝ 𝒜] in
-/-- Evaluated homogeneous degree-`p` commutator-norm combination `D_p^{[q]}(A, B)`. -/
 noncomputable def zassBoundCoeff (q p : ℕ) (A B : 𝒜) : ℝ :=
   evalBinaryNormComb (zassBoundCoeffList q p) A B
 
 omit [NormedAlgebra ℝ 𝒜] in
-/-- Definitional equation for `zassBoundCoeff`. -/
 theorem zassBoundCoeff_def (q p : ℕ) (A B : 𝒜) :
     zassBoundCoeff q p A B = evalBinaryNormComb (zassBoundCoeffList q p) A B := by
   rw [zassBoundCoeff]
@@ -636,7 +549,6 @@ private theorem expAd_sum {ι : Type*} (s : Finset ι) (X : 𝒜) (f : ι → �
   | empty => simp [expAd_apply]
   | insert a s ha ih => rw [Finset.sum_insert ha, expAd_add, ih, Finset.sum_insert ha]
 
-/-- Unitary invariance of the Zassenhaus truncation error for skew-adjoint `A, B`. -/
 theorem zassApprox_error_eq_reduced [StarRing 𝒜] [CStarRing 𝒜] (q : ℕ) (t : ℝ) {A B : 𝒜}
     (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) :
     ‖exp (t • (A + B)) - zassApprox q t A B‖ =
@@ -653,16 +565,13 @@ theorem zassApprox_error_eq_reduced [StarRing 𝒜] [CStarRing 𝒜] (q : ℕ) (
         rw [exp_neg_smul_mul_exp_smul, mul_one, mul_assoc]
     _ = zassCorrProd q t A B := by rw [exp_neg_smul_mul_exp_smul, one_mul]
 
-/-- Left-logarithmic ODE generator `M_1(t) = -B + exp (-t ad_B) (exp (-t ad_A) B)`. -/
 noncomputable def zassGenM1 (t : ℝ) (A B : 𝒜) : 𝒜 :=
   -B + expAd (-(t • B)) (expAd (-(t • A)) B)
 
 omit [CompleteSpace 𝒜] in
-/-- Definitional equation for `zassGenM1`. -/
 theorem zassGenM1_def (t : ℝ) (A B : 𝒜) :
     zassGenM1 t A B = -B + expAd (-(t • B)) (expAd (-(t • A)) B) := by rw [zassGenM1]
 
-/-- Iterated operator-adjoint action `exp (t^2 ad_{C_2}) ⋯ exp (t^m ad_{C_m}) Y`. -/
 noncomputable def iterExpAdZass : ℕ → ℝ → 𝒜 → 𝒜 → 𝒜 → 𝒜
   | 0, _, _, _, Y => Y
   | 1, _, _, _, Y => Y
@@ -679,17 +588,14 @@ theorem iterExpAdZass_add_two (m : ℕ) (t : ℝ) (A B Y : 𝒜) : iterExpAdZass
     iterExpAdZass (m + 1) t A B (expAd (t ^ (m + 2) • zassC (m + 2) A B) Y) := by
   rw [iterExpAdZass]
 
-/-- Left-logarithmic ODE generator `M_2(t)` of `zassCorrProd q t A B`. -/
 noncomputable def zassGenM2 (q : ℕ) (t : ℝ) (A B : 𝒜) : 𝒜 :=
   ∑ j ∈ Finset.Icc 2 q, ((j : ℝ) * t ^ (j - 1)) • iterExpAdZass (j - 1) t A B (zassC j A B)
 
 omit [CompleteSpace 𝒜] in
-/-- Definitional equation for `zassGenM2`. -/
 theorem zassGenM2_def (q : ℕ) (t : ℝ) (A B : 𝒜) : zassGenM2 q t A B = ∑ j ∈ Finset.Icc 2 q,
     ((j : ℝ) * t ^ (j - 1)) • iterExpAdZass (j - 1) t A B (zassC j A B) := by rw [zassGenM2]
 
 omit [CompleteSpace 𝒜] in
-/-- Explicit leading-term split of `zassGenM2` for `q ≥ 2`. -/
 theorem zassGenM2_eq_two_add_sum {q : ℕ} (hq : 2 ≤ q) (t : ℝ) (A B : 𝒜) :
     zassGenM2 q t A B = ((2 : ℝ) * t) • zassC 2 A B + ∑ j ∈ Finset.Icc 3 q,
       ((j : ℝ) * t ^ (j - 1)) • iterExpAdZass (j - 1) t A B (zassC j A B) := by
@@ -734,12 +640,10 @@ private theorem continuous_finset_sum_aux {X ι M : Type*} [TopologicalSpace X] 
     exact (hf a (Finset.mem_insert_self a s)).add
       (ih fun j hj => hf j (Finset.mem_insert_of_mem hj))
 
-/-- Continuity of `t ↦ zassGenM1 t A B`. -/
 theorem continuous_zassGenM1 (A B : 𝒜) : Continuous (fun t : ℝ => zassGenM1 t A B) := by
   let _ := TauCeti.normedAlgebraRatOfReal (R := 𝒜)
   simp_rw [zassGenM1_def, expAd_apply]; fun_prop
 
-/-- Continuity of `t ↦ zassGenM2 q t A B`. -/
 theorem continuous_zassGenM2 (q : ℕ) (A B : 𝒜) : Continuous (fun t : ℝ => zassGenM2 q t A B) := by
   let _ := TauCeti.normedAlgebraRatOfReal (R := 𝒜)
   have hiter (m : ℕ) {f : ℝ → 𝒜} (hf : Continuous f) :
@@ -753,14 +657,12 @@ theorem continuous_zassGenM2 (q : ℕ) (A B : 𝒜) : Continuous (fun t : ℝ =>
     (by fun_prop : Continuous fun t : ℝ => (j : ℝ) * t ^ (j - 1)).smul
       (hiter (j - 1) continuous_const)
 
-/-- Skew-adjointness of `zassGenM1 t A B` when `A, B` are skew-adjoint. -/
 theorem zassGenM1_mem_skewAdjoint [StarRing 𝒜] [CStarRing 𝒜] (t : ℝ) {A B : 𝒜}
     (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) : zassGenM1 t A B ∈ skewAdjoint 𝒜 := by
   rw [zassGenM1_def]; exact add_mem (neg_mem hB) (expAd_mem_skewAdjoint
     (neg_mem (smul_mem_skewAdjoint hB))
     (expAd_mem_skewAdjoint (neg_mem (smul_mem_skewAdjoint hA)) hB))
 
-/-- Skew-adjointness of `zassGenM2 q t A B` when `A, B` are skew-adjoint. -/
 theorem zassGenM2_mem_skewAdjoint [StarRing 𝒜] [CStarRing 𝒜] (q : ℕ) (t : ℝ) {A B : 𝒜}
     (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) : zassGenM2 q t A B ∈ skewAdjoint 𝒜 := by
   have hiter (m : ℕ) {Y : 𝒜} (hY : Y ∈ skewAdjoint 𝒜) :
@@ -774,7 +676,6 @@ theorem zassGenM2_mem_skewAdjoint [StarRing 𝒜] [CStarRing 𝒜] (q : ℕ) (t 
   rw [zassGenM2_def]
   exact sum_mem fun j _ => smul_mem_skewAdjoint (hiter (j - 1) (zassC_mem_skewAdjoint j hA hB))
 
-/-- Differential equation `F_1'(t) = M_1(t) * F_1(t)` for the reduced exact evolution. -/
 theorem hasDerivAt_reduced_evolution (A B : 𝒜) (t : ℝ) :
     HasDerivAt (fun s : ℝ => exp (-(s • B)) * exp (-(s • A)) * exp (s • (A + B)))
       (zassGenM1 t A B * (exp (-(t • B)) * exp (-(t • A)) * exp (t • (A + B)))) t := by
@@ -805,7 +706,6 @@ theorem hasDerivAt_reduced_evolution (A B : 𝒜) (t : ℝ) :
     rw [mul_assoc, hcommA, ← mul_assoc]
   rw [hAmid]; abel
 
-/-- Differential equation `F_2'(t) = M_2(t) * F_2(t)` for `zassCorrProd q t A B`. -/
 theorem hasDerivAt_zassCorrProd (q : ℕ) (A B : 𝒜) (t : ℝ) :
     HasDerivAt (fun s : ℝ => zassCorrProd q s A B)
       (zassGenM2 q t A B * zassCorrProd q t A B) t := by
@@ -845,20 +745,17 @@ theorem hasDerivAt_zassCorrProd (q : ℕ) (A B : 𝒜) (t : ℝ) :
       simp only [show r + 2 - 1 = r + 1 from rfl, add_mul, ← iterExpAdZass_smul, ← mul_assoc]
       rw [hconj]
 
-/-- Remainder part `M_{1,1}(t)` of `M_1(t)` starting at order `t^q`. -/
 noncomputable def zassM11 (q : ℕ) (t : ℝ) (A B : 𝒜) : 𝒜 :=
   t ^ q • (∑ n ∈ Finset.Icc 1 (q - 1),
       (1 / (n ! : ℝ)) • taylorAdRemainder (q - n) t (-B) (adPow (-A) n B)) +
     t ^ q • expAd (t • (-B)) (taylorAdRemainder q t (-A) B)
 
 omit [CompleteSpace 𝒜] in
-/-- Definitional equation for `zassM11`. -/
 theorem zassM11_def (q : ℕ) (t : ℝ) (A B : 𝒜) : zassM11 q t A B =
     t ^ q • (∑ n ∈ Finset.Icc 1 (q - 1), (1 / (n ! : ℝ)) •
         taylorAdRemainder (q - n) t (-B) (adPow (-A) n B)) +
       t ^ q • expAd (t • (-B)) (taylorAdRemainder q t (-A) B) := by rw [zassM11]
 
-/-- Exact Taylor decomposition `M_1(t) = M_{1,0}(t) + M_{1,1}(t)` for all `q ≥ 2`. -/
 theorem zassGenM1_eq_add {q : ℕ} (hq : 2 ≤ q) (t : ℝ) (A B : 𝒜) :
     zassGenM1 t A B = zassM10 q t A B + zassM11 q t A B := by
   let _ := TauCeti.normedAlgebraRatOfReal (R := 𝒜)
@@ -909,7 +806,6 @@ theorem zassGenM1_eq_add {q : ℕ} (hq : 2 ≤ q) (t : ℝ) (A B : 𝒜) :
     · intro _ _; dsimp; rw [Nat.add_sub_cancel]
   rw [hexp, hinner, hpoly, zassM11_def, show m + 2 - 1 = m + 1 from rfl]; abel
 
-/-- Norm bound on `M_{1,1}(t)` for `q ≥ 2` and skew-adjoint `A, B`. -/
 theorem norm_zassM11_le [StarRing 𝒜] [CStarRing 𝒜] {q : ℕ} (hq : 2 ≤ q) (t : ℝ) {A B : 𝒜}
     (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) : ‖zassM11 q t A B‖ ≤
       |t| ^ q * (∑ n ∈ Finset.Icc 1 (q - 1),
@@ -931,7 +827,6 @@ theorem norm_zassM11_le [StarRing 𝒜] [CStarRing 𝒜] {q : ℕ} (hq : 2 ≤ q
     rw [show ‖adPow (-A) q B‖ = ‖adPow A q B‖ by simpa using hnorm_neg 0 q] at hrem
     exact (mul_le_mul_of_nonneg_left hrem (by positivity)).trans_eq (by ring)
 
-/-- Backward recursive operators `Z_j(t)` (`2 ≤ j ≤ q`) whose `j = 2` value equals `M_2(t)`. -/
 noncomputable def zassZ (q j : ℕ) (t : ℝ) (A B : 𝒜) : 𝒜 :=
   if q < j then 0
   else if j = q then ((q : ℝ) * t ^ (q - 1)) • zassC q A B
@@ -949,7 +844,6 @@ theorem zassZ_of_lt {q j : ℕ} (hj : j < q) (t : ℝ) (A B : 𝒜) : zassZ q j 
       expAd (t ^ j • zassC j A B) (zassZ q (j + 1) t A B) := by
   rw [zassZ, ite_eq_right_iff.mpr fun h => by omega, ite_eq_right_iff.mpr fun h => by omega]
 
-/-- Identity `M_2(t) = Z_2(t)` for all `q ≥ 2`. -/
 theorem zassGenM2_eq_zassZ {q : ℕ} (hq : 2 ≤ q) (t : ℝ) (A B : 𝒜) :
     zassGenM2 q t A B = zassZ q 2 t A B := by
   have htel (d : ℕ) (hd : 2 ≤ q - d) :
@@ -973,7 +867,6 @@ theorem zassGenM2_eq_zassZ {q : ℕ} (hq : 2 ≤ q) (t : ℝ) (A B : 𝒜) :
   rw [show q - (q - 2) = 2 by omega, show 2 - 1 = 1 from rfl, iterExpAdZass_one, ← zassGenM2_def]
     at h2; exact h2.symm
 
-/-- Remainder part `Z_{j, 1}(t)` associated with the degree-`< q` truncation `Z_{j, 0}(t)`. -/
 noncomputable def zassZ1 (q j : ℕ) (t : ℝ) (A B : 𝒜) : 𝒜 :=
   if j < 2 ∨ q ≤ j then 0
   else (∑ d ∈ Finset.Icc j (q - 1), t ^ (j * zassOrder q j d + d) •
@@ -993,7 +886,6 @@ theorem zassZ1_of_lt {q j : ℕ} (hj2 : 2 ≤ j) (hjq : j < q) (t : ℝ) (A B : 
       expAd (t ^ j • zassC j A B) (zassZ1 q (j + 1) t A B) := by
   rw [zassZ1, ite_eq_right_iff.mpr fun h => by omega]
 
-/-- Exact decomposition `Z_j(t) = Z_{j, 0}(t) + Z_{j, 1}(t)` for all `2 ≤ j ≤ q`. -/
 theorem zassZ_eq_add (q j : ℕ) (hj2 : 2 ≤ j) (hjq : j ≤ q) (t : ℝ) (A B : 𝒜) :
     zassZ q j t A B = zassZ0 q j t A B + zassZ1 q j t A B := by
   by_cases heq : j = q
@@ -1060,7 +952,6 @@ theorem zassZ_eq_add (q j : ℕ) (hj2 : 2 ≤ j) (hjq : j ≤ q) (t : ℝ) (A B 
 termination_by q - j
 decreasing_by omega
 
-/-- Norm bound on `Z_{j, 1}(t)` for `2 ≤ j ≤ q` and skew-adjoint `A, B`. -/
 theorem norm_zassZ1_le [StarRing 𝒜] [CStarRing 𝒜] (q j : ℕ) (hj2 : 2 ≤ j) (hjq : j ≤ q)
     (t : ℝ) {A B : 𝒜} (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) : ‖zassZ1 q j t A B‖ ≤
       ∑ m ∈ Finset.Icc j (q - 1), ∑ d ∈ Finset.Icc m (q - 1),
@@ -1118,8 +1009,6 @@ private theorem integral_finset_sum_aux {ι : Type*} (s : Finset ι) (f : ι →
     rw [intervalIntegral.integral_add (hca.intervalIntegrable 0 b) (hcs.intervalIntegrable 0 b),
       ih fun i hi => hf i (Finset.mem_insert_of_mem hi)]
 
-/-- General `q ≥ 2` error bound on the reduced evolution
-`exp (-(t • B)) * exp (-(t • A)) * exp (t • (A + B)) - zassCorrProd q t A B`. -/
 theorem zassenhaus_reduced_bound [StarRing 𝒜] [CStarRing 𝒜] {q : ℕ} (hq : 2 ≤ q) (t : ℝ) {A B : 𝒜}
     (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) :
     ‖exp (-(t • B)) * exp (-(t • A)) * exp (t • (A + B)) - zassCorrProd q t A B‖ ≤
@@ -1171,7 +1060,6 @@ theorem zassenhaus_reduced_bound [StarRing 𝒜] [CStarRing 𝒜] {q : ℕ} (hq 
   exact Finset.sum_congr rfl fun d _ => by
     rw [intervalIntegral.integral_mul_const, integral_abs_pow_to_abs]; dsimp [w]; ring
 
-/-- General `q ≥ 2` Zassenhaus truncation error bound for skew-adjoint `A, B` and all `t : ℝ`. -/
 theorem zassenhaus_bound [StarRing 𝒜] [CStarRing 𝒜] {q : ℕ} (hq : 2 ≤ q) (t : ℝ) {A B : 𝒜}
     (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) : ‖exp (t • (A + B)) - zassApprox q t A B‖ ≤
       (|t| ^ (q + 1) / ((q + 1 : ℕ) : ℝ)) * (∑ n ∈ Finset.Icc 1 (q - 1),
@@ -1183,7 +1071,6 @@ theorem zassenhaus_bound [StarRing 𝒜] [CStarRing 𝒜] {q : ℕ} (hq : 2 ≤ 
             ‖adPow (zassC j A B) (zassOrder q j d) (zassZ0Coeff q (j + 1) d A B)‖ := by
   rw [zassApprox_error_eq_reduced q t hA hB]; exact zassenhaus_reduced_bound hq t hA hB
 
-/-- Nonnegative-time specialization of `zassenhaus_bound`. -/
 theorem zassenhaus_bound_nonneg [StarRing 𝒜] [CStarRing 𝒜] {q : ℕ} (hq : 2 ≤ q) {t : ℝ}
     (ht : 0 ≤ t) {A B : 𝒜} (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) :
     ‖exp (t • (A + B)) - zassApprox q t A B‖ ≤
@@ -1196,7 +1083,6 @@ theorem zassenhaus_bound_nonneg [StarRing 𝒜] [CStarRing 𝒜] {q : ℕ} (hq :
             ‖adPow (zassC j A B) (zassOrder q j d) (zassZ0Coeff q (j + 1) d A B)‖ := by
   simpa [abs_of_nonneg ht] using zassenhaus_bound hq t hA hB
 
-/-- Optimal `q = 2` error bound on the reduced evolution for all `t : ℝ`. -/
 theorem zassenhaus_reduced_bound_two [StarRing 𝒜] [CStarRing 𝒜] (t : ℝ) {A B : 𝒜}
     (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) :
     ‖exp (-(t • B)) * exp (-(t • A)) * exp (t • (A + B)) - exp (t ^ 2 • zassC 2 A B)‖ ≤
@@ -1209,7 +1095,6 @@ theorem zassenhaus_reduced_bound_two [StarRing 𝒜] [CStarRing 𝒜] (t : ℝ) 
     show (3 ! : ℝ) = 6 by norm_num [Nat.factorial], Nat.cast_one, Nat.cast_ofNat, mul_one,
     adPow_succ, adPow_zero]; ring
 
-/-- Optimal `q = 2` error bound on the truncated Zassenhaus approximation for all `t : ℝ`. -/
 theorem zassenhaus_bound_two [StarRing 𝒜] [CStarRing 𝒜] (t : ℝ) {A B : 𝒜}
     (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) :
     ‖exp (t • (A + B)) - exp (t • A) * exp (t • B) * exp (-(t ^ 2 / 2) • (A * B - B * A))‖ ≤
@@ -1220,7 +1105,6 @@ theorem zassenhaus_bound_two [StarRing 𝒜] [CStarRing 𝒜] (t : ℝ) {A B : �
     zassApprox_error_eq_reduced 2 t hA hB, zassCorrProd_two]
   exact zassenhaus_reduced_bound_two t hA hB
 
-/-- Unit-time optimal `q = 2` Zassenhaus error bound. -/
 theorem zassenhaus_bound_two_unit [StarRing 𝒜] [CStarRing 𝒜] {A B : 𝒜}
     (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) :
     ‖exp (A + B) - exp A * exp B * exp (-(1 / 2 : ℝ) • (A * B - B * A))‖ ≤
@@ -1229,7 +1113,6 @@ theorem zassenhaus_bound_two_unit [StarRing 𝒜] [CStarRing 𝒜] {A B : 𝒜}
   have h := zassenhaus_bound_two (1 : ℝ) hA hB
   simp only [one_smul, one_pow, abs_one] at h; linarith
 
-/-- Explicit `q = 3` Zassenhaus truncation error bound for skew-adjoint `A, B` and all `t : ℝ`. -/
 theorem zassenhaus_bound_three [StarRing 𝒜] [CStarRing 𝒜] (t : ℝ) {A B : 𝒜}
     (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) :
     ‖exp (t • (A + B)) -
@@ -1253,7 +1136,6 @@ theorem zassenhaus_bound_three [StarRing 𝒜] [CStarRing 𝒜] (t : ℝ) {A B :
     show adPow (zassC 2 A B) 1 (zassC 3 A B) =
       zassC 2 A B * zassC 3 A B - zassC 3 A B * zassC 2 A B by simp]; ring
 
-/-- Nonnegative-time specialization of `zassenhaus_bound_three`. -/
 theorem zassenhaus_bound_three_nonneg [StarRing 𝒜] [CStarRing 𝒜] {t : ℝ} (ht : 0 ≤ t) {A B : 𝒜}
     (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) :
     ‖exp (t • (A + B)) -
@@ -1263,8 +1145,6 @@ theorem zassenhaus_bound_three_nonneg [StarRing 𝒜] [CStarRing 𝒜] {t : ℝ}
         (3 / 5 : ℝ) * t ^ 5 * ‖zassC 2 A B * zassC 3 A B - zassC 3 A B * zassC 2 A B‖ := by
   simpa [abs_of_nonneg ht] using zassenhaus_bound_three t hA hB
 
-/-- General polynomial Zassenhaus error bound in terms of homogeneous nested-commutator norms of
-degrees `q + 1` through `2q - 1` for all `q ≥ 2` and `t : ℝ`. -/
 theorem zassenhaus_polynomial_bound [StarRing 𝒜] [CStarRing 𝒜] {q : ℕ} (hq : 2 ≤ q) (t : ℝ)
     {A B : 𝒜} (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) :
     ‖exp (t • (A + B)) - zassApprox q t A B‖ ≤
@@ -1342,7 +1222,6 @@ theorem zassenhaus_polynomial_bound [StarRing 𝒜] [CStarRing 𝒜] {q : ℕ} (
         adPowLieList (zassCExpr j) ord (zassZ0Expr q (j + 1) d))]) A B
     exact (le_of_eq (by ring)).trans (mul_le_mul_of_nonneg_left hflat (by positivity))
 
-/-- Nonnegative-time specialization of `zassenhaus_polynomial_bound`. -/
 theorem zassenhaus_polynomial_bound_nonneg [StarRing 𝒜] [CStarRing 𝒜] {q : ℕ} (hq : 2 ≤ q)
     {t : ℝ} (ht : 0 ≤ t) {A B : 𝒜} (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) :
     ‖exp (t • (A + B)) - zassApprox q t A B‖ ≤

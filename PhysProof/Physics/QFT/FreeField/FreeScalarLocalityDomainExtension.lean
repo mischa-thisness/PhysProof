@@ -1,15 +1,7 @@
 import PhysProof.Analysis.ComplexAnalysis.RealCenteredBallGluing
 import PhysProof.Physics.QFT.FreeField.FreeScalarLocalityAmbientExtension
 
-/-!
-# Actual continuation across the interior of the real locality domain
-
-The domain is built from the full future/past tubes and the earned ambient balls
-at all uniformly separated real translations. Region geometry chooses the domain
-before observables. Compatible actual coefficients will supply one function with
-the same norm-product bound. The original arbitrary-region HK estimate and generic
-OS reconstruction are separate obligations.
--/
+/-! The domain is built from the full future/past tubes and the earned ambient balls at all uniformly separated real translations. -/
 
 noncomputable section
 open Set Filter Metric
@@ -21,7 +13,6 @@ open FreeScalarFutureTubeCorrelation FreeScalarTubeBoundaryGluing
 open FreeScalarLocalityNeighborhood FreeScalarLocalityAmbientExtension
 open FreeScalarLocalityBoundaryMatching FreeScalarLorentzFrameClustering
 
-/-- Translate the actual region by a real spacetime displacement. -/
 def shiftedRegion (V : Set MinkowskiSpace) (x : MinkowskiSpace) : Set MinkowskiSpace :=
   (fun y => y + x) '' V
 
@@ -40,7 +31,6 @@ theorem translationElement_add (x y : MinkowskiSpace) :
   change (⟨x + y, 1⟩ : PoincareCover) = ⟨x + lorentzAction (sl2c_to_lorentz 1) y, 1 * 1⟩
   simp [lorentzAction, map_one, RestrictedLorentzGroup.one_val, Matrix.one_mulVec]
 
-/-- Translate a locality displacement without changing its actual meaning. -/
 theorem localityDomain_shift (O V : Set MinkowskiSpace) (x h : MinkowskiSpace) :
     h ∈ localityDomain O (shiftedRegion V x) ↔ x + h ∈ localityDomain O V := by
   simp only [localityDomain, mem_setOf_eq, translationElement, translation_region, shiftedRegion]
@@ -56,8 +46,6 @@ theorem localityDomain_shift (O V : Set MinkowskiSpace) (x h : MinkowskiSpace) :
     refine ⟨y, hy, ?_⟩
     simp only [add_comm, add_left_comm]
 
-/-- Interior locality earns a uniform positive invariant separation. The proof
-specializes both time shifts in one actual neighborhood; it also covers empty regions. -/
 theorem interior_separation {O V : Set MinkowskiSpace} {x : MinkowskiSpace}
     (hx : x ∈ interior (localityDomain O V)) :
     ∃ d : ℝ, 0 < d ∧ ∀ a ∈ O, ∀ b ∈ V,
@@ -106,7 +94,6 @@ theorem interior_separation {O V : Set MinkowskiSpace} {x : MinkowskiSpace}
   rw [lorentz_sub_comm]
   nlinarith
 
-/-- An index is actual geometric data at one real translation, before operators. -/
 structure Patch (O V : Set MinkowskiSpace) where
   center : MinkowskiSpace
   gap : ℝ
@@ -165,7 +152,6 @@ theorem real_patch_subset_interior {O V : Set MinkowskiSpace} (p : Patch O V)
   change patchRadius p ≤ neighborhoodRadius p.gap p.size / 16 at hb
   linarith
 
-/-- One region-geometric domain, independent of every observable. -/
 def continuationDomain (O V : Set MinkowskiSpace) : Set ComplexSpacetime :=
   futureTube ∪ pastTube ∪ ⋃ p : Patch O V, patchBall p
 
@@ -173,7 +159,6 @@ theorem isOpen_continuationDomain (O V : Set MinkowskiSpace) :
     IsOpen (continuationDomain O V) :=
   (isOpen_futureTube.union isOpen_pastTube).union (isOpen_iUnion (fun _ => isOpen_ball))
 
-/-- The real trace is exactly interior locality, including empty-region cases. -/
 theorem real_mem_continuationDomain_iff {O V : Set MinkowskiSpace}
     (hO : Bornology.IsBounded O) (hV : Bornology.IsBounded V) (x : MinkowskiSpace) :
     ofRealSpace x ∈ continuationDomain O V ↔ x ∈ interior (localityDomain O V) := by
@@ -191,7 +176,6 @@ theorem real_mem_continuationDomain_iff {O V : Set MinkowskiSpace}
     exact Or.inr (mem_iUnion.mpr ⟨p, by
       simpa only [patchBall, hp] using mem_ball_self (patchRadius_pos p)⟩)
 
-/-- No patch in this construction reaches an imaginary unit spatial displacement. -/
 theorem proper_domain_control (O V : Set MinkowskiSpace) :
     (fun i : Fin 4 => if i = 1 then Complex.I else 0) ∉ continuationDomain O V := by
   let z : ComplexSpacetime := fun i => if i = 1 then Complex.I else 0
@@ -244,7 +228,6 @@ theorem margin_imaginary_time_add (z : ComplexSpacetime) (t : ℝ) :
   rw [margin, hs]
   simp [imagPart, temporal, margin, sub_add_eq_add_sub]
 
-/-- The strict tube is dense in the closed tube, including the null boundary. -/
 theorem closedFutureTube_subset_closure : closedFutureTube ⊆ closure futureTube := by
   intro z hz
   rw [Metric.mem_closure_iff]
@@ -267,8 +250,6 @@ theorem slice_real_imag_I (z : ComplexSpacetime) :
     simp [slice, FreeScalarLocalityAmbientExtension.realPart, imagPart, ofRealSpace,
       Complex.mul_re, Complex.mul_im]
 
-/-- Joint coefficients are determined on the closed future tube by their continuous
-real boundary and actual interior complex derivatives. -/
 theorem eqOn_closedFutureTube_of_real {f g : ComplexSpacetime → ℂ}
     (hf : ContinuousOn f closedFutureTube) (hg : ContinuousOn g closedFutureTube)
     (hdf : DifferentiableOn ℂ f futureTube) (hdg : DifferentiableOn ℂ g futureTube)
@@ -304,7 +285,6 @@ theorem eqOn_closedFutureTube_of_real {f g : ComplexSpacetime → ℂ}
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- The actual closed-tube coefficient has the exact real-translation law. -/
 theorem upper_translate (A B : globalAlgebra m hm) (a : MinkowskiSpace)
     {z : ComplexSpacetime} (hz : z ∈ closedFutureTube) :
     observableCorrelation m hm A (action m hm (translationElement a) B) z =
@@ -333,8 +313,6 @@ theorem upper_translate (A B : globalAlgebra m hm) (a : MinkowskiSpace)
       rw [← action_mul, ← translationElement_add, add_comm x a]
     rw [hact]
 
-
-/-- Simultaneous actual translations preserve every closed-tube coefficient. -/
 theorem upper_diagonal_translate (A B : globalAlgebra m hm) (a : MinkowskiSpace)
     {z : ComplexSpacetime} (hz : z ∈ closedFutureTube) :
     observableCorrelation m hm (action m hm (translationElement a) A)
@@ -366,7 +344,6 @@ theorem upper_translate_left (A B : globalAlgebra m hm) (a : MinkowskiSpace)
   rw [hinv, upper_translate m hm A B (-a) hz] at h
   exact h
 
-/-- The reversed-order lower coefficient has the same physical displacement law. -/
 theorem lower_translate (A B : globalAlgebra m hm) (a : MinkowskiSpace)
     {z : ComplexSpacetime} (hz : z ∈ closedPastTube) :
     lower m hm A (action m hm (translationElement a) B) z =
@@ -377,7 +354,6 @@ theorem lower_translate (A B : globalAlgebra m hm) (a : MinkowskiSpace)
   ext i
   simp [ofRealSpace, add_comm]
 
-/-- The actual local observable after the real displacement indexing a patch. -/
 def shiftedObservable {O V : Set MinkowskiSpace} (p : Patch O V)
     (B : regionAlgebra m hm V) : regionAlgebra m hm (shiftedRegion V p.center) :=
   ⟨conjugation m hm (translationElement p.center) B, by
@@ -398,7 +374,6 @@ theorem norm_shiftedObservable {O V : Set MinkowskiSpace} (p : Patch O V)
       ‖(B : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm)‖ :=
   FreeScalarSpatialExponentialClustering.norm_conjugation m hm _ B
 
-/-- The translated actual ambient continuation on the geometric patch. -/
 def patchCoefficient {O V : Set MinkowskiSpace} (p : Patch O V)
     (A : regionAlgebra m hm O) (B : regionAlgebra m hm V) (z : ComplexSpacetime) : ℂ :=
   ambientCorrelation m hm (embed m hm O A)
@@ -490,7 +465,6 @@ theorem patchCoefficient_lower {O V : Set MinkowskiSpace} (p : Patch O V)
     lower_translate m hm _ _ p.center
       (show 0 ≤ margin (-(z - ofRealSpace p.center)) from ht'.le), add_sub_cancel]
 
-/-- Different geometric witnesses give the same actual function on every overlap. -/
 theorem patchCoefficient_overlap {O V : Set MinkowskiSpace} (p q : Patch O V)
     (A : regionAlgebra m hm O) (B : regionAlgebra m hm V) :
     EqOn (patchCoefficient m hm p A B) (patchCoefficient m hm q A B)
@@ -501,8 +475,6 @@ theorem patchCoefficient_overlap {O V : Set MinkowskiSpace} (p q : Patch O V)
   exact (patchCoefficient_real m hm p A B hx.1).trans
     (patchCoefficient_real m hm q A B hx.2).symm
 
-
-/-- The future and past tubes have no common point. -/
 theorem future_not_past {z : ComplexSpacetime} (hz : z ∈ futureTube) : z ∉ pastTube := by
   intro hp
   have hs : spatialPart (imagPart (-z)) = -spatialPart (imagPart z) := by ext i; rfl
@@ -512,7 +484,6 @@ theorem future_not_past {z : ComplexSpacetime} (hz : z ∈ futureTube) : z ∉ p
   rw [hs, h0, norm_neg] at hp
   linarith [norm_nonneg (spatialPart (imagPart z))]
 
-/-- The two tubes and all real-centered geometric patches. -/
 inductive Piece (O V : Set MinkowskiSpace) where
   | upper
   | lower
@@ -552,8 +523,6 @@ theorem isOpen_pieceDomain {O V : Set MinkowskiSpace} (i : Piece O V) :
   | lower => exact isOpen_pastTube
   | patch p => exact isOpen_ball
 
-/-- Every compatibility obligation is proved from actual physical matching or
-real-centered analytic uniqueness. -/
 theorem pieceCoefficient_compatible {O V : Set MinkowskiSpace}
     (A : regionAlgebra m hm O) (B : regionAlgebra m hm V) :
     ∀ i j : Piece O V, ∀ z, z ∈ pieceDomain i → z ∈ pieceDomain j →
@@ -619,7 +588,6 @@ theorem norm_pieceCoefficient_le {O V : Set MinkowskiSpace}
     exact h
   | patch p => exact norm_patchCoefficient_le m hm p A B hz
 
-/-- The actual global function on the earned geometry-only open domain. -/
 def continuation {O V : Set MinkowskiSpace}
     (A : regionAlgebra m hm O) (B : regionAlgebra m hm V) : ComplexSpacetime → ℂ :=
   RealCenteredBallGluing.glued pieceDomain (pieceCoefficient m hm A B)
@@ -681,8 +649,6 @@ theorem continuation_real {O V : Set MinkowskiSpace}
     observableCorrelation_real]
   rfl
 
-
-/-- Joint complex differentiability is earned at every point of the open domain. -/
 theorem hasFDerivAt_continuation {O V : Set MinkowskiSpace}
     (A : regionAlgebra m hm O) (B : regionAlgebra m hm V)
     {z : ComplexSpacetime} (hz : z ∈ continuationDomain O V) :
@@ -690,7 +656,6 @@ theorem hasFDerivAt_continuation {O V : Set MinkowskiSpace}
   ((differentiableOn_continuation m hm A B z hz).differentiableAt
     ((isOpen_continuationDomain O V).mem_nhds hz)).hasFDerivAt
 
-/-- Empty regions are retained: every real translation lies in their locality interior. -/
 theorem empty_region_control {V : Set MinkowskiSpace} (hV : Bornology.IsBounded V) :
     (∀ x : MinkowskiSpace, ofRealSpace x ∈ continuationDomain ∅ V) ∧
     (∀ x : MinkowskiSpace, ofRealSpace x ∈ continuationDomain V ∅) := by
@@ -709,7 +674,6 @@ theorem empty_region_control {V : Set MinkowskiSpace} (hV : Bornology.IsBounded 
     simp [hright]
 
 open FreeScalarCompactLocalMode in
-/-- The actual separated bounded boxes have an explicit positive real-centered patch. -/
 def boxesPatch : Patch box rightBox where
   center := 0
   gap := 5
@@ -720,8 +684,6 @@ def boxesPatch : Patch box rightBox where
   bound := by simpa [shiftedRegion] using boxes_pair_bound
 
 open FreeScalarCompactLocalMode in
-/-- Positive-variance actual local operators inhabit a genuine real patch of the new domain.
-This does not assert a nonzero separated cross coefficient. -/
 theorem local_pair_continuation_control :
     ∃ ε : ℝ, 0 < ε ∧ ball (0 : ComplexSpacetime) ε ⊆ continuationDomain box rightBox ∧
     ∃ (A : regionAlgebra m hm box) (B : regionAlgebra m hm rightBox),
@@ -752,8 +714,6 @@ theorem local_pair_continuation_control :
       norm_continuation_le m hm A B hz⟩
 
 open FreeScalarSubregionClustering in
-/-- The new function itself is nonzero at strictly interior tube points for an actual
-bounded-region mode, with positive variance and a nonscalar local observable. -/
 theorem nonzero_continuation_control :
     Bornology.IsBounded (modeRegion m hm) ∧ (modeRegion m hm).Nonempty ∧
       ∃ C : regionAlgebra m hm (modeRegion m hm),
@@ -771,8 +731,6 @@ theorem nonzero_continuation_control :
   rw [continuation_upper m hm (star C) C ht, map_star]
   exact hne
 
-/-- The geometry-only domain and all actual operator conclusions are assembled
-without a new premise about analytic continuation or a region-dependent norm factor. -/
 theorem continuation_spec {O V : Set MinkowskiSpace}
     (hO : Bornology.IsBounded O) (hV : Bornology.IsBounded V) :
     IsOpen (continuationDomain O V) ∧
@@ -789,7 +747,6 @@ theorem continuation_spec {O V : Set MinkowskiSpace}
   refine ⟨isOpen_continuationDomain O V, real_mem_continuationDomain_iff hO hV, fun A B => ?_⟩
   exact ⟨differentiableOn_continuation m hm A B, fun _ hz => norm_continuation_le m hm A B hz,
     fun _ hz => continuation_upper m hm A B hz, fun _ hz => continuation_lower m hm A B hz⟩
-
 
 assert_pure_kernel shiftedRegion
 assert_pure_kernel shiftedRegion_eq_public
@@ -867,20 +824,5 @@ assert_pure_kernel continuation_spec
 assert_pure_kernel Piece.upper
 assert_pure_kernel Piece.lower
 assert_pure_kernel Piece.patch
-
-#print axioms interior_separation
-#print axioms real_mem_continuationDomain_iff
-#print axioms proper_domain_control
-#print axioms upper_translate
-#print axioms lower_translate
-#print axioms patchCoefficient_overlap
-#print axioms eqOn_closedFutureTube_of_real
-
-#print axioms continuation_spec
-#print axioms continuation_real
-#print axioms hasFDerivAt_continuation
-#print axioms empty_region_control
-#print axioms local_pair_continuation_control
-#print axioms nonzero_continuation_control
 
 end PhysProof.FreeScalarLocalityDomainExtension

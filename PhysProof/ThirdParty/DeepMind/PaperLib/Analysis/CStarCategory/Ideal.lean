@@ -14,64 +14,25 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.CStarCategory.Basi
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Range
 import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 
-/-!
-# Sub-$C^*$-Categories, $C^*$-Ideals, Relative Topologies, and Equivalence
-
-This module develops sub-$C^*$-categories, two-sided $C^*$-ideals and their lattice and
-essentiality theory, the ideal-relative locally convex topology on morphism spaces, the
-equivalence between unitary equivalence and $C^*$-equivalence of unital $C^*$-categories via
-natural polar modification, and non-vacuity witnesses for essential ideals.
-
-## Main declarations
-
-* `SubCStarCategory`, `SubCStarCategory.endStarSubalgebra`, `SubCStarCategory.toCStarCategory`,
-  `SubCStarCategory.incl`, `SubCStarCategory.incl_isFaithful`, `SubCStarCategory.incl_isometry`,
-  `SubCStarCategory.full`
-* `CStarIdeal`, `CStarIdeal.toSubCStarCategory`, `CStarIdeal.toCStarCategory`, `CStarIdeal.incl`,
-  `CStarIdeal.IsEssential`, `CStarIdeal.isEssential_iff_left`, `CStarIdeal.isEssential_iff_end`,
-  `CStarIdeal.eq_bot_of_inf_eq_bot`, `CStarIdeal.ofCStarAlgebra`
-* `CStarCategory.relativeTopology`, `CStarIdeal.relativeTopology`,
-  `CStarIdeal.tendsto_relativeTopology_iff`, `CStarIdeal.norm_le_relativeTopology`,
-  `CStarIdeal.continuous_comp_left_relativeTopology`,
-  `CStarIdeal.continuous_comp_right_relativeTopology`,
-  `CStarIdeal.continuous_starHom_relativeTopology`,
-  `CStarIdeal.t2Space_relativeTopology_of_isEssential`
-* `CStarEquivalence`, `CStarCategory.comp_cfc_eq_cfc_comp`, `CStarCategory.polar_naturality`,
-  `CStarCategory.UnitaryEquivalence.toCStarEquivalence`, `CStarEquivalence.toUnitaryEquivalence`,
-  `CStarCategory.nonempty_unitaryEquivalence_iff_nonempty_cstarEquivalence`
-* `CStarIdeal.isEssential_top_ofCStarAlgebra_complex`,
-  `CStarIdeal.not_isEssential_bot_ofCStarAlgebra_complex`,
-  `CStarIdeal.zeroAtInftyUnitizationIdeal`, `CStarIdeal.isEssential_zeroAtInfty_unitization`
--/
+/-! Sub-$C^*$-Categories, $C^*$-Ideals, Relative Topologies, and Equivalence — This module develops sub-$C^*$-categories, two-sided $C^*$-ideals and their lattice and. -/
 
 @[expose] public section
 
 universe u v u₁ v₁ u₂ v₂
 
-/-! ### Sub-$C^*$-categories -/
-
-/-- A sub-$C^*$-category of a $C^*$-category `A` consists of a subset of objects `obj` and
-norm-closed complex linear morphism subspaces `hom x y` closed under composition and the
-involution `starHom`. -/
 @[ext]
 structure SubCStarCategory (A : CStarCategory.{u, v}) where
-  /-- The subset of objects belonging to the sub-$C^*$-category. -/
   obj : Set A.Obj
-  /-- The complex linear subspace of morphisms between each pair of objects. -/
   hom : ∀ x y : A.Obj, Submodule ℂ (A.Hom x y)
-  /-- Each morphism subspace is norm-closed. -/
   isClosed_hom : ∀ x y : A.Obj, IsClosed (hom x y : Set (A.Hom x y))
-  /-- Closure under composition of morphisms. -/
   comp_mem : ∀ {x y z : A.Obj} {f : A.Hom y z} {g : A.Hom x y},
     f ∈ hom y z → g ∈ hom x y → A.comp f g ∈ hom x z
-  /-- Closure under the involution `starHom`. -/
   starHom_mem : ∀ {x y : A.Obj} {f : A.Hom x y}, f ∈ hom x y → A.starHom f ∈ hom y x
 
 namespace SubCStarCategory
 
 variable {A : CStarCategory.{u, v}}
 
-/-- The non-unital $*$-subalgebra of `A.Hom x x` cut out by `S.hom x x`. -/
 def endStarSubalgebra (S : SubCStarCategory A) (x : A.Obj) :
     NonUnitalStarSubalgebra ℂ (A.Hom x x) where
   carrier := S.hom x x
@@ -117,7 +78,6 @@ private theorem exists_star_comp_self_in_submodule {x y : A.Obj}
   refine (cfcₙ_id' ℝ s hs_nonneg.isSelfAdjoint).symm.trans (cfcₙ_congr fun t ht ↦ ?_)
   exact (Real.mul_self_sqrt (quasispectrum_nonneg_of_nonneg s hs_nonneg t ht)).symm
 
-/-- View a `SubCStarCategory A` as a standalone `CStarCategory`. -/
 noncomputable def toCStarCategory (S : SubCStarCategory A) : CStarCategory.{u, v} where
   Obj := {x : A.Obj // x ∈ S.obj}
   Hom x y := S.hom x.1 y.1
@@ -149,7 +109,6 @@ lemma toCStarCategory_obj_def (S : SubCStarCategory A) :
 lemma toCStarCategory_hom_def (S : SubCStarCategory A) (x y : S.toCStarCategory.Obj) :
     S.toCStarCategory.Hom x y = ↥(S.hom x.1 y.1) := rfl
 
-/-- Canonical inclusion $C^*$-functor from `S.toCStarCategory` into `A`. -/
 def incl (S : SubCStarCategory A) : CStarFunctor S.toCStarCategory A where
   obj x := x.1
   map f := f.1
@@ -175,21 +134,17 @@ lemma toCStarCategory_starHom (S : SubCStarCategory A) {x y : S.toCStarCategory.
     (f : S.toCStarCategory.Hom x y) :
     (S.toCStarCategory.starHom f).1 = A.starHom f.1 := rfl
 
-/-- The inclusion $C^*$-functor of a sub-$C^*$-category is faithful. -/
 theorem incl_isFaithful (S : SubCStarCategory A) : S.incl.IsFaithful :=
   fun _ _ _ _ h ↦ Subtype.ext h
 
-/-- The inclusion $C^*$-functor of a sub-$C^*$-category is norm-preserving on all morphisms. -/
 theorem incl_norm_map (S : SubCStarCategory A) {x y : S.toCStarCategory.Obj}
     (f : S.toCStarCategory.Hom x y) : ‖S.incl.map f‖ = ‖f‖ :=
   S.incl.norm_map_eq_of_faithful S.incl_isFaithful f
 
-/-- The inclusion $C^*$-functor of a sub-$C^*$-category is an isometry on every morphism space. -/
 theorem incl_isometry (S : SubCStarCategory A) (x y : S.toCStarCategory.Obj) :
     Isometry (@S.incl.map x y) :=
   S.incl.isometry_map_of_faithful S.incl_isFaithful x y
 
-/-- Full sub-$C^*$-category on a given subset of objects `s : Set A.Obj`. -/
 def full (A : CStarCategory.{u, v}) (s : Set A.Obj) : SubCStarCategory A where
   obj := s
   hom _ _ := ⊤
@@ -206,31 +161,20 @@ lemma full_hom (A : CStarCategory.{u, v}) (s : Set A.Obj) (x y : A.Obj) :
 
 end SubCStarCategory
 
-/-! ### Two-sided $C^*$-ideals and essential ideals -/
-
-/-- A two-sided $C^*$-ideal in a $C^*$-category `A` is a family of norm-closed complex linear
-subspaces `hom x y` of `A.Hom x y` closed under left and right composition with arbitrary
-morphisms of `A` and closed under `starHom`. -/
 @[ext]
 structure CStarIdeal (A : CStarCategory.{u, v}) where
-  /-- The complex linear subspace of ideal morphisms from `x` to `y`. -/
   hom : ∀ x y : A.Obj, Submodule ℂ (A.Hom x y)
-  /-- Each morphism subspace is norm-closed. -/
   isClosed_hom : ∀ x y : A.Obj, IsClosed (hom x y : Set (A.Hom x y))
-  /-- Left absorption: `f ∘ g ∈ I(x, z)` for `f ∈ A(y, z)` and `g ∈ I(x, y)`. -/
   comp_mem_left : ∀ {x y z : A.Obj} (f : A.Hom y z) {g : A.Hom x y},
     g ∈ hom x y → A.comp f g ∈ hom x z
-  /-- Right absorption: `g ∘ h ∈ I(x, z)` for `g ∈ I(y, z)` and `h ∈ A(x, y)`. -/
   comp_mem_right : ∀ {x y z : A.Obj} {g : A.Hom y z} (h : A.Hom x y),
     g ∈ hom y z → A.comp g h ∈ hom x z
-  /-- Closure under the involution `starHom`. -/
   starHom_mem : ∀ {x y : A.Obj} {f : A.Hom x y}, f ∈ hom x y → A.starHom f ∈ hom y x
 
 namespace CStarIdeal
 
 variable {A : CStarCategory.{u, v}}
 
-/-- View a `CStarIdeal A` as a wide `SubCStarCategory A`. -/
 def toSubCStarCategory (I : CStarIdeal A) : SubCStarCategory A where
   obj := Set.univ
   hom := I.hom
@@ -245,8 +189,6 @@ lemma toSubCStarCategory_obj (I : CStarIdeal A) : I.toSubCStarCategory.obj = Set
 lemma toSubCStarCategory_hom (I : CStarIdeal A) (x y : A.Obj) :
     I.toSubCStarCategory.hom x y = I.hom x y := rfl
 
-/-- View a `CStarIdeal A` directly as a `CStarCategory` with `Obj := A.Obj` and
-`Hom x y := I.hom x y`. -/
 noncomputable def toCStarCategory (I : CStarIdeal A) : CStarCategory.{u, v} where
   Obj := A.Obj
   Hom x y := I.hom x y
@@ -277,7 +219,6 @@ lemma toCStarCategory_obj (I : CStarIdeal A) : I.toCStarCategory.Obj = A.Obj := 
 lemma toCStarCategory_hom_def (I : CStarIdeal A) (x y : A.Obj) :
     I.toCStarCategory.Hom x y = ↥(I.hom x y) := rfl
 
-/-- Canonical inclusion $C^*$-functor from `I.toCStarCategory` into `A`. -/
 def incl (I : CStarIdeal A) : CStarFunctor I.toCStarCategory A where
   obj x := x
   map f := f.1
@@ -303,21 +244,16 @@ lemma toCStarCategory_starHom (I : CStarIdeal A) {x y : I.toCStarCategory.Obj}
     (f : I.toCStarCategory.Hom x y) :
     (I.toCStarCategory.starHom f).1 = A.starHom f.1 := rfl
 
-/-- The inclusion $C^*$-functor of a $C^*$-ideal is faithful. -/
 theorem incl_isFaithful (I : CStarIdeal A) : I.incl.IsFaithful :=
   fun _ _ _ _ h ↦ Subtype.ext h
 
-/-- The inclusion $C^*$-functor of a $C^*$-ideal is norm-preserving on all morphisms. -/
 theorem incl_norm_map (I : CStarIdeal A) {x y : I.toCStarCategory.Obj}
     (f : I.toCStarCategory.Hom x y) : ‖I.incl.map f‖ = ‖f‖ :=
   I.incl.norm_map_eq_of_faithful I.incl_isFaithful f
 
-/-- The inclusion $C^*$-functor of a $C^*$-ideal is an isometry on every morphism space. -/
 theorem incl_isometry (I : CStarIdeal A) (x y : I.toCStarCategory.Obj) :
     Isometry (@I.incl.map x y) :=
   I.incl.isometry_map_of_faithful I.incl_isFaithful x y
-
-/-! #### Lattice structure on `CStarIdeal A` -/
 
 instance instLE : LE (CStarIdeal A) where
   le I J := ∀ x y : A.Obj, I.hom x y ≤ J.hom x y
@@ -399,10 +335,6 @@ instance instBoundedOrder : BoundedOrder (CStarIdeal A) where
   bot_le _ _ _ := bot_le
   le_top _ _ _ := le_top
 
-/-! #### Essential ideals -/
-
-/-- A $C^*$-ideal `I` of `A` is *essential* if whenever `a : A.Hom x y` satisfies `A.comp a b = 0`
-for all `z : A.Obj` and all `b ∈ I.hom z x`, one necessarily has `a = 0`. -/
 def IsEssential (I : CStarIdeal A) : Prop :=
   ∀ ⦃x y : A.Obj⦄ (a : A.Hom x y), (∀ z (b : A.Hom z x), b ∈ I.hom z x → A.comp a b = 0) → a = 0
 
@@ -417,14 +349,11 @@ lemma isEssential_iff (I : CStarIdeal A) :
       ∀ ⦃x y : A.Obj⦄ (a : A.Hom x y),
         (∀ z (b : A.Hom z x), b ∈ I.hom z x → A.comp a b = 0) → a = 0 := Iff.rfl
 
-/-- Right-annihilation form of essentiality. -/
 theorem IsEssential.eq_zero_of_forall_comp_right_eq_zero {I : CStarIdeal A} (hI : I.IsEssential)
     {x y : A.Obj} {a : A.Hom x y} (ha : ∀ z (b : A.Hom z x), b ∈ I.hom z x → A.comp a b = 0) :
     a = 0 :=
   hI a ha
 
-/-- Left-annihilation criterion for essential ideals: `I` is essential iff left-annihilation by all
-composable morphisms in `I` forces `a = 0`. -/
 theorem isEssential_iff_left (I : CStarIdeal A) :
     I.IsEssential ↔
       ∀ ⦃x y : A.Obj⦄ (a : A.Hom x y),
@@ -441,14 +370,11 @@ theorem isEssential_iff_left (I : CStarIdeal A) :
     have hab : A.comp a (A.starHom c) = 0 := ha z (A.starHom c) (I.starHom_mem hc)
     simpa [A.starHom_comp] using congrArg A.starHom hab
 
-/-- Left-annihilation form of essentiality. -/
 theorem IsEssential.eq_zero_of_forall_comp_left_eq_zero {I : CStarIdeal A} (hI : I.IsEssential)
     {x y : A.Obj} {a : A.Hom x y} (ha : ∀ z (c : A.Hom y z), c ∈ I.hom y z → A.comp c a = 0) :
     a = 0 :=
   (I.isEssential_iff_left.mp hI) a ha
 
-/-- Endomorphism detection criterion: an ideal `I` is essential iff right-annihilation by
-endomorphisms in `I.hom x x` forces `a = 0` for any `a : A.Hom x y`. -/
 theorem isEssential_iff_end (I : CStarIdeal A) :
     I.IsEssential ↔
       ∀ ⦃x y : A.Obj⦄ (a : A.Hom x y),
@@ -467,17 +393,13 @@ theorem isEssential_iff_end (I : CStarIdeal A) :
   · intro h x y a ha
     exact h a fun b hb ↦ ha x b hb
 
-/-- Monotonicity of essentiality: any ideal containing an essential ideal is essential. -/
 theorem IsEssential.mono {I J : CStarIdeal A} (hI : I.IsEssential) (hIJ : I ≤ J) :
     J.IsEssential :=
   fun _ _ a ha ↦ hI a fun z b hb ↦ ha z b (hIJ z _ hb)
 
-/-- The improper ideal `⊤` is always essential. -/
 theorem isEssential_top (A : CStarCategory.{u, v}) : (⊤ : CStarIdeal A).IsEssential :=
   fun _ _ _ ha ↦ A.eq_zero_of_forall_comp_right_eq_zero fun {w} b ↦ ha w b trivial
 
-/-- Zero-intersection criterion for essential ideals: if `I` is an essential $C^*$-ideal of `A`
-and `J` is any $C^*$-ideal satisfying `J ⊓ I = ⊥`, then `J = ⊥`. -/
 theorem eq_bot_of_inf_eq_bot {I J : CStarIdeal A} (hI : I.IsEssential) (hJI : J ⊓ I = ⊥) :
     J = ⊥ := by
   refine le_bot_iff.mp fun x y c hc ↦ ?_
@@ -489,15 +411,10 @@ theorem eq_bot_of_inf_eq_bot {I J : CStarIdeal A} (hI : I.IsEssential) (hJI : J 
 
 end CStarIdeal
 
-/-! ### Ideal-relative topology on morphism spaces -/
-
 namespace CStarCategory
 
 variable (A : CStarCategory.{u, v})
 
-/-- Relative topology on `A.Hom x y` generated by a family of morphism subsets `B : ∀ u v, Set
-(A.Hom u v)`, defined as the coarsest topology making all right multiplications `a ↦ A.comp a b`
-(`b ∈ B w x`) and left multiplications `a ↦ A.comp c a` (`c ∈ B y z`) continuous. -/
 @[instance_reducible]
 def relativeTopology (B : ∀ u v : A.Obj, Set (A.Hom u v)) (x y : A.Obj) :
     TopologicalSpace (A.Hom x y) :=
@@ -514,7 +431,6 @@ lemma relativeTopology_def (B : ∀ u v : A.Obj, Set (A.Hom u v)) (x y : A.Obj) 
         TopologicalSpace.induced (fun a : A.Hom x y ↦ A.comp c.1 a) inferInstance) :=
   rfl
 
-/-- Filter convergence characterization for `CStarCategory.relativeTopology`. -/
 theorem tendsto_relativeTopology_iff {B : ∀ u v : A.Obj, Set (A.Hom u v)} {x y : A.Obj}
     {ι : Type*} {f : ι → A.Hom x y} {l : Filter ι} {a : A.Hom x y} :
     Filter.Tendsto f l (@nhds _ (A.relativeTopology B x y) a) ↔
@@ -530,8 +446,6 @@ theorem tendsto_relativeTopology_iff {B : ∀ u v : A.Obj, Set (A.Hom u v)} {x y
   simp only [nhds_iInf, nhds_induced, Filter.tendsto_iInf, Filter.tendsto_comap_iff,
     Function.comp_def]
 
-/-- The norm topology on `A.Hom x y` is finer than `A.relativeTopology B x y` (expressed as `≤` in
-the `TopologicalSpace` lattice). -/
 theorem norm_le_relativeTopology (B : ∀ u v : A.Obj, Set (A.Hom u v)) (x y : A.Obj) :
     (inferInstance : TopologicalSpace (A.Hom x y)) ≤ A.relativeTopology B x y := by
   refine le_inf (le_iInf₂ fun w b ↦ ?_) (le_iInf₂ fun z c ↦ ?_)
@@ -544,8 +458,6 @@ namespace CStarIdeal
 
 variable {A : CStarCategory.{u, v}}
 
-/-- The `I`-relative topology on `A.Hom x y` generated by seminorms `a ↦ ‖A.comp a b‖`
-(`b ∈ I.hom w x`) and `a ↦ ‖A.comp c a‖` (`c ∈ I.hom y z`). -/
 @[instance_reducible]
 def relativeTopology (I : CStarIdeal A) (x y : A.Obj) : TopologicalSpace (A.Hom x y) :=
   A.relativeTopology (fun u v ↦ (I.hom u v : Set (A.Hom u v))) x y
@@ -554,7 +466,6 @@ lemma relativeTopology_def (I : CStarIdeal A) (x y : A.Obj) :
     I.relativeTopology x y =
       A.relativeTopology (fun u v ↦ (I.hom u v : Set (A.Hom u v))) x y := rfl
 
-/-- Net/filter convergence characterization for the `I`-relative topology on `A.Hom x y`. -/
 theorem tendsto_relativeTopology_iff (I : CStarIdeal A) {x y : A.Obj}
     {ι : Type*} {f : ι → A.Hom x y} {l : Filter ι} {a : A.Hom x y} :
     Filter.Tendsto f l (@nhds _ (I.relativeTopology x y) a) ↔
@@ -564,12 +475,10 @@ theorem tendsto_relativeTopology_iff (I : CStarIdeal A) {x y : A.Obj}
         Filter.Tendsto (fun i ↦ A.comp c.1 (f i)) l (nhds (A.comp c.1 a))) :=
   A.tendsto_relativeTopology_iff
 
-/-- The norm topology on `A.Hom x y` is finer than the `I`-relative topology (`norm ≤ rel`). -/
 theorem norm_le_relativeTopology (I : CStarIdeal A) (x y : A.Obj) :
     (inferInstance : TopologicalSpace (A.Hom x y)) ≤ I.relativeTopology x y :=
   A.norm_le_relativeTopology _ x y
 
-/-- Norm convergence in `A.Hom x y` implies convergence in the `I`-relative topology. -/
 theorem tendsto_relativeTopology_of_norm (I : CStarIdeal A) {x y : A.Obj}
     {ι : Type*} {f : ι → A.Hom x y} {l : Filter ι} {a : A.Hom x y}
     (hf : Filter.Tendsto f l (nhds a)) :
@@ -578,7 +487,6 @@ theorem tendsto_relativeTopology_of_norm (I : CStarIdeal A) {x y : A.Obj}
   exact ⟨fun w b ↦ (((A.compCLM (x := w) (y := x) (z := y)).flip b.1).continuous.tendsto a).comp hf,
     fun z c ↦ ((A.compCLM (x := x) c.1).continuous.tendsto a).comp hf⟩
 
-/-- Antitonicity in the lattice order: a larger $C^*$-ideal induces a finer relative topology. -/
 theorem relativeTopology_antitone {I J : CStarIdeal A} (hIJ : I ≤ J) (x y : A.Obj) :
     J.relativeTopology x y ≤ I.relativeTopology x y := by
   refine le_inf (le_iInf₂ fun w b ↦ ?_) (le_iInf₂ fun z c ↦ ?_)
@@ -603,8 +511,6 @@ private lemma relativeTopology_le_induced_left (I : CStarIdeal A) {x y z : A.Obj
   exact inf_le_right.trans
     (iInf_le_of_le z (iInf_le _ (⟨c.1, c.2⟩ : (I.hom y z : Set (A.Hom y z)))))
 
-/-- Continuity of left multiplication `a ↦ A.comp f a` with respect to the `I`-relative
-topology. -/
 theorem continuous_comp_left_relativeTopology (I : CStarIdeal A) {x y z : A.Obj}
     (f : A.Hom y z) :
     @Continuous (A.Hom x y) (A.Hom x z) (I.relativeTopology x y) (I.relativeTopology x z)
@@ -623,8 +529,6 @@ theorem continuous_comp_left_relativeTopology (I : CStarIdeal A) {x y z : A.Obj}
     simpa only [Function.comp_def, A.comp_assoc] using
       I.relativeTopology_le_induced_left ⟨A.comp c.1 f, hcf⟩
 
-/-- Continuity of right multiplication `a ↦ A.comp a g` with respect to the `I`-relative
-topology. -/
 theorem continuous_comp_right_relativeTopology (I : CStarIdeal A) {w x y : A.Obj}
     (g : A.Hom w x) :
     @Continuous (A.Hom x y) (A.Hom w y) (I.relativeTopology x y) (I.relativeTopology w y)
@@ -644,7 +548,6 @@ theorem continuous_comp_right_relativeTopology (I : CStarIdeal A) {w x y : A.Obj
     refine (I.relativeTopology_le_induced_left ⟨c.1, c.2⟩).trans ?_
     simpa only [Function.comp_def, A.comp_assoc] using hcomp
 
-/-- Continuity of the involution `starHom` with respect to the `I`-relative topology. -/
 theorem continuous_starHom_relativeTopology (I : CStarIdeal A) (x y : A.Obj) :
     @Continuous (A.Hom x y) (A.Hom y x) (I.relativeTopology x y) (I.relativeTopology y x)
       A.starHom := by
@@ -671,8 +574,6 @@ theorem continuous_starHom_relativeTopology (I : CStarIdeal A) (x y : A.Obj) :
     refine (I.relativeTopology_le_induced_right ⟨A.starHom c.1, I.starHom_mem c.2⟩).trans ?_
     simpa only [Function.comp_def, A.starHom_comp, A.starHom_involutive] using hcomp
 
-/-- When `I` is an essential $C^*$-ideal of `A`, the `I`-relative topology on every morphism space
-`A.Hom x y` is Hausdorff (`T2Space`). -/
 theorem t2Space_relativeTopology_of_isEssential {I : CStarIdeal A} (hI : I.IsEssential)
     (x y : A.Obj) : @T2Space (A.Hom x y) (I.relativeTopology x y) := by
   rw [@t2Space_iff_disjoint_nhds _ (I.relativeTopology x y)]
@@ -697,42 +598,23 @@ theorem t2Space_relativeTopology_of_isEssential {I : CStarIdeal A} (hI : I.IsEss
 
 end CStarIdeal
 
-/-! ### $C^*$-equivalence vs unitary equivalence of unital $C^*$-categories -/
-
-/-- Data of a $C^*$-equivalence between two unital $C^*$-categories `A` and `B`: unital
-$C^*$-functors `functor : A → B` and `inverse : B → A` equipped with invertible natural
-transformations `unit : id_A ≅ inverse ∘ functor` and `counit : functor ∘ inverse ≅ id_B`. -/
 structure CStarEquivalence (A : CStarCategory.{u₁, v₁}) (B : CStarCategory.{u₂, v₂})
     [A.HasIdentities] [B.HasIdentities] where
-  /-- Forward $C^*$-functor `A → B`. -/
   functor : CStarFunctor A B
-  /-- Backward $C^*$-functor `B → A`. -/
   inverse : CStarFunctor B A
-  /-- Unitality of `functor`. -/
   isUnital_functor : functor.IsUnitalFunctor
-  /-- Unitality of `inverse`. -/
   isUnital_inverse : inverse.IsUnitalFunctor
-  /-- Unit family of morphisms `x → inverse.obj (functor.obj x)`. -/
   unit : ∀ x : A.Obj, A.Hom x (inverse.obj (functor.obj x))
-  /-- Invertibility of each component of `unit`. -/
   unit_isIso : ∀ x : A.Obj, A.IsIso (unit x)
-  /-- Naturality of `unit`. -/
   unit_naturality : ∀ {x y : A.Obj} (f : A.Hom x y),
     A.comp (unit y) f = A.comp (inverse.map (functor.map f)) (unit x)
-  /-- Counit family of morphisms `functor.obj (inverse.obj y) → y`. -/
   counit : ∀ y : B.Obj, B.Hom (functor.obj (inverse.obj y)) y
-  /-- Invertibility of each component of `counit`. -/
   counit_isIso : ∀ y : B.Obj, B.IsIso (counit y)
-  /-- Naturality of `counit`. -/
   counit_naturality : ∀ {x y : B.Obj} (g : B.Hom x y),
     B.comp (counit y) (functor.map (inverse.map g)) = B.comp g (counit x)
 
 namespace CStarCategory
 
-/-- Intertwining of continuous functional calculus: if self-adjoint endomorphisms `a : A.Hom x x`
-and `b : A.Hom y y` intertwine a morphism `f : A.Hom x y` (`A.comp b f = A.comp f a`), then
-`cfc g b` and `cfc g a` intertwine `f` for every `g : ℝ → ℝ` continuous on
-`spectrum ℝ a ∪ spectrum ℝ b`. -/
 theorem comp_cfc_eq_cfc_comp {A : CStarCategory.{u, v}} [A.HasIdentities] {x y : A.Obj}
     {a : A.Hom x x} {b : A.Hom y y} (ha : IsSelfAdjoint a) (hb : IsSelfAdjoint b)
     (f : A.Hom x y) (hfab : A.comp b f = A.comp f a) {g : ℝ → ℝ}
@@ -804,9 +686,6 @@ theorem comp_cfc_eq_cfc_comp {A : CStarCategory.{u, v}} [A.HasIdentities] {x y :
   rw [hGa, hGb]
   exact hG G
 
-/-- Naturality of polar modification: if `α : ∀ x, B.Hom (F.obj x) (G.obj x)` is a natural
-transformation between $C^*$-functors with invertible components (`B.IsIso (α x)`), then its
-componentwise polar modification `u x = α x ∘ (α x^* ∘ α x)^{-1/2}` is also natural. -/
 theorem polar_naturality {A : CStarCategory.{u₁, v₁}} {B : CStarCategory.{u₂, v₂}}
     [B.HasIdentities] {F G : CStarFunctor A B}
     (α : ∀ x : A.Obj, B.Hom (F.obj x) (G.obj x))
@@ -853,7 +732,6 @@ theorem polar_naturality {A : CStarCategory.{u₁, v₁}} {B : CStarCategory.{u�
     _ = B.comp (B.comp (G.map f) (α x)) (CFC.rpow (s x) (-(1 / 2 : ℝ))) := by rw [h_nat f]
     _ = B.comp (G.map f) (B.comp (α x) (CFC.rpow (s x) (-(1 / 2 : ℝ)))) := B.comp_assoc _ _ _
 
-/-- Convert a unitary equivalence of unital $C^*$-categories into a $C^*$-equivalence. -/
 def UnitaryEquivalence.toCStarEquivalence {A : CStarCategory.{u₁, v₁}}
     {B : CStarCategory.{u₂, v₂}} [A.HasIdentities] [B.HasIdentities]
     (e : UnitaryEquivalence A B) : CStarEquivalence A B where
@@ -868,8 +746,6 @@ def UnitaryEquivalence.toCStarEquivalence {A : CStarCategory.{u₁, v₁}}
   counit_isIso y := (e.counitIso y).isUnitary.isIso
   counit_naturality g := e.counitIso_naturality g
 
-/-- Convert a $C^*$-equivalence of unital $C^*$-categories into a unitary equivalence via
-componentwise polar modification of the unit and counit isomorphisms. -/
 noncomputable def _root_.CStarEquivalence.toUnitaryEquivalence {A : CStarCategory.{u₁, v₁}}
     {B : CStarCategory.{u₂, v₂}} [A.HasIdentities] [B.HasIdentities]
     (e : CStarEquivalence A B) : UnitaryEquivalence A B where
@@ -892,8 +768,6 @@ noncomputable def _root_.CStarEquivalence.toUnitaryEquivalence {A : CStarCategor
     polar_naturality (F := e.functor.comp e.inverse) (G := CStarFunctor.id B)
       e.counit e.counit_isIso (fun g' ↦ e.counit_naturality g') g
 
-/-- Two unital $C^*$-categories are unitarily equivalent if and only if they are
-$C^*$-equivalent. -/
 theorem nonempty_unitaryEquivalence_iff_nonempty_cstarEquivalence
     (A : CStarCategory.{u₁, v₁}) (B : CStarCategory.{u₂, v₂})
     [A.HasIdentities] [B.HasIdentities] :
@@ -902,21 +776,15 @@ theorem nonempty_unitaryEquivalence_iff_nonempty_cstarEquivalence
 
 end CStarCategory
 
-/-! ### Non-vacuity witnesses -/
-
 namespace CStarIdeal
 
 open scoped ZeroAtInfty
 
-/-- Positive non-vacuity witness: the improper ideal `⊤` on `ofCStarAlgebra ℂ` has nontrivial
-ambient morphism spaces and is essential. -/
 theorem isEssential_top_ofCStarAlgebra_complex :
     Nontrivial ((CStarCategory.ofCStarAlgebra.{0, 0} ℂ).Hom PUnit.unit PUnit.unit) ∧
       (⊤ : CStarIdeal (CStarCategory.ofCStarAlgebra.{0, 0} ℂ)).IsEssential :=
   ⟨inferInstanceAs (Nontrivial ℂ), isEssential_top (CStarCategory.ofCStarAlgebra.{0, 0} ℂ)⟩
 
-/-- Negative non-vacuity witness: the zero ideal `⊥` on `ofCStarAlgebra ℂ` has nontrivial ambient
-morphism spaces and is not essential. -/
 theorem not_isEssential_bot_ofCStarAlgebra_complex :
     Nontrivial ((CStarCategory.ofCStarAlgebra.{0, 0} ℂ).Hom PUnit.unit PUnit.unit) ∧
       ¬ (⊥ : CStarIdeal (CStarCategory.ofCStarAlgebra.{0, 0} ℂ)).IsEssential := by
@@ -931,8 +799,6 @@ theorem not_isEssential_bot_ofCStarAlgebra_complex :
       rw [hb0, mul_zero]
   exact one_ne_zero (show (1 : ℂ) = 0 from h1)
 
-/-- Construct a `CStarIdeal` on `CStarCategory.ofCStarAlgebra R` from a norm-closed two-sided
-$*$-ideal `J : Submodule ℂ R`. -/
 def ofCStarAlgebra (R : Type v) [NonUnitalCStarAlgebra R] (J : Submodule ℂ R)
     (hclosed : IsClosed (J : Set R))
     (hmul_left : ∀ f g : R, g ∈ J → f * g ∈ J)
@@ -945,9 +811,6 @@ def ofCStarAlgebra (R : Type v) [NonUnitalCStarAlgebra R] (J : Submodule ℂ R)
   comp_mem_right := fun {_ _ _} {_} h hg ↦ hmul_right _ h hg
   starHom_mem := fun {_ _ _} hf ↦ hstar _ hf
 
-/-- Proper essential ideal witness: the augmentation kernel `C₀(ℕ, ℂ)` inside the minimal
-unitization `Unitization ℂ C₀(ℕ, ℂ)` forms a proper (`≠ ⊥`, `≠ ⊤`) essential $C^*$-ideal of
-`ofCStarAlgebra (Unitization ℂ C₀(ℕ, ℂ))`. -/
 noncomputable def zeroAtInftyUnitizationIdeal :
     CStarIdeal (CStarCategory.ofCStarAlgebra.{0, 0} (Unitization ℂ C₀(ℕ, ℂ))) :=
   ofCStarAlgebra (Unitization ℂ C₀(ℕ, ℂ))
@@ -980,8 +843,6 @@ lemma mem_zeroAtInftyUnitizationIdeal_hom
   rw [LinearMap.mem_ker]
   rfl
 
-/-- The augmentation kernel `C₀(ℕ, ℂ)` inside `ofCStarAlgebra (Unitization ℂ C₀(ℕ, ℂ))` is
-nontrivial, proper, and essential. -/
 theorem isEssential_zeroAtInfty_unitization :
     zeroAtInftyUnitizationIdeal ≠ ⊥ ∧ zeroAtInftyUnitizationIdeal ≠ ⊤ ∧
       zeroAtInftyUnitizationIdeal.IsEssential := by

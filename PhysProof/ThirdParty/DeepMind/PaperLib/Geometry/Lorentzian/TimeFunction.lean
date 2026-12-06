@@ -20,53 +20,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lorentzian.WickMet
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
-/-!
-# Time Functions, Cauchy Time Functions, and Admissible Time Functions
-
-Metric and causal theory of continuous time functions, Cauchy time functions, and locally
-admissible time functions on time-oriented smooth Lorentzian manifolds, proved under standard Lean
-axioms (`propext`, `Classical.choice`, `Quot.sound`):
-
-* **Time and Cauchy time functions**: `PaperLib.Geometry.Lorentzian.IsTimeFunction`,
-  `PaperLib.Geometry.Lorentzian.IsCauchyTimeFunction`,
-  `PaperLib.Geometry.Lorentzian.isCauchyTimeFunction_iff_tendsto`, and
-  `PaperLib.Geometry.Lorentzian.IsTemporalFunction.isTimeFunction`.
-* **Admissible time functions**: `PaperLib.Geometry.Lorentzian.IsLocallyAntiLipschitzTimeFunction`,
-  `PaperLib.Geometry.Lorentzian.IsLocallyLipCausalTimeFunction`,
-  `PaperLib.Geometry.Lorentzian.IsAdmissibleTimeFunction`, and independence of the auxiliary
-  Riemannian metric.
-
-## Main definitions
-
-* `PaperLib.Geometry.Lorentzian.IsTimeFunction`
-* `PaperLib.Geometry.Lorentzian.IsCauchyTimeFunction`
-* `PaperLib.Geometry.Lorentzian.IsLocallyAntiLipschitzTimeFunction`
-* `PaperLib.Geometry.Lorentzian.IsLocallyLipCausalTimeFunction`
-* `PaperLib.Geometry.Lorentzian.IsAdmissibleTimeFunction`
-
-## Main results
-
-* `PaperLib.Geometry.Lorentzian.isLipCausalSpacetime_of_isTimeFunction`
-* `PaperLib.Geometry.Lorentzian.IsTimeFunction.strictMono_of_isLipFutureCausalCurveOn`
-* `PaperLib.Geometry.Lorentzian.IsTemporalFunction.isTimeFunction`
-* `PaperLib.Geometry.Lorentzian.isCauchyTimeFunction_iff_tendsto`
-* `PaperLib.Geometry.Lorentzian.IsLocallyAntiLipschitzTimeFunction.of_riemannianMetric`
-* `PaperLib.Geometry.Lorentzian.IsLocallyLipCausalTimeFunction.of_riemannianMetric`
-* `PaperLib.Geometry.Lorentzian.IsAdmissibleTimeFunction.of_riemannianMetric`
-
-## References
-
-* J. K. Beem, P. E. Ehrlich, and K. L. Easley, *Global Lorentzian Geometry*, 2nd ed., CRC Press,
-  1996 (DOI: 10.1201/9780203753125).
-* S. W. Hawking and G. F. R. Ellis, *The Large Scale Structure of Space-Time*, Cambridge University
-  Press, 1973 (DOI: 10.1017/cbo9780511524646).
-* R. Geroch, *Domain of Dependence*, J. Math. Phys. 11 (1970), 437–449
-  (DOI: 10.1063/1.1665157).
-* C. Sormani and C. Vega, *Null distance on a spacetime*, Class. Quantum Grav. 33 (2016), 085001
-  (DOI: 10.1088/0264-9381/33/7/085001).
-* E. Minguzzi, *Lorentzian causality theory*, Living Rev. Relativ. 22 (2019), 3
-  (DOI: 10.1007/s41114-019-0019-x).
--/
+/-! Time Functions, Cauchy Time Functions, and Admissible Time Functions — Metric and causal theory of continuous time functions, Cauchy time functions, and locally. -/
 
 public section
 
@@ -77,8 +31,6 @@ noncomputable section
 
 namespace PaperLib.Geometry.Lorentzian
 
-/-! ### 1. Time Functions and Cauchy Time Functions -/
-
 section TimeFunctions
 
 variable
@@ -86,35 +38,28 @@ variable
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
 
-/-- A continuous function `τ : X → ℝ` is a **time function** with respect to `τ_or` if it
-strictly increases along all nontrivial Lipschitz causal pairs (`p ≠ q`). -/
 def IsTimeFunction {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ_or : TimeOrientation g) (τ : X → ℝ) : Prop :=
   Continuous τ ∧ ∀ p q : X, LipCausalLe τ_or p q → p ≠ q → τ p < τ q
 
-/-- Unfolding characterization of `PaperLib.Geometry.Lorentzian.IsTimeFunction`. -/
 @[grind =]
 theorem isTimeFunction_iff {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ_or : TimeOrientation g) (τ : X → ℝ) : IsTimeFunction τ_or τ ↔
       Continuous τ ∧ ∀ p q : X, LipCausalLe τ_or p q → p ≠ q → τ p < τ q := Iff.rfl
 
-/-- Every time function is continuous. -/
 theorem IsTimeFunction.continuous {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     {τ_or : TimeOrientation g} {τ : X → ℝ} (hτ : IsTimeFunction τ_or τ) :
     Continuous τ := hτ.1
 
-/-- A time function strictly increases along any nontrivial Lipschitz causal pair. -/
 theorem IsTimeFunction.lt_of_lipCausalLe_ne {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     {τ_or : TimeOrientation g} {τ : X → ℝ} (hτ : IsTimeFunction τ_or τ)
     {p q : X} (hpq : LipCausalLe τ_or p q) (hne : p ≠ q) : τ p < τ q := hτ.2 p q hpq hne
 
-/-- A time function is weakly increasing along all Lipschitz causal pairs. -/
 theorem IsTimeFunction.mono_of_lipCausalLe {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     {τ_or : TimeOrientation g} {τ : X → ℝ} (hτ : IsTimeFunction τ_or τ)
     {p q : X} (hpq : LipCausalLe τ_or p q) : τ p ≤ τ q :=
   (eq_or_ne p q).elim (· ▸ le_rfl) fun hne ↦ (hτ.lt_of_lipCausalLe_ne hpq hne).le
 
-/-- Any spacetime admitting a time function is Lipschitz causal. -/
 theorem isLipCausalSpacetime_of_isTimeFunction
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     {τ_or : TimeOrientation g} {τ : X → ℝ} (hτ : IsTimeFunction τ_or τ) :
@@ -122,8 +67,6 @@ theorem isLipCausalSpacetime_of_isTimeFunction
   rw [isLipCausalSpacetime_iff]; intro x y hxy hyx; by_contra hne
   exact (hτ.lt_of_lipCausalLe_ne hxy hne).not_gt (hτ.lt_of_lipCausalLe_ne hyx (Ne.symm hne))
 
-/-- A time function is strictly increasing along every locally Lipschitz future-pointing causal
-curve. -/
 theorem IsTimeFunction.strictMono_of_isLipFutureCausalCurveOn
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     {τ_or : TimeOrientation g} {τ : X → ℝ} (hτ : IsTimeFunction τ_or τ)
@@ -135,8 +78,6 @@ theorem IsTimeFunction.strictMono_of_isLipFutureCausalCurveOn
     ((isLipCausalSpacetime_iff_no_closed_lipFutureCausalCurve τ_or).mp
       (isLipCausalSpacetime_of_isTimeFunction hτ) γ s t hsub)
 
-/-- Every smooth temporal function on a finite-dimensional boundaryless Lorentzian spacetime is a
-time function. -/
 theorem IsTemporalFunction.isTimeFunction [FiniteDimensional ℝ E] [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ_or : TimeOrientation g} {τ : X → ℝ} (hτ : IsTemporalFunction τ_or τ) :
@@ -178,25 +119,19 @@ theorem IsTemporalFunction.isTimeFunction [FiniteDimensional ℝ E] [I.Boundaryl
     hγ.isLocalLipschitzCurveOn.integral_deriv_comp_eq_sub hγ.lt.le hτ₁] at hpos
   rw [ha, hb] at hpos; linarith
 
-/-- A time function `τ : X → ℝ` is a **Cauchy time function** if every level set
-`τ ⁻¹' {s}` is a Lipschitz Cauchy surface. -/
 def IsCauchyTimeFunction {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ_or : TimeOrientation g) (τ : X → ℝ) : Prop :=
   IsTimeFunction τ_or τ ∧ ∀ s : ℝ, IsLipCauchySurface τ_or (τ ⁻¹' {s})
 
-/-- Unfolding characterization of `PaperLib.Geometry.Lorentzian.IsCauchyTimeFunction`. -/
 @[grind =]
 theorem isCauchyTimeFunction_iff {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ_or : TimeOrientation g) (τ : X → ℝ) : IsCauchyTimeFunction τ_or τ ↔
       IsTimeFunction τ_or τ ∧ ∀ s : ℝ, IsLipCauchySurface τ_or (τ ⁻¹' {s}) := Iff.rfl
 
-/-- Every Cauchy time function is a time function. -/
 theorem IsCauchyTimeFunction.isTimeFunction {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     {τ_or : TimeOrientation g} {τ : X → ℝ} (hτ : IsCauchyTimeFunction τ_or τ) :
     IsTimeFunction τ_or τ := hτ.1
 
-/-- A time function `τ` is a Cauchy time function iff `τ ∘ γ` diverges to `±∞` at `±∞` along
-every inextendible locally Lipschitz future-pointing causal curve `γ`. -/
 theorem isCauchyTimeFunction_iff_tendsto
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     {τ_or : TimeOrientation g} {τ : X → ℝ} (hτ : IsTimeFunction τ_or τ) :
@@ -236,8 +171,6 @@ theorem isCauchyTimeFunction_iff_tendsto
 
 end TimeFunctions
 
-/-! ### 2. Admissible Time Functions and Metric Independence -/
-
 section AdmissibleTimeFunctions
 
 variable
@@ -245,9 +178,6 @@ variable
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
 
-/-- A time function `τ : X → ℝ` is **locally anti-Lipschitz** with respect to a smooth
-Riemannian metric `h` if every point `x : X` has a neighborhood `U` and `C ≥ 1` such that
-`(1 / C) * d_h(p, q) ≤ τ q - τ p` whenever `p, q ∈ U` satisfy `LipCausalLe τ_or p q`. -/
 def IsLocallyAntiLipschitzTimeFunction [T2Space X] [PreconnectedSpace X]
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (τ_or : TimeOrientation g)
     (h : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
@@ -257,8 +187,6 @@ def IsLocallyAntiLipschitzTimeFunction [T2Space X] [PreconnectedSpace X]
     LipCausalLe τ_or p q →
       (1 / C) * dist (WithMetric.toWithMetric h p) (WithMetric.toWithMetric h q) ≤ τ q - τ p
 
-/-- Unfolding characterization of
-`PaperLib.Geometry.Lorentzian.IsLocallyAntiLipschitzTimeFunction`. -/
 @[grind =]
 theorem isLocallyAntiLipschitzTimeFunction_iff [T2Space X] [PreconnectedSpace X]
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (τ_or : TimeOrientation g)
@@ -269,15 +197,11 @@ theorem isLocallyAntiLipschitzTimeFunction_iff [T2Space X] [PreconnectedSpace X]
         LipCausalLe τ_or p q → (1 / C) * dist (WithMetric.toWithMetric h p)
           (WithMetric.toWithMetric h q) ≤ τ q - τ p := Iff.rfl
 
-/-- Every locally anti-Lipschitz time function is a time function. -/
 theorem IsLocallyAntiLipschitzTimeFunction.isTimeFunction [T2Space X] [PreconnectedSpace X]
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ_or : TimeOrientation g}
     {h : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x)} {τ : X → ℝ}
     (hτ : IsLocallyAntiLipschitzTimeFunction τ_or h τ) : IsTimeFunction τ_or τ := hτ.1
 
-/-- A time function `τ : X → ℝ` is **locally causally Lipschitz** with respect to a smooth
-Riemannian metric `h` if every point `x : X` has a neighborhood `U` and `C ≥ 1` such that
-`τ q - τ p ≤ C * d_h(p, q)` whenever `p, q ∈ U` satisfy `LipCausalLe τ_or p q`. -/
 def IsLocallyLipCausalTimeFunction [T2Space X] [PreconnectedSpace X]
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (τ_or : TimeOrientation g)
     (h : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
@@ -287,7 +211,6 @@ def IsLocallyLipCausalTimeFunction [T2Space X] [PreconnectedSpace X]
     LipCausalLe τ_or p q →
       τ q - τ p ≤ C * dist (WithMetric.toWithMetric h p) (WithMetric.toWithMetric h q)
 
-/-- Unfolding characterization of `PaperLib.Geometry.Lorentzian.IsLocallyLipCausalTimeFunction`. -/
 @[grind =]
 theorem isLocallyLipCausalTimeFunction_iff [T2Space X] [PreconnectedSpace X]
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (τ_or : TimeOrientation g)
@@ -298,21 +221,17 @@ theorem isLocallyLipCausalTimeFunction_iff [T2Space X] [PreconnectedSpace X]
         LipCausalLe τ_or p q → τ q - τ p ≤ C * dist (WithMetric.toWithMetric h p)
           (WithMetric.toWithMetric h q) := Iff.rfl
 
-/-- Every locally causally Lipschitz time function is a time function. -/
 theorem IsLocallyLipCausalTimeFunction.isTimeFunction [T2Space X] [PreconnectedSpace X]
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ_or : TimeOrientation g}
     {h : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x)} {τ : X → ℝ}
     (hτ : IsLocallyLipCausalTimeFunction τ_or h τ) : IsTimeFunction τ_or τ := hτ.1
 
-/-- An **admissible time function** is a time function that is both locally anti-Lipschitz and
-locally causally Lipschitz with respect to `h`. -/
 def IsAdmissibleTimeFunction [T2Space X] [PreconnectedSpace X]
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (τ_or : TimeOrientation g)
     (h : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
     (τ : X → ℝ) : Prop :=
   IsLocallyAntiLipschitzTimeFunction τ_or h τ ∧ IsLocallyLipCausalTimeFunction τ_or h τ
 
-/-- Unfolding characterization of `PaperLib.Geometry.Lorentzian.IsAdmissibleTimeFunction`. -/
 @[grind =]
 theorem isAdmissibleTimeFunction_iff [T2Space X] [PreconnectedSpace X]
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (τ_or : TimeOrientation g)
@@ -320,7 +239,6 @@ theorem isAdmissibleTimeFunction_iff [T2Space X] [PreconnectedSpace X]
     IsAdmissibleTimeFunction τ_or h τ ↔ IsLocallyAntiLipschitzTimeFunction τ_or h τ ∧
       IsLocallyLipCausalTimeFunction τ_or h τ := Iff.rfl
 
-/-- Every admissible time function is a time function. -/
 theorem IsAdmissibleTimeFunction.isTimeFunction [T2Space X] [PreconnectedSpace X]
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ_or : TimeOrientation g}
     {h : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x)} {τ : X → ℝ}
@@ -340,7 +258,6 @@ private theorem exists_biLip_riemannian_nhds [T2Space X] [PreconnectedSpace X]
   obtain ⟨C, hC, hbi⟩ := exists_biLip_riemannianDist_on_compact h₁ h₂ hKc
   exact ⟨K, hKm, C, hC, hbi⟩
 
-/-- Local anti-Lipschitzness of a time function is independent of the Riemannian metric. -/
 theorem IsLocallyAntiLipschitzTimeFunction.of_riemannianMetric [T2Space X] [PreconnectedSpace X]
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ_or : TimeOrientation g}
     (h₁ h₂ : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
@@ -362,7 +279,6 @@ theorem IsLocallyAntiLipschitzTimeFunction.of_riemannianMetric [T2Space X] [Prec
         field_simp [hC₂_pos.ne']
     _ ≤ τ q - τ p := hU₁_b p hp.1 q hq.1 hpq
 
-/-- Local causal Lipschitzness of a time function is independent of the Riemannian metric. -/
 theorem IsLocallyLipCausalTimeFunction.of_riemannianMetric [T2Space X] [PreconnectedSpace X]
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ_or : TimeOrientation g}
     (h₁ h₂ : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
@@ -379,7 +295,6 @@ theorem IsLocallyLipCausalTimeFunction.of_riemannianMetric [T2Space X] [Preconne
   rw [one_div, inv_mul_le_iff₀ (lt_of_lt_of_le zero_lt_one hC₂)] at h2
   exact (hU₁_b p hp.1 q hq.1 hpq).trans (by nlinarith [show 0 ≤ C₁ by positivity])
 
-/-- Admissibility of a time function is independent of the choice of Riemannian metric. -/
 theorem IsAdmissibleTimeFunction.of_riemannianMetric [T2Space X] [PreconnectedSpace X]
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ_or : TimeOrientation g}
     (h₁ h₂ : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))

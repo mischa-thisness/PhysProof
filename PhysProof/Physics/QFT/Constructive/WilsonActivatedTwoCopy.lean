@@ -1,24 +1,6 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Physics.QFT.Constructive.WilsonActivatedDomination
 
-/-!
-# The actual two-copy activated Wilson law and its union mark
-
-Two independent copies of the constructed link/activation law are pushed
-forward by retaining both link configurations and taking the union of their
-activation sets. The first marginal is the product of the actual Wilson Gibbs
-measures. The union density is computed from the three possibilities at each
-active plaquette: first copy only, second copy only, or both copies.
-
-Independence here refers to the two complete copies. No independence of the
-integrated plaquette marks within a copy is assumed. No block-swap invariance,
-observable covariance comparison, correlation decay, or mass gap is claimed.
--/
-
-set_option autoImplicit false
+/-! The actual two-copy activated Wilson law and its union mark — Two independent copies of the constructed link/activation law are pushed forward by retaining both link. -/
 
 noncomputable section
 namespace PhysProof.WilsonGibbs
@@ -29,30 +11,25 @@ open scoped BigOperators ENNReal
 variable {N : ℕ} {E : Type*}
 
 open Classical in
-/-- The union of two valid activation marks is a valid mark on the same family. -/
 def unionActivation (P : Finset (Fin 4 → E × Bool)) (A B : Activation P) : Activation P :=
   activationOfSubset P (A.val ∪ B.val)
     (Finset.union_subset (Finset.mem_powerset.mp A.property) (Finset.mem_powerset.mp B.property))
 
-/-- Retain the ordered pair of link configurations and merge only the two marks. -/
 def unionProjection (P : Finset (Fin 4 → E × Bool))
     (x : (ConfigSpace N E × Activation P) × (ConfigSpace N E × Activation P)) :
     (ConfigSpace N E × ConfigSpace N E) × Activation P :=
   ((x.1.1, x.2.1), unionActivation P x.1.2 x.2.2)
 
-/-- The finite mark merger and both coordinate projections are measurable. -/
 theorem measurable_unionProjection (P : Finset (Fin 4 → E × Bool)) :
     Measurable (unionProjection (N := N) P) := by
   exact (measurable_fst.fst.prodMk measurable_snd.fst).prodMk
     ((measurable_of_finite (fun ab : Activation P × Activation P =>
       unionActivation P ab.1 ab.2)).comp (measurable_fst.snd.prodMk measurable_snd.snd))
 
-/-- The local union activity obtained by summing the three nonempty copy choices. -/
 def unionActivity (β : ℝ) (p : Fin 4 → E × Bool) (W : ConfigSpace N E × ConfigSpace N E) : ℝ :=
   activity β (plaqAction p W.1) + activity β (plaqAction p W.2) +
     activity β (plaqAction p W.1) * activity β (plaqAction p W.2)
 
-/-- The union activity is the doubled-coupling activity of the average actual action. -/
 theorem unionActivity_eq_average (β : ℝ) (p : Fin 4 → E × Bool)
     (W : ConfigSpace N E × ConfigSpace N E) :
     unionActivity β p W = activity (2 * β) ((plaqAction p W.1 + plaqAction p W.2) / 2) := by
@@ -61,7 +38,6 @@ theorem unionActivity_eq_average (β : ℝ) (p : Fin 4 → E × Bool)
     β * (2 - plaqAction p W.1) + β * (2 - plaqAction p W.2) by ring, Real.exp_add]
   ring
 
-/-- The average of the two actual plaquette actions remains in `[0,2]`. -/
 theorem average_plaqAction_bounds (p : Fin 4 → E × Bool)
     (W : ConfigSpace N E × ConfigSpace N E) :
     0 ≤ (plaqAction p W.1 + plaqAction p W.2) / 2 ∧
@@ -69,21 +45,18 @@ theorem average_plaqAction_bounds (p : Fin 4 → E × Bool)
   constructor <;> nlinarith [plaqAction_nonneg p W.1, plaqAction_nonneg p W.2,
     plaqAction_le_two p W.1, plaqAction_le_two p W.2]
 
-/-- Union activities are nonnegative at nonnegative coupling. -/
 theorem unionActivity_nonneg {β : ℝ} (hβ : 0 ≤ β) (p : Fin 4 → E × Bool)
     (W : ConfigSpace N E × ConfigSpace N E) : 0 ≤ unionActivity β p W := by
   exact add_nonneg (add_nonneg (activity_plaqAction_nonneg hβ p W.1)
     (activity_plaqAction_nonneg hβ p W.2))
     (mul_nonneg (activity_plaqAction_nonneg hβ p W.1) (activity_plaqAction_nonneg hβ p W.2))
 
-/-- The explicit uniform constant for the actual two-copy union law. -/
 theorem activationBound_two_mul (β : ℝ) :
     activationBound (2 * β) = 1 - Real.exp (-4 * β) := by
   unfold activationBound
   congr 2
   ring
 
-/-- The union activity has the undivided uniform bound `q₂ = activationBound (2β)`. -/
 theorem unionActivity_le_bound {β : ℝ} (hβ : 0 ≤ β) (p : Fin 4 → E × Bool)
     (W : ConfigSpace N E × ConfigSpace N E) :
     unionActivity β p W ≤ activationBound (2 * β) * (1 + unionActivity β p W) := by
@@ -96,18 +69,15 @@ theorem unionActivity_le_bound {β : ℝ} (hβ : 0 ≤ β) (p : Fin 4 → E × B
   rw [activationProbability_eq_ratio] at h
   exact (div_le_iff₀ hpos).mp h
 
-/-- The collapsed density of one union mark against product configuration Haar. -/
 def unionWeight (P : Finset (Fin 4 → E × Bool)) (β : ℝ) (C : Activation P)
     (W : ConfigSpace N E × ConfigSpace N E) : ℝ :=
   Real.exp (-4 * β) ^ P.card * ∏ p ∈ C.val, unionActivity β p W
 
-/-- Every collapsed fiber weight is nonnegative in the probability regime. -/
 theorem unionWeight_nonneg (P : Finset (Fin 4 → E × Bool)) {β : ℝ} (hβ : 0 ≤ β)
     (C : Activation P) (W : ConfigSpace N E × ConfigSpace N E) : 0 ≤ unionWeight P β C W := by
   exact mul_nonneg (pow_nonneg (Real.exp_pos _).le _)
     (Finset.prod_nonneg fun p _ => unionActivity_nonneg hβ p W)
 
-/-- Union weights are continuous in the two actual link configurations. -/
 theorem continuous_unionWeight (P : Finset (Fin 4 → E × Bool)) (β : ℝ) (C : Activation P) :
     Continuous (unionWeight (N := N) P β C) := by
   unfold unionWeight
@@ -129,35 +99,26 @@ theorem continuous_unionWeight (P : Finset (Fin 4 → E × Bool)) (β : ℝ) (C 
 section FiniteEdges
 variable [Fintype E]
 
-/-- The actual independent product of two complete activated Wilson laws. -/
 def twoCopyJoint (P : Finset (Fin 4 → E × Bool)) (β : ℝ) :
     Measure ((ConfigSpace N E × Activation P) × (ConfigSpace N E × Activation P)) :=
   (activatedJoint P β).prod (activatedJoint P β)
 
-/-- The actual pushforward retaining both link configurations and their union mark. -/
 def unionJoint (P : Finset (Fin 4 → E × Bool)) (β : ℝ) :
     Measure ((ConfigSpace N E × ConfigSpace N E) × Activation P) :=
   (twoCopyJoint P β).map (unionProjection P)
 
-#check @twoCopyJoint
-#check @unionJoint
-#check @unionWeight
-
-/-- The complete two-copy law is a probability measure for `β ≥ 0`. -/
 theorem twoCopyJoint_isProbability (P : Finset (Fin 4 → E × Bool)) {β : ℝ} (hβ : 0 ≤ β) :
     IsProbabilityMeasure (twoCopyJoint (N := N) P β) := by
   letI := activatedJoint_isProbability (N := N) P hβ
   unfold twoCopyJoint
   infer_instance
 
-/-- Merging the marks preserves probability normalization. -/
 theorem unionJoint_isProbability (P : Finset (Fin 4 → E × Bool)) {β : ℝ} (hβ : 0 ≤ β) :
     IsProbabilityMeasure (unionJoint (N := N) P β) := by
   letI := twoCopyJoint_isProbability (N := N) P hβ
   unfold unionJoint
   infer_instance
 
-/-- The exact configuration-pair marginal is the product of the two Wilson Gibbs laws. -/
 theorem unionJoint_fst (P : Finset (Fin 4 → E × Bool)) {β : ℝ} (hβ : 0 ≤ β) :
     (unionJoint (N := N) P β).map Prod.fst = (wilsonGibbs P β).prod (wilsonGibbs P β) := by
   letI := activatedJoint_isProbability (N := N) P hβ
@@ -165,11 +126,9 @@ theorem unionJoint_fst (P : Finset (Fin 4 → E × Bool)) {β : ℝ} (hβ : 0 �
   change ((activatedJoint P β).prod (activatedJoint P β)).map (Prod.map Prod.fst Prod.fst) = _
   rw [← Measure.map_prod_map _ _ measurable_fst measurable_fst, activatedJoint_fst P hβ]
 
-/-- Product Haar measure on the two complete link configurations. -/
 def configPairMeasure : Measure (ConfigSpace N E × ConfigSpace N E) :=
   (configMeasure N E).prod (configMeasure N E)
 
-/-- Before collapsing a mark pair, its density is the product of the two genuine weights. -/
 theorem unionJoint_pair_expansion (P : Finset (Fin 4 → E × Bool)) {β : ℝ} (hβ : 0 ≤ β) :
     unionJoint (N := N) P β =
       (ENNReal.ofReal (partitionZ (configMeasure N E) (wilsonGibbsAction P) β))⁻¹ ^ 2 •
@@ -199,8 +158,6 @@ theorem unionJoint_pair_expansion (P : Finset (Fin 4 → E × Bool)) {β : ℝ} 
 
 end FiniteEdges
 
-/-- Finite union convolution: the three nonempty membership choices at each
-plaquette produce `f + g + f*g`. -/
 theorem sum_powerset_union {α K : Type*} [DecidableEq α] [CommSemiring K]
     (P C : Finset α) (hC : C ⊆ P) (f g : α → K) :
     (∑ A ∈ P.powerset, ∑ B ∈ P.powerset with A ∪ B = C,
@@ -271,7 +228,6 @@ theorem sum_powerset_union {α K : Type*} [DecidableEq α] [CommSemiring K]
       ring
 
 open Classical in
-/-- The sum of the actual two-copy fiber weights at one union mark is its collapsed density. -/
 theorem sum_pairWeight_union (P : Finset (Fin 4 → E × Bool)) (β : ℝ) (C : Activation P)
     (W : ConfigSpace N E × ConfigSpace N E) :
     (∑ AB : Activation P × Activation P, if unionActivation P AB.1 AB.2 = C then
@@ -319,7 +275,6 @@ theorem sum_pairWeight_union (P : Finset (Fin 4 → E × Bool)) (β : ℝ) (C : 
   rfl
 
 open Classical in
-/-- A finite sum may be partitioned by its actual mark map. -/
 theorem sum_partition_mark {α κ M : Type*} [Fintype α] [Fintype κ] [AddCommMonoid M]
     (u : α → κ) (f : α → M) (D : Set κ) :
     (∑ a, if u a ∈ D then f a else 0) =
@@ -345,7 +300,6 @@ section FiniteEdges
 variable [Fintype E]
 
 omit [Fintype E] in
-/-- The real density for a single pair of marks is measurable against product Haar. -/
 theorem measurable_pairDensity [Finite E] (P : Finset (Fin 4 → E × Bool)) (β : ℝ)
     (AB : Activation P × Activation P) :
     Measurable (fun W : ConfigSpace N E × ConfigSpace N E =>
@@ -354,8 +308,6 @@ theorem measurable_pairDensity [Finite E] (P : Finset (Fin 4 → E × Bool)) (β
     ((continuous_activationWeight P β AB.2).comp continuous_snd)).measurable.ennreal_ofReal
 
 open Classical in
-/-- Every union-law rectangle has the exactly collapsed union density, with the
-existing Wilson partition function squared as normalization. -/
 theorem unionJoint_rectangle_integral (P : Finset (Fin 4 → E × Bool)) {β : ℝ} (hβ : 0 ≤ β)
     (T : Set (ConfigSpace N E × ConfigSpace N E)) (hT : MeasurableSet T)
     (D : Set (Activation P)) :
@@ -414,7 +366,6 @@ theorem unionJoint_rectangle_integral (P : Finset (Fin 4 → E × Bool)) {β : �
           (fun AB => activationWeight P β AB.1 W.1 * activationWeight P β AB.2 W.2) D]
       simp_rw [sum_pairWeight_union]
 
-/-- One union fiber has precisely the three-choice product density. -/
 theorem unionJoint_fiber (P : Finset (Fin 4 → E × Bool)) {β : ℝ} (hβ : 0 ≤ β)
     (T : Set (ConfigSpace N E × ConfigSpace N E)) (hT : MeasurableSet T) (C : Activation P) :
     unionJoint P β (T ×ˢ {C}) =
@@ -426,7 +377,6 @@ theorem unionJoint_fiber (P : Finset (Fin 4 → E × Bool)) {β : ℝ} (hβ : 0 
 
 end FiniteEdges
 
-/-- Products of genuine activities obey the prescribed-set scalar bound. -/
 theorem prod_unionActivity_le_activationBound (R : Finset (Fin 4 → E × Bool))
     {β : ℝ} (hβ : 0 ≤ β) (U : ConfigSpace N E × ConfigSpace N E) :
     (∏ p ∈ R, unionActivity β p U) ≤
@@ -437,7 +387,6 @@ theorem prod_unionActivity_le_activationBound (R : Finset (Fin 4 → E × Bool))
     _ = _ := by rw [Finset.prod_mul_distrib, Finset.prod_const]
 
 open Classical in
-/-- Summing every inside mark with the same outside part gives its exact product density. -/
 theorem sum_unionWeight_outside (P R B : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) (hB : B ⊆ P \ R) (β : ℝ) (U : ConfigSpace N E × ConfigSpace N E) :
     (∑ A : Activation P, if A.val \ R = B then unionWeight P β A U else 0) =
@@ -462,7 +411,6 @@ theorem sum_unionWeight_outside (P R B : Finset (Fin 4 → E × Bool))
     _ = _ := by rw [← Finset.mul_sum, ← Finset.prod_one_add]
 
 open Classical in
-/-- Prescribing every mark in `R` obeys the uniform power bound at each link configuration. -/
 theorem unionWeight_prescribed_le (P R B : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) (hB : B ⊆ P \ R) {β : ℝ} (hβ : 0 ≤ β)
     (U : ConfigSpace N E × ConfigSpace N E) :
@@ -483,7 +431,6 @@ theorem unionWeight_prescribed_le (P R B : Finset (Fin 4 → E × Bool))
   nlinarith
 
 open Classical in
-/-- The exact pointwise density of the event that every plaquette in `R` is active. -/
 theorem sum_unionWeight_containing (P R : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) (β : ℝ) (U : ConfigSpace N E × ConfigSpace N E) :
     (∑ A : Activation P, if R ⊆ A.val then unionWeight P β A U else 0) =
@@ -507,7 +454,6 @@ theorem sum_unionWeight_containing (P R : Finset (Fin 4 → E × Bool))
       ring
     _ = _ := by rw [← Finset.mul_sum, ← Finset.prod_one_add]
 
-/-- The full sum of fiber densities is the elementary product expansion. -/
 theorem sum_unionWeight_product (P : Finset (Fin 4 → E × Bool))
     (β : ℝ) (U : ConfigSpace N E × ConfigSpace N E) :
     (∑ A : Activation P, unionWeight P β A U) =
@@ -520,7 +466,6 @@ theorem sum_unionWeight_product (P : Finset (Fin 4 → E × Bool))
     ← Finset.mul_sum, ← Finset.prod_one_add]
 
 open Classical in
-/-- Uniform prescribed-set density bound without fixing the outside mark. -/
 theorem sum_unionWeight_containing_le (P R : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) {β : ℝ} (hβ : 0 ≤ β) (U : ConfigSpace N E × ConfigSpace N E) :
     (∑ A : Activation P, if R ⊆ A.val then unionWeight P β A U else 0) ≤
@@ -545,8 +490,6 @@ section FiniteEdges
 variable [Fintype E]
 
 open Classical in
-/-- The prescribed-set estimate retains both an arbitrary outside activation mark
-and an arbitrary measurable link event. It remains meaningful at zero conditioning mass. -/
 theorem unionJoint_prescribed_outside (P R B : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) (hB : B ⊆ P \ R) {β : ℝ} (hβ : 0 ≤ β)
     (S : Set (ConfigSpace N E × ConfigSpace N E)) (hS : MeasurableSet S) :
@@ -569,8 +512,6 @@ theorem unionJoint_prescribed_outside (P R B : Finset (Fin 4 → E × Bool))
     _ = _ := by ring
 
 open Classical in
-/-- Event formulation of the conditional prescribed-set estimate. The exponent
-is the number of distinct plaquettes in `R`. -/
 theorem unionJoint_prescribed_cylinder (P R B : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) (hB : B ⊆ P \ R) {β : ℝ} (hβ : 0 ≤ β)
     (S : Set (ConfigSpace N E × ConfigSpace N E)) (hS : MeasurableSet S) :
@@ -581,8 +522,6 @@ theorem unionJoint_prescribed_cylinder (P R B : Finset (Fin 4 → E × Bool))
   exact unionJoint_prescribed_outside P R B hR hB hβ S hS
 
 open Classical in
-/-- The prescribed activation event has relative mass at most `q₂^|R|` even within
-an arbitrary measurable event in both link configurations. -/
 theorem unionJoint_prescribed_links (P R : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) {β : ℝ} (hβ : 0 ≤ β)
     (S : Set (ConfigSpace N E × ConfigSpace N E)) (hS : MeasurableSet S) :
@@ -602,7 +541,6 @@ theorem unionJoint_prescribed_links (P R : Finset (Fin 4 → E × Bool))
     ((ENNReal.ofReal (partitionZ (configMeasure N E) (wilsonGibbsAction P) β))⁻¹ ^ 2)
 
 open Classical in
-/-- The actual union-law bound for a finite set of distinct prescribed plaquettes. -/
 theorem unionJoint_prescribed (P R : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) {β : ℝ} (hβ : 0 ≤ β) :
     unionJoint (N := N) P β (Set.univ ×ˢ {A : Activation P | R ⊆ A.val}) ≤
@@ -611,7 +549,6 @@ theorem unionJoint_prescribed (P R : Finset (Fin 4 → E × Bool))
   letI := unionJoint_isProbability (N := N) P hβ
   simpa only [Set.univ_prod_univ, measure_univ, mul_one] using h
 
-/-- At zero coupling the complete union law is product Haar with its empty mark. -/
 theorem unionJoint_zero (P : Finset (Fin 4 → E × Bool)) :
     unionJoint (N := N) P 0 =
       (configPairMeasure (N := N) (E := E)).map (fun W => (W, emptyActivation P)) := by
@@ -624,7 +561,6 @@ theorem unionJoint_zero (P : Finset (Fin 4 → E × Bool)) :
         (measurable_activationEmbedding P (emptyActivation P)))]
   congr 1
 
-/-- With no plaquettes the unique union mark is empty at every coupling. -/
 theorem unionJoint_empty (β : ℝ) :
     unionJoint (N := N) (E := E) ∅ β =
       (configPairMeasure (N := N) (E := E)).map (fun W => (W, emptyActivation ∅)) := by
@@ -638,7 +574,6 @@ theorem unionJoint_empty (β : ℝ) :
   congr 1
 
 open Classical in
-/-- A zero-mass conditioning event has zero prescribed-cylinder mass; no division is used. -/
 theorem unionJoint_prescribed_cylinder_of_zero (P R B : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) (hB : B ⊆ P \ R) {β : ℝ} (hβ : 0 ≤ β)
     (S : Set (ConfigSpace N E × ConfigSpace N E)) (hS : MeasurableSet S)
@@ -648,7 +583,6 @@ theorem unionJoint_prescribed_cylinder_of_zero (P R B : Finset (Fin 4 → E × B
   simpa only [hz, mul_zero] using unionJoint_prescribed_cylinder P R B hR hB hβ S hS
 
 open Classical in
-/-- At zero coupling a nonempty prescribed union activation event has zero mass. -/
 theorem unionJoint_prescribed_zero (P R : Finset (Fin 4 → E × Bool))
     (hR : R ⊆ P) (hne : R.Nonempty) :
     unionJoint (N := N) P 0 (Set.univ ×ˢ {A : Activation P | R ⊆ A.val}) = 0 := by
@@ -656,7 +590,6 @@ theorem unionJoint_prescribed_zero (P R : Finset (Fin 4 → E × Bool))
   have h := unionJoint_prescribed (N := N) P R hR (le_refl 0)
   simpa [activationBound, Finset.card_ne_zero.mpr hne] using h
 
-/-- Prescribing no union plaquettes imposes no condition, also when `P` is empty. -/
 theorem unionJoint_prescribed_empty (P : Finset (Fin 4 → E × Bool))
     {β : ℝ} (hβ : 0 ≤ β) :
     unionJoint (N := N) P β
@@ -666,9 +599,6 @@ theorem unionJoint_prescribed_empty (P : Finset (Fin 4 → E × Bool))
 
 end FiniteEdges
 
-/-- Pointwise SU(2) controls: both identity configurations attain the maximal
-union activity, both center flips give zero, and a mixed pair keeps one activity.
-These are density values, not claims of positive Haar mass for single configurations. -/
 theorem anchor_unionActivity_values (β : ℝ) :
     unionActivity β anchorPlaquette ((1 : ConfigSpace 2 (Fin 8)), 1) = Real.exp (4 * β) - 1 ∧
       unionActivity β anchorPlaquette (centerFlip 0, centerFlip 0) = 0 ∧
@@ -681,8 +611,6 @@ theorem anchor_unionActivity_values (β : ℝ) :
     · norm_num
     · congr 2; ring
 
-/-- The actual singleton union fiber distinguishes the identity pair from the
-center-flip pair. -/
 theorem anchor_unionWeight_values (β : ℝ) :
     unionWeight {anchorPlaquette} β anchorActive ((1 : ConfigSpace 2 (Fin 8)), 1) =
         Real.exp (-4 * β) * (Real.exp (4 * β) - 1) ∧
@@ -691,20 +619,10 @@ theorem anchor_unionWeight_values (β : ℝ) :
     Finset.prod_singleton, (anchor_unionActivity_values β).1,
     (anchor_unionActivity_values β).2.1, mul_zero, and_self]
 
-/-- At positive coupling the actual identity-pair fiber density is strictly positive. -/
 theorem anchor_unionWeight_pos {β : ℝ} (hβ : 0 < β) :
     0 < unionWeight {anchorPlaquette} β anchorActive ((1 : ConfigSpace 2 (Fin 8)), 1) := by
   rw [(anchor_unionWeight_values β).1]
   exact mul_pos (Real.exp_pos _) (sub_pos.mpr (Real.one_lt_exp_iff.mpr (by linarith)))
-
-#check @unionJoint_fst
-#check @unionJoint_isProbability
-#check @unionJoint_fiber
-#check @unionJoint_prescribed_cylinder
-#check @unionJoint_prescribed_links
-#check @unionJoint_prescribed
-#check @unionJoint_zero
-#check @unionJoint_empty
 
 example : IsProbabilityMeasure
     (unionJoint (N := 2) (E := Fin 8) {anchorPlaquette} (1 / 32)) :=
@@ -726,7 +644,6 @@ example : unionJoint (N := 2) (E := Fin 8) ∅ (1 / 32)
 example (β : ℝ) : unionJoint (N := 2) {anchorPlaquette} β
     ((∅ : Set (ConfigSpace 2 (Fin 8) × ConfigSpace 2 (Fin 8))) ×ˢ {anchorActive}) = 0 := by simp
 
-/-- A repeated mark has exponent one, since the prescribed object is a finite set. -/
 example {β : ℝ} (hβ : 0 ≤ β) :
     unionJoint (N := 2) {anchorPlaquette} β
       (Set.univ ×ˢ {A : Activation {anchorPlaquette} |
@@ -735,7 +652,6 @@ example {β : ℝ} (hβ : 0 ≤ β) :
   simpa using unionJoint_prescribed (N := 2) {anchorPlaquette} {anchorPlaquette}
     (Finset.Subset.refl _) hβ
 
-/-- The concrete distinct anchors really give exponent two. -/
 example {β : ℝ} (hβ : 0 ≤ β) :
     unionJoint (N := 2) {anchorPlaquette, shiftedAnchorPlaquette} β
       (Set.univ ×ˢ {A : Activation {anchorPlaquette, shiftedAnchorPlaquette} |
@@ -798,10 +714,5 @@ assert_pure_kernel unionJoint_prescribed_empty
 assert_pure_kernel anchor_unionActivity_values
 assert_pure_kernel anchor_unionWeight_values
 assert_pure_kernel anchor_unionWeight_pos
-#print axioms unionJoint_fst
-#print axioms unionJoint_fiber
-#print axioms unionJoint_prescribed_cylinder
-#print axioms unionJoint_prescribed_links
-#print axioms unionJoint_zero
 
 end PhysProof.WilsonGibbs

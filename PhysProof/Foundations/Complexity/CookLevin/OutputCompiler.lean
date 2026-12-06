@@ -5,7 +5,10 @@ Source: RankGraph/ExprLayout.lean, lines 434–729.
 PhysProof changes: scoped extraction, namespaces, imports, local Mathlib names.
 See compiler-source-manifest.json and NOTICE.md.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.ExprCompiler
+
+/-! Cook–Levin Reduction: Output Compiler — Formalizes `Output`, `eval`, `correct_loop`, `correct`. -/
 
 namespace PhysProof.CookLevin
 
@@ -148,7 +151,6 @@ theorem cost_le_bound {r : Nat} (o : Output r) (x : List Bool) (args : Fin r →
 
 end Output
 end BoundedExpr
-
 
 namespace BoundedExpr.Output
 open StackDSL StackDSL.Code StackDSL.Ops

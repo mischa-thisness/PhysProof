@@ -15,77 +15,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 import TauCeti.Analysis.Matrix.L2OpNorm
 import TauCeti.Analysis.Matrix.Normal
 
-/-!
-# Numerical Range, Toeplitz-Hausdorff Convexity, and Accretive-Cayley Theory
-
-For a square real or complex matrix $A \in M_{n \times n}(\mathbb{K})$ (`[RCLike 𝕜]`), this module
-develops the quadratic-form geometry of the Euclidean unit sphere: the numerical range
-$W(A) = \{\langle x, A x \rangle : \|x\|_2 = 1\}$, numerical radius $w(A) = \sup_{z \in W(A)} |z|$,
-accretive and strictly accretive matrices, and the accretive Cayley transform
-$\mathcal{C}(A) = (I - A)(I + A)^{-1}$.
-
-## Main declarations
-
-- `Matrix.numericalRange`, `Matrix.numericalRadius`, `Matrix.IsAccretive`,
-  `Matrix.IsStrictlyAccretive`, `Matrix.accretiveCayley`: core definitions and unit-sphere APIs.
-- `Matrix.isCompact_numericalRange`, `Matrix.numericalRadius_le_l2_opNorm`,
-  `Matrix.numericalRange_smul_add_smul_one`, `Matrix.numericalRange_conjTranspose_mul_mul_subset`,
-  `Matrix.re_inner_hermitianPart`: compactness, covariance, compression, and Cartesian projection.
-- `Matrix.IsHermitian.numericalRadius_eq_l2_opNorm`,
-  `Matrix.numericalRadius_eq_l2_opNorm_of_isStarNormal`,
-  `Matrix.half_mul_l2_opNorm_le_numericalRadius`,
-  `Matrix.numericalRange_single_zero_one_fin_two`: Halmos's sharp equivalence and polarization.
-- `Matrix.convex_numericalRange`: Toeplitz-Hausdorff convexity via the Bloch-Hopf map $S^3 \to S^2$.
-- `Matrix.isAccretive_tfae`, `Matrix.norm_one_add_sq_sub_norm_one_sub_sq`,
-  `Matrix.isAccretive_iff_isUnit_one_add_and_l2_opNorm_accretiveCayley_le_one`,
-  `Matrix.isStrictlyAccretive_iff_isUnit_one_add_and_l2_opNorm_accretiveCayley_lt_one`,
-  `Matrix.accretiveCayley_accretiveCayley`, `Matrix.isStrictlyAccretive_one_fin_two`,
-  `Matrix.exists_isStrictlyAccretive_fin_two`,
-  `Matrix.exists_isAccretive_and_not_isStrictlyAccretive_fin_two`,
-  `Matrix.exists_not_isAccretive_fin_two`: accretive Cayley contraction equivalence, involution,
-  and `Fin 2` non-vacuity and non-tautology witnesses.
-
-## Source correspondence
-
-- `\label{def:an-matrix-numrange}`: `Matrix.numericalRange`, `Matrix.numericalRadius`,
-  `Matrix.IsAccretive`, `Matrix.IsStrictlyAccretive`, `Matrix.accretiveCayley`.
-- `\label{prop:an-matrix-numrange-basic}`: `Matrix.isCompact_numericalRange`,
-  `Matrix.numericalRange_nonempty_iff`, `Matrix.numericalRadius_nonneg`,
-  `Matrix.numericalRadius_le_l2_opNorm`, `Matrix.exists_mem_numericalRange_norm_eq_numericalRadius`,
-  `Matrix.numericalRadius_le_iff`, `Matrix.numericalRange_add_subset`,
-  `Matrix.numericalRadius_add_le`, `Matrix.numericalRange_smul_add_smul_one`,
-  `Matrix.numericalRange_smul`, `Matrix.numericalRadius_smul`,
-  `Matrix.numericalRange_conjTranspose`, `Matrix.numericalRadius_conjTranspose`,
-  `Matrix.numericalRange_conjTranspose_mul_mul_unitary`,
-  `Matrix.numericalRadius_conjTranspose_mul_mul_unitary`,
-  `Matrix.numericalRange_conjTranspose_mul_mul_subset`,
-  `Matrix.numericalRadius_conjTranspose_mul_mul_le`, `Matrix.numericalRange_submatrix_subset`,
-  `Matrix.diag_mem_numericalRange`, `Matrix.norm_diag_le_numericalRadius`,
-  `Matrix.mem_numericalRange_of_mulVec_eq_smul`, `Matrix.norm_le_numericalRadius_of_mulVec_eq_smul`,
-  `Matrix.re_inner_hermitianPart`, `Matrix.image_re_numericalRange_eq_hermitianPart`.
-- `\label{thm:an-matrix-halmos-polarization}`: `Matrix.IsHermitian.numericalRadius_eq_l2_opNorm`,
-  `Matrix.numericalRadius_eq_l2_opNorm_of_isStarNormal`, `Matrix.numericalRadius_eq_zero_iff`,
-  `Matrix.forall_inner_toEuclideanLin_eq_zero_iff`,
-  `Matrix.forall_mem_numericalRange_im_eq_zero_iff_isHermitian`,
-  `Matrix.skewSymmetric_fin_two_ne_zero`, `Matrix.numericalRange_skewSymmetric_fin_two`,
-  `Matrix.numericalRadius_skewSymmetric_fin_two`, `Matrix.l2_opNorm_skewSymmetric_fin_two`,
-  `Matrix.exists_ne_zero_real_matrix_numericalRange_eq_singleton_zero`,
-  `Matrix.half_mul_l2_opNorm_le_numericalRadius`, `Matrix.numericalRange_single_zero_one_fin_two`,
-  `Matrix.numericalRadius_single_zero_one_fin_two`, `Matrix.l2_opNorm_single_zero_one_fin_two`.
-- `\label{thm:an-matrix-toeplitz-hausdorff}`: `Matrix.convex_numericalRange`.
-- `\label{thm:an-matrix-accretive-cayley}`: `Matrix.isAccretive_iff_forall_mem_numericalRange`,
-  `Matrix.isAccretive_iff_posSemidef_add_conjTranspose`, `Matrix.isAccretive_tfae`,
-  `Matrix.isStrictlyAccretive_iff_posDef_add_conjTranspose`,
-  `Matrix.isStrictlyAccretive_iff_sInf_pos`, `Matrix.IsStrictlyAccretive.isUnit`,
-  `Matrix.IsStrictlyAccretive.inv`, `Matrix.norm_one_add_sq_sub_norm_one_sub_sq`,
-  `Matrix.IsAccretive.norm_le_one_add_toEuclideanLin`, `Matrix.IsAccretive.isUnit_one_add`,
-  `Matrix.IsAccretive.l2_opNorm_inv_one_add_le_one`, `Matrix.accretiveCayley_eq_inv_mul`,
-  `Matrix.one_sub_mul_inv_one_add`,
-  `Matrix.isAccretive_iff_isUnit_one_add_and_l2_opNorm_accretiveCayley_le_one`,
-  `Matrix.isStrictlyAccretive_iff_isUnit_one_add_and_l2_opNorm_accretiveCayley_lt_one`,
-  `Matrix.one_add_accretiveCayley`, `Matrix.isUnit_one_add_accretiveCayley`,
-  `Matrix.accretiveCayley_accretiveCayley`.
--/
+/-! Numerical Range, Toeplitz-Hausdorff Convexity, and Accretive-Cayley Theory — For a square real or complex matrix $A \in M_{n \times n}(\mathbb{K})$ (`[RCLike 𝕜]`), this module. -/
 
 public section
 
@@ -95,8 +25,6 @@ open Set
 open scoped Matrix.Norms.L2Operator InnerProductSpace ComplexOrder Pointwise
 
 namespace Matrix
-
-/-! ### Definitions and Basic Bridges -/
 
 section Defs
 
@@ -140,86 +68,67 @@ private lemma l2_opNorm_le_of_forall {A : Matrix n n 𝕜} {c : ℝ} (hc : 0 ≤
     (h : ∀ y : EuclideanSpace 𝕜 n, ‖A.toEuclideanLin y‖ ≤ c * ‖y‖) : ‖A‖ ≤ c := by
   rw [l2_opNorm_def]; exact ContinuousLinearMap.opNorm_le_bound _ hc h
 
-/-- The numerical range (or field of values) `{⟪x, A x⟫_𝕜 | ‖x‖ = 1}` of a square matrix `A`. -/
 def numericalRange (A : Matrix n n 𝕜) : Set 𝕜 :=
   {z | ∃ x : EuclideanSpace 𝕜 n, ‖x‖ = 1 ∧ ⟪x, A.toEuclideanLin x⟫_𝕜 = z}
 
-/-- Definitional expansion of `Matrix.numericalRange`. -/
 theorem numericalRange_def (A : Matrix n n 𝕜) :
     A.numericalRange =
       {z | ∃ x : EuclideanSpace 𝕜 n, ‖x‖ = 1 ∧ ⟪x, A.toEuclideanLin x⟫_𝕜 = z} := by rfl
 
-/-- Membership characterization for `Matrix.numericalRange`. -/
 @[simp, grind =]
 theorem mem_numericalRange_iff {A : Matrix n n 𝕜} {z : 𝕜} :
     z ∈ A.numericalRange ↔
       ∃ x : EuclideanSpace 𝕜 n, ‖x‖ = 1 ∧ ⟪x, A.toEuclideanLin x⟫_𝕜 = z := by rfl
 
-/-- Membership in `A.numericalRange` via `star x.ofLp ⬝ᵥ A *ᵥ x.ofLp` on the unit sphere. -/
 theorem mem_numericalRange_iff_exists_dotProduct {A : Matrix n n 𝕜} {z : 𝕜} :
     z ∈ A.numericalRange ↔ ∃ x : EuclideanSpace 𝕜 n, ‖x‖ = 1 ∧ star x.ofLp ⬝ᵥ A *ᵥ x.ofLp = z := by
   simp only [mem_numericalRange_iff, inner_toEuclideanLin_eq_dotProduct]
 
-/-- On an empty index type `n`, the numerical range of any matrix is empty. -/
 @[simp]
 theorem numericalRange_eq_empty_of_isEmpty [IsEmpty n] (A : Matrix n n 𝕜) :
     A.numericalRange = ∅ := by
   ext z; simp only [mem_numericalRange_iff, mem_empty_iff_false, iff_false, not_exists, not_and]
   intro x hx; simp [Subsingleton.elim x 0] at hx
 
-/-- The numerical radius `sSup (norm '' A.numericalRange)` of a square matrix `A`. -/
 def numericalRadius (A : Matrix n n 𝕜) : ℝ := sSup (norm '' A.numericalRange)
 
-/-- Definitional expansion of `Matrix.numericalRadius`. -/
 theorem numericalRadius_def (A : Matrix n n 𝕜) :
     A.numericalRadius = sSup (norm '' A.numericalRange) := by rfl
 
-/-- On an empty index type `n`, the numerical radius of any matrix is `0`. -/
 @[simp]
 theorem numericalRadius_of_isEmpty [IsEmpty n] (A : Matrix n n 𝕜) : A.numericalRadius = 0 := by
   simp [numericalRadius]
 
-/-- A square matrix `A` is accretive if `0 ≤ RCLike.re ⟪x, A.toEuclideanLin x⟫_𝕜` for all `x`. -/
 def IsAccretive (A : Matrix n n 𝕜) : Prop :=
   ∀ x : EuclideanSpace 𝕜 n, 0 ≤ RCLike.re ⟪x, A.toEuclideanLin x⟫_𝕜
 
-/-- Definitional expansion of `Matrix.IsAccretive`. -/
 theorem isAccretive_def (A : Matrix n n 𝕜) :
     A.IsAccretive = ∀ x : EuclideanSpace 𝕜 n, 0 ≤ RCLike.re ⟪x, A.toEuclideanLin x⟫_𝕜 := by rfl
 
-/-- Characterization of `Matrix.IsAccretive` via real parts of quadratic forms on
-`EuclideanSpace 𝕜 n`. -/
 @[simp, grind =]
 theorem isAccretive_iff {A : Matrix n n 𝕜} :
     A.IsAccretive ↔ ∀ x : EuclideanSpace 𝕜 n, 0 ≤ RCLike.re ⟪x, A.toEuclideanLin x⟫_𝕜 := by rfl
 
-/-- Characterization of `Matrix.IsAccretive` in terms of `star v ⬝ᵥ A *ᵥ v` on `n → 𝕜`. -/
 theorem isAccretive_iff_dotProduct {A : Matrix n n 𝕜} :
     A.IsAccretive ↔ ∀ v : n → 𝕜, 0 ≤ RCLike.re (star v ⬝ᵥ A *ᵥ v) := by
   simp only [isAccretive_iff, inner_toEuclideanLin_eq_dotProduct]
   exact ⟨fun h v ↦ h (WithLp.toLp 2 v), fun h x ↦ h x.ofLp⟩
 
-/-- A square matrix `A` is strictly accretive if `0 < RCLike.re ⟪x, A x⟫_𝕜` for all `x ≠ 0`. -/
 def IsStrictlyAccretive (A : Matrix n n 𝕜) : Prop :=
   ∀ x : EuclideanSpace 𝕜 n, x ≠ 0 → 0 < RCLike.re ⟪x, A.toEuclideanLin x⟫_𝕜
 
-/-- Definitional expansion of `Matrix.IsStrictlyAccretive`. -/
 theorem isStrictlyAccretive_def (A : Matrix n n 𝕜) :
     A.IsStrictlyAccretive =
       ∀ x : EuclideanSpace 𝕜 n, x ≠ 0 → 0 < RCLike.re ⟪x, A.toEuclideanLin x⟫_𝕜 := by rfl
 
-/-- Characterization of `Matrix.IsStrictlyAccretive` via strict positivity of real parts of
-quadratic forms on nonzero vectors in `EuclideanSpace 𝕜 n`. -/
 @[simp, grind =]
 theorem isStrictlyAccretive_iff {A : Matrix n n 𝕜} :
     A.IsStrictlyAccretive ↔
       ∀ x : EuclideanSpace 𝕜 n, x ≠ 0 → 0 < RCLike.re ⟪x, A.toEuclideanLin x⟫_𝕜 := by rfl
 
-/-- Every strictly accretive matrix is accretive. -/
 theorem IsStrictlyAccretive.isAccretive {A : Matrix n n 𝕜} (hA : A.IsStrictlyAccretive) :
     A.IsAccretive := fun x ↦ if hx : x = 0 then by simp [hx] else (hA x hx).le
 
-/-- Characterization of `Matrix.IsStrictlyAccretive` via `star v ⬝ᵥ A *ᵥ v` on nonzero `v`. -/
 theorem isStrictlyAccretive_iff_dotProduct {A : Matrix n n 𝕜} :
     A.IsStrictlyAccretive ↔ ∀ v : n → 𝕜, v ≠ 0 → 0 < RCLike.re (star v ⬝ᵥ A *ᵥ v) := by
   simp only [isStrictlyAccretive_iff, inner_toEuclideanLin_eq_dotProduct]
@@ -232,17 +141,13 @@ section AccretiveCayleyDef
 
 variable {R n : Type*} [CommRing R] [Fintype n] [DecidableEq n]
 
-/-- The accretive Cayley transform `(1 - A) * (1 + A)⁻¹` of a square matrix `A`. -/
 def accretiveCayley (A : Matrix n n R) : Matrix n n R := (1 - A) * (1 + A)⁻¹
 
-/-- Definitional expansion of `Matrix.accretiveCayley`. -/
 theorem accretiveCayley_def (A : Matrix n n R) : A.accretiveCayley = (1 - A) * (1 + A)⁻¹ := by rfl
 
-/-- The accretive Cayley transform of the zero matrix is the identity matrix. -/
 @[simp]
 theorem accretiveCayley_zero : (0 : Matrix n n R).accretiveCayley = 1 := by simp [accretiveCayley]
 
-/-- The factors `1 - A` and `(1 + A)⁻¹` of the accretive Cayley transform commute. -/
 theorem one_sub_mul_inv_one_add (A : Matrix n n R) :
     (1 - A) * (1 + A)⁻¹ = (1 + A)⁻¹ * (1 - A) := by
   have hcomm : Commute (1 + A) (1 - A) :=
@@ -255,59 +160,49 @@ theorem one_sub_mul_inv_one_add (A : Matrix n n R) :
           rw [hcomm.eq, Matrix.mul_assoc, Matrix.mul_assoc, mul_nonsing_inv _ hU, Matrix.mul_one]
   · rw [nonsing_inv_apply_not_isUnit _ hU, Matrix.mul_zero, Matrix.zero_mul]
 
-/-- The two factors of `Matrix.accretiveCayley` may be taken in either order. -/
 theorem accretiveCayley_eq_inv_mul (A : Matrix n n R) : A.accretiveCayley = (1 + A)⁻¹ * (1 - A) :=
   one_sub_mul_inv_one_add A
 
 end AccretiveCayleyDef
 
-/-! ### Basic Properties: Compactness, Covariance, Compression, and Spectral Inclusion -/
-
 section BasicProperties
 
 variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
-/-- `A.numericalRange` is the image of the Euclidean unit sphere under `x ↦ ⟪x, A x⟫_𝕜`. -/
 theorem numericalRange_eq_image_sphere (A : Matrix n n 𝕜) :
     A.numericalRange =
       (fun x : EuclideanSpace 𝕜 n ↦ ⟪x, A.toEuclideanLin x⟫_𝕜) '' Metric.sphere 0 1 := by
   ext z; simp [mem_numericalRange_iff]
 
-/-- The numerical range of a finite-dimensional square matrix over `ℝ` or `ℂ` is compact. -/
 theorem isCompact_numericalRange (A : Matrix n n 𝕜) : IsCompact A.numericalRange := by
   rw [A.numericalRange_eq_image_sphere]
   refine (isCompact_sphere (0 : EuclideanSpace 𝕜 n) 1).image ?_
   simpa only [toEuclideanCLM_apply, id_eq] using
     continuous_id.inner (toEuclideanCLM (n := n) (𝕜 := 𝕜) A).continuous
 
-/-- `A.numericalRange` is nonempty if and only if the index type `n` is nonempty. -/
 @[simp]
 theorem numericalRange_nonempty_iff {A : Matrix n n 𝕜} :
     A.numericalRange.Nonempty ↔ Nonempty n := by
   refine ⟨fun ⟨_, x, hx, _⟩ ↦ ?_, fun ⟨i⟩ ↦ ⟨_, EuclideanSpace.single i 1, by simp, rfl⟩⟩
   by_contra hn; have : IsEmpty n := not_nonempty_iff.mp hn; simp [Subsingleton.elim x 0] at hx
 
-/-- Every element of `A.numericalRange` has norm bounded by the Euclidean spectral norm `‖A‖`. -/
 theorem norm_le_l2_opNorm_of_mem_numericalRange {A : Matrix n n 𝕜} {z : 𝕜}
     (hz : z ∈ A.numericalRange) : ‖z‖ ≤ ‖A‖ := by
   rcases hz with ⟨x, hx, rfl⟩
   exact (norm_inner_le_norm _ _).trans
     (by simpa [hx] using norm_toEuclideanLin_le A x)
 
-/-- Every element of `A.numericalRange` has norm at most `A.numericalRadius`. -/
 theorem norm_le_numericalRadius_of_mem {A : Matrix n n 𝕜} {z : 𝕜} (hz : z ∈ A.numericalRange) :
     ‖z‖ ≤ A.numericalRadius :=
   le_csSup (A.isCompact_numericalRange.image continuous_norm).isBounded.bddAbove
     (mem_image_of_mem norm hz)
 
-/-- The numerical radius of a square matrix is nonnegative. -/
 theorem numericalRadius_nonneg (A : Matrix n n 𝕜) : 0 ≤ A.numericalRadius := by
   by_cases hn : Nonempty n
   · obtain ⟨z, hz⟩ := numericalRange_nonempty_iff (A := A).mpr hn
     exact (norm_nonneg z).trans (norm_le_numericalRadius_of_mem hz)
   · have : IsEmpty n := not_nonempty_iff.mp hn; simp
 
-/-- For `0 ≤ r`, `A.numericalRadius ≤ r` iff `‖z‖ ≤ r` for all `z ∈ A.numericalRange`. -/
 theorem numericalRadius_le_iff {A : Matrix n n 𝕜} {r : ℝ} (hr : 0 ≤ r) :
     A.numericalRadius ≤ r ↔ ∀ z ∈ A.numericalRange, ‖z‖ ≤ r := by
   refine ⟨fun h z hz ↦ (norm_le_numericalRadius_of_mem hz).trans h, fun h ↦ ?_⟩
@@ -316,29 +211,24 @@ theorem numericalRadius_le_iff {A : Matrix n n 𝕜} {r : ℝ} (hr : 0 ≤ r) :
       (by rintro _ ⟨z, hz, rfl⟩; exact h z hz)
   · have : IsEmpty n := not_nonempty_iff.mp hn; simpa using hr
 
-/-- The numerical radius of the zero matrix is `0`. -/
 @[simp]
 theorem numericalRadius_zero : (0 : Matrix n n 𝕜).numericalRadius = 0 :=
   le_antisymm ((numericalRadius_le_iff le_rfl).mpr fun _ ⟨_, _, hz⟩ ↦ by simp [← hz])
     (numericalRadius_nonneg 0)
 
-/-- The numerical radius is bounded above by the Euclidean spectral operator norm `‖A‖`. -/
 theorem numericalRadius_le_l2_opNorm (A : Matrix n n 𝕜) : A.numericalRadius ≤ ‖A‖ :=
   (numericalRadius_le_iff (norm_nonneg A)).mpr fun _ ↦ norm_le_l2_opNorm_of_mem_numericalRange
 
-/-- On a nonempty index type, some element of `A.numericalRange` attains `A.numericalRadius`. -/
 theorem exists_mem_numericalRange_norm_eq_numericalRadius [Nonempty n] (A : Matrix n n 𝕜) :
     ∃ z ∈ A.numericalRange, ‖z‖ = A.numericalRadius := by
   simpa [numericalRadius] using (A.isCompact_numericalRange.image continuous_norm).sSup_mem
     ((numericalRange_nonempty_iff (A := A).mpr inferInstance).image norm)
 
-/-- Minkowski subadditivity of the numerical range: `W(A + B) ⊆ W(A) + W(B)`. -/
 theorem numericalRange_add_subset (A B : Matrix n n 𝕜) :
     (A + B).numericalRange ⊆ A.numericalRange + B.numericalRange := by
   rintro _ ⟨x, hx, rfl⟩; rw [map_add, LinearMap.add_apply, inner_add_right]
   exact Set.add_mem_add ⟨x, hx, rfl⟩ ⟨x, hx, rfl⟩
 
-/-- Triangle inequality for the numerical radius: `w(A + B) ≤ w(A) + w(B)`. -/
 theorem numericalRadius_add_le (A B : Matrix n n 𝕜) :
     (A + B).numericalRadius ≤ A.numericalRadius + B.numericalRadius := by
   refine (numericalRadius_le_iff (add_nonneg A.numericalRadius_nonneg
@@ -347,7 +237,6 @@ theorem numericalRadius_add_le (A B : Matrix n n 𝕜) :
   exact (norm_add_le z₁ z₂).trans
     (add_le_add (norm_le_numericalRadius_of_mem hz₁) (norm_le_numericalRadius_of_mem hz₂))
 
-/-- Affine covariance of the numerical range: `W(α • A + β • 1) = (fun z ↦ α * z + β) '' W(A)`. -/
 theorem numericalRange_smul_add_smul_one (α β : 𝕜) (A : Matrix n n 𝕜) :
     (α • A + β • (1 : Matrix n n 𝕜)).numericalRange = (fun z ↦ α * z + β) '' A.numericalRange := by
   have hunit (x : EuclideanSpace 𝕜 n) (hx : ‖x‖ = 1) :
@@ -361,12 +250,10 @@ theorem numericalRange_smul_add_smul_one (α β : 𝕜) (A : Matrix n n 𝕜) :
   exact ⟨fun ⟨x, hx, hw⟩ ↦ ⟨_, ⟨x, hx, rfl⟩, (hunit x hx).symm.trans hw⟩,
     fun ⟨_, ⟨x, hx, rfl⟩, hw⟩ ↦ ⟨x, hx, (hunit x hx).trans hw⟩⟩
 
-/-- Scalar covariance of the numerical range: `W(α • A) = (α * ·) '' W(A)`. -/
 theorem numericalRange_smul (α : 𝕜) (A : Matrix n n 𝕜) :
     (α • A).numericalRange = (α * ·) '' A.numericalRange := by
   simpa using numericalRange_smul_add_smul_one α 0 A
 
-/-- Absolute homogeneity of the numerical radius: `w(α • A) = ‖α‖ * w(A)`. -/
 theorem numericalRadius_smul (α : 𝕜) (A : Matrix n n 𝕜) :
     (α • A).numericalRadius = ‖α‖ * A.numericalRadius := by
   have hle (c : 𝕜) (M : Matrix n n 𝕜) : (c • M).numericalRadius ≤ ‖c‖ * M.numericalRadius :=
@@ -380,21 +267,18 @@ theorem numericalRadius_smul (α : 𝕜) (A : Matrix n n 𝕜) :
   · refine le_antisymm (hle α A) ((le_inv_mul_iff₀ (norm_pos_iff.mpr hα)).mp ?_)
     simpa [inv_smul_smul₀ hα] using hle α⁻¹ (α • A)
 
-/-- Taking the conjugate transpose conjugates the numerical range: `W(Aᴴ) = star '' W(A)`. -/
 theorem numericalRange_conjTranspose (A : Matrix n n 𝕜) :
     Aᴴ.numericalRange = star '' A.numericalRange := by
   ext w
   exact ⟨fun ⟨x, hx, hw⟩ ↦ ⟨_, ⟨x, hx, rfl⟩, (inner_conjTranspose_self A x).symm.trans hw⟩,
     fun ⟨_, ⟨x, hx, rfl⟩, hw⟩ ↦ ⟨x, hx, (inner_conjTranspose_self A x).trans hw⟩⟩
 
-/-- The numerical radius is invariant under conjugate transposition. -/
 @[simp]
 theorem numericalRadius_conjTranspose (A : Matrix n n 𝕜) :
     Aᴴ.numericalRadius = A.numericalRadius := by
   rw [numericalRadius_def, numericalRange_conjTranspose, Set.image_image]
   simp [numericalRadius_def]
 
-/-- Isometric compression shrinks the numerical range: `Vᴴ * V = 1 → W(Vᴴ * A * V) ⊆ W(A)`. -/
 theorem numericalRange_conjTranspose_mul_mul_subset {V : Matrix n m 𝕜} (hV : Vᴴ * V = 1)
     (A : Matrix n n 𝕜) : (Vᴴ * A * V).numericalRange ⊆ A.numericalRange := by
   rintro z ⟨y, hy, rfl⟩
@@ -405,13 +289,11 @@ theorem numericalRange_conjTranspose_mul_mul_subset {V : Matrix n m 𝕜} (hV : 
     one_pow] at hnorm
   exact norm_eq_one_of_sq (by exact_mod_cast hnorm)
 
-/-- Isometric compression does not increase the numerical radius (`Vᴴ * V = 1`). -/
 theorem numericalRadius_conjTranspose_mul_mul_le {V : Matrix n m 𝕜} (hV : Vᴴ * V = 1)
     (A : Matrix n n 𝕜) : (Vᴴ * A * V).numericalRadius ≤ A.numericalRadius :=
   (numericalRadius_le_iff A.numericalRadius_nonneg).mpr fun _ hz ↦
     norm_le_numericalRadius_of_mem (numericalRange_conjTranspose_mul_mul_subset hV A hz)
 
-/-- Unitary similarity preserves the numerical range: `W(Uᴴ * A * U) = W(A)`. -/
 theorem numericalRange_conjTranspose_mul_mul_unitary {U : Matrix n n 𝕜}
     (hU : U ∈ unitaryGroup n 𝕜) (A : Matrix n n 𝕜) :
     (Uᴴ * A * U).numericalRange = A.numericalRange := by
@@ -426,13 +308,11 @@ theorem numericalRange_conjTranspose_mul_mul_unitary {U : Matrix n n 𝕜}
       _ = A := by rw [h2, Matrix.one_mul, Matrix.mul_one]
   rwa [hid] at hrev
 
-/-- Unitary similarity preserves the numerical radius: `w(Uᴴ * A * U) = w(A)`. -/
 theorem numericalRadius_conjTranspose_mul_mul_unitary {U : Matrix n n 𝕜}
     (hU : U ∈ unitaryGroup n 𝕜) (A : Matrix n n 𝕜) :
     (Uᴴ * A * U).numericalRadius = A.numericalRadius := by
   rw [numericalRadius_def, numericalRange_conjTranspose_mul_mul_unitary hU A, ← numericalRadius_def]
 
-/-- Principal submatrix inclusion: `W(A.submatrix f f) ⊆ W(A)` for any embedding `f : m ↪ n`. -/
 theorem numericalRange_submatrix_subset (A : Matrix n n 𝕜) (f : m ↪ n) :
     (A.submatrix f f).numericalRange ⊆ A.numericalRange := by
   rintro z ⟨y, hy, rfl⟩
@@ -441,17 +321,14 @@ theorem numericalRange_submatrix_subset (A : Matrix n n 𝕜) (f : m ↪ n) :
   simpa only [RCLike.star_def, inner_conj_symm] using
     congrArg star (A.inner_toEuclideanLin_piLpExtendByZero f y)
 
-/-- Every diagonal entry `A i i` belongs to `A.numericalRange`. -/
 theorem diag_mem_numericalRange (A : Matrix n n 𝕜) (i : n) : A i i ∈ A.numericalRange := by
   refine ⟨EuclideanSpace.single i 1, by simp, ?_⟩
   rw [inner_toEuclideanLin_eq_dotProduct]
   simp [EuclideanSpace.single, PiLp.ofLp_single, mulVec_single]
 
-/-- Every diagonal entry `A i i` has norm at most `A.numericalRadius`. -/
 theorem norm_diag_le_numericalRadius (A : Matrix n n 𝕜) (i : n) : ‖A i i‖ ≤ A.numericalRadius :=
   norm_le_numericalRadius_of_mem (A.diag_mem_numericalRange i)
 
-/-- Spectral inclusion: every eigenvalue `μ` of `A` (`A *ᵥ v = μ • v`, `v ≠ 0`) lies in `W(A)`. -/
 theorem mem_numericalRange_of_mulVec_eq_smul {A : Matrix n n 𝕜} {v : n → 𝕜} {μ : 𝕜}
     (hAv : A *ᵥ v = μ • v) (hv : v ≠ 0) : μ ∈ A.numericalRange := by
   let x : EuclideanSpace 𝕜 n := WithLp.toLp 2 v
@@ -463,12 +340,10 @@ theorem mem_numericalRange_of_mulVec_eq_smul {A : Matrix n n 𝕜} {v : n → �
   exact ⟨u, hu, by simp only [u, map_smul, hAx, smul_comm (‖x‖ : 𝕜)⁻¹ μ x, inner_smul_right,
     huu, mul_one]⟩
 
-/-- Every eigenvalue `μ` of `A` satisfies `‖μ‖ ≤ A.numericalRadius`. -/
 theorem norm_le_numericalRadius_of_mulVec_eq_smul {A : Matrix n n 𝕜} {v : n → 𝕜} {μ : 𝕜}
     (hAv : A *ᵥ v = μ • v) (hv : v ≠ 0) : ‖μ‖ ≤ A.numericalRadius :=
   norm_le_numericalRadius_of_mem (mem_numericalRange_of_mulVec_eq_smul hAv hv)
 
-/-- Cartesian real-part identity: `RCLike.re ⟪x, A x⟫_𝕜` agrees with `(1 / 2 : 𝕜) • (A + Aᴴ)`. -/
 theorem re_inner_hermitianPart (A : Matrix n n 𝕜) (x : EuclideanSpace 𝕜 n) :
     RCLike.re ⟪x, A.toEuclideanLin x⟫_𝕜 =
       RCLike.re ⟪x, ((1 / 2 : 𝕜) • (A + Aᴴ)).toEuclideanLin x⟫_𝕜 := by
@@ -478,7 +353,6 @@ theorem re_inner_hermitianPart (A : Matrix n n 𝕜) (x : EuclideanSpace 𝕜 n)
     ← RCLike.real_smul_eq_coe_mul, RCLike.smul_re, map_add RCLike.re, RCLike.conj_re]
   ring
 
-/-- The real projection of `A.numericalRange` equals that of `(1 / 2 : 𝕜) • (A + Aᴴ)`. -/
 theorem image_re_numericalRange_eq_hermitianPart (A : Matrix n n 𝕜) :
     RCLike.re '' A.numericalRange = RCLike.re '' ((1 / 2 : 𝕜) • (A + Aᴴ)).numericalRange := by
   ext r
@@ -487,20 +361,16 @@ theorem image_re_numericalRange_eq_hermitianPart (A : Matrix n n 𝕜) :
 
 end BasicProperties
 
-/-! ### Complex Polarization Rigidity and Halmos's Sharp Numerical Radius Equivalence -/
-
 section HalmosHermitian
 
 variable {𝕜 n : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n]
 
-/-- For a diagonal matrix, the numerical radius equals the Euclidean spectral norm. -/
 theorem numericalRadius_diagonal (d : n → 𝕜) : (diagonal d).numericalRadius = ‖diagonal d‖ := by
   refine le_antisymm (numericalRadius_le_l2_opNorm _) ?_
   rw [l2_opNorm_diagonal]
   exact (pi_norm_le_iff_of_nonneg (diagonal d).numericalRadius_nonneg).mpr fun i ↦ by
     simpa using (diagonal d).norm_diag_le_numericalRadius i
 
-/-- For a Hermitian matrix over `ℝ` or `ℂ`, `A.numericalRadius = ‖A‖`. -/
 theorem IsHermitian.numericalRadius_eq_l2_opNorm {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     A.numericalRadius = ‖A‖ := by
   refine le_antisymm A.numericalRadius_le_l2_opNorm ?_
@@ -520,7 +390,6 @@ section HalmosComplex
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-/-- Over `ℂ`, every normal matrix `A` (`[IsStarNormal A]`) satisfies `A.numericalRadius = ‖A‖`. -/
 theorem numericalRadius_eq_l2_opNorm_of_isStarNormal (A : Matrix n n ℂ) [IsStarNormal A] :
     A.numericalRadius = ‖A‖ := by
   obtain ⟨U, hU, d, hd⟩ := exists_mem_unitaryGroup_star_mul_mul_eq_diagonal A
@@ -543,7 +412,6 @@ private lemma inner_hermitian_imag_parts_complex (A : Matrix n n ℂ) (x : Eucli
   · rw [map_smul, map_sub, LinearMap.smul_apply, LinearMap.sub_apply, inner_smul_right,
       inner_sub_right, hadj]; apply Complex.ext <;> simp <;> ring
 
-/-- Halmos's sharp lower bound: for every complex square matrix `A`, `(1 / 2) * ‖A‖ ≤ w(A)`. -/
 theorem half_mul_l2_opNorm_le_numericalRadius (A : Matrix n n ℂ) :
     (1 / 2 : ℝ) * ‖A‖ ≤ A.numericalRadius := by
   let H : Matrix n n ℂ := (1 / 2 : ℂ) • (A + Aᴴ)
@@ -565,20 +433,17 @@ theorem half_mul_l2_opNorm_le_numericalRadius (A : Matrix n n ℂ) :
   rw [← hH.numericalRadius_eq_l2_opNorm, ← hK.numericalRadius_eq_l2_opNorm] at hle
   linarith
 
-/-- Complex polarization rigidity for the numerical radius: `A.numericalRadius = 0 ↔ A = 0`. -/
 @[simp]
 theorem numericalRadius_eq_zero_iff {A : Matrix n n ℂ} : A.numericalRadius = 0 ↔ A = 0 :=
   ⟨fun h ↦ norm_le_zero_iff.mp (by linarith [half_mul_l2_opNorm_le_numericalRadius A]),
     fun h ↦ by simp [h]⟩
 
-/-- Complex polarization vanishing criterion: `(∀ x, ⟪x, A x⟫_ℂ = 0) ↔ A = 0`. -/
 theorem forall_inner_toEuclideanLin_eq_zero_iff {A : Matrix n n ℂ} :
     (∀ x : EuclideanSpace ℂ n, ⟪x, A.toEuclideanLin x⟫_ℂ = 0) ↔ A = 0 := by
   refine ⟨fun h ↦ numericalRadius_eq_zero_iff.mp ?_, fun h x ↦ by simp [h]⟩
   refine le_antisymm ((numericalRadius_le_iff le_rfl).mpr ?_) A.numericalRadius_nonneg
   rintro _ ⟨x, _, rfl⟩; simp [h x]
 
-/-- Over `ℂ`, every point of `A.numericalRange` has zero imaginary part iff `A` is Hermitian. -/
 theorem forall_mem_numericalRange_im_eq_zero_iff_isHermitian {A : Matrix n n ℂ} :
     (∀ z ∈ A.numericalRange, z.im = 0) ↔ A.IsHermitian := by
   refine ⟨fun him ↦ ?_, fun hA _ ⟨x, _, hz⟩ ↦ ?_⟩
@@ -593,11 +458,9 @@ theorem forall_mem_numericalRange_im_eq_zero_iff_isHermitian {A : Matrix n n ℂ
   · subst hz; have hadj := inner_conjTranspose_self A x
     rw [hA.eq, Complex.star_def] at hadj; exact Complex.conj_eq_iff_im.mp hadj.symm
 
-/-- The real `2 × 2` skew-symmetric matrix `Matrix.of ![![0, -1], ![1, 0]]` is nonzero. -/
 theorem skewSymmetric_fin_two_ne_zero : Matrix.of ![![0, -1], ![1, (0 : ℝ)]] ≠ 0 := fun h ↦ by
   have h10 := congrFun (congrFun h 1) 0; norm_num at h10
 
-/-- Over `ℝ`, the nonzero skew-symmetric `Matrix.of ![![0, -1], ![1, 0]]` has `W(J) = {0}`. -/
 theorem numericalRange_skewSymmetric_fin_two :
     (Matrix.of ![![0, -1], ![1, (0 : ℝ)]]).numericalRange = {0} := by
   ext z; simp only [mem_numericalRange_iff_exists_dotProduct, mem_singleton_iff]
@@ -607,12 +470,10 @@ theorem numericalRange_skewSymmetric_fin_two :
       cons_val_zero, cons_val_one]; ring
   · subst hz; simp [dotProduct, mulVec, Fin.sum_univ_two, EuclideanSpace.single]
 
-/-- Over `ℝ`, `Matrix.of ![![0, -1], ![1, 0]]` has numerical radius `0`. -/
 theorem numericalRadius_skewSymmetric_fin_two :
     (Matrix.of ![![0, -1], ![1, (0 : ℝ)]]).numericalRadius = 0 := by
   rw [numericalRadius_def, numericalRange_skewSymmetric_fin_two]; simp
 
-/-- Over `ℝ`, `Matrix.of ![![0, -1], ![1, 0]]` is orthogonal and has Euclidean spectral norm `1`. -/
 theorem l2_opNorm_skewSymmetric_fin_two : ‖Matrix.of ![![0, -1], ![1, (0 : ℝ)]]‖ = 1 := by
   have hJ : Matrix.of ![![0, -1], ![1, (0 : ℝ)]] ∈ unitaryGroup (Fin 2) ℝ := by
     rw [mem_unitaryGroup_iff']
@@ -620,7 +481,6 @@ theorem l2_opNorm_skewSymmetric_fin_two : ‖Matrix.of ![![0, -1], ![1, (0 : ℝ
       simp [star_eq_conjTranspose, Matrix.mul_apply, Fin.sum_univ_two]
   exact CStarRing.norm_of_mem_unitary hJ
 
-/-- Over `ℝ`, there exists a nonzero `2 × 2` matrix with `W(J) = {0}`, `w(J) = 0`, and `‖J‖ = 1`. -/
 theorem exists_ne_zero_real_matrix_numericalRange_eq_singleton_zero :
     ∃ J : Matrix (Fin 2) (Fin 2) ℝ,
       J ≠ 0 ∧ J.numericalRange = {0} ∧ J.numericalRadius = 0 ∧ ‖J‖ = 1 :=
@@ -628,8 +488,6 @@ theorem exists_ne_zero_real_matrix_numericalRange_eq_singleton_zero :
     numericalRange_skewSymmetric_fin_two, numericalRadius_skewSymmetric_fin_two,
     l2_opNorm_skewSymmetric_fin_two⟩
 
-/-- Sharpness of Halmos's constant `1 / 2`: `Matrix.single 0 1 1` on `Fin 2` has numerical range
-equal to `Metric.closedBall 0 (1 / 2)`. -/
 theorem numericalRange_single_zero_one_fin_two :
     (Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ)).numericalRange =
       Metric.closedBall 0 (1 / 2) := by
@@ -659,7 +517,6 @@ theorem numericalRange_single_zero_one_fin_two :
     · rw [hquad]; change star (Real.sqrt p : ℂ) * (z / (Real.sqrt p : ℂ)) = z
       rw [Complex.star_def, Complex.conj_ofReal]; exact mul_div_cancel₀ z hsp_ne
 
-/-- The `2 × 2` complex nilpotent shift `Matrix.single 0 1 1` has numerical radius `1 / 2`. -/
 theorem numericalRadius_single_zero_one_fin_two :
     (Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ)).numericalRadius = 1 / 2 := by
   refine le_antisymm ((numericalRadius_le_iff (by norm_num)).mpr fun z hz ↦ ?_) ?_
@@ -669,7 +526,6 @@ theorem numericalRadius_single_zero_one_fin_two :
       rw [numericalRange_single_zero_one_fin_two, Metric.mem_closedBall, dist_zero_right]; norm_num
     simpa using norm_le_numericalRadius_of_mem hmem
 
-/-- The `2 × 2` complex nilpotent shift `Matrix.single 0 1 1` has Euclidean spectral norm `1`. -/
 theorem l2_opNorm_single_zero_one_fin_two :
     ‖Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ)‖ = 1 := by
   let N : Matrix (Fin 2) (Fin 2) ℂ := Matrix.single 0 1 1
@@ -684,8 +540,6 @@ theorem l2_opNorm_single_zero_one_fin_two :
   nlinarith [norm_nonneg (!₂[x 1, 0] : EuclideanSpace ℂ (Fin 2)), norm_nonneg x]
 
 end HalmosComplex
-
-/-! ### Toeplitz-Hausdorff Convexity Theorem -/
 
 section ToeplitzHausdorff
 
@@ -814,8 +668,6 @@ private lemma convex_numericalRange_fin_two (B : Matrix (Fin 2) (Fin 2) ℂ) :
     rw [map_add, map_smul, hLw, smul_zero, add_zero, map_add, map_smul, map_smul]
     simp only [Complex.real_smul]; linear_combination -c0 * hab_c
 
-/-- Toeplitz-Hausdorff convexity theorem: for every finite index type `n` and every complex square
-matrix `A : Matrix n n ℂ`, the numerical range `A.numericalRange ⊆ ℂ` is convex over `ℝ`. -/
 theorem convex_numericalRange {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℂ) :
     Convex ℝ A.numericalRange := by
   rintro z₁ ⟨x₁, hx₁, rfl⟩ z₂ ⟨x₂, hx₂, rfl⟩ a b ha hb hab
@@ -883,8 +735,6 @@ theorem convex_numericalRange {n : Type*} [Fintype n] [DecidableEq n] (A : Matri
 
 end ToeplitzHausdorff
 
-/-! ### Accretive Matrices and the Generalized Cayley Contraction Equivalence -/
-
 section AccretiveCayley
 
 variable {𝕜 n : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n]
@@ -897,7 +747,6 @@ private lemma star_dotProduct_add_conjTranspose_mulVec (A : Matrix n n 𝕜) (v 
     inner_add_right, inner_conjTranspose_self, RCLike.star_def, RCLike.add_conj]
   push_cast; ring
 
-/-- `A` is accretive iff `0 ≤ RCLike.re z` for every `z ∈ A.numericalRange`. -/
 theorem isAccretive_iff_forall_mem_numericalRange {A : Matrix n n 𝕜} :
     A.IsAccretive ↔ ∀ z ∈ A.numericalRange, 0 ≤ RCLike.re z := by
   refine ⟨fun hA _ ⟨x, _, hz⟩ ↦ hz ▸ hA x, fun h x ↦ ?_⟩
@@ -906,7 +755,6 @@ theorem isAccretive_iff_forall_mem_numericalRange {A : Matrix n n 𝕜} :
   · obtain ⟨hu, hscale⟩ := norm_inv_smul_and_re_inner A hx
     rw [hscale]; exact mul_nonneg (sq_nonneg _) (h _ ⟨_, hu, rfl⟩)
 
-/-- `A` is accretive if and only if `A + Aᴴ` is positive semidefinite. -/
 theorem isAccretive_iff_posSemidef_add_conjTranspose {A : Matrix n n 𝕜} :
     A.IsAccretive ↔ (A + Aᴴ).PosSemidef := by
   have hH : (A + Aᴴ).IsHermitian := by
@@ -918,8 +766,6 @@ theorem isAccretive_iff_posSemidef_add_conjTranspose {A : Matrix n n 𝕜} :
   · have hv := (RCLike.nonneg_iff.mp (hpos x.ofLp)).1
     rw [star_dotProduct_add_conjTranspose_mulVec, RCLike.ofReal_re] at hv; linarith
 
-/-- Equivalence of the quadratic-form, numerical-range, `A + Aᴴ`, and Hermitian-part
-characterizations of accretive matrices. -/
 theorem isAccretive_tfae (A : Matrix n n 𝕜) :
     List.TFAE [A.IsAccretive, ∀ z ∈ A.numericalRange, 0 ≤ RCLike.re z,
       (A + Aᴴ).PosSemidef, ((1 / 2 : 𝕜) • (A + Aᴴ)).PosSemidef] := by
@@ -932,7 +778,6 @@ theorem isAccretive_tfae (A : Matrix n n 𝕜) :
       simpa [smul_smul] using h.smul (zero_le_two : (0 : ℝ) ≤ 2)⟩
   tfae_finish
 
-/-- `A` is strictly accretive if and only if `A + Aᴴ` is positive definite. -/
 theorem isStrictlyAccretive_iff_posDef_add_conjTranspose {A : Matrix n n 𝕜} :
     A.IsStrictlyAccretive ↔ (A + Aᴴ).PosDef := by
   have hH : (A + Aᴴ).IsHermitian := by
@@ -945,7 +790,6 @@ theorem isStrictlyAccretive_iff_posDef_add_conjTranspose {A : Matrix n n 𝕜} :
   · have hv := (RCLike.pos_iff.mp (hpos fun h0 ↦ hx (WithLp.ofLp_injective 2 h0))).1
     rw [star_dotProduct_add_conjTranspose_mulVec, RCLike.ofReal_re] at hv; linarith
 
-/-- On a nonempty index type, `A` is strictly accretive iff `0 < sInf (RCLike.re '' W(A))`. -/
 theorem isStrictlyAccretive_iff_sInf_pos [Nonempty n] {A : Matrix n n 𝕜} :
     A.IsStrictlyAccretive ↔ 0 < sInf (RCLike.re '' A.numericalRange) := by
   have hK : IsCompact (RCLike.re '' A.numericalRange) :=
@@ -979,12 +823,10 @@ private lemma toEuclideanLin_mul_inv_cancel {M : Matrix n n 𝕜} (hM : IsUnit M
     by simpa [toLpLin_mul_same] using
       congrArg (fun N : Matrix n n 𝕜 ↦ N.toEuclideanLin y) (nonsing_inv_mul M hdet)⟩
 
-/-- Every strictly accretive matrix is invertible (`IsUnit A`). -/
 theorem IsStrictlyAccretive.isUnit {A : Matrix n n 𝕜} (hA : A.IsStrictlyAccretive) : IsUnit A :=
   isUnit_of_toEuclideanLin_ker_eq_bot fun x hx ↦ by
     by_contra hx0; have hpos := hA x hx0; simp [hx] at hpos
 
-/-- The inverse of a strictly accretive matrix is strictly accretive. -/
 theorem IsStrictlyAccretive.inv {A : Matrix n n 𝕜} (hA : A.IsStrictlyAccretive) :
     A⁻¹.IsStrictlyAccretive := by
   intro y hy
@@ -994,7 +836,6 @@ theorem IsStrictlyAccretive.inv {A : Matrix n n 𝕜} (hA : A.IsStrictlyAccretiv
     change ⟪y, x⟫_𝕜 = _; rw [← hAx, inner_conj_symm]
   rw [hinner, RCLike.conj_re]; exact hA x fun h0 ↦ hy (by rw [← hAx, h0, map_zero])
 
-/-- Polarization identity: `‖(1 + A) x‖ ^ 2 - ‖(1 - A) x‖ ^ 2 = 4 * RCLike.re ⟪x, A x⟫_𝕜`. -/
 theorem norm_one_add_sq_sub_norm_one_sub_sq (A : Matrix n n 𝕜) (x : EuclideanSpace 𝕜 n) :
     ‖(1 + A).toEuclideanLin x‖ ^ 2 - ‖(1 - A).toEuclideanLin x‖ ^ 2 =
       4 * RCLike.re ⟪x, A.toEuclideanLin x⟫_𝕜 := by
@@ -1002,7 +843,6 @@ theorem norm_one_add_sq_sub_norm_one_sub_sq (A : Matrix n n 𝕜) (x : Euclidean
   have hsub : (1 - A).toEuclideanLin x = x - A.toEuclideanLin x := by simp [map_sub, toEuclideanLin]
   rw [hadd, hsub, norm_add_sq (𝕜 := 𝕜), norm_sub_sq (𝕜 := 𝕜)]; ring
 
-/-- If `A` is accretive, then `‖x‖ ≤ ‖(1 + A).toEuclideanLin x‖` for all `x`. -/
 theorem IsAccretive.norm_le_one_add_toEuclideanLin {A : Matrix n n 𝕜} (hA : A.IsAccretive)
     (x : EuclideanSpace 𝕜 n) : ‖x‖ ≤ ‖(1 + A).toEuclideanLin x‖ := by
   have hadd : (1 + A).toEuclideanLin x = x + A.toEuclideanLin x := by simp [map_add, toEuclideanLin]
@@ -1010,13 +850,11 @@ theorem IsAccretive.norm_le_one_add_toEuclideanLin {A : Matrix n n 𝕜} (hA : A
     rw [hadd, norm_add_sq (𝕜 := 𝕜)]; nlinarith [hA x, sq_nonneg ‖A.toEuclideanLin x‖]
   nlinarith [norm_nonneg x, norm_nonneg ((1 + A).toEuclideanLin x)]
 
-/-- If `A` is accretive, then `1 + A` is nonsingular (`IsUnit (1 + A)`). -/
 theorem IsAccretive.isUnit_one_add {A : Matrix n n 𝕜} (hA : A.IsAccretive) : IsUnit (1 + A) :=
   isUnit_of_toEuclideanLin_ker_eq_bot fun x hx ↦ by
     have hle := hA.norm_le_one_add_toEuclideanLin x
     rw [hx, norm_zero] at hle; exact norm_le_zero_iff.mp hle
 
-/-- If `A` is accretive, the resolvent `(1 + A)⁻¹` is a contraction: `‖(1 + A)⁻¹‖ ≤ 1`. -/
 theorem IsAccretive.l2_opNorm_inv_one_add_le_one {A : Matrix n n 𝕜} (hA : A.IsAccretive) :
     ‖(1 + A)⁻¹‖ ≤ 1 :=
   l2_opNorm_le_of_forall zero_le_one fun y ↦ by
@@ -1034,8 +872,6 @@ private lemma norm_sq_sub_norm_accretiveCayley_sq {A : Matrix n n 𝕜} (hU : Is
     simp [x, accretiveCayley_def, toEuclideanLin, toLpLin_mul_same]
   have hpol := norm_one_add_sq_sub_norm_one_sub_sq A x; rwa [h1, h2] at hpol
 
-/-- Generalized Cayley contraction equivalence: `A` is accretive iff `IsUnit (1 + A)` and
-`‖A.accretiveCayley‖ ≤ 1`. -/
 theorem isAccretive_iff_isUnit_one_add_and_l2_opNorm_accretiveCayley_le_one {A : Matrix n n 𝕜} :
     A.IsAccretive ↔ IsUnit (1 + A) ∧ ‖A.accretiveCayley‖ ≤ 1 := by
   refine ⟨fun hA ↦ ⟨hA.isUnit_one_add, l2_opNorm_le_of_forall zero_le_one fun y ↦ ?_⟩,
@@ -1051,8 +887,6 @@ theorem isAccretive_iff_isUnit_one_add_and_l2_opNorm_accretiveCayley_le_one {A :
       (mul_le_of_le_one_left (norm_nonneg y) hC)
     linarith [pow_le_pow_left₀ (norm_nonneg _) hCy 2]
 
-/-- Strict Cayley contraction equivalence on nonempty index types: `A` is strictly accretive iff
-`IsUnit (1 + A)` and `‖A.accretiveCayley‖ < 1`. -/
 theorem isStrictlyAccretive_iff_isUnit_one_add_and_l2_opNorm_accretiveCayley_lt_one [Nonempty n]
     {A : Matrix n n 𝕜} :
     A.IsStrictlyAccretive ↔ IsUnit (1 + A) ∧ ‖A.accretiveCayley‖ < 1 := by
@@ -1077,7 +911,6 @@ theorem isStrictlyAccretive_iff_isUnit_one_add_and_l2_opNorm_accretiveCayley_lt_
     have hid := norm_sq_sub_norm_accretiveCayley_sq hU y
     rw [hx_rec] at hid; linarith [pow_lt_pow_left₀ hCy (norm_nonneg _) two_ne_zero]
 
-/-- Whenever `1 + A` is nonsingular, `1 + A.accretiveCayley = (2 : 𝕜) • (1 + A)⁻¹`. -/
 theorem one_add_accretiveCayley {A : Matrix n n 𝕜} (hA : IsUnit (1 + A)) :
     1 + A.accretiveCayley = (2 : 𝕜) • (1 + A)⁻¹ := by
   have hdet : IsUnit (1 + A).det := (isUnit_iff_isUnit_det _).mp hA
@@ -1086,7 +919,6 @@ theorem one_add_accretiveCayley {A : Matrix n n 𝕜} (hA : IsUnit (1 + A)) :
   nth_rw 1 [← mul_nonsing_inv (1 + A) hdet]
   rw [accretiveCayley_def, ← Matrix.add_mul, htwo, Matrix.smul_mul, Matrix.one_mul]
 
-/-- Whenever `1 + A` is nonsingular, `1 + A.accretiveCayley` is also nonsingular. -/
 theorem isUnit_one_add_accretiveCayley {A : Matrix n n 𝕜} (hA : IsUnit (1 + A)) :
     IsUnit (1 + A.accretiveCayley) := by
   rw [one_add_accretiveCayley hA]
@@ -1094,8 +926,6 @@ theorem isUnit_one_add_accretiveCayley {A : Matrix n n 𝕜} (hA : IsUnit (1 + A
   rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ (two_ne_zero : (2 : 𝕜) ≠ 0),
     one_smul, nonsing_inv_mul (1 + A) ((isUnit_iff_isUnit_det _).mp hA)]
 
-/-- Involution of `Matrix.accretiveCayley`: if `IsUnit (1 + A)`, then
-`A.accretiveCayley.accretiveCayley = A`. -/
 theorem accretiveCayley_accretiveCayley {A : Matrix n n 𝕜} (hA : IsUnit (1 + A)) :
     A.accretiveCayley.accretiveCayley = A := by
   have hdet : IsUnit (1 + A).det := (isUnit_iff_isUnit_det _).mp hA
@@ -1113,19 +943,14 @@ theorem accretiveCayley_accretiveCayley {A : Matrix n n 𝕜} (hA : IsUnit (1 + 
   simp only [Matrix.mul_smul, Matrix.smul_mul, smul_smul, Matrix.mul_assoc,
     nonsing_inv_mul (1 + A) hdet, Matrix.mul_one, inv_mul_cancel₀ htwo, one_smul]
 
-/-! ### Non-Vacuity and Non-Tautology Witnesses on `Fin 2` -/
-
-/-- Non-vacuity witness on `Fin 2`: the `2 × 2` identity matrix is strictly accretive. -/
 theorem isStrictlyAccretive_one_fin_two : (1 : Matrix (Fin 2) (Fin 2) 𝕜).IsStrictlyAccretive := by
   intro x hx; rw [toEuclideanLin, toLpLin_one, LinearMap.id_apply, inner_self_eq_norm_sq_to_K]
   simpa using sq_pos_of_pos (norm_pos_iff.mpr hx)
 
-/-- Positive non-vacuity witness on `Fin 2`: there exists a strictly accretive `2 × 2` matrix. -/
 theorem exists_isStrictlyAccretive_fin_two :
     ∃ A : Matrix (Fin 2) (Fin 2) 𝕜, A.IsStrictlyAccretive :=
   ⟨1, isStrictlyAccretive_one_fin_two⟩
 
-/-- Non-tautology separation witness on `Fin 2`: `0` is accretive but not strictly accretive. -/
 theorem exists_isAccretive_and_not_isStrictlyAccretive_fin_two :
     ∃ A : Matrix (Fin 2) (Fin 2) 𝕜, A.IsAccretive ∧ ¬ A.IsStrictlyAccretive := by
   refine ⟨0, fun _ ↦ by simp, fun h0 ↦ ?_⟩
@@ -1134,7 +959,6 @@ theorem exists_isAccretive_and_not_isStrictlyAccretive_fin_two :
     simp [h] at hnorm
   have hpos := h0 (EuclideanSpace.single 0 1) he; simp at hpos
 
-/-- Non-tautology witness on `Fin 2`: `-1 : Matrix (Fin 2) (Fin 2) 𝕜` is not accretive. -/
 theorem exists_not_isAccretive_fin_two : ∃ A : Matrix (Fin 2) (Fin 2) 𝕜, ¬ A.IsAccretive := by
   refine ⟨-1, fun h ↦ ?_⟩
   have he := h (EuclideanSpace.single 0 1)

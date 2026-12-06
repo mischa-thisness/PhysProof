@@ -18,49 +18,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 import TauCeti.Analysis.SpecialFunctions.Log.MulLog
 
-/-!
-# Quantum Density Matrices, Trace-Exponential Convexity, and the Gibbs Variational Principle
-
-For finite-dimensional matrix algebras `Matrix m m 𝕜` over `[RCLike 𝕜]` (`ℝ` or `ℂ`), this module
-develops the convex geometry and isometric invariance of density matrices and von Neumann entropy,
-the spectral log-sum-exp sandwich, strict Loewner monotonicity, Fréchet derivative, and strict
-convexity of the trace-exponential functional `X ↦ RCLike.re (NormedSpace.exp X).trace`, the exact
-equality characterization of Klein's inequality for Umegaki relative entropy, and the normalized
-Gibbs variational principle together with the unnormalized entropy Legendre transform.
-
-## Main declarations
-
-- `Matrix.IsDensityMatrix`, `Matrix.convex_setOf_isDensityMatrix`,
-  `Matrix.posDef_inv_card_smul_one`, `Matrix.isDensityMatrix_inv_card_smul_one`,
-  `Matrix.vonNeumannEntropy_inv_card_smul_one`.
-- `Matrix.trace_conj_of_conjTranspose_mul_self`,
-  `Matrix.isHermitian_conj_iff_of_conjTranspose_mul_self`,
-  `Matrix.posSemidef_conj_iff_of_conjTranspose_mul_self`,
-  `Matrix.cfc_conj_of_conjTranspose_mul_self`,
-  `Matrix.vonNeumannEntropy_conj_of_conjTranspose_mul_self`,
-  `Matrix.isDensityMatrix_submatrix_equiv`, `Matrix.vonNeumannEntropy_submatrix_equiv`.
-- `Matrix.PosSemidef.re_trace_eq_zero_iff`, `Matrix.PosSemidef.re_trace_pos_of_ne_zero`,
-  `Matrix.IsHermitian.cfc_exp`, `Matrix.IsHermitian.trace_exp_eq_ofReal_re`,
-  `Matrix.IsHermitian.re_trace_exp_eq_sum_exp_eigenvalues`,
-  `Matrix.IsHermitian.re_trace_exp_nonneg`, `Matrix.IsHermitian.re_trace_exp_pos`,
-  `Matrix.IsHermitian.exp_eigenvalues_le_re_trace_exp`,
-  `Matrix.IsHermitian.eigenvalues_le_log_re_trace_exp`,
-  `Matrix.IsHermitian.maxEigenvalue_le_log_re_trace_exp`,
-  `Matrix.IsHermitian.log_re_trace_exp_le_maxEigenvalue_add_log_card`,
-  `Matrix.IsHermitian.re_trace_exp_mono`, `Matrix.IsHermitian.re_trace_exp_strictMono`,
-  `Matrix.reTraceExpFun`, `Matrix.reTraceExpGradCLM`, `Matrix.hasFDerivAt_reTraceExpFun`,
-  `Matrix.strictConvexOn_reTraceExpFun`.
-- `Matrix.PosSemidef.re_trace_sub_trace_eq_relativeEntropy_iff`,
-  `Matrix.PosSemidef.relativeEntropy_eq_zero_iff`,
-  `Matrix.IsDensityMatrix.relativeEntropy_eq_zero_iff`.
-- `Matrix.gibbsDensity`, `Matrix.gibbsFreeEnergy`, `Matrix.IsHermitian.cfc_log_gibbsDensity`,
-  `Matrix.IsHermitian.gibbsState_apply_eq_trace_gibbsDensity_mul`,
-  `Matrix.IsHermitian.relativeEntropy_gibbsDensity`, `Matrix.IsHermitian.gibbsFreeEnergy_le`,
-  `Matrix.IsHermitian.gibbsFreeEnergy_eq_iff`, `Matrix.entropyLegendre`,
-  `Matrix.IsHermitian.le_entropyLegendre`, `Matrix.IsHermitian.eq_entropyLegendre_iff`.
-- `Matrix.exists_pauliX_gibbsDensity_strict_freeEnergy`,
-  `Matrix.exists_isHermitian_trace_one_not_isDensityMatrix`.
--/
+/-! Quantum Density Matrices, Trace-Exponential Convexity, and the Gibbs Variational Principle. -/
 
 public section
 
@@ -70,14 +28,10 @@ open scoped ComplexOrder ContDiff InnerProductSpace Matrix
 
 namespace Matrix
 
-/-! ### Section 1: Quantum Density Matrices, Convexity, and the Maximally Mixed State -/
-
 section DensityMatrixBasic
 
 variable {𝕜 m : Type*} [RCLike 𝕜] [Fintype m]
 
-/-- A matrix `ρ` is a *density matrix* (quantum state) if it is positive semidefinite and has unit
-trace. -/
 def IsDensityMatrix (ρ : Matrix m m 𝕜) : Prop := ρ.PosSemidef ∧ ρ.trace = 1
 
 theorem isDensityMatrix_def (ρ : Matrix m m 𝕜) :
@@ -98,11 +52,9 @@ theorem IsDensityMatrix.trace {ρ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix) 
 theorem IsDensityMatrix.re_trace {ρ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix) :
     RCLike.re ρ.trace = 1 := by rw [hρ.trace, RCLike.one_re]
 
-/-- The index type of a density matrix is nonempty (`trace = 1 ≠ 0`). -/
 theorem IsDensityMatrix.nonempty {ρ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix) : Nonempty m := by
   by_contra h; rw [not_nonempty_iff] at h; have htr := hρ.trace; simp [Matrix.trace] at htr
 
-/-- The set of `m × m` density matrices over `𝕜` is convex over `ℝ`. -/
 theorem convex_setOf_isDensityMatrix : Convex ℝ {ρ : Matrix m m 𝕜 | ρ.IsDensityMatrix} := by
   intro ρ₁ hρ₁ ρ₂ hρ₂ a b ha hb hab
   refine ⟨(hρ₁.posSemidef.smul ha).add (hρ₂.posSemidef.smul hb), ?_⟩
@@ -111,23 +63,17 @@ theorem convex_setOf_isDensityMatrix : Convex ℝ {ρ : Matrix m m 𝕜 | ρ.IsD
 
 variable [DecidableEq m]
 
-/-- The von Neumann entropy of a density matrix is nonnegative. -/
 theorem IsDensityMatrix.vonNeumannEntropy_nonneg {ρ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix) :
     0 ≤ ρ.vonNeumannEntropy := hρ.posSemidef.vonNeumannEntropy_nonneg hρ.re_trace.le
 
-/-- The von Neumann entropy of a density matrix is bounded above by `log (card m)`. -/
 theorem IsDensityMatrix.vonNeumannEntropy_le_log_card {ρ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix) :
     ρ.vonNeumannEntropy ≤ Real.log (Fintype.card m) :=
   hρ.posSemidef.vonNeumannEntropy_le_log_card hρ.trace
 
-/-- On a nonempty index type `m`, the maximally mixed state `(card m)⁻¹ • 1` is positive
-definite. -/
 theorem posDef_inv_card_smul_one [Nonempty m] :
     ((Fintype.card m : ℝ)⁻¹ • (1 : Matrix m m 𝕜)).PosDef :=
   PosDef.one.smul (inv_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos))
 
-/-- On a nonempty index type `m`, the maximally mixed state `(card m)⁻¹ • 1` is a density
-matrix. -/
 theorem isDensityMatrix_inv_card_smul_one [Nonempty m] :
     ((Fintype.card m : ℝ)⁻¹ • (1 : Matrix m m 𝕜)).IsDensityMatrix := by
   have hcard : (Fintype.card m : 𝕜) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
@@ -135,8 +81,6 @@ theorem isDensityMatrix_inv_card_smul_one [Nonempty m] :
   rw [trace_smul, trace_one, RCLike.real_smul_eq_coe_mul, RCLike.ofReal_inv, RCLike.ofReal_natCast,
     inv_mul_cancel₀ hcard]
 
-/-- The maximally mixed state `(card m)⁻¹ • 1` achieves the maximal von Neumann entropy
-`log (card m)`. -/
 @[simp, grind =]
 theorem vonNeumannEntropy_inv_card_smul_one [Nonempty m] :
     ((Fintype.card m : ℝ)⁻¹ • (1 : Matrix m m 𝕜)).vonNeumannEntropy =
@@ -149,20 +93,16 @@ theorem vonNeumannEntropy_inv_card_smul_one [Nonempty m] :
 
 end DensityMatrixBasic
 
-/-! ### Section 2: Isometric Compression and Embedding Invariance -/
-
 section IsometryInvariance
 
 section ConjBasic
 
 variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m] [Fintype n]
 
-/-- Conjugating any square matrix by an isometry `W` (`Wᴴ * W = 1`) preserves the trace. -/
 theorem trace_conj_of_conjTranspose_mul_self {W : Matrix n m 𝕜} (hW : Wᴴ * W = 1)
     (X : Matrix m m 𝕜) : (W * X * Wᴴ).trace = X.trace := by
   rw [trace_mul_cycle, hW, one_mul]
 
-/-- Conjugation by an isometry `W` (`Wᴴ * W = 1`) preserves and reflects Hermiticity. -/
 theorem isHermitian_conj_iff_of_conjTranspose_mul_self {W : Matrix n m 𝕜} (hW : Wᴴ * W = 1)
     {ρ : Matrix m m 𝕜} : (W * ρ * Wᴴ).IsHermitian ↔ ρ.IsHermitian := by
   refine ⟨fun h ↦ ?_, fun h ↦ by
@@ -178,8 +118,6 @@ theorem isHermitian_conj_iff_of_conjTranspose_mul_self {W : Matrix n m 𝕜} (hW
       _ = ρ := by rw [hW, one_mul, mul_one]
   rwa [hlhs, hrhs] at h1
 
-/-- Conjugation by an isometry `W` (`Wᴴ * W = 1`) preserves and reflects positive
-semidefiniteness. -/
 theorem posSemidef_conj_iff_of_conjTranspose_mul_self {W : Matrix n m 𝕜} (hW : Wᴴ * W = 1)
     {ρ : Matrix m m 𝕜} : (W * ρ * Wᴴ).PosSemidef ↔ ρ.PosSemidef := by
   refine ⟨fun h ↦ ?_, fun h ↦ h.mul_mul_conjTranspose_same W⟩
@@ -188,14 +126,11 @@ theorem posSemidef_conj_iff_of_conjTranspose_mul_self {W : Matrix n m 𝕜} (hW 
       _ = ρ := by rw [hW, one_mul, mul_one]
   simpa only [hback] using h.conjTranspose_mul_mul_same W
 
-/-- Conjugating a density matrix by an isometry `W` (`Wᴴ * W = 1`) yields a density matrix. -/
 theorem IsDensityMatrix.conj_of_conjTranspose_mul_self {W : Matrix n m 𝕜} (hW : Wᴴ * W = 1)
     {ρ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix) : (W * ρ * Wᴴ).IsDensityMatrix :=
   ⟨hρ.posSemidef.mul_mul_conjTranspose_same W,
     (trace_conj_of_conjTranspose_mul_self hW ρ).trans hρ.trace⟩
 
-/-- Conjugation by an isometry `W` (`Wᴴ * W = 1`) preserves and reflects density-matrix
-membership. -/
 theorem isDensityMatrix_conj_iff_of_conjTranspose_mul_self {W : Matrix n m 𝕜} (hW : Wᴴ * W = 1)
     {ρ : Matrix m m 𝕜} : (W * ρ * Wᴴ).IsDensityMatrix ↔ ρ.IsDensityMatrix := by
   rw [isDensityMatrix_iff, isDensityMatrix_iff, posSemidef_conj_iff_of_conjTranspose_mul_self hW,
@@ -207,8 +142,6 @@ section ConjCFC
 
 variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
-/-- For any function `f : ℝ → ℝ` with `f 0 = 0`, the Hermitian functional calculus commutes with
-isometric conjugation `ρ ↦ W * ρ * Wᴴ` (`Wᴴ * W = 1`) for every matrix `ρ`. -/
 theorem cfc_conj_of_conjTranspose_mul_self {W : Matrix n m 𝕜} (hW : Wᴴ * W = 1)
     {f : ℝ → ℝ} (hf0 : f 0 = 0) (ρ : Matrix m m 𝕜) :
     cfc f (W * ρ * Wᴴ) = W * cfc f ρ * Wᴴ := by
@@ -236,8 +169,6 @@ theorem cfc_conj_of_conjTranspose_mul_self {W : Matrix n m 𝕜} (hW : Wᴴ * W 
       cfc_apply_of_not_predicate (R := ℝ) _ (mt isHermitian_iff_isSelfAdjoint.mpr hρ)]
     simp
 
-/-- The von Neumann entropy is invariant under isometric conjugation `ρ ↦ W * ρ * Wᴴ`
-(`Wᴴ * W = 1`) for every matrix `ρ`. -/
 theorem vonNeumannEntropy_conj_of_conjTranspose_mul_self {W : Matrix n m 𝕜} (hW : Wᴴ * W = 1)
     (ρ : Matrix m m 𝕜) : (W * ρ * Wᴴ).vonNeumannEntropy = ρ.vonNeumannEntropy := by
   rw [vonNeumannEntropy_def, vonNeumannEntropy_def,
@@ -265,8 +196,6 @@ private lemma conjTranspose_mul_self_submatrix_equiv {𝕜 m n : Type*} [RCLike 
     have hki : e k ≠ i := fun h ↦ hk (e.injective (by simpa using h))
     simp [hki]
 
-/-- Reindexing rows and columns along an equivalence `e : n ≃ m` preserves and reflects
-density-matrix membership. -/
 @[simp, grind =]
 theorem isDensityMatrix_submatrix_equiv {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [Fintype n]
     (e : n ≃ m) {ρ : Matrix m m 𝕜} :
@@ -276,8 +205,6 @@ theorem isDensityMatrix_submatrix_equiv {𝕜 m n : Type*} [RCLike 𝕜] [Fintyp
   exact isDensityMatrix_conj_iff_of_conjTranspose_mul_self
     (conjTranspose_mul_self_submatrix_equiv e)
 
-/-- Reindexing rows and columns along an equivalence `e : n ≃ m` preserves the von Neumann
-entropy. -/
 @[simp, grind =]
 theorem vonNeumannEntropy_submatrix_equiv {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n] (e : n ≃ m) (ρ : Matrix m m 𝕜) :
@@ -290,11 +217,8 @@ end SubmatrixEquiv
 
 end IsometryInvariance
 
-/-! ### Section 3: Trace-Exponential Bounds, Monotonicity, and Strict Convexity -/
-
 section TraceExp
 
-/-- A positive semidefinite matrix has zero real trace if and only if it is the zero matrix. -/
 theorem PosSemidef.re_trace_eq_zero_iff {𝕜 m : Type*} [RCLike 𝕜] [Fintype m]
     {A : Matrix m m 𝕜} (hA : A.PosSemidef) : RCLike.re A.trace = 0 ↔ A = 0 := by
   classical
@@ -306,7 +230,6 @@ theorem PosSemidef.re_trace_eq_zero_iff {𝕜 m : Type*} [RCLike 𝕜] [Fintype 
       (Finset.mem_univ i)
   exact hA.1.eigenvalues_eq_zero_iff.mp heig
 
-/-- A nonzero positive semidefinite matrix has strictly positive real trace. -/
 theorem PosSemidef.re_trace_pos_of_ne_zero {𝕜 m : Type*} [RCLike 𝕜] [Fintype m]
     {A : Matrix m m 𝕜} (hA : A.PosSemidef) (hne : A ≠ 0) : 0 < RCLike.re A.trace := by
   classical
@@ -317,61 +240,47 @@ theorem PosSemidef.re_trace_pos_of_ne_zero {𝕜 m : Type*} [RCLike 𝕜] [Finty
 
 variable {𝕜 m : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m]
 
-/-- For a Hermitian matrix `A`, the continuous functional calculus of `Real.exp` agrees with the
-normed-space matrix exponential `NormedSpace.exp A`. -/
 theorem IsHermitian.cfc_exp {A : Matrix m m 𝕜} (hA : A.IsHermitian) :
     cfc Real.exp A = NormedSpace.exp A := by
   open scoped Matrix.Norms.L2Operator in
   let : NormedAlgebra ℝ (Matrix m m 𝕜) := Matrix.l2OpNormedAlgebraReal
   exact CFC.real_exp_eq_normedSpace_exp hA.isSelfAdjoint
 
-/-- The trace of `exp A` for a Hermitian matrix `A` equals the sum of `exp (λᵢ(A))` in `ℝ`. -/
 theorem IsHermitian.re_trace_exp_eq_sum_exp_eigenvalues {A : Matrix m m 𝕜} (hA : A.IsHermitian) :
     RCLike.re (NormedSpace.exp A).trace = ∑ i, Real.exp (hA.eigenvalues i) := by
   rw [← hA.cfc_exp, hA.trace_cfc, map_sum]; simp only [RCLike.ofReal_re]
 
-/-- For a Hermitian matrix `A`, the trace of `exp A` lies in `ℝ` (`((re Tr (exp A) : ℝ) : 𝕜)`). -/
 theorem IsHermitian.trace_exp_eq_ofReal_re {A : Matrix m m 𝕜} (hA : A.IsHermitian) :
     (NormedSpace.exp A).trace = ((RCLike.re (NormedSpace.exp A).trace : ℝ) : 𝕜) := by
   rw [hA.re_trace_exp_eq_sum_exp_eigenvalues, ← hA.cfc_exp, hA.trace_cfc, RCLike.ofReal_sum]
 
-/-- For any Hermitian matrix `A`, `RCLike.re (exp A).trace` is nonnegative. -/
 theorem IsHermitian.re_trace_exp_nonneg {A : Matrix m m 𝕜} (hA : A.IsHermitian) :
     0 ≤ RCLike.re (NormedSpace.exp A).trace := by
   rw [hA.re_trace_exp_eq_sum_exp_eigenvalues]
   exact Finset.sum_nonneg fun i _ ↦ (Real.exp_pos (hA.eigenvalues i)).le
 
-/-- On a nonempty index type `m`, `RCLike.re (exp A).trace` is strictly positive for any Hermitian
-matrix `A`. -/
 theorem IsHermitian.re_trace_exp_pos [Nonempty m] {A : Matrix m m 𝕜} (hA : A.IsHermitian) :
     0 < RCLike.re (NormedSpace.exp A).trace := by
   rw [hA.re_trace_exp_eq_sum_exp_eigenvalues]
   exact Finset.sum_pos (fun i _ ↦ Real.exp_pos (hA.eigenvalues i)) Finset.univ_nonempty
 
-/-- Every exponentiated eigenvalue `exp (λᵢ(A))` of a Hermitian matrix `A` is bounded above by
-`RCLike.re (exp A).trace`. -/
 theorem IsHermitian.exp_eigenvalues_le_re_trace_exp {A : Matrix m m 𝕜} (hA : A.IsHermitian)
     (i : m) : Real.exp (hA.eigenvalues i) ≤ RCLike.re (NormedSpace.exp A).trace := by
   rw [hA.re_trace_exp_eq_sum_exp_eigenvalues]
   exact Finset.single_le_sum (fun j _ ↦ (Real.exp_pos (hA.eigenvalues j)).le) (Finset.mem_univ i)
 
-/-- Every eigenvalue `λᵢ(A)` of a Hermitian matrix `A` is bounded above by
-`log (RCLike.re (exp A).trace)`. -/
 theorem IsHermitian.eigenvalues_le_log_re_trace_exp {A : Matrix m m 𝕜} (hA : A.IsHermitian)
     (i : m) : hA.eigenvalues i ≤ Real.log (RCLike.re (NormedSpace.exp A).trace) := by
   have : Nonempty m := ⟨i⟩
   rw [← Real.exp_le_exp, Real.exp_log hA.re_trace_exp_pos]
   exact hA.exp_eigenvalues_le_re_trace_exp i
 
-/-- Lower log-sum-exp spectral bound: `maxEigenvalue ≤ log (RCLike.re (exp A).trace)`. -/
 theorem IsHermitian.maxEigenvalue_le_log_re_trace_exp [Nonempty m] {A : Matrix m m 𝕜}
     (hA : A.IsHermitian) :
     hA.maxEigenvalue ≤ Real.log (RCLike.re (NormedSpace.exp A).trace) := by
   obtain ⟨i, hi⟩ := hA.isGreatest_range_eigenvalues_maxEigenvalue.1
   exact hi ▸ hA.eigenvalues_le_log_re_trace_exp i
 
-/-- Upper log-sum-exp spectral bound:
-`log (RCLike.re (exp A).trace) ≤ maxEigenvalue + log (card m)`. -/
 theorem IsHermitian.log_re_trace_exp_le_maxEigenvalue_add_log_card [Nonempty m]
     {A : Matrix m m 𝕜} (hA : A.IsHermitian) :
     Real.log (RCLike.re (NormedSpace.exp A).trace) ≤
@@ -385,8 +294,6 @@ theorem IsHermitian.log_re_trace_exp_le_maxEigenvalue_add_log_card [Nonempty m]
   exact (Real.log_le_log hA.re_trace_exp_pos hsum).trans_eq <| by
     rw [Real.log_mul hcard.ne' (Real.exp_ne_zero _), Real.log_exp, add_comm]
 
-/-- The real trace-exponential functional `X ↦ RCLike.re (exp X).trace` on the real vector space of
-self-adjoint `m × m` matrices. -/
 def reTraceExpFun (X : selfAdjoint (Matrix m m 𝕜)) : ℝ :=
   RCLike.re (NormedSpace.exp (X : Matrix m m 𝕜)).trace
 
@@ -396,7 +303,6 @@ theorem reTraceExpFun_def (X : selfAdjoint (Matrix m m 𝕜)) :
 @[simp, grind =] theorem reTraceExpFun_apply (X : selfAdjoint (Matrix m m 𝕜)) :
     reTraceExpFun X = RCLike.re (NormedSpace.exp (X : Matrix m m 𝕜)).trace := by rfl
 
-/-- The Fréchet derivative `H ↦ RCLike.re (exp X * H).trace` of `Matrix.reTraceExpFun` at `X`. -/
 def reTraceExpGradCLM (X : selfAdjoint (Matrix m m 𝕜)) :
     selfAdjoint (Matrix m m 𝕜) →L[ℝ] ℝ :=
   (RCLike.reCLM (K := 𝕜)).comp (traceSpectralGradCLM Real.exp X)
@@ -411,8 +317,6 @@ theorem reTraceExpGradCLM_def (X : selfAdjoint (Matrix m m 𝕜)) :
   rw [reTraceExpGradCLM_def, ContinuousLinearMap.comp_apply, RCLike.reCLM_apply,
     traceSpectralGradCLM_apply, Real.deriv_exp, hX.cfc_exp]
 
-/-- **Fréchet derivative of the real trace-exponential functional**: at every `X`,
-`reTraceExpFun` has `ℝ`-Fréchet derivative `H ↦ RCLike.re (exp X * H).trace`. -/
 theorem hasFDerivAt_reTraceExpFun (X : selfAdjoint (Matrix m m 𝕜)) :
     HasFDerivAt reTraceExpFun (reTraceExpGradCLM X) X := by
   have hfun : (reTraceExpFun : selfAdjoint (Matrix m m 𝕜) → ℝ) =
@@ -438,9 +342,6 @@ private lemma hasDerivAt_reTraceExpFun_line (X H : selfAdjoint (Matrix m m 𝕜)
   simpa only [Function.comp_def, L, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.id_apply, one_smul] using hcomp
 
-/-- **Strict Loewner monotonicity of `Tr ∘ exp`**: if `A` is Hermitian, `B - A` is positive
-semidefinite (so `B` is automatically Hermitian), and `A ≠ B`, then
-`RCLike.re (exp A).trace < RCLike.re (exp B).trace`. -/
 theorem IsHermitian.re_trace_exp_strictMono {A B : Matrix m m 𝕜} (hA : A.IsHermitian)
     (hle : (B - A).PosSemidef) (hne : A ≠ B) :
     RCLike.re (NormedSpace.exp A).trace < RCLike.re (NormedSpace.exp B).trace := by
@@ -478,8 +379,6 @@ theorem IsHermitian.re_trace_exp_strictMono {A B : Matrix m m 𝕜} (hA : A.IsHe
   have hg1 : g 1 = RCLike.re (NormedSpace.exp B).trace := by simp [g, X, H]
   simpa only [hg0, hg1] using strictMono_of_deriv_pos hg'_pos zero_lt_one
 
-/-- **Loewner monotonicity of `Tr ∘ exp`**: if `A` is Hermitian and `B - A` is positive
-semidefinite, then `RCLike.re (exp A).trace ≤ RCLike.re (exp B).trace`. -/
 theorem IsHermitian.re_trace_exp_mono {A B : Matrix m m 𝕜} (hA : A.IsHermitian)
     (hle : (B - A).PosSemidef) :
     RCLike.re (NormedSpace.exp A).trace ≤ RCLike.re (NormedSpace.exp B).trace := by
@@ -487,8 +386,6 @@ theorem IsHermitian.re_trace_exp_mono {A B : Matrix m m 𝕜} (hA : A.IsHermitia
   · exact le_rfl
   · exact (hA.re_trace_exp_strictMono hle hne).le
 
-/-- **Strict convexity of the real trace-exponential functional** on `selfAdjoint (Matrix m m 𝕜)`.
--/
 theorem strictConvexOn_reTraceExpFun :
     StrictConvexOn ℝ Set.univ (reTraceExpFun (m := m) (𝕜 := 𝕜)) := by
   refine ⟨convex_univ, fun X _ Y _ hXY a b ha hb hab ↦ ?_⟩
@@ -551,15 +448,10 @@ theorem strictConvexOn_reTraceExpFun :
 
 end TraceExp
 
-/-! ### Section 4: Klein's Inequality Equality Case and the Gibbs Variational Principle -/
-
 section GibbsVariational
 
 variable {𝕜 m : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m]
 
-/-- **Equality characterization in Klein's inequality**: for positive semidefinite matrices `ρ` and
-`σ`, `RCLike.re (ρ.trace - σ.trace) = relativeEntropy ρ σ` holds in `EReal` if and only if
-`ρ = σ`. -/
 theorem PosSemidef.re_trace_sub_trace_eq_relativeEntropy_iff {ρ σ : Matrix m m 𝕜}
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
     ((RCLike.re (ρ.trace - σ.trace) : ℝ) : EReal) = relativeEntropy ρ σ ↔ ρ = σ := by
@@ -646,27 +538,20 @@ theorem PosSemidef.re_trace_sub_trace_eq_relativeEntropy_iff {ρ σ : Matrix m m
   simpa [toLpLin_apply, mulVec_single] using
     congrArg (fun L ↦ (L (PiLp.single 2 j (1 : 𝕜))).ofLp i) hlin
 
-/-- For positive semidefinite matrices `ρ` and `σ` of equal trace, `D(ρ ‖ σ) = 0 ↔ ρ = σ`. -/
 theorem PosSemidef.relativeEntropy_eq_zero_iff {ρ σ : Matrix m m 𝕜} (hρ : ρ.PosSemidef)
     (hσ : σ.PosSemidef) (htr : ρ.trace = σ.trace) :
     relativeEntropy ρ σ = 0 ↔ ρ = σ := by
   have hlhs : ((RCLike.re (ρ.trace - σ.trace) : ℝ) : EReal) = 0 := by simp [htr]
   rw [← hlhs, eq_comm]; exact hρ.re_trace_sub_trace_eq_relativeEntropy_iff hσ
 
-/-- The Umegaki relative entropy between any two density matrices is nonnegative. -/
 theorem IsDensityMatrix.relativeEntropy_nonneg {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix)
     (hσ : σ.IsDensityMatrix) : 0 ≤ relativeEntropy ρ σ :=
   hρ.posSemidef.relativeEntropy_nonneg hσ.posSemidef (hρ.trace.trans hσ.trace.symm)
 
-/-- The Umegaki relative entropy between two density matrices vanishes if and only if they are
-equal. -/
 theorem IsDensityMatrix.relativeEntropy_eq_zero_iff {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix)
     (hσ : σ.IsDensityMatrix) : relativeEntropy ρ σ = 0 ↔ ρ = σ :=
   hρ.posSemidef.relativeEntropy_eq_zero_iff hσ.posSemidef (hρ.trace.trans hσ.trace.symm)
 
-/-- The *Gibbs density matrix* `(re Tr (exp (-ε⁻¹ • H)))⁻¹ • exp (-ε⁻¹ • H)` of a Hamiltonian `H`
-at temperature parameter `ε : ℝ` (with Lean's `0⁻¹ = 0` giving the maximally mixed state at
-`ε = 0`). -/
 def gibbsDensity (H : Matrix m m 𝕜) (ε : ℝ) : Matrix m m 𝕜 :=
   (RCLike.re (NormedSpace.exp (-(ε⁻¹ • H))).trace)⁻¹ • NormedSpace.exp (-(ε⁻¹ • H))
 
@@ -674,8 +559,6 @@ theorem gibbsDensity_def (H : Matrix m m 𝕜) (ε : ℝ) :
     gibbsDensity H ε =
       (RCLike.re (NormedSpace.exp (-(ε⁻¹ • H))).trace)⁻¹ • NormedSpace.exp (-(ε⁻¹ • H)) := by rfl
 
-/-- The *Gibbs free energy* `-ε * log (re Tr (exp (-ε⁻¹ • H)))` of a Hamiltonian `H` at
-temperature parameter `ε : ℝ`. -/
 def gibbsFreeEnergy (H : Matrix m m 𝕜) (ε : ℝ) : ℝ :=
   -ε * Real.log (RCLike.re (NormedSpace.exp (-(ε⁻¹ • H))).trace)
 
@@ -689,15 +572,11 @@ theorem gibbsFreeEnergy_def (H : Matrix m m 𝕜) (ε : ℝ) :
     gibbsDensity H 0 = (Fintype.card m : ℝ)⁻¹ • (1 : Matrix m m 𝕜) := by
   simp [gibbsDensity_def, Matrix.trace_one]
 
-/-- For a Hermitian Hamiltonian `H` on a nonempty index type `m` and any `ε : ℝ`, `gibbsDensity H ε`
-is positive definite. -/
 theorem IsHermitian.posDef_gibbsDensity [Nonempty m] {H : Matrix m m 𝕜} (hH : H.IsHermitian)
     (ε : ℝ) : (gibbsDensity H ε).PosDef := by
   have hK : (-(ε⁻¹ • H)).IsHermitian := (hH.smul (IsSelfAdjoint.all ε⁻¹)).neg
   exact hK.posDef_exp.smul (inv_pos.mpr hK.re_trace_exp_pos)
 
-/-- For a Hermitian Hamiltonian `H` on a nonempty index type `m` and any `ε : ℝ`, `gibbsDensity H ε`
-is a density matrix. -/
 theorem IsHermitian.isDensityMatrix_gibbsDensity [Nonempty m] {H : Matrix m m 𝕜}
     (hH : H.IsHermitian) (ε : ℝ) : (gibbsDensity H ε).IsDensityMatrix := by
   set K : Matrix m m 𝕜 := -(ε⁻¹ • H)
@@ -708,8 +587,6 @@ theorem IsHermitian.isDensityMatrix_gibbsDensity [Nonempty m] {H : Matrix m m �
   rw [trace_smul, hK.trace_exp_eq_ofReal_re, RCLike.real_smul_eq_coe_mul, ← RCLike.ofReal_mul,
     inv_mul_cancel₀ hK.re_trace_exp_pos.ne', RCLike.ofReal_one]
 
-/-- Matrix logarithm of the Gibbs density matrix:
-`log (gibbsDensity H ε) = -(ε⁻¹ • H) - log Z • 1`. -/
 theorem IsHermitian.cfc_log_gibbsDensity [Nonempty m] {H : Matrix m m 𝕜} (hH : H.IsHermitian)
     (ε : ℝ) :
     cfc Real.log (gibbsDensity H ε) =
@@ -732,9 +609,6 @@ theorem IsHermitian.cfc_log_gibbsDensity [Nonempty m] {H : Matrix m m 𝕜} (hH 
     hK.sub (isHermitian_one.smul (IsSelfAdjoint.all (Real.log Z)))
   rw [← hexp_eq, harg_herm.cfc_log_exp]
 
-/-- Bridge to `TauCeti`'s C⋆-algebraic `Matrix.gibbsState` over `ℂ`: for every inverse temperature
-`β : ℝ` and observable `x : Matrix m m ℂ`, `gibbsState H hH β x = (gibbsDensity H β⁻¹ * x).trace`.
--/
 theorem IsHermitian.gibbsState_apply_eq_trace_gibbsDensity_mul [Nonempty m] {H : Matrix m m ℂ}
     (hH : H.IsHermitian) (β : ℝ) (x : Matrix m m ℂ) :
     gibbsState H hH β x = (gibbsDensity H β⁻¹ * x).trace := by
@@ -748,9 +622,6 @@ theorem IsHermitian.gibbsState_apply_eq_trace_gibbsDensity_mul [Nonempty m] {H :
     Complex.ofReal_inv]
   rfl
 
-/-- **Exact relative-entropy free-energy identity**: for any Hermitian Hamiltonian `H`, temperature
-`ε > 0`, and density matrix `ρ`,
-`D(ρ ‖ gibbsDensity H ε) = ε⁻¹ * (re Tr (H * ρ) - ε * S(ρ) - gibbsFreeEnergy H ε)`. -/
 theorem IsHermitian.relativeEntropy_gibbsDensity {H ρ : Matrix m m 𝕜} (hH : H.IsHermitian)
     {ε : ℝ} (hε : 0 < ε) (hρ : ρ.IsDensityMatrix) :
     relativeEntropy ρ (gibbsDensity H ε) =
@@ -772,8 +643,6 @@ theorem IsHermitian.relativeEntropy_gibbsDensity {H ρ : Matrix m m 𝕜} (hH : 
   field_simp [hε.ne']
   ring
 
-/-- **Gibbs variational principle (inequality)**: for any Hermitian Hamiltonian `H`, temperature
-`ε > 0`, and density matrix `ρ`, `gibbsFreeEnergy H ε ≤ re Tr (H * ρ) - ε * S(ρ)`. -/
 theorem IsHermitian.gibbsFreeEnergy_le {H ρ : Matrix m m 𝕜} (hH : H.IsHermitian)
     {ε : ℝ} (hε : 0 < ε) (hρ : ρ.IsDensityMatrix) :
     gibbsFreeEnergy H ε ≤ RCLike.re (H * ρ).trace - ε * ρ.vonNeumannEntropy := by
@@ -783,9 +652,6 @@ theorem IsHermitian.gibbsFreeEnergy_le {H ρ : Matrix m m 𝕜} (hH : H.IsHermit
     mul_nonneg_iff_of_pos_left (inv_pos.mpr hε)] at hnn
   linarith
 
-/-- **Gibbs variational principle (equality characterization)**: for any Hermitian Hamiltonian `H`,
-temperature `ε > 0`, and density matrix `ρ`, `re Tr (H * ρ) - ε * S(ρ) = gibbsFreeEnergy H ε`
-if and only if `ρ = gibbsDensity H ε`. -/
 theorem IsHermitian.gibbsFreeEnergy_eq_iff {H ρ : Matrix m m 𝕜} (hH : H.IsHermitian)
     {ε : ℝ} (hε : 0 < ε) (hρ : ρ.IsDensityMatrix) :
     RCLike.re (H * ρ).trace - ε * ρ.vonNeumannEntropy = gibbsFreeEnergy H ε ↔
@@ -795,16 +661,12 @@ theorem IsHermitian.gibbsFreeEnergy_eq_iff {H ρ : Matrix m m 𝕜} (hH : H.IsHe
     hH.relativeEntropy_gibbsDensity hε hρ, ← EReal.coe_zero, EReal.coe_eq_coe_iff,
     mul_eq_zero, or_iff_right (inv_ne_zero hε.ne'), sub_eq_zero]
 
-/-- Evaluating the Helmholtz free-energy functional at `gibbsDensity H ε` recovers
-`gibbsFreeEnergy H ε`. -/
 theorem IsHermitian.gibbsFreeEnergy_eq_re_trace_sub_vonNeumannEntropy [Nonempty m]
     {H : Matrix m m 𝕜} (hH : H.IsHermitian) {ε : ℝ} (hε : 0 < ε) :
     RCLike.re (H * gibbsDensity H ε).trace - ε * (gibbsDensity H ε).vonNeumannEntropy =
       gibbsFreeEnergy H ε :=
   (hH.gibbsFreeEnergy_eq_iff hε (hH.isDensityMatrix_gibbsDensity ε)).mpr rfl
 
-/-- The unnormalized von Neumann entropy Legendre conjugate
-`Y ↦ RCLike.re (exp (Y - 1)).trace` over the positive semidefinite cone. -/
 def entropyLegendre (Y : Matrix m m 𝕜) : ℝ := RCLike.re (NormedSpace.exp (Y - 1)).trace
 
 theorem entropyLegendre_def (Y : Matrix m m 𝕜) :
@@ -813,8 +675,6 @@ theorem entropyLegendre_def (Y : Matrix m m 𝕜) :
 @[simp, grind =] theorem entropyLegendre_apply (Y : Matrix m m 𝕜) :
     entropyLegendre Y = RCLike.re (NormedSpace.exp (Y - 1)).trace := by rfl
 
-/-- **Unnormalized entropy Legendre inequality**: for any Hermitian matrix `Y` and positive
-semidefinite matrix `Γ`, `re Tr (Y * Γ) + S(Γ) ≤ re Tr (exp (Y - 1))`. -/
 theorem IsHermitian.le_entropyLegendre {Y Γ : Matrix m m 𝕜} (hY : Y.IsHermitian)
     (hΓ : Γ.PosSemidef) :
     RCLike.re (Y * Γ).trace + Γ.vonNeumannEntropy ≤ entropyLegendre Y := by
@@ -828,9 +688,6 @@ theorem IsHermitian.le_entropyLegendre {Y Γ : Matrix m m 𝕜} (hY : Y.IsHermit
     map_sub] at hklein
   linarith [entropyLegendre_def Y]
 
-/-- **Equality characterization for the unnormalized entropy Legendre transform**: for Hermitian `Y`
-and positive semidefinite `Γ`, `re Tr (Y * Γ) + S(Γ) = re Tr (exp (Y - 1))` holds if and only if
-`Γ = exp (Y - 1)`. -/
 theorem IsHermitian.eq_entropyLegendre_iff {Y Γ : Matrix m m 𝕜} (hY : Y.IsHermitian)
     (hΓ : Γ.PosSemidef) :
     RCLike.re (Y * Γ).trace + Γ.vonNeumannEntropy = entropyLegendre Y ↔
@@ -845,8 +702,6 @@ theorem IsHermitian.eq_entropyLegendre_iff {Y Γ : Matrix m m 𝕜} (hY : Y.IsHe
     entropyLegendre_def]
   constructor <;> intro h <;> linarith
 
-/-- Temperature-rescaled unnormalized Legendre bound (`ε > 0`): for Hermitian `Y` and positive
-semidefinite `Γ`, `re Tr (Y * Γ) + ε * S(Γ) ≤ ε * re Tr (exp (ε⁻¹ • Y - 1))`. -/
 theorem IsHermitian.re_trace_mul_add_vonNeumannEntropy_le {Y Γ : Matrix m m 𝕜} (hY : Y.IsHermitian)
     {ε : ℝ} (hε : 0 < ε) (hΓ : Γ.PosSemidef) :
     RCLike.re (Y * Γ).trace + ε * Γ.vonNeumannEntropy ≤
@@ -857,8 +712,6 @@ theorem IsHermitian.re_trace_mul_add_vonNeumannEntropy_le {Y Γ : Matrix m m �
     ← mul_assoc, mul_inv_cancel₀ hε.ne', one_mul, entropyLegendre_apply] at h1
   exact h1
 
-/-- Equality characterization for the temperature-rescaled unnormalized Legendre bound (`ε > 0`).
--/
 theorem IsHermitian.re_trace_mul_add_vonNeumannEntropy_eq_iff {Y Γ : Matrix m m 𝕜}
     (hY : Y.IsHermitian) {ε : ℝ} (hε : 0 < ε) (hΓ : Γ.PosSemidef) :
     RCLike.re (Y * Γ).trace + ε * Γ.vonNeumannEntropy =
@@ -875,14 +728,8 @@ theorem IsHermitian.re_trace_mul_add_vonNeumannEntropy_eq_iff {Y Γ : Matrix m m
 
 end GibbsVariational
 
-/-! ### Section 5: Non-Vacuity Witness and Hypothesis-Sharpness Counterexample -/
-
 section Witnesses
 
-/-- **Non-commuting two-level Pauli-X witness**: on `Fin 2` over `ℂ` at temperature `ε = 1`, the
-off-diagonal Pauli-X Hamiltonian `H` is Hermitian, its Gibbs density matrix `gibbsDensity H 1` is
-positive definite and a density matrix strictly distinct from the maximally mixed state
-`(2⁻¹ : ℝ) • 1`, and strictly lowers the free energy below that of `(2⁻¹ : ℝ) • 1`. -/
 theorem exists_pauliX_gibbsDensity_strict_freeEnergy :
     ∃ H : Matrix (Fin 2) (Fin 2) ℂ,
       H.IsHermitian ∧ H 0 1 ≠ 0 ∧ (gibbsDensity H 1).PosDef ∧
@@ -923,9 +770,6 @@ theorem exists_pauliX_gibbsDensity_strict_freeEnergy :
   exact ⟨H, hH, hH01, hH.posDef_gibbsDensity 1, hH.isDensityMatrix_gibbsDensity 1,
     hne, hlt, hval⟩
 
-/-- **Sharpness counterexample for `PosSemidef` in `IsDensityMatrix`**: the Hermitian diagonal
-matrix `diag(2, -1)` on `Fin 2` over `ℂ` has unit trace (`trace = 1`) yet fails to be positive
-semidefinite and hence is not a density matrix. -/
 theorem exists_isHermitian_trace_one_not_isDensityMatrix :
     ∃ M : Matrix (Fin 2) (Fin 2) ℂ,
       M.IsHermitian ∧ M.trace = 1 ∧ ¬M.PosSemidef ∧ ¬M.IsDensityMatrix := by

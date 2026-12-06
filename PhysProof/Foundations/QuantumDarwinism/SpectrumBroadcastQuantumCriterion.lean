@@ -1,32 +1,9 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumRecordNondisturbance
 import QuantumInfo.Finite.Entropy.Relative
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastDiagonalCriterion
 
-/- @dashboard
-id: spectrum_broadcast_quantum_criterion
-label: Quantum entropy and product criterion
-phase: 6
-difficulty: very-hard
-blocks:
-blockedBy: finite_quantum_record_nondisturbance
-desc: Actual quantum relative entropy, marginal products and fixed-pointer SBS.
-relevance: Earns independence from entropy equality with singular supports retained.
-integrity: 100
-findings: 0
-contagion: 0
----
-# Quantum entropy and actual products
+/-! Quantum entropy and product criterion — Actual quantum relative entropy, marginal products and fixed-pointer SBS. -/
 
-The original opaque Quantum Darwinism interfaces remain unchanged. The proofs
-here use actual finite density matrices and retain zero eigenvalues explicitly.
-Neither admitted quantum DPI nor joint convexity is used.
--/
-
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder Kronecker
 open HermitianMat
@@ -38,11 +15,9 @@ open PhysProof.InformationTheory
 
 variable {d : Type*} [Fintype d] [DecidableEq d]
 
-/-- The actual change of orthonormal eigenbasis between two Hermitian matrices. -/
 def overlapUnitary (A B : HermitianMat d ℂ) : Matrix.unitaryGroup d ℂ :=
   star A.H.eigenvectorUnitary * B.H.eigenvectorUnitary
 
-/-- Squared spectral overlaps, with both row and column sums equal to one. -/
 def spectralWeight (A B : HermitianMat d ℂ) (i j : d) : ℝ :=
   ‖overlapUnitary A B i j‖ ^ 2
 
@@ -86,7 +61,6 @@ theorem inner_diagonal_conj (a b : d → ℝ) (C : Matrix d d ℂ) :
   rw [inner_eq_re_trace, ht]
   simp [Complex.mul_conj, Complex.normSq_eq_norm_sq, -Complex.ofReal_pow]
 
-/-- Spectral functional calculus uses the original eigenbases, including repeated eigenvalues. -/
 theorem inner_cfc_spectral (A B : HermitianMat d ℂ) (f g : ℝ → ℝ) :
     ⟪A.cfc f, B.cfc g⟫ = ∑ i, ∑ j,
       f (A.H.eigenvalues i) * g (B.H.eigenvalues j) * spectralWeight A B i j := by
@@ -118,7 +92,6 @@ theorem spectral_support (ρ σ : MState d) (h : σ.M.ker ≤ ρ.M.ker)
     ((mem_ker_iff_mulVec_zero ρ.M _).mp (h hv)) i hi
   rw [spectralWeight_eq_inner, hz, norm_zero, _root_.zero_pow (by omega), mul_zero]
 
-/-- A normalized spectral coupling, weighted by the first state's eigenvalues. -/
 def spectralLeft (ρ σ : MState d) : FinDist (d × d) where
   prob ij := ρ.M.H.eigenvalues ij.1 * spectralWeight ρ.M σ.M ij.1 ij.2
   nonneg ij := mul_nonneg (ρ.psd.eigenvalues_nonneg _) (spectralWeight_nonneg _ _ _ _)
@@ -127,7 +100,6 @@ def spectralLeft (ρ σ : MState d) : FinDist (d × d) where
     simp_rw [← Finset.mul_sum, spectralWeight_row, mul_one]
     rw [sum_eigenvalues_eq_trace, ρ.tr]
 
-/-- The same overlaps, weighted by the second state's eigenvalues. -/
 def spectralRight (ρ σ : MState d) : FinDist (d × d) where
   prob ij := σ.M.H.eigenvalues ij.2 * spectralWeight ρ.M σ.M ij.1 ij.2
   nonneg ij := mul_nonneg (σ.psd.eigenvalues_nonneg _) (spectralWeight_nonneg _ _ _ _)
@@ -145,7 +117,6 @@ theorem spectral_domination (ρ σ : MState d) (h : σ.M.ker ≤ ρ.M.ker) :
   · exact spectral_support ρ σ h i j hb
   · rw [hw, mul_zero]
 
-/-- Cancellation is only used on nonzero support; zero spectral weights remain valid. -/
 theorem weighted_log_ratio (a b w : ℝ) (hs : b = 0 → a * w = 0) :
     (a*w) * Real.log ((a*w)/(b*w)) = a*w*(Real.log a - Real.log b) := by
   by_cases ha : a = 0
@@ -166,7 +137,6 @@ theorem inner_cross_log (A B : HermitianMat d ℂ) :
   simpa only [cfc_id, id_eq, HermitianMat.log] using
     inner_cfc_spectral A B id Real.log
 
-/-- The actual quantum relative-entropy trace equals finite KL in the spectral coupling. -/
 theorem relative_inner_eq_kl (ρ σ : MState d) (h : σ.M.ker ≤ ρ.M.ker) :
     ⟪ρ.M,ρ.M.log - σ.M.log⟫ = klDivD (spectralLeft ρ σ) (spectralRight ρ σ) := by
   rw [HermitianMat.inner_sub_left, inner_self_log, inner_cross_log]
@@ -210,7 +180,6 @@ theorem norm_sub_sq_spectral (A B : HermitianMat d ℂ) :
   intro j _
   ring
 
-/-- Equality of the two spectral couplings forces equality of the original operators. -/
 theorem spectral_equal_states (ρ σ : MState d)
     (h : spectralLeft ρ σ = spectralRight ρ σ) : ρ = σ := by
   have hsq : ‖ρ.M-σ.M‖^2 = 0 := by
@@ -231,8 +200,6 @@ theorem spectral_equal_states (ρ σ : MState d)
   have hM : ρ.M = σ.M := sub_eq_zero.mp (norm_eq_zero.mp (eq_zero_of_pow_eq_zero hsq))
   exact MState.ext hM
 
-/-- The Umegaki trace is nonnegative on the actual support, without the admitted
-proof embedded in the upstream general Rényi definition. -/
 theorem relative_inner_nonneg (ρ σ : MState d) (h : σ.M.ker ≤ ρ.M.ker) :
     0 ≤ ⟪ρ.M,ρ.M.log - σ.M.log⟫ := by
   rw [relative_inner_eq_kl ρ σ h]
@@ -247,10 +214,6 @@ theorem relative_inner_eq_zero_iff (ρ σ : MState d) (h : σ.M.ker ≤ ρ.M.ker
   · rintro rfl
     simp
 
-/-- Actual finite Umegaki entropy with infinity for support mismatch. The use of
-`ofReal` is justified by `relative_inner_nonneg`; it does not hide a negative trace.
-The upstream `qRelativeEnt` definition embeds an admitted proof of general Rényi
-nonnegativity, so naming it would itself contaminate a strict kernel closure. -/
 def umegakiEntropy (ρ σ : MState d) : ENNReal := by
   classical
   exact if σ.M.ker ≤ ρ.M.ker then ENNReal.ofReal ⟪ρ.M,ρ.M.log - σ.M.log⟫ else ⊤
@@ -285,7 +248,6 @@ theorem inner_one_kron (M : HermitianMat (a × b) ℂ) (Y : HermitianMat b ℂ) 
   simp only [inner_eq_re_trace, kronecker_mat, mat_one, traceLeft_mat]
   exact congrArg Complex.re (Matrix.trace_mul_one_kron_right M.mat Y.mat)
 
-/-- The actual joint state is supported on the support of its first marginal. -/
 theorem marginal_support_left_mul (ρ : MState (a × b)) :
     ρ.m * (ρ.traceRight.M.supportProj.mat ⊗ₖ (1 : Matrix b b ℂ)) = ρ.m := by
   let P := ρ.traceRight.M.supportProj
@@ -304,7 +266,6 @@ theorem marginal_support_left_mul (ρ : MState (a × b)) :
   rw [mul_sub, mul_one, sub_eq_zero] at hmul
   exact hmul.symm
 
-/-- The second marginal's support also contains the actual joint state. -/
 theorem marginal_support_right_mul (ρ : MState (a × b)) :
     ρ.m * ((1 : Matrix a a ℂ) ⊗ₖ ρ.traceLeft.M.supportProj.mat) = ρ.m := by
   let P := ρ.traceLeft.M.supportProj
@@ -323,7 +284,6 @@ theorem marginal_support_right_mul (ρ : MState (a × b)) :
   rw [mul_sub, mul_one, sub_eq_zero] at hmul
   exact hmul.symm
 
-/-- Support containment in the product of the actual marginals is earned from positivity. -/
 theorem marginal_product_kernel_le (ρ : MState (a × b)) :
     (ρ.traceRight ⊗ᴹ ρ.traceLeft).M.ker ≤ ρ.M.ker := by
   let A := ρ.traceRight.M
@@ -350,8 +310,6 @@ theorem marginal_product_kernel_le (ρ : MState (a × b)) :
   rw [← Matrix.mulVec_mulVec, hpv, Matrix.mulVec_zero] at hh
   exact hh.symm
 
-/-- The logarithm of a singular marginal product has support projections;
-those projections are removed using the earned support of the actual joint state. -/
 theorem inner_marginal_product_log (ρ : MState (a × b)) :
     ⟪ρ.M,(ρ.traceRight ⊗ᴹ ρ.traceLeft).M.log⟫ =
       ⟪ρ.traceRight.M,ρ.traceRight.M.log⟫ + ⟪ρ.traceLeft.M,ρ.traceLeft.M.log⟫ := by
@@ -379,7 +337,6 @@ theorem inner_marginal_product_log (ρ : MState (a × b)) :
     rw [hf, ← mul_assoc, hr, Matrix.trace_mul_one_kron_right]
     rfl
 
-/-- Exact mutual information equals the actual Umegaki trace, including singular marginals. -/
 theorem relative_inner_eq_mutualInfo (ρ : MState (a × b)) :
     ⟪ρ.M,ρ.M.log - (ρ.traceRight ⊗ᴹ ρ.traceLeft).M.log⟫ = qMutualInfo ρ := by
   rw [HermitianMat.inner_sub_left, inner_marginal_product_log]
@@ -393,7 +350,6 @@ theorem mutualInfo_nonneg (ρ : MState (a × b)) : 0 ≤ qMutualInfo ρ := by
   rw [← relative_inner_eq_mutualInfo]
   exact relative_inner_nonneg _ _ (marginal_product_kernel_le ρ)
 
-/-- Zero quantum mutual information is equivalent to the actual operator product. -/
 theorem mutualInfo_zero_iff_product (ρ : MState (a × b)) :
     qMutualInfo ρ = 0 ↔ ρ = ρ.traceRight ⊗ᴹ ρ.traceLeft := by
   rw [← relative_inner_eq_mutualInfo]
@@ -405,7 +361,6 @@ theorem umegakiEntropy_marginal_product (ρ : MState (a × b)) :
 
 variable {c ι : Type*} [Fintype c] [DecidableEq c] [Fintype ι] [DecidableEq ι]
 
-/-- Full three-party correlation splits into two genuine quantum mutual informations. -/
 theorem totalCorrelation_split (τ : MState (a × b × c)) :
     totalCorrelation τ = qMutualInfo τ + qMutualInfo τ.traceLeft := by
   simp only [totalCorrelation, qMutualInfo]
@@ -415,7 +370,6 @@ theorem totalCorrelation_nonneg (τ : MState (a × b × c)) : 0 ≤ totalCorrela
   rw [totalCorrelation_split]
   exact add_nonneg (mutualInfo_nonneg τ) (mutualInfo_nonneg τ.traceLeft)
 
-/-- Vanishing full correlation earns the product of all three actual quantum marginals. -/
 theorem totalCorrelation_zero_iff (τ : MState (a × b × c)) :
     totalCorrelation τ = 0 ↔ τ = τ.traceRight.prod
       (τ.traceLeft.traceRight.prod τ.traceLeft.traceLeft) := by
@@ -436,7 +390,6 @@ theorem totalCorrelation_zero_iff (τ : MState (a × b × c)) :
     rw [(mutualInfo_zero_iff_product τ).mpr h1,
       (mutualInfo_zero_iff_product τ.traceLeft).mpr h2, add_zero]
 
-/-- Full conditional correlation for arbitrary quantum conditional blocks. -/
 def quantumConditionalCorrelation (p : ProbDistribution ι) (τ : ι → MState (a × b × c)) : ℝ :=
   ∑ s, (p s : ℝ) * totalCorrelation (τ s)
 
@@ -462,7 +415,6 @@ theorem quantumConditionalCorrelation_zero_iff (p : ProbDistribution ι)
     · have hz : (p s : ℝ) = 0 := le_antisymm (not_lt.mp hs) Prob.zero_le_coe
       rw [hz, zero_mul]
 
-/-- The actual cq density matrix has precisely the conditional quantum blocks. -/
 theorem quantum_cq_blocks (p : ProbDistribution ι) (τ : ι → MState d)
     (s t : ι) (e f : d) :
     (FiniteQuantumRecordNondisturbance.cqState p τ).m (s,e) (t,f) =
@@ -480,7 +432,6 @@ theorem quantum_cq_blocks (p : ProbDistribution ι) (τ : ι → MState d)
     simp [ProbDistribution.constant, ProbDistribution.funlike_apply, apply_ite]
   · simp [hst]
 
-/-- Cancellation of positive pointer weights earns actual conditional product matrices. -/
 theorem quantum_cq_product_blocks_iff (p : ProbDistribution ι)
     (τ : ι → MState (a × b × c))
     (A : ι → MState a) (B : ι → MState b) (C : ι → MState c) :
@@ -508,13 +459,10 @@ theorem quantum_cq_product_blocks_iff (p : ProbDistribution ι)
         rw [hz', zero_mul, zero_mul]
     · simp [hst]
 
-/-- Actual active local records, defined from the quantum conditional marginals. -/
 def QuantumOrthogonalRecords (p : ProbDistribution ι) (τ : ι → MState (a × b × c)) : Prop :=
   ActiveOrthogonal p (fun s => (τ s).traceRight)
     (fun s => (τ s).traceLeft.traceRight) (fun s => (τ s).traceLeft.traceLeft)
 
-/-- An exact finite arbitrary-quantum SBS criterion at a fixed classical pointer basis.
-The full product is a conclusion of entropy equality, and inactive blocks stay unrestricted. -/
 theorem quantum_sbs_iff (p : ProbDistribution ι) (τ : ι → MState (a × b × c)) :
     FixedPointerSBS3 p (FiniteQuantumRecordNondisturbance.cqState p τ) ↔
       QuantumOrthogonalRecords p τ ∧ quantumConditionalCorrelation p τ = 0 := by
@@ -538,7 +486,6 @@ theorem quantum_sbs_iff (p : ProbDistribution ι) (τ : ι → MState (a × b ×
     exact (quantum_cq_product_blocks_iff p τ _ _ _).mpr
       ((quantumConditionalCorrelation_zero_iff p τ).mp hzero)
 
-/-- Each actual marginal ensemble admits a perfect Born-rule POVM readout. -/
 def PerfectLocalReadout (p : ProbDistribution ι) (τ : ι → MState (a × b × c)) : Prop :=
   (∃ Λ : POVM ι a, weightedSuccess p (fun s => (τ s).traceRight) Λ = 1) ∧
   (∃ Λ : POVM ι b, weightedSuccess p (fun s => (τ s).traceLeft.traceRight) Λ = 1) ∧
@@ -562,15 +509,12 @@ theorem perfectLocalReadout_iff (p : ProbDistribution ι) (τ : ι → MState (a
     · intro s t hst hs ht
       exact (h s t (Prob.zero_lt_coe hs) (Prob.zero_lt_coe ht) hst).2.2
 
-/-- Operational perfect local records and zero full quantum conditional correlation
-are exactly the content-bearing fixed-pointer SBS property. -/
 theorem quantum_sbs_iff_perfect_readout (p : ProbDistribution ι)
     (τ : ι → MState (a × b × c)) :
     FixedPointerSBS3 p (FiniteQuantumRecordNondisturbance.cqState p τ) ↔
       PerfectLocalReadout p τ ∧ quantumConditionalCorrelation p τ = 0 := by
   rw [quantum_sbs_iff, perfectLocalReadout_iff]
 
-/-- Finiteness is exactly support containment; infinity is not projected to a real zero. -/
 theorem umegakiEntropy_ne_top_iff (ρ σ : MState d) :
     umegakiEntropy ρ σ ≠ ⊤ ↔ σ.M.ker ≤ ρ.M.ker := by
   classical
@@ -592,7 +536,6 @@ theorem totalCorrelation_product (A : MState a) (B : MState b) (C : MState c) :
   apply (totalCorrelation_zero_iff _).mpr
   simp
 
-/-- Mixed full-rank noncommuting states have strictly positive finite Umegaki entropy. -/
 theorem mixed_noncommuting_entropy_control :
     let r : Prob := ⟨1/2, by constructor <;> norm_num⟩
     0 < (zState r).m.det.re ∧ 0 < (xState r).m.det.re ∧
@@ -612,7 +555,6 @@ theorem mixed_noncommuting_entropy_control :
   exact ⟨hd.1,hd.2,hn,bot_lt_iff_ne_bot.mpr
     (fun hz => hne ((umegakiEntropy_eq_zero_iff _ _).mp hz)),umegakiEntropy_full_rank _ _⟩
 
-/-- A product with genuine off-diagonal quantum coherence still has zero full correlation. -/
 theorem coherent_product_control :
     let r : Prob := ⟨1/2, by constructor <;> norm_num⟩
     totalCorrelation ((xState r).prod ((zState r).prod (xState r))) = 0 ∧
@@ -623,7 +565,6 @@ theorem coherent_product_control :
   · rw [xState_matrix]
     norm_num
 
-/-- Three positive pointer labels carry mixed orthogonal records in every fragment. -/
 def mixedTriple (i : Fin 3) := (blockRecord i).prod ((blockRecord i).prod (blockRecord i))
 
 theorem three_mixed_sbs_control :
@@ -640,7 +581,6 @@ theorem three_mixed_sbs_control :
   · intro i
     exact ⟨by norm_num [ProbDistribution.uniform],blockRecord_mixed i⟩
 
-/-- Zero conditional correlation alone cannot make identical active records readable. -/
 theorem identical_active_obstruction_control :
     let τ : Fin 2 → MState (Fin 2 × Fin 2 × Fin 2) :=
       fun _ => basisZero.prod (basisZero.prod basisZero)
@@ -654,7 +594,6 @@ theorem identical_active_obstruction_control :
     have hz := (ho 0 1 (by norm_num) (by norm_num) (by decide)).1
     exact basisZero_mul_self_ne_zero (by simpa using hz)
 
-/-- A concrete Bell density operator supplies an entangled, nonproduct boundary. -/
 def bellDensity : MState (Fin 2 × Fin 2) := MState.pure (Ket.MES (Fin 2))
 
 theorem bellDensity_matrix (i j k l : Fin 2) :
@@ -703,7 +642,6 @@ theorem bell_positive_mutualInfo_control :
   intro h
   exact bellDensity_nonproduct ((mutualInfo_zero_iff_product _).mp h.symm)
 
-/-- An inactive entangled block shares its first local support with the active record. -/
 def inactiveQuantumBlocks (i : Fin 2) : MState (Fin 2 × Fin 2 × Fin 2) :=
   if i=0 then basisZero.prod (basisZero.prod basisZero) else basisZero.prod bellDensity
 
@@ -738,7 +676,6 @@ theorem inactive_entangled_control :
     exact bell_positive_mutualInfo_control.2
   · simpa [inactiveQuantumBlocks] using basisZero_mul_self_ne_zero
 
-/-- Orthogonal singular states have infinite relative entropy, while self entropy is zero. -/
 theorem singular_support_control :
     umegakiEntropy basisZero basisOne = ⊤ ∧ umegakiEntropy basisZero basisZero = 0 := by
   have hn : ¬ basisOne.M.ker ≤ basisZero.M.ker := by
@@ -758,26 +695,6 @@ theorem singular_support_control :
       Fin.sum_univ_two,EuclideanSpace.single, -HermitianMat.mat_apply] at he
   exact ⟨by rw [umegakiEntropy,if_neg hn],(umegakiEntropy_eq_zero_iff _ _).mpr rfl⟩
 
-#print axioms mixed_noncommuting_entropy_control
-#print axioms three_mixed_sbs_control
-#print axioms bell_exact_mutualInfo_control
-#print axioms bell_positive_mutualInfo_control
-#print axioms inactive_entangled_control
-#print axioms identical_active_obstruction_control
-#print axioms singular_support_control
-
-#print axioms totalCorrelation_zero_iff
-#print axioms quantum_sbs_iff_perfect_readout
-
-#check umegakiEntropy_eq_zero_iff
-#check mutualInfo_zero_iff_product
-#print axioms relative_inner_eq_zero_iff
-#print axioms umegakiEntropy_eq_zero_iff
-#print axioms marginal_product_kernel_le
-#print axioms mutualInfo_zero_iff_product
-
-
--- Every new definition and theorem has its actual transitive closure checked.
 assert_pure_kernel overlapUnitary
 assert_pure_kernel spectralWeight
 assert_pure_kernel spectralWeight_nonneg

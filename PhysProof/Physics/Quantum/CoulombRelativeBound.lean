@@ -1,25 +1,12 @@
 import PhysProof.Physics.Quantum.CoulombSymmetry
 
-/-!
-# An infinitesimal kinetic bound for the Coulomb potential on Schwartz inputs
+/-! Hardy's inequality bounds the potential by the gradient. -/
 
-Hardy's inequality bounds the potential by the gradient. Green's identity
-expresses that gradient energy as the free kinetic pairing. Cauchy-Schwarz
-and a scalar square estimate give an arbitrarily small kinetic coefficient.
-The statements concern the existing concrete Schwartz restriction. The same
-estimate on the full free kinetic graph is `coulombPotentialGraph_relative_bound`
-(CoulombGraphExtension), obtained there by density, not here.
-
-PLAIN: The singular part can be kept below any chosen fraction of the kinetic
-output, provided the permitted multiple of the input size is increased.
-PLG confidence: 92 — this controls sizes, not pointwise potential values.
--/
 noncomputable section
 namespace PhysProof.HydrogenForm
 open MeasureTheory CoulombAtom LineDeriv
 open scoped LineDeriv InnerProductSpace
 
-/-- The Hilbert norm of the potential output is its actual squared integral. -/
 theorem potentialTest_norm_sq (Z : ℝ) (f : SchwartzMap Space ℂ) :
     ‖potentialTest Z f‖ ^ 2 = ∫ x, ‖(Z / ‖x‖ : ℝ) • f x‖ ^ 2 := by
   have hi : ⟪potentialTest Z f, potentialTest Z f⟫_ℂ =
@@ -36,7 +23,6 @@ theorem potentialTest_norm_sq (Z : ℝ) (f : SchwartzMap Space ℂ) :
       norm_sq_eq_re_inner (𝕜 := ℂ) _
     _ = _ := congrArg Complex.re hi
 
-/-- The summed gradient energy equals twice the real kinetic pairing. -/
 theorem schwartz_kinetic_energy (f : SchwartzMap Space ℂ) :
     (∑ a : Fin 3, ∫ x, ‖(∂_{EuclideanSpace.single a (1 : ℝ)} f) x‖ ^ 2) =
       2 * (⟪schwartzEmbedding f, schwartzEmbedding (kineticTest f)⟫_ℂ).re := by
@@ -60,7 +46,6 @@ theorem schwartz_kinetic_energy (f : SchwartzMap Space ℂ) :
   simpa only [Complex.ofReal_re, Complex.mul_re, Complex.re_ofNat,
     Complex.im_ofNat, zero_mul, sub_zero] using h
 
-/-- Hardy and Green control the squared potential by the kinetic pairing. -/
 theorem potentialTest_norm_sq_le (Z : ℝ) (f : SchwartzMap Space ℂ) :
     ‖potentialTest Z f‖ ^ 2 ≤
       8 * Z ^ 2 * ‖schwartzEmbedding f‖ * ‖schwartzEmbedding (kineticTest f)‖ := by
@@ -72,7 +57,6 @@ theorem potentialTest_norm_sq_le (Z : ℝ) (f : SchwartzMap Space ℂ) :
   change (⟪schwartzEmbedding f, schwartzEmbedding (kineticTest f)⟫_ℂ).re ≤ _ at hc
   nlinarith [mul_le_mul_of_nonneg_left hc (show 0 ≤ 8 * Z ^ 2 by positivity)]
 
-/-- The Coulomb multiplier has arbitrarily small relative kinetic bound on tests. -/
 theorem potentialTest_relative_bound (Z : ℝ) (f : SchwartzMap Space ℂ)
     (ε : ℝ) (hε : 0 < ε) :
     ‖potentialTest Z f‖ ≤ ε * ‖schwartzEmbedding (kineticTest f)‖ +
@@ -93,7 +77,6 @@ theorem potentialTest_relative_bound (Z : ℝ) (f : SchwartzMap Space ℂ)
   nlinarith [sq_nonneg (ε * ‖schwartzEmbedding (kineticTest f)‖ -
     (2 * Z ^ 2 / ε) * ‖schwartzEmbedding f‖)]
 
-#check potentialTest_relative_bound
 example (f : SchwartzMap Space ℂ) :
     ‖potentialTest 1 f‖ ≤ ‖schwartzEmbedding (kineticTest f)‖ +
       2 * ‖schwartzEmbedding f‖ := by

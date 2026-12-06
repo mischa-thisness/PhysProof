@@ -1,35 +1,20 @@
 import PhysProof.Physics.Quantum.CoulombSchwartzOperator
 import PhysProof.Physics.Quantum.CoulombGreen
 
-/-!
-# Symmetry of the concrete Coulomb Schwartz restriction
+/-! Symmetry of the concrete Coulomb Schwartz restriction — The kinetic part is a finite sum of second Schwartz derivatives. -/
 
-The kinetic part is a finite sum of second Schwartz derivatives. Green's
-identity makes it symmetric. The potential is real multiplication and is
-symmetric on the already proved L² test domain. Combining these facts proves
-symmetry of the actual dense restriction, without assuming a self-adjoint
-extension or identifying a maximal operator domain.
-
-PLAIN: Moving two derivatives between test functions preserves the pairing,
-and multiplication by a real potential does too. Their sum therefore gives
-the same result from either side of an inner-product measurement.
-PLG confidence: 92 — symmetry alone does not establish self-adjointness.
--/
 noncomputable section
 namespace PhysProof.HydrogenForm
 open MeasureTheory CoulombAtom LineDeriv
 open scoped LineDeriv InnerProductSpace
 
-/-- The free kinetic action stays within Schwartz space. -/
 def kineticTest (f : SchwartzMap Space ℂ) : SchwartzMap Space ℂ :=
   -(1 / 2 : ℂ) • ∑ a : Fin 3,
     ∂_{EuclideanSpace.single a (1 : ℝ)} (∂_{EuclideanSpace.single a (1 : ℝ)} f)
 
-/-- The positive-sign Coulomb multiplier as an L² test output. -/
 def potentialTest (Z : ℝ) (f : SchwartzMap Space ℂ) : CoulombHilbert :=
   (coulombPotential_memLp Z f).toLp (fun x => (Z / ‖x‖ : ℝ) • f x)
 
-/-- The constructed action is exactly kinetic energy minus the Coulomb multiplier. -/
 theorem coulombTestAction_decompose (Z : ℝ) (f : SchwartzMap Space ℂ) :
     coulombTestAction Z f = schwartzEmbedding (kineticTest f) - potentialTest Z f := by
   apply Lp.ext
@@ -45,7 +30,6 @@ theorem coulombTestAction_decompose (Z : ℝ) (f : SchwartzMap Space ℂ) :
   simp only [coulombAction, kineticTest, second_lineDeriv_eq, SchwartzMap.smul_apply,
     SchwartzMap.sum_apply, smul_eq_mul]
 
-/-- The free kinetic action is symmetric on the embedded Schwartz domain. -/
 theorem kineticTest_symmetric (f g : SchwartzMap Space ℂ) :
     ⟪schwartzEmbedding (kineticTest f), schwartzEmbedding g⟫_ℂ =
       ⟪schwartzEmbedding f, schwartzEmbedding (kineticTest g)⟫_ℂ := by
@@ -68,7 +52,6 @@ theorem kineticTest_symmetric (f g : SchwartzMap Space ℂ) :
   simp only [SchwartzMap.inner_toL2_toL2_eq, RCLike.inner_apply']
   exact schwartz_second_green f g _
 
-/-- Real multiplication is symmetric on the Coulomb test domain. -/
 theorem potentialTest_symmetric (Z : ℝ) (f g : SchwartzMap Space ℂ) :
     ⟪potentialTest Z f, schwartzEmbedding g⟫_ℂ =
       ⟪schwartzEmbedding f, potentialTest Z g⟫_ℂ := by
@@ -85,14 +68,12 @@ theorem potentialTest_symmetric (Z : ℝ) (f g : SchwartzMap Space ℂ) :
   simp only [Complex.real_smul, RCLike.inner_apply', map_mul, Complex.conj_ofReal]
   ring
 
-/-- The full fixed Coulomb action is symmetric on Schwartz test inputs. -/
 theorem coulombTestAction_symmetric (Z : ℝ) (f g : SchwartzMap Space ℂ) :
     ⟪coulombTestAction Z f, schwartzEmbedding g⟫_ℂ =
       ⟪schwartzEmbedding f, coulombTestAction Z g⟫_ℂ := by
   rw [coulombTestAction_decompose, coulombTestAction_decompose, inner_sub_left,
     inner_sub_right, kineticTest_symmetric, potentialTest_symmetric]
 
-/-- The constructed densely defined restriction is a symmetric unbounded operator. -/
 theorem coulombSchwartzOperator_isSymmetric (Z : ℝ) :
     (coulombSchwartzOperator Z).IsSymmetric := by
   intro x y
@@ -101,7 +82,6 @@ theorem coulombSchwartzOperator_isSymmetric (Z : ℝ) :
   rw [coulombSchwartzOperator_apply, coulombSchwartzOperator_apply]
   exact coulombTestAction_symmetric Z f g
 
-#check coulombSchwartzOperator_isSymmetric
 example : (coulombSchwartzOperator 1).IsSymmetric :=
   coulombSchwartzOperator_isSymmetric 1
 assert_pure_kernel coulombTestAction_decompose

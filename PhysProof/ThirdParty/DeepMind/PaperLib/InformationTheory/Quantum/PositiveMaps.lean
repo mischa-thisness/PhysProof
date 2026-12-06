@@ -23,35 +23,7 @@ import TauCeti.Analysis.Matrix.SingularValues
 import TauCeti.Analysis.Matrix.Spectrum
 import TauCeti.Topology.Instances.Matrix
 
-/-!
-# Positive Matrix Maps, Russo–Dye Contractivity, and Complex Matrix Powers
-
-For finite-dimensional matrix algebras `Matrix m m 𝕜` over `[RCLike 𝕜]` (and over `ℂ`), this
-module extends `PaperLib.InformationTheory.QuantumEntropy.QuantumChannels` and
-`PaperLib.InformationTheory.QuantumChannel.Defs` with composition and identity closure for
-`Matrix.IsPositiveMap`, unital linear maps (`Matrix.IsUnitalMap`), positivity, trace-preservation,
-and unitality of standard channels (`Matrix.unitaryChannel`, `Matrix.kroneckerRightLM`,
-`Matrix.partialTraceRightCLM`, `Matrix.partialTraceLeftCLM`), duality equivalences for
-`Matrix.adjointMap`, Russo–Dye `ℓ²` operator-norm contractivity for 1-positive unital maps
-(`Matrix.l2_opNorm_map_le_of_isPositiveMap_isUnitalMap`), positive-semidefinite trace duality
-(`Matrix.norm_trace_mul_map_posSemidef_le`), and complex powers of positive definite matrices
-(`Matrix.PosDef.cpow`).
-
-## Main declarations
-
-- `Matrix.IsPositiveMap.id`, `Matrix.IsPositiveMap.comp`,
-  `Matrix.IsDensityMatrix.map_of_isPositiveMap`, and `Matrix.IsUnitalMap` (with `isUnitalMap_def`,
-  `isUnitalMap_iff`, `IsUnitalMap.map_one`, `IsUnitalMap.id`, `IsUnitalMap.comp`).
-- `Matrix.isPositiveMap_unitaryChannel`, `Matrix.isTracePreservingMap_unitaryChannel`,
-  `Matrix.isUnitalMap_unitaryChannel`, `Matrix.isUnitalMap_unitaryChannel_of_mem_unitaryGroup`,
-  `Matrix.kroneckerRightLM`, `Matrix.partialTraceRightCLM`, and `Matrix.partialTraceLeftCLM`.
-- `Matrix.isPositiveMap_adjointMap_iff` and `Matrix.isUnitalMap_adjointMap_iff`.
-- `Matrix.l2_opNorm_map_le_of_isPositiveMap_isUnitalMap` and
-  `Matrix.norm_trace_mul_map_posSemidef_le`.
-- `Matrix.PosDef.cpow` with `cpow_def`, `cpow_zero`, `cpow_one`, `cpow_add`,
-  `cpow_ofReal_eq_rpow`, `posDef_cpow_ofReal`, `conjTranspose_cpow`, `conj_cpow_ofReal`,
-  `mem_unitaryGroup_cpow_pure_imag`, `differentiable_cpow`, and `norm_cpow_le_on_strip`.
--/
+/-! Positive Matrix Maps, Russo–Dye Contractivity, and Complex Matrix Powers — For finite-dimensional matrix algebras `Matrix m m 𝕜` over `[RCLike 𝕜]` (and over `ℂ`), this. -/
 
 public section
 
@@ -62,54 +34,43 @@ open scoped ComplexOrder InnerProductSpace Kronecker Matrix MatrixOrder
 
 namespace Matrix
 
-/-! ### Section 1: Positive, Trace-Preserving, and Unital Map API -/
-
 section PositiveMaps
 
 variable {𝕜 m n k : Type*}
 
-/-- The identity linear map on square matrices is positive. -/
 theorem IsPositiveMap.id [RCLike 𝕜] :
     IsPositiveMap (LinearMap.id : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜) :=
   fun _ hX ↦ hX
 
-/-- Composition of positive linear maps is positive. -/
 theorem IsPositiveMap.comp [RCLike 𝕜] {Ψ : Matrix n n 𝕜 →ₗ[𝕜] Matrix k k 𝕜}
     {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜}
     (hΨ : IsPositiveMap Ψ) (hΦ : IsPositiveMap Φ) : IsPositiveMap (Ψ.comp Φ) :=
   fun _ hX ↦ hΨ (hΦ hX)
 
-/-- A positive, trace-preserving map sends density matrices to density matrices. -/
 theorem IsDensityMatrix.map_of_isPositiveMap [RCLike 𝕜] [Fintype m] [Fintype n]
     {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜} (hΦp : IsPositiveMap Φ) (hΦt : IsTracePreservingMap Φ)
     {ρ : Matrix m m 𝕜} (hρ : ρ.IsDensityMatrix) : (Φ ρ).IsDensityMatrix :=
   isDensityMatrix_iff.mpr ⟨hΦp hρ.posSemidef, (hΦt ρ).trans hρ.trace⟩
 
-/-- A `𝕜`-linear map `Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜` is *unital* if `Φ 1 = 1`. -/
 def IsUnitalMap [Semiring 𝕜] [DecidableEq m] [DecidableEq n]
     (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜) : Prop :=
   Φ 1 = 1
 
-/-- Definitional expansion of `Matrix.IsUnitalMap`. -/
 theorem isUnitalMap_def [Semiring 𝕜] [DecidableEq m] [DecidableEq n]
     (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜) : IsUnitalMap Φ = (Φ 1 = 1) := by rfl
 
-/-- Characterization of `Matrix.IsUnitalMap`. -/
 @[simp, grind =]
 theorem isUnitalMap_iff [Semiring 𝕜] [DecidableEq m] [DecidableEq n]
     {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜} : IsUnitalMap Φ ↔ Φ 1 = 1 := by rfl
 
-/-- Extracting `Φ 1 = 1` from `Matrix.IsUnitalMap Φ`. -/
 theorem IsUnitalMap.map_one [Semiring 𝕜] [DecidableEq m] [DecidableEq n]
     {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜} (hΦ : IsUnitalMap Φ) : Φ 1 = 1 :=
   hΦ
 
-/-- The identity linear map on square matrices is unital. -/
 theorem IsUnitalMap.id [Semiring 𝕜] [DecidableEq m] :
     IsUnitalMap (LinearMap.id : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜) :=
   isUnitalMap_iff.mpr rfl
 
-/-- Composition of unital linear maps is unital. -/
 theorem IsUnitalMap.comp [Semiring 𝕜] [DecidableEq m] [DecidableEq n] [DecidableEq k]
     {Ψ : Matrix n n 𝕜 →ₗ[𝕜] Matrix k k 𝕜} {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜}
     (hΨ : IsUnitalMap Ψ) (hΦ : IsUnitalMap Φ) : IsUnitalMap (Ψ.comp Φ) := by
@@ -117,66 +78,54 @@ theorem IsUnitalMap.comp [Semiring 𝕜] [DecidableEq m] [DecidableEq n] [Decida
 
 end PositiveMaps
 
-/-! ### Standard Quantum Channels and Hilbert–Schmidt Duality -/
-
 section ChannelsAndAdjoint
 
-/-- Conjugation `unitaryChannel U : X ↦ U * X * Uᴴ` is positive for every `U : Matrix n m 𝕜`. -/
 theorem isPositiveMap_unitaryChannel {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m]
     (U : Matrix n m 𝕜) : IsPositiveMap (unitaryChannel U) :=
   fun _ hX ↦ hX.mul_mul_conjTranspose_same U
 
-/-- Conjugation `unitaryChannel U` is trace-preserving whenever `Uᴴ * U = 1`. -/
 theorem isTracePreservingMap_unitaryChannel {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m]
     [Fintype n] {U : Matrix n m 𝕜} (hU : Uᴴ * U = 1) :
     IsTracePreservingMap (unitaryChannel U) :=
   fun X ↦ trace_conj_of_conjTranspose_mul_self hU X
 
-/-- Conjugation `unitaryChannel U` is unital whenever `U * Uᴴ = 1`. -/
 theorem isUnitalMap_unitaryChannel {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m]
     [DecidableEq n] {U : Matrix n m 𝕜} (hU : U * Uᴴ = 1) :
     IsUnitalMap (unitaryChannel U) := by
   simp only [isUnitalMap_iff, unitaryChannel_apply, Matrix.mul_one, hU]
 
-/-- Conjugation `unitaryChannel U` by a unitary matrix `U ∈ unitaryGroup n 𝕜` is unital. -/
 theorem isUnitalMap_unitaryChannel_of_mem_unitaryGroup {𝕜 n : Type*} [RCLike 𝕜] [Fintype n]
     [DecidableEq n] {U : Matrix n n 𝕜} (hU : U ∈ unitaryGroup n 𝕜) :
     IsUnitalMap (unitaryChannel U) :=
   isUnitalMap_unitaryChannel
     (by simpa [star_eq_conjTranspose] using Unitary.mul_star_self_of_mem hU)
 
-/-- Appending an ancilla state `X ↦ X ⊗ₖ τ` as a `𝕜`-linear matrix map. -/
 def kroneckerRightLM {𝕜 m k : Type*} [CommSemiring 𝕜] (τ : Matrix k k 𝕜) :
     Matrix m m 𝕜 →ₗ[𝕜] Matrix (m × k) (m × k) 𝕜 where
   toFun X := X ⊗ₖ τ
   map_add' X Y := add_kronecker X Y τ
   map_smul' c X := smul_kronecker c X τ
 
-/-- Definitional expansion of `Matrix.kroneckerRightLM`. -/
 theorem kroneckerRightLM_def {𝕜 m k : Type*} [CommSemiring 𝕜] (τ : Matrix k k 𝕜) :
     (kroneckerRightLM τ : Matrix m m 𝕜 →ₗ[𝕜] Matrix (m × k) (m × k) 𝕜) =
       { toFun := fun X ↦ X ⊗ₖ τ
         map_add' := fun X Y ↦ add_kronecker X Y τ
         map_smul' := fun c X ↦ smul_kronecker c X τ } := by rfl
 
-/-- Evaluation of `Matrix.kroneckerRightLM`. -/
 @[simp, grind =]
 theorem kroneckerRightLM_apply {𝕜 m k : Type*} [CommSemiring 𝕜] (τ : Matrix k k 𝕜)
     (X : Matrix m m 𝕜) : kroneckerRightLM τ X = X ⊗ₖ τ := by rfl
 
-/-- Appending a positive semidefinite ancilla `τ` defines a positive linear map. -/
 theorem isPositiveMap_kroneckerRightLM {𝕜 m k : Type*} [RCLike 𝕜]
     {τ : Matrix k k 𝕜} (hτ : τ.PosSemidef) :
     IsPositiveMap (kroneckerRightLM τ : Matrix m m 𝕜 →ₗ[𝕜] Matrix (m × k) (m × k) 𝕜) :=
   fun _ hX ↦ hX.kronecker hτ
 
-/-- Appending a unit-trace ancilla `τ` defines a trace-preserving linear map. -/
 theorem isTracePreservingMap_kroneckerRightLM {𝕜 m k : Type*} [RCLike 𝕜] [Fintype m] [Fintype k]
     {τ : Matrix k k 𝕜} (hτ : τ.trace = 1) :
     IsTracePreservingMap (kroneckerRightLM τ : Matrix m m 𝕜 →ₗ[𝕜] Matrix (m × k) (m × k) 𝕜) :=
   fun X ↦ by simp [trace_kronecker, hτ]
 
-/-- Partial trace over the second tensor factor bundled as a continuous `𝕜`-linear map. -/
 def partialTraceRightCLM {𝕜 m n : Type*} [RCLike 𝕜] [Fintype n] :
     Matrix (m × n) (m × n) 𝕜 →L[𝕜] Matrix m m 𝕜 where
   toFun := partialTraceRight
@@ -184,7 +133,6 @@ def partialTraceRightCLM {𝕜 m n : Type*} [RCLike 𝕜] [Fintype n] :
   map_smul' c Y := partialTraceRight_smul c Y
   cont := continuous_matrix fun i j ↦ by simp only [partialTraceRight_apply]; fun_prop
 
-/-- Definitional expansion of `Matrix.partialTraceRightCLM`. -/
 theorem partialTraceRightCLM_def {𝕜 m n : Type*} [RCLike 𝕜] [Fintype n] :
     (partialTraceRightCLM : Matrix (m × n) (m × n) 𝕜 →L[𝕜] Matrix m m 𝕜) =
       { toFun := partialTraceRight
@@ -193,24 +141,20 @@ theorem partialTraceRightCLM_def {𝕜 m n : Type*} [RCLike 𝕜] [Fintype n] :
         cont := continuous_matrix fun i j ↦ by
           simp only [partialTraceRight_apply]; fun_prop } := by rfl
 
-/-- Evaluation of `Matrix.partialTraceRightCLM`. -/
 @[simp, grind =]
 theorem partialTraceRightCLM_apply {𝕜 m n : Type*} [RCLike 𝕜] [Fintype n]
     (Y : Matrix (m × n) (m × n) 𝕜) :
     partialTraceRightCLM Y = partialTraceRight Y := by rfl
 
-/-- Right partial trace `partialTraceRightCLM` is a positive linear map. -/
 theorem isPositiveMap_partialTraceRightCLM {𝕜 m n : Type*} [RCLike 𝕜] [Fintype n] :
     IsPositiveMap (partialTraceRightCLM (𝕜 := 𝕜) (m := m) (n := n)).toLinearMap :=
   fun _ hY ↦ hY.partialTraceRight
 
-/-- Right partial trace `partialTraceRightCLM` is a trace-preserving linear map. -/
 theorem isTracePreservingMap_partialTraceRightCLM {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m]
     [Fintype n] :
     IsTracePreservingMap (partialTraceRightCLM (𝕜 := 𝕜) (m := m) (n := n)).toLinearMap :=
   fun Y ↦ trace_partialTraceRight Y
 
-/-- Partial trace over the first tensor factor bundled as a continuous `𝕜`-linear map. -/
 def partialTraceLeftCLM {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] :
     Matrix (m × n) (m × n) 𝕜 →L[𝕜] Matrix n n 𝕜 where
   toFun := partialTraceLeft
@@ -218,7 +162,6 @@ def partialTraceLeftCLM {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] :
   map_smul' c Y := partialTraceLeft_smul c Y
   cont := continuous_matrix fun i j ↦ by simp only [partialTraceLeft_apply]; fun_prop
 
-/-- Definitional expansion of `Matrix.partialTraceLeftCLM`. -/
 theorem partialTraceLeftCLM_def {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] :
     (partialTraceLeftCLM : Matrix (m × n) (m × n) 𝕜 →L[𝕜] Matrix n n 𝕜) =
       { toFun := partialTraceLeft
@@ -227,18 +170,15 @@ theorem partialTraceLeftCLM_def {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] :
         cont := continuous_matrix fun i j ↦ by
           simp only [partialTraceLeft_apply]; fun_prop } := by rfl
 
-/-- Evaluation of `Matrix.partialTraceLeftCLM`. -/
 @[simp, grind =]
 theorem partialTraceLeftCLM_apply {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m]
     (Y : Matrix (m × n) (m × n) 𝕜) :
     partialTraceLeftCLM Y = partialTraceLeft Y := by rfl
 
-/-- Left partial trace `partialTraceLeftCLM` is a positive linear map. -/
 theorem isPositiveMap_partialTraceLeftCLM {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] :
     IsPositiveMap (partialTraceLeftCLM (𝕜 := 𝕜) (m := m) (n := n)).toLinearMap :=
   fun _ hY ↦ hY.partialTraceLeft
 
-/-- Left partial trace `partialTraceLeftCLM` is a trace-preserving linear map. -/
 theorem isTracePreservingMap_partialTraceLeftCLM {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m]
     [Fintype n] :
     IsTracePreservingMap (partialTraceLeftCLM (𝕜 := 𝕜) (m := m) (n := n)).toLinearMap :=
@@ -248,8 +188,6 @@ end ChannelsAndAdjoint
 
 section AdjointProps
 
-/-- Over `ℂ`, the Hilbert–Schmidt adjoint `adjointMap Φ` is positive if and only if `Φ` is
-positive. -/
 theorem isPositiveMap_adjointMap_iff {m n : Type*} [Finite m] [DecidableEq m] [Fintype n]
     {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} :
     IsPositiveMap (adjointMap Φ) ↔ IsPositiveMap Φ := by
@@ -259,8 +197,6 @@ theorem isPositiveMap_adjointMap_iff {m n : Type*} [Finite m] [DecidableEq m] [F
   rw [← adjointMap_adjointMap Φ]
   exact h.adjointMap
 
-/-- The Hilbert–Schmidt adjoint `adjointMap Φ` is unital if and only if `Φ` is
-trace-preserving. -/
 theorem isUnitalMap_adjointMap_iff {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n] {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜} :
     IsUnitalMap (adjointMap Φ) ↔ IsTracePreservingMap Φ := by
@@ -274,8 +210,6 @@ theorem isUnitalMap_adjointMap_iff {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] 
     exact hTP.adjointMap_one
 
 end AdjointProps
-
-/-! ### Section 2: Russo–Dye Norm Contractivity & Positive-Semidefinite Trace Duality -/
 
 section RussoDye
 
@@ -532,9 +466,6 @@ private lemma l2_opNorm_submatrix_equiv {m n : Type*} [Fintype m] [DecidableEq m
     ContinuousLinearMap.opNorm_linearIsometryEquiv_comp,
     ContinuousLinearMap.opNorm_comp_linearIsometryEquiv]
 
-/-- **Russo–Dye norm contractivity for 1-positive unital maps**: any positive unital `ℂ`-linear
-map `Φ : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ` is a contraction for the Euclidean `ℓ²` operator norm,
-`‖Φ Y‖ ≤ ‖Y‖`. -/
 theorem l2_opNorm_map_le_of_isPositiveMap_isUnitalMap {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n] {Φ : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ}
     (hΦp : IsPositiveMap Φ) (hΦu : IsUnitalMap Φ) (Y : Matrix n n ℂ) :
@@ -681,9 +612,6 @@ private lemma norm_trace_mul_posSemidef_le {m : Type*} [Fintype m] [DecidableEq 
         rw [← Finset.mul_sum, hP.isHermitian.trace_eq_sum_eigenvalues, map_sum]
         simp only [RCLike.ofReal_re]
 
-/-- **Positive trace-preserving trace-norm duality**: if `Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ` is
-positive and trace-preserving, `Y : Matrix n n ℂ`, and `P : Matrix m m ℂ` is positive
-semidefinite, then `‖(Y * Φ P).trace‖ ≤ ‖Y‖ * RCLike.re P.trace`. -/
 theorem norm_trace_mul_map_posSemidef_le {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
     (hΦp : IsPositiveMap Φ) (hΦt : IsTracePreservingMap Φ)
@@ -702,33 +630,26 @@ theorem norm_trace_mul_map_posSemidef_le {m n : Type*} [Fintype m] [Fintype n] [
 
 end RussoDye
 
-/-! ### Section 3: Complex Powers of Positive Definite Matrices (`Matrix.PosDef.cpow`) -/
-
 section ComplexPower
 
-/-- Complex power `M ^ z` of a positive definite matrix `M : Matrix m m ℂ` defined via its
-unitary spectral diagonalization: `U * diagonal (fun i ↦ (λᵢ : ℂ) ^ z) * Uᴴ`. -/
 def PosDef.cpow {m : Type*} [Fintype m] [DecidableEq m]
     {M : Matrix m m ℂ} (hM : M.PosDef) (z : ℂ) : Matrix m m ℂ :=
   (hM.isHermitian.eigenvectorUnitary : Matrix m m ℂ) *
     diagonal (fun i ↦ ((hM.isHermitian.eigenvalues i : ℂ) ^ z)) *
     star (hM.isHermitian.eigenvectorUnitary : Matrix m m ℂ)
 
-/-- Definitional expansion of `Matrix.PosDef.cpow`. -/
 theorem PosDef.cpow_def {m : Type*} [Fintype m] [DecidableEq m]
     {M : Matrix m m ℂ} (hM : M.PosDef) (z : ℂ) :
     hM.cpow z = (hM.isHermitian.eigenvectorUnitary : Matrix m m ℂ) *
       diagonal (fun i ↦ ((hM.isHermitian.eigenvalues i : ℂ) ^ z)) *
       star (hM.isHermitian.eigenvectorUnitary : Matrix m m ℂ) := by rfl
 
-/-- Zero complex power `M ^ 0 = 1`. -/
 @[simp, grind =]
 theorem PosDef.cpow_zero {m : Type*} [Fintype m] [DecidableEq m]
     {M : Matrix m m ℂ} (hM : M.PosDef) : hM.cpow 0 = 1 := by
   simp only [PosDef.cpow_def, Complex.cpow_zero, diagonal_one, Matrix.mul_one]
   exact Unitary.coe_mul_star_self hM.isHermitian.eigenvectorUnitary
 
-/-- First complex power `M ^ 1 = M`. -/
 @[simp, grind =]
 theorem PosDef.cpow_one {m : Type*} [Fintype m] [DecidableEq m]
     {M : Matrix m m ℂ} (hM : M.PosDef) : hM.cpow 1 = M := by
@@ -738,8 +659,6 @@ theorem PosDef.cpow_one {m : Type*} [Fintype m] [DecidableEq m]
   rw [PosDef.cpow_def, hdiag]
   exact hM.isHermitian.spectral_theorem.symm
 
-/-- Multiplicative law `M ^ (w + z) = M ^ w * M ^ z` for complex powers of a positive definite
-matrix. -/
 theorem PosDef.cpow_add {m : Type*} [Fintype m] [DecidableEq m]
     {M : Matrix m m ℂ} (hM : M.PosDef) (w z : ℂ) :
     hM.cpow (w + z) = hM.cpow w * hM.cpow z := by
@@ -761,7 +680,6 @@ theorem PosDef.cpow_add {m : Type*} [Fintype m] [DecidableEq m]
     simp only [Matrix.mul_assoc]
   rw [hassoc, hUU, Matrix.mul_one, diagonal_mul_diagonal, hdiag]
 
-/-- Compatibility of `PosDef.cpow` at real exponents with `CFC.rpow` (`M ^ r`). -/
 theorem PosDef.cpow_ofReal_eq_rpow {m : Type*} [Fintype m] [DecidableEq m]
     {M : Matrix m m ℂ} (hM : M.PosDef) (r : ℝ) :
     hM.cpow (r : ℂ) = M ^ r := by
@@ -773,7 +691,6 @@ theorem PosDef.cpow_ofReal_eq_rpow {m : Type*} [Fintype m] [DecidableEq m]
   rw [CFC.rpow_eq_cfc_real hM.posSemidef.nonneg, hM.isHermitian.cfc_eq, IsHermitian.cfc,
     Unitary.conjStarAlgAut_apply, PosDef.cpow_def, hdiag]
 
-/-- Real powers of positive definite matrices remain positive definite. -/
 theorem PosDef.posDef_cpow_ofReal {m : Type*} [Fintype m] [DecidableEq m]
     {M : Matrix m m ℂ} (hM : M.PosDef) (r : ℝ) :
     (hM.cpow (r : ℂ)).PosDef := by
@@ -786,7 +703,6 @@ theorem PosDef.posDef_cpow_ofReal {m : Type*} [Fintype m] [DecidableEq m]
   rw [PosDef.cpow_def, hdiag_fn]
   exact Matrix.IsUnit.posDef_star_right_conjugate_iff Unitary.isUnit_coe |>.mpr hdiag
 
-/-- Conjugate transpose of complex powers: `(M ^ z)ᴴ = M ^ (star z)`. -/
 @[simp]
 theorem PosDef.conjTranspose_cpow {m : Type*} [Fintype m] [DecidableEq m]
     {M : Matrix m m ℂ} (hM : M.PosDef) (z : ℂ) :
@@ -807,7 +723,6 @@ theorem PosDef.conjTranspose_cpow {m : Type*} [Fintype m] [DecidableEq m]
     rwa [Complex.conj_conj] at hc'
   · simp
 
-/-- Congruence of positive definite `A` by real power `B ^ r` remains positive definite. -/
 theorem PosDef.conj_cpow_ofReal {m : Type*} [Fintype m] [DecidableEq m]
     {A B : Matrix m m ℂ} (hA : A.PosDef) (hB : B.PosDef) (r : ℝ) :
     (hB.cpow (r : ℂ) * A * hB.cpow (r : ℂ)).PosDef := by
@@ -820,7 +735,6 @@ theorem PosDef.conj_cpow_ofReal {m : Type*} [Fintype m] [DecidableEq m]
   have hres := Matrix.IsUnit.posDef_star_right_conjugate_iff hunit |>.mpr hA
   rwa [hstar] at hres
 
-/-- Purely imaginary powers `M ^ (I * t)` of positive definite matrices are unitary. -/
 theorem PosDef.mem_unitaryGroup_cpow_pure_imag {m : Type*} [Fintype m] [DecidableEq m]
     {M : Matrix m m ℂ} (hM : M.PosDef) (t : ℝ) :
     hM.cpow (Complex.I * t) ∈ Matrix.unitaryGroup m ℂ := by
@@ -830,7 +744,6 @@ theorem PosDef.mem_unitaryGroup_cpow_pure_imag {m : Type*} [Fintype m] [Decidabl
     ring
   rw [hzero, hM.cpow_zero]
 
-/-- Complex powers `z ↦ M ^ z` of a positive definite matrix are entire. -/
 theorem PosDef.differentiable_cpow {m : Type*} [Fintype m] [DecidableEq m]
     {M : Matrix m m ℂ} (hM : M.PosDef) :
     open scoped Matrix.Norms.L2Operator in Differentiable ℂ (fun z : ℂ ↦ hM.cpow z) := by
@@ -855,8 +768,6 @@ theorem PosDef.differentiable_cpow {m : Type*} [Fintype m] [DecidableEq m]
   exact (differentiable_id.const_cpow
     (Or.inl (Complex.ofReal_ne_zero.mpr (hM.eigenvalues_pos i).ne'))).smul_const _
 
-/-- Vertical-strip `ℓ²` operator-norm bound `‖M ^ z‖ ≤ max ‖M ^ a‖ ‖M ^ b‖` for
-`a ≤ z.re ≤ b`. -/
 theorem PosDef.norm_cpow_le_on_strip {m : Type*} [Fintype m] [DecidableEq m]
     {M : Matrix m m ℂ} (hM : M.PosDef) {a b : ℝ} {z : ℂ} (hz : z.re ∈ Set.Icc a b) :
     open scoped Matrix.Norms.L2Operator in

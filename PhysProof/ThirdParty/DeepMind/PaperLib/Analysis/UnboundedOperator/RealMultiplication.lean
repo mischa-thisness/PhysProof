@@ -22,66 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Function.Jacobian
 
-/-!
-# Unbounded Real Multiplication Operators on `L²`
-
-Theory of maximal unbounded real-valued multiplication operators `mulRealLp μ f` on `Lp ℂ 2 μ`,
-including dense domain, formal symmetry, self-adjointness for arbitrary measures, resolvent
-characterization and explicit pointwise resolvent formula, identification of the spectrum with
-the closed essential range for `SigmaFinite` measures, absence of eigenvalues when level sets
-are null, the canonical spectral projection-valued measure `mulRealLpPVM`, functional-calculus
-and quadratic-form compatibility, pure absolute continuity, spectral cyclicity (multiplicity one),
-unitary conjugation transfer of Lebesgue spectral subspaces and cyclicity, and concrete
-non-vacuity witnesses.
-
-## Main declarations
-
-* `TauCeti.ProjValMeasure.IsCyclicVector`,
-  `TauCeti.ProjValMeasure.isPurelyAbsolutelyContinuousOn_unitaryConj_iff`,
-  `TauCeti.ProjValMeasure.isPurelyAtomicOn_unitaryConj_iff`,
-  `TauCeti.ProjValMeasure.absolutelyContinuousSubspace_unitaryConj_eq_top_iff`,
-  `TauCeti.ProjValMeasure.purePointSubspace_unitaryConj_eq_bot_iff`,
-  `TauCeti.ProjValMeasure.unitaryConj_proj_eq_zero_iff`,
-  `TauCeti.ProjValMeasure.isCyclicVector_unitaryConj_iff`: spectral cyclicity and unitary
-  transfer of projection-valued measures.
-* `MeasureTheory.mulRealLpDomain`, `MeasureTheory.mulRealLp`,
-  `MeasureTheory.dense_mulRealLp_domain`, `MeasureTheory.isFormalAdjoint_mulRealLp`,
-  `MeasureTheory.isSelfAdjoint_mulRealLp`: maximal real multiplication operator and its
-  self-adjointness on `Lp ℂ 2 μ` for arbitrary measures.
-* `MeasureTheory.essentialRange`, `MeasureTheory.isClosed_essentialRange`,
-  `MeasureTheory.mem_resolventSet_mulRealLp_of_ae_lower_bound`,
-  `MeasureTheory.resolvent_mulRealLp_apply_ae_of_ae_lower_bound`,
-  `MeasureTheory.mem_resolventSet_mulRealLp_iff`, `MeasureTheory.resolvent_mulRealLp_apply_ae`,
-  `MeasureTheory.spectrum_mulRealLp_eq_ofReal_essentialRange`,
-  `MeasureTheory.essentialRange_eq_closure_image_of_continuousOn`,
-  `MeasureTheory.essentialRange_withDensity_restrict_volume_eq_closure_image`,
-  `MeasureTheory.essentialRange_restrict_volume_eq_closure_image`,
-  `MeasureTheory.mulRealLp_apply_eq_smul_iff`,
-  `MeasureTheory.no_eigenvalue_of_measure_preimage_eq_zero`: closed essential range, resolvent,
-  spectrum, and eigenvalues.
-* `MeasureTheory.mulRealLpPVM`, `MeasureTheory.mulRealLpPVM_proj_apply_ae`,
-  `MeasureTheory.mulRealLpPVM_diag`, `MeasureTheory.coeFn_mulRealLpPVM_integral`,
-  `MeasureTheory.resolvent_mulRealLp_eq_integral_mulRealLpPVM`,
-  `MeasureTheory.inner_mulRealLp_eq_integral_diag`,
-  `MeasureTheory.norm_sq_mulRealLp_eq_integral_diag`,
-  `MeasureTheory.isPurelyAbsolutelyContinuousOn_mulRealLpPVM`,
-  `MeasureTheory.absolutelyContinuousSubspace_mulRealLpPVM_eq_top`,
-  `MeasureTheory.purePointSubspace_mulRealLpPVM_eq_bot`,
-  `MeasureTheory.mulRealLpPVM_proj_singleton_eq_zero`,
-  `MeasureTheory.isCyclicVector_mulRealLpPVM_of_leftInverse`,
-  `MeasureTheory.isCyclicVector_mulRealLpPVM_const_one`,
-  `MeasureTheory.map_restrict_volume_absolutelyContinuous_of_leftInverse`: spectral PVM,
-  resolvent and quadratic-form compatibility, pure absolute continuity, and cyclicity.
-* `MeasureTheory.nontrivial_lp_two_volume_Ioi_zero`,
-  `MeasureTheory.exists_unbounded_mulRealLp_witness`: concrete non-vacuity witness for
-  multiplication by `-x ^ 2` on `L²((0, ∞))`.
-
-## References
-
-* M. Reed and B. Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*,
-  Academic Press (1980), Chapter VIII.
-* K. Schmüdgen, *Unbounded Self-adjoint Operators on Hilbert Space*, Springer (2012), Chapters 4–5.
--/
+/-! Unbounded Real Multiplication Operators on `L²` — Theory of maximal unbounded real-valued multiplication operators `mulRealLp μ f` on `Lp ℂ 2 μ`,. -/
 
 public section
 
@@ -89,8 +30,6 @@ noncomputable section
 
 open MeasureTheory Filter Set Topology
 open scoped InnerProductSpace ENNReal LinearPMap
-
-/-! ### Cyclicity and unitary conjugation transfer of projection-valued measures -/
 
 namespace TauCeti.ProjValMeasure
 
@@ -100,13 +39,10 @@ variable {X H H' : Type*} [MeasurableSpace X]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   [NormedAddCommGroup H'] [InnerProductSpace ℂ H'] [CompleteSpace H']
 
-/-- A vector `v : H` is *cyclic* for a projection-valued measure `P` if the spectral projections
-`{P(B) v | B measurable}` span a dense subspace of `H`. -/
 def IsCyclicVector (P : ProjValMeasure X H) (v : H) : Prop :=
   (Submodule.span ℂ
     {w : H | ∃ (B : Set X) (hB : MeasurableSet B), w = P.proj B hB v}).topologicalClosure = ⊤
 
-/-- Definitional expansion of `IsCyclicVector`. -/
 theorem isCyclicVector_def (P : ProjValMeasure X H) (v : H) :
     P.IsCyclicVector v =
       ((Submodule.span ℂ
@@ -119,7 +55,6 @@ theorem isCyclicVector_def (P : ProjValMeasure X H) (v : H) :
         {w : H | ∃ (B : Set X) (hB : MeasurableSet B), w = P.proj B hB v}).topologicalClosure =
         ⊤ := (Iff.rfl)
 
-/-- Single-vector cyclicity coincides with cyclic-set cyclicity for the singleton `{v}`. -/
 theorem isCyclicVector_iff_singleton (P : ProjValMeasure X H) (v : H) :
     P.IsCyclicVector v ↔
       (Submodule.span ℂ
@@ -130,14 +65,12 @@ theorem isCyclicVector_iff_singleton (P : ProjValMeasure X H) (v : H) :
         u ∈ ({v} : Set H) ∧ w = P.proj B hB u} := by ext w; simp
   rw [isCyclicVector_iff, hset]
 
-/-- Vanishing of a spectral projection is invariant under unitary conjugation. -/
 theorem unitaryConj_proj_eq_zero_iff (P : ProjValMeasure X H) (U : H ≃ₗᵢ[ℂ] H') {B : Set X}
     (hB : MeasurableSet B) :
     (P.unitaryConj U).proj B hB = 0 ↔ P.proj B hB = 0 := by
   rw [unitaryConj_proj]
   exact ⟨fun h ↦ U.conjStarAlgEquiv.injective (by simpa using h), fun h ↦ by simp [h]⟩
 
-/-- Spectral cyclicity of a vector transfers across unitary conjugation. -/
 theorem isCyclicVector_unitaryConj_iff (P : ProjValMeasure X H) (U : H ≃ₗᵢ[ℂ] H') (w : H') :
     (P.unitaryConj U).IsCyclicVector w ↔ P.IsCyclicVector (U.symm w) := by
   let S₁ : Set H := {u : H | ∃ (B : Set X) (hB : MeasurableSet B), u = P.proj B hB (U.symm w)}
@@ -168,7 +101,6 @@ theorem isCyclicVector_unitaryConj_iff (P : ProjValMeasure X H) (U : H ≃ₗᵢ
   rcases hx with ⟨y, hy, hyx⟩
   exact (U.injective hyx) ▸ hy
 
-/-- Unitary conjugation carries a cyclic vector `v` of `P` to the cyclic vector `U v`. -/
 theorem IsCyclicVector.unitaryConj {P : ProjValMeasure X H} {v : H} (hv : P.IsCyclicVector v)
     (U : H ≃ₗᵢ[ℂ] H') : (P.unitaryConj U).IsCyclicVector (U v) := by
   rwa [isCyclicVector_unitaryConj_iff, U.symm_apply_apply]
@@ -181,28 +113,24 @@ variable {H H' : Type*}
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   [NormedAddCommGroup H'] [InnerProductSpace ℂ H'] [CompleteSpace H']
 
-/-- Pure absolute continuity on `V` is invariant under unitary conjugation. -/
 theorem isPurelyAbsolutelyContinuousOn_unitaryConj_iff (P : ProjValMeasure ℝ H)
     (U : H ≃ₗᵢ[ℂ] H') (V : Set ℝ) :
     (P.unitaryConj U).IsPurelyAbsolutelyContinuousOn V ↔ P.IsPurelyAbsolutelyContinuousOn V := by
   simp only [isPurelyAbsolutelyContinuousOn_iff, unitaryConj_diag]
   exact ⟨fun h ψ ↦ by simpa using h (U ψ), fun h ξ ↦ h (U.symm ξ)⟩
 
-/-- Pure atomicity on `V` is invariant under unitary conjugation. -/
 theorem isPurelyAtomicOn_unitaryConj_iff (P : ProjValMeasure ℝ H)
     (U : H ≃ₗᵢ[ℂ] H') (V : Set ℝ) :
     (P.unitaryConj U).IsPurelyAtomicOn V ↔ P.IsPurelyAtomicOn V := by
   simp only [isPurelyAtomicOn_iff, unitaryConj_diag]
   exact ⟨fun h ψ ↦ by simpa using h (U ψ), fun h ξ ↦ h (U.symm ξ)⟩
 
-/-- Fullness of the absolutely continuous subspace is invariant under unitary conjugation. -/
 theorem absolutelyContinuousSubspace_unitaryConj_eq_top_iff (P : ProjValMeasure ℝ H)
     (U : H ≃ₗᵢ[ℂ] H') :
     (P.unitaryConj U).absolutelyContinuousSubspace = ⊤ ↔ P.absolutelyContinuousSubspace = ⊤ := by
   simp only [Submodule.eq_top_iff', mem_absolutelyContinuousSubspace_iff, unitaryConj_diag]
   exact ⟨fun h ψ ↦ by simpa using h (U ψ), fun h ξ ↦ h (U.symm ξ)⟩
 
-/-- Triviality of the pure-point subspace is invariant under unitary conjugation. -/
 theorem purePointSubspace_unitaryConj_eq_bot_iff (P : ProjValMeasure ℝ H) (U : H ≃ₗᵢ[ℂ] H') :
     (P.unitaryConj U).purePointSubspace = ⊥ ↔ P.purePointSubspace = ⊥ := by
   simp only [Submodule.eq_bot_iff, mem_purePointSubspace_iff, unitaryConj_diag]
@@ -212,8 +140,6 @@ theorem purePointSubspace_unitaryConj_eq_bot_iff (P : ProjValMeasure ℝ H) (U :
 end RealUnitary
 
 end TauCeti.ProjValMeasure
-
-/-! ### Maximal real multiplication operator on `Lp ℂ 2 μ` -/
 
 namespace MeasureTheory
 
@@ -291,7 +217,6 @@ section MulRealLp
 
 variable {X : Type*} [MeasurableSpace X]
 
-/-- Maximal domain of the real multiplication operator `g ↦ f · g` on `Lp ℂ 2 μ`. -/
 def mulRealLpDomain (μ : Measure X) (f : X → ℝ) : Submodule ℂ (Lp ℂ 2 μ) where
   carrier := {g : Lp ℂ 2 μ | MemLp (fun x ↦ (f x : ℂ) * g x) 2 μ}
   zero_mem' := (MemLp.zero (p := 2) (μ := μ)).ae_eq (by
@@ -311,7 +236,6 @@ theorem mulRealLpDomain_def (μ : Measure X) (f : X → ℝ) :
 @[simp, grind =] theorem mem_mulRealLpDomain_iff (μ : Measure X) (f : X → ℝ) (g : Lp ℂ 2 μ) :
     g ∈ mulRealLpDomain μ f ↔ MemLp (fun x ↦ (f x : ℂ) * g x) 2 μ := (Iff.rfl)
 
-/-- Maximal unbounded real multiplication operator `g ↦ f · g` on `Lp ℂ 2 μ`. -/
 def mulRealLp (μ : Measure X) (f : X → ℝ) : Lp ℂ 2 μ →ₗ.[ℂ] Lp ℂ 2 μ where
   domain := mulRealLpDomain μ f
   toFun :=
@@ -328,14 +252,12 @@ def mulRealLp (μ : Measure X) (f : X → ℝ) : Lp ℂ 2 μ →ₗ.[ℂ] Lp ℂ
         rw [h1, h3, Pi.smul_apply, smul_eq_mul, h4, Submodule.coe_smul, h2, Pi.smul_apply,
           smul_eq_mul]; ring) }
 
-/-- The domain of `mulRealLp μ f` is definitionally `mulRealLpDomain μ f`. -/
 theorem mulRealLp_domain_eq (μ : Measure X) (f : X → ℝ) :
     (mulRealLp μ f).domain = mulRealLpDomain μ f := (rfl)
 
 @[simp] theorem mem_mulRealLp_domain_iff (μ : Measure X) (f : X → ℝ) (g : Lp ℂ 2 μ) :
     g ∈ (mulRealLp μ f).domain ↔ MemLp (fun x ↦ (f x : ℂ) * g x) 2 μ := (Iff.rfl)
 
-/-- Almost-everywhere evaluation formula for `mulRealLp μ f`. -/
 theorem coeFn_mulRealLp_apply (μ : Measure X) (f : X → ℝ) (g : (mulRealLp μ f).domain) :
     ⇑(mulRealLp μ f g) =ᵐ[μ] fun x ↦ (f x : ℂ) * (g : Lp ℂ 2 μ) x :=
   g.2.coeFn_toLp
@@ -378,7 +300,6 @@ private lemma cutoffLp_mem_domain {μ : Measure X} {f : X → ℝ} (hf : AEMeasu
   refine (memLp_mul_indicator_cutoff hf N g).ae_eq ?_
   filter_upwards [coeFn_cutoffLp hf N g] with x hx; rw [hx]
 
-/-- For an `AEMeasurable` real function `f`, `mulRealLp μ f` is densely defined on `Lp ℂ 2 μ`. -/
 theorem dense_mulRealLp_domain (μ : Measure X) (f : X → ℝ) (hf : AEMeasurable f μ) :
     Dense ((mulRealLp μ f).domain : Set (Lp ℂ 2 μ)) := by
   rw [Metric.dense_iff]
@@ -412,7 +333,6 @@ theorem dense_mulRealLp_domain (μ : Measure X) (f : X → ℝ) (hf : AEMeasurab
   rw [Metric.mem_ball, dist_eq_norm]
   simpa using hN N le_rfl
 
-/-- `mulRealLp μ f` is formally symmetric (formally self-adjoint) on its maximal domain. -/
 theorem isFormalAdjoint_mulRealLp (μ : Measure X) (f : X → ℝ) :
     (mulRealLp μ f).IsFormalAdjoint (mulRealLp μ f) := fun g h ↦ by
   rw [L2.inner_def, L2.inner_def]
@@ -420,8 +340,6 @@ theorem isFormalAdjoint_mulRealLp (μ : Measure X) (f : X → ℝ) :
   filter_upwards [coeFn_mulRealLp_apply μ f g, coeFn_mulRealLp_apply μ f h] with x hg hh
   rw [hg, hh, RCLike.inner_apply, RCLike.inner_apply, map_mul, Complex.conj_ofReal]; ring
 
-/-- **Self-adjointness of maximal real multiplication operators**: for any measure `μ` and any
-`AEMeasurable` real function `f`, `mulRealLp μ f` is self-adjoint on `Lp ℂ 2 μ`. -/
 theorem isSelfAdjoint_mulRealLp (μ : Measure X) (f : X → ℝ) (hf : AEMeasurable f μ) :
     IsSelfAdjoint (mulRealLp μ f) := by
   have hdense := dense_mulRealLp_domain μ f hf
@@ -476,14 +394,10 @@ theorem isSelfAdjoint_mulRealLp (μ : Measure X) (f : X → ℝ) (hf : AEMeasura
 
 end MulRealLp
 
-/-! ### Essential range, resolvent, spectrum, and eigenvalues -/
-
 section Spectrum
 
 variable {X : Type*} [MeasurableSpace X]
 
-/-- The *closed essential range* of a real-valued function `f` with respect to a measure `μ`:
-those `r : ℝ` whose every open neighborhood has nonzero preimage measure. -/
 def essentialRange (μ : Measure X) (f : X → ℝ) : Set ℝ :=
   {r : ℝ | ∀ ε > 0, μ {x | |f x - r| < ε} ≠ 0}
 
@@ -493,7 +407,6 @@ theorem essentialRange_def (μ : Measure X) (f : X → ℝ) :
 @[simp, grind =] theorem mem_essentialRange_iff (μ : Measure X) (f : X → ℝ) (r : ℝ) :
     r ∈ essentialRange μ f ↔ ∀ ε > 0, μ {x | |f x - r| < ε} ≠ 0 := (Iff.rfl)
 
-/-- The essential range of any real-valued function is a closed subset of `ℝ`. -/
 theorem isClosed_essentialRange (μ : Measure X) (f : X → ℝ) :
     IsClosed (essentialRange μ f) := by
   rw [← isOpen_compl_iff, Metric.isOpen_iff]
@@ -549,16 +462,12 @@ private lemma isResolventAt_invShift {μ : Measure X} {f : X → ℝ} (hf : AEMe
         = (z - (f x : ℂ))⁻¹ * (z - (f x : ℂ)) * (g : X → ℂ) x := by ring
       _ = (g : X → ℂ) x := by rw [inv_mul_cancel₀ hnz, one_mul]
 
-/-- If `z - f` is bounded away from `0` almost everywhere, then `z` lies in the resolvent set of
-`mulRealLp μ f`. -/
 theorem mem_resolventSet_mulRealLp_of_ae_lower_bound (μ : Measure X) (f : X → ℝ)
     (hf : AEMeasurable f μ) {z : ℂ} (h : ∃ c > 0, ∀ᵐ x ∂μ, c ≤ ‖z - (f x : ℂ)‖) :
     z ∈ (mulRealLp μ f).resolventSet := by
   obtain ⟨c, hc, hbound⟩ := h
   exact (isResolventAt_invShift hf hc hbound).mem_resolventSet
 
-/-- Explicit almost-everywhere resolvent formula under an almost-everywhere lower bound on
-`‖z - f x‖`. -/
 theorem resolvent_mulRealLp_apply_ae_of_ae_lower_bound (μ : Measure X) (f : X → ℝ)
     (hf : AEMeasurable f μ) {z : ℂ} (h : ∃ c > 0, ∀ᵐ x ∂μ, c ≤ ‖z - (f x : ℂ)‖)
     (g : Lp ℂ 2 μ) :
@@ -567,7 +476,6 @@ theorem resolvent_mulRealLp_apply_ae_of_ae_lower_bound (μ : Measure X) (f : X �
   rw [LinearPMap.resolvent_eq_of_isResolventAt (isResolventAt_invShift hf hc hbound)]
   exact coeFn_mulBoundCLM _ _ _ g
 
-/-- Explicit almost-everywhere resolvent formula at every nonreal complex parameter `z`. -/
 theorem resolvent_mulRealLp_apply_ae_of_im_ne_zero (μ : Measure X) (f : X → ℝ)
     (hf : AEMeasurable f μ) {z : ℂ} (hz : z.im ≠ 0) (g : Lp ℂ 2 μ) :
     ⇑((mulRealLp μ f).resolvent z g) =ᵐ[μ] fun x ↦ (z - (f x : ℂ))⁻¹ * g x := by
@@ -576,8 +484,6 @@ theorem resolvent_mulRealLp_apply_ae_of_im_ne_zero (μ : Measure X) (f : X → �
   have him : (z - (f x : ℂ)).im = z.im := by simp
   rw [← him]; exact Complex.abs_im_le_norm (z - (f x : ℂ))
 
-/-- Resolvent-set characterization for `mulRealLp μ f` on a `SigmaFinite` measure space:
-`z ∈ ρ(mulRealLp μ f)` if and only if `‖z - f x‖` is bounded away from `0` almost everywhere. -/
 theorem mem_resolventSet_mulRealLp_iff (μ : Measure X) [SigmaFinite μ] (f : X → ℝ)
     (hf : AEMeasurable f μ) (z : ℂ) :
     z ∈ (mulRealLp μ f).resolventSet ↔ ∃ c > 0, ∀ᵐ x ∂μ, c ≤ ‖z - (f x : ℂ)‖ := by
@@ -662,17 +568,12 @@ theorem mem_resolventSet_mulRealLp_iff (μ : Measure X) [SigmaFinite μ] (f : X 
       _ = (1 / 2 : ℝ) * ‖g‖ := by rw [← mul_assoc, hMc]
   linarith
 
-/-- Explicit almost-everywhere resolvent formula at every resolvent point on a `SigmaFinite`
-measure space. -/
 theorem resolvent_mulRealLp_apply_ae (μ : Measure X) [SigmaFinite μ] (f : X → ℝ)
     (hf : AEMeasurable f μ) {z : ℂ} (hz : z ∈ (mulRealLp μ f).resolventSet) (g : Lp ℂ 2 μ) :
     ⇑((mulRealLp μ f).resolvent z g) =ᵐ[μ] fun x ↦ (z - (f x : ℂ))⁻¹ * g x :=
   resolvent_mulRealLp_apply_ae_of_ae_lower_bound μ f hf
     ((mem_resolventSet_mulRealLp_iff μ f hf z).mp hz) g
 
-/-- **Spectrum of a real multiplication operator**: for a `SigmaFinite` measure `μ` and an
-`AEMeasurable` real function `f`, the spectrum of `mulRealLp μ f` equals the real embedding of
-the closed essential range `essentialRange μ f`. -/
 theorem spectrum_mulRealLp_eq_ofReal_essentialRange (μ : Measure X) [SigmaFinite μ] (f : X → ℝ)
     (hf : AEMeasurable f μ) :
     (mulRealLp μ f).spectrum = Complex.ofReal '' essentialRange μ f := by
@@ -699,8 +600,6 @@ theorem spectrum_mulRealLp_eq_ofReal_essentialRange (μ : Measure X) [SigmaFinit
       simpa [ae_iff] using hae
     exact hr c hc hzero
 
-/-- On a topological space, if `f` is continuous on an open full-measure set `s` whose nonempty
-open subsets all have nonzero `μ`-measure, then `essentialRange μ f = closure (f '' s)`. -/
 theorem essentialRange_eq_closure_image_of_continuousOn [TopologicalSpace X] (μ : Measure X)
     {s : Set X} (hs_open : IsOpen s) (hs_full : μ sᶜ = 0)
     (hpos : ∀ U : Set X, IsOpen U → U ⊆ s → U.Nonempty → μ U ≠ 0)
@@ -729,9 +628,6 @@ theorem essentialRange_eq_closure_image_of_continuousOn [TopologicalSpace X] (μ
     exact fun h0 ↦ hpos U hU_open inter_subset_left ⟨x, hxs, Metric.mem_ball_self hε⟩
       (measure_mono_null hU_le h0)
 
-/-- For a continuous function `f` on an open set `s ⊆ ℝ` and a weighted Lebesgue measure
-`(volume.restrict s).withDensity w` with `AEMeasurable` positive density `w`, the essential range
-equals `closure (f '' s)`. -/
 theorem essentialRange_withDensity_restrict_volume_eq_closure_image {s : Set ℝ} (hs : IsOpen s)
     {w : ℝ → ℝ≥0∞} (hw_meas : AEMeasurable w (volume.restrict s))
     (hw_pos : ∀ᵐ x ∂volume.restrict s, w x ≠ 0) {f : ℝ → ℝ} (hf : ContinuousOn f s) :
@@ -750,8 +646,6 @@ theorem essentialRange_withDensity_restrict_volume_eq_closure_image {s : Set ℝ
       Measure.restrict_apply_univ] at hvol0
     exact (hU.measure_pos volume hUne).ne' hvol0
 
-/-- For a continuous function `f` on an open set `s ⊆ ℝ`, the essential range with respect to
-`volume.restrict s` equals `closure (f '' s)`. -/
 theorem essentialRange_restrict_volume_eq_closure_image {s : Set ℝ} (hs : IsOpen s)
     {f : ℝ → ℝ} (hf : ContinuousOn f s) :
     essentialRange (volume.restrict s) f = closure (f '' s) := by
@@ -761,8 +655,6 @@ theorem essentialRange_restrict_volume_eq_closure_image {s : Set ℝ} (hs : IsOp
     rw [Measure.restrict_apply hU.measurableSet, inter_eq_left.mpr hUs]
     exact (hU.measure_pos volume hUne).ne'
 
-/-- Eigenvalue characterization for `mulRealLp μ f`: `mulRealLp μ f g = z • g` if and only if
-`f x = z` almost everywhere on `{x | g x ≠ 0}`. -/
 theorem mulRealLp_apply_eq_smul_iff (μ : Measure X) (f : X → ℝ) (g : (mulRealLp μ f).domain)
     (z : ℂ) :
     mulRealLp μ f g = z • (g : Lp ℂ 2 μ) ↔
@@ -782,8 +674,6 @@ theorem mulRealLp_apply_eq_smul_iff (μ : Measure X) (f : X → ℝ) (g : (mulRe
     · simp [hgx]
     · rw [hx hgx]
 
-/-- If the level set `f ⁻¹' {r}` has `μ`-measure zero, then `r` is not an eigenvalue of
-`mulRealLp μ f`. -/
 theorem no_eigenvalue_of_measure_preimage_eq_zero (μ : Measure X) (f : X → ℝ) {r : ℝ}
     (hnull : μ (f ⁻¹' {r}) = 0) (g : (mulRealLp μ f).domain)
     (heig : mulRealLp μ f g = (r : ℂ) • (g : Lp ℂ 2 μ)) :
@@ -799,14 +689,10 @@ theorem no_eigenvalue_of_measure_preimage_eq_zero (μ : Measure X) (f : X → �
 
 end Spectrum
 
-/-! ### Spectral PVM, functional calculus compatibility, pure AC, and cyclicity -/
-
 section SpectralPVM
 
 variable {X : Type*} [MeasurableSpace X]
 
-/-- The canonical spectral projection-valued measure of `mulRealLp μ f` on `ℝ`, obtained by
-pushing `TauCeti.ProjValMeasure.mulIndicator μ` forward along `f`. -/
 def mulRealLpPVM (μ : Measure X) (f : X → ℝ) (hf : Measurable f) :
     TauCeti.ProjValMeasure ℝ (Lp ℂ 2 μ) :=
   (TauCeti.ProjValMeasure.mulIndicator μ).map f hf
@@ -826,8 +712,6 @@ theorem mulRealLpPVM_def (μ : Measure X) (f : X → ℝ) (hf : Measurable f) :
       (μ.withDensity (fun x ↦ ENNReal.ofReal (‖(g : X → ℂ) x‖ ^ 2))).map f := by
   rw [mulRealLpPVM_def, TauCeti.ProjValMeasure.map_diag, TauCeti.ProjValMeasure.mulIndicator_diag]
 
-/-- Recover the almost-everywhere indicator action of `TauCeti.ProjValMeasure.mulIndicator`
-purely from its public diagonal-measure API. -/
 private lemma mulIndicator_proj_apply_ae (μ : Measure X) {A : Set X} (hA : MeasurableSet A)
     (g : Lp ℂ 2 μ) :
     ⇑((TauCeti.ProjValMeasure.mulIndicator μ).proj A hA g) =ᵐ[μ] A.indicator g := by
@@ -857,7 +741,6 @@ private lemma mulIndicator_proj_apply_ae (μ : Measure X) {A : Set X} (hA : Meas
     exact (sub_eq_zero.mp (by rw [← Pi.sub_apply, ← hvu, hvx hx])).symm
   · rw [indicator_of_notMem hx]; exact hux hx
 
-/-- Almost-everywhere action of the spectral projection `(mulRealLpPVM μ f hf).proj B hB`. -/
 theorem mulRealLpPVM_proj_apply_ae (μ : Measure X) (f : X → ℝ) (hf : Measurable f)
     {B : Set ℝ} (hB : MeasurableSet B) (g : Lp ℂ 2 μ) :
     ⇑((mulRealLpPVM μ f hf).proj B hB g) =ᵐ[μ] (f ⁻¹' B).indicator g := by
@@ -910,16 +793,12 @@ private lemma mulIndicator_integral_eq (μ : Measure X) (m : TauCeti.BoundedBore
     by_cases hx : x ∈ B <;> simp [hx]
   | add _ hs₁ hs₂ => rw [map_add, map_add, hadd, hs₁, hs₂]
 
-/-- Bounded Borel functional calculus of `mulRealLpPVM μ f hf` acts by pointwise multiplication
-with `φ ∘ f`. -/
 theorem coeFn_mulRealLpPVM_integral (μ : Measure X) (f : X → ℝ) (hf : Measurable f)
     (φ : TauCeti.BoundedBorelFunction ℝ) (g : Lp ℂ 2 μ) :
     ⇑((mulRealLpPVM μ f hf).integral φ g) =ᵐ[μ] fun x ↦ φ (f x) * g x := by
   rw [mulRealLpPVM_def, TauCeti.ProjValMeasure.integral_map, mulIndicator_integral_eq]
   simpa using coeFn_mulBoundedBorelCLM μ (TauCeti.BoundedBorelFunction.compStarAlgHom' f hf φ) g
 
-/-- **Resolvent–PVM compatibility**: at every nonreal `z : ℂ`, the resolvent of `mulRealLp μ f`
-equals the spectral integral of `t ↦ (z - t)⁻¹` against `mulRealLpPVM μ f hf`. -/
 theorem resolvent_mulRealLp_eq_integral_mulRealLpPVM (μ : Measure X) (f : X → ℝ)
     (hf : Measurable f) {z : ℂ} (hz : z.im ≠ 0) :
     (mulRealLp μ f).resolvent z =
@@ -930,8 +809,6 @@ theorem resolvent_mulRealLp_eq_integral_mulRealLpPVM (μ : Measure X) (f : X →
     with x h1 h2
   rw [h1, h2, TauCeti.ProjValMeasure.resolventSymbol_apply]
 
-/-- Quadratic-form compatibility: on the domain of `mulRealLp μ f`, `⟪g, mulRealLp μ f g⟫_ℂ`
-equals `∫ t, (t : ℂ) ∂((mulRealLpPVM μ f hf).diag g)`. -/
 theorem inner_mulRealLp_eq_integral_diag (μ : Measure X) (f : X → ℝ) (hf : Measurable f)
     (g : (mulRealLp μ f).domain) :
     ⟪(g : Lp ℂ 2 μ), mulRealLp μ f g⟫_ℂ =
@@ -953,8 +830,6 @@ theorem inner_mulRealLp_eq_integral_diag (μ : Measure X) (f : X → ℝ) (hf : 
       = ((g : X → ℂ) x * (starRingEnd ℂ) ((g : X → ℂ) x)) * (f x : ℂ) := by ring
     _ = ((‖(g : X → ℂ) x‖ ^ 2 : ℝ) : ℂ) * (f x : ℂ) := by rw [hsq]
 
-/-- Graph-norm compatibility: on the domain of `mulRealLp μ f`, `‖mulRealLp μ f g‖ ^ 2` equals
-`∫ t, t ^ 2 ∂((mulRealLpPVM μ f hf).diag g)`. -/
 theorem norm_sq_mulRealLp_eq_integral_diag (μ : Measure X) (f : X → ℝ) (hf : Measurable f)
     (g : (mulRealLp μ f).domain) :
     ‖mulRealLp μ f g‖ ^ 2 =
@@ -971,8 +846,6 @@ theorem norm_sq_mulRealLp_eq_integral_diag (μ : Measure X) (f : X → ℝ) (hf 
   rw [hx, ENNReal.toReal_ofReal (sq_nonneg _), smul_eq_mul, norm_mul, Complex.norm_real,
     Real.norm_eq_abs, mul_pow, sq_abs, mul_comm]
 
-/-- If the pushforward `μ.map f` is absolutely continuous with respect to Lebesgue measure, then
-`mulRealLpPVM μ f hf` is purely absolutely continuous on every subset `U : Set ℝ`. -/
 theorem isPurelyAbsolutelyContinuousOn_mulRealLpPVM (μ : Measure X) (f : X → ℝ)
     (hf : Measurable f) (hac : μ.map f ≪ volume) (U : Set ℝ) :
     (mulRealLpPVM μ f hf).IsPurelyAbsolutelyContinuousOn U := by
@@ -984,8 +857,6 @@ theorem isPurelyAbsolutelyContinuousOn_mulRealLpPVM (μ : Measure X) (f : X → 
   exact Measure.AbsolutelyContinuous.mk fun B hB h0 ↦ by
     rw [Measure.map_apply hf hB] at h0 ⊢; exact withDensity_absolutelyContinuous _ _ h0
 
-/-- If `μ.map f ≪ volume`, then the absolutely continuous spectral subspace of
-`mulRealLpPVM μ f hf` is the entire space `Lp ℂ 2 μ`. -/
 theorem absolutelyContinuousSubspace_mulRealLpPVM_eq_top (μ : Measure X) (f : X → ℝ)
     (hf : Measurable f) (hac : μ.map f ≪ volume) :
     (mulRealLpPVM μ f hf).absolutelyContinuousSubspace = ⊤ := by
@@ -996,7 +867,6 @@ theorem absolutelyContinuousSubspace_mulRealLpPVM_eq_top (μ : Measure X) (f : X
     (isPurelyAbsolutelyContinuousOn_mulRealLpPVM μ f hf hac Set.univ) g
   rwa [Measure.restrict_univ] at h
 
-/-- If `μ.map f ≪ volume`, then `mulRealLpPVM μ f hf` has trivial pure-point subspace. -/
 theorem purePointSubspace_mulRealLpPVM_eq_bot (μ : Measure X) (f : X → ℝ) (hf : Measurable f)
     (hac : μ.map f ≪ volume) :
     (mulRealLpPVM μ f hf).purePointSubspace = ⊥ := by
@@ -1006,8 +876,6 @@ theorem purePointSubspace_mulRealLpPVM_eq_bot (μ : Measure X) (f : X → ℝ) (
   rw [(mulRealLpPVM μ f hf).purePointSubspace_eq_continuousSubspace_orthogonal, hc,
     Submodule.top_orthogonal_eq_bot]
 
-/-- If `μ.map f ≪ volume`, then every singleton spectral projection of `mulRealLpPVM μ f hf`
-vanishes (no spectral atoms). -/
 theorem mulRealLpPVM_proj_singleton_eq_zero (μ : Measure X) (f : X → ℝ) (hf : Measurable f)
     (hac : μ.map f ≪ volume) (r : ℝ) :
     (mulRealLpPVM μ f hf).proj {r} (measurableSet_singleton r) = 0 := by
@@ -1018,8 +886,6 @@ theorem mulRealLpPVM_proj_singleton_eq_zero (μ : Measure X) (f : X → ℝ) (hf
   rw [Measure.restrict_univ] at h
   exact h Real.volume_singleton
 
-/-- Helper: an integrable real function with vanishing integral on every measurable set is zero
-almost everywhere (requiring no `SigmaFinite` assumption). -/
 private lemma ae_eq_zero_of_forall_setIntegral_real_eq_zero {μ : Measure X} {h : X → ℝ}
     (hint : Integrable h μ) (hzero : ∀ A : Set X, MeasurableSet A → ∫ x in A, h x ∂μ = 0) :
     h =ᵐ[μ] 0 := by
@@ -1050,9 +916,6 @@ private lemma ae_eq_zero_of_forall_setIntegral_real_eq_zero {μ : Measure X} {h 
   filter_upwards [hh', hpos, hneg] with x hEq h1 h2
   rw [hEq, Pi.zero_apply]; linarith [not_lt.mp h1, not_lt.mp h2]
 
-/-- **Spectral cyclicity (multiplicity one)** of `mulRealLpPVM μ f hf`: if `f` admits a
-measurable left inverse `g_inv : ℝ → X` on a measurable full-measure set `S`, then every vector
-`v : Lp ℂ 2 μ` that is nonzero almost everywhere is cyclic for `mulRealLpPVM μ f hf`. -/
 theorem isCyclicVector_mulRealLpPVM_of_leftInverse (μ : Measure X) (f : X → ℝ)
     (hf : Measurable f) {S : Set X} (hS_meas : MeasurableSet S) (hS_full : μ Sᶜ = 0)
     {g_inv : ℝ → X} (hg_meas : Measurable g_inv) (hinv : ∀ x ∈ S, g_inv (f x) = x)
@@ -1106,8 +969,6 @@ theorem isCyclicVector_mulRealLpPVM_of_leftInverse (μ : Measure X) (f : X → �
   rw [RCLike.inner_apply, mul_eq_zero] at hinner0
   exact hinner0.resolve_right (by simp [hvx])
 
-/-- On a finite measure space, if `f` admits a measurable left inverse on a measurable full-measure
-set `S`, then the constant function `1` is cyclic for `mulRealLpPVM μ f hf`. -/
 theorem isCyclicVector_mulRealLpPVM_const_one (μ : Measure X) [IsFiniteMeasure μ] (f : X → ℝ)
     (hf : Measurable f) {S : Set X} (hS_meas : MeasurableSet S) (hS_full : μ Sᶜ = 0)
     {g_inv : ℝ → X} (hg_meas : Measurable g_inv) (hinv : ∀ x ∈ S, g_inv (f x) = x) :
@@ -1117,9 +978,6 @@ theorem isCyclicVector_mulRealLpPVM_const_one (μ : Measure X) [IsFiniteMeasure 
   filter_upwards [(memLp_const (1 : ℂ) (p := 2) (μ := μ)).coeFn_toLp] with x hx
   rw [hx]; exact one_ne_zero
 
-/-- Smooth-left-inverse criterion for absolute continuity of the pushforward of restricted
-Lebesgue measure: if `f` is measurable on `ℝ` and admits a left inverse `g_inv` that is
-differentiable on `f '' s`, then `(volume.restrict s).map f ≪ volume`. -/
 theorem map_restrict_volume_absolutelyContinuous_of_leftInverse {s : Set ℝ} {f g_inv : ℝ → ℝ}
     (hf : Measurable f) (hinv : ∀ x ∈ s, g_inv (f x) = x)
     (hdiff : DifferentiableOn ℝ g_inv (f '' s)) :
@@ -1134,11 +992,8 @@ theorem map_restrict_volume_absolutelyContinuous_of_leftInverse {s : Set ℝ} {f
 
 end SpectralPVM
 
-/-! ### Non-vacuity witnesses (`\label{prop:unbounded-mul-witnesses}`) -/
-
 section Witnesses
 
-/-- `Lp ℂ 2 ((volume : Measure ℝ).restrict (Set.Ioi 0))` is nontrivial. -/
 theorem nontrivial_lp_two_volume_Ioi_zero :
     Nontrivial (Lp ℂ 2 ((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ)))) := by
   let μ₀ : Measure ℝ := (volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))
@@ -1154,10 +1009,6 @@ theorem nontrivial_lp_two_volume_Ioi_zero :
     norm_num
   rw [hreal, Real.one_rpow] at hnorm; norm_num at hnorm
 
-/-- Concrete non-vacuity witness on the nontrivial Hilbert space `L²((0, ∞), dx)` for the
-unbounded multiplication operator `f(x) = -x ^ 2`: it is self-adjoint with spectrum
-`(-∞, 0] ⊆ ℂ`, its spectral PVM is purely absolutely continuous (and not purely atomic) with
-trivial pure-point subspace and no singleton atoms, and it admits a cyclic vector. -/
 theorem exists_unbounded_mulRealLp_witness :
     let μ₀ : Measure ℝ := (volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))
     let f₀ : ℝ → ℝ := fun x ↦ -(x ^ 2)

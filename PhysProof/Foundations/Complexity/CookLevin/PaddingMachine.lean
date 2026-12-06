@@ -1,9 +1,7 @@
 import PhysProof.Foundations.Complexity.CookLevin.CertificatePadding
 
-/-! Construct certificate envelopes from an explicit unary bound and bit string.
-The machine implements the existing saturating padding function for every bound,
-including certificates longer than that bound. Fixed envelope length is asserted
-only under the original certificate-length premise. -/
+/-! Construct certificate envelopes from an explicit unary bound and bit string. -/
+
 namespace PhysProof.CookLevin.Machines.PaddingMachine
 open Turing
 open Complexity.Binary (Trace)
@@ -52,7 +50,6 @@ def machine : FinTM2 where
   initialState := none
   m := program
 
--- Expose the bundled machine's component types to Lean 4.36 tactic matching.
 attribute [local implicit_reducible] machine
 
 def cfg (label : Fin 5) (input scratch output remaining header : List Bool) : Cfg :=
@@ -226,7 +223,6 @@ theorem restoreTrace (scratch output : List Bool) (n : ℕ) :
     simpa [List.reverse_cons, List.append_assoc, Nat.add_assoc, Nat.add_comm,
       Nat.add_left_comm] using Trace.cons (restoreCons b scratch output _) (ih (b :: output))
 
-/-- The complete constructor, with its exact phase-accounted runtime. -/
 theorem paddingTrace (bound : ℕ) (certificate : List Bool) :
     Trace machine.step (bound + 3 * certificate.length + (bound - certificate.length) + 5)
       (initList machine (inputBits (bound, certificate)))
@@ -277,7 +273,6 @@ theorem finiteAlphabet : FiniteAlphabet machine := by
   change Finite Bool
   infer_instance
 
-/-- On bounded certificates the exact output size and runtime both specialize. -/
 theorem boundedPaddingTrace (bound : ℕ) (certificate : List Bool)
     (h : certificate.length ≤ bound) :
     Trace machine.step (2 * bound + 2 * certificate.length + 5)
@@ -295,8 +290,6 @@ example : Trace machine.step 15 (initList machine (inputBits (1, [false, true, t
     (haltList machine [true, true, true, false, false, true, true]) :=
   paddingTrace 1 [false, true, true]
 
-#check paddingTrace
-#check computableInPolyTime
 assert_pure_kernel inputBits_injective
 assert_pure_kernel paddingTrace
 assert_pure_kernel computableInPolyTime

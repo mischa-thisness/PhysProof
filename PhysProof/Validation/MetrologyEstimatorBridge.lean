@@ -1,42 +1,8 @@
-/- @dashboard
-id: metrology_estimator_bridge
-label: Exact finite-trial detector-loss estimator and phase aliasing
-domain: validation
-phase: 10
-difficulty: medium
-blocks:
-blockedBy: finite_metrology_estimator
-desc: Calculates actual estimator error under the declared loss channel and proves an all-estimator phase-aliasing risk floor.
-relevance: Local sensitivity and global inference have distinct limits even with normalized data laws.
-ref: Okamoto et al. (2008), equations 1-5
-url: https://arxiv.org/abs/0804.0087
--/
-
-/- PLAIN
-The same synthetic detector-loss model now has an explicit estimate built from
-observed counts. Its exact error includes bias, and two distinct phases have
-identical data laws, so no estimate can have small error at both phases.
-confidence: 94
-breaks: This is a calibrated model calculation; detector calibration, independent repetition and historical measurement provenance are not established.
--/
-
 import PhysProof.Physics.Quantum.FiniteMetrologyEstimator
 import PhysProof.Validation.MetrologyDetectionBridge
 
-/-!
-The intrinsic efficiency 3/4 and visibility 0.82 are the predecessor's source
-inputs. Registration 1/2 is a synthetic channel, with zero false positives here.
-This file changes no measurement, uncertainty, attribution or older theorem.
-The new exact MSE is an extension of the paper's local error propagation, not
-a reported measured precision. The benchmark 1/(4n) is its declared local
-variance comparison; this is not a global quantum estimation lower bound.
+/-! Exact finite-trial detector-loss estimator and phase aliasing — The intrinsic efficiency 3/4 and visibility 0.82 are the predecessor's source inputs. -/
 
-Calibration is fixed at phase zero before sampling. Phase error here is squared
-error on a real, unwrapped parameter. The aliasing floor applies to the specified
-binary readout; extra readout settings or a restricted prior change that model.
--/
-
-set_option autoImplicit false
 set_option linter.style.longLine false
 noncomputable section
 namespace PhysProof.MetrologyEstimatorBridge
@@ -79,7 +45,6 @@ theorem estimator_locally_calibrated (n : ℕ) (hn : 0 < n) :
   exact locally_calibrated detectorProbability 0 _ n hn
     (by rw [central_calibration.2]; norm_num) (observed_derivative _ _ _ _ _ _)
 
-/-- Exact error at every phase, including the nonlinear fringe bias. -/
 theorem exact_error (n : ℕ) (hn : 0 < n) (phi : ℝ) :
     meanSquareError (detectorProbability phi) n (calibratedEstimator n) phi =
       detectorProbability phi*(1-detectorProbability phi)/(n*(123/200 : ℝ)^2) +
@@ -113,7 +78,6 @@ theorem identical_data_laws (n : ℕ) (s : Sample n) :
     weight (detectorProbability (Real.pi/2)) n s = weight (detectorProbability 0) n s := by
   rw [aliased_probability]
 
-/-- Any real-valued estimate has large risk at at least one of these two phases. -/
 theorem every_estimator_alias_floor (n : ℕ) (estimator : Sample n → ℝ) :
     Real.pi^2/16 ≤ meanSquareError (detectorProbability 0) n estimator 0 ∨
     Real.pi^2/16 ≤ meanSquareError (detectorProbability (Real.pi/2)) n estimator (Real.pi/2) := by
@@ -131,7 +95,6 @@ theorem alias_error (n : ℕ) (hn : 0 < n) :
   field_simp
   ring
 
-/-- Fully correlated repetitions preserve the same one-trial marginal, with no 1/n gain. -/
 theorem correlated_error (n : ℕ) (hn : 0 < n) :
     correlatedMSE (detectorProbability 0) n (calibratedEstimator n) 0 = 8125/20172 := by
   unfold calibratedEstimator
@@ -139,33 +102,28 @@ theorem correlated_error (n : ℕ) (hn : 0 < n) :
     central_calibration.1, central_calibration.2]
   norm_num
 
-/-- Derived exact central MSE of the calibrated finite-trial estimator and strict excess over 1/(4n). -/
 theorem metrology_central_mse_matches_derived (n : ℕ) (hn : 0 < n) :
     meanSquareError (detectorProbability 0) n (calibratedEstimator n) 0 = 8125 / (20172 * n) ∧
       1 / (4 * (n : ℝ)) < meanSquareError (detectorProbability 0) n (calibratedEstimator n) 0 :=
   ⟨central_error n hn, central_error_above_local_benchmark n hn⟩
 
-/-- Derived all-estimator global risk floor between aliased phases 0 and π/2. -/
 theorem metrology_alias_risk_floor_matches_derived (n : ℕ) (estimator : Sample n → ℝ) :
     Real.pi ^ 2 / 16 ≤ meanSquareError (detectorProbability 0) n estimator 0 ∨
       Real.pi ^ 2 / 16 ≤ meanSquareError (detectorProbability (Real.pi / 2)) n estimator (Real.pi / 2) :=
   every_estimator_alias_floor n estimator
 
-/-- Derived exact variance-plus-bias MSE decomposition of the calibrated finite-trial estimator. -/
 theorem met_est_w6_exact_phase_mse_matches_derived (n : ℕ) (hn : 0 < n) (phi : ℝ) :
     meanSquareError (detectorProbability phi) n (calibratedEstimator n) phi =
       detectorProbability phi * (1 - detectorProbability phi) / (n * (123/200 : ℝ)^2) +
         ((detectorProbability phi - 3/16) / (123/200) - phi)^2 :=
   exact_error n hn phi
 
-/-- Derived correlated-repetition MSE saturation and exact MSE at the aliased phase π/2. -/
 theorem met_est_w6_correlated_vs_alias_mse_matches_derived (n : ℕ) (hn : 0 < n) :
     correlatedMSE (detectorProbability 0) n (calibratedEstimator n) 0 = 8125 / 20172 ∧
       meanSquareError (detectorProbability (Real.pi/2)) n (calibratedEstimator n) (Real.pi/2) =
         8125 / (20172 * n) + (Real.pi/2)^2 :=
   ⟨correlated_error n hn, alias_error n hn⟩
 
-/-- Derived central calibration parameters at stored visibility and local unbiasedness with unit derivative. -/
 theorem met_est_s987_calibration_parameters_and_local_unbiasedness_matches_derived
     (n : ℕ) (hn : 0 < n) :
     observedProbability 4 (3/4) (nagata_four_photon_visibility.value : ℝ) (1/2) 0 0 = 3 / 16 ∧
@@ -179,7 +137,6 @@ theorem met_est_s987_calibration_parameters_and_local_unbiasedness_matches_deriv
    (estimator_locally_calibrated n hn).1,
    (estimator_locally_calibrated n hn).2⟩
 
-/-- Derived alias MSE sum decomposition, two-phase risk sum floor π²/8, and identical sample weights between 0 and π/2. -/
 theorem met_est_s987_alias_sum_identity_and_data_law_matches_derived
     (n : ℕ) (estimator : Sample n → ℝ) :
     meanSquareError (detectorProbability 0) n estimator 0 +
@@ -199,7 +156,6 @@ theorem met_est_s987_alias_sum_identity_and_data_law_matches_derived
   · rw [aliased_probability]
     linarith [hlb, hgap]
 
-/-- Derived 10-trial calibrated central MSE, correlated repetition error, 10x variance reduction ratio, and inverse central Fisher information identity. -/
 theorem met_est_s991_ten_trial_mse_and_information_identity_matches_derived :
     meanSquareError (detectorProbability 0) 10 (calibratedEstimator 10) 0 = 1625 / 40344 ∧
     correlatedMSE (detectorProbability 0) 10 (calibratedEstimator 10) 0 = 8125 / 20172 ∧
@@ -219,7 +175,6 @@ theorem met_est_s991_ten_trial_mse_and_information_identity_matches_derived :
       central_calibration.1, central_calibration.2]
     norm_num
 
-/-- Derived exact single-trial MSE decomposition at quadrature peak π/8, fringe endpoint probabilities, and strict interior regularity of detectorProbability. -/
 theorem met_est_s991_quadrature_peak_mse_and_regular_bounds_matches_derived :
     detectorProbability (Real.pi / 8) = 273 / 800 ∧
     detectorProbability (-Real.pi / 8) = 27 / 800 ∧
@@ -238,7 +193,6 @@ theorem met_est_s991_quadrature_peak_mse_and_regular_bounds_matches_derived :
   rw [exact_error 1 (by norm_num) (Real.pi / 8), hp_pos]
   norm_num
 
-/-- Derived exact finite-sample expectation formula of `calibratedEstimator` across all phases `phi`, bright-peak expectation (`1/4` at `π/8`), and 100-trial central MSE (`325/80688 ∈ [0.004, 0.005]`). -/
 theorem met_est_s995_sample_mean_bias_and_hundred_trial_mse_matches_derived :
     (∀ (n : ℕ), 0 < n → ∀ phi : ℝ,
       average (detectorProbability phi) n (calibratedEstimator n) =
@@ -262,7 +216,6 @@ theorem met_est_s995_sample_mean_bias_and_hundred_trial_mse_matches_derived :
   · rw [central_error 100 (by norm_num)]
     norm_num
 
-/-- Derived Cramér–Rao reference equality between central MSE and inverse n-trial Fisher information, dark-trough (`-π/8`) single-trial MSE decomposition, and zero-slope null estimator control. -/
 theorem met_est_s995_trough_mse_and_reference_information_duality_matches_derived :
     (∀ (n : ℕ), 0 < n →
       meanSquareError (detectorProbability 0) n (calibratedEstimator n) 0 =
@@ -283,7 +236,6 @@ theorem met_est_s995_trough_mse_and_reference_information_duality_matches_derive
         met_est_s991_quadrature_peak_mse_and_regular_bounds_matches_derived.2.1]
     ring
 
-/-- Derived half-peak (`±π/24`) detector click probabilities (`423/1600`, `177/1600`), exact n-trial estimator expectations (`+1/8` at `π/24`, `-1/8` at `-π/24`), and single-trial variance-plus-bias MSE decomposition at `π/24`. -/
 theorem met_est_s999_half_peak_estimator_expectation_and_single_trial_mse_matches_derived :
     detectorProbability (Real.pi / 24) = 423 / 1600 ∧
     detectorProbability (-Real.pi / 24) = 177 / 1600 ∧
@@ -309,7 +261,6 @@ theorem met_est_s999_half_peak_estimator_expectation_and_single_trial_mse_matche
   · rw [exact_error 1 (by norm_num) (Real.pi / 24), hp_pos]
     ring
 
-/-- Derived 500-trial central MSE (`65/80688 ∈ [0.0008, 0.0009]`), exact `calibratedEstimator` outputs on all-no-click (`-25/82`) and all-click (`325/246`) sample sequences for all `n > 0`, and Nagata sensitivity consistency. -/
 theorem met_est_s999_five_hundred_trial_central_mse_and_constant_sample_values_matches_derived :
     meanSquareError (detectorProbability 0) 500 (calibratedEstimator 500) 0 = 65 / 80688 ∧
     (65 / 80688 : ℝ) ∈ Set.Icc (8 / 10000 : ℝ) (9 / 10000) ∧
@@ -334,7 +285,6 @@ theorem met_est_s999_five_hundred_trial_central_mse_and_constant_sample_values_m
       field_simp
       ring
 
-/-- Derived exact excess `1541 / (10086 * n)` of n-trial central MSE over the 4-photon standard quantum limit `1/(4n)`, 25-trial central MSE (`325/20172 ∈ [0.016, 0.017]`), and Nagata sensitivity consistency. -/
 theorem met_est_s1003_central_mse_excess_ratio_and_twenty_five_trial_enclosure_matches_derived :
     (∀ (n : ℕ), 0 < n →
       meanSquareError (detectorProbability 0) n (calibratedEstimator n) 0 - 1 / (4 * (n : ℝ)) =
@@ -351,7 +301,6 @@ theorem met_est_s1003_central_mse_excess_ratio_and_twenty_five_trial_enclosure_m
   · rw [central_error 25 (by norm_num)]
     norm_num
 
-/-- Derived opposite-phase detector probability reflection identity (`P(φ) + P(-φ) = 3/8`), constant-sample estimator dynamic range (`200/123 ∈ [1.62, 1.63]` rad for all `n > 0`), and Nagata visibility consistency. -/
 theorem met_est_s1003_fringe_reflection_symmetry_and_constant_sample_span_matches_derived :
     (∀ phi : ℝ, detectorProbability phi + detectorProbability (-phi) = 3 / 8) ∧
     (∀ (n : ℕ), 0 < n →
@@ -372,7 +321,6 @@ theorem met_est_s1003_fringe_reflection_symmetry_and_constant_sample_span_matche
     rw [hconst.1, hconst.2]
     norm_num
 
-/-- Derived inverse-trial-count harmonic conservation law (`n * MSE(n) = MSE(1)` for all `n > 0`), exact 50-trial central MSE (`325/40344 ∈ [0.008, 0.009]` rad²), and Nagata sensitivity consistency. -/
 theorem met_est_s1007_central_mse_harmonic_scaling_and_fifty_trial_enclosure_matches_derived :
     (∀ (n : ℕ), 0 < n →
       (n : ℝ) * meanSquareError (detectorProbability 0) n (calibratedEstimator n) 0 =
@@ -389,7 +337,6 @@ theorem met_est_s1007_central_mse_harmonic_scaling_and_fifty_trial_enclosure_mat
   · rw [central_error 50 (by norm_num)]
     norm_num
 
-/-- Derived trial-count-independent alias-over-central MSE excess (`MSE(π/2) - MSE(0) = (π/2)^2` for all `n > 0`), constant-sample estimator midpoint (`125/246 ∈ [0.50, 0.51]` rad), and Nagata visibility consistency. -/
 theorem met_est_s1007_alias_excess_over_central_and_constant_sample_midpoint_matches_derived :
     (∀ (n : ℕ), 0 < n →
       meanSquareError (detectorProbability (Real.pi / 2)) n (calibratedEstimator n) (Real.pi / 2) -
@@ -410,7 +357,6 @@ theorem met_est_s1007_alias_excess_over_central_and_constant_sample_midpoint_mat
     rw [hconst.1, hconst.2]
     norm_num
 
-/-- Derived two-sample central MSE difference law (`MSE(m) - MSE(n) = ((n - m) / (m * n)) * MSE(1)` for `m, n > 0`), exact 25-to-50-trial MSE reduction (`325/40344 ∈ [0.008, 0.009]` rad²), and Nagata sensitivity consistency. -/
 theorem met_est_s1011_mse_25_50_matches_derived :
     (∀ (m n : ℕ), 0 < m → 0 < n →
       meanSquareError (detectorProbability 0) m (calibratedEstimator m) 0 -
@@ -431,7 +377,6 @@ theorem met_est_s1011_mse_25_50_matches_derived :
   · rw [central_error 25 (by norm_num), central_error 50 (by norm_num)]
     norm_num
 
-/-- Derived correlated-to-independent central MSE scaling law (`correlatedMSE(n) = n * MSE(n)` for all `n > 0`), exact 40-trial central MSE (`1625/161376 ∈ [0.010, 0.011]` rad²), and Nagata visibility consistency. -/
 theorem met_est_s1011_corr_ratio_matches_derived :
     (∀ (n : ℕ), 0 < n →
       correlatedMSE (detectorProbability 0) n (calibratedEstimator n) 0 =
@@ -453,26 +398,6 @@ example : meanSquareError (detectorProbability 0) 10 (calibratedEstimator 10) 0 
 example : correlatedMSE (detectorProbability 0) 10 (calibratedEstimator 10) 0 = 8125/20172 :=
   correlated_error 10 (by norm_num)
 
-#check exact_error
-#check every_estimator_alias_floor
-#check metrology_central_mse_matches_derived
-#check metrology_alias_risk_floor_matches_derived
-#check met_est_w6_exact_phase_mse_matches_derived
-#check met_est_w6_correlated_vs_alias_mse_matches_derived
-#check met_est_s987_calibration_parameters_and_local_unbiasedness_matches_derived
-#check met_est_s987_alias_sum_identity_and_data_law_matches_derived
-#check met_est_s991_ten_trial_mse_and_information_identity_matches_derived
-#check met_est_s991_quadrature_peak_mse_and_regular_bounds_matches_derived
-#check met_est_s995_sample_mean_bias_and_hundred_trial_mse_matches_derived
-#check met_est_s995_trough_mse_and_reference_information_duality_matches_derived
-#check met_est_s999_half_peak_estimator_expectation_and_single_trial_mse_matches_derived
-#check met_est_s999_five_hundred_trial_central_mse_and_constant_sample_values_matches_derived
-#check met_est_s1003_central_mse_excess_ratio_and_twenty_five_trial_enclosure_matches_derived
-#check met_est_s1003_fringe_reflection_symmetry_and_constant_sample_span_matches_derived
-#check met_est_s1007_central_mse_harmonic_scaling_and_fifty_trial_enclosure_matches_derived
-#check met_est_s1007_alias_excess_over_central_and_constant_sample_midpoint_matches_derived
-#check met_est_s1011_mse_25_50_matches_derived
-#check met_est_s1011_corr_ratio_matches_derived
 assert_pure_kernel central_calibration
 assert_pure_kernel recorded_visibility_law
 assert_pure_kernel probability_regular

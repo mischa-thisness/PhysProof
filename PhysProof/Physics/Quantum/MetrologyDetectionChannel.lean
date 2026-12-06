@@ -1,52 +1,7 @@
-/- @dashboard
-id: metrology_detection_channel
-label: Detection loss, false positives and photon budgets
-domain: information_theory
-phase: 10
-difficulty: medium
-blocks: metrology_detection_bridge
-blockedBy: metrology_optimal_phase
-desc: Derives observable event probabilities and information loss from a finite detection channel.
-relevance: Discarded trials cost photons; false positives cannot recover lost information.
-ref: Navarrete et al. (2018), Eq. 4; Combes et al. (2014), Eqs. 21-23
-url: https://arxiv.org/abs/1710.08495
--/
-
-/- PLAIN
-Missed events and false clicks change the information carried by a measured
-fringe. This proof builds those changes from a normalized probability model
-and counts the photons spent on discarded trials as well as accepted ones.
-confidence: 93
-breaks: Event registration is an input; apparatus calibration and estimator performance remain open.
--/
-
 import PhysProof.Physics.Quantum.MetrologyOptimalPhase
 
-/-!
-# Loss and independent false positives as an actual event channel
+/-! Loss and independent false positives as an actual event channel — An ideal event bit Y, a registration bit R, and a false-positive bit D are independent. -/
 
-An ideal event bit Y, a registration bit R, and a false-positive bit D are
-independent. The observed click is D or (R and Y). Thus `eff` is an event
-registration probability, not automatically a per-photon quantum efficiency
-for a multi-photon coincidence. Both channel parameters are phase independent.
-This finite model does not include afterpulsing, dead time, or other correlations.
-Weights are probabilities only on the stated closed unit parameter domains.
-The score is a log derivative on positive support. At zero-weight outcomes,
-Lean's totalized division/logarithm supplies an algebraic convention, not a
-regular statistical limit or an estimator guarantee. The herald derivative
-also holds algebraically for eff>1, which is outside the probability model.
-
-The no-click law agrees with the n=0,1 restriction of the threshold-detector
-model of Navarrete et al., arXiv:1710.08495, Eq.4. Its application to an ideal
-multi-photon event classifier remains an explicit effective-model assumption.
-The information budget counts every incident N-photon trial, including misses.
-The separate phase-independent herald realizes the acceptance-weighted
-information decomposition in Combes et al., arXiv:1309.6620, Eqs.21--23, for
-this finite classical special case; no general quantum estimation result is
-formalized here.
--/
-
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.MetrologyDetectionChannel
 open PhysProof.MetrologySensitivity PhysProof.MetrologyOptimalPhase
@@ -112,7 +67,6 @@ theorem click_probability_regular (p eff dark : ℝ) (hp : 0 < p) (hp1 : p < 1)
   · positivity
   · nlinarith
 
-/-- Exact Bernoulli total-variance decomposition for the noisy event. -/
 theorem channel_variance_gap (p eff dark : ℝ) :
     clickProbability p eff dark * (1-clickProbability p eff dark) -
       (responseGain eff dark)^2*p*(1-p) =
@@ -198,8 +152,6 @@ theorem observed_information_le_optimum (N : ℕ) (eta V eff dark phi : ℝ) (hN
   exact (observed_information_le_ideal N eta V eff dark phi hp hp1 he he1 hd hd1).trans
     (information_le_maximum N eta V phi hN heta heta1 hv hv1)
 
-/-- A sharper bound charges the probability of failing to register an event.
-Independent false positives cannot restore that lost information. -/
 theorem channel_information_le_registration (p slope eff dark : ℝ)
     (hp : 0 < p) (hp1 : p < 1) (he : 0 ≤ eff) (he1 : eff ≤ 1)
     (hd : 0 ≤ dark) (hd1 : dark ≤ 1) :
@@ -245,8 +197,6 @@ theorem observed_information_le_registration_optimum (N : ℕ) (eta V eff dark p
   exact (observed_information_le_registration N eta V eff dark phi hp hp1 he he1 hd hd1).trans
     (mul_le_mul_of_nonneg_left (information_le_maximum N eta V phi hN heta heta1 hv hv1) he)
 
-/-- The outcome in which every photon independently registers. Its weight in
-the normalized predecessor product distribution is the event efficiency. -/
 def allRegistered : (N : ℕ) → Sample N
   | 0 => ()
   | N+1 => (true, allRegistered N)
@@ -257,8 +207,6 @@ theorem independent_all_photons_registration (e : ℝ) (N : ℕ) :
   | zero => simp [weight]
   | succ N ih => simp [weight, allRegistered, bitWeight, ih, pow_succ, mul_comm]
 
-/-! A herald is a separate recorded acceptance flag. Unlike a click-only
-detector, it distinguishes a discarded trial from an accepted false event. -/
 def herald (s : Bool × Bool) : Option Bool := if s.2 then some s.1 else none
 def heraldWeight (p eff : ℝ) (o : Option Bool) : ℝ :=
   match o with
@@ -296,8 +244,6 @@ theorem herald_acceptance (p eff : ℝ) :
   simp [heraldWeight, bitWeight]
   ring
 
-/-- The conditional distribution of accepted outcomes is derived by division
-by the proved acceptance probability. -/
 theorem herald_conditional (p eff : ℝ) (he : eff ≠ 0) (b : Bool) :
     heraldWeight p eff (some b)/(∑ c : Bool, heraldWeight p eff (some c)) = bitWeight p b := by
   rw [herald_acceptance]
@@ -355,11 +301,6 @@ theorem discarded_trial_resource_control :
   rw [herald_information_per_incident_photon, quadrature_information 4 1 1
     (by norm_num) (by norm_num) (by norm_num)]
   norm_num [heraldWeight, bitWeight]
-
-#check observed_log_score
-#check channel_information_le_registration
-#check herald_conditional
-#check discarded_trial_resource_control
 
 assert_pure_kernel bit_weight_nonneg
 assert_pure_kernel channel_weight_nonneg

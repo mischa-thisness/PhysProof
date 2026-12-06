@@ -26,19 +26,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.AlgebraicTopology.Sphere.Ho
 public import TauCeti.Topology.Algebra.Quaternion.Unitary
 public import TauCeti.AlgebraicTopology.UniversalCover.Circle.HigherHomotopy
 
-/-!
-# Direct-Product Physical Gauge Quotient and Concrete `π₃(G)` Instantiations
-
-Formalization of the physical gauge quotient product decomposition and concrete `U(1)` / `SU(2)`
-specializations in Section 4.3 (`SciPostversion2__1_.tex:538-544`) of Borsboom and Posthuma
-(`arXiv:2502.16151v4`):
-
-* `boundaryConstantModExpEquivPiThreeProd`: direct-product decomposition
-  `𝒢^I / 𝒢^∞_0 ≃* π_ 3 G 1 × G` for path-connected `G`.
-* Concrete instantiations `circleQuotientEquiv` (`G = Circle`, `≃* Circle`),
-  `su2PiThreeEquiv` (`π_ 3 SU(2) 1 ≃* Multiplicative ℤ`), and `su2QuotientEquiv`
-  (`G = TauCeti.SU2`, `≃* Multiplicative ℤ × TauCeti.SU2`).
--/
+/-! Direct-Product Physical Gauge Quotient and Concrete `π₃(G)` Instantiations — Formalization of the physical gauge quotient product decomposition and concrete `U(1)` / `SU(2)`. -/
 
 public section
 
@@ -92,8 +80,6 @@ private lemma comm_with_const_mem_expGeneratedSubgroup
     have hx1' : (boundaryTrivialToConstantSubgroup IG G h).1 x = 1 := hx1
     rw [hx1, hx1']; group
 
-/-- Direct-product decomposition `𝒢^I / 𝒢^∞_0 ≃* π_3(G, 1) × G` when `G` is path-connected
-(`SciPostversion2__1_.tex:540-542`). -/
 def boundaryConstantModExpEquivPiThreeProd
     [CompleteSpace EG] [FiniteDimensional ℝ EG] [IG.Boundaryless] [PathConnectedSpace G] :
     (boundaryConstantGaugeSubgroup IG G ⧸ expGeneratedSubgroup IG G) ≃*
@@ -199,8 +185,6 @@ end PhysicalQuotientProduct
 
 section ConcreteGaugeGroups
 
-/-- For `G = Circle` (`U(1)`), `π_3(U(1)) = 1`, so `𝒢^I / 𝒢^∞_0 ≃* Circle`
-(`SciPostversion2__1_.tex:542`). -/
 def circleQuotientEquiv :
     (boundaryConstantGaugeSubgroup (𝓡 1) Circle ⧸
       expGeneratedSubgroup (𝓡 1) Circle) ≃* Circle :=
@@ -211,7 +195,6 @@ def circleQuotientEquiv :
   let _ : Unique (HomotopyGroup (Fin 3) Circle (1 : Circle)) := uniqueOfSubsingleton 1
   (boundaryConstantModExpEquivPiThreeProd (𝓡 1) Circle).trans MulEquiv.uniqueProd
 
-/-- Identification `π_3(SU(2), 1) ≃* Multiplicative ℤ` (`SciPostversion2__1_.tex:542`). -/
 def su2PiThreeEquiv :
     HomotopyGroup (Fin 3) TauCeti.SU2 (1 : TauCeti.SU2) ≃* Multiplicative ℤ :=
   let e₁ : TauCeti.SU2 ≃ₜ sphere (0 : EuclideanSpace ℝ (Fin 4)) 1 :=
@@ -241,7 +224,6 @@ def su2PiThreeEquiv :
         (TauCeti.sphereNorthPole 3))
   AddEquiv.toMultiplicativeRight e_add
 
-/-- For `G = SU(2)`, `𝒢^I / 𝒢^∞_0 ≃* Multiplicative ℤ × SU(2)` (`SciPostversion2__1_.tex:542`). -/
 def su2QuotientEquiv :
     (boundaryConstantGaugeSubgroup su2Model TauCeti.SU2 ⧸
       expGeneratedSubgroup su2Model TauCeti.SU2) ≃* Multiplicative ℤ × TauCeti.SU2 :=

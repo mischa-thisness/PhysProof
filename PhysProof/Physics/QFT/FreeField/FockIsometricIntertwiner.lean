@@ -1,16 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.FockCyclicity
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Isometric implementation of Segal-field covariance
-
-A bounded complex-linear map fixing the vacuum and intertwining the Segal
-fields of a total set with a one-particle linear isometry preserves the Fock
-inner product. Covariance is required only on finite-particle vectors. The
-proof first removes the annihilation terms from field words, then uses formal
-adjointness to compare pure tensors, and finally uses continuity on their
-dense complex span. No full-Fock continuity of the Segal field is assumed.
--/
+/-! Isometric implementation of Segal-field covariance — A bounded complex-linear map fixing the vacuum and intertwining the Segal fields of a total set with a one-particle linear. -/
 
 noncomputable section
 open scoped ComplexConjugate
@@ -22,14 +13,11 @@ open BoseFockSpace
 
 variable (h : Type*) [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteSpace h]
 
-/-- The creation recursion for an arbitrary completed pure tensor. -/
 theorem pureFock_succ (n : ℕ) (v : Fin (n + 1) → h) :
     pureFock h (n + 1) v = creation h (v 0) (pureFock h n (Fin.tail v)) := by
   rw [creation_pureFock, Fin.cons_self_tail]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- One-particle isometries preserve inner products between pure tensors,
-    including tensors lying in different particle sectors. -/
 theorem inner_pureFock_map (T : h →ₗᵢ[ℂ] h) (n m : ℕ)
     (v : Fin n → h) (w : Fin m → h) :
     inner ℂ (pureFock h n (fun i => T (v i))) (pureFock h m (fun i => T (w i))) =
@@ -60,8 +48,6 @@ theorem inner_pureFock_map (T : h →ₗᵢ[ℂ] h) (n m : ℕ)
       congr 1
       exact ih m (Fin.tail v) (fun i => w (j.succAbove i))
 
-/-- Covariance and the preserved one-particle contractions force the complete
-    pure-tensor action on every tuple of allowed labels. -/
 theorem map_pureFock_of_covariance (S : Set h) (T : h →ₗᵢ[ℂ] h)
     (U : BoseFockSpace h →L[ℂ] BoseFockSpace h)
     (hΩ : U (vacuum h) = vacuum h)
@@ -97,7 +83,6 @@ theorem map_pureFock_of_covariance (S : Set h) (T : h →ₗᵢ[ℂ] h)
       rw [pureFock_succ, pureFock_succ]
       exact he
 
-/-- Algebraic span of completed pure tensors whose entries are allowed labels. -/
 def pureSpan (S : Set h) : Submodule ℂ (BoseFockSpace h) :=
   Submodule.span ℂ {x | ∃ n, ∃ v : Fin n → h, (∀ i, v i ∈ S) ∧ x = pureFock h n v}
 
@@ -140,8 +125,6 @@ theorem segalField_mem_pureSpan (S : Set h) {f : h} (hf : f ∈ S)
     rw [segalField_map_smul f c (pureSpan_le_finiteParticle h S hx)]
     exact (pureSpan h S).smul_mem c ih
 
-/-- Density uses the actual completed Fock topology and the already established
-    cyclicity theorem, not an assumed density of algebraic sectors. -/
 theorem dense_pureSpan (S : Set h) (hS : Dense ((Submodule.span ℂ S) : Set h)) :
     Dense ((pureSpan h S) : Set (BoseFockSpace h)) := by
   apply (dense_segalWordSpan h S hS).mono
@@ -154,9 +137,6 @@ theorem dense_pureSpan (S : Set h) (hS : Dense ((Submodule.span ℂ S) : Set h))
       (ih (fun g hg => hfs g (by simp [hg])))
 
 set_option backward.isDefEq.respectTransparency false in
-/-- A bounded vacuum-preserving covariance map associated with a one-particle
-    linear isometry preserves the inner product on the whole completed Fock space.
-    No invariance of the finite-particle domain by `U` is a premise. -/
 theorem inner_map_map_of_covariance (S : Set h)
     (hS : Dense ((Submodule.span ℂ S) : Set h)) (T : h →ₗᵢ[ℂ] h)
     (U : BoseFockSpace h →L[ℂ] BoseFockSpace h)
@@ -197,7 +177,6 @@ theorem inner_map_map_of_covariance (S : Set h)
     exact hspan a ha b hb
   exact congrFun he (x, y)
 
-/-- Isometry conclusion for the same exact covariance hypotheses. -/
 theorem isometry_of_covariance (S : Set h)
     (hS : Dense ((Submodule.span ℂ S) : Set h)) (T : h →ₗᵢ[ℂ] h)
     (U : BoseFockSpace h →L[ℂ] BoseFockSpace h)
@@ -206,10 +185,6 @@ theorem isometry_of_covariance (S : Set h)
       U (segalField f x) = segalField (T f) (U x)) : Isometry U :=
   (U.toLinearMap.isometryOfInner (inner_map_map_of_covariance h S hS T U hΩ hcov)).isometry
 
-/-! ## Concrete controls -/
-
-/-- Real labels have dense complex span, and the theorem applies to the actual
-    nonzero one-mode Fock space without requiring the label set itself dense. -/
 theorem real_label_identity_control :
     Isometry (1 : BoseFockSpace ℂ →L[ℂ] BoseFockSpace ℂ) := by
   refine isometry_of_covariance ℂ (Set.range (fun x : ℝ => (x : ℂ)))
@@ -223,9 +198,6 @@ theorem real_label_identity_control :
   rw [hs]
   exact dense_univ
 
-/-- The actual vacuum projection is bounded, fixes the vacuum, and intertwines
-    the zero-label field, but it collapses a nonzero one-particle state. Thus
-    the dense-span condition cannot be removed. -/
 theorem vacuum_projection_control :
     let P := InnerProductSpace.rankOne ℂ (vacuum ℂ) (vacuum ℂ)
     P (vacuum ℂ) = vacuum ℂ ∧
@@ -253,8 +225,6 @@ theorem vacuum_projection_control :
     rw [hP, map_zero, dist_self, dist_zero_right, segalField_vacuum_norm] at hn
     norm_num at hn
 
-/-- Doubling every state commutes with all finite-domain fields but is not an
-    isometry. Vacuum preservation is therefore a substantive premise. -/
 theorem doubling_control :
     let U : BoseFockSpace ℂ →L[ℂ] BoseFockSpace ℂ := (2 : ℂ) • 1
     (∀ f : ℂ, ∀ x ∈ finiteParticle ℂ,
@@ -270,8 +240,6 @@ theorem doubling_control :
       smul_zero, dist_zero_right, norm_smul, vacuum_norm, mul_one] at hn
     norm_num at hn
 
-/-- The pure-tensor comparison includes a nonidentity one-particle isometry
-    and mixed complex labels in a genuine two-particle sector. -/
 theorem negation_two_particle_control :
     inner ℂ (pureFock ℂ 2 ![-1, -Complex.I]) (pureFock ℂ 2 ![-1, -Complex.I]) =
       inner ℂ (pureFock ℂ 2 ![1, Complex.I]) (pureFock ℂ 2 ![1, Complex.I]) := by
@@ -282,9 +250,6 @@ theorem negation_two_particle_control :
   simpa only [hm] using inner_pureFock_map ℂ (LinearIsometryEquiv.neg ℂ).toLinearIsometry
     2 2 ![1, Complex.I] ![1, Complex.I]
 
-#check @map_pureFock_of_covariance
-#check @inner_map_map_of_covariance
-#check @isometry_of_covariance
 assert_pure_kernel pureFock_succ
 assert_pure_kernel inner_pureFock_map
 assert_pure_kernel map_pureFock_of_covariance
@@ -298,6 +263,5 @@ assert_pure_kernel real_label_identity_control
 assert_pure_kernel vacuum_projection_control
 assert_pure_kernel doubling_control
 assert_pure_kernel negation_two_particle_control
-#print axioms isometry_of_covariance
 
 end PhysProof.FockIsometricIntertwiner

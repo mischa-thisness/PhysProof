@@ -23,45 +23,13 @@ public import PhysProof.ThirdParty.DeepMind.DobrushinSokal.WeightProducts
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
-/-!
-# Multi-Body Dobrushin-Sokal Criterion
-
-This module formalizes the spanning-hypergraph bound on the Kirkwood-Salsburg kernel, the inductive
-dominating bound for $\xi_\Lambda(\mathbf m \mid B)$, the multi-body Dobrushin-Sokal convergence
-criterion for effective activities and one-point correlation series, and its uniform local-stability
-specialization from `arXiv:2606.29404v1` under standard Lean axioms.
-
-## Main declarations
-
-* `Papers.«arxiv-2606.29404».ksKernel_alpha_tsum_le_dobrushinProd`: conditional spanning-hypergraph
-  bound $\sum_{Y \Subset \mathbb X \setminus (\{x\} \cup B)} |\gamma(\delta_x, Y \mid B)|
-  \alpha^Y \le \mathrm{dobrushinProd}(V, \alpha, x)$.
-* `Papers.«arxiv-2606.29404».absCorrSeries_le_of_ks_bound`: Kirkwood-Salsburg induction bounding
-  $\xi_\Lambda(\mathbf m \mid B)$ by $(\alpha \mathbf 1_\Lambda + r \mathbf 1_{\mathbb X
-  \setminus \Lambda})^{\mathbf m} \mathbf 1_{\mathbf F_{\mid B}}(\mathbf m)$.
-* `Papers.«arxiv-2606.29404».enorm_effectiveActivity_le_absCorrSeries`,
-  `absCorrSeries_compl_singleton_diracConfig_eq_tsum`, `absCorrSeries_univ_diracConfig_eq_tsum`,
-  `absCorrSeries_le_of_dobrushin_sokal`: series identities and dominating bounds.
-* `Papers.«arxiv-2606.29404».dobrushin_sokal`, `dobrushin_sokal_iSup`,
-  `dobrushin_sokal_summable`: multi-body Dobrushin-Sokal bounds and absolute summability of the
-  one-point correlation series.
-* `Papers.«arxiv-2606.29404».dobrushin_sokal_const_inv`, `dobrushin_sokal_const_inv_iSup`: uniform
-  local-stability criterion with constant $\alpha = C^{-1} \le 1$.
-
-## Source correspondence
-
-* `arXiv:2606.29404v1`, Subsection 2.4 (`\label{thm:dobrushin-sokal}` and lines 310--316), and
-  Subsections 5.1--5.2 (`\label{lem:xi-KS-induction}`,
-  `\label{eq:sum-gamma-alpha-leq-Gamma-alpha}`).
--/
+/-! Multi-Body Dobrushin-Sokal Criterion — This module formalizes the spanning-hypergraph bound on the Kirkwood-Salsburg kernel, the inductive. -/
 
 public section
 
 namespace Papers.arxiv_2606_29404
 
 open scoped ENNReal NNReal
-
-/-! ### 1. Hypergraph Partition Bound for the Kirkwood-Salsburg Kernel -/
 
 private lemma enorm_complex_prod {ι : Type*} (s : Finset ι) (f : ι → ℂ) :
     ‖∏ i ∈ s, f i‖ₑ = ∏ i ∈ s, ‖f i‖ₑ := by
@@ -153,9 +121,6 @@ private lemma ksKernel_enorm_finsetPow_le {X : Type*} (V : Potential X) (α : X 
         ⟨u.1, Finset.mem_map.mpr ⟨Sum.inl u, hu, rfl⟩, Finset.disjoint_left.mp hdisj u.2⟩
       rw [add_tsub_cancel_of_le h1, condMaxFactor_def]; exact le_max_left _ _
 
-/-- Conditional spanning-hypergraph bound
-$\sum_{Y \Subset \mathbb X \setminus (\{x\} \cup B)} |\gamma(\delta_x, Y \mid B)| \alpha^Y \le
-\mathrm{dobrushinProd}(V, \alpha, x)$ for $x \notin B$. -/
 theorem ksKernel_alpha_tsum_le_dobrushinProd {X : Type*} (V : Potential X) (α : X → ℝ)
     {x : X} {B : Finset X} (hxB : x ∉ B) :
     ∑' Y : {Y : Finset X //
@@ -259,8 +224,6 @@ theorem ksKernel_alpha_tsum_le_dobrushinProd {X : Type*} (V : Potential X) (α :
   refine (mul_le_mul_right (htsum_eq ▸ hle_tprod) _).trans ?_
   rw [prod_powerset_mul_tsum_condMaxFactor_eq_tprod V αe hxB]
   exact tprod_condMaxFactor_le_dobrushinProd V α x B
-
-/-! ### 2. Kirkwood-Salsburg Induction for Dominating Correlation Series -/
 
 private lemma configPow_le_configPow {X : Type*} {w₁ w₂ : X → ℝ≥0∞} (hw : ∀ x, w₁ x ≤ w₂ x)
     (n : X →₀ ℕ) : configPow w₁ n ≤ configPow w₂ n := by
@@ -369,10 +332,6 @@ private lemma absCorrSeries_le_of_ks_bound_finset {X : Type*} {V : Potential X}
       (fun x ↦ ENNReal.ofReal (@ite _ (x ∈ F) (Classical.propDecidable _) (α x) (r x)))
       (fun x B _ hxB ↦ h_single x B hxB) (fun _ _ ↦ trivial) hdisj
 
-/-- Kirkwood-Salsburg induction bounding $\xi_\Lambda(\mathbf m \mid B)$ by
-$(\alpha \mathbf 1_\Lambda + r \mathbf 1_{\mathbb X \setminus \Lambda})^{\mathbf m}
-\mathbf 1_{\mathbf F_{\mid B}}(\mathbf m)$ for every reference volume $\Lambda \subseteq
-\mathbb X$, configuration $\mathbf m \in \mathbf N(\mathbb X)$, and finite boundary $B$. -/
 theorem absCorrSeries_le_of_ks_bound {X : Type*} {V : Potential X} (hV : IsSimplePotential V)
     (z : X → ℂ) {r α : X → ℝ} (hrα : IsDobrushinPair r α)
     (hKS : ∀ (x : X) (B : Finset X), x ∉ B →
@@ -453,9 +412,6 @@ theorem absCorrSeries_le_of_ks_bound {X : Type*} {V : Potential X} (hV : IsSimpl
   · simp only [hm, ↓reduceIte]
     exact (hV.absCorrSeries_eq_zero_of_not_isCondSimpleConfig z Λ hm).le
 
-/-! ### 3. Multi-Body Dobrushin-Sokal Criterion and Uniform Stability Corollary -/
-
-/-- Extended-norm upper bound $|\widehat z_\Lambda(x, z)| \le \xi_\Lambda(\delta_x \mid 0)$. -/
 theorem enorm_effectiveActivity_le_absCorrSeries {X : Type*} (V : Potential X) (z : X → ℂ)
     (Λ : Set X) (x : X) :
     ‖effectiveActivity V z Λ x‖ₑ ≤ absCorrSeries V z Λ (diracConfig x) 0 := by
@@ -466,7 +422,6 @@ theorem enorm_effectiveActivity_le_absCorrSeries {X : Type*} (V : Potential X) (
   · ext y; by_cases hy : y ∈ Λ <;> simp [hy]
   · ext k; rw [convBoltzmann_diracConfig_zero]
 
-/-- Explicit series identity for $\xi_{\mathbb X \setminus \{x\}}(\delta_x \mid 0)$. -/
 theorem absCorrSeries_compl_singleton_diracConfig_eq_tsum {X : Type*} (V : Potential X)
     (z : X → ℂ) (x : X) :
     absCorrSeries V z {x}ᶜ (diracConfig x) 0 =
@@ -499,7 +454,6 @@ theorem absCorrSeries_compl_singleton_diracConfig_eq_tsum {X : Type*} (V : Poten
       configPow_diracConfig, div_eq_mul_inv, div_eq_mul_inv]
     ring
 
-/-- Explicit series identity for $\xi_{\mathbb X}(\delta_x \mid 0)$. -/
 theorem absCorrSeries_univ_diracConfig_eq_tsum {X : Type*} (V : Potential X) (z : X → ℂ)
     (x : X) :
     absCorrSeries V z Set.univ (diracConfig x) 0 =
@@ -513,7 +467,6 @@ theorem absCorrSeries_univ_diracConfig_eq_tsum {X : Type*} (V : Potential X) (z 
     div_eq_mul_inv, div_eq_mul_inv]
   ring
 
-/-- Dominating correlation series bound under the multi-body Dobrushin-Sokal criterion. -/
 theorem absCorrSeries_le_of_dobrushin_sokal {X : Type*} {V : Potential X}
     (hV : IsSimplePotential V) (z : X → ℂ) {r α : X → ℝ} (hrα : IsDobrushinPair r α)
     (hDS : ∀ x : X, ‖z x‖ₑ * dobrushinProd V α x ≤ ENNReal.ofReal (r x))
@@ -528,11 +481,6 @@ theorem absCorrSeries_le_of_dobrushin_sokal {X : Type*} {V : Potential X}
       (hDS x))
     Λ m B
 
-/-- Multi-body Dobrushin-Sokal convergence theorem: under simplicity of $V$, the parameter
-relation $r = \alpha / (1 + \alpha)$, and $|z(x)| \, \mathrm{dobrushinProd}(V, \alpha, x) \le
-r(x)$ for all $x \in \mathbb X$, the effective activities and one-point correlation series satisfy
-the uniform bounds $|\widehat z_\Lambda(x, z)| \le \xi_{\mathbb X \setminus \{x\}}(\delta_x)
-\le r(x) < 1$ and $|z(x) \rho_\Lambda(x, z)| \le \xi_{\mathbb X}(\delta_x) \le \alpha(x)$. -/
 theorem dobrushin_sokal {X : Type*} {V : Potential X} (hV : IsSimplePotential V) (z : X → ℂ)
     {r α : X → ℝ} (hrα : IsDobrushinPair r α)
     (hDS : ∀ x : X, ‖z x‖ₑ * dobrushinProd V α x ≤ ENNReal.ofReal (r x)) (x : X) :
@@ -582,8 +530,6 @@ private lemma enorm_term_eq {X : Type*} (z : X → ℂ) (V : Potential X) (x : X
   rw [eNorm_mul, div_eq_mul_inv, eNorm_mul,
     eNorm_inv (Nat.cast_ne_zero.mpr (configFactorial_ne_zero n)), hfac, hpow, ← div_eq_mul_inv]
 
-/-- Absolute summability of the restricted and unrestricted one-point correlation series under the
-multi-body Dobrushin-Sokal criterion. -/
 theorem dobrushin_sokal_summable {X : Type*} {V : Potential X} (hV : IsSimplePotential V)
     (z : X → ℂ) {r α : X → ℝ} (hrα : IsDobrushinPair r α)
     (hDS : ∀ x : X, ‖z x‖ₑ * dobrushinProd V α x ≤ ENNReal.ofReal (r x)) (x : X) :
@@ -598,7 +544,6 @@ theorem dobrushin_sokal_summable {X : Type*} {V : Potential X} (hV : IsSimplePot
   · simp_rw [enorm_term_eq]; exact (hds.2.2.1.trans_lt ENNReal.ofReal_lt_top).ne
   · simp_rw [enorm_term_eq]; exact (hds.2.2.2.2.2.2.trans_lt ENNReal.ofReal_lt_top).ne
 
-/-- Real-valued supremum and series-norm formulation of the multi-body Dobrushin-Sokal bounds. -/
 theorem dobrushin_sokal_iSup {X : Type*} {V : Potential X} (hV : IsSimplePotential V) (z : X → ℂ)
     {r α : X → ℝ} (hrα : IsDobrushinPair r α)
     (hDS : ∀ x : X, ‖z x‖ₑ * dobrushinProd V α x ≤ ENNReal.ofReal (r x)) (x : X) :
@@ -649,10 +594,6 @@ theorem dobrushin_sokal_iSup {X : Type*} {V : Potential X} (hV : IsSimplePotenti
   have : Nonempty {Λ : Set X // x ∉ Λ} := ⟨⟨∅, Set.notMem_empty x⟩⟩
   exact ⟨ciSup_le h1, h2, hds.2.2.2.1, ciSup_le h3, h4⟩
 
-/-- Uniform local-stability corollary over a non-empty lattice: if $V(\delta_x) = 0$ and
-$1 + \sum_{\{y\} \subsetneq S} |f(S)| \le C$ for all $y \in \mathbb X$ and $|z(x)| \le
-e^{-c(x) - 1} C^{-1}$ for all $x \in \mathbb X$, then $C^{-1} \le 1$ and the multi-body
-Dobrushin-Sokal conclusions hold with $\alpha \equiv C^{-1}$. -/
 theorem dobrushin_sokal_const_inv {X : Type*} [Nonempty X] {V : Potential X}
     (hV : IsSimplePotential V) (hV0 : ∀ x, V (diracConfig x) = 0) (z : X → ℂ) (C : ℝ)
     (hC : ∀ y : X,
@@ -681,9 +622,6 @@ theorem dobrushin_sokal_const_inv {X : Type*} [Nonempty X] {V : Potential X}
   exact ⟨inv_le_one_of_one_le₀ hC1, fun x ↦ dobrushin_sokal hV z hrα
     (fun y ↦ dobrushinProd_const_inv_le_dobrushinR V z (hV0 y) (hC y) (hz y)) x⟩
 
-/-- Uniform local-stability corollary via the extended-real supremum
-$C := \big(\sup_{y \in \mathbb X} (1 + \sum_{\{y\} \subsetneq S} |f(S)|)\big).\mathrm{toReal}
-< \infty$, without requiring `Nonempty X`. -/
 theorem dobrushin_sokal_const_inv_iSup {X : Type*} {V : Potential X}
     (hV : IsSimplePotential V) (hV0 : ∀ x, V (diracConfig x) = 0) (z : X → ℂ)
     (hC : (⨆ y : X, 1 + ∑' S : {S : Finset X // y ∈ S ∧ S ≠ {y}},

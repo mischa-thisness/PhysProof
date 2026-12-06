@@ -5,6 +5,7 @@ lean/patches/PrimeNumberTheoremAnd-lean4341.patch, new file SiegelZeros/CartanBo
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 Retained upstream notices are in NOTICE.md; see LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Complex.AbsMax
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
@@ -14,6 +15,8 @@ import Mathlib.MeasureTheory.Order.Group.Lattice
 import Mathlib.Tactic
 import PhysProof.Analysis.ComplexAnalysis.Hadamard.Products
 import PhysProof.Analysis.ComplexAnalysis.Hadamard.Counting
+
+/-! Hadamard Factorization: Cartan Bounds — Formalizes `norm_le_of_mem_ball_of_forall_sphere_norm_le`, `posLog_log_one_div_abs_one_sub_le_sqrt`. -/
 
 namespace PhysProof.ComplexAnalysis.HadamardSupport
 

@@ -25,42 +25,7 @@ public import PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.MetricCompletio
 
 import TauCeti.Analysis.Fourier.LpSpace
 
-/-!
-# Dilation Core, Unitary Mellin Transform, and Canonical Commutator
-
-This module develops the differential dilation operator `D = -i(2x ∂_x + 1)` and momentum
-operator `p = -i ∂_x` on the smooth compactly supported core `𝓓₀ = C_c^∞(0, ∞) ⊂ L²(ℝ₊)`,
-establishes their canonical commutation relation `[D, p] = 2 i p` and the formal symmetry of
-`D` on `𝓓₀` and `Δ 𝓓₀`, and constructs the unitary Mellin equivalence
-`𝓜 : L²(ℝ₊) ≃ₗᵢ[ℂ] L²(ℝ)` (`arXiv:2607.19067v1`).
-
-## Main declarations
-
-* `Papers.«arxiv-2607.19067».dilationDiffFun`, `Papers.«arxiv-2607.19067».momentumDiffFun`,
-  `Papers.«arxiv-2607.19067».testDilation`, `Papers.«arxiv-2607.19067».testMomentum`,
-  `Papers.«arxiv-2607.19067».commutator_testDilation_testMomentum`,
-  `Papers.«arxiv-2607.19067».commutator_half_testDilation_testMomentum`: differential dilation,
-  momentum, and scale--momentum commutation relation on `TestDomain`.
-* `Papers.«arxiv-2607.19067».dilationCore`,
-  `Papers.«arxiv-2607.19067».isFormalAdjoint_dilationCore`,
-  `Papers.«arxiv-2607.19067».inner_shiftDiff_testDilation_eq`: core dilation operator and formal
-  metric symmetry on `TestDomain`.
-* `Papers.«arxiv-2607.19067».logCoordEquiv`, `Papers.«arxiv-2607.19067».freqScaleEquiv`,
-  `Papers.«arxiv-2607.19067».mellinUnitary`, `Papers.«arxiv-2607.19067».twoTauMulOp`,
-  `Papers.«arxiv-2607.19067».coeFn_mellinUnitary_of_integrable`,
-  `Papers.«arxiv-2607.19067».coeFn_mellinUnitary_testDomain`: unitary Mellin transform and
-  multiplication by `2τ` on `L²(ℝ)`.
-
-## Source correspondence
-
-* Dilation generator, metric symmetry, and commutator (`main.tex` L58, L88--90, eq. (144);
-  `supp.tex` L70, L97--103): `dilationDiffFun`, `momentumDiffFun`, `testDilation`, `testMomentum`,
-  `commutator_testDilation_testMomentum`, `commutator_half_testDilation_testMomentum`,
-  `dilationCore`, `isFormalAdjoint_dilationCore`, `inner_shiftDiff_testDilation_eq`.
-* Unitary Mellin transform (`main.tex` `eq:mellin`; `supp.tex` L282--285): `logCoordEquiv`,
-  `freqScaleEquiv`, `mellinUnitary`, `twoTauMulOp`, `coeFn_mellinUnitary_of_integrable`,
-  `coeFn_mellinUnitary_testDomain`.
--/
+/-! Dilation Core, Unitary Mellin Transform, and Canonical Commutator — This module develops the differential dilation operator `D = -i(2x ∂_x + 1)` and momentum. -/
 
 public section
 
@@ -71,27 +36,19 @@ namespace PhysProof.ThirdParty.DeepMind.BerryKeatingDilation
 open MeasureTheory Set Filter TopologicalSpace ContinuousLinearMap
 open scoped InnerProductSpace Distributions ENNReal Topology FourierTransform ContDiff LinearPMap
 
-/-! ### 1. Differential dilation `D = -i(2x ∂_x + 1)` and momentum `p = -i ∂_x` on `TestDomain` -/
-
-/-- Pointwise differential dilation expression `(D ψ)(x) = -i (2 x ψ'(x) + ψ(x))` on `ℝ → ℂ`. -/
 def dilationDiffFun (ψ : ℝ → ℂ) (x : ℝ) : ℂ := -Complex.I * (2 * (x : ℂ) * deriv ψ x + ψ x)
 
-/-- Definitional expansion of `dilationDiffFun`. -/
 theorem dilationDiffFun_def (ψ : ℝ → ℂ) :
     dilationDiffFun ψ = fun x : ℝ ↦ -Complex.I * (2 * (x : ℂ) * deriv ψ x + ψ x) := (rfl)
 
-/-- Pointwise formula for `dilationDiffFun`. -/
 @[simp] theorem dilationDiffFun_apply (ψ : ℝ → ℂ) (x : ℝ) :
     dilationDiffFun ψ x = -Complex.I * (2 * (x : ℂ) * deriv ψ x + ψ x) := (rfl)
 
-/-- Pointwise differential momentum expression `(p ψ)(x) = -i ψ'(x)` on `ℝ → ℂ`. -/
 def momentumDiffFun (ψ : ℝ → ℂ) (x : ℝ) : ℂ := -Complex.I * deriv ψ x
 
-/-- Definitional expansion of `momentumDiffFun`. -/
 theorem momentumDiffFun_def (ψ : ℝ → ℂ) :
     momentumDiffFun ψ = fun x : ℝ ↦ -Complex.I * deriv ψ x := (rfl)
 
-/-- Pointwise formula for `momentumDiffFun`. -/
 @[simp] theorem momentumDiffFun_apply (ψ : ℝ → ℂ) (x : ℝ) :
     momentumDiffFun ψ x = -Complex.I * deriv ψ x := (rfl)
 
@@ -114,7 +71,6 @@ private def mkTestDomainOfTsupportSubset (f : ℝ → ℂ) (hf : ContDiff ℝ �
     IsCompact.of_isClosed_subset ψ.hasCompactSupport (isClosed_tsupport f) hsub
   tsupport_subset' := hsub.trans ψ.tsupport_subset
 
-/-- Differential dilation operator `D = -i(2x ∂_x + 1)` acting on `C_c^∞(0, ∞)`. -/
 def testDilation : TestDomain →ₗ[ℂ] TestDomain where
   toFun ψ := mkTestDomainOfTsupportSubset (dilationDiffFun ψ)
     (contDiff_const.mul
@@ -137,15 +93,12 @@ def testDilation : TestDomain →ₗ[ℂ] TestDomain where
     rw [dilationDiffFun_apply, deriv_const_smul c (differentiable_testDomain ψ x),
       Pi.smul_apply, smul_eq_mul, dilationDiffFun_apply]; ring
 
-/-- Pointwise evaluation of `testDilation`. -/
 @[simp] theorem testDilation_apply (ψ : TestDomain) (x : ℝ) :
     testDilation ψ x = dilationDiffFun ψ x := (rfl)
 
-/-- Function-coercion expansion of `testDilation`. -/
 theorem coe_testDilation_def (ψ : TestDomain) :
     (testDilation ψ : ℝ → ℂ) = dilationDiffFun ψ := (rfl)
 
-/-- Differential momentum operator `p = -i ∂_x` acting on `C_c^∞(0, ∞)`. -/
 def testMomentum : TestDomain →ₗ[ℂ] TestDomain where
   toFun ψ := mkTestDomainOfTsupportSubset (momentumDiffFun ψ)
     (contDiff_const.mul (contDiff_deriv_testDomain ψ))
@@ -164,15 +117,12 @@ def testMomentum : TestDomain →ₗ[ℂ] TestDomain where
     rw [momentumDiffFun_apply, deriv_const_smul c (differentiable_testDomain ψ x),
       smul_eq_mul, momentumDiffFun_apply]; ring
 
-/-- Pointwise evaluation of `testMomentum`. -/
 @[simp] theorem testMomentum_apply (ψ : TestDomain) (x : ℝ) :
     testMomentum ψ x = momentumDiffFun ψ x := (rfl)
 
-/-- Function-coercion expansion of `testMomentum`. -/
 theorem coe_testMomentum_def (ψ : TestDomain) :
     (testMomentum ψ : ℝ → ℂ) = momentumDiffFun ψ := (rfl)
 
-/-- Scale--momentum commutation relation `[D, p] = 2 i p` on `C_c^∞(0, ∞)`. -/
 theorem commutator_testDilation_testMomentum (ψ : TestDomain) :
     testDilation (testMomentum ψ) - testMomentum (testDilation ψ) =
       (2 * Complex.I) • testMomentum ψ := by
@@ -192,7 +142,6 @@ theorem commutator_testDilation_testMomentum (ψ : TestDomain) :
     testDilation_apply, testMomentum_apply, dilationDiffFun_apply, momentumDiffFun_apply, hd_mom,
     hd_dil]; ring
 
-/-- Half-dilation commutation relation `[D / 2, p] = i p` on `C_c^∞(0, ∞)`. -/
 theorem commutator_half_testDilation_testMomentum (ψ : TestDomain) :
     ((1 / 2 : ℂ) • testDilation) (testMomentum ψ) -
       testMomentum (((1 / 2 : ℂ) • testDilation) ψ) = Complex.I • testMomentum ψ := by
@@ -200,18 +149,15 @@ theorem commutator_half_testDilation_testMomentum (ψ : TestDomain) :
   rw [LinearMap.smul_apply, LinearMap.smul_apply, map_smul, ← smul_sub,
     commutator_testDilation_testMomentum, smul_smul, hc]
 
-/-- Linear equivalence identifying `C_c^∞(0, ∞)` with its image `testDomainSubmodule ⊆ L²(ℝ₊)`. -/
 def testDomainSubmoduleEquiv : TestDomain ≃ₗ[ℂ] testDomainSubmodule :=
   (LinearEquiv.ofInjective testDomainToL2 testDomainToL2_injective).trans
     (LinearEquiv.ofEq _ _ testDomainSubmodule_def.symm)
 
-/-- Definitional expansion of `testDomainSubmoduleEquiv`. -/
 theorem testDomainSubmoduleEquiv_def :
     testDomainSubmoduleEquiv =
       (LinearEquiv.ofInjective testDomainToL2 testDomainToL2_injective).trans
         (LinearEquiv.ofEq _ _ testDomainSubmodule_def.symm) := (rfl)
 
-/-- Coercion of `testDomainSubmoduleEquiv ψ` to `L²(ℝ₊)` equals `testDomainToL2 ψ`. -/
 @[simp] theorem coe_testDomainSubmoduleEquiv_apply (ψ : TestDomain) :
     (testDomainSubmoduleEquiv ψ : HalfLineL2) = testDomainToL2 ψ := (rfl)
 
@@ -220,39 +166,32 @@ private theorem testDomainSubmoduleEquiv_symm_testDomainToL2 (ψ : TestDomain)
     testDomainSubmoduleEquiv.symm ⟨testDomainToL2 ψ, hu⟩ = ψ :=
   testDomainSubmoduleEquiv.injective ((LinearEquiv.apply_symm_apply _ _).trans (Subtype.ext rfl))
 
-/-- Core unbounded dilation operator `D` on `L²(ℝ₊)` with domain `𝓓₀ = C_c^∞(0, ∞)`. -/
 def dilationCore : HalfLineL2 →ₗ.[ℂ] HalfLineL2 where
   domain := testDomainSubmodule
   toFun := (testDomainToL2.comp testDilation).comp testDomainSubmoduleEquiv.symm.toLinearMap
 
-/-- Definitional expansion of `dilationCore`. -/
 theorem dilationCore_def : dilationCore =
     { domain := testDomainSubmodule
       toFun := (testDomainToL2.comp testDilation).comp
         testDomainSubmoduleEquiv.symm.toLinearMap } := (rfl)
 
-/-- The domain of `dilationCore` is `testDomainSubmodule`. -/
 @[simp] theorem dilationCore_domain : dilationCore.domain = testDomainSubmodule := (rfl)
 
-/-- Membership of `testDomainToL2 ψ` in `dilationCore.domain`. -/
 theorem testDomainToL2_mem_dilationCore_domain (ψ : TestDomain) :
     testDomainToL2 ψ ∈ dilationCore.domain :=
   dilationCore_domain.symm ▸ mem_testDomainSubmodule_iff.2 ⟨ψ, rfl⟩
 
-/-- Evaluation of `dilationCore` on any embedded test function `testDomainToL2 ψ`. -/
 @[simp] theorem dilationCore_apply_testDomainToL2 (ψ : TestDomain)
     (hu : testDomainToL2 ψ ∈ dilationCore.domain) :
     dilationCore ⟨testDomainToL2 ψ, hu⟩ = testDomainToL2 (testDilation ψ) :=
   congrArg (fun φ ↦ testDomainToL2 (testDilation φ))
     (testDomainSubmoduleEquiv_symm_testDomainToL2 ψ hu)
 
-/-- Evaluation of `dilationCore` on `testDomainToL2 ψ` with canonical domain proof. -/
 theorem dilationCore_testDomainToL2 (ψ : TestDomain) :
     dilationCore ⟨testDomainToL2 ψ, testDomainToL2_mem_dilationCore_domain ψ⟩ =
       testDomainToL2 (testDilation ψ) :=
   dilationCore_apply_testDomainToL2 ψ _
 
-/-- The core dilation operator `D` on `C_c^∞(0, ∞)` is densely defined in `L²(ℝ₊)`. -/
 theorem dense_dilationCore_domain : Dense (dilationCore.domain : Set HalfLineL2) :=
   dilationCore_domain.symm ▸ dense_testDomainSubmodule
 
@@ -297,7 +236,6 @@ private theorem integral_Ioi_eq_zero_of_hasDerivAt_testDomain (φ ψ : TestDomai
       (hg_cont.intervalIntegrable 0 R)]
   simp [G, hφ_out R le_rfl, hφ_nonpos 0 le_rfl]
 
-/-- The dilation generator `D = -i(2x ∂_x + 1)` is formally symmetric on `C_c^∞(0, ∞)`. -/
 theorem isFormalAdjoint_dilationCore : dilationCore.IsFormalAdjoint dilationCore := by
   rintro ⟨u, hu⟩ ⟨v, hv⟩
   obtain ⟨φ, rfl⟩ := mem_testDomainSubmodule_iff.mp (dilationCore_domain ▸ hu)
@@ -314,8 +252,6 @@ theorem isFormalAdjoint_dilationCore : dilationCore.IsFormalAdjoint dilationCore
   exact sub_eq_zero.mp
     ((integral_sub hint1 hint2).symm.trans (integral_Ioi_eq_zero_of_hasDerivAt_testDomain φ ψ))
 
-/-- Formal metric symmetry of `D` on `Δ 𝓓₀`: for all `φ, ψ ∈ C_c^∞(0, ∞)`,
-`⟪Δ φ, D (Δ ψ)⟫ = ⟪D (Δ φ), Δ ψ⟫` in `L²(ℝ₊)`. -/
 theorem inner_shiftDiff_testDilation_eq (φ ψ : TestDomain) :
     ⟪shiftDiff (testDomainToL2 φ), testDomainToL2 (testDilation (testShiftDiff ψ))⟫_ℂ =
       ⟪testDomainToL2 (testDilation (testShiftDiff φ)), shiftDiff (testDomainToL2 ψ)⟫_ℂ := by
@@ -324,8 +260,6 @@ theorem inner_shiftDiff_testDilation_eq (φ ψ : TestDomain) :
     ⟨testDomainToL2 (testShiftDiff φ), testDomainToL2_mem_dilationCore_domain (testShiftDiff φ)⟩
     ⟨testDomainToL2 (testShiftDiff ψ),
       testDomainToL2_mem_dilationCore_domain (testShiftDiff ψ)⟩).symm
-
-/-! ### 2. Unitary Mellin transform & `2τ` multiplication model -/
 
 private theorem lp_norm_sq_eq_integral {X : Type*} [MeasurableSpace X] {μ : Measure X}
     (u : Lp ℂ 2 μ) : ‖u‖ ^ 2 = ∫ x, ‖(u : X → ℂ) x‖ ^ 2 ∂μ := by
@@ -456,24 +390,19 @@ private theorem norm_logCoordLinearEquiv (u : HalfLineL2) : ‖logCoordLinearEqu
   rw [integral_congr_ae hcongr, integral_comp_exp (g := fun y : ℝ ↦ ‖(u : ℝ → ℂ) y‖ ^ 2),
     ← halfLineMeasure_def]
 
-/-- Unitary logarithmic change-of-variables equivalence `L²(ℝ₊) ≃ₗᵢ[ℂ] L²(ℝ)` sending `ψ(x)` to
-`t ↦ e^{t / 2} ψ(e^t)` with inverse `g(t) ↦ x^{-1 / 2} g(\log x)`. -/
 def logCoordEquiv : HalfLineL2 ≃ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
   { logCoordLinearEquiv with norm_map' := norm_logCoordLinearEquiv }
 
-/-- Almost-everywhere evaluation of `logCoordEquiv` on `L²(ℝ₊)`. -/
 theorem coeFn_logCoordEquiv (u : HalfLineL2) :
     (logCoordEquiv u : ℝ → ℂ) =ᵐ[volume]
       fun t : ℝ ↦ Real.exp (t / 2) • (u : ℝ → ℂ) (Real.exp t) :=
   MemLp.coeFn_toLp (memLp_logCoordFun u)
 
-/-- Almost-everywhere evaluation of `logCoordEquiv.symm` on `L²(ℝ)`. -/
 theorem coeFn_logCoordEquiv_symm (g : Lp ℂ 2 (volume : Measure ℝ)) :
     (logCoordEquiv.symm g : ℝ → ℂ) =ᵐ[halfLineMeasure]
       fun x : ℝ ↦ (x ^ (-(1 / 2 : ℝ))) • (g : ℝ → ℂ) (Real.log x) :=
   MemLp.coeFn_toLp (memLp_expCoordFun g)
 
-/-- On `TestDomain`, `logCoordEquiv` acts almost everywhere by `t ↦ e^{t / 2} ψ(e^t)`. -/
 theorem coeFn_logCoordEquiv_testDomain (ψ : TestDomain) :
     (logCoordEquiv (testDomainToL2 ψ) : ℝ → ℂ) =ᵐ[volume]
       fun t : ℝ ↦ Real.exp (t / 2) • ψ (Real.exp t) := by
@@ -574,23 +503,17 @@ private theorem norm_freqScaleLinearEquiv (h : Lp ℂ 2 (volume : Measure ℝ)) 
     Measure.integral_comp_mul_left (fun ξ ↦ ‖(h : ℝ → ℂ) ξ‖ ^ 2) (2 * Real.pi)⁻¹,
     inv_inv, abs_of_pos Real.two_pi_pos, smul_eq_mul, inv_mul_cancel_left₀ Real.two_pi_pos.ne']
 
-/-- Unitary frequency rescaling `h ↦ (2π)^{-1/2} h(· / (2π))` on `L²(ℝ)`. -/
 def freqScaleEquiv : Lp ℂ 2 (volume : Measure ℝ) ≃ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
   { freqScaleLinearEquiv with norm_map' := norm_freqScaleLinearEquiv }
 
-/-- Almost-everywhere evaluation of `freqScaleEquiv` on `L²(ℝ)`. -/
 theorem coeFn_freqScaleEquiv (h : Lp ℂ 2 (volume : Measure ℝ)) :
     (freqScaleEquiv h : ℝ → ℂ) =ᵐ[volume]
       fun τ : ℝ ↦ (Real.sqrt (2 * Real.pi))⁻¹ • (h : ℝ → ℂ) (τ / (2 * Real.pi)) :=
   MemLp.coeFn_toLp (memLp_freqScaleFun h)
 
-/-- Unitary Mellin transform `𝓜 : L²(ℝ₊) ≃ₗᵢ[ℂ] L²(ℝ)` normalizing
-`(𝓜 ψ)(τ) = (2π)^{-1/2} ∫_0^∞ x^{-1/2 - i τ} ψ(x) dx`. -/
 def mellinUnitary : HalfLineL2 ≃ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
   (logCoordEquiv.trans (Lp.fourierTransformₗᵢ ℝ ℂ)).trans freqScaleEquiv
 
-/-- Definitional factorization of `mellinUnitary` into logarithmic change of variables, Plancherel
-Fourier transform, and `(2π)`-frequency rescaling. -/
 theorem mellinUnitary_def : mellinUnitary =
     (logCoordEquiv.trans (Lp.fourierTransformₗᵢ ℝ ℂ)).trans freqScaleEquiv := (rfl)
 
@@ -637,8 +560,6 @@ private theorem fourier_logCoordFun_eq_mellin (f : ℝ → ℂ) (τ : ℝ) :
   rw [hcpow, Complex.ofReal_exp, Complex.ofReal_exp, ← mul_assoc, ← Complex.exp_add, ← mul_assoc]
   congr 1; rw [← Complex.exp_add]; congr 1; push_cast; field_simp [Real.pi_ne_zero]; ring
 
-/-- For `u ∈ L²(ℝ₊)` with `x^{-1/2} u(x)` integrable on `(0, ∞)`, `mellinUnitary u` agrees almost
-everywhere with the classical normalized Mellin integral along `1 / 2 - i τ`. -/
 theorem coeFn_mellinUnitary_of_integrable (u : HalfLineL2)
     (hint : IntegrableOn (fun x : ℝ ↦ (x ^ (-(1 / 2 : ℝ))) • (u : ℝ → ℂ) x) (Set.Ioi 0) volume) :
     (mellinUnitary u : ℝ → ℂ) =ᵐ[volume]
@@ -659,8 +580,6 @@ theorem coeFn_mellinUnitary_of_integrable (u : HalfLineL2)
   change (freqScaleEquiv (Lp.fourierTransformₗᵢ ℝ ℂ (logCoordEquiv u)) : ℝ → ℂ) τ = _
   rw [h1, h2', fourier_logCoordFun_eq_mellin, Complex.real_smul, Complex.ofReal_inv]
 
-/-- Compatibility of `mellinUnitary` with `Mathlib.Analysis.MellinTransform.mellin` on
-`C_c^∞(0, ∞)`. -/
 theorem coeFn_mellinUnitary_testDomain (ψ : TestDomain) :
     (mellinUnitary (testDomainToL2 ψ) : ℝ → ℂ) =ᵐ[volume]
       fun τ : ℝ ↦ ((Real.sqrt (2 * Real.pi))⁻¹ : ℂ) *
@@ -682,21 +601,17 @@ theorem coeFn_mellinUnitary_testDomain (ψ : TestDomain) :
     (logCoordEquiv (testDomainToL2 ψ))) : ℝ → ℂ) τ = _
   rw [h1, h2', fourier_logCoordFun_eq_mellin, Complex.real_smul, Complex.ofReal_inv]
 
-/-- Maximal real multiplication operator `(f(τ) ↦ 2 τ f(τ))` on `L²(ℝ)`. -/
 def twoTauMulOp : Lp ℂ 2 (volume : Measure ℝ) →ₗ.[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
   MeasureTheory.mulRealLp (volume : Measure ℝ) (fun τ : ℝ ↦ 2 * τ)
 
-/-- Definitional expansion of `twoTauMulOp`. -/
 theorem twoTauMulOp_def :
     twoTauMulOp = MeasureTheory.mulRealLp (volume : Measure ℝ) (fun τ : ℝ ↦ 2 * τ) := (rfl)
 
-/-- Domain membership criterion for `twoTauMulOp`. -/
 @[simp] theorem mem_twoTauMulOp_domain_iff {g : Lp ℂ 2 (volume : Measure ℝ)} :
     g ∈ twoTauMulOp.domain ↔
       MemLp (fun τ : ℝ ↦ ((2 * τ : ℝ) : ℂ) * g τ) 2 (volume : Measure ℝ) := by
   rw [twoTauMulOp_def, MeasureTheory.mem_mulRealLp_domain_iff]
 
-/-- Pointwise almost-everywhere action of `twoTauMulOp`. -/
 theorem coeFn_twoTauMulOp_apply (w : twoTauMulOp.domain) :
     (twoTauMulOp w : ℝ → ℂ) =ᵐ[volume]
       fun τ : ℝ ↦ ((2 * τ : ℝ) : ℂ) * (w : ℝ → ℂ) τ := by
@@ -706,7 +621,6 @@ theorem coeFn_twoTauMulOp_apply (w : twoTauMulOp.domain) :
       MeasureTheory.mulRealLp (volume : Measure ℝ) (fun τ : ℝ ↦ 2 * τ) w' := rfl
   exact heq ▸ MeasureTheory.coeFn_mulRealLp_apply volume (fun τ : ℝ ↦ 2 * τ) w'
 
-/-- Absence of eigenvalues of `twoTauMulOp` when level sets of `τ ↦ 2τ` are Lebesgue-null. -/
 theorem no_eigenvalue_twoTauMulOp_of_preimage_null {r : ℝ}
     (hnull : (volume : Measure ℝ) ((fun τ : ℝ ↦ 2 * τ) ⁻¹' {r}) = 0)
     (g : twoTauMulOp.domain) (heig : twoTauMulOp g = (r : ℂ) • (g : Lp ℂ 2 (volume : Measure ℝ))) :

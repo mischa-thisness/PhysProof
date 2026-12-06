@@ -5,14 +5,16 @@ Source: lean/OAI/Geometry/PlaneColoring/Seven.lean
 PhysProof changes: namespace and import paths; Lean 4.30 compatibility.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Combinatorics.PlaneColoring.Assembly
 import PhysProof.Combinatorics.PlaneColoring.Lattice
 import PhysProof.Combinatorics.PlaneColoring.Metric
 import PhysProof.Combinatorics.PlaneColoring.Covering
 import PhysProof.Combinatorics.PlaneColoring.MeasurableAssembly
 import PhysProof.Combinatorics.PlaneColoring.MeasurableProper
-
 import PhysProof.Util.AssertPureKernel
+
+/-! Plane Coloring: Seven — Formalizes `properColoring_seven_of_normalized_cover`, `properColoring_seven`, `exists_measurable_proper_seven`, `weakMeasurableColoring_seven`. -/
 
 namespace PhysProof
 
@@ -20,8 +22,6 @@ noncomputable section
 
 namespace PlaneColoring
 
-/-- The elementary covering-radius statement is the only geometric input
-needed to turn the index-seven lattice coloring into a plane coloring. -/
 theorem properColoring_seven_of_normalized_cover
     (hcover : ∀ x y : ℝ, ∃ a b : ℤ,
       (x - ((a : ℝ) + (b : ℝ) / 2)) ^ 2 +
@@ -40,13 +40,9 @@ theorem properColoring_seven_of_normalized_cover
     have hsep := triangularLattice_dist_gt_two i.1 i.2 j.1 j.2 hq
     linarith
 
-/-- The classical seven-color upper bound, with all boundary points assigned
-using the closed triangular-lattice cover. -/
 theorem properColoring_seven : ProperColoring 7 :=
   properColoring_seven_of_normalized_cover triangular_lattice_cover
 
-/-- The seven-color construction admits a measurable choice on its boundary
-points: select the first covering center in a countable enumeration. -/
 theorem exists_measurable_proper_seven :
     ∃ c : Plane → Fin 7, Measurable c ∧
       ∀ x y : Plane, dist x y = 1 → c x ≠ c y := by
@@ -64,15 +60,10 @@ theorem exists_measurable_proper_seven :
     have hsep := triangularLattice_dist_gt_two i.1 i.2 j.1 j.2 hq
     linarith
 
-/-- The classical measurable seven-color construction satisfies the exact
-weak pair-measure condition. -/
 theorem weakMeasurableColoring_seven : WeakMeasurableColoring 7 := by
   obtain ⟨c, hc, hproper⟩ := exists_measurable_proper_seven
   exact weakMeasurableColoring_of_aemeasurable_proper c hc.aemeasurable hproper
 
-
-#check properColoring_seven
-#check exists_measurable_proper_seven
 assert_pure_kernel properColoring_seven
 assert_pure_kernel exists_measurable_proper_seven
 assert_pure_kernel weakMeasurableColoring_seven

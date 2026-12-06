@@ -11,47 +11,16 @@ module
 public import PhysProof.ThirdParty.DeepMind.PaperLib.NumberTheory.Equidistribution.Basic
 public import Mathlib.Analysis.Fourier.AddCircle
 
-/-!
-# Weyl's Criterion and Petersen's Uniform Criterion for Distribution Modulo One
-
-This module establishes harmonic and functional characterizations of equidistribution and
-well-distribution modulo one for sequences $s : \mathbb{N} \to \mathbb{R}$, together with symmetry
-permanence and residue-class synthesis modulo $M \ge 1$:
-
-- Shifted exponential-sum bounds and `BddAbove` supremum guards for normalized Weyl sums.
-- Petersen's uniform criterion and continuous/periodic observable characterizations of
-  well-distribution modulo one.
-- Classical Weyl's criterion and continuous/periodic observable characterizations of
-  equidistribution modulo one, derived from a unified shift-family engine.
-- Symmetry permanence under translation, negation, and nonzero integer scaling, together with
-  residue-class synthesis across arithmetic progressions $k \mapsto s(Mk + r)$.
-
-## Main declarations
-
-- `Real.bddAbove_range_norm_stdExp_avg`, `Real.norm_stdExp_avg_le_iSup`,
-  `Real.iSup_norm_stdExp_avg_le_one`: boundedness and supremum guards for shifted exponential sums.
-- `Real.isWellDistributedModOne_iff_tendsto_iSup_stdExp`,
-  `Real.isWellDistributedModOne_iff_forall_continuousMap`,
-  `Real.isWellDistributedModOne_iff_forall_periodic`: Petersen's uniform criteria.
-- `Real.isEquidistributedModOne_iff_tendsto_stdExp`,
-  `Real.isEquidistributedModOne_iff_forall_continuousMap`,
-  `Real.isEquidistributedModOne_iff_forall_periodic`: Weyl's equidistribution criteria.
-- `Real.isWellDistributedModOne_of_arithProg`, `Real.isEquidistributedModOne_of_arithProg`:
-  synthesis across arithmetic progressions $k \mapsto s(Mk + r)$.
--/
+/-! Weyl's Criterion and Petersen's Uniform Criterion for Distribution Modulo One — This module establishes harmonic and functional characterizations of equidistribution and. -/
 
 @[expose] public section
 
 namespace Real
 
-/-! ### Shifted exponential-sum bounds and supremum guards -/
-
-/-- The norm of $\sum_{n=1}^N e(f(n))$ never exceeds $N$. -/
 theorem norm_sum_stdExp_Icc_le (f : ℕ → ℝ) (N : ℕ) :
     ‖∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp (f n)‖ ≤ (N : ℝ) :=
   (norm_sum_le _ _).trans_eq (by simp)
 
-/-- Every normalized shifted exponential sum $N^{-1} \sum_{n=1}^N e(h s_{n+m})$ has norm $\le 1$. -/
 theorem norm_stdExp_avg_le_one (s : ℕ → ℝ) (h : ℝ) (N m : ℕ) :
     ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp (h * s (n + m))‖ ≤ 1 := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
@@ -59,35 +28,28 @@ theorem norm_stdExp_avg_le_one (s : ℕ → ℝ) (h : ℝ) (N m : ℕ) :
   · rw [norm_mul, norm_inv, Complex.norm_natCast, inv_mul_le_iff₀ (Nat.cast_pos.mpr hN), mul_one]
     exact norm_sum_stdExp_Icc_le (fun n ↦ h * s (n + m)) N
 
-/-- For any $h \in \mathbb{R}$, the shifted exponential-average norms are bounded above by $1$. -/
 theorem bddAbove_range_norm_stdExp_avg_real (s : ℕ → ℝ) (h : ℝ) (N : ℕ) :
     BddAbove (Set.range fun m : ℕ ↦
       ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp (h * s (n + m))‖) :=
   ⟨1, by rintro _ ⟨m, rfl⟩; exact norm_stdExp_avg_le_one s h N m⟩
 
-/-- For any $h \in \mathbb{N}$, the shifted exponential-average norms are bounded above. -/
 theorem bddAbove_range_norm_stdExp_avg (s : ℕ → ℝ) (h N : ℕ) :
     BddAbove (Set.range fun m : ℕ ↦
       ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp ((h : ℝ) * s (n + m))‖) :=
   bddAbove_range_norm_stdExp_avg_real s (h : ℝ) N
 
-/-- Every shifted exponential average at shift $m$ is bounded by the supremum over all shifts. -/
 theorem norm_stdExp_avg_le_iSup (s : ℕ → ℝ) (h N m : ℕ) :
     ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp ((h : ℝ) * s (n + m))‖ ≤
       ⨆ k : ℕ, ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp ((h : ℝ) * s (n + k))‖ :=
   le_ciSup (bddAbove_range_norm_stdExp_avg s h N) m
 
-/-- The supremum of norms of shifted exponential averages over $m \in \mathbb{N}$ is nonnegative. -/
 theorem iSup_norm_stdExp_avg_nonneg (s : ℕ → ℝ) (h N : ℕ) :
     0 ≤ ⨆ m : ℕ, ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp ((h : ℝ) * s (n + m))‖ :=
   (norm_nonneg _).trans (norm_stdExp_avg_le_iSup s h N 0)
 
-/-- The supremum of norms of shifted exponential averages over $m \in \mathbb{N}$ is at most $1$. -/
 theorem iSup_norm_stdExp_avg_le_one (s : ℕ → ℝ) (h N : ℕ) :
     (⨆ m : ℕ, ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp ((h : ℝ) * s (n + m))‖) ≤ 1 :=
   ciSup_le fun m ↦ norm_stdExp_avg_le_one s (h : ℝ) N m
-
-/-! ### Internal unified shift-family harmonic and discrepancy engine -/
 
 private noncomputable abbrev fractProp (s : ℕ → ℝ) (a b : ℝ) (N m : ℕ) : ℝ :=
   (((Finset.Icc 1 N).filter fun n ↦
@@ -533,19 +495,12 @@ private lemma tendsto_shift_discrepancy_of_forall_periodic {ι : Type*} [Nonempt
     abs_sub_le_iff.mpr ⟨by linarith [(hN₀ N hN).2 i], by linarith [(hN₀ N hN).1 i]⟩
   linarith
 
-/-! ### Petersen's uniform criterion for well-distribution modulo one -/
-
-/-- Forward direction of Petersen's criterion: if $s : \mathbb{N} \to \mathbb{R}$ is
-well-distributed modulo $1$, then $\lim_{N \to \infty} \sup_{m \in \mathbb{N}}
-|N^{-1} \sum_{n=1}^N e(h s_{n+m})| = 0$ for every integer $h \ge 1$. -/
 theorem IsWellDistributedModOne.tendsto_iSup_stdExp {s : ℕ → ℝ} (hs : IsWellDistributedModOne s)
     {h : ℕ} (hh : 1 ≤ h) : Filter.Tendsto (fun N : ℕ ↦ ⨆ m : ℕ,
       ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp ((h : ℝ) * s (n + m))‖)
       Filter.atTop (nhds 0) :=
   tendsto_iSup_stdExp_of_shift_discrepancy (σ := id) ((isWellDistributedModOne_iff s).mp hs) hh
 
-/-- Converse of Petersen's criterion: if $\lim_{N \to \infty} \sup_{m \in \mathbb{N}}
-|N^{-1} \sum_{n=1}^N e(h s_{n+m})| = 0$ for every $h \ge 1$, then $s$ is well-distributed. -/
 theorem isWellDistributedModOne_of_tendsto_iSup_stdExp {s : ℕ → ℝ}
     (hWeyl : ∀ h : ℕ, 1 ≤ h → Filter.Tendsto (fun N : ℕ ↦ ⨆ m : ℕ,
       ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp ((h : ℝ) * s (n + m))‖)
@@ -555,16 +510,12 @@ theorem isWellDistributedModOne_of_tendsto_iSup_stdExp {s : ℕ → ℝ}
   have h := hasShiftCircleLimit_of_tendsto_iSup_stdExp (σ := id) hWeyl (liftPeriodic f hf hper)
   simp_rw [id_eq, circleDisc_liftPeriodic_eq s hf hper] at h; exact h
 
-/-- Petersen's uniform Weyl criterion: $s : \mathbb{N} \to \mathbb{R}$ is well-distributed modulo
-$1$ if and only if $\lim_{N \to \infty} \sup_{m \in \mathbb{N}}
-|N^{-1} \sum_{n=1}^N e(h s_{n+m})| = 0$ for every integer $h \ge 1$. -/
 theorem isWellDistributedModOne_iff_tendsto_iSup_stdExp (s : ℕ → ℝ) :
     IsWellDistributedModOne s ↔ ∀ h : ℕ, 1 ≤ h → Filter.Tendsto (fun N : ℕ ↦ ⨆ m : ℕ,
       ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp ((h : ℝ) * s (n + m))‖)
       Filter.atTop (nhds 0) :=
   ⟨fun hs _ hh ↦ hs.tendsto_iSup_stdExp hh, isWellDistributedModOne_of_tendsto_iSup_stdExp⟩
 
-/-- Nonzero-integer frequency form of Petersen's criterion for well-distribution modulo $1$. -/
 theorem isWellDistributedModOne_iff_tendsto_iSup_stdExp_int (s : ℕ → ℝ) :
     IsWellDistributedModOne s ↔ ∀ h : ℤ, h ≠ 0 → Filter.Tendsto (fun N : ℕ ↦ ⨆ m : ℕ,
       ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp ((h : ℝ) * s (n + m))‖)
@@ -575,7 +526,6 @@ theorem isWellDistributedModOne_iff_tendsto_iSup_stdExp_int (s : ℕ → ℝ) :
     dsimp only [expAvg] at heq; simp_rw [heq]; exact hpos h.natAbs (Int.natAbs_pos.mpr hh)
   · simpa only [Int.cast_natCast] using hint (h : ℤ) (by omega)
 
-/-- Positive-shift variant of Petersen's criterion ($m \ge 1$). -/
 theorem isWellDistributedModOne_iff_tendsto_iSup_pos_stdExp (s : ℕ → ℝ) :
     IsWellDistributedModOne s ↔ ∀ h : ℕ, 1 ≤ h →
       Filter.Tendsto (fun N : ℕ ↦ ⨆ m : {m : ℕ // 1 ≤ m},
@@ -591,7 +541,6 @@ theorem isWellDistributedModOne_iff_tendsto_iSup_pos_stdExp (s : ℕ → ℝ) :
   dsimp only [expAvg] at heq
   simp_rw [show ∀ n k : ℕ, n + k + 1 = n + (k + 1) by omega, heq]
 
-/-- Continuous-observable characterization on `UnitAddCircle` for well-distribution modulo $1$. -/
 theorem isWellDistributedModOne_iff_forall_continuousMap (s : ℕ → ℝ) :
     IsWellDistributedModOne s ↔ ∀ f : C(UnitAddCircle, ℂ),
       Filter.Tendsto (fun N : ℕ ↦ ⨆ m : ℕ,
@@ -604,7 +553,6 @@ theorem isWellDistributedModOne_iff_forall_continuousMap (s : ℕ → ℝ) :
   simpa only [integral_fourier_unitAddCircle_eq_zero hk, sub_zero,
     fourier_unitAddCircle_coe_apply, Int.cast_natCast] using hcont (@fourier (1 : ℝ) (h : ℤ))
 
-/-- Continuous $1$-periodic characterization of well-distribution modulo $1$. -/
 theorem isWellDistributedModOne_iff_forall_periodic (s : ℕ → ℝ) :
     IsWellDistributedModOne s ↔ ∀ f : ℝ → ℝ, Continuous f → Function.Periodic f 1 →
       Filter.Tendsto (fun N : ℕ ↦ ⨆ m : ℕ,
@@ -615,8 +563,6 @@ theorem isWellDistributedModOne_iff_forall_periodic (s : ℕ → ℝ) :
     simp_rw [← circleDisc_liftPeriodic_eq s hf hper]; exact h,
     fun hper_lim ↦ (isWellDistributedModOne_iff s).mpr fun _ _ ha hab hb ↦
       tendsto_shift_discrepancy_of_forall_periodic (σ := id) hper_lim ha hab hb⟩
-
-/-! ### Classical Weyl's criterion for equidistribution modulo one -/
 
 private lemma unit_circleDisc_tendsto {s : ℕ → ℝ} (hWeyl : ∀ h : ℕ, 1 ≤ h → Filter.Tendsto
     (fun N : ℕ ↦ (N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp ((h : ℝ) * s n))
@@ -636,8 +582,6 @@ private lemma isEquidistributedModOne_of_perDisc {s : ℕ → ℝ}
   dsimp only [fractProp] at hdisc
   simpa only [Nat.add_zero, ciSup_const, Real.norm_eq_abs] using hdisc
 
-/-- Forward direction of Weyl's criterion: if $s : \mathbb{N} \to \mathbb{R}$ is equidistributed
-modulo $1$, then $\lim_{N \to \infty} N^{-1} \sum_{n=1}^N e(h s_n) = 0$ for every $h \ge 1$. -/
 theorem IsEquidistributedModOne.tendsto_stdExp {s : ℕ → ℝ} (hs : IsEquidistributedModOne s)
     {h : ℕ} (hh : 1 ≤ h) : Filter.Tendsto
       (fun N : ℕ ↦ (N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp ((h : ℝ) * s n))
@@ -650,8 +594,6 @@ theorem IsEquidistributedModOne.tendsto_stdExp {s : ℕ → ℝ} (hs : IsEquidis
         (isEquidistributedModOne_iff s).mp hs a b ha hab hb) hh
   dsimp only [expAvg] at h0; simpa only [Nat.add_zero, ciSup_const] using h0
 
-/-- Converse of Weyl's criterion: if $\lim_{N \to \infty} N^{-1} \sum_{n=1}^N e(h s_n) = 0$ for
-every integer $h \ge 1$, then $s$ is equidistributed modulo $1$. -/
 theorem isEquidistributedModOne_of_tendsto_stdExp {s : ℕ → ℝ}
     (hWeyl : ∀ h : ℕ, 1 ≤ h → Filter.Tendsto
       (fun N : ℕ ↦ (N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp ((h : ℝ) * s n))
@@ -660,16 +602,12 @@ theorem isEquidistributedModOne_of_tendsto_stdExp {s : ℕ → ℝ}
     simpa only [circleDisc_liftPeriodic_eq s hf hper _ 0] using
       unit_circleDisc_tendsto hWeyl (liftPeriodic f hf hper)
 
-/-- Weyl's criterion for equidistribution modulo $1$: $s : \mathbb{N} \to \mathbb{R}$ is
-equidistributed modulo $1$ if and only if $\lim_{N \to \infty} N^{-1} \sum_{n=1}^N e(h s_n) = 0$
-for every integer $h \ge 1$. -/
 theorem isEquidistributedModOne_iff_tendsto_stdExp (s : ℕ → ℝ) :
     IsEquidistributedModOne s ↔ ∀ h : ℕ, 1 ≤ h → Filter.Tendsto
       (fun N : ℕ ↦ (N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp ((h : ℝ) * s n))
       Filter.atTop (nhds 0) :=
   ⟨fun hs _ hh ↦ hs.tendsto_stdExp hh, isEquidistributedModOne_of_tendsto_stdExp⟩
 
-/-- Nonzero-integer frequency form of Weyl's criterion for equidistribution modulo $1$. -/
 theorem isEquidistributedModOne_iff_tendsto_stdExp_int (s : ℕ → ℝ) :
     IsEquidistributedModOne s ↔ ∀ h : ℤ, h ≠ 0 → Filter.Tendsto
       (fun N : ℕ ↦ (N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp ((h : ℝ) * s n))
@@ -682,7 +620,6 @@ theorem isEquidistributedModOne_iff_tendsto_stdExp_int (s : ℕ → ℝ) :
     simp_rw [heq, ← tendsto_zero_iff_norm_tendsto_zero]; exact hpos h.natAbs (Int.natAbs_pos.mpr hh)
   · simpa only [Int.cast_natCast] using hint (h : ℤ) (by omega)
 
-/-- Continuous-observable characterization on `UnitAddCircle` for equidistribution modulo $1$. -/
 theorem isEquidistributedModOne_iff_forall_continuousMap (s : ℕ → ℝ) :
     IsEquidistributedModOne s ↔ ∀ f : C(UnitAddCircle, ℂ),
       Filter.Tendsto (fun N : ℕ ↦ (N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, f (s n))
@@ -696,7 +633,6 @@ theorem isEquidistributedModOne_iff_forall_continuousMap (s : ℕ → ℝ) :
     simpa only [integral_fourier_unitAddCircle_eq_zero hk, fourier_unitAddCircle_coe_apply,
       Int.cast_natCast] using hcont (@fourier (1 : ℝ) (h : ℤ))
 
-/-- Continuous $1$-periodic characterization of equidistribution modulo $1$. -/
 theorem isEquidistributedModOne_iff_forall_periodic (s : ℕ → ℝ) :
     IsEquidistributedModOne s ↔ ∀ f : ℝ → ℝ, Continuous f → Function.Periodic f 1 →
       Filter.Tendsto (fun N : ℕ ↦ (N : ℝ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, f (s n))
@@ -711,8 +647,6 @@ theorem isEquidistributedModOne_iff_forall_periodic (s : ℕ → ℝ) :
       dsimp only [perDisc]; simpa only [Nat.add_zero, ← Real.norm_eq_abs,
         ← tendsto_iff_norm_sub_tendsto_zero] using hper_lim f hf hper⟩
 
-/-! ### Symmetry permanence and arithmetic-progression synthesis -/
-
 private lemma norm_stdExp_avg_add_const (s : ℕ → ℝ) (c h : ℝ) (N m : ℕ) :
     ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp (h * (s (n + m) + c))‖ =
       ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, CircleMethod.stdExp (h * s (n + m))‖ := by
@@ -722,18 +656,15 @@ private lemma norm_stdExp_avg_add_const (s : ℕ → ℝ) (c h : ℝ) (N m : ℕ
     simp_rw [mul_add, CircleMethod.stdExp_add, ← Finset.sum_mul]; ring,
     norm_mul, CircleMethod.norm_stdExp, one_mul]
 
-/-- Translating by $c \in \mathbb{R}$ preserves well-distribution modulo $1$. -/
 theorem IsWellDistributedModOne.add_const {s : ℕ → ℝ} (hs : IsWellDistributedModOne s) (c : ℝ) :
     IsWellDistributedModOne (fun n ↦ s n + c) :=
   (isWellDistributedModOne_iff_tendsto_iSup_stdExp _).mpr fun _ hh ↦ by
     simp_rw [norm_stdExp_avg_add_const]; exact hs.tendsto_iSup_stdExp hh
 
-/-- Well-distribution modulo $1$ is invariant under adding any constant $c \in \mathbb{R}$. -/
 theorem isWellDistributedModOne_add_const_iff (s : ℕ → ℝ) (c : ℝ) :
     IsWellDistributedModOne (fun n ↦ s n + c) ↔ IsWellDistributedModOne s :=
   ⟨fun h ↦ by simpa only [add_neg_cancel_right] using h.add_const (-c), fun h ↦ h.add_const c⟩
 
-/-- Translating by $c \in \mathbb{R}$ preserves equidistribution modulo $1$. -/
 theorem IsEquidistributedModOne.add_const {s : ℕ → ℝ} (hs : IsEquidistributedModOne s) (c : ℝ) :
     IsEquidistributedModOne (fun n ↦ s n + c) :=
   (isEquidistributedModOne_iff_tendsto_stdExp _).mpr fun h hh ↦ by
@@ -742,43 +673,36 @@ theorem IsEquidistributedModOne.add_const {s : ℕ → ℝ} (hs : IsEquidistribu
     rw [tendsto_zero_iff_norm_tendsto_zero]
     simp_rw [heq, ← tendsto_zero_iff_norm_tendsto_zero]; exact hs.tendsto_stdExp hh
 
-/-- Equidistribution modulo $1$ is invariant under adding any constant $c \in \mathbb{R}$. -/
 theorem isEquidistributedModOne_add_const_iff (s : ℕ → ℝ) (c : ℝ) :
     IsEquidistributedModOne (fun n ↦ s n + c) ↔ IsEquidistributedModOne s :=
   ⟨fun h ↦ by simpa only [add_neg_cancel_right] using h.add_const (-c), fun h ↦ h.add_const c⟩
 
-/-- Negating a sequence well-distributed modulo $1$ preserves well-distribution modulo $1$. -/
 theorem IsWellDistributedModOne.neg {s : ℕ → ℝ} (hs : IsWellDistributedModOne s) :
     IsWellDistributedModOne (fun n ↦ -s n) :=
   (isWellDistributedModOne_iff_tendsto_iSup_stdExp_int _).mpr fun h hh ↦ by
     simpa only [Int.cast_neg, neg_mul, mul_neg] using
       (isWellDistributedModOne_iff_tendsto_iSup_stdExp_int s).mp hs (-h) (neg_ne_zero.mpr hh)
 
-/-- Well-distribution modulo $1$ is invariant under pointwise negation. -/
 theorem isWellDistributedModOne_neg_iff (s : ℕ → ℝ) :
     IsWellDistributedModOne (fun n ↦ -s n) ↔ IsWellDistributedModOne s :=
   ⟨fun h ↦ by simpa only [neg_neg] using h.neg, fun h ↦ h.neg⟩
 
-/-- Negating a sequence equidistributed modulo $1$ preserves equidistribution modulo $1$. -/
 theorem IsEquidistributedModOne.neg {s : ℕ → ℝ} (hs : IsEquidistributedModOne s) :
     IsEquidistributedModOne (fun n ↦ -s n) :=
   (isEquidistributedModOne_iff_tendsto_stdExp_int _).mpr fun h hh ↦ by
     simpa only [Int.cast_neg, neg_mul, mul_neg] using
       (isEquidistributedModOne_iff_tendsto_stdExp_int s).mp hs (-h) (neg_ne_zero.mpr hh)
 
-/-- Equidistribution modulo $1$ is invariant under pointwise negation. -/
 theorem isEquidistributedModOne_neg_iff (s : ℕ → ℝ) :
     IsEquidistributedModOne (fun n ↦ -s n) ↔ IsEquidistributedModOne s :=
   ⟨fun h ↦ by simpa only [neg_neg] using h.neg, fun h ↦ h.neg⟩
 
-/-- Scaling by $k \in \mathbb{Z} \setminus \{0\}$ preserves well-distribution modulo $1$. -/
 theorem IsWellDistributedModOne.int_mul {s : ℕ → ℝ} (hs : IsWellDistributedModOne s)
     {k : ℤ} (hk : k ≠ 0) : IsWellDistributedModOne (fun n ↦ (k : ℝ) * s n) :=
   (isWellDistributedModOne_iff_tendsto_iSup_stdExp_int _).mpr fun h hh ↦ by
     simpa only [Int.cast_mul, mul_assoc] using
       (isWellDistributedModOne_iff_tendsto_iSup_stdExp_int s).mp hs (h * k) (mul_ne_zero hh hk)
 
-/-- Scaling by $k \in \mathbb{Z} \setminus \{0\}$ preserves equidistribution modulo $1$. -/
 theorem IsEquidistributedModOne.int_mul {s : ℕ → ℝ} (hs : IsEquidistributedModOne s)
     {k : ℤ} (hk : k ≠ 0) : IsEquidistributedModOne (fun n ↦ (k : ℝ) * s n) :=
   (isEquidistributedModOne_iff_tendsto_stdExp_int _).mpr fun h hh ↦ by
@@ -874,9 +798,6 @@ private lemma tendsto_const_div_nat (c : ℝ) :
     Filter.Tendsto (fun N : ℕ ↦ c / (N : ℝ)) Filter.atTop (nhds 0) := by
   simpa only [mul_one_div, mul_zero] using tendsto_one_div_atTop_nhds_zero_nat.const_mul c
 
-/-- Arithmetic-progression synthesis for well-distribution modulo $1$: if $M \ge 1$ and every
-residue-class subsequence $k \mapsto s(Mk + r)$ ($0 \le r < M$) is well-distributed modulo $1$,
-then $s$ itself is well-distributed modulo $1$. -/
 theorem isWellDistributedModOne_of_arithProg {s : ℕ → ℝ} {M : ℕ} (hM : 1 ≤ M)
     (hprog : ∀ r < M, IsWellDistributedModOne (fun k ↦ s (M * k + r))) :
     IsWellDistributedModOne s := by
@@ -895,9 +816,6 @@ theorem isWellDistributedModOne_of_arithProg {s : ℕ → ℝ} {M : ℕ} (hM : 1
     (fun _ ↦ (CircleMethod.norm_stdExp _).le) hM hMN m).trans ?_
   gcongr with r; exact norm_stdExp_avg_le_iSup (fun k ↦ s (M * k + r)) h (N / M) ((m + 1) / M)
 
-/-- Arithmetic-progression synthesis for equidistribution modulo $1$: if $M \ge 1$ and every
-residue-class subsequence $k \mapsto s(Mk + r)$ ($0 \le r < M$) is equidistributed modulo $1$,
-then $s$ itself is equidistributed modulo $1$. -/
 theorem isEquidistributedModOne_of_arithProg {s : ℕ → ℝ} {M : ℕ} (hM : 1 ≤ M)
     (hprog : ∀ r < M, IsEquidistributedModOne (fun k ↦ s (M * k + r))) :
     IsEquidistributedModOne s := by

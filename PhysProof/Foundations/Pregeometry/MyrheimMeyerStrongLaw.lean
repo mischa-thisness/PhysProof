@@ -3,15 +3,8 @@ import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecificLimits.FloorPow
 import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 
-/-!
-# Almost-sure consistency of the actual two-dimensional ordering fraction
+/-! Summable deviations on quartic prefixes give an almost-sure subsequence limit. -/
 
-Summable deviations on quartic prefixes give an almost-sure subsequence limit.
-Monotonicity of the actual raw pair count extends it to every sample size.
-No independence between overlapping prefixes is assumed.
--/
-
-set_option autoImplicit false
 noncomputable section
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped BigOperators ENNReal NNReal Topology
@@ -21,7 +14,6 @@ open MyrheimMeyerDiamondTransport (Diamond)
 open MyrheimMeyerDiamondTransport.Diamond
 open MyrheimMeyerConcentration
 
-/-- Quartic prefixes allow shrinking thresholds with summable Chebyshev bounds. -/
 def subsequence (k : ℕ) : ℕ := (k+2)^4
 
 theorem subsequence_ge_two (k : ℕ) : 2 ≤ subsequence k := by
@@ -31,7 +23,6 @@ theorem subsequence_ge_two (k : ℕ) : 2 ≤ subsequence k := by
 theorem subsequence_tendsto : Tendsto subsequence atTop atTop := by
   exact (tendsto_pow_atTop (by decide : 4 ≠ 0)).comp (tendsto_add_atTop_nat 2)
 
-/-- Raw directed pair count on the common infinite placement space. -/
 def prefixCount (n : ℕ) (ω : ℕ → Event) : ℝ :=
   causalCount (MyrheimMeyerPoisson.samplePrefix n ω)
 
@@ -41,7 +32,6 @@ theorem prefixCount_nonneg (n : ℕ) (ω : ℕ → Event) : 0 ≤ prefixCount n 
     pairScore ij (MyrheimMeyerPoisson.samplePrefix n ω)
   exact Finset.sum_nonneg (fun ij _ => (pairScore_bounds ij _).1)
 
-/-- Enlarging a prefix retains every old pair and adds only nonnegative scores. -/
 theorem prefixCount_monotone (ω : ℕ → Event) : Monotone (fun n => prefixCount n ω) := by
   classical
   intro m n hmn
@@ -70,7 +60,6 @@ theorem prefixCount_monotone (ω : ℕ → Event) : Monotone (fun n => prefixCou
     _ ≤ prefixCount n ω :=
       Finset.sum_le_sum_of_subset_of_nonneg hs (fun ij _ _ => (pairScore_bounds ij _).1)
 
-/-- The subsequence deviations have an explicit summable probability majorant. -/
 theorem subsequence_deviation_bound (D : Diamond) (k : ℕ) :
     (Pregeometry.PoissonSpatial.placementLaw D.law)
       {ω | 1/((k:ℝ)+2) ≤ |prefixFraction (subsequence k) ω-1/2|} ≤
@@ -86,7 +75,6 @@ theorem subsequence_deviation_bound (D : Diamond) (k : ℕ) :
   rw [← ENNReal.ofReal_toReal (measure_ne_top _ _)]
   exact ENNReal.ofReal_le_ofReal hb
 
-/-- Borel--Cantelli is applied to actual deviation events, without event independence. -/
 theorem ae_subsequence_tendsto (D : Diamond) :
     ∀ᵐ ω ∂Pregeometry.PoissonSpatial.placementLaw D.law,
       Tendsto (fun k => prefixFraction (subsequence k) ω) atTop (𝓝 (1/2:ℝ)) := by
@@ -115,7 +103,6 @@ theorem ae_subsequence_tendsto (D : Diamond) :
   apply tendsto_iff_norm_sub_tendsto_zero.mpr
   simpa only [Real.norm_eq_abs] using hz
 
-/-- Consecutive quartic prefixes have limiting ratio one. -/
 theorem subsequence_ratio_tendsto :
     Tendsto (fun k => (subsequence (k+1):ℝ)/subsequence k) atTop (𝓝 1) := by
   have hz : Tendsto (fun k : ℕ => 1/((k:ℝ)+2)) atTop (𝓝 0) := by
@@ -130,7 +117,6 @@ theorem subsequence_ratio_tendsto :
     field_simp
     ring
 
-/-- Rewriting the actual finite denominator isolates its asymptotically unit correction. -/
 theorem normalized_count (n : ℕ) (hn : 2 ≤ n) (ω : ℕ → Event) :
     prefixCount n ω/(n:ℝ)^2 = (prefixFraction n ω/2)*(1-1/(n:ℝ)) := by
   have hn2 : (2:ℝ) ≤ n := by exact_mod_cast hn
@@ -139,7 +125,6 @@ theorem normalized_count (n : ℕ) (hn : 2 ≤ n) (ω : ℕ → Event) :
   unfold prefixFraction causalFraction prefixCount
   field_simp
 
-/-- A subsequence fraction limit gives a normalized square-root count limit. -/
 theorem subsequence_sqrt_count (ω : ℕ → Event)
     (hf : Tendsto (fun k => prefixFraction (subsequence k) ω) atTop (𝓝 (1 / 2 : ℝ))) :
     Tendsto (fun k => Real.sqrt (prefixCount (subsequence k) ω)/(subsequence k:ℝ))
@@ -161,7 +146,6 @@ theorem subsequence_sqrt_count (ω : ℕ → Event)
   simp only [Real.sqrt_div (prefixCount_nonneg _ ω),Real.sqrt_sq (Nat.cast_nonneg _),hs] at h
   exact h
 
-/-- Raw-count monotonicity fills all gaps between the quartic prefixes. -/
 theorem full_fraction_of_subsequence (ω : ℕ → Event)
     (hf : Tendsto (fun k => prefixFraction (subsequence k) ω) atTop (𝓝 (1 / 2 : ℝ))) :
     Tendsto (fun n => prefixFraction n ω) atTop (𝓝 (1/2:ℝ)) := by
@@ -192,14 +176,12 @@ theorem full_fraction_of_subsequence (ω : ℕ → Event)
   unfold prefixFraction causalFraction prefixCount
   field_simp
 
-/-- Almost-sure consistency under the actual infinite iid placement law of every diamond. -/
 theorem ae_prefixFraction_tendsto (D : Diamond) :
     ∀ᵐ ω ∂Pregeometry.PoissonSpatial.placementLaw D.law,
       Tendsto (fun n => prefixFraction n ω) atTop (𝓝 (1/2:ℝ)) := by
   filter_upwards [ae_subsequence_tendsto D] with ω hω
   exact full_fraction_of_subsequence ω hω
 
-/-- The same actual raw count has quadratic growth with coefficient one quarter. -/
 theorem ae_normalized_count_tendsto (D : Diamond) :
     ∀ᵐ ω ∂Pregeometry.PoissonSpatial.placementLaw D.law,
       Tendsto (fun n => prefixCount n ω/(n:ℝ)^2) atTop (𝓝 (1/4:ℝ)) := by
@@ -212,7 +194,6 @@ theorem ae_normalized_count_tendsto (D : Diamond) :
   filter_upwards [eventually_ge_atTop 2] with n hn
   exact (normalized_count n hn ω).symm
 
-/-- A repeated point is an allowed stream, but is exceptional for the atomless iid law. -/
 theorem constant_stream_fraction (p : Event) (n : ℕ) (hn : 2 ≤ n) :
     prefixFraction n (fun _ => p) = 2 := by
   classical
@@ -227,7 +208,6 @@ theorem constant_stream_fraction (p : Event) (n : ℕ) (hn : 2 ≤ n) :
   rw [hc]
   field_simp
 
-/-- The strong law is genuinely almost sure, not a pointwise claim about every stream. -/
 theorem constant_stream_not_consistent (p : Event) :
     ¬ Tendsto (fun n => prefixFraction n (fun _ => p)) atTop (𝓝 (1/2:ℝ)) := by
   intro h
@@ -238,7 +218,6 @@ theorem constant_stream_not_consistent (p : Event) :
   have := tendsto_nhds_unique h htwo
   norm_num at this
 
-/-- The explicit exceptional streams form a null event under every actual diamond law. -/
 theorem constant_streams_null (D : Diamond) :
     (Pregeometry.PoissonSpatial.placementLaw D.law)
       {ω | ∃ p : Event, ∀ n : ℕ, ω n = p} = 0 := by
@@ -256,8 +235,6 @@ example (D : Diamond) :
       Tendsto (fun n => prefixFraction n ω) atTop (𝓝 (1 / 2 : ℝ)) :=
   ae_prefixFraction_tendsto D
 
-#check ae_prefixFraction_tendsto
-#check ae_normalized_count_tendsto
 assert_pure_kernel subsequence
 assert_pure_kernel subsequence_ge_two
 assert_pure_kernel subsequence_tendsto
@@ -275,11 +252,4 @@ assert_pure_kernel ae_normalized_count_tendsto
 assert_pure_kernel constant_stream_fraction
 assert_pure_kernel constant_stream_not_consistent
 assert_pure_kernel constant_streams_null
-#print axioms prefixCount_monotone
-#print axioms subsequence_deviation_bound
-#print axioms ae_subsequence_tendsto
-#print axioms full_fraction_of_subsequence
-#print axioms ae_prefixFraction_tendsto
-#print axioms ae_normalized_count_tendsto
-#print axioms constant_streams_null
 end PhysProof.MyrheimMeyerStrongLaw

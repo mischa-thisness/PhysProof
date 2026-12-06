@@ -1,15 +1,6 @@
 import PhysProof.Physics.QFT.HKClustering.Fredenhagen
-/-!
-# Controls for the abstract Fredenhagen theorem
 
-Finite-dimensional models cannot exhibit nonzero covariance: `twoLevel_premises_force_zero`. That is
-why the non-vacuity control with nonzero covariance is on the actual free net
-(`FredenhagenFreeNet.free_net_nonvacuous`). Here:
-
-* each predicate fires and fails on a concrete model;
-* removing commutation makes the conclusion false on `ℂ²`;
-* removing nondegeneracy makes the conclusion false on `ℂ²`, with all other premises holding.
--/
+/-! Controls for the abstract Fredenhagen theorem — Finite-dimensional models cannot exhibit nonzero covariance: `twoLevel_premises_force_zero`. -/
 
 noncomputable section
 open Set Filter
@@ -19,7 +10,6 @@ namespace PhysProof.FredenhagenControls
 open Fredenhagen SpectralCorrelationDecay SpectralCorrelationDecay.TwoLevel
 open UnboundedOperator BorelPVM
 
-/-- The two-level model `H = diag(0, 1)` on `ℂ²` meets all spectral hypotheses at `m = 1`. -/
 theorem twoLevel_gappedVacuum : GappedVacuum pvm 1 vacuum := by
   refine ⟨one_pos, ?_, vacuum_norm, ?_⟩
   · apply proj_eq_zero
@@ -32,7 +22,6 @@ theorem twoLevel_gappedVacuum : GappedVacuum pvm 1 vacuum := by
     intro v
     exact zeroProjection_eq_vacuum v
 
-/-- Negated control, `support` clause: the same model has spectrum at `1`, below `m = 2`. -/
 theorem not_gappedVacuum_mass_two : ¬ GappedVacuum pvm 2 vacuum := by
   intro h
   have he := h.support
@@ -42,7 +31,6 @@ theorem not_gappedVacuum_mass_two : ¬ GappedVacuum pvm 2 vacuum := by
   rw [he] at hs
   exact excited_ne_zero hs.symm
 
-/-- Negated control, nondegeneracy clause: the excited vector is not the zero eigenvector. -/
 theorem not_gappedVacuum_wrong_vector : ¬ GappedVacuum pvm 1 excited := by
   intro h
   have h1 := h.proj_zero_vacuum
@@ -62,7 +50,6 @@ theorem inner_ve : inner ℂ vacuum excited = (0 : ℂ) :=
 theorem inner_ev : inner ℂ excited vacuum = (0 : ℂ) :=
   basis.orthonormal.inner_eq_zero (by decide : (1 : Fin 2) ≠ 0)
 
-/-- The flip `σ_x`. -/
 def flip : Space →L[ℂ] Space :=
   InnerProductSpace.rankOne ℂ excited vacuum + InnerProductSpace.rankOne ℂ vacuum excited
 
@@ -84,9 +71,6 @@ theorem legs_flip : ‖flip.adjoint vacuum‖ * ‖flip vacuum‖ * ‖flip vacu
   simp only [flip_adjoint, flip_vacuum, excited_norm]
   norm_num
 
-/-- **Commutation is load-bearing.** The spectral hypotheses hold, the conclusion is false at every
-positive `τ`, hence commutation fails at every positive `τ`. This also shows `CommutesOnCollar` can
-fail. -/
 theorem commutation_load_bearing {τ : ℝ} (hτ : 0 < τ) :
     GappedVacuum pvm 1 vacuum ∧
       ¬ ‖covariance vacuum flip flip‖ ≤ Real.exp (-1 * τ) *
@@ -100,7 +84,6 @@ theorem commutation_load_bearing {τ : ℝ} (hτ : 0 < τ) :
     exact not_le_of_gt (Real.exp_lt_one_iff.mpr (by linarith))
   exact ⟨twoLevel_gappedVacuum, hn, fun hc => hn (fredenhagen_open twoLevel_gappedVacuum hτ hc)⟩
 
-/-- The number operator. -/
 def number : Space →L[ℂ] Space := InnerProductSpace.rankOne ℂ excited excited
 
 theorem expOp_basis (t : ℝ) (i : Fin 2) :
@@ -135,7 +118,6 @@ theorem expFun_energy_zero (t : ℝ) : expFun t (energy 0) = 1 := by
 theorem expFun_energy_one (t : ℝ) : expFun t (energy 1) = Complex.exp (Complex.I * t) := by
   simp [expFun, energy]
 
-/-- The group on `ℂ²`, explicitly. -/
 theorem expOp_apply (t : ℝ) (v : Space) :
     pvm.expOp t v = inner ℂ vacuum v • vacuum +
       (Complex.exp (Complex.I * t) * inner ℂ excited v) • excited := by
@@ -149,7 +131,6 @@ theorem expOp_apply (t : ℝ) (v : Space) :
     rw [expOp_basis, expFun_energy_one]
   rw [h0, h1, smul_smul, mul_comm]
 
-/-- The matrix coefficient on `ℂ²`. -/
 theorem coefficient (X Y : Space →L[ℂ] Space) (t : ℝ) :
     inner ℂ vacuum (X (pvm.expOp t (Y vacuum))) =
       inner ℂ vacuum (Y vacuum) * inner ℂ vacuum (X vacuum) +
@@ -159,9 +140,6 @@ theorem coefficient (X Y : Space →L[ℂ] Space) (t : ℝ) :
     inner_smul_right]
   ring
 
-/-- **On `ℂ²` the premises force zero covariance.** So no two-level model can serve as a non-vacuity
-control with nonzero covariance, for any `τ > 0`. `bounded_generator_forces_zero` below is the
-general form. -/
 theorem twoLevel_premises_force_zero {τ : ℝ} (hτ : 0 < τ) {A B : Space →L[ℂ] Space}
     (hc : CommutesOnCollar pvm τ A B) : covariance vacuum A B = 0 := by
   have hm := fun t ht => boundary_match twoLevel_gappedVacuum hc t ht
@@ -214,7 +192,6 @@ theorem twoLevel_premises_force_zero {τ : ℝ} (hτ : 0 < τ) {A B : Space →L
   rw [h0, ← hp, hp0, add_zero, mul_comm]
   exact sub_self _
 
-/-- Premise-fires control for `CommutesOnCollar` on `ℂ²`, with a nonscalar operator. -/
 theorem number_commutes (τ : ℝ) : CommutesOnCollar pvm τ number number := by
   intro t _
   have he : (pvm.expOp t).comp (number.comp (pvm.expOp (-t))) = number := by
@@ -253,9 +230,6 @@ theorem dirac_expOp (t : ℝ) : (BorelPVM.dirac (H := Space) 0).expOp t = 1 := b
   rw [BorelPVM.offDiagIntegralB_dirac]
   simp [expFun]
 
-/-- **Nondegeneracy is load-bearing.** `H = 0` on `ℂ²` (the Dirac PVM at zero, two-dimensional ground
-space). Every premise except `zero_eq` holds, and the conclusion is false at every positive
-`m`, `τ`. -/
 theorem nondegeneracy_load_bearing {m τ : ℝ} (hm : 0 < m) (hτ : 0 < τ) :
     let E := BorelPVM.dirac (H := Space) 0
     E.proj ({0} ∪ Ici m)ᶜ (measurableSet_offSpectrum m) = OrthogonalProjection.zero ∧
@@ -281,14 +255,5 @@ theorem nondegeneracy_load_bearing {m τ : ℝ} (hm : 0 < m) (hτ : 0 < τ) :
     exact excited_ne_zero h1
   · rw [legs_flip, covariance_flip, norm_one, Real.sqrt_one, mul_one]
     exact not_le_of_gt (Real.exp_lt_one_iff.mpr (by nlinarith [mul_pos hm hτ]))
-
-#print axioms twoLevel_gappedVacuum
-#print axioms not_gappedVacuum_mass_two
-#print axioms not_gappedVacuum_wrong_vector
-#print axioms commutation_load_bearing
-#print axioms twoLevel_premises_force_zero
-#print axioms number_commutes
-#print axioms number_nonscalar
-#print axioms nondegeneracy_load_bearing
 
 end PhysProof.FredenhagenControls

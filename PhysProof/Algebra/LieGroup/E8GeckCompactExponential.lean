@@ -2,15 +2,7 @@ import PhysProof.Algebra.LieGroup.E8GeckCompactDerivation
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.Calculus.MeanValue
 
-/-!
-# Exponentials of the actual compact E8 derivations
-
-The actual operator exponential preserves the compact Lie bracket, by a
-zero-derivative argument using the earned derivation identity. It yields
-continuous one-parameter subgroups in the identity component of the actual
-automorphism group. The operator derivative is identified; no manifold tangent
-algebra or connectedness of the full automorphism group is asserted.
--/
+/-! Exponentials of the actual compact E8 derivations — The actual operator exponential preserves the compact Lie bracket. -/
 
 noncomputable section
 namespace PhysProof.E8GeckCompactExponential
@@ -20,7 +12,6 @@ open scoped Topology
 local instance : NormedAlgebra ℚ (Space →L[ℝ] Space) :=
   NormedAlgebra.restrictScalars ℚ ℝ _
 
-/-- The Banach-algebra exponential of the actual continuous derivation. -/
 def expOperator (D : Derivation) (t : ℝ) : Space →L[ℝ] Space :=
   NormedSpace.exp (t • continuousOperator D)
 
@@ -60,25 +51,17 @@ private theorem transported_derivative (D : Derivation) (x y : Space) (t : ℝ) 
     simpa only [expOperator, smul_neg, neg_smul, mul_neg] using
       hasDerivAt_exp_smul_const (-continuousOperator D) t
   have h := hn.clm_apply hb
-  -- RC2: Mathlib `convert` now runs `congr!` with `Convert.CheapConfig`, whose postTransparency
-  -- is `.reducible` (Mathlib/Tactic/Convert.lean:80-86,119-125), so the
-  -- function goal `(fun s => .. ⁅a,b⁆) = fun s => .. (continuousBracket a b)` is no longer
-  -- closed by `rfl`. `convert!` is RC2's opt-in for the 4.30 default-transparency close
-  -- (Convert.ExpensiveConfig, Mathlib/Tactic/Convert.lean:104-109,182-183).
   convert! h using 1
   change (0 : Space) = -(expOperator D (-t) (D ⁅expOperator D t x,expOperator D t y⁆)) +
     expOperator D (-t) (⁅expOperator D t x,D (expOperator D t y)⁆ +
       ⁅D (expOperator D t x),expOperator D t y⁆)
   rw [D.apply_lie_eq_add, neg_add_cancel]
 
-/-- The operator exponential genuinely preserves the actual compact E8 bracket. -/
 theorem expOperator_lie (D : Derivation) (t : ℝ) (x y : Space) :
     expOperator D t ⁅x,y⁆ = ⁅expOperator D t x,expOperator D t y⁆ := by
   have h := is_const_of_deriv_eq_zero
     (fun s => (transported_derivative D x y s).differentiableAt)
     (fun s => (transported_derivative D x y s).deriv) t 0
-  -- RC2: `ContinuousLinearMap.one_apply` is a deprecated alias of `_root_.one_apply_eq_self`
-  -- (Mathlib/Topology/Algebra/Module/ContinuousLinearMap/Basic.lean:406).
   simp only [neg_zero, expOperator_zero, one_apply_eq_self] at h
   have he := congrArg (expOperator D t) h
   have hi := DFunLike.congr_fun (expOperator_inverse D t)
@@ -86,14 +69,12 @@ theorem expOperator_lie (D : Derivation) (t : ℝ) (x y : Space) :
   change expOperator D t (expOperator D (-t) _) = _ at hi
   exact he.symm.trans hi
 
-/-- The explicit opposite-time operator supplies both inverse identities. -/
 def expUnit (D : Derivation) (t : ℝ) : (Space →L[ℝ] Space)ˣ where
   val := expOperator D t
   inv := expOperator D (-t)
   val_inv := expOperator_inverse D t
   inv_val := expOperator_inverse_left D t
 
-/-- A curve in the actual automorphism subgroup, with no assumed bracket property. -/
 def expAut (D : Derivation) (t : ℝ) : Aut :=
   ⟨expUnit D t, expOperator_lie D t⟩
 
@@ -122,21 +103,14 @@ theorem continuous_expAut (D : Derivation) : Continuous (expAut D) := by
   apply Units.continuous_iff.mpr
   exact ⟨continuous_expOperator D, (continuous_expOperator D).comp continuous_neg⟩
 
-/-- Every point lies in the actual connected identity component. -/
 theorem expAut_mem_identityComponent (D : Derivation) (t : ℝ) :
     expAut D t ∈ Subgroup.connectedComponentOfOne Aut := by
   have ht : t ∈ connectedComponent (0 : ℝ) := by
     rw [PreconnectedSpace.connectedComponent_eq_univ]
     trivial
   have h := (continuous_expAut D).mapsTo_connectedComponent 0 ht
-  -- RC2: Lean core `simpa ... using e` now closes against the goal at reducible transparency
-  -- (Lean/Elab/Tactic/Simpa.lean:119-121,164-166), where 4.30 used the ambient default;
-  -- `x ∈ connectedComponent 1` and `x ∈ Subgroup.connectedComponentOfOne Aut` agree only after
-  -- unfolding the subgroup's carrier. `using!` is RC2's documented opt-in for the 4.30
-  -- default-transparency close (Init/Tactics.lean:816).
   simpa only [expAut_zero] using! h
 
-/-- The actual operator derivative at zero recovers the original derivation. -/
 theorem expOperator_derivative_zero (D : Derivation) :
     HasDerivAt (expOperator D) (continuousOperator D) 0 := by
   simpa only [expOperator_zero, mul_one] using hasDerivAt_expOperator D 0
@@ -148,7 +122,6 @@ theorem zero_derivation_control (t : ℝ) : expAut 0 t = 1 := by
   have h : continuousOperator 0 = 0 := by ext x; rfl
   simp [h]
 
-/-- A concrete compact skew generator moves a concrete compact Cartan vector. -/
 theorem nonidentity_motion_control :
     ∃ t : ℝ, equiv (expAut (innerEquiv skewVector) t) cartanVector ≠ cartanVector := by
   by_contra h
@@ -158,15 +131,12 @@ theorem nonidentity_motion_control :
   have hd := hasDerivAt_expOperator_apply (innerEquiv skewVector) cartanVector 0
   rw [he] at hd
   have hz := hd.unique (hasDerivAt_const (0 : ℝ) cartanVector)
-  -- RC2: deprecated alias `ContinuousLinearMap.one_apply` replaced by its target (as above).
   simp only [expOperator_zero, one_apply_eq_self, innerEquiv_apply] at hz
   exact bracket_control hz
 
-/-- The earned automorphism property also supplies exact Killing-norm preservation. -/
 theorem expAut_norm (D : Derivation) (t : ℝ) (x : Space) :
     ‖expOperator D t x‖ = ‖x‖ := equiv_norm (expAut D t) x
 
-/-- Distinct actual derivations give distinct whole one-parameter curves. -/
 theorem expAut_family_injective : Function.Injective (fun D : Derivation => expAut D) := by
   intro D E h
   have he : expOperator D = expOperator E := by
@@ -178,7 +148,6 @@ theorem expAut_family_injective : Function.Injective (fun D : Derivation => expA
   ext x
   exact DFunLike.congr_fun ho x
 
-/-- Actual automorphism conjugation transports the exponential's adjoint generator. -/
 theorem expOperator_conjugation (g : Aut) (x : Space) (t : ℝ) :
     expOperator (innerEquiv (equiv g x)) t =
       (g.val : Space →L[ℝ] Space) * expOperator (innerEquiv x) t * ↑g.val⁻¹ := by
@@ -197,7 +166,6 @@ theorem expAut_conjugation (g : Aut) (x : Space) (t : ℝ) :
   apply Units.ext
   exact expOperator_conjugation g x t
 
-/-- The identity component of the actual compact automorphism group. -/
 abbrev IdentityAut := ↥(Subgroup.connectedComponentOfOne Aut)
 
 instance identityAutCompact : CompactSpace IdentityAut :=
@@ -209,7 +177,6 @@ instance identityAutConnected : ConnectedSpace IdentityAut :=
 instance identityAutT2 : T2Space IdentityAut := inferInstance
 instance identityAutTopologicalGroup : IsTopologicalGroup IdentityAut := inferInstance
 
-/-- The constructed motion makes the actual identity component nontrivial. -/
 theorem identityComponent_nontrivial_control : ∃ g : IdentityAut, g ≠ 1 := by
   obtain ⟨t, ht⟩ := nonidentity_motion_control
   refine ⟨⟨expAut (innerEquiv skewVector) t,
@@ -220,10 +187,6 @@ theorem identityComponent_nontrivial_control : ∃ g : IdentityAut, g ≠ 1 := b
   rw [he]
   rfl
 
-#check expOperator_lie
-#check continuous_expAut
-#check expAut_mem_identityComponent
-#check nonidentity_motion_control
 assert_pure_kernel expOperator
 assert_pure_kernel expOperator_zero
 assert_pure_kernel expOperator_add
@@ -255,13 +218,4 @@ assert_pure_kernel identityAutConnected
 assert_pure_kernel identityAutT2
 assert_pure_kernel identityAutTopologicalGroup
 assert_pure_kernel identityComponent_nontrivial_control
-#print axioms expOperator_lie
-#print axioms expAut_add
-#print axioms expAut_mem_identityComponent
-#print axioms expOperator_derivative_zero
-#print axioms expAut_family_injective
-#print axioms expAut_conjugation
-#print axioms zero_derivation_control
-#print axioms nonidentity_motion_control
-#print axioms identityComponent_nontrivial_control
 end PhysProof.E8GeckCompactExponential

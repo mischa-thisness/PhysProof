@@ -2,15 +2,7 @@ import PhysProof.Algebra.LieGroup.SU2Sphere
 import PhysProof.Algebra.LieGroup.SpecialOrthogonalReflections
 import PhysProof.Topology.TwoChartSimplyConnected
 
-/-!
-# The quaternion action of native SU(2) × SU(2)
-
-The actual action on real quaternion coordinates is `(a,b) • x = a*x*conj(b)`.
-It gives a continuous homomorphism to the existing SO(4) matrix group, with
-kernel exactly the two diagonal signs. Explicit Pauli and circle controls fix
-the coordinate and rotation conventions. No Spin lift or its central signs
-are inferred from this vector-action kernel.
--/
+/-! The quaternion action of native SU(2) × SU(2) — The actual action on real quaternion coordinates is `(a,b) • x = a*x*conj(b)`. -/
 
 noncomputable section
 namespace PhysProof.SpecialUnitaryQuaternionAction
@@ -22,7 +14,6 @@ open Matrix
 abbrev SU2 := Matrix.specialUnitaryGroup (Fin 2) ℂ
 abbrev QuaternionSpace := EuclideanSpace ℝ (Fin 4)
 
-/-- The native matrix group has the already constructed quaternion coordinates. -/
 def quaternionEquiv : SU2 ≃* S3 :=
   { (SpecialUnitaryGroup.nativeHomeomorph 2).symm.toEquiv.trans equivSphere with
     map_mul' A B := by
@@ -32,8 +23,6 @@ def quaternionEquiv : SU2 ≃* S3 :=
             (SpecialUnitaryGroup.nativeHomeomorph 2).symm B := Subtype.ext rfl
       rw [h, toSphere_mul]
       rfl }
-
-#check quaternionEquiv
 
 theorem continuous_quaternionEquiv : Continuous quaternionEquiv :=
   continuous_toSphere.comp (SpecialUnitaryGroup.nativeHomeomorph 2).symm.continuous
@@ -48,7 +37,6 @@ theorem quaternionEquiv_coordinates (A : SU2) :
     (SpecialUnitaryGroup.nativeHomeomorph 2 A)) = toSphere A
   rw [Homeomorph.symm_apply_apply]
 
-/-- Two unit quaternions act by left multiplication and inverse right multiplication. -/
 def sphereAction (p : S3 × S3) (x : QuaternionSpace) : QuaternionSpace :=
   quatMul (quatMul p.1.val x) (quatConj p.2.val)
 
@@ -68,7 +56,6 @@ theorem sphereAction_norm (p : S3 × S3) (x : QuaternionSpace) :
     mem_sphere_zero_iff_norm.mp p.1.property,
     mem_sphere_zero_iff_norm.mp p.2.property, one_mul, mul_one]
 
-/-- The action is linear in the quaternion being moved. -/
 def sphereActionLinear (p : S3 × S3) : QuaternionSpace →ₗ[ℝ] QuaternionSpace where
   toFun := sphereAction p
   map_add' x y := by
@@ -78,7 +65,6 @@ def sphereActionLinear (p : S3 × S3) : QuaternionSpace →ₗ[ℝ] QuaternionSp
     ext i
     fin_cases i <;> simp [sphereAction, quatMul] <;> ring
 
-/-- Its inverse and norm preservation make this an actual Euclidean isometry. -/
 def sphereActionIsometry (p : S3 × S3) : QuaternionSpace ≃ₗᵢ[ℝ] QuaternionSpace where
   toLinearEquiv := {
     sphereActionLinear p with
@@ -102,7 +88,6 @@ theorem continuous_sphereAction :
     continuous_quatConj.comp (continuous_subtype_val.comp (continuous_snd.comp continuous_fst))
   simpa only [Function.comp_def] using continuous_quatMul.comp (h2.prodMk h3)
 
-/-- Matrix of the actual quaternion action in the ordered basis `(1,i,j,k)`. -/
 def sphereMatrix (p : S3 × S3) : Matrix (Fin 4) (Fin 4) ℝ :=
   LinearMap.toMatrix (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis
     (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis (sphereActionLinear p)
@@ -152,7 +137,6 @@ theorem continuous_sphereMatrix : Continuous sphereMatrix := by
       (continuous_id.prodMk continuous_const)
   exact (PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) i).comp hc
 
-/-- Connectedness of the genuine unit spheres rules out orientation reversal. -/
 theorem sphereMatrix_det (p : S3 × S3) : (sphereMatrix p).det = 1 := by
   letI : SimplyConnectedSpace S3 := SphereCover.sphere_three_simplyConnected
   letI : SimplyConnectedSpace (S3 × S3) := TwoChartSimplyConnected.simplyConnected_prod
@@ -166,21 +150,17 @@ theorem sphereMatrix_det (p : S3 × S3) : (sphereMatrix p).det = 1 := by
     (x := p) (y := (1 : S3 × S3)) (Set.mem_univ _) (Set.mem_univ _)
   simpa using h
 
-/-- The native pair is represented by its two genuine unit quaternions. -/
 def quaternionPair : SU2 × SU2 →* S3 × S3 where
   toFun p := (quaternionEquiv p.1, quaternionEquiv p.2)
   map_one' := by simp
   map_mul' p q := by simp
 
-/-- The continuous four-dimensional special orthogonal action. -/
 def quaternionAction : SU2 × SU2 →* SpecialOrthogonalGroup 4 where
   toFun p := ⟨sphereMatrix (quaternionPair p), sphereMatrix_orthogonal _, sphereMatrix_det _⟩
   map_one' := Subtype.ext (by
     change sphereMatrix (quaternionPair 1) = (1 : Matrix (Fin 4) (Fin 4) ℝ)
     rw [map_one, sphereMatrix_one])
   map_mul' p q := Subtype.ext (by simp only [map_mul, sphereMatrix_mul]; rfl)
-
-#check quaternionAction
 
 theorem continuous_quaternionAction : Continuous quaternionAction := by
   exact (continuous_sphereMatrix.comp
@@ -202,7 +182,6 @@ theorem sphereMatrix_eq_one_iff (p : S3 × S3) :
     have hl : sphereActionLinear p = LinearMap.id := LinearMap.ext h
     rw [sphereMatrix, hl, LinearMap.toMatrix_id]
 
-/-- The exact vector-action kernel on the genuine quaternion spheres. -/
 theorem sphereAction_kernel (p : S3 × S3) :
     (∀ x, sphereAction p x = x) ↔
       (p.1 = 1 ∧ p.2 = 1) ∨ (p.1.val = -quatOne ∧ p.2.val = -quatOne) := by
@@ -228,7 +207,6 @@ theorem sphereAction_kernel (p : S3 × S3) :
     · simp only [sphereAction, h1, h2, quatConj_neg, quatConj_quatOne,
         quatMul_neg_left, quatMul_neg_right, quatOne_quatMul, quatMul_quatOne, neg_neg]
 
-/-- The native negative identity, preserving the existing matrix convention. -/
 def negativeIdentity : SU2 := SpecialUnitaryGroup.nativeHomeomorph 2 negOne
 
 @[simp] theorem quaternionEquiv_negativeIdentity :
@@ -245,7 +223,6 @@ theorem negativeIdentity_ne_one : negativeIdentity ≠ 1 := by
       SpecialUnitaryGroup.nativeHomeomorph 2 1 := h
   exact negOne_ne_one ((SpecialUnitaryGroup.nativeHomeomorph 2).injective he)
 
-/-- Exactly the simultaneous signs disappear in the four-dimensional action. -/
 theorem quaternionAction_eq_one_iff (A B : SU2) :
     quaternionAction (A, B) = 1 ↔
       (A = 1 ∧ B = 1) ∨ (A = negativeIdentity ∧ B = negativeIdentity) := by
@@ -262,7 +239,6 @@ theorem quaternionAction_eq_one_iff (A B : SU2) :
     rw [← quaternionEquiv_negativeIdentity, Subtype.val_inj, quaternionEquiv.injective.eq_iff]
   exact or_congr (and_congr (hpos A) (hpos B)) (and_congr (hneg A) (hneg B))
 
-/-- Each left factor is individually faithful; only the simultaneous sign is lost. -/
 theorem left_factor_injective : Function.Injective (fun A : SU2 => quaternionAction (A, 1)) := by
   intro A B h
   change quaternionAction (A, 1) = quaternionAction (B, 1) at h
@@ -273,7 +249,6 @@ theorem left_factor_injective : Function.Injective (fun A : SU2 => quaternionAct
   · exact mul_inv_eq_one.mp hpos.1
   · exact (negativeIdentity_ne_one hneg.2.symm).elim
 
-/-- The two Pauli rotations in the left factor do not commute in the actual SO(4) action. -/
 theorem left_pauli_noncommute :
     quaternionAction (SpecialUnitaryGroup.nativeHomeomorph 2 pauliI, 1) *
         quaternionAction (SpecialUnitaryGroup.nativeHomeomorph 2 pauliJ, 1) ≠
@@ -286,14 +261,12 @@ theorem left_pauli_noncommute :
   apply Subtype.ext
   exact congrArg (fun U : SU2 => U.val) he
 
-/-- A single negative factor remains visible, despite the diagonal kernel. -/
 theorem individual_sign_controls :
     quaternionAction (negativeIdentity, negativeIdentity) = 1 ∧
       quaternionAction (negativeIdentity, 1) ≠ 1 ∧
       quaternionAction (1, negativeIdentity) ≠ 1 := by
   simp [quaternionAction_eq_one_iff, negativeIdentity_ne_one, Ne.symm negativeIdentity_ne_one]
 
-/-- Pauli units supply explicit nonidentity tests in both factors. -/
 theorem pauli_controls :
     (quaternionAction (SpecialUnitaryGroup.nativeHomeomorph 2 pauliI, 1)).val.mulVec
         (ofLp quatOne) = ![0, 1, 0, 0] ∧
@@ -308,7 +281,6 @@ theorem pauli_controls :
     rw [quatOne_quatMul, quatOne_quatMul, toR4_pauliI]
     simp [quatConj]
 
-/-- The diagonal circle fixes `1,i` and rotates the `j,k` plane through twice its angle. -/
 theorem diagonal_circle_action (t : ℝ) (x : QuaternionSpace) :
     (quaternionAction (SpecialUnitaryGroup.nativeHomeomorph 2 (u1Subgroup t),
       SpecialUnitaryGroup.nativeHomeomorph 2 (u1Subgroup t))).val.mulVec (ofLp x) =
@@ -351,10 +323,5 @@ assert_pure_kernel negativeIdentity_ne_one
 assert_pure_kernel individual_sign_controls
 assert_pure_kernel pauli_controls
 assert_pure_kernel diagonal_circle_action
-
-#print axioms quaternionAction
-#print axioms continuous_quaternionAction
-#print axioms quaternionAction_eq_one_iff
-#print axioms diagonal_circle_action
 
 end PhysProof.SpecialUnitaryQuaternionAction

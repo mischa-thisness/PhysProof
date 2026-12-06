@@ -4,14 +4,7 @@ import Mathlib.LinearAlgebra.RootSystem.Reduced
 import Mathlib.LinearAlgebra.RootSystem.Irreducible
 import Mathlib.LinearAlgebra.Matrix.DotProduct
 
-/-!
-# The concrete finite E8 root system
-
-The checked orbit certificate earns membership for every enumerated root.
-Orthogonal conjugation then promotes closure under the eight simple reflections
-to closure under reflection in every root. The pairing below uses the actual
-Euclidean dot product and the actual 240 real vectors.
--/
+/-! The concrete finite E8 root system — The checked orbit certificate earns membership for every enumerated root. -/
 
 noncomputable section
 namespace PhysProof.E8RootSystem
@@ -49,7 +42,6 @@ theorem root_has_node {x : Fin 8 → ℤ} (hx : x ∈ doubledRoots) :
   rw [← nodes_eq_roots] at hx
   simpa only [Finset.mem_image, Finset.mem_univ, true_and] using hx
 
-/-- Reflection in a vector of squared length two, with the actual dot product. -/
 def reflectRoot (x y : Fin 8 → ℝ) : Fin 8 → ℝ := y - (x ⬝ᵥ y) • x
 
 theorem reflectRoot_simple (i : Fin 8) (y : Fin 8 → ℝ) :
@@ -130,7 +122,6 @@ def rootPermutation (x : Root) : Root ≃ Root where
     exact Module.involutive_reflection
       (show dotForm x.val x.val = 2 from real_root_square x.property) y.val
 
-/-- The root pairing is built on the concrete real roots, with identical coroots. -/
 def pairing : RootPairing Root ℝ (Fin 8 → ℝ) (Fin 8 → ℝ) where
   toLinearMap := dotForm
   root := ⟨Subtype.val, Subtype.val_injective⟩
@@ -142,8 +133,6 @@ def pairing : RootPairing Root ℝ (Fin 8 → ℝ) (Fin 8 → ℝ) where
     rw [dotProduct_comm]
     rfl
   reflectionPerm_coroot x y := rfl
-
-#check pairing
 
 theorem range_roots : Set.range pairing.root = (realRoots : Set (Fin 8 → ℝ)) := by
   ext x
@@ -307,10 +296,4 @@ assert_pure_kernel pairing_reduced
 assert_pure_kernel simple_nonorthogonal
 assert_pure_kernel invariant_root_membership
 assert_pure_kernel pairing_irreducible
-#print axioms all_reflections_closed
-#print axioms pairing
-#print axioms pairing_isRootSystem
-#print axioms pairing_crystallographic
-#print axioms pairing_reduced
-#print axioms pairing_irreducible
 end PhysProof.E8RootSystem

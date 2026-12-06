@@ -26,36 +26,7 @@ public import TauCeti.Analysis.Distribution.TestFunction.Lp
 public import TauCeti.Analysis.Distribution.TestFunction.Translation
 import TauCeti.MeasureTheory.Measure.Subtype
 
-/-!
-# Half-Line Shift Algebra and Metric Operator for the Bender--Brody--Müller Model
-
-This module constructs the half-line Hilbert space `L²(ℝ₊)`, the smooth compactly supported test
-core `𝓓₀ = C_c^∞(0, ∞)`, the unilateral right-shift operator `Ŝ`, the shift-difference operator
-`Δ = I - Ŝ`, and the bounded positive metric operator `η₀ = Δ† Δ = 2I - Ŝ - Ŝ†` (along with the
-scaled metric `η̂ = Δ† Δ / 4`) for `arXiv:2607.19067v1`.
-
-## Main declarations
-
-* `Papers.«arxiv-2607.19067».HalfLineL2`: the complex Hilbert space `L²(ℝ₊)` with respect to
-  Lebesgue measure restricted to `(0, ∞)`.
-* `Papers.«arxiv-2607.19067».TestDomain`, `Papers.«arxiv-2607.19067».testDomainToL2`,
-  `Papers.«arxiv-2607.19067».testDomainSubmodule`: the test space `C_c^∞(0, ∞)` and its dense
-  embedding into `L²(ℝ₊)`.
-* `Papers.«arxiv-2607.19067».rightShift`, `Papers.«arxiv-2607.19067».shiftDiff`: the isometric
-  right shift `Ŝ` and injective shift-difference operator `Δ = I - Ŝ` on `L²(ℝ₊)`.
-* `Papers.«arxiv-2607.19067».testRightShift`, `Papers.«arxiv-2607.19067».testShiftDiff`,
-  `Papers.«arxiv-2607.19067».shiftDiff_mem_testDomainSubmodule`: preservation of `C_c^∞(0, ∞)`
-  under `Ŝ` and `Δ`.
-* `Papers.«arxiv-2607.19067».bbmMetricOp`, `Papers.«arxiv-2607.19067».bbmCandidateMetric`: the
-  natural positive metric operator `η₀ = Δ† Δ = 2I - Ŝ - Ŝ†` and scaled metric `η̂ = Δ† Δ / 4`.
-
-## Source correspondence
-
-* Half-line shift and metric definitions (`main.tex` `eq:shift-d`, `eq:eta0`; `supp.tex`
-  `eq:S-eta0`): `rightShift`, `shiftDiff`, `bbmMetricOp`, `bbmCandidateMetric`.
-* Lemma S1 (`supp.tex` `lem:S-delta-domain`): `testRightShift`, `testShiftDiff`,
-  `testDomainToL2_testShiftDiff`, `shiftDiff_mem_testDomainSubmodule`.
--/
+/-! Half-Line Shift Algebra and Metric Operator for the Bender--Brody--Müller Model — This module constructs the half-line Hilbert space `L²(ℝ₊)`, the smooth compactly supported test. -/
 
 public section
 
@@ -67,9 +38,6 @@ open MeasureTheory Set Filter TopologicalSpace ContinuousLinearMap
 open scoped InnerProductSpace ComplexOrder Distributions ENNReal Topology
 open scoped BoundedContinuousFunction
 
-/-! ### Half-line Hilbert carrier and smooth compactly supported core -/
-
-/-- The open positive half-line `(0, ∞)` as an open subset of `ℝ`. -/
 def posHalfLineOpens : Opens ℝ :=
   ⟨Set.Ioi (0 : ℝ), isOpen_Ioi⟩
 
@@ -84,7 +52,6 @@ theorem coe_posHalfLineOpens : (posHalfLineOpens : Set ℝ) = Set.Ioi (0 : ℝ) 
 theorem mem_posHalfLineOpens_iff {x : ℝ} : x ∈ posHalfLineOpens ↔ 0 < x :=
   Iff.rfl
 
-/-- Lebesgue measure on `ℝ` restricted to the positive half-line `(0, ∞)`. -/
 def halfLineMeasure : Measure ℝ :=
   (volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))
 
@@ -92,34 +59,27 @@ theorem halfLineMeasure_def :
     halfLineMeasure = (volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ)) :=
   (rfl)
 
-/-- `halfLineMeasure` is σ-finite. -/
 instance instSigmaFiniteHalfLineMeasure : SigmaFinite halfLineMeasure := by
   rw [halfLineMeasure_def]
   infer_instance
 
-/-- `halfLineMeasure` is finite on compact subsets of `ℝ`. -/
 instance instIsFiniteMeasureOnCompactsHalfLineMeasure :
     IsFiniteMeasureOnCompacts halfLineMeasure := by
   rw [halfLineMeasure_def]
   infer_instance
 
-/-- Singletons have measure zero with respect to `halfLineMeasure`. -/
 instance instNullSingletonClassHalfLineMeasure : NullSingletonClass halfLineMeasure := by
   rw [halfLineMeasure_def]
   infer_instance
 
-/-- Almost-everywhere quantification under `halfLineMeasure` reduces to Lebesgue almost-everywhere
-quantification on `(0, ∞)`. -/
 theorem ae_halfLineMeasure_iff {p : ℝ → Prop} :
     (∀ᵐ x ∂halfLineMeasure, p x) ↔ ∀ᵐ x ∂(volume : Measure ℝ), 0 < x → p x := by
   rw [halfLineMeasure_def]
   exact ae_restrict_iff' measurableSet_Ioi
 
-/-- The complex Hilbert space `L²(ℝ₊)` of square-integrable functions on `(0, ∞)`. -/
 abbrev HalfLineL2 : Type :=
   Lp ℂ 2 halfLineMeasure
 
-/-- The half-line Hilbert space `L²(ℝ₊)` contains nonzero states. -/
 instance instNontrivialHalfLineL2 : Nontrivial HalfLineL2 := by
   have hmeas : halfLineMeasure (Set.Ioc (0 : ℝ) 1) = 1 := by
     rw [halfLineMeasure_def, Measure.restrict_apply measurableSet_Ioc,
@@ -131,12 +91,9 @@ instance instNontrivialHalfLineL2 : Nontrivial HalfLineL2 := by
   rw [norm_indicatorConstLp (by norm_num) (by norm_num), Measure.real_def, hmeas] at hn
   norm_num at hn
 
-/-- The space `C_c^∞(0, ∞)` of complex-valued smooth test functions compactly supported in
-`(0, ∞)`. -/
 abbrev TestDomain : Type :=
   𝓓(posHalfLineOpens, ℂ)
 
-/-- Complex-linear embedding of `C_c^∞(0, ∞)` into `L²(ℝ₊)`. -/
 def testDomainToL2 : TestDomain →ₗ[ℂ] HalfLineL2 where
   toFun ψ := TestFunction.ambientToLp 2 halfLineMeasure ψ
   map_add' φ ψ := map_add (TestFunction.ambientToLp 2 halfLineMeasure) φ ψ
@@ -149,17 +106,13 @@ theorem testDomainToL2_def (ψ : TestDomain) :
     testDomainToL2 ψ = TestFunction.ambientToLp 2 halfLineMeasure ψ :=
   (rfl)
 
-/-- Embedding `C_c^∞(0, ∞)` into `L²(ℝ₊)` is continuous for the inductive-limit test topology. -/
 theorem continuous_testDomainToL2 : Continuous testDomainToL2 :=
   (TestFunction.ambientToLp 2 halfLineMeasure).continuous
 
-/-- A representative of `testDomainToL2 ψ` agrees almost everywhere on `(0, ∞)` with `ψ`. -/
 theorem coeFn_testDomainToL2 (ψ : TestDomain) :
     (testDomainToL2 ψ : ℝ → ℂ) =ᵐ[halfLineMeasure] (ψ : ℝ → ℂ) :=
   TestFunction.coeFn_ambientToLp ψ
 
-/-- Pairing a test function in `C_c^∞(0, ∞)` on the left with any `u ∈ L²(ℝ₊)` as an integral
-over `(0, ∞)`. -/
 theorem inner_left_testDomainToL2 (φ : TestDomain) (u : HalfLineL2) :
     ⟪testDomainToL2 φ, u⟫_ℂ = ∫ x in Set.Ioi (0 : ℝ), star (φ x) * (u : ℝ → ℂ) x := by
   rw [L2.inner_def, ← halfLineMeasure_def]
@@ -167,8 +120,6 @@ theorem inner_left_testDomainToL2 (φ : TestDomain) (u : HalfLineL2) :
   filter_upwards [coeFn_testDomainToL2 φ] with x hφ
   rw [hφ, RCLike.inner_apply', RCLike.star_def]
 
-/-- Pairing any `u ∈ L²(ℝ₊)` on the left with a test function in `C_c^∞(0, ∞)` as an integral
-over `(0, ∞)`. -/
 theorem inner_right_testDomainToL2 (u : HalfLineL2) (ψ : TestDomain) :
     ⟪u, testDomainToL2 ψ⟫_ℂ = ∫ x in Set.Ioi (0 : ℝ), star ((u : ℝ → ℂ) x) * ψ x := by
   rw [L2.inner_def, ← halfLineMeasure_def]
@@ -176,7 +127,6 @@ theorem inner_right_testDomainToL2 (u : HalfLineL2) (ψ : TestDomain) :
   filter_upwards [coeFn_testDomainToL2 ψ] with x hψ
   rw [hψ, RCLike.inner_apply', RCLike.star_def]
 
-/-- The `L²(ℝ₊)` inner product of two test functions equals `∫_{x > 0} conj(φ x) * ψ x dx`. -/
 theorem inner_testDomainToL2 (φ ψ : TestDomain) :
     ⟪testDomainToL2 φ, testDomainToL2 ψ⟫_ℂ =
       ∫ x in Set.Ioi (0 : ℝ), star (φ x) * ψ x := by
@@ -185,12 +135,10 @@ theorem inner_testDomainToL2 (φ ψ : TestDomain) :
   filter_upwards [coeFn_testDomainToL2 ψ] with x hψ
   rw [hψ]
 
-/-- Squared `L²(ℝ₊)` norm of a test function on `(0, ∞)`. -/
 theorem norm_testDomainToL2_sq (ψ : TestDomain) :
     ‖testDomainToL2 ψ‖ ^ 2 = ∫ x in Set.Ioi (0 : ℝ), ‖ψ x‖ ^ 2 := by
   rw [testDomainToL2_def, TestFunction.norm_ambientToLp_sq, halfLineMeasure_def]
 
-/-- Two test functions in `C_c^∞(0, ∞)` with the same `L²(ℝ₊)` class are identical. -/
 theorem testDomainToL2_injective : Function.Injective testDomainToL2 := by
   rw [injective_iff_map_eq_zero]
   intro ψ hψ
@@ -210,7 +158,6 @@ theorem testDomainToL2_injective : Function.Injective testDomainToL2 := by
   rw [halfLineMeasure_def, Measure.restrict_apply' measurableSet_Ioi] at hzero
   exact hpos hzero
 
-/-- Smooth compactly supported functions on `(0, ∞)` have dense range in `L²(ℝ₊)`. -/
 theorem denseRange_testDomainToL2 : DenseRange testDomainToL2 := by
   let μ₀ : Measure posHalfLineOpens := (volume : Measure ℝ).comap Subtype.val
   have hmp : MeasurePreserving (Subtype.val : posHalfLineOpens → ℝ) μ₀ halfLineMeasure := by
@@ -239,7 +186,6 @@ theorem denseRange_testDomainToL2 : DenseRange testDomainToL2 := by
   refine ⟨testDomainToL2 φ, ⟨φ, rfl⟩, ?_⟩
   rwa [← e.isometry.dist_eq, he_test]
 
-/-- The dense subspace `𝓓₀ = C_c^∞(0, ∞)` viewed as a `ℂ`-submodule of `L²(ℝ₊)`. -/
 def testDomainSubmodule : Submodule ℂ HalfLineL2 :=
   LinearMap.range testDomainToL2
 
@@ -251,13 +197,9 @@ theorem mem_testDomainSubmodule_iff {u : HalfLineL2} :
     u ∈ testDomainSubmodule ↔ ∃ ψ : TestDomain, testDomainToL2 ψ = u :=
   Iff.rfl
 
-/-- The submodule `𝓓₀ = C_c^∞(0, ∞)` is dense in `L²(ℝ₊)`. -/
 theorem dense_testDomainSubmodule : Dense (testDomainSubmodule : Set HalfLineL2) :=
   denseRange_testDomainToL2
 
-/-! ### Half-line shift algebra and natural metric operator -/
-
-/-- Pointwise right shift `(Ŝ ψ)(x) = ψ(x - 1) 1_{x > 1}` for complex functions on `ℝ`. -/
 def rightShiftFun (ψ : ℝ → ℂ) (x : ℝ) : ℂ :=
   if 1 < x then ψ (x - 1) else 0
 
@@ -278,7 +220,6 @@ private theorem rightShiftFun_eq_indicator (ψ : ℝ → ℂ) :
   ext x
   simp [rightShiftFun, Set.indicator_apply]
 
-/-- Pointwise shift difference `(Δ ψ)(x) = ψ(x) - (Ŝ ψ)(x)` for complex functions on `ℝ`. -/
 def shiftDiffFun (ψ : ℝ → ℂ) (x : ℝ) : ℂ :=
   ψ x - rightShiftFun ψ x
 
@@ -348,7 +289,6 @@ private theorem eLpNorm_rightShiftFun (ψ : HalfLineL2) :
     eLpNorm_indicator_eq_eLpNorm_restrict measurableSet_Ioi.nullMeasurableSet]
   exact eLpNorm_comp_measurePreserving (Lp.aestronglyMeasurable ψ) measurePreserving_sub_one_Ioi
 
-/-- The isometric unilateral right-shift operator `Ŝ` on `L²(ℝ₊)`. -/
 def rightShift : HalfLineL2 →L[ℂ] HalfLineL2 :=
   LinearMap.mkContinuous
     { toFun ψ := (memLp_rightShiftFun ψ).toLp (rightShiftFun (ψ : ℝ → ℂ))
@@ -382,18 +322,15 @@ def rightShift : HalfLineL2 →L[ℂ] HalfLineL2 :=
       rw [one_mul, LinearMap.coe_mk, AddHom.coe_mk, Lp.norm_toLp, Lp.norm_def,
         eLpNorm_rightShiftFun])
 
-/-- `rightShift ψ` is represented almost everywhere on `(0, ∞)` by `rightShiftFun ψ`. -/
 theorem coeFn_rightShift (ψ : HalfLineL2) :
     (rightShift ψ : ℝ → ℂ) =ᵐ[halfLineMeasure] rightShiftFun (ψ : ℝ → ℂ) :=
   MemLp.coeFn_toLp (memLp_rightShiftFun ψ)
 
-/-- The unilateral right shift preserves the `L²(ℝ₊)` norm. -/
 @[simp]
 theorem norm_rightShift_apply (ψ : HalfLineL2) : ‖rightShift ψ‖ = ‖ψ‖ := by
   change ‖(memLp_rightShiftFun ψ).toLp (rightShiftFun (ψ : ℝ → ℂ))‖ = ‖ψ‖
   rw [Lp.norm_toLp, Lp.norm_def, eLpNorm_rightShiftFun]
 
-/-- The unilateral right shift on `L²(ℝ₊)` is an isometry. -/
 theorem isometry_rightShift : Isometry rightShift :=
   AddMonoidHomClass.isometry_of_norm rightShift norm_rightShift_apply
 
@@ -454,14 +391,11 @@ private theorem rightShift_adjoint_eq_leftShiftOp : rightShift.adjoint = leftShi
   rw [hL, hR, ← hmp.integral_comp']
   simp [MeasurableEquiv.coe_addRight, add_sub_cancel_right]
 
-/-- The adjoint `Ŝ†` of the right shift acts almost everywhere as the left shift
-`(Ŝ† g)(x) = g(x + 1)` on `(0, ∞)`. -/
 theorem coeFn_rightShift_adjoint (g : HalfLineL2) :
     (rightShift.adjoint g : ℝ → ℂ) =ᵐ[halfLineMeasure] fun x ↦ (g : ℝ → ℂ) (x + 1) := by
   rw [rightShift_adjoint_eq_leftShiftOp]
   exact MemLp.coeFn_toLp (memLp_leftShiftFun g)
 
-/-- The right shift on `L²(ℝ₊)` satisfies the unilateral isometry relation `Ŝ† Ŝ = I`. -/
 @[simp]
 theorem rightShift_adjoint_comp_rightShift :
     rightShift.adjoint.comp rightShift = ContinuousLinearMap.id ℂ HalfLineL2 := by
@@ -479,7 +413,6 @@ theorem rightShift_adjoint_rightShift (ψ : HalfLineL2) :
     rightShift.adjoint (rightShift ψ) = ψ :=
   congrFun (congrArg DFunLike.coe rightShift_adjoint_comp_rightShift) ψ
 
-/-- The half-line shift-difference operator `Δ = I - Ŝ` on `L²(ℝ₊)`. -/
 def shiftDiff : HalfLineL2 →L[ℂ] HalfLineL2 :=
   ContinuousLinearMap.id ℂ HalfLineL2 - rightShift
 
@@ -489,19 +422,16 @@ theorem shiftDiff_def : shiftDiff = ContinuousLinearMap.id ℂ HalfLineL2 - righ
 theorem shiftDiff_apply (ψ : HalfLineL2) : shiftDiff ψ = ψ - rightShift ψ :=
   (rfl)
 
-/-- `shiftDiff ψ` agrees almost everywhere on `(0, ∞)` with `shiftDiffFun ψ`. -/
 theorem coeFn_shiftDiff (ψ : HalfLineL2) :
     (shiftDiff ψ : ℝ → ℂ) =ᵐ[halfLineMeasure] shiftDiffFun (ψ : ℝ → ℂ) := by
   rw [shiftDiff_apply]
   filter_upwards [Lp.coeFn_sub ψ (rightShift ψ), coeFn_rightShift ψ] with x hsub hr
   rw [hsub, Pi.sub_apply, hr, shiftDiffFun_apply]
 
-/-- Algebraic decomposition `Δ† = I - Ŝ†` of the shift-difference adjoint. -/
 theorem shiftDiff_adjoint_eq :
     shiftDiff.adjoint = ContinuousLinearMap.id ℂ HalfLineL2 - rightShift.adjoint := by
   rw [shiftDiff_def, map_sub, ContinuousLinearMap.adjoint_id]
 
-/-- `shiftDiff.adjoint g` acts almost everywhere on `(0, ∞)` as `g(x) - g(x + 1)`. -/
 theorem coeFn_shiftDiff_adjoint (g : HalfLineL2) :
     (shiftDiff.adjoint g : ℝ → ℂ) =ᵐ[halfLineMeasure]
       fun x ↦ (g : ℝ → ℂ) x - (g : ℝ → ℂ) (x + 1) := by
@@ -510,7 +440,6 @@ theorem coeFn_shiftDiff_adjoint (g : HalfLineL2) :
     coeFn_rightShift_adjoint g] with x hsub hr
   rw [hsub, Pi.sub_apply, hr]
 
-/-- Operator-norm bound `‖Δ‖ ≤ 2` on `L²(ℝ₊)`. -/
 theorem norm_shiftDiff_le : ‖shiftDiff‖ ≤ 2 := by
   refine ContinuousLinearMap.opNorm_le_bound _ (by norm_num) fun ψ ↦ ?_
   calc
@@ -518,7 +447,6 @@ theorem norm_shiftDiff_le : ‖shiftDiff‖ ≤ 2 := by
     _ ≤ ‖ψ‖ + ‖rightShift ψ‖ := norm_sub_le _ _
     _ = 2 * ‖ψ‖ := by rw [norm_rightShift_apply]; ring
 
-/-- The shift-difference operator `Δ = I - Ŝ` on `L²(ℝ₊)` has trivial kernel. -/
 theorem ker_shiftDiff : LinearMap.ker shiftDiff.toLinearMap = ⊥ := by
   rw [Submodule.eq_bot_iff]
   intro ψ hψ
@@ -557,7 +485,6 @@ theorem ker_shiftDiff : LinearMap.ker shiftDiff.toLinearMap = ⊥ := by
   obtain ⟨n, hn⟩ := exists_nat_ge x
   exact hx n ⟨hxpos, hn⟩
 
-/-- The shift-difference operator `Δ = I - Ŝ` is injective on `L²(ℝ₊)`. -/
 theorem shiftDiff_injective : Function.Injective shiftDiff :=
   LinearMap.ker_eq_bot.1 ker_shiftDiff
 
@@ -567,7 +494,6 @@ private theorem mapsTo_add_one_posHalfLineOpens :
   simp only [coe_posHalfLineOpens, Set.mem_Ioi] at hx ⊢
   linarith
 
-/-- Right-shift operator `Ŝ` on smooth compactly supported test functions on `(0, ∞)`. -/
 def testRightShift : TestDomain →ₗ[ℂ] TestDomain where
   toFun ψ := TauCeti.translateTestFunction mapsTo_add_one_posHalfLineOpens ψ
   map_add' φ ψ := by
@@ -591,7 +517,6 @@ theorem testRightShift_apply (ψ : TestDomain) (x : ℝ) :
     simp only [coe_posHalfLineOpens, Set.mem_compl_iff, Set.mem_Ioi, not_lt]
     linarith
 
-/-- Continuous `ℝ`-linear right-shift map on `C_c^∞(0, ∞)` with the LF test-function topology. -/
 def testRightShiftCLM : TestDomain →L[ℝ] TestDomain :=
   TestFunction.mkCLM ℝ (fun ψ ↦ testRightShift ψ) (map_add testRightShift)
     (fun c ψ ↦ map_smul testRightShift (c : ℂ) ψ) fun K hK ↦ by
@@ -628,12 +553,9 @@ theorem testRightShiftCLM_apply (ψ : TestDomain) :
     testRightShiftCLM ψ = testRightShift ψ :=
   (rfl)
 
-/-- Right-shifting on `C_c^∞(0, ∞)` is continuous for the test-function topology. -/
 theorem continuous_testRightShift : Continuous testRightShift :=
   testRightShiftCLM.continuous
 
-/-- Shift-difference operator `Δ = I - Ŝ` on smooth compactly supported test functions on
-`(0, ∞)`. -/
 def testShiftDiff : TestDomain →ₗ[ℂ] TestDomain := LinearMap.id - testRightShift
 
 theorem testShiftDiff_def : testShiftDiff = LinearMap.id - testRightShift := (rfl)
@@ -644,17 +566,14 @@ theorem testShiftDiff_apply (ψ : TestDomain) (x : ℝ) :
   change ψ x - testRightShift ψ x = shiftDiffFun ψ x
   rw [testRightShift_apply, shiftDiffFun_apply]
 
-/-- Continuous `ℝ`-linear shift-difference map `Δ = I - Ŝ` on `C_c^∞(0, ∞)`. -/
 def testShiftDiffCLM : TestDomain →L[ℝ] TestDomain :=
   ContinuousLinearMap.id ℝ TestDomain - testRightShiftCLM
 
 @[simp]
 theorem testShiftDiffCLM_apply (ψ : TestDomain) : testShiftDiffCLM ψ = testShiftDiff ψ := (rfl)
 
-/-- The shift-difference map `Δ = I - Ŝ` is continuous on `C_c^∞(0, ∞)`. -/
 theorem continuous_testShiftDiff : Continuous testShiftDiff := testShiftDiffCLM.continuous
 
-/-- Embedding `C_c^∞(0, ∞)` into `L²(ℝ₊)` intertwines `testRightShift` with `rightShift`. -/
 @[simp]
 theorem testDomainToL2_testRightShift (ψ : TestDomain) :
     testDomainToL2 (testRightShift ψ) = rightShift (testDomainToL2 ψ) := by
@@ -670,21 +589,17 @@ theorem testDomainToL2_testRightShift (ψ : TestDomain) :
   · rw [rightShiftFun_of_gt_one _ hx1, rightShiftFun_of_gt_one _ hx1, hx hx1]
   · rw [rightShiftFun_of_le_one _ (not_lt.1 hx1), rightShiftFun_of_le_one _ (not_lt.1 hx1)]
 
-/-- Embedding `C_c^∞(0, ∞)` into `L²(ℝ₊)` intertwines `testShiftDiff` with `shiftDiff`. -/
 @[simp]
 theorem testDomainToL2_testShiftDiff (ψ : TestDomain) :
     testDomainToL2 (testShiftDiff ψ) = shiftDiff (testDomainToL2 ψ) := by
   rw [testShiftDiff_def, LinearMap.sub_apply, LinearMap.id_apply, map_sub,
     testDomainToL2_testRightShift, shiftDiff_apply]
 
-/-- The shift-difference operator `Δ = I - Ŝ` maps the test submodule `𝓓₀ = C_c^∞(0, ∞)` into
-itself. -/
 theorem shiftDiff_mem_testDomainSubmodule {u : HalfLineL2} (hu : u ∈ testDomainSubmodule) :
     shiftDiff u ∈ testDomainSubmodule := by
   rcases hu with ⟨ψ, rfl⟩
   exact ⟨testShiftDiff ψ, testDomainToL2_testShiftDiff ψ⟩
 
-/-- The natural bounded positive metric operator `η₀ = Δ† Δ` on `L²(ℝ₊)`. -/
 def bbmMetricOp : HalfLineL2 →L[ℂ] HalfLineL2 :=
   shiftDiff.adjoint.comp shiftDiff
 
@@ -695,7 +610,6 @@ theorem bbmMetricOp_apply (ψ : HalfLineL2) :
     bbmMetricOp ψ = shiftDiff.adjoint (shiftDiff ψ) :=
   (rfl)
 
-/-- The normalized candidate metric operator `η̂ = Δ† Δ / 4` on `L²(ℝ₊)`. -/
 def bbmCandidateMetric : HalfLineL2 →L[ℂ] HalfLineL2 :=
   (1 / 4 : ℂ) • bbmMetricOp
 
@@ -706,7 +620,6 @@ theorem bbmCandidateMetric_apply (ψ : HalfLineL2) :
     bbmCandidateMetric ψ = (1 / 4 : ℂ) • bbmMetricOp ψ :=
   (rfl)
 
-/-- Expansion `η₀ = 2I - Ŝ - Ŝ†` of the natural metric operator on `L²(ℝ₊)`. -/
 theorem bbmMetricOp_eq_two_sub_shifts :
     bbmMetricOp =
       (2 : ℂ) • ContinuousLinearMap.id ℂ HalfLineL2 - rightShift - rightShift.adjoint := by
@@ -717,54 +630,41 @@ theorem bbmMetricOp_eq_two_sub_shifts :
   rw [two_smul]
   abel
 
-/-- The `η₀` form equals the `L²(ℝ₊)` inner product of shift differences:
-`⟪φ, η₀ ψ⟫ = ⟪Δ φ, Δ ψ⟫`. -/
 theorem inner_bbmMetricOp_eq_inner_shiftDiff (φ ψ : HalfLineL2) :
     ⟪φ, bbmMetricOp ψ⟫_ℂ = ⟪shiftDiff φ, shiftDiff ψ⟫_ℂ := by
   rw [bbmMetricOp_apply, ContinuousLinearMap.adjoint_inner_right]
 
-/-- Quadratic form identity `⟪ψ, η₀ ψ⟫ = ‖Δ ψ‖²` on `L²(ℝ₊)`. -/
 theorem inner_bbmMetricOp_self (ψ : HalfLineL2) :
     ⟪ψ, bbmMetricOp ψ⟫_ℂ = ((‖shiftDiff ψ‖ ^ 2 : ℝ) : ℂ) := by
   rw [inner_bbmMetricOp_eq_inner_shiftDiff, inner_self_eq_norm_sq_to_K]
   norm_cast
 
-/-- `η₀ = Δ† Δ` is a positive bounded operator on `L²(ℝ₊)`. -/
 theorem isPositive_bbmMetricOp : bbmMetricOp.IsPositive := by
   rw [bbmMetricOp_def]
   exact ContinuousLinearMap.isPositive_adjoint_comp_self shiftDiff
 
-/-- `η₀ = Δ† Δ` is self-adjoint on `L²(ℝ₊)`. -/
 theorem isSelfAdjoint_bbmMetricOp : IsSelfAdjoint bbmMetricOp :=
   isPositive_bbmMetricOp.isSelfAdjoint
 
-/-- The normalized candidate metric `η̂ = Δ† Δ / 4` is positive on `L²(ℝ₊)`. -/
 theorem isPositive_bbmCandidateMetric : bbmCandidateMetric.IsPositive := by
   rw [bbmCandidateMetric_def]
   exact isPositive_bbmMetricOp.smul_of_nonneg (Complex.nonneg_iff.2 ⟨by norm_num, by norm_num⟩)
 
-/-- The normalized candidate metric `η̂ = Δ† Δ / 4` is self-adjoint on `L²(ℝ₊)`. -/
 theorem isSelfAdjoint_bbmCandidateMetric : IsSelfAdjoint bbmCandidateMetric :=
   isPositive_bbmCandidateMetric.isSelfAdjoint
 
-/-- `η₀ = Δ† Δ` has trivial kernel in `L²(ℝ₊)`. -/
 theorem ker_bbmMetricOp : LinearMap.ker bbmMetricOp.toLinearMap = ⊥ := by
   rw [bbmMetricOp_def]
   exact (ContinuousLinearMap.ker_adjoint_comp_self shiftDiff).trans ker_shiftDiff
 
-/-- Operator-norm bound `‖η₀‖ ≤ 4` on `L²(ℝ₊)`. -/
 theorem norm_bbmMetricOp_le_four : ‖bbmMetricOp‖ ≤ 4 := by
   rw [bbmMetricOp_def, ContinuousLinearMap.norm_adjoint_comp_self]
   have h0 : 0 ≤ ‖shiftDiff‖ := norm_nonneg _
   nlinarith [norm_shiftDiff_le]
 
-/-- The smooth test core `C_c^∞(0, ∞)` endowed with the `η₀`-metric inner product
-`⟪φ, ψ⟫_{η₀} = ⟪Δ φ, Δ ψ⟫_{L²(ℝ₊)}`. -/
 @[ext]
 structure BbmCore where
-  /-- Wrap a test function in `C_c^∞(0, ∞)` as an element of the `η₀`-metric core. -/
   ofTestDomain ::
-  /-- Underlying smooth compactly supported test function on `(0, ∞)`. -/
   toTestDomain : TestDomain
 
 end PhysProof.ThirdParty.DeepMind.BerryKeatingDilation

@@ -1,14 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarLorentzFrameClustering
 
-/-!
-# Invariant-distance clustering for the actual bounded-box family
-
-The original all-pairs Lorentz-square premise is used without changing its sign
-or quantifiers. For simultaneous Poincare images of two unit boxes separated by
-`L ≥ 0`, their centers force `d ≤ L`, and `d = L - 4` is attained when `L > 4`.
-The resulting constant `exp (8 * pi * m)` is uniform over this family and all its
-local observables. This does not establish the arbitrary-region HK mass gap.
--/
+/-! Invariant-distance clustering for the actual bounded-box family — The original all-pairs Lorentz-square premise is used without changing its sign or quantifiers. -/
 
 noncomputable section
 open Set Filter
@@ -19,7 +11,6 @@ open BoseFockSpace FreeScalarVacuumAlgebraNet FreeScalarCompactLocalMode
 open FreeScalarLocalityBoundaryMatching FreeScalarSpatialExponentialClustering
 open FreeScalarLorentzFrameClustering
 
-/-- The two actual centers belong to the public transformed regions. -/
 theorem centers_mem (g : PoincareCover) (L : ℝ) :
     pointAction g 0 ∈ poincareActOnRegion g box ∧
       pointAction g (Pi.single 1 L) ∈ poincareActOnRegion g (translatedBox L) := by
@@ -29,7 +20,6 @@ theorem centers_mem (g : PoincareCover) (L : ℝ) :
     rw [translatedBox_image]
     exact ⟨0, zero_mem_box, zero_add _⟩
 
-/-- The center pair bounds every positive invariant all-pairs distance parameter. -/
 theorem distance_le_translation (g : PoincareCover) {L d : ℝ} (hL : 0 ≤ L) (hd : 0 < d)
     (hsep : ∀ x ∈ poincareActOnRegion g box,
       ∀ y ∈ poincareActOnRegion g (translatedBox L),
@@ -42,7 +32,6 @@ theorem distance_le_translation (g : PoincareCover) {L d : ℝ} (hL : 0 ≤ L) (
   rw [hsq] at h
   nlinarith
 
-/-- A direct coordinate estimate, before applying the Lorentz transformation. -/
 theorem box_pair_lower {L : ℝ} (hL : 4 < L) {x y : MinkowskiSpace}
     (hx : x ∈ box) (hy : y ∈ translatedBox L) :
     L ^ 2 - 4 * L ≤ lorentzInner (x - y) (x - y) := by
@@ -66,7 +55,6 @@ theorem box_pair_lower {L : ℝ} (hL : 4 < L) {x y : MinkowskiSpace}
     Pi.single_eq_of_ne (by decide : (3 : Fin 4) ≠ 1), add_zero]
   nlinarith [sq_nonneg (x 2 - z 2), sq_nonneg (x 3 - z 3)]
 
-/-- Every pair in the actual transformed regions obeys the same lower bound. -/
 theorem frame_pair_lower (g : PoincareCover) {L : ℝ} (hL : 4 < L) :
     ∀ x ∈ poincareActOnRegion g box, ∀ y ∈ poincareActOnRegion g (translatedBox L),
       L ^ 2 - 4 * L ≤ lorentzInner (x - y) (x - y) := by
@@ -75,7 +63,6 @@ theorem frame_pair_lower (g : PoincareCover) {L : ℝ} (hL : 4 < L) :
   rw [pointAction_square]
   exact box_pair_lower hL hx hy
 
-/-- In particular a positive distance parameter is earned, not assumed. -/
 theorem positive_distance_control (g : PoincareCover) {L : ℝ} (hL : 4 < L) :
     0 < L - 4 ∧
       ∀ x ∈ poincareActOnRegion g box, ∀ y ∈ poincareActOnRegion g (translatedBox L),
@@ -84,7 +71,6 @@ theorem positive_distance_control (g : PoincareCover) {L : ℝ} (hL : 4 < L) :
   have h := frame_pair_lower g hL x hx y hy
   nlinarith
 
-/-- These are nonempty bounded regions with actual spacelike separation. -/
 theorem region_geometry (g : PoincareCover) {L : ℝ} (hL : 4 < L) :
     Bornology.IsBounded (poincareActOnRegion g box) ∧
       Bornology.IsBounded (poincareActOnRegion g (translatedBox L)) ∧
@@ -102,7 +88,6 @@ theorem region_geometry (g : PoincareCover) {L : ℝ} (hL : 4 < L) :
   rw [he]
   nlinarith [sq_pos_of_pos (show 0 < L - 4 by linarith)]
 
-/-- At zero separation the original positive-distance premise is impossible. -/
 theorem zero_distance_negative_control (g : PoincareCover) {d : ℝ} (hd : 0 < d) :
     ¬ (∀ x ∈ poincareActOnRegion g box,
       ∀ y ∈ poincareActOnRegion g (translatedBox 0),
@@ -113,7 +98,6 @@ theorem zero_distance_negative_control (g : PoincareCover) {d : ℝ} (hd : 0 < d
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- Exact algebra covariance earns surjectivity onto every transformed local algebra. -/
 theorem transform_surjective (g : PoincareCover) (O : Set MinkowskiSpace) :
     Function.Surjective (transform m hm g O) := by
   intro B
@@ -131,7 +115,6 @@ theorem transform_surjective (g : PoincareCover) (O : Set MinkowskiSpace) :
 theorem translate_surjective (L : ℝ) : Function.Surjective (translate m hm L) :=
   transform_surjective m hm (spatialElement L) box
 
-/-- Actual vacuum covariance for arbitrary local operators in the two transformed regions. -/
 def actualCovariance (g : PoincareCover) (L : ℝ)
     (A : regionAlgebra m hm (poincareActOnRegion g box))
     (B : regionAlgebra m hm (poincareActOnRegion g (translatedBox L))) : ℂ :=
@@ -140,8 +123,6 @@ def actualCovariance (g : PoincareCover) (L : ℝ)
       vacuumState m hm (embed m hm (poincareActOnRegion g box) A) *
         vacuumState m hm (embed m hm (poincareActOnRegion g (translatedBox L)) B)
 
-/-- The fixed prefactor is valid for every observable, every frame and every positive
-original distance parameter of this family. -/
 theorem invariant_distance_bound (g : PoincareCover) {L d : ℝ} (hL : 0 ≤ L) (hd : 0 < d)
     (hsep : ∀ x ∈ poincareActOnRegion g box,
       ∀ y ∈ poincareActOnRegion g (translatedBox L),
@@ -177,8 +158,6 @@ theorem invariant_distance_bound (g : PoincareCover) {L d : ℝ} (hL : 0 ≤ L) 
       rw [he]
       ring
 
-/-- The constant is chosen before all frames, separations, observables and distances.
-The region family remains explicit; this is not the arbitrary-region HK predicate. -/
 theorem uniform_family_bound :
     ∃ C : ℝ, 0 < C ∧ C = Real.exp (8 * Real.pi * m) ∧
       ∀ (g : PoincareCover) (L : ℝ), 0 ≤ L →
@@ -193,7 +172,6 @@ theorem uniform_family_bound :
   exact ⟨Real.exp (8 * Real.pi * m), Real.exp_pos _, rfl,
     fun g L hL A B d hd hsep => invariant_distance_bound m hm g hL hd hsep A B⟩
 
-/-- A nonvacuous instance of the distance endpoint for every `L > 4`. -/
 theorem attained_distance_bound (g : PoincareCover) {L : ℝ} (hL : 4 < L)
     (A : regionAlgebra m hm (poincareActOnRegion g box))
     (B : regionAlgebra m hm (poincareActOnRegion g (translatedBox L))) :
@@ -204,8 +182,6 @@ theorem attained_distance_bound (g : PoincareCover) {L : ℝ} (hL : 4 < L)
   invariant_distance_bound m hm g (by linarith) (positive_distance_control g hL).1
     (positive_distance_control g hL).2 A B
 
-/-- A genuine centered local observable has positive variance, is nonscalar in every
-frame, has nonzero correlation at zero, and obeys the distance bound with decay at infinity. -/
 theorem nontrivial_invariant_control :
     ∃ C : regionAlgebra m hm box,
       vacuumState m hm (embed m hm box C) = 0 ∧
@@ -243,11 +219,6 @@ theorem nontrivial_invariant_control :
       rw [he]
       ring
 
-#check positive_distance_control
-#check region_geometry
-#check invariant_distance_bound
-#check nontrivial_invariant_control
-
 example (g : PoincareCover) :
     ∀ x ∈ poincareActOnRegion g box, ∀ y ∈ poincareActOnRegion g (translatedBox 5),
       1 ≤ lorentzInner (x - y) (x - y) := by
@@ -269,13 +240,5 @@ assert_pure_kernel invariant_distance_bound
 assert_pure_kernel uniform_family_bound
 assert_pure_kernel attained_distance_bound
 assert_pure_kernel nontrivial_invariant_control
-#print axioms distance_le_translation
-#print axioms positive_distance_control
-#print axioms region_geometry
-#print axioms zero_distance_negative_control
-#print axioms transform_surjective
-#print axioms invariant_distance_bound
-#print axioms uniform_family_bound
-#print axioms nontrivial_invariant_control
 
 end PhysProof.FreeScalarInvariantDistanceClustering

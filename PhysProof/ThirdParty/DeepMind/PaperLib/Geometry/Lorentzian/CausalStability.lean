@@ -24,20 +24,7 @@ import PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lorentzian.WickMetric
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
 
-/-!
-# Causal Stability of Global Hyperbolicity under Cone Widening
-
-Given a connected Hausdorff second-countable boundaryless smooth manifold `X` equipped with a
-locally Lipschitz globally hyperbolic Lorentzian metric `g` of signature `(n, 1)` and time
-orientation `τ`, this module constructs a smooth widened Lorentzian metric `g̃_λ` of signature
-`(n, 1)` and time orientation `τ̃_λ` whose open future timelike cones strictly contain all
-future-pointing `g`-causal vectors while preserving `IsLipGloballyHyperbolic n g̃_λ τ̃_λ`.
-
-## Main declarations
-
-* `Lorentzian.exists_widenedMetric_isLipGloballyHyperbolic`
-* `Lorentzian.exists_widenedMetric_minkowski2_witness`
--/
+/-! Causal Stability of Global Hyperbolicity under Cone Widening — Given a connected Hausdorff second-countable boundaryless smooth manifold `X` equipped with a. -/
 
 public section
 
@@ -48,7 +35,6 @@ open Bundle FiberBundle Filter Function Manifold MeasureTheory Metric
 open scoped ContDiff ENNReal Manifold NNReal Topology
 
 namespace Lorentzian
-
 
 section CompactBounds
 
@@ -213,8 +199,6 @@ private theorem ae_one_le_norm_curveVelocity_congr_set
   have hev : γ₁ =ᶠ[𝓝 t] γ₂ := eventuallyEq_of_mem (Icc_mem_nhds hoo.1 hoo.2) heq
   rwa [hnorm (heq (Ioo_subset_Icc_self hoo)) (heq_of_eq hev.curveVelocity_eq)]
 
-/-- Extend a curve `β` on `[0, L]` with `g_R`-speed `≥ 1` a.e. forward to `[0, ∞)` by a
-unit-`g_R`-speed `τ_ray`-future-timelike ray starting at `β L`. -/
 private theorem exists_unitSpeed_ray_extension [T2Space X] [PreconnectedSpace X] [I.Boundaryless]
     {g_ray : ContMDiffNondegenerateMetric (I := I) (M := X)} (τ_ray : TimeOrientation g_ray)
     (g_R : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
@@ -282,8 +266,6 @@ private theorem exists_unitSpeed_ray_extension [T2Space X] [PreconnectedSpace X]
   · rw [← Icc_union_Icc_eq_Icc hL.le hLT.le, ae_restrict_union_iff]
     exact ⟨hspeed1, hspeed2 T hLT⟩
 
-/-- Arzelà--Ascoli diagonal extraction on `[0, ∞)` when initial points `β_seq n 0` lie in a compact
-set `B`. -/
 private theorem exists_subseq_tendstoUniformlyOn_Ici_of_mem_compact [T2Space X]
     [PreconnectedSpace X]
     (g_R : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
@@ -390,8 +372,6 @@ private theorem exists_subseq_tendstoUniformlyOn_Ici_of_mem_compact [T2Space X]
     ((hu_m m).tendsto_at ht) (hβ_tend t ht.1)).mono ?_
   exact Icc_subset_Icc_right (hm.le.trans (by exact_mod_cast Nat.le_succ m))
 
-/-- **Compact uniform `g_R`-length bound**: for any compact `B ⊆ X`, there exist `ε > 0` and
-`L_max > 0` bounding the `g_R`-length of every unit-`g_R`-speed `g_ε`-causal curve inside `B`. -/
 private theorem exists_constWidened_length_bound_on_compact [T2Space X] [PreconnectedSpace X]
     [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
@@ -536,9 +516,6 @@ private theorem exists_constWidened_length_bound_on_compact [T2Space X] [Preconn
   simp only [β_full, le_max_left 0 T_out, ↓reduceIte] at hout
   exact hout hmem
 
-/-- **Compact no-return shell barrier**: if `A, M, B` are compact and `J_g(A, A) ⊆ interior M`,
-there exists `ε > 0` preventing any `g_ε`-causal curve inside `B` with endpoints in `A` from
-leaving `interior M`. -/
 private theorem exists_constWidened_shell_barrier [T2Space X] [PreconnectedSpace X]
     [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
@@ -775,15 +752,12 @@ private theorem exists_constWidened_shell_barrier [T2Space X] [PreconnectedSpace
 
 end CompactBounds
 
-/-! ### 3. Causally Convex Exhaustion, Collar Gluing, and Global Hyperbolicity -/
-
 section GlobalStability
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
 
-/-- Construct a `CompactExhaustion X` with `K 0 = ∅` and `J_g(K m, K m) ⊆ interior (K (m + 1))`. -/
 private theorem exists_causallyConvex_compactExhaustion [T2Space X] [SecondCountableTopology X]
     [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
@@ -816,8 +790,6 @@ private theorem exists_causallyConvex_compactExhaustion [T2Space X] [SecondCount
   exact ⟨K, rfl, hhull_sub⟩
 
 omit [FiniteDimensional ℝ E] in
-/-- **Excursion trapping**: any `g̃_λ`-future-causal curve starting and ending in `K k` remains
-inside `interior (K (k + 1))`. -/
 private theorem mapsTo_interior_succ_of_widened
     [T2Space X]
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
@@ -901,7 +873,6 @@ private theorem mapsTo_interior_succ_of_widened
     (hin_m2.mono_left (Icc_subset_Icc hexit_mem.1.1 henter_mem.1.2))
     hexit_mem.2 henter_mem.2 t_star ⟨hexit_lt.le, hlt_enter.le⟩
 
-/-- **Stagewise `g_R`-length bound** on every stage `K m` for `g̃_λ`. -/
 private theorem stage_length_bound_of_widened [T2Space X] [PreconnectedSpace X]
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     (g_R : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
@@ -1047,7 +1018,6 @@ private theorem stage_length_bound_of_widened [T2Space X] [PreconnectedSpace X]
           (fun t ht ↦ K.subset (by omega : r + 2 ≤ r + 3) (hmaps ht)) hlip hsp
         linarith [hLst_pos (r + 1), hB_pos]
 
-/-- **Existence of a globally hyperbolic widened metric (`g ≺ g̃_λ`).** -/
 theorem exists_widenedMetric_isLipGloballyHyperbolic
     [T2Space X] [SecondCountableTopology X] [PreconnectedSpace X] [I.Boundaryless]
     {n : ℕ} {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
@@ -1409,10 +1379,6 @@ theorem exists_widenedMetric_isLipGloballyHyperbolic
 
 end GlobalStability
 
-/-! ### 4. Non-Vacuity Witness on Minkowski Space -/
-
-/-- **Non-vacuity witness**: `2`-dimensional Minkowski space admits a smooth positive widening
-factor `λ` preserving locally Lipschitz global hyperbolicity with strictly larger timelike cones. -/
 theorem exists_widenedMetric_minkowski2_witness :
     ∃ (lam : ℝ × ℝ → ℝ) (hlam_sm : ContMDiff 𝓘(ℝ, ℝ × ℝ) 𝓘(ℝ, ℝ) ∞ lam)
       (hlam_pos : ∀ x, 0 < lam x),

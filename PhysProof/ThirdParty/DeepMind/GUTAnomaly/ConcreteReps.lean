@@ -20,38 +20,7 @@ See README.md. -/
 public import PhysProof.ThirdParty.DeepMind.GUTAnomaly.AnomalySystem
 public import Mathlib.Analysis.Real.Sqrt
 
-/-!
-# Concrete Unitary Representations of `𝔰𝔲(N)` (`Λ²`, `Sym²`, `adj`)
-
-Constructs the exterior-square (`Λ²(N)`), symmetric-square (`Sym²(N)`), and adjoint (`adj(N)`)
-unitary representations of `𝔰𝔲(N)` and proves their complex dimensions (`N(N-1)/2`, `N(N+1)/2`,
-`N² - 1`) and normalized Dynkin indices (`N - 2`, `N + 2`, `2N`) relative to `suFundTraceForm N`,
-covering every representation appearing in Tables 2 and 3 and Appendix A of
-`arXiv:2205.03428v1` (`SU(3)`: `1, 3, 3̄, 6, 8`; `SU(4)`: `1, 4, 6`; `SU(5)`:
-`1, 5, 5̄, 10, 15, 24`).
-
-## Main declarations
-
-- `Papers.arxiv_2205_03428.suAntisymRep`, `Papers.arxiv_2205_03428.repDim_suAntisymRep`,
-  `Papers.arxiv_2205_03428.hasDynkinIndex_suAntisymRep`: exterior-square `Λ²(N)` with
-  `dim = N.choose 2` and `T = N - 2`.
-- `Papers.arxiv_2205_03428.suSymRep`, `Papers.arxiv_2205_03428.repDim_suSymRep`,
-  `Papers.arxiv_2205_03428.hasDynkinIndex_suSymRep`: symmetric-square `Sym²(N)` with
-  `dim = (N + 1).choose 2` and `T = N + 2`.
-- `Papers.arxiv_2205_03428.suAdjointRep`, `Papers.arxiv_2205_03428.repDim_suAdjointRep`,
-  `Papers.arxiv_2205_03428.hasDynkinIndex_suAdjointRep`: adjoint representation `adj(N)` on
-  traceless matrices with `dim = N^2 - 1` and `T = 2N`.
-
-## Source correspondence
-
-- `integers.tex`, Section 2 (`\label{eq:dimT}`, line 115),
-  Table 2 (`\label{tab:nf2}`, lines 589–611), Table 3 (`\label{tab:nf3}`, lines 663–680),
-  and Appendix A (`\label{app:A}`, lines 769–808).
-
-## Formalization Notes
-
-None.
--/
+/-! Concrete Unitary Representations of `𝔰𝔲(N)` (`Λ²`, `Sym²`, `adj`) — Constructs the exterior-square (`Λ²(N)`), symmetric-square (`Sym²(N)`), and adjoint (`adj(N)`). -/
 
 public section
 
@@ -61,8 +30,6 @@ open Matrix LieAlgebra.Unitary
 open scoped Matrix BigOperators
 
 attribute [local instance 100] LieRing.ofAssociativeRing
-
-/-! ### Exterior-square representation `Λ²(N)` -/
 
 private lemma sum_ite_eq_11 {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℂ) (x y z w : Fin N) :
     (∑ p₁ : Fin N, ∑ p₂ : Fin N,
@@ -116,7 +83,6 @@ private lemma sum_ite_eq_22 {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℂ) (x y z 
     · simp
     · simp
 
-/-- Index type `{p : Fin N × Fin N // p.1 < p.2}` for the exterior square `Λ²(ℂ^N)`. -/
 abbrev AntisymIdx (N : ℕ) : Type := {p : Fin N × Fin N // p.1 < p.2}
 
 private lemma double_sum_antisymIdx {N : ℕ} (a₀ : AntisymIdx N) (g : Fin N → Fin N → ℂ)
@@ -247,8 +213,6 @@ private lemma antisymMatrix_mul_commutator {N : ℕ} (X Y : Matrix (Fin N) (Fin 
   rw [hasym X Y, hasym Y X]
   split_ifs <;> ring
 
-/-- Exterior-square representation `Λ²(N)` of `𝔰𝔲(N)` on `ℂ^{N(N-1)/2}`, giving `3̄` for
-`SU(3)`, `6` for `SU(4)`, and `10` for `SU(5)`. -/
 def suAntisymRep (N : ℕ) : UnitaryRep (su (Fin N)) (AntisymIdx N) where
   toFun X := ⟨antisymMatrix (X : Matrix (Fin N) (Fin N) ℂ),
     antisymMatrix_mem_u (su_le_u (Fin N) X.2)⟩
@@ -296,8 +260,6 @@ theorem repDim_suAntisymRep (N : ℕ) : repDim (suAntisymRep N) = N.choose 2 := 
           Finset.pair_comm b a⟩
   rw [hbij, Finset.card_powersetCard, Finset.card_fin]
 
-/-- Normalized Dynkin index of `Λ²(N)` is `N - 2` (`1` for `SU(3)`, `2` for `SU(4)`, `3` for
-`SU(5)`). -/
 theorem hasDynkinIndex_suAntisymRep (N : ℕ) (hN : 2 ≤ N) :
     HasDynkinIndex (suAntisymRep N) (suFundTraceForm N) ((N : ℤ) - 2) := by
   rw [hasDynkinIndex_iff]
@@ -460,9 +422,6 @@ theorem hasDynkinIndex_suAntisymRep (N : ℕ) (hN : 2 ≤ N) :
   push_cast
   ring
 
-/-! ### Symmetric-square representation `Sym²(N)` -/
-
-/-- Index type `{p : Fin N × Fin N // p.1 ≤ p.2}` for the symmetric square `Sym²(ℂ^N)`. -/
 abbrev SymIdx (N : ℕ) : Type := {p : Fin N × Fin N // p.1 ≤ p.2}
 
 private noncomputable def symWeight {N : ℕ} (a : SymIdx N) : ℂ :=
@@ -629,8 +588,6 @@ private lemma symMatrix_mul_commutator {N : ℕ} (X Y : Matrix (Fin N) (Fin N) �
   simp only [symMatrix, Matrix.of_apply, Matrix.sub_apply]
   split_ifs <;> ring
 
-/-- Symmetric-square representation `Sym²(N)` of `𝔰𝔲(N)` on `ℂ^{N(N+1)/2}`, giving `6` for
-`SU(3)` and `15` for `SU(5)`. -/
 noncomputable def suSymRep (N : ℕ) : UnitaryRep (su (Fin N)) (SymIdx N) where
   toFun X := ⟨symMatrix (X : Matrix (Fin N) (Fin N) ℂ),
     symMatrix_mem_u (su_le_u (Fin N) X.2)⟩
@@ -672,7 +629,6 @@ theorem repDim_suSymRep (N : ℕ) : repDim (suSymRep N) = (N + 1).choose 2 := by
   rw [repDim_eq, Fintype.card_congr (symIdxEquivAntisymIdx N), ← repDim_eq (suAntisymRep (N + 1)),
     repDim_suAntisymRep (N + 1)]
 
-/-- Normalized Dynkin index of `Sym²(N)` is `N + 2` (`5` for `SU(3)` and `7` for `SU(5)`). -/
 theorem hasDynkinIndex_suSymRep (N : ℕ) :
     HasDynkinIndex (suSymRep N) (suFundTraceForm N) ((N : ℤ) + 2) := by
   rw [hasDynkinIndex_iff]

@@ -1,55 +1,18 @@
-/- @dashboard
-id: antibunching_background_bridge
-label: Antibunching with independent Poisson background
-domain: quantum_info
-phase: 10
-difficulty: medium
-blocks:
-blockedBy: photon_counting_background, antibunching_source_test
-desc: The recorded subunit interval excludes classical counts plus independent Poisson background.
-relevance: Background robustness follows from actual joint moments with explicit independence.
-ref: Beveratos et al., Phys. Rev. A 64, 061802 (2001), background correction paragraph
-url: https://arxiv.org/abs/quant-ph/0104028
-integrity: 100
-findings: 0
-contagion: 0
--/
-
-/- PLAIN
-Adding independent Poisson background counts cannot make a classical mixture's
-factorial correlation fall below one. The already recorded subunit interval
-therefore also excludes that extended model. This does not authenticate the
-recorded measurement or establish how a laboratory coincidence estimator maps
-to the fixed-gate count statistic.
-confidence: 90
-breaks: Count addition, background independence, Poisson background statistics
-and the measurement-to-count correspondence require independent justification.
--/
-
 import PhysProof.Physics.Quantum.PhotonCountingBackground
 import PhysProof.Validation.QuantumInfo.AntibunchingSourceTest
 import Mathlib.Util.AssertNoSorry
 
+/-! Antibunching with independent Poisson background — The recorded subunit interval excludes classical counts plus independent Poisson background. -/
+
 namespace PhysProof
 
 open Quantum.PhotonCountingBackground
-set_option autoImplicit false
 
-/-!
-The original experiment, uncertainty, metadata, certificate and all old theorem
-types are imported unchanged. This file proves only an additional model-class
-exclusion. It does not infer a signal fraction from a small observed value or
-assert that the published HBT estimator is the count statistic in this model.
--/
-
-/-- A finite classical intensity mixture with independent Poisson background
-still has an actual summed-count correlation at least one. -/
 theorem classical_counts_with_background_floor {n : ℕ} (m : FiniteIntensityModel n)
     (rate : ℝ) (hr : 0 ≤ rate) :
     1 ≤ observedG2 (ofPoissonMixture m.poissonCounts) (poisson rate hr) :=
   classical_background_floor m.poissonCounts rate m.mean_pos hr
 
-/-- The unchanged recorded interval misses the larger explicit product-count model. -/
 theorem somaschi2016_excludes_independent_poisson_background {n : ℕ}
     (m : FiniteIntensityModel n) (rate : ℝ) (hr : 0 ≤ rate) :
     observedG2 (ofPoissonMixture m.poissonCounts) (poisson rate hr) ∉
@@ -58,7 +21,6 @@ theorem somaschi2016_excludes_independent_poisson_background {n : ℕ}
   exact (not_lt_of_ge (classical_counts_with_background_floor m rate hr))
     ((somaschi2016AntibunchingTest_consistent h).2)
 
-/-- Interpreting any observed subunit value within this model forces a subunit signal. -/
 theorem subunit_observation_requires_subunit_signal (s : CountLaw) (rate : ℝ)
     (hs : 0 < s.mean) (hr : 0 ≤ rate)
     (h : observedG2 s (poisson rate hr) ∈ somaschi2016_g2.interval) : s.g2 < 1 :=
@@ -71,8 +33,6 @@ example : observedG2 (ofPoissonMixture steadyIntensity.poissonCounts)
 example : observedG2 (point 1) (poisson 1 (by norm_num)) = 3/4 :=
   one_photon_with_background.2.2.2.2
 
-/-- Derived classical Poisson-mixture floor with independent Poisson background
-excludes Somaschi 2016's interval. -/
 theorem antibunching_poisson_background_floor_matches_derived {n : ℕ}
     (m : FiniteIntensityModel n) (rate : ℝ) (hr : 0 ≤ rate) :
     1 ≤ observedG2 (ofPoissonMixture m.poissonCounts) (poisson rate hr) ∧
@@ -81,14 +41,10 @@ theorem antibunching_poisson_background_floor_matches_derived {n : ℕ}
   ⟨classical_counts_with_background_floor m rate hr,
     somaschi2016_excludes_independent_poisson_background m rate hr⟩
 
-/-- Derived single-photon point source with unit-rate Poisson background gives `g²(0) = 3/4`. -/
 theorem antibunching_one_photon_background_matches_derived :
     observedG2 (point 1) (poisson 1 (by norm_num)) = 3 / 4 :=
   one_photon_with_background.2.2.2.2
 
-/-- Derived signal-fraction lower bound (`249/250 ≤ (signalFraction s rate)^2`) and
-undiluted signal ordering (`s.g2 ≤ observedG2 s (poisson rate hr) < 1`) whenever the
-background-diluted correlation lies in Somaschi 2016's recorded interval `[0.0016, 0.0040]`. -/
 theorem antib_bg_w6_signal_fraction_floor_and_subunit_inversion_matches_derived
     (s : CountLaw) (rate : ℝ) (hs : 0 < s.mean) (hr : 0 ≤ rate)
     (h : observedG2 s (poisson rate hr) ∈ somaschi2016_g2.interval) :
@@ -104,10 +60,6 @@ theorem antib_bg_w6_signal_fraction_floor_and_subunit_inversion_matches_derived
   refine ⟨hsub, hdil.2.1, hhi, ?_⟩
   linarith [hdil.1, hhi]
 
-/-- Derived single-photon Fock point law with unit-rate independent Poisson background
-(`observedG2 = 3/4`) lies inside the nonclassical `Somaschi2016AntibunchingTest` window
-`[0, 1)`, whereas the correlated-background counterexample (`sameCountG2 1 = 3/2`) lies
-outside `[0, 1)`. -/
 theorem antib_bg_w6_ideal_single_photon_and_correlated_control_matches_derived :
     (point 1).g2 = 0 ∧
     observedG2 (point 1) (poisson 1 (by norm_num)) = 3 / 4 ∧
@@ -128,9 +80,6 @@ theorem antib_bg_w6_ideal_single_photon_and_correlated_control_matches_derived :
     rw [correlated_poisson_counterexample.2.2.1, Set.mem_Ico]
     norm_num
 
-/-- Derived zero-signal Poisson background control (`observedG2 (point 0) (poisson 1) = 1`),
-correlated-background vs independent-background gap (`3/2 - 1 = 1/2`), and exclusion of both
-from Somaschi 2016's recorded interval. -/
 theorem antib_bg_w3_zero_signal_and_correlated_moment_exclusion_matches_derived :
     (point 0).mean = 0 ∧
     signalFraction (point 0) 1 = 0 ∧
@@ -147,9 +96,6 @@ theorem antib_bg_w3_zero_signal_and_correlated_moment_exclusion_matches_derived 
   · rw [correlated_poisson_counterexample.2.2.1]
     norm_num [Measurement.interval, somaschi2016_g2]
 
-/-- Derived exact background-dilution and inversion identities for any positive-mean signal
-count law `s`, together with the `249 / 250` separation margin between every finite classical
-intensity mixture with independent Poisson background and Somaschi 2016's recorded interval. -/
 theorem antib_bg_w3_background_inversion_and_somaschi_margin_matches_derived
     {n : ℕ} (m : FiniteIntensityModel n) (s : CountLaw) (rate : ℝ)
     (hs : 0 < s.mean) (hr : 0 ≤ rate) :
@@ -167,11 +113,6 @@ theorem antib_bg_w3_background_inversion_and_somaschi_margin_matches_derived
   norm_num [Measurement.interval, somaschi2016_g2] at hv
   linarith [hv.2, hfloor]
 
-/-- Derived two-photon Fock point law `point 2` moments (`mean = 2`, `second = 2`, `g²(0) = 1/2`)
-and balanced Poisson background dilution (`signalFraction (point 2) 2 = 1/2`,
-`observedG2 (point 2) (poisson 2) = 7/8`), lying inside the nonclassical `[0, 1)` bound of
-`Somaschi2016AntibunchingTest` while excluded from Somaschi 2016's recorded single-photon
-interval `[0.0016, 0.0040]`. -/
 theorem antib_bg_s992_two_photon_fock_background_dilution_matches_derived :
     (point 2).mean = 2 ∧
     (point 2).second = 2 ∧
@@ -199,10 +140,6 @@ theorem antib_bg_s992_two_photon_fock_background_dilution_matches_derived :
   · rw [hob]
     norm_num [Measurement.interval, somaschi2016_g2]
 
-/-- Derived closed-form single-photon background dilution law
-`observedG2 (point 1) (poisson rate hr) = 1 - 1 / (1 + rate)^2` for every background rate
-`rate ≥ 0`, evaluated at `rate = 1/9` (`signalFraction = 9/10`, `observedG2 = 19/100`),
-alongside `Somaschi2016AntibunchingTest` consistency. -/
 theorem antib_bg_s992_one_photon_arbitrary_background_rate_matches_derived :
     (∀ (rate : ℝ) (hr : 0 ≤ rate),
       signalFraction (point 1) rate = 1 / (1 + rate) ∧
@@ -228,10 +165,6 @@ theorem antib_bg_s992_one_photon_arbitrary_background_rate_matches_derived :
   · rw [(hgen (1 / 9) (by norm_num)).2]
     norm_num
 
-/-- Wave 19 derived three-photon Fock state (`point 3`, `mean = 3`, `second = 6`, `g2 = 2/3`)
-under unit-rate independent Poisson background (`signalFraction = 3/4`, `observedG2 = 13/16`),
-remaining sub-Poissonian inside `Somaschi2016AntibunchingTest` while excluded from
-`somaschi2016_g2.interval` (`[4/2500, 1/250]`). -/
 theorem antib_bg_w19_three_photon_fock_background_dilution_matches_derived :
     (point 3).mean = 3 ∧
     (point 3).second = 6 ∧
@@ -262,12 +195,6 @@ theorem antib_bg_w19_three_photon_fock_background_dilution_matches_derived :
   · rw [Measurement.consistentWith_Icc_iff]
     norm_num [somaschi2016_g2]
 
-/-- Wave 19 derived closed-form two-photon Fock background dilution law
-`observedG2 (point 2) (poisson rate hr) = 1 - 2 / (2 + rate)^2` for every background rate
-`rate ≥ 0`, evaluated at `rate = 1` (`signalFraction = 2/3`, `observedG2 = 7/9`), together with
-the unit-rate correlated-versus-independent gap
-`sameCountG2 1 - observedG2 (poisson 1) (poisson 1) = 1/2` and `Somaschi2016AntibunchingTest`
-consistency. -/
 theorem antib_bg_w19_correlated_rate_invariance_and_mixed_moment_matches_derived :
     (∀ (rate : ℝ) (hr : 0 ≤ rate),
       signalFraction (point 2) rate = 2 / (2 + rate) ∧
@@ -299,10 +226,6 @@ theorem antib_bg_w19_correlated_rate_invariance_and_mixed_moment_matches_derived
   · rw [(hgen 1 (by norm_num)).2]
     norm_num
 
-/-- Wave 23 derived four-photon Fock state (`point 4`, `mean = 4`, `second = 12`, `g2 = 3/4`)
-under unit-rate independent Poisson background (`signalFraction = 4/5`, `observedG2 = 21/25`),
-remaining sub-Poissonian inside `Somaschi2016AntibunchingTest` while excluded from
-`somaschi2016_g2.interval` (`[4/2500, 1/250]`). -/
 theorem antib_bg_w23_four_photon_fock_background_dilution_matches_derived :
     (point 4).mean = 4 ∧
     (point 4).second = 12 ∧
@@ -333,10 +256,6 @@ theorem antib_bg_w23_four_photon_fock_background_dilution_matches_derived :
   · rw [Measurement.consistentWith_Icc_iff]
     norm_num [somaschi2016_g2]
 
-/-- Wave 23 derived closed-form three-photon Fock background dilution law
-`observedG2 (point 3) (poisson rate hr) = 1 - 3 / (3 + rate)^2` for every background rate
-`rate ≥ 0`, evaluated at equal signal-and-background intensity `rate = 3`
-(`signalFraction = 1/2`, `observedG2 = 11/12`), paired with Somaschi 2016 consistency. -/
 theorem antib_bg_w23_three_photon_arbitrary_background_rate_matches_derived :
     (∀ (rate : ℝ) (hr : 0 ≤ rate),
       signalFraction (point 3) rate = 3 / (3 + rate) ∧
@@ -368,10 +287,6 @@ theorem antib_bg_w23_three_photon_arbitrary_background_rate_matches_derived :
   · rw [(hgen 3 (by norm_num)).2]
     norm_num
 
-/-- Wave 27 derived five-photon Fock state (`point 5`, `mean = 5`, `second = 20`, `g2 = 4/5`)
-under unit-rate independent Poisson background (`signalFraction = 5/6`, `observedG2 = 31/36`),
-remaining sub-Poissonian inside `Somaschi2016AntibunchingTest` while excluded from
-`somaschi2016_g2.interval` (`[4/2500, 1/250]`). -/
 theorem antib_bg_w27_five_photon_fock_background_dilution_matches_derived :
     (point 5).mean = 5 ∧
     (point 5).second = 20 ∧
@@ -402,10 +317,6 @@ theorem antib_bg_w27_five_photon_fock_background_dilution_matches_derived :
   · rw [Measurement.consistentWith_Icc_iff]
     norm_num [somaschi2016_g2]
 
-/-- Wave 27 derived closed-form four-photon Fock background dilution law
-`observedG2 (point 4) (poisson rate hr) = 1 - 4 / (4 + rate)^2` for every background rate
-`rate ≥ 0`, evaluated at equal signal-and-background intensity `rate = 4`
-(`signalFraction = 1/2`, `observedG2 = 15/16`), paired with Somaschi 2016 consistency. -/
 theorem antib_bg_w27_four_photon_arbitrary_background_rate_matches_derived :
     (∀ (rate : ℝ) (hr : 0 ≤ rate),
       signalFraction (point 4) rate = 4 / (4 + rate) ∧
@@ -437,10 +348,6 @@ theorem antib_bg_w27_four_photon_arbitrary_background_rate_matches_derived :
   · rw [(hgen 4 (by norm_num)).2]
     norm_num
 
-/-- Wave 31 derived six-photon Fock (`point 6`) dilution under unit-rate independent Poisson
-background: `mean = 6`, `second = 30`, `g2 = 5/6`, `signalFraction (point 6) 1 = 6/7`, and
-`observedG2 = 43/49`, which lies inside the sub-Poissonian window `Set.Ico 0 1` yet is strictly
-excluded from the Somaschi 2016 interval `[4/2500, 1/250]`. -/
 theorem antib_bg_w31_six_fock_bg_matches_derived :
     (point 6).mean = 6 ∧
     (point 6).second = 30 ∧
@@ -471,10 +378,6 @@ theorem antib_bg_w31_six_fock_bg_matches_derived :
   · rw [Measurement.consistentWith_Icc_iff]
     norm_num [somaschi2016_g2]
 
-/-- Wave 31 derived closed-form five-photon Fock background dilution law
-`observedG2 (point 5) (poisson rate hr) = 1 - 5 / (5 + rate)^2` for every background rate
-`rate ≥ 0`, evaluated at equal signal-and-background intensity `rate = 5`
-(`signalFraction = 1/2`, `observedG2 = 19/20`), paired with Somaschi 2016 consistency. -/
 theorem antib_bg_w31_five_rate_law_matches_derived :
     (∀ (rate : ℝ) (hr : 0 ≤ rate),
       signalFraction (point 5) rate = 5 / (5 + rate) ∧
@@ -506,25 +409,6 @@ theorem antib_bg_w31_five_rate_law_matches_derived :
   · rw [(hgen 5 (by norm_num)).2]
     norm_num
 
-#check classical_counts_with_background_floor
-#check somaschi2016_excludes_independent_poisson_background
-#check subunit_observation_requires_subunit_signal
-#check antibunching_poisson_background_floor_matches_derived
-#check antibunching_one_photon_background_matches_derived
-#check antib_bg_w6_signal_fraction_floor_and_subunit_inversion_matches_derived
-#check antib_bg_w6_ideal_single_photon_and_correlated_control_matches_derived
-#check antib_bg_w3_zero_signal_and_correlated_moment_exclusion_matches_derived
-#check antib_bg_w3_background_inversion_and_somaschi_margin_matches_derived
-#check antib_bg_s992_two_photon_fock_background_dilution_matches_derived
-#check antib_bg_s992_one_photon_arbitrary_background_rate_matches_derived
-#check antib_bg_w19_three_photon_fock_background_dilution_matches_derived
-#check antib_bg_w19_correlated_rate_invariance_and_mixed_moment_matches_derived
-#check antib_bg_w23_four_photon_fock_background_dilution_matches_derived
-#check antib_bg_w23_three_photon_arbitrary_background_rate_matches_derived
-#check antib_bg_w27_five_photon_fock_background_dilution_matches_derived
-#check antib_bg_w27_four_photon_arbitrary_background_rate_matches_derived
-#check antib_bg_w31_six_fock_bg_matches_derived
-#check antib_bg_w31_five_rate_law_matches_derived
 assert_pure_kernel antib_bg_w6_signal_fraction_floor_and_subunit_inversion_matches_derived
 assert_pure_kernel antib_bg_w6_ideal_single_photon_and_correlated_control_matches_derived
 assert_pure_kernel antib_bg_w3_zero_signal_and_correlated_moment_exclusion_matches_derived
@@ -561,11 +445,7 @@ assert_pure_kernel PhysProof.antib_bg_w27_five_photon_fock_background_dilution_m
 assert_pure_kernel PhysProof.antib_bg_w27_four_photon_arbitrary_background_rate_matches_derived
 assert_pure_kernel PhysProof.antib_bg_w31_six_fock_bg_matches_derived
 assert_pure_kernel PhysProof.antib_bg_w31_five_rate_law_matches_derived
-#print axioms PhysProof.somaschi2016_excludes_independent_poisson_background
 
--- ============================================================
--- Sorry regression guards (auto-generated from .sorry-db)
 namespace PhysProof
 assert_no_sorry classical_counts_with_background_floor
 end PhysProof
--- ============================================================

@@ -22,54 +22,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
 import PhysProof.ThirdParty.DeepMind.QuantumRecurrence.StateRecurrence
 
-/-!
-# Exponential Recurrence-Time Lower Bounds for Random Hamiltonians
-
-This module formalizes the high-probability exponential recurrence-time lower bounds of Marcin
-Kotowski and Michał Oszmaniec, *"Tight bounds on recurrence time in closed quantum systems"*
-(`arXiv:2601.10409v3`, `PRL_main.tex:326-331` and
-`PRL_supplement.tex:162-183, 374-415, 440-448, 504-506`), combining the moment concentration and
-short-time separation results of `RandomHamiltonianSetup` with the geometric lattice-packing tail
-bounds of `RandomHamiltonianGeometric`:
-
-1. **Unitary-eigenbasis spectral Hamiltonians (`PRL_main.tex:326-331`)**:
-   `spectralHamiltonian U lam` and `spectralPureState U ψ₀` for any unitary eigenbasis
-   `U : Matrix.unitaryGroup (Fin d) ℂ`, together with `evolveVec_spectralHamiltonian`,
-   `exitTime_spectralHamiltonian`, and `recTime_spectralHamiltonian`.
-2. **Exponential recurrence-time lower bounds (Theorems S2, 3, and S3)**: midpoint time-grid union
-   bound combined with Lipschitz trajectory control and short-time separation, yielding
-   `thm_lower_bound_random`, `thm_lower_bound_random_prl`, `thm_lower_bound_random_eta`,
-   `thm_lower_bound_random_permuted_eta`, unitary-eigenbasis spectral corollaries, concrete
-   `uniformCubeMeasure d` specializations, `nonvacuous_thm_lower_bound_random_prl` on
-   `uniformCubeMeasure 1200`, and `nonvacuous_thm_lower_bound_random_eta` on
-   `uniformCubeMeasure 2000`.
-
-## Main declarations
-
-* `spectralHamiltonian`, `spectralPureState`, `evolveVec_spectralHamiltonian`,
-  `exitTime_spectralHamiltonian`, `recTime_spectralHamiltonian`.
-* `thm_lower_bound_random`, `thm_lower_bound_random_spectral`, `thm_lower_bound_random_cube`.
-* `thm_lower_bound_random_prl`, `thm_lower_bound_random_prl_diagonal`,
-  `thm_lower_bound_random_prl_spectral`, `thm_lower_bound_random_prl_cube`.
-* `thm_lower_bound_random_permuted_eta`, `thm_lower_bound_random_eta`,
-  `thm_lower_bound_random_eta_spectral`, `thm_lower_bound_random_eta_cube`.
-* `nonvacuous_thm_lower_bound_random_prl`, `nonvacuous_thm_lower_bound_random_eta`.
-
-## Source correspondence
-
-*  (`PRL_supplement.tex:172-182, 374-415`) ↔
-  `thm_lower_bound_random`, `thm_lower_bound_random_spectral`, `thm_lower_bound_random_cube`.
-*  (`PRL_main.tex:326-331`) ↔ `thm_lower_bound_random_prl`,
-  `thm_lower_bound_random_prl_diagonal`, `thm_lower_bound_random_prl_spectral`,
-  `thm_lower_bound_random_prl_cube`.
-*  (`PRL_supplement.tex:440-448, 504-506`) ↔
-  `thm_lower_bound_random_eta`, `thm_lower_bound_random_permuted_eta`,
-  `thm_lower_bound_random_eta_spectral`, `thm_lower_bound_random_eta_cube`.
-
-## Formalization notes
-
-None.
--/
+/-! Exponential Recurrence-Time Lower Bounds for Random Hamiltonians — This module formalizes the high-probability exponential recurrence-time lower bounds of Marcin. -/
 
 public section
 
@@ -79,8 +32,6 @@ open scoped ENNReal NNReal InnerProductSpace Matrix
 
 section RecurrenceLowerBounds
 
-/-- Hermitian Hamiltonian `U * diagonalHamiltonian lam * star U` with prescribed unitary eigenbasis
-`U : Matrix.unitaryGroup (Fin d) ℂ` and real eigenvalues `lam : Fin d → ℝ`. -/
 def spectralHamiltonian {d : ℕ} (U : Matrix.unitaryGroup (Fin d) ℂ) (lam : Fin d → ℝ) :
     Matrix (Fin d) (Fin d) ℂ :=
   (U : Matrix (Fin d) (Fin d) ℂ) * diagonalHamiltonian lam * star (U : Matrix (Fin d) (Fin d) ℂ)
@@ -112,15 +63,12 @@ private lemma inner_unitary_toEuclideanLin {d : ℕ} (U : Matrix.unitaryGroup (F
   rw [← LinearMap.adjoint_inner_right, hadj, ← LinearMap.comp_apply, ← Matrix.toLpLin_mul_same,
     Unitary.coe_star_mul_self U, Matrix.toLpLin_one, LinearMap.id_apply]
 
-/-- Unitary matrices preserve `IsPureStateVec`. -/
 theorem isPureStateVec_unitary_toEuclideanLin {d : ℕ} (U : Matrix.unitaryGroup (Fin d) ℂ)
     {v : EuclideanSpace ℂ (Fin d)} (hv : IsPureStateVec v) :
     IsPureStateVec ((U : Matrix (Fin d) (Fin d) ℂ).toEuclideanLin v) := by
   rw [isPureStateVec_iff, norm_eq_sqrt_re_inner (𝕜 := ℂ), inner_unitary_toEuclideanLin,
     ← norm_eq_sqrt_re_inner (𝕜 := ℂ), hv.norm_eq_one]
 
-/-- Pure state `(U : Matrix (Fin d) (Fin d) ℂ).toEuclideanLin ψ₀.1` whose coordinates in the
-unitary eigenbasis `U` are given by `ψ₀`. -/
 noncomputable def spectralPureState {d : ℕ} (U : Matrix.unitaryGroup (Fin d) ℂ)
     (ψ₀ : PureState d) : PureState d :=
   ⟨(U : Matrix (Fin d) (Fin d) ℂ).toEuclideanLin ψ₀.1,
@@ -135,8 +83,6 @@ theorem spectralPureState_def {d : ℕ} (U : Matrix.unitaryGroup (Fin d) ℂ) (�
 theorem spectralPureState_coe {d : ℕ} (U : Matrix.unitaryGroup (Fin d) ℂ) (ψ₀ : PureState d) :
     (spectralPureState U ψ₀).1 = (U : Matrix (Fin d) (Fin d) ℂ).toEuclideanLin ψ₀.1 := by rfl
 
-/-- Schrödinger evolution under `spectralHamiltonian U lam` conjugates `eigenEvolveVec lam t` by
-`U`. -/
 theorem evolveVec_spectralHamiltonian {d : ℕ} (U : Matrix.unitaryGroup (Fin d) ℂ)
     (lam : Fin d → ℝ) (t : ℝ) (ψ₀ : EuclideanSpace ℂ (Fin d)) :
     evolveVec (spectralHamiltonian U lam) (isHermitian_spectralHamiltonian U lam) t
@@ -207,8 +153,6 @@ private lemma pureTraceDist_spectralHamiltonian {d : ℕ} (U : Matrix.unitaryGro
   rw [evolveVec_spectralHamiltonian, pureTraceDist_def, pureTraceDist_def,
     pureFidelity_def, pureFidelity_def, inner_unitary_toEuclideanLin]
 
-/-- Exit time of `spectralHamiltonian U lam` from `spectralPureState U ψ₀` coincides identically
-with the eigenbasis exit time from `ψ₀`. -/
 @[simp]
 theorem exitTime_spectralHamiltonian {d : ℕ} (U : Matrix.unitaryGroup (Fin d) ℂ)
     (lam : Fin d → ℝ) (ψ₀ : PureState d) (ε : ℝ) :
@@ -219,8 +163,6 @@ theorem exitTime_spectralHamiltonian {d : ℕ} (U : Matrix.unitaryGroup (Fin d) 
   rw [exitTime_def, exitTime_def]; congr 1; ext t
   simp [mem_exitTimeSet, pureTraceDist_spectralHamiltonian]
 
-/-- Recurrence time of `spectralHamiltonian U lam` from `spectralPureState U ψ₀` coincides
-identically with the eigenbasis recurrence time from `ψ₀`. -/
 @[simp]
 theorem recTime_spectralHamiltonian {d : ℕ} (U : Matrix.unitaryGroup (Fin d) ℂ)
     (lam : Fin d → ℝ) (ψ₀ : PureState d) (ε : ℝ) :
@@ -368,12 +310,6 @@ private lemma mul_eight_div_fifteen_pow_le_three_div_four_pow {c : ℝ} {d : ℕ
   refine (mul_le_mul_of_nonneg_right hc (by positivity)).trans_eq ?_
   rw [← mul_pow]; congr 1; norm_num
 
-/-- High-probability recurrence and exit-time lower bounds for uniform superpositions
-(, `PRL_supplement.tex:172-182, 374-415`): for `1 ≤ d`,
-`IsUniformEigenvalues P lam`, and `0 < ε < 1 / 300`, with probability at least
-`1 - (3 / 4)^d - 5 exp(-d / 400)` the recurrence and exit times from the uniform superposition
-state satisfy `((1 / 300) * (1 / ε)) ^ (d - 2) < t_rec(ε)`, `t_exit(ε) < 6 * ε`, and
-`(1 / 6) * t_exit(ε) * ((1 / 300) * (1 / ε)) ^ (d - 1) < t_rec(ε)`. -/
 theorem thm_lower_bound_random {d : ℕ} (hd : 1 ≤ d) {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
     (h : IsUniformEigenvalues P lam) {ε : ℝ} (hε0 : 0 < ε) (hε_hi : ε < 1 / 300) :
@@ -462,9 +398,6 @@ theorem thm_lower_bound_random {d : ℕ} (hd : 1 ≤ d) {Ω : Type*} [Measurable
     have hmono := MeasureTheory.measureReal_mono hsub (MeasureTheory.measure_ne_top P _)
     linarith
 
-/-- Unitary-eigenbasis version of  for a Hermitian Hamiltonian
-family `spectralHamiltonian (U ω) (lam ω)` with arbitrary unitary eigenbasis
-`U : Ω → Matrix.unitaryGroup (Fin d) ℂ`. -/
 theorem thm_lower_bound_random_spectral {d : ℕ} (hd : 1 ≤ d) {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
     (h : IsUniformEigenvalues P lam) (U : Ω → Matrix.unitaryGroup (Fin d) ℂ)
@@ -493,7 +426,6 @@ theorem thm_lower_bound_random_spectral {d : ℕ} (hd : 1 ≤ d) {Ω : Type*} [M
   simpa only [recTime_spectralHamiltonian, exitTime_spectralHamiltonian] using
     thm_lower_bound_random hd h hε0 hε_hi
 
-/-- Concrete specialization of  to `uniformCubeMeasure d`. -/
 theorem thm_lower_bound_random_cube {d : ℕ} (hd : 1 ≤ d) {ε : ℝ}
     (hε0 : 0 < ε) (hε_hi : ε < 1 / 300) :
     1 - (3 / 4 : ℝ) ^ d - 5 * Real.exp (-(d : ℝ) / 400) ≤
@@ -517,8 +449,6 @@ private lemma three_div_four_pow_le_exp (d : ℕ) :
         pow_le_pow_left₀ (by norm_num) (by linarith [Real.add_one_le_exp (-1 / 400 : ℝ)]) d
     _ = Real.exp (-(d : ℝ) / 400) := by rw [← Real.exp_nat_mul]; congr 1; ring
 
-/-- (, `PRL_main.tex:326-331`): simplified PRL main
-lower bound with probability `≥ 1 - 6 * exp (-d / 400)`. -/
 theorem thm_lower_bound_random_prl {d : ℕ} (hd : 1 ≤ d) {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
     (h : IsUniformEigenvalues P lam) {ε : ℝ} (hε0 : 0 < ε) (hε_hi : ε < 1 / 300) :
@@ -537,8 +467,6 @@ theorem thm_lower_bound_random_prl {d : ℕ} (hd : 1 ≤ d) {Ω : Type*} [Measur
             (uniformSuperpositionPureState hd) ε} := by
   linarith [thm_lower_bound_random hd h hε0 hε_hi, three_div_four_pow_le_exp d]
 
-/-- (, `PRL_main.tex:326-331`) stated directly in
-terms of matrix Schrödinger evolution `evolvePureState (diagonalHamiltonian (lam ω))`. -/
 theorem thm_lower_bound_random_prl_diagonal {d : ℕ} (hd : 1 ≤ d) {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
     (h : IsUniformEigenvalues P lam) {ε : ℝ} (hε0 : 0 < ε) (hε_hi : ε < 1 / 300) :
@@ -562,8 +490,6 @@ theorem thm_lower_bound_random_prl_diagonal {d : ℕ} (hd : 1 ≤ d) {Ω : Type*
   simpa only [evolvePureState_diagonalHamiltonian] using
     thm_lower_bound_random_prl hd h hε0 hε_hi
 
-/-- Unitary-eigenbasis version of  for a Hermitian Hamiltonian
-family `spectralHamiltonian (U ω) (lam ω)` in an arbitrary unitary eigenbasis `U ω`. -/
 theorem thm_lower_bound_random_prl_spectral {d : ℕ} (hd : 1 ≤ d) {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
     (h : IsUniformEigenvalues P lam) (U : Ω → Matrix.unitaryGroup (Fin d) ℂ)
@@ -592,7 +518,6 @@ theorem thm_lower_bound_random_prl_spectral {d : ℕ} (hd : 1 ≤ d) {Ω : Type*
   simpa only [recTime_spectralHamiltonian, exitTime_spectralHamiltonian] using
     thm_lower_bound_random_prl hd h hε0 hε_hi
 
-/-- Concrete specialization of  to `uniformCubeMeasure d`. -/
 theorem thm_lower_bound_random_prl_cube {d : ℕ} (hd : 1 ≤ d) {ε : ℝ}
     (hε0 : 0 < ε) (hε_hi : ε < 1 / 300) :
     1 - 6 * Real.exp (-(d : ℝ) / 400) ≤
@@ -622,11 +547,6 @@ private lemma effectiveDimension_le_dim {d : ℕ} {ψ : EuclideanSpace ℂ (Fin 
   rw [effectiveDimension_def]
   exact (inv_le_iff_one_le_mul₀ hpos).mpr (by linarith)
 
-/-- (, `PRL_supplement.tex:440-448, 504-506`) for
-`permutedSmallEffDimPureState hd hη0 hη1 σ` (`σ : Equiv.Perm (Fin d)`): for `2 ≤ d`,
-`0 ≤ η ≤ 1`, `ε < 1 / 600`, and `√η < ε`, with probability at least
-`1 - (3 / 4)^d - 5 exp(-d_eff / 400)`, the recurrence time exceeds
-`((1 / 600) * (1 / ε)) ^ (d - 3)`. -/
 theorem thm_lower_bound_random_permuted_eta {d : ℕ} (hd : 2 ≤ d) {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
     (h : IsUniformEigenvalues P lam) {η ε : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1)
@@ -693,8 +613,6 @@ theorem thm_lower_bound_random_permuted_eta {d : ℕ} (hd : 2 ≤ d) {Ω : Type*
     have hmono := MeasureTheory.measureReal_mono hsub (MeasureTheory.measure_ne_top P _)
     linarith
 
-/-- (, `PRL_supplement.tex:440-448`): recurrence
-lower bound for `smallEffDimPureState hd hη0 hη1`. -/
 theorem thm_lower_bound_random_eta {d : ℕ} (hd : 2 ≤ d) {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
     (h : IsUniformEigenvalues P lam) {η ε : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1)
@@ -712,8 +630,6 @@ theorem thm_lower_bound_random_eta {d : ℕ} (hd : 2 ≤ d) {Ω : Type*} [Measur
   simpa only [hrefl] using
     thm_lower_bound_random_permuted_eta hd h hη0 hη1 (Equiv.refl (Fin d)) hε_hi hε_eta
 
-/-- Unitary-eigenbasis version of  for a Hermitian Hamiltonian
-family `spectralHamiltonian (U ω) (lam ω)` in an arbitrary unitary eigenbasis `U ω`. -/
 theorem thm_lower_bound_random_eta_spectral {d : ℕ} (hd : 2 ≤ d) {Ω : Type*} [MeasurableSpace Ω]
     {P : MeasureTheory.Measure Ω} {lam : Ω → Fin d → ℝ}
     (h : IsUniformEigenvalues P lam) (U : Ω → Matrix.unitaryGroup (Fin d) ℂ)
@@ -729,7 +645,6 @@ theorem thm_lower_bound_random_eta_spectral {d : ℕ} (hd : 2 ≤ d) {Ω : Type*
   simpa only [recTime_spectralHamiltonian] using
     thm_lower_bound_random_permuted_eta hd h hη0 hη1 σ hε_hi hε_eta
 
-/-- Concrete specialization of  to `uniformCubeMeasure d`. -/
 theorem thm_lower_bound_random_eta_cube {d : ℕ} (hd : 2 ≤ d) {η ε : ℝ}
     (hη0 : 0 ≤ η) (hη1 : η ≤ 1) (σ : Equiv.Perm (Fin d)) (hε_hi : ε < 1 / 600)
     (hε_eta : Real.sqrt η < ε) :
@@ -741,9 +656,6 @@ theorem thm_lower_bound_random_eta_cube {d : ℕ} (hd : 2 ≤ d) {η ε : ℝ}
   thm_lower_bound_random_permuted_eta hd (isUniformEigenvalues_uniformCubeMeasure d)
     hη0 hη1 σ hε_hi hε_eta
 
-/-- Joint non-vacuity witness for  and
- on `uniformCubeMeasure 1200` at `ε = 1 / 600`: all hypotheses
-hold simultaneously with probability strictly above `1 / 2`. -/
 theorem nonvacuous_thm_lower_bound_random_prl :
     let hd : 1 ≤ 1200 := by norm_num
     (1 / 2 : ℝ) <
@@ -775,9 +687,6 @@ theorem nonvacuous_thm_lower_bound_random_prl :
     rw [Real.exp_neg]; exact (inv_strictAnti₀ (by norm_num) he3).trans_eq (by norm_num)
   linarith
 
-/-- Joint non-vacuity witness for  on `uniformCubeMeasure 2000`
-at `η = 1 / 1000000`, `ε = 1 / 700`: all hypotheses hold simultaneously with probability strictly
-above `1 / 2`. -/
 theorem nonvacuous_thm_lower_bound_random_eta :
     let hd : 2 ≤ 2000 := by norm_num
     let hη0 : (0 : ℝ) ≤ 1 / 1000000 := by norm_num

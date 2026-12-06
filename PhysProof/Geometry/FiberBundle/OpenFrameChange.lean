@@ -1,26 +1,13 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Geometry.FiberBundle.OpenPlanarTransport
 
-/-!
-# Smooth changes of frame on overlaps
+/-! Smooth changes of frame on overlaps — The connection law is required only on the intersection of chart domains. -/
 
-The connection law is required only on the intersection of chart domains.
-Its derivative is the actual Fréchet derivative of a smooth local frame.
-The ODE product rule proves covariance, and uniqueness identifies the
-independently selected transports. No global frame extension is required.
--/
-set_option autoImplicit false
 noncomputable section
 open Set
 namespace PhysProof.UnitaryBundleLift
 variable {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸]
   [StarRing 𝔸] [StarModule ℝ 𝔸] [ContinuousStar 𝔸]
 
-/-- A left coordinate change compatible with the two local connection forms.
-This is local geometric input; covariance of solved lifts is proved below. -/
 structure OpenFrameChange (P Q : OpenPlanarConnection 𝔸) where
   val : (ℝ × ℝ) → 𝔸
   smooth : ContDiffOn ℝ ⊤ val (P.domain ∩ Q.domain)
@@ -32,14 +19,12 @@ namespace OpenFrameChange
 variable {P Q : OpenPlanarConnection 𝔸} {a b : ℝ}
 
 omit [StarModule ℝ 𝔸] [ContinuousStar 𝔸] in
-/-- Openness turns local smoothness into an actual ambient derivative. -/
 theorem hasFDerivAt (u : OpenFrameChange P Q) {x : ℝ × ℝ}
     (hx : x ∈ P.domain ∩ Q.domain) : HasFDerivAt u.val (fderiv ℝ u.val x) x :=
   ((u.smooth.differentiableOn (by simp)).differentiableAt
     ((P.isOpen_domain.inter Q.isOpen_domain).mem_nhds hx)).hasFDerivAt
 
 omit [StarModule ℝ 𝔸] [ContinuousStar 𝔸] in
-/-- Actual differentiation of the changing coordinates preserves horizontality. -/
 theorem horizontal (u : OpenFrameChange P Q) (γ : IntervalPath a b)
     (hP : P.Contains γ) (hQ : Q.Contains γ) {g : ℝ → 𝔸}
     (hg : P.Horizontal γ g) : Q.Horizontal γ (fun t => u.val (γ.pos t) * g t) := by
@@ -55,14 +40,11 @@ theorem horizontal (u : OpenFrameChange P Q) (γ : IntervalPath a b)
     simp only [sub_mul, mul_assoc, cancel, OpenPlanarConnection.along, Function.comp_apply]
     noncomm_ring
 
-/-- The new initial fibre coordinate represents the same point in the other frame. -/
 def start (u : OpenFrameChange P Q) (γ : IntervalPath a b) (hab : a ≤ b)
     (hP : P.Contains γ) (hQ : Q.Contains γ) (z : unitary 𝔸) : unitary 𝔸 :=
   ⟨u.val (γ.pos a) * z, (unitary 𝔸).mul_mem
     (u.mem_unitary _ ⟨hP ⟨le_rfl, hab⟩, hQ ⟨le_rfl, hab⟩⟩) z.2⟩
 
-/-- Endpoint covariance compares separately solved ODEs, with the required
-initial coordinate change and with multiplication in the original order. -/
 theorem transport [CompleteSpace 𝔸] (u : OpenFrameChange P Q) (γ : IntervalPath a b)
     (hab : a ≤ b) (hP : P.Contains γ) (hQ : Q.Contains γ) (z : unitary 𝔸) :
     (Q.transport γ hab hQ (u.start γ hab hP hQ z) : 𝔸) =
@@ -71,14 +53,11 @@ theorem transport [CompleteSpace 𝔸] (u : OpenFrameChange P Q) (γ : IntervalP
     (u.horizontal γ hP hQ (P.lift_spec γ hab hP z).2.1)
     (by rw [(P.lift_spec γ hab hP z).1]; rfl)
 
-#check horizontal
-#check transport
 assert_pure_kernel horizontal
 assert_pure_kernel transport
 end OpenFrameChange
 
 namespace SmoothPlanarConnection
-/-- The previously proved globally smooth connection restricts to any open domain. -/
 def onDomain (P : SmoothPlanarConnection 𝔸) (U : Set (ℝ × ℝ)) (hU : IsOpen U) :
     OpenPlanarConnection 𝔸 where
   domain := U
@@ -94,7 +73,6 @@ def onDomain (P : SmoothPlanarConnection 𝔸) (U : Set (ℝ × ℝ)) (hU : IsOp
 end SmoothPlanarConnection
 
 namespace SmoothUnitaryFrame
-/-- Global smooth-frame covariance supplies an inhabited local compatibility law. -/
 def onDomains (u : SmoothUnitaryFrame 𝔸) (P : SmoothPlanarConnection 𝔸)
     (U V : Set (ℝ × ℝ)) (hU : IsOpen U) (hV : IsOpen V) :
     OpenFrameChange (P.onDomain U hU) ((u.gauge P).onDomain V hV) where

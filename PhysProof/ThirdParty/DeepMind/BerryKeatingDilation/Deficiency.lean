@@ -24,38 +24,7 @@ public import PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.DeficiencyCrite
 import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
-/-!
-# Deficiency Indices `(∞, ∞)` and Non-Uniqueness of Completed Realizations
-
-This module constructs linearly independent infinite families in `ker(T† - i)` and `ker(T† + i)`
-for `T = D̄|_{Δ 𝓓₀}`, proves that `T` and `formalBbmCoreOp` have deficiency indices `(∞, ∞)`,
-and deduces infinitely many distinct self-adjoint realizations of the formal Bender--Brody--Müller
-core in `H̃_{η₀}` (`arXiv:2607.19067v1`).
-
-## Main declarations
-
-* `Papers.«arxiv-2607.19067».deficiencyPlusFun`, `Papers.«arxiv-2607.19067».deficiencyPlusMode`,
-  `Papers.«arxiv-2607.19067».deficiencyMinusFun`, `Papers.«arxiv-2607.19067».deficiencyMinusMode`:
-  explicit `L²(ℝ₊)` deficiency families indexed by `ℤ \ {0}`.
-* `Papers.«arxiv-2607.19067».aleph0_le_deficiencyIndices_transportedMinimalOp`,
-  `Papers.«arxiv-2607.19067».aleph0_le_deficiencyIndices_formalBbmCoreOp`,
-  `Papers.«arxiv-2607.19067».infinite_selfAdjointRealizations_formalBbmCoreOp`: deficiency indices
-  `(∞, ∞)` and infinitely many self-adjoint realizations in `H̃_{η₀}`.
-
-## Source correspondence
-
-* Theorem S11 (`supp.tex` `thm:S-deficiency`; `main.tex` L236): `deficiencyPlusFun`,
-  `deficiencyPlusMode`, `linearIndependent_deficiencyPlusMode`, `deficiencyMinusFun`,
-  `tendsto_neg_intervalIntegral_deficiencyMinusFun`, `deficiencyMinusMode`,
-  `linearIndependent_deficiencyMinusMode`, `aleph0_le_deficiencyIndices_transportedMinimalOp`,
-  `aleph0_le_deficiencyIndices_formalBbmCoreOp`.
-* Corollary S12 (`supp.tex` `cor:S-nonunique`; `main.tex` L236, L251):
-  `infinite_selfAdjointExtensions_transportedMinimalOp`,
-  `infinite_selfAdjointRealizations_formalBbmCoreOp`,
-  `freeBbmRealization_mem_selfAdjointRealizations`,
-  `not_hasUniqueSelfAdjointExtension_formalBbmCoreOp`,
-  `not_isEssentiallySelfAdjoint_formalBbmCoreOp`.
--/
+/-! Deficiency Indices `(∞, ∞)` and Non-Uniqueness of Completed Realizations — This module constructs linearly independent infinite families in `ker(T† - i)` and `ker(T† + i)`. -/
 
 public section
 noncomputable section
@@ -63,8 +32,6 @@ namespace PhysProof.ThirdParty.DeepMind.BerryKeatingDilation
 
 open MeasureTheory Set Filter TopologicalSpace ContinuousLinearMap
 open scoped InnerProductSpace Distributions ENNReal Topology ContDiff LinearPMap
-
-/-! ### 1. Plus and minus deficiency families and indices `(∞, ∞)` -/
 
 private theorem continuous_cexp_mul_ofReal (w : ℂ) :
     Continuous (fun x : ℝ ↦ Complex.exp (w * (x : ℂ))) :=
@@ -75,7 +42,6 @@ private theorem norm_cexp_two_pi_I_int_mul (k : ℤ) (t : ℝ) :
     ((2 * Real.pi * (k : ℝ) * t : ℝ) : ℂ) * Complex.I by push_cast; ring,
     Complex.norm_exp_ofReal_mul_I]
 
-/-- Fourier orthogonality integral on `[0, 1]` for integer harmonic modes `e^{2π i k x}`. -/
 theorem integral_zero_one_exp_two_pi_I_int_mul (k : ℤ) :
     (∫ x in (0 : ℝ)..1, Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) * (x : ℂ))) =
       if k = 0 then 1 else 0 := by
@@ -182,13 +148,10 @@ private theorem coeff_eq_zero_of_sum_exp_eq_const {F : Finset {n : ℤ // n ≠ 
     · simp [hnm, sub_ne_zero.2 (Subtype.coe_ne_coe.2 hnm)]
   rw [Finset.sum_congr rfl hterm] at hint0; simpa [hm] using hint0
 
-/-- Plus-deficiency mode profile `g_n(x) = (1 - e^{2π i n x}) / x` (`n ∈ ℤ \ {0}`). -/
 def deficiencyPlusFun (n : {n : ℤ // n ≠ 0}) (x : ℝ) : ℂ :=
   (1 - Complex.exp (2 * Real.pi * Complex.I * (n.1 : ℂ) * (x : ℂ))) / (x : ℂ)
-/-- Explicit formula for `deficiencyPlusFun`. -/
 theorem deficiencyPlusFun_def (n : {n : ℤ // n ≠ 0}) (x : ℝ) : deficiencyPlusFun n x =
     (1 - Complex.exp (2 * Real.pi * Complex.I * (n.1 : ℂ) * (x : ℂ))) / (x : ℂ) := (rfl)
-/-- Pointwise evaluation of `deficiencyPlusFun`. -/
 @[simp] theorem deficiencyPlusFun_apply (n : {n : ℤ // n ≠ 0}) (x : ℝ) : deficiencyPlusFun n x =
     (1 - Complex.exp (2 * Real.pi * Complex.I * (n.1 : ℂ) * (x : ℂ))) / (x : ℂ) := (rfl)
 
@@ -206,7 +169,6 @@ private theorem hasDerivAt_deficiencyPlusFun (n : {n : ℤ // n ≠ 0}) {x : ℝ
   exact (hd_num.div (by simpa using (hasDerivAt_id x).ofReal_comp) hx0).congr_deriv
     (by dsimp only [w]; ring)
 
-/-- `deficiencyPlusFun n` is `C¹` on `(0, ∞)`. -/
 theorem contDiffOn_deficiencyPlusFun (n : {n : ℤ // n ≠ 0}) :
     ContDiffOn ℝ 1 (deficiencyPlusFun n) (Set.Ioi (0 : ℝ)) := by
   change ContDiffOn ℝ ((0 : ℕ) + 1) (deficiencyPlusFun n) (Set.Ioi (0 : ℝ))
@@ -225,7 +187,6 @@ theorem contDiffOn_deficiencyPlusFun (n : {n : ℤ // n ≠ 0}) :
   refine (contDiffOn_zero.2 hcont).congr fun x hx ↦ ?_
   rw [derivWithin_of_isOpen isOpen_Ioi hx, (hasDerivAt_deficiencyPlusFun n hx).deriv]
 
-/-- Differential identity `(D - i) g_n(x) = -4 π n e^{2π i n x}` on `(0, ∞)`. -/
 theorem dilationDiffFun_sub_I_deficiencyPlusFun (n : {n : ℤ // n ≠ 0}) {x : ℝ} (hx : 0 < x) :
     dilationDiffFun (deficiencyPlusFun n) x - Complex.I * deficiencyPlusFun n x =
       -4 * (Real.pi : ℂ) * (n.1 : ℂ) *
@@ -253,7 +214,6 @@ private theorem norm_one_sub_exp_mul_I_le (θ : ℝ) :
     (by simp)
   rw [norm_mul, norm_neg, Complex.norm_I, mul_one, Complex.norm_exp_ofReal_mul_I]
 
-/-- `deficiencyPlusFun n` belongs to `L²(ℝ₊)`. -/
 theorem memLp_deficiencyPlusFun (n : {n : ℤ // n ≠ 0}) :
     MemLp (deficiencyPlusFun n) 2 halfLineMeasure := by
   have hcont := (contDiffOn_deficiencyPlusFun n).continuousOn
@@ -287,13 +247,10 @@ theorem memLp_deficiencyPlusFun (n : {n : ℤ // n ≠ 0}) :
     exact (pow_le_pow_left₀ (norm_nonneg _) hb 2).trans_eq
       (by rw [div_pow, Real.rpow_neg hx0.le, Real.rpow_two]; ring)
 
-/-- `L²(ℝ₊)` class of the plus-deficiency mode `g_n(x) = (1 - e^{2π i n x}) / x`. -/
 def deficiencyPlusMode (n : {n : ℤ // n ≠ 0}) : HalfLineL2 :=
   (memLp_deficiencyPlusFun n).toLp (deficiencyPlusFun n)
-/-- Explicit formula for `deficiencyPlusMode`. -/
 theorem deficiencyPlusMode_def (n : {n : ℤ // n ≠ 0}) :
     deficiencyPlusMode n = (memLp_deficiencyPlusFun n).toLp (deficiencyPlusFun n) := (rfl)
-/-- Every `deficiencyPlusMode n` (`n ≠ 0`) lies in `ker(T† - i)`. -/
 theorem deficiencyPlusMode_mem_deficiencyPlus (n : {n : ℤ // n ≠ 0}) :
     deficiencyPlusMode n ∈ transportedMinimalOp.deficiencyPlus := by
   rw [LinearPMap.deficiencyPlus_def, deficiencyPlusMode_def]
@@ -306,7 +263,6 @@ theorem deficiencyPlusMode_mem_deficiencyPlus (n : {n : ℤ // n ≠ 0}) :
         (n.1 : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) by push_cast; ring,
     Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I n.1, mul_one]
 
-/-- Linear independence of `(deficiencyPlusMode n)_{n ∈ ℤ \ {0}}` in `L²(ℝ₊)`. -/
 theorem linearIndependent_deficiencyPlusMode : LinearIndependent ℂ deficiencyPlusMode := by
   rw [linearIndependent_iff']; intro F c hsum m hm
   have heq_pos := eqOn_zero_of_sum_toLp_eq_zero
@@ -319,8 +275,6 @@ theorem linearIndependent_deficiencyPlusMode : LinearIndependent ℂ deficiencyP
   refine (Finset.sum_congr rfl fun n _ ↦ ?_).trans h0
   rw [deficiencyPlusFun_apply]; field_simp [hx0]; ring
 
-/-- Minus-deficiency mode profile `g̃_n(x)` (`n ∈ ℤ \ {0}`), representing
-`-∫_x^∞ e^{2π i n t}/t dt` on `(0, ∞)` via its convergent integration-by-parts form. -/
 def deficiencyMinusFun (n : {n : ℤ // n ≠ 0}) (x : ℝ) : ℂ :=
   if 0 < x then
     Complex.exp (2 * Real.pi * Complex.I * (n.1 : ℂ) * (x : ℂ)) /
@@ -328,7 +282,6 @@ def deficiencyMinusFun (n : {n : ℤ // n ≠ 0}) (x : ℝ) : ℂ :=
       (2 * Real.pi * Complex.I * (n.1 : ℂ))⁻¹ * ∫ t in Set.Ioi x,
         Complex.exp (2 * Real.pi * Complex.I * (n.1 : ℂ) * (t : ℂ)) / ((t : ℂ) ^ 2)
   else 0
-/-- Explicit formula for `deficiencyMinusFun`. -/
 theorem deficiencyMinusFun_def (n : {n : ℤ // n ≠ 0}) (x : ℝ) : deficiencyMinusFun n x =
     if 0 < x then
       Complex.exp (2 * Real.pi * Complex.I * (n.1 : ℂ) * (x : ℂ)) /
@@ -336,7 +289,6 @@ theorem deficiencyMinusFun_def (n : {n : ℤ // n ≠ 0}) (x : ℝ) : deficiency
         (2 * Real.pi * Complex.I * (n.1 : ℂ))⁻¹ * ∫ t in Set.Ioi x,
           Complex.exp (2 * Real.pi * Complex.I * (n.1 : ℂ) * (t : ℂ)) / ((t : ℂ) ^ 2)
     else 0 := (rfl)
-/-- Evaluation of `deficiencyMinusFun` on `(0, ∞)`. -/
 theorem deficiencyMinusFun_of_pos (n : {n : ℤ // n ≠ 0}) {x : ℝ} (hx : 0 < x) :
     deficiencyMinusFun n x =
       Complex.exp (2 * Real.pi * Complex.I * (n.1 : ℂ) * (x : ℂ)) /
@@ -368,8 +320,6 @@ private theorem integrableOn_exp_div_sq_Ioi (n : {n : ℤ // n ≠ 0}) {x : ℝ}
   rw [norm_div, norm_cexp_two_pi_I_int_mul, norm_pow, Complex.norm_real,
     Real.norm_of_nonneg ht0.le, Real.rpow_neg ht0.le, Real.rpow_two, one_div]
 
-/-- Conditional improper-integral identity `g̃_n(x) = -lim_{R → ∞} ∫_x^R (e^{2π i n t} / t) dt`
-for `x > 0`. -/
 theorem tendsto_neg_intervalIntegral_deficiencyMinusFun (n : {n : ℤ // n ≠ 0}) {x : ℝ}
     (hx : 0 < x) :
     Tendsto (fun R : ℝ ↦ -∫ t in x..R,
@@ -429,7 +379,6 @@ private theorem deficiencyMinusFun_eq_add_intervalIntegral (n : {n : ℤ // n �
     linear_combination -(intervalIntegral.integral_add_adjacent_intervals hint_1x hint_xR)
   linear_combination tendsto_nhds_unique (Tendsto.congr' hev hdiff) tendsto_const_nhds
 
-/-- Pointwise derivative `(g̃_n)'(x) = e^{2π i n x} / x` on `(0, ∞)`. -/
 theorem hasDerivAt_deficiencyMinusFun (n : {n : ℤ // n ≠ 0}) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (deficiencyMinusFun n)
       (Complex.exp (2 * Real.pi * Complex.I * (n.1 : ℂ) * (x : ℂ)) / (x : ℂ)) x := by
@@ -446,7 +395,6 @@ theorem hasDerivAt_deficiencyMinusFun (n : {n : ℤ // n ≠ 0}) {x : ℝ} (hx :
   filter_upwards [isOpen_Ioi.mem_nhds hx] with y hy
   exact deficiencyMinusFun_eq_add_intervalIntegral n hy
 
-/-- `deficiencyMinusFun n` is `C¹` on `(0, ∞)`. -/
 theorem contDiffOn_deficiencyMinusFun (n : {n : ℤ // n ≠ 0}) :
     ContDiffOn ℝ 1 (deficiencyMinusFun n) (Set.Ioi (0 : ℝ)) := by
   change ContDiffOn ℝ ((0 : ℕ) + 1) (deficiencyMinusFun n) (Set.Ioi (0 : ℝ))
@@ -457,14 +405,12 @@ theorem contDiffOn_deficiencyMinusFun (n : {n : ℤ // n ≠ 0}) :
     (continuousOn_cexp_div_ofReal (2 * Real.pi * Complex.I * (n.1 : ℂ)))).congr fun x hx ↦ ?_
   rw [derivWithin_of_isOpen isOpen_Ioi hx, (hasDerivAt_deficiencyMinusFun n hx).deriv]
 
-/-- Differential identity `(D + i) g̃_n(x) = -2 i e^{2π i n x}` on `(0, ∞)`. -/
 theorem dilationDiffFun_add_I_deficiencyMinusFun (n : {n : ℤ // n ≠ 0}) {x : ℝ} (hx : 0 < x) :
     dilationDiffFun (deficiencyMinusFun n) x + Complex.I * deficiencyMinusFun n x =
       -2 * Complex.I * Complex.exp (2 * Real.pi * Complex.I * (n.1 : ℂ) * (x : ℂ)) := by
   have hx0 : (x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hx.ne'
   rw [dilationDiffFun_apply, (hasDerivAt_deficiencyMinusFun n hx).deriv]; field_simp [hx0]; ring
 
-/-- `deficiencyMinusFun n` belongs to `L²(ℝ₊)`. -/
 theorem memLp_deficiencyMinusFun (n : {n : ℤ // n ≠ 0}) :
     MemLp (deficiencyMinusFun n) 2 halfLineMeasure := by
   have hcont := (contDiffOn_deficiencyMinusFun n).continuousOn
@@ -536,13 +482,10 @@ theorem memLp_deficiencyMinusFun (n : {n : ℤ // n ≠ 0}) :
     exact (pow_le_pow_left₀ (norm_nonneg _) htot 2).trans_eq
       (by rw [mul_pow, Real.rpow_neg hx0.le, Real.rpow_two, inv_pow])
 
-/-- `L²(ℝ₊)` class of the minus-deficiency mode `g̃_n(x)`. -/
 def deficiencyMinusMode (n : {n : ℤ // n ≠ 0}) : HalfLineL2 :=
   (memLp_deficiencyMinusFun n).toLp (deficiencyMinusFun n)
-/-- Explicit formula for `deficiencyMinusMode`. -/
 theorem deficiencyMinusMode_def (n : {n : ℤ // n ≠ 0}) :
     deficiencyMinusMode n = (memLp_deficiencyMinusFun n).toLp (deficiencyMinusFun n) := (rfl)
-/-- Every `deficiencyMinusMode n` (`n ≠ 0`) lies in `ker(T† + i)`. -/
 theorem deficiencyMinusMode_mem_deficiencyMinus (n : {n : ℤ // n ≠ 0}) :
     deficiencyMinusMode n ∈ transportedMinimalOp.deficiencyMinus := by
   rw [LinearPMap.deficiencyMinus_def, deficiencyMinusMode_def]
@@ -556,7 +499,6 @@ theorem deficiencyMinusMode_mem_deficiencyMinus (n : {n : ℤ // n ≠ 0}) :
         (n.1 : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) by push_cast; ring,
     Complex.exp_add, Complex.exp_int_mul_two_pi_mul_I n.1, mul_one]
 
-/-- Linear independence of `(deficiencyMinusMode n)_{n ∈ ℤ \ {0}}` in `L²(ℝ₊)`. -/
 theorem linearIndependent_deficiencyMinusMode : LinearIndependent ℂ deficiencyMinusMode := by
   rw [linearIndependent_iff']; intro F c hsum m hm
   have heq_pos := eqOn_zero_of_sum_toLp_eq_zero
@@ -586,7 +528,6 @@ private theorem linearIndependent_submodule_mk {ι M : Type*} [AddCommGroup M] [
     simpa only [Submodule.coe_sum, Submodule.coe_smul, Submodule.coe_zero] using
       congrArg Subtype.val hc) i hi
 
-/-- Both deficiency indices of `transportedMinimalOp` are infinite (`≥ ℵ₀`). -/
 theorem aleph0_le_deficiencyIndices_transportedMinimalOp :
     Cardinal.aleph0 ≤ transportedMinimalOp.deficiencyIndexPlus ∧
       Cardinal.aleph0 ≤ transportedMinimalOp.deficiencyIndexMinus := by
@@ -597,19 +538,16 @@ theorem aleph0_le_deficiencyIndices_transportedMinimalOp :
     (linearIndependent_submodule_mk transportedMinimalOp.deficiencyMinus
       linearIndependent_deficiencyMinusMode
         deficiencyMinusMode_mem_deficiencyMinus).aleph0_le_rank⟩
-/-- `ker(T† - i)` is infinite-dimensional in `L²(ℝ₊)`. -/
 theorem not_finiteDimensional_deficiencyPlus_transportedMinimalOp :
     ¬ FiniteDimensional ℂ transportedMinimalOp.deficiencyPlus := fun _ ↦
   not_lt_of_ge aleph0_le_deficiencyIndices_transportedMinimalOp.1
     (LinearPMap.deficiencyIndexPlus_def transportedMinimalOp ▸
       Module.rank_lt_aleph0 ℂ transportedMinimalOp.deficiencyPlus)
-/-- `ker(T† + i)` is infinite-dimensional in `L²(ℝ₊)`. -/
 theorem not_finiteDimensional_deficiencyMinus_transportedMinimalOp :
     ¬ FiniteDimensional ℂ transportedMinimalOp.deficiencyMinus := fun _ ↦
   not_lt_of_ge aleph0_le_deficiencyIndices_transportedMinimalOp.2
     (LinearPMap.deficiencyIndexMinus_def transportedMinimalOp ▸
       Module.rank_lt_aleph0 ℂ transportedMinimalOp.deficiencyMinus)
-/-- Both deficiency indices of `formalBbmCoreOp` on `H̃_{η₀}` are infinite (`≥ ℵ₀`). -/
 theorem aleph0_le_deficiencyIndices_formalBbmCoreOp :
     Cardinal.aleph0 ≤ formalBbmCoreOp.deficiencyIndexPlus ∧
       Cardinal.aleph0 ≤ formalBbmCoreOp.deficiencyIndexMinus := by
@@ -623,57 +561,46 @@ theorem aleph0_le_deficiencyIndices_formalBbmCoreOp :
     LinearPMap.deficiencyPlus_def formalBbmCoreOp, LinearPMap.deficiencyMinus_def formalBbmCoreOp,
     ← (formalBbmCoreOpDeficiencyEquiv Complex.I).rank_eq,
     ← (formalBbmCoreOpDeficiencyEquiv (-Complex.I)).rank_eq]; exact ⟨hplus, hminus⟩
-/-- The positive deficiency subspace of `formalBbmCoreOp` on `H̃_{η₀}` is infinite-dimensional. -/
 theorem not_finiteDimensional_deficiencyPlus_formalBbmCoreOp :
     ¬ FiniteDimensional ℂ formalBbmCoreOp.deficiencyPlus := fun _ ↦
   not_lt_of_ge aleph0_le_deficiencyIndices_formalBbmCoreOp.1
     (LinearPMap.deficiencyIndexPlus_def formalBbmCoreOp ▸
       Module.rank_lt_aleph0 ℂ formalBbmCoreOp.deficiencyPlus)
-/-- The negative deficiency subspace of `formalBbmCoreOp` on `H̃_{η₀}` is infinite-dimensional. -/
 theorem not_finiteDimensional_deficiencyMinus_formalBbmCoreOp :
     ¬ FiniteDimensional ℂ formalBbmCoreOp.deficiencyMinus := fun _ ↦
   not_lt_of_ge aleph0_le_deficiencyIndices_formalBbmCoreOp.2
     (LinearPMap.deficiencyIndexMinus_def formalBbmCoreOp ▸
       Module.rank_lt_aleph0 ℂ formalBbmCoreOp.deficiencyMinus)
 
-/-! ### 2. Infinitely many self-adjoint realizations in `H̃_{η₀}` -/
-
-/-- `transportedMinimalOp` admits infinitely many distinct self-adjoint extensions in `L²(ℝ₊)`. -/
 theorem infinite_selfAdjointExtensions_transportedMinimalOp :
     {A : HalfLineL2 →ₗ.[ℂ] HalfLineL2 | transportedMinimalOp ≤ A ∧ IsSelfAdjoint A}.Infinite :=
   LinearPMap.infinite_selfAdjointExtensions_of_deficiencyIndexPlus_pos
     dense_transportedMinimalOp_domain transportedMinimalOp_le_dilationClosure
     isSelfAdjoint_dilationClosure
     (lt_of_lt_of_le Cardinal.aleph0_pos aleph0_le_deficiencyIndices_transportedMinimalOp.1)
-/-- `freeBbmRealization` is a self-adjoint realization of `formalBbmCoreOp` in `H̃_{η₀}`. -/
 theorem freeBbmRealization_mem_selfAdjointRealizations : freeBbmRealization ∈
     {H : BbmCompletion →ₗ.[ℂ] BbmCompletion | formalBbmCoreOp ≤ H ∧ IsSelfAdjoint H} :=
   ⟨formalBbmCoreOp_le_freeBbmRealization, isSelfAdjoint_freeBbmRealization⟩
-/-- `formalBbmCoreOp` admits infinitely many distinct self-adjoint realizations in `H̃_{η₀}`. -/
 theorem infinite_selfAdjointRealizations_formalBbmCoreOp :
     {H : BbmCompletion →ₗ.[ℂ] BbmCompletion | formalBbmCoreOp ≤ H ∧ IsSelfAdjoint H}.Infinite :=
   LinearPMap.infinite_selfAdjointExtensions_of_deficiencyIndexPlus_pos
     dense_formalBbmCoreOp_domain formalBbmCoreOp_le_freeBbmRealization
     isSelfAdjoint_freeBbmRealization
     (lt_of_lt_of_le Cardinal.aleph0_pos aleph0_le_deficiencyIndices_formalBbmCoreOp.1)
-/-- `transportedMinimalOp` does not have a unique self-adjoint extension in `L²(ℝ₊)`. -/
 theorem not_hasUniqueSelfAdjointExtension_transportedMinimalOp :
     ¬ transportedMinimalOp.HasUniqueSelfAdjointExtension :=
   LinearPMap.not_hasUniqueSelfAdjointExtension_of_deficiencyIndexPlus_pos
     dense_transportedMinimalOp_domain
     (lt_of_lt_of_le Cardinal.aleph0_pos aleph0_le_deficiencyIndices_transportedMinimalOp.1)
-/-- `transportedMinimalOp` is not essentially self-adjoint on `L²(ℝ₊)`. -/
 theorem not_isEssentiallySelfAdjoint_transportedMinimalOp :
     ¬ transportedMinimalOp.IsEssentiallySelfAdjoint :=
   LinearPMap.not_isEssentiallySelfAdjoint_of_deficiencyIndexPlus_pos
     (lt_of_lt_of_le Cardinal.aleph0_pos aleph0_le_deficiencyIndices_transportedMinimalOp.1)
-/-- `formalBbmCoreOp` does not select a unique self-adjoint realization in `H̃_{η₀}`. -/
 theorem not_hasUniqueSelfAdjointExtension_formalBbmCoreOp :
     ¬ formalBbmCoreOp.HasUniqueSelfAdjointExtension :=
   LinearPMap.not_hasUniqueSelfAdjointExtension_of_deficiencyIndexPlus_pos
     dense_formalBbmCoreOp_domain
     (lt_of_lt_of_le Cardinal.aleph0_pos aleph0_le_deficiencyIndices_formalBbmCoreOp.1)
-/-- `formalBbmCoreOp` is not essentially self-adjoint on `H̃_{η₀}`. -/
 theorem not_isEssentiallySelfAdjoint_formalBbmCoreOp :
     ¬ formalBbmCoreOp.IsEssentiallySelfAdjoint :=
   LinearPMap.not_isEssentiallySelfAdjoint_of_deficiencyIndexPlus_pos

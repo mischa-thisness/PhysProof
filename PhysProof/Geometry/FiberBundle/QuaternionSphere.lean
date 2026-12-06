@@ -1,19 +1,8 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Geometry.FiberBundle.SmoothPlanarConnection
 import Mathlib.Geometry.Manifold.Instances.Sphere
 
-/-!
-# A concrete manifold for unitary quaternion fibres
+/-! A concrete manifold for unitary quaternion fibres — The unit sphere in the quaternions is an inhabited nonabelian analytic Lie group. -/
 
-The unit sphere in the quaternions is an inhabited nonabelian analytic Lie
-group. Its inclusion differential has exactly the ambient tangent constraint
-used by the planar connection form. This is a concrete model, not a migration
-of the legacy principal-bundle interface.
--/
-set_option autoImplicit false
 noncomputable section
 open Set Metric
 open scoped Manifold ContDiff RealInnerProductSpace
@@ -38,7 +27,6 @@ theorem mem_unitary_iff (q : Quaternion ℝ) :
     rw [Unitary.mem_iff, Quaternion.star_mul_self, Quaternion.self_mul_star, hn]
     simp
 
-/-- This identification preserves the actual quaternion and multiplication. -/
 def unitaryEquiv : unitary (Quaternion ℝ) ≃* QuaternionSphere where
   toFun q := ⟨q, (mem_unitary_iff q).mp q.2⟩
   invFun q := ⟨q, (mem_unitary_iff q).mpr q.2⟩
@@ -84,7 +72,6 @@ theorem noncommutative : ∃ g h : QuaternionSphere, g * h ≠ h * g := by
   intro h
   exact quatI_not_commute_quatJ ((commute_iff_eq _ _).mpr (congrArg Subtype.val h))
 
-/-- The differentiated unitary equation is precisely orthogonality to the radius. -/
 theorem tangent_iff (g w : Quaternion ℝ) :
     SmoothPlanarConnection.IsUnitaryTangent g w ↔ inner ℝ g w = 0 := by
   have hsum : star w * g + star g * w = ((2 * inner ℝ g w : ℝ) : Quaternion ℝ) := by
@@ -106,8 +93,6 @@ theorem tangent_range (g : QuaternionSphere) (w : Quaternion ℝ) :
   exact Submodule.mem_orthogonal_singleton_iff_inner_right
     (𝕜 := ℝ) (u := (g : Quaternion ℝ)) (v := w)
 
-/-- Every ambient vector satisfying the unitary constraint comes from exactly
-one genuine manifold tangent vector. -/
 theorem existsUnique_tangent (g : QuaternionSphere) (w : Quaternion ℝ)
     (hw : SmoothPlanarConnection.IsUnitaryTangent (g : Quaternion ℝ) w) :
     ∃! v : TangentSpace (𝓡 3) g,
@@ -116,8 +101,6 @@ theorem existsUnique_tangent (g : QuaternionSphere) (w : Quaternion ℝ)
   obtain ⟨v, hv⟩ := (tangent_range g w).mpr hw
   exact ⟨v, hv, fun u hu => mfderiv_coe_sphere_injective g (hu.trans hv.symm)⟩
 
-/-- The previously proved horizontal ambient velocity has a unique actual
-sphere tangent representative. -/
 theorem horizontal_tangent (P : SmoothPlanarConnection (Quaternion ℝ))
     (x v : ℝ × ℝ) (g : QuaternionSphere) :
     ∃! w : TangentSpace (𝓡 3) g,
@@ -126,11 +109,9 @@ theorem horizontal_tangent (P : SmoothPlanarConnection (Quaternion ℝ))
           -(P.baseForm x v * (g : Quaternion ℝ)) :=
   existsUnique_tangent g _ (P.horizontal_isUnitaryTangent x v g)
 
-/-- The genuine differential of the sphere's ambient inclusion. -/
 def dInclude (g : QuaternionSphere) : TangentSpace (𝓡 3) g →L[ℝ] Quaternion ℝ :=
   mfderiv (𝓡 3) 𝓘(ℝ, Quaternion ℝ) ((↑) : QuaternionSphere → Quaternion ℝ) g
 
-/-- The planar form evaluated on the base tangent and the actual sphere tangent. -/
 def connectionForm (P : SmoothPlanarConnection (Quaternion ℝ)) (x : ℝ × ℝ)
     (g : QuaternionSphere) : ((ℝ × ℝ) × TangentSpace (𝓡 3) g) →L[ℝ] Quaternion ℝ :=
   (P.form x g).comp
@@ -147,7 +128,6 @@ theorem connectionForm_anti (P : SmoothPlanarConnection (Quaternion ℝ))
   apply P.form_anti
   exact (tangent_range g _).mp ⟨w, rfl⟩
 
-/-- Horizontality for a fixed base tangent selects a unique sphere tangent. -/
 theorem unique_horizontal (P : SmoothPlanarConnection (Quaternion ℝ))
     (x v : ℝ × ℝ) (g : QuaternionSphere) :
     ∃! w : TangentSpace (𝓡 3) g, connectionForm P x g (v, w) = 0 := by
@@ -157,8 +137,6 @@ theorem unique_horizontal (P : SmoothPlanarConnection (Quaternion ℝ))
   simp only [heq]
   convert horizontal_tangent P x v g using 1 <;> rfl
 
-/-- A skew quaternion generates a genuine vertical tangent and the connection
-form recovers that generator on this tangent. -/
 theorem vertical_tangent (P : SmoothPlanarConnection (Quaternion ℝ))
     (x : ℝ × ℝ) (g : QuaternionSphere) (ξ : Quaternion ℝ) (hξ : star ξ = -ξ) :
     ∃! w : TangentSpace (𝓡 3) g,
@@ -180,9 +158,6 @@ example : LieGroup (𝓡 3) ω QuaternionSphere := inferInstance
 example : ∃! w : TangentSpace (𝓡 3) (1 : QuaternionSphere),
     connectionForm SmoothPlanarConnection.linear (0, 1) 1 ((1, 0), w) = 0 :=
   unique_horizontal _ _ _ _
-#check unitaryEquiv
-#check tangent_range
-#check connectionForm
 assert_pure_kernel mem_unitary_iff
 assert_pure_kernel noncommutative
 assert_pure_kernel tangent_range

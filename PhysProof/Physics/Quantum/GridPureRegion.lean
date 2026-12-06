@@ -1,31 +1,15 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Physics.Quantum.GridBellControl
 import PhysProof.Physics.Quantum.GridComplementEntropy
 import PhysProof.Physics.Quantum.PureMarginal
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastInformationLoss
 
-/-!
-# A pure grid region decouples across every cut
+/-! A pure grid region decouples across every cut — If the actual marginal on `E` of a normalized grid vector is pure. -/
 
-If the actual marginal on `E` of a normalized grid vector is pure, the marginal
-on an arbitrary cut `A` factors across `A ∩ E` and `A \ E`. The finite coordinate
-maps below identify all four intersections with the original grid coordinates;
-the product marginal and entropy identity are conclusions, not hypotheses.
-
-Entropy additivity reuses the existing `entropy_product` theorem from
-`SpectrumBroadcastInformationLoss`. This leaf proves the grid reduction bridge.
-It does not assert a Bell-pair counting formula or a ground-state area law.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators ComplexOrder
 namespace PhysProof.GridQuantumState
 variable {L q : ℕ}
 
-/-- Glue configurations on two disjoint regions whose union is the specified region. -/
 def regionPartitionEquiv (S T U : Finset (Vertex L))
     (hST : Disjoint S T) (hU : S ∪ T = U) :
     RegionConfiguration q S × RegionConfiguration q T ≃ RegionConfiguration q U where
@@ -75,7 +59,6 @@ private theorem joinConfigurations_partition (S T U : Finset (Vertex L))
   · by_cases ht : v ∈ T <;>
       simp [joinConfigurations, regionPartitionEquiv, hs, ht, hu]
 
-/-- Tracing out one part of a partition recovers the actual reduction on the other. -/
 theorem reducedMState_partition_traceRight (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (S T U : Finset (Vertex L)) (hST : Disjoint S T) (hU : S ∪ T = U) :
     ((reducedMState Ω hΩ U).relabel (regionPartitionEquiv S T U hST hU)).traceRight =
@@ -107,7 +90,6 @@ private theorem regionPartitionEquiv_swap (S T U : Finset (Vertex L))
   · have ht := hu.resolve_left hs
     simp [regionPartitionEquiv, hs, ht]
 
-/-- The other partial trace recovers the second actual region reduction. -/
 theorem reducedMState_partition_traceLeft (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (S T U : Finset (Vertex L)) (hST : Disjoint S T) (hU : S ∪ T = U) :
     ((reducedMState Ω hΩ U).relabel (regionPartitionEquiv S T U hST hU)).traceLeft =
@@ -132,7 +114,6 @@ private theorem inter_sdiff_union (A E : Finset (Vertex L)) :
     (A ∩ E) ∪ (A \ E) = A := by ext v; simp only [Finset.mem_union,
       Finset.mem_inter, Finset.mem_sdiff]; tauto
 
-/-- The coordinates in a cut that lie inside and outside a second region. -/
 def cutRegionEquiv (A E : Finset (Vertex L)) :
     RegionConfiguration q (A ∩ E) × RegionConfiguration q (A \ E) ≃
       RegionConfiguration q A :=
@@ -165,7 +146,6 @@ private def cutExteriorEquiv (A E : Finset (Vertex L)) :
     exact Finset.mem_compl.mp hc (Finset.mem_union_right A (Finset.mem_sdiff.mp hd).1)) (by
     ext v; simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_compl]; tauto)
 
-/-- The two orders of splitting into four regions give the same original configuration. -/
 private theorem joinConfigurations_four_regions (A E : Finset (Vertex L))
     (x : RegionConfiguration q (A ∩ E)) (y : RegionConfiguration q (E \ A))
     (z : RegionConfiguration q (A \ E)) (w : RegionConfiguration q (A ∪ E)ᶜ) :
@@ -186,7 +166,6 @@ private theorem traceRight_relabel_factors {a b c d : Type*}
   change (∑ z : b, ρ.m (e x, f z) (e y, f z)) = ∑ z : d, ρ.m (e x, z) (e y, z)
   exact f.sum_comp (fun z => ρ.m (e x, z) (e y, z))
 
-/-- A pure marginal on `E` forces the actual `A` marginal to factor across that region. -/
 theorem reducedMState_eq_prod_of_pure_region (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A E : Finset (Vertex L)) (ψ : Ket (RegionConfiguration q E))
     (hE : reducedMState Ω hΩ E = MState.pure ψ) :
@@ -228,7 +207,6 @@ theorem reducedMState_eq_prod_of_pure_region (Ω : State L q) (hΩ : ‖Ω‖ = 
   simpa only [ρ, σ, regionCutEquiv, exteriorCutEquiv,
     reducedMState_partition_traceRight] using ht
 
-/-- Cut entropy splits additively when the actual region marginal is pure. -/
 theorem vonNeumannEntropy_eq_add_of_pure_region (Ω : State L q) (hΩ : ‖Ω‖ = 1)
     (A E : Finset (Vertex L)) (ψ : Ket (RegionConfiguration q E))
     (hE : reducedMState Ω hΩ E = MState.pure ψ) :
@@ -240,7 +218,6 @@ theorem vonNeumannEntropy_eq_add_of_pure_region (Ω : State L q) (hΩ : ‖Ω‖
     QuantumDarwinism.SpectrumBroadcastInformationLoss.entropy_product]
   rfl
 
--- Arbitrary pure factors give actual normalized grid inputs for every region and cut.
 example (A E : Finset (Vertex 2)) (ψ : Ket (RegionConfiguration 2 E))
     (ξ : Ket (RegionConfiguration 2 Eᶜ)) :
     vonNeumannEntropy (regionProductState E ψ ξ) A =
@@ -249,7 +226,6 @@ example (A E : Finset (Vertex 2)) (ψ : Ket (RegionConfiguration 2 E))
   exact vonNeumannEntropy_eq_add_of_pure_region _ (regionProductState_norm E ψ ξ)
     A E ψ (reducedMState_regionProductState E ψ ξ)
 
--- Empty and full partition parts remain valid configuration bijections.
 example (U : Finset (Vertex 2)) :
     RegionConfiguration 2 (∅ : Finset (Vertex 2)) × RegionConfiguration 2 U ≃
       RegionConfiguration 2 U :=
@@ -259,7 +235,6 @@ example (U : Finset (Vertex 2)) :
       RegionConfiguration 2 U :=
   regionPartitionEquiv _ _ _ (by simp) (by simp)
 
--- A genuine Bell endpoint is split off from a spectator on the second row.
 example : vonNeumannEntropy bellGridState {(0, 1), (1, 1)} = Real.log 2 := by
   have hE : reducedMState bellGridState bellGridState_norm bellEdge =
       MState.pure (reindexKet (regionSplitEquiv bellFirst_subset).symm bellNestedKet) :=
@@ -289,7 +264,6 @@ example : vonNeumannEntropy bellGridState {(0, 1), (1, 1)} = Real.log 2 := by
       reducedMState_productGround, Sᵥₙ_of_pure_zero]
   simpa [hz] using h
 
--- The purity premise cannot be supplied for a single entangled Bell endpoint.
 example : ¬ ∃ ψ : Ket (RegionConfiguration 2 ({(0, 1)} : Finset (Vertex 2))),
     reducedMState bellGridState bellGridState_norm {(0, 1)} = MState.pure ψ := by
   rintro ⟨ψ, hψ⟩
@@ -300,17 +274,10 @@ example : ¬ ∃ ψ : Ket (RegionConfiguration 2 ({(0, 1)} : Finset (Vertex 2)))
   have hp : 0 < Real.log 2 := Real.log_pos (by norm_num)
   linarith
 
-#check regionPartitionEquiv
-#check cutRegionEquiv
-#check reducedMState_eq_prod_of_pure_region
-#check vonNeumannEntropy_eq_add_of_pure_region
 assert_pure_kernel regionPartitionEquiv
 assert_pure_kernel reducedMState_partition_traceRight
 assert_pure_kernel reducedMState_partition_traceLeft
 assert_pure_kernel cutRegionEquiv
 assert_pure_kernel reducedMState_eq_prod_of_pure_region
 assert_pure_kernel vonNeumannEntropy_eq_add_of_pure_region
-#print axioms reducedMState_partition_traceRight
-#print axioms reducedMState_eq_prod_of_pure_region
-#print axioms vonNeumannEntropy_eq_add_of_pure_region
 end PhysProof.GridQuantumState

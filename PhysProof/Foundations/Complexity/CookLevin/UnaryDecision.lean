@@ -1,8 +1,8 @@
 import PhysProof.Foundations.Complexity.CookLevin.FramingMachine
 import PhysProof.Foundations.Complexity.CookLevin.ContextClosure
 
-/-! A clean serialized unary comparator. It drains both residual operands after
-an early mismatch, so composition receives only its Boolean output. -/
+/-! A clean serialized unary comparator. It drains both residual operands after an early mismatch, so composition receives only its Boolean output. -/
+
 namespace PhysProof.CookLevin.Machines.UnaryDecision
 open Turing
 open Complexity.Binary (Trace)
@@ -43,7 +43,6 @@ def machine (accept : Bool → Bool → Bool) : Machine where
   initial := (false,false)
   code := code accept
 
--- Expose the bundled machine types to Lean 4.36 tactic matching.
 attribute [local implicit_reducible] machine cfg
 
 variable (accept : Bool → Bool → Bool)
@@ -221,7 +220,6 @@ example : result (fun a b => a == b) (2,2) = true := rfl
 example : result (fun a b => a == b) (1,3) = false := rfl
 example : result (fun a b => a == b) (3,1) = false := rfl
 
-#check equality
 assert_pure_kernel rawProgram
 assert_pure_kernel equality
 end PhysProof.CookLevin.Machines.UnaryDecision

@@ -1,19 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarEuclideanDecay
 
-/-!
-# Spatial clustering for the actual public free-scalar vacuum net
-
-Spatial translations escaping every compact subset of three-space converge
-weakly to the actual vacuum projection on the completed Fock space. The
-one-particle coefficient is the Fourier transform of an earned integrable
-weighted L² product. Pure-tensor contraction and density give the completed
-result, then bounded-observable vacuum correlations factorize.
-
-This is qualitative clustering for each fixed pair of vectors or observables.
-It does not assert operator-norm decay or the uniform exponential spacelike
-estimate in `HKTheory.hasMassGap`. The operators are the explicit public
-Poincare representation; no private historical representation is identified.
--/
+/-! Spatial clustering for the actual public free-scalar vacuum net — Spatial translations escaping every compact subset of three-space converge weakly to the actual vacuum. -/
 
 noncomputable section
 open MeasureTheory Filter Set
@@ -26,13 +13,11 @@ open BoseFockSpace FockAntiunitary FockIsometricIntertwiner
 set_option allowUnsafeReducibility true in
 attribute [local reducible] BoseFockSpace ScalarFockSpace
 
-/-- A purely spatial translation, in the existing time-first coordinates. -/
 def spatialVector (a : PauliJordan.Momentum) : MinkowskiSpace :=
   Fin.cons 0 (WithLp.ofLp a)
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- The actual positive Fourier frequency retains the factor `2π`. -/
 theorem spatial_frequency (a p : PauliJordan.Momentum) :
     translationFrequency m hm (spatialVector a) p = 2 * Real.pi * inner ℝ p a := by
   unfold translationFrequency
@@ -53,13 +38,11 @@ private theorem density_measurable : Measurable (density m hm) :=
   Measurable.ennreal_ofReal (measurable_const.div (measurable_const.mul
     (onShellEnergy_contDiff m hm).continuous.measurable))
 
-/-- The actual amplitude is integrable, independently of Fourier integral conventions. -/
 theorem integrable_coefficient (f g : Lp ℂ 2 (massShellMeasure m hm)) :
     Integrable (fun p => (density m hm p).toReal • inner ℂ (f p) (g p)) volume :=
   UnboundedOperator.integrable_weighted_inner _ (density_measurable m hm)
     (Eventually.of_forall fun _ => ENNReal.ofReal_lt_top) f g
 
-/-- The phase-weighted Fourier integrand is genuinely integrable at every spatial translation. -/
 theorem integrable_phased_coefficient (a : PauliJordan.Momentum)
     (f g : Lp ℂ 2 (massShellMeasure m hm)) :
     Integrable (fun p => Complex.exp (Complex.I * ((2 * Real.pi * inner ℝ p a : ℝ) : ℂ)) *
@@ -70,7 +53,6 @@ theorem integrable_phased_coefficient (a : PauliJordan.Momentum)
         fun_prop).aestronglyMeasurable)
   exact Eventually.of_forall fun p => (Complex.norm_exp_I_mul_ofReal _).le
 
-/-- Exact convergent Fourier-integral representation of every one-particle coefficient. -/
 theorem inner_oneParticle_eq_integral (a : PauliJordan.Momentum)
     (f g : Lp ℂ 2 (massShellMeasure m hm)) :
     inner ℂ f (oneParticleTranslation m hm (spatialVector a) g) =
@@ -92,7 +74,6 @@ theorem inner_oneParticle_eq_integral (a : PauliJordan.Momentum)
     simp only [UnboundedOperator.phaseSymbol, spatial_frequency, one_mul]
     rfl
 
-/-- Actual mass-shell L² coefficients vanish in all spatial directions at infinity. -/
 theorem oneParticle_weakMixing (f g : OneParticleSpace m hm) :
     Tendsto (fun a : PauliJordan.Momentum =>
       inner ℂ f (oneParticleTranslation m hm (spatialVector a) g))
@@ -115,7 +96,6 @@ theorem oneParticle_weakMixing (f g : OneParticleSpace m hm) :
     push_cast
     ring
 
-/-- The public completed-Fock translation used by the actual algebra action. -/
 def spatialOperator (a : PauliJordan.Momentum) :
     BoseFockSpace (OneParticleSpace m hm) →L[ℂ] BoseFockSpace (OneParticleSpace m hm) :=
   poincare m hm (spatialVector a, 1)
@@ -139,7 +119,6 @@ private theorem dense_labels : Dense ((Submodule.span ℂ
   simpa only [Submodule.span_univ, Submodule.top_coe] using
     (dense_univ : Dense (Set.univ : Set (OneParticleSpace m hm)))
 
-/-- Every positive-degree pure tensor has weakly vanishing actual spatial orbit. -/
 theorem positive_pure_weakMixing (n : ℕ) (hn : 0 < n)
     (w : Fin n → OneParticleSpace m hm) (u : BoseFockSpace (OneParticleSpace m hm)) :
     Tendsto (fun a : PauliJordan.Momentum =>
@@ -175,7 +154,6 @@ private theorem pureSpan_limit (u v : BoseFockSpace (OneParticleSpace m hm))
   | smul c v _ hv =>
     simpa only [map_smul, inner_smul_right, mul_left_comm] using hv.const_mul c
 
-/-- Weak convergence to the vacuum projection on the entire completed Fock space. -/
 theorem spatial_weakMixing (u v : BoseFockSpace (OneParticleSpace m hm)) :
     Tendsto (fun a : PauliJordan.Momentum => inner ℂ u (spatialOperator m hm a v))
       (cocompact PauliJordan.Momentum)
@@ -219,8 +197,6 @@ theorem spatial_weakMixing (u v : BoseFockSpace (OneParticleSpace m hm)) :
 
 open FreeScalarVacuumAlgebraNet
 
-/-- Every fixed pair of actual bounded global observables has factorizing
-vacuum correlations under spatial translation. -/
 theorem vacuum_factorization (A B : globalAlgebra m hm) :
     Tendsto (fun a : PauliJordan.Momentum => vacuumState m hm
       (A * action m hm (spatialVector a, 1) B)) (cocompact PauliJordan.Momentum)
@@ -247,7 +223,6 @@ theorem vacuum_factorization (A B : globalAlgebra m hm) :
   rw [ContinuousLinearMap.adjoint_inner_left]
   rfl
 
-/-- Local observables inherit the same qualitative limit through their actual embeddings. -/
 theorem local_vacuum_factorization (O V : Set MinkowskiSpace)
     (A : regionAlgebra m hm O) (B : regionAlgebra m hm V) :
     Tendsto (fun a : PauliJordan.Momentum => vacuumState m hm
@@ -260,14 +235,11 @@ theorem local_vacuum_factorization (O V : Set MinkowskiSpace)
   ext i
   exact Fin.cases rfl (fun _ => rfl) i
 
-/-- The vacuum term in the weak limit is essential: its coefficient stays one. -/
 theorem vacuum_coefficient_control (a : PauliJordan.Momentum) :
     inner ℂ (vacuum (OneParticleSpace m hm))
       (spatialOperator m hm a (vacuum (OneParticleSpace m hm))) = 1 := by
   rw [spatialOperator_vacuum, vacuum_inner_self]
 
-/-- The actual orthogonal one-particle vector never decays in norm under
-spatial translation, even after subtraction of the vacuum projection. -/
 theorem no_norm_decay_control :
     ∃ f : SchwartzSpace4, massShellRestriction m hm f ≠ 0 ∧
       let Ψ := oneParticleEmbedding (OneParticleSpace m hm) (massShellRestriction m hm f)
@@ -286,8 +258,6 @@ theorem no_norm_decay_control :
   rw [hp, sub_zero]
   exact spatialOperator_norm m hm a _
 
-/-- A concrete centered nonscalar observable has strictly positive correlation
-at zero separation and correlation tending to zero at spatial infinity. -/
 theorem positive_clustering_control :
     ∃ B : globalAlgebra m hm, vacuumState m hm B = 0 ∧
       0 < (vacuumState m hm (star B * action m hm (spatialVector 0, 1) B)).re ∧
@@ -330,10 +300,6 @@ theorem positive_clustering_control :
     simpa only [hv, mul_zero] using (inner_smul_right v Ω c)
   · simpa only [hω, mul_zero] using vacuum_factorization m hm (star B) B
 
-#check spatial_weakMixing
-#check vacuum_factorization
-#check positive_clustering_control
-
 example (A B : globalAlgebra 1 one_pos) :
     Tendsto (fun a : PauliJordan.Momentum => vacuumState 1 one_pos
       (A * action 1 one_pos (spatialVector a, 1) B)) (cocompact PauliJordan.Momentum)
@@ -357,10 +323,5 @@ assert_pure_kernel spatialVector_zero
 assert_pure_kernel vacuum_coefficient_control
 assert_pure_kernel no_norm_decay_control
 assert_pure_kernel positive_clustering_control
-#print axioms oneParticle_weakMixing
-#print axioms spatial_weakMixing
-#print axioms vacuum_factorization
-#print axioms no_norm_decay_control
-#print axioms positive_clustering_control
 
 end PhysProof.FreeScalarSpatialClustering

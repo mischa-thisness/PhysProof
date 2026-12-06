@@ -25,105 +25,7 @@ import TauCeti.AlgebraicTopology.UniversalCover.Circle.NotSimplyConnected
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Riemannian.Geodesic.HopfRinow
 
-/-!
-# Contractible Manifolds and Stabilization by the Real Line
-
-This module develops foundations under standard Lean axioms for contractible smooth manifolds and
-Euclidean product stabilization $M \times \mathbb{R} \cong_{\mathrm{diff}} \mathbb{R}^{n+1}$:
-
-1. **Contractibility transfer and product retractions**:
-   contractibility passes to a factor of a product whenever the complementary factor is nonempty
-   (`PaperLib.Topology.Manifold.contractibleSpace_left_of_prod`,
-   `PaperLib.Topology.Manifold.contractibleSpace_right_of_prod`), and hence any space `M` whose
-   product `M × ℝ` is homeomorphic or homotopy equivalent to a contractible space is itself
-   contractible (`PaperLib.Topology.Manifold.contractibleSpace_of_homeomorph_prod_real`).
-2. **Euclidean stabilization (`PaperLib.Topology.Manifold.StabilizesToEuclidean`)**:
-   a smooth `n`-manifold `M` stabilizes to Euclidean space if `M × ℝ` is smoothly diffeomorphic to
-   `ℝⁿ⁺¹`. We establish its defining characterization, Euclidean model instances, diffeomorphism
-   invariance, and the necessity of contractibility
-   (`PaperLib.Topology.Manifold.StabilizesToEuclidean.contractibleSpace`) together with concrete
-   `[Nontrivial]` negative witnesses (`Circle` and all unit spheres `Sⁿ`).
-3. **Non-compactness of positive-dimensional contractible manifolds**:
-   no contractible Hausdorff topological `n`-manifold with `0 < n` is compact
-   (`PaperLib.Topology.Manifold.not_compactSpace_of_contractibleSpace_manifold`), proved via the
-   top singular homology isomorphism `Hₙ(M; ℤ) ≅ ℤ` for compact simply connected manifolds.
-4. **Unconditional low-dimensional classification and stabilization (`n = 0` and `n = 1`)**:
-   - `n = 0`: every nonempty connected Hausdorff smooth `0`-manifold is diffeomorphic to
-     `EuclideanSpace ℝ (Fin 0)`
-     (`PaperLib.Topology.Manifold.diffeomorphEuclideanSpaceZeroOfConnected`), yielding
-     `PaperLib.Topology.Manifold.contractibleManifoldStabilization_zero`. We also record the
-     concrete witness `PaperLib.Topology.Manifold.nonempty_contractible_zero_manifold` showing
-     that `ℝ⁰` is a contractible `0`-manifold not homeomorphic to `ℝ¹` or `ℝ²`.
-   - `n = 1`: every connected noncompact Hausdorff second-countable smooth `1`-manifold is smoothly
-     diffeomorphic to `EuclideanSpace ℝ (Fin 1)`
-     (`PaperLib.Topology.Manifold.diffeomorph_euclideanSpace_one_of_connected_noncompact`), proved
-     via a Nomizu--Ozeki complete smooth Riemannian metric
-     (`TauCeti.Manifold.exists_complete_contMDiffRiemannianMetric`) and a unit-speed all-time
-     maximal geodesic; this yields
-     `PaperLib.Topology.Manifold.contractibleManifoldStabilization_one`.
-
-## Main declarations
-
-- `PaperLib.Topology.Manifold.contractibleSpace_of_retract`,
-  `PaperLib.Topology.Manifold.contractibleSpace_left_of_prod`,
-  `PaperLib.Topology.Manifold.contractibleSpace_right_of_prod`,
-  `PaperLib.Topology.Manifold.contractibleSpace_of_homotopyEquiv_prod`,
-  `PaperLib.Topology.Manifold.contractibleSpace_of_homeomorph_prod_real`:
-  retraction and product-factor inheritance of contractibility.
-- `PaperLib.Topology.Manifold.euclideanProdRealCLE`,
-  `PaperLib.Topology.Manifold.euclideanProdRealCLE_apply`,
-  `PaperLib.Topology.Manifold.euclideanProdRealDiffeomorph`,
-  `PaperLib.Topology.Manifold.coe_euclideanProdRealDiffeomorph`,
-  `PaperLib.Topology.Manifold.coe_euclideanProdRealDiffeomorph_symm`,
-  `PaperLib.Topology.Manifold.euclideanProdRealDiffeomorph_apply`,
-  `PaperLib.Topology.Manifold.StabilizesToEuclidean`,
-  `PaperLib.Topology.Manifold.stabilizesToEuclidean_def`,
-  `PaperLib.Topology.Manifold.stabilizesToEuclidean_iff`,
-  `PaperLib.Topology.Manifold.stabilizesToEuclidean_euclideanSpace`,
-  `PaperLib.Topology.Manifold.StabilizesToEuclidean.of_diffeomorph`,
-  `PaperLib.Topology.Manifold.StabilizesToEuclidean.diffeomorph_iff`,
-  `PaperLib.Topology.Manifold.StabilizesToEuclidean.contractibleSpace`:
-  Euclidean stabilization predicate and API.
-- `PaperLib.Topology.Manifold.not_stabilizesToEuclidean_circle`,
-  `PaperLib.Topology.Manifold.not_stabilizesToEuclidean_sphere`:
-  `[Nontrivial]` negative non-vacuity witnesses.
-- `PaperLib.Topology.Manifold.not_compactSpace_of_contractibleSpace_manifold`: non-compactness of
-  positive-dimensional contractible manifolds.
-- `PaperLib.Topology.Manifold.ContractibleManifoldStabilization`,
-  `PaperLib.Topology.Manifold.contractibleManifoldStabilization_iff`:
-  the general stabilization property in dimension `n`.
-- `PaperLib.Topology.Manifold.diffeomorphEuclideanSpaceZeroOfConnected`,
-  `PaperLib.Topology.Manifold.diffeomorphEuclideanSpaceZeroOfConnected_apply`,
-  `PaperLib.Topology.Manifold.contractibleManifoldStabilization_zero`,
-  `PaperLib.Topology.Manifold.nonempty_contractible_zero_manifold`:
-  unconditional `n = 0` classification and stabilization.
-- `PaperLib.Topology.Manifold.exists_surjective_localDiffeomorph_periodic_of_connected_one`,
-  `PaperLib.Topology.Manifold.diffeomorph_real_of_connected_noncompact_one`,
-  `PaperLib.Topology.Manifold.diffeomorph_euclideanSpace_one_of_connected_noncompact`,
-  `PaperLib.Topology.Manifold.contractibleManifoldStabilization_one`: universal unit-speed
-  geodesic cover and unconditional `n = 1` classification and stabilization.
-
-## References
-
-* M. W. Hirsch, *Differential Topology*, Graduate Texts in Mathematics **33**, Springer,
-  New York, 1976, `doi:10.1007/978-1-4684-9449-5`.
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics **218**,
-  Springer, New York, 2012, `doi:10.1007/978-1-4419-9982-5`.
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, `ISBN:0-521-79540-0`.
-* J. H. C. Whitehead, *A certain open manifold whose group is unity*, The Quarterly Journal of
-  Mathematics (1935), `doi:10.1093/qmath/os-6.1.268`.
-* D. R. McMillan, *Cartesian products of contractible open manifolds*, Bulletin of the American
-  Mathematical Society (1961), `doi:10.1090/s0002-9904-1961-10662-9`.
-* K. Nomizu and H. Ozeki, *The Existence of Complete Riemannian Metrics*, Proceedings of the
-  American Mathematical Society (1961), `doi:10.1090/s0002-9939-1961-0133785-8`.
-* J. Stallings, *The Piecewise-Linear Structure of Euclidean Space*, Mathematical Proceedings of
-  the Cambridge Philosophical Society (1962), `doi:10.1017/s0305004100036756`.
-
-## Tags
-
-contractible manifold, Euclidean stabilization, smooth 1-manifold, Nomizu--Ozeki metric,
-Hopf--Rinow theorem
--/
+/-! Contractible Manifolds and Stabilization by the Real Line — This module develops foundations under standard Lean axioms for contractible smooth manifolds and. -/
 
 public section
 
@@ -134,15 +36,11 @@ universe u v
 
 namespace PaperLib.Topology.Manifold
 
-/-! ### 1. Contractibility Transfer and Product Retractions -/
-
 section ContractibilityTransfer
 
 variable {X Y M N : Type*} [TopologicalSpace X] [TopologicalSpace Y]
   [TopologicalSpace M] [TopologicalSpace N]
 
-/-- **Retracts of contractible spaces are contractible.** If `r : Y → X` and `i : X → Y` are
-continuous maps with `r ∘ i = id` and `Y` is contractible, then `X` is contractible. -/
 theorem contractibleSpace_of_retract [ContractibleSpace Y]
     (i : C(X, Y)) (r : C(Y, X)) (hri : r.comp i = ContinuousMap.id X) :
     ContractibleSpace X := by
@@ -159,8 +57,6 @@ theorem contractibleSpace_of_retract [ContractibleSpace Y]
     rfl
   rwa [hL, hR] at h1
 
-/-- If a product `M × N` is contractible and `N` is nonempty, then the left factor `M` is
-contractible (as a retract via `x ↦ (x, n₀)` and `Prod.fst`). -/
 theorem contractibleSpace_left_of_prod [ContractibleSpace (M × N)] [Nonempty N] :
     ContractibleSpace M := by
   obtain ⟨n₀⟩ := ‹Nonempty N›
@@ -169,8 +65,6 @@ theorem contractibleSpace_left_of_prod [ContractibleSpace (M × N)] [Nonempty N]
     ContinuousMap.fst
     (by ext x; rfl)
 
-/-- If a product `M × N` is contractible and `M` is nonempty, then the right factor `N` is
-contractible (as a retract via `y ↦ (m₀, y)` and `Prod.snd`). -/
 theorem contractibleSpace_right_of_prod [ContractibleSpace (M × N)] [Nonempty M] :
     ContractibleSpace N := by
   obtain ⟨m₀⟩ := ‹Nonempty M›
@@ -179,25 +73,19 @@ theorem contractibleSpace_right_of_prod [ContractibleSpace (M × N)] [Nonempty M
     ContinuousMap.snd
     (by ext y; rfl)
 
-/-- If a contractible space `X` is homotopy equivalent to `M × N` with `Nonempty N`, then `M` is
-contractible. -/
 theorem contractibleSpace_of_homotopyEquiv_prod [ContractibleSpace X] [Nonempty N]
     (e : X ≃ₕ M × N) : ContractibleSpace M := by
   have : ContractibleSpace (M × N) := e.symm.contractibleSpace
   exact contractibleSpace_left_of_prod (M := M) (N := N)
 
-/-- If a contractible space `X` is homeomorphic to `M × ℝ`, then `M` is contractible. -/
 theorem contractibleSpace_of_homeomorph_prod_real [ContractibleSpace X]
     (e : X ≃ₜ M × ℝ) : ContractibleSpace M :=
   contractibleSpace_of_homotopyEquiv_prod e.toHomotopyEquiv
 
 end ContractibilityTransfer
 
-/-! ### 2. Euclidean Product Stabilization -/
-
 section Stabilization
 
-/-- The canonical continuous linear equivalence identifying `ℝⁿ × ℝ` with `ℝⁿ⁺¹`. -/
 noncomputable def euclideanProdRealCLE (n : ℕ) :
     (EuclideanSpace ℝ (Fin n) × ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin (n + 1)) :=
   ((ContinuousLinearEquiv.refl ℝ (EuclideanSpace ℝ (Fin n))).prodCongr
@@ -205,7 +93,6 @@ noncomputable def euclideanProdRealCLE (n : ℕ) :
       (EuclideanSpace.equiv (Fin 1) ℝ).symm.toContinuousLinearEquiv)).trans
     (EuclideanSpace.finAddEquivProd (𝕜 := ℝ) (n := n) (m := 1)).symm.toContinuousLinearEquiv
 
-/-- Pointwise evaluation of `euclideanProdRealCLE` via `Fin.snoc`. -/
 theorem euclideanProdRealCLE_apply (n : ℕ) (p : EuclideanSpace ℝ (Fin n) × ℝ) :
     euclideanProdRealCLE n p =
       (EuclideanSpace.equiv (Fin (n + 1)) ℝ).symm (Fin.snoc p.1 p.2) := by
@@ -213,7 +100,6 @@ theorem euclideanProdRealCLE_apply (n : ℕ) (p : EuclideanSpace ℝ (Fin n) × 
   cases i using Fin.lastCases <;>
     simp [euclideanProdRealCLE, EuclideanSpace.finAddEquivProd, EuclideanSpace.sumEquivProd]
 
-/-- The canonical smooth diffeomorphism `(ℝⁿ × ℝ) ≃ₘ^∞ ℝⁿ⁺¹`. -/
 noncomputable def euclideanProdRealDiffeomorph (n : ℕ) :
     (EuclideanSpace ℝ (Fin n) × ℝ) ≃ₘ^∞⟮(𝓡 n).prod 𝓘(ℝ, ℝ), 𝓡 (n + 1)⟯
       EuclideanSpace ℝ (Fin (n + 1)) where
@@ -239,37 +125,30 @@ theorem coe_euclideanProdRealDiffeomorph_symm (n : ℕ) :
     ⇑(euclideanProdRealDiffeomorph n).symm = ⇑(euclideanProdRealCLE n).symm := by
   rfl
 
-/-- Pointwise evaluation of `euclideanProdRealDiffeomorph`. -/
 theorem euclideanProdRealDiffeomorph_apply (n : ℕ) (p : EuclideanSpace ℝ (Fin n) × ℝ) :
     euclideanProdRealDiffeomorph n p = euclideanProdRealCLE n p := by
   rfl
 
-/-- A smooth `n`-manifold `M` **stabilizes to Euclidean space** when `M × ℝ` is smoothly
-diffeomorphic to `ℝⁿ⁺¹`. -/
 def StabilizesToEuclidean (n : ℕ) (M : Type u) [TopologicalSpace M]
     [ChartedSpace (EuclideanSpace ℝ (Fin n)) M] : Prop :=
   Nonempty ((M × ℝ) ≃ₘ^∞⟮(𝓡 n).prod 𝓘(ℝ, ℝ), 𝓡 (n + 1)⟯ EuclideanSpace ℝ (Fin (n + 1)))
 
-/-- Definitional unfolding of `PaperLib.Topology.Manifold.StabilizesToEuclidean`. -/
 theorem stabilizesToEuclidean_def (n : ℕ) (M : Type u) [TopologicalSpace M]
     [ChartedSpace (EuclideanSpace ℝ (Fin n)) M] :
     StabilizesToEuclidean n M =
       Nonempty ((M × ℝ) ≃ₘ^∞⟮(𝓡 n).prod 𝓘(ℝ, ℝ), 𝓡 (n + 1)⟯ EuclideanSpace ℝ (Fin (n + 1))) := by
   rfl
 
-/-- Characterization of Euclidean product stabilization `M × ℝ ≃ₘ^∞ ℝⁿ⁺¹`. -/
 theorem stabilizesToEuclidean_iff {n : ℕ} {M : Type u} [TopologicalSpace M]
     [ChartedSpace (EuclideanSpace ℝ (Fin n)) M] :
     StabilizesToEuclidean n M ↔
       Nonempty ((M × ℝ) ≃ₘ^∞⟮(𝓡 n).prod 𝓘(ℝ, ℝ), 𝓡 (n + 1)⟯ EuclideanSpace ℝ (Fin (n + 1))) :=
   Iff.rfl
 
-/-- Euclidean space `ℝⁿ` stabilizes to `ℝⁿ⁺¹`. -/
 theorem stabilizesToEuclidean_euclideanSpace (n : ℕ) :
     StabilizesToEuclidean n (EuclideanSpace ℝ (Fin n)) :=
   ⟨euclideanProdRealDiffeomorph n⟩
 
-/-- Stabilization to Euclidean space transfers along smooth diffeomorphisms. -/
 theorem StabilizesToEuclidean.of_diffeomorph {n : ℕ}
     {M : Type u} [TopologicalSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin n)) M]
     {N : Type v} [TopologicalSpace N] [ChartedSpace (EuclideanSpace ℝ (Fin n)) N]
@@ -278,7 +157,6 @@ theorem StabilizesToEuclidean.of_diffeomorph {n : ℕ}
   obtain ⟨ψ⟩ := hM
   exact ⟨(φ.symm.prodCongr (Diffeomorph.refl 𝓘(ℝ, ℝ) ℝ ∞)).trans ψ⟩
 
-/-- Stabilization to Euclidean space is invariant under smooth diffeomorphism. -/
 theorem StabilizesToEuclidean.diffeomorph_iff {n : ℕ}
     {M : Type u} [TopologicalSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin n)) M]
     {N : Type v} [TopologicalSpace N] [ChartedSpace (EuclideanSpace ℝ (Fin n)) N]
@@ -286,7 +164,6 @@ theorem StabilizesToEuclidean.diffeomorph_iff {n : ℕ}
     StabilizesToEuclidean n M ↔ StabilizesToEuclidean n N :=
   ⟨fun h ↦ h.of_diffeomorph φ, fun h ↦ h.of_diffeomorph φ.symm⟩
 
-/-- Every smooth manifold that stabilizes to Euclidean space is contractible. -/
 theorem StabilizesToEuclidean.contractibleSpace {n : ℕ}
     {M : Type u} [TopologicalSpace M] [ChartedSpace (EuclideanSpace ℝ (Fin n)) M]
     (h : StabilizesToEuclidean n M) :
@@ -294,24 +171,18 @@ theorem StabilizesToEuclidean.contractibleSpace {n : ℕ}
   obtain ⟨φ⟩ := h
   exact contractibleSpace_of_homeomorph_prod_real φ.symm.toHomeomorph
 
-/-- `[Nontrivial]` negative witness: the circle `S¹` does not stabilize to `ℝ²`. -/
 theorem not_stabilizesToEuclidean_circle : ¬ StabilizesToEuclidean 1 Circle :=
   fun h ↦ Circle.not_contractibleSpace h.contractibleSpace
 
-/-- `[Nontrivial]` negative witness: for every `n : ℕ`, the unit sphere `Sⁿ ⊆ ℝⁿ⁺¹` does not
-stabilize to `ℝⁿ⁺¹`. -/
 theorem not_stabilizesToEuclidean_sphere (n : ℕ) :
     ¬ StabilizesToEuclidean n (sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) :=
   fun h ↦ not_contractibleSpace_sphere h.contractibleSpace
 
-/-- **Contractible manifold stabilization in dimension `n`**: every contractible Hausdorff
-second-countable smooth `n`-manifold `M` satisfies `M × ℝ ≃ₘ^∞ ℝⁿ⁺¹`. -/
 def ContractibleManifoldStabilization (n : ℕ) : Prop :=
   ∀ (M : Type u) [TopologicalSpace M] [T2Space M] [SecondCountableTopology M]
     [ChartedSpace (EuclideanSpace ℝ (Fin n)) M] [IsManifold (𝓡 n) ∞ M] [ContractibleSpace M],
     StabilizesToEuclidean n M
 
-/-- Characterization of `PaperLib.Topology.Manifold.ContractibleManifoldStabilization`. -/
 theorem contractibleManifoldStabilization_iff (n : ℕ) :
     ContractibleManifoldStabilization.{u} n ↔
       ∀ (M : Type u) [TopologicalSpace M] [T2Space M] [SecondCountableTopology M]
@@ -321,14 +192,8 @@ theorem contractibleManifoldStabilization_iff (n : ℕ) :
 
 end Stabilization
 
-/-! ### 3. Non-Compactness of Positive-Dimensional Contractible Manifolds -/
-
 section NonCompactness
 
-/-- **No contractible Hausdorff topological `n`-manifold with `0 < n` is compact.**
-A compact contractible `n`-manifold is simply connected, so for `n = m + 1` its top singular
-homology `Hₙ(M; ℤ)` is isomorphic to `ℤ` (`TauCeti.singularHomologyIsoOfSimplyConnectedSpace`),
-contradicting the vanishing of positive-degree singular homology of contractible spaces. -/
 theorem not_compactSpace_of_contractibleSpace_manifold {n : ℕ} (hn : 0 < n)
     {M : Type u} [TopologicalSpace M] [T2Space M]
     [ChartedSpace (EuclideanSpace ℝ (Fin n)) M] [ContractibleSpace M] :
@@ -357,12 +222,8 @@ theorem not_compactSpace_of_contractibleSpace_manifold {n : ℕ} (hn : 0 < n)
 
 end NonCompactness
 
-/-! ### 4. Dimension Zero: Classification and Stabilization -/
-
 section DimensionZero
 
-/-- Every nonempty connected Hausdorff smooth `0`-manifold is smoothly diffeomorphic to
-`EuclideanSpace ℝ (Fin 0)`. -/
 noncomputable def diffeomorphEuclideanSpaceZeroOfConnected
     {M : Type u} [TopologicalSpace M] [T2Space M] [ConnectedSpace M]
     [ChartedSpace (EuclideanSpace ℝ (Fin 0)) M] :
@@ -391,7 +252,6 @@ noncomputable def diffeomorphEuclideanSpaceZeroOfConnected
       contMDiff_toFun := contMDiff_const
       contMDiff_invFun := contMDiff_const }
 
-/-- Pointwise evaluation of `diffeomorphEuclideanSpaceZeroOfConnected`. -/
 @[simp]
 theorem diffeomorphEuclideanSpaceZeroOfConnected_apply
     {M : Type u} [TopologicalSpace M] [T2Space M] [ConnectedSpace M]
@@ -399,16 +259,11 @@ theorem diffeomorphEuclideanSpaceZeroOfConnected_apply
     diffeomorphEuclideanSpaceZeroOfConnected x = 0 :=
   Subsingleton.elim _ _
 
-/-- **Zero-dimensional stabilization**: every contractible Hausdorff smooth `0`-manifold
-stabilizes to `ℝ¹`. -/
 theorem contractibleManifoldStabilization_zero : ContractibleManifoldStabilization.{u} 0 := by
   intro M _ _ _ _ _ _
   exact (stabilizesToEuclidean_euclideanSpace 0).of_diffeomorph
     (diffeomorphEuclideanSpaceZeroOfConnected (M := M)).symm
 
-/-- Concrete witness documenting the `n = 0` case: `ℝ⁰` is a contractible Hausdorff second-countable
-smooth `0`-manifold (which is a single point, hence not homeomorphic to `ℝ¹` or `ℝ²`), and it
-stabilizes to `ℝ¹`. -/
 theorem nonempty_contractible_zero_manifold :
     ContractibleSpace (EuclideanSpace ℝ (Fin 0)) ∧
       StabilizesToEuclidean 0 (EuclideanSpace ℝ (Fin 0)) ∧
@@ -426,14 +281,10 @@ theorem nonempty_contractible_zero_manifold :
 
 end DimensionZero
 
-/-! ### 5. Dimension One: Classification and Stabilization of Noncompact 1-Manifolds -/
-
 section DimensionOne
 
 open TauCeti.Manifold
 
-/-- In a `1`-dimensional real inner product space, every vector is a scalar multiple of any
-nonzero vector. -/
 private theorem exists_smul_eq_of_finrank_eq_one {V : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] (hdim : finrank ℝ V = 1)
     {u : V} (hu : u ≠ 0) (w : V) : ∃ c : ℝ, c • u = w := by
@@ -443,7 +294,6 @@ private theorem exists_smul_eq_of_finrank_eq_one {V : Type*} [NormedAddCommGroup
   have hw : w ∈ Submodule.span ℝ {u} := htop ▸ Submodule.mem_top
   exact Submodule.mem_span_singleton.mp hw
 
-/-- In a `1`-dimensional real inner product space, two unit vectors are equal or opposite. -/
 private theorem eq_or_eq_neg_of_finrank_eq_one {V : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] (hdim : finrank ℝ V = 1)
     {u w : V} (hu : ‖u‖ = 1) (hw : ‖w‖ = 1) : w = u ∨ w = -u := by
@@ -454,10 +304,6 @@ private theorem eq_or_eq_neg_of_finrank_eq_one {V : Type*} [NormedAddCommGroup V
   · exact Or.inl (one_smul ℝ u)
   · exact Or.inr (neg_one_smul ℝ u)
 
-/-- **Universal smooth unit-speed geodesic cover of a connected smooth `1`-manifold**: every
-connected Hausdorff second-countable smooth `1`-manifold `M` admits a surjective smooth local
-diffeomorphism `γ : ℝ → M` such that any self-intersection `γ t₁ = γ t₂` forces `γ` to be
-`(t₂ - t₁)`-periodic. -/
 theorem exists_surjective_localDiffeomorph_periodic_of_connected_one
     {M : Type u} [TopologicalSpace M] [T2Space M] [SecondCountableTopology M] [ConnectedSpace M]
     [ChartedSpace (EuclideanSpace ℝ (Fin 1)) M] [IsManifold (𝓡 1) ∞ M] :
@@ -634,9 +480,6 @@ theorem exists_surjective_localDiffeomorph_periodic_of_connected_one
     have hγeq : γ t₁ = γ t₂ := WithMetric.ofWithMetric_injective heq
     exact congrArg WithMetric.ofWithMetric (hper_of_eq hγeq t)
 
-/-- **Classification of connected noncompact smooth `1`-manifolds (real-line form)**: every
-connected noncompact Hausdorff second-countable smooth `1`-manifold is smoothly diffeomorphic to
-`ℝ`. -/
 theorem diffeomorph_real_of_connected_noncompact_one
     {M : Type u} [TopologicalSpace M] [T2Space M] [SecondCountableTopology M] [ConnectedSpace M]
     (hnc : ¬ CompactSpace M) [ChartedSpace (EuclideanSpace ℝ (Fin 1)) M]
@@ -675,9 +518,6 @@ theorem diffeomorph_real_of_connected_noncompact_one
     exact hnc (isCompact_univ_iff.mp hcomp_univ)
   exact ⟨hγ_loc.diffeomorphOfBijective ⟨hγ_inj, hγ_surj⟩⟩
 
-/-- **Classification of connected noncompact smooth `1`-manifolds**: every connected noncompact
-Hausdorff second-countable smooth `1`-manifold is smoothly diffeomorphic to
-`EuclideanSpace ℝ (Fin 1)`. -/
 theorem diffeomorph_euclideanSpace_one_of_connected_noncompact
     {M : Type u} [TopologicalSpace M] [T2Space M] [SecondCountableTopology M] [ConnectedSpace M]
     (hnc : ¬ CompactSpace M) [ChartedSpace (EuclideanSpace ℝ (Fin 1)) M]
@@ -689,8 +529,6 @@ theorem diffeomorph_euclideanSpace_one_of_connected_noncompact
       (EuclideanSpace.equiv (Fin 1) ℝ).symm.toContinuousLinearEquiv
   exact ⟨Φ.symm.trans e.toDiffeomorph⟩
 
-/-- **One-dimensional stabilization**: every contractible Hausdorff second-countable smooth
-`1`-manifold stabilizes to `ℝ²` (in fact it is already smoothly diffeomorphic to `ℝ¹`). -/
 theorem contractibleManifoldStabilization_one : ContractibleManifoldStabilization.{u} 1 := by
   intro M _ _ _ _ _ _
   have hnc : ¬ CompactSpace M := not_compactSpace_of_contractibleSpace_manifold one_pos (M := M)

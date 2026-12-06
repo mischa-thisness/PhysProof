@@ -1,29 +1,8 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastConditionalIndependence
 import Mathlib.Topology.Algebra.Star.Unitary
 
-/- @dashboard
-id: finite_quantum_projective_discord
-label: Actual optimized projective discord
-phase: 6
-difficulty: hard
-blocks:
-blockedBy: spectrum_broadcast_conditional_independence
-desc: Actual measurement information has an attained optimum over all unitary bases.
-relevance: Supplies measured conditional entropy without altering the original opaque QD interface.
-integrity: 100
-findings: 0
-contagion: 0
----
-Measurements act on the first factor. Swap the state to measure the other side.
-The optimization is over complete rank-one projective measurements, not arbitrary
-POVMs. No converse classicality classification or common-pointer claim is made.
--/
+/-! Actual optimized projective discord — Actual measurement information has an attained optimum over all unitary bases. -/
 
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder MatrixOrder Kronecker
 
@@ -35,12 +14,10 @@ open SpectrumBroadcastDiagonalCriterion
 
 variable {a b : Type*} [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
 
-/-- Apply a basis-changing unitary only to the measured factor. -/
 def liftedUnitary (U : Matrix.unitaryGroup a ℂ) : Matrix.unitaryGroup (a × b) ℂ :=
   ⟨(U : Matrix a a ℂ) ⊗ₖ (1 : Matrix b b ℂ),
     Matrix.kronecker_mem_unitary U.property (by simp)⟩
 
-/-- The actual density matrix before the coordinate projective measurement. -/
 def rotated (ρ : MState (a × b)) (U : Matrix.unitaryGroup a ℂ) : MState (a × b) :=
   ρ.U_conj (liftedUnitary U)
 
@@ -106,11 +83,9 @@ theorem rotated_one (ρ : MState (a × b)) : rotated ρ 1 = ρ := by
   ext ⟨i,x⟩ ⟨j,y⟩
   simp [rotated_apply, Matrix.one_apply]
 
-/-- Actual measured mutual information in a chosen complete projective basis. -/
 def projectiveInformation (ρ : MState (a × b)) (U : Matrix.unitaryGroup a ℂ) : ℝ :=
   qMutualInfo (pointerDephase (rotated ρ U))
 
-/-- Information lost by this particular measurement; natural logarithms throughout. -/
 def projectiveLoss (ρ : MState (a × b)) (U : Matrix.unitaryGroup a ℂ) : ℝ :=
   qMutualInfo ρ - projectiveInformation ρ U
 
@@ -144,7 +119,6 @@ theorem projectiveLoss_bounds (ρ : MState (a × b)) (U : Matrix.unitaryGroup a 
   · exact sub_nonneg.mpr (projectiveInformation_le ρ U)
   · exact sub_le_self _ (projectiveInformation_nonneg ρ U)
 
-/-- A closed subset of a finite product of compact complex disks. -/
 theorem unitary_carrier_compact :
     IsCompact (Matrix.unitaryGroup a ℂ : Set (Matrix a a ℂ)) := by
   let K : Set (Matrix a a ℂ) := Set.pi Set.univ (fun _ : a =>
@@ -157,7 +131,6 @@ theorem unitary_carrier_compact :
   simpa only [Metric.mem_closedBall, dist_zero_right] using
     entry_norm_bound_of_unitary hU i j
 
-/-- Continuity is proved on the actual density matrix, without dividing by Born weights. -/
 theorem rotated_continuous (ρ : MState (a × b)) : Continuous (rotated ρ) := by
   have hk : Continuous (fun U : Matrix.unitaryGroup a ℂ =>
       U.val ⊗ₖ (1 : Matrix b b ℂ)) := by
@@ -191,7 +164,6 @@ theorem projectiveInformation_continuous (ρ : MState (a × b)) :
     ((Sᵥₙ_continuous.comp hL).add (Sᵥₙ_continuous.comp hR)).sub Sᵥₙ_continuous
   exact hI.comp (hD.comp (rotated_continuous ρ))
 
-/-- The all-unitary measurement optimization has an actual maximizer. -/
 theorem exists_optimal_basis (ρ : MState (a × b)) :
     ∃ U, ∀ V, projectiveInformation ρ V ≤ projectiveInformation ρ U := by
   letI : CompactSpace (Matrix.unitaryGroup a ℂ) :=
@@ -201,11 +173,9 @@ theorem exists_optimal_basis (ρ : MState (a × b)) :
       ⟨1, Set.mem_univ _⟩ (projectiveInformation_continuous ρ).continuousOn
   exact ⟨U, fun V => hU (Set.mem_univ V)⟩
 
-/-- Supremum of actual measured information over every complete unitary basis. -/
 def projectiveClassicalCorrelation (ρ : MState (a × b)) : ℝ :=
   sSup (Set.range (projectiveInformation ρ))
 
-/-- Optimized projective discord on the first factor; no arbitrary-POVM identification. -/
 def projectiveDiscord (ρ : MState (a × b)) : ℝ :=
   qMutualInfo ρ - projectiveClassicalCorrelation ρ
 
@@ -244,7 +214,6 @@ theorem discord_minimum (ρ : MState (a × b)) :
   intro V
   exact sub_le_sub_left (information_le_correlation ρ V) _
 
-/-- Products have no correlations for any measurement to preserve or destroy. -/
 theorem product_control (ρ : MState a) (σ : MState b) :
     (∀ U, projectiveInformation (ρ.prod σ) U = 0) ∧
       projectiveClassicalCorrelation (ρ.prod σ) = 0 ∧
@@ -257,7 +226,6 @@ theorem product_control (ρ : MState a) (σ : MState b) :
   exact ⟨fun U => le_antisymm (hI ▸ projectiveInformation_le (ρ.prod σ) U)
     (projectiveInformation_nonneg _ _),hC,by simp [projectiveDiscord,hI,hC]⟩
 
-/-- An actual cq state is preserved by the coordinate measurement on its classical side. -/
 theorem cq_zero_discord (p : ProbDistribution a) (τ : a → MState b) :
     projectiveClassicalCorrelation (cqState p τ) = qMutualInfo (cqState p τ) ∧
       projectiveDiscord (cqState p τ) = 0 := by
@@ -267,7 +235,6 @@ theorem cq_zero_discord (p : ProbDistribution a) (τ : a → MState b) :
     (h ▸ information_le_correlation (cqState p τ) 1)
   exact ⟨hC,by simp only [projectiveDiscord,hC,sub_self]⟩
 
-/-- Positive classical information with three genuinely mixed, active records. -/
 theorem mixed_cq_control :
     projectiveClassicalCorrelation
         (cqState (ProbDistribution.uniform : ProbDistribution (Fin 3)) mixedTriple) = Real.log 3 ∧
@@ -283,14 +250,12 @@ theorem mixed_cq_control :
   exact ⟨he,h.2,he.symm ▸ Real.log_pos (by norm_num),
     FiniteQuantumPerfectRecords.blockRecord_mixed⟩
 
-/-- At a zero Born weight the actual block and weighted conditional entropy vanish. -/
 theorem inactive_outcome (ρ : MState (a × b)) (U : Matrix.unitaryGroup a ℂ)
     (k : a) (hk : pointerPrior (rotated ρ U) k = 0) :
     principalBlock (rotated ρ U) k = 0 ∧
       (pointerPrior (rotated ρ U) k : ℝ) * Sᵥₙ (pointerConditional (rotated ρ U) k) = 0 :=
   ⟨principalBlock_zero _ _ hk,by simp [hk]⟩
 
-/-- A pure conditional Bell record is constructed without division by an outcome weight. -/
 def rotatedBellRecord (U : Matrix.unitaryGroup (Fin 2) ℂ) (k : Fin 2) : MState (Fin 2) :=
   (MState.pure (Ket.basis k)).U_conj (Matrix.UnitaryGroup.transpose U)
 
@@ -340,7 +305,6 @@ theorem bell_projective_information (U : Matrix.unitaryGroup (Fin 2) ℂ) :
     MState.uniform,Sᵥₙ_ofClassical,Hₛ_uniform]
   norm_num
 
-/-- Every complete projective basis loses log 2 of the actual Bell mutual information. -/
 theorem bell_all_bases_control :
     (∀ U, projectiveInformation bellDensity U = Real.log 2 ∧
       projectiveLoss bellDensity U = Real.log 2) ∧
@@ -354,11 +318,9 @@ theorem bell_all_bases_control :
   · rw [projectiveLoss,bell_exact_mutualInfo_control,bell_projective_information]; ring
   · rw [hD]; exact Real.log_pos (by norm_num)
 
-/-- Two distinct nonorthogonal pure system states paired with classical environment labels. -/
 def orientationRecords : Fin 2 → MState (Fin 2) :=
   ![basisRecord 0,MState.pure coherentPointerKet]
 
-/-- The system is first, and the environment is the classical second factor. -/
 def orientationState : MState (Fin 2 × Fin 2) :=
   (cqState fairWeights orientationRecords).SWAP
 
@@ -396,7 +358,6 @@ theorem orientation_offdiagonal : orientationState.m (0,1) (1,1) = (6/25 : ℂ) 
     rw [fairWeights_apply]; norm_num
   norm_num [hp,orientationRecords,MState.pure_apply,coherentPointerKet,Ket.apply,map_ofNat]
 
-/-- Environment zero discord does not assert invariance in the chosen system basis. -/
 theorem orientation_control :
     projectiveDiscord orientationState.SWAP = 0 ∧
       qMutualInfo orientationState = Sᵥₙ orientationState.traceRight ∧
@@ -409,7 +370,6 @@ theorem orientation_control :
     rw [pointerDephase_apply,orientation_offdiagonal] at hh
     norm_num at hh
 
-/-- An actually inactive entangled record remains unrestricted, with zero realized block. -/
 theorem inactive_control :
     projectiveDiscord (cqState (ProbDistribution.constant (0 : Fin 2)) inactiveQuantumBlocks) = 0 ∧
       principalBlock (cqState (ProbDistribution.constant (0 : Fin 2)) inactiveQuantumBlocks) 1 = 0 ∧
@@ -417,9 +377,6 @@ theorem inactive_control :
   ⟨(cq_zero_discord _ _).2,SpectrumBroadcastPointerDephasing.inactive_control.1,
     SpectrumBroadcastPointerDephasing.inactive_control.2.1⟩
 
-#check projectiveInformation_born
-#check correlation_attained
-#check discord_minimum
 assert_pure_kernel liftedUnitary
 assert_pure_kernel rotated
 assert_pure_kernel rotated_apply
@@ -463,13 +420,4 @@ assert_pure_kernel orientation_information
 assert_pure_kernel orientation_offdiagonal
 assert_pure_kernel orientation_control
 assert_pure_kernel inactive_control
-#print axioms rotated_information
-#print axioms projectiveInformation_born
-#print axioms correlation_attained
-#print axioms discord_minimum
-#print axioms product_control
-#print axioms mixed_cq_control
-#print axioms bell_all_bases_control
-#print axioms orientation_control
-#print axioms inactive_control
 end PhysProof.QuantumDarwinism.FiniteQuantumProjectiveDiscord

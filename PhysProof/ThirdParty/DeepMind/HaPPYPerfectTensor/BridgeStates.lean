@@ -27,81 +27,7 @@ import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Matrix.Mul
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
-/-!
-# Bridge States, Completeness, Identity Resolution, and the Master Equation
-
-This module formalizes the qubit bridge-state calculus and master-equation characterization of
-`SU(2)`-invariant perfect tensors from Section 4 (`Chapters/sufficient_cond.tex`, lines 1–68) and
-Appendix B (`Chapters/thetaNet.tex`, lines 64–110, and `Chapters/master_eq.tex`, lines 1–43) of
-Mansuroglu and Sahlmann (`arXiv:2210.02483v1`) under standard Lean axioms.
-
-Throughout, `d : ℕ` denotes twice the coupled `SU(2)` spin quantum number (`d = 2j`), while
-`m₁ + 1` and `m₂ + 1` denote the numbers of input and output spin-`1/2` legs across a bipartition.
-
-## Main declarations
-
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.BridgeIndex`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.bridgeOp`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.bridgeKetOfEquiv`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.bridgeKet`:
-  bridge-state index bundles, `SU(2)`-equivariant bridge matrices, and multipartite bridge kets
-  across arbitrary and standard `(m₁ + 1, m₂ + 1)` bipartitions (Definition 4.1).
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.thetaConcat`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.concatSpinPath`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.bridgeOp_conjTranspose_mul`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.inner_bridgeKetOfEquiv`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.linearIndependent_bridgeKetOfEquiv`:
-  concatenated theta-network evaluation, operator contraction identity, Hilbert–Schmidt
-  orthogonality, and linear independence of bridge states (Lemma B.4).
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.bridgeCoeff`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sum_bridgeCoeff_smul_bridgeKetOfEquiv`:
-  completeness of the bridge-state basis on the space of `SU(2)`-invariant qubit tensors.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sum_thetaNetwork_div_thetaConcat_bridgeOp`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sum_balanced_bridgeOp_eq_one`:
-  decomposition of the `(m + 1)`-qubit identity into balanced bridge operators (Lemma B.6).
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.bipartitionOp_adjoint_comp_eq_smul_iff_master`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_iff_master_equation`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.norm_sq_bridgeCoeff_maxSpinPath`:
-  the Master Equation characterization of `SU(2)`-invariant perfect qubit tensors (Theorem 4.4) and
-  the maximal-spin bridge coefficient modulus formula `|c_{j_max, j_max}|^2 = λ` (Corollary 4.5).
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.fiveValentSpinOnePairs`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.card_fiveValentSpinOnePairs`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.integral_character_symPower_two_pow_five`:
-  enumeration of admissible intermediate spin pairs for a 5-valent spin-`1` bridge coupling
-  (Remark B.7).
-
-## Source correspondence
-
-* `Chapters/sufficient_cond.tex`:
-  - Definition 4.1 (, eq. ): `BridgeIndex`,
-    `bridgeOp`, `bridgeKetOfEquiv`, `bridgeKet`, `isInvariantTensor_bridgeKetOfEquiv`.
-  - Bridge-state basis expansion (eq. ): `bridgeCoeff`,
-    `sum_bridgeCoeff_smul_bridgeKetOfEquiv`.
-  - Theorem 4.4 (, eq. ):
-    `bipartitionOp_adjoint_comp_eq_smul_iff_master`, `isPerfectTensor_iff_master_equation`,
-    `isPerfectTensor_iff_canonical_master_equation`.
-  - Corollary 4.5: `eq_maxSpinPath`, `instUniqueSpinPathMax`,
-    `norm_sq_bridgeCoeff_maxSpinPath`, `norm_sq_stdBridgeCoeff_maxSpinPath`.
-* `Chapters/thetaNet.tex`:
-  - Lemma B.4 (orthogonality and theta-network norm): `thetaConcat`, `concatSpinPath`,
-    `thetaVal_concatSpinPath`, `inner_bridgeKetOfEquiv`, `norm_sq_bridgeKetOfEquiv`.
-  - Lemma B.6: `sum_thetaNetwork_div_thetaConcat_bridgeOp`,
-    `sum_balanced_bridgeOp_eq_one`.
-* `Chapters/master_eq.tex`:
-  - Proof of Theorem 4.4 (eqs. , ):
-    `bridgeOp_conjTranspose_mul`, `thetaNetwork_div_thetaConcat`.
-  - Remark B.7: `fiveValentSpinOnePairs`,
-    `fiveValentSpinOnePairs_eq`, `card_fiveValentSpinOnePairs`,
-    `not_mem_fiveValentSpinOnePairs_zero_two`, `integral_character_symPower_two_pow_five`.
-
-## Formalization Notes
-
-* In Remark B.7 (`Chapters/master_eq.tex`, lines 32–43 of `arXiv:2210.02483v1`), the illustrative
-  list of intermediate spin pairs `(j, k)` for a 5-valent spin-`1` `SU(2)`-invariant tensor includes
-  `(0, 2)` and states that there are seven coefficients. At the central trivalent vertex coupling
-  `(j, 1, k)`, Clebsch–Gordan selection (`|j - k| ≤ 1 ≤ j + k`) excludes `(0, 2)` just as it
-  excludes `(2, 0)` (`not_mem_fiveValentSpinOnePairs_zero_two`), leaving the symmetric 6-element set
-  `{(0, 1), (1, 0), (1, 1), (1, 2), (2, 1), (2, 2)}` (`fiveValentSpinOnePairs_eq`,
-  `card_fiveValentSpinOnePairs`), in agreement with the Haar character integral
-  `∫ g, ((symPower 2).character g) ^ 5 = 6` (`integral_character_symPower_two_pow_five`).
--/
+/-! Bridge States, Completeness, Identity Resolution, and the Master Equation — This module formalizes the qubit bridge-state calculus and master-equation characterization of. -/
 
 public section
 noncomputable section
@@ -111,18 +37,14 @@ open scoped InnerProductSpace
 
 namespace PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor
 
-/-! ### 1. Spin-path degree bounds, bridge indices, bridge operators, and bridge kets -/
-
 section BridgeDefinitions
 
-/-- Every `SpinPath m d` on `m + 1` spin-`1/2` wires has final doubled spin `d ≤ m + 1`. -/
 theorem spinPath_le {m d : ℕ} (p : SpinPath m d) : d ≤ m + 1 := by
   induction p with
   | base => exact le_rfl
   | up _ ih => omega
   | down _ ih => omega
 
-/-- Every maximal-spin path in `SpinPath m (m + 1)` equals `maxSpinPath m`. -/
 theorem eq_maxSpinPath {m : ℕ} (p : SpinPath m (m + 1)) : p = maxSpinPath m := by
   induction m with
   | zero => cases p; exact maxSpinPath_zero.symm
@@ -131,7 +53,6 @@ theorem eq_maxSpinPath {m : ℕ} (p : SpinPath m (m + 1)) : p = maxSpinPath m :=
     | up q => rw [maxSpinPath_succ, ih q]
     | down q => exfalso; have hq := spinPath_le q; omega
 
-/-- `SpinPath m (m + 1)` has `maxSpinPath m` as its unique inhabitant. -/
 instance instUniqueSpinPathMax (m : ℕ) : Unique (SpinPath m (m + 1)) where
   default := maxSpinPath m
   uniq := eq_maxSpinPath
@@ -139,13 +60,9 @@ instance instUniqueSpinPathMax (m : ℕ) : Unique (SpinPath m (m + 1)) where
 theorem subsingleton_spinPath_max (m : ℕ) : Subsingleton (SpinPath m (m + 1)) :=
   inferInstance
 
-/-- Index bundle of `SU(2)`-invariant qubit bridge states across an `(m₁ + 1, m₂ + 1)` bipartition,
-pairing the shared coupled doubled spin `d` with `(SpinPath m₁ d × SpinPath m₂ d)`. -/
 abbrev BridgeIndex (m₁ m₂ : ℕ) : Type :=
   Σ d : ℕ, SpinPath m₁ d × SpinPath m₂ d
 
-/-- Bounded-spin equivalence identifying `BridgeIndex m₁ m₂` with a finite sigma type over
-`Fin (m₁ + 2)`. -/
 def bridgeIndexFinEquiv (m₁ m₂ : ℕ) :
     (Σ d : Fin (m₁ + 2), SpinPath m₁ d.val × SpinPath m₂ d.val) ≃ BridgeIndex m₁ m₂ where
   toFun q := ⟨q.1.val, q.2⟩
@@ -153,8 +70,6 @@ def bridgeIndexFinEquiv (m₁ m₂ : ℕ) :
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- Bounded-spin equivalence identifying `PackedSpinPath m` with a finite sigma type over
-`Fin (m + 2)`. -/
 def packedSpinPathFinEquiv (m : ℕ) :
     (Σ d : Fin (m + 2), SpinPath m d.val) ≃ PackedSpinPath m where
   toFun q := ⟨q.1.val, q.2⟩
@@ -162,15 +77,12 @@ def packedSpinPathFinEquiv (m : ℕ) :
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- Decidable equality on `BridgeIndex m₁ m₂`. -/
 instance instDecidableEqBridgeIndex (m₁ m₂ : ℕ) : DecidableEq (BridgeIndex m₁ m₂) :=
   inferInstance
 
-/-- Finite enumeration of `BridgeIndex m₁ m₂`. -/
 instance instFintypeBridgeIndex (m₁ m₂ : ℕ) : Fintype (BridgeIndex m₁ m₂) :=
   Fintype.ofEquiv _ (bridgeIndexFinEquiv m₁ m₂)
 
-/-- Summation over `PackedSpinPath m` decomposes by final doubled spin `d < m + 2`. -/
 theorem sum_packedSpinPath {M : Type*} [AddCommMonoid M] (m : ℕ)
     (f : PackedSpinPath m → M) :
     (∑ s : PackedSpinPath m, f s) =
@@ -178,8 +90,6 @@ theorem sum_packedSpinPath {M : Type*} [AddCommMonoid M] (m : ℕ)
   rw [← Equiv.sum_comp (packedSpinPathFinEquiv m), Fintype.sum_sigma, ← Fin.sum_univ_eq_sum_range]
   rfl
 
-/-- Summation over `BridgeIndex m₁ m₂` decomposes over `d < m₁ + 2` and pairs `(j, k)` of spin
-paths with final doubled spin `d`. -/
 theorem sum_bridgeIndex {M : Type*} [AddCommMonoid M] (m₁ m₂ : ℕ)
     (f : BridgeIndex m₁ m₂ → M) :
     (∑ p : BridgeIndex m₁ m₂, f p) =
@@ -187,13 +97,10 @@ theorem sum_bridgeIndex {M : Type*} [AddCommMonoid M] (m₁ m₂ : ℕ)
   rw [← Equiv.sum_comp (bridgeIndexFinEquiv m₁ m₂), Fintype.sum_sigma, ← Fin.sum_univ_eq_sum_range]
   exact Finset.sum_congr rfl fun _ _ ↦ Fintype.sum_prod_type _
 
-/-- Bridge operator `(stepMap p.2.2)ᴴ * stepMap p.2.1` mapping `(ℂ²)^{⊗ (m₁ + 1)}` to
-`(ℂ²)^{⊗ (m₂ + 1)}` through the coupled spin-`(p.1 / 2)` channel (Definition 4.1). -/
 def bridgeOp {m₁ m₂ : ℕ} (p : BridgeIndex m₁ m₂) :
     Matrix (Fin (m₂ + 1) → Fin 2) (Fin (m₁ + 1) → Fin 2) ℂ :=
   (stepMap p.2.2)ᴴ * stepMap p.2.1
 
-/-- Definitional expansion of `bridgeOp`. -/
 theorem bridgeOp_def {m₁ m₂ : ℕ} (p : BridgeIndex m₁ m₂) :
     bridgeOp p = (stepMap p.2.2)ᴴ * stepMap p.2.1 := by rfl
 
@@ -229,18 +136,15 @@ private lemma stepMap_conjTranspose_su2_equivariant {m d : ℕ} (p : SpinPath m 
   have hconj := congrArg Matrix.conjTranspose (stepMap_su2_equivariant p g⁻¹)
   simpa only [Matrix.conjTranspose_mul, Matrix.piKronecker_conjTranspose, hg_inv] using hconj.symm
 
-/-- `SU(2)`-equivariance of every bridge operator `bridgeOp p`. -/
 theorem bridgeOp_su2_equivariant {m₁ m₂ : ℕ} (p : BridgeIndex m₁ m₂) (g : SU2) :
     (Matrix.piKronecker fun _ : Fin (m₂ + 1) ↦ (g : Matrix (Fin 2) (Fin 2) ℂ)) * bridgeOp p =
       bridgeOp p * (Matrix.piKronecker fun _ : Fin (m₁ + 1) ↦ (g : Matrix (Fin 2) (Fin 2) ℂ)) := by
   rw [bridgeOp_def, ← Matrix.mul_assoc, stepMap_conjTranspose_su2_equivariant p.2.2 g,
     Matrix.mul_assoc, stepMap_su2_equivariant p.2.1 g, ← Matrix.mul_assoc]
 
-/-- Standard first-block subset `{0, …, m₁}` inside `Fin ((m₁ + 1) + (m₂ + 1))`. -/
 def stdLeftSet (m₁ m₂ : ℕ) : Finset (Fin ((m₁ + 1) + (m₂ + 1))) :=
   Finset.univ.filter fun i ↦ i.val < m₁ + 1
 
-/-- Definitional expansion of `stdLeftSet`. -/
 theorem stdLeftSet_def (m₁ m₂ : ℕ) :
     stdLeftSet m₁ m₂ = Finset.univ.filter fun i ↦ i.val < m₁ + 1 := by rfl
 
@@ -249,7 +153,6 @@ theorem mem_stdLeftSet_iff {m₁ m₂ : ℕ} (i : Fin ((m₁ + 1) + (m₂ + 1)))
     i ∈ stdLeftSet m₁ m₂ ↔ i.val < m₁ + 1 := by
   simp [stdLeftSet_def]
 
-/-- Canonical index bijection `Fin (m₁ + 1) ≃ stdLeftSet m₁ m₂`. -/
 def stdLeftEquiv (m₁ m₂ : ℕ) : Fin (m₁ + 1) ≃ stdLeftSet m₁ m₂ where
   toFun a := ⟨Fin.castAdd (m₂ + 1) a, by simp; omega⟩
   invFun i := ⟨i.1.val, (mem_stdLeftSet_iff i.1).mp i.2⟩
@@ -264,7 +167,6 @@ theorem coe_stdLeftEquiv_apply {m₁ m₂ : ℕ} (a : Fin (m₁ + 1)) :
 theorem card_stdLeftSet (m₁ m₂ : ℕ) : (stdLeftSet m₁ m₂).card = m₁ + 1 := by
   rw [← Fintype.card_coe, ← Fintype.card_congr (stdLeftEquiv m₁ m₂), Fintype.card_fin]
 
-/-- Canonical index bijection `Fin (m₂ + 1) ≃ {i // i ∉ stdLeftSet m₁ m₂}`. -/
 def stdRightEquiv (m₁ m₂ : ℕ) :
     Fin (m₂ + 1) ≃ {i : Fin ((m₁ + 1) + (m₂ + 1)) // i ∉ stdLeftSet m₁ m₂} where
   toFun b := ⟨Fin.natAdd (m₁ + 1) b, by simp; omega⟩
@@ -281,14 +183,11 @@ def stdRightEquiv (m₁ m₂ : ℕ) :
 theorem coe_stdRightEquiv_apply {m₁ m₂ : ℕ} (b : Fin (m₂ + 1)) :
     (stdRightEquiv m₁ m₂ b : Fin ((m₁ + 1) + (m₂ + 1))) = Fin.natAdd (m₁ + 1) b := by rfl
 
-/-- Canonical order-preserving bijection `Fin ((A.card - 1) + 1) ≃ A` for any nonempty `A`. -/
 def finsetLeftEquiv {n : ℕ} (A : Finset (Fin n)) (hA : A.Nonempty) :
     Fin ((A.card - 1) + 1) ≃ A :=
   (Fin.castOrderIso (Nat.sub_add_cancel (Finset.Nonempty.card_pos hA))).toEquiv.trans
     (A.orderIsoOfFin rfl).toEquiv
 
-/-- Canonical order-preserving bijection `Fin ((n - A.card - 1) + 1) ≃ {i // i ∉ A}` when
-`A.card < n`. -/
 def finsetRightEquiv {n : ℕ} (A : Finset (Fin n)) (hAc : A.card < n) :
     Fin ((n - A.card - 1) + 1) ≃ {i : Fin n // i ∉ A} :=
   have hcard : (Finset.univ \ A).card = (n - A.card - 1) + 1 := by
@@ -298,9 +197,6 @@ def finsetRightEquiv {n : ℕ} (A : Finset (Fin n)) (hAc : A.card < n) :
     (((Finset.univ \ A).orderIsoOfFin rfl).toEquiv.trans
       (Equiv.subtypeEquivRight fun i ↦ by simp))
 
-/-- Multipartite `n`-qubit bridge state associated with a subset `A : Finset (Fin n)`, leg
-orderings `eA : Fin (m₁ + 1) ≃ A` and `eB : Fin (m₂ + 1) ≃ {i // i ∉ A}`, and bridge index
-`p : BridgeIndex m₁ m₂` (Definition 4.1). -/
 def bridgeKetOfEquiv {n m₁ m₂ : ℕ} (A : Finset (Fin n))
     (eA : Fin (m₁ + 1) ≃ A) (eB : Fin (m₂ + 1) ≃ {i : Fin n // i ∉ A})
     (p : BridgeIndex m₁ m₂) : EuclideanSpace ℂ (Fin n → Fin 2) :=
@@ -312,7 +208,6 @@ def bridgeKetOfEquiv {n m₁ m₂ : ℕ} (A : Finset (Fin n))
       (bipartitionEquiv A (fun _ ↦ Fin 2) σ).2
       (bipartitionEquiv A (fun _ ↦ Fin 2) σ).1
 
-/-- Definitional expansion of `bridgeKetOfEquiv`. -/
 theorem bridgeKetOfEquiv_def {n m₁ m₂ : ℕ} (A : Finset (Fin n))
     (eA : Fin (m₁ + 1) ≃ A) (eB : Fin (m₂ + 1) ≃ {i : Fin n // i ∉ A})
     (p : BridgeIndex m₁ m₂) :
@@ -337,12 +232,10 @@ theorem bridgeKetOfEquiv_apply {n m₁ m₂ : ℕ} (A : Finset (Fin n))
         (bipartitionEquiv A (fun _ ↦ Fin 2) σ).2
         (bipartitionEquiv A (fun _ ↦ Fin 2) σ).1 := by rfl
 
-/-- Standard `((m₁ + 1) + (m₂ + 1))`-qubit bridge ket across `stdLeftSet m₁ m₂`. -/
 def bridgeKet {m₁ m₂ : ℕ} (p : BridgeIndex m₁ m₂) :
     EuclideanSpace ℂ (Fin ((m₁ + 1) + (m₂ + 1)) → Fin 2) :=
   bridgeKetOfEquiv (stdLeftSet m₁ m₂) (stdLeftEquiv m₁ m₂) (stdRightEquiv m₁ m₂) p
 
-/-- Definitional expansion of `bridgeKet`. -/
 theorem bridgeKet_def {m₁ m₂ : ℕ} (p : BridgeIndex m₁ m₂) :
     bridgeKet p =
       bridgeKetOfEquiv (stdLeftSet m₁ m₂) (stdLeftEquiv m₁ m₂) (stdRightEquiv m₁ m₂) p := by rfl
@@ -354,7 +247,6 @@ theorem bridgeKet_apply {m₁ m₂ : ℕ} (p : BridgeIndex m₁ m₂)
       (bridgeKetOfEquiv (stdLeftSet m₁ m₂) (stdLeftEquiv m₁ m₂) (stdRightEquiv m₁ m₂) p).ofLp σ :=
   by rw [bridgeKet_def]
 
-/-- Bipartition matrix of `bridgeKetOfEquiv A eA eB p` across `A`. -/
 @[simp]
 theorem bipartitionMatrix_bridgeKetOfEquiv {n m₁ m₂ : ℕ} (A : Finset (Fin n))
     (eA : Fin (m₁ + 1) ≃ A) (eB : Fin (m₂ + 1) ≃ {i : Fin n // i ∉ A})
@@ -394,9 +286,6 @@ private lemma piKronecker_leviCivita_mul_conjTranspose {ι : Type*} [Fintype ι]
       funext fun _ ↦ leviCivita_mul_conjTranspose,
     Matrix.piKronecker_one]
 
-/-- The index-raised intertwiner `intertwinerOfTensor A (fun _ ↦ leviCivita)` of
-`bridgeKetOfEquiv A eA eB p` has matrix `(bridgeOp p).submatrix (· ∘ eB) (· ∘ eA)` with unit sign.
--/
 @[simp]
 theorem intertwinerOfTensor_bridgeKetOfEquiv {n m₁ m₂ : ℕ} (A : Finset (Fin n))
     (eA : Fin (m₁ + 1) ≃ A) (eB : Fin (m₂ + 1) ≃ {i : Fin n // i ∉ A})
@@ -431,7 +320,6 @@ private lemma piKronecker_submatrix_reindexFun {α β : Type*} [Fintype α] [Fin
   simp only [Matrix.submatrix_apply, Matrix.piKronecker_apply, coe_reindexFun]
   exact Equiv.prod_comp e fun j ↦ G (x j) (y j)
 
-/-- Every bridge ket `bridgeKetOfEquiv A eA eB p` is an `SU(2)`-invariant qubit tensor. -/
 theorem isInvariantTensor_bridgeKetOfEquiv {n m₁ m₂ : ℕ} (A : Finset (Fin n))
     (eA : Fin (m₁ + 1) ≃ A) (eB : Fin (m₂ + 1) ≃ {i : Fin n // i ∉ A})
     (p : BridgeIndex m₁ m₂) :
@@ -458,23 +346,17 @@ theorem isInvariantTensor_bridgeKetOfEquiv {n m₁ m₂ : ℕ} (A : Finset (Fin 
   rw [hsA, hsB, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv,
     (bridgeOp_su2_equivariant p g).symm]
 
-/-- Standard bridge kets `bridgeKet p` are `SU(2)`-invariant. -/
 theorem isInvariantTensor_bridgeKet {m₁ m₂ : ℕ} (p : BridgeIndex m₁ m₂) :
     IsInvariantTensor (fun _ ↦ stdSpinHalf) (bridgeKet p) :=
   isInvariantTensor_bridgeKetOfEquiv _ _ _ p
 
 end BridgeDefinitions
 
-/-! ### 2. Concatenated theta networks, Hilbert–Schmidt orthogonality, and completeness -/
-
 section OrthogonalityAndCompleteness
 
-/-- Concatenated theta-network value `thetaVal j * thetaVal k / (d + 1)` giving the squared
-Hilbert–Schmidt norm of the bridge state `⟨d, j, k⟩` (Lemma B.4, eq. (B.11)). -/
 def thetaConcat {m₁ m₂ : ℕ} (p : BridgeIndex m₁ m₂) : ℝ :=
   thetaVal p.2.1 * thetaVal p.2.2 / ((p.1 : ℝ) + 1)
 
-/-- Definitional expansion of `thetaConcat`. -/
 theorem thetaConcat_def {m₁ m₂ : ℕ} (p : BridgeIndex m₁ m₂) :
     thetaConcat p = thetaVal p.2.1 * thetaVal p.2.2 / ((p.1 : ℝ) + 1) := by rfl
 
@@ -482,7 +364,6 @@ theorem thetaConcat_def {m₁ m₂ : ℕ} (p : BridgeIndex m₁ m₂) :
 theorem thetaConcat_apply {m₁ m₂ d : ℕ} (j : SpinPath m₁ d) (k : SpinPath m₂ d) :
     thetaConcat ⟨d, j, k⟩ = thetaVal j * thetaVal k / ((d : ℝ) + 1) := by rfl
 
-/-- Strict positivity of `thetaConcat p`. -/
 theorem thetaConcat_pos {m₁ m₂ : ℕ} (p : BridgeIndex m₁ m₂) : 0 < thetaConcat p := by
   rw [thetaConcat_def]
   exact div_pos (mul_pos (thetaVal_pos p.2.1) (thetaVal_pos p.2.2)) (by positivity)
@@ -490,8 +371,6 @@ theorem thetaConcat_pos {m₁ m₂ : ℕ} (p : BridgeIndex m₁ m₂) : 0 < thet
 theorem thetaConcat_ne_zero {m₁ m₂ : ℕ} (p : BridgeIndex m₁ m₂) : (thetaConcat p : ℂ) ≠ 0 :=
   Complex.ofReal_ne_zero.mpr (thetaConcat_pos p).ne'
 
-/-- Recursive path concatenation appending the reversed steps of `k : SpinPath m₂ d` onto
-`j : SpinPath m₁ d` to close into `SpinPath (m₁ + m₂ + 1) 0`. -/
 def reverseConcatSpinPath :
     ∀ {m₁ m₂ d : ℕ}, SpinPath m₁ d → SpinPath m₂ d → SpinPath (m₁ + m₂ + 1) 0
   | _, 0, _, j, .base => SpinPath.down j
@@ -542,24 +421,17 @@ private lemma thetaVal_reverseConcatSpinPath {m₁ m₂ d : ℕ}
     have hd2 : ((d' + 1 : ℕ) : ℝ) + 1 ≠ 0 := by positivity
     push_cast; field_simp [hd1, hd2]; ring
 
-/-- Closed `((m₁ + 1) + (m₂ + 1))`-qubit spin-coupling path obtained by concatenating `p.2.1` with
-the reversal of `p.2.2` across the spin-`(p.1 / 2)` bridge (`Chapters/thetaNet.tex`, eq. (B.12)). -/
 def concatSpinPath {m₁ m₂ : ℕ} (p : BridgeIndex m₁ m₂) : SpinPath (m₁ + m₂ + 1) 0 :=
   reverseConcatSpinPath p.2.1 p.2.2
 
-/-- Definitional expansion of `concatSpinPath`. -/
 theorem concatSpinPath_def {m₁ m₂ : ℕ} (p : BridgeIndex m₁ m₂) :
     concatSpinPath p = reverseConcatSpinPath p.2.1 p.2.2 := by rfl
 
-/-- The diagonal theta-network evaluation `thetaVal (concatSpinPath p)` of the concatenated closed
-spin path equals `thetaConcat p` (`Chapters/thetaNet.tex`, Lemma B.4, eqs. (B.11)–(B.12)). -/
 theorem thetaVal_concatSpinPath {m₁ m₂ : ℕ} (p : BridgeIndex m₁ m₂) :
     thetaVal (concatSpinPath p) = thetaConcat p := by
   rw [concatSpinPath_def, thetaConcat_def]
   exact thetaVal_reverseConcatSpinPath p.2.1 p.2.2
 
-/-- Ratio simplification for balanced diagonal theta networks divided by `thetaConcat`
-(`Chapters/master_eq.tex`, eq. (B.19)). -/
 theorem thetaNetwork_div_thetaConcat {m d : ℕ} (j j' : SpinPath m d) :
     thetaNetwork j j' / (thetaConcat (⟨d, j, j'⟩ : BridgeIndex m m) : ℂ) =
       if j = j' then ((d : ℂ) + 1) / (thetaVal j : ℂ) else 0 := by
@@ -572,8 +444,6 @@ theorem thetaNetwork_div_thetaConcat {m d : ℕ} (j j' : SpinPath m d) :
     push_cast; field_simp [ht, hd1]
   · simp [hjj]
 
-/-- Operator contraction `(bridgeOp q)ᴴ * bridgeOp p` of two arbitrary bridge operators
-(`Chapters/master_eq.tex`, eq. ). -/
 theorem bridgeOp_conjTranspose_mul {m₁ m₂ : ℕ} (p q : BridgeIndex m₁ m₂) :
     (bridgeOp q)ᴴ * bridgeOp p =
       if h : (⟨p.1, p.2.2⟩ : PackedSpinPath m₂) = ⟨q.1, q.2.2⟩ then
@@ -594,7 +464,6 @@ theorem bridgeOp_conjTranspose_mul {m₁ m₂ : ℕ} (p q : BridgeIndex m₁ m�
   · simp only [h, ↓reduceDIte]
     rw [stepMap_mul_conjTranspose_eq_zero k₂ k₁ (Ne.symm h), Matrix.mul_zero, Matrix.zero_mul]
 
-/-- Same-spin specialization of `bridgeOp_conjTranspose_mul`. -/
 theorem bridgeOp_conjTranspose_mul_same_spin {m₁ m₂ d : ℕ}
     (j₁ j₂ : SpinPath m₁ d) (k₁ k₂ : SpinPath m₂ d) :
     (bridgeOp ⟨d, j₂, k₂⟩)ᴴ * bridgeOp ⟨d, j₁, k₁⟩ =
@@ -606,7 +475,6 @@ theorem bridgeOp_conjTranspose_mul_same_spin {m₁ m₂ d : ℕ}
       fun h ↦ hk (eq_of_heq (Sigma.mk.inj_iff.mp h).2)
     simp [hk, hne]
 
-/-- Distinct-spin specialization of `bridgeOp_conjTranspose_mul`. -/
 theorem bridgeOp_conjTranspose_mul_ne_spin {m₁ m₂ d₁ d₂ : ℕ} (hd : d₁ ≠ d₂)
     (j₁ : SpinPath m₁ d₁) (k₁ : SpinPath m₂ d₁)
     (j₂ : SpinPath m₁ d₂) (k₂ : SpinPath m₂ d₂) :
@@ -615,14 +483,11 @@ theorem bridgeOp_conjTranspose_mul_ne_spin {m₁ m₂ d₁ d₂ : ℕ} (hd : d�
   have hne : (⟨d₁, k₁⟩ : PackedSpinPath m₂) ≠ ⟨d₂, k₂⟩ := fun h ↦ hd (congrArg Sigma.fst h)
   simp [hne]
 
-/-- The trace of a balanced bridge operator `bridgeOp p` equals `thetaNetwork p.2.1 p.2.2`. -/
 @[simp]
 theorem trace_bridgeOp {m : ℕ} (p : BridgeIndex m m) :
     (bridgeOp p).trace = thetaNetwork p.2.1 p.2.2 := by
   rw [bridgeOp_def, Matrix.trace_mul_comm, thetaNetwork_same]
 
-/-- Hilbert–Schmidt trace orthogonality of bridge operators:
-`((bridgeOp q)ᴴ * bridgeOp p).trace = δ_{p, q} thetaConcat p`. -/
 theorem trace_bridgeOp_conjTranspose_mul {m₁ m₂ : ℕ} (p q : BridgeIndex m₁ m₂) :
     ((bridgeOp q)ᴴ * bridgeOp p).trace = if p = q then (thetaConcat p : ℂ) else 0 := by
   rcases p with ⟨d₁, j₁, k₁⟩
@@ -649,7 +514,6 @@ theorem trace_bridgeOp_conjTranspose_mul {m₁ m₂ : ℕ} (p q : BridgeIndex m�
       fun h ↦ hd (congrArg Sigma.fst h)
     simp [hpq]
 
-/-- Bridge operators `bridgeOp` on `(m₁, m₂)` are `ℂ`-linearly independent. -/
 theorem linearIndependent_bridgeOp (m₁ m₂ : ℕ) :
     LinearIndependent ℂ (bridgeOp (m₁ := m₁) (m₂ := m₂)) := by
   rw [Fintype.linearIndependent_iff]
@@ -669,8 +533,6 @@ private lemma inner_eq_trace_bipartitionMatrix {n : ℕ} {d : Fin n → ℕ} (A 
     bipartitionMatrix_apply, RCLike.inner_apply, RCLike.star_def]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
 
-/-- **Lemma B.4** (`Chapters/thetaNet.tex`, lines 71–87): bridge kets across any fixed
-bipartition `(A, eA, eB)` are pairwise orthogonal with squared norm `thetaConcat p`. -/
 theorem inner_bridgeKetOfEquiv {n m₁ m₂ : ℕ} (A : Finset (Fin n))
     (eA : Fin (m₁ + 1) ≃ A) (eB : Fin (m₂ + 1) ≃ {i : Fin n // i ∉ A})
     (q p : BridgeIndex m₁ m₂) :
@@ -696,13 +558,10 @@ theorem inner_bridgeKetOfEquiv {n m₁ m₂ : ℕ} (A : Finset (Fin n))
         exact Equiv.sum_comp rA fun x ↦ ((bridgeOp q)ᴴ * bridgeOp p) x x
     _ = if p = q then (thetaConcat p : ℂ) else 0 := trace_bridgeOp_conjTranspose_mul p q
 
-/-- Inner-product orthogonality for standard bridge kets `bridgeKet`. -/
 theorem inner_bridgeKet {m₁ m₂ : ℕ} (q p : BridgeIndex m₁ m₂) :
     ⟪bridgeKet q, bridgeKet p⟫_ℂ = if p = q then (thetaConcat p : ℂ) else 0 :=
   inner_bridgeKetOfEquiv _ _ _ q p
 
-/-- Squared norm formula `‖bridgeKetOfEquiv A eA eB p‖ ^ 2 = thetaConcat p`
-(Lemma B.4, eq. (B.11)). -/
 @[simp]
 theorem norm_sq_bridgeKetOfEquiv {n m₁ m₂ : ℕ} (A : Finset (Fin n))
     (eA : Fin (m₁ + 1) ≃ A) (eB : Fin (m₂ + 1) ≃ {i : Fin n // i ∉ A})
@@ -726,7 +585,6 @@ theorem bridgeKetOfEquiv_ne_zero {n m₁ m₂ : ℕ} (A : Finset (Fin n))
   rw [h0, norm_zero, zero_pow two_ne_zero] at hn
   linarith [thetaConcat_pos p]
 
-/-- Linear independence of the bridge-state family `bridgeKetOfEquiv A eA eB`. -/
 theorem linearIndependent_bridgeKetOfEquiv {n m₁ m₂ : ℕ} (A : Finset (Fin n))
     (eA : Fin (m₁ + 1) ≃ A) (eB : Fin (m₂ + 1) ≃ {i : Fin n // i ∉ A}) :
     LinearIndependent ℂ (bridgeKetOfEquiv A eA eB) := by
@@ -737,15 +595,11 @@ theorem linearIndependent_bridgeKetOfEquiv {n m₁ m₂ : ℕ} (A : Finset (Fin 
     Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, inner_zero_right] at hin
   exact (mul_eq_zero.mp hin).resolve_right (thetaConcat_ne_zero p)
 
-/-- Bridge-state expansion coefficient `⟪bridgeKetOfEquiv A eA eB p, I⟫ / thetaConcat p` of an
-`n`-qubit tensor `I` across `(A, eA, eB)` (`Chapters/sufficient_cond.tex`, eq. ).
--/
 def bridgeCoeff {n m₁ m₂ : ℕ} (A : Finset (Fin n))
     (eA : Fin (m₁ + 1) ≃ A) (eB : Fin (m₂ + 1) ≃ {i : Fin n // i ∉ A})
     (I : EuclideanSpace ℂ (Fin n → Fin 2)) (p : BridgeIndex m₁ m₂) : ℂ :=
   ⟪bridgeKetOfEquiv A eA eB p, I⟫_ℂ / (thetaConcat p : ℂ)
 
-/-- Definitional expansion of `bridgeCoeff`. -/
 theorem bridgeCoeff_def {n m₁ m₂ : ℕ} (A : Finset (Fin n))
     (eA : Fin (m₁ + 1) ≃ A) (eB : Fin (m₂ + 1) ≃ {i : Fin n // i ∉ A})
     (I : EuclideanSpace ℂ (Fin n → Fin 2)) (p : BridgeIndex m₁ m₂) :
@@ -757,12 +611,10 @@ theorem bridgeCoeff_apply {n m₁ m₂ : ℕ} (A : Finset (Fin n))
     (I : EuclideanSpace ℂ (Fin n → Fin 2)) (p : BridgeIndex m₁ m₂) :
     bridgeCoeff A eA eB I p = ⟪bridgeKetOfEquiv A eA eB p, I⟫_ℂ / (thetaConcat p : ℂ) := by rfl
 
-/-- Standard bridge coefficient across `stdLeftSet m₁ m₂`. -/
 def stdBridgeCoeff {m₁ m₂ : ℕ}
     (I : EuclideanSpace ℂ (Fin ((m₁ + 1) + (m₂ + 1)) → Fin 2)) (p : BridgeIndex m₁ m₂) : ℂ :=
   bridgeCoeff (stdLeftSet m₁ m₂) (stdLeftEquiv m₁ m₂) (stdRightEquiv m₁ m₂) I p
 
-/-- Definitional expansion of `stdBridgeCoeff`. -/
 theorem stdBridgeCoeff_def {m₁ m₂ : ℕ}
     (I : EuclideanSpace ℂ (Fin ((m₁ + 1) + (m₂ + 1)) → Fin 2)) (p : BridgeIndex m₁ m₂) :
     stdBridgeCoeff I p =
@@ -803,9 +655,6 @@ private lemma stepMap_conj_mul_equivariant {m₁ m₂ d₁ d₂ : ℕ}
           (Matrix.piKronecker fun _ : Fin d₁ ↦ (g : Matrix (Fin 2) (Fin 2) ℂ)) := by
         rw [stepMap_conjTranspose_su2_equivariant j g, ← Matrix.mul_assoc]
 
-/-- Completeness of `bridgeOp` on `SU(2)`-equivariant matrices: every `SU(2)`-equivariant matrix
-`J : Matrix (Fin (m₂ + 1) → Fin 2) (Fin (m₁ + 1) → Fin 2) ℂ` expands uniquely in the `bridgeOp`
-basis via Hilbert–Schmidt inner products. -/
 theorem bridgeOp_decomp_of_equivariant {m₁ m₂ : ℕ}
     (J : Matrix (Fin (m₂ + 1) → Fin 2) (Fin (m₁ + 1) → Fin 2) ℂ)
     (hJ : ∀ g : SU2,
@@ -893,9 +742,6 @@ theorem bridgeOp_decomp_of_equivariant {m₁ m₂ : ℕ}
     _ = ∑ p : BridgeIndex m₁ m₂, coeff p • bridgeOp p :=
         (sum_bridgeIndex m₁ m₂ fun p ↦ coeff p • bridgeOp p).symm
 
-/-- **Completeness of Bridge States** (`Chapters/sufficient_cond.tex`, eq. , and
-`Chapters/thetaNet.tex`, Remark B.5): every `SU(2)`-invariant `n`-qubit tensor `I` expands across
-any `(m₁ + 1, m₂ + 1)` bipartition `(A, eA, eB)` in the `bridgeKetOfEquiv` basis. -/
 theorem sum_bridgeCoeff_smul_bridgeKetOfEquiv {n m₁ m₂ : ℕ} (A : Finset (Fin n))
     (eA : Fin (m₁ + 1) ≃ A) (eB : Fin (m₂ + 1) ≃ {i : Fin n // i ∉ A})
     {I : EuclideanSpace ℂ (Fin n → Fin 2)}
@@ -959,7 +805,6 @@ theorem sum_bridgeCoeff_smul_bridgeKetOfEquiv {n m₁ m₂ : ℕ} (A : Finset (F
     rw [hI_eq, bridgeCoeff_sum_smul]
   simpa only [hc_eq] using hI_eq
 
-/-- Standard-bipartition completeness `I = ∑ p, stdBridgeCoeff I p • bridgeKet p`. -/
 theorem sum_stdBridgeCoeff_smul_bridgeKet {m₁ m₂ : ℕ}
     {I : EuclideanSpace ℂ (Fin ((m₁ + 1) + (m₂ + 1)) → Fin 2)}
     (hI : IsInvariantTensor (fun _ ↦ stdSpinHalf) I) :
@@ -968,12 +813,8 @@ theorem sum_stdBridgeCoeff_smul_bridgeKet {m₁ m₂ : ℕ}
 
 end OrthogonalityAndCompleteness
 
-/-! ### 3. Lemma B.6: Balanced bridge-state resolution of the identity -/
-
 section IdentityDecomposition
 
-/-- **Lemma B.6** (`Chapters/thetaNet.tex`, ), theta-network ratio form:
-decomposition of the `(m + 1)`-qubit identity matrix into balanced bridge operators. -/
 theorem sum_thetaNetwork_div_thetaConcat_bridgeOp (m : ℕ) :
     (∑ p : BridgeIndex m m, (thetaNetwork p.2.1 p.2.2 / (thetaConcat p : ℂ)) • bridgeOp p) = 1 := by
   have h1 := bridgeOp_decomp_of_equivariant
@@ -990,7 +831,6 @@ theorem sum_thetaNetwork_div_thetaConcat_bridgeOp (m : ℕ) :
     · simp [h, Ne.symm h]
   rw [hsym]
 
-/-- **Lemma B.6** (`Chapters/thetaNet.tex`, ), simplified diagonal form. -/
 theorem sum_balanced_bridgeOp_eq_one (m : ℕ) :
     (∑ p : BridgeIndex m m,
       (if p.2.1 = p.2.2 then ((p.1 : ℂ) + 1) / (thetaVal p.2.1 : ℂ) else 0) • bridgeOp p) = 1 := by
@@ -999,8 +839,6 @@ theorem sum_balanced_bridgeOp_eq_one (m : ℕ) :
   rw [thetaNetwork_div_thetaConcat]
 
 end IdentityDecomposition
-
-/-! ### 4. Theorem 4.4 (Master Equation) and Corollary 4.5 (Maximal-Spin Coefficient) -/
 
 section MasterEquation
 
@@ -1064,10 +902,6 @@ private lemma bridgeExpansion_conjTranspose_mul {m₁ m₂ : ℕ} (c : BridgeInd
         c ⟨r.1, r.2.1, k⟩ * star (c ⟨r.1, r.2.2, k⟩) * (thetaVal k : ℂ)) /
       ((r.1 : ℂ) + 1)) • bridgeOp r).symm
 
-/-- Single-bipartition **Master Equation** equivalence (`Chapters/sufficient_cond.tex`, eq. (4.5),
-and `Chapters/master_eq.tex`, lines 1–30): for an `SU(2)`-invariant `n`-qubit tensor `I` and a
-bipartition `(A, eA, eB)`, `bipartitionOp A I` satisfies `(I_A)† I_A = l • 1` if and only if its
-bridge coefficients satisfy the Master Equation for every `d` and `j, j' : SpinPath m₁ d`. -/
 theorem bipartitionOp_adjoint_comp_eq_smul_iff_master {n m₁ m₂ : ℕ}
     {I : EuclideanSpace ℂ (Fin n → Fin 2)}
     (hI : IsInvariantTensor (fun _ : Fin n ↦ stdSpinHalf) I)
@@ -1150,7 +984,6 @@ theorem bipartitionOp_adjoint_comp_eq_smul_iff_master {n m₁ m₂ : ℕ}
     · field_simp [hd1, thetaVal_ne_zero j]
     · simp
 
-/-- Standard-bipartition specialization of `bipartitionOp_adjoint_comp_eq_smul_iff_master`. -/
 theorem stdBipartitionOp_adjoint_comp_eq_smul_iff_master {m₁ m₂ : ℕ}
     {I : EuclideanSpace ℂ (Fin ((m₁ + 1) + (m₂ + 1)) → Fin 2)}
     (hI : IsInvariantTensor (fun _ ↦ stdSpinHalf) I) (l : ℝ) :
@@ -1163,8 +996,6 @@ theorem stdBipartitionOp_adjoint_comp_eq_smul_iff_master {m₁ m₂ : ℕ}
   bipartitionOp_adjoint_comp_eq_smul_iff_master hI
     (stdLeftSet m₁ m₂) (stdLeftEquiv m₁ m₂) (stdRightEquiv m₁ m₂) l
 
-/-- Across the empty subset `∅`, `(bipartitionOp ∅ I).adjoint ∘ₗ bipartitionOp ∅ I` automatically
-equals `(‖I‖ ^ 2 : ℂ) • id`. -/
 theorem bipartitionOp_empty_adjoint_comp {n : ℕ} {d : Fin n → ℕ}
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) :
     (bipartitionOp (∅ : Finset (Fin n)) I).adjoint ∘ₗ bipartitionOp (∅ : Finset (Fin n)) I =
@@ -1182,10 +1013,6 @@ theorem bipartitionOp_empty_adjoint_comp {n : ℕ} {d : Fin n → ℕ}
     Matrix.one_apply_eq, smul_eq_mul, mul_one]
   norm_cast
 
-/-- **Theorem 4.4** (`Chapters/sufficient_cond.tex`, ): an `SU(2)`-invariant
-`n`-qubit tensor `I` is perfect if and only if for every nonempty bipartition `A` with
-`2 * A.card ≤ n` and index bijections `(eA, eB)`, there exists `l : ℝ` such that the bridge
-coefficients `bridgeCoeff A eA eB I` satisfy the Master Equation (4.5). -/
 theorem isPerfectTensor_iff_master_equation {n : ℕ}
     {I : EuclideanSpace ℂ (Fin n → Fin 2)}
     (hI : IsInvariantTensor (fun _ : Fin n ↦ stdSpinHalf) I) :
@@ -1212,9 +1039,6 @@ theorem isPerfectTensor_iff_master_equation {n : ℕ}
       exact ⟨l, (bipartitionOp_adjoint_comp_eq_smul_iff_master hI A
         (finsetLeftEquiv A hAne) (finsetRightEquiv A hAc) l).mpr hl⟩
 
-/-- Canonical-ordering form of **Theorem 4.4**, testing a single increasing
-ordering `(finsetLeftEquiv, finsetRightEquiv)` per nonempty bipartition `A` with `2 * A.card ≤ n`.
--/
 theorem isPerfectTensor_iff_canonical_master_equation {n : ℕ}
     {I : EuclideanSpace ℂ (Fin n → Fin 2)}
     (hI : IsInvariantTensor (fun _ : Fin n ↦ stdSpinHalf) I) :
@@ -1243,10 +1067,6 @@ theorem isPerfectTensor_iff_canonical_master_equation {n : ℕ}
       exact ⟨l, (bipartitionOp_adjoint_comp_eq_smul_iff_master hI A (finsetLeftEquiv A hAne)
         (finsetRightEquiv A (by have := Finset.Nonempty.card_pos hAne; omega)) l).mpr hl⟩
 
-/-- **Corollary 4.5** (`Chapters/sufficient_cond.tex`, ): for any balanced
-bipartition `(A, eA, eB)` of an `SU(2)`-invariant `2(m + 1)`-qubit tensor `I` satisfying
-`(I_A)† I_A = l • 1`, the maximal-spin bridge coefficient satisfies
-`‖bridgeCoeff A eA eB I ⟨m + 1, maxSpinPath m, maxSpinPath m⟩‖ ^ 2 = l`. -/
 theorem norm_sq_bridgeCoeff_maxSpinPath {n m : ℕ}
     {I : EuclideanSpace ℂ (Fin n → Fin 2)}
     (hI : IsInvariantTensor (fun _ : Fin n ↦ stdSpinHalf) I)
@@ -1274,7 +1094,6 @@ theorem norm_sq_bridgeCoeff_maxSpinPath {n m : ℕ}
     rw [RCLike.star_def, mul_comm, RCLike.conj_mul]; norm_cast
   exact Complex.ofReal_injective (hnorm.trans hc)
 
-/-- Standard-bipartition specialization of **Corollary 4.5**. -/
 theorem norm_sq_stdBridgeCoeff_maxSpinPath {m : ℕ}
     {I : EuclideanSpace ℂ (Fin ((m + 1) + (m + 1)) → Fin 2)}
     (hI : IsInvariantTensor (fun _ ↦ stdSpinHalf) I) {l : ℝ}
@@ -1285,19 +1104,14 @@ theorem norm_sq_stdBridgeCoeff_maxSpinPath {m : ℕ}
 
 end MasterEquation
 
-/-! ### 5. Remark B.7: Admissible intermediate couplings for 5-valent spin-1 tensors -/
-
 section FiveValentSpinOne
 
-/-- Admissible intermediate integer-spin pairs `(j, k) ∈ {0, 1, 2} × {0, 1, 2}` for a 5-valent
-spin-`1` (`d = 2`) `SU(2)`-invariant bridge coupling (`Chapters/master_eq.tex`, Remark B.7). -/
 def fiveValentSpinOnePairs : Finset (Fin 3 × Fin 3) :=
   Finset.univ.filter fun p ↦
     IsClebschGordanTriple 2 2 (2 * p.1.val) ∧
     IsClebschGordanTriple (2 * p.1.val) 2 (2 * p.2.val) ∧
     IsClebschGordanTriple (2 * p.2.val) 2 2
 
-/-- Definitional expansion of `fiveValentSpinOnePairs`. -/
 theorem fiveValentSpinOnePairs_def :
     fiveValentSpinOnePairs = Finset.univ.filter fun p ↦
       IsClebschGordanTriple 2 2 (2 * p.1.val) ∧
@@ -1312,20 +1126,14 @@ theorem mem_fiveValentSpinOnePairs_iff (p : Fin 3 × Fin 3) :
       IsClebschGordanTriple (2 * p.2.val) 2 2 := by
   simp [fiveValentSpinOnePairs_def]
 
-/-- Counterexample to `(j, k) = (0, 2)` in Remark B.7 (`Chapters/master_eq.tex`, eq. (B.20)):
-spin `0` and spin `1` cannot couple to spin `2` (`¬ IsClebschGordanTriple 0 2 4`). -/
 theorem not_mem_fiveValentSpinOnePairs_zero_two :
     ((0 : Fin 3), (2 : Fin 3)) ∉ fiveValentSpinOnePairs := by
   decide
 
-/-- Explicit enumeration of `fiveValentSpinOnePairs`: the valid intermediate spin pairs are
-`{(0, 1), (1, 0), (1, 1), (1, 2), (2, 1), (2, 2)}`. -/
 theorem fiveValentSpinOnePairs_eq :
     fiveValentSpinOnePairs = {(0, 1), (1, 0), (1, 1), (1, 2), (2, 1), (2, 2)} := by
   decide
 
-/-- The number of admissible intermediate spin pairs for a 5-valent spin-`1` bridge coupling is `6`
-(correcting the illustrative count of `7` in Remark B.7 of `arXiv:2210.02483v1`). -/
 @[simp]
 theorem card_fiveValentSpinOnePairs : fiveValentSpinOnePairs.card = 6 := by
   decide
@@ -1357,8 +1165,6 @@ private lemma integral_finset_sum_complex {ι : Type*} (s : Finset ι)
           (by rw [hsum_eq, Finset.sum_insert ha])⟩
   exact (hint_sum s hf).2
 
-/-- Character-theoretic confirmation on `TauCeti.SU2`: the Haar integral of
-`((symPower 2).character g) ^ 5` equals `6`, matching `card_fiveValentSpinOnePairs`. -/
 theorem integral_character_symPower_two_pow_five :
     ∫ g : SU2, ((symPower 2).character g) ^ 5 ∂haarProb SU2 = 6 := by
   have hsq : ∀ g : SU2, ((symPower 2).character g) ^ 2 =

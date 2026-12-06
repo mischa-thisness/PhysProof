@@ -21,23 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
-/-!
-# Locally Lipschitz Curves and Chruściel Causality Theory on Lorentzian Manifolds
-
-Intrinsic locally Lipschitz curves on smooth manifolds, Rademacher's theorem in charts,
-Chruściel's locally Lipschitz future/past/piecewise causal curves, conformal invariance, Lipschitz
-global hyperbolicity, inextendible Lipschitz curves, and Lipschitz Cauchy surfaces.
-
-## Main declarations
-
-* `TauCeti.Manifold.IsLocalLipschitzCurveOn` (gluing `union_Icc`, `WithMetric` equivalence,
-  Rademacher `ae_mdifferentiableAt_Icc`, FTC along smooth observables).
-* `TauCeti.Manifold.IsLipFutureCausalCurveOn`, `TauCeti.Manifold.IsLipPastCausalCurveOn`,
-  `TauCeti.Manifold.IsLipPiecewiseCausalCurveOn`, and conformal invariance lemmas.
-* `TauCeti.Manifold.LipCausalLe`, `TauCeti.Manifold.lipCausalSegment`,
-  `TauCeti.Manifold.IsLipCausalSpacetime`, `TauCeti.Manifold.IsLipGloballyHyperbolic`,
-  `TauCeti.Manifold.IsInextendibleLipFutureCausalCurve`, `TauCeti.Manifold.IsLipCauchySurface`.
--/
+/-! Locally Lipschitz Curves and Chruściel Causality Theory on Lorentzian Manifolds — Intrinsic locally Lipschitz curves on smooth manifolds, Rademacher's theorem in charts,. -/
 
 public section
 
@@ -48,17 +32,12 @@ noncomputable section
 
 namespace TauCeti.Manifold
 
-/-! ### 1. Locally Lipschitz Curves on Smooth Manifolds and Rademacher's Theorem -/
-
 section LocalLipschitzCurve
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X]
 
-/-- A curve `γ : ℝ → X` is **locally Lipschitz on `s ⊆ ℝ`** if it is continuous on `s` and, near
-every `t₀ ∈ s` within `s`, it stays inside the domain of the extended chart at `γ t₀` and its
-chart representation `(extChartAt I (γ t₀)) ∘ γ` is Lipschitz there. -/
 def IsLocalLipschitzCurveOn (γ : ℝ → X) (s : Set ℝ) : Prop :=
   ContinuousOn γ s ∧ ∀ t₀ ∈ s, ∃ (u : Set ℝ) (C : ℝ≥0), u ∈ 𝓝[s] t₀ ∧
     MapsTo γ u (extChartAt I (γ t₀)).source ∧ LipschitzOnWith C ((extChartAt I (γ t₀)) ∘ γ) u
@@ -123,8 +102,6 @@ theorem IsLocalLipschitzCurveOn.comp_neg {γ : ℝ → X} {s : Set ℝ}
   simpa only [neg_one_mul, add_zero] using h.comp_affine (s' := Neg.neg ⁻¹' s) (-1) 0 fun _ ht ↦ by
     change -1 * _ + 0 ∈ s; rwa [neg_one_mul, add_zero]
 
-/-- Gluing two locally Lipschitz curves on adjacent intervals `[a, b]` and `[b, c]` yields a
-locally Lipschitz curve on `[a, c]`. -/
 theorem IsLocalLipschitzCurveOn.union_Icc {γ : ℝ → X} {a b c : ℝ}
     (hab : a ≤ b) (hbc : b ≤ c) (h₁ : IsLocalLipschitzCurveOn I γ (Icc a b))
     (h₂ : IsLocalLipschitzCurveOn I γ (Icc b c)) : IsLocalLipschitzCurveOn I γ (Icc a c) := by
@@ -174,7 +151,6 @@ theorem IsLocalLipschitzCurveOn.union_Icc {γ : ℝ → X} {a b c : ℝ}
     exact ⟨u, C, mem_nhdsWithin.mpr ⟨V ∩ Ioi b, hVo.inter isOpen_Ioi, ⟨ht₀V, hgt⟩,
       fun _ hz ↦ hVu ⟨hz.1.1, ⟨hz.1.2.le, hz.2.2⟩⟩⟩, hm, hl⟩
 
-/-- Every `C¹` curve on a convex set `s ⊆ ℝ` is locally Lipschitz on `s`. -/
 theorem _root_.ContMDiffOn.isLocalLipschitzCurveOn {γ : ℝ → X} {s : Set ℝ}
     (hs : Convex ℝ s) (hγ : ContMDiffOn 𝓘(ℝ, ℝ) I 1 γ s) : IsLocalLipschitzCurveOn I γ s := by
   refine ⟨hγ.continuousOn, fun t₀ ht₀ ↦ ?_⟩
@@ -184,7 +160,6 @@ theorem _root_.ContMDiffOn.isLocalLipschitzCurveOn {γ : ℝ → X} {s : Set ℝ
     ((hγ t₀ ht₀).continuousWithinAt.preimage_mem_nhdsWithin (extChartAt_source_mem_nhds (γ t₀))),
     fun _ ht ↦ ht.2, hlip.mono inter_subset_left⟩
 
-/-- Every piecewise `C¹` curve on `[a, b]` is locally Lipschitz on `[a, b]`. -/
 theorem IsPiecewiseContMDiffOn.isLocalLipschitzCurveOn {γ : ℝ → X} {a b : ℝ}
     (hγ : IsPiecewiseContMDiffOn I 1 γ a b) : IsLocalLipschitzCurveOn I γ (Icc a b) :=
   hγ.induction_on (fun _ _ _ h ↦ h.isLocalLipschitzCurveOn (convex_Icc _ _))
@@ -215,8 +190,6 @@ local instance {g_R : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSp
     (WithMetric.homeomorph g_R).locallyCompactSpace_iff.mpr this
   infer_instance
 
-/-- Every curve `γ` that is Lipschitz on `[a, b]` into `WithMetric g_R` (equipped with the
-Riemannian metric distance) is locally Lipschitz on `[a, b]`. -/
 theorem IsLocalLipschitzCurveOn.of_lipschitzOnWith_withMetric [T2Space X] [PreconnectedSpace X]
     (g_R : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
     {γ : ℝ → X} {a b : ℝ} {K : ℝ≥0} (h :
@@ -285,8 +258,6 @@ theorem IsLocalLipschitzCurveOn.of_lipschitzOnWith_withMetric [T2Space X] [Preco
       (((ENNReal.div_le_div_left (by norm_num) c').trans_eq (div_one c')).trans (min_le_left _ _))
   rw [extChartAt_source, ← WithMetric.mem_chartAt_source_iff x₀]; exact (hcu hyd).1
 
-/-- Converse on compact intervals: every locally Lipschitz curve on `[a, b]` is globally Lipschitz
-on `[a, b]` into `WithMetric g_R`. -/
 theorem IsLocalLipschitzCurveOn.lipschitzOnWith_withMetric
     [I.Boundaryless] [T2Space X] [PreconnectedSpace X]
     (g_R : ContMDiffRiemannianMetric I ∞ E (fun x : X ↦ TangentSpace I x))
@@ -321,9 +292,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
 
-/-- **Manifold Rademacher theorem.** Any locally Lipschitz curve on `[a, b]` into a smooth
-boundaryless manifold modelled on a finite-dimensional space is differentiable almost everywhere on
-`[a, b]`. -/
 theorem IsLocalLipschitzCurveOn.ae_mdifferentiableAt_Icc
     [FiniteDimensional ℝ E] [I.Boundaryless]
     {γ : ℝ → X} {a b : ℝ} (hγ : IsLocalLipschitzCurveOn I γ (Icc a b)) :
@@ -363,8 +331,6 @@ theorem IsLocalLipschitzCurveOn.ae_mdifferentiableAt_Icc
     |>.congr_of_eventuallyEq hev
 
 omit [IsManifold I ∞ X] in
-/-- Composition of a locally Lipschitz curve on `[a, b]` with a `C¹` real-valued function `f` is
-globally Lipschitz on `[a, b]`. -/
 theorem IsLocalLipschitzCurveOn.lipschitzOnWith_comp [I.Boundaryless]
     {γ : ℝ → X} {a b : ℝ} (hγ : IsLocalLipschitzCurveOn I γ (Icc a b))
     {f : X → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) 1 f) :
@@ -385,8 +351,6 @@ theorem IsLocalLipschitzCurveOn.lipschitzOnWith_comp [I.Boundaryless]
     (by rw [ENNReal.coe_mul, mul_assoc])
 
 omit [IsManifold I ∞ X] in
-/-- Composition of a locally Lipschitz curve on `[a, b]` with a `C¹` real-valued function is
-absolutely continuous on `[a, b]`. -/
 theorem IsLocalLipschitzCurveOn.absolutelyContinuousOnInterval_comp [I.Boundaryless]
     {γ : ℝ → X} {a b : ℝ} (hab : a ≤ b) (hγ : IsLocalLipschitzCurveOn I γ (Icc a b))
     {f : X → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) 1 f) :
@@ -394,8 +358,6 @@ theorem IsLocalLipschitzCurveOn.absolutelyContinuousOnInterval_comp [I.Boundaryl
   obtain ⟨K, hlip⟩ := hγ.lipschitzOnWith_comp hf
   rw [← uIcc_of_le hab] at hlip; exact hlip.absolutelyContinuousOnInterval
 
-/-- Chain rule almost everywhere along a locally Lipschitz curve for any `C¹` real-valued
-function. -/
 theorem IsLocalLipschitzCurveOn.ae_hasDerivAt_comp [FiniteDimensional ℝ E] [I.Boundaryless]
     {γ : ℝ → X} {a b : ℝ} (hγ : IsLocalLipschitzCurveOn I γ (Icc a b))
     {f : X → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) 1 f) :
@@ -405,15 +367,12 @@ theorem IsLocalLipschitzCurveOn.ae_hasDerivAt_comp [FiniteDimensional ℝ E] [I.
     ((hf (γ t)).mdifferentiableAt one_ne_zero) (hasMFDerivAt_curveVelocity hmd)
 
 omit [IsManifold I ∞ X] in
-/-- Fundamental theorem of calculus for `deriv (f ∘ γ)` along a locally Lipschitz curve. -/
 theorem IsLocalLipschitzCurveOn.integral_deriv_comp_eq_sub [I.Boundaryless]
     {γ : ℝ → X} {a b : ℝ} (hab : a ≤ b) (hγ : IsLocalLipschitzCurveOn I γ (Icc a b))
     {f : X → ℝ} (hf : ContMDiff I 𝓘(ℝ, ℝ) 1 f) :
     ∫ t in a..b, deriv (f ∘ γ) t = f (γ b) - f (γ a) :=
   (hγ.absolutelyContinuousOnInterval_comp hab hf).integral_deriv_eq_sub
 
-/-- Fundamental theorem of calculus for `mfderiv I 𝓘(ℝ, ℝ) f (γ t) (curveVelocity I γ t)` along a
-locally Lipschitz curve. -/
 theorem IsLocalLipschitzCurveOn.integral_mfderiv_comp_eq_sub
     [FiniteDimensional ℝ E] [I.Boundaryless]
     {γ : ℝ → X} {a b : ℝ} (hab : a ≤ b) (hγ : IsLocalLipschitzCurveOn I γ (Icc a b))
@@ -429,8 +388,6 @@ theorem IsLocalLipschitzCurveOn.integral_mfderiv_comp_eq_sub
 
 end Rademacher
 
-/-! ### 2. Chruściel's Locally Lipschitz Future, Past, and Piecewise Causal Curves -/
-
 section LipschitzCausalCurves
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -441,19 +398,11 @@ section
 
 variable {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
 
-/-- **Chruściel's locally Lipschitz future-pointing causal curve.** A curve `γ : ℝ → X` is a
-locally Lipschitz future-pointing causal curve on `[a, b]` if `a < b`, `γ` is locally Lipschitz on
-`[a, b]`, and for almost every `t ∈ [a, b]`, `γ` is manifold-differentiable at `t` with
-future-pointing causal velocity `curveVelocity I γ t`. -/
 def IsLipFutureCausalCurveOn (τ : TimeOrientation g) (γ : ℝ → X) (a b : ℝ) : Prop :=
   a < b ∧ IsLocalLipschitzCurveOn I γ (Icc a b) ∧
     ∀ᵐ t ∂(MeasureTheory.volume.restrict (Icc a b)),
       MDifferentiableAt 𝓘(ℝ, ℝ) I γ t ∧ IsFutureCausalVector τ (γ t) (curveVelocity I γ t)
 
-/-- **Chruściel's locally Lipschitz past-pointing causal curve.** A curve `γ : ℝ → X` is a locally
-Lipschitz past-pointing causal curve on `[a, b]` if `a < b`, `γ` is locally Lipschitz on `[a, b]`,
-and for almost every `t ∈ [a, b]`, `γ` is manifold-differentiable at `t` with past-pointing causal
-velocity (`-curveVelocity I γ t` is future-pointing causal). -/
 def IsLipPastCausalCurveOn (τ : TimeOrientation g) (γ : ℝ → X) (a b : ℝ) : Prop :=
   a < b ∧ IsLocalLipschitzCurveOn I γ (Icc a b) ∧
     ∀ᵐ t ∂(MeasureTheory.volume.restrict (Icc a b)),
@@ -637,22 +586,16 @@ theorem IsLipPastCausalCurveOn.comp_sub_left {τ : TimeOrientation g} {γ : ℝ 
     simpa only [neg_neg] using
       ae_curveVelocity_sub_left (P := fun x v ↦ IsFutureCausalVector τ x (-v)) h.2.2⟩
 
-/-- Time-reversal `t ↦ γ (a + b - t)` maps a locally Lipschitz future-pointing causal curve on
-`[a, b]` to a locally Lipschitz past-pointing causal curve on `[a, b]`. -/
 theorem IsLipFutureCausalCurveOn.reverse {τ : TimeOrientation g} {γ : ℝ → X} {a b : ℝ}
     (h : IsLipFutureCausalCurveOn τ γ a b) :
     IsLipPastCausalCurveOn τ (fun t ↦ γ (a + b - t)) a b := by
   have h' := h.comp_sub_left (a + b); rwa [add_sub_cancel_right, add_sub_cancel_left] at h'
 
-/-- Time-reversal `t ↦ γ (a + b - t)` maps a locally Lipschitz past-pointing causal curve on
-`[a, b]` to a locally Lipschitz future-pointing causal curve on `[a, b]`. -/
 theorem IsLipPastCausalCurveOn.reverse {τ : TimeOrientation g} {γ : ℝ → X} {a b : ℝ}
     (h : IsLipPastCausalCurveOn τ γ a b) :
     IsLipFutureCausalCurveOn τ (fun t ↦ γ (a + b - t)) a b := by
   have h' := h.comp_sub_left (a + b); rwa [add_sub_cancel_right, add_sub_cancel_left] at h'
 
-/-- Every piecewise smooth future-pointing causal curve is a locally Lipschitz future-pointing
-causal curve. -/
 theorem IsFutureCausalCurveOn.isLipFutureCausalCurveOn {τ : TimeOrientation g} {γ : ℝ → X}
     {a b : ℝ} (h : IsFutureCausalCurveOn τ γ a b) : IsLipFutureCausalCurveOn τ γ a b := by
   refine h.induction_on (P := fun u v ↦ IsLipFutureCausalCurveOn τ γ u v) (fun u v huv hsm hvel ↦
@@ -665,10 +608,6 @@ theorem IsFutureCausalCurveOn.isLipFutureCausalCurveOn {τ : TimeOrientation g} 
   refine ⟨(hsm.mdifferentiableOn (by simp) t (Ioo_subset_Icc_self ht)).mdifferentiableAt hnhds, ?_⟩
   rw [← curveVelocityWithin_of_mem_nhds hnhds]; exact hvel t (Ioo_subset_Icc_self ht)
 
-/-- **Chruściel's locally Lipschitz piecewise causal curve.** A curve `β : ℝ → X` is locally
-Lipschitz piecewise causal on `[a, b]` if there is a finite strict partition
-`a = t₀ < t₁ < ... < t_{k+1} = b` such that on every closed subinterval `[tᵢ, tᵢ₊₁]`, `β` is
-either locally Lipschitz future-pointing causal or locally Lipschitz past-pointing causal. -/
 def IsLipPiecewiseCausalCurveOn (τ : TimeOrientation g) (β : ℝ → X) (a b : ℝ) : Prop :=
   ∃ (k : ℕ) (p : Fin (k + 2) → ℝ),
     p 0 = a ∧ p (Fin.last (k + 1)) = b ∧ (∀ i : Fin (k + 1), p i.castSucc < p i.succ) ∧
@@ -696,7 +635,6 @@ theorem IsLipPiecewiseCausalCurveOn.of_past {τ : TimeOrientation g} {β : ℝ �
     (h : IsLipPastCausalCurveOn τ β a b) : IsLipPiecewiseCausalCurveOn τ β a b :=
   ⟨0, ![a, b], rfl, rfl, Fin.forall_fin_one.2 h.lt, Fin.forall_fin_one.2 (Or.inr h)⟩
 
-/-- Induction over the locally Lipschitz future/past causal pieces of a piecewise causal curve. -/
 @[elab_as_elim]
 theorem IsLipPiecewiseCausalCurveOn.induction_on {τ : TimeOrientation g} {β : ℝ → X} {a b : ℝ}
     {P : ℝ → ℝ → Prop} (h : IsLipPiecewiseCausalCurveOn τ β a b)
@@ -777,8 +715,6 @@ theorem IsLipPiecewiseCausalCurveOn.comp_add_const {τ : TimeOrientation g} {β 
     (fun _ _ hfp ↦ hfp.elim (fun hf ↦ .of_future hf.comp_add_const)
       (fun hp ↦ .of_past hp.comp_add_const)) fun _ _ _ _ _ ih₁ ih₂ ↦ ih₁.trans ih₂
 
-/-- Reversing a locally Lipschitz piecewise causal curve `β` on `[a, b]` yields a locally
-Lipschitz piecewise causal curve `t ↦ β (a + b - t)` on `[a, b]`. -/
 theorem IsLipPiecewiseCausalCurveOn.reverse {τ : TimeOrientation g} {β : ℝ → X} {a b : ℝ}
     (h : IsLipPiecewiseCausalCurveOn τ β a b) :
     IsLipPiecewiseCausalCurveOn τ (fun t ↦ β (a + b - t)) a b := by
@@ -811,8 +747,6 @@ private theorem concat_piecewise_aux {P : (ℝ → X) → ℝ → ℝ → Prop}
     hβ₁ (left_mem_Icc.mpr hlt₁.le), ?_⟩
   simpa only [β₂', shift, sub_add_cancel] using hβ₂ (right_mem_Icc.mpr (by dsimp [shift]; linarith))
 
-/-- Concatenating two locally Lipschitz piecewise causal curves meeting at a common endpoint
-produces a locally Lipschitz piecewise causal curve between their outer endpoints. -/
 theorem IsLipPiecewiseCausalCurveOn.exists_concat {τ : TimeOrientation g}
     {β₁ β₂ : ℝ → X} {a₁ b₁ a₂ b₂ : ℝ} (h₁ : IsLipPiecewiseCausalCurveOn τ β₁ a₁ b₁)
     (h₂ : IsLipPiecewiseCausalCurveOn τ β₂ a₂ b₂) (hjoin : β₁ b₁ = β₂ a₂) :
@@ -827,7 +761,6 @@ section ConformalInvariance
 variable {g g' : ContMDiffNondegenerateMetric (I := I) (M := X)}
   {τ : TimeOrientation g} {τ' : TimeOrientation g'} {φ : X → ℝ}
 
-/-- Future causal vectors are invariant under positive conformal rescalings of `(g, τ)`. -/
 theorem isFutureCausalVector_conformal_iff (hφ : ∀ x, 0 < φ x)
     (hg' : ∀ x v w, g' x v w = φ x * g x v w) (hτ' : ∀ x, τ'.timeField x = τ.timeField x)
     (x : X) (v : TangentSpace I x) : IsFutureCausalVector τ' x v ↔ IsFutureCausalVector τ x v := by
@@ -835,19 +768,16 @@ theorem isFutureCausalVector_conformal_iff (hφ : ∀ x, 0 < φ x)
   exact ⟨fun ⟨h1, h2⟩ ↦ ⟨nonpos_of_mul_nonpos_right h1 (hφ x), neg_of_mul_neg_right h2 (hφ x).le⟩,
     fun ⟨h1, h2⟩ ↦ ⟨mul_nonpos_of_nonneg_of_nonpos (hφ x).le h1, mul_neg_of_pos_of_neg (hφ x) h2⟩⟩
 
-/-- Locally Lipschitz future-pointing causal curves are conformally invariant. -/
 theorem isLipFutureCausalCurveOn_conformal_iff (hφ : ∀ x, 0 < φ x)
     (hg' : ∀ x v w, g' x v w = φ x * g x v w) (hτ' : ∀ x, τ'.timeField x = τ.timeField x)
     (γ : ℝ → X) (a b : ℝ) : IsLipFutureCausalCurveOn τ' γ a b ↔ IsLipFutureCausalCurveOn τ γ a b :=
   by simp only [isLipFutureCausalCurveOn_iff, isFutureCausalVector_conformal_iff hφ hg' hτ']
 
-/-- Locally Lipschitz past-pointing causal curves are conformally invariant. -/
 theorem isLipPastCausalCurveOn_conformal_iff (hφ : ∀ x, 0 < φ x)
     (hg' : ∀ x v w, g' x v w = φ x * g x v w) (hτ' : ∀ x, τ'.timeField x = τ.timeField x)
     (γ : ℝ → X) (a b : ℝ) : IsLipPastCausalCurveOn τ' γ a b ↔ IsLipPastCausalCurveOn τ γ a b := by
   simp only [isLipPastCausalCurveOn_iff, isFutureCausalVector_conformal_iff hφ hg' hτ']
 
-/-- Locally Lipschitz piecewise causal curves are conformally invariant. -/
 theorem isLipPiecewiseCausalCurveOn_conformal_iff (hφ : ∀ x, 0 < φ x)
     (hg' : ∀ x v w, g' x v w = φ x * g x v w) (hτ' : ∀ x, τ'.timeField x = τ.timeField x)
     (β : ℝ → X) (a b : ℝ) :
@@ -859,8 +789,6 @@ end ConformalInvariance
 
 end LipschitzCausalCurves
 
-/-! ### 3. Lipschitz Causal Relation, Global Hyperbolicity, and Cauchy Surfaces -/
-
 section LipschitzCausality
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -871,8 +799,6 @@ section
 
 variable {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
 
-/-- The **Lipschitz causal relation** `LipCausalLe τ x y` holds if either `x = y` or there exists
-a locally Lipschitz future-pointing causal curve on some `[a, b]` from `x` to `y`. -/
 def LipCausalLe (τ : TimeOrientation g) (x y : X) : Prop :=
   x = y ∨ ∃ (γ : ℝ → X) (a b : ℝ), IsLipFutureCausalCurveOn τ γ a b ∧ γ a = x ∧ γ b = y
 
@@ -887,8 +813,6 @@ theorem lipCausalLe_iff (τ : TimeOrientation g) (x y : X) : LipCausalLe τ x y 
 
 theorem LipCausalLe.refl (τ : TimeOrientation g) (x : X) : LipCausalLe τ x x := Or.inl rfl
 
-/-- Concatenating two locally Lipschitz future-pointing causal curves meeting at a common endpoint
-produces a locally Lipschitz future-pointing causal curve between their outer endpoints. -/
 theorem exists_isLipFutureCausalCurveOn_concat {τ : TimeOrientation g}
     {γ₁ γ₂ : ℝ → X} {a₁ b₁ a₂ b₂ : ℝ} (h₁ : IsLipFutureCausalCurveOn τ γ₁ a₁ b₁)
     (h₂ : IsLipFutureCausalCurveOn τ γ₂ a₂ b₂) (hjoin : γ₁ b₁ = γ₂ a₂) :
@@ -910,7 +834,6 @@ theorem CausalLe.lipCausalLe {τ : TimeOrientation g} {x y : X} (h : CausalLe τ
 
 end
 
-/-- The Lipschitz causal relation is conformally invariant. -/
 theorem lipCausalLe_conformal_iff
     {g g' : ContMDiffNondegenerateMetric (I := I) (M := X)}
     {τ : TimeOrientation g} {τ' : TimeOrientation g'} {φ : X → ℝ} (hφ : ∀ x, 0 < φ x)
@@ -922,7 +845,6 @@ section
 
 variable {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
 
-/-- The **Lipschitz causal segment** `J_{x, y} = {z | LipCausalLe τ x z ∧ LipCausalLe τ z y}`. -/
 def lipCausalSegment (τ : TimeOrientation g) (x y : X) : Set X :=
   {z : X | LipCausalLe τ x z ∧ LipCausalLe τ z y}
 
@@ -937,7 +859,6 @@ theorem causalSegment_subset_lipCausalSegment (τ : TimeOrientation g) (x y : X)
     causalSegment τ x y ⊆ lipCausalSegment τ x y := fun _ hz ↦ by
   rw [mem_causalSegment_iff] at hz; exact ⟨hz.1.lipCausalLe, hz.2.lipCausalLe⟩
 
-/-- A spacetime `(X, g, τ)` is **Lipschitz causal** if `LipCausalLe τ` is antisymmetric. -/
 def IsLipCausalSpacetime (τ : TimeOrientation g) : Prop :=
   ∀ x y : X, LipCausalLe τ x y → LipCausalLe τ y x → x = y
 
@@ -952,8 +873,6 @@ theorem IsLipCausalSpacetime.isCausalSpacetime {τ : TimeOrientation g}
     (h : IsLipCausalSpacetime τ) : IsCausalSpacetime τ :=
   (isCausalSpacetime_iff τ).mpr fun x y hxy hyx ↦ h x y hxy.lipCausalLe hyx.lipCausalLe
 
-/-- **Lipschitz causality criterion.** A spacetime is Lipschitz causal if and only if it admits
-no closed locally Lipschitz future-pointing causal curve. -/
 theorem isLipCausalSpacetime_iff_no_closed_lipFutureCausalCurve (τ : TimeOrientation g) :
     IsLipCausalSpacetime τ ↔
       ∀ (γ : ℝ → X) (a b : ℝ), IsLipFutureCausalCurveOn τ γ a b → γ a ≠ γ b := by
@@ -976,9 +895,6 @@ theorem isLipCausalSpacetime_iff_no_closed_lipFutureCausalCurve (τ : TimeOrient
       exists_isLipFutureCausalCurveOn_concat h₁ h₂ (h₁b.trans h₂a.symm)
     exact (hno γ a b hγ (ha.trans (hb.trans h₂b).symm)).elim
 
-/-- A spacetime `(X, g, τ)` is **Lipschitz globally hyperbolic** (of spatial dimension `n`) if
-`g` is a Lorentzian metric of signature `(n, 1)`, `(X, g, τ)` is Lipschitz causal, and every
-Lipschitz causal segment `lipCausalSegment τ x y` is compact. -/
 def IsLipGloballyHyperbolic (n : ℕ) (g : ContMDiffNondegenerateMetric (I := I) (M := X))
     (τ : TimeOrientation g) : Prop :=
   IsLorentzianMetric n g ∧ IsLipCausalSpacetime τ ∧ ∀ x y : X, IsCompact (lipCausalSegment τ x y)
@@ -994,9 +910,6 @@ theorem isLipGloballyHyperbolic_iff (n : ℕ)
     IsLipGloballyHyperbolic n g τ ↔ IsLorentzianMetric n g ∧ IsLipCausalSpacetime τ ∧
       ∀ x y : X, IsCompact (lipCausalSegment τ x y) := Iff.rfl
 
-/-- An **inextendible locally Lipschitz future-pointing causal curve** is a curve `γ : ℝ → X`
-that is locally Lipschitz future-pointing causal on every `[a, b]` (`a < b`) and has no limit
-in `X` as `t → +∞` or as `t → -∞`. -/
 def IsInextendibleLipFutureCausalCurve (τ : TimeOrientation g) (γ : ℝ → X) : Prop :=
   (∀ a b : ℝ, a < b → IsLipFutureCausalCurveOn τ γ a b) ∧
     (¬ ∃ p : X, Tendsto γ atTop (𝓝 p)) ∧ (¬ ∃ q : X, Tendsto γ atBot (𝓝 q))
@@ -1025,8 +938,6 @@ theorem IsInextendibleFutureCausalCurve.isInextendibleLipFutureCausalCurve
   rw [isInextendibleFutureCausalCurve_iff] at hγ
   exact ⟨fun a b hab ↦ (hγ.1 a b hab).isLipFutureCausalCurveOn, hγ.2⟩
 
-/-- A subset `S ⊆ X` is a **Lipschitz Cauchy surface** if every inextendible locally Lipschitz
-future-pointing causal curve meets `S` at a unique parameter value. -/
 def IsLipCauchySurface (τ : TimeOrientation g) (S : Set X) : Prop :=
   ∀ γ : ℝ → X, IsInextendibleLipFutureCausalCurve τ γ → ∃! t : ℝ, γ t ∈ S
 

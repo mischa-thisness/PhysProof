@@ -14,31 +14,7 @@ public import TauCeti.LinearAlgebra.Matrix.Trace.Partial
 import TauCeti.Analysis.Matrix.FunctionalCalculus
 import TauCeti.LinearAlgebra.Matrix.PosSemidef
 
-/-!
-# Finite-Dimensional Quantum Observables and Quantum Channels
-
-This module develops finite-dimensional quantum observables (positive operator-valued measures,
-sharp projection-valued measures, rank-one sharp observables, and joint-measurement compatibility),
-completely positive linear maps, Choi matrices, Kraus decompositions, Stinespring isometric
-dilations, quantum channels (completely positive trace-preserving maps), the channel concatenation
-preorder and equivalence relation, and completely depolarizing channels on `Matrix n n ℂ`.
-
-## Main declarations
-
-- `QuantumInformation.IsPOVM`, `QuantumInformation.IsSharpObservable`,
-  `QuantumInformation.IsRankOneSharpObservable`, `QuantumInformation.AreJointlyMeasurable`,
-  `QuantumInformation.areJointlyMeasurable_iff_commute_of_isSharpObservable`,
-  `QuantumInformation.exists_compatible_povm_not_commute`.
-- `QuantumInformation.blockLift`, `QuantumInformation.choiMatrix`,
-  `QuantumInformation.IsCPMap`,
-  `QuantumInformation.isCPMap_iff_choiMatrix_posSemidef`,
-  `QuantumInformation.isCPMap_iff_exists_kraus`.
-- `QuantumInformation.IsQuantumChannel`, `QuantumInformation.IsQuantumChannel.exists_kraus`,
-  `QuantumInformation.IsQuantumChannel.exists_isometry_partialTraceRight`,
-  `QuantumInformation.ChannelPreorder`, `QuantumInformation.ChannelEquiv`,
-  `QuantumInformation.channelEquivClass`, `QuantumInformation.depolarizingChannel`,
-  `QuantumInformation.isQuantumChannel_depolarizingChannel`.
--/
+/-! Finite-Dimensional Quantum Observables and Quantum Channels — This module develops finite-dimensional quantum observables (positive operator-valued measures,. -/
 
 public section
 
@@ -48,8 +24,6 @@ open Matrix
 open scoped ComplexOrder Kronecker MatrixOrder
 
 namespace QuantumInformation
-
-/-! ### Private Matrix Positivity and Functional-Calculus Helpers -/
 
 section MatrixHelpers
 
@@ -148,17 +122,12 @@ private lemma cfc_sqrt_mul_self {n : Type*} [Fintype n] [DecidableEq n]
 
 end MatrixHelpers
 
-/-! ### Quantum Observables, Sharp PVMs, Rank-One PVMs, and Compatibility -/
-
 section Observables
 
 section BasicPOVM
 
 variable {Ω Ω₁ Ω₂ n : Type*} [Fintype Ω] [Fintype Ω₁] [Fintype Ω₂]
 
-/-- A quantum observable (positive operator-valued measure, POVM) on a finite-dimensional Hilbert
-space with basis `n` and finite outcome set `Ω` is a family `A : Ω → Matrix n n ℂ` of positive
-semidefinite matrices summing to the identity matrix `1`. -/
 def IsPOVM [DecidableEq n] (A : Ω → Matrix n n ℂ) : Prop :=
   (∀ x, (A x).PosSemidef) ∧ ∑ x, A x = 1
 
@@ -178,8 +147,6 @@ theorem IsPOVM.isHermitian [DecidableEq n] {A : Ω → Matrix n n ℂ} (hA : IsP
 theorem IsPOVM.sum_eq_one [DecidableEq n] {A : Ω → Matrix n n ℂ} (hA : IsPOVM A) :
     ∑ x, A x = 1 := hA.2
 
-/-- A sharp observable (projection-valued measure, PVM) is a POVM whose effects `A x` are
-idempotent (`A x * A x = A x`). -/
 def IsSharpObservable [Fintype n] [DecidableEq n] (A : Ω → Matrix n n ℂ) : Prop :=
   IsPOVM A ∧ ∀ x, A x * A x = A x
 
@@ -201,8 +168,6 @@ theorem IsSharpObservable.conjTranspose_eq [Fintype n] [DecidableEq n]
     {A : Ω → Matrix n n ℂ} (hA : IsSharpObservable A) (x : Ω) : (A x)ᴴ = A x :=
   (hA.isPOVM.isHermitian x).eq
 
-/-- A rank-one sharp observable is a sharp observable whose projectors `A x` are rank-one
-orthogonal projections `vecMulVec v (star v)` of unit vectors `v` (`star v ⬝ᵥ v = 1`). -/
 def IsRankOneSharpObservable [Fintype n] [DecidableEq n] (A : Ω → Matrix n n ℂ) : Prop :=
   IsSharpObservable A ∧ ∀ x, ∃ v : n → ℂ, star v ⬝ᵥ v = 1 ∧ A x = vecMulVec v (star v)
 
@@ -220,9 +185,6 @@ theorem isRankOneSharpObservable_iff [Fintype n] [DecidableEq n] {A : Ω → Mat
 theorem IsRankOneSharpObservable.isSharpObservable [Fintype n] [DecidableEq n]
     {A : Ω → Matrix n n ℂ} (hA : IsRankOneSharpObservable A) : IsSharpObservable A := hA.1
 
-/-- Two observables `A : Ω₁ → Matrix n n ℂ` and `B : Ω₂ → Matrix n n ℂ` are compatible (jointly
-measurable) if there exists a joint POVM `G : Ω₁ × Ω₂ → Matrix n n ℂ` whose marginals are `A`
-and `B`. -/
 def AreJointlyMeasurable [DecidableEq n]
     (A : Ω₁ → Matrix n n ℂ) (B : Ω₂ → Matrix n n ℂ) : Prop :=
   ∃ G : Ω₁ × Ω₂ → Matrix n n ℂ,
@@ -241,7 +203,6 @@ theorem areJointlyMeasurable_iff [DecidableEq n]
       ∃ G : Ω₁ × Ω₂ → Matrix n n ℂ,
         IsPOVM G ∧ (∀ x, A x = ∑ y, G (x, y)) ∧ (∀ y, B y = ∑ x, G (x, y)) := by rfl
 
-/-- Observable compatibility is symmetric. -/
 theorem AreJointlyMeasurable.symm [DecidableEq n]
     {A : Ω₁ → Matrix n n ℂ} {B : Ω₂ → Matrix n n ℂ}
     (h : AreJointlyMeasurable A B) : AreJointlyMeasurable B A := by
@@ -257,32 +218,25 @@ section ObservableTheorems
 
 variable {Ω Ω₁ Ω₂ n : Type*} [Fintype Ω] [Fintype Ω₁] [Fintype Ω₂] [Fintype n] [DecidableEq n]
 
-/-- The Born-rule outcome weight `re Tr(ρ A(x))` is nonnegative for any positive semidefinite
-matrix `ρ`. -/
 theorem IsPOVM.re_trace_mul_nonneg {A : Ω → Matrix n n ℂ} (hA : IsPOVM A)
     {ρ : Matrix n n ℂ} (hρ : ρ.PosSemidef) (x : Ω) :
     0 ≤ (ρ * A x).trace.re :=
   re_trace_mul_nonneg_of_posSemidef hρ (hA.posSemidef x)
 
-/-- For any Hermitian matrix `ρ`, `Tr(ρ A(x))` is real. -/
 theorem IsPOVM.trace_mul_eq_ofReal_re {A : Ω → Matrix n n ℂ} (hA : IsPOVM A)
     {ρ : Matrix n n ℂ} (hρ : ρ.IsHermitian) (x : Ω) :
     (ρ * A x).trace = (((ρ * A x).trace.re : ℝ) : ℂ) :=
   trace_mul_eq_ofReal_re_of_isHermitian hρ (hA.isHermitian x)
 
-/-- Summing `Tr(ρ A(x))` over all outcomes `x` recovers `Tr(ρ)`. -/
 theorem IsPOVM.sum_trace_mul {A : Ω → Matrix n n ℂ} (hA : IsPOVM A) (ρ : Matrix n n ℂ) :
     ∑ x, (ρ * A x).trace = ρ.trace := by
   rw [← Matrix.trace_sum, ← Finset.mul_sum, hA.sum_eq_one, Matrix.mul_one]
 
-/-- For a density matrix `ρ`, the Born-rule probabilities `re Tr(ρ A(x))` sum to `1`. -/
 theorem IsPOVM.sum_re_trace_mul_of_isDensityMatrix {A : Ω → Matrix n n ℂ} (hA : IsPOVM A)
     {ρ : Matrix n n ℂ} (hρ : ρ.IsDensityMatrix) :
     ∑ x, (ρ * A x).trace.re = 1 := by
   rw [← Complex.re_sum, hA.sum_trace_mul, hρ.trace, Complex.one_re]
 
-/-- Distinct effects of a sharp observable (PVM) are pairwise orthogonal: `A x * A y = 0` for
-`x ≠ y`. -/
 theorem IsSharpObservable.mul_eq_zero_of_ne {A : Ω → Matrix n n ℂ} (hA : IsSharpObservable A)
     {x y : Ω} (hxy : x ≠ y) : A x * A y = 0 := by
   classical
@@ -314,7 +268,6 @@ theorem IsSharpObservable.mul_eq_zero_of_ne {A : Ω → Matrix n n ℂ} (hA : Is
     exact posSemidef_eq_zero_of_neg_posSemidef hpos hneg
   exact posSemidef_mul_eq_zero_of_mul_mul_conjTranspose_eq_zero (hA.isPOVM.posSemidef y) hzero
 
-/-- Each projector `A x` of a rank-one sharp observable has unit trace. -/
 theorem IsRankOneSharpObservable.trace_eq_one {A : Ω → Matrix n n ℂ}
     (hA : IsRankOneSharpObservable A) (x : Ω) : (A x).trace = 1 := by
   obtain ⟨v, hv, hAx⟩ := hA.2 x
@@ -322,14 +275,11 @@ theorem IsRankOneSharpObservable.trace_eq_one {A : Ω → Matrix n n ℂ}
   simp only [Matrix.trace, Matrix.diag_apply, vecMulVec_apply, dotProduct, Pi.star_apply]
   refine Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
 
-/-- Each projector `A x` of a rank-one sharp observable is a pure-state density matrix. -/
 theorem IsRankOneSharpObservable.isDensityMatrix {A : Ω → Matrix n n ℂ}
     (hA : IsRankOneSharpObservable A) (x : Ω) : (A x).IsDensityMatrix := by
   rw [Matrix.isDensityMatrix_iff]
   exact ⟨hA.isSharpObservable.isPOVM.posSemidef x, hA.trace_eq_one x⟩
 
-/-- Sandwiching any matrix `ρ` by a rank-one sharp projector `A x` scales `A x` by `Tr(ρ A(x))`:
-`A x * ρ * A x = (ρ * A x).trace • A x`. -/
 theorem IsRankOneSharpObservable.mul_mul_self {A : Ω → Matrix n n ℂ}
     (hA : IsRankOneSharpObservable A) (ρ : Matrix n n ℂ) (x : Ω) :
     A x * ρ * A x = (ρ * A x).trace • A x := by
@@ -349,7 +299,6 @@ theorem IsRankOneSharpObservable.mul_mul_self {A : Ω → Matrix n n ℂ}
         refine Finset.sum_congr rfl fun k _ ↦ ?_
         ring
 
-/-- Each projector `A x` of a rank-one sharp observable has zero von Neumann entropy. -/
 theorem IsRankOneSharpObservable.vonNeumannEntropy_eq_zero {A : Ω → Matrix n n ℂ}
     (hA : IsRankOneSharpObservable A) (x : Ω) : (A x).vonNeumannEntropy = 0 := by
   obtain ⟨v, hv, hAx⟩ := hA.2 x
@@ -366,8 +315,6 @@ theorem IsRankOneSharpObservable.vonNeumannEntropy_eq_zero {A : Ω → Matrix n 
   rw [← hconj, Matrix.vonNeumannEntropy_conj_of_conjTranspose_mul_self hW,
     Matrix.vonNeumannEntropy_one]
 
-/-- Two sharp observables (PVMs) are compatible if and only if all of their effects pairwise
-commute. -/
 theorem areJointlyMeasurable_iff_commute_of_isSharpObservable
     {A : Ω₁ → Matrix n n ℂ} {B : Ω₂ → Matrix n n ℂ}
     (hA : IsSharpObservable A) (hB : IsSharpObservable B) :
@@ -431,8 +378,6 @@ theorem areJointlyMeasurable_iff_commute_of_isSharpObservable
     · dsimp only
       rw [← Finset.sum_mul, hA.isPOVM.sum_eq_one, Matrix.one_mul]
 
-/-- Unlike sharp observables (PVMs), compatible general POVMs need not commute: there exist two
-compatible binary POVMs on `Fin 2` whose effects do not commute. -/
 theorem exists_compatible_povm_not_commute :
     ∃ (A B : Fin 2 → Matrix (Fin 2) (Fin 2) ℂ),
       IsPOVM A ∧ IsPOVM B ∧ AreJointlyMeasurable A B ∧ ¬Commute (A 0) (B 0) := by
@@ -499,14 +444,10 @@ end ObservableTheorems
 
 end Observables
 
-/-! ### Completely Positive Maps, Quantum Channels, Preorder, and Depolarizing Channels -/
-
 section Channels
 
 section LiftAndChoi
 
-/-- Block amplification `id_k ⊗ Φ` of a linear map `Φ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ` to
-`k × k` block matrices `Matrix (k × n₁) (k × n₁) ℂ`. -/
 def blockLift (k : Type*) {n₁ n₂ : Type*}
     (Φ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ)
     (M : Matrix (k × n₁) (k × n₁) ℂ) : Matrix (k × n₂) (k × n₂) ℂ :=
@@ -565,8 +506,6 @@ theorem blockLift_comp (k : Type*) {n₁ n₂ n₃ : Type*}
     blockLift k (Ψ.comp Φ) M = blockLift k Ψ (blockLift k Φ M) := by
   ext ⟨a, i⟩ ⟨b, j⟩; rfl
 
-/-- The Choi matrix `(id_{n₁} ⊗ Φ)(∑_{a,b} E_{a,b} ⊗ E_{a,b})` of a linear map
-`Φ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ`. -/
 def choiMatrix {n₁ n₂ : Type*} [DecidableEq n₁]
     (Φ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ) : Matrix (n₁ × n₂) (n₁ × n₂) ℂ :=
   Matrix.of fun p q ↦ Φ (Matrix.single p.1 q.1 1) p.2 q.2
@@ -586,8 +525,6 @@ section ChannelProperties
 
 variable {n₁ n₂ n₃ n₁' : Type*}
 
-/-- A linear map `Φ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ` is completely positive if all of its
-finite block amplifications `blockLift (Fin k) Φ` preserve positive semidefiniteness. -/
 def IsCPMap (Φ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ) : Prop :=
   ∀ (k : ℕ) (M : Matrix (Fin k × n₁) (Fin k × n₁) ℂ),
     M.PosSemidef → (blockLift (Fin k) Φ M).PosSemidef
@@ -603,20 +540,17 @@ theorem isCPMap_iff {Φ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ}
       ∀ (k : ℕ) (M : Matrix (Fin k × n₁) (Fin k × n₁) ℂ),
         M.PosSemidef → (blockLift (Fin k) Φ M).PosSemidef := by rfl
 
-/-- The identity map on `Matrix n₁ n₁ ℂ` is completely positive. -/
 theorem isCPMap_id :
     IsCPMap (LinearMap.id : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₁ n₁ ℂ) := by
   intro k M hM
   rwa [blockLift_id]
 
-/-- The zero map is completely positive. -/
 theorem isCPMap_zero :
     IsCPMap (0 : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ) := by
   intro k M _
   rw [blockLift_zero]
   exact PosSemidef.zero
 
-/-- Complete positivity is closed under composition. -/
 theorem IsCPMap.comp {Ψ : Matrix n₂ n₂ ℂ →ₗ[ℂ] Matrix n₃ n₃ ℂ}
     {Φ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ}
     (hΨ : IsCPMap Ψ) (hΦ : IsCPMap Φ) :
@@ -625,7 +559,6 @@ theorem IsCPMap.comp {Ψ : Matrix n₂ n₂ ℂ →ₗ[ℂ] Matrix n₃ n₃ ℂ
   rw [blockLift_comp]
   exact hΨ k _ (hΦ k M hM)
 
-/-- Complete positivity is closed under addition. -/
 theorem IsCPMap.add {Φ Ψ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ}
     (hΦ : IsCPMap Φ) (hΨ : IsCPMap Ψ) :
     IsCPMap (Φ + Ψ) := by
@@ -633,7 +566,6 @@ theorem IsCPMap.add {Φ Ψ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ �
   rw [blockLift_add]
   exact (hΦ k M hM).add (hΨ k M hM)
 
-/-- Complete positivity is closed under nonnegative real scalar multiplication. -/
 theorem IsCPMap.smul {Φ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ}
     (hΦ : IsCPMap Φ) {c : ℝ} (hc : 0 ≤ c) :
     IsCPMap ((c : ℂ) • Φ) := by
@@ -641,7 +573,6 @@ theorem IsCPMap.smul {Φ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ
   rw [blockLift_smul]
   exact (hΦ k M hM).smul hc
 
-/-- Complete positivity is closed under finite sums. -/
 theorem isCPMap_sum {ι : Type*} (s : Finset ι)
     (Φ : ι → (Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ))
     (hΦ : ∀ i ∈ s, IsCPMap (Φ i)) :
@@ -650,7 +581,6 @@ theorem isCPMap_sum {ι : Type*} (s : Finset ι)
   rw [blockLift_sum]
   exact posSemidef_sum _ fun i hi ↦ hΦ i hi k M hM
 
-/-- The Kraus conjugation map `X ↦ K * X * Kᴴ` as a `ℂ`-linear map. -/
 def krausConjLinearMap [Fintype n₁] (K : Matrix n₂ n₁ ℂ) :
     Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ where
   toFun X := K * X * Kᴴ
@@ -661,7 +591,6 @@ def krausConjLinearMap [Fintype n₁] (K : Matrix n₂ n₁ ℂ) :
 theorem krausConjLinearMap_apply [Fintype n₁] (K : Matrix n₂ n₁ ℂ) (X : Matrix n₁ n₁ ℂ) :
     krausConjLinearMap K X = K * X * Kᴴ := by rfl
 
-/-- Every Kraus conjugation map `X ↦ K * X * Kᴴ` is completely positive. -/
 theorem isCPMap_conj [Fintype n₁] [Finite n₂] (K : Matrix n₂ n₁ ℂ) :
     IsCPMap (krausConjLinearMap K) := by
   classical
@@ -780,8 +709,6 @@ private lemma exists_kraus_of_choiMatrix_posSemidef
               simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
           _ = K s * X * (K s)ᴴ := by rw [← hX]
 
-/-- **Choi's Theorem**: a linear map `Φ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ` is completely
-positive if and only if its Choi matrix `choiMatrix Φ` is positive semidefinite. -/
 theorem isCPMap_iff_choiMatrix_posSemidef
     [Finite n₁] [DecidableEq n₁] [Finite n₂]
     {Φ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ} :
@@ -797,9 +724,6 @@ theorem isCPMap_iff_choiMatrix_posSemidef
   rw [hΦ]
   exact isCPMap_sum Finset.univ _ fun s _ ↦ isCPMap_conj (K s)
 
-/-- **Kraus Representation Theorem**: a linear map `Φ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ` is
-completely positive if and only if it admits a Kraus representation `Φ X = ∑ s, K s * X * (K s)ᴴ`.
--/
 theorem isCPMap_iff_exists_kraus
     [Fintype n₁] [Fintype n₂]
     {Φ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ} :
@@ -815,7 +739,6 @@ theorem isCPMap_iff_exists_kraus
   rw [hΦ]
   exact isCPMap_sum Finset.univ _ fun s _ ↦ isCPMap_conj (K s)
 
-/-- Every completely positive map preserves positive semidefiniteness. -/
 theorem IsCPMap.posSemidef [Finite n₁] [Finite n₂]
     {Φ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ}
     (hΦ : IsCPMap Φ) {X : Matrix n₁ n₁ ℂ} (hX : X.PosSemidef) :
@@ -826,7 +749,6 @@ theorem IsCPMap.posSemidef [Finite n₁] [Finite n₂]
   rw [hK X]
   exact posSemidef_sum _ fun s _ ↦ hX.mul_mul_conjTranspose_same (K s)
 
-/-- Every completely positive map preserves Hermiticity. -/
 theorem IsCPMap.isHermitian [Finite n₁] [Finite n₂]
     {Φ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ}
     (hΦ : IsCPMap Φ) {X : Matrix n₁ n₁ ℂ} (hX : X.IsHermitian) :
@@ -838,8 +760,6 @@ theorem IsCPMap.isHermitian [Finite n₁] [Finite n₂]
   refine Finset.sum_congr rfl fun s _ ↦ ?_
   simp only [conjTranspose_mul, conjTranspose_conjTranspose, hX.eq, Matrix.mul_assoc]
 
-/-- A quantum channel is a completely positive trace-preserving (CPTP) linear map
-`Λ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ`. -/
 def IsQuantumChannel [Fintype n₁] [Fintype n₂]
     (Λ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ) : Prop :=
   IsCPMap Λ ∧ ∀ X, (Λ X).trace = X.trace
@@ -871,7 +791,6 @@ theorem IsQuantumChannel.isHermitian [Fintype n₁] [Fintype n₂]
     (hΛ : IsQuantumChannel Λ) {X : Matrix n₁ n₁ ℂ} (hX : X.IsHermitian) :
     (Λ X).IsHermitian := hΛ.1.isHermitian hX
 
-/-- A quantum channel maps every density matrix to a density matrix. -/
 theorem IsQuantumChannel.isDensityMatrix [Fintype n₁] [Fintype n₂]
     {Λ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ}
     (hΛ : IsQuantumChannel Λ) {ρ : Matrix n₁ n₁ ℂ} (hρ : ρ.IsDensityMatrix) :
@@ -879,20 +798,16 @@ theorem IsQuantumChannel.isDensityMatrix [Fintype n₁] [Fintype n₂]
   rw [Matrix.isDensityMatrix_iff]
   exact ⟨hΛ.posSemidef hρ.posSemidef, (hΛ.trace_eq ρ).trans hρ.trace⟩
 
-/-- If the domain index type `n₁` is nonempty and `Λ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ` is a
-quantum channel, then the codomain index type `n₂` is also nonempty. -/
 theorem IsQuantumChannel.nonempty [Fintype n₁] [Fintype n₂] [Nonempty n₁]
     {Λ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ}
     (hΛ : IsQuantumChannel Λ) : Nonempty n₂ := by
   classical
   exact (hΛ.isDensityMatrix Matrix.isDensityMatrix_inv_card_smul_one).nonempty
 
-/-- The identity linear map is a quantum channel. -/
 theorem isQuantumChannel_id [Fintype n₁] :
     IsQuantumChannel (LinearMap.id : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₁ n₁ ℂ) :=
   ⟨isCPMap_id, fun _ ↦ rfl⟩
 
-/-- The composition (concatenation) of two quantum channels is a quantum channel. -/
 theorem IsQuantumChannel.comp [Fintype n₁] [Fintype n₂] [Fintype n₃]
     {Ψ : Matrix n₂ n₂ ℂ →ₗ[ℂ] Matrix n₃ n₃ ℂ}
     {Φ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ}
@@ -900,8 +815,6 @@ theorem IsQuantumChannel.comp [Fintype n₁] [Fintype n₂] [Fintype n₃]
     IsQuantumChannel (Ψ.comp Φ) :=
   ⟨hΨ.1.comp hΦ.1, fun X ↦ (hΨ.2 (Φ X)).trans (hΦ.2 X)⟩
 
-/-- Every quantum channel admits a Kraus representation `Λ X = ∑ s, K s * X * (K s)ᴴ` with
-trace-preservation relation `∑ s, (K s)ᴴ * K s = 1`. -/
 theorem IsQuantumChannel.exists_kraus [Fintype n₁] [DecidableEq n₁] [Fintype n₂]
     {Λ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ} (hΛ : IsQuantumChannel Λ) :
     ∃ K : (n₁ × n₂) → Matrix n₂ n₁ ℂ,
@@ -914,8 +827,6 @@ theorem IsQuantumChannel.exists_kraus [Fintype n₁] [DecidableEq n₁] [Fintype
   refine Finset.sum_congr rfl fun s _ ↦ ?_
   rw [← Matrix.mul_assoc, Matrix.trace_mul_cycle]
 
-/-- Stinespring isometric dilation of a quantum channel: every quantum channel `Λ` can be written
-as `Λ X = (W * X * Wᴴ).partialTraceRight` for an isometry `W` (`Wᴴ * W = 1`). -/
 theorem IsQuantumChannel.exists_isometry_partialTraceRight
     [Fintype n₁] [DecidableEq n₁] [Fintype n₂]
     {Λ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ} (hΛ : IsQuantumChannel Λ) :
@@ -935,8 +846,6 @@ theorem IsQuantumChannel.exists_isometry_partialTraceRight
     ext i₂ j₂
     simp [W, Matrix.partialTraceRight_apply, Matrix.mul_apply, Matrix.sum_apply]
 
-/-- Channel concatenation preorder `Γ ≼ Λ`: there exists a quantum channel `Θ` such that
-`Γ = Θ ∘ Λ`. -/
 def ChannelPreorder [Fintype n₂] [Fintype n₁']
     (Γ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ)
     (Λ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₁' n₁' ℂ) : Prop :=
@@ -955,13 +864,11 @@ theorem channelPreorder_iff [Fintype n₂] [Fintype n₁']
     ChannelPreorder Γ Λ ↔
       ∃ Θ : Matrix n₁' n₁' ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ, IsQuantumChannel Θ ∧ Γ = Θ.comp Λ := by rfl
 
-/-- The channel concatenation preorder is reflexive. -/
 theorem ChannelPreorder.refl [Fintype n₂]
     (Λ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ) :
     ChannelPreorder Λ Λ :=
   ⟨LinearMap.id, isQuantumChannel_id, rfl⟩
 
-/-- The channel concatenation preorder is transitive. -/
 theorem ChannelPreorder.trans [Fintype n₂] [Fintype n₃] [Fintype n₁']
     {Γ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₃ n₃ ℂ}
     {Λ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ}
@@ -972,7 +879,6 @@ theorem ChannelPreorder.trans [Fintype n₂] [Fintype n₃] [Fintype n₁']
   obtain ⟨Θ₂, hΘ₂, rfl⟩ := h₂
   exact ⟨Θ₁.comp Θ₂, hΘ₁.comp hΘ₂, rfl⟩
 
-/-- Channel concatenation equivalence `Γ ≃ Λ`: both `Γ ≼ Λ` and `Λ ≼ Γ` hold. -/
 def ChannelEquiv [Fintype n₂] [Fintype n₁']
     (Γ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ)
     (Λ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₁' n₁' ℂ) : Prop :=
@@ -1008,8 +914,6 @@ theorem ChannelEquiv.trans [Fintype n₂] [Fintype n₃] [Fintype n₁']
     ChannelEquiv Γ Ξ :=
   ⟨h₁.1.trans h₂.1, h₂.2.trans h₁.2⟩
 
-/-- The concatenation equivalence class `[Λ]` of quantum channels with codomain `Matrix n₂ n₂ ℂ`
-that are concatenation equivalent to `Λ`. -/
 def channelEquivClass (n₂ : Type*) {n₁ n₁' : Type*} [Fintype n₁] [Fintype n₂] [Fintype n₁']
     (Λ : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₁' n₁' ℂ) :
     Set (Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ) :=
@@ -1030,8 +934,6 @@ end ChannelProperties
 
 section Depolarizing
 
-/-- The completely depolarizing channel `Σ_η(T) = Tr(T) η` sending any operator `T` to `Tr(T) • η`
-for a fixed target state `η`. -/
 def depolarizingChannel (n₁ : Type*) [Fintype n₁] {n₂ : Type*}
     (η : Matrix n₂ n₂ ℂ) : Matrix n₁ n₁ ℂ →ₗ[ℂ] Matrix n₂ n₂ ℂ where
   toFun T := T.trace • η
@@ -1047,13 +949,11 @@ theorem depolarizingChannel_apply (n₁ : Type*) [Fintype n₁] {n₂ : Type*}
     (η : Matrix n₂ n₂ ℂ) (T : Matrix n₁ n₁ ℂ) :
     depolarizingChannel n₁ η T = T.trace • η := by rfl
 
-/-- On any density matrix `ρ`, the completely depolarizing channel `Σ_η` outputs `η`. -/
 theorem depolarizingChannel_apply_of_isDensityMatrix {n₁ n₂ : Type*} [Fintype n₁]
     {η : Matrix n₂ n₂ ℂ} {ρ : Matrix n₁ n₁ ℂ} (hρ : ρ.IsDensityMatrix) :
     depolarizingChannel n₁ η ρ = η := by
   rw [depolarizingChannel_apply, hρ.trace, one_smul]
 
-/-- When `η` is positive semidefinite, `depolarizingChannel n₁ η` is completely positive. -/
 theorem isCPMap_depolarizingChannel {n₁ n₂ : Type*} [Fintype n₁] [Finite n₂]
     {η : Matrix n₂ n₂ ℂ} (hη : η.PosSemidef) :
     IsCPMap (depolarizingChannel n₁ η) := by
@@ -1080,8 +980,6 @@ theorem isCPMap_depolarizingChannel {n₁ n₂ : Type*} [Fintype n₁] [Finite n
   rw [hchoi]
   exact PosSemidef.one.kronecker hη
 
-/-- For any density matrix `η`, the completely depolarizing channel `depolarizingChannel n₁ η` is
-a quantum channel. -/
 theorem isQuantumChannel_depolarizingChannel {n₁ n₂ : Type*} [Fintype n₁] [Fintype n₂]
     {η : Matrix n₂ n₂ ℂ} (hη : η.IsDensityMatrix) :
     IsQuantumChannel (depolarizingChannel n₁ η) := by

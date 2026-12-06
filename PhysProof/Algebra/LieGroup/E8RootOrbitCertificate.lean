@@ -1,14 +1,6 @@
 import PhysProof.Algebra.LieGroup.E8FiniteRoots
 
-/-!
-# A checked finite E8 orbit certificate
-
-The table gives 240 distinct doubled integer vectors. Every row after the first
-is a specified simple reflection of an earlier row. The generating Python code
-is only a witness producer: Lean's kernel checks all three finite assertions.
-The later root-system construction derives membership and reflection closure
-from those assertions. Blocking into 15 rows of 16 bounds reduction depth.
--/
+/-! A checked finite E8 orbit certificate — The table gives 240 distinct doubled integer vectors. -/
 
 set_option Elab.async false
 
@@ -76,8 +68,6 @@ def node (k : Fin 240) : Fin 8 → ℤ := nodeBlocks (blockRow k) (blockColumn k
 def parent (k : Fin 240) : Fin 240 := parentBlocks (blockRow k) (blockColumn k)
 def generator (k : Fin 240) : Fin 8 := generatorBlocks (blockRow k) (blockColumn k)
 
-#check node
-
 theorem node_zero : node 0 = simple 0 := rfl
 
 theorem parent_lt : ∀ k : Fin 240, k ≠ 0 → (parent k).val < k.val := by decide +kernel
@@ -93,6 +83,4 @@ assert_pure_kernel node_zero
 assert_pure_kernel parent_lt
 assert_pure_kernel node_step
 assert_pure_kernel node_injective
-#print axioms node_step
-#print axioms node_injective
 end PhysProof.E8RootOrbitCertificate

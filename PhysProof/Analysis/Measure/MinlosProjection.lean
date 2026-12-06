@@ -1,7 +1,6 @@
 /-
 Copyright (c) 2026 Michael R. Douglas. All rights reserved.
-Released under Apache 2.0; see
-META/axiom-minlos-assembly-2026-10-18/LICENSE.bochner.
+Released under Apache 2.0; see LICENSES/Apache-2.0.txt.
 
 Modified for PhysProof on 2026-10-18 by Codex: imports and namespace adapted to
 PhysProof's existing cylinder sigma-algebra and Lean/Mathlib v4.30.0-rc1;
@@ -16,16 +15,7 @@ import Mathlib.Topology.ExtendFrom
 import Mathlib.Data.Finsupp.Basic
 import Mathlib.Data.Finsupp.Encodable
 
-/-!
-# Measurable projection to the continuous dual
-
-A countable dense set supports simultaneous rational linearity and seminorm
-bounds. Extend each such path continuously and linearly; set the projection to
-zero outside that measurable set. Nuclear concentration supplies full measure,
-and characteristic-function continuity identifies each projected coordinate
-almost everywhere. This is the measurable-modification step of Minlos's theorem.
-The final cylindrical extension is assembled in `Minlos.lean`.
--/
+/-! Measurable projection to the continuous dual — A countable dense set supports simultaneous rational linearity and seminorm bounds. -/
 
 open BigOperators MeasureTheory Complex TopologicalSpace Classical Finsupp
 
@@ -33,16 +23,9 @@ noncomputable section
 
 namespace PhysProof
 
--- ae_eq_zero_of_charfun_eq_one is now in MinlosConcentration.lean
-
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
   [TopologicalSpace E] [IsTopologicalAddGroup E] [ContinuousSMul ℝ E]
 
-/-! ## Embedding: WeakDual ℝ E → (E → ℝ) -/
-
-/-- The evaluation embedding sending a continuous linear functional to its
-    underlying function. This is measurable (but NOT a MeasurableEmbedding
-    when E is uncountable-dimensional). -/
 def weakDualEmbed (E : Type*) [AddCommGroup E] [Module ℝ E]
     [TopologicalSpace E] [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] :
     WeakDual ℝ E → (E → ℝ) :=
@@ -56,20 +39,11 @@ lemma weakDualEmbed_injective : Function.Injective (weakDualEmbed E) := by
   have : ∀ f, (l₁ : E →L[ℝ] ℝ) f = (l₂ : E →L[ℝ] ℝ) f := congr_fun h
   exact ContinuousLinearMap.ext this
 
-/-- The embedding is measurable: each coordinate l ↦ l(f) is measurable
-    w.r.t. the cylinder σ-algebra (by definition). -/
 lemma measurable_weakDualEmbed : Measurable (weakDualEmbed E) := by
   apply measurable_pi_lambda
   intro f
   exact WeakDual.measurable_eval f
 
-/-! ## Good Paths (Finsupp version) -/
-
-/-- The set of "ℚ-linear paths" on a sequence d : ℕ → E.
-    ω respects all finite ℚ-linear combinations:
-    ω(∑ cᵢ • d(i)) = ∑ cᵢ * ω(d(i)) for every c : ℕ →₀ ℚ.
-
-    This is a countable intersection (ℕ →₀ ℚ is countable) of measurable sets. -/
 def qLinearPaths (d : ℕ → E) : Set (E → ℝ) :=
   ⋂ (c : ℕ →₀ ℚ),
     { ω | ω (c.sum fun i a => (a : ℝ) • d i) =
@@ -86,16 +60,6 @@ lemma qLinearPaths_measurableSet (d : ℕ → E) :
     intro i _
     exact (measurable_pi_apply (d i)).const_mul _
 
-/-- The set of "bounded paths" on a sequence d : ℕ → E with respect to
-    seminorms p : ℕ → Seminorm ℝ E.
-    ω is bounded on all finite ℚ-linear combinations:
-    ∃ s : Finset ℕ, ∃ C : ℕ, ∀ c : ℕ →₀ ℚ,
-    |ω(∑ cᵢ • d(i))| ≤ C * (s.sup p)(∑ cᵢ • d(i)).
-
-    Combined with ℚ-linearity, this gives uniform continuity of ω on
-    the ℚ-span of range(d).
-
-    This is measurable (countable ⋃/⋂ over ℕ × ℕ × (ℕ →₀ ℚ)). -/
 def boundedPaths (d : ℕ → E) (p : ℕ → Seminorm ℝ E) : Set (E → ℝ) :=
   ⋃ (s : Finset ℕ) (C : ℕ), ⋂ (c : ℕ →₀ ℚ),
     { ω | |ω (c.sum fun i a => (a : ℝ) • d i)| ≤
@@ -110,8 +74,6 @@ lemma boundedPaths_measurableSet (d : ℕ → E) (p : ℕ → Seminorm ℝ E) :
   exact measurableSet_le
     ((measurable_pi_apply (c.sum fun i a => (a : ℝ) • d i)).norm) measurable_const
 
-/-- The "good paths" set: ω that are ℚ-linear and bounded on the dense sequence.
-    This is measurable (countable Boolean operations on measurable sets). -/
 def goodPaths (d : ℕ → E) (p : ℕ → Seminorm ℝ E) : Set (E → ℝ) :=
   qLinearPaths d ∩ boundedPaths d p
 
@@ -120,21 +82,6 @@ lemma goodPaths_measurableSet (d : ℕ → E) (p : ℕ → Seminorm ℝ E) :
     MeasurableSet (goodPaths d p) :=
   (qLinearPaths_measurableSet d).inter (boundedPaths_measurableSet d p)
 
-/-! ## Extension on Good Paths -/
-
-/-- The continuous extension function on good paths.
-    Uses extendFrom to continuously extend ω from range(d) to all of E.
-
-    ## Construction (BLT / uniform extension theorem)
-    1. **Continuous extension**: On good paths, ω restricted to range(d) satisfies
-       |ω(d_i) - ω(d_j)| ≤ C * q(d_i - d_j) (from ℚ-linearity + boundedness).
-       This gives uniform continuity w.r.t. the seminorm q, so extendFrom gives
-       a continuous function g : E → ℝ with g(d_n) = ω(d_n).
-    2. **ℚ-linearity of g**: g(a•x + b•y) = a•g(x) + b•g(y) for a, b ∈ ℚ.
-       Both sides are continuous in x, y, and agree on range(d) × range(d).
-    3. **ℝ-linearity**: g(r•x) = r•g(x) for r ∈ ℝ by density of ℚ in ℝ.
-
-    Ref: Rudin, *Functional Analysis*, Thm 1.18 (bounded linear extension). -/
 noncomputable def extensionFun [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
     (d : ℕ → E) (_hd : DenseRange d)
     (p : ℕ → Seminorm ℝ E) (ω : E → ℝ) (_hω : ω ∈ goodPaths d p) : E → ℝ :=
@@ -150,7 +97,6 @@ private lemma extensionFun_eq (d : ℕ → E) (hd : DenseRange d)
     obtain ⟨hql, hbd⟩ := hω
     simp only [boundedPaths, Set.mem_iUnion, Set.mem_iInter, Set.mem_setOf_eq] at hbd
     obtain ⟨s, C, hC⟩ := hbd
-    -- Key bound: |ω(d m) - ω(d n)| ≤ C * (s.sup p)(d m - d n)
     have h_bound : ∀ m : ℕ, |ω (d m) - ω (d n)| ≤ (C : ℝ) * (s.sup p) (d m - d n) := by
       intro m
       let c : ℕ →₀ ℚ := Finsupp.single m 1 + Finsupp.single n (-1)
@@ -170,7 +116,6 @@ private lemma extensionFun_eq (d : ℕ → E) (hd : DenseRange d)
       rw [h1] at hql_c hbd_c
       rw [(hql_c.trans h2).symm]
       exact hbd_c
-    -- Use the bound to prove ContinuousWithinAt
     show Filter.Tendsto ω (nhdsWithin (d n) (Set.range d)) (nhds (ω (d n)))
     rw [Metric.tendsto_nhds]
     intro ε hε
@@ -229,7 +174,6 @@ private lemma extensionFun_continuous (d : ℕ → E) (hd : DenseRange d)
     change Continuous (fun x => FunLike.coeAddMonoidHom (Seminorm ℝ E) E ℝ (∑ i ∈ s, p i) x)
     simp_rw [map_sum, Finset.sum_apply]
     exact continuous_finsetSum _ (fun i _ => hp_top.continuous_seminorm i)
-  -- Image filter is Cauchy in ℝ, hence convergent by completeness
   have h_cauchy : Cauchy (Filter.map ω (nhdsWithin x (Set.range d))) := by
     haveI : (nhdsWithin x (Set.range d)).NeBot :=
       mem_closure_iff_nhdsWithin_neBot.mp
@@ -290,10 +234,8 @@ private lemma extensionFun_map_add (d : ℕ → E) (hd : DenseRange d)
     change Continuous (fun x => FunLike.coeAddMonoidHom (Seminorm ℝ E) E ℝ (∑ i ∈ s, p i) x)
     simp_rw [map_sum, Finset.sum_apply]
     exact continuous_finsetSum _ (fun i _ => hp_top.continuous_seminorm i)
-  -- g(d m + d n) = g(d m) + g(d n) via ℚ-linearity + extendFrom_eq
   have hg_add_dense : ∀ m n, g (d m + d n) = g (d m) + g (d n) := by
     intro m n
-    -- ℚ-linearity: ω(d m + d n) = ω(d m) + ω(d n)
     let c : ℕ →₀ ℚ := Finsupp.single m 1 + Finsupp.single n 1
     have hql_c := (Set.mem_iInter.mp hql) c
     simp only [Set.mem_setOf_eq] at hql_c
@@ -308,8 +250,6 @@ private lemma extensionFun_map_add (d : ℕ → E) (hd : DenseRange d)
         Finsupp.sum_single_index (by simp), Finsupp.sum_single_index (by simp)]
       simp
     rw [h1] at hql_c
-    -- hql_c : ω(d m + d n) = c.sum ... and h2 gives c.sum ... = ω(d m) + ω(d n)
-    -- Show g(d m + d n) = ω(d m + d n) using extendFrom_eq + Tendsto
     have hg_at : g (d m + d n) = ω (d m + d n) := by
       apply extendFrom_eq ((show Dense (Set.range d) from hd).closure_eq ▸ Set.mem_univ _)
       rw [Metric.tendsto_nhds]
@@ -322,7 +262,6 @@ private lemma extensionFun_map_add (d : ℕ → E) (hd : DenseRange d)
       intro z ⟨hz_U, hz_range⟩
       obtain ⟨k, rfl⟩ := hz_range
       simp only [Set.mem_setOf_eq, Real.dist_eq] at hz_U ⊢
-      -- |ω(d k) - ω(d m + d n)| via Finsupp single k 1 + single m (-1) + single n (-1)
       let c' : ℕ →₀ ℚ := Finsupp.single k 1 + Finsupp.single m (-1) + Finsupp.single n (-1)
       have hql_c' := (Set.mem_iInter.mp hql) c'
       simp only [Set.mem_setOf_eq] at hql_c'
@@ -345,11 +284,10 @@ private lemma extensionFun_map_add (d : ℕ → E) (hd : DenseRange d)
           Finsupp.sum_single_index (by simp)]
         push_cast; ring
       rw [h1'] at hql_c' hbd_c'
-      -- ω(d m + d n) = ω(d m) + ω(d n) from hql_c
       have h_ω_sum : ω (d m + d n) = ω (d m) + ω (d n) := hql_c.trans h2
       calc |ω (d k) - ω (d m + d n)|
           = |ω (d k - (d m + d n))| := by
-              have := hql_c'.trans h2'  -- ω(dk-(dm+dn)) = ω(dk) - ω(dm) - ω(dn)
+              have := hql_c'.trans h2'
               rw [h_ω_sum]; congr 1; linarith
         _ ≤ (C : ℝ) * (s.sup p) (d k - (d m + d n)) := hbd_c'
         _ ≤ ((C : ℝ) + 1) * (s.sup p) (d k - (d m + d n)) := by
@@ -357,8 +295,6 @@ private lemma extensionFun_map_add (d : ℕ → E) (hd : DenseRange d)
         _ < ((C : ℝ) + 1) * (ε / ((C : ℝ) + 1)) := mul_lt_mul_of_pos_left hz_U hCε
         _ = ε := mul_div_cancel₀ ε (ne_of_gt hCε)
     rw [hg_at, hql_c, h2, hg_eq, hg_eq]
-  -- For fixed y ∈ range(d), x ↦ g(x + y) and x ↦ g(x) + g(y) are continuous
-  -- and agree on range(d), hence equal everywhere.
   have h_fix_y : ∀ n, ∀ x', g (x' + d n) = g x' + g (d n) := by
     intro n
     exact congr_fun (Continuous.ext_on (show Dense (Set.range d) from hd)
@@ -383,10 +319,8 @@ private lemma extensionFun_map_smul (d : ℕ → E) (hd : DenseRange d)
   have hbd : ω ∈ boundedPaths d p := hω.2
   simp only [boundedPaths, Set.mem_iUnion, Set.mem_iInter, Set.mem_setOf_eq] at hbd
   obtain ⟨s, C, hC⟩ := hbd
-  -- Step 1: g(q • d n) = q * g(d n) for q : ℚ (from ℚ-linearity)
   have hg_rat_smul : ∀ (q : ℚ) (n : ℕ), g ((q : ℝ) • d n) = (q : ℝ) * g (d n) := by
     intro q n
-    -- ℚ-linearity gives ω(q • d n) = q * ω(d n)
     let c : ℕ →₀ ℚ := Finsupp.single n q
     have hql_c := (Set.mem_iInter.mp hql) c
     simp only [Set.mem_setOf_eq] at hql_c
@@ -397,13 +331,9 @@ private lemma extensionFun_map_smul (d : ℕ → E) (hd : DenseRange d)
       show (Finsupp.single n q).sum _ = _
       rw [Finsupp.sum_single_index (by simp)]
     rw [h1] at hql_c
-    -- hql_c : ω(q • d n) = q * ω(d n) (after rw h2)
-    -- Need: g(q • d n) = q * g(d n)
-    -- Use extendFrom_eq to show g(q • d n) = ω(q • d n)
     have hg_at : g ((q : ℝ) • d n) = ω ((q : ℝ) • d n) := by
       show extendFrom (Set.range d) ω ((q : ℝ) • d n) = ω ((q : ℝ) • d n)
       apply extendFrom_eq ((show Dense (Set.range d) from hd).closure_eq ▸ Set.mem_univ _)
-      -- Tendsto ω (nhdsWithin (q • d n) (range d)) (nhds (ω(q • d n)))
       rw [Metric.tendsto_nhds]
       intro ε hε
       have hCε : (0 : ℝ) < (C : ℝ) + 1 := by positivity
@@ -419,7 +349,6 @@ private lemma extensionFun_map_smul (d : ℕ → E) (hd : DenseRange d)
       intro x ⟨hx_U, hx_range⟩
       obtain ⟨m, rfl⟩ := hx_range
       simp only [Set.mem_setOf_eq, Real.dist_eq] at hx_U ⊢
-      -- Bound |ω(d m) - ω(q • d n)| using Finsupp single m 1 + single n (-q)
       let c' : ℕ →₀ ℚ := Finsupp.single m 1 + Finsupp.single n (-q)
       have hql_c' := (Set.mem_iInter.mp hql) c'
       simp only [Set.mem_setOf_eq] at hql_c'
@@ -435,12 +364,11 @@ private lemma extensionFun_map_smul (d : ℕ → E) (hd : DenseRange d)
           Finsupp.sum_single_index (by simp), Finsupp.sum_single_index (by simp)]
         push_cast; ring
       rw [h1'] at hql_c' hbd_c'
-      -- hql_c' : ω(dm - q•dn) = ω(dm) - q*ω(dn), hql_c : ω(q•dn) = q*ω(dn)
       have h_ω_qn : ω ((q : ℝ) • d n) = (q : ℝ) * ω (d n) := hql_c.trans h2
       calc |ω (d m) - ω ((q : ℝ) • d n)|
           = |ω (d m) - (q : ℝ) * ω (d n)| := by rw [h_ω_qn]
         _ = |ω (d m - (q : ℝ) • d n)| := by
-              have := hql_c'.trans h2'  -- ω(dm - q•dn) = ω(dm) - q*ω(dn)
+              have := hql_c'.trans h2'
               congr 1; linarith
         _ ≤ (C : ℝ) * (s.sup p) (d m - (q : ℝ) • d n) := hbd_c'
         _ ≤ ((C : ℝ) + 1) * (s.sup p) (d m - (q : ℝ) • d n) := by
@@ -448,8 +376,6 @@ private lemma extensionFun_map_smul (d : ℕ → E) (hd : DenseRange d)
         _ < ((C : ℝ) + 1) * (ε / ((C : ℝ) + 1)) := mul_lt_mul_of_pos_left hx_U hCε
         _ = ε := mul_div_cancel₀ ε (ne_of_gt hCε)
     rw [hg_at, hql_c, h2, hg_eq]
-  -- Step 2: For fixed x ∈ range(d), r ↦ g(r • x) and r ↦ r * g(x) are continuous
-  -- and agree on ℚ (dense in ℝ), hence equal for all r ∈ ℝ.
   have h_fix_x : ∀ n, ∀ r : ℝ, g (r • d n) = r * g (d n) := by
     intro n
     have h_dense : Dense (Set.range (fun q : ℚ => (q : ℝ))) := Rat.denseRange_cast
@@ -457,8 +383,6 @@ private lemma extensionFun_map_smul (d : ℕ → E) (hd : DenseRange d)
       (hg_cont.comp (continuous_id.smul continuous_const))
       (continuous_id.mul continuous_const)
       (fun r hr => by obtain ⟨q, rfl⟩ := hr; exact hg_rat_smul q n))
-  -- Step 3: For all r, x ↦ g(r • x) and x ↦ r * g(x) are continuous and agree
-  -- on range(d), hence equal everywhere.
   intro r
   exact congr_fun (Continuous.ext_on (show Dense (Set.range d) from hd)
     (hg_cont.comp (continuous_const.smul continuous_id))
@@ -476,10 +400,6 @@ noncomputable def extensionCLM [SeparableSpace E] [IsHilbertNuclear E] [Nonempty
        simp [extensionFun_map_smul d hd p hp_top ω hω r x, smul_eq_mul] },
    extensionFun_continuous d hd p hp_top ω hω⟩
 
-/-- The extension agrees with ω on the dense sequence.
-    Follows from the BLT construction: Dense.extend agrees with ω on range(d).
-
-    Ref: follows from extensionCLM construction. -/
 theorem extensionCLM_eq_on_dense [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
     (d : ℕ → E) (hd : DenseRange d)
     (p : ℕ → Seminorm ℝ E) (hp_top : WithSeminorms (fun n => p n))
@@ -487,30 +407,24 @@ theorem extensionCLM_eq_on_dense [SeparableSpace E] [IsHilbertNuclear E] [Nonemp
     (extensionCLM d hd p hp_top ω hω : E →L[ℝ] ℝ) (d n) = ω (d n) :=
   extensionFun_eq d hd p hp_top ω hω n
 
-/-- For a continuous linear functional l, embed(l) ∈ goodPaths.
-    Proof: l is ℝ-linear (hence ℚ-linear on all Finsupp combinations),
-    and bounded by continuity. -/
 lemma embed_mem_goodPaths [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
     (d : ℕ → E) (p : ℕ → Seminorm ℝ E)
     (hp_top : WithSeminorms (fun n => p n))
     (l : WeakDual ℝ E) :
     weakDualEmbed E l ∈ goodPaths d p := by
   constructor
-  · -- ℚ-linearity: l is ℝ-linear, so l(∑ cᵢ • d(i)) = ∑ cᵢ * l(d(i))
+  ·
     simp only [qLinearPaths, Set.mem_iInter, Set.mem_setOf_eq]
     intro c
     simp only [weakDualEmbed, Finsupp.sum]
     rw [map_sum]
     simp_rw [map_smul, smul_eq_mul]
-  · -- Boundedness: l is continuous, hence bounded by finitely many p_n
+  ·
     simp only [boundedPaths, Set.mem_iUnion, Set.mem_iInter, Set.mem_setOf_eq]
-    -- View |l(·)| as a continuous seminorm and apply bound_of_continuous
     have hl_cont : Continuous ((normSeminorm ℝ ℝ).comp l.toLinearMap) := by
       show Continuous (fun x => ‖l x‖)
       exact continuous_norm.comp l.cont
     obtain ⟨s, C, _, hC⟩ := Seminorm.bound_of_continuous hp_top _ hl_cont
-    -- hC : (normSeminorm ℝ ℝ).comp l.toLinearMap ≤ C • s.sup p
-    -- i.e., ‖l(x)‖ ≤ C * (s.sup p)(x) for all x
     refine ⟨s, ⌈(C : ℝ)⌉₊, fun c => ?_⟩
     set x := c.sum fun i a => (a : ℝ) • d i
     have h := hC x
@@ -522,35 +436,24 @@ lemma embed_mem_goodPaths [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
           apply mul_le_mul_of_nonneg_right _ (apply_nonneg _ _)
           exact Nat.le_ceil _
 
-/-- The extension of embed(l) recovers l.
-    Proof: both are ContinuousLinearMaps that agree on the dense set D,
-    hence they agree everywhere by uniqueness of continuous extension. -/
 lemma extensionCLM_embed [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
     (d : ℕ → E) (hd : DenseRange d)
     (p : ℕ → Seminorm ℝ E)
     (hp_top : WithSeminorms (fun n => p n))
     (l : WeakDual ℝ E) :
     extensionCLM d hd p hp_top (weakDualEmbed E l) (embed_mem_goodPaths d p hp_top l) = l := by
-  -- Both are ContinuousLinearMaps: show they're equal as functions E → ℝ
   apply ContinuousLinearMap.ext
   intro f
-  -- Both sides are continuous functions E → ℝ that agree on range(d) (dense)
-  -- Use Continuous.ext_on: two continuous functions to T2 space agreeing on dense set are equal
   have h_ext := Continuous.ext_on (show Dense (Set.range d) from hd)
     (extensionCLM d hd p hp_top (weakDualEmbed E l) (embed_mem_goodPaths d p hp_top l) :
       E →L[ℝ] ℝ).cont
     (l : E →L[ℝ] ℝ).cont
     (fun x hx => ?_)
   exact congr_fun h_ext f
-  -- Show agreement on range(d): extensionCLM(embed(l))(d n) = l(d n)
   obtain ⟨n, rfl⟩ := hx
   exact extensionCLM_eq_on_dense d hd p hp_top (weakDualEmbed E l)
     (embed_mem_goodPaths d p hp_top l) n
 
-/-! ## Measurable Projection -/
-
-/-- Auxiliary projection given explicit dense sequence and seminorms.
-    On good paths, extends ω to a ContinuousLinearMap; on bad paths, returns 0. -/
 def measurableProjectionAux [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
     (d : ℕ → E) (hd : DenseRange d)
     (p : ℕ → Seminorm ℝ E) (hp_top : WithSeminorms (fun n => p n)) :
@@ -560,19 +463,12 @@ def measurableProjectionAux [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
       extensionCLM d hd p hp_top ω hω
     else 0
 
-/-- The measurable projection P : (E → ℝ) → WeakDual ℝ E.
-
-    On good paths (ℚ-linear + bounded on dense sequence), P(ω) is the unique
-    continuous linear extension of ω|_D. On bad paths, P(ω) = 0. -/
 def measurableProjection [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E] :
     (E → ℝ) → WeakDual ℝ E :=
   measurableProjectionAux (denseSeq E) (denseRange_denseSeq E)
     (IsHilbertNuclear.nuclear_hilbert_embeddings (E := E)).choose
     (IsHilbertNuclear.nuclear_hilbert_embeddings (E := E)).choose_spec.2.1
 
-/-- For each f : E, the evaluation ω ↦ P(ω)(f) is measurable as a function (E → ℝ) → ℝ.
-    On goodPaths, P(ω)(f) = lim ω(dₙ) for dₙ → f (pointwise limit of measurable functions).
-    On badPaths, P(ω)(f) = 0 (constant, measurable). -/
 private lemma measurable_eval_comp_projection
     [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E] (f : E) :
     Measurable (fun ω : E → ℝ => (measurableProjection (E := E) ω : E →L[ℝ] ℝ) f) := by
@@ -581,7 +477,6 @@ private lemma measurable_eval_comp_projection
   have hp_top : WithSeminorms (fun n => p n) :=
     (IsHilbertNuclear.nuclear_hilbert_embeddings (E := E)).choose_spec.2.1
   haveI : FirstCountableTopology E := hp_top.firstCountableTopology
-  -- Get a sequence d(φ(k)) → f from the dense set
   have hf_mem : f ∈ closure (Set.range d) :=
     (denseRange_denseSeq E).closure_eq ▸ Set.mem_univ f
   obtain ⟨seq, hseq_mem, hseq_tendsto⟩ := mem_closure_iff_seq_limit.mp hf_mem
@@ -590,13 +485,10 @@ private lemma measurable_eval_comp_projection
     convert hseq_tendsto using 1; ext k; exact hφ_eq k
   set gP := goodPaths d p
   have hgP_meas : MeasurableSet gP := goodPaths_measurableSet d p
-  -- Define the target function
   set g : (E → ℝ) → ℝ := fun ω => (measurableProjection (E := E) ω : E →L[ℝ] ℝ) f
-  -- Define approximating functions: F_k(ω) = if ω ∈ goodPaths then ω(d(φ(k))) else 0
   set F : ℕ → (E → ℝ) → ℝ := fun k ω => if ω ∈ gP then ω (d (φ k)) else 0
   have hF_meas : ∀ k, Measurable (F k) := fun k =>
     Measurable.ite hgP_meas (measurable_pi_apply _) measurable_const
-  -- Show F_k → g pointwise (as functions in the function space)
   have hF_tendsto : Filter.Tendsto F Filter.atTop (nhds g) := by
     rw [tendsto_pi_nhds]
     intro ω
@@ -604,9 +496,8 @@ private lemma measurable_eval_comp_projection
     change Filter.Tendsto (fun k => F k ω) Filter.atTop
       (nhds ((measurableProjectionAux d (denseRange_denseSeq E) p hp_top ω : E →L[ℝ] ℝ) f))
     by_cases hω : ω ∈ gP
-    · -- On good paths: F_k(ω) = ω(d(φ(k))) → extensionFun(f) = P(ω)(f)
+    ·
       simp only [F, if_pos hω]
-      -- Unfold measurableProjectionAux using dif_pos
       have h_unfold : (measurableProjectionAux d (denseRange_denseSeq E) p hp_top ω
           : E →L[ℝ] ℝ) f = extensionFun d (denseRange_denseSeq E) p ω hω f := by
         unfold measurableProjectionAux
@@ -615,11 +506,10 @@ private lemma measurable_eval_comp_projection
       rw [h_unfold]
       have hcont := extensionFun_continuous d (denseRange_denseSeq E) p hp_top ω hω
       have htend := hcont.continuousAt.tendsto.comp hφ
-      -- extensionFun agrees with ω on d(φ(k))
       convert htend using 1
       ext k
       exact (extensionFun_eq d (denseRange_denseSeq E) p hp_top ω hω (φ k)).symm
-    · -- On bad paths: F_k(ω) = 0 → 0 = P(ω)(f)
+    ·
       simp only [F, if_neg hω]
       have h_unfold : (measurableProjectionAux d (denseRange_denseSeq E) p hp_top ω
           : E →L[ℝ] ℝ) f = 0 := by
@@ -630,18 +520,8 @@ private lemma measurable_eval_comp_projection
       exact tendsto_const_nhds
   exact measurable_of_tendsto_metrizable hF_meas hF_tendsto
 
-/-- The projection map is measurable.
-    Strategy: The MeasurableSpace on WeakDual is the cylinder σ-algebra (generated
-    by evaluations). So measurability of P : (E → ℝ) → WeakDual reduces to showing
-    each composition eval_f ∘ P is measurable, which is measurable_eval_comp_projection.
-
-    Ref: standard measurability of piecewise + pointwise limits (Billingsley, §13). -/
 theorem measurable_measurableProjection [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E] :
     Measurable (measurableProjection (E := E)) := by
-  -- Measurable means: comap P (cylinder σ-algebra) ≤ MeasurableSpace.pi
-  -- Cylinder = ⨆_f comap eval_f (borel ℝ)
-  -- comap P (⨆_f comap eval_f) = ⨆_f comap (eval_f ∘ P) (by comap_iSup)
-  -- Each eval_f ∘ P is pi-measurable (measurable_eval_comp_projection).
   rw [measurable_iff_comap_le]
   show (⨆ (f : E), (borel ℝ).comap (fun l : WeakDual ℝ E =>
     (l : E →L[ℝ] ℝ) f)).comap measurableProjection ≤ MeasurableSpace.pi
@@ -650,50 +530,23 @@ theorem measurable_measurableProjection [SeparableSpace E] [IsHilbertNuclear E] 
     rw [MeasurableSpace.comap_comp]
     exact (measurable_eval_comp_projection f).comap_le
 
-/-- The projection composed with the embedding is the identity on WeakDual ℝ E.
-    For l ∈ WeakDual ℝ E, embed(l) ∈ goodPaths (l is linear + bounded), and
-    extensionCLM(embed(l)) = l by uniqueness of continuous extension from dense. -/
 lemma projection_embed_eq [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E] :
     (measurableProjection (E := E)) ∘ weakDualEmbed E = id := by
   ext l
   simp only [Function.comp_apply, id_eq]
-  -- embed(l) ∈ goodPaths
   have hp_top : WithSeminorms (fun n =>
       (IsHilbertNuclear.nuclear_hilbert_embeddings (E := E)).choose n) :=
     (IsHilbertNuclear.nuclear_hilbert_embeddings (E := E)).choose_spec.2.1
-  -- Unfold to measurableProjectionAux
   show measurableProjectionAux (denseSeq E) (denseRange_denseSeq E)
     (IsHilbertNuclear.nuclear_hilbert_embeddings (E := E)).choose hp_top
     (weakDualEmbed E l) = l
   have h_mem := embed_mem_goodPaths (denseSeq E)
     (IsHilbertNuclear.nuclear_hilbert_embeddings (E := E)).choose hp_top l
-  -- dite picks the "if" branch
   simp only [measurableProjectionAux, dif_pos h_mem]
-  -- extensionCLM recovers l
   exact extensionCLM_embed (denseSeq E) (denseRange_denseSeq E)
     (IsHilbertNuclear.nuclear_hilbert_embeddings (E := E)).choose hp_top l
 
-/-! ## Almost-everywhere properties
-
-These theorems use the **joint characteristic function** hypothesis:
-  h_cf_joint : ∀ (n : ℕ) (s : Fin n → ℝ) (x : Fin n → E),
-    ∫ ω, exp(I * ↑(∑ i, s i * ω(x i))) dν = Φ(∑ i, s i • x i)
-
-This captures all finite-dimensional marginals of ν, not just the 1D marginals.
-It is provable from the projective limit property. -/
-
 omit [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] in
-/-- ℚ-linearity holds ν-a.e.
-
-    For fixed c : ℕ →₀ ℚ, the random variable
-    X(ω) = ω(∑ cᵢ•dᵢ) - ∑ cᵢ*ω(dᵢ)
-    has CF E[e^{itX}] = Φ(t·∑cᵢ•dᵢ - t·∑cᵢ•dᵢ) = Φ(0) = 1
-    (using h_cf_joint with test vectors {∑cᵢ•dᵢ, d_{i₁}, ..., d_{iₖ}}
-    and scalars {t, -tc₁, ..., -tcₖ}).
-    Hence X = 0 a.s. (by Measure.ext_of_charFun with δ₀).
-    Countable intersection over c ∈ ℕ →₀ ℚ preserves full measure.
-
-    Ref: Gel'fand-Vilenkin, "Generalized Functions" Vol. 4, Ch. IV, §3.3. -/
 theorem qLinearPaths_ae [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
     (Φ : E → ℂ) (ν : Measure (E → ℝ)) [IsProbabilityMeasure ν]
     (h_cf_joint : ∀ (n : ℕ) (s : Fin n → ℝ) (x : Fin n → E),
@@ -701,34 +554,23 @@ theorem qLinearPaths_ae [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
         Φ (∑ i, s i • x i))
     (h_normalized : Φ 0 = 1) :
     ∀ᵐ ω ∂ν, ω ∈ qLinearPaths (denseSeq E) := by
-  -- For each c : ℕ →₀ ℚ, X(ω) = ω(∑ cᵢ•dᵢ) - ∑ cᵢ*ω(dᵢ) has CF = 1,
-  -- hence X = 0 a.s. Countable intersection over ℕ →₀ ℚ.
   simp only [qLinearPaths, Set.mem_iInter, Set.mem_setOf_eq]
   rw [ae_all_iff]
   intro c
   set d := denseSeq E
   set y := c.sum (fun i a => (a : ℝ) • d i) with y_def
-  -- Define X(ω) = ω(y) - ∑ cᵢ * ω(dᵢ)
   set X : (E → ℝ) → ℝ := fun ω => ω y - c.sum (fun i a => (a : ℝ) * ω (d i))
-  -- X is measurable (difference of coordinate projections)
   have hX_meas : Measurable X := by
     apply Measurable.sub (measurable_pi_apply y)
     simp only [Finsupp.sum]
     exact Finset.measurable_sum _ (fun i _ => (measurable_pi_apply (d i)).const_mul _)
-  -- Show CF of X is constantly 1, using h_cf_joint
   have hX_cf : ∀ t : ℝ, ∫ ω, exp (I * ↑(t * X ω)) ∂ν = 1 := by
     intro t
-    -- Construct test vectors and scalars using Fin.cons
     set k := c.support.card with k_def
-    -- σ maps Fin k to the support elements
     let σ : Fin k → ℕ := fun j => (c.support.equivFin.symm j : ℕ)
-    -- Test vectors: y followed by d(σ(j))
     let x' : Fin (k + 1) → E := Fin.cons y (fun j => d (σ j))
-    -- Scalars: t followed by -t * c(σ(j))
     let s' : Fin (k + 1) → ℝ := Fin.cons t (fun j => -t * (c (σ j) : ℝ))
-    -- Apply h_cf_joint
     have h := h_cf_joint (k + 1) s' x'
-    -- Show ∑ sᵢ • xᵢ = 0 and ∑ sᵢ * ω(xᵢ) = t * X(ω)
     have h_sum_x : ∑ i : Fin (k + 1), s' i • x' i = 0 := by
       rw [Fin.sum_univ_succ]
       simp only [Fin.cons_zero, Fin.cons_succ, s', x']
@@ -764,13 +606,9 @@ theorem qLinearPaths_ae [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
       (fun ω' => exp (I * ↑(∑ i : Fin (k + 1), s' i * ω' (x' i)))) from by
       funext ω'; congr 2; exact_mod_cast (h_sum_ω ω').symm]
     exact h
-  -- Apply ae_eq_zero_of_charfun_eq_one
   have := ae_eq_zero_of_charfun_eq_one hX_meas hX_cf
   filter_upwards [this] with ω hω
-  -- X(ω) = 0 means ω(y) = ∑ cᵢ * ω(dᵢ)
   linarith [show X ω = 0 from hω]
-
-/-- **Minlos concentration** — see `Minlos.MinlosConcentration`. -/
 
 private lemma boundedPaths_tail_bound [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
     (Φ : E → ℂ) (ν : Measure (E → ℝ)) [IsProbabilityMeasure ν]
@@ -790,7 +628,6 @@ private lemma boundedPaths_tail_bound [SeparableSpace E] [IsHilbertNuclear E] [N
   have hp'_hilb : ∀ n, (p' n).IsHilbertian := hp'_data.1
   have hp'_top : WithSeminorms (fun n => p' n) := hp'_data.2.1
   have hp'_hs : ∀ n, (p' (n + 1)).IsHilbertSchmidtEmbedding (p' n) := hp'_data.2.2
-  -- Apply concentration theorem to nuclear seminorms
   obtain ⟨m, C, hC⟩ := minlos_concentration (E := E) Φ ν h_cf_cont h_cf_joint h_normalized
     d p' hp'_top hp'_hilb hp'_hs ε hε
   have h_pm_cont : Continuous (p' m) := hp'_top.continuous_seminorm m
@@ -816,15 +653,6 @@ private lemma boundedPaths_tail_bound [SeparableSpace E] [IsHilbertNuclear E] [N
         exact mul_le_mul_of_nonneg_left (Nat.le_ceil _) (Nat.cast_nonneg _)
     _ = (↑(C * ⌈C'⌉₊) : ℝ) * (s₀.sup p) x := by push_cast; ring
 
-/-- Boundedness holds ν-a.e.
-
-    For every positive ε, nuclear concentration supplies a seminorm bound
-    whose exceptional set has measure below ε. Every path outside
-    `boundedPaths` violates that bound. Its complement therefore has measure
-    below every positive ε, so it has measure zero.
-
-    Ref: Gel'fand-Vilenkin, "Generalized Functions" Vol. 4, Ch. IV, §3.3;
-    also Billingsley, "Convergence of Probability Measures", §6. -/
 theorem boundedPaths_ae [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
     (Φ : E → ℂ) (ν : Measure (E → ℝ)) [IsProbabilityMeasure ν]
     (h_cf_cont : Continuous Φ)
@@ -859,7 +687,6 @@ theorem boundedPaths_ae [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
   rw [hε₀_def, ENNReal.ofReal_toReal (measure_ne_top ν _)] at h_lt
   exact absurd h_lt (lt_irrefl _)
 
-/-- The good paths have full ν-measure. Combines ℚ-linearity and boundedness a.e. -/
 lemma goodPaths_ae [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
     (Φ : E → ℂ) (ν : Measure (E → ℝ)) [IsProbabilityMeasure ν]
     (h_cf_joint : ∀ (n : ℕ) (s : Fin n → ℝ) (x : Fin n → E),
@@ -874,17 +701,6 @@ lemma goodPaths_ae [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
   filter_upwards [hq, hb] with ω h1 h2
   exact ⟨h1, h2⟩
 
-/-- For each f : E, P(ω)(f) = ω(f) for ν-a.e. ω.
-
-    On good paths (full measure by goodPaths_ae):
-    - P(ω)(d_n) = ω(d_n) for all n (by extensionCLM_eq_on_dense)
-    - P(ω) is continuous, so P(ω)(d_n) → P(ω)(f) for any d_n → f
-    - The joint CF gives the characteristic function of each difference
-      ω(d_n) - ω(f); continuity makes these values tend to Φ(0) = 1
-    - Bounded dominated convergence identifies the characteristic function
-      of P(ω)(f) - ω(f) with 1, so that difference is zero almost everywhere
-
-    Ref: Gel'fand-Vilenkin, "Generalized Functions" Vol. 4, Ch. IV, §3.3. -/
 theorem projection_ae_eq [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
     (Φ : E → ℂ) (ν : Measure (E → ℝ)) [IsProbabilityMeasure ν]
     (h_cf_joint : ∀ (n : ℕ) (s : Fin n → ℝ) (x : Fin n → E),
@@ -893,20 +709,15 @@ theorem projection_ae_eq [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
     (h_cf_cont : Continuous Φ)
     (f : E) :
     ∀ᵐ ω ∂ν, (measurableProjection ω : E →L[ℝ] ℝ) f = ω f := by
-  -- Strategy: Define Z(ω) = P(ω)(f) - ω(f), show its CF is constantly 1,
-  -- then apply ae_eq_zero_of_charfun_eq_one to get Z = 0 a.e.
   set d := denseSeq E
   set p := (IsHilbertNuclear.nuclear_hilbert_embeddings (E := E)).choose
   have hp_top : WithSeminorms (fun n => p n) :=
     (IsHilbertNuclear.nuclear_hilbert_embeddings (E := E)).choose_spec.2.1
-  -- Step 0: Derive Φ(0) = 1 from h_cf_joint with n=1
   have h_normalized : Φ 0 = 1 := by
     have h1 := h_cf_joint 1 (fun _ => 0) (fun _ => (0 : E))
     simp at h1
     exact h1.symm
-  -- Step 1: Good paths have full measure
   have h_good := goodPaths_ae Φ ν h_cf_joint h_cf_cont h_normalized
-  -- Step 2: Choose a sequence d(n_k) → f
   haveI : FirstCountableTopology E := hp_top.firstCountableTopology
   have hf_mem : f ∈ closure (Set.range d) :=
     (denseRange_denseSeq E).closure_eq ▸ Set.mem_univ f
@@ -914,16 +725,12 @@ theorem projection_ae_eq [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
   choose φ hφ_eq using hseq_mem
   have hφ : Filter.Tendsto (fun k => d (φ k)) Filter.atTop (nhds f) := by
     convert hseq_tendsto using 1; ext k; exact hφ_eq k
-  -- Step 3: Define Z(ω) = P(ω)(f) - ω(f)
   set Z : (E → ℝ) → ℝ := fun ω => (measurableProjection ω : E →L[ℝ] ℝ) f - ω f
-  -- Step 4: Z is measurable
   have hZ_meas : Measurable Z := by
     apply Measurable.sub
     · exact (WeakDual.measurable_eval f).comp measurable_measurableProjection
     · exact measurable_pi_apply f
-  -- Step 5: Define approximating sequence Y_k(ω) = ω(d(φ(k))) - ω(f)
   set Y : ℕ → (E → ℝ) → ℝ := fun k ω => ω (d (φ k)) - ω f
-  -- Step 6: Show CF of Y_k equals Φ(t(d(φ(k)) - f))
   have hY_cf : ∀ k t, ∫ ω, exp (I * ↑(t * Y k ω)) ∂ν = Φ (t • (d (φ k) - f)) := by
     intro k t
     have h2 := h_cf_joint 2 ![t, -t] ![d (φ k), f]
@@ -935,7 +742,6 @@ theorem projection_ae_eq [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
       rw [show t * ω' (d (φ k)) + -t * ω' f = t * Y k ω' from h_lhs ω']
     convert h2 using 2
     rw [smul_sub, sub_eq_add_neg, neg_smul]
-  -- Step 7: On good paths, Y_k(ω) → Z(ω)
   have hY_tendsto_Z : ∀ᵐ ω ∂ν, Filter.Tendsto (fun k => Y k ω) Filter.atTop (nhds (Z ω)) := by
     filter_upwards [h_good] with ω hω
     have h_mem : ω ∈ goodPaths d p := hω
@@ -955,7 +761,6 @@ theorem projection_ae_eq [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
       convert h_Pω_tendsto using 1
       ext k; exact (h_eq_dense k).symm
     exact Filter.Tendsto.sub h_ω_tendsto tendsto_const_nhds
-  -- Step 8: Apply DCT + CF convergence to show ∫ exp(it Z) = 1
   have hZ_cf : ∀ t : ℝ, ∫ ω, exp (I * ↑(t * Z ω)) ∂ν = 1 := by
     intro t
     have h_F_meas : ∀ k, AEStronglyMeasurable (fun ω => exp (I * ↑(t * Y k ω))) ν := by
@@ -989,20 +794,15 @@ theorem projection_ae_eq [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
       have h_smul := Filter.Tendsto.const_smul this t
       rwa [smul_zero] at h_smul
     exact tendsto_nhds_unique h_dct h_cf_lim
-  -- Step 9: Apply ae_eq_zero_of_charfun_eq_one to get Z = 0 a.e.
   have hZ_zero := ae_eq_zero_of_charfun_eq_one hZ_meas hZ_cf
   filter_upwards [hZ_zero] with ω hω
   linarith
 
-/-! ## Derived Properties -/
-
-/-- The pushforward μ = ν.map P is a probability measure when P is measurable. -/
 lemma isProbabilityMeasure_map_projection [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
     (ν : Measure (E → ℝ)) [IsProbabilityMeasure ν] :
     IsProbabilityMeasure (ν.map (measurableProjection (E := E))) :=
   inferInstance
 
-/-- The characteristic functional of ν.map P equals Φ. -/
 lemma charFunctional_map_projection [SeparableSpace E] [IsHilbertNuclear E] [Nonempty E]
     (Φ : E → ℂ) (ν : Measure (E → ℝ)) [IsProbabilityMeasure ν]
     (h_cf_joint : ∀ (n : ℕ) (s : Fin n → ℝ) (x : Fin n → E),
@@ -1012,7 +812,6 @@ lemma charFunctional_map_projection [SeparableSpace E] [IsHilbertNuclear E] [Non
     ∀ f : E, ∫ l : WeakDual ℝ E, Complex.exp (Complex.I * ↑(l f))
       ∂(ν.map measurableProjection) = Φ f := by
   intro f
-  -- Derive the single-variable CF
   have h_cf_single : ∀ f : E, ∫ ω : E → ℝ,
       Complex.exp (Complex.I * ↑(ω f)) ∂ν = Φ f := by
     intro f'
@@ -1028,7 +827,6 @@ lemma charFunctional_map_projection [SeparableSpace E] [IsHilbertNuclear E] [Non
     simp [hω]
   · exact ((Complex.measurable_ofReal.comp (WeakDual.measurable_eval f)).const_mul
       Complex.I |>.cexp).aestronglyMeasurable
-
 
 assert_pure_kernel measurable_measurableProjection
 assert_pure_kernel projection_embed_eq

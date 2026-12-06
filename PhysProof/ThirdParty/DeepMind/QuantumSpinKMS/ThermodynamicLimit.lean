@@ -29,42 +29,7 @@ import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Topology.MetricSpace.Cauchy
 
-/-!
-# Thermodynamic Limit: Limit Gibbs State, LI, DoC, and KMS Property
-
-Construction of the unique thermodynamic-limit Gibbs state `ω_{ℤ^D}^β` on the quasi-local spin
-$C^*$-algebra `CStarAlgebra.QuasiLocalSpinAlgebra (Lattice D) (Fin q)` as the weak-* limit of
-finite-volume Gibbs states along `Λ ↗ ℤ^D`, together with thermodynamic-limit local
-indistinguishability (LI), decay of correlations (DoC), and the `(τ^{ℤ^D}, β)`-KMS property,
-formalizing items (i)–(iv) of the thermodynamic-limit corollary of `arXiv:2508.15907v1`
-(Section 2.2) under standard Lean axioms.
-
-## Main declarations
-
-* Constant unification and lattice-ball geometry: `docA_eq_liA`, `latticeBall_mono`,
-  `isRConnected_latticeBall_of_pos`, `tendsto_latticeBall_zero_atTop`.
-* Finite-volume Gibbs bridge and Cauchy net:
-  `gibbsQuasiLocalState_embedLocalSpin_self_eq_gibbsExp`,
-  `gibbsQuasiLocalState_embedLocalSpin_eq_gibbsExp`, `cauchy_gibbsQuasiLocalState_embedLocalSpin`.
-* Thermodynamic-limit state and weak-* convergence (Corollary (ii)): `thermodynamicLimitState`,
-  `thermodynamicLimitState_embedLocalSpin`, `thermodynamicLimitState_one`,
-  `norm_thermodynamicLimitState`, `tendsto_gibbsQuasiLocalState_embedLocalSpin_atTop`,
-  `tendsto_gibbsQuasiLocalState_atTop`, `tendsto_gibbsQuasiLocalState_of_exhaustion`,
-  `thermodynamicLimitState_unique`.
-* Thermodynamic-limit LI and DoC (Corollary (ii)–(iii)): `thermodynamicLimitState_LI`,
-  `thermodynamicLimitState_DoC`.
-* KMS property and combined corollary (Corollary (i)–(iv)): `isKMSState_thermodynamicLimitState`,
-  `cor_thermodynamic_limit_explicit`, `cor_thermodynamic_limit`.
-
-## Source correspondence
-
-Formalizes `arXiv:2508.15907v1`:
-* Section 2.2, Corollary (DoC and LI in the thermodynamic limit), items (i)–(iv).
-
-## Formalization Notes
-
-None.
--/
+/-! Thermodynamic Limit: Limit Gibbs State, LI, DoC, and KMS Property — Construction of the unique thermodynamic-limit Gibbs state `ω_{ℤ^D}^β` on the quasi-local spin. -/
 
 public section
 
@@ -74,23 +39,17 @@ open Complex Filter Finset Matrix Topology TauCeti.QuantumSpin
 open CStarAlgebra (QuasiLocalSpinAlgebra embedLocalSpin gibbsQuasiLocalState)
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
-/-! ### 1. Constant Unification, Lattice-Ball Connectivity, and Exhaustions -/
-
 section LatticeBallsAndConstants
 
 variable {D q : ℕ}
 
-/-- The explicit relative form-bound thresholds for decay of correlations and local
-indistinguishability coincide identically. -/
 theorem docA_eq_liA (D q R : ℕ) : docA D q R = liA D q R := by
   rw [docA_def, liA_def]
 
-/-- Monotonicity of closed `ℓ¹` lattice balls in the radius. -/
 theorem latticeBall_mono {M₁ M₂ : ℕ} (hM : M₁ ≤ M₂) (x : Lattice D) :
     latticeBall M₁ x ⊆ latticeBall M₂ x := fun _ hy ↦
   mem_latticeBall.mpr ((mem_latticeBall.mp hy).trans hM)
 
-/-- Every closed `ℓ¹` ball in `ℤ^D` is `R`-connected whenever `1 ≤ R`. -/
 theorem isRConnected_latticeBall_of_pos {D R M : ℕ} (hR : 1 ≤ R) (x : Lattice D) :
     IsRConnected R (latticeBall M x) := by
   rw [isRConnected_iff_simpleGraph_connected (latticeBall_nonempty M x)]
@@ -136,7 +95,6 @@ theorem isRConnected_latticeBall_of_pos {D R M : ℕ} (hR : 1 ≤ R) (x : Lattic
   exact ⟨fun a b ↦ (hreach (l1Dist x a.1) a.1 a.2 rfl).trans
     (hreach (l1Dist x b.1) b.1 b.2 rfl).symm⟩
 
-/-- The sequence of `ℓ¹` balls `n ↦ B_n(0)` exhausts `ℤ^D` along `Filter.atTop`. -/
 theorem tendsto_latticeBall_zero_atTop {D : ℕ} :
     Filter.Tendsto (fun n : ℕ ↦ latticeBall (D := D) n 0) Filter.atTop Filter.atTop :=
   Filter.tendsto_atTop_atTop.mpr fun Λ ↦
@@ -145,14 +103,10 @@ theorem tendsto_latticeBall_zero_atTop {D : ℕ} :
 
 end LatticeBallsAndConstants
 
-/-! ### 2. Finite-Volume Gibbs State Bridge and Cauchy Net on Local Observables -/
-
 section GibbsBridgeAndCauchy
 
 variable {D q : ℕ}
 
-/-- On the finite volume `Λ` itself, the lifted quasi-local Gibbs state of
-`toInteraction R h hh v hv` coincides with `gibbsExp R h v Λ`. -/
 theorem gibbsQuasiLocalState_embedLocalSpin_self_eq_gibbsExp [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (hh : ∀ x, (h x).IsHermitian)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (hv : ∀ x, (v x).IsHermitian)
@@ -163,8 +117,6 @@ theorem gibbsQuasiLocalState_embedLocalSpin_self_eq_gibbsExp [NeZero q] (R : ℕ
     ((toInteraction R h hh v hv).isHermitian_localHamiltonian Λ).gibbsState_apply,
     localHamiltonian_toInteraction]
 
-/-- On any subregion `X ⊆ Λ`, the lifted quasi-local Gibbs state of `toInteraction R h hh v hv`
-agrees with `gibbsExp R h v Λ` evaluated on `inclusion hXΛ A`. -/
 theorem gibbsQuasiLocalState_embedLocalSpin_eq_gibbsExp [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (hh : ∀ x, (h x).IsHermitian)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (hv : ∀ x, (v x).IsHermitian)
@@ -278,9 +230,6 @@ private lemma norm_gibbsExp_sub_le_of_ball_subset [NeZero q] {R : ℕ} (hR : 1 �
     rw [sub_self, norm_zero]
     positivity
 
-/-- **Cauchy property of finite-volume Gibbs expectations on local observables**: for every
-`X : Finset (Lattice D)` and `A : LocalAlg X q`, the net `Λ ↦ ω_Λ^β(embedLocalSpin X A)` is
-Cauchy along `Filter.atTop : Filter (Finset (Lattice D))`. -/
 theorem cauchy_gibbsQuasiLocalState_embedLocalSpin [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
@@ -358,8 +307,6 @@ theorem cauchy_gibbsQuasiLocalState_embedLocalSpin [NeZero q] (R : ℕ)
 
 end GibbsBridgeAndCauchy
 
-/-! ### 3. Thermodynamic-Limit State and Weak-* Convergence (Corollary (ii)) -/
-
 section LimitState
 
 variable {D q : ℕ} [NeZero q] (R : ℕ)
@@ -419,9 +366,6 @@ private lemma limitLocalState_compat {X Y : Finset (Lattice D)} (hXY : X ⊆ Y) 
   change limitLocalFun R h v hh hfb β Y (inclusion hXY A) = limitLocalFun R h v hh hfb β X A
   simp only [limitLocalFun, CStarAlgebra.embedLocalSpin_inclusion]
 
-/-- **Thermodynamic-limit Gibbs state `ω_{ℤ^D}^β`** (Corollary (ii), `arXiv:2508.15907v1`):
-the unique state on `CStarAlgebra.QuasiLocalSpinAlgebra (Lattice D) (Fin q)` obtained by extending
-the local limits `lim_{Λ ↗ ℤ^D} Tr[A ρ_Λ^β]` from `𝒜_loc` to the quasi-local $C^*$-algebra. -/
 noncomputable def thermodynamicLimitState :
     QuasiLocalSpinAlgebra (Lattice D) (Fin q) →P[ℂ] ℂ :=
   CStarAlgebra.extendLocalState
@@ -429,7 +373,6 @@ noncomputable def thermodynamicLimitState :
     (limitLocalState_one R h v hh hfb β hβ)
     (limitLocalState_compat R h v hh hfb β hβ)
 
-/-- Evaluation of `thermodynamicLimitState` on a localized observable `A ∈ LocalAlg X q`. -/
 theorem thermodynamicLimitState_embedLocalSpin (X : Finset (Lattice D)) (A : LocalAlg X q) :
     thermodynamicLimitState R h v hh hfb β hβ (embedLocalSpin X A) =
       limUnder Filter.atTop (fun Λ ↦
@@ -437,19 +380,15 @@ theorem thermodynamicLimitState_embedLocalSpin (X : Finset (Lattice D)) (A : Loc
           Λ β (embedLocalSpin X A)) :=
   CStarAlgebra.extendLocalState_embedLocalSpin _ _ _ X A
 
-/-- The thermodynamic-limit state is normalized (`ω_{ℤ^D}^β(1) = 1`). -/
 @[simp]
 theorem thermodynamicLimitState_one : thermodynamicLimitState R h v hh hfb β hβ 1 = 1 :=
   CStarAlgebra.extendLocalState_one _ _ _
 
-/-- The thermodynamic-limit state has operator norm `1`. -/
 theorem norm_thermodynamicLimitState :
     ‖(thermodynamicLimitState R h v hh hfb β hβ :
       QuasiLocalSpinAlgebra (Lattice D) (Fin q) →L[ℂ] ℂ)‖ = 1 :=
   CStarAlgebra.norm_extendLocalState _ _ _
 
-/-- Convergence of finite-volume Gibbs expectations to `thermodynamicLimitState` on strictly local
-observables `A ∈ 𝒜_X ⊆ 𝒜_loc`. -/
 theorem tendsto_gibbsQuasiLocalState_embedLocalSpin_atTop (X : Finset (Lattice D))
     (A : LocalAlg X q) :
     Filter.Tendsto
@@ -461,8 +400,6 @@ theorem tendsto_gibbsQuasiLocalState_embedLocalSpin_atTop (X : Finset (Lattice D
   rw [thermodynamicLimitState_embedLocalSpin]
   exact tendsto_limitLocalFun R h v hh hfb β hβ X A
 
-/-- **Weak-* convergence of finite-volume Gibbs states along `Filter.atTop`** (Corollary (ii)):
-for every quasi-local observable `a ∈ 𝒜`, `ω_Λ^β(a) → ω_{ℤ^D}^β(a)` as `Λ ↗ ℤ^D`. -/
 theorem tendsto_gibbsQuasiLocalState_atTop (a : QuasiLocalSpinAlgebra (Lattice D) (Fin q)) :
     Filter.Tendsto
       (fun Λ ↦ gibbsQuasiLocalState
@@ -498,9 +435,6 @@ theorem tendsto_gibbsQuasiLocalState_atTop (a : QuasiLocalSpinAlgebra (Lattice D
     _ < ε / 3 + ε / 3 + ε / 3 := by linarith
     _ = ε := by ring
 
-/-- **Exhaustion independence** (Corollary (ii)): along any exhausting sequence
-`Λ : ℕ → Finset (Lattice D)` with `Filter.Tendsto Λ Filter.atTop Filter.atTop`, the finite-volume
-Gibbs states converge weak-* to the same `thermodynamicLimitState`. -/
 theorem tendsto_gibbsQuasiLocalState_of_exhaustion {Λ : ℕ → Finset (Lattice D)}
     (hΛ : Filter.Tendsto Λ Filter.atTop Filter.atTop)
     (a : QuasiLocalSpinAlgebra (Lattice D) (Fin q)) :
@@ -511,8 +445,6 @@ theorem tendsto_gibbsQuasiLocalState_of_exhaustion {Λ : ℕ → Finset (Lattice
       (nhds (thermodynamicLimitState R h v hh hfb β hβ a)) :=
   (tendsto_gibbsQuasiLocalState_atTop R h v hh hfb β hβ a).comp hΛ
 
-/-- Uniqueness of the thermodynamic-limit state: any positive continuous linear functional agreeing
-with the local Gibbs limits on `𝒜_loc` equals `thermodynamicLimitState`. -/
 theorem thermodynamicLimitState_unique
     (ω : QuasiLocalSpinAlgebra (Lattice D) (Fin q) →P[ℂ] ℂ)
     (hω : ∀ (X : Finset (Lattice D)) (A : LocalAlg X q),
@@ -531,8 +463,6 @@ theorem thermodynamicLimitState_unique
   exact congrFun (congrArg DFunLike.coe hclm) a
 
 end LimitState
-
-/-! ### 4. Thermodynamic-Limit LI and DoC (Corollary (ii)–(iii)) -/
 
 section LimitLIAndDoC
 
@@ -553,9 +483,6 @@ variable [NeZero q] (R : ℕ)
   (hh : ∀ x, IsGappedOnSite (h x)) (hfb : IsRelFormBounded R h v (liA D q R))
   (β : ℝ) (hβ : 0 ≤ β)
 
-/-- **Thermodynamic-limit local indistinguishability** (Corollary (ii), `arXiv:2508.15907v1`):
-for every finite volume `Λ' ⊂ ℤ^D`, every `R`-connected `Y ⊆ Λ'`, and every `B ∈ LocalAlg Y q`,
-`|ω_{ℤ^D}^β(B) - Tr[B ρ_{Λ'}^β]| ≤ liC1 * ‖B‖ * exp(liC2 * |Y|) * exp(-d(Y, ℤ^D \ Λ') / liXi)`. -/
 theorem thermodynamicLimitState_LI (Λ' Y : Finset (Lattice D)) (hY : Y ⊆ Λ')
     (hYconn : IsRConnected R Y) (B : LocalAlg Y q) :
     ‖thermodynamicLimitState R h v hh hfb β hβ (embedLocalSpin Y B) -
@@ -607,10 +534,6 @@ theorem thermodynamicLimitState_LI (Λ' Y : Finset (Lattice D)) (hY : Y ⊆ Λ')
         Matrix.trace_smul, smul_eq_mul, ← Z_def, mul_div_cancel_right₀ c (Z_ne_zero hh' hv Λ' β)]
     rw [h1, h2, sub_self, norm_zero]; positivity
 
-/-- **Thermodynamic-limit decay of correlations** (Corollary (iii), `arXiv:2508.15907v1`):
-for all `R`-connected finite regions `X, Y ⊂ ℤ^D` and all `A ∈ LocalAlg X q`, `B ∈ LocalAlg Y q`,
-`|ω_{ℤ^D}^β(A B) - ω_{ℤ^D}^β(A) ω_{ℤ^D}^β(B)| ≤
-  docC1 * ‖A‖ * ‖B‖ * exp(docC2 * (|X| + |Y|)) * exp(-d(X, Y) / docXi)`. -/
 theorem thermodynamicLimitState_DoC (X Y : Finset (Lattice D))
     (hXconn : IsRConnected R X) (hYconn : IsRConnected R Y)
     (A : LocalAlg X q) (B : LocalAlg Y q) :
@@ -640,8 +563,6 @@ theorem thermodynamicLimitState_DoC (X Y : Finset (Lattice D))
 
 end LimitLIAndDoC
 
-/-! ### 5. KMS Property and Combined Thermodynamic-Limit Corollary (Corollary (i)–(iv)) -/
-
 section KMSAndCorollary
 
 section FixedParams
@@ -654,9 +575,6 @@ variable {D q : ℕ} [NeZero q] (R : ℕ)
   (hnorm_h : ∀ x, ‖h x‖ ≤ C_int) (hnorm_v : ∀ x, ‖v x‖ ≤ C_int)
   (β : ℝ) (hβ : 0 ≤ β)
 
-/-- **KMS property of the thermodynamic-limit Gibbs state** (Corollary (iv),
-`arXiv:2508.15907v1`): `thermodynamicLimitState` is a `(τ^{ℤ^D}, β)`-KMS state for the
-thermodynamic-limit $C^*$-dynamics `infiniteVolumeAction`. -/
 theorem isKMSState_thermodynamicLimitState :
     (infiniteVolumeAction R h (fun x ↦ (hh x).isHermitian) v hfb.isHermitian
       hCint hnorm_h hnorm_v).IsKMSState β (thermodynamicLimitState R h v hh hfb β hβ) := by
@@ -677,11 +595,6 @@ theorem isKMSState_thermodynamicLimitState :
     (tendsto_gibbsQuasiLocalState_of_exhaustion R h v hh hfb β hβ
       tendsto_latticeBall_zero_atTop)
 
-/-- Explicit-constant form of the **Thermodynamic-Limit Corollary** (`arXiv:2508.15907v1`,
-Section 2.2, items (i)–(iv)), bundling strong convergence of `τ_t^Λ` to `infiniteVolumeAction`,
-weak-* convergence of finite-volume Gibbs states to `thermodynamicLimitState`, thermodynamic-limit
-LI with `(liC1, liC2, liXi)`, thermodynamic-limit DoC with `(docC1, docC2, docXi)`, and the
-`(τ^{ℤ^D}, β)`-KMS property. -/
 theorem cor_thermodynamic_limit_explicit :
     let hh' : ∀ x, (h x).IsHermitian := fun x ↦ (hh x).isHermitian
     let hv : ∀ x, (v x).IsHermitian := hfb.isHermitian
@@ -718,12 +631,6 @@ theorem cor_thermodynamic_limit_explicit :
 
 end FixedParams
 
-/-- **Corollary (DoC and LI in the thermodynamic limit)** (`arXiv:2508.15907v1`, Section 2.2,
-items (i)–(iv)): under the conditions of `thm:DoC` and `thm:LI`, the finite-volume dynamics
-`τ_t^Λ` and finite-volume Gibbs states `ρ_Λ^β` converge along `Λ ↗ ℤ^D` (and hence along every
-exhausting sequence independently of the exhaustion) to a strongly continuous one-parameter
-automorphism group `τ^{ℤ^D}` and a normalized state `ω_{ℤ^D}^β` on the quasi-local $C^*$-algebra
-satisfying LI, DoC, and the `(τ^{ℤ^D}, β)`-KMS condition. -/
 theorem cor_thermodynamic_limit (D q R : ℕ) [NeZero q] :
     ∃ a ∈ Set.Ioo (0 : ℝ) 1,
       ∃ C₁_DoC > (0 : ℝ), ∃ C₂_DoC > (0 : ℝ), ∃ ξ_DoC > (0 : ℝ),

@@ -45,22 +45,7 @@ import TauCeti.Geometry.Manifold.VectorField.Prod
 import TauCeti.Geometry.Manifold.VectorField.Regularity
 import TauCeti.Geometry.Manifold.VectorField.Related
 
-/-!
-# Configuration Space of Gauge Fields, Gauge Group Actions, and Curvature Horizontality
-
-Formalization of the first half of Section 2 of Borsboom and Posthuma (`arXiv:2502.16151v4`,
-`SciPostversion2__1_.tex`):
-
-* The left Maurer-Cartan 1-form `θ_G` and `g⁻¹ dg` for smooth maps `g : B → G`, with its
-  product, inverse, and matrix-group specializations.
-* The smooth gauge group `SmoothGaugeGroup IB IG G P` (`Aut^∞(P)`), its diffeomorphism embedding,
-  trivializations along smooth global sections and for abelian structure groups, its left
-  pullback action on `PrincipalConnection IB IG G P`, central global invariance, and the gauge
-  pullback transformation formula `s^* (Φ^* A) = Ad_{g̃⁻¹}(s^* A) + g̃⁻¹ d g̃`.
-* The space of connections and curvature horizontality: `A - A' ∈ Ω¹_hor(P, 𝔤)^Ad`,
-  `A + ω ∈ Conn(P)`, `AddTorsor` structure on `PrincipalConnection`, and
-  `F(A) ∈ Ω²_hor(P, 𝔤)^Ad`.
--/
+/-! Configuration Space of Gauge Fields, Gauge Group Actions, and Curvature Horizontality — Formalization of the first half of Section 2 of Borsboom and Posthuma (`arXiv:2502.16151v4`,. -/
 
 public section
 
@@ -70,8 +55,6 @@ open Bundle Filter Manifold Metric MulOpposite Set TauCeti
 open scoped ContDiff Manifold
 
 namespace Papers.arxiv_2502_16151
-
-/-! ### Left Maurer-Cartan Form -/
 
 section MaurerCartan
 
@@ -97,7 +80,6 @@ private theorem contMDiffAt_mfderiv_inv_mul_comp_symmL_mc (x₀ : G) :
     exact (tangentBundleCore IG G).coordChange_self _ _ (mem_chart_source HG (1 : G)) w
   exact (DFunLike.congr_fun hid _).symm
 
-/-- The canonical left-invariant Maurer-Cartan 1-form `θ_G ∈ Ω¹(G, 𝔤)` (`v ↦ d(L_{g⁻¹})_g v`). -/
 def maurerCartanForm : SmoothForm IG G (AdjointLieFiber IG G) 1 := by
   let toFiber : EG →L[ℝ] AdjointLieFiber IG G :=
     (AdjointLieFiber.toModelEquiv IG G).symm.toContinuousLinearEquiv.toContinuousLinearMap
@@ -170,7 +152,6 @@ section BasePullback
 variable {EB HB B : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
   {IB : ModelWithCorners ℝ EB HB} [TopologicalSpace B] [ChartedSpace HB B] [IsManifold IB 1 B]
 
-/-- The left Maurer-Cartan 1-form `g⁻¹ dg ∈ Ω¹(B, 𝔤)` of a smooth group-valued map `g : B → G`. -/
 def leftMaurerCartanForm (g : C^∞⟮IB, B; IG, G⟯) : SmoothForm IB B (AdjointLieFiber IG G) 1 :=
   SmoothForm.mpullback g g.contMDiff (maurerCartanForm IG G)
 
@@ -289,8 +270,6 @@ end UnitsGroup
 
 end MaurerCartan
 
-/-! ### The Smooth Gauge Group and its Pullback Action on Connections -/
-
 section SmoothGaugeGroupDef
 
 variable {EB HB B EG HG : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
@@ -301,11 +280,8 @@ variable {EB HB B EG HG : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [T
   [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)] [TauCeti.PrincipalBundle G P]
   [ContMDiffFiberBundle ∞ G P IB IG]
 
-/-- The smooth gauge group `𝒢 = Aut^∞(P)` of smooth right-`G`-equivariant bundle automorphisms. -/
 structure SmoothGaugeGroup where
-  /-- The underlying topological principal-bundle automorphism. -/
   toGaugeGroup : _root_.Bundle.PrincipalBundle.GaugeGroup G P
-  /-- Smoothness of the induced map on the charted total space `ManifoldTotalSpace G P`. -/
   contMDiff_toFun' : ContMDiff (IB.prod IG) (IB.prod IG) ∞
     (ManifoldTotalSpace.fiberwiseMap (F := G) fun b ↦ toGaugeGroup.equivAt b)
 
@@ -323,7 +299,6 @@ theorem SmoothGaugeGroup.toGaugeGroup_injective :
     Function.Injective (SmoothGaugeGroup.toGaugeGroup (IB := IB) (IG := IG) (G := G) (P := P)) :=
   fun _ _ h ↦ SmoothGaugeGroup.ext fun b p ↦ by rw [h]
 
-/-- The smooth total-space diffeomorphism determined by a smooth gauge transformation. -/
 def SmoothGaugeGroup.toDiffeomorph (Φ : SmoothGaugeGroup IB IG G P) :
     ManifoldTotalSpace G P ≃ₘ⟮IB.prod IG, IB.prod IG⟯ ManifoldTotalSpace G P :=
   TauCeti.PrincipalBundle.diffeomorphOfEquivariant G Φ.toGaugeGroup.equivAt
@@ -406,7 +381,6 @@ omit [IsManifold IB ∞ B] [ContMDiffFiberBundle ∞ G P IB IG]
 end SmoothGaugeSimp
 
 variable (IB IG G P) in
-/-- Canonical embedding of the smooth gauge group into the topological gauge group. -/
 def toGaugeGroupHom :
     SmoothGaugeGroup IB IG G P →* _root_.Bundle.PrincipalBundle.GaugeGroup G P where
   toFun := SmoothGaugeGroup.toGaugeGroup
@@ -414,7 +388,6 @@ def toGaugeGroupHom :
   map_mul' _ _ := rfl
 
 variable (IB IG G P) in
-/-- Canonical homomorphism embedding `SmoothGaugeGroup` into total-space diffeomorphisms. -/
 def toDiffeomorphHom : SmoothGaugeGroup IB IG G P →*
     (ManifoldTotalSpace G P ≃ₘ⟮IB.prod IG, IB.prod IG⟯ ManifoldTotalSpace G P) where
   toFun := SmoothGaugeGroup.toDiffeomorph
@@ -463,8 +436,6 @@ private theorem contMDiff_fiberwise_section_mul (σ : ∀ b, P b)
     (⟨z.proj, op (g z.proj * TauCeti.PrincipalBundle.division G (σ z.proj) z.2) • σ z.proj⟩ :
       TotalSpace G P)) (Homeomorph.symm_apply_apply _ _).symm)
 
-/-- Any smooth global section `σ` of `P → B` trivializes `Aut^∞(P) ≃* C^∞(B, G)` via
-`Φ(σ(b)) = σ(b) · gMap(b)`. -/
 def smoothGaugeGroupMulEquivOfSection (σ : ∀ b, P b)
     (hσ : ContMDiff IB (IB.prod IG) ∞ (fun b ↦ ManifoldTotalSpace.homeomorph G P ⟨b, σ b⟩)) :
     SmoothGaugeGroup IB IG G P ≃* C^∞⟮IB, B; IG, G⟯ where
@@ -535,7 +506,6 @@ end Trivializations
 section GlobalGauge
 variable (IB IG G P)
 
-/-- Central elements `z ∈ Z(G)` define global smooth gauge automorphisms `p ↦ p · z` of `P`. -/
 def centralGlobalGaugeHom : Subgroup.center G →* SmoothGaugeGroup IB IG G P where
   toFun z :=
     let hcont := contMDiff_fiberwiseMap_const_op_smul IB IG G P z.1
@@ -626,7 +596,6 @@ theorem isPrincipalConnection_mpullback_of_equivariant
         ![TauCeti.rightFundamentalVectorField (IB.prod IG) ξ (φ x)] from
       funext fun i ↦ by fin_cases i; exact hmf, A.vertical_eval]
 
-/-- Left pullback action `Φ • A := (Φ⁻¹)^* A` of the smooth gauge group on connections. -/
 instance instSMulSmoothGaugeGroupPrincipalConnection :
     SMul (SmoothGaugeGroup IB IG G P) (PrincipalConnection IB IG G P) where
   smul Φ A := ⟨SmoothForm.mpullback Φ⁻¹.toDiffeomorph Φ⁻¹.toDiffeomorph.contMDiff A.toForm,
@@ -660,7 +629,6 @@ instance instMulActionSmoothGaugeGroupPrincipalConnection :
         (ψ := Ψ⁻¹.toDiffeomorph.trans Φ⁻¹.toDiffeomorph)
         (by ext y; rw [mul_inv_rev, SmoothGaugeGroup.mul_toDiffeomorph]; rfl)]; rfl
 
-/-- Gauge pullback `Φ^* A = Φ⁻¹ • A` of a principal connection along `Φ ∈ Aut^∞(P)`. -/
 def gaugePullback (Φ : SmoothGaugeGroup IB IG G P) (A : PrincipalConnection IB IG G P) :
     PrincipalConnection IB IG G P := Φ⁻¹ • A
 
@@ -680,7 +648,6 @@ theorem gaugePullback_mul (Ψ Φ : SmoothGaugeGroup IB IG G P) (A : PrincipalCon
     gaugePullback (Ψ * Φ) A = gaugePullback Φ (gaugePullback Ψ A) := by
   rw [gaugePullback_def, gaugePullback_def, gaugePullback_def, mul_inv_rev, mul_smul]
 
-/-- Central global gauge automorphisms leave every principal connection fixed. -/
 @[simp] theorem centralGlobalGaugeHom_smul (z : Subgroup.center G)
     (A : PrincipalConnection IB IG G P) : centralGlobalGaugeHom IB IG G P z • A = A := by
   apply PrincipalConnection.ext; apply SmoothBundleForm.ext; intro x v
@@ -734,8 +701,6 @@ private theorem mfderiv_op_smul_section {s : B → ManifoldTotalSpace G P} {g : 
       (n := ∞) (by simp) (g b)) (inv_mul_cancel (g b)) (mfderiv IB IG g b u)).trans
     (TauCeti.rightFundamentalVectorField_apply (I := IG) (I' := IB.prod IG) _ _).symm
 
-/-- **Gauge transformation law**: `s^* (Φ^* A) = Ad_{g̃⁻¹}(s^* A) + g̃⁻¹ dg̃`
-(`SciPostversion2__1_.tex:206-209`). -/
 theorem mpullback_section_gaugePullback_apply (σ : ∀ b, P b)
     (hσ : ContMDiff IB (IB.prod IG) ∞ (fun b ↦ ManifoldTotalSpace.homeomorph G P ⟨b, σ b⟩))
     (Φ : SmoothGaugeGroup IB IG G P) (A : PrincipalConnection IB IG G P) (b : B)
@@ -819,7 +784,6 @@ variable {EB HB B EG HG : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [T
   [ContMDiffFiberBundle ∞ G P IB IG]
 
 variable (IB IG G P) in
-/-- When `G` is abelian, `Aut^∞(P) ≃* C^∞(B, G)` canonically independently of any section. -/
 def smoothGaugeGroupMulEquivOfComm : SmoothGaugeGroup IB IG G P ≃* C^∞⟮IB, B; IG, G⟯ :=
   have : ContinuousMul G := ⟨(contMDiff_mul IG ∞).continuous⟩
   have : ContinuousInv G := ⟨(contMDiff_inv IG ∞).continuous⟩
@@ -872,7 +836,6 @@ theorem smoothGaugeGroupMulEquivOfComm_apply (Φ : SmoothGaugeGroup IB IG G P) (
     Φ.toGaugeGroup b p
 
 variable (IB IG G P) in
-/-- When `G` is abelian, every `g ∈ G` defines a global rigid gauge automorphism `p ↦ p · g`. -/
 def globalGaugeHom : G →* SmoothGaugeGroup IB IG G P :=
   (centralGlobalGaugeHom IB IG G P).comp
     (MulEquiv.subgroupCongr (Subgroup.center_eq_top (G := G)) |>.symm.toMonoidHom.comp
@@ -889,14 +852,11 @@ theorem adjoint_smul_eq_self_of_comm [CompleteSpace EG] (g : G) (ξ : AdjointLie
     g • ξ = ξ :=
   adjoint_smul_eq_self_of_mem_center (Subgroup.mem_center_iff.mpr fun h ↦ mul_comm h g) ξ
 
-/-- In an abelian gauge theory, every global rigid gauge transformation fixes every connection. -/
 @[simp] theorem globalGaugeHom_smul [CompleteSpace EG] (g : G)
     (A : PrincipalConnection IB IG G P) : globalGaugeHom IB IG G P g • A = A :=
   centralGlobalGaugeHom_smul _ A
 
 end CommGaugeGroup
-
-/-! ### Affine Space of Connections and Curvature Horizontality -/
 
 section ConnectionSpaceAndCurvature
 
@@ -910,7 +870,6 @@ variable {EB HB B EG HG : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [T
   [ContMDiffFiberBundle ∞ G P IB IG]
 
 omit [FiniteDimensional ℝ EG] in
-/-- The difference of two principal connection 1-forms is a horizontal 1-form of type `Ad`. -/
 theorem connection_sub_mem_horizontalAdForms (A A' : PrincipalConnection IB IG G P) :
     A.toForm - A'.toForm ∈ horizontalAdForms IB IG G P 1 := by
   rw [mem_horizontalAdForms_iff, isHorizontalAdForm_def, isHorizontalForm_def,
@@ -926,7 +885,6 @@ theorem connection_sub_mem_horizontalAdForms (A A' : PrincipalConnection IB IG G
       A.right_equivariant h x v, A'.right_equivariant h x v, smul_sub]
 
 omit [FiniteDimensional ℝ EG] in
-/-- Adding a horizontal 1-form of type `Ad` to a principal connection yields a connection. -/
 theorem isPrincipalConnection_add_horizontalAdForm (A : PrincipalConnection IB IG G P)
     (η : HorizontalAdForm (IB := IB) (IG := IG) (G := G) (P := P) 1) :
     IsPrincipalConnection (A.toForm + η.1) := by
@@ -997,7 +955,6 @@ private theorem curvatureForm_rightEquivariant (A : PrincipalConnection IB IG G 
 omit [IsManifold IB ∞ B] [Group G] [LieGroup IG ∞ G] [CompleteSpace EG] [FiniteDimensional ℝ EG]
   [∀ b, MulAction Gᵐᵒᵖ (P b)] [TauCeti.PrincipalBundle G P]
   [ContMDiffFiberBundle ∞ G P IB IG] in
-/-- Pushforward of `totalProj` along a smooth local section equals the identity on `TB`. -/
 theorem mfderiv_totalProj_section_apply {s : B → ManifoldTotalSpace G P} {b : B}
     (hs_diff : MDifferentiableAt IB (IB.prod IG) s b)
     (hs_proj : ∀ᶠ y in nhds b, totalProj (s y) = y) (u : TangentSpace IB b) :
@@ -1009,7 +966,6 @@ theorem mfderiv_totalProj_section_apply {s : B → ManifoldTotalSpace G P} {b : 
 omit [IsManifold IB ∞ B] [Group G] [LieGroup IG ∞ G] [CompleteSpace EG] [FiniteDimensional ℝ EG]
   [∀ b, MulAction Gᵐᵒᵖ (P b)] [TauCeti.PrincipalBundle G P]
   [ContMDiffFiberBundle ∞ G P IB IG] in
-/-- Applying a bundle trivialization to `symm b g` recovers `(b, g)`. -/
 theorem trivializationAt_apply_mk_symm [∀ y, Nonempty (P y)]
     {b₀ b : B} (hb : b ∈ (trivializationAt G P b₀).baseSet) (g : G) :
     trivializationAt G P b₀ ⟨b, (trivializationAt G P b₀).symm b g⟩ = (b, g) :=
@@ -1019,7 +975,6 @@ theorem trivializationAt_apply_mk_symm [∀ y, Nonempty (P y)]
 omit [Group G] [LieGroup IG ∞ G] [CompleteSpace EG] [FiniteDimensional ℝ EG]
   [∀ b, MulAction Gᵐᵒᵖ (P b)] [TauCeti.PrincipalBundle G P]
   [ContMDiffFiberBundle ∞ G P IB IG] in
-/-- Smoothness of `symmL` for the tangent bundle trivialization at `m₀`. -/
 theorem contMDiffAt_trivializationAt_tangent_symmL {EM HM M : Type*}
     [NormedAddCommGroup EM] [NormedSpace ℝ EM] [TopologicalSpace HM]
     (IM : ModelWithCorners ℝ EM HM) [TopologicalSpace M] [ChartedSpace HM M] [IsManifold IM ∞ M]
@@ -1396,8 +1351,6 @@ private theorem curvatureForm_apply_fundamental [CompleteSpace EB]
         TauCeti.rightFundamentalVectorField (IB.prod IG) η x] from
       funext fun i ↦ by fin_cases i <;> rfl, hhor, hvert, add_zero]
 
-/-- **Proposition (`SciPostversion2__1_.tex:213`)**: For any principal connection `A`, its
-curvature 2-form `F(A)` is a horizontal 2-form of type `Ad`. -/
 theorem curvatureForm_mem_horizontalAdForms [CompleteSpace EB]
     (A : PrincipalConnection IB IG G P) : curvatureForm A ∈ horizontalAdForms IB IG G P 2 := by
   rw [mem_horizontalAdForms_iff, isHorizontalAdForm_def, isHorizontalForm_def]
@@ -1417,6 +1370,5 @@ theorem curvatureForm_mem_horizontalAdForms [CompleteSpace EB]
     rw [hm, curvatureForm_apply_fundamental, neg_zero]
 
 end ConnectionSpaceAndCurvature
-
 
 end Papers.arxiv_2502_16151

@@ -1,67 +1,13 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Physics.QFT.Axioms.SchwartzTestFunctions
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Controls for the Schwartz OS prototype
+/-! Controls for the Schwartz OS prototype — `SchwartzTestFunctions.lean` builds, for one order `n` and one bilinear form `B`, a reflection-twisted pairing. -/
 
-`SchwartzTestFunctions.lean` builds, for one order `n` and one bilinear form `B`, a
-reflection-twisted pairing, its null quotient `OSPreHilbert B hB` and a time-translation
-semigroup on it. Its only reflection-positive example is the factorized form
-`reflectedProductForm L`, `B(f, g) = L(θ f) · L g`. Its only theorem that such a quotient
-is nontrivial is at `n = 0` (`osPreHilbert_reflectedProductForm_integral_zero_nontrivial`);
-at every `n` it shows only that the form is nonzero on `Test n`, using `unitBump n`, which
-is not supported in positive time for `n ≥ 1`. A read-only review on 2026-10-17
-(`META/claude-project/schwartz-layer-review-2026-10-17.md`) found the Lean sound but
-nothing in it exercised on a model with nontrivial dynamics. Mischa approved the review's
-recommendations the same day (DIRECTIVES.md, "Schwartz OS prototype: controls before more
-generic lemmas"): further generic lemmas on `OSPreHilbert` / `osTimeTranslate` for an
-arbitrary `B` are paused until the reflection-positivity specification review, and a model
-with real dynamics comes first. This file supplies controls toward that. It does not lift
-the pause, and it changes no statement of the prototype.
-
-* §1 A positive-time witness at every `n`: the unit bump shifted forward in Euclidean
-  time by `2` (the default bump's outer radius). The quotient of
-  `reflectedProductForm (integral n)` is nontrivial at every `n`, of rank exactly `1`.
-* §2 Degeneracy of the factorized family: for every continuous `L` the quotient of
-  `reflectedProductForm L` has rank at most `1`, and the form is block-translation
-  invariant iff `L` is. In that case the time translation is the identity, so no
-  member of this family that admits `osTimeTranslate` shows decay.
-* §3 Decay controls. *Failing control:* for `reflectedProductForm (integral n)` no bound
-  `⟪x, T(t) x⟫ ≤ C e^{-m t} ⟪x, x⟫` with `m > 0` holds, at any `n`. *Satisfying
-  control:* the time kernel `B(u, v) = ∫∫ u(x) v(y) e^{-|x₀ - y₀|}` on `Test 1` is
-  reflection positive (in the single-order sense of `IsOSReflectionPositive`) and
-  block-translation invariant, its quotient has rank exactly `1`, and
-  `T(t) = e^{-t} • id`.
-* §4 Not a control: a composition lemma recording that `permute` is a right action.
-
-**Scope.** None of this is a Schwinger family, an OS model in the sense of acceptance
-item 2 of `docs/STATEMENT-REPAIRS.md`, or a mass-gap definition. The §3 failing and
-satisfying controls test the single bound `⟪x, T(t) x⟫ ≤ C e^{-m t} ⟪x, x⟫` at one order;
-they are not the mass-gap controls that item 2 asks for. Both concrete quotients here are
-one-dimensional, so every operator on them is a scalar: there is no vacuum vector and no
-second eigenvalue, the time-kernel decay is uniform decay of every vector rather than a gap
-above a ground state, and every Cauchy–Schwarz and log-convexity inequality of
-`SchwartzTestFunctions.lean` §9–11 holds with equality on them. So these controls do not
-test those lemmas where they could fail. The time kernel is constant in the spatial
-coordinates, so the form sees only the spatial integrals of its arguments; its rate `1` is
-the kernel's parameter, not a spectral gap. It is a toy whose only job is to be a model on
-which a decay statement is not vacuous. The reflection-positivity specification itself is
-still open (decision `s920-ostheory-test-function-restatement`).
--/
-set_option autoImplicit false
 noncomputable section
 open MeasureTheory
 
 namespace PhysProof.OSSchwartz
 
-/-! ## 1. A positive-time witness at every `n` -/
-
-/-- `unitBump n` vanishes off the open ball of radius `2` (Mathlib's default
-`ContDiffBump` has `rIn = 1`, `rOut = 2`). -/
 theorem unitBump_eq_zero_of_two_le_norm {n : ℕ} (y : Configuration n) (hy : 2 ≤ ‖y‖) :
     unitBump n y = 0 := by
   let b : ContDiffBump (0 : Configuration n) := default
@@ -70,24 +16,18 @@ theorem unitBump_eq_zero_of_two_le_norm {n : ℕ} (y : Configuration n) (hy : 2 
   simp only [Metric.mem_ball, dist_zero_right, not_lt]
   exact hy
 
-/-- `unitBump n` is strictly positive at the origin. -/
 theorem unitBump_pos_at_zero (n : ℕ) : 0 < unitBump n 0 := by
   let b : ContDiffBump (0 : Configuration n) := default
   change 0 < b.normed MeasureTheory.volume 0
   rw [b.normed_def]
   exact div_pos (b.pos_of_mem_ball (Metric.mem_ball_self b.rOut_pos)) b.integral_pos
 
-/-- For `n ≥ 1` the unshifted `unitBump n` is *not* supported in positive time: it is
-positive at the origin, whose block times are `0`. So `unitBump n` cannot witness a
-nonzero quotient class for `n ≥ 1`; the prototype's quotient witness `zeroPointUnitBump`
-is at `n = 0` only. -/
 theorem unitBump_not_supportedInPositiveTime {n : ℕ} (hn : 0 < n) :
     ¬ SupportedInPositiveTime (unitBump n) := by
   intro h
   have h0 : unitBump n 0 = 0 := h 0 ⟨⟨0, hn⟩, by simp⟩
   exact (unitBump_pos_at_zero n).ne' h0
 
-/-- The unit bump shifted forward in every block time by `2`. -/
 def shiftedBump (n : ℕ) : Test n :=
   blockTranslate (timeSpacetime 2) (unitBump n)
 
@@ -115,14 +55,12 @@ theorem shiftedBump_supportedInPositiveTime (n : ℕ) :
   rw [abs_of_neg (by linarith)] at h1
   linarith
 
-/-- The shifted bump as an element of the positive-time submodule. -/
 def shiftedBumpPT (n : ℕ) : positiveTimeSubmodule n :=
   ⟨shiftedBump n, shiftedBump_supportedInPositiveTime n⟩
 
 theorem integral_shiftedBump (n : ℕ) : integral n (shiftedBump n) = 1 := by
   rw [shiftedBump, integral_blockTranslate, integral_unitBump]
 
-/-- The class of the shifted bump has OS norm `1`, at every `n`. -/
 theorem osInnerProduct_shiftedBump_self (n : ℕ) :
     osInnerProduct (reflectedProductForm (integral n))
       (isOSReflectionPositive_reflectedProductForm (integral n))
@@ -131,8 +69,6 @@ theorem osInnerProduct_shiftedBump_self (n : ℕ) :
   change integral n (shiftedBump n) * integral n (shiftedBump n) = 1
   rw [integral_shiftedBump, mul_one]
 
-/-- **The OS quotient of `reflectedProductForm (integral n)` is nontrivial at every `n`**,
-witnessed by a genuinely positive-time test function (not only at `n = 0`). -/
 theorem osPreHilbert_reflectedProductForm_integral_nontrivial (n : ℕ) :
     Nontrivial (OSPreHilbert (reflectedProductForm (integral n))
       (isOSReflectionPositive_reflectedProductForm (integral n))) :=
@@ -142,9 +78,6 @@ theorem osPreHilbert_reflectedProductForm_integral_nontrivial (n : ℕ) :
     rw [integral_shiftedBump]
     exact one_ne_zero⟩⟩
 
-/-! ## 2. Degeneracy of the factorized family `reflectedProductForm L` -/
-
-/-- The OS quotient of `reflectedProductForm L` maps linearly into `ℝ` by `[f] ↦ L f`. -/
 def reflectedProductFormQuotientEval {n : ℕ} (L : Functional n) :
     OSPreHilbert (reflectedProductForm L) (isOSReflectionPositive_reflectedProductForm L)
       →ₗ[ℝ] ℝ :=
@@ -165,15 +98,12 @@ theorem reflectedProductFormQuotientEval_injective {n : ℕ} (L : Functional n) 
   rw [osQuotientMk_reflectedProductForm_eq_zero_iff]
   simpa [reflectedProductFormQuotientEval, osQuotientMk] using hx
 
-/-- **Rank at most one.** For every continuous `L` and every `n`, the OS quotient of the
-factorized form `reflectedProductForm L` has rank at most `1`. -/
 theorem rank_osPreHilbert_reflectedProductForm_le_one {n : ℕ} (L : Functional n) :
     Module.rank ℝ (OSPreHilbert (reflectedProductForm L)
       (isOSReflectionPositive_reflectedProductForm L)) ≤ 1 := by
   simpa using LinearMap.rank_le_of_injective (reflectedProductFormQuotientEval L)
     (reflectedProductFormQuotientEval_injective L)
 
-/-- **Rank exactly one** for `L = integral n`, at every `n`. -/
 theorem rank_osPreHilbert_reflectedProductForm_integral (n : ℕ) :
     Module.rank ℝ (OSPreHilbert (reflectedProductForm (integral n))
       (isOSReflectionPositive_reflectedProductForm (integral n))) = 1 := by
@@ -181,8 +111,6 @@ theorem rank_osPreHilbert_reflectedProductForm_integral (n : ℕ) :
   apply le_antisymm (rank_osPreHilbert_reflectedProductForm_le_one (integral n))
   exact Cardinal.one_le_iff_pos.mpr (rank_pos_iff_nontrivial.mpr inferInstance)
 
-/-- Positivity of the factorized form holds for *every* test function: the positive-time
-support condition is not used. -/
 theorem reflectedProductForm_reflect_self_nonneg {n : ℕ} (L : Functional n) (f : Test n) :
     0 ≤ reflectedProductForm L (timeReflect f) f := by
   rw [reflectedProductForm_apply, timeReflect_involutive]
@@ -194,7 +122,6 @@ theorem isBlockTranslateInvariant_reflectedProductForm_of_invariant {n : ℕ} {L
   intro a f g
   simp only [reflectedProductForm_apply, timeReflect_blockTranslate, hL]
 
-/-- A translation-invariant `L` gives the identity time translation on the quotient. -/
 theorem osTimeTranslate_reflectedProductForm_eq_id_of_invariant {n : ℕ} (L : Functional n)
     (hL : ∀ (a : Spacetime) (f : Test n), L (blockTranslate a f) = L f)
     (hT : IsBlockTranslateInvariant (reflectedProductForm L)) (t : ℝ) (ht : 0 ≤ t) :
@@ -210,8 +137,6 @@ theorem osTimeTranslate_reflectedProductForm_eq_id_of_invariant {n : ℕ} (L : F
     rw [Submodule.coe_sub, coe_positiveTimeBlockTranslate, map_sub, hL, sub_self]
   rw [this, mul_zero]
 
-/-- Algebraic step: block-translation invariance of the factorized form makes `L ∘ τ_a` a
-scalar multiple of `L`. -/
 theorem blockTranslate_eq_scalar_mul_of_isBlockTranslateInvariant {n : ℕ} {L : Functional n}
     (hT : IsBlockTranslateInvariant (reflectedProductForm L))
     {g0 : Test n} (hg0 : L g0 ≠ 0) (a : Spacetime) (g : Test n) :
@@ -228,8 +153,6 @@ theorem blockTranslate_eq_scalar_mul_of_isBlockTranslateInvariant {n : ℕ} {L :
   apply mul_left_cancel₀ hA
   linear_combination (L g0) * h2 - (L g) * h1
 
-/-- Analytic step: continuity of `L` on Schwartz space bounds `L` on translates of a fixed
-test function polynomially in the displacement. -/
 theorem functional_translate_growth {n : ℕ} (L : Functional n) (g : Test n) :
     ∃ C : ℝ, ∃ K : ℕ, 0 ≤ C ∧
       ∀ d : Configuration n, |L (translate d g)| ≤ C * (1 + ‖d‖) ^ K := by
@@ -275,7 +198,6 @@ theorem functional_translate_growth {n : ℕ} (L : Functional n) (g : Test n) :
     _ ≤ (C : ℝ) * ((1 + ‖d‖) ^ K * (2 ^ K * S)) := by gcongr
     _ = (C : ℝ) * (2 ^ K * S) * (1 + ‖d‖) ^ K := by ring
 
-/-- Exponential growth `|r|^k` cannot be bounded by a polynomial in `k` unless `|r| ≤ 1`. -/
 theorem abs_le_one_of_pow_le_poly {r A M D : ℝ} {K : ℕ} (hA : 0 < A) (hM : 0 ≤ M)
     (hD : 0 ≤ D) (h : ∀ k : ℕ, |r| ^ k * A ≤ M * (1 + k * D) ^ K) : |r| ≤ 1 := by
   by_contra hr
@@ -296,12 +218,6 @@ theorem abs_le_one_of_pow_le_poly {r A M D : ℝ} {K : ℕ} (hA : 0 < A) (hM : 0
   have hkK : 0 ≤ (k : ℝ) ^ K := by positivity
   nlinarith [mul_le_mul_of_nonneg_left hpoly hM]
 
-/-- **Block-translation invariance of the factorized form forces invariance of `L`.**
-The algebraic step (`blockTranslate_eq_scalar_mul_of_isBlockTranslateInvariant`) gives
-`L ∘ τ_a = c(a) · L` for a multiplicative character `c ≥ 0`, and that step alone does not
-exclude `c(a) = e^{-m a₀}`. This proof excludes it with the polynomial growth bound
-`functional_translate_growth`, which uses the continuity of `L`. That is the route taken
-here; continuity is not claimed to be necessary. -/
 theorem invariant_of_isBlockTranslateInvariant_reflectedProductForm {n : ℕ} (L : Functional n)
     (hT : IsBlockTranslateInvariant (reflectedProductForm L)) :
     ∀ (a : Spacetime) (f : Test n), L (blockTranslate a f) = L f := by
@@ -375,8 +291,6 @@ theorem isBlockTranslateInvariant_reflectedProductForm_iff {n : ℕ} (L : Functi
   ⟨invariant_of_isBlockTranslateInvariant_reflectedProductForm L,
     isBlockTranslateInvariant_reflectedProductForm_of_invariant⟩
 
-/-- **Every factorized witness that admits `osTimeTranslate` has trivial time evolution.**
-So no decay or gap statement can be tested on the family `reflectedProductForm L`. -/
 theorem osTimeTranslate_reflectedProductForm_eq_id {n : ℕ} (L : Functional n)
     (hT : IsBlockTranslateInvariant (reflectedProductForm L)) (t : ℝ) (ht : 0 ≤ t) :
     osTimeTranslate (reflectedProductForm L) (isOSReflectionPositive_reflectedProductForm L)
@@ -384,11 +298,6 @@ theorem osTimeTranslate_reflectedProductForm_eq_id {n : ℕ} (L : Functional n)
   osTimeTranslate_reflectedProductForm_eq_id_of_invariant L
     (invariant_of_isBlockTranslateInvariant_reflectedProductForm L hT) hT t ht
 
-/-! ## 3. Decay controls -/
-
-/-- **Failing control.** For the prototype's own witness `reflectedProductForm (integral n)`
-no exponential decay bound holds, at any `n` and with any prefactor `C`: the time
-translation is the identity and the shifted bump has OS norm `1`. -/
 theorem reflectedProductForm_integral_not_exponential_decay (n : ℕ) :
     ¬ ∃ m > 0, ∃ C : ℝ, ∀ (t : ℝ) (ht : 0 ≤ t)
       (x : OSPreHilbert (reflectedProductForm (integral n))
@@ -420,16 +329,12 @@ theorem reflectedProductForm_integral_not_exponential_decay (n : ℕ) :
     linarith
   linarith
 
-/-! ### Satisfying control: the time kernel `e^{-|x₀ - y₀|}` on `Test 1` -/
-
-/-- The Euclidean time coordinate of a one-point configuration. -/
 def timeCoord₁ : Configuration 1 →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin (4 * 1))
 
 theorem timeCoord₁_eq (x : Configuration 1) :
     timeCoord₁ x = WithLp.equiv 2 (Fin (4 * 1) → ℝ) x ⟨4 * ((0 : Fin 1) : ℕ), by omega⟩ :=
   rfl
 
-/-- The time kernel `K(x, y) = e^{-|x₀ - y₀|}`, constant in the spatial coordinates. -/
 def timeKernel (p : Configuration 1 × Configuration 1) : ℝ :=
   Real.exp (-|timeCoord₁ p.1 - timeCoord₁ p.2|)
 
@@ -449,11 +354,9 @@ theorem integrable_timeKernel_mul (f g : Test 1) :
   (f.integrable.mul_prod g.integrable).mul_bdd (c := 1)
     timeKernel_continuous.aestronglyMeasurable (ae_of_all _ norm_timeKernel_le)
 
-/-- The value `∫∫ f(x) g(y) e^{-|x₀ - y₀|} dx dy`. -/
 def timeKernelPairing (f g : Test 1) : ℝ :=
   ∫ p : Configuration 1 × Configuration 1, f p.1 * g p.2 * timeKernel p
 
-/-- The time-kernel bilinear form on `Test 1`. -/
 def timeKernelForm : Test 1 →ₗ[ℝ] Test 1 →ₗ[ℝ] ℝ :=
   LinearMap.mk₂ ℝ timeKernelPairing
     (fun f1 f2 g => by
@@ -475,7 +378,6 @@ def timeKernelForm : Test 1 →ₗ[ℝ] Test 1 →ₗ[ℝ] ℝ :=
 
 theorem timeKernelForm_apply (f g : Test 1) : timeKernelForm f g = timeKernelPairing f g := rfl
 
-/-- Block time reflection on `Configuration 1` as a linear isometry. -/
 def timeReflectIsometry₁ : Configuration 1 ≃ₗᵢ[ℝ] Configuration 1 :=
   { timeReflectLinearEquiv 1 with
     norm_map' := by
@@ -495,11 +397,6 @@ theorem timeCoord₁_timeReflect (x : Configuration 1) :
   rw [timeCoord₁_eq, timeCoord₁_eq, timeReflectConfig_coord]
   rw [if_pos (by norm_num)]
 
-/-- The Laplace-type integral `ℓ f = ∫ f(x) e^{-x₀} dx`. It is a plain function
-`Test 1 → ℝ`, not a `Functional 1`: for a Schwartz `f` that decays slowly as `x₀ → -∞` the
-integrand is not integrable and the Bochner integral is `0`, so `ℓ` is not linear on all of
-`Test 1`. On positive-time test functions it factorizes the reflected time-kernel pairing
-(`timeKernelForm_timeReflect_eq`). -/
 def timeKernelLaplace (f : Test 1) : ℝ :=
   ∫ x : Configuration 1, f x * Real.exp (-timeCoord₁ x)
 
@@ -508,8 +405,6 @@ theorem eq_zero_of_supportedInPositiveTime_of_timeCoord₁_nonpos {f : Test 1}
     f x = 0 :=
   hf x ⟨0, by rw [← timeCoord₁_eq]; exact hx⟩
 
-/-- On positive-time test functions the reflected pairing factorizes:
-`B(θ f, g) = ℓ f · ℓ g`. The positive-time hypotheses are used. -/
 theorem timeKernelForm_timeReflect_eq {f g : Test 1} (hf : SupportedInPositiveTime f)
     (hg : SupportedInPositiveTime g) :
     timeKernelForm (timeReflect f) g = timeKernelLaplace f * timeKernelLaplace g := by
@@ -613,7 +508,6 @@ theorem timeKernelLaplace_blockTranslate_time (t : ℝ) (f : Test 1) :
   rw [show -(timeCoord₁ x + t) = -t + -timeCoord₁ x by ring, Real.exp_add]
   ring
 
-/-- **The time evolution of the time-kernel form is `T(t) = e^{-t} • id`.** -/
 theorem osTimeTranslate_timeKernelForm (t : ℝ) (ht : 0 ≤ t) :
     osTimeTranslate timeKernelForm isOSReflectionPositive_timeKernelForm
       isBlockTranslateInvariant_timeKernelForm t ht = Real.exp (-t) • LinearMap.id := by
@@ -658,8 +552,6 @@ theorem osPreHilbert_timeKernelForm_nontrivial :
     Nontrivial (OSPreHilbert timeKernelForm isOSReflectionPositive_timeKernelForm) :=
   ⟨⟨_, 0, osQuotientMk_timeKernelForm_shiftedBump_ne_zero⟩⟩
 
-/-- Every class is a multiple of the shifted bump's class (so, with nontriviality, the
-quotient is one-dimensional; see `rank_osPreHilbert_timeKernelForm`). -/
 theorem osPreHilbert_timeKernelForm_eq_smul (x : OSPreHilbert timeKernelForm
     isOSReflectionPositive_timeKernelForm) :
     ∃ c : ℝ, x = c • osQuotientMk timeKernelForm isOSReflectionPositive_timeKernelForm
@@ -673,7 +565,6 @@ theorem osPreHilbert_timeKernelForm_eq_smul (x : OSPreHilbert timeKernelForm
   rw [div_mul_cancel₀ _ timeKernelLaplace_shiftedBump_pos.ne', sub_self]
   ring
 
-/-- **Satisfying decay control:** `⟪x, T(t) x⟫ = e^{-t} ⟪x, x⟫` for every class `x`. -/
 theorem osInnerProduct_osTimeTranslate_timeKernelForm (t : ℝ) (ht : 0 ≤ t)
     (x : OSPreHilbert timeKernelForm isOSReflectionPositive_timeKernelForm) :
     osInnerProduct timeKernelForm isOSReflectionPositive_timeKernelForm x
@@ -683,8 +574,6 @@ theorem osInnerProduct_osTimeTranslate_timeKernelForm (t : ℝ) (ht : 0 ≤ t)
   rw [osTimeTranslate_timeKernelForm, LinearMap.smul_apply, LinearMap.id_apply, map_smul,
     smul_eq_mul]
 
-/-- **Satisfying decay control, in the failing control's shape:** the bound
-`⟪x, T(t) x⟫ ≤ C e^{-m t} ⟪x, x⟫` holds with `m = 1`, `C = 1`. -/
 theorem timeKernelForm_exponential_decay :
     ∃ m > 0, ∃ C : ℝ, ∀ (t : ℝ) (ht : 0 ≤ t)
       (x : OSPreHilbert timeKernelForm isOSReflectionPositive_timeKernelForm),
@@ -696,7 +585,6 @@ theorem timeKernelForm_exponential_decay :
   refine ⟨1, one_pos, 1, fun t ht x => ?_⟩
   rw [osInnerProduct_osTimeTranslate_timeKernelForm, one_mul, neg_one_mul]
 
-/-- The time-kernel quotient has rank exactly `1`. -/
 theorem rank_osPreHilbert_timeKernelForm :
     Module.rank ℝ (OSPreHilbert timeKernelForm isOSReflectionPositive_timeKernelForm) = 1 := by
   haveI := osPreHilbert_timeKernelForm_nontrivial
@@ -708,7 +596,6 @@ theorem rank_osPreHilbert_timeKernelForm :
     exact ⟨c, hc.symm⟩
   · exact Cardinal.one_le_iff_pos.mpr (rank_pos_iff_nontrivial.mpr inferInstance)
 
-/-- The time evolution of the time-kernel form is not the identity for `t > 0`. -/
 theorem osTimeTranslate_timeKernelForm_ne_id (t : ℝ) (ht : 0 < t) :
     osTimeTranslate timeKernelForm isOSReflectionPositive_timeKernelForm
       isBlockTranslateInvariant_timeKernelForm t ht.le ≠ LinearMap.id := by
@@ -724,10 +611,6 @@ theorem osTimeTranslate_timeKernelForm_ne_id (t : ℝ) (ht : 0 < t) :
   have hlt : Real.exp (-t) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
   nlinarith
 
-/-- The time-kernel form is not of the factorized shape `reflectedProductForm L` for any
-continuous `L`: if it were, that factorized form would be block-translation invariant, so
-`L` would be translation invariant and the pairing could not decay under a forward time
-shift. -/
 theorem timeKernelForm_ne_reflectedProductForm (L : Functional 1) :
     timeKernelForm ≠ reflectedProductForm L := by
   intro h
@@ -747,8 +630,6 @@ theorem timeKernelForm_ne_reflectedProductForm (L : Functional 1) :
   have hlt : Real.exp (-1) < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
   nlinarith [mul_pos hpos hpos]
 
-/-! ## 4. `permute` is a right action -/
-
 theorem blockPermConfig_mul (n : ℕ) (σ τ : Equiv.Perm (Fin n)) (x : Configuration n) :
     blockPermConfig n (σ * τ) x = blockPermConfig n σ (blockPermConfig n τ x) := by
   apply (WithLp.equiv 2 (Fin (4 * n) → ℝ)).injective
@@ -766,13 +647,10 @@ theorem blockPermConfig_mul (n : ℕ) (σ τ : Equiv.Perm (Fin n)) (x : Configur
   ext
   simp only [hblk, hmod, Equiv.Perm.mul_def, Equiv.symm_trans_apply]
 
-/-- `permute (σ * τ) = permute τ ∘ permute σ`: the pullback reverses composition. -/
 theorem permute_mul {n : ℕ} (σ τ : Equiv.Perm (Fin n)) (f : Test n) :
     permute (σ * τ) f = permute τ (permute σ f) := by
   ext x
   simp only [permute_apply, blockPermConfig_mul]
-
-/-! ## Checks -/
 
 example : SupportedInPositiveTime (shiftedBump 1) := shiftedBump_supportedInPositiveTime 1
 example : ¬ SupportedInPositiveTime (unitBump 1) := unitBump_not_supportedInPositiveTime one_pos
@@ -787,13 +665,6 @@ example : Nontrivial (OSPreHilbert timeKernelForm isOSReflectionPositive_timeKer
 example : osTimeTranslate timeKernelForm isOSReflectionPositive_timeKernelForm
     isBlockTranslateInvariant_timeKernelForm 2 (by norm_num) ≠ LinearMap.id :=
   osTimeTranslate_timeKernelForm_ne_id 2 (by norm_num)
-
-#check @osPreHilbert_reflectedProductForm_integral_nontrivial
-#check @rank_osPreHilbert_reflectedProductForm_le_one
-#check @isBlockTranslateInvariant_reflectedProductForm_iff
-#check @reflectedProductForm_integral_not_exponential_decay
-#check @osTimeTranslate_timeKernelForm
-#check @permute_mul
 
 assert_pure_kernel unitBump_eq_zero_of_two_le_norm
 assert_pure_kernel unitBump_pos_at_zero

@@ -5,10 +5,12 @@ Source: RankGraph/Store.lean, lines 249–520.
 PhysProof changes: scoped extraction, namespaces, imports, local Mathlib names.
 See compiler-source-manifest.json and NOTICE.md.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.StackDSL
 
-namespace PhysProof.CookLevin
+/-! Cook–Levin Reduction: Stack DSL Ops — Formalizes `put`, `flag`, `subtract_run`, `drop_run`. -/
 
+namespace PhysProof.CookLevin
 
 namespace StackDSL
 open Code
@@ -205,7 +207,6 @@ theorem count_run (src dst tmp : K) (hsd : src ≠ dst) (hst : src ≠ tmp) (hdt
 
 end Ops
 end StackDSL
-
 
 namespace StackDSL
 open Code

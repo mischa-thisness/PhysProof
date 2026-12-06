@@ -1,18 +1,7 @@
 import PhysProof.Physics.Quantum.KineticResolvent
 
-/-!
-# Schwartz graph density for the maximal kinetic multiplier
+/-! Schwartz graph density for the maximal kinetic multiplier — The bounded map `g ↦ (B g, g - B g)`, where `B = (1 + M)⁻¹`, parametrizes the graph of the maximal kinetic multiplier. -/
 
-The bounded map `g ↦ (B g, g - B g)`, where `B = (1 + M)⁻¹`, parametrizes
-the graph of the maximal kinetic multiplier. Its values on embedded Schwartz
-functions lie in the Schwartz test graph. Density of the embedding and
-continuity of this map therefore give density of the test graph.
-
-PLAIN: Approximating the input to a bounded inverse approximates both a
-vector and its kinetic output at once. This is the extra requirement a core
-must meet beyond ordinary density of test functions.
-PLG confidence: 94 — the two outputs converge together in the product Hilbert space.
--/
 noncomputable section
 namespace PhysProof.HydrogenForm
 open MeasureTheory CoulombAtom
@@ -126,7 +115,6 @@ theorem kineticTestGraph_dense_in_graph :
   rintro p ⟨_, ⟨f, rfl⟩, rfl⟩
   exact kineticGraphParam_test f
 
-/-- Every Schwartz test is in the maximal multiplier domain. -/
 theorem schwartz_mem_kineticMultiplier_domain (f : SchwartzMap Space ℂ) :
     schwartzEmbedding f ∈ kineticMultiplier.domain := by
   change MemLp (fun p => kineticSymbol p * (schwartzEmbedding f : Space → ℂ) p) 2 volume
@@ -135,7 +123,6 @@ theorem schwartz_mem_kineticMultiplier_domain (f : SchwartzMap Space ℂ) :
   change kineticSymbol p * (f.toLp 2 volume : Space → ℂ) p = kineticSymbolTest f p
   rw [hp, kineticSymbolTest_apply]
 
-/-- The maximal multiplier agrees with the Schwartz multiplication map. -/
 theorem kineticMultiplier_apply_schwartz (f : SchwartzMap Space ℂ) :
     kineticMultiplier.toFun
       ⟨schwartzEmbedding f, schwartz_mem_kineticMultiplier_domain f⟩ =
@@ -152,7 +139,6 @@ theorem kineticMultiplier_apply_schwartz (f : SchwartzMap Space ℂ) :
     ((kineticSymbolTest f).toLp 2 volume : Space → ℂ) p
   rw [hf, ht, kineticSymbolTest_apply]
 
-/-- The Schwartz test graph closes to exactly the maximal multiplier graph. -/
 theorem kineticTestGraph_closure : closure kineticTestGraph =
     (kineticMultiplier.graph : Set (CoulombHilbert × CoulombHilbert)) := by
   apply Set.Subset.antisymm _ kineticTestGraph_dense_in_graph
@@ -163,7 +149,6 @@ theorem kineticTestGraph_closure : closure kineticTestGraph =
   · exact (UnboundedOperator.unbdMulUO_isSelfAdjoint kineticSymbol_measurable
       (Filter.Eventually.of_forall (fun p => Complex.conj_ofReal _))).isClosed
 
-#check kineticTestGraph_dense_in_graph
 assert_pure_kernel kineticInverseSymbol_action
 assert_pure_kernel kineticInverse_action_ae
 assert_pure_kernel kineticInverse_mem_domain

@@ -1,18 +1,8 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Geometry.FiberBundle.QuaternionBaseManifold
 import Mathlib.Geometry.Manifold.Diffeomorph
 
-/-!
-# Smooth changes of unitary frame over a real normed base
+/-! Smooth changes of unitary frame over a real normed base — The actual derivative of the frame constructs the inhomogeneous connection term. -/
 
-The actual derivative of the frame constructs the inhomogeneous connection
-term. For quaternion fibres, it is the differential of a genuine product
-manifold diffeomorphism. The open base domain is preserved.
--/
-set_option autoImplicit false
 noncomputable section
 open Set
 open scoped Manifold ContDiff
@@ -22,7 +12,6 @@ variable {E 𝔸 : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] [StarRing 𝔸]
   [StarModule ℝ 𝔸] [ContinuousStar 𝔸]
 
-/-- A smooth unitary-valued frame on the normed base. -/
 structure BaseUnitaryFrame (E 𝔸 : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸] [StarRing 𝔸] where
   val : E → 𝔸
@@ -36,7 +25,6 @@ theorem hasFDerivAt (u : BaseUnitaryFrame E 𝔸) (x : E) :
     HasFDerivAt u.val (fderiv ℝ u.val x) x :=
   (u.smooth.differentiable (by simp) x).hasFDerivAt
 
-/-- Differentiate the actual unitary identity, rather than assuming its derivative. -/
 theorem derivative_unitary (u : BaseUnitaryFrame E 𝔸) (x v : E) :
     fderiv ℝ u.val x v * star (u.val x) + u.val x * star (fderiv ℝ u.val x v) = 0 := by
   have h := (u.hasFDerivAt x).mul' (u.hasFDerivAt x).star
@@ -47,7 +35,6 @@ theorem derivative_unitary (u : BaseUnitaryFrame E 𝔸) (x v : E) :
     (h.unique (hasFDerivAt_const (1 : 𝔸) x))
   simpa [add_comm] using hv
 
-/-- The transformed continuous-linear form, including the frame derivative. -/
 def gaugeForm (u : BaseUnitaryFrame E 𝔸) (P : OpenBaseConnection E 𝔸)
     (x : E) : E →L[ℝ] 𝔸 :=
   ((ContinuousLinearMap.mul ℝ 𝔸).flip (star (u.val x))).comp
@@ -64,7 +51,6 @@ theorem gaugeForm_anti (u : BaseUnitaryFrame E 𝔸) (P : OpenBaseConnection E �
   simp only [gaugeForm_apply, star_mul, star_sub, star_star, P.anti x hx v]
   noncomm_ring [hd]
 
-/-- Smoothness is proved in the normed space of continuous-linear maps. -/
 theorem gaugeForm_smooth (u : BaseUnitaryFrame E 𝔸) (P : OpenBaseConnection E 𝔸) :
     ContDiffOn ℝ ⊤ (u.gaugeForm P) P.domain := by
   have hl : ContDiff ℝ ⊤ (fun x => ContinuousLinearMap.mul ℝ 𝔸 (u.val x)) :=
@@ -75,7 +61,6 @@ theorem gaugeForm_smooth (u : BaseUnitaryFrame E 𝔸) (P : OpenBaseConnection E
   exact hr.contDiffOn.clm_comp
     ((hl.contDiffOn.clm_comp P.smooth).sub (u.smooth.fderiv_right (by simp)).contDiffOn)
 
-/-- A change of frame preserves the open domain and constructs new coefficients. -/
 def gauge (u : BaseUnitaryFrame E 𝔸) (P : OpenBaseConnection E 𝔸) :
     OpenBaseConnection E 𝔸 where
   domain := P.domain
@@ -84,13 +69,11 @@ def gauge (u : BaseUnitaryFrame E 𝔸) (P : OpenBaseConnection E 𝔸) :
   smooth := u.gaugeForm_smooth P
   anti := fun x hx v => u.gaugeForm_anti P x v hx
 
-/-- Inversion is pointwise star, with smoothness and unitarity constructed. -/
 def inv (u : BaseUnitaryFrame E 𝔸) : BaseUnitaryFrame E 𝔸 where
   val := fun x => star (u.val x)
   mem_unitary := fun x => Unitary.star_mem (u.mem_unitary x)
   smooth := (starL' ℝ : 𝔸 ≃L[ℝ] 𝔸).contDiff.comp u.smooth
 
-/-- The actual product rule carries an interval solution into the changed frame. -/
 theorem horizontal_gauge (u : BaseUnitaryFrame E 𝔸) (P : OpenBaseConnection E 𝔸)
     {a b : ℝ} (γ : BaseIntervalPath E a b) {g : ℝ → 𝔸}
     (hg : P.Horizontal γ g) :
@@ -112,7 +95,6 @@ end BaseUnitaryFrame
 namespace QuaternionBase
 open QuaternionSphere (dInclude unitaryEquiv mem_unitary_iff)
 
-/-- The complete coordinate transformation acts on the genuine product manifold. -/
 def frameFiber (u : BaseUnitaryFrame E (Quaternion ℝ))
     (z : Total E) : QuaternionSphere :=
   ⟨u.val z.1 * (z.2 : Quaternion ℝ), (mem_unitary_iff _).mp
@@ -128,7 +110,6 @@ theorem frameFiber_smooth (u : BaseUnitaryFrame E (Quaternion ℝ)) :
   exact (hf.comp (contMDiff_id.prodMap contMDiff_coe_sphere)).codRestrict_sphere
     (fun z => (frameFiber u z).2)
 
-/-- The genuine manifold differential of the moving fibre coordinate. -/
 def dFrameFiber (u : BaseUnitaryFrame E (Quaternion ℝ)) (x : E)
     (g : QuaternionSphere) : (E × TangentSpace (𝓡 3) g) →L[ℝ]
       TangentSpace (𝓡 3) (frameFiber u (x, g)) :=
@@ -180,7 +161,6 @@ theorem dInclude_dFrameFiber (u : BaseUnitaryFrame E (Quaternion ℝ))
   rw [heval] at h₁
   exact h₁.symm
 
-/-- Coordinate covariance holds on the actual total tangent vector. -/
 theorem connectionForm_frame (u : BaseUnitaryFrame E (Quaternion ℝ))
     (P : OpenBaseConnection E (Quaternion ℝ)) (x v : E)
     (g : QuaternionSphere) (w : TangentSpace (𝓡 3) g) :
@@ -198,7 +178,6 @@ theorem connectionForm_frame (u : BaseUnitaryFrame E (Quaternion ℝ))
   noncomm_ring [hu]
   simp [cancel, ambientForm_apply, mul_add]
 
-/-- The complete frame map preserves the base and changes the sphere coordinate. -/
 def frameTotal (u : BaseUnitaryFrame E (Quaternion ℝ)) (z : Total E) : Total E :=
   (z.1, frameFiber u z)
 
@@ -222,7 +201,6 @@ theorem frameTotal_inv_rev (u : BaseUnitaryFrame E (Quaternion ℝ)) (z : Total 
   change u.val z.1 * (star (u.val z.1) * (z.2 : Quaternion ℝ)) = (z.2 : Quaternion ℝ)
   rw [← mul_assoc, Unitary.mul_star_self_of_mem (u.mem_unitary z.1), one_mul]
 
-/-- A smooth frame is an actual diffeomorphism of the total manifold. -/
 def frameDiffeomorph (u : BaseUnitaryFrame E (Quaternion ℝ)) :
     Total E ≃ₘ⟮(totalModel E), (totalModel E)⟯ Total E where
   toFun := frameTotal u
@@ -241,7 +219,6 @@ theorem frameTotal_derivative (u : BaseUnitaryFrame E (Quaternion ℝ))
     ((frameFiber_smooth u).mdifferentiable (by simp) z), mfderiv_fst]
   rfl
 
-/-- Gauge covariance as an equality on the actual total tangent bundle. -/
 theorem totalConnectionForm_frame (u : BaseUnitaryFrame E (Quaternion ℝ))
     (P : OpenBaseConnection E (Quaternion ℝ)) (p : TangentBundle (totalModel E) (Total E)) :
     totalConnectionForm (u.gauge P) (tangentMap (totalModel E) (totalModel E) (frameTotal u) p) =
@@ -252,7 +229,6 @@ theorem totalConnectionForm_frame (u : BaseUnitaryFrame E (Quaternion ℝ))
   rw [frameTotal_derivative]
   exact connectionForm_frame u P p.1.1 p.2.1 p.1.2 p.2.2
 
-/-- Manifold horizontal curves remain horizontal after changing their frame. -/
 theorem horizontal_frame (u : BaseUnitaryFrame E (Quaternion ℝ))
     {a b : ℝ} (P : OpenBaseConnection E (Quaternion ℝ)) (γ : BaseIntervalPath E a b)
     (g : ℝ → QuaternionSphere) (hab : a < b) (hg : IsHorizontal P γ g) :
@@ -260,7 +236,6 @@ theorem horizontal_frame (u : BaseUnitaryFrame E (Quaternion ℝ))
   apply (horizontal_iff_ode _ _ _ hab).mpr
   exact u.horizontal_gauge P γ (hg.ode hab)
 
-/-- The earlier rotating frame pulled back along two coordinates of a four-dimensional base. -/
 def movingFourFrame : BaseUnitaryFrame NormedBaseExample.Base (Quaternion ℝ) where
   val := fun x => SmoothUnitaryFrame.rotating.val (x 0, x 1)
   mem_unitary := fun x => SmoothUnitaryFrame.rotating.mem_unitary (x 0, x 1)
@@ -287,9 +262,6 @@ example (z : QuaternionSphere) : ∃ g : ℝ → QuaternionSphere, g 0 = z ∧
   exists_horizontal (movingFourFrame.gauge fourCoordinateConnection) _ zero_lt_one
     fourCoordinateConnection_contains z
 
-#check BaseUnitaryFrame.gauge
-#check frameDiffeomorph
-#check totalConnectionForm_frame
 assert_pure_kernel BaseUnitaryFrame.derivative_unitary
 assert_pure_kernel BaseUnitaryFrame.gaugeForm_anti
 assert_pure_kernel BaseUnitaryFrame.gaugeForm_smooth

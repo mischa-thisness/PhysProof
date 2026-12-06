@@ -3,21 +3,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
-/-!
-# Integral positivity of finite-feature exponential kernels
+/-! Integral positivity of finite-feature exponential kernels — A finite real feature pairing has tensor powers that are finite sums of separated products. -/
 
-A finite real feature pairing has tensor powers that are finite sums of
-separated products. Their double integrals against the same real observable
-are sums of squares. A dominated exponential series therefore gives genuine
-integral positivity of `exp (t * dotKernel)` for nonnegative `t`.
-
-The hypotheses require measurable bounded features and a measurable bounded
-observable on a finite measure space. The proof supplies actual integrability;
-it neither assumes positive kernel matrices nor exploits default-zero Bochner
-integrals. The SU(N) specialization uses the exact real-entry trace identity.
--/
-
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.WilsonPositiveKernel
 
@@ -26,28 +13,23 @@ open scoped BigOperators
 
 variable {X I : Type*} [MeasurableSpace X] [Fintype I]
 
-/-- The bilinear pairing of a finite real feature family. -/
 def dotKernel (φ : I → X → ℝ) (x y : X) : ℝ := ∑ i, φ i x * φ i y
 
-/-- A tensor monomial, indexed by a finite ordered list of feature indices. -/
 def monomial (φ : I → X → ℝ) {n : ℕ} (s : Fin n → I) (x : X) : ℝ :=
   ∏ j, φ (s j) x
 
 omit [MeasurableSpace X] in
-/-- The full tensor-power expansion, retaining every cross term. -/
 theorem dotKernel_pow (φ : I → X → ℝ) (x y : X) (n : ℕ) :
     dotKernel φ x y ^ n =
       ∑ s : Fin n → I, monomial φ s x * monomial φ s y := by
   simp only [dotKernel, Fintype.sum_pow, monomial, Finset.prod_mul_distrib]
 
 omit [Fintype I] in
-/-- Finite products of measurable features remain measurable. -/
 theorem measurable_monomial {φ : I → X → ℝ} (hφ : ∀ i, Measurable (φ i))
     {n : ℕ} (s : Fin n → I) : Measurable (monomial φ s) :=
   Finset.measurable_prod _ fun j _ => hφ (s j)
 
 omit [MeasurableSpace X] [Fintype I] in
-/-- A uniform feature bound controls every tensor monomial. -/
 theorem abs_monomial_le {φ : I → X → ℝ} {R : ℝ}
     (hφ : ∀ i x, |φ i x| ≤ R) {n : ℕ} (s : Fin n → I) (x : X) :
     |monomial φ s x| ≤ R ^ n := by
@@ -58,14 +40,12 @@ theorem abs_monomial_le {φ : I → X → ℝ} {R : ℝ}
       Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) (fun j _ => hφ (s j) x)
     _ = R ^ n := by simp
 
-/-- The feature pairing is jointly measurable. -/
 theorem measurable_dotKernel {φ : I → X → ℝ} (hφ : ∀ i, Measurable (φ i)) :
     Measurable (fun p : X × X => dotKernel φ p.1 p.2) :=
   Finset.measurable_sum _ fun i _ => (hφ i |>.comp measurable_fst).mul
     (hφ i |>.comp measurable_snd)
 
 omit [MeasurableSpace X] in
-/-- A coarse finite-dimensional bound is enough for the exponential series. -/
 theorem abs_dotKernel_le {φ : I → X → ℝ} {R : ℝ} (hR : 0 ≤ R)
     (hφ : ∀ i x, |φ i x| ≤ R) (x y : X) :
     |dotKernel φ x y| ≤ (Fintype.card I : ℝ) * R ^ 2 := by
@@ -79,14 +59,12 @@ theorem abs_dotKernel_le {φ : I → X → ℝ} {R : ℝ} (hR : 0 ≤ R)
       exact mul_le_mul (hφ i x) (hφ i y) (abs_nonneg _) hR
     _ = (Fintype.card I : ℝ) * R ^ 2 := by simp
 
-/-- A bounded measurable real function on a finite measure space is integrable. -/
 theorem integrable_of_abs_le (μ : Measure X) [IsFiniteMeasure μ]
     {f : X → ℝ} (hf : Measurable f) {M : ℝ} (hb : ∀ x, |f x| ≤ M) : Integrable f μ := by
   apply Integrable.mono' (integrable_const M) hf.aestronglyMeasurable
   exact Filter.Eventually.of_forall fun x => by simpa only [Real.norm_eq_abs] using hb x
 
 omit [Fintype I] in
-/-- Observable-weighted monomials are genuinely integrable. -/
 theorem integrable_weighted_monomial (μ : Measure X) [IsFiniteMeasure μ]
     {f : X → ℝ} (hf : Measurable f) {M : ℝ} (hM : ∀ x, |f x| ≤ M)
     {φ : I → X → ℝ} (hφm : ∀ i, Measurable (φ i))
@@ -100,7 +78,6 @@ theorem integrable_weighted_monomial (μ : Measure X) [IsFiniteMeasure μ]
   exact mul_le_mul ((hM x).trans (le_abs_self M)) (abs_monomial_le hφ s x)
     (abs_nonneg _) (abs_nonneg _)
 
-/-- Each power of the pairing gives a finite sum of squares of genuine integrals. -/
 theorem integral_dotKernel_pow (μ : Measure X) [IsFiniteMeasure μ]
     {f : X → ℝ} (hf : Measurable f) {M : ℝ} (hM : ∀ x, |f x| ≤ M)
     {φ : I → X → ℝ} (hφm : ∀ i, Measurable (φ i))
@@ -123,7 +100,6 @@ theorem integral_dotKernel_pow (μ : Measure X) [IsFiniteMeasure μ]
     exact (integrable_weighted_monomial μ hf hM hφm hφ s).mul_prod
       (integrable_weighted_monomial μ hf hM hφm hφ s)
 
-/-- The coefficients of the integrated exponential expansion are nonnegative. -/
 theorem integral_exp_coefficient_nonneg (μ : Measure X) [IsFiniteMeasure μ]
     {f : X → ℝ} (hf : Measurable f) {M : ℝ} (hM : ∀ x, |f x| ≤ M)
     {φ : I → X → ℝ} (hφm : ∀ i, Measurable (φ i))
@@ -141,7 +117,6 @@ theorem integral_exp_coefficient_nonneg (μ : Measure X) [IsFiniteMeasure μ]
   apply mul_nonneg (by positivity)
   exact Finset.sum_nonneg fun s _ => sq_nonneg _
 
-/-- The actual exponential-weighted product is integrable, even for signed `t`. -/
 theorem integrable_exp_dotKernel (μ : Measure X) [IsFiniteMeasure μ]
     {f : X → ℝ} (hf : Measurable f) (hfb : ∃ M, ∀ x, |f x| ≤ M)
     {φ : I → X → ℝ} (hφm : ∀ i, Measurable (φ i))
@@ -171,8 +146,6 @@ theorem integrable_exp_dotKernel (μ : Measure X) [IsFiniteMeasure μ]
   · exact le_of_lt (Real.exp_pos _)
   · positivity
 
-/-- Integral positivity of the exponential kernel, with genuine dominated
-series convergence for bounded measurable observables and finite features. -/
 theorem integral_exp_dotKernel_nonneg (μ : Measure X) [IsFiniteMeasure μ]
     {f : X → ℝ} (hf : Measurable f) (hfb : ∃ M, ∀ x, |f x| ≤ M)
     {φ : I → X → ℝ} (hφm : ∀ i, Measurable (φ i))
@@ -225,8 +198,6 @@ theorem integral_exp_dotKernel_nonneg (μ : Measure X) [IsFiniteMeasure μ]
 
 open WilsonConfiguration WilsonTorusSymmetry WilsonReflectionPairing
 
-/-- The normalized-trace exponential is a positive integral kernel for the
-actual SU(N) representation, with arbitrary bounded measurable real weights. -/
 theorem integral_exp_normalizedTrace_nonneg {N : ℕ}
     (μ : Measure X) [IsFiniteMeasure μ]
     {f : X → ℝ} (hf : Measurable f) (hfb : ∃ M, ∀ x, |f x| ≤ M)
@@ -244,7 +215,6 @@ theorem integral_exp_normalizedTrace_nonneg {N : ℕ}
   simpa only [heq] using integral_exp_dotKernel_nonneg μ hf hfb hφm hφb
     (div_nonneg ht (Nat.cast_nonneg N))
 
-/-- Actual integrability accompanies the SU(N) kernel positivity statement. -/
 theorem integrable_exp_normalizedTrace {N : ℕ}
     (μ : Measure X) [IsFiniteMeasure μ]
     {f : X → ℝ} (hf : Measurable f) (hfb : ∃ M, ∀ x, |f x| ≤ M)
@@ -261,7 +231,6 @@ theorem integrable_exp_normalizedTrace {N : ℕ}
     ring
   simpa only [heq] using integrable_exp_dotKernel μ hf hfb hφm hφb (t / (N : ℝ))
 
-/-- A finite family of crossing plaquettes is one larger real feature family. -/
 theorem integral_exp_sum_normalizedTrace_nonneg {N : ℕ} {J : Type*} [Fintype J]
     (μ : Measure X) [IsFiniteMeasure μ]
     {f : X → ℝ} (hf : Measurable f) (hfb : ∃ M, ∀ x, |f x| ≤ M)
@@ -282,7 +251,6 @@ theorem integral_exp_sum_normalizedTrace_nonneg {N : ℕ} {J : Type*} [Fintype J
   simpa only [heq] using integral_exp_dotKernel_nonneg μ hf hfb hφm hφb
     (div_nonneg ht (Nat.cast_nonneg N))
 
-/-- The finite-family SU(N) kernel also has genuine full-product integrability. -/
 theorem integrable_exp_sum_normalizedTrace {N : ℕ} {J : Type*} [Fintype J]
     (μ : Measure X) [IsFiniteMeasure μ]
     {f : X → ℝ} (hf : Measurable f) (hfb : ∃ M, ∀ x, |f x| ≤ M)
@@ -302,14 +270,11 @@ theorem integrable_exp_sum_normalizedTrace {N : ℕ} {J : Type*} [Fintype J]
     ring
   simpa only [heq] using integrable_exp_dotKernel μ hf hfb hφm hφb (t / (N : ℝ))
 
-/-- A nonconstant real feature and observable on an explicit finite space. -/
 def signFeature (b : Bool) : ℝ := if b then 1 else -1
 
 theorem signFeature_bound (b : Bool) : |signFeature b| ≤ 1 := by
   cases b <;> norm_num [signFeature]
 
-/-- The nonconstant control is strictly positive for positive coupling;
-at zero the two signs cancel exactly. -/
 theorem signFeature_integral (t : ℝ) :
     (∫ p : Bool × Bool, signFeature p.1 * signFeature p.2 *
       Real.exp (t * dotKernel (fun _ : Unit => signFeature) p.1 p.2)
@@ -329,7 +294,6 @@ example (t : ℝ) (ht : 0 ≤ t) :
 
 example : signFeature true ≠ signFeature false := by norm_num [signFeature]
 
-/-- A strict nonconstant positive control. -/
 theorem signFeature_integral_pos {t : ℝ} (ht : 0 < t) :
     0 < ∫ p : Bool × Bool, signFeature p.1 * signFeature p.2 *
       Real.exp (t * dotKernel (fun _ : Unit => signFeature) p.1 p.2)
@@ -337,7 +301,6 @@ theorem signFeature_integral_pos {t : ℝ} (ht : 0 < t) :
   rw [signFeature_integral]
   exact mul_pos (by norm_num) (sub_pos.mpr (Real.exp_lt_exp.mpr (by linarith)))
 
-/-- Negative coupling fails on the same concrete nonconstant control. -/
 theorem signFeature_integral_neg {t : ℝ} (ht : t < 0) :
     (∫ p : Bool × Bool, signFeature p.1 * signFeature p.2 *
       Real.exp (t * dotKernel (fun _ : Unit => signFeature) p.1 p.2)
@@ -351,12 +314,6 @@ example :
       Real.exp (0 * dotKernel (fun _ : Unit => signFeature) p.1 p.2)
       ∂(Measure.count.prod Measure.count)) = 0 := by rw [signFeature_integral]; simp
 
-#check @integral_exp_dotKernel_nonneg
-#check @integrable_exp_dotKernel
-#check @integral_exp_sum_normalizedTrace_nonneg
-#check @integrable_exp_sum_normalizedTrace
-
--- Every named declaration is checked against the strict kernel-only axiom policy.
 assert_pure_kernel dotKernel
 assert_pure_kernel monomial
 assert_pure_kernel dotKernel_pow
@@ -379,12 +336,5 @@ assert_pure_kernel signFeature_bound
 assert_pure_kernel signFeature_integral
 assert_pure_kernel signFeature_integral_pos
 assert_pure_kernel signFeature_integral_neg
-
-#print axioms integrable_exp_dotKernel
-#print axioms integral_exp_dotKernel_nonneg
-#print axioms integral_exp_sum_normalizedTrace_nonneg
-#print axioms integrable_exp_sum_normalizedTrace
-#print axioms signFeature_integral
-#print axioms signFeature_integral_neg
 
 end PhysProof.WilsonPositiveKernel

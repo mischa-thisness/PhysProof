@@ -6,21 +6,14 @@ PhysProof changes: specialize to the noiseless identity channel; use Mathlib's
 positive factorization; prove operational capacity directly from a dimension bound.
 See LICENSES/Apache-2.0.txt. This file retains the upstream Apache-2.0 license.
 -/
+
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Tactic
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Unassisted classical capacity of the identity qubit channel
+/-! Unassisted classical capacity of the identity qubit channel — An n-qubit block has complex dimension 2^n. -/
 
-An n-qubit block has complex dimension 2^n. Encodings may be arbitrary mixed
-states and the decoder is one collective POVM. There is no preshared entanglement.
-The converse bounds the total success probability by dimension; the construction
-encodes computational basis states and decodes in that basis with zero error.
-This is an operational channel capacity statement, distinct from an entropy
-formula or the full noisy amplitude-damping theorem.
--/
 namespace PhysProof.Quantum.IdentityChannel
 noncomputable section
 open scoped BigOperators ComplexOrder MatrixOrder Matrix.Norms.Elementwise
@@ -85,10 +78,8 @@ theorem state_measurement_prob_le_trace {A D : Matrix ι ι ℂ} (hA : IsState A
     (hD : D.PosSemidef) : (D*A).trace.re ≤ D.trace.re := by
   simpa only [Matrix.mul_one] using trace_product_mono hD hA.le_one
 
-
 abbrev QMatrix (n : ℕ) := Matrix (Fin (2^n)) (Fin (2^n)) ℂ
 
-/-- An arbitrary block encoding and a collective output POVM. -/
 structure Code (n : ℕ) where
   messages : ℕ
   messages_pos : 0 < messages
@@ -101,7 +92,6 @@ structure Code (n : ℕ) where
 def averageError {n : ℕ} (C : Code n) : ℝ :=
   1 - (∑ a, (C.decoding a * C.encoding a).trace.re) / C.messages
 
-/-- Vanishing average error and eventual lower bounds on the rate in bits/qubit. -/
 def Achievable (R : ℝ) : Prop :=
   ∃ C : (n : ℕ) → Code n,
     Tendsto (fun n => averageError (C n)) atTop (𝓝 0) ∧
@@ -179,7 +169,6 @@ theorem basisCode_rate {n : ℕ} (hn : 0 < n) :
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
   simp [basisCode, Real.log_pow, (Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne', hn']
 
-/-- Any vanishing-error block code has asymptotic rate at most one bit per qubit. -/
 theorem achievable_le_one {R : ℝ} (hR : Achievable R) : R ≤ 1 := by
   obtain ⟨C, herr, hrate⟩ := hR
   apply le_of_forall_pos_le_add
@@ -195,7 +184,6 @@ theorem achievable_le_one {R : ℝ} (hR : Achievable R) : R ≤ 1 := by
   have h := ge_of_tendsto hl hb
   linarith
 
-/-- Computational-basis coding achieves one bit per qubit with zero error. -/
 theorem one_achievable : Achievable 1 := by
   refine ⟨basisCode, ?_, ?_⟩
   · simpa only [basisCode_error] using
@@ -205,7 +193,6 @@ theorem one_achievable : Achievable 1 := by
     rw [basisCode_rate hn]
     linarith
 
-/-- The operational unassisted classical capacity of the identity qubit channel. -/
 theorem capacity_eq_one : capacity = 1 := by
   apply le_antisymm
   · exact csSup_le ⟨1, one_achievable⟩ (fun _ h => achievable_le_one h)
@@ -215,8 +202,6 @@ assert_pure_kernel achievable_le_one
 assert_pure_kernel one_achievable
 assert_pure_kernel capacity_eq_one
 
-#check code_success_dim_bound
-#check code_rate_bound
 assert_pure_kernel code_success_dim_bound
 assert_pure_kernel code_rate_bound
 assert_pure_kernel basisCode_error

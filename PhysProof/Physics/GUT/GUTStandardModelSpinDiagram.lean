@@ -1,15 +1,7 @@
 import PhysProof.Physics.GUT.PatiSalamSpin10Construction
 import PhysProof.Algebra.LieGroup.SpecialUnitarySpinLift
 
-/-!
-# The corrected Standard Model square in the actual Spin group
-
-The separate positive-color hypercharge candidate is compared with the existing
-SU(5) block map through explicit real coordinates. Quaternion coordinates for a
-weak complex vector `(v₀,v₁)` are `(re v₁,-im v₁,re v₀,im v₀)`. The corresponding
-quadratic isometry induces a genuine Clifford Spin homomorphism. The original
-opaque inclusions and the incompatible original Pati-Salam map are unchanged.
--/
+/-! The corrected Standard Model square in the actual Spin group — The separate positive-color hypercharge candidate is compared with the existing SU(5) block map through explicit. -/
 
 noncomputable section
 namespace PhysProof.GUTStandardModelSpinDiagram
@@ -18,14 +10,12 @@ open Matrix EuclideanSpin SpecialUnitaryRealification
 open PatiSalamHyperchargeCandidate PatiSalamSpin10Construction
 open WithLp (toLp ofLp)
 
-/-- The native realification coordinates are changed only in the weak block. -/
 def coordinateChange : quadraticForm 10 →qᵢ quadraticForm 10 where
   toFun v := ![v 0, v 1, v 2, v 3, v 4, v 5, v 8, -v 9, v 6, v 7]
   map_add' v w := by ext i; fin_cases i <;> simp [add_comm]
   map_smul' r v := by ext i; fin_cases i <;> simp
   map_app' v := by simp [quadraticForm_apply, Fin.sum_univ_succ]; ring
 
-/-- The inverse coordinate change is explicit, including its conjugate sign. -/
 def inverseCoordinateChange : quadraticForm 10 →qᵢ quadraticForm 10 where
   toFun v := ![v 0, v 1, v 2, v 3, v 4, v 5, v 8, v 9, v 6, -v 7]
   map_add' v w := by ext i; fin_cases i <;> simp [add_comm]
@@ -47,11 +37,9 @@ def inverseCoordinateChange : quadraticForm 10 →qᵢ quadraticForm 10 where
     coordinateChange (inverseCoordinateChange v) = v := by
   ext i; fin_cases i <;> simp [coordinateChange_apply, inverseCoordinateChange_apply]
 
-/-- The weak complex coordinates expressed in the actual quaternion convention. -/
 def weakCoordinates (z : CVec 2) : Fin 4 → ℝ :=
   ![(z 1).re, -(z 1).im, (z 0).re, (z 0).im]
 
-/-- Explicit four-by-four entries of the already defined corrected hypercharge map. -/
 theorem color_matrix (x : StandardModelGroup) : (betaPlus x).1.val =
     !![(x.2.2 : ℂ) * x.1.val 0 0, (x.2.2 : ℂ) * x.1.val 0 1,
         (x.2.2 : ℂ) * x.1.val 0 2, 0;
@@ -65,7 +53,6 @@ theorem color_matrix (x : StandardModelGroup) : (betaPlus x).1.val =
   fin_cases i <;> fin_cases j <;> simp [Matrix.reindex_apply, Matrix.submatrix,
     finSumFinEquiv, Matrix.fromBlocks, Fin.addCases] <;> rfl
 
-/-- The color part of the corrected exterior-square action has hypercharge -2. -/
 theorem color_action (x : StandardModelGroup)
     (z : SpecialUnitaryExteriorSquareAction.MixedSpace) :
     SpecialUnitaryExteriorSquareAction.mixedAction (betaPlus x).1 z =
@@ -89,7 +76,6 @@ theorem color_action (x : StandardModelGroup)
       Matrix.mulVec, dotProduct, Fin.sum_univ_succ,
       ] <;> ring
 
-/-- The weak quaternion action becomes the SU(2) fundamental action with charge 3. -/
 theorem weak_action (x : StandardModelGroup) (z : CVec 2) :
     (SpecialUnitaryQuaternionAction.quaternionAction (betaPlus x).2).val *ᵥ
       weakCoordinates z =
@@ -111,7 +97,6 @@ theorem weak_action (x : StandardModelGroup) (z : CVec 2) :
       Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_succ,
       Matrix.diagonal, he.1, he.2, Complex.mul_re, Complex.mul_im] <;> ring
 
-/-- Color and weak components keep the existing SU(5) block order. -/
 def colorPart (z : CVec 5) : CVec 3 := toLp 2 (fun i => z (Fin.castAdd 2 i))
 
 def weakPart (z : CVec 5) : CVec 2 := toLp 2 (fun i => z (Fin.natAdd 3 i))
@@ -145,7 +130,6 @@ theorem realCoordinates_five (z : CVec 5) :
   · exact realCoordinates_apply 5 z 4 0
   · exact realCoordinates_apply 5 z 4 1
 
-/-- This equality fixes every real coordinate, including the weak conjugation. -/
 theorem coordinateChange_split (z : CVec 5) :
     coordinateChange (ofLp (realCoordinates 5 z)) =
       Fin.append (ofLp (realCoordinates 3 (colorPart z))) (weakCoordinates (weakPart z)) := by
@@ -153,7 +137,6 @@ theorem coordinateChange_split (z : CVec 5) :
   ext i
   fin_cases i <;> simp [colorPart, weakPart, weakCoordinates, Fin.append, Fin.addCases]
 
-/-- The already defined SU(5) map acts on the color block with charge -2. -/
 theorem su5_color_action (x : StandardModelGroup) (z : CVec 5) :
     colorPart ((inclSM x).val.toEuclideanLin z) =
       (((x.2.2 : ℂ) ^ (-2 : ℤ)) • x.1.val).toEuclideanLin (colorPart z) := by
@@ -164,7 +147,6 @@ theorem su5_color_action (x : StandardModelGroup) (z : CVec 5) :
       Matrix.mulVec, dotProduct, Fin.sum_univ_succ, Matrix.reindex_apply,
       Matrix.submatrix, finSumFinEquiv, Matrix.fromBlocks, Fin.addCases] <;> ring
 
-/-- The already defined SU(5) map acts on the weak block with charge 3. -/
 theorem su5_weak_action (x : StandardModelGroup) (z : CVec 5) :
     weakPart ((inclSM x).val.toEuclideanLin z) =
       (((x.2.2 : ℂ) ^ (3 : ℤ)) • x.2.1.val).toEuclideanLin (weakPart z) := by
@@ -175,7 +157,6 @@ theorem su5_weak_action (x : StandardModelGroup) (z : CVec 5) :
       Matrix.mulVec, dotProduct, Fin.sum_univ_succ, Matrix.reindex_apply,
       Matrix.submatrix, finSumFinEquiv, Matrix.fromBlocks, Fin.addCases] <;> ring
 
-/-- Both actual Spin routes have the same action in the specified coordinates. -/
 theorem corrected_vector_action (x : StandardModelGroup) (z : CVec 5) :
     vectorAction 10 (productSpin10 (betaPlus x))
         (coordinateChange (ofLp (realCoordinates 5 z))) =
@@ -183,7 +164,6 @@ theorem corrected_vector_action (x : StandardModelGroup) (z : CVec 5) :
   rw [coordinateChange_split, productSpin10_vectorAction, color_action, weak_action,
     coordinateChange_split, su5_color_action, su5_weak_action]
 
-/-- Compare the genuine Spin images after projection to the actual orthogonal group. -/
 theorem corrected_projection (x : StandardModelGroup) :
     toSpecialOrthogonal 10 (productSpin10 (betaPlus x)) =
       toSpecialOrthogonal 10
@@ -205,7 +185,6 @@ theorem continuous_hypercharge_power (k : ℤ) :
     continuous_snd.comp continuous_snd
   exact continuous_subtype_val.comp (h.zpow k)
 
-/-- Continuity is proved for the existing matrix-valued SU(5) homomorphism. -/
 theorem continuous_inclSM : Continuous inclSM := by
   have hv : Continuous (fun x : StandardModelGroup => (inclSM x).val) := by
     have he : (fun x : StandardModelGroup => (inclSM x).val) =
@@ -219,7 +198,6 @@ theorem continuous_inclSM : Continuous inclSM := by
       finSumFinEquiv finSumFinEquiv
   exact hv.subtype_mk _
 
-/-- Continuity is earned separately for every explicit corrected product factor. -/
 theorem continuous_betaPlus : Continuous betaPlus := by
   have h4 : Continuous (fun x : StandardModelGroup => (betaPlus x).1) := by
     have hv : Continuous (fun x : StandardModelGroup => (betaPlus x).1.val) := by
@@ -245,7 +223,6 @@ theorem continuous_betaPlus : Continuous betaPlus := by
   change Continuous (fun x : StandardModelGroup => ((betaPlus x).1, (betaPlus x).2.1, (betaPlus x).2.2))
   exact h4.prodMk (hL.prodMk hR)
 
-/-- Connectedness suffices for covering uniqueness; the hypercharge circle remains present. -/
 theorem standardModel_connected : ConnectedSpace StandardModelGroup := by
   letI : SimplyConnectedSpace (SU 3) := SpecialUnitarySpinLift.native_simplyConnected 3
   letI : SimplyConnectedSpace (SU 2) := SpecialUnitarySpinLift.native_simplyConnected 2
@@ -256,7 +233,6 @@ theorem standardModel_connected : ConnectedSpace StandardModelGroup := by
     Matrix.specialUnitaryGroup (Fin 2) ℂ × Circle)
   infer_instance
 
-/-- The actual faithful SU(5) lift expressed in Pati-Salam real coordinates. -/
 def su5Spin10 : SU5 →* Spin 10 :=
   (mapSpin coordinateChange).comp (SpecialUnitarySpinLift.spinLift 5)
 
@@ -266,7 +242,6 @@ theorem continuous_su5Spin10 : Continuous su5Spin10 :=
 theorem su5Spin10_injective : Function.Injective su5Spin10 :=
   (mapSpin_injective coordinateChange).comp (SpecialUnitarySpinLift.spinLift_injective 5)
 
-/-- Pointed covering uniqueness earns equality inside the actual Clifford Spin group. -/
 theorem corrected_spin_square : productSpin10.comp betaPlus = su5Spin10.comp inclSM := by
   letI : ConnectedSpace StandardModelGroup := standardModel_connected
   have he : (fun x => productSpin10 (betaPlus x)) = (fun x => su5Spin10 (inclSM x)) :=
@@ -277,12 +252,10 @@ theorem corrected_spin_square : productSpin10.comp betaPlus = su5Spin10.comp inc
       1 (by simp only [map_one])
   exact MonoidHom.ext (congrFun he)
 
-/-- The quotient product embedding gives the same square on every Standard Model element. -/
 theorem corrected_quotient_square (x : StandardModelGroup) :
     quotientSpin10 (QuotientGroup.mk (betaPlus x)) = su5Spin10 (inclSM x) :=
   DFunLike.congr_fun corrected_spin_square x
 
-/-- The original kernel-mismatch witness survives in both corrected Spin routes. -/
 theorem old_mismatch_survives :
     su5Spin10 (inclSM GUTEmbeddingKernelBoundary.kernelMismatch) ≠ 1 ∧
       productSpin10 (betaPlus GUTEmbeddingKernelBoundary.kernelMismatch) ≠ 1 := by
@@ -296,7 +269,6 @@ theorem old_mismatch_survives :
     DFunLike.congr_fun corrected_spin_square _]
   exact h
 
-/-- The known sixfold Standard Model kernel is killed on both sides. -/
 theorem standard_kernel_control :
     su5Spin10 (inclSM smKernelGenerator) = 1 ∧
       productSpin10 (betaPlus smKernelGenerator) = 1 := by
@@ -306,7 +278,6 @@ theorem standard_kernel_control :
       from DFunLike.congr_fun corrected_spin_square _]
     rw [inclSM_smKernelGenerator_eq_one, map_one]
 
-/-- The coordinate change conjugates one weak coordinate and preserves the actual spin sign. -/
 theorem coordinate_sign_control :
     coordinateChange (axis (9 : Fin 10)) = -axis 7 ∧
       mapSpin coordinateChange (minusOne (0 : Fin 10)) = minusOne 0 ∧
@@ -315,17 +286,12 @@ theorem coordinate_sign_control :
   ext i
   fin_cases i <;> norm_num [coordinateChange_apply, axis, Pi.single_apply, Fin.ext_iff]
 
-/-- A genuine covering-kernel sign is not in the faithful SU(5) image. -/
 theorem su5_sign_not_in_range : minusOne (0 : Fin 10) ∉ su5Spin10.range := by
   rintro ⟨U,hU⟩
   apply SpecialUnitarySpinLift.minusOne_not_mem_range 5 (0 : Fin 10)
   refine ⟨U, ?_⟩
   apply mapSpin_injective coordinateChange
   exact hU.trans (mapSpin_minusOne coordinateChange (0 : Fin 10) 0).symm
-
-#check coordinateChange
-#check color_action
-#check weak_action
 
 assert_pure_kernel coordinateChange
 assert_pure_kernel inverseCoordinateChange
@@ -359,15 +325,5 @@ assert_pure_kernel old_mismatch_survives
 assert_pure_kernel standard_kernel_control
 assert_pure_kernel coordinate_sign_control
 assert_pure_kernel su5_sign_not_in_range
-#print axioms color_action
-#print axioms weak_action
-#print axioms corrected_projection
-#print axioms continuous_betaPlus
-#print axioms standardModel_connected
-#print axioms su5Spin10_injective
-#print axioms corrected_spin_square
-#print axioms old_mismatch_survives
-#print axioms standard_kernel_control
-#print axioms su5_sign_not_in_range
 
 end PhysProof.GUTStandardModelSpinDiagram

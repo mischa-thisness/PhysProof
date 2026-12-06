@@ -2,24 +2,7 @@ import PhysProof.Physics.QFT.FreeField.PauliJordanWaveEquation
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Complex.RealDeriv
 
-/-!
-# Equal-time data for the actual massive Pauli–Jordan kernel
-
-For a real spatial Schwartz test `h`, the time kernel is twice the imaginary
-part of the integral of `exp (2π i t ωp) * (fourierInv h)(p)` against the existing
-mass-shell measure `d³p/(2ωp)`. This leaf proves its value at time zero is zero
-and its testwise time derivative is `2π * h 0`. The sign and coefficient follow
-from the positive-exponent inverse Fourier convention used by the scalar field.
-
-The derivative is a scalar derivative after pairing with each test; no derivative
-in the strong topology of distributions is asserted. Identification of the
-four-dimensional `distribution` with the time integral of this family still
-requires a Schwartz time-slicing/Fubini theorem. Finite propagation and the
-Schwartz causal-boundary approximation remain separate construction tasks.
-These equal-time identities alone do not retire free-field locality.
-
-Charter layers 2 and 9. Reference: Streater–Wightman, *PCT, Spin and Statistics*, §3.3.
--/
+/-! Equal-time data for the actual massive Pauli–Jordan kernel — For a real spatial Schwartz test `h`, the time kernel is twice the imaginary part of the integral. -/
 
 noncomputable section
 
@@ -28,15 +11,12 @@ open scoped ComplexConjugate Topology
 
 namespace PhysProof.PauliJordan
 
-/-- Real spatial test functions, matching the real spacetime test convention. -/
 abbrev SpatialSchwartz := SchwartzMap Momentum ℝ
 
-/-- Spatial inverse Fourier transform of a real test, as a continuous real-linear map. -/
 def spatialInverseFourier : SpatialSchwartz →L[ℝ] SchwartzMap Momentum ℂ :=
   ((fourierInvCLM ℂ (SchwartzMap Momentum ℂ)).restrictScalars ℝ).comp
     (SchwartzMap.postcompCLM Complex.ofRealCLM)
 
-/-- The positive-frequency time phase with the existing `2π` convention. -/
 def timePhase (m : ℝ) (hm : 0 < m) (t : ℝ) (p : Momentum) : ℂ :=
   Complex.exp ((2 * Real.pi * t * onShellEnergy m hm p : ℝ) * Complex.I)
 
@@ -60,8 +40,6 @@ theorem timePhase_mul_integrable (m : ℝ) (hm : 0 < m) (t : ℝ)
   g.integrable.bdd_mul (continuous_timePhase m hm t).aestronglyMeasurable
     (Filter.Eventually.of_forall fun p => le_of_eq (norm_timePhase m hm t p))
 
-/-- Integration against the time phase is continuous on spatial Schwartz space.
-The proof uses the actual mass-shell `L¹` bound and does not assume decay of a kernel. -/
 def timePhaseIntegral (m : ℝ) (hm : 0 < m) (t : ℝ) :
     SchwartzMap Momentum ℂ →L[ℂ] ℂ :=
   SchwartzMap.mkCLMtoNormedSpace
@@ -86,7 +64,6 @@ def timePhaseIntegral (m : ℝ) (hm : 0 < m) (t : ℝ) :
           simp only [norm_mul, norm_timePhase, one_mul, SchwartzMap.norm_toLp_one]
         _ ≤ _ := hbound g)
 
-/-- The massive Pauli–Jordan spatial distribution at time `t`, on real tests. -/
 def timeKernel (m : ℝ) (hm : 0 < m) (t : ℝ) : SpatialSchwartz →L[ℝ] ℝ :=
   (2 : ℝ) • Complex.imCLM.comp
     (((timePhaseIntegral m hm t).restrictScalars ℝ).comp spatialInverseFourier)
@@ -96,7 +73,6 @@ def timeKernel (m : ℝ) (hm : 0 < m) (t : ℝ) : SpatialSchwartz →L[ℝ] ℝ 
       2 * (∫ p, timePhase m hm t p * spatialInverseFourier h p
         ∂massShellMeasure m hm).im := rfl
 
-/-- Convert the actual mass-shell integral to its Lebesgue density formula. -/
 theorem integral_massShell_eq_density (m : ℝ) (hm : 0 < m) (g : Momentum → ℂ) :
     (∫ p, g p ∂massShellMeasure m hm) =
       ∫ p, (1 / (2 * onShellEnergy m hm p) : ℝ) • g p := by
@@ -110,7 +86,6 @@ theorem integral_massShell_eq_density (m : ℝ) (hm : 0 < m) (g : Momentum → �
   ext p
   rw [ENNReal.toReal_ofReal (massShellDensity_pos m hm p).le]
 
-/-- Reality of spatial tests gives conjugate inverse Fourier values at opposite momenta. -/
 theorem spatialInverseFourier_neg (h : SpatialSchwartz) (p : Momentum) :
     spatialInverseFourier h (-p) = conj (spatialInverseFourier h p) := by
   change fourierInv (SchwartzMap.postcompCLM Complex.ofRealCLM h) (-p) =
@@ -125,7 +100,6 @@ theorem spatialInverseFourier_neg (h : SpatialSchwartz) (p : Momentum) :
   push_cast
   ring
 
-/-- Fourier inversion at the spatial origin fixes the initial-velocity normalization. -/
 theorem integral_spatialInverseFourier (h : SpatialSchwartz) :
     (∫ p, spatialInverseFourier h p) = (h 0 : ℂ) := by
   have hi := congrArg (fun g : SchwartzMap Momentum ℂ => g 0)
@@ -137,7 +111,6 @@ theorem integral_spatialInverseFourier (h : SpatialSchwartz) :
   simp only [inner_zero_right, neg_zero, AddChar.map_zero_eq_one, one_smul] at hi
   exact hi
 
-/-- Zero displacement at time zero, proved by momentum reflection and real tests. -/
 theorem timeKernel_zero (m : ℝ) (hm : 0 < m) : timeKernel m hm 0 = 0 := by
   ext h
   rw [timeKernel_apply]
@@ -196,8 +169,6 @@ private theorem hasDerivAt_densityTimeIntegrand (m : ℝ) (hm : 0 < m)
   push_cast
   field_simp [hw]
 
-/-- The positive-frequency integral has a testwise derivative at zero. The
-uniform derivative bound is `π * ‖g(p)‖`: the energy cancels the mass-shell density. -/
 theorem hasDerivAt_timePhaseIntegral_zero (m : ℝ) (hm : 0 < m)
     (g : SchwartzMap Momentum ℂ) :
     HasDerivAt (fun t : ℝ => timePhaseIntegral m hm t g)
@@ -225,8 +196,6 @@ theorem hasDerivAt_timePhaseIntegral_zero (m : ℝ) (hm : 0 < m)
   exact (hderiv.2.congr_of_eventuallyEq (Filter.Eventually.of_forall heq)).congr_deriv
     (integral_const_mul _ _)
 
-/-- Equal-time initial velocity in the actual positive-exponent `2π` convention.
-This is differentiation after pairing with any real spatial Schwartz test. -/
 theorem hasDerivAt_timeKernel_zero (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) :
     HasDerivAt (fun t : ℝ => timeKernel m hm t h) (2 * Real.pi * h 0) 0 := by
   have hd := (Complex.imCLM.hasFDerivAt.comp_hasDerivAt 0
@@ -234,8 +203,6 @@ theorem hasDerivAt_timeKernel_zero (m : ℝ) (hm : 0 < m) (h : SpatialSchwartz) 
   rw [integral_spatialInverseFourier] at hd
   simpa [timeKernel, Complex.mul_im, mul_assoc] using hd
 
-/-- A compactly supported real test shows this family is not identically zero.
-Its value at the spatial origin is one, so its initial velocity is `2π ≠ 0`. -/
 theorem timeKernel_nonzero (m : ℝ) (hm : 0 < m) :
     ∃ h : SpatialSchwartz, ∃ t : ℝ, timeKernel m hm t h ≠ 0 := by
   let b : ContDiffBump (0 : Momentum) := ⟨1, 2, by norm_num, by norm_num⟩
@@ -251,9 +218,6 @@ theorem timeKernel_nonzero (m : ℝ) (hm : 0 < m) :
   have : Real.pi = 0 := by linarith
   exact Real.pi_ne_zero this
 
-#check timeKernel
-#check hasDerivAt_timeKernel_zero
-
 example (m : ℝ) (hm : 0 < m) : timeKernel m hm 0 (0 : SpatialSchwartz) = 0 := by simp
 
 assert_pure_kernel timePhaseIntegral
@@ -265,9 +229,5 @@ assert_pure_kernel timeKernel_zero
 assert_pure_kernel hasDerivAt_timePhaseIntegral_zero
 assert_pure_kernel hasDerivAt_timeKernel_zero
 assert_pure_kernel timeKernel_nonzero
-
-#print axioms timeKernel_zero
-#print axioms hasDerivAt_timeKernel_zero
-#print axioms timeKernel_nonzero
 
 end PhysProof.PauliJordan

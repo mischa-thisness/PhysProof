@@ -6,13 +6,11 @@ See unary-source-manifest.json and NOTICE.md.
 PhysProof changes: generic dependencies, namespaces, shared natBits encoding,
 existing polynomial monotonicity, and reuse of Horner's drain for final cleanup.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.HornerMachine
 
-/-! For each fixed polynomial over natural numbers, an actual finite TM2 computes
-its value on unary naturals within a derived polynomial time bound. Halting resets
-the state and clears every non-output tape, so this computation can be composed.
-The degree and coefficients are fixed in the machine, not varying input data.
--/
+/-! For each fixed polynomial over natural numbers, an actual finite TM2 computes its value on unary naturals within a derived polynomial time bound. -/
+
 namespace PhysProof.CookLevin.Machines
 namespace PolynomialMachine
 
@@ -202,13 +200,9 @@ def fieldIndices (p : Polynomial Nat) : List (Layout p) :=
 theorem fieldIndices_nodup (p : Polynomial Nat) : (fieldIndices p).Nodup :=
   (List.nodup_finRange _).map Sum.inr_injective
 
-/-- Holds by construction: `fieldIndices` lists only `Sum.inr` coefficient tapes,
-so no work-tape index `Sum.inl i` belongs to it. -/
 @[simp] theorem inl_not_mem_fields (p : Polynomial Nat) (i : Fin 6) :
     Sum.inl i ∉ fieldIndices p := by simp [fieldIndices]
 
-/-- Holds by construction: `fieldIndices` enumerates every coefficient-tape
-index through `List.finRange`; this is a membership identity, not a runtime bound. -/
 @[simp] theorem inr_mem_fields (p : Polynomial Nat) (i : Fin (width p)) :
     Sum.inr i ∈ fieldIndices p := by simp [fieldIndices]
 
@@ -418,8 +412,6 @@ end
 
 end PolynomialMachine
 
-/-- Positive-degree, nonzero input example: 2·4² + 3·4 + 1 = 45. The
-execution conclusion is the standard clean halting configuration. -/
 noncomputable def quadraticOutputs :
     Turing.TM2OutputsInTime
       (PolynomialMachine.machine (2 * Polynomial.X ^ 2 + 3 * Polynomial.X + 1))
@@ -441,9 +433,7 @@ noncomputable example :
       ((PolynomialMachine.timePolynomial (Polynomial.C 7)).eval 3) := by
   simpa only [Polynomial.eval_C] using PolynomialMachine.outputsInTime (Polynomial.C 7) 3
 
-#check quadraticOutputs
 assert_pure_kernel quadraticOutputs
-#check PolynomialMachine.computableInPolyTime
 assert_pure_kernel PolynomialMachine.outputsInTime
 assert_pure_kernel PolynomialMachine.computableInPolyTime
 end PhysProof.CookLevin.Machines

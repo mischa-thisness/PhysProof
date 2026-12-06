@@ -2,11 +2,7 @@ import Mathlib.Analysis.Complex.HasPrimitives
 import Mathlib.Topology.Piecewise
 import PhysProof.Util.AssertPureKernel
 
-/-!+# Continuous analytic gluing across a real interval
-
-The real line is not a countable exceptional set. We split each rectangle at
-height zero, cancel the common edge, and apply the rectangle form of Morera.
--/
+/-! Continuous analytic gluing across a real interval — The real line is not a countable exceptional set. We split each rectangle at height zero, cancel the common edge. -/
 
 noncomputable section
 open Complex Set MeasureTheory Metric Topology
@@ -14,7 +10,6 @@ open scoped Interval
 
 namespace PhysProof.RealAxisGluing
 
-/-- The oriented integral along the four actual sides of a rectangle. -/
 def boundary (f : ℂ → ℂ) (a b c d : ℝ) : ℂ :=
   (∫ x in a..b, f (x + c * I)) - (∫ x in a..b, f (x + d * I)) +
     I * (∫ y in c..d, f (b + y * I)) - I * (∫ y in c..d, f (a + y * I))
@@ -24,7 +19,6 @@ theorem boundary_swap_height (f : ℂ → ℂ) (a b c d : ℝ) :
   simp only [boundary, intervalIntegral.integral_symm d c]
   ring
 
-/-- Cauchy--Goursat applies even when a horizontal boundary lies on the real axis. -/
 theorem boundary_zero_of_interior_off_axis {f : ℂ → ℂ} {U : Set ℂ}
     (hc : ContinuousOn f U)
     (hd : ∀ z ∈ U, z.im ≠ 0 → DifferentiableAt ℂ f z)
@@ -41,7 +35,6 @@ theorem boundary_zero_of_interior_off_axis {f : ℂ → ℂ} {U : Set ℂ}
     integral_boundary_rect_eq_zero_of_continuousOn_of_differentiableOn
       f ((a : ℂ) + c * I) ((b : ℂ) + d * I) (by simpa using Hc) (by simpa using Hd)
 
-/-- Vertical interval integrals split at the common horizontal edge. -/
 theorem boundary_split {f : ℂ → ℂ} (a b c d t : ℝ)
     (hc : ContinuousOn f ([[a, b]] ×ℂ [[c, d]])) (ht : t ∈ [[c, d]]) :
     boundary f a b c d = boundary f a b c t + boundary f a b t d := by
@@ -59,7 +52,6 @@ theorem boundary_split {f : ℂ → ℂ} (a b c d t : ℝ)
   rw [← split a left_mem_uIcc, ← split b right_mem_uIcc]
   ring
 
-/-- Every rectangle integral vanishes for a continuous function analytic off the real line. -/
 theorem boundary_zero {f : ℂ → ℂ} {U : Set ℂ}
     (hc : ContinuousOn f U)
     (hd : ∀ z ∈ U, z.im ≠ 0 → DifferentiableAt ℂ f z)
@@ -99,7 +91,6 @@ theorem boundary_zero {f : ℂ → ℂ} {U : Set ℂ}
     rw [boundary_swap_height] at h
     exact neg_eq_zero.mp h
 
-/-- Morera earns differentiability on the real axis from continuity and off-axis analyticity. -/
 theorem differentiableOn_of_off_axis {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
     (hc : ContinuousOn f U)
     (hd : ∀ z ∈ U, z.im ≠ 0 → DifferentiableAt ℂ f z) :
@@ -111,14 +102,12 @@ theorem differentiableOn_of_off_axis {f : ℂ → ℂ} {U : Set ℂ} (hU : IsOpe
   rw [wedgeIntegral_add_wedgeIntegral_eq]
   exact boundary_zero hc hd z.re w.re z.im w.im hrect
 
-/-- The plane with the two closed real rays outside the matching interval removed. -/
 def collarDomain (r : ℝ) : Set ℂ := {z | z.im ≠ 0 ∨ |z.re| < r}
 
 theorem isOpen_collarDomain (r : ℝ) : IsOpen (collarDomain r) :=
   (isOpen_ne_fun continuous_im continuous_const).union
     (isOpen_lt continuous_re.abs continuous_const)
 
-/-- The upper boundary value is chosen on the real axis. -/
 def glue (f g : ℂ → ℂ) (z : ℂ) : ℂ := if 0 ≤ z.im then f z else g z
 
 theorem glue_upper (f g : ℂ → ℂ) (z : ℂ) (hz : 0 ≤ z.im) : glue f g z = f z :=
@@ -146,7 +135,6 @@ theorem continuousOn_glue {f g : ℂ → ℂ} (r : ℝ)
   · exact hf.mono (fun _ hz => hp hz.2)
   · exact hg.mono (fun _ hz => hm hz.2)
 
-/-- Matching continuous boundary values earn an analytic continuation through the interval. -/
 theorem analyticOnNhd_glue {f g : ℂ → ℂ} (r : ℝ)
     (hf : ContinuousOn f {z | 0 ≤ z.im}) (hg : ContinuousOn g {z | z.im ≤ 0})
     (haf : AnalyticOnNhd ℂ f {z | 0 < z.im})
@@ -164,7 +152,6 @@ theorem analyticOnNhd_glue {f g : ℂ → ℂ} (r : ℝ)
     filter_upwards [(isOpen_lt (continuous_const (y := (0 : ℝ))) continuous_im).mem_nhds hpos] with w hw
     exact glue_upper f g w hw.le
 
-/-- A nonconstant positive control, bounded on the closed unit disk. -/
 theorem identity_control :
     AnalyticOnNhd ℂ (glue id id) (collarDomain 1) ∧
       glue id id 0 ≠ glue id id 1 ∧
@@ -175,7 +162,6 @@ theorem identity_control :
   intro z hz
   simpa using hz
 
-/-- Entire bounded branches with unequal boundary values fail even continuity at zero. -/
 theorem mismatched_constants_control :
     AnalyticOnNhd ℂ (fun _ : ℂ => (1 : ℂ)) univ ∧
       AnalyticOnNhd ℂ (fun _ : ℂ => (0 : ℂ)) univ ∧
@@ -195,8 +181,6 @@ theorem mismatched_constants_control :
   rw [glue_lower _ _ z hz] at h
   norm_num [glue] at h
 
-#check differentiableOn_of_off_axis
-#check analyticOnNhd_glue
 assert_pure_kernel boundary
 assert_pure_kernel boundary_swap_height
 assert_pure_kernel boundary_zero_of_interior_off_axis
@@ -212,9 +196,5 @@ assert_pure_kernel continuousOn_glue
 assert_pure_kernel analyticOnNhd_glue
 assert_pure_kernel identity_control
 assert_pure_kernel mismatched_constants_control
-#print axioms differentiableOn_of_off_axis
-#print axioms analyticOnNhd_glue
-#print axioms identity_control
-#print axioms mismatched_constants_control
 
 end PhysProof.RealAxisGluing

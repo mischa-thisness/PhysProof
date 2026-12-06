@@ -5,9 +5,12 @@ Source: lean/OAI/Geometry/PlaneColoring/Covering.lean
 PhysProof changes: namespace and import paths; Lean 4.30 compatibility.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Data.Real.StarOrdered
 import Mathlib.Tactic
+
+/-! Plane Coloring: Covering — Formalizes `triangular_lattice_cover`. -/
 
 namespace PhysProof
 
@@ -51,8 +54,6 @@ private theorem triangular_rectangle_cover (s x y : ℝ)
         (by linarith) (by linarith) (by linarith) (by nlinarith)
       nlinarith
 
-/-- Every point in the plane is within squared distance `1/3` of the
-unit triangular lattice. The proof gives one of three explicit nearby centers. -/
 theorem triangular_lattice_cover (x y : ℝ) :
     ∃ m n : ℤ,
       (x - ((m : ℝ) + (n : ℝ) / 2)) ^ 2 +

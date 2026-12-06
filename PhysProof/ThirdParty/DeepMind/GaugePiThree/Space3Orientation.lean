@@ -23,13 +23,7 @@ module
 public import PhysProof.ThirdParty.DeepMind.GaugePiThree.Defs
 public import Mathlib.LinearAlgebra.Orientation
 
-/-!
-# Standard Orientation on Spatial `ℝ³`
-
-Lightweight orientation carrier for `Space3 = EuclideanSpace ℝ (Fin 3)`, shared across the
-momentum-map, asymptotic boundary-flux, and Coulomb electric-flux modules without importing the
-full momentum-map machinery.
--/
+/-! Standard Orientation on Spatial `ℝ³` — Lightweight orientation carrier for `Space3 = EuclideanSpace ℝ (Fin 3)`, shared across the. -/
 
 public section
 
@@ -39,7 +33,6 @@ open Module
 
 namespace Papers.arxiv_2502_16151
 
-/-- Standard orientation on `Space3 = EuclideanSpace ℝ (Fin 3)`. -/
 def stdSpace3Orientation : Orientation ℝ Space3 (Fin 3) :=
   (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis.orientation
 

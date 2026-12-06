@@ -21,26 +21,11 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
 
 public import PhysProof.ThirdParty.DeepMind.Chaitin.UniversalEval
 
-/-!
-# Internalised Chaitin First Incompleteness Theorem `(C)`
-
-This module formalizes Section 3 and Section 7.4 of `arXiv:2606.12462`:
-- `kolmGtCodeTerm L r` encoding `K(r) > L` (`¬ (ckUnivComb · ⟨⟨num L, num r⟩, x₁⟩ = O)`).
-- Witness read-back combinator `outComb` (`\mathbf{out} ∈ Fun_1`).
-- Diagonal program `gStar` (`g_{\Lstar}`), computable threshold `LStar` (`\Lstar`) and
-  `NStar := 3 ^ (LStar + 1)` with symbolically verified length bound `progLen pStar ≤ LStar`
-  (`pStar < NStar`).
-- Honest object-level proof-transformer `GComb : Fun` (`G ∈ Fun_1`) built by bracket abstraction.
-- **Internalised Chaitin Theorem `(C)`** (`chaitin_internal_deriv`, `chaitin_internal`), with NO
-  consistency premise, plus its numeral specialization (`chaitin_internal_numeral`), computational
-  proof-transformer form (`chaitin_proof_transformer`), and Kikuchi's form (`chaitin_kikuchi`).
--/
+/-! Internalised Chaitin First Incompleteness Theorem `(C)` — This module formalizes Section 3 and Section 7.4 of `arXiv:2606.12462`:. -/
 
 namespace PhysProof.ThirdParty.DeepMind.Chaitin
 
 public section
-
-/-! ### Section 1: Encoding `K(r) > L`, Read-Back `\mathbf{out}`, and Diagonal Program `gStar` -/
 
 private theorem eval_numeral_subst (n v : Nat) (u : Term) :
     (numeral n).subst v u = numeral n := by
@@ -64,8 +49,6 @@ private theorem numeral_varsLt (k n : Nat) : (numeral n).varsLt k = true := by
   | zero => rfl
   | succ n ih => exact ih
 
-/-- Object-level code of the formula `K(r) > L`, i.e.
-`¬ (ckUnivComb · ⟨⟨num L, num r⟩, x₁⟩ = O)`. -/
 @[expose]
 public def kolmGtCodeTerm (L r : Term) : Term :=
   codeFormNegTerm (codeFormEqTerm
@@ -74,8 +57,6 @@ public def kolmGtCodeTerm (L r : Term) : Term :=
         (codeTermVarTerm (numeral 1))))
     codeTermZeroTerm)
 
-/-- Object-level code of `ckUnivComb · ⟨⟨num L, num r⟩, u⟩ = O` (the inner equality after
-substituting `x₁ := u`). -/
 @[expose]
 public def kolmEqSubstCodeTerm (L r u : Term) : Term :=
   codeFormEqTerm
@@ -83,7 +64,6 @@ public def kolmEqSubstCodeTerm (L r u : Term) : Term :=
       (codeTermPairTerm (codeTermPairTerm (.app numComb L) (.app numComb r)) u))
     codeTermZeroTerm
 
-/-- `kolmGtCodeTerm (k_L) (k_r) = k_{codeFormula (kolmGtFormula L r)}` inside `T`. -/
 public def dKolmGtCodeNumeral (L r : Nat) :
     Deriv (.eq (kolmGtCodeTerm (numeral L) (numeral r))
       (numeral (codeFormula (kolmGtFormula L r)))) := by
@@ -133,7 +113,6 @@ public def dKolmGtCodeNumeral (L r : Nat) :
   rw [codeFormula_kolmGtFormula]
   exact dEqTrans (dCongSucc (dCongPair (.axRefl _) hEq)) (dTagTermNumeral 3 _)
 
-/-- Extract the encoded numeral slot `cR` from a formula code `c`. -/
 private def extractCRTerm (c : Term) : Term :=
   let eqC := Term.app tailComb c
   let appC := Term.app .left (.app tailComb eqC)
@@ -141,8 +120,6 @@ private def extractCRTerm (c : Term) : Term :=
   let pairIn := Term.app .left (.app tailComb pairOut)
   Term.app .right (.app tailComb pairIn)
 
-/-- Witness read-back combinator `\mathbf{out} ∈ Fun_1` (`arXiv:2606.12462`, Section 7.4):
-extracts the witness number `r` from a proof code `w` of `K(r) > L`. -/
 public def outComb : Fun :=
   abstract (.app unnumComb (extractCRTerm (.app thComb (.var 0))))
 
@@ -162,7 +139,6 @@ private def dExtractCRKolm (L r : Term) :
   exact dEqTrans (dCongApp .right (dEqTrans (dCongApp tailComb h4) (dTailTagTerm 3 _)))
     (.axRightPair _ _)
 
-/-- Exact read-back in `T`: `thComb w = kolmGtCodeTerm L r ⊃ outComb w = r`. -/
 public def dOutOfKolmCode (L r w : Term) :
     Deriv (.imp (.eq (.app thComb w) (kolmGtCodeTerm L r)) (.eq (.app outComb w) r)) := by
   have hAbs : Deriv (.eq (.app outComb w) (.app unnumComb (extractCRTerm (.app thComb w)))) :=
@@ -188,25 +164,17 @@ private def gTemplateBody : Term :=
     (.app eq0Comb (.pair c (kolmGtCodeTerm L r))))
   Term.app ifZeroComb (.pair (.pair (.succ r) .zero) cond)
 
-/-- Parameterized diagonal search body `gTemplateComb ⟨L, w⟩`: returns `s r` if `w` proves
-`K(r) > L` (with `r = outComb w`), and `O` otherwise. -/
 public def gTemplateComb : Fun := abstract2 gTemplateBody
 
-/-- Computable Chaitin threshold `\Lstar` (`arXiv:2606.12462`, §§3 & 7.4):
-`LStar = 2 ^ (2 * (astSize gTemplateComb + astSize idComb + 2) + 12)`. -/
 public def LStar : Nat :=
   2 ^ (2 * (astSize gTemplateComb + astSize idComb + 2) + 12)
 
-/-- Number of short programs `N = 3 ^ (LStar + 1)` (`arXiv:2606.12462`, §7.1). -/
 @[expose]
 public def NStar : Nat := 3 ^ (LStar + 1)
 
-/-- Chaitin's short diagonal program `g_{\Lstar} ∈ Fun_1` (`arXiv:2606.12462`, §7.4):
-uses logarithmic-size `constBinComb LStar` so its AST size is `O(log LStar) ≪ LStar`. -/
 public def gStar : Fun :=
   .comp gTemplateComb (.pair (constBinComb LStar) idComb)
 
-/-- Ternary program code `pStar = encodeProg gStar` of `g_{\Lstar}`. -/
 @[expose]
 public def pStar : Nat := encodeProg gStar
 
@@ -234,7 +202,6 @@ private theorem linear_le_two_pow {k : Nat} (hk : 12 ≤ k) : 41 * k + 40 ≤ 2 
     · have hn : n = 11 := by omega
       subst hn; decide
 
-/-- Symbolic length bound: `progLen pStar ≤ LStar` (checked without unfolding `LStar`). -/
 public theorem progLen_pStar_le_LStar : progLen pStar ≤ LStar := by
   have h1 : progLen pStar ≤ 2 * astSize gStar := progLen_encodeProg_le gStar
   have hSize : astSize gStar =
@@ -248,7 +215,6 @@ public theorem progLen_pStar_le_LStar : progLen pStar ≤ LStar := by
   have hExp : 41 * K + 40 ≤ 2 ^ K := linear_le_two_pow (by omega)
   omega
 
-/-- Strict program-set membership: `pStar < NStar` (`pStar < 3 ^ (LStar + 1)`). -/
 public theorem pStar_lt_NStar : pStar < NStar :=
   (progLen_le_iff pStar LStar).1 progLen_pStar_le_LStar
 
@@ -275,8 +241,6 @@ private def dGStarUnfold (w : Term) :
     (dCongApp gTemplateComb (dEqTrans (.axPair (constBinComb LStar) idComb w)
       (dCongPair (dConstBinComb LStar w) (dIdComb w)))) h2
 
-/-- Forward property of `gStar` in `T`:
-if `thComb w = kolmGtCodeTerm (k_{LStar}) (outComb w)`, then `gStar · w = s (outComb w)`. -/
 public def dGStarHit (w : Term) :
     Deriv (.imp (.eq (.app thComb w) (kolmGtCodeTerm (numeral LStar) (.app outComb w)))
       (.eq (.app gStar w) (.succ (.app outComb w)))) := by
@@ -310,8 +274,6 @@ public def dGStarHit (w : Term) :
     (.ofDeriv (dIfZeroZero _ _))
     (DerivCtx.congSucc (DerivCtx.eqSymm (.ofDeriv hOutEq)))).deduct.toDeriv
 
-/-- Reverse soundness of `gStar` in `T`: if `gStar · w ≠ O`, then
-`thComb w = kolmGtCodeTerm (k_{LStar}) (outComb w)` AND `gStar · w = s (outComb w)`. -/
 public def dGStarSound (w : Term) :
     Deriv (.imp (.neg (.eq (.app gStar w) .zero))
       (.conj (.eq (.app thComb w) (kolmGtCodeTerm (numeral LStar) (.app outComb w)))
@@ -341,8 +303,6 @@ public def dGStarSound (w : Term) :
   have hVal : DerivCtx Γ (.eq (.app gStar w) (.succ (.app outComb w))) :=
     .mp (.ofDeriv (dGStarHit w)) hEqOut
   exact (DerivCtx.conjIntro hEqOut hVal).deduct.toDeriv
-
-/-! ### Section 2: Dynamic Substitution of `x₁ := u` into `kolmGtCodeTerm L r` -/
 
 private def dDoubleEqAdd (t : Term) :
     Deriv (.eq (.app doubleComb t) (.app addComb (.pair t t))) := by
@@ -410,7 +370,6 @@ private def dStepBoundTag (k : Nat) {t a : Term}
       (dSuccSubSucc _ _) (dEqTrans (dSuccSubSucc _ _) h)
   exact .mp (.mp (dLeTrans _ _ _) hSucc2) (dDoubleMono (dSuccLeTagTerm k a))
 
-/-- Dynamic object-level substitution of `x₁ := u` into `kolmGtCodeTerm L r` inside `T`. -/
 public def dSubstFormKolmGt (L r u : Term) :
     Deriv (.eq (.app substFormComb (.pair (kolmGtCodeTerm L r) (.pair (numeral 1) u)))
       (codeFormNegTerm (kolmEqSubstCodeTerm L r u))) := by
@@ -455,10 +414,6 @@ public def dSubstFormKolmGt (L r u : Term) :
   exact dSubstFormOfRun (kolmGtCodeTerm L r) (numeral 1) u
     (codeFormNegTerm (kolmEqSubstCodeTerm L r u)) _ hbNeg hRunNeg
 
-/-! ### Section 3: Object Proof-Transformer `GComb` and Internalised Chaitin Theorem `(C)` -/
-
-/-- Proof-building combinator for ex-falso: given `⟨⟨dPos, dNeg⟩, ⟨cA, cF⟩⟩` where `dPos` proves
-`cA` and `dNeg` proves `¬ cA`, builds a proof of `cF`. -/
 public def mkExFalsoComb : Fun :=
   let dPos := Term.app .left (.var 0)
   let dNeg := Term.app .right (.var 0)
@@ -473,7 +428,6 @@ public def mkExFalsoComb : Fun :=
     (.pair (codeFormImpTerm nF nA) (codeFormImpTerm cA cF)))
   abstract2 (.app mkMPComb (.pair (.pair dPos d2) (.pair cA cF)))
 
-/-- Soundness of `mkExFalsoComb` in `T`. -/
 public def dThMkExFalso (dPos dNeg cA cF : Term)
     (hNe : Deriv (.neg (.eq cA .zero)))
     (hA : Deriv (.eq (.app isFormulaComb cA) .zero))
@@ -573,14 +527,8 @@ private def GCombBody : Term :=
   let cEq := kolmEqSubstCodeTerm (numeral LStar) r0 cFuel
   Term.app mkExFalsoComb (.pair (.pair dPos dNeg) (.pair cEq (numeral (codeFormula falseFormula))))
 
-/-- Honest object-level Chaitin proof-transformer `G ∈ Fun_1` (`arXiv:2606.12462`, §3 & §7.4):
-built by bracket abstraction, mapping any proof code `w` of `K(out(w)) > LStar` to a proof code
-of `O = s O`. -/
 public def GComb : Fun := abstract GCombBody
 
-/-- Internalised Chaitin first incompleteness theorem `(C)` (`arXiv:2606.12462`, §7.4 eq. (C)):
-for EVERY term `w`, with NO consistency premise,
-`T ⊢ (thComb w = code (K(out(w)) > LStar)) ⊃ (thComb (GComb · w) = code (O = s O))`. -/
 public def chaitin_internal_deriv (w : Term) :
     Deriv (.imp (.eq (.app thComb w) (kolmGtCodeTerm (numeral LStar) (.app outComb w)))
       (.eq (.app thComb (.app GComb w)) (numeral (codeFormula falseFormula)))) := by
@@ -691,14 +639,11 @@ public def chaitin_internal_deriv (w : Term) :
     (.mp (.mp (.ofDeriv (dThMkExFalso dPos dNeg cEq (numeral (codeFormula falseFormula))
       (.axSuccNeZero _) hIsCEq hIsFalse)) hdPos) hdNeg)).deduct.toDeriv
 
-/-- Internalised Chaitin theorem `(C)` as a `Thm` judgement (`arXiv:2606.12462`, §7.4 eq. (C)). -/
 public theorem chaitin_internal (w : Term) :
     Thm (.imp (.eq (.app thComb w) (kolmGtCodeTerm (numeral LStar) (.app outComb w)))
       (.eq (.app thComb (.app GComb w)) (numeral (codeFormula falseFormula)))) :=
   ⟨chaitin_internal_deriv w⟩
 
-/-- Numeral specialization of `(C)` for Step 5 of the sorites descent (`arXiv:2606.12462`, §8.2):
-`T ⊢ (thComb w = code (K(r) > LStar)) ⊃ (thComb (GComb · w) = code (O = s O))`. -/
 public def chaitin_internal_numeral (r : Nat) (w : Term) :
     Deriv (.imp (.eq (.app thComb w) (numeral (codeFormula (kolmGtFormula LStar r))))
       (.eq (.app thComb (.app GComb w)) (numeral (codeFormula falseFormula)))) := by
@@ -717,8 +662,6 @@ public def chaitin_internal_numeral (r : Nat) (w : Term) :
                 (.eqRefl _))))))
   exact (DerivCtx.mp (.ofDeriv (chaitin_internal_deriv w)) hAnt).deduct.toDeriv
 
-/-- Computational proof-transformer reading of Chaitin's theorem (`arXiv:2606.12462`, Section 3):
-`th(x) = code(K(r) > LStar) → th(G(x)) = code(O = s O)`. -/
 public theorem chaitin_proof_transformer (r x : Nat)
     (h : evalFun thComb x = codeFormula (kolmGtFormula LStar r)) :
     evalFun thComb (evalFun GComb x) = codeFormula falseFormula := by
@@ -726,9 +669,6 @@ public theorem chaitin_proof_transformer (r x : Nat)
   simp only [evalForm_imp, evalForm_eq, evalTerm_app, evalTerm_numeral] at hs
   exact hs h
 
-/-- Kikuchi's form of Chaitin's first incompleteness theorem (`arXiv:2606.12462`, Remark 7.1):
-if `T` proves `Con_T`, then `T` does not prove `K(r) > LStar` for any `r` (in fact `T` is
-consistent in the standard model, so `K(r) > LStar` is unconditionally unprovable in `T`). -/
 public theorem chaitin_unprovable (r : Nat) : ¬ Thm (kolmGtFormula LStar r) := by
   rintro ⟨d⟩
   have h1 : evalFun thComb (compileDeriv d) = codeFormula (kolmGtFormula LStar r) :=
@@ -737,9 +677,6 @@ public theorem chaitin_unprovable (r : Nat) : ¬ Thm (kolmGtFormula LStar r) := 
     chaitin_proof_transformer r (compileDeriv d) h1
   exact T_consistent (thComb_sound (evalFun GComb (compileDeriv d)) falseFormula h2)
 
-/-- Direct internalised Kikuchi corollary from `Con_T` (`arXiv:2606.12462`, Remark 7.1):
-given `dCon : Deriv conFormula` and `d : Deriv (kolmGtFormula LStar r)`, yields `Deriv falseFormula`
-purely inside `T`. -/
 public def chaitin_refute_of_con (dCon : Deriv conFormula) (r : Nat)
     (d : Deriv (kolmGtFormula LStar r)) : Deriv falseFormula := by
   have hConInst : Deriv (.neg (.eq (.app thComb (.app GComb (numeral (compileDeriv d))))

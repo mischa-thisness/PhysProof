@@ -1,14 +1,7 @@
 import PhysProof.Analysis.ComplexAnalysis.UniformStripFourierExtension
 import PhysProof.Physics.QFT.FreeField.FreeScalarLocalityNeighborhood
 
-/-!
-# Joint local Fourier continuation of actual free-scalar covariance
-
-The bounded-region geometry earns the one-variable input to the Fourier construction.
-The domain is a fixed smaller polystrip in a nondegenerate sine chart. Its exact bound
-is the actual product of operator norms. Ambient chart inversion, matching to the original
-open tubes, and global geometry-independent HK propagation remain separate obligations.
--/
+/-! Joint local Fourier continuation of actual free-scalar covariance — The bounded-region geometry earns the one-variable input to the Fourier construction. -/
 
 noncomputable section
 open Set Complex Metric
@@ -19,7 +12,6 @@ open BoseFockSpace FreeScalarVacuumAlgebraNet FreeScalarFutureTubeCorrelation
 open FreeScalarLocalityNeighborhood FreeScalarTubeBoundaryGluing
 open UniformStripFourierExtension
 
-/-- Normalized torus sine, defined without choosing a quotient representative. -/
 def torusSine (t : UnitAddCircle) : ℝ := (fourier 1 t).im
 
 theorem continuous_torusSine : Continuous torusSine :=
@@ -36,7 +28,6 @@ theorem torusSine_real (t : ℝ) : torusSine (t : UnitAddCircle) = Real.sin (2 *
 theorem abs_torusSine_le (t : UnitAddCircle) : |torusSine t| ≤ 1 := by
   simpa [torusSine, fourier_apply] using Complex.abs_im_le_norm (fourier 1 t)
 
-/-- Real chart in the four earned independent timelike directions. -/
 def chart (a : ℝ) (θ : UnitAddTorus (Fin 4)) : MinkowskiSpace :=
   ∑ i, (a * torusSine (θ i)) • direction i
 
@@ -67,14 +58,12 @@ theorem norm_partialChart_le (a : ℝ) (i : Fin 4) (θ : UnitAddTorus (Fin 3)) :
       exact mul_le_of_le_one_right (abs_nonneg a) (abs_torusSine_le _)
     _ = _ := by simp
 
-/-- A fixed numerical strip, independent of the operator pair and region sizes. -/
 def stripWidth : ℝ := Real.log 2 / (2 * Real.pi)
 
 theorem stripWidth_pos : 0 < stripWidth := by
   unfold stripWidth
   exact div_pos (Real.log_pos (by norm_num)) (by positivity)
 
-/-- A coarse sine bound with a strict margin inside the earned locality collar. -/
 theorem norm_sin_le_two {w : ℂ} (hw : w ∈ closedStrip stripWidth) :
     ‖Complex.sin (2 * Real.pi * w)‖ ≤ 2 := by
   have harg : |(2 * Real.pi * w).im| ≤ Real.log 2 := by
@@ -105,7 +94,6 @@ theorem sine_periodic (a : ℝ) : Function.Periodic
   rw [show (2 * (Real.pi : ℂ) * (w + 1)) = 2 * Real.pi * w + 2 * Real.pi by ring,
     Complex.sin_add_two_pi]
 
-/-- The real chart takes values in the already constructed closed future tube. -/
 def realTubeChart (a : ℝ) : C(UnitAddTorus (Fin 4), closedFutureTube) where
   toFun θ := ⟨ofRealSpace (chart a θ), ofRealSpace_mem _⟩
   continuous_toFun := by
@@ -116,7 +104,6 @@ def realTubeChart (a : ℝ) : C(UnitAddTorus (Fin 4), closedFutureTube) where
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- Actual real boundary data, through the public translation representation and vacuum. -/
 def boundary (A B : globalAlgebra m hm) (a : ℝ) : C(UnitAddTorus (Fin 4), ℂ) :=
   (⟨fun z : closedFutureTube => observableCorrelation m hm A B z,
     continuous_observableCorrelation m hm A B⟩ : C(closedFutureTube, ℂ)).comp (realTubeChart a)
@@ -126,7 +113,6 @@ theorem boundary_real (A B : globalAlgebra m hm) (a : ℝ) (θ : UnitAddTorus (F
       (A * action m hm (chart a θ, 1) B) - vacuumState m hm A * vacuumState m hm B :=
   observableCorrelation_real m hm A B (chart a θ)
 
-/-- The actual bounded-region collars earn every one-variable strip hypothesis. -/
 theorem hasStripSlices_boundary {O V : Set MinkowskiSpace} {d M : ℝ}
     (hd : 0 < d) (hM : 0 ≤ M)
     (hsep : ∀ x ∈ O, ∀ y ∈ V, d ^ 2 ≤ lorentzInner (x - y) (x - y))
@@ -177,7 +163,6 @@ theorem hasStripSlices_boundary {O V : Set MinkowskiSpace} {d M : ℝ}
     rw [hs, gluedSlice_real, boundary_real, chart_insertNth, torusSine_real]
     rfl
 
-/-- The explicit joint Fourier extension of the actual boundary coefficient. -/
 def jointCorrelation (A B : globalAlgebra m hm) (d M : ℝ) : ComplexSpacetime → ℂ :=
   extension (boundary m hm A B (neighborhoodRadius d M / 16))
 
@@ -221,11 +206,9 @@ theorem jointCorrelation_real {O V : Set MinkowskiSpace} {d M : ℝ}
     (mul_nonneg (norm_nonneg _) (norm_nonneg _))
     (hasStripSlices_boundary m hm hd hM hsep hbound A B), boundary_real]
 
-/-- Entire complex sine chart underlying the real torus parametrization. -/
 def complexChart (a : ℝ) (z : ComplexSpacetime) : ComplexSpacetime :=
   ∑ i, ((a : ℂ) * Complex.sin (2 * Real.pi * z i)) • ofRealSpace (direction i)
 
-/-- The complex linear extension of the actual independent timelike basis. -/
 def directionLinear : ComplexSpacetime →L[ℂ] ComplexSpacetime :=
   ∑ i : Fin 4, (ContinuousLinearMap.proj i).smulRight (ofRealSpace (direction i))
 
@@ -280,7 +263,6 @@ theorem chartDerivative_bijective {a : ℝ} (ha : a ≠ 0) :
     change (2 * Real.pi * (a : ℂ)) • directionLinear _ = y
     rw [directionInverse_right, smul_smul, mul_inv_cancel₀ hk, one_smul]
 
-/-- Nondegeneracy follows from the earned geometric radius for every admissible pair. -/
 theorem chartDerivative_neighborhood_bijective {d M : ℝ} (hd : 0 < d) (hM : 0 ≤ M) :
     Function.Bijective (chartDerivative (neighborhoodRadius d M / 16)) :=
   chartDerivative_bijective (ne_of_gt (div_pos (neighborhoodRadius_pos hd hM) (by norm_num)))
@@ -296,8 +278,6 @@ theorem chartAmplitude_boxes : neighborhoodRadius 5 10 / 16 = 25 / 2816 := by
   rw [neighborhoodRadius_boxes]
   norm_num
 
-/-- Genuine separated local observables instantiate the new joint extension. Their variances
-are positive; no nonzero separated cross coefficient is asserted. -/
 theorem local_pair_joint_control :
     ∃ (A : regionAlgebra m hm FreeScalarCompactLocalMode.box)
       (B : regionAlgebra m hm FreeScalarLocalityBoundaryMatching.rightBox),
@@ -327,9 +307,6 @@ theorem local_pair_joint_control :
     norm_jointCorrelation_le m hm (by norm_num : (0 : ℝ) < 5)
       (by norm_num : (0 : ℝ) ≤ 10) boxes_separation boxes_pair_bound A B hz⟩
 
-#check hasFDerivAt_jointCorrelation
-#check norm_jointCorrelation_le
-#check jointCorrelation_real
 example : neighborhoodRadius 5 10 / 16 = 25 / 2816 := chartAmplitude_boxes
 example : Function.Bijective (chartDerivative (25 / 2816)) :=
   chartDerivative_bijective (by norm_num)
@@ -373,13 +350,5 @@ assert_pure_kernel chartDerivative_neighborhood_bijective
 assert_pure_kernel complexChart_real
 assert_pure_kernel chartAmplitude_boxes
 assert_pure_kernel local_pair_joint_control
-#print axioms hasFDerivAt_jointCorrelation
-#print axioms norm_jointCorrelation_le
-#print axioms jointCorrelation_real
-#print axioms chartDerivative_bijective
-#print axioms hasFDerivAt_complexChart
-#print axioms local_pair_joint_control
-#print axioms hasStripSlices_boundary
-#print axioms norm_sin_le_two
 
 end PhysProof.FreeScalarLocalityFourierExtension

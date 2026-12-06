@@ -5,9 +5,12 @@ Source: lean/OAI/Geometry/PlaneColoring/MeasurableAssembly.lean
 PhysProof changes: namespace and import paths; Lean 4.30 compatibility.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Analysis.Normed.Order.Lattice
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 import Mathlib.Tactic
+
+/-! Plane Coloring: Measurable Assembly — Formalizes `exists_measurable_unit_distance_coloring_of_center_cover`. -/
 
 namespace PhysProof
 
@@ -15,8 +18,6 @@ noncomputable section
 
 namespace PlaneColoring
 
-/-- A countable cover admits a measurable least-index choice, so separated
-small cells give a measurable proper coloring, not merely an arbitrary one. -/
 theorem exists_measurable_unit_distance_coloring_of_center_cover
     {X I : Type*} [PseudoMetricSpace X] [MeasurableSpace X] [BorelSpace X]
     [Countable I] [Nonempty I] {k : ℕ}

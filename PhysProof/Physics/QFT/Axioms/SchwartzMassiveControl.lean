@@ -1,8 +1,3 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: PhysProof Contributors
--/
 import Mathlib.Analysis.LocallyConvex.WithSeminorms
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -13,89 +8,7 @@ import PhysProof.Physics.QFT.Axioms.SchwartzPositiveControls
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Dynamical Massive Schwartz 2-Point Control and Repaired OS Reconstruction Specification
-
-`SchwartzOSTheory.lean` introduced `SchwartzEuclideanTwoPoint` on `SchwartzSpace4` and inhabited it
-with two rank-0 / rank-1 static witnesses:
-- `zeroSchwartzTwoPoint` (`S₁ = 0`, `S₂ = 0`), and
-- `integralProductSchwartzTwoPoint` (`S₁ f = ∫ f`, `S₂ f g = (∫ f) · (∫ g)`).
-
-Meanwhile, `SchwartzPositiveControls.lean` constructed a single-order rank-1 time-kernel form
-`e^{-|x₀ - y₀|}` constant in the spatial coordinates, which cannot inhabit
-`SchwartzEuclideanTwoPoint` with `S₁ = 0` because shifting `g` purely spatially does not decay
-(so relative cluster decomposition along `Bornology.cobounded Spacetime4` fails).
-
-This module supplies the missing **4D dynamical positive control** on `SchwartzSpace4` and uses it
-to state and validate the **repaired OS-to-Wightman mass-gap reconstruction specification** in
-pure Lean kernel (`0 sorry`, `0` custom axioms):
-
-1. **Dynamical Massive Schwartz 2-Point Functional (`massiveGaussianSchwartzTwoPoint m hm`)**:
-   For every mass `m > 0`, the kernel
-   `K_m(x, y) = exp(-m |x₀ - y₀| - (1/2) ((x₁ - y₁)² + (x₂ - y₂)² + (x₃ - y₃)²))`
-   with `S₁ := 0` satisfies every axiom of `SchwartzEuclideanTwoPoint`:
-   - Separate Schwartz continuity (`continuous_left`, `continuous_right`) via temperate-growth
-     seminorm majorization of `L¹(ℝ⁴)`;
-   - Bosonic exchange symmetry (`symm`), Euclidean time-reflection symmetry (`reflection_symm`),
-     and simultaneous 4D Euclidean translation invariance (`translation_invariant`);
-   - Osterwalder-Schrader reflection positivity (`reflection_pos`) on positive-time test functions
-     by representing the spatial Gaussian `exp(-(1/2) ‖x⃗ - y⃗‖²)` as a 3D Gaussian convolution
-     square `(√(π/2))⁻³ ∫_{ℝ³} e^{-‖x⃗ - u‖²} e^{-‖y⃗ - u‖²} du` and applying Fubini's theorem to
-     reduce `S₂(θf, f)` to a non-negative integral of squares;
-   - Relative cluster decomposition (`cluster`) along `Bornology.cobounded Spacetime4` to
-     `0 = S₁ f * S₁ g` by Lebesgue dominated convergence;
-   - **Explicit non-$O(4)$ scope (`OS1`):** Because `K_m` factorizes anisotropically into an
-     exponential `exp(-m |x₀ - y₀|)` in Euclidean time `x₀` and a fixed-width Gaussian
-     `exp(-(1/2) ‖x⃗ - y⃗‖²)` in space `(x₁, x₂, x₃)` (rather than a radially singular Bessel
-     propagator `K₁(m ‖x - y‖) / ‖x - y‖`), neither `massiveGaussianKernel m` nor
-     `massiveGaussianSchwartzTwoPoint m hm` is invariant under the 4D Euclidean orthogonal group
-     $O(4)$ (`SchwartzEuclideanTwoPoint` enforces 4D translations and Euclidean time reflection,
-     not $O(4)$ rotations). Section 3B proves this non-invariance explicitly at both the kernel
-     level (`massiveGaussianKernel_not_O4_invariant`) and the smeared `SchwartzSpace4` functional
-     level (`massiveGaussianSchwartzTwoPoint_not_O4_invariant`) under the orthogonal coordinate
-     swap `swapTimeSpace01` (`x₀ ↔ x₁`).
-
-2. **Exact Mass-Gap Semigroup Law (`massiveGaussian_semigroup_law`)**:
-   For positive-time Schwartz test functions `f, g` and Euclidean time shift `τ ≥ 0`,
-   `S₂ (timeReflect f) (timeShift τ g) = Real.exp (-m * τ) * S₂ (timeReflect f) g`.
-
-3. **Strict Connected Variance & Rank-1 / Zero Exclusion**:
-   On the explicit positive-time witness `positiveTimeWitness` (`OSSchwartz.shiftedBump 1`),
-   `(T.S₁ positiveTimeWitness) ^ 2 < T.S₂ (timeReflect positiveTimeWitness) positiveTimeWitness`.
-   By contrast, both `zeroSchwartzTwoPoint` and `integralProductSchwartzTwoPoint` have identically
-   vanishing connected variance `(T.S₁ f) ^ 2 = T.S₂ (timeReflect f) f` for all `f`.
-
-4. **Explicit $O(4)$ Non-Invariance Negative Controls (Section 3B)**:
-   Proves in pure kernel that the orthogonal coordinate swap
-   `swapTimeSpace01 : Spacetime4 ≃ₗᵢ[ℝ] Spacetime4` (`x₀ ↔ x₁`) strictly breaks invariance of
-   `massiveGaussianKernel m` and `massiveGaussianSchwartzTwoPoint m hm` for every `m > 0`.
-
-5. **Repaired `SchwartzOSReconstructionWithMassGapSpec` & Satisfiability / Exclusion**:
-   States the non-vacuous OS-to-Wightman reconstruction specification over
-   `SchwartzEuclideanTwoPoint` guarded by `SchwartzOSMassGapHypotheses T m`, proves in pure kernel
-   that its hypotheses are jointly satisfiable at every `m > 0`, proves the exact Hilbert-space
-   connected-variance identity `‖R f - ⟨Ω, R f⟩ • Ω‖² = S₂(θf, f) - (S₁ f)²`, and proves that both
-   `zeroSchwartzTwoPoint` and `integralProductSchwartzTwoPoint` are excluded.
--/
-
-set_option autoImplicit false
-/-!
-## Scope note (integration review, 2026-11-12)
-
-Added when this module was integrated. It says what the declarations below state; nothing
-in the module was changed.
-
-* `SchwartzTwoPointTie T qft` uses only `qft.vacuum` and `qft.spectralMeasureH`, with an
-  existentially quantified map `R : SchwartzSpace4 → H`. It does not mention
-  `qft.fieldMap`, so it does not tie the Wightman fields or the Wightman functions to `T`.
-  Read "OS-to-Wightman reconstruction specification" and "realizing `T`" in this file as a
-  Gram and semigroup tie on some family of vectors, not as field reconstruction.
-* Update (2026-11-12): Documented explicitly that the factorized time-exponential ×
-  spatial-Gaussian control is not O(4)-Euclidean-rotation invariant (OS1), and proved
-  pure-kernel negative controls at both the kernel level (`massiveGaussianKernel_not_O4_invariant`)
-  and the smeared Schwartz-functional level (`massiveGaussianSchwartzTwoPoint_not_O4_invariant`)
-  under the orthogonal coordinate swap `swapTimeSpace01` (`x₀ ↔ x₁`).
--/
+/-! `SchwartzOSTheory.lean` introduced `SchwartzEuclideanTwoPoint` on `SchwartzSpace4` and inhabited it with two rank-0 / rank-1 static witnesses: - `zeroSchwartzTwoPoint. -/
 
 noncomputable section
 
@@ -104,23 +17,15 @@ open scoped SchwartzMap
 
 namespace PhysProof.Physics.QFT.Axioms
 
-/-! ## 1. Spacetime Coordinates, Forward Time Shift, and 3D Gaussian Convolution -/
-
-/-- Alias matching the specification naming for positive-time support on `SchwartzSpace4`:
-`f x = 0` whenever `x₀ ≤ 0`. -/
 abbrev PositiveTimeSupported (f : SchwartzSpace4) : Prop :=
   SupportedInPositiveTime f
 
-/-- Euclidean time coordinate `x₀` as a continuous linear map on `Spacetime4`. -/
 def coord0 : Spacetime4 →L[ℝ] ℝ := EuclideanSpace.proj (0 : Fin (4 * 1))
 
-/-- First spatial coordinate `x₁` as a continuous linear map on `Spacetime4`. -/
 def coord1 : Spacetime4 →L[ℝ] ℝ := EuclideanSpace.proj (1 : Fin (4 * 1))
 
-/-- Second spatial coordinate `x₂` as a continuous linear map on `Spacetime4`. -/
 def coord2 : Spacetime4 →L[ℝ] ℝ := EuclideanSpace.proj (2 : Fin (4 * 1))
 
-/-- Third spatial coordinate `x₃` as a continuous linear map on `Spacetime4`. -/
 def coord3 : Spacetime4 →L[ℝ] ℝ := EuclideanSpace.proj (3 : Fin (4 * 1))
 
 theorem coord0_eq_timeCoord₁ (x : Spacetime4) :
@@ -154,7 +59,6 @@ theorem coord3_timeReflect (x : Spacetime4) :
   intro h
   cases h
 
-/-- Decomposition of the squared Euclidean norm on `Spacetime4 = ℝ⁴` into its four coordinates. -/
 theorem norm_sq_eq_coords (x : Spacetime4) :
     ‖x‖ ^ 2 = (coord0 x) ^ 2 + (coord1 x) ^ 2 + (coord2 x) ^ 2 + (coord3 x) ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]
@@ -163,7 +67,6 @@ theorem norm_sq_eq_coords (x : Spacetime4) :
   rw [Fin.sum_univ_four]
   simp only [Real.norm_eq_abs, sq_abs, add_assoc]
 
-/-- Pure Euclidean time displacement `(τ, 0, 0, 0) ∈ Spacetime4`. -/
 def timeDisp (τ : ℝ) : Spacetime4 :=
   PhysProof.OSSchwartz.blockDisp 1 (PhysProof.OSSchwartz.timeSpacetime τ)
 
@@ -191,7 +94,6 @@ def timeDisp (τ : ℝ) : Spacetime4 :=
   rw [PhysProof.OSSchwartz.blockDisp_coord, PhysProof.OSSchwartz.timeSpacetime_coord]
   simp
 
-/-- Euclidean time translation `(timeShift τ g)(x₀, x⃗) = g(x₀ - τ, x⃗)` on `SchwartzSpace4`. -/
 def timeShift (τ : ℝ) : SchwartzSpace4 →L[ℝ] SchwartzSpace4 :=
   translate (timeDisp τ)
 
@@ -212,7 +114,6 @@ theorem timeShift_add (s t : ℝ) (g : SchwartzSpace4) :
     PhysProof.OSSchwartz.blockTranslate_add, ← timeShift_eq_blockTranslate,
     ← timeShift_eq_blockTranslate]
 
-/-- Forward Euclidean time translation (`τ ≥ 0`) preserves positive-time support. -/
 theorem PositiveTimeSupported.timeShift {f : SchwartzSpace4}
     (hf : PositiveTimeSupported f) {τ : ℝ} (hτ : 0 ≤ τ) :
     PositiveTimeSupported (timeShift τ f) := by
@@ -225,7 +126,6 @@ theorem eq_zero_of_positiveTimeSupported {f : SchwartzSpace4}
     f x = 0 :=
   PhysProof.OSSchwartz.eq_zero_of_supportedInPositiveTime_of_timeCoord₁_nonpos hf hx
 
-/-- Completing the square for the product of two 1D unit-width Gaussians. -/
 theorem exp_neg_sq_mul_eq (a b t : ℝ) :
     Real.exp (-(a - t) ^ 2) * Real.exp (-(b - t) ^ 2) =
       Real.exp (-(1 / 2 : ℝ) * (a - b) ^ 2) *
@@ -250,8 +150,6 @@ theorem integrable_exp_neg_sq_mul (a b : ℝ) :
   exact ((integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 2)).comp_sub_right
     ((a + b) / 2)).const_mul _
 
-/-- 1D Gaussian convolution identity:
-`∫ t, e^{-(a - t)²} e^{-(b - t)²} = √(π / 2) · e^{-(1/2)(a - b)²}`. -/
 theorem integral_exp_neg_sq_mul (a b : ℝ) :
     (∫ t : ℝ, Real.exp (-(a - t) ^ 2) * Real.exp (-(b - t) ^ 2)) =
       Real.sqrt (Real.pi / 2) * Real.exp (-(1 / 2 : ℝ) * (a - b) ^ 2) := by
@@ -260,10 +158,8 @@ theorem integral_exp_neg_sq_mul (a b : ℝ) :
     integral_sub_right_eq_self (fun t : ℝ => Real.exp (-2 * t ^ 2)) ((a + b) / 2),
     integral_gaussian 2, mul_comm]
 
-/-- Three-dimensional spatial parameter space `ℝ³ = (ℝ × ℝ) × ℝ` for Gaussian convolution. -/
 abbrev Space3 : Type := (ℝ × ℝ) × ℝ
 
-/-- Squared spatial distance `(x₁ - y₁)² + (x₂ - y₂)² + (x₃ - y₃)²` on `Spacetime4`. -/
 def spatialSqDist (x y : Spacetime4) : ℝ :=
   (coord1 x - coord1 y) ^ 2 + (coord2 x - coord2 y) ^ 2 + (coord3 x - coord3 y) ^ 2
 
@@ -288,7 +184,6 @@ theorem spatialSqDist_sub_right (x y a : Spacetime4) :
   simp only [map_sub]
   ring
 
-/-- Unit-width 3D spatial Gaussian wavepacket centered at `u ∈ ℝ³`. -/
 def spatialPacket (u : Space3) (x : Spacetime4) : ℝ :=
   Real.exp (-(coord1 x - u.1.1) ^ 2) *
     Real.exp (-(coord2 x - u.1.2) ^ 2) *
@@ -318,8 +213,6 @@ theorem integrable_spatialPacket_mul (x y : Spacetime4) :
     (integrable_exp_neg_sq_mul (coord2 x) (coord2 y))).mul_prod
     (integrable_exp_neg_sq_mul (coord3 x) (coord3 y))
 
-/-- 3D Gaussian convolution square identity:
-`∫ u : ℝ³, spatialPacket u x * spatialPacket u y = (√(π / 2))³ · exp(-(1/2) spatialSqDist x y)`. -/
 theorem integral_spatialPacket_mul (x y : Spacetime4) :
     (∫ u : Space3, spatialPacket u x * spatialPacket u y) =
       (Real.sqrt (Real.pi / 2)) ^ 3 * Real.exp (-(1 / 2 : ℝ) * spatialSqDist x y) := by
@@ -357,13 +250,6 @@ theorem integral_spatialPacket_mul (x y : Spacetime4) :
   rw [hexp]
   ring
 
-/-! ## 2. Massive Dynamical Schwartz 2-Point Functional -/
-
-/-- Anisotropic massive Euclidean two-point kernel on `Spacetime4 × Spacetime4`:
-`K_m(x, y) = exp(-m |x₀ - y₀| - (1/2) spatialSqDist x y)`.
-Invariant under simultaneous 4D translations, coordinate swap `x ↔ y`, and Euclidean time
-reflection `x₀ ↦ -x₀`, while **not** invariant under full $O(4)$ Euclidean rotations mixing
-time `x₀` and space `(x₁, x₂, x₃)` (see `massiveGaussianKernel_not_O4_invariant`). -/
 def massiveGaussianKernel (m : ℝ) (p : Spacetime4 × Spacetime4) : ℝ :=
   Real.exp (-m * |coord0 p.1 - coord0 p.2| - (1 / 2 : ℝ) * spatialSqDist p.1 p.2)
 
@@ -417,11 +303,9 @@ theorem integrable_massiveGaussianKernel_mul {m : ℝ} (hm : 0 ≤ m) (f g : Sch
     (massiveGaussianKernel_continuous m).aestronglyMeasurable
     (Filter.Eventually.of_forall (norm_massiveGaussianKernel_le hm))
 
-/-- Raw integral pairing `∫∫ f(x) g(y) K_m(x, y) dx dy` on `SchwartzSpace4`. -/
 def massiveGaussianPairing (m : ℝ) (f g : SchwartzSpace4) : ℝ :=
   ∫ p : Spacetime4 × Spacetime4, f p.1 * g p.2 * massiveGaussianKernel m p
 
-/-- Bilinear massive Gaussian 2-point form on `SchwartzSpace4` for `m ≥ 0`. -/
 def massiveGaussianForm {m : ℝ} (hm : 0 ≤ m) :
     SchwartzSpace4 →ₗ[ℝ] SchwartzSpace4 →ₗ[ℝ] ℝ :=
   LinearMap.mk₂ ℝ (massiveGaussianPairing m)
@@ -447,8 +331,6 @@ def massiveGaussianForm {m : ℝ} (hm : 0 ≤ m) :
 @[simp] theorem massiveGaussianForm_apply {m : ℝ} (hm : 0 ≤ m) (f g : SchwartzSpace4) :
     massiveGaussianForm hm f g = massiveGaussianPairing m f g := rfl
 
-/-- L¹ norm of a Schwartz test function on `Spacetime4` is bounded by a finite supremum of
-Schwartz seminorms. -/
 theorem schwartzSpace4_integral_norm_seminorm_bound :
     ∃ (s : Finset (ℕ × ℕ)) (C : ℝ), 0 ≤ C ∧
       ∀ f : SchwartzSpace4,
@@ -590,15 +472,9 @@ theorem massiveGaussianForm_translation_invariant {m : ℝ} (hm : 0 ≤ m)
   ext p
   simp only [translate_apply, massiveGaussianKernel_sub_diag m p a, Prod.fst_sub, Prod.snd_sub]
 
-/-- Mode-resolved Laplace transform of a positive-time test function against the spatial Gaussian
-packet `spatialPacket u`:
-`L_{m,u}(f) = ∫ x, f(x) e^{-m x₀} spatialPacket u x dx`. -/
 def massiveModeLaplace (m : ℝ) (u : Space3) (f : SchwartzSpace4) : ℝ :=
   ∫ x : Spacetime4, f x * Real.exp (-m * coord0 x) * spatialPacket u x
 
-/-- **3D Mode-Resolved Reflection Positivity Identity**:
-For positive-time test functions `f, g`, multiplying `S₂(θf, g)` by `(√(π / 2))³` equals the
-`ℝ³`-integral of `massiveModeLaplace m u f * massiveModeLaplace m u g`. -/
 theorem massiveGaussianPairing_timeReflect_mode_eq {m : ℝ} (hm : 0 ≤ m)
     {f g : SchwartzSpace4} (hf : PositiveTimeSupported f) (hg : PositiveTimeSupported g) :
     (Real.sqrt (Real.pi / 2)) ^ 3 * massiveGaussianPairing m (timeReflect f) g =
@@ -705,8 +581,6 @@ theorem massiveGaussianPairing_timeReflect_mode_eq {m : ℝ} (hm : 0 ≤ m)
   rw [coord0_timeReflect]
   ring_nf
 
-/-- **Osterwalder-Schrader Reflection Positivity** of `massiveGaussianForm` on positive-time
-Schwartz test functions: `0 ≤ S₂(θf, f)`. -/
 theorem massiveGaussianForm_reflection_pos {m : ℝ} (hm : 0 ≤ m)
     (f : SchwartzSpace4) (hf : PositiveTimeSupported f) :
     0 ≤ massiveGaussianForm hm (timeReflect f) f := by
@@ -719,8 +593,6 @@ theorem massiveGaussianForm_reflection_pos {m : ℝ} (hm : 0 ≤ m)
     positivity
   exact nonneg_of_mul_nonneg_right (hmode.symm ▸ hnonneg) hpi
 
-/-- Algebraic lower bound on the massive Gaussian exponent for `m > 0` when `1 ≤ ‖x - y‖`:
-`min m (1 / 2) * (‖x - y‖ - 1) ≤ m * |x₀ - y₀| + (1 / 2) * spatialSqDist x y`. -/
 theorem massiveGaussian_exponent_lower_bound {m : ℝ} (hm : 0 < m) (x y : Spacetime4) :
     min m (1 / 2) * (‖x - y‖ - 1) ≤
       m * |coord0 x - coord0 y| + (1 / 2 : ℝ) * spatialSqDist x y := by
@@ -776,8 +648,6 @@ theorem massiveGaussian_exponent_lower_bound {m : ℝ} (hm : 0 < m) (x y : Space
       mul_le_mul_of_nonneg_right hc_half (spatialSqDist_nonneg x y)
     linarith
 
-/-- Pointwise vanishing of `massiveGaussianKernel m (x, z + a)` as `‖a‖ → ∞` along
-`Bornology.cobounded Spacetime4` for `m > 0`. -/
 theorem tendsto_massiveGaussianKernel_cobounded {m : ℝ} (hm : 0 < m) (x z : Spacetime4) :
     Filter.Tendsto (fun a : Spacetime4 => massiveGaussianKernel m (x, z + a))
       (Bornology.cobounded Spacetime4) (nhds 0) := by
@@ -809,9 +679,6 @@ theorem tendsto_massiveGaussianKernel_cobounded {m : ℝ} (hm : 0 < m) (x z : Sp
   have hlow := massiveGaussian_exponent_lower_bound hm x (z + a)
   linarith
 
-/-- **Relative Cluster Decomposition** of `massiveGaussianForm`:
-For `m > 0`, shifting only the second Schwartz test function `g` by `a ∈ ℝ⁴` sends
-`S₂ f (translate a g) → 0` as `‖a‖ → ∞` along `Bornology.cobounded Spacetime4`. -/
 theorem massiveGaussianForm_cluster {m : ℝ} (hm : 0 < m) (f g : SchwartzSpace4) :
     Filter.Tendsto (fun a : Spacetime4 => massiveGaussianForm hm.le f (translate a g))
       (Bornology.cobounded Spacetime4) (nhds 0) := by
@@ -864,13 +731,6 @@ theorem massiveGaussianForm_cluster {m : ℝ} (hm : 0 < m) (f g : SchwartzSpace4
   · simpa only [mul_zero] using
       (tendsto_massiveGaussianKernel_cobounded hm p.1 p.2).const_mul (f p.1 * g p.2)
 
-/-- **Dynamical Massive Schwartz 2-Point Functional (`m > 0`)**:
-A genuine 4D Euclidean 2-point functional on `SchwartzSpace4` with `S₁ = 0`, exponential Euclidean
-time decay at rate `m > 0`, and spatial Gaussian decay, satisfying every axiom of
-`SchwartzEuclideanTwoPoint` in pure kernel. Note that `SchwartzEuclideanTwoPoint` encodes 4D
-translation and time-reflection symmetry rather than full $O(4)$ rotation invariance (`OS1`), and
-this factorized control is explicitly non-$O(4)$-invariant (see
-`massiveGaussianSchwartzTwoPoint_not_O4_invariant`). -/
 def massiveGaussianSchwartzTwoPoint (m : ℝ) (hm : 0 < m) : SchwartzEuclideanTwoPoint where
   S₁ := 0
   S₂ := massiveGaussianForm hm.le
@@ -891,11 +751,6 @@ def massiveGaussianSchwartzTwoPoint (m : ℝ) (hm : 0 < m) : SchwartzEuclideanTw
     (m : ℝ) (hm : 0 < m) (f g : SchwartzSpace4) :
     (massiveGaussianSchwartzTwoPoint m hm).S₂ f g = massiveGaussianPairing m f g := rfl
 
-/-! ## 3. Exact Mass-Gap Semigroup Law and Strict Connected Variance -/
-
-/-- **Exact Mass-Gap Semigroup Law** on positive-time Schwartz test functions:
-Shifting `g` forward in Euclidean time by `τ ≥ 0` scales
-`S₂ (timeReflect f) (timeShift τ g) = Real.exp (-m * τ) * S₂ (timeReflect f) g`. -/
 theorem massiveGaussian_semigroup_law {m : ℝ} (hm : 0 < m)
     {f g : SchwartzSpace4} (hf : PositiveTimeSupported f) (hg : PositiveTimeSupported g)
     {τ : ℝ} (hτ : 0 ≤ τ) :
@@ -943,16 +798,12 @@ theorem massiveGaussian_semigroup_law {m : ℝ} (hm : 0 < m)
   rw [hexp]
   ring
 
-/-- Explicit smooth compactly supported positive-time Schwartz witness on `Spacetime4`,
-reusing `PhysProof.OSSchwartz.shiftedBump 1` from `SchwartzPositiveControls.lean`. -/
 def positiveTimeWitness : SchwartzSpace4 :=
   PhysProof.OSSchwartz.shiftedBump 1
 
 theorem positiveTimeWitness_supported : PositiveTimeSupported positiveTimeWitness :=
   PhysProof.OSSchwartz.shiftedBump_supportedInPositiveTime 1
 
-/-- Strict reflection positivity of `massiveGaussianSchwartzTwoPoint m hm` on
-`positiveTimeWitness`: `0 < S₂ (timeReflect positiveTimeWitness) positiveTimeWitness`. -/
 theorem massiveGaussian_positiveTimeWitness_pos {m : ℝ} (hm : 0 < m) :
     0 < (massiveGaussianSchwartzTwoPoint m hm).S₂
       (timeReflect positiveTimeWitness) positiveTimeWitness := by
@@ -1037,9 +888,6 @@ theorem massiveGaussian_positiveTimeWitness_pos {m : ℝ} (hm : 0 < m) :
     exact mul_nonneg (mul_nonneg hb1 hb2) (massiveGaussianKernel_pos m p).le
   exact Continuous.integral_pos_of_hasCompactSupport_nonneg_ne_zero hcont hcomp hnonneg hp₀
 
-/-- **Strict Non-Degenerate Connected Variance**:
-On the explicit positive-time witness `positiveTimeWitness`,
-`(T.S₁ positiveTimeWitness) ^ 2 < T.S₂ (timeReflect positiveTimeWitness) positiveTimeWitness`. -/
 theorem massiveGaussian_connected_variance_pos {m : ℝ} (hm : 0 < m) :
     ((massiveGaussianSchwartzTwoPoint m hm).S₁ positiveTimeWitness) ^ 2 <
       (massiveGaussianSchwartzTwoPoint m hm).S₂
@@ -1047,16 +895,10 @@ theorem massiveGaussian_connected_variance_pos {m : ℝ} (hm : 0 < m) :
   rw [massiveGaussianSchwartzTwoPoint_S₁_apply, sq, zero_mul]
   exact massiveGaussian_positiveTimeWitness_pos hm
 
-/-- **Zero-Functional Connected-Variance Collapse**:
-`zeroSchwartzTwoPoint` has identically zero connected variance `(S₁ f)² = S₂(θf, f)` for all `f`. -/
 theorem zeroSchwartzTwoPoint_connected_variance_eq (f : SchwartzSpace4) :
     (zeroSchwartzTwoPoint.S₁ f) ^ 2 = zeroSchwartzTwoPoint.S₂ (timeReflect f) f := by
   simp
 
-/-- **Rank-1 Product Connected-Variance Collapse**:
-`integralProductSchwartzTwoPoint` has identically zero connected variance
-`(S₁ f)² = S₂(θf, f)` for every test function `f : SchwartzSpace4` (its OS quotient is spanned
-purely by the vacuum class). -/
 theorem integralProductSchwartzTwoPoint_connected_variance_eq (f : SchwartzSpace4) :
     (integralProductSchwartzTwoPoint.S₁ f) ^ 2 =
       integralProductSchwartzTwoPoint.S₂ (timeReflect f) f := by
@@ -1064,7 +906,6 @@ theorem integralProductSchwartzTwoPoint_connected_variance_eq (f : SchwartzSpace
     schwartzIntegral (timeReflect f) * schwartzIntegral f
   rw [schwartzIntegral_timeReflect, sq]
 
-/-- `massiveGaussianSchwartzTwoPoint m hm` is strictly distinct from `zeroSchwartzTwoPoint`. -/
 theorem massiveGaussianSchwartzTwoPoint_ne_zero {m : ℝ} (hm : 0 < m) :
     massiveGaussianSchwartzTwoPoint m hm ≠ zeroSchwartzTwoPoint := by
   intro h
@@ -1072,8 +913,6 @@ theorem massiveGaussianSchwartzTwoPoint_ne_zero {m : ℝ} (hm : 0 < m) :
   rw [h, zeroSchwartzTwoPoint_connected_variance_eq] at hpos
   exact lt_irrefl _ hpos
 
-/-- `massiveGaussianSchwartzTwoPoint m hm` is strictly distinct from
-`integralProductSchwartzTwoPoint`. -/
 theorem massiveGaussianSchwartzTwoPoint_ne_integralProduct {m : ℝ} (hm : 0 < m) :
     massiveGaussianSchwartzTwoPoint m hm ≠ integralProductSchwartzTwoPoint := by
   intro h
@@ -1081,15 +920,9 @@ theorem massiveGaussianSchwartzTwoPoint_ne_integralProduct {m : ℝ} (hm : 0 < m
   rw [h, integralProductSchwartzTwoPoint_connected_variance_eq] at hpos
   exact lt_irrefl _ hpos
 
-/-! ## 3B. Explicit Non-$O(4)$ Euclidean Rotation Negative Controls -/
-
-/-- Coordinate permutation swapping Euclidean time `0` and first spatial coordinate `1` on
-`Fin (4 * 1)`. -/
 def swap01Perm : Equiv.Perm (Fin (4 * 1)) :=
   Equiv.swap (0 : Fin (4 * 1)) (1 : Fin (4 * 1))
 
-/-- Orthogonal Euclidean rotation/reflection `(x₀, x₁, x₂, x₃) ↦ (x₁, x₀, x₂, x₃)` on
-`Spacetime4 = ℝ⁴` packaged as a linear isometry equivalence (`swapTimeSpace01 ∈ O(4)`). -/
 def swapTimeSpace01 : Spacetime4 ≃ₗᵢ[ℝ] Spacetime4 where
   toFun x := (WithLp.equiv 2 (Fin (4 * 1) → ℝ)).symm
     (fun i => WithLp.equiv 2 (Fin (4 * 1) → ℝ) x (swap01Perm i))
@@ -1162,18 +995,12 @@ def swapTimeSpace01 : Spacetime4 ≃ₗᵢ[ℝ] Spacetime4 where
   rw [swapTimeSpace01_coord]
   rfl
 
-/-- Pullback `(pullbackSwap01 f)(x) = f(swapTimeSpace01 x)` of a 4D Schwartz test function by the
-orthogonal coordinate swap `x₀ ↔ x₁`. -/
 def pullbackSwap01 : SchwartzSpace4 →L[ℝ] SchwartzSpace4 :=
   PhysProof.OSSchwartz.pullback swapTimeSpace01.toContinuousLinearEquiv
 
 @[simp] theorem pullbackSwap01_apply (f : SchwartzSpace4) (x : Spacetime4) :
     pullbackSwap01 f x = f (swapTimeSpace01 x) := rfl
 
-/-- **Kernel-Level Non-$O(4)$ Invariance (`massiveGaussianKernel_not_O4_invariant`)**:
-For every mass `m > 0`, rotating the separation `(2m + 2, 0, 0, 0)` into `(0, 2m + 2, 0, 0)` by
-`swapTimeSpace01 ∈ O(4)` replaces linear exponential decay `exp(-m(2m + 2))` with super-exponential
-spatial Gaussian decay `exp(-(1/2)(2m + 2)²)`, strictly changing the kernel value. -/
 theorem massiveGaussianKernel_not_O4_invariant {m : ℝ} (hm : 0 < m) :
     massiveGaussianKernel m (swapTimeSpace01 (timeDisp (2 * m + 2)), swapTimeSpace01 0) ≠
       massiveGaussianKernel m (timeDisp (2 * m + 2), 0) := by
@@ -1187,8 +1014,6 @@ theorem massiveGaussianKernel_not_O4_invariant {m : ℝ} (hm : 0 < m) :
     exact Real.exp_strictMono (by nlinarith)
   exact hlt.ne
 
-/-- Change-of-variables identity for `massiveGaussianPairing` under simultaneous orthogonal swap
-`pullbackSwap01` on both `SchwartzSpace4` arguments. -/
 theorem massiveGaussianPairing_pullbackSwap01 {m : ℝ} (hm : 0 ≤ m) (f g : SchwartzSpace4) :
     massiveGaussianPairing m (pullbackSwap01 f) (pullbackSwap01 g) =
       ∫ p : Spacetime4 × Spacetime4,
@@ -1225,11 +1050,6 @@ theorem massiveGaussianPairing_pullbackSwap01 {m : ℝ} (hm : 0 ≤ m) (f g : Sc
       massiveGaussianKernel m (swapTimeSpace01 x, swapTimeSpace01 y))
   simpa only [Function.comp_def, swapTimeSpace01_involutive] using Douter
 
-/-- **Strict Smeared $O(4)$ Symmetry Breaking
-(`massiveGaussianSchwartzTwoPoint_pullbackSwap01_lt`)**:
-For every `m > 0`, evaluating `massiveGaussianSchwartzTwoPoint m hm` on
-`f = timeReflect positiveTimeWitness` and `g = timeShift (2 * m + 16) positiveTimeWitness` yields a
-strictly smaller value after simultaneous $O(4)$ coordinate swap `pullbackSwap01`. -/
 theorem massiveGaussianSchwartzTwoPoint_pullbackSwap01_lt {m : ℝ} (hm : 0 < m) :
     (massiveGaussianSchwartzTwoPoint m hm).S₂
       (pullbackSwap01 (timeReflect positiveTimeWitness))
@@ -1345,11 +1165,6 @@ theorem massiveGaussianSchwartzTwoPoint_pullbackSwap01_lt {m : ℝ} (hm : 0 < m)
         mul_lt_mul_of_pos_right hexp_lt hS₂_pos
     _ = (massiveGaussianSchwartzTwoPoint m hm).S₂ f g := one_mul _
 
-/-- **Smeared Schwartz-Functional Non-$O(4)$ Invariance
-(`massiveGaussianSchwartzTwoPoint_not_O4_invariant`)**:
-For every mass `m > 0`, there exist Schwartz test functions `f, g : SchwartzSpace4` such that
-`massiveGaussianSchwartzTwoPoint m hm` is not invariant under the $O(4)$ coordinate swap
-`pullbackSwap01` (`x₀ ↔ x₁`). -/
 theorem massiveGaussianSchwartzTwoPoint_not_O4_invariant {m : ℝ} (hm : 0 < m) :
     ∃ f g : SchwartzSpace4,
       (massiveGaussianSchwartzTwoPoint m hm).S₂ (pullbackSwap01 f) (pullbackSwap01 g) ≠
@@ -1357,37 +1172,15 @@ theorem massiveGaussianSchwartzTwoPoint_not_O4_invariant {m : ℝ} (hm : 0 < m) 
   ⟨timeReflect positiveTimeWitness, timeShift (2 * m + 16) positiveTimeWitness,
     (massiveGaussianSchwartzTwoPoint_pullbackSwap01_lt hm).ne⟩
 
-/-! ## 4. Repaired Schwartz OS Reconstruction Specification and Pure-Kernel Guards -/
-
-/-- **Non-Vacuous Schwartz OS Mass-Gap Hypotheses (`SchwartzOSMassGapHypotheses`)**:
-The hypothesis bundle for OS-to-Wightman reconstruction with mass gap `m` over
-`SchwartzEuclideanTwoPoint`:
-1. `mass_pos`: strict positivity of the mass gap `0 < m`;
-2. `connected_variance_pos`: existence of a positive-time Schwartz test function `f` with
-   strictly positive connected OS variance `(T.S₁ f) ^ 2 < T.S₂ (timeReflect f) f`
-   (ensuring genuine 1-particle states orthogonal to the vacuum);
-3. `connected_semigroup_decay`: exponential Euclidean time-shift decay at rate `m` of the
-   connected reflection-positive form on positive-time test functions for all `τ ≥ 0`. -/
 structure SchwartzOSMassGapHypotheses (T : SchwartzEuclideanTwoPoint) (m : ℝ) : Prop where
-  /-- Strict positivity of the mass gap `m > 0`. -/
   mass_pos : 0 < m
-  /-- Non-degenerate connected variance on at least one positive-time Schwartz test function. -/
   connected_variance_pos :
     ∃ f : SchwartzSpace4, PositiveTimeSupported f ∧ (T.S₁ f) ^ 2 < T.S₂ (timeReflect f) f
-  /-- Exponential Euclidean time-shift decay of the connected 2-point function on positive-time
-  Schwartz test functions at rate `m`. -/
   connected_semigroup_decay :
     ∀ f : SchwartzSpace4, PositiveTimeSupported f → ∀ τ : ℝ, 0 ≤ τ →
       T.S₂ (timeReflect f) (timeShift τ f) - T.S₁ (timeReflect f) * T.S₁ (timeShift τ f) ≤
         Real.exp (-m * τ) * (T.S₂ (timeReflect f) f - (T.S₁ f) ^ 2)
 
-/-- **Two-Point and 1-Point Tie (`SchwartzTwoPointTie`)** between a `SchwartzEuclideanTwoPoint`
-input `T` and a reconstructed `WightmanTheory FI H`:
-1. Vacuum 1-point expectation tie: `⟨Ω, R f⟩ = T.S₁ f` for positive-time `f`;
-2. OS Gram 2-point tie: `⟨R f, R g⟩ = T.S₂ (θf) g` for positive-time `f, g`;
-3. Hamiltonian heat-semigroup tie: `⟨R f, e^{-τ H} R g⟩ = T.S₂ (θf) (timeShift τ g)` for `τ ≥ 0`;
-4. Non-zero vacuum-orthogonal 1-particle excitation: `∃ f` supported in positive time with
-   `R f - ⟨Ω, R f⟩ • Ω ≠ 0`. -/
 def SchwartzTwoPointTie {FI : Type*} [Fintype FI] [DecidableEq FI]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (T : SchwartzEuclideanTwoPoint) (qft : PhysProof.WightmanTheory FI H) : Prop :=
@@ -1404,13 +1197,6 @@ def SchwartzTwoPointTie {FI : Type*} [Fintype FI] [DecidableEq FI]
     (∃ f : SchwartzSpace4, PositiveTimeSupported f ∧
       R f - (@inner ℂ H _ qft.vacuum (R f)) • qft.vacuum ≠ 0)
 
-/-- **Repaired OS-to-Wightman Mass-Gap Reconstruction Specification
-(`SchwartzOSReconstructionWithMassGapSpec`)**:
-For every `T : SchwartzEuclideanTwoPoint` and `m : ℝ` satisfying `SchwartzOSMassGapHypotheses T m`
-(which explicitly requires `0 < m`, `∃ f, PositiveTimeSupported f ∧ (T.S₁ f) ^ 2 < T.S₂ (θf) f`,
-and connected Euclidean time-shift decay at rate `m`), there exists a complete complex Hilbert
-space `H` and a non-trivial `qft : WightmanTheory FI H` with spectral mass gap `m` realizing `T`
-via `SchwartzTwoPointTie T qft`. -/
 def SchwartzOSReconstructionWithMassGapSpec
     (FI : Type) [Fintype FI] [DecidableEq FI] [Nonempty FI] : Prop :=
   ∀ (T : SchwartzEuclideanTwoPoint) (m : ℝ),
@@ -1419,11 +1205,6 @@ def SchwartzOSReconstructionWithMassGapSpec
         (_ : CompleteSpace H) (qft : PhysProof.WightmanTheory FI H),
         qft.isNontrivial ∧ qft.hasMassGap m ∧ SchwartzTwoPointTie T qft
 
-/-- **Hilbert-Space Connected-Variance Identity**:
-Whenever a unit vector `Ω` (`‖Ω‖ = 1`) and map `R : SchwartzSpace4 → H` satisfy
-`⟨Ω, R f⟩ = T.S₁ f` and `⟨R f, R f⟩ = T.S₂ (timeReflect f) f`, the squared norm of the
-vacuum-orthogonal component `R f - ⟨Ω, R f⟩ • Ω` equals the connected variance
-`T.S₂ (timeReflect f) f - (T.S₁ f) ^ 2`. -/
 theorem vacuum_perp_norm_sq_eq_connected_variance
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {Ω : H} (hΩ : ‖Ω‖ = 1) {R : SchwartzSpace4 → H}
@@ -1449,9 +1230,6 @@ theorem vacuum_perp_norm_sq_eq_connected_variance
   rw [hc, @norm_sq_eq_re_inner ℂ H, hinner]
   exact Complex.ofReal_re (T.S₂ (timeReflect f) f - (T.S₁ f) ^ 2)
 
-/-- **Satisfiability on the Dynamical Massive Control**:
-For every `m > 0`, `massiveGaussianSchwartzTwoPoint m hm` satisfies
-`SchwartzOSMassGapHypotheses` in pure kernel. -/
 theorem massiveGaussian_satisfies_massGapHypotheses {m : ℝ} (hm : 0 < m) :
     SchwartzOSMassGapHypotheses (massiveGaussianSchwartzTwoPoint m hm) m where
   mass_pos := hm
@@ -1462,29 +1240,22 @@ theorem massiveGaussian_satisfies_massGapHypotheses {m : ℝ} (hm : 0 < m) :
     simp only [massiveGaussianSchwartzTwoPoint_S₁_apply, mul_zero, sq, sub_zero]
     exact le_of_eq (massiveGaussian_semigroup_law hm hf hf hτ)
 
-/-- **Joint Satisfiability Theorem**:
-For every `m > 0`, the hypotheses `SchwartzOSMassGapHypotheses · m` of
-`SchwartzOSReconstructionWithMassGapSpec` are jointly satisfiable in pure kernel. -/
 theorem schwartzOSMassGapHypotheses_satisfiable {m : ℝ} (hm : 0 < m) :
     ∃ T : SchwartzEuclideanTwoPoint, SchwartzOSMassGapHypotheses T m :=
   ⟨massiveGaussianSchwartzTwoPoint m hm, massiveGaussian_satisfies_massGapHypotheses hm⟩
 
-/-- **Exclusion of `zeroSchwartzTwoPoint` from `SchwartzOSMassGapHypotheses`**. -/
 theorem not_schwartzOSMassGapHypotheses_zero (m : ℝ) :
     ¬ SchwartzOSMassGapHypotheses zeroSchwartzTwoPoint m := by
   rintro ⟨_, ⟨f, _, hlt⟩, _⟩
   rw [zeroSchwartzTwoPoint_connected_variance_eq] at hlt
   exact lt_irrefl _ hlt
 
-/-- **Exclusion of `integralProductSchwartzTwoPoint` from `SchwartzOSMassGapHypotheses`**. -/
 theorem not_schwartzOSMassGapHypotheses_integralProduct (m : ℝ) :
     ¬ SchwartzOSMassGapHypotheses integralProductSchwartzTwoPoint m := by
   rintro ⟨_, ⟨f, _, hlt⟩, _⟩
   rw [integralProductSchwartzTwoPoint_connected_variance_eq] at hlt
   exact lt_irrefl _ hlt
 
-/-- **Exclusion of `zeroSchwartzTwoPoint` from `SchwartzTwoPointTie`**:
-No `WightmanTheory` can satisfy `SchwartzTwoPointTie zeroSchwartzTwoPoint qft`. -/
 theorem not_schwartzTwoPointTie_zero
     {FI : Type*} [Fintype FI] [DecidableEq FI]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -1495,8 +1266,6 @@ theorem not_schwartzTwoPointTie_zero
   rw [← zeroSchwartzTwoPoint_connected_variance_eq f, sub_self] at hsq
   exact hne (norm_eq_zero.mp (sq_eq_zero_iff.mp hsq))
 
-/-- **Exclusion of `integralProductSchwartzTwoPoint` from `SchwartzTwoPointTie`**:
-No `WightmanTheory` can satisfy `SchwartzTwoPointTie integralProductSchwartzTwoPoint qft`. -/
 theorem not_schwartzTwoPointTie_integralProduct
     {FI : Type*} [Fintype FI] [DecidableEq FI]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -1506,29 +1275,6 @@ theorem not_schwartzTwoPointTie_integralProduct
   have hsq := vacuum_perp_norm_sq_eq_connected_variance qft.vacuum_norm (h1 f hf) (h2 f f hf hf)
   rw [← integralProductSchwartzTwoPoint_connected_variance_eq f, sub_self] at hsq
   exact hne (norm_eq_zero.mp (sq_eq_zero_iff.mp hsq))
-
-/-! ## 5. Inline Verification, Concrete Instantiations, and Pure-Kernel Guards -/
-
-#check @massiveGaussianSchwartzTwoPoint
-#check @massiveGaussian_semigroup_law
-#check @massiveGaussian_connected_variance_pos
-#check @zeroSchwartzTwoPoint_connected_variance_eq
-#check @integralProductSchwartzTwoPoint_connected_variance_eq
-#check @SchwartzOSMassGapHypotheses
-#check @SchwartzTwoPointTie
-#check @SchwartzOSReconstructionWithMassGapSpec
-#check @vacuum_perp_norm_sq_eq_connected_variance
-#check @massiveGaussian_satisfies_massGapHypotheses
-#check @schwartzOSMassGapHypotheses_satisfiable
-#check @not_schwartzOSMassGapHypotheses_zero
-#check @not_schwartzOSMassGapHypotheses_integralProduct
-#check @not_schwartzTwoPointTie_zero
-#check @not_schwartzTwoPointTie_integralProduct
-#check @swapTimeSpace01
-#check @pullbackSwap01
-#check @massiveGaussianKernel_not_O4_invariant
-#check @massiveGaussianSchwartzTwoPoint_pullbackSwap01_lt
-#check @massiveGaussianSchwartzTwoPoint_not_O4_invariant
 
 example : SchwartzOSMassGapHypotheses (massiveGaussianSchwartzTwoPoint 1 one_pos) 1 :=
   massiveGaussian_satisfies_massGapHypotheses one_pos

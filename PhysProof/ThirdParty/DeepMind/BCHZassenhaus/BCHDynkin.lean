@@ -28,33 +28,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NoncommRing
 
-/-!
-# Dynkin's Explicit Baker--Campbell--Hausdorff Formula
-
-This module formalizes Dynkin's explicit right-nested commutator expansion (`BBCHZ.tex:104-112`,
-repaired `\label{eq.1.2}`) for the `n`-th Baker--Campbell--Hausdorff homogeneous Lie polynomial
-`Φ_n(A, B)` and proves `bchPhi n A B = dynkinBchPhi n A B` for all `n ≥ 1` and all elements
-`A, B` of an arbitrary real associative algebra `𝒜`.
-
-## Main declarations
-
-* `Papers.arxiv_2607_07692.dynkinBchExpr`, `Papers.arxiv_2607_07692.dynkinBchExpr_deg`:
-  syntactic right-nested commutator expansion of `Φ_n(A, B)` and degree-`n` invariant.
-* `Papers.arxiv_2607_07692.dynkinBchPhi`, `Papers.arxiv_2607_07692.dynkinBchPhi_def`:
-  evaluation of Dynkin's explicit `n`-th BCH polynomial in a real algebra.
-* `Papers.arxiv_2607_07692.bchPhi_eq_dynkinBchPhi`: equality `bchPhi n A B = dynkinBchPhi n A B`
-  for all `n ≥ 1`.
-
-## Source correspondence
-
-* `BBCHZ.tex:104-112` (repaired `\label{eq.1.2}`).
-
-## Formalization Notes
-
-* `BBCHZ.tex:104-112`: the preprint fixes `n` pairs `(p_i, q_i)` with
-  `p_i + q_i > 0` instead of summing over `1 ≤ k ≤ n` pairs `(p_1, q_1), ..., (p_k, q_k)` with
-  `p_i + q_i > 0` and `\sum_{i=1}^k (p_i + q_i) = n`.
--/
+/-! Dynkin's Explicit Baker--Campbell--Hausdorff Formula — This module formalizes Dynkin's explicit right-nested commutator expansion (`BBCHZ.tex:104-112`,. -/
 
 public section
 
@@ -145,17 +119,12 @@ private theorem mem_dynkinPairTuples_sum {k n : ℕ} {ts : List (ℕ × ℕ)}
   rw [dynkinPairTuples, List.mem_filter, beq_iff_eq] at hts
   exact hts.2
 
-/-- Explicit syntactic Dynkin expansion of the `n`-th Baker--Campbell--Hausdorff homogeneous Lie
-polynomial `Φ_n(A, B)` (`BBCHZ.tex:104-112`, repaired `\label{eq.1.2}`) as a `ℚ`-linear
-combination of right-nested commutator words `A^{p₁} B^{q₁} ⋯ A^{p_k} B^{q_k}` over `1 ≤ k ≤ n`
-and `k`-tuples `((p₁, q₁), ..., (p_k, q_k))` with `1 ≤ p_i + q_i` and `∑ (p_i + q_i) = n`. -/
 def dynkinBchExpr (n : ℕ) : List (ℚ × BinaryLieExpr.RightNestedWord) :=
   (List.range' 1 n).flatMap fun k =>
     (dynkinPairTuples k n).filterMap fun ts =>
       (boolsToRightNested (pairListToBools ts)).map fun w =>
         (((-1 : ℚ) ^ (k - 1)) / ((k : ℚ) * (n : ℚ) * (pairListFactProd ts : ℚ)), w)
 
-/-- Every right-nested commutator word in `dynkinBchExpr n` (`n ≥ 1`) has exact length `n`. -/
 theorem dynkinBchExpr_deg {n : ℕ} (_hn : 1 ≤ n) :
     ∀ p ∈ dynkinBchExpr n, p.2.len = n := by
   intro p hp
@@ -164,13 +133,10 @@ theorem dynkinBchExpr_deg {n : ℕ} (_hn : 1 ≤ n) :
   rcases hp with ⟨k, _, ts, hts, w, hw, _, rfl⟩
   rw [boolsToRightNested_len hw, pairListToBools_length, mem_dynkinPairTuples_sum hts]
 
-/-- Evaluates Dynkin's explicit `n`-th homogeneous BCH Lie polynomial (`BBCHZ.tex:104-112`,
-repaired `\label{eq.1.2}`) in a real algebra. -/
 noncomputable def dynkinBchPhi {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜]
     (n : ℕ) (A B : 𝒜) : 𝒜 :=
   ((dynkinBchExpr n).map fun p => (p.1 : ℝ) • p.2.eval A B).sum
 
-/-- Definitional equation for `dynkinBchPhi`. -/
 theorem dynkinBchPhi_def {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜]
     (n : ℕ) (A B : 𝒜) :
     dynkinBchPhi n A B =
@@ -596,10 +562,6 @@ private theorem dynkinEval_logOneAdd {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ �
   simpa [Rat.cast_div, Rat.cast_pow, Rat.cast_neg, Rat.cast_one, Rat.cast_natCast] using
     hlist (dynkinPairTuples k n) fun ts hts => mem_dynkinPairTuples_sum hts
 
-/-- **Dynkin's explicit BCH formula (`BBCHZ.tex:104-112`, repaired `\label{eq.1.2}`)**:
-for every `n ≥ 1` and `A, B` in a real algebra `𝒜`, the `n`-th homogeneous BCH polynomial
-`bchPhi n A B` coincides with Dynkin's explicit right-nested commutator expansion
-`dynkinBchPhi n A B`. -/
 theorem bchPhi_eq_dynkinBchPhi {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜]
     {n : ℕ} (hn : 1 ≤ n) (A B : 𝒜) :
     bchPhi n A B = dynkinBchPhi n A B := by

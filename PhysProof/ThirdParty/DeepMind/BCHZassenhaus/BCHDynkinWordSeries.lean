@@ -30,33 +30,7 @@ import Mathlib.Tactic.Module
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.Positivity
 
-/-!
-# Formal Word-Series BCH Identity `Φ(X₀, X₁) = log(exp(X₀) * exp(X₁))`
-
-This module constructs the formal `WordSeries (Fin 2) ℚ` Baker--Campbell--Hausdorff series
-`bchSeriesWS := ∑_{n ≥ 1} Φ_n(X₀, X₁)` from the recursive BCH polynomials `bchPhiExpr` and proves
-`bchSeriesWS = logOneAdd (exp(X₀) * exp(X₁) - 1)` via formal time-series ODE uniqueness
-(`FormalTimeSeries.tsOde_unique`), supporting the proof of Dynkin's explicit BCH formula in
-`Papers.arxiv_2607_07692.BCHDynkin`.
-
-## Main declarations
-
-* `Papers.arxiv_2607_07692.wsX0`, `Papers.arxiv_2607_07692.wsX1`,
-  `Papers.arxiv_2607_07692.evalBinaryLieWS`: formal two-generator word-series evaluation.
-* `Papers.arxiv_2607_07692.bchPhiWS`, `Papers.arxiv_2607_07692.bchSeriesWS`: homogeneous
-  degree-`n` BCH word series and filtered sum `Φ(X₀, X₁)`.
-* `Papers.arxiv_2607_07692.bchSeriesWS_eq_logOneAdd`: formal BCH identity
-  `bchSeriesWS = logOneAdd (exp(X₀) * exp(X₁) - 1)` (`BBCHZ.tex:84-90`).
-
-## Source correspondence
-
-* `BBCHZ.tex:84-90` and `BBCHZ.tex:293-325` (formal
-  differential-equation identification of the BCH series).
-
-## Formalization Notes
-
-None.
--/
+/-! Formal Word-Series BCH Identity `Φ(X₀, X₁) = log(exp(X₀) * exp(X₁))` — This module constructs the formal `WordSeries (Fin 2) ℚ` Baker--Campbell--Hausdorff series. -/
 
 public section
 
@@ -67,10 +41,8 @@ open scoped Nat
 
 section WordSeriesBCH
 
-/-- First formal generator `X₀` in `WordSeries (Fin 2) ℚ`. -/
 noncomputable def wsX0 : WordSeries (Fin 2) ℚ := WordSeries.X 0
 
-/-- Second formal generator `X₁` in `WordSeries (Fin 2) ℚ`. -/
 noncomputable def wsX1 : WordSeries (Fin 2) ℚ := WordSeries.X 1
 
 theorem wsX0_def : wsX0 = WordSeries.X 0 := by rw [wsX0]
@@ -79,7 +51,6 @@ theorem wsX1_def : wsX1 = WordSeries.X 1 := by rw [wsX1]
 theorem constantCoeff_wsX0 : constantCoeff wsX0 = 0 := constantCoeff_X 0
 theorem constantCoeff_wsX1 : constantCoeff wsX1 = 0 := constantCoeff_X 1
 
-/-- Evaluates a formal Lie bracket tree into `WordSeries (Fin 2) ℚ`. -/
 noncomputable def evalBinaryLieWS : BinaryLieExpr → WordSeries (Fin 2) ℚ
   | .genA => wsX0
   | .genB => wsX1
@@ -117,7 +88,6 @@ theorem evalBinaryLieWS_isHomogeneous (e : BinaryLieExpr) :
     rw [evalBinaryLieWS_bracket, BinaryLieExpr.deg_bracket]
     exact (ih₁.mul ih₂).sub (by rw [add_comm e₁.deg e₂.deg]; exact ih₂.mul ih₁)
 
-/-- Degree-`n` homogeneous BCH word series `Φ_n(X₀, X₁)` in `WordSeries (Fin 2) ℚ`. -/
 noncomputable def bchPhiWS (n : ℕ) : WordSeries (Fin 2) ℚ :=
   ((bchPhiExpr n).map fun p => p.1 • evalBinaryLieWS p.2).sum
 
@@ -807,7 +777,6 @@ private theorem dexpTS_bchPhiWS : dexpTS bchPhiWS = wsM1 := by
         sum_bchTuples_eq_sum_bchAllTuples_rat]
     rw [hbij, ← bchPhiWS_recurrence hn]
 
-/-- Formal two-generator BCH word series `Φ(X₀, X₁) = ∑_{n ≥ 1} Φ_n(X₀, X₁)`. -/
 noncomputable def bchSeriesWS : WordSeries (Fin 2) ℚ :=
   tsSumFiltered bchPhiWS
 
@@ -871,8 +840,6 @@ private theorem tsSumFiltered_tsExpSeries_bchPhiWS :
   rw [← Finset.mul_sum, Algebra.algebraMap_self_apply, ← hpow_sum m,
     coeff_tsSumFiltered_eq_sum_of_le (hfil m) (le_rfl)]
 
-/-- Formal BCH identity `bchSeriesWS = logOneAdd (exp(X₀) * exp(X₁) - 1)` in
-`WordSeries (Fin 2) ℚ` (`BBCHZ.tex:84-90`). -/
 theorem bchSeriesWS_eq_logOneAdd :
     bchSeriesWS = logOneAdd constantCoeff_wsExpSubOne := by
   have hF_deriv : tsDeriv (tsMul (tsExp wsX0) (tsExp wsX1)) =

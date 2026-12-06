@@ -1,15 +1,7 @@
 import PhysProof.Physics.Quantum.GridCircuitEntropy
 
-/-!
-# Counting cut crossings in an edge circuit
+/-! Counting cut crossings in an edge circuit — For gates on nearest-neighbor edges, the exact support-based entropy allowance is zero off the cut and two log q on the cut. -/
 
-For gates on nearest-neighbor edges, the exact support-based entropy allowance
-is zero off the cut and two log q on the cut. The entropy of a circuit-prepared
-product state is therefore bounded by its number of crossing gates. Relating
-that number to boundary size and bounded depth is a separate combinatorial
-step; no bounded-depth preparation of an arbitrary gapped state is asserted.
--/
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.GridQuantumState
 
@@ -30,7 +22,6 @@ instance (g : EdgeGate L q) (A : Finset (Vertex L)) : Decidable (g.Crosses A) :=
   unfold EdgeGate.Crosses
   infer_instance
 
-/-- An edge contributes precisely when its endpoints lie on opposite sides. -/
 theorem EdgeGate.entropyCost (g : EdgeGate L q) (A : Finset (Vertex L)) :
     g.toLocalGate.entropyCost A = if g.Crosses A then 2 * Real.log q else 0 := by
   classical
@@ -83,7 +74,6 @@ theorem edgeCircuit_cost_sum (gs : List (EdgeGate L q)) (A : Finset (Vertex L)) 
         edgeCrossingCount, Nat.cast_add, mul_add] at *
     <;> linarith
 
-/-- Every crossing gate contributes at most two log q to the final entropy. -/
 theorem entropy_edge_circuit_product_le (gs : List (EdgeGate L q))
     (A : Finset (Vertex L)) (c : Configuration L q) :
     vonNeumannEntropy (runLocalGates (gs.map EdgeGate.toLocalGate) (productGround c)) A ≤
@@ -99,8 +89,6 @@ example (c : Configuration 2 2) :
   simpa [g, EdgeGate.toLocalGate, bellLocalGate, edgeCrossingCount,
     EdgeGate.Crosses, EdgeSites, bellGridEdge, bellEdge] using h
 
-#check EdgeGate
-#check edgeCrossingCount
 assert_pure_kernel EdgeGate.entropyCost
 assert_pure_kernel edgeCircuit_cost_sum
 assert_pure_kernel entropy_edge_circuit_product_le

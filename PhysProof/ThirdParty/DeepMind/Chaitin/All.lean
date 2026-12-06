@@ -24,3 +24,6 @@ import PhysProof.ThirdParty.DeepMind.Chaitin.CKMachine
 import PhysProof.ThirdParty.DeepMind.Chaitin.UniversalEval
 import PhysProof.ThirdParty.DeepMind.Chaitin.Chaitin
 import PhysProof.ThirdParty.DeepMind.Chaitin.Sorites
+
+/-! PhysProof.ThirdParty.DeepMind.Chaitin.All — Ported formalization module. -/
+

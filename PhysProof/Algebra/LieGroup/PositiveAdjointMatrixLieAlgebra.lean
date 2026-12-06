@@ -5,34 +5,18 @@ import Mathlib.Algebra.Lie.Killing
 import Mathlib.Algebra.Lie.Classical
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Positive adjoints and the Killing form of real matrix Lie algebras
-
-The two-sided weighted Hilbert–Schmidt form is positive for a positive Gram
-matrix. On an adjoint-stable Lie subalgebra, the adjoint of commutation by A
-is commutation by its Gram adjoint. Consequently a zero center makes the
-Killing form nondegenerate. The zero-center hypothesis is retained explicitly.
--/
+/-! The two-sided weighted Hilbert–Schmidt form is positive for a positive Gram matrix. -/
 
 noncomputable section
 namespace PhysProof.PositiveAdjointMatrixLieAlgebra
 open Matrix
 open scoped Kronecker
--- RC2: `LieRing.ofAssociativeRing` is an `@[instance_reducible] def`, no longer a global
--- instance (Mathlib/Algebra/Lie/OfAssociative.lean:46-47; 4.30 had `instance (priority := 100)`
--- at :49); restore it locally at the 4.30 priority, as Mathlib's own consumers do
--- (e.g. Mathlib/Algebra/Lie/Classical.lean:87).
 attribute [local instance 100] LieRing.ofAssociativeRing
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-/-- Adjoint for the Gram matrix Q. -/
 def adjoint (Q A : Matrix n n ℝ) : Matrix n n ℝ := Q⁻¹ * Aᵀ * Q
 
-/-- The two-sided weighted Hilbert–Schmidt pairing. -/
 def tracePair (Q A B : Matrix n n ℝ) : ℝ := (adjoint Q A * B).trace
-
-#check adjoint
-#check tracePair
 
 variable {Q : Matrix n n ℝ} (hQ : Q.PosDef)
 
@@ -99,8 +83,6 @@ theorem tracePair_lie (A X Y : Matrix n n ℝ) :
   rw [Matrix.trace_mul_comm (adjoint Q A) (adjoint Q X * Y)]
   simp only [mul_assoc]
 
-/-- The weighted inner product restricted to a matrix Lie subalgebra.
-It is used locally; no global norm or topology is replaced. -/
 @[implicit_reducible]
 def traceCore (L : LieSubalgebra ℝ (Matrix n n ℝ)) : InnerProductSpace.Core ℝ L where
   inner A B := tracePair Q A B
@@ -123,7 +105,6 @@ local instance : InnerProductSpace ℝ V :=
 open scoped InnerProductSpace
 
 omit hQ in
-/-- The Killing form is a sum of nonnegative squared bracket lengths. -/
 theorem killing_adjoint_sum {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V)
     (J : V → V)
     (hJ : ∀ (A X Y : V), ⟪⁅A, X⁆, Y⟫_ℝ = ⟪X, ⁅J A, Y⁆⟫_ℝ) (A : V) :
@@ -134,7 +115,6 @@ theorem killing_adjoint_sum {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι �
   exact (hJ A (b i) ⁅A, b i⁆).symm
 
 omit hQ in
-/-- Adjoint stability identifies the Killing radical with the actual center. -/
 theorem killingCompl_eq_center_of_adjoint [Module.Finite ℝ V]
     (J : V → V)
     (hJ : ∀ (A X Y : V), ⟪⁅A, X⁆, Y⟫_ℝ = ⟪X, ⁅J A, Y⁆⟫_ℝ) :
@@ -164,7 +144,6 @@ theorem killingCompl_eq_center_of_adjoint [Module.Finite ℝ V]
     simp [killingForm_apply_apply, ha]
 end Abstract
 
-/-- For a positive-Gram adjoint-stable matrix Lie algebra, the Killing radical is its center. -/
 theorem killingCompl_eq_center (L : LieSubalgebra ℝ (Matrix n n ℝ))
     (hstable : ∀ A ∈ L, adjoint Q A ∈ L) :
     LieIdeal.killingCompl ℝ L ⊤ = LieAlgebra.center ℝ L := by
@@ -177,7 +156,6 @@ theorem killingCompl_eq_center (L : LieSubalgebra ℝ (Matrix n n ℝ))
   intro A X Y
   exact tracePair_lie hQ A X Y
 
-/-- A genuine zero-center hypothesis yields a nondegenerate Killing form. -/
 theorem isKilling_of_center_eq_bot (L : LieSubalgebra ℝ (Matrix n n ℝ))
     (hstable : ∀ A ∈ L, adjoint Q A ∈ L) (hcenter : LieAlgebra.center ℝ L = ⊥) :
     LieAlgebra.IsKilling ℝ L :=
@@ -197,7 +175,6 @@ theorem isSemisimple_of_center_eq_bot (L : LieSubalgebra ℝ (Matrix n n ℝ))
 
 omit hQ
 
-/-- The actual trace-zero two-by-two real matrix Lie algebra supplies a nontrivial control. -/
 abbrev slTwo := LieAlgebra.SpecialLinear.sl (Fin 2) ℝ
 
 private def slRaising : slTwo := ⟨!![0, 1; 0, 0], by
@@ -247,7 +224,6 @@ theorem slTwo_adjoint_stable : ∀ A ∈ slTwo, adjoint 1 A ∈ slTwo := by
   change (adjoint 1 A).trace = 0
   simpa [adjoint] using hA
 
-/-- The main theorem applies to an actual nonzero matrix Lie algebra. -/
 theorem slTwo_positive_control : LieAlgebra.IsSemisimple ℝ slTwo ∧ ∃ A : slTwo, A ≠ 0 := by
   refine ⟨isSemisimple_of_center_eq_bot Matrix.PosDef.one slTwo
     slTwo_adjoint_stable slTwo_center_eq_bot, slRaising, ?_⟩
@@ -255,7 +231,6 @@ theorem slTwo_positive_control : LieAlgebra.IsSemisimple ℝ slTwo ∧ ∃ A : s
   have he := congrArg (fun A : slTwo => (A : Matrix (Fin 2) (Fin 2) ℝ) 0 1) h
   norm_num [slRaising] at he
 
-/-- Positive weighted matrix geometry alone cannot remove a nonzero center. -/
 theorem full_matrix_negative_control :
     tracePair (1 : Matrix (Fin 2) (Fin 2) ℝ) 1 1 = 2 ∧
     ¬ LieAlgebra.IsKilling ℝ (Matrix (Fin 2) (Fin 2) ℝ) := by
@@ -297,10 +272,4 @@ assert_pure_kernel slTwo_center_eq_bot
 assert_pure_kernel slTwo_adjoint_stable
 assert_pure_kernel slTwo_positive_control
 assert_pure_kernel full_matrix_negative_control
-#print axioms tracePair_pos
-#print axioms tracePair_lie
-#print axioms killingCompl_eq_center
-#print axioms isSemisimple_of_center_eq_bot
-#print axioms slTwo_positive_control
-#print axioms full_matrix_negative_control
 end PhysProof.PositiveAdjointMatrixLieAlgebra

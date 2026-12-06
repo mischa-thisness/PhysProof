@@ -21,29 +21,11 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
 
 public import PhysProof.ThirdParty.DeepMind.Chaitin.Chaitin
 
-/-!
-# The Sorites / Surprise Examination Descent and Gödel's Second Incompleteness Theorem
-
-This module formalizes Sections 4, 6, and 8 of `arXiv:2606.12462`:
-- The big day-conjunction combinator `dayConjFrom r p` (`K_r ∈ Fun_1`, representing
-  `⋀_{d = r}^{NStar} defComb (p d) (x₀, d) = O`).
-- The constructive stage predicate `Stage r` (`S(r)`): for every short-program assignment
-  `p : Nat → Nat` with `p d < NStar` for `r ≤ d ≤ NStar`, `T ⊢ ¬ (dayConjFrom r p · x₀ = O)`.
-- Hypothesis-free base case `stage_zero : Stage 0` via the finite pigeonhole principle.
-- Six-step inductive block `stage_step : Deriv conFormula → r ≤ NStar → Stage r → Stage (r + 1)`
-  realizing Steps 1–6 of Section 8.2 (run-monotonicity + bounded folding, Theorem 13, Carneiro-
-  lifted encoded modus ponens, Theorem 12 `Σ₁`-completeness, internalised Chaitin `(C)`, and a
-  single use of `\Con_T`).
-- External recursion `stage_all`, final clash, constructive proof-transformer
-  `second_incompleteness_deriv : Deriv conFormula → Deriv falseFormula`, headline theorem
-  `second_incompleteness : Thm conFormula → Thm falseFormula`, and `not_thm_con : ¬ Thm conFormula`.
--/
+/-! The Sorites / Surprise Examination Descent and Gödel's Second Incompleteness Theorem — This module formalizes Sections 4, 6, and 8 of `arXiv:2606.12462`:. -/
 
 namespace PhysProof.ThirdParty.DeepMind.Chaitin
 
 public section
-
-/-! ### Section 1: Day-Conjunction Combinator `K_r`, Elimination, and Run-Monotonicity -/
 
 private theorem eval_numeral_subst (n v : Nat) (u : Term) :
     (numeral n).subst v u = numeral n := by
@@ -56,8 +38,6 @@ private theorem numeral_onlyVar0 (n : Nat) : (numeral n).onlyVar0 = true := by
   | zero => rfl
   | succ n ih => exact ih
 
-/-- Big conjunction combinator over `k` consecutive days `[r, r + k)`:
-`dayConjRangeComb r k p · x₀ = O` iff for every `d ∈ [r, r + k)`, `defComb (p d) ⟨x₀, d⟩ = O`. -/
 public def dayConjRangeComb : (r k : Nat) → (Nat → Nat) → Fun
   | _, 0, _ => .zero
   | r, k + 1, p =>
@@ -65,8 +45,6 @@ public def dayConjRangeComb : (r k : Nat) → (Nat → Nat) → Fun
         (.comp (defComb (p r)) (.pair idComb (constBinComb r)))
         (dayConjRangeComb (r + 1) k p))
 
-/-- Day-conjunction combinator `K_{r-1}` over the remaining days `[r, NStar]`
-(`arXiv:2606.12462`, Section 8.2): empty (`.zero`) when `r = NStar + 1`. -/
 public def dayConjFrom (r : Nat) (p : Nat → Nat) : Fun :=
   dayConjRangeComb r (NStar + 1 - r) p
 
@@ -116,9 +94,6 @@ private def dDayConjStepUnfold (r k : Nat) (p : Nat → Nat) (x : Term) :
         (.app (dayConjRangeComb (r + 1) k p) x)))) :=
   dEqTrans (.axComp andComb _ x) (dCongApp andComb (.axPair _ _ x))
 
-/-- Extracting a single day-conjunct inside `T`:
-if `dayConjRangeComb r k p · x = O` and `r ≤ d < r + k`, then
-`evalUComb ⟨k_{p d}, x⟩ = s k_d`. -/
 public def dDayConjElim : (k r : Nat) → (p : Nat → Nat) → {d : Nat} →
     r ≤ d → d < r + k → (x : Term) →
     Deriv (.imp (.eq (.app (dayConjRangeComb r k p) x) .zero)
@@ -145,8 +120,6 @@ public def dDayConjElim : (k r : Nat) → (p : Nat → Nat) → {d : Nat} →
         DerivCtx.eqTrans (DerivCtx.eqSymm (.ofDeriv (dDayConjStepUnfold r k p x))) .hyp0
       exact (DerivCtx.mp (.ofDeriv hRest) (.mp (.ofDeriv (dAndRight _ _)) hAnd0)).deduct.toDeriv
 
-/-- Run-monotonicity of the big day-conjunction in `T`:
-if `l ≤ m` and `dayConjRangeComb r k p · l = O`, then `dayConjRangeComb r k p · m = O`. -/
 public def dDayConjMono : (k r : Nat) → (p : Nat → Nat) → (l m : Term) →
     Deriv (.imp (.eq (.app subComb (.pair l m)) .zero)
       (.imp (.eq (.app (dayConjRangeComb r k p) l) .zero)
@@ -178,17 +151,11 @@ public def dDayConjMono : (k r : Nat) → (p : Nat → Nat) → (l m : Term) →
     exact (DerivCtx.eqTrans (.ofDeriv (dDayConjStepUnfold r k p m))
       (.mp (.mp (.ofDeriv (dAndIntro _ _)) hDefM) hTailM)).deduct.deduct.toDeriv
 
-/-! ### Section 2: Stage Predicate `S(r)` and Hypothesis-Free Base Case `S(0)` -/
-
-/-- Constructive stage `S(r)` of the sorites descent (`arXiv:2606.12462`, Section 8.2):
-for every assignment of short programs `p d < NStar` to days `d ∈ [r, NStar]`,
-`T` derives `¬ (dayConjFrom r p · x₀ = O)`. -/
 @[expose]
 public def Stage (r : Nat) : Type :=
   (p : Nat → Nat) → (∀ d, r ≤ d → d ≤ NStar → p d < NStar) →
     Deriv (.neg (.eq (.app (dayConjFrom r p) (.var 0)) .zero))
 
-/-- Propositional stage judgement `S(r)` (`arXiv:2606.12462`, Section 8.2). -/
 @[expose]
 public def StageProp (r : Nat) : Prop :=
   ∀ p : Nat → Nat, (∀ d, r ≤ d → d ≤ NStar → p d < NStar) →
@@ -238,9 +205,6 @@ private def findCollision : (N : Nat) → (f : Nat → Nat) → (∀ d, d ≤ N 
         split at hge <;> split at hge <;> omega
       ⟨(i, j), Nat.le_succ_of_le hi, Nat.le_succ_of_le hj, hij, hfeq⟩
 
-/-- Base case `S(0)` (`arXiv:2606.12462`, Section 4 & Section 8.2 Base case):
-hypothesis-free (uses NO consistency premise!) via the finite pigeonhole principle on
-`NStar + 1` days and `NStar` short programs. -/
 public def stage_zero : Stage 0 := fun p hp ↦ by
   let ⟨⟨i, j⟩, hi, hj, hij, hpeq⟩ := findCollision NStar p (fun d hd ↦ hp d (Nat.zero_le d) hd)
   let Γ : List Formula := [.eq (.app (dayConjFrom 0 p) (.var 0)) .zero]
@@ -258,8 +222,6 @@ public def stage_zero : Stage 0 := fun p hp ↦ by
   have hNumEq : DerivCtx Γ (.eq (numeral i) (numeral j)) :=
     .mp (.ofDeriv (.axSuccInj (numeral i) (numeral j))) hSuccEq
   exact (DerivCtx.negIntro hNumEq (.ofDeriv (dNumeralNe hij))).toDeriv
-
-/-! ### Section 3: The Six-Step Inductive Block `S(r) → S(r + 1)` -/
 
 private def dLeAddLeft0 (a b : Term) :
     Deriv (.eq (.app subComb (.pair a (.app addComb (.pair a b)))) .zero) := by
@@ -339,9 +301,6 @@ private def dCodeFormWithSubstKolmGt (L r : Nat) (u : Term) :
       (dCongSucc (dCongPair (.axRefl _) (dPairNumeral _ _))) (dTagTermNumeral 2 _)
   exact dEqTrans (dCongSucc (dCongPair (.axRefl _) hEq)) (dTagTermNumeral 3 _)
 
-/-- Step 1 of the six-step sorites block (`arXiv:2606.12462`, Section 8.2 Step 1):
-from `S(r)`, align the fuels `x₀, x₁` by run-monotonicity and fold over `{q < NStar}` to obtain
-`T ⊢ (K_r(x₀) = O) ⊃ (K(r) > LStar)`. -/
 public def stage_step1 {r : Nat} (hr : r ≤ NStar) (hSr : Stage r)
     (p : Nat → Nat) (hp : ∀ d, r + 1 ≤ d → d ≤ NStar → p d < NStar) :
     Deriv (.imp (.eq (.app (dayConjFrom (r + 1) p) (.var 0)) .zero) (kolmGtFormula LStar r)) := by
@@ -386,8 +345,6 @@ public def stage_step1 {r : Nat} (hr : r ≤ NStar) (hSr : Stage r)
   have hNotM : Deriv (.neg (.eq (.app (dayConjFrom r p') M) .zero)) := hSrp'.subst 0 M
   exact (DerivCtx.negIntro hFullM (.ofDeriv hNotM)).deduct.toDeriv
 
-/-- The six-step inductive block `S(r) → S(r + 1)` (`arXiv:2606.12462`, Section 8.2 Steps 1–6):
-consumes `hCon : Deriv conFormula` exactly once per grain removal. -/
 public def stage_step (hCon : Deriv conFormula) {r : Nat} (hr : r ≤ NStar)
     (hSr : Stage r) : Stage (r + 1) := fun p hp ↦ by
   let Kr := dayConjFrom (r + 1) p
@@ -435,56 +392,34 @@ public def stage_step (hCon : Deriv conFormula) {r : Nat} (hr : r ≤ NStar)
     simpa only [conFormula_subst] using h
   exact (DerivCtx.negIntro hStep5 (.ofDeriv hConInst)).toDeriv
 
-/-! ### Section 4: External Recursion, Final Clash, and Second Incompleteness Theorem -/
-
-/-- External recursion climbing `S(0) → S(1) → … → S(r)` for all `r ≤ NStar + 1`
-(`arXiv:2606.12462`, Section 4 & Section 8.2 Final clash). -/
 public def stage_all (hCon : Deriv conFormula) : (r : Nat) → r ≤ NStar + 1 → Stage r
   | 0, _ => stage_zero
   | r + 1, hr => stage_step hCon (by omega) (stage_all hCon r (by omega))
 
-/-- Constructive proof-transformer realizing Gödel's Second Incompleteness Theorem
-(`arXiv:2606.12462`, Section 6): transforms any `T`-derivation of `\Con_T` into a `T`-derivation
-of `O = s O` via the sorites descent `S(0) → … → S(NStar + 1)`. -/
 public def second_incompleteness_deriv (hCon : Deriv conFormula) : Deriv falseFormula := by
   have hTop : Deriv (.neg (.eq (.app (dayConjFrom (NStar + 1) (fun _ ↦ 0)) (.var 0)) .zero)) :=
     stage_all hCon (NStar + 1) (Nat.le_refl _) (fun _ ↦ 0) (fun _ hlo hhi ↦ absurd hlo (by omega))
   rw [dayConjFrom_top] at hTop
   exact (DerivCtx.exFalso falseFormula (.ofDeriv hTop) (.ofDeriv (.axZero (.var 0)))).toDeriv
 
-/-- **Gödel's Second Incompleteness Theorem for Basic Recursive Arithmetic `T` via Chaitin and
-the Sorites / Surprise Examination Descent** (`arXiv:2606.12462`, Section 6 boxed theorem):
-`Thm(Con_T) → Thm(O = s O)`. -/
 public theorem second_incompleteness : Thm conFormula → Thm falseFormula :=
   fun ⟨hCon⟩ ↦ ⟨second_incompleteness_deriv hCon⟩
 
-/-- Unprovability of consistency in `T`: since `T` is sound in `Nat` (`T_consistent`),
-`T` cannot prove its own consistency formula `conFormula`. -/
 public theorem not_thm_con : ¬ Thm conFormula :=
   fun hCon ↦ T_consistent (second_incompleteness hCon)
 
-/-! ### Section 5: Non-Degenerate Joint-Hypothesis Witnesses -/
-
-/-- Non-vacuity witness 1: `T` is genuinely consistent and has nontrivial compiled theorems
-verified by `thComb` (`evalFun thComb (compileDeriv (.axRefl .zero)) = codeFormula (O = O)`). -/
 public theorem witness_T_sound_and_nontrivial :
     ¬ Thm falseFormula ∧
     evalFun thComb (compileDeriv (.axRefl .zero)) = codeFormula (.eq .zero .zero) :=
   ⟨T_consistent, evalFun_thComb_compileDeriv (.axRefl .zero)⟩
 
-/-- Non-vacuity witness 2: `gStar` genuinely fits within threshold `LStar`, parses back to
-`codeFun gStar` via `parseComb`, and satisfies `pStar < NStar`. -/
 public theorem witness_gStar_short_and_parses :
     progLen pStar ≤ LStar ∧ pStar < NStar ∧ evalFun parseComb pStar = codeFun gStar :=
   ⟨progLen_pStar_le_LStar, pStar_lt_NStar, evalFun_parseComb_encodeProg gStar⟩
 
-/-- Non-vacuity witness 3: `StageProp 0` holds unconditionally (without `Con_T`) for all short
-program assignments `p : Nat → Nat` into `{0, ..., NStar - 1}`. -/
 public theorem witness_stage_zero : StageProp 0 :=
   fun p hp ↦ ⟨stage_zero p hp⟩
 
-/-- Non-vacuity witness 4: internalised Chaitin theorem `(C)` is realized unconditionally by the
-closed object combinator `GComb : Fun` with NO consistency hypothesis. -/
 public theorem witness_chaitin_unconditional :
     Thm (.imp (.eq (.app thComb (.var 0)) (kolmGtCodeTerm (numeral LStar) (.app outComb (.var 0))))
       (.eq (.app thComb (.app GComb (.var 0))) (numeral (codeFormula falseFormula)))) :=

@@ -5,21 +5,7 @@ import PhysProof.Physics.QFT.FreeField.FreeScalarLocality
 import PhysProof.Physics.QFT.FreeField.FreeScalarVacuumCyclicity
 import PhysProof.Physics.QFT.FreeField.ScalarMassGapConstruction
 
-/-!
-# The actual free net realizes the actual free Wightman theory
-
-The repo has a `WightmanTheory` for the free massive scalar: `freeScalarField`. When this module was
-written (2026-11-11) its only project axiom was the private `freeScalarField_locality_axiom`. That axiom
-was retired on 2026-11-12: `ScalarField.lean` now proves locality as the private theorem
-`freeScalarField_locality` and checks `assert_pure_kernel freeScalarField`. `freeWightman` below is kept
-under its own name: it has the same fields as `freeScalarField`, with `locality` supplied by the public
-theorem `freeScalarField_locality_constructed` from `FreeScalarLocality.lean`. It is equal to
-`freeScalarField` by `rfl`, and it has pure-kernel closure. The private fields are reached with
-`open private`; nothing is re-proved or altered.
-
-`WightmanTheory` has no field for tempered continuity of `f ↦ φ(f)`, so this instance discharges only
-the stored fields, and says nothing about W4's continuity.
--/
+/-! The actual free net realizes the actual free Wightman theory — The repo has a `WightmanTheory` for the free massive scalar: `freeScalarField`. -/
 
 noncomputable section
 open Set Filter
@@ -44,8 +30,6 @@ open FreeScalarLocalityBoundaryMatching Commutation
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- **The free Wightman theory with no project axiom.** Field for field `freeScalarField`, except that
-`locality` is the proved `freeScalarField_locality_constructed`. -/
 def freeWightman : WightmanTheory Unit (ScalarFockSpace m hm) where
   separable := freeScalarField_separable_axiom m hm
   commonDomain := scalarFPDomain m hm
@@ -75,11 +59,8 @@ def freeWightman : WightmanTheory Unit (ScalarFockSpace m hm) where
   locality := fun α β f g hsep x =>
     Subtype.ext (freeScalarField_locality_constructed m hm α β f g hsep x.val x.2)
 
-/-- **It is the repo's instance.** Its statement names `freeScalarField`; since the 2026-11-12
-retirement of `freeScalarField_locality_axiom`, its closure names no project axiom either. -/
 theorem freeWightman_eq : freeWightman m hm = freeScalarField m hm := rfl
 
-/-- The private one-particle representation is the public one. -/
 theorem oneParticle_rep_eq (g : PoincareCover) :
     scalarOneParticlePoincare m hm g = poincareOneParticle m hm g := by
   have he : (scalarOneParticlePoincare m hm g).toContinuousLinearMap =
@@ -90,15 +71,12 @@ theorem oneParticle_rep_eq (g : PoincareCover) :
       (poincareOneParticle_restriction m hm g f).symm
   exact LinearIsometry.ext (fun u => DFunLike.congr_fun he u)
 
-/-- **The theory's representation is the one the net uses.** The net's module disclaims this equality;
-it is proved here on the actual one-particle restrictions. -/
 theorem freeWightman_rep_eq (g : PoincareCover) :
     (freeWightman m hm).poincareRep g = poincare m hm g := by
   change BoseFockSpace.secondQuantization (OneParticleSpace m hm) (scalarOneParticlePoincare m hm g) = _
   rw [oneParticle_rep_eq]
   rfl
 
-/-- The theory's energy measure is the marginal the net's translations generate. -/
 theorem freeWightman_pvm_eq : (freeWightman m hm).spectralMeasureH.pvm = energyPVM m hm := by
   have : Nontrivial (ScalarFockSpace m hm) := nontrivial_of (freeWightman m hm)
   have h := spectralMeasureB_subsingleton (freeWightman m hm).spectralMeasureH
@@ -106,13 +84,10 @@ theorem freeWightman_pvm_eq : (freeWightman m hm).spectralMeasureH.pvm = energyP
       (freeWightman m hm).jointSpectralMeasure.represents 0⟩
   exact congrArg SpectralMeasureB.pvm h
 
-/-- The hypothesis of the theorem holds on the free theory. It is the repo's `zero_energy_eq_rankOne`
-under the identification of the two measures; `vacuum_unique` was not used. -/
 theorem freeWightman_nondegenerate : ZeroEnergyNondegenerate (freeWightman m hm) := by
   rw [zeroEnergyNondegenerate_iff_rankOne, freeWightman_pvm_eq]
   exact FreeScalarVacuumSpectralProjection.zero_energy_eq_rankOne m hm
 
-/-- A smaller positive threshold keeps a gap. -/
 theorem hasGap_of_le' {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (E : BorelPVM H) {d D : ℝ} (hd : 0 < d) (hle : d ≤ D) (hgap : E.HasGap D) : E.HasGap d := by
   refine ⟨hd, ?_, ?_⟩
@@ -122,8 +97,6 @@ theorem hasGap_of_le' {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ 
     exact hgap.2.2 (E.proj_subset_zero measurableSet_Ici measurableSet_Ici
       (fun x hx => le_trans hle hx) hzero)
 
-/-- **Normalisation on the actual theory: the set of `Δ` with `hasMassGap Δ` is `(0, 2πm]`.** The
-parameter `m` is not the gap of `P₀`; `2πm` is. -/
 theorem freeWightman_hasMassGap_iff {Δ : ℝ} :
     (freeWightman m hm).hasMassGap Δ ↔ 0 < Δ ∧ Δ ≤ 2 * Real.pi * m := by
   constructor
@@ -139,7 +112,6 @@ theorem freeWightman_hasMassGap_iff {Δ : ℝ} :
 theorem freeWightman_hasMassGap : (freeWightman m hm).hasMassGap (2 * Real.pi * m) :=
   (freeWightman_hasMassGap_iff m hm).mpr ⟨by positivity, le_rfl⟩
 
-/-- A field creating a one-particle vector is not a multiple of the vacuum. -/
 theorem freeWightman_isNontrivial : (freeWightman m hm).isNontrivial := by
   obtain ⟨f, hf⟩ := massShellRestriction_nonzero m hm
   refine ⟨(), f, ?_⟩
@@ -188,8 +160,6 @@ theorem freeWightman_isNontrivial : (freeWightman m hm).isNontrivial := by
     exact hvac_ne (smul_eq_zero.mp hccr.symm |>.resolve_left h_ne)
   exact hf (inner_self_eq_zero.mp h_inner_zero)
 
-/-- **(c) The actual free net realizes the actual free theory.** `π` is the inclusion of the global
-algebra in `B(H)`. -/
 def freeRealization : WightmanRealization (theory m hm) (freeWightman m hm) where
   rep := (globalAlgebra m hm).subtype
   state_eq := fun _ => rfl
@@ -200,11 +170,9 @@ def freeRealization : WightmanRealization (theory m hm) (freeWightman m hm) wher
       freeWightman_rep_eq]
     rfl
 
-/-- **The free realization is cyclic.** This is the repo's `denseRange_vacuumEvaluation`. -/
 theorem freeRealization_isCyclic : (freeRealization m hm).IsCyclic :=
   FreeScalarVacuumCyclicity.denseRange_vacuumEvaluation m hm
 
-/-- **All hypotheses of (b) fire on the actual net, at `Δ = 2πm`, and give the review's predicates.** -/
 theorem free_transfer :
     HasCommutationClustering (theory m hm) (2 * Real.pi * m) ∧
     HKCollarClustering.HasCollarClustering (theory m hm) (2 * Real.pi * m) ∧
@@ -216,12 +184,9 @@ theorem free_transfer :
     (freeRealization m hm).hasDirectionalCommutationClustering (freeWightman_hasMassGap m hm)
       (freeWightman_nondegenerate m hm)⟩
 
-/-! ## Which factor is right: the bound at a stated rate, and what `2π` does to it -/
-
 variable {FI : Type*} [Fintype FI] [DecidableEq FI]
   {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- Fredenhagen's conclusion for `qft` at rate `ρ`, with commutation on the open interval. -/
 def FredenhagenBoundAt (qft : WightmanTheory FI H) (ρ : ℝ) : Prop :=
   ∀ τ : ℝ, 0 < τ → ∀ A B : H →L[ℂ] H,
     (∀ t : ℝ, |t| < τ →
@@ -229,13 +194,11 @@ def FredenhagenBoundAt (qft : WightmanTheory FI H) (ρ : ℝ) : Prop :=
     ‖covariance qft.vacuum A B‖ ≤ Real.exp (-ρ * τ) *
       Real.sqrt (‖A.adjoint qft.vacuum‖ * ‖B qft.vacuum‖ * ‖A qft.vacuum‖ * ‖B.adjoint qft.vacuum‖)
 
-/-- **(a), rate form: rate `Δ`, with no factor.** -/
 theorem fredenhagenBoundAt_of_hasMassGap (qft : WightmanTheory FI H) {Δ : ℝ}
     (hgap : qft.hasMassGap Δ) (hnd : ZeroEnergyNondegenerate qft) : FredenhagenBoundAt qft Δ :=
   fun _ hτ _ _ hc => fredenhagen_open (gappedVacuum_of_hasMassGap qft hgap hnd) hτ
     (commutesOnCollar_of_rep qft hc)
 
-/-- Through a realization the operator bound at rate `ρ` gives the net predicate at rate `ρ`. -/
 theorem hasCommutationClustering_of_boundAt {hk : HKTheory} {qft : WightmanTheory FI H}
     (R : WightmanRealization hk qft) {ρ : ℝ} (hρ : 0 < ρ) (hb : FredenhagenBoundAt qft ρ) :
     HasCommutationClustering hk ρ := by
@@ -254,7 +217,6 @@ theorem hasCommutationClustering_of_boundAt {hk : HKTheory} {qft : WightmanTheor
     _ ≤ Real.exp (-ρ * r) * (‖a‖ * ‖b‖) := by gcongr
     _ = 1 * ‖a‖ * ‖b‖ * Real.exp (-ρ * r) := by ring
 
-/-- **The bound on the free theory holds exactly for `ρ ≤ 2πm`.** The right rate is the gap of `P₀`. -/
 theorem free_boundAt_iff {ρ : ℝ} (hρ : 0 < ρ) :
     FredenhagenBoundAt (freeWightman m hm) ρ ↔ ρ ≤ 2 * Real.pi * m := by
   constructor
@@ -265,14 +227,11 @@ theorem free_boundAt_iff {ρ : ℝ} (hρ : 0 < ρ) :
     exact fredenhagenBoundAt_of_hasMassGap _ ((freeWightman_hasMassGap_iff m hm).mpr ⟨hρ, hle⟩)
       (freeWightman_nondegenerate m hm)
 
-/-- **The rate is the gap: on the free theory the two sets coincide.** -/
 theorem free_boundAt_iff_hasMassGap {ρ : ℝ} (hρ : 0 < ρ) :
     FredenhagenBoundAt (freeWightman m hm) ρ ↔ (freeWightman m hm).hasMassGap ρ := by
   rw [free_boundAt_iff m hm hρ, freeWightman_hasMassGap_iff m hm]
   exact ⟨fun h => ⟨hρ, h⟩, fun h => h.2⟩
 
-/-- **Negated control for the factor.** At `Δ = 2πm`, a rate of `2πΔ` is false. So the statement with
-an extra `2π` in the rate cannot be the theorem. -/
 theorem two_pi_rate_false :
     ¬ FredenhagenBoundAt (freeWightman m hm) (2 * Real.pi * (2 * Real.pi * m)) := by
   have hpos : 0 < 2 * Real.pi * m := by positivity
@@ -281,13 +240,9 @@ theorem two_pi_rate_false :
   have := (free_boundAt_iff m hm (by positivity)).mp hb
   nlinarith
 
-/-- A rate below the gap is true and not sharp: reading `m`, the mass parameter, as the rate. -/
 theorem mass_parameter_rate_true : FredenhagenBoundAt (freeWightman m hm) m :=
   (free_boundAt_iff m hm hm).mpr (by nlinarith [Real.pi_gt_three])
 
-/-! ## A realization does not see the fields -/
-
-/-- The same theory with every field zero and domain `⊤`. Each stored field still holds. -/
 def zeroFieldTheory (qft : WightmanTheory FI H) : WightmanTheory FI H where
   separable := qft.separable
   commonDomain := ⊤
@@ -323,13 +278,10 @@ theorem zeroFieldTheory_not_isNontrivial (qft : WightmanTheory FI H) :
   change (0 : H) = (0 : ℂ) • qft.vacuum
   simp
 
-/-- Any realization in `qft` is a realization in `zeroFieldTheory qft`. -/
 def WightmanRealization.toZeroField {hk : HKTheory} {qft : WightmanTheory FI H}
     (R : WightmanRealization hk qft) : WightmanRealization hk (zeroFieldTheory qft) :=
   ⟨R.rep, R.state_eq, R.covariant⟩
 
-/-- **Limit, compiled.** The free net realizes, cyclically, a gapped nondegenerate theory all of whose
-fields vanish. So a realization, even a cyclic one, ties the net to `(H, Ω, U)` and not to `fieldMap`. -/
 theorem free_net_realizes_zero_field :
     ∃ R : WightmanRealization (theory m hm) (zeroFieldTheory (freeWightman m hm)),
       R.IsCyclic ∧ (zeroFieldTheory (freeWightman m hm)).hasMassGap (2 * Real.pi * m) ∧
@@ -337,27 +289,6 @@ theorem free_net_realizes_zero_field :
       ¬ (zeroFieldTheory (freeWightman m hm)).isNontrivial :=
   ⟨(freeRealization m hm).toZeroField, freeRealization_isCyclic m hm, freeWightman_hasMassGap m hm,
     freeWightman_nondegenerate m hm, zeroFieldTheory_not_isNontrivial _⟩
-
-#print axioms freeWightman
-#print axioms freeWightman_rep_eq
-#print axioms freeWightman_pvm_eq
-#print axioms freeWightman_nondegenerate
-#print axioms freeWightman_hasMassGap_iff
-#print axioms freeWightman_isNontrivial
-#print axioms freeRealization
-#print axioms freeRealization_isCyclic
-#print axioms free_transfer
-#print axioms fredenhagenBoundAt_of_hasMassGap
-#print axioms hasCommutationClustering_of_boundAt
-#print axioms free_boundAt_iff
-#print axioms free_boundAt_iff_hasMassGap
-#print axioms two_pi_rate_false
-#print axioms mass_parameter_rate_true
-#print axioms zeroFieldTheory
-#print axioms zeroFieldTheory_not_isNontrivial
-#print axioms free_net_realizes_zero_field
--- Its statement names `freeScalarField`, which is pure-kernel since the locality axiom's retirement.
-#print axioms freeWightman_eq
 
 end WightmanTie
 end PhysProof

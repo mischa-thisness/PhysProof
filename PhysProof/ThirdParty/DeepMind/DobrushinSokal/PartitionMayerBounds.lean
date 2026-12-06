@@ -25,49 +25,13 @@ import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 
-/-!
-# Partition Function and Mayer Series Bounds on Weight-Finite Volumes
-
-This module formalizes the finite-volume inductive bounds, exhaustion to arbitrary $r$-finite
-reference volumes, exponential identity $Z_\Lambda(z) = \exp(M_\Lambda(z)) \ne 0$, and absolute
-convergence bounds for the grand partition function and Mayer series from `arXiv:2606.29404v1` under
-standard Lean axioms.
-
-## Main declarations
-
-* `Papers.«arxiv-2606.29404».poissonEvalENNReal_restrictActivity_eq_tsum`,
-  `poissonEval_restrictActivity_eq_tsum`, `volMayerSeries_eq_tsum`,
-  `absCorrSeries_compl_singleton_eq_mul_tsum`, `absCorrSeries_compl_singleton_eq_tsum`,
-  `absCorrSeries_mono`, `absCorrSeries_le_compl_singleton`, `absCorrSeries_sdiff_singleton_le`,
-  `norm_effectiveActivity_le_of_le`: restricted-volume series representations, monotonicity in the
-  reference volume, and effective activity norm bounds.
-* `IsSimplePotential.poissonEvalENNReal_boltzmannFactor_eq_tsum_finsetPow`,
-  `IsSimplePotential.volPartitionFun_eq_tsum_finsetPow`: simple-subset expansions of the grand
-  partition function and its majorant.
-* `Papers.«arxiv-2606.29404».poissonEvalENNReal_boltzmannFactor_finset_le`,
-  `volPartitionFun_finset_bounds`, `poissonEvalENNReal_ursellFun_insert_eq`,
-  `poissonEvalENNReal_ursellFun_finset_le`: finite-volume inductive bounds on $Z_F(z)$,
-  $\pi^{|z| \mathbf 1_F}[|\kappa|]$, and $\pi^{|z| \mathbf 1_F}[|\varphi|]$.
-* `Papers.«arxiv-2606.29404».poissonEvalENNReal_restrictActivity_le_of_finset`,
-  `poissonEvalENNReal_ursellFun_le_tsum_neg_log`,
-  `poissonEvalENNReal_boltzmannFactor_le_tprod_one_add`, `volPartitionFun_eq_exp_volMayerSeries`,
-  `tprod_one_sub_le_norm_volPartitionFun`, `volPartitionFun_mayerSeries_bounds`:
-  exhaustion to arbitrary $r$-finite volumes and the full partition-function and Mayer-series
-  bounds.
-
-## Source correspondence
-
-* `arXiv:2606.29404v1`, Subsection 2.4 (`\label{cor:Z-M-r-bounds}`, `\label{eq:zhat-leq-r}`) and
-  Subsection 5.3 (`\label{eq:zhat-xi-r-1}`).
--/
+/-! Partition Function and Mayer Series Bounds on Weight-Finite Volumes — This module formalizes the finite-volume inductive bounds, exhaustion to arbitrary $r$-finite. -/
 
 public section
 
 namespace Papers.arxiv_2606_29404
 
 open scoped ENNReal NNReal
-
-/-! ### 1. Restricted-Volume Series, Monotonicity, and Effective-Activity Estimates -/
 
 private lemma enorm_restrictActivity {X : Type*} (Λ : Set X) (z : X → ℂ) :
     (fun y ↦ ‖restrictActivity Λ z y‖ₑ) = restrictActivity Λ fun y ↦ ‖z y‖ₑ := by
@@ -160,8 +124,6 @@ private lemma tsum_subtype_ofReal_eq {ι : Type*} {f : ι → ℝ≥0∞} {g : �
     rw [ENNReal.ofReal_tsum_of_nonneg hg0 hsum]; exact tsum_congr hfg
   rw [hof, ENNReal.toReal_ofReal (tsum_nonneg hg0)]
 
-/-- Restricted-volume $\overline{\mathbb R}_+$-valued Poisson evaluation as a subtype sum over
-$\mathbf N(\Lambda)$. -/
 theorem poissonEvalENNReal_restrictActivity_eq_tsum {X : Type*} (Λ : Set X) (w : X → ℝ≥0∞)
     (g : (X →₀ ℕ) → ℝ≥0∞) :
     poissonEvalENNReal (restrictActivity Λ w) g =
@@ -178,7 +140,6 @@ theorem poissonEvalENNReal_restrictActivity_eq_tsum {X : Type*} (Λ : Set X) (w 
   refine ⟨⟨⟨n, hsup⟩, ?_⟩, rfl⟩
   simpa only [Function.mem_support, configPow_restrictActivity_eq_of_isSupportedOn hsup] using hn
 
-/-- Restricted-volume complex Poisson evaluation as a subtype sum over $\mathbf N(\Lambda)$. -/
 theorem poissonEval_restrictActivity_eq_tsum {X : Type*} (Λ : Set X) (z : X → ℂ)
     (g : (X →₀ ℕ) → ℂ) :
     poissonEval (restrictActivity Λ z) g =
@@ -195,15 +156,12 @@ theorem poissonEval_restrictActivity_eq_tsum {X : Type*} (Λ : Set X) (z : X →
   refine ⟨⟨⟨n, hsup⟩, ?_⟩, rfl⟩
   simpa only [Function.mem_support, configPow_restrictActivity_eq_of_isSupportedOn hsup] using hn
 
-/-- Representation of the volume-restricted Mayer series $M_\Lambda(z)$ as a sum over
-$\mathbf N(\Lambda)$. -/
 theorem volMayerSeries_eq_tsum {X : Type*} (V : Potential X) (z : X → ℂ) (Λ : Set X) :
     volMayerSeries V z Λ =
       ∑' n : {n : X →₀ ℕ // IsSupportedOn n Λ},
         configPow z n.1 / (configFactorial n.1 : ℂ) * ursellFun V n.1 := by
   rw [volMayerSeries_def, mayerSeries_def]; exact poissonEval_restrictActivity_eq_tsum Λ z _
 
-/-- Factorization of $\xi_{\{x\}^c}(\delta_x \mid 0)$ isolating $|z(x)|$. -/
 theorem absCorrSeries_compl_singleton_eq_mul_tsum {X : Type*} (V : Potential X) (z : X → ℂ)
     (x : X) :
     absCorrSeries V z {x}ᶜ (diracConfig x) 0 =
@@ -215,9 +173,6 @@ theorem absCorrSeries_compl_singleton_eq_mul_tsum {X : Type*} (V : Potential X) 
   congr 1; refine tsum_congr fun n ↦ ?_
   rw [convBoltzmann_diracConfig_zero, shiftDeriv_apply]
 
-/-- Series identity identifying $\xi_{\{x\}^c}(\delta_x \mid 0)$ with
-$\sum_{\mathbf n \in \mathbf N(\mathbb X \setminus \{x\})}
-\frac{|z|^{\delta_x + \mathbf n}}{\mathbf n!} |\varphi(\delta_x + \mathbf n)|$. -/
 theorem absCorrSeries_compl_singleton_eq_tsum {X : Type*} (V : Potential X) (z : X → ℂ) (x : X) :
     absCorrSeries V z {x}ᶜ (diracConfig x) 0 =
       ∑' n : {n : X →₀ ℕ // IsSupportedOn n {x}ᶜ},
@@ -227,7 +182,6 @@ theorem absCorrSeries_compl_singleton_eq_tsum {X : Type*} (V : Potential X) (z :
   refine tsum_congr fun n ↦ ?_
   rw [← mul_assoc, mul_div_assoc', ← configPow_diracConfig (fun y ↦ ‖z y‖ₑ) x, ← configPow_add]
 
-/-- Monotonicity of $\xi_\Lambda(\mathbf m \mid \mathbf b)$ in the reference volume $\Lambda$. -/
 theorem absCorrSeries_mono {X : Type*} (V : Potential X) (z : X → ℂ) {Λ₁ Λ₂ : Set X}
     (hΛ : Λ₁ ⊆ Λ₂) (m b : X →₀ ℕ) :
     absCorrSeries V z Λ₁ m b ≤ absCorrSeries V z Λ₂ m b := by
@@ -238,15 +192,11 @@ theorem absCorrSeries_mono {X : Type*} (V : Potential X) (z : X → ℂ) {Λ₁ 
   · rw [restrictActivity_of_mem _ hy, restrictActivity_of_mem _ (hΛ hy)]
   · rw [restrictActivity_of_notMem _ hy]; exact zero_le
 
-/-- Domination $\xi_\Lambda(\mathbf m \mid \mathbf b) \le \xi_{\{x\}^c}(\mathbf m \mid \mathbf b)$
-when $x \notin \Lambda$. -/
 theorem absCorrSeries_le_compl_singleton {X : Type*} (V : Potential X) (z : X → ℂ) {Λ : Set X}
     {x : X} (hx : x ∉ Λ) (m b : X →₀ ℕ) :
     absCorrSeries V z Λ m b ≤ absCorrSeries V z {x}ᶜ m b :=
   absCorrSeries_mono V z (Set.subset_compl_singleton_iff.mpr hx) m b
 
-/-- Domination $\xi_{\Lambda \setminus \{x\}}(\mathbf m \mid \mathbf b) \le
-\xi_{\{x\}^c}(\mathbf m \mid \mathbf b)$ for any volume $\Lambda$. -/
 theorem absCorrSeries_sdiff_singleton_le {X : Type*} (V : Potential X) (z : X → ℂ) (Λ : Set X)
     (x : X) (m b : X →₀ ℕ) :
     absCorrSeries V z (Λ \ {x}) m b ≤ absCorrSeries V z {x}ᶜ m b :=
@@ -261,8 +211,6 @@ private lemma enorm_effectiveActivity_le_absCorrSeries {X : Type*} (V : Potentia
   rw [enorm_restrictActivity]
   congr 1; ext k; rw [convBoltzmann_diracConfig_zero]
 
-/-- Real-norm effective-activity bound $|\widehat z_\Lambda(x, z)| \le C$ from
-$\xi_\Lambda(\delta_x \mid 0) \le C$. -/
 theorem norm_effectiveActivity_le_of_le {X : Type*} {V : Potential X} {z : X → ℂ} {Λ : Set X}
     {x : X} {C : ℝ} (hC : 0 ≤ C) (hξ : absCorrSeries V z Λ (diracConfig x) 0 ≤ ENNReal.ofReal C) :
     ‖effectiveActivity V z Λ x‖ ≤ C := by
@@ -271,8 +219,6 @@ theorem norm_effectiveActivity_le_of_le {X : Type*} {V : Potential X} {z : X →
   simpa only [ENNReal.toReal_ofReal (norm_nonneg _), ENNReal.toReal_ofReal hC] using
     ENNReal.toReal_mono ENNReal.ofReal_ne_top hle
 
-/-- Under a simple potential, $\pi^{|z| \mathbf 1_\Lambda}[|\kappa|]$ equals the finite-subset
-series $\sum_{S \Subset \Lambda} |z|^S |\kappa(S)|$ in $\overline{\mathbb R}_+$. -/
 theorem IsSimplePotential.poissonEvalENNReal_boltzmannFactor_eq_tsum_finsetPow {X : Type*}
     {V : Potential X} (hV : IsSimplePotential V) (z : X → ℂ) (Λ : Set X) :
     poissonEvalENNReal (restrictActivity Λ fun y ↦ ‖z y‖ₑ) (fun n ↦ ‖boltzmannFactor V n‖ₑ) =
@@ -298,8 +244,6 @@ theorem IsSimplePotential.poissonEvalENNReal_boltzmannFactor_eq_tsum_finsetPow {
   rwa [configPow_restrictActivity_eq_of_isSupportedOn hsup,
     configFactorial_eq_one_of_isSimpleConfig hsimp, Nat.cast_one, div_one] at hn
 
-/-- Under a simple potential, the volume-restricted partition function $Z_\Lambda(z)$ equals the
-subset sum $\sum_{S \Subset \Lambda} z^S \kappa(S)$. -/
 theorem IsSimplePotential.volPartitionFun_eq_tsum_finsetPow {X : Type*} {V : Potential X}
     (hV : IsSimplePotential V) (z : X → ℂ) (Λ : Set X) :
     volPartitionFun V z Λ =
@@ -325,9 +269,6 @@ theorem IsSimplePotential.volPartitionFun_eq_tsum_finsetPow {X : Type*} {V : Pot
   rwa [configPow_restrictActivity_eq_of_isSupportedOn hsup,
     configFactorial_eq_one_of_isSimpleConfig hsimp, Nat.cast_one, div_one] at hn
 
-/-! ### 2. Finite-Volume Inductive Bounds -/
-
-/-- Empty-volume normalization $\pi^0[|\kappa|] = 1$. -/
 theorem poissonEvalENNReal_boltzmannFactor_empty {X : Type*} (V : Potential X) (z : X → ℂ) :
     poissonEvalENNReal (restrictActivity (∅ : Set X) fun y ↦ ‖z y‖ₑ)
       (fun n ↦ ‖boltzmannFactor V n‖ₑ) = 1 := by
@@ -338,7 +279,6 @@ theorem poissonEvalENNReal_boltzmannFactor_empty {X : Type*} (V : Potential X) (
       (fun h ↦ hn (Finsupp.support_eq_empty.mp (Finset.coe_eq_empty.mp
         (Set.subset_empty_iff.mp (isSupportedOn_def n ∅ ▸ h))))), ENNReal.zero_div, zero_mul]
 
-/-- Empty-volume normalization $Z_\varnothing(z) = 1$. -/
 theorem volPartitionFun_empty {X : Type*} (V : Potential X) (z : X → ℂ) :
     volPartitionFun V z (∅ : Set X) = 1 := by
   rw [volPartitionFun_def, partitionFun_def, poissonEval_def, tsum_eq_single (0 : X →₀ ℕ)]
@@ -348,7 +288,6 @@ theorem volPartitionFun_empty {X : Type*} (V : Potential X) (z : X → ℂ) :
       (fun h ↦ hn (Finsupp.support_eq_empty.mp (Finset.coe_eq_empty.mp
         (Set.subset_empty_iff.mp (isSupportedOn_def n ∅ ▸ h))))), zero_div, zero_mul]
 
-/-- Empty-volume normalization $\pi^0[|\varphi|] = 0$. -/
 theorem poissonEvalENNReal_ursellFun_empty {X : Type*} (V : Potential X) (z : X → ℂ) :
     poissonEvalENNReal (restrictActivity (∅ : Set X) fun y ↦ ‖z y‖ₑ)
       (fun n ↦ ‖ursellFun V n‖ₑ) = 0 := by
@@ -360,8 +299,6 @@ theorem poissonEvalENNReal_ursellFun_empty {X : Type*} (V : Potential X) (z : X 
       (fun h ↦ hn (Finsupp.support_eq_empty.mp (Finset.coe_eq_empty.mp
         (Set.subset_empty_iff.mp (isSupportedOn_def n ∅ ▸ h))))), ENNReal.zero_div, zero_mul]
 
-/-- Finite-volume Boltzmann majorant bound $\pi^{|z| \mathbf 1_F}[|\kappa|] \le
-\prod_{x \in F} (1 + r(x))$ in $\overline{\mathbb R}_+$. -/
 theorem poissonEvalENNReal_boltzmannFactor_finset_le {X : Type*} {V : Potential X}
     (hV : IsSimplePotential V) (z : X → ℂ) {r : X → ℝ} (F : Finset X)
     (hz : ∀ x ∈ F, absCorrSeries V z {x}ᶜ (diracConfig x) 0 ≤ ENNReal.ofReal (r x)) :
@@ -381,7 +318,6 @@ theorem poissonEvalENNReal_boltzmannFactor_finset_le {X : Type*} {V : Potential 
     rw [mul_comm (1 + ENNReal.ofReal (r a))]
     exact mul_le_mul' ih' (add_le_add_right ha_le 1)
 
-/-- Finiteness of $\pi^{|z| \mathbf 1_F}[|\kappa|]$ on every finite volume $F \Subset \mathbb X$. -/
 theorem poissonEvalENNReal_boltzmannFactor_finset_lt_top {X : Type*} {V : Potential X}
     (hV : IsSimplePotential V) (z : X → ℂ) {r : X → ℝ} (F : Finset X)
     (hz : ∀ x ∈ F, absCorrSeries V z {x}ᶜ (diracConfig x) 0 ≤ ENNReal.ofReal (r x)) :
@@ -390,8 +326,6 @@ theorem poissonEvalENNReal_boltzmannFactor_finset_lt_top {X : Type*} {V : Potent
   (poissonEvalENNReal_boltzmannFactor_finset_le hV z F hz).trans_lt <|
     ENNReal.prod_lt_top fun _ _ ↦ ENNReal.add_lt_top.mpr ⟨ENNReal.one_lt_top, ENNReal.ofReal_lt_top⟩
 
-/-- Finite-volume partition function bounds
-$0 < \prod_{x \in F} (1 - r(x)) \le |Z_F(z)| \le \prod_{x \in F} (1 + r(x))$. -/
 theorem volPartitionFun_finset_bounds {X : Type*} {V : Potential X} (hV : IsSimplePotential V)
     (z : X → ℂ) {r : X → ℝ} (F : Finset X) (hr0 : ∀ x ∈ F, 0 ≤ r x) (hr1 : ∀ x ∈ F, r x < 1)
     (hz : ∀ x ∈ F, absCorrSeries V z {x}ᶜ (diracConfig x) 0 ≤ ENNReal.ofReal (r x)) :
@@ -434,8 +368,6 @@ theorem volPartitionFun_finset_bounds {X : Type*} {V : Potential X} (hV : IsSimp
     · rw [mul_comm (1 + r a)]
       exact mul_le_mul hhi hfactor_hi (norm_nonneg _) (by linarith [hlo, hpos])
 
-/-- Exact single-site decomposition of the $\overline{\mathbb R}_+$-valued Ursell majorant under
-site insertion. -/
 theorem poissonEvalENNReal_ursellFun_insert_eq {X : Type*} (V : Potential X) (z : X → ℂ)
     (Λ : Set X) (x : X) :
     poissonEvalENNReal (restrictActivity (insert x Λ) fun y ↦ ‖z y‖ₑ)
@@ -477,8 +409,6 @@ private lemma tsum_ofReal_pow_div_eq_ofReal_neg_log {u : ℝ} (hu0 : 0 ≤ u) (h
           ENNReal.ofReal_natCast],
     ← ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ by positivity) hlog_sum.summable, hlog_sum.tsum_eq]
 
-/-- Finite-volume Ursell majorant bound $\pi^{|z| \mathbf 1_F}[|\varphi|] \le
-\sum_{x \in F} -\log(1 - r(x))$ in $\overline{\mathbb R}_+$. -/
 theorem poissonEvalENNReal_ursellFun_finset_le {X : Type*} {V : Potential X}
     (hV : IsSimplePotential V) (z : X → ℂ) {r : X → ℝ} (F : Finset X)
     (hr0 : ∀ x ∈ F, 0 ≤ r x) (hr1 : ∀ x ∈ F, r x < 1)
@@ -512,10 +442,6 @@ theorem poissonEvalENNReal_ursellFun_finset_le {X : Type*} {V : Potential X}
       Finset.sum_insert ha, add_comm (ENNReal.ofReal (-Real.log (1 - r a)))]
     exact add_le_add ih' hdiff
 
-/-! ### 3. Exhaustion to Weight-Finite Volumes and Corollary 2.2 -/
-
-/-- Exhaustion principle: a uniform bound on all finite subvolumes $F \subseteq \Lambda$ implies
-the same bound on $\pi^{w \mathbf 1_\Lambda}[g]$ in $\overline{\mathbb R}_+$. -/
 theorem poissonEvalENNReal_restrictActivity_le_of_finset {X : Type*} {Λ : Set X} {w : X → ℝ≥0∞}
     {g : (X →₀ ℕ) → ℝ≥0∞} {B : ℝ≥0∞}
     (hfin : ∀ F : Finset X, (F : Set X) ⊆ Λ →
@@ -542,9 +468,6 @@ theorem poissonEvalENNReal_restrictActivity_le_of_finset {X : Type*} {Λ : Set X
   exact (Finset.sum_le_sum hterm).trans
     ((sum_le_tsum s).trans (by rw [← poissonEvalENNReal_def]; exact hfin F hF))
 
-/-- Volume-restricted Ursell majorant bound
-$\pi^{|z| \mathbf 1_\Lambda}[|\varphi|] \le -\log(1 - r)[\Lambda]$ in $\overline{\mathbb R}_+$
-on any $r$-finite reference volume $\Lambda$. -/
 theorem poissonEvalENNReal_ursellFun_le_tsum_neg_log {X : Type*} {V : Potential X}
     (hV : IsSimplePotential V) (z : X → ℂ) {r : X → ℝ} {Λ : Set X} (hΛ : IsWeightFinite r Λ)
     (hr1 : ∀ x ∈ Λ, r x < 1)
@@ -563,9 +486,6 @@ theorem poissonEvalENNReal_ursellFun_le_tsum_neg_log {X : Type*} {V : Potential 
     rw [Finset.sum_map]; exact (Finset.sum_attach _ _).symm]
   exact sum_le_tsum T
 
-/-- Volume-restricted Boltzmann majorant bound
-$\pi^{|z| \mathbf 1_\Lambda}[|\kappa|] \le (1 + r)^\Lambda$ in $\overline{\mathbb R}_+$ on
-any $r$-finite reference volume $\Lambda$. -/
 theorem poissonEvalENNReal_boltzmannFactor_le_tprod_one_add {X : Type*} {V : Potential X}
     (hV : IsSimplePotential V) (z : X → ℂ) {r : X → ℝ} {Λ : Set X} (hΛ : IsWeightFinite r Λ)
     (hz : ∀ x ∈ Λ, absCorrSeries V z {x}ᶜ (diracConfig x) 0 ≤ ENNReal.ofReal (r x)) :
@@ -576,8 +496,6 @@ theorem poissonEvalENNReal_boltzmannFactor_le_tprod_one_add {X : Type*} {V : Pot
   exact (poissonEvalENNReal_boltzmannFactor_finset_le hV z F
     (fun x hx ↦ hz x (hF hx))).trans (prod_one_add_ofReal_le_tprod r hF)
 
-/-- Exponential identity $Z_\Lambda(z) = \exp(M_\Lambda(z)) \ne 0$ on every $r$-finite
-reference volume $\Lambda$. -/
 theorem volPartitionFun_eq_exp_volMayerSeries {X : Type*} {V : Potential X}
     (hV : IsSimplePotential V) (z : X → ℂ) {r : X → ℝ} {Λ : Set X} (hΛ : IsWeightFinite r Λ)
     (hr1 : ∀ x ∈ Λ, r x < 1)
@@ -593,8 +511,6 @@ theorem volPartitionFun_eq_exp_volMayerSeries {X : Type*} {V : Potential X}
     ← mayerSeries_def, ← volMayerSeries_def] at hexp
   exact ⟨hexp, hexp ▸ Complex.exp_ne_zero _⟩
 
-/-- Lower bound $(1 - r)^\Lambda \le |Z_\Lambda(z)|$ on every $r$-finite reference volume
-$\Lambda$. -/
 theorem tprod_one_sub_le_norm_volPartitionFun {X : Type*} {V : Potential X}
     (hV : IsSimplePotential V) (z : X → ℂ) {r : X → ℝ} {Λ : Set X} (hΛ : IsWeightFinite r Λ)
     (hr1 : ∀ x ∈ Λ, r x < 1)
@@ -627,15 +543,6 @@ theorem tprod_one_sub_le_norm_volPartitionFun {X : Type*} {V : Potential X}
     (volPartitionFun_eq_exp_volMayerSeries hV z hΛ hr1 hz).1, Complex.norm_exp]
   exact Real.exp_le_exp.mpr hre
 
-/-- Partition function and Mayer series bounds on $r$-finite volumes: under the standing
-effective-activity bound $\xi_{\{x\}^c}(\delta_x \mid 0) \le r(x)$ with $r(x) < 1$ on $\mathbb X$
-and $r$-finiteness of $\Lambda$, the subset partition sum and restricted Mayer series converge
-absolutely and satisfy
-$0 < (1 - r)^\Lambda \le |Z_\Lambda(z)| \le \sum_{X \Subset \Lambda} |z|^X |\kappa(X)| \le
-(1 + r)^\Lambda < \infty$,
-$|M_\Lambda(z)| \le \sum_{\mathbf n \in \mathbf N(\Lambda)} \frac{|z|^{\mathbf n}}{\mathbf n!}
-|\varphi(\mathbf n)| \le -\log(1 - r)[\Lambda] < \infty$,
-and $Z_\Lambda(z) = \exp(M_\Lambda(z)) \ne 0$. -/
 theorem volPartitionFun_mayerSeries_bounds {X : Type*} {V : Potential X}
     (hV : IsSimplePotential V) (z : X → ℂ) {r : X → ℝ} (hr1 : ∀ x : X, r x < 1)
     (hz : ∀ x : X, absCorrSeries V z {x}ᶜ (diracConfig x) 0 ≤ ENNReal.ofReal (r x))

@@ -28,35 +28,7 @@ import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
 import TauCeti.Geometry.Manifold.Immersion.ModelChange
 import TauCeti.Geometry.Manifold.MFDeriv.Opens
 
-/-!
-# Smooth Immersed Integral Leaves and Lie Subalgebra–Subgroup Correspondence
-
-Gluing translated flat plaques of `𝔤.mulInvariantDistribution` equips `𝔤.integralLeafSubgroup` for
-any Lie subalgebra `𝔤 ≤ LeftInvariantDerivation I G` with a connected Lie group manifold structure
-(`LieSubalgebra.integralLeafImmersedData`, `LieSubalgebra.integralLeafImmersedDataOfNontrivial`)
-whose Lie map has range `𝔤`. Combined with Grönwall ODE uniqueness along Maurer–Cartan curves, this
-gives `Ad`-invariance, `𝔤.integralLeafSubgroup = Subgroup.closure (lieExp '' 𝔤)`, uniqueness,
-closed-subgroup containment, and `C(ad_𝔤) = C(Ad_{G₀})`, plus witnesses on `Circle`,
-`Circle × Circle`, and `GL (Fin 2) ℝ`.
-
-## Main declarations
-
-* `LieSubalgebra.Ad_mem_of_mem_integralLeafSubgroup`, `LieSubalgebra.Ad_image_integralLeafSubgroup`.
-* `LieSubalgebra.integralLeafImmersedData`, `LieSubalgebra.integralLeafImmersedDataOfNontrivial`,
-  `LieSubalgebra.range_integralLeafImmersedData`,
-  `LieSubalgebra.isImmersedLieSubgroup_integralLeafSubgroup`,
-  `LieSubalgebra.range_lieMapToHom_integralLeafImmersedData`.
-* `LieSubalgebra.integralLeafSubgroup_bot`, `LieSubalgebra.integralLeafSubgroup_eq_closure_lieExp`,
-  `LieSubalgebra.lieExp_mem_integralLeafSubgroup`,
-  `LieSubalgebra.le_lieSubalgebraOfSubgroup_integralLeafSubgroup`,
-  `LieSubalgebra.integralLeafSubgroup_mono`,
-  `LieSubalgebra.eq_integralLeafSubgroup_of_range_lieMapToHom_eq`,
-  `LieSubalgebra.integralLeafSubgroup_le_of_le_lieSubalgebraOfSubgroup`,
-  `LieSubalgebra.integralLeafSubgroup_top`, `LieSubalgebra.forall_comp_ad_eq_iff_forall_comp_Ad_eq`.
-* `LieSubalgebra.circle_integralLeafSubgroup_top`,
-  `LieSubalgebra.circleProd_irrational_integralLeafSubgroup`,
-  `LieSubalgebra.gl2_sl2_leaf_and_centralizer_witness`.
--/
+/-! Smooth Immersed Integral Leaves and Lie Subalgebra–Subgroup Correspondence — Gluing translated flat plaques of `𝔤.mulInvariantDistribution` equips `𝔤.integralLeafSubgroup` for. -/
 
 public section
 
@@ -64,8 +36,6 @@ noncomputable section
 
 open Bundle Filter Set Topology
 open scoped ContDiff Manifold Pointwise
-
-/-! ### Part 1: Smooth Immersed Lie Subgroup Presentation of the Integral Leaf -/
 
 namespace LieSubalgebra
 
@@ -157,7 +127,6 @@ private theorem isInvolutiveDistribution_tangent
   isInvolutiveDistribution_mulInvariantDistribution fun _ hv _ hw ↦
     (tangentSubalgebra (I := I) 𝔤).lie_mem hv hw
 
-/-- Local plaque data centered at `1 : G` for `𝔤`. -/
 private structure FlatPlaque (𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation I G)) where
   (W : Submodule ℝ E) (Φ : OpenPartialHomeomorph G E) (r : ℝ) (hr : 0 < r)
   (U₀ : TopologicalSpace.Opens (UH.{v} (Module.finrank ℝ 𝔤))) (u₀ : U₀) (f₁ : U₀ → G)
@@ -405,8 +374,6 @@ private noncomputable def buildFlatPlaque (𝔤 : LieSubalgebra ℝ (LeftInvaria
     fun u ↦ buildFlatPlaque_mem_leaf_aux (I := I) 𝔤 h1Φ hΦ_invFun
       (fun _ hw ↦ hball hw) hf_ball_range u.2⟩
 
-/-! #### Glued leaf topology and connectedness -/
-
 private noncomputable def plaqueFamily {𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation I G)}
     (P : FlatPlaque (I := I) 𝔤) (g : G) (u : P.U₀) : G := g * P.f₁ u
 
@@ -602,8 +569,6 @@ private theorem connectedSpace_leafOpen
     rwa [← coe_integralLeafSubgroup 𝔤] at h
   convert hjoin.joined_subtype using 1; exact Subtype.ext hy.symm
 
-/-! #### Adjoint invariance of `𝔤` along `𝔤.integralLeafSubgroup` via Grönwall ODE uniqueness -/
-
 private noncomputable def adjointStabilizer [T2Space G]
     (𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation I G)) : Subgroup G where
   carrier := {h : G | ∀ Y ∈ 𝔤, Ad (I := I) h Y ∈ 𝔤}
@@ -787,7 +752,6 @@ private theorem quotAdjointCurve_one_eq_zero [T2Space G]
     simpa only [Ad_c, continuousAdjointRepresentation_apply] using h1
   exact (Submodule.Quotient.mk_eq_zero 𝔤.toSubmodule).mp hqY
 
-/-- The adjoint action of any element of `𝔤.integralLeafSubgroup` preserves `𝔤`. -/
 theorem Ad_mem_of_mem_integralLeafSubgroup (𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation I G))
     {g : G} (hg : g ∈ 𝔤.integralLeafSubgroup (I := I))
     {X : LeftInvariantDerivation I G} (hX : X ∈ 𝔤) : Ad (I := I) g X ∈ 𝔤 := by
@@ -811,7 +775,6 @@ theorem Ad_mem_of_mem_integralLeafSubgroup (𝔤 : LieSubalgebra ℝ (LeftInvari
   exact Submodule.mem_map_of_mem
     (by simpa only [← distribution_mulInvariantFoliation_eq] using htan s hs)
 
-/-- The adjoint action of any element of `𝔤.integralLeafSubgroup` maps `𝔤` onto `𝔤`. -/
 theorem Ad_image_integralLeafSubgroup (𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation I G))
     {g : G} (hg : g ∈ 𝔤.integralLeafSubgroup (I := I)) :
     Ad (I := I) g '' (𝔤 : Set (LeftInvariantDerivation I G)) = 𝔤 := by
@@ -830,8 +793,6 @@ private theorem tangentAd_mem_of_mem_integralLeafSubgroup
   obtain ⟨X, hX, rfl⟩ := hv
   exact ⟨Ad (I := I) g X, 𝔤.Ad_mem_of_mem_integralLeafSubgroup hg hX,
     leftInvariantDerivationLieEquivGroupLieAlgebra_Ad g X⟩
-
-/-! #### Horizontal lifting, smooth group operations, and `ImmersedLieSubgroupData` -/
 
 private noncomputable def leafMap {𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation I G)}
     (P : FlatPlaque (I := I) 𝔤) (x : leafOpen P) : G := WithTopology.ofTopology x.1
@@ -1104,42 +1065,31 @@ private theorem range_lieMapToHom_buildImmersedData
       (finrank_euclideanSpace_fin (𝕜 := ℝ))
   exact LieSubalgebra.toSubmodule_injective (Submodule.eq_of_le_of_finrank_eq hle hfin)
 
-/-- The integral leaf subgroup `𝔤.integralLeafSubgroup` equipped with its canonical connected
-immersed Lie subgroup presentation over a boundaryless model. -/
 noncomputable def integralLeafImmersedData [I.Boundaryless]
     (𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation I G)) :
     TauCeti.Lie.ImmersedLieSubgroupData I (𝔤.integralLeafSubgroup (I := I)) :=
   buildImmersedData (I := I) 𝔤 (Or.inl inferInstance)
 
-/-- Canonical connected immersed Lie subgroup presentation of `𝔤.integralLeafSubgroup` when `𝔤` is
-nontrivial, without boundaryless hypothesis on `I`. -/
 noncomputable def integralLeafImmersedDataOfNontrivial
     (𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation I G)) [Nontrivial 𝔤] :
     TauCeti.Lie.ImmersedLieSubgroupData I (𝔤.integralLeafSubgroup (I := I)) :=
   buildImmersedData (I := I) 𝔤 (Or.inr inferInstance)
 
-/-- The presenting homomorphism of `LieSubalgebra.integralLeafImmersedData` has image
-`𝔤.integralLeafSubgroup`. -/
 @[simp] theorem range_integralLeafImmersedData [I.Boundaryless]
     (𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation I G)) :
     MonoidHom.range (𝔤.integralLeafImmersedData (I := I)).toHom =
       𝔤.integralLeafSubgroup (I := I) := (𝔤.integralLeafImmersedData (I := I)).range_eq
 
-/-- For a boundaryless model, the integral leaf subgroup is an immersed Lie subgroup. -/
 theorem isImmersedLieSubgroup_integralLeafSubgroup [I.Boundaryless]
     (𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation I G)) :
     TauCeti.Lie.IsImmersedLieSubgroup (I := I) (𝔤.integralLeafSubgroup (I := I)) :=
   (𝔤.integralLeafImmersedData (I := I)).isImmersedLieSubgroup
 
-/-- The differential of `LieSubalgebra.integralLeafImmersedData` has range equal to `𝔤`. -/
 @[simp] theorem range_lieMapToHom_integralLeafImmersedData [I.Boundaryless]
     (𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation I G)) :
     (𝔤.integralLeafImmersedData (I := I)).lieMapToHom.range = 𝔤 :=
   range_lieMapToHom_buildImmersedData (I := I) 𝔤 (Or.inl inferInstance)
 
-/-! ### Part 2: Subalgebra–Subgroup Correspondence and Centralizer Correspondence -/
-
-/-- The integral leaf of the trivial Lie subalgebra `⊥` is the trivial subgroup `⊥`. -/
 theorem integralLeafSubgroup_bot :
     (⊥ : LieSubalgebra ℝ (LeftInvariantDerivation I G)).integralLeafSubgroup (I := I) = ⊥ := by
   let _ : T2Space G := I.t2Space_of_lieGroup ∞; rw [Subgroup.eq_bot_iff_forall]; intro g hg
@@ -1199,8 +1149,6 @@ section Correspondence
 
 variable [T2Space G]
 
-/-- **Subalgebra–subgroup correspondence (`\label{thm:lie-leaf-correspondence}`):**
-the integral leaf subgroup of `𝔤` equals the subgroup algebraically generated by `lieExp '' 𝔤`. -/
 theorem integralLeafSubgroup_eq_closure_lieExp (𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation I G)) :
     𝔤.integralLeafSubgroup (I := I) =
       Subgroup.closure (lieExp (I := I) '' (𝔤 : Set (LeftInvariantDerivation I G))) := by
@@ -1215,35 +1163,28 @@ theorem integralLeafSubgroup_eq_closure_lieExp (𝔤 : LieSubalgebra ℝ (LeftIn
     let d := buildImmersedData (I := I) 𝔤 (Or.inr inferInstance)
     rw [d.eq_closure_lieExp_image, range_lieMapToHom_buildImmersedData]
 
-/-- Every element of `𝔤` exponentiates into `𝔤.integralLeafSubgroup`. -/
 theorem lieExp_mem_integralLeafSubgroup {𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation I G)}
     {X : LeftInvariantDerivation I G} (hX : X ∈ 𝔤) :
     lieExp (I := I) X ∈ 𝔤.integralLeafSubgroup (I := I) := by
   rw [𝔤.integralLeafSubgroup_eq_closure_lieExp]; exact Subgroup.subset_closure ⟨X, hX, rfl⟩
 
-/-- `𝔤` is contained in the ambient subgroup Lie algebra of `𝔤.integralLeafSubgroup`. -/
 theorem le_lieSubalgebraOfSubgroup_integralLeafSubgroup
     (𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation I G)) :
     𝔤 ≤ TauCeti.Lie.lieSubalgebraOfSubgroup (I := I) (𝔤.integralLeafSubgroup (I := I)) :=
   fun _ hX ↦ mem_lieSubalgebraOfSubgroup_of_forall fun t ↦
     lieExp_mem_integralLeafSubgroup (𝔤.smul_mem t hX)
 
-/-- Inclusion of Lie subalgebras induces inclusion of their integral leaf subgroups. -/
 theorem integralLeafSubgroup_mono {𝔤₁ 𝔤₂ : LieSubalgebra ℝ (LeftInvariantDerivation I G)}
     (h : 𝔤₁ ≤ 𝔤₂) : 𝔤₁.integralLeafSubgroup (I := I) ≤ 𝔤₂.integralLeafSubgroup (I := I) := by
   rw [𝔤₁.integralLeafSubgroup_eq_closure_lieExp, 𝔤₂.integralLeafSubgroup_eq_closure_lieExp]
   exact Subgroup.closure_mono (Set.image_mono h)
 
-/-- Uniqueness of connected immersed Lie subgroups: any connected immersed Lie subgroup
-presentation whose differential has range `𝔤` has underlying subgroup `𝔤.integralLeafSubgroup`. -/
 theorem eq_integralLeafSubgroup_of_range_lieMapToHom_eq
     {𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation I G)}
     {K : Subgroup G} (d : TauCeti.Lie.ImmersedLieSubgroupData I K) (hd : d.lieMapToHom.range = 𝔤) :
     K = 𝔤.integralLeafSubgroup (I := I) := by
   rw [d.eq_closure_lieExp_image, hd, 𝔤.integralLeafSubgroup_eq_closure_lieExp]
 
-/-- Closed-subgroup containment: if a closed subgroup `S` has Lie algebra containing `𝔤`, then `S`
-contains `𝔤.integralLeafSubgroup`. -/
 theorem integralLeafSubgroup_le_of_le_lieSubalgebraOfSubgroup
     {𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation I G)} {S : Subgroup G}
     (hS : IsClosed (S : Set G)) (h : 𝔤 ≤ TauCeti.Lie.lieSubalgebraOfSubgroup (I := I) S) :
@@ -1251,7 +1192,6 @@ theorem integralLeafSubgroup_le_of_le_lieSubalgebraOfSubgroup
   rw [𝔤.integralLeafSubgroup_eq_closure_lieExp, Subgroup.closure_le]
   rintro _ ⟨X, hX, rfl⟩; exact TauCeti.Lie.lieExp_mem_of_mem_lieSubalgebraOfSubgroup hS (h hX)
 
-/-- The integral leaf of `⊤` is the identity connected component of `G`. -/
 theorem integralLeafSubgroup_top :
     let _ : IsTopologicalGroup G := topologicalGroup_of_lieGroup I ∞
     (⊤ : LieSubalgebra ℝ (LeftInvariantDerivation I G)).integralLeafSubgroup (I := I) =
@@ -1260,9 +1200,6 @@ theorem integralLeafSubgroup_top :
   rw [integralLeafSubgroup_eq_closure_lieExp, LieSubalgebra.top_coe, Set.image_univ]
   exact TauCeti.closure_range_lieExp_eq_connectedComponentOfOne
 
-/-- **Centralizer correspondence (`\label{thm:lie-leaf-centralizer}`):**
-a linear endomorphism `T` of `LeftInvariantDerivation I G` commutes with `ad x` for every `x ∈ 𝔤`
-if and only if it commutes with `Ad g` for every `g ∈ 𝔤.integralLeafSubgroup`. -/
 theorem forall_comp_ad_eq_iff_forall_comp_Ad_eq
     (𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation I G))
     (T : LeftInvariantDerivation I G →ₗ[ℝ] LeftInvariantDerivation I G) :
@@ -1321,8 +1258,6 @@ end Correspondence
 
 end IntegralLeaf
 
-/-! ### Part 3: Correspondence and Centralizer Witnesses -/
-
 section CorrespondenceWitnesses
 
 private theorem circle_exp_eq_one_im {x : ℝ} (hx : Circle.exp x = 1) :
@@ -1334,14 +1269,10 @@ private theorem circle_exp_eq_one_im {x : ℝ} (hx : Circle.exp x = 1) :
     mul_one, mul_zero, add_zero, zero_mul, sub_zero, Complex.intCast_im, Complex.intCast_re,
     Complex.re_ofNat, Complex.im_ofNat, mul_assoc] using him
 
-/-- Positive correspondence witness on `Circle`:
-`(⊤ : LieSubalgebra ℝ _).integralLeafSubgroup = ⊤`. -/
 theorem circle_integralLeafSubgroup_top :
     (⊤ : LieSubalgebra ℝ (LeftInvariantDerivation (𝓡 1) Circle)).integralLeafSubgroup (I := 𝓡 1) =
       ⊤ := by rw [LieSubalgebra.integralLeafSubgroup_top, Subgroup.connectedComponentOfOne_eq_top]
 
-/-- Proper immersed non-trivial leaf witness on `Circle × Circle`: the irrational slope line
-spanned by `(1, √2)` generates a strictly nontrivial proper subgroup of `Circle × Circle`. -/
 theorem circleProd_irrational_integralLeafSubgroup :
     let X : LeftInvariantDerivation ((𝓡 1).prod (𝓡 1)) (Circle × Circle) :=
       TauCeti.Lie.prodLieEquiv.symm
@@ -1421,8 +1352,6 @@ open scoped Matrix.Norms.Operator
 attribute [local instance 100] LieRing.ofAssociativeRing
 attribute [local instance] Matrix.linftyOpTopologicalSpace
 
-/-- Non-abelian witness on `GL (Fin 2) ℝ`: `sl_2(ℝ)` integrates inside `SL_2(ℝ)`, and the
-centralizer correspondence separates `id` from `ad X₀`. -/
 theorem gl2_sl2_leaf_and_centralizer_witness :
     let e := TauCeti.Lie.unitsLieAlgebraLieEquiv (R := Matrix (Fin 2) (Fin 2) ℝ)
     let 𝔤 : LieSubalgebra ℝ (LeftInvariantDerivation 𝓘(ℝ, Matrix (Fin 2) (Fin 2) ℝ)

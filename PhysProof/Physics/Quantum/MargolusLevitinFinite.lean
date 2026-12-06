@@ -1,30 +1,3 @@
-/- @dashboard
-id: margolus_levitin_finite
-label: Margolus-Levitin — Finite-State Derivation
-domain: quantum_info
-phase: 10
-difficulty: medium
-blocks: quantum_speed_limit_test
-blockedBy:
-desc: Derives the mean-energy action bound πℏ/2 ≤ <E>t for every normalized finite complex state with nonnegative fixed spectral energies, positive ℏ, nonnegative time and orthogonal evolved state. Verifies norm preservation, the coordinate Schrödinger equation and an attaining two-level state.
-relevance: Connects the Margolus-Levitin coefficient to concrete finite Hilbert-space evolution and a sharp witness. The older general-carrier axiom remains unresolved; no apparatus measurement or infinite-dimensional extension is claimed.
-ref: Margolus and Levitin, Physica D 120 (1998), 188-195, equations 6-11
-url: https://arxiv.org/abs/quant-ph/9710043
-integrity: 100
-findings: 0
-contagion: 0
--/
-
-/- PLAIN
-Imagine weighted clock hands all starting at noon. Each turns at a speed set by its energy. For
-their weighted arrows to cancel completely, their average turn must reach at least a quarter
-circle. Two equally weighted hands, one stationary and one making a half turn, attain the limit.
-The proof translates these rotating arrows into a normalized quantum state's overlap with its
-initial state.
-confidence: 90
-breaks: The arrows represent relative complex phases and Born probabilities; they are not literal moving objects. The proof covers finitely many fixed energies and isolated unitary evolution.
--/
-
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -32,27 +5,13 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Complex.RealDeriv
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Margolus–Levitin bound for finite spectral evolutions
-
-The energies are measured above a lower spectral bound and the probabilities
-are normalized. Orthogonality is the vanishing of the actual complex spectral
-overlap. We derive the mean-energy action bound, including its sharp two-level
-instance, without the project's opaque `OrthogonalizingEvolution` predicate.
-This finite-spectrum result does not retire the axiom over that opaque carrier.
-
-Reference: Margolus and Levitin, Physica D 120 (1998), 188–195, §2.1,
-https://arxiv.org/html/quant-ph/9710043v2 (equations 6–11).
--/
-
-set_option autoImplicit false
+/-! Margolus–Levitin bound for finite spectral evolutions — The energies are measured above a lower spectral bound and the probabilities are normalized. -/
 
 namespace PhysProof.Quantum.MargolusLevitinFinite
 
 open scoped BigOperators
 open Real Set
 
-/-- The scalar trigonometric inequality used in the mean-energy proof. -/
 theorem cosine_lower_bound {x : ℝ} (hx : 0 ≤ x) :
     1 - 2 / Real.pi * (x + Real.sin x) ≤ Real.cos x := by
   have hp : 0 < Real.pi := Real.pi_pos
@@ -95,13 +54,9 @@ theorem cosine_lower_bound {x : ℝ} (hx : 0 ≤ x) :
     dsimp [f] at h
     linarith
 
-#check cosine_lower_bound
-
 example : 1 - 2 / Real.pi * (Real.pi + Real.sin Real.pi) = Real.cos Real.pi := by
   norm_num [Real.pi_ne_zero]
 
-/-- Normalized positive spectral weights cannot have vanishing sine and cosine
-moments below a mean phase of `π/2`. -/
 theorem mean_phase_bound {ι : Type*} [Fintype ι] (p x : ι → ℝ)
     (hp : ∀ i, 0 ≤ p i) (hx : ∀ i, 0 ≤ x i) (hn : ∑ i, p i = 1)
     (hcos : ∑ i, p i * Real.cos (x i) = 0)
@@ -124,18 +79,13 @@ theorem mean_phase_bound {ι : Type*} [Fintype ι] (p x : ι → ℝ)
   rw [heq'] at hmul
   linarith
 
-/-- The survival amplitude of a finite energy distribution, with the usual
-Schrödinger phase `exp(-i E t / ℏ)`. -/
 noncomputable def overlap {ι : Type*} [Fintype ι]
     (p E : ι → ℝ) (hbar t : ℝ) : ℂ :=
   ∑ i, (p i : ℂ) * Complex.exp (((-(E i * t / hbar) : ℝ) : ℂ) * Complex.I)
 
-/-- Mean energy above the chosen lower bound of the spectrum. -/
 noncomputable def meanEnergy {ι : Type*} [Fintype ι] (p E : ι → ℝ) : ℝ :=
   ∑ i, p i * E i
 
-/-- Finite-spectrum Margolus–Levitin: actual orthogonality of the spectral
-evolution forces the mean-energy action to be at least `π ℏ / 2`. -/
 theorem action_bound {ι : Type*} [Fintype ι] (p E : ι → ℝ)
     (hp : ∀ i, 0 ≤ p i) (hE : ∀ i, 0 ≤ E i) (hn : ∑ i, p i = 1)
     {hbar t : ℝ} (hhbar : 0 < hbar) (ht : 0 ≤ t)
@@ -158,7 +108,6 @@ theorem action_bound {ι : Type*} [Fintype ι] (p E : ι → ℝ)
   have := (le_div_iff₀ hhbar).1 h
   nlinarith
 
-/-- A sub-threshold action cannot produce an orthogonal state in this model. -/
 theorem overlap_ne_zero_of_action_lt {ι : Type*} [Fintype ι] (p E : ι → ℝ)
     (hp : ∀ i, 0 ≤ p i) (hE : ∀ i, 0 ≤ E i) (hn : ∑ i, p i = 1)
     {hbar t : ℝ} (hhbar : 0 < hbar) (ht : 0 ≤ t)
@@ -167,21 +116,14 @@ theorem overlap_ne_zero_of_action_lt {ι : Type*} [Fintype ι] (p E : ι → ℝ
   intro horth
   exact (not_le_of_gt hsmall) (action_bound p E hp hE hn hhbar ht horth)
 
-#check action_bound
-#check overlap_ne_zero_of_action_lt
-
-/-- Born populations in a finite orthonormal energy basis. -/
 noncomputable def populations {ι : Type*} [Fintype ι]
     (ψ : EuclideanSpace ℂ ι) (i : ι) : ℝ := Complex.normSq (ψ i)
 
-/-- Diagonal unitary evolution in an energy eigenbasis. -/
 noncomputable def evolve {ι : Type*} [Fintype ι]
     (E : ι → ℝ) (hbar t : ℝ) (ψ : EuclideanSpace ℂ ι) : EuclideanSpace ℂ ι :=
   WithLp.toLp 2 (fun i => ψ i *
     Complex.exp (((-(E i * t / hbar) : ℝ) : ℂ) * Complex.I))
 
-/-- The defined evolution solves the diagonal Schrödinger equation coordinate
-by coordinate: `dψᵢ/dt = -(i Eᵢ/ℏ) ψᵢ`. -/
 theorem evolve_hasDerivAt {ι : Type*} [Fintype ι]
     (E : ι → ℝ) (hbar t : ℝ) (ψ : EuclideanSpace ℂ ι) (i : ι) :
     HasDerivAt (fun s => evolve E hbar s ψ i)
@@ -194,7 +136,6 @@ theorem evolve_hasDerivAt {ι : Type*} [Fintype ι]
   have h := hphase.cexp.const_mul (ψ i)
   convert h using 1 <;> first | rfl | (simp only [evolve, WithLp.ofLp_toLp]; ring)
 
-/-- The spectral overlap is the actual Hilbert-space inner product. -/
 theorem inner_evolve {ι : Type*} [Fintype ι]
     (E : ι → ℝ) (hbar t : ℝ) (ψ : EuclideanSpace ℂ ι) :
     inner ℂ ψ (evolve E hbar t ψ) = overlap (populations ψ) E hbar t := by
@@ -206,7 +147,6 @@ theorem inner_evolve {ι : Type*} [Fintype ι]
     Complex.normSq_eq_conj_mul_self]
   ring
 
-/-- Diagonal evolution preserves the norm, so a unit state stays a unit state. -/
 theorem norm_evolve {ι : Type*} [Fintype ι]
     (E : ι → ℝ) (hbar t : ℝ) (ψ : EuclideanSpace ℂ ι) :
     ‖evolve E hbar t ψ‖ = ‖ψ‖ := by
@@ -215,9 +155,6 @@ theorem norm_evolve {ι : Type*} [Fintype ι]
       norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one]
   nlinarith [norm_nonneg (evolve E hbar t ψ), norm_nonneg ψ]
 
-/-- The mean-energy bound for every normalized finite-dimensional state under
-the explicit diagonal Schrödinger evolution. All hypotheses have mathematical
-content; in particular, orthogonality is an inner-product equation. -/
 theorem state_action_bound {ι : Type*} [Fintype ι]
     (E : ι → ℝ) (ψ : EuclideanSpace ℂ ι)
     (hE : ∀ i, 0 ≤ E i) (hψ : ‖ψ‖ = 1)
@@ -231,8 +168,6 @@ theorem state_action_bound {ι : Type*} [Fintype ι]
   · exact ht
   · rwa [inner_evolve] at horth
 
-/-- An equal-population ground/excited pair attains the action floor exactly
-in natural units. This witnesses both orthogonality and sharpness. -/
 theorem two_level_saturation :
     overlap (fun _ : Fin 2 => (1 / 2 : ℝ)) (fun i => (i.val : ℝ)) 1 Real.pi = 0 ∧
     meanEnergy (fun _ : Fin 2 => (1 / 2 : ℝ)) (fun i => (i.val : ℝ)) * Real.pi =
@@ -242,19 +177,13 @@ theorem two_level_saturation :
   · norm_num [meanEnergy, Fin.sum_univ_two]
     ring
 
-#check state_action_bound
-#check two_level_saturation
-
-/-- The normalized equal-amplitude qubit used by the sharpness witness. -/
 noncomputable def balancedState : EuclideanSpace ℂ (Fin 2) :=
   WithLp.toLp 2 (fun _ => (Real.sqrt (1 / 2) : ℂ))
 
-/-- The balanced state's Born populations are exactly one half. -/
 theorem balancedState_populations : populations balancedState = fun _ => 1 / 2 := by
   funext i
   simp [populations, balancedState, Complex.normSq_ofReal]
 
-/-- A concrete unit vector attains orthogonality and the ML floor. -/
 theorem balancedState_saturates :
     ‖balancedState‖ = 1 ∧
     inner ℂ balancedState (evolve (fun i : Fin 2 => (i.val : ℝ)) 1 Real.pi balancedState) = 0 ∧

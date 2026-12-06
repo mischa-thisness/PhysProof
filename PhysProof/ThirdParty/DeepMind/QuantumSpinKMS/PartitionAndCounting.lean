@@ -29,39 +29,7 @@ import PhysProof.ThirdParty.DeepMind.PaperLib.Combinatorics.SimpleGraph.Connecte
 import Mathlib.Algebra.Field.GeomSum
 import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 
-/-!
-# Partition Function Ratio Bounds, Connected Cluster Counting, and Combinatorial Sums
-
-Partition function ratio bounds via Loewner monotonicity of the trace exponential
-(`lem:ratiopartition` and its LPPL perturbation variant), exponential upper bounds on the number
-of rooted $R$-connected subsets of $\mathbb{Z}^D$ (`lem:counting`), and the combinatorial
-inner sum and geometric cluster series used in the proofs of decay of correlations, local
-indistinguishability, and LPPL in `arXiv:2508.15907v1`.
-
-## Main declarations
-
-* Partition function ratios: `V_eq_inclusion_add_sdiff`, `posSemidef_inclusion_V_sub_V`,
-  `Z_sdiff_mul_Z0_tilde_le_Z_tilde`, `Z_sdiff_mul_Z0_le_Z`, `lem_ratiopartition`,
-  `norm_ratiopartition_le`, `lem_ratiopartition_perturbed`, `norm_ratiopartition_perturbed_le`.
-* Connected cluster counting: `rConnCountConst`, `rConnCountConst_pos`, `one_le_rConnCountConst`,
-  `subset_latticeBall_of_isRConnected`, `finite_rConn_subsets`, `ncard_rConn_subsets_le`,
-  `card_rConn_subsets_le`, `lem_counting`.
-* Combinatorial sums and geometric cluster series: `sum_pow_card_powerset`, `sum_union_eq_self`,
-  `sum_union_cover_eq`, `inner_sum_union_cover_le`, `inner_sum_interior_union_cover_le`,
-  `inner_sum_union_cover_le_total`, `sum_rConn_clusters_pow_le`.
-
-## Source correspondence
-
-Formalizes `arXiv:2508.15907v1`:
-* Section 3.4 (`sec:partfun`, `lem:ratiopartition`) and Section 4.1 (`sec:proof-LPPL` partition
-  function ratio bound);
-* Section 3.5 (`sec:pfmain`, `lem:counting`, inner combinatorial sum, geometric cluster series),
-  also used in Section 3.6 (`sec:proof-LI`) and Section 4.1 (`sec:proof-LPPL`).
-
-## Formalization Notes
-
-None.
--/
+/-! Partition Function Ratio Bounds, Connected Cluster Counting, and Combinatorial Sums — Partition function ratio bounds via Loewner monotonicity of the trace exponential. -/
 
 public section
 
@@ -69,8 +37,6 @@ namespace Papers.arxiv_2508_15907
 
 open Matrix Finset
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
-
-/-! ### 1. Partition Function Ratio Bounds (`lem:ratiopartition` and LPPL Variant) -/
 
 section PartitionRatio
 
@@ -116,8 +82,6 @@ private lemma Z0_tilde_eq_mul_sdiff (h : Lattice D → Matrix (Fin q) (Fin q) �
   rw [hcast Λ (Finset.union_sdiff_of_subset hΓ) (hXΓ.trans hΓ),
     Z0_tilde_union_of_disjoint h W hXΓ Finset.disjoint_sdiff β]
 
-/-- Splitting `V R v Λ` into the included interaction on a subregion `Λ' ⊆ Λ` plus the remaining
-interior interaction terms on `Λ° \ (Λ')°`. -/
 theorem V_eq_inclusion_add_sdiff (R : ℕ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
     {Λ' Λ : Finset (Lattice D)} (hΛ' : Λ' ⊆ Λ) :
@@ -141,8 +105,6 @@ theorem V_eq_inclusion_add_sdiff (R : ℕ)
       (fun x _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_attach _ _, (Finset.mem_sdiff.mp x.2).2⟩)
       (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
-/-- For non-positive interactions `v x ≤ 0`, restricting `V` to a subregion `Λ' ⊆ Λ` increases
-the interaction operator in the Loewner order: `ι(V_{Λ'}) - V_Λ ≥ 0`. -/
 theorem posSemidef_inclusion_V_sub_V {R : ℕ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
     (hv : ∀ x, (-(v x)).PosSemidef) {Λ' Λ : Finset (Lattice D)} (hΛ' : Λ' ⊆ Λ) :
@@ -158,8 +120,6 @@ theorem posSemidef_inclusion_V_sub_V {R : ℕ}
   rw [hdiff]
   exact Matrix.posSemidef_sum _ fun x _ ↦ posSemidef_quantumSpinInclusion _ (hv x.1)
 
-/-- Partition function monotonicity for a perturbed system with perturbation `W` supported inside
-`Γ ⊆ Λ`: `Re(Z_{Λ \ Γ}) * Re(Z̃^0_Γ) ≤ Re(Z̃_Λ)`. -/
 theorem Z_sdiff_mul_Z0_tilde_le_Z_tilde [NeZero q] {R : ℕ}
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
@@ -213,8 +173,6 @@ theorem Z_sdiff_mul_Z0_tilde_le_Z_tilde [NeZero q] {R : ℕ}
   rw [RCLike.re_to_complex, hreK₁] at hmono
   rwa [Z_tilde_def]
 
-/-- Partition function monotonicity (`eq:lemma_Zratios_proof`):
-`Re(Z_{Λ \ \overline{S}}) * Re(Z^0_{\overline{S}}) ≤ Re(Z_Λ)`. -/
 theorem Z_sdiff_mul_Z0_le_Z [NeZero q] {R : ℕ}
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
@@ -235,9 +193,6 @@ private lemma mul_div_mul_div_cancel {a b c d : ℝ} (hc : c ≠ 0) :
     (c * a / b) * (d / c) = (d * a) / b := by
   field_simp [hc]
 
-/-- **Lemma `lem:ratiopartition`** (`arXiv:2508.15907v1`, Section 3.4): for non-positive
-interactions `v_x ≤ 0` and inverse temperature `β ≥ 0`, the ratio of partition functions equals
-`Z_{Λ \ \overline{S}} Z^0_{\overline{S}} / Z_Λ` and is bounded above by `1`. -/
 theorem lem_ratiopartition [NeZero q] {R : ℕ}
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
@@ -260,7 +215,6 @@ theorem lem_ratiopartition [NeZero q] {R : ℕ}
   exact ⟨rfl, (div_le_one (Z_pos hh (fun x ↦ isHermitian_of_neg_posSemidef (hv x)) Λ β).1).mpr
     (Z_sdiff_mul_Z0_le_Z hh hv Λ S hβ)⟩
 
-/-- Complex norm form of `lem:ratiopartition`. -/
 theorem norm_ratiopartition_le [NeZero q] {R : ℕ}
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
@@ -273,9 +227,6 @@ theorem norm_ratiopartition_le [NeZero q] {R : ℕ}
     (Z_pos hh hv_h (Λ \ regionClosure R Λ S) β) (Z0_pos hh (Λ \ regionClosure R Λ S) β)
     (lem_ratiopartition hh hv Λ S hβ).2
 
-/-- LPPL variant of `lem:ratiopartition` (`arXiv:2508.15907v1`, Section 4.1): when the
-perturbation `W` is supported inside `X ⊆ \overline{S}`, the perturbed partition function ratio
-is bounded above by `1`. -/
 theorem lem_ratiopartition_perturbed [NeZero q] {R : ℕ}
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
@@ -295,7 +246,6 @@ theorem lem_ratiopartition_perturbed [NeZero q] {R : ℕ}
       (hXS.trans (regionClosure_subset_left R Λ S)) β).1]
   exact Z_sdiff_mul_Z0_tilde_le_Z_tilde hh hv hW (regionClosure_subset_left R Λ S) hXS hβ
 
-/-- Complex norm form of the LPPL perturbed partition function ratio bound. -/
 theorem norm_ratiopartition_perturbed_le [NeZero q] {R : ℕ}
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
@@ -313,27 +263,20 @@ theorem norm_ratiopartition_perturbed_le [NeZero q] {R : ℕ}
 
 end PartitionRatio
 
-/-! ### 2. Counting `R`-Connected Subsets (`lem:counting`) -/
-
 section ConnectedCounting
 
 variable {D : ℕ}
 
-/-- Explicit exponential counting constant `e * (4 R + 1)^D` for rooted `R`-connected subsets of
-`ℤ^D`. -/
 noncomputable def rConnCountConst (D R : ℕ) : ℝ :=
   Real.exp 1 * ((4 * R + 1) ^ D : ℝ)
 
-/-- Definitional expansion of `rConnCountConst`. -/
 theorem rConnCountConst_def (D R : ℕ) :
     rConnCountConst D R = Real.exp 1 * ((4 * R + 1) ^ D : ℝ) :=
   (rfl)
 
-/-- Positivity of `rConnCountConst`. -/
 theorem rConnCountConst_pos (D R : ℕ) : 0 < rConnCountConst D R := by
   rw [rConnCountConst_def]; exact mul_pos (Real.exp_pos 1) (pow_pos (by positivity) D)
 
-/-- Lower bound `1 ≤ rConnCountConst D R`. -/
 theorem one_le_rConnCountConst (D R : ℕ) : 1 ≤ rConnCountConst D R := by
   rw [rConnCountConst_def]
   have hexp : (1 : ℝ) ≤ Real.exp 1 := Real.one_le_exp zero_le_one
@@ -341,8 +284,6 @@ theorem one_le_rConnCountConst (D R : ℕ) : 1 ≤ rConnCountConst D R := by
     exact_mod_cast Nat.one_le_pow D (4 * R + 1) (by omega)
   nlinarith
 
-/-- Any `R`-connected finite subset of `ℤ^D` of size `k` containing `v₁` lies inside the closed
-`ℓ¹`-ball `B_{2 R k}(v₁)`. -/
 theorem subset_latticeBall_of_isRConnected {R k : ℕ} {v₁ : Lattice D} {S : Finset (Lattice D)}
     (hS : IsRConnected R S) (hv₁ : v₁ ∈ S) (hcard : #S = k) :
     S ⊆ latticeBall (2 * R * k) v₁ := fun y hy ↦ mem_latticeBall.mpr <|
@@ -382,13 +323,10 @@ private lemma rConn_subsets_subset_image_ball (R : ℕ) (v₁ : Lattice D) (k : 
     exact ⟨p.map ψ⟩
   exact ⟨W, ⟨hu₀W, hWcard, hGconn⟩, hφW⟩
 
-/-- The set of all `R`-connected finite subsets of `ℤ^D` of size `k` containing `v₁` is finite. -/
 theorem finite_rConn_subsets (R : ℕ) (v₁ : Lattice D) (k : ℕ) :
     {S : Finset (Lattice D) | v₁ ∈ S ∧ #S = k ∧ IsRConnected R S}.Finite :=
   ((Set.toFinite _).image _).subset (rConn_subsets_subset_image_ball R v₁ k)
 
-/-- Explicit exponential upper bound on the number of `R`-connected subsets of `ℤ^D` of size `k`
-containing a fixed lattice site `v₁`. -/
 theorem ncard_rConn_subsets_le (R : ℕ) (v₁ : Lattice D) (k : ℕ) :
     ({S : Finset (Lattice D) | v₁ ∈ S ∧ #S = k ∧ IsRConnected R S}.ncard : ℝ) ≤
       (rConnCountConst D R) ^ k := by
@@ -417,8 +355,6 @@ theorem ncard_rConn_subsets_le (R : ℕ) (v₁ : Lattice D) (k : ℕ) :
   exact ((Nat.cast_le.mpr hncard_le).trans hbound).trans_eq
     (by rw [rConnCountConst_def]; push_cast; rfl)
 
-/-- Finite-volume `Finset.filter` form of `lem:counting`: at most `(rConnCountConst D R) ^ k`
-subsets `S ⊆ Λ` satisfy `v₁ ∈ S`, `#S = k`, and `IsRConnected R S`. -/
 theorem card_rConn_subsets_le (R : ℕ) [DecidablePred (IsRConnected (D := D) R)]
     (Λ : Finset (Lattice D)) (v₁ : Lattice D) (k : ℕ) :
     (#(Λ.powerset.filter fun S ↦ v₁ ∈ S ∧ #S = k ∧ IsRConnected R S) : ℝ) ≤
@@ -431,9 +367,6 @@ theorem card_rConn_subsets_le (R : ℕ) [DecidablePred (IsRConnected (D := D) R)
       (finite_rConn_subsets R v₁ k)
   exact (Nat.cast_le.mpr hle).trans (ncard_rConn_subsets_le R v₁ k)
 
-/-- **Lemma `lem:counting`** (`arXiv:2508.15907v1`, Section 3.5): there exists `C > 0` depending
-only on `D` and `R` such that for every `v₁ ∈ ℤ^D` and `k ∈ ℕ`, at most `C ^ k` finite
-`R`-connected subsets of `ℤ^D` of size `k` contain `v₁`. -/
 theorem lem_counting (D R : ℕ) :
     ∃ C > 0, ∀ (v₁ : Lattice D) (k : ℕ),
       ({S : Finset (Lattice D) | v₁ ∈ S ∧ #S = k ∧ IsRConnected R S}.ncard : ℝ) ≤ C ^ k :=
@@ -441,17 +374,13 @@ theorem lem_counting (D R : ℕ) :
 
 end ConnectedCounting
 
-/-! ### 3. Combinatorial Inner Sum and Geometric Cluster Series -/
-
 section CombinatorialSums
 
-/-- Binomial identity `∑_{E ⊆ F} p^{|E|} = (1 + p)^{|F|}` (`sec:pfmain`). -/
 theorem sum_pow_card_powerset {α : Type*} (F : Finset α) (p : ℝ) :
     ∑ E ∈ F.powerset, p ^ #E = (1 + p) ^ #F := by
   classical
   simpa [add_comm] using (Finset.prod_add (fun _ : α ↦ p) (fun _ : α ↦ (1 : ℝ)) F).symm
 
-/-- Exact evaluation of `∑_{I, J ⊆ M, I ∪ J = M} p^{|I| + |J|} = (p (2 + p))^{|M|}`. -/
 theorem sum_union_eq_self {α : Type*} [DecidableEq α] (M : Finset α) (p : ℝ) :
     ∑ I ∈ M.powerset, ∑ J ∈ M.powerset, (if I ∪ J = M then p ^ (#I + #J) else 0) =
       (p * (2 + p)) ^ #M := by
@@ -512,8 +441,6 @@ private lemma sum_powerset_split_disjoint {α : Type*} [DecidableEq α] {M U S�
         Finset.inter_eq_left.mpr h1, Finset.inter_eq_left.mpr h2])
     (fun I₀ hI₀ ↦ by dsimp only; rw [hleft I₀ hI₀])
 
-/-- Exact evaluation of the unconstrained inner cover sum over `I₀, J₀ ⊆ S₀` with
-`I₀ ∪ J₀ ∪ U = S₀` (`U ⊆ S₀`). -/
 theorem sum_union_cover_eq {α : Type*} [DecidableEq α] {S₀ U : Finset α}
     (hU : U ⊆ S₀) (p : ℝ) :
     ∑ I₀ ∈ S₀.powerset, ∑ J₀ ∈ S₀.powerset,
@@ -563,8 +490,6 @@ theorem sum_union_cover_eq {α : Type*} [DecidableEq α] {S₀ U : Finset α}
   rw [Finset.sum_congr rfl hI_U, ← Finset.sum_mul, ← Finset.sum_mul,
     sum_pow_card_powerset U p, two_mul, pow_add]
 
-/-- Combinatorial inner sum bound (`sec:pfmain`, `sec:proof-LI`, `sec:proof-LPPL`): summing
-`p^{|I₀| + |J₀|}` over interior subsets `I₀, J₀ ⊆ Λ°` covering `S₀` together with `U ⊆ S₀`. -/
 theorem inner_sum_union_cover_le {D : ℕ} (R : ℕ) (Λ : Finset (Lattice D))
     {S₀ U : Finset (Lattice D)} (hU : U ⊆ S₀) {p : ℝ} (hp : 0 ≤ p) :
     ∑ I₀ ∈ S₀.powerset, ∑ J₀ ∈ S₀.powerset,
@@ -581,8 +506,6 @@ theorem inner_sum_union_cover_le {D : ℕ} (R : ℕ) (Λ : Finset (Lattice D))
         mul_le_mul_of_nonneg_left
           (pow_le_pow_left₀ (by positivity) (by nlinarith) #(S₀ \ U)) (by positivity)
 
-/-- Interior-powerset form of `inner_sum_union_cover_le`, matching the paper's summation index
-`I₀, J₀ ⊆ Λ°` with `I₀ ∪ J₀ ∪ U = S₀`. -/
 theorem inner_sum_interior_union_cover_le {D : ℕ} (R : ℕ) (Λ : Finset (Lattice D))
     {S₀ U : Finset (Lattice D)} (hU : U ⊆ S₀) {p : ℝ} (hp : 0 ≤ p) :
     ∑ I₀ ∈ (regionInterior R Λ).powerset, ∑ J₀ ∈ (regionInterior R Λ).powerset,
@@ -604,7 +527,6 @@ theorem inner_sum_interior_union_cover_le {D : ℕ} (R : ℕ) (Λ : Finset (Latt
       (f := fun I₀ J₀ ↦ if I₀ ⊆ regionInterior R Λ ∧ J₀ ⊆ regionInterior R Λ ∧ I₀ ∪ J₀ ∪ U = S₀
         then p ^ (#I₀ + #J₀) else 0)).trans_le (inner_sum_union_cover_le R Λ hU hp)
 
-/-- Algebraic rewriting of the inner sum bound in terms of `#S₀` (`eq:almostdone`). -/
 theorem inner_sum_union_cover_le_total {α : Type*} [DecidableEq α]
     {S₀ U : Finset α} (hU : U ⊆ S₀) {p : ℝ} (hp : 0 < p) :
     (1 + p) ^ (2 * #U) * (2 * p * (1 + p)) ^ #(S₀ \ U) =
@@ -614,8 +536,6 @@ theorem inner_sum_union_cover_le_total {α : Type*} [DecidableEq α]
     mul_right_comm _ _ ((2 * p * (1 + p)) ^ #U), ← mul_pow]
   congr 1; rw [two_mul, pow_add, ← mul_pow]; congr 1; field_simp [h2p]
 
-/-- Geometric series bound over all `R`-connected clusters `S ⊆ Λ` containing `v₁` of size at
-least `k₀` (`sec:pfmain`, `sec:proof-LI`, `sec:proof-LPPL`). -/
 theorem sum_rConn_clusters_pow_le {D : ℕ} (R : ℕ) [DecidablePred (IsRConnected (D := D) R)]
     (v₁ : Lattice D) (Λ : Finset (Lattice D)) (k₀ : ℕ) {r : ℝ}
     (hr0 : 0 ≤ r) (hrC : r * rConnCountConst D R < 1) :

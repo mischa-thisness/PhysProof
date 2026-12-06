@@ -2,14 +2,8 @@ import PhysProof.Foundations.Complexity.CookLevin.BitTransfer
 import PhysProof.Foundations.Complexity.CookLevin.MachineEmbedding
 import PhysProof.Foundations.Complexity.FiniteComposition
 
-/-!
-# Compute on the second framed word while retaining the first
+/-! Compute on the second framed word while retaining the first — The source machine runs with its original alphabets and internal state. -/
 
-The source machine runs with its original alphabets and internal state. Three
-Boolean tapes retain the original frame prefix and transfer its second word.
-The result is a clean framed output. Every transfer is counted; the source
-computation need only be correct on its declared input encoding.
--/
 namespace PhysProof.CookLevin.Machines.MapSecondMachine
 open Turing
 open Complexity.Binary (Trace)
@@ -70,7 +64,6 @@ def machine : Machine where
   initial := (M.initial, none)
   code := code M
 
--- Expose bundled configuration types to Lean 4.36 tactic matching.
 attribute [local implicit_reducible] machine cfg
 
 theorem startStep (bits : List Bool) :
@@ -263,8 +256,6 @@ theorem finalCfg_eq (bits : List Bool) :
   | inr k => fin_cases k <;>
       simp [Machine.finalCfg, Machine.single, machine, cfg, extras, MachineEmbedding.tapes]
 
-/-- The exact overhead depends on both the source input and its actual output.
-The first framed word is retained byte-for-byte, including all false bits. -/
 theorem run {n : ℕ} {word output : List Bool}
     (h : Trace M.step n (M.initialCfg word) (M.finalCfg output)) (question : List Bool) :
     Trace (machine M).step (n + 4 * question.length + 2 * word.length + 2 * output.length + 9)
@@ -293,7 +284,6 @@ variable {α β : Type} {ea : α → List Bool} {eb : β → List Bool} {f : α 
 def pairEncoding (e : α → List Bool) (p : List Bool × α) : List Bool :=
   pairBits (p.1, e p.2)
 
-/-- Actual polynomial-time lifting under a retained framed context. -/
 noncomputable def polyProgram (P : PolyProgram ea eb f) :
     PolyProgram (pairEncoding ea) (pairEncoding eb) (fun p => (p.1, f p.2)) where
   machine := machine P.machine
@@ -316,8 +306,6 @@ noncomputable def computable (h : TM2ComputableInPolyTime ea eb f) :
     TM2ComputableInPolyTime (pairEncoding ea) (pairEncoding eb) (fun p => (p.1, f p.2)) :=
   (polyProgram (PolyProgram.ofStock h)).stock
 
-#check run
-#check computable
 assert_pure_kernel run
 assert_pure_kernel computable
 end PhysProof.CookLevin.Machines.MapSecondMachine

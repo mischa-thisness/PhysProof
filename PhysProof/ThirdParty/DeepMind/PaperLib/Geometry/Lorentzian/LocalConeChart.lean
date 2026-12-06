@@ -22,31 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
-/-!
-# Flat-Cone Coordinate Charts and Openness of Chronological Cones
-
-On any boundaryless smooth manifold `X` equipped with a Lorentzian metric `g` of signature `(n, 1)`
-and time orientation `τ`, diagonalizing `g p` along a future-pointing timelike tangent vector yields
-local flat-cone cylinder charts in `EuclideanSpace ℝ (Fin n) × ℝ` in which future-pointing causal
-vectors lie strictly inside an outer Euclidean cone of slope `c_out > 1` while straight segments in
-an inner Euclidean cone of slope `0 < c_in < 1` push forward to smooth future-pointing timelike
-curves.
-
-From these flat-cone charts we deduce openness of chronological futures and pasts
-(`Lorentzian.isOpen_chronoFuture`, `Lorentzian.isOpen_chronoPast`) and existence of monotone
-chronological past and future sequences converging to every point
-(`Lorentzian.exists_chronoLt_past_seq`, `Lorentzian.exists_chronoLt_future_seq`).
-
-## Main declarations
-
-* `Lorentzian.reverseTimeOrientation`, `Lorentzian.IsPiecewiseFutureTimelikeOn`,
-  `Lorentzian.ChronoLt`
-* `Lorentzian.FlatConeChart`, `Lorentzian.exists_minkowskiLinearEquiv`,
-  `Lorentzian.exists_flatConeChart_of_timelike`, `Lorentzian.exists_flatConeChart`
-* `Lorentzian.isOpen_chronoFuture`, `Lorentzian.isOpen_chronoPast`,
-  `Lorentzian.exists_chronoLt_past_seq`, `Lorentzian.exists_chronoLt_future_seq`,
-  `Lorentzian.exists_flatConeChart_minkowski2_witness`
--/
+/-! Flat-Cone Coordinate Charts and Openness of Chronological Cones — On any boundaryless smooth manifold `X` equipped with a Lorentzian metric `g` of signature `(n, 1)`. -/
 
 public section
 
@@ -58,15 +34,12 @@ open scoped ContDiff ENNReal Manifold NNReal Topology
 
 namespace Lorentzian
 
-/-! ### 1. Time Reversal and Piecewise-Smooth Chronological Relation -/
-
 section ChronoRelation
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
 
-/-- The reversed time orientation `-τ` of a time orientation `τ`. -/
 def reverseTimeOrientation {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ : TimeOrientation g) : TimeOrientation g where
   timeField := -τ.timeField
@@ -98,9 +71,6 @@ theorem isFutureCausalVector_reverse_iff {g : ContMDiffNondegenerateMetric (I :=
     IsFutureCausalVector (reverseTimeOrientation τ) x v ↔ IsFutureCausalVector τ x (-v) := by
   simp only [isFutureCausalVector_iff, reverseTimeOrientation_apply, map_neg, neg_apply, neg_neg]
 
-/-- A curve `γ : ℝ → X` is **piecewise-smooth future-pointing timelike on `[a, b]`** if there is a
-strict partition `a = t₀ < t₁ < ... < t_{k+1} = b` such that on every closed subinterval
-`[tᵢ, tᵢ₊₁]`, `γ` is smooth and its within-interval velocity is future-pointing timelike. -/
 def IsPiecewiseFutureTimelikeOn {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ : TimeOrientation g) (γ : ℝ → X) (a b : ℝ) : Prop :=
   ∃ (k : ℕ) (p : Fin (k + 2) → ℝ),
@@ -317,8 +287,6 @@ theorem IsFutureCausalCurveOn.reverse
       fun _ _ _ _ _ ih₁ ih₂ ↦ ih₂.trans ih₁
   rwa [add_sub_cancel_right, add_sub_cancel_left] at hsub
 
-/-- The **chronological relation** `ChronoLt τ x y` (`x ≪ y`) holds if there exists a
-piecewise-smooth future-pointing timelike curve on some `[a, b]` from `x` to `y`. -/
 def ChronoLt {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ : TimeOrientation g) (x y : X) : Prop :=
   ∃ (γ : ℝ → X) (a b : ℝ), IsPiecewiseFutureTimelikeOn τ γ a b ∧ γ a = x ∧ γ b = y
@@ -425,8 +393,6 @@ theorem lipCausalSegment_reverse {g : ContMDiffNondegenerateMetric (I := I) (M :
 
 end ChronoRelation
 
-/-! ### 2. Minkowski Linear Coordinates and Flat-Cone Cylinder Charts -/
-
 section FlatConeCharts
 
 private theorem exists_orthonormal_linearEquiv {n : ℕ} {K : Type*} [AddCommGroup K] [Module ℝ K]
@@ -454,12 +420,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
 
-/-- **Minkowski-aligned continuous linear equivalence at a point.**
-Given a Lorentzian metric `g` of signature `(n, 1)` and a future-pointing timelike tangent vector
-`v₀` at `p : X`, normalizing `u₀ = (-g_p(v₀, v₀))^{-1/2} v₀` produces a continuous linear
-equivalence `A : E ≃L[ℝ] EuclideanSpace ℝ (Fin n) × ℝ` mapping `u₀` to `(0, 1)` such that
-`g p v w = ⟪(A v).1, (A w).1⟫ - (A v).2 * (A w).2` and
-`g p v₀ v = -Real.sqrt (-g p v₀ v₀) * (A v).2`. -/
 theorem exists_minkowskiLinearEquiv {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ : TimeOrientation g} (p : X) {v₀ : TangentSpace I p}
@@ -621,22 +581,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {H : Type*} [TopologicalSpace H]
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X]
 
-/-- Local flat-cone cylinder chart around `p : X` with inner timelike slope `c_in` and outer causal
-slope `c_out`. -/
 structure FlatConeChart (I : ModelWithCorners ℝ E H) [IsManifold I ∞ X] (n : ℕ)
     (g : ContMDiffNondegenerateMetric (I := I) (M := X)) (τ : TimeOrientation g)
     (p : X) (c_in c_out : ℝ) where
-  /-- Minkowski-aligned linear isomorphism at `p`. -/
   A : E ≃L[ℝ] (EuclideanSpace ℝ (Fin n) × ℝ)
-  /-- Positive cylinder quarter-radius (`4 * r₀` is the full chart cylinder radius). -/
   r₀ : ℝ
   r₀_pos : 0 < r₀
-  /-- Shifted Minkowski chart map sending `p` to `(0, 0)`. -/
   coord : X → EuclideanSpace ℝ (Fin n) × ℝ
-  /-- Inverse map from Minkowski coordinates to `X`. -/
   invCoord : EuclideanSpace ℝ (Fin n) × ℝ → X
-  /-- Open cylinder domain around `p` corresponding to
-  `ball 0 (4 * r₀) ×ˢ Ioo (-4 * r₀) (4 * r₀)`. -/
   dom : Set X
   isOpen_dom : IsOpen dom
   mem_dom_self : p ∈ dom
@@ -669,7 +621,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
 
-/-- Purely algebraic flat-cone perturbation bounds on `EuclideanSpace ℝ (Fin n) × ℝ`. -/
 private theorem flatCone_perturbation_bounds {n : ℕ}
     {Q Q₀ : (EuclideanSpace ℝ (Fin n) × ℝ) →L[ℝ] (EuclideanSpace ℝ (Fin n) × ℝ) →L[ℝ] ℝ}
     {L_τ : (EuclideanSpace ℝ (Fin n) × ℝ) →L[ℝ] ℝ}
@@ -818,8 +769,6 @@ private theorem flatCone_perturbation_bounds {n : ℕ}
       have hnum_pos : 0 < (u_τ.2 - c_in * ‖u_τ.1‖) * w.2 := mul_pos hgap_pos hw_pos
       linarith
 
-/-- Existence of a `FlatConeChart` around `p : X` aligned with any future-pointing timelike vector
-`v₀` at `p`, for arbitrary slopes `0 < c_in < 1 < c_out`. -/
 theorem exists_flatConeChart_of_timelike [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     (τ : TimeOrientation g) (p : X) {v₀ : TangentSpace I p}
@@ -1158,7 +1107,6 @@ theorem exists_flatConeChart_of_timelike [I.Boundaryless] {n : ℕ}
       inner_cone := hinner }
   exact ⟨C_chart, hAu₀, hAg, hAv₀⟩
 
-/-- Existence of a `FlatConeChart` around `p : X` aligned with `τ p`. -/
 theorem exists_flatConeChart [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     (τ : TimeOrientation g) (p : X) {c_in c_out : ℝ}
@@ -1171,7 +1119,6 @@ theorem exists_flatConeChart [I.Boundaryless] {n : ℕ}
     hc_in_pos hc_in_lt hc_out_gt
 
 omit [FiniteDimensional ℝ E] in
-/-- Smoothness of `C.coord` on `C.dom`. -/
 theorem FlatConeChart.contMDiffOn_coord {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     {p : X} {c_in c_out : ℝ} (C : FlatConeChart I n g τ p c_in c_out) :
@@ -1184,7 +1131,6 @@ theorem FlatConeChart.contMDiffOn_coord {n : ℕ}
     (((contMDiffOn_extChartAt (I := I) (x := p)).mono hsub).sub contMDiffOn_const)
 
 omit [FiniteDimensional ℝ E] in
-/-- Smoothness of `C.invCoord` on `closedBall 0 (4 * r₀) ×ˢ Icc (-4 * r₀) (4 * r₀)`. -/
 theorem FlatConeChart.contMDiffOn_invCoord {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     {p : X} {c_in c_out : ℝ} (C : FlatConeChart I n g τ p c_in c_out) :
@@ -1200,8 +1146,6 @@ theorem FlatConeChart.contMDiffOn_invCoord {n : ℕ}
   exact C.closedCyl_subset_target z hz1 hz2
 
 omit [FiniteDimensional ℝ E] in
-/-- Straight coordinate segments inside the `c_in`-cone push forward to smooth future-timelike
-curves on `[0, 1]`. -/
 theorem FlatConeChart.isPiecewiseFutureTimelikeOn_segment {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     {p : X} {c_in c_out : ℝ} (C : FlatConeChart I n g τ p c_in c_out)
@@ -1257,7 +1201,6 @@ theorem FlatConeChart.isPiecewiseFutureTimelikeOn_segment {n : ℕ}
   exact C.inner_cone (seg s) hz_in (z₂ - z₁) (sub_pos.mpr ht) hcone
 
 omit [FiniteDimensional ℝ E] in
-/-- Straight coordinate segments inside the `c_in`-cone witness `ChronoLt`. -/
 theorem FlatConeChart.chronoLt_of_mem_cone {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
     {p : X} {c_in c_out : ℝ} (C : FlatConeChart I n g τ p c_in c_out)
@@ -1270,7 +1213,6 @@ theorem FlatConeChart.chronoLt_of_mem_cone {n : ℕ}
     C.isPiecewiseFutureTimelikeOn_segment hz₁ hz₂ ht hcone,
     by simp, by simp⟩
 
-/-- **Openness of chronological futures.** For every `x : X`, `{y : X | ChronoLt τ x y}` is open. -/
 theorem isOpen_chronoFuture [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     (τ : TimeOrientation g) (x : X) :
@@ -1369,15 +1311,12 @@ theorem isOpen_chronoFuture [I.Boundaryless] {n : ℕ}
     rwa [C.left_inv (γ s) hh_dom, C.left_inv z hz.1] at hseg
   exact h1.trans h2
 
-/-- **Openness of chronological pasts.** For every `y : X`, `{x : X | ChronoLt τ x y}` is open. -/
 theorem isOpen_chronoPast [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     (τ : TimeOrientation g) (y : X) :
     IsOpen {x : X | ChronoLt τ x y} := by
   simpa only [chronoLt_reverse_iff] using isOpen_chronoFuture hg (reverseTimeOrientation τ) y
 
-/-- Existence of a chronological past sequence `p_seq m ≪ x` converging to `x` with
-`p_seq 0 ≪ p_seq (m + 1)`. -/
 theorem exists_chronoLt_past_seq [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     (τ : TimeOrientation g) (x : X) :
@@ -1429,8 +1368,6 @@ theorem exists_chronoLt_past_seq [I.Boundaryless] {n : ℕ}
     rw [← C.invCoord_zero]
     exact hinv_cont.tendsto.comp hztend
 
-/-- Existence of a chronological future sequence `x ≪ q_seq m` converging to `x` with
-`q_seq (m + 1) ≪ q_seq 0`. -/
 theorem exists_chronoLt_future_seq [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     (τ : TimeOrientation g) (x : X) :
@@ -1442,10 +1379,6 @@ theorem exists_chronoLt_future_seq [I.Boundaryless] {n : ℕ}
 
 end FlatConeCharts
 
-/-! ### 3. Non-Vacuity Witness on Minkowski Space -/
-
-/-- **Non-vacuity witness**: `2`-dimensional Minkowski space `(ℝ × ℝ, dx² - dt², ∂_t)` admits a
-`FlatConeChart` at `(0, 0)` with open chronological future and past cones. -/
 theorem exists_flatConeChart_minkowski2_witness :
     ∃ C : FlatConeChart 𝓘(ℝ, ℝ × ℝ) 1 minkowskiMetric2 minkowskiTimeOrientation2
         (0, 0) (1 / 2) 2,

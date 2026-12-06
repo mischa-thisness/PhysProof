@@ -19,60 +19,7 @@ public import TauCeti.Analysis.InnerProductSpace.LinearPMap.Resolvent
 
 import Mathlib.Analysis.Real.Cardinality
 
-/-!
-# Point, Continuous, and Weyl Spectra of Unbounded Operators
-
-This module develops the point spectrum, continuous spectrum, and Weyl spectrum (together with
-their real slices) of a partial linear map `T : H →ₗ.[ℂ] H` on a complex inner product or Hilbert
-space `H`, establishing core spectral inclusions, orthogonality and countability of real point
-spectra on separable spaces, the self-adjoint characterization of the continuous spectrum, lower
-bounds on real spectra of semibounded self-adjoint operators, uncountability and infimum bounds
-along open intervals in the real Weyl spectrum, and concrete witnesses on `ℓ²(ℕ, ℂ)`.
-
-## Main declarations
-
-* `LinearPMap.pointSpectrum`, `LinearPMap.continuousSpectrum`, `LinearPMap.weylSpectrum`,
-  `LinearPMap.realPointSpectrum`, `LinearPMap.realContinuousSpectrum`,
-  `LinearPMap.realWeylSpectrum`: spectral subsets with `_def` and `@[simp, grind =]` `mem_*_iff`
-  characterizations.
-* `LinearPMap.pointSpectrum_subset_spectrum`, `LinearPMap.continuousSpectrum_subset_spectrum`,
-  `LinearPMap.weylSpectrum_subset_spectrum`, `LinearPMap.sInf_realWeylSpectrum_le_of_Ioo_subset`:
-  general spectral inclusions and Weyl-interval infimum bound.
-* `LinearPMap.IsFormalAdjoint.inner_eq_zero_of_eigenvalues_ne`,
-  `LinearPMap.IsFormalAdjoint.countable_realPointSpectrum`: eigenvectors of a symmetric operator
-  for distinct eigenvalues are orthogonal, and the real point spectrum on a separable space is
-  countable.
-* `IsSelfAdjoint.dense_range_smulSub_of_notMem_pointSpectrum`,
-  `IsSelfAdjoint.mem_continuousSpectrum_iff`, `IsSelfAdjoint.realContinuousSpectrum_eq`:
-  self-adjoint characterizations of dense range and continuous spectrum.
-* `IsSelfAdjoint.hasLowerBound_imp_bddBelow_realSpectrum`,
-  `IsSelfAdjoint.bddBelow_realContinuousSpectrum_of_hasLowerBound`,
-  `IsSelfAdjoint.bddBelow_realWeylSpectrum_of_hasLowerBound`: lower bounds on real spectral sets of
-  semibounded self-adjoint operators.
-* `IsSelfAdjoint.uncountable_Ioo_inter_realContinuousSpectrum`,
-  `IsSelfAdjoint.nonempty_Ioo_inter_realContinuousSpectrum`,
-  `IsSelfAdjoint.sInf_realContinuousSpectrum_le_of_Ioo_subset_realWeylSpectrum`,
-  `IsSelfAdjoint.sInf_realContinuousSpectrum_le_of_Ioo_subset_of_hasLowerBound`,
-  `IsSelfAdjoint.sInf_realWeylSpectrum_le_of_Ioo_subset_realWeylSpectrum`,
-  `IsSelfAdjoint.sInf_realContinuousSpectrum_lt_zero`: interval criteria for continuous spectrum
-  and infimum bounds on separable Hilbert spaces.
-* `LinearPMap.invSuccDiagCLM`, `LinearPMap.invSuccDiagPMap`,
-  `LinearPMap.zero_mem_continuousSpectrum_invSuccDiagPMap`,
-  `LinearPMap.zero_mem_weylSpectrum_invSuccDiagPMap`,
-  `LinearPMap.zero_notMem_pointSpectrum_invSuccDiagPMap`,
-  `LinearPMap.one_mem_pointSpectrum_invSuccDiagPMap`,
-  `LinearPMap.one_notMem_continuousSpectrum_invSuccDiagPMap`,
-  `LinearPMap.one_notMem_weylSpectrum_invSuccDiagPMap`,
-  `LinearPMap.two_notMem_spectrum_invSuccDiagPMap`: concrete diagonal operator on
-  `lp (fun _ : ℕ ↦ ℂ) 2` witnessing positive and negative memberships across all spectral subsets.
-
-## References
-
-* M. Reed and B. Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*,
-  Academic Press (1980), Chapter VII–VIII.
-* K. Schmüdgen, *Unbounded Self-adjoint Operators on Hilbert Space*, Springer (2012), Chapter 5, 8.
-* P. D. Hislop and I. M. Sigal, *Introduction to Spectral Theory*, Springer (1996), Chapter 7.
--/
+/-! Point, Continuous, and Weyl Spectra of Unbounded Operators — This module develops the point spectrum, continuous spectrum, and Weyl spectrum (together with. -/
 
 @[expose] public section
 
@@ -83,14 +30,10 @@ open scoped Topology ENNReal InnerProductSpace LinearPMap
 
 namespace LinearPMap
 
-/-! ### Spectral subsets and membership API -/
-
 section Definitions
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
-/-- The **point spectrum** `σ_p(T)` of a partial linear map `T : H →ₗ.[ℂ] H`: the set of scalars
-`z : ℂ` admitting a nonzero eigenvector `x ∈ D(T)` with `T x = z • x`. -/
 def pointSpectrum (T : H →ₗ.[ℂ] H) : Set ℂ :=
   {z | ∃ x : T.domain, (x : H) ≠ 0 ∧ T x = z • (x : H)}
 
@@ -100,8 +43,6 @@ theorem pointSpectrum_def (T : H →ₗ.[ℂ] H) :
 @[simp, grind =] theorem mem_pointSpectrum_iff {T : H →ₗ.[ℂ] H} {z : ℂ} :
     z ∈ T.pointSpectrum ↔ ∃ x : T.domain, (x : H) ≠ 0 ∧ T x = z • (x : H) := Iff.rfl
 
-/-- The **continuous spectrum** `σ_c(T)` of a partial linear map `T : H →ₗ.[ℂ] H`: the set of
-spectral values `z ∈ σ(T) \ σ_p(T)` for which `z • I - T` has dense range in `H`. -/
 def continuousSpectrum (T : H →ₗ.[ℂ] H) : Set ℂ :=
   {z | z ∈ T.spectrum ∧ z ∉ T.pointSpectrum ∧ Dense ((T.smulSub z).range : Set H)}
 
@@ -113,9 +54,6 @@ theorem continuousSpectrum_def (T : H →ₗ.[ℂ] H) :
     z ∈ T.continuousSpectrum ↔
       z ∈ T.spectrum ∧ z ∉ T.pointSpectrum ∧ Dense ((T.smulSub z).range : Set H) := Iff.rfl
 
-/-- The **Weyl spectrum** `σ_W(T)` of a partial linear map `T : H →ₗ.[ℂ] H`, defined via singular
-Weyl sequences: scalars `z : ℂ` admitting an orthonormal sequence `u : ℕ → D(T)` in `H` such that
-`‖T (u n) - z • u n‖ → 0` as `n → ∞`. -/
 def weylSpectrum (T : H →ₗ.[ℂ] H) : Set ℂ :=
   {z | ∃ u : ℕ → T.domain, Orthonormal ℂ (fun n ↦ (u n : H)) ∧
     Tendsto (fun n ↦ ‖T (u n) - z • (u n : H)‖) atTop (nhds 0)}
@@ -128,7 +66,6 @@ theorem weylSpectrum_def (T : H →ₗ.[ℂ] H) :
     z ∈ T.weylSpectrum ↔ ∃ u : ℕ → T.domain, Orthonormal ℂ (fun n ↦ (u n : H)) ∧
       Tendsto (fun n ↦ ‖T (u n) - z • (u n : H)‖) atTop (nhds 0) := Iff.rfl
 
-/-- The **real point spectrum** of `T : H →ₗ.[ℂ] H`: `{r : ℝ | (r : ℂ) ∈ T.pointSpectrum}`. -/
 def realPointSpectrum (T : H →ₗ.[ℂ] H) : Set ℝ := {r : ℝ | (r : ℂ) ∈ T.pointSpectrum}
 
 theorem realPointSpectrum_def (T : H →ₗ.[ℂ] H) :
@@ -137,8 +74,6 @@ theorem realPointSpectrum_def (T : H →ₗ.[ℂ] H) :
 @[simp, grind =] theorem mem_realPointSpectrum_iff {T : H →ₗ.[ℂ] H} {r : ℝ} :
     r ∈ T.realPointSpectrum ↔ (r : ℂ) ∈ T.pointSpectrum := Iff.rfl
 
-/-- The **real continuous spectrum** of `T : H →ₗ.[ℂ] H`:
-`{r : ℝ | (r : ℂ) ∈ T.continuousSpectrum}`. -/
 def realContinuousSpectrum (T : H →ₗ.[ℂ] H) : Set ℝ := {r : ℝ | (r : ℂ) ∈ T.continuousSpectrum}
 
 theorem realContinuousSpectrum_def (T : H →ₗ.[ℂ] H) :
@@ -147,7 +82,6 @@ theorem realContinuousSpectrum_def (T : H →ₗ.[ℂ] H) :
 @[simp, grind =] theorem mem_realContinuousSpectrum_iff {T : H →ₗ.[ℂ] H} {r : ℝ} :
     r ∈ T.realContinuousSpectrum ↔ (r : ℂ) ∈ T.continuousSpectrum := Iff.rfl
 
-/-- The **real Weyl spectrum** of `T : H →ₗ.[ℂ] H`: `{r : ℝ | (r : ℂ) ∈ T.weylSpectrum}`. -/
 def realWeylSpectrum (T : H →ₗ.[ℂ] H) : Set ℝ := {r : ℝ | (r : ℂ) ∈ T.weylSpectrum}
 
 theorem realWeylSpectrum_def (T : H →ₗ.[ℂ] H) :
@@ -156,18 +90,13 @@ theorem realWeylSpectrum_def (T : H →ₗ.[ℂ] H) :
 @[simp, grind =] theorem mem_realWeylSpectrum_iff {T : H →ₗ.[ℂ] H} {r : ℝ} :
     r ∈ T.realWeylSpectrum ↔ (r : ℂ) ∈ T.weylSpectrum := Iff.rfl
 
-/-! ### Core spectral inclusions and orthogonality -/
-
-/-- Every eigenvalue of `T` belongs to `T.spectrum`. -/
 theorem pointSpectrum_subset_spectrum (T : H →ₗ.[ℂ] H) : T.pointSpectrum ⊆ T.spectrum := by
   rintro z ⟨x, hx0, hTx⟩; rw [mem_spectrum_iff]; intro hz
   exact hx0 (congrArg Subtype.val (eq_zero_of_apply_eq_smul hz x hTx))
 
-/-- The continuous spectrum of `T` is contained in `T.spectrum`. -/
 theorem continuousSpectrum_subset_spectrum (T : H →ₗ.[ℂ] H) :
     T.continuousSpectrum ⊆ T.spectrum := fun _ hz ↦ hz.1
 
-/-- Every point of the Weyl spectrum of `T` belongs to `T.spectrum`. -/
 theorem weylSpectrum_subset_spectrum (T : H →ₗ.[ℂ] H) : T.weylSpectrum ⊆ T.spectrum := by
   rintro z ⟨u, hu_ortho, hu_lim⟩; rw [mem_spectrum_iff]; intro hz
   let R := T.resolvent z
@@ -181,8 +110,6 @@ theorem weylSpectrum_subset_spectrum (T : H →ₗ.[ℂ] H) : T.weylSpectrum ⊆
   obtain ⟨n, hn⟩ := (hlimR.eventually (gt_mem_nhds zero_lt_one)).exists
   linarith [hbound n]
 
-/-- If `a < b`, `(a, b) ⊆ T.realWeylSpectrum`, and `T.realWeylSpectrum` is bounded below, then
-`sInf T.realWeylSpectrum ≤ a`. -/
 theorem sInf_realWeylSpectrum_le_of_Ioo_subset {T : H →ₗ.[ℂ] H} {a b : ℝ} (hab : a < b)
     (hsub : Ioo a b ⊆ T.realWeylSpectrum) (hbdd : BddBelow T.realWeylSpectrum) :
     sInf T.realWeylSpectrum ≤ a := by
@@ -192,8 +119,6 @@ theorem sInf_realWeylSpectrum_le_of_Ioo_subset {T : H →ₗ.[ℂ] H} {a b : ℝ
     (min_le_left _ _).trans_lt (by linarith)⟩
   exact (csInf_le hbdd (hsub hmem)).trans_lt ((min_le_right _ _).trans_lt (by linarith))
 
-/-- Eigenvectors of a symmetric operator corresponding to distinct real eigenvalues are
-orthogonal. -/
 theorem IsFormalAdjoint.inner_eq_zero_of_eigenvalues_ne {T : H →ₗ.[ℂ] H}
     (hsym : T.IsFormalAdjoint T) {r₁ r₂ : ℝ} (hne : r₁ ≠ r₂) {x y : T.domain}
     (hx : T x = (r₁ : ℂ) • (x : H)) (hy : T y = (r₂ : ℂ) • (y : H)) :
@@ -203,8 +128,6 @@ theorem IsFormalAdjoint.inner_eq_zero_of_eigenvalues_ne {T : H →ₗ.[ℂ] H}
   have hsub : ((r₁ : ℂ) - (r₂ : ℂ)) * ⟪(x : H), (y : H)⟫_ℂ = 0 := by linear_combination h
   exact (mul_eq_zero.mp hsub).resolve_left (sub_ne_zero.mpr (Complex.ofReal_injective.ne hne))
 
-/-- On a separable complex inner product space, the real point spectrum of a symmetric partial
-linear map is countable. -/
 theorem IsFormalAdjoint.countable_realPointSpectrum [SeparableSpace H] {T : H →ₗ.[ℂ] H}
     (hsym : T.IsFormalAdjoint T) : T.realPointSpectrum.Countable := by
   classical
@@ -234,14 +157,10 @@ theorem IsFormalAdjoint.countable_realPointSpectrum [SeparableSpace H] {T : H �
 
 end Definitions
 
-/-! ### Self-adjoint continuous spectrum, lower bounds, and Weyl intervals -/
-
 section SelfAdjoint
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- For a self-adjoint operator `T` and `r : ℝ`, if `(r : ℂ)` is not an eigenvalue of `T`, then
-`T.smulSub (r : ℂ)` has dense range in `H`. -/
 theorem _root_.IsSelfAdjoint.dense_range_smulSub_of_notMem_pointSpectrum {T : H →ₗ.[ℂ] H}
     (hT : IsSelfAdjoint T) {r : ℝ} (hr : (r : ℂ) ∉ T.pointSpectrum) :
     Dense ((T.smulSub (r : ℂ)).range : Set H) := by
@@ -258,8 +177,6 @@ theorem _root_.IsSelfAdjoint.dense_range_smulSub_of_notMem_pointSpectrum {T : H 
   by_contra hy0
   exact hr ⟨z, hy_eq ▸ hy0, heig⟩
 
-/-- For a self-adjoint operator `T`, a scalar `z` lies in `T.continuousSpectrum` if and only if
-`z ∈ T.spectrum` and `z ∉ T.pointSpectrum`. -/
 theorem _root_.IsSelfAdjoint.mem_continuousSpectrum_iff {T : H →ₗ.[ℂ] H}
     (hT : IsSelfAdjoint T) {z : ℂ} :
     z ∈ T.continuousSpectrum ↔ z ∈ T.spectrum ∧ z ∉ T.pointSpectrum := by
@@ -269,8 +186,6 @@ theorem _root_.IsSelfAdjoint.mem_continuousSpectrum_iff {T : H →ₗ.[ℂ] H}
   rw [← hz_eq] at hz_npt ⊢
   exact hT.dense_range_smulSub_of_notMem_pointSpectrum hz_npt
 
-/-- For a self-adjoint operator `T`, the real continuous spectrum is the complement of the real
-point spectrum inside the real spectrum. -/
 theorem _root_.IsSelfAdjoint.realContinuousSpectrum_eq {T : H →ₗ.[ℂ] H}
     (hT : IsSelfAdjoint T) :
     T.realContinuousSpectrum = {r : ℝ | (r : ℂ) ∈ T.spectrum} \ T.realPointSpectrum := by
@@ -278,8 +193,6 @@ theorem _root_.IsSelfAdjoint.realContinuousSpectrum_eq {T : H →ₗ.[ℂ] H}
   simp only [mem_realContinuousSpectrum_iff, hT.mem_continuousSpectrum_iff, Set.mem_sdiff,
     mem_ofPred_eq, mem_realPointSpectrum_iff]
 
-/-- If a self-adjoint operator `T` has lower bound `c`, then every real spectral point `r`
-satisfies `c ≤ r`. -/
 theorem _root_.IsSelfAdjoint.hasLowerBound_imp_bddBelow_realSpectrum {T : H →ₗ.[ℂ] H} {c : ℝ}
     (hT : IsSelfAdjoint T) (hbound : T.HasLowerBound c) :
     ∀ r : ℝ, (r : ℂ) ∈ T.spectrum → c ≤ r := by
@@ -303,22 +216,17 @@ theorem _root_.IsSelfAdjoint.hasLowerBound_imp_bddBelow_realSpectrum {T : H →�
       exact le_of_mul_le_mul_right (by nlinarith [h1.trans h2]) hxpos
   exact (T.mem_spectrum_iff (r : ℂ)).mp hr (hT.mem_resolventSet_of_norm_le (sub_pos.mpr hlt) hcoerc)
 
-/-- The real continuous spectrum of a lower-semibounded self-adjoint operator is bounded below. -/
 theorem _root_.IsSelfAdjoint.bddBelow_realContinuousSpectrum_of_hasLowerBound {T : H →ₗ.[ℂ] H}
     {c : ℝ} (hT : IsSelfAdjoint T) (hbound : T.HasLowerBound c) :
     BddBelow T.realContinuousSpectrum :=
   ⟨c, fun r hr ↦ hT.hasLowerBound_imp_bddBelow_realSpectrum hbound r hr.1⟩
 
-/-- The real Weyl spectrum of a lower-semibounded self-adjoint operator is bounded below. -/
 theorem _root_.IsSelfAdjoint.bddBelow_realWeylSpectrum_of_hasLowerBound {T : H →ₗ.[ℂ] H}
     {c : ℝ} (hT : IsSelfAdjoint T) (hbound : T.HasLowerBound c) :
     BddBelow T.realWeylSpectrum :=
   ⟨c, fun r hr ↦ hT.hasLowerBound_imp_bddBelow_realSpectrum hbound r
     (T.weylSpectrum_subset_spectrum hr)⟩
 
-/-- On a separable Hilbert space, if a nonempty open interval `(a, b)` is contained in the real
-Weyl spectrum of a self-adjoint operator `T`, then `(a, b) ∩ T.realContinuousSpectrum` is
-uncountable. -/
 theorem _root_.IsSelfAdjoint.uncountable_Ioo_inter_realContinuousSpectrum [SeparableSpace H]
     {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) {a b : ℝ} (hab : a < b)
     (hsub : Ioo a b ⊆ T.realWeylSpectrum) :
@@ -335,8 +243,6 @@ theorem _root_.IsSelfAdjoint.uncountable_Ioo_inter_realContinuousSpectrum [Separ
     (hcount.union hT.isFormalAdjoint.countable_realPointSpectrum).mono hcover
   exact not_le_of_gt hab (Cardinal.Real.Ioo_countable_iff.mp hIoo_count)
 
-/-- On a separable Hilbert space, if `a < b` and `(a, b) ⊆ T.realWeylSpectrum` for a self-adjoint
-operator `T`, then `(a, b) ∩ T.realContinuousSpectrum` is nonempty. -/
 theorem _root_.IsSelfAdjoint.nonempty_Ioo_inter_realContinuousSpectrum [SeparableSpace H]
     {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) {a b : ℝ} (hab : a < b)
     (hsub : Ioo a b ⊆ T.realWeylSpectrum) :
@@ -346,8 +252,6 @@ theorem _root_.IsSelfAdjoint.nonempty_Ioo_inter_realContinuousSpectrum [Separabl
   exact hT.uncountable_Ioo_inter_realContinuousSpectrum hab hsub
     (hemp ▸ countable_empty)
 
-/-- On a separable Hilbert space, if `a < b`, `(a, b) ⊆ T.realWeylSpectrum`, and
-`T.realContinuousSpectrum` is bounded below, then `sInf T.realContinuousSpectrum ≤ a`. -/
 theorem _root_.IsSelfAdjoint.sInf_realContinuousSpectrum_le_of_Ioo_subset_realWeylSpectrum
     [SeparableSpace H] {T : H →ₗ.[ℂ] H} (hT : IsSelfAdjoint T) {a b : ℝ} (hab : a < b)
     (hsub : Ioo a b ⊆ T.realWeylSpectrum) (hbdd : BddBelow T.realContinuousSpectrum) :
@@ -360,8 +264,6 @@ theorem _root_.IsSelfAdjoint.sInf_realContinuousSpectrum_le_of_Ioo_subset_realWe
   obtain ⟨x, hxIoo, hxc⟩ := hT.nonempty_Ioo_inter_realContinuousSpectrum hab' hsub'
   exact (csInf_le hbdd hxc).trans_lt (hxIoo.2.trans_le (min_le_right b (a + ε)))
 
-/-- On a separable Hilbert space, if `a < b`, `(a, b) ⊆ T.realWeylSpectrum`, and `T` has lower
-bound `c`, then `sInf T.realContinuousSpectrum ≤ a`. -/
 theorem _root_.IsSelfAdjoint.sInf_realContinuousSpectrum_le_of_Ioo_subset_of_hasLowerBound
     [SeparableSpace H] {T : H →ₗ.[ℂ] H} {a b c : ℝ} (hT : IsSelfAdjoint T) (hab : a < b)
     (hsub : Ioo a b ⊆ T.realWeylSpectrum) (hbound : T.HasLowerBound c) :
@@ -369,8 +271,6 @@ theorem _root_.IsSelfAdjoint.sInf_realContinuousSpectrum_le_of_Ioo_subset_of_has
   hT.sInf_realContinuousSpectrum_le_of_Ioo_subset_realWeylSpectrum hab hsub
     (hT.bddBelow_realContinuousSpectrum_of_hasLowerBound hbound)
 
-/-- If a self-adjoint operator `T` has lower bound `c` and satisfies `a < b` with
-`(a, b) ⊆ T.realWeylSpectrum`, then `sInf T.realWeylSpectrum ≤ a`. -/
 theorem _root_.IsSelfAdjoint.sInf_realWeylSpectrum_le_of_Ioo_subset_realWeylSpectrum
     {T : H →ₗ.[ℂ] H} {a b c : ℝ} (hT : IsSelfAdjoint T) (hab : a < b)
     (hsub : Ioo a b ⊆ T.realWeylSpectrum) (hbound : T.HasLowerBound c) :
@@ -378,9 +278,6 @@ theorem _root_.IsSelfAdjoint.sInf_realWeylSpectrum_le_of_Ioo_subset_realWeylSpec
   T.sInf_realWeylSpectrum_le_of_Ioo_subset hab hsub
     (hT.bddBelow_realWeylSpectrum_of_hasLowerBound hbound)
 
-/-- On a separable Hilbert space, if a lower-semibounded self-adjoint operator `T` contains an open
-interval `(a, b)` with `a < 0` and `a < b` inside its real Weyl spectrum, then
-`sInf T.realContinuousSpectrum < 0`. -/
 theorem _root_.IsSelfAdjoint.sInf_realContinuousSpectrum_lt_zero [SeparableSpace H]
     {T : H →ₗ.[ℂ] H} {a b c : ℝ} (hT : IsSelfAdjoint T) (ha : a < 0) (hab : a < b)
     (hsub : Ioo a b ⊆ T.realWeylSpectrum) (hbound : T.HasLowerBound c) :
@@ -388,8 +285,6 @@ theorem _root_.IsSelfAdjoint.sInf_realContinuousSpectrum_lt_zero [SeparableSpace
   (hT.sInf_realContinuousSpectrum_le_of_Ioo_subset_of_hasLowerBound hab hsub hbound).trans_lt ha
 
 end SelfAdjoint
-
-/-! ### Concrete diagonal operator witness on `ℓ²(ℕ, ℂ)` -/
 
 section DiagonalWitness
 
@@ -400,7 +295,6 @@ private theorem norm_inv_nat_add_one_le_one (n : ℕ) :
   rw [one_div, hcast, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by linarith)]
   exact inv_le_one_of_one_le₀ hn
 
-/-- Pointwise multiplication by `(n + 1)⁻¹` preserves `ℓ²(ℕ, ℂ)` summability. -/
 theorem memℓp_invSuccMul (x : lp (fun _ : ℕ ↦ ℂ) 2) :
     Memℓp (fun n : ℕ ↦ (1 / ((n : ℂ) + 1) : ℂ) * x n) 2 := by
   have hpos : (0 : ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
@@ -409,7 +303,6 @@ theorem memℓp_invSuccMul (x : lp (fun _ : ℕ ↦ ℂ) 2) :
     Real.rpow_le_rpow (norm_nonneg _) ?_ hpos.le
   rw [norm_mul]; exact mul_le_of_le_one_left (norm_nonneg _) (norm_inv_nat_add_one_le_one n)
 
-/-- Bounded diagonal operator `x ↦ (n ↦ (n + 1)⁻¹ * x n)` on `ℓ²(ℕ, ℂ)`. -/
 def invSuccDiagCLM : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ) 2 :=
   LinearMap.mkContinuous
     { toFun := fun x ↦ ⟨fun n ↦ (1 / ((n : ℂ) + 1) : ℂ) * x n, memℓp_invSuccMul x⟩
@@ -423,8 +316,6 @@ def invSuccDiagCLM : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ �
 @[simp, grind =] theorem invSuccDiagCLM_apply_apply (x : lp (fun _ : ℕ ↦ ℂ) 2) (n : ℕ) :
     invSuccDiagCLM x n = (1 / ((n : ℂ) + 1) : ℂ) * x n := rfl
 
-/-- Everywhere-defined partial linear map on `ℓ²(ℕ, ℂ)` acting diagonally by
-`n ↦ (1 / (n + 1) : ℂ) * x n`. -/
 def invSuccDiagPMap : lp (fun _ : ℕ ↦ ℂ) 2 →ₗ.[ℂ] lp (fun _ : ℕ ↦ ℂ) 2 :=
   (invSuccDiagCLM : lp (fun _ : ℕ ↦ ℂ) 2 →ₗ[ℂ] lp (fun _ : ℕ ↦ ℂ) 2).toPMap ⊤
 
@@ -437,7 +328,6 @@ theorem invSuccDiagPMap_def :
 @[simp, grind =] theorem invSuccDiagPMap_apply (x : invSuccDiagPMap.domain) :
     invSuccDiagPMap x = invSuccDiagCLM (x : lp (fun _ : ℕ ↦ ℂ) 2) := rfl
 
-/-- `invSuccDiagCLM` is a bounded self-adjoint operator on `ℓ²(ℕ, ℂ)`. -/
 theorem isSelfAdjoint_invSuccDiagCLM : IsSelfAdjoint invSuccDiagCLM := by
   rw [ContinuousLinearMap.isSelfAdjoint_iff']; ext1 x
   refine ext_inner_left ℂ fun y ↦ ?_
@@ -449,7 +339,6 @@ theorem isSelfAdjoint_invSuccDiagCLM : IsSelfAdjoint invSuccDiagCLM := by
   have hr : ((((n : ℝ) + 1)⁻¹ : ℝ) : ℂ) * x n = ((((n : ℝ) + 1)⁻¹ : ℝ) : ℂ) • x n := rfl
   rw [hl, hr, inner_smul_left, inner_smul_right, Complex.conj_ofReal]
 
-/-- `invSuccDiagPMap` is a self-adjoint partial linear map on `ℓ²(ℕ, ℂ)`. -/
 theorem isSelfAdjoint_invSuccDiagPMap : IsSelfAdjoint invSuccDiagPMap :=
   isSelfAdjoint_toPMap_top isSelfAdjoint_invSuccDiagCLM
 
@@ -460,7 +349,6 @@ private theorem orthonormal_single_l2Nat :
   · subst h; simp [Pi.single_eq_same]
   · rw [Pi.single_eq_of_ne h]; simp
 
-/-- `0` lies in the Weyl spectrum of `invSuccDiagPMap`. -/
 theorem zero_mem_weylSpectrum_invSuccDiagPMap : (0 : ℂ) ∈ invSuccDiagPMap.weylSpectrum := by
   let u : ℕ → invSuccDiagPMap.domain := fun n ↦ ⟨lp.single (E := fun _ : ℕ ↦ ℂ) 2 n 1, trivial⟩
   refine ⟨u, orthonormal_single_l2Nat, ?_⟩
@@ -482,7 +370,6 @@ theorem zero_mem_weylSpectrum_invSuccDiagPMap : (0 : ℂ) ∈ invSuccDiagPMap.we
   simp_rw [hnorm]
   exact tendsto_inv_atTop_zero.comp (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
 
-/-- `0` is not in the point spectrum of `invSuccDiagPMap`. -/
 theorem zero_notMem_pointSpectrum_invSuccDiagPMap :
     (0 : ℂ) ∉ invSuccDiagPMap.pointSpectrum := by
   rintro ⟨x, hx0, hTx⟩; rw [zero_smul, invSuccDiagPMap_apply] at hTx
@@ -491,14 +378,12 @@ theorem zero_notMem_pointSpectrum_invSuccDiagPMap :
   rw [invSuccDiagCLM_apply_apply, lp.coeFn_zero, Pi.zero_apply, one_div, mul_eq_zero] at hn
   exact hn.resolve_left (inv_ne_zero (by exact_mod_cast Nat.succ_ne_zero n))
 
-/-- `0` lies in the continuous spectrum of `invSuccDiagPMap`. -/
 theorem zero_mem_continuousSpectrum_invSuccDiagPMap :
     (0 : ℂ) ∈ invSuccDiagPMap.continuousSpectrum :=
   isSelfAdjoint_invSuccDiagPMap.mem_continuousSpectrum_iff.mpr
     ⟨invSuccDiagPMap.weylSpectrum_subset_spectrum zero_mem_weylSpectrum_invSuccDiagPMap,
       zero_notMem_pointSpectrum_invSuccDiagPMap⟩
 
-/-- `1` lies in the point spectrum of `invSuccDiagPMap` (eigenvalue at index `n = 0`). -/
 theorem one_mem_pointSpectrum_invSuccDiagPMap : (1 : ℂ) ∈ invSuccDiagPMap.pointSpectrum := by
   let e₀ : lp (fun _ : ℕ ↦ ℂ) 2 := lp.single (E := fun _ : ℕ ↦ ℂ) 2 0 1
   have he₀ : e₀ ≠ 0 := fun h ↦ by
@@ -510,12 +395,10 @@ theorem one_mem_pointSpectrum_invSuccDiagPMap : (1 : ℂ) ∈ invSuccDiagPMap.po
   · simp [e₀]
   · simp only [e₀, lp.single_apply, Pi.single_eq_of_ne hn, mul_zero]
 
-/-- `1` does not belong to the continuous spectrum of `invSuccDiagPMap`. -/
 theorem one_notMem_continuousSpectrum_invSuccDiagPMap :
     (1 : ℂ) ∉ invSuccDiagPMap.continuousSpectrum := fun h ↦
   h.2.1 one_mem_pointSpectrum_invSuccDiagPMap
 
-/-- `1` does not belong to the Weyl spectrum of `invSuccDiagPMap` (isolated simple eigenvalue). -/
 theorem one_notMem_weylSpectrum_invSuccDiagPMap : (1 : ℂ) ∉ invSuccDiagPMap.weylSpectrum := by
   rintro ⟨u, hu_ortho, hu_lim⟩
   let e₀ : lp (fun _ : ℕ ↦ ℂ) 2 := lp.single (E := fun _ : ℕ ↦ ℂ) 2 0 1
@@ -565,7 +448,6 @@ theorem one_notMem_weylSpectrum_invSuccDiagPMap : (1 : ℂ) ∉ invSuccDiagPMap.
   obtain ⟨n, hn_gt, hn_lt⟩ := (h1.and h2).exists
   linarith [hlow n]
 
-/-- `2` does not belong to the spectrum of `invSuccDiagPMap`. -/
 theorem two_notMem_spectrum_invSuccDiagPMap : (2 : ℂ) ∉ invSuccDiagPMap.spectrum := by
   rw [mem_spectrum_iff, not_not]
   refine isSelfAdjoint_invSuccDiagPMap.mem_resolventSet_of_norm_le zero_lt_one fun x ↦ ?_

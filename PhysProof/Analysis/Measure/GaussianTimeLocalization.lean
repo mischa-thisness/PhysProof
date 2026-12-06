@@ -5,15 +5,7 @@ import Mathlib.MeasureTheory.Integral.MeanInequalities
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# The locality lost by Gaussian time smoothing
-
-A normalized Gaussian preserves total weight while spreading every nonzero
-positive signal. The useful replacement for exact localization is an explicit
-exponentially small tail, and ultimately a separated-cutoff L² estimate. These
-are quantitative ingredients for a later unique-continuation estimate; Gaussian
-smoothing alone does not prove that estimate.
--/
+/-! The locality lost by Gaussian time smoothing — A normalized Gaussian preserves total weight while spreading every nonzero positive signal. -/
 
 noncomputable section
 open MeasureTheory Set Filter
@@ -21,7 +13,6 @@ open scoped Topology NNReal ENNReal InnerProductSpace
 
 namespace PhysProof.GaussianTimeLocalization
 
-/-- The actual normalized heat kernel with variance `2ε`. -/
 def kernel (ε : ℝ) (hε : 0 < ε) : ℝ → ℝ :=
   ProbabilityTheory.gaussianPDFReal 0 ⟨2 * ε, by positivity⟩
 
@@ -53,7 +44,6 @@ theorem integral_kernel (ε : ℝ) (hε : 0 < ε) : ∫ s, kernel ε hε s = 1 :
     change 2 * ε = 0 at he
     linarith)
 
-/-- Splitting the exponent doubles the variance, with the exact normalization cost `√2`. -/
 theorem kernel_split (ε : ℝ) (hε : 0 < ε) (s : ℝ) :
     kernel ε hε s = Real.sqrt 2 * Real.exp (-(s ^ 2) / (8 * ε)) *
       kernel (2 * ε) (by positivity) s := by
@@ -68,7 +58,6 @@ theorem kernel_split (ε : ℝ) (hε : 0 < ε) (s : ℝ) :
   rw [show 4 * (2 * ε) = 8 * ε by ring]
   ring
 
-/-- Outside a gap of width `δ`, one half of the Gaussian pays an exponential penalty. -/
 theorem kernel_gap_bound (ε : ℝ) (hε : 0 < ε) {δ s : ℝ}
     (hδ : 0 < δ) (hs : δ ≤ |s|) :
     kernel ε hε s ≤ Real.sqrt 2 * Real.exp (-(δ ^ 2) / (8 * ε)) *
@@ -78,7 +67,6 @@ theorem kernel_gap_bound (ε : ℝ) (hε : 0 < ε) {δ s : ℝ}
   have hk := kernel_nonneg (2 * ε) (by positivity) s
   gcongr
 
-/-- The Gaussian mass that can cross a gap, with an explicit rate and prefactor. -/
 theorem gaussian_tail_bound (ε : ℝ) (hε : 0 < ε) (δ : ℝ) (hδ : 0 < δ) :
     ∫ s in {s : ℝ | δ ≤ |s|}, kernel ε hε s ≤
       Real.sqrt 2 * Real.exp (-(δ ^ 2) / (8 * ε)) := by
@@ -97,7 +85,6 @@ theorem gaussian_tail_bound (ε : ℝ) (hε : 0 < ε) (δ : ℝ) (hδ : 0 < δ) 
         (Eventually.of_forall fun s => mul_nonneg hC (kernel_nonneg _ _ s))
     _ = C := by rw [integral_const_mul, integral_kernel, mul_one]
 
-/-- The norm square of an actual `L²` representative is its square integral. -/
 theorem norm_toLp_sq {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {f : α → ℂ} (hf : MemLp f 2 μ) :
     ‖hf.toLp f‖ ^ 2 = ∫ x, ‖f x‖ ^ 2 ∂μ := by
@@ -107,7 +94,6 @@ theorem norm_toLp_sq {α : Type*} [MeasurableSpace α] {μ : Measure α}
   rw [hx, real_inner_self_eq_norm_sq]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Cauchy–Schwarz for the two real square-integrable factors used below. -/
 theorem integral_mul_sq_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {f g : α → ℝ} (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
     (∫ x, f x * g x ∂μ) ^ 2 ≤ (∫ x, f x ^ 2 ∂μ) * (∫ x, g x ^ 2 ∂μ) := by
@@ -130,7 +116,6 @@ theorem integral_mul_sq_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
   exact hs
 
 set_option backward.isDefEq.respectTransparency false in
-/-- A weighted Cauchy–Schwarz estimate with all integrability premises explicit. -/
 theorem weighted_integral_sq_le {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {k f : α → ℝ} (hk : Integrable k μ) (hk0 : ∀ x, 0 ≤ k x)
     (hf : AEStronglyMeasurable f μ)
@@ -157,8 +142,6 @@ theorem weighted_integral_sq_le {α : Type*} [MeasurableSpace α] {μ : Measure 
     simpa only [mul_pow, Real.sq_sqrt (hk0 _), he] using hcs
 
 set_option backward.isDefEq.respectTransparency false in
-/-- A Gaussian-dominated integral kernel acts on the actual `L²` space.
-The proof earns both the almost-everywhere integral and its norm bound. -/
 theorem gaussian_dominated_L2 (ε : ℝ) (hε : 0 < ε)
     (K : ℝ × ℝ → ℂ) (hK : StronglyMeasurable K) (C : ℝ) (hC : 0 ≤ C)
     (hbound : ∀ t s, ‖K (t, s)‖ ≤ C * kernel ε hε (t - s))
@@ -229,13 +212,11 @@ theorem gaussian_dominated_L2 (ε : ℝ) (hε : 0 < ε)
         (hH.const_mul _) (he.mono fun _ h => h.2)
     _ = _ := by rw [integral_const_mul, htotal]
 
-/-- The actual cutoff integral, with no abstract operator assumed. -/
 def cutoffConvolution (ε : ℝ) (hε : 0 < ε) (a b : ℝ → ℝ)
     (g : Lp ℂ 2 (volume : Measure ℝ)) (t : ℝ) : ℂ :=
   (a t : ℂ) * ∫ s, (kernel ε hε (t - s) : ℂ) * ((b s : ℂ) * g s)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Separated measurable cutoffs give exponential suppression in the actual `L²` norm. -/
 theorem separated_cutoff_L2 (ε : ℝ) (hε : 0 < ε) (δ : ℝ) (hδ : 0 < δ)
     (a b : ℝ → ℝ) (ha : Measurable a) (hb : Measurable b)
     (ha1 : ∀ t, |a t| ≤ 1) (hb1 : ∀ s, |b s| ≤ 1)
@@ -284,7 +265,6 @@ theorem separated_cutoff_L2 (ε : ℝ) (hε : 0 < ε) (δ : ℝ) (hδ : 0 < δ)
   exact ⟨h, hn⟩
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The Fourier multiplier, with angular frequency made explicit. -/
 theorem kernel_fourier_angular (ε : ℝ) (hε : 0 < ε) (ξ : ℝ) :
     (∫ s, (kernel ε hε s : ℂ) * Complex.exp ((ξ * s : ℝ) * Complex.I)) =
       (Real.exp (-ε * ξ ^ 2) : ℂ) := by
@@ -309,7 +289,6 @@ theorem kernel_fourier_angular (ε : ℝ) (hε : 0 < ε) (ξ : ℝ) :
     push_cast
     ring
 
-/-- Mathlib's Fourier frequency is multiplied by `2π`, including the minus sign. -/
 theorem kernel_fourier (ε : ℝ) (hε : 0 < ε) (ξ : ℝ) :
     (∫ s, (kernel ε hε s : ℂ) * Complex.exp (((-2 * Real.pi * ξ) * s : ℝ) * Complex.I)) =
       (Real.exp (-4 * Real.pi ^ 2 * ε * ξ ^ 2) : ℂ) := by
@@ -318,7 +297,6 @@ theorem kernel_fourier (ε : ℝ) (hε : 0 < ε) (ξ : ℝ) :
   ring
 
 set_option backward.isDefEq.respectTransparency false in
-/-- A bounded signal that vanishes inside a time gap leaks by at most the Gaussian tail. -/
 theorem tail_leakage_bound (ε : ℝ) (hε : 0 < ε) (δ : ℝ) (hδ : 0 < δ)
     (f : ℝ → ℝ) (hf : AEStronglyMeasurable f volume) (M : ℝ) (hM : 0 ≤ M)
     (hbound : ∀ s, |f s| ≤ M) (hzero : ∀ s, |s| < δ → f s = 0) :
@@ -347,7 +325,6 @@ theorem tail_leakage_bound (ε : ℝ) (hε : 0 < ε) (δ : ℝ) (hδ : 0 < δ)
         rw [integral_indicator hset, integral_const_mul]
       _ ≤ _ := mul_le_mul_of_nonneg_left (gaussian_tail_bound ε hε δ hδ) hM
 
-/-- A smooth compact signal centered away from zero. -/
 def leakageBump : ContDiffBump (2 : ℝ) := ⟨1 / 4, 1 / 2, by norm_num, by norm_num⟩
 
 theorem leakageBump_zero_near (s : ℝ) (hs : |s| ≤ 1) : leakageBump s = 0 := by
@@ -357,8 +334,6 @@ theorem leakageBump_zero_near (s : ℝ) (hs : |s| ≤ 1) : leakageBump s = 0 := 
   rw [abs_of_nonpos (by linarith)]
   linarith
 
-/-- Exact localization fails: this compact smooth signal vanishes near zero,
-but its Gaussian convolution is strictly positive there at every positive width. -/
 theorem positive_leakage_control (ε : ℝ) (hε : 0 < ε) :
     leakageBump 0 = 0 ∧ 0 < ∫ s, kernel ε hε (-s) * leakageBump s := by
   refine ⟨leakageBump_zero_near 0 (by norm_num), ?_⟩
@@ -375,10 +350,6 @@ theorem positive_leakage_control (ε : ℝ) (hε : 0 < ε) :
     (g : Lp ℂ 2 (volume : Measure ℝ)) : cutoffConvolution ε hε 0 b g = 0 := by
   ext t
   simp [cutoffConvolution]
-
-#check separated_cutoff_L2
-#check kernel_fourier
-#check positive_leakage_control
 
 assert_pure_kernel kernel
 assert_pure_kernel kernel_apply
@@ -403,12 +374,5 @@ assert_pure_kernel separated_cutoff_L2
 assert_pure_kernel kernel_fourier_angular
 assert_pure_kernel kernel_fourier
 assert_pure_kernel gaussian_dominated_L2
-#print axioms positive_leakage_control
-#print axioms tail_leakage_bound
-#print axioms separated_cutoff_L2
-#print axioms kernel_fourier
-#print axioms gaussian_dominated_L2
-#print axioms gaussian_tail_bound
-#print axioms weighted_integral_sq_le
 
 end PhysProof.GaussianTimeLocalization

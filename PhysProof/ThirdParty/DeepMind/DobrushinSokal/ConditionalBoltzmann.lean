@@ -20,54 +20,15 @@ module
 
 public import PhysProof.ThirdParty.DeepMind.DobrushinSokal.ConvolutionSeries
 
-/-!
-# Conditional Boltzmann Factors, Ursell Functions, and Convolutional Boltzmann Identities
-
-This module formalizes the canonical configuration-tuple representation, conditional
-multiplicativity of $\kappa(\bullet \mid \mathbf b)$, equivalence between
-$\varphi = \log_\ast \kappa$ and the cluster-hypergraph Ursell sum, site-wise hard-core simplicity
-characterizations, and the convolutional Boltzmann algebra $\psi(\mathbf m, \bullet \mid \mathbf b)$
-from `arXiv:2606.29404v1` under standard Lean axioms.
-
-## Main declarations
-
-* `Papers.«arxiv-2606.29404».ConfigIdx`, `configTuple`, `tupleConfig_configTuple`, `card_configIdx`,
-  `tupleSubConfig_sumElim`, `condPotential_add_right`, `condBoltzmann_add_left`,
-  `condBoltzmann_diracConfig`, `condUrsell_zero_left`, `ursellFun_zero`,
-  `condBoltzmann_eq_convExp_condUrsell`, `boltzmannFactor_eq_convExp_ursellFun`,
-  `ursellFun_tupleConfig_eq_clusterUrsellTuple`, `ursellFun_diracConfig`,
-  `isSimplePotential_iff_top`, `IsSimplePotential.condBoltzmann_eq_zero_of_not_isCondSimpleConfig`,
-  `IsSimplePotential.boltzmannFactor_eq_zero_of_not_isSimpleConfig`,
-  `isSimplePotential_iff_boltzmannFactor_eq_zero`.
-* `Papers.«arxiv-2606.29404».convBoltzmann_zero_left`, `convBoltzmann_zero_middle`,
-  `IsSimplePotential.convBoltzmann_eq_zero_of_not_isCondSimpleConfig`,
-  `IsSimplePotential.absCorrSeries_eq_zero_of_not_isCondSimpleConfig`, `convBoltzmann_add_left`,
-  `convBoltzmann_tupleConfig_eq_sum_univPartitions`,
-  `shiftDeriv_tupleConfig_condUrsell_eq_sum_univPartitions`, `convBoltzmann_diracConfig`,
-  `convBoltzmann_diracConfig_zero`, `IsSimplePotential.shiftDeriv_nsmul_diracConfig_condUrsell`.
-
-## Source correspondence
-
-* `arXiv:2606.29404v1`, Section 4 (`\label{sec:prelims-conditional-root-KS}`) and Subsection 4.1.
-
-## Formalization notes
-
-None.
--/
+/-! Conditional Boltzmann Factors, Ursell Functions, and Convolutional Boltzmann Identities — This module formalizes the canonical configuration-tuple representation, conditional. -/
 
 public section
 
 namespace Papers.arxiv_2606_29404
 
-/-! ### 1. Canonical Tuple Representation, Conditional Multiplicativity, and Simplicity -/
-
-/-- Canonical finite index type $\bigsqcup_{x \in \mathrm{supp}(\mathbf n)} \{0, \dots, n_x - 1\}$
-indexing the particles of a configuration $\mathbf n \in \mathbf N(\mathbb X)$. -/
 abbrev ConfigIdx {X : Type*} (n : X →₀ ℕ) : Type _ :=
   Σ x : n.support, Fin (n x.1)
 
-/-- Canonical particle tuple $\mathbf x : \mathrm{ConfigIdx}(\mathbf n) \to \mathbb X$ whose
-symmetrized configuration equals $\mathbf n$. -/
 def configTuple {X : Type*} (n : X →₀ ℕ) (i : ConfigIdx n) : X :=
   i.1.1
 
@@ -78,7 +39,6 @@ private lemma finset_sum_finsupp_apply {ι Y : Type*} (s : Finset ι) (f : ι �
   | empty => simp
   | insert i s hi ih => rw [Finset.sum_insert hi, Finsupp.add_apply, ih, Finset.sum_insert hi]
 
-/-- The symmetrized configuration of `configTuple n` equals `n`. -/
 @[simp]
 theorem tupleConfig_configTuple {X : Type*} (n : X →₀ ℕ) :
     tupleConfig (configTuple n) = n := by
@@ -94,7 +54,6 @@ theorem tupleConfig_configTuple {X : Type*} (n : X →₀ ℕ) :
     exact Finset.sum_eq_zero fun x hx ↦ by
       simp [diracConfig_apply_of_ne (fun h : x = y ↦ hy (h ▸ hx))]
 
-/-- The cardinality of `ConfigIdx n` equals `configCard n`. -/
 theorem card_configIdx {X : Type*} (n : X →₀ ℕ) :
     Fintype.card (ConfigIdx n) = configCard n := by
   rw [Fintype.card_sigma, configCard_def, Finsupp.sum]
@@ -105,7 +64,6 @@ private lemma tupleConfig_sumElim {J K X : Type*} [Fintype J] [Fintype K]
     tupleConfig (Sum.elim xs ys) = tupleConfig xs + tupleConfig ys := by
   rw [tupleConfig_def, tupleConfig_def, tupleConfig_def, Fintype.sum_sum_type]; rfl
 
-/-- Decomposition of `tupleSubConfig` on a disjoint union of index sets. -/
 theorem tupleSubConfig_sumElim {J K X : Type*} (xs : J → X) (ys : K → X)
     (S : Finset (J ⊕ K)) :
     tupleSubConfig (Sum.elim xs ys) S =
@@ -147,8 +105,6 @@ private lemma sum_poissonAntidiag_smul_tupleConfig {J X M : Type*} [Fintype J] [
       rw [((@Finset.mem_filter _ _ (Classical.decPred _) _ _).mp hS).2],
     Finset.sum_const, card_univ_powerset_filter_tupleSubConfig_eq]
 
-/-- Addition law $V(\mathbf k \mid \mathbf n + \mathbf b) = \sum_{\mathbf c} \binom{\mathbf n}
-{\mathbf c} V(\mathbf k + \mathbf c \mid \mathbf b)$ for conditional potentials. -/
 theorem condPotential_add_right {X : Type*} (V : Potential X) (k n b : X →₀ ℕ) :
     condPotential V k (n + b) =
       ∑ cd ∈ poissonAntidiag n, multiChoose n cd.1 • condPotential V (k + cd.1) b := by
@@ -165,8 +121,6 @@ theorem condPotential_add_right {X : Type*} (V : Potential X) (k n b : X →₀ 
     (fun ⟨S, T⟩ _ ↦ ⟨S.disjSum T, Finset.mem_powerset.mpr (Finset.subset_univ _), by simp⟩)
     fun S _ ↦ by rw [tupleSubConfig_sumElim, add_assoc]
 
-/-- Conditional multiplicativity $\kappa(\mathbf m + \mathbf n \mid \mathbf b) =
-\kappa(\mathbf m \mid \mathbf n + \mathbf b) \kappa(\mathbf n \mid \mathbf b)$. -/
 theorem condBoltzmann_add_left {X : Type*} (V : Potential X) (m n b : X →₀ ℕ) :
     condBoltzmann V (m + n) b = condBoltzmann V m (n + b) * condBoltzmann V n b := by
   classical
@@ -213,25 +167,20 @@ theorem condBoltzmann_add_left {X : Type*} (V : Potential X) (m n b : X →₀ �
         rw [tupleSubConfig_sumElim, Finset.not_nonempty_iff_eq_empty.mp (Finset.mem_filter.mp hS).2,
           tupleSubConfig_empty, zero_add]
 
-/-- The conditional Ursell function vanishes at the empty configuration. -/
 @[simp]
 theorem condUrsell_zero_left {X : Type*} (V : Potential X) (b : X →₀ ℕ) :
     condUrsell V 0 b = 0 := by
   rw [condUrsell_apply, convLog_apply_zero (condBoltzmann_zero_left V b)]
 
-/-- The unconditional Ursell function vanishes at the empty configuration. -/
 @[simp]
 theorem ursellFun_zero {X : Type*} (V : Potential X) : ursellFun V 0 = 0 := by
   rw [ursellFun_def, condUrsell_zero_left]
 
-/-- Exponential identity $\kappa(\bullet \mid \mathbf b) = \exp_\ast \varphi(\bullet \mid
-\mathbf b)$. -/
 theorem condBoltzmann_eq_convExp_condUrsell {X : Type*} (V : Potential X) (b : X →₀ ℕ) :
     (fun k ↦ condBoltzmann V k b) = convExp (fun k ↦ condUrsell V k b) := by
   rw [show (fun k ↦ condUrsell V k b) = convLog (fun k ↦ condBoltzmann V k b) from
     funext fun k ↦ condUrsell_apply V k b, convExp_convLog (condBoltzmann_zero_left V b)]
 
-/-- Exponential identity $\kappa = \exp_\ast \varphi$ for the unconditional Boltzmann factor. -/
 theorem boltzmannFactor_eq_convExp_ursellFun {X : Type*} (V : Potential X) :
     boltzmannFactor V = convExp (ursellFun V) := by
   rw [show boltzmannFactor V = fun k ↦ condBoltzmann V k 0 from
@@ -318,7 +267,6 @@ private lemma clusterUrsellTuple_configTuple_tupleConfig {J X : Type*} [Fintype 
   exact clusterUrsellTuple_congr_equiv V _ xs ((Equiv.sigmaCongrRight efib).trans e2)
     fun ⟨x, k⟩ ↦ (efib x k).2
 
-/-- Equality of $\varphi = \log_\ast \kappa$ and the cluster hypergraph Ursell sum. -/
 theorem ursellFun_tupleConfig_eq_clusterUrsellTuple {J X : Type*} [Fintype J] (V : Potential X)
     (xs : J → X) :
     ursellFun V (tupleConfig xs) = clusterUrsellTuple V xs := by
@@ -339,8 +287,6 @@ theorem ursellFun_tupleConfig_eq_clusterUrsellTuple {J X : Type*} [Fintype J] (V
     congr 1; ext k; exact boltzmannFactor_def V k
   rw [← hgeq]; exact clusterUrsellTuple_configTuple_tupleConfig V xs
 
-/-- Single-site conditional Boltzmann formula $\kappa(\delta_x \mid \mathbf b) =
-e^{-V(\delta_x \mid \mathbf b)}$. -/
 theorem condBoltzmann_diracConfig {X : Type*} (V : Potential X) (x : X) (b : X →₀ ℕ) :
     condBoltzmann V (diracConfig x) b = expNeg (condPotential V (diracConfig x) b) := by
   have htc : tupleConfig (fun _ : Unit ↦ x) = diracConfig x := by
@@ -349,7 +295,6 @@ theorem condBoltzmann_diracConfig {X : Type*} (V : Potential X) (x : X) (b : X �
     show (Finset.univ : Finset Unit).powerset.filter Finset.Nonempty = {Finset.univ} by decide,
     Finset.sum_singleton, tupleSubConfig_univ, htc]
 
-/-- Single-particle Ursell value $\varphi(\delta_x) = e^{-V(\delta_x)}$. -/
 theorem ursellFun_diracConfig {X : Type*} (V : Potential X) (x : X) :
     ursellFun V (diracConfig x) = expNeg (V (diracConfig x)) := by
   have hd := congrFun (shiftDeriv_dirac_convLog x (h := fun k ↦ condBoltzmann V k 0)
@@ -363,8 +308,6 @@ theorem ursellFun_diracConfig {X : Type*} (V : Potential X) (x : X) :
 private lemma expNeg_eq_zero_iff (w : WithTop ℂ) : expNeg w = 0 ↔ w = ⊤ := by
   cases w <;> simp [Complex.exp_ne_zero]
 
-/-- Simplicity of a potential is equivalent to hard-core exclusion $V(\delta_x) = +\infty$ or
-$V(2 \delta_x) = +\infty$ at every site $x \in \mathbb X$. -/
 theorem isSimplePotential_iff_top {X : Type*} {V : Potential X} :
     IsSimplePotential V ↔ ∀ x : X, V (diracConfig x) = ⊤ ∨ V (2 • diracConfig x) = ⊤ := by
   rw [isSimplePotential_iff]; refine forall_congr' fun x ↦ ?_
@@ -403,8 +346,6 @@ private lemma condBoltzmann_diracConfig_diracConfig_add_eq_zero {X : Type*} {V :
     obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero hmne
     dsimp only; rw [← two_smul ℕ (diracConfig x), h2, hm, succ_nsmul, WithTop.add_top]
 
-/-- Under a simple potential, $\kappa(\mathbf n \mid \mathbf b) = 0$ whenever $\mathbf n$ is not
-conditionally simple relative to $\mathbf b$. -/
 theorem IsSimplePotential.condBoltzmann_eq_zero_of_not_isCondSimpleConfig {X : Type*}
     {V : Potential X} (hV : IsSimplePotential V) {n b : X →₀ ℕ}
     (hnb : ¬ IsCondSimpleConfig n b) :
@@ -429,32 +370,24 @@ theorem IsSimplePotential.condBoltzmann_eq_zero_of_not_isCondSimpleConfig {X : T
     rw [← hn, condBoltzmann_add_left]; conv_lhs => rw [← hb]
     rw [add_left_comm, condBoltzmann_diracConfig_diracConfig_add_eq_zero hV, zero_mul]
 
-/-- Under a simple potential, $\kappa(\mathbf n) = 0$ whenever $\mathbf n$ is not simple. -/
 theorem IsSimplePotential.boltzmannFactor_eq_zero_of_not_isSimpleConfig {X : Type*}
     {V : Potential X} (hV : IsSimplePotential V) {n : X →₀ ℕ} (hn : ¬ IsSimpleConfig n) :
     boltzmannFactor V n = 0 := by
   rw [boltzmannFactor_def]
   exact hV.condBoltzmann_eq_zero_of_not_isCondSimpleConfig (by simpa using hn)
 
-/-- Simplicity of a potential is equivalent to vanishing of $\kappa(\mathbf n)$ on all non-simple
-configurations $\mathbf n \notin \mathbf F$. -/
 theorem isSimplePotential_iff_boltzmannFactor_eq_zero {X : Type*} {V : Potential X} :
     IsSimplePotential V ↔ ∀ n : X →₀ ℕ, ¬ IsSimpleConfig n → boltzmannFactor V n = 0 := by
   refine ⟨fun hV _ hn ↦ hV.boltzmannFactor_eq_zero_of_not_isSimpleConfig hn, fun h ↦ ?_⟩
   rw [isSimplePotential_iff]
   exact fun x ↦ h (2 • diracConfig x) fun hs ↦ by have hx := isSimpleConfig_iff.mp hs x; simp at hx
 
-/-! ### 2. Convolutional Boltzmann Factors and Möbius/Clique Formulas -/
-
-/-- The convolutional Boltzmann factor at $\mathbf m = 0$ is the convolution unit. -/
 @[simp]
 theorem convBoltzmann_zero_left {X : Type*} (V : Potential X) (n b : X →₀ ℕ) :
     convBoltzmann V 0 n b = convOne n := by
   rw [convBoltzmann_apply, shiftDeriv_zero]
   exact congrFun (convInv_poissonConv_self (condBoltzmann_zero_left V b)) n
 
-/-- Evaluating $\psi(\mathbf m, \mathbf n \mid \mathbf b)$ at $\mathbf n = 0$ recovers
-$\kappa(\mathbf m \mid \mathbf b)$. -/
 @[simp]
 theorem convBoltzmann_zero_middle {X : Type*} (V : Potential X) (m b : X →₀ ℕ) :
     convBoltzmann V m 0 b = condBoltzmann V m b := by
@@ -467,8 +400,6 @@ private lemma shiftDeriv_condBoltzmann_eq_smul {X : Type*} (V : Potential X) (m 
   ext k
   rw [shiftDeriv_apply, Pi.smul_apply, smul_eq_mul, add_comm m k, condBoltzmann_add_left, mul_comm]
 
-/-- Under a simple potential, $\psi(\mathbf m, \mathbf n \mid \mathbf b) = 0$ whenever $\mathbf m$
-is not conditionally simple relative to $\mathbf b$. -/
 theorem IsSimplePotential.convBoltzmann_eq_zero_of_not_isCondSimpleConfig {X : Type*}
     {V : Potential X} (hV : IsSimplePotential V) {m b : X →₀ ℕ}
     (hmb : ¬ IsCondSimpleConfig m b) (n : X →₀ ℕ) :
@@ -476,8 +407,6 @@ theorem IsSimplePotential.convBoltzmann_eq_zero_of_not_isCondSimpleConfig {X : T
   rw [convBoltzmann_apply, shiftDeriv_condBoltzmann_eq_smul,
     hV.condBoltzmann_eq_zero_of_not_isCondSimpleConfig hmb, zero_smul, poissonConv_zero]; rfl
 
-/-- Under a simple potential, $\xi_\Lambda(\mathbf m \mid \mathbf b) = 0$ whenever $\mathbf m$ is
-not conditionally simple relative to $\mathbf b$. -/
 theorem IsSimplePotential.absCorrSeries_eq_zero_of_not_isCondSimpleConfig {X : Type*}
     {V : Potential X} (hV : IsSimplePotential V) (z : X → ℂ) (Λ : Set X) {m b : X →₀ ℕ}
     (hmb : ¬ IsCondSimpleConfig m b) :
@@ -485,9 +414,6 @@ theorem IsSimplePotential.absCorrSeries_eq_zero_of_not_isCondSimpleConfig {X : T
   rw [absCorrSeries_def, poissonEvalENNReal_def]
   simp [hV.convBoltzmann_eq_zero_of_not_isCondSimpleConfig hmb]
 
-/-- Conditional convolution identity $\psi(\mathbf m + \mathbf n, \bullet \mid \mathbf b) =
-\psi(\mathbf m, \bullet \mid \mathbf n + \mathbf b) \ast
-\psi(\mathbf n, \bullet \mid \mathbf b)$. -/
 theorem convBoltzmann_add_left {X : Type*} (V : Potential X) (m n l b : X →₀ ℕ) :
     convBoltzmann V (m + n) l b =
       poissonConv (fun k ↦ convBoltzmann V m k (n + b)) (fun k ↦ convBoltzmann V n k b) l := by
@@ -510,7 +436,6 @@ theorem convBoltzmann_add_left {X : Type*} (V : Potential X) (m n l b : X →₀
     ← poissonConv_assoc (convInv (fun k ↦ condBoltzmann V k (n + b))),
     convInv_poissonConv_self (condBoltzmann_zero_left V (n + b)), convOne_poissonConv]
 
-/-- Partition-convolution expansion of $\psi(\mathbf x, \bullet \mid \mathbf b)$. -/
 theorem convBoltzmann_tupleConfig_eq_sum_univPartitions {J X : Type*} [Fintype J]
     (V : Potential X) (xs : J → X) (l b : X →₀ ℕ) :
     convBoltzmann V (tupleConfig xs) l b =
@@ -529,7 +454,6 @@ theorem convBoltzmann_tupleConfig_eq_sum_univPartitions {J X : Type*} [Fintype J
   rw [← poissonConv_assoc, convInv_poissonConv_self (condBoltzmann_zero_left V b),
     convOne_poissonConv]
 
-/-- Möbius inverse formula for $D^{\mathbf x} \varphi(\bullet \mid \mathbf b)$. -/
 theorem shiftDeriv_tupleConfig_condUrsell_eq_sum_univPartitions {J X : Type*} [Fintype J]
     [Nonempty J] (V : Potential X) (xs : J → X) (b : X →₀ ℕ) :
     shiftDeriv (tupleConfig xs) (fun k ↦ condUrsell V k b) =
@@ -544,16 +468,12 @@ theorem shiftDeriv_tupleConfig_condUrsell_eq_sum_univPartitions {J X : Type*} [F
   refine Finset.sum_congr rfl fun P _ ↦ ?_
   congr 2; funext B; ext k; exact (convBoltzmann_apply V (tupleSubConfig xs B.1) k b).symm
 
-/-- Single-site convolutional Boltzmann identity $\psi(\delta_x, \mathbf n \mid \mathbf b) =
-\varphi(\delta_x + \mathbf n \mid \mathbf b)$. -/
 theorem convBoltzmann_diracConfig {X : Type*} (V : Potential X) (x : X) (n b : X →₀ ℕ) :
     convBoltzmann V (diracConfig x) n b = condUrsell V (diracConfig x + n) b := by
   have hd := congrFun (shiftDeriv_dirac_convLog x (h := fun k ↦ condBoltzmann V k b)
     (condBoltzmann_zero_left V b)) n
   rw [shiftDeriv_apply] at hd; rw [convBoltzmann_apply, ← hd, condUrsell_apply]
 
-/-- Unconditional single-site identity $\psi(\delta_x, \mathbf n \mid 0) =
-(D^x \varphi)(\mathbf n)$. -/
 theorem convBoltzmann_diracConfig_zero {X : Type*} (V : Potential X) (x : X) (n : X →₀ ℕ) :
     convBoltzmann V (diracConfig x) n 0 = shiftDeriv (diracConfig x) (ursellFun V) n := by
   rw [convBoltzmann_diracConfig, shiftDeriv_apply, ursellFun_def]
@@ -594,9 +514,6 @@ private lemma existsUnique_discrete_univPartition (J : Type*) [Fintype J] :
   exact ⟨P, (Finset.mem_filter.mp hP).2,
     fun Q hQ ↦ huni Q (Finset.mem_filter.mpr ⟨mem_univPartitions Q, hQ⟩)⟩
 
-/-- Hard-core clique shift-derivation identity
-$D^{m \delta_x} \varphi(\bullet \mid \mathbf b) = (-1)^{m-1} (m-1)! \,
-\psi(\delta_x, \bullet \mid \mathbf b)^{\ast m}$ for $m \ge 1$ under a simple potential. -/
 theorem IsSimplePotential.shiftDeriv_nsmul_diracConfig_condUrsell {X : Type*} {V : Potential X}
     (hV : IsSimplePotential V) {m : ℕ} (hm : 1 ≤ m) (x : X) (b : X →₀ ℕ) :
     shiftDeriv (m • diracConfig x) (fun k ↦ condUrsell V k b) =

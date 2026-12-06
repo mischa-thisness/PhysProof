@@ -32,21 +32,7 @@ import TauCeti.NumberTheory.LSeries.Conjugate
 import TauCeti.NumberTheory.LSeries.RiemannZeta
 import TauCeti.Analysis.Calculus.Deriv.Fract
 
-/-!
-# Explicit Growth, Reflection, and Vertical-Line Bounds for the Riemann Zeta Function
-
-This module develops explicit analytic bounds for `riemannZeta` and its entire completion
-`TauCeti.LFunctions.zetaEntireCompletion`:
-
-1. **First-order Euler–Maclaurin continuation** on `Re s > 0`, `s ≠ 1`:
-   $$\zeta(s) = \frac{1}{s - 1} + s \int_1^\infty (1 - \{t\})\, t^{-(s + 1)}\, dt,$$
-   yielding explicit norm bounds on `Re s > 0` and `Re s ≥ 2`, together with a global order-1
-   growth bound on `zetaEntireCompletion`.
-2. **Schwarz reflection symmetry** (`riemannZeta_conj`, `zetaEntireCompletion_conj`), explicit
-   polynomial growth on `Re s ≥ -1/2`, `|Im s| ≥ 2` (`norm_riemannZeta_le_of_neg_half_le_re`),
-   and an explicit bound on `‖logDeriv riemannZeta (-1/2 + t * I)‖` via
-   `logDeriv_riemannZeta_one_sub`.
--/
+/-! Explicit Growth, Reflection, and Vertical-Line Bounds for the Riemann Zeta Function — This module develops explicit analytic bounds for `riemannZeta` and its entire completion. -/
 
 @[expose] public section
 
@@ -55,13 +41,8 @@ open scoped ComplexConjugate
 
 namespace ExplicitPrimeAbundancy
 
-/-! ### 1. First-order Euler–Maclaurin continuation and explicit zeta bounds -/
-
 section ZetaBounds
 
-/-- On `Re s > 0`, each unit interval `[n, n + 1]` (`n ≥ 1`) satisfies the first-order
-Euler–Maclaurin identity
-`n^{-s} - ∫_n^{n+1} t^{-s} dt = s ∫_n^{n+1} (n + 1 - t) t^{-(s+1)} dt`. -/
 private lemma riemannZeta_em_step {s : ℂ} {n : ℕ} (hn : 1 ≤ n) :
     ((n : ℂ) ^ (-s)) - ∫ t in (n : ℝ)..(n + 1 : ℝ), (t : ℂ) ^ (-s) =
       s * ∫ t in (n : ℝ)..(n + 1 : ℝ),
@@ -116,7 +97,6 @@ private lemma riemannZeta_em_step {s : ℂ} {n : ℕ} (hn : 1 ≤ n) :
   rw [hcast] at hibp
   linear_combination hibp
 
-/-- On `(n, n + 1)`, `1 - Int.fract t = n + 1 - t`. -/
 private lemma one_sub_fract_eq_on_Ioo {n : ℕ} {t : ℝ}
     (ht : t ∈ Set.Ioo (n : ℝ) (n + 1 : ℝ)) :
     1 - Int.fract t = (n : ℝ) + 1 - t := by
@@ -126,7 +106,6 @@ private lemma one_sub_fract_eq_on_Ioo {n : ℕ} {t : ℝ}
   push_cast
   ring
 
-/-- Integrability of `(1 - {t}) * t^{-(s+1)}` on `(1, ∞)` for `Re s > 0`. -/
 private lemma integrableOn_one_sub_fract_mul_cpow {s : ℂ} (hs : 0 < s.re) :
     IntegrableOn (fun t : ℝ ↦ ((1 - Int.fract t : ℝ) : ℂ) * (t : ℂ) ^ (-(s + 1)))
       (Set.Ioi (1 : ℝ)) := by
@@ -144,7 +123,6 @@ private lemma integrableOn_one_sub_fract_mul_cpow {s : ℂ} (hs : 0 < s.re) :
     rw [hre]
     exact mul_le_of_le_one_left (Real.rpow_nonneg ht0.le _) (by linarith [Int.fract_nonneg t])
 
-/-- Holomorphy of `s ↦ ∫_{1}^∞ (1 - {t}) t^{-(s+1)} dt` on `{s : ℂ | 0 < s.re}`. -/
 private lemma differentiableOn_em_integral :
     DifferentiableOn ℂ
       (fun s : ℂ ↦ ∫ t in Set.Ioi (1 : ℝ),
@@ -236,9 +214,6 @@ private lemma differentiableOn_em_integral :
       ring)
   exact h.2
 
-/-- **First-order Euler–Maclaurin formula for the Riemann zeta function.**
-For every `s` with `0 < s.re` and `s ≠ 1`,
-$$\zeta(s) = \frac{1}{s - 1} + s \int_1^\infty (1 - \{t\})\, t^{-(s + 1)}\, dt.$$ -/
 theorem riemannZeta_eq_inv_sub_one_add_integral {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1) :
     riemannZeta s = (s - 1)⁻¹ +
       s * ∫ t in Set.Ioi (1 : ℝ), ((1 - Int.fract t : ℝ) : ℂ) * (t : ℂ) ^ (-(s + 1)) := by
@@ -393,8 +368,6 @@ theorem riemannZeta_eq_inv_sub_one_add_integral {s : ℂ} (hs : 0 < s.re) (hs1 :
   field_simp [hs1']
   linear_combination h.symm
 
-/-- Elementary explicit bound on `‖ζ(s)‖` in the right half-plane `Re s > 0`, `s ≠ 1`:
-`‖ζ(s)‖ ≤ ‖s - 1‖⁻¹ + ‖s‖ / s.re`. -/
 theorem norm_riemannZeta_le_of_re_pos {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1) :
     ‖riemannZeta s‖ ≤ ‖s - 1‖⁻¹ + ‖s‖ / s.re := by
   rw [riemannZeta_eq_inv_sub_one_add_integral hs hs1]
@@ -422,8 +395,6 @@ theorem norm_riemannZeta_le_of_re_pos {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1) 
           have h1 : -(s.re + 1) + 1 = -s.re := by ring
           rw [h1, Real.one_rpow, neg_div, div_neg, neg_neg, mul_one_div]
 
-/-- Explicit bound on `(s - 1) * ζ(s)` for `0 < s.re` (including at `s = 1` via `riemannZeta₁`):
-`‖riemannZeta₁ s‖ ≤ 1 + ‖s - 1‖ * ‖s‖ / s.re`. -/
 theorem norm_riemannZeta₁_le_of_re_pos {s : ℂ} (hs : 0 < s.re) :
     ‖riemannZeta₁ s‖ ≤ 1 + ‖s - 1‖ * ‖s‖ / s.re := by
   rcases eq_or_ne s 1 with rfl | hs1
@@ -439,8 +410,6 @@ theorem norm_riemannZeta₁_le_of_re_pos {s : ℂ} (hs : 0 < s.re) :
           mul_le_mul_of_nonneg_left h1 (norm_nonneg _)
       _ = 1 + ‖s - 1‖ * ‖s‖ / s.re := by field_simp [hne]
 
-/-- On `Re s ≥ 2`, `‖ζ(s) - 1‖ ≤ π^2 / 6 - 1 < 2 / 3`, hence `1 / 3 ≤ (ζ(s)).re` and
-`‖ζ(s)‖ ≤ 2`. -/
 theorem norm_riemannZeta_sub_one_le_of_two_le_re {s : ℂ} (hs : 2 ≤ s.re) :
     ‖riemannZeta s - 1‖ ≤ π ^ 2 / 6 - 1 := by
   have hs1 : 1 < s.re := by linarith
@@ -488,7 +457,6 @@ theorem norm_riemannZeta_sub_one_le_of_two_le_re {s : ℂ} (hs : 2 ≤ s.re) :
   rw [heq]
   linarith
 
-/-- On `Re s ≥ 2`, `1 / 3 ≤ (ζ(s)).re`. -/
 theorem third_le_re_riemannZeta_of_two_le_re {s : ℂ} (hs : 2 ≤ s.re) :
     (1 / 3 : ℝ) ≤ (riemannZeta s).re := by
   have h1 := norm_riemannZeta_sub_one_le_of_two_le_re hs
@@ -499,7 +467,6 @@ theorem third_le_re_riemannZeta_of_two_le_re {s : ℂ} (hs : 2 ≤ s.re) :
   rw [sub_re, one_re] at habs
   linarith [(abs_le.mp habs).1]
 
-/-- On `Re s ≥ 2`, `‖ζ(s)‖ ≤ 2`. -/
 theorem norm_riemannZeta_le_two_of_two_le_re {s : ℂ} (hs : 2 ≤ s.re) :
     ‖riemannZeta s‖ ≤ 2 := by
   have h1 := norm_riemannZeta_sub_one_le_of_two_le_re hs
@@ -509,20 +476,16 @@ theorem norm_riemannZeta_le_two_of_two_le_re {s : ℂ} (hs : 2 ≤ s.re) :
     _ ≤ 1 + 1 := by rw [norm_one]; linarith
     _ = 2 := by norm_num
 
-/-- On `0 < z.re`, `|z.arg| ≤ π / 2`. -/
 private lemma abs_arg_le_pi_div_two_of_re_pos {z : ℂ} (hz : 0 < z.re) :
     |z.arg| ≤ π / 2 :=
   Complex.abs_arg_le_pi_div_two_iff.mpr hz.le
 
-/-- For any complex number `z`, `0 ≤ z.im * z.arg`. -/
 lemma im_mul_arg_nonneg (z : ℂ) : 0 ≤ z.im * z.arg := by
   rcases lt_trichotomy z.im 0 with h | h | h
   · exact mul_nonneg_of_nonpos_of_nonpos h.le (Complex.arg_neg_iff.mpr h).le
   · simp [h]
   · exact mul_nonneg h.le (Complex.arg_nonneg_iff.mpr h.le)
 
-/-- Stirling upper bound for `‖Γ(z)‖` in the right half-plane `0 < z.re`:
-`log ‖Γ(z)‖ ≤ (z.re - 1 / 2) * log ‖z‖ - z.re + log (2π) / 2 + 2 / ‖z‖`. -/
 theorem log_norm_Gamma_le_of_re_pos {z : ℂ} (hz : 0 < z.re) :
     Real.log ‖Complex.Gamma z‖ ≤
       (z.re - 1 / 2) * Real.log ‖z‖ - z.re + Real.log (2 * π) / 2 + 2 / ‖z‖ := by
@@ -535,8 +498,6 @@ theorem log_norm_Gamma_le_of_re_pos {z : ℂ} (hz : 0 < z.re) :
   have h1 := (abs_le.mp hst).2
   linarith [im_mul_arg_nonneg z]
 
-/-- Global order-1 growth bound on `ξ(s) = TauCeti.LFunctions.zetaEntireCompletion s`:
-for all `s : ℂ`, `‖ξ(s)‖ ≤ exp (2 * (‖s‖ + 2) * log (‖s‖ + 2) + 14)`. -/
 theorem norm_zetaEntireCompletion_le (s : ℂ) :
     ‖TauCeti.LFunctions.zetaEntireCompletion s‖ ≤
       Real.exp (2 * (‖s‖ + 2) * Real.log (‖s‖ + 2) + 14) := by
@@ -716,11 +677,8 @@ theorem norm_zetaEntireCompletion_le (s : ℂ) :
 
 end ZetaBounds
 
-/-! ### 2. Conjugation symmetry, strip growth on `Re s ≥ -1/2`, and `ζ'/ζ` on `Re s = -1/2` -/
-
 section ReflectionAndVerticalBounds
 
-/-- Schwarz reflection for `Gammaℝ`: `Gammaℝ (conj s) = conj (Gammaℝ s)`. -/
 theorem Gammaℝ_conj (s : ℂ) : Gammaℝ (conj s) = conj (Gammaℝ s) := by
   rw [Gammaℝ_def, Gammaℝ_def, map_mul,
     show conj s / 2 = conj (s / 2) by rw [map_div₀, map_ofNat], Complex.Gamma_conj]
@@ -732,7 +690,6 @@ theorem Gammaℝ_conj (s : ℂ) : Gammaℝ (conj s) = conj (Gammaℝ s) := by
   rw [Complex.conj_ofReal, map_div₀, map_neg, map_ofNat] at h1
   exact h1
 
-/-- Schwarz reflection for `riemannZeta₁`: `riemannZeta₁ (conj s) = conj (riemannZeta₁ s)`. -/
 theorem riemannZeta₁_conj (s : ℂ) : riemannZeta₁ (conj s) = conj (riemannZeta₁ s) := by
   have hdiff : DifferentiableOn ℂ (fun z : ℂ ↦ conj (riemannZeta₁ (conj z))) Set.univ :=
     (TauCeti.differentiableOn_conj_conj differentiable_riemannZeta₁.differentiableOn).mono
@@ -763,14 +720,12 @@ theorem riemannZeta₁_conj (s : ℂ) : riemannZeta₁ (conj s) = conj (riemannZ
     (Set.mem_univ (2 : ℂ)) heq (Set.mem_univ s)
   simpa [Complex.conj_conj] using congrArg conj h
 
-/-- Schwarz reflection for `riemannZeta` away from `s = 1`. -/
 theorem riemannZeta_conj {s : ℂ} (hs : s ≠ 1) :
     riemannZeta (conj s) = conj (riemannZeta s) := by
   have hcs : conj s ≠ 1 := fun h ↦ hs (by simpa using congrArg conj h)
   rw [riemannZeta_eq_inv_sub_mul hcs, riemannZeta_eq_inv_sub_mul hs,
     riemannZeta₁_conj s, map_mul, map_inv₀, map_sub, map_one]
 
-/-- Schwarz reflection for `TauCeti.LFunctions.zetaEntireCompletion`. -/
 theorem zetaEntireCompletion_conj (s : ℂ) :
     TauCeti.LFunctions.zetaEntireCompletion (conj s) =
       conj (TauCeti.LFunctions.zetaEntireCompletion s) := by
@@ -812,7 +767,6 @@ theorem zetaEntireCompletion_conj (s : ℂ) :
     (Set.mem_univ (2 : ℂ)) heq (Set.mem_univ s)
   simpa [Complex.conj_conj] using congrArg conj h
 
-/-- For `w` with `0 < w.re`, `|w.im| * (π / 2 - |w.arg|) ≤ (π / 2) * w.re`. -/
 lemma abs_im_mul_pi_div_two_sub_abs_arg_le {w : ℂ} (hw : 0 < w.re) :
     |w.im| * (π / 2 - |w.arg|) ≤ (π / 2) * w.re := by
   have hw0 : w ≠ 0 := fun h ↦ by simp [h] at hw
@@ -836,8 +790,6 @@ lemma abs_im_mul_pi_div_two_sub_abs_arg_le {w : ℂ} (hw : 0 < w.re) :
         refine mul_le_mul_of_nonneg_left ((div_le_one hnw).mpr him) (by positivity)
     _ = (π / 2) * w.re := mul_one _
 
-/-- Explicit polynomial bound for `ζ(s)` on `Re s ≥ -1 / 2`, `|Im s| ≥ 2`:
-`‖riemannZeta s‖ ≤ 200 * (|s.im| + 2) ^ 2`. -/
 theorem norm_riemannZeta_le_of_neg_half_le_re {s : ℂ}
     (hre : -(1 / 2 : ℝ) ≤ s.re) (him : 2 ≤ |s.im|) :
     ‖riemannZeta s‖ ≤ 200 * (|s.im| + 2) ^ 2 := by
@@ -991,7 +943,6 @@ theorem norm_riemannZeta_le_of_neg_half_le_re {s : ℂ}
       _ = 180 * (|s.im| + 2) ^ 2 := by ring
       _ ≤ 200 * (|s.im| + 2) ^ 2 := by nlinarith [abs_nonneg s.im]
 
-/-- Identity `‖Complex.tan (3 * π / 4 + y * I)‖ = 1` for every real `y`. -/
 lemma norm_tan_three_pi_div_four_add_mul_I (y : ℝ) :
     ‖Complex.tan ((3 * π / 4 : ℝ) + (y : ℂ) * I)‖ = 1 := by
   set z : ℂ := ((3 * π / 4 : ℝ) : ℂ) + (y : ℂ) * I
@@ -1036,8 +987,6 @@ lemma norm_tan_three_pi_div_four_add_mul_I (y : ℝ) :
   rw [Complex.tan_eq_sin_div_cos, norm_div, Complex.norm_def, Complex.norm_def,
     hns_sin, ← hns_cos, div_self (Real.sqrt_pos.mpr hpos).ne']
 
-/-- Explicit bound on `‖logDeriv riemannZeta (-1 / 2 + t * I)‖` for every real `t`:
-`‖logDeriv riemannZeta (-1 / 2 + t * I)‖ ≤ Real.log (|t| + 2) + 28`. -/
 theorem norm_logDeriv_riemannZeta_neg_half (t : ℝ) :
     ‖logDeriv riemannZeta (-(1 / 2 : ℂ) + (t : ℂ) * I)‖ ≤ Real.log (|t| + 2) + 28 := by
   set s : ℂ := (3 / 2 : ℂ) - (t : ℂ) * I

@@ -1,16 +1,8 @@
 import PhysProof.Physics.QFT.Constructive.WilsonLinkReflection
 import PhysProof.Physics.QFT.Constructive.WilsonLinkHaar
 
-/-!
-# Odd Wilson rectangles from link-reflected open staples
+/-! Odd Wilson rectangles from link-reflected open staples — The mirror passes through links. -/
 
-The mirror passes through links. Two open staples therefore require the two
-actual crossing-link connectors to make a closed rectangle. This file retains
-the original ordered rectangle convention and proves the exact group identity
-before taking its normalized real trace.
--/
-
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.WilsonLinkRectangle
 
@@ -20,7 +12,6 @@ open WilsonLinkReflection WilsonRectangleAudit WilsonLinkHaar
 
 variable {N d L : ℕ}
 
-/-- A staple based on the positive boundary plane reflects below that plane. -/
 theorem stapleHolonomy_linkReflect (x : Site d L) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 1) (I b : ℕ) (U : ConfigSpace N (Edge d L)) :
     stapleHolonomy x μ ν I b (linkReflectConfig ν U) =
@@ -32,8 +23,6 @@ theorem stapleHolonomy_linkReflect (x : Site d L) (μ ν : Fin d) (hμ : μ ≠ 
     linkReflectSite_shiftBy_normal, linkReflectSite_shiftBy_tangent ν x μ hμ,
     linkReflectSite_plane_one ν x hx, backBy_back, backBy_shiftBy_comm, backBy_back, inv_inv]
 
-/-- The actual crossing connectors complete the two reflected staples into the
-inverse of the original rectangle, up to conjugation by its lower normal leg. -/
 theorem connector_pair_holonomy (x : Site d L) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 1) (I a b : ℕ) (U : ConfigSpace N (Edge d L)) :
     U (back x ν, ν) * stapleHolonomy x μ ν I a U *
@@ -59,7 +48,6 @@ theorem connector_pair_holonomy (x : Site d L) (μ ν : Fin d) (hμ : μ ≠ ν)
   simp [forwardLeg, edgeFactor, shift_back]
   group
 
-/-- Taking the trace gives the unchanged odd-extent rectangle observable. -/
 theorem connector_pair_observable (x : Site d L) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 1) (I a b : ℕ) (U : ConfigSpace N (Edge d L)) :
     normalizedTrace (U (back x ν, ν) * stapleHolonomy x μ ν I a U *
@@ -69,7 +57,6 @@ theorem connector_pair_observable (x : Site d L) (μ ν : Fin d) (hμ : μ ≠ �
   rw [connector_pair_holonomy x μ ν hμ hx, normalizedTrace_inv_conj]
   rfl
 
-/-- The crossing-connector pairing is integrable under the actual Wilson law. -/
 theorem integrable_connector_pair [NeZero L]
     (P : Finset (Fin 4 → Edge d L × Bool)) (β : ℝ)
     (x : Site d L) (μ ν : Fin d) (hμ : μ ≠ ν) (hx : x ν = 1) (I a b : ℕ) :
@@ -81,7 +68,6 @@ theorem integrable_connector_pair [NeZero L]
   simp_rw [connector_pair_observable x μ ν hμ hx]
   exact integrable_loopObservable P β _
 
-/-- Full-law expectation is the existing rectangle expectation at its original base. -/
 theorem integral_connector_pair_torus [NeZero L] (β : ℝ)
     (x : Site d L) (μ ν : Fin d) (hμ : μ ≠ ν) (hx : x ν = 1) (I a b : ℕ) :
     (∫ U, normalizedTrace
@@ -93,7 +79,6 @@ theorem integral_connector_pair_torus [NeZero L] (β : ℝ)
   simp_rw [connector_pair_observable x μ ν hμ hx]
   exact wilsonW_base_eq β (backBy x ν (b + 1)) x μ ν I (a + b + 1)
 
-/-- A normal leg of height at most one uses only the positive internal normal links. -/
 theorem normal_leg_internal (ν : Fin d) (x : Site d 4) (hx : x ν = 1)
     (a : ℕ) (ha : a ≤ 1) {eb : Edge d 4 × Bool} (heb : eb ∈ forwardLeg x ν a) :
     if eb.1.2 = ν then eb.1.1 ν = 1 else eb.1.1 ν = 1 ∨ eb.1.1 ν = 2 := by
@@ -103,7 +88,6 @@ theorem normal_leg_internal (ν : Fin d) (x : Site d 4) (hx : x ν = 1)
   subst k
   simp [shiftBy, hx]
 
-/-- Tangent legs at the two positive levels remain internal, including winding widths. -/
 theorem tangent_leg_internal (ν μ : Fin d) (hμ : μ ≠ ν)
     (x : Site d 4) (hx : x ν = 1) (a : ℕ) (ha : a ≤ 1) (I : ℕ)
     {eb : Edge d 4 × Bool} (heb : eb ∈ forwardLeg (shiftBy x ν a) μ I) :
@@ -112,7 +96,6 @@ theorem tangent_leg_internal (ν μ : Fin d) (hμ : μ ≠ ν)
   have ha01 : a = 0 ∨ a = 1 := by omega
   rcases ha01 with rfl | rfl <;> norm_num [shiftBy, hx, hμ, hμ.symm]
 
-/-- Every stored label of a height-zero or height-one staple is a positive internal link. -/
 theorem staple_internal (x : Site d 4) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 1) (I a : ℕ) (ha : a ≤ 1)
     {eb : Edge d 4 × Bool} (heb : eb ∈ staple x μ ν I a) :
@@ -126,7 +109,6 @@ theorem staple_internal (x : Site d 4) (μ ν : Fin d) (hμ : μ ≠ ν)
       (S := {e | if e.2 = ν then e.1 ν = 1 else e.1 ν = 1 ∨ e.1 ν = 2})
       (fun _ h => normal_leg_internal ν _ hy a ha h) h
 
-/-- Positive internal links determine the entire staple transport. -/
 theorem stapleHolonomy_eq_of_internal (x : Site d 4) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 1) (I a : ℕ) (ha : a ≤ 1) (U V : ConfigSpace N (Edge d 4))
     (hUV : ∀ e, (if e.2 = ν then e.1 ν = 1 else e.1 ν = 1 ∨ e.1 ν = 2) → U e = V e) :
@@ -136,7 +118,6 @@ theorem stapleHolonomy_eq_of_internal (x : Site d 4) (μ ν : Fin d) (hμ : μ �
     U V (fun e he => hUV e he) _
     (fun _ h => staple_internal x μ ν hμ hx I a ha h)
 
-/-- Height two crosses the second mirror and cannot use only internal positive links. -/
 theorem height_two_not_internal :
     ¬ ∀ eb ∈ staple (shift (0 : Site 4 4) 0) 1 0 1 2,
       (if eb.1.2 = 0 then eb.1.1 0 = 1 else eb.1.1 0 = 1 ∨ eb.1.1 0 = 2) := by
@@ -166,14 +147,6 @@ example (β : ℝ) :
       wilsonW (N := 2) (torusPlaquettes 4 4) β (shift (0 : Site 4 4) 1) 0 1 5 2 :=
   integral_connector_pair_torus β _ _ _ (by decide) (by simp [shift, shiftBy]) 5 0 1
 
-#check @connector_pair_holonomy
-#check @integral_connector_pair_torus
-#check @stapleHolonomy_eq_of_internal
-
-/-! The doubled half-link construction now absorbs the crossing connectors into
-endpoint factors of a group-valued function of one half configuration. -/
-
-/-- The internal staple reads only the first half of a glued configuration. -/
 theorem stapleHolonomy_glue (x : Site d 4) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 1) (I a : ℕ) (ha : a ≤ 1) (X Y : HalfConfig N ν) :
     stapleHolonomy x μ ν I a (glue ν X Y) =
@@ -183,7 +156,6 @@ theorem stapleHolonomy_glue (x : Site d 4) (μ ν : Fin d) (hμ : μ ≠ ν)
   change Internal ν e at he
   rw [glue_internal ν X Y ⟨e, he⟩, completion_internal ν X ⟨e, he⟩]
 
-/-- The reflected internal staple reads only the second half. -/
 theorem stapleHolonomy_linkReflect_glue (x : Site d 4) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 1) (I b : ℕ) (hb : b ≤ 1) (X Y : HalfConfig N ν) :
     stapleHolonomy x μ ν I b (linkReflectConfig ν (glue ν X Y)) =
@@ -191,13 +163,11 @@ theorem stapleHolonomy_linkReflect_glue (x : Site d 4) (μ ν : Fin d) (hμ : μ
   rw [linkReflectConfig_glue]
   exact stapleHolonomy_glue x μ ν hμ hx I b hb Y X
 
-/-- The two boundary half-links extend an internal staple to the mirror midpoints. -/
 def extendedStaple (x : Site d 4) (μ ν : Fin d) (hμ : μ ≠ ν) (hx : x ν = 1)
     (I a : ℕ) (X : HalfConfig N ν) : GaugeGroup N :=
   boundary X ⟨x, Or.inl hx⟩ * stapleHolonomy x μ ν I a (completion ν X) *
     (boundary X ⟨shiftBy x μ I, Or.inl (by simp [shiftBy, hμ.symm, hx])⟩)⁻¹
 
-/-- This one-half matrix observable is continuous, hence bounded on the compact half space. -/
 theorem continuous_extendedStaple (x : Site d 4) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 1) (I a : ℕ) :
     Continuous (extendedStaple (N := N) x μ ν hμ hx I a) := by
@@ -214,8 +184,6 @@ theorem measurable_extendedStaple (x : Site d 4) (μ ν : Fin d) (hμ : μ ≠ �
     Measurable (extendedStaple (N := N) x μ ν hμ hx I a) :=
   (continuous_extendedStaple x μ ν hμ hx I a).measurable
 
-/-- Pairing two midpoint-extended staples gives the unchanged rectangle observable
-in the glued configuration. The trace is of an ordered product of matrices. -/
 theorem extendedStaple_pair_observable (x : Site d 4) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 1) (I a b : ℕ) (ha : a ≤ 1) (hb : b ≤ 1) (X Y : HalfConfig N ν) :
     normalizedTrace
@@ -245,7 +213,6 @@ theorem extendedStaple_pair_observable (x : Site d 4) (μ ν : Fin d) (hμ : μ 
       group
     _ = _ := connector_pair_observable x μ ν hμ hx I a b (glue ν X Y)
 
-/-- The matrix pairing is integrable under the normalized interacting doubled law. -/
 theorem integrable_extendedStaple_pair (β : ℝ) (x : Site d 4) (μ ν : Fin d)
     (hμ : μ ≠ ν) (hx : x ν = 1) (I a b : ℕ) (ha : a ≤ 1) (hb : b ≤ 1) :
     Integrable (fun Z : HalfConfig N ν × HalfConfig N ν =>
@@ -256,7 +223,6 @@ theorem integrable_extendedStaple_pair (β : ℝ) (x : Site d 4) (μ ν : Fin d)
     (continuous_loopObservable _).measurable).mpr
       (integrable_loopObservable (torusPlaquettes d 4) β _)
 
-/-- Exact expectation identification for the full Wilson law at every real coupling. -/
 theorem integral_extendedStaple_pair (β : ℝ) (x : Site d 4) (μ ν : Fin d)
     (hμ : μ ≠ ν) (hx : x ν = 1) (I a b : ℕ) (ha : a ≤ 1) (hb : b ≤ 1) :
     (∫ Z : HalfConfig N ν × HalfConfig N ν,
@@ -267,7 +233,6 @@ theorem integral_extendedStaple_pair (β : ℝ) (x : Site d 4) (μ ν : Fin d)
   rw [integral_glue_wilsonGibbs ν β _ (continuous_loopObservable _).measurable]
   exact wilsonW_base_eq β (backBy x ν (b + 1)) x μ ν I (a + b + 1)
 
-/-- Zero tangent width retraces the full extended path, including the endpoint half-links. -/
 theorem extendedStaple_zero_width (x : Site d 4) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 1) (a : ℕ) (X : HalfConfig N ν) :
     extendedStaple x μ ν hμ hx 0 a X = 1 := by
@@ -295,10 +260,6 @@ assert_pure_kernel staple_internal
 assert_pure_kernel stapleHolonomy_eq_of_internal
 assert_pure_kernel height_two_not_internal
 
-#print axioms connector_pair_holonomy
-#print axioms integral_connector_pair_torus
-#print axioms stapleHolonomy_eq_of_internal
-
 assert_pure_kernel stapleHolonomy_glue
 
 assert_pure_kernel stapleHolonomy_linkReflect_glue
@@ -313,11 +274,7 @@ assert_pure_kernel extendedStaple_pair_observable
 
 assert_pure_kernel extendedStaple_zero_width
 
-#print axioms extendedStaple_pair_observable
-#print axioms continuous_extendedStaple
-
 assert_pure_kernel integrable_extendedStaple_pair
 assert_pure_kernel integral_extendedStaple_pair
-#print axioms integral_extendedStaple_pair
 
 end PhysProof.WilsonLinkRectangle

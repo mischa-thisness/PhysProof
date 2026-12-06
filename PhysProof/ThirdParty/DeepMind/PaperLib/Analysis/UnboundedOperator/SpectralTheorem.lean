@@ -32,39 +32,13 @@ import TauCeti.Analysis.InnerProductSpace.Parseval
 import TauCeti.Analysis.InnerProductSpace.ProjValMeasure.DominatedConvergence
 import TauCeti.MeasureTheory.VectorMeasure.Uniqueness
 
-/-!
-# Unbounded Spectral Theorem, Stone's Exponential Formula, and Strong Commutativity
-
-Borel projection-valued spectral measure `LinearPMap.realSpectralPVM` on `ℝ` for unbounded
-self-adjoint operators `A : H →ₗ.[ℂ] H` via the Cayley transform `A.cayley`, with domain, norm,
-inner-product, and resolvent representations, uniqueness, spectral support, bounded commutant,
-Stone's PVM exponential formula (including `2π`-rescaling), five-way strong commutativity
-(`LinearPMap.stronglyCommute_tfae`), atomic eigenbasis formulas, unitary equivalence, bounded
-compatibility, and nontrivial witnesses.
-
-## Main declarations
-
-- `TauCeti.ProjValMeasure`: `diag_integral_apply`, `polarizedComplexMeasure_integral_{right,left}`,
-  `unitaryConj`, `integral_unitaryConj`, `resolventSymbol`, `expISymbol`, `pvmUnitaryGroup`,
-  `isUnitary_pvmUnitaryGroup`, `eigenbasisPVM`.
-- `LinearPMap`: `cayleyInv`, `cayleyMap`, `realSpectralPVM`,
-  `resolvent_eq_integral_realSpectralPVM`, `mem_domain_iff_integrable_sq_realSpectralPVM`,
-  `norm_sq_apply_eq_integral_realSpectralPVM`, `inner_apply_eq_integral_realSpectralPVM`,
-  `eq_realSpectralPVM_of_{integral_resolvent,inner_apply}`,
-  `mem_spectrum_iff_cayleyMap_mem_spectrum`, `intertwines_iff_forall_commute_realSpectralPVM_proj`,
-  `complexGenerator_pvmUnitaryGroup_realSpectralPVM`, `realSpectralPVM_real_smul`,
-  `pvmUnitaryGroup_two_pi_complexGenerator`, `StronglyCommute`, `stronglyCommute_tfae`,
-  `realSpectralPVM_eq_eigenbasisPVM`, `realSpectralPVM_unitaryConj`, `realSpectralPVM_toPMap_top`,
-  `exists_stronglyCommute_euclideanSpace`,
-  `exists_isSelfAdjoint_not_stronglyCommute_euclideanSpace`.
--/
+/-! Unbounded Spectral Theorem, Stone's Exponential Formula, and Strong Commutativity — Borel projection-valued spectral measure `LinearPMap.realSpectralPVM` on `ℝ` for unbounded. -/
 
 public section
 noncomputable section
 
 open MeasureTheory Filter Set Topology
 open scoped InnerProductSpace ENNReal NNReal
-/-! ### General PVM density, unitary conjugation, symbols, and unitary groups -/
 
 namespace TauCeti.ProjValMeasure
 
@@ -74,7 +48,6 @@ variable {X H H' : Type*} [MeasurableSpace X]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   [NormedAddCommGroup H'] [InnerProductSpace ℂ H'] [CompleteSpace H']
 
-/-- The diagonal measure of `P.integral f ξ` has density `‖f x‖ ^ 2` with respect to `P.diag ξ`. -/
 theorem diag_integral_apply (P : ProjValMeasure X H) (f : BoundedBorelFunction X) (ξ : H) :
     P.diag (P.integral f ξ) = (P.diag ξ).withDensity fun x ↦ ENNReal.ofReal (‖f x‖ ^ 2) := by
   refine Measure.ext fun B hB ↦ ?_
@@ -97,7 +70,6 @@ theorem diag_integral_apply (P : ProjValMeasure X H) (f : BoundedBorelFunction X
       exact pow_le_pow_left₀ (norm_nonneg _) (f.norm_coe_le_norm x) 2
     · simp [hx]
 
-/-- Right-multiplication of a polarized spectral measure by `P.integral g` has density `g`. -/
 theorem polarizedComplexMeasure_integral_right (P : ProjValMeasure X H)
     (g : BoundedBorelFunction X) (ψ ξ : H) :
     P.polarizedComplexMeasure ψ (P.integral g ξ) =
@@ -111,7 +83,6 @@ theorem polarizedComplexMeasure_integral_right (P : ProjValMeasure X H)
     ← VectorMeasure.integral_indicator hB]
   congr 1; funext x; by_cases hx : x ∈ B <;> simp [hx]
 
-/-- Left-multiplication of a polarized spectral measure by `P.integral (star g)` has density `g`. -/
 theorem polarizedComplexMeasure_integral_left (P : ProjValMeasure X H)
     (g : BoundedBorelFunction X) (ψ ξ : H) :
     P.polarizedComplexMeasure (P.integral (star g) ψ) ξ =
@@ -125,7 +96,6 @@ theorem polarizedComplexMeasure_integral_left (P : ProjValMeasure X H)
   rw [show P.proj B hB (P.integral g ξ) = P.integral g (P.proj B hB ξ) by
     simpa only [mul_apply_eq_comp] using congrArg (fun T : H →L[ℂ] H ↦ T ξ) hcomm.eq]
 
-/-- Conjugate a projection-valued measure by a unitary equivalence `U : H ≃ₗᵢ[ℂ] H'`. -/
 def unitaryConj (P : ProjValMeasure X H) (U : H ≃ₗᵢ[ℂ] H') : ProjValMeasure X H' where
   proj B hB := U.conjStarAlgEquiv (P.proj B hB)
   diag ξ := P.diag (U.symm ξ)
@@ -144,7 +114,6 @@ theorem unitaryConj_def (P : ProjValMeasure X H) (U : H ≃ₗᵢ[ℂ] H') :
 @[simp] theorem unitaryConj_diag (P : ProjValMeasure X H) (U : H ≃ₗᵢ[ℂ] H') (ξ : H') :
     (P.unitaryConj U).diag ξ = P.diag (U.symm ξ) := (rfl)
 
-/-- Integration against `P.unitaryConj U` is conjugation of integration against `P`. -/
 theorem integral_unitaryConj (P : ProjValMeasure X H) (U : H ≃ₗᵢ[ℂ] H')
     (f : BoundedBorelFunction X) :
     (P.unitaryConj U).integral f = U.conjStarAlgEquiv (P.integral f) := by
@@ -160,7 +129,6 @@ section RealSymbolsAndGroup
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The bounded Borel resolvent symbol `λ ↦ (z - λ)⁻¹` on `ℝ` for nonreal `z : ℂ`. -/
 def resolventSymbol (z : ℂ) (hz : z.im ≠ 0) : BoundedBorelFunction ℝ :=
   BoundedBorelFunction.ofFunction (fun t : ℝ ↦ (z - (t : ℂ))⁻¹)
     ((continuous_const.sub Complex.continuous_ofReal).inv₀ fun t h0 ↦
@@ -172,7 +140,6 @@ def resolventSymbol (z : ℂ) (hz : z.im ≠ 0) : BoundedBorelFunction ℝ :=
 @[simp] theorem resolventSymbol_apply (z : ℂ) (hz : z.im ≠ 0) (t : ℝ) :
     resolventSymbol z hz t = (z - (t : ℂ))⁻¹ := BoundedBorelFunction.ofFunction_apply ..
 
-/-- The bounded Borel unitary character symbol `λ ↦ exp (i t λ)` on `ℝ`. -/
 def expISymbol (t : ℝ) : BoundedBorelFunction ℝ :=
   BoundedBorelFunction.ofFunction (fun x : ℝ ↦ Complex.exp (Complex.I * (t : ℂ) * (x : ℂ)))
     (Complex.continuous_exp.comp
@@ -191,7 +158,6 @@ theorem expISymbol_add (s t : ℝ) : expISymbol (s + t) = expISymbol s * expISym
   ext x; simp only [BoundedBorelFunction.star_apply, expISymbol_apply, RCLike.star_def,
     ← Complex.exp_conj]; congr 1; simp [mul_assoc]
 
-/-- The strongly continuous unitary group `t ↦ ∫ exp(i t λ) dP(λ)` of a Borel PVM `P` on `ℝ`. -/
 def pvmUnitaryGroup (P : ProjValMeasure ℝ H) : TauCeti.Semigroups.StronglyContinuousGroup H where
   toFun t := (P.integral (expISymbol t)).restrictScalars ℝ
   map_zero' := by ext x; simp [expISymbol_zero]
@@ -212,7 +178,6 @@ def pvmUnitaryGroup (P : ProjValMeasure ℝ H) : TauCeti.Semigroups.StronglyCont
 @[simp] theorem pvmUnitaryGroup_apply (P : ProjValMeasure ℝ H) (t : ℝ) (x : H) :
     pvmUnitaryGroup P t x = P.integral (expISymbol t) x := (rfl)
 
-/-- Every `pvmUnitaryGroup P` is a unitary strongly continuous group. -/
 theorem isUnitary_pvmUnitaryGroup (P : ProjValMeasure ℝ H) : (pvmUnitaryGroup P).IsUnitary :=
   TauCeti.Semigroups.StronglyContinuousGroup.IsUnitary.intro fun t x y ↦ by
     rw [pvmUnitaryGroup_apply, pvmUnitaryGroup_apply, ← ContinuousLinearMap.adjoint_inner_right,
@@ -262,7 +227,6 @@ private def lpIndicatorCLM (Λ : ι → ℝ) (E : Set ℝ) :
 private lemma lpIndicatorCLM_apply (Λ : ι → ℝ) (E : Set ℝ) (f : lp (fun _ : ι ↦ ℂ) 2) (i : ι) :
     lpIndicatorCLM Λ E f i = (by classical exact if Λ i ∈ E then f i else 0) := rfl
 
-/-- Atomic projection-valued measure on `ℝ` for a Hilbert basis `e` and eigenvalues `Λ : ι → ℝ`. -/
 def eigenbasisPVM (e : HilbertBasis ι ℂ H) (Λ : ι → ℝ) : ProjValMeasure ℝ H where
   proj E _ := e.repr.symm.toLinearIsometry.toContinuousLinearMap.comp
     ((lpIndicatorCLM Λ E).comp e.repr.toLinearIsometry.toContinuousLinearMap)
@@ -361,8 +325,6 @@ end EigenbasisPVM
 
 end TauCeti.ProjValMeasure
 
-/-! ### Cayley bijection and unbounded spectral theorem -/
-
 namespace LinearPMap
 
 open TauCeti (BoundedBorelFunction ProjValMeasure)
@@ -373,10 +335,8 @@ section CayleyAlgebra
 
 open Complex
 
-/-- The inverse Cayley map `w ↦ Re(i (1 + w) / (1 - w))` mapping `S¹ \ {1}` onto `ℝ`. -/
 def cayleyInv (w : ℂ) : ℝ := (I * (1 + w) / (1 - w)).re
 
-/-- The Cayley map `λ ↦ (λ - i) / (λ + i)` mapping `ℝ` onto `S¹ \ {1}`. -/
 def cayleyMap (t : ℝ) : ℂ := ((t : ℂ) - I) / ((t : ℂ) + I)
 
 theorem cayleyInv_def (w : ℂ) : cayleyInv w = (I * (1 + w) / (1 - w)).re := (rfl)
@@ -451,14 +411,10 @@ private lemma neg_I_sub_cayleyInv_inv {w : ℂ} (hu : w * star w = 1) (hw : w �
 
 end CayleyAlgebra
 
-/-! ### Construction and core properties of `realSpectralPVM` -/
-
 section SpectralTheorem
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The Borel projection-valued spectral measure on `ℝ` of an unbounded self-adjoint operator
-`A : H →ₗ.[ℂ] H`, obtained by pushing `A.cayley.spectralPVM` forward along `cayleyInv`. -/
 def realSpectralPVM (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) : ProjValMeasure ℝ H :=
   have := hA.isStarNormal_cayley
   A.cayley.spectralPVM.map (fun w : _root_.spectrum ℂ A.cayley ↦ cayleyInv (w : ℂ))
@@ -486,7 +442,6 @@ theorem realSpectralPVM_def (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A) :
   have := hA.isStarNormal_cayley
   rw [realSpectralPVM_def, ProjValMeasure.map_diag, A.cayley.spectralPVM_diag]
 
-/-- Change of variables for integrating a bounded Borel symbol against `A.realSpectralPVM hA`. -/
 theorem integral_realSpectralPVM (A : H →ₗ.[ℂ] H) (hA : IsSelfAdjoint A)
     (f : BoundedBorelFunction ℝ) :
     have := hA.isStarNormal_cayley
@@ -555,8 +510,6 @@ private lemma eq_integral_rNegI_sub {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A
   rw [← resolvent_neg_I_eq_integral_realSpectralPVM hA]
   exact (resolvent_smul_sub_apply hA.neg_I_mem_resolventSet x).symm
 
-/-- **Spectral representation of the resolvent**: for nonreal `z : ℂ`,
-`A.resolvent z = (A.realSpectralPVM hA).integral (resolventSymbol z hz)`. -/
 theorem resolvent_eq_integral_realSpectralPVM {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     {z : ℂ} (hz : z.im ≠ 0) :
     A.resolvent z = (A.realSpectralPVM hA).integral (resolventSymbol z hz) := by
@@ -600,8 +553,6 @@ private lemma diag_eq_withDensity_of_mem_domain {A : H →ₗ.[ℂ] H} (hA : IsS
   conv_lhs => rw [eq_integral_rNegI_sub hA x]
   rw [(A.realSpectralPVM hA).diag_integral_apply]; simp_rw [norm_sq_rNegI]
 
-/-- **Norm identity of the unbounded spectral theorem**: for `x ∈ A.domain`,
-`‖A x‖ ^ 2 = ∫ λ, λ ^ 2 ∂((A.realSpectralPVM hA).diag x)`. -/
 theorem norm_sq_apply_eq_integral_realSpectralPVM {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     (x : A.domain) : ‖A x‖ ^ 2 = ∫ t : ℝ, t ^ 2 ∂((A.realSpectralPVM hA).diag (x : H)) := by
   set P := A.realSpectralPVM hA; set y : H := (-Complex.I) • (x : H) - A x
@@ -630,8 +581,6 @@ theorem norm_sq_apply_eq_integral_realSpectralPVM {A : H →ₗ.[ℂ] H} (hA : I
     simpa [y] using hA.isFormalAdjoint.norm_smul_sub_sq (-Complex.I) x
   linarith
 
-/-- **Domain characterization**: `x ∈ A.domain` iff `λ ↦ λ ^ 2` is integrable for
-`(A.realSpectralPVM hA).diag x`. -/
 theorem mem_domain_iff_integrable_sq_realSpectralPVM {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     (x : H) : x ∈ A.domain ↔ Integrable (fun t : ℝ ↦ t ^ 2) ((A.realSpectralPVM hA).diag x) := by
   set P := A.realSpectralPVM hA
@@ -732,7 +681,6 @@ theorem mem_domain_iff_integrable_sq_realSpectralPVM {A : H →ₗ.[ℂ] H} (hA 
           filter_upwards [hmem_ev t] with n hn; simp [hn]) x
     rw [tendsto_nhds_unique h2 h1]; exact resolvent_mem_domain hA.neg_I_mem_resolventSet y
 
-/-- Extended-real `lintegral` form of the domain characterization. -/
 theorem mem_domain_iff_lintegral_sq_lt_top_realSpectralPVM {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     (x : H) :
     x ∈ A.domain ↔ ∫⁻ t : ℝ, ENNReal.ofReal (t ^ 2) ∂((A.realSpectralPVM hA).diag x) < ∞ := by
@@ -742,7 +690,6 @@ theorem mem_domain_iff_lintegral_sq_lt_top_realSpectralPVM {A : H →ₗ.[ℂ] H
     show (fun t : ℝ ↦ ‖t ^ 2‖ₑ) = fun t : ℝ ↦ ENNReal.ofReal (t ^ 2) from
       funext fun t ↦ by rw [← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _)]]
 
-/-- For `x ∈ A.domain` and `ψ : H`, `λ ↦ (λ : ℂ)` is integrable against the polarized measure. -/
 theorem integrable_polarizedComplexMeasure_realSpectralPVM {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     (x : A.domain) (ψ : H) :
     ((A.realSpectralPVM hA).polarizedComplexMeasure ψ (x : H)).Integrable
@@ -751,8 +698,6 @@ theorem integrable_polarizedComplexMeasure_realSpectralPVM {A : H →ₗ.[ℂ] H
     VectorMeasure.integrable_withDensity_mul_iff (rNegI.integrable _), coe_mul_rNegI]
   exact ((-Complex.I) • rNegI - 1).integrable _
 
-/-- **Inner-product spectral representation**: for `x ∈ A.domain` and any `ψ : H`,
-`⟪ψ, A x⟫_ℂ = ∫ᵛ λ, (λ : ℂ) ∂[mul ℝ ℂ; (A.realSpectralPVM hA).polarizedComplexMeasure ψ x]`. -/
 theorem inner_apply_eq_integral_realSpectralPVM {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     (x : A.domain) (ψ : H) :
     ⟪ψ, A x⟫_ℂ = ∫ᵛ t : ℝ, (t : ℂ)
@@ -764,15 +709,11 @@ theorem inner_apply_eq_integral_realSpectralPVM {A : H →ₗ.[ℂ] H} (hA : IsS
     _root_.map_smul P.integral, map_one P.integral, _root_.sub_apply, _root_.smul_apply,
     one_apply_eq_self, ← hxy, sub_sub_cancel]
 
-/-- **Quadratic-form spectral representation**: for `x ∈ A.domain`,
-`⟪x, A x⟫_ℂ = ∫ λ, (λ : ℂ) ∂((A.realSpectralPVM hA).diag x)`. -/
 theorem inner_self_apply_eq_integral_realSpectralPVM {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     (x : A.domain) :
     ⟪(x : H), A x⟫_ℂ = ∫ t : ℝ, (t : ℂ) ∂((A.realSpectralPVM hA).diag (x : H)) := by
   rw [inner_apply_eq_integral_realSpectralPVM hA x (x : H),
     ProjValMeasure.integral_polarizedComplexMeasure_self]
-
-/-! ### Uniqueness of the spectral PVM -/
 
 private def cayleySphere (t : ℝ) : Metric.sphere (0 : ℂ) 1 :=
   ⟨cayleyMap t, mem_sphere_zero_iff_norm.2 (norm_cayleyMap t)⟩
@@ -826,16 +767,12 @@ private lemma eq_of_integral_rNegI_eq {P Q : ProjValMeasure ℝ H}
   simpa [ProjValMeasure.variation_polarizedComplexMeasure_self] using
     congrArg VectorMeasure.variation hveq
 
-/-- **Uniqueness of the spectral PVM (resolvent form)**: a Borel PVM `Q` on `ℝ` whose integral of
-`λ ↦ (-i - λ)⁻¹` equals `A.resolvent (-i)` must be `A.realSpectralPVM hA`. -/
 theorem eq_realSpectralPVM_of_integral_resolvent {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     {Q : ProjValMeasure ℝ H} {hz : (-Complex.I).im ≠ 0}
     (hQ : Q.integral (resolventSymbol (-Complex.I) hz) = A.resolvent (-Complex.I)) :
     Q = A.realSpectralPVM hA :=
   eq_of_integral_rNegI_eq (hQ.trans (resolvent_neg_I_eq_integral_realSpectralPVM hA))
 
-/-- **Uniqueness of the spectral PVM (inner-product form)**: a Borel PVM `Q` on `ℝ` representing
-all matrix elements `⟪ψ, A x⟫_ℂ = ∫ᵛ λ ∂μ_{ψ, x}` for `x ∈ A.domain` equals `realSpectralPVM`. -/
 theorem eq_realSpectralPVM_of_inner_apply {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     {Q : ProjValMeasure ℝ H}
     (hQ : ∀ (x : A.domain) (ψ : H), ⟪ψ, A x⟫_ℂ =
@@ -871,10 +808,6 @@ theorem eq_realSpectralPVM_of_inner_apply {A : H →ₗ.[ℂ] H} (hA : IsSelfAdj
   rw [hLHS, ← hux, inner_sub_right, inner_smul_right, h1, h2,
     ← VectorMeasure.integral_fun_sub hint1 hint2, hsub]; simp
 
-/-! ### Spectral support and bounded commutant -/
-
-/-- **Cayley spectral mapping theorem**:
-`(λ : ℂ) ∈ A.spectrum ↔ cayleyMap λ ∈ spectrum ℂ A.cayley`. -/
 theorem mem_spectrum_iff_cayleyMap_mem_spectrum {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) (t : ℝ) :
     (t : ℂ) ∈ A.spectrum ↔ cayleyMap t ∈ _root_.spectrum ℂ A.cayley := by
   rw [A.mem_spectrum_iff, _root_.spectrum.mem_iff, not_iff_not]
@@ -926,7 +859,6 @@ theorem mem_spectrum_iff_cayleyMap_mem_spectrum {A : H →ₗ.[ℂ] H} (hA : IsS
       rw [mul_apply_eq_comp, one_apply_eq_self] at hTy
       rw [hTy, resolvent_smul_sub_apply hA.neg_I_mem_resolventSet y]
 
-/-- Spectral projections vanish on measurable sets disjoint from `A.spectrum`. -/
 theorem realSpectralPVM_proj_eq_zero_of_disjoint_spectrum {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     {B : Set ℝ} (hB : MeasurableSet B) (hdisj : Disjoint B (Complex.ofReal ⁻¹' A.spectrum)) :
     (A.realSpectralPVM hA).proj B hB = 0 := by
@@ -940,7 +872,6 @@ theorem realSpectralPVM_proj_eq_zero_of_disjoint_spectrum {A : H →ₗ.[ℂ] H}
       cayleyMap_cayleyInv_of_mul_star (spectrum_cayley_mul_star hA w) hne]; exact w.2
   exact Set.disjoint_left.1 hdisj hw hspec
 
-/-- Spectral projections are nonzero on every open subset of `ℝ` meeting `A.spectrum`. -/
 theorem realSpectralPVM_proj_ne_zero_of_isOpen {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     {U : Set ℝ} (hU : IsOpen U) (hne : (U ∩ Complex.ofReal ⁻¹' A.spectrum).Nonempty) :
     (A.realSpectralPVM hA).proj U hU.measurableSet ≠ 0 := by
@@ -963,7 +894,6 @@ theorem realSpectralPVM_proj_ne_zero_of_isOpen {A : H →ₗ.[ℂ] H} (hA : IsSe
       (fun (_ : _root_.spectrum ℂ A.cayley) (hw : _ ∈ V) ↦ hw.2) hV_open.measurableSet
       ((measurable_cayleyInv.comp measurable_subtype_coe) hU.measurableSet) h0)
 
-/-- **Bounded commutant**: `B` intertwines `A` iff `B` commutes with every spectral projection. -/
 theorem intertwines_iff_forall_commute_realSpectralPVM_proj {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     (B : H →L[ℂ] H) :
     A.Intertwines A B ↔
@@ -980,15 +910,12 @@ theorem intertwines_iff_forall_commute_realSpectralPVM_proj {A : H →ₗ.[ℂ] 
   rw [show B (A.resolvent (-Complex.I) x) = A.resolvent (-Complex.I) (B x) by
     simpa only [mul_apply_eq_comp] using congrArg (fun M : H →L[ℂ] H ↦ M x) hR.eq]
 
-/-- `B` intertwines `A` iff `B` commutes with every bounded Borel function of `A`. -/
 theorem intertwines_iff_forall_commute_integral_realSpectralPVM {A : H →ₗ.[ℂ] H}
     (hA : IsSelfAdjoint A) (B : H →L[ℂ] H) :
     A.Intertwines A B ↔
       ∀ f : BoundedBorelFunction ℝ, Commute B ((A.realSpectralPVM hA).integral f) := by
   rw [intertwines_iff_forall_commute_realSpectralPVM_proj hA B,
     (A.realSpectralPVM hA).forall_commute_integral_iff B]
-
-/-! ### Stone's theorem and PVM exponential formula -/
 
 private lemma norm_exp_I_mul_sub_one_le (θ : ℝ) :
     ‖Complex.exp (Complex.I * (θ : ℂ)) - 1‖ ≤ |θ| := by
@@ -1011,8 +938,6 @@ private lemma norm_exp_I_mul_sub_one_le (θ : ℝ) :
         mul_le_mul_of_nonneg_left Real.abs_sin_le_abs (by norm_num)
     _ = |θ| := by rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]; ring
 
-/-- **Stone's theorem PVM generator identity**: the complex generator of
-`pvmUnitaryGroup (A.realSpectralPVM hA)` is `i • A`. -/
 theorem complexGenerator_pvmUnitaryGroup_realSpectralPVM {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) :
     (pvmUnitaryGroup (A.realSpectralPVM hA)).complexGenerator (isUnitary_pvmUnitaryGroup _) =
       Complex.I • A := by
@@ -1081,21 +1006,17 @@ theorem complexGenerator_pvmUnitaryGroup_realSpectralPVM {A : H →ₗ.[ℂ] H} 
   rw [U.complexGenerator_eq_I_smul_stoneGenerator hU,
     ← hA.eq_of_le (U.isSelfAdjoint_stoneGenerator hU) hle]
 
-/-- The Stone generator of `pvmUnitaryGroup (A.realSpectralPVM hA)` is `A`. -/
 theorem stoneGenerator_pvmUnitaryGroup_realSpectralPVM {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) :
     (pvmUnitaryGroup (A.realSpectralPVM hA)).stoneGenerator (isUnitary_pvmUnitaryGroup _) = A := by
   rw [StronglyContinuousGroup.stoneGenerator_def,
     complexGenerator_pvmUnitaryGroup_realSpectralPVM hA, smul_smul]; simp
 
-/-- **Stone's theorem exponential formula**: the unique unitary C₀-group `U` with complex generator
-`i • A` equals `pvmUnitaryGroup (A.realSpectralPVM hA)`. -/
 theorem eq_pvmUnitaryGroup_realSpectralPVM_of_complexGenerator_eq {A : H →ₗ.[ℂ] H}
     (hA : IsSelfAdjoint A) {U : StronglyContinuousGroup H} (hU : U.IsUnitary)
     (hgen : U.complexGenerator hU = Complex.I • A) : U = pvmUnitaryGroup (A.realSpectralPVM hA) :=
   StronglyContinuousGroup.eq_of_complexGenerator_eq hU (isUnitary_pvmUnitaryGroup _)
     (hgen.trans (complexGenerator_pvmUnitaryGroup_realSpectralPVM hA).symm)
 
-/-- Pointwise Stone exponential formula: `U t x = ∫ exp(i t λ) dP_A(λ) x`. -/
 theorem apply_eq_integral_expISymbol_of_complexGenerator_eq {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     {U : StronglyContinuousGroup H} (hU : U.IsUnitary)
     (hgen : U.complexGenerator hU = Complex.I • A) (t : ℝ) (x : H) :
@@ -1103,14 +1024,11 @@ theorem apply_eq_integral_expISymbol_of_complexGenerator_eq {A : H →ₗ.[ℂ] 
   rw [eq_pvmUnitaryGroup_realSpectralPVM_of_complexGenerator_eq hA hU hgen,
     TauCeti.ProjValMeasure.pvmUnitaryGroup_apply]
 
-/-- A nonzero real scalar multiple of a self-adjoint operator is self-adjoint. -/
 theorem isSelfAdjoint_real_smul {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) {c : ℝ} (hc : c ≠ 0) :
     IsSelfAdjoint ((c : ℂ) • A) := by
   rw [LinearPMap.isSelfAdjoint_def, adjoint_smul A (Complex.ofReal_ne_zero.2 hc),
     LinearPMap.isSelfAdjoint_def.1 hA, Complex.conj_ofReal]
 
-/-- Scaling a self-adjoint operator by a nonzero real `c` pushes its spectral PVM forward by
-`λ ↦ c * λ`. -/
 theorem realSpectralPVM_real_smul {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) {c : ℝ} (hc : c ≠ 0) :
     ((c : ℂ) • A).realSpectralPVM (isSelfAdjoint_real_smul hA hc) =
       (A.realSpectralPVM hA).map (fun t : ℝ ↦ c * t)
@@ -1151,8 +1069,6 @@ theorem realSpectralPVM_real_smul {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) 
       inv_mul_cancel₀ hc', one_smul, mul_comm, ← div_eq_mul_inv]
     exact resolvent_smul_sub_apply (hA.mem_resolventSet_of_im_ne_zero hz) ⟨(x : H), x.2⟩
 
-/-- **Rescaled Stone exponential formula** (`2π`-convention): for self-adjoint `A`,
-`t ↦ ∫ exp(2π i t λ) dP_A(λ)` is a unitary C₀-group with complex generator `(2π i) • A`. -/
 theorem pvmUnitaryGroup_two_pi_complexGenerator {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) :
     let P := (A.realSpectralPVM hA).map (fun x : ℝ ↦ (2 * Real.pi) * x)
       (continuous_const.mul continuous_id).measurable
@@ -1165,14 +1081,10 @@ theorem pvmUnitaryGroup_two_pi_complexGenerator {A : H →ₗ.[ℂ] H} (hA : IsS
 
 end SpectralTheorem
 
-/-! ### Strong commutativity -/
-
 section StrongCommutativity
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- Two partial linear maps `A` and `B` **strongly commute** when both are self-adjoint and their
-unitary Cayley transforms commute. -/
 def StronglyCommute (A B : H →ₗ.[ℂ] H) : Prop :=
   IsSelfAdjoint A ∧ IsSelfAdjoint B ∧ Commute A.cayley B.cayley
 
@@ -1208,9 +1120,6 @@ private lemma intertwines_of_commute_pvmUnitaryGroup {C : H →ₗ.[ℂ] H} (hC 
     rw [← happly (T (x : H)) hmem (hdom x), ← happly (x : H) (hdom_eq.symm ▸ x.2) x.2]; exact heq
   rw [_root_.map_smul] at h1; exact (smul_right_injective H Complex.I_ne_zero h1).symm
 
-/-- **Five-way characterization of strong commutativity**: for self-adjoint `A` and `B`,
-strong commutativity, commuting Cayley transforms, commuting spectral projections, commuting Stone
-unitary groups, and commuting nonreal resolvents are all equivalent. -/
 theorem stronglyCommute_tfae {A B : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) (hB : IsSelfAdjoint B) :
     List.TFAE [A.StronglyCommute B, Commute A.cayley B.cayley,
       ∀ (s t : Set ℝ) (hs : MeasurableSet s) (ht : MeasurableSet t),
@@ -1257,14 +1166,10 @@ theorem stronglyCommute_tfae {A B : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) (hB
 
 end StrongCommutativity
 
-/-! ### Eigenbasis / atomic spectral PVM formulas -/
-
 section Eigenbasis
 
 variable {ι H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- If `e` is a Hilbert basis of eigenvectors of a self-adjoint operator `A` with real eigenvalues
-`Λ`, then `A.realSpectralPVM hA = eigenbasisPVM e Λ`. -/
 theorem realSpectralPVM_eq_eigenbasisPVM {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     (e : HilbertBasis ι ℂ H) {Λ : ι → ℝ}
     (he : ∀ i, ∃ h : e i ∈ A.domain, A ⟨e i, h⟩ = (Λ i : ℂ) • e i) :
@@ -1282,7 +1187,6 @@ theorem realSpectralPVM_eq_eigenbasisPVM {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjo
   change S (e.repr x i • e i) = R (e.repr x i • e i)
   rw [_root_.map_smul, _root_.map_smul, hbasis i]
 
-/-- Basis-coordinate formula for spectral projections in an eigenbasis. -/
 theorem inner_eigenbasis_realSpectralPVM_proj {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     (e : HilbertBasis ι ℂ H) {Λ : ι → ℝ}
     (he : ∀ i, ∃ h : e i ∈ A.domain, A ⟨e i, h⟩ = (Λ i : ℂ) • e i) (E : Set ℝ)
@@ -1292,7 +1196,6 @@ theorem inner_eigenbasis_realSpectralPVM_proj {A : H →ₗ.[ℂ] H} (hA : IsSel
   rw [realSpectralPVM_eq_eigenbasisPVM hA e he]
   exact ProjValMeasure.inner_eigenbasis_eigenbasisPVM_proj e Λ E hE x i
 
-/-- Unconditional series expansion of a spectral projection in an eigenbasis. -/
 theorem hasSum_realSpectralPVM_proj_of_hilbertBasis {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     (e : HilbertBasis ι ℂ H) {Λ : ι → ℝ}
     (he : ∀ i, ∃ h : e i ∈ A.domain, A ⟨e i, h⟩ = (Λ i : ℂ) • e i) (E : Set ℝ)
@@ -1303,7 +1206,6 @@ theorem hasSum_realSpectralPVM_proj_of_hilbertBasis {A : H →ₗ.[ℂ] H} (hA :
     rw [HilbertBasis.repr_apply_apply, inner_eigenbasis_realSpectralPVM_proj hA e he E hE x i]
     classical split_ifs <;> simp
 
-/-- `tsum` expansion of a spectral projection in an eigenbasis. -/
 theorem realSpectralPVM_proj_eq_tsum_of_hilbertBasis {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     (e : HilbertBasis ι ℂ H) {Λ : ι → ℝ}
     (he : ∀ i, ∃ h : e i ∈ A.domain, A ⟨e i, h⟩ = (Λ i : ℂ) • e i) (E : Set ℝ)
@@ -1312,7 +1214,6 @@ theorem realSpectralPVM_proj_eq_tsum_of_hilbertBasis {A : H →ₗ.[ℂ] H} (hA 
       ∑' i, by classical exact if Λ i ∈ E then ⟪e i, x⟫_ℂ • e i else 0 :=
   (hasSum_realSpectralPVM_proj_of_hilbertBasis hA e he E hE x).tsum_eq.symm
 
-/-- Action of the bounded Borel functional calculus on an eigenvector of `A`. -/
 theorem integral_realSpectralPVM_eigenbasis {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     (e : HilbertBasis ι ℂ H) {Λ : ι → ℝ}
     (he : ∀ i, ∃ h : e i ∈ A.domain, A ⟨e i, h⟩ = (Λ i : ℂ) • e i) (f : BoundedBorelFunction ℝ)
@@ -1320,7 +1221,6 @@ theorem integral_realSpectralPVM_eigenbasis {A : H →ₗ.[ℂ] H} (hA : IsSelfA
   rw [realSpectralPVM_eq_eigenbasisPVM hA e he]
   exact ProjValMeasure.integral_eigenbasisPVM_basis e Λ f i
 
-/-- Basis-coordinate formula for the bounded Borel functional calculus in an eigenbasis. -/
 theorem inner_eigenbasis_integral_realSpectralPVM {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     (e : HilbertBasis ι ℂ H) {Λ : ι → ℝ}
     (he : ∀ i, ∃ h : e i ∈ A.domain, A ⟨e i, h⟩ = (Λ i : ℂ) • e i) (f : BoundedBorelFunction ℝ)
@@ -1336,7 +1236,6 @@ private lemma lintegral_eigenbasisPVM_diag_sq (e : HilbertBasis ι ℂ H) (Λ : 
     rw [lintegral_smul_measure, lintegral_dirac' _ (by fun_prop), smul_eq_mul,
       ENNReal.ofReal_mul (sq_nonneg _), mul_comm, ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
 
-/-- Domain characterization in an eigenbasis: `x ∈ A.domain` iff `∑ (Λ i)^2 ‖⟪e i, x⟫‖^2 < ∞`. -/
 theorem mem_domain_iff_summable_sq_mul_norm_sq_of_hilbertBasis {A : H →ₗ.[ℂ] H}
     (hA : IsSelfAdjoint A) (e : HilbertBasis ι ℂ H) {Λ : ι → ℝ}
     (he : ∀ i, ∃ h : e i ∈ A.domain, A ⟨e i, h⟩ = (Λ i : ℂ) • e i) (x : H) :
@@ -1347,7 +1246,6 @@ theorem mem_domain_iff_summable_sq_mul_norm_sq_of_hilbertBasis {A : H →ₗ.[�
       ENNReal.toReal_ofReal (by positivity), fun hsum ↦ by
     rw [← ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ by positivity) hsum]; exact ENNReal.ofReal_lt_top⟩
 
-/-- Parseval norm formula for `A x` in an eigenbasis. -/
 theorem norm_sq_apply_eq_tsum_of_hilbertBasis {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     (e : HilbertBasis ι ℂ H) {Λ : ι → ℝ}
     (he : ∀ i, ∃ h : e i ∈ A.domain, A ⟨e i, h⟩ = (Λ i : ℂ) • e i) (x : A.domain) :
@@ -1362,15 +1260,11 @@ theorem norm_sq_apply_eq_tsum_of_hilbertBasis {A : H →ₗ.[ℂ] H} (hA : IsSel
 
 end Eigenbasis
 
-/-! ### Unitary equivalence, bounded compatibility, and nontrivial witnesses -/
-
 section UnitaryAndBounded
 
 variable {H H' : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   [NormedAddCommGroup H'] [InnerProductSpace ℂ H'] [CompleteSpace H']
 
-/-- **Unitary equivalence of spectral PVMs**: conjugating a self-adjoint operator `A` by
-`U : H ≃ₗᵢ[ℂ] H'` conjugates its real spectral PVM by `U`. -/
 theorem realSpectralPVM_unitaryConj (U : H ≃ₗᵢ[ℂ] H') {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) :
     (LinearPMap.unitaryConj U A).realSpectralPVM (isSelfAdjoint_unitaryConj hA) =
       (A.realSpectralPVM hA).unitaryConj U := by
@@ -1397,8 +1291,6 @@ theorem realSpectralPVM_unitaryConj (U : H ≃ₗᵢ[ℂ] H') {A : H →ₗ.[ℂ
     change U (A.resolvent (-Complex.I) ((-Complex.I) • (y : H) - A y)) = (x : H')
     rw [resolvent_smul_sub_apply hA.neg_I_mem_resolventSet y, U.apply_symm_apply]
 
-/-- For a bounded self-adjoint operator `T : H →L[ℂ] H`, the unbounded spectral PVM of `T.toPMap ⊤`
-agrees with `T.realSpectralPVM hT`. -/
 theorem realSpectralPVM_toPMap_top {T : H →L[ℂ] H} (hT : IsSelfAdjoint T) :
     ((T : H →ₗ[ℂ] H).toPMap ⊤).realSpectralPVM (isSelfAdjoint_toPMap_top hT) =
       T.realSpectralPVM hT := by
@@ -1456,16 +1348,12 @@ private lemma isSelfAdjoint_pauliXCLM : IsSelfAdjoint pauliXCLM := by
     LinearMap.coe_mk, AddHom.coe_mk, Matrix.cons_val_zero, Matrix.cons_val_one, RCLike.inner_apply]
   ring
 
-/-- Non-vacuity witness: on `EuclideanSpace ℂ (Fin 2)`, there exist strongly commuting
-self-adjoint operators. -/
 theorem exists_stronglyCommute_euclideanSpace :
     Nontrivial (EuclideanSpace ℂ (Fin 2)) ∧
       ∃ A B : EuclideanSpace ℂ (Fin 2) →ₗ.[ℂ] EuclideanSpace ℂ (Fin 2), A.StronglyCommute B :=
   ⟨inferInstance, pauliZCLM.toLinearMap.toPMap ⊤, pauliZCLM.toLinearMap.toPMap ⊤,
     StronglyCommute.refl (isSelfAdjoint_toPMap_top isSelfAdjoint_pauliZCLM)⟩
 
-/-- Non-tautology witness: on `EuclideanSpace ℂ (Fin 2)`, Pauli `Z` and Pauli `X` are self-adjoint
-operators that do not strongly commute. -/
 theorem exists_isSelfAdjoint_not_stronglyCommute_euclideanSpace :
     Nontrivial (EuclideanSpace ℂ (Fin 2)) ∧
       ∃ A B : EuclideanSpace ℂ (Fin 2) →ₗ.[ℂ] EuclideanSpace ℂ (Fin 2),

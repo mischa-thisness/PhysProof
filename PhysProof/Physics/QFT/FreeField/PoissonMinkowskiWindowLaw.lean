@@ -1,46 +1,7 @@
-/- @dashboard
-id: poisson_minkowski_window_law
-label: Actual Minkowski Window Laws
-phase: 6
-difficulty: hard
-blocks:
-blockedBy: poisson_minkowski_bounded_law
-desc: Bounded restrictions of the infinite sample equal the full finite-window Poisson laws.
-relevance: Connects the locally finite sample to actual moving-window Lorentz covariance.
-diffRationale: Uses Giry law uniqueness, joint counts and earned null-window total mass.
-ref: Mathlib Giry measurable evaluations and conditional probability
-url: https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/Measure/GiryMonad.html
--/
-
 import PhysProof.Physics.QFT.FreeField.PoissonMinkowskiBoundedLaw
 
-/-!
-# Full bounded-window laws of the actual infinite sample
+/-! Full bounded-window laws of the actual infinite sample — Restriction of every sample to a bounded measurable window is genuinely finite. -/
 
-Restriction of every sample to a bounded measurable window is genuinely finite.
-The resulting finite-measure-valued random variable is measurable for the actual
-Giry sigma-algebra. Its law equals the normalized finite-window construction by
-comparison of finite joint disjoint evaluations, not merely scalar marginals.
-Null windows and zero density give the Dirac law at zero, with integrability and
-vanishing total mass proved first. Lorentz covariance moves the window and its
-restricted random measure together.
-
-No whole-space law determination, global Lorentz invariance, invariance of a fixed
-box or simplicity is asserted. All predecessor and opaque sprinkling interfaces
-remain unchanged.
--/
-
-/- PLAIN
-Looking inside a bounded window of the infinite cloud gives exactly the same
-random finite cloud as sampling that window directly. Moving both the window and
-its points by a Lorentz transformation gives the law in the moved window. A null
-window contains no retained points almost surely, even when it is nonempty.
-confidence: 95
-breaks: This is equality of full bounded-window laws, not yet a proof of equality
-of the random-measure laws over all spacetime or invariance of a stationary box.
--/
-
-set_option autoImplicit false
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
 
@@ -51,14 +12,11 @@ open PoissonMinkowskiCovariance (windowLaw windowLaw_lorentz windowLaw_one_pos
   lorentz_window_measurable lorentz_window_volume unitCube unitCube_measurable
   unitCube_volume rationalBoost_moves_unitCube)
 
-/-- The actual restricted sample, bundled using its proved pointwise finiteness. -/
 noncomputable def sampleWindow (W : Set Spacetime) (hW : MeasurableSet W)
     (hbW : Bornology.IsBounded W) (ω : Sample) : FiniteMeasure Spacetime :=
   ⟨(sampleMeasure ω).restrict W, ⟨by
     rw [Measure.restrict_apply_univ]
     exact sampleMeasure_bounded_lt_top ω W hW hbW⟩⟩
-
-#check sampleWindow
 
 theorem sampleWindow_eval (W : Set Spacetime) (hW : MeasurableSet W)
     (hbW : Bornology.IsBounded W) (ω : Sample) (B : Set Spacetime)
@@ -69,7 +27,6 @@ theorem sampleWindow_eval (W : Set Spacetime) (hW : MeasurableSet W)
   rw [Measure.restrict_apply hB]
   rfl
 
-/-- Restriction is measurable for arbitrary measures, without asserting finiteness. -/
 theorem measure_restrict_measurable (W : Set Spacetime) (hW : MeasurableSet W) :
     Measurable (fun ν : Measure Spacetime => ν.restrict W) := by
   apply Measure.measurable_of_measurable_coe
@@ -80,19 +37,15 @@ theorem sampleWindow_measurable (W : Set Spacetime) (hW : MeasurableSet W)
     (hbW : Bornology.IsBounded W) : Measurable (sampleWindow W hW hbW) :=
   ((measure_restrict_measurable W hW).comp sampleMeasure_measurable).subtype_mk
 
-/-- The actual bounded restriction law of the infinite-volume sampling construction. -/
 noncomputable def sampleWindowLaw (ρ : ℝ≥0) (W : Set Spacetime) (hW : MeasurableSet W)
     (hbW : Bornology.IsBounded W) : Measure (FiniteMeasure Spacetime) :=
   (samplingLaw ρ).map (sampleWindow W hW hbW)
-
-#check sampleWindowLaw
 
 instance sampleWindowLaw_probability (ρ : ℝ≥0) (W : Set Spacetime)
     (hW : MeasurableSet W) (hbW : Bornology.IsBounded W) :
     IsProbabilityMeasure (sampleWindowLaw ρ W hW hbW) :=
   inferInstanceAs (IsProbabilityMeasure ((samplingLaw ρ).map (sampleWindow W hW hbW)))
 
-/-- The bundled law is the actual restriction of the infinite measure-valued law. -/
 theorem countingMeasureLaw_restrict_bounded (ρ : ℝ≥0) (W : Set Spacetime)
     (hW : MeasurableSet W) (hbW : Bornology.IsBounded W) :
     (PoissonMinkowskiLocallyFinite.countingMeasureLaw ρ).map
@@ -106,7 +59,6 @@ theorem countingMeasureLaw_restrict_bounded (ρ : ℝ≥0) (W : Set Spacetime)
     Measure.map_map hc (sampleWindow_measurable W hW hbW)]
   rfl
 
-/-- Finite window mass, not finite ambient mass, justifies normalization cancellation. -/
 theorem window_regional_rate (ρ : ℝ≥0) (W : Set Spacetime) (hW : MeasurableSet W)
     (hbW : Bornology.IsBounded W) (B : Set Spacetime) :
     (ρ * (volume W).toNNReal) * ((volume[|W] : Measure Spacetime) B).toNNReal =
@@ -116,7 +68,6 @@ theorem window_regional_rate (ρ : ℝ≥0) (W : Set Spacetime) (hW : Measurable
   simp only [ENNReal.toNNReal_mul, Set.inter_comm W B] at h
   rw [mul_assoc, mul_comm (volume W).toNNReal, h]
 
-/-- Full finite-measure law equality, established from finite joint disjoint counts. -/
 theorem sampleWindowLaw_eq_windowLaw (ρ : ℝ≥0) (W : Set Spacetime)
     (hW : MeasurableSet W) (hbW : Bornology.IsBounded W) (h0 : volume W ≠ 0) :
     sampleWindowLaw ρ W hW hbW = windowLaw ρ W h0 hbW.measure_lt_top.ne := by
@@ -136,7 +87,6 @@ theorem sampleWindowLaw_eq_windowLaw (ρ : ℝ≥0) (W : Set Spacetime)
     windowLaw, countingMeasure_family_law _ _ B hB hd]
   simp only [window_regional_rate ρ W hW hbW]
 
-/-- Nonnegative integrable total mass with zero mean yields the zero restricted measure. -/
 theorem sampleWindowLaw_eq_dirac_of_zero_mean (ρ : ℝ≥0) (W : Set Spacetime)
     (hW : MeasurableSet W) (hbW : Bornology.IsBounded W)
     (hz : (ρ : ℝ) * volume.real W = 0) :
@@ -157,13 +107,11 @@ theorem sampleWindowLaw_eq_dirac_of_zero_mean (ρ : ℝ≥0) (W : Set Spacetime)
   rw [sampleWindowLaw, Measure.map_congr he, Measure.map_const]
   simp
 
-/-- Null windows are not normalized; their actual entire law is Dirac at zero. -/
 theorem sampleWindowLaw_of_null (ρ : ℝ≥0) (W : Set Spacetime)
     (hW : MeasurableSet W) (hbW : Bornology.IsBounded W) (h0 : volume W = 0) :
     sampleWindowLaw ρ W hW hbW = Measure.dirac (0 : FiniteMeasure Spacetime) :=
   sampleWindowLaw_eq_dirac_of_zero_mean ρ W hW hbW (by simp [measureReal_def, h0])
 
-/-- Zero density gives the zero measure in every bounded window, including positive-volume ones. -/
 theorem sampleWindowLaw_zero_density (W : Set Spacetime)
     (hW : MeasurableSet W) (hbW : Bornology.IsBounded W) :
     sampleWindowLaw 0 W hW hbW = Measure.dirac (0 : FiniteMeasure Spacetime) :=
@@ -173,8 +121,6 @@ theorem lorentz_window_bounded (Λ : RestrictedLorentzGroup) (W : Set Spacetime)
     (hbW : Bornology.IsBounded W) : Bornology.IsBounded ((lorentzEuclidean Λ) '' W) :=
   (lorentzEuclidean Λ).toContinuousLinearMap.lipschitz.isBounded_image hbW
 
-/-- Covariance of the actual restricted law, with the window moved by the Lorentz map.
-Zero density and null windows are included; no fixed-window invariance is claimed. -/
 theorem sampleWindowLaw_lorentz (ρ : ℝ≥0) (Λ : RestrictedLorentzGroup)
     (W : Set Spacetime) (hW : MeasurableSet W) (hbW : Bornology.IsBounded W) :
     (sampleWindowLaw ρ W hW hbW).map
@@ -193,7 +139,6 @@ theorem sampleWindowLaw_lorentz (ρ : ℝ≥0) (Λ : RestrictedLorentzGroup)
       sampleWindowLaw_eq_windowLaw ρ _ _ _ (by rwa [lorentz_window_volume Λ W hW])]
     exact windowLaw_lorentz ρ Λ W hW h0 hbW.measure_lt_top.ne
 
-/-- A positive-volume actual window has positive probability of one retained point. -/
 theorem sampleWindowLaw_one_pos (ρ : ℝ≥0) (hρ : 0 < ρ) (W : Set Spacetime)
     (hW : MeasurableSet W) (hbW : Bornology.IsBounded W) (h0 : volume W ≠ 0) :
     0 < ((sampleWindowLaw ρ W hW hbW).map
@@ -201,7 +146,6 @@ theorem sampleWindowLaw_one_pos (ρ : ℝ≥0) (hρ : 0 < ρ) (W : Set Spacetime
   rw [sampleWindowLaw_eq_windowLaw ρ W hW hbW h0]
   exact windowLaw_one_pos hρ W h0 hbW.measure_lt_top.ne
 
-/-- This control window has positive volume in two shells and positive one-event probability. -/
 theorem cross_shell_window_one_pos :
     0 < volume (annulus 0 ∩ shell 0) ∧
     0 < volume (annulus 0 ∩ shell 1) ∧
@@ -214,7 +158,6 @@ theorem cross_shell_window_one_pos :
 theorem unitCube_bounded : Bornology.IsBounded unitCube :=
   (isCompact_Icc.image (PiLp.continuous_toLp 2 (fun _ : Fin 4 => ℝ))).isBounded
 
-/-- A nontrivial boost of a genuinely moved window, now for the infinite sample's restrictions. -/
 theorem rationalBoost_cube_law :
     (lorentzEuclidean rationalBoost) '' unitCube ≠ unitCube ∧
     (sampleWindowLaw 1 unitCube unitCube_measurable unitCube_bounded).map
@@ -233,7 +176,6 @@ theorem rationalBoost_cube_one_pos :
   sampleWindowLaw_one_pos 1 (by norm_num) _ _ _
     (by rw [lorentz_window_volume _ _ unitCube_measurable, unitCube_volume]; norm_num)
 
-/-- A nonempty null window gives an entire zero-measure law at every density. -/
 theorem origin_window_dirac (ρ : ℝ≥0) :
     sampleWindowLaw ρ {0} (measurableSet_singleton _) Bornology.isBounded_singleton =
       Measure.dirac (0 : FiniteMeasure Spacetime) :=
@@ -257,10 +199,5 @@ assert_pure_kernel cross_shell_window_one_pos
 assert_pure_kernel rationalBoost_cube_law
 assert_pure_kernel rationalBoost_cube_one_pos
 assert_pure_kernel origin_window_dirac
-
-#print axioms sampleWindowLaw_eq_windowLaw
-#print axioms sampleWindowLaw_of_null
-#print axioms sampleWindowLaw_lorentz
-#print axioms rationalBoost_cube_law
 
 end PhysProof.PoissonMinkowskiWindowLaw

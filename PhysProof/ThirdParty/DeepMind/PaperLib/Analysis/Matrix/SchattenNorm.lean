@@ -25,46 +25,7 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 import TauCeti.Analysis.Matrix.SingularValues
 import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.EckartYoung
 
-/-!
-# Matrix Modulus, Courant–Fischer Singular Values, Schatten Quasinorms, and p-Numerical Radius
-
-This module develops finite-dimensional matrix Schatten `p`-quasinorms (`p > 0`), the matrix
-`p`-numerical radius, and the supporting functional calculus, Courant–Fischer max–min, and
-operator-concavity infrastructure over `RCLike` fields `𝕜` and over `ℂ`.
-
-All singular values reuse Mathlib's `LinearMap.singularValues` via `Matrix.toEuclideanLin`,
-operator moduli and powers reuse `CFC.abs` and `CFC.rpow`, classical numerical radii reuse
-`Matrix.numericalRadius`, and for `1 ≤ p < ∞` the Schatten quasinorm agrees with
-`TauCeti.UnitarilyInvariantSeminorm.schatten`.
-
-## Main declarations
-
-- **Modulus, real powers, and Kittaneh mixed Cauchy–Schwarz**: `Matrix.posSemidef_abs`,
-  `Matrix.isHermitian_abs`, `Matrix.abs_mul_self`, `Matrix.abs_of_posSemidef`,
-  `Matrix.norm_toEuclideanLin_abs`, `Matrix.singularValues_toEuclideanLin_of_posSemidef`,
-  `Matrix.singularValues_toEuclideanLin_eq_eigenvalues₀_abs`, `Matrix.norm_abs`,
-  `Matrix.posSemidef_cfc_of_nonneg`, `Matrix.posSemidef_rpow`, `Matrix.norm_rpow_of_pos`,
-  `Matrix.re_inner_toEuclideanLin_cfc_eq_sum`,
-  `Matrix.norm_inner_toEuclideanLin_sq_le_re_inner_cfc`.
-- **Courant–Fischer for singular values**:
-  `Matrix.singularValues_toEuclideanLin_eq_sSup_sInf_sphere`,
-  `Matrix.singularValues_toEuclideanLin_le_of_norm_sq_le_re_inner`.
-- **Matrix Schatten `p`-quasinorm (`p > 0`)**: `Matrix.schattenNorm` (`_def`, `_nonneg`, `_zero`,
-  `_eq_zero_iff`, `_smul`, `_conjTranspose`, `_unitary_mul`, `_mul_unitary`, `_eq_tauCeti_schatten`,
-  `_add_le`, `_eq_re_trace_rpow`, `_one`, `_two_sq`, `_two_sq_eq_re_trace_conjTranspose_mul`,
-  `_anti_left`, `l2_opNorm_le_schattenNorm`, `_le_card_rpow_mul_l2_opNorm`,
-  `tendsto_schattenNorm_atTop`).
-- **Matrix `p`-numerical radius & Yamazaki's formula**:
-  `Matrix.coe_realPart_eq_half_add_conjTranspose`, `Matrix.pNumericalRadius` (`_def`,
-  `_eq_sSup_realPart`, `_nonneg`, `_zero`, `_le_iff`, `schattenNorm_realPart_le_pNumericalRadius`,
-  `numericalRadius_eq_sSup_l2_opNorm_realPart`, `numericalRadius_le_pNumericalRadius`,
-  `_le_card_rpow_mul_numericalRadius`, `tendsto_pNumericalRadius_atTop`).
-- **Operator concavity power-mean bound & `Fin 2` witnesses**:
-  `Matrix.PosSemidef.l2_opNorm_half_rpow_add_rpow_le`, `Matrix.schattenNorm_one_fin_two`,
-  `Matrix.pNumericalRadius_one_fin_two`, `Matrix.schattenNorm_single_zero_one_fin_two`,
-  `Matrix.pNumericalRadius_single_zero_one_fin_two`,
-  `Matrix.exists_numericalRadius_lt_pNumericalRadius_fin_two`.
--/
+/-! Matrix Modulus, Courant–Fischer Singular Values, Schatten Quasinorms, and p-Numerical Radius. -/
 
 @[expose] public section
 
@@ -87,8 +48,6 @@ private lemma tendsto_card_rpow_one_div_mul (n : Type*) [Fintype n] [Nonempty n]
     simpa only [Function.comp_def, Real.rpow_zero] using hcomp
   simpa only [one_mul] using h1.mul tendsto_const_nhds
 
-/-! ### Matrix Modulus, Real Powers, and Mixed Cauchy–Schwarz -/
-
 section ModulusAndRpow
 
 variable {𝕜 n : Type*} [RCLike 𝕜] [Fintype n]
@@ -97,19 +56,15 @@ section AbsBasic
 
 attribute [local instance] Classical.decEq
 
-/-- The matrix modulus `CFC.abs A = √(Aᴴ * A)` is positive semidefinite. -/
 theorem posSemidef_abs (A : Matrix n n 𝕜) : (CFC.abs A).PosSemidef :=
   nonneg_iff_posSemidef.mp (CFC.abs_nonneg A)
 
-/-- The matrix modulus `CFC.abs A` is Hermitian. -/
 theorem isHermitian_abs (A : Matrix n n 𝕜) : (CFC.abs A).IsHermitian :=
   (posSemidef_abs A).isHermitian
 
-/-- The square of the matrix modulus is the source Gram matrix: `|A| * |A| = Aᴴ * A`. -/
 theorem abs_mul_self (A : Matrix n n 𝕜) : CFC.abs A * CFC.abs A = Aᴴ * A := by
   simpa [star_eq_conjTranspose] using CFC.abs_mul_abs A
 
-/-- A positive semidefinite matrix equals its own modulus: `|A| = A`. -/
 theorem abs_of_posSemidef {A : Matrix n n 𝕜} (hA : A.PosSemidef) : CFC.abs A = A :=
   CFC.abs_of_nonneg A hA.nonneg
 
@@ -117,7 +72,6 @@ end AbsBasic
 
 variable [DecidableEq n]
 
-/-- The matrix modulus preserves Euclidean vector norms pointwise: `‖|A| x‖ = ‖A x‖`. -/
 theorem norm_toEuclideanLin_abs (A : Matrix n n 𝕜) (x : EuclideanSpace 𝕜 n) :
     ‖(CFC.abs A).toEuclideanLin x‖ = ‖A.toEuclideanLin x‖ := by
   have hinner (B : Matrix n n 𝕜) :
@@ -132,8 +86,6 @@ theorem norm_toEuclideanLin_abs (A : Matrix n n 𝕜) (x : EuclideanSpace 𝕜 n
       rw [hinner (CFC.abs A), hinner A, (isHermitian_abs A).eq, abs_mul_self])
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq
 
-/-- For a positive semidefinite matrix `A`, the decreasing singular values of `A.toEuclideanLin`
-coincide with `hA.isHermitian.eigenvalues₀`. -/
 theorem singularValues_toEuclideanLin_of_posSemidef {A : Matrix n n 𝕜} (hA : A.PosSemidef)
     (k : Fin (Fintype.card n)) :
     A.toEuclideanLin.singularValues k = hA.isHermitian.eigenvalues₀ k := by
@@ -152,31 +104,25 @@ theorem singularValues_toEuclideanLin_of_posSemidef {A : Matrix n n 𝕜} (hA : 
   have hsq := A.toEuclideanLin.sq_singularValues_eq_of_adjoint_comp_self_eigenbasis b hanti hb k
   exact (sq_eq_sq₀ (A.toEuclideanLin.singularValues_nonneg _) (hA.eigenvalues₀_nonneg k)).mp hsq
 
-/-- The singular values of `A.toEuclideanLin` coincide with the eigenvalues of `CFC.abs A`. -/
 theorem singularValues_toEuclideanLin_eq_eigenvalues₀_abs (A : Matrix n n 𝕜)
     (k : Fin (Fintype.card n)) :
     A.toEuclideanLin.singularValues k = (isHermitian_abs A).eigenvalues₀ k := by
   rw [← LinearMap.singularValues_eq_of_norm_apply_eq (norm_toEuclideanLin_abs A)]
   exact singularValues_toEuclideanLin_of_posSemidef (posSemidef_abs A) k
 
-/-- The matrix modulus has the same Euclidean operator norm as `A`: `‖CFC.abs A‖ = ‖A‖`. -/
 @[simp]
 theorem norm_abs (A : Matrix n n 𝕜) : ‖CFC.abs A‖ = ‖A‖ := by
   refine (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
   rw [sq, sq, ← l2_opNorm_conjTranspose_mul_self (CFC.abs A), (isHermitian_abs A).eq,
     abs_mul_self, l2_opNorm_conjTranspose_mul_self A]
 
-/-- If `f` is nonnegative on `spectrum ℝ A`, then `cfc f A` is positive semidefinite. -/
 theorem posSemidef_cfc_of_nonneg {A : Matrix n n 𝕜} {f : ℝ → ℝ}
     (hf : ∀ t ∈ spectrum ℝ A, 0 ≤ f t) : (cfc f A).PosSemidef :=
   nonneg_iff_posSemidef.mp (cfc_nonneg (a := A) (f := f) hf)
 
-/-- Every real power `A ^ r` defined via the continuous functional calculus is positive
-semidefinite. -/
 theorem posSemidef_rpow (A : Matrix n n 𝕜) (r : ℝ) : (A ^ r).PosSemidef :=
   nonneg_iff_posSemidef.mp CFC.rpow_nonneg
 
-/-- For a positive semidefinite matrix `A` and `r > 0`, `‖A ^ r‖ = ‖A‖ ^ r`. -/
 theorem norm_rpow_of_pos {A : Matrix n n 𝕜} (hA : A.PosSemidef) {r : ℝ} (hr : 0 < r) :
     ‖A ^ r‖ = ‖A‖ ^ r := by
   rcases isEmpty_or_nonempty n with hn | hn
@@ -210,7 +156,6 @@ theorem norm_rpow_of_pos {A : Matrix n n 𝕜} (hA : A.PosSemidef) {r : ℝ} (hr
         _ = ‖v‖ := by
             rw [← Real.rpow_mul (norm_nonneg _), one_div_mul_cancel hr.ne', Real.rpow_one]
 
-/-- Spectral expansion of `re ⟪cfc f A x, x⟫` in the eigenbasis of a Hermitian matrix `A`. -/
 theorem re_inner_toEuclideanLin_cfc_eq_sum {A : Matrix n n 𝕜} (hA : A.IsHermitian)
     (f : ℝ → ℝ) (x : EuclideanSpace 𝕜 n) :
     RCLike.re ⟪(cfc f A).toEuclideanLin x, x⟫_𝕜 =
@@ -227,9 +172,6 @@ theorem re_inner_toEuclideanLin_cfc_eq_sum {A : Matrix n n 𝕜} (hA : A.IsHermi
   refine Fintype.sum_equiv e _ _ fun k ↦ ?_
   simp only [w, OrthonormalBasis.repr_apply_apply, OrthonormalBasis.reindex_apply, Equiv.symm_symm]
 
-/-- **Matrix Kittaneh mixed Cauchy–Schwarz inequality.** For any square matrix `A` over `𝕜`
-and real functions `f, g` with `f t * g t = t` for `t ≥ 0`,
-`‖⟪A x, y⟫‖² ≤ re ⟪(f²)(|A|) x, x⟫ * re ⟪(g²)(|Aᴴ|) y, y⟫`. -/
 theorem norm_inner_toEuclideanLin_sq_le_re_inner_cfc (A : Matrix n n 𝕜) {f g : ℝ → ℝ}
     (hfg : ∀ t, 0 ≤ t → f t * g t = t) (x y : EuclideanSpace 𝕜 n) :
     ‖⟪A.toEuclideanLin x, y⟫_𝕜‖ ^ 2 ≤
@@ -313,15 +255,10 @@ theorem norm_inner_toEuclideanLin_sq_le_re_inner_cfc (A : Matrix n n 𝕜) {f g 
 
 end ModulusAndRpow
 
-/-! ### Courant–Fischer Max–Min Theorem for Matrix Singular Values -/
-
 section CourantFischerSingularValues
 
 variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [Fintype n] [DecidableEq n]
 
-/-- **Courant–Fischer max–min characterization of matrix singular values.** For any rectangular
-matrix `A : Matrix m n 𝕜` and `k : Fin (Fintype.card n)`, the `k`-th decreasing singular value
-equals `sup_{dim M = k + 1} inf_{x ∈ M, ‖x‖ = 1} ‖A x‖`. -/
 theorem singularValues_toEuclideanLin_eq_sSup_sInf_sphere (A : Matrix m n 𝕜)
     (k : Fin (Fintype.card n)) :
     A.toEuclideanLin.singularValues k =
@@ -365,8 +302,6 @@ theorem singularValues_toEuclideanLin_eq_sSup_sInf_sphere (A : Matrix m n 𝕜)
     exact (sq_le_sq₀ (T.singularValues_nonneg _) (norm_nonneg _)).mp hxge
   exact hM₀_inf.trans (le_csSup houter_bdd ⟨M₀, hM₀, rfl⟩)
 
-/-- **Quadratic-form domination of singular values.** If `0 ≤ c`, `B` is positive semidefinite,
-and `‖A x‖² ≤ c * re ⟪B x, x⟫` for all `x`, then `σₖ(A) ≤ √c * √(σₖ(B))`. -/
 theorem singularValues_toEuclideanLin_le_of_norm_sq_le_re_inner
     {A : Matrix m n 𝕜} {B : Matrix n n 𝕜} {c : ℝ} (hc : 0 ≤ c) (hB : B.PosSemidef)
     (h : ∀ x : EuclideanSpace 𝕜 n,
@@ -396,19 +331,13 @@ theorem singularValues_toEuclideanLin_le_of_norm_sq_le_re_inner
 
 end CourantFischerSingularValues
 
-/-! ### Matrix Schatten `p`-Quasinorm (`p > 0`) -/
-
 section SchattenNorm
 
 variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [Fintype n] [DecidableEq n]
 
-/-- The **matrix Schatten `p`-quasinorm** `(∑ᵢ σᵢ(A)^p)^(1 / p)` for any real exponent `p`
-(meaningful for `p > 0`, and a unitarily invariant norm agreeing with
-`TauCeti.UnitarilyInvariantSeminorm.schatten` for `1 ≤ p`). -/
 def schattenNorm (p : ℝ) (A : Matrix m n 𝕜) : ℝ :=
   (∑ i : Fin (Fintype.card n), (A.toEuclideanLin.singularValues i) ^ p) ^ (1 / p)
 
-/-- Definitional expansion of `Matrix.schattenNorm`. -/
 theorem schattenNorm_def (p : ℝ) (A : Matrix m n 𝕜) :
     schattenNorm p A =
       (∑ i : Fin (Fintype.card n), (A.toEuclideanLin.singularValues i) ^ p) ^ (1 / p) := rfl
@@ -418,16 +347,13 @@ private lemma sum_singularValues_rpow_nonneg (p : ℝ) (A : Matrix m n 𝕜) :
   Finset.sum_nonneg fun (i : Fin (Fintype.card n)) _ ↦
     Real.rpow_nonneg (A.toEuclideanLin.singularValues_nonneg i) p
 
-/-- The Schatten `p`-quasinorm is nonnegative for every exponent `p : ℝ`. -/
 theorem schattenNorm_nonneg (p : ℝ) (A : Matrix m n 𝕜) : 0 ≤ schattenNorm p A :=
   Real.rpow_nonneg (sum_singularValues_rpow_nonneg p A) _
 
-/-- The Schatten `p`-quasinorm of the zero matrix is `0` for `p > 0`. -/
 @[simp]
 theorem schattenNorm_zero {p : ℝ} (hp : 0 < p) : schattenNorm p (0 : Matrix m n 𝕜) = 0 := by
   simp [schattenNorm, Real.zero_rpow hp.ne', Real.zero_rpow (inv_pos.mpr hp).ne']
 
-/-- Definiteness of `Matrix.schattenNorm`: for `p > 0`, `schattenNorm p A = 0 ↔ A = 0`. -/
 @[simp]
 theorem schattenNorm_eq_zero_iff {p : ℝ} (hp : 0 < p) {A : Matrix m n 𝕜} :
     schattenNorm p A = 0 ↔ A = 0 := by
@@ -446,7 +372,6 @@ theorem schattenNorm_eq_zero_iff {p : ℝ} (hp : 0 < p) {A : Matrix m n 𝕜} :
     · exact A.toEuclideanLin.singularValues_of_finrank_le (by rwa [finrank_euclideanSpace])
   exact toEuclideanLin.map_eq_zero_iff.mp (A.toEuclideanLin.singularValues_eq_zero_iff.mp hsing)
 
-/-- Positive homogeneity: `‖c • A‖_p = ‖c‖ * ‖A‖_p` for `p > 0`. -/
 theorem schattenNorm_smul {p : ℝ} (hp : 0 < p) (c : 𝕜) (A : Matrix m n 𝕜) :
     schattenNorm p (c • A) = ‖c‖ * schattenNorm p A := by
   rw [schattenNorm_def, schattenNorm_def]
@@ -467,7 +392,6 @@ private lemma sum_fin_card_singularValues {M : Type*} [AddCommMonoid M] (A : Mat
   rw [← A.toEuclideanLin.sum_fin_singularValues f hf]
   exact Fintype.sum_equiv (finCongr finrank_euclideanSpace.symm) _ _ fun i ↦ by simp
 
-/-- Invariance under conjugate transposition: `‖Aᴴ‖_p = ‖A‖_p` for `p > 0`. -/
 @[simp]
 theorem schattenNorm_conjTranspose [DecidableEq m] {p : ℝ} (hp : 0 < p) (A : Matrix m n 𝕜) :
     schattenNorm p Aᴴ = schattenNorm p A := by
@@ -477,19 +401,15 @@ theorem schattenNorm_conjTranspose [DecidableEq m] {p : ℝ} (hp : 0 < p) (A : M
     sum_fin_card_singularValues A (fun s ↦ s ^ p) hf0,
     toEuclideanLin_conjTranspose_eq_adjoint, LinearMap.singularValues_adjoint]
 
-/-- Left multiplication by a unitary matrix preserves `Matrix.schattenNorm`. -/
 theorem schattenNorm_unitary_mul [DecidableEq m] (p : ℝ)
     (U : unitaryGroup m 𝕜) (A : Matrix m n 𝕜) :
     schattenNorm p ((U : Matrix m m 𝕜) * A) = schattenNorm p A := by
   simp only [schattenNorm_def, singularValues_toEuclideanLin_unitary_mul]
 
-/-- Right multiplication by a unitary matrix preserves `Matrix.schattenNorm`. -/
 theorem schattenNorm_mul_unitary (p : ℝ) (A : Matrix m n 𝕜) (U : unitaryGroup n 𝕜) :
     schattenNorm p (A * (U : Matrix n n 𝕜)) = schattenNorm p A := by
   simp only [schattenNorm_def, singularValues_toEuclideanLin_mul_unitary]
 
-/-- **Bridge to TauCeti's Schatten seminorms.** For `1 ≤ p < ∞`, `schattenNorm p.toReal A`
-agrees with `TauCeti.UnitarilyInvariantSeminorm.schatten`. -/
 theorem schattenNorm_eq_tauCeti_schatten {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ⊤)
     (A : Matrix m n 𝕜) :
     schattenNorm p.toReal A =
@@ -499,7 +419,6 @@ theorem schattenNorm_eq_tauCeti_schatten {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp :
   rw [TauCeti.UnitarilyInvariantSeminorm.schatten_apply_of_ne_top p hp, schattenNorm_def]; congr 1
   exact sum_fin_card_singularValues A (fun s ↦ s ^ p.toReal) (Real.zero_rpow hp0.ne')
 
-/-- Triangle inequality for `Matrix.schattenNorm` in the norm regime `1 ≤ p`. -/
 theorem schattenNorm_add_le {p : ℝ} (hp : 1 ≤ p) (A B : Matrix m n 𝕜) :
     schattenNorm p (A + B) ≤ schattenNorm p A + schattenNorm p B := by
   have : Fact (1 ≤ ENNReal.ofReal p) := ⟨by simpa using ENNReal.ofReal_le_ofReal hp⟩
@@ -508,7 +427,6 @@ theorem schattenNorm_add_le {p : ℝ} (hp : 1 ≤ p) (A B : Matrix m n 𝕜) :
     htoReal ▸ schattenNorm_eq_tauCeti_schatten (p := ENNReal.ofReal p) ENNReal.ofReal_ne_top X
   rw [h (A + B), h A, h B, map_add]; exact map_add_le_add _ _ _
 
-/-- Trace-power formula for square matrices: `‖A‖_p = (re Tr(|A|^p))^(1 / p)`. -/
 theorem schattenNorm_eq_re_trace_rpow (p : ℝ) (A : Matrix n n 𝕜) :
     schattenNorm p A = (RCLike.re (((CFC.abs A) ^ p).trace)) ^ (1 / p) := by
   rw [schattenNorm_def]; congr 1
@@ -518,18 +436,15 @@ theorem schattenNorm_eq_re_trace_rpow (p : ℝ) (A : Matrix n n 𝕜) :
   rw [RCLike.ofReal_re, (isHermitian_abs A).eigenvalues_apply_equivOfCardEq,
     singularValues_toEuclideanLin_eq_eigenvalues₀_abs]
 
-/-- At `p = 1`, the Schatten norm equals the sum of the singular values (nuclear norm). -/
 theorem schattenNorm_one (A : Matrix m n 𝕜) :
     schattenNorm 1 A = ∑ i : Fin (Fintype.card n), A.toEuclideanLin.singularValues i := by
   simp [schattenNorm_def]
 
-/-- At `p = 2`, the squared Schatten norm equals the sum of squared singular values. -/
 theorem schattenNorm_two_sq (A : Matrix m n 𝕜) :
     schattenNorm 2 A ^ 2 = ∑ i : Fin (Fintype.card n), A.toEuclideanLin.singularValues i ^ 2 := by
   rw [schattenNorm_def, ← Real.rpow_natCast,
     ← Real.rpow_mul (sum_singularValues_rpow_nonneg 2 A)]; norm_num
 
-/-- At `p = 2`, the squared Schatten norm equals `re Tr(Aᴴ * A)` (the squared Frobenius norm). -/
 theorem schattenNorm_two_sq_eq_re_trace_conjTranspose_mul (A : Matrix m n 𝕜) :
     schattenNorm 2 A ^ 2 = RCLike.re (Aᴴ * A).trace := by
   classical
@@ -545,7 +460,6 @@ theorem schattenNorm_two_sq_eq_re_trace_conjTranspose_mul (A : Matrix m n 𝕜) 
   exact Fintype.sum_equiv (finCongr finrank_euclideanSpace.symm) _ _ fun i ↦ by
     simp [LinearMap.norm_apply_rightSingularBasis]
 
-/-- **Monotonicity in the exponent `p`.** For `0 < p ≤ q`, `‖A‖_q ≤ ‖A‖_p`. -/
 theorem schattenNorm_anti_left {p q : ℝ} (hp : 0 < p) (hpq : p ≤ q) (A : Matrix m n 𝕜) :
     schattenNorm q A ≤ schattenNorm p A := by
   have hq : 0 < q := hp.trans_le hpq
@@ -590,7 +504,6 @@ private lemma l2_opNorm_eq_singularValues_zero (A : Matrix m n 𝕜) :
     ‖A‖ = A.toEuclideanLin.singularValues 0 :=
   l2_opNorm_def A ▸ A.toEuclideanLin.norm_toContinuousLinearMap_eq_singularValues_zero
 
-/-- The Schatten `p`-quasinorm dominates the Euclidean operator norm for `p > 0`. -/
 theorem l2_opNorm_le_schattenNorm {p : ℝ} (hp : 0 < p) (A : Matrix m n 𝕜) :
     ‖A‖ ≤ schattenNorm p A := by
   rcases isEmpty_or_nonempty n with hn | hn
@@ -606,7 +519,6 @@ theorem l2_opNorm_le_schattenNorm {p : ℝ} (hp : 0 < p) (A : Matrix m n 𝕜) :
           rw [← Real.rpow_mul (norm_nonneg A), mul_one_div_cancel hp.ne', Real.rpow_one]
       _ ≤ _ := Real.rpow_le_rpow (Real.rpow_nonneg (norm_nonneg A) p) hle (one_div_pos.mpr hp).le
 
-/-- Upper norm comparison: `‖A‖_p ≤ (Fintype.card n)^(1 / p) * ‖A‖` for `p > 0`. -/
 theorem schattenNorm_le_card_rpow_mul_l2_opNorm {p : ℝ} (hp : 0 < p) (A : Matrix m n 𝕜) :
     schattenNorm p A ≤ (Fintype.card n : ℝ) ^ (1 / p) * ‖A‖ := by
   have hsum : ∑ i : Fin (Fintype.card n), (A.toEuclideanLin.singularValues i) ^ p ≤
@@ -625,7 +537,6 @@ theorem schattenNorm_le_card_rpow_mul_l2_opNorm {p : ℝ} (hp : 0 < p) (A : Matr
         rw [Real.mul_rpow (Nat.cast_nonneg _) (Real.rpow_nonneg (norm_nonneg A) p),
           ← Real.rpow_mul (norm_nonneg A), mul_one_div_cancel hp.ne', Real.rpow_one]
 
-/-- As `p → ∞`, `schattenNorm p A` converges to the Euclidean operator norm `‖A‖`. -/
 theorem tendsto_schattenNorm_atTop (A : Matrix m n 𝕜) :
     Tendsto (fun p : ℝ ↦ schattenNorm p A) atTop (𝓝 ‖A‖) := by
   rcases isEmpty_or_nonempty n with hn | hn
@@ -640,28 +551,22 @@ theorem tendsto_schattenNorm_atTop (A : Matrix m n 𝕜) :
 
 end SchattenNorm
 
-/-! ### Matrix `p`-Numerical Radius and Yamazaki's Formula -/
-
 section PNumericalRadius
 
-/-- The Hermitian (real) part `ℜ A` of a complex matrix equals `(1 / 2) • (A + Aᴴ)`. -/
 theorem coe_realPart_eq_half_add_conjTranspose {n : Type*} (A : Matrix n n ℂ) :
     (ℜ A : Matrix n n ℂ) = (1 / 2 : ℂ) • (A + Aᴴ) := by
   rw [realPart_apply_coe, star_eq_conjTranspose]; ext i j; simp [Complex.real_smul, mul_add]
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-/-- The **matrix `p`-numerical radius** `w_p(A) = sup_{|c| = 1} ‖ℜ(c • A)‖_p` (`p > 0`). -/
 def pNumericalRadius (p : ℝ) (A : Matrix n n ℂ) : ℝ :=
   sSup { schattenNorm p ((1 / 2 : ℂ) • (c • A + (c • A)ᴴ)) | (c : ℂ) (_ : ‖c‖ = 1) }
 
-/-- Definitional expansion of `Matrix.pNumericalRadius`. -/
 theorem pNumericalRadius_def (p : ℝ) (A : Matrix n n ℂ) :
     pNumericalRadius p A =
       sSup { schattenNorm p ((1 / 2 : ℂ) • (c • A + (c • A)ᴴ)) |
         (c : ℂ) (_ : ‖c‖ = 1) } := rfl
 
-/-- Formulation of `Matrix.pNumericalRadius` via the star-module real part `ℜ (c • A)`. -/
 theorem pNumericalRadius_eq_sSup_realPart (p : ℝ) (A : Matrix n n ℂ) :
     pNumericalRadius p A =
       sSup { schattenNorm p (ℜ (c • A) : Matrix n n ℂ) | (c : ℂ) (_ : ‖c‖ = 1) } := by
@@ -691,18 +596,14 @@ private lemma bddAbove_schattenNorm_realPart_set {p : ℝ} (hp : 0 < p) (A : Mat
           (Real.rpow_nonneg (Nat.cast_nonneg _) _)
     _ = (Fintype.card n : ℝ) ^ (1 / p) * ‖A‖ := by rw [norm_smul, hc, one_mul]
 
-/-- The `p`-numerical radius is nonnegative for every `p : ℝ`. -/
 theorem pNumericalRadius_nonneg (p : ℝ) (A : Matrix n n ℂ) : 0 ≤ pNumericalRadius p A :=
   Real.sSup_nonneg (by rintro _ ⟨c, -, rfl⟩; exact schattenNorm_nonneg p _)
 
-/-- Every rotated Hermitian part `ℜ (c • A)` (`‖c‖ = 1`) has Schatten norm at most
-`pNumericalRadius p A`. -/
 theorem schattenNorm_realPart_le_pNumericalRadius {p : ℝ} (hp : 0 < p) (A : Matrix n n ℂ)
     {c : ℂ} (hc : ‖c‖ = 1) :
     schattenNorm p ((1 / 2 : ℂ) • (c • A + (c • A)ᴴ)) ≤ pNumericalRadius p A :=
   le_csSup (bddAbove_schattenNorm_realPart_set hp A) ⟨c, hc, rfl⟩
 
-/-- Upper-bound characterization of `Matrix.pNumericalRadius` for `p > 0`. -/
 theorem pNumericalRadius_le_iff {p : ℝ} (hp : 0 < p) {A : Matrix n n ℂ} {r : ℝ} :
     pNumericalRadius p A ≤ r ↔
       ∀ c : ℂ, ‖c‖ = 1 →
@@ -710,14 +611,12 @@ theorem pNumericalRadius_le_iff {p : ℝ} (hp : 0 < p) {A : Matrix n n ℂ} {r :
   ⟨fun h c hc ↦ (schattenNorm_realPart_le_pNumericalRadius hp A hc).trans h,
    fun h ↦ csSup_le ⟨_, 1, norm_one, rfl⟩ (by rintro _ ⟨c, hc, rfl⟩; exact h c hc)⟩
 
-/-- The `p`-numerical radius of the zero matrix is `0` for `p > 0`. -/
 @[simp]
 theorem pNumericalRadius_zero {p : ℝ} (hp : 0 < p) :
     pNumericalRadius p (0 : Matrix n n ℂ) = 0 :=
   le_antisymm ((pNumericalRadius_le_iff hp).mpr fun c _ ↦ by simp [hp])
     (pNumericalRadius_nonneg p 0)
 
-/-- **Yamazaki's formula** for the numerical radius: `w(A) = sup_{|c| = 1} ‖ℜ(c • A)‖`. -/
 theorem numericalRadius_eq_sSup_l2_opNorm_realPart (A : Matrix n n ℂ) :
     A.numericalRadius =
       sSup { ‖(1 / 2 : ℂ) • (c • A + (c • A)ᴴ)‖ | (c : ℂ) (_ : ‖c‖ = 1) } := by
@@ -776,7 +675,6 @@ theorem numericalRadius_eq_sSup_l2_opNorm_realPart (A : Matrix n n ℂ) :
     _ = ‖H‖ := (isHermitian_half_add_conjTranspose (c • A)).numericalRadius_eq_l2_opNorm
     _ ≤ sSup S := le_csSup hbdd ⟨c, hc, rfl⟩
 
-/-- The `p`-numerical radius dominates the classical numerical radius for `p > 0`. -/
 theorem numericalRadius_le_pNumericalRadius {p : ℝ} (hp : 0 < p) (A : Matrix n n ℂ) :
     A.numericalRadius ≤ pNumericalRadius p A := by
   rw [numericalRadius_eq_sSup_l2_opNorm_realPart]
@@ -784,7 +682,6 @@ theorem numericalRadius_le_pNumericalRadius {p : ℝ} (hp : 0 < p) (A : Matrix n
   rintro _ ⟨c, hc, rfl⟩
   exact (l2_opNorm_le_schattenNorm hp _).trans (schattenNorm_realPart_le_pNumericalRadius hp A hc)
 
-/-- Upper comparison: `w_p(A) ≤ (Fintype.card n)^(1 / p) * w(A)` for `p > 0`. -/
 theorem pNumericalRadius_le_card_rpow_mul_numericalRadius {p : ℝ} (hp : 0 < p)
     (A : Matrix n n ℂ) :
     pNumericalRadius p A ≤ (Fintype.card n : ℝ) ^ (1 / p) * A.numericalRadius := by
@@ -797,7 +694,6 @@ theorem pNumericalRadius_le_card_rpow_mul_numericalRadius {p : ℝ} (hp : 0 < p)
   exact (schattenNorm_le_card_rpow_mul_l2_opNorm hp _).trans
     (mul_le_mul_of_nonneg_left hle (Real.rpow_nonneg (Nat.cast_nonneg _) _))
 
-/-- As `p → ∞`, `pNumericalRadius p A` converges to the classical numerical radius `w(A)`. -/
 theorem tendsto_pNumericalRadius_atTop (A : Matrix n n ℂ) :
     Tendsto (fun p : ℝ ↦ pNumericalRadius p A) atTop (𝓝 A.numericalRadius) := by
   rcases isEmpty_or_nonempty n with hn | hn
@@ -812,8 +708,6 @@ theorem tendsto_pNumericalRadius_atTop (A : Matrix n n ℂ) :
         pNumericalRadius_le_card_rpow_mul_numericalRadius hp A
 
 end PNumericalRadius
-
-/-! ### Operator Concavity Power-Mean Bound and `Fin 2` Witnesses -/
 
 section PowerMeanAndWitnesses
 
@@ -839,8 +733,6 @@ private lemma l2_opNorm_le_of_posSemidef_le {A B : Matrix n n ℂ}
     rw [map_sub, LinearMap.sub_apply, inner_sub_right, Complex.sub_re] at hnonneg
     linarith
 
-/-- **Operator concavity power-mean norm bound.** For positive semidefinite complex matrices `A, B`
-and `t ∈ [0, 1]`, `‖(1 / 2) • (A ^ t + B ^ t)‖ ≤ ‖(1 / 2) • (A + B)‖ ^ t`. -/
 theorem PosSemidef.l2_opNorm_half_rpow_add_rpow_le {A B : Matrix n n ℂ}
     (hA : A.PosSemidef) (hB : B.PosSemidef) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     ‖(1 / 2 : ℂ) • (A ^ t + B ^ t)‖ ≤ ‖(1 / 2 : ℂ) • (A + B)‖ ^ t := by
@@ -868,13 +760,11 @@ theorem PosSemidef.l2_opNorm_half_rpow_add_rpow_le {A B : Matrix n n ℂ}
       _ = ‖M‖ ^ (0 : ℝ) := (Real.rpow_zero _).symm
   · exact hnorm_le.trans_eq (norm_rpow_of_pos hM ht_pos)
 
-/-- On `Fin 2`, the Schatten `p`-quasinorm of the identity matrix is `2 ^ (1 / p)`. -/
 theorem schattenNorm_one_fin_two (p : ℝ) :
     schattenNorm p (1 : Matrix (Fin 2) (Fin 2) ℂ) = (2 : ℝ) ^ (1 / p) := by
   have h1 : (1 : Matrix (Fin 2) (Fin 2) ℂ).PosSemidef := PosSemidef.one
   rw [schattenNorm_eq_re_trace_rpow, abs_of_posSemidef h1, CFC.one_rpow]; simp
 
-/-- On `Fin 2`, the `p`-numerical radius of the identity matrix is `2 ^ (1 / p)` for `p > 0`. -/
 theorem pNumericalRadius_one_fin_two {p : ℝ} (hp : 0 < p) :
     pNumericalRadius p (1 : Matrix (Fin 2) (Fin 2) ℂ) = (2 : ℝ) ^ (1 / p) := by
   let I2 : Matrix (Fin 2) (Fin 2) ℂ := 1
@@ -896,8 +786,6 @@ theorem pNumericalRadius_one_fin_two {p : ℝ} (hp : 0 < p) :
       · simp [I2, Matrix.one_apply_ne hij]
     rwa [hsimp, schattenNorm_one_fin_two p] at h1
 
-/-- On `Fin 2`, the nilpotent shift `Matrix.single 0 1 1` has Schatten `p`-quasinorm `1` for
-`p > 0`. -/
 theorem schattenNorm_single_zero_one_fin_two {p : ℝ} (hp : 0 < p) :
     schattenNorm p (Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ)) = 1 := by
   let N : Matrix (Fin 2) (Fin 2) ℂ := Matrix.single 0 1 1
@@ -922,8 +810,6 @@ theorem schattenNorm_single_zero_one_fin_two {p : ℝ} (hp : 0 < p) :
     rw [hcomm, cfc_id' ℝ P hP_psd.isHermitian.isSelfAdjoint]
   rw [schattenNorm_eq_re_trace_rpow, habs, hP_rpow]; simp [P, Matrix.trace, Fin.sum_univ_two]
 
-/-- On `Fin 2`, the nilpotent shift `Matrix.single 0 1 1` has `p`-numerical radius
-`2 ^ (1 / p) / 2` for `p > 0`. -/
 theorem pNumericalRadius_single_zero_one_fin_two {p : ℝ} (hp : 0 < p) :
     pNumericalRadius p (Matrix.single (0 : Fin 2) (1 : Fin 2) (1 : ℂ)) =
       (2 : ℝ) ^ (1 / p) / 2 := by
@@ -956,9 +842,6 @@ theorem pNumericalRadius_single_zero_one_fin_two {p : ℝ} (hp : 0 < p) :
   exact (hconst 1 norm_one).symm.trans_le
     (schattenNorm_realPart_le_pNumericalRadius hp N norm_one)
 
-/-- Nontrivial separation witness on `Fin 2`: for every `p > 0`, there exists a matrix whose
-`p`-numerical radius strictly exceeds its classical numerical radius (and has Schatten `p`-norm
-equal to `1`). -/
 theorem exists_numericalRadius_lt_pNumericalRadius_fin_two {p : ℝ} (hp : 0 < p) :
     ∃ A : Matrix (Fin 2) (Fin 2) ℂ,
       A.numericalRadius < pNumericalRadius p A ∧

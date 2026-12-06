@@ -26,44 +26,7 @@ import TauCeti.Analysis.Matrix.Spectrum
 import TauCeti.LinearAlgebra.Matrix.PosSemidef
 import TauCeti.Topology.Instances.Matrix
 
-/-!
-# Sandwiched Rényi and Umegaki Data Processing Inequalities
-
-For finite-dimensional complex matrix algebras `Matrix m m ℂ`, this module establishes the
-Müller–Hermes–Reeb Hadamard three-lines proof of sandwiched Rényi monotonicity (`p > 1`), the
-Umegaki relative entropy data processing inequality for positive trace-preserving linear maps on
-positive definite matrices, arbitrary positive semidefinite matrices, and density matrices, partial
-trace and multipartite marginal monotonicity, the Gibbs-preserving free-energy and Landauer
-entropy-production inequalities, and concrete `Fin 2` non-vacuity and sharpness witnesses.
-
-## Main declarations
-
-- `Matrix.PosDef.re_trace_sandwichedRenyi_map_le`: Müller–Hermes–Reeb sandwiched Rényi
-  monotonicity for `p > 1` under positive trace-preserving maps.
-- `Matrix.PosDef.relativeEntropy_map_le`, `Matrix.PosSemidef.relativeEntropy_map_le`, and
-  `Matrix.IsDensityMatrix.relativeEntropy_map_le`: Umegaki relative entropy data processing
-  inequality `relativeEntropy (Φ A) (Φ B) ≤ relativeEntropy A B` for positive trace-preserving
-  maps `Φ`.
-- `Matrix.PosSemidef.relativeEntropy_partialTraceRight_le`,
-  `Matrix.IsDensityMatrix.relativeEntropy_partialTraceRight_le`,
-  `Matrix.PosSemidef.relativeEntropy_partialTraceLeft_le`,
-  `Matrix.IsDensityMatrix.relativeEntropy_partialTraceLeft_le`,
-  `Matrix.PosSemidef.relativeEntropy_marginal_le`, and
-  `Matrix.IsDensityMatrix.relativeEntropy_marginal_le`: partial-trace and multipartite marginal
-  monotonicity of Umegaki relative entropy.
-- `Matrix.IsHermitian.relativeEntropy_gibbsDensity_inv`,
-  `Matrix.IsHermitian.re_trace_mul_sub_vonNeumannEntropy_map_le`,
-  `Matrix.IsHermitian.mul_re_trace_sub_le_vonNeumannEntropy_sub`,
-  `Matrix.IsHermitian.re_trace_mul_sub_mul_vonNeumannEntropy_map_le`, and
-  `Matrix.IsUnitalMap.vonNeumannEntropy_le_map`: Gibbs-preserving free-energy monotonicity,
-  Landauer's entropy-production inequality, and entropy increase under unital channels.
-- `Matrix.exists_qubit_dephasing_strict_dataProcessing`,
-  `Matrix.exists_bipartite_partialTraceRight_strict_dataProcessing`,
-  `Matrix.exists_gibbs_thermalizing_strict_landauer`,
-  `Matrix.exists_tracePreservingMap_not_isPositiveMap_strict_relativeEntropy`, and
-  `Matrix.exists_isPositiveMap_not_tracePreservingMap_strict_relativeEntropy`: concrete `Fin 2`
-  non-vacuity and hypothesis-sharpness witnesses.
--/
+/-! Sandwiched Rényi and Umegaki Data Processing Inequalities — For finite-dimensional complex matrix algebras `Matrix m m ℂ`, this module establishes the. -/
 
 public section
 
@@ -73,8 +36,6 @@ open Complex Filter Topology
 open scoped ComplexOrder InnerProductSpace Kronecker Matrix MatrixOrder
 
 namespace Matrix
-
-/-! ### Section 1: Sandwiched Rényi Monotonicity (`p > 1`) -/
 
 section SandwichedRenyi
 section
@@ -116,10 +77,6 @@ private lemma PosDef.re_trace_cpow_ofReal_nonneg {m : Type*} [Fintype m] [Decida
   rw [hP.isHermitian.trace_eq_sum_eigenvalues, map_sum]
   exact Finset.sum_nonneg fun i _ ↦ by simpa using (hP.eigenvalues_pos i).le
 
-/-- **Müller–Hermes–Reeb sandwiched Rényi monotonicity** (for `p > 1`): if
-`Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ` is positive and trace-preserving and `A, B, Φ A, Φ B` are
-positive definite, then with `θ = 1 - p⁻¹`,
-`Re Tr (((Φ B)^{-θ/2} (Φ A) (Φ B)^{-θ/2})^p) ≤ Re Tr ((B^{-θ/2} A B^{-θ/2})^p)`. -/
 theorem PosDef.re_trace_sandwichedRenyi_map_le {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n] {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
     (hΦp : IsPositiveMap Φ) (hΦt : IsTracePreservingMap Φ)
@@ -337,8 +294,6 @@ theorem PosDef.re_trace_sandwichedRenyi_map_le {m n : Type*} [Fintype m] [Decida
       _ = M₀ := by rw [← Real.rpow_mul hM₀_nn, inv_mul_cancel₀ hp0.ne', Real.rpow_one]
 
 end SandwichedRenyi
-
-/-! ### Section 2: Umegaki Relative Entropy Data Processing Inequality -/
 
 section RelativeEntropyDPI
 
@@ -571,9 +526,6 @@ private lemma sandwichedRenyiReTrace_eq_cpow {k : Type*} [Fintype k] [DecidableE
     cfc Real.log (hQ.cpow ((-s / 2 : ℝ) : ℂ) * P * hQ.cpow ((-s / 2 : ℝ) : ℂ)))).trace = _
   rw [exp_smul_cfc_log_eq_cpow (hP.conj_cpow_ofReal hQ (-s / 2)) (1 - s)⁻¹]
 
-/-- **Umegaki relative entropy monotonicity for positive definite matrices**: if
-`Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ` is positive and trace-preserving and `A, B, Φ A, Φ B` are
-positive definite, then `relativeEntropy (Φ A) (Φ B) ≤ relativeEntropy A B`. -/
 theorem PosDef.relativeEntropy_map_le {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n] {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
     (hΦp : IsPositiveMap Φ) (hΦt : IsTracePreservingMap Φ)
@@ -939,9 +891,6 @@ private lemma eventually_re_trace_cutoff_close {k : Type*} [Fintype k] [Decidabl
     (tendsto_re_trace_mul_cfc_cutoff_nhdsWithin_zero hP hQ hker) r hr] with η hη
   exact (Real.dist_eq _ _ ▸ hη).le
 
-/-- **Umegaki relative entropy data processing inequality**: for any positive, trace-preserving
-linear map `Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ` and any positive semidefinite matrices
-`A, B : Matrix m m ℂ`, `relativeEntropy (Φ A) (Φ B) ≤ relativeEntropy A B`. -/
 theorem PosSemidef.relativeEntropy_map_le {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n] {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
     (hΦp : IsPositiveMap Φ) (hΦt : IsTracePreservingMap Φ)
@@ -1052,13 +1001,8 @@ theorem PosSemidef.relativeEntropy_map_le {m n : Type*} [Fintype m] [DecidableEq
 
 end RelativeEntropyDPI
 
-/-! ### Section 3: Density-Matrix, Partial-Trace, and Marginal Data Processing -/
-
 section Specializations
 
-/-- **Umegaki relative entropy data processing inequality for density matrices**: for any positive,
-trace-preserving linear map `Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ` and density matrices `ρ, σ`,
-`relativeEntropy (Φ ρ) (Φ σ) ≤ relativeEntropy ρ σ`. -/
 theorem IsDensityMatrix.relativeEntropy_map_le {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n] {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
     (hΦp : IsPositiveMap Φ) (hΦt : IsTracePreservingMap Φ)
@@ -1066,8 +1010,6 @@ theorem IsDensityMatrix.relativeEntropy_map_le {m n : Type*} [Fintype m] [Decida
     relativeEntropy (Φ ρ) (Φ σ) ≤ relativeEntropy ρ σ :=
   hρ.posSemidef.relativeEntropy_map_le hΦp hΦt hσ.posSemidef
 
-/-- **Right partial-trace monotonicity** for positive semidefinite bipartite matrices:
-`relativeEntropy A.partialTraceRight B.partialTraceRight ≤ relativeEntropy A B`. -/
 theorem PosSemidef.relativeEntropy_partialTraceRight_le {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n] {A B : Matrix (m × n) (m × n) ℂ}
     (hA : A.PosSemidef) (hB : B.PosSemidef) :
@@ -1076,16 +1018,12 @@ theorem PosSemidef.relativeEntropy_partialTraceRight_le {m n : Type*} [Fintype m
     hA.relativeEntropy_map_le isPositiveMap_partialTraceRightCLM
       isTracePreservingMap_partialTraceRightCLM hB
 
-/-- **Right partial-trace monotonicity for bipartite density matrices**:
-`relativeEntropy ρ.partialTraceRight σ.partialTraceRight ≤ relativeEntropy ρ σ`. -/
 theorem IsDensityMatrix.relativeEntropy_partialTraceRight_le {m n : Type*} [Fintype m]
     [DecidableEq m] [Fintype n] [DecidableEq n] {ρ σ : Matrix (m × n) (m × n) ℂ}
     (hρ : ρ.IsDensityMatrix) (hσ : σ.IsDensityMatrix) :
     relativeEntropy ρ.partialTraceRight σ.partialTraceRight ≤ relativeEntropy ρ σ :=
   hρ.posSemidef.relativeEntropy_partialTraceRight_le hσ.posSemidef
 
-/-- **Left partial-trace monotonicity** for positive semidefinite bipartite matrices:
-`relativeEntropy A.partialTraceLeft B.partialTraceLeft ≤ relativeEntropy A B`. -/
 theorem PosSemidef.relativeEntropy_partialTraceLeft_le {m n : Type*} [Fintype m] [DecidableEq m]
     [Fintype n] [DecidableEq n] {A B : Matrix (m × n) (m × n) ℂ}
     (hA : A.PosSemidef) (hB : B.PosSemidef) :
@@ -1094,16 +1032,12 @@ theorem PosSemidef.relativeEntropy_partialTraceLeft_le {m n : Type*} [Fintype m]
     hA.relativeEntropy_map_le isPositiveMap_partialTraceLeftCLM
       isTracePreservingMap_partialTraceLeftCLM hB
 
-/-- **Left partial-trace monotonicity for bipartite density matrices**:
-`relativeEntropy ρ.partialTraceLeft σ.partialTraceLeft ≤ relativeEntropy ρ σ`. -/
 theorem IsDensityMatrix.relativeEntropy_partialTraceLeft_le {m n : Type*} [Fintype m]
     [DecidableEq m] [Fintype n] [DecidableEq n] {ρ σ : Matrix (m × n) (m × n) ℂ}
     (hρ : ρ.IsDensityMatrix) (hσ : σ.IsDensityMatrix) :
     relativeEntropy ρ.partialTraceLeft σ.partialTraceLeft ≤ relativeEntropy ρ σ :=
   hρ.posSemidef.relativeEntropy_partialTraceLeft_le hσ.posSemidef
 
-/-- **Multipartite single-site marginal monotonicity** for positive semidefinite matrices:
-`relativeEntropy (Matrix.marginal i A) (Matrix.marginal i B) ≤ relativeEntropy A B`. -/
 theorem PosSemidef.relativeEntropy_marginal_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     {α : ι → Type*} [∀ j, Fintype (α j)] [∀ j, DecidableEq (α j)] (i : ι)
     {A B : Matrix (∀ j, α j) (∀ j, α j) ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) :
@@ -1113,8 +1047,6 @@ theorem PosSemidef.relativeEntropy_marginal_le {ι : Type*} [Fintype ι] [Decida
     hA.relativeEntropy_map_le (isQuantumChannel_marginalCLM i).isPositiveMap
       (isQuantumChannel_marginalCLM i).isTracePreservingMap hB
 
-/-- **Multipartite single-site marginal monotonicity for density matrices**:
-`relativeEntropy (Matrix.marginal i ρ) (Matrix.marginal i σ) ≤ relativeEntropy ρ σ`. -/
 theorem IsDensityMatrix.relativeEntropy_marginal_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     {α : ι → Type*} [∀ j, Fintype (α j)] [∀ j, DecidableEq (α j)] (i : ι)
     {ρ σ : Matrix (∀ j, α j) (∀ j, α j) ℂ} (hρ : ρ.IsDensityMatrix) (hσ : σ.IsDensityMatrix) :
@@ -1123,18 +1055,12 @@ theorem IsDensityMatrix.relativeEntropy_marginal_le {ι : Type*} [Fintype ι] [D
   PosSemidef.relativeEntropy_marginal_le i hρ.posSemidef hσ.posSemidef
 end Specializations
 
-/-! ### Section 4: Gibbs-Preserving Free-Energy and Landauer Inequalities -/
-
 section GibbsAndLandauer
 
-/-- Expressing the inverse-temperature Gibbs density matrix `gibbsDensity H β⁻¹` as
-`gibbsDensity (β • H) 1`. -/
 theorem gibbsDensity_smul_one {𝕜 m : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m]
     (H : Matrix m m 𝕜) (β : ℝ) : gibbsDensity (β • H) 1 = gibbsDensity H β⁻¹ := by
   simp [gibbsDensity_def]
 
-/-- Exact relative entropy of a density matrix `ρ` with respect to the inverse-temperature Gibbs
-state `gibbsDensity H β⁻¹` for any real inverse temperature `β : ℝ`. -/
 theorem IsHermitian.relativeEntropy_gibbsDensity_inv {𝕜 m : Type*} [RCLike 𝕜] [Fintype m]
     [DecidableEq m] {H ρ : Matrix m m 𝕜} (hH : H.IsHermitian) (β : ℝ)
     (hρ : ρ.IsDensityMatrix) :
@@ -1153,10 +1079,6 @@ theorem IsHermitian.relativeEntropy_gibbsDensity_inv {𝕜 m : Type*} [RCLike �
       map_sub, map_neg, RCLike.real_smul_eq_coe_mul, RCLike.re_ofReal_mul, hρ.re_trace]]
   ring
 
-/-- **Gibbs-preserving free-energy monotonicity**: if a positive, trace-preserving linear map
-`Φ : Matrix m m ℂ →ₗ[ℂ] Matrix m m ℂ` preserves the Gibbs density matrix `gibbsDensity H β⁻¹`, then
-for every density matrix `ρ`,
-`β * Re Tr (Φ ρ * H) - S(Φ ρ) ≤ β * Re Tr (ρ * H) - S(ρ)`. -/
 theorem IsHermitian.re_trace_mul_sub_vonNeumannEntropy_map_le
     {m : Type*} [Fintype m] [DecidableEq m] {H : Matrix m m ℂ} (hH : H.IsHermitian) (β : ℝ)
     {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix m m ℂ} (hΦp : IsPositiveMap Φ) (hΦt : IsTracePreservingMap Φ)
@@ -1170,9 +1092,6 @@ theorem IsHermitian.re_trace_mul_sub_vonNeumannEntropy_map_le
     hH.relativeEntropy_gibbsDensity_inv β hρ, EReal.coe_le_coe_iff] at hdpi
   linarith
 
-/-- **Landauer / Gibbs-preserving entropy-production inequality**: if a positive, trace-preserving
-linear map `Φ : Matrix m m ℂ →ₗ[ℂ] Matrix m m ℂ` preserves `gibbsDensity H β⁻¹`, then for every
-density matrix `ρ`, `β * Re Tr ((Φ ρ - ρ) * H) ≤ S(Φ ρ) - S(ρ)`. -/
 theorem IsHermitian.mul_re_trace_sub_le_vonNeumannEntropy_sub
     {m : Type*} [Fintype m] [DecidableEq m] {H : Matrix m m ℂ} (hH : H.IsHermitian) (β : ℝ)
     {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix m m ℂ} (hΦp : IsPositiveMap Φ) (hΦt : IsTracePreservingMap Φ)
@@ -1182,9 +1101,6 @@ theorem IsHermitian.mul_re_trace_sub_le_vonNeumannEntropy_sub
   have hfe := hH.re_trace_mul_sub_vonNeumannEntropy_map_le β hΦp hΦt hGibbs hρ
   rw [sub_mul, trace_sub, map_sub, mul_sub]; linarith
 
-/-- **Temperature-form Helmholtz free-energy monotonicity**: if a positive, trace-preserving
-linear map `Φ` preserves `gibbsDensity H ε` at temperature `ε > 0`, then
-`Re Tr (Φ ρ * H) - ε * S(Φ ρ) ≤ Re Tr (ρ * H) - ε * S(ρ)`. -/
 theorem IsHermitian.re_trace_mul_sub_mul_vonNeumannEntropy_map_le
     {m : Type*} [Fintype m] [DecidableEq m] {H : Matrix m m ℂ} (hH : H.IsHermitian)
     {ε : ℝ} (hε : 0 < ε) {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix m m ℂ}
@@ -1199,9 +1115,6 @@ theorem IsHermitian.re_trace_mul_sub_mul_vonNeumannEntropy_map_le
   rw [mul_sub, mul_sub, ← mul_assoc, ← mul_assoc, mul_inv_cancel₀ hε.ne', one_mul, one_mul] at hmul
   exact hmul
 
-/-- **Entropy monotonicity under unital channels**: any positive, trace-preserving, unital linear
-map `Φ : Matrix m m ℂ →ₗ[ℂ] Matrix m m ℂ` does not decrease the von Neumann entropy of any
-density matrix `ρ`, i.e., `S(ρ) ≤ S(Φ ρ)`. -/
 theorem IsUnitalMap.vonNeumannEntropy_le_map {m : Type*} [Fintype m] [DecidableEq m]
     {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix m m ℂ} (hΦp : IsPositiveMap Φ)
     (hΦt : IsTracePreservingMap Φ) (hΦu : IsUnitalMap Φ) {ρ : Matrix m m ℂ}
@@ -1217,8 +1130,6 @@ theorem IsUnitalMap.vonNeumannEntropy_le_map {m : Type*} [Fintype m] [DecidableE
   exact hfe
 
 end GibbsAndLandauer
-
-/-! ### Section 5: Concrete `Fin 2` Non-Vacuity and Sharpness Witnesses -/
 
 section Witnesses
 
@@ -1285,10 +1196,6 @@ private lemma isDensityMatrix_half_one :
     ((2⁻¹ : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)).IsDensityMatrix := by
   simpa using (isDensityMatrix_inv_card_smul_one (𝕜 := ℂ) (m := Fin 2))
 
-/-- **Qubit dephasing non-vacuity witness**: on `Fin 2` over `ℂ`, the completely dephasing map
-`Φ(X) = diag(X 0 0, X 1 1)` is positive, trace-preserving, and unital, and strictly contracts
-Umegaki relative entropy `relativeEntropy (Φ ρ) (Φ σ) < relativeEntropy ρ σ` for the pure state
-`ρ = |+⟩⟨+|` and the maximally mixed state `σ = 2⁻¹ • 1`. -/
 theorem exists_qubit_dephasing_strict_dataProcessing :
     ∃ (Φ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ)
       (ρ σ : Matrix (Fin 2) (Fin 2) ℂ),
@@ -1323,9 +1230,6 @@ theorem exists_qubit_dephasing_strict_dataProcessing :
     hρ_ent, hρ.re_trace, neg_zero, zero_sub, mul_one, Real.log_inv, neg_neg, ← EReal.coe_zero,
     EReal.coe_lt_coe_iff]; exact Real.log_pos one_lt_two
 
-/-- **Bipartite partial-trace non-vacuity witness**: on `Fin 2 × Fin 2` over `ℂ`, tracing out the
-second qubit (`partialTraceRight`) strictly contracts relative entropy between the product state
-`(2⁻¹ • 1) ⊗ₖ |0⟩⟨0|` and the maximally mixed bipartite state `4⁻¹ • 1`. -/
 theorem exists_bipartite_partialTraceRight_strict_dataProcessing :
     ∃ ρ σ : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ,
       ρ.IsDensityMatrix ∧ σ.IsDensityMatrix ∧
@@ -1353,10 +1257,6 @@ theorem exists_bipartite_partialTraceRight_strict_dataProcessing :
     Real.log_inv, ← EReal.coe_zero, EReal.coe_lt_coe_iff, show (4 : ℝ) = 2 ^ 2 by norm_num,
     Real.log_pow]; push_cast; linarith [Real.log_pos one_lt_two]
 
-/-- **Gibbs-preserving Landauer non-vacuity witness**: on `Fin 2` over `ℂ` with Hamiltonian
-`H = diag(0, 1)` at inverse temperature `β = 1`, the thermalizing channel
-`Φ(X) = Tr(X) • gibbsDensity H 1` preserves `gibbsDensity H 1` and yields strict Landauer
-entropy-production inequality for the pure excited state `ρ = |1⟩⟨1|`. -/
 theorem exists_gibbs_thermalizing_strict_landauer :
     ∃ (H : Matrix (Fin 2) (Fin 2) ℂ) (_ : H.IsHermitian)
       (Φ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ)
@@ -1401,10 +1301,6 @@ theorem exists_gibbs_thermalizing_strict_landauer :
   refine ⟨H, hH, Φ, basisProj 1, hΦp, hΦt, hGibbs, hρ, ?_⟩
   rw [hΦρ, sub_mul, trace_sub, map_sub, mul_sub]; linarith
 
-/-- **Sharpness of `IsPositiveMap` in data processing**: on `Fin 2` over `ℂ`, there exists a
-`ℂ`-linear, trace-preserving, unital map `Φ` that fails positivity (`¬IsPositiveMap Φ`) and
-strictly increases Umegaki relative entropy `relativeEntropy ρ σ < relativeEntropy (Φ ρ) (Φ σ)`
-on a pair of density matrices `ρ, σ` (with `Φ ρ, Φ σ` also density matrices). -/
 theorem exists_tracePreservingMap_not_isPositiveMap_strict_relativeEntropy :
     ∃ (Φ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ)
       (ρ σ : Matrix (Fin 2) (Fin 2) ℂ),
@@ -1457,10 +1353,6 @@ theorem exists_tracePreservingMap_not_isPositiveMap_strict_relativeEntropy :
     hΦρ.isHermitian.relativeEntropy_smul_one (by norm_num), hΦρ_ent, hρ.re_trace, hΦρ.re_trace,
     EReal.coe_lt_coe_iff]; linarith
 
-/-- **Sharpness of `IsTracePreservingMap` in data processing**: on `Fin 2` over `ℂ`, the scaling
-map `Φ(X) = 2 • X` is `ℂ`-linear and positive (`IsPositiveMap Φ`) yet fails trace-preservation
-(`¬IsTracePreservingMap Φ`) and strictly increases Umegaki relative entropy
-`relativeEntropy ρ σ < relativeEntropy (Φ ρ) (Φ σ)` on density matrices `ρ, σ`. -/
 theorem exists_isPositiveMap_not_tracePreservingMap_strict_relativeEntropy :
     ∃ (Φ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ)
       (ρ σ : Matrix (Fin 2) (Fin 2) ℂ), IsPositiveMap Φ ∧ ¬IsTracePreservingMap Φ ∧

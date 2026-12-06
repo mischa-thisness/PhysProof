@@ -1,41 +1,3 @@
-/- @dashboard
-id: coulomb_dirac_quantization
-label: Dirac Coulomb polynomial quantization
-phase: 2
-difficulty: hard
-blocks: coulomb_dirac_polynomial_witness, hydrogen_dirac_enclosure
-blockedBy:
-witness_level: declared
-desc: Derives the relativistic energy condition from the two polynomial radial Dirac equations and a nonzero leading coefficient. A concrete ground-state polynomial pair shows the hypotheses are inhabited. Operator domains, angular separation and completeness of the spectrum remain outside this polynomial model.
-relevance: Supplies physical model equations behind a hydrogen correction rather than inserting a fitted frequency shift.
-diffRationale: Coefficient extraction, elimination and positive-root selection. No project axiom or experimental datum enters the derivation.
--/
-
-/- NARRATIVE
-In units with rest energy one, factor each radial component as r^gamma exp(-lambda r)
-times a polynomial. The two equations below are the radial Dirac equations after
-that substitution, for potential -a/r. Their highest two powers force both the
-mass-shell relation and a E = lambda (N + gamma). Their constant terms force
-gamma squared = kappa squared - a squared. This is a necessary quantization
-condition for the stated polynomial ansatz, not a construction of a self-adjoint
-Dirac Hamiltonian or a completeness theorem. Normalizability, domain membership,
-and the general existence of excited-state solutions are not proved here.
--/
-
-/- PLAIN
-A relativistic electron model supplies two linked equations. A finite polynomial
-solution can satisfy them only at particular energies. The proof extracts that
-restriction before comparing any numbers with a measured spectral line.
-confidence: 88
-breaks: Solving these polynomial equations is only one part of the full operator and measurement model.
--/
-
-/- REFERENCES
-PAPER: Ciftci, Hall and Saad, Iterative solutions to the Dirac equation (2005)
-  url: https://arxiv.org/abs/math-ph/0505069
-  "Radial Coulomb equations (2.4)-(2.10) and terminating-series energy condition."
--/
-
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Data.Real.Sqrt
 import Mathlib.Tactic.NormNum
@@ -46,22 +8,18 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
+/-! Dirac Coulomb polynomial quantization — Derives the relativistic energy condition from the two polynomial radial Dirac equations and a nonzero leading coefficient. -/
+
 set_option linter.style.longLine false
 
 namespace PhysProof.CoulombDirac
 open Polynomial
 
-/-- Radial Dirac equations after removing r^gamma exp(-lambda r), in units m=c=hbar=1.
-The energy E includes rest energy. These equations are the explicit physical model. -/
 def RadialPolynomialSystem (a E gamma kappa lambda : ℝ) (p q : ℝ[X]) : Prop :=
   X * p.derivative + C (gamma + kappa) * p - C lambda * X * p -
     C (E + 1) * X * q - C a * q = 0 ∧
   X * q.derivative + C (gamma - kappa) * q - C lambda * X * q +
     C (E - 1) * X * p + C a * p = 0
-
-#check RadialPolynomialSystem
 
 private theorem coeff_X_derivative (p : ℝ[X]) (n : ℕ) :
     (X * p.derivative).coeff n = (n : ℝ) * p.coeff n := by
@@ -69,8 +27,6 @@ private theorem coeff_X_derivative (p : ℝ[X]) (n : ℕ) :
   | zero => simp
   | succ n => simp [coeff_derivative, mul_comm]
 
-/-- Finite polynomial termination forces the relativistic mass shell and quantization.
-The energy is derived from the coupled equations, not assumed as a spectral formula. -/
 theorem polynomial_quantization {a E gamma kappa lambda : ℝ} {p q : ℝ[X]} {N : ℕ}
     (hs : RadialPolynomialSystem a E gamma kappa lambda p q)
     (hp : p.natDegree ≤ N) (hq : q.natDegree ≤ N) (hlead : p.coeff N ≠ 0) :
@@ -98,7 +54,6 @@ theorem polynomial_quantization {a E gamma kappa lambda : ℝ} {p q : ℝ[X]} {N
     exact (mul_eq_zero.mp h).resolve_right hlead
   constructor <;> linarith
 
-/-- The nonzero constant coefficient fixes the Coulomb exponent. -/
 theorem polynomial_origin_condition {a E gamma kappa lambda : ℝ} {p q : ℝ[X]}
     (hs : RadialPolynomialSystem a E gamma kappa lambda p q) (hp : p.coeff 0 ≠ 0) :
     gamma ^ 2 = kappa ^ 2 - a ^ 2 := by
@@ -111,7 +66,6 @@ theorem polynomial_origin_condition {a E gamma kappa lambda : ℝ} {p q : ℝ[X]
   have := (mul_eq_zero.mp h).resolve_right hp
   linarith
 
-/-- Positive-energy root selected from the two independently derived constraints. -/
 theorem energy_from_quantization {a E lambda d : ℝ} (hE : 0 ≤ E) (hd : 0 < d)
     (hshell : E ^ 2 + lambda ^ 2 = 1) (hq : a * E = lambda * d) :
     E = d / Real.sqrt (d ^ 2 + a ^ 2) := by
@@ -125,13 +79,10 @@ theorem energy_from_quantization {a E lambda d : ℝ} (hE : 0 ≤ E) (hd : 0 < d
     nlinarith [mul_nonneg hE (le_of_lt hrp)]
   exact (eq_div_iff (ne_of_gt hrp)).2 hp
 
-/-- The positive root evaluated by the enclosure module. N is the radial polynomial degree. -/
 noncomputable def energy (a : ℝ) (N : ℕ) (k : ℝ) : ℝ :=
   let d := (N : ℝ) + Real.sqrt (k ^ 2 - a ^ 2)
   d / Real.sqrt (d ^ 2 + a ^ 2)
 
-/-- The numerical energy function is forced by the radial equations, with the regular
-positive Coulomb exponent and the positive-energy branch stated explicitly. -/
 theorem polynomial_energy {a E gamma kappa lambda : ℝ} {p q : ℝ[X]} {N : ℕ}
     (hs : RadialPolynomialSystem a E gamma kappa lambda p q)
     (hp : p.natDegree ≤ N) (hq : q.natDegree ≤ N)
@@ -144,8 +95,6 @@ theorem polynomial_energy {a E gamma kappa lambda : ℝ} {p q : ℝ[X]} {N : ℕ
   simpa [energy, hg] using energy_from_quantization hE
     (show 0 < (N : ℝ) + gamma by positivity) h.1 h.2
 
-/-- A regular finite-polynomial radial solution. The fields expose model premises;
-none of them assumes the energy formula later derived from the equations. -/
 structure RegularPolynomialLevel (a : ℝ) (N : ℕ) (kappa : ℝ) where
   E : ℝ
   gamma : ℝ
@@ -161,7 +110,6 @@ structure RegularPolynomialLevel (a : ℝ) (N : ℕ) (kappa : ℝ) where
   energy_nonneg : 0 ≤ E
   decay_pos : 0 < lambda
 
-/-- The bundled radial solution has the derived energy. -/
 theorem RegularPolynomialLevel.energy_eq {a kappa : ℝ} {N : ℕ}
     (s : RegularPolynomialLevel a N kappa) : s.E = energy a N kappa :=
   polynomial_energy s.equations s.p_degree s.q_degree s.leading_nonzero
@@ -170,14 +118,11 @@ theorem RegularPolynomialLevel.energy_eq {a kappa : ℝ} {N : ℕ}
 theorem energy_neg_k (a : ℝ) (N : ℕ) (k : ℝ) : energy a N (-k) = energy a N k := by
   simp [energy]
 
-/-- Binding energy divided by squared coupling. Cancelling this common factor
-before interval arithmetic avoids a loss of precision between large rest energies. -/
 noncomputable def scaledBinding (x : ℝ) (N : ℕ) (k : ℝ) : ℝ :=
   let d := (N : ℝ) + Real.sqrt (k ^ 2 - x)
   let s := Real.sqrt (d ^ 2 + x)
   1 / (s * (s + d))
 
-/-- Exact rationalization, including every order of the one-body Dirac correction. -/
 theorem energy_eq_scaledBinding (a : ℝ) (N : ℕ) (k : ℝ) (ha : 0 < a) :
     energy a N k = 1 - a ^ 2 * scaledBinding (a ^ 2) N k := by
   let d := (N : ℝ) + Real.sqrt (k ^ 2 - a ^ 2)
@@ -190,8 +135,6 @@ theorem energy_eq_scaledBinding (a : ℝ) (N : ℕ) (k : ℝ) (ha : 0 < a) :
   field_simp
   nlinarith
 
-/-- Non-vacuity: a nonzero ground-state polynomial pair for any 0<a<1.
-This checks both radial equations, not just the final energy relation. -/
 theorem ground_polynomial_witness {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
     RadialPolynomialSystem a (Real.sqrt (1 - a ^ 2)) (Real.sqrt (1 - a ^ 2)) (-1) a
       (C (1 + Real.sqrt (1 - a ^ 2))) (C (-a)) := by
@@ -212,8 +155,6 @@ example : RadialPolynomialSystem (3 / 5) (4 / 5) (4 / 5) (-1) (3 / 5)
   rw [hr] at h
   convert h using 1 <;> norm_num
 
-#check polynomial_quantization
-#check energy_from_quantization
 assert_no_sorry polynomial_quantization
 assert_pure_kernel polynomial_quantization
 assert_pure_kernel polynomial_origin_condition

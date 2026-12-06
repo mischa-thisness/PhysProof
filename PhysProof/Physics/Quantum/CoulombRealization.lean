@@ -1,19 +1,8 @@
 import PhysProof.Physics.Quantum.CoulombResolvent
 import PhysProof.Analysis.UnboundedOperator.StonesTheorem
 
-/-!
-# Essential self-adjointness and uniqueness of Coulomb realization
+/-! Essential self-adjointness and uniqueness of Coulomb realization — The continuous graph perturbation carries the dense free Schwartz graph to the Coulomb Schwartz graph. -/
 
-The continuous graph perturbation carries the dense free Schwartz graph to
-the Coulomb Schwartz graph. Closedness of the constructed self-adjoint operator
-then identifies the latter graph closure exactly. Every self-adjoint realization
-contains that closure and therefore equals the constructed operator by maximality.
-
-PLAIN: Test functions approximate both a state and its energy output. This
-pins the full closed operator, so two self-adjoint operators agreeing on all
-these tests cannot be different extensions.
-PLG confidence: 94 — ordinary vector density alone would not establish this uniqueness.
--/
 noncomputable section
 namespace PhysProof.HydrogenForm
 open MeasureTheory CoulombAtom
@@ -50,7 +39,6 @@ theorem coulombOperator_graph_subset_closure (Z : ℝ) :
   apply hd
   exact ⟨freeDomainGraph x, rfl⟩
 
-/-- The Schwartz restriction closes to the full self-adjoint Coulomb operator. -/
 theorem coulombSchwartz_graph_closure (Z : ℝ) :
     closure ((coulombSchwartzOperator Z).graph : Set (CoulombHilbert × CoulombHilbert)) =
       ((coulombOperator Z).graph : Set (CoulombHilbert × CoulombHilbert)) := by
@@ -66,14 +54,12 @@ theorem RealizesCoulomb.eq_coulombOperator {Z : ℝ} {T : UnboundedOperator Coul
   rw [← coulombSchwartz_graph_closure]
   exact closure_minimal hT.extends_schwartz hsa.isClosed
 
-/-- Existence and uniqueness for the original fixed Coulomb action, at every real charge. -/
 theorem coulomb_realization_exists_unique (Z : ℝ) :
     ∃! T : UnboundedOperator CoulombHilbert, T.IsSelfAdjoint ∧ RealizesCoulomb Z T := by
   refine ⟨coulombOperator Z, ⟨coulombOperator_isSelfAdjoint Z, coulombOperator_realizes Z⟩, ?_⟩
   intro T hT
   exact hT.2.eq_coulombOperator hT.1
 
-/-- Different positive charges produce different realized operators. -/
 theorem coulombOperator_charge_control : coulombOperator 2 ≠ coulombOperator 1 := by
   intro h
   have hr : RealizesCoulomb 2 (coulombOperator 1) := h ▸ coulombOperator_realizes 2
@@ -84,7 +70,6 @@ theorem coulombOperator_charge_control : coulombOperator 2 ≠ coulombOperator 1
   exact coulombTestAction_charge_control
     (Lp.ext ((coulombTestAction_ae 2 coulombControl).trans hv.symm))
 
-#check coulomb_realization_exists_unique
 example : ∃! T : UnboundedOperator CoulombHilbert,
     T.IsSelfAdjoint ∧ RealizesCoulomb 1 T := coulomb_realization_exists_unique 1
 assert_pure_kernel coulombGraphTransform_test

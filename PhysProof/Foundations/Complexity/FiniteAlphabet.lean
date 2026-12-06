@@ -2,24 +2,13 @@ import Mathlib.Computability.TuringMachine.Computable
 import Mathlib.Tactic
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Finite support of a bundled TM2's reachable alphabets
+/-! Finite support of a bundled TM2's reachable alphabets — A finite control program with finite internal state can only push finitely many symbols. -/
 
-A finite control program with finite internal state can only push finitely many
-symbols. Adding its finite input alphabet therefore bounds all symbols in every
-reachable configuration, independently of input length and running time.
-
-The restriction constructs a machine with finite work alphabets, proves exact-step
-simulation, and preserves any polynomial-time computation whose output alphabet
-is finite. Input/output encodings and the time polynomial are unchanged. This
-removes the work-alphabet obstacle; certificate framing remains a separate bridge.
--/
 namespace PhysProof.TM2FiniteAlphabet
 open Turing StateTransition
 
 variable {K : Type} {Γ : K → Type} {Λ σ : Type}
 
-/-- All symbols that a statement can push, over every internal state. -/
 def written : TM2.Stmt Γ Λ σ → Set (Sigma Γ)
   | .push k f q => Set.range (fun v => Sigma.mk k (f v)) ∪ written q
   | .peek _ _ q | .pop _ _ q | .load _ q => written q
@@ -36,7 +25,6 @@ theorem written_finite [Finite σ] (q : TM2.Stmt Γ Λ σ) : (written q).Finite 
   | goto f => exact Set.finite_empty
   | halt => exact Set.finite_empty
 
-/-- Every stack entry belongs to the indicated set of tagged symbols. -/
 def Within (A : Set (Sigma Γ)) (S : ∀ k, List (Γ k)) : Prop :=
   ∀ k a, a ∈ S k → Sigma.mk k a ∈ A
 
@@ -95,7 +83,6 @@ theorem reaches_within (M : Λ → TM2.Stmt Γ Λ σ) {A : Set (Sigma Γ)}
   | refl => exact hc
   | tail hstep h ih => exact step_within M hM ih h
 
-/-- One finite symbol set works for every input and every reachable state. -/
 theorem exists_finite_reachable_alphabet (tm : FinTM2) :
     ∃ A : Set (Sigma tm.Γ), A.Finite ∧
       ∀ (input : List (tm.Γ tm.k₀)) (c : tm.Cfg),
@@ -116,14 +103,10 @@ theorem exists_finite_reachable_alphabet (tm : FinTM2) :
     exact Or.inl ⟨a,rfl⟩
   · simp [initList, hk] at ha
 
-#check exists_finite_reachable_alphabet
 assert_pure_kernel exists_finite_reachable_alphabet
 
-
-/-- The alphabet obtained by retaining just the indicated tagged symbols. -/
 def Alphabet (A : Set (Sigma Γ)) (k : K) := {a : Γ k // Sigma.mk k a ∈ A}
 
-/-- Restrict all pushes to the selected alphabet; reads forget the membership proof. -/
 def restrictStmt (A : Set (Sigma Γ)) (q : TM2.Stmt Γ Λ σ)
     (hq : written q ⊆ A) : TM2.Stmt (Alphabet A) Λ σ :=
   match q with
@@ -138,11 +121,9 @@ def restrictStmt (A : Set (Sigma Γ)) (q : TM2.Stmt Γ Λ σ)
   | .goto f => .goto f
   | .halt => .halt
 
-/-- Erase the membership proofs from each stack. -/
 def eraseStacks {A : Set (Sigma Γ)} (S : ∀ k, List (Alphabet A k)) : ∀ k, List (Γ k) :=
   fun k => (S k).map Subtype.val
 
-/-- Interpret a restricted configuration in the original machine. -/
 def eraseCfg {A : Set (Sigma Γ)} (c : TM2.Cfg (Alphabet A) Λ σ) : TM2.Cfg Γ Λ σ :=
   ⟨c.l, c.var, eraseStacks c.stk⟩
 
@@ -155,7 +136,6 @@ theorem eraseStacks_update {A : Set (Sigma Γ)} (S : ∀ k, List (Alphabet A k))
   · subst j; simp [eraseStacks]
   · simp [eraseStacks, hj]
 
-/-- Each restricted statement executes exactly its original statement. -/
 theorem erase_stepAux (A : Set (Sigma Γ)) (q : TM2.Stmt Γ Λ σ) (hq : written q ⊆ A)
     (v : σ) (S : ∀ k, List (Alphabet A k)) :
     eraseCfg (TM2.stepAux (restrictStmt A q hq) v S) =
@@ -188,7 +168,6 @@ theorem erase_stepAux (A : Set (Sigma Γ)) (q : TM2.Stmt Γ Λ σ) (hq : written
   | goto f => rfl
   | halt => rfl
 
-/-- Exact single-step simulation, including the halted case. -/
 theorem erase_step (A : Set (Sigma Γ)) (M : Λ → TM2.Stmt Γ Λ σ)
     (hM : ∀ l, written (M l) ⊆ A) (c : TM2.Cfg (Alphabet A) Λ σ) :
     (TM2.step (fun l => restrictStmt A (M l) (hM l)) c).map eraseCfg =
@@ -199,7 +178,6 @@ theorem erase_step (A : Set (Sigma Γ)) (M : Λ → TM2.Stmt Γ Λ σ)
   | some l => exact congrArg some (erase_stepAux A (M l) (hM l) v S)
 
 omit [DecidableEq K] in
-/-- Restriction does not identify different configurations. -/
 theorem eraseCfg_injective {A : Set (Sigma Γ)} :
     Function.Injective (@eraseCfg K Γ Λ σ A) := by
   intro c d h
@@ -211,9 +189,6 @@ theorem eraseCfg_injective {A : Set (Sigma Γ)} :
       funext k
       exact (List.map_injective_iff.mpr Subtype.val_injective) (congrFun h k)
 
-
-
-/-- Iteration commutes with erasure, with the same number of steps. -/
 theorem erase_iterate (A : Set (Sigma Γ)) (M : Λ → TM2.Stmt Γ Λ σ)
     (hM : ∀ l, written (M l) ⊆ A) (n : ℕ)
     (c : Option (TM2.Cfg (Alphabet A) Λ σ)) :
@@ -229,7 +204,6 @@ theorem erase_iterate (A : Set (Sigma Γ)) (M : Λ → TM2.Stmt Γ Λ σ)
     | some c => exact erase_step A M hM c
   exact h.iterate_right n c
 
-/-- Lift a bounded execution to the restricted machine without any time overhead. -/
 def restrictExecution (A : Set (Sigma Γ)) (M : Λ → TM2.Stmt Γ Λ σ)
     (hM : ∀ l, written (M l) ⊆ A) (c : TM2.Cfg (Alphabet A) Λ σ)
     (d : Option (TM2.Cfg (Alphabet A) Λ σ)) (n : ℕ)
@@ -241,7 +215,6 @@ def restrictExecution (A : Set (Sigma Γ)) (M : Λ → TM2.Stmt Γ Λ σ)
     apply (Option.map_injective eraseCfg_injective)
     exact (erase_iterate A M hM h.steps (some c)).trans h.evals_in_steps
 
-/-- Include the full input and output alphabets, and every program write. -/
 def allowed (tm : FinTM2) : Set (Sigma tm.Γ) :=
   Set.range (fun a : tm.Γ tm.k₀ => Sigma.mk tm.k₀ a) ∪
   Set.range (fun a : tm.Γ tm.k₁ => Sigma.mk tm.k₁ a) ∪ ⋃ l, written (tm.m l)
@@ -263,7 +236,6 @@ instance alphabet_finite {A : Set (Sigma Γ)} [Finite A] (k : K) : Finite (Alpha
       apply Subtype.ext
       exact eq_of_heq (Sigma.mk.inj_iff.mp (congrArg Subtype.val h)).2)
 
-/-- Repackage the program with finite work alphabets and unchanged control. -/
 noncomputable def restrictMachine (tm : FinTM2) [Finite (tm.Γ tm.k₁)] : FinTM2 := by
   letI : Finite (allowed tm) := (allowed_finite tm).to_subtype
   exact {
@@ -287,7 +259,6 @@ theorem restrictMachine_finite (tm : FinTM2) [Finite (tm.Γ tm.k₁)] (k : tm.K)
   letI : Finite (allowed tm) := (allowed_finite tm).to_subtype
   exact alphabet_finite k
 
-/-- Whenever the set includes an entire stack alphabet, restriction is an equivalence there. -/
 def alphabetEquiv (A : Set (Sigma Γ)) (k : K) (h : ∀ a, Sigma.mk k a ∈ A) :
     Alphabet A k ≃ Γ k where
   toFun := Subtype.val
@@ -329,10 +300,6 @@ theorem erase_haltList (tm : FinTM2) [Finite (tm.Γ tm.k₁)] (L : List (tm.Γ t
     exact (List.map_map ..).trans (List.map_id L)
   · rfl
 
-
-
-/-- Restrict any polynomial-time computation with a finite output alphabet.
-The input encoding, output encoding, function and time polynomial all remain unchanged. -/
 noncomputable def restrictPolyTime {α β αΓ βΓ : Type} [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} {f : α → β}
     (h : TM2ComputableInPolyTime ea eb f) : TM2ComputableInPolyTime ea eb f := by
@@ -360,7 +327,6 @@ noncomputable def restrictPolyTime {α β αΓ βΓ : Type} [Finite βΓ]
       rw [hc, hd]
       exact h.outputsFun a }
 
-/-- All work alphabets of the restricted polynomial-time computation are finite. -/
 theorem restrictPolyTime_finite {α β αΓ βΓ : Type} [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} {f : α → β}
     (h : TM2ComputableInPolyTime ea eb f) (k : (restrictPolyTime h).tm.K) :
@@ -368,21 +334,15 @@ theorem restrictPolyTime_finite {α β αΓ βΓ : Type} [Finite βΓ]
   letI : Finite (h.tm.Γ h.tm.k₁) := Finite.of_equiv βΓ h.outputAlphabet.symm
   exact restrictMachine_finite h.tm k
 
-/-- The restriction preserves the actual time polynomial. -/
 theorem restrictPolyTime_time {α β αΓ βΓ : Type} [Finite βΓ]
     {ea : α → List αΓ} {eb : β → List βΓ} {f : α → β}
     (h : TM2ComputableInPolyTime ea eb f) : (restrictPolyTime h).time = h.time := rfl
 
-#check restrictPolyTime
 assert_pure_kernel erase_iterate
 assert_pure_kernel restrictPolyTime
 assert_pure_kernel restrictPolyTime_finite
 assert_pure_kernel restrictPolyTime_time
 
-
-
-/-- A concrete identity machine with a genuinely infinite work alphabet.
-Its one statement pushes and removes the natural number 7 before halting. -/
 def natWorkIdentity : FinTM2 where
   K := Bool
   k₀ := false
@@ -396,7 +356,6 @@ def natWorkIdentity : FinTM2 where
 
 example : Infinite (natWorkIdentity.Γ true) := inferInstanceAs (Infinite ℕ)
 
-/-- The infinite-work-alphabet example computes identity in one step. -/
 noncomputable def natWorkIdentityComputable : TM2ComputableInPolyTime
     (fun x : List Bool => x) (fun x : List Bool => x) id where
   tm := natWorkIdentity

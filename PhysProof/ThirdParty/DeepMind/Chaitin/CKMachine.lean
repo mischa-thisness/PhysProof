@@ -21,41 +21,23 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
 
 public import PhysProof.ThirdParty.DeepMind.Chaitin.Parser
 
-/-!
-# Strict Landin CK Machine and Gandy–Howard Term-Valued Fuel Majorant
-
-This module formalizes Sections 7.2–7.3 of `arXiv:2606.12462`:
-1. Strict 4-frame Landin CK abstract machine `ckStepComb` (`KComp`, `KPair1`, `KPair2`, `KPrec`,
-   absorbing error `O` and strict on `⟨Val v, []⟩`) with stack-framing theorem `dCKRunFrame`.
-2. Gandy–Howard term-valued step counter `fuelComb : Fun → Fun` (`\fuelG`) and internal
-   completeness theorem `dCKComplete (f : Fun) (x : Term)` inside `T`.
--/
+/-! Strict Landin CK Machine and Gandy–Howard Term-Valued Fuel Majorant — This module formalizes Sections 7.2–7.3 of `arXiv:2606.12462`:. -/
 
 namespace PhysProof.ThirdParty.DeepMind.Chaitin
 
 public section
 
-/-! ### Section 1: Strict 4-Frame Landin CK Machine -/
-
-/-- Control constructor: evaluate combinator code `cf` on value `v` (tag 0). -/
 @[expose] public def ckEvalTerm (cf v : Term) : Term := tagTerm 0 (cf.pair v)
-/-- Control constructor: return value `v` to continuation stack (tag 1). -/
 @[expose] public def ckValTerm (v : Term) : Term := tagTerm 1 v
 
-/-- Continuation frame `KComp cf` (tag 0): apply `cf` to the returned value. -/
 @[expose] public def ckKCompTerm (cf : Term) : Term := tagTerm 0 cf
-/-- Continuation frame `KPair1 cg x` (tag 1): save `v₁`, evaluate `cg` on `x`. -/
 @[expose] public def ckKPair1Term (cg x : Term) : Term := tagTerm 1 (cg.pair x)
-/-- Continuation frame `KPair2 v₁` (tag 2): return `⟨v₁, v₂⟩`. -/
 @[expose] public def ckKPair2Term (v₁ : Term) : Term := tagTerm 2 v₁
-/-- Continuation frame `KPrec cg a m` (tag 3): evaluate `cg` on `⟨a, ⟨m, r⟩⟩`. -/
 @[expose] public def ckKPrecTerm (cg a m : Term) : Term := tagTerm 3 (cg.pair (a.pair m))
 
-/-- Initial CK machine configuration `s ⟨Eval cf x, []⟩`. -/
 @[expose] public def ckInitTerm (cf x : Term) : Term :=
   .succ (.pair (ckEvalTerm cf x) .zero)
 
-/-- Halted CK machine configuration `s ⟨Val v, []⟩`. -/
 @[expose] public def ckHaltTerm (v : Term) : Term :=
   .succ (.pair (ckValTerm v) .zero)
 
@@ -131,11 +113,9 @@ private def ckValStepDispatch (v fr kRest : Term) : Term :=
     tag)
   Term.app ifZeroComb (.pair (.pair .zero body) fr)
 
-/-- Eval-control transition helper `⟨cf, ⟨v, k⟩⟩ ↦ nextState`. -/
 public def ckEvalStepComb : Fun :=
   abstract3 (ckEvalStepDispatch (.var 0) (.var 1) (.var 2))
 
-/-- Value-return transition helper `⟨v, ⟨fr, kRest⟩⟩ ↦ nextState`. -/
 public def ckValStepComb : Fun :=
   abstract3 (ckValStepDispatch (.var 0) (.var 1) (.var 2))
 
@@ -156,23 +136,14 @@ private def ckStepBody : Term :=
   Term.app ifZeroComb (.pair (.pair .zero
     (.app ifZeroComb (.pair (.pair .zero onCtrl) ctrl))) st)
 
-/-- Strict single-step Landin CK machine transition:
-- `O ↦ O` (absorbing error)
-- `s ⟨Eval cf v, k⟩ ↦ ckEvalStepComb ⟨cf, ⟨v, k⟩⟩`
-- `s ⟨Val v, O⟩ ↦ O` (strict on empty stack!)
-- `s ⟨Val v, cons fr kRest⟩ ↦ ckValStepComb ⟨v, ⟨fr, kRest⟩⟩`. -/
 public def ckStepComb : Fun := abstract ckStepBody
 
-/-- Continuation-stack framing combinator: appends `kCtx` to the continuation stack while
-preserving `O`. -/
 public def ckFrameComb : Fun :=
   let st := Term.var 0
   let kCtx := Term.var 1
   let body := Term.app predComb st
   abstract2 (.app ifZeroComb (.pair (.pair .zero
     (.succ (.pair (.app .left body) (.app appendComb (.pair (.app .right body) kCtx))))) st))
-
-/-! ### Section 2: Unfolding and Strict Stack-Framing Laws for `ckStepComb` -/
 
 private theorem eval_numeral_subst (n v : Nat) (u : Term) :
     (numeral n).subst v u = numeral n := by
@@ -192,7 +163,6 @@ private theorem eval_numeral_subst3 (n : Nat) (t₀ t₁ t₂ : Term) :
   | zero => rfl
   | succ n ih => exact congrArg Term.succ ih
 
-/-- `ckFrameComb ⟨O, kCtx⟩ = O` in `T`. -/
 public def dCKFrameZero (kCtx : Term) :
     Deriv (.eq (.app ckFrameComb (.pair .zero kCtx)) .zero) := by
   have h := dAbstract2 (Term.app ifZeroComb (.pair (.pair .zero
@@ -201,7 +171,6 @@ public def dCKFrameZero (kCtx : Term) :
     (.var 0))) rfl .zero kCtx
   exact dEqTrans h (dIfZeroZero _ _)
 
-/-- `ckFrameComb ⟨s ⟨ctrl, k⟩, kCtx⟩ = s ⟨ctrl, append k kCtx⟩` in `T`. -/
 public def dCKFrameSucc (ctrl k kCtx : Term) :
     Deriv (.eq (.app ckFrameComb (.pair (.succ (.pair ctrl k)) kCtx))
       (.succ (.pair ctrl (.app appendComb (.pair k kCtx))))) := by
@@ -215,7 +184,6 @@ public def dCKFrameSucc (ctrl k kCtx : Term) :
       (dCongApp appendComb (dCongPair (dEqTrans (dCongApp .right hP) (.axRightPair ctrl k))
         (.axRefl kCtx)))))
 
-/-- `ckStepComb · O = O` in `T`. -/
 public def dCKStepErr : Deriv (.eq (.app ckStepComb .zero) .zero) := by
   have h := dAbstract ckStepBody rfl .zero
   change Deriv (.eq (.app ckStepComb .zero) _) at h
@@ -223,7 +191,6 @@ public def dCKStepErr : Deriv (.eq (.app ckStepComb .zero) .zero) := by
     ↓reduceIte, eval_numeral_subst] at h
   exact dEqTrans h (dIfZeroZero _ _)
 
-/-- `ckStepComb · (s ⟨Eval cf v, k⟩) = ckEvalStepComb ⟨cf, ⟨v, k⟩⟩` in `T`. -/
 public def dCKStepEval (cf v k : Term) :
     Deriv (.eq (.app ckStepComb (.succ (.pair (ckEvalTerm cf v) k)))
       (.app ckEvalStepComb (.pair cf (.pair v k)))) := by
@@ -252,7 +219,6 @@ public def dCKStepEval (cf v k : Term) :
     (dCongApp ckEvalStepComb (dCongPair (dEqTrans (dCongApp .left hArgs) (.axLeftPair cf v))
       (dCongPair (dEqTrans (dCongApp .right hArgs) (.axRightPair cf v)) hK)))
 
-/-- `ckStepComb · (s ⟨Val v, O⟩) = O` in `T` (strict on halted states!). -/
 public def dCKStepValNil (v : Term) :
     Deriv (.eq (.app ckStepComb (ckHaltTerm v)) .zero) := by
   have h := dAbstract ckStepBody rfl (ckHaltTerm v)
@@ -279,7 +245,6 @@ public def dCKStepValNil (v : Term) :
         (dIfZeroZero _ _)))
     (dEqTrans (dCongApp ifZeroComb (dCongPair (.axRefl _) hK)) (dIfZeroZero _ _))
 
-/-- `ckStepComb · (s ⟨Val v, cons fr kRest⟩) = ckValStepComb ⟨v, ⟨fr, kRest⟩⟩` in `T`. -/
 public def dCKStepValCons (v fr kRest : Term) :
     Deriv (.eq (.app ckStepComb (.succ (.pair (ckValTerm v) (consTerm fr kRest))))
       (.app ckValStepComb (.pair v (.pair fr kRest)))) := by
@@ -636,7 +601,6 @@ private def dCKValStepFrame (v fr kRest kCtx : Term) :
               (.mp (.ofDeriv (dIfZeroNeZero _ _ _)) .hyp0)
             exact DerivCtx.exFalso _ DerivCtx.hyp3.shift.shift hZero
 
-/-- Single-step strict stack-framing for `ckStepComb` inside `T`. -/
 public def dCKStepFrame (st kCtx : Term) :
     Deriv (.imp (.neg (.eq (.app ckStepComb st) .zero))
       (.eq (.app ckStepComb (.app ckFrameComb (.pair st kCtx)))
@@ -775,14 +739,11 @@ public def dCKStepFrame (st kCtx : Term) :
                 (.mp (.ofDeriv (dIfZeroNeZero _ _ _)) hNe1))
           exact DerivCtx.exFalso _ DerivCtx.hyp3.shift hUnf
 
-/-- Multi-step strict continuation-stack framing for `ckStepComb` via `dStrictFrame`. -/
 public def dCKRunFrame (st kCtx t : Term) :
     Deriv (.imp (.neg (.eq (.app (iterComb ckStepComb) (.pair st t)) .zero))
       (.eq (.app (iterComb ckStepComb) (.pair (.app ckFrameComb (.pair st kCtx)) t))
         (.app ckFrameComb (.pair (.app (iterComb ckStepComb) (.pair st t)) kCtx)))) :=
   dStrictFrame ckStepComb ckFrameComb dCKStepErr dCKStepFrame st kCtx t
-
-/-! ### Section 3: Concrete CK Step Rules & Gandy–Howard Majorant `\fuelG` -/
 
 private def dCKEvalTagRule (tag : Nat) (args v k : Term) :
     Deriv (.eq (.app ckEvalStepComb (.pair (tagTerm tag args) (.pair v k)))
@@ -1006,8 +967,6 @@ private def dCKValKPrec (r cg a m kRest : Term) :
         (dCongPair (dEqTrans (dCongApp .right hAM) (.axRightPair a m)) (.axRefl r))))))
       (.axRefl kRest)))
 
-/-- Gandy–Howard exact term-valued step counter `\fuelG : Fun → Fun` (`arXiv:2606.12462`, §7.3):
-computes the exact number of `ckStepComb` steps taken by `f` on input `x`. -/
 public def fuelComb : Fun → Fun
   | .zero => abstract (numeral 1)
   | .succ => abstract (numeral 1)
@@ -1060,10 +1019,6 @@ private def dCKStepOne (cf x res : Term)
   dEqTrans3 (dIterSucc ckStepComb _ .zero)
     (dCongApp ckStepComb (dIterZero ckStepComb _)) hStep
 
-/-- Internal completeness of the Landin CK machine with Gandy–Howard term-valued fuel
-(`arXiv:2606.12462`, Section 7.3):
-for every combinator `f : Fun` and term `x`,
-`T ⊢ iter ckStepComb ⟨init (codeFun f) x, fuelComb f · x⟩ = halt (f · x)`. -/
 public def dCKComplete : (f : Fun) → (x : Term) →
     Deriv (.eq (.app (iterComb ckStepComb)
       (.pair (ckInitTerm (numeral (codeFun f)) x) (.app (fuelComb f) x)))

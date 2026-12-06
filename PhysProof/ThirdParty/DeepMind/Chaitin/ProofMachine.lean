@@ -21,31 +21,16 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
 
 public import PhysProof.ThirdParty.DeepMind.Chaitin.AxiomChecker
 
-/-!
-# Strict Tree-Stack Proof-Checker Machine for Basic Recursive Arithmetic `T`
-
-This module defines the object-level proof commands (`pCmdAxTerm`, `pCmdSeqTerm`, `pCmdMPTerm`,
-`pCmdSubstTerm`, `pCmdIndTerm`), the strict single-step proof checker `stepProofComb`, its stack
-framing combinator `proofFrameComb`, the proof runner `runProofComb`, the verifier `thComb`
-(`\thmT`), the open consistency formula `conFormula` (`\Con_T`), and the multi-step strict
-stack-framing theorem `dRunProofFrame`.
--/
+/-! Strict Tree-Stack Proof-Checker Machine for Basic Recursive Arithmetic `T` — This module defines the object-level proof commands (`pCmdAxTerm`, `pCmdSeqTerm`, `pCmdMPTerm`,. -/
 
 namespace PhysProof.ThirdParty.DeepMind.Chaitin
 
 public section
 
-/-! ### Section 1: Proof-Tree Commands and Strict Proof-Checker Machine -/
-
-/-- Object-level axiom command (tag 0). -/
 @[expose] public def pCmdAxTerm (spec : Term) : Term := tagTerm 0 spec
-/-- Sequence command (tag 1): evaluate `p₁`, then `p₂`. -/
 @[expose] public def pCmdSeqTerm (p₁ p₂ : Term) : Term := tagTerm 1 (p₁.pair p₂)
-/-- Modus ponens command (tag 2): check `cA` and `cA ⊃ cB` in `proved`, push `cB`. -/
 @[expose] public def pCmdMPTerm (cA cB : Term) : Term := tagTerm 2 (cA.pair cB)
-/-- Substitution command (tag 3): check `cA` in `proved` and `isTerm ct`, push `cA[v:=ct]`. -/
 @[expose] public def pCmdSubstTerm (cA v ct : Term) : Term := tagTerm 3 (cA.pair (v.pair ct))
-/-- Induction command (tag 4): check `cA[v:=O]` and `cA ⊃ cA[v:=s v]` in `proved`, push `cA`. -/
 @[expose] public def pCmdIndTerm (cA v : Term) : Term := tagTerm 4 (cA.pair v)
 
 @[simp] public theorem pCmdAxTerm_subst (s : Term) (v : Nat) (u : Term) :
@@ -97,15 +82,10 @@ public section
       pCmdIndTerm (cA.subst3 u₀ u₁ u₂) (x.subst3 u₀ u₁ u₂) :=
   tagTerm_subst3 4 (.pair cA x) u₀ u₁ u₂
 
-/-- Meta-level axiom command code. -/
 public def pCmdAxCode (spec : Nat) : Nat := tagCode 0 spec
-/-- Meta-level sequence command code. -/
 public def pCmdSeqCode (p₁ p₂ : Nat) : Nat := tagCode 1 (cantorPair p₁ p₂)
-/-- Meta-level modus ponens command code. -/
 public def pCmdMPCode (cA cB : Nat) : Nat := tagCode 2 (cantorPair cA cB)
-/-- Meta-level substitution command code. -/
 public def pCmdSubstCode (cA v ct : Nat) : Nat := tagCode 3 (cantorPair cA (cantorPair v ct))
-/-- Meta-level induction command code. -/
 public def pCmdIndCode (cA v : Nat) : Nat := tagCode 4 (cantorPair cA v)
 
 private def proofCmdDispatchTerm (tag args w p : Term) : Term :=
@@ -147,12 +127,9 @@ private def proofCmdStepBody : Term :=
   Term.app ifZeroComb (.pair (.pair .zero
     (proofCmdDispatchTerm (.app .left cb) (.app .right cb) (.var 1) (.var 2))) (.var 0))
 
-/-- Execute one proof command `cmd` against `(wRest, proved)`, returning `O` on error. -/
 public def proofCmdStepComb : Fun :=
   abstract3 proofCmdStepBody
 
-/-- Strict single-step proof checker: `O ↦ O`, `s ⟨O, p⟩ ↦ O`,
-`s ⟨s ⟨cmd, w⟩, p⟩ ↦ proofCmdStepComb ⟨cmd, ⟨w, p⟩⟩`. -/
 public def stepProofComb : Fun :=
   let st := Term.var 0
   let body := Term.app predComb st
@@ -165,8 +142,6 @@ public def stepProofComb : Fun :=
       work)))
     st))
 
-/-- Frame operator on proof-checker states: appends `wCtx` to the work stack and `pCtx` to the
-proved-formula list while preserving `O`. -/
 public def proofFrameComb : Fun :=
   let st := Term.var 0
   let wCtx := Term.var 1
@@ -177,14 +152,11 @@ public def proofFrameComb : Fun :=
       (.app appendComb (.pair (.app .right body) pCtx)))))
     st))
 
-/-- Run a coded derivation `d = ⟨steps, tree⟩` from initial state `s ⟨[tree], []⟩`. -/
 public def runProofComb : Fun :=
   abstract (.app (iterComb stepProofComb)
     (.pair (.succ (.pair (consTerm (.app .right (.var 0)) .zero) .zero))
       (.app .left (.var 0))))
 
-/-- Object-level proof verifier `\thmT`: returns the head proved formula code when `runProofComb d`
-terminates in a non-error state with empty work stack, and `O` otherwise. -/
 public def thComb : Fun :=
   let st := Term.app runProofComb (.var 0)
   let body := Term.app predComb st
@@ -193,12 +165,9 @@ public def thComb : Fun :=
       (.app .left body))))
     st))
 
-/-- Open consistency formula `\Con_T ≡ ¬ (thComb · x₀ = code (O = s O))`. -/
 @[expose]
 public def conFormula : Formula :=
   .neg (.eq (.app thComb (.var 0)) (numeral (codeFormula falseFormula)))
-
-/-! ### Section 2: Unfolding and Strict Stack-Framing Laws -/
 
 private theorem eval_numeral_subst3 (n : Nat) (t₀ t₁ t₂ : Term) :
     (numeral n).subst3 t₀ t₁ t₂ = numeral n := by
@@ -206,7 +175,6 @@ private theorem eval_numeral_subst3 (n : Nat) (t₀ t₁ t₂ : Term) :
   | zero => rfl
   | succ n ih => exact congrArg Term.succ ih
 
-/-- `proofFrameComb ⟨O, ⟨wCtx, pCtx⟩⟩ = O` in `T`. -/
 public def dProofFrameZero (wCtx pCtx : Term) :
     Deriv (.eq (.app proofFrameComb (.pair .zero (.pair wCtx pCtx))) .zero) := by
   have h := dAbstract3 (Term.app ifZeroComb (.pair (.pair .zero
@@ -215,7 +183,6 @@ public def dProofFrameZero (wCtx pCtx : Term) :
     (.var 0))) rfl .zero wCtx pCtx
   exact dEqTrans h (dIfZeroZero _ _)
 
-/-- `proofFrameComb ⟨s ⟨w, p⟩, ⟨wCtx, pCtx⟩⟩ = s ⟨append w wCtx, append p pCtx⟩` in `T`. -/
 public def dProofFrameSucc (w p wCtx pCtx : Term) :
     Deriv (.eq (.app proofFrameComb (.pair (.succ (.pair w p)) (.pair wCtx pCtx)))
       (.succ (.pair (.app appendComb (.pair w wCtx)) (.app appendComb (.pair p pCtx))))) := by
@@ -231,7 +198,6 @@ public def dProofFrameSucc (w p wCtx pCtx : Term) :
       (dCongApp appendComb (dCongPair (dEqTrans (dCongApp .right hPred) (.axRightPair w p))
         (.axRefl pCtx)))))
 
-/-- `stepProofComb · O = O` in `T`. -/
 public def dStepProofErr : Deriv (.eq (.app stepProofComb .zero) .zero) := by
   have h := dAbstract (Term.app ifZeroComb (.pair (.pair .zero
     (.app ifZeroComb (.pair (.pair .zero
@@ -243,7 +209,6 @@ public def dStepProofErr : Deriv (.eq (.app stepProofComb .zero) .zero) := by
     (.var 0))) rfl .zero
   exact dEqTrans h (dIfZeroZero _ _)
 
-/-- `stepProofComb · (s ⟨O, p⟩) = O` in `T`. -/
 public def dStepProofEmpty (p : Term) :
     Deriv (.eq (.app stepProofComb (.succ (.pair .zero p))) .zero) := by
   have h := dAbstract (Term.app ifZeroComb (.pair (.pair .zero
@@ -259,7 +224,6 @@ public def dStepProofEmpty (p : Term) :
   exact dEqTrans4 h (dIfZeroSucc _ _ _)
     (dCongApp ifZeroComb (dCongPair (.axRefl _) hWork)) (dIfZeroZero _ _)
 
-/-- `stepProofComb · (s ⟨cons cmd w, p⟩) = proofCmdStepComb ⟨cmd, ⟨w, p⟩⟩` in `T`. -/
 public def dStepProofCons (cmd w p : Term) :
     Deriv (.eq (.app stepProofComb (.succ (.pair (consTerm cmd w) p)))
       (.app proofCmdStepComb (.pair cmd (.pair w p)))) := by
@@ -287,7 +251,6 @@ public def dStepProofCons (cmd w p : Term) :
       (dEqTrans (dCongApp .left hWb) (.axLeftPair cmd w))
       (dCongPair (dEqTrans (dCongApp .right hWb) (.axRightPair cmd w)) hProv)))
 
-/-- `proofCmdStepComb ⟨O, ⟨w, p⟩⟩ = O` in `T`. -/
 public def dProofCmdZero (w p : Term) :
     Deriv (.eq (.app proofCmdStepComb (.pair .zero (.pair w p))) .zero) := by
   have h := dAbstract3 proofCmdStepBody rfl .zero w p
@@ -340,7 +303,6 @@ private def dProofCmdDispatchCong {t₁ t₂ a₁ a₂ : Term} (w p : Term)
       (dCongApp eq0Comb (dCongPair ht (.axRefl (numeral 1)))))))
     ht)
 
-/-- Unfolding `proofCmdStepComb` on a tagged command `s ⟨tag, args⟩` in `T`. -/
 public def dProofCmdTag (tag args w p : Term) :
     Deriv (.eq (.app proofCmdStepComb (.pair (.succ (.pair tag args)) (.pair w p)))
       (let axRes := Term.app axComb args
@@ -393,7 +355,6 @@ public def dProofCmdTag (tag args w p : Term) :
         Term.subst3_app, eval_numeral_subst3] at h1
   exact dEqTrans h1 (dProofCmdDispatchCong w p hTag hArgs)
 
-/-- Axiom command reduction in `T`. -/
 public def dProofCmdAx (spec w p : Term) :
     Deriv (.imp (.neg (.eq (.app axComb spec) .zero))
       (.eq (.app proofCmdStepComb (.pair (pCmdAxTerm spec) (.pair w p)))
@@ -403,7 +364,6 @@ public def dProofCmdAx (spec w p : Term) :
     (.ofDeriv (dIfZeroZero _ _))
     (.mp (.ofDeriv (dIfZeroNeZero .zero _ (.app axComb spec))) .hyp0)).deduct.toDeriv
 
-/-- Sequence command reduction in `T`. -/
 public def dProofCmdSeq (p₁ p₂ w p : Term) :
     Deriv (.eq (.app proofCmdStepComb (.pair (pCmdSeqTerm p₁ p₂) (.pair w p)))
       (.succ (.pair (consTerm p₁ (consTerm p₂ w)) p))) :=
@@ -414,7 +374,6 @@ public def dProofCmdSeq (p₁ p₂ w p : Term) :
     (dCongSucc (dCongPair (dCongSucc (dCongPair (.axLeftPair p₁ p₂)
       (dCongSucc (dCongPair (.axRightPair p₁ p₂) (.axRefl w))))) (.axRefl p)))
 
-/-- Modus ponens command reduction in `T`. -/
 public def dProofCmdMP (cA cB w p : Term) :
     Deriv (.imp (.eq (.app memComb (.pair cA p)) .zero)
       (.imp (.eq (.app memComb (.pair (codeFormImpTerm cA cB) p)) .zero)
@@ -445,7 +404,6 @@ public def dProofCmdMP (cA cB w p : Term) :
       (DerivCtx.congSucc (DerivCtx.congPair (.ofDeriv (.axRightPair cA cB))
         (.eqRefl p)))))).deduct.deduct.toDeriv
 
-/-- Substitution command reduction in `T`. -/
 public def dProofCmdSubst (cA v ct w p : Term) :
     Deriv (.imp (.eq (.app memComb (.pair cA p)) .zero)
       (.imp (.eq (.app isTermComb ct) .zero)
@@ -480,7 +438,6 @@ public def dProofCmdSubst (cA v ct w p : Term) :
           (DerivCtx.congPair (.ofDeriv hV) (.ofDeriv hT))))
         (.eqRefl p)))))).deduct.deduct.toDeriv
 
-/-- Induction command reduction in `T`. -/
 public def dProofCmdInd (cA v w p : Term) :
     Deriv (.imp
       (.eq (.app memComb (.pair (.app substFormComb (.pair cA (.pair v codeTermZeroTerm))) p))
@@ -816,7 +773,6 @@ private def dProofCmdFrame (cmd w p wCtx pCtx : Term) :
                     (.mp (.ofDeriv (dIfZeroNeZero _ _ _)) hNe4))
               exact DerivCtx.exFalso _ DerivCtx.hyp3.shift.shift.shift hZero
 
-/-- Single-step strict stack-framing theorem for `stepProofComb` inside `T`. -/
 public def dStepProofFrame (st ctx : Term) :
     Deriv (.imp (.neg (.eq (.app stepProofComb st) .zero))
       (.eq (.app stepProofComb (.app proofFrameComb (.pair st ctx)))
@@ -876,14 +832,12 @@ public def dStepProofFrame (st ctx : Term) :
         (DerivCtx.congApp proofFrameComb
           (DerivCtx.congPair (DerivCtx.eqSymm hStep0) (.ofDeriv hCtx)))
 
-/-- Multi-step strict stack-framing for `stepProofComb` via `dStrictFrame`. -/
 public def dRunProofFrame (st ctx t : Term) :
     Deriv (.imp (.neg (.eq (.app (iterComb stepProofComb) (.pair st t)) .zero))
       (.eq (.app (iterComb stepProofComb) (.pair (.app proofFrameComb (.pair st ctx)) t))
         (.app proofFrameComb (.pair (.app (iterComb stepProofComb) (.pair st t)) ctx)))) :=
   dStrictFrame stepProofComb proofFrameComb dStepProofErr dStepProofFrame st ctx t
 
-/-- Unfolding `runProofComb · ⟨steps, tree⟩` in `T`. -/
 public def dRunProofUnfold (steps tree : Term) :
     Deriv (.eq (.app runProofComb (.pair steps tree))
       (.app (iterComb stepProofComb) (.pair (.succ (.pair (consTerm tree .zero) .zero)) steps))) :=
@@ -893,7 +847,6 @@ public def dRunProofUnfold (steps tree : Term) :
         (.axRefl .zero)))
       (.axLeftPair steps tree)))
 
-/-- Unfolding `thComb · d` in `T`. -/
 public def dThUnfold (d : Term) :
     Deriv (.eq (.app thComb d)
       (.app ifZeroComb (.pair (.pair .zero

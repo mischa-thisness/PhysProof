@@ -1,31 +1,8 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastQuantumCriterion
 import Mathlib.LinearAlgebra.Matrix.Vec
 
-/- @dashboard
-id: spectrum_broadcast_quantum_approximation
-label: Quantum square-root approximation
-phase: 6
-difficulty: very-hard
-blocks:
-blockedBy: spectrum_broadcast_quantum_criterion
-desc: Actual quantum cq product reference and a dimension-free square-root correlation bound.
-relevance: Quantitative SBS with arbitrary quantum conditional states and singular supports.
-integrity: 100
-findings: 0
-contagion: 0
----
-# Quantum square-root approximation
+/-! Quantum square-root approximation — Actual quantum cq product reference and a dimension-free square-root correlation bound. -/
 
-The bound here is `sqrt C`, in natural-log units and the half-trace-norm
-convention. The sharper quantum Pinsker bound `sqrt (C / 2)` is not claimed.
-The original opaque Quantum Darwinism predicates remain unchanged.
--/
-
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators RealInnerProductSpace Matrix ComplexOrder Kronecker
 open HermitianMat
@@ -37,7 +14,6 @@ open PhysProof.InformationTheory
 
 variable {d : Type*} [Fintype d] [DecidableEq d]
 
-/-- Scalar relative entropy dominates squared square-root distance on its actual support. -/
 theorem scalar_hellinger_le (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hs : b = 0 → a = 0) :
     (Real.sqrt a - Real.sqrt b)^2 ≤ a * Real.log (a / b) - a + b := by
@@ -59,7 +35,6 @@ theorem scalar_hellinger_le (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b)
   rw [Real.log_div ha0 hb0]
   nlinarith [Real.sq_sqrt ha, Real.sq_sqrt hb]
 
-/-- Finite classical Hellinger bound, including zero probability weights. -/
 theorem finite_hellinger_le {α : Type*} [Fintype α] (p q : FinDist α)
     (hs : ∀ i, q.prob i = 0 → p.prob i = 0) :
     ∑ i, (Real.sqrt (p.prob i) - Real.sqrt (q.prob i))^2 ≤ klDivD p q := by
@@ -74,7 +49,6 @@ theorem norm_sqrt_state (ρ : MState d) : ‖ρ.M.sqrt‖^2 = 1 := by
   rw [sqrt_sq ρ.nonneg]
   exact ρ.tr
 
-/-- Actual operator square-root distance equals Hellinger distance of the spectral coupling. -/
 theorem sqrt_distance_spectral (ρ σ : MState d) :
     ‖ρ.M.sqrt - σ.M.sqrt‖^2 =
       ∑ ij, (Real.sqrt ((spectralLeft ρ σ).prob ij) -
@@ -108,14 +82,12 @@ theorem sqrt_distance_spectral (ρ σ : MState d) :
     ← Finset.mul_sum, Fintype.sum_prod_type]
   ring
 
-/-- A dimension-free operator square-root bound from the genuine Umegaki trace. -/
 theorem sqrt_distance_le_relative_inner (ρ σ : MState d)
     (hs : σ.M.ker ≤ ρ.M.ker) :
     ‖ρ.M.sqrt - σ.M.sqrt‖^2 ≤ ⟪ρ.M,ρ.M.log - σ.M.log⟫ := by
   rw [sqrt_distance_spectral, relative_inner_eq_kl ρ σ hs]
   exact finite_hellinger_le _ _ (spectral_domination ρ σ hs)
 
-/-- Euclidean vectorization fixes the Hilbert--Schmidt norm explicitly. -/
 def hsVector (A : Matrix d d ℂ) : EuclideanSpace ℂ (d × d) := WithLp.toLp 2 A.vec
 
 omit [DecidableEq d] in
@@ -161,7 +133,6 @@ theorem re_trace_inner_le (A B : Matrix d d ℂ) :
   rw [← hsVector_inner]
   exact re_inner_le_norm (𝕜 := ℂ) _ _
 
-/-- The sign of the actual difference, with a harmless positive choice on its kernel. -/
 def helstromSign (ρ σ : MState d) : Matrix d d ℂ :=
   (2 : ℝ) • (projLE 0 (ρ.M-σ.M)).mat - 1
 
@@ -191,8 +162,6 @@ theorem helstromSign_attains (ρ σ : MState d) :
   rw [h, trace_sub, ρ.tr, σ.tr]
   ring
 
-/-- Actual half trace norm is bounded by operator square-root distance.
-The argument uses the earned Helstrom sign and Euclidean Cauchy--Schwarz. -/
 theorem traceDistance_le_sqrt_distance (ρ σ : MState d) :
     TrDistance ρ σ ≤ ‖ρ.M.sqrt-σ.M.sqrt‖ := by
   let S := helstromSign ρ σ
@@ -239,7 +208,6 @@ theorem traceDistance_le_sqrt_distance (ρ σ : MState d) :
   have hn : ‖H‖ = ‖ρ.M.sqrt-σ.M.sqrt‖ := rfl
   nlinarith
 
-/-- A dimension-free, non-sharp quantum relative-entropy bound in natural-log units. -/
 theorem traceDistance_sq_le_relative_inner (ρ σ : MState d)
     (hs : σ.M.ker ≤ ρ.M.ker) :
     (TrDistance ρ σ)^2 ≤ ⟪ρ.M,ρ.M.log-σ.M.log⟫ := by
@@ -249,7 +217,6 @@ theorem traceDistance_sq_le_relative_inner (ρ σ : MState d)
     mul_nonneg (by norm_num : (0 : ℝ) ≤ 1/2) (Matrix.traceNorm_nonneg _)
   nlinarith [norm_nonneg (ρ.M.sqrt-σ.M.sqrt)]
 
-/-- Support mismatch remains infinity, so this extended-real form has no missing case. -/
 theorem traceDistance_sq_le_umegaki (ρ σ : MState d) :
     ENNReal.ofReal ((TrDistance ρ σ)^2) ≤ umegakiEntropy ρ σ := by
   classical
@@ -261,7 +228,6 @@ theorem traceDistance_sq_le_umegaki (ρ σ : MState d) :
 variable {a b c ι : Type*} [Fintype a] [Fintype b] [Fintype c] [Fintype ι]
   [DecidableEq a] [DecidableEq b] [DecidableEq c] [DecidableEq ι]
 
-/-- Support containment of a reference for the second marginal lifts to the joint state. -/
 theorem right_reference_support_mul (ρ : MState (a × b)) (Q : MState b)
     (hs : Q.M.ker ≤ ρ.traceLeft.M.ker) :
     ρ.m * ((1 : Matrix a a ℂ) ⊗ₖ Q.M.supportProj.mat) = ρ.m := by
@@ -310,7 +276,6 @@ theorem inner_marginal_reference_log (ρ : MState (a × b)) (Q : MState b)
     rw [hf,← mul_assoc,hr,Matrix.trace_mul_one_kron_right]
     rfl
 
-/-- The actual product of all three conditional marginals. -/
 def quantumProduct (τ : MState (a × b × c)) : MState (a × b × c) :=
   τ.traceRight.prod (τ.traceLeft.traceRight.prod τ.traceLeft.traceLeft)
 
@@ -321,7 +286,6 @@ theorem quantumProduct_kernel_le (τ : MState (a × b × c)) :
     (τ.traceLeft.traceRight.prod τ.traceLeft.traceLeft).m τ.traceLeft.m
     le_rfl (marginal_product_kernel_le τ.traceLeft)
 
-/-- The trace against the triple product is full correlation, including singular marginals. -/
 theorem relative_inner_quantumProduct (τ : MState (a × b × c)) :
     ⟪τ.M,τ.M.log-(quantumProduct τ).M.log⟫ = totalCorrelation τ := by
   rw [HermitianMat.inner_sub_left]
@@ -342,7 +306,6 @@ theorem traceDistance_quantumProduct_le (τ : MState (a × b × c)) :
   exact (traceDistance_sq_le_relative_inner τ _ (quantumProduct_kernel_le τ)).trans_eq
     (relative_inner_quantumProduct τ)
 
-/-- Compress an actual global effect into one classical pointer block. -/
 def pointerBlock (E : HermitianMat (ι × d) ℂ) (s : ι) : HermitianMat d ℂ :=
   ⟨E.mat.submatrix (Prod.mk s) (Prod.mk s),E.H.submatrix _⟩
 
@@ -394,7 +357,6 @@ theorem inner_cq (E : HermitianMat (ι × d) ℂ) (p : ProbDistribution ι)
     (p s : ℝ) * ((pointerBlock E s).mat * (τ s).m).trace.re
   simp
 
-/-- A direct cq trace-distance bound from compression of the global Helstrom effect. -/
 theorem traceDistance_cq_le (p : ProbDistribution ι) (τ ω : ι → MState d) :
     TrDistance (FiniteQuantumRecordNondisturbance.cqState p τ)
       (FiniteQuantumRecordNondisturbance.cqState p ω) ≤
@@ -417,7 +379,6 @@ theorem traceDistance_cq_le (p : ProbDistribution ι) (τ ω : ι → MState d) 
   exact (effect_inner_le_posPart ((τ s).M-(ω s).M) (pointerBlock P s) he.1 he.2).trans_eq
     (difference_posPart_trace (τ s) (ω s))
 
-/-- The cq product reference keeps the actual pointer probabilities and actual marginals. -/
 def quantumProductReference (p : ProbDistribution ι) (τ : ι → MState (a × b × c)) :=
   FiniteQuantumRecordNondisturbance.cqState p (fun s => quantumProduct (τ s))
 
@@ -429,8 +390,6 @@ theorem quantumProductReference_sbs (p : ProbDistribution ι)
   exact (quantum_cq_product_blocks_iff p (fun s => quantumProduct (τ s)) _ _ _).mpr
     (fun _ _ => rfl)
 
-/-- Arbitrary quantum conditional blocks obey the non-sharp square-root correlation bound.
-Orthogonal records are not needed for this distance inequality. -/
 theorem traceDistance_quantumProductReference_le (p : ProbDistribution ι)
     (τ : ι → MState (a × b × c)) :
     TrDistance (FiniteQuantumRecordNondisturbance.cqState p τ) (quantumProductReference p τ) ≤
@@ -447,7 +406,6 @@ theorem traceDistance_quantumProductReference_le (p : ProbDistribution ι)
     rw [Real.sqrt_mul Prob.zero_le_coe,← mul_assoc,Real.mul_self_sqrt Prob.zero_le_coe]
   simpa only [he,p.normalized,Real.sqrt_one,one_mul,quantumConditionalCorrelation] using h
 
-/-- A concrete SBS reference and an actual trace-distance estimate under perfect local records. -/
 theorem quantum_approximation (p : ProbDistribution ι) (τ : ι → MState (a × b × c))
     (hread : PerfectLocalReadout p τ) :
     FixedPointerSBS3 p (quantumProductReference p τ) ∧
@@ -456,9 +414,6 @@ theorem quantum_approximation (p : ProbDistribution ι) (τ : ι → MState (a �
   ⟨quantumProductReference_sbs p τ ((perfectLocalReadout_iff p τ).mp hread),
     traceDistance_quantumProductReference_le p τ⟩
 
-
-/-- A Schmidt vector with unequal positive coefficients, giving a genuinely noncommuting
-joint state and product of its marginals. -/
 def tiltedKet : Ket (Fin 2 × Fin 2) where
   vec ij := if ij.1=ij.2 then
     (if ij.1=0 then (3 : ℂ) else 1) / (Real.sqrt 10 : ℂ) else 0
@@ -534,7 +489,6 @@ theorem tilted_mutualInfo_range :
     norm_num [Real.binEntropy] at *
     linarith
 
-/-- The non-sharp bound is already nontrivial on a noncommuting joint/product pair. -/
 theorem tilted_quantitative_control :
     0 < TrDistance tiltedDensity tiltedReference ∧
     TrDistance tiltedDensity tiltedReference ≤ Real.sqrt (2 * Real.binEntropy (9/10)) ∧
@@ -569,7 +523,6 @@ theorem tilted_quantitative_control :
   rw [tilted_mutualInfo] at hr
   exact (Real.sqrt_lt' (by norm_num : (0 : ℝ) < 1)).mpr (by simpa using hr)
 
-/-- All three positive mixed records remain exactly their product reference. -/
 theorem three_mixed_reference_control :
     FixedPointerSBS3 (ProbDistribution.uniform : ProbDistribution (Fin 3))
       (quantumProductReference ProbDistribution.uniform mixedTriple) ∧
@@ -582,7 +535,6 @@ theorem three_mixed_reference_control :
   rw [hs.2,Real.sqrt_zero] at h
   exact le_antisymm h (mul_nonneg (by norm_num) (Matrix.traceNorm_nonneg _))
 
-/-- A zero-weight entangled block does not disturb the exact active cq reference. -/
 theorem inactive_reference_control :
     TrDistance (FiniteQuantumRecordNondisturbance.cqState
       (ProbDistribution.constant (0 : Fin 2)) inactiveQuantumBlocks)
@@ -596,8 +548,6 @@ theorem inactive_reference_control :
   rw [hs.2,Real.sqrt_zero] at h
   exact le_antisymm h (mul_nonneg (by norm_num) (Matrix.traceNorm_nonneg _))
 
-
-/-- Trace distance separates actual states, using only the proved trace-norm zero criterion. -/
 theorem traceDistance_eq_zero_iff (ρ σ : MState d) : TrDistance ρ σ = 0 ↔ ρ=σ := by
   constructor
   · intro h
@@ -608,7 +558,6 @@ theorem traceDistance_eq_zero_iff (ρ σ : MState d) : TrDistance ρ σ = 0 ↔ 
   · rintro rfl
     simp [TrDistance]
 
-/-- Vanishing distance to this actual reference is equivalent to vanishing full correlation. -/
 theorem traceDistance_quantumProductReference_eq_zero_iff (p : ProbDistribution ι)
     (τ : ι → MState (a × b × c)) :
     TrDistance (FiniteQuantumRecordNondisturbance.cqState p τ)
@@ -643,9 +592,6 @@ theorem tiltedTriple_correlation : totalCorrelation tiltedTriple =
   rw [hz,zero_add]
   simpa [tiltedTriple] using tilted_mutualInfo
 
-/-- A positive quantum-correlation cq control with a bound strictly below one.
-The singleton pointer isolates the quantum conditional block; three active pointer labels
-are independently exercised by `three_mixed_reference_control`. -/
 theorem tilted_cq_control :
     let p : ProbDistribution Unit := ProbDistribution.constant ()
     let τ : Unit → MState (Fin 2 × Fin 2 × Fin 2) := fun _ => tiltedTriple
@@ -678,7 +624,6 @@ theorem tilted_cq_control :
   rw [hc,← tilted_mutualInfo] at hzero
   exact (ne_of_gt tilted_mutualInfo_range.1) hzero
 
-/-- The eigenvalues are fixed as a set, with no assumption on their canonical ordering. -/
 theorem qubit_eigenvalues_of_det (ρ : MState (Fin 2))
     (hd : ρ.m.det = (3 / 16 : ℂ)) (i : Fin 2) :
     ρ.M.H.eigenvalues i = 1/4 ∨ ρ.M.H.eigenvalues i = 3/4 := by
@@ -717,8 +662,6 @@ theorem qubit_spectral_tv (ρ σ : MState (Fin 2))
   simp_rw [mul_assoc,← Finset.mul_sum]
   ring
 
-/-- On compatible support, actual spectral couplings preserve relative entropy, but their
-total variation need not bound quantum trace distance. This blocks a sharp Pinsker shortcut. -/
 theorem spectral_tv_counterexample :
     let r : Prob := ⟨1/2, by constructor <;> norm_num⟩
     (∑ ij, |(spectralLeft (zState r) (xState r)).prob ij -
@@ -740,13 +683,6 @@ theorem spectral_tv_counterexample :
   · rw [rotated_traceDistance]
     dsimp [r]
     nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 1/2 by norm_num),Real.sqrt_nonneg (1/2)]
-
-#check quantumProduct
-#check quantumProductReference
-#check traceDistance_sq_le_umegaki
-#check quantum_approximation
-#check tilted_cq_control
-#check spectral_tv_counterexample
 
 assert_pure_kernel scalar_hellinger_le
 assert_pure_kernel finite_hellinger_le
@@ -803,13 +739,4 @@ assert_pure_kernel qubit_eigenvalues_of_det
 assert_pure_kernel qubit_spectral_tv
 assert_pure_kernel spectral_tv_counterexample
 
-#print axioms sqrt_distance_le_relative_inner
-#print axioms traceDistance_sq_le_umegaki
-#print axioms quantum_approximation
-#print axioms traceDistance_quantumProductReference_eq_zero_iff
-#print axioms tilted_quantitative_control
-#print axioms three_mixed_reference_control
-#print axioms inactive_reference_control
-#print axioms tilted_cq_control
-#print axioms spectral_tv_counterexample
 end PhysProof.QuantumDarwinism.SpectrumBroadcastQuantumApproximation

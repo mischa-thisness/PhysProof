@@ -1,28 +1,8 @@
-/-
-Copyright (c) 2026 PhysProof contributors. All rights reserved.
-Released under Apache 2.0 license.
--/
-
 import PhysProof.Analysis.UnboundedOperator.AntiunitaryBorelConjugation
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
-/-!
-# Unitary conjugation and strong commutation at Borel grade
-
-Conjugating a represented spectral measure by a complex linear isometry
-preserves its full weak operator certificate when the isometry preserves
-the operator graph in both directions. Uniqueness then fixes every spectral
-projection. A bounded intertwiner of a strongly continuous unitary group
-also intertwines its Stone generator, by passing through the difference
-quotient. Together these give spectral projection commutation for commuting
-unitary groups, without presupposing a joint spectral measure.
-
-This is support for the finite joint spectral theorem. It neither constructs
-that joint measure nor retires the free-field joint-measure axiom on its own.
-The proof follows the existing antiunitary Borel conjugation module; here
-the isometry need not be involutive, so inverse-domain invariance is explicit.
--/
+/-! Unitary conjugation and strong commutation at Borel grade — Conjugating a represented spectral measure by a complex linear isometry preserves its full weak operator certificate. -/
 
 noncomputable section
 
@@ -33,8 +13,6 @@ open MeasureTheory
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   [CompleteSpace H]
 
-/-- A unitary preserves the entire graph, including both directions of the
-domain condition. The last two membership proofs carry no extra premise. -/
 def Commutes (V : H ≃ₗᵢ[ℂ] H) (T : UnboundedOperator H) : Prop :=
   (∀ x : H, V x ∈ T.domain ↔ x ∈ T.domain) ∧
     ∀ (x : H) (hx : x ∈ T.domain) (hVx : V x ∈ T.domain),
@@ -49,7 +27,6 @@ theorem Commutes.symm {V : H ≃ₗᵢ[ℂ] H} {T : UnboundedOperator H}
     apply V.injective
     simpa using (h.2 (V.symm x) hVx (by simpa using hx)).symm
 
-/-- Conjugation of an orthogonal projection by a unitary equivalence. -/
 def conjProj (V : H ≃ₗᵢ[ℂ] H) (P : OrthogonalProjection H) :
     OrthogonalProjection H where
   toClm := (V : H →L[ℂ] H).comp (P.toClm.comp (V.symm : H →L[ℂ] H))
@@ -83,7 +60,6 @@ def conjProj (V : H ≃ₗᵢ[ℂ] H) (P : OrthogonalProjection H) :
   ext x
   simp [OrthogonalProjection.id]
 
-/-- The transported projection measure retains strong countable additivity. -/
 def conjBorelPVM (V : H ≃ₗᵢ[ℂ] H) (E : BorelPVM H) : BorelPVM H where
   proj := fun S hS => conjProj V (E.proj S hS)
   proj_empty := by rw [E.proj_empty, conjProj_zero]
@@ -118,8 +94,6 @@ theorem scalarPVMMeasureB_conjBorelPVM (V : H ≃ₗᵢ[ℂ] H) (E : BorelPVM H)
     BorelPVM.scalarPVMMeasureB_apply _ (V.symm x) S hS]
   simp only [conjBorelPVM_proj, conjProj_apply, LinearIsometryEquiv.norm_map]
 
-/-- Complex linearity transports all four polarization states without a
-complex conjugation; this identity holds for arbitrary symbols. -/
 theorem offDiagIntegralB_conjBorelPVM (V : H ≃ₗᵢ[ℂ] H) (E : BorelPVM H)
     (f : ℝ → ℂ) (x y : H) :
     BorelPVM.offDiagIntegralB (conjBorelPVM V E) f x y =
@@ -127,8 +101,6 @@ theorem offDiagIntegralB_conjBorelPVM (V : H ≃ₗᵢ[ℂ] H) (E : BorelPVM H)
   simp only [BorelPVM.offDiagIntegralB, scalarPVMMeasureB_conjBorelPVM,
     map_add, map_sub, map_smul]
 
-/-- Conjugation preserves the domain, second-moment energy identity, and
-first-moment representation tie. -/
 theorem representsBW_conjBorelPVM (V : H ≃ₗᵢ[ℂ] H)
     {T : UnboundedOperator H} {hsa : T.IsSelfAdjoint} {E : BorelPVM H}
     (hbw : BoundedTransformLift.RepresentsBW T hsa E) (hcomm : Commutes V T) :
@@ -160,7 +132,6 @@ theorem spectralMeasureB_conjProj_fixed [Nontrivial H] (V : H ≃ₗᵢ[ℂ] H)
     spectralMeasureB_subsingleton _ E
   exact congrArg (fun F : SpectralMeasureB T hsa => F.pvm.proj S hS) heq
 
-/-- Every spectral projection commutes with a unitary preserving the graph. -/
 theorem spectralMeasureB_proj_commute [Nontrivial H] (V : H ≃ₗᵢ[ℂ] H)
     {T : UnboundedOperator H} {hsa : T.IsSelfAdjoint}
     (E : SpectralMeasureB T hsa) (hcomm : Commutes V T)
@@ -173,8 +144,6 @@ theorem spectralMeasureB_proj_commute [Nontrivial H] (V : H ≃ₗᵢ[ℂ] H)
     (spectralMeasureB_conjProj_fixed V E hcomm S hS)
   simpa using h
 
-/-- Any bounded intertwiner passes through the Stone difference quotient.
-This one-way assertion needs neither invertibility nor isometry. -/
 theorem generator_intertwines (A : H →L[ℂ] H) (G : StronglyContUnitaryGroup H)
     (hcomm : ∀ t : ℝ, Commute A (G.U t).toClm) (x : H) (hx : x ∈ G.generator.domain) :
     ∃ hx' : A x ∈ G.generator.domain,
@@ -196,8 +165,6 @@ theorem generator_intertwines (A : H →L[ℂ] H) (G : StronglyContUnitaryGroup 
   change hx'.choose = A hx.choose
   exact tendsto_nhds_unique hx'.choose_spec hlim
 
-/-- A unitary intertwiner preserves the full generator graph. Its inverse
-commutes as well, giving the reverse domain implication. -/
 theorem commutes_generator (V : H ≃ₗᵢ[ℂ] H) (G : StronglyContUnitaryGroup H)
     (hcomm : ∀ t : ℝ, Commute (V : H →L[ℂ] H) (G.U t).toClm) :
     Commutes V G.generator := by
@@ -223,7 +190,6 @@ theorem commutes_generator (V : H ≃ₗᵢ[ℂ] H) (G : StronglyContUnitaryGrou
   · intro x hx hx'
     exact (generator_intertwines (V : H →L[ℂ] H) G hcomm x hx).choose_spec
 
-/-- The project's bundled unitary operator as a linear isometry equivalence. -/
 def unitaryEquiv (U : UnitaryOp H) : H ≃ₗᵢ[ℂ] H :=
   LinearIsometryEquiv.ofSurjective
     { toLinearMap := U.toClm.toLinearMap, norm_map' := U.norm_apply } U.surjective
@@ -231,8 +197,6 @@ def unitaryEquiv (U : UnitaryOp H) : H ≃ₗᵢ[ℂ] H :=
 @[simp] theorem unitaryEquiv_apply (U : UnitaryOp H) (x : H) :
     unitaryEquiv U x = U.toClm x := rfl
 
-/-- Commuting unitary groups commute with each other's represented spectral
-projections. This is a necessary input to constructing their joint PVM. -/
 theorem commuting_groups_spectral_projection [Nontrivial H]
     (G K : StronglyContUnitaryGroup H)
     (hcomm : ∀ s t : ℝ, Commute (G.U s).toClm (K.U t).toClm)
@@ -242,7 +206,6 @@ theorem commuting_groups_spectral_projection [Nontrivial H]
   exact spectralMeasureB_proj_commute (unitaryEquiv (K.U t)) E
     (commutes_generator (unitaryEquiv (K.U t)) G (fun s => (hcomm s t).symm)) S hS
 
-/-- The reflection in the range of an orthogonal projection. -/
 def projectionReflectionOp (P : OrthogonalProjection H) : H →L[ℂ] H :=
   (2 : ℂ) • P.toClm - 1
 
@@ -256,8 +219,6 @@ theorem projectionReflectionOp_involutive (P : OrthogonalProjection H) :
     smul_sub, smul_smul]
   module
 
-/-- Unlike a projection, its reflection is unitary, so the spectral
-uniqueness argument applies to it directly. -/
 def projectionReflection (P : OrthogonalProjection H) : UnitaryOp H where
   toClm := projectionReflectionOp P
   inner_preserving := by
@@ -268,8 +229,6 @@ def projectionReflection (P : OrthogonalProjection H) : UnitaryOp H where
     ring
   surjective := (projectionReflectionOp_involutive P).surjective
 
-/-- Commuting with a projection is equivalent to commuting with its
-reflection; the nonzero factor two is cancelled in the reverse direction. -/
 theorem commute_projectionReflection_iff (P : OrthogonalProjection H) (A : H →L[ℂ] H) :
     Commute (projectionReflection P).toClm A ↔ Commute P.toClm A := by
   constructor
@@ -289,8 +248,6 @@ theorem commute_projectionReflection_iff (P : OrthogonalProjection H) (A : H →
     exact congrArg (fun z : H => (2 : ℂ) • z - A x)
       (congrArg (fun B : H →L[ℂ] H => B x) h.eq)
 
-/-- Strong commutation: every Borel spectral projection of either generator
-commutes with every Borel spectral projection of the other generator. -/
 theorem commuting_groups_spectral_projections [Nontrivial H]
     (G K : StronglyContUnitaryGroup H)
     (hcomm : ∀ s t : ℝ, Commute (G.U s).toClm (K.U t).toClm)
@@ -307,8 +264,6 @@ theorem commuting_groups_spectral_projections [Nontrivial H]
     (commutes_generator (unitaryEquiv (projectionReflection P)) K hR) T hT
   exact (commute_projectionReflection_iff P _).mp hRF
 
-/-! ## Concrete controls -/
-
 private def quarterPhase : ℂ ≃ₗᵢ[ℂ] ℂ :=
   unitaryEquiv (StronglyContUnitaryGroup.phaseUnitary (Real.pi / 2))
 
@@ -316,7 +271,6 @@ private theorem quarterPhase_apply (z : ℂ) : quarterPhase z = Complex.I * z :=
   simp [quarterPhase, StronglyContUnitaryGroup.phaseUnitary,
     Complex.exp_pi_div_two_mul_I]
 
-/-- The allowed conjugating unitary need not be an involution. -/
 theorem noninvolutive_unitary_control : quarterPhase (quarterPhase 1) = -1 := by
   simp [quarterPhase_apply]
 
@@ -328,8 +282,6 @@ private theorem quarterPhase_commutes_id : Commutes quarterPhase (UnboundedOpera
   · intro x hx hx'
     rfl
 
-/-- The conjugation theorem applies to the non-involutive phase unitary and
-the nonzero identity generator. -/
 theorem identity_generator_control (S : Set ℝ) (hS : MeasurableSet S) :
     conjProj quarterPhase ((BorelPVM.dirac 1 : BorelPVM ℂ).proj S hS) =
       (BorelPVM.dirac 1 : BorelPVM ℂ).proj S hS := by
@@ -353,8 +305,6 @@ private def firstCoordinate : OrthogonalProjection Two where
 private def swapCoordinates : Two ≃ₗᵢ[ℂ] Two :=
   LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (Equiv.swap (0 : Fin 2) 1)
 
-/-- Unitarity alone does not fix spectral projections: swapping coordinates
-moves the first coordinate projection. The graph-commutation premise matters. -/
 theorem conjugation_need_not_fix_projection :
     conjProj swapCoordinates firstCoordinate ≠ firstCoordinate := by
   intro h
@@ -364,8 +314,6 @@ theorem conjugation_need_not_fix_projection :
     ContinuousLinearMap.smulRight_apply, LinearIsometryEquiv.piLpCongrLeft_apply,
     LinearIsometryEquiv.piLpCongrLeft_symm, Equiv.piCongrLeft', PiLp.single_apply] at hh
 
-/-- The strong-commutation theorem applies to two distinct groups, with
-different generators, rather than merely to a group paired with itself. -/
 theorem distinct_groups_control (S T : Set ℝ) (hS : MeasurableSet S)
     (hT : MeasurableSet T) :
     Commute
@@ -383,12 +331,6 @@ example : StronglyContUnitaryGroup.phaseGroup.generator ≠
   intro h
   exact StronglyContUnitaryGroup.phaseGroup_ne_trivialGroup
     (StronglyContUnitaryGroup.eq_of_generator_eq _ _ h)
-
-#check @conjBorelPVM
-#check @representsBW_conjBorelPVM
-#check @generator_intertwines
-#check @commuting_groups_spectral_projection
-#check @commuting_groups_spectral_projections
 
 assert_pure_kernel conjProj
 assert_pure_kernel conjBorelPVM

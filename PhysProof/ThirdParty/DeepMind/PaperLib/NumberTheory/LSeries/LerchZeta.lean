@@ -14,41 +14,7 @@ import PhysProof.ThirdParty.DeepMind.PaperLib.NumberTheory.LSeries.DirichletEta.
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import TauCeti.Analysis.SpecialFunctions.Exp.Periodic
 
-/-!
-# The Lerch Zeta Function
-
-This module defines the canonical two-parameter Lerch zeta function `lerchZeta` corresponding to
-$$\phi(\alpha, \beta; s) = \sum_{n=0}^{\infty} \frac{e^{2\pi i n \alpha}}{(n + \beta)^s}$$
-for $\alpha \in \mathbb{R}$, $\beta > 0$, and $s \in \mathbb{C}$ with $\mathrm{Re}(s) > 0$,
-meromorphically/analytically continued across the vertical line $\mathrm{Re}(s) = 1$:
-- when $\alpha \in \mathbb{Z}$, `lerchZeta α β s` reduces to `HurwitzZeta.hurwitzZeta` (shifted by
-  the initial $\lceil \beta - 1 \rceil_+$ terms when $\beta > 1$), hence is meromorphic on
-  $\mathbb{C}$ with a simple pole of residue $1$ at $s = 1$;
-- when $\alpha \notin \mathbb{Z}$, `lerchZeta α β s` is defined on $\{s : \mathrm{Re}(s) > 0\}$ by
-  the absolutely convergent Abel summation-by-parts series, yielding holomorphy and continuity on
-  all of $\{s \in \mathbb{C} : \mathrm{Re}(s) > 0\}$.
-
-## Main declarations
-
-- `hasSum_hurwitzZeta_Ioc_of_one_lt_re`: unified Dirichlet series for `HurwitzZeta.hurwitzZeta`
-  valid for all $\beta \in (0, 1]$ (including $\beta = 1$) and $\mathrm{Re}(s) > 1$.
-- `lerchExpSum`, `norm_lerchExpSum_le`: geometric partial sum
-  $S_\alpha(N) = \sum_{k=0}^{N-1} e^{2\pi i k \alpha}$ and bound for $\alpha \notin \mathbb{Z}$.
-- `lerchZeta`: canonical Lerch zeta function $\phi(\alpha, \beta; s)$ with explicit domain guards,
-  `lerchZeta_add_intCast`, `lerchZeta_add_one`, and `lerchZeta_beta_add_one`.
-- `hasSum_lerchZeta_of_one_lt_re`, `lerchZeta_eq_tsum_of_one_lt_re`: exact Dirichlet series on
-  $\mathrm{Re}(s) > 1$ for all $\alpha \in \mathbb{R}$ and $\beta > 0$.
-- `lerchZeta_int_eq_hurwitzZeta`, `lerchZeta_zero_eq_hurwitzZeta`, `lerchZeta_one_eq_hurwitzZeta`,
-  `lerchZeta_one_one_eq_riemannZeta`, `lerchZeta_zero_one_eq_riemannZeta`, `lerchZeta_half_one_one`:
-  specializations to Hurwitz/Riemann zeta and witness $\phi(1/2, 1; 1) = \log 2$.
-- `differentiableOn_lerchZeta_of_not_int`, `continuousOn_lerchZeta_of_not_int`,
-  `continuous_lerchZeta_one_add_mul_I_of_not_int`, `differentiableOn_lerchZeta`,
-  `continuousOn_lerchZeta`: holomorphy and continuity on the right half-plane.
-- `tendsto_integral_norm_lerchZeta_Ioi_one`, `tendsto_integral_norm_hurwitzZeta_Ioi_one`,
-  `lintegral_enorm_hurwitzZeta_Icc_eq_top`, `lintegral_enorm_lerchZeta_Icc_eq_top`,
-  `le_lintegral_enorm_lerchZeta_one_of_forall_gt_one`: short-interval $L^1$ boundary limit, pole
-  divergence in `ℝ≥0∞`, and unconditional lower-bound transfer to $\mathrm{Re}(s) = 1$.
--/
+/-! The Lerch Zeta Function — This module defines the canonical two-parameter Lerch zeta function `lerchZeta` corresponding to. -/
 
 @[expose] public section
 
@@ -57,8 +23,6 @@ open scoped Topology ENNReal
 
 section HurwitzDirichlet
 
-/-- Unified Dirichlet series for `HurwitzZeta.hurwitzZeta` valid for all $\beta \in (0, 1]$
-(including $\beta = 1$) and all $s \in \mathbb{C}$ with $\mathrm{Re}(s) > 1$. -/
 theorem hasSum_hurwitzZeta_Ioc_of_one_lt_re {β : ℝ} (hβ : β ∈ Ioc (0 : ℝ) 1) {s : ℂ}
     (hs : 1 < s.re) :
     HasSum (fun n : ℕ ↦ 1 / ((n + β : ℝ) : ℂ) ^ s)
@@ -70,11 +34,9 @@ end HurwitzDirichlet
 
 section Definition
 
-/-- Geometric partial sum $S_\alpha(N) = \sum_{k=0}^{N-1} e^{2\pi i k \alpha}$. -/
 noncomputable def lerchExpSum (α : ℝ) (N : ℕ) : ℂ :=
   ∑ k ∈ Finset.range N, Complex.exp (2 * (π : ℂ) * I * (α : ℂ)) ^ k
 
-/-- Definitional unfolding of `lerchExpSum`. -/
 theorem lerchExpSum_def (α : ℝ) (N : ℕ) :
     lerchExpSum α N = ∑ k ∈ Finset.range N, Complex.exp (2 * (π : ℂ) * I * (α : ℂ)) ^ k := rfl
 
@@ -106,7 +68,6 @@ private lemma lerchExpSum_eq_geom {α : ℝ} (hα : ∀ k : ℤ, α ≠ k) (N : 
   rw [lerchExpSum, geom_sum_eq hζ N]
   field_simp [sub_ne_zero.mpr hζ, sub_ne_zero.mpr hζ.symm]; ring
 
-/-- Uniform bound $\|S_\alpha(N)\| \le 2 / \|1 - e^{2\pi i \alpha}\|$ for non-integer $\alpha$. -/
 theorem norm_lerchExpSum_le {α : ℝ} (hα : ∀ k : ℤ, α ≠ k) (N : ℕ) :
     ‖lerchExpSum α N‖ ≤ 2 / ‖1 - Complex.exp (2 * (π : ℂ) * I * (α : ℂ))‖ := by
   rw [lerchExpSum_eq_geom hα N, norm_div]
@@ -115,10 +76,6 @@ theorem norm_lerchExpSum_le {α : ℝ} (hα : ∀ k : ℤ, α ≠ k) (N : ℕ) :
       ≤ ‖(1 : ℂ)‖ + ‖Complex.exp (2 * (π : ℂ) * I * (α : ℂ)) ^ N‖ := norm_sub_le _ _
     _ = 2 := by rw [norm_one, norm_pow, Complex.norm_exp_two_pi_mul_I_mul_ofReal, one_pow]; norm_num
 
-/-- The two-parameter Lerch zeta function $\phi(\alpha, \beta; s)$, continuing
-$\sum_{n=0}^{\infty} e^{2\pi i n \alpha} (n + \beta)^{-s}$ to $\{s : \mathrm{Re}(s) > 0\}$
-(and to $\mathbb{C}$ via `HurwitzZeta.hurwitzZeta` when $\alpha \in \mathbb{Z}$).
-Returns `0` when $\beta \le 0$ or when $\alpha \notin \mathbb{Z}$ and $\mathrm{Re}(s) \le 0$. -/
 noncomputable def lerchZeta (α β : ℝ) (s : ℂ) : ℂ :=
   if 0 < β then
     let _ := Classical.propDecidable
@@ -133,7 +90,6 @@ noncomputable def lerchZeta (α β : ℝ) (s : ℂ) : ℂ :=
     else 0
   else 0
 
-/-- Definitional unfolding of `lerchZeta`. -/
 theorem lerchZeta_def (α β : ℝ) (s : ℂ) :
     lerchZeta α β s =
       if 0 < β then
@@ -149,11 +105,9 @@ theorem lerchZeta_def (α β : ℝ) (s : ℂ) :
         else 0
       else 0 := rfl
 
-/-- Domain guard: `lerchZeta α β s = 0` whenever $\beta \le 0$. -/
 @[simp, grind =] theorem lerchZeta_of_nonpos (α : ℝ) {β : ℝ} (hβ : β ≤ 0) (s : ℂ) :
     lerchZeta α β s = 0 := by rw [lerchZeta_def, ite_eq_right (not_lt.mpr hβ)]
 
-/-- Evaluation of `lerchZeta` when $\alpha \in \mathbb{Z}$ and $\beta > 0$. -/
 theorem lerchZeta_of_int {α : ℝ} (hα : ∃ k : ℤ, α = k) {β : ℝ} (hβ : 0 < β) (s : ℂ) :
     lerchZeta α β s =
       HurwitzZeta.hurwitzZeta ((β - (Nat.ceil (β - 1) : ℝ) : ℝ) : UnitAddCircle) s -
@@ -161,7 +115,6 @@ theorem lerchZeta_of_int {α : ℝ} (hα : ∃ k : ℤ, α = k) {β : ℝ} (hβ 
           (((k : ℝ) + (β - (Nat.ceil (β - 1) : ℝ)) : ℝ) : ℂ) ^ (-s) := by
   classical rw [lerchZeta_def, ite_eq_left hβ, ite_eq_left hα]
 
-/-- Evaluation of `lerchZeta` when $\alpha \notin \mathbb{Z}$, $\beta > 0$, $\mathrm{Re}(s) > 0$. -/
 theorem lerchZeta_of_not_int_of_re_pos {α : ℝ} (hα : ∀ k : ℤ, α ≠ k) {β : ℝ} (hβ : 0 < β)
     {s : ℂ} (hs : 0 < s.re) :
     lerchZeta α β s = ∑' n : ℕ, lerchExpSum α (n + 1) *
@@ -169,7 +122,6 @@ theorem lerchZeta_of_not_int_of_re_pos {α : ℝ} (hα : ∀ k : ℤ, α ≠ k) 
   classical
   rw [lerchZeta_def, ite_eq_left hβ, ite_eq_right (by push Not; exact hα), ite_eq_left hs]
 
-/-- Domain guard: `lerchZeta α β s = 0` when $\alpha \notin \mathbb{Z}$, $\mathrm{Re}(s) \le 0$. -/
 theorem lerchZeta_of_not_int_of_re_nonpos {α : ℝ} (hα : ∀ k : ℤ, α ≠ k) (β : ℝ)
     {s : ℂ} (hs : s.re ≤ 0) : lerchZeta α β s = 0 := by
   classical
@@ -199,7 +151,6 @@ end Definition
 
 section AbelSummability
 
-/-- Integral representation $x^{-s} - (x + 1)^{-s} = s \int_x^{x+1} u^{-(s+1)}\,du$ ($x > 0$). -/
 theorem ofReal_cpow_neg_sub_add_one {x : ℝ} (hx : 0 < x) (s : ℂ) :
     (x : ℂ) ^ (-s) - ((x + 1 : ℝ) : ℂ) ^ (-s) =
       s * ∫ u : ℝ in x..(x + 1), (u : ℂ) ^ (-(s + 1)) := by
@@ -210,8 +161,6 @@ theorem ofReal_cpow_neg_sub_add_one {x : ℝ} (hx : 0 < x) (s : ℂ) :
     show -(s + 1) + 1 = -s by ring]
   field_simp [hs]; ring
 
-/-- Norm bound $\|x^{-s} - (x + 1)^{-s}\| \le \|s\| x^{-(\mathrm{Re}(s) + 1)}$ ($x > 0$,
-$\mathrm{Re}(s) > 0$). -/
 theorem norm_ofReal_cpow_neg_sub_add_one_le {x : ℝ} (hx : 0 < x) {s : ℂ} (hs : 0 < s.re) :
     ‖(x : ℂ) ^ (-s) - ((x + 1 : ℝ) : ℂ) ^ (-s)‖ ≤ ‖s‖ * x ^ (-(s.re + 1)) := by
   rw [ofReal_cpow_neg_sub_add_one hx s, norm_mul]
@@ -253,8 +202,6 @@ private lemma norm_lerchAbelTerm_le {α : ℝ} (hα : ∀ k : ℤ, α ≠ k) {β
   exact mul_le_mul (norm_lerchExpSum_le hα (n + 1))
     (norm_ofReal_cpow_neg_sub_add_one_le (by positivity) hs) (norm_nonneg _) (by positivity)
 
-/-- Absolute summability of the Abel summation-by-parts terms when $\alpha \notin \mathbb{Z}$,
-$\beta > 0$, and $\mathrm{Re}(s) > 0$. -/
 theorem summable_lerchAbelTerm {α : ℝ} (hα : ∀ k : ℤ, α ≠ k) {β : ℝ} (hβ : 0 < β)
     {s : ℂ} (hs : 0 < s.re) :
     Summable (fun n : ℕ ↦ lerchExpSum α (n + 1) *
@@ -266,8 +213,6 @@ end AbelSummability
 
 section PeriodicityAndShift
 
-/-- Integer periodicity in $\alpha$: $\phi(\alpha + k, \beta; s) = \phi(\alpha, \beta; s)$ for
-every $k \in \mathbb{Z}$. -/
 @[simp, grind =] theorem lerchZeta_add_intCast (α : ℝ) (k : ℤ) (β : ℝ) (s : ℂ) :
     lerchZeta (α + (k : ℝ)) β s = lerchZeta α β s := by
   by_cases hβ : 0 < β
@@ -283,12 +228,9 @@ every $k \in \mathbb{Z}$. -/
           lerchZeta_of_not_int_of_re_nonpos hnot β (not_lt.mp hs)]
   · rw [lerchZeta_of_nonpos _ (not_lt.mp hβ), lerchZeta_of_nonpos _ (not_lt.mp hβ)]
 
-/-- Unit periodicity in $\alpha$: $\phi(\alpha + 1, \beta; s) = \phi(\alpha, \beta; s)$. -/
 @[simp, grind =] theorem lerchZeta_add_one (α β : ℝ) (s : ℂ) :
     lerchZeta (α + 1) β s = lerchZeta α β s := by simpa using lerchZeta_add_intCast α 1 β s
 
-/-- Unit shift identity in $\beta > 0$ when $\alpha \in \mathbb{Z}$ (for all $s \in \mathbb{C}$):
-$\phi(\alpha, \beta + 1; s) = \phi(\alpha, \beta; s) - \beta^{-s}$. -/
 theorem lerchZeta_beta_add_one_of_int {α : ℝ} (hα : ∃ k : ℤ, α = k) {β : ℝ} (hβ : 0 < β)
     (s : ℂ) : lerchZeta α (β + 1) s = lerchZeta α β s - (β : ℂ) ^ (-s) := by
   rw [lerchZeta_of_int hα (by linarith : 0 < β + 1) s, lerchZeta_of_int hα hβ s,
@@ -330,8 +272,6 @@ private lemma hasSum_ofReal_cpow_neg_sub_add_one {β : ℝ} (hβ : 0 < β) {s : 
     simp_rw [htele]; simpa using tendsto_const_nhds.sub (tendsto_ofReal_add_cpow_neg_zero hβ hs)
   exact (tendsto_nhds_unique hsum.hasSum.tendsto_sum_nat htend) ▸ hsum.hasSum
 
-/-- Unit shift identity in $\beta > 0$ on $\mathrm{Re}(s) > 0$:
-$\phi(\alpha, \beta + 1; s) = e^{-2\pi i \alpha} (\phi(\alpha, \beta; s) - \beta^{-s})$. -/
 theorem lerchZeta_beta_add_one (α : ℝ) {β : ℝ} (hβ : 0 < β) {s : ℂ} (hs : 0 < s.re) :
     lerchZeta α (β + 1) s =
       Complex.exp (-2 * (π : ℂ) * I * (α : ℂ)) * (lerchZeta α β s - (β : ℂ) ^ (-s)) := by
@@ -398,8 +338,6 @@ private lemma summable_lerchDirichletTerm (α : ℝ) {β : ℝ} (hβ : 0 < β) {
     Complex.norm_exp_two_pi_mul_I_mul_ofReal,
     norm_cpow_eq_rpow_re_of_pos (by positivity), one_div, Real.rpow_neg (by positivity)]
 
-/-- Exact Dirichlet series on $\mathrm{Re}(s) > 1$ for all $\alpha \in \mathbb{R}$ and $\beta > 0$:
-$\sum_{n=0}^{\infty} e^{2\pi i n \alpha} / (n + \beta)^s = \phi(\alpha, \beta; s)$. -/
 theorem hasSum_lerchZeta_of_one_lt_re (α : ℝ) {β : ℝ} (hβ : 0 < β) {s : ℂ} (hs : 1 < s.re) :
     HasSum
       (fun n : ℕ ↦ Complex.exp (2 * (π : ℂ) * I * (n : ℂ) * (α : ℂ)) / ((n + β : ℝ) : ℂ) ^ s)
@@ -457,40 +395,31 @@ theorem hasSum_lerchZeta_of_one_lt_re (α : ℝ) {β : ℝ} (hβ : 0 < β) {s : 
       exact hsumA.hasSum.tendsto_sum_nat.add hbdy
     exact (tendsto_nhds_unique hsumD.hasSum.tendsto_sum_nat htend) ▸ hsumD.hasSum
 
-/-- Series formula $\phi(\alpha, \beta; s) = \sum_{n=0}^{\infty} e^{2\pi i n \alpha} /
-(n + \beta)^s$ for $\beta > 0$ and $\mathrm{Re}(s) > 1$. -/
 theorem lerchZeta_eq_tsum_of_one_lt_re (α : ℝ) {β : ℝ} (hβ : 0 < β) {s : ℂ} (hs : 1 < s.re) :
     lerchZeta α β s =
       ∑' n : ℕ, Complex.exp (2 * (π : ℂ) * I * (n : ℂ) * (α : ℂ)) / ((n + β : ℝ) : ℂ) ^ s :=
   (hasSum_lerchZeta_of_one_lt_re α hβ hs).tsum_eq.symm
 
-/-- Specialization to `HurwitzZeta.hurwitzZeta` for $k \in \mathbb{Z}$ and $\beta \in (0, 1]$. -/
 theorem lerchZeta_int_eq_hurwitzZeta (k : ℤ) {β : ℝ} (hβ : β ∈ Ioc (0 : ℝ) 1) (s : ℂ) :
     lerchZeta (k : ℝ) β s = HurwitzZeta.hurwitzZeta (β : UnitAddCircle) s := by
   rw [lerchZeta_of_int ⟨k, rfl⟩ hβ.1 s]
   simp [Nat.ceil_eq_zero.mpr (by linarith [hβ.2] : β - 1 ≤ 0)]
 
-/-- Specialization at $\alpha = 0$ and $\beta \in (0, 1]$ to `HurwitzZeta.hurwitzZeta`. -/
 theorem lerchZeta_zero_eq_hurwitzZeta {β : ℝ} (hβ : β ∈ Ioc (0 : ℝ) 1) (s : ℂ) :
     lerchZeta 0 β s = HurwitzZeta.hurwitzZeta (β : UnitAddCircle) s := by
   simpa using lerchZeta_int_eq_hurwitzZeta 0 hβ s
 
-/-- Specialization at $\alpha = 1$ and $\beta \in (0, 1]$ to `HurwitzZeta.hurwitzZeta`. -/
 theorem lerchZeta_one_eq_hurwitzZeta {β : ℝ} (hβ : β ∈ Ioc (0 : ℝ) 1) (s : ℂ) :
     lerchZeta 1 β s = HurwitzZeta.hurwitzZeta (β : UnitAddCircle) s := by
   simpa using lerchZeta_int_eq_hurwitzZeta 1 hβ s
 
-/-- Specialization at $\alpha = 1, \beta = 1$ to `riemannZeta`. -/
 theorem lerchZeta_one_one_eq_riemannZeta (s : ℂ) : lerchZeta 1 1 s = riemannZeta s := by
   rw [lerchZeta_one_eq_hurwitzZeta ⟨zero_lt_one, le_rfl⟩ s,
     show ((1 : ℝ) : UnitAddCircle) = 0 by simp, HurwitzZeta.hurwitzZeta_zero]
 
-/-- Specialization at $\alpha = 0, \beta = 1$ to `riemannZeta`. -/
 theorem lerchZeta_zero_one_eq_riemannZeta (s : ℂ) : lerchZeta 0 1 s = riemannZeta s := by
   rw [← lerchZeta_add_one 0 1 s, zero_add, lerchZeta_one_one_eq_riemannZeta]
 
-/-- Concrete analyticity witness at $s = 1$: $\phi(1/2, 1; 1) = \log 2$, arising from the
-alternating harmonic series $\sum_{n=0}^{\infty} (-1)^n / (n + 1) = \log 2$. -/
 theorem lerchZeta_half_one_one : lerchZeta (1 / 2) 1 1 = Real.log 2 := by
   have hnot : ∀ k : ℤ, (1 / 2 : ℝ) ≠ k := fun k hk ↦ by
     have h2z : (1 : ℤ) = 2 * k := by exact_mod_cast (by linarith : (1 : ℝ) = 2 * (k : ℝ))
@@ -545,8 +474,6 @@ private lemma differentiable_ofReal_cpow_neg {x : ℝ} (hx : 0 < x) :
   simp_rw [cpow_def_of_ne_zero (ofReal_ne_zero.mpr hx.ne')]
   exact (differentiable_id.neg.const_mul _).cexp
 
-/-- For $\alpha \notin \mathbb{Z}$ and $\beta > 0$, $s \mapsto \phi(\alpha, \beta; s)$ is
-complex differentiable on the entire open right half-plane $\{s : \mathrm{Re}(s) > 0\}$. -/
 theorem differentiableOn_lerchZeta_of_not_int {α : ℝ} (hα : ∀ k : ℤ, α ≠ k)
     {β : ℝ} (hβ : 0 < β) :
     DifferentiableOn ℂ (lerchZeta α β) {s : ℂ | 0 < s.re} := by
@@ -591,14 +518,10 @@ theorem differentiableOn_lerchZeta_of_not_int {α : ℝ} (hα : ∀ k : ℤ, α 
       fun s hsV ↦ lerchZeta_of_not_int_of_re_pos hα hβ (hσ₀.trans hsV.1)
   exact (hdiffV.differentiableAt (hV_open.mem_nhds hs₀V)).differentiableWithinAt
 
-/-- For $\alpha \notin \mathbb{Z}$ and $\beta > 0$, $s \mapsto \phi(\alpha, \beta; s)$ is
-continuous on $\{s : \mathrm{Re}(s) > 0\}$. -/
 theorem continuousOn_lerchZeta_of_not_int {α : ℝ} (hα : ∀ k : ℤ, α ≠ k)
     {β : ℝ} (hβ : 0 < β) : ContinuousOn (lerchZeta α β) {s : ℂ | 0 < s.re} :=
   (differentiableOn_lerchZeta_of_not_int hα hβ).continuousOn
 
-/-- For $\alpha \notin \mathbb{Z}$ and $\beta > 0$, the vertical boundary trace
-$t \mapsto \phi(\alpha, \beta; 1 + it)$ is continuous on all of $\mathbb{R}$. -/
 theorem continuous_lerchZeta_one_add_mul_I_of_not_int {α : ℝ} (hα : ∀ k : ℤ, α ≠ k)
     {β : ℝ} (hβ : 0 < β) : Continuous (fun t : ℝ ↦ lerchZeta α β (1 + (t : ℂ) * I)) := by
   rw [← continuousOn_univ]
@@ -606,8 +529,6 @@ theorem continuous_lerchZeta_one_add_mul_I_of_not_int {α : ℝ} (hα : ∀ k : 
     (continuous_const.add (Complex.continuous_ofReal.mul continuous_const)).continuousOn
     fun t _ ↦ by simp
 
-/-- For arbitrary $\alpha \in \mathbb{R}$ and $\beta > 0$, $s \mapsto \phi(\alpha, \beta; s)$ is
-complex differentiable on $\{s \in \mathbb{C} : \mathrm{Re}(s) > 0 \wedge s \neq 1\}$. -/
 theorem differentiableOn_lerchZeta (α : ℝ) {β : ℝ} (hβ : 0 < β) :
     DifferentiableOn ℂ (lerchZeta α β) {s : ℂ | 0 < s.re ∧ s ≠ 1} := by
   by_cases hα : ∃ k : ℤ, α = k
@@ -621,8 +542,6 @@ theorem differentiableOn_lerchZeta (α : ℝ) {β : ℝ} (hβ : 0 < β) :
     exact ((HurwitzZeta.differentiableAt_hurwitzZeta _ hs.2).sub hsum).differentiableWithinAt
   · exact (differentiableOn_lerchZeta_of_not_int (fun k hk ↦ hα ⟨k, hk⟩) hβ).mono (fun _ hs ↦ hs.1)
 
-/-- For arbitrary $\alpha \in \mathbb{R}$ and $\beta > 0$, $s \mapsto \phi(\alpha, \beta; s)$ is
-continuous on $\{s \in \mathbb{C} : \mathrm{Re}(s) > 0 \wedge s \neq 1\}$. -/
 theorem continuousOn_lerchZeta (α : ℝ) {β : ℝ} (hβ : 0 < β) :
     ContinuousOn (lerchZeta α β) {s : ℂ | 0 < s.re ∧ s ≠ 1} :=
   (differentiableOn_lerchZeta α hβ).continuousOn
@@ -643,8 +562,6 @@ private lemma continuousOn_norm_lerchZeta_vertical (α : ℝ) {β : ℝ} (hβ : 
     (fun _ _ ↦ by simp; linarith) fun hα t ht heq ↦ ?_).norm
   exact havoid hα ((by simpa using congr_arg Complex.im heq : t = 0) ▸ ht)
 
-/-- Short-interval $L^1$ boundary limit as $\sigma \downarrow 1$ for `lerchZeta`, valid whenever
-either $\alpha \notin \mathbb{Z}$ or $0 \notin [T, T + \delta]$. -/
 theorem tendsto_integral_norm_lerchZeta_Ioi_one (α : ℝ) {β : ℝ} (hβ : β ∈ Ioc (0 : ℝ) 1)
     (T : ℝ) {δ : ℝ} (hδ : 0 ≤ δ)
     (havoid : (∃ k : ℤ, α = k) → (0 : ℝ) ∉ Icc T (T + δ)) :
@@ -685,8 +602,6 @@ theorem tendsto_integral_norm_lerchZeta_Ioi_one (α : ℝ) {β : ℝ} (hβ : β 
     rw [← nhdsWithin_Ioo_eq_nhdsGT (by norm_num : (1 : ℝ) < 2)]
     simpa only [ofReal_one] using hlim
 
-/-- Short-interval $L^1$ boundary limit as $\sigma \downarrow 1$ for `HurwitzZeta.hurwitzZeta`
-whenever $0 \notin [T, T + \delta]$. -/
 theorem tendsto_integral_norm_hurwitzZeta_Ioi_one {β : ℝ} (hβ : β ∈ Ioc (0 : ℝ) 1)
     (T : ℝ) {δ : ℝ} (hδ : 0 ≤ δ) (h0 : (0 : ℝ) ∉ Icc T (T + δ)) :
     Tendsto
@@ -724,8 +639,6 @@ private lemma lintegral_Ioo_enorm_inv_abs_eq_top {r : ℝ} (hr : 0 < r) :
   rw [hmeas, restrict_Ioo_eq_restrict_Ioc]
   exact lintegral_Ioc_enorm_inv_eq_top hr
 
-/-- Pole divergence of `HurwitzZeta.hurwitzZeta` in the extended Lebesgue integral on any
-nondegenerate interval $[T, T + \delta]$ containing $0$. -/
 theorem lintegral_enorm_hurwitzZeta_Icc_eq_top (a : UnitAddCircle)
     (T : ℝ) {δ : ℝ} (hδ : 0 < δ) (h0 : (0 : ℝ) ∈ Icc T (T + δ)) :
     ∫⁻ t in Icc T (T + δ), ‖HurwitzZeta.hurwitzZeta a (1 + (t : ℂ) * I)‖ₑ = ⊤ := by
@@ -781,8 +694,6 @@ theorem lintegral_enorm_hurwitzZeta_Icc_eq_top (a : UnitAddCircle)
     rw [lintegral_const_mul' _ _ (by simp), lintegral_Ioo_enorm_inv_abs_eq_top hr,
       ENNReal.mul_top (by simp)] at hle; exact top_unique hle
 
-/-- Pole divergence of `lerchZeta` in the extended Lebesgue integral when $\alpha \in \mathbb{Z}$,
-$\beta \in (0, 1]$, $\delta > 0$, and $0 \in [T, T + \delta]$. -/
 theorem lintegral_enorm_lerchZeta_Icc_eq_top {α : ℝ} (hα : ∃ k : ℤ, α = k)
     {β : ℝ} (hβ : β ∈ Ioc (0 : ℝ) 1) (T : ℝ) {δ : ℝ} (hδ : 0 < δ)
     (h0 : (0 : ℝ) ∈ Icc T (T + δ)) :
@@ -791,11 +702,6 @@ theorem lintegral_enorm_lerchZeta_Icc_eq_top {α : ℝ} (hα : ∃ k : ℤ, α =
   simp_rw [lerchZeta_int_eq_hurwitzZeta k hβ]
   exact lintegral_enorm_hurwitzZeta_Icc_eq_top (β : UnitAddCircle) T hδ h0
 
-/-- Unconditional lower-bound transfer to $\mathrm{Re}(s) = 1$: for ALL $\alpha \in \mathbb{R}$,
-$\beta \in (0, 1]$, $T \in \mathbb{R}$, $\delta > 0$, and $B \in [0, \infty]$ (with no assumption
-on whether $0 \in [T, T + \delta]$), if $\int_{[T, T+\delta]}^{-} \|\phi(\alpha, \beta; \sigma +
-it)\|\,dt \ge B$ for every $\sigma > 1$, then
-$\int_{[T, T+\delta]}^{-} \|\phi(\alpha, \beta; 1 + it)\|\,dt \ge B$. -/
 theorem le_lintegral_enorm_lerchZeta_one_of_forall_gt_one (α : ℝ) {β : ℝ} (hβ : β ∈ Ioc (0 : ℝ) 1)
     (T : ℝ) {δ : ℝ} (hδ : 0 < δ) {B : ℝ≥0∞}
     (hB : ∀ σ : ℝ, 1 < σ →

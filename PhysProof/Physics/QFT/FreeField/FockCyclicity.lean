@@ -1,17 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.FockSpace
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Vacuum cyclicity for Segal fields
-
-All words lie in the finite-particle domain. Their complex span is dense when
-the complex span of the allowed one-particle vectors is dense. The proof uses
-completed pure tensors and their creation/annihilation formulas; no unbounded
-operator is applied to a limit in the full Fock norm. The exact word-length
-filtration closes to the finite-sector cutoff, so a bounded operator preserving
-word lengths also preserves the finite-particle domain. This module assumes no
-free-field representation, covariance, domain-invariance, or cyclicity axiom.
--/
+/-! Vacuum cyclicity for Segal fields — All words lie in the finite-particle domain. -/
 
 noncomputable section
 open scoped ComplexConjugate
@@ -20,7 +10,6 @@ namespace PhysProof.BoseFockSpace
 
 variable (h : Type*) [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteSpace h]
 
-/-- A Segal field word acting on the vacuum, with the head field acting last. -/
 def segalWord : List h → BoseFockSpace h
   | [] => vacuum h
   | f :: fs => segalField f (segalWord fs)
@@ -35,7 +24,6 @@ theorem segalWord_mem_finiteParticle (fs : List h) :
   | nil => exact vacuum_mem_finiteParticle h
   | cons f fs ih => exact segalField_preserve_finiteParticles f ih
 
-/-- Algebraic complex span of words whose letters are in the allowed set. -/
 def segalWordSpan (S : Set h) : Submodule ℂ (BoseFockSpace h) :=
   Submodule.span ℂ {x | ∃ fs : List h, (∀ f ∈ fs, f ∈ S) ∧ x = segalWord h fs}
 
@@ -48,8 +36,6 @@ theorem segalWordSpan_le_finiteParticle (S : Set h) :
 theorem vacuum_mem_segalWordSpan (S : Set h) : vacuum h ∈ segalWordSpan h S :=
   Submodule.subset_span ⟨[], by simp, rfl⟩
 
-/-- Applying an allowed field preserves the algebraic word span, using only
-    its genuine linearity on the finite-particle domain. -/
 theorem segalField_mem_segalWordSpan (S : Set h) {f : h} (hf : f ∈ S)
     {x : BoseFockSpace h} (hx : x ∈ segalWordSpan h S) :
     segalField f x ∈ segalWordSpan h S := by
@@ -71,7 +57,6 @@ theorem segalField_mem_segalWordSpan (S : Set h) {f : h} (hf : f ∈ S)
     rw [segalField_map_smul f c (segalWordSpan_le_finiteParticle h S hx)]
     exact (segalWordSpan h S).smul_mem c ih
 
-/-- A pure tensor supported in its own Fock sector. -/
 def pureFock (n : ℕ) :
     ContinuousMultilinearMap ℂ (fun _ : Fin n => h) (BoseFockSpace h) :=
   (lp.singleContinuousLinearMap ℂ (fun i => BosonNParticleSpace h i) 2 n :
@@ -89,7 +74,6 @@ theorem pureFock_zero (v : Fin 0 → h) : pureFock h 0 v = vacuum h := by
 theorem pureFock_mem_finiteParticle (n : ℕ) (v : Fin n → h) :
     pureFock h n v ∈ finiteParticle h := single_mem_finiteParticle h n _
 
-/-- On a vector supported in one sector, creation has no exceptional branch. -/
 theorem creation_single (f : h) (n : ℕ) (v : BosonNParticleSpace h n) :
     creation h f (lp.single 2 n v) = lp.single 2 (n + 1) (creationH h f n v) := by
   apply Subtype.ext
@@ -106,8 +90,6 @@ theorem creation_single (f : h) (n : ℕ) (v : BosonNParticleSpace h n) :
     · rw [lp.single_apply_ne 2 n v hk, map_zero]
       exact (lp.single_apply_ne 2 (n + 1) _ (by omega)).symm
 
-/-- On a vector supported in a positive sector, annihilation contracts exactly
-    to the preceding sector. -/
 theorem annihilation_single_succ (f : h) (n : ℕ) (v : BosonNParticleSpace h (n + 1)) :
     annihilation h f (lp.single 2 (n + 1) v) = lp.single 2 n (annihilationH h f n v) := by
   apply Subtype.ext
@@ -133,7 +115,6 @@ theorem annihilation_pureFock_succ (f : h) (n : ℕ) (v : Fin (n + 1) → h) :
     pureTensor h n (fun i => v (j.succAbove i))) = _
   exact (map_sum L _ _).trans (Finset.sum_congr rfl (fun j _ => L.map_smul _ _))
 
-/-- Words with at most `N` fields, before taking topological closure. -/
 def segalWordSpanLE (S : Set h) (N : ℕ) : Submodule ℂ (BoseFockSpace h) :=
   Submodule.span ℂ {x | ∃ fs : List h,
     (∀ f ∈ fs, f ∈ S) ∧ fs.length ≤ N ∧ x = segalWord h fs}
@@ -173,7 +154,6 @@ theorem segalField_mem_segalWordSpanLE (S : Set h) {f : h} (hf : f ∈ S)
       (segalWordSpan_le_finiteParticle h S (segalWordSpanLE_le h S N hx))]
     exact (segalWordSpanLE h S (N + 1)).smul_mem c ih
 
-/-- The triangular field expansion retains its exact maximal word length. -/
 theorem pureFock_mem_segalWordSpanLE (S : Set h) (n : ℕ) (v : Fin n → h)
     (hv : ∀ i, v i ∈ S) : pureFock h n v ∈ segalWordSpanLE h S n := by
   induction n using Nat.strong_induction_on with
@@ -207,8 +187,6 @@ theorem pureFock_mem_segalWordSpanLE (S : Set h) (n : ℕ) (v : Fin n → h)
       exact hc
 
 omit [CompleteSpace h] in
-/-- A closed subspace containing the multilinear images of generators contains
-    every image when those generators have dense complex span. -/
 private theorem multilinear_mem_of_dense_span
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] {n : ℕ}
     (T : ContinuousMultilinearMap ℂ (fun _ : Fin n => h) F)
@@ -244,8 +222,6 @@ private theorem multilinear_mem_of_dense_span
       simpa only [Function.update_eq_self] using hm
   exact hfree Finset.univ v (by simp)
 
-/-- Completing a symmetric sector preserves membership in a closed subspace
-    once every pure tensor supported in that sector belongs to it. -/
 private theorem single_mem_of_pureFock (n : ℕ)
     (W : Submodule ℂ (BoseFockSpace h)) (hW : IsClosed (W : Set (BoseFockSpace h)))
     (hpure : ∀ v, pureFock h n v ∈ W) (y : BosonNParticleSpace h n) :
@@ -267,8 +243,6 @@ private theorem single_mem_of_pureFock (n : ℕ)
     exact hpure v
   exact hc ((Submodule.eq_top_iff'.mp hspan) a)
 
-/-- All completed vectors in sector `n ≤ N` are limits of words of length at
-    most `N`. Only bounded maps are used in this closure argument. -/
 theorem single_mem_closure_segalWordSpanLE (S : Set h)
     (hS : Dense ((Submodule.span ℂ S) : Set h)) {n N : ℕ} (hn : n ≤ N)
     (y : BosonNParticleSpace h n) :
@@ -281,7 +255,6 @@ theorem single_mem_closure_segalWordSpanLE (S : Set h)
   apply Submodule.le_topologicalClosure
   exact segalWordSpanLE_mono h S hn (pureFock_mem_segalWordSpanLE h S n w hw)
 
-/-- The closed cutoff consisting of sectors at most `N`. -/
 def particleCutoff (N : ℕ) : Submodule ℂ (BoseFockSpace h) where
   carrier := {Ψ | ∀ k, N < k → Ψ.1 k = 0}
   zero_mem' := fun _ _ => rfl
@@ -320,7 +293,6 @@ theorem segalWordSpanLE_le_particleCutoff (S : Set h) (N : ℕ) :
   rintro x ⟨fs, _, hlen, rfl⟩ k hk
   exact segalWord_above_length h fs k (hlen.trans_lt hk)
 
-/-- Exact finite-sector cyclicity, retaining the length filtration. -/
 theorem closure_segalWordSpanLE (S : Set h)
     (hS : Dense ((Submodule.span ℂ S) : Set h)) (N : ℕ) :
     (segalWordSpanLE h S N).topologicalClosure = particleCutoff h N := by
@@ -340,8 +312,6 @@ theorem closure_segalWordSpanLE (S : Set h)
     · rw [hΨ i (by omega), lp.single_zero]
       exact Submodule.zero_mem _
 
-/-- Vacuum words from a complex spanning set are dense in the actual completed
-    bosonic Fock space. -/
 theorem dense_segalWordSpan (S : Set h)
     (hS : Dense ((Submodule.span ℂ S) : Set h)) :
     Dense ((segalWordSpan h S) : Set (BoseFockSpace h)) := by
@@ -367,7 +337,6 @@ private theorem exists_list_map_of_mem_range {ι : Type*} (f : ι → h)
     obtain ⟨ts, hts⟩ := ih (fun y hy => hfs y (by simp [hy]))
     exact ⟨i :: ts, by simp [hts]⟩
 
-/-- The allowed-set and indexed-label word spans coincide exactly. -/
 theorem segalWordSpan_range {ι : Type*} (f : ι → h) :
     segalWordSpan h (Set.range f) =
       Submodule.span ℂ (Set.range (fun fs : List ι => segalWord h (fs.map f))) := by
@@ -384,7 +353,6 @@ theorem segalWordSpan_range {ι : Type*} (f : ι → h) :
     obtain ⟨i, _, rfl⟩ := List.mem_map.mp hx
     exact ⟨i, rfl⟩
 
-/-- The indexed version used by a field labelled by test functions. -/
 theorem dense_span_range_segalWord_map {ι : Type*} (f : ι → h)
     (hf : Dense ((Submodule.span ℂ (Set.range f)) : Set h)) :
     Dense ((Submodule.span ℂ
@@ -400,8 +368,6 @@ theorem mem_finiteParticle_iff_exists_cutoff (Ψ : BoseFockSpace h) :
   · rintro ⟨N, hN⟩
     exact ⟨N + 1, fun k hk => hN k (by omega)⟩
 
-/-- A bounded operator preserving each word-length span preserves the entire
-    finite-particle domain. Continuity is used only for this bounded operator. -/
 theorem map_mem_finiteParticle_of_word_length (S : Set h)
     (hS : Dense ((Submodule.span ℂ S) : Set h))
     (T : BoseFockSpace h →L[ℂ] BoseFockSpace h)
@@ -423,8 +389,6 @@ theorem map_mem_finiteParticle_of_word_length (S : Set h)
   rw [closure_segalWordSpanLE h S hS N] at hc
   exact hc hN
 
-/-- Indexed-label form of finite-particle invariance, avoiding any density
-    premise for the labels themselves rather than their complex span. -/
 theorem map_mem_finiteParticle_of_indexed_word_length {ι : Type*} (f : ι → h)
     (hf : Dense ((Submodule.span ℂ (Set.range f)) : Set h))
     (T : BoseFockSpace h →L[ℂ] BoseFockSpace h)
@@ -437,7 +401,6 @@ theorem map_mem_finiteParticle_of_indexed_word_length {ι : Type*} (f : ι → h
 
 assert_pure_kernel map_mem_finiteParticle_of_indexed_word_length
 
-/-- The one-field word is the genuine one-particle tensor. -/
 theorem segalWord_singleton (f : h) :
     segalWord h [f] = pureFock h 1 (fun _ => f) := by
   rw [segalWord_cons, segalWord_nil, segalField_vacuum]
@@ -448,8 +411,6 @@ theorem segalWord_singleton (f : h) :
   ext i
   exact Fin.cases rfl (fun j => Fin.elim0 j) i
 
-/-- Two fields have the two-particle term and the nonzero vacuum contraction;
-    the proof does not identify words with pure creation tensors. -/
 theorem segalWord_pair (f g : h) :
     segalWord h [f, g] = pureFock h 2 ![f, g] + inner ℂ f g • vacuum h := by
   rw [segalWord_cons, segalWord_singleton]
@@ -463,19 +424,14 @@ theorem segalWord_pair (f g : h) :
   ext i
   fin_cases i <;> rfl
 
-/-- An explicit nonzero contraction on the complex one-mode Hilbert space. -/
 theorem one_mode_pair_control :
     segalWord ℂ [1, 1] = pureFock ℂ 2 ![1, 1] + vacuum ℂ := by
   simpa using segalWord_pair ℂ 1 1
 
-/-- Zero letters give zero vectors, unlike the empty word which is the vacuum. -/
 theorem zero_letter_control : segalWord ℂ [0] = 0 := by
   rw [segalWord_singleton]
   exact (pureFock ℂ 1).map_coord_zero 0 rfl
 
-/-- Real labels already generate the complex one-mode Fock space. This tests
-    the complex-span premise rather than incorrectly requiring real labels to
-    be dense as a subset of the complex one-particle space. -/
 theorem real_one_mode_cyclicity_control :
     Dense ((Submodule.span ℂ (Set.range (fun fs : List ℝ =>
       segalWord ℂ (fs.map (fun x : ℝ => (x : ℂ)))))) : Set (BoseFockSpace ℂ)) := by
@@ -497,11 +453,6 @@ assert_pure_kernel segalWordSpanLE_le_particleCutoff
 assert_pure_kernel segalWordSpan_range
 assert_pure_kernel mem_finiteParticle_iff_exists_cutoff
 
-#check @dense_span_range_segalWord_map
-#check @closure_segalWordSpanLE
-#check @map_mem_finiteParticle_of_word_length
-#print axioms dense_span_range_segalWord_map
-#print axioms closure_segalWordSpanLE
 assert_pure_kernel dense_span_range_segalWord_map
 assert_pure_kernel map_mem_finiteParticle_of_word_length
 assert_pure_kernel segalWord_pair
@@ -520,7 +471,6 @@ assert_pure_kernel annihilation_single_succ
 assert_pure_kernel creation_pureFock
 assert_pure_kernel annihilation_pureFock_succ
 
-#check @segalWord
 assert_pure_kernel segalWord_mem_finiteParticle
 assert_pure_kernel segalWordSpan_le_finiteParticle
 assert_pure_kernel vacuum_mem_segalWordSpan

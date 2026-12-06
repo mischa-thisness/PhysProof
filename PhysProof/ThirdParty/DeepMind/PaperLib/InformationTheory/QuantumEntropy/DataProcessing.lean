@@ -16,38 +16,7 @@ import TauCeti.Analysis.Matrix.FunctionalCalculus
 import TauCeti.Analysis.Matrix.Spectrum
 import TauCeti.LinearAlgebra.Matrix.PosSemidef
 
-/-!
-# Quantum Relative Entropy Data Processing Inequality
-
-For finite-dimensional matrix algebras `Matrix m m 𝕜` over `[RCLike 𝕜]` (`ℝ` or `ℂ`), this module
-proves isometric invariance, positive homogeneity, ancilla tensor invariance, joint convexity on
-positive semidefinite pairs, partial-trace monotonicity, the Choi–Kraus characterization of
-completely positive and trace-preserving maps, and the full Quantum Data Processing Inequality
-(Lindblad–Uhlmann monotonicity of Umegaki relative entropy) under completely positive
-trace-preserving maps and quantum channels, together with entropy monotonicity under unital CPTP
-maps and `Fin 2` strict-contraction and hypothesis-sharpness witnesses.
-
-## Main declarations
-
-- `Matrix.relativeEntropy_conj_of_conjTranspose_mul_self`,
-  `Matrix.relativeEntropy_submatrix_equiv`, `Matrix.relativeEntropy_smul_of_pos`,
-  `Matrix.relativeEntropy_kronecker_one`, `Matrix.relativeEntropy_kronecker_inv_card_smul_one`.
-- `Matrix.jointConvex_relativeEntropy`, `Matrix.relativeEntropy_sum_smul_le`.
-- `Matrix.relativeEntropy_partialTraceRight_le`, `Matrix.relativeEntropy_partialTraceLeft_le`.
-- `Matrix.isCompletelyPositiveMap_krausChannel`, `Matrix.isTracePreservingMap_krausChannel_iff`,
-  `Matrix.exists_kraus_of_isCompletelyPositiveMap`,
-  `Matrix.isCompletelyPositiveMap_iff_exists_kraus`,
-  `Matrix.exists_kraus_of_isCompletelyPositiveMap_of_isTracePreservingMap`,
-  `Matrix.isQuantumChannel_iff_exists_kraus`.
-- `Matrix.relativeEntropy_krausChannel_le`, `Matrix.IsCompletelyPositiveMap.relativeEntropy_le`,
-  `Matrix.IsQuantumChannel.relativeEntropy_le`,
-  `Matrix.relativeEntropy_kronecker_of_isDensityMatrix`,
-  `Matrix.IsCompletelyPositiveMap.vonNeumannEntropy_le_of_map_one`,
-  `Matrix.IsQuantumChannel.vonNeumannEntropy_le_of_map_one`.
-- `Matrix.exists_strict_relativeEntropy_contraction_fin_two`,
-  `Matrix.exists_cp_not_tracePreserving_relativeEntropy_gt_fin_two`,
-  `Matrix.exists_tracePreserving_not_cp_relativeEntropy_top_fin_two`.
--/
+/-! Quantum Relative Entropy Data Processing Inequality — For finite-dimensional matrix algebras `Matrix m m 𝕜` over `[RCLike 𝕜]` (`ℝ` or `ℂ`), this module. -/
 
 public section
 
@@ -57,8 +26,6 @@ open Filter Topology
 open scoped ComplexOrder InnerProductSpace Kronecker MatrixOrder
 
 namespace Matrix
-
-/-! ### Section 1: Internal `EReal` Helpers -/
 
 section InternalHelpers
 
@@ -170,8 +137,6 @@ private lemma ereal_sum_coe_mul_const {ι : Type*} (s : Finset ι) {w : ι → �
 
 end InternalHelpers
 
-/-! ### Section 2: Isometric Invariance, Positive Homogeneity, and Kronecker Identities -/
-
 section IsometryAndKronecker
 
 private lemma ker_conj_le_iff_of_conjTranspose_mul_self {𝕜 m n : Type*} [RCLike 𝕜]
@@ -268,9 +233,6 @@ private lemma posSemidef_kronecker_one {𝕜 m n : Type*} [RCLike 𝕜] [Finite 
 
 variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
-/-- **Isometric invariance of quantum relative entropy**: for any isometry `W : Matrix n m 𝕜`
-satisfying `Wᴴ * W = 1` and arbitrary matrices `ρ σ : Matrix m m 𝕜`,
-`relativeEntropy (W * ρ * Wᴴ) (W * σ * Wᴴ) = relativeEntropy ρ σ`. -/
 private theorem relativeEntropy_conj_of_conjTranspose_mul_self {W : Matrix n m 𝕜} (hW : Wᴴ * W = 1)
     (ρ σ : Matrix m m 𝕜) :
     relativeEntropy (W * ρ * Wᴴ) (W * σ * Wᴴ) = relativeEntropy ρ σ := by
@@ -290,8 +252,6 @@ private theorem relativeEntropy_conj_of_conjTranspose_mul_self {W : Matrix n m �
   · have hkerW := mt (ker_conj_le_iff_of_conjTranspose_mul_self hW ρ σ).mp hker
     rw [relativeEntropy_of_not_ker_le hkerW, relativeEntropy_of_not_ker_le hker]
 
-/-- Reindexing rows and columns along an equivalence `e : n ≃ m` preserves `Matrix.relativeEntropy`.
--/
 theorem relativeEntropy_submatrix_equiv (e : n ≃ m) (ρ σ : Matrix m m 𝕜) :
     relativeEntropy (ρ.submatrix e e) (σ.submatrix e e) = relativeEntropy ρ σ := by
   let W : Matrix n m 𝕜 := (1 : Matrix m m 𝕜).submatrix e id
@@ -316,9 +276,6 @@ private lemma cfc_smul_eq_cfc_mul {A : Matrix m m 𝕜} (hA : A.IsHermitian) (c 
   rw [hcA, ← cfc_comp' f (fun x : ℝ ↦ c * x) A ((hfin.image _).continuousOn _)
     (hfin.continuousOn _) hA.isSelfAdjoint]
 
-/-- **Positive simultaneous scaling of quantum relative entropy**: for `0 < c` and positive
-semidefinite matrices `ρ σ : Matrix m m 𝕜`,
-`relativeEntropy (c • ρ) (c • σ) = (c : EReal) * relativeEntropy ρ σ`. -/
 theorem relativeEntropy_smul_of_pos {c : ℝ} (hc : 0 < c) {ρ σ : Matrix m m 𝕜}
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
     relativeEntropy (c • ρ) (c • σ) = (c : EReal) * relativeEntropy ρ σ := by
@@ -366,8 +323,6 @@ theorem relativeEntropy_smul_of_pos {c : ℝ} (hc : 0 < c) {ρ σ : Matrix m m �
     rw [relativeEntropy_of_not_ker_le hkerc, relativeEntropy_of_not_ker_le hker,
       EReal.coe_mul_top_of_pos hc]
 
-/-- Tensoring with `(1 : Matrix n n 𝕜)` (`[Nonempty n]`) multiplies `Matrix.relativeEntropy` by
-`Fintype.card n`. -/
 theorem relativeEntropy_kronecker_one [Nonempty n] (ρ σ : Matrix m m 𝕜) :
     relativeEntropy (ρ ⊗ₖ (1 : Matrix n n 𝕜)) (σ ⊗ₖ (1 : Matrix n n 𝕜)) =
       (Fintype.card n : EReal) * relativeEntropy ρ σ := by
@@ -387,9 +342,6 @@ theorem relativeEntropy_kronecker_one [Nonempty n] (ρ σ : Matrix m m 𝕜) :
     rw [relativeEntropy_of_not_ker_le hkerK, relativeEntropy_of_not_ker_le hker,
       EReal.coe_mul_top_of_pos hcard]
 
-/-- Tensoring positive semidefinite matrices `ρ, σ` with the maximally mixed state
-`(Fintype.card n : ℝ)⁻¹ • (1 : Matrix n n 𝕜)` (`[Nonempty n]`) preserves `Matrix.relativeEntropy`.
--/
 theorem relativeEntropy_kronecker_inv_card_smul_one [Nonempty n] {ρ σ : Matrix m m 𝕜}
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
     relativeEntropy (ρ ⊗ₖ ((Fintype.card n : ℝ)⁻¹ • (1 : Matrix n n 𝕜)))
@@ -410,8 +362,6 @@ theorem relativeEntropy_kronecker_inv_card_smul_one [Nonempty n] {ρ σ : Matrix
     rw [EReal.coe_mul_top_of_pos hcard, EReal.coe_mul_top_of_pos (inv_pos.mpr hcard)]
 
 end IsometryAndKronecker
-
-/-! ### Section 3: Joint Convexity of Quantum Relative Entropy on `PosSemidef` -/
 
 section JointConvexity
 
@@ -470,8 +420,6 @@ private lemma tendsto_re_relativeEntropy_reg {ρ σ : Matrix n n 𝕜}
   have h2 := tendsto_re_trace_add_smul_one_mul_cfc_log hρ hσ hker
   simpa only [mul_sub, trace_sub, map_sub] using h1.sub h2
 
-/-- **Joint convexity of quantum relative entropy** (`Matrix.relativeEntropy`) on arbitrary
-positive semidefinite pairs over `[RCLike 𝕜]`. -/
 theorem jointConvex_relativeEntropy {ρ₁ ρ₂ σ₁ σ₂ : Matrix n n 𝕜}
     (hρ₁ : ρ₁.PosSemidef) (hρ₂ : ρ₂.PosSemidef) (hσ₁ : σ₁.PosSemidef) (hσ₂ : σ₂.PosSemidef)
     {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
@@ -533,8 +481,6 @@ theorem jointConvex_relativeEntropy {ρ₁ ρ₂ σ₁ σ₂ : Matrix n n 𝕜}
   rw [hcomb ρ₁ ρ₂, hcomb σ₁ σ₂]
   exact jointConvex_re_relativeEntropy_posDef (hpd hρ₁) (hpd hρ₂) (hpd hσ₁) (hpd hσ₂) ha hb hab
 
-/-- **Finite-sum joint convexity (Jensen inequality) for `Matrix.relativeEntropy`** on positive
-semidefinite families weighted by a probability distribution `w`. -/
 theorem relativeEntropy_sum_smul_le {ι : Type*} (s : Finset ι) {w : ι → ℝ}
     {ρ σ : ι → Matrix n n 𝕜} (hw : ∀ i ∈ s, 0 ≤ w i) (hw1 : ∑ i ∈ s, w i = 1)
     (hρ : ∀ i ∈ s, (ρ i).PosSemidef) (hσ : ∀ i ∈ s, (σ i).PosSemidef) :
@@ -601,8 +547,6 @@ theorem relativeEntropy_sum_smul_le {ι : Type*} (s : Finset ι) {w : ι → ℝ
             rw [← mul_assoc, ← EReal.coe_mul, mul_div_cancel₀ _ hb_pos.ne']
 
 end JointConvexity
-
-/-! ### Section 4: Monotonicity of Quantum Relative Entropy under Partial Trace -/
 
 section PartialTraceMonotonicity
 
@@ -701,9 +645,6 @@ private lemma relativeEntropy_dephaseRight_le {ρ σ : Matrix (m × n) (m × n) 
     _ = relativeEntropy ρ σ :=
         ereal_sum_coe_mul_const Finset.univ (fun _ _ ↦ hc) hsum1 (relativeEntropy_ne_bot ρ σ)
 
-/-- **Monotonicity of quantum relative entropy under right partial trace**: for positive
-semidefinite bipartite matrices `ρ σ : Matrix (m × n) (m × n) 𝕜` over any `[RCLike 𝕜]`,
-`relativeEntropy ρ.partialTraceRight σ.partialTraceRight ≤ relativeEntropy ρ σ`. -/
 theorem relativeEntropy_partialTraceRight_le {ρ σ : Matrix (m × n) (m × n) 𝕜}
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
     relativeEntropy ρ.partialTraceRight σ.partialTraceRight ≤ relativeEntropy ρ σ := by
@@ -770,9 +711,6 @@ theorem relativeEntropy_partialTraceRight_le {ρ σ : Matrix (m × n) (m × n) �
             (relativeEntropy_ne_bot (dephaseRight ρ) (dephaseRight σ))
       _ ≤ relativeEntropy ρ σ := relativeEntropy_dephaseRight_le hρ hσ
 
-/-- **Monotonicity of quantum relative entropy under left partial trace**: for positive
-semidefinite bipartite matrices `ρ σ : Matrix (m × n) (m × n) 𝕜` over any `[RCLike 𝕜]`,
-`relativeEntropy ρ.partialTraceLeft σ.partialTraceLeft ≤ relativeEntropy ρ σ`. -/
 theorem relativeEntropy_partialTraceLeft_le {ρ σ : Matrix (m × n) (m × n) 𝕜}
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
     relativeEntropy ρ.partialTraceLeft σ.partialTraceLeft ≤ relativeEntropy ρ σ := by
@@ -786,8 +724,6 @@ theorem relativeEntropy_partialTraceLeft_le {ρ σ : Matrix (m × n) (m × n) �
 
 end PartialTraceMonotonicity
 
-/-! ### Section 5: Choi–Kraus Characterization and Data Processing Inequality over `[RCLike 𝕜]` -/
-
 section ChoiKraus
 
 private lemma sqrt_mul_star_sqrt_mul {𝕜 : Type*} [RCLike 𝕜] {t : ℝ} (ht : 0 ≤ t) (u v : 𝕜) :
@@ -799,8 +735,6 @@ private lemma sqrt_mul_star_sqrt_mul {𝕜 : Type*} [RCLike 𝕜] {t : ℝ} (ht 
   calc (√t : 𝕜) * u * (star v * (√t : 𝕜)) = ((√t : 𝕜) * (√t : 𝕜)) * u * star v := by ring
     _ = (t : 𝕜) * u * star v := by rw [hsq]
 
-/-- Every Kraus operator-sum map `Matrix.krausChannel K` over `[RCLike 𝕜]` is completely positive.
--/
 theorem isCompletelyPositiveMap_krausChannel {𝕜 m n ι : Type*} [RCLike 𝕜] [Fintype m] [Finite n]
     [Fintype ι] (K : ι → Matrix n m 𝕜) : IsCompletelyPositiveMap (krausChannel K) := by
   intro k X hX
@@ -828,8 +762,6 @@ theorem isCompletelyPositiveMap_krausChannel {𝕜 m n ι : Type*} [RCLike 𝕜]
   exact posSemidef_sum _ fun r _ ↦
     hX.mul_mul_conjTranspose_same ((1 : Matrix (Fin k) (Fin k) 𝕜) ⊗ₖ K r)
 
-/-- A Kraus operator-sum map `Matrix.krausChannel K` is trace-preserving if and only if
-`∑ r, (K r)ᴴ * K r = 1`. -/
 private theorem isTracePreservingMap_krausChannel_iff {𝕜 m n ι : Type*} [RCLike 𝕜] [Fintype m]
     [DecidableEq m] [Fintype n] [Fintype ι] {K : ι → Matrix n m 𝕜} :
     IsTracePreservingMap (krausChannel K) ↔ ∑ r, (K r)ᴴ * K r = 1 := by
@@ -866,9 +798,6 @@ private theorem isTracePreservingMap_krausChannel_iff {𝕜 m n ι : Type*} [RCL
       rw [trace_mul_cycle]
     simp_rw [hcyc, ← trace_sum, ← Finset.sum_mul, hK, Matrix.one_mul]
 
-/-- **Choi–Kraus theorem over `[RCLike 𝕜]`**: every completely positive linear map
-`Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜` admits a Kraus representation `Φ = krausChannel K` indexed
-by `m × n`. -/
 theorem exists_kraus_of_isCompletelyPositiveMap {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [Fintype n]
     {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜} (hΦ : IsCompletelyPositiveMap Φ) :
     ∃ K : m × n → Matrix n m 𝕜, Φ = krausChannel K := by
@@ -916,7 +845,6 @@ theorem exists_kraus_of_isCompletelyPositiveMap {𝕜 m n : Type*} [RCLike 𝕜]
   conv_rhs => rw [hA]
   simp only [map_sum, map_smul, hsingle]
 
-/-- Complete positivity equivalence with Kraus representability over `[RCLike 𝕜]`. -/
 private
 theorem isCompletelyPositiveMap_iff_exists_kraus {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [Fintype n]
     {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜} :
@@ -924,8 +852,6 @@ theorem isCompletelyPositiveMap_iff_exists_kraus {𝕜 m n : Type*} [RCLike 𝕜
   ⟨exists_kraus_of_isCompletelyPositiveMap,
     fun ⟨K, hK⟩ ↦ hK ▸ isCompletelyPositiveMap_krausChannel K⟩
 
-/-- Every completely positive trace-preserving (CPTP) map over `[RCLike 𝕜]` admits a normalized
-Kraus representation `Φ = krausChannel K` with `∑ r, (K r)ᴴ * K r = 1`. -/
 theorem exists_kraus_of_isCompletelyPositiveMap_of_isTracePreservingMap
     {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m] [Fintype n]
     {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜}
@@ -934,8 +860,6 @@ theorem exists_kraus_of_isCompletelyPositiveMap_of_isTracePreservingMap
   obtain ⟨K, rfl⟩ := exists_kraus_of_isCompletelyPositiveMap hΦ
   exact ⟨K, rfl, isTracePreservingMap_krausChannel_iff.mp htr⟩
 
-/-- Characterization of quantum channels (`Matrix.IsQuantumChannel`) over `ℂ` by normalized Kraus
-operators indexed by `m × n`. -/
 private
 theorem isQuantumChannel_iff_exists_kraus {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n]
     {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} :
@@ -951,9 +875,6 @@ section DPI
 
 variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
-/-- **Data Processing Inequality for normalized Kraus channels** over `[RCLike 𝕜]`: if
-`∑ r, (K r)ᴴ * K r = 1` and `ρ, σ` are positive semidefinite, then
-`relativeEntropy (krausChannel K ρ) (krausChannel K σ) ≤ relativeEntropy ρ σ`. -/
 theorem relativeEntropy_krausChannel_le {ι : Type*} [Fintype ι] {K : ι → Matrix n m 𝕜}
     (hK : ∑ r, (K r)ᴴ * K r = 1) {ρ σ : Matrix m m 𝕜}
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
@@ -978,10 +899,6 @@ theorem relativeEntropy_krausChannel_le {ι : Type*} [Fintype ι] {K : ι → Ma
     (hσ.mul_mul_conjTranspose_same W)).trans_eq
     (relativeEntropy_conj_of_conjTranspose_mul_self hW ρ σ)
 
-/-- **Quantum Data Processing Inequality (Lindblad–Uhlmann)** over `[RCLike 𝕜]`: every completely
-positive trace-preserving linear map `Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜` contracts Umegaki
-relative entropy on positive semidefinite matrices `ρ, σ`:
-`relativeEntropy (Φ ρ) (Φ σ) ≤ relativeEntropy ρ σ`. -/
 theorem IsCompletelyPositiveMap.relativeEntropy_le {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜}
     (hΦ : IsCompletelyPositiveMap Φ) (htr : IsTracePreservingMap Φ)
     {ρ σ : Matrix m m 𝕜} (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
@@ -989,18 +906,12 @@ theorem IsCompletelyPositiveMap.relativeEntropy_le {Φ : Matrix m m 𝕜 →ₗ[
   obtain ⟨K, rfl, hK⟩ := exists_kraus_of_isCompletelyPositiveMap_of_isTracePreservingMap hΦ htr
   exact relativeEntropy_krausChannel_le hK hρ hσ
 
-/-- **Quantum Data Processing Inequality for `Matrix.IsQuantumChannel`**: every quantum channel
-`Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ` contracts `Matrix.relativeEntropy` on positive semidefinite
-matrices `ρ, σ`. -/
 theorem IsQuantumChannel.relativeEntropy_le {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
     (hΦ : IsQuantumChannel Φ) {ρ σ : Matrix m m ℂ}
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) :
     relativeEntropy (Φ ρ) (Φ σ) ≤ relativeEntropy ρ σ :=
   hΦ.isCompletelyPositiveMap.relativeEntropy_le hΦ.isTracePreservingMap hρ hσ
 
-/-- **Ancilla invariance of quantum relative entropy**: tensoring positive semidefinite matrices
-`ρ, σ` with any density matrix `τ` preserves `Matrix.relativeEntropy`:
-`relativeEntropy (ρ ⊗ₖ τ) (σ ⊗ₖ τ) = relativeEntropy ρ σ`. -/
 theorem relativeEntropy_kronecker_of_isDensityMatrix {ρ σ : Matrix m m 𝕜} {τ : Matrix n n 𝕜}
     (hρ : ρ.PosSemidef) (hσ : σ.PosSemidef) (hτ : τ.IsDensityMatrix) :
     relativeEntropy (ρ ⊗ₖ τ) (σ ⊗ₖ τ) = relativeEntropy ρ σ := by
@@ -1050,10 +961,6 @@ theorem relativeEntropy_kronecker_of_isDensityMatrix {ρ σ : Matrix m m 𝕜} {
       _ ≤ relativeEntropy (ρ ⊗ₖ τ) (σ ⊗ₖ τ) :=
           relativeEntropy_partialTraceRight_le (hpsd hρ) (hpsd hσ)
 
-/-- **Uhlmann monotonicity of von Neumann entropy under unital CPTP maps**: if
-`Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜` is completely positive, trace-preserving, and unital
-(`Φ 1 = 1`), then `ρ.vonNeumannEntropy ≤ (Φ ρ).vonNeumannEntropy` for every positive semidefinite
-`ρ`. -/
 theorem IsCompletelyPositiveMap.vonNeumannEntropy_le_of_map_one
     {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜}
     (hΦ : IsCompletelyPositiveMap Φ) (htr : IsTracePreservingMap Φ) (h1 : Φ 1 = 1)
@@ -1069,8 +976,6 @@ theorem IsCompletelyPositiveMap.vonNeumannEntropy_le_of_map_one
       hρ.1.relativeEntropy_smul_one one_ne_zero, EReal.coe_le_coe_iff, Real.log_one] at hdpi
     linarith
 
-/-- Unital quantum channels (`Φ 1 = 1`) do not decrease von Neumann entropy on positive
-semidefinite states. -/
 theorem IsQuantumChannel.vonNeumannEntropy_le_of_map_one
     {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix m m ℂ} (hΦ : IsQuantumChannel Φ) (h1 : Φ 1 = 1)
     {ρ : Matrix m m ℂ} (hρ : ρ.PosSemidef) :
@@ -1079,13 +984,8 @@ theorem IsQuantumChannel.vonNeumannEntropy_le_of_map_one
 
 end DPI
 
-/-! ### Section 6: `Fin 2` Strict Contraction and Hypothesis-Sharpness Witnesses -/
-
 section FinTwoWitnesses
 
-/-- **Strict contraction witness on qubits (`Fin 2`)**: there exist non-commuting density matrices
-`ρ, σ : Matrix (Fin 2) (Fin 2) ℂ` and a quantum channel `Φ` (complete dephasing) such that
-`0 < relativeEntropy (Φ ρ) (Φ σ) < relativeEntropy ρ σ < ⊤`. -/
 theorem exists_strict_relativeEntropy_contraction_fin_two :
     ∃ (ρ σ : Matrix (Fin 2) (Fin 2) ℂ)
       (Φ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ),
@@ -1191,9 +1091,6 @@ theorem exists_strict_relativeEntropy_contraction_fin_two :
   · rw [hDρ]
     exact EReal.coe_lt_top _
 
-/-- **Sharpness of trace-preservation**: on `Fin 2` over any `[RCLike 𝕜]`, there exist a completely
-positive map `Φ` (not trace-preserving) and density matrices `ρ, σ` with
-`relativeEntropy ρ σ < relativeEntropy (Φ ρ) (Φ σ)`. -/
 theorem exists_cp_not_tracePreserving_relativeEntropy_gt_fin_two (𝕜 : Type*) [RCLike 𝕜] :
     ∃ (ρ σ : Matrix (Fin 2) (Fin 2) 𝕜)
       (Φ : Matrix (Fin 2) (Fin 2) 𝕜 →ₗ[𝕜] Matrix (Fin 2) (Fin 2) 𝕜),
@@ -1233,10 +1130,6 @@ theorem exists_cp_not_tracePreserving_relativeEntropy_gt_fin_two (𝕜 : Type*) 
     hDρ, ← EReal.coe_mul, EReal.coe_lt_coe_iff]
   linarith [Real.log_pos (by norm_num : (1 : ℝ) < 2)]
 
-/-- **Sharpness of complete positivity**: on `Fin 2` over any `[RCLike 𝕜]`, there exist a
-trace-preserving, star-preserving linear map `Φ` (not positive, hence not completely positive) and
-density matrices `ρ, σ` whose images `Φ ρ, Φ σ` are also density matrices, yet
-`relativeEntropy ρ σ < ⊤` while `relativeEntropy (Φ ρ) (Φ σ) = ⊤`. -/
 theorem exists_tracePreserving_not_cp_relativeEntropy_top_fin_two (𝕜 : Type*) [RCLike 𝕜] :
     ∃ (ρ σ : Matrix (Fin 2) (Fin 2) 𝕜)
       (Φ : Matrix (Fin 2) (Fin 2) 𝕜 →ₗ[𝕜] Matrix (Fin 2) (Fin 2) 𝕜),

@@ -1,14 +1,7 @@
 import PhysProof.Algebra.LieGroup.MatrixLieGroup
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Special-unitary transformations on two coordinates
-
-An ordered pair of distinct coordinates embeds SU(2) into SU(n), acting as the
-identity on the complementary coordinates. These embeddings are conjugate by
-unitary permutation matrices. A nonscalar diagonal element in a normal subgroup
-produces a noncentral element in the inverse image of one such SU(2).
--/
+/-! Special-unitary transformations on two coordinates — An ordered pair of distinct coordinates embeds SU(2) into SU(n), acting as the identity on the complementary coordinates. -/
 
 noncomputable section
 open Matrix Set
@@ -19,10 +12,8 @@ attribute [local instance] Classical.propDecidable
 
 variable {n : ℕ}
 
-/-- Coordinates complementary to an embedded ordered pair. -/
 abbrev Complement (e : Fin 2 ↪ Fin n) := {i : Fin n // i ∉ range e}
 
-/-- Put the chosen pair first, followed by all complementary coordinates. -/
 def indexEquiv (e : Fin 2 ↪ Fin n) : Fin 2 ⊕ Complement e ≃ Fin n :=
   (e.toEquivRange.sumCongr (Equiv.refl _)).trans (Equiv.Set.sumCompl (range e))
 
@@ -40,7 +31,6 @@ def indexEquiv (e : Fin 2 ↪ Fin n) : Fin 2 ⊕ Complement e ≃ Fin n :=
     (indexEquiv e).symm i = Sum.inr i :=
   (indexEquiv e).symm_apply_apply (Sum.inr i)
 
-/-- Extend a two-by-two matrix by the identity on complementary coordinates. -/
 def liftMatrix (e : Fin 2 ↪ Fin n) (A : Matrix (Fin 2) (Fin 2) ℂ) :
     Matrix (Fin n) (Fin n) ℂ :=
   reindex (indexEquiv e) (indexEquiv e) (fromBlocks A 0 0 1)
@@ -86,7 +76,6 @@ theorem liftMatrix_mul (e : Fin 2 ↪ Fin n) (A B : Matrix (Fin 2) (Fin 2) ℂ) 
     (A : Matrix (Fin 2) (Fin 2) ℂ) : (liftMatrix e A).det = A.det := by
   simp [liftMatrix]
 
-/-- The copy of SU(2) acting on an ordered pair of coordinates. -/
 def embed (e : Fin 2 ↪ Fin n) : SpecialUnitaryGroup 2 →* SpecialUnitaryGroup n where
   toFun A := ⟨liftMatrix e A.val, by
     constructor
@@ -108,7 +97,6 @@ theorem embed_injective (e : Fin 2 ↪ Fin n) : Function.Injective (embed e) := 
   ext i j
   simpa using congrArg (fun M : SpecialUnitaryGroup n => M.val (e i) (e j)) h
 
-/-- An untouched row is the corresponding row of the identity. -/
 theorem liftMatrix_apply_of_not_mem_range (e : Fin 2 ↪ Fin n)
     (A : Matrix (Fin 2) (Fin 2) ℂ) {i : Fin n} (hi : i ∉ range e) (j : Fin n) :
     liftMatrix e A i j = if i = j then 1 else 0 := by
@@ -121,7 +109,6 @@ theorem liftMatrix_apply_of_not_mem_range (e : Fin 2 ↪ Fin n)
   | inr j =>
       convert liftMatrix_apply_complement e A i' j using 1 <;> simp [i', Subtype.ext_iff] <;> rfl
 
-/-- An untouched column is the corresponding column of the identity. -/
 theorem liftMatrix_apply_of_not_mem_range_right (e : Fin 2 ↪ Fin n)
     (A : Matrix (Fin 2) (Fin 2) ℂ) (i : Fin n) {j : Fin n} (hj : j ∉ range e) :
     liftMatrix e A i j = if i = j then 1 else 0 := by
@@ -139,8 +126,6 @@ theorem liftMatrix_apply_of_not_mem_range_right (e : Fin 2 ↪ Fin n)
     (embed e A).val i j = if i = j then 1 else 0 :=
   liftMatrix_apply_of_not_mem_range e A.val hi j
 
-/-- A diagonal two-plane transformation is the diagonal matrix with the same
-entries on the pair and ones on every remaining coordinate. -/
 theorem liftMatrix_diagonal (e : Fin 2 ↪ Fin n) (a : Fin 2 → ℂ) (f : Fin n → ℂ)
     (ha : ∀ i, f (e i) = a i) (hf : ∀ i, i ∉ range e → f i = 1) :
     liftMatrix e (Matrix.diagonal a) = Matrix.diagonal f := by
@@ -163,8 +148,6 @@ theorem embed_diagonal (e : Fin 2 ↪ Fin n) (A : SpecialUnitaryGroup 2)
   rw [embed_val, hA]
   exact liftMatrix_diagonal e a f ha hf
 
-/-- Extending the same two-plane matrix along two ordered coordinate embeddings
-is equivariant under a permutation carrying the first pair to the second. -/
 theorem liftMatrix_permutation (e e' : Fin 2 ↪ Fin n) (σ : Equiv.Perm (Fin n))
     (hσ : ∀ i, σ (e i) = e' i) (A : Matrix (Fin 2) (Fin 2) ℂ) :
     liftMatrix e' A = (liftMatrix e A).submatrix σ.symm σ.symm := by
@@ -188,8 +171,6 @@ theorem liftMatrix_permutation (e e' : Fin 2 ↪ Fin n) (σ : Equiv.Perm (Fin n)
       liftMatrix_apply_of_not_mem_range e A (hc hi)]
     simp
 
-/-- Any two ordered coordinate copies of SU(2) are conjugate by a unitary
-permutation matrix; its determinant need not be one. -/
 theorem exists_unitary_conjugating_embed (e e' : Fin 2 ↪ Fin n) :
     ∃ V : Matrix.unitaryGroup (Fin n) ℂ, ∀ A : SpecialUnitaryGroup 2,
       (embed e' A).val = V.val * (embed e A).val * star V.val := by
@@ -206,7 +187,6 @@ theorem exists_unitary_conjugating_embed (e e' : Fin 2 ↪ Fin n) :
     PEquiv.mul_toMatrix_toPEquiv, submatrix_submatrix]
   exact liftMatrix_permutation e e' σ hσ A.val
 
-/-- Diagonal conjugation acts only on the chosen two-coordinate block. -/
 theorem diagonal_conjugate_lift (e : Fin 2 ↪ Fin n) (f : Fin n → ℂ)
     (hf : ∀ i, f i * star (f i) = 1) (A : Matrix (Fin 2) (Fin 2) ℂ) :
     Matrix.diagonal f * liftMatrix e A * (Matrix.diagonal f).conjTranspose =
@@ -231,7 +211,6 @@ theorem diagonal_conjugate_lift (e : Fin 2 ↪ Fin n) (f : Fin n → ℂ)
       simpa using hf i
     · simp
 
-/-- Unitary conjugation preserves the special-unitary conditions. -/
 def unitaryConjugate (V : Matrix.unitaryGroup (Fin 2) ℂ)
     (A : SpecialUnitaryGroup 2) : SpecialUnitaryGroup 2 :=
   ⟨V.val * A.val * star V.val, by
@@ -250,7 +229,6 @@ def unitaryConjugate (V : Matrix.unitaryGroup (Fin 2) ℂ)
     (A : SpecialUnitaryGroup 2) :
     (unitaryConjugate V A).val = V.val * A.val * star V.val := rfl
 
-/-- A rational rotation with both diagonal and off-diagonal entries nonzero. -/
 def rotation : SpecialUnitaryGroup 2 :=
   ⟨!![(3/5 : ℂ), -(4/5 : ℂ); (4/5 : ℂ), (3/5 : ℂ)], by
     constructor
@@ -260,7 +238,6 @@ def rotation : SpecialUnitaryGroup 2 :=
           Matrix.one_apply, map_ofNat]
     · norm_num [Matrix.det_fin_two]⟩
 
-/-- A determinant-one diagonal phase that detects nonzero off-diagonal entries. -/
 def phase : SpecialUnitaryGroup 2 :=
   ⟨Matrix.diagonal ![Complex.I, -Complex.I], by
     constructor
@@ -279,8 +256,6 @@ theorem offDiagonal_eq_zero_of_mem_center (A : SpecialUnitaryGroup 2)
   have hh : (2 * Complex.I) * A.val 0 1 = 0 := by linear_combination h
   exact (mul_eq_zero.mp hh).resolve_left (by norm_num)
 
-/-- A normal subgroup containing a diagonal with unequal entries has a
-noncentral inverse image in the corresponding coordinate copy of SU(2). -/
 theorem noncentral_comap_of_diagonal
     (N : Subgroup (SpecialUnitaryGroup n)) [N.Normal]
     (D : SpecialUnitaryGroup n) (f : Fin n → ℂ)
@@ -336,7 +311,6 @@ theorem noncentral_comap_of_diagonal
       rw [mul_comm (star (f (e 1))), hf, mul_one]
     _ = f (e 1) := by rw [← mul_assoc, hab, one_mul]
 
-/-- The rational rotation is a concrete noncentral special-unitary matrix. -/
 theorem rotation_not_mem_center : rotation ∉ Subgroup.center (SpecialUnitaryGroup 2) := by
   intro h
   have hz := offDiagonal_eq_zero_of_mem_center rotation h
@@ -368,10 +342,6 @@ example : ¬ (⊤ : Subgroup (SpecialUnitaryGroup 2)).comap
   have h' := congrArg Complex.im h
   norm_num at h'
 
-#print axioms noncentral_comap_of_diagonal
-#print axioms exists_unitary_conjugating_embed
-
-#check embed
 assert_pure_kernel embed
 assert_pure_kernel embed_injective
 assert_pure_kernel embed_diagonal

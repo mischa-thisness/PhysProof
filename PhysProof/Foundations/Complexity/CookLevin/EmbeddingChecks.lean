@@ -1,9 +1,8 @@
 import PhysProof.Foundations.Complexity.CookLevin.MachineEmbedding
 import PhysProof.Foundations.Complexity.CookLevin.WordLengthMachine
 
-/-! A concrete embedded computation with nonempty extra storage and an actual
-continuation. The source phase preserves the marker and extra register exactly;
-only the separately checked continuation prepends a false bit to the marker. -/
+/-! A concrete embedded computation with nonempty extra storage and an actual continuation. -/
+
 namespace PhysProof.CookLevin.Machines.EmbeddingChecks
 open Turing
 open Complexity.Binary (Trace)
@@ -26,7 +25,6 @@ def placed (c : SourceCfg) (marker : List Bool) : Cfg :=
 def finished (c : SourceCfg) (marker : List Bool) : Cfg :=
   MachineEmbedding.configuration none true (fun _ : Unit => marker) c
 
-/-- The checked source phase reaches the continuation without running it. -/
 theorem lengthTrace (bits marker : List Bool) :
     Trace (TM2.step program) (bits.length + 2)
       (placed (initList WordLengthMachine.machine bits) marker)
@@ -35,7 +33,6 @@ theorem lengthTrace (bits marker : List Bool) :
     (MachineEmbedding.step_simulation (some (.inr ())) true (fun _ : Unit => marker)
       source continuation)
 
-/-- The next transition really executes the continuation and changes its own tape. -/
 theorem continuationStep (n : ℕ) (marker : List Bool) :
     TM2.step program (placed (haltList WordLengthMachine.machine (natBits n)) marker) =
       some (finished (haltList WordLengthMachine.machine (natBits n)) (false :: marker)) := by
@@ -63,8 +60,6 @@ example : Trace (TM2.step program) 6
       [false, true, false, true]) :=
   continuedLengthTrace [false, true, false] [true, false, true]
 
-#check lengthTrace
-#check continuedLengthTrace
 assert_pure_kernel lengthTrace
 assert_pure_kernel continuedLengthTrace
 end PhysProof.CookLevin.Machines.EmbeddingChecks

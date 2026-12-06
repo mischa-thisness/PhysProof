@@ -21,21 +21,11 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
 
 public import PhysProof.ThirdParty.DeepMind.Chaitin.ProofMachine
 
-/-!
-# Proof Verifier Combinators, Theorem 13, and Soundness of `thComb`
-
-This module proves the unfolding laws for `runProofComb` and `thComb`, constructs the proof-building
-combinators `mkAxComb`, `mkMPComb`, `mkSubstComb`, and `mkIndComb` with their `T`-verified
-soundness laws (including Carneiro-lifted modus ponens `dThMkMP`), compiles `Deriv A` to natural
-numbers (`compileDeriv`, `evalFun_thComb_compileDeriv`, `dThDeriv`), proves Theorem 13
-(`dTheorem13`), and proves meta-level soundness `thComb_sound`.
--/
+/-! Proof Verifier Combinators, Theorem 13, and Soundness of `thComb` — This module proves the unfolding laws for `runProofComb` and `thComb`, constructs the proof-building. -/
 
 namespace PhysProof.ThirdParty.DeepMind.Chaitin
 
 public section
-
-/-! ### Section 1: Unpacking `runProofComb` and `thComb` -/
 
 private theorem eval_numeral_subst (n v : Nat) (u : Term) :
     (numeral n).subst v u = numeral n := by
@@ -54,7 +44,6 @@ private theorem numeral_onlyVar0 (n : Nat) : (numeral n).onlyVar0 = true := by
   | zero => rfl
   | succ n ih => exact ih
 
-/-- Unfolding `thComb` when `runProofComb d = s ⟨O, cons c p⟩` in `T`. -/
 public def dThOfRun (d c p : Term) :
     Deriv (.imp (.eq (.app runProofComb d) (.succ (.pair .zero (consTerm c p))))
       (.eq (.app thComb d) c)) := by
@@ -76,8 +65,6 @@ public def dThOfRun (d c p : Term) :
     (DerivCtx.eqTrans (DerivCtx.congApp headComb hProv)
       (.ofDeriv (dHeadCons c p)))).deduct.toDeriv
 
-/-- Unpacking a nonzero `thComb · d ≠ O`: `runProofComb · d` halted with empty work stack and
-proved list `cons (thComb · d) (tail (right (pred (runProofComb · d))))`. -/
 public def dRunOfThNeZero (d : Term) :
     Deriv (.imp (.neg (.eq (.app thComb d) .zero))
       (.eq (.app runProofComb d)
@@ -142,13 +129,9 @@ public def dRunOfThNeZero (d : Term) :
         (DerivCtx.congSucc (DerivCtx.eqSymm (.ofDeriv (dPairLeftRight body))))
         (DerivCtx.congSucc (DerivCtx.congPair hWork0.shift hProvCons))
 
-/-! ### Section 2: Proof-Combining Combinators and Internal Soundness -/
-
-/-- Combinator constructing a 1-step axiom proof from an axiom spec. -/
 public def mkAxComb : Fun :=
   abstract (.pair (numeral 1) (pCmdAxTerm (.var 0)))
 
-/-- Combinator constructing an encoded modus ponens proof from `⟨⟨d₁, d₂⟩, ⟨cA, cB⟩⟩`. -/
 public def mkMPComb : Fun :=
   let d₁ := Term.app .left (.var 0)
   let d₂ := Term.app .right (.var 0)
@@ -159,7 +142,6 @@ public def mkMPComb : Fun :=
   let tree := pCmdSeqTerm (.app .right d₁) (pCmdSeqTerm (.app .right d₂) (pCmdMPTerm cA cB))
   abstract2 (.pair steps tree)
 
-/-- Combinator constructing an encoded substitution proof from `⟨d, ⟨cA, ⟨v, ct⟩⟩⟩`. -/
 public def mkSubstComb : Fun :=
   let d := Term.var 0
   let cA := Term.app .left (.var 1)
@@ -169,7 +151,6 @@ public def mkSubstComb : Fun :=
   let tree := pCmdSeqTerm (.app .right d) (pCmdSubstTerm cA v ct)
   abstract2 (.pair steps tree)
 
-/-- Combinator constructing an encoded induction proof from `⟨⟨dBase, dStep⟩, ⟨cA, v⟩⟩`. -/
 public def mkIndComb : Fun :=
   let dBase := Term.app .left (.var 0)
   let dStep := Term.app .right (.var 0)
@@ -180,7 +161,6 @@ public def mkIndComb : Fun :=
   let tree := pCmdSeqTerm (.app .right dBase) (pCmdSeqTerm (.app .right dStep) (pCmdIndTerm cA v))
   abstract2 (.pair steps tree)
 
-/-- Internal soundness of `mkAxComb` in `T`. -/
 public def dThMkAx (spec : Term) :
     Deriv (.imp (.neg (.eq (.app axComb spec) .zero))
       (.eq (.app thComb (.app mkAxComb spec)) (.app axComb spec))) := by
@@ -201,9 +181,6 @@ public def dThMkAx (spec : Term) :
   exact (DerivCtx.mp (.ofDeriv (dThOfRun (.app mkAxComb spec) (.app axComb spec) .zero))
     hRun).deduct.toDeriv
 
-/-- Internal Carneiro-lifted modus ponens in `T` (Step 3 of the sorites descent):
-for arbitrary terms `d₁, d₂, cA, cB`, if `cA ≠ O`, `thComb d₁ = cA`, and
-`thComb d₂ = codeFormImp cA cB`, then `thComb (mkMPComb ⟨⟨d₁, d₂⟩, ⟨cA, cB⟩⟩) = cB`. -/
 public def dThMkMP (d₁ d₂ cA cB : Term) :
     Deriv (.imp (.neg (.eq cA .zero))
       (.imp (.eq (.app thComb d₁) cA)
@@ -342,7 +319,6 @@ public def dThMkMP (d₁ d₂ cA cB : Term) :
       (.ofDeriv hPhase3)
   exact (DerivCtx.mp (.ofDeriv (dThOfRun _ cB pAll)) hRunTot).deduct.deduct.deduct.toDeriv
 
-/-- Internal soundness of `mkSubstComb` in `T`. -/
 public def dThMkSubst (d cA v ct : Term) :
     Deriv (.imp (.neg (.eq cA .zero))
       (.imp (.eq (.app thComb d) cA)
@@ -426,7 +402,6 @@ public def dThMkSubst (d cA v ct : Term) :
       hPhase2
   exact (DerivCtx.mp (.ofDeriv (dThOfRun _ _ p')) hRunTot).deduct.deduct.deduct.toDeriv
 
-/-- Internal soundness of `mkIndComb` in `T`. -/
 public def dThMkInd (dBase dStep cA v : Term) :
     Deriv (.imp (.neg (.eq (.app substFormComb (.pair cA (.pair v codeTermZeroTerm))) .zero))
       (.imp (.eq (.app thComb dBase) (.app substFormComb (.pair cA (.pair v codeTermZeroTerm))))
@@ -566,9 +541,6 @@ public def dThMkInd (dBase dStep cA v : Term) :
       (.ofDeriv hPhase3)
   exact (DerivCtx.mp (.ofDeriv (dThOfRun _ cA pAll)) hRunTot).deduct.deduct.deduct.toDeriv
 
-/-! ### Section 3: Compiling Derivations, `dThDeriv`, and Theorem 13 -/
-
-/-- Compile a Lean `Deriv A` derivation into its natural-number proof code `⟨steps, tree⟩`. -/
 public def compileDeriv : {A : Formula} → Deriv A → Nat
   | _, .mp (A := A) (B := B) d₁ d₂ =>
       evalFun mkMPComb (cantorPair (cantorPair (compileDeriv d₂) (compileDeriv d₁))
@@ -595,7 +567,6 @@ private theorem compileDeriv_ax_eval {A : Formula} (d : Deriv A) (spec : Nat)
   rw [hAx] at h
   exact h (codeFormula_ne_zero A)
 
-/-- Completeness of `thComb` on compiled derivations: `thComb (compileDeriv d) = codeFormula A`. -/
 public theorem evalFun_thComb_compileDeriv {A : Formula} (d : Deriv A) :
     evalFun thComb (compileDeriv d) = codeFormula A := by
   induction d with
@@ -629,20 +600,15 @@ public theorem evalFun_thComb_compileDeriv {A : Formula} (d : Deriv A) :
     exact h (codeFormula_ne_zero _) ihBase (by rw [ihStep, codeFormula_imp, tagCode_eq])
   | _ => exact compileDeriv_ax_eval _ _ rfl rfl
 
-/-- Internalized derivability fact: for every `d : Deriv A`,
-`T ⊢ thComb (k_{compileDeriv d}) = k_{codeFormula A}`. -/
 public def dThDeriv {A : Formula} (d : Deriv A) :
     Deriv (.eq (.app thComb (numeral (compileDeriv d))) (numeral (codeFormula A))) :=
   dEqTrans (evalFun_numeral thComb (compileDeriv d))
     (by rw [evalFun_thComb_compileDeriv d]; exact .axRefl _)
 
-/-- Combinator realizing Theorem 13: maps `x` to a proof code of `A[v := num x]`. -/
 public def substNumProofComb {A : Formula} (d : Deriv A) (v : Nat := 0) : Fun :=
   abstract (.app mkSubstComb (.pair (numeral (compileDeriv d))
     (.pair (numeral (codeFormula A)) (.pair (numeral v) (.app numComb (.var 0))))))
 
-/-- Theorem 13 (Coquand / Guard): for every derivation `d : Deriv A`, variable `v`, and term `x`,
-`T ⊢ thComb (substNumProofComb d v · x) = code (A[v := num x])`. -/
 public def dTheorem13 {A : Formula} (d : Deriv A) (v : Nat) (x : Term) :
     Deriv (.eq (.app thComb (.app (substNumProofComb d v) x))
       (codeFormWithSubst A v (.app numComb x))) := by
@@ -661,8 +627,6 @@ public def dTheorem13 {A : Formula} (d : Deriv A) (v : Nat) (x : Term) :
         (numeral v) (.app numComb x))
       (dNumeralNe (codeFormula_ne_zero A))) (dThDeriv d)) (dIsTermNum x)
   exact dEqTrans3 (dCongApp thComb hAbs) hSub (dSubstFormConcrete A v (.app numComb x))
-
-/-! ### Section 4: Meta-Level Soundness of `thComb` -/
 
 private theorem evalFun_andComb_eq_zero (a b : Nat) :
     evalFun andComb (cantorPair a b) = 0 ↔ a = 0 ∧ b = 0 := by
@@ -895,8 +859,6 @@ private theorem stateSound_stepProof {st : Nat} (h : StateSound st) :
             left
             simp only [Nat.succ_ne_zero, ↓reduceIte, h1, h2, h3, h4]
 
-/-- Meta-level soundness of `thComb`: whenever `evalFun thComb d = codeFormula A`, `A` is a
-theorem of `T`. -/
 public theorem thComb_sound (d : Nat) (A : Formula) (h : evalFun thComb d = codeFormula A) :
     Thm A := by
   have hUnf := (dThUnfold (numeral d)).sound (fun _ ↦ 0)

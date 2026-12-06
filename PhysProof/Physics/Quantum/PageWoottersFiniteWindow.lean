@@ -1,43 +1,11 @@
-/- @dashboard
-id: page_wootters_finite_window
-label: Finite phase windows for a sequential clock instrument
-domain: quantum_info
-phase: 10
-difficulty: hard
-blocks: page_wootters_finite_window_bridge
-blockedBy: page_wootters_two_time_instrument
-desc: Derives raw and conditional finite-window errors from actual sequential Born masses.
-relevance: Uniform finite windows need not reproduce the ideal complete-period clock law.
-ref: Moreva et al., Time from quantum entanglement: an experimental illustration (2014)
-url: https://arxiv.org/html/1310.4691v1
--/
-
-/- PLAIN
-A finite observation window can weight parts of an oscillation unequally.
-We average actual joint counts over that window, then condition on the clock
-event. Exact oscillatory boundary terms bound the difference from the ideal
-full-period result. Long enough windows have a provably positive denominator.
-confidence: 88
-breaks: Uniform phase sampling and the ideal instrument are supplied, not apparatus calibration.
--/
-
 import PhysProof.Physics.Quantum.PageWoottersTwoTimeInstrument
 
-/-!
-The initial selection retains its raw probability one half. Window averages
-act on the actual sequential instrument masses, before conditioning. The
-bound is uniform in starting phase and delay. Dimensionless length L>1 is a
-sufficient positive-denominator condition, not a physical duration calibration.
-The inherited Moreva v1 Eq.11 mismatch is preserved. No unbounded-time integral,
-cosmological clock, constrained dynamics or empirical uncertainty is inferred.
--/
+/-! Finite phase windows for a sequential clock instrument — The initial selection retains its raw probability one half. -/
 
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.Quantum.PageWoottersFiniteWindow
 open Set PageWoottersTwoTimeInstrument
 
-/-- Uniform finite-window average of raw counts; positivity requires L>0. -/
 def windowAverage (a L : ℝ) (f : ℝ → ℝ) : ℝ := (∫ φ in a..a+L, f φ)/L
 
 lemma windowAverage_add (a L : ℝ) (f g : ℝ → ℝ) (hf : Continuous f)
@@ -54,7 +22,6 @@ lemma windowAverage_const (a L c : ℝ) (hL : L ≠ 0) :
     windowAverage a L (fun _ => c) = c := by
   simp [windowAverage,intervalIntegral.integral_const,smul_eq_mul,hL]
 
-/-- Exact boundary contribution of a cosine at frequency n. -/
 def cosineWindow (a L n d : ℝ) : ℝ :=
   (Real.sin (n*(a+L)+d)-Real.sin (n*a+d))/(n*L)
 
@@ -86,7 +53,6 @@ def center (δ : ℝ) (b j : Fin 2) : ℝ :=
 lemma sign_abs (b j : Fin 2) : |clockSign b| = 1 ∧ |systemSign j| = 1 := by
   fin_cases b <;> fin_cases j <;> norm_num [clockSign,systemSign]
 
-/-- Fourier identity derived from the sequential Born mass, not an assumed response curve. -/
 theorem joint_fourier (φ δ : ℝ) (b j : Fin 2) :
     joint φ δ (b,j) = center δ b j +
       (clockSign b/8)*Real.cos (2*φ+2*δ) +
@@ -113,7 +79,6 @@ def windowClock (a L δ : ℝ) (b : Fin 2) : ℝ := ∑ j, windowJoint a L δ (b
 def windowConditional (a L δ : ℝ) (b j : Fin 2) : ℝ :=
   windowJoint a L δ (b,j)/windowClock a L δ b
 
-/-- Exact finite-window formula for every final joint outcome in the selected branch. -/
 theorem windowJoint_formula (a L δ : ℝ) (b j : Fin 2) (hL : L ≠ 0) :
     windowJoint a L δ (b,j) = center δ b j +
       (clockSign b/8)*cosineWindow a L 2 (2*δ) +
@@ -146,7 +111,6 @@ lemma center_eq_averagedJoint (δ : ℝ) (b j : Fin 2) :
     simpa using cosineWindow_periods 0 d 4 1
   simpa [windowJoint,windowAverage,averagedJoint,phaseAverage,h2,h4] using h.symm
 
-/-- Any positive integer number of complete periods recovers the old raw joint law. -/
 theorem full_periods_exact (a δ : ℝ) (N : ℕ) (hN : 0 < N) (b j : Fin 2) :
     windowJoint a ((N:ℝ)*(2*Real.pi)) δ (b,j) = averagedJoint δ (b,j) := by
   rw [windowJoint_formula _ _ _ _ _ (by positivity)]
@@ -156,7 +120,6 @@ theorem full_periods_exact (a δ : ℝ) (N : ℕ) (hN : 0 < N) (b j : Fin 2) :
     simpa using cosineWindow_periods a d 4 N
   simp only [h2,h4,mul_zero,add_zero,center_eq_averagedJoint]
 
-/-- Explicit uniform raw-mass error; the constant is a conservative triangle bound. -/
 theorem windowJoint_error (a L δ : ℝ) (b j : Fin 2) (hL : 0 < L) :
     |windowJoint a L δ (b,j)-averagedJoint δ (b,j)| ≤ 9/(32*L) := by
   rw [windowJoint_formula _ _ _ _ _ (ne_of_gt hL),← center_eq_averagedJoint]
@@ -188,7 +151,6 @@ theorem windowClock_formula (a L δ : ℝ) (b : Fin 2) (hL : L ≠ 0) :
     windowJoint_formula _ _ _ _ _ hL]
   fin_cases b <;> norm_num [center,clockSign,systemSign] <;> ring
 
-/-- Raw window probabilities retain the initial selection mass one half. -/
 theorem windowJoint_total (a L δ : ℝ) (hL : L ≠ 0) :
     (∑ z : D, windowJoint a L δ z) = 1/2 := by
   rw [Fintype.sum_prod_type]
@@ -217,7 +179,6 @@ theorem windowClock_error (a L δ : ℝ) (b : Fin 2) (hL : 0 < L) :
     _ ≤ (2/(2*L))/4 := div_le_div_of_nonneg_right h (by norm_num)
     _ = _ := by ring
 
-/-- A sufficient window length gives a quantitative positive conditioning mass. -/
 theorem windowClock_lower (a L δ : ℝ) (b : Fin 2) (hL : 1 < L) :
     0 < (L-1)/(4*L) ∧ (L-1)/(4*L) ≤ windowClock a L δ b := by
   have hLp : 0 < L := by linarith
@@ -246,7 +207,6 @@ lemma conditional_abs_le_one (δ : ℝ) (b j : Fin 2) : |conditional δ b j| ≤
     _ ≤ ∑ j, conditional δ b j := Finset.single_le_sum (fun i _ => h.1 i) (Finset.mem_univ j)
     _ = 1 := h.2
 
-/-- Ratio stability with a derived denominator bound; 17 is conservative, not optimal. -/
 theorem windowConditional_error (a L δ : ℝ) (b j : Fin 2) (hL : 1 < L) :
     |windowConditional a L δ b j-conditional δ b j| ≤ 17/(8*(L-1)) := by
   have hLp : 0 < L := by linarith
@@ -278,8 +238,6 @@ theorem windowConditional_error (a L δ : ℝ) (b j : Fin 2) (hL : 1 < L) :
       (by positivity) hc.1 hc.2
     _ = 17/(8*(L-1)) := by field_simp; ring
 
-#check windowJoint_formula
-#check windowConditional_error
 assert_pure_kernel joint_fourier
 assert_pure_kernel windowJoint_formula
 assert_pure_kernel full_periods_exact

@@ -5,18 +5,10 @@ import PhysProof.Algebra.LieGroup.SpecialUnitaryTwoPlaneGeneration
 import Mathlib.GroupTheory.QuotientGroup.Basic
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Normal subgroup reductions for special unitary groups
-
-The central lifting lemma separates a finite central obstruction from divisibility.
-The quotient lemma records the exact passage from the normal-subgroup dichotomy
-in a group to simplicity of its quotient by its center.
--/
+/-! Normal subgroup reductions for special unitary groups — The central lifting lemma separates a finite central obstruction from divisibility. -/
 
 namespace PhysProof.SpecialUnitaryNormalReduction
 
-/-- A subgroup surjecting modulo the center contains every element if the center
-has exponent dividing `k` and every element admits a `k`th root. -/
 theorem eq_top_of_map_center_eq_top {G : Type*} [Group G]
     (N : Subgroup G) (k : ℕ)
     (hroots : ∀ g : G, ∃ x : G, x ^ k = g)
@@ -41,8 +33,6 @@ theorem eq_top_of_map_center_eq_top {G : Type*} [Group G]
   rw [hxpow]
   exact N.pow_mem ha k
 
-/-- A group with no proper noncentral normal subgroups has simple quotient by
-its center. This conclusion quantifies over all abstract normal subgroups. -/
 theorem quotient_center_simple_of_normal_dichotomy {G : Type*} [Group G]
     (hdichotomy : ∀ N : Subgroup G, N.Normal →
       ¬ N ≤ Subgroup.center G → N = ⊤) :
@@ -61,9 +51,6 @@ theorem quotient_center_simple_of_normal_dichotomy {G : Type*} [Group G]
     rw [← hmap, htop]
     exact Subgroup.map_top_of_surjective π hsurj
 
-/-- A normal subgroup containing one coordinate SU(2) contains every coordinate
-SU(2): a unitary permutation conjugates the coordinate embeddings, and every
-unitary conjugation is implemented by a special-unitary conjugator. -/
 theorem all_twoPlane_le_of_one {n : ℕ} (hn : 0 < n)
     (N : Subgroup (SpecialUnitaryGroup n)) [N.Normal]
     (e : Fin 2 ↪ Fin n) (he : (SpecialUnitaryTwoPlane.embed e).range ≤ N) :
@@ -75,10 +62,6 @@ theorem all_twoPlane_le_of_one {n : ℕ} (hn : 0 < n)
     (SpecialUnitaryTwoPlane.embed e a) (SpecialUnitaryTwoPlane.embed e' a)
     (he (MonoidHom.mem_range.mpr ⟨a, rfl⟩)) (hV a)
 
-/-- Algebraic normal-subgroup simplicity modulo the center in all dimensions,
-reduced to its dimension-two case. Spectral diagonalization finds two unequal
-phases, their commutator generates one SU(2) block, and conjugation plus finite
-phase factorization generates the full group. -/
 theorem normal_noncentral_eq_top_of_su2
     (hSU2 : ∀ H : Subgroup (SpecialUnitaryGroup 2), H.Normal →
       ¬ H ≤ Subgroup.center (SpecialUnitaryGroup 2) → H = ⊤)
@@ -102,8 +85,6 @@ theorem normal_noncentral_eq_top_of_su2
   exact SpecialUnitaryTwoPlaneGeneration.normal_eq_top_of_all_twoPlane hn N
     (all_twoPlane_le_of_one (by omega) N e hrange)
 
-#check @eq_top_of_map_center_eq_top
-#check @quotient_center_simple_of_normal_dichotomy
 assert_pure_kernel eq_top_of_map_center_eq_top
 assert_pure_kernel quotient_center_simple_of_normal_dichotomy
 assert_pure_kernel all_twoPlane_le_of_one

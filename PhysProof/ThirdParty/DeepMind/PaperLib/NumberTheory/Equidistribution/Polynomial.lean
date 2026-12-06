@@ -11,32 +11,7 @@ module
 public import PhysProof.ThirdParty.DeepMind.PaperLib.NumberTheory.Equidistribution.WeylCriterion
 public import Mathlib.NumberTheory.Real.Irrational
 
-/-!
-# Van der Corput Differencing and the Weyl--Lawton Polynomial Theorem
-
-This module establishes the Kronecker--Weyl--Lawton criterion for affine sequences, van der
-Corput's shifted correlation inequalities and difference theorem, and the Weyl--Lawton polynomial
-equidistribution and well-distribution theorem modulo one (`n ↦ P(n)` and
-`n ↦ ∑ l ∈ range (d + 1), α l * n ^ l`).
-
-## Main declarations
-
-- `Real.iSup_norm_stdExp_avg_nat_mul_add_le`: shift-uniform geometric-sum bound for affine
-  exponential averages with irrational slope.
-- `Real.tfae_nat_mul_add_modOne`, `Real.isWellDistributedModOne_nat_mul_add_iff`,
-  `Real.isEquidistributedModOne_nat_mul_add_iff`: Kronecker--Weyl--Lawton affine criteria.
-- `Real.exists_isWellDistributedModOne`, `Real.exists_isEquidistributedModOne`: positive
-  non-vacuity witnesses via $n \mapsto n\sqrt{2}$.
-- `Real.sq_norm_avg_shift_le_re_sum`, `Real.sq_norm_avg_shift_le_vanDerCorput`: van der Corput's
-  shifted quantitative correlation inequalities.
-- `Real.isEquidistributedModOne_of_sub_shift`, `Real.isWellDistributedModOne_of_sub_shift`: van
-  der Corput's difference theorem for equidistribution and well-distribution modulo one.
-- `Real.tfae_polynomial_eval_modOne`, `Real.isWellDistributedModOne_polynomial_eval_iff`,
-  `Real.isEquidistributedModOne_polynomial_eval_iff`,
-  `Real.exists_pos_irrational_coeff_iff_mem_Icc_natDegree`: Weyl--Lawton polynomial theorem.
-- `Real.isWellDistributedModOne_sum_pow_iff`, `Real.isEquidistributedModOne_sum_pow_iff`,
-  `Real.tfae_sum_pow_modOne`: explicit coefficient-sum formulations.
--/
+/-! Van der Corput Differencing and the Weyl--Lawton Polynomial Theorem — This module establishes the Kronecker--Weyl--Lawton criterion for affine sequences, van der. -/
 
 @[expose] public section
 
@@ -51,9 +26,6 @@ private lemma tfae_three_of_iff {a b c : Prop} (ha : a ↔ c) (hb : b ↔ c) :
     · exact hb
     · exact Iff.rfl
 
-/-! ### Kronecker--Weyl--Lawton criterion for affine sequences -/
-
-/-- Every irrational real number has strictly positive distance to the nearest integer. -/
 theorem distInt_pos_of_irrational {α : ℝ} (hα : Irrational α) : 0 < distInt α :=
   lt_of_le_of_ne (distInt_nonneg α) fun h0 ↦
     let ⟨m, hm⟩ := distInt_eq_zero_iff.mp h0.symm; hα.ne_int m hm
@@ -64,8 +36,6 @@ private lemma sum_Icc_one_eq_sum_range_succ {E : Type*} [AddCommMonoid E] (N : �
   | zero => simp
   | succ N ih => rw [Finset.sum_Icc_succ_top (Nat.le_add_left 1 N), ih, Finset.sum_range_succ]
 
-/-- Quantitative geometric-sum bound for a shifted exponential average of $n \mapsto n\alpha +
-\beta$ with irrational slope $\alpha$ and integer frequency $h \ge 1$. -/
 theorem norm_stdExp_avg_nat_mul_add_le {α : ℝ} (hα : Irrational α) (β : ℝ) {h : ℕ}
     (hh : 1 ≤ h) (N m : ℕ) :
     ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N,
@@ -92,8 +62,6 @@ theorem norm_stdExp_avg_nat_mul_add_le {α : ℝ} (hα : Irrational α) (β : �
     (div_le_div₀ zero_le_two hnum (by positivity) h4).trans_eq (by field_simp; ring)
   exact (mul_le_mul_of_nonneg_left hdiv (by positivity)).trans_eq (by ring)
 
-/-- Quantitative shift-uniform geometric-sum bound for exponential averages of $n \mapsto n\alpha +
-\beta$ with irrational slope $\alpha$ and integer frequency $h \ge 1$. -/
 theorem iSup_norm_stdExp_avg_nat_mul_add_le {α : ℝ} (hα : Irrational α) (β : ℝ) {h : ℕ}
     (hh : 1 ≤ h) (N : ℕ) :
     (⨆ m : ℕ, ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N,
@@ -112,8 +80,6 @@ private lemma not_isEquidistributedModOne_nat_mul_add_of_not_irrational {α : �
   rw [show (((n + q.den : ℕ) : ℝ) * (q : ℝ) + β) = ((n : ℝ) * (q : ℝ) + β) + (q.num : ℝ) by
     push_cast; linear_combination hmul, Int.fract_add_intCast]
 
-/-- Kronecker--Weyl--Lawton criterion for affine sequences: $n \mapsto n\alpha + \beta$ is
-well-distributed modulo $1$ if and only if $\alpha$ is irrational. -/
 theorem isWellDistributedModOne_nat_mul_add_iff (α β : ℝ) :
     IsWellDistributedModOne (fun n : ℕ ↦ (n : ℝ) * α + β) ↔ Irrational α := by
   refine ⟨fun hs ↦ by_contra fun hα ↦
@@ -126,42 +92,30 @@ theorem isWellDistributedModOne_nat_mul_add_iff (α β : ℝ) :
     (fun N ↦ iSup_norm_stdExp_avg_nonneg (fun n : ℕ ↦ (n : ℝ) * α + β) h N)
     fun N ↦ (iSup_norm_stdExp_avg_nat_mul_add_le hα β hh N).trans_eq (by dsimp only [C]; ring)
 
-/-- Kronecker--Weyl criterion for equidistribution of affine sequences: $n \mapsto n\alpha + \beta$
-is equidistributed modulo $1$ if and only if $\alpha$ is irrational. -/
 theorem isEquidistributedModOne_nat_mul_add_iff (α β : ℝ) :
     IsEquidistributedModOne (fun n : ℕ ↦ (n : ℝ) * α + β) ↔ Irrational α :=
   ⟨fun hs ↦ by_contra fun hα ↦ not_isEquidistributedModOne_nat_mul_add_of_not_irrational hα β hs,
     fun hα ↦ ((isWellDistributedModOne_nat_mul_add_iff α β).mpr hα).isEquidistributedModOne⟩
 
-/-- Three-way Kronecker--Weyl--Lawton equivalence for affine sequences $n \mapsto n\alpha + \beta$
-modulo $1$. -/
 theorem tfae_nat_mul_add_modOne (α β : ℝ) :
     List.TFAE [IsWellDistributedModOne (fun n : ℕ ↦ (n : ℝ) * α + β),
       IsEquidistributedModOne (fun n : ℕ ↦ (n : ℝ) * α + β), Irrational α] :=
   tfae_three_of_iff (isWellDistributedModOne_nat_mul_add_iff α β)
     (isEquidistributedModOne_nat_mul_add_iff α β)
 
-/-- Homogeneous Kronecker--Weyl--Lawton criterion: $n \mapsto n\alpha$ is well-distributed
-modulo $1$ if and only if $\alpha$ is irrational. -/
 theorem isWellDistributedModOne_nat_mul_iff (α : ℝ) :
     IsWellDistributedModOne (fun n : ℕ ↦ (n : ℝ) * α) ↔ Irrational α := by
   simpa only [add_zero] using isWellDistributedModOne_nat_mul_add_iff α 0
 
-/-- Homogeneous Kronecker--Weyl criterion: $n \mapsto n\alpha$ is equidistributed modulo $1$ if and
-only if $\alpha$ is irrational. -/
 theorem isEquidistributedModOne_nat_mul_iff (α : ℝ) :
     IsEquidistributedModOne (fun n : ℕ ↦ (n : ℝ) * α) ↔ Irrational α := by
   simpa only [add_zero] using isEquidistributedModOne_nat_mul_add_iff α 0
 
-/-- Non-vacuity witness: $n \mapsto n\sqrt{2}$ is well-distributed modulo $1$. -/
 theorem exists_isWellDistributedModOne : ∃ s : ℕ → ℝ, IsWellDistributedModOne s :=
   ⟨fun n : ℕ ↦ (n : ℝ) * √2, (isWellDistributedModOne_nat_mul_iff √2).mpr irrational_sqrt_two⟩
 
-/-- Non-vacuity witness: $n \mapsto n\sqrt{2}$ is equidistributed modulo $1$. -/
 theorem exists_isEquidistributedModOne : ∃ s : ℕ → ℝ, IsEquidistributedModOne s :=
   ⟨fun n : ℕ ↦ (n : ℝ) * √2, (isEquidistributedModOne_nat_mul_iff √2).mpr irrational_sqrt_two⟩
-
-/-! ### Van der Corput's shifted correlation inequalities and difference theorem -/
 
 private lemma sq_sum_le_card_mul_sum_sq {α : Type*} (s : Finset α) (f : α → ℝ) :
     (∑ x ∈ s, f x) ^ 2 ≤ (s.card : ℝ) * ∑ x ∈ s, f x ^ 2 := by
@@ -294,7 +248,6 @@ private lemma sum_min_sub_one_re_eq (z : ℕ → ℂ) (N H m : ℕ) :
   refine Finset.sum_subset (Finset.Icc_subset_Icc_right (min_le_left _ _)) fun d hd hnot ↦ ?_
   rw [Finset.mem_Icc] at hd hnot; simp [show N - d = 0 by omega]
 
-/-- Quantitative shifted van der Corput correlation inequality on positive indices ($n \ge 1$). -/
 theorem sq_norm_avg_shift_le_re_sum_of_one_le {z : ℕ → ℂ} (hz : ∀ n, 1 ≤ n → ‖z n‖ ≤ 1)
     {N H : ℕ} (hN : 1 ≤ N) (hH : 1 ≤ H) (m : ℕ) :
     ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, z (n + m)‖ ^ 2 ≤
@@ -378,7 +331,6 @@ theorem sq_norm_avg_shift_le_re_sum_of_one_le {z : ℕ → ℂ} (hz : ∀ n, 1 �
       div_le_div_of_nonneg_right hprod (by positivity)
     _ = ((N + H - 1 : ℝ) / ((N : ℝ) ^ 2 * (H : ℝ) ^ 2)) * R := by ring
 
-/-- Quantitative shifted van der Corput correlation inequality for unit-disk sequences. -/
 theorem sq_norm_avg_shift_le_re_sum {z : ℕ → ℂ} (hz : ∀ n, ‖z n‖ ≤ 1)
     {N H : ℕ} (hN : 1 ≤ N) (hH : 1 ≤ H) (m : ℕ) :
     ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, z (n + m)‖ ^ 2 ≤
@@ -387,7 +339,6 @@ theorem sq_norm_avg_shift_le_re_sum {z : ℕ → ℂ} (hz : ∀ n, ‖z n‖ ≤
           ((H - d : ℕ) : ℝ) * (∑ j ∈ Finset.Icc 1 (N - d), z (j + m + d) * star (z (j + m))).re) :=
   sq_norm_avg_shift_le_re_sum_of_one_le (fun n _ ↦ hz n) hN hH m
 
-/-- Normalized exponential-average van der Corput inequality on positive indices ($n \ge 1$). -/
 theorem sq_norm_avg_shift_le_vanDerCorput_of_one_le {z : ℕ → ℂ} (hz : ∀ n, 1 ≤ n → ‖z n‖ ≤ 1)
     {N H : ℕ} (hN : 1 ≤ N) (hH : 1 ≤ H) (m : ℕ) :
     ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, z (n + m)‖ ^ 2 ≤ ((N + H : ℝ) / (N : ℝ)) *
@@ -461,7 +412,6 @@ theorem sq_norm_avg_shift_le_vanDerCorput_of_one_le {z : ℕ → ℂ} (hz : ∀ 
     rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by field_simp
   rw [hsum_div]; dsimp only [B']; field_simp
 
-/-- Quantitative shifted van der Corput inequality in normalized exponential-average form. -/
 theorem sq_norm_avg_shift_le_vanDerCorput {z : ℕ → ℂ} (hz : ∀ n, ‖z n‖ ≤ 1)
     {N H : ℕ} (hN : 1 ≤ N) (hH : 1 ≤ H) (m : ℕ) :
     ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, z (n + m)‖ ^ 2 ≤ ((N + H : ℝ) / (N : ℝ)) *
@@ -545,8 +495,6 @@ private lemma tendsto_iSup_stdExp_of_sub_shift {ι : Type*} [Nonempty ι] {s : �
     nlinarith [show ‖(N : ℂ)⁻¹ * ∑ n ∈ Finset.Icc 1 N, z (n + σ i)‖ ^ 2 ≤ (ε / 2) ^ 2 by linarith]
   linarith
 
-/-- Van der Corput's difference theorem for equidistribution modulo $1$: if $n \mapsto s(n + d) -
-s(n)$ is equidistributed modulo $1$ for every $d \ge 1$, then $s$ is equidistributed modulo $1$. -/
 theorem isEquidistributedModOne_of_sub_shift {s : ℕ → ℝ}
     (hdiff : ∀ d : ℕ, 1 ≤ d → IsEquidistributedModOne (fun n ↦ s (n + d) - s n)) :
     IsEquidistributedModOne s :=
@@ -557,8 +505,6 @@ theorem isEquidistributedModOne_of_sub_shift {s : ℕ → ℝ}
         (hdiff d hd).tendsto_stdExp hh
     simpa only [Nat.add_zero, ciSup_const] using h0
 
-/-- Van der Corput's difference theorem for well-distribution modulo $1$: if $n \mapsto s(n + d) -
-s(n)$ is well-distributed modulo $1$ for all $d \ge 1$, then $s$ is well-distributed modulo $1$. -/
 theorem isWellDistributedModOne_of_sub_shift {s : ℕ → ℝ}
     (hdiff : ∀ d : ℕ, 1 ≤ d → IsWellDistributedModOne (fun n ↦ s (n + d) - s n)) :
     IsWellDistributedModOne s :=
@@ -566,10 +512,6 @@ theorem isWellDistributedModOne_of_sub_shift {s : ℕ → ℝ}
     tendsto_iSup_stdExp_of_sub_shift (ι := ℕ) (σ := id) (h : ℝ) fun d hd ↦ by
       simpa only [id_eq, Nat.add_right_comm] using (hdiff d hd).tendsto_iSup_stdExp hh
 
-/-! ### Weyl--Lawton polynomial equidistribution and well-distribution theorem -/
-
-/-- For any $P \in \mathbb{R}[X]$, having a positive-degree irrational coefficient is equivalent to
-having an irrational coefficient at an index $l \in \{1, \dots, \deg P\}$. -/
 theorem exists_pos_irrational_coeff_iff_mem_Icc_natDegree (P : Polynomial ℝ) :
     (∃ l : ℕ, 1 ≤ l ∧ Irrational (P.coeff l)) ↔
       ∃ l ∈ Finset.Icc 1 P.natDegree, Irrational (P.coeff l) :=
@@ -771,9 +713,6 @@ private lemma not_isEquidistributedModOne_polynomial_of_forall_not_irrational {P
     linarith [hZ]
   rw [hstep, Int.fract_add_intCast]
 
-/-- Weyl--Lawton polynomial well-distribution theorem: for $P \in \mathbb{R}[X]$, the sequence
-$n \mapsto P(n)$ is well-distributed modulo $1$ if and only if $P$ has an irrational coefficient
-of degree $l \ge 1$. -/
 theorem isWellDistributedModOne_polynomial_eval_iff (P : Polynomial ℝ) :
     IsWellDistributedModOne (fun n : ℕ ↦ P.eval (n : ℝ)) ↔
       ∃ l : ℕ, 1 ≤ l ∧ Irrational (P.coeff l) := by
@@ -832,9 +771,6 @@ theorem isWellDistributedModOne_polynomial_eval_iff (P : Polynomial ℝ) :
     rw [hseq_eq]
     exact (isWellDistributedModOne_add_int_iff (fun k : ℕ ↦ Qr.eval (k : ℝ)) z).mpr hQr_wd
 
-/-- Weyl's polynomial equidistribution theorem: for $P \in \mathbb{R}[X]$, the sequence
-$n \mapsto P(n)$ is equidistributed modulo $1$ if and only if $P$ has an irrational coefficient
-of degree $l \ge 1$. -/
 theorem isEquidistributedModOne_polynomial_eval_iff (P : Polynomial ℝ) :
     IsEquidistributedModOne (fun n : ℕ ↦ P.eval (n : ℝ)) ↔
       ∃ l : ℕ, 1 ≤ l ∧ Irrational (P.coeff l) :=
@@ -843,7 +779,6 @@ theorem isEquidistributedModOne_polynomial_eval_iff (P : Polynomial ℝ) :
     exact not_isEquidistributedModOne_polynomial_of_forall_not_irrational hnot hs,
    fun hex ↦ ((isWellDistributedModOne_polynomial_eval_iff P).mpr hex).isEquidistributedModOne⟩
 
-/-- Three-way Weyl--Lawton equivalence for polynomial sequences $n \mapsto P(n)$ modulo $1$. -/
 theorem tfae_polynomial_eval_modOne (P : Polynomial ℝ) :
     List.TFAE [IsWellDistributedModOne (fun n : ℕ ↦ P.eval (n : ℝ)),
       IsEquidistributedModOne (fun n : ℕ ↦ P.eval (n : ℝ)),
@@ -862,24 +797,18 @@ private lemma exists_irrational_coeff_sum_range_iff (d : ℕ) (α : ℕ → ℝ)
     · simp only [hld, ↓reduceIte] at hIrr; exact (not_irrational_zero hIrr).elim
   · rw [Finset.mem_Icc] at hl; exact ⟨l, hl.1, by simp only [hl.2, ↓reduceIte]; exact hIrr⟩
 
-/-- Explicit coefficient-sum Weyl--Lawton criterion: $n \mapsto \sum_{l=0}^d \alpha_l n^l$ is
-well-distributed modulo $1$ if and only if some $\alpha_l$ with $1 \le l \le d$ is irrational. -/
 theorem isWellDistributedModOne_sum_pow_iff (d : ℕ) (α : ℕ → ℝ) :
     IsWellDistributedModOne (fun n : ℕ ↦ ∑ l ∈ Finset.range (d + 1), α l * (n : ℝ) ^ l) ↔
       ∃ l ∈ Finset.Icc 1 d, Irrational (α l) := by
   simp_rw [← eval_sum_C_mul_X_pow (Finset.range (d + 1)) α]
   rw [isWellDistributedModOne_polynomial_eval_iff, exists_irrational_coeff_sum_range_iff]
 
-/-- Explicit coefficient-sum Weyl equidistribution criterion: $n \mapsto \sum_{l=0}^d \alpha_l n^l$
-is equidistributed modulo $1$ if and only if some $\alpha_l$ with $1 \le l \le d$ is irrational. -/
 theorem isEquidistributedModOne_sum_pow_iff (d : ℕ) (α : ℕ → ℝ) :
     IsEquidistributedModOne (fun n : ℕ ↦ ∑ l ∈ Finset.range (d + 1), α l * (n : ℝ) ^ l) ↔
       ∃ l ∈ Finset.Icc 1 d, Irrational (α l) := by
   simp_rw [← eval_sum_C_mul_X_pow (Finset.range (d + 1)) α]
   rw [isEquidistributedModOne_polynomial_eval_iff, exists_irrational_coeff_sum_range_iff]
 
-/-- Three-way Weyl--Lawton equivalence for explicit polynomial sums
-$n \mapsto \sum_{l=0}^d \alpha_l n^l$ modulo $1$. -/
 theorem tfae_sum_pow_modOne (d : ℕ) (α : ℕ → ℝ) :
     List.TFAE [IsWellDistributedModOne (fun n : ℕ ↦ ∑ l ∈ Finset.range (d + 1), α l * (n : ℝ) ^ l),
       IsEquidistributedModOne (fun n : ℕ ↦ ∑ l ∈ Finset.range (d + 1), α l * (n : ℝ) ^ l),

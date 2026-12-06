@@ -1,25 +1,13 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Physics.Quantum.GridLocalUnitary
 import PhysProof.Physics.Quantum.GridProductGround
 
-/-!
-# Unitary transport of a grid ground state
+/-! Unitary transport of a grid ground state — Unitary conjugation preserves the exact unique-ground and full-system-gap predicates, with the same ground energy and gap constant. -/
 
-Unitary conjugation preserves the exact unique-ground and full-system-gap
-predicates, with the same ground energy and gap constant. This does not
-assert that an arbitrary global unitary preserves the grid support of the
-Hamiltonian terms. Locality must be established for the chosen operation.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators ComplexOrder
 namespace PhysProof.GridQuantumState
 variable {L q : ℕ}
 
-/-- The local extension of a unitary is a unitary on the full grid. -/
 def liftLocalUnitary (A : Finset (Vertex L))
     (U : Matrix.unitaryGroup (RegionConfiguration q A) ℂ) :
     Matrix.unitaryGroup (Configuration L q) ℂ := by
@@ -30,7 +18,6 @@ def liftLocalUnitary (A : Finset (Vertex L))
   have hU : U.val.conjTranspose * U.val = 1 := U.property.1
   rw [hU, liftLocal_one]
 
-/-- A global unitary matrix acts as a linear isometric equivalence of grid states. -/
 def unitaryStateEquiv (U : Matrix.unitaryGroup (Configuration L q) ℂ) :
     State L q ≃ₗᵢ[ℂ] State L q :=
   Unitary.linearIsometryEquiv
@@ -48,7 +35,6 @@ theorem unitaryStateEquiv_symm_apply
   exact congrArg (fun f : State L q →L[ℂ] State L q => f Ω)
     (map_star (Matrix.toEuclideanCLM (n := Configuration L q) (𝕜 := ℂ)) U.val).symm
 
-/-- Change of basis for the Hamiltonian, as an actual matrix. -/
 def conjugateHamiltonian (U : Matrix.unitaryGroup (Configuration L q) ℂ)
     (H : Operator L q) : Operator L q := U.val * H * U.val.conjTranspose
 
@@ -64,14 +50,12 @@ theorem conjugateHamiltonian_isHermitian
     (hH : H.IsHermitian) : (conjugateHamiltonian U H).IsHermitian :=
   Matrix.isHermitian_mul_mul_conjTranspose U.val hH
 
-/-- Conjugation retains a region when both the Hamiltonian and the unitary are supported there. -/
 theorem SupportedOn.conjugateHamiltonian {A : Finset (Vertex L)}
     (U : Matrix.unitaryGroup (Configuration L q) ℂ) (H : Operator L q)
     (hU : SupportedOn U.val A) (hH : SupportedOn H A) :
     SupportedOn (conjugateHamiltonian U H) A :=
   (hU.mul hH).mul hU.conjTranspose
 
-/-- Expectations are transported through the same unitary change of vector. -/
 theorem conjugateHamiltonian_expectation
     (U : Matrix.unitaryGroup (Configuration L q) ℂ) (H : Operator L q) (ψ : State L q) :
     inner ℂ ψ (asMap (conjugateHamiltonian U H) ψ) =
@@ -81,7 +65,6 @@ theorem conjugateHamiltonian_expectation
   conv_lhs => lhs; rw [← (unitaryStateEquiv U).apply_symm_apply ψ]
   exact (unitaryStateEquiv U).inner_map_map _ _
 
-/-- The full-system gap retains its constant under arbitrary global unitary conjugation. -/
 theorem FullSystemGap.conjugate
     (U : Matrix.unitaryGroup (Configuration L q) ℂ) (H : Operator L q)
     (Ω : State L q) (E₀ Δ : ℝ) (hgap : FullSystemGap H Ω E₀ Δ) :
@@ -96,7 +79,6 @@ theorem FullSystemGap.conjugate
     exact (unitaryStateEquiv U).inner_map_map _ _
   rwa [hi]
 
-/-- Ground-state uniqueness, the lower energy bound and normalization all transport. -/
 theorem UniqueGround.conjugate
     (U : Matrix.unitaryGroup (Configuration L q) ℂ) (H : Operator L q)
     (Ω : State L q) (E₀ : ℝ) (hground : UniqueGround H Ω E₀) :
@@ -126,8 +108,6 @@ example (c : Configuration 2 2) (U : Matrix.unitaryGroup (Configuration 2 2) ℂ
   ⟨UniqueGround.conjugate U _ _ _ (productHamiltonian_uniqueGround c),
     FullSystemGap.conjugate U _ _ _ _ (productHamiltonian_gap c)⟩
 
-#check UniqueGround.conjugate
-#check FullSystemGap.conjugate
 assert_pure_kernel unitaryStateEquiv
 assert_pure_kernel asMap_conjugateHamiltonian
 assert_pure_kernel conjugateHamiltonian_isHermitian

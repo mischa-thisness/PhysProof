@@ -5,12 +5,15 @@ lean/patches/PrimeNumberTheoremAnd-lean4341.patch, new file SiegelZeros/Counting
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 Retained upstream notices are in NOTICE.md; see LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Complex.ValueDistribution.LogCounting.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Data.Real.StarOrdered
 import Mathlib.Tactic
+
+/-! Hadamard Factorization: Counting — Formalizes `norm_le_abs_of_mem_toClosedBall_support`, `toClosedBall_eval_eq_of_norm_le_abs`, `dyadic_growth_mass_mul_inv_le_geometric`. -/
 
 namespace PhysProof.ComplexAnalysis.HadamardSupport
 

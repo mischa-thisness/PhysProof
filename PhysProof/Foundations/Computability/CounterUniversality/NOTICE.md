@@ -2,7 +2,7 @@
 
 Adapted from OpenAI math commit `adc7f1241b42e322a6451854ab7e4b4c146bf78a`,
 `lean/OAI/NumberTheory/SingleFold/`, under Apache-2.0. See
-`LICENSES/Apache-2.0.txt`. The source manifest identifies original bytes.
+`LICENSES/Apache-2.0.txt`. `LICENSES/third-party-manifest.json` identifies original bytes.
 
 `CounterMachine.lean` retains the instruction, machine, configuration, run,
 halting and elementary bound declarations through `value_bound`. The later

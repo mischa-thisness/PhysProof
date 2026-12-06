@@ -5,6 +5,7 @@ Source: lean/OAI/MathematicalPhysics/ContinuumCoulomb/Quantum/QuantumVerifier.le
 PhysProof changes: namespace/imports; extracted only circuit prerequisites.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Computability.TuringMachine.Computable
@@ -14,26 +15,19 @@ import PhysProof.Foundations.Complexity.QuantumEncoding
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Foundations.Complexity.PolyTime
 
-namespace PhysProof
+/-! The promise-QMA interface for the Heisenberg source. -/
 
-/-! The promise-QMA interface for the Heisenberg source.
-The verifier uses the fixed H,T,CNOT gate set, complex quantum witnesses,
-ancillas initialized to zero, one output measurement and a polynomial-time
-TM2 circuit generator. There is no condition outside either promise set. -/
+namespace PhysProof
 
 namespace Complexity.Quantum
 open Matrix
 open scoped BigOperators Kronecker
 open BinaryEncoding
 
-/-! The following three prerequisites are extracted from SourceHamiltonian,
-SourcePauli and GlobalSinglet at the same pin. The broader Coulomb reduction
-is not imported, and no QMA-hardness theorem is claimed in this module. -/
 abbrev SourceSpinBasis (n : ℕ) := Fin n → Fin 2
 noncomputable def bellScale : ℂ := (Real.sqrt (1 / 2 : ℝ) : ℂ)
 noncomputable def sourceTensor (n : ℕ) (M : Fin n → Matrix (Fin 2) (Fin 2) ℂ) :
     Matrix (SourceSpinBasis n) (SourceSpinBasis n) ℂ := fun s t => ∏ i, M i (s i) (t i)
-
 
 inductive QMAGate where
   | hadamard (qubit : ℕ)
@@ -57,7 +51,6 @@ def qmaGateCodec : Codec QMAGate := BinaryEncoding.equiv
   (BinaryEncoding.sum (BinaryEncoding.sum natural natural) (pair natural natural)) qmaGateEquiv
 
 structure QMACircuit where
-  /-- The circuit has work + 1 qubits; the final qubit is measured. -/
   work : ℕ
   witness : ℕ
   gates : List QMAGate
@@ -82,11 +75,9 @@ def QMACircuit.WellFormed (c : QMACircuit) : Prop :=
 
 noncomputable section
 
-/-- Exact algebraic Hadamard gate. -/
 def qmaHadamard : Matrix (Fin 2) (Fin 2) ℂ :=
   bellScale • !![1, 1; 1, -1]
 
-/-- T=diag(1,exp(i*pi/4)), written with its exact algebraic entries. -/
 def qmaPhaseT : Matrix (Fin 2) (Fin 2) ℂ :=
   !![1, 0; 0, bellScale * (1 + Complex.I)]
 
@@ -110,8 +101,6 @@ def qmaCircuitMatrix (c : QMACircuit) :
     Matrix (SourceSpinBasis (c.work + 1)) (SourceSpinBasis (c.work + 1)) ℂ :=
   c.gates.foldl (fun M g => qmaGateMatrix c.work g * M) 1
 
-/-- The witness occupies the first witness qubits; every remaining qubit,
-including the measured final qubit, starts in the zero state. -/
 def qmaInitialState (c : QMACircuit) (hc : c.WellFormed)
     (psi : EuclideanSpace ℂ (SourceSpinBasis c.witness)) :
     SourceSpinBasis (c.work + 1) → ℂ :=
@@ -119,7 +108,6 @@ def qmaInitialState (c : QMACircuit) (hc : c.WellFormed)
     psi (fun i => s ⟨i.val, lt_of_lt_of_le i.isLt (hc.1.trans (Nat.le_succ _))⟩)
   else 0
 
-/-- Born probability of measuring one on the output qubit. -/
 def qmaAcceptance (c : QMACircuit) (hc : c.WellFormed)
     (psi : EuclideanSpace ℂ (SourceSpinBasis c.witness)) : ℝ :=
   ∑ s : SourceSpinBasis (c.work + 1),
@@ -148,7 +136,6 @@ theorem inQMA_three_atLeastTwo : Nat.AtLeastTwo (2 + 1) :=
 
 attribute [local instance] inQMA_two_atLeastTwo inQMA_three_atLeastTwo
 
-/-- Promise-QMA with completeness 2/3 and soundness 1/3. -/
 def InQMA (P : PromiseProblem BitString) : Prop :=
   ∃ V : QuantumVerifier,
     (∀ x ∈ P.yes, ∃ psi : EuclideanSpace ℂ (SourceSpinBasis (V.generate x).witness),
@@ -158,7 +145,6 @@ def InQMA (P : PromiseProblem BitString) : Prop :=
 
 end
 
-/-- Actual polynomial-time many-one reduction with both promise maps. -/
 structure PolynomialManyOne {α β : Type} (ea : α → BitString) (eb : β → BitString)
     (P : PromiseProblem α) (Q : PromiseProblem β) where
   map : α → β
@@ -169,7 +155,6 @@ structure PolynomialManyOne {α β : Type} (ea : α → BitString) (eb : β → 
 def QMAHard {α : Type} (encoding : α → BitString) (Q : PromiseProblem α) : Prop :=
   ∀ P : PromiseProblem BitString, InQMA P → Nonempty (PolynomialManyOne id encoding P Q)
 
-/-- The machine-based definition includes the identity reduction. -/
 def PolynomialManyOne.refl {α : Type} (ea : α → BitString) (P : PromiseProblem α) :
     PolynomialManyOne ea ea P P where
   map := id
@@ -177,24 +162,20 @@ def PolynomialManyOne.refl {α : Type} (ea : α → BitString) (P : PromiseProbl
   maps_yes _ h := h
   maps_no _ h := h
 
-/-- The algebraic scale used by H and T has its intended square. -/
 theorem bellScale_sq : bellScale ^ 2 = (1 / 2 : ℂ) := by
   unfold bellScale
   rw [← Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]
   norm_num
 
-/-- Applying the actual Hadamard matrix twice restores the state. -/
 theorem hadamard_square : qmaHadamard * qmaHadamard = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [qmaHadamard, Matrix.mul_apply, Fin.sum_univ_two, ← pow_two, bellScale_sq]
 
-/-- The circuit wire encoding round-trips, including any trailing payload. -/
 theorem circuit_encoding_roundtrip (c : QMACircuit) (tail : BitString) :
     qmaCircuitCodec.read (qmaCircuitCodec.encode c ++ tail) = (c, tail) :=
   qmaCircuitCodec.read_encode c tail
 
-/-- Every contribution to the output measurement is nonnegative. -/
 theorem acceptance_nonnegative (c : QMACircuit) (hc : c.WellFormed)
     (ψ : EuclideanSpace ℂ (SourceSpinBasis c.witness)) : 0 ≤ qmaAcceptance c hc ψ := by
   apply Finset.sum_nonneg
@@ -210,7 +191,6 @@ end
 end Complexity.Quantum
 
 namespace Complexity
-/-- A decision problem viewed as a promise problem with no unpromised inputs. -/
 def decisionPromise (L : DecisionProblem) : Quantum.PromiseProblem (List Bool) where
   yes := {x | L x = true}
   no := {x | L x = false}
@@ -221,8 +201,6 @@ def decisionPromise (L : DecisionProblem) : Quantum.PromiseProblem (List Bool) w
     rw [hyes] at hno
     cases hno
 
-/-- QMA on the same decision problems as InP and InNP. The NP inclusion
-requires a uniform reversible simulation; it is not part of this definition. -/
 def InQMA (L : DecisionProblem) : Prop := Quantum.InQMA (decisionPromise L)
 end Complexity
 end PhysProof

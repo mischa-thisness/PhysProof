@@ -32,28 +32,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import TauCeti.Analysis.InnerProductSpace.Polar.Bounded
 
-/-!
-# Finite Irreducible Decomposition and Closure of $Z^1_{\mathrm{c,f}}(\mathcal{A}_K)$
-
-Formalization of the second part of Section 3.6 (`main.tex` lines `2173–2193`): polar
-partial-isometry decomposition, minimal projection refinement, Schur's lemma, finite direct-sum
-decomposition into irreducibles, and closure of `HasFiniteStatistics` under unitary isomorphisms,
-tensor products, finite direct sums, and subobjects of *Where Charged Sectors are Localizable: A
-Viewpoint from Covariant Cohomology* (`arXiv:2306.08449`), under standard Lean axioms.
-
-## Main declarations
-
-* `Intertwiner.polarFactor`, `Intertwiner.supportProj`, `IsMinimalProjection`
-* `isIrreducible_of_forall_isStarProjection`, `isIrreducible_of_splits_minimalProjection`
-* `LeftInverse.restrictSubobject`, `LeftInverse.congrUnitaryIso`, `LeftInverse.tensor`,
-  `LeftInverse.linearComb`
-* `exists_irreducible_decomposition_of_hasFiniteStatistics`,
-  `exists_irreducible_isDirectSum_of_hasFiniteStatistics`
-* `CovariantCocycle.HasFiniteStatistics.of_unitaryIso`,
-  `CovariantCocycle.HasFiniteStatistics.tensor`,
-  `CovariantCocycle.HasFiniteStatistics.of_binaryDirectSum`,
-  `hasFiniteStatistics_of_finiteDirectSum`, `CovariantCocycle.HasFiniteStatistics.of_isometry`
--/
+/-! Finite Irreducible Decomposition and Closure of $Z^1_{\mathrm{c,f}}(\mathcal{A}_K)$ — Formalization of the second part of Section 3.6 (`main.tex` lines `2173–2193`): polar. -/
 
 @[expose] public section
 
@@ -91,7 +70,6 @@ private theorem braidOp_tensor_left' (X Y Z : CovariantCocycle net) (a : K) :
   have h := congrArg star (braidOp_tensor_right' Z X Y a)
   simpa only [braidOp_star, star_mul, ← X.rhoAt_star] using h
 
-/-- Linear isometric equivalence induced by a unitary operator `U ∈ B(H)`. -/
 noncomputable def unitaryCLMToLIE {U : H →L[ℂ] H}
     (h1 : Star.star U * U = 1) (h2 : U * Star.star U = 1) : H ≃ₗᵢ[ℂ] H where
   toLinearEquiv := LinearEquiv.ofLinearMap U.toLinearMap (Star.star U).toLinearMap
@@ -114,8 +92,6 @@ noncomputable def unitaryCLMToLIE {U : H →L[ℂ] H}
     conv_lhs => rw [← hux]
     exact hle (by simpa only [star_star] using h2) (U x)
 
-/-- Polar partial-isometry intertwiner
-`(t.\mathrm{polarFactor})_a := (t_a).\mathrm{polarFactor}`. -/
 noncomputable def Intertwiner.polarFactor {X Y : CovariantCocycle net} (t : Intertwiner X Y) :
     Intertwiner X Y where
   app a := (t.app a).polarFactor
@@ -159,7 +135,6 @@ noncomputable def Intertwiner.polarFactor {X Y : CovariantCocycle net} (t : Inte
       _ = Star.star (net.repOp g) * (t.app (g • b.d0)).polarFactor * net.repOp g * X.op g b := by
             rw [Y.op_mul_star_op, one_mul]
 
-/-- Right support `*`-projection `u^* u` of an intertwiner `t ∈ (X, Y)`. -/
 noncomputable def Intertwiner.supportProj {X Y : CovariantCocycle net} (t : Intertwiner X Y) :
     Intertwiner X X := t.polarFactor.star.comp t.polarFactor
 
@@ -203,7 +178,6 @@ theorem Intertwiner.eq_zero_of_supportProj_eq_id {X Y Z : CovariantCocycle net}
   rw [Submodule.starProjection_eq_self_iff.mpr hker, sub_self, hproj] at h1
   simpa using h1
 
-/-- If every `*`-projection in `Intertwiner Y Y` is `0` or `1_Y`, then `Y` is irreducible. -/
 theorem isIrreducible_of_forall_isStarProjection [Nontrivial H] {Y : CovariantCocycle net}
     (hproj : ∀ q : Intertwiner Y Y,
       (covariantCocycleCStarCategory net).IsStarProjection q → q = 0 ∨ q = Intertwiner.id Y) :
@@ -286,7 +260,6 @@ theorem isIrreducible_of_forall_isStarProjection [Nontrivial H] {Y : CovariantCo
   rw [hx_eq, Finset.sum_smul]
   exact Finset.sum_congr rfl fun i _ => by rw [hr i, smul_smul]
 
-/-- A minimal nonzero `*`-projection in `Intertwiner X X`. -/
 def IsMinimalProjection {X : CovariantCocycle net} (e : Intertwiner X X) : Prop :=
   (covariantCocycleCStarCategory net).IsStarProjection e ∧ e ≠ 0 ∧
     ∀ q : Intertwiner X X, (covariantCocycleCStarCategory net).IsStarProjection q →
@@ -324,7 +297,6 @@ theorem isIrreducible_of_splits_minimalProjection [Nontrivial H]
           = (w.star.comp w).comp (w.star.comp w) := by simp only [Intertwiner.comp_assoc]
         _ = Intertwiner.id S := by rw [hw_iso, Intertwiner.id_comp])
 
-/-- Pairwise orthogonal list of nonzero `*`-projections in `Intertwiner X X`. -/
 private def OrthogonalProjList {X : CovariantCocycle net} (L : List (Intertwiner X X)) : Prop :=
   (∀ p ∈ L, (covariantCocycleCStarCategory net).IsStarProjection p ∧ p ≠ 0) ∧
     L.Pairwise fun p₁ p₂ => p₁.comp p₂ = 0
@@ -432,8 +404,6 @@ private theorem refine_projection_with_ctx {X : CovariantCocycle net} {N : ℕ}
               ← Intertwiner.comp_assoc q, hqq', Intertwiner.zero_comp, Intertwiner.comp_zero]⟩,
           by rw [List.sum_append, hL₁_sum, hL₂_sum]; dsimp [q']; abel⟩
 
-/-- Every `*`-projection below a finite orthogonal-projection bound decomposes into pairwise
-orthogonal minimal nonzero `*`-projections. -/
 theorem refine_projection_any {X : CovariantCocycle net} {N : ℕ}
     (hbound : ∀ (k : ℕ) (f : Fin k → Intertwiner X X),
       (∀ i, (covariantCocycleCStarCategory net).IsStarProjection (f i)) →
@@ -449,7 +419,6 @@ theorem refine_projection_any {X : CovariantCocycle net} {N : ℕ}
       ⟨by simp, List.Pairwise.nil⟩ (by simp)
     exact ⟨L, hmin, hpw, hsum⟩
 
-/-- Restricted left inverse on `S` along `w ∈ (S, X)` scaled by `μ⁻¹`. -/
 noncomputable def LeftInverse.restrictSubobject {X S : CovariantCocycle net}
     (φ : LeftInverse X) (w : Intertwiner S X) (μ : ℝ) : LeftInverse S where
   map Z Y :=
@@ -536,8 +505,6 @@ theorem LeftInverse.restrictSubobject_isNormalized {X S : CovariantCocycle net}
     rw [Intertwiner.id_comp, ← Intertwiner.tensor_comp, Intertwiner.id_comp]
   rw [hinner, hmap, smul_smul, inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hμ.ne'), one_smul]
 
-/-- **Proposition (`main.tex:2187–2193`, finite irreducible decomposition)**: every object of
-`Z^1_{c,f}(𝒜_K)` is a finite direct sum of irreducible objects in `Z^1_{c,f}(𝒜_K)`. -/
 theorem exists_irreducible_decomposition_of_hasFiniteStatistics [Nontrivial H]
     {X : CovariantCocycle net} (hX : X.HasFiniteStatistics) :
     ∃ (k : ℕ) (S : Fin k → CovariantCocycle net) (w : ∀ i, Intertwiner (S i) X),
@@ -690,7 +657,6 @@ theorem exists_irreducible_decomposition_of_hasFiniteStatistics [Nontrivial H]
       rw [← List.sum_ofFn, List.ofFn_get]
     exact hsum_fin.trans hL_sum
 
-/-- `CStarCategory.IsDirectSum` formulation of finite irreducible decomposition. -/
 theorem exists_irreducible_isDirectSum_of_hasFiniteStatistics [Nontrivial H]
     {X : CovariantCocycle net} (hX : X.HasFiniteStatistics) :
     ∃ (k : ℕ) (S : Fin k → CovariantCocycle net)
@@ -733,9 +699,6 @@ theorem exists_irreducible_isDirectSum_of_hasFiniteStatistics [Nontrivial H]
     simp_rw [hterm]
     rw [Equiv.sum_comp e fun j => ((w j).comp (w j).star).app o, ← Intertwiner.sum_app, hw_sum]
 
-/-! ### Closure of `HasFiniteStatistics` under isomorphisms, tensors, direct sums, subobjects -/
-
-/-- Transport of a left inverse along a unitary isomorphism `X ≅ Y`. -/
 noncomputable def LeftInverse.congrUnitaryIso {X Y : CovariantCocycle net}
     (φ : LeftInverse X) (u : (covariantCocycleCStarCategory net).UnitaryIso X Y) :
     LeftInverse Y :=
@@ -766,7 +729,6 @@ theorem CovariantCocycle.HasFiniteStatistics.of_unitaryIso {X Y : CovariantCocyc
           rw [hu1, Intertwiner.id_comp, hR_sq, Intertwiner.smul_comp, Intertwiner.id_comp,
             Intertwiner.comp_smul, hu2]
 
-/-- Composite left inverse `ψ₂ ∘ ψ₁` on `A ⊗ B`. -/
 noncomputable def LeftInverse.tensor {A B : CovariantCocycle net}
     (ψ₁ : LeftInverse A) (ψ₂ : LeftInverse B) : LeftInverse (A.tensor B) where
   map Z Y :=
@@ -821,7 +783,6 @@ theorem LeftInverse.tensor_isNormalized {A B : CovariantCocycle net}
     Intertwiner.ext_at CausalPoset.nonempty.some (by simp)
   rw [hid, h₁.map_id, h₂]
 
-/-- Product identity `(ψ₁ ⊗ ψ₂)(ε(A ⊗ B, A ⊗ B)) = ψ₁(ε(A, A)) ⊗ ψ₂(ε(B, B))`. -/
 theorem LeftInverse.tensor_map_braiding {A B : CovariantCocycle net}
     (ψ₁ : LeftInverse A) (ψ₂ : LeftInverse B) :
     (ψ₁.tensor ψ₂).map (A.tensor B) (A.tensor B) (braiding (A.tensor B) (A.tensor B)) =
@@ -904,7 +865,6 @@ theorem CovariantCocycle.HasFiniteStatistics.tensor {A B : CovariantCocycle net}
     Intertwiner.tensor_smul_left, Intertwiner.tensor_smul_right, Intertwiner.tensor_id,
     smul_smul, Complex.ofReal_mul]
 
-/-- Linear combination of two left inverses on `Z`. -/
 noncomputable def LeftInverse.linearComb {Z : CovariantCocycle net}
     (a : ℂ) (ψ₁ : LeftInverse Z) (b : ℂ) (ψ₂ : LeftInverse Z) : LeftInverse Z where
   map W Y := a • ψ₁.map W Y + b • ψ₂.map W Y
@@ -1085,8 +1045,6 @@ theorem hasFiniteStatistics_of_finiteDirectSum [Nontrivial H] :
     exact CovariantCocycle.HasFiniteStatistics.of_binaryDirectSum (hw_iso 0) hu_iso
       (by rw [hu_proj, hsum_split]) (hS 0) hW_fin
 
-/-- Schur's lemma: any nonzero intertwiner between irreducible covariant 1-cocycles yields a
-unitary isomorphism. -/
 theorem nonempty_unitaryIso_of_isIrreducible [Nontrivial H] {X Y : CovariantCocycle net}
     (hX : X.IsIrreducible) (hY : Y.IsIrreducible) {f : Intertwiner X Y} (hf : f ≠ 0) :
     Nonempty ((covariantCocycleCStarCategory net).UnitaryIso X Y) := by
@@ -1129,8 +1087,6 @@ theorem nonempty_unitaryIso_of_isIrreducible [Nontrivial H] {X Y : CovariantCocy
   have hw1 : w = 1 := mul_left_cancel₀ hw_ne (hw_sq.trans (mul_one w).symm)
   exact ⟨⟨u, hu1, by change u.comp u.star = Intertwiner.id Y; rw [hw, hw1, one_smul]⟩⟩
 
-/-- **Subobject closure (`Prop. main.tex:2187–2193`)**: if `X` has finite statistics and
-`w ∈ (Y, X)` is an isometry (`w^* w = 1_Y`), then `Y` has finite statistics. -/
 theorem CovariantCocycle.HasFiniteStatistics.of_isometry [Nontrivial H]
     {X Y : CovariantCocycle net} {w : Intertwiner Y X} (hw : w.star.comp w = Intertwiner.id Y)
     (hX : X.HasFiniteStatistics) : Y.HasFiniteStatistics := by

@@ -1,20 +1,3 @@
-/- @dashboard
-id: unified_validation
-label: Unified Validation — comparisons and derived model tests
-phase: 10
-difficulty: easy
-blocks:
-blockedBy: validation_omnibus, chsh_corpus_test, chsh_prediction_certificate, mermin_corpus_test, antibunching_source_test, superdense_capacity_test, hydrogen_2026_test, hydrogen_recoil_test, teleportation_test, superdense_coding_test, hom_dip_test, hom_measurement_bridge
-witness_level: stub
-domain: other
-desc: Preserves the registered comparisons, refutations and all hydrogen/CHSH/Mermin certificates, then explicitly adds the sharp classical teleportation ceiling, operational superdense-coding limit, HOM interference law and a density/channel/POVM bridge for the same coincidence observable. Deriving every benchmark prediction from physical principles and measured inputs remains open.
-relevance: Makes the scope of the single-proof project inspectable: registered comparisons and refutations are collected, and a concrete derived-bound example is included without treating all remaining bands as derived laws.
-diffRationale: Conjunction introduction from existing proofs. The scientific content remains in the constituents; no new physical law or experimental observation is proved.
-links:
-  - Unified Validation | /validation | tool
-  - Trace experiments in the Atlas | /atlas?validation=all | tool
--/
-
 import PhysProof.Validation.Omnibus
 import PhysProof.Validation.QuantumInfo.CHSHCorpusTest
 import PhysProof.Validation.QuantumInfo.CHSHPrediction
@@ -35,27 +18,13 @@ import PhysProof.Validation.CondensedMatter.CasimirQHETest
 import PhysProof.Physics.Gravity.PhotonSphere
 import PhysProof.Validation.CosmologyGravity.BlackHoleShadowTest
 
-/-! # A single, explicitly scoped validation theorem
-
-The first three conjuncts collect the generated registries. Their records already
-contain proofs: these conjuncts are aggregation, not new derivations. The original final
-conjuncts connect the CHSH corpus to the classical correlation bound and a concrete
-Pauli operator norm. Observation records are external inputs, not consequences of
-the operator algebra. No claim here quantifies over all possible experiments.
-
-The public catalogue at `/validation` joins benchmark measurements to these
-registries by source file AND declaration. It separately records reviewed trails;
-an absent trail means unreviewed, not an unproved mathematical statement.
--/
+/-! A single, explicitly scoped validation theorem — The first three conjuncts collect the generated registries. -/
 
 namespace PhysProof
 
 set_option linter.style.longLine false
 
 open scoped Matrix.Norms.L2Operator in
-/-- The established scope of the single-proof project. This proposition keeps
-registered comparisons, rival-band refutations, and a derived-bound example
-distinct. It does not assert that every registered band has been derived. -/
 def UnifiedValidation : Prop :=
   (∀ v ∈ validationRegistry, @TestablePrediction.isConsistent v.Experiment v.inst) ∧
   (∀ r ∈ refutationRegistry, ¬ r.datum.consistentWith r.rivalBand) ∧
@@ -67,17 +36,10 @@ def UnifiedValidation : Prop :=
   ∀ m ∈ chshCorpus,
     m.consistentWith (Set.Ioc 2 ‖Quantum.PauliCHSH.chshOp‖)
 
-#check UnifiedValidation
-
-/-- A single proof of the currently registered validation statements and the
-derived CHSH window. Completeness of registration is a separate generator check. -/
 theorem unified_validation : UnifiedValidation :=
   ⟨validation_omnibus, refutation_omnibus, band_omnibus,
     chshCorpus_window_matches_derived⟩
 
-#check unified_validation
-
--- A concrete projection exercises the datum, membership and operator norm.
 open scoped Matrix.Norms.L2Operator in
 example : ansmann2009_chsh.consistentWith
     (Set.Ioc 2 ‖Quantum.PauliCHSH.chshOp‖) :=
@@ -86,23 +48,15 @@ example : ansmann2009_chsh.consistentWith
 assert_no_sorry unified_validation
 assert_pure_kernel unified_validation
 
-/-- The stronger single proof retains every previous conjunct and adds the
-state-prediction and sharp uncertainty certificate. Recorded data stay inputs. -/
 theorem unified_validation_with_predictions :
     UnifiedValidation ∧ CHSHPredictionCertificate :=
   ⟨unified_validation, chsh_prediction_certificate⟩
-
-#check unified_validation_with_predictions
 
 example : UnifiedValidation := unified_validation_with_predictions.1
 
 assert_no_sorry unified_validation_with_predictions
 assert_pure_kernel unified_validation_with_predictions
 
-/-- The expanded single proof retains the established statements and adds model
-exclusions and an explicit failed approximation test. Each certificate states
-its mathematical model. Measurements, statistical interpretation and physical
-applicability remain external inputs; this is not all of known physics. -/
 theorem unified_validation_expanded :
     (UnifiedValidation ∧ CHSHPredictionCertificate) ∧
     MerminExpansionCertificate ∧ AntibunchingSourceCertificate ∧
@@ -111,16 +65,11 @@ theorem unified_validation_expanded :
     antibunching_source_certificate, superdense_capacity_certificate,
     hydrogen2026_certificate⟩
 
-#check unified_validation_expanded
-
 example : Hydrogen2026Certificate := unified_validation_expanded.2.2.2.2
 
 assert_no_sorry unified_validation_expanded
 assert_pure_kernel unified_validation_expanded
 
-/-- The stronger aggregate retains every previous claim and adds the correction
-budget, the all-orders numerical enclosure, and exclusion derived from actual
-radial equations. It does not assert a complete physical theory or all known physics. -/
 theorem unified_validation_with_hydrogen_corrections :
     ((UnifiedValidation ∧ CHSHPredictionCertificate) ∧
       MerminExpansionCertificate ∧ AntibunchingSourceCertificate ∧
@@ -128,12 +77,9 @@ theorem unified_validation_with_hydrogen_corrections :
     HydrogenCorrectionCertificate :=
   ⟨unified_validation_expanded, hydrogen_correction_certificate⟩
 
-#check unified_validation_with_hydrogen_corrections
 example : HydrogenCorrectionCertificate := unified_validation_with_hydrogen_corrections.2
 assert_no_sorry unified_validation_with_hydrogen_corrections
 assert_pure_kernel unified_validation_with_hydrogen_corrections
-/-- Retains every prior certificate and adds the explicitly truncated finite-mass
-model, its signed effect, its measured-input bridge and its required omitted terms. -/
 theorem unified_validation_with_finite_mass :
     (((UnifiedValidation ∧ CHSHPredictionCertificate) ∧
       MerminExpansionCertificate ∧ AntibunchingSourceCertificate ∧
@@ -141,22 +87,10 @@ theorem unified_validation_with_finite_mass :
       HydrogenCorrectionCertificate) ∧ HydrogenFiniteMassCertificate :=
   ⟨unified_validation_with_hydrogen_corrections, hydrogen_finite_mass_certificate⟩
 
-#check unified_validation_with_finite_mass
 example : HydrogenFiniteMassCertificate := unified_validation_with_finite_mass.2
 assert_no_sorry unified_validation_with_finite_mass
 assert_pure_kernel unified_validation_with_finite_mass
 
-/-! ## Explicit finite-quantum protocol certificates
-
-These propositions expose the existing sharp model results instead of treating
-an omnibus registration as their derivation. The measurement bridge additionally
-proves that the HOM wavefunction model has the same observable in the finite
-state/channel/POVM framework. This shared semantics is not a derivation of all
-physical domains from one theory. Recorded measurements remain external inputs.
--/
-
-/-- The classical six-state teleportation ceiling, an attaining channel on every
-pure input, and the stored measurement interval above every such classical mean. -/
 def TeleportationChannelCertificate : Prop :=
   ((∀ (ι : Type) [Fintype ι] (C : Quantum.ClassicalTeleportation.Channel ι),
       Quantum.ClassicalTeleportation.sixStateFidelity C ≤ 2 / 3) ∧
@@ -171,9 +105,6 @@ theorem teleportation_channel_certificate : TeleportationChannelCertificate :=
     fun _ _ C => teleportation_interval_above_classical_channel C⟩
 
 open scoped BigOperators ComplexOrder in
-/-- Sharp four-message Bell coding with the arbitrary finite shared-state,
-local-CPTP encoding and normalized positive decoding converse. This is a
-single-use zero-error result, not an asymptotic noisy-channel capacity theorem. -/
 def SuperdenseOperationalCertificate : Prop :=
   ((sdc_quantum_theoretical_maximum.value : ℝ) =
       Real.logb 2 (Quantum.SuperdenseCoding.bellCode.messages : ℝ) ∧
@@ -197,9 +128,6 @@ theorem superdense_operational_certificate : SuperdenseOperationalCertificate :=
         hpos hsum hperfect⟩
 
 open Quantum.HongOuMandel in
-/-- The normalized two-photon state law: ideal coincidence cancellation and
-arbitrary complex polarization-overlap visibility. The recorded .83 and .99
-values are not predictions of these normalization premises. -/
 def HOMInterferenceCertificate : Prop :=
   (∀ (t r s : ℝ), t ^ 2 = 1 / 2 → r ^ 2 = 1 / 2 → 2 * s ^ 2 = 1 →
     coincidence (evolve t r (bosonInput s)) = 0 ∧
@@ -213,8 +141,6 @@ theorem hom_interference_certificate : HOMInterferenceCertificate :=
   ⟨Quantum.HongOuMandel.balanced_coincidence, Quantum.HongOuMandel.polarized_visibility⟩
 
 open Quantum.HongOuMandel Quantum.HOMMeasurementBridge in
-/-- Operational equality for all normalized spatial and joint polarized inputs,
-the full overlap visibility law, and explicit nondegenerate detector outcomes. -/
 def HOMMeasurementCertificate : Prop :=
   (∀ (t r : ℝ) (h : t ^ 2 + r ^ 2 = 1) (ψ : State) (hψ : totalProbability ψ = 1),
     (coincidenceMeasurement.measure (splitterChannel t r h (density ψ hψ)) true : ℝ) =
@@ -241,9 +167,6 @@ theorem hom_measurement_certificate : HOMMeasurementCertificate :=
   ⟨coincidence_after_channel, polarized_coincidence_after_channel,
     operational_visibility, balanced_detector_outputs⟩
 
-/-- The single proof retains every previous statement and now explicitly carries
-three finite-quantum protocol certificates plus their operational HOM bridge.
-The aggregation adds no observations or physical laws beyond its constituents. -/
 theorem unified_validation_with_quantum_protocols :
     ((((UnifiedValidation ∧ CHSHPredictionCertificate) ∧
       MerminExpansionCertificate ∧ AntibunchingSourceCertificate ∧
@@ -254,9 +177,6 @@ theorem unified_validation_with_quantum_protocols :
   ⟨unified_validation_with_finite_mass, teleportation_channel_certificate,
     superdense_operational_certificate, hom_interference_certificate, hom_measurement_certificate⟩
 
-#check unified_validation_with_quantum_protocols
-
--- The prior strongest certificate is still directly available.
 example : HydrogenFiniteMassCertificate := unified_validation_with_quantum_protocols.1.2
 example : HOMMeasurementCertificate := unified_validation_with_quantum_protocols.2.2.2.2
 
@@ -267,26 +187,9 @@ assert_pure_kernel hom_measurement_certificate
 assert_no_sorry unified_validation_with_quantum_protocols
 assert_pure_kernel unified_validation_with_quantum_protocols
 
-/-! ## Explicit universal cloning, speed-limit, electroweak, Casimir & photon-sphere certificates -/
-
-/-- Dimension $d_{\text{sym}}(2, N) = \binom{N+1}{N} = N + 1$ of the completely symmetric
-    $N$-qubit subspace $\operatorname{Sym}^N(\mathbb{C}^2)$ entering Werner's 1998 optimal
-    $1 \to N$ universal cloner. -/
 def qubitSymmetricSubspaceDim (N : ℕ) : ℚ :=
   (N : ℚ) + 1
 
-/-- **Werner Symmetric-Subspace Dimension Formula & Universal Arbitrary-Step Degradation Bridge
-    (`werner_symmetric_subspace_dimension_and_universal_step_matches_derived`):**
-    1. At $N = 2$, the symmetric subspace dimension `(qubitSymmetricSubspaceDim 2 : ℂ) = 3`
-       equals the trace of the two-qubit symmetric projector `Quantum.CloningOptimality.symProj.trace = 3`
-       (with `Quantum.CloningOptimality.antiProj.trace = 1`), and for every $N \neq 0$,
-       Werner's symmetric-projector average formula
-       $\frac{1}{2} + \frac{d_{\text{sym}}(2, N) + 1}{6 N}$ equals `wernerUniversalFidelity N`;
-    2. Consolidates the $k = 1$ (Wave 24) and $k = 2$ (Wave 28) step-degradation theorems into a
-       single universally-quantified arbitrary-step law for all $N \neq 0$ and $k \in \mathbb{N}$:
-       $$\text{wernerUniversalFidelity } N - \text{wernerUniversalFidelity } (N + k) = \frac{k}{3 N (N + k)},$$
-       $$\text{phaseCovariantFidelityOdd } N - \text{phaseCovariantFidelityOdd } (N + k) = \frac{k}{4 N (N + k)};$$
-    3. Both `BuzekHilleryCeilingTest` and `CumminsNMRCloningTest` satisfy `TestablePrediction.isConsistent`. -/
 theorem werner_symmetric_subspace_dimension_and_universal_step_matches_derived :
     Quantum.CloningOptimality.symProj.trace = (qubitSymmetricSubspaceDim 2 : ℂ) ∧
     Quantum.CloningOptimality.antiProj.trace = 1 ∧
@@ -320,9 +223,6 @@ theorem werner_symmetric_subspace_dimension_and_universal_step_matches_derived :
     · field_simp [hNq, hNkq]
       ring
 
-/-- Sharp CPTP 1→2 universal cloning ceiling `5/6`, explicit Bužek–Hillery channel
-attainability, symmetric-subspace trace `Tr(P_sym) = 3 = d_sym(2, 2)`, and the
-universal arbitrary-step degradation law for `1 → N` cloning. -/
 def UniversalCloningCertificate : Prop :=
   ((∀ C : Quantum.UniversalCloning.Channel,
       Quantum.UniversalCloning.sixStateFidelity C ≤ ((wernerUniversalFidelity 2 : ℚ) : ℝ)) ∧
@@ -351,16 +251,6 @@ theorem universal_cloning_certificate : UniversalCloningCertificate :=
   ⟨cloning_cptp_six_state_and_experiments_matches_derived,
     werner_symmetric_subspace_dimension_and_universal_step_matches_derived⟩
 
-/-- **Continuous-Time Cosine Survival-Amplitude Orthogonality & Universal Power-Sum Recurrence Bridge
-    (`mandelstam_tamm_cosine_orthogonality_and_universal_power_reciprocity_matches_derived`):**
-    1. **Cosine survival-amplitude orthogonality threshold:** For any dimensionless action
-       $x = \Delta E \cdot \tau / \hbar \in [0, \text{mtSaturationCoefficient}]$ that achieves
-       orthogonality $\cos x \le 0$, strict positivity of $\cos$ on $(-\pi/2, \pi/2)$ forces
-       $x = \text{mtSaturationCoefficient} = \pi/2$;
-    2. **Universal arbitrary-exponent reciprocity & Chebyshev/Lucas recurrence (consolidating Waves 20–32):**
-       For every $n \in \mathbb{N}$, $\text{mtSaturationCoefficient}^n \cdot \text{lloydCeilingCoefficient}^n = 1$
-       and $S_{n+2} = (c_{\text{MT}} + c_{\text{Lloyd}})\,S_{n+1} - S_n$;
-    3. All three `TestablePrediction` instances satisfy `TestablePrediction.isConsistent`. -/
 theorem mandelstam_tamm_cosine_orthogonality_and_universal_power_reciprocity_matches_derived :
     Real.cos mtSaturationCoefficient = 0 ∧
     (∀ x : ℝ, 0 ≤ x → x ≤ mtSaturationCoefficient → Real.cos x ≤ 0 →
@@ -404,9 +294,6 @@ theorem mandelstam_tamm_cosine_orthogonality_and_universal_power_reciprocity_mat
           (mtSaturationCoefficient ^ n + lloydCeilingCoefficient ^ n) := by
             rw [hprod, one_mul]
 
-/-- Finite-spectrum balanced-qubit saturation of the `π/2` Mandelstam–Tamm and
-Margolus–Levitin bounds, continuous-time cosine survival-amplitude orthogonality
-threshold, and universal arbitrary-exponent reciprocity with the `2/π` Lloyd ceiling. -/
 def QuantumSpeedLimitCertificate : Prop :=
   (‖Quantum.MargolusLevitinFinite.balancedState‖ = 1 ∧
     inner ℂ Quantum.MargolusLevitinFinite.balancedState
@@ -437,10 +324,6 @@ theorem quantum_speed_limit_certificate : QuantumSpeedLimitCertificate :=
     mandelstam_tamm_cosine_orthogonality_and_universal_power_reciprocity_matches_derived⟩
 
 open ElectroweakHiggs in
-/-- First-principles `SU(2)_L × U(1)_Y → U(1)_EM` complex doublet Higgs mechanism:
-unbroken electric charge `Q = T³ + Y`, `4×4` gauge boson mass-squared matrix
-diagonalization via the orthogonal Weinberg rotation, custodial `ρ = 1`, and
-empirical bridge to `WBosonMassTest`, `ZBosonMassTest`, `HiggsMassTest`, and `HiggsVEVTest`. -/
 def ElectroweakHiggsCertificate : Prop :=
   electricChargeGen.mulVec (unitaryGaugeVEV (higgs_vev.value : ℝ)) = 0 ∧
   (weinbergRotation empiricalWeakCoupling_g empiricalHyperchargeCoupling_g').transpose *
@@ -464,9 +347,6 @@ def ElectroweakHiggsCertificate : Prop :=
 theorem electroweak_higgs_certificate : ElectroweakHiggsCertificate :=
   ElectroweakHiggs.electroweak_keystone_master_bridge
 
-/-- **Universal Casimir Plate-Dilation & Reversible Areal Work Lemma:**
-    Consolidates the $d \mapsto k \cdot d$ ($k = 2, 3, 4, 5, 6, \dots$) wave-sweep instances into
-    a single universally quantified theorem for every nonzero scale factor $k \neq 0$. -/
 theorem casimir_qft_universal_dilation_and_areal_work (ℏ c d k : ℝ) (hd : d ≠ 0) (hk : k ≠ 0) :
     cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c (k * d) =
       cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c d / k ^ 3 ∧
@@ -487,19 +367,6 @@ theorem casimir_qft_universal_dilation_and_areal_work (ℏ c d k : ℝ) (hd : d 
     field_simp [hd, hd3, hd4, hk3]
     ring
 
-/-- **First-Principles Casimir Zeta Mode-Sum, Calculus Derivative & Universal Dilation Bridge
-    (`casimir_zeta_mode_sum_and_universal_dilation_matches_derived`):**
-    Connects `CasimirQHETest.lean` directly to `PhysProof.Physics.Quantum.CasimirModeSum`:
-    1. Mathlib's Riemann zeta analytic continuation gives $\operatorname{Re}\zeta(-3) = 1/120$
-       and $\operatorname{Re}\zeta(-1) = -1/12$, and the 1D Dirichlet modes $k_n(d) = n\pi/d$
-       vanish at $x = d$ with uniform spacing $\pi/d$;
-    2. Multiplying the transverse two-polarization prefactor $-\frac{\pi^2 \hbar c}{6\,d^3}$
-       by $\operatorname{Re}\zeta(-3) = 1/120$ reproduces `cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c d`
-       ($-\frac{\pi^2 \hbar c}{720\,d^3}$), and its exact calculus derivative (`HasDerivAt`)
-       with respect to $d$ equals `casimirPressureQFT ℏ c d` ($+\frac{\pi^2 \hbar c}{240\,d^4}$);
-    3. For every nonzero scale factor $k \neq 0$ and separation $d \neq 0$, the universal dilation
-       and reversible areal-work laws hold simultaneously, alongside `CasimirEffectTest` and
-       `CasimirLamoreauxTest` consistency. -/
 theorem casimir_zeta_mode_sum_and_universal_dilation_matches_derived :
     (riemannZeta (-3 : ℂ)).re = 1 / 120 ∧
     (riemannZeta (-1 : ℂ)).re = -1 / 12 ∧
@@ -552,9 +419,6 @@ theorem casimir_zeta_mode_sum_and_universal_dilation_matches_derived :
     rw [hfun, hval]
     exact Physics.Quantum.CasimirModeSum.hasDerivAt_casimirEnergyPerAreaFromZeta ℏ c d hd
 
-/-- First-principles 1D Dirichlet mode quantization, Mathlib Riemann zeta analytic
-continuation `Re ζ(-3) = 1/120`, Casimir energy `-π²ℏc/(720 d³)` and `HasDerivAt`
-pressure `+π²ℏc/(240 d⁴)` derivative bridge, and universal arbitrary-scale dilation. -/
 def CasimirModeSumCertificate : Prop :=
   (riemannZeta (-3 : ℂ)).re = 1 / 120 ∧
   (riemannZeta (-1 : ℂ)).re = -1 / 12 ∧
@@ -582,23 +446,6 @@ def CasimirModeSumCertificate : Prop :=
 theorem casimir_mode_sum_certificate : CasimirModeSumCertificate :=
   casimir_zeta_mode_sum_and_universal_dilation_matches_derived
 
-/-- **First-Principles Schwarzschild Null-Geodesic Photon Sphere, Global Barrier Maximum &
-    Critical Impact Parameter Bridge (`schwarzschild_geodesic_photon_sphere_extremum_matches_derived`):**
-    Closes the null-geodesic derivation gap noted in `kerr_shadow_coefficient_matches_derived` by
-    connecting `BlackHoleShadowTest.lean` directly to `PhysProof.Physics.Gravity.PhotonSphere`:
-    1. For every $M \in \mathbb{R}$ and $r \neq 0$, the Schwarzschild null effective potential
-       $V_{\text{eff}}(M, r) = (1 - 2M/r)/r^2$ has exact calculus derivative
-       `HasDerivAt` equal to $\frac{2(3M - r)}{r^4}$, which vanishes if and only if $r = 3M$
-       (`photonSphereRadius M`);
-    2. For every $M > 0$ and $r > 0$, $V_{\text{eff}}(M, r) \le V_{\text{eff}}(M, 3M) = \frac{1}{27 M^2}$,
-       and the squared critical impact parameter $b_{\text{crit}}(M)^2 = (\sqrt{27}\,M)^2$ equals the
-       reciprocal $1 / V_{\text{eff}}(M, 3M) = 27 M^2$;
-    3. At unit gravitational radius ($M = 1$), `criticalImpactParameter 1 = Real.sqrt 27 = 3 * Real.sqrt 3`
-       lies inside `kerr_shadow_radius_coefficient.interval` (`[5.191, 5.201]`), and the shadow angular
-       diameter $\theta_{\text{sh}}(M, D) = 2 b_{\text{crit}}(M) / D$ obeys the universal mass-distance
-       scaling law $\theta_{\text{sh}}(\alpha M, \beta D) = (\alpha / \beta)\,\theta_{\text{sh}}(M, D)$
-       for all $\beta \neq 0$, alongside `EHTM872019Test`, `EHTSgrA2022Test`, and
-       `KerrShadowCoefficientTest` consistency. -/
 theorem schwarzschild_geodesic_photon_sphere_extremum_matches_derived :
     (∀ M r : ℝ, r ≠ 0 →
       HasDerivAt (Physics.Gravity.PhotonSphere.schwarzschildNullPotential M)
@@ -647,9 +494,6 @@ theorem schwarzschild_geodesic_photon_sphere_extremum_matches_derived :
   push_cast
   constructor <;> linarith [hband.1, hband.2]
 
-/-- First-principles Schwarzschild null-geodesic effective potential
-`V_eff(M, r) = (1 - 2M/r)/r²`, `HasDerivAt` critical point `r_ph = 3M`, global barrier
-maximum `V_eff(M, r) ≤ 1/(27 M²)`, and critical impact parameter `b_crit = √27 M = 3√3 M`. -/
 def PhotonSphereShadowCertificate : Prop :=
   (∀ M r : ℝ, r ≠ 0 →
     HasDerivAt (Physics.Gravity.PhotonSphere.schwarzschildNullPotential M)
@@ -677,39 +521,16 @@ def PhotonSphereShadowCertificate : Prop :=
 theorem photon_sphere_shadow_certificate : PhotonSphereShadowCertificate :=
   schwarzschild_geodesic_photon_sphere_extremum_matches_derived
 
-/-- Quadratic Casimir $C_2(\mathrm{Adj}(SU(N_c))) = N_c$ of the adjoint representation of $SU(N_c)$. -/
 def suNAdjointCasimir (Nc : ℝ) : ℝ := Nc
 
-/-- Fundamental Dynkin index $T(\mathrm{Fund}(SU(N_c))) = 1/2$ for Dirac fermions in the
-    fundamental representation of $SU(N_c)$. -/
 noncomputable def suNFundamentalDynkinIndex : ℝ := 1 / 2
 
-/-- Gross–Wilczek–Politzer 1-loop $SU(N_c)$ beta-function coefficient with $N_f$ fundamental
-    Dirac quark flavors:
-    $$b_0(N_c, N_f) = \frac{11}{3} C_2(\mathrm{Adj}) - \frac{4}{3} T(\mathrm{Fund}) N_f
-      = \frac{11 N_c - 2 N_f}{3}.$$ -/
 noncomputable def qcdOneLoopBeta0 (Nc Nf : ℝ) : ℝ :=
   (11 / 3) * suNAdjointCasimir Nc - (4 / 3) * suNFundamentalDynkinIndex * Nf
 
-/-- One-loop renormalization-group evolution of the inverse strong coupling $\alpha_s^{-1}(\mu)$
-    from reference scale $\mu_0$ to scale $\mu$:
-    $$\alpha_s^{-1}(\mu) = \alpha_s^{-1}(\mu_0) + \frac{b_0(N_c, N_f)}{2\pi} \ln(\mu / \mu_0).$$ -/
 noncomputable def oneLoopAlphaInv (α0_inv Nc Nf μ0 μ : ℝ) : ℝ :=
   α0_inv + (qcdOneLoopBeta0 Nc Nf / (2 * Real.pi)) * Real.log (μ / μ0)
 
-/-- **First-Principles QCD One-Loop Beta Function with Quark Flavors, Calculus RG Differential
-    Equation & Universal Transitivity Bridge (`qcd_one_loop_rg_calculus_and_flavor_threshold_matches_derived`):**
-    Closes the quark-loop derivation gap noted in `AsymptoticFreedomTest.lean`:
-    1. Derives $b_0(N_c, N_f) = (11 N_c - 2 N_f)/3$ from `suNAdjointCasimir` and
-       `suNFundamentalDynkinIndex` and proves the exact asymptotic-freedom flavor threshold
-       $b_0(N_c, N_f) > 0 \iff 2 N_f < 11 N_c$ ($N_f \le 16$ for $N_c = 3$);
-    2. Proves that the $N_f = 0$ pure-gauge limit reproduces `Constructive.betaCoefficient_SUN N`
-       and evaluates $b_0(3, 0) = 11$, $b_0(3, 5) = 23/3$, and $b_0(3, 6) = 7$;
-    3. Proves via calculus (`HasDerivAt`) that `oneLoopAlphaInv` satisfies the exact RG
-       differential equation $\frac{d}{d\mu}\alpha_s^{-1}(\mu) = \frac{b_0(N_c, N_f)}{2\pi \mu}$
-       for all $\mu_0, \mu > 0$, together with universal 1-loop RG transitivity across arbitrary
-       positive energy scales $\mu_1, \mu_2, \mu_3 > 0$, and bridges the $N_c=3, N_f=5$ shift
-       from $M_Z$ to $1\,\text{TeV}$ to `alpha_s_one_loop_slope_lock` and `AsymptoticFreedomTest`. -/
 theorem qcd_one_loop_rg_calculus_and_flavor_threshold_matches_derived :
     (∀ Nc Nf : ℝ,
       qcdOneLoopBeta0 Nc Nf = (11 * Nc - 2 * Nf) / 3 ∧
@@ -782,9 +603,6 @@ theorem qcd_one_loop_rg_calculus_and_flavor_threshold_matches_derived :
     rw [zero_add, hb]
     exact alpha_s_one_loop_slope_lock.2
 
-/-- First-principles Gross–Wilczek–Politzer 1-loop QCD beta function with $N_f$ quark flavors,
-    exact flavor threshold $2 N_f < 11 N_c$, calculus RG differential equation, and universal
-    multi-scale transitivity. -/
 def QCDAsymptoticFreedomCertificate : Prop :=
   (∀ Nc Nf : ℝ,
     qcdOneLoopBeta0 Nc Nf = (11 * Nc - 2 * Nf) / 3 ∧
@@ -809,28 +627,12 @@ def QCDAsymptoticFreedomCertificate : Prop :=
 theorem qcd_asymptotic_freedom_certificate : QCDAsymptoticFreedomCertificate :=
   qcd_one_loop_rg_calculus_and_flavor_threshold_matches_derived
 
-/-- Schwarzschild surface gravity $\kappa(M) = \frac{1}{4M} = \frac{1}{2 R_s(M)}$ in natural
-    units ($G = c = \hbar = k_B = 1$). -/
 noncomputable def schwarzschildSurfaceGravity (M : ℝ) : ℝ :=
   1 / (4 * M)
 
-/-- Hawking horizon temperature $T_H(M) = \frac{\kappa(M)}{2\pi} = \frac{1}{8\pi M}$ in natural
-    units. -/
 noncomputable def hawkingTemperature (M : ℝ) : ℝ :=
   schwarzschildSurfaceGravity M / (2 * Real.pi)
 
-/-- **First Law of Black Hole Thermodynamics, Smarr Horizon Identity & Universal Mass-Dilation
-    Bridge (`bekenstein_hawking_first_law_and_universal_scaling_matches_derived`):**
-    1. Proves via calculus (`HasDerivAt`) that the Bekenstein–Hawking entropy
-       $S_{\text{BH}}(M) = 4\pi M^2 = A(M)/4$ has exact mass derivative
-       $\frac{d S_{\text{BH}}}{dM} = 8\pi M$;
-    2. Proves the Clausius–Hawking First Law of Black Hole Mechanics
-       $\frac{d S_{\text{BH}}}{dM} = \frac{1}{T_H(M)}$ and the Smarr relation
-       $2 T_H(M) S_{\text{BH}}(M) = M$ for all $M \neq 0$;
-    3. Proves universal quadratic mass dilation $S_{\text{BH}}(k M) = k^2 S_{\text{BH}}(M)$ and
-       $A(k M) = k^2 A(M)$ (consolidating all `_w*` mass-rescaling waves in `BekensteinTest.lean`),
-       together with the Hawking merger area-theorem identity and `SgrABekensteinTest`,
-       `M87BekensteinTest`, and `Holography.HawkingRadiatedEnergyTest` consistency. -/
 theorem bekenstein_hawking_first_law_and_universal_scaling_matches_derived :
     (∀ M : ℝ,
       HasDerivAt bekensteinHawkingEntropy (8 * Real.pi * M) M ∧
@@ -872,9 +674,6 @@ theorem bekenstein_hawking_first_law_and_universal_scaling_matches_derived :
     unfold bekensteinHawkingEntropy schwarzschildHorizonArea schwarzschildRadius
     constructor <;> ring
 
-/-- First Law of Black Hole Mechanics $dS_{\text{BH}}/dM = 8\pi M = 1/T_H(M)$, Smarr identity
-    $2 T_H(M) S_{\text{BH}}(M) = M$, universal quadratic horizon scaling, and Hawking merger
-    area saturation. -/
 def BlackHoleThermodynamicsCertificate : Prop :=
   (∀ M : ℝ,
     HasDerivAt bekensteinHawkingEntropy (8 * Real.pi * M) M ∧
@@ -897,23 +696,9 @@ def BlackHoleThermodynamicsCertificate : Prop :=
 theorem black_hole_thermodynamics_certificate : BlackHoleThermodynamicsCertificate :=
   bekenstein_hawking_first_law_and_universal_scaling_matches_derived
 
-/-- Binary Shannon entropy in nats for a two-state system with occupation probability $p$:
-    $$H_2(p) = -p \ln p - (1 - p) \ln(1 - p).$$ -/
 noncomputable def binaryShannonEntropy (p : ℝ) : ℝ :=
   -p * Real.log p - (1 - p) * Real.log (1 - p)
 
-/-- **First-Principles Landauer Binary Shannon Entropy Maximization & Universal Thermal Erasure
-    Bridge (`landauer_shannon_entropy_max_and_universal_scaling_matches_derived`):**
-    1. Proves via calculus (`HasDerivAt`) that for every $p \in (0, 1)$, the binary Shannon
-       entropy $H_2(p) = -p \ln p - (1-p)\ln(1-p)$ has derivative $\ln(1 - p) - \ln p$ and
-       satisfies the global Gibbs–Shannon bound $H_2(p) \le \ln 2$;
-    2. Proves that the symmetric state $p = 1/2$ is the stationary point where
-       $\ln(1 - 1/2) - \ln(1/2) = 0$ and attains the maximum $H_2(1/2) = \ln 2$;
-    3. Connects $k_B T H_2(1/2)$ directly to `landauer_w5_jouleFloor kB T = kB * T * Real.log 2`,
-       proves universal temperature-scaling linearity
-       `landauer_w5_jouleFloor kB (c * T) = c * landauer_w5_jouleFloor kB T` (consolidating all
-       `_w*` temperature-scaling waves in `LandauerTest.lean`), and bundles `jun_is_landauer_compatible`,
-       `sub_landauer_claim_falsified`, `LandauerTest`, and `LandauerBerutTest`. -/
 theorem landauer_shannon_entropy_max_and_universal_scaling_matches_derived :
     (∀ p : ℝ, 0 < p → p < 1 →
       HasDerivAt binaryShannonEntropy (Real.log (1 - p) - Real.log p) p ∧
@@ -995,9 +780,6 @@ theorem landauer_shannon_entropy_max_and_universal_scaling_matches_derived :
     unfold landauer_w5_jouleFloor
     constructor <;> ring
 
-/-- First-principles binary Shannon entropy calculus derivative, Gibbs–Shannon maximum
-    $H_2(p) \le H_2(1/2) = \ln 2$, Landauer thermal erasure floor $k_B T \ln 2$, and universal
-    temperature-scaling linearity. -/
 def LandauerThermodynamicsCertificate : Prop :=
   (∀ p : ℝ, 0 < p → p < 1 →
     HasDerivAt binaryShannonEntropy (Real.log (1 - p) - Real.log p) p ∧
@@ -1016,17 +798,6 @@ def LandauerThermodynamicsCertificate : Prop :=
 theorem landauer_thermodynamics_certificate : LandauerThermodynamicsCertificate :=
   landauer_shannon_entropy_max_and_universal_scaling_matches_derived
 
-/-- **First-Principles Josephson Condensate Winding, AC Phase Derivative & Quantum-Metrology
-    Triangle Bridge (`josephson_winding_and_metrology_triangle_matches_derived`):**
-    1. Condensate single-valuedness `exp(i (q/ℏ) Φ) = 1 ↔ ∃ n : ℤ, (q/ℏ) Φ = 2π n`
-       (`condensate_singlevalued_iff`) and AC Josephson time derivative
-       `HasDerivAt (josephsonPhase φ₀ (2e/ℏ) V) ((2e/ℏ) V) t` (`josephsonPhase_hasDerivAt`);
-    2. Universal AC phase-winding linearity in voltage
-       `josephsonPhase φ₀ k (c * V) t - φ₀ = c * (josephsonPhase φ₀ k V t - φ₀)`;
-    3. Exact quantum-metrology triangle identities `K_J * Φ_0 = 10^6`,
-       `K_J^2 * R_K = 4 * 10^24 / 662607015`, and `R_K = (4 * 10^24 / 662607015) / K_J^2`,
-       alongside `JosephsonCgpmTest`, `JosephsonSi2019Test`, `FluxQuantumDeaverFairbankTest`,
-       and `ShapiroStep10GHzTest` consistency. -/
 theorem josephson_winding_and_metrology_triangle_matches_derived :
     (∀ qOverHbar Φ : ℝ,
       Complex.exp (Complex.I * ((qOverHbar * Φ : ℝ) : ℂ)) = 1 ↔
@@ -1056,9 +827,6 @@ theorem josephson_winding_and_metrology_triangle_matches_derived :
     fluxQuantumDeaverFairbankTest_consistent,
     shapiroStep10GHzTest_consistent⟩
 
-/-- First-principles superconducting condensate phase-winding quantization, AC Josephson
-    derivative, universal voltage-frequency linearity, and exact `K_J`–`Φ_0`–`R_K` quantum
-    metrology triangle. -/
 def JosephsonMetrologyCertificate : Prop :=
   (∀ qOverHbar Φ : ℝ,
     Complex.exp (Complex.I * ((qOverHbar * Φ : ℝ) : ℂ)) = 1 ↔
@@ -1081,21 +849,6 @@ def JosephsonMetrologyCertificate : Prop :=
 theorem josephson_metrology_certificate : JosephsonMetrologyCertificate :=
   josephson_winding_and_metrology_triangle_matches_derived
 
-/-- **First-Principles Page–Wootters Relational Time Derivative & Internal-Observer Timelessness
-    Bridge (`page_wootters_relational_time_calculus_and_stationarity_matches_derived`):**
-    Formalizes the core duality of Page & Wootters (1983) "Evolution without evolution" and
-    Moreva et al. (2014):
-    1. **Conditioned on the entangled clock (`θ_C`):** the rest-subsystem Malus probability
-       `pw_time_malusProb θ_R θ_C = (1 + cos(θ_R - θ_C)) / 2` evolves with exact relational
-       clock derivative $\frac{\partial}{\partial \theta_C} P(\theta_R \mid \theta_C) = \frac{1}{2}\sin(\theta_R - \theta_C)$
-       (`HasDerivAt`) and unit peak-to-trough visibility
-       `pw_time_malusProb θ_C θ_C - pw_time_malusProb (θ_C + π) θ_C = 1`;
-    2. **Unconditioned (tracing over orthogonal clock states `θ_C` and `θ_C + π`):** the
-       marginal rest-subsystem probability `(pw_time_malusProb θ_R θ_C + pw_time_malusProb θ_R (θ_C + π)) / 2`
-       is identically `1 / 2` with **zero derivative** (`HasDerivAt ... 0 θ_C`), proving that
-       relational dynamics and global timelessness coexist on the same entangled state;
-    3. Certifies `Moreva2014ExternalVisibilityTest`, `Moreva2014InternalStationarityTest`,
-       `PageWoottersQMCeilingTest`, and the decoherence falsifier `sub_coherence_visibility_falsified`. -/
 theorem page_wootters_relational_time_calculus_and_stationarity_matches_derived :
     (∀ θ_R θ_C : ℝ,
       HasDerivAt (fun x : ℝ => pw_time_malusProb θ_R x)
@@ -1140,8 +893,6 @@ theorem page_wootters_relational_time_calculus_and_stationarity_matches_derived 
     rw [hfun]
     exact hasDerivAt_const θ_C (1 / 2 : ℝ)
 
-/-- First-principles Page–Wootters relational clock derivative, unconditioned internal-observer
-    timelessness (`HasDerivAt ... 0`), and Moreva 2014 dual-observer validation. -/
 def PageWoottersRelationalTimeCertificate : Prop :=
   (∀ θ_R θ_C : ℝ,
     HasDerivAt (fun x : ℝ => pw_time_malusProb θ_R x)
@@ -1160,27 +911,9 @@ def PageWoottersRelationalTimeCertificate : Prop :=
 theorem page_wootters_relational_time_certificate : PageWoottersRelationalTimeCertificate :=
   page_wootters_relational_time_calculus_and_stationarity_matches_derived
 
-/-- Normalized Aharonov–Bohm electron interference cosine $\cos((e/\hbar)\Phi)$ as a function
-    of enclosed magnetic flux $\Phi$. -/
 noncomputable def abInterferenceCosine (e ℏ Φ : ℝ) : ℝ :=
   Real.cos ((e / ℏ) * Φ)
 
-/-- **First-Principles Aharonov–Bohm Gauge Holonomy, Flux-Derivative Stationarity & Cooper-Pair
-    Parity Dichotomy Bridge (`aharonov_bohm_gauge_holonomy_and_fluxon_parity_matches_derived`):**
-    Unites $U(1)$ gauge holonomy (`AharonovBohmTest.lean`) with superconducting Cooper-pair
-    condensate winding (`JosephsonRelation.lean`):
-    1. Proves via `HasDerivAt` that the electron interference cosine
-       `abInterferenceCosine e ℏ Φ = cos((e/ℏ)Φ)` has flux derivative
-       `-(e / ℏ) * sin((e / ℏ) * Φ)`;
-    2. Proves that at every Cooper-pair quantized flux $\Phi_n = n \cdot \Phi_0(2e)$
-       (`n : ℤ`), the electron holonomy phase is $n\pi$, the flux derivative of
-       `abInterferenceCosine` vanishes identically (every superconducting fluxon sits at a
-       stationary extremum of the electron hologram), and the parity of the Cooper-pair winding
-       number $n$ splits the electron interference into Tonomura's exact $\pm 1$ dichotomy:
-       `Even n → abInterferenceCosine = 1` (in-phase) and `Odd n → abInterferenceCosine = -1`
-       (half-fringe anti-phase);
-    3. Certifies `(e / ℏ) * Φ₀(2e) / π = aharonov_bohm_phase_ratio.value`, `AharonovBohmTest`
-       consistency, and the zero-holonomy refutation `aharonov_bohm_no_effect_falsified`. -/
 theorem aharonov_bohm_gauge_holonomy_and_fluxon_parity_matches_derived :
     (∀ e ℏ Φ : ℝ,
       HasDerivAt (abInterferenceCosine e ℏ)
@@ -1228,8 +961,6 @@ theorem aharonov_bohm_gauge_holonomy_and_fluxon_parity_matches_derived :
     obtain ⟨k, hk⟩ := ab_phase_odd_fluxons_pi n hodd
     rw [hk, Real.cos_add_pi, Real.cos_int_mul_two_pi k]
 
-/-- First-principles Aharonov–Bohm gauge-holonomy flux derivative, superconducting fluxon
-    stationary-extremum theorem, and Tonomura $\pm 1$ parity dichotomy. -/
 def AharonovBohmGaugeHolonomyCertificate : Prop :=
   (∀ e ℏ Φ : ℝ,
     HasDerivAt (abInterferenceCosine e ℏ)
@@ -1250,14 +981,6 @@ def AharonovBohmGaugeHolonomyCertificate : Prop :=
 theorem aharonov_bohm_gauge_holonomy_certificate : AharonovBohmGaugeHolonomyCertificate :=
   aharonov_bohm_gauge_holonomy_and_fluxon_parity_matches_derived
 
-/-- Strengthened unified validation theorem retaining all registered comparisons,
-refutations, CHSH/Mermin/Antibunching/Superdense/Hydrogen/Teleportation/HOM
-certificates, and explicitly bundling the 11 derived-physics domain certificates:
-universal cloning, quantum speed limit, electroweak doublet Higgs, Casimir zeta
-mode sum, Schwarzschild photon sphere, 1-loop QCD asymptotic freedom with quark
-flavors, Bekenstein–Hawking black-hole thermodynamics, Landauer Shannon-entropy
-erasure floor, Josephson–von Klitzing quantum metrology, Page–Wootters relational
-time emergence, and Aharonov–Bohm gauge holonomy. -/
 theorem unified_validation_with_derived_physics :
     (((((UnifiedValidation ∧ CHSHPredictionCertificate) ∧
       MerminExpansionCertificate ∧ AntibunchingSourceCertificate ∧
@@ -1279,17 +1002,6 @@ theorem unified_validation_with_derived_physics :
     page_wootters_relational_time_certificate,
     aharonov_bohm_gauge_holonomy_certificate⟩
 
-#check werner_symmetric_subspace_dimension_and_universal_step_matches_derived
-#check mandelstam_tamm_cosine_orthogonality_and_universal_power_reciprocity_matches_derived
-#check casimir_zeta_mode_sum_and_universal_dilation_matches_derived
-#check schwarzschild_geodesic_photon_sphere_extremum_matches_derived
-#check qcd_one_loop_rg_calculus_and_flavor_threshold_matches_derived
-#check bekenstein_hawking_first_law_and_universal_scaling_matches_derived
-#check landauer_shannon_entropy_max_and_universal_scaling_matches_derived
-#check josephson_winding_and_metrology_triangle_matches_derived
-#check page_wootters_relational_time_calculus_and_stationarity_matches_derived
-#check aharonov_bohm_gauge_holonomy_and_fluxon_parity_matches_derived
-#check unified_validation_with_derived_physics
 example : AharonovBohmGaugeHolonomyCertificate :=
   unified_validation_with_derived_physics.2.2.2.2.2.2.2.2.2.2.2
 

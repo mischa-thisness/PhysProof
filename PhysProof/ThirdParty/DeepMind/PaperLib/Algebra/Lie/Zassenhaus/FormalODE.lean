@@ -15,80 +15,41 @@ import Mathlib.Data.Nat.Cast.Field
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 
-/-!
-# Homogeneous Word Series and Formal Linear ODE Calculus
-
-This module develops homogeneous elements in `TauCeti.WordSeries ι R`, their interaction with the
-word-length filtration `TauCeti.WordSeries.filtration` and homogeneous projections
-`TauCeti.WordSeries.homogeneousProj`, and the formal univariate differential equation calculus in
-`FormalTimeSeries` on `ℕ → TauCeti.WordSeries ι R` via Cauchy convolution products, formal
-derivatives, uniqueness of linear initial-value problems over commutative `ℚ`-algebras, and formal
-exponential inversion, proved under standard Lean axioms.
-
-## Main declarations
-
-* `TauCeti.WordSeries.IsHomogeneous`, `TauCeti.WordSeries.isHomogeneous_def`,
-  `TauCeti.WordSeries.isHomogeneous_iff`, `TauCeti.WordSeries.IsHomogeneous.mem_filtration`,
-  `TauCeti.WordSeries.eq_zero_of_isHomogeneous_of_mem_filtration_succ`,
-  `TauCeti.WordSeries.isHomogeneous_homogeneousProj`,
-  `TauCeti.WordSeries.homogeneousProj_sub_mem_filtration_succ`,
-  `TauCeti.WordSeries.mem_filtration_one_iff`, `FormalTimeSeries.isHomogeneous_zero`,
-  `FormalTimeSeries.isHomogeneous_C`, `FormalTimeSeries.isHomogeneous_one`,
-  `FormalTimeSeries.isHomogeneous_X`: homogeneous word series and filtration projections.
-* `FormalTimeSeries.tsConst`, `FormalTimeSeries.tsMul`, `FormalTimeSeries.tsDeriv`,
-  `FormalTimeSeries.tsSumFiltered`, `FormalTimeSeries.tsExp`, `FormalTimeSeries.tsDeriv_tsMul`,
-  `FormalTimeSeries.tsMul_mem_filtration`, `FormalTimeSeries.tsSumFiltered_tsMul`,
-  `FormalTimeSeries.tsOde_unique`, `FormalTimeSeries.tsDeriv_tsExp`,
-  `FormalTimeSeries.tsDeriv_tsExp_right`, `FormalTimeSeries.tsMul_tsExp_neg_left`,
-  `TauCeti.WordSeries.exp_congr`, `TauCeti.WordSeries.exp_neg_mul_exp`,
-  `TauCeti.WordSeries.exp_mul_exp_neg`: formal time-series Cauchy calculus, linear ODE uniqueness,
-  and formal exponential inversion.
--/
+/-! Homogeneous Word Series and Formal Linear ODE Calculus — This module develops homogeneous elements in `TauCeti.WordSeries ι R`, their interaction with the. -/
 
 public section
 
 noncomputable section
 
-/-! ### Part 1: Homogeneous Word Series and Filtration API -/
-
 namespace TauCeti.WordSeries
 
-/-- A noncommutative word series $S \in R\langle\langle \iota \rangle\rangle$ is **homogeneous of
-degree `d`** if its word coefficients vanish on all words of length different from `d`. -/
 def IsHomogeneous {ι R : Type*} [Zero R] (S : WordSeries ι R) (d : ℕ) : Prop :=
   ∀ w : FreeMonoid ι, w.toList.length ≠ d → coeff w S = 0
 
-/-- Definitional unfolding of `TauCeti.WordSeries.IsHomogeneous`. -/
 theorem isHomogeneous_def {ι R : Type*} [Zero R] (S : WordSeries ι R) (d : ℕ) :
     S.IsHomogeneous d ↔ ∀ w : FreeMonoid ι, w.toList.length ≠ d → coeff w S = 0 := by rfl
 
-/-- Characterization of `TauCeti.WordSeries.IsHomogeneous`. -/
 @[simp, grind =]
 theorem isHomogeneous_iff {ι R : Type*} [Zero R] (S : WordSeries ι R) (d : ℕ) :
     S.IsHomogeneous d ↔ ∀ w : FreeMonoid ι, w.toList.length ≠ d → coeff w S = 0 := by rfl
 
-/-- Homogeneous series of degree `d` form an additive submonoid. -/
 theorem IsHomogeneous.add {ι R : Type*} [AddCommMonoid R] {S T : WordSeries ι R} {d : ℕ}
     (hS : S.IsHomogeneous d) (hT : T.IsHomogeneous d) : (S + T).IsHomogeneous d := fun w hw ↦ by
   rw [coeff_add, hS w hw, hT w hw, add_zero]
 
-/-- Homogeneous series of degree `d` are closed under negation. -/
 theorem IsHomogeneous.neg {ι R : Type*} [AddCommGroup R] {S : WordSeries ι R} {d : ℕ}
     (hS : S.IsHomogeneous d) : (-S).IsHomogeneous d := fun w hw ↦ by
   rw [coeff_neg, hS w hw, neg_zero]
 
-/-- Homogeneous series of degree `d` are closed under subtraction. -/
 theorem IsHomogeneous.sub {ι R : Type*} [AddCommGroup R] {S T : WordSeries ι R} {d : ℕ}
     (hS : S.IsHomogeneous d) (hT : T.IsHomogeneous d) : (S - T).IsHomogeneous d := fun w hw ↦ by
   rw [sub_eq_add_neg, coeff_add, coeff_neg, hS w hw, hT w hw, neg_zero, add_zero]
 
-/-- Homogeneous series of degree `d` are closed under scalar multiplication. -/
 theorem IsHomogeneous.smul {ι S R : Type*} [Semiring S] [AddCommMonoid R] [Module S R]
     {F : WordSeries ι R} {d : ℕ} (hF : F.IsHomogeneous d) (r : S) :
     (r • F).IsHomogeneous d := fun w hw ↦ by
   rw [coeff_smul, hF w hw, smul_zero]
 
-/-- Multiplying homogeneous word series adds their degrees. -/
 theorem IsHomogeneous.mul {ι R : Type*} [Semiring R] {S T : WordSeries ι R} {d e : ℕ}
     (hS : S.IsHomogeneous d) (hT : T.IsHomogeneous e) :
     (S * T).IsHomogeneous (d + e) := by
@@ -103,18 +64,15 @@ theorem IsHomogeneous.mul {ι R : Type*} [Semiring R] {S T : WordSeries ι R} {d
     rw [hT p.2 h2, mul_zero]
   · rw [hS p.1 h1, zero_mul]
 
-/-- Every series homogeneous of degree `d` belongs to `filtration d`. -/
 theorem IsHomogeneous.mem_filtration {ι R : Type*} [Semiring R] {S : WordSeries ι R} {d : ℕ}
     (hS : S.IsHomogeneous d) : S ∈ filtration d :=
   (WordSeries.mem_filtration S d).mpr fun w hw ↦ hS w (ne_of_lt hw)
 
-/-- Any series homogeneous of positive degree has zero constant coefficient. -/
 theorem IsHomogeneous.constantCoeff_eq_zero {ι R : Type*} [Semiring R] {S : WordSeries ι R}
     {d : ℕ} (hS : S.IsHomogeneous d) (hd : 1 ≤ d) : constantCoeff S = 0 := by
   rw [constantCoeff_apply]
   exact hS 1 (by simp; omega)
 
-/-- A word series that is homogeneous of degree `d` and lies in `filtration (d + 1)` vanishes. -/
 theorem eq_zero_of_isHomogeneous_of_mem_filtration_succ {ι R : Type*} [Semiring R]
     {S : WordSeries ι R} {d : ℕ} (hS : S.IsHomogeneous d) (hfil : S ∈ filtration (d + 1)) :
     S = 0 := by
@@ -124,12 +82,10 @@ theorem eq_zero_of_isHomogeneous_of_mem_filtration_succ {ι R : Type*} [Semiring
   · exact (mem_filtration S (d + 1)).mp hfil w (by omega)
   · exact hS w hw
 
-/-- The degree-`d` homogeneous projection `homogeneousProj R ι d S` is homogeneous of degree `d`. -/
 theorem isHomogeneous_homogeneousProj {R ι : Type*} [CommSemiring R] (S : WordSeries ι R)
     (d : ℕ) : (homogeneousProj R ι d S).IsHomogeneous d := fun w hw ↦ by
   rw [coeff_homogeneousProj, ite_eq_right hw]
 
-/-- `homogeneousProj R ι d` acts as the identity on series homogeneous of degree `d`. -/
 theorem IsHomogeneous.homogeneousProj_eq {R ι : Type*} [CommSemiring R] {S : WordSeries ι R}
     {d : ℕ} (hS : S.IsHomogeneous d) : homogeneousProj R ι d S = S := by
   ext w
@@ -138,8 +94,6 @@ theorem IsHomogeneous.homogeneousProj_eq {R ι : Type*} [CommSemiring R] {S : Wo
   · rfl
   · exact (hS w hw).symm
 
-/-- Subtracting the degree-`d` homogeneous part from an element of `filtration d` lands in
-`filtration (d + 1)`. -/
 theorem homogeneousProj_sub_mem_filtration_succ {R ι : Type*} [CommRing R] {S : WordSeries ι R}
     {d : ℕ} (hS : S ∈ filtration d) :
     S - homogeneousProj R ι d S ∈ filtration (d + 1) := by
@@ -151,34 +105,27 @@ theorem homogeneousProj_sub_mem_filtration_succ {R ι : Type*} [CommRing R] {S :
   · have hlt : w.toList.length < d := by omega
     rw [(mem_filtration S d).mp hS w hlt, neg_zero, add_zero]
 
-/-- Characterization of `filtration 1` by vanishing constant coefficient. -/
 theorem mem_filtration_one_iff {ι R : Type*} [Semiring R] {S : WordSeries ι R} :
     S ∈ filtration 1 ↔ constantCoeff S = 0 := by
   rw [filtration_one, RingHom.mem_ker]
 
-/-- Left ideal closure of `filtration d` under arbitrary left multiplication. -/
 theorem mul_mem_filtration_left {ι R : Type*} [Semiring R] (a : WordSeries ι R)
     {b : WordSeries ι R} {d : ℕ} (hb : b ∈ filtration d) : a * b ∈ filtration d :=
   Ideal.mul_mem_left _ a hb
 
-/-- Right ideal closure of `filtration d` under arbitrary right multiplication. -/
 theorem mul_mem_filtration_right {ι R : Type*} [Semiring R] {a : WordSeries ι R} {d : ℕ}
     (ha : a ∈ filtration d) (b : WordSeries ι R) : a * b ∈ filtration d := by
   simpa using mul_mem_filtration ha (by simp : b ∈ filtration 0)
 
 end TauCeti.WordSeries
 
-/-! ### Part 2: Formal Time Series and Linear ODE Calculus -/
-
 namespace FormalTimeSeries
 
 open TauCeti TauCeti.WordSeries
 
-/-- Zero is homogeneous of every degree `d`. -/
 theorem isHomogeneous_zero {ι R : Type*} [Zero R] (d : ℕ) :
     (0 : WordSeries ι R).IsHomogeneous d := fun w _ ↦ coeff_zero w
 
-/-- Constant series `C r` are homogeneous of degree `0`. -/
 theorem isHomogeneous_C {ι R : Type*} [Semiring R] (r : R) :
     (C r : WordSeries ι R).IsHomogeneous 0 := by
   intro w hw
@@ -187,7 +134,6 @@ theorem isHomogeneous_C {ι R : Type*} [Semiring R] (r : R) :
   rintro rfl
   exact hw rfl
 
-/-- The multiplicative identity `1` is homogeneous of degree `0`. -/
 theorem isHomogeneous_one {ι R : Type*} [Semiring R] :
     (1 : WordSeries ι R).IsHomogeneous 0 := by
   intro w hw
@@ -196,7 +142,6 @@ theorem isHomogeneous_one {ι R : Type*} [Semiring R] :
   rintro rfl
   exact hw rfl
 
-/-- Every single-letter generator `X i` is homogeneous of degree `1`. -/
 theorem isHomogeneous_X {ι R : Type*} [Semiring R] (i : ι) :
     (X i : WordSeries ι R).IsHomogeneous 1 := by
   intro w hw
@@ -205,48 +150,38 @@ theorem isHomogeneous_X {ι R : Type*} [Semiring R] (i : ι) :
   rintro rfl
   exact hw rfl
 
-/-- Constant formal time series placing `S` at degree `0` and `0` at positive degrees. -/
 def tsConst {ι R : Type*} [Zero R] (S : WordSeries ι R) : ℕ → WordSeries ι R
   | 0 => S
   | _ + 1 => 0
 
-/-- Definitional characterization of `tsConst`. -/
 theorem tsConst_def {ι R : Type*} [Zero R] (S : WordSeries ι R) (k : ℕ) :
     tsConst S k = if k = 0 then S else 0 := by
   cases k <;> rfl
 
-/-- Evaluation of `tsConst` at index `0`. -/
 @[simp, grind =]
 theorem tsConst_zero {ι R : Type*} [Zero R] (S : WordSeries ι R) : tsConst S 0 = S := by rfl
 
-/-- Evaluation of `tsConst` at successor indices. -/
 @[simp, grind =]
 theorem tsConst_succ {ι R : Type*} [Zero R] (S : WordSeries ι R) (k : ℕ) :
     tsConst S (k + 1) = 0 := by rfl
 
-/-- Additivity of `tsConst`. -/
 @[simp]
 theorem tsConst_add {ι R : Type*} [AddCommMonoid R] (S T : WordSeries ι R) :
     tsConst (S + T) = tsConst S + tsConst T := by
   funext k
   cases k <;> simp
 
-/-- Cauchy convolution product `(F * G)_k = ∑_{i+j=k} F_i * G_j` on formal time series
-`ℕ → WordSeries ι R`. -/
 def tsMul {ι R : Type*} [Semiring R] (F G : ℕ → WordSeries ι R) (k : ℕ) : WordSeries ι R :=
   ∑ p ∈ Finset.antidiagonal k, F p.1 * G p.2
 
-/-- Definitional expansion of `tsMul`. -/
 theorem tsMul_def {ι R : Type*} [Semiring R] (F G : ℕ → WordSeries ι R) (k : ℕ) :
     tsMul F G k = ∑ p ∈ Finset.antidiagonal k, F p.1 * G p.2 := by rfl
 
-/-- Degree-`0` term of the Cauchy product `tsMul`. -/
 @[simp, grind =]
 theorem tsMul_zero_apply {ι R : Type*} [Semiring R] (F G : ℕ → WordSeries ι R) :
     tsMul F G 0 = F 0 * G 0 := by
   simp [tsMul_def]
 
-/-- Associativity of the Cauchy product `tsMul` on `ℕ → WordSeries ι R`. -/
 theorem tsMul_assoc {ι R : Type*} [Semiring R] (F G H : ℕ → WordSeries ι R) :
     tsMul (tsMul F G) H = tsMul F (tsMul G H) := by
   funext k
@@ -272,19 +207,16 @@ theorem tsMul_assoc {ι R : Type*} [Semiring R] (F G H : ℕ → WordSeries ι R
     rcases h with ⟨_, rfl⟩
     rfl
 
-/-- Left distributivity of `tsMul` over addition. -/
 theorem tsMul_add {ι R : Type*} [Semiring R] (F G H : ℕ → WordSeries ι R) :
     tsMul F (G + H) = tsMul F G + tsMul F H := by
   funext k
   simp [tsMul_def, mul_add, Finset.sum_add_distrib]
 
-/-- Right distributivity of `tsMul` over addition. -/
 theorem add_tsMul {ι R : Type*} [Semiring R] (F G H : ℕ → WordSeries ι R) :
     tsMul (F + G) H = tsMul F H + tsMul G H := by
   funext k
   simp [tsMul_def, add_mul, Finset.sum_add_distrib]
 
-/-- Left multiplication by `tsConst S` under `tsMul`. -/
 @[simp]
 theorem tsConst_mul_tsMul {ι R : Type*} [Semiring R] (S : WordSeries ι R)
     (F : ℕ → WordSeries ι R) (k : ℕ) : tsMul (tsConst S) F k = S * F k := by
@@ -299,7 +231,6 @@ theorem tsConst_mul_tsMul {ι R : Type*} [Semiring R] (S : WordSeries ι R)
   · intro hnot
     exact (hnot (Finset.mem_antidiagonal.mpr (zero_add k))).elim
 
-/-- Right multiplication by `tsConst S` under `tsMul`. -/
 @[simp]
 theorem tsMul_tsConst_mul {ι R : Type*} [Semiring R] (F : ℕ → WordSeries ι R)
     (S : WordSeries ι R) (k : ℕ) : tsMul F (tsConst S) k = F k * S := by
@@ -314,42 +245,34 @@ theorem tsMul_tsConst_mul {ι R : Type*} [Semiring R] (F : ℕ → WordSeries ι
   · intro hnot
     exact (hnot (Finset.mem_antidiagonal.mpr (add_zero k))).elim
 
-/-- Left unit law for `tsConst 1` under `tsMul`. -/
 @[simp]
 theorem tsConst_one_tsMul {ι R : Type*} [Semiring R] (F : ℕ → WordSeries ι R) :
     tsMul (tsConst 1) F = F := by
   funext k
   simp
 
-/-- Right unit law for `tsConst 1` under `tsMul`. -/
 @[simp]
 theorem tsMul_tsConst_one {ι R : Type*} [Semiring R] (F : ℕ → WordSeries ι R) :
     tsMul F (tsConst 1) = F := by
   funext k
   simp
 
-/-- Formal time derivative $(\partial_t F)_k = (k + 1) \cdot F_{k+1}$ on `ℕ → WordSeries ι R`. -/
 def tsDeriv {ι R : Type*} [AddCommMonoid R] (F : ℕ → WordSeries ι R) (k : ℕ) : WordSeries ι R :=
   (k + 1) • F (k + 1)
 
-/-- Definitional expansion of `tsDeriv`. -/
 theorem tsDeriv_def {ι R : Type*} [AddCommMonoid R] (F : ℕ → WordSeries ι R) (k : ℕ) :
     tsDeriv F k = (k + 1) • F (k + 1) := by rfl
 
-/-- Pointwise evaluation of `tsDeriv`. -/
 @[simp, grind =]
 theorem tsDeriv_apply {ι R : Type*} [AddCommMonoid R] (F : ℕ → WordSeries ι R) (k : ℕ) :
     tsDeriv F k = (k + 1) • F (k + 1) := by rfl
 
-/-- Vanishing of `tsDeriv` on constant time series `tsConst S`. -/
 @[simp]
 theorem tsDeriv_tsConst {ι R : Type*} [AddCommMonoid R] (S : WordSeries ι R) :
     tsDeriv (tsConst S) = 0 := by
   funext k
   simp
 
-/-- Formal Leibniz product rule $\partial_t(F G) = (\partial_t F) G + F (\partial_t G)$ for the
-Cauchy product `tsMul`. -/
 theorem tsDeriv_tsMul {ι R : Type*} [Semiring R] (F G : ℕ → WordSeries ι R) :
     tsDeriv (tsMul F G) = tsMul (tsDeriv F) G + tsMul F (tsDeriv G) := by
   funext k
@@ -368,23 +291,18 @@ theorem tsDeriv_tsMul {ι R : Type*} [Semiring R] (F G : ℕ → WordSeries ι R
   · rw [Finset.Nat.sum_antidiagonal_succ']
     simp
 
-/-- Coefficientwise formal sum $\sum_{k=0}^{\infty} F_k$ of a sequence of word series, evaluated at
-each word $w$ up to degree $|w|$. -/
 def tsSumFiltered {ι R : Type*} [AddCommMonoid R] (F : ℕ → WordSeries ι R) : WordSeries ι R :=
   mk fun w ↦ ∑ k ∈ Finset.range (w.toList.length + 1), coeff w (F k)
 
-/-- Definitional expansion of `tsSumFiltered`. -/
 theorem tsSumFiltered_def {ι R : Type*} [AddCommMonoid R] (F : ℕ → WordSeries ι R) :
     tsSumFiltered F = mk fun w ↦ ∑ k ∈ Finset.range (w.toList.length + 1), coeff w (F k) := by rfl
 
-/-- Word-coefficient evaluation of `tsSumFiltered`. -/
 @[simp, grind =]
 theorem coeff_tsSumFiltered {ι R : Type*} [AddCommMonoid R] (F : ℕ → WordSeries ι R)
     (w : FreeMonoid ι) :
     coeff w (tsSumFiltered F) = ∑ k ∈ Finset.range (w.toList.length + 1), coeff w (F k) := by
   rw [tsSumFiltered_def, coeff_mk]
 
-/-- Filtered evaluation of a constant sequence `tsConst S` returns `S`. -/
 @[simp]
 theorem tsSumFiltered_tsConst {ι R : Type*} [AddCommMonoid R] (S : WordSeries ι R) :
     tsSumFiltered (tsConst S) = S := by
@@ -397,8 +315,6 @@ theorem tsSumFiltered_tsConst {ι R : Type*} [AddCommMonoid R] (S : WordSeries �
     | succ k => simp
   · simp
 
-/-- Raising the truncation cutoff in `coeff_tsSumFiltered` for a filtered sequence
-`∀ k, F k ∈ filtration k`. -/
 theorem coeff_tsSumFiltered_eq_sum_of_le {ι R : Type*} [Semiring R] {F : ℕ → WordSeries ι R}
     (hF : ∀ k, F k ∈ filtration k) {w : FreeMonoid ι} {N : ℕ} (hN : w.toList.length ≤ N) :
     coeff w (tsSumFiltered F) = ∑ k ∈ Finset.range (N + 1), coeff w (F k) := by
@@ -407,8 +323,6 @@ theorem coeff_tsSumFiltered_eq_sum_of_le {ι R : Type*} [Semiring R] {F : ℕ �
   rw [Finset.mem_range, not_lt] at hnot
   exact (mem_filtration (F k) k).mp (hF k) w (by omega)
 
-/-- If `F` and `G` are filtered (`F k, G k ∈ filtration k`), then so is their Cauchy product
-`tsMul F G`. -/
 theorem tsMul_mem_filtration {ι R : Type*} [Semiring R] {F G : ℕ → WordSeries ι R}
     (hF : ∀ k, F k ∈ filtration k) (hG : ∀ k, G k ∈ filtration k) (k : ℕ) :
     tsMul F G k ∈ filtration k := by
@@ -452,8 +366,6 @@ private lemma double_sum_eq_sum_antidiagonal_local {M : Type*} [AddCommMonoid M]
   · rw [hzero i j (by omega)]
     exact Finset.sum_eq_zero fun k hk ↦ ite_eq_right (by have := Finset.mem_range.mp hk; omega)
 
-/-- Cauchy product evaluation law for filtered sequences: if `F k, G k ∈ filtration k` for all
-`k : ℕ`, then `tsSumFiltered (tsMul F G) = tsSumFiltered F * tsSumFiltered G`. -/
 theorem tsSumFiltered_tsMul {ι R : Type*} [Semiring R] {F G : ℕ → WordSeries ι R}
     (hF : ∀ k, F k ∈ filtration k) (hG : ∀ k, G k ∈ filtration k) :
     tsSumFiltered (tsMul F G) = tsSumFiltered F * tsSumFiltered G := by
@@ -502,8 +414,6 @@ private lemma eq_of_succ_nsmul_eq {ι R : Type*} [CommRing R] [Algebra ℚ R]
   have hne : ((k + 1 : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k)
   simpa only [smul_smul, ← map_mul, inv_mul_cancel₀ hne, map_one, one_smul] using hinv
 
-/-- **Uniqueness of formal linear ODE solutions**: over a commutative `ℚ`-algebra `R`, if
-`∂_t F = B * F`, `∂_t G = B * G`, and `F 0 = G 0`, then `F = G`. -/
 theorem tsOde_unique {ι R : Type*} [CommRing R] [Algebra ℚ R]
     {F G B : ℕ → WordSeries ι R} (hF : tsDeriv F = tsMul B F) (hG : tsDeriv G = tsMul B G)
     (h0 : F 0 = G 0) : F = G := by
@@ -524,30 +434,24 @@ theorem tsOde_unique {ι R : Type*} [CommRing R] [Algebra ℚ R]
         omega
       rw [ih p.2 hp2]
 
-/-- Formal time-parametrized exponential series $\exp_t(U)_k = \frac{1}{k!} U^k$ over a commutative
-$\mathbb{Q}$-algebra $R$. -/
 def tsExp {ι R : Type*} [CommRing R] [Algebra ℚ R] (U : WordSeries ι R) (k : ℕ) :
     WordSeries ι R :=
   algebraMap ℚ R (1 / (k.factorial : ℚ)) • U ^ k
 
-/-- Definitional expansion of `tsExp`. -/
 theorem tsExp_def {ι R : Type*} [CommRing R] [Algebra ℚ R] (U : WordSeries ι R) (k : ℕ) :
     tsExp U k = algebraMap ℚ R (1 / (k.factorial : ℚ)) • U ^ k := by rfl
 
-/-- Degree-`0` term of `tsExp`. -/
 @[simp, grind =]
 theorem tsExp_zero {ι R : Type*} [CommRing R] [Algebra ℚ R] (U : WordSeries ι R) :
     tsExp U 0 = 1 := by
   simp [tsExp_def]
 
-/-- When `U ∈ filtration 1`, `tsExp U` is a filtered sequence (`tsExp U k ∈ filtration k`). -/
 theorem tsExp_mem_filtration {ι R : Type*} [CommRing R] [Algebra ℚ R] {U : WordSeries ι R}
     (hU : U ∈ filtration 1) (k : ℕ) : tsExp U k ∈ filtration k := by
   rw [tsExp_def, Algebra.smul_def]
   refine mul_mem_filtration_left _ ?_
   simpa using pow_mem_filtration hU k
 
-/-- Evaluating the filtered sum of `tsExp U` at `t = 1` recovers `exp hU`. -/
 theorem tsSumFiltered_tsExp {ι R : Type*} [CommRing R] [Algebra ℚ R] {U : WordSeries ι R}
     (hU : constantCoeff U = 0) : tsSumFiltered (tsExp U) = exp hU := by
   ext w
@@ -555,7 +459,6 @@ theorem tsSumFiltered_tsExp {ι R : Type*} [CommRing R] [Algebra ℚ R] {U : Wor
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [tsExp_def, coeff_smul, smul_eq_mul]
 
-/-- Left formal derivative law $\partial_t \exp_t(U) = U \exp_t(U)$. -/
 theorem tsDeriv_tsExp {ι R : Type*} [CommRing R] [Algebra ℚ R] (U : WordSeries ι R) :
     tsDeriv (tsExp U) = tsMul (tsConst U) (tsExp U) := by
   funext k
@@ -567,14 +470,12 @@ theorem tsDeriv_tsExp {ι R : Type*} [CommRing R] [Algebra ℚ R] (U : WordSerie
   have hne2 : ((k + 1 : ℕ) : ℚ) ≠ 0 := by positivity
   field_simp
 
-/-- Right formal derivative law $\partial_t \exp_t(U) = \exp_t(U) U$. -/
 theorem tsDeriv_tsExp_right {ι R : Type*} [CommRing R] [Algebra ℚ R] (U : WordSeries ι R) :
     tsDeriv (tsExp U) = tsMul (tsExp U) (tsConst U) := by
   funext k
   rw [tsDeriv_tsExp, tsConst_mul_tsMul, tsMul_tsConst_mul, tsExp_def, Algebra.smul_mul_assoc,
     Algebra.mul_smul_comm, ← pow_succ', ← pow_succ]
 
-/-- Formal time-exponential inversion $\exp_t(-U) \exp_t(U) = 1$, proved via `tsOde_unique`. -/
 theorem tsMul_tsExp_neg_left {ι R : Type*} [CommRing R] [Algebra ℚ R] (U : WordSeries ι R) :
     tsMul (tsExp (-U)) (tsExp U) = tsConst 1 := by
   refine tsOde_unique (B := 0) ?_ ?_ (by simp)
@@ -592,21 +493,16 @@ theorem tsMul_tsExp_neg_left {ι R : Type*} [CommRing R] [Algebra ℚ R] (U : Wo
 
 end FormalTimeSeries
 
-/-! ### Part 3: Formal Exponential Inversion on `WordSeries` -/
-
 namespace TauCeti.WordSeries
 
 open FormalTimeSeries
 
-/-- Proof-irrelevance congruence for `TauCeti.WordSeries.exp`. -/
 theorem exp_congr {ι R : Type*} [CommRing R] [Algebra ℚ R] {f g : WordSeries ι R}
     {hf : constantCoeff f = 0} {hg : constantCoeff g = 0} (h : f = g) :
     exp hf = exp hg := by
   subst h
   rfl
 
-/-- Left multiplicative inverse identity $\exp(-f)\,\exp(f) = 1$ for formal word-series
-exponentials. -/
 theorem exp_neg_mul_exp {ι R : Type*} [CommRing R] [Algebra ℚ R] {f : WordSeries ι R}
     (hf : constantCoeff f = 0) :
     exp (by simp [hf] : constantCoeff (-f) = 0) * exp hf = 1 := by
@@ -616,8 +512,6 @@ theorem exp_neg_mul_exp {ι R : Type*} [CommRing R] [Algebra ℚ R] {f : WordSer
     ← tsSumFiltered_tsMul (tsExp_mem_filtration hfil_neg) (tsExp_mem_filtration hfil),
     tsMul_tsExp_neg_left, tsSumFiltered_tsConst]
 
-/-- Right multiplicative inverse identity $\exp(f)\,\exp(-f) = 1$ for formal word-series
-exponentials. -/
 theorem exp_mul_exp_neg {ι R : Type*} [CommRing R] [Algebra ℚ R] {f : WordSeries ι R}
     (hf : constantCoeff f = 0) :
     exp hf * exp (by simp [hf] : constantCoeff (-f) = 0) = 1 := by

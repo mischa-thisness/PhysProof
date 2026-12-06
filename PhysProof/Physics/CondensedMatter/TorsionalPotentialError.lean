@@ -1,48 +1,15 @@
-/- @dashboard
-id: torsional_potential_error
-label: Curvature bounds for nonlinear energy barriers
-domain: condensed_matter
-phase: 10
-difficulty: hard
-blocks: casimir_potential_bridge
-blockedBy: torsional_energy
-desc: Integrates the torque remainder into a cubic potential bound and sufficient barriers.
-relevance: A finite-amplitude curvature budget now certifies actual nonlinear confinement.
-ref: Decca et al. (2003), geometry and equation 2
-url: https://arxiv.org/html/quant-ph/0306136v2
--/
-
-/- PLAIN
-A tangent spring estimates the energy stored by a small displacement. Force
-curvature bounds the error in that estimate. Integrating the torque error
-gives a cubic energy budget, which can certify two actual energy barriers.
-The resulting guarantee applies during an existing physical trajectory.
-confidence: 90
-breaks: Supplied smooth force and curvature, conservative dynamics; no lifetime or period claim.
--/
-
 import PhysProof.Physics.CondensedMatter.TorsionalEnergy
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
-/-!
-The predecessor's torque estimate assumes global C² regularity; this extension
-retains that assumption and bounds curvature on a single finite separation
-slab. It does not apply that global regularity premise to a singular inverse
-power through contact. A separate positive-gap premise supports physical use
-of the confinement theorem. The force, linear lever geometry and conservative
-equations remain supplied; no laboratory calibration or frequency is inferred.
--/
+/-! Curvature bounds for nonlinear energy barriers — The predecessor's torque estimate assumes global C² regularity. -/
 
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.TorsionalPotentialError
 open Set MeasureTheory TorsionalResonance TorsionalFiniteMotion TorsionalEnergy
 
-/-- One curvature bound on the full separation slab for angles of magnitude at most A. -/
 def UniformCurvature (F : ℝ → ℝ) (b z A C : ℝ) : Prop :=
   0 ≤ C ∧ ∀ y ∈ Icc (z - |b| * A) (z+|b| *A), |deriv (deriv F) y| ≤ C
 
-/-- The oriented cubic potential-error budget is nonnegative when C is. -/
 def budget (C b q : ℝ) : ℝ := C*|b|^3*|q|^3/6
 
 lemma curvature_on_segment (F : ℝ → ℝ) (b z A C x : ℝ)
@@ -58,7 +25,6 @@ lemma curvature_on_segment (F : ℝ → ℝ) (b z A C x : ℝ)
     constructor <;> nlinarith [mul_nonneg (abs_nonneg b) hA]
   exact ⟨hC.1,fun y hy => hC.2 y (uIcc_subset_Icc hz hends hy)⟩
 
-/-- The error is the integral of the actual torque remainder, with its sign retained. -/
 theorem potential_error_identity (F : ℝ → ℝ) (k b z q : ℝ)
     (hF : Continuous F) :
     potential k b z F q - stiffness k b (deriv F z)*q^2/2 =
@@ -70,8 +36,6 @@ theorem potential_error_identity (F : ℝ → ℝ) (k b z q : ℝ)
   norm_num
   ring
 
-/-- Integration improves the quadratic torque remainder to the sharp cubic energy budget.
-The absolute value handles negative displacement without reversing an inequality. -/
 theorem potential_error_bound (F : ℝ → ℝ) (k b z A C q : ℝ)
     (hF : ContDiff ℝ 2 F) (hC : UniformCurvature F b z A C) (hq : |q| ≤ A) :
     |potential k b z F q - stiffness k b (deriv F z)*q^2/2| ≤ budget C b q := by
@@ -99,11 +63,9 @@ theorem potential_error_bound (F : ℝ → ℝ) (k b z A C q : ℝ)
     norm_num [budget]
   exact le_of_eq ha
 
-/-- Algebraic certificate using an upper bound for initial energy and lower boundary energy. -/
 def BarrierCriterion (I K C b A q v : ℝ) : Prop :=
   |q| < A ∧ I*v^2/2 + K*q^2/2 + budget C b q < K*A^2/2 - budget C b A
 
-/-- The criterion derives both actual energy inequalities; neither is assumed. -/
 theorem actual_barriers (F : ℝ → ℝ) (I k b z A C q v : ℝ)
     (hF : ContDiff ℝ 2 F) (hC : UniformCurvature F b z A C)
     (hc : BarrierCriterion I (stiffness k b (deriv F z)) C b A q v) :
@@ -121,7 +83,6 @@ theorem actual_barriers (F : ℝ → ℝ) (I k b z A C q v : ℝ)
   dsimp only [energy]
   constructor <;> linarith [hc.2]
 
-/-- Sufficient finite-amplitude criterion for any existing physical trajectory interval. -/
 theorem criterion_confinement (F q v : ℝ → ℝ) (I k b z a c A C : ℝ)
     (hI : 0 < I) (hz : 0 < z) (hF : ContDiff ℝ 2 F)
     (hC : UniformCurvature F b z A C) (h0 : (0 : ℝ) ∈ Ioo a c)
@@ -132,7 +93,6 @@ theorem criterion_confinement (F q v : ℝ → ℝ) (I k b z a c A C : ℝ)
   exact barrier_confinement I k b z a c A F q v hI hz hF.continuous.continuousOn
     h0 hd hc.1 hb.1 hb.2
 
-/-- The full angular interval has positive separation when its worst-case gap is positive. -/
 lemma physical_slab (b z A q : ℝ) (hg : 0 < z - |b| * A) (hq : |q| ≤ A) :
     q ∈ GapDomain b z := by
   have hb : |b*q| ≤ |b| *A := by
@@ -141,8 +101,6 @@ lemma physical_slab (b z A q : ℝ) (hg : 0 < z - |b| * A) (hq : |q| ≤ A) :
   change 0 < z-b*q
   linarith [le_abs_self (b*q)]
 
-/-- The sufficient criterion is inhabited by a constructed solution, not merely
-a condition on a supplied trajectory. Its lifetime remains local. -/
 theorem exists_confined_trajectory (F : ℝ → ℝ) (I k b z A C q₀ v₀ : ℝ)
     (hI : 0 < I) (hF : ContDiff ℝ 2 F) (hC : UniformCurvature F b z A C)
     (hg : 0 < z - |b| * A)
@@ -162,8 +120,6 @@ theorem exists_confined_trajectory (F : ℝ → ℝ) (I k b z A C q₀ v₀ : �
   refine ⟨ε,hε,q,v,hq,hv,fun t ht => ⟨(hd t ht).1,(hd t ht).2,?_,hconf t ht⟩⟩
   simpa [hq,hv] using he t ht
 
-#check potential_error_bound
-#check exists_confined_trajectory
 example : budget 2 1 (1/10) = (1/3000 : ℝ) := by norm_num [budget]
 assert_pure_kernel potential_error_identity
 assert_pure_kernel potential_error_bound

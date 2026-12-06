@@ -23,34 +23,7 @@ module
 
 public import PhysProof.ThirdParty.DeepMind.ConstructorTheory.PossibleTasks
 
-/-!
-# Symmetric Monoidal Category of Possible Tasks and Concrete Subcategories
-
-This module formalizes the symmetric monoidal category `(C, Σ, Γ)^✓` of possible tasks and its
-specialization to concrete set-based process theories from Proposition 3.4 of Gogioso,
-Wang-Maścianica, Waseem, Scandolo, and Coecke, *Constructor Theory as Process Theory*
-(`arXiv:2401.05364v1`, lines 427–446), under standard Lean axioms.
-
-## Main declarations
-
-* `PossibleTaskCat`, `possibleToRel`: the symmetric monoidal category of substrates and possible
-  tasks associated to any `S : ChoiceOfSubstrates C`, equipped with its faithful braided strong
-  monoidal embedding into `RelCat`.
-* `HasPointStates`, `concreteWideSubstrates`, `concreteChoiceOfSubstrates`, `concreteRelObjProp`,
-  `toConcreteSubstrate`, `concreteStateEquiv`, `concreteObjRelIso`, `possibleTasksRelSubSMC`:
-  specialization to concrete process theories `WideSubcategory P` on `Type u` and monoidal
-  substrate predicates `SigmaObj`, packaging possible tasks directly as a `RelSubSMC.{u}` of
-  `RelCat.{u}`.
-
-## Source correspondence
-
-* Section 3, Proposition 3.4 (lines 427–445): `PossibleTaskCat`, `possibleToRel`,
-  `concreteChoiceOfSubstrates`, and `possibleTasksRelSubSMC`.
-
-## Formalization Notes
-
-None in Section 3.
--/
+/-! Symmetric Monoidal Category of Possible Tasks and Concrete Subcategories — This module formalizes the symmetric monoidal category `(C, Σ, Γ)^✓` of possible tasks and its. -/
 
 public section
 
@@ -60,33 +33,23 @@ open CategoryTheory MonoidalCategory
 
 universe v u
 
-/-! ### The Symmetric Monoidal Category `PossibleTaskCat` and Its Embedding into `RelCat` -/
-
 section PossibleTaskCat
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [SymmetricCategory C]
 
-/-- Objects of the symmetric monoidal category `(C, Σ, Γ)^✓` of possible tasks for a choice of
-substrates `S : ChoiceOfSubstrates C`. -/
 @[ext]
 structure PossibleTaskCat (S : ChoiceOfSubstrates C) : Type u where
-  /-- The underlying substrate in `S.Substrate`. -/
   substrate : S.Substrate
 
 namespace PossibleTaskCat
 
 variable {S : ChoiceOfSubstrates C}
 
-/-- Morphisms in `PossibleTaskCat S` from `H` to `K` are tasks `S.stateObj H.substrate ⟶
-S.stateObj K.substrate` in `RelCat.{v}` that satisfy `IsPossibleTask`. -/
 @[ext]
 structure Hom (H K : PossibleTaskCat S) : Type v where
-  /-- The underlying conceivable task in `RelCat.{v}`. -/
   task : S.stateObj H.substrate ⟶ S.stateObj K.substrate
-  /-- Proof that `task` is possible under `S`. -/
   isPossible : IsPossibleTask S H.substrate K.substrate task
 
-/-- Category structure on `PossibleTaskCat S` with identity tasks and sequential composition. -/
 instance instCategory (S : ChoiceOfSubstrates C) : Category.{v} (PossibleTaskCat S) where
   Hom := Hom
   id H := ⟨𝟙 (S.stateObj H.substrate), IsPossibleTask.id S H.substrate⟩
@@ -103,8 +66,6 @@ instance instCategory (S : ChoiceOfSubstrates C) : Category.{v} (PossibleTaskCat
 
 end PossibleTaskCat
 
-/-- The canonical forgetful embedding `(C, Σ, Γ)^✓ ⥤ RelCat.{v}` sending each substrate `H` to its
-state set `S.stateObj H.substrate` and each possible task to its underlying relation. -/
 @[expose] def possibleToRel (S : ChoiceOfSubstrates C) : PossibleTaskCat S ⥤ RelCat.{v} where
   obj H := S.stateObj H.substrate
   map f := f.task
@@ -115,13 +76,11 @@ state set `S.stateObj H.substrate` and each possible task to its underlying rela
 @[simp] theorem possibleToRel_map (S : ChoiceOfSubstrates C) {H K : PossibleTaskCat S}
     (f : H ⟶ K) : (possibleToRel S).map f = f.task := rfl
 
-/-- The forgetful functor `possibleToRel S : PossibleTaskCat S ⥤ RelCat.{v}` is faithful. -/
 instance instFaithfulPossibleToRel (S : ChoiceOfSubstrates C) : (possibleToRel S).Faithful where
   map_injective h := PossibleTaskCat.Hom.ext h
 
 namespace PossibleTaskCat
 
-/-- Monoidal category data on `PossibleTaskCat S` induced by substrate tensor products. -/
 noncomputable instance instMonoidalCategoryStruct (S : ChoiceOfSubstrates C) :
     MonoidalCategoryStruct (PossibleTaskCat S) where
   tensorObj H K := ⟨H.substrate ⊗ K.substrate⟩
@@ -209,7 +168,6 @@ noncomputable instance instMonoidalCategoryStruct (S : ChoiceOfSubstrates C) :
     (ρ_ H).hom.task = (((S.tensorStateRelIso H.substrate (𝟙_ S.Substrate)).symm ≪≫
       (.refl _ ⊗ᵢ S.unitStateRelIso.symm)) ≪≫ ρ_ (S.stateObj H.substrate)).hom := rfl
 
-/-- Monoidal category coherence laws on `PossibleTaskCat S` transported along `possibleToRel S`. -/
 noncomputable instance instMonoidalCategory (S : ChoiceOfSubstrates C) :
     MonoidalCategory (PossibleTaskCat S) :=
   Monoidal.induced (possibleToRel S)
@@ -226,8 +184,6 @@ noncomputable instance instMonoidalCategory (S : ChoiceOfSubstrates C) :
 
 end PossibleTaskCat
 
-/-- Strong monoidal structure on the embedding `possibleToRel S : PossibleTaskCat S ⥤ RelCat.{v}`.
--/
 noncomputable instance instMonoidalPossibleToRel (S : ChoiceOfSubstrates C) :
     (possibleToRel S).Monoidal :=
   Functor.CoreMonoidal.toMonoidal
@@ -271,7 +227,6 @@ theorem possibleToRel_δ (S : ChoiceOfSubstrates C) (H K : PossibleTaskCat S) :
 
 namespace PossibleTaskCat
 
-/-- Braided monoidal structure on `PossibleTaskCat S` given by substrate swap tasks. -/
 noncomputable instance instBraidedCategory (S : ChoiceOfSubstrates C) :
     BraidedCategory (PossibleTaskCat S) :=
   BraidedCategory.ofFaithful (possibleToRel S)
@@ -317,7 +272,6 @@ noncomputable instance instBraidedCategory (S : ChoiceOfSubstrates C) :
 
 end PossibleTaskCat
 
-/-- Braided (symmetric) strong monoidal functor structure on `possibleToRel S`. -/
 noncomputable instance instBraidedPossibleToRel (S : ChoiceOfSubstrates C) :
     (possibleToRel S).Braided where
   braided H K := by
@@ -327,7 +281,6 @@ noncomputable instance instBraidedPossibleToRel (S : ChoiceOfSubstrates C) :
 
 namespace PossibleTaskCat
 
-/-- Symmetric monoidal category structure on `PossibleTaskCat S`. -/
 noncomputable instance instSymmetricCategory (S : ChoiceOfSubstrates C) :
     SymmetricCategory (PossibleTaskCat S) :=
   SymmetricCategory.ofFaithful (possibleToRel S)
@@ -335,8 +288,6 @@ noncomputable instance instSymmetricCategory (S : ChoiceOfSubstrates C) :
 end PossibleTaskCat
 
 end PossibleTaskCat
-
-/-! ### Concrete Set-Based Process Theories and `RelSubSMC` Specialization -/
 
 section ConcreteProcessTheory
 
@@ -352,23 +303,16 @@ private theorem typeState_ext {X : Type u} {ρ₁ ρ₂ : ProcessState (Type u) 
   ext u
   exact h
 
-/-- A concrete process property `P : MorphismProperty (Type u)` has point states if every map
-`𝟙_ (Type u) ⟶ X` belongs to `P`. -/
 class HasPointStates (P : MorphismProperty (Type u)) : Prop where
-  /-- Every point-state map `𝟙_ (Type u) ⟶ X` satisfies `P`. -/
   point_mem : ∀ {X : Type u} (ρ : 𝟙_ (Type u) ⟶ X), P ρ
 
-/-- The maximal morphism property `⊤` on `Type u` contains all point states. -/
 instance instHasPointStatesTop : HasPointStates (⊤ : MorphismProperty (Type u)) where
   point_mem _ := trivial
 
-/-- Substrate predicate on `WideSubcategory P` selecting objects satisfying `SigmaObj` whose
-elements are all preparable as point states `PUnit ⟶ X` in `P`. -/
 abbrev concreteWideSubstrates (P : MorphismProperty (Type u)) [P.IsStableUnderBraiding]
     (SigmaObj : ObjectProperty (Type u)) : ObjectProperty (WideSubcategory P) :=
   fun X => SigmaObj X.obj ∧ ∀ x : X.obj, P (TypeCat.ofHom fun _ : PUnit.{u + 1} => x)
 
-/-- Closure of `concreteWideSubstrates P SigmaObj` under the monoidal unit and tensor product. -/
 instance instIsMonoidalConcreteWideSubstrates (P : MorphismProperty (Type u))
     [P.IsStableUnderBraiding] (SigmaObj : ObjectProperty (Type u)) [SigmaObj.IsMonoidal] :
     (concreteWideSubstrates P SigmaObj).IsMonoidal where
@@ -387,9 +331,6 @@ instance instIsMonoidalConcreteWideSubstrates (P : MorphismProperty (Type u))
        exact heq ▸ P.comp_mem _ _ (P.leftUnitor_inv_mem _)
          (P.tensorHom_mem _ _ (h₁.2 x₁) (h₂.2 x₂))⟩
 
-/-- Choice of substrates `concreteChoiceOfSubstrates P SigmaObj : ChoiceOfSubstrates
-(WideSubcategory P)` on any concrete process theory `WideSubcategory P` (`P` braiding-stable on
-`Type u`) and monoidal `SigmaObj : ObjectProperty (Type u)`. -/
 @[expose] def concreteChoiceOfSubstrates (P : MorphismProperty (Type u)) [P.IsStableUnderBraiding]
     (SigmaObj : ObjectProperty (Type u)) [SigmaObj.IsMonoidal] :
     ChoiceOfSubstrates (WideSubcategory P) where
@@ -419,8 +360,6 @@ instance instIsMonoidalConcreteWideSubstrates (P : MorphismProperty (Type u))
     exact Prod.ext (wideState_ext (Prod.ext_iff.mp hval).1)
       (wideState_ext (Prod.ext_iff.mp hval).2)
 
-/-- Predicate on `RelCat.{u}` objects corresponding to substrates of
-`concreteChoiceOfSubstrates P SigmaObj`. -/
 abbrev concreteRelObjProp (P : MorphismProperty (Type u)) [P.IsStableUnderBraiding]
     (SigmaObj : ObjectProperty (Type u)) : ObjectProperty RelCat.{u} :=
   fun X => concreteWideSubstrates P SigmaObj ⟨asType X⟩
@@ -430,7 +369,6 @@ theorem concreteRelObjProp_iff_of_hasPointStates (P : MorphismProperty (Type u))
     (X : RelCat.{u}) : concreteRelObjProp P SigmaObj X ↔ SigmaObj (asType X) :=
   ⟨fun h => h.1, fun h => ⟨h, fun _ => HasPointStates.point_mem _⟩⟩
 
-/-- Monoidal closure of `concreteRelObjProp P SigmaObj` as an object property on `RelCat`. -/
 instance instIsMonoidalConcreteRelObjProp (P : MorphismProperty (Type u))
     [P.IsStableUnderBraiding] (SigmaObj : ObjectProperty (Type u)) [SigmaObj.IsMonoidal] :
     (concreteRelObjProp P SigmaObj).IsMonoidal where
@@ -438,15 +376,12 @@ instance instIsMonoidalConcreteRelObjProp (P : MorphismProperty (Type u))
   prop_tensor X Y hX hY :=
     (instIsMonoidalConcreteWideSubstrates P SigmaObj).prop_tensor ⟨asType X⟩ ⟨asType Y⟩ hX hY
 
-/-- Underlying substrate in `concreteChoiceOfSubstrates P SigmaObj` of an object `X` in
-`(concreteRelObjProp P SigmaObj).FullSubcategory`. -/
 abbrev toConcreteSubstrate (P : MorphismProperty (Type u)) [P.IsStableUnderBraiding]
     (SigmaObj : ObjectProperty (Type u)) [SigmaObj.IsMonoidal]
     (X : (concreteRelObjProp P SigmaObj).FullSubcategory) :
     (concreteChoiceOfSubstrates P SigmaObj).Substrate :=
   ⟨⟨asType X.obj⟩, X.property⟩
 
-/-- Canonical bijection `asType X.obj ≃ StateType (toConcreteSubstrate P SigmaObj X)`. -/
 def concreteStateEquiv (P : MorphismProperty (Type u)) [P.IsStableUnderBraiding]
     (SigmaObj : ObjectProperty (Type u)) [SigmaObj.IsMonoidal]
     (X : (concreteRelObjProp P SigmaObj).FullSubcategory) :
@@ -457,7 +392,6 @@ def concreteStateEquiv (P : MorphismProperty (Type u)) [P.IsStableUnderBraiding]
   left_inv _ := rfl
   right_inv _ := Subtype.ext (wideState_ext rfl)
 
-/-- Canonical isomorphism `X.obj ≅ stateObj (toConcreteSubstrate P SigmaObj X)` in `RelCat.{u}`. -/
 def concreteObjRelIso (P : MorphismProperty (Type u)) [P.IsStableUnderBraiding]
     (SigmaObj : ObjectProperty (Type u)) [SigmaObj.IsMonoidal]
     (X : (concreteRelObjProp P SigmaObj).FullSubcategory) :
@@ -526,8 +460,6 @@ private theorem concreteObjRelIso_tensor (P : MorphismProperty (Type u))
     rw [tensorState_def]
     rfl
 
-/-- Morphism property on `(concreteRelObjProp P SigmaObj).FullSubcategory` selecting tasks that are
-possible under `concreteChoiceOfSubstrates P SigmaObj`. -/
 def concreteRelHomProp (P : MorphismProperty (Type u)) [P.IsStableUnderBraiding]
     (SigmaObj : ObjectProperty (Type u)) [SigmaObj.IsMonoidal] :
     MorphismProperty (concreteRelObjProp P SigmaObj).FullSubcategory :=
@@ -667,7 +599,6 @@ private theorem rel_conj_braiding_hom {A₁ A₂ B₁ B₂ D₁ D₂ : RelCat.{u
         simp only [Iso.trans_inv, Iso.trans_hom, tensorIso_inv, tensorIso_hom, Category.assoc]
     _ = t₁.inv ≫ (β_ B₁ B₂).hom ≫ t₂.hom := by rw [hmid]
 
-/-- Stability of `concreteRelHomProp P SigmaObj` under monoidal structure and braidings. -/
 instance instBraidedConcreteRelHomProp (P : MorphismProperty (Type u))
     [P.IsStableUnderBraiding] (SigmaObj : ObjectProperty (Type u)) [SigmaObj.IsMonoidal] :
     (concreteRelHomProp P SigmaObj).IsStableUnderBraiding where
@@ -800,8 +731,6 @@ instance instBraidedConcreteRelHomProp (P : MorphismProperty (Type u))
       rel_conj_braiding_hom]
     exact IsPossibleTask.braiding _ _ _
 
-/-- Bundled symmetric monoidal subcategory `RelSubSMC.{u}` of `RelCat.{u}` consisting of possible
-tasks for the concrete process theory `WideSubcategory P` and substrate predicate `SigmaObj`. -/
 @[expose] def possibleTasksRelSubSMC (P : MorphismProperty (Type u)) [P.IsStableUnderBraiding]
     (SigmaObj : ObjectProperty (Type u)) [SigmaObj.IsMonoidal] : RelSubSMC.{u} where
   objProp := concreteRelObjProp P SigmaObj

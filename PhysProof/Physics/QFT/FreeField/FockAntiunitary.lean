@@ -1,17 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.FockSecondQuantization
 import PhysProof.Physics.QFT.FreeField.MassShellConjugation
 
-/-!
-# Constructed antiunitary on completed bosonic Fock space
-
-Conjugating coefficients and applying a one-particle antiunitary involution to
-all pure-tensor factors gives a norm-preserving map on the dense formal source.
-Its semilinear continuous extension is an actual antiunitary involution of the
-completed Fock Hilbert space. The vacuum and pure-tensor actions are earned.
-
-This leaf makes no assertion about preservation of completed particle sectors,
-the domain of an unbounded field, or a generic Wightman reconstruction.
--/
+/-! Constructed antiunitary on completed bosonic Fock space — Conjugating coefficients and applying a one-particle antiunitary involution to all pure-tensor factors gives. -/
 
 noncomputable section
 open scoped ComplexConjugate
@@ -54,8 +44,6 @@ variable (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteS
     inner ℂ (r • x) y = conj r * inner ℂ x y :=
   inner_smul_left (𝕜 := ℂ) (E := BoseFockSpace H) x y r
 
-/-- Pure-tensor inner products conjugate under the actual one-particle action,
-including tensors in different particle sectors. -/
 theorem inner_pureFock_conjugate (Θ : AntiunitaryInvolution H) (n m : ℕ)
     (v : Fin n → H) (w : Fin m → H) :
     inner ℂ (pureFock H n (fun i => Θ.toFun (v i)))
@@ -144,7 +132,6 @@ private theorem denseRange_tensorSource : DenseRange (tensorSource H) := by
   simp only [Submodule.span_univ, Submodule.top_coe]
   exact dense_univ
 
-/-- The continuous conjugate-linear extension from the actual dense tensor source. -/
 def lift (Θ : AntiunitaryInvolution H) : BoseFockSpace H →L⋆[ℂ] BoseFockSpace H :=
   (tensorTarget H Θ).extendOfNorm (tensorSource H)
 
@@ -153,7 +140,6 @@ private theorem lift_tensorSource (Θ : AntiunitaryInvolution H) (a : TensorInde
   apply LinearMap.extendOfNorm_eq (denseRange_tensorSource H)
   exact ⟨1, fun a => by simp only [one_mul, norm_tensorTarget, le_refl]⟩
 
-/-- Every completed pure tensor receives the actual one-particle action. -/
 theorem lift_pureFock (Θ : AntiunitaryInvolution H) (n : ℕ) (v : Fin n → H) :
     lift H Θ (pureFock H n v) = pureFock H n (fun i => Θ.toFun (v i)) := by
   have h := lift_tensorSource H Θ (Finsupp.single ⟨n, v⟩ 1)
@@ -161,7 +147,6 @@ theorem lift_pureFock (Θ : AntiunitaryInvolution H) (n : ℕ) (v : Fin n → H)
     tensorTarget_apply, Finsupp.sum_single_index (by rw [map_zero]; exact fock_zero_smul H _)] at h
   simpa only [map_one, fock_one_smul] using h
 
-/-- The completed Fock inner product is swapped. -/
 theorem lift_inner (Θ : AntiunitaryInvolution H) (x y : BoseFockSpace H) :
     inner ℂ (lift H Θ x) (lift H Θ y) = inner ℂ y x := by
   refine (denseRange_tensorSource H).induction_on₂ (isClosed_eq (by fun_prop)
@@ -170,7 +155,6 @@ theorem lift_inner (Θ : AntiunitaryInvolution H) (x y : BoseFockSpace H) :
   rw [lift_tensorSource, lift_tensorSource, inner_tensorTarget]
   exact inner_conj_symm (𝕜 := ℂ) (E := BoseFockSpace H) (tensorSource H b) (tensorSource H a)
 
-/-- Squaring the actual extension gives the identity on completed Fock space. -/
 @[simp] theorem lift_lift (Θ : AntiunitaryInvolution H) (x : BoseFockSpace H) :
     lift H Θ (lift H Θ x) = x := by
   refine (denseRange_tensorSource H).induction_on x (isClosed_eq (by fun_prop)
@@ -181,7 +165,6 @@ theorem lift_inner (Θ : AntiunitaryInvolution H) (x y : BoseFockSpace H) :
   simp only [Finsupp.sum, map_sum, map_smulₛₗ, lift_pureFock, Θ.involution,
     starRingEnd_self_apply, tensorSource, Finsupp.linearCombination_apply]
 
-/-- The constructed antiunitary involution on the full completed Fock space. -/
 def involution (Θ : AntiunitaryInvolution H) : AntiunitaryInvolution (BoseFockSpace H) where
   toFun := lift H Θ
   antilinear := by intros; simp only [map_add, map_smulₛₗ]
@@ -195,7 +178,6 @@ def involution (Θ : AntiunitaryInvolution H) : AntiunitaryInvolution (BoseFockS
 theorem lift_norm (Θ : AntiunitaryInvolution H) (x : BoseFockSpace H) :
     ‖lift H Θ x‖ = ‖x‖ := (involution H Θ).norm_map x
 
-/-- The imaginary vacuum is an actual nonzero vector that is negated, not fixed. -/
 theorem imaginary_vacuum_control (Θ : AntiunitaryInvolution H) :
     Complex.I • vacuum H ≠ 0 ∧
       lift H Θ (Complex.I • vacuum H) = -(Complex.I • vacuum H) ∧
@@ -217,7 +199,6 @@ theorem imaginary_vacuum_control (Θ : AntiunitaryInvolution H) :
     simpa [two_smul] using hs.symm
   exact hI ((smul_eq_zero.mp hz).resolve_left (by norm_num))
 
-/-- The construction instantiated on the actual massive scalar one-particle space. -/
 def massShell (m : ℝ) (hm : 0 < m) : AntiunitaryInvolution (ScalarFockSpace m hm) :=
   involution (OneParticleSpace m hm) (MassShellConjugation.involution m hm)
 
@@ -230,11 +211,6 @@ theorem massShell_pureFock (m : ℝ) (hm : 0 < m) (n : ℕ)
 theorem massShell_vacuum (m : ℝ) (hm : 0 < m) :
     (massShell m hm).toFun (vacuum (OneParticleSpace m hm)) = vacuum (OneParticleSpace m hm) :=
   lift_vacuum _ _
-
-#check lift
-#check involution
-#check massShell
-#check massShell_pureFock
 
 example : (massShell 1 one_pos).toFun (vacuum (OneParticleSpace 1 one_pos)) =
     vacuum (OneParticleSpace 1 one_pos) := massShell_vacuum 1 one_pos
@@ -260,9 +236,5 @@ assert_pure_kernel imaginary_vacuum_control
 assert_pure_kernel massShell
 assert_pure_kernel massShell_pureFock
 assert_pure_kernel massShell_vacuum
-
-#print axioms involution
-#print axioms massShell
-#print axioms imaginary_vacuum_control
 
 end PhysProof.FockAntiunitary

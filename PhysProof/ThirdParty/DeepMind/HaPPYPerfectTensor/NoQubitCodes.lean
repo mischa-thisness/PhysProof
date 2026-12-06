@@ -29,63 +29,7 @@ import Mathlib.Tactic.FinCases
 import TauCeti.RepresentationTheory.Compact.UnitaryModel
 import TauCeti.RepresentationTheory.SU2.Exhaustion
 
-/-!
-# Main No-Go Corollary: No Invariant Perfect Qubit Codes
-
-This module formalizes the main no-go corollary (`Chapters/nogo.tex`, Corollary 5.2, lines 29–40)
-and its accompanying sharpness and non-vacuity witnesses (`Chapters/sufficient_cond.tex`,
-line 100, and `Chapters/Limitations_on_spin.tex`, Example 3.4(2)) of Mansuroglu and Sahlmann
-(`arXiv:2210.02483v1`) under standard Lean axioms.
-
-## Main declarations
-
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.twoSpinSinglet`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.twoQubitLeftRightEquiv`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.exists_eq_smul_twoSpinSinglet_of_isInvariantTensor`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_of_isInvariantTensor_two`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.exists_nonzero_isInvariantPerfectTensor_two`:
-  explicit 2-qubit singlet state `twoSpinSinglet`, identification with the unique 2-valent bridge
-  state and the identity intertwiner, automatic perfectness, and existence/uniqueness of 2-valent
-  `SU(2)`-invariant perfect qubit tensors.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.even_valence_le_scott_of_isPerfectTensor`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.even_valence_le_six_of_isPerfectTensor_qubits`:
-  bridge from `IsPerfectTensor` to `Matrix.scottBound_even_of_isPerfectTensor`, yielding
-  `n ≤ 2 * ((d + 1) ^ 2 - 1)` for uniform local dimension `d + 1 ≥ 2` and `n ≤ 6` for qubits.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.valence_eq_two_of_isInvariantPerfectTensor_qubits`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.eq_zero_of_isInvariantPerfectTensor_qubits`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.no_invariant_perfect_qubit_code`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.eq_zero_of_isInvariantPerfectTensor_even_exists_qubit`:
-  main no-go results excluding nontrivial `SU(2)`-invariant perfect qubit tensors for all
-  `0 < n` with `n ≠ 2` (in particular `3 ≤ n` and `4 ≤ n`), and for even-valence mixed-spin
-  tensors with at least one qubit leg.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.exists_nonzero_isInvariantPerfectTensor_fin_three`:
-  non-vacuity witness of a nonzero 3-valent `SU(2)`-invariant perfect tensor on spins
-  `![1, 1, 2]` (`1/2 ⊗ 1/2 ⊗ 1`).
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.wheelFiveQubitState`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_wheelFiveQubitState`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.not_isInvariantTensor_wheelFiveQubitState`:
-  explicit 5-wheel 6-qubit graph state, proof of perfectness via `ZMod 2` rank checking, and proof
-  of non-invariance under any spin-`1/2` representation.
-
-## Source correspondence
-
-* `Chapters/nogo.tex`:
-  - Corollary 5.2 (lines 29–40): `twoSpinSinglet`,
-    `exists_eq_smul_twoSpinSinglet_of_isInvariantTensor`,
-    `even_valence_le_scott_of_isPerfectTensor`, `even_valence_le_six_of_isPerfectTensor_qubits`,
-    `valence_eq_two_of_isInvariantPerfectTensor_qubits`,
-    `eq_zero_of_isInvariantPerfectTensor_qubits`, `no_invariant_perfect_qubit_code`.
-* `Chapters/sufficient_cond.tex`:
-  - Line 100 (3-valent invariant perfect tensor witness):
-    `exists_nonzero_isInvariantPerfectTensor_fin_three`.
-* `Chapters/Limitations_on_spin.tex`:
-  - Example 3.4(2) (6-qubit non-invariant perfect tensor sharpness): `wheelFiveQubitState`,
-    `isPerfectTensor_wheelFiveQubitState`, `not_isInvariantTensor_wheelFiveQubitState`.
-
-## Formalization Notes
-
-None.
--/
+/-! Main No-Go Corollary: No Invariant Perfect Qubit Codes — This module formalizes the main no-go corollary (`Chapters/nogo.tex`, Corollary 5.2, lines 29–40). -/
 
 public section
 noncomputable section
@@ -94,8 +38,6 @@ open Finset Matrix TauCeti TauCeti.SU2
 open scoped InnerProductSpace
 
 namespace PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor
-
-/-! ### 1. Two-Valent Uniqueness, Identity Intertwiner, and Existence -/
 
 section TwoValentQubits
 
@@ -138,26 +80,21 @@ private lemma exists_qubit_siteTransport (n : ℕ)
   choose V hV1 hV2 hint using hV_ex
   exact ⟨V, hV1, hV2, hint⟩
 
-/-- The canonical 2-qubit `SU(2)` singlet state `τ ↦ leviCivita (τ 0) (τ 1)`. -/
 def twoSpinSinglet : EuclideanSpace ℂ (Fin 2 → Fin 2) :=
   WithLp.toLp 2 fun τ ↦ leviCivita (τ 0) (τ 1)
 
-/-- Definitional expansion of `twoSpinSinglet`. -/
 theorem twoSpinSinglet_def :
     twoSpinSinglet = WithLp.toLp 2 fun τ ↦ leviCivita (τ 0) (τ 1) := by rfl
 
-/-- Entrywise evaluation of `twoSpinSinglet`. -/
 @[simp, grind =]
 theorem twoSpinSinglet_apply (τ : Fin 2 → Fin 2) :
     twoSpinSinglet.ofLp τ = leviCivita (τ 0) (τ 1) := by rfl
 
-/-- `twoSpinSinglet` is nonzero. -/
 theorem twoSpinSinglet_ne_zero : twoSpinSinglet ≠ 0 := by
   intro h0
   have h := congrArg (fun v : EuclideanSpace ℂ (Fin 2 → Fin 2) ↦ v.ofLp ![0, 1]) h0
   simp [twoSpinSinglet_apply] at h
 
-/-- Identification of `twoSpinSinglet` with the unique 2-qubit bridge basis ket. -/
 theorem twoSpinSinglet_eq_bridgeKet :
     twoSpinSinglet = bridgeKet (⟨1, .base, .base⟩ : BridgeIndex 0 0) := by
   ext σ
@@ -227,13 +164,11 @@ theorem twoSpinSinglet_eq_bridgeKet :
     rw [h0, zero_mul]
   · intro hnot; exact absurd (Finset.mem_univ x₀) hnot
 
-/-- `twoSpinSinglet` is `SU(2)`-invariant under `stdSpinHalf`. -/
 theorem isInvariantTensor_twoSpinSinglet :
     IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) twoSpinSinglet := by
   rw [twoSpinSinglet_eq_bridgeKet]
   exact isInvariantTensor_bridgeKet ⟨1, .base, .base⟩
 
-/-- `twoSpinSinglet` is a perfect 2-qubit tensor. -/
 theorem isPerfectTensor_twoSpinSinglet : IsPerfectTensor (d := fun _ ↦ 1) twoSpinSinglet := by
   rw [isPerfectTensor_iff]
   intro A hA
@@ -292,14 +227,11 @@ theorem isPerfectTensor_twoSpinSinglet : IsPerfectTensor (d := fun _ ↦ 1) twoS
         a₂ ⟨1, Finset.mem_singleton_self 1⟩ = u₂
       fin_cases u₁ <;> fin_cases u₂ <;> simp
 
-/-- `twoSpinSinglet` is a 2-valent `SU(2)`-invariant perfect qubit tensor under `stdSpinHalf`. -/
 theorem isInvariantPerfectTensor_twoSpinSinglet :
     IsInvariantPerfectTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) twoSpinSinglet :=
   (isInvariantPerfectTensor_iff _ _).mpr
     ⟨isInvariantTensor_twoSpinSinglet, isPerfectTensor_twoSpinSinglet⟩
 
-/-- Canonical unitary identification between the singleton left qubit `{0}` and right qubit `{1}`
-inside `Fin 2`. -/
 def twoQubitLeftRightEquiv :
     EuclideanSpace ℂ (∀ _ : ({0} : Finset (Fin 2)), Fin 2) ≃ₗᵢ[ℂ]
       EuclideanSpace ℂ (∀ _ : {i : Fin 2 // i ∉ ({0} : Finset (Fin 2))}, Fin 2) where
@@ -334,7 +266,6 @@ def twoQubitLeftRightEquiv :
       EuclideanSpace.norm_sq_eq]
     exact Equiv.sum_comp e fun a ↦ ‖v.ofLp a‖ ^ 2
 
-/-- Entrywise evaluation of `intertwinerOfTensor {0} (fun _ ↦ leviCivita) twoSpinSinglet`. -/
 theorem intertwinerOfTensor_twoSpinSinglet_apply
     (v : EuclideanSpace ℂ (∀ _ : ({0} : Finset (Fin 2)), Fin 2))
     (b : ∀ _ : {i : Fin 2 // i ∉ ({0} : Finset (Fin 2))}, Fin 2) :
@@ -382,7 +313,6 @@ theorem intertwinerOfTensor_twoSpinSinglet_apply
     simp [hx]
   · intro hnot; exact absurd (Finset.mem_univ _) hnot
 
-/-- The index-raised intertwiner of `twoSpinSinglet` equals `twoQubitLeftRightEquiv`. -/
 theorem intertwinerOfTensor_twoSpinSinglet_eq :
     intertwinerOfTensor (d := fun _ ↦ 1) ({0} : Finset (Fin 2)) (fun _ ↦ leviCivita)
         twoSpinSinglet =
@@ -391,8 +321,6 @@ theorem intertwinerOfTensor_twoSpinSinglet_eq :
   ext b
   exact intertwinerOfTensor_twoSpinSinglet_apply v b
 
-/-- After canonical leg identification `twoQubitLeftRightEquiv`, the index-raised intertwiner of
-`twoSpinSinglet` equals the identity map `LinearMap.id`. -/
 theorem intertwinerOfTensor_twoSpinSinglet_comp_symm :
     twoQubitLeftRightEquiv.symm.toLinearMap ∘ₗ
         intertwinerOfTensor (d := fun _ ↦ 1) ({0} : Finset (Fin 2)) (fun _ ↦ leviCivita)
@@ -402,8 +330,6 @@ theorem intertwinerOfTensor_twoSpinSinglet_comp_symm :
   refine LinearMap.ext fun v ↦ ?_
   exact twoQubitLeftRightEquiv.symm_apply_apply v
 
-/-- Every `SU(2)`-invariant 2-qubit tensor on `stdSpinHalf` is a scalar multiple of
-`twoSpinSinglet`. -/
 theorem exists_eq_smul_twoSpinSinglet_of_isInvariantTensor
     {I : EuclideanSpace ℂ (Fin 2 → Fin 2)}
     (hI : IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) I) :
@@ -417,8 +343,6 @@ theorem exists_eq_smul_twoSpinSinglet_of_isInvariantTensor
   rw [huniv, Finset.sum_singleton, ← twoSpinSinglet_eq_bridgeKet] at hsum
   exact hsum
 
-/-- Automatic perfectness of 2-valent `SU(2)`-invariant qubit tensors: for arbitrary unitary
-site representations `π i ≃ symPower 1` on `Fin 2`, every `SU(2)`-invariant tensor is perfect. -/
 theorem isPerfectTensor_of_isInvariantTensor_two
     {π : ∀ _ : Fin 2, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin 2))}
     (hπu : ∀ i, ContRepresentation.IsUnitary (π i))
@@ -436,8 +360,6 @@ theorem isPerfectTensor_of_isInvariantTensor_two
     exact isPerfectTensor_smul c isPerfectTensor_twoSpinSinglet
   exact (isPerfectTensor_siteTransport_iff (d := fun _ ↦ 1) hV1 hV2 I).mp hperf_std
 
-/-- Existence and uniqueness up to scale of a nonzero 2-qubit `SU(2)`-invariant perfect tensor
-for any unitary site representations `π i ≃ symPower 1`. -/
 theorem exists_unique_up_to_smul_isInvariantPerfectTensor_two
     {π : ∀ _ : Fin 2, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin 2))}
     (hπu : ∀ i, ContRepresentation.IsUnitary (π i))
@@ -469,7 +391,6 @@ theorem exists_unique_up_to_smul_isInvariantPerfectTensor_two
     rw [map_sub, map_smul, hc, htr, sub_self]
   exact sub_eq_zero.mp ((siteTransport_eq_zero_iff (d := fun _ ↦ 1) hV1 (I - c • I₀)).mp hzero)
 
-/-- Existence of a nonzero 2-qubit `SU(2)`-invariant perfect tensor on `stdSpinHalf`. -/
 theorem exists_nonzero_isInvariantPerfectTensor_two :
     ∃ (π : ∀ _ : Fin 2, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin 2)))
       (I : EuclideanSpace ℂ (Fin 2 → Fin 2)),
@@ -483,12 +404,8 @@ theorem exists_nonzero_isInvariantPerfectTensor_two :
 
 end TwoValentQubits
 
-/-! ### 2. Scott Bound Bridge and Main No-Go Results -/
-
 section NoGoQubitCodes
 
-/-- General Scott bound bridge: any nontrivial even-valence perfect tensor on `n` legs of uniform
-local dimension `d + 1 ≥ 2` satisfies `n ≤ 2 * ((d + 1) ^ 2 - 1)`. -/
 theorem even_valence_le_scott_of_isPerfectTensor {n d : ℕ} (hd : 1 ≤ d) (heven : Even n)
     {I : EuclideanSpace ℂ (Fin n → Fin (d + 1))} (hI_ne : I ≠ 0)
     (hI : IsPerfectTensor (d := fun _ ↦ d) I) :
@@ -513,15 +430,12 @@ theorem even_valence_le_scott_of_isPerfectTensor {n d : ℕ} (hd : 1 ≤ d) (hev
     (fun _ ↦ Fintype.card_fin (d + 1)) (by simpa [Fintype.card_fin] using heven) hψ0 hperf
   simpa [Fintype.card_fin] using hbound
 
-/-- Qubit Scott bound: any nontrivial even-valence perfect qubit tensor satisfies `n ≤ 6`. -/
 theorem even_valence_le_six_of_isPerfectTensor_qubits {n : ℕ} (heven : Even n)
     {I : EuclideanSpace ℂ (Fin n → Fin 2)} (hI_ne : I ≠ 0)
     (hI : IsPerfectTensor (d := fun _ ↦ 1) I) :
     n ≤ 6 :=
   even_valence_le_scott_of_isPerfectTensor (d := 1) le_rfl heven hI_ne hI
 
-/-- Every nontrivial `SU(2)`-invariant perfect qubit tensor of positive valence `0 < n` must
-have valence `n = 2`. -/
 theorem valence_eq_two_of_isInvariantPerfectTensor_qubits {n : ℕ} (hn : 0 < n)
     {π : ∀ _ : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin 2))}
     (hπu : ∀ i, ContRepresentation.IsUnitary (π i))
@@ -546,8 +460,6 @@ theorem valence_eq_two_of_isInvariantPerfectTensor_qubits {n : ℕ} (hn : 0 < n)
     subst h6
     exact hI_ne (eq_zero_of_isInvariantPerfectTensor_six_qubits_uniform hπu hπe hI)
 
-/-- Every `SU(2)`-invariant perfect qubit tensor of valence `0 < n` with `n ≠ 2` vanishes
-identically. -/
 theorem eq_zero_of_isInvariantPerfectTensor_qubits {n : ℕ} (hn : 0 < n) (hn2 : n ≠ 2)
     {π : ∀ _ : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin 2))}
     (hπu : ∀ i, ContRepresentation.IsUnitary (π i))
@@ -558,9 +470,6 @@ theorem eq_zero_of_isInvariantPerfectTensor_qubits {n : ℕ} (hn : 0 < n) (hn2 :
   by_contra hI_ne
   exact hn2 (valence_eq_two_of_isInvariantPerfectTensor_qubits hn hπu hπe hI hI_ne)
 
-/-- Main no-go result for invariant perfect qubit codes: for every valence `3 ≤ n` (in
-particular `4 ≤ n`) and any unitary site representations `π i ≃ symPower 1`, every
-`SU(2)`-invariant perfect qubit tensor vanishes identically. -/
 theorem no_invariant_perfect_qubit_code {n : ℕ} (hn : 3 ≤ n)
     {π : ∀ _ : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin 2))}
     (hπu : ∀ i, ContRepresentation.IsUnitary (π i))
@@ -570,8 +479,6 @@ theorem no_invariant_perfect_qubit_code {n : ℕ} (hn : 3 ≤ n)
     I = 0 :=
   eq_zero_of_isInvariantPerfectTensor_qubits (by omega) (by omega) hπu hπe hI
 
-/-- Mixed-spin extension for even valence: if `Even n`, `0 < n`, `n ≠ 2`, and at least one leg
-carries a qubit (`∃ i₀, d i₀ = 1`), then every `SU(2)`-invariant perfect tensor vanishes. -/
 theorem eq_zero_of_isInvariantPerfectTensor_even_exists_qubit {n : ℕ}
     (heven : Even n) (hn : 0 < n) (hn2 : n ≠ 2) {d : Fin n → ℕ}
     {π : ∀ i : Fin n, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
@@ -589,8 +496,6 @@ theorem eq_zero_of_isInvariantPerfectTensor_even_exists_qubit {n : ℕ}
   exact hI_ne (eq_zero_of_isInvariantPerfectTensor_qubits hn hn2 hπu hπe hI)
 
 end NoGoQubitCodes
-
-/-! ### 3. Three-Valent Non-Vacuity Witness and Five-Wheel Six-Qubit Graph State -/
 
 section SharpnessWitnesses
 
@@ -643,9 +548,6 @@ private def singletonTensorActionEquiv {n : ℕ} {d : Fin n → ℕ}
   rw [hprod]
   rfl
 
-/-- Sharpness witness for odd valence and mixed spins: there exist continuous unitary site
-representations `π i ≃ symPower (![1, 1, 2] i)` and a **nonzero** 3-valent `SU(2)`-invariant
-perfect tensor `I ≠ 0` on `1/2 ⊗ 1/2 ⊗ 1`. -/
 theorem exists_nonzero_isInvariantPerfectTensor_fin_three :
     ∃ (π : ∀ i : Fin 3, ContRepresentation ℂ SU2
         (EuclideanSpace ℂ (Fin ((![1, 1, 2] : Fin 3 → ℕ) i + 1))))
@@ -725,8 +627,6 @@ theorem exists_nonzero_isInvariantPerfectTensor_fin_three :
     isPerfectTensor_of_isInvariantTensor_fin_three hπu hπe hI_inv
   exact ⟨π, I, hπc, hπu, hπe, hI_ne, (isInvariantPerfectTensor_iff π I).mpr ⟨hI_inv, hI_perf⟩⟩
 
-/-- Unnormalized 5-wheel 6-qubit graph state (`AME(6, 2)`) on `EuclideanSpace ℂ (Fin 6 → Fin 2)`,
-with hub vertex `0` and 5-cycle `1—2—3—4—5—1`. -/
 def wheelFiveQubitState : EuclideanSpace ℂ (Fin 6 → Fin 2) :=
   WithLp.toLp 2 fun τ ↦
     (-1 : ℂ) ^
@@ -734,7 +634,6 @@ def wheelFiveQubitState : EuclideanSpace ℂ (Fin 6 → Fin 2) :=
         (τ 1).val * (τ 2).val + (τ 2).val * (τ 3).val + (τ 3).val * (τ 4).val +
         (τ 4).val * (τ 5).val + (τ 5).val * (τ 1).val)
 
-/-- Definitional expansion of `wheelFiveQubitState`. -/
 theorem wheelFiveQubitState_def :
     wheelFiveQubitState = WithLp.toLp 2 fun τ ↦
       (-1 : ℂ) ^
@@ -743,7 +642,6 @@ theorem wheelFiveQubitState_def :
           (τ 4).val * (τ 5).val + (τ 5).val * (τ 1).val) := by
   rfl
 
-/-- Entrywise evaluation of `wheelFiveQubitState`. -/
 @[simp, grind =]
 theorem wheelFiveQubitState_apply (τ : Fin 6 → Fin 2) :
     wheelFiveQubitState.ofLp τ =
@@ -753,7 +651,6 @@ theorem wheelFiveQubitState_apply (τ : Fin 6 → Fin 2) :
           (τ 4).val * (τ 5).val + (τ 5).val * (τ 1).val) := by
   rfl
 
-/-- `wheelFiveQubitState` is nonzero. -/
 theorem wheelFiveQubitState_ne_zero : wheelFiveQubitState ≠ 0 := by
   intro h0
   have h := congrArg (fun v : EuclideanSpace ℂ (Fin 6 → Fin 2) ↦ v.ofLp (fun _ ↦ 0)) h0
@@ -896,8 +793,6 @@ private lemma wheelAdj_full_column_rank (A : Finset (Fin 6)) (hA : 2 * A.card �
   change 4 ≤ S.card at h4
   omega
 
-/-- `wheelFiveQubitState` is a perfect 6-qubit tensor (`IsPerfectTensor wheelFiveQubitState`),
-satisfying `(I_A)† I_A = 2 ^ (6 - |A|) • 1` for every bipartition `2 * A.card ≤ 6`. -/
 theorem isPerfectTensor_wheelFiveQubitState :
     IsPerfectTensor (d := fun _ ↦ 1) wheelFiveQubitState := by
   rw [isPerfectTensor_iff]
@@ -1016,8 +911,6 @@ theorem isPerfectTensor_wheelFiveQubitState :
       Finset.prod_eq_zero (Finset.mem_univ ⟨j₀, hj₀⟩) (by simp [w, hne])
     rw [hprod0, mul_zero]
 
-/-- `wheelFiveQubitState` is not `SU(2)`-invariant under any continuous unitary spin-`1/2` site
-representations `π i ≃ symPower 1`. -/
 theorem not_isInvariantTensor_wheelFiveQubitState
     {π : ∀ _ : Fin 6, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin 2))}
     (hπu : ∀ i, ContRepresentation.IsUnitary (π i))
@@ -1028,7 +921,6 @@ theorem not_isInvariantTensor_wheelFiveQubitState
     (eq_zero_of_isInvariantPerfectTensor_six_qubits_uniform hπu hπe
       ((isInvariantPerfectTensor_iff _ _).mpr ⟨hinv, isPerfectTensor_wheelFiveQubitState⟩))
 
-/-- Specialization of `not_isInvariantTensor_wheelFiveQubitState` to `stdSpinHalf`. -/
 theorem not_isInvariantTensor_wheelFiveQubitState_stdSpinHalf :
     ¬ IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) wheelFiveQubitState :=
   not_isInvariantTensor_wheelFiveQubitState

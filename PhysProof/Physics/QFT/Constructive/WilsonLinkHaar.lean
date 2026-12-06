@@ -1,17 +1,8 @@
 import PhysProof.Physics.QFT.Constructive.WilsonLinkReflection
 import Mathlib.MeasureTheory.Group.Prod
 
-/-!
-# Doubled Haar coordinates for link reflection
+/-! Doubled Haar coordinates for link reflection — Each crossing normal link is reconstructed from two independent Haar half-links. -/
 
-Each crossing normal link is reconstructed from two independent Haar half-links.
-The positive half has internal normal links based at level one, tangential links
-at levels one and two, and half-links indexed by the sites on those two levels.
-The reconstruction retains the original Wilson law exactly through a proved
-pushforward; no reflection-positivity premise enters this measure construction.
--/
-
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.WilsonLinkHaar
 
@@ -21,7 +12,6 @@ open scoped ENNReal
 
 variable {N d : ℕ}
 
-/-- Stored links lying wholly in the positive half of the side-four torus. -/
 def Internal (ν : Fin d) (e : Edge d 4) : Prop :=
   if e.2 = ν then e.1 ν = 1 else e.1 ν = 1 ∨ e.1 ν = 2
 
@@ -34,15 +24,12 @@ abbrev BoundarySite (ν : Fin d) := {x : Site d 4 // x ν = 1 ∨ x ν = 2}
 abbrev HalfEdge (ν : Fin d) := InternalEdge ν ⊕ BoundarySite ν
 abbrev HalfConfig (N : ℕ) (ν : Fin d) := ConfigSpace N (HalfEdge ν)
 
-/-- Internal-link restriction of a half configuration. -/
 def internal {ν : Fin d} (X : HalfConfig N ν) (e : InternalEdge ν) : GaugeGroup N :=
   X (.inl e)
 
-/-- Half-link restriction, oriented from a fixed midpoint into the positive half. -/
 def boundary {ν : Fin d} (X : HalfConfig N ν) (p : BoundarySite ν) : GaugeGroup N :=
   X (.inr p)
 
-/-- Product Haar on the independent coordinates of one half. -/
 def halfMeasure (N : ℕ) (ν : Fin d) : Measure (HalfConfig N ν) :=
   configMeasure N (HalfEdge ν)
 
@@ -51,7 +38,6 @@ instance halfMeasure_isProbability (N : ℕ) (ν : Fin d) :
   unfold halfMeasure
   infer_instance
 
-/-- Stored normal links crossing one of the two reflection cuts. -/
 def Crossing (ν : Fin d) (e : Edge d 4) : Prop :=
   e.2 = ν ∧ (e.1 ν = 0 ∨ e.1 ν = 2)
 
@@ -61,7 +47,6 @@ instance (ν : Fin d) : DecidablePred (Crossing ν) := fun _ => by
 
 abbrev CrossingEdge (ν : Fin d) := {e : Edge d 4 // Crossing ν e}
 
-/-- Stored full-link label associated to a positive boundary endpoint. -/
 def crossEdge (ν : Fin d) (p : BoundarySite ν) : Edge d 4 :=
   (if p.1 ν = 1 then back p.1 ν else p.1, ν)
 
@@ -71,7 +56,6 @@ theorem crossEdge_crossing (ν : Fin d) (p : BoundarySite ν) :
   · simp [Crossing, crossEdge, h, back]
   · simp [Crossing, crossEdge, h, show (2 : ZMod 4) ≠ 1 by decide]
 
-/-- Select the positive endpoint of a crossing edge. -/
 def crossEndpoint (ν : Fin d) (e : CrossingEdge ν) : BoundarySite ν :=
   ⟨if e.1.1 ν = 0 then shift e.1.1 ν else e.1.1, by
     rcases e.2.2 with h | h
@@ -98,7 +82,6 @@ theorem crossEdge_crossEndpoint (ν : Fin d) (e : CrossingEdge ν) :
         show (2 : ZMod 4) ≠ 0 by decide]
   · exact e.2.1.symm
 
-/-- Exact correspondence of the two cuts with their positive boundary endpoints. -/
 def crossingEdgeEquiv (ν : Fin d) : BoundarySite ν ≃ CrossingEdge ν where
   toFun p := ⟨crossEdge ν p, crossEdge_crossing ν p⟩
   invFun := crossEndpoint ν
@@ -124,7 +107,6 @@ private theorem four_tangent (z : ZMod 4) :
     (1 - z = 1 ∨ 1 - z = 2) ↔ ¬ (z = 1 ∨ z = 2) := by
   revert z; decide
 
-/-- The reflected internal links are exactly the links outside the cuts and the positive half. -/
 theorem internal_reflect_iff (ν : Fin d) (e : Edge d 4) :
     Internal ν (linkReflectEdge ν e) ↔ ¬ Crossing ν e ∧ ¬ Internal ν e := by
   by_cases h : e.2 = ν
@@ -143,7 +125,6 @@ theorem linkReflectEdge_crossing (ν : Fin d) (e : Edge d 4) (h : Crossing ν e)
 
 abbrev FullIndex (ν : Fin d) := BoundarySite ν ⊕ (InternalEdge ν ⊕ InternalEdge ν)
 
-/-- All original edge labels, with a positive boundary endpoint used for each cut. -/
 def splitEdge (ν : Fin d) : FullIndex ν → Edge d 4
   | .inl p => crossEdge ν p
   | .inr (.inl e) => e.1
@@ -192,22 +173,17 @@ theorem splitEdge_bijective (ν : Fin d) : Function.Bijective (splitEdge ν) := 
 def splitEdgeEquiv (ν : Fin d) : FullIndex ν ≃ Edge d 4 :=
   Equiv.ofBijective (splitEdge ν) (splitEdge_bijective ν)
 
-/-- The stored crossing link is the product of its two half transports. The
-second cut has the reverse stored orientation. -/
 def crossingValue (ν : Fin d) (p : BoundarySite ν) (x y : GaugeGroup N) : GaugeGroup N :=
   if p.1 ν = 1 then y⁻¹ * x else x⁻¹ * y
 
-/-- Crossing variables and the two raw internal-link families. -/
 abbrev FullData (N : ℕ) (ν : Fin d) :=
   ConfigSpace N (BoundarySite ν) ×
     (ConfigSpace N (InternalEdge ν) × ConfigSpace N (InternalEdge ν))
 
-/-- Retain the independent internal data and multiply the crossing half-links. -/
 def halfData (ν : Fin d) (Z : HalfConfig N ν × HalfConfig N ν) : FullData N ν :=
   (fun p => crossingValue ν p (boundary Z.1 p) (boundary Z.2 p),
     internal Z.1, internal Z.2)
 
-/-- The crossing-product map takes independent probability Haar variables to Haar. -/
 theorem measurePreserving_crossingValue (ν : Fin d) (p : BoundarySite ν) :
     MeasurePreserving (fun z : GaugeGroup N × GaugeGroup N => crossingValue ν p z.1 z.2)
       ((suHaar N).prod (suHaar N)) (suHaar N) := by
@@ -219,7 +195,6 @@ theorem measurePreserving_crossingValue (ν : Fin d) (p : BoundarySite ν) :
       (measurePreserving_snd (μ := suHaar N) (ν := suHaar N)).comp
         (measurePreserving_prod_inv_mul (suHaar N) (suHaar N))
 
-/-- Exact finite-product disintegration after multiplication of the crossing halves. -/
 theorem measurePreserving_halfData (ν : Fin d) :
     MeasurePreserving (halfData (N := N) ν)
       ((halfMeasure N ν).prod (halfMeasure N ν))
@@ -239,7 +214,6 @@ theorem measurePreserving_halfData (ν : Fin d) :
     (ν := configMeasure N (BoundarySite ν))
   exact h4.comp (h3.comp (h2.comp h1))
 
-/-- Orient the negative normal links according to configuration reflection. -/
 def orient (ν : Fin d) (i : FullIndex ν) (g : GaugeGroup N) : GaugeGroup N :=
   match i with
   | .inr (.inr e) => if e.1.2 = ν then g⁻¹ else g
@@ -270,7 +244,6 @@ def orientEquiv (ν : Fin d) (i : FullIndex ν) : GaugeGroup N ≃ᵐ GaugeGroup
   measurable_toFun := (continuous_orient ν i).measurable
   measurable_invFun := (continuous_orient ν i).measurable
 
-/-- Full configurations in crossing, positive, and reflected-positive coordinates. -/
 def splitConfigEquiv (ν : Fin d) : ConfigSpace N (Edge d 4) ≃ᵐ FullData N ν :=
   (MeasurableEquiv.piCongrLeft (fun _ => GaugeGroup N) (splitEdgeEquiv ν)).symm |>.trans
     ((MeasurableEquiv.piCongrRight (orientEquiv ν)).trans
@@ -312,7 +285,6 @@ theorem measurePreserving_splitConfig (ν : Fin d) :
       (fun _ : InternalEdge ν ⊕ InternalEdge ν => suHaar N))
   exact h4.comp (h3.comp (h2.comp h1))
 
-/-- Reconstruct the genuine full torus configuration from its two half-configurations. -/
 def glue (ν : Fin d) (X Y : HalfConfig N ν) : ConfigSpace N (Edge d 4) :=
   (splitConfigEquiv ν).symm (halfData ν (X, Y))
 
@@ -342,7 +314,6 @@ theorem glue_cross_two (ν : Fin d) (X Y : HalfConfig N ν) (p : BoundarySite ν
   have hn : p.1 ν ≠ 1 := by rw [hp]; decide
   simpa only [crossEdge, crossingValue, if_neg hn] using glue_cross ν X Y p
 
-/-- The redundant doubled coordinates reproduce the original product-Haar law exactly. -/
 theorem measurePreserving_glue (ν : Fin d) :
     MeasurePreserving (fun Z : HalfConfig N ν × HalfConfig N ν => glue ν Z.1 Z.2)
       ((halfMeasure N ν).prod (halfMeasure N ν)) (configMeasure N (Edge d 4)) :=
@@ -356,7 +327,6 @@ theorem glue_negative_internal (ν : Fin d) (X Y : HalfConfig N ν) (e : Interna
   · simpa only [linkReflectConfig, if_pos hd, inv_inv] using congrArg Inv.inv h
   · simpa only [linkReflectConfig, if_neg hd] using h
 
-/-- Reconstruction is continuous jointly in the two compact half-configurations. -/
 theorem continuous_glue (ν : Fin d) :
     Continuous (fun Z : HalfConfig N ν × HalfConfig N ν => glue ν Z.1 Z.2) := by
   apply continuous_pi
@@ -390,7 +360,6 @@ theorem crossingValue_swap (ν : Fin d) (p : BoundarySite ν) (x y : GaugeGroup 
     crossingValue ν p y x = (crossingValue ν p x y)⁻¹ := by
   by_cases h : p.1 ν = 1 <;> simp [crossingValue, h]
 
-/-- The actual link reflection exchanges the two doubled halves. -/
 theorem linkReflectConfig_glue (ν : Fin d) (X Y : HalfConfig N ν) :
     linkReflectConfig ν (glue ν X Y) = glue ν Y X := by
   apply (splitConfigEquiv ν).injective
@@ -411,7 +380,6 @@ theorem linkReflectConfig_glue (ν : Fin d) (X Y : HalfConfig N ν) :
         linkReflectConfig ν (glue ν Y X) e
       rw [linkReflectConfig_involutive, glue_internal, glue_reflected_internal]
 
-/-- A convenient positive-half completion, with all unused half coordinates set to one. -/
 def completion (ν : Fin d) (X : HalfConfig N ν) : ConfigSpace N (Edge d 4) :=
   glue ν X 1
 
@@ -426,7 +394,6 @@ theorem continuous_completion (ν : Fin d) : Continuous (completion (N := N) ν)
       (continuous_const : Continuous (fun _ : HalfConfig N ν => (1 : HalfConfig N ν))))
   exact h
 
-/-- Transport any measurable real observable through the noninjective reconstruction. -/
 theorem integral_glue (ν : Fin d) (F : ConfigSpace N (Edge d 4) → ℝ) (hF : Measurable F) :
     (∫ Z, F (glue ν Z.1 Z.2) ∂((halfMeasure N ν).prod (halfMeasure N ν))) =
       ∫ U, F U ∂(configMeasure N (Edge d 4)) := by
@@ -440,7 +407,6 @@ theorem integrable_glue_iff (ν : Fin d) (F : ConfigSpace N (Edge d 4) → ℝ)
       Integrable F (configMeasure N (Edge d 4)) :=
   (measurePreserving_glue ν).integrable_comp hF.aestronglyMeasurable
 
-/-- The density in doubled coordinates has the original Wilson partition function. -/
 theorem partitionZ_glue (ν : Fin d) (β : ℝ) :
     partitionZ ((halfMeasure N ν).prod (halfMeasure N ν))
       (fun Z => wilsonGibbsAction (torusPlaquettes d 4) (glue ν Z.1 Z.2)) β =
@@ -448,7 +414,6 @@ theorem partitionZ_glue (ν : Fin d) (β : ℝ) :
   exact integral_glue ν _
     ((measurable_const.mul (continuous_wilsonGibbsAction _).measurable).exp)
 
-/-- The normalized Wilson density on the redundant doubled Haar space. -/
 def doubledGibbs (ν : Fin d) (β : ℝ) : Measure (HalfConfig N ν × HalfConfig N ν) :=
   gibbsMeasure ((halfMeasure N ν).prod (halfMeasure N ν))
     (fun Z => wilsonGibbsAction (torusPlaquettes d 4) (glue ν Z.1 Z.2)) β
@@ -458,8 +423,6 @@ instance doubledGibbs_isProbability (ν : Fin d) (β : ℝ) :
   exact gibbsMeasure_isProbability _ _
     ((continuous_wilsonGibbsAction _).comp (continuous_glue ν)) β
 
-/-- Reconstruction also preserves the actual normalized interacting Wilson law,
-for every real coupling. This is a change of variables, with no positivity premise. -/
 theorem measurePreserving_glue_wilsonGibbs (ν : Fin d) (β : ℝ) :
     MeasurePreserving (fun Z : HalfConfig N ν × HalfConfig N ν => glue ν Z.1 Z.2)
       (doubledGibbs ν β) (wilsonGibbs (torusPlaquettes d 4) β) := by
@@ -495,7 +458,6 @@ theorem integrable_glue_wilsonGibbs_iff (ν : Fin d) (β : ℝ)
       Integrable F (wilsonGibbs (torusPlaquettes d 4) β) :=
   (measurePreserving_glue_wilsonGibbs ν β).integrable_comp hF.aestronglyMeasurable
 
-/-- Bounded measurable observables are integrable on both sides of the transport. -/
 theorem bounded_integral_glue_wilsonGibbs (ν : Fin d) (β : ℝ)
     (F : ConfigSpace N (Edge d 4) → ℝ) (hF : Measurable F) (M : ℝ)
     (hM : ∀ U, |F U| ≤ M) :
@@ -510,7 +472,6 @@ theorem bounded_integral_glue_wilsonGibbs (ν : Fin d) (β : ℝ)
   exact ⟨hi, (integrable_glue_wilsonGibbs_iff ν β F hF).mpr hi,
     integral_glue_wilsonGibbs ν β F hF⟩
 
-/-- Actual Wilson expectations as density-weighted doubled Haar integrals. -/
 theorem integral_wilsonGibbs_glue_density (ν : Fin d) (β : ℝ)
     (F : ConfigSpace N (Edge d 4) → ℝ) (hF : Measurable F) :
     (∫ U, F U ∂wilsonGibbs (torusPlaquettes d 4) β) =
@@ -522,7 +483,6 @@ theorem integral_wilsonGibbs_glue_density (ν : Fin d) (β : ℝ)
   exact (integral_glue ν _
     (((measurable_const.mul (continuous_wilsonGibbsAction _).measurable).exp).mul hF)).symm
 
-/-- A common boundary factor, with identity internal links, is redundant in doubled coordinates. -/
 def constantBoundaryHalf (ν : Fin d) (g : GaugeGroup N) : HalfConfig N ν :=
   Sum.elim (fun _ => 1) (fun _ => g)
 
@@ -541,7 +501,6 @@ theorem glue_constantBoundaryHalf (ν : Fin d) (g : GaugeGroup N) :
     rw [glue_negative_internal]
     simp [internal, constantBoundaryHalf]
 
-/-- The SU(2), four-dimensional reconstruction really is noninjective. -/
 theorem glue_not_injective :
     ¬ Function.Injective (fun Z : HalfConfig 2 (0 : Fin 4) × HalfConfig 2 (0 : Fin 4) =>
       glue (0 : Fin 4) Z.1 Z.2) := by
@@ -564,11 +523,6 @@ example (β : ℝ) :
       glue (0 : Fin 4) Z.1 Z.2) (doubledGibbs 0 β)
         (wilsonGibbs (torusPlaquettes 4 4) β) :=
   measurePreserving_glue_wilsonGibbs 0 β
-
-#check @measurePreserving_glue
-#check @linkReflectConfig_glue
-#check @measurePreserving_glue_wilsonGibbs
-#check @integral_wilsonGibbs_glue_density
 
 assert_pure_kernel Internal
 assert_pure_kernel InternalEdge
@@ -645,9 +599,5 @@ assert_no_sorry linkReflectConfig_glue
 assert_no_sorry measurePreserving_glue_wilsonGibbs
 assert_no_sorry integral_wilsonGibbs_glue_density
 assert_no_sorry glue_not_injective
-
-#print axioms measurePreserving_glue
-#print axioms measurePreserving_glue_wilsonGibbs
-#print axioms glue_not_injective
 
 end PhysProof.WilsonLinkHaar

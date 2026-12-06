@@ -1,14 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarSpatialExponentialClustering
 import PhysProof.Physics.QFT.Axioms.MinkowskiCausal
 
-/-!
-# Actual frame covariance and the limit of a common time-collar strategy
-
-Simultaneous Poincare transformations preserve the actual bounded-observable
-covariance estimate. The geometric obstruction below concerns only an attempted
-inference from invariant pairwise distance to one common unit-timelike collar;
-it does not refute the original Haag--Kastler mass-gap statement.
--/
+/-! Simultaneous Poincare transformations preserve the actual bounded-observable covariance estimate. -/
 
 noncomputable section
 open Set Filter
@@ -18,20 +11,15 @@ namespace PhysProof.FreeScalarLorentzFrameClustering
 open BoseFockSpace FreeScalarVacuumAlgebraNet FreeScalarCompactLocalMode
 open FreeScalarLocalityBoundaryMatching FreeScalarSpatialExponentialClustering
 
-/-- The actual affine spacetime map underlying `poincareActOnRegion`. -/
 def pointAction (g : PoincareCover) (x : MinkowskiSpace) : MinkowskiSpace :=
   lorentzAction (sl2c_to_lorentz g.2) x + g.1
 
-/-- Definitional identity: `pointAction` names the affine map already used by
-`poincareActOnRegion`. This only unfolds that construction; metric and boundedness
-content is proved separately below. -/
 theorem region_eq_image (g : PoincareCover) (O : Set MinkowskiSpace) :
     poincareActOnRegion g O = pointAction g '' O := rfl
 
 theorem pointAction_continuous (g : PoincareCover) : Continuous (pointAction g) :=
   (continuous_const.matrix_mulVec continuous_id).add continuous_const
 
-/-- The transformed local regions are still bounded. -/
 theorem transformed_bounded (g : PoincareCover) {O : Set MinkowskiSpace}
     (hO : Bornology.IsBounded O) : Bornology.IsBounded (poincareActOnRegion g O) := by
   rw [region_eq_image]
@@ -60,7 +48,6 @@ theorem pointAction_square (g : PoincareCover) (x y : MinkowskiSpace) :
       lorentzInner (x - y) (x - y) := by
   rw [pointAction_sub, lorentz_inner_map]
 
-/-- The transformed time axis is an actual unit timelike direction. -/
 def frameTime (g : PoincareCover) : MinkowskiSpace :=
   lorentzAction (sl2c_to_lorentz g.2) (Pi.single 0 1)
 
@@ -77,7 +64,6 @@ theorem pointAction_add_time (g : PoincareCover) (x : MinkowskiSpace) (t : ℝ) 
     Matrix.mulVec_smul]
   abel
 
-/-- Directional translation of a region, with the direction stated explicitly. -/
 def directionTranslate (u : MinkowskiSpace) (t : ℝ) (O : Set MinkowskiSpace) :
     Set MinkowskiSpace := (fun x => x + t • u) '' O
 
@@ -90,7 +76,6 @@ theorem frame_direction_translate (g : PoincareCover) (t : ℝ) (O : Set Minkows
   funext x
   exact (pointAction_add_time g x t).symm
 
-/-- The transformed boxes retain their earned collar along the transformed time axis. -/
 theorem transformed_boxes_collar (g : PoincareCover) {L : ℝ} (hL : 4 < L)
     (t : ℝ) (ht : |t| < L - 4) :
     directionTranslate (frameTime g) t (poincareActOnRegion g (translatedBox L)) ⊆
@@ -102,7 +87,6 @@ theorem transformed_boxes_collar (g : PoincareCover) {L : ℝ} (hL : 4 < L)
   rw [pointAction_square]
   exact translatedBox_time_collar hL t ht hy x hx
 
-/-- A common unit-timelike collar would require spacelike separation throughout this interval. -/
 def HasDirectionCollar (O V : Set MinkowskiSpace) (u : MinkowskiSpace) (r : ℝ) : Prop :=
   ∀ t : ℝ, |t| < r → directionTranslate u t V ⊆ causalComplement O
 
@@ -112,7 +96,6 @@ theorem square_add_direction (q u : MinkowskiSpace) (t : ℝ) :
   simp only [lorentzInner_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   ring
 
-/-- Two individually unit-spacelike points with opposite time components. -/
 def obstructionPlus : MinkowskiSpace := ![(3 / 4 : ℝ), 5 / 4, 0, 0]
 
 def obstructionMinus : MinkowskiSpace := ![(-3 / 4 : ℝ), 5 / 4, 0, 0]
@@ -156,7 +139,6 @@ theorem obstruction_shift {q u : MinkowskiSpace}
     rw [square_add_direction, hq, hu]
     nlinarith
 
-/-- Every original invariant-distance premise holds at d=1 for the two-point region. -/
 theorem obstruction_all_pairs :
     obstructionRegion ⊆ causalComplement {0} ∧
       ∀ x ∈ ({0} : Set MinkowskiSpace), ∀ y ∈ obstructionRegion,
@@ -175,8 +157,6 @@ theorem obstruction_all_pairs :
     · rw [mem_singleton_iff.mp hy]
       norm_num [lorentzInner_apply, obstructionMinus, Matrix.cons_val_two, Matrix.cons_val_three]
 
-/-- No choice of unit timelike direction supplies a common radius-one collar.
-This is a geometric obstruction to that proof strategy, not to HK clustering. -/
 theorem no_common_unit_time_collar (u : MinkowskiSpace) (hu : lorentzInner u u = -1) :
     ¬ HasDirectionCollar {0} obstructionRegion u 1 := by
   intro hc
@@ -191,12 +171,10 @@ theorem no_common_unit_time_collar (u : MinkowskiSpace) (hu : lorentzInner u u =
   rw [sub_zero] at hpos
   linarith
 
-/-- In particular, no time axis obtained from a public Poincare frame supplies this collar. -/
 theorem no_common_frame_time_collar (g : PoincareCover) :
     ¬ HasDirectionCollar {0} obstructionRegion (frameTime g) 1 :=
   no_common_unit_time_collar _ (frameTime_unit g)
 
-/-- A single rational spacelike point admits a proper unit-timelike collar. -/
 def singletonTime : MinkowskiSpace := ![(5 / 4 : ℝ), 3 / 4, 0, 0]
 
 theorem singleton_control :
@@ -216,7 +194,6 @@ theorem singleton_control :
   have hs := (sq_lt_sq₀ (abs_nonneg t) (by norm_num : (0 : ℝ) ≤ 1)).mpr ht
   nlinarith [sq_abs t]
 
-/-- A rational proper orthochronous boost realizing the singleton's adapted time axis. -/
 def singletonBoost : RestrictedLorentzGroup :=
   ⟨!![(5 / 4 : ℝ), 3 / 4, 0, 0; 3 / 4, 5 / 4, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1], by
     constructor
@@ -243,7 +220,6 @@ theorem singletonBoost_axes :
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- Actual local transport under an arbitrary public Poincare transformation. -/
 def transform (g : PoincareCover) (O : Set MinkowskiSpace) (A : regionAlgebra m hm O) :
     regionAlgebra m hm (poincareActOnRegion g O) :=
   ⟨conjugation m hm g A, conjugation_mem m hm g A.property⟩
@@ -262,7 +238,6 @@ theorem norm_transform (g : PoincareCover) (O : Set MinkowskiSpace)
       ‖(A : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm)‖ :=
   norm_conjugation m hm g A
 
-/-- The coefficient is formed from actual observables in the two transformed regions. -/
 def frameCovariance (g : PoincareCover) (A B : regionAlgebra m hm box) (L : ℝ) : ℂ :=
   vacuumState m hm
     (embed m hm (poincareActOnRegion g box) (transform m hm g box A) *
@@ -277,7 +252,6 @@ theorem frameCovariance_eq (g : PoincareCover) (A B : regionAlgebra m hm box) (L
   simp only [frameCovariance, embed_transform, embed_translate,
     ← map_mul, vacuumState_invariant, covariance]
 
-/-- Simultaneous Poincare transformation preserves the full quantitative estimate. -/
 theorem frameCovariance_le_exp (g : PoincareCover) (A B : regionAlgebra m hm box) (L : ℝ) :
     ‖frameCovariance m hm g A B L‖ ≤
       ‖(A : ScalarFockSpace m hm →L[ℂ] ScalarFockSpace m hm)‖ *
@@ -290,7 +264,6 @@ theorem frameCovariance_tendsto_zero (g : PoincareCover) (A B : regionAlgebra m 
     Tendsto (frameCovariance m hm g A B) atTop (𝓝 0) :=
   (covariance_tendsto_zero m hm A B).congr (fun L => (frameCovariance_eq m hm g A B L).symm)
 
-/-- The actual transformed star correlation, with both operators transformed together. -/
 def frameStarCorrelation (g : PoincareCover) (C : regionAlgebra m hm box) (L : ℝ) : ℂ :=
   vacuumState m hm (star (action m hm g (embed m hm box C)) *
     action m hm g (action m hm (spatialElement L) (embed m hm box C)))
@@ -299,7 +272,6 @@ theorem frameStarCorrelation_eq (g : PoincareCover) (C : regionAlgebra m hm box)
     frameStarCorrelation m hm g C L = starCorrelation m hm C L := by
   simp only [frameStarCorrelation, ← map_star, ← map_mul, vacuumState_invariant, starCorrelation]
 
-/-- Positive variance and nonscalarity are properties of the actual transformed local operator. -/
 theorem transform_control (g : PoincareCover) (C : regionAlgebra m hm box)
     (hC : vacuumState m hm (embed m hm box C) = 0)
     (hp : 0 < (vacuumState m hm (star (embed m hm box C) * embed m hm box C)).re) :
@@ -319,8 +291,6 @@ theorem transform_control (g : PoincareCover) (C : regionAlgebra m hm box)
     exact hp
   exact ⟨hz, hpos, nonscalar_of_positive_variance m hm _ _ hz hpos⟩
 
-/-- One genuine observable supplies nonzero-at-zero, positive-variance clustering
-in every simultaneous public Poincare frame. -/
 theorem nontrivial_frame_control :
     ∃ C : regionAlgebra m hm box,
       vacuumState m hm (embed m hm box C) = 0 ∧
@@ -342,11 +312,6 @@ theorem nontrivial_frame_control :
   · intro L
     simpa only [frameStarCorrelation_eq] using hb L
   · exact ht.congr (fun L => (frameStarCorrelation_eq m hm g C L).symm)
-
-#check transformed_boxes_collar
-#check no_common_unit_time_collar
-#check frameCovariance_le_exp
-#check nontrivial_frame_control
 
 assert_pure_kernel pointAction
 assert_pure_kernel region_eq_image
@@ -387,12 +352,5 @@ assert_pure_kernel frameStarCorrelation
 assert_pure_kernel frameStarCorrelation_eq
 assert_pure_kernel transform_control
 assert_pure_kernel nontrivial_frame_control
-#print axioms transformed_boxes_collar
-#print axioms no_common_unit_time_collar
-#print axioms no_common_frame_time_collar
-#print axioms singleton_control
-#print axioms singletonBoost_axes
-#print axioms frameCovariance_le_exp
-#print axioms nontrivial_frame_control
 
 end PhysProof.FreeScalarLorentzFrameClustering

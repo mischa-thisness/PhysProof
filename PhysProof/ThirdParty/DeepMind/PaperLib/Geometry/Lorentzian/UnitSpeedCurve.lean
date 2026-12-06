@@ -22,20 +22,7 @@ import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
 import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
 
-/-!
-# Unit-Speed Reparametrization of Locally Lipschitz Causal Curves
-
-Riemannian arc-length reparametrization for locally Lipschitz future-pointing causal curves and
-locally Lipschitz piecewise causal curves on smooth Lorentzian manifolds: every such curve on
-`[a, b]` admits a monotone reparametrization onto `[0, L]` (`0 < L`) that is `1`-Lipschitz into
-`WithMetric g_R`, preserves the respective locally Lipschitz causal property, and has Riemannian
-path length `ENNReal.ofReal (t - s)` on every subinterval `[s, t] ⊆ [0, L]`.
-
-## Main declarations
-
-* `TauCeti.Manifold.exists_unitSpeed_reparam_isLipFutureCausalCurveOn`
-* `TauCeti.Manifold.exists_unitSpeed_reparam_isLipPiecewiseCausalCurveOn`
--/
+/-! Unit-Speed Reparametrization of Locally Lipschitz Causal Curves — Riemannian arc-length reparametrization for locally Lipschitz future-pointing causal curves and. -/
 
 public section
 
@@ -715,10 +702,6 @@ private theorem exists_unitSpeed_reparam_of_isLocalLipschitzCurveOn [T2Space X]
     fun t ht ↦ ⟨hℓ_image ▸ mem_image_of_mem ℓ ht, hφℓ ht⟩,
     fun s hs ↦ ⟨hφ_mem hs, hℓφ hs⟩, hℓ_null, hγ₀_lip, hae_s⟩
 
-/-- Every locally Lipschitz future-pointing causal curve on `[a, b]` admits a monotone
-reparametrization onto `[0, L]` (`0 < L`) that is `1`-Lipschitz into `WithMetric g_R`, locally
-Lipschitz future-pointing causal, and of unit `g_R`-speed (`pathELength = ENNReal.ofReal (t - s)`
-on every `[s, t] ⊆ [0, L]`). -/
 theorem exists_unitSpeed_reparam_isLipFutureCausalCurveOn [T2Space X] [PreconnectedSpace X]
     [I.Boundaryless] {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ_or : TimeOrientation g)
@@ -768,9 +751,6 @@ theorem exists_unitSpeed_reparam_isLipFutureCausalCurveOn [T2Space X] [Preconnec
     hγ₀_fc, hγ₀_lip,
     fun s t hs _ ht ↦ pathELength_eq_ofReal_sub_of_unitSpeed_ae g_R hs ht hunit⟩
 
-/-- Every locally Lipschitz piecewise causal curve on `[a, b]` admits a monotone reparametrization
-onto `[0, L]` (`0 < L`) that is `1`-Lipschitz into `WithMetric g_R`, locally Lipschitz piecewise
-causal, and of unit `g_R`-speed (`pathELength = ENNReal.ofReal (t - s)` on `[s, t] ⊆ [0, L]`). -/
 theorem exists_unitSpeed_reparam_isLipPiecewiseCausalCurveOn [T2Space X] [PreconnectedSpace X]
     [I.Boundaryless] {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ_or : TimeOrientation g)

@@ -35,29 +35,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Minimizing
 import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
 import TauCeti.Geometry.Manifold.Riemannian.WithMetric.Basic
 
-/-!
-# Orthogonal Flow of Cauchy Temporal Functions and Smooth Spacetime Splitting
-
-Given a smooth Cauchy temporal function `T : Y → ℝ` on a connected Hausdorff second-countable
-smooth `(n + 1)`-dimensional Lorentzian manifold `(Y, g, τ)`, this module proves that the
-lapse-normalized past-gradient vector field `V(y) = -temporalLapse(g, T, y) • lorentzGrad(g, T, y)`
-is complete, translates `T` at unit speed (`T(Φ_t(y)) = T(y) + t`), and induces a global smooth
-spacetime splitting `h : M × ℝ ≃ₘ^∞ Y` over the smooth `n`-dimensional zero-level Cauchy
-hypersurface `M = T⁻¹({0})`.
-
-## Main declarations
-
-* `Lorentzian.IsSmoothCauchyTemporalFunction`, `Lorentzian.isSmoothCauchyTemporalFunction_def`,
-  `Lorentzian.isSmoothCauchyTemporalFunction_iff`: smooth temporal functions diverging to `±∞`
-  along every inextendible piecewise-smooth future-pointing causal curve.
-* `Lorentzian.IsSmoothCauchyTemporalFunction.lt_of_isFutureCausalCurveOn`,
-  `Lorentzian.IsSmoothCauchyTemporalFunction.isCauchySurface_preimage`: strict causal monotonicity
-  and Cauchy-surface property of every level set `T ⁻¹' {t}`.
-* `Lorentzian.hasSmoothSpacetimeSplitting_of_isSmoothCauchyTemporalFunction`: orthogonal global
-  flow splitting `M × ℝ ≃ₘ^∞ Y` from any smooth Cauchy temporal function.
-* `Lorentzian.minkowski_snd_isSmoothCauchyTemporalFunction`: non-vacuity witness on `2`-dimensional
-  Minkowski space.
--/
+/-! Orthogonal Flow of Cauchy Temporal Functions and Smooth Spacetime Splitting — Given a smooth Cauchy temporal function `T : Y → ℝ` on a connected Hausdorff second-countable. -/
 
 public section
 
@@ -77,17 +55,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
 
-/-- A smooth scalar function `T : X → ℝ` on a time-oriented Lorentzian manifold `(X, g, τ)` is a
-**smooth Cauchy temporal function** if `T` is a smooth temporal function (`-∇_g T` is everywhere
-future-pointing timelike) and `T ∘ γ` diverges to `±∞` at `±∞` along every inextendible
-piecewise-smooth future-pointing causal curve `γ`. -/
 def IsSmoothCauchyTemporalFunction {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ : TimeOrientation g) (T : X → ℝ) : Prop :=
   IsTemporalFunction τ T ∧
     ∀ γ : ℝ → X, IsInextendibleFutureCausalCurve τ γ →
       Tendsto (T ∘ γ) atTop atTop ∧ Tendsto (T ∘ γ) atBot atBot
 
-/-- Unfolding lemma for `Lorentzian.IsSmoothCauchyTemporalFunction`. -/
 theorem isSmoothCauchyTemporalFunction_def {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ : TimeOrientation g) (T : X → ℝ) :
     IsSmoothCauchyTemporalFunction τ T ↔
@@ -105,8 +78,6 @@ theorem isSmoothCauchyTemporalFunction_iff {g : ContMDiffNondegenerateMetric (I 
           Tendsto (T ∘ γ) atTop atTop ∧ Tendsto (T ∘ γ) atBot atBot :=
   Iff.rfl
 
-/-- Along any piecewise-smooth future-pointing causal curve `γ` on `[a, b]`, a smooth Cauchy
-temporal function strictly increases (`T (γ a) < T (γ b)`). -/
 theorem IsSmoothCauchyTemporalFunction.lt_of_isFutureCausalCurveOn {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ : TimeOrientation g} {T : X → ℝ} (hT : IsSmoothCauchyTemporalFunction τ T)
@@ -139,7 +110,6 @@ theorem IsSmoothCauchyTemporalFunction.lt_of_isFutureCausalCurveOn {n : ℕ}
     exact hT.1.mvfderiv_pos_of_isFutureCausalVector hg (hvel s (Ioo_subset_Icc_self hs))
   exact hmono (left_mem_Icc.mpr huv.le) (right_mem_Icc.mpr huv.le) huv
 
-/-- Every level set `T ⁻¹' {t}` of a smooth Cauchy temporal function is a Cauchy surface. -/
 theorem IsSmoothCauchyTemporalFunction.isCauchySurface_preimage {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} (hg : IsLorentzianMetric n g)
     {τ : TimeOrientation g} {T : X → ℝ} (hT : IsSmoothCauchyTemporalFunction τ T) (t : ℝ) :
@@ -160,8 +130,6 @@ theorem IsSmoothCauchyTemporalFunction.isCauchySurface_preimage {n : ℕ}
   exact ⟨s₀, hs₀, fun s hs ↦ hstrict.injective ((mem_singleton_iff.mp hs).trans hs₀.symm)⟩
 
 end GeneralModel
-
-/-! ### Orthogonal Flow and Global Spacetime Splitting -/
 
 section OrthogonalFlowSplitting
 
@@ -206,7 +174,6 @@ private theorem mvfderiv_normalizedTemporalField
     temporalLapse_def]
   field_simp [hne]
 
-/-- Auxiliary `g_R`-unit rescaling of `normalizedTemporalField` used to establish completeness. -/
 private def riemannianUnitTemporalField
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -511,16 +478,10 @@ private theorem isCompleteVectorField_normalizedTemporalField
     change sV (σ u) • ((sV (σ u))⁻¹ • V (σ u)) = V (σ u)
     rw [smul_smul, mul_inv_cancel₀ (hsV_pos (σ u)).ne', one_smul]
 
-/-- Wrapper copy of the zero-level slice `{y : Y // T y = 0}` carrying the `EuclideanSpace`
-smooth manifold structure transported from `TauCeti.regularLevelChartedSpace`. -/
 private structure ZeroSlice {Y : Type u} (T : Y → ℝ) : Type u where
   val : Y
   prop : T val = 0
 
-/-- **Orthogonal global flow splitting from a smooth Cauchy temporal function.**
-Every connected Hausdorff second-countable smooth `(n + 1)`-manifold `Y` equipped with a
-Lorentzian metric `g` of signature `(n, 1)`, a time orientation `τ`, and a smooth Cauchy temporal
-function `T : Y → ℝ` admits a smooth spacetime splitting `h : M × ℝ ≃ₘ^∞ Y`. -/
 theorem hasSmoothSpacetimeSplitting_of_isSmoothCauchyTemporalFunction {n : ℕ}
     {Y : Type u} [TopologicalSpace Y] [T2Space Y] [SecondCountableTopology Y] [ConnectedSpace Y]
     [ChartedSpace (EuclideanSpace ℝ (Fin (n + 1))) Y] [IsManifold (𝓡 (n + 1)) ∞ Y]
@@ -780,10 +741,6 @@ theorem hasSmoothSpacetimeSplitting_of_isSmoothCauchyTemporalFunction {n : ℕ}
 
 end OrthogonalFlowSplitting
 
-/-! ### Non-Vacuity Witness on Minkowski Space -/
-
-/-- The time coordinate `Prod.snd : ℝ × ℝ → ℝ` on `2`-dimensional Minkowski space
-`(ℝ × ℝ, dx² - dt², ∂_t)` is a smooth Cauchy temporal function. -/
 theorem minkowski_snd_isSmoothCauchyTemporalFunction :
     IsSmoothCauchyTemporalFunction minkowskiTimeOrientation2 (Prod.snd : ℝ × ℝ → ℝ) := by
   obtain ⟨hsteep, -, -⟩ := minkowski_snd_steepTemporal_and_wickMetric

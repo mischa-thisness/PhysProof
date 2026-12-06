@@ -19,33 +19,9 @@ rewrote module imports/namespaces to `PhysProof.ThirdParty.DeepMind.*`.
 
 import PhysProof.ThirdParty.DeepMind.Lean4Lean.Typing
 
-/-!
-# Metatheory of the Typing Judgment (Section 2.3)
-
-This module formalizes all proved structural metatheorems of Section 2.3 (`main.tex:223-295`)
-of Mario Carneiro, *Lean4Lean: Verifying a Typechecker for Lean, in Lean* (`arXiv:2403.14064`):
-
-- Lemma 2.1 (`lem:closedN`, `main.tex:225-240`):
-  1. `VEnv.IsDefEq.closedN` — closedness of typed terms and types.
-  2. `VEnv.IsDefEq.weakN` — context weakening.
-  3. `VEnv.IsDefEq.instL` — universe level instantiation.
-  4. `VEnv.IsDefEq.instN` / `VEnv.IsDefEq.instN_zero` — term substitution.
-- Lemma 2.2 (`lem:defeqDF_l`, `main.tex:242-247`): `VEnv.IsDefEq.defeqDF_l` — context conversion.
-- Lemma 2.3 (`lem:forallE_inv`, `main.tex:249-259`): `VEnv.HasType.forallE_inv` and
-  `VEnv.HasType.forallE_isType` — inversion of dependent product types.
-- Lemma 2.4 (`lem:sort_inv`, `main.tex:261-266`): `VEnv.HasType.sort_inv` and
-  `VEnv.HasType.sort_self` — inversion of universe sorts.
-- Theorem 2.5 (`thm:isType`, `main.tex:268-277`): `VEnv.IsDefEq.isType` / `VEnv.HasType.isType`
-  — regularity (types of typed expressions are valid types in well-formed contexts).
-- Lemma 2.6 (`lem:instDF`, `main.tex:279-294`): `VEnv.IsDefEq.instDF` — congruence of
-  substitution under definitional equality (with explicit `E.OnCtx n Γ` as required by its
-  invocation of Theorem 2.5), together with `instDF_fails_without_ctxWF`, a counterexample in
-  `VEnv.empty` showing context well-formedness cannot be omitted.
--/
+/-! Metatheory of the Typing Judgment (Section 2.3) — This module formalizes all proved structural metatheorems of Section 2.3 (`main.tex:223-295`). -/
 
 namespace PhysProof.ThirdParty.DeepMind.Lean4Lean
-
-/-! ### Lemma 2.1(1): Closedness (`lem:closedN`, `main.tex:227,235`) -/
 
 private def EnvClosed (E : VEnv) : Prop :=
   (∀ c ci, E.constants c = some (some ci) → ci.type.ClosedN 0) ∧
@@ -144,29 +120,19 @@ private theorem ordered_envClosed {E : VEnv} (hE : E.Ordered) : EnvClosed E := b
       have h2 := isDefEq_closedN_aux ih .nil ((VEnv.hasType_iff).mp hr)
       exact ⟨h1.1, h2.1, h1.2.2⟩
 
-/-- Every constant type in an ordered environment is closed (`ClosedN 0`). -/
 theorem VEnv.Ordered.const_closedN {E : VEnv} (hE : E.Ordered) {c : Lean.Name} {ci : VConstant}
     (hc : E.constants c = some (some ci)) : ci.type.ClosedN 0 :=
   (ordered_envClosed hE).1 c ci hc
 
-/-- Every extra definitional equality in an ordered environment has closed terms and type. -/
 theorem VEnv.Ordered.defeq_closedN {E : VEnv} (hE : E.Ordered) {df : VDefEq}
     (hdf : df ∈ E.defeqs) : df.lhs.ClosedN 0 ∧ df.rhs.ClosedN 0 ∧ df.type.ClosedN 0 :=
   (ordered_envClosed hE).2 df hdf
 
-/-- **Lemma 2.1(1)** (`lem:closedN`, `IsDefEq.closedN`, `main.tex:227,235`): in a well-formed
-environment and closed context `Γ`, every derivable `Γ ⊢ e₁ ≡ e₂ : α` has `e₁`, `e₂`, and `α`
-closed at `Γ.length`. -/
 theorem VEnv.IsDefEq.closedN {E : VEnv} {n : ℕ} {Γ : List VExpr} {e₁ e₂ A : VExpr}
     (hE : E.Ordered) (hΓ : CtxClosed Γ) (h : E.IsDefEq n Γ e₁ e₂ A) :
     e₁.ClosedN Γ.length ∧ e₂.ClosedN Γ.length ∧ A.ClosedN Γ.length :=
   isDefEq_closedN_aux (ordered_envClosed hE) hΓ h
 
-/-! ### Lemma 2.1(2): Weakening (`lem:closedN`, `IsDefEq.weakN`, `main.tex:228,236`) -/
-
-/-- **Lemma 2.1(2)** (`lem:closedN`, `IsDefEq.weakN`, `main.tex:228,236`): context weakening.
-If `Γ, Γ' ⊢ e₁ ≡ e₂ : α` in an ordered environment, then `Γ, Δ, Γ' ⊢ e₁ ≡ e₂ : α` (with free
-de Bruijn indices lifted across `Δ`). -/
 theorem VEnv.IsDefEq.weakN {E : VEnv} {n m k : ℕ} {Γ₁ Γ₂ : List VExpr} {e₁ e₂ A : VExpr}
     (hE : E.Ordered) (hW : WeakN m k Γ₁ Γ₂) (h : E.IsDefEq n Γ₁ e₁ e₂ A) :
     E.IsDefEq n Γ₂ (e₁.liftN m k) (e₂.liftN m k) (A.liftN m k) := by
@@ -241,13 +207,11 @@ theorem VEnv.IsDefEq.weakN {E : VEnv} {n m k : ℕ} {Γ₁ Γ₂ : List VExpr} {
     rw [hl', hr', hty']
     exact .extra hdf hls hlen
 
-/-- Weakening specialized to `HasType`. -/
 theorem VEnv.HasType.weakN {E : VEnv} {n m k : ℕ} {Γ₁ Γ₂ : List VExpr} {e A : VExpr}
     (hE : E.Ordered) (hW : WeakN m k Γ₁ Γ₂) (h : E.HasType n Γ₁ e A) :
     E.HasType n Γ₂ (e.liftN m k) (A.liftN m k) :=
   (VEnv.hasType_iff).mpr (VEnv.IsDefEq.weakN hE hW ((VEnv.hasType_iff).mp h))
 
-/-- Weakening specialized to `IsType`. -/
 theorem VEnv.IsType.weakN {E : VEnv} {n m k : ℕ} {Γ₁ Γ₂ : List VExpr} {A : VExpr}
     (hE : E.Ordered) (hW : WeakN m k Γ₁ Γ₂) (h : E.IsType n Γ₁ A) :
     E.IsType n Γ₂ (A.liftN m k) := by
@@ -256,17 +220,12 @@ theorem VEnv.IsType.weakN {E : VEnv} {n m k : ℕ} {Γ₁ Γ₂ : List VExpr} {A
   simp only [VExpr.liftN_sort] at hw
   exact (VEnv.isType_iff).mpr ⟨l, hw⟩
 
-/-- Weakening specialized to `IsDefEqU`. -/
 theorem VEnv.IsDefEqU.weakN {E : VEnv} {n m k : ℕ} {Γ₁ Γ₂ : List VExpr} {e₁ e₂ : VExpr}
     (hE : E.Ordered) (hW : WeakN m k Γ₁ Γ₂) (h : E.IsDefEqU n Γ₁ e₁ e₂) :
     E.IsDefEqU n Γ₂ (e₁.liftN m k) (e₂.liftN m k) := by
   rcases (VEnv.isDefEqU_iff).mp h with ⟨A, hA⟩
   exact (VEnv.isDefEqU_iff).mpr ⟨A.liftN m k, VEnv.IsDefEq.weakN hE hW hA⟩
 
-/-! ### Lemma 2.1(3): Level Instantiation (`lem:closedN`, `IsDefEq.instL`, `main.tex:229,237`) -/
-
-/-- **Lemma 2.1(3)** (`lem:closedN`, `IsDefEq.instL`, `main.tex:229,237`): instantiating universe
-parameters with well-formed levels preserves typing and definitional equality. -/
 theorem VEnv.IsDefEq.instL {E : VEnv} {n n' : ℕ} {Γ : List VExpr} {e₁ e₂ A : VExpr}
     {ls : List VLevel} (h : E.IsDefEq n Γ e₁ e₂ A) (hls : ∀ l ∈ ls, l.WF n') :
     E.IsDefEq n' (Γ.map (·.instL ls)) (e₁.instL ls) (e₂.instL ls) (A.instL ls) := by
@@ -327,7 +286,6 @@ theorem VEnv.IsDefEq.instL {E : VEnv} {n n' : ℕ} {Γ : List VExpr} {e₁ e₂ 
     rcases List.mem_map.mp hl with ⟨l₀, _, rfl⟩
     exact VLevel.wf_inst hls
 
-/-- Level instantiation specialized to `IsType`. -/
 theorem VEnv.IsType.instL {E : VEnv} {n n' : ℕ} {Γ : List VExpr} {A : VExpr}
     {ls : List VLevel} (h : E.IsType n Γ A) (hls : ∀ l ∈ ls, l.WF n') :
     E.IsType n' (Γ.map (·.instL ls)) (A.instL ls) := by
@@ -336,11 +294,6 @@ theorem VEnv.IsType.instL {E : VEnv} {n n' : ℕ} {Γ : List VExpr} {A : VExpr}
   simp only [VExpr.instL_sort] at hinst
   exact (VEnv.isType_iff).mpr ⟨l.inst ls, (VEnv.hasType_iff).mpr hinst⟩
 
-/-! ### Lemma 2.1(4): Term Substitution (`lem:closedN`, `IsDefEq.instN`, `main.tex:230,238`) -/
-
-/-- **Lemma 2.1(4)** (generalized form, `lem:closedN`, `IsDefEq.instN`, `main.tex:230,238`):
-substituting a well-typed term `e₀ : B` at arbitrary binder depth `k` preserves definitional
-equality. -/
 theorem VEnv.IsDefEq.instN {E : VEnv} {n k : ℕ} {e₀ B : VExpr} {Γ₀ Γ₁ Γ₂ : List VExpr}
     {e₁ e₂ A : VExpr} (hE : E.Ordered) (hI : InstN e₀ B Γ₀ k Γ₁ Γ₂)
     (h : E.IsDefEq n Γ₁ e₁ e₂ A) (h₀ : E.HasType n Γ₀ e₀ B) :
@@ -419,18 +372,11 @@ theorem VEnv.IsDefEq.instN {E : VEnv} {n k : ℕ} {e₀ B : VExpr} {Γ₀ Γ₁ 
     rw [hl', hr', hty']
     exact .extra hdf hls hlen
 
-/-- **Lemma 2.1(4)** (`lem:closedN`, `IsDefEq.instN`, `main.tex:230`): top-level substitution
-at index `0`. If `Γ, x : β ⊢ e₁ ≡ e₂ : α` and `Γ ⊢ e₀ : β`, then
-`Γ ⊢ e₁[x ↦ e₀] ≡ e₂[x ↦ e₀] : α[x ↦ e₀]`. -/
 theorem VEnv.IsDefEq.instN_zero {E : VEnv} {n : ℕ} {Γ : List VExpr} {e₀ B e₁ e₂ A : VExpr}
     (hE : E.Ordered) (h : E.IsDefEq n (B :: Γ) e₁ e₂ A) (h₀ : E.HasType n Γ e₀ B) :
     E.IsDefEq n Γ (e₁.inst e₀ 0) (e₂.inst e₀ 0) (A.inst e₀ 0) :=
   VEnv.IsDefEq.instN hE .zero h h₀
 
-/-! ### Lemma 2.2: Context Conversion (`lem:defeqDF_l`, `main.tex:242-247`) -/
-
-/-- **Lemma 2.2** (`lem:defeqDF_l`, `IsDefEq.defeqDF_l`, `main.tex:242-247`): if
-`Γ, x : α ⊢ e₁ ≡ e₂ : β` and `Γ ⊢ α ≡ α' : U_l`, then `Γ, x : α' ⊢ e₁ ≡ e₂ : β`. -/
 theorem VEnv.IsDefEq.defeqDF_l {E : VEnv} {n : ℕ} {Γ : List VExpr} {α α' e₁ e₂ β : VExpr}
     {l : VLevel} (hE : E.Ordered) (h : E.IsDefEq n (α :: Γ) e₁ e₂ β)
     (hα : E.IsDefEq n Γ α α' (.sort l)) :
@@ -445,8 +391,6 @@ theorem VEnv.IsDefEq.defeqDF_l {E : VEnv} {n : ℕ} {Γ : List VExpr} {α α' e�
   have hw : E.IsDefEq n (α.lift :: α' :: Γ) (e₁.liftN 1 1) (e₂.liftN 1 1) (β.liftN 1 1) :=
     VEnv.IsDefEq.weakN hE hW2 h
   simpa only [VExpr.inst_bvar_zero_liftN] using VEnv.IsDefEq.instN_zero hE hw hx
-
-/-! ### Lemma 2.3: Inversion for `forallE` (`lem:forallE_inv`, `main.tex:249-259`) -/
 
 private theorem inst_bvar_zero_eq_non_bvar {i : ℕ} {e' target : VExpr}
     (h : (VExpr.bvar i).inst e' 0 = target) (hne : ∀ j, target ≠ .bvar j) :
@@ -604,15 +548,11 @@ private theorem ordered_envForallEInv {E : VEnv} (hE : E.Ordered) : EnvForallEIn
           ⟨h1, h2⟩
         exact ⟨VEnv.IsType.mono hLE h1, VEnv.IsType.mono hLE h2⟩
 
-/-- **Lemma 2.3** (`lem:forallE_inv`, `HasType.forallE_inv`, `main.tex:249-259`): if
-`Γ ⊢ (∀ x : α. β) : γ` in an ordered environment, then `Γ ⊢ α type` and `Γ, x : α ⊢ β type`. -/
 theorem VEnv.HasType.forallE_inv {E : VEnv} {n : ℕ} {Γ : List VExpr} {α β γ : VExpr}
     (hE : E.Ordered) (h : E.HasType n Γ (.forallE α β) γ) :
     E.IsType n Γ α ∧ E.IsType n (α :: Γ) β :=
   isDefEq_forallE_inv_aux hE (ordered_envForallEInv hE) ((VEnv.hasType_iff).mp h) (Or.inl rfl)
 
-/-- Corollary in **Lemma 2.3** (`main.tex:250`): if `Γ ⊢ (∀ x : α. β) : γ` in an ordered
-environment, then `Γ ⊢ (∀ x : α. β) type`. -/
 theorem VEnv.HasType.forallE_isType {E : VEnv} {n : ℕ} {Γ : List VExpr} {α β γ : VExpr}
     (hE : E.Ordered) (h : E.HasType n Γ (.forallE α β) γ) :
     E.IsType n Γ (.forallE α β) := by
@@ -622,8 +562,6 @@ theorem VEnv.HasType.forallE_isType {E : VEnv} {n : ℕ} {Γ : List VExpr} {α �
   exact (VEnv.isType_iff).mpr
     ⟨.imax l₁ l₂, (VEnv.hasType_iff).mpr
       (.forallEDF ((VEnv.hasType_iff).mp hl₁) ((VEnv.hasType_iff).mp hl₂))⟩
-
-/-! ### Lemma 2.4: Inversion for `sort` (`lem:sort_inv`, `main.tex:261-266`) -/
 
 private theorem isDefEq_sort_inv_aux {E : VEnv} {n : ℕ} {Γ : List VExpr} {e₁ e₂ γ : VExpr}
     {l : VLevel} (h : E.IsDefEq n Γ e₁ e₂ γ)
@@ -692,21 +630,15 @@ private theorem isDefEq_sort_inv_aux {E : VEnv} {n : ℕ} {Γ : List VExpr} {e�
       | lam _ _ => rw [hrhs, VExpr.instL_lam] at h; cases h
       | forallE _ _ => rw [hrhs, VExpr.instL_forallE] at h; cases h
 
-/-- **Lemma 2.4** (`lem:sort_inv`, `HasType.sort_inv`, `main.tex:261-266`): if `Γ ⊢_{E,n} U_l : γ`,
-then `n ⊢ l ok`. -/
 theorem VEnv.HasType.sort_inv {E : VEnv} {n : ℕ} {Γ : List VExpr} {l : VLevel} {γ : VExpr}
     (h : E.HasType n Γ (.sort l) γ) : l.WF n :=
   isDefEq_sort_inv_aux ((VEnv.hasType_iff).mp h) (Or.inl rfl)
 
-/-- Corollary in **Lemma 2.4** (`main.tex:262`): if `Γ ⊢_{E,n} U_l : γ`, then
-`Γ ⊢_{E,n} U_l : U_{S l}`. -/
 theorem VEnv.HasType.sort_self {E : VEnv} {n : ℕ} {Γ : List VExpr} {l : VLevel} {γ : VExpr}
     (h : E.HasType n Γ (.sort l) γ) :
     E.HasType n Γ (.sort l) (.sort (.succ l)) :=
   have hl := VEnv.HasType.sort_inv h
   (VEnv.hasType_iff).mpr (.sortDF hl hl (VLevel.Equiv.refl l))
-
-/-! ### Theorem 2.5: Regularity / Type-hood (`thm:isType`, `main.tex:268-277`) -/
 
 private def EnvIsType (E : VEnv) : Prop :=
   (∀ c ci, E.constants c = some (some ci) → E.IsType ci.uvars [] ci.type) ∧
@@ -830,21 +762,16 @@ private theorem ordered_envIsType {E : VEnv} (hE : E.Ordered) : EnvIsType E := b
     · exact VEnv.IsType.mono hLE (ih.2 d hd')
     · exact VEnv.IsType.mono hLE (isDefEq_isType_aux hE' ih .nil ((VEnv.hasType_iff).mp hl))
 
-/-- **Theorem 2.5** (`thm:isType`, `IsDefEq.isType`, `main.tex:268-277`): if `⊢ Γ ok` and
-`Γ ⊢ e₁ ≡ e₂ : α` in an ordered environment, then `Γ ⊢ α type`. -/
 theorem VEnv.IsDefEq.isType {E : VEnv} {n : ℕ} {Γ : List VExpr} {e₁ e₂ α : VExpr}
     (hE : E.Ordered) (hΓ : E.OnCtx n Γ) (h : E.IsDefEq n Γ e₁ e₂ α) :
     E.IsType n Γ α :=
   isDefEq_isType_aux hE (ordered_envIsType hE) hΓ h
 
-/-- **Theorem 2.5** (`thm:isType`, typing form, `main.tex:269`): if `⊢ Γ ok` and `Γ ⊢ e : α`
-in an ordered environment, then `Γ ⊢ α type`. -/
 theorem VEnv.HasType.isType {E : VEnv} {n : ℕ} {Γ : List VExpr} {e α : VExpr}
     (hE : E.Ordered) (hΓ : E.OnCtx n Γ) (h : E.HasType n Γ e α) :
     E.IsType n Γ α :=
   VEnv.IsDefEq.isType hE hΓ ((VEnv.hasType_iff).mp h)
 
-/-- Every well-formed context `⊢ Γ ok` in an ordered environment is closed (`CtxClosed Γ`). -/
 theorem VEnv.OnCtx.ctxClosed {E : VEnv} {n : ℕ} {Γ : List VExpr}
     (hE : E.Ordered) (hΓ : E.OnCtx n Γ) : CtxClosed Γ := by
   induction hΓ with
@@ -852,8 +779,6 @@ theorem VEnv.OnCtx.ctxClosed {E : VEnv} {n : ℕ} {Γ : List VExpr}
   | cons _ hA ih =>
     rcases (VEnv.isType_iff).mp hA with ⟨_, hl⟩
     exact .cons ih (VEnv.IsDefEq.closedN hE ih ((VEnv.hasType_iff).mp hl)).1
-
-/-! ### Lemma 2.6: Substitution Congruence (`lem:instDF`, `main.tex:279-294`) -/
 
 private theorem instDF_aux {E : VEnv} {n : ℕ} {Γ : List VExpr} {α f f' β a a' : VExpr}
     {l : VLevel} (hα : E.IsType n Γ α)
@@ -871,13 +796,6 @@ private theorem instDF_aux {E : VEnv} {n : ℕ} {Γ : List VExpr} {α f f' β a 
       (.beta ((VEnv.hasType_iff).mp hf.hasType_right) ((VEnv.hasType_iff).mp ha.hasType_right))
   exact (h1.trans h2).trans h3
 
-/-- **Lemma 2.6** (`lem:instDF`, `IsDefEq.instDF`, `main.tex:279-294`): if `⊢ Γ ok`,
-`Γ, x : α ⊢ f ≡ f' : β`, and `Γ ⊢ a ≡ a' : α` in an ordered environment, then
-`Γ ⊢ f[x ↦ a] ≡ f'[x ↦ a'] : β[x ↦ a]`.
-
-Note: the proof in `main.tex:283` explicitly applies Theorem 2.5 (`thm:isType`), which requires
-context well-formedness `E.OnCtx n Γ`. See `instDF_fails_without_ctxWF` below for a counterexample
-showing that `E.OnCtx n Γ` cannot be omitted. -/
 theorem VEnv.IsDefEq.instDF {E : VEnv} {n : ℕ} {Γ : List VExpr} {α f f' β a a' : VExpr}
     (hE : E.Ordered) (hΓ : E.OnCtx n Γ)
     (hf : E.IsDefEq n (α :: Γ) f f' β) (ha : E.IsDefEq n Γ a a' α) :
@@ -897,10 +815,6 @@ theorem VEnv.IsDefEq.instDF {E : VEnv} {n : ℕ} {Γ : List VExpr} {α f f' β a
     simpa only [VExpr.inst_sort] using hstep
   exact instDF_aux hα hβ_eq hf ha
 
-/-! ### Counterexample: Lemma 2.6 fails without `E.OnCtx n Γ` -/
-
-/-- Auxiliary closedness predicate ignoring lambda binder domains (preserved unconditionally by all
-rules of `VEnv.empty.IsDefEq`, even in ill-typed contexts). -/
 private def HeadOk (m : ℕ) : VExpr → Prop
   | .bvar i => i < m
   | .sort _ => True
@@ -1267,8 +1181,6 @@ private theorem empty_app_lam_bvar0_type_of_not_headOk {n : ℕ} {Δ : List VExp
     have hok := (empty_isDefEq_headOk hp).1
     exact (hbad (headOk_mono hok (by omega))).elim
 
-/-- Counterexample showing that **Lemma 2.6** (`lem:instDF`, `main.tex:279-281`) fails without
-context well-formedness (`E.OnCtx n Γ`), even in `VEnv.empty`. -/
 theorem instDF_fails_without_ctxWF :
     ∃ (Γ : List VExpr) (α f f' β a a' : VExpr),
       VEnv.empty.IsDefEq 0 (α :: Γ) f f' β ∧

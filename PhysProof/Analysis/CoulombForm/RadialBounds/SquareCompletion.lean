@@ -5,6 +5,7 @@ Source: lean/OAI/Analysis/CoulombIonization/RadialBounds/SquareCompletion.lean
 PhysProof changes: namespace/imports; IntegratedStability retains only the
 Hardy and energy-lower-bound section. See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Algebra.Ring.IsFormallyReal
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
@@ -15,6 +16,8 @@ import Mathlib.Data.Real.StarOrdered
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Tactic
 import PhysProof.Analysis.CoulombForm.Model
+
+/-! Coulomb Quadratic Form: Square Completion — Formalizes `derivative_norm_sq`, `square_completion_pointwise`, `regularizedCoulomb_continuous`, `coordinate_radialField_fderiv`. -/
 
 namespace PhysProof
 

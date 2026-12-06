@@ -1,20 +1,7 @@
 import PhysProof.Physics.QFT.Constructive.WilsonTorusReflection
 
-/-!
-# Gluing reflected open staples into the existing Wilson rectangle
+/-! Gluing reflected open staples into the existing Wilson rectangle — An open staple goes normally up, tangentially across, and normally down. -/
 
-An open staple goes normally up, tangentially across, and normally down.
-Its two endpoints lie on the reflection plane. Multiplying one staple's
-holonomy by the inverse of another reflected staple gives the existing
-rectangle holonomy up to conjugation and inversion. The normalized real trace
-therefore agrees exactly; it is not a product of two normalized traces.
-
-The gluing identities are geometric. Positive-half locality on the side-four
-torus is restricted to staple height at most two. Reflection positivity and
-inequalities for expectations are proved separately.
--/
-
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.WilsonReflectedRectangle
 
@@ -23,7 +10,6 @@ open WilsonTorusSymmetry WilsonTorusReflection WilsonRectangleAudit
 
 variable {N d L : ℕ}
 
-/-- Translate backwards by a natural number of normal steps. -/
 def backBy (x : Site d L) (ν : Fin d) (n : ℕ) : Site d L :=
   Function.update x ν (x ν - n)
 
@@ -94,7 +80,6 @@ theorem reflectSite_shiftBy_tangent (ν : Fin d) (x : Site d L) (μ : Fin d)
     · subst j; simp [reflectSite, shiftBy, hμ]
     · simp [reflectSite, shiftBy, hj, hjμ]
 
-/-- Reading a tangential leg in the reflected configuration reflects its base. -/
 theorem legHolonomy_reflect_tangent (ν : Fin d) (U : ConfigSpace N (Edge d L))
     (x : Site d L) (μ : Fin d) (hμ : μ ≠ ν) (I : ℕ) :
     loopHolonomy (reflectConfig ν U) (forwardLeg x μ I) =
@@ -106,7 +91,6 @@ theorem legHolonomy_reflect_tangent (ν : Fin d) (U : ConfigSpace N (Edge d L))
   intro k _
   simp [edgeFactor, reflectConfig_tangent, hμ, reflectSite_shiftBy_tangent]
 
-/-- A reflected normal leg is the inverse of the forward leg based at its lower endpoint. -/
 theorem legHolonomy_reflect_normal (ν : Fin d) (U : ConfigSpace N (Edge d L))
     (x : Site d L) (n : ℕ) :
     loopHolonomy (reflectConfig ν U) (forwardLeg x ν n) =
@@ -120,12 +104,10 @@ theorem legHolonomy_reflect_normal (ν : Fin d) (U : ConfigSpace N (Edge d L))
       shiftBy_backBy_succ]
     simp [forwardLeg, edgeFactor, reflectConfig_normal]
 
-/-- The three-leg open staple of tangential width `I` and normal height `a`. -/
 def staple (x : Site d L) (μ ν : Fin d) (I a : ℕ) : List (Edge d L × Bool) :=
   forwardLeg x ν a ++ forwardLeg (shiftBy x ν a) μ I ++
     reverseWalk (forwardLeg (shiftBy x μ I) ν a)
 
-/-- The staple is a connected path from its base to the tangent endpoint. -/
 theorem isWalk_staple (x : Site d L) (μ ν : Fin d) (I a : ℕ) :
     IsWalk (staple x μ ν I a) x (shiftBy x μ I) := by
   have h := isWalk_forwardLeg (shiftBy x ν a) μ I
@@ -133,7 +115,6 @@ theorem isWalk_staple (x : Site d L) (μ ν : Fin d) (I a : ℕ) :
   exact isWalk_append (isWalk_append (isWalk_forwardLeg x ν a) h)
     (isWalk_reverseWalk (isWalk_forwardLeg (shiftBy x μ I) ν a))
 
-/-- The ordered group-valued transport along a staple. -/
 def stapleHolonomy (x : Site d L) (μ ν : Fin d) (I a : ℕ)
     (U : ConfigSpace N (Edge d L)) : GaugeGroup N := loopHolonomy U (staple x μ ν I a)
 
@@ -156,8 +137,6 @@ theorem stapleHolonomy_reflect (x : Site d L) (μ ν : Fin d) (hμ : μ ≠ ν)
     reflectSite_shiftBy_tangent ν x μ hμ, reflectSite_fixed_zero ν x hx,
     backBy_shiftBy_comm, inv_inv]
 
-/-- Gluing the two staples produces a conjugate of the inverse rectangle holonomy.
-The group factors remain ordered; no commutative gauge-group assumption is used. -/
 theorem staple_pair_holonomy (x : Site d L) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 0) (I a b : ℕ) (U : ConfigSpace N (Edge d L)) :
     stapleHolonomy x μ ν I a U * (stapleHolonomy x μ ν I b (reflectConfig ν U))⁻¹ =
@@ -173,7 +152,6 @@ theorem staple_pair_holonomy (x : Site d L) (μ ν : Fin d) (hμ : μ ≠ ν)
   simp only [forwardLeg_add, loopHolonomy_append, shiftBy_backBy, hY]
   group
 
-/-- The normalized trace of the matrix pairing is the actual rectangle observable. -/
 theorem staple_pair_observable (x : Site d L) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 0) (I a b : ℕ) (U : ConfigSpace N (Edge d L)) :
     normalizedTrace
@@ -182,7 +160,6 @@ theorem staple_pair_observable (x : Site d L) (μ ν : Fin d) (hμ : μ ≠ ν)
   rw [staple_pair_holonomy x μ ν hμ hx, normalizedTrace_inv_conj]
   rfl
 
-/-- The exact pairing identity against any constructed Wilson law, at the shifted base. -/
 theorem integral_staple_pair [NeZero L]
     (P : Finset (Fin 4 → Edge d L × Bool)) (β : ℝ)
     (x : Site d L) (μ ν : Fin d) (hμ : μ ≠ ν) (hx : x ν = 0) (I a b : ℕ) :
@@ -193,7 +170,6 @@ theorem integral_staple_pair [NeZero L]
   apply integral_congr_ae
   exact Filter.Eventually.of_forall (staple_pair_observable x μ ν hμ hx I a b)
 
-/-- This pairing is integrable; its integral is not a default value for divergence. -/
 theorem integrable_staple_pair [NeZero L]
     (P : Finset (Fin 4 → Edge d L × Bool)) (β : ℝ)
     (x : Site d L) (μ ν : Fin d) (hμ : μ ≠ ν) (hx : x ν = 0) (I a b : ℕ) :
@@ -203,7 +179,6 @@ theorem integrable_staple_pair [NeZero L]
   simp_rw [staple_pair_observable x μ ν hμ hx]
   exact integrable_loopObservable P β _
 
-/-- Swapping the rectangle's directions and lengths reverses its ordered transport. -/
 theorem rectangleHolonomy_swap (x : Site d L) (μ ν : Fin d) (I J : ℕ)
     (U : ConfigSpace N (Edge d L)) :
     loopHolonomy U (rectangleLoop x μ ν I J) =
@@ -211,7 +186,6 @@ theorem rectangleHolonomy_swap (x : Site d L) (μ ν : Fin d) (I J : ℕ)
   simp only [rectangleLoop, loopHolonomy_append, loopHolonomy_reverseWalk]
   group
 
-/-- The real rectangle observable is unchanged by simultaneous direction/length swap. -/
 theorem rectangleObservable_swap (x : Site d L) (μ ν : Fin d) (I J : ℕ)
     (U : ConfigSpace N (Edge d L)) :
     loopObservable (rectangleLoop x μ ν I J) U =
@@ -220,15 +194,12 @@ theorem rectangleObservable_swap (x : Site d L) (μ ν : Fin d) (I J : ℕ)
     normalizedTrace (loopHolonomy U (rectangleLoop x ν μ J I))
   rw [rectangleHolonomy_swap, normalizedTrace_inv]
 
-/-- Direction/length swap is exact for the same Wilson action at the same base site. -/
 theorem wilsonW_swap [NeZero L] (P : Finset (Fin 4 → Edge d L × Bool)) (β : ℝ)
     (x : Site d L) (μ ν : Fin d) (I J : ℕ) :
     wilsonW (N := N) P β x μ ν I J = wilsonW (N := N) P β x ν μ J I := by
   unfold wilsonW loopExpectation
   apply integral_congr_ae
   exact Filter.Eventually.of_forall (rectangleObservable_swap x μ ν I J)
-
-/-! ## Translation removes the basepoint displacement in expectation -/
 
 theorem affineSite_shiftBy (t x : Site d L) (μ : Fin d) (n : ℕ) :
     affineSite (Equiv.refl _) t (shiftBy x μ n) =
@@ -249,7 +220,6 @@ theorem legHolonomy_spatialConfig (t x : Site d L) (μ : Fin d) (n : ℕ)
   intro k _
   simp [edgeFactor, spatialConfig, affineEdge, affineSite_shiftBy]
 
-/-- Translation of the same rectangle convention agrees with pullback of configurations. -/
 theorem rectangleHolonomy_spatialConfig (t x : Site d L) (μ ν : Fin d) (I J : ℕ)
     (U : ConfigSpace N (Edge d L)) :
     loopHolonomy (spatialConfig (Equiv.refl _) t U) (rectangleLoop x μ ν I J) =
@@ -257,7 +227,6 @@ theorem rectangleHolonomy_spatialConfig (t x : Site d L) (μ ν : Fin d) (I J : 
   simp only [rectangleLoop, loopHolonomy_append, loopHolonomy_reverseWalk,
     legHolonomy_spatialConfig, affineSite_shiftBy]
 
-/-- Full torus Wilson rectangle expectations do not depend on the base site. -/
 theorem wilsonW_base_eq [NeZero L] (β : ℝ) (x y : Site d L) (μ ν : Fin d) (I J : ℕ) :
     wilsonW (N := N) (torusPlaquettes d L) β x μ ν I J =
       wilsonW (N := N) (torusPlaquettes d L) β y μ ν I J := by
@@ -274,7 +243,6 @@ theorem wilsonW_base_eq [NeZero L] (β : ℝ) (x y : Site d L) (μ ν : Fin d) (
       filter_upwards [] with U
       simp only [loopObservable, rectangleHolonomy_spatialConfig, hxy]
 
-/-- Under the full action, the matrix pairing has expectation `W(I,a+b)` at the original base. -/
 theorem integral_staple_pair_torus [NeZero L] (β : ℝ)
     (x : Site d L) (μ ν : Fin d) (hμ : μ ≠ ν) (hx : x ν = 0) (I a b : ℕ) :
     (∫ U, normalizedTrace
@@ -284,16 +252,10 @@ theorem integral_staple_pair_torus [NeZero L] (β : ℝ)
   rw [integral_staple_pair _ β x μ ν hμ hx]
   exact wilsonW_base_eq β _ _ μ ν I (a + b)
 
-/-! ## Dependence on the closed positive half of a side-four torus -/
-
-/-- Stored normal links start at coordinate zero or one; stored tangential
-links may also lie on the second fixed plane at coordinate two. This explicit
-geometric set is kept independent of the analytic factorization's partition. -/
 def ClosedPositiveLinks (ν : Fin d) : Set (Edge d 4) :=
   {e | if e.2 = ν then e.1 ν = 0 ∨ e.1 ν = 1
     else e.1 ν = 0 ∨ e.1 ν = 1 ∨ e.1 ν = 2}
 
-/-- A normal leg of height at most two starts only at coordinates zero or one. -/
 theorem normal_leg_mem_closedPositive (ν : Fin d) (x : Site d 4) (hx : x ν = 0)
     (a : ℕ) (ha : a ≤ 2) {eb : Edge d 4 × Bool} (heb : eb ∈ forwardLeg x ν a) :
     eb.1 ∈ ClosedPositiveLinks ν := by
@@ -302,8 +264,6 @@ theorem normal_leg_mem_closedPositive (ν : Fin d) (x : Site d 4) (hx : x ν = 0
   have hk01 : k = 0 ∨ k = 1 := by omega
   rcases hk01 with rfl | rfl <;> simp [ClosedPositiveLinks, shiftBy, hx]
 
-/-- A tangential leg at one of the three closed-half levels stays in that level,
-even when its tangential width wraps around the torus. -/
 theorem tangent_leg_mem_closedPositive (ν μ : Fin d) (hμ : μ ≠ ν)
     (x : Site d 4) (hx : x ν = 0) (a : ℕ) (ha : a ≤ 2) (I : ℕ)
     {eb : Edge d 4 × Bool} (heb : eb ∈ forwardLeg (shiftBy x ν a) μ I) :
@@ -313,7 +273,6 @@ theorem tangent_leg_mem_closedPositive (ν μ : Fin d) (hμ : μ ≠ ν)
   rcases ha012 with rfl | rfl | rfl <;>
     simp [ClosedPositiveLinks, shiftBy, hx, hμ, Ne.symm hμ]
 
-/-- Reversing traversals preserves membership of their underlying positive-link labels. -/
 theorem reverseWalk_mem_labels {S : Set (Edge d L)} {l : List (Edge d L × Bool)}
     (hl : ∀ eb ∈ l, eb.1 ∈ S) {eb : Edge d L × Bool} (heb : eb ∈ reverseWalk l) :
     eb.1 ∈ S := by
@@ -321,7 +280,6 @@ theorem reverseWalk_mem_labels {S : Set (Edge d L)} {l : List (Edge d L × Bool)
   obtain ⟨eb', heb', rfl⟩ := List.mem_map.mp (List.mem_reverse.mp heb)
   exact hl eb' heb'
 
-/-- Every label used by a height-at-most-two staple lies in the closed positive half. -/
 theorem staple_mem_closedPositive (x : Site d 4) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 0) (I a : ℕ) (ha : a ≤ 2)
     {eb : Edge d 4 × Bool} (heb : eb ∈ staple x μ ν I a) :
@@ -333,7 +291,6 @@ theorem staple_mem_closedPositive (x : Site d 4) (μ ν : Fin d) (hμ : μ ≠ �
   · exact tangent_leg_mem_closedPositive ν μ hμ x hx a ha I h
   · exact reverseWalk_mem_labels (fun _ h => normal_leg_mem_closedPositive ν _ hy a ha h) h
 
-/-- Ordered holonomy only uses the configuration at the listed link labels. -/
 theorem loopHolonomy_eq_of_eqOn (S : Set (Edge d L))
     (U V : ConfigSpace N (Edge d L)) (hUV : Set.EqOn U V S)
     (l : List (Edge d L × Bool)) (hl : ∀ eb ∈ l, eb.1 ∈ S) :
@@ -347,42 +304,32 @@ theorem loopHolonomy_eq_of_eqOn (S : Set (Edge d L))
     simp only [edgeFactor]
     rw [hUV (hl eb List.mem_cons_self)]
 
-/-- The staple is a function of the closed-half links, as required by scalar RP. -/
 theorem stapleHolonomy_eq_of_eqOn (x : Site d 4) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 0) (I a : ℕ) (ha : a ≤ 2)
     (U V : ConfigSpace N (Edge d 4)) (hUV : Set.EqOn U V (ClosedPositiveLinks ν)) :
     stapleHolonomy x μ ν I a U = stapleHolonomy x μ ν I a V :=
   loopHolonomy_eq_of_eqOn _ U V hUV _ (fun _ h => staple_mem_closedPositive x μ ν hμ hx I a ha h)
 
-/-- Staple transport is continuous as a finite ordered product of link variables. -/
 theorem continuous_stapleHolonomy (x : Site d L) (μ ν : Fin d) (I a : ℕ) :
     Continuous (stapleHolonomy (N := N) x μ ν I a) := continuous_loopHolonomy _
 
-/-- In particular, the group-valued function supplied to the pairing is measurable. -/
 theorem measurable_stapleHolonomy [NeZero L] (x : Site d L) (μ ν : Fin d) (I a : ℕ) :
     Measurable (stapleHolonomy (N := N) x μ ν I a) :=
   (continuous_stapleHolonomy x μ ν I a).measurable
 
-/-! ## Boundary and nondegeneracy controls -/
-
-/-- A height-zero staple is exactly the tangential leg, not an empty replacement. -/
 theorem staple_zero_height (x : Site d L) (μ ν : Fin d) (I : ℕ) :
     staple x μ ν I 0 = forwardLeg x μ I := by
   simp [staple, forwardLeg_zero, reverseWalk]
 
-/-- A width-zero staple retraces its normal leg and has identity transport. -/
 theorem stapleHolonomy_zero_width (x : Site d L) (μ ν : Fin d) (a : ℕ)
     (U : ConfigSpace N (Edge d L)) : stapleHolonomy x μ ν 0 a U = 1 := by
   simp [stapleHolonomy_eq, forwardLeg_zero]
 
-/-- The two staple endpoints are both on the coordinate-zero reflection plane. -/
 theorem staple_endpoints_on_plane (x : Site d L) (μ ν : Fin d) (hμ : μ ≠ ν)
     (hx : x ν = 0) (I a : ℕ) :
     IsWalk (staple x μ ν I a) x (shiftBy x μ I) ∧ (shiftBy x μ I) ν = 0 := by
   exact ⟨isWalk_staple x μ ν I a, by simp [shiftBy, Ne.symm hμ, hx]⟩
 
-/-- Height three leaves the closed half through a normal link starting at coordinate two.
-This rejects extending the locality theorem to arbitrary heights. -/
 theorem height_three_not_local :
     ¬ ∀ eb ∈ staple (0 : Site 4 4) 1 0 1 3, eb.1 ∈ ClosedPositiveLinks 0 := by
   intro h
@@ -417,11 +364,6 @@ example (β : ℝ) :
       ∂wilsonGibbs (N := 2) (torusPlaquettes 4 4) β) =
       wilsonW (N := 2) (torusPlaquettes 4 4) β 0 1 0 5 2 :=
   integral_staple_pair_torus β _ _ _ (by decide) rfl 5 1 1
-
-#check @staple_pair_observable
-#check @integral_staple_pair_torus
-#check @stapleHolonomy_eq_of_eqOn
-#check @measurable_stapleHolonomy
 
 assert_no_sorry staple_pair_holonomy
 assert_no_sorry integral_staple_pair_torus
@@ -470,10 +412,5 @@ assert_pure_kernel staple_zero_height
 assert_pure_kernel stapleHolonomy_zero_width
 assert_pure_kernel staple_endpoints_on_plane
 assert_pure_kernel height_three_not_local
-#print axioms staple_pair_holonomy
-#print axioms staple_pair_observable
-#print axioms integral_staple_pair_torus
-#print axioms stapleHolonomy_eq_of_eqOn
-#print axioms height_three_not_local
 
 end PhysProof.WilsonReflectedRectangle

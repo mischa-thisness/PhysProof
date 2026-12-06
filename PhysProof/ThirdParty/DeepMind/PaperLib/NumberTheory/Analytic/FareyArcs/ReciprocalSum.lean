@@ -13,33 +13,11 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.NumberTheory.Analytic.Farey
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.NumberTheory.Harmonic.Bounds
 
-/-!
-# Reciprocal Rational-Approximation Sums
-
-This module establishes constant-cap and hyperbolic reciprocal rational-approximation sum bounds
-for the guarded exponential-sum cap $\kappa(Y, m\alpha)$ along arithmetic progressions when
-$\alpha$ admits a rational approximation $|\alpha - a/q| \le q^{-2}$ with $\gcd(a, q) = 1$:
-
-- Blockwise pigeonhole bucketing of fractional parts $\{m\alpha\}$ into $2q$ equal intervals of
-  length $(2q)^{-1}$ and harmonic summation over interior buckets.
-- Constant-cap reciprocal sum bound `CircleMethod.sum_Icc_expSumCap_const_le` over $[1, M]$.
-- Hyperbolic-cap reciprocal sum bound `CircleMethod.sum_Icc_expSumCap_div_le` for
-  $\sum_{m=1}^{M} \kappa(N/m, m\alpha)$ via an initial short-range estimate and dyadic
-  decomposition.
-
-## Main declarations
-
-- `CircleMethod.sum_Icc_expSumCap_const_le`: constant-cap rational-approximation reciprocal sum
-  bound $\sum_{m=1}^{M} \kappa(Y, m\alpha) \le (3M/q + 1)(2Y + 4q(1 + \log q))$.
-- `CircleMethod.sum_Icc_expSumCap_div_le`: hyperbolic rational-approximation reciprocal sum bound
-  $\sum_{m=1}^{M} \kappa(N/m, m\alpha) \le (20N/q + 24M + 14q)(1 + \log M)(1 + \log q)$.
--/
+/-! Reciprocal Rational-Approximation Sums — This module establishes constant-cap and hyperbolic reciprocal rational-approximation sum bounds. -/
 
 public section
 
 namespace CircleMethod
-
-/-! ### Reciprocal rational-approximation sums -/
 
 private lemma sum_biUnion_le_of_nonneg {ι α : Type*} [DecidableEq α] (s : Finset ι)
     (t : ι → Finset α) (f : α → ℝ) (hf : ∀ x, 0 ≤ f x) :
@@ -393,9 +371,6 @@ private lemma sum_Icc_shift_expSumCap_const_le {q K : ℕ} {a : ℤ} {α Y : ℝ
     _ ≤ (3 * (K : ℝ) / q + 1) * (2 * Y + 4 * q * (1 + Real.log q)) :=
         mul_le_mul_of_nonneg_right hB_le hblock_nonneg
 
-/-- Constant-cap rational-approximation reciprocal sum bound: if $\gcd(a, q) = 1$ and
-$|\alpha - a/q| \le q^{-2}$, then for $M \ge 1$ and $Y \ge 0$,
-$\sum_{m=1}^{M} \kappa(Y, m\alpha) \le (3M/q + 1)(2Y + 4q(1 + \log q))$. -/
 theorem sum_Icc_expSumCap_const_le {q M : ℕ} {a : ℤ} {α Y : ℝ}
     (hq : 1 ≤ q) (hM : 1 ≤ M) (hY : 0 ≤ Y) (hcop : IsCoprime a (q : ℤ))
     (hα : |α - (a : ℝ) / q| ≤ 1 / (q : ℝ) ^ 2) :
@@ -475,9 +450,6 @@ private lemma sum_range_inv_two_pow_le (J : ℕ) :
   rw [hconv, hgeom, hval]
   linarith
 
-/-- Hyperbolic rational-approximation reciprocal sum bound: if $\gcd(a, q) = 1$ and
-$|\alpha - a/q| \le q^{-2}$, then for $M \ge 1$ and $N \ge 1$,
-$\sum_{m=1}^{M} \kappa(N/m, m\alpha) \le (20 N / q + 24 M + 14 q)(1 + \log M)(1 + \log q)$. -/
 theorem sum_Icc_expSumCap_div_le {q M : ℕ} {a : ℤ} {α N : ℝ}
     (hq : 1 ≤ q) (hM : 1 ≤ M) (hN : 1 ≤ N) (hcop : IsCoprime a (q : ℤ))
     (hα : |α - (a : ℝ) / q| ≤ 1 / (q : ℝ) ^ 2) :

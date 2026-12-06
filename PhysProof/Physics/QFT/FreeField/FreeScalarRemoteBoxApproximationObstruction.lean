@@ -1,27 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarTubeApproximationError
 import PhysProof.Physics.QFT.FreeField.FreeScalarSpatialExponentialClustering
 
-/-!
-# A uniform approximation obstruction in distant translated boxes
-
-An actual nonzero target covariance forces a positive forward-vacuum error for
-every operator in a sufficiently distant translated box under a fixed norm
-budget. The threshold is uniform over all budget-feasible operators in that
-box. The growing time collar and the proved massive covariance estimate supply
-the decay; no `BoundedCovarianceEstimate`, cyclicity, minimizing operator, or
-approximating sequence is assumed.
-At each separation beyond the collar threshold, achieving half the detected
-error scale forces an explicit exponential lower bound on the operator norm.
-
-The actual separated nonzero pair instantiates this result at budget `‖D‖ + 1`,
-which exceeds both the target operator norm and its vacuum-image norm. Thus this
-control has room for the target operator were its locality unrestricted.
-Zero and identity targets have exact local controls at every translation.
-
-The scope is the spatially translated bounded-box family. This does not prove
-the original thin-tube approximation premise or any all-region uniform
-clustering interface, and does not alter the local algebras or their geometry.
--/
+/-! A uniform approximation obstruction in distant translated boxes — An actual nonzero target covariance forces a positive forward-vacuum error for every operator in a sufficiently. -/
 
 noncomputable section
 open Set Filter
@@ -36,8 +16,6 @@ open FreeScalarSeparatedCovarianceNonzero FreeScalarFiniteTubeCovarianceReductio
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- The actual growing collar bounds the covariance of every operator in the
-translated box, without restricting it to the translate of a fixed operator. -/
 theorem translated_box_covariance_le_norms (A : regionAlgebra m hm box)
     {L : ℝ} (hL : 4 < L) (B : regionAlgebra m hm (translatedBox L)) :
     ‖vacuumCovariance m hm A B‖ ≤ ‖(A : Op m hm)‖ * ‖(B : Op m hm)‖ *
@@ -46,8 +24,6 @@ theorem translated_box_covariance_le_norms (A : regionAlgebra m hm box)
   exact FreeScalarLocalityDecay.vacuum_covariance_le_norms m hm box (translatedBox L)
     (by linarith : 0 < L - 4) (translatedBox_time_collar hL) A B
 
-/-- At each separated box, covariance detects approximation error after the
-budget-controlled covariance contribution is subtracted. -/
 theorem covariance_norm_le_remote_error (A : regionAlgebra m hm box) (D : Op m hm)
     (K : ℝ) {L : ℝ} (hL : 4 < L) (B : regionAlgebra m hm (translatedBox L))
     (hB : ‖(B : Op m hm)‖ ≤ K) :
@@ -64,10 +40,6 @@ theorem covariance_norm_le_remote_error (A : regionAlgebra m hm box) (D : Op m h
   rw [sub_sub_cancel] at htri
   exact htri.trans (add_le_add hmaj herr)
 
-/-- A remote local operator achieving at most half the covariance-detected
-error scale must have exponentially large norm at that finite separation.
-This conditional cost bound asserts neither existence nor optimality of such
-an approximant, and the budget is an operator norm rather than an energy. -/
 theorem remote_box_norm_cost_lower_bound (A : regionAlgebra m hm box) (D : Op m hm)
     (hne : vacuumCovariance m hm A D ≠ 0) {L : ℝ} (hL : 4 < L)
     (B : regionAlgebra m hm (translatedBox L))
@@ -93,7 +65,6 @@ theorem remote_box_norm_cost_lower_bound (A : regionAlgebra m hm box) (D : Op m 
     _ = ‖(B : Op m hm)‖ := by rw [mul_assoc, hexp, mul_one]
 
 include hm in
-/-- The proved massive rate tends to zero along the real translation parameter. -/
 theorem translated_box_rate_tendsto_zero :
     Tendsto (fun L : ℝ => Real.exp (-(2 * Real.pi * m) * (L - 4))) atTop (𝓝 0) := by
   have hμ : 0 < 2 * Real.pi * m := mul_pos (mul_pos (by norm_num) Real.pi_pos) hm
@@ -103,9 +74,6 @@ theorem translated_box_rate_tendsto_zero :
   simpa only [Function.comp_def, neg_mul] using
     Real.tendsto_exp_neg_atTop_nhds_zero.comp (Tendsto.const_mul_atTop hμ hshift)
 
-/-- Fixed nonnegative budgets have a uniform positive eventual error floor
-against a target of nonzero covariance. The threshold does not depend on B.
-Nonnegativity of K excludes empty budget classes; zero is always admissible. -/
 theorem eventually_remote_box_error_floor (A : regionAlgebra m hm box) (D : Op m hm)
     (hne : vacuumCovariance m hm A D ≠ 0) (K : ℝ) (_hK : 0 ≤ K) :
     0 < ‖vacuumCovariance m hm A D‖ / (2 * ‖(A : Op m hm)‖) ∧
@@ -128,8 +96,6 @@ theorem eventually_remote_box_error_floor (A : regionAlgebra m hm box) (D : Op m
   apply (div_le_iff₀ (mul_pos (by norm_num) hA)).mpr
   nlinarith
 
-/-- An actual separated nonzero pair has a positive uniform remote-box error
-floor even at a budget strictly exceeding the target's entire operator norm. -/
 theorem actual_pair_generous_budget_control :
     ∃ A : regionAlgebra m hm box, ∃ D : regionAlgebra m hm separatedBox,
       vacuumCovariance m hm A D ≠ 0 ∧
@@ -150,8 +116,6 @@ theorem actual_pair_generous_budget_control :
     (‖(D : Op m hm)‖ + 1) hbudget
   exact ⟨A, D, hne, by linarith, by linarith, hpos, hfloor⟩
 
-/-- Zero is exactly approximated at every translation and every nonnegative
-budget. This also witnesses that the quantified budget classes are nonempty. -/
 theorem zero_target_control (K : ℝ) (hK : 0 ≤ K) (L : ℝ) :
     ∃ B : regionAlgebra m hm (translatedBox L), ‖(B : Op m hm)‖ ≤ K ∧
       ‖((B : Op m hm) - 0) (vacuum (OneParticleSpace m hm))‖ = 0 := by
@@ -163,8 +127,6 @@ theorem zero_target_control (K : ℝ) (hK : 0 ≤ K) (L : ℝ) :
     change ‖(0 : ScalarFockSpace m hm)‖ = 0
     exact norm_zero
 
-/-- A nonzero scalar target is exactly attained in every translated box at
-unit budget, consistently with its vanishing connected covariance. -/
 theorem identity_target_control (A : Op m hm) (L : ℝ) :
     vacuumCovariance m hm A 1 = 0 ∧
     ∃ B : regionAlgebra m hm (translatedBox L), ‖(B : Op m hm)‖ ≤ 1 ∧
@@ -177,12 +139,6 @@ theorem identity_target_control (A : Op m hm) (L : ℝ) :
     rw [sub_self]
     change ‖(0 : ScalarFockSpace m hm)‖ = 0
     exact norm_zero
-
-#check translated_box_covariance_le_norms
-#check translated_box_rate_tendsto_zero
-#check eventually_remote_box_error_floor
-#check remote_box_norm_cost_lower_bound
-#check actual_pair_generous_budget_control
 
 example (L : ℝ) : ∃ B : regionAlgebra 1 (by norm_num) (translatedBox L),
     ‖(B : Op 1 (by norm_num))‖ ≤ 3 ∧
@@ -211,14 +167,5 @@ assert_pure_kernel eventually_remote_box_error_floor
 assert_pure_kernel actual_pair_generous_budget_control
 assert_pure_kernel zero_target_control
 assert_pure_kernel identity_target_control
-
-#print axioms translated_box_covariance_le_norms
-#print axioms covariance_norm_le_remote_error
-#print axioms remote_box_norm_cost_lower_bound
-#print axioms translated_box_rate_tendsto_zero
-#print axioms eventually_remote_box_error_floor
-#print axioms actual_pair_generous_budget_control
-#print axioms zero_target_control
-#print axioms identity_target_control
 
 end PhysProof.FreeScalarRemoteBoxApproximationObstruction

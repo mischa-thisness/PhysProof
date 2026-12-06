@@ -23,32 +23,7 @@ module
 public import PhysProof.ThirdParty.DeepMind.QuantumSpinKMS.Defs
 import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 
-/-!
-# Cluster Operators, Trace Factorization, and Partition Function Bounds
-
-Cluster operators `T_op` ($T_{I_1}^{I_2}$) and `T_tilde_op` ($\tilde{T}_{I_1}^{I_2}$),
-factorization across disjoint regions, trace factorization on complementary subregions, and
-positivity / lower bounds for `Z0` and `Z`, matching Sections 3.2–3.3 and Section 4.1 of
-`arXiv:2508.15907v1`.
-
-## Main declarations
-
-* `T_op`, `T_tilde_op`, `T_op_factor_H0`, `T_op_union_right`, `T_op_union_of_disjoint`,
-  `T_tilde_op_factor_H0`, `T_tilde_op_union_right`, `T_tilde_op_union_of_disjoint`.
-* `trace_inclusion_mul_inclusion_of_disjoint`, `trace_inclusion_eq_pow_mul_trace`,
-  `Z0_union_of_disjoint`, `Z0_eq_prod`, `Z0_pos`, `Z0_ne_zero`, `Z0_ofReal_re`,
-  `Z_pos`, `Z_ne_zero`, `Z_ofReal_re`, `one_le_re_Z0`.
-
-## Source correspondence
-
-Formalizes `arXiv:2508.15907v1`:
-* `sec:analytic` ($T_{I_1}^{I_2}$ factorization), `sec:cluster` (trace factorization),
-  and `sec:proof-LPPL` ($\tilde{T}_{I_1}^{I_2}$ factorization).
-
-## Formalization Notes
-
-None.
--/
+/-! Cluster Operators, Trace Factorization, and Partition Function Bounds — Cluster operators `T_op` ($T_{I_1}^{I_2}$) and `T_tilde_op` ($\tilde{T}_{I_1}^{I_2}$),. -/
 
 public section
 
@@ -56,8 +31,6 @@ namespace Papers.arxiv_2508_15907
 
 open Matrix Finset
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder InnerProductSpace
-
-/-! ### 1. Cluster Operators `T_op` and `T_tilde_op` -/
 
 section ClusterOperators
 
@@ -75,7 +48,6 @@ private lemma inclusion_real_smul {A B : Finset (Lattice D)} (h : A ⊆ B)
     TauCeti.QuantumSpin.inclusion h (c • M) = c • TauCeti.QuantumSpin.inclusion h M := by
   rw [← Complex.coe_smul, ← Complex.coe_smul, map_smul]
 
-/-- The cluster operator `T_{I₁}^{I₂}` of the inclusion-exclusion decomposition. -/
 noncomputable def T_op (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (β : ℝ)
     (I₁ I₂ : Finset (Lattice D)) (hsub : ∀ x ∈ I₁, latticeBall R x ⊆ I₂) : LocalAlg I₂ q :=
@@ -85,7 +57,6 @@ noncomputable def T_op (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
         ∑ x ∈ M.1.attach,
           TauCeti.QuantumSpin.inclusion (hsub x.1 (Finset.mem_powerset.mp M.2 x.2)) (v x.1))))
 
-/-- Definitional expansion of `T_op`. -/
 theorem T_op_def (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (β : ℝ)
     (I₁ I₂ : Finset (Lattice D)) (hsub : ∀ x ∈ I₁, latticeBall R x ⊆ I₂) :
@@ -98,7 +69,6 @@ theorem T_op_def (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
                 (v x.1)))) :=
   (rfl)
 
-/-- The perturbed cluster operator `T̃_{I₁}^{I₂}` with a local perturbation `W ∈ LocalAlg X q`. -/
 noncomputable def T_tilde_op (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (β : ℝ)
     {X : Finset (Lattice D)} (W : LocalAlg X q)
@@ -110,7 +80,6 @@ noncomputable def T_tilde_op (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q)
         ∑ x ∈ M.1.attach,
           TauCeti.QuantumSpin.inclusion (hsub x.1 (Finset.mem_powerset.mp M.2 x.2)) (v x.1))))
 
-/-- Definitional expansion of `T_tilde_op`. -/
 theorem T_tilde_op_def (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (β : ℝ)
     {X : Finset (Lattice D)} (W : LocalAlg X q)
@@ -155,7 +124,6 @@ theorem T_op_empty (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
   rw [← T_tilde_op_zero R h v β ∅ I₂ (Finset.empty_subset I₂) hsub, T_tilde_op_empty]
   simp
 
-/-- Congruence of `T_op` in the interaction `v` on the index set `I₁`. -/
 theorem T_op_congr_v (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     {v₁ v₂ : (x : Lattice D) → LocalAlg (latticeBall R x) q} (β : ℝ)
     {I₁ I₂ : Finset (Lattice D)} (hsub : ∀ x ∈ I₁, latticeBall R x ⊆ I₂)
@@ -171,7 +139,6 @@ theorem T_op_congr_v (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     Finset.sum_congr rfl fun x _ ↦ by rw [hv x.1 (Finset.mem_powerset.mp M.2 x.2)]
   rw [hsum]
 
-/-- Factoring out disjoint unperturbed `H0` sites from `T_tilde_op`. -/
 theorem T_tilde_op_factor_H0 (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (β : ℝ)
     {X : Finset (Lattice D)} (W : LocalAlg X q)
@@ -209,7 +176,6 @@ theorem T_tilde_op_factor_H0 (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q)
         Finset.disjoint_sdiff _ _),
     TauCeti.QuantumSpin.exp_inclusion, TauCeti.QuantumSpin.exp_inclusion]
 
-/-- Factoring out disjoint unperturbed `H0` sites from `T_op`. -/
 theorem T_op_factor_H0 (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (β : ℝ)
     {I₁ I₂ Γ : Finset (Lattice D)} (hsub : ∀ x ∈ I₁, latticeBall R x ⊆ I₂) (hI₂Γ : I₂ ⊆ Γ) :
@@ -219,7 +185,6 @@ theorem T_op_factor_H0 (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
           (NormedSpace.exp (-(β • H0 h (Γ \ I₂)))) := by
   simpa using T_tilde_op_factor_H0 R h v β (0 : LocalAlg ∅ q) (Finset.empty_subset _) hsub hI₂Γ
 
-/-- Specialization of `T_tilde_op_factor_H0` to `Γ = I₂ ∪ Ω`. -/
 theorem T_tilde_op_union_right (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (β : ℝ)
     {X : Finset (Lattice D)} (W : LocalAlg X q)
@@ -243,7 +208,6 @@ theorem T_tilde_op_union_right (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin 
     rintro S _ rfl _; rfl
   exact hcast (Ω \ I₂) ((I₂ ∪ Ω) \ I₂) hsdiff Finset.sdiff_subset
 
-/-- Specialization of `T_op_factor_H0` to `Γ = I₂ ∪ Ω`. -/
 theorem T_op_union_right (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (β : ℝ)
     {I₁ I₂ Ω : Finset (Lattice D)} (hsub : ∀ x ∈ I₁, latticeBall R x ⊆ I₂) :
@@ -288,7 +252,6 @@ private lemma sum_attach_union_inclusion {R : ℕ}
       (fun x _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_attach _ _, Finset.disjoint_right.mp hd x.2⟩)
       (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
-/-- Factorization of `T_tilde_op` across disjoint support regions `Γ₁` (containing `X`) and `Γ₂`. -/
 theorem T_tilde_op_union_of_disjoint (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (β : ℝ)
     {X : Finset (Lattice D)} (W : LocalAlg X q)
@@ -387,7 +350,6 @@ theorem T_tilde_op_union_of_disjoint (R : ℕ) (h : Lattice D → Matrix (Fin q)
           Finset.subset_union_right hΓ _ _),
       TauCeti.QuantumSpin.exp_inclusion, TauCeti.QuantumSpin.exp_inclusion]
 
-/-- Factorization of `T_op` across disjoint support regions `Γ₁` and `Γ₂`. -/
 theorem T_op_union_of_disjoint (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (β : ℝ)
     {I₁ I₂ Γ₁ Γ₂ : Finset (Lattice D)}
@@ -404,14 +366,10 @@ theorem T_op_union_of_disjoint (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin 
 
 end ClusterOperators
 
-/-! ### 2. Trace Factorization and Partition Function Identities -/
-
 section TraceAndPartition
 
 variable {D q : ℕ}
 
-/-- Trace factorization for observables localized in complementary disjoint subregions
-`A ⊔ B = Γ`. -/
 theorem trace_inclusion_mul_inclusion_of_disjoint
     {A B Γ : Finset (Lattice D)} (hA : A ⊆ Γ) (hB : B ⊆ Γ) (hd : Disjoint A B)
     (hAB : A ∪ B = Γ) (X : LocalAlg A q) (Y : LocalAlg B q) :
@@ -454,7 +412,6 @@ theorem trace_inclusion_mul_inclusion_of_disjoint
   simp_rw [← hfst, ← hsnd]
   rw [Equiv.sum_comp e (fun p ↦ X p.1 p.1 * Y p.2 p.2), Fintype.sum_prod_type, Finset.sum_mul_sum]
 
-/-- Trace of an included observable scales by `q^{#(Γ \ A)}`. -/
 theorem trace_inclusion_eq_pow_mul_trace {A Γ : Finset (Lattice D)}
     (h : A ⊆ Γ) (X : LocalAlg A q) :
     (TauCeti.QuantumSpin.inclusion h X).trace = (q : ℂ) ^ #(Γ \ A) * X.trace := by
@@ -470,7 +427,6 @@ theorem trace_inclusion_eq_pow_mul_trace {A Γ : Finset (Lattice D)}
     rw [Fintype.card_congr e, Fintype.card_coe]
   simp [hcard]
 
-/-- Multiplicativity of the unperturbed partition function across disjoint regions. -/
 theorem Z0_union_of_disjoint (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     {A B : Finset (Lattice D)} (hd : Disjoint A B) (β : ℝ) :
     Z0 h (A ∪ B) β = Z0 h A β * Z0 h B β := by
@@ -482,7 +438,6 @@ theorem Z0_union_of_disjoint (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     TauCeti.QuantumSpin.exp_inclusion, TauCeti.QuantumSpin.exp_inclusion,
     trace_inclusion_mul_inclusion_of_disjoint _ _ hd rfl]
 
-/-- Product representation of `Z0 h Λ β` over individual sites. -/
 theorem Z0_eq_prod (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (Λ : Finset (Lattice D)) (β : ℝ) :
     Z0 h Λ β = ∏ x ∈ Λ, (NormedSpace.exp (-(β • h x))).trace := by
@@ -499,25 +454,21 @@ private lemma complex_pos_re_im {z : ℂ} (hz : (0 : ℂ) < z) : 0 < z.re ∧ z.
   have him : z.im = 0 := hle.2.symm
   exact ⟨lt_of_le_of_ne hle.1 fun h0 ↦ hz.ne' (Complex.ext h0.symm him), him⟩
 
-/-- Positivity and reality of `Z0 h Λ β` when `h` is Hermitian and `q ≠ 0`. -/
 theorem Z0_pos [NeZero q] {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     (hh : ∀ x, (h x).IsHermitian) (Λ : Finset (Lattice D)) (β : ℝ) :
     0 < (Z0 h Λ β).re ∧ (Z0 h Λ β).im = 0 := by
   rw [Z0_def]
   exact complex_pos_re_im (((isHermitian_H0 hh Λ).smul (IsSelfAdjoint.all β)).neg.trace_exp_pos)
 
-/-- Nonvanishing of `Z0 h Λ β`. -/
 theorem Z0_ne_zero [NeZero q] {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     (hh : ∀ x, (h x).IsHermitian) (Λ : Finset (Lattice D)) (β : ℝ) : Z0 h Λ β ≠ 0 :=
   fun h0 ↦ by have := (Z0_pos hh Λ β).1; rw [h0, Complex.zero_re] at this; exact lt_irrefl 0 this
 
-/-- `Z0 h Λ β` equals the complex coercion of its real part. -/
 theorem Z0_ofReal_re [NeZero q] {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     (hh : ∀ x, (h x).IsHermitian) (Λ : Finset (Lattice D)) (β : ℝ) :
     ((Z0 h Λ β).re : ℂ) = Z0 h Λ β :=
   Complex.ext rfl (Z0_pos hh Λ β).2.symm
 
-/-- Positivity and reality of `Z R h v Λ β` when `h` and `v` are Hermitian and `q ≠ 0`. -/
 theorem Z_pos [NeZero q] {R : ℕ} {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
     (hh : ∀ x, (h x).IsHermitian) (hv : ∀ x, (v x).IsHermitian)
@@ -526,14 +477,12 @@ theorem Z_pos [NeZero q] {R : ℕ} {h : Lattice D → Matrix (Fin q) (Fin q) ℂ
   rw [Z_def]
   exact complex_pos_re_im (((isHermitian_H hh hv Λ).smul (IsSelfAdjoint.all β)).neg.trace_exp_pos)
 
-/-- Nonvanishing of `Z R h v Λ β`. -/
 theorem Z_ne_zero [NeZero q] {R : ℕ} {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
     (hh : ∀ x, (h x).IsHermitian) (hv : ∀ x, (v x).IsHermitian)
     (Λ : Finset (Lattice D)) (β : ℝ) : Z R h v Λ β ≠ 0 :=
   fun h0 ↦ by have := (Z_pos hh hv Λ β).1; rw [h0, Complex.zero_re] at this; exact lt_irrefl 0 this
 
-/-- `Z R h v Λ β` equals the complex coercion of its real part. -/
 theorem Z_ofReal_re [NeZero q] {R : ℕ} {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
     (hh : ∀ x, (h x).IsHermitian) (hv : ∀ x, (v x).IsHermitian)
@@ -621,8 +570,6 @@ private lemma one_le_re_trace_exp_of_isGappedOnSite {A : Matrix (Fin q) (Fin q) 
   rw [hsplit, htrQ, Complex.add_re, Complex.add_im, Complex.one_re, Complex.one_im]
   exact ⟨by linarith [hle.1], by linarith [hle.2]⟩
 
-/-- For gapped on-site Hamiltonians, the unperturbed partition function satisfies
-`1 ≤ Re(Z^0_Λ)`. -/
 theorem one_le_re_Z0 {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     (hh : ∀ x, IsGappedOnSite (h x)) (Λ : Finset (Lattice D)) (β : ℝ) :
     1 ≤ (Z0 h Λ β).re := by
@@ -637,13 +584,11 @@ theorem one_le_re_Z0 {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
       exact ⟨by nlinarith [hx1.1, ih.1], by ring⟩
   exact hprod.1
 
-/-- Perturbed unperturbed partition function `Z̃^0_Γ = Tr exp(-β (H^0_Γ + W))` for `X ⊆ Γ`. -/
 noncomputable def Z0_tilde (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     {X : Finset (Lattice D)} (W : LocalAlg X q) (Γ : Finset (Lattice D)) (hX : X ⊆ Γ)
     (β : ℝ) : ℂ :=
   (NormedSpace.exp (-(β • (H0 h Γ + TauCeti.QuantumSpin.inclusion hX W)))).trace
 
-/-- Definitional expansion of `Z0_tilde`. -/
 theorem Z0_tilde_def (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     {X : Finset (Lattice D)} (W : LocalAlg X q) (Γ : Finset (Lattice D)) (hX : X ⊆ Γ)
     (β : ℝ) :
@@ -651,14 +596,12 @@ theorem Z0_tilde_def (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
       (NormedSpace.exp (-(β • (H0 h Γ + TauCeti.QuantumSpin.inclusion hX W)))).trace :=
   (rfl)
 
-/-- Perturbed full partition function `Z̃_Λ = Tr exp(-β (H_Λ + W))` for `X ⊆ Λ`. -/
 noncomputable def Z_tilde (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
     {X : Finset (Lattice D)} (W : LocalAlg X q) (Λ : Finset (Lattice D)) (hX : X ⊆ Λ)
     (β : ℝ) : ℂ :=
   (NormedSpace.exp (-(β • (H R h v Λ + TauCeti.QuantumSpin.inclusion hX W)))).trace
 
-/-- Definitional expansion of `Z_tilde`. -/
 theorem Z_tilde_def (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
     {X : Finset (Lattice D)} (W : LocalAlg X q) (Λ : Finset (Lattice D)) (hX : X ⊆ Λ)
@@ -667,7 +610,6 @@ theorem Z_tilde_def (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
       (NormedSpace.exp (-(β • (H R h v Λ + TauCeti.QuantumSpin.inclusion hX W)))).trace :=
   (rfl)
 
-/-- `Z0_tilde` factorizes across a disjoint union `A ∪ B` when `X ⊆ A`. -/
 theorem Z0_tilde_union_of_disjoint (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     {X A B : Finset (Lattice D)} (W : LocalAlg X q) (hX : X ⊆ A) (hd : Disjoint A B) (β : ℝ) :
     Z0_tilde h W (A ∪ B) (hX.trans Finset.subset_union_left) β =
@@ -689,7 +631,6 @@ theorem Z0_tilde_union_of_disjoint (h : Lattice D → Matrix (Fin q) (Fin q) ℂ
     TauCeti.QuantumSpin.exp_inclusion, TauCeti.QuantumSpin.exp_inclusion,
     trace_inclusion_mul_inclusion_of_disjoint _ _ hd rfl]
 
-/-- Positivity and reality of `Z0_tilde h W Γ hX β`. -/
 theorem Z0_tilde_pos [NeZero q] {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {X Γ : Finset (Lattice D)} {W : LocalAlg X q}
     (hh : ∀ x, (h x).IsHermitian) (hW : W.IsHermitian) (hX : X ⊆ Γ) (β : ℝ) :
@@ -699,7 +640,6 @@ theorem Z0_tilde_pos [NeZero q] {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     (isHermitian_H0 hh Γ).add (hW.isSelfAdjoint.map _).isHermitian
   exact complex_pos_re_im ((hH.smul (IsSelfAdjoint.all β)).neg.trace_exp_pos)
 
-/-- Nonvanishing of `Z0_tilde h W Γ hX β`. -/
 theorem Z0_tilde_ne_zero [NeZero q] {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {X Γ : Finset (Lattice D)} {W : LocalAlg X q}
     (hh : ∀ x, (h x).IsHermitian) (hW : W.IsHermitian) (hX : X ⊆ Γ) (β : ℝ) :
@@ -709,14 +649,12 @@ theorem Z0_tilde_ne_zero [NeZero q] {h : Lattice D → Matrix (Fin q) (Fin q) �
     rw [h0, Complex.zero_re] at this
     exact lt_irrefl 0 this
 
-/-- `Z0_tilde h W Γ hX β` equals the complex coercion of its real part. -/
 theorem Z0_tilde_ofReal_re [NeZero q] {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {X Γ : Finset (Lattice D)} {W : LocalAlg X q}
     (hh : ∀ x, (h x).IsHermitian) (hW : W.IsHermitian) (hX : X ⊆ Γ) (β : ℝ) :
     ((Z0_tilde h W Γ hX β).re : ℂ) = Z0_tilde h W Γ hX β :=
   Complex.ext rfl (Z0_tilde_pos hh hW hX β).2.symm
 
-/-- Positivity and reality of `Z_tilde R h v W Λ hX β`. -/
 theorem Z_tilde_pos [NeZero q] {R : ℕ} {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
     {X Λ : Finset (Lattice D)} {W : LocalAlg X q}
@@ -728,7 +666,6 @@ theorem Z_tilde_pos [NeZero q] {R : ℕ} {h : Lattice D → Matrix (Fin q) (Fin 
     (isHermitian_H hh hv Λ).add (hW.isSelfAdjoint.map _).isHermitian
   exact complex_pos_re_im ((hH.smul (IsSelfAdjoint.all β)).neg.trace_exp_pos)
 
-/-- Nonvanishing of `Z_tilde R h v W Λ hX β`. -/
 theorem Z_tilde_ne_zero [NeZero q] {R : ℕ} {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
     {X Λ : Finset (Lattice D)} {W : LocalAlg X q}
@@ -740,7 +677,6 @@ theorem Z_tilde_ne_zero [NeZero q] {R : ℕ} {h : Lattice D → Matrix (Fin q) (
     rw [h0, Complex.zero_re] at this
     exact lt_irrefl 0 this
 
-/-- `Z_tilde R h v W Λ hX β` equals the complex coercion of its real part. -/
 theorem Z_tilde_ofReal_re [NeZero q] {R : ℕ} {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
     {X Λ : Finset (Lattice D)} {W : LocalAlg X q}
@@ -749,8 +685,6 @@ theorem Z_tilde_ofReal_re [NeZero q] {R : ℕ} {h : Lattice D → Matrix (Fin q)
     ((Z_tilde R h v W Λ hX β).re : ℂ) = Z_tilde R h v W Λ hX β :=
   Complex.ext rfl (Z_tilde_pos hh hv hW hX β).2.symm
 
-/-- Expectation value of `A ∈ LocalAlg Λ q` in the perturbed finite-volume Gibbs state
-associated to `H_Λ + W`. -/
 noncomputable def gibbsExp_tilde [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
@@ -759,7 +693,6 @@ noncomputable def gibbsExp_tilde [NeZero q] (R : ℕ)
     (A : LocalAlg Λ q) : ℂ :=
   Matrix.gibbsState (H R h v Λ + TauCeti.QuantumSpin.inclusion hX W) hH β A
 
-/-- Definitional expansion of `gibbsExp_tilde`. -/
 theorem gibbsExp_tilde_def [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
@@ -770,7 +703,6 @@ theorem gibbsExp_tilde_def [NeZero q] (R : ℕ)
       Matrix.gibbsState (H R h v Λ + TauCeti.QuantumSpin.inclusion hX W) hH β A :=
   (rfl)
 
-/-- Perturbed Gibbs expectation written as `Tr(A exp(-β (H_Λ + W))) / Z̃_Λ`. -/
 theorem gibbsExp_tilde_eq_trace_mul_div [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)

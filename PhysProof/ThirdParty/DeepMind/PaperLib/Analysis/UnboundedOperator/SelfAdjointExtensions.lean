@@ -22,41 +22,7 @@ import Mathlib.Analysis.PSeries
 import TauCeti.Analysis.InnerProductSpace.LinearPMap.PairShift
 import TauCeti.Analysis.InnerProductSpace.LinearPMap.SelfAdjoint
 
-/-!
-# Inverse Cayley Transform and Self-Adjoint Extensions of Symmetric Operators
-
-This module constructs the inverse Cayley transform `LinearPMap.ofCayley` reconstructing an
-unbounded partial linear map `i (1 + U) (1 - U)⁻¹` from `U : H →L[ℂ] H` with `ker(1 - U) = ⊥`,
-proves its symmetry, self-adjointness, injectivity, extension criterion, and round-trip identity
-with `LinearPMap.cayley`, and shows via rank-one unitary twists that any densely defined operator
-admitting a self-adjoint extension and having `K_+(T) ≠ ⊥` admits infinitely many self-adjoint
-extensions.
-
-## Main declarations
-
-* `LinearPMap.cayleyGraph`, `LinearPMap.ofCayley`, `LinearPMap.mem_ofCayley_domain_iff`,
-  `LinearPMap.ofCayley_apply_sub`, `LinearPMap.ofCayley_add_I_smul_sub`,
-  `LinearPMap.ofCayley_sub_I_smul_sub`: inverse Cayley graph, partial linear map, and shift API.
-* `LinearPMap.isFormalAdjoint_ofCayley`, `LinearPMap.dense_ofCayley_domain`,
-  `LinearPMap.isSelfAdjoint_ofCayley`, `LinearPMap.isSelfAdjoint_ofCayley_of_mem_unitary`,
-  `LinearPMap.ofCayley_eq_iff`, `LinearPMap.ofCayley_injective`, `LinearPMap.le_ofCayley_iff`,
-  `LinearPMap.isometry_cayley`, `LinearPMap.ofCayley_cayley_of_mem_resolventSet`,
-  `LinearPMap.ofCayley_cayley`: symmetry, self-adjointness, injectivity, and Cayley round-trip.
-* `LinearPMap.infinite_selfAdjointExtensions_of_deficiencyPlus_ne_bot`,
-  `LinearPMap.infinite_selfAdjointExtensions_of_deficiencyIndexPlus_pos`,
-  `LinearPMap.not_hasUniqueSelfAdjointExtension_of_deficiencyPlus_ne_bot`,
-  `LinearPMap.not_hasUniqueSelfAdjointExtension_of_deficiencyIndexPlus_pos`,
-  `LinearPMap.not_isEssentiallySelfAdjoint_of_deficiencyPlus_ne_bot`,
-  `LinearPMap.not_isEssentiallySelfAdjoint_of_deficiencyIndexPlus_pos`,
-  `LinearPMap.exists_infinite_selfAdjointExtensions_l2`: infinitely many self-adjoint extensions
-  from nontrivial positive deficiency subspace, non-uniqueness, and witness on `ℓ²(ℕ)`.
-
-## References
-
-* M. Reed and B. Simon, *Methods of Modern Mathematical Physics I–II*, Academic Press (1975–80).
-* K. Schmüdgen, *Unbounded Self-adjoint Operators on Hilbert Space*, Springer (2012), Ch. 13.
-* J. Weidmann, *Linear Operators in Hilbert Spaces*, Springer (1980), Section 8.2.
--/
+/-! Inverse Cayley Transform and Self-Adjoint Extensions of Symmetric Operators — This module constructs the inverse Cayley transform `LinearPMap.ofCayley` reconstructing an. -/
 
 public section
 
@@ -67,17 +33,13 @@ open scoped InnerProductSpace LinearPMap ComplexConjugate
 
 namespace LinearPMap
 
-/-! ### Inverse Cayley transform -/
-
 section InverseCayleyAlgebraic
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
-/-- The inverse Cayley graph `{(x - U x, i (x + U x)) | x : H}` of `U : H →L[ℂ] H`. -/
 def cayleyGraph (U : H →L[ℂ] H) : Submodule ℂ (H × H) :=
   LinearMap.range ((LinearMap.id - U.toLinearMap).prod (I • (LinearMap.id + U.toLinearMap)))
 
-/-- Definitional expansion of `LinearPMap.cayleyGraph`. -/
 theorem cayleyGraph_def (U : H →L[ℂ] H) :
     cayleyGraph U = LinearMap.range ((LinearMap.id - U.toLinearMap).prod
       (I • (LinearMap.id + U.toLinearMap))) := by rfl
@@ -94,19 +56,15 @@ private lemma cayleyGraph_singleValued {U : H →L[ℂ] H} (h1 : ∀ x : H, U x 
   have hx2 : I • (x + U x) = b := congrArg Prod.snd hx
   rw [← hx2, hx0, U.map_zero, add_zero, smul_zero]
 
-/-- The **inverse Cayley transform** `i (1 + U) (1 - U)⁻¹` of a continuous linear operator
-`U : H →L[ℂ] H` for which `1` is not an eigenvalue (`∀ x, U x = x → x = 0`). -/
 def ofCayley (U : H →L[ℂ] H) (h1 : ∀ x : H, U x = x → x = 0) : H →ₗ.[ℂ] H where
   domain := (cayleyGraph U).map (LinearMap.fst ℂ H H)
   toFun := (cayleyGraph U).toLinearPMapAux (cayleyGraph_singleValued h1)
 
-/-- `LinearPMap.ofCayley` agrees with `(cayleyGraph U).toLinearPMap`. -/
 theorem ofCayley_def (U : H →L[ℂ] H) (h1 : ∀ x : H, U x = x → x = 0) :
     ofCayley U h1 = (cayleyGraph U).toLinearPMap :=
   LinearPMap.ext rfl fun x _ hx' ↦
     ((cayleyGraph U).toLinearPMap_apply_aux (cayleyGraph_singleValued h1) ⟨x, hx'⟩).symm
 
-/-- The graph of `LinearPMap.ofCayley U h1` is `LinearPMap.cayleyGraph U`. -/
 @[simp]
 theorem graph_ofCayley (U : H →L[ℂ] H) (h1 : ∀ x : H, U x = x → x = 0) :
     (ofCayley U h1).graph = cayleyGraph U := by
@@ -120,7 +78,6 @@ theorem mem_ofCayley_domain_iff (U : H →L[ℂ] H) (h1 : ∀ x : H, U x = x →
   exact ⟨fun ⟨a, _, ⟨x, hx⟩, hay⟩ ↦ ⟨x, (congrArg Prod.fst hx).trans hay⟩,
     fun ⟨x, hx⟩ ↦ ⟨x - U x, I • (x + U x), ⟨x, rfl⟩, hx⟩⟩
 
-/-- Every vector of the form `x - U x` belongs to `(ofCayley U h1).domain`. -/
 theorem sub_mem_ofCayley_domain (U : H →L[ℂ] H) (h1 : ∀ x : H, U x = x → x = 0) (x : H) :
     x - U x ∈ (ofCayley U h1).domain := (mem_ofCayley_domain_iff U h1 _).mpr ⟨x, rfl⟩
 
@@ -134,19 +91,16 @@ theorem ofCayley_apply_sub (U : H →L[ℂ] H) (h1 : ∀ x : H, U x = x → x = 
   exact sub_eq_zero.mp ((ofCayley U h1).graph_fst_eq_zero_snd
     ((ofCayley U h1).graph.sub_mem hmem1 hmem2) (sub_self _))
 
-/-- Evaluating `(ofCayley U h1 + i I)` on `x - U x` yields `2 i x`. -/
 theorem ofCayley_add_I_smul_sub (U : H →L[ℂ] H) (h1 : ∀ x : H, U x = x → x = 0) (x : H)
     (hx : x - U x ∈ (ofCayley U h1).domain := sub_mem_ofCayley_domain U h1 x) :
     ofCayley U h1 ⟨x - U x, hx⟩ + I • (x - U x) = (2 * I) • x := by
   rw [ofCayley_apply_sub]; module
 
-/-- Evaluating `(ofCayley U h1 - i I)` on `x - U x` yields `2 i U x`. -/
 theorem ofCayley_sub_I_smul_sub (U : H →L[ℂ] H) (h1 : ∀ x : H, U x = x → x = 0) (x : H)
     (hx : x - U x ∈ (ofCayley U h1).domain := sub_mem_ofCayley_domain U h1 x) :
     ofCayley U h1 ⟨x - U x, hx⟩ - I • (x - U x) = (2 * I) • U x := by
   rw [ofCayley_apply_sub]; module
 
-/-- If `U` is isometric, then `ofCayley U h1` is symmetric (`IsFormalAdjoint`). -/
 theorem isFormalAdjoint_ofCayley {U : H →L[ℂ] H} (h1 : ∀ x : H, U x = x → x = 0)
     (hiso : Isometry U) : (ofCayley U h1).IsFormalAdjoint (ofCayley U h1) := by
   let Uli : H →ₗᵢ[ℂ] H :=
@@ -165,7 +119,6 @@ theorem isFormalAdjoint_ofCayley {U : H →L[ℂ] H} (h1 : ∀ x : H, U x = x �
     inner_sub_left, inner_sub_right, hinner]
   ring
 
-/-- The inverse Cayley transform is injective: `ofCayley U₁ h₁ = ofCayley U₂ h₂` iff `U₁ = U₂`. -/
 @[simp]
 theorem ofCayley_eq_iff {U₁ U₂ : H →L[ℂ] H} (h₁ : ∀ x : H, U₁ x = x → x = 0)
     (h₂ : ∀ x : H, U₂ x = x → x = 0) : ofCayley U₁ h₁ = ofCayley U₂ h₂ ↔ U₁ = U₂ := by
@@ -184,13 +137,10 @@ theorem ofCayley_eq_iff {U₁ U₂ : H →L[ℂ] H} (h₁ : ∀ x : H, U₁ x = 
       _ = (2 : ℂ) • x := by module)
   rw [hx_eq] at hadd; exact add_left_cancel hadd.symm
 
-/-- Injectivity of `LinearPMap.ofCayley`. -/
 theorem ofCayley_injective {U₁ U₂ : H →L[ℂ] H} {h₁ : ∀ x : H, U₁ x = x → x = 0}
     {h₂ : ∀ x : H, U₂ x = x → x = 0} (h : ofCayley U₁ h₁ = ofCayley U₂ h₂) : U₁ = U₂ :=
   (ofCayley_eq_iff h₁ h₂).mp h
 
-/-- **Cayley extension criterion.** A partial linear map `T` is extended by `ofCayley U h1` iff
-`U (-i y - T y) = i y - T y` for every `y ∈ dom(T)`. -/
 theorem le_ofCayley_iff {T : H →ₗ.[ℂ] H} {U : H →L[ℂ] H} (h1 : ∀ x : H, U x = x → x = 0) :
     T ≤ ofCayley U h1 ↔ ∀ y : T.domain, U (-I • (y : H) - T y) = I • (y : H) - T y := by
   constructor
@@ -208,8 +158,6 @@ theorem le_ofCayley_iff {T : H →ₗ.[ℂ] H} {U : H →L[ℂ] H} (h1 : ∀ x :
     rw [U.map_smul, hU y, Prod.mk.injEq]
     constructor <;> match_scalars <;> first | ring1 | linear_combination -I_sq
 
-/-- Round-trip recovery of any partial linear map `A` with `-i ∈ A.resolventSet` from its Cayley
-transform `A.cayley`. -/
 theorem ofCayley_cayley_of_mem_resolventSet {A : H →ₗ.[ℂ] H} (hm : -I ∈ A.resolventSet)
     (h1 : ∀ x : H, A.cayley x = x → x = 0 := fun _ ↦ (cayley_apply_eq_self_iff hm).mp) :
     ofCayley A.cayley h1 = A := by
@@ -240,16 +188,12 @@ private lemma dense_domain_of_surjective_add_I (B : H →ₗ.[ℂ] H) (hsym : B.
   have hψ0 : ψ = 0 := Subtype.ext (norm_eq_zero.mp (sq_eq_zero_iff.mp hre))
   simpa [hψ0] using hψ.symm
 
-/-- If `U` is isometric on a Hilbert space and `ker(1 - U) = ⊥`, then `ofCayley U h1` is densely
-defined. -/
 theorem dense_ofCayley_domain {U : H →L[ℂ] H} (h1 : ∀ x : H, U x = x → x = 0)
     (hiso : Isometry U) : Dense ((ofCayley U h1).domain : Set H) := by
   refine dense_domain_of_surjective_add_I (ofCayley U h1) (isFormalAdjoint_ofCayley h1 hiso)
     fun φ ↦ ⟨⟨(2 * I)⁻¹ • φ - U ((2 * I)⁻¹ • φ), sub_mem_ofCayley_domain U h1 _⟩, ?_⟩
   rw [ofCayley_add_I_smul_sub, smul_smul, mul_inv_cancel₀ two_mul_I_ne_zero, one_smul]
 
-/-- **Self-adjointness of the inverse Cayley transform.** If `U : H →L[ℂ] H` is a surjective
-isometry on a complex Hilbert space and `ker(1 - U) = ⊥`, then `ofCayley U h1` is self-adjoint. -/
 theorem isSelfAdjoint_ofCayley {U : H →L[ℂ] H} (h1 : ∀ x : H, U x = x → x = 0)
     (hiso : Isometry U) (hsurj : Function.Surjective U) : IsSelfAdjoint (ofCayley U h1) := by
   refine isSelfAdjoint_of_surjective_addSub (ofCayley U h1) (isFormalAdjoint_ofCayley h1 hiso)
@@ -260,19 +204,15 @@ theorem isSelfAdjoint_ofCayley {U : H →L[ℂ] H} (h1 : ∀ x : H, U x = x → 
     exact ⟨⟨x - U x, sub_mem_ofCayley_domain U h1 x⟩, by
       rw [ofCayley_sub_I_smul_sub, hx, smul_smul, mul_inv_cancel₀ two_mul_I_ne_zero, one_smul]⟩
 
-/-- If `U ∈ unitary (H →L[ℂ] H)` and `ker(1 - U) = ⊥`, then `ofCayley U h1` is self-adjoint. -/
 theorem isSelfAdjoint_ofCayley_of_mem_unitary {U : H →L[ℂ] H} (h1 : ∀ x : H, U x = x → x = 0)
     (hU : U ∈ unitary (H →L[ℂ] H)) : IsSelfAdjoint (ofCayley U h1) :=
   let e : H ≃ₗᵢ[ℂ] H := Unitary.linearIsometryEquiv ⟨U, hU⟩
   isSelfAdjoint_ofCayley h1 (AddMonoidHomClass.isometry_of_norm U e.norm_map)
     (fun y ↦ ⟨e.symm y, e.apply_symm_apply y⟩)
 
-/-- The Cayley transform of a self-adjoint operator on a complex Hilbert space is an isometry. -/
 theorem isometry_cayley {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) : Isometry A.cayley :=
   AddMonoidHomClass.isometry_of_norm A.cayley hA.norm_cayley_apply
 
-/-- **Cayley round-trip identity.** Every self-adjoint partial linear map `A` on a complex Hilbert
-space is recovered from its Cayley transform via `ofCayley A.cayley _ = A`. -/
 @[simp]
 theorem ofCayley_cayley {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
     (h1 : ∀ x : H, A.cayley x = x → x = 0 :=
@@ -281,8 +221,6 @@ theorem ofCayley_cayley {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A)
   ofCayley_cayley_of_mem_resolventSet (hA.mem_resolventSet_of_im_ne_zero (by simp)) h1
 
 end InverseCayleyHilbert
-
-/-! ### Rank-one unitary twists and infinitely many self-adjoint extensions -/
 
 section RankOneUnitaryTwist
 
@@ -400,10 +338,6 @@ private lemma unitCircleSeq_injective : Function.Injective unitCircleSeq := fun 
   exact Nat.cast_injective (sub_eq_zero.mp
     ((mul_eq_zero.mp hdiff).resolve_left (neg_ne_zero.mpr two_mul_I_ne_zero)))
 
-/-- **Infinitely many self-adjoint extensions from nontrivial positive deficiency.** If a densely
-defined partial linear map `T` on a complex Hilbert space admits at least one self-adjoint
-extension `A₀` and satisfies `K_+(T) ≠ ⊥`, then `T` admits infinitely many distinct self-adjoint
-extensions. -/
 theorem infinite_selfAdjointExtensions_of_deficiencyPlus_ne_bot {T A₀ : H →ₗ.[ℂ] H}
     (hd : Dense (T.domain : Set H)) (hTA₀ : T ≤ A₀) (hA₀ : IsSelfAdjoint A₀)
     (hdef : T.deficiencyPlus ≠ ⊥) :
@@ -444,8 +378,6 @@ theorem infinite_selfAdjointExtensions_of_deficiencyPlus_ne_bot {T A₀ : H →�
   exact cayley_neg_I_smul_sub_apply (hA₀.mem_resolventSet_of_im_ne_zero (by simp))
     ⟨(y : H), hTA₀.1 y.2⟩
 
-/-- If a densely defined operator `T` admits a self-adjoint extension `A₀` and satisfies
-`0 < T.deficiencyIndexPlus`, then `T` admits infinitely many self-adjoint extensions. -/
 theorem infinite_selfAdjointExtensions_of_deficiencyIndexPlus_pos {T A₀ : H →ₗ.[ℂ] H}
     (hd : Dense (T.domain : Set H)) (hTA₀ : T ≤ A₀) (hA₀ : IsSelfAdjoint A₀)
     (hpos : 0 < T.deficiencyIndexPlus) :
@@ -453,8 +385,6 @@ theorem infinite_selfAdjointExtensions_of_deficiencyIndexPlus_pos {T A₀ : H �
   infinite_selfAdjointExtensions_of_deficiencyPlus_ne_bot hd hTA₀ hA₀
     (mt (deficiencyIndexPlus_eq_zero_iff T).mpr hpos.ne')
 
-/-- Any densely defined operator `T` with `K_+(T) ≠ ⊥` fails to have a unique self-adjoint
-extension. -/
 theorem not_hasUniqueSelfAdjointExtension_of_deficiencyPlus_ne_bot {T : H →ₗ.[ℂ] H}
     (hd : Dense (T.domain : Set H)) (hdef : T.deficiencyPlus ≠ ⊥) :
     ¬ T.HasUniqueSelfAdjointExtension := by
@@ -462,30 +392,23 @@ theorem not_hasUniqueSelfAdjointExtension_of_deficiencyPlus_ne_bot {T : H →ₗ
   exact infinite_selfAdjointExtensions_of_deficiencyPlus_ne_bot hd hTA₀ hA₀ hdef
     ((Set.finite_singleton A₀).subset fun A hA ↦ huniq A hA)
 
-/-- Any densely defined operator `T` with `0 < T.deficiencyIndexPlus` fails to have a unique
-self-adjoint extension. -/
 theorem not_hasUniqueSelfAdjointExtension_of_deficiencyIndexPlus_pos {T : H →ₗ.[ℂ] H}
     (hd : Dense (T.domain : Set H)) (hpos : 0 < T.deficiencyIndexPlus) :
     ¬ T.HasUniqueSelfAdjointExtension :=
   not_hasUniqueSelfAdjointExtension_of_deficiencyPlus_ne_bot hd
     (mt (deficiencyIndexPlus_eq_zero_iff T).mpr hpos.ne')
 
-/-- Any partial linear map `T` with `K_+(T) ≠ ⊥` is not essentially self-adjoint. -/
 theorem not_isEssentiallySelfAdjoint_of_deficiencyPlus_ne_bot {T : H →ₗ.[ℂ] H}
     (hdef : T.deficiencyPlus ≠ ⊥) : ¬ T.IsEssentiallySelfAdjoint := fun hT ↦
   not_hasUniqueSelfAdjointExtension_of_deficiencyPlus_ne_bot hT.dense_domain hdef
     hT.hasUniqueSelfAdjointExtension
 
-/-- Any partial linear map `T` with `0 < T.deficiencyIndexPlus` is not essentially
-self-adjoint. -/
 theorem not_isEssentiallySelfAdjoint_of_deficiencyIndexPlus_pos {T : H →ₗ.[ℂ] H}
     (hpos : 0 < T.deficiencyIndexPlus) : ¬ T.IsEssentiallySelfAdjoint := fun hT ↦
   not_hasUniqueSelfAdjointExtension_of_deficiencyIndexPlus_pos hT.dense_domain hpos
     hT.hasUniqueSelfAdjointExtension
 
 end RankOneUnitaryTwist
-
-/-! ### Non-vacuity witness on `ℓ²(ℕ)` -/
 
 section L2Witness
 
@@ -614,10 +537,6 @@ private lemma witnessT_deficiencyPlus_ne_bot : witnessT.deficiencyPlus ≠ ⊥ :
   intro hbot; rw [hbot, Submodule.mem_bot] at hu_def
   exact one_div_ne_zero (hden_ne 0) (congrArg (fun f : SeqHilbert ↦ f 0) hu_def)
 
-/-- **Non-vacuity witness on `ℓ²(ℕ)`.** There exists a densely defined symmetric unbounded
-operator `T` on `ℓ²(ℕ)` admitting an explicit self-adjoint extension `A₀`, having nontrivial
-positive deficiency subspace `K_+(T) ≠ ⊥`, and therefore possessing infinitely many distinct
-self-adjoint extensions. -/
 theorem exists_infinite_selfAdjointExtensions_l2 :
     ∃ T A₀ : lp (fun _ : ℕ ↦ ℂ) 2 →ₗ.[ℂ] lp (fun _ : ℕ ↦ ℂ) 2,
       Dense (T.domain : Set (lp (fun _ : ℕ ↦ ℂ) 2)) ∧

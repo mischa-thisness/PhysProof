@@ -32,37 +32,7 @@ import Mathlib.Tactic.NoncommRing
 import TauCeti.Analysis.Normed.Algebra.Basic
 import TauCeti.Analysis.SpecialFunctions.Exponential
 
-/-!
-# Error Bounds for the Two-Operator Baker--Campbell--Hausdorff Formula
-
-This module formalizes the recursive differential-equation construction of the two-operator
-Baker--Campbell--Hausdorff (BCH) series, explicit Hall-basis formulas up to degree `5`, the
-Lie--Trotter bound (`m = 1`), Theorem 1 (`m ≥ 2`), the `m = 2` bounds, Corollary 1, and the
-leading error coefficient `C_{m+1}^[m]` from `arXiv:2607.07692v1` (Sections 1, 2.2, and 2.3).
-
-## Main declarations
-
-* `Papers.arxiv_2607_07692.bchPhiExpr`, `Papers.arxiv_2607_07692.bchPhi`,
-  `Papers.arxiv_2607_07692.bchNonlinearF`, `Papers.arxiv_2607_07692.bchPhi_eq_rightNested`.
-* `Papers.arxiv_2607_07692.bchTrunc`, `Papers.arxiv_2607_07692.bchTruncDeriv`,
-  `Papers.arxiv_2607_07692.lie_trotter_bound`, `Papers.arxiv_2607_07692.bch_general_bound`.
-* `Papers.arxiv_2607_07692.bch_bound_two_sharp`, `Papers.arxiv_2607_07692.bch_bound_two`,
-  `Papers.arxiv_2607_07692.bch_refined_polynomial_bound`,
-  `Papers.arxiv_2607_07692.bch_polynomial_bound`, `Papers.arxiv_2607_07692.bchLeadingCoeff`.
-
-## Source correspondence
-
-* Sections 1, 2.2, 2.3: eqs. `\label{bch.1}`, Theorem 1, Corollary 1, and `C_{m+1}^[m]`.
-
-## Formalization Notes
-
-* `BBCHZ.tex:322`: writes `1 / (n - 1)` for `1 / (n - 1)!`.
-* `BBCHZ.tex:478`: omits the overall `-` sign relative to `\label{def_R}` and
-  `\label{expre_r}` (norms in subsequent bounds are invariant under negation).
-* `BBCHZ.tex:500-504`: bounding `\int_0^t ‖\mathcal{R}^[m](s)‖ ds` and
-  `\int_0^t ‖\ad_{Z^[m]}^{m-1} \dot{Z}^[m]‖ ds` from Theorem 1 via the triangle inequality places
-  the norm inside each degree-`j` summand, matching Appendix A and `C_{m+1}^[m]`.
--/
+/-! Error Bounds for the Two-Operator Baker--Campbell--Hausdorff Formula — This module formalizes the recursive differential-equation construction of the two-operator. -/
 
 public section
 
@@ -73,7 +43,6 @@ open scoped Nat Interval
 
 section BCHCombinatorics
 
-/-- Tests that an index tuple does not end with two equal indices (`i_{ℓ-1} ≠ i_ℓ` for `ℓ ≥ 2`). -/
 def bchLastTwoNe : List ℕ → Bool
   | [] | [_] => true
   | [x, y] => x != y
@@ -138,11 +107,9 @@ private theorem sum_le_mul_of_le (m : ℕ) :
     exact ⟨by omega, ⟨fun _ => ⟨by omega, heq.mp (by omega)⟩, fun ⟨_, hm⟩ => by
       have := heq.mpr hm; omega⟩⟩
 
-/-- All `ℓ`-tuples `(i₁, ..., i_ℓ)` with `1 ≤ i_r ≤ m` and `i₁ + ⋯ + i_ℓ = S`. -/
 def bchAllTuples (m ℓ S : ℕ) : List (List ℕ) :=
   (boundedPosLists m ℓ).filter fun is => is.sum == S
 
-/-- All `ℓ`-tuples `(i₁, ..., i_ℓ)` in `{1, ..., m}` summing to `S` with `i_{ℓ-1} ≠ i_ℓ`. -/
 def bchTuples (m ℓ S : ℕ) : List (List ℕ) := (bchAllTuples m ℓ S).filter bchLastTwoNe
 
 theorem bchTuples_def (m ℓ S : ℕ) :
@@ -233,7 +200,6 @@ private theorem bchTuples_eq_nil_of_mul_le {m ℓ S : ℕ} (hℓ : 2 ≤ ℓ) (h
   rw [bchLastTwoNe_eq_false_of_all_eq m (by omega) (heq.mp (by omega))] at hne
   exact Bool.false_ne_true hne
 
-/-- Right-nested commutator `ad_{Φ_{i₁}} ⋯ ad_{Φ_{i_{ℓ-1}}} Φ_{i_ℓ}` for `[i₁, ..., i_ℓ]`. -/
 def bchNestedAd {𝒜 : Type*} [Ring 𝒜] (Φ : ℕ → 𝒜) : List ℕ → 𝒜
   | [] => 0
   | [i] => Φ i
@@ -261,7 +227,6 @@ private theorem bchNestedAd_eq_zero_of_lastTwoNe_false {𝒜 : Type*} [Ring 𝒜
     rw [bchLastTwoNe] at h
     rw [bchNestedAd, bchNestedAd_eq_zero_of_lastTwoNe_false Φ (is := b :: c :: rest) h]; simp
 
-/-- Filtering out tuples with `i_{ℓ-1} = i_ℓ` leaves the evaluated commutator sum unchanged. -/
 theorem sum_bchTuples_eq_sum_bchAllTuples {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜]
     (Φ : ℕ → 𝒜) (m ℓ S : ℕ) :
     ((bchTuples m ℓ S).map fun is => (is.getLastD 0 : ℝ) • bchNestedAd Φ is).sum =
@@ -381,8 +346,6 @@ private def bchPhiExprAux : ℕ → ℕ → List (ℚ × BinaryLieExpr)
     let cur := bchPhiExprStep prev (k + 2)
     fun j => if j = k + 2 then cur else prev j
 
-/-- Syntactic homogeneous Lie polynomial `Φ_n(A, B)` as a `ℚ`-linear combination of formal Lie
-bracket trees. -/
 def bchPhiExpr (n : ℕ) : List (ℚ × BinaryLieExpr) := bchPhiExprAux n n
 
 @[simp] theorem bchPhiExpr_zero : bchPhiExpr 0 = [] := by rw [bchPhiExpr, bchPhiExprAux]
@@ -431,7 +394,6 @@ theorem bchPhiExpr_deg : ∀ {n : ℕ}, 1 ≤ n → ∀ p ∈ bchPhiExpr n, p.2.
         intro hnil; rw [hnil] at his; simp only [List.length_nil] at his
         simp only [List.mem_range'_1] at hℓ; omega
 
-/-- Explicit `ℚ`-linear combination of right-nested commutator words representing `Φ_n(A, B)`. -/
 def bchPhiRightNested (n : ℕ) : List (ℚ × BinaryLieExpr.RightNestedWord) :=
   (bchPhiExpr n).flatMap fun p => p.2.toRightNested.map fun q => (p.1 * (q.1 : ℚ), q.2)
 
@@ -449,7 +411,6 @@ section AlgebraicBCH
 
 variable {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜]
 
-/-- Evaluates the `n`-th homogeneous BCH Lie polynomial `Φ_n(A, B)` in a real algebra. -/
 noncomputable def bchPhi (n : ℕ) (A B : 𝒜) : 𝒜 := evalBinaryLieList (bchPhiExpr n) A B
 
 theorem bchPhi_def (n : ℕ) (A B : 𝒜) : bchPhi n A B = evalBinaryLieList (bchPhiExpr n) A B := by
@@ -458,7 +419,6 @@ theorem bchPhi_def (n : ℕ) (A B : 𝒜) : bchPhi n A B = evalBinaryLieList (bc
 @[simp] theorem bchPhi_zero (A B : 𝒜) : bchPhi 0 A B = 0 := by
   simp [bchPhi_def, evalBinaryLieList_def]
 
-/-- Right-nested commutator expansion of `Φ_n(A, B)`. -/
 theorem bchPhi_eq_rightNested (n : ℕ) (A B : 𝒜) :
     bchPhi n A B = ((bchPhiRightNested n).map fun p => (p.1 : ℝ) • p.2.eval A B).sum := by
   rw [bchPhi_def, evalBinaryLieList_def, bchPhiRightNested_def]; induction bchPhiExpr n with
@@ -472,8 +432,6 @@ theorem bchPhi_eq_rightNested (n : ℕ) (A B : 𝒜) :
       simp only [List.map_cons, List.sum_cons, smul_add, ihq, Rat.cast_mul, Rat.cast_intCast,
         mul_smul, Int.cast_smul_eq_zsmul]
 
-/-- Commutator polynomial `ℱ_{n-1}(Φ₁, ..., Φ_{n-1})` in the ODE recursion.
--/
 noncomputable def bchNonlinearF (n : ℕ) (Φ : ℕ → 𝒜) : 𝒜 :=
   ∑ ℓ ∈ Finset.Icc 2 (n - 1), (1 / (ℓ ! : ℝ)) •
     ((bchTuples (n - 1) ℓ n).map fun is => (is.getLastD 0 : ℝ) • bchNestedAd Φ is).sum
@@ -483,7 +441,6 @@ theorem bchNonlinearF_def (n : ℕ) (Φ : ℕ → 𝒜) :
       ((bchTuples (n - 1) ℓ n).map fun is => (is.getLastD 0 : ℝ) • bchNestedAd Φ is).sum := by
   rw [bchNonlinearF]
 
-/-- Recursive ODE identity `(1 / (n - 1)!) • ad_A^(n - 1) B = n • Φ_n + ℱ_{n-1}` (`n ≥ 2`). -/
 theorem adPow_eq_bchPhi_add_bchNonlinearF {n : ℕ} (hn : 2 ≤ n) (A B : 𝒜) :
     ((1 : ℝ) / ((n - 1)! : ℝ)) • adPow A (n - 1) B =
       (n : ℝ) • bchPhi n A B + bchNonlinearF n (fun j => bchPhi j A B) := by
@@ -569,14 +526,12 @@ theorem bchPhi_five (A B : 𝒜) :
     neg_smul, mul_neg, neg_mul, Algebra.smul_mul_assoc, Algebra.mul_smul_comm, mul_add, add_mul,
     mul_sub, sub_mul, mul_assoc]; module
 
-/-- Truncated BCH series `Z^[m](tA, tB) = ∑_{j=1}^m t^j • Φ_j(A, B)`. -/
 noncomputable def bchTrunc (m : ℕ) (t : ℝ) (A B : 𝒜) : 𝒜 :=
   ∑ j ∈ Finset.Icc 1 m, t ^ j • bchPhi j A B
 
 theorem bchTrunc_def (m : ℕ) (t : ℝ) (A B : 𝒜) :
     bchTrunc m t A B = ∑ j ∈ Finset.Icc 1 m, t ^ j • bchPhi j A B := by rw [bchTrunc]
 
-/-- Formal `t`-derivative `\dot{Z}^[m](tA, tB) = ∑_{j=1}^m (j * t^(j - 1)) • Φ_j(A, B)`. -/
 noncomputable def bchTruncDeriv (m : ℕ) (t : ℝ) (A B : 𝒜) : 𝒜 :=
   ∑ j ∈ Finset.Icc 1 m, ((j : ℝ) * t ^ (j - 1)) • bchPhi j A B
 
@@ -602,7 +557,6 @@ theorem bchTruncDeriv_two (t : ℝ) (A B : 𝒜) :
   simp only [Nat.cast_one, Nat.sub_self, pow_zero, mul_one, one_smul, Nat.cast_ofNat,
     Nat.reduceSub, pow_one, smul_smul]; ring_nf
 
-/-- Residual polynomial `ℛ^[m](s)` in Theorem 1. -/
 noncomputable def bchResidual (m : ℕ) (s : ℝ) (A B : 𝒜) : 𝒜 :=
   A + ∑ k ∈ Finset.range m, (s ^ k / (k ! : ℝ)) • adPow A k B -
     ∑ k ∈ Finset.range (m - 1),
@@ -667,7 +621,6 @@ private theorem intervalIntegral_pow (n : ℕ) (t : ℝ) :
     (Continuous.intervalIntegrable (by fun_prop) 0 t), zero_pow (Nat.succ_ne_zero n), zero_div,
     sub_zero]
 
-/-- Exact differential equation `(d/ds)(exp (s • A) * exp (s • B)) = M₁(s) * F₁(s)`. -/
 theorem hasDerivAt_exp_mul_exp {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜] [CompleteSpace 𝒜]
     (A B : 𝒜) (s : ℝ) :
     HasDerivAt (fun u : ℝ => exp (u • A) * exp (u • B))
@@ -702,8 +655,6 @@ private theorem genM1_mem_skewAdjoint {A B : 𝒜}
     simpa [neg_smul] using hstar _ (smul_mem_skewAdjoint (r := -s) hA)
   rw [h1, h2, skewAdjoint.mem_iff.mp hB]; noncomm_ring
 
-/-- **Lie--Trotter error bound (`m = 1`)**:
-`‖exp (t • A) * exp (t • B) - exp (t • (A + B))‖ ≤ (t ^ 2 / 2) * ‖[A, B]‖`. -/
 theorem lie_trotter_bound {A B : 𝒜} (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜)
     {t : ℝ} (ht : 0 ≤ t) :
     ‖exp (t • A) * exp (t • B) - exp (t • (A + B))‖ ≤ (t ^ 2 / 2) * ‖A * B - B * A‖ := by
@@ -741,8 +692,6 @@ private theorem continuous_adPow {X ℬ : Type*} [TopologicalSpace X] [NormedRin
     simp_rw [adPow_succ]
     exact (hf.mul (continuous_adPow hf hg k)).sub ((continuous_adPow hf hg k).mul hf)
 
-/-- **Theorem 1**:
-Integral remainder bound for `‖exp (t • A) * exp (t • B) - exp (Z^[m](tA, tB))‖` (`m ≥ 2`). -/
 theorem bch_general_bound {m : ℕ} (hm : 2 ≤ m) {A B : 𝒜}
     (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) {t : ℝ} (ht : 0 ≤ t) :
     ‖exp (t • A) * exp (t • B) - exp (bchTrunc m t A B)‖ ≤
@@ -810,7 +759,6 @@ theorem bch_general_bound {m : ℕ} (hm : 2 ≤ m) {A B : 𝒜}
     have hmfac : ((m ! : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)
     field_simp [hm1, hmfac]
 
-/-- **Sharp second-order BCH error bound**: -/
 theorem bch_bound_two_sharp {A B : 𝒜} (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜)
     {t : ℝ} (ht : 0 ≤ t) :
     ‖exp (t • A) * exp (t • B) - exp (bchTrunc 2 t A B)‖ ≤
@@ -828,7 +776,6 @@ theorem bch_bound_two_sharp {A B : 𝒜} (hA : A ∈ skewAdjoint 𝒜) (hB : B �
   rw [hcongr]; simp only [div_eq_mul_inv, intervalIntegral.integral_mul_const, intervalIntegral_pow,
     Nat.factorial]; push_cast; ring
 
-/-- **Triangle-inequality second-order BCH error bound**: -/
 theorem bch_bound_two {A B : 𝒜} (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜)
     {t : ℝ} (ht : 0 ≤ t) :
     ‖exp (t • A) * exp (t • B) - exp (bchTrunc 2 t A B)‖ ≤
@@ -838,7 +785,6 @@ theorem bch_bound_two {A B : 𝒜} (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ ske
   have : 0 ≤ t ^ 3 / 12 := by positivity
   nlinarith
 
-/-- **Unit-time second-order BCH error bound**: -/
 theorem bch_bound_two_unit {A B : 𝒜} (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) :
     ‖exp A * exp B - exp (A + B + (1 / 2 : ℝ) • (A * B - B * A))‖ ≤
       (1 / 4 : ℝ) * ‖adPow A 2 B‖ + (1 / 12 : ℝ) * ‖B * (A * B - B * A) - (A * B - B * A) * B‖ := by
@@ -850,17 +796,14 @@ end AnalyticEstimates
 
 section PolynomialBounds
 
-/-- Syntactic Lie-list representation of `f_j^{(k)}`. -/
 def bchCoeffFExpr (m k j : ℕ) : List (ℚ × BinaryLieExpr) :=
   (bchTuples m (k + 1) (j + 1)).flatMap fun is =>
     scaleLieList (is.getLastD 0 : ℚ) (nestedAdLieLists bchPhiExpr is)
 
-/-- Syntactic Lie-list representation of `r_j`. -/
 def bchCoeffRExpr (m j : ℕ) : List (ℚ × BinaryLieExpr) :=
   (List.range' 2 (m - 2)).flatMap fun ℓ =>
     scaleLieList (1 / (ℓ ! : ℚ)) (bchCoeffFExpr m (ℓ - 1) j)
 
-/-- Evaluated polynomial coefficient `f_j^{(k)}(A, B)`. -/
 noncomputable def bchCoeffF {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜] (m k j : ℕ) (A B : 𝒜) : 𝒜 :=
   ((bchTuples m (k + 1) (j + 1)).map fun is =>
     (is.getLastD 0 : ℝ) • bchNestedAd (fun i => bchPhi i A B) is).sum
@@ -869,7 +812,6 @@ theorem bchCoeffF_def {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜] (m k j : ℕ
     bchCoeffF m k j A B = ((bchTuples m (k + 1) (j + 1)).map fun is =>
       (is.getLastD 0 : ℝ) • bchNestedAd (fun i => bchPhi i A B) is).sum := by rw [bchCoeffF]
 
-/-- Evaluated residual coefficient `r_j(A, B)`. -/
 noncomputable def bchCoeffR {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜] (m j : ℕ) (A B : 𝒜) : 𝒜 :=
   ∑ ℓ ∈ Finset.Icc 2 (m - 1), (1 / (ℓ ! : ℝ)) •
     ((bchTuples m ℓ (j + 1)).map fun is =>
@@ -972,7 +914,6 @@ private theorem list_sum_partition_by {α M : Type*} [AddCommMonoid M]
           ite_eq_right_iff.mpr fun h => absurd h.symm hkj, zero_add]
     rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib, Finset.sum_ite_eq']; simp [hhd]
 
-/-- Polynomial expansion `ad_{Z^[m](s)}^k \dot{Z}^[m](s) = ∑_{j=k+1}^{(k+1)m-2} s^j • f_j^{(k)}`. -/
 theorem adPow_bchTrunc_eq_sum_bchCoeffF {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜]
     {m k : ℕ} (hk : 1 ≤ k) (hm : 2 ≤ m) (s : ℝ) (A B : 𝒜) :
     adPow (bchTrunc m s A B) k (bchTruncDeriv m s A B) =
@@ -1022,7 +963,6 @@ theorem adPow_bchTrunc_pred_eq_sum_bchCoeffF {𝒜 : Type*} [Ring 𝒜] [Algebra
   simpa [show m - 1 + 1 = m by omega, sq] using
     adPow_bchTrunc_eq_sum_bchCoeffF (k := m - 1) (by omega) hm s A B
 
-/-- Residual expansion `ℛ^[m](s) = -∑_{j=m}^{(m-1)m-2} s^j • r_j(A, B)`. -/
 theorem bchResidual_eq_neg_sum_bchCoeffR {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜]
     {m : ℕ} (hm : 2 ≤ m) (s : ℝ) (A B : 𝒜) :
     bchResidual m s A B =
@@ -1132,7 +1072,6 @@ private theorem integral_norm_poly_le {𝒜 : Type*} [NormedRing 𝒜] [NormedAl
       (fun k hk => ⟨k - 1, by rw [Finset.mem_Icc] at hk ⊢; omega, by
         rw [Finset.mem_Icc] at hk; omega⟩) fun _ _ => by simp
 
-/-- **Refined degree-wise polynomial error bound (`\label{ref_b}` / Appendix A `\label{B1_3}`)**: -/
 theorem bch_refined_polynomial_bound {𝒜 : Type*} [NormedRing 𝒜] [StarRing 𝒜] [CStarRing 𝒜]
     [NormedAlgebra ℝ 𝒜] [CompleteSpace 𝒜] {m : ℕ} (hm : 2 ≤ m) {A B : 𝒜}
     (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) {t : ℝ} (ht : 0 ≤ t) :
@@ -1152,13 +1091,11 @@ theorem bch_refined_polynomial_bound {𝒜 : Type*} [NormedRing 𝒜] [StarRing 
   rw [hub1] at h1; rw [hub2] at h2
   exact add_le_add (add_le_add h1 le_rfl) (mul_le_mul_of_nonneg_left h2 (by positivity))
 
-/-- Unflattened syntactic Lie-polynomial norm list at degree `t^j` (`B_1^[m]` coefficient). -/
 def bchPolyNormCoeffList (m j : ℕ) : List (ℚ × List (ℚ × BinaryLieExpr)) :=
   [(1 / (j : ℚ), if j ≤ (m - 1) * m - 1 then bchCoeffRExpr m (j - 1) else []),
    (1 / ((m + 1)! : ℚ), if j = m + 1 then [(1, BinaryLieExpr.adPowExpr m .genA .genB)] else []),
    (1 / ((m ! : ℚ) * (j : ℚ)), bchCoeffFExpr m (m - 1) (j - 1))]
 
-/-- Definitional equation for `bchPolyNormCoeffList`. -/
 theorem bchPolyNormCoeffList_def (m j : ℕ) :
     bchPolyNormCoeffList m j =
       [(1 / (j : ℚ), if j ≤ (m - 1) * m - 1 then bchCoeffRExpr m (j - 1) else []),
@@ -1167,7 +1104,6 @@ theorem bchPolyNormCoeffList_def (m j : ℕ) :
        (1 / ((m ! : ℚ) * (j : ℚ)), bchCoeffFExpr m (m - 1) (j - 1))] := by
   rw [bchPolyNormCoeffList]
 
-/-- Syntactic commutator-norm list for `C_j^[m](A, B)` in Corollary 1. -/
 def bchBoundCoeffList (m j : ℕ) : List (ℚ × BinaryLieExpr) :=
   flattenPolyNormComb (bchPolyNormCoeffList m j)
 
@@ -1175,7 +1111,6 @@ theorem bchBoundCoeffList_def (m j : ℕ) :
     bchBoundCoeffList m j = flattenPolyNormComb (bchPolyNormCoeffList m j) := by
   rw [bchBoundCoeffList]
 
-/-- Evaluated commutator-norm coefficient `C_j^[m](A, B)` in Corollary 1. -/
 noncomputable def bchBoundCoeff {𝒜 : Type*} [NormedRing 𝒜]
     (m j : ℕ) (A B : 𝒜) : ℝ :=
   evalBinaryNormComb (bchBoundCoeffList m j) A B
@@ -1202,8 +1137,6 @@ theorem bchBoundCoeffList_mem {m j : ℕ} (hj : m + 1 ≤ j) :
     ∀ p ∈ bchBoundCoeffList m j, 0 ≤ p.1 ∧ p.2.deg = j :=
   flattenPolyNormComb_mem (bchPolyNormCoeffList m j) (bchPolyNormCoeffList_mem hj)
 
-/-- **Corollary 1**:
-`‖exp (t • A) * exp (t • B) - exp (Z^[m](tA, tB))‖ ≤ ∑_{j=m+1}^{m^2-1} t^j * C_j^[m](A, B)`. -/
 theorem bch_polynomial_bound {𝒜 : Type*} [NormedRing 𝒜] [StarRing 𝒜] [CStarRing 𝒜]
     [NormedAlgebra ℝ 𝒜] [CompleteSpace 𝒜] {m : ℕ} (hm : 2 ≤ m) {A B : 𝒜}
     (hA : A ∈ skewAdjoint 𝒜) (hB : B ∈ skewAdjoint 𝒜) {t : ℝ} (ht : 0 ≤ t) :
@@ -1307,7 +1240,6 @@ private theorem bchTuples_self_succ {m : ℕ} (hm : 2 ≤ m) :
       ← bchTuples_def, ih, show k + 1 - 2 = (k - 2) + 1 by omega]
     simp [List.replicate_succ]
 
-/-- Leading adjoint coefficient `f_m^{(m-1)} = (1 / 2) • ad_{A + B}^(m - 1) [A, B]`. -/
 theorem bchCoeffF_leading {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜] {m : ℕ} (hm : 2 ≤ m) (A B : 𝒜) :
     bchCoeffF m (m - 1) m A B = (1 / 2 : ℝ) • adPow (A + B) (m - 1) (A * B - B * A) := by
   rw [bchCoeffF_def, show m - 1 + 1 = m by omega, bchTuples_self_succ hm]
@@ -1324,8 +1256,6 @@ theorem bchCoeffF_leading {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜] {m : ℕ
   rw [hpos, hneg, adPow_neg_right, ← adPow_add, show m - 2 + 1 = m - 1 by omega, adPow_smul_right]
   module
 
-/-- Unflattened leading error-bound coefficient `C_{m+1}^[m]` of `t ^ (m + 1)`
-(`BBCHZ.tex:527`). -/
 noncomputable def bchLeadingCoeff {𝒜 : Type*} [NormedRing 𝒜] [Algebra ℝ 𝒜]
     (m : ℕ) (A B : 𝒜) : ℝ :=
   (1 / ((m + 1 : ℕ) : ℝ)) * ‖bchCoeffR m m A B‖ +

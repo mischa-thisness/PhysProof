@@ -1,12 +1,6 @@
 import PhysProof.Physics.QFT.HKClustering.ZeroMomentumVacuum
-/-!
-# A Wightman theory with a mass gap and a degenerate zero eigenvalue
 
-Every field of `WightmanTheory` holds, `hasMassGap Δ` holds, and the zero spectral subspace of `P₀` is
-not the line of the vacuum. So the hypothesis `ZeroEnergyNondegenerate` is not derivable from the stored
-fields, and Fredenhagen's conclusion fails here. The fields of this theory are zero, because the
-structure has no cyclicity clause that would forbid that.
--/
+/-! Every field of `WightmanTheory` holds, `hasMassGap Δ` holds, and the zero spectral subspace of `P₀` is not the line of the vacuum. -/
 
 noncomputable section
 open MeasureTheory Set Filter Matrix
@@ -18,10 +12,8 @@ open FreeScalarLocalityBoundaryMatching Commutation
 
 variable (Δ : ℝ) (hΔ : 0 < Δ)
 
-/-- The joint momentum measure: indicator multipliers pulled back through `q`. -/
 def jointPVM : BorelPVM4 HH := borelPVM4 (q Δ) (measurable_q Δ)
 
-/-- The coordinate translation groups. -/
 def transGroup (μ : Fin 4) : StronglyContUnitaryGroup HH :=
   ((jointPVM Δ).marginalPVMB μ).unitaryGroup
 
@@ -29,7 +21,6 @@ theorem Tmap_translation (a : X) (p : X) : Tmap ((a, (1 : SL2C)) : PoincareCover
   change (sl2c_to_lorentz (1 : SL2C)).val.transpose *ᵥ p = p
   rw [map_one, RestrictedLorentzGroup.one_val, Matrix.transpose_one, Matrix.one_mulVec]
 
-/-- **The coordinate translations are the spectral groups of the joint measure's marginals.** -/
 theorem U_coordinate (μ : Fin 4) (t : ℝ) :
     U Δ (((Pi.single μ t : X), (1 : SL2C)) : PoincareCover) = ((jointPVM Δ).marginalPVMB μ).expOp t := by
   have he : ((jointPVM Δ).marginalPVMB μ).expOp t =
@@ -48,7 +39,6 @@ theorem U_coordinate (μ : Fin 4) (t : ℝ) :
   change ((1 * ((Pi.single μ t : X) ⬝ᵥ q Δ p) : ℝ) : ℂ) = _
   rw [single_dotProduct, one_mul]
 
-/-- **The model.** Every stored field of `WightmanTheory`, at the cost of zero smeared fields. -/
 def theory : WightmanTheory Unit HH where
   separable := by
     have : Fact ((2 : ENNReal) ≠ ⊤) := ⟨ENNReal.ofNat_ne_top⟩
@@ -88,9 +78,6 @@ def theory : WightmanTheory Unit HH where
   covariance := fun g α f x => by simp
   locality := fun _ _ _ _ _ _ => rfl
 
-/-! ## Two bump vectors -/
-
-/-- The indicator of a set of finite measure. -/
 def bump (S : Set X) (hS : MeasurableSet S) (hfin : meas S ≠ ⊤) : HH :=
   indicatorConstLp 2 hS hfin (1 : ℂ)
 
@@ -121,9 +108,6 @@ theorem ball_meas_pos (c : X) {r : ℝ} (hr : 0 < r) : 0 < meas (Metric.ball c r
   simp only [meas, Measure.add_apply]
   exact h1.trans_le le_self_add
 
-/-! ## The gap -/
-
-/-- The bump in the band. -/
 def bandCenter : X := ![2 * Δ, 0, 0, 0]
 
 include hΔ in
@@ -142,7 +126,6 @@ theorem ball_sub_band {p : X} (hp : p ∈ Metric.ball (bandCenter Δ) (Δ / 4)) 
     nlinarith [h0.1, h1.1, h1.2, h2.1, h2.2, h3.1, h3.2, pow_pos hΔ 2]
 
 include hΔ in
-/-- **`qft.hasMassGap Δ` holds in the model.** -/
 theorem theory_hasMassGap : (theory Δ hΔ).hasMassGap Δ := by
   refine ⟨hΔ, ?_, ?_⟩
   · intro S hS hsub
@@ -188,8 +171,6 @@ theorem theory_hasMassGap : (theory Δ hΔ).hasMassGap Δ := by
         rw [h2, Set.indicator_of_notMem hpB]
       exact this
 
-/-! ## The degeneracy -/
-
 def offCenter : X := ![-1, 0, 0, 0]
 
 include hΔ in
@@ -206,7 +187,6 @@ theorem off_band {p : X} (hp : p ∈ Metric.ball offCenter (1 / 2)) : p ∉ band
   · rintro rfl
     simp at hneg
 
-/-- The off-band bump. -/
 def offBump : HH :=
   bump (Metric.ball offCenter (1 / 2)) Metric.isOpen_ball.measurableSet (ball_meas_ne_top _ _)
 
@@ -234,7 +214,6 @@ theorem offBump_fixed (t : ℝ) :
       rw [h2, Set.indicator_of_notMem hp]
     rw [h0, mul_zero]
 
-/-- **The zero spectral subspace is not the vacuum line.** -/
 theorem theory_not_nondegenerate : ¬ ZeroEnergyNondegenerate (theory Δ hΔ) := by
   rw [zeroEnergyNondegenerate_iff_timeUnique]
   intro h
@@ -259,23 +238,17 @@ theorem theory_not_nondegenerate : ¬ ZeroEnergyNondegenerate (theory Δ hΔ) :=
   rw [hnull] at hpos
   exact lt_irrefl _ hpos
 
-/-! ## Headlines -/
-
 include hΔ in
-/-- **`vacuum_unique` does not give nondegeneracy.** A theory with every stored field, a mass gap, and a
-zero spectral subspace larger than the vacuum line. This confirms the reviewers' claim in the kernel. -/
 theorem vacuum_unique_does_not_give_nondegeneracy :
     ∃ qft : WightmanTheory Unit HH, qft.hasMassGap Δ ∧ ¬ ZeroEnergyNondegenerate qft ∧
       ¬ LorentzTrivialOnZeroEnergy qft :=
   ⟨theory Δ hΔ, theory_hasMassGap Δ hΔ, theory_not_nondegenerate Δ hΔ, fun h =>
     theory_not_nondegenerate Δ hΔ ((zeroEnergyNondegenerate_iff_lorentzTrivial _).mpr h)⟩
 
-/-- **Fredenhagen's conclusion is false in the model at its own gap.** -/
 theorem theory_bound_false : ¬ FredenhagenBoundAt (theory Δ hΔ) Δ := fun h =>
   theory_not_nondegenerate Δ hΔ
     ((fredenhagenBoundAt_iff _ (theory_hasMassGap Δ hΔ)).mp h)
 
-/-- **The net-level theorem needs the hypothesis, even with cyclicity.** -/
 theorem cyclic_realization_without_clustering :
     (scalarLocalRealization (theory Δ hΔ)).IsCyclic ∧
       (theory Δ hΔ).hasMassGap Δ ∧
@@ -284,22 +257,11 @@ theorem cyclic_realization_without_clustering :
   exact theory_not_nondegenerate Δ hΔ
     ((scalarLocal_clustering_iff _ (theory_hasMassGap Δ hΔ)).mp h)
 
-/-- The model's fields are zero, as stated at the top of this file. -/
 theorem theory_fields_zero : ¬ (theory Δ hΔ).isNontrivial := by
   rintro ⟨α, f, h⟩
   apply h
   refine ⟨0, Subtype.ext ?_⟩
   change (0 : HH) = (0 : ℂ) • vac
   simp
-
-#print axioms U_coordinate
-#print axioms theory
-#print axioms theory_hasMassGap
-#print axioms offBump_fixed
-#print axioms theory_not_nondegenerate
-#print axioms vacuum_unique_does_not_give_nondegeneracy
-#print axioms theory_bound_false
-#print axioms cyclic_realization_without_clustering
-#print axioms theory_fields_zero
 
 end PhysProof.WightmanTie.ZeroMomentumModel

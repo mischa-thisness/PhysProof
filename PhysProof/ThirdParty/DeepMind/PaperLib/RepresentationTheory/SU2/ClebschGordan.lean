@@ -16,68 +16,7 @@ import TauCeti.RepresentationTheory.Continuous.TensorProduct
 import TauCeti.RepresentationTheory.Rep.DirectSum.Basic
 import TauCeti.RepresentationTheory.Rep.DirectSum.Character
 
-/-!
-# Chebyshev Character Star-Subalgebra, Quantum Triangle Selection, and Clebsch–Gordan Decomposition
-
-This module develops the multiplicative, involution, and tensor-product structure of the
-representation theory of $\mathrm{SU}(2)$ on top of the symmetric-power irreducibles
-`TauCeti.SU2.symPower`, the Chebyshev evaluation formula, Weyl integration, and exhaustion of
-finite-dimensional continuous irreducibles:
-
-1. **Global reality, the Chebyshev character $*$-subalgebra, and polynomial isomorphism**:
-   Every symmetric-power character $\chi_d$ is real-valued across all of $\mathrm{SU}(2)$
-   (`TauCeti.SU2.conj_character_symPower`), making `TauCeti.SU2.symPowerCharacter` self-adjoint in
-   $C(\mathrm{SU}(2), \mathbb{C})$ and stabilizing `TauCeti.SU2.characterSpan` under pointwise
-   conjugation. Evaluating complex polynomials at the trace character $\chi_1$ defines the injective
-   unital $\mathbb{C}$-algebra homomorphism `TauCeti.SU2.traceEvalAlgHom`, whose range coincides
-   with `TauCeti.SU2.characterSpan` and equips it with the structure of a commutative unital
-   $*$-subalgebra `TauCeti.SU2.characterStarSubalgebra` isomorphic to $\mathbb{C}[X]$ via
-   `TauCeti.SU2.polyEquivCharacterStarSubalgebra`, with $\mathbb{C}$-basis
-   `TauCeti.SU2.characterSpanBasis` given by $(\chi_d)_{d \in \mathbb{N}}$.
-2. **Clebsch–Gordan character formula**:
-   Pointwise and in $C(\mathrm{SU}(2), \mathbb{C})$, products of irreducible characters decompose
-   with multiplicity one as
-   $\chi_m \cdot \chi_n = \sum_{k=0}^{\min(m, n)} \chi_{m + n - 2k}$
-   (`TauCeti.SU2.character_symPower_mul`, `TauCeti.SU2.symPowerCharacter_mul`).
-3. **Quantum triangle admissibility and Haar trilinear selection rules**:
-   `TauCeti.SU2.IsClebschGordanTriple` characterizes triples $(a, b, c) \in \mathbb{N}^3$ satisfying
-   the triangle inequalities and even perimeter $2 \mid (a + b + c)$, enjoys full $\mathfrak{S}_3$
-   permutation invariance, matches the Clebsch–Gordan summation range
-   `TauCeti.SU2.isClebschGordanTriple_iff_exists_sub`, and governs both the Hermitian and symmetric
-   trilinear Haar integrals (`TauCeti.SU2.integral_character_symPower_mul_mul_conj` and
-   `TauCeti.SU2.integral_character_symPower_mul_mul`).
-4. **Character rigidity and representation-level Clebsch–Gordan isomorphism**:
-   Finite-dimensional continuous representations of $\mathrm{SU}(2)$ on normed $\mathbb{C}$-vector
-   spaces are isomorphic as $\mathbb{C}[\mathrm{SU}(2)]$-representations if and only if their
-   characters agree (`TauCeti.SU2.nonempty_equiv_iff_character_eq`), yielding the tensor-product
-   decomposition
-   $\mathrm{Sym}^m(\mathbb{C}^2) \otimes_{\mathbb{C}} \mathrm{Sym}^n(\mathbb{C}^2) \cong
-   \bigoplus_{k=0}^{\min(m, n)} \mathrm{Sym}^{m + n - 2k}(\mathbb{C}^2)$
-   (`TauCeti.SU2.nonempty_clebschGordanEquiv`).
-
-## Main declarations
-
-* `TauCeti.SU2.conj_character_symPower`, `TauCeti.SU2.star_symPowerCharacter`,
-  `TauCeti.SU2.isSelfAdjoint_symPowerCharacter`, `TauCeti.SU2.star_mem_characterSpan`:
-  global reality and $*$-stability of irreducible characters and their span.
-* `TauCeti.SU2.traceEvalAlgHom`, `TauCeti.SU2.traceEvalAlgHom_chebyshevU_comp_half_X`,
-  `TauCeti.SU2.traceEvalAlgHom_injective`: polynomial trace evaluation homomorphism
-  $\Phi_{\mathrm{tr}} : \mathbb{C}[X] \to C(\mathrm{SU}(2), \mathbb{C})$.
-* `TauCeti.SU2.characterStarSubalgebra`, `TauCeti.SU2.linearIndependent_symPowerCharacter`,
-  `TauCeti.SU2.characterSpanBasis`, `TauCeti.SU2.polyEquivCharacterStarSubalgebra`:
-  the Chebyshev character $*$-subalgebra $\mathcal{R}_{\mathrm{cl}}(\mathrm{SU}(2))$, its
-  irreducible-character basis, and its $\mathbb{C}$-algebra isomorphism with $\mathbb{C}[X]$.
-* `TauCeti.SU2.character_symPower_mul`, `TauCeti.SU2.symPowerCharacter_mul`:
-  Clebsch–Gordan character product formula.
-* `TauCeti.SU2.IsClebschGordanTriple`, `TauCeti.SU2.isClebschGordanTriple_iff_exists_sub`,
-  `TauCeti.SU2.integral_character_symPower_mul_mul_conj`,
-  `TauCeti.SU2.integral_character_symPower_mul_mul`:
-  admissible Clebsch–Gordan triples and trilinear Haar selection rules.
-* `TauCeti.SU2.nonempty_equiv_iff_character_eq`,
-  `TauCeti.SU2.nonempty_equiv_iff_character_eq'`,
-  `TauCeti.SU2.nonempty_clebschGordanEquiv`:
-  character determination of equivalence and representation-level Clebsch–Gordan decomposition.
--/
+/-! Chebyshev Character Star-Subalgebra, Quantum Triangle Selection, and Clebsch–Gordan Decomposition. -/
 
 public section
 
@@ -88,13 +27,8 @@ namespace TauCeti
 
 namespace SU2
 
-/-! ### 1. Global Reality, Character Star-Subalgebra, and Polynomial Isomorphism -/
-
 section CharacterStarSubalgebra
 
-/-- Every irreducible character $\chi_d$ of $\mathrm{SU}(2)$ is real-valued on all of
-$\mathrm{SU}(2)$: conjugation invariance reduces $g \in \mathrm{SU}(2)$ to the maximal torus, where
-the weight string is invariant under inversion. -/
 @[simp, grind =]
 theorem conj_character_symPower (d : ℕ) (g : SU2) :
     (starRingEnd ℂ) ((symPower d).character g) = (symPower d).character g := by
@@ -104,8 +38,6 @@ theorem conj_character_symPower (d : ℕ) (g : SU2) :
     rw [← hu, Representation.char_conj]
   rw [hchar, conj_character_symPower_torusExp]
 
-/-- Each bundled symmetric-power character $\chi_d \in C(\mathrm{SU}(2), \mathbb{C})$ is fixed by
-the pointwise conjugation involution. -/
 @[simp, grind =]
 theorem star_symPowerCharacter (d : ℕ) :
     star (symPowerCharacter d) = symPowerCharacter d :=
@@ -113,22 +45,16 @@ theorem star_symPowerCharacter (d : ℕ) :
     rw [ContinuousMap.star_apply, symPowerCharacter_apply, Complex.star_def,
       conj_character_symPower]
 
-/-- **Real Haar orthonormality of irreducible characters of $\mathrm{SU}(2)$**:
-$\int_{\mathrm{SU}(2)} \chi_m(g) \chi_n(g)\, d\mu(g) = \delta_{mn}$. -/
 @[simp]
 theorem integral_character_symPower_mul (m n : ℕ) :
     ∫ g, (symPower m).character g * (symPower n).character g ∂haarProb SU2 =
       if m = n then 1 else 0 := by
   simpa only [conj_character_symPower] using integral_character_symPower_mul_conj m n
 
-/-- Each bundled symmetric-power character $\chi_d \in C(\mathrm{SU}(2), \mathbb{C})$ is
-self-adjoint. -/
 theorem isSelfAdjoint_symPowerCharacter (d : ℕ) :
     IsSelfAdjoint (symPowerCharacter d) :=
   star_symPowerCharacter d
 
-/-- Pointwise complex conjugation stabilizes the $\mathbb{C}$-linear span `characterSpan` of the
-irreducible characters of $\mathrm{SU}(2)$. -/
 theorem star_mem_characterSpan {f : C(SU2, ℂ)} (hf : f ∈ characterSpan) :
     star f ∈ characterSpan := by
   have hle : characterSpan ≤ characterSpan.comap (starLinearEquiv ℂ).toLinearMap :=
@@ -138,32 +64,24 @@ theorem star_mem_characterSpan {f : C(SU2, ℂ)} (hf : f ∈ characterSpan) :
       exact symPowerCharacter_mem_characterSpan d
   exact hle hf
 
-/-- The polynomial trace evaluation homomorphism
-$\Phi_{\mathrm{tr}} : \mathbb{C}[X] \to C(\mathrm{SU}(2), \mathbb{C})$ sending $P \in \mathbb{C}[X]$
-to $g \mapsto P(\chi_1(g)) = P(\mathrm{tr}(g))$. -/
 noncomputable def traceEvalAlgHom : Polynomial ℂ →ₐ[ℂ] C(SU2, ℂ) :=
   Polynomial.aeval (symPowerCharacter 1)
 
-/-- Definitional unfolding of `TauCeti.SU2.traceEvalAlgHom`. -/
 theorem traceEvalAlgHom_def :
     traceEvalAlgHom = Polynomial.aeval (symPowerCharacter 1) := by
   rfl
 
-/-- Pointwise evaluation of `traceEvalAlgHom P` at `g : SU2` evaluates `P` at `Matrix.trace g`. -/
 @[simp, grind =]
 theorem traceEvalAlgHom_apply_apply (P : Polynomial ℂ) (g : SU2) :
     traceEvalAlgHom P g = P.eval (Matrix.trace (g : Matrix (Fin 2) (Fin 2) ℂ)) := by
   rw [traceEvalAlgHom_def, Polynomial.aeval_eq_sum_range, Polynomial.eval_eq_sum_range]
   simp [ContinuousMap.sum_apply]
 
-/-- Evaluating $X \in \mathbb{C}[X]$ along `traceEvalAlgHom` recovers $\chi_1$. -/
 @[simp, grind =]
 theorem traceEvalAlgHom_X :
     traceEvalAlgHom Polynomial.X = symPowerCharacter 1 := by
   rw [traceEvalAlgHom_def, Polynomial.aeval_X]
 
-/-- Evaluating the scaled second-kind Chebyshev polynomial $U_d(X / 2) \in \mathbb{C}[X]$ along
-`traceEvalAlgHom` recovers the $d$-th irreducible character $\chi_d$. -/
 @[simp, grind =]
 theorem traceEvalAlgHom_chebyshevU_comp_half_X (d : ℕ) :
     traceEvalAlgHom ((Polynomial.Chebyshev.U ℂ d).comp ((2 : ℂ)⁻¹ • Polynomial.X)) =
@@ -173,7 +91,6 @@ theorem traceEvalAlgHom_chebyshevU_comp_half_X (d : ℕ) :
     smul_eq_mul, symPowerCharacter_apply, character_symPower_eq_chebyshevU_eval]
   ring_nf
 
-/-- The underlying $\mathbb{C}$-submodule of the range of `traceEvalAlgHom` is `characterSpan`. -/
 theorem range_traceEvalAlgHom_toSubmodule :
     traceEvalAlgHom.range.toSubmodule = characterSpan := by
   apply le_antisymm
@@ -186,21 +103,16 @@ theorem range_traceEvalAlgHom_toSubmodule :
     exact ⟨(Polynomial.Chebyshev.U ℂ d).comp ((2 : ℂ)⁻¹ • Polynomial.X),
       traceEvalAlgHom_chebyshevU_comp_half_X d⟩
 
-/-- The unital $\mathbb{C}$-subalgebra generated by the standard trace character $\chi_1$ has
-underlying $\mathbb{C}$-submodule `characterSpan`. -/
 theorem adjoin_symPowerCharacter_one_toSubmodule :
     (Algebra.adjoin ℂ ({symPowerCharacter 1} : Set C(SU2, ℂ))).toSubmodule = characterSpan := by
   rw [Algebra.adjoin_singleton_eq_range_aeval, ← traceEvalAlgHom_def,
     range_traceEvalAlgHom_toSubmodule]
 
-/-- The Chebyshev character $*$-subalgebra $\mathcal{R}_{\mathrm{cl}}(\mathrm{SU}(2)) \subseteq
-C(\mathrm{SU}(2), \mathbb{C})$ whose underlying $\mathbb{C}$-subspace is `characterSpan`. -/
 noncomputable def characterStarSubalgebra : StarSubalgebra ℂ C(SU2, ℂ) :=
   { traceEvalAlgHom.range.copy (characterSpan : Set C(SU2, ℂ))
       (congrArg SetLike.coe range_traceEvalAlgHom_toSubmodule).symm with
     star_mem' := star_mem_characterSpan }
 
-/-- Definitional unfolding of `TauCeti.SU2.characterStarSubalgebra`. -/
 theorem characterStarSubalgebra_def :
     characterStarSubalgebra =
       { traceEvalAlgHom.range.copy (characterSpan : Set C(SU2, ℂ))
@@ -208,7 +120,6 @@ theorem characterStarSubalgebra_def :
         star_mem' := star_mem_characterSpan } := by
   rfl
 
-/-- The underlying $\mathbb{C}$-submodule of `characterStarSubalgebra` is `characterSpan`. -/
 @[simp, grind =]
 theorem characterStarSubalgebra_toSubmodule :
     characterStarSubalgebra.toSubalgebra.toSubmodule = characterSpan := by
@@ -216,18 +127,14 @@ theorem characterStarSubalgebra_toSubmodule :
   change f ∈ (characterSpan : Set C(SU2, ℂ)) ↔ f ∈ characterSpan
   rfl
 
-/-- Membership in `characterStarSubalgebra` is equivalent to membership in `characterSpan`. -/
 @[simp, grind =]
 theorem mem_characterStarSubalgebra_iff {f : C(SU2, ℂ)} :
     f ∈ characterStarSubalgebra ↔ f ∈ characterSpan := Iff.rfl
 
-/-- Every symmetric-power character $\chi_d$ belongs to `characterStarSubalgebra`. -/
 theorem symPowerCharacter_mem_characterStarSubalgebra (d : ℕ) :
     symPowerCharacter d ∈ characterStarSubalgebra :=
   mem_characterStarSubalgebra_iff.mpr (symPowerCharacter_mem_characterSpan d)
 
-/-- Non-vacuity witness: `characterStarSubalgebra` is nontrivial, containing the distinct
-irreducible characters $\chi_0$ and $\chi_1$. -/
 theorem nontrivial_characterStarSubalgebra : Nontrivial characterStarSubalgebra := by
   refine ⟨⟨symPowerCharacter 0, symPowerCharacter_mem_characterStarSubalgebra 0⟩,
     ⟨symPowerCharacter 1, symPowerCharacter_mem_characterStarSubalgebra 1⟩, ?_⟩
@@ -236,15 +143,12 @@ theorem nontrivial_characterStarSubalgebra : Nontrivial characterStarSubalgebra 
   simp only [symPowerCharacter_apply, character_symPower_one] at h1
   norm_num at h1
 
-/-- The underlying $\mathbb{C}$-subalgebra of `characterStarSubalgebra` equals the range of
-`traceEvalAlgHom`. -/
 theorem characterStarSubalgebra_toSubalgebra :
     characterStarSubalgebra.toSubalgebra = traceEvalAlgHom.range := by
   ext f
   rw [StarSubalgebra.mem_toSubalgebra, mem_characterStarSubalgebra_iff,
     ← range_traceEvalAlgHom_toSubmodule, Subalgebra.mem_toSubmodule]
 
-/-- The $\mathbb{C}$-linear span of the range of `symPowerCharacter` equals `characterSpan`. -/
 theorem span_range_symPowerCharacter :
     Submodule.span ℂ (Set.range symPowerCharacter) = characterSpan := by
   apply le_antisymm
@@ -252,8 +156,6 @@ theorem span_range_symPowerCharacter :
     exact symPowerCharacter_mem_characterSpan
   · exact characterSpan_le_iff.mpr fun d ↦ Submodule.subset_span ⟨d, rfl⟩
 
-/-- The family $(\chi_d)_{d \in \mathbb{N}}$ of irreducible characters of $\mathrm{SU}(2)$ is
-$\mathbb{C}$-linearly independent in $C(\mathrm{SU}(2), \mathbb{C})$. -/
 theorem linearIndependent_symPowerCharacter :
     LinearIndependent ℂ symPowerCharacter := by
   rw [linearIndependent_iff']
@@ -277,29 +179,22 @@ theorem linearIndependent_symPowerCharacter :
   rw [Finset.sum_congr rfl hterm, Finset.sum_ite_eq' s i c, ite_eq_left hi] at h0
   exact h0
 
-/-- The canonical $\mathbb{C}$-basis $(\chi_d)_{d \in \mathbb{N}}$ of `characterSpan`. -/
 noncomputable def characterSpanBasis : Module.Basis ℕ ℂ characterSpan :=
   (Module.Basis.span linearIndependent_symPowerCharacter).map
     (LinearEquiv.ofEq _ _ span_range_symPowerCharacter)
 
-/-- Definitional unfolding of `TauCeti.SU2.characterSpanBasis`. -/
 theorem characterSpanBasis_def :
     characterSpanBasis =
       (Module.Basis.span linearIndependent_symPowerCharacter).map
         (LinearEquiv.ofEq _ _ span_range_symPowerCharacter) := by
   rfl
 
-/-- The $d$-th basis vector of `characterSpanBasis` coerces to `symPowerCharacter d`. -/
 @[simp, grind =]
 theorem characterSpanBasis_apply (d : ℕ) :
     (characterSpanBasis d : C(SU2, ℂ)) = symPowerCharacter d := by
   rw [characterSpanBasis_def, Module.Basis.map_apply, LinearEquiv.coe_ofEq_apply,
     Module.Basis.coe_span_apply]
 
-/-- Polynomial trace evaluation
-$\Phi_{\mathrm{tr}} : \mathbb{C}[X] \to C(\mathrm{SU}(2), \mathbb{C})$
-is injective: every real number in $[-2, 2]$ occurs as a trace on $\mathrm{SU}(2)$, so any
-polynomial in the kernel vanishes on an infinite set of complex numbers. -/
 theorem traceEvalAlgHom_injective : Function.Injective traceEvalAlgHom := by
   rw [RingHom.injective_iff_ker_eq_bot, RingHom.ker_eq_bot_iff_eq_zero]
   intro P hP
@@ -327,29 +222,22 @@ theorem traceEvalAlgHom_injective : Function.Injective traceEvalAlgHom := by
   exact Set.infinite_univ (Set.Finite.of_injOn (fun k _ ↦ hmem k)
     (fun a _ b _ hab ↦ hinj hab) (Finset.finite_toSet _))
 
-/-- The canonical $\mathbb{C}$-algebra isomorphism $\mathbb{C}[X] \simeq_{\mathbb{C}}
-\mathcal{R}_{\mathrm{cl}}(\mathrm{SU}(2))$ induced by evaluating polynomials at the trace character
-$\chi_1$. -/
 noncomputable def polyEquivCharacterStarSubalgebra :
     Polynomial ℂ ≃ₐ[ℂ] characterStarSubalgebra :=
   (AlgEquiv.ofInjective traceEvalAlgHom traceEvalAlgHom_injective).trans
     (Subalgebra.equivOfEq _ _ characterStarSubalgebra_toSubalgebra.symm)
 
-/-- Definitional unfolding of `TauCeti.SU2.polyEquivCharacterStarSubalgebra`. -/
 theorem polyEquivCharacterStarSubalgebra_def :
     polyEquivCharacterStarSubalgebra =
       (AlgEquiv.ofInjective traceEvalAlgHom traceEvalAlgHom_injective).trans
         (Subalgebra.equivOfEq _ _ characterStarSubalgebra_toSubalgebra.symm) := by
   rfl
 
-/-- Coercing `polyEquivCharacterStarSubalgebra P` to $C(\mathrm{SU}(2), \mathbb{C})$ yields
-`traceEvalAlgHom P`. -/
 @[simp, grind =]
 theorem coe_polyEquivCharacterStarSubalgebra_apply (P : Polynomial ℂ) :
     (polyEquivCharacterStarSubalgebra P : C(SU2, ℂ)) = traceEvalAlgHom P := by
   rfl
 
-/-- The algebra isomorphism `polyEquivCharacterStarSubalgebra` sends $X$ to $\chi_1$. -/
 @[simp, grind =]
 theorem polyEquivCharacterStarSubalgebra_X :
     polyEquivCharacterStarSubalgebra Polynomial.X =
@@ -357,7 +245,6 @@ theorem polyEquivCharacterStarSubalgebra_X :
   ext g
   simp
 
-/-- The inverse of `polyEquivCharacterStarSubalgebra` sends $\chi_d$ to $U_d(X / 2)$. -/
 @[simp, grind =]
 theorem polyEquivCharacterStarSubalgebra_symm_symPowerCharacter (d : ℕ) :
     polyEquivCharacterStarSubalgebra.symm
@@ -369,8 +256,6 @@ theorem polyEquivCharacterStarSubalgebra_symm_symPowerCharacter (d : ℕ) :
     traceEvalAlgHom_chebyshevU_comp_half_X]
 
 end CharacterStarSubalgebra
-
-/-! ### 2. Clebsch–Gordan Character Decomposition -/
 
 section ClebschGordanCharacter
 
@@ -417,9 +302,6 @@ private theorem character_symPower_mul_of_le (m : ℕ) :
     have hlast : m + 1 + d - 2 * (m + 1) = m + 2 + (d + 1) - 2 * (m + 2) := by omega
     rw [add_sub_assoc, hsub, hfirst, hlast, ← sum_range_succ]
 
-/-- **Clebsch–Gordan character decomposition** (pointwise form): for all $m, n \in \mathbb{N}$ and
-$g \in \mathrm{SU}(2)$,
-$\chi_m(g) \chi_n(g) = \sum_{k=0}^{\min(m, n)} \chi_{m + n - 2k}(g)$. -/
 theorem character_symPower_mul (m n : ℕ) (g : SU2) :
     (symPower m).character g * (symPower n).character g =
       ∑ k ∈ range (min m n + 1), (symPower (m + n - 2 * k)).character g := by
@@ -429,8 +311,6 @@ theorem character_symPower_mul (m n : ℕ) (g : SU2) :
   · rw [Nat.min_eq_right hnm, mul_comm, character_symPower_mul_of_le n hnm g]
     exact sum_congr rfl fun k _ ↦ congrArg (fun r ↦ (symPower r).character g) (by omega)
 
-/-- **Clebsch–Gordan character decomposition** in $C(\mathrm{SU}(2), \mathbb{C})$:
-$\chi_m \cdot \chi_n = \sum_{k=0}^{\min(m, n)} \chi_{m + n - 2k}$. -/
 theorem symPowerCharacter_mul (m n : ℕ) :
     symPowerCharacter m * symPowerCharacter n =
       ∑ k ∈ range (min m n + 1), symPowerCharacter (m + n - 2 * k) := by
@@ -439,58 +319,44 @@ theorem symPowerCharacter_mul (m n : ℕ) :
 
 end ClebschGordanCharacter
 
-/-! ### 3. Admissible Clebsch–Gordan Triples and Trilinear Haar Selection Rules -/
-
 section TrilinearSelection
 
-/-- A triple $(a, b, c) \in \mathbb{N}^3$ is an *admissible Clebsch–Gordan triple* if it satisfies
-the quantum triangle inequalities $a \le b + c$, $b \le a + c$, $c \le a + b$ together with even
-perimeter parity $2 \mid (a + b + c)$. -/
 def IsClebschGordanTriple (a b c : ℕ) : Prop :=
   a ≤ b + c ∧ b ≤ a + c ∧ c ≤ a + b ∧ Even (a + b + c)
 
-/-- Definitional unfolding of `TauCeti.SU2.IsClebschGordanTriple`. -/
 theorem isClebschGordanTriple_def (a b c : ℕ) :
     IsClebschGordanTriple a b c =
       (a ≤ b + c ∧ b ≤ a + c ∧ c ≤ a + b ∧ Even (a + b + c)) := by
   rfl
 
-/-- Logical characterization of `TauCeti.SU2.IsClebschGordanTriple`. -/
 @[simp, grind =]
 theorem isClebschGordanTriple_iff {a b c : ℕ} :
     IsClebschGordanTriple a b c ↔
       a ≤ b + c ∧ b ≤ a + c ∧ c ≤ a + b ∧ Even (a + b + c) := Iff.rfl
 
-/-- Admissibility of a Clebsch–Gordan triple $(a, b, c) \in \mathbb{N}^3$ is decidable. -/
 instance instDecidableIsClebschGordanTriple (a b c : ℕ) :
     Decidable (IsClebschGordanTriple a b c) :=
   decidable_of_iff' _ isClebschGordanTriple_iff
 
-/-- Transposing the first two entries preserves Clebsch–Gordan admissibility. -/
 theorem IsClebschGordanTriple.symm_ab {a b c : ℕ} (h : IsClebschGordanTriple a b c) :
     IsClebschGordanTriple b a c := by
   rcases h with ⟨h1, h2, h3, k, hk⟩
   exact ⟨by omega, by omega, by omega, k, by omega⟩
 
-/-- Transposing the last two entries preserves Clebsch–Gordan admissibility. -/
 theorem IsClebschGordanTriple.symm_bc {a b c : ℕ} (h : IsClebschGordanTriple a b c) :
     IsClebschGordanTriple a c b := by
   rcases h with ⟨h1, h2, h3, k, hk⟩
   exact ⟨by omega, by omega, by omega, k, by omega⟩
 
-/-- Transposing the first and third entries preserves Clebsch–Gordan admissibility. -/
 theorem IsClebschGordanTriple.symm_ac {a b c : ℕ} (h : IsClebschGordanTriple a b c) :
     IsClebschGordanTriple c b a := by
   rcases h with ⟨h1, h2, h3, k, hk⟩
   exact ⟨by omega, by omega, by omega, k, by omega⟩
 
-/-- Cyclic permutation of $(a, b, c)$ preserves Clebsch–Gordan admissibility. -/
 theorem IsClebschGordanTriple.rotate {a b c : ℕ} (h : IsClebschGordanTriple a b c) :
     IsClebschGordanTriple b c a :=
   h.symm_ab.symm_bc
 
-/-- Summation-index characterization of Clebsch–Gordan triples: $(a, b, c)$ is admissible if and
-only if $c = a + b - 2k$ for some $k \le \min(a, b)$. -/
 theorem isClebschGordanTriple_iff_exists_sub {a b c : ℕ} :
     IsClebschGordanTriple a b c ↔ ∃ k ≤ min a b, c = a + b - 2 * k := by
   rw [isClebschGordanTriple_iff]
@@ -500,31 +366,23 @@ theorem isClebschGordanTriple_iff_exists_sub {a b c : ℕ} :
   · rintro ⟨k, hk, rfl⟩
     refine ⟨?_, ?_, ?_, a + b - k, ?_⟩ <;> omega
 
-/-- Positive witness: $(1, 1, 2)$ is an admissible Clebsch–Gordan triple. -/
 theorem isClebschGordanTriple_one_one_two : IsClebschGordanTriple 1 1 2 := by
   decide
 
-/-- Negative parity witness: $(1, 1, 1)$ satisfies the triangle bounds but fails even perimeter. -/
 theorem not_isClebschGordanTriple_one_one_one : ¬ IsClebschGordanTriple 1 1 1 := by
   decide
 
-/-- Negative triangle witness: $(1, 1, 4)$ has even perimeter $6$ but violates $4 \le 1 + 1$. -/
 theorem not_isClebschGordanTriple_one_one_four : ¬ IsClebschGordanTriple 1 1 4 := by
   decide
 
-/-- Existential non-vacuity witness: admissible Clebsch–Gordan triples exist in $\mathbb{N}^3$. -/
 theorem exists_isClebschGordanTriple :
     ∃ t : ℕ × ℕ × ℕ, IsClebschGordanTriple t.1 t.2.1 t.2.2 :=
   ⟨(1, 1, 2), isClebschGordanTriple_one_one_two⟩
 
-/-- Existential non-tautology witness: there exist non-admissible triples in $\mathbb{N}^3$. -/
 theorem exists_not_isClebschGordanTriple :
     ∃ t : ℕ × ℕ × ℕ, ¬ IsClebschGordanTriple t.1 t.2.1 t.2.2 :=
   ⟨(1, 1, 1), not_isClebschGordanTriple_one_one_one⟩
 
-/-- **Hermitian trilinear Haar selection rule**: the Haar integral
-$\int_{\mathrm{SU}(2)} \chi_a(g) \chi_b(g) \overline{\chi_c(g)}\, d\mu(g)$ equals $1$ when
-$(a, b, c)$ is an admissible Clebsch–Gordan triple and $0$ otherwise. -/
 theorem integral_character_symPower_mul_mul_conj (a b c : ℕ) :
     ∫ g, (symPower a).character g * (symPower b).character g *
         (starRingEnd ℂ) ((symPower c).character g) ∂haarProb SU2 =
@@ -559,9 +417,6 @@ theorem integral_character_symPower_mul_mul_conj (a b c : ℕ) :
     exact hcg (isClebschGordanTriple_iff_exists_sub.mpr
       ⟨k, Nat.lt_succ_iff.mp (mem_range.mp hk), heq.symm⟩)
 
-/-- **Symmetric trilinear Haar selection rule** (Wigner $3j$ selection law): the Haar integral
-$\int_{\mathrm{SU}(2)} \chi_a(g) \chi_b(g) \chi_c(g)\, d\mu(g)$ equals $1$ when $(a, b, c)$ is an
-admissible Clebsch–Gordan triple and $0$ otherwise. -/
 theorem integral_character_symPower_mul_mul (a b c : ℕ) :
     ∫ g, (symPower a).character g * (symPower b).character g *
         (symPower c).character g ∂haarProb SU2 =
@@ -569,8 +424,6 @@ theorem integral_character_symPower_mul_mul (a b c : ℕ) :
   simpa only [conj_character_symPower] using integral_character_symPower_mul_mul_conj a b c
 
 end TrilinearSelection
-
-/-! ### 4. Character Rigidity and Representation-Level Clebsch–Gordan Isomorphism -/
 
 section ClebschGordanRepresentation
 
@@ -711,10 +564,6 @@ private theorem integral_character_eq_card_filter
     simp [ContinuousMap.mul_apply]
   rw [sum_congr rfl hterm, Finset.sum_boole]
 
-/-- **Character determination of equivalence for $\mathrm{SU}(2)$** (pointwise character equality):
-two finite-dimensional continuous $\mathbb{C}$-linear representations of $\mathrm{SU}(2)$ on normed
-spaces have isomorphic underlying $\mathbb{C}[\mathrm{SU}(2)]$-representations if and only if their
-characters agree at every $g \in \mathrm{SU}(2)$. -/
 theorem nonempty_equiv_iff_character_eq
     {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
     [NormedAddCommGroup W] [NormedSpace ℂ W] [FiniteDimensional ℂ W]
@@ -760,9 +609,6 @@ theorem nonempty_equiv_iff_character_eq
       directSumReindexEquiv σ (fun j ↦ symPower (e j))
     exact ⟨eπ.trans (ed.trans (es.trans eρ.symm))⟩
 
-/-- **Character determination of equivalence for $\mathrm{SU}(2)$** (bundled continuous-character
-form): two finite-dimensional continuous $\mathbb{C}$-linear representations of $\mathrm{SU}(2)$ are
-isomorphic if and only if their bundled characters in $C(\mathrm{SU}(2), \mathbb{C})$ are equal. -/
 theorem nonempty_equiv_iff_character_eq'
     {V W : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
     [NormedAddCommGroup W] [NormedSpace ℂ W] [FiniteDimensional ℂ W]
@@ -824,10 +670,6 @@ private noncomputable def directSumSymPowerModelEquivContPi {ι : Type*} [Fintyp
       rw [LinearEquiv.conj_apply_apply, LinearEquiv.symm_apply_apply] at h
       exact congrFun h j
 
-/-- **Representation-level Clebsch–Gordan isomorphism for $\mathrm{SU}(2)$**: for all
-$m, n \in \mathbb{N}$, the tensor product of symmetric powers decomposes as
-$\mathrm{Sym}^m(\mathbb{C}^2) \otimes_{\mathbb{C}} \mathrm{Sym}^n(\mathbb{C}^2) \cong
-\bigoplus_{k=0}^{\min(m, n)} \mathrm{Sym}^{m + n - 2k}(\mathbb{C}^2)$. -/
 theorem nonempty_clebschGordanEquiv (m n : ℕ) :
     Nonempty (((symPower m).tprod (symPower n)).Equiv
       (Representation.directSum fun k : Fin (min m n + 1) ↦

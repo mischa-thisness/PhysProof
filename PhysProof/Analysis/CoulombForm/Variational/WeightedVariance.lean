@@ -5,6 +5,7 @@ Source: lean/OAI/Analysis/CoulombIonization/Variational/WeightedVariance.lean
 PhysProof changes: namespace/imports; IntegratedStability retains only the
 Hardy and energy-lower-bound section. See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Algebra.Ring.IsFormallyReal
 import Mathlib.Analysis.CStarAlgebra.Classes
@@ -15,6 +16,8 @@ import Mathlib.Data.Real.StarOrdered
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Tactic
 import PhysProof.Analysis.CoulombForm.RadialBounds.SquareCompletion
+
+/-! Coulomb Quadratic Form: Weighted Variance — Formalizes `weighted_integral_norm_sq_le`, `integral_le_of_nonneg_ae_limit`, `formEnergy_lower_bound`, `sector_energies_bddBelow`. -/
 
 namespace PhysProof
 

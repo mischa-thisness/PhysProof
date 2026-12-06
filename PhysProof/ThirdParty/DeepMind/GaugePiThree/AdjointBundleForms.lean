@@ -23,22 +23,7 @@ module
 public import PhysProof.ThirdParty.DeepMind.GaugePiThree.Connections
 import TauCeti.Geometry.Manifold.ContMDiff.ContinuousAlternatingMap
 
-/-!
-# Adjoint-Bundle Isomorphism and Connection Identification
-
-Formalization of the adjoint-bundle isomorphism (`Theorem \ref{curvatureadjointbundle}`) and
-connection-space identifications from Section 2 of Borsboom and Posthuma (`arXiv:2502.16151v4`,
-`SciPostversion2__1_.tex`):
-
-* `adjointLieFormEquivHorizontalAdForm` (`Theorem \ref{curvatureadjointbundle}`,
-  `SciPostversion2__1_.tex:215-217`): the canonical linear isomorphism
-  `AdjointLieForm IB IG G P k ≃ₗ[ℝ] HorizontalAdForm IB IG G P k` induced by `π^*`.
-* `principalConnectionEquivAdjointLieFormOfRef` and `principalConnectionTangentEquivOfRef`:
-  identifying `Conn(P)` and `T Conn(P)` with `Ω¹(B, Ad(P))` and `Ω¹(B, Ad(P))²` relative to a
-  reference connection (`SciPostversion2__1_.tex:219, 221`).
-* `adjointLieFormEquivSmoothFormOfComm` (`SciPostversion2__1_.tex:219-220`): canonical
-  trivialization of `Ω^k(B, Ad(P))` for abelian structure groups.
--/
+/-! Adjoint-Bundle Isomorphism and Connection Identification — Formalization of the adjoint-bundle isomorphism (`Theorem \ref{curvatureadjointbundle}`) and. -/
 
 public section
 
@@ -48,8 +33,6 @@ open Bundle Filter Manifold Metric MulOpposite Set TauCeti
 open scoped ContDiff Manifold
 
 namespace Papers.arxiv_2502_16151
-
-/-! ### Adjoint-Bundle Isomorphism (`Theorem \ref{curvatureadjointbundle}`) and Non-Vacuity -/
 
 section AdjointBundleIsomorphism
 
@@ -391,9 +374,6 @@ private theorem adjointFormDescentRaw_isSmooth [FiniteDimensional ℝ EB] {k : �
 
 variable [FiniteDimensional ℝ EB]
 
-/-- **Theorem `\label{curvatureadjointbundle}` (`SciPostversion2__1_.tex:215-217`)**: For every
-principal `G`-bundle `π : P → B`, the space `Ω^k(B, Ad(P))` of smooth adjoint-bundle-valued
-`k`-forms is canonically linearly isomorphic to `Ω^k_hor(P, 𝔤)^Ad` via pullback along `π`. -/
 def adjointLieFormEquivHorizontalAdForm (k : ℕ) :
     AdjointLieForm IB IG G P k ≃ₗ[ℝ]
       HorizontalAdForm (IB := IB) (IG := IG) (G := G) (P := P) k :=
@@ -563,8 +543,6 @@ theorem adjointLieFormEquivHorizontalAdForm_symm_apply {k : ℕ}
         (η.1.1 (σ b) (fun i : Fin k ↦ mfderiv IB (IB.prod IG) σ b (u i))) :=
   TauCeti.AssociatedBundle.mkContinuousLinearEquiv_apply _ _
 
-/-- Relative to a fixed reference connection `A_ref`, the space of principal connections `Conn(P)`
-is canonically identified with the vector space `Ω¹(B, Ad(P))` (`SciPostversion2__1_.tex:219`). -/
 def principalConnectionEquivAdjointLieFormOfRef
     (A_ref : PrincipalConnection IB IG G P) :
     PrincipalConnection IB IG G P ≃ AdjointLieForm IB IG G P 1 :=
@@ -592,8 +570,6 @@ theorem principalConnectionEquivAdjointLieFormOfRef_symm_apply
     (principalConnectionEquivAdjointLieFormOfRef A_ref).symm α =
       adjointLieFormEquivHorizontalAdForm 1 α +ᵥ A_ref := (rfl)
 
-/-- Tangent bundle identification `T Conn(P) ≃ Ω¹(B, Ad(P)) × Ω¹(B, Ad(P))`
-(`SciPostversion2__1_.tex:221`). -/
 def principalConnectionTangentEquivOfRef (A_ref : PrincipalConnection IB IG G P) :
     (PrincipalConnection IB IG G P × AdjointLieForm IB IG G P 1) ≃
       (AdjointLieForm IB IG G P 1 × AdjointLieForm IB IG G P 1) :=
@@ -615,8 +591,6 @@ variable {EB HB B EG HG : Type*}
   [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)] [TauCeti.PrincipalBundle G P]
   [ContMDiffFiberBundle ∞ G P IB IG] [FiniteDimensional ℝ EB]
 
-/-- When `G` is abelian, the adjoint bundle `Ad(P)` is canonically trivial and
-`Ω^k(B, Ad(P)) ≃ₗ[ℝ] Ω^k(B, 𝔤)` (`SciPostversion2__1_.tex:219-220`). -/
 def adjointLieFormEquivSmoothFormOfComm (k : ℕ) :
     AdjointLieForm IB IG G P k ≃ₗ[ℝ] SmoothForm IB B (AdjointLieFiber IG G) k :=
   have : ∀ y, Nonempty (P y) := fun y ↦ ⟨(FiberBundle.homeomorphAt G P y).symm 1⟩

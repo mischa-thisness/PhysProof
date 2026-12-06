@@ -12,60 +12,7 @@ public import Mathlib.NumberTheory.LSeries.RiemannZeta
 
 import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 
-/-!
-# Series Representation and Convergence of the Dirichlet Eta Function
-
-This module develops the alternating Dirichlet series representation of the Dirichlet eta function
-$\eta(s) = \sum_{n=0}^\infty \frac{(-1)^n}{(n + 1)^s} \qquad (\mathrm{Re}(s) > 0)$
-and its analytic and trigonometric properties on the open right half-plane, using only `Mathlib`
-foundations:
-
-1. **Terms, odd-even pairing, and critical-line decay**: definitions of the $0$-indexed alternating
-   term `dirichletEtaTerm` and the odd-even paired term `dirichletEtaPairTerm`, parity evaluation
-   simps, exact modulus formulas, slow decay on the critical line $\mathrm{Re}(s) = 1/2$, and
-   convergence of individual terms to $0$ when $\mathrm{Re}(s) > 0$.
-2. **Integral bounds and paired series convergence**: the consecutive-term integral identity
-   $n^{-s} - (n + 1)^{-s} = s \int_n^{n+1} x^{-(s+1)}\,dx$, norm bounds on $[n, n + 1]$, absolute
-   summability of `dirichletEtaPairTerm` for $\mathrm{Re}(s) > 0$, and convergence of the partial
-   sums of `dirichletEtaTerm` to $\sum_{k=0}^\infty \mathrm{dirichletEtaPairTerm}(s, k)$.
-3. **Absolute convergence, analytic continuation, and explicit zeta series**: absolute summability
-   characterization $\mathrm{Re}(s) > 1$, the identity
-   $\sum_{n=0}^\infty (-1)^n (n + 1)^{-s} = (1 - 2^{1 - s})\zeta(s)$ for $\mathrm{Re}(s) > 1$,
-   holomorphicity and analyticity of the paired series on
-   $\{s \in \mathbb{C} : \mathrm{Re}(s) > 0\}$, analytic continuation of the
-   $(1 - 2^{1 - s})\zeta(s)$ identity to $\mathrm{Re}(s) > 0$ with $s \neq 1$, evaluation at
-   $s = 1$ yielding Mercator's alternating harmonic series
-   $\sum_{n=0}^\infty (-1)^n / (n + 1) = \ln 2$, and the convergent series formula for $\zeta(s)$
-   whenever $\mathrm{Re}(s) > 0$ and $1 - 2^{1 - s} \neq 0$.
-4. **Euler formula decomposition and trigonometric series**: Euler's formula on $\mathbb{R}$,
-   exponential and trigonometric decompositions of $(n + 1)^{-(a + ib)}$ and `dirichletEtaTerm`,
-   real and imaginary part formulas, vanishing of general terms of convergent partial sums in
-   topological additive groups, and positivity $a > 0$ from joint convergence of the alternating
-   cosine and sine Dirichlet series.
-
-## Main declarations
-
-- `dirichletEtaTerm`: the $0$-indexed alternating Dirichlet term $(-1)^n / (n + 1)^s$.
-- `dirichletEtaPairTerm`: the $k$-th odd-even paired term $1 / (2k + 1)^s - 1 / (2k + 2)^s$.
-- `one_div_natCast_cpow_sub_succ`: integral representation
-  $n^{-s} - (n + 1)^{-s} = s \int_n^{n+1} x^{-(s+1)}\,dx$ for $n \ge 1$.
-- `summable_dirichletEtaPairTerm`: absolute convergence of the paired series for
-  $\mathrm{Re}(s) > 0$.
-- `summable_dirichletEtaTerm_iff`: `Summable (dirichletEtaTerm s) ↔ 1 < s.re`.
-- `differentiableOn_tsum_dirichletEtaPairTerm`, `analyticOnNhd_tsum_dirichletEtaPairTerm`:
-  holomorphicity and analyticity of the paired sum on $\{s \in \mathbb{C} : \mathrm{Re}(s) > 0\}$.
-- `tsum_dirichletEtaPairTerm_eq_one_sub_two_cpow_mul_riemannZeta`: for $\mathrm{Re}(s) > 0$ and
-  $s \neq 1$, the paired series sums to $(1 - 2^{1 - s})\zeta(s)$.
-- `tsum_dirichletEtaPairTerm_one`, `tendsto_sum_dirichletEtaTerm_one`,
-  `tendsto_sum_alternating_harmonic`: evaluation at $s = 1$ and Mercator's alternating harmonic
-  series limit $\ln 2$.
-- `tendsto_div_one_sub_two_cpow_mul_sum_dirichletEtaTerm`: representation of $\zeta(s)$ via the
-  alternating partial sums when $\mathrm{Re}(s) > 0$ and $1 - 2^{1 - s} \neq 0$.
-- `exp_I_mul_ofReal`, `one_div_ofReal_cpow_ofReal_add_I_mul`, `re_dirichletEtaTerm`,
-  `im_dirichletEtaTerm`, `pos_of_tendsto_sum_alternating_cos_sin`: Euler-formula and
-  trigonometric decomposition of `dirichletEtaTerm` and positivity $a > 0$ from convergent
-  alternating cosine and sine series.
--/
+/-! Series Representation and Convergence of the Dirichlet Eta Function — This module develops the alternating Dirichlet series representation of the Dirichlet eta function. -/
 
 public section
 
@@ -76,38 +23,29 @@ section TermsAndDecay
 open Complex Filter
 open scoped Topology
 
-/-- The $n$-th term ($0$-indexed) of the Dirichlet eta series, $(-1)^n / (n + 1)^s$, corresponding
-to the $(n + 1)$-st term $(-1)^{m-1} / m^s$ with $m = n + 1$. -/
 noncomputable def dirichletEtaTerm (s : ℂ) (n : ℕ) : ℂ :=
   (-1 : ℂ) ^ n / (n + 1 : ℂ) ^ s
 
-/-- Explicit unfolding formula for `dirichletEtaTerm`. -/
 theorem dirichletEtaTerm_def (s : ℂ) (n : ℕ) :
     dirichletEtaTerm s n = (-1 : ℂ) ^ n / (n + 1 : ℂ) ^ s := by
   rfl
 
-/-- The $k$-th odd-even paired term of the Dirichlet eta series,
-$1 / (2k + 1)^s - 1 / (2k + 2)^s$. -/
 noncomputable def dirichletEtaPairTerm (s : ℂ) (k : ℕ) : ℂ :=
   1 / (2 * k + 1 : ℂ) ^ s - 1 / (2 * k + 2 : ℂ) ^ s
 
-/-- Explicit unfolding formula for `dirichletEtaPairTerm`. -/
 theorem dirichletEtaPairTerm_def (s : ℂ) (k : ℕ) :
     dirichletEtaPairTerm s k = 1 / (2 * k + 1 : ℂ) ^ s - 1 / (2 * k + 2 : ℂ) ^ s := by
   rfl
 
-/-- At index $0$, the initial Dirichlet eta term equals $1$. -/
 @[simp, grind =]
 theorem dirichletEtaTerm_zero (s : ℂ) : dirichletEtaTerm s 0 = 1 := by
   simp [dirichletEtaTerm]
 
-/-- At an even index $2k$, the Dirichlet eta term equals $1 / (2k + 1)^s$. -/
 @[simp, grind =]
 theorem dirichletEtaTerm_two_mul (s : ℂ) (k : ℕ) :
     dirichletEtaTerm s (2 * k) = 1 / (2 * k + 1 : ℂ) ^ s := by
   simp [dirichletEtaTerm]
 
-/-- At an odd index $2k + 1$, the Dirichlet eta term equals $-(1 / (2k + 2)^s)$. -/
 @[simp, grind =]
 theorem dirichletEtaTerm_two_mul_add_one (s : ℂ) (k : ℕ) :
     dirichletEtaTerm s (2 * k + 1) = -(1 / (2 * k + 2 : ℂ) ^ s) := by
@@ -115,20 +53,16 @@ theorem dirichletEtaTerm_two_mul_add_one (s : ℂ) (k : ℕ) :
     neg_div, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]
   ring_nf
 
-/-- Each paired term equals the sum of the consecutive even-indexed and odd-indexed terms of the
-Dirichlet eta series. -/
 theorem dirichletEtaPairTerm_eq_add (s : ℂ) (k : ℕ) :
     dirichletEtaPairTerm s k =
       dirichletEtaTerm s (2 * k) + dirichletEtaTerm s (2 * k + 1) := by
   rw [dirichletEtaTerm_two_mul, dirichletEtaTerm_two_mul_add_one, dirichletEtaPairTerm,
     sub_eq_add_neg]
 
-/-- At index $0$, the initial paired term of the Dirichlet eta series equals $1 - 1 / 2^s$. -/
 theorem dirichletEtaPairTerm_zero (s : ℂ) :
     dirichletEtaPairTerm s 0 = 1 - 1 / (2 : ℂ) ^ s := by
   simp [dirichletEtaPairTerm]
 
-/-- The norm of the $n$-th Dirichlet eta term is $1 / (n + 1)^{\mathrm{Re}(s)}$. -/
 theorem norm_dirichletEtaTerm (s : ℂ) (n : ℕ) :
     ‖dirichletEtaTerm s n‖ = 1 / (n + 1 : ℝ) ^ s.re := by
   have hn : 0 < (n + 1 : ℝ) := by positivity
@@ -136,20 +70,15 @@ theorem norm_dirichletEtaTerm (s : ℂ) (n : ℕ) :
     show (n + 1 : ℂ) = ((n + 1 : ℝ) : ℂ) by push_cast; rfl,
     norm_cpow_eq_rpow_re_of_pos hn]
 
-/-- The norm of the $n$-th Dirichlet eta term written as $(n + 1)^{-\mathrm{Re}(s)}$. -/
 theorem norm_dirichletEtaTerm_eq_rpow (s : ℂ) (n : ℕ) :
     ‖dirichletEtaTerm s n‖ = (n + 1 : ℝ) ^ (-s.re) := by
   have hn : 0 ≤ (n + 1 : ℝ) := by positivity
   rw [norm_dirichletEtaTerm, one_div, Real.rpow_neg hn]
 
-/-- On the critical line $\mathrm{Re}(s) = 1 / 2$, the $n$-th term of the Dirichlet eta series has
-modulus $(n + 1)^{-1/2}$. -/
 theorem norm_dirichletEtaTerm_of_re_eq_one_half {s : ℂ} (hs : s.re = 1 / 2) (n : ℕ) :
     ‖dirichletEtaTerm s n‖ = (n + 1 : ℝ) ^ (-(1 / 2 : ℝ)) := by
   rw [norm_dirichletEtaTerm_eq_rpow, hs]
 
-/-- For a positive integer $n \ge 1$, the power $n^{-1/2}$ is strictly less than $1 / 10$ if and
-only if $100 < n$. -/
 theorem rpow_neg_one_half_lt_one_tenth_iff {n : ℕ} (hn : 1 ≤ n) :
     (n : ℝ) ^ (-(1 / 2 : ℝ)) < 1 / 10 ↔ 100 < n := by
   have hn_pos : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
@@ -161,8 +90,6 @@ theorem rpow_neg_one_half_lt_one_tenth_iff {n : ℕ} (hn : 1 ≤ n) :
   rw [h10, Real.sqrt_lt_sqrt_iff (by norm_num)]
   norm_cast
 
-/-- When $\mathrm{Re}(s) > 0$, the $n$-th term of the Dirichlet eta series tends to $0$ as
-$n \to \infty$. -/
 theorem tendsto_dirichletEtaTerm_nhds_zero {s : ℂ} (hs : 0 < s.re) :
     Tendsto (dirichletEtaTerm s) atTop (𝓝 0) := by
   rw [tendsto_zero_iff_norm_tendsto_zero]
@@ -178,9 +105,6 @@ section IntegralBoundAndPairConvergence
 open Complex Filter intervalIntegral Set
 open scoped Topology
 
-/-- For every positive integer $n \ge 1$ and complex number $s$, the difference of consecutive
-Dirichlet terms satisfies the integral identity
-$\frac{1}{n^s} - \frac{1}{(n + 1)^s} = s \int_n^{n+1} \frac{dx}{x^{s+1}}.$ -/
 theorem one_div_natCast_cpow_sub_succ {n : ℕ} (hn : 0 < n) (s : ℂ) :
     1 / (n : ℂ) ^ s - 1 / (n + 1 : ℂ) ^ s =
       s * ∫ x : ℝ in (n : ℝ)..(n + 1 : ℝ), (1 / (x : ℂ) ^ (s + 1)) := by
@@ -206,8 +130,6 @@ theorem one_div_natCast_cpow_sub_succ {n : ℕ} (hn : 0 < n) (s : ℂ) :
     field_simp [hs]
     ring
 
-/-- For $n \ge 1$ and $s \in \mathbb{C}$, the integral of $1 / \|x^{s+1}\|$ over $[n, n + 1]$ equals
-the real power integral $\int_n^{n+1} x^{-(\mathrm{Re}(s)+1)}\,dx$. -/
 theorem integral_one_div_norm_cpow_eq {n : ℕ} (hn : 0 < n) (s : ℂ) :
     (∫ x : ℝ in (n : ℝ)..(n + 1 : ℝ), 1 / ‖(x : ℂ) ^ (s + 1)‖) =
       ∫ x : ℝ in (n : ℝ)..(n + 1 : ℝ), 1 / x ^ (s.re + 1) := by
@@ -216,8 +138,6 @@ theorem integral_one_div_norm_cpow_eq {n : ℕ} (hn : 0 < n) (s : ℂ) :
   have hx_pos : 0 < x := lt_of_lt_of_le (Nat.cast_pos.mpr hn) hx.1
   rw [norm_cpow_eq_rpow_re_of_pos hx_pos, add_re, one_re]
 
-/-- For $n \ge 1$ and $s \in \mathbb{C}$, the norm of the complex integral
-$\int_n^{n+1} x^{-(s+1)}\,dx$ is bounded above by $\int_n^{n+1} x^{-(\mathrm{Re}(s)+1)}\,dx$. -/
 theorem norm_integral_one_div_cpow_le {n : ℕ} (hn : 0 < n) (s : ℂ) :
     ‖∫ x : ℝ in (n : ℝ)..(n + 1 : ℝ), (1 / (x : ℂ) ^ (s + 1))‖ ≤
       ∫ x : ℝ in (n : ℝ)..(n + 1 : ℝ), 1 / x ^ (s.re + 1) := by
@@ -225,8 +145,6 @@ theorem norm_integral_one_div_cpow_le {n : ℕ} (hn : 0 < n) (s : ℂ) :
   rw [← integral_one_div_norm_cpow_eq hn s]
   exact integral_congr fun x _ ↦ by rw [norm_div, norm_one]
 
-/-- For $n \ge 1$ and $\sigma > 0$, the integral $\int_n^{n+1} x^{-(\sigma+1)}\,dx$ is strictly less
-than $1 / n^{\sigma+1}$. -/
 theorem integral_one_div_rpow_lt {n : ℕ} (hn : 0 < n) {σ : ℝ} (hσ : 0 < σ) :
     (∫ x : ℝ in (n : ℝ)..(n + 1 : ℝ), 1 / x ^ (σ + 1)) < 1 / (n : ℝ) ^ (σ + 1) := by
   have hn_pos : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
@@ -244,14 +162,10 @@ theorem integral_one_div_rpow_lt {n : ℕ} (hn : 0 < n) {σ : ℝ} (hσ : 0 < σ
         (Real.rpow_lt_rpow hn_pos.le (by linarith) hσ1)
   simpa using hlt
 
-/-- For $n \ge 1$ and $\sigma > 0$, the integral $\int_n^{n+1} x^{-(\sigma+1)}\,dx$ is at most
-$1 / n^{\sigma+1}$. -/
 theorem integral_one_div_rpow_le {n : ℕ} (hn : 0 < n) {σ : ℝ} (hσ : 0 < σ) :
     (∫ x : ℝ in (n : ℝ)..(n + 1 : ℝ), 1 / x ^ (σ + 1)) ≤ 1 / (n : ℝ) ^ (σ + 1) :=
   (integral_one_div_rpow_lt hn hσ).le
 
-/-- For $\mathrm{Re}(s) > 0$ and $k \in \mathbb{N}$, the $k$-th odd-even paired term satisfies
-$\|(2k + 1)^{-s} - (2k + 2)^{-s}\| \le \|s\| / (2k + 1)^{\mathrm{Re}(s) + 1}$. -/
 theorem norm_dirichletEtaPairTerm_le {s : ℂ} (hs : 0 < s.re) (k : ℕ) :
     ‖dirichletEtaPairTerm s k‖ ≤ ‖s‖ * (1 / (2 * k + 1 : ℝ) ^ (s.re + 1)) := by
   have hk : 0 < 2 * k + 1 := Nat.succ_pos (2 * k)
@@ -274,17 +188,12 @@ private lemma summable_one_div_two_mul_add_one_rpow {σ : ℝ} (hσ : 0 < σ) :
     omega
   exact (hsum.comp_injective hinj).congr fun k ↦ by simp
 
-/-- When $\mathrm{Re}(s) > 0$, the series of odd-even paired terms
-$\sum_{k=0}^\infty \bigl((2k + 1)^{-s} - (2k + 2)^{-s}\bigr)$ converges absolutely and hence is
-summable. -/
 theorem summable_dirichletEtaPairTerm {s : ℂ} (hs : 0 < s.re) :
     Summable (dirichletEtaPairTerm s) :=
   Summable.of_norm_bounded
     ((summable_one_div_two_mul_add_one_rpow hs).mul_left ‖s‖)
     (norm_dirichletEtaPairTerm_le hs)
 
-/-- The partial sum of the first $2K$ terms of the Dirichlet eta series equals the partial sum of
-the first $K$ odd-even paired terms. -/
 theorem sum_range_two_mul_dirichletEtaTerm (s : ℂ) (K : ℕ) :
     (∑ n ∈ Finset.range (2 * K), dirichletEtaTerm s n) =
       ∑ k ∈ Finset.range K, dirichletEtaPairTerm s k := by
@@ -294,15 +203,11 @@ theorem sum_range_two_mul_dirichletEtaTerm (s : ℂ) (K : ℕ) :
     rw [Nat.mul_succ, Finset.sum_range_succ, Finset.sum_range_succ, ih, Finset.sum_range_succ,
       dirichletEtaPairTerm_eq_add, add_assoc]
 
-/-- The partial sum of the first $2K + 1$ terms of the Dirichlet eta series equals the partial sum
-of the first $K$ paired terms plus the $2K$-th term. -/
 theorem sum_range_two_mul_add_one_dirichletEtaTerm (s : ℂ) (K : ℕ) :
     (∑ n ∈ Finset.range (2 * K + 1), dirichletEtaTerm s n) =
       (∑ k ∈ Finset.range K, dirichletEtaPairTerm s k) + dirichletEtaTerm s (2 * K) := by
   rw [Finset.sum_range_succ, sum_range_two_mul_dirichletEtaTerm]
 
-/-- Every partial sum of the first $N$ terms of the Dirichlet eta series decomposes into the sum of
-the first $N / 2$ paired terms plus an optional trailing term when $N$ is odd. -/
 theorem sum_range_dirichletEtaTerm_eq (s : ℂ) (N : ℕ) :
     (∑ n ∈ Finset.range N, dirichletEtaTerm s n) =
       (∑ k ∈ Finset.range (N / 2), dirichletEtaPairTerm s k) +
@@ -314,8 +219,6 @@ theorem sum_range_dirichletEtaTerm_eq (s : ℂ) (N : ℕ) :
   · conv_lhs => rw [hN, hmod]
     simp [hmod, sum_range_two_mul_add_one_dirichletEtaTerm]
 
-/-- When $\mathrm{Re}(s) > 0$, the partial sums of `dirichletEtaTerm` converge as $N \to \infty$ to
-the sum of the odd-even paired series. -/
 theorem tendsto_sum_dirichletEtaTerm_tsum_pair {s : ℂ} (hs : 0 < s.re) :
     Tendsto (fun N ↦ ∑ n ∈ Finset.range N, dirichletEtaTerm s n) atTop
       (𝓝 (∑' k : ℕ, dirichletEtaPairTerm s k)) := by
@@ -341,8 +244,6 @@ section AnalyticContinuationAndZetaRelation
 open Complex Filter Set
 open scoped Topology
 
-/-- The Dirichlet eta series $\sum_{n=0}^\infty (-1)^n / (n + 1)^s$ is summable (converges
-absolutely) if and only if $\mathrm{Re}(s) > 1$. -/
 theorem summable_dirichletEtaTerm_iff {s : ℂ} :
     Summable (dirichletEtaTerm s) ↔ 1 < s.re := by
   rw [← summable_norm_iff]
@@ -358,9 +259,6 @@ private lemma one_div_two_mul_add_two_cpow (s : ℂ) (k : ℕ) :
     show ((k + 1 : ℝ) : ℂ) = (k + 1 : ℂ) by push_cast; rfl, cpow_neg]
   ring
 
-/-- For every $K \in \mathbb{N}$ and $s \in \mathbb{C}$, the difference between the $2K$-term
-partial sum of $\sum_{n=0}^\infty (n + 1)^{-s}$ and the alternating partial sum
-$\sum_{n=0}^{2K-1} (-1)^n (n + 1)^{-s}$ equals $2^{1 - s} \sum_{k=0}^{K-1} (k + 1)^{-s}$. -/
 theorem sum_range_two_mul_one_div_sub_dirichletEtaTerm (s : ℂ) (K : ℕ) :
     (∑ n ∈ Finset.range (2 * K), (1 / (n + 1 : ℂ) ^ s)) -
         (∑ n ∈ Finset.range (2 * K), dirichletEtaTerm s n) =
@@ -394,7 +292,6 @@ theorem sum_range_two_mul_one_div_sub_dirichletEtaTerm (s : ℂ) (K : ℕ) :
       _ = (2 : ℂ) ^ (1 - s) * ∑ k ∈ Finset.range (K + 1), 1 / (k + 1 : ℂ) ^ s := by
         rw [Finset.sum_range_succ, mul_add]
 
-/-- When $\mathrm{Re}(s) > 1$, the Dirichlet eta series sums to $(1 - 2^{1 - s})\zeta(s)$. -/
 theorem tsum_dirichletEtaTerm_eq_one_sub_two_cpow_mul_riemannZeta {s : ℂ} (hs : 1 < s.re) :
     (∑' n : ℕ, dirichletEtaTerm s n) = (1 - (2 : ℂ) ^ (1 - s)) * riemannZeta s := by
   have halt_sum : Summable (dirichletEtaTerm s) := summable_dirichletEtaTerm_iff.mpr hs
@@ -434,8 +331,6 @@ private lemma tsum_dirichletEtaPairTerm_eq_of_one_lt_re {s : ℂ} (hs : 1 < s.re
   exact tendsto_nhds_unique (tendsto_sum_dirichletEtaTerm_tsum_pair hs0)
     halt.hasSum.tendsto_sum_nat
 
-/-- Each odd-even paired term $s \mapsto (2k + 1)^{-s} - (2k + 2)^{-s}$ is complex differentiable on
-all of $\mathbb{C}$. -/
 theorem differentiable_dirichletEtaPairTerm (k : ℕ) :
     Differentiable ℂ (fun s : ℂ ↦ dirichletEtaPairTerm s k) := by
   have h1 : (2 * k + 1 : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero (2 * k)
@@ -447,9 +342,6 @@ theorem differentiable_dirichletEtaPairTerm (k : ℕ) :
   · exact (differentiableAt_const 1).div (differentiableAt_id.const_cpow (.inl h2))
       (cpow_ne_zero_iff.mpr (.inl h2))
 
-/-- The sum of the odd-even paired series $s \mapsto \sum_{k=0}^\infty \bigl((2k + 1)^{-s} -
-(2k + 2)^{-s}\bigr)$ is complex differentiable on the open right half-plane
-$\{s \in \mathbb{C} : \mathrm{Re}(s) > 0\}$. -/
 theorem differentiableOn_tsum_dirichletEtaPairTerm :
     DifferentiableOn ℂ (fun s : ℂ ↦ ∑' k : ℕ, dirichletEtaPairTerm s k)
       {s : ℂ | 0 < s.re} := by
@@ -474,8 +366,6 @@ theorem differentiableOn_tsum_dirichletEtaPairTerm :
     · exact hw.1.le
   exact (hdiffU.differentiableAt (hU_open.mem_nhds hs₀U)).differentiableWithinAt
 
-/-- The sum of the odd-even paired series is analytic on the open right half-plane
-$\{s \in \mathbb{C} : \mathrm{Re}(s) > 0\}$. -/
 theorem analyticOnNhd_tsum_dirichletEtaPairTerm :
     AnalyticOnNhd ℂ (fun s : ℂ ↦ ∑' k : ℕ, dirichletEtaPairTerm s k) {s : ℂ | 0 < s.re} :=
   differentiableOn_tsum_dirichletEtaPairTerm.analyticOnNhd
@@ -504,8 +394,6 @@ private lemma sub_one_mul_tsum_dirichletEtaPairTerm {s : ℂ} (hs : 0 < s.re) :
   exact hL.eqOn_of_preconnected_of_eventuallyEq hR (convex_halfSpace_re_gt 0).isPreconnected
     (by norm_num : (2 : ℂ) ∈ {z : ℂ | 0 < z.re}) heq hs
 
-/-- For every complex number $s$ with $\mathrm{Re}(s) > 0$ and $s \neq 1$, the sum of the odd-even
-paired series equals $(1 - 2^{1 - s})\zeta(s)$. -/
 theorem tsum_dirichletEtaPairTerm_eq_one_sub_two_cpow_mul_riemannZeta {s : ℂ} (hs : 0 < s.re)
     (hs1 : s ≠ 1) :
     (∑' k : ℕ, dirichletEtaPairTerm s k) = (1 - (2 : ℂ) ^ (1 - s)) * riemannZeta s := by
@@ -526,8 +414,6 @@ private lemma hasDerivAt_one_sub_two_cpow_one :
     simpa using h2.const_sub (1 : ℂ)
   rwa [← ofReal_ofNat, ← ofReal_log zero_le_two] at h3
 
-/-- At $s = 1$, the sum of the odd-even paired series $\sum_{k=0}^\infty \bigl(\frac{1}{2k + 1} -
-\frac{1}{2k + 2}\bigr)$ equals $\ln 2$. -/
 theorem tsum_dirichletEtaPairTerm_one :
     (∑' k : ℕ, dirichletEtaPairTerm 1 k) = Real.log 2 := by
   have hopen : IsOpen {z : ℂ | 0 < z.re} := isOpen_lt continuous_const continuous_re
@@ -552,22 +438,17 @@ theorem tsum_dirichletEtaPairTerm_one :
   filter_upwards [nhdsWithin_le_nhds (hopen.mem_nhds h1), self_mem_nhdsWithin] with z hz0 hz1
   exact (tsum_dirichletEtaPairTerm_eq_one_sub_two_cpow_mul_riemannZeta hz0 hz1).symm
 
-/-- For every complex number $s$ with $\mathrm{Re}(s) > 0$ and $s \neq 1$, the partial sums of the
-Dirichlet eta series converge to $(1 - 2^{1 - s})\zeta(s)$. -/
 theorem tendsto_sum_dirichletEtaTerm_of_ne_one {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1) :
     Tendsto (fun N ↦ ∑ n ∈ Finset.range N, dirichletEtaTerm s n) atTop
       (𝓝 ((1 - (2 : ℂ) ^ (1 - s)) * riemannZeta s)) := by
   rw [← tsum_dirichletEtaPairTerm_eq_one_sub_two_cpow_mul_riemannZeta hs hs1]
   exact tendsto_sum_dirichletEtaTerm_tsum_pair hs
 
-/-- At $s = 1$, the partial sums of the complex Dirichlet eta series converge to $\ln 2$. -/
 theorem tendsto_sum_dirichletEtaTerm_one :
     Tendsto (fun N ↦ ∑ n ∈ Finset.range N, dirichletEtaTerm 1 n) atTop (𝓝 (Real.log 2)) := by
   rw [← tsum_dirichletEtaPairTerm_one]
   exact tendsto_sum_dirichletEtaTerm_tsum_pair (by simp : 0 < (1 : ℂ).re)
 
-/-- Mercator's alternating harmonic series $\sum_{n=0}^\infty \frac{(-1)^n}{n + 1}$ converges to
-$\ln 2$. -/
 theorem tendsto_sum_alternating_harmonic :
     Tendsto (fun N ↦ ∑ n ∈ Finset.range N, (-1 : ℝ) ^ n / (n + 1 : ℝ)) atTop
       (𝓝 (Real.log 2)) := by
@@ -582,11 +463,6 @@ theorem tendsto_sum_alternating_harmonic :
     simp [dirichletEtaTerm]
   rw [← hterm, ofReal_re]
 
-/-- For every complex number $s$ with $\mathrm{Re}(s) > 0$ and $1 - 2^{1 - s} \neq 0$, the Riemann
-zeta function is represented by the convergent alternating series limit
-$\zeta(s) = \lim_{N \to \infty} \frac{1}{1 - 2^{1 - s}} \sum_{n=0}^{N-1} \frac{(-1)^n}{(n + 1)^s}.$
-The hypothesis $1 - 2^{1 - s} \neq 0$ guards against division by zero at the zeros
-$s = 1 + 2\pi i k / \ln 2$ of $1 - 2^{1 - s}$. -/
 theorem tendsto_div_one_sub_two_cpow_mul_sum_dirichletEtaTerm {s : ℂ} (hs : 0 < s.re)
     (h2 : 1 - (2 : ℂ) ^ (1 - s) ≠ 0) :
     Tendsto (fun N ↦ (1 / (1 - (2 : ℂ) ^ (1 - s))) *
@@ -608,20 +484,15 @@ section TrigonometricDecomposition
 open Complex Filter
 open scoped Topology
 
-/-- Euler's formula for a real argument $x$: $e^{ix} = \cos x + i \sin x$. -/
 theorem exp_I_mul_ofReal (x : ℝ) :
     Complex.exp (Complex.I * x) = Real.cos x + Complex.I * Real.sin x := by
   rw [mul_comm, exp_mul_I, ofReal_cos, ofReal_sin, mul_comm]
 
-/-- Euler's formula with a negative imaginary exponent for a real argument $x$:
-$e^{-ix} = \cos x - i \sin x$. -/
 theorem exp_neg_I_mul_ofReal (x : ℝ) :
     Complex.exp (-Complex.I * x) = Real.cos x - Complex.I * Real.sin x := by
   have h : -Complex.I * (x : ℂ) = Complex.I * ((-x : ℝ) : ℂ) := by push_cast; ring
   rw [h, exp_I_mul_ofReal, Real.cos_neg, Real.sin_neg, ofReal_neg, mul_neg, sub_eq_add_neg]
 
-/-- For every positive real number $x > 0$ and real numbers $a, b$,
-$\frac{1}{x^{a + ib}} = \frac{1}{x^a} e^{-ib \ln x}.$ -/
 theorem one_div_ofReal_cpow_ofReal_add_I_mul_eq_exp {x : ℝ} (hx : 0 < x) (a b : ℝ) :
     1 / (x : ℂ) ^ ((a : ℂ) + Complex.I * b) =
       1 / ((x ^ a : ℝ) : ℂ) * Complex.exp (-Complex.I * (b * Real.log x)) := by
@@ -632,24 +503,18 @@ theorem one_div_ofReal_cpow_ofReal_add_I_mul_eq_exp {x : ℝ} (hx : 0 < x) (a b 
   congr 1
   ring
 
-/-- For every positive real number $x > 0$ and real numbers $a, b$,
-$\frac{1}{x^{a + ib}} = \frac{1}{x^a} \bigl(\cos(b \ln x) - i \sin(b \ln x)\bigr).$ -/
 theorem one_div_ofReal_cpow_ofReal_add_I_mul {x : ℝ} (hx : 0 < x) (a b : ℝ) :
     1 / (x : ℂ) ^ ((a : ℂ) + Complex.I * b) =
       1 / ((x ^ a : ℝ) : ℂ) *
         (Real.cos (b * Real.log x) - Complex.I * Real.sin (b * Real.log x)) := by
   rw [one_div_ofReal_cpow_ofReal_add_I_mul_eq_exp hx, ← ofReal_mul, exp_neg_I_mul_ofReal]
 
-/-- For every positive integer $n \ge 1$ and real numbers $a, b$,
-$\frac{1}{n^{a + ib}} = \frac{1}{n^a} e^{-ib \ln n}.$ -/
 theorem one_div_natCast_cpow_ofReal_add_I_mul_eq_exp {n : ℕ} (hn : 0 < n) (a b : ℝ) :
     1 / (n : ℂ) ^ ((a : ℂ) + Complex.I * b) =
       1 / (((n : ℝ) ^ a : ℝ) : ℂ) * Complex.exp (-Complex.I * (b * Real.log n)) := by
   have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
   simpa using one_div_ofReal_cpow_ofReal_add_I_mul_eq_exp hn' a b
 
-/-- For every positive integer $n \ge 1$ and real numbers $a, b$,
-$\frac{1}{n^{a + ib}} = \frac{1}{n^a} \bigl(\cos(b \ln n) - i \sin(b \ln n)\bigr).$ -/
 theorem one_div_natCast_cpow_ofReal_add_I_mul {n : ℕ} (hn : 0 < n) (a b : ℝ) :
     1 / (n : ℂ) ^ ((a : ℂ) + Complex.I * b) =
       1 / (((n : ℝ) ^ a : ℝ) : ℂ) *
@@ -657,8 +522,6 @@ theorem one_div_natCast_cpow_ofReal_add_I_mul {n : ℕ} (hn : 0 < n) (a b : ℝ)
   have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
   simpa using one_div_ofReal_cpow_ofReal_add_I_mul hn' a b
 
-/-- For every natural number $n$ and real numbers $a, b$,
-$\frac{1}{(n + 1)^{a + ib}} = \frac{1}{(n + 1)^a} e^{-ib \ln(n + 1)}.$ -/
 theorem one_div_nat_add_one_cpow_ofReal_add_I_mul_eq_exp (a b : ℝ) (n : ℕ) :
     1 / (n + 1 : ℂ) ^ ((a : ℂ) + Complex.I * b) =
       1 / (((n + 1 : ℝ) ^ a : ℝ) : ℂ) *
@@ -666,9 +529,6 @@ theorem one_div_nat_add_one_cpow_ofReal_add_I_mul_eq_exp (a b : ℝ) (n : ℕ) :
   simpa [Nat.cast_add, Nat.cast_one] using
     one_div_natCast_cpow_ofReal_add_I_mul_eq_exp (Nat.succ_pos n) a b
 
-/-- For every natural number $n$ and real numbers $a, b$,
-$\frac{1}{(n + 1)^{a + ib}} =
-  \frac{1}{(n + 1)^a} \bigl(\cos(b \ln(n + 1)) - i \sin(b \ln(n + 1))\bigr).$ -/
 theorem one_div_nat_add_one_cpow_ofReal_add_I_mul (a b : ℝ) (n : ℕ) :
     1 / (n + 1 : ℂ) ^ ((a : ℂ) + Complex.I * b) =
       1 / (((n + 1 : ℝ) ^ a : ℝ) : ℂ) *
@@ -676,7 +536,6 @@ theorem one_div_nat_add_one_cpow_ofReal_add_I_mul (a b : ℝ) (n : ℕ) :
   simpa [Nat.cast_add, Nat.cast_one] using
     one_div_natCast_cpow_ofReal_add_I_mul (Nat.succ_pos n) a b
 
-/-- The real part of $1 / (n + 1)^{a + ib}$ is $(n + 1)^{-a} \cos(b \ln(n + 1))$. -/
 theorem re_one_div_nat_add_one_cpow (a b : ℝ) (n : ℕ) :
     (1 / (n + 1 : ℂ) ^ ((a : ℂ) + Complex.I * b)).re =
       1 / (n + 1 : ℝ) ^ a * Real.cos (b * Real.log (n + 1)) := by
@@ -686,7 +545,6 @@ theorem re_one_div_nat_add_one_cpow (a b : ℝ) (n : ℕ) :
   rw [hcast, re_ofReal_mul]
   simp only [sub_re, ofReal_re, mul_re, I_re, zero_mul, I_im, one_mul, ofReal_im, sub_zero]
 
-/-- The imaginary part of $1 / (n + 1)^{a + ib}$ is $-(n + 1)^{-a} \sin(b \ln(n + 1))$. -/
 theorem im_one_div_nat_add_one_cpow (a b : ℝ) (n : ℕ) :
     (1 / (n + 1 : ℂ) ^ ((a : ℂ) + Complex.I * b)).im =
       -(1 / (n + 1 : ℝ) ^ a * Real.sin (b * Real.log (n + 1))) := by
@@ -697,8 +555,6 @@ theorem im_one_div_nat_add_one_cpow (a b : ℝ) (n : ℕ) :
   simp only [sub_im, ofReal_im, mul_im, I_re, zero_mul, I_im, one_mul, ofReal_re, zero_add,
     zero_sub, mul_neg]
 
-/-- For real numbers $a, b$ and $n \in \mathbb{N}$, the $n$-th Dirichlet eta term at $s = a + ib$
-equals $\frac{(-1)^n}{(n + 1)^a} \bigl(\cos(b \ln(n + 1)) - i \sin(b \ln(n + 1))\bigr)$. -/
 theorem dirichletEtaTerm_ofReal_add_I_mul_eq_mul_cos_sub_I_mul_sin (a b : ℝ) (n : ℕ) :
     dirichletEtaTerm ((a : ℂ) + Complex.I * b) n =
       (-1 : ℂ) ^ n / (((n + 1 : ℝ) ^ a : ℝ) : ℂ) *
@@ -706,8 +562,6 @@ theorem dirichletEtaTerm_ofReal_add_I_mul_eq_mul_cos_sub_I_mul_sin (a b : ℝ) (
   rw [dirichletEtaTerm, div_eq_mul_one_div, one_div_nat_add_one_cpow_ofReal_add_I_mul]
   ring
 
-/-- The real part of the $n$-th Dirichlet eta term at $s = a + ib$ equals
-$\frac{(-1)^n}{(n + 1)^a} \cos(b \ln(n + 1))$. -/
 theorem re_dirichletEtaTerm (a b : ℝ) (n : ℕ) :
     (dirichletEtaTerm ((a : ℂ) + Complex.I * b) n).re =
       (-1 : ℝ) ^ n / (n + 1 : ℝ) ^ a * Real.cos (b * Real.log (n + 1)) := by
@@ -716,8 +570,6 @@ theorem re_dirichletEtaTerm (a b : ℝ) (n : ℕ) :
     re_ofReal_mul, re_one_div_nat_add_one_cpow]
   ring
 
-/-- The imaginary part of the $n$-th Dirichlet eta term at $s = a + ib$ equals
-$-\frac{(-1)^n}{(n + 1)^a} \sin(b \ln(n + 1))$. -/
 theorem im_dirichletEtaTerm (a b : ℝ) (n : ℕ) :
     (dirichletEtaTerm ((a : ℂ) + Complex.I * b) n).im =
       -((-1 : ℝ) ^ n / (n + 1 : ℝ) ^ a * Real.sin (b * Real.log (n + 1))) := by
@@ -726,8 +578,6 @@ theorem im_dirichletEtaTerm (a b : ℝ) (n : ℕ) :
     im_ofReal_mul, im_one_div_nat_add_one_cpow]
   ring
 
-/-- If the partial sums $\sum_{k=0}^{N-1} f(k)$ of a sequence in a topological additive commutative
-group converge to a limit $L$, then the general term $f(n)$ tends to $0$ as $n \to \infty$. -/
 theorem tendsto_zero_of_tendsto_sum_range {G : Type*} [AddCommGroup G] [TopologicalSpace G]
     [IsTopologicalAddGroup G] {f : ℕ → G} {L : G}
     (h : Tendsto (fun N ↦ ∑ k ∈ Finset.range N, f k) atTop (𝓝 L)) :
@@ -736,10 +586,6 @@ theorem tendsto_zero_of_tendsto_sum_range {G : Type*} [AddCommGroup G] [Topologi
   rw [sub_self] at hsub
   exact hsub.congr fun _ ↦ Finset.sum_range_succ_sub_sum f
 
-/-- If both alternating trigonometric Dirichlet partial sums
-$\sum_{n=0}^{N-1} \frac{(-1)^{n+1}}{(n + 1)^a} \cos(b \ln(n + 1))$ and
-$\sum_{n=0}^{N-1} \frac{(-1)^{n+1}}{(n + 1)^a} \sin(b \ln(n + 1))$ converge as $N \to \infty$,
-then $0 < a$. -/
 theorem pos_of_tendsto_sum_alternating_cos_sin {a b L₁ L₂ : ℝ}
     (hcos : Tendsto (fun N ↦ ∑ n ∈ Finset.range N,
       (-1 : ℝ) ^ (n + 1) / (n + 1 : ℝ) ^ a * Real.cos (b * Real.log (n + 1))) atTop (𝓝 L₁))

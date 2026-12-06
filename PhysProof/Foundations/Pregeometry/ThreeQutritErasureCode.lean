@@ -1,22 +1,6 @@
 import PhysProof.Foundations.Pregeometry.FourQutritPerfectTensor
 
-/-!
-# One share reveals nothing; two recover the quantum secret
-
-The proved four-qutrit perfect tensor becomes an encoder after its one-to-three
-flattening is scaled by sqrt3. Over ZMod 3 the resulting map sends |a⟩ to
-`(1 / sqrt3) ∑ b, |b, a+b, a+2b⟩`. Each share is uniformly mixed for every input,
-yet any two shares recover the entire logical density matrix and its entanglement
-with an arbitrary finite reference. The information lives in the correlations.
-
-Three explicit reversible decoders establish recovery without a correctability
-premise. Complementary partial traces establish secrecy, and two distinct inputs
-rule out every universal decoder from one share. A recovered Bell coherence of
-1/3 distinguishes preserved joint information from independent uniform noise.
-
-This is a concrete building block for tensor-network reconstruction. It makes no
-claim about an arbitrary network or the original opaque HaPPY specification.
--/
+/-! One share reveals nothing; two recover the quantum secret — The four-qutrit perfect tensor becomes an encoder after its one-to-three flattening is scaled by sqrt3. -/
 
 noncomputable section
 open BigOperators ComplexConjugate Braket
@@ -31,7 +15,6 @@ def coordinates : Triple ≃ Triple where
   left_inv := by intro x; ext <;> ring
   right_inv := by intro x; ext <;> ring
 
-/-- Uniform auxiliary b and a fixed zero constraint coordinate. -/
 def ancilla : Ket Pair where
   vec x := if x.2 = 0 then (Real.sqrt 3 : ℂ)⁻¹ else 0
   normalized' := by norm_num [Fintype.sum_prod_type, apply_ite]
@@ -47,7 +30,6 @@ theorem scale_sq : (Real.sqrt 3 : ℂ)⁻¹ * conj (Real.sqrt 3 : ℂ)⁻¹ = 1 
   rw [← mul_inv, ← pow_two, hs]
   norm_num
 
-/-- Encoding by a pure ancillary pair and an explicit reversible coordinate map. -/
 def encode (ρ : MState Qutrit) : MState Triple :=
   (ρ.prod (MState.pure ancilla)).relabel coordinates.symm
 
@@ -61,7 +43,6 @@ theorem encode_matrix (ρ : MState Qutrit) (x y : Triple) :
     simpa only [map_inv₀, Complex.conj_ofReal] using scale_sq
   split_ifs <;> simp_all [div_eq_mul_inv]
 
-/-- The actual tensor flattening, including its necessary sqrt3 scale. -/
 def encoder : Matrix Triple Qutrit ℂ := fun x a =>
   (Real.sqrt 3 : ℂ) * permutationKet abCD ((a, x.1), x.2)
 
@@ -80,19 +61,16 @@ theorem encoder_formula (x : Triple) (a : Qutrit) :
       _ = _ := by rw [hs]; norm_num
   · simp
 
-/-- Each erased location has its own actual surviving-pair/erased-site partition. -/
 def split (k : Fin 3) : (Pair × Qutrit) ≃ Triple := Equiv.ofBijective
   (fun x => ![(x.2, x.1), (x.1.1, (x.2, x.1.2)), (x.1.1, (x.1.2, x.2))] k)
   (by fin_cases k <;> decide)
 
-/-- Reversible decoder coordinates: logical qutrit and the erased site's value. -/
 def decoder (k : Fin 3) : Pair ≃ Pair := Equiv.ofBijective
   (fun x => ![(x.1 + x.2, x.1 + 2 * x.2),
     (x.2 - x.1, 2 * x.2 - x.1),
     (2 * (x.2 - x.1), 2 * x.2 - x.1)] k)
   (by fin_cases k <;> decide)
 
-/-- Trace out the specified output qutrit, then apply the reversible pair decoder. -/
 def decoded (k : Fin 3) (ρ : MState Qutrit) : MState Pair :=
   ((encode ρ).relabel (split k)).traceRight.relabel (decoder k)
 
@@ -124,7 +102,6 @@ theorem decoded_matrix (k : Fin 3) (ρ : MState Qutrit) (i j : Pair) :
   · simp only [h, ↓reduceIte, decoder_logical]
   · simp [h]
 
-/-- The full decoded density matrix preserves all logical coherences. -/
 theorem decoded_eq_prod (k : Fin 3) (ρ : MState Qutrit) :
     decoded k ρ = ρ.prod (MState.uniform : MState Qutrit) := by
   apply MState.ext_m
@@ -134,7 +111,6 @@ theorem decoded_eq_prod (k : Fin 3) (ρ : MState Qutrit) :
   rw [uniform_matrix]
   by_cases h : i.2 = j.2 <;> simp [h, div_eq_mul_inv]
 
-/-- A recovery operation on the surviving pair, independent of the encoded state. -/
 def recover (k : Fin 3) (σ : MState Pair) : MState Qutrit :=
   (σ.relabel (decoder k)).traceRight
 
@@ -159,7 +135,6 @@ theorem encoder_logical (x : Triple) (a : Qutrit) :
     rw [h3] at h2
     linear_combination h2
 
-/-- The mixed-state encoding is the actual conjugation by the tensor flattening. -/
 theorem encode_eq_matrix (ρ : MState Qutrit) :
     (encode ρ).m = encoder * ρ.m * encoder.conjTranspose := by
   ext x y
@@ -182,7 +157,6 @@ theorem encode_eq_matrix (ρ : MState Qutrit) :
     · simp [hy]
   · simp [hx]
 
-/-- The actual one-to-three tensor flattening is an isometry. -/
 theorem encoder_isometry : encoder.conjTranspose * encoder = 1 := by
   ext a b
   have hs : (Real.sqrt 3 : ℂ)⁻¹ * (Real.sqrt 3 : ℂ)⁻¹ = 1 / 3 := by
@@ -194,7 +168,6 @@ theorem encoder_isometry : encoder.conjTranspose * encoder = 1 := by
   · simp [Matrix.mul_apply, Matrix.conjTranspose_apply, encoder_formula,
       Fintype.sum_prod_type, ite_and, apply_ite, ite_mul, h, Ne.symm h]
 
-/-- Before either trace, the decoder separates the logical indices from the constraint. -/
 theorem encode_decoded_entry (k : Fin 3) (ρ : MState Qutrit)
     (i j : Pair) (s t : Qutrit) :
     (encode ρ).m (split k (decoder k i, s)) (split k (decoder k j, t)) =
@@ -205,7 +178,6 @@ theorem encode_decoded_entry (k : Fin 3) (ρ : MState Qutrit)
     rw [decoder_logical, decoder_logical]
   · rfl
 
-/-- Every individual physical share is identical for every logical input. -/
 theorem single_share_uniform (k : Fin 3) (ρ : MState Qutrit) :
     ((encode ρ).relabel (split k)).traceLeft = MState.uniform := by
   apply MState.ext_m
@@ -221,7 +193,6 @@ theorem single_share_uniform (k : Fin 3) (ρ : MState Qutrit) :
     norm_num [ht]
   · simp [h, Ne.symm h]
 
-/-- After two erasures no function, even without physical restrictions, recovers all inputs. -/
 theorem no_single_share_decoder (k : Fin 3) :
     ¬ ∃ D : MState Qutrit → MState Qutrit,
       ∀ ρ, D ((encode ρ).relabel (split k)).traceLeft = ρ := by
@@ -235,7 +206,6 @@ theorem no_single_share_decoder (k : Fin 3) :
 section Reference
 variable {R : Type*} [Fintype R] [DecidableEq R]
 
-/-- The same encoder acts on the logical qutrit while retaining an arbitrary finite reference. -/
 def encodeReference (ρ : MState (R × Qutrit)) : MState (R × Triple) :=
   (ρ.prod (MState.pure ancilla)).relabel
     (((Equiv.refl R).prodCongr coordinates.symm).trans (Equiv.prodAssoc R Qutrit Pair).symm)
@@ -250,11 +220,9 @@ theorem encodeReference_matrix (ρ : MState (R × Qutrit)) (x y : R × Triple) :
     simpa only [map_inv₀, Complex.conj_ofReal] using scale_sq
   split_ifs <;> simp_all [div_eq_mul_inv]
 
-/-- The erasure partition acts only on the three encoded output sites. -/
 def referenceSplit (k : Fin 3) : ((R × Pair) × Qutrit) ≃ (R × Triple) :=
   (Equiv.prodAssoc R Pair Qutrit).trans ((Equiv.refl R).prodCongr (split k))
 
-/-- Apply the same physical pair decoder, keeping reference and logical output together. -/
 def referenceDecoder (k : Fin 3) : ((R × Qutrit) × Qutrit) ≃ (R × Pair) :=
   (Equiv.prodAssoc R Qutrit Qutrit).trans ((Equiv.refl R).prodCongr (decoder k))
 
@@ -274,7 +242,6 @@ theorem decodedReference_matrix (k : Fin 3) (ρ : MState (R × Qutrit))
   · simp only [h, ↓reduceIte, decoder_logical]
   · simp [h]
 
-/-- Exact recovery preserves arbitrary entanglement with the retained reference. -/
 theorem decodedReference_eq_prod (k : Fin 3) (ρ : MState (R × Qutrit)) :
     decodedReference k ρ = ρ.prod (MState.uniform : MState Qutrit) := by
   apply MState.ext_m
@@ -289,8 +256,6 @@ theorem recoverReference_erasure (k : Fin 3) (ρ : MState (R × Qutrit)) :
   rw [decodedReference_eq_prod, MState.traceRight_prod_eq]
 end Reference
 
-/-- A visible joint coherence survives every erasure and recovery. The reference
-and logical marginals alone would not distinguish this state from independent noise. -/
 theorem recovered_bell_coherence (k : Fin 3) :
     ((decodedReference k (MState.pure (Ket.MES Qutrit))).traceRight).m
       (0, 0) (1, 1) = 1 / 3 := by
@@ -311,10 +276,6 @@ example : recover 0 ((encode (MState.pure (Ket.basis (0 : Qutrit)))).relabel
 example : ((decodedReference 2 (MState.pure (Ket.MES Qutrit))).traceRight).m
     (0, 0) (1, 1) = 1 / 3 := recovered_bell_coherence 2
 
-#check encode
-#check decoded
-#check recoverReference_erasure
-#check no_single_share_decoder
 assert_pure_kernel coordinates
 assert_pure_kernel Triple
 assert_pure_kernel ancilla
@@ -349,14 +310,4 @@ assert_pure_kernel decodedReference_eq_prod
 assert_pure_kernel recoverReference_erasure
 assert_pure_kernel recovered_bell_coherence
 assert_pure_kernel independent_noise_no_coherence
-#print axioms encoder_isometry
-#print axioms single_share_uniform
-#print axioms no_single_share_decoder
-#print axioms recovered_bell_coherence
-#print axioms independent_noise_no_coherence
-#print axioms recoverReference_erasure
-#print axioms recover_erasure
-#print axioms encode_eq_matrix
-#print axioms decoded_matrix
-#print axioms encoder_formula
 end PhysProof.ThreeQutritErasureCode

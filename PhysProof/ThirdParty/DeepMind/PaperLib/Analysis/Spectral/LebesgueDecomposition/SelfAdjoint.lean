@@ -15,31 +15,7 @@ public import TauCeti.Analysis.InnerProductSpace.ProjValMeasure.Map
 
 import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.Spectral.LebesgueDecomposition.Decomposition
 
-/-!
-# Real Spectral Measures of Bounded Self-Adjoint Operators and Canonical PVMs
-
-This module constructs the Borel projection-valued measure `ContinuousLinearMap.realSpectralPVM`
-on `ℝ` associated with a bounded self-adjoint operator `T : H →L[ℂ] H`, identifies its singleton
-spectral projections with the real eigenspaces `ker (T - μ • id)` and its pure-point subspace with
-the closed linear span of all real eigenspaces, and shows that polynomial cyclicity implies
-spectral-projection cyclicity. It also provides canonical purely atomic (`dirac`) and purely
-absolutely continuous (`mulIndicator`) projection-valued measures together with non-vacuity
-separation witnesses.
-
-## Main declarations
-
-- Bounded self-adjoint real spectral measure (`ContinuousLinearMap`): `realSpectralPVM`,
-  `realSpectralPVM_def`, `realSpectralPVM_proj`, `realSpectralPVM_diag`,
-  `integral_realSpectralPVM`, `ker_sub_smul_eq_range_realSpectralPVM_singleton`,
-  `purePointSubspace_realSpectralPVM`, `topologicalClosure_span_realSpectralPVM_proj_eq_top_of_pow`.
-- Canonical PVMs and separation witnesses (`TauCeti.ProjValMeasure`): `dirac`, `dirac_def`,
-  `dirac_diag`, `dirac_proj_of_mem`, `dirac_proj_of_notMem`, `isPurelyAtomicOn_dirac`,
-  `not_isPurelyAbsolutelyContinuousOn_dirac_univ`,
-  `exists_isPurelyAtomicOn_and_not_isPurelyAbsolutelyContinuousOn`, `mulIndicator`,
-  `mulIndicator_def`, `mulIndicator_diag`, `isPurelyAbsolutelyContinuousOn_mulIndicator_volume`,
-  `nontrivial_lp_two_volume_real`, `not_isPurelyAtomicOn_mulIndicator_volume_univ`,
-  `exists_isPurelyAbsolutelyContinuousOn_and_not_isPurelyAtomicOn`.
--/
+/-! Real Spectral Measures of Bounded Self-Adjoint Operators and Canonical PVMs — This module constructs the Borel projection-valued measure `ContinuousLinearMap.realSpectralPVM`. -/
 
 public section
 
@@ -48,31 +24,23 @@ noncomputable section
 open MeasureTheory Filter Set Topology
 open scoped InnerProductSpace ENNReal
 
-/-! ### Real spectral measure and eigenspaces of bounded self-adjoint operators
-(`\label{prop:self-adjoint-real-spectral-measure}`) -/
-
 namespace ContinuousLinearMap
 
 section SelfAdjoint
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The Borel projection-valued spectral measure on `ℝ` of a bounded self-adjoint operator `T`,
-obtained by pushing `T.spectralPVM` forward from `spectrum ℂ T` along the real-part inclusion. -/
 def realSpectralPVM (T : H →L[ℂ] H) (hT : IsSelfAdjoint T) : TauCeti.ProjValMeasure ℝ H :=
   have := hT.isStarNormal
   T.spectralPVM.map (fun z : spectrum ℂ T ↦ (z : ℂ).re)
     (Complex.continuous_re.measurable.comp measurable_subtype_coe)
 
-/-- Definitional equality for `T.realSpectralPVM hT` for self-adjoint `T`. -/
 theorem realSpectralPVM_def (T : H →L[ℂ] H) (hT : IsSelfAdjoint T) :
     have := hT.isStarNormal
     T.realSpectralPVM hT =
       T.spectralPVM.map (fun z : spectrum ℂ T ↦ (z : ℂ).re)
         (Complex.continuous_re.measurable.comp measurable_subtype_coe) := (rfl)
 
-/-- Spectral projections of `T.realSpectralPVM hT` are pullbacks of `T.spectralPVM` projections
-along the real-part map on `spectrum ℂ T`. -/
 @[simp] theorem realSpectralPVM_proj (T : H →L[ℂ] H) (hT : IsSelfAdjoint T) (B : Set ℝ)
     (hB : MeasurableSet B) :
     have := hT.isStarNormal
@@ -81,8 +49,6 @@ along the real-part map on `spectrum ℂ T`. -/
         ((Complex.continuous_re.measurable.comp measurable_subtype_coe) hB) := by
   have := hT.isStarNormal; rw [realSpectralPVM_def, TauCeti.ProjValMeasure.map_proj]
 
-/-- Diagonal scalar measures of `T.realSpectralPVM hT` are pushforwards of `T.diagMeasure` along
-the real-part map on `spectrum ℂ T`. -/
 @[simp] theorem realSpectralPVM_diag (T : H →L[ℂ] H) (hT : IsSelfAdjoint T) (ψ : H) :
     have := hT.isStarNormal
     (T.realSpectralPVM hT).diag ψ =
@@ -90,7 +56,6 @@ the real-part map on `spectrum ℂ T`. -/
   have := hT.isStarNormal
   rw [realSpectralPVM_def, TauCeti.ProjValMeasure.map_diag, T.spectralPVM_diag]
 
-/-- Change of variables for integrating a bounded Borel symbol against `T.realSpectralPVM hT`. -/
 theorem integral_realSpectralPVM (T : H →L[ℂ] H) (hT : IsSelfAdjoint T)
     (f : TauCeti.BoundedBorelFunction ℝ) :
     have := hT.isStarNormal
@@ -107,9 +72,6 @@ private lemma preimage_re_singleton_spectrum (T : H →L[ℂ] H) (hT : IsSelfAdj
   ext z; simp only [mem_preimage, mem_singleton_iff, mem_ofPred_eq]
   exact ⟨fun h ↦ by rw [hT.mem_spectrum_eq_re z.2, h], fun h ↦ by simpa using congrArg Complex.re h⟩
 
-/-- For a bounded self-adjoint operator `T` and any real scalar `μ : ℝ`, the eigenspace
-`ker (T - μ • id)` coincides with the range of the singleton spectral projection
-`(T.realSpectralPVM hT).proj {μ}`. -/
 theorem ker_sub_smul_eq_range_realSpectralPVM_singleton (T : H →L[ℂ] H) (hT : IsSelfAdjoint T)
     (μ : ℝ) :
     (T - (μ : ℂ) • ContinuousLinearMap.id ℂ H).ker =
@@ -135,8 +97,6 @@ theorem ker_sub_smul_eq_range_realSpectralPVM_singleton (T : H →L[ℂ] H) (hT 
     Measure.map_apply hκ (measurableSet_singleton μ).compl, Filter.EventuallyEq, ae_iff]
   simp only [Pi.zero_apply]; rw [hset]
 
-/-- The pure-point spectral subspace of `T.realSpectralPVM hT` is the closed linear span of all
-real eigenspaces `ker (T - μ • id)`. -/
 theorem purePointSubspace_realSpectralPVM (T : H →L[ℂ] H) (hT : IsSelfAdjoint T) :
     (T.realSpectralPVM hT).purePointSubspace =
       (⨆ μ : ℝ, (T - (μ : ℂ) • ContinuousLinearMap.id ℂ H).ker).topologicalClosure := by
@@ -177,8 +137,6 @@ private lemma integral_realSpectralPVM_cutoff_eq_self (T : H →L[ℂ] H) (hT : 
       exact False.elim (by simpa [spectrum.of_subsingleton] using z.2)
   rw [hcomp, T.borelCalculus_restrict_id]
 
-/-- Polynomial cyclicity of a subset `S ⊆ H` for a bounded self-adjoint operator `T` implies
-spectral-projection cyclicity of `S` for `T.realSpectralPVM hT`. -/
 theorem topologicalClosure_span_realSpectralPVM_proj_eq_top_of_pow (T : H →L[ℂ] H)
     (hT : IsSelfAdjoint T) {S : Set H}
     (hS : (Submodule.span ℂ
@@ -202,16 +160,12 @@ end SelfAdjoint
 
 end ContinuousLinearMap
 
-/-! ### Canonical point-mass and indicator-multiplication PVMs and non-vacuity witnesses -/
-
 namespace TauCeti.ProjValMeasure
 
 section DiracPVM
 
 variable {X : Type*} [MeasurableSpace X]
 
-/-- Point-mass projection-valued measure supported at `x₀ : X`, assigning the identity operator to
-measurable sets containing `x₀` and `0` otherwise. -/
 def dirac (x₀ : X) (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] : ProjValMeasure X H where
   proj B _ := by classical exact if x₀ ∈ B then ContinuousLinearMap.id ℂ H else 0
@@ -226,28 +180,23 @@ def dirac (x₀ : X) (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H
   proj_inter B₁ B₂ _ _ := by
     ext ξ; classical by_cases h₁ : x₀ ∈ B₁ <;> by_cases h₂ : x₀ ∈ B₂ <;> simp [h₁, h₂]
 
-/-- Diagonal measure family of `dirac x₀ H`. -/
 theorem dirac_def (x₀ : X) (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] :
     (dirac x₀ H).diag = fun ξ : H ↦ (‖ξ‖ₑ ^ 2) • Measure.dirac x₀ := (rfl)
 
-/-- The diagonal scalar measure of `dirac x₀ H` at `ξ` is `‖ξ‖ₑ ^ 2 • Measure.dirac x₀`. -/
 @[simp] theorem dirac_diag (x₀ : X) {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (ξ : H) : (dirac x₀ H).diag ξ = (‖ξ‖ₑ ^ 2) • Measure.dirac x₀ := (rfl)
 
-/-- If `x₀ ∈ B` for measurable `B`, then `(dirac x₀ H).proj B hB` is the identity on `H`. -/
 theorem dirac_proj_of_mem {x₀ : X} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] {B : Set X} (hB : MeasurableSet B) (hx : x₀ ∈ B) :
     (dirac x₀ H).proj B hB = ContinuousLinearMap.id ℂ H := by
   change (by classical exact if x₀ ∈ B then ContinuousLinearMap.id ℂ H else 0) = _; simp [hx]
 
-/-- If `x₀ ∉ B` for measurable `B`, then `(dirac x₀ H).proj B hB` is `0`. -/
 theorem dirac_proj_of_notMem {x₀ : X} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] {B : Set X} (hB : MeasurableSet B) (hx : x₀ ∉ B) :
     (dirac x₀ H).proj B hB = 0 := by
   change (by classical exact if x₀ ∈ B then ContinuousLinearMap.id ℂ H else 0) = _; simp [hx]
 
-/-- On `ℝ`, the point-mass PVM `dirac x₀ H` is purely atomic on every subset `U : Set ℝ`. -/
 theorem isPurelyAtomicOn_dirac (x₀ : ℝ) (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] (U : Set ℝ) :
     (dirac x₀ H).IsPurelyAtomicOn U := by
@@ -262,8 +211,6 @@ theorem isPurelyAtomicOn_dirac (x₀ : ℝ) (H : Type*) [NormedAddCommGroup H]
     have hsub : (Measure.positiveSingletons μ)ᶜ ⊆ {x₀}ᶜ ∪ {x₀} := by simp
     exact measure_mono_null hsub (measure_union_null hcompl hx0)
 
-/-- On any nontrivial Hilbert space `H`, `dirac x₀ H` is not purely absolutely continuous on
-`Set.univ`. -/
 theorem not_isPurelyAbsolutelyContinuousOn_dirac_univ (x₀ : ℝ) (H : Type*)
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [Nontrivial H] :
     ¬ (dirac x₀ H).IsPurelyAbsolutelyContinuousOn Set.univ := by
@@ -273,8 +220,6 @@ theorem not_isPurelyAbsolutelyContinuousOn_dirac_univ (x₀ : ℝ) (H : Type*)
     Measure.dirac_apply' _ (measurableSet_singleton x₀)] at h0
   simp [hψ] at h0
 
-/-- Non-vacuity witness: on every nontrivial Hilbert space `H`, there exists a Borel PVM on `ℝ`
-that is purely atomic on `Set.univ` and not purely absolutely continuous on `Set.univ`. -/
 theorem exists_isPurelyAtomicOn_and_not_isPurelyAbsolutelyContinuousOn (H : Type*)
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] [Nontrivial H] :
     ∃ P : ProjValMeasure ℝ H,
@@ -321,8 +266,6 @@ private lemma mulIndicatorCLM_coeFn (μ : Measure X) {B : Set X} (hB : Measurabl
     (f : Lp ℂ 2 μ) : ⇑(mulIndicatorCLM μ B hB f) =ᵐ[μ] B.indicator f :=
   MemLp.coeFn_toLp ((Lp.memLp f).indicator hB.nullMeasurableSet)
 
-/-- Projection-valued measure on `Lp ℂ 2 μ` acting by pointwise multiplication with measurable set
-indicators, with diagonal scalar measures `d(diag f) = ‖f‖ ^ 2 dμ`. -/
 def mulIndicator (μ : Measure X) : ProjValMeasure X (Lp ℂ 2 μ) where
   proj B hB := mulIndicatorCLM μ B hB
   diag f := μ.withDensity fun x ↦ ENNReal.ofReal (‖(f : X → ℂ) x‖ ^ 2)
@@ -356,24 +299,18 @@ def mulIndicator (μ : Measure X) : ProjValMeasure X (Lp ℂ 2 μ) where
       by_cases hx2 : x ∈ B₂ <;> simp [hx1, hx2]
     · simp [hx1]
 
-/-- Diagonal measure family of `mulIndicator μ`. -/
 theorem mulIndicator_def (μ : Measure X) :
     (mulIndicator μ).diag =
       fun f : Lp ℂ 2 μ ↦ μ.withDensity fun x ↦ ENNReal.ofReal (‖(f : X → ℂ) x‖ ^ 2) := (rfl)
 
-/-- The diagonal scalar measure of `mulIndicator μ` at `f` has density `‖f x‖ ^ 2` with respect
-to `μ`. -/
 @[simp] theorem mulIndicator_diag (μ : Measure X) (f : Lp ℂ 2 μ) :
     (mulIndicator μ).diag f = μ.withDensity fun x ↦ ENNReal.ofReal (‖(f : X → ℂ) x‖ ^ 2) := (rfl)
 
-/-- Multiplication by measurable indicators on `Lp ℂ 2 (volume : Measure ℝ)` is purely absolutely
-continuous on every subset `U : Set ℝ`. -/
 theorem isPurelyAbsolutelyContinuousOn_mulIndicator_volume (U : Set ℝ) :
     (mulIndicator (volume : Measure ℝ)).IsPurelyAbsolutelyContinuousOn U := by
   rw [isPurelyAbsolutelyContinuousOn_iff]; intro f; rw [mulIndicator_diag]
   exact Measure.restrict_le_self.absolutelyContinuous.trans (withDensity_absolutelyContinuous _ _)
 
-/-- `Lp ℂ 2 (volume : Measure ℝ)` is nontrivial, witnessed by the indicator of `[0, 1]`. -/
 theorem nontrivial_lp_two_volume_real : Nontrivial (Lp ℂ 2 (volume : Measure ℝ)) := by
   have hfin : (volume : Measure ℝ) (Icc 0 1) ≠ ∞ := by simp
   let f₀ : Lp ℂ 2 (volume : Measure ℝ) := indicatorConstLp 2 measurableSet_Icc hfin (1 : ℂ)
@@ -382,8 +319,6 @@ theorem nontrivial_lp_two_volume_real : Nontrivial (Lp ℂ 2 (volume : Measure �
   rw [norm_indicatorConstLp (by norm_num) (by simp)] at hnorm
   simp [Real.volume_real_Icc_of_le zero_le_one] at hnorm
 
-/-- Multiplication by measurable indicators on `Lp ℂ 2 (volume : Measure ℝ)` is not purely atomic
-on `Set.univ`. -/
 theorem not_isPurelyAtomicOn_mulIndicator_volume_univ :
     ¬ (mulIndicator (volume : Measure ℝ)).IsPurelyAtomicOn Set.univ := by
   rw [isPurelyAtomicOn_iff]; intro hat; have := nontrivial_lp_two_volume_real
@@ -400,9 +335,6 @@ theorem not_isPurelyAtomicOn_mulIndicator_volume_univ :
     (mulIndicator (volume : Measure ℝ)).diag_univ f₀] at hmass
   simp [hf₀_ne] at hmass
 
-/-- Non-vacuity witness: on the nontrivial Hilbert space `Lp ℂ 2 (volume : Measure ℝ)`, there
-exists a Borel PVM on `ℝ` that is purely absolutely continuous on `Set.univ` and not purely atomic
-on `Set.univ`. -/
 theorem exists_isPurelyAbsolutelyContinuousOn_and_not_isPurelyAtomicOn :
     Nontrivial (Lp ℂ 2 (volume : Measure ℝ)) ∧
       ∃ P : ProjValMeasure ℝ (Lp ℂ 2 (volume : Measure ℝ)),

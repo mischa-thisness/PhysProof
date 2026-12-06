@@ -1,13 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarFutureTubeCorrelation
 
-/-!
-# Opposite future tubes and actual local boundary matching
-
-The lower coefficient reverses actual observables and translations. Locality
-matches its boundary with the upper coefficient on an explicitly defined real
-translation set. Timelike affine slices retain their explicit locality collar;
-no openness or radius estimate for arbitrary regions is presumed.
--/
+/-! Opposite future tubes and actual local boundary matching — The lower coefficient reverses actual observables and translations. -/
 
 noncomputable section
 open Set Filter
@@ -17,7 +10,6 @@ namespace PhysProof.FreeScalarTubeBoundaryGluing
 open BoseFockSpace FreeScalarVacuumAlgebraNet FreeScalarMassiveJointSupport
 open FreeScalarFutureTubeCorrelation FreeScalarLocalityBoundaryMatching FreeScalarCompactLocalMode
 
-/-- The opposite open tube, defined by the same actual spectral convention. -/
 def pastTube : Set ComplexSpacetime := {z | -z ∈ futureTube}
 def closedPastTube : Set ComplexSpacetime := {z | -z ∈ closedFutureTube}
 
@@ -30,7 +22,6 @@ theorem imagPart_neg (z : ComplexSpacetime) : imagPart (-z) = -imagPart z := by
 theorem lorentz_neg (y : MinkowskiSpace) : lorentzInner (-y) (-y) = lorentzInner y y := by
   simp [lorentzInner, Matrix.mulVec_neg]
 
-/-- The actual pure-translation Poincare element. -/
 def translationElement (x : MinkowskiSpace) : PoincareCover := (x, 1)
 
 theorem translationElement_neg (x : MinkowskiSpace) :
@@ -43,11 +34,9 @@ theorem translationElement_neg (x : MinkowskiSpace) :
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- The lower coefficient uses reversed actual observables and translation. -/
 def lower (A B : globalAlgebra m hm) (z : ComplexSpacetime) : ℂ :=
   FreeScalarFutureTubeCorrelation.observableCorrelation m hm B A (-z)
 
-/-- Explicit full complex-linear derivative in the opposite tube. -/
 def lowerDerivative (A B : globalAlgebra m hm) (z : ComplexSpacetime) :
     ComplexSpacetime →L[ℂ] ℂ :=
   (correlationDerivative m hm
@@ -78,7 +67,6 @@ theorem norm_lower_le (A B : globalAlgebra m hm) {z : ComplexSpacetime}
   rw [imagPart_neg, lorentz_neg] at h
   simpa only [lower, mul_right_comm] using h
 
-/-- The reversed real boundary uses the same public action. -/
 theorem lower_real (A B : globalAlgebra m hm) (x : MinkowskiSpace) :
     lower m hm A B (ofRealSpace x) =
       vacuumState m hm (action m hm (translationElement x) B * A) -
@@ -105,8 +93,6 @@ theorem lower_boundary_value (A B : globalAlgebra m hm) (x : MinkowskiSpace) :
   rw [← lower_real]
   exact continuousOn_lower m hm A B _ (ofRealSpace_past x)
 
-/-- The exact real translations where locality supplies boundary equality.
-No openness assertion is made for arbitrary regions. -/
 def localityDomain (O V : Set MinkowskiSpace) : Set MinkowskiSpace :=
   {x | poincareActOnRegion (translationElement x) V ⊆ causalComplement O}
 
@@ -129,7 +115,6 @@ theorem local_boundary_match (O V : Set MinkowskiSpace)
   rw [hB']
   exact locality m hm O _ hx A B'
 
-/-- A complex affine slice with real base and direction. -/
 def slice (x u : MinkowskiSpace) (w : ℂ) : ComplexSpacetime :=
   ofRealSpace x + w • ofRealSpace u
 
@@ -196,8 +181,6 @@ theorem slice_radius (x u : MinkowskiSpace) (w : ℂ) :
   rw [slice_imagPart, lorentz_smul, ← mul_neg,
     Real.sqrt_mul (sq_nonneg w.im), Real.sqrt_sq_eq_abs]
 
-
-/-- The earned spectral rate in a future timelike direction. -/
 def sliceGap (u : MinkowskiSpace) : ℝ :=
   (2 * Real.pi * m) * Real.sqrt (-lorentzInner u u)
 
@@ -214,7 +197,6 @@ theorem differentiable_slice (x u : MinkowskiSpace) : Differentiable ℂ (slice 
   unfold slice
   fun_prop
 
-/-- The actual two opposite-tube restrictions, joined along their real slice. -/
 def gluedSlice (A B : globalAlgebra m hm) (x u : MinkowskiSpace) : ℂ → ℂ :=
   RealAxisGluing.glue
     (fun w => FreeScalarFutureTubeCorrelation.observableCorrelation m hm A B (slice x u w))
@@ -258,7 +240,6 @@ theorem analyticOnNhd_lower_slice (A B : globalAlgebra m hm) (x : MinkowskiSpace
   exact ((hasFDerivAt_lower m hm A B (slice_past x hu hw)).differentiableAt.comp w
     (differentiable_slice x u w)).differentiableWithinAt
 
-/-- Actual locality supplies the boundary match on precisely the stated collar. -/
 theorem analyticOnNhd_gluedSlice (O V : Set MinkowskiSpace)
     (A : regionAlgebra m hm O) (B : regionAlgebra m hm V)
     (x : MinkowskiSpace) {u : MinkowskiSpace} (hu : FutureTimelike u) (r : ℝ)
@@ -272,7 +253,6 @@ theorem analyticOnNhd_gluedSlice (O V : Set MinkowskiSpace)
   rw [slice_real]
   exact local_boundary_match m hm O V A B (hcollar t ht)
 
-/-- Uniform spectral domination on both halves, with the actual operator norms. -/
 theorem norm_gluedSlice_le (A B : globalAlgebra m hm) (x : MinkowskiSpace)
     {u : MinkowskiSpace} (hu : FutureTimelike u) (w : ℂ) :
     ‖gluedSlice m hm A B x u w‖ ≤
@@ -294,7 +274,6 @@ theorem norm_gluedSlice_le (A B : globalAlgebra m hm) (x : MinkowskiSpace)
     rw [slice_radius] at h
     simpa only [alg, sliceGap] using h
 
-/-- The actual covariance bound has prefactor one. The geometric collar is explicit. -/
 theorem vacuum_covariance_le_slice (O V : Set MinkowskiSpace)
     (A : regionAlgebra m hm O) (B : regionAlgebra m hm V)
     (x : MinkowskiSpace) {u : MinkowskiSpace} (hu : FutureTimelike u)
@@ -316,8 +295,6 @@ theorem vacuum_covariance_le_slice (O V : Set MinkowskiSpace)
   rw [hz, FreeScalarLocalityDecay.norm_embed, FreeScalarLocalityDecay.norm_embed] at h
   exact h
 
-
-/-- The coordinate-time direction is a concrete future timelike vector. -/
 def timeDirection : MinkowskiSpace := Pi.single 0 1
 
 theorem timeDirection_future : FutureTimelike timeDirection := by
@@ -343,7 +320,6 @@ theorem translationElement_time (t : ℝ) :
     by_cases hi : i = 0 <;> simp [translationElement, timeElement, timeDirection, hi]
   · rfl
 
-/-- The earlier bounded boxes instantiate the explicit new locality-domain collar. -/
 theorem boxes_collar : ∀ t : ℝ, |t| < 1 →
     (0 : MinkowskiSpace) + t • timeDirection ∈ localityDomain box rightBox := by
   intro t ht
@@ -371,7 +347,6 @@ theorem localityDomain_direction_iff (O V : Set MinkowskiSpace) (u : MinkowskiSp
   simp only [zero_add, localityDomain, mem_setOf_eq, translationElement, translation_region,
     HasDirectionCollar, directionTranslate]
 
-/-- The rational boosted single-pair collar has full unit proper-time radius. -/
 theorem boosted_singleton_control :
     FutureTimelike singletonTime ∧ sliceGap m singletonTime = 2 * Real.pi * m ∧
       ∀ t : ℝ, |t| < 1 → (0 : MinkowskiSpace) + t • singletonTime ∈
@@ -386,8 +361,6 @@ theorem boosted_singleton_control :
   · rw [sliceGap, singleton_control.1]
     norm_num
 
-/-- Original all-pairs distance one does not supply a unit-timelike radius-one collar.
-This controls the geometric inference, not the physical HK correlation assertion. -/
 theorem no_distance_to_collar_control :
     obstructionRegion ⊆ causalComplement {0} ∧
       (∀ x ∈ ({0} : Set MinkowskiSpace), ∀ y ∈ obstructionRegion,
@@ -398,7 +371,6 @@ theorem no_distance_to_collar_control :
   refine ⟨obstruction_all_pairs.1, obstruction_all_pairs.2, fun u hu hc => ?_⟩
   exact no_common_unit_time_collar u hu ((localityDomain_direction_iff _ _ _ _).mp hc)
 
-/-- A null direction has zero invariant slice rate, so strict timelikeness is substantive. -/
 theorem null_rate_control :
     ¬ FutureTimelike nullDirection ∧ sliceGap m nullDirection = 0 := by
   refine ⟨null_direction_control.2.2, ?_⟩
@@ -406,8 +378,6 @@ theorem null_rate_control :
   simp
 
 open FreeScalarSubregionClustering in
-/-- A genuine bounded local observable remains nonzero at small positive imaginary slice
-parameters. Its self-pair is not asserted to have a locality collar through zero. -/
 theorem local_mode_control :
     Bornology.IsBounded (modeRegion m hm) ∧ (modeRegion m hm).Nonempty ∧
       ∃ C : regionAlgebra m hm (modeRegion m hm),
@@ -428,10 +398,6 @@ theorem local_mode_control :
     rw [gluedSlice, RealAxisGluing.glue_upper _ _ _ (by simpa using hτ.le), slice_time]
     exact (he τ hτ hτε).2
 
-
-/-- Both actual local observables have positive variance and are nonscalar, while their
-new slice continuation is analytic and obeys the prefactor-one bound. No separated cross
-coefficient is asserted nonzero. -/
 theorem local_pair_gluing_control :
     ∃ (A : regionAlgebra m hm box) (B : regionAlgebra m hm rightBox),
       vacuumState m hm (embed m hm box A) = 0 ∧
@@ -454,10 +420,6 @@ theorem local_pair_gluing_control :
     analyticOnNhd_gluedSlice m hm box rightBox A B 0 timeDirection_future 1 boxes_collar, ?_⟩
   simpa only [hA0, hB0, zero_mul, sub_zero] using boxes_slice_bound m hm A B
 
-#check hasFDerivAt_lower
-#check local_boundary_match
-#check vacuum_covariance_le_slice
-#check no_distance_to_collar_control
 example : FutureTimelike timeDirection := timeDirection_future
 example : sliceGap 1 nullDirection = 0 := (null_rate_control 1).2
 
@@ -518,15 +480,5 @@ assert_pure_kernel no_distance_to_collar_control
 assert_pure_kernel null_rate_control
 assert_pure_kernel local_mode_control
 assert_pure_kernel local_pair_gluing_control
-#print axioms local_pair_gluing_control
-#print axioms hasFDerivAt_lower
-#print axioms lower_boundary_value
-#print axioms local_boundary_match
-#print axioms analyticOnNhd_gluedSlice
-#print axioms vacuum_covariance_le_slice
-#print axioms boosted_singleton_control
-#print axioms no_distance_to_collar_control
-#print axioms null_rate_control
-#print axioms local_mode_control
 
 end PhysProof.FreeScalarTubeBoundaryGluing

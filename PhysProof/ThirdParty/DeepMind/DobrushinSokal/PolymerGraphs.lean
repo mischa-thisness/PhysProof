@@ -20,45 +20,7 @@ module
 
 public import PhysProof.ThirdParty.DeepMind.DobrushinSokal.HypergraphPartition
 
-/-!
-# Polymer Overlap Graphs, Boltzmann Factors, and Connected-Graph Alternating Sign
-
-Combinatorial identities for the subset polymer gas and its overlap graphs from
-`arXiv:2606.29404v1` under standard Lean axioms:
-1. Pairwise hard-core formulas and simplicity of `polymerPotential` and its Mayer function.
-2. Pairwise non-overlap, configuration-simplicity, and standard-graph expansions for
-   `polymerBoltzmann` using the common-site overlap predicate `HasCommonSite`.
-3. Connected-graph expansion `clusterUrsellTuple_polymerPotential_eq_sum_connectedGraphs` and
-   integer lift `polymerClusterUrsellInt` of the polymer cluster Ursell function.
-4. Universal deletion-contraction proof of `alternating_connectedGraphs_subgraphs_nonneg` for
-   connected spanning subgraphs of a finite simple graph, specialized to
-   `polymerClusterUrsellInt` and `clusterUrsellTuple`.
-
-## Main declarations
-
-* `polymerPotential_of_configCard_ne_two`, `mayerFun_polymerPotential_of_configCard_ne_two`,
-  `polymerPotential_diracConfig_add_diracConfig`,
-  `mayerFun_polymerPotential_diracConfig_add_diracConfig`, `isSimplePotential_polymerPotential`.
-* `HasCommonSite`, `polymerBoltzmann_eq_ite`, `polymerBoltzmann_finsetConfig`,
-  `polymerBoltzmann_tupleConfig_eq_ite_pairwiseDisjoint`,
-  `polymerBoltzmann_tupleConfig_eq_ite_isSimpleConfig`,
-  `polymerBoltzmann_tupleConfig_eq_sum_standardGraphs`.
-* `polymerClusterUrsellInt`, `clusterUrsellTuple_polymerPotential_eq_sum_connectedGraphs`,
-  `coe_polymerClusterUrsellInt`.
-* `alternating_connectedGraphs_subgraphs_nonneg`, `alternating_polymerClusterUrsellInt_nonneg`,
-  `alternating_clusterUrsellTuple_polymerPotential_eq_norm`,
-  `clusterUrsellTuple_polymerPotential_eq_alternating_norm`,
-  `clusterUrsellTuple_polymerPotential_im`.
-
-## Source correspondence
-
-* `arXiv:2606.29404v1`, Subsections 2.6--2.7 (`\label{thm:dobrushin-sokal-polymer}`) and
-  Subsection 5.2 (`\label{prop:gruber-kunz}`).
-
-## Formalization notes
-
-None.
--/
+/-! Polymer Overlap Graphs, Boltzmann Factors, and Connected-Graph Alternating Sign — Combinatorial identities for the subset polymer gas and its overlap graphs from. -/
 
 public section
 
@@ -71,37 +33,28 @@ private lemma ite_classical_congr {α : Type*} {P Q : Prop} (h : P ↔ Q) (a b :
 private lemma filter_classical_eq {α : Type*} (p : α → Prop) [DecidablePred p] (s : Finset α) :
     @Finset.filter α p (Classical.decPred p) s = s.filter p := by ext x; simp
 
-/-! ### 1. Simplicity and Pairwise Hard-Core Formulas for `polymerPotential` -/
-
-/-- Outside particle count $2$, the pairwise polymer potential $V_{\mathbb P}(\mathbf n)$
-vanishes. -/
 theorem polymerPotential_of_configCard_ne_two {X : Type*} {n : Polymer X →₀ ℕ}
     (hn : configCard n ≠ 2) : polymerPotential n = 0 := by
   rw [polymerPotential_apply]; simp [hn]
 
-/-- Outside particle count $2$, the polymer Mayer function $f_{\mathbb P}(\mathbf n)$ vanishes. -/
 theorem mayerFun_polymerPotential_of_configCard_ne_two {X : Type*} {n : Polymer X →₀ ℕ}
     (hn : configCard n ≠ 2) : mayerFun polymerPotential n = 0 := by
   rw [mayerFun_apply, polymerPotential_of_configCard_ne_two hn, expNeg_zero, sub_self]
 
-/-- The polymer potential vanishes at the empty polymer configuration. -/
 @[simp]
 theorem polymerPotential_zero {X : Type*} : polymerPotential (0 : Polymer X →₀ ℕ) = 0 :=
   polymerPotential_of_configCard_ne_two (by simp)
 
-/-- The polymer Mayer function vanishes at the empty polymer configuration. -/
 @[simp]
 theorem mayerFun_polymerPotential_zero {X : Type*} :
     mayerFun polymerPotential (0 : Polymer X →₀ ℕ) = 0 :=
   mayerFun_polymerPotential_of_configCard_ne_two (by simp)
 
-/-- Single-polymer configurations carry zero polymer self-energy. -/
 @[simp]
 theorem polymerPotential_diracConfig {X : Type*} (P : Polymer X) :
     polymerPotential (diracConfig P) = 0 :=
   polymerPotential_of_configCard_ne_two (by simp)
 
-/-- Single-polymer configurations have vanishing polymer Mayer function. -/
 @[simp]
 theorem mayerFun_polymerPotential_diracConfig {X : Type*} (P : Polymer X) :
     mayerFun polymerPotential (diracConfig P) = 0 :=
@@ -142,8 +95,6 @@ private lemma two_pair_violation_iff_overlap {X : Type*} (P Q : Polymer X) :
       rcases hR with rfl | rfl <;> rcases hS with rfl | rfl <;>
         first | exact (hRS rfl).elim | exact hdisj | exact hdisj.symm
 
-/-- Pairwise hard-core formula $V_{\mathbb P}(\delta_P + \delta_Q) = +\infty
-\mathbf 1_{\{P \cap Q \ne \varnothing\}}$ for any two polymers $P, Q \in \mathbb P$. -/
 theorem polymerPotential_diracConfig_add_diracConfig {X : Type*} (P Q : Polymer X) :
     polymerPotential (diracConfig P + diracConfig Q) =
       @ite _ (∃ x, x ∈ P.1 ∧ x ∈ Q.1) (Classical.propDecidable _) ⊤ 0 := by
@@ -152,15 +103,11 @@ theorem polymerPotential_diracConfig_add_diracConfig {X : Type*} (P Q : Polymer 
   rw [polymerPotential_apply]
   exact ite_classical_congr ((and_iff_right hcard).trans (two_pair_violation_iff_overlap P Q)) ⊤ 0
 
-/-- Pairwise Mayer function formula $f_{\mathbb P}(\delta_P + \delta_Q) =
--\mathbf 1_{\{P \cap Q \ne \varnothing\}}$ for any two polymers $P, Q \in \mathbb P$. -/
 theorem mayerFun_polymerPotential_diracConfig_add_diracConfig {X : Type*} (P Q : Polymer X) :
     mayerFun polymerPotential (diracConfig P + diracConfig Q) =
       @ite _ (∃ x, x ∈ P.1 ∧ x ∈ Q.1) (Classical.propDecidable _) (-1 : ℂ) 0 := by
   rw [mayerFun_apply, polymerPotential_diracConfig_add_diracConfig]; split_ifs <;> simp
 
-/-- Since every polymer is non-empty, `polymerPotential` is a simple potential
-($\kappa_{\mathbb P}(2 \delta_P) = 0$ for all $P \in \mathbb P$). -/
 theorem isSimplePotential_polymerPotential (X : Type*) :
     IsSimplePotential (polymerPotential (X := X)) := by
   rw [isSimplePotential_iff]; intro P
@@ -174,34 +121,24 @@ theorem isSimplePotential_polymerPotential (X : Type*) :
   · norm_num
   · exact (h ⟨x, hx, hx⟩).elim
 
-/-! ### 2. Common-Site Overlap and Formulas for `polymerBoltzmann` -/
-
-/-- Edge-overlap predicate $\bigcap_{j \in e} P_j \ne \varnothing$ asserting that the polymers
-indexed by $e \subseteq J$ share at least one lattice site. -/
 def HasCommonSite {X J : Type*} (Ps : J → Polymer X) (e : Finset J) : Prop :=
   ∃ x : X, ∀ j ∈ e, x ∈ (Ps j).1
 
-/-- Definitional unfolding of `HasCommonSite`. -/
 theorem hasCommonSite_def {X J : Type*} (Ps : J → Polymer X) (e : Finset J) :
     HasCommonSite Ps e = ∃ x : X, ∀ j ∈ e, x ∈ (Ps j).1 := by unfold HasCommonSite; rfl
 
-/-- Characterization of `HasCommonSite Ps e` via existence of a shared site. -/
 theorem hasCommonSite_iff {X J : Type*} {Ps : J → Polymer X} {e : Finset J} :
     HasCommonSite Ps e ↔ ∃ x : X, ∀ j ∈ e, x ∈ (Ps j).1 := by unfold HasCommonSite; exact Iff.rfl
 
-/-- Every singleton index set shares a common site because polymers are non-empty. -/
 @[simp]
 theorem hasCommonSite_singleton {X J : Type*} (Ps : J → Polymer X) (j : J) :
     HasCommonSite Ps {j} := by
   rcases (Ps j).2 with ⟨x, hx⟩; exact ⟨x, fun k hk ↦ (Finset.mem_singleton.mp hk) ▸ hx⟩
 
-/-- On a two-element index set $\{j, k\}$, `HasCommonSite` reduces to non-empty intersection
-$P_j \cap P_k \ne \varnothing$. -/
 @[simp]
 theorem hasCommonSite_pair {X J : Type*} [DecidableEq J] (Ps : J → Polymer X) (j k : J) :
     HasCommonSite Ps {j, k} ↔ ∃ x : X, x ∈ (Ps j).1 ∧ x ∈ (Ps k).1 := by simp [hasCommonSite_iff]
 
-/-- Invariance of `HasCommonSite` under an embedding of index sets. -/
 @[simp]
 theorem hasCommonSite_map {X J K : Type*} (Ps : K → Polymer X) (emb : J ↪ K) (e : Finset J) :
     HasCommonSite Ps (e.map emb) ↔ HasCommonSite (fun j ↦ Ps (emb j)) e := by
@@ -231,9 +168,6 @@ private lemma mayerFun_polymerPotential_tupleSubConfig_of_card_eq_two {X J : Typ
     mayerFun_polymerPotential_diracConfig_add_diracConfig]
   exact ite_classical_congr (hasCommonSite_pair Ps j k).symm (-1 : ℂ) 0
 
-/-- Standard-graph expansion $\kappa_{\mathbb P}(\mathbf P) = \sum_{\mathfrak g \in \mathfrak G_J}
-\prod_{e \in \mathfrak g} (-\mathbf 1_{\{\bigcap_{j \in e} P_j \ne \varnothing\}})$ for any finite
-polymer tuple $\mathbf P \in \mathbb P^J$. -/
 theorem polymerBoltzmann_tupleConfig_eq_sum_standardGraphs {X J : Type*} [Fintype J]
     (Ps : J → Polymer X) :
     polymerBoltzmann (tupleConfig Ps) =
@@ -250,9 +184,6 @@ theorem polymerBoltzmann_tupleConfig_eq_sum_standardGraphs {X J : Type*} [Fintyp
     rcases hnot with ⟨e, he, hcard⟩
     exact Finset.prod_eq_zero he (mayerFun_polymerPotential_tupleSubConfig_of_card_ne_two Ps hcard)
 
-/-- Pairwise non-overlap indicator formula $\kappa_{\mathbb P}(\mathbf P) =
-\mathbf 1_{\{\forall j \ne k,\, P_j \cap P_k = \varnothing\}}$ for a finite polymer tuple
-$\mathbf P \in \mathbb P^J$. -/
 theorem polymerBoltzmann_tupleConfig_eq_ite_pairwiseDisjoint {X J : Type*} [Fintype J]
     (Ps : J → Polymer X) :
     polymerBoltzmann (tupleConfig Ps) =
@@ -293,9 +224,6 @@ private lemma sum_finsetConfig_apply {X J : Type*} [Fintype J] (Ss : J → Finse
     Finset.sum_congr rfl fun j _ ↦ by rw [finsetConfig_apply]; congr
   rw [hite, Finset.sum_boole, Nat.cast_id]; congr 1; ext j; simp
 
-/-- Configuration-simplicity formula $\kappa_{\mathbb P}(\mathbf P) =
-\mathbf 1_{\mathbf F}\big(\sum_{j \in J} \mathbf 1_{P_j}\big)$ for a finite polymer tuple
-$\mathbf P \in \mathbb P^J$. -/
 theorem polymerBoltzmann_tupleConfig_eq_ite_isSimpleConfig {X J : Type*} [Fintype J]
     (Ps : J → Polymer X) :
     polymerBoltzmann (tupleConfig Ps) =
@@ -313,9 +241,6 @@ theorem polymerBoltzmann_tupleConfig_eq_ite_isSimpleConfig {X J : Type*} [Fintyp
       exact hjk (hle j (by simp [hxj]) k (by simp [hxk]))
   exact ite_classical_congr hiff (1 : ℂ) 0
 
-/-- Configuration-level characterization of $\kappa_{\mathbb P}(\mathbf n)$: for every polymer
-configuration $\mathbf n \in \mathbf N(\mathbb P)$, $\kappa_{\mathbb P}(\mathbf n)$ equals $1$ if
-$\mathbf n$ is simple and its support consists of pairwise disjoint polymers, and $0$ otherwise. -/
 theorem polymerBoltzmann_eq_ite {X : Type*} (n : Polymer X →₀ ℕ) :
     polymerBoltzmann n =
       @ite _ (IsSimpleConfig n ∧ (n.support : Set (Polymer X)).PairwiseDisjoint Subtype.val)
@@ -356,9 +281,6 @@ theorem polymerBoltzmann_eq_ite {X : Type*} (n : Polymer X →₀ ℕ) :
   rw [congrArg polymerBoltzmann htuple.symm, polymerBoltzmann_tupleConfig_eq_ite_pairwiseDisjoint]
   exact ite_classical_congr hiff (1 : ℂ) 0
 
-/-- On a finite subset $\mathfrak p \Subset \mathbb P$ of polymers,
-$\kappa_{\mathbb P}(\mathbf 1_{\mathfrak p})$ is the indicator of pairwise disjointness of
-$\mathfrak p$. -/
 theorem polymerBoltzmann_finsetConfig {X : Type*} (p : Finset (Polymer X)) :
     polymerBoltzmann (finsetConfig p) =
       @ite _ ((p : Set (Polymer X)).PairwiseDisjoint Subtype.val)
@@ -368,12 +290,6 @@ theorem polymerBoltzmann_finsetConfig {X : Type*} (p : Finset (Polymer X)) :
   rw [polymerBoltzmann_eq_ite, hsupp]
   exact ite_classical_congr (and_iff_right (isSimpleConfig_finsetConfig p)) (1 : ℂ) 0
 
-/-! ### 3. Connected-Graph Formula and Integer Lift for Polymer Cluster Ursell -/
-
-/-- Connected-graph expansion $\varphi_{\mathbb P}(\mathbf P) =
-\sum_{\mathfrak g \in \mathfrak{CG}_J} \prod_{e \in \mathfrak g}
-(-\mathbf 1_{\{\bigcap_{j \in e} P_j \ne \varnothing\}})$ of the polymer cluster Ursell function
-on a finite tuple $\mathbf P \in \mathbb P^J$. -/
 theorem clusterUrsellTuple_polymerPotential_eq_sum_connectedGraphs {X J : Type*} [Fintype J]
     (Ps : J → Polymer X) :
     clusterUrsellTuple polymerPotential Ps =
@@ -395,21 +311,16 @@ theorem clusterUrsellTuple_polymerPotential_eq_sum_connectedGraphs {X J : Type*}
     push Not at hnot_std; rcases hnot_std with ⟨e, he, hcard⟩
     exact Finset.prod_eq_zero he (mayerFun_polymerPotential_tupleSubConfig_of_card_ne_two Ps hcard)
 
-/-- Integer-valued polymer cluster Ursell sum $\varphi_{\mathbb P}(\mathbf P) \in \mathbb Z$
-over connected standard graphs $\mathfrak{CG}_J$. -/
 noncomputable def polymerClusterUrsellInt {X J : Type*} [Fintype J] (Ps : J → Polymer X) : ℤ :=
   ∑ g ∈ connectedGraphs J,
     ∏ e ∈ g, @ite _ (HasCommonSite Ps e) (Classical.propDecidable _) (-1 : ℤ) 0
 
-/-- Explicit connected-graph sum formula for `polymerClusterUrsellInt`. -/
 theorem polymerClusterUrsellInt_def {X J : Type*} [Fintype J] (Ps : J → Polymer X) :
     polymerClusterUrsellInt Ps =
       ∑ g ∈ connectedGraphs J,
         ∏ e ∈ g, @ite _ (HasCommonSite Ps e) (Classical.propDecidable _) (-1 : ℤ) 0 := by
   unfold polymerClusterUrsellInt; rfl
 
-/-- Casting `polymerClusterUrsellInt Ps` to $\mathbb C$ recovers
-`clusterUrsellTuple polymerPotential Ps`. -/
 @[simp]
 theorem coe_polymerClusterUrsellInt {X J : Type*} [Fintype J] (Ps : J → Polymer X) :
     (polymerClusterUrsellInt Ps : ℂ) = clusterUrsellTuple polymerPotential Ps := by
@@ -417,7 +328,6 @@ theorem coe_polymerClusterUrsellInt {X J : Type*} [Fintype J] (Ps : J → Polyme
   push_cast; refine Finset.sum_congr rfl fun _ _ ↦ Finset.prod_congr rfl fun _ _ ↦ ?_
   split_ifs <;> simp
 
-/-- On an empty index type, `polymerClusterUrsellInt` vanishes. -/
 @[simp]
 theorem polymerClusterUrsellInt_of_isEmpty {X J : Type*} [Fintype J] [IsEmpty J]
     (Ps : J → Polymer X) : polymerClusterUrsellInt Ps = 0 := by
@@ -427,7 +337,6 @@ theorem polymerClusterUrsellInt_of_isEmpty {X J : Type*} [Fintype J] [IsEmpty J]
     intro _ hconn; rcases hconn.nonempty with ⟨j⟩; exact IsEmpty.false j
   rw [hemp, Finset.sum_empty]
 
-/-- On a non-empty subsingleton index type, `polymerClusterUrsellInt` equals $1$. -/
 @[simp]
 theorem polymerClusterUrsellInt_of_subsingleton {X J : Type*} [Fintype J] [Nonempty J]
     [Subsingleton J] (Ps : J → Polymer X) : polymerClusterUrsellInt Ps = 1 := by
@@ -440,8 +349,6 @@ theorem polymerClusterUrsellInt_of_subsingleton {X J : Type*} [Fintype J] [Nonem
     have hJ : Fintype.card J ≤ 1 := Fintype.card_le_one_iff_subsingleton.mpr inferInstance
     have he2 : e.card = 2 := hcard e he; lia
   rw [hsing, Finset.sum_singleton, Finset.prod_empty]
-
-/-! ### 4. Alternating-Sign Property of Connected-Graph Sums -/
 
 private lemma sum_powerset_filter_image_eq {α β : Type*} [DecidableEq β]
     (E₁ : Finset α) (p : α → β) {h : Finset β} (hh : h ⊆ E₁.image p) :
@@ -600,10 +507,6 @@ private lemma connected_insert_iff_contract {V : Type*} {e₀ : Finset V} [Decid
           Finset.mem_insert_of_mem heg', hxe, hye⟩).reachable.trans (hσπ y)))).trans ih
     exact ⟨fun x y ↦ (hσπ x).trans ((hmap' (π x) (π y) (hconn' (π x) (π y))).trans (hσπ y).symm)⟩
 
-/-- Universal alternating-sign property for connected spanning subgraphs: for any finite non-empty
-vertex type $V$ and any edge set $E_0 \subseteq \{e \subseteq V \mid |e| = 2\}$, the signed sum
-$(-1)^{|V|-1} \sum_{\mathfrak g \in \mathfrak{CG}_V,\, \mathfrak g \subseteq E_0}
-(-1)^{|\mathfrak g|}$ is non-negative. -/
 theorem alternating_connectedGraphs_subgraphs_nonneg {V : Type*} [Fintype V] [Nonempty V]
     (E₀ : Finset (Finset V))
     (hE₀ : E₀ ⊆ (Finset.univ : Finset V).powerset.filter fun e ↦ e.card = 2) :
@@ -734,9 +637,6 @@ theorem alternating_connectedGraphs_subgraphs_nonneg {V : Type*} [Fintype V] [No
       rw [filter_classical_eq] at hd hc ⊢; rw [hid]; exact add_nonneg hd hc
     · rw [Finset.not_nonempty_iff_eq_empty.mp hE_ne]; exact ih ∅ (by simp) (Finset.empty_subset _)
 
-/-- Alternating-sign property for the integer polymer cluster Ursell sum: for any non-empty finite
-index type $J$ and polymer tuple $\mathbf P \in \mathbb P^J$,
-$(-1)^{|J|-1} \varphi_{\mathbb P}(\mathbf P) \ge 0$. -/
 theorem alternating_polymerClusterUrsellInt_nonneg {X J : Type*} [Fintype J] [Nonempty J]
     (Ps : J → Polymer X) :
     0 ≤ (-1 : ℤ) ^ (Fintype.card J - 1) * polymerClusterUrsellInt Ps := by
@@ -766,15 +666,11 @@ theorem alternating_polymerClusterUrsellInt_nonneg {X J : Type*} [Fintype J] [No
   have hnonneg := alternating_connectedGraphs_subgraphs_nonneg E₀ hE₀
   rwa [filter_classical_eq, ← heq] at hnonneg
 
-/-- The polymer cluster Ursell function on any finite polymer tuple is purely real. -/
 @[simp]
 theorem clusterUrsellTuple_polymerPotential_im {X J : Type*} [Fintype J] (Ps : J → Polymer X) :
     (clusterUrsellTuple polymerPotential Ps).im = 0 := by
   rw [← coe_polymerClusterUrsellInt, Complex.intCast_im]
 
-/-- Alternating-sign identity $(-1)^{|J|-1} \varphi_{\mathbb P}(\mathbf P) =
-|\varphi_{\mathbb P}(\mathbf P)|$ in $\mathbb C$ for any non-empty finite polymer tuple
-$\mathbf P \in \mathbb P^J$. -/
 theorem alternating_clusterUrsellTuple_polymerPotential_eq_norm {X J : Type*} [Fintype J]
     [Nonempty J] (Ps : J → Polymer X) :
     (-1 : ℂ) ^ (Fintype.card J - 1) * clusterUrsellTuple polymerPotential Ps =
@@ -792,9 +688,6 @@ theorem alternating_clusterUrsellTuple_polymerPotential_eq_norm {X J : Type*} [F
       _ = |(polymerClusterUrsellInt Ps : ℝ)| := by simp
   rw [Complex.norm_intCast]; simpa using congrArg (fun x : ℝ ↦ (x : ℂ)) habs
 
-/-- Signed-norm representation $\varphi_{\mathbb P}(\mathbf P) =
-(-1)^{|J|-1} |\varphi_{\mathbb P}(\mathbf P)|$ for any non-empty finite polymer tuple
-$\mathbf P \in \mathbb P^J$. -/
 theorem clusterUrsellTuple_polymerPotential_eq_alternating_norm {X J : Type*} [Fintype J]
     [Nonempty J] (Ps : J → Polymer X) :
     clusterUrsellTuple polymerPotential Ps =

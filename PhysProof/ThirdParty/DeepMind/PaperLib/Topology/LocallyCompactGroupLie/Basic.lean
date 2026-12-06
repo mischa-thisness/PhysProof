@@ -17,82 +17,7 @@ public import TauCeti.Topology.Algebra.Group.OpenSubgroup.Basic
 import PhysProof.ThirdParty.DeepMind.PaperLib.GroupTheory.ArithmeticLattice.Cocompact
 import Mathlib.Geometry.Manifold.Instances.Sphere
 
-/-!
-# Foundational Lie Group, Component Quotient, and Locally Profinite Structures
-
-This module develops the no-small-subgroups property (`TopologicalGroup.HasNoSmallSubgroups`),
-Cartan's unconditional no-small-subgroups theorem for boundaryless $C^1$ real Lie groups
-(`LieGroup.hasNoSmallSubgroups`), smooth finite-dimensional real Lie group predicates
-(`TopologicalGroup.HasSmoothRealLieStructure`, `TopologicalGroup.IsFiniteDimRealLieGroup`),
-component quotients and almost-connected topological groups (`TopologicalGroup.IsAlmostConnected`),
-locally profinite groups and Van Dantzig's theorem (`TopologicalGroup.IsLocallyProfinite`), and
-compact-kernel Lie quotient subgroups (`Subgroup.IsLieQuotientKernel`).
-
-## Main declarations
-
-- `TopologicalGroup.HasNoSmallSubgroups`, `LieGroup.hasNoSmallSubgroups`: the no-small-subgroups
-  property and Cartan's unconditional theorem for $C^n$ ($1 \le n$) boundaryless real Lie groups.
-- `TopologicalGroup.HasSmoothRealLieStructure`, `TopologicalGroup.IsFiniteDimRealLieGroup`:
-  explicit $d$-dimensional smooth real Lie group structures and Hausdorff finite-dimensional real
-  Lie groups, with invariance under `ContinuousMulEquiv` and restriction to `OpenSubgroup`.
-- `TopologicalGroup.componentQuotientHomeomorph`, `TopologicalGroup.IsAlmostConnected`:
-  homeomorphism $G / G^\circ \simeq_t \mathrm{ConnectedComponents}\,G$ and almost-connected groups.
-- `TopologicalGroup.IsLocallyProfinite`,
-  `TopologicalGroup.isLocallyProfinite_iff_totallyDisconnectedSpace`,
-  `TopologicalGroup.exists_isAlmostConnected_openSubgroup`: locally profinite groups, Van Dantzig's
-  characterization, and open almost-connected subgroup reduction on locally compact groups.
-- `Subgroup.IsLieQuotientKernel`: compact normal subgroups with Hausdorff finite-dimensional Lie
-  quotient.
-
-## Source correspondence
-
-- `\label{sec:lcglie-basic}`: `TopologicalGroup.HasNoSmallSubgroups`,
-  `TopologicalGroup.IsFiniteDimRealLieGroup`, `TopologicalGroup.IsAlmostConnected`,
-  `TopologicalGroup.IsLocallyProfinite`, `Subgroup.IsLieQuotientKernel`
-- `\label{def:lcglie-basic-structures}`: `TopologicalGroup.HasNoSmallSubgroups`,
-  `TopologicalGroup.HasSmoothRealLieStructure`, `TopologicalGroup.IsFiniteDimRealLieGroup`,
-  `TopologicalGroup.IsAlmostConnected`, `TopologicalGroup.IsLocallyProfinite`,
-  `Subgroup.IsLieQuotientKernel`
-- `\label{thm:lcglie-cartan-nss}`: `LieGroup.hasNoSmallSubgroups`,
-  `LieGroup.hasNoSmallSubgroups_top`,
-  `TopologicalGroup.HasSmoothRealLieStructure.hasNoSmallSubgroups`,
-  `TopologicalGroup.IsFiniteDimRealLieGroup.hasNoSmallSubgroups`,
-  `TopologicalGroup.not_hasNoSmallSubgroups_cantorGroup`
-- `\label{prop:lcglie-lie-and-components}`:
-  `TopologicalGroup.HasSmoothRealLieStructure.isTopologicalGroup`,
-  `TopologicalGroup.HasSmoothRealLieStructure.of_continuousMulEquiv`,
-  `TopologicalGroup.HasSmoothRealLieStructure.openSubgroup`,
-  `TopologicalGroup.IsFiniteDimRealLieGroup.t2Space`,
-  `TopologicalGroup.IsFiniteDimRealLieGroup.isTopologicalGroup`,
-  `TopologicalGroup.IsFiniteDimRealLieGroup.locallyCompactSpace`,
-  `TopologicalGroup.IsFiniteDimRealLieGroup.locallyConnectedSpace`,
-  `TopologicalGroup.IsFiniteDimRealLieGroup.isOpen_connectedComponent`,
-  `TopologicalGroup.IsFiniteDimRealLieGroup.discreteTopology_of_totallyDisconnectedSpace`,
-  `TopologicalGroup.IsFiniteDimRealLieGroup.of_continuousMulEquiv`,
-  `TopologicalGroup.isFiniteDimRealLieGroup_congr`,
-  `TopologicalGroup.IsFiniteDimRealLieGroup.openSubgroup`,
-  `TopologicalGroup.isFiniteDimRealLieGroup_of_discreteTopology`,
-  `TopologicalGroup.isFiniteDimRealLieGroup_circle`,
-  `TopologicalGroup.not_isFiniteDimRealLieGroup_cantorGroup`,
-  `TopologicalGroup.componentQuotientHomeomorph`,
-  `TopologicalGroup.t2Space_quotient_connectedComponentOfOne`,
-  `TopologicalGroup.isAlmostConnected_of_compactSpace`,
-  `TopologicalGroup.isAlmostConnected_of_preconnectedSpace`,
-  `TopologicalGroup.IsAlmostConnected.of_continuousMulEquiv`,
-  `TopologicalGroup.not_isAlmostConnected_multiplicative_int`,
-  `QuotientGroup.quotientBotContinuousMulEquiv`,
-  `Subgroup.IsLieQuotientKernel.isFiniteDimRealLieGroup`,
-  `Subgroup.isLieQuotientKernel_bot`,
-  `Subgroup.not_isLieQuotientKernel_top_multiplicative_int`
-- `\label{thm:lcglie-van-dantzig}`:
-  `TopologicalGroup.exists_compact_openSubgroup_subset_of_totallyDisconnectedSpace`,
-  `TopologicalGroup.IsLocallyProfinite.totallyDisconnectedSpace`,
-  `TopologicalGroup.isLocallyProfinite_iff_totallyDisconnectedSpace`,
-  `TopologicalGroup.exists_isAlmostConnected_openSubgroup`,
-  `TopologicalGroup.isLocallyProfinite_of_discreteTopology`,
-  `TopologicalGroup.isLocallyProfinite_cantorGroup`,
-  `TopologicalGroup.not_isLocallyProfinite_circle`
--/
+/-! Foundational Lie Group, Component Quotient, and Locally Profinite Structures — This module develops the no-small-subgroups property (`TopologicalGroup.HasNoSmallSubgroups`),. -/
 
 @[expose] public section
 
@@ -103,12 +28,9 @@ section NoSmallSubgroups
 
 namespace TopologicalGroup
 
-/-- A group $G$ equipped with a topology has **no small subgroups** (NSS) if there exists a
-neighborhood $U \in \mathcal{N}(1)$ containing no nontrivial subgroup of $G$. -/
 def HasNoSmallSubgroups (G : Type*) [Group G] [TopologicalSpace G] : Prop :=
   ∃ U ∈ 𝓝 (1 : G), ∀ H : Subgroup G, (H : Set G) ⊆ U → H = ⊥
 
-/-- Definitional characterization of `HasNoSmallSubgroups`. -/
 lemma hasNoSmallSubgroups_def (G : Type*) [Group G] [TopologicalSpace G] :
     HasNoSmallSubgroups G = (∃ U ∈ 𝓝 (1 : G), ∀ H : Subgroup G, (H : Set G) ⊆ U → H = ⊥) :=
   rfl
@@ -118,8 +40,6 @@ theorem hasNoSmallSubgroups_iff (G : Type*) [Group G] [TopologicalSpace G] :
     HasNoSmallSubgroups G ↔ ∃ U ∈ 𝓝 (1 : G), ∀ H : Subgroup G, (H : Set G) ⊆ U → H = ⊥ :=
   Iff.rfl
 
-/-- Transporting `HasNoSmallSubgroups` along a continuous multiplicative equivalence
-`e : H ≃ₜ* G`. -/
 theorem HasNoSmallSubgroups.of_continuousMulEquiv {G H : Type*} [Group G] [TopologicalSpace G]
     [Group H] [TopologicalSpace H] (hG : HasNoSmallSubgroups G) (e : H ≃ₜ* G) :
     HasNoSmallSubgroups H := by
@@ -133,13 +53,11 @@ theorem HasNoSmallSubgroups.of_continuousMulEquiv {G H : Type*} [Group G] [Topol
   have hx' : e x ∈ (⊥ : Subgroup G) := hmap ▸ Subgroup.mem_map_of_mem _ hx
   exact e.injective (hx'.trans (map_one e).symm)
 
-/-- Invariance of `HasNoSmallSubgroups` under continuous multiplicative equivalences. -/
 theorem hasNoSmallSubgroups_congr {G H : Type*} [Group G] [TopologicalSpace G]
     [Group H] [TopologicalSpace H] (e : H ≃ₜ* G) :
     HasNoSmallSubgroups H ↔ HasNoSmallSubgroups G :=
   ⟨fun h ↦ h.of_continuousMulEquiv e.symm, fun h ↦ h.of_continuousMulEquiv e⟩
 
-/-- Every subgroup of a group with no small subgroups has no small subgroups. -/
 theorem HasNoSmallSubgroups.subgroup {G : Type*} [Group G] [TopologicalSpace G]
     (hG : HasNoSmallSubgroups G) (K : Subgroup G) : HasNoSmallSubgroups K := by
   obtain ⟨U, hU, htriv⟩ := hG
@@ -153,12 +71,10 @@ theorem HasNoSmallSubgroups.subgroup {G : Type*} [Group G] [TopologicalSpace G]
   have hx' : (x : G) ∈ (⊥ : Subgroup G) := hmap ▸ Subgroup.mem_map_of_mem _ hx
   exact Subtype.ext hx'
 
-/-- Every open subgroup of a group with no small subgroups has no small subgroups. -/
 theorem HasNoSmallSubgroups.openSubgroup {G : Type*} [Group G] [TopologicalSpace G]
     (hG : HasNoSmallSubgroups G) (U : OpenSubgroup G) : HasNoSmallSubgroups U :=
   hG.subgroup U.toSubgroup
 
-/-- Every discrete group has no small subgroups. -/
 theorem hasNoSmallSubgroups_of_discreteTopology (G : Type*) [Group G] [TopologicalSpace G]
     [DiscreteTopology G] : HasNoSmallSubgroups G :=
   ⟨{1}, (isOpen_discrete _).mem_nhds rfl, fun _ hH ↦ eq_bot_iff.mpr fun _ hx ↦ hH hx⟩
@@ -167,8 +83,6 @@ end TopologicalGroup
 
 namespace LieGroup
 
-/-- **Cartan's unconditional no-small-subgroups theorem**: every boundaryless $C^n$ ($1 \le n$)
-real Lie group (modeled on any normed space $E$ over $\mathbb{R}$) has no small subgroups. -/
 theorem hasNoSmallSubgroups {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
     (G : Type*) [TopologicalSpace G] [ChartedSpace H G] [Group G] {n : ℕ∞ω} [LieGroup I n G]
@@ -319,8 +233,6 @@ theorem hasNoSmallSubgroups {E H : Type*} [NormedAddCommGroup E] [NormedSpace �
   have heg : e g = e 1 := sub_eq_zero.mp (norm_eq_zero.mp hnorm_zero)
   exact e.injOn (hKU hgK).1 h1_src heg
 
-/-- Specialization of `LieGroup.hasNoSmallSubgroups` to smooth ($C^\infty$) boundaryless real Lie
-groups. -/
 theorem hasNoSmallSubgroups_top {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
     (G : Type*) [TopologicalSpace G] [ChartedSpace H G] [Group G] [LieGroup I ∞ G] :
@@ -335,14 +247,11 @@ section SmoothRealLieGroups
 
 namespace TopologicalGroup
 
-/-- Explicit smooth ($C^\infty$) real Lie group structure of dimension $d$ on a group $G$ equipped
-with a topology and a charted space `cs` modeled on $\mathbb{R}^d$. -/
 def HasSmoothRealLieStructure (d : ℕ) (G : Type*) [Group G] [TopologicalSpace G]
     (cs : ChartedSpace (EuclideanSpace ℝ (Fin d)) G) : Prop :=
   let _ := cs
   LieGroup (𝓡 d) ∞ G
 
-/-- Definitional characterization of `HasSmoothRealLieStructure`. -/
 lemma hasSmoothRealLieStructure_def (d : ℕ) (G : Type*) [Group G] [TopologicalSpace G]
     (cs : ChartedSpace (EuclideanSpace ℝ (Fin d)) G) :
     HasSmoothRealLieStructure d G cs = (let _ := cs; LieGroup (𝓡 d) ∞ G) :=
@@ -354,7 +263,6 @@ theorem hasSmoothRealLieStructure_iff (d : ℕ) (G : Type*) [Group G] [Topologic
     HasSmoothRealLieStructure d G cs ↔ (let _ := cs; LieGroup (𝓡 d) ∞ G) :=
   Iff.rfl
 
-/-- Every group carrying `HasSmoothRealLieStructure` is a topological group. -/
 theorem HasSmoothRealLieStructure.isTopologicalGroup {d : ℕ} {G : Type*} [Group G]
     [TopologicalSpace G] {cs : ChartedSpace (EuclideanSpace ℝ (Fin d)) G}
     (hG : HasSmoothRealLieStructure d G cs) : IsTopologicalGroup G := by
@@ -363,8 +271,6 @@ theorem HasSmoothRealLieStructure.isTopologicalGroup {d : ℕ} {G : Type*} [Grou
   exact { continuous_mul := (contMDiff_mul (𝓡 d) ∞).continuous
           continuous_inv := (contMDiff_inv (𝓡 d) ∞).continuous }
 
-/-- Every group carrying `HasSmoothRealLieStructure` has no small subgroups (without assuming
-Hausdorffness). -/
 theorem HasSmoothRealLieStructure.hasNoSmallSubgroups {d : ℕ} {G : Type*} [Group G]
     [TopologicalSpace G] {cs : ChartedSpace (EuclideanSpace ℝ (Fin d)) G}
     (hG : HasSmoothRealLieStructure d G cs) : HasNoSmallSubgroups G := by
@@ -372,7 +278,6 @@ theorem HasSmoothRealLieStructure.hasNoSmallSubgroups {d : ℕ} {G : Type*} [Gro
   have _ : LieGroup (𝓡 d) ∞ G := hG
   exact LieGroup.hasNoSmallSubgroups_top (I := 𝓡 d) G
 
-/-- Zero-dimensional Euclidean chart isolating a point $a \in G$ of a discrete space. -/
 def discreteZeroChart {G : Type*} [TopologicalSpace G] [DiscreteTopology G] (a : G) :
     OpenPartialHomeomorph G (EuclideanSpace ℝ (Fin 0)) where
   toFun _ := 0
@@ -388,7 +293,6 @@ def discreteZeroChart {G : Type*} [TopologicalSpace G] [DiscreteTopology G] (a :
   open_source := isOpen_discrete _
   open_target := isOpen_univ
 
-/-- Definitional forward function of `discreteZeroChart`. -/
 lemma discreteZeroChart_def {G : Type*} [TopologicalSpace G] [DiscreteTopology G] (a : G) :
     (discreteZeroChart a : G → EuclideanSpace ℝ (Fin 0)) = fun _ ↦ 0 :=
   rfl
@@ -413,7 +317,6 @@ theorem discreteZeroChart_target {G : Type*} [TopologicalSpace G] [DiscreteTopol
     (discreteZeroChart a).target = Set.univ :=
   rfl
 
-/-- Canonical $0$-dimensional `ChartedSpace` on any discrete topological space $G$. -/
 @[instance_reducible]
 def discreteChartedSpace (G : Type*) [TopologicalSpace G] [DiscreteTopology G] :
     ChartedSpace (EuclideanSpace ℝ (Fin 0)) G where
@@ -422,7 +325,6 @@ def discreteChartedSpace (G : Type*) [TopologicalSpace G] [DiscreteTopology G] :
   mem_chart_source _ := rfl
   chart_mem_atlas a := ⟨a, rfl⟩
 
-/-- Definitional atlas of `discreteChartedSpace`. -/
 lemma discreteChartedSpace_def (G : Type*) [TopologicalSpace G] [DiscreteTopology G] :
     (let _ := discreteChartedSpace G; atlas (EuclideanSpace ℝ (Fin 0)) G) =
       Set.range discreteZeroChart :=
@@ -439,7 +341,6 @@ theorem discreteChartedSpace_chartAt {G : Type*} [TopologicalSpace G] [DiscreteT
     (discreteChartedSpace G).chartAt a = discreteZeroChart a :=
   rfl
 
-/-- Every map from a discrete $0$-dimensional manifold into any charted space is smooth. -/
 theorem contMDiff_of_discreteChartedSpace {G : Type*} [TopologicalSpace G] [DiscreteTopology G]
     {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
     {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N] (f : G → N) :
@@ -449,7 +350,6 @@ theorem contMDiff_of_discreteChartedSpace {G : Type*} [TopologicalSpace G] [Disc
   simp [nhds_discrete]
   rfl
 
-/-- Every discrete group carries a $0$-dimensional smooth real Lie group structure. -/
 theorem hasSmoothRealLieStructure_discrete (G : Type*) [Group G] [TopologicalSpace G]
     [DiscreteTopology G] :
     HasSmoothRealLieStructure 0 G (discreteChartedSpace G) := by
@@ -464,8 +364,6 @@ theorem hasSmoothRealLieStructure_discrete (G : Type*) [Group G] [TopologicalSpa
     contMDiff_of_discreteChartedSpace (I' := 𝓡 0) (fun g : G ↦ g⁻¹)
   exact { hman with contMDiff_mul := hmul, contMDiff_inv := hinv }
 
-/-- Transporting `HasSmoothRealLieStructure` along a continuous multiplicative equivalence
-`e : H ≃ₜ* G` via `Homeomorph.pullbackChartedSpace`. -/
 theorem HasSmoothRealLieStructure.of_continuousMulEquiv {d : ℕ} {G H : Type*} [Group G]
     [TopologicalSpace G] [Group H] [TopologicalSpace H]
     {cs : ChartedSpace (EuclideanSpace ℝ (Fin d)) G}
@@ -475,7 +373,6 @@ theorem HasSmoothRealLieStructure.of_continuousMulEquiv {d : ℕ} {G H : Type*} 
   have _ : LieGroup (𝓡 d) ∞ G := hG
   exact e.lieGroup_pullbackChartedSpace (I := 𝓡 d) (n := ∞)
 
-/-- Canonical homeomorphism between an `OpenSubgroup G` and `(U : TopologicalSpace.Opens G)`. -/
 def openSubgroupToOpensHomeomorph {G : Type*} [Group G] [TopologicalSpace G]
     (U : OpenSubgroup G) : U ≃ₜ (U : TopologicalSpace.Opens G) where
   toFun x := ⟨x.1, x.2⟩
@@ -485,7 +382,6 @@ def openSubgroupToOpensHomeomorph {G : Type*} [Group G] [TopologicalSpace G]
   continuous_toFun := Continuous.subtype_mk continuous_subtype_val _
   continuous_invFun := Continuous.subtype_mk continuous_subtype_val _
 
-/-- Definitional forward evaluation of `openSubgroupToOpensHomeomorph`. -/
 lemma openSubgroupToOpensHomeomorph_def {G : Type*} [Group G] [TopologicalSpace G]
     (U : OpenSubgroup G) (x : U) :
     openSubgroupToOpensHomeomorph U x = ⟨x.1, x.2⟩ :=
@@ -503,14 +399,12 @@ theorem openSubgroupToOpensHomeomorph_symm_apply_coe {G : Type*} [Group G] [Topo
     (((openSubgroupToOpensHomeomorph U).symm x : U) : G) = x.1 :=
   rfl
 
-/-- Canonical open-submanifold `ChartedSpace` on an `OpenSubgroup U` of a charted group `G`. -/
 @[instance_reducible]
 noncomputable def openSubgroupChartedSpace {H G : Type*} [TopologicalSpace H] [Group G]
     [TopologicalSpace G] (cs : ChartedSpace H G) (U : OpenSubgroup G) : ChartedSpace H U :=
   let : ChartedSpace H G := cs
   (openSubgroupToOpensHomeomorph U).pullbackChartedSpace (H := H)
 
-/-- Definitional characterization of `openSubgroupChartedSpace`. -/
 lemma openSubgroupChartedSpace_def {H G : Type*} [TopologicalSpace H] [Group G]
     [TopologicalSpace G] (cs : ChartedSpace H G) (U : OpenSubgroup G) :
     openSubgroupChartedSpace cs U =
@@ -534,7 +428,6 @@ theorem openSubgroupChartedSpace_chartAt {H G : Type*} [TopologicalSpace H] [Gro
         ((cs.chartAt x.1).subtypeRestr ⟨openSubgroupToOpensHomeomorph U x⟩) :=
   rfl
 
-/-- Inclusion `(Subtype.val : U → G)` of an open subgroup is smooth. -/
 theorem contMDiff_openSubgroup_subtypeVal {d : ℕ} {G : Type*} [Group G] [TopologicalSpace G]
     {cs : ChartedSpace (EuclideanSpace ℝ (Fin d)) G}
     (hG : HasSmoothRealLieStructure d G cs) (U : OpenSubgroup G) :
@@ -551,8 +444,6 @@ theorem contMDiff_openSubgroup_subtypeVal {d : ℕ} {G : Type*} [Group G] [Topol
   rw [← heq]
   exact contMDiff_subtype_val.comp φ.contMDiff
 
-/-- Every open subgroup of a smooth real Lie group inherits a smooth real Lie group structure of
-the same dimension. -/
 theorem HasSmoothRealLieStructure.openSubgroup {d : ℕ} {G : Type*} [Group G] [TopologicalSpace G]
     {cs : ChartedSpace (EuclideanSpace ℝ (Fin d)) G}
     (hG : HasSmoothRealLieStructure d G cs) (U : OpenSubgroup G) :
@@ -589,13 +480,10 @@ theorem HasSmoothRealLieStructure.openSubgroup {d : ℕ} {G : Type*} [Group G] [
     contMDiff_mul := hmul_eq ▸ φ.symm.contMDiff.comp hmul_opens
     contMDiff_inv := hinv_eq ▸ φ.symm.contMDiff.comp hinv_opens }
 
-/-- Intrinsic predicate that a group $G$ equipped with a topology is a Hausdorff
-finite-dimensional smooth real Lie group. -/
 def IsFiniteDimRealLieGroup (G : Type*) [Group G] [TopologicalSpace G] : Prop :=
   T2Space G ∧ ∃ (d : ℕ) (cs : ChartedSpace (EuclideanSpace ℝ (Fin d)) G),
     HasSmoothRealLieStructure d G cs
 
-/-- Definitional characterization of `IsFiniteDimRealLieGroup`. -/
 lemma isFiniteDimRealLieGroup_def (G : Type*) [Group G] [TopologicalSpace G] :
     IsFiniteDimRealLieGroup G =
       (T2Space G ∧ ∃ (d : ℕ) (cs : ChartedSpace (EuclideanSpace ℝ (Fin d)) G),
@@ -609,45 +497,38 @@ theorem isFiniteDimRealLieGroup_iff (G : Type*) [Group G] [TopologicalSpace G] :
         HasSmoothRealLieStructure d G cs :=
   Iff.rfl
 
-/-- Every `IsFiniteDimRealLieGroup` is Hausdorff. -/
 theorem IsFiniteDimRealLieGroup.t2Space {G : Type*} [Group G] [TopologicalSpace G]
     (hG : IsFiniteDimRealLieGroup G) : T2Space G :=
   hG.1
 
-/-- Every `IsFiniteDimRealLieGroup` is a topological group. -/
 theorem IsFiniteDimRealLieGroup.isTopologicalGroup {G : Type*} [Group G] [TopologicalSpace G]
     (hG : IsFiniteDimRealLieGroup G) : IsTopologicalGroup G := by
   obtain ⟨_, _, _, hlie⟩ := hG
   exact hlie.isTopologicalGroup
 
-/-- Every `IsFiniteDimRealLieGroup` is locally compact. -/
 theorem IsFiniteDimRealLieGroup.locallyCompactSpace {G : Type*} [Group G] [TopologicalSpace G]
     (hG : IsFiniteDimRealLieGroup G) : LocallyCompactSpace G := by
   obtain ⟨_, d, cs, _⟩ := hG
   let _ := cs
   exact ChartedSpace.locallyCompactSpace (EuclideanSpace ℝ (Fin d)) G
 
-/-- Every `IsFiniteDimRealLieGroup` is locally connected. -/
 theorem IsFiniteDimRealLieGroup.locallyConnectedSpace {G : Type*} [Group G] [TopologicalSpace G]
     (hG : IsFiniteDimRealLieGroup G) : LocallyConnectedSpace G := by
   obtain ⟨_, d, cs, _⟩ := hG
   let _ := cs
   exact ChartedSpace.locallyConnectedSpace (EuclideanSpace ℝ (Fin d)) G
 
-/-- Every `IsFiniteDimRealLieGroup` has no small subgroups. -/
 theorem IsFiniteDimRealLieGroup.hasNoSmallSubgroups {G : Type*} [Group G] [TopologicalSpace G]
     (hG : IsFiniteDimRealLieGroup G) : HasNoSmallSubgroups G := by
   obtain ⟨_, _, _, hlie⟩ := hG
   exact hlie.hasNoSmallSubgroups
 
-/-- Every connected component of an `IsFiniteDimRealLieGroup` is open. -/
 theorem IsFiniteDimRealLieGroup.isOpen_connectedComponent {G : Type*} [Group G]
     [TopologicalSpace G] (hG : IsFiniteDimRealLieGroup G) (x : G) :
     IsOpen (connectedComponent x) := by
   have _ := hG.locallyConnectedSpace
   exact _root_.isOpen_connectedComponent
 
-/-- A totally disconnected `IsFiniteDimRealLieGroup` has the discrete topology. -/
 theorem IsFiniteDimRealLieGroup.discreteTopology_of_totallyDisconnectedSpace {G : Type*}
     [Group G] [TopologicalSpace G] (hG : IsFiniteDimRealLieGroup G)
     [TotallyDisconnectedSpace G] : DiscreteTopology G := by
@@ -658,8 +539,6 @@ theorem IsFiniteDimRealLieGroup.discreteTopology_of_totallyDisconnectedSpace {G 
   rw [← hcomp]
   exact hG.isOpen_connectedComponent x
 
-/-- Transporting `IsFiniteDimRealLieGroup` along a continuous multiplicative equivalence
-`e : H ≃ₜ* G`. -/
 theorem IsFiniteDimRealLieGroup.of_continuousMulEquiv {G H : Type*} [Group G]
     [TopologicalSpace G] [Group H] [TopologicalSpace H]
     (hG : IsFiniteDimRealLieGroup G) (e : H ≃ₜ* G) :
@@ -669,13 +548,11 @@ theorem IsFiniteDimRealLieGroup.of_continuousMulEquiv {G H : Type*} [Group G]
   exact ⟨Homeomorph.t2Space e.symm.toHomeomorph, d,
     let _ := cs; e.toHomeomorph.pullbackChartedSpace, hlie.of_continuousMulEquiv e⟩
 
-/-- Invariance of `IsFiniteDimRealLieGroup` under continuous multiplicative equivalences. -/
 theorem isFiniteDimRealLieGroup_congr {G H : Type*} [Group G] [TopologicalSpace G]
     [Group H] [TopologicalSpace H] (e : H ≃ₜ* G) :
     IsFiniteDimRealLieGroup H ↔ IsFiniteDimRealLieGroup G :=
   ⟨fun h ↦ h.of_continuousMulEquiv e.symm, fun h ↦ h.of_continuousMulEquiv e⟩
 
-/-- Every open subgroup of `IsFiniteDimRealLieGroup` is `IsFiniteDimRealLieGroup`. -/
 theorem IsFiniteDimRealLieGroup.openSubgroup {G : Type*} [Group G] [TopologicalSpace G]
     (hG : IsFiniteDimRealLieGroup G) (U : OpenSubgroup G) :
     IsFiniteDimRealLieGroup U := by
@@ -683,23 +560,19 @@ theorem IsFiniteDimRealLieGroup.openSubgroup {G : Type*} [Group G] [TopologicalS
   have _ := ht2
   exact ⟨inferInstance, d, openSubgroupChartedSpace cs U, hlie.openSubgroup U⟩
 
-/-- Every discrete group is a finite-dimensional smooth real Lie group. -/
 theorem isFiniteDimRealLieGroup_of_discreteTopology (G : Type*) [Group G] [TopologicalSpace G]
     [DiscreteTopology G] : IsFiniteDimRealLieGroup G :=
   ⟨inferInstance, 0, discreteChartedSpace G, hasSmoothRealLieStructure_discrete G⟩
 
-/-- Positive witness: `Circle` is a $1$-dimensional smooth real Lie group. -/
 theorem isFiniteDimRealLieGroup_circle : IsFiniteDimRealLieGroup Circle :=
   ⟨inferInstance, 1, inferInstance, show LieGroup (𝓡 1) ∞ Circle from inferInstance⟩
 
-/-- Subgroup $\{1, -1\} \le \mathrm{Circle}$ of order $2$. -/
 noncomputable def circleOrderTwoSubgroup : Subgroup Circle where
   carrier := {1, -1}
   mul_mem' := by rintro _ _ (rfl | rfl) (rfl | rfl) <;> simp
   one_mem' := Or.inl rfl
   inv_mem' := by rintro _ (rfl | rfl) <;> simp
 
-/-- Definitional carrier of `circleOrderTwoSubgroup`. -/
 lemma circleOrderTwoSubgroup_def :
     (circleOrderTwoSubgroup : Set Circle) = {1, -1} :=
   rfl
@@ -714,23 +587,17 @@ theorem mem_circleOrderTwoSubgroup_iff (z : Circle) :
     z ∈ circleOrderTwoSubgroup ↔ z = 1 ∨ z = -1 :=
   Iff.rfl
 
-/-- Finiteness of the order-$2$ subgroup $\{1, -1\} \le \mathrm{Circle}$. -/
 instance instFiniteCircleOrderTwoSubgroup : Finite circleOrderTwoSubgroup :=
   Set.Finite.to_subtype (by simp)
 
-/-- Discrete subspace topology on the finite subgroup $\{1, -1\} \le \mathrm{Circle}$. -/
 instance instDiscreteTopologyCircleOrderTwoSubgroup : DiscreteTopology circleOrderTwoSubgroup :=
   Finite.instDiscreteTopology
 
-/-- Compactness of the finite subgroup $\{1, -1\} \le \mathrm{Circle}$. -/
 instance instCompactSpaceCircleOrderTwoSubgroup : CompactSpace circleOrderTwoSubgroup :=
   Finite.compactSpace
 
-/-- The Cantor group $\prod_{n \in \mathbb{N}} \{1, -1\}$, a compact Hausdorff totally disconnected
-infinite topological group. -/
 abbrev CantorGroup : Type := ℕ → circleOrderTwoSubgroup
 
-/-- Negative witness: `CantorGroup` fails `HasNoSmallSubgroups`. -/
 theorem not_hasNoSmallSubgroups_cantorGroup :
     ¬ HasNoSmallSubgroups CantorGroup := by
   rintro ⟨U, hU, htriv⟩
@@ -757,8 +624,6 @@ theorem not_hasNoSmallSubgroups_cantorGroup :
   have hgm' : (-1 : ℂ) = 1 := by simpa [g] using congrArg (Subtype.val : Circle → ℂ) hgm
   norm_num at hgm'
 
-/-- Negative witness: `CantorGroup` is a compact Hausdorff topological group that is not a
-finite-dimensional real Lie group. -/
 theorem not_isFiniteDimRealLieGroup_cantorGroup :
     ¬ IsFiniteDimRealLieGroup CantorGroup :=
   fun h ↦ not_hasNoSmallSubgroups_cantorGroup h.hasNoSmallSubgroups
@@ -771,8 +636,6 @@ section ComponentQuotientAndVanDantzig
 
 namespace TopologicalGroup
 
-/-- Canonical homeomorphism $G / G^\circ \simeq_t \mathrm{ConnectedComponents}\,G$ identifying the
-coset space of the identity connected component with $\pi_0(G)$. -/
 def componentQuotientHomeomorph (G : Type*) [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] :
     G ⧸ Subgroup.connectedComponentOfOne G ≃ₜ ConnectedComponents G := by
@@ -804,7 +667,6 @@ def componentQuotientHomeomorph (G : Type*) [Group G] [TopologicalSpace G]
       continuous_toFun := continuous_coinduced_dom.mpr ConnectedComponents.continuous_coe
       continuous_invFun := continuous_coinduced_dom.mpr QuotientGroup.continuous_mk }
 
-/-- Definitional characterization of `componentQuotientHomeomorph`. -/
 lemma componentQuotientHomeomorph_def (G : Type*) [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] :
     ⇑(componentQuotientHomeomorph G) ∘
@@ -824,18 +686,15 @@ theorem componentQuotientHomeomorph_symm_mk (G : Type*) [Group G] [TopologicalSp
     (componentQuotientHomeomorph G).symm (ConnectedComponents.mk g) = QuotientGroup.mk g :=
   rfl
 
-/-- For every topological group $G$, the component quotient $G / G^\circ$ is Hausdorff. -/
 theorem t2Space_quotient_connectedComponentOfOne (G : Type*) [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] :
     T2Space (G ⧸ Subgroup.connectedComponentOfOne G) :=
   inferInstance
 
-/-- A topological group $G$ is **almost connected** if $G / G^\circ$ is compact. -/
 def IsAlmostConnected (G : Type*) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] :
     Prop :=
   CompactSpace (G ⧸ Subgroup.connectedComponentOfOne G)
 
-/-- Definitional characterization of `IsAlmostConnected`. -/
 lemma isAlmostConnected_def (G : Type*) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] :
     IsAlmostConnected G = CompactSpace (G ⧸ Subgroup.connectedComponentOfOne G) :=
   rfl
@@ -845,12 +704,10 @@ theorem isAlmostConnected_iff (G : Type*) [Group G] [TopologicalSpace G] [IsTopo
     IsAlmostConnected G ↔ CompactSpace (G ⧸ Subgroup.connectedComponentOfOne G) :=
   Iff.rfl
 
-/-- Every compact topological group is almost connected. -/
 theorem isAlmostConnected_of_compactSpace (G : Type*) [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [CompactSpace G] : IsAlmostConnected G :=
   Quotient.compactSpace
 
-/-- Every preconnected topological group is almost connected. -/
 theorem isAlmostConnected_of_preconnectedSpace (G : Type*) [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [PreconnectedSpace G] : IsAlmostConnected G := by
   have _ : Subsingleton (G ⧸ Subgroup.connectedComponentOfOne G) := by
@@ -858,8 +715,6 @@ theorem isAlmostConnected_of_preconnectedSpace (G : Type*) [Group G] [Topologica
     simp
   exact Finite.compactSpace
 
-/-- Transporting `IsAlmostConnected` along a continuous multiplicative equivalence
-`e : H ≃ₜ* G`. -/
 theorem IsAlmostConnected.of_continuousMulEquiv {G H : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
     (hG : IsAlmostConnected G) (e : H ≃ₜ* G) : IsAlmostConnected H := by
@@ -875,7 +730,6 @@ theorem IsAlmostConnected.of_continuousMulEquiv {G H : Type*} [Group G] [Topolog
     hf_surj.compactSpace e.symm.continuous.connectedComponentsMap_continuous
   exact (componentQuotientHomeomorph H).symm.compactSpace
 
-/-- Negative witness: `Multiplicative ℤ` with the discrete topology is not almost connected. -/
 theorem not_isAlmostConnected_multiplicative_int :
     ¬ IsAlmostConnected (Multiplicative ℤ) := by
   intro hac
@@ -897,13 +751,10 @@ theorem not_isAlmostConnected_multiplicative_int :
   have _ : Infinite Q := Infinite.of_injective _ hinj
   exact Infinite.not_finite (finite_of_compact_of_discrete (X := Q))
 
-/-- A topological group $G$ is **locally profinite** if $G$ is Hausdorff, locally compact, and
-every identity neighborhood contains a compact open subgroup $K \le G$. -/
 def IsLocallyProfinite (G : Type*) [Group G] [TopologicalSpace G] : Prop :=
   T2Space G ∧ LocallyCompactSpace G ∧
     ∀ U ∈ 𝓝 (1 : G), ∃ K : OpenSubgroup G, CompactSpace K ∧ (K : Set G) ⊆ U
 
-/-- Definitional characterization of `IsLocallyProfinite`. -/
 lemma isLocallyProfinite_def (G : Type*) [Group G] [TopologicalSpace G] :
     IsLocallyProfinite G =
       (T2Space G ∧ LocallyCompactSpace G ∧
@@ -917,8 +768,6 @@ theorem isLocallyProfinite_iff (G : Type*) [Group G] [TopologicalSpace G] :
         ∀ U ∈ 𝓝 (1 : G), ∃ K : OpenSubgroup G, CompactSpace K ∧ (K : Set G) ⊆ U :=
   Iff.rfl
 
-/-- **Van Dantzig's theorem**: in any locally compact Hausdorff totally disconnected topological
-group $G$, every neighborhood $U \in \mathcal{N}(1)$ contains a compact open subgroup $K \le G$. -/
 theorem exists_compact_openSubgroup_subset_of_totallyDisconnectedSpace
     {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     [LocallyCompactSpace G] [T2Space G] [TotallyDisconnectedSpace G]
@@ -974,7 +823,6 @@ theorem exists_compact_openSubgroup_subset_of_totallyDisconnectedSpace
   exact ⟨K, isCompact_iff_compactSpace.mp hK_comp,
     hK_sub_V.trans ((hV_intC.trans interior_subset).trans (hCU₀.trans hU₀U))⟩
 
-/-- Every locally profinite topological group is totally disconnected. -/
 theorem IsLocallyProfinite.totallyDisconnectedSpace {G : Type*} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] (hG : IsLocallyProfinite G) :
     TotallyDisconnectedSpace G := by
@@ -993,8 +841,6 @@ theorem IsLocallyProfinite.totallyDisconnectedSpace {G : Type*} [Group G] [Topol
   obtain ⟨k, hk, rfl⟩ := hyK
   exact hK_sub hk (by simp)
 
-/-- **Van Dantzig characterization of locally profinite groups**: a topological group $G$ is
-locally profinite if and only if it is Hausdorff, locally compact, and totally disconnected. -/
 theorem isLocallyProfinite_iff_totallyDisconnectedSpace (G : Type*) [Group G]
     [TopologicalSpace G] [IsTopologicalGroup G] :
     IsLocallyProfinite G ↔ T2Space G ∧ LocallyCompactSpace G ∧ TotallyDisconnectedSpace G :=
@@ -1003,9 +849,6 @@ theorem isLocallyProfinite_iff_totallyDisconnectedSpace (G : Type*) [Group G]
      have _ := ht2; have _ := hlc; have _ := htd
      ⟨ht2, hlc, fun _ hU ↦ exists_compact_openSubgroup_subset_of_totallyDisconnectedSpace hU⟩⟩
 
-/-- **Almost-connected open-subgroup reduction**: every locally compact topological group $G$
-contains an open (hence closed and locally compact) almost-connected subgroup $H \le G$ with
-$G^\circ \le H$. -/
 theorem exists_isAlmostConnected_openSubgroup (G : Type*) [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [LocallyCompactSpace G] :
     ∃ H : OpenSubgroup G, IsAlmostConnected H ∧
@@ -1095,7 +938,6 @@ theorem exists_isAlmostConnected_openSubgroup (G : Type*) [Group G] [Topological
   have _ : CompactSpace KQ := hKQ_comp
   exact ⟨H, hφ_surj.compactSpace hφ_cont, hN₀_le⟩
 
-/-- Every discrete topological group is locally profinite. -/
 theorem isLocallyProfinite_of_discreteTopology (G : Type*) [Group G] [TopologicalSpace G]
     [DiscreteTopology G] : IsLocallyProfinite G := by
   refine ⟨inferInstance, inferInstance, fun U hU ↦ ?_⟩
@@ -1103,12 +945,10 @@ theorem isLocallyProfinite_of_discreteTopology (G : Type*) [Group G] [Topologica
   have _ : Subsingleton K := ⟨fun a b ↦ Subtype.ext (a.2.trans b.2.symm)⟩
   exact ⟨K, Finite.compactSpace, fun x hx ↦ hx.symm ▸ mem_of_mem_nhds hU⟩
 
-/-- Positive witness: the non-discrete Cantor group `CantorGroup` is locally profinite. -/
 theorem isLocallyProfinite_cantorGroup : IsLocallyProfinite CantorGroup :=
   (isLocallyProfinite_iff_totallyDisconnectedSpace CantorGroup).mpr
     ⟨inferInstance, inferInstance, inferInstance⟩
 
-/-- Negative witness: the connected compact Lie group `Circle` is not locally profinite. -/
 theorem not_isLocallyProfinite_circle : ¬ IsLocallyProfinite Circle := by
   intro ⟨_, _, hbase⟩
   have hne : (1 : Circle) ≠ (-1 : Circle) := by
@@ -1132,12 +972,9 @@ section LieQuotientKernels
 
 namespace Subgroup
 
-/-- A subgroup $N \le G$ is a **Lie quotient kernel** if $N$ is compact, normal in $G$, and the
-quotient group $G / N$ is a Hausdorff finite-dimensional smooth real Lie group. -/
 def IsLieQuotientKernel {G : Type*} [Group G] [TopologicalSpace G] (N : Subgroup G) : Prop :=
   CompactSpace N ∧ ∃ (_ : N.Normal), TopologicalGroup.IsFiniteDimRealLieGroup (G ⧸ N)
 
-/-- Definitional characterization of `Subgroup.IsLieQuotientKernel`. -/
 lemma isLieQuotientKernel_def {G : Type*} [Group G] [TopologicalSpace G] (N : Subgroup G) :
     N.IsLieQuotientKernel =
       (CompactSpace N ∧ ∃ (_ : N.Normal), TopologicalGroup.IsFiniteDimRealLieGroup (G ⧸ N)) :=
@@ -1149,25 +986,19 @@ theorem isLieQuotientKernel_iff {G : Type*} [Group G] [TopologicalSpace G] (N : 
       CompactSpace N ∧ ∃ (_ : N.Normal), TopologicalGroup.IsFiniteDimRealLieGroup (G ⧸ N) :=
   Iff.rfl
 
-/-- Every `IsLieQuotientKernel` subgroup is compact. -/
 theorem IsLieQuotientKernel.compactSpace {G : Type*} [Group G] [TopologicalSpace G]
     {N : Subgroup G} (hN : N.IsLieQuotientKernel) : CompactSpace N :=
   hN.1
 
-/-- Every `IsLieQuotientKernel` subgroup is normal. -/
 theorem IsLieQuotientKernel.normal {G : Type*} [Group G] [TopologicalSpace G]
     {N : Subgroup G} (hN : N.IsLieQuotientKernel) : N.Normal :=
   hN.2.choose
 
-/-- For every `IsLieQuotientKernel` subgroup $N \le G$, the quotient $G / N$ is a Hausdorff
-finite-dimensional smooth real Lie group. -/
 theorem IsLieQuotientKernel.isFiniteDimRealLieGroup {G : Type*} [Group G] [TopologicalSpace G]
     {N : Subgroup G} (hN : N.IsLieQuotientKernel) :
     (let _ := hN.normal; TopologicalGroup.IsFiniteDimRealLieGroup (G ⧸ N)) :=
   hN.2.choose_spec
 
-/-- Positive witness: for any Hausdorff finite-dimensional smooth real Lie group $G$, the trivial
-subgroup `⊥` is a Lie quotient kernel. -/
 theorem isLieQuotientKernel_bot {G : Type*} [Group G] [TopologicalSpace G]
     (hG : TopologicalGroup.IsFiniteDimRealLieGroup G) :
     (⊥ : Subgroup G).IsLieQuotientKernel := by
@@ -1175,8 +1006,6 @@ theorem isLieQuotientKernel_bot {G : Type*} [Group G] [TopologicalSpace G]
   exact ⟨Finite.compactSpace, inferInstance,
     hG.of_continuousMulEquiv (QuotientGroup.quotientBotContinuousMulEquiv (G := G))⟩
 
-/-- Negative witness: `(⊤ : Subgroup (Multiplicative ℤ))` is not a Lie quotient kernel because
-`Multiplicative ℤ` is noncompact. -/
 theorem not_isLieQuotientKernel_top_multiplicative_int :
     ¬ (⊤ : Subgroup (Multiplicative ℤ)).IsLieQuotientKernel := by
   intro htop

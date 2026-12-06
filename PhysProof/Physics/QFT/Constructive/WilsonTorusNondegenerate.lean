@@ -1,30 +1,9 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Physics.QFT.Constructive.WilsonTorusGauge
 import PhysProof.Physics.QFT.Constructive.GibbsDensityIntegral
 import PhysProof.Physics.QFT.Constructive.LoopObservableNondegenerate
 import Mathlib.Probability.Moments.Variance
 
-/-!
-# Positive variances of actual local Wilson observables
-
-A continuous nonconstant real observable on a finite SU(N) configuration space
-has strictly positive variance under the actual Wilson measure at every real
-coupling. The centered square is positive somewhere. Multiplication by the
-strictly positive Gibbs density and open positivity of product Haar turn that
-pointwise witness into a positive integral. No singleton is assigned positive
-Haar mass.
-
-This applies to the existing separated two-dimensional plaquette observables.
-It also gives a genuine four-dimensional SU(2) pair on the side-four torus,
-with disjoint actual link supports and disjoint touching-plaquette sets. Both
-normalized traces are bounded, continuous, local, gauge invariant and have
-positive individual variances. No assertion of nonzero cross covariance is made.
--/
-
-set_option autoImplicit false
+/-! Positive variances of actual local Wilson observables — A continuous nonconstant real observable on a finite SU(N) configuration space has strictly positive variance under. -/
 
 noncomputable section
 namespace PhysProof.WilsonTorusNondegenerate
@@ -32,9 +11,6 @@ namespace PhysProof.WilsonTorusNondegenerate
 open MeasureTheory ProbabilityTheory WilsonConfiguration WilsonGibbs
 open LatticeRectangle WilsonPlaquetteGraph WilsonActivatedConnectivity WilsonTorusGauge
 
-/-- A continuous nonconstant real observable has positive Wilson variance in
-finite volume at every real coupling. Compactness supplies integrability; the
-strictly positive density transfers a positive Haar integral to the Wilson law. -/
 theorem variance_wilsonGibbs_pos_of_nonconstant {N : ℕ} {E : Type*} [Fintype E]
     (P : Finset (Fin 4 → E × Bool)) (β : ℝ) (F : ConfigSpace N E → ℝ)
     (hF : Continuous F) (hnc : ∃ U V, F U ≠ F V) :
@@ -62,28 +38,20 @@ theorem variance_wilsonGibbs_pos_of_nonconstant {N : ℕ} {E : Type*} [Fintype E
   rw [variance_eq_integral hF.measurable.aemeasurable]
   exact (wilsonGibbs_expectation_pos_iff P β (fun U => (F U - c) ^ 2)).mpr hint
 
-/-- The actual origin plaquette observable has positive variance, including at beta zero. -/
 theorem originObservable_variance_pos (β : ℝ) :
     0 < variance originObservable (wilsonGibbs (torusPlaquettes 2 4) β) :=
   variance_wilsonGibbs_pos_of_nonconstant _ β originObservable
     continuous_originObservable square_observables_nonconstant.1
 
-/-- The separated displaced plaquette observable also has positive variance. -/
 theorem displacedObservable_variance_pos (β : ℝ) :
     0 < variance displacedObservable (wilsonGibbs (torusPlaquettes 2 4) β) :=
   variance_wilsonGibbs_pos_of_nonconstant _ β displacedObservable
     continuous_displacedObservable square_observables_nonconstant.2
 
-/-! ## A genuine four-dimensional SU(2) witness -/
-
-/-- The origin square in the first coordinate plane of the four-dimensional torus. -/
 def fourOriginSquare : TorusPlaq 4 4 := (![0, 0, 0, 0], ⟨(0, 1), by decide⟩)
 
-/-- A displaced square in that plane, with separated full plaquette support. -/
 def fourDisplacedSquare : TorusPlaq 4 4 := (![2, 1, 0, 0], ⟨(0, 1), by decide⟩)
 
-/-- The kernel checks by definitional reduction of the finite decision procedure that each
-explicit four-dimensional square has four distinct stored edges. -/
 theorem four_square_supports_card : (plaqEdges fourOriginSquare).card = 4 ∧
     (plaqEdges fourDisplacedSquare).card = 4 := by decide
 
@@ -92,9 +60,6 @@ theorem four_square_supports_disjoint :
 
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 2000000 in
--- The actual four-dimensional side-four family has 1536 plaquettes. Kernel
--- reduction of its finite touching sets needs these local recursion/heartbeat limits.
-/-- A common incident plaquette cannot bridge these full four-dimensional supports. -/
 theorem four_square_touching_disjoint :
     Disjoint (touching (plaqEdges fourOriginSquare))
       (touching (plaqEdges fourDisplacedSquare)) := by decide
@@ -155,7 +120,6 @@ theorem fourDisplacedObservable_centerFlip :
     (1 : ConfigSpace 2 (Edge 4 4))
   simpa only [fourDisplacedObservable, mul_one, plaqObservable_one (N := 2) (by decide)] using h
 
-/-- Both four-dimensional local traces are pointwise nonconstant. -/
 theorem four_square_observables_nonconstant :
     (∃ U V, fourOriginObservable U ≠ fourOriginObservable V) ∧
       (∃ U V, fourDisplacedObservable U ≠ fourDisplacedObservable V) := by
@@ -165,31 +129,21 @@ theorem four_square_observables_nonconstant :
   · exact ⟨1, centerFlip (fourDisplacedSquare.1, (0 : Fin 4)), by
       rw [fourDisplacedObservable_one, fourDisplacedObservable_centerFlip]; norm_num⟩
 
-/-- Positive individual variance of the actual four-dimensional origin observable. -/
 theorem fourOriginObservable_variance_pos (β : ℝ) :
     0 < variance fourOriginObservable (wilsonGibbs (torusPlaquettes 4 4) β) :=
   variance_wilsonGibbs_pos_of_nonconstant _ β fourOriginObservable
     continuous_fourOriginObservable four_square_observables_nonconstant.1
 
-/-- Positive individual variance of the separated four-dimensional observable. -/
 theorem fourDisplacedObservable_variance_pos (β : ℝ) :
     0 < variance fourDisplacedObservable (wilsonGibbs (torusPlaquettes 4 4) β) :=
   variance_wilsonGibbs_pos_of_nonconstant _ β fourDisplacedObservable
     continuous_fourDisplacedObservable four_square_observables_nonconstant.2
 
-/-- Zero coupling preserves individual fluctuations; it does not force zero variance. -/
 example : 0 < variance fourOriginObservable (wilsonGibbs (torusPlaquettes 4 4) 0) :=
   fourOriginObservable_variance_pos 0
 
-/-- Positivity of the finite-volume density also covers negative real coupling. -/
 example : 0 < variance originObservable (wilsonGibbs (torusPlaquettes 2 4) (-1)) :=
   originObservable_variance_pos (-1)
-
-#check @variance_wilsonGibbs_pos_of_nonconstant
-#check @originObservable_variance_pos
-#check @four_square_touching_disjoint
-#check @fourOriginObservable_variance_pos
-#check @fourDisplacedObservable_variance_pos
 
 assert_no_sorry variance_wilsonGibbs_pos_of_nonconstant
 assert_no_sorry originObservable_variance_pos
@@ -218,9 +172,5 @@ assert_pure_kernel fourDisplacedObservable_centerFlip
 assert_pure_kernel four_square_observables_nonconstant
 assert_pure_kernel fourOriginObservable_variance_pos
 assert_pure_kernel fourDisplacedObservable_variance_pos
-#print axioms variance_wilsonGibbs_pos_of_nonconstant
-#print axioms four_square_touching_disjoint
-#print axioms fourOriginObservable_variance_pos
-#print axioms fourDisplacedObservable_variance_pos
 
 end PhysProof.WilsonTorusNondegenerate

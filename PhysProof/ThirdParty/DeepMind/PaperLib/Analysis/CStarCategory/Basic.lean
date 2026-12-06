@@ -19,77 +19,35 @@ import Mathlib.Analysis.CStarAlgebra.Hom
 import Mathlib.Analysis.CStarAlgebra.Spectrum
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
 
-/-!
-# Foundations of $C^*$-Categories
-
-This module develops the foundational theory of (possibly non-unital) universe-polymorphic complex
-$C^*$-categories, unitality, opposite and single-object $C^*$-categories, $C^*$-functors (with
-automatic contractivity, isometric faithfulness, and uniqueness of the $C^*$-norm), isometries,
-unitaries, projections, polar modification of invertible morphisms to unitaries, Cohen–Hewitt-style
-factorization of morphisms, and convergence along endomorphism approximate units.
-
-## Main declarations
-
-* `BanachStarCategory`, `BanachStarCategory.op`, `CStarCategory`, `CStarCategory.ofSpectrumNonneg`
-* `CStarCategory.HasIdentities`, `CStarCategory.IsUnital`, `CStarCategory.op`,
-  `CStarCategory.ofCStarAlgebra`
-* `CStarFunctor`, `CStarFunctor.IsUnitalFunctor`, `CStarFunctor.IsFaithful`, `CStarFunctor.IsFull`,
-  `CStarFunctor.norm_map_le`, `CStarFunctor.norm_map_eq_of_faithful`,
-  `CStarFunctor.isometry_map_of_faithful`, `CStarCategory.norm_unique`
-* `CStarCategory.IsIsometry`, `CStarCategory.IsUnitary`, `CStarCategory.IsStarProjection`,
-  `CStarCategory.IsIso`, `CStarCategory.UnitaryIso`, `CStarCategory.UnitaryEquivalence`,
-  `CStarCategory.iso_polar_isUnitary`
-* `CStarCategory.exists_comp_right_eq`, `CStarCategory.exists_comp_left_eq`,
-  `CStarCategory.tendsto_comp_approxUnit_right`, `CStarCategory.tendsto_comp_approxUnit_left`
--/
+/-! Foundations of $C^*$-Categories — This module develops the foundational theory of (possibly non-unital) universe-polymorphic complex. -/
 
 @[expose] public section
 
 universe u v u₁ v₁ u₂ v₂ u₃ v₃
 
-/-- A (possibly non-unital) complex Banach $*$-category consists of a type of objects `Obj`,
-complex Banach spaces `Hom x y` of morphisms, contractive $\mathbb{C}$-bilinear associative
-composition `comp`, and a conjugate-linear contravariant involution `starHom`. -/
 structure BanachStarCategory.{u', v'} where
-  /-- The type of objects. -/
   Obj : Type u'
-  /-- The Banach space of morphisms from `x` to `y`. -/
   Hom : Obj → Obj → Type v'
-  /-- Each morphism space is a normed additive commutative group. -/
   [instNormedAddCommGroup : ∀ x y, NormedAddCommGroup (Hom x y)]
-  /-- Each morphism space is a complex normed vector space. -/
   [instNormedSpace : ∀ x y, NormedSpace ℂ (Hom x y)]
-  /-- Each morphism space is complete. -/
   [instCompleteSpace : ∀ x y, CompleteSpace (Hom x y)]
-  /-- Composition of composable morphisms. -/
   comp : ∀ {x y z : Obj}, Hom y z → Hom x y → Hom x z
-  /-- Composition is associative. -/
   comp_assoc : ∀ {w x y z : Obj} (f : Hom y z) (g : Hom x y) (h : Hom w x),
     comp (comp f g) h = comp f (comp g h)
-  /-- Composition distributes over addition on the left. -/
   add_comp : ∀ {x y z : Obj} (f₁ f₂ : Hom y z) (g : Hom x y),
     comp (f₁ + f₂) g = comp f₁ g + comp f₂ g
-  /-- Composition distributes over addition on the right. -/
   comp_add : ∀ {x y z : Obj} (f : Hom y z) (g₁ g₂ : Hom x y),
     comp f (g₁ + g₂) = comp f g₁ + comp f g₂
-  /-- Composition is linear in the left argument. -/
   smul_comp : ∀ {x y z : Obj} (c : ℂ) (f : Hom y z) (g : Hom x y),
     comp (c • f) g = c • comp f g
-  /-- Composition is linear in the right argument. -/
   comp_smul : ∀ {x y z : Obj} (c : ℂ) (f : Hom y z) (g : Hom x y),
     comp f (c • g) = c • comp f g
-  /-- Composition is contractive (submultiplicative in norm). -/
   norm_comp_le : ∀ {x y z : Obj} (f : Hom y z) (g : Hom x y),
     ‖comp f g‖ ≤ ‖f‖ * ‖g‖
-  /-- The contravariant involution on morphisms. -/
   starHom : ∀ {x y : Obj}, Hom x y → Hom y x
-  /-- The involution squares to the identity. -/
   starHom_involutive : ∀ {x y : Obj} (f : Hom x y), starHom (starHom f) = f
-  /-- The involution is additive. -/
   starHom_add : ∀ {x y : Obj} (f g : Hom x y), starHom (f + g) = starHom f + starHom g
-  /-- The involution is conjugate-linear over `ℂ`. -/
   starHom_smul : ∀ {x y : Obj} (c : ℂ) (f : Hom x y), starHom (c • f) = star c • starHom f
-  /-- The involution reverses composition. -/
   starHom_comp : ∀ {x y z : Obj} (f : Hom y z) (g : Hom x y),
     starHom (comp f g) = comp (starHom g) (starHom f)
 
@@ -155,7 +113,6 @@ lemma starHom_eq_zero {x y : A.Obj} {f : A.Hom x y} : A.starHom f = 0 ↔ f = 0 
 lemma starHom_injective {x y : A.Obj} : Function.Injective (@A.starHom x y) :=
   Function.LeftInverse.injective A.starHom_involutive
 
-/-- Bundled continuous bilinear composition map `(f, g) ↦ A.comp f g`. -/
 noncomputable def compCLM {x y z : A.Obj} : A.Hom y z →L[ℂ] A.Hom x y →L[ℂ] A.Hom x z :=
   LinearMap.mkContinuous₂
     { toFun := fun f ↦
@@ -170,7 +127,6 @@ noncomputable def compCLM {x y z : A.Obj} : A.Hom y z →L[ℂ] A.Hom x y →L[�
 lemma compCLM_apply {x y z : A.Obj} (f : A.Hom y z) (g : A.Hom x y) :
     A.compCLM f g = A.comp f g := rfl
 
-/-- Every endomorphism space `A.Hom x x` of a Banach $*$-category is a non-unital normed ring. -/
 noncomputable instance instNonUnitalNormedRingEnd (x : A.Obj) :
     NonUnitalNormedRing (A.Hom x x) :=
   { A.instNormedAddCommGroup x x with
@@ -182,22 +138,18 @@ noncomputable instance instNonUnitalNormedRingEnd (x : A.Obj) :
     mul_assoc := fun f g h ↦ A.comp_assoc f g h
     norm_mul_le := A.norm_comp_le }
 
-/-- Every endomorphism space `A.Hom x x` of a Banach $*$-category is a $*$-ring. -/
 instance instStarRingEnd (x : A.Obj) : StarRing (A.Hom x x) where
   star := A.starHom
   star_involutive := A.starHom_involutive
   star_mul := A.starHom_comp
   star_add := A.starHom_add
 
-/-- Scalar multiplication on `A.Hom x x` forms a scalar tower with composition. -/
 instance instIsScalarTowerEnd (x : A.Obj) : IsScalarTower ℂ (A.Hom x x) (A.Hom x x) where
   smul_assoc c f g := A.smul_comp c f g
 
-/-- Scalar multiplication on `A.Hom x x` commutes with composition on the left. -/
 instance instSMulCommClassEnd (x : A.Obj) : SMulCommClass ℂ (A.Hom x x) (A.Hom x x) where
   smul_comm c f g := (A.comp_smul c f g).symm
 
-/-- `A.Hom x x` is a complex $*$-module. -/
 instance instStarModuleEnd (x : A.Obj) : StarModule ℂ (A.Hom x x) where
   star_smul := A.starHom_smul
 
@@ -209,14 +161,8 @@ end Basic
 
 end BanachStarCategory
 
-/-- A (possibly non-unital) complex $C^*$-category is a complex Banach $*$-category satisfying the
-$C^*$-identity `‖a^* ∘ a‖ = ‖a‖ ^ 2` and positivity of `a^* ∘ a` in the endomorphism algebra
-`Hom x x` (expressed algebraically as `a^* ∘ a = b^* ∘ b` for some endomorphism `b : Hom x x`,
-which is equivalent to nonnegativity of the spectrum in the minimal unitization). -/
 structure CStarCategory.{u', v'} extends BanachStarCategory.{u', v'} where
-  /-- The $C^*$-identity on every morphism space. -/
   norm_star_comp_self : ∀ {x y : Obj} (a : Hom x y), ‖comp (starHom a) a‖ = ‖a‖ ^ 2
-  /-- Positivity of `a^* ∘ a` in the endomorphism algebra `Hom x x`. -/
   exists_star_comp_self : ∀ {x y : Obj} (a : Hom x y),
     ∃ b : Hom x x, comp (starHom a) a = comp (starHom b) b
 
@@ -226,7 +172,6 @@ section Basic
 
 variable (A : CStarCategory.{u, v})
 
-/-- The involution on a $C^*$-category is isometric. -/
 @[simp, grind =]
 theorem norm_starHom {x y : A.Obj} (a : A.Hom x y) : ‖A.starHom a‖ = ‖a‖ := by
   have hle : ∀ {u' v' : A.Obj} (f : A.Hom u' v'), ‖f‖ ≤ ‖A.starHom f‖ := by
@@ -241,7 +186,6 @@ theorem norm_starHom {x y : A.Obj} (a : A.Hom x y) : ‖A.starHom a‖ = ‖a‖
       exact le_of_mul_le_mul_right hsq hpos
   exact le_antisymm (by simpa using hle (A.starHom a)) (hle a)
 
-/-- Dual $C^*$-identity `‖a ∘ a^*‖ = ‖a‖ ^ 2`. -/
 theorem norm_comp_star_self {x y : A.Obj} (a : A.Hom x y) :
     ‖A.comp a (A.starHom a)‖ = ‖a‖ ^ 2 := by
   calc ‖A.comp a (A.starHom a)‖
@@ -259,48 +203,38 @@ theorem comp_star_self_eq_zero_iff {x y : A.Obj} {a : A.Hom x y} :
     A.comp a (A.starHom a) = 0 ↔ a = 0 := by
   rw [← norm_eq_zero, A.norm_comp_star_self, sq_eq_zero_iff, norm_eq_zero]
 
-/-- Left cancellation against all composable morphisms. -/
 theorem eq_zero_of_forall_comp_eq_zero {x y : A.Obj} {a : A.Hom x y}
     (h : ∀ {z : A.Obj} (b : A.Hom y z), A.comp b a = 0) : a = 0 :=
   A.star_comp_self_eq_zero_iff.mp (h (A.starHom a))
 
-/-- Right cancellation against all composable morphisms. -/
 theorem eq_zero_of_forall_comp_right_eq_zero {x y : A.Obj} {a : A.Hom x y}
     (h : ∀ {w : A.Obj} (b : A.Hom w x), A.comp a b = 0) : a = 0 :=
   A.comp_star_self_eq_zero_iff.mp (h (A.starHom a))
 
-/-- Every endomorphism space `A.Hom x x` of a $C^*$-category is a $C^*$-ring. -/
 instance instCStarRingEnd (x : A.Obj) : CStarRing (A.Hom x x) where
   norm_mul_self_le f := by
     change ‖f‖ * ‖f‖ ≤ ‖A.comp (A.starHom f) f‖
     rw [A.norm_star_comp_self, sq]
 
-/-- Every endomorphism space `A.Hom x x` of a $C^*$-category is a non-unital $C^*$-algebra. -/
 noncomputable instance instNonUnitalCStarAlgebraEnd (x : A.Obj) :
     NonUnitalCStarAlgebra (A.Hom x x) where
 
-/-- Spectral partial order on the endomorphism $C^*$-algebra `A.Hom x x`. -/
 noncomputable instance instPartialOrderEnd (x : A.Obj) : PartialOrder (A.Hom x x) :=
   CStarAlgebra.spectralOrder (A.Hom x x)
 
-/-- Star-ordered ring structure on the endomorphism $C^*$-algebra `A.Hom x x`. -/
 noncomputable instance instStarOrderedRingEnd (x : A.Obj) : StarOrderedRing (A.Hom x x) :=
   CStarAlgebra.spectralOrderedRing (A.Hom x x)
 
-/-- For any morphism `a : A.Hom x y`, `a^* ∘ a` is nonnegative in `A.Hom x x`. -/
 theorem star_comp_self_nonneg {x y : A.Obj} (a : A.Hom x y) :
     0 ≤ A.comp (A.starHom a) a := by
   obtain ⟨b, hb⟩ := A.exists_star_comp_self a
   rw [hb]
   exact star_mul_self_nonneg b
 
-/-- For any morphism `a : A.Hom x y`, `a ∘ a^*` is nonnegative in `A.Hom y y`. -/
 theorem comp_star_self_nonneg {x y : A.Obj} (a : A.Hom x y) :
     0 ≤ A.comp a (A.starHom a) := by
   simpa using A.star_comp_self_nonneg (A.starHom a)
 
-/-- The spectrum of `a^* ∘ a` in the minimal unitization `Unitization ℂ (A.Hom x x)` is contained
-in the nonnegative reals. -/
 theorem spectrum_unitization_star_comp_self_subset_nonneg {x y : A.Obj} (a : A.Hom x y) :
     spectrum ℂ ((A.comp (A.starHom a) a : A.Hom x x) : Unitization ℂ (A.Hom x x)) ⊆
       ((↑) : ℝ → ℂ) '' Set.Ici 0 := by
@@ -314,8 +248,6 @@ theorem spectrum_unitization_star_comp_self_subset_nonneg {x y : A.Obj} (a : A.H
     exact hre ▸ hz
   exact ⟨z.re, spectrum_nonneg_of_nonneg hpos hspec_re, hre.symm⟩
 
-/-- Construct a `CStarCategory` from a `BanachStarCategory` satisfying the $C^*$-identity and the
-spectral positivity condition in the minimal unitization of each endomorphism algebra. -/
 noncomputable def ofSpectrumNonneg (B : BanachStarCategory.{u, v})
     (h_norm : ∀ {x y : B.Obj} (a : B.Hom x y), ‖B.comp (B.starHom a) a‖ = ‖a‖ ^ 2)
     (h_spec : ∀ {x y : B.Obj} (a : B.Hom x y),
@@ -353,8 +285,6 @@ noncomputable def ofSpectrumNonneg (B : BanachStarCategory.{u, v})
     rw [hb_star]
     exact hb_sq.symm
 
-/-- Conjugation `a^* ∘ b ∘ a` of a nonnegative endomorphism `b : A.Hom y y` by `a : A.Hom x y`
-is nonnegative in `A.Hom x x`. -/
 theorem star_comp_mul_comp_nonneg {x y : A.Obj} (a : A.Hom x y) {b : A.Hom y y}
     (hb : 0 ≤ b) : 0 ≤ A.comp (A.starHom a) (A.comp b a) := by
   have hsq : A.comp (CFC.sqrt b) (CFC.sqrt b) = b := CFC.sqrt_mul_sqrt_self b hb
@@ -371,8 +301,6 @@ theorem star_comp_mul_comp_nonneg {x y : A.Obj} (a : A.Hom x y) {b : A.Hom y y}
   rw [h_eq]
   exact A.star_comp_self_nonneg _
 
-/-- Operator inequality `a^* ∘ b ∘ a ≤ ‖b‖ • (a^* ∘ a)` for any morphism `a : A.Hom x y` and
-nonnegative endomorphism `b : A.Hom y y`. -/
 theorem star_comp_mul_comp_le_norm_smul {x y : A.Obj} (a : A.Hom x y) {b : A.Hom y y}
     (hb : 0 ≤ b) :
     A.comp (A.starHom a) (A.comp b a) ≤ ‖b‖ • A.comp (A.starHom a) a := by
@@ -416,16 +344,10 @@ theorem star_comp_mul_comp_le_norm_smul {x y : A.Obj} (a : A.Hom x y) {b : A.Hom
 
 end Basic
 
-/-! ### Identities, unitality, opposite, and single-object $C^*$-categories -/
-
-/-- Typeclass equipping a $C^*$-category `A` with identity morphisms at every object. -/
 @[ext]
 class HasIdentities (A : CStarCategory.{u, v}) where
-  /-- The identity morphism on `x`. -/
   idObj : ∀ x : A.Obj, A.Hom x x
-  /-- Left identity law. -/
   idObj_comp : ∀ {x y : A.Obj} (f : A.Hom x y), A.comp (idObj y) f = f
-  /-- Right identity law. -/
   comp_idObj : ∀ {x y : A.Obj} (f : A.Hom x y), A.comp f (idObj x) = f
 
 section Unitality
@@ -437,7 +359,6 @@ instance instSubsingletonHasIdentities : Subsingleton (HasIdentities A) :=
     rw [← @HasIdentities.comp_idObj A h₂ x x (h₁.idObj x),
       @HasIdentities.idObj_comp A h₁ x x (h₂.idObj x)]⟩
 
-/-- Identity morphism on `x` when `[A.HasIdentities]`. -/
 def idObj [A.HasIdentities] (x : A.Obj) : A.Hom x x := HasIdentities.idObj x
 
 lemma idObj_def [A.HasIdentities] (x : A.Obj) : A.idObj x = HasIdentities.idObj x := rfl
@@ -448,7 +369,6 @@ lemma idObj_def [A.HasIdentities] (x : A.Obj) : A.idObj x = HasIdentities.idObj 
 @[simp, grind =] lemma comp_idObj [A.HasIdentities] {x y : A.Obj} (f : A.Hom x y) :
     A.comp f (A.idObj x) = f := HasIdentities.comp_idObj f
 
-/-- Every identity morphism in a unital $C^*$-category is self-adjoint. -/
 @[simp, grind =]
 theorem starHom_idObj [A.HasIdentities] (x : A.Obj) : A.starHom (A.idObj x) = A.idObj x := by
   calc A.starHom (A.idObj x)
@@ -456,7 +376,6 @@ theorem starHom_idObj [A.HasIdentities] (x : A.Obj) : A.starHom (A.idObj x) = A.
         rw [A.starHom_involutive, A.comp_idObj]
     _ = A.idObj x := by rw [← A.starHom_comp, A.comp_idObj, A.starHom_involutive]
 
-/-- Unital normed ring structure on `A.Hom x x` when `[A.HasIdentities]`. -/
 noncomputable instance instNormedRingEnd [A.HasIdentities] (x : A.Obj) :
     NormedRing (A.Hom x x) :=
   { A.instNonUnitalNormedRingEnd x with
@@ -468,33 +387,27 @@ noncomputable instance instNormedRingEnd [A.HasIdentities] (x : A.Obj) :
       change (Int.negSucc n : ℂ) • A.idObj x = -(((n + 1 : ℕ) : ℂ) • A.idObj x)
       rw [Int.cast_negSucc, neg_smul] }
 
-/-- Unital ring structure on `A.Hom x x` when `[A.HasIdentities]`. -/
 noncomputable abbrev instRingEnd [A.HasIdentities] (x : A.Obj) : Ring (A.Hom x x) := inferInstance
 
 lemma end_one_def [A.HasIdentities] (x : A.Obj) : (1 : A.Hom x x) = A.idObj x := rfl
 
-/-- Unital normed complex algebra structure on `A.Hom x x` when `[A.HasIdentities]`. -/
 noncomputable instance instNormedAlgebraEnd [A.HasIdentities] (x : A.Obj) :
     NormedAlgebra ℂ (A.Hom x x) :=
   { Algebra.ofModule (fun c f g ↦ A.smul_comp c f g) (fun c f g ↦ A.comp_smul c f g) with
     norm_smul_le := norm_smul_le }
 
-/-- Complex algebra structure on `A.Hom x x` when `[A.HasIdentities]`. -/
 noncomputable abbrev instAlgebraEnd [A.HasIdentities] (x : A.Obj) : Algebra ℂ (A.Hom x x) :=
   inferInstance
 
-/-- Every endomorphism space `A.Hom x x` of a unital $C^*$-category is a unital $C^*$-algebra. -/
 noncomputable instance instCStarAlgebraEnd [A.HasIdentities] (x : A.Obj) :
     CStarAlgebra (A.Hom x x) where
 
-/-- Predicate asserting that a $C^*$-category admits identity morphisms at every object. -/
 def IsUnital (A : CStarCategory.{u, v}) : Prop := Nonempty (HasIdentities A)
 
 lemma isUnital_def : A.IsUnital = Nonempty (HasIdentities A) := rfl
 
 @[simp, grind =] lemma isUnital_iff : A.IsUnital ↔ Nonempty (HasIdentities A) := Iff.rfl
 
-/-- Characterization of `IsUnital` in terms of explicit identity morphisms. -/
 theorem isUnital_iff_exists :
     A.IsUnital ↔ ∃ idf : ∀ x : A.Obj, A.Hom x x,
       (∀ {x y : A.Obj} (f : A.Hom x y), A.comp (idf y) f = f) ∧
@@ -507,8 +420,6 @@ end Unitality
 
 section OppositeAndSingleObject
 
-/-- Opposite Banach $*$-category: same objects, reversed morphisms `Hom x y = A.Hom y x`,
-reversed composition, and the same involution. -/
 def _root_.BanachStarCategory.op (A : BanachStarCategory.{u, v}) : BanachStarCategory.{u, v} where
   Obj := A.Obj
   Hom x y := A.Hom y x
@@ -540,7 +451,6 @@ def _root_.BanachStarCategory.op (A : BanachStarCategory.{u, v}) : BanachStarCat
 @[simp, grind =] lemma _root_.BanachStarCategory.op_starHom (A : BanachStarCategory.{u, v})
     {x y : A.Obj} (f : A.Hom y x) : A.op.starHom f = A.starHom f := rfl
 
-/-- Opposite $C^*$-category `A.op`, built from `A.toBanachStarCategory.op`. -/
 def op (A : CStarCategory.{u, v}) : CStarCategory.{u, v} where
   toBanachStarCategory := A.toBanachStarCategory.op
   norm_star_comp_self a := A.norm_comp_star_self a
@@ -567,8 +477,6 @@ def op (A : CStarCategory.{u, v}) : CStarCategory.{u, v} where
 instance instHasIdentitiesOp (A : CStarCategory.{u, v}) [A.HasIdentities] :
     A.op.HasIdentities := ⟨A.idObj, A.comp_idObj, A.idObj_comp⟩
 
-/-- Single-object $C^*$-category attached to any non-unital $C^*$-algebra `R`, with object type
-`PUnit.{u + 1}` and morphism space `R`. -/
 noncomputable def ofCStarAlgebra (R : Type v) [NonUnitalCStarAlgebra R] :
     CStarCategory.{u, v} where
   Obj := PUnit.{u + 1}
@@ -602,7 +510,6 @@ noncomputable def ofCStarAlgebra (R : Type v) [NonUnitalCStarAlgebra R] :
     {x y : (ofCStarAlgebra.{u, v} R).Obj} (f : R) :
     (ofCStarAlgebra.{u, v} R).starHom (x := x) (y := y) f = star f := rfl
 
-/-- Canonical `HasIdentities` instance on `ofCStarAlgebra R` when `R` is a unital $C^*$-algebra. -/
 noncomputable instance instHasIdentitiesOfCStarAlgebra (R : Type v) [CStarAlgebra R] :
     (ofCStarAlgebra.{u, v} R).HasIdentities where
   idObj _ := (1 : R)
@@ -616,25 +523,14 @@ end OppositeAndSingleObject
 
 end CStarCategory
 
-/-! ### $C^*$-functors, automatic boundedness, faithfulness, and uniqueness of the norm -/
-
-/-- A (not necessarily unital) $C^*$-functor between $C^*$-categories `A` and `B` consists of an
-object map `obj` and $\mathbb{C}$-linear morphism maps `map` preserving composition and the
-involution `starHom`. Continuity and contractivity follow automatically. -/
 @[ext]
 structure CStarFunctor (A : CStarCategory.{u₁, v₁}) (B : CStarCategory.{u₂, v₂}) where
-  /-- Action of the functor on objects. -/
   obj : A.Obj → B.Obj
-  /-- Action of the functor on morphisms. -/
   map : ∀ {x y : A.Obj}, A.Hom x y → B.Hom (obj x) (obj y)
-  /-- Additivity on morphisms. -/
   map_add : ∀ {x y : A.Obj} (f g : A.Hom x y), map (f + g) = map f + map g
-  /-- Complex linearity on morphisms. -/
   map_smul : ∀ {x y : A.Obj} (c : ℂ) (f : A.Hom x y), map (c • f) = c • map f
-  /-- Preservation of composition. -/
   map_comp : ∀ {x y z : A.Obj} (f : A.Hom y z) (g : A.Hom x y),
     map (A.comp f g) = B.comp (map f) (map g)
-  /-- Intertwining of the involutions. -/
   map_starHom : ∀ {x y : A.Obj} (f : A.Hom x y), map (A.starHom f) = B.starHom (map f)
 
 namespace CStarFunctor
@@ -654,7 +550,6 @@ attribute [simp, grind =] CStarFunctor.map_add CStarFunctor.map_smul
     F.map (f - g) = F.map f - F.map g := by
   rw [sub_eq_add_neg, F.map_add, F.map_neg, ← sub_eq_add_neg]
 
-/-- Identity $C^*$-functor on `A`. -/
 def id (A : CStarCategory.{u₁, v₁}) : CStarFunctor A A :=
   ⟨fun x ↦ x, fun f ↦ f, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun _ ↦ rfl⟩
 
@@ -662,7 +557,6 @@ def id (A : CStarCategory.{u₁, v₁}) : CStarFunctor A A :=
 
 @[simp, grind =] lemma id_map {x y : A.Obj} (f : A.Hom x y) : (CStarFunctor.id A).map f = f := rfl
 
-/-- Composition of $C^*$-functors. -/
 def comp (G : CStarFunctor B C) (F : CStarFunctor A B) : CStarFunctor A C :=
   ⟨fun x ↦ G.obj (F.obj x), fun f ↦ G.map (F.map f), fun _ _ ↦ by simp, fun _ _ ↦ by simp,
     fun _ _ ↦ by simp, fun _ ↦ by simp⟩
@@ -679,7 +573,6 @@ def comp (G : CStarFunctor B C) (F : CStarFunctor A B) : CStarFunctor A C :=
 @[simp, grind =] lemma comp_id (F : CStarFunctor A B) : F.comp (CStarFunctor.id A) = F := by
   ext <;> rfl
 
-/-- Opposite $C^*$-functor `F.op : A.op → B.op`. -/
 noncomputable def op (F : CStarFunctor A B) : CStarFunctor A.op B.op :=
   ⟨F.obj, F.map, F.map_add, F.map_smul, fun f g ↦ F.map_comp g f, F.map_starHom⟩
 
@@ -688,7 +581,6 @@ noncomputable def op (F : CStarFunctor A B) : CStarFunctor A.op B.op :=
 @[simp, grind =] lemma op_map (F : CStarFunctor A B) {x y : A.Obj} (f : A.Hom y x) :
     F.op.map f = F.map f := rfl
 
-/-- Non-unital $*$-algebra homomorphism induced by `F` on `A.Hom x x`. -/
 def endNonUnitalStarAlgHom (F : CStarFunctor A B) (x : A.Obj) :
     A.Hom x x →⋆ₙₐ[ℂ] B.Hom (F.obj x) (F.obj x) where
   toFun := F.map
@@ -701,14 +593,12 @@ def endNonUnitalStarAlgHom (F : CStarFunctor A B) (x : A.Obj) :
 @[simp, grind =] lemma endNonUnitalStarAlgHom_apply (F : CStarFunctor A B) (x : A.Obj)
     (f : A.Hom x x) : F.endNonUnitalStarAlgHom x f = F.map f := rfl
 
-/-- Every $C^*$-functor is automatically norm-decreasing (contractive) on every morphism space. -/
 theorem norm_map_le (F : CStarFunctor A B) {x y : A.Obj} (a : A.Hom x y) :
     ‖F.map a‖ ≤ ‖a‖ := by
   rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), ← B.norm_star_comp_self,
     ← A.norm_star_comp_self, ← F.map_starHom, ← F.map_comp]
   exact NonUnitalStarAlgHom.norm_apply_le (F.endNonUnitalStarAlgHom x) (A.comp (A.starHom a) a)
 
-/-- Bundled continuous linear map induced by `F` on `A.Hom x y`. -/
 noncomputable def mapCLM (F : CStarFunctor A B) (x y : A.Obj) :
     A.Hom x y →L[ℂ] B.Hom (F.obj x) (F.obj y) :=
   LinearMap.mkContinuous { toFun := F.map, map_add' := F.map_add, map_smul' := F.map_smul }
@@ -720,8 +610,6 @@ noncomputable def mapCLM (F : CStarFunctor A B) (x y : A.Obj) :
 theorem continuous_map (F : CStarFunctor A B) (x y : A.Obj) : Continuous (@F.map x y) :=
   (F.mapCLM x y).continuous
 
-/-- Predicate asserting that a $C^*$-functor between unital $C^*$-categories preserves identity
-morphisms. -/
 def IsUnitalFunctor [A.HasIdentities] [B.HasIdentities] (F : CStarFunctor A B) : Prop :=
   ∀ x : A.Obj, F.map (A.idObj x) = B.idObj (F.obj x)
 
@@ -732,7 +620,6 @@ lemma isUnitalFunctor_def [A.HasIdentities] [B.HasIdentities] (F : CStarFunctor 
     (F : CStarFunctor A B) :
     F.IsUnitalFunctor ↔ ∀ x : A.Obj, F.map (A.idObj x) = B.idObj (F.obj x) := Iff.rfl
 
-/-- Predicate asserting that a $C^*$-functor is injective on every morphism space. -/
 def IsFaithful (F : CStarFunctor A B) : Prop := ∀ ⦃x y : A.Obj⦄, Function.Injective (@F.map x y)
 
 lemma isFaithful_def (F : CStarFunctor A B) :
@@ -741,7 +628,6 @@ lemma isFaithful_def (F : CStarFunctor A B) :
 @[simp, grind =] lemma isFaithful_iff (F : CStarFunctor A B) :
     F.IsFaithful ↔ ∀ ⦃x y : A.Obj⦄, Function.Injective (@F.map x y) := Iff.rfl
 
-/-- Predicate asserting that a $C^*$-functor is surjective on every morphism space. -/
 def IsFull (F : CStarFunctor A B) : Prop := ∀ ⦃x y : A.Obj⦄, Function.Surjective (@F.map x y)
 
 lemma isFull_def (F : CStarFunctor A B) :
@@ -750,7 +636,6 @@ lemma isFull_def (F : CStarFunctor A B) :
 @[simp, grind =] lemma isFull_iff (F : CStarFunctor A B) :
     F.IsFull ↔ ∀ ⦃x y : A.Obj⦄, Function.Surjective (@F.map x y) := Iff.rfl
 
-/-- Every faithful $C^*$-functor preserves norms on every morphism space. -/
 theorem norm_map_eq_of_faithful {F : CStarFunctor A B} (hF : F.IsFaithful)
     {x y : A.Obj} (a : A.Hom x y) : ‖F.map a‖ = ‖a‖ := by
   rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), ← B.norm_star_comp_self,
@@ -758,7 +643,6 @@ theorem norm_map_eq_of_faithful {F : CStarFunctor A B} (hF : F.IsFaithful)
   exact NonUnitalStarAlgHom.norm_map (F.endNonUnitalStarAlgHom x) (@hF x x)
     (A.comp (A.starHom a) a)
 
-/-- Every faithful $C^*$-functor is an isometry on every morphism space. -/
 theorem isometry_map_of_faithful {F : CStarFunctor A B} (hF : F.IsFaithful) (x y : A.Obj) :
     Isometry (@F.map x y) :=
   AddMonoidHomClass.isometry_of_norm (F.mapCLM x y) (fun a ↦ F.norm_map_eq_of_faithful hF a)
@@ -767,9 +651,6 @@ end CStarFunctor
 
 namespace CStarCategory
 
-/-- Uniqueness of the norm on a $C^*$-category: any two $C^*$-category structures sharing the same
-objects, underlying $\mathbb{C}$-linear morphism spaces, composition, and involution have identical
-norms on all morphisms. -/
 theorem norm_unique (A₁ A₂ : CStarCategory.{u, v}) (hObj : A₁.Obj = A₂.Obj)
     (e : ∀ x y : A₁.Obj, A₁.Hom x y ≃ₗ[ℂ] A₂.Hom (cast hObj x) (cast hObj y))
     (hcomp : ∀ {x y z : A₁.Obj} (f : A₁.Hom y z) (g : A₁.Hom x y),
@@ -781,14 +662,10 @@ theorem norm_unique (A₁ A₂ : CStarCategory.{u, v}) (hObj : A₁.Obj = A₂.O
       fun c f ↦ (e _ _).map_smul c f, fun f g ↦ hcomp f g, fun f ↦ hstar f⟩
   exact F.norm_map_eq_of_faithful (fun _ _ ↦ (e _ _).injective) a
 
-/-! ### Isometries, unitaries, projections, and polar modification -/
-
 section Morphisms
 
 variable (A : CStarCategory.{u, v})
 
-/-- A morphism `u : A.Hom x y` in a unital $C^*$-category is an *isometry* if
-`u^* ∘ u = idObj x`. -/
 def IsIsometry [A.HasIdentities] {x y : A.Obj} (u : A.Hom x y) : Prop :=
   A.comp (A.starHom u) u = A.idObj x
 
@@ -798,8 +675,6 @@ lemma isIsometry_def [A.HasIdentities] {x y : A.Obj} (u : A.Hom x y) :
 @[simp, grind =] lemma isIsometry_iff [A.HasIdentities] {x y : A.Obj} (u : A.Hom x y) :
     A.IsIsometry u ↔ A.comp (A.starHom u) u = A.idObj x := Iff.rfl
 
-/-- A morphism `u : A.Hom x y` in a unital $C^*$-category is *unitary* if `u^* ∘ u = idObj x` and
-`u ∘ u^* = idObj y`. -/
 def IsUnitary [A.HasIdentities] {x y : A.Obj} (u : A.Hom x y) : Prop :=
   A.comp (A.starHom u) u = A.idObj x ∧ A.comp u (A.starHom u) = A.idObj y
 
@@ -811,7 +686,6 @@ lemma isUnitary_def [A.HasIdentities] {x y : A.Obj} (u : A.Hom x y) :
     A.IsUnitary u ↔ A.comp (A.starHom u) u = A.idObj x ∧ A.comp u (A.starHom u) = A.idObj y :=
   Iff.rfl
 
-/-- An endomorphism `p : A.Hom x x` is a *$*$-projection* if `p ∘ p = p` and `p^* = p`. -/
 def IsStarProjection {x : A.Obj} (p : A.Hom x x) : Prop := A.comp p p = p ∧ A.starHom p = p
 
 lemma isStarProjection_def {x : A.Obj} (p : A.Hom x x) :
@@ -823,8 +697,6 @@ lemma isStarProjection_def {x : A.Obj} (p : A.Hom x x) :
 theorem isStarProjection_iff_end {x : A.Obj} (p : A.Hom x x) :
     A.IsStarProjection p ↔ _root_.IsStarProjection p := isStarProjection_iff'.symm
 
-/-- A morphism `a : A.Hom x y` in a unital $C^*$-category is an *isomorphism* (invertible) if it
-admits a two-sided inverse `b : A.Hom y x`. -/
 def IsIso [A.HasIdentities] {x y : A.Obj} (a : A.Hom x y) : Prop :=
   ∃ b : A.Hom y x, A.comp b a = A.idObj x ∧ A.comp a b = A.idObj y
 
@@ -837,17 +709,12 @@ lemma isIso_def [A.HasIdentities] {x y : A.Obj} (a : A.Hom x y) :
 theorem IsUnitary.isIso [A.HasIdentities] {x y : A.Obj} {u : A.Hom x y} (hu : A.IsUnitary u) :
     A.IsIso u := ⟨A.starHom u, hu.1, hu.2⟩
 
-/-- Bundled unitary isomorphism between two objects `x` and `y` in a unital $C^*$-category. -/
 @[ext]
 structure UnitaryIso [A.HasIdentities] (x y : A.Obj) where
-  /-- Forward morphism from `x` to `y`. -/
   hom : A.Hom x y
-  /-- Left inverse property `hom^* ∘ hom = idObj x`. -/
   starHom_comp_hom : A.comp (A.starHom hom) hom = A.idObj x
-  /-- Right inverse property `hom ∘ hom^* = idObj y`. -/
   hom_comp_starHom : A.comp hom (A.starHom hom) = A.idObj y
 
-/-- Inverse morphism `hom^* : A.Hom y x` of a `UnitaryIso`. -/
 def UnitaryIso.inv {A : CStarCategory.{u, v}} [A.HasIdentities] {x y : A.Obj}
     (e : A.UnitaryIso x y) : A.Hom y x := A.starHom e.hom
 
@@ -857,16 +724,13 @@ def UnitaryIso.inv {A : CStarCategory.{u, v}} [A.HasIdentities] {x y : A.Obj}
 theorem UnitaryIso.isUnitary {A : CStarCategory.{u, v}} [A.HasIdentities] {x y : A.Obj}
     (e : A.UnitaryIso x y) : A.IsUnitary e.hom := ⟨e.starHom_comp_hom, e.hom_comp_starHom⟩
 
-/-- Identity unitary isomorphism on `x`. -/
 def UnitaryIso.refl [A.HasIdentities] (x : A.Obj) : A.UnitaryIso x x :=
   ⟨A.idObj x, by simp, by simp⟩
 
-/-- Symmetry of unitary isomorphisms via `starHom`. -/
 def UnitaryIso.symm {A : CStarCategory.{u, v}} [A.HasIdentities] {x y : A.Obj}
     (e : A.UnitaryIso x y) : A.UnitaryIso y x :=
   ⟨A.starHom e.hom, by simpa using e.hom_comp_starHom, by simpa using e.starHom_comp_hom⟩
 
-/-- Composition of unitary isomorphisms. -/
 def UnitaryIso.trans {A : CStarCategory.{u, v}} [A.HasIdentities] {x y z : A.Obj}
     (e₁ : A.UnitaryIso x y) (e₂ : A.UnitaryIso y z) : A.UnitaryIso x z :=
   ⟨A.comp e₂.hom e₁.hom,
@@ -875,30 +739,19 @@ def UnitaryIso.trans {A : CStarCategory.{u, v}} [A.HasIdentities] {x y z : A.Obj
     by rw [A.starHom_comp, A.comp_assoc, ← A.comp_assoc e₁.hom, e₁.hom_comp_starHom,
       A.idObj_comp, e₂.hom_comp_starHom]⟩
 
-/-- Data of a unitary equivalence between two unital $C^*$-categories `A` and `B`. -/
 structure UnitaryEquivalence (A : CStarCategory.{u₁, v₁}) (B : CStarCategory.{u₂, v₂})
     [A.HasIdentities] [B.HasIdentities] where
-  /-- Forward $C^*$-functor `A → B`. -/
   functor : CStarFunctor A B
-  /-- Backward $C^*$-functor `B → A`. -/
   inverse : CStarFunctor B A
-  /-- Unitality of `functor`. -/
   isUnital_functor : functor.IsUnitalFunctor
-  /-- Unitality of `inverse`. -/
   isUnital_inverse : inverse.IsUnitalFunctor
-  /-- Unit family of unitary isomorphisms `x → inverse.obj (functor.obj x)`. -/
   unitIso : ∀ x : A.Obj, A.UnitaryIso x (inverse.obj (functor.obj x))
-  /-- Naturality of `unitIso`. -/
   unitIso_naturality : ∀ {x y : A.Obj} (f : A.Hom x y),
     A.comp (unitIso y).hom f = A.comp (inverse.map (functor.map f)) (unitIso x).hom
-  /-- Counit family of unitary isomorphisms `functor.obj (inverse.obj y) → y`. -/
   counitIso : ∀ y : B.Obj, B.UnitaryIso (functor.obj (inverse.obj y)) y
-  /-- Naturality of `counitIso`. -/
   counitIso_naturality : ∀ {x y : B.Obj} (g : B.Hom x y),
     B.comp (counitIso y).hom (functor.map (inverse.map g)) = B.comp g (counitIso x).hom
 
-/-- If `a : A.Hom x y` is an isomorphism in a unital $C^*$-category, then `a^* ∘ a` is a unit in
-the unital $C^*$-algebra `A.Hom x x`. -/
 theorem isUnit_star_comp_self_of_isIso [A.HasIdentities] {x y : A.Obj} {a : A.Hom x y}
     (ha : A.IsIso a) : IsUnit (A.comp (A.starHom a) a : A.Hom x x) := by
   obtain ⟨b, hba, hab⟩ := ha
@@ -910,8 +763,6 @@ theorem isUnit_star_comp_self_of_isIso [A.HasIdentities] {x y : A.Obj} {a : A.Ho
     rw [A.comp_assoc, ← A.comp_assoc (A.starHom b) (A.starHom a), ← A.starHom_comp, hab,
       A.starHom_idObj, A.idObj_comp, hba]
 
-/-- Polar modification of an invertible morphism to a unitary: for any isomorphism `a : A.Hom x y`
-in a unital $C^*$-category, `a ∘ (a^* ∘ a)^{-1/2}` is a unitary isomorphism from `x` to `y`. -/
 theorem iso_polar_isUnitary [A.HasIdentities] {x y : A.Obj} {a : A.Hom x y} (ha : A.IsIso a) :
     A.IsUnitary (A.comp a (CFC.rpow (A.comp (A.starHom a) a) (-(1 / 2 : ℝ)))) := by
   obtain ⟨b, hba, hab⟩ := ha
@@ -936,14 +787,11 @@ theorem iso_polar_isUnitary [A.HasIdentities] {x y : A.Obj} {a : A.Hom x y} (ha 
     rw [← A.comp_idObj (A.starHom u), ← huv, ← A.comp_assoc, hu_left, A.idObj_comp]
   exact ⟨hu_left, h_star ▸ huv⟩
 
-/-- Bundled `UnitaryIso` obtained from an invertible morphism via polar modification. -/
 noncomputable def UnitaryIso.ofIsIso [A.HasIdentities] {x y : A.Obj} (a : A.Hom x y)
     (ha : A.IsIso a) : A.UnitaryIso x y :=
   ⟨_, (A.iso_polar_isUnitary ha).1, (A.iso_polar_isUnitary ha).2⟩
 
 end Morphisms
-
-/-! ### Cohen–Hewitt-style factorization and action of endomorphism approximate units -/
 
 section Factorization
 
@@ -1079,8 +927,6 @@ private lemma exists_comp_right_eq_cauchy {x y : A.Obj} (u : A.Hom x y) :
   obtain ⟨hn1, hn2⟩ := rpow_quarter_diff_bounds ht0 n
   exact ⟨by linarith, by linarith⟩
 
-/-- Cohen–Hewitt-style right factorization in a $C^*$-category: every morphism `u : A.Hom x y`
-factors as `u = A.comp v w` with `w = (u^* ∘ u)^{1/4} ≥ 0` in `A.Hom x x` and `‖v‖ ^ 2 ≤ ‖u‖`. -/
 theorem exists_comp_right_eq {x y : A.Obj} (u : A.Hom x y) :
     ∃ (v : A.Hom x y) (w : A.Hom x x),
       0 ≤ w ∧ w = CFC.nnrpow (A.comp (A.starHom u) u) (1 / 4 : ℝ≥0) ∧
@@ -1194,8 +1040,6 @@ theorem exists_comp_right_eq {x y : A.Obj} (u : A.Hom x y) :
           ((div_le_one (by positivity)).mpr (pow_le_pow_left₀ ht0 (by linarith) 2))
     exact h_t_fn.trans (Real.rpow_le_rpow ht0 ht_le (by positivity))
 
-/-- Cohen–Hewitt-style left factorization in a $C^*$-category: every morphism `u : A.Hom x y`
-factors as `u = A.comp s t` with `s = (u ∘ u^*)^{1/4} ≥ 0` in `A.Hom y y` and `‖t‖ ^ 2 ≤ ‖u‖`. -/
 theorem exists_comp_left_eq {x y : A.Obj} (u : A.Hom x y) :
     ∃ (s : A.Hom y y) (t : A.Hom x y),
       0 ≤ s ∧ s = CFC.nnrpow (A.comp u (A.starHom u)) (1 / 4 : ℝ≥0) ∧
@@ -1207,8 +1051,6 @@ theorem exists_comp_left_eq {x y : A.Obj} (u : A.Hom x y) :
   calc u = A.starHom (A.comp v s) := by rw [← hv_eq, A.starHom_involutive]
     _ = A.comp s (A.starHom v) := by rw [A.starHom_comp, hs_sa]
 
-/-- Right action of an approximate unit of `A.Hom x x` on any morphism `a : A.Hom x y`:
-`a ∘ e → a` along any approximate unit filter `l` of `A.Hom x x`. -/
 theorem tendsto_comp_approxUnit_right {x y : A.Obj} (a : A.Hom x y)
     {l : Filter (A.Hom x x)} (hl : l.IsApproximateUnit) :
     Tendsto (fun e : A.Hom x x ↦ A.comp a e) l (𝓝 a) := by
@@ -1217,8 +1059,6 @@ theorem tendsto_comp_approxUnit_right {x y : A.Obj} (a : A.Hom x y)
   exact (((A.compCLM (x := x) v).continuous.tendsto w).comp hw).congr fun e ↦
     (A.comp_assoc v w e).symm
 
-/-- Left action of an approximate unit of `A.Hom x x` on any morphism `b : A.Hom w x`:
-`e ∘ b → b` along any approximate unit filter `l` of `A.Hom x x`. -/
 theorem tendsto_comp_approxUnit_left {w x : A.Obj} (b : A.Hom w x)
     {l : Filter (A.Hom x x)} (hl : l.IsApproximateUnit) :
     Tendsto (fun e : A.Hom x x ↦ A.comp e b) l (𝓝 b) := by
@@ -1229,21 +1069,15 @@ theorem tendsto_comp_approxUnit_left {w x : A.Obj} (b : A.Hom w x)
 
 end Factorization
 
-/-! ### Non-vacuity witnesses -/
-
 section Witnesses
 
 open scoped ZeroAtInfty
 
-/-- Positive non-vacuity witness: `ofCStarAlgebra ℂ` has nontrivial morphism spaces and is
-unital. -/
 theorem isUnital_ofCStarAlgebra_complex :
     Nontrivial ((ofCStarAlgebra.{0, 0} ℂ).Hom PUnit.unit PUnit.unit) ∧
       (ofCStarAlgebra.{0, 0} ℂ).IsUnital :=
   ⟨inferInstanceAs (Nontrivial ℂ), isUnital_of_hasIdentities (ofCStarAlgebra.{0, 0} ℂ)⟩
 
-/-- Negative non-vacuity witness: `ofCStarAlgebra C₀(ℕ, ℂ)` has nontrivial morphism spaces and is
-not unital. -/
 theorem not_isUnital_ofCStarAlgebra_zeroAtInfty_nat :
     Nontrivial ((ofCStarAlgebra.{0, 0} C₀(ℕ, ℂ)).Hom PUnit.unit PUnit.unit) ∧
       ¬ (ofCStarAlgebra.{0, 0} C₀(ℕ, ℂ)).IsUnital := by

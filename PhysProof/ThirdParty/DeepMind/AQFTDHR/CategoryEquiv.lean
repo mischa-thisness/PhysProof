@@ -27,31 +27,7 @@ import Mathlib.Analysis.CStarAlgebra.Basic
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.CStarAlgebra.Hom
 
-/-!
-# Equivalence of Covariant 1-Cocycles and Localized Net Morphisms
-
-Formalization of Section 3.3 (, Definition , and the categorical
-equivalence between `Z^1_c(\mathcal{A}_K)` and `\Delta_c(\mathcal{A}_K)`) of *Where Charged
-Sectors are Localizable: A Viewpoint from Covariant Cohomology* (`arXiv:2306.08449`), under
-standard Lean axioms.
-
-## Main declarations
-
-* `CovariantNetMorphism`, `CovariantNetMorphism.transporter_self`,
-  `CovariantNetMorphism.star_transporter`, `CovariantNetMorphism.transporter_mem_alg_of_le`
-* `MorphismIntertwiner`, `MorphismIntertwiner.id`, `MorphismIntertwiner.comp`,
-  `MorphismIntertwiner.star`, `MorphismIntertwiner.norm_app_eq`, `MorphismIntertwiner.ext_at`
-* `covariantNetMorphismBanach`, `covariantNetMorphismCStarCategory`,
-  `instHasIdentitiesCovariantNetMorphism`, `instCategoryCovariantNetMorphism`,
-  `CovariantNetMorphism.IsIrreducible`
-* `cocycleToMorphism`, `cocycleToMorphismHom`, `cocycleToMorphismFunctor`,
-  `cocycleToMorphismCStarFunctor`
-* `morphismToCocycle`, `morphismToCocycleHom`, `morphismToCocycleFunctor`,
-  `morphismToCocycleCStarFunctor`
-* `morphismToCocycle_cocycleToMorphism`, `cocycleToMorphism_morphismToCocycle`,
-  `cocycleCategoryEquivalence`, `cocycleCStarEquivalence`,
-  `isIrreducible_cocycleToMorphism_iff`
--/
+/-! Equivalence of Covariant 1-Cocycles and Localized Net Morphisms — Formalization of Section 3.3 (, Definition , and the categorical. -/
 
 @[expose] public section
 
@@ -61,52 +37,28 @@ open scoped Papers.arxiv_2306_08449
 
 universe uK uP uH
 
-/-! ### Localized, transportable, and covariant net morphisms (`\Delta_c(\mathcal{A}_K)`) -/
-
-/-- A localized, transportable, and covariant net morphism `ρ ∈ \Delta_c(\mathcal{A}_K)` on an
-observable net `net`.
-
-The fields `transporter_mul_rep` and `rep_inner` (together with `intertwine_transporter` on
-`MorphismIntertwiner`) make explicit the compatibility and innerness conditions needed for the
-category equivalence under factoriality without irreducibility of the observable net. -/
 @[ext]
 structure CovariantNetMorphism {K : Type uK} {P : Type uP} {H : Type uH}
     [CausalPoset K] [Monoid P] [CausalSymmetry K P]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (net : ObservableNet K P H) where
-  /-- Family of unital `⋆`-homomorphisms `ρ^(o)_a : \mathcal{A}(a) → \mathcal{A}(K)`. -/
   map : K → ∀ a : K, net.alg a →⋆ₐ[ℂ] (H →L[ℂ] H)
-  /-- Global `C^*`-algebra codomain: `ρ^(o)_a(x) ∈ \mathcal{A}(K)`. -/
   map_mem_globalCStar : ∀ {o a : K} (x : net.alg a), map o a x ∈ net.globalCStar
-  /-- Compatibility with isotony: `ρ^(o)_{a'}|_{\mathcal{A}(a)} = ρ^(o)_a` for `a ≤ a'`. -/
   map_compat : ∀ {o a a' : K} (h : a ≤ a') (x : net.alg a),
     map o a' ⟨x, net.isotony h x.2⟩ = map o a x
-  /-- Localization: `ρ^(o)_a(x) = x` whenever `a ⊥ o`. -/
   map_local : ∀ {o a : K}, CausalPoset.perp a o → ∀ x : net.alg a, map o a x = x
-  /-- Charge transporters `v^ρ(o → o')` shifting localization from `o` to `o'`. -/
   transporter : K → K → (H →L[ℂ] H)
-  /-- Global von Neumann algebra membership of charge transporters. -/
   transporter_mem_globalVN : ∀ o o' : K, transporter o o' ∈ net.globalVN
-  /-- Unitarity of charge transporters. -/
   transporter_mem_unitary : ∀ o o' : K, transporter o o' ∈ unitary (H →L[ℂ] H)
-  /-- Roberts composition identity `v(o₂ → o₃) v(o₁ → o₂) = v(o₁ → o₃)`. -/
   transporter_comp : ∀ o₁ o₂ o₃ : K, transporter o₂ o₃ * transporter o₁ o₂ = transporter o₁ o₃
-  /-- Intertwining of localized maps by transporters:
-  `v(o → o') ρ^(o)_a(x) = ρ^(o')_a(x) v(o → o')`. -/
   transporter_mul_map : ∀ (o o' a : K) (x : net.alg a),
     transporter o o' * map o a x = map o' a x * transporter o o'
-  /-- Covariant symmetry representations `U^ρ_o : P →* U(B(H))`. -/
   rep : K → P →* unitary (H →L[ℂ] H)
-  /-- Covariance of the net morphism:
-  `U^ρ_o(g) ρ^(o)_a(x) U^ρ_o(g)^* = ρ^(o)_{g • a}(α_g(x))`. -/
   covariant_map : ∀ (o a : K) (g : P) (x : net.alg a),
     (rep o g : H →L[ℂ] H) * map o a x * star (rep o g : H →L[ℂ] H) =
       map o (g • a) ⟨net.aut g x, net.aut_mem_alg x.2⟩
-  /-- Transport compatibility of covariant representations:
-  `v(o → o') U^ρ_o(g) = U^ρ_{o'}(g) v(o → o')`. -/
   transporter_mul_rep : ∀ (o o' : K) (g : P),
     transporter o o' * (rep o g : H →L[ℂ] H) = (rep o' g : H →L[ℂ] H) * transporter o o'
-  /-- Innerness of the cocycle defect `U(g)^* U^ρ_o(g) ∈ \mathcal{A}(K)''`. -/
   rep_inner : ∀ (o : K) (g : P), star (net.repOp g) * (rep o g : H →L[ℂ] H) ∈ net.globalVN
 
 namespace CovariantNetMorphism
@@ -135,8 +87,6 @@ theorem conj_transporter_map (o o' a : K) (x : net.alg a) :
     ρ.transporter o o' * ρ.map o a x * star (ρ.transporter o o') = ρ.map o' a x := by
   rw [ρ.transporter_mul_map o o' a x, mul_assoc, ρ.transporter_mul_star, mul_one]
 
-/-- Local algebra membership of charge transporters: if `o₁ ≤ a` and `o₂ ≤ a`, then
-`v^ρ(o₁ → o₂) ∈ \mathcal{A}(a)` by localization and relative Haag duality. -/
 theorem transporter_mem_alg_of_le {o₁ o₂ a : K} (h₁ : o₁ ≤ a) (h₂ : o₂ ≤ a) :
     ρ.transporter o₁ o₂ ∈ net.alg a := by
   refine net.mem_alg_of_commute_perp (ρ.transporter_mem_globalVN o₁ o₂) fun c hc C hC => ?_
@@ -181,26 +131,16 @@ theorem rep_mul (o : K) (g h : P) :
 
 end CovariantNetMorphism
 
-/-! ### Intertwiners and the $C^*$-category `\Delta_c(\mathcal{A}_K)` -/
-
-/-- An intertwiner `t ∈ (ρ, γ)` between covariant net morphisms `ρ` and `γ` (`Definition c:6`),
-given by a local field `o ↦ t_o ∈ \mathcal{A}(o)` intertwining the localized maps, covariant
-representations, and charge transporters. -/
 @[ext]
 structure MorphismIntertwiner {K : Type uK} {P : Type uP} {H : Type uH}
     [CausalPoset K] [Monoid P] [CausalSymmetry K P]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     {net : ObservableNet K P H} (ρ γ : CovariantNetMorphism net) where
-  /-- Local operator component `t_o ∈ \mathcal{A}(o)`. -/
   app : K → (H →L[ℂ] H)
-  /-- Local algebra membership `t_o ∈ \mathcal{A}(o)`. -/
   mem_alg : ∀ o : K, app o ∈ net.alg o
-  /-- Intertwining with the localized maps `t_o ρ^(o)_a(x) = γ^(o)_a(x) t_o`. -/
   intertwine_map : ∀ (o a : K) (x : net.alg a), app o * ρ.map o a x = γ.map o a x * app o
-  /-- Intertwining with the covariant representations `t_o U^ρ_o(g) = U^γ_o(g) t_o`. -/
   intertwine_rep : ∀ (o : K) (g : P),
     app o * (ρ.rep o g : H →L[ℂ] H) = (γ.rep o g : H →L[ℂ] H) * app o
-  /-- Intertwining with the charge transporters `t_o v^ρ(a → o) = v^γ(a → o) t_a`. -/
   intertwine_transporter : ∀ (a o : K),
     app o * ρ.transporter a o = γ.transporter a o * app a
 
@@ -215,13 +155,11 @@ theorem app_eq_conj_transporter (t : MorphismIntertwiner ρ γ) (a o : K) :
     t.app o = γ.transporter a o * t.app a * star (ρ.transporter a o) := by
   rw [← t.intertwine_transporter a o, mul_assoc, ρ.transporter_mul_star, mul_one]
 
-/-- Every morphism intertwiner `t` has constant operator norm across `K`. -/
 theorem norm_app_eq (t : MorphismIntertwiner ρ γ) (a o : K) : ‖t.app a‖ = ‖t.app o‖ := by
   rw [t.app_eq_conj_transporter a o,
     CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem (ρ.transporter_mem_unitary a o)),
     CStarRing.norm_mem_unitary_mul _ (γ.transporter_mem_unitary a o)]
 
-/-- Two morphism intertwiners `t, s ∈ (ρ, γ)` agreeing at a single region `o` are equal. -/
 theorem ext_at (o : K) {t s : MorphismIntertwiner ρ γ} (h : t.app o = s.app o) : t = s := by
   ext a; rw [t.app_eq_conj_transporter o a, s.app_eq_conj_transporter o a, h]
 
@@ -233,29 +171,24 @@ variable {K : Type uK} {P : Type uP} {H : Type uH}
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {net : ObservableNet K P H} {ρ γ : CovariantNetMorphism net}
 
-/-- Zero intertwiner `(0)_o = 0` between covariant net morphisms. -/
 scoped instance instZeroMorphismIntertwiner : Zero (MorphismIntertwiner ρ γ) :=
   ⟨⟨fun _ => 0, fun _ => zero_mem _, fun _ _ _ => by simp, fun _ _ => by simp,
     fun _ _ => by simp⟩⟩
-/-- Pointwise sum of morphism intertwiners. -/
 scoped instance instAddMorphismIntertwiner : Add (MorphismIntertwiner ρ γ) :=
   ⟨fun t s => ⟨fun o => t.app o + s.app o, fun o => add_mem (t.mem_alg o) (s.mem_alg o),
     fun o a x => by simp only [add_mul, mul_add, t.intertwine_map, s.intertwine_map],
     fun o g => by simp only [add_mul, mul_add, t.intertwine_rep, s.intertwine_rep],
     fun a o => by simp only [add_mul, mul_add, t.intertwine_transporter, s.intertwine_transporter]⟩⟩
-/-- Pointwise negation of a morphism intertwiner. -/
 scoped instance instNegMorphismIntertwiner : Neg (MorphismIntertwiner ρ γ) :=
   ⟨fun t => ⟨fun o => -t.app o, fun o => neg_mem (t.mem_alg o),
     fun o a x => by simp only [neg_mul, mul_neg, t.intertwine_map],
     fun o g => by simp only [neg_mul, mul_neg, t.intertwine_rep],
     fun a o => by simp only [neg_mul, mul_neg, t.intertwine_transporter]⟩⟩
-/-- Complex scalar multiplication on morphism intertwiners. -/
 scoped instance instSMulMorphismIntertwiner : SMul ℂ (MorphismIntertwiner ρ γ) :=
   ⟨fun c t => ⟨fun o => c • t.app o, fun o => SMulMemClass.smul_mem c (t.mem_alg o),
     fun o a x => by simp only [smul_mul_assoc, mul_smul_comm, t.intertwine_map],
     fun o g => by simp only [smul_mul_assoc, mul_smul_comm, t.intertwine_rep],
     fun a o => by simp only [smul_mul_assoc, mul_smul_comm, t.intertwine_transporter]⟩⟩
-/-- Additive commutative group structure on `MorphismIntertwiner ρ γ`. -/
 scoped instance instAddCommGroupMorphismIntertwiner : AddCommGroup (MorphismIntertwiner ρ γ) where
   add_assoc _ _ _ := by ext; exact add_assoc _ _ _
   zero_add _ := by ext; exact zero_add _
@@ -263,7 +196,6 @@ scoped instance instAddCommGroupMorphismIntertwiner : AddCommGroup (MorphismInte
   nsmul := nsmulRec; zsmul := zsmulRec
   neg_add_cancel _ := by ext; exact neg_add_cancel _
   add_comm _ _ := by ext; exact add_comm _ _
-/-- Complex module structure on `MorphismIntertwiner ρ γ`. -/
 scoped instance instModuleMorphismIntertwiner : Module ℂ (MorphismIntertwiner ρ γ) where
   one_smul _ := by ext; exact one_smul ℂ _
   mul_smul _ _ _ := by ext; exact mul_smul _ _ _
@@ -290,7 +222,6 @@ scoped instance instModuleMorphismIntertwiner : Module ℂ (MorphismIntertwiner 
   induction s using Finset.induction_on with
   | empty => simp | insert _ _ hi ih => simp [Finset.sum_insert hi, ih]
 
-/-- Operator norm `‖t‖ := ‖t_{o₀}‖` at the basepoint `o₀`, independent of the choice of `o₀`. -/
 noncomputable scoped instance instNormMorphismIntertwiner : Norm (MorphismIntertwiner ρ γ) where
   norm t := ‖t.app CausalPoset.nonempty.some‖
 
@@ -309,11 +240,9 @@ theorem MorphismIntertwiner.normedSpaceCore (ρ γ : CovariantNetMorphism net) :
     ⟨fun h => MorphismIntertwiner.ext_at CausalPoset.nonempty.some (norm_eq_zero.mp h),
      fun h => by subst h; simp [MorphismIntertwiner.norm_def_at _ CausalPoset.nonempty.some]⟩
 
-/-- Normed additive commutative group structure on `MorphismIntertwiner ρ γ`. -/
 noncomputable scoped instance instNormedAddCommGroupMorphismIntertwiner :
     NormedAddCommGroup (MorphismIntertwiner ρ γ) :=
   fast_instance% NormedAddCommGroup.ofCore (MorphismIntertwiner.normedSpaceCore ρ γ)
-/-- Complex normed space structure on `MorphismIntertwiner ρ γ`. -/
 noncomputable scoped instance instNormedSpaceMorphismIntertwiner :
     NormedSpace ℂ (MorphismIntertwiner ρ γ) :=
   fast_instance% NormedSpace.ofCore (MorphismIntertwiner.normedSpaceCore ρ γ)
@@ -350,13 +279,11 @@ variable {K : Type uK} {P : Type uP} {H : Type uH}
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {net : ObservableNet K P H} {η ρ γ δ : CovariantNetMorphism net}
 
-/-- Identity intertwiner `(1_ρ)_o = 1_{\mathcal{H}}`. -/
 def id (ρ : CovariantNetMorphism net) : MorphismIntertwiner ρ ρ :=
   ⟨fun _ => 1, fun _ => one_mem _, fun _ _ _ => by simp, fun _ _ => by simp,
     fun _ _ => by simp⟩
 @[simp] theorem id_app (ρ : CovariantNetMorphism net) (o : K) : (id ρ).app o = 1 := rfl
 
-/-- Composition of morphism intertwiners `(s.comp t)_o = s_o * t_o`. -/
 def comp (s : MorphismIntertwiner γ δ) (t : MorphismIntertwiner ρ γ) :
     MorphismIntertwiner ρ δ where
   app o := s.app o * t.app o; mem_alg o := mul_mem (s.mem_alg o) (t.mem_alg o)
@@ -395,7 +322,6 @@ theorem comp_assoc (r : MorphismIntertwiner γ δ) (s : MorphismIntertwiner ρ �
 @[simp] theorem comp_smul (c : ℂ) (s : MorphismIntertwiner γ δ) (t : MorphismIntertwiner ρ γ) :
     s.comp (c • t) = c • s.comp t := by ext; simp
 
-/-- Adjoint morphism intertwiner `(t^*)_o = (t_o)^*` from `γ` to `ρ`. -/
 noncomputable def star (t : MorphismIntertwiner ρ γ) : MorphismIntertwiner γ ρ where
   app o := Star.star (t.app o)
   mem_alg o := star_mem (t.mem_alg o)
@@ -443,7 +369,6 @@ variable {K : Type uK} {P : Type uP} {H : Type uH}
   [CausalPoset K] [Monoid P] [CausalSymmetry K P]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The Banach $*$-category underlying `\Delta_c(\mathcal{A}_K)`. -/
 noncomputable def covariantNetMorphismBanach (net : ObservableNet K P H) :
     BanachStarCategory.{max uK uP uH, max uK uH} where
   Obj := CovariantNetMorphism net; Hom := MorphismIntertwiner
@@ -458,8 +383,6 @@ noncomputable def covariantNetMorphismBanach (net : ObservableNet K P H) :
   starHom_add := MorphismIntertwiner.star_add; starHom_smul := MorphismIntertwiner.star_smul
   starHom_comp := MorphismIntertwiner.star_comp
 
-/-- The unital $C^*$-category `\Delta_c(\mathcal{A}_K)` of localized, transportable, and
-covariant net morphisms. -/
 noncomputable def covariantNetMorphismCStarCategory (net : ObservableNet K P H) :
     CStarCategory.{max uK uP uH, max uK uH} :=
   CStarCategory.ofSpectrumNonneg (covariantNetMorphismBanach net)
@@ -499,7 +422,6 @@ noncomputable def covariantNetMorphismCStarCategory (net : ObservableNet K P H) 
     {ρ γ : CovariantNetMorphism net} (t : MorphismIntertwiner ρ γ) :
     (covariantNetMorphismCStarCategory net).starHom t = t.star := rfl
 
-/-- Canonical `HasIdentities` instance on `covariantNetMorphismCStarCategory net`. -/
 scoped instance instHasIdentitiesCovariantNetMorphism (net : ObservableNet K P H) :
     (covariantNetMorphismCStarCategory net).HasIdentities where
   idObj := MorphismIntertwiner.id; idObj_comp := MorphismIntertwiner.id_comp
@@ -509,8 +431,6 @@ scoped instance instHasIdentitiesCovariantNetMorphism (net : ObservableNet K P H
     (ρ : CovariantNetMorphism net) :
     (covariantNetMorphismCStarCategory net).idObj ρ = MorphismIntertwiner.id ρ := rfl
 
-/-- Mathlib `CategoryTheory.Category` instance on `CovariantNetMorphism net`, with
-categorical composition `(f ≫ g).app o = g.app o * f.app o`. -/
 scoped instance instCategoryCovariantNetMorphism (net : ObservableNet K P H) :
     CategoryTheory.Category.{max uK uH, max uK uP uH} (CovariantNetMorphism net) where
   Hom ρ γ := MorphismIntertwiner ρ γ; id ρ := MorphismIntertwiner.id ρ; comp f g := g.comp f
@@ -525,8 +445,6 @@ theorem morphism_category_hom_def {net : ObservableNet K P H} (ρ γ : Covariant
     {ρ γ δ : CovariantNetMorphism net} (f : ρ ⟶ γ) (g : γ ⟶ δ) (o : K) :
     (f ≫ g).app o = g.app o * f.app o := rfl
 
-/-- An object `ρ` of `\Delta_c(\mathcal{A}_K)` is irreducible if
-`(ρ, ρ) = \mathbb{C} \cdot 1_ρ`. -/
 def CovariantNetMorphism.IsIrreducible {net : ObservableNet K P H}
     (ρ : CovariantNetMorphism net) : Prop :=
   ∀ t : MorphismIntertwiner ρ ρ, ∃ c : ℂ, t = c • MorphismIntertwiner.id ρ
@@ -541,8 +459,6 @@ theorem CovariantNetMorphism.isIrreducible_def {net : ObservableNet K P H}
 
 end CategoryStructure
 
-/-! ### Category equivalence between `Z^1_c(\mathcal{A}_K)` and `\Delta_c(\mathcal{A}_K)` -/
-
 section Equivalence
 open CategoryTheory
 variable {K : Type uK} {P : Type uP} {H : Type uH}
@@ -550,8 +466,6 @@ variable {K : Type uK} {P : Type uP} {H : Type uH}
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {net : ObservableNet K P H}
 
-/-- Forward functor on objects: the localized, transportable, covariant net morphism
-associated to a covariant 1-cocycle `X`. -/
 noncomputable def cocycleToMorphism (X : CovariantCocycle net) : CovariantNetMorphism net where
   map o a :=
     { toFun := fun x => X.rhoAt o a x, map_one' := X.rhoAt_one o a
@@ -585,8 +499,6 @@ noncomputable def cocycleToMorphism (X : CovariantCocycle net) : CovariantNetMor
 @[simp] theorem cocycleToMorphism_rep (X : CovariantCocycle net) (o : K) (g : P) :
     ((cocycleToMorphism X).rep o g : H →L[ℂ] H) = X.covRep o g := rfl
 
-/-- Forward functor on intertwiners: every cocycle intertwiner `t ∈ (X, Y)` induces a morphism
-intertwiner `t ∈ (cocycleToMorphism X, cocycleToMorphism Y)`. -/
 def cocycleToMorphismHom {X Y : CovariantCocycle net} (t : Intertwiner X Y) :
     MorphismIntertwiner (cocycleToMorphism X) (cocycleToMorphism Y) where
   app := t.app; mem_alg := t.mem_alg
@@ -596,14 +508,12 @@ def cocycleToMorphismHom {X Y : CovariantCocycle net} (t : Intertwiner X Y) :
 @[simp] theorem cocycleToMorphismHom_app {X Y : CovariantCocycle net} (t : Intertwiner X Y)
     (o : K) : (cocycleToMorphismHom t).app o = t.app o := rfl
 
-/-- Covariant functor `Z^1_c(\mathcal{A}_K) ⥤ \Delta_c(\mathcal{A}_K)`. -/
 noncomputable def cocycleToMorphismFunctor :
     CovariantCocycle net ⥤ CovariantNetMorphism net where
   obj := cocycleToMorphism; map := cocycleToMorphismHom
   map_id _ := MorphismIntertwiner.ext (funext fun _ => rfl)
   map_comp _ _ := MorphismIntertwiner.ext (funext fun _ => rfl)
 
-/-- Unital $C^*$-functor `Z^1_c(\mathcal{A}_K) → \Delta_c(\mathcal{A}_K)`. -/
 noncomputable def cocycleToMorphismCStarFunctor :
     CStarFunctor (covariantCocycleCStarCategory net)
       (covariantNetMorphismCStarCategory net) where
@@ -617,8 +527,6 @@ theorem isUnital_cocycleToMorphismCStarFunctor :
     (cocycleToMorphismCStarFunctor (net := net)).IsUnitalFunctor := fun _ =>
   MorphismIntertwiner.ext (funext fun _ => rfl)
 
-/-- Backward functor on objects with fixed pole `pole : K`: the covariant 1-cocycle
-`X_b(g) := U(g)^* v^ρ(pole → g • ∂₀ b) U^ρ_{pole}(g) v^ρ(∂₁ b → pole)`. -/
 noncomputable def morphismToCocycle (pole : K) (ρ : CovariantNetMorphism net) :
     CovariantCocycle net where
   op g b := star (net.repOp g) * ρ.transporter pole (g • b.d0) * (ρ.rep pole g : H →L[ℂ] H) *
@@ -700,8 +608,6 @@ theorem morphismToCocycle_op (pole : K) (ρ : CovariantNetMorphism net) (g : P) 
     ← mul_assoc (ρ.transporter pole o), ρ.transporter_mul_rep pole o g, mul_assoc,
     ρ.transporter_comp, ρ.transporter_self, mul_one]
 
-/-- Backward functor on intertwiners with pole `pole : K`: sends `t ∈ (ρ, γ)` to the cocycle
-intertwiner `(t_o)` computed via `v^γ(pole → o) t_{pole} v^ρ(o → pole) = t_o`. -/
 def morphismToCocycleHom (pole : K) {ρ γ : CovariantNetMorphism net}
     (t : MorphismIntertwiner ρ γ) :
     Intertwiner (morphismToCocycle pole ρ) (morphismToCocycle pole γ) where
@@ -726,14 +632,12 @@ def morphismToCocycleHom (pole : K) {ρ γ : CovariantNetMorphism net}
   rw [← t.intertwine_transporter pole o, mul_assoc, ρ.transporter_comp, ρ.transporter_self,
     mul_one]
 
-/-- Covariant functor `\Delta_c(\mathcal{A}_K) ⥤ Z^1_c(\mathcal{A}_K)` at pole `pole`. -/
 noncomputable def morphismToCocycleFunctor (pole : K) :
     CovariantNetMorphism net ⥤ CovariantCocycle net where
   obj := morphismToCocycle pole; map := morphismToCocycleHom pole
   map_id _ := Intertwiner.ext (funext fun _ => by simp)
   map_comp _ _ := Intertwiner.ext (funext fun _ => by simp)
 
-/-- Unital $C^*$-functor `\Delta_c(\mathcal{A}_K) → Z^1_c(\mathcal{A}_K)` at pole `pole`. -/
 noncomputable def morphismToCocycleCStarFunctor (pole : K) :
     CStarFunctor (covariantNetMorphismCStarCategory net)
       (covariantCocycleCStarCategory net) where
@@ -767,7 +671,6 @@ theorem isUnital_morphismToCocycleCStarFunctor (pole : K) :
     change (morphismToCocycleHom pole (MorphismIntertwiner.id ρ')).app o =
       (Intertwiner.id (morphismToCocycle pole ρ')).app o; simp)
 
-/-- Strict left roundtrip: `morphismToCocycle pole (cocycleToMorphism X) = X`. -/
 theorem morphismToCocycle_cocycleToMorphism (pole : K) (X : CovariantCocycle net) :
     morphismToCocycle pole (cocycleToMorphism X) = X := by
   refine CovariantCocycle.ext (funext fun g => funext fun b => ?_)
@@ -785,7 +688,6 @@ theorem morphismToCocycle_cocycleToMorphism (pole : K) (X : CovariantCocycle net
   rw [← mul_assoc (star (net.repOp g)), net.star_repOp_mul_self, one_mul,
     X.transporter_comp, X.transporter_single, ← h1]
 
-/-- Strict right roundtrip: `cocycleToMorphism (morphismToCocycle pole ρ) = ρ`. -/
 theorem cocycleToMorphism_morphismToCocycle (pole : K) (ρ : CovariantNetMorphism net) :
     cocycleToMorphism (morphismToCocycle pole ρ) = ρ := by
   refine CovariantNetMorphism.ext
@@ -798,7 +700,6 @@ theorem cocycleToMorphism_morphismToCocycle (pole : K) (ρ : CovariantNetMorphis
   · simp
   · change (morphismToCocycle pole ρ).covRep o g = (ρ.rep o g : H →L[ℂ] H); simp
 
-/-- Canonical unit intertwiner `X → morphismToCocycle pole (cocycleToMorphism X)`. -/
 def cocycleUnitHom (pole : K) (X : CovariantCocycle net) :
     Intertwiner X (morphismToCocycle pole (cocycleToMorphism X)) :=
   ⟨fun _ => 1, fun _ => one_mem _, fun _ _ => by
@@ -806,7 +707,6 @@ def cocycleUnitHom (pole : K) (X : CovariantCocycle net) :
 @[simp] theorem cocycleUnitHom_app (pole : K) (X : CovariantCocycle net) (o : K) :
     (cocycleUnitHom pole X).app o = 1 := rfl
 
-/-- Canonical inverse unit intertwiner `morphismToCocycle pole (cocycleToMorphism X) → X`. -/
 def cocycleUnitInv (pole : K) (X : CovariantCocycle net) :
     Intertwiner (morphismToCocycle pole (cocycleToMorphism X)) X :=
   ⟨fun _ => 1, fun _ => one_mem _, fun _ _ => by
@@ -814,7 +714,6 @@ def cocycleUnitInv (pole : K) (X : CovariantCocycle net) :
 @[simp] theorem cocycleUnitInv_app (pole : K) (X : CovariantCocycle net) (o : K) :
     (cocycleUnitInv pole X).app o = 1 := rfl
 
-/-- Canonical counit intertwiner `cocycleToMorphism (morphismToCocycle pole ρ) → ρ`. -/
 def morphismCounitHom (pole : K) (ρ : CovariantNetMorphism net) :
     MorphismIntertwiner (cocycleToMorphism (morphismToCocycle pole ρ)) ρ :=
   ⟨fun _ => 1, fun _ => one_mem _,
@@ -824,7 +723,6 @@ def morphismCounitHom (pole : K) (ρ : CovariantNetMorphism net) :
 @[simp] theorem morphismCounitHom_app (pole : K) (ρ : CovariantNetMorphism net) (o : K) :
     (morphismCounitHom pole ρ).app o = 1 := rfl
 
-/-- Canonical inverse counit intertwiner `ρ → cocycleToMorphism (morphismToCocycle pole ρ)`. -/
 def morphismCounitInv (pole : K) (ρ : CovariantNetMorphism net) :
     MorphismIntertwiner ρ (cocycleToMorphism (morphismToCocycle pole ρ)) :=
   ⟨fun _ => 1, fun _ => one_mem _,
@@ -834,8 +732,6 @@ def morphismCounitInv (pole : K) (ρ : CovariantNetMorphism net) :
 @[simp] theorem morphismCounitInv_app (pole : K) (ρ : CovariantNetMorphism net) (o : K) :
     (morphismCounitInv pole ρ).app o = 1 := rfl
 
-/-- Equivalence of categories `Z^1_c(\mathcal{A}_K) ≌ \Delta_c(\mathcal{A}_K)` (**Proposition**,
-§3.3). -/
 noncomputable def cocycleCategoryEquivalence (pole : K) :
     CovariantCocycle net ≌ CovariantNetMorphism net where
   functor := cocycleToMorphismFunctor; inverse := morphismToCocycleFunctor pole
@@ -859,8 +755,6 @@ noncomputable def cocycleCategoryEquivalence (pole : K) :
     change (morphismCounitHom pole _).app o * (cocycleToMorphismHom (cocycleUnitHom pole X)).app o =
       1; simp)
 
-/-- Unitary $C^*$-category equivalence between `covariantCocycleCStarCategory net` and
-`covariantNetMorphismCStarCategory net` (**Proposition**, §3.3). -/
 noncomputable def cocycleCStarEquivalence (pole : K) :
     (covariantCocycleCStarCategory net).UnitaryEquivalence
       (covariantNetMorphismCStarCategory net) where
@@ -894,8 +788,6 @@ noncomputable def cocycleCStarEquivalence (pole : K) :
         (cocycleToMorphismHom (morphismToCocycleHom pole f')).app o =
       f'.app o * (morphismCounitHom pole ρ').app o; simp)
 
-/-- A covariant 1-cocycle `X` is irreducible if and only if its associated net morphism
-`cocycleToMorphism X` is irreducible. -/
 theorem isIrreducible_cocycleToMorphism_iff (X : CovariantCocycle net) :
     (cocycleToMorphism X).IsIrreducible ↔ X.IsIrreducible := by
   refine ⟨fun hX t => ?_, fun hX t => ?_⟩

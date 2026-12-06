@@ -1,14 +1,7 @@
 import PhysProof.Algebra.LieGroup.E8GeckCompactTangent
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
-/-!
-# The actual compact E8 Cartan subalgebra
-
-The imaginary split Cartan is embedded in the actual compact block algebra.
-Its dimension and self-centralizer are proved from the earned split Cartan.
-The simple-root planes carry actual exponential rotations. No torus, integral
-period lattice, maximal group torus or replacement of an old E8 carrier is assumed.
--/
+/-! The actual compact E8 Cartan subalgebra — The imaginary split Cartan is embedded in the actual compact block algebra. -/
 
 noncomputable section
 namespace PhysProof.E8GeckCompactCartan
@@ -32,11 +25,9 @@ local instance : CompleteSpace Model := FiniteDimensional.complete ℝ Model
 local instance : NormedAlgebra ℚ (Space →L[ℝ] Space) :=
   NormedAlgebra.restrictScalars ℚ ℝ _
 
-/-- Elements of the proved split Cartan commute in the actual split algebra. -/
 theorem cartan_commutes (h k : Cartan) : ⁅(h : Algebra), (k : Algebra)⁆ = 0 := by
   exact congrArg Subtype.val (trivial_lie_zero Cartan Cartan h k)
 
-/-- Multiplication by the imaginary unit is a Lie map on this abelian subalgebra. -/
 def embedding : Cartan →ₗ⁅ℝ⁆ Compact where
   toFun h := element 0 h skewAlgebra.zero_mem (cartan_dagger_fixed h.property)
   map_add' h k := by
@@ -58,7 +49,6 @@ theorem embedding_injective : Function.Injective embedding := by
   intro h k he
   exact Subtype.ext (block_injective (congrArg Subtype.val he)).2
 
-/-- This is a subalgebra of the actual compact E8 matrices. -/
 def compactCartan : LieSubalgebra ℝ Compact := embedding.range
 
 def rangeEquiv : Cartan ≃ₗ⁅ℝ⁆ compactCartan :=
@@ -75,7 +65,6 @@ theorem compactCartan_commutes (x y : compactCartan) : ⁅(x : Compact),(y : Com
   rw [← embedding.map_lie]
   exact (congrArg embedding (trivial_lie_zero Cartan Cartan h k)).trans (map_zero embedding)
 
-/-- Centralizing the actual split Cartan implies membership, by self-normalization. -/
 theorem mem_cartan_of_commutes (x : Algebra) (hx : ∀ h : Cartan, ⁅x,(h : Algebra)⁆ = 0) :
     x ∈ Cartan := by
   rw [← LieSubalgebra.IsCartanSubalgebra.self_normalizing (H := Cartan)]
@@ -84,7 +73,6 @@ theorem mem_cartan_of_commutes (x : Algebra) (hx : ∀ h : Cartan, ⁅x,(h : Alg
   rw [← lie_skew, hx ⟨h,hh⟩, neg_zero]
   exact Cartan.zero_mem
 
-/-- The compact Cartan is its own centralizer, inside the actual compact algebra. -/
 theorem self_centralizer (x : Compact) :
     (∀ h : Cartan, ⁅x,embedding h⁆ = 0) ↔ x ∈ compactCartan := by
   constructor
@@ -114,11 +102,9 @@ theorem self_centralizer (x : Compact) :
     rw [← embedding.map_lie]
     exact (congrArg embedding (trivial_lie_zero Cartan Cartan h k)).trans (map_zero embedding)
 
-
 instance compactCartan_abelian : IsLieAbelian compactCartan :=
   ⟨fun x y => Subtype.ext (compactCartan_commutes x y)⟩
 
-/-- Positive Killing geometry turns normalization into centralization. -/
 theorem compactCartan_self_normalizing : compactCartan.normalizer = compactCartan := by
   apply le_antisymm _ compactCartan.le_normalizer
   intro x hx
@@ -142,27 +128,22 @@ theorem compactCartan_self_normalizing : compactCartan.normalizer = compactCarta
     exact inner_self_eq_zero.mp hs
   rw [← lie_skew, ← hk, hk0, neg_zero]
 
-/-- A genuine Mathlib Cartan subalgebra of the actual compact E8 Lie algebra. -/
 instance compactCartan_isCartan : compactCartan.IsCartanSubalgebra where
   nilpotent := inferInstance
   self_normalizing := compactCartan_self_normalizing
 
-/-- The same subalgebra inside the genuine canonical tangent Lie algebra. -/
 def tangentEmbedding : Cartan →ₗ⁅ℝ⁆ E8GeckCompactTangent.Tangent :=
   E8GeckCompactTangent.compactEquiv.symm.toLieHom.comp embedding
 
 theorem tangentEmbedding_injective : Function.Injective tangentEmbedding :=
   E8GeckCompactTangent.compactEquiv.symm.injective.comp embedding_injective
 
-/-- The actual simple coroot generator agrees with the block construction. -/
 theorem embedding_generator (i : base.support) :
     embedding (generators.h' i) = compactCartanGenerator i := rfl
 
-/-- The other axis of a compact simple-root plane. -/
 def compactSymmetricGenerator (i : base.support) : Compact :=
   element 0 (generators.e i + generators.f i) skewAlgebra.zero_mem (generator_controls i).2.1
 
-/-- The first axis rotates toward the imaginary symmetric axis, with the Cartan sign. -/
 theorem bracket_skew (i j : base.support) :
     ⁅compactCartanGenerator i,compactSkewGenerator j⁆ =
       (generators.A j i : ℝ) • compactSymmetricGenerator j := by
@@ -175,7 +156,6 @@ theorem bracket_skew (i j : base.support) :
   congr 1
   simp only [Int.cast_smul_eq_zsmul, neg_smul, sub_neg_eq_add, smul_add]
 
-/-- The second axis rotates with the opposite sign; this is an actual compact bracket. -/
 theorem bracket_symmetric (i j : base.support) :
     ⁅compactCartanGenerator i,compactSymmetricGenerator j⁆ =
       -(generators.A j i : ℝ) • compactSkewGenerator j := by
@@ -189,15 +169,12 @@ theorem bracket_symmetric (i j : base.support) :
   simp only [Int.cast_smul_eq_zsmul, neg_smul, smul_sub]
   abel
 
-
-/-- The eight simple coroots give concrete coordinates on the actual Cartan. -/
 def splitBasis : Module.Basis (Fin 8) ℝ Cartan :=
   ((Module.Basis.span generators.linInd).map
     (LinearEquiv.ofEq _ _ generators.coe_cartan_eq_span).symm).reindex baseEquiv.symm
 
 def coordinates : (Fin 8 → ℝ) ≃ₗ[ℝ] Cartan := splitBasis.equivFun.symm
 
-/-- The compact Cartan in the named Killing norm. -/
 def cartanLinear : (Fin 8 → ℝ) →ₗ[ℝ] Space :=
   toCompact.symm.toLinearMap.comp (embedding.toLinearMap.comp coordinates.toLinearMap)
 
@@ -213,7 +190,6 @@ theorem cartanLinear_commutes (a b : Fin 8 → ℝ) : ⁅cartanLinear a,cartanLi
   rw [toCompact.map_lie, toCompact.apply_symm_apply, toCompact.apply_symm_apply,
     ← embedding.map_lie, trivial_lie_zero Cartan Cartan, map_zero, map_zero]
 
-/-- The actual exponential in the connected automorphism group. -/
 def cartanExp (a : Fin 8 → ℝ) : IdentityAut :=
   ⟨expAut (innerEquiv (cartanLinear a)) 1, expAut_mem_identityComponent _ _⟩
 
@@ -256,7 +232,6 @@ theorem continuous_cartanExp : Continuous cartanExp := by
     exact NormedSpace.exp_continuous.comp
       ((adjointOperator.continuous.comp cartanContinuous.continuous).fun_const_smul (-1))
 
-/-- A faithful eight-dimensional infinitesimal family in the actual operator space. -/
 def infinitesimal : (Fin 8 → ℝ) →L[ℝ] Space →L[ℝ] Space :=
   adjointOperator.comp cartanContinuous
 
@@ -279,13 +254,11 @@ theorem cartanExp_directional_derivative (a : Fin 8 → ℝ) :
   rw [he]
   exact (expOperator_derivative_zero _).congr_deriv (continuousOperator_inner _)
 
-/-- The additive Cartan parameter group acts through an actual group homomorphism. -/
 def cartanHom : Multiplicative (Fin 8 → ℝ) →* IdentityAut where
   toFun a := cartanExp a.toAdd
   map_one' := cartanExp_zero
   map_mul' a b := cartanExp_add a.toAdd b.toAdd
 
-/-- The full Frechet derivative of the faithful operator family at the origin. -/
 theorem cartanExp_derivative :
     HasFDerivAt (fun a => (cartanExp a).val.val.val) infinitesimal 0 := by
   have h0 : HasFDerivAt NormedSpace.exp (1 : (Space →L[ℝ] Space) →L[ℝ] _)
@@ -334,7 +307,6 @@ private theorem exponential_rotation (D : Derivation) (x y : Space) (a : ℝ)
   have h := exponential_solution D _ hf t
   simpa only [mul_zero, Real.cos_zero, Real.sin_zero, one_smul, zero_smul, add_zero] using h
 
-/-- Actual automorphism action, expressed back in the compact block matrices. -/
 def cartanAction (h : Cartan) (t : ℝ) (x : Compact) : Compact :=
   toCompact (expOperator (innerEquiv (toCompact.symm (embedding h))) t (toCompact.symm x))
 
@@ -356,7 +328,6 @@ theorem rotation_skew (i j : base.support) (t : ℝ) :
   have h := congrArg toCompact (exponential_rotation D _ _ _ hx hy t)
   simpa only [map_add, map_smul, toCompact.apply_symm_apply] using! h
 
-
 theorem rotation_symmetric (i j : base.support) (t : ℝ) :
     cartanAction (generators.h' i) t (compactSymmetricGenerator j) =
       Real.cos ((generators.A j i : ℝ)*t) • compactSymmetricGenerator j -
@@ -377,7 +348,6 @@ theorem rotation_symmetric (i j : base.support) (t : ℝ) :
   simpa only [map_add, map_smul, map_neg, toCompact.apply_symm_apply, smul_neg,
     sub_eq_add_neg] using! h
 
-/-- Every actual Cartan vector is fixed by every Cartan exponential. -/
 theorem cartanAction_fixes (h k : Cartan) (t : ℝ) :
     cartanAction h t (embedding k) = embedding k := by
   let D := innerEquiv (toCompact.symm (embedding h))
@@ -396,13 +366,11 @@ theorem skew_generator_ne_zero (i : base.support) : compactSkewGenerator i ≠ 0
   apply compact_nonzero_bracket i
   rw [h, zero_lie]
 
-/-- A root-plane vector is genuinely outside the self-centralizing Cartan. -/
 theorem skew_generator_not_mem (i : base.support) : compactSkewGenerator i ∉ compactCartan := by
   intro h
   exact compact_nonzero_bracket i
     ((self_centralizer _).mpr h (generators.h' i))
 
-/-- The actual diagonal Cartan entry produces a quarter-turn at parameter pi/4. -/
 theorem quarter_turn_control :
     cartanAction (generators.h' (baseIndex 0)) (Real.pi/4)
       (compactSkewGenerator (baseIndex 0)) = compactSymmetricGenerator (baseIndex 0) := by
@@ -412,7 +380,6 @@ theorem quarter_turn_control :
     ring
   rw [he, Real.cos_pi_div_two, Real.sin_pi_div_two, zero_smul, one_smul, zero_add]
 
-/-- An adjacent root plane detects a nontrivial half-period of the coroot curve. -/
 theorem adjacent_half_turn_control :
     cartanAction (generators.h' (baseIndex 2)) Real.pi
       (compactSkewGenerator (baseIndex 0)) = -compactSkewGenerator (baseIndex 0) ∧
@@ -432,20 +399,11 @@ theorem adjacent_half_turn_control :
     simpa only [two_smul] using eq_neg_iff_add_eq_zero.mp he.symm
   exact (smul_eq_zero.mp hz).resolve_left (by norm_num)
 
-/-- A zero Cartan entry fixes the other simple-root plane at every real time. -/
 theorem orthogonal_plane_control (t : ℝ) :
     cartanAction (generators.h' (baseIndex 1)) t
       (compactSkewGenerator (baseIndex 0)) = compactSkewGenerator (baseIndex 0) := by
   rw [rotation_skew, actual_cartan_matrix]
   norm_num [CartanMatrix.E_eight_eq]
-
-#check embedding
-#check compactCartan_isCartan
-#check tangentEmbedding
-#check cartanHom
-#check cartanExp_derivative
-#check rotation_skew
-#check rotation_symmetric
 
 example : Module.finrank ℝ compactCartan = 8 := compactCartan_dimension
 example : Function.Injective infinitesimal := infinitesimal_injective
@@ -496,13 +454,4 @@ assert_pure_kernel skew_generator_not_mem
 assert_pure_kernel quarter_turn_control
 assert_pure_kernel adjacent_half_turn_control
 assert_pure_kernel orthogonal_plane_control
-#print axioms compactCartan_isCartan
-#print axioms compactCartan_dimension
-#print axioms self_centralizer
-#print axioms tangentEmbedding_injective
-#print axioms cartanExp_add
-#print axioms cartanExp_derivative
-#print axioms infinitesimal_dimension
-#print axioms rotation_symmetric
-#print axioms adjacent_half_turn_control
 end PhysProof.E8GeckCompactCartan

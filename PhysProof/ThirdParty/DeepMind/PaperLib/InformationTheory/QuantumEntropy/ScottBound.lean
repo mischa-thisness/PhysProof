@@ -19,34 +19,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/-!
-# Rains Shadow Operators and the Scott Even-Valence Bound for Perfect Quantum Tensors
-
-This module formalizes the Rains shadow positivity inequality and Scott's upper bound on the
-number of subsystems of an even-valence pure absolutely maximally entangled (AME) state / perfect
-quantum tensor of uniform local dimension `d ≥ 2`: `n ≤ 2 * (d ^ 2 - 1)`.
-
-Given a finite multipartite Hilbert space `⨂_{i ∈ ι} ℂ^{α_i}` modeled by matrices
-`Matrix (∀ i, α i) (∀ i, α i) 𝕜` over `[RCLike 𝕜]`, the single-site conditional-expectation
-operators `Matrix.siteTraceProj i` form a commuting family of Frobenius-orthogonal projections.
-Expanding the composite shadow projection `∏_{i ∈ S} (1 - P_i) ∘ ∏_{j ∉ S} P_j` over subsets
-`T ⊆ S` yields `0 ≤ Matrix.rainsShadow S ρ` for every matrix `ρ`. Specializing to a pure state
-`ρ = |ψ⟩⟨ψ|` whose marginals of size `≤ n / 2` are maximally mixed at `|S| = n / 2 + 2` gives
-`0 ≤ (d ^ 2 - 1) * (d ^ 2 - 1 - n / 2)`, proving `n ≤ 2 * (d ^ 2 - 1)`.
-
-## Main declarations
-
-* `Matrix.subsetMarginal`, `Matrix.rankOneDensity`: reduced density operator `Tr_{Sᶜ}(ρ)` on a
-  subsystem `S : Finset ι` and rank-one pure state matrix `|ψ⟩⟨ψ|`.
-* `Matrix.siteTraceProj`: single-site conditional expectation `P_i` tracing out site `i` and
-  tensoring with `(card (α i))⁻¹ • 1`, proved idempotent, commuting, and Frobenius-self-adjoint.
-* `Matrix.rainsShadow`, `Matrix.rainsShadow_nonneg`: alternating Rains shadow functional `W_S(ρ)`
-  and unconditional nonnegativity `0 ≤ Matrix.rainsShadow S ρ`.
-* `Matrix.IsPureAMEState`, `Matrix.scottBound_even`, `Matrix.scottBound_even_of_isPerfectTensor`:
-  pure AME states / perfect tensors and Scott's even-valence bound `n ≤ 2 * (d ^ 2 - 1)`.
-* `Matrix.exists_isPureAMEState_qubit_two`, `Matrix.exists_isPureAMEState_qutrit_four`: explicit
-  Bell (`d = 2, n = 2`) and qutrit (`d = 3, n = 4`) non-vacuity and sharpness witnesses.
--/
+/-! Rains Shadow Operators and the Scott Even-Valence Bound for Perfect Quantum Tensors — This module formalizes the Rains shadow positivity inequality and Scott's upper bound on the. -/
 
 public section
 noncomputable section
@@ -55,18 +28,14 @@ open Finset
 
 namespace Matrix
 
-/-! ### 1. Pure states, subsystem marginals, and Schmidt purity -/
-
 section PureState
 
 variable {ι R : Type*} {α : ι → Type*}
 
-/-- Pure-state density matrix `|ψ⟩⟨ψ|` associated with `ψ : (∀ i, α i) → R`. -/
 def rankOneDensity [Mul R] [Star R] (ψ : (∀ i, α i) → R) :
     Matrix (∀ i, α i) (∀ i, α i) R :=
   vecMulVec ψ (star ψ)
 
-/-- Definitional expansion of `Matrix.rankOneDensity`. -/
 theorem rankOneDensity_def [Mul R] [Star R] (ψ : (∀ i, α i) → R) :
     rankOneDensity ψ = vecMulVec ψ (star ψ) := by rfl
 
@@ -74,7 +43,6 @@ theorem rankOneDensity_def [Mul R] [Star R] (ψ : (∀ i, α i) → R) :
 theorem rankOneDensity_apply [Mul R] [Star R] (ψ : (∀ i, α i) → R) (σ τ : ∀ i, α i) :
     rankOneDensity ψ σ τ = ψ σ * star (ψ τ) := by rfl
 
-/-- Total trace of `rankOneDensity ψ` equals `∑ σ, ψ σ * star (ψ σ)`. -/
 theorem trace_rankOneDensity [AddCommMonoid R] [Mul R] [Star R] [Fintype ι] [DecidableEq ι]
     [∀ i, Fintype (α i)] (ψ : (∀ i, α i) → R) :
     (rankOneDensity ψ).trace = ∑ σ : ∀ i, α i, ψ σ * star (ψ σ) := by rfl
@@ -85,7 +53,6 @@ section SubsetMarginal
 
 variable {ι R : Type*} [Fintype ι] [DecidableEq ι] {α : ι → Type*}
 
-/-- Reduced operator `Tr_{Sᶜ}(ρ)` obtained by tracing out all sites outside `S : Finset ι`. -/
 def subsetMarginal [AddCommMonoid R] [∀ i, Fintype (α i)] (S : Finset ι)
     (ρ : Matrix (∀ i, α i) (∀ i, α i) R) :
     Matrix (∀ i : S, α i) (∀ i : S, α i) R :=
@@ -93,7 +60,6 @@ def subsetMarginal [AddCommMonoid R] [∀ i, Fintype (α i)] (S : Finset ι)
     ρ ((Equiv.piEquivPiSubtypeProd (fun i : ι ↦ i ∈ S) α).symm (a, c))
       ((Equiv.piEquivPiSubtypeProd (fun i : ι ↦ i ∈ S) α).symm (b, c))
 
-/-- Definitional expansion of `Matrix.subsetMarginal`. -/
 theorem subsetMarginal_def [AddCommMonoid R] [∀ i, Fintype (α i)] (S : Finset ι)
     (ρ : Matrix (∀ i, α i) (∀ i, α i) R) :
     subsetMarginal S ρ = of fun a b ↦ ∑ c : ∀ i : {i : ι // i ∉ S}, α i,
@@ -114,15 +80,12 @@ theorem subsetMarginal_smul {S₀ : Type*} [AddCommMonoid R] [DistribSMul S₀ R
   ext a b
   simp [Finset.smul_sum]
 
-/-- Total trace of `subsetMarginal S ρ` equals `ρ.trace`. -/
 @[simp]
 theorem trace_subsetMarginal [AddCommMonoid R] [∀ i, Fintype (α i)] (S : Finset ι)
     (ρ : Matrix (∀ i, α i) (∀ i, α i) R) : (subsetMarginal S ρ).trace = ρ.trace := by
   simp only [Matrix.trace, Matrix.diag_apply, subsetMarginal_apply, ← Fintype.sum_prod_type']
   exact Equiv.sum_comp (Equiv.piEquivPiSubtypeProd (fun i : ι ↦ i ∈ S) α).symm fun σ ↦ ρ σ σ
 
-/-- **Schmidt purity identity**: for a pure state `ρ = |ψ⟩⟨ψ|`, the Hilbert–Schmidt norm squared
-of the reduced state on `S` equals that on `Sᶜ`. -/
 theorem trace_conjTranspose_mul_subsetMarginal_rankOneDensity {𝕜 : Type*} [RCLike 𝕜]
     [∀ i, Fintype (α i)] (S : Finset ι) (ψ : (∀ i, α i) → 𝕜) :
     ((subsetMarginal S (rankOneDensity ψ))ᴴ * subsetMarginal S (rankOneDensity ψ)).trace =
@@ -196,15 +159,11 @@ theorem trace_conjTranspose_mul_subsetMarginal_rankOneDensity {𝕜 : Type*} [RC
 
 end SubsetMarginal
 
-/-! ### 2. Single-site conditional expectations and shadow positivity -/
-
 section SiteTraceProj
 
 variable {ι 𝕜 : Type*} [DecidableEq ι]
   {α : ι → Type*} [∀ i, Fintype (α i)] [∀ i, DecidableEq (α i)] [RCLike 𝕜]
 
-/-- Single-site conditional expectation `P_i` on `Matrix (∀ j, α j) (∀ j, α j) 𝕜`, tracing out
-site `i` and replacing it with the maximally mixed operator `(card (α i))⁻¹ • 1`. -/
 def siteTraceProj (i : ι) :
     Matrix (∀ j, α j) (∀ j, α j) 𝕜 →ₗ[𝕜] Matrix (∀ j, α j) (∀ j, α j) 𝕜 where
   toFun M := of fun σ τ ↦
@@ -219,7 +178,6 @@ def siteTraceProj (i : ι) :
     ext σ τ
     by_cases h : σ i = τ i <;> simp [h, Finset.mul_sum, mul_left_comm]
 
-/-- Definitional expansion of `Matrix.siteTraceProj`. -/
 theorem siteTraceProj_def (i : ι) (M : Matrix (∀ j, α j) (∀ j, α j) 𝕜) :
     siteTraceProj (𝕜 := 𝕜) i M = of fun σ τ ↦
       if σ i = τ i then
@@ -236,7 +194,6 @@ theorem siteTraceProj_apply (i : ι) (M : Matrix (∀ j, α j) (∀ j, α j) �
           ∑ x : α i, M (Function.update σ i x) (Function.update τ i x)
       else 0 := by rfl
 
-/-- Distinct-site conditional expectations commute as linear operators. -/
 theorem commute_siteTraceProj (i j : ι) :
     Commute (siteTraceProj (α := α) (𝕜 := 𝕜) i) (siteTraceProj (α := α) (𝕜 := 𝕜) j) := by
   rw [Commute, SemiconjBy]
@@ -263,7 +220,6 @@ theorem commute_siteTraceProj (i j : ι) :
       simp [Function.update_of_ne hij, hi]
     · simp [hi, hj]
 
-/-- Each `siteTraceProj i` is idempotent whenever `α i` is nonempty. -/
 theorem siteTraceProj_comp_self [∀ j, Nonempty (α j)] (i : ι) :
     (siteTraceProj (α := α) (𝕜 := 𝕜) i) ∘ₗ (siteTraceProj (α := α) (𝕜 := 𝕜) i) =
       siteTraceProj (α := α) (𝕜 := 𝕜) i := by
@@ -289,7 +245,6 @@ section RainsShadow
 variable {ι 𝕜 : Type*} [Fintype ι] [DecidableEq ι]
   {α : ι → Type*} [∀ i, Fintype (α i)] [∀ i, DecidableEq (α i)] [RCLike 𝕜]
 
-/-- `siteTraceProj i` is self-adjoint for the Frobenius pairing `trace (Aᴴ * B)`. -/
 theorem trace_conjTranspose_mul_siteTraceProj (i : ι)
     (A B : Matrix (∀ j, α j) (∀ j, α j) 𝕜) :
     ((siteTraceProj i A)ᴴ * B).trace = (Aᴴ * siteTraceProj i B).trace := by
@@ -410,7 +365,6 @@ theorem trace_conjTranspose_mul_siteTraceProj (i : ι)
                 ∑ a : α i, B (e (a, τ')) (e (a, σ'))) := by rw [← Finset.mul_sum, mul_assoc]
   exact hL.trans hR.symm
 
-/-- Nonnegative real Frobenius norm squared identity: `0 ≤ RCLike.re (Xᴴ * X).trace`. -/
 private lemma re_trace_conjTranspose_mul_self_nonneg {m : Type*} [Fintype m]
     (X : Matrix m m 𝕜) : 0 ≤ RCLike.re (Xᴴ * X).trace := by
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
@@ -811,21 +765,16 @@ section RainsShadowPublic
 variable {ι 𝕜 : Type*} [Fintype ι] [DecidableEq ι]
   {α : ι → Type*} [∀ i, Fintype (α i)] [RCLike 𝕜]
 
-/-- **Alternating Rains shadow functional** of a multipartite operator `ρ` on subsystem `S`:
-`W_S(ρ) = Re ∑_{T ⊆ S} (-1)^{|S| - |T|} (∏_{j ∈ T} dim α_j) Tr((Tr_{Tᶜ} ρ)ᴴ (Tr_{Tᶜ} ρ))`. -/
 def rainsShadow (S : Finset ι) (ρ : Matrix (∀ i, α i) (∀ i, α i) 𝕜) : ℝ :=
   RCLike.re (∑ T ∈ S.powerset,
     ((-1 : 𝕜) ^ (S.card - T.card)) * (∏ j ∈ T, (Fintype.card (α j) : 𝕜)) *
       ((subsetMarginal T ρ)ᴴ * subsetMarginal T ρ).trace)
 
-/-- Definitional expansion of `Matrix.rainsShadow`. -/
 theorem rainsShadow_def (S : Finset ι) (ρ : Matrix (∀ i, α i) (∀ i, α i) 𝕜) :
     rainsShadow S ρ = RCLike.re (∑ T ∈ S.powerset,
       ((-1 : 𝕜) ^ (S.card - T.card)) * (∏ j ∈ T, (Fintype.card (α j) : 𝕜)) *
         ((subsetMarginal T ρ)ᴴ * subsetMarginal T ρ).trace) := by rfl
 
-/-- **Rains shadow positivity**: `0 ≤ Matrix.rainsShadow S ρ` for every subsystem `S` and matrix
-`ρ`. -/
 theorem rainsShadow_nonneg (S : Finset ι) (ρ : Matrix (∀ i, α i) (∀ i, α i) 𝕜) :
     0 ≤ rainsShadow S ρ := by
   classical
@@ -893,23 +842,17 @@ theorem rainsShadow_nonneg (S : Finset ι) (ρ : Matrix (∀ i, α i) (∀ i, α
 
 end RainsShadowPublic
 
-/-! ### 3. Pure AME states and the Scott even-valence bound -/
-
 section ScottBound
 
 variable {ι 𝕜 : Type*} [Fintype ι] [DecidableEq ι]
   {α : ι → Type*} [∀ i, Fintype (α i)] [∀ i, DecidableEq (α i)] [RCLike 𝕜]
 
-/-- A normalized pure state `ψ : (∀ i, α i) → 𝕜` is **absolutely maximally entangled** (AME)
-if every subsystem `S` of cardinality `|S| ≤ |ι| / 2` has maximally mixed reduced density
-operator `subsetMarginal S (rankOneDensity ψ) = (∏ i ∈ S, card (α i))⁻¹ • 1`. -/
 def IsPureAMEState (ψ : (∀ i, α i) → 𝕜) : Prop :=
   (∑ σ : ∀ i, α i, ψ σ * star (ψ σ) = 1) ∧
     ∀ S : Finset ι, 2 * S.card ≤ Fintype.card ι →
       subsetMarginal S (rankOneDensity ψ) =
         ((∏ i ∈ S, (Fintype.card (α i) : 𝕜))⁻¹) • 1
 
-/-- Definitional expansion of `Matrix.IsPureAMEState`. -/
 theorem isPureAMEState_def (ψ : (∀ i, α i) → 𝕜) :
     IsPureAMEState ψ =
       ((∑ σ : ∀ i, α i, ψ σ * star (ψ σ) = 1) ∧
@@ -942,8 +885,6 @@ private lemma alternating_sum_choose_eq_zero {m : ℕ} (hm : 0 < m) :
   rw [hrhs] at h
   exact h.symm
 
-/-- **Scott's even-valence bound**: an even-valence pure AME state across `n` subsystems of
-uniform local dimension `d ≥ 2` satisfies `n ≤ 2 * (d ^ 2 - 1)`. -/
 theorem scottBound_even {d : ℕ} (hd : 2 ≤ d) (hcard : ∀ i, Fintype.card (α i) = d)
     (heven : Even (Fintype.card ι)) {ψ : (∀ i, α i) → 𝕜} (hψ : IsPureAMEState ψ) :
     Fintype.card ι ≤ 2 * (d ^ 2 - 1) := by
@@ -1076,9 +1017,6 @@ theorem scottBound_even {d : ℕ} (hd : 2 ≤ d) (hcard : ∀ i, Fintype.card (�
       omega
     omega
 
-/-- **Scott's even-valence bound for unnormalized perfect states/tensors**: any nonzero state
-`ψ : (∀ i, α i) → 𝕜` on `n` subsystems of uniform local dimension `d ≥ 2` (`Even n`) whose
-marginals of size `≤ n / 2` are scalar multiples of the identity satisfies `n ≤ 2 * (d ^ 2 - 1)`. -/
 theorem scottBound_even_of_isPerfectTensor {d : ℕ} (hd : 2 ≤ d)
     (hcard : ∀ i, Fintype.card (α i) = d) (heven : Even (Fintype.card ι))
     {ψ : (∀ i, α i) → 𝕜} (hψ0 : ψ ≠ 0)
@@ -1149,8 +1087,6 @@ private lemma subsetMarginal_empty_rankOneDensity {ψ : (∀ i, α i) → 𝕜}
   simp only [rankOneDensity_apply, hσ]
   exact hnorm
 
-/-- Explicit non-vacuity witness for `d = 2, n = 2`: the qubit Bell state
-`(|00⟩ + |11⟩) / √2` is an `IsPureAMEState` across `Fin 2`. -/
 theorem exists_isPureAMEState_qubit_two :
     ∃ ψ : (Fin 2 → Fin 2) → 𝕜, IsPureAMEState ψ := by
   let a : 𝕜 := ((Real.sqrt 2 : ℝ)⁻¹ : 𝕜)
@@ -1289,8 +1225,6 @@ private lemma existsUnique_zmod3_codeword_of_ne {i j : Fin 4} (hij : i ≠ j) (u
   · exact False.elim (hij heq)
   · simpa only [and_left_comm] using existsUnique_zmod3_codeword_of_pair j i hgt v u
 
-/-- Explicit qutrit witness (`d = 3, n = 4`): the 4-qutrit `AME(4, 3)` state defined by the
-`ZMod 3` MDS code `[u, v, u + v, u + 2v]` is an `IsPureAMEState` across `Fin 4`. -/
 theorem exists_isPureAMEState_qutrit_four :
     ∃ ψ : (Fin 4 → ZMod 3) → 𝕜, IsPureAMEState ψ := by
   let a : 𝕜 := (3 : 𝕜)⁻¹

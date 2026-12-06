@@ -5,6 +5,7 @@ Source: lean/OAI/Geometry/PlaneColoring/Lattice.lean
 PhysProof changes: namespace and import paths; Lean 4.30 compatibility.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.Normed.Ring.Lemmas
 import Mathlib.Data.Int.Star
@@ -12,17 +13,15 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic
 import Mathlib.Tactic.LinearCombination.Lemmas
 
-namespace PhysProof
-
 /-! Integer arithmetic for the classical seven-color triangular lattice. -/
+
+namespace PhysProof
 
 namespace PlaneColoring
 namespace SevenLattice
 
-/-- Squared Euclidean norm in a triangular lattice of unit spacing. -/
 def normSq (a b : ℤ) : ℤ := a ^ 2 + a * b + b ^ 2
 
-/-- The index-seven coloring of triangular-lattice sites. -/
 def color (a b : ℤ) : ZMod 7 := (a : ZMod 7) + 3 * (b : ZMod 7)
 
 lemma normSq_nonneg (a b : ℤ) : 0 ≤ normSq a b := by
@@ -66,7 +65,6 @@ lemma same_color_separation {a b c d : ℤ} (hc : color a b = color c d)
   apply hne
   apply Prod.ext <;> omega
 
-/-- The colors can be used directly as the `Fin 7` target of a coloring. -/
 def colorFin (a b : ℤ) : Fin 7 := color a b
 
 lemma colorFin_injective_value {a b c d : ℤ}

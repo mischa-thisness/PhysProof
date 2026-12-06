@@ -18,26 +18,7 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.EquivariantMomentMap.Basic
 
 import TauCeti.Geometry.Lie.InvariantVectorField.Commutation
 
-/-!
-# Left-Invariant Differential Forms, Symplectic Lie Groups, and Holonomy
-
-Real manifold-level differential geometry of left-invariant differential forms on finite-dimensional
-smooth real Lie groups `G` with Lie algebra `𝔤 = GroupLieAlgebra I G`.
-
-## Main results
-
-- **Left-invariant forms & Chevalley--Eilenberg**: `TauCeti.SmoothForm.IsLeftInvariant`,
-  `TauCeti.leftInvariantOneForm`, `TauCeti.leftInvariantTwoForm`, Maurer--Cartan and
-  Chevalley--Eilenberg exterior derivative formulas, and `isSymplectic` iff
-  `LinearMap.IsSymplecticLieAlgebra`.
-- **Symplectic, Frobenius & Hamiltonian Lie groups**: `TauCeti.IsSymplecticLieGroup`,
-  `TauCeti.IsFrobeniusLieGroup`, `TauCeti.IsHamiltonianSymplecticLieGroup`,
-  `TauCeti.IsMomentumCocycle`, local-diffeomorphism moment maps, and discrete closed zero subgroups.
-- **Existence, affine holonomy & Chu identities**: existence for simply connected and Frobenius
-  symplectic Lie groups, `TauCeti.affineCocycleRep`, `TauCeti.holonomyRep`, the Holonomy Triviality
-  Theorem (`TauCeti.isHamiltonianSymplecticLieGroup_iff_holonomyRep_eq_one`), Chu affine-map
-  derivative identities, the compact obstruction, and 2-torus / universal-cover witnesses.
--/
+/-! Left-Invariant Differential Forms, Symplectic Lie Groups, and Holonomy — Real manifold-level differential geometry of left-invariant differential forms on finite-dimensional. -/
 
 @[expose] public section
 
@@ -60,24 +41,19 @@ private lemma update_vec1 {α : Type*} (a b : α) : Function.update ![a] 0 b = !
 variable {E H G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace G] [ChartedSpace H G] [Group G]
 
-/-! ### 1. Left-Invariant Smooth Differential Forms and Chevalley--Eilenberg Formulas -/
-
 section LeftInvariantForms
 
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {k : ℕ} [LieGroup I ∞ G]
 
 namespace SmoothForm
 
-/-- A smooth `k`-form `φ` on `G` is *left-invariant* if pullback by every `L_g` fixes `φ`. -/
 def IsLeftInvariant (φ : SmoothForm I G F k) : Prop :=
   ∀ g : G, SmoothForm.mpullback (g * ·) contMDiff_mul_left φ = φ
 
-/-- Characterization of `TauCeti.SmoothForm.IsLeftInvariant` via smooth pullback. -/
 @[simp, grind =]
 theorem isLeftInvariant_iff {φ : SmoothForm I G F k} :
     φ.IsLeftInvariant ↔ ∀ g : G, SmoothForm.mpullback (g * ·) contMDiff_mul_left φ = φ := Iff.rfl
 
-/-- `φ` is left-invariant iff its evaluation on left-invariant vector fields is constant. -/
 theorem isLeftInvariant_iff_apply_mulInvariantVectorField {φ : SmoothForm I G F k} :
     φ.IsLeftInvariant ↔ ∀ (g : G) (X : Fin k → GroupLieAlgebra I G),
       φ.1 g (fun i ↦ mulInvariantVectorField (X i) g) = φ.1 1 X := by
@@ -92,7 +68,6 @@ theorem isLeftInvariant_iff_apply_mulInvariantVectorField {φ : SmoothForm I G F
       funext fun i ↦ (hX i).symm]
     simp only [mfderiv_mul_left_mulInvariantVectorField, h (g * x) X, h x X]
 
-/-- `φ` is left-invariant iff its value at `g` pulls back from `1` along `d(L_{g⁻¹})_g`. -/
 theorem isLeftInvariant_iff_apply_mfderiv_inv_mul {φ : SmoothForm I G F k} :
     φ.IsLeftInvariant ↔ ∀ (g : G) (v : Fin k → TangentSpace I g),
       φ.1 g v = φ.1 1 (fun i ↦ mfderiv I I (g⁻¹ * ·) g (v i)) := by
@@ -103,7 +78,6 @@ theorem isLeftInvariant_iff_apply_mfderiv_inv_mul {φ : SmoothForm I G F k} :
     exact h g _
   · rw [h g]; congr 1; funext i; exact mfderiv_inv_mul_mulInvariantVectorField (X i) g
 
-/-- Evaluating a left-invariant smooth `2`-form on left-invariant vector fields recovers `σ₁`. -/
 theorem IsLeftInvariant.eval₂_mulInvariantVectorField {σ : SmoothTwoForm I G}
     (hσ : σ.IsLeftInvariant) (g : G) (X Y : GroupLieAlgebra I G) :
     σ.eval₂ g (mulInvariantVectorField X g) (mulInvariantVectorField Y g) =
@@ -113,12 +87,10 @@ theorem IsLeftInvariant.eval₂_mulInvariantVectorField {σ : SmoothTwoForm I G}
   rw [SmoothBundleForm.eval₂_apply, SmoothForm.bilinFormAt_apply, SmoothBundleForm.eval₂_apply]
   exact h
 
-/-- The exterior derivative of a left-invariant smooth form is left-invariant. -/
 theorem IsLeftInvariant.mextDerivₗ {φ : SmoothForm I G F k} (hφ : φ.IsLeftInvariant) :
     (TauCeti.mextDerivₗ I k φ).IsLeftInvariant := fun g ↦ by
   rw [← SmoothForm.mextDerivₗ_mpullback, hφ g]
 
-/-- The Lie derivative of any left-invariant smooth `k`-form along `ξ⁻` vanishes identically. -/
 theorem IsLeftInvariant.mlieDerivForm_mulRightInvariantVectorField_eq_zero [FiniteDimensional ℝ E]
     {φ : SmoothForm I G F k} (hφ : φ.IsLeftInvariant) (ξ : GroupLieAlgebra I G) :
     mlieDerivForm (mulRightInvariantVectorField (I := I) ξ) φ.1 = 0 := by
@@ -134,7 +106,6 @@ theorem IsLeftInvariant.mlieDerivForm_mulRightInvariantVectorField_eq_zero [Fini
   rw [Lie.mlieBracket_mulRightInvariantVectorField_mulInvariantVectorField, Pi.zero_apply]
   exact (φ.1 g).map_coord_zero i (Function.update_self i 0 _)
 
-/-- A left-invariant smooth `2`-form is nondegenerate iff its value at `1` is nondegenerate. -/
 theorem IsLeftInvariant.isNondegenerate_iff_bilinFormAt_one {σ : SmoothTwoForm I G}
     (hσ : σ.IsLeftInvariant) : σ.IsNondegenerate ↔ (σ.bilinFormAt 1).Nondegenerate := by
   refine ⟨fun h ↦ h.nondegenerate_bilinFormAt 1,
@@ -174,7 +145,6 @@ variable [FiniteDimensional ℝ E]
 
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 
-/-- The left-invariant smooth `k`-form on `G` determined by `A : 𝔤 [⋀^Fin k]→L[ℝ] F`. -/
 def leftInvariantForm (A : GroupLieAlgebra I G [⋀^Fin k]→L[ℝ] F) : SmoothForm I G F k :=
   ⟨fun g ↦ A.compContinuousLinearMap (mfderiv I I (g⁻¹ * ·) g), by
     refine IsSmoothForm.mem_smoothBundleForms <|
@@ -185,48 +155,40 @@ def leftInvariantForm (A : GroupLieAlgebra I G [⋀^Fin k]→L[ℝ] F) : SmoothF
       ((ev.contDiff (n := ∞)).comp_contMDiffAt
         (contMDiffAt_mfderiv_inv_mul_comp_symmL (I := I) (G := G) x₀))⟩
 
-/-- Evaluation of `leftInvariantForm A` at `g`. -/
 @[simp, grind =]
 theorem leftInvariantForm_apply (A : GroupLieAlgebra I G [⋀^Fin k]→L[ℝ] F) (g : G)
     (v : Fin k → TangentSpace I g) :
     (leftInvariantForm A).1 g v = A (fun i ↦ mfderiv I I (g⁻¹ * ·) g (v i)) := rfl
 
-/-- Every `leftInvariantForm A` is left-invariant. -/
 theorem isLeftInvariant_leftInvariantForm (A : GroupLieAlgebra I G [⋀^Fin k]→L[ℝ] F) :
     (leftInvariantForm A).IsLeftInvariant :=
   SmoothForm.isLeftInvariant_iff_apply_mulInvariantVectorField.mpr fun g X ↦ by
     simp only [leftInvariantForm_apply, mfderiv_inv_mul_mulInvariantVectorField]
     congr 1; funext i; rw [show ((1 : G)⁻¹ * ·) = id by funext y; simp, mfderiv_id]; rfl
 
-/-- The left-invariant smooth `1`-form on `G` generated by `α : Module.Dual ℝ 𝔤`. -/
 def leftInvariantOneForm (α : Module.Dual ℝ (GroupLieAlgebra I G)) : SmoothForm I G ℝ 1 :=
   leftInvariantForm (ContinuousAlternatingMap.ofSubsingleton ℝ (GroupLieAlgebra I G) ℝ (0 : Fin 1)
     (LinearMap.toContinuousLinearMap (show E →ₗ[ℝ] ℝ from α)))
 
-/-- Evaluation of `leftInvariantOneForm α` at `g`. -/
 @[simp, grind =]
 theorem leftInvariantOneForm_apply (α : Module.Dual ℝ (GroupLieAlgebra I G)) (g : G)
     (v : TangentSpace I g) : (leftInvariantOneForm α).1 g ![v] = α (mfderiv I I (g⁻¹ * ·) g v) :=
   rfl
 
-/-- Value of `leftInvariantOneForm α` at the identity. -/
 @[grind =]
 theorem leftInvariantOneForm_one (α : Module.Dual ℝ (GroupLieAlgebra I G))
     (X : GroupLieAlgebra I G) : (leftInvariantOneForm α).1 1 ![X] = α X := by
   rw [leftInvariantOneForm_apply, show ((1 : G)⁻¹ * ·) = id by funext y; simp, mfderiv_id]; rfl
 
-/-- Evaluating `leftInvariantOneForm α` on a left-invariant vector field recovers `α`. -/
 @[grind =]
 theorem leftInvariantOneForm_mulInvariantVectorField (α : Module.Dual ℝ (GroupLieAlgebra I G))
     (g : G) (X : GroupLieAlgebra I G) :
     (leftInvariantOneForm α).1 g ![mulInvariantVectorField X g] = α X := by
   rw [leftInvariantOneForm_apply, mfderiv_inv_mul_mulInvariantVectorField]
 
-/-- Every `leftInvariantOneForm α` is left-invariant. -/
 theorem isLeftInvariant_leftInvariantOneForm (α : Module.Dual ℝ (GroupLieAlgebra I G)) :
     (leftInvariantOneForm α).IsLeftInvariant := isLeftInvariant_leftInvariantForm _
 
-/-- Package an alternating bilinear form on `𝔤` as a continuous alternating `2`-form. -/
 def bilinToContinuousAlternatingMap (Ω : LinearMap.BilinForm ℝ (GroupLieAlgebra I G))
     (hΩ : Ω.IsAlt) : GroupLieAlgebra I G [⋀^Fin 2]→L[ℝ] ℝ where
   toFun v := Ω (v 0) (v 1)
@@ -245,11 +207,9 @@ def bilinToContinuousAlternatingMap (Ω : LinearMap.BilinForm ℝ (GroupLieAlgeb
     · exact hv.symm ▸ hΩ (v 0)
     · exact absurd rfl hij
 
-/-- The left-invariant smooth `2`-form on `G` generated by an alternating bilinear form `Ω`. -/
 def leftInvariantTwoForm (Ω : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)) (hΩ : Ω.IsAlt) :
     SmoothTwoForm I G := leftInvariantForm (bilinToContinuousAlternatingMap Ω hΩ)
 
-/-- Evaluation of `leftInvariantTwoForm Ω hΩ` at `g`. -/
 @[grind =]
 theorem leftInvariantTwoForm_eval₂ (Ω : LinearMap.BilinForm ℝ (GroupLieAlgebra I G))
     (hΩ : Ω.IsAlt) (g : G) (v w : TangentSpace I g) :
@@ -257,14 +217,12 @@ theorem leftInvariantTwoForm_eval₂ (Ω : LinearMap.BilinForm ℝ (GroupLieAlge
       Ω (mfderiv I I (g⁻¹ * ·) g v) (mfderiv I I (g⁻¹ * ·) g w) := by
   rw [SmoothBundleForm.eval₂_apply, leftInvariantTwoForm, leftInvariantForm_apply]; rfl
 
-/-- Value of `leftInvariantTwoForm Ω hΩ` at the identity. -/
 @[simp, grind =]
 theorem leftInvariantTwoForm_bilinFormAt_one (Ω : LinearMap.BilinForm ℝ (GroupLieAlgebra I G))
     (hΩ : Ω.IsAlt) : (leftInvariantTwoForm Ω hΩ).bilinFormAt 1 = Ω := by
   ext X Y; rw [SmoothForm.bilinFormAt_apply, leftInvariantTwoForm_eval₂,
     show ((1 : G)⁻¹ * ·) = id by funext y; simp, mfderiv_id]; rfl
 
-/-- Evaluating `leftInvariantTwoForm Ω hΩ` on left-invariant vector fields recovers `Ω`. -/
 @[grind =]
 theorem leftInvariantTwoForm_mulInvariantVectorField
     (Ω : LinearMap.BilinForm ℝ (GroupLieAlgebra I G)) (hΩ : Ω.IsAlt)
@@ -274,7 +232,6 @@ theorem leftInvariantTwoForm_mulInvariantVectorField
   rw [leftInvariantTwoForm_eval₂, mfderiv_inv_mul_mulInvariantVectorField,
     mfderiv_inv_mul_mulInvariantVectorField]
 
-/-- Every `leftInvariantTwoForm Ω hΩ` is left-invariant. -/
 theorem isLeftInvariant_leftInvariantTwoForm (Ω : LinearMap.BilinForm ℝ (GroupLieAlgebra I G))
     (hΩ : Ω.IsAlt) : (leftInvariantTwoForm Ω hΩ).IsLeftInvariant :=
   isLeftInvariant_leftInvariantForm _
@@ -284,7 +241,6 @@ private lemma mlieBracket_mulInvariant_apply (g : G) (A B : GroupLieAlgebra I G)
       mulInvariantVectorField ⁅A, B⁆ g := by
   rw [GroupLieAlgebra.bracket_def, ← mulInvariantVector_mlieBracket, mulInvariantVectorField_one]
 
-/-- **Maurer--Cartan formula**: `(dν)_g(X⁺_g, Y⁺_g) = -ν_1([X, Y])` for left-invariant `ν`. -/
 theorem SmoothForm.IsLeftInvariant.mextDeriv_one_mulInvariantVectorField {ν : SmoothForm I G ℝ 1}
     (hν : ν.IsLeftInvariant) (g : G) (X Y : GroupLieAlgebra I G) :
     mextDeriv ν.1 g ![mulInvariantVectorField X g, mulInvariantVectorField Y g] =
@@ -299,7 +255,6 @@ theorem SmoothForm.IsLeftInvariant.mextDeriv_one_mulInvariantVectorField {ν : S
   rw [hconst Y, hconst X, mvfderiv_const, mvfderiv_const, zero_apply, zero_apply, sub_zero,
     zero_sub, mlieBracket_mulInvariant_apply, congrFun (hconst _) g]
 
-/-- **Chevalley--Eilenberg formula**: `(dσ)_g(X⁺_g, Y⁺_g, Z⁺_g) = -∑_{cyc} σ₁([X, Y], Z)`. -/
 theorem SmoothForm.IsLeftInvariant.mextDeriv_two_mulInvariantVectorField {σ : SmoothTwoForm I G}
     (hσ : σ.IsLeftInvariant) (g : G) (X Y Z : GroupLieAlgebra I G) :
     mextDeriv σ.1 g
@@ -321,7 +276,6 @@ theorem SmoothForm.IsLeftInvariant.mextDeriv_two_mulInvariantVectorField {σ : S
     hσ.eval₂_mulInvariantVectorField g ⁅Y, Z⁆ X, ← lie_skew Z X, map_neg, LinearMap.neg_apply]
   ring
 
-/-- A left-invariant smooth `2`-form is closed iff its value at `1` is a Lie `2`-cocycle. -/
 theorem SmoothForm.IsLeftInvariant.isClosed_iff_isLieTwoCocycle {σ : SmoothTwoForm I G}
     (hσ : σ.IsLeftInvariant) : σ.IsClosed ↔ (σ.bilinFormAt 1).IsLieTwoCocycle := by
   rw [SmoothForm.isClosed_iff_forall_mextDeriv_apply_eq_zero,
@@ -340,7 +294,6 @@ theorem SmoothForm.IsLeftInvariant.isClosed_iff_isLieTwoCocycle {σ : SmoothTwoF
       mulInvariantVectorField Z g] from funext fun i ↦ by fin_cases i <;> simp [hX, hY, hZ],
       hσ.mextDeriv_two_mulInvariantVectorField g X Y Z, h X Y Z, neg_zero]; rfl
 
-/-- A left-invariant smooth `2`-form is symplectic iff `(𝔤, σ₁)` is a symplectic Lie algebra. -/
 theorem SmoothForm.IsLeftInvariant.isSymplectic_iff_isSymplecticLieAlgebra {σ : SmoothTwoForm I G}
     (hσ : σ.IsLeftInvariant) :
     σ.IsSymplectic ↔ LinearMap.IsSymplecticLieAlgebra (LieAlgebra.lieBracket ℝ
@@ -354,15 +307,12 @@ end FiniteDimConstructors
 
 end LeftInvariantForms
 
-/-! ### 2. Symplectic, Frobenius, and Hamiltonian Symplectic Lie Groups & Momentum-Cocycles -/
-
 section SymplecticLieGroups
 
 variable [LieGroup I ∞ G]
 
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 
-/-- Right-invariant vector fields express via left-invariant ones: `ξ⁻_g = (Ad_{g⁻¹} ξ)⁺_g`. -/
 theorem mulRightInvariantVectorField_eq_mulInvariantVectorField
     (ξ : GroupLieAlgebra I G) (g : G) :
     mulRightInvariantVectorField (I := I) ξ g =
@@ -370,27 +320,21 @@ theorem mulRightInvariantVectorField_eq_mulInvariantVectorField
   have h := Lie.mfderiv_mul_right_mulInvariantVectorField (I := I) g 1 ξ
   rw [mulInvariantVectorField_one, one_mul] at h; rw [mulRightInvariantVectorField_apply]; exact h
 
-/-- A Lie group `(G, σ)` is a *symplectic Lie group* if `σ` is left-invariant and symplectic. -/
 def IsSymplecticLieGroup (σ : SmoothTwoForm I G) : Prop := σ.IsLeftInvariant ∧ σ.IsSymplectic
 
-/-- Characterization of `TauCeti.IsSymplecticLieGroup`. -/
 @[simp, grind =]
 theorem isSymplecticLieGroup_iff {σ : SmoothTwoForm I G} :
     IsSymplecticLieGroup σ ↔ σ.IsLeftInvariant ∧ σ.IsSymplectic := Iff.rfl
 
-/-- A Lie group `(G, σ)` is *Frobenius* if `σ` is nondegenerate and equals `dν` for left-invariant
-`ν`. -/
 def IsFrobeniusLieGroup (σ : SmoothTwoForm I G) : Prop :=
   σ.IsNondegenerate ∧ ∃ ν : SmoothForm I G ℝ 1, ν.IsLeftInvariant ∧ mextDeriv ν.1 = σ.1
 
-/-- Characterization of `TauCeti.IsFrobeniusLieGroup`. -/
 @[simp, grind =]
 theorem isFrobeniusLieGroup_iff {σ : SmoothTwoForm I G} :
     IsFrobeniusLieGroup σ ↔
       σ.IsNondegenerate ∧ ∃ ν : SmoothForm I G ℝ 1, ν.IsLeftInvariant ∧ mextDeriv ν.1 = σ.1 :=
   Iff.rfl
 
-/-- Every Frobenius Lie group is a symplectic Lie group. -/
 theorem IsFrobeniusLieGroup.isSymplecticLieGroup {σ : SmoothTwoForm I G}
     (h : IsFrobeniusLieGroup σ) : IsSymplecticLieGroup σ := by
   obtain ⟨hnd, ν, hν, hνσ⟩ := h
@@ -402,13 +346,11 @@ section FiniteDimMomentum
 
 variable [FiniteDimensional ℝ E]
 
-/-- A symplectic Lie group `(G, σ)` is *Hamiltonian* if left translation admits a moment map. -/
 def IsHamiltonianSymplecticLieGroup (σ : SmoothTwoForm I G) : Prop :=
   IsSymplecticLieGroup σ ∧
     ∃ J : G → Module.Dual ℝ (GroupLieAlgebra I G),
       σ.IsMomentMap (InfinitesimalAction.fundamental I G I G) J
 
-/-- Characterization of `TauCeti.IsHamiltonianSymplecticLieGroup`. -/
 @[simp, grind =]
 theorem isHamiltonianSymplecticLieGroup_iff {σ : SmoothTwoForm I G} :
     IsHamiltonianSymplecticLieGroup σ ↔
@@ -416,13 +358,11 @@ theorem isHamiltonianSymplecticLieGroup_iff {σ : SmoothTwoForm I G} :
         ∃ J : G → Module.Dual ℝ (GroupLieAlgebra I G),
           σ.IsMomentMap (InfinitesimalAction.fundamental I G I G) J := Iff.rfl
 
-/-- A *momentum-cocycle* is a moment map `J : G → 𝔤*` for `L_G` with `momentDefect J g h = J g`. -/
 def IsMomentumCocycle (σ : SmoothTwoForm I G)
     (J : G → Module.Dual ℝ (GroupLieAlgebra I G)) : Prop :=
   σ.IsMomentMap (InfinitesimalAction.fundamental I G I G) J ∧
     ∀ g h : G, momentDefect J g h = J g
 
-/-- Characterization of `TauCeti.IsMomentumCocycle`. -/
 @[simp, grind =]
 theorem isMomentumCocycle_iff {σ : SmoothTwoForm I G}
     {J : G → Module.Dual ℝ (GroupLieAlgebra I G)} :
@@ -432,18 +372,15 @@ theorem isMomentumCocycle_iff {σ : SmoothTwoForm I G}
 
 variable {σ : SmoothTwoForm I G} {J : G → Module.Dual ℝ (GroupLieAlgebra I G)}
 
-/-- Every momentum-cocycle vanishes at the identity. -/
 theorem IsMomentumCocycle.apply_one (hJ : IsMomentumCocycle σ J) : J 1 = 0 := by
   have h := hJ.2 1 1
   simp only [momentDefect_def, smul_eq_mul, mul_one, map_one, one_apply_eq_self, sub_self] at h
   exact h.symm
 
-/-- **The momentum-cocycle identity**: `J (g * h) = J g + Ad*_g (J h)`. -/
 theorem IsMomentumCocycle.apply_mul (hJ : IsMomentumCocycle σ J) (g h : G) :
     J (g * h) = J g + Lie.coadjointRepresentation ℝ I G g (J h) := by
   have hd := hJ.2 g h; rw [momentDefect_def, smul_eq_mul] at hd; exact eq_add_of_sub_eq hd
 
-/-- On a connected Lie group, a momentum-cocycle is uniquely determined by `σ`. -/
 theorem IsMomentumCocycle.eq_of_isMomentumCocycle [PreconnectedSpace G]
     {J₁ J₂ : G → Module.Dual ℝ (GroupLieAlgebra I G)}
     (h₁ : IsMomentumCocycle σ J₁) (h₂ : IsMomentumCocycle σ J₂) : J₁ = J₂ := by
@@ -452,7 +389,6 @@ theorem IsMomentumCocycle.eq_of_isMomentumCocycle [PreconnectedSpace G]
     have h1 := congrFun hν 1; rw [h₁.apply_one, h₂.apply_one, zero_add] at h1; exact h1.symm
   funext g; rw [congrFun hν g, hν0, add_zero]
 
-/-- On a connected Lie group with left-invariant `σ`, `g ↦ J g - J 1` is a momentum-cocycle. -/
 theorem SmoothTwoForm.IsMomentMap.isMomentumCocycle_sub_one [PreconnectedSpace G]
     (hσ : σ.IsLeftInvariant) (hJ : σ.IsMomentMap (InfinitesimalAction.fundamental I G I G) J) :
     IsMomentumCocycle σ (fun g ↦ J g - J 1) := by
@@ -462,25 +398,21 @@ theorem SmoothTwoForm.IsMomentMap.isMomentumCocycle_sub_one [PreconnectedSpace G
     simpa [momentDefect_def, smul_eq_mul, mul_one, sub_self, map_zero, sub_zero] using
       hJ'.momentDefect_eq (hσ g) h 1⟩
 
-/-- On a connected Lie group with left-invariant `σ`, a moment map is a cocycle iff `J 1 = 0`. -/
 theorem isMomentumCocycle_iff_apply_one [PreconnectedSpace G] (hσ : σ.IsLeftInvariant) :
     IsMomentumCocycle σ J ↔
       σ.IsMomentMap (InfinitesimalAction.fundamental I G I G) J ∧ J 1 = 0 :=
   ⟨fun h ↦ ⟨h.1, h.apply_one⟩, fun ⟨hJ, h1⟩ ↦ by
     simpa [h1, sub_zero] using hJ.isMomentumCocycle_sub_one hσ⟩
 
-/-- A connected symplectic Lie group is Hamiltonian iff it admits a momentum-cocycle. -/
 theorem isHamiltonianSymplecticLieGroup_iff_exists_isMomentumCocycle [PreconnectedSpace G] :
     IsHamiltonianSymplecticLieGroup σ ↔ IsSymplecticLieGroup σ ∧ ∃ J, IsMomentumCocycle σ J :=
   ⟨fun ⟨hσ, J, hJ⟩ ↦ ⟨hσ, fun g ↦ J g - J 1, hJ.isMomentumCocycle_sub_one hσ.1⟩,
     fun ⟨hσ, J, hJ⟩ ↦ ⟨hσ, J, hJ.1⟩⟩
 
 omit [LieGroup I ∞ G] in
-/-- Package a moment map `J : G → 𝔤*` as a map into `StrongDual ℝ E`. -/
 def momentMapStrongDual (J : G → Module.Dual ℝ (GroupLieAlgebra I G)) (g : G) :
     StrongDual ℝ E := LinearMap.toContinuousLinearMap (show E →ₗ[ℝ] ℝ from J g)
 
-/-- The differential of a moment map for `L_G` on a nondegenerate `2`-form is bijective. -/
 theorem SmoothTwoForm.IsMomentMap.differential_bijective_of_isNondegenerate
     (hnd : σ.IsNondegenerate) (hJ : σ.IsMomentMap (InfinitesimalAction.fundamental I G I G) J)
     (g : G) : Function.Bijective (hJ.differential g) := by
@@ -504,13 +436,11 @@ theorem SmoothTwoForm.IsMomentMap.differential_bijective_of_isNondegenerate
   exact ⟨hinj, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
     (by rw [Subspace.dual_finrank_eq]; rfl)).mp hinj⟩
 
-/-- The differential of a moment map for left translation as `T_g G ≃ₗ[ℝ] 𝔤*`. -/
 def SmoothTwoForm.IsMomentMap.differentialEquiv (hnd : σ.IsNondegenerate)
     (hJ : σ.IsMomentMap (InfinitesimalAction.fundamental I G I G) J) (g : G) :
     TangentSpace I g ≃ₗ[ℝ] Module.Dual ℝ (GroupLieAlgebra I G) :=
   LinearEquiv.ofBijective (hJ.differential g) (hJ.differential_bijective_of_isNondegenerate hnd g)
 
-/-- The `StrongDual`-valued version of a moment map is smooth. -/
 theorem SmoothTwoForm.IsMomentMap.contMDiff_momentMapStrongDual
     (hJ : σ.IsMomentMap (InfinitesimalAction.fundamental I G I G) J) :
     ContMDiff I 𝓘(ℝ, StrongDual ℝ E) ∞ (momentMapStrongDual J) := by
@@ -525,7 +455,6 @@ theorem SmoothTwoForm.IsMomentMap.contMDiff_momentMapStrongDual
     exact Finset.sum_congr rfl fun i _ ↦ mul_comm _ _]
   exact ContMDiff.sum fun i _ ↦ (hJ.contMDiff (b i)).smul contMDiff_const
 
-/-- Every moment map for `L_G` on a nondegenerate `2`-form is a local diffeomorphism. -/
 theorem SmoothTwoForm.IsMomentMap.isLocalDiffeomorph_momentMapStrongDual [BoundarylessManifold I G]
     (hnd : σ.IsNondegenerate) (hJ : σ.IsMomentMap (InfinitesimalAction.fundamental I G I G) J) :
     IsLocalDiffeomorph I 𝓘(ℝ, StrongDual ℝ E) ∞ (momentMapStrongDual J) := by
@@ -546,7 +475,6 @@ theorem SmoothTwoForm.IsMomentMap.isLocalDiffeomorph_momentMapStrongDual [Bounda
   rw [show toStrong (hJ.differential g v) ξ = hJ.differential g v ξ' from rfl,
     hJ.differential_apply, mvfderiv_apply_eq_mfderiv_apply, heval.mfderiv]; rfl
 
-/-- The zero locus `D = {g ∈ G | J g = 0}` of a momentum-cocycle is a subgroup of `G`. -/
 def IsMomentumCocycle.zeroSubgroup (hJ : IsMomentumCocycle σ J) : Subgroup G where
   carrier := {g | J g = 0}
   one_mem' := hJ.apply_one
@@ -557,12 +485,10 @@ def IsMomentumCocycle.zeroSubgroup (hJ : IsMomentumCocycle σ J) : Subgroup G wh
     simpa [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_zero] using
       congrArg (Lie.coadjointRepresentation ℝ I G a⁻¹) h1
 
-/-- Membership in `zeroSubgroup` is vanishing of the momentum-cocycle. -/
 @[simp, grind =]
 theorem IsMomentumCocycle.mem_zeroSubgroup_iff (hJ : IsMomentumCocycle σ J) (g : G) :
     g ∈ hJ.zeroSubgroup ↔ J g = 0 := Iff.rfl
 
-/-- The zero subgroup of a momentum-cocycle is closed in `G`. -/
 theorem IsMomentumCocycle.isClosed_zeroSubgroup (hJ : IsMomentumCocycle σ J) :
     IsClosed (hJ.zeroSubgroup : Set G) := by
   rw [show (hJ.zeroSubgroup : Set G) = momentMapStrongDual J ⁻¹' {0} from Set.ext fun g ↦ by
@@ -571,7 +497,6 @@ theorem IsMomentumCocycle.isClosed_zeroSubgroup (hJ : IsMomentumCocycle σ J) :
       fun h ↦ by ext v; exact DFunLike.congr_fun h v⟩]
   exact isClosed_singleton.preimage hJ.1.contMDiff_momentMapStrongDual.continuous
 
-/-- The zero subgroup of a momentum-cocycle on a nondegenerate `2`-form is discrete. -/
 theorem IsMomentumCocycle.discreteTopology_zeroSubgroup [BoundarylessManifold I G]
     (hnd : σ.IsNondegenerate) (hJ : IsMomentumCocycle σ J) : DiscreteTopology hJ.zeroSubgroup := by
   rw [discreteTopology_iff_isOpen_singleton]; rintro ⟨g, hg⟩
@@ -587,15 +512,12 @@ end FiniteDimMomentum
 
 end SymplecticLieGroups
 
-/-! ### 3. Simply Connected and Frobenius Symplectic Lie Groups Are Hamiltonian -/
-
 section Existence
 
 variable [LieGroup I ∞ G]
 
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 
-/-- Every simply connected symplectic Lie group admits a unique momentum-cocycle. -/
 theorem IsSymplecticLieGroup.existsUnique_isMomentumCocycle_of_simplyConnectedSpace
     [FiniteDimensional ℝ E] [SimplyConnectedSpace G] [T2Space G] {σ : SmoothTwoForm I G}
     (hσ : IsSymplecticLieGroup σ) :
@@ -652,13 +574,11 @@ theorem IsSymplecticLieGroup.existsUnique_isMomentumCocycle_of_simplyConnectedSp
       by ext ξ; simp [J, hf_one]⟩
   exact ⟨J, hJ, fun J' hJ' ↦ hJ'.eq_of_isMomentumCocycle hJ⟩
 
-/-- Every simply connected symplectic Lie group is Hamiltonian. -/
 theorem IsSymplecticLieGroup.isHamiltonianSymplecticLieGroup_of_simplyConnectedSpace
     [FiniteDimensional ℝ E] [SimplyConnectedSpace G] [T2Space G] {σ : SmoothTwoForm I G}
     (hσ : IsSymplecticLieGroup σ) : IsHamiltonianSymplecticLieGroup σ :=
   let ⟨J, hJ, _⟩ := hσ.existsUnique_isMomentumCocycle_of_simplyConnectedSpace; ⟨hσ, J, hJ.1⟩
 
-/-- The canonical coadjoint-equivariant moment map `J_ν(g)(ξ) = -ν_g(ξ⁻_g)` for a `1`-form `ν`. -/
 def frobeniusMomentMap (ν : SmoothForm I G ℝ 1) (g : G) : Module.Dual ℝ (GroupLieAlgebra I G) where
   toFun ξ := -ν.1 g ![mulRightInvariantVectorField (I := I) ξ g]
   map_add' ξ η := by
@@ -677,12 +597,10 @@ def frobeniusMomentMap (ν : SmoothForm I G ℝ 1) (g : G) : Module.Dual ℝ (Gr
         simp only [mulRightInvariantVectorField_apply, map_smul]; rfl] at h
     rw [h, RingHom.id_apply, smul_eq_mul, smul_eq_mul, mul_neg]
 
-/-- Evaluation of `frobeniusMomentMap`. -/
 @[simp, grind =]
 theorem frobeniusMomentMap_apply (ν : SmoothForm I G ℝ 1) (g : G) (ξ : GroupLieAlgebra I G) :
     frobeniusMomentMap ν g ξ = -ν.1 g ![mulRightInvariantVectorField (I := I) ξ g] := rfl
 
-/-- For a left-invariant `1`-form `ν`, `frobeniusMomentMap ν g = Ad*_g (frobeniusMomentMap ν 1)`. -/
 theorem frobeniusMomentMap_eq_coadjointRepresentation {ν : SmoothForm I G ℝ 1}
     (hν : ν.IsLeftInvariant) (g : G) :
     frobeniusMomentMap ν g = Lie.coadjointRepresentation ℝ I G g (frobeniusMomentMap ν 1) := by
@@ -693,8 +611,6 @@ theorem frobeniusMomentMap_eq_coadjointRepresentation {ν : SmoothForm I G ℝ 1
   rw [h, Lie.coadjointRepresentation_apply, frobeniusMomentMap_apply,
     mulRightInvariantVectorField_one]
 
-/-- If `σ = dν` for a left-invariant `1`-form `ν`, then `frobeniusMomentMap ν` is a
-coadjoint-equivariant smooth moment map for `L_G`. -/
 theorem isEquivariantMomentMap_frobeniusMomentMap [FiniteDimensional ℝ E] {σ : SmoothTwoForm I G}
     {ν : SmoothForm I G ℝ 1} (hν : ν.IsLeftInvariant) (hνσ : mextDeriv ν.1 = σ.1) :
     σ.IsEquivariantMomentMap (frobeniusMomentMap ν) := by
@@ -717,7 +633,6 @@ theorem isEquivariantMomentMap_frobeniusMomentMap [FiniteDimensional ℝ E] {σ 
   · rw [smul_eq_mul, frobeniusMomentMap_eq_coadjointRepresentation hν (g * h),
       frobeniusMomentMap_eq_coadjointRepresentation hν h, map_mul, mul_apply_eq_comp]
 
-/-- Every Frobenius Lie group is a Hamiltonian symplectic Lie group. -/
 theorem IsFrobeniusLieGroup.isHamiltonianSymplecticLieGroup [FiniteDimensional ℝ E]
     {σ : SmoothTwoForm I G} (h : IsFrobeniusLieGroup σ) : IsHamiltonianSymplecticLieGroup σ := by
   have hsymp := h.isSymplecticLieGroup; obtain ⟨-, ν, hν, hνσ⟩ := h
@@ -726,15 +641,12 @@ theorem IsFrobeniusLieGroup.isHamiltonianSymplecticLieGroup [FiniteDimensional �
 
 end Existence
 
-/-! ### 4. Affine Cocycle Representation and Universal-Cover Holonomy -/
-
 section Holonomy
 
 variable [LieGroup I ∞ G]
 
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 
-/-- The affine representation `g ↦ (α ↦ Ad*_g α + J g)` of `G` on `𝔤*` for a momentum-cocycle. -/
 def affineCocycleRep [FiniteDimensional ℝ E] {σ : SmoothTwoForm I G}
     {J : G → Module.Dual ℝ (GroupLieAlgebra I G)} (hJ : IsMomentumCocycle σ J) :
     G →* (Module.Dual ℝ (GroupLieAlgebra I G) ≃ᵃ[ℝ] Module.Dual ℝ (GroupLieAlgebra I G)) where
@@ -752,20 +664,17 @@ def affineCocycleRep [FiniteDimensional ℝ E] {σ : SmoothTwoForm I G}
       (Lie.coadjointRepresentation ℝ I G g (Lie.coadjointRepresentation ℝ I G h α + J h) + J g) X
     simp only [map_mul, mul_apply_eq_comp, map_add, hJ.apply_mul, LinearMap.add_apply]; ring
 
-/-- Evaluation of `affineCocycleRep`. -/
 @[simp, grind =]
 theorem affineCocycleRep_apply [FiniteDimensional ℝ E] {σ : SmoothTwoForm I G}
     {J : G → Module.Dual ℝ (GroupLieAlgebra I G)} (hJ : IsMomentumCocycle σ J)
     (g : G) (α : Module.Dual ℝ (GroupLieAlgebra I G)) :
     affineCocycleRep hJ g α = Lie.coadjointRepresentation ℝ I G g α + J g := rfl
 
-/-- Evaluating `affineCocycleRep` at `0` recovers `J g`. -/
 @[grind =]
 theorem affineCocycleRep_apply_zero [FiniteDimensional ℝ E] {σ : SmoothTwoForm I G}
     {J : G → Module.Dual ℝ (GroupLieAlgebra I G)} (hJ : IsMomentumCocycle σ J) (g : G) :
     affineCocycleRep hJ g 0 = J g := by rw [affineCocycleRep_apply, map_zero, zero_add]
 
-/-- The affine cocycle action on `J h` recovers `J (g * h)`. -/
 theorem affineCocycleRep_apply_self [FiniteDimensional ℝ E] {σ : SmoothTwoForm I G}
     {J : G → Module.Dual ℝ (GroupLieAlgebra I G)} (hJ : IsMomentumCocycle σ J) (g h : G) :
     affineCocycleRep hJ g (J h) = J (g * h) := by
@@ -775,14 +684,12 @@ section UniversalCoverHolonomy
 
 variable [LocallyPathConnectedSpace G] [SemilocallySimplyConnectedSpace G]
 
-/-- Pullback of a smooth `2`-form on `G` to `UniversalCover (1 : G)` via `UniversalCover.proj`. -/
 def universalCoverPullback (σ : SmoothTwoForm I G) : SmoothTwoForm I (UniversalCover (1 : G)) :=
   SmoothForm.mpullback (UniversalCover.proj (x₀ := (1 : G)))
     (UniversalCover.contMDiff_proj (I := I) (n := ∞) (1 : G)) σ
 
 variable [IsTopologicalGroup G]
 
-/-- The pullback of a symplectic Lie group form to the universal cover is symplectic. -/
 theorem IsSymplecticLieGroup.universalCoverPullback [ConnectedSpace G] {σ : SmoothTwoForm I G}
     (hσ : IsSymplecticLieGroup σ) : IsSymplecticLieGroup (universalCoverPullback σ) := by
   have : PathConnectedSpace G := PathConnectedSpace.of_locallyPathConnectedSpace
@@ -854,13 +761,11 @@ private theorem eval₂_universalCoverPullback_fundamental (σ : SmoothTwoForm I
 
 variable [ConnectedSpace G] [T2Space G]
 
-/-- The unique momentum-cocycle on the universal cover of a connected symplectic Lie group. -/
 def universalCoverMomentumCocycle {σ : SmoothTwoForm I G} (hσ : IsSymplecticLieGroup σ) :
     UniversalCover (1 : G) → Module.Dual ℝ (GroupLieAlgebra I (UniversalCover (1 : G))) :=
   have : T2Space (UniversalCover (1 : G)) := (UniversalCover.isCoveringMap (1 : G)).t2Space
   hσ.universalCoverPullback.existsUnique_isMomentumCocycle_of_simplyConnectedSpace.choose
 
-/-- `universalCoverMomentumCocycle hσ` is a momentum-cocycle for `universalCoverPullback σ`. -/
 theorem isMomentumCocycle_universalCoverMomentumCocycle {σ : SmoothTwoForm I G}
     (hσ : IsSymplecticLieGroup σ) :
     IsMomentumCocycle (universalCoverPullback σ) (universalCoverMomentumCocycle hσ) := by
@@ -868,7 +773,6 @@ theorem isMomentumCocycle_universalCoverMomentumCocycle {σ : SmoothTwoForm I G}
   exact hσ.universalCoverPullback.existsUnique_isMomentumCocycle_of_simplyConnectedSpace
     |>.choose_spec.1
 
-/-- The **holonomy representation** of `ker(projHom) ≅ π₁(G)` on `𝔤̃*`. -/
 def holonomyRep {σ : SmoothTwoForm I G} (hσ : IsSymplecticLieGroup σ) :
     (UniversalCover.projHom : UniversalCover (1 : G) →ₜ* G).ker →*
       (Module.Dual ℝ (GroupLieAlgebra I (UniversalCover (1 : G))) ≃ᵃ[ℝ]
@@ -876,7 +780,6 @@ def holonomyRep {σ : SmoothTwoForm I G} (hσ : IsSymplecticLieGroup σ) :
   (affineCocycleRep (isMomentumCocycle_universalCoverMomentumCocycle hσ)).comp
     (UniversalCover.projHom : UniversalCover (1 : G) →ₜ* G).ker.subtype
 
-/-- Deck elements act on `𝔤̃*` by pure translations `α ↦ α + J̃ γ`. -/
 theorem holonomyRep_apply {σ : SmoothTwoForm I G} (hσ : IsSymplecticLieGroup σ)
     (γ : (UniversalCover.projHom : UniversalCover (1 : G) →ₜ* G).ker)
     (α : Module.Dual ℝ (GroupLieAlgebra I (UniversalCover (1 : G)))) :
@@ -885,7 +788,6 @@ theorem holonomyRep_apply {σ : SmoothTwoForm I G} (hσ : IsSymplecticLieGroup �
   rw [affineCocycleRep_apply, coadjointRepresentation_eq_one_of_mem_ker_projHom γ.2,
     one_apply_eq_self]
 
-/-- The holonomy action shifts `J̃ g` to `J̃ (γ * g)`. -/
 theorem holonomyRep_apply_universalCoverMomentumCocycle {σ : SmoothTwoForm I G}
     (hσ : IsSymplecticLieGroup σ)
     (γ : (UniversalCover.projHom : UniversalCover (1 : G) →ₜ* G).ker)
@@ -894,7 +796,6 @@ theorem holonomyRep_apply_universalCoverMomentumCocycle {σ : SmoothTwoForm I G}
       universalCoverMomentumCocycle hσ (γ * g) :=
   affineCocycleRep_apply_self (isMomentumCocycle_universalCoverMomentumCocycle hσ) γ.1 g
 
-/-- A deck element has trivial holonomy iff `universalCoverMomentumCocycle hσ` vanishes on it. -/
 theorem holonomyRep_eq_one_iff {σ : SmoothTwoForm I G} (hσ : IsSymplecticLieGroup σ)
     (γ : (UniversalCover.projHom : UniversalCover (1 : G) →ₜ* G).ker) :
     holonomyRep hσ γ = 1 ↔ universalCoverMomentumCocycle hσ γ = 0 :=
@@ -903,8 +804,6 @@ theorem holonomyRep_eq_one_iff {σ : SmoothTwoForm I G} (hσ : IsSymplecticLieGr
     rwa [holonomyRep_apply, zero_add, AffineEquiv.coe_one, id_eq] at h0,
     fun h ↦ by ext α; rw [holonomyRep_apply, h, add_zero, AffineEquiv.coe_one, id_eq]⟩
 
-/-- **Holonomy Triviality Theorem (cocycle form)**: a connected symplectic Lie group `(G, σ)` is
-Hamiltonian iff `universalCoverMomentumCocycle hσ` vanishes on `ker(projHom)`. -/
 theorem isHamiltonianSymplecticLieGroup_iff_universalCoverMomentumCocycle_eq_zero
     {σ : SmoothTwoForm I G} (hσ : IsSymplecticLieGroup σ) :
     IsHamiltonianSymplecticLieGroup σ ↔
@@ -974,8 +873,6 @@ theorem isHamiltonianSymplecticLieGroup_iff_universalCoverMomentumCocycle_eq_zer
       show mfderiv I I p 1 (d1.symm η) = η from d1.apply_symm_apply η] at htilde
     exact htilde
 
-/-- **Holonomy Triviality Theorem**: a connected symplectic Lie group `(G, σ)` is Hamiltonian iff
-the universal-cover holonomy representation `holonomyRep hσ` is trivial. -/
 theorem isHamiltonianSymplecticLieGroup_iff_holonomyRep_eq_one
     {σ : SmoothTwoForm I G} (hσ : IsSymplecticLieGroup σ) :
     IsHamiltonianSymplecticLieGroup σ ↔
@@ -989,16 +886,12 @@ end UniversalCoverHolonomy
 
 end Holonomy
 
-/-! ### 5. Chu Affine-Map Derivative Identities -/
-
 section ChuDerivative
 
 variable [LieGroup I ∞ G]
 
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 
-/-- **First-order left-invariant derivative**: if `dJ_z = ι_{z⁻} σ`, then
-`Y⁺(J_z)(g) = σ₁(Ad_{g⁻¹} z, Y)`. -/
 theorem SmoothForm.IsLeftInvariant.mvfderiv_mulInvariantVectorField_of_isHamiltonian
     {σ : SmoothTwoForm I G} (hσ : σ.IsLeftInvariant) {J_z : G → ℝ} {z : GroupLieAlgebra I G}
     (hJ : σ.IsHamiltonianVectorField J_z (mulRightInvariantVectorField (I := I) z))
@@ -1008,8 +901,6 @@ theorem SmoothForm.IsLeftInvariant.mvfderiv_mulInvariantVectorField_of_isHamilto
   rw [← (SmoothTwoForm.isHamiltonianVectorField_iff.mp hJ) g (mulInvariantVectorField Y g),
     mulRightInvariantVectorField_eq_mulInvariantVectorField, hσ.eval₂_mulInvariantVectorField]
 
-/-- **Chu affine-map / vanishing-Hessian identity**: for `(G, σ)` with Chu product `mul` on
-`(𝔤, σ₁)` and any Hamiltonian component `J_z` of `z⁻`, `X⁺(Y⁺(J_z)) = (mul X Y)⁺(J_z)`. -/
 theorem SmoothForm.IsLeftInvariant.mvfderiv_mvfderiv_mulInvariantVectorField_eq_chuProduct
     [FiniteDimensional ℝ E] {σ : SmoothTwoForm I G} (hσ : σ.IsLeftInvariant) {J_z : G → ℝ}
     {z : GroupLieAlgebra I G}
@@ -1060,14 +951,10 @@ theorem SmoothForm.IsLeftInvariant.mvfderiv_mvfderiv_mulInvariantVectorField_eq_
 
 end ChuDerivative
 
-/-! ### 6. Compact Obstruction and Positive/Negative Witnesses -/
-
 section CompactObstructionAndWitnesses
 
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 
-/-- **Compact obstruction**: no compact positive-dimensional boundaryless Lie group admits a
-Hamiltonian left-invariant symplectic form. -/
 theorem not_isHamiltonianSymplecticLieGroup_of_compactSpace [FiniteDimensional ℝ E]
     [LieGroup I ∞ G] [CompactSpace G] [Nontrivial E] [I.Boundaryless] {σ : SmoothTwoForm I G} :
     ¬ IsHamiltonianSymplecticLieGroup σ := by
@@ -1098,7 +985,6 @@ theorem not_isHamiltonianSymplecticLieGroup_of_compactSpace [FiniteDimensional �
     mul_inv_cancel, Lie.adjointContinuousLinearMap_one] at h
   exact hξ0 h
 
-/-- Standard symplectic bilinear form `((x₁, y₁), (x₂, y₂)) ↦ x₁ y₂ - y₁ x₂` on the 2-torus. -/
 def torusSymplecticBilin :
     LinearMap.BilinForm ℝ (GroupLieAlgebra ((𝓡 1).prod (𝓡 1)) (Circle × Circle)) :=
   (LinearMap.mk₂ ℝ
@@ -1108,15 +994,12 @@ def torusSymplecticBilin :
     (fun _ _ _ ↦ by simp; ring) (fun _ _ _ ↦ by simp; ring) :
     LinearMap.BilinForm ℝ (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)))
 
-/-- `torusSymplecticBilin` is alternating. -/
 theorem isAlt_torusSymplecticBilin : torusSymplecticBilin.IsAlt := fun v ↦ by
   change v.1 0 * v.2 0 - v.2 0 * v.1 0 = 0; ring
 
-/-- Standard left-invariant symplectic 2-form on the compact 2-torus `Circle × Circle`. -/
 def twoTorusSymplecticForm : SmoothTwoForm ((𝓡 1).prod (𝓡 1)) (Circle × Circle) :=
   leftInvariantTwoForm torusSymplecticBilin isAlt_torusSymplecticBilin
 
-/-- The 2-torus `(Circle × Circle, twoTorusSymplecticForm)` is a symplectic Lie group. -/
 theorem isSymplecticLieGroup_torusSymplecticForm : IsSymplecticLieGroup twoTorusSymplecticForm := by
   have hli : twoTorusSymplecticForm.IsLeftInvariant :=
     isLeftInvariant_leftInvariantTwoForm torusSymplecticBilin isAlt_torusSymplecticBilin
@@ -1141,7 +1024,6 @@ theorem isSymplecticLieGroup_torusSymplecticForm : IsSymplecticLieGroup twoTorus
   change (v : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) = 0
   exact Prod.ext (by ext i; fin_cases i; exact h1) (by ext i; fin_cases i; exact h2)
 
-/-- Non-vacuity witness: the zero 2-form on `Circle × Circle` is not symplectic. -/
 theorem not_isSymplecticLieGroup_zero_torus :
     ¬ IsSymplecticLieGroup (0 : SmoothTwoForm ((𝓡 1).prod (𝓡 1)) (Circle × Circle)) := by
   rintro ⟨-, -, hnd⟩
@@ -1152,12 +1034,10 @@ theorem not_isSymplecticLieGroup_zero_torus :
   exact one_ne_zero (congrArg (fun p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦ p.1 0)
     h0)
 
-/-- Negative witness: the compact symplectic 2-torus is symplectic yet NOT Hamiltonian. -/
 theorem not_isHamiltonianSymplecticLieGroup_torusSymplecticForm :
     ¬ IsHamiltonianSymplecticLieGroup twoTorusSymplecticForm :=
   not_isHamiltonianSymplecticLieGroup_of_compactSpace (I := (𝓡 1).prod (𝓡 1))
 
-/-- Negative witness: the compact symplectic 2-torus is NOT Frobenius. -/
 theorem not_isFrobeniusLieGroup_torusSymplecticForm :
     ¬ IsFrobeniusLieGroup twoTorusSymplecticForm := fun h ↦
   not_isHamiltonianSymplecticLieGroup_torusSymplecticForm h.isHamiltonianSymplecticLieGroup
@@ -1168,7 +1048,6 @@ local instance : LocallyPathConnectedSpace (Circle × Circle) :=
 local instance : SemilocallySimplyConnectedSpace (Circle × Circle) :=
   ((𝓡 1).prod (𝓡 1)).semilocallySimplyConnectedSpace (Circle × Circle)
 
-/-- The compact symplectic 2-torus has nontrivial universal-cover holonomy. -/
 theorem exists_holonomyRep_ne_one_torusSymplecticForm :
     ∃ γ : (UniversalCover.projHom :
         UniversalCover (1 : Circle × Circle) →ₜ* Circle × Circle).ker,
@@ -1178,8 +1057,6 @@ theorem exists_holonomyRep_ne_one_torusSymplecticForm :
     ((isHamiltonianSymplecticLieGroup_iff_holonomyRep_eq_one
       isSymplecticLieGroup_torusSymplecticForm).mpr h)
 
-/-- Positive witness: the universal covering Lie group of the symplectic 2-torus (isomorphic to
-`ℝ²`) with the pulled-back left-invariant symplectic form IS Hamiltonian. -/
 theorem isHamiltonianSymplecticLieGroup_universalCover_torusSymplecticForm :
     IsHamiltonianSymplecticLieGroup (universalCoverPullback twoTorusSymplecticForm) :=
   have : T2Space (UniversalCover (1 : Circle × Circle)) :=

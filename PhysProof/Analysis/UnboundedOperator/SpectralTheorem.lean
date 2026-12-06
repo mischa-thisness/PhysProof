@@ -1,186 +1,3 @@
-/- @dashboard
-id: spectral_thm
-label: Spectral Theorem
-phase: 1
-difficulty: very-hard
-blocks: stones_thm, mass_gap_def
-blockedBy: spectral_measure
-milestone: true
-desc: T = ∫ λ dE(λ) — the spectral theorem for unbounded self-adjoint operators
-relevance: THE central theorem. Without it, the mass gap of the Yang-Mills Hamiltonian cannot be rigorously defined. Every physical observable's measurement theory rests on this theorem.
-diffRationale: The spectral theorem for unbounded self-adjoint operators is a ~1000-line proof in textbooks. Strategy: bounded transform B = T(I+T²)^{-1/2}, apply Mathlib's CFC for bounded operators, lift back. No existing formalization in any proof assistant. The former open sorry (spectral_theorem) was closed s239 by the private in-house spectral_theorem_axiom; both were DELETED s797 (prop-2026-08-02-004) — superseded by the proved spectral_theoremB (SpectralUniqueness.lean, s781), with a tombstone at the former site preserving the s733 ZFC-independence finding. functionalCalculus_comp removed session 194 (placeholder with sorry in RHS).
-integrity: 100
-findings: 0
-contagion: 0
-auditDate: 2026-03-17
-ref: Reed & Simon Vol. I, Thm VIII.4
-url: https://en.wikipedia.org/wiki/Spectral_theorem
-links:
-  - Spectral theorem (Wikipedia) | https://en.wikipedia.org/wiki/Spectral_theorem | wiki
-  - Borel functional calculus (Wikipedia) | https://en.wikipedia.org/wiki/Borel_functional_calculus | wiki
-  - Self-adjoint operator (Wikipedia) | https://en.wikipedia.org/wiki/Self-adjoint_operator | wiki
-  - Mathlib: ContinuousFunctionalCalculus | https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/ContinuousFunction/FunctionalCalculus.html | mathlib
-  - Mathlib: Analysis.InnerProductSpace.Spectrum | https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/Spectrum.html | mathlib
-  - nLab: spectral theorem | https://ncatlab.org/nlab/show/spectral+theorem | edu
-  - Reed & Simon, *Methods of Modern Mathematical Physics* Vol. I | https://doi.org/10.1016/B978-0-12-585001-8.X5001-6 | source
-  - Schmüdgen, *Unbounded Self-adjoint Operators on Hilbert Space* | https://doi.org/10.1007/978-94-007-4753-1 | source
-  - Mathlib PR #36520: Compact self-adjoint spectral theorem | https://github.com/leanprover-community/mathlib4/pull/36520 | mathlib
-  - Hall, *Quantum Theory for Mathematicians* | https://link.springer.com/book/10.1007/978-1-4614-7116-5 | textbook
-  - Goldbring 2021: A nonstandard proof of the spectral theorem for unbounded self-adjoint operators | https://arxiv.org/abs/2104.01949 | paper
-  - Goldbring 2024: A short nonstandard proof of the Spectral Theorem for unbounded self-adjoint operators | https://arxiv.org/abs/2407.16136 | paper
----
-# The Spectral Theorem for Unbounded Self-Adjoint Operators
-
-## Research by Gemini
-
-**What it is:** In finite-dimensional linear algebra, symmetric matrices can be diagonalized. The Spectral Theorem extends this to infinite-dimensional Hilbert spaces for *unbounded* self-adjoint operators (like position and momentum). It rigorously defines how to apply functions to these operators (e.g., fractional powers via `CFC.rpow` in your `PVMBridge.lean`).
-
-**Role in PhysProof:** This is the bedrock for defining the spectrum (energy levels) of the Hamiltonian in Quantum Mechanics and Field Theory. Without it, you cannot formally define what a "mass gap" is.
-
-This file holds supporting infrastructure for the spectral theorem for
-unbounded self-adjoint operators on a Hilbert space: every self-adjoint
-operator is unitarily equivalent to a multiplication operator, or
-equivalently, admits a unique projection-valued measure giving its spectral
-decomposition T = ∫ λ dE(λ). The theorem itself is no longer stated here
-(see Main results); its proved form is `BoundedTransformLift.spectral_theoremB`
-(SpectralUniqueness.lean), which gives a unique `BorelPVM` at the
-`RepresentsBW` grade for nontrivial `H`.
-
-## Main results
-
-* `spectral_theorem` — DELETED s797 (prop-2026-08-02-004); superseded by
-  the proved `spectral_theoremB` (SpectralUniqueness.lean, s781). See the
-  tombstone comment at the former site below.
-* `pvmUnbFunctionalCalculus` — the Borel functional calculus
-  f(T) = ∫ f(λ) dE(λ) for measurable functions f, pure kernel (the
-  measurable-grade `borelFunctionalCalculus` was deleted s905, road-001 step A).
-* `functionalCalculus_comp` — REMOVED session 194 (its right-hand side was
-  a type-level `sorry`); it was to say the functional calculus preserves
-  multiplication: (fg)(T) = f(T)g(T) on appropriate domains.
-* `functionalCalculus_polynomial_borel` — polynomial functional calculus
-  agrees with algebraic composition, identity case (the measurable-grade
-  `functionalCalculus_polynomial` was deleted s905, road-001 step A).
-
-## Strategy
-
-The proof strategy is via the **bounded transform**: given an unbounded
-self-adjoint operator T, the operator B = T(I + T^2)^{-1/2} is a bounded
-self-adjoint operator with ‖B‖ ≤ 1. One applies Mathlib's existing
-spectral theory for bounded self-adjoint operators to B, then lifts
-the spectral measure back to T via the inverse of the bounded transform.
-
-1. Define B = T(I + T^2)^{-1/2}, show B is bounded self-adjoint with ‖B‖ ≤ 1
-2. Apply Mathlib's spectral theory for bounded self-adjoint operators to B
-3. The spectral measure of B is supported on [-1, 1]
-4. The map t ↦ t/sqrt(1-t^2) maps [-1,1]\{±1} -> ℝ bijectively
-5. Push forward E_B through this map to get E_T
-6. Verify T = ∫ λ dE_T(λ)
-7. Prove uniqueness via Stone-Weierstrass
-
-## Connection to Yang-Mills
-
-The spectral theorem is the mathematical foundation for defining the mass gap.
-It lets us decompose the Hamiltonian's spectrum and ask whether
-σ(H) = {0} ∪ [Δ, ∞) for some Δ > 0. Without it, the Yang-Mills mass gap
-problem statement is not even well-defined. The Borel functional calculus
-further enables defining e^{-iHt} (time evolution) and e^{-βH} (partition
-function), both essential for constructive QFT approaches.
--/
-
-/- PLAIN
-Imagine a perfectly accurate paint-mixing recipe: every color you can make is split into exact amounts of a few pure pigments. The spectral theorem says a quantum observable works the same way — its measurement breaks down into **pure outcomes plus how much weight each one carries** (the projection-valued measure E), giving back the operator as T = ∫ λ dE(λ). Crucially, that recipe always **exists and is the only one possible**: no two different mixes can build the same observable. (That theorem is proved in another file, SpectralUniqueness.lean; this file holds supporting pieces.)
-confidence: 71
-breaks: Discrete pigment bars suggest a finite list of outcomes; the real theorem handles a continuous spectrum of infinite-dimensional projections on an unbounded operator, where the domain and convergence subtleties — the actual difficulty — have no paint-mixing counterpart.
-<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-  <circle cx="40" cy="14" r="7" fill="var(--green)" stroke="var(--green)"/>
-  <line x1="40" y1="21" x2="17.5" y2="50" stroke="var(--text2)"/>
-  <line x1="40" y1="21" x2="30.5" y2="42" stroke="var(--text2)"/>
-  <line x1="40" y1="21" x2="43.5" y2="52" stroke="var(--text2)"/>
-  <line x1="40" y1="21" x2="56.5" y2="46" stroke="var(--text2)"/>
-  <line x1="10" y1="62" x2="66" y2="62" stroke="var(--text2)"/>
-  <rect x="14" y="50" width="7" height="12" stroke="var(--green)"/>
-  <rect x="27" y="42" width="7" height="20" stroke="var(--green)"/>
-  <rect x="40" y="52" width="7" height="10" stroke="var(--green)"/>
-  <rect x="53" y="46" width="7" height="16" stroke="var(--green)"/>
-</svg>
--/
-
-/- REFERENCES
-TEXTBOOK: Reed & Simon, Methods of Modern Mathematical Physics Vol I
-  url: https://doi.org/10.1016/B978-0-12-585001-8.X5001-6
-  doi: 10.1016/B978-0-12-585001-8.X5001-6
-  "Chapter VII-VIII, spectral theorem for unbounded self-adjoint operators via projection-valued measures"
-
-PAPER: von Neumann, Allgemeine Eigenwerttheorie Hermitescher Funktionaloperatoren, Math. Ann. 102 (1930)
-  url: https://doi.org/10.1007/BF01782338
-  doi: 10.1007/bf01782338
-  cited_by: 368
-  "Original spectral theorem for unbounded operators in Hilbert space"
-
-PAPER: Reed & Simon Vol I, proof of Thm VIII.4
-  url: https://doi.org/10.1016/B978-0-12-585001-8.X5001-6
-  doi: 10.1016/B978-0-12-585001-8.X5001-6
-
-PAPER: Reed & Simon Vol I, Thm VIII.4; Schmüdgen, Thm 5.8
-  url: https://doi.org/10.1016/B978-0-12-585001-8.X5001-6
-  doi: 10.1016/B978-0-12-585001-8.X5001-6
-
-PAPER: Reed & Simon Vol I, Thm VIII.6 uniqueness proof
-  url: https://doi.org/10.1016/B978-0-12-585001-8.X5001-6
-  doi: 10.1016/B978-0-12-585001-8.X5001-6
-
-PAPER: Reed & Simon Vol I, Theorem VIII.6
-  url: https://doi.org/10.1016/B978-0-12-585001-8.X5001-6
-  doi: 10.1016/B978-0-12-585001-8.X5001-6
-
-PAPER: [Reed & Simon Vol I, Theorem VIII.5](https://www.sciencedirect.com/book/9780125850506/methods-of-modern-mathematical-physics)
-  url: https://doi.org/10.1016/B978-0-12-585001-8.X5001-6
-  doi: 10.1016/B978-0-12-585001-8.X5001-6
-
-PAPER: Reed & Simon Vol I, Theorem VIII.5(d)
-  url: https://doi.org/10.1016/B978-0-12-585001-8.X5001-6
-  doi: 10.1016/B978-0-12-585001-8.X5001-6
--/
-
-/- NARRATIVE
-This file holds supporting infrastructure for the spectral theorem for unbounded
-self-adjoint operators on Hilbert space (the theorem itself, proved, is
-`BoundedTransformLift.spectral_theoremB` in SpectralUniqueness.lean), the result that decomposes
-every quantum observable into its measurable spectrum
-and without which the Yang-Mills mass gap cannot even be stated. The proved route follows
-Reed and Simon (Vol. I, Thm VIII.4-6) via the bounded transform: given an unbounded
-self-adjoint T, one forms B = T(I + T^2)^{-1/2}, builds the Borel-grade spectral measure
-of the bounded operator B from Mathlib's continuous functional calculus and the
-Riesz-Markov-Kakutani theorem (`RMKSpectral.spectralBorelPVM`), then pushes it forward
-along t -> t/sqrt(1 - t^2), the (-1,1) -> R leg (`fwdBoundedTransformFun`), to get the
-spectral PVM of T (`BoundedTransformLift.spectralBorelPVMUnbounded`). This file's former
-`constructSpectralPVM` pushed forward along the inverse map
-psi(lambda) = lambda/sqrt(1 + lambda^2) instead, which puts all of the mass in (-1,1);
-that is the structural finding recorded below. The deleted uniqueness route in this file proceeded
-by a resolvent argument — two PVMs representing the same
-operator must yield identical resolvent integrals for all z with nonzero imaginary part —
-combined with a Pythagorean orthogonality trick that extracts Cauchy sequences from
-monotone bounded norm-squared sums. In physics, this theorem underpins every spectral
-decomposition: it lets one rigorously ask whether the Hamiltonian's spectrum has the form
-{0} union [Delta, infinity) for positive Delta, and it defines the time evolution
-e^{-iHt} and partition function e^{-beta H} required by constructive QFT. The module
-contains no `sorry` and declares no axiom. The theorem-level results that earlier versions of
-this paragraph counted as proved are no longer in the file: `spectral_theorem` was deleted s797 (its
-proved successor is
-`BoundedTransformLift.spectral_theoremB`, SpectralUniqueness.lean), `spectralMeasure_unique`
-was deleted s839 with the warrant-empty legacy chain, and `cauchySeq_tfc` and
-`functionalCalculus_polynomial` were deleted s905 (road-001 steps B and A; the pure-kernel
-twin of the latter is `functionalCalculus_polynomial_borel`). What the file keeps of that
-finding is proved: psi maps the real line into (-1,1), so every integer band
-[k, k+1) other than k = -1, 0 has empty psi-preimage (`preimage_band_empty`); the
-integer-grid second-moment set of the psi-pushforward of any PVM is all of H
-(`pushforward_secondMoment_set_eq_univ`); and characterising every self-adjoint domain by
-that set is refuted, for every choice of PVMs, by any one self-adjoint operator with a
-proper domain (`domain_secondMoment_characterisation_yields_false`). The domain
-characterisation that does hold, as genuine integrability of lambda^2, is
-`BoundedTransformLift.mem_domain_iff_integrable_sq` (for nontrivial H).
--/
-
 import PhysProof.Analysis.UnboundedOperator.PVMIntegration
 import PhysProof.Analysis.UnboundedOperator.PVMMeasureIntegration
 import PhysProof.Analysis.SpectralTheory.PVMBridge
@@ -192,6 +9,8 @@ import PhysProof.Analysis.UnboundedOperator.ClampedIntegral
 import PhysProof.Util.AssertNotAxiom
 import PhysProof.Util.AssertPureKernel
 
+/-! T = ∫ λ dE(λ) — the spectral theorem for unbounded self-adjoint operators. -/
+
 noncomputable section
 
 namespace PhysProof
@@ -200,43 +19,10 @@ open MeasureTheory Set Polynomial
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The identity function λ ↦ (λ : ℂ) used in the spectral representation T = ∫ λ dE(λ).
-
-This is the Borel function whose PVM integral gives back the original operator:
-for self-adjoint T with spectral measure E, we have T = E.pvm.integralUnbounded idℂ.
-The domain of the integral ∫ λ dE(λ) equals D(T) = {x | ∫ |λ|² d⟨x,E(λ)x⟩ < ∞},
-which is precisely the domain of T. -/
 def idℂ : ℝ → ℂ := fun t => (t : ℂ)
 
 theorem idℂ_measurable : Measurable idℂ := Complex.continuous_ofReal.measurable
 
-/-- **The axiom-free replacement for `PVMRepresents`** (road-001 U4, s902; the
-original deleted s905, road-001 step A).
-
-Identical in shape to `PVMRepresents` — domain equality plus agreement of the
-inner products on the domain — but stated over `pvmUnbOperator`, the unbounded
-calculus built in `SpectralMeasure.lean` from `pvmBorelOp`, rather than over
-`integralUnbounded`, which was built from `integralBounded` (deleted s905, road-001
-step D).
-
-That substitution is the whole point of the unit. `integralUnbounded` carried
-`weighted_stepFun_L2_convergence` in its own definition, so `PVMRepresents`
-carried it in its **type**, and every theorem quantifying over `PVMRepresents`
-inherited the refuted axiom through a binder — which is why the `_unconditional`
-companions of `stones_theorem_forward`, `spectralGenerator_extends` and
-`spectralGenerator_restriction` were warrant-empty despite being honest by the
-convention's own criterion (s901). A hypothesis type cannot be repaired by
-improving a proof; it has to be replaced. This is the replacement.
-
-**Status (s905): the only form in the tree.** `pvmRepresentsBorel_self`
-shows it is satisfiable; `SpectralMeasure.RepresentsBorel` wraps it at the
-`SpectralMeasure` level, and every theorem that quantified over the old predicate
-(the six `StonesTheorem` sites and `functionalCalculus_polynomial` here; the
-`spectralMeasure_unique` site named in earlier drafts was deleted at s839) has a
-pure-kernel `_borel` twin over it, pinned against both refuted axioms (road-001
-U4c, s904). The originals — `PVMRepresents`, `SpectralMeasure.Represents`,
-`borelFunctionalCalculus`, `functionalCalculus_polynomial` and the six
-`StonesTheorem` sites — were deleted at s905 (road-001 step A). -/
 def PVMRepresentsBorel (T : UnboundedOperator H)
     (pvm : ProjectionValuedMeasure H) : Prop :=
   (T.domain : Set H)
@@ -246,9 +32,6 @@ def PVMRepresentsBorel (T : UnboundedOperator H)
     @inner ℂ H _ (T.toFun ⟨x, hxT⟩) y
       = @inner ℂ H _ ((pvm.pvmUnbOperator idℂ idℂ_measurable).toFun ⟨x, hxE⟩) y
 
-/-- **Non-degeneracy**: the predicate is satisfiable — the calculus represents
-itself. Small, but it is the difference between a definition and a definition
-nobody has exhibited a model of (the s866 model-zoo discipline). -/
 theorem pvmRepresentsBorel_self (pvm : ProjectionValuedMeasure H) :
     PVMRepresentsBorel (pvm.pvmUnbOperator idℂ idℂ_measurable) pvm :=
   ⟨rfl, fun _ _ _ _ => rfl⟩
@@ -258,35 +41,10 @@ assert_no_sorry pvmRepresentsBorel_self
 assert_pure_kernel PhysProof.PVMRepresentsBorel
 assert_pure_kernel PhysProof.pvmRepresentsBorel_self
 
-/-- **The Borel-grade twin of `SpectralMeasure.Represents`** (road-001 U4c, s904;
-the original deleted s905, road-001 step A): `PVMRepresentsBorel` of the carried
-PVM, wrapped at the `SpectralMeasure` level exactly as `SpectralMeasure.Represents`
-wrapped `PVMRepresents`.
-
-This is the binder the six `StonesTheorem` sites migrated to. `Represents`
-carried both refuted PVM axioms in its **type** (the s901 finding: a
-Prop-valued definition mentioning `integralUnbounded` injects
-`weighted_stepFun_L2_convergence` and
-`integralBounded_indicatorBdd_tendsto_axiom` into every theorem that
-quantifies over it), while this twin is stated over `pvmUnbOperator` and is
-pure kernel — `assert_pure_kernel` below is the check.
-
-**Non-degeneracy, honestly stated.** The predicate unfolds definitionally to
-`PVMRepresentsBorel T E.pvm` (`representsBorel_iff`), whose model is
-`pvmRepresentsBorel_self`. A model at THIS level — a value of type
-`SpectralMeasure (pvmUnbOperator E idℂ _) hsa` — is
-`SpectralMeasure.ofBorelCalculus E` (`BorelGradeUnbounded.lean`, s913, a module
-downstream of this one). It needed self-adjointness of `pvmUnbOperator` (s902 item
-(a), closed there as `pvmUnbOperator_isSelfAdjoint`) and a `PVMRepresentsC` tie for it
-(`pvmRepresentsBorel_self` transported by `pvmRepresentsC_iff_pvmRepresentsBorel`). Every
-`SpectralMeasure T hsa` satisfies this predicate
-(`SpectralMeasure.representsBorel_of_structure`, same module). Until s913 this docstring
-recorded the model as unavailable. -/
 def SpectralMeasure.RepresentsBorel (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     (E : SpectralMeasure T hsa) : Prop :=
   PVMRepresentsBorel T E.pvm
 
-/-- Definitional unfolding: the twin is `PVMRepresentsBorel` of the carried PVM. -/
 theorem SpectralMeasure.representsBorel_iff (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E : SpectralMeasure T hsa) :
     E.RepresentsBorel T hsa ↔ PVMRepresentsBorel T E.pvm := Iff.rfl
@@ -296,42 +54,14 @@ assert_no_sorry SpectralMeasure.representsBorel_iff
 assert_pure_kernel PhysProof.SpectralMeasure.RepresentsBorel
 assert_pure_kernel PhysProof.SpectralMeasure.representsBorel_iff
 
-/-- The inverse bounded transform map: `ψ(λ) = λ / √(1 + λ²)`.
-
-This maps ℝ → (-1, 1) and is the inverse of `φ(t) = t / √(1 - t²)`.
-It is used to define the pushforward PVM: given the spectral PVM `E_B`
-of the bounded transform B, the spectral PVM of T is
-`E_T(S) = E_B(ψ(S))` where ψ⁻¹ = φ.
-
-The identity λ = φ(ψ(λ)) = ψ(λ) / √(1 - ψ(λ)²) gives the spectral
-representation: T = ∫ λ dE_T(λ) = ∫ φ(t) dE_B(t). -/
 def invBoundedTransformFun : ℝ → ℝ :=
   fun t => t / Real.sqrt (1 + t ^ 2)
 
-/-- The pushforward PVM through the inverse bounded transform map.
-
-Given a PVM `E_B` for the bounded transform B (supported on [-1,1]),
-define `E_T(S) := E_B(ψ⁻¹(S))` where `ψ(λ) = λ/√(1+λ²)`.
-
-This construction implements the key step of the spectral theorem:
-lifting the bounded spectral theorem for B to an unbounded spectral
-theorem for T via change of variables.
-
-The PVM axioms transfer because preimage preserves set operations:
-- `ψ⁻¹(∅) = ∅` → `E_T(∅) = E_B(∅) = 0`
-- `ψ⁻¹(ℝ) = ℝ` (since ψ is a bijection ℝ → (-1,1), and E_B is
-  supported on [-1,1]) → `E_T(ℝ) = E_B(ℝ) = I`
-- `ψ⁻¹(S ∩ T) = ψ⁻¹(S) ∩ ψ⁻¹(T)` → multiplicativity
-- `ψ⁻¹(⋃ᵢ Sᵢ) = ⋃ᵢ ψ⁻¹(Sᵢ)` → sigma-additivity
-
-Reference: Reed & Simon Vol. I, Thm VIII.4 (proof via bounded transform);
-Schmüdgen, *Unbounded Self-adjoint Operators*, Prop. 5.9. -/
 private def pushforwardPVM (E_B : ProjectionValuedMeasure H) :
     ProjectionValuedMeasure H where
   proj := fun S => E_B.proj (invBoundedTransformFun ⁻¹' S)
   proj_empty := by simp [Set.preimage_empty, E_B.proj_empty]
   proj_univ := by
-    -- ψ⁻¹(ℝ) = ℝ since ψ is a total function
     simp [Set.preimage_univ, E_B.proj_univ]
   proj_inter := by
     intro S T'
@@ -348,141 +78,50 @@ private def pushforwardPVM (E_B : ProjectionValuedMeasure H) :
         simp only [Function.onFun] at h
         rw [h.inter_eq, Set.preimage_empty]) x
 
-/- The private `constructSpectralPVM` formerly selected an all-sets spectral
-witness and pushed it forward through the bounded-transform function.
-It was used only by the specialized historical refutation removed below;
-no spectral theorem depends on this constructor. -/
-
--- ============================================================
--- Helper lemmas for constructSpectralPVM_domain_eq and _inner_eq
--- These decompose the very-hard sorrys into smaller, focused pieces
--- that isolate the dependency on upstream sorrys (spectralPVM,
--- bounded_spectral_theorem) from the pure mathematical structure.
---
--- RESOLVED (session 239): theorems below deleted; statement issue now
--- moot. Historical analysis preserved for context.
--- STRUCTURAL ISSUE (session 095 analysis):
--- The pushforward PVM `E_T(S) = E_B(ψ⁻¹(S))` where `ψ(λ) = λ/√(1+λ²)`
--- maps ℝ to (-1,1). Since |ψ| < 1, the preimage `ψ⁻¹(Ico(k,k+1))` is
--- empty for |k| ≥ 1 and covers a half-line for k = -1, 0. This means
--- the integer-grid `stepApprox` (which samples at integers and uses
--- Ico(k,k+1) intervals) concentrates ALL pushforward PVM mass into
--- just two bands. Consequences:
--- (1) `pushforward_integralBounded_eq` is FALSE: the change-of-variables
---     ∫fd(E∘ψ⁻¹) = ∫(f∘ψ)dE does not hold for integer-grid integrals.
--- (s905: `integralUnbounded` itself was deleted, road-001 step D; the
---  analysis below is preserved as history.)
--- (2) `integralUnbounded (pushforwardPVM E_B) id` has domain = H (all
---     truncated integrals stabilize), contradicting D(T) ≠ H for
---     unbounded T.
--- (3) The existence half of the spectral theorem (constructSpectralPVM
---     represents T) cannot be proved through the current integralBounded.
---
--- FIX OPTIONS:
--- (A) Refine stepApprox to use 1/m-width intervals: sample f at k/m
---     and use E(Ico(k/m, (k+1)/m)). The pushforward would then correctly
---     distribute mass across the finer partition.
--- (B) Define integralUnbounded for pushforward PVMs differently:
---     (pushforwardPVM E_B).integralUnbounded f := E_B.integralUnbounded (f∘ψ).
---     This is the correct mathematical definition but requires proving the
---     resulting unbounded operator has the right domain.
--- (C) Restructure the proof to work directly with the bounded transform:
---     T = B·(I-B²)^{-1/2} where B = boundedTransform. The spectral PVM
---     of B (from Mathlib's CFC) directly determines T's spectral decomposition
---     without needing pushforward PVM integrals.
---
--- The uniqueness half was also affected: scalarMeasure_eq_of_bounded_integrals_agree
--- (deleted s839) needed the integer-grid integrals to determine E on ALL Borel sets, which
--- they cannot (they only determine E on integer-aligned intervals).
--- ============================================================
-
-/-- The forward bounded transform map: `φ(t) = t / √(1 - t²)`.
-
-This maps (-1, 1) → ℝ and is the inverse of `ψ(λ) = λ / √(1 + λ²)`.
-The key identity is `φ(ψ(λ)) = λ` for all λ ∈ ℝ, which ensures that
-pushing forward the spectral PVM of B through ψ and then evaluating
-at φ recovers the original spectral data of T.
-
-Reference: Schmüdgen, *Unbounded Self-adjoint Operators*, Prop. 5.9. -/
 def fwdBoundedTransformFun : ℝ → ℝ :=
   fun t => t / Real.sqrt (1 - t ^ 2)
 
-/-- Composing the forward and inverse bounded transforms gives the identity:
-`φ(ψ(λ)) = λ` for all λ ∈ ℝ.
-
-Proof: ψ(λ) = λ/√(1+λ²), so
-  φ(ψ(λ)) = ψ(λ) / √(1 - ψ(λ)²)
-           = (λ/√(1+λ²)) / √(1 - λ²/(1+λ²))
-           = (λ/√(1+λ²)) / √(1/(1+λ²))
-           = (λ/√(1+λ²)) · √(1+λ²)
-           = λ -/
 theorem fwd_inv_compose_eq_id (lam : ℝ) :
     fwdBoundedTransformFun (invBoundedTransformFun lam) = lam := by
   unfold fwdBoundedTransformFun invBoundedTransformFun
-  -- Goal: (lam / √(1+lam²)) / √(1 - (lam / √(1+lam²))²) = lam
   have h1 : (0 : ℝ) < 1 + lam ^ 2 := by positivity
   have h1' : (0 : ℝ) ≤ 1 + lam ^ 2 := le_of_lt h1
   have hsqrt_pos : 0 < Real.sqrt (1 + lam ^ 2) := Real.sqrt_pos_of_pos h1
   have hsqrt_ne : Real.sqrt (1 + lam ^ 2) ≠ 0 := ne_of_gt hsqrt_pos
-  -- Step 1: Compute (lam / √(1+lam²))² = lam² / (1+lam²)
   have h_sq : (lam / Real.sqrt (1 + lam ^ 2)) ^ 2 = lam ^ 2 / (1 + lam ^ 2) := by
     rw [div_pow, Real.sq_sqrt h1']
-  -- Step 2: 1 - lam²/(1+lam²) = 1/(1+lam²)
   have h_diff_val : 1 - lam ^ 2 / (1 + lam ^ 2) = 1 / (1 + lam ^ 2) := by
     have hne : (1 + lam ^ 2 : ℝ) ≠ 0 := ne_of_gt h1
     field_simp [hne]; ring
-  -- Step 3: √(1/(1+lam²)) = 1/√(1+lam²)
   have h_sqrt_recip : Real.sqrt (1 / (1 + lam ^ 2)) = 1 / Real.sqrt (1 + lam ^ 2) := by
     rw [Real.sqrt_div zero_le_one, Real.sqrt_one]
-  -- Step 4: Combine: √(1 - (lam/√(1+lam²))²) = 1/√(1+lam²)
   have h_sqrt_diff : Real.sqrt (1 - (lam / Real.sqrt (1 + lam ^ 2)) ^ 2) =
       1 / Real.sqrt (1 + lam ^ 2) := by
     rw [h_sq, h_diff_val, h_sqrt_recip]
-  -- Step 5: (lam/√(1+lam²)) / (1/√(1+lam²)) = lam
   rw [h_sqrt_diff, div_div_div_cancel_right₀ hsqrt_ne]
   simp
 
-/-- Composing the inverse and forward bounded transforms gives the identity
-on (-1, 1): `ψ(φ(t)) = t` for `|t| < 1`.
-
-Proof: φ(t) = t/√(1-t²), so
-  ψ(φ(t)) = φ(t) / √(1 + φ(t)²)
-           = (t/√(1-t²)) / √(1 + t²/(1-t²))
-           = (t/√(1-t²)) / √(1/(1-t²))
-           = (t/√(1-t²)) · √(1-t²)
-           = t -/
 theorem inv_fwd_compose_eq_id {t : ℝ} (ht : |t| < 1) :
     invBoundedTransformFun (fwdBoundedTransformFun t) = t := by
   unfold invBoundedTransformFun fwdBoundedTransformFun
-  -- ψ(φ(t)) = (t/√(1-t²)) / √(1 + (t/√(1-t²))²) = (t/√(1-t²)) / (1/√(1-t²)) = t
   have ht2 : t ^ 2 < 1 := by
     have h_abs : |t| < 1 := ht
-    -- |t| < 1 → |t|² < 1 (since 0 ≤ |t| < 1)
-    -- t² = |t|² < 1
     calc t ^ 2 = |t| ^ 2 := (sq_abs t).symm
       _ < 1 := by nlinarith [abs_nonneg t]
   have h1 : (0 : ℝ) < 1 - t ^ 2 := by linarith
   have h1' : (0 : ℝ) ≤ 1 - t ^ 2 := le_of_lt h1
   have hsqrt_pos : 0 < Real.sqrt (1 - t ^ 2) := Real.sqrt_pos_of_pos h1
   have hsqrt_ne : Real.sqrt (1 - t ^ 2) ≠ 0 := ne_of_gt hsqrt_pos
-  -- Step 1: (t/√(1-t²))² = t²/(1-t²)
   have h_sq : (t / Real.sqrt (1 - t ^ 2)) ^ 2 = t ^ 2 / (1 - t ^ 2) := by
     rw [div_pow, Real.sq_sqrt h1']
-  -- Step 2: 1 + t²/(1-t²) = 1/(1-t²)
   have h_sum_val : 1 + t ^ 2 / (1 - t ^ 2) = 1 / (1 - t ^ 2) := by
     field_simp [ne_of_gt h1]; ring
-  -- Step 3: √(1/(1-t²)) = 1/√(1-t²)
   have h_sqrt_sum : Real.sqrt (1 + (t / Real.sqrt (1 - t ^ 2)) ^ 2) =
       1 / Real.sqrt (1 - t ^ 2) := by
     rw [h_sq, h_sum_val, Real.sqrt_div zero_le_one, Real.sqrt_one]
-  -- Step 4: (t/√(1-t²)) / (1/√(1-t²)) = t
   rw [h_sqrt_sum, div_div_div_cancel_right₀ hsqrt_ne]
   simp
-  -- STRATEGY: Same as fwd_inv_compose_eq_id but with 1-t² instead of 1+λ²
 
-/-- The `invBoundedTransformFun` ψ has range in (-1, 1): |ψ(λ)| < 1 for all λ.
-
-Since ψ(λ) = λ/√(1+λ²) and 1+λ² > λ², we have |ψ(λ)| = |λ|/√(1+λ²) < 1. -/
 theorem invBoundedTransformFun_abs_lt_one (lam : ℝ) :
     |invBoundedTransformFun lam| < 1 := by
   unfold invBoundedTransformFun
@@ -496,52 +135,30 @@ theorem invBoundedTransformFun_abs_lt_one (lam : ℝ) :
         apply Real.sqrt_lt_sqrt (sq_nonneg _)
         linarith
 
-/-- `ψ(0) = 0`. The inverse bounded transform preserves the origin. -/
 private theorem invBoundedTransformFun_zero :
     invBoundedTransformFun 0 = 0 := by
   unfold invBoundedTransformFun
   simp
 
-/-- The derivative of `ψ(t) = t/√(1+t²)` is positive: `ψ'(t) = 1/(1+t²)^{3/2} > 0`.
-
-We show `ψ` is strictly monotone by using the composition identity: `ψ = φ⁻¹`
-where `φ(t) = t/√(1-t²)` on `(-1,1)`. Since `φ(ψ(a)) = a` and `φ(ψ(b)) = b`
-(by `fwd_inv_compose_eq_id`), and `a < b`, we need `ψ(a) < ψ(b)`.
-
-For the direct proof: `ψ(a) < ψ(b)` iff `a/√(1+a²) < b/√(1+b²)`. We handle
-three cases based on signs. -/
 theorem invBoundedTransformFun_strictMono :
     StrictMono invBoundedTransformFun := by
   intro a b hab
-  -- ψ(a) < ψ(b) follows from fwd_inv_compose_eq_id and injectivity.
-  -- If ψ(a) ≥ ψ(b), since φ∘ψ = id, applying the monotone φ would give a ≥ b.
-  -- We prove it directly: ψ is injective (by round-trip), so ψ(a) ≠ ψ(b).
-  -- Then: ψ(a) < ψ(b) or ψ(a) > ψ(b). If ψ(a) > ψ(b), the round-trip
-  -- φ(ψ(a)) = a, φ(ψ(b)) = b with φ order-preserving gives a > b, contradiction.
-  -- We show φ is order-preserving on (-1,1) by direct computation.
   by_contra h_not
-  push_neg at h_not -- ψ(b) ≤ ψ(a)
+  push_neg at h_not
   rcases eq_or_lt_of_le h_not with h_eq | h_lt
-  · -- ψ(b) = ψ(a) → φ(ψ(b)) = φ(ψ(a)) → b = a, contradiction
+  ·
     have := congr_arg fwdBoundedTransformFun h_eq
     rw [fwd_inv_compose_eq_id, fwd_inv_compose_eq_id] at this
     linarith
-  · -- ψ(b) < ψ(a): show φ preserves strict order on (-1,1), then get b < a
-    -- φ(s) = s/√(1-s²). For s < t in (-1,1):
-    -- φ(t) - φ(s) = (t√(1-s²) - s√(1-t²)) / (√(1-s²)√(1-t²))
-    -- Numerator > 0 follows from t² > s² (same sign analysis as below) plus
-    -- squaring: t²(1-s²) > s²(1-t²) ↔ t² > s², true for |s| < |t| when same sign.
+  ·
     set sb := invBoundedTransformFun b
     set sa := invBoundedTransformFun a
     have ha_range := invBoundedTransformFun_abs_lt_one a
     have hb_range := invBoundedTransformFun_abs_lt_one b
-    -- φ(sb) = b and φ(sa) = a
     have hb_eq : fwdBoundedTransformFun sb = b := fwd_inv_compose_eq_id b
     have ha_eq : fwdBoundedTransformFun sa = a := fwd_inv_compose_eq_id a
-    -- Show φ(sb) < φ(sa) from sb < sa, which gives b < a, contradicting a < b
     suffices h_phi : fwdBoundedTransformFun sb < fwdBoundedTransformFun sa by
       rw [hb_eq, ha_eq] at h_phi; linarith
-    -- Prove φ strict mono at sb < sa with |sb|, |sa| < 1
     unfold fwdBoundedTransformFun
     have h_sa2 : sa ^ 2 < 1 := by
       have := sq_abs sa; nlinarith [abs_nonneg sa, ha_range]
@@ -551,17 +168,12 @@ theorem invBoundedTransformFun_strictMono :
     have h_pos_b : (0 : ℝ) < 1 - sb ^ 2 := by linarith
     have h_sqrt_a : 0 < Real.sqrt (1 - sa ^ 2) := Real.sqrt_pos_of_pos h_pos_a
     have h_sqrt_b : 0 < Real.sqrt (1 - sb ^ 2) := Real.sqrt_pos_of_pos h_pos_b
-    -- sb / √(1-sb²) < sa / √(1-sa²) ↔ sb * √(1-sa²) < sa * √(1-sb²)
     rw [show sb / Real.sqrt (1 - sb ^ 2) < sa / Real.sqrt (1 - sa ^ 2) ↔
         sb * Real.sqrt (1 - sa ^ 2) < sa * Real.sqrt (1 - sb ^ 2) from by
       rw [div_lt_div_iff₀ h_sqrt_b h_sqrt_a]]
-    -- Need: sb * √(1-sa²) < sa * √(1-sb²)
-    -- Three cases based on signs
     by_cases hsb_nn : 0 ≤ sb
-    · -- 0 ≤ sb < sa: both nonneg, compare squares
+    ·
       have hsa_pos : 0 < sa := lt_of_le_of_lt hsb_nn h_lt
-      -- sb² * (1-sa²) < sa² * (1-sb²) ↔ sb² < sa²
-      -- Then take square roots (both sides nonneg)
       have h_sq_ineq : (sb * Real.sqrt (1 - sa ^ 2)) ^ 2 <
           (sa * Real.sqrt (1 - sb ^ 2)) ^ 2 := by
         rw [mul_pow, mul_pow, Real.sq_sqrt h_pos_a.le, Real.sq_sqrt h_pos_b.le]
@@ -573,14 +185,12 @@ theorem invBoundedTransformFun_strictMono :
       exact lt_of_le_of_lt (le_abs_self _) (abs_lt_of_sq_lt_sq h_sq_ineq h_rhs_nn)
     · push_neg at hsb_nn
       by_cases hsa_nn : 0 ≤ sa
-      · -- sb < 0 ≤ sa: LHS < 0 ≤ RHS
+      ·
         have : sb * Real.sqrt (1 - sa ^ 2) < 0 :=
           mul_neg_of_neg_of_pos hsb_nn h_sqrt_a
         linarith [mul_nonneg hsa_nn (le_of_lt h_sqrt_b)]
-      · -- sb < sa < 0: need sb·√(1-sa²) < sa·√(1-sb²)
+      ·
         push_neg at hsa_nn
-        -- Equivalently: (-sa)·√(1-sb²) < (-sb)·√(1-sa²)
-        -- Square: sa²(1-sb²) < sb²(1-sa²) ↔ sa² < sb² (true since |sa| < |sb|)
         suffices h : (-sa) * Real.sqrt (1 - sb ^ 2) < (-sb) * Real.sqrt (1 - sa ^ 2) by
           nlinarith
         have h_neg_b : 0 < -sb := neg_pos.mpr hsb_nn
@@ -594,8 +204,6 @@ theorem invBoundedTransformFun_strictMono :
           (abs_lt_of_sq_lt_sq h_sq_ineq
             (mul_nonneg (le_of_lt h_neg_b) (le_of_lt h_sqrt_a)))
 
-/-- `ψ(t) < 0` if and only if `t < 0`. Combined with `ψ(0) = 0`, this shows
-`ψ` preserves the sign of its argument. -/
 private theorem invBoundedTransformFun_neg_iff (t : ℝ) :
     invBoundedTransformFun t < 0 ↔ t < 0 := by
   constructor
@@ -608,13 +216,10 @@ private theorem invBoundedTransformFun_neg_iff (t : ℝ) :
     have := invBoundedTransformFun_strictMono h
     rwa [invBoundedTransformFun_zero] at this
 
-/-- `0 ≤ ψ(t)` if and only if `0 ≤ t`. -/
 private theorem invBoundedTransformFun_nonneg_iff (t : ℝ) :
     0 ≤ invBoundedTransformFun t ↔ 0 ≤ t := by
   rw [← not_lt, ← not_lt, invBoundedTransformFun_neg_iff]
 
-/-- Preimage of `Ico k (k+1)` under `ψ` is empty when `k ≥ 1`, since `|ψ(t)| < 1`
-for all `t`. -/
 private theorem invBoundedTransformFun_preimage_empty_of_ge_one (k : ℤ) (hk : 1 ≤ k) :
     invBoundedTransformFun ⁻¹' Ico (k : ℝ) ((k : ℝ) + 1) = ∅ := by
   ext t; simp only [Set.mem_preimage, Set.mem_Ico, Set.mem_empty_iff_false, iff_false, not_and]
@@ -623,8 +228,6 @@ private theorem invBoundedTransformFun_preimage_empty_of_ge_one (k : ℤ) (hk : 
   have h_k_pos : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
   linarith [le_abs_self (invBoundedTransformFun t)]
 
-/-- Preimage of `Ico k (k+1)` under `ψ` is empty when `k ≤ -2`, since `ψ(t) > -1`
-for all `t`. -/
 private theorem invBoundedTransformFun_preimage_empty_of_le_neg_two (k : ℤ) (hk : k ≤ -2) :
     invBoundedTransformFun ⁻¹' Ico (k : ℝ) ((k : ℝ) + 1) = ∅ := by
   ext t; simp only [Set.mem_preimage, Set.mem_Ico, Set.mem_empty_iff_false, iff_false, not_and]
@@ -633,9 +236,6 @@ private theorem invBoundedTransformFun_preimage_empty_of_le_neg_two (k : ℤ) (h
   have h_kp1 : (k : ℝ) + 1 ≤ -1 := by exact_mod_cast Int.add_le_add_right hk 1
   linarith [neg_abs_le (invBoundedTransformFun t)]
 
-/-- Preimage of `Ico (-1) 0` under `ψ` is `Iio 0` (the negative reals).
-Since `ψ` is strictly increasing with `ψ(0) = 0` and `lim_{t→-∞} ψ(t) = -1`, we have
-`ψ(t) ∈ [-1, 0)` iff `t < 0`. The lower bound `ψ(t) ≥ -1` follows from `|ψ(t)| < 1`. -/
 private theorem invBoundedTransformFun_preimage_Ico_neg :
     invBoundedTransformFun ⁻¹' Ico (-1 : ℝ) 0 = Iio 0 := by
   ext t
@@ -649,9 +249,6 @@ private theorem invBoundedTransformFun_preimage_Ico_neg :
       linarith [neg_abs_le (invBoundedTransformFun t)]
     · exact (invBoundedTransformFun_neg_iff t).mpr h
 
-/-- Preimage of `Ico 0 1` under `ψ` is `Ici 0` (the nonnegative reals).
-Since `ψ` is strictly increasing with `ψ(0) = 0` and `lim_{t→+∞} ψ(t) = 1`, we have
-`ψ(t) ∈ [0, 1)` iff `t ≥ 0`. The upper bound `ψ(t) < 1` follows from `|ψ(t)| < 1`. -/
 private theorem invBoundedTransformFun_preimage_Ico_nonneg :
     invBoundedTransformFun ⁻¹' Ico (0 : ℝ) 1 = Ici 0 := by
   ext t
@@ -665,62 +262,6 @@ private theorem invBoundedTransformFun_preimage_Ico_nonneg :
     · have := invBoundedTransformFun_abs_lt_one t
       linarith [le_abs_self (invBoundedTransformFun t)]
 
--- ============================================================
--- ARCHITECTURAL NOTE (session 097):
--- The original `pushforward_stepApprox_eq` claimed:
---   (pushforwardPVM E_B).stepApprox f n x = E_B.stepApprox (f ∘ ψ) n x
--- This is FALSE: LHS has f(k) * E_B(ψ⁻¹(Ico(k,k+1))) while RHS has
--- f(ψ(k)) * E_B(Ico(k,k+1)), differing in BOTH function values AND projections.
---
--- The root cause: integer-grid step approximations are incompatible with
--- pushforward PVMs when the pushforward map ψ has range (-1,1).
--- The preimage lemmas above show that for n ≥ 2, only the k=-1 and k=0
--- terms survive in the pushforward step approximation, making
--- (pushforwardPVM E_B).integralBounded f = f(-1)·E_B(Iio 0) + f(0)·E_B(Ici 0)
--- which is NOT ∫(f∘ψ)dE_B for general bounded f.
---
--- CONSEQUENCE: `pushforward_integralBounded_eq` is also FALSE, and the
--- downstream existence proof (constructSpectralPVM_domain_eq/inner_eq) is
--- blocked by this structural issue, not just by individual sorry gaps.
---
--- FIX PATH (option C from session 095 audit, implemented session 148):
--- The spectral theorem existence proof should bypass integralBounded for the
--- pushforward PVM entirely. Instead, prove Represents directly:
--- (1) Domain: D(T) = {x : ∫λ² dμ_x < ∞} by energy identity
---     See: constructSpectralPVM_domain_scalarMeasure (session 148). Its
---     axiom stated an integer-grid second-moment surrogate of this set,
---     not the integral above; that axiom was shown false and both were
---     deleted 2026-09-07. The integral form (1) is proved, for the
---     scalar measures of `spectralBorelPVMUnbounded` and nontrivial H, as
---     `BoundedTransformLift.mem_domain_iff_integrable_sq`.
--- (2) Inner product: ⟨Tx,y⟩ = ∫λ dμ_{x,y}^{E_T} via the chain:
---     ⟨Tx,y⟩ = ⟨B(S^{-1/2}x),y⟩ = ⟨(∫t dE_B)z,y⟩ = ∫t dμ_{z,y}^{E_B}
---     = ∫ψ(λ) dμ_{x,y}^{E_T} → ∫λ dμ_{x,y}^{E_T} = ⟨(∫λ dE_T)x,y⟩
--- where the change of variables uses scalar measures μ_{x,y}(S) = ⟨x,E(S)y⟩
--- (Lebesgue-Stieltjes, not step approximation), and the last arrow uses
--- fwd_inv_compose_eq_id (φ∘ψ = id, already proved).
--- (3) Bridge: show {x : ∫λ² dμ_x < ∞} = D(integralUnbounded E_T id)
---     This is the missing link to connect the scalar measure domain
---     characterization to the Represents predicate. Requires scalar PVM
---     measure infrastructure.
--- ============================================================
-
--- REMOVED (session 193): pushforward_stepApprox_unfold was a PLACEHOLDER (RHS = sorry).
--- REMOVED (session 193): pushforward_integralBounded_eq was FALSE (sessions 095, 097, 179).
--- The change-of-variables identity ∫f dE_T = ∫(f∘ψ) dE_B is correct for Lebesgue-Stieltjes
--- integrals but false for the dyadic stepApprox-based integralBounded. Both declarations
--- were private and unused. See the ARCHITECTURAL NOTE block at line ~573 for full analysis.
--- Reference: Schmüdgen, Unbounded Self-adjoint Operators, Prop. 5.9.
-
-/-- The composition `idℂ ∘ invBoundedTransformFun` has values bounded by 1.
-
-Since `invBoundedTransformFun(λ) = λ/√(1+λ²)` and `|λ/√(1+λ²)| < 1` for all λ,
-the composition `idℂ ∘ ψ` (which maps λ to ψ(λ) viewed in ℂ) is bounded by 1.
-
-This is crucial: the identity function idℂ is unbounded, but after composing
-with ψ = invBoundedTransformFun, it becomes bounded. This is exactly what
-makes the bounded transform strategy work — it converts the unbounded spectral
-integral ∫ λ dE_T(λ) into the bounded integral ∫ ψ(λ) dE_B(λ). -/
 private theorem idℂ_comp_invBT_bdd :
     ∃ (C : ℝ), ∀ (t : ℝ), ‖(idℂ ∘ invBoundedTransformFun) t‖ ≤ C := by
   refine ⟨1, fun t => ?_⟩
@@ -728,174 +269,8 @@ private theorem idℂ_comp_invBT_bdd :
   rw [Complex.norm_real]
   exact le_of_lt (invBoundedTransformFun_abs_lt_one t)
 
--- RESOLVED (session 239): `constructSpectralPVM_domain_eq` was DELETED;
--- spectral_theorem was then axiomatized directly (it and its axiom were
--- deleted s797; the proved successor is
--- `BoundedTransformLift.spectral_theoremB`). This comment preserves
--- the analytical history of WHY the old theorem was false.
--- session:148 — STATEMENT IS FALSE. The old theorem claimed:
---   D(T) = D(integralUnbounded (constructSpectralPVM T hsa) idℂ)
--- This is FALSE for unbounded T because:
---   1. constructSpectralPVM pushes forward E_B through ψ(t)=t/√(1+t²)
---   2. ψ maps ℝ into (-1,1), so the pushforward PVM concentrates in (-1,1)
---   3. integralDomain uses integralBounded with truncFun on integer-grid
---      step approximations (stepApprox uses Ico(k,k+1) for integer k)
---   4. For the pushforward PVM, E_T(Ico(k,k+1))=E_B(ψ⁻¹(Ico(k,k+1)))=0
---      for all |k|≥1, since ψ maps into (-1,1)
---   5. Only k=-1 and k=0 give nonzero projections
---   6. Therefore integralBounded(tfc(id,n)) is bounded for ALL x ∈ H
---   7. So D(integralUnbounded E_T id) = H, but D(T) ≠ H for unbounded T
---
--- The correct domain characterization uses scalar measures:
---   D(T) = {x ∈ H : sup_n ∫_{|λ|≤n} |λ|² d‖E_T(dλ)x‖² < ∞}
--- which is equivalent to:
---   D(T) = {x ∈ H : ∫_ℝ |λ|² d⟨x, E_T(λ)x⟩ < ∞}
--- This is the energy identity: ‖Tx‖² = ∫ λ² dμ_x(λ) where μ_x(S) = ⟨x, E(S)x⟩.
---
--- The restructured version below states domain equality via the scalar measure
--- characterization, bypassing the integer-grid integralBounded entirely.
-
-/-! **DELETED (session 239): `constructSpectralPVM_domain_eq`,
-    `constructSpectralPVM_inner_eq`, `constructSpectralPVM_represents`.**
-
-    These three sub-lemmas were the intermediate scaffolding for
-    `spectral_theorem`. Session 148 identified that
-    `constructSpectralPVM_domain_eq` is FALSE AS STATED (the pushforward
-    PVM through ψ(t)=t/√(1+t²) concentrates in (-1,1), so
-    `D(integralUnbounded E_T id) = H` for ALL vectors, but `D(T) ≠ H`
-    for unbounded T). The two other lemmas inherited the falsehood
-    through `hdom` / `refine` dependencies.
-
-    Session 239 axiomatized `spectral_theorem` directly via
-    `spectral_theorem_axiom`, bypassing these three helpers
-    entirely. Since they were `private` and used only within this file
-    by `spectral_theorem`'s old proof (since replaced), they were safe to
-    remove. `spectral_theorem` and `spectral_theorem_axiom` were
-    themselves deleted s797.
-
-    The intended replacement for `constructSpectralPVM_domain_eq` was
-    `constructSpectralPVM_domain_scalarMeasure` (session 148
-    second-moment characterization, axiomatized session 239). That axiom
-    was shown false and both were deleted 2026-09-07 (see the RETIRED
-    note below); the domain characterisation that holds is
-    `BoundedTransformLift.mem_domain_iff_integrable_sq`.
-
-    The mathematical content (spectral theorem for unbounded self-adjoint
-    operators) is now the proved `BoundedTransformLift.spectral_theoremB`
-    (SpectralUniqueness.lean). -/
-
--- ============================================================
--- RESTRUCTURED APPROACH (session 148):
--- The correct spectral theorem existence proof bypasses integralUnbounded
--- entirely, using scalar PVM measures for both domain characterization
--- and inner product representation.
---
--- The key insight: the integer-grid step approximation in integralBounded
--- cannot resolve spectral structure within (-1,1) when applied to the
--- pushforward PVM. Instead of fixing integralBounded (which would affect
--- all downstream consumers), we prove Represents directly using:
---
--- (1) DOMAIN: D(T) = {x : ∫ λ² dμ_x(λ) < ∞}
---     where μ_x(S) = ⟨x, E_T(S)x⟩ is the diagonal scalar measure.
---     This is the "energy identity" domain characterization.
---     Proof: ‖Tx‖² = ∫ λ² dμ_x via bounded transform + change of variables.
---
--- (2) INNER PRODUCT: ⟨Tx, y⟩ = ∫ λ dμ_{x,y}(λ) for x ∈ D(T)
---     where μ_{x,y}(S) = ⟨x, E_T(S)y⟩ is the off-diagonal scalar measure.
---     Proof: bounded transform chain via Lebesgue-Stieltjes integration
---     (not step approximation), using fwd_inv_compose_eq_id.
---
--- (3) BRIDGE: Show that {x : ∫ λ² dμ_x < ∞} = D(integralUnbounded E_T id)
---     This is the missing link — it requires scalar measure infrastructure
---     being developed by Agent 1. Once available, this bridges the scalar
---     characterization to the Represents predicate.
---
--- This approach was identified in session 095 as "Option C" and confirmed
--- as the correct fix path in session 147.
--- Outcome: this route was not completed in this file. `integralUnbounded`
--- was deleted s905, and the domain characterisation landed as
--- `BoundedTransformLift.mem_domain_iff_integrable_sq`.
--- ============================================================
-
-/-! ### RETIRED: `constructSpectralPVM_domain_scalarMeasure_axiom` (2026-09-07)
-
-**The axiom was FALSE, and its falsity is a theorem in this file.**
-
-It characterised `D(T)` as an integer-grid second-moment `BddAbove` set over
-`constructSpectralPVM`. `domain_secondMoment_characterisation_yields_false`
-(below, pure kernel: `propext`, `Classical.choice`, `Quot.sound`) refutes that
-characterisation for **every** assignment of PVMs to self-adjoint operators —
-it quantifies over `E : ∀ T, T.IsSelfAdjoint → ProjectionValuedMeasure H` — so
-the axiom was an instance of a refuted schema. `spectralPVM_exists_axiom`
-appeared alongside it in the s808 closure only because it supplies the subject
-term; being independent of ZFC (s805) it was never a co-defendant.
-
-Retired under Mischa's 2026-09-07 instruction, following the s840 pattern:
-delete now, accept the holes. Deleted with it, having no other consumer:
-
-- `constructSpectralPVM_domain_scalarMeasure` — the private wrapper whose body
-  was the axiom, and the s771 §12 supersession presence pin that rode it. Its
-  own certificate said the pin failing "fires the zero-consumer deletion
-  proposal"; this is that deletion.
-- `exists_selfAdjoint_proper_domain_yields_false` — the public corollary that
-  discharged the refutation's hypothesis *against the axiom*. With the axiom
-  gone there is no inconsistency left to export, which is the point.
-
-**What survives, and is the honest record:**
-`domain_secondMoment_characterisation_yields_false` (the universal refutation).
-The specialized `constructSpectralPVM_domain_scalarMeasure_axiom_yields_false`
-survived the 2026-09-07 deletion, but is removed by the final witness-chain
-retirement; the universal theorem preserves the stronger statement unchanged.
-
-**The true statement lives elsewhere.** The mathematical content the axiom was
-reaching for is a theorem at its honest home:
-`BoundedTransformLift.mem_domain_iff_integrable_sq`, stated as genuine
-measure-theoretic integrability against the constructed
-`spectralBorelPVMUnbounded`. That is the supersession s771 landed; this
-deletion is its last step. Do not restate the integer-grid surface here. -/
-
-
-/-! ### The right-hand side collapses (session 806)
-
-The deleted axiom characterized `D(T)` as an integer-grid second-moment set
-against the former `constructSpectralPVM T hsa`. That PVM was a ψ-pushforward, with
-`ψ = invBoundedTransformFun`, and **ψ maps all of `ℝ` into `(-1, 1)`**. So of
-the integer bands `[k, k+1)` the pushforward can charge, every one with
-`k ∉ {-1, 0}` has empty preimage; `k = 0` is annihilated by its own
-coefficient `k² = 0`; and `k = -1` contributes a term that does not depend on
-`n`. The supremum over `n` is therefore bounded for *every* vector.
-
-The three theorems below prove exactly that, axiom-free: for **any** PVM
-whatsoever, the second-moment set is `Set.univ`.
-
-**What this does and does not establish.** It does *not* prove the axiom
-false, and this section deliberately stops short of claiming so. It shows the
-right-hand side carries no information, so the axiom asserts
-`(T.domain : Set H) = Set.univ` for every self-adjoint `T` — which is false as
-soon as one self-adjoint operator with a proper domain exists. Two ingredients
-are missing and both are named rather than assumed:
-
-1. **The reduction of `constructSpectralPVM T hsa` to the ψ-pushforward.** The
-   s803 audit recorded this as definitional. It is not free: stating the
-   composite and closing it by `exact` hits a `whnf` heartbeat timeout
-   (measured s806). Whether it holds by a cheap `rfl` under
-   `set_option maxRecDepth`, needs a `simp` lemma, or fails, is open.
-2. **A self-adjoint operator with a proper domain.** `diagOpMax lam` is proved
-   self-adjoint for every `lam` (`diagOpMax_isSelfAdjoint`,
-   `DiagonalOperatorSpectrum.lean`), and its domain is
-   `maxDomain lam = {x ∈ ℓ² | (lam · x) ∈ ℓ²}`. For `lam k = k` the witness is
-   `x k = 1/(k+1)`: square-summable, while `‖k/(k+1)‖² → 1 ≠ 0` so the image is
-   not. That argument is three lines on paper; the `Memℓp` API route was not
-   found in the time available (`exact?` failed on
-   `Memℓp f 2 → Summable (fun k => ‖f k‖ ^ (2:ℝ))`).
-
-Landing the collapse without the two remaining pieces is the point: it moves a
-finding that existed only in an agent's scratch file into the tree, with the
-gap named at the exact place a reader will look for it. -/
-
 section SecondMomentCollapse
 
-/-- `ψ(t) = t / √(1 + t²)` lands strictly inside `(-1, 1)`. -/
 theorem psi_abs_lt_one (t : ℝ) : |invBoundedTransformFun t| < 1 := by
   unfold invBoundedTransformFun
   have hs : (0 : ℝ) < Real.sqrt (1 + t ^ 2) := Real.sqrt_pos.mpr (by positivity)
@@ -906,9 +281,6 @@ theorem psi_abs_lt_one (t : ℝ) : |invBoundedTransformFun t| < 1 := by
   rw [abs_div, abs_of_pos hs]
   exact (div_lt_one hs).mpr habs
 
-/-- For every integer `k` outside `{-1, 0}` the ψ-preimage of the unit band
-    `[k, k+1)` is EMPTY — the line is squeezed into `(-1,1)`, which meets only
-    the two bands `[-1,0)` and `[0,1)`. -/
 theorem preimage_band_empty (k : ℤ) (hk : k ≠ 0) (hk' : k ≠ -1) :
     invBoundedTransformFun ⁻¹' Set.Ico (k : ℝ) ((k : ℝ) + 1) = ∅ := by
   ext t
@@ -925,8 +297,6 @@ theorem preimage_band_empty (k : ℤ) (hk : k ≠ 0) (hk' : k ≠ -1) :
     have hkr : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk1
     linarith [hb.2]
 
-/-- **The collapse.** For *every* PVM, the integer-grid second-moment set that
-    the axiom above uses as its right-hand side is all of `H`. -/
 theorem pushforward_secondMoment_set_eq_univ (E : ProjectionValuedMeasure H) :
     {x : H | BddAbove (Set.range (fun n : ℕ =>
       Finset.sum (Finset.Icc (-(n : ℤ)) n) (fun k =>
@@ -969,37 +339,6 @@ assert_no_sorry psi_abs_lt_one
 assert_no_sorry preimage_band_empty
 assert_no_sorry pushforward_secondMoment_set_eq_univ
 
-/- The specialized refutation
-`constructSpectralPVM_domain_scalarMeasure_axiom_yields_false` is retired
-with its axiom-backed witness. The immediately following theorem is stronger:
-it quantifies over every PVM assignment and is preserved verbatim. This
-removal is included in the 2026-10-23 approval request, not inferred from
-the earlier approval to delete private axioms. -/
-
-/-- **The domain characterisation is refuted for EVERY choice of spectral PVM
-    (session 808) — which is what pins the fault on it.**
-
-    s807 derived `False` and `#print axioms` named three axioms; s808's
-    Nelson-free `diagOpMax_isSelfAdjoint` dropped that to two,
-    `constructSpectralPVM_domain_scalarMeasure_axiom` and
-    `spectralPVM_exists_axiom`. A two-axiom joint inconsistency still does not,
-    on its own, say which axiom to retire.
-
-    This theorem says it. The PVM assignment is now *universally quantified*:
-    nothing here is `spectralPVM`, nothing is `constructSpectralPVM`, and the
-    proof works for an arbitrary `E`, because the collapse
-    (`pushforward_secondMoment_set_eq_univ`) holds for every projection-valued
-    measure whatsoever. Historically, instantiating
-    `E := fun T hsa => spectralPVM (boundedTransform T hsa)` recovered the
-    specialized theorem now retired with that witness.
-
-    So the domain characterisation is false *whatever* the spectral PVM turns
-    out to be. `spectralPVM_exists_axiom` appears in the s808 closure only
-    because it supplies the subject term the domain axiom talks about — it is a
-    bystander, not a co-defendant, and (being independent of ZFC by s805) it
-    could not have been refuted here in any case.
-
-    Pure kernel: `propext`, `Classical.choice`, `Quot.sound`. -/
 theorem domain_secondMoment_characterisation_yields_false
     (E : ∀ (T : UnboundedOperator H), T.IsSelfAdjoint → ProjectionValuedMeasure H)
     (h : ∀ (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint),
@@ -1018,107 +357,51 @@ theorem domain_secondMoment_characterisation_yields_false
 assert_no_sorry domain_secondMoment_characterisation_yields_false
 assert_pure_kernel domain_secondMoment_characterisation_yields_false
 
-/-! **Deleted 2026-09-07 with the axiom it instantiated:**
-`exists_selfAdjoint_proper_domain_yields_false`. It took the refutation's
-hypothesis and discharged it against
-`constructSpectralPVM_domain_scalarMeasure_axiom`, exporting the inconsistency
-publicly so a downstream module could instantiate it at a concrete operator
-(`diagOpMax (fun k : ℕ => (k : ℝ))`, s807). The axiom is gone, so the premise
-is gone. The universal theorem above keeps the refutation itself on the record. -/
-
 end SecondMomentCollapse
 
-/-- Orthogonal projection equality from diagonal inner products.
-
-If ⟨x, P₁x⟩ = ⟨x, P₂x⟩ for all x ∈ H, then P₁ = P₂.
-
-This combines polarization (diagonal determines off-diagonal for complex
-inner product spaces) with inner product extensionality.
-
-The proof uses Mathlib's `ext_inner_map` (the polarization identity for ℂ-linear
-maps): for complex V, S = T ↔ ∀ x, ⟨Sx, x⟩ = ⟨Tx, x⟩.
-
-Reference: Reed & Simon Vol. I, polarization identity. -/
 theorem OrthogonalProjection.ext_of_diag_inner
     (P₁ P₂ : OrthogonalProjection H)
     (h_diag : ∀ (x : H), @inner ℂ H _ x (P₁.toClm x) = @inner ℂ H _ x (P₂.toClm x)) :
     P₁ = P₂ := by
-  -- Use Mathlib's ext_inner_map: for complex linear maps, S = T ↔ ∀ x, ⟨Sx, x⟩ = ⟨Tx, x⟩.
-  -- Our h_diag gives ⟨x, P₁x⟩ = ⟨x, P₂x⟩, i.e. the inner product is in
-  -- the opposite argument order from ext_inner_map's ⟨Sx, x⟩ convention.
-  -- Use self-adjointness of P₁, P₂ to convert.
-  --
-  -- h_diag gives: ∀ x, inner x (P₁ x) = inner x (P₂ x)
-  -- Self-adjointness: inner x (P x) = inner (P x) x (by self_adjoint + inner_conj_symm)
-  -- Actually: P.self_adjoint : inner (P x) y = inner x (P y)
-  -- So inner (P x) x = inner x (P x) by P.self_adjoint applied with y = x.
-  -- Thus: ∀ x, inner (P₁ x) x = inner (P₂ x) x.
-  -- This is exactly what ext_inner_map needs.
   have h_lin : ∀ x : H,
       @inner ℂ H _ (P₁.toClm x) x = @inner ℂ H _ (P₂.toClm x) x := by
     intro x
     rw [P₁.self_adjoint x x, P₂.self_adjoint x x]
     exact h_diag x
-  -- ext_inner_map works on LinearMap, so coerce
   have h_lm : (P₁.toClm : H →ₗ[ℂ] H) = (P₂.toClm : H →ₗ[ℂ] H) :=
     (ext_inner_map (P₁.toClm : H →ₗ[ℂ] H) (P₂.toClm : H →ₗ[ℂ] H)).mp h_lin
-  -- Lift to CLM equality
   have h_clm : P₁.toClm = P₂.toClm :=
     ContinuousLinearMap.coe_injective (by exact_mod_cast h_lm)
-  -- Structural equality
   cases P₁; cases P₂
   simp only [OrthogonalProjection.mk.injEq]
   exact h_clm
 
-/-- If two PVMs have the same projections on all sets, their step approximations
-at every level n agree.
-
-The step approximation `stepApprox E f n x` sums `f(val_k) • E(I_k) x` over dyadic
-intervals I_k = [ik/2^n, (ik+1)/2^n). If E₁.proj S = E₂.proj S for all S, then
-each term in the sum is identical, hence the sums are equal.
-
-Note: The hypothesis was strengthened from integer-aligned intervals to all sets
-in session 157. The original integer-aligned hypothesis was insufficient after
-the session 117 refactor changed stepApprox from integer to dyadic partitions.
-The former caller (bounded_integrals_agree_of_represents, deleted s839; it sat on
-the PVMRepresents chain, which rested on refuted axioms) derived full PVM equality
-from two further axioms (Stieltjes inversion on intervals, Borel regularity) and
-then applied this lemma. -/
 private theorem stepApprox_eq_of_proj_Ico_eq
     (E₁ E₂ : ProjectionValuedMeasure H)
     (h_proj : ∀ (S : Set ℝ), E₁.proj S = E₂.proj S)
     (f : ℝ → ℂ) (n : ℕ) (x : H) :
     (E₁.stepApprox f n) x = (E₂.stepApprox f n) x := by
-  -- stepApprox E f n = Σ_k f(val_k) • E.proj(Ico(val_k, val_k+1/2^n)).toClm
-  -- Since h_proj says E₁.proj S = E₂.proj S for ALL S, each term agrees.
   suffices E₁.stepApprox f n = E₂.stepApprox f n by rw [this]
   simp only [ProjectionValuedMeasure.stepApprox]
   apply Finset.sum_congr rfl
   intro k _
-  -- Goal: f(val) • E₁.proj(Ico ...).toClm = f(val) • E₂.proj(Ico ...).toClm
-  -- The scalar f(val) is the same; the projections agree by h_proj.
   rw [h_proj]
 
 def resolventFun (z : ℂ) : ℝ → ℂ :=
   fun t => ((t : ℂ) - z)⁻¹
 
-/-- The resolvent function is bounded when Im(z) ≠ 0. -/
 theorem resolventFun_bdd {z : ℂ} (hz : z.im ≠ 0) :
     ∃ (C : ℝ), ∀ (t : ℝ), ‖resolventFun z t‖ ≤ C := by
   refine ⟨(|z.im|)⁻¹, fun t => ?_⟩
   unfold resolventFun
   rw [norm_inv]
-  -- ‖t - z‖ ≥ |Im(z)| since Im(t - z) = -Im(z) and ‖w‖ ≥ |Im(w)|
   have him_pos : (0 : ℝ) < |z.im| := abs_pos.mpr hz
-  -- |Im(z)| ≤ ‖(t : ℂ) - z‖
   have h_im_le : |z.im| ≤ ‖(t : ℂ) - z‖ := by
     calc |z.im| = |((t : ℂ) - z).im| := by
             simp [Complex.sub_im, Complex.ofReal_im]
       _ ≤ ‖(t : ℂ) - z‖ := Complex.abs_im_le_norm _
-  -- ‖w⁻¹‖ = ‖w‖⁻¹ ≤ |Im(z)|⁻¹ when ‖w‖ ≥ |Im(z)| > 0
   exact inv_anti₀ him_pos h_im_le
 
-/-- The resolvent function is continuous when Im(z) != 0. -/
 theorem resolventFun_continuous {z : ℂ} (hz : z.im ≠ 0) : Continuous (resolventFun z) := by
   show Continuous (fun t : ℝ => ((t : ℂ) - z)⁻¹)
   apply Continuous.inv₀ (Complex.continuous_ofReal.sub continuous_const)
@@ -1126,43 +409,17 @@ theorem resolventFun_continuous {z : ℂ} (hz : z.im ≠ 0) : Continuous (resolv
   change (t : ℂ) - z ≠ 0
   exact sub_ne_zero.mpr (ne_of_apply_ne Complex.im (by simpa using hz.symm))
 
-/-- The resolvent function is measurable when Im(z) != 0. -/
 theorem resolventFun_measurable {z : ℂ} (hz : z.im ≠ 0) : Measurable (resolventFun z) :=
   (resolventFun_continuous hz).measurable
 
--- ============================================================
--- Truncation infrastructure (tfc) — moved before resolvent left-inverse
--- to resolve a structural dependency: the (since-deleted) ib_resolvent_left_inverse
--- needed tfc, tfc_bdd, resolventFun_mul_tfc_eq_at_int and the measurable tfc
--- chain (tendsto_tfc, ib_indep — deleted s905, road-001 step B; successors
--- tendsto_pvmUnbOp / pvmBorelOp_congr' in SpectralMeasure.lean).
--- ============================================================
-
-/-- Truncation of a function: set f(t) = 0 where |f(t)| > n.
-
-This is used to approximate unbounded functions by bounded ones in the
-functional calculus. The truncated function `tfc f n` agrees with f where
-|f(t)| ≤ n and is 0 elsewhere. Key properties:
-- `tfc f n` is bounded by n (see `tfc_bdd`)
-- `tfc f n → f` pointwise as n → ∞
-- |tfc f n| ≤ |f| pointwise (monotone truncation)
-
-This definition is definitionally equal to `truncFun`, which the since-deleted
-`integralUnbounded` (s905, road-001 step D) used internally, and to `symTrunc`
-(SpectralMeasure.lean), the truncation the live `pvmUnbOperator` is built on. -/
 def tfc (f : ℝ → ℂ) (n : ℕ) : ℝ → ℂ :=
   fun t => if ‖f t‖ ≤ (n : ℝ) then f t else 0
 
-/-- `tfc` IS `symTrunc`, definitionally — stated as a theorem so the duplicate spelling is
-identified in the kernel rather than only in the docstring above (the s913 identification
-sweep, finding TRUNC-01). -/
 theorem tfc_eq_symTrunc : @tfc = @ProjectionValuedMeasure.symTrunc := rfl
 
-/-- The legacy `truncFun` (`PVMIntegration.lean`) IS `symTrunc`, definitionally. -/
 theorem truncFun_eq_symTrunc :
     @ProjectionValuedMeasure.truncFun = @ProjectionValuedMeasure.symTrunc := rfl
 
-/-- The truncated function `tfc f n` is bounded by n. -/
 theorem tfc_bdd (f : ℝ → ℂ) (n : ℕ) :
     ∃ (C : ℝ), ∀ (t : ℝ), ‖tfc f n t‖ ≤ C :=
   ⟨n, fun t => by
@@ -1171,18 +428,15 @@ theorem tfc_bdd (f : ℝ → ℂ) (n : ℕ) :
     · exact h
     · simp [Nat.cast_nonneg]⟩
 
-/-- The truncated function `tfc f n` is measurable when f is measurable. -/
 theorem tfc_measurable (f : ℝ → ℂ) (n : ℕ) (hf : Measurable f) :
     Measurable (tfc f n) := by
   show Measurable (fun t => if ‖f t‖ ≤ (n : ℝ) then f t else 0)
   exact Measurable.ite (measurableSet_preimage (Measurable.norm hf) measurableSet_Iic) hf measurable_const
 
-/-- The product resolventFun(z) * tfc(idℂ, n) is bounded. -/
 private theorem resolventFun_mul_tfc_bdd {z : ℂ} (hz : z.im ≠ 0) (n : ℕ) :
     ∃ (C : ℝ), ∀ (t : ℝ), ‖(resolventFun z * tfc idℂ n) t‖ ≤ C :=
   ProjectionValuedMeasure.mul_bdd (resolventFun_bdd hz) (tfc_bdd idℂ n)
 
-/-- The function t ↦ 1 + z/(t-z) is bounded (by 1 + ‖z‖ · ‖rz‖∞). -/
 private theorem one_plus_z_resolvent_bdd {z : ℂ} (hz : z.im ≠ 0) :
     ∃ (C : ℝ), ∀ (t : ℝ), ‖((1 : ℂ) + z * resolventFun z t)‖ ≤ C := by
   obtain ⟨Crz, hCrz⟩ := resolventFun_bdd hz
@@ -1193,16 +447,6 @@ private theorem one_plus_z_resolvent_bdd {z : ℂ} (hz : z.im ≠ 0) :
       _ ≤ 1 + ‖z‖ * ‖resolventFun z t‖ := by linarith [norm_mul_le z (resolventFun z t)]
       _ ≤ 1 + ‖z‖ * Crz := by linarith [mul_le_mul_of_nonneg_left (hCrz t) (norm_nonneg z)]⟩
 
-/-- Key algebraic identity at integer sampling points: for integer k with |k| ≤ n,
-  (resolventFun z * tfc idℂ n)(k) = 1 + z * resolventFun z k.
-
-  This is because tfc(idℂ, n)(k) = k when |k| ≤ n (the truncation doesn't clip),
-  and rz(k) · k = k/(k-z) = 1 + z/(k-z) = 1 + z · rz(k).
-
-  This identity was the key algebraic fact for the former
-  ib_resolvent_left_inverse (no longer in the tree): it shows that the step approximations of
-  rz·tfc(id,n) agree with those of
-  h(t) = 1 + z·rz(t) at all integer points |k| ≤ n. -/
 private theorem resolventFun_mul_tfc_eq_at_real {z : ℂ} (hz : z.im ≠ 0) (n : ℕ)
     (t : ℝ) (ht : ‖(t : ℂ)‖ ≤ (n : ℝ)) :
     (resolventFun z * tfc idℂ n) t = 1 + z * resolventFun z t := by
@@ -1217,16 +461,9 @@ private theorem resolventFun_mul_tfc_eq_at_int {z : ℂ} (hz : z.im ≠ 0) (n : 
     (k : ℤ) (hk : |k| ≤ (n : ℤ)) :
     (resolventFun z * tfc idℂ n) (k : ℝ) = 1 + z * resolventFun z (k : ℝ) := by
   apply resolventFun_mul_tfc_eq_at_real hz n
-  -- ‖(↑(↑k) : ℂ)‖ = ‖(↑k : ℝ)‖ = |↑k| = |(k : ℤ)| ≤ n
   rw [Complex.norm_real, Real.norm_eq_abs]
   exact_mod_cast hk
 
-/-- Key algebraic identity for truncations: for m ≥ n,
-  conj(tfc f m) · tfc f n = conj(tfc f n) · tfc f n
-
-When n ≤ m and |f(t)| ≤ n, we have tfc f m t = f t = tfc f n t (since
-|f(t)| ≤ n ≤ m). When |f(t)| > n, tfc f n t = 0 so both sides are 0.
-This identity drives the orthogonality in the Pythagorean argument. -/
 private theorem conj_tfc_mul_eq (f : ℝ → ℂ) {m n : ℕ} (hmn : n ≤ m) :
     (fun t => starRingEnd ℂ (tfc f m t)) * tfc f n =
     (fun t => starRingEnd ℂ (tfc f n t)) * tfc f n := by
@@ -1235,13 +472,6 @@ private theorem conj_tfc_mul_eq (f : ℝ → ℂ) {m n : ℕ} (hmn : n ≤ m) :
   · simp [hn, le_trans hn (Nat.cast_le.mpr hmn)]
   · simp [hn]
 
-
-/-- Step approximation is linear in the function: for h = f + c·g,
-  stepApprox(h, N) = stepApprox(f, N) + c · stepApprox(g, N).
-
-This follows directly from the definition of stepApprox as a finite sum
-of scalar multiples of projections: h(j) = f(j) + c·g(j), so
-h(j)·P_j = f(j)·P_j + c·g(j)·P_j, and the sum distributes. -/
 private theorem stepApprox_add_smul (E : ProjectionValuedMeasure H)
     (f g : ℝ → ℂ) (c : ℂ) (n : ℕ) (x : H) :
     (E.stepApprox (fun t => f t + c * g t) n) x =
@@ -1254,11 +484,6 @@ private theorem stepApprox_add_smul (E : ProjectionValuedMeasure H)
   intro k _
   rw [add_smul, mul_smul, smul_comm c]
 
-/-- For N ≤ n, the step approximations of (rz * tfc idℂ n) and h = 1 + z*rz agree:
-  stepApprox(rz * tfc idℂ n, N) = stepApprox(h, N)
-
-because all sample points j ∈ {-N, ..., N-1} satisfy |j| ≤ N ≤ n,
-and resolventFun_mul_tfc_eq_at_int gives (rz * tfc idℂ n)(j) = h(j) at such points. -/
 private theorem stepApprox_product_eq_h (E : ProjectionValuedMeasure H)
     {z : ℂ} (hz : z.im ≠ 0) (n N : ℕ) (hNn : N ≤ n) (x : H) :
     (E.stepApprox (resolventFun z * tfc idℂ n) N) x =
@@ -1269,87 +494,53 @@ private theorem stepApprox_product_eq_h (E : ProjectionValuedMeasure H)
   intro k hk
   rw [ContinuousLinearMap.smul_apply, ContinuousLinearMap.smul_apply]
   congr 1
-  -- Need: (rz * tfc idℂ n)(val) = h(val) where val = ik / 2^N, ik = -(N)*2^N + k
-  -- Since k ∈ range(2*N*2^N), we have -(N)*2^N ≤ ik ≤ N*2^N - 1, so |val| < N ≤ n.
-  -- Use resolventFun_mul_tfc_eq_at_real: need ‖(val : ℂ)‖ ≤ n.
-  -- Need: the two functions agree at the sample point val.
-  -- The sample point val = ik/2^N lies in [-N, N), so |val| < N ≤ n.
   have hk_range : k < 2 * N * 2 ^ N := Finset.mem_range.mp hk
-  -- Beta-reduce the RHS (fun t => ...) to get a bare expression
   simp only []
-  -- Now both sides are evaluated at the same real point val.
-  -- Use resolventFun_mul_tfc_eq_at_real which needs ‖(val : ℂ)‖ ≤ n.
   apply resolventFun_mul_tfc_eq_at_real hz n
-  -- Goal: ‖(val : ℂ)‖ ≤ n where val = ik/2^N
   rw [Complex.norm_real, Real.norm_eq_abs]
-  -- |val| ≤ n where val = ik/(2^N : ℕ) and ik = -N*2^N + k
-  -- Direct approach: bound |ik| ≤ N * 2^N, then |ik/(2^N)| ≤ N ≤ n
   rw [abs_le]
   have h2N_pos' : (0 : ℝ) < ((2 ^ N : ℕ) : ℝ) := by positivity
-  -- Lower and upper bounds on ik as integers
-  -- Key: ik = -N*2^N + k where 0 ≤ k < 2*N*2^N, so -N*2^N ≤ ik < N*2^N
   have h2N_nonneg : (0 : ℤ) ≤ (2 : ℤ) ^ N := by positivity
   have hNn_z : (N : ℤ) ≤ (n : ℤ) := Int.ofNat_le.mpr hNn
   have hk_z : (k : ℤ) < 2 * (N : ℤ) * (2 : ℤ) ^ N := by exact_mod_cast hk_range
   constructor
-  · -- -n ≤ ik/(2^N)
+  ·
     rw [le_div_iff₀ h2N_pos']
-    -- Need: -n * (2^N : ℕ) ≤ ik  (as reals)
-    -- In ℤ: -n * 2^N ≤ -N * 2^N + k (since -n ≤ -N and k ≥ 0)
     have hint : -(n : ℤ) * (2 : ℤ) ^ N ≤ -(↑N : ℤ) * (2 : ℤ) ^ N + (↑k : ℤ) := by
       nlinarith [hNn_z, h2N_nonneg]
     exact_mod_cast hint
-  · -- ik/(2^N) ≤ n
+  ·
     rw [div_le_iff₀ h2N_pos']
-    -- Need: ik ≤ n * (2^N : ℕ)  (as reals)
-    -- In ℤ: -N*2^N + k < N*2^N ≤ n*2^N
     have hint : -(↑N : ℤ) * (2 : ℤ) ^ N + (↑k : ℤ) ≤ (n : ℤ) * (2 : ℤ) ^ N := by
       nlinarith [hNn_z, h2N_nonneg, hk_z]
     exact_mod_cast hint
 
--- REMOVED (session 193): stepApprox_succ was CONFIRMED FALSE (sessions 155, 176, 179).
--- The boundary terms claimed a single-interval contribution, but the level-(K+1)
--- sum over [-(K+1),-K) is a sum over 2^K sub-intervals with potentially different
--- f-values. Counterexample: K=1, f(-2)=0, f(-3/2)=1. Private and unused.
--- Callers should restructure to avoid this lemma — see h_ib_decomp sorry notes.
-
-/-- Integer-grid Bessel inequality: the sum of squared projection norms on
-disjoint unit intervals is bounded by ‖x‖².
-  Σ_{k=0}^{2N-1} ‖E(Ico(-N+k, -N+k+1))x‖² ≤ ‖x‖²
-This follows from the Pythagorean identity for orthogonal projections
-(disjoint PVM intervals give orthogonal vectors) and norm_apply_le.
--/
 theorem integer_grid_bessel (E : ProjectionValuedMeasure H)
     (N : ℕ) (x : H) :
     Finset.sum (Finset.range (2 * N)) (fun k =>
       ‖(E.proj (Ico ((-(N : ℤ) + k : ℤ) : ℝ) ((-(N : ℤ) + k : ℤ) + 1))).toClm x‖ *
       ‖(E.proj (Ico ((-(N : ℤ) + k : ℤ) : ℝ) ((-(N : ℤ) + k : ℤ) + 1))).toClm x‖)
     ≤ ‖x‖ * ‖x‖ := by
-  -- Define the integer interval family
   set fam := fun k : ℕ =>
     if k < 2 * N then
       Ico ((-(N : ℤ) + k : ℤ) : ℝ) ((-(N : ℤ) + k : ℤ) + 1 : ℝ)
     else ∅
-  -- Pairwise disjointness
   have hfam_disj : Pairwise (Function.onFun Disjoint fam) := by
     intro i j hij
     simp only [Function.onFun, fam]
     by_cases hi : i < 2 * N <;> by_cases hj : j < 2 * N <;>
       simp only [hi, hj, ite_true, ite_false]
-    · -- Ico(a, a+1) and Ico(b, b+1) are disjoint when a ≠ b (integer a, b)
+    ·
       set a := (-(N : ℤ) + (i : ℤ) : ℤ)
       set b := (-(N : ℤ) + (j : ℤ) : ℤ)
       have hab : a ≠ b := by simp only [a, b]; omega
       rw [Set.disjoint_left]
       intro t ht1 ht2
       simp only [Set.mem_Ico] at ht1 ht2
-      -- a ≤ t < a+1 and b ≤ t < b+1 with a ≠ b
-      -- This means ⌊t⌋ = a and ⌊t⌋ = b, contradicting a ≠ b
       have ha : (a : ℝ) ≤ t ∧ t < (a : ℝ) + 1 := ht1
       have hb : (b : ℝ) ≤ t ∧ t < (b : ℝ) + 1 := ht2
       have hab1 : (a : ℝ) < (b : ℝ) + 1 := lt_of_le_of_lt ha.1 hb.2
       have hab2 : (b : ℝ) < (a : ℝ) + 1 := lt_of_le_of_lt hb.1 ha.2
-      -- a < b + 1 in ℝ → a ≤ b in ℤ (since they're integers)
       have h1 : a ≤ b := by
         rw [show (b : ℝ) + 1 = ((b + 1 : ℤ) : ℝ) from by push_cast; ring] at hab1
         exact_mod_cast Int.lt_add_one_iff.mp (by exact_mod_cast hab1)
@@ -1360,14 +551,9 @@ theorem integer_grid_bessel (E : ProjectionValuedMeasure H)
     · exact disjoint_empty _
     · exact (disjoint_empty _).symm
     · exact disjoint_empty _
-  -- Tail vanishes
   have hfam_tail : ∀ k, 2 * N ≤ k → fam k = ∅ := by
     intro k hk; simp only [fam, show ¬(k < 2 * N) from by omega, ite_false]
-  -- The union equals Ico(-N, N) (or is contained in it)
-  -- We use proj(⋃ fam) ≤ 1 (norm bound) instead of computing the exact union
-  -- Apply norm_sq_proj_eq_sum
   have h_pyth := E.norm_sq_proj_eq_sum (2 * N) fam hfam_disj hfam_tail x
-  -- The sum over fam equals our target sum (fam k = Ico(...) for k < 2N)
   have h_sum_eq : Finset.sum (Finset.range (2 * N))
       (fun k => ‖(E.proj (fam k)).toClm x‖ * ‖(E.proj (fam k)).toClm x‖) =
       Finset.sum (Finset.range (2 * N)) (fun k =>
@@ -1376,7 +562,6 @@ theorem integer_grid_bessel (E : ProjectionValuedMeasure H)
     apply Finset.sum_congr rfl; intro k hk
     have hk' : k < 2 * N := Finset.mem_range.mp hk
     simp only [fam, hk', ite_true]
-  -- Chain: target sum = fam sum = ‖E(⋃fam)x‖² ≤ ‖x‖²
   calc Finset.sum (Finset.range (2 * N)) (fun k =>
         ‖(E.proj (Ico ((-(N : ℤ) + k : ℤ) : ℝ) ((-(N : ℤ) + k : ℤ) + 1))).toClm x‖ *
         ‖(E.proj (Ico ((-(N : ℤ) + k : ℤ) : ℝ) ((-(N : ℤ) + k : ℤ) + 1))).toClm x‖)
@@ -1387,16 +572,13 @@ theorem integer_grid_bessel (E : ProjectionValuedMeasure H)
         have h_le := (E.proj (⋃ i, fam i)).norm_apply_le x
         exact mul_le_mul h_le h_le (norm_nonneg _) (norm_nonneg _)
 
-
 private noncomputable def riemannVal (n k : ℕ) : ℝ :=
   (↑(-(↑n : ℤ) * (2 : ℤ)^n + ↑k) : ℝ) / (2 : ℝ)^n
 
-/-- `riemannVal n k` equals `ProjectionValuedMeasure.dyadicLeft n k`. -/
 private lemma riemannVal_eq_dyadicLeft (n k : ℕ) :
     riemannVal n k = ProjectionValuedMeasure.dyadicLeft n k := by
   simp only [riemannVal, ProjectionValuedMeasure.dyadicLeft]
 
-/-- `riemannVal n (k+1) = riemannVal n k + 1 / (2:ℝ)^n`. -/
 private lemma riemannVal_succ (n k : ℕ) :
     riemannVal n (k+1) = riemannVal n k + 1 / (2 : ℝ)^n := by
   simp only [riemannVal]
@@ -1406,7 +588,6 @@ private lemma riemannVal_succ (n k : ℕ) :
   push_cast
   ring
 
-/-- The k-th dyadic interval at level n. -/
 private def riemannIco (n k : ℕ) : Set ℝ :=
   Set.Ico (riemannVal n k) (riemannVal n (k+1))
 
@@ -1419,9 +600,6 @@ private lemma riemannIco_eq_dyadic (n k : ℕ) :
 private lemma riemannIco_measurable (n k : ℕ) : MeasurableSet (riemannIco n k) :=
   measurableSet_Ico
 
-/-- The projection interval used by `stepApprox` matches `riemannIco`. Note that
-`stepApprox` uses `↑(2^n : ℕ)` for the denominator and `(-(n : ℤ) * (2^n : ℕ))` for
-the integer offset, which differ from the `(2:ℝ)^n` form in `riemannVal` by casts. -/
 private lemma stepApprox_interval_eq (n k : ℕ) :
     Set.Ico ((↑(-(↑n : ℤ) * ↑(2^n : ℕ) + ↑k) : ℝ) / (↑(2^n : ℕ) : ℝ))
             ((↑(-(↑n : ℤ) * ↑(2^n : ℕ) + ↑k) : ℝ) / (↑(2^n : ℕ) : ℝ) + 1 / (↑(2^n : ℕ) : ℝ)) =
@@ -1439,7 +617,6 @@ private lemma stepApprox_interval_eq (n k : ℕ) :
   congr 1
   rw [← h_lo]; exact h_hi
 
-/-- Pointwise: for an orthogonal projection P, `⟨x, P x⟩ = ‖P x‖²` as a complex number. -/
 private lemma inner_diag_proj_eq_norm_sq (E : ProjectionValuedMeasure H) (S : Set ℝ) (x : H) :
     @inner ℂ H _ x ((E.proj S).toClm x) =
       ((‖(E.proj S).toClm x‖ * ‖(E.proj S).toClm x‖ : ℝ) : ℂ) := by
@@ -1450,11 +627,8 @@ private lemma inner_diag_proj_eq_norm_sq (E : ProjectionValuedMeasure H) (S : Se
     conv_lhs => rw [← hidem]
     rw [P.self_adjoint]
   rw [h_sa, inner_self_eq_norm_sq_to_K]
-  -- (‖Px‖ : ℂ)^2 = ((‖Px‖ * ‖Px‖ : ℝ) : ℂ)
   simp [sq, Complex.ofReal_mul]
 
-/-- For a bounded continuous real function g, the diagonal inner product of
-`stepApprox` equals the real Riemann sum cast to ℂ. -/
 private lemma inner_stepApprox_real_eq_sum
     (E : ProjectionValuedMeasure H) (g : BoundedContinuousFunction ℝ ℝ) (n : ℕ) (x : H) :
     @inner ℂ H _ x ((E.stepApprox (fun t => (g t : ℂ)) n) x) =
@@ -1462,7 +636,6 @@ private lemma inner_stepApprox_real_eq_sum
         g (riemannVal n k) *
           (‖(E.proj (riemannIco n k)).toClm x‖ *
            ‖(E.proj (riemannIco n k)).toClm x‖))) : ℂ) := by
-  -- Push the cast inside the sum
   rw [show (↑((Finset.range (2 * n * 2^n)).sum (fun k =>
       g (riemannVal n k) *
         (‖(E.proj (riemannIco n k)).toClm x‖ *
@@ -1472,16 +645,13 @@ private lemma inner_stepApprox_real_eq_sum
         (‖(E.proj (riemannIco n k)).toClm x‖ *
          ‖(E.proj (riemannIco n k)).toClm x‖) : ℝ) : ℂ)) by
     push_cast; rfl]
-  -- Unfold stepApprox applied to x
   simp only [ProjectionValuedMeasure.stepApprox, ContinuousLinearMap.sum_apply,
     ContinuousLinearMap.smul_apply]
   rw [inner_sum]
   apply Finset.sum_congr rfl
   intro k _
   rw [inner_smul_right]
-  -- The goal's projection set is the literal stepApprox Ico; convert to riemannIco.
   rw [stepApprox_interval_eq n k, inner_diag_proj_eq_norm_sq E (riemannIco n k) x]
-  -- Now both sides have riemannIco; match g's argument and cast.
   have h_val : ((↑(-(↑n : ℤ) * ↑(2^n : ℕ) + ↑k) : ℝ) / (↑(2^n : ℕ) : ℝ)) = riemannVal n k := by
     simp only [riemannVal]
     have : (↑(2 ^ n : ℕ) : ℝ) = (2 : ℝ)^n := by push_cast; rfl
@@ -1490,13 +660,10 @@ private lemma inner_stepApprox_real_eq_sum
   rw [h_val]
   push_cast; ring
 
-/-- The Bochner step function associated to g at level n: takes value `g(riemannVal n k)`
-on the k-th interval and 0 outside. -/
 private noncomputable def bochnerStepFun (g : BoundedContinuousFunction ℝ ℝ) (n : ℕ) (t : ℝ) : ℝ :=
   (Finset.range (2 * n * 2^n)).sum (fun k =>
     g (riemannVal n k) * (riemannIco n k).indicator (fun _ => (1 : ℝ)) t)
 
-/-- The Bochner step function at `t` is measurable (as a finite sum of measurable functions). -/
 private lemma bochnerStepFun_measurable (g : BoundedContinuousFunction ℝ ℝ) (n : ℕ) :
     Measurable (bochnerStepFun g n) := by
   unfold bochnerStepFun
@@ -1505,16 +672,12 @@ private lemma bochnerStepFun_measurable (g : BoundedContinuousFunction ℝ ℝ) 
   refine Measurable.const_mul ?_ _
   exact (measurable_const.indicator (riemannIco_measurable n k))
 
-/-- The Bochner step function is bounded by `‖g‖`. -/
 private lemma bochnerStepFun_bound (g : BoundedContinuousFunction ℝ ℝ) (n : ℕ) (t : ℝ) :
     |bochnerStepFun g n t| ≤ ‖g‖ := by
-  -- At any t, at most one indicator fires (dyadic intervals are disjoint).
-  -- Case analysis: either t ∈ some I_k (then |g(val_k)| ≤ ‖g‖) or t ∉ any I_k (then sum is 0).
   classical
   unfold bochnerStepFun
   by_cases ht_some : ∃ k ∈ Finset.range (2 * n * 2^n), t ∈ riemannIco n k
   · obtain ⟨k₀, hk₀_mem, hk₀_in⟩ := ht_some
-    -- Sum equals g(riemannVal n k₀) since only k = k₀ has non-zero indicator
     have h_sum :
         (Finset.range (2 * n * 2^n)).sum (fun k =>
           g (riemannVal n k) * (riemannIco n k).indicator (fun _ => (1 : ℝ)) t) =
@@ -1524,9 +687,8 @@ private lemma bochnerStepFun_bound (g : BoundedContinuousFunction ℝ ℝ) (n : 
       · intro k hk hkne
         have hdisj : Disjoint (riemannIco n k₀) (riemannIco n k) := by
           rw [riemannIco_eq_dyadic, riemannIco_eq_dyadic, Set.Ico_disjoint_Ico]
-          -- Need: min(dL(k₀+1), dL(k+1)) ≤ max(dL(k₀), dL(k))
           rcases lt_or_gt_of_ne (Ne.symm hkne) with hlt | hgt
-          · -- k₀ < k → dL(k₀+1) ≤ dL(k), and min ≤ dL(k₀+1), dL(k) ≤ max.
+          ·
             have hk₀_succ_le : ProjectionValuedMeasure.dyadicLeft n (k₀ + 1) ≤
                 ProjectionValuedMeasure.dyadicLeft n k :=
               ProjectionValuedMeasure.dyadicLeft_mono n (by omega)
@@ -1536,7 +698,7 @@ private lemma bochnerStepFun_bound (g : BoundedContinuousFunction ℝ ℝ) (n : 
               _ ≤ ProjectionValuedMeasure.dyadicLeft n k := hk₀_succ_le
               _ ≤ max (ProjectionValuedMeasure.dyadicLeft n k₀)
                     (ProjectionValuedMeasure.dyadicLeft n k) := le_max_right _ _
-          · -- k < k₀
+          ·
             have hk_succ_le : ProjectionValuedMeasure.dyadicLeft n (k + 1) ≤
                 ProjectionValuedMeasure.dyadicLeft n k₀ :=
               ProjectionValuedMeasure.dyadicLeft_mono n (by omega)
@@ -1552,7 +714,7 @@ private lemma bochnerStepFun_bound (g : BoundedContinuousFunction ℝ ℝ) (n : 
       · intro h; exact absurd hk₀_mem h
     rw [h_sum]
     exact (Real.norm_eq_abs _).symm.le.trans (g.norm_coe_le_norm _)
-  · -- t ∉ any I_k → sum is 0
+  ·
     push_neg at ht_some
     have h_zero :
         (Finset.range (2 * n * 2^n)).sum (fun k =>
@@ -1562,8 +724,6 @@ private lemma bochnerStepFun_bound (g : BoundedContinuousFunction ℝ ℝ) (n : 
       rw [Set.indicator_of_notMem (ht_some k hk)]; ring
     rw [h_zero]; simp [norm_nonneg]
 
-/-- The Bochner integral of the step function against `scalarPVMMeasure` equals
-the real Riemann sum of `g(val_k) * ‖E(I_k)x‖²`. -/
 private lemma integral_bochnerStepFun_eq_sum
     (E : ProjectionValuedMeasure H) (g : BoundedContinuousFunction ℝ ℝ) (n : ℕ) (x : H) :
     ∫ t, bochnerStepFun g n t ∂(ProjectionValuedMeasure.scalarPVMMeasure E x) =
@@ -1573,7 +733,6 @@ private lemma integral_bochnerStepFun_eq_sum
   classical
   unfold bochnerStepFun
   set μ := ProjectionValuedMeasure.scalarPVMMeasure E x with hμ_def
-  -- Interchange integral and finite sum.
   have hint_each : ∀ k ∈ Finset.range (2 * n * 2^n),
       Integrable (fun t =>
         g (riemannVal n k) * (riemannIco n k).indicator (fun _ => (1 : ℝ)) t) μ := by
@@ -1584,10 +743,8 @@ private lemma integral_bochnerStepFun_eq_sum
   rw [MeasureTheory.integral_finsetSum _ hint_each]
   apply Finset.sum_congr rfl
   intro k _
-  -- Goal: ∫ t, g val_k * indicator (I_k) 1 t dμ = g val_k * (‖E(I_k)x‖²)
   rw [MeasureTheory.integral_const_mul]
   congr 1
-  -- ∫ t, indicator (I_k) 1 t dμ = μ.real(I_k) = ‖E(I_k) x‖²
   have h_ind_eq : (fun t => (riemannIco n k).indicator (fun _ => (1 : ℝ)) t) =
       (riemannIco n k).indicator (1 : ℝ → ℝ) := by
     funext t
@@ -1598,24 +755,16 @@ private lemma integral_bochnerStepFun_eq_sum
   rw [ProjectionValuedMeasure.scalarPVMMeasure_apply E x _ (riemannIco_measurable n k)]
   rw [ENNReal.toReal_ofReal (mul_self_nonneg _)]
 
-/-- For `t ∈ [-n, n)`, the Bochner step function equals `g` at the left endpoint
-of the unique dyadic interval containing `t`. This is the key for pointwise
-convergence. -/
 private lemma bochnerStepFun_of_mem_univ_interval
     (g : BoundedContinuousFunction ℝ ℝ) (n : ℕ) (t : ℝ) (ht : t ∈ Set.Ico (-(n : ℝ)) n) :
     ∃ k ∈ Finset.range (2 * n * 2^n), t ∈ riemannIco n k ∧
       bochnerStepFun g n t = g (riemannVal n k) := by
   classical
-  -- Find the unique k with t ∈ [riemannVal n k, riemannVal n (k+1))
-  -- Since t ∈ [-n, n), t*2^n ∈ [-n*2^n, n*2^n), so ⌊t*2^n⌋ - (-n*2^n) ∈ [0, 2n*2^n)
-  -- Set k = ⌊t*2^n⌋ - (-n*2^n) = ⌊t*2^n⌋ + n*2^n
   have h2n : (0 : ℝ) < (2 : ℝ)^n := pow_pos two_pos n
   have h2n_ne : (2 : ℝ)^n ≠ 0 := ne_of_gt h2n
   set j : ℤ := ⌊t * (2 : ℝ)^n⌋
   have hj_floor_le : (j : ℝ) ≤ t * (2 : ℝ)^n := Int.floor_le _
   have hj_lt_succ : t * (2 : ℝ)^n < (j : ℝ) + 1 := Int.lt_floor_add_one _
-  -- t ≥ -n → t * 2^n ≥ -n * 2^n → j = floor(t*2^n) ≥ -n * 2^n
-  -- t < n → t * 2^n < n * 2^n → j < n * 2^n
   have ht_lo : -(n : ℝ) ≤ t := ht.1
   have ht_hi : t < (n : ℝ) := ht.2
   have hj_lo : -(n : ℤ) * (2 : ℤ)^n ≤ j := by
@@ -1632,7 +781,6 @@ private lemma bochnerStepFun_of_mem_univ_interval
     have : (j : ℝ) < (n : ℝ) * (2 : ℝ)^n := lt_of_le_of_lt this h1
     have : (j : ℝ) < (↑((n : ℤ) * (2 : ℤ)^n) : ℝ) := by push_cast; linarith
     exact_mod_cast this
-  -- Let k = (j - (-n*2^n)).toNat = j + n*2^n
   let kint : ℤ := j + (n : ℤ) * (2 : ℤ)^n
   have hkint_eq : kint = j + (n : ℤ) * (2 : ℤ)^n := rfl
   have hkint_nn : 0 ≤ kint := by
@@ -1652,7 +800,6 @@ private lemma bochnerStepFun_of_mem_univ_interval
       rw [h_cast]
       exact hkint_lt
     exact_mod_cast h1
-  -- Now t ∈ riemannIco n k
   have hcast_k : (↑(-(↑n : ℤ) * (2 : ℤ)^n + ↑k) : ℝ) = (j : ℝ) := by
     have hint_eq : (-(↑n : ℤ) * (2 : ℤ)^n + ↑k : ℤ) = j := by
       have h1 : (↑k : ℤ) = j + (n : ℤ) * (2 : ℤ)^n := hk_eq
@@ -1668,7 +815,6 @@ private lemma bochnerStepFun_of_mem_univ_interval
     · rw [hrv_k, div_le_iff₀ h2n]; exact hj_floor_le
     · rw [hrv_succ, lt_div_iff₀ h2n]; linarith
   refine ⟨k, hk_in_range, ht_mem, ?_⟩
-  -- Value at t
   unfold bochnerStepFun
   classical
   rw [Finset.sum_eq_single k]
@@ -1700,24 +846,14 @@ private lemma bochnerStepFun_of_mem_univ_interval
     rw [Set.indicator_of_notMem ht_notin]; ring
   · intro h; exact absurd hk_in_range h
 
-/-- Pointwise convergence of Bochner step function to g, for any real t. -/
 private lemma bochnerStepFun_tendsto_pointwise
     (g : BoundedContinuousFunction ℝ ℝ) (t : ℝ) :
     Filter.Tendsto (fun n => bochnerStepFun g n t) Filter.atTop (nhds (g t)) := by
-  -- For large enough n, t ∈ [-n, n), so bochnerStepFun g n t = g(riemannVal n k(t,n))
-  -- and |riemannVal n k(t,n) - t| ≤ 1/2^n → 0.
-  -- Then by continuity of g, g(riemannVal n k(t,n)) → g(t).
   rw [Metric.tendsto_atTop]
   intro ε hε_pos
-  -- Get uniform continuity of g (g is bounded continuous on ℝ, continuous on compact subsets)
-  -- But we only need continuity at t. By BoundedContinuousFunction.continuous,
-  -- g is continuous. So ∃ δ > 0, ∀ s, |s - t| < δ → |g s - g t| < ε.
   have hg_cont := g.continuous.continuousAt (x := t)
   rw [Metric.continuousAt_iff] at hg_cont
   obtain ⟨δ, hδ_pos, hg_close⟩ := hg_cont ε hε_pos
-  -- Need: for large n, t ∈ [-n, n) and 1/2^n < δ.
-  -- Choose N₁ such that 2^N₁ > 1/δ (i.e., 1/2^N₁ < δ)
-  -- Choose N₂ such that |t| + 1 ≤ N₂ (so t ∈ [-N₂, N₂))
   obtain ⟨N₂, hN₂⟩ := exists_nat_gt (|t| + 1)
   obtain ⟨N₁, hN₁⟩ : ∃ N, 1 / (2 : ℝ)^N < δ := by
     have h2 : (1 : ℝ) < 2 := one_lt_two
@@ -1736,7 +872,6 @@ private lemma bochnerStepFun_tendsto_pointwise
   intro n hn
   have hn1 : N₁ ≤ n := le_trans (le_max_left _ _) hn
   have hn2 : N₂ ≤ n := le_trans (le_max_right _ _) hn
-  -- t ∈ [-n, n)
   have ht_mem_univ : t ∈ Set.Ico (-(n : ℝ)) (n : ℝ) := by
     refine ⟨?_, ?_⟩
     · have : (N₂ : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2
@@ -1748,12 +883,9 @@ private lemma bochnerStepFun_tendsto_pointwise
       have h_abs : |t| < (n : ℝ) - 1 + 1 := by linarith
       have h_abs' : |t| < (n : ℝ) := by linarith
       exact lt_of_le_of_lt (le_abs_self t) h_abs'
-  -- Get the k such that t ∈ riemannIco n k
   obtain ⟨k, hk_mem, ht_in_Ik, h_val⟩ :=
     bochnerStepFun_of_mem_univ_interval g n t ht_mem_univ
   rw [h_val, dist_eq_norm, Real.norm_eq_abs]
-  -- |g(riemannVal n k) - g t| < ε
-  -- Since t ∈ [riemannVal n k, riemannVal n (k+1)), we have |riemannVal n k - t| ≤ 1/2^n < δ
   have h_close : |riemannVal n k - t| < δ := by
     rw [abs_sub_comm]
     rw [abs_of_nonneg (sub_nonneg.mpr ht_in_Ik.1)]
@@ -1769,8 +901,6 @@ private lemma bochnerStepFun_tendsto_pointwise
   rw [dist_eq_norm, Real.norm_eq_abs] at this
   exact this
 
-/-- Bridge limit: the Bochner integral of `bochnerStepFun g n` against `scalarPVMMeasure`
-converges to the Bochner integral of `g`. -/
 private lemma integral_bochnerStepFun_tendsto
     (E : ProjectionValuedMeasure H) (g : BoundedContinuousFunction ℝ ℝ) (x : H) :
     Filter.Tendsto
@@ -1778,41 +908,31 @@ private lemma integral_bochnerStepFun_tendsto
       Filter.atTop
       (nhds (∫ t, g t ∂(ProjectionValuedMeasure.scalarPVMMeasure E x))) := by
   apply MeasureTheory.tendsto_integral_filter_of_norm_le_const
-  · -- AEStronglyMeasurable (bochnerStepFun g n) μ — eventually
+  ·
     refine Filter.Eventually.of_forall (fun n => ?_)
     exact (bochnerStepFun_measurable g n).aestronglyMeasurable
-  · -- ‖bochnerStepFun g n t‖ ≤ ‖g‖ — uniform bound
+  ·
     refine ⟨‖g‖, Filter.Eventually.of_forall (fun n => ?_)⟩
     refine Filter.Eventually.of_forall (fun t => ?_)
     rw [Real.norm_eq_abs]
     exact bochnerStepFun_bound g n t
-  · -- Pointwise convergence: bochnerStepFun g n t → g t a.e.
+  ·
     refine Filter.Eventually.of_forall (fun t => ?_)
     exact bochnerStepFun_tendsto_pointwise g t
 
-/-- **The pure-kernel twin of `borelFunctionalCalculus`** (road-001 U4c, s904; the
-original deleted s905, road-001 step A): the same packaging of `∫ f dE` as an `UnboundedOperator`, but backed by
-`pvmUnbOperator` (built from `pvmBorelOp`, `SpectralMeasure.lean`) instead of
-`integralUnbounded` (deleted s905; built from `integralBounded`, which carries both
-refuted PVM axioms into the TYPE of everything mentioning it). `functionalCalculus_polynomial`
-named `borelFunctionalCalculus` in its conclusion, so a predicate swap alone
-could not clean it — the calculus in the statement had to move too. -/
 def pvmUnbFunctionalCalculus (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     (E : SpectralMeasure T hsa) (f : ℝ → ℂ) (hf_meas : Measurable f) : UnboundedOperator H :=
   E.pvm.pvmUnbOperator f hf_meas
 
 assert_pure_kernel PhysProof.pvmUnbFunctionalCalculus
 
-
 private def prodInd (f g : ℝ → ℂ) (n : ℕ) : ℝ → ℂ :=
   fun t => if ‖f t‖ ≤ (n : ℝ) ∧ ‖g t‖ ≤ (n : ℝ) then 1 else 0
 
-/-- The product indicator is bounded by 1. -/
 private theorem prodInd_bdd (f g : ℝ → ℂ) (n : ℕ) :
     ∃ (C : ℝ), ∀ (t : ℝ), ‖prodInd f g n t‖ ≤ C := by
   exact ⟨1, fun t => by unfold prodInd; split_ifs <;> simp⟩
 
-/-- The product indicator is measurable when f and g are measurable. -/
 private theorem prodInd_measurable (f g : ℝ → ℂ) (n : ℕ) (hf : Measurable f) (hg : Measurable g) :
     Measurable (prodInd f g n) := by
   show Measurable (fun t => if ‖f t‖ ≤ (n : ℝ) ∧ ‖g t‖ ≤ (n : ℝ) then (1 : ℂ) else 0)
@@ -1821,9 +941,6 @@ private theorem prodInd_measurable (f g : ℝ → ℂ) (n : ℕ) (hf : Measurabl
      (measurableSet_preimage (Measurable.norm hg) measurableSet_Iic))
     measurable_const measurable_const
 
-/-- Factorization: tfc f n * tfc g n = prodInd f g n * tfc (f*g) (n*n).
-When |f(t)| ≤ n and |g(t)| ≤ n: both sides equal f(t)*g(t).
-Otherwise: both sides are 0. -/
 private theorem product_tfc_factorization (f g : ℝ → ℂ) (n : ℕ) :
     tfc f n * tfc g n = prodInd f g n * tfc (f * g) (n * n) := by
   ext t; simp only [Pi.mul_apply]
@@ -1831,38 +948,30 @@ private theorem product_tfc_factorization (f g : ℝ → ℂ) (n : ℕ) :
     (if ‖f t‖ ≤ (n : ℝ) ∧ ‖g t‖ ≤ (n : ℝ) then 1 else 0) *
       (if ‖(f * g) t‖ ≤ ((n * n : ℕ) : ℝ) then (f * g) t else 0)
   by_cases hf : ‖f t‖ ≤ (n : ℝ) <;> by_cases hg : ‖g t‖ ≤ (n : ℝ)
-  · -- Both bounded
+  ·
     simp only [hf, hg, and_self, ite_true, one_mul, Pi.mul_apply]
     have hfg : ‖f t * g t‖ ≤ ((n * n : ℕ) : ℝ) := by
       rw [norm_mul]; push_cast
       exact mul_le_mul hf hg (norm_nonneg _) (le_trans (norm_nonneg _) hf)
     simp only [hfg, ite_true]
-  · -- f bounded, g not
+  ·
     simp only [hf, hg, and_false, ite_true, ite_false, mul_zero, zero_mul]
-  · -- f not bounded, g bounded
+  ·
     simp only [hf, hg, false_and, ite_false, ite_true, zero_mul]
-  · -- Neither bounded
+  ·
     simp only [hf, hg, false_and, ite_false, zero_mul]
 
-/-- For each step approximation level k, the step approximations of prodInd and 1
-agree for sufficiently large n (at the 2k*2^k dyadic sample points in [-k,k)). -/
 private theorem stepApprox_prodInd_eventually_eq
     (E : ProjectionValuedMeasure H) (f g : ℝ → ℂ) (k : ℕ) (x : H) :
     ∃ N : ℕ, ∀ n ≥ N,
       (E.stepApprox (prodInd f g n) k) x =
       (E.stepApprox (fun _ => (1 : ℂ)) k) x := by
-  -- For each dyadic sample point val = ik/2^k (there are 2*k*2^k of them),
-  -- prodInd f g n val = 1 once n ≥ max(⌈‖f(val)‖⌉, ⌈‖g(val)‖⌉).
-  -- Taking N = max over all finitely many sample points gives the result.
   classical
   set K := 2^k with hK_def
-  -- For each index j in the sum, compute the sample point value
   set samplePt : ℕ → ℝ := fun j =>
     ((-(k : ℤ) * (K : ℤ) + (j : ℤ) : ℤ) : ℝ) / (K : ℝ)
-  -- Bound function: for each sample point, how large n must be
   set boundFn : ℕ → ℕ := fun j =>
     max (Nat.ceil ‖f (samplePt j)‖) (Nat.ceil ‖g (samplePt j)‖)
-  -- At each sample point, prodInd = 1 once n is large enough
   have point_eq : ∀ j ∈ Finset.range (2 * k * K), ∀ n : ℕ,
       n ≥ boundFn j → prodInd f g n (samplePt j) = 1 := by
     intro j _ n hn
@@ -1877,39 +986,19 @@ private theorem stepApprox_prodInd_eventually_eq
         _ ≤ (n : ℝ) := by exact_mod_cast le_trans (le_max_right _ _) hn
   use (Finset.range (2 * k * K)).sup boundFn
   intro n hn
-  -- Both sides are sums over the same range with the same projections;
-  -- they differ only in the scalar coefficient (prodInd vs const 1).
   simp only [ProjectionValuedMeasure.stepApprox,
     ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply]
   apply Finset.sum_congr rfl
   intro j hj
-  -- At sample point j, prodInd f g n = 1 = const 1
   congr 1
-  -- The sample point in stepApprox matches our samplePt definition
   show prodInd f g n ((↑(-(↑k : ℤ) * ↑K + ↑j) : ℝ) / ↑K) =
     (fun _ => (1 : ℂ)) ((↑(-(↑k : ℤ) * ↑K + ↑j) : ℝ) / ↑K)
   simp only
   exact point_eq j hj n (le_trans (Finset.le_sup hj) hn)
 
-/-- Evaluate a real polynomial p ∈ ℝ[X] as a complex-valued function ℝ → ℂ.
-This is the function t ↦ p(t) viewed in ℂ, which is the integrand for the
-Borel functional calculus: p(T) = ∫ polyFun(p)(t) dE(t). -/
 def polyFun (p : ℝ[X]) : ℝ → ℂ :=
   fun t => Polynomial.eval (algebraMap ℝ ℂ t) (p.map (algebraMap ℝ ℂ))
 
--- @audit type:axiom-trace axioms:propext,Quot.sound,Classical.choice,sorryAx
--- s797 (prop-2026-08-02-004): `#print axioms spectral_theorem` removed —
--- the declaration was deleted (tombstone above); the successor's trace is
--- `#print axioms PhysProof.BoundedTransformLift.spectral_theoremB` in
--- SpectralGeneralCaseAudit.lean. (`#print axioms functionalCalculus_polynomial`
--- removed s905 with its subject, road-001 step A.)
-
-/-- `functionalCalculus_polynomial` restated over the Borel-grade tie and the
-pure-kernel calculus (road-001 U4c, s904): for the identity symbol, the
-`pvmUnbOperator` calculus and `T` agree on their common domain via inner
-products. Same one-line proof — the second conjunct of the representing
-predicate, read at the Borel grade. The original — the one whose conclusion
-named `borelFunctionalCalculus` — was deleted s905 (road-001 step A). -/
 theorem functionalCalculus_polynomial_borel (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E : SpectralMeasure T hsa) (hE : E.RepresentsBorel T hsa) :
     ∀ (x : H)
@@ -1923,64 +1012,16 @@ theorem functionalCalculus_polynomial_borel (T : UnboundedOperator H)
   exact (hE.2 x hx_T hx_FC y).symm
 
 assert_no_sorry functionalCalculus_polynomial_borel
--- Positive controls for the string-matching pin below (rot guard) live in
--- `SpectralGeneralCaseAudit.lean` / `PVMIntegrationAxiomAudit.lean`; the one that
--- sat here (`functionalCalculus_polynomial`) was deleted with its subject at s905
--- (road-001 step A).
 assert_not_axiom_matching functionalCalculus_polynomial_borel uses
   "PhysProof.ProjectionValuedMeasure.integralBounded_indicatorBdd_tendsto_axiom"
 assert_pure_kernel PhysProof.functionalCalculus_polynomial_borel
 
 end PhysProof
 
--- ============================================================
--- Sorry regression guards (auto-generated from .sorry-db)
 namespace PhysProof
--- functionalCalculus_comp removed session 194 (RHS was type-level sorry)
--- s832: the eight "skip: transitive sorry" reasons on the PVMRepresents
--- uniqueness chain (predicate deleted s905, road-001 step A) were measured with `Lean.collectAxioms` and are FALSE —
--- `sorryAx` appears in none of the eight closures. What they actually carry is
--- axioms (both REFUTED ones through `PVMRepresents`'s type, plus this file's
--- two private axioms), which `assert_no_sorry` does not and should not object
--- to. The guards below therefore pass, and eight declarations that had no
--- sorry-regression guard now have one. `assert_pure_kernel` would still fail
--- on every one of them, correctly; the axiom story is §14g in
--- `SpectralGeneralCaseAudit.lean`. (Later: that chain was deleted, and its
--- guards with it; the guards that remain in this block are listed below.)
--- assert_no_sorry spectral_theorem  -- skip: transitive sorry through the TYPE
--- (SpectralMeasure.Represents [deleted s905] → integralUnbounded [deleted s905] → stepApprox_convergence), not
--- via PVMBridge — bounded_spectral_theorem is axiom-backed, and its statement
--- was corrected in s647 (the pre-647 form was inconsistent; see PVMBridge.lean)
--- assert_no_sorry constructSpectralPVM_represents  -- skip: transitive sorry
--- ib_resolvent_left_inverse: session 219 restructured it to the norm-difference
--- route through `integralBounded_indicatorBdd_tendsto`, and the note here said
--- that route "triggers assert_no_sorry" via a transitive sorry. Measured s832:
--- it does not — `integralBounded_indicatorBdd_tendsto` became an AXIOM
--- (`integralBounded_indicatorBdd_tendsto_axiom`), and s803 REFUTED that axiom
--- (wrapper and axiom both DELETED s905, road-001 step D).
--- So the guard passes and the honest label is not "unproved" but
--- "warrant-empty": this theorem rests on a premise from which False follows.
--- s940 (2026-10-12): the historical skip reasons below are superseded by
--- current dependency analysis. Restore only the no-sorry regression checks;
--- axioms and conditional hypotheses in these declarations remain unchanged.
--- assert_no_sorry stepApprox_product_eq_h  -- skip: transitive sorry (pvmIntegralMap)
 assert_no_sorry stepApprox_product_eq_h
 assert_no_sorry stepApprox_prodInd_eventually_eq
 assert_no_sorry stepApprox_eq_of_proj_Ico_eq
--- assert_no_sorry scalarMeasure_eq_of_bounded_integrals_agree -- skip: 2 isolated helper sorrys remain
--- assert_no_sorry bounded_integrals_agree_of_represents -- skip: transitive sorry via integralBounded chain (stepApprox_convergence). Source-level proof complete; kernel transitive.
--- assert_no_sorry proj_inner_diag_of_measurable_agreement -- skip: declared as axiom (no body to check)
--- s771 SUPERSESSION PRESENCE PIN — RETIRED 2026-09-07 by reaching its own
--- stated end state. The pin asserted that the private wrapper
--- `constructSpectralPVM_domain_scalarMeasure` still rode
--- `constructSpectralPVM_domain_scalarMeasure_axiom`, and said in its own
--- comment: "If this line ever fails, the axiom lost its last consumer and the
--- zero-consumer deletion proposal fires." The axiom was then shown false
--- outright (`domain_secondMoment_characterisation_yields_false`, pure kernel),
--- so wrapper and axiom were both deleted rather than merely un-consumed. A pin
--- on an absent declaration cannot be a control, so it goes with them; the
--- absence half of the §12 control pair lives in SpectralGeneralCaseAudit.lean.
 assert_no_sorry domain_secondMoment_characterisation_yields_false
 assert_pure_kernel domain_secondMoment_characterisation_yields_false
 end PhysProof
--- ============================================================

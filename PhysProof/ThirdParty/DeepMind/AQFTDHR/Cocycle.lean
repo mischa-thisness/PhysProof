@@ -30,26 +30,7 @@ import Mathlib.Analysis.CStarAlgebra.Basic
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.CStarAlgebra.Hom
 
-/-!
-# Covariant 1-Cocycles and the $C^*$-Category $Z^1_c(\mathcal{A}_K)$
-
-Formalization of Sections 3.1 and 3.2 of *Where Charged Sectors
-are Localizable: A Viewpoint from Covariant Cohomology* (`arXiv:2306.08449`), under standard Lean
-axioms.
-
-## Main declarations
-
-* `CovariantCocycle`, `CovariantCocycle.roberts`, `CovariantCocycle.evalPath`,
-  `CovariantCocycle.transporter`, `CovariantCocycle.vertexOp`,
-  `CovariantCocycle.evalPath_smul_mul_rep_mul_vertexOp`
-* `Intertwiner`, `Intertwiner.id`, `Intertwiner.comp`, `Intertwiner.star`,
-  `Intertwiner.norm_app_eq`
-* `covariantCocycleBanach`, `covariantCocycleCStarCategory`,
-  `instHasIdentitiesCovariantCocycle`, `instCategoryCovariantCocycle`
-* `unitCocycle`, `CovariantCocycle.IsIrreducible`, `isIrreducible_unitCocycle`
-* `exists_subobject_of_isStarProjection`, `splitsProjection_of_isStarProjection`,
-  `exists_directSum_of_hasNonTrivialLocalAlgebras`, `isDirectSum_of_hasNonTrivialLocalAlgebras`
--/
+/-! Covariant 1-Cocycles and the $C^*$-Category $Z^1_c(\mathcal{A}_K)$ — Formalization of Sections 3.1 and 3.2 of *Where Charged Sectors. -/
 
 @[expose] public section
 
@@ -59,25 +40,15 @@ open scoped Papers.arxiv_2306_08449
 
 universe uK uP uH
 
-/-! ### Covariant 1-cocycles and path extension -/
-
-/-- A covariant 1-cocycle `X` on an observable net `net`, assigning to each `(g, b)` in
-`P × Simplex1 K` a unitary operator `X.op g b ∈ 𝒜(|b|)` satisfying the covariant 1-cocycle
-equation `X_{∂₁ c}(σ g) = α_g⁻¹(X_{g • ∂₀ c}(σ)) X_{∂₂ c}(g)` for `c ∈ Σ₂(K)`. -/
 @[ext]
 structure CovariantCocycle {K : Type uK} {P : Type uP} {H : Type uH}
     [CausalPoset K] [Monoid P] [CausalSymmetry K P]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (net : ObservableNet K P H) where
-  /-- Operator `X_b(g) ∈ 𝒜(|b|)`. -/
   op : P → Simplex1 K → (H →L[ℂ] H)
-  /-- Local algebra membership `X_b(g) ∈ 𝒜(|b|)`. -/
   op_mem_alg : ∀ (g : P) (b : Simplex1 K), op g b ∈ net.alg b.supp
-  /-- Left unitarity `X_b(g)^* X_b(g) = 1`. -/
   star_op_mul_op : ∀ (g : P) (b : Simplex1 K), star (op g b) * op g b = 1
-  /-- Right unitarity `X_b(g) X_b(g)^* = 1`. -/
   op_mul_star_op : ∀ (g : P) (b : Simplex1 K), op g b * star (op g b) = 1
-  /-- Covariant 1-cocycle identity on 2-simplices. -/
   cocycle_eq : ∀ (c : Simplex2 K) (σ g : P),
     op (σ * g) c.d1 = net.autInv g (op σ (g • c.d0)) * op g c.d2
 
@@ -89,7 +60,6 @@ variable {K : Type uK} {P : Type uP} {H : Type uH}
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {net : ObservableNet K P H}
 
-/-- Construct a `CovariantCocycle` from a `unitary`-valued field on `P × Simplex1 K`. -/
 def ofUnitary (val : P → Simplex1 K → unitary (H →L[ℂ] H))
     (hmem : ∀ (g : P) (b : Simplex1 K), (val g b : H →L[ℂ] H) ∈ net.alg b.supp)
     (hcocycle : ∀ (c : Simplex2 K) (σ g : P),
@@ -108,7 +78,6 @@ variable (X : CovariantCocycle net)
 theorem op_mem_unitary (g : P) (b : Simplex1 K) : X.op g b ∈ unitary (H →L[ℂ] H) :=
   Unitary.mem_iff.mpr ⟨X.star_op_mul_op g b, X.op_mul_star_op g b⟩
 
-/-- `X.op g b` bundled as an element of `unitary (H →L[ℂ] H)`. -/
 def unitaryOp (g : P) (b : Simplex1 K) : unitary (H →L[ℂ] H) :=
   ⟨X.op g b, X.op_mem_unitary g b⟩
 
@@ -124,7 +93,6 @@ theorem op_mem_globalVN (g : P) (b : Simplex1 K) : X.op g b ∈ net.globalVN :=
 theorem op_mem_globalCStar (g : P) (b : Simplex1 K) : X.op g b ∈ net.globalCStar :=
   net.mem_globalCStar_of_mem (X.op_mem_alg g b)
 
-/-- The underlying Roberts 1-cocycle `X_b := X_b(1)`. -/
 def roberts (b : Simplex1 K) : H →L[ℂ] H := X.op 1 b
 
 theorem roberts_def (b : Simplex1 K) : X.roberts b = X.op 1 b := rfl
@@ -140,14 +108,12 @@ theorem roberts_mem_globalVN (b : Simplex1 K) : X.roberts b ∈ net.globalVN :=
 theorem roberts_mem_globalCStar (b : Simplex1 K) : X.roberts b ∈ net.globalCStar :=
   X.op_mem_globalCStar 1 b
 
-/-- Roberts 1-cocycle equation `X_{∂₀ c} X_{∂₂ c} = X_{∂₁ c}`. -/
 theorem roberts_cocycle (c : Simplex2 K) :
     X.roberts c.d0 * X.roberts c.d2 = X.roberts c.d1 := by
   have h := X.cocycle_eq c 1 1
   simp only [mul_one, one_smul, ObservableNet.autInv_one] at h
   exact h.symm
 
-/-- Extension of the Roberts cocycle `X.roberts` along a simplicial path `p : a → o`. -/
 def evalPath : {a o : K} → CausalPath K a o → (H →L[ℂ] H)
   | _, _, .single b => X.roberts b
   | _, _, .step b p => X.roberts b * evalPath p
@@ -234,12 +200,10 @@ theorem evalPath_eq_of_homotopic {a o : K} {p q : CausalPath K a o}
     (fun _ _ _ ih => ih.symm) (fun _ _ _ _ _ => Eq.trans)
     ((CausalPath.homotopic_def p q).mp h)
 
-/-- By **K7** (simple connectedness), `X.evalPath p` depends only on the endpoints of `p`. -/
 theorem evalPath_eq_of_endpoints {a o : K} (p q : CausalPath K a o) :
     X.evalPath p = X.evalPath q :=
   X.evalPath_eq_of_homotopic (CausalPoset.k7 p q)
 
-/-- For any degenerate 1-simplex `b` (`∂₁ b = ∂₀ b`), `X_b(1) = 1`. -/
 @[simp]
 theorem roberts_eq_one_of_isDegenerate {b : Simplex1 K} (hb : b.IsDegenerate) :
     X.roberts b = 1 := by
@@ -263,8 +227,6 @@ theorem evalPath_rev {a o : K} (p : CausalPath K a o) :
         rw [mul_assoc, X.evalPath_mul_star, mul_one]
     _ = star (X.evalPath p) := by rw [hloop, one_mul]
 
-/-- Canonical charge transporter `X(a → o) := X.evalPath p` for any path `p : a → o`,
-well-defined by **K6** and **K7**. -/
 noncomputable def transporter (a o : K) : H →L[ℂ] H :=
   X.evalPath (CausalPoset.k6_total a o).some
 
@@ -307,9 +269,6 @@ theorem evalPath_smul (g : P) {a o : K} (p : CausalPath K a o) :
     X.evalPath (p.smul g) = X.transporter (g • a) (g • o) :=
   X.evalPath_eq_transporter (p.smul g)
 
-/-! ### Degenerate vertex operators (`eq. b:5a`) and Lemma `b:6` -/
-
-/-- The vertex unitary `X_o(g) := X_{σ₀(o)}(g) ∈ 𝒜(o)` attached to a 0-simplex `o` and `g ∈ P`. -/
 def vertexOp (o : K) (g : P) : H →L[ℂ] H := X.op g (Simplex1.degen o)
 
 theorem vertexOp_def (o : K) (g : P) : X.vertexOp o g = X.op g (Simplex1.degen o) := rfl
@@ -324,7 +283,6 @@ theorem vertexOp_mul_star (o : K) (g : P) :
 @[simp] theorem vertexOp_one (o : K) : X.vertexOp o 1 = 1 :=
   X.roberts_eq_one_of_isDegenerate (Simplex1.isDegenerate_degen o)
 
-/-- Any degenerate 1-simplex `b` satisfies `X_b(g) = X_{∂₀ b}(g)` independently of `|b|`. -/
 theorem op_eq_vertexOp_of_isDegenerate {b : Simplex1 K} (hb : b.IsDegenerate) (g : P) :
     X.op g b = X.vertexOp b.d0 g := by
   have h := X.cocycle_eq (Simplex2.mkDegenSupport (b := Simplex1.degen b.d0) (b' := b)
@@ -336,7 +294,6 @@ theorem vertexOp_mul (o : K) (σ g : P) :
     X.vertexOp o (σ * g) = net.autInv g (X.vertexOp (g • o) σ) * X.vertexOp o g :=
   X.cocycle_eq (Simplex2.mkDegenStart (Simplex1.degen o)) σ g
 
-/-- Reversal cocycle identity `α_g⁻¹(X_{g • b̄}(1)) X_b(g) = X_{∂₁ b}(g)`. -/
 theorem autInv_roberts_rev_mul_op (g : P) (b : Simplex1 K) :
     net.autInv g (X.roberts (g • b.rev)) * X.op g b = X.vertexOp b.d1 g := by
   have h := X.cocycle_eq (Simplex2.mkRevLeft b) 1 g
@@ -363,8 +320,6 @@ private theorem roberts_smul_mul_repOp_mul_vertexOp (g : P) (b : Simplex1 K) :
   simp only [mul_one, one_smul, ObservableNet.autInv_one] at h2
   exact h1'.symm.trans (by rw [h2, mul_assoc]; rfl)
 
-/-- **Lemma (`b:6`)**: for any path `p : a → o` and `g ∈ P`,
-`X_{g • p} U(g) X_a(g) = U(g) X_o(g) X_p`. -/
 theorem evalPath_smul_mul_rep_mul_vertexOp (g : P) :
     ∀ {a o : K} (p : CausalPath K a o),
       X.evalPath (p.smul g) * net.repOp g * X.vertexOp a g =
@@ -388,20 +343,13 @@ end Basic
 
 end CovariantCocycle
 
-/-! ### Intertwiners and the $C^*$-category $Z^1_c(\mathcal{A}_K)$ -/
-
-/-- An intertwiner `t ∈ (X, Y)` between covariant 1-cocycles `X` and `Y`, given by a local field
-`a ↦ t_a ∈ 𝒜(a)` satisfying `α_g⁻¹(t_{g • ∂₀ b}) X_b(g) = Y_b(g) t_{∂₁ b}`. -/
 @[ext]
 structure Intertwiner {K : Type uK} {P : Type uP} {H : Type uH}
     [CausalPoset K] [Monoid P] [CausalSymmetry K P]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     {net : ObservableNet K P H} (X Y : CovariantCocycle net) where
-  /-- Local operator component `t_a ∈ 𝒜(a)`. -/
   app : K → (H →L[ℂ] H)
-  /-- Local algebra membership `t_a ∈ 𝒜(a)`. -/
   mem_alg : ∀ a : K, app a ∈ net.alg a
-  /-- Covariant intertwining relation `α_g⁻¹(t_{g • ∂₀ b}) X_b(g) = Y_b(g) t_{∂₁ b}`. -/
   intertwine : ∀ (g : P) (b : Simplex1 K),
     net.autInv g (app (g • b.d0)) * X.op g b = Y.op g b * app b.d1
 
@@ -436,14 +384,12 @@ theorem app_eq_conj_transporter (t : Intertwiner X Y) (a o : K) :
   simpa only [← X.evalPath_eq_transporter p, ← Y.evalPath_eq_transporter p] using
     t.app_eq_conj_evalPath p
 
-/-- Every intertwiner `t` has constant operator norm across `K`. -/
 theorem norm_app_eq (t : Intertwiner X Y) (a o : K) : ‖t.app a‖ = ‖t.app o‖ := by
   obtain ⟨p⟩ := CausalPoset.k6_total a o
   rw [t.app_eq_conj_evalPath p,
     CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem (X.evalPath_mem_unitary p)),
     CStarRing.norm_mem_unitary_mul _ (Y.evalPath_mem_unitary p)]
 
-/-- Two intertwiners `t, s ∈ (X, Y)` agreeing at a single 0-simplex `o` are equal everywhere. -/
 theorem ext_at (o : K) {t s : Intertwiner X Y} (h : t.app o = s.app o) : t = s := by
   ext a
   obtain ⟨p⟩ := CausalPoset.k6_total o a
@@ -459,27 +405,22 @@ variable {K : Type uK} {P : Type uP} {H : Type uH}
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {net : ObservableNet K P H} {X Y : CovariantCocycle net}
 
-/-- Zero intertwiner `(0)_a = 0` between covariant 1-cocycles. -/
 scoped instance instZeroIntertwiner : Zero (Intertwiner X Y) :=
   ⟨⟨fun _ => 0, fun _ => zero_mem _, fun _ _ => by simp⟩⟩
 
-/-- Pointwise sum of intertwiners between covariant 1-cocycles. -/
 scoped instance instAddIntertwiner : Add (Intertwiner X Y) :=
   ⟨fun t s => ⟨fun a => t.app a + s.app a, fun a => add_mem (t.mem_alg a) (s.mem_alg a),
     fun g b => by
       simp only [ObservableNet.autInv_add, add_mul, mul_add, t.intertwine g b, s.intertwine g b]⟩⟩
 
-/-- Pointwise negation of an intertwiner between covariant 1-cocycles. -/
 scoped instance instNegIntertwiner : Neg (Intertwiner X Y) :=
   ⟨fun t => ⟨fun a => -t.app a, fun a => neg_mem (t.mem_alg a),
     fun g b => by simp only [ObservableNet.autInv_neg, neg_mul, mul_neg, t.intertwine g b]⟩⟩
 
-/-- Complex scalar multiplication on intertwiners between covariant 1-cocycles. -/
 scoped instance instSMulIntertwiner : SMul ℂ (Intertwiner X Y) :=
   ⟨fun c t => ⟨fun a => c • t.app a, fun a => SMulMemClass.smul_mem c (t.mem_alg a), fun g b => by
     simp only [ObservableNet.autInv_smul, smul_mul_assoc, mul_smul_comm, t.intertwine g b]⟩⟩
 
-/-- Additive commutative group structure on `Intertwiner X Y`. -/
 scoped instance instAddCommGroupIntertwiner : AddCommGroup (Intertwiner X Y) where
   add_assoc _ _ _ := by ext; exact add_assoc _ _ _
   zero_add _ := by ext; exact zero_add _
@@ -489,7 +430,6 @@ scoped instance instAddCommGroupIntertwiner : AddCommGroup (Intertwiner X Y) whe
   neg_add_cancel _ := by ext; exact neg_add_cancel _
   add_comm _ _ := by ext; exact add_comm _ _
 
-/-- Complex module structure on `Intertwiner X Y`. -/
 scoped instance instModuleIntertwiner : Module ℂ (Intertwiner X Y) where
   one_smul _ := by ext; exact one_smul ℂ _
   mul_smul _ _ _ := by ext; exact mul_smul _ _ _
@@ -517,7 +457,6 @@ theorem Intertwiner.sum_app {ι : Type*} (s : Finset ι) (f : ι → Intertwiner
   | empty => simp
   | insert i s hi ih => simp [Finset.sum_insert hi, ih]
 
-/-- Operator norm `‖t‖ := ‖t_{o₀}‖` at the basepoint `o₀`, independent of the choice of `o₀`. -/
 noncomputable scoped instance instNormIntertwiner : Norm (Intertwiner X Y) where
   norm t := ‖t.app CausalPoset.nonempty.some‖
 
@@ -536,12 +475,10 @@ theorem Intertwiner.normedSpaceCore (X Y : CovariantCocycle net) :
     ⟨fun h => Intertwiner.ext_at CausalPoset.nonempty.some (norm_eq_zero.mp h),
      fun h => by subst h; simp [Intertwiner.norm_def_at _ CausalPoset.nonempty.some]⟩
 
-/-- Normed additive commutative group structure on `Intertwiner X Y`. -/
 noncomputable scoped instance instNormedAddCommGroupIntertwiner :
     NormedAddCommGroup (Intertwiner X Y) :=
   fast_instance% NormedAddCommGroup.ofCore (Intertwiner.normedSpaceCore X Y)
 
-/-- Complex normed space structure on `Intertwiner X Y`. -/
 noncomputable scoped instance instNormedSpaceIntertwiner :
     NormedSpace ℂ (Intertwiner X Y) :=
   fast_instance% NormedSpace.ofCore (Intertwiner.normedSpaceCore X Y)
@@ -581,7 +518,6 @@ variable {K : Type uK} {P : Type uP} {H : Type uH}
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {net : ObservableNet K P H} {W X Y Z : CovariantCocycle net}
 
-/-- Identity intertwiner `(1_X)_a = 1_{\mathcal{H}}`. -/
 def id (X : CovariantCocycle net) : Intertwiner X X where
   app _ := 1
   mem_alg _ := one_mem _
@@ -589,7 +525,6 @@ def id (X : CovariantCocycle net) : Intertwiner X X where
 
 @[simp] theorem id_app (X : CovariantCocycle net) (a : K) : (id X).app a = 1 := rfl
 
-/-- Composition of intertwiners `(s.comp t)_a = s_a * t_a` for `s ∈ (Y, Z)` and `t ∈ (X, Y)`. -/
 def comp (s : Intertwiner Y Z) (t : Intertwiner X Y) : Intertwiner X Z where
   app a := s.app a * t.app a
   mem_alg a := mul_mem (s.mem_alg a) (t.mem_alg a)
@@ -622,7 +557,6 @@ theorem comp_assoc (r : Intertwiner Y Z) (s : Intertwiner X Y) (t : Intertwiner 
 @[simp] theorem comp_smul (c : ℂ) (s : Intertwiner Y Z) (t : Intertwiner X Y) :
     s.comp (c • t) = c • s.comp t := by ext; simp
 
-/-- Adjoint intertwiner `(t^*)_a = (t_a)^*` from `Y` to `X`. -/
 noncomputable def star (t : Intertwiner X Y) : Intertwiner Y X where
   app a := Star.star (t.app a)
   mem_alg a := star_mem (t.mem_alg a)
@@ -686,7 +620,6 @@ variable {K : Type uK} {P : Type uP} {H : Type uH}
   [CausalPoset K] [Monoid P] [CausalSymmetry K P]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The Banach $*$-category underlying `Z^1_c(\mathcal{A}_K)`. -/
 noncomputable def covariantCocycleBanach (net : ObservableNet K P H) :
     BanachStarCategory.{max uK uP uH, max uK uH} where
   Obj := CovariantCocycle net
@@ -707,7 +640,6 @@ noncomputable def covariantCocycleBanach (net : ObservableNet K P H) :
   starHom_smul := Intertwiner.star_smul
   starHom_comp := Intertwiner.star_comp
 
-/-- The unital $C^*$-category `Z^1_c(\mathcal{A}_K)` of covariant 1-cocycles and intertwiners. -/
 noncomputable def covariantCocycleCStarCategory (net : ObservableNet K P H) :
     CStarCategory.{max uK uP uH, max uK uH} :=
   CStarCategory.ofSpectrumNonneg (covariantCocycleBanach net)
@@ -749,7 +681,6 @@ noncomputable def covariantCocycleCStarCategory (net : ObservableNet K P H) :
     {X Y : CovariantCocycle net} (t : Intertwiner X Y) :
     (covariantCocycleCStarCategory net).starHom t = t.star := rfl
 
-/-- Canonical `HasIdentities` instance on `covariantCocycleCStarCategory net`. -/
 scoped instance instHasIdentitiesCovariantCocycle (net : ObservableNet K P H) :
     (covariantCocycleCStarCategory net).HasIdentities where
   idObj := Intertwiner.id
@@ -784,8 +715,6 @@ theorem isUnitary_intertwiner_iff {net : ObservableNet K P H}
       u.star.comp u = Intertwiner.id X ∧ u.comp u.star = Intertwiner.id Y :=
   (covariantCocycleCStarCategory net).isUnitary_iff u
 
-/-- Mathlib `CategoryTheory.Category` instance on `CovariantCocycle net`, with categorical
-composition `(f ≫ g).app a = g.app a * f.app a`. -/
 scoped instance instCategoryCovariantCocycle (net : ObservableNet K P H) :
     CategoryTheory.Category.{max uK uH, max uK uP uH} (CovariantCocycle net) where
   Hom X Y := Intertwiner X Y
@@ -807,14 +736,11 @@ theorem category_hom_def {net : ObservableNet K P H} (X Y : CovariantCocycle net
 
 end CategoryStructure
 
-/-! ### Identity cocycle, irreducibility, subobjects, and direct sums -/
-
 section UnitCocycleAndClosure
 variable {K : Type uK} {P : Type uP} {H : Type uH}
   [CausalPoset K] [Monoid P] [CausalSymmetry K P]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The trivial (identity) covariant 1-cocycle `I_b(g) = 1_{\mathcal{H}}`. -/
 def unitCocycle (net : ObservableNet K P H) : CovariantCocycle net where
   op _ _ := 1
   op_mem_alg _ _ := one_mem _
@@ -836,7 +762,6 @@ def unitCocycle (net : ObservableNet K P H) : CovariantCocycle net where
 @[simp] theorem unitCocycle_vertexOp (net : ObservableNet K P H) (o : K) (g : P) :
     (unitCocycle net).vertexOp o g = 1 := rfl
 
-/-- An object `X` of `Z^1_c(\mathcal{A}_K)` is irreducible if `(X, X) = \mathbb{C} \cdot 1_X`. -/
 def CovariantCocycle.IsIrreducible {net : ObservableNet K P H} (X : CovariantCocycle net) : Prop :=
   ∀ t : Intertwiner X X, ∃ c : ℂ, t = c • Intertwiner.id X
 
@@ -848,8 +773,6 @@ theorem CovariantCocycle.isIrreducible_def {net : ObservableNet K P H}
     (X : CovariantCocycle net) :
     X.IsIrreducible ↔ ∀ t : Intertwiner X X, ∃ c : ℂ, t = c • Intertwiner.id X := Iff.rfl
 
-/-- By path connectedness (**K6**), causality, and factoriality, the identity cocycle
-`unitCocycle net` is irreducible. -/
 theorem isIrreducible_unitCocycle (net : ObservableNet K P H) :
     (unitCocycle net).IsIrreducible := by
   intro t
@@ -860,7 +783,6 @@ theorem isIrreducible_unitCocycle (net : ObservableNet K P H) :
   obtain ⟨c, hc⟩ := net.eq_smul_one_of_forall_mem_alg fun a => hconst a ▸ t.mem_alg a
   exact ⟨c, Intertwiner.ext (funext fun a => by simp [hconst a, hc])⟩
 
-/-- Any covariant 1-cocycle unitarily isomorphic to an irreducible cocycle is irreducible. -/
 theorem isIrreducible_of_unitaryIso {net : ObservableNet K P H} {X Y : CovariantCocycle net}
     (u : (covariantCocycleCStarCategory net).UnitaryIso X Y) (hX : X.IsIrreducible) :
     Y.IsIrreducible := by
@@ -876,8 +798,6 @@ theorem isIrreducible_of_unitaryIso {net : ObservableNet K P H} {X Y : Covariant
     _ = c • Intertwiner.id Y := by
         rw [Intertwiner.smul_comp, Intertwiner.id_comp, Intertwiner.comp_smul, hu2]
 
-/-- **Proposition (Subobject closure, §3.2)**: every nonzero `*`-projection `e ∈ (X, X)` splits
-via an isometric intertwiner `w ∈ (Y, X)` with `w^* w = 1_Y` and `w w^* = e`. -/
 theorem exists_subobject_of_isStarProjection {net : ObservableNet K P H}
     {X : CovariantCocycle net} (e : Intertwiner X X)
     (he : (covariantCocycleCStarCategory net).IsStarProjection e) (hne : e ≠ 0) :
@@ -951,8 +871,6 @@ theorem exists_subobject_of_isStarProjection {net : ObservableNet K P H}
           ← hw_proj s.d1, mul_assoc (w s.d1), hw_iso s.d1, mul_one] }
   exact ⟨Y, wInt, Intertwiner.ext (funext hw_iso), Intertwiner.ext (funext hw_proj)⟩
 
-/-- Every nonzero `*`-projection in `covariantCocycleCStarCategory net` splits in the sense of
-`CStarCategory.SplitsProjection`. -/
 theorem splitsProjection_of_isStarProjection {net : ObservableNet K P H}
     {X : CovariantCocycle net} {e : Intertwiner X X}
     (he : (covariantCocycleCStarCategory net).IsStarProjection e) (hne : e ≠ 0) :
@@ -960,9 +878,6 @@ theorem splitsProjection_of_isStarProjection {net : ObservableNet K P H}
   obtain ⟨Y, w, hw_iso, hw_proj⟩ := exists_subobject_of_isStarProjection e he hne
   exact ⟨Y, w, hw_iso, hw_proj⟩
 
-/-- **Proposition (Direct sum closure, §3.2)**: under `HasNonTrivialLocalAlgebras net`, any pair
-`(X, Y)` admits a direct sum `Z` with isometric intertwiners `w ∈ (X, Z)` and `v ∈ (Y, Z)` such
-that `w^* w = 1_X`, `v^* v = 1_Y`, and `w w^* + v v^* = 1_Z`. -/
 theorem exists_directSum_of_hasNonTrivialLocalAlgebras {net : ObservableNet K P H}
     (hnt : net.HasNonTrivialLocalAlgebras) (X Y : CovariantCocycle net) :
     ∃ (Z : CovariantCocycle net) (w : Intertwiner X Z) (v : Intertwiner Y Z),
@@ -1064,7 +979,6 @@ theorem exists_directSum_of_hasNonTrivialLocalAlgebras {net : ObservableNet K P 
   exact ⟨Z, wInt, vInt, Intertwiner.ext (funext hww), Intertwiner.ext (funext hvv),
     Intertwiner.ext (funext hsum)⟩
 
-/-- Binary direct-sum inclusion map `[X, Y].get i → Z` for `covariantCocycleCStarCategory net`. -/
 def binaryDirectSumIncl {net : ObservableNet K P H} {X Y Z : CovariantCocycle net}
     (w : Intertwiner X Z) (v : Intertwiner Y Z) :
     ∀ i : Fin ([X, Y] : List (CovariantCocycle net)).length,
@@ -1091,8 +1005,6 @@ private theorem isDirectSum_two_iff {B : CStarCategory} [B.HasIdentities]
   exact ⟨fun ⟨hi, hs⟩ => ⟨hi 0, hi 1, hs⟩,
     fun ⟨h0, h1, hs⟩ => ⟨fun i => by fin_cases i <;> assumption, hs⟩⟩
 
-/-- Any pair of isometries `(w, v)` with `w w^* + v v^* = 1_Z` witnesses a
-`CStarCategory.IsDirectSum` of `[X, Y]` in `covariantCocycleCStarCategory net`. -/
 theorem binaryDirectSumIncl_isDirectSum {net : ObservableNet K P H} {X Y Z : CovariantCocycle net}
     {w : Intertwiner X Z} {v : Intertwiner Y Z}
     (hw : w.star.comp w = Intertwiner.id X) (hv : v.star.comp v = Intertwiner.id Y)
@@ -1101,8 +1013,6 @@ theorem binaryDirectSumIncl_isDirectSum {net : ObservableNet K P H} {X Y Z : Cov
   rw [isDirectSum_two_iff (B := covariantCocycleCStarCategory net) X Y Z (binaryDirectSumIncl w v)]
   exact ⟨hw, hv, hsum⟩
 
-/-- Direct-sum closure of `covariantCocycleCStarCategory net` expressed via
-`CStarCategory.IsDirectSum`. -/
 theorem isDirectSum_of_hasNonTrivialLocalAlgebras {net : ObservableNet K P H}
     (hnt : net.HasNonTrivialLocalAlgebras) (X Y : CovariantCocycle net) :
     ∃ (Z : CovariantCocycle net) (w : Intertwiner X Z) (v : Intertwiner Y Z),

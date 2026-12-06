@@ -2,19 +2,7 @@ import PhysProof.Algebra.LieGroup.OctonionInvariantQuaternion
 import PhysProof.Algebra.LieGroup.OctonionAutomorphismNSS
 import Mathlib.Topology.Separation.Connected
 
-/-!
-# Elements of connected normal octonion automorphism subgroups
-
-The concrete faithful operator action supplies an identity neighborhood without
-nonidentity cube roots. Every nontrivial connected subgroup contains an element
-outside the cube roots in any prescribed identity neighborhood. For a normal
-subgroup, the actual invariant-quaternion construction then conjugates such an
-element to fix I and preserve the standard quaternion subalgebra setwise.
-
-The cube exclusion survives conjugation; no smallness of the conjugate is
-claimed. This removes the order-three exception from a later quaternion-fixer
-commutator argument, but does not prove that intersection or simplicity.
--/
+/-! Elements of connected normal octonion automorphism subgroups — The concrete faithful operator action supplies an identity neighborhood without nonidentity cube roots. -/
 
 noncomputable section
 open Filter
@@ -22,8 +10,6 @@ open scoped Topology Quaternion
 
 namespace PhysProof.Octonion
 
-/-- Near the identity, a concrete octonion automorphism whose cube is one
-must itself be one. This excludes only the specified order, not all torsion. -/
 theorem exists_cube_root_free_neighborhood :
     ∃ U ∈ nhds (1 : Aut), ∀ g ∈ U, g ^ 3 = 1 → g = 1 := by
   let f : Aut →* (Space →L[ℝ] Space) :=
@@ -53,8 +39,6 @@ theorem exists_cube_root_free_neighborhood :
     · simpa [h] using hg.1
     · simpa [h] using hg.2
 
-/-- A nontrivial connected subgroup has an element whose cube is not one
-in every ambient identity neighborhood. Closedness is not required. -/
 theorem exists_small_not_cube_root (N : Subgroup Aut) [ConnectedSpace N]
     (hN : N ≠ ⊥) {W : Set Aut} (hW : W ∈ nhds (1 : Aut)) :
     ∃ g : Aut, g ∈ N ∧ g ∈ W ∧ g ^ 3 ≠ 1 := by
@@ -71,9 +55,6 @@ theorem exists_small_not_cube_root (N : Subgroup Aut) [ConnectedSpace N]
   apply hgne
   exact Subtype.ext (htriv g hgWU.2 hcube)
 
-/-- Every nontrivial connected normal subgroup contains an actual automorphism
-fixing I, preserving the standard quaternion subalgebra setwise, and having cube
-different from one. No invariant-subalgebra or intersection premise is assumed. -/
 theorem exists_quaternion_preserving_not_cube (N : Subgroup Aut) [N.Normal]
     [ConnectedSpace N] (hN : N ≠ ⊥) :
     ∃ g : Aut, g ∈ N ∧ g ^ 3 ≠ 1 ∧ equiv g axisI = axisI ∧
@@ -88,12 +69,6 @@ theorem exists_quaternion_preserving_not_cube (N : Subgroup Aut) [N.Normal]
   have hh := congrArg (fun x : Aut => a⁻¹ * x * a) h
   simpa [mul_assoc] using hh
 
-#check exists_cube_root_free_neighborhood
-#check exists_small_not_cube_root
-#check exists_quaternion_preserving_not_cube
-
--- The selection theorem applies to a concrete nontrivial proper connected
--- subgroup, rather than only to the whole automorphism group.
 example {W : Set Aut} (hW : W ∈ nhds (1 : Aut)) :
     ∃ g : Aut, g ∈ quaternionSubalgebraFixer ∧ g ∈ W ∧ g ^ 3 ≠ 1 := by
   apply exists_small_not_cube_root quaternionSubalgebraFixer _ hW
@@ -104,7 +79,6 @@ example {W : Set Aut} (hW : W ∈ nhds (1 : Aut)) :
   rw [h, Subgroup.mem_bot] at hg
   exact gradingAut_ne_one hg
 
--- Normality and connectedness have an actual nontrivial instance as well.
 example : ∃ g : Aut, g ^ 3 ≠ 1 ∧ equiv g axisI = axisI ∧
     ∀ x : Space, (equiv g x).2 = 0 ↔ x.2 = 0 := by
   letI : ConnectedSpace (⊤ : Subgroup Aut) :=
@@ -118,7 +92,6 @@ example : ∃ g : Aut, g ^ 3 ≠ 1 ∧ equiv g axisI = axisI ∧
   obtain ⟨g, _, hg⟩ := exists_quaternion_preserving_not_cube ⊤ htop
   exact ⟨g, hg⟩
 
--- The nontriviality hypothesis cannot be dropped.
 example : ¬ ∃ g : Aut, g ∈ (⊥ : Subgroup Aut) ∧ g ^ 3 ≠ 1 := by simp
 
 end PhysProof.Octonion
@@ -126,5 +99,3 @@ end PhysProof.Octonion
 assert_pure_kernel PhysProof.Octonion.exists_cube_root_free_neighborhood
 assert_pure_kernel PhysProof.Octonion.exists_small_not_cube_root
 assert_pure_kernel PhysProof.Octonion.exists_quaternion_preserving_not_cube
-#print axioms PhysProof.Octonion.exists_cube_root_free_neighborhood
-#print axioms PhysProof.Octonion.exists_quaternion_preserving_not_cube

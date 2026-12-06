@@ -2,25 +2,19 @@
 SPDX-License-Identifier: Apache-2.0
 Original PhysProof integration for the quantum verifier extracted from OpenAI math.
 -/
+
 import PhysProof.Foundations.Complexity.QMAReversible
 
-/-! # Exact action of the verifier gates on basis columns
+/-! Exact action of the verifier gates on basis columns — Local gates change one coordinate of a basis vector. -/
 
-Local gates change one coordinate of a basis vector. These formulas retain
-complex amplitudes and all spectator coordinates, so linearity can evaluate
-short circuits without expanding their full matrices. No Toffoli construction
-or uniform NP simulation is asserted here.
--/
 namespace PhysProof.Complexity.Quantum
 open Matrix
 open scoped BigOperators
 noncomputable section
 
-/-- A basis column in the full work register; no witness padding is implicit. -/
 def qmaBasisVector {n : ℕ} (s : SourceSpinBasis n) : SourceSpinBasis n → ℂ :=
   Pi.single s 1
 
-/-- All spectator coordinates must agree; the remaining factor is local. -/
 theorem sourceTensor_at_entry {n : ℕ} (i : Fin n) (A : Matrix (Fin 2) (Fin 2) ℂ)
     (s t : SourceSpinBasis n) :
     sourceTensor n (fun k => if k = i then A else 1) s t =
@@ -42,7 +36,6 @@ theorem sourceTensor_at_entry {n : ℕ} (i : Fin n) (A : Matrix (Fin 2) (Fin 2) 
     obtain ⟨j, hji, hst⟩ := hs
     exact Finset.prod_eq_zero (Finset.mem_univ j) (by simp [hji, hst])
 
-/-- A one-wire matrix maps a basis column to at most two basis columns. -/
 theorem sourceTensor_at_basis {n : ℕ} (i : Fin n) (A : Matrix (Fin 2) (Fin 2) ℂ)
     (t : SourceSpinBasis n) :
     sourceTensor n (fun k => if k = i then A else 1) *ᵥ qmaBasisVector t =
@@ -63,7 +56,6 @@ theorem qubit_val (work : ℕ) (i : Fin (work + 1)) : qmaQubit work i.val = i :=
   apply Fin.ext
   exact Nat.mod_eq_of_lt i.isLt
 
-/-- Hadamard amplitudes on an arbitrary valid wire, with all other bits fixed. -/
 theorem hadamard_basis (work : ℕ) (i : Fin (work + 1)) (t : SourceSpinBasis (work + 1)) :
     qmaGateMatrix work (.hadamard i.val) *ᵥ qmaBasisVector t =
       bellScale • (qmaBasisVector (Function.update t i 0) +
@@ -73,7 +65,6 @@ theorem hadamard_basis (work : ℕ) (i : Fin (work + 1)) (t : SourceSpinBasis (w
   fin_cases b <;>
     ext s <;> simp [qmaHadamard, Pi.smul_apply, smul_eq_mul, mul_add]
 
-/-- T changes only the phase of a basis column whose chosen bit is one. -/
 theorem phaseT_basis (work : ℕ) (i : Fin (work + 1)) (t : SourceSpinBasis (work + 1)) :
     qmaGateMatrix work (.phaseT i.val) *ᵥ qmaBasisVector t =
       (if t i = 0 then (1 : ℂ) else bellScale * (1 + Complex.I)) • qmaBasisVector t := by
@@ -85,9 +76,6 @@ theorem phaseT_basis (work : ℕ) (i : Fin (work + 1)) (t : SourceSpinBasis (wor
   · have hu : Function.update t i 1 = t := Function.update_eq_self_iff.mpr hti.symm
     simp [qmaPhaseT, hu]
 
-/-- The existing CNOT sends a basis column to its exact updated bit string.
-This formula also describes malformed same-wire gates; reversibility separately
-requires the distinct-wire condition in circuit well-formedness. -/
 theorem controlledNot_basis (work : ℕ) (control target : Fin (work + 1))
     (t : SourceSpinBasis (work + 1)) :
     qmaGateMatrix work (.controlledNot control.val target.val) *ᵥ qmaBasisVector t =
@@ -98,10 +86,6 @@ theorem controlledNot_basis (work : ℕ) (control target : Fin (work + 1))
   simp [qmaGateMatrix, qubit_val, Matrix.col_apply, qmaBasisVector, Pi.single_apply]
   rfl
 
-#check sourceTensor_at_basis
-#check hadamard_basis
-#check phaseT_basis
-#check controlledNot_basis
 example : qmaGateMatrix 2 (.phaseT 1) *ᵥ qmaBasisVector (fun _ => (1 : Fin 2)) =
     (bellScale * (1 + Complex.I)) • qmaBasisVector (fun _ => (1 : Fin 2)) := by
   simpa using phaseT_basis 2 1 (fun _ => 1)

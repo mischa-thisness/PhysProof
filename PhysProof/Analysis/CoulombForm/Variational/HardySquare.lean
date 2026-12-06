@@ -5,6 +5,7 @@ Source: lean/OAI/Analysis/CoulombIonization/Variational/HardySquare.lean
 PhysProof changes: namespace/imports; IntegratedStability retains only the
 Hardy and energy-lower-bound section. See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Calculus.BumpFunction.Convolution
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
@@ -13,6 +14,8 @@ import Mathlib.Data.Real.StarOrdered
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Tactic
 import PhysProof.Analysis.CoulombForm.Variational.WeightedVariance
+
+/-! Coulomb Quadratic Form: Hardy Square — Formalizes `square_completion_potential_bound`, `weak_square_completion_potential_bound`. -/
 
 namespace PhysProof
 

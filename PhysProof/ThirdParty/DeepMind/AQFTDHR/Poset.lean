@@ -31,21 +31,7 @@ public import Mathlib.Order.Hom.Basic
 
 import Mathlib.Tactic.FinCases
 
-/-!
-# Poset of Localization Regions, Simplices, and Paths
-
-Formalization of Section 2.1 of *Where Charged Sectors are Localizable:
-A Viewpoint from Covariant Cohomology* (`arXiv:2306.08449`), under standard Lean axioms.
-
-## Main declarations
-
-* `Simplex`, `Simplex.supp`, `Simplex.face`, `Simplex.degen`, `Simplex.face_face_eq`
-* `Simplex1`, `Simplex2`, `simplexZeroEquiv`, `simplexOneEquiv`, `simplexTwoEquiv`
-* `CausalPath`, `CausalPath.comp`, `CausalPath.rev`, `CausalPath.padLeft`, `CausalPath.padRight`,
-  `CausalPath.InSet`, `CausalPath.ElemDeform`, `CausalPath.Homotopic`
-* `DisjointPaths`, `CausalPoset`, `CausalSymmetry`,
-  `CausalPoset.exists_disjoint_paths_of_perp_endpoints`
--/
+/-! Poset of Localization Regions, Simplices, and Paths — Formalization of Section 2.1 of *Where Charged Sectors are Localizable:. -/
 
 @[expose] public section
 
@@ -53,24 +39,18 @@ namespace Papers.arxiv_2306_08449
 
 universe u v
 
-/-! ### Singular simplices on a poset -/
-
-/-- A singular $n$-simplex on a poset `K` is an order-preserving map from nonempty subsets
-of `Fin (n + 1)` to `K`. -/
 abbrev Simplex (K : Type*) [PartialOrder K] (n : ℕ) :=
   { S : Finset (Fin (n + 1)) // S.Nonempty } →o K
 
 namespace Simplex
 variable {K : Type*} [PartialOrder K]
 
-/-- The support `|x|` of an $n$-simplex `x`. -/
 def supp {n : ℕ} (x : Simplex K n) : K := x ⟨Finset.univ, Finset.univ_nonempty⟩
 theorem supp_def {n : ℕ} (x : Simplex K n) : x.supp = x ⟨Finset.univ, Finset.univ_nonempty⟩ := rfl
 theorem apply_le_supp {n : ℕ} (x : Simplex K n)
     (S : { S : Finset (Fin (n + 1)) // S.Nonempty }) : x S ≤ x.supp :=
   x.monotone (Finset.subset_univ S.1)
 
-/-- The `i`-th face map `∂_i` on singular simplices, induced by `Fin.succAbove i`. -/
 def face {n : ℕ} (i : Fin (n + 2)) (x : Simplex K (n + 1)) : Simplex K n where
   toFun S := x ⟨S.1.image (Fin.succAbove i), S.2.image (Fin.succAbove i)⟩
   monotone' _ _ hST := x.monotone (Finset.image_subset_image hST)
@@ -80,7 +60,6 @@ def face {n : ℕ} (i : Fin (n + 2)) (x : Simplex K (n + 1)) : Simplex K n where
 theorem supp_face_le {n : ℕ} (i : Fin (n + 2)) (x : Simplex K (n + 1)) :
     (x.face i).supp ≤ x.supp := x.apply_le_supp _
 
-/-- The `i`-th degeneracy map `σ_i` on singular simplices, induced by `Fin.predAbove i`. -/
 def degen {n : ℕ} (i : Fin (n + 1)) (x : Simplex K n) : Simplex K (n + 1) where
   toFun S := x ⟨S.1.image (Fin.predAbove i), S.2.image (Fin.predAbove i)⟩
   monotone' _ _ hST := x.monotone (Finset.image_subset_image hST)
@@ -98,7 +77,6 @@ private theorem succAbove_succAbove_of_le {n : ℕ} {i j : Fin (n + 2)} (h : j �
   ext; simp only [Fin.succAbove, Fin.lt_def, apply_ite Fin.val, Fin.val_castSucc, Fin.val_succ]
   split_ifs <;> omega
 
-/-- Simplicial identity `∂_j ∂_{i+1} x = ∂_i ∂_j x` for `j ≤ i`. -/
 theorem face_face_eq {n : ℕ} {i j : Fin (n + 2)} (h : j ≤ i) (x : Simplex K (n + 2)) :
     (x.face i.succ).face j = (x.face j.castSucc).face i := by
   ext S; simp only [face_apply]; congr 1; ext m; simp only [Finset.mem_image]
@@ -109,38 +87,31 @@ theorem face_face_eq {n : ℕ} {i j : Fin (n + 2)} (h : j ≤ i) (x : Simplex K 
     exact ⟨j.succAbove b, ⟨b, hb, rfl⟩, succAbove_succAbove_of_le h b⟩
 end Simplex
 
-/-! ### Low-dimensional simplices (`Simplex1`, `Simplex2`) and equivalences -/
-
-/-- A 1-simplex in `K` with faces `d0 = ∂₀ b`, `d1 = ∂₁ b` below support `supp = |b|`. -/
 @[ext] structure Simplex1 (K : Type*) [PartialOrder K] where
-  /-- Target vertex `∂₀ b`. -/ d0 : K
-  /-- Source vertex `∂₁ b`. -/ d1 : K
-  /-- Support `|b|`. -/ supp : K
-  /-- `d0 ≤ supp`. -/ d0_le : d0 ≤ supp
-  /-- `d1 ≤ supp`. -/ d1_le : d1 ≤ supp
+    d0 : K
+    d1 : K
+    supp : K
+    d0_le : d0 ≤ supp
+    d1_le : d1 ≤ supp
 
 namespace Simplex1
 variable {K : Type*} [PartialOrder K]
-/-- The reverse 1-simplex `b̄` swapping `d0` and `d1` with the same support. -/
 @[reducible] def rev (b : Simplex1 K) : Simplex1 K := ⟨b.d1, b.d0, b.supp, b.d1_le, b.d0_le⟩
 @[simp] theorem rev_d0 (b : Simplex1 K) : b.rev.d0 = b.d1 := rfl
 @[simp] theorem rev_d1 (b : Simplex1 K) : b.rev.d1 = b.d0 := rfl
 @[simp] theorem rev_supp (b : Simplex1 K) : b.rev.supp = b.supp := rfl
 @[simp] theorem rev_rev (b : Simplex1 K) : b.rev.rev = b := by ext <;> rfl
-/-- The degenerate 1-simplex `σ₀(o) = (o, o; o)`. -/
 @[reducible] def degen (o : K) : Simplex1 K := ⟨o, o, o, le_rfl, le_rfl⟩
 @[simp] theorem degen_d0 (o : K) : (degen o).d0 = o := rfl
 @[simp] theorem degen_d1 (o : K) : (degen o).d1 = o := rfl
 @[simp] theorem degen_supp (o : K) : (degen o).supp = o := rfl
 @[simp] theorem rev_degen (o : K) : (degen o).rev = degen o := rfl
-/-- A degenerate 1-simplex at `o` with enlarged support `a` (`o ≤ a`). -/
 @[reducible] def degenWith (o a : K) (h : o ≤ a) : Simplex1 K := ⟨o, o, a, h, h⟩
 @[simp] theorem degenWith_d0 (o a : K) (h : o ≤ a) : (degenWith o a h).d0 = o := rfl
 @[simp] theorem degenWith_d1 (o a : K) (h : o ≤ a) : (degenWith o a h).d1 = o := rfl
 @[simp] theorem degenWith_supp (o a : K) (h : o ≤ a) : (degenWith o a h).supp = a := rfl
 @[simp] theorem rev_degenWith (o a : K) (h : o ≤ a) :
     (degenWith o a h).rev = degenWith o a h := rfl
-/-- Predicate expressing that a 1-simplex is degenerate (`∂₁ b = ∂₀ b`). -/
 def IsDegenerate (b : Simplex1 K) : Prop := b.d1 = b.d0
 theorem isDegenerate_iff (b : Simplex1 K) : b.IsDegenerate ↔ b.d1 = b.d0 := Iff.rfl
 theorem isDegenerate_degen (o : K) : (degen o).IsDegenerate := rfl
@@ -149,22 +120,20 @@ theorem isDegenerate_degenWith (o a : K) (h : o ≤ a) :
 theorem isDegenerate_rev {b : Simplex1 K} : b.rev.IsDegenerate ↔ b.IsDegenerate := eq_comm
 end Simplex1
 
-/-- A 2-simplex in `K`, given by its three 1-faces `d0, d1, d2` below `supp = |c|`. -/
 @[ext] structure Simplex2 (K : Type*) [PartialOrder K] where
-  /-- Face `∂₀ c`. -/ d0 : Simplex1 K
-  /-- Face `∂₁ c`. -/ d1 : Simplex1 K
-  /-- Face `∂₂ c`. -/ d2 : Simplex1 K
-  /-- Support `|c|`. -/ supp : K
-  /-- `d0.supp ≤ supp`. -/ d0_le : d0.supp ≤ supp
-  /-- `d1.supp ≤ supp`. -/ d1_le : d1.supp ≤ supp
-  /-- `d2.supp ≤ supp`. -/ d2_le : d2.supp ≤ supp
-  /-- `∂₀(∂₀ c) = ∂₀(∂₁ c)`. -/ d0_d0 : d0.d0 = d1.d0
-  /-- `∂₁(∂₀ c) = ∂₀(∂₂ c)`. -/ d1_d0 : d0.d1 = d2.d0
-  /-- `∂₁(∂₁ c) = ∂₁(∂₂ c)`. -/ d1_d1 : d1.d1 = d2.d1
+    d0 : Simplex1 K
+    d1 : Simplex1 K
+    d2 : Simplex1 K
+    supp : K
+    d0_le : d0.supp ≤ supp
+    d1_le : d1.supp ≤ supp
+    d2_le : d2.supp ≤ supp
+    d0_d0 : d0.d0 = d1.d0
+    d1_d0 : d0.d1 = d2.d0
+    d1_d1 : d1.d1 = d2.d1
 
 namespace Simplex2
 variable {K : Type*} [PartialOrder K]
-/-- Reversal of a 2-simplex, reversing all 1-faces and swapping `d0` with `d2`. -/
 @[reducible] def rev (c : Simplex2 K) : Simplex2 K where
   d0 := c.d2.rev; d1 := c.d1.rev; d2 := c.d0.rev; supp := c.supp
   d0_le := c.d2_le; d1_le := c.d1_le; d2_le := c.d0_le
@@ -174,23 +143,17 @@ variable {K : Type*} [PartialOrder K]
 @[simp] theorem rev_d2 (c : Simplex2 K) : c.rev.d2 = c.d0.rev := rfl
 @[simp] theorem rev_supp (c : Simplex2 K) : c.rev.supp = c.supp := rfl
 @[simp] theorem rev_rev (c : Simplex2 K) : c.rev.rev = c := by ext <;> simp
-/-- Degenerate 2-simplex with `d0 = b`, `d1 = b'`, `d2 = b'` for degenerate `b` at `b'.d0`. -/
 @[reducible] def mkDegenSupport {b b' : Simplex1 K} (hb : b.IsDegenerate) (hbd : b.d0 = b'.d0)
     (hsupp : b.supp ≤ b'.supp) : Simplex2 K :=
   ⟨b, b', b', b'.supp, hsupp, le_rfl, le_rfl, hbd, hb.trans hbd, rfl⟩
-/-- Degenerate 2-simplex with `d0 = b`, `d1 = b`, `d2 = (b.d1, b.d1; |b|)`. -/
 @[reducible] def mkDegenRight (b : Simplex1 K) : Simplex2 K :=
   ⟨b, b, Simplex1.degenWith b.d1 b.supp b.d1_le, b.supp, le_rfl, le_rfl, le_rfl, rfl, rfl, rfl⟩
-/-- Degenerate 2-simplex with `d0 = σ₀(b.d0)`, `d1 = b`, `d2 = b`. -/
 @[reducible] def mkDegenLeft (b : Simplex1 K) : Simplex2 K :=
   ⟨Simplex1.degen b.d0, b, b, b.supp, b.d0_le, le_rfl, le_rfl, rfl, rfl, rfl⟩
-/-- Degenerate 2-simplex with `d0 = b`, `d1 = b`, `d2 = σ₀(b.d1)`. -/
 @[reducible] def mkDegenStart (b : Simplex1 K) : Simplex2 K :=
   ⟨b, b, Simplex1.degen b.d1, b.supp, le_rfl, le_rfl, b.d1_le, rfl, rfl, rfl⟩
-/-- 2-simplex witnessing `b * b̄ ~ σ₀(b.d0)`. -/
 @[reducible] def mkRevRight (b : Simplex1 K) : Simplex2 K :=
   ⟨b, Simplex1.degen b.d0, b.rev, b.supp, le_rfl, b.d0_le, le_rfl, rfl, rfl, rfl⟩
-/-- 2-simplex witnessing `b̄ * b ~ σ₀(b.d1)`. -/
 @[reducible] def mkRevLeft (b : Simplex1 K) : Simplex2 K :=
   ⟨b.rev, Simplex1.degen b.d1, b, b.supp, le_rfl, b.d1_le, le_rfl, rfl, rfl, rfl⟩
 end Simplex2
@@ -198,7 +161,6 @@ end Simplex2
 section SimplexEquiv
 variable {K : Type*} [PartialOrder K]
 
-/-- Equivalence between `Simplex K 0` and `K`. -/
 def simplexZeroEquiv : Simplex K 0 ≃ K where
   toFun x := x.supp
   invFun a := ⟨fun _ => a, fun _ _ _ => le_rfl⟩
@@ -212,7 +174,6 @@ def simplexZeroEquiv : Simplex K 0 ≃ K where
 @[simp] theorem simplexZeroEquiv_symm_apply (a : K)
     (S : { S : Finset (Fin 1) // S.Nonempty }) : (simplexZeroEquiv.symm a) S = a := rfl
 
-/-- Equivalence between `Simplex K 1` and `Simplex1 K`. -/
 def simplexOneEquiv : Simplex K 1 ≃ Simplex1 K where
   toFun x :=
     { d0 := x ⟨{1}, Finset.singleton_nonempty 1⟩, d1 := x ⟨{0}, Finset.singleton_nonempty 0⟩
@@ -245,7 +206,6 @@ def simplexOneEquiv : Simplex K 1 ≃ Simplex1 K where
 @[simp] theorem simplexOneEquiv_apply_supp (x : Simplex K 1) :
     (simplexOneEquiv x).supp = x.supp := rfl
 
-/-- Equivalence between `Simplex K 2` and `Simplex2 K`. -/
 def simplexTwoEquiv : Simplex K 2 ≃ Simplex2 K where
   toFun x :=
     { d0 := simplexOneEquiv (x.face 0), d1 := simplexOneEquiv (x.face 1)
@@ -304,10 +264,6 @@ def simplexTwoEquiv : Simplex K 2 ≃ Simplex2 K where
     (simplexTwoEquiv x).supp = x.supp := rfl
 end SimplexEquiv
 
-/-! ### Simplicial paths, homotopy, and disjoint paths -/
-
-/-- A simplicial path `p : a → o` in `K` is a non-empty composable sequence `b_n * ... * b_1`
-of 1-simplices with `∂₁ b₁ = a` and `∂₀ b_n = o`. -/
 inductive CausalPath (K : Type u) [PartialOrder K] : K → K → Type u where
   | single (b : Simplex1 K) : CausalPath K b.d1 b.d0
   | step {a : K} (b : Simplex1 K) (p : CausalPath K a b.d1) : CausalPath K a b.d0
@@ -316,7 +272,6 @@ namespace CausalPath
 section Basic
 variable {K : Type u} [PartialOrder K]
 
-/-- Re-index a path along equalities of its source and target endpoints. -/
 def cast {a a' o o' : K} (ha : a = a') (ho : o = o')
     (p : CausalPath K a o) : CausalPath K a' o' := ha ▸ ho ▸ p
 @[simp] theorem cast_eq_self {a o : K} (ha : a = a) (ho : o = o)
@@ -325,7 +280,6 @@ theorem map_cast {α : Type*} (f : ∀ {a o : K}, CausalPath K a o → α)
     {a a' o o' : K} (ha : a = a') (ho : o = o') (p : CausalPath K a o) :
     f (p.cast ha ho) = f p := by subst ha ho; rfl
 
-/-- Number of 1-simplices in a path. -/
 def length : {a o : K} → CausalPath K a o → ℕ
   | _, _, .single _ => 1
   | _, _, .step _ p => p.length + 1
@@ -336,7 +290,6 @@ theorem length_pos {a o : K} (p : CausalPath K a o) : 0 < p.length := by cases p
 @[simp] theorem length_cast {a a' o o' : K} (ha : a = a') (ho : o = o')
     (p : CausalPath K a o) : (p.cast ha ho).length = p.length := map_cast _ ha ho p
 
-/-- Composition `q * p : a → o'` of paths `q : o → o'` and `p : a → o`. -/
 def comp : {a o o' : K} → CausalPath K o o' → CausalPath K a o → CausalPath K a o'
   | _, _, _, .single b, p => step b p
   | _, _, _, .step b q, p => step b (comp q p)
@@ -351,7 +304,6 @@ theorem comp_assoc {a o₁ o₂ o₃ : K} (r : CausalPath K o₂ o₃) (q : Caus
     (comp q p).length = q.length + p.length := by
   induction q with | single _ => simp; omega | step _ _ ih => simp [ih]; omega
 
-/-- Reverse path `p̄ : o → a`. -/
 def rev : {a o : K} → CausalPath K a o → CausalPath K o a
   | _, _, .single b => single b.rev
   | _, _, .step b p => comp (rev p) (single b.rev)
@@ -368,7 +320,6 @@ theorem rev_comp {a o o' : K} (q : CausalPath K o o') (p : CausalPath K a o) :
 theorem rev_cast {a a' o o' : K} (ha : a = a') (ho : o = o') (p : CausalPath K a o) :
     (p.cast ha ho).rev = p.rev.cast ho ha := by subst ha ho; rfl
 
-/-- Prepend `k` degenerate 1-simplices `σ₀(a)` at the start of `p : a → o`. -/
 def padLeft : ℕ → {a o : K} → CausalPath K a o → CausalPath K a o
   | 0, _, _, p => p
   | k + 1, a, _, p => comp (padLeft k p) (single (Simplex1.degen a))
@@ -382,7 +333,6 @@ theorem padLeft_comp (k : ℕ) {a o o' : K} (q : CausalPath K o o') (p : CausalP
     padLeft k (comp q p) = comp q (padLeft k p) := by
   induction k with | zero => rfl | succ _ ih => rw [padLeft_succ, padLeft_succ, ih, comp_assoc]
 
-/-- Append `k` degenerate 1-simplices `σ₀(o)` at the target of `p : a → o`. -/
 def padRight : ℕ → {a o : K} → CausalPath K a o → CausalPath K a o
   | 0, _, _, p => p
   | k + 1, _, o, p => step (Simplex1.degen o) (padRight k p)
@@ -402,7 +352,6 @@ theorem rev_padRight (k : ℕ) {a o : K} (p : CausalPath K a o) :
     (padRight k p).rev = padLeft k p.rev := by
   induction k with | zero => rfl | succ _ ih => rw [padRight_succ, rev_step, ih, padLeft_succ]
 
-/-- Predicate that every 1-simplex in `p` has its support in `S`. -/
 def InSet (S : Set K) : {a o : K} → CausalPath K a o → Prop
   | _, _, .single b => b.supp ∈ S
   | _, _, .step b p => b.supp ∈ S ∧ InSet S p
@@ -430,7 +379,6 @@ theorem inSet_padRight {S : Set K} {k : ℕ} {a o : K} {p : CausalPath K a o}
 end Basic
 end CausalPath
 
-/-- The length-2 boundary path `∂₀ c * ∂₂ c` of a 2-simplex `c`, matching `∂₁ c`. -/
 def Simplex2.pairPath {K : Type u} [PartialOrder K] (c : Simplex2 K) :
     CausalPath K c.d1.d1 c.d1.d0 :=
   (CausalPath.step c.d0 ((CausalPath.single c.d2).cast rfl c.d1_d0.symm)).cast
@@ -450,8 +398,6 @@ namespace CausalPath
 section Homotopy
 variable {K : Type u} [PartialOrder K]
 
-/-- An elementary deformation replaces `∂₁ c` anywhere in a path by `∂₀ c * ∂₂ c` for some
-2-simplex `c`, or vice versa. -/
 inductive ElemDeform : {a o : K} → CausalPath K a o → CausalPath K a o → Prop where
   | single_expand (c : Simplex2 K) : ElemDeform (single c.d1) c.pairPath
   | single_contract (c : Simplex2 K) : ElemDeform c.pairPath (single c.d1)
@@ -489,7 +435,6 @@ theorem ElemDeform.rev {a o : K} {p q : CausalPath K a o} (h : ElemDeform p q) :
     rw [rev_step, rev_comp, Simplex2.rev_pairPath]; exact comp_right p.rev (single_contract c.rev)
   | step_tail b _ ih => rw [rev_step, rev_step]; exact comp_left ih (single b.rev)
 
-/-- Path homotopy: equivalence relation generated by elementary deformations. -/
 def Homotopic {a o : K} (p q : CausalPath K a o) : Prop := Relation.EqvGen ElemDeform p q
 theorem homotopic_def {a o : K} (p q : CausalPath K a o) :
     Homotopic p q ↔ Relation.EqvGen ElemDeform p q := Iff.rfl
@@ -568,8 +513,6 @@ end Homotopic
 end Homotopy
 end CausalPath
 
-/-- Two equal-length paths are step-by-step causally disjoint under `perp` if corresponding
-1-simplices have `perp`-related supports. -/
 inductive DisjointPaths {K : Type u} [PartialOrder K] (perp : K → K → Prop) :
     ∀ {a₁ a₂ c₁ c₂ : K}, CausalPath K a₁ a₂ → CausalPath K c₁ c₂ → Prop where
   | single {b d : Simplex1 K} (h : perp b.supp d.supp) :
@@ -608,32 +551,22 @@ theorem exists_const_right {o a b : K} (p : CausalPath K a b) (hp : p.InSet { x 
   | step _ _ ih => obtain ⟨q, hpq⟩ := ih hp.2; exact ⟨.step (Simplex1.degen o) q, step hp.1 hpq⟩
 end DisjointPaths
 
-/-! ### Causal poset axioms K1–K7 and symmetry action -/
-
-/-- A causal poset `(K, ≤)` satisfying axioms **K1**–**K4**, **K6**, and **K7**. -/
 class CausalPoset (K : Type*) extends PartialOrder K where
-  /-- `K` is non-empty. -/ nonempty : Nonempty K
-  /-- Strict inclusion relation `⊂`. -/ strictRel : K → K → Prop
-  /-- Strict inclusion implies `≤`. -/ strictRel_le : ∀ {o a : K}, strictRel o a → o ≤ a
-  /-- Strict inclusion implies `≠`. -/ strictRel_ne : ∀ {o a : K}, strictRel o a → o ≠ a
-  /-- Causal disjointness relation `⊥`. -/ perp : K → K → Prop
-  /-- Symmetry of causal disjointness. -/ perp_symm : ∀ {o a : K}, perp o a → perp a o
-  /-- Irreflexivity of causal disjointness. -/ perp_irrefl : ∀ o : K, ¬ perp o o
-  /-- **K1**: every element lies strictly between two elements. -/
+  nonempty : Nonempty K
+  strictRel : K → K → Prop
+  strictRel_le : ∀ {o a : K}, strictRel o a → o ≤ a
+  strictRel_ne : ∀ {o a : K}, strictRel o a → o ≠ a
+  perp : K → K → Prop
+  perp_symm : ∀ {o a : K}, perp o a → perp a o
+  perp_irrefl : ∀ o : K, ¬ perp o o
   k1 : ∀ o : K, ∃ o_hat o_tilde : K, strictRel o_hat o ∧ strictRel o o_tilde
-  /-- **K2**: downward compatibility of causal disjointness with `≤`. -/
   k2 : ∀ {o o_hat a : K}, perp o a → o_hat ≤ o → perp o_hat a
-  /-- **K3**: causal completeness `o^{⊥⊥} = ↓o`. -/
   k3 : ∀ o a : K, (∀ c : K, perp c o → perp c a) ↔ a ≤ o
-  /-- **K4**: existence of common causal complements after optional shrinking. -/
   k4 : ∀ o a : K, (perp o a → ∃ c : K, perp c o ∧ perp c a) ∧
     (¬ perp o a → ∃ o_tilde : K, strictRel o_tilde o ∧ ∃ c : K, perp c o_tilde ∧ perp c a)
-  /-- **K6 (total)**: `K` is pathwise connected. -/
   k6_total : ∀ a o : K, Nonempty (CausalPath K a o)
-  /-- **K6 (complement)**: every causal complement `o^⊥` is pathwise connected. -/
   k6_complement : ∀ o a a_tilde : K,
     perp a o → perp a_tilde o → ∃ p : CausalPath K a a_tilde, p.InSet { x | perp x o }
-  /-- **K7**: `K` is simply connected (`π₁(K) = 1`). -/
   k7 : ∀ {a o : K} (p q : CausalPath K a o), CausalPath.Homotopic p q
 
 namespace CausalPoset
@@ -642,23 +575,18 @@ variable {K : Type*} [CausalPoset K]
 theorem perp_right_mono {o a a_hat : K} (h : perp o a) (ha : a_hat ≤ a) : perp o a_hat :=
   perp_symm (k2 (perp_symm h) ha)
 
-/-- Every element `o ∈ K` has a non-empty causal complement `o^⊥`. -/
 theorem exists_perp (o : K) : ∃ a : K, perp o a := by
   by_contra h; push Not at h
   obtain ⟨_, o_tilde, _, ho⟩ := k1 o
   have hle : o_tilde ≤ o := (k3 o o_tilde).mp fun c hc => False.elim (h c (perp_symm hc))
   exact strictRel_ne ho (le_antisymm (strictRel_le ho) hle)
 
-/-- Combined form of **K4**: for any `o, a`, there exist `o_tilde ≤ o` and `c` causally disjoint
-from both `o_tilde` and `a`. -/
 theorem exists_common_perp_shrink (o a : K) :
     ∃ o_tilde ≤ o, ∃ c : K, perp c o_tilde ∧ perp c a := by
   by_cases h : perp o a
   · exact ⟨o, le_rfl, (k4 o a).1 h⟩
   · obtain ⟨o_tilde, ho, c, hc⟩ := (k4 o a).2 h; exact ⟨o_tilde, strictRel_le ho, c, hc⟩
 
-/-- Roberts' path-splitting lemma: two pairs of causally disjoint endpoints `(a₁ ⊥ c₁)` and
-`(a₂ ⊥ c₂)` can be joined by equal-length step-by-step causally disjoint paths. -/
 theorem exists_disjoint_paths_of_perp_endpoints {a₁ a₂ c₁ c₂ : K}
     (h₁ : perp a₁ c₁) (h₂ : perp a₂ c₂) :
     ∃ (p : CausalPath K a₁ a₂) (q : CausalPath K c₁ c₂), DisjointPaths perp p q := by
@@ -676,24 +604,19 @@ theorem exists_disjoint_paths_of_perp_endpoints {a₁ a₂ c₁ c₂ : K}
     hpq₃.comp (hpq₂.comp (hpq₁.comp (DisjointPaths.single h₁)))⟩
 end CausalPoset
 
-/-- Every causal poset is non-empty as a scoped typeclass instance. -/
 scoped instance (priority := 100) instNonemptyCausalPoset (K : Type*) [CausalPoset K] :
     Nonempty K :=
   CausalPoset.nonempty
 
-/-- Symmetry action of a monoid `P` on a causal poset `K` (**K5**). -/
 class CausalSymmetry (K P : Type*) [CausalPoset K] [Monoid P] extends MulAction P K where
-  /-- Order compatibility. -/ smul_mono : ∀ (g : P) {a o : K}, a ≤ o → g • a ≤ g • o
-  /-- Strict inclusion compatibility (**K5**). -/
+  smul_mono : ∀ (g : P) {a o : K}, a ≤ o → g • a ≤ g • o
   smul_strict : ∀ (g : P) {a o : K},
     CausalPoset.strictRel a o → CausalPoset.strictRel (g • a) (g • o)
-  /-- Causal disjointness compatibility (**K5**). -/
   smul_perp : ∀ (g : P) {a o : K}, CausalPoset.perp a o → CausalPoset.perp (g • a) (g • o)
 
 section SymmetryActions
 variable {K : Type u} {P : Type v} [CausalPoset K] [Monoid P] [CausalSymmetry K P]
 
-/-- Action of `P` on singular $n$-simplices. -/
 scoped instance instMulActionSimplex {n : ℕ} : MulAction P (Simplex K n) where
   smul g x := ⟨fun S => g • x S, fun _ _ hST => CausalSymmetry.smul_mono g (x.monotone hST)⟩
   one_smul x := by ext S; exact one_smul P (x S)
@@ -707,7 +630,6 @@ scoped instance instMulActionSimplex {n : ℕ} : MulAction P (Simplex K n) where
 @[simp] theorem Simplex.smul_degen {n : ℕ} (g : P) (i : Fin (n + 1)) (x : Simplex K n) :
     (g • x).degen i = g • x.degen i := rfl
 
-/-- Action of `P` on 1-simplices. -/
 scoped instance instMulActionSimplex1 : MulAction P (Simplex1 K) where
   smul g b := ⟨g • b.d0, g • b.d1, g • b.supp,
     CausalSymmetry.smul_mono g b.d0_le, CausalSymmetry.smul_mono g b.d1_le⟩
@@ -721,7 +643,6 @@ scoped instance instMulActionSimplex1 : MulAction P (Simplex1 K) where
 @[simp] theorem Simplex1.smul_degenWith (g : P) (o a : K) (h : o ≤ a) :
     g • degenWith o a h = degenWith (g • o) (g • a) (CausalSymmetry.smul_mono g h) := rfl
 
-/-- Action of `P` on 2-simplices. -/
 scoped instance instMulActionSimplex2 : MulAction P (Simplex2 K) where
   smul g c :=
     { d0 := g • c.d0, d1 := g • c.d1, d2 := g • c.d2, supp := g • c.supp
@@ -736,7 +657,6 @@ scoped instance instMulActionSimplex2 : MulAction P (Simplex2 K) where
 @[simp] theorem Simplex2.smul_supp (g : P) (c : Simplex2 K) : (g • c).supp = g • c.supp := rfl
 @[simp] theorem Simplex2.smul_rev (g : P) (c : Simplex2 K) : (g • c).rev = g • c.rev := rfl
 
-/-- Action of `P` on simplicial paths `p : a → o`, yielding `g • p : g • a → g • o`. -/
 def CausalPath.smul (g : P) : {a o : K} → CausalPath K a o → CausalPath K (g • a) (g • o)
   | _, _, .single b => CausalPath.single (g • b)
   | _, _, .step b p => CausalPath.step (g • b) (smul g p)

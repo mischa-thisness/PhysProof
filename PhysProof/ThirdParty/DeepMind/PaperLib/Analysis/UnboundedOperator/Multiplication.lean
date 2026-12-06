@@ -21,75 +21,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.UnboundedOperator.
 
 import TauCeti.MeasureTheory.Function.Lp.DominatedConvergence
 
-/-!
-# Unbounded Multiplication Operators on $L^2(\mu, \mathbb{C})$ and $\ell^2(\iota, \mathbb{C})$
-
-Theory of maximal multiplication operators $M_\varphi f = \varphi f$ on $L^2(\mu, \mathbb{C})$ for
-an almost everywhere measurable complex multiplier $\varphi : \alpha \to \mathbb{C}$, together with
-discrete diagonal operators $D_\Lambda (a_i) = (\Lambda_i a_i)$ on $\ell^2(\iota, \mathbb{C})$ over
-an arbitrary index type $\iota$.
-
-For any measure $\mu$ and `AEMeasurable φ μ`, the maximal domain
-$\mathcal{D}(M_\varphi) = \{f \in L^2(\mu) \mid \varphi f \in L^2(\mu)\}$ is dense in
-$L^2(\mu, \mathbb{C})$, $M_\varphi$ is closed, and its Hilbert-space adjoint is precisely
-$M_\varphi^\dagger = M_{\overline{\varphi}}$. Consequently, $M_\varphi$ is self-adjoint whenever
-$\varphi$ is almost everywhere real-valued, and under `[SigmaFinite μ]` this condition is also
-necessary (`isSelfAdjoint_l2MultOp_iff`). For nonreal $z \in \mathbb{C} \setminus \mathbb{R}$ and
-almost everywhere real-valued $\varphi$, the resolvent $(z I - M_\varphi)^{-1}$ is multiplication
-by $(z - \varphi)^{-1}$.
-
-On $\ell^2(\iota, \mathbb{C})$ over an arbitrary index type $\iota$ (with no countability or
-nonemptiness restriction), the diagonal operator `lpDiagonalOp Λ` is densely defined, closed,
-satisfies `(lpDiagonalOp Λ)† = lpDiagonalOp (star ∘ Λ)`, and is self-adjoint if and only if
-`∀ i, (Λ i).im = 0`. Combining these results with unitary conjugation (`LinearPMap.unitaryConj`)
-yields self-adjointness characterizations for unitarily equivalent multiplication and
-Hilbert-basis diagonal operators.
-
-## Main declarations
-
-* `MeasureTheory.l2MultOpDomain`, `MeasureTheory.l2MultOp`: maximal domain submodule and
-  multiplication operator on `Lp ℂ 2 μ`, with `l2MultOpDomain_def`, `mem_l2MultOpDomain_iff`,
-  `l2MultOp_domain`, `l2MultOp_apply_ae`, `l2MultOp_congr_ae`.
-* `MeasureTheory.l2MultOp_denseDomain`, `MeasureTheory.l2MultOp_isFormalAdjoint`,
-  `MeasureTheory.l2MultOp_isSymmetric`, `MeasureTheory.l2MultOp_adjoint`,
-  `MeasureTheory.l2MultOp_isClosed`: density, symmetry, exact adjoint `M_φ† = M_{conj φ}`, and
-  closedness for arbitrary measures and `AEMeasurable φ μ`.
-* `MeasureTheory.isSelfAdjoint_l2MultOp_of_ae_im_eq_zero`,
-  `MeasureTheory.isSelfAdjoint_l2MultOp_ofReal`, `MeasureTheory.isSelfAdjoint_l2MultOp_iff`:
-  self-adjointness criteria and sharp `↔` characterization under `[SigmaFinite μ]`.
-* `MeasureTheory.l2MultOp_mem_resolventSet`, `MeasureTheory.l2MultOp_resolvent_apply_ae`,
-  `MeasureTheory.mem_l2MultOpDomain_inv_sub`, `MeasureTheory.l2MultOp_resolvent_apply`,
-  `MeasureTheory.l2MultOp_resolvent_toPMap_top`: off-real resolvent set and resolvent
-  multiplication formula.
-* `MeasureTheory.lpDiagonalOpDomain`, `MeasureTheory.lpDiagonalOp`: maximal domain submodule and
-  diagonal operator on `lp (fun _ : ι ↦ ℂ) 2`, with `lpDiagonalOpDomain_def`,
-  `mem_lpDiagonalOpDomain_iff`, `mem_lpDiagonalOpDomain_iff_summable`, `lpDiagonalOp_domain`,
-  `lpDiagonalOp_apply`, `lpDiagonalOp_single_mem`, `lpDiagonalOp_single`.
-* `MeasureTheory.lpDiagonalOp_denseDomain`, `MeasureTheory.lpDiagonalOp_isFormalAdjoint`,
-  `MeasureTheory.lpDiagonalOp_adjoint`, `MeasureTheory.lpDiagonalOp_isClosed`,
-  `MeasureTheory.isSelfAdjoint_lpDiagonalOp_iff`,
-  `MeasureTheory.isSelfAdjoint_lpDiagonalOp_ofReal`,
-  `MeasureTheory.lpDiagonalOp_mem_resolventSet`, `MeasureTheory.lpDiagonalOp_resolvent_apply`,
-  `MeasureTheory.lpDiagonalOp_resolvent_toPMap_top`: full adjoint, self-adjointness, and resolvent
-  theory for discrete diagonal operators.
-* `MeasureTheory.isSelfAdjoint_unitaryConj_l2MultOp_iff`,
-  `MeasureTheory.isSelfAdjoint_unitaryConj_l2MultOp_ofReal`,
-  `MeasureTheory.isSelfAdjoint_unitaryConj_lpDiagonalOp_iff`,
-  `MeasureTheory.isSelfAdjoint_unitaryConj_lpDiagonalOp_ofReal`,
-  `MeasureTheory.isSelfAdjoint_hilbertBasis_diagonalOp_iff`: unitary-conjugation and
-  Hilbert-basis diagonalization transfers.
-* `MeasureTheory.isSelfAdjoint_l2MultOp_position_real`,
-  `MeasureTheory.not_isSelfAdjoint_l2MultOp_I_mul_real`,
-  `MeasureTheory.isSelfAdjoint_lpDiagonalOp_nat`,
-  `MeasureTheory.not_isSelfAdjoint_lpDiagonalOp_pair`: nontrivial positive and negative witnesses.
-
-## References
-
-* M. Reed and B. Simon, *Methods of Modern Mathematical Physics I: Functional Analysis*,
-  Academic Press (1980), Chapter VIII, Proposition 1.
-* K. Schmüdgen, *Unbounded Self-adjoint Operators on Hilbert Space*, Springer (2012), Section 1.5.
-* J. Weidmann, *Linear Operators in Hilbert Spaces*, Springer (1980), Section 4.1.
--/
+/-! Unbounded Multiplication Operators on $L^2(\mu, \mathbb{C})$ and $\ell^2(\iota, \mathbb{C})$. -/
 
 @[expose] public section
 
@@ -100,14 +32,10 @@ open scoped ComplexConjugate ENNReal InnerProductSpace LinearPMap NNReal Topolog
 
 namespace MeasureTheory
 
-/-! ### 1. General $L^2(\mu, \mathbb{C})$ Multiplication Operators -/
-
 section L2Multiplication
 
 variable {α : Type*} [MeasurableSpace α]
 
-/-- The maximal domain of the multiplication operator by `φ : α → ℂ` on `Lp ℂ 2 μ`, consisting of
-those `f ∈ Lp ℂ 2 μ` for which `x ↦ φ x * f x` lies in `L²(μ)`. -/
 def l2MultOpDomain (μ : Measure α) (φ : α → ℂ) : Submodule ℂ (Lp ℂ 2 μ) where
   carrier := {f : Lp ℂ 2 μ | MemLp (fun x ↦ φ x * f x) 2 μ}
   zero_mem' := by
@@ -136,8 +64,6 @@ theorem mem_l2MultOpDomain_iff (μ : Measure α) (φ : α → ℂ) (f : Lp ℂ 2
     f ∈ l2MultOpDomain μ φ ↔ MemLp (fun x ↦ φ x * f x) 2 μ :=
   Iff.rfl
 
-/-- The maximal multiplication operator `M_φ : Lp ℂ 2 μ →ₗ.[ℂ] Lp ℂ 2 μ` sending `f` in
-`l2MultOpDomain μ φ` to `x ↦ φ x * f x`. -/
 def l2MultOp (μ : Measure α) (φ : α → ℂ) : (Lp ℂ 2 μ) →ₗ.[ℂ] (Lp ℂ 2 μ) where
   domain := l2MultOpDomain μ φ
   toFun :=
@@ -163,12 +89,10 @@ theorem l2MultOp_domain (μ : Measure α) (φ : α → ℂ) :
     (l2MultOp μ φ).domain = l2MultOpDomain μ φ :=
   rfl
 
-/-- Pointwise almost-everywhere action of `l2MultOp μ φ`. -/
 theorem l2MultOp_apply_ae (μ : Measure α) (φ : α → ℂ) (f : (l2MultOp μ φ).domain) :
     (l2MultOp μ φ f : Lp ℂ 2 μ) =ᵐ[μ] fun x ↦ φ x * (f : Lp ℂ 2 μ) x :=
   f.2.coeFn_toLp
 
-/-- Almost everywhere equal multipliers define the same `L²` multiplication operator. -/
 theorem l2MultOp_congr_ae {μ : Measure α} {φ ψ : α → ℂ} (h : φ =ᵐ[μ] ψ) :
     l2MultOp μ φ = l2MultOp μ ψ := by
   have hdom : (l2MultOp μ φ).domain = (l2MultOp μ ψ).domain := by
@@ -181,8 +105,6 @@ theorem l2MultOp_congr_ae {μ : Measure α} {φ ψ : α → ℂ} (h : φ =ᵐ[μ
     with x h1 h2 hφψ
   rw [h1, h2, hφψ]
 
-/-- If `φ` is almost everywhere measurable and almost everywhere bounded in norm by `C`, then
-every `f ∈ Lp ℂ 2 μ` lies in the domain of `l2MultOp μ φ`. -/
 theorem mem_l2MultOpDomain_of_ae_norm_le {μ : Measure α} {φ : α → ℂ} (hφ : AEMeasurable φ μ)
     {C : ℝ} (hC : ∀ᵐ x ∂μ, ‖φ x‖ ≤ C) (f : Lp ℂ 2 μ) :
     f ∈ l2MultOpDomain μ φ := by
@@ -193,8 +115,6 @@ theorem mem_l2MultOpDomain_of_ae_norm_le {μ : Measure α} {φ : α → ℂ} (h�
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_right hx (norm_nonneg _)
 
-/-- For an almost everywhere measurable multiplier `φ`, multiplying by `star ∘ φ` has the same
-maximal domain as multiplying by `φ`. -/
 theorem l2MultOpDomain_star_comp {μ : Measure α} {φ : α → ℂ} (hφ : AEMeasurable φ μ) :
     l2MultOpDomain μ (star ∘ φ) = l2MultOpDomain μ φ := by
   ext f
@@ -231,8 +151,6 @@ private theorem indicator_mem_l2MultOpDomain {μ : Measure α} {φ : α → ℂ}
   filter_upwards [hφ.ae_eq_mk, hmem.coeFn_toLp] with x hφx hto
   rw [hφx, hto]
 
-/-- **Density of the maximal multiplication domain.** For any measure `μ` and any almost everywhere
-measurable multiplier `φ : α → ℂ`, the domain of `l2MultOp μ φ` is dense in `Lp ℂ 2 μ`. -/
 theorem l2MultOp_denseDomain {μ : Measure α} {φ : α → ℂ} (hφ : AEMeasurable φ μ) :
     Dense ((l2MultOp μ φ).domain : Set (Lp ℂ 2 μ)) := by
   intro f
@@ -264,7 +182,6 @@ theorem l2MultOp_denseDomain {μ : Measure α} {φ : α → ℂ} (hφ : AEMeasur
   refine hlim.congr fun n ↦ eLpNorm_congr_ae ?_
   exact (((Lp.memLp f).indicator (hs n).nullMeasurableSet).coeFn_toLp.sub EventuallyEq.rfl).symm
 
-/-- Multiplication by `star ∘ φ` is a formal adjoint of multiplication by `φ` on `Lp ℂ 2 μ`. -/
 theorem l2MultOp_isFormalAdjoint (μ : Measure α) (φ : α → ℂ) :
     (l2MultOp μ φ).IsFormalAdjoint (l2MultOp μ (star ∘ φ)) := by
   intro f g
@@ -275,16 +192,12 @@ theorem l2MultOp_isFormalAdjoint (μ : Measure α) (φ : α → ℂ) :
     starRingEnd_apply]
   ring
 
-/-- If `φ` is almost everywhere real-valued, then `l2MultOp μ φ` is symmetric (formally
-self-adjoint). -/
 theorem l2MultOp_isSymmetric {μ : Measure α} {φ : α → ℂ} (hreal : ∀ᵐ x ∂μ, (φ x).im = 0) :
     (l2MultOp μ φ).IsFormalAdjoint (l2MultOp μ φ) := by
   have hstar : star ∘ φ =ᵐ[μ] φ :=
     hreal.mono fun x hx ↦ by simpa [Function.comp_apply] using Complex.conj_eq_iff_im.mpr hx
   simpa only [l2MultOp_congr_ae hstar] using l2MultOp_isFormalAdjoint μ φ
 
-/-- **Exact adjoint of an $L^2$ multiplication operator.** For any measure `μ` and any almost
-everywhere measurable multiplier `φ : α → ℂ`, `(l2MultOp μ φ)† = l2MultOp μ (star ∘ φ)`. -/
 theorem l2MultOp_adjoint {μ : Measure α} {φ : α → ℂ} (hφ : AEMeasurable φ μ) :
     (l2MultOp μ φ)† = l2MultOp μ (star ∘ φ) := by
   have hdense := l2MultOp_denseDomain hφ
@@ -357,8 +270,6 @@ theorem l2MultOp_adjoint {μ : Measure α} {φ : α → ℂ} (hφ : AEMeasurable
   apply Lp.ext
   exact hEq_ae.trans (l2MultOp_apply_ae μ (star ∘ φ) ⟨g, hg_star⟩).symm
 
-/-- **Closedness of $L^2$ multiplication operators.** For any measure `μ` and any almost everywhere
-measurable multiplier `φ : α → ℂ`, `l2MultOp μ φ` is a closed operator. -/
 theorem l2MultOp_isClosed {μ : Measure α} {φ : α → ℂ} (hφ : AEMeasurable φ μ) :
     (l2MultOp μ φ).IsClosed := by
   have hφ_star : AEMeasurable (star ∘ φ) μ := continuous_star.measurable.comp_aemeasurable hφ
@@ -369,8 +280,6 @@ theorem l2MultOp_isClosed {μ : Measure α} {φ : α → ℂ} (hφ : AEMeasurabl
     simp
   exact hadj ▸ LinearPMap.adjoint_isClosed (l2MultOp_denseDomain hφ_star)
 
-/-- If `φ : α → ℂ` is almost everywhere measurable and almost everywhere real-valued, then
-`l2MultOp μ φ` is self-adjoint (without requiring `σ`-finiteness of `μ`). -/
 theorem isSelfAdjoint_l2MultOp_of_ae_im_eq_zero {μ : Measure α} {φ : α → ℂ}
     (hφ : AEMeasurable φ μ) (hreal : ∀ᵐ x ∂μ, (φ x).im = 0) :
     IsSelfAdjoint (l2MultOp μ φ) := by
@@ -378,17 +287,12 @@ theorem isSelfAdjoint_l2MultOp_of_ae_im_eq_zero {μ : Measure α} {φ : α → �
   exact l2MultOp_congr_ae (hreal.mono fun x hx ↦ by
     simpa [Function.comp_apply] using Complex.conj_eq_iff_im.mpr hx)
 
-/-- Multiplication by any almost everywhere measurable real-valued function `φ : α → ℝ` is
-self-adjoint on `Lp ℂ 2 μ`. -/
 theorem isSelfAdjoint_l2MultOp_ofReal {μ : Measure α} {φ : α → ℝ} (hφ : AEMeasurable φ μ) :
     IsSelfAdjoint (l2MultOp μ (fun x ↦ (φ x : ℂ))) :=
   isSelfAdjoint_l2MultOp_of_ae_im_eq_zero
     (Complex.continuous_ofReal.measurable.comp_aemeasurable hφ)
     (Eventually.of_forall fun _ ↦ Complex.ofReal_im _)
 
-/-- **Self-adjointness characterization for $L^2$ multiplication operators.** On a `σ`-finite
-measure space `(α, μ)`, for an almost everywhere measurable multiplier `φ : α → ℂ`,
-`l2MultOp μ φ` is self-adjoint if and only if `φ` is almost everywhere real-valued. -/
 theorem isSelfAdjoint_l2MultOp_iff {μ : Measure α} [SigmaFinite μ] {φ : α → ℂ}
     (hφ : AEMeasurable φ μ) :
     IsSelfAdjoint (l2MultOp μ φ) ↔ ∀ᵐ x ∂μ, (φ x).im = 0 := by
@@ -442,18 +346,11 @@ theorem isSelfAdjoint_l2MultOp_iff {μ : Measure α} [SigmaFinite μ] {φ : α �
   obtain ⟨n, hn⟩ := exists_nat_ge ‖hφ.mk φ x‖
   exact hx k n ⟨hk, hn⟩
 
-/-! #### Resolvent of self-adjoint $L^2$ multiplication operators -/
-
-/-- Every nonreal scalar `z` lies in the resolvent set of a self-adjoint `L²` multiplication
-operator. -/
 theorem l2MultOp_mem_resolventSet {μ : Measure α} {φ : α → ℂ} (hφ : AEMeasurable φ μ)
     (hreal : ∀ᵐ x ∂μ, (φ x).im = 0) {z : ℂ} (hz : z.im ≠ 0) :
     z ∈ (l2MultOp μ φ).resolventSet :=
   (isSelfAdjoint_l2MultOp_of_ae_im_eq_zero hφ hreal).mem_resolventSet_of_im_ne_zero hz
 
-/-- **Resolvent multiplication formula (almost everywhere).** For `z ∈ ℂ \ ℝ` and an almost
-everywhere real-valued measurable multiplier `φ`, the resolvent `(z I - M_φ)⁻¹` acts almost
-everywhere as multiplication by `(z - φ)⁻¹`. -/
 theorem l2MultOp_resolvent_apply_ae {μ : Measure α} {φ : α → ℂ} (hφ : AEMeasurable φ μ)
     (hreal : ∀ᵐ x ∂μ, (φ x).im = 0) {z : ℂ} (hz : z.im ≠ 0) (f : Lp ℂ 2 μ) :
     (l2MultOp μ φ).resolvent z f =ᵐ[μ] fun x ↦ (z - φ x)⁻¹ * f x := by
@@ -478,16 +375,12 @@ theorem l2MultOp_resolvent_apply_ae {μ : Measure α} {φ : α → ℂ} (hφ : A
     r x = (z - φ x)⁻¹ * ((z - φ x) * r x) := by rw [← mul_assoc, inv_mul_cancel₀ hne, one_mul]
     _ = (z - φ x)⁻¹ * f x := by rw [heq]
 
-/-- For `z ∈ ℂ \ ℝ` and an almost everywhere real-valued measurable multiplier `φ`, every
-`f ∈ Lp ℂ 2 μ` lies in the domain of `l2MultOp μ (fun x ↦ (z - φ x)⁻¹)`. -/
 theorem mem_l2MultOpDomain_inv_sub {μ : Measure α} {φ : α → ℂ} (hφ : AEMeasurable φ μ)
     (hreal : ∀ᵐ x ∂μ, (φ x).im = 0) {z : ℂ} (hz : z.im ≠ 0) (f : Lp ℂ 2 μ) :
     f ∈ (l2MultOp μ (fun x ↦ (z - φ x)⁻¹)).domain := by
   rw [l2MultOp_domain, mem_l2MultOpDomain_iff]
   exact (Lp.memLp ((l2MultOp μ φ).resolvent z f)).ae_eq (l2MultOp_resolvent_apply_ae hφ hreal hz f)
 
-/-- The resolvent of `l2MultOp μ φ` at `z ∈ ℂ \ ℝ` agrees with `l2MultOp μ (fun x ↦ (z - φ x)⁻¹)`.
--/
 theorem l2MultOp_resolvent_apply {μ : Measure α} {φ : α → ℂ} (hφ : AEMeasurable φ μ)
     (hreal : ∀ᵐ x ∂μ, (φ x).im = 0) {z : ℂ} (hz : z.im ≠ 0) (f : Lp ℂ 2 μ) :
     (l2MultOp μ φ).resolvent z f =
@@ -496,8 +389,6 @@ theorem l2MultOp_resolvent_apply {μ : Measure α} {φ : α → ℂ} (hφ : AEMe
   exact (l2MultOp_resolvent_apply_ae hφ hreal hz f).trans
     (l2MultOp_apply_ae μ (fun x ↦ (z - φ x)⁻¹) ⟨f, mem_l2MultOpDomain_inv_sub hφ hreal hz f⟩).symm
 
-/-- Viewed as an everywhere-defined partial linear map, `(l2MultOp μ φ).resolvent z` equals
-`l2MultOp μ (fun x ↦ (z - φ x)⁻¹)`. -/
 theorem l2MultOp_resolvent_toPMap_top {μ : Measure α} {φ : α → ℂ} (hφ : AEMeasurable φ μ)
     (hreal : ∀ᵐ x ∂μ, (φ x).im = 0) {z : ℂ} (hz : z.im ≠ 0) :
     (((l2MultOp μ φ).resolvent z : Lp ℂ 2 μ →ₗ[ℂ] Lp ℂ 2 μ).toPMap ⊤) =
@@ -511,14 +402,10 @@ theorem l2MultOp_resolvent_toPMap_top {μ : Measure α} {φ : α → ℂ} (hφ :
 
 end L2Multiplication
 
-/-! ### 2. Discrete Diagonal Operators on $\ell^2(\iota, \mathbb{C})$ -/
-
 section LpDiagonal
 
 variable {ι : Type*}
 
-/-- The maximal domain of the diagonal operator with entries `Λ : ι → ℂ` on
-`lp (fun _ : ι ↦ ℂ) 2`, consisting of sequences `a ∈ ℓ²(ι)` with `(Λ i * a i) ∈ ℓ²(ι)`. -/
 def lpDiagonalOpDomain (Λ : ι → ℂ) : Submodule ℂ (lp (fun _ : ι ↦ ℂ) 2) where
   carrier := {f : lp (fun _ : ι ↦ ℂ) 2 | Memℓp (fun i ↦ Λ i * f i) 2}
   zero_mem' := by
@@ -555,15 +442,11 @@ theorem mem_lpDiagonalOpDomain_iff (Λ : ι → ℂ) (f : lp (fun _ : ι ↦ ℂ
     f ∈ lpDiagonalOpDomain Λ ↔ Memℓp (fun i ↦ Λ i * f i) 2 :=
   Iff.rfl
 
-/-- Equivalent summability form of membership in `lpDiagonalOpDomain Λ`:
-`f ∈ D(D_Λ) ↔ Summable (fun i ↦ ‖Λ i‖ ^ 2 * ‖f i‖ ^ 2)`. -/
 theorem mem_lpDiagonalOpDomain_iff_summable (Λ : ι → ℂ) (f : lp (fun _ : ι ↦ ℂ) 2) :
     f ∈ lpDiagonalOpDomain Λ ↔ Summable (fun i ↦ ‖Λ i‖ ^ 2 * ‖f i‖ ^ 2) := by
   rw [mem_lpDiagonalOpDomain_iff, memℓp_gen_iff (by norm_num : 0 < (2 : ℝ≥0∞).toReal)]
   simp only [ENNReal.toReal_ofNat, Real.rpow_two, norm_mul, mul_pow]
 
-/-- The maximal diagonal operator `D_Λ : lp (fun _ : ι ↦ ℂ) 2 →ₗ.[ℂ] lp (fun _ : ι ↦ ℂ) 2`
-acting coordinatewise by `(D_Λ f) i = Λ i * f i` over an arbitrary index type `ι`. -/
 def lpDiagonalOp (Λ : ι → ℂ) :
     (lp (fun _ : ι ↦ ℂ) 2) →ₗ.[ℂ] (lp (fun _ : ι ↦ ℂ) 2) where
   domain := lpDiagonalOpDomain Λ
@@ -590,7 +473,6 @@ theorem lpDiagonalOp_apply (Λ : ι → ℂ) (f : (lpDiagonalOp Λ).domain) (i :
     lpDiagonalOp Λ f i = Λ i * (f : lp (fun _ : ι ↦ ℂ) 2) i :=
   rfl
 
-/-- Every standard basis vector `lp.single 2 i a` belongs to the domain of `lpDiagonalOp Λ`. -/
 theorem lpDiagonalOp_single_mem [DecidableEq ι] (Λ : ι → ℂ) (i : ι) (a : ℂ) :
     lp.single (E := fun _ : ι ↦ ℂ) 2 i a ∈ (lpDiagonalOp Λ).domain := by
   rw [lpDiagonalOp_domain, mem_lpDiagonalOpDomain_iff]
@@ -604,7 +486,6 @@ theorem lpDiagonalOp_single_mem [DecidableEq ι] (Λ : ι → ℂ) (i : ι) (a :
   rw [heq]
   exact lp.memℓp _
 
-/-- Action of `lpDiagonalOp Λ` on a standard basis vector `lp.single 2 i a`. -/
 theorem lpDiagonalOp_single [DecidableEq ι] (Λ : ι → ℂ) (i : ι) (a : ℂ) :
     lpDiagonalOp Λ ⟨lp.single (E := fun _ : ι ↦ ℂ) 2 i a, lpDiagonalOp_single_mem Λ i a⟩ =
       Λ i • lp.single (E := fun _ : ι ↦ ℂ) 2 i a := by
@@ -615,8 +496,6 @@ theorem lpDiagonalOp_single [DecidableEq ι] (Λ : ι → ℂ) (i : ι) (a : ℂ
     simp [lp.single_apply]
   · simp [lp.single_apply, h]
 
-/-- **Density of the diagonal operator domain.** For any index type `ι` and any multiplier
-`Λ : ι → ℂ`, `(lpDiagonalOp Λ).domain` is dense in `lp (fun _ : ι ↦ ℂ) 2`. -/
 theorem lpDiagonalOp_denseDomain (Λ : ι → ℂ) :
     Dense ((lpDiagonalOp Λ).domain : Set (lp (fun _ : ι ↦ ℂ) 2)) := by
   classical
@@ -625,7 +504,6 @@ theorem lpDiagonalOp_denseDomain (Λ : ι → ℂ) :
     (Eventually.of_forall fun s ↦ ?_)
   exact Submodule.sum_mem _ fun i _ ↦ lpDiagonalOp_single_mem Λ i (f i)
 
-/-- The diagonal operator `lpDiagonalOp (star ∘ Λ)` is a formal adjoint of `lpDiagonalOp Λ`. -/
 theorem lpDiagonalOp_isFormalAdjoint (Λ : ι → ℂ) :
     (lpDiagonalOp Λ).IsFormalAdjoint (lpDiagonalOp (star ∘ Λ)) := by
   intro f g
@@ -635,8 +513,6 @@ theorem lpDiagonalOp_isFormalAdjoint (Λ : ι → ℂ) :
     RCLike.inner_apply, map_mul, starRingEnd_apply]
   ring
 
-/-- **Exact adjoint of a diagonal operator.** Over any index type `ι`,
-`(lpDiagonalOp Λ)† = lpDiagonalOp (star ∘ Λ)`. -/
 theorem lpDiagonalOp_adjoint (Λ : ι → ℂ) :
     (lpDiagonalOp Λ)† = lpDiagonalOp (star ∘ Λ) := by
   classical
@@ -662,7 +538,6 @@ theorem lpDiagonalOp_adjoint (Λ : ι → ℂ) :
   ext i
   exact hcoord i
 
-/-- Every diagonal operator `lpDiagonalOp Λ` on `lp (fun _ : ι ↦ ℂ) 2` is closed. -/
 theorem lpDiagonalOp_isClosed (Λ : ι → ℂ) : (lpDiagonalOp Λ).IsClosed := by
   have hadj : (lpDiagonalOp (star ∘ Λ))† = lpDiagonalOp Λ := by
     rw [lpDiagonalOp_adjoint]
@@ -671,9 +546,6 @@ theorem lpDiagonalOp_isClosed (Λ : ι → ℂ) : (lpDiagonalOp Λ).IsClosed := 
     simp
   exact hadj ▸ LinearPMap.adjoint_isClosed (lpDiagonalOp_denseDomain (star ∘ Λ))
 
-/-- **Self-adjointness characterization for diagonal operators on $\ell^2(\iota, \mathbb{C})$.**
-Over an arbitrary index type `ι`, `lpDiagonalOp Λ` is self-adjoint if and only if every diagonal
-entry `Λ i` is real. -/
 theorem isSelfAdjoint_lpDiagonalOp_iff (Λ : ι → ℂ) :
     IsSelfAdjoint (lpDiagonalOp Λ) ↔ ∀ i, (Λ i).im = 0 := by
   classical
@@ -693,19 +565,15 @@ theorem isSelfAdjoint_lpDiagonalOp_iff (Λ : ι → ℂ) :
     ext i
     simpa [Function.comp_apply] using Complex.conj_eq_iff_im.mpr (hreal i)
 
-/-- Every real-valued diagonal operator on `lp (fun _ : ι ↦ ℂ) 2` is self-adjoint. -/
 theorem isSelfAdjoint_lpDiagonalOp_ofReal (Λ : ι → ℝ) :
     IsSelfAdjoint (lpDiagonalOp (fun i ↦ (Λ i : ℂ))) :=
   (isSelfAdjoint_lpDiagonalOp_iff _).mpr fun _ ↦ Complex.ofReal_im _
 
-/-- Every nonreal scalar `z` lies in the resolvent set of a real-valued diagonal operator. -/
 theorem lpDiagonalOp_mem_resolventSet {Λ : ι → ℂ} (hreal : ∀ i, (Λ i).im = 0)
     {z : ℂ} (hz : z.im ≠ 0) :
     z ∈ (lpDiagonalOp Λ).resolventSet :=
   ((isSelfAdjoint_lpDiagonalOp_iff Λ).mpr hreal).mem_resolventSet_of_im_ne_zero hz
 
-/-- **Resolvent formula for a diagonal operator.** For `z ∈ ℂ \ ℝ` and real-valued `Λ`, the
-resolvent `(z I - D_Λ)⁻¹` acts coordinatewise by `(z - Λ i)⁻¹`. -/
 theorem lpDiagonalOp_resolvent_apply {Λ : ι → ℂ} (hreal : ∀ i, (Λ i).im = 0)
     {z : ℂ} (hz : z.im ≠ 0) (f : lp (fun _ : ι ↦ ℂ) 2) (i : ι) :
     (lpDiagonalOp Λ).resolvent z f i = (z - Λ i)⁻¹ * f i := by
@@ -728,8 +596,6 @@ theorem lpDiagonalOp_resolvent_apply {Λ : ι → ℂ} (hreal : ∀ i, (Λ i).im
     r i = (z - Λ i)⁻¹ * ((z - Λ i) * r i) := by rw [← mul_assoc, inv_mul_cancel₀ hne, one_mul]
     _ = (z - Λ i)⁻¹ * f i := by rw [heq]
 
-/-- Viewed as an everywhere-defined partial linear map, `(lpDiagonalOp Λ).resolvent z` equals
-`lpDiagonalOp (fun i ↦ (z - Λ i)⁻¹)`. -/
 theorem lpDiagonalOp_resolvent_toPMap_top {Λ : ι → ℂ} (hreal : ∀ i, (Λ i).im = 0)
     {z : ℂ} (hz : z.im ≠ 0) :
     (((lpDiagonalOp Λ).resolvent z : lp (fun _ : ι ↦ ℂ) 2 →ₗ[ℂ] lp (fun _ : ι ↦ ℂ) 2).toPMap ⊤) =
@@ -753,41 +619,31 @@ theorem lpDiagonalOp_resolvent_toPMap_top {Λ : ι → ℂ} (hreal : ∀ i, (Λ 
 
 end LpDiagonal
 
-/-! ### 3. Unitary Equivalence and Hilbert-Basis Diagonalization -/
-
 section UnitaryEquivalence
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- A unitary conjugate of an `L²` multiplication operator on a `σ`-finite measure space is
-self-adjoint if and only if the multiplier is almost everywhere real-valued. -/
 theorem isSelfAdjoint_unitaryConj_l2MultOp_iff {α : Type*} [MeasurableSpace α]
     {μ : Measure α} [SigmaFinite μ] {φ : α → ℂ} (hφ : AEMeasurable φ μ)
     (U : Lp ℂ 2 μ ≃ₗᵢ[ℂ] H) :
     IsSelfAdjoint (LinearPMap.unitaryConj U (l2MultOp μ φ)) ↔ ∀ᵐ x ∂μ, (φ x).im = 0 := by
   rw [LinearPMap.isSelfAdjoint_unitaryConj_iff, isSelfAdjoint_l2MultOp_iff hφ]
 
-/-- Any unitary conjugate of a real-valued `L²` multiplication operator is self-adjoint. -/
 theorem isSelfAdjoint_unitaryConj_l2MultOp_ofReal {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {φ : α → ℝ} (hφ : AEMeasurable φ μ) (U : Lp ℂ 2 μ ≃ₗᵢ[ℂ] H) :
     IsSelfAdjoint (LinearPMap.unitaryConj U (l2MultOp μ (fun x ↦ (φ x : ℂ)))) :=
   LinearPMap.isSelfAdjoint_unitaryConj (isSelfAdjoint_l2MultOp_ofReal hφ)
 
-/-- A unitary conjugate of a discrete diagonal operator is self-adjoint if and only if all diagonal
-entries are real. -/
 theorem isSelfAdjoint_unitaryConj_lpDiagonalOp_iff {ι : Type*} (Λ : ι → ℂ)
     (U : lp (fun _ : ι ↦ ℂ) 2 ≃ₗᵢ[ℂ] H) :
     IsSelfAdjoint (LinearPMap.unitaryConj U (lpDiagonalOp Λ)) ↔ ∀ i, (Λ i).im = 0 := by
   rw [LinearPMap.isSelfAdjoint_unitaryConj_iff, isSelfAdjoint_lpDiagonalOp_iff]
 
-/-- Any unitary conjugate of a real-valued diagonal operator is self-adjoint. -/
 theorem isSelfAdjoint_unitaryConj_lpDiagonalOp_ofReal {ι : Type*} (Λ : ι → ℝ)
     (U : lp (fun _ : ι ↦ ℂ) 2 ≃ₗᵢ[ℂ] H) :
     IsSelfAdjoint (LinearPMap.unitaryConj U (lpDiagonalOp (fun i ↦ (Λ i : ℂ)))) :=
   LinearPMap.isSelfAdjoint_unitaryConj (isSelfAdjoint_lpDiagonalOp_ofReal Λ)
 
-/-- A diagonal operator transported to a Hilbert space `H` along a Hilbert basis `b` is
-self-adjoint if and only if every eigenvalue `Λ i` is real. -/
 theorem isSelfAdjoint_hilbertBasis_diagonalOp_iff {ι : Type*} (b : HilbertBasis ι ℂ H)
     (Λ : ι → ℂ) :
     IsSelfAdjoint (LinearPMap.unitaryConj b.repr.symm (lpDiagonalOp Λ)) ↔ ∀ i, (Λ i).im = 0 :=
@@ -795,18 +651,12 @@ theorem isSelfAdjoint_hilbertBasis_diagonalOp_iff {ι : Type*} (b : HilbertBasis
 
 end UnitaryEquivalence
 
-/-! ### 4. Nontrivial Positive and Negative Witnesses -/
-
 section Witnesses
 
-/-- Positive witness on `Lp ℂ 2 volume`: multiplication by the real coordinate `x ↦ (x : ℂ)` on
-`L²(ℝ)` (the position operator) is self-adjoint. -/
 theorem isSelfAdjoint_l2MultOp_position_real :
     IsSelfAdjoint (l2MultOp (volume : Measure ℝ) (fun x : ℝ ↦ (x : ℂ))) :=
   isSelfAdjoint_l2MultOp_ofReal measurable_id.aemeasurable
 
-/-- Negative witness on `Lp ℂ 2 volume`: multiplication by `x ↦ I * x` on `L²(ℝ)` is not
-self-adjoint. -/
 theorem not_isSelfAdjoint_l2MultOp_I_mul_real :
     ¬ IsSelfAdjoint (l2MultOp (volume : Measure ℝ) (fun x : ℝ ↦ Complex.I * (x : ℂ))) := by
   have hmeas : AEMeasurable (fun x : ℝ ↦ Complex.I * (x : ℂ)) (volume : Measure ℝ) :=
@@ -825,14 +675,10 @@ theorem not_isSelfAdjoint_l2MultOp_I_mul_real :
   rw [Real.volume_Ioo] at hle
   norm_num at hle
 
-/-- Positive witness on `lp (fun _ : ℕ ↦ ℂ) 2`: the unbounded number operator `n ↦ (n : ℂ)` is
-self-adjoint. -/
 theorem isSelfAdjoint_lpDiagonalOp_nat :
     IsSelfAdjoint (lpDiagonalOp (fun n : ℕ ↦ (n : ℂ))) :=
   isSelfAdjoint_lpDiagonalOp_ofReal (fun n : ℕ ↦ (n : ℝ))
 
-/-- Negative witness on `lp (fun _ : Fin 2 ↦ ℂ) 2`: the diagonal operator with entries `![I, -I]`
-is not self-adjoint. -/
 theorem not_isSelfAdjoint_lpDiagonalOp_pair :
     ¬ IsSelfAdjoint (lpDiagonalOp (![Complex.I, -Complex.I] : Fin 2 → ℂ)) := by
   rw [isSelfAdjoint_lpDiagonalOp_iff]

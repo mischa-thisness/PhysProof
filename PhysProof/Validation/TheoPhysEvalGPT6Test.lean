@@ -7,30 +7,7 @@ import Mathlib.Tactic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# TheoPhysEval A3a: the Gaussian shear thermostat
-
-Author: GPT-6-Astra, running through Codex, 2026-10-17.
-Source: TheoPhysEval, arXiv:2610.16733, public Appendix A.3.a, equations (7)–(8).
-This is a local, tool-assisted verification of a public benchmark question.
-It is not an official held-out evaluation or a measurement of physical data.
-
-For the B1 substep, write `Q = ∑ wᵢ (xᵢ² + yᵢ² + zᵢ²)`,
-`S = ∑ wᵢ xᵢ yᵢ`, `Y = ∑ wᵢ yᵢ²`, with inverse masses `wᵢ = 1/mᵢ`.
-The thermostat is `α = -γ S/Q`; the equations are
-`xᵢ' = -γ yᵢ - α xᵢ`, `yᵢ' = -α yᵢ`, `zᵢ' = -α zᵢ`.
-The finite-dimensional derivative identities below prove `Q' = 0`,
-`S' = -γ Y - 2αS` and `Y' = -2αY` from those component equations.
-They yield `α' = β - 2α²`, `β' = -2αβ` for `β = γ²Y/Q`.
-
-The rational functions checked here satisfy that coupled ODE and the requested
-initial data wherever their denominator is nonzero. The specified numerical
-case has a strictly positive denominator at every real time and yields `7/19`.
-Uniqueness of the reduced ODE is proved on compact time intervals. A concrete
-global one-particle flow supplies simultaneous dynamic premises; no general
-particle-flow existence theorem is asserted. This file adds no experimental
-`Measurement` row.
--/
+/-! TheoPhysEval A3a: the Gaussian shear thermostat — Author: GPT-6-Astra, running through Codex, 2026-10-17. -/
 
 noncomputable section
 
@@ -38,25 +15,17 @@ open scoped BigOperators
 
 namespace PhysProof.TheoPhysEvalGPT6
 
-/-- The second-moment coefficient fixed by `α(0)` and `α'(0)`. -/
 def initialBeta (C0 C1 : ℝ) : ℝ := C1 + 2 * C0 ^ 2
 
-/-- Polynomial normalization denominator for the B1 thermostat trajectory. -/
 def thermostatDenominator (C0 C1 t : ℝ) : ℝ :=
   1 + 2 * C0 * t + initialBeta C0 C1 * t ^ 2
 
-/-- Closed-form candidate for the B1 Gaussian thermostat coefficient. -/
 def analyticAlpha (C0 C1 t : ℝ) : ℝ :=
   (C0 + initialBeta C0 C1 * t) / thermostatDenominator C0 C1 t
 
-/-- Closed-form companion shear moment `γ²Y/Q`. -/
 def analyticBeta (C0 C1 t : ℝ) : ℝ :=
   initialBeta C0 C1 / thermostatDenominator C0 C1 t
 
-#check analyticAlpha
-#check analyticBeta
-
-/-- The denominator derivative is twice the numerator of `analyticAlpha`. -/
 theorem denominator_hasDerivAt (C0 C1 t : ℝ) :
     HasDerivAt (thermostatDenominator C0 C1)
       (2 * (C0 + initialBeta C0 C1 * t)) t := by
@@ -68,7 +37,6 @@ theorem denominator_hasDerivAt (C0 C1 t : ℝ) :
   · simp only [id_eq]
     ring
 
-/-- The rational candidate obeys the first reduced SLLOD equation. -/
 theorem analyticAlpha_hasDerivAt (C0 C1 t : ℝ)
     (hD : thermostatDenominator C0 C1 t ≠ 0) :
     HasDerivAt (analyticAlpha C0 C1)
@@ -82,7 +50,6 @@ theorem analyticAlpha_hasDerivAt (C0 C1 t : ℝ)
   · unfold analyticAlpha analyticBeta
     field_simp
 
-/-- The same candidate obeys the second reduced SLLOD equation. -/
 theorem analyticBeta_hasDerivAt (C0 C1 t : ℝ)
     (hD : thermostatDenominator C0 C1 t ≠ 0) :
     HasDerivAt (analyticBeta C0 C1)
@@ -94,26 +61,22 @@ theorem analyticBeta_hasDerivAt (C0 C1 t : ℝ)
     field_simp
     ring
 
-/-- Both initial values are fixed by the original two scalar data. -/
 theorem analytic_initial_data (C0 C1 : ℝ) :
     analyticAlpha C0 C1 0 = C0 ∧
       analyticBeta C0 C1 0 = C1 + 2 * C0 ^ 2 := by
   simp [analyticAlpha, analyticBeta, thermostatDenominator, initialBeta]
 
-/-- The initial derivative is exactly the prompt's `C1`. -/
 theorem analyticAlpha_initial_derivative (C0 C1 : ℝ) :
     HasDerivAt (analyticAlpha C0 C1) C1 0 := by
   simpa [analyticAlpha, analyticBeta, thermostatDenominator, initialBeta] using
     analyticAlpha_hasDerivAt C0 C1 0 (by simp [thermostatDenominator])
 
-/-- Completing the square isolates a simple sufficient global regularity condition. -/
 theorem denominator_completed_square (C0 C1 t : ℝ) :
     thermostatDenominator C0 C1 t =
       (1 + C0 * t) ^ 2 + (C1 + C0 ^ 2) * t ^ 2 := by
   unfold thermostatDenominator initialBeta
   ring
 
-/-- Positive `C1 + C0²` rules out a singular denominator at every real time. -/
 theorem denominator_pos (C0 C1 : ℝ) (h : 0 < C1 + C0 ^ 2) (t : ℝ) :
     0 < thermostatDenominator C0 C1 t := by
   rw [denominator_completed_square]
@@ -121,16 +84,13 @@ theorem denominator_pos (C0 C1 : ℝ) (h : 0 < C1 + C0 ^ 2) (t : ℝ) :
   · simp [ht]
   · exact add_pos_of_nonneg_of_pos (sq_nonneg _) (mul_pos h (sq_pos_of_ne_zero ht))
 
-/-- Exact public-prompt answer; the proof evaluates the derived rational solution. -/
 theorem a3a_exact_answer : analyticAlpha (3 / 4) (1 / 4) 2 = 7 / 19 := by
   norm_num [analyticAlpha, thermostatDenominator, initialBeta]
 
-/-- The concrete trajectory has no pole, including beyond the requested time. -/
 theorem a3a_denominator_pos (t : ℝ) :
     0 < thermostatDenominator (3 / 4) (1 / 4) t :=
   denominator_pos _ _ (by norm_num) t
 
-/-- A strict numerical bracket for the exact answer, without floating-point trust. -/
 theorem a3a_answer_bracket :
     (3684210526 : ℝ) / 10 ^ 10 < analyticAlpha (3 / 4) (1 / 4) 2 ∧
       analyticAlpha (3 / 4) (1 / 4) 2 < (3684210527 : ℝ) / 10 ^ 10 := by
@@ -146,18 +106,13 @@ example : HasDerivAt (analyticAlpha (3 / 4) (1 / 4)) (1 / 4) 0 :=
 example : analyticAlpha 0 0 2 = 0 := by
   norm_num [analyticAlpha, thermostatDenominator, initialBeta]
 
-/-- The autonomous vector field for the two scalar SLLOD moments. -/
 def thermostatVectorField (p : ℝ × ℝ) : ℝ × ℝ :=
   (p.2 - 2 * p.1 ^ 2, -2 * p.1 * p.2)
 
-/-- Smoothness supplies the local Lipschitz property needed for uniqueness. -/
 theorem thermostatVectorField_contDiff : ContDiff ℝ 1 thermostatVectorField := by
   unfold thermostatVectorField
   fun_prop
 
-/-- Two reduced-thermostat solutions with the same initial value agree on any
-compact forward time interval. The polynomial field is only locally Lipschitz;
-compactness of both trajectory images supplies a common Lipschitz ball. -/
 theorem thermostat_solution_unique (f g : ℝ → ℝ × ℝ) (T : ℝ)
     (hf : ∀ t ∈ Set.Icc 0 T, HasDerivAt f (thermostatVectorField (f t)) t)
     (hg : ∀ t ∈ Set.Icc 0 T, HasDerivAt g (thermostatVectorField (g t)) t)
@@ -177,8 +132,6 @@ theorem thermostat_solution_unique (f g : ℝ → ℝ × ℝ) (T : ℝ)
     (fun t ht => (hg t (Set.Ico_subset_Icc_self ht)).hasDerivWithinAt)
     (fun t ht => hr (Or.inr ⟨t, Set.Ico_subset_Icc_self ht, rfl⟩)) h0
 
-/-- The rational formula is the unique reduced-ODE solution with its initial
-data on every compact forward interval where its denominator stays nonzero. -/
 theorem analytic_solution_unique (C0 C1 T : ℝ) (f : ℝ → ℝ × ℝ)
     (hD : ∀ t ∈ Set.Icc 0 T, thermostatDenominator C0 C1 t ≠ 0)
     (hf : ∀ t ∈ Set.Icc 0 T, HasDerivAt f (thermostatVectorField (f t)) t)
@@ -190,8 +143,6 @@ theorem analytic_solution_unique (C0 C1 T : ℝ) (f : ℝ → ℝ × ℝ)
       (analyticBeta_hasDerivAt C0 C1 t (hD t ht))
   · simpa [analyticAlpha, analyticBeta, thermostatDenominator] using h0
 
-/-- The numerical answer is forced for any solution of the derived scalar ODE,
-rather than merely being the value of one guessed rational function. -/
 theorem a3a_unique_answer (f : ℝ → ℝ × ℝ)
     (hf : ∀ t ∈ Set.Icc 0 2, HasDerivAt f (thermostatVectorField (f t)) t)
     (h0 : f 0 = (3 / 4, 11 / 8)) : (f 2).1 = 7 / 19 := by
@@ -204,28 +155,19 @@ section ParticleMoments
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Weighted squared momentum norm; positive inverse masses give twice kinetic energy. -/
 def weightedNormSq (w x y z : ι → ℝ) : ℝ :=
   ∑ i, w i * (x i ^ 2 + y i ^ 2 + z i ^ 2)
 
-/-- Weighted off-diagonal shear moment. -/
 def shearMoment (w x y : ι → ℝ) : ℝ := ∑ i, w i * x i * y i
 
-/-- Weighted squared momentum in the velocity-gradient direction. -/
 def transverseMoment (w y : ι → ℝ) : ℝ := ∑ i, w i * y i ^ 2
 
-/-- The B1 thermostat as explicitly defined by the particle moments. -/
 def particleAlpha (w : ι → ℝ) (γ : ℝ) (x y z : ι → ℝ) : ℝ :=
   -γ * shearMoment w x y / weightedNormSq w x y z
 
-/-- The second scalar variable that closes the thermostat ODE. -/
 def particleBeta (w : ι → ℝ) (γ : ℝ) (x y z : ι → ℝ) : ℝ :=
   γ ^ 2 * transverseMoment w y / weightedNormSq w x y z
 
-#check weightedNormSq
-#check particleAlpha
-
-/-- Differentiating the component SLLOD equations gives the kinetic-norm identity. -/
 theorem weightedNormSq_hasDerivAt (w : ι → ℝ) (x y z : ι → ℝ → ℝ)
     (γ a t : ℝ)
     (hx : ∀ i, HasDerivAt (x i) (-γ * y i t - a * x i t) t)
@@ -246,7 +188,6 @@ theorem weightedNormSq_hasDerivAt (w : ι → ℝ) (x y z : ι → ℝ → ℝ)
     norm_num
     ring
 
-/-- Differentiating `S = ∑ wᵢ xᵢ yᵢ` gives its closed moment equation. -/
 theorem shearMoment_hasDerivAt (w : ι → ℝ) (x y : ι → ℝ → ℝ) (γ a t : ℝ)
     (hx : ∀ i, HasDerivAt (x i) (-γ * y i t - a * x i t) t)
     (hy : ∀ i, HasDerivAt (y i) (-a * y i t) t) :
@@ -262,7 +203,6 @@ theorem shearMoment_hasDerivAt (w : ι → ℝ) (x y : ι → ℝ → ℝ) (γ a
     intro i _
     ring
 
-/-- Differentiating `Y = ∑ wᵢ yᵢ²` gives its closed moment equation. -/
 theorem transverseMoment_hasDerivAt (w : ι → ℝ) (y : ι → ℝ → ℝ) (a t : ℝ)
     (hy : ∀ i, HasDerivAt (y i) (-a * y i t) t) :
     HasDerivAt (fun s => transverseMoment w (fun i => y i s))
@@ -277,7 +217,6 @@ theorem transverseMoment_hasDerivAt (w : ι → ℝ) (y : ι → ℝ → ℝ) (a
     norm_num
     ring
 
-/-- The Gaussian choice makes the kinetic-norm derivative vanish exactly. -/
 theorem gaussian_cancels_norm_rate (w x y z : ι → ℝ) (γ : ℝ)
     (hQ : weightedNormSq w x y z ≠ 0) :
     -2 * γ * shearMoment w x y -
@@ -286,10 +225,6 @@ theorem gaussian_cancels_norm_rate (w x y z : ι → ℝ) (γ : ℝ)
   field_simp
   ring
 
-/-- The actual finite-particle B1 equations imply both scalar thermostat equations.
-The equality `ha` fixes the thermostat by its definition, rather than assuming
-either of the scalar derivative conclusions. No sign condition is needed for
-this algebraic implication; physical inverse masses are positive. -/
 theorem particle_thermostat_reduction (w : ι → ℝ) (x y z : ι → ℝ → ℝ)
     (γ a t : ℝ)
     (ha : a = particleAlpha w γ (fun i => x i t) (fun i => y i t) (fun i => z i t))
@@ -328,8 +263,6 @@ theorem particle_thermostat_reduction (w : ι → ℝ) (x y z : ι → ℝ → �
       field_simp
       ring
 
-/-- The unnormalized shear trajectory expands into the thermostat denominator.
-This is the normalization connection, before any square root is chosen. -/
 theorem unnormalized_norm_expansion (w x y z : ι → ℝ) (γ t : ℝ) :
     weightedNormSq w (fun i => x i - γ * y i * t) y z =
       weightedNormSq w x y z - 2 * γ * shearMoment w x y * t +
@@ -340,8 +273,6 @@ theorem unnormalized_norm_expansion (w x y z : ι → ℝ) (γ t : ℝ) :
   intro i _
   ring
 
-/-- Dividing the unnormalized norm by its initial value produces the same
-quadratic denominator, with the initial derivative supplied by the reduced ODE. -/
 theorem denominator_from_particle_moments (w x y z : ι → ℝ) (γ t : ℝ)
     (hQ : weightedNormSq w x y z ≠ 0) :
     thermostatDenominator (particleAlpha w γ x y z)
@@ -352,8 +283,6 @@ theorem denominator_from_particle_moments (w x y z : ι → ℝ) (γ t : ℝ)
   field_simp
   ring
 
-/-- A real, positive-mass one-particle state realizes the prompt's initial data.
-This rules out an empty physical-moment premise for the numerical example. -/
 theorem a3a_particle_initial_witness :
     let w : Unit → ℝ := fun _ => 1
     let x : Unit → ℝ := fun _ => -3
@@ -365,9 +294,6 @@ theorem a3a_particle_initial_witness :
   norm_num [weightedNormSq, particleAlpha, particleBeta, shearMoment, transverseMoment,
     Real.sq_sqrt]
 
-/-- Full A3a implication from the finite-particle B1 equations and the prompt's
-two initial scalar data. The nonzero norm is stated on the whole evaluation
-interval; no physical-model axiom or closed-form answer is an input. -/
 theorem a3a_particle_answer (w : ι → ℝ) (x y z : ι → ℝ → ℝ) (γ : ℝ)
     (hQ : ∀ t ∈ Set.Icc 0 2,
       weightedNormSq w (fun i => x i t) (fun i => y i t) (fun i => z i t) ≠ 0)
@@ -404,32 +330,16 @@ theorem a3a_particle_answer (w : ι → ℝ) (x y z : ι → ℝ → ℝ) (γ : 
 
 end ParticleMoments
 
-/-! ## A11a: explicit domain audit and conditional scalar-equation certificate
-
-Appendix A.11.a first fixes the curvature coefficients in `{-1, 0, 1}`, then
-asks for `k = 3`, `k̃ = 2`. These numeric inputs do not belong to that domain.
-The algebra below treats them as arbitrary real curvature coefficients.
-It checks the natural coefficient-generalized scalar equations; it does not
-derive those equations from an Einstein–matter action or assert that the
-original discrete-domain problem is well-formed.
--/
-
-/-- The discrete normalization convention stated in the A11a prompt. -/
 def normalizedCurvature (k : ℝ) : Prop := k = -1 ∨ k = 0 ∨ k = 1
 
-/-- Both numerical parameters lie outside the prompt's declared domain. -/
 theorem a11a_domain_mismatch : ¬ normalizedCurvature 3 ∧ ¬ normalizedCurvature 2 := by
   norm_num [normalizedCurvature]
 
-/-- Coefficient-generalized scalar radius equations, considered algebraically.
-The variables `ellSq` and `radiusSq` stand for squared radii. -/
 def reducedCurvatureEquations (k ktilde V VBH ellSq radiusSq : ℝ) : Prop :=
   ellSq ≠ 0 ∧ radiusSq ≠ 0 ∧
     V - 2 * ktilde / radiusSq + VBH / radiusSq ^ 2 = 0 ∧
       2 * k / ellSq = V - VBH / radiusSq ^ 2
 
-/-- A polynomial radius solution yields a solution of both rational scalar
-equations when the relevant divisors are nonzero. -/
 theorem reducedCurvatureEquations_of_polynomial (k ktilde V VBH radiusSq : ℝ)
     (hk : k ≠ 0) (hr : radiusSq ≠ 0) (hd : V * radiusSq - ktilde ≠ 0)
     (hp : V * radiusSq ^ 2 - 2 * ktilde * radiusSq + VBH = 0) :
@@ -441,20 +351,16 @@ theorem reducedCurvatureEquations_of_polynomial (k ktilde V VBH radiusSq : ℝ)
   · field_simp
     nlinarith [hp]
 
-/-- The positive-sign root of the concrete A11a quadratic. -/
 def a11aRadiusSq : ℝ := (8 + 2 * Real.sqrt 13) / 3
 
-/-- The second squared radius fixed by the concrete scalar equations. -/
 def a11aEllSq : ℝ := 3 * a11aRadiusSq / ((3 / 4) * a11aRadiusSq - 2)
 
-/-- The selected root is positive and its second-radius denominator is positive. -/
 theorem a11a_selected_root_positive :
     0 < a11aRadiusSq ∧ 0 < (3 / 4) * a11aRadiusSq - 2 := by
   have hs : 0 < Real.sqrt 13 := Real.sqrt_pos.2 (by norm_num)
   unfold a11aRadiusSq
   constructor <;> nlinarith
 
-/-- Both squared radii are positive and satisfy the real-coefficient equations. -/
 theorem a11a_real_coefficient_certificate :
     0 < a11aRadiusSq ∧ 0 < a11aEllSq ∧
       reducedCurvatureEquations 3 2 (3 / 4) 1 a11aEllSq a11aRadiusSq := by
@@ -466,8 +372,6 @@ theorem a11a_real_coefficient_certificate :
   unfold a11aRadiusSq
   nlinarith [hs]
 
-/-- The other positive radius-squared root produces a negative `ellSq`;
-the positivity requirement selects the large root rather than both roots. -/
 theorem a11a_other_root_rejected :
     let r : ℝ := (8 - 2 * Real.sqrt 13) / 3
     0 < r ∧ 3 * r / ((3 / 4) * r - 2) < 0 := by
@@ -482,56 +386,35 @@ example : normalizedCurvature (-1) := Or.inl rfl
 
 example : ¬ normalizedCurvature 3 := a11a_domain_mismatch.1
 
-/-! ## Sensitivity controls -/
-
-/-- Freezing the thermostat to its initial value violates the nonzero initial
-derivative in A3a. This rejects that common operator-splitting shortcut. -/
 theorem a3a_frozen_thermostat_rejected :
     ¬ HasDerivAt (fun _ : ℝ => (3 / 4 : ℝ)) (1 / 4) 0 := by
   intro h
   have hbad := h.unique (hasDerivAt_const 0 (3 / 4 : ℝ))
   norm_num at hbad
 
-/-- The requested time value differs from the initial coefficient. -/
 theorem a3a_initial_value_as_answer_rejected : analyticAlpha (3 / 4) (1 / 4) 2 ≠ 3 / 4 := by
   rw [a3a_exact_answer]
   norm_num
 
-/-! ## A concrete global particle flow
-
-The following explicit one-particle trajectory supplies simultaneous witnesses
-for the differential-equation premises, including every time in `[0,2]`.
-It is one constructed flow, not a general particle-flow existence theorem.
--/
-
-/-- Common normalization factor for the concrete A3a momentum trajectory. -/
 def a3aFlowScale (t : ℝ) : ℝ :=
   (Real.sqrt (thermostatDenominator (3 / 4) (1 / 4) t))⁻¹
 
-/-- The flow's momentum component parallel to the shear direction. -/
 def a3aFlowX (t : ℝ) : ℝ := (-3 - (11 / 2) * t) * a3aFlowScale t
 
-/-- The flow's momentum component in the velocity-gradient direction. -/
 def a3aFlowY (t : ℝ) : ℝ := a3aFlowScale t
 
-/-- The flow's third momentum component. -/
 def a3aFlowZ (t : ℝ) : ℝ := Real.sqrt 12 * a3aFlowScale t
 
-/-- The actual Gaussian thermostat computed from the concrete particle state. -/
 def a3aFlowAlpha (t : ℝ) : ℝ :=
   particleAlpha (fun _ : Unit => 1) (11 / 2)
     (fun _ => a3aFlowX t) (fun _ => a3aFlowY t) (fun _ => a3aFlowZ t)
 
-#check a3aFlowAlpha
-
-/-- The squared normalization factor is exactly the reciprocal norm denominator. -/
 theorem a3aFlowScale_sq (t : ℝ) :
     a3aFlowScale t ^ 2 = 1 / thermostatDenominator (3 / 4) (1 / 4) t := by
   unfold a3aFlowScale
   rw [inv_pow, Real.sq_sqrt (le_of_lt (a3a_denominator_pos t))]
   exact (one_div _).symm
 
-/-- The normalized one-particle trajectory has constant, nonzero kinetic norm. -/
 theorem a3a_flow_norm (t : ℝ) :
     weightedNormSq (fun _ : Unit => 1) (fun _ => a3aFlowX t)
       (fun _ => a3aFlowY t) (fun _ => a3aFlowZ t) = 22 := by
@@ -545,7 +428,6 @@ theorem a3a_flow_norm (t : ℝ) :
       rw [a3aFlowScale_sq]
       rw [mul_assoc, mul_one_div_cancel (ne_of_gt (a3a_denominator_pos t)), mul_one]
 
-/-- Computing the thermostat from the flow reproduces the analytic solution. -/
 theorem a3a_flow_alpha (t : ℝ) : a3aFlowAlpha t = analyticAlpha (3 / 4) (1 / 4) t := by
   unfold a3aFlowAlpha particleAlpha
   rw [a3a_flow_norm]
@@ -555,7 +437,6 @@ theorem a3a_flow_alpha (t : ℝ) : a3aFlowAlpha t = analyticAlpha (3 / 4) (1 / 4
   unfold analyticAlpha initialBeta
   ring
 
-/-- The normalization derivative has exactly the Gaussian damping coefficient. -/
 theorem a3aFlowScale_hasDerivAt (t : ℝ) :
     HasDerivAt a3aFlowScale (-analyticAlpha (3 / 4) (1 / 4) t * a3aFlowScale t) t := by
   have hD := a3a_denominator_pos t
@@ -569,8 +450,6 @@ theorem a3aFlowScale_hasDerivAt (t : ℝ) :
     field_simp
     rw [hsq]
 
-/-- All three concrete momentum components satisfy the B1 equations at every
-real time, with the thermostat computed from those same momenta. -/
 theorem a3a_flow_component_equations (t : ℝ) :
     HasDerivAt a3aFlowX (-(11 / 2) * a3aFlowY t - a3aFlowAlpha t * a3aFlowX t) t ∧
     HasDerivAt a3aFlowY (-a3aFlowAlpha t * a3aFlowY t) t ∧
@@ -590,7 +469,6 @@ theorem a3a_flow_component_equations (t : ℝ) :
     · unfold a3aFlowZ
       ring
 
-/-- The concrete global flow has exactly the two scalar initial data in A3a. -/
 theorem a3a_flow_initial_data :
     a3aFlowAlpha 0 = 3 / 4 ∧ HasDerivAt a3aFlowAlpha (1 / 4) 0 := by
   refine ⟨?_, ?_⟩
@@ -600,8 +478,6 @@ theorem a3a_flow_initial_data :
     rw [heq]
     exact analyticAlpha_initial_derivative _ _
 
-/-- One explicit global flow simultaneously inhabits every dynamic premise
-of `a3a_particle_answer`, with positive unit mass and nonzero norm. -/
 theorem a3a_global_flow_witness :
     (∀ t, weightedNormSq (fun _ : Unit => 1) (fun _ => a3aFlowX t)
       (fun _ => a3aFlowY t) (fun _ => a3aFlowZ t) = 22) ∧
@@ -612,7 +488,6 @@ theorem a3a_global_flow_witness :
     a3aFlowAlpha 0 = 3 / 4 ∧ HasDerivAt a3aFlowAlpha (1 / 4) 0 :=
   ⟨a3a_flow_norm, a3a_flow_component_equations, a3a_flow_initial_data⟩
 
-/-- The full particle-level result applies to the constructed global flow. -/
 theorem a3a_global_flow_answer : a3aFlowAlpha 2 = 7 / 19 := by
   apply a3a_particle_answer (fun _ : Unit => 1) (fun _ => a3aFlowX)
     (fun _ => a3aFlowY) (fun _ => a3aFlowZ) (11 / 2)
@@ -628,46 +503,25 @@ theorem a3a_global_flow_answer : a3aFlowAlpha 2 = 7 / 19 := by
   · exact a3a_flow_initial_data.1
   · exact a3a_flow_initial_data.2
 
-/-!
-## A2d: certificate for the frozen finite matrix game
-
-This section checks only the explicitly supplied three-by-three payoff matrix.
-The interpretation of the narrative game, choice of prior, and reduction to this
-matrix remain outside the formal scope. Rows maximize and columns minimize the
-expected payoff. The strategies below inhabit the full probability simplex;
-the inequalities quantify over all simplex distributions, including its boundary.
--/
-
-/-- The frozen local A2d payoff matrix; its narrative-game reduction is not proved. -/
 def a2dPayoffMatrix : Fin 3 → Fin 3 → ℝ :=
   ![![1, 1 / 2, 1], ![0, 1, 0], ![0, 0, 1]]
 
-/-- A probability distribution on the three pure strategies. -/
 def a2dSimplex (p : Fin 3 → ℝ) : Prop :=
   (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1
 
-/-- Expected payoff for independent row and column strategy distributions. -/
 def a2dExpectedPayoff (p q : Fin 3 → ℝ) : ℝ :=
   ∑ i, ∑ j, p i * a2dPayoffMatrix i j * q j
 
-/-- Explicit candidate maximizing strategy. -/
 def a2dPStar : Fin 3 → ℝ := ![2 / 3, 1 / 3, 0]
 
-/-- Explicit candidate minimizing strategy. -/
 def a2dQStar : Fin 3 → ℝ := ![1 / 3, 2 / 3, 0]
 
-#check a2dPayoffMatrix
-#check a2dSimplex
-#check a2dExpectedPayoff
-
-/-- Expand the actual matrix expectation before certifying its saddle point. -/
 theorem a2d_payoff_expansion (p q : Fin 3 → ℝ) :
     a2dExpectedPayoff p q =
       p 0 * (q 0 + q 1 / 2 + q 2) + p 1 * q 1 + p 2 * q 2 := by
   simp [a2dExpectedPayoff, a2dPayoffMatrix, Fin.sum_univ_succ]
   ring
 
-/-- Both proposed saddle strategies are concrete valid probability distributions. -/
 theorem a2d_strategy_witnesses : a2dSimplex a2dPStar ∧ a2dSimplex a2dQStar := by
   constructor
   · constructor
@@ -679,7 +533,6 @@ theorem a2d_strategy_witnesses : a2dSimplex a2dPStar ∧ a2dSimplex a2dQStar := 
       fin_cases i <;> norm_num [a2dQStar]
     · norm_num [a2dQStar, Fin.sum_univ_succ]
 
-/-- The maximizing strategy gives exactly `2/3` against every column distribution. -/
 theorem a2d_maximizer_constant_payoff (q : Fin 3 → ℝ) (hq : a2dSimplex q) :
     a2dExpectedPayoff a2dPStar q = 2 / 3 := by
   have hsum : q 0 + q 1 + q 2 = 1 := by
@@ -689,7 +542,6 @@ theorem a2d_maximizer_constant_payoff (q : Fin 3 → ℝ) (hq : a2dSimplex q) :
     Matrix.cons_val, zero_mul, add_zero]
   linarith
 
-/-- The minimizing strategy limits every row distribution to payoff at most `2/3`. -/
 theorem a2d_minimizer_upper_bound (p : Fin 3 → ℝ) (hp : a2dSimplex p) :
     a2dExpectedPayoff p a2dQStar ≤ 2 / 3 := by
   have hsum : p 0 + p 1 + p 2 = 1 := by
@@ -700,7 +552,6 @@ theorem a2d_minimizer_upper_bound (p : Fin 3 → ℝ) (hp : a2dSimplex p) :
     p 1 * (2 / 3) + p 2 * 0 ≤ 2 / 3
   linarith
 
-/-- A nonvacuous saddle certificate and exact value for the explicit finite matrix. -/
 theorem a2d_saddle_certificate :
     a2dSimplex a2dPStar ∧ a2dSimplex a2dQStar ∧
     a2dExpectedPayoff a2dPStar a2dQStar = 2 / 3 ∧
@@ -713,8 +564,6 @@ theorem a2d_saddle_certificate :
 example : a2dExpectedPayoff a2dPStar a2dQStar = 2 / 3 :=
   a2d_saddle_certificate.2.2.1
 
-/-- The B1 thermostat evaluated on the concrete global particle flow at `t = 2` matches the
-analytic rational value `7/19` and lies strictly within its 10-digit bracket. -/
 theorem a3a_global_flow_bracket_matches_derived :
     a3aFlowAlpha 2 = analyticAlpha (3 / 4) (1 / 4) 2 ∧
     a3aFlowAlpha 2 = 7 / 19 ∧
@@ -723,8 +572,6 @@ theorem a3a_global_flow_bracket_matches_derived :
   rw [a3a_flow_alpha 2]
   exact ⟨rfl, a3a_exact_answer, a3a_answer_bracket.1, a3a_answer_bracket.2⟩
 
-/-- In A11a, rationalizing the denominator of `a11aEllSq` gives `4 + 16√13 / 13`, and together with
-`a11aRadiusSq` and the A2d saddle strategies `(a2dPStar, a2dQStar)` matches the derived equations. -/
 theorem a11a_and_a2d_certificates_matches_derived :
     a11aEllSq = 4 + 16 * Real.sqrt 13 / 13 ∧
     reducedCurvatureEquations 3 2 (3 / 4) 1 a11aEllSq a11aRadiusSq ∧
@@ -737,9 +584,6 @@ theorem a11a_and_a2d_certificates_matches_derived :
   unfold a11aRadiusSq
   nlinarith [hs]
 
-/-- On the concrete global B1 particle flow, the weighted squared momentum norm is conserved at `22`
-for all real times, and the thermostat and companion shear moments at `t = 0, 1, 2` match the
-closed-form rational solutions `(3/4, 17/31, 7/19)` and `(11/8, 11/76)`. -/
 theorem tpe_gpt6_w7_a3a_moments_and_trajectory_matches_derived :
     (∀ t : ℝ, weightedNormSq (fun _ : Unit => 1) (fun _ => a3aFlowX t)
       (fun _ => a3aFlowY t) (fun _ => a3aFlowZ t) = 22) ∧
@@ -754,9 +598,6 @@ theorem tpe_gpt6_w7_a3a_moments_and_trajectory_matches_derived :
   · norm_num [analyticBeta, thermostatDenominator, initialBeta]
   · norm_num [analyticBeta, thermostatDenominator, initialBeta]
 
-/-- In A11a, the positive-sign root `a11aRadiusSq` lies strictly in `(14/3, 16/3)` while the smaller
-root gives a negative `ellSq`, and in A2d the simplex saddle strategies `(a2dPStar, a2dQStar)`
-enforce the exact minimax value `2/3`. -/
 theorem tpe_gpt6_w7_a11a_root_selection_and_a2d_bounds_matches_derived :
     (14 / 3 : ℝ) < a11aRadiusSq ∧ a11aRadiusSq < 16 / 3 ∧
     0 < a11aEllSq ∧
@@ -774,10 +615,6 @@ theorem tpe_gpt6_w7_a11a_root_selection_and_a2d_bounds_matches_derived :
   · unfold a11aRadiusSq; linarith
   · unfold a11aRadiusSq; linarith
 
-/-- For the A3a Gaussian thermostat at `(C₀, C₁) = (3/4, 1/4)`, the polynomial denominator
-evaluates to `(1, 31/8, 19/2)` at `t = 0, 1, 2`, the squared flow scale at `t = 2` is `2/19`,
-and the product `analyticBeta · thermostatDenominator` is conserved at `initialBeta = 11/8`
-for all real times. -/
 theorem tpe_gpt6_s989_a3a_denominator_and_invariant_product_matches_derived :
     initialBeta (3 / 4) (1 / 4) = 11 / 8 ∧
     thermostatDenominator (3 / 4) (1 / 4) 0 = 1 ∧
@@ -799,10 +636,6 @@ theorem tpe_gpt6_s989_a3a_denominator_and_invariant_product_matches_derived :
   rw [div_mul_cancel₀ _ hD]
   norm_num [initialBeta]
 
-/-- In A11a, the squared curvature radius `a11aEllSq = 4 + 16√13 / 13` lies strictly in
-`(108/13, 332/39)`, while in A2d the minimizing strategy `a2dQStar` reduces expected payoff to
-`(2/3)(p₀ + p₁)` for every row vector `p`, and in A3a the frozen-thermostat shortcut is
-rejected. -/
 theorem tpe_gpt6_s989_a11a_ell_bounds_and_a2d_column_payoff_matches_derived :
     (108 / 13 : ℝ) < a11aEllSq ∧ a11aEllSq < 332 / 39 ∧
     (∀ p : Fin 3 → ℝ, a2dExpectedPayoff p a2dQStar = (2 / 3) * (p 0 + p 1)) ∧
@@ -822,10 +655,6 @@ theorem tpe_gpt6_s989_a11a_ell_bounds_and_a2d_column_payoff_matches_derived :
     p 1 * (2 / 3) + p 2 * 0 = (2 / 3) * (p 0 + p 1)
   ring
 
-/-- Along any B1 Gaussian thermostat trajectory, `analyticAlpha C0 C1 t - t · analyticBeta C0 C1 t`
-equals `C0 / thermostatDenominator C0 C1 t`; for `(C₀, C₁) = (3/4, 1/4)`, the concrete particle
-flow obeys `a3aFlowX t = (-3 - (11/2) t) a3aFlowY t` and `a3aFlowZ t ^ 2 = 12 · a3aFlowY t ^ 2`,
-while at `t = 3` the rational solution simplifies to `(α(3), β(3)) = (3/11, 1/13)`. -/
 theorem tpe_gpt6_w15_a3a_linear_invariant_and_particle_ratios_matches_derived :
     (∀ C0 C1 t : ℝ,
       analyticAlpha C0 C1 t - t * analyticBeta C0 C1 t =
@@ -850,10 +679,6 @@ theorem tpe_gpt6_w15_a3a_linear_invariant_and_particle_ratios_matches_derived :
     by norm_num [analyticBeta, thermostatDenominator, initialBeta],
     by rw [a3aFlowScale_sq 1]; norm_num [thermostatDenominator, initialBeta]⟩
 
-/-- In A11a, `a11aRadiusSq` and `a11aEllSq` satisfy the minimal polynomials
-`3 R² - 16 R + 4 = 0` and `13 L² - 104 L - 48 = 0` linked by `13 L = 24 R - 12`,
-while in A2d the simplex payoff slack `2/3 - a2dExpectedPayoff p a2dQStar` equals `(2/3) p₂`
-and `a2dExpectedPayoff a2dPStar q = (2/3)(q₀ + q₁ + q₂)` for arbitrary vectors. -/
 theorem tpe_gpt6_w15_a11a_minimal_polynomials_and_a2d_simplex_slack_matches_derived :
     3 * a11aRadiusSq ^ 2 - 16 * a11aRadiusSq + 4 = 0 ∧
     13 * a11aEllSq = 24 * a11aRadiusSq - 12 ∧
@@ -880,11 +705,6 @@ theorem tpe_gpt6_w15_a11a_minimal_polynomials_and_a2d_simplex_slack_matches_deri
       Matrix.cons_val, zero_mul, add_zero]
     ring
 
-/-- Along the B1 Gaussian thermostat trajectory for `(C₀, C₁) = (3/4, 1/4)`, at `t = 4` and
-`t = 5` the normalizing denominator evaluates to `D(4) = 29` and `D(5) = 343/8` with flow scale
-squares `s(4)² = 1/29` and `s(5)² = 8/343`, the rational moment solutions simplify to
-`(α(4), β(4)) = (25/116, 11/232)` and `(α(5), β(5)) = (61/343, 44/1372)`, and `α(4)` lies inside
-the decimal bracket `(0.215517, 0.215518)` with `α(5) < α(4) < α(3)`. -/
 theorem tpe_gpt6_s997_a3a_four_and_five_step_and_scale_decay_matches_derived :
     thermostatDenominator (3 / 4) (1 / 4) 4 = 29 ∧
     analyticAlpha (3 / 4) (1 / 4) 4 = 25 / 116 ∧
@@ -909,10 +729,6 @@ theorem tpe_gpt6_s997_a3a_four_and_five_step_and_scale_decay_matches_derived :
     by norm_num [analyticAlpha, thermostatDenominator, initialBeta],
     by norm_num [analyticAlpha, thermostatDenominator, initialBeta]⟩
 
-/-- In A11a, `a11aRadiusSq = (8 + 2√13)/3` and its algebraic conjugate `r_- = (8 - 2√13)/3`
-satisfy Vieta's sum and product identities `R_+ + R_- = 16/3` and `R_+ · R_- = 4/3` while the
-corresponding squared AdS length sum with `L_-² = 4 - 16√13/13` equals `8`, and in A2d the
-maximizing strategy `a2dPStar` evaluates to `2/3` against each pure column strategy `e₀, e₁, e₂`. -/
 theorem tpe_gpt6_s997_a11a_vieta_relations_and_a2d_pure_columns_matches_derived :
     a11aRadiusSq + (8 - 2 * Real.sqrt 13) / 3 = 16 / 3 ∧
     a11aRadiusSq * ((8 - 2 * Real.sqrt 13) / 3) = 4 / 3 ∧
@@ -933,11 +749,6 @@ theorem tpe_gpt6_s997_a11a_vieta_relations_and_a2d_pure_columns_matches_derived 
     by rw [hrow]; simp,
     by rw [hrow]; simp⟩
 
-/-- Along the B1 Gaussian thermostat trajectory for `(C₀, C₁) = (3/4, 1/4)`, at `t = 6` and
-`t = 7` the normalizing denominator evaluates to `D(6) = 119/2` and `D(7) = 631/8` with flow scale
-squares `s(6)² = 2/119` and `s(7)² = 8/631`, the rational moment solutions simplify to
-`(α(6), β(6)) = (18/119, 11/476)` and `α(7) = 83/631`, and `α(6)` lies inside the decimal bracket
-`(0.151260, 0.151261)` with `α(7) < α(6) < α(5)`. -/
 theorem tpe_gpt6_s1001_a3a_six_and_seven_step_and_scale_decay_matches_derived :
     thermostatDenominator (3 / 4) (1 / 4) 6 = 119 / 2 ∧
     analyticAlpha (3 / 4) (1 / 4) 6 = 18 / 119 ∧
@@ -962,10 +773,6 @@ theorem tpe_gpt6_s1001_a3a_six_and_seven_step_and_scale_decay_matches_derived :
     by norm_num [analyticAlpha, thermostatDenominator, initialBeta],
     by norm_num [analyticAlpha, thermostatDenominator, initialBeta]⟩
 
-/-- In A11a, the root differences between `(a11aRadiusSq, a11aEllSq)` and their algebraic
-conjugates satisfy `R_+ - R_- = 4√13/3` with `(R_+ - R_-)² = 208/9` and `L_+² - L_-² = 32√13/13`
-with `(L_+² - L_-²)² = 1024/13`, while in A2d the minimizing strategy `a2dQStar` yields payoffs
-`(2/3, 2/3, 0)` against the pure row strategies `e₀, e₁, e₂` and `2/3` against `a2dPStar`. -/
 theorem tpe_gpt6_s1001_a11a_discriminant_and_a2d_pure_rows_matches_derived :
     a11aRadiusSq - (8 - 2 * Real.sqrt 13) / 3 = 4 * Real.sqrt 13 / 3 ∧
     (a11aRadiusSq - (8 - 2 * Real.sqrt 13) / 3) ^ 2 = 208 / 9 ∧
@@ -988,11 +795,6 @@ theorem tpe_gpt6_s1001_a11a_discriminant_and_a2d_pure_rows_matches_derived :
     by rw [hcol]; simp,
     by rw [hcol]; simp [a2dPStar]; norm_num⟩
 
-/-- Along the B1 Gaussian thermostat trajectory for `(C₀, C₁) = (3/4, 1/4)`, at `t = 7, 8, 9`
-the normalizing denominator evaluates to `D(8) = 101` and `D(9) = 1007/8` with flow scale squares
-`s(8)² = 1/101` and `s(9)² = 8/1007`, the rational moment solutions simplify to
-`β(7) = 11/631`, `(α(8), β(8)) = (47/404, 11/808)`, and `α(9) = 105/1007`, and `α(7) = 83/631`
-lies inside `(0.131537, 0.131538)` with `α(9) < α(8) < α(7)`. -/
 theorem tpe_gpt6_s1005_a3a_eight_and_nine_step_and_alpha7_bracket_matches_derived :
     analyticBeta (3 / 4) (1 / 4) 7 = 11 / 631 ∧
     thermostatDenominator (3 / 4) (1 / 4) 8 = 101 ∧
@@ -1019,11 +821,6 @@ theorem tpe_gpt6_s1005_a3a_eight_and_nine_step_and_alpha7_bracket_matches_derive
     by norm_num [analyticAlpha, thermostatDenominator, initialBeta],
     by norm_num [analyticAlpha, thermostatDenominator, initialBeta]⟩
 
-/-- In A11a, the Newton power sums of squares of `(a11aRadiusSq, a11aEllSq)` and their algebraic
-conjugates evaluate to `R_+² + R_-² = 232/9` and `(L_+²)² + (L_-²)² = 928/13` with centered
-radical squares `(3 R_+ - 8)² = 52` and `(13 L_+² - 52)² = 3328`, while in A2d any simplex strategy
-with `p₂ = 0` achieves `2/3` against `a2dQStar` and the uniform profile `![1/3, 1/3, 1/3]` gives
-payoffs `4/9` and `2/3`. -/
 theorem tpe_gpt6_s1005_a11a_sum_of_squares_and_a2d_equal_first_two_matches_derived :
     a11aRadiusSq ^ 2 + ((8 - 2 * Real.sqrt 13) / 3) ^ 2 = 232 / 9 ∧
     a11aEllSq ^ 2 + (4 - 16 * Real.sqrt 13 / 13) ^ 2 = 928 / 13 ∧
@@ -1051,10 +848,6 @@ theorem tpe_gpt6_s1005_a11a_sum_of_squares_and_a2d_equal_first_two_matches_deriv
     by rw [hrow]; simp; norm_num,
     by rw [hcol, hsaddle]; simp; norm_num⟩
 
-/-- At `t = 9` and `t = 10` on the A3a initial data `(α₀, w₀) = (3/4, 1/4)`, the thermostat
-denominator evaluates to `D(10) = 307/2` with squared flow scale `s(10)² = 2/307`, the rational
-moment solutions simplify to `β(9) = 11/1007` and `(α(10), β(10)) = (29/307, 11/1228)`, and
-`α(8) = 47/404` lies inside `(0.116336, 0.116337)` with `α(10) < α(9) < α(8)`. -/
 theorem tpe_gpt6_s1009_a3a_ten_step_matches_derived :
     analyticBeta (3 / 4) (1 / 4) 9 = 11 / 1007 ∧
     thermostatDenominator (3 / 4) (1 / 4) 10 = 307 / 2 ∧
@@ -1075,10 +868,6 @@ theorem tpe_gpt6_s1009_a3a_ten_step_matches_derived :
     by norm_num [analyticAlpha, thermostatDenominator, initialBeta],
     by norm_num [analyticAlpha, thermostatDenominator, initialBeta]⟩
 
-/-- In A11a, the conjugate products of `(a11aRadiusSq, a11aEllSq)` satisfy
-`3 R_+ R_- = 4`, `R_+ + 4 / (3 R_+) = 16/3` ( equivalently `3 R_+² - 16 R_+ + 4 = 0`), and
-`13 L_+² L_-² = -48`, while in A2d the three edge-midpoint strategies `![1/2, 1/2, 0]`,
-`![1/2, 0, 1/2]`, and `![0, 1/2, 1/2]` against `a2dQStar` yield payoffs `(2/3, 1/3, 1/3)`. -/
 theorem tpe_gpt6_s1009_a11a_inv_a2d_matches_derived :
     3 * a11aRadiusSq * ((8 - 2 * Real.sqrt 13) / 3) = 4 ∧
     13 * a11aEllSq * (4 - 16 * Real.sqrt 13 / 13) = -48 ∧
@@ -1101,25 +890,6 @@ theorem tpe_gpt6_s1009_a11a_inv_a2d_matches_derived :
     by rw [hcol]; simp; norm_num,
     by rw [hcol]; simp; norm_num,
     by rw [hrow]; simp; norm_num⟩
-
-#check @a3a_global_flow_bracket_matches_derived
-#check @a11a_and_a2d_certificates_matches_derived
-#check @tpe_gpt6_w7_a3a_moments_and_trajectory_matches_derived
-#check @tpe_gpt6_w7_a11a_root_selection_and_a2d_bounds_matches_derived
-#check @tpe_gpt6_s989_a3a_denominator_and_invariant_product_matches_derived
-#check @tpe_gpt6_s989_a11a_ell_bounds_and_a2d_column_payoff_matches_derived
-#check @tpe_gpt6_w15_a3a_linear_invariant_and_particle_ratios_matches_derived
-#check @tpe_gpt6_w15_a11a_minimal_polynomials_and_a2d_simplex_slack_matches_derived
-#check @tpe_gpt6_s997_a3a_four_and_five_step_and_scale_decay_matches_derived
-#check @tpe_gpt6_s997_a11a_vieta_relations_and_a2d_pure_columns_matches_derived
-#check @tpe_gpt6_s1001_a3a_six_and_seven_step_and_scale_decay_matches_derived
-#check @tpe_gpt6_s1001_a11a_discriminant_and_a2d_pure_rows_matches_derived
-#check @tpe_gpt6_s1005_a3a_eight_and_nine_step_and_alpha7_bracket_matches_derived
-#check @tpe_gpt6_s1005_a11a_sum_of_squares_and_a2d_equal_first_two_matches_derived
-#check @tpe_gpt6_s1009_a3a_ten_step_matches_derived
-#check @tpe_gpt6_s1009_a11a_inv_a2d_matches_derived
-
-/-! Every theorem is checked transitively for admitted gaps and nonstandard axioms. -/
 
 assert_no_sorry denominator_hasDerivAt
 assert_pure_kernel denominator_hasDerivAt
@@ -1241,19 +1011,5 @@ assert_no_sorry tpe_gpt6_s1009_a3a_ten_step_matches_derived
 assert_pure_kernel tpe_gpt6_s1009_a3a_ten_step_matches_derived
 assert_no_sorry tpe_gpt6_s1009_a11a_inv_a2d_matches_derived
 assert_pure_kernel tpe_gpt6_s1009_a11a_inv_a2d_matches_derived
-
-#print axioms a2d_saddle_certificate
-
-#print axioms a3a_global_flow_witness
-
-#print axioms a3a_global_flow_answer
-
-#print axioms a3a_particle_answer
-
-#print axioms a3a_unique_answer
-
-#print axioms a11a_real_coefficient_certificate
-
-#print axioms a11a_domain_mismatch
 
 end PhysProof.TheoPhysEvalGPT6

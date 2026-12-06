@@ -24,72 +24,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Tactic.FinCases
 
-/-!
-# Tensor Repartitions, Cross-Bridge Swap Equations, and Algorithm 4.6
-
-This module formalizes Appendix C (`Chapters/Repartitions.tex`, Lemmas C.1–C.4) and the bridge
-repartition matrix and systematic search algorithm (`Chapters/sufficient_cond.tex`, Algorithm 4.6,
-) of Mansuroglu and Sahlmann (`arXiv:2210.02483v1`) under standard Lean axioms.
-
-## Main declarations
-
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.bipartitionOp_erase_adjoint_comp`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.bipartitionOp_subset_adjoint_comp`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_iff_card_eq_of_even`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPerfectTensor_iff_card_eq_of_odd`:
-  Lemma C.1, unbalancing repartitions and reduction of perfectness to
-  balanced (even valence) or almost-balanced (odd valence) bipartitions.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.bipartitionOp_permuteTensor_adjoint_comp_eq_of_stabilizes`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.bipartitionOp_permuteTensor_swap_mem`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.bipartitionOp_permuteTensor_swap_notMem`:
-  Lemma C.2, invariance of partial-isometry conditions under same-side
-  leg permutations.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.scale_eq_of_norm_eq`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.scale_eq_of_permuteTensor`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.scale_eq_of_isSelfAdjoint_involution`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.scale_eq_of_bridge_involution`:
-  Lemma C.3 (, eq. ), scaling-factor invariance
-  under norm-preserving maps, leg permutations, self-adjoint involutions, and bridge-basis
-  involutions.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.repartLoopSelf`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.repartLoopRight`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.repartLoopLeft`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.bipartitionMatrix_swap_gram_eq`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isPartialIsometry_swap_iff_repartLoop`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.intertwinerOfTensor_isPartialIsometry_swap_iff_repartLoop`:
-  Lemma C.4 (, eq. ), binor-contraction
-  characterization of partial-isometry preservation under a cross-bridge leg swap.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.repartMatrix`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.bipartitionOp_compl_adjoint_comp_iff`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.algIPTPerm`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.SatisfiesAlgIPT`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.IsInvariantPerfectTensor.satisfiesAlgIPT`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.eq_zero_of_no_nonzero_satisfiesAlgIPT`:
-  bridge-basis repartition matrix, balanced mirroring equivalence, and Algorithm 4.6.
-
-## Source correspondence
-
-* `Chapters/Repartitions.tex`:
-  - Lemma C.1: `bipartitionOp_erase_adjoint_comp`,
-    `bipartitionOp_subset_adjoint_comp`, `isPerfectTensor_iff_card_eq_of_even`,
-    `isPerfectTensor_iff_card_eq_of_odd`.
-  - Lemma C.2:
-    `bipartitionOp_permuteTensor_adjoint_comp_eq_of_stabilizes`,
-    `bipartitionOp_permuteTensor_swap_mem`, `bipartitionOp_permuteTensor_swap_notMem`.
-  - Lemma C.3 (, eq. ):
-    `scale_eq_of_norm_eq`, `scale_eq_of_permuteTensor`, `scale_eq_of_isSelfAdjoint_involution`,
-    `scale_eq_of_bridge_involution`.
-  - Lemma C.4 (, eq. , and remark on
-    `ε I ε†`): `repartLoopSelf`, `repartLoopRight`, `repartLoopLeft`,
-    `bipartitionMatrix_swap_gram_eq`, `isPartialIsometry_swap_iff_repartLoop`,
-    `intertwinerOfTensor_isPartialIsometry_swap_iff_repartLoop`.
-* `Chapters/sufficient_cond.tex`:
-  - Algorithm 4.6: `repartMatrix`, `stdBridgeCoeff_permuteTensor_eq`,
-    `bipartitionOp_compl_adjoint_comp_iff`, `algIPTPerm`, `SatisfiesAlgIPT`,
-    `IsInvariantPerfectTensor.satisfiesAlgIPT`, `eq_zero_of_no_nonzero_satisfiesAlgIPT`.
-
-## Formalization Notes
-
-None.
--/
+/-! Tensor Repartitions, Cross-Bridge Swap Equations, and Algorithm 4.6 — This module formalizes Appendix C (`Chapters/Repartitions.tex`, Lemmas C.1–C.4) and the bridge. -/
 
 public section
 noncomputable section
@@ -98,8 +33,6 @@ open Finset Matrix TauCeti TauCeti.SU2
 open scoped InnerProductSpace
 
 namespace PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor
-
-/-! ### 1. Lemma C.1: Trivial unbalancing repartitions and balanced reduction -/
 
 section TrivialRepartitionsI
 
@@ -172,8 +105,6 @@ private lemma bipartitionMatrix_erase_extendComplErase {n : ℕ} {d : Fin n → 
         bipartitionEquiv_symm_notMem _ _ _ hiA, extendComplErase, Equiv.coe_fn_mk,
         hi_a₀, ↓reduceDIte]
 
-/-- Moving one domain index `a₀ ∈ A` to the image side `Aᶜ` preserves the partial-isometry
-condition `(I_A)† I_A = l • 1` with scaled factor `(d a₀ + 1) * l`. -/
 theorem bipartitionOp_erase_adjoint_comp {n : ℕ} {d : Fin n → ℕ}
     {A : Finset (Fin n)} {a₀ : Fin n} (ha₀ : a₀ ∈ A)
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) {l : ℝ}
@@ -233,8 +164,6 @@ private lemma bipartitionOp_sdiff_aux {n : ℕ} {d : Fin n → ℕ}
     rw [hprod]
     exact hres
 
-/-- Subset induction for unbalancing bipartitions: if `(I_A)† I_A = l • 1` and `B ⊆ A`, then
-`(I_B)† I_B = (∏ i ∈ A \ B, (d i + 1)) * l • 1`. -/
 theorem bipartitionOp_subset_adjoint_comp {n : ℕ} {d : Fin n → ℕ}
     {A B : Finset (Fin n)} (hBA : B ⊆ A)
     (I : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))) {l : ℝ}
@@ -244,8 +173,6 @@ theorem bipartitionOp_subset_adjoint_comp {n : ℕ} {d : Fin n → ℕ}
   have hU : B ∪ (A \ B) = A := Finset.union_sdiff_of_subset hBA
   exact bipartitionOp_sdiff_aux I (A \ B) B disjoint_sdiff_self_right (by rwa [hU])
 
-/-- Balanced reduction for even valence: a `2 * m`-valent tensor is perfect if and only if
-every balanced bipartition `A.card = m` induces a scaled partial isometry. -/
 theorem isPerfectTensor_iff_card_eq_of_even {m : ℕ} {d : Fin (2 * m) → ℕ}
     (I : EuclideanSpace ℂ (∀ i : Fin (2 * m), Fin (d i + 1))) :
     IsPerfectTensor I ↔
@@ -267,8 +194,6 @@ theorem isPerfectTensor_iff_card_eq_of_even {m : ℕ} {d : Fin (2 * m) → ℕ}
     obtain ⟨l, hl⟩ := hbal (A ∪ T) hAT_card
     exact ⟨_, bipartitionOp_subset_adjoint_comp Finset.subset_union_left I hl⟩
 
-/-- Almost-balanced reduction for odd valence: a `(2 * k + 1)`-valent tensor is perfect if and
-only if every `(k, k + 1)` bipartition `A.card = k` induces a scaled partial isometry. -/
 theorem isPerfectTensor_iff_card_eq_of_odd {k : ℕ} {d : Fin (2 * k + 1) → ℕ}
     (I : EuclideanSpace ℂ (∀ i : Fin (2 * k + 1), Fin (d i + 1))) :
     IsPerfectTensor I ↔
@@ -292,12 +217,8 @@ theorem isPerfectTensor_iff_card_eq_of_odd {k : ℕ} {d : Fin (2 * k + 1) → �
 
 end TrivialRepartitionsI
 
-/-! ### 2. Lemma C.2: Same-side permutation repartitions -/
-
 section TrivialRepartitionsII
 
-/-- Same-side stabilizer invariance: permuting indices by any `σ` stabilizing `A`
-(`∀ i, σ i ∈ A ↔ i ∈ A`) preserves `(I_A)† I_A = l • 1` with the same scaling factor `l`. -/
 theorem bipartitionOp_permuteTensor_adjoint_comp_eq_of_stabilizes {n d : ℕ}
     (σ : Equiv.Perm (Fin n)) (A : Finset (Fin n)) (hσ : ∀ i, σ i ∈ A ↔ i ∈ A)
     (I : EuclideanSpace ℂ (Fin n → Fin (d + 1))) {l : ℝ}
@@ -317,7 +238,6 @@ theorem bipartitionOp_permuteTensor_adjoint_comp_eq_of_stabilizes {n d : ℕ}
   rw [bipartitionOp_permuteTensor_adjoint_comp_iff, hmap]
   exact hl
 
-/-- Swapping two domain indices `i, j ∈ A` preserves `(I_A)† I_A = l • 1`. -/
 theorem bipartitionOp_permuteTensor_swap_mem {n d : ℕ}
     (A : Finset (Fin n)) {i j : Fin n} (hi : i ∈ A) (hj : j ∈ A)
     (I : EuclideanSpace ℂ (Fin n → Fin (d + 1))) {l : ℝ}
@@ -334,7 +254,6 @@ theorem bipartitionOp_permuteTensor_swap_mem {n d : ℕ}
     · subst hkj; simp [hi, hj]
     · simp [Equiv.swap_apply_of_ne_of_ne hki hkj]
 
-/-- Swapping two image indices `i, j ∉ A` preserves `(I_A)† I_A = l • 1`. -/
 theorem bipartitionOp_permuteTensor_swap_notMem {n d : ℕ}
     (A : Finset (Fin n)) {i j : Fin n} (hi : i ∉ A) (hj : j ∉ A)
     (I : EuclideanSpace ℂ (Fin n → Fin (d + 1))) {l : ℝ}
@@ -353,12 +272,8 @@ theorem bipartitionOp_permuteTensor_swap_notMem {n d : ℕ}
 
 end TrivialRepartitionsII
 
-/-! ### 3. Lemma C.3: Involution scaling invariance -/
-
 section InvolutionScaling
 
-/-- Norm comparison for scaling factors: any two tensors of equal norm that are partial
-isometries on `A` share the same scaling factor. -/
 theorem scale_eq_of_norm_eq {n : ℕ} {d : Fin n → ℕ}
     (A : Finset (Fin n)) {I I' : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1))}
     (hnorm : ‖I'‖ = ‖I‖) {l l' : ℝ}
@@ -371,7 +286,6 @@ theorem scale_eq_of_norm_eq {n : ℕ} {d : Fin n → ℕ}
   have hdim : (0 : ℝ) < ∏ i ∈ A, ((d i : ℝ) + 1) := Finset.prod_pos fun i _ ↦ by positivity
   exact (mul_right_cancel₀ hdim.ne' h2).symm
 
-/-- Permuting legs by `σ` preserves the partial-isometry scaling factor on `A`. -/
 theorem scale_eq_of_permuteTensor {n d : ℕ}
     (σ : Equiv.Perm (Fin n)) (A : Finset (Fin n))
     (I : EuclideanSpace ℂ (Fin n → Fin (d + 1))) {l l' : ℝ}
@@ -382,8 +296,6 @@ theorem scale_eq_of_permuteTensor {n d : ℕ}
     l' = l :=
   scale_eq_of_norm_eq A ((permuteTensor σ).norm_map I) hl hl'
 
-/-- A linear self-adjoint involution (`P ∘ₗ P = id`, `P.adjoint = P`) on a finite-dimensional
-complex inner product space preserves norms via orthogonal `±1` eigenspace decomposition. -/
 theorem norm_eq_of_isSelfAdjoint_involution {V : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℂ V] [FiniteDimensional ℂ V]
     (P : V →ₗ[ℂ] V) (hP_inv : P ∘ₗ P = LinearMap.id) (hP_adj : P.adjoint = P) (I : V) :
@@ -428,8 +340,6 @@ theorem norm_eq_of_isSelfAdjoint_involution {V : Type*} [NormedAddCommGroup V]
     simpa only [← sq, norm_neg] using h
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (hnorm_PI.trans hnorm_I.symm)
 
-/-- Any linear self-adjoint involution `P` preserves the partial-isometry scaling factor on `A`.
--/
 theorem scale_eq_of_isSelfAdjoint_involution {n : ℕ} {d : Fin n → ℕ}
     (P : EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1)) →ₗ[ℂ]
       EuclideanSpace ℂ (∀ i : Fin n, Fin (d i + 1)))
@@ -440,8 +350,6 @@ theorem scale_eq_of_isSelfAdjoint_involution {n : ℕ} {d : Fin n → ℕ}
     l' = l :=
   scale_eq_of_norm_eq A (norm_eq_of_isSelfAdjoint_involution P hP_inv hP_adj I) hl hl'
 
-/-- Norm preservation for a matrix-level involution `P` (`P * P = 1`) acting on the orthogonal
-bridge-state basis (`thetaConcat p * star (P p q) = thetaConcat q * P q p`). -/
 theorem norm_eq_of_bridge_involution {m₁ m₂ : ℕ}
     (P : Matrix (BridgeIndex m₁ m₂) (BridgeIndex m₁ m₂) ℂ)
     (hP_sq : P * P = 1)
@@ -496,9 +404,6 @@ theorem norm_eq_of_bridge_involution {m₁ m₂ : ℕ}
     (hnorm_sq (P *ᵥ c)).trans (hcalc.trans (hnorm_sq c).symm)
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp (Complex.ofReal_injective hsq)
 
-/-- A matrix-level involution `P` on bridge coefficients satisfying `P * P = 1` and
-`thetaConcat p * star (P p q) = thetaConcat q * P q p` preserves the partial-isometry scaling
-factor `l`. -/
 theorem scale_eq_of_bridge_involution {m₁ m₂ : ℕ}
     (P : Matrix (BridgeIndex m₁ m₂) (BridgeIndex m₁ m₂) ℂ)
     (hP_sq : P * P = 1)
@@ -524,18 +429,13 @@ theorem scale_eq_of_bridge_involution {m₁ m₂ : ℕ}
 
 end InvolutionScaling
 
-/-! ### 4. Lemma C.4: Cross-bridge swap equation -/
-
 section NonTrivialRepartition
 
-/-- Extension of a complement assignment `b' : {i // i ∉ A ∧ i ≠ b₀.1} → Fin 2` by placing
-`z : Fin 2` at `b₀`. -/
 def repartExtendB {n : ℕ} {A : Finset (Fin n)} (b₀ : {i : Fin n // i ∉ A})
     (z : Fin 2) (b' : {i : Fin n // i ∉ A ∧ i ≠ b₀.1} → Fin 2) :
     {i : Fin n // i ∉ A} → Fin 2 :=
   fun i ↦ if h : i = b₀ then z else b' ⟨i.1, i.2, fun heq ↦ h (Subtype.ext heq)⟩
 
-/-- Definitional expansion of `repartExtendB`. -/
 theorem repartExtendB_def {n : ℕ} {A : Finset (Fin n)} (b₀ : {i : Fin n // i ∉ A})
     (z : Fin 2) (b' : {i : Fin n // i ∉ A ∧ i ≠ b₀.1} → Fin 2) :
     repartExtendB b₀ z b' =
@@ -560,7 +460,6 @@ theorem repartExtendB_ne {n : ℕ} {A : Finset (Fin n)} (b₀ : {i : Fin n // i 
     repartExtendB b₀ z b' i = b' ⟨i.1, i.2, fun heq ↦ hi (Subtype.ext heq)⟩ := by
   simp [repartExtendB_apply, hi]
 
-/-- Binor contraction of the legs `a₀ ∈ A` and `b₀ ∉ A` of `I` with `leviCivita`. -/
 def repartLoopContract {n : ℕ} (A : Finset (Fin n)) (a₀ : A) (b₀ : {i : Fin n // i ∉ A})
     (I : EuclideanSpace ℂ (Fin n → Fin 2)) (a : A → Fin 2)
     (b' : {i : Fin n // i ∉ A ∧ i ≠ b₀.1} → Fin 2) : ℂ :=
@@ -568,7 +467,6 @@ def repartLoopContract {n : ℕ} (A : Finset (Fin n)) (a₀ : A) (b₀ : {i : Fi
     leviCivita y z *
       bipartitionMatrix (d := fun _ ↦ 1) A I (repartExtendB b₀ z b') (Function.update a a₀ y)
 
-/-- Definitional expansion of `repartLoopContract`. -/
 theorem repartLoopContract_def {n : ℕ} (A : Finset (Fin n)) (a₀ : A)
     (b₀ : {i : Fin n // i ∉ A}) (I : EuclideanSpace ℂ (Fin n → Fin 2))
     (a : A → Fin 2) (b' : {i : Fin n // i ∉ A ∧ i ≠ b₀.1} → Fin 2) :
@@ -588,8 +486,6 @@ theorem repartLoopContract_apply {n : ℕ} (A : Finset (Fin n)) (a₀ : A)
           bipartitionMatrix (d := fun _ ↦ 1) A I
             (repartExtendB b₀ z b') (Function.update a a₀ y) := by rfl
 
-/-- First binor-contraction Gramian term for a cross-bridge swap: both `I†` and `I` have
-`(a₀, b₀)` contracted by `leviCivita` while the external `a₀` wire passes through as `δ`. -/
 def repartLoopSelf {n : ℕ} (A : Finset (Fin n)) (a₀ : A) (b₀ : {i : Fin n // i ∉ A})
     (I : EuclideanSpace ℂ (Fin n → Fin 2)) : Matrix (A → Fin 2) (A → Fin 2) ℂ :=
   Matrix.of fun a₁ a₂ ↦
@@ -597,7 +493,6 @@ def repartLoopSelf {n : ℕ} (A : Finset (Fin n)) (a₀ : A) (b₀ : {i : Fin n 
       ∑ b' : {i : Fin n // i ∉ A ∧ i ≠ b₀.1} → Fin 2,
         star (repartLoopContract A a₀ b₀ I a₁ b') * repartLoopContract A a₀ b₀ I a₂ b'
 
-/-- Definitional expansion of `repartLoopSelf`. -/
 theorem repartLoopSelf_def {n : ℕ} (A : Finset (Fin n)) (a₀ : A) (b₀ : {i : Fin n // i ∉ A})
     (I : EuclideanSpace ℂ (Fin n → Fin 2)) :
     repartLoopSelf A a₀ b₀ I =
@@ -616,8 +511,6 @@ theorem repartLoopSelf_apply {n : ℕ} (A : Finset (Fin n)) (a₀ : A) (b₀ : {
           star (repartLoopContract A a₀ b₀ I a₁ b') * repartLoopContract A a₀ b₀ I a₂ b' := by
   rfl
 
-/-- Second binor-contraction term for a cross-bridge swap: `I` has `(a₀, b₀)` contracted into a
-loop by `leviCivita`, while `b₀` of `I†` contracts with the right external `a₀` index. -/
 def repartLoopRight {n : ℕ} (A : Finset (Fin n)) (a₀ : A) (b₀ : {i : Fin n // i ∉ A})
     (I : EuclideanSpace ℂ (Fin n → Fin 2)) : Matrix (A → Fin 2) (A → Fin 2) ℂ :=
   Matrix.of fun a₁ a₂ ↦
@@ -627,7 +520,6 @@ def repartLoopRight {n : ℕ} (A : Finset (Fin n)) (a₀ : A) (b₀ : {i : Fin n
             star (bipartitionMatrix (d := fun _ ↦ 1) A I (repartExtendB b₀ z₁ b') a₁)) *
         repartLoopContract A a₀ b₀ I a₂ b'
 
-/-- Definitional expansion of `repartLoopRight`. -/
 theorem repartLoopRight_def {n : ℕ} (A : Finset (Fin n)) (a₀ : A) (b₀ : {i : Fin n // i ∉ A})
     (I : EuclideanSpace ℂ (Fin n → Fin 2)) :
     repartLoopRight A a₀ b₀ I =
@@ -648,8 +540,6 @@ theorem repartLoopRight_apply {n : ℕ} (A : Finset (Fin n)) (a₀ : A) (b₀ : 
               star (bipartitionMatrix (d := fun _ ↦ 1) A I (repartExtendB b₀ z₁ b') a₁)) *
           repartLoopContract A a₀ b₀ I a₂ b' := by rfl
 
-/-- Third binor-contraction term for a cross-bridge swap: `I†` has `(a₀, b₀)` contracted into a
-loop by `leviCivita`, while `b₀` of `I` contracts with the left external `a₀` index. -/
 def repartLoopLeft {n : ℕ} (A : Finset (Fin n)) (a₀ : A) (b₀ : {i : Fin n // i ∉ A})
     (I : EuclideanSpace ℂ (Fin n → Fin 2)) : Matrix (A → Fin 2) (A → Fin 2) ℂ :=
   Matrix.of fun a₁ a₂ ↦
@@ -659,7 +549,6 @@ def repartLoopLeft {n : ℕ} (A : Finset (Fin n)) (a₀ : A) (b₀ : {i : Fin n 
           leviCivita (a₁ a₀) z₂ *
             bipartitionMatrix (d := fun _ ↦ 1) A I (repartExtendB b₀ z₂ b') a₂
 
-/-- Definitional expansion of `repartLoopLeft`. -/
 theorem repartLoopLeft_def {n : ℕ} (A : Finset (Fin n)) (a₀ : A) (b₀ : {i : Fin n // i ∉ A})
     (I : EuclideanSpace ℂ (Fin n → Fin 2)) :
     repartLoopLeft A a₀ b₀ I =
@@ -822,8 +711,6 @@ private lemma binor_cross_sum_identity (u₁ u₂ y₁ z₁ y₂ z₂ : Fin 2) :
     fin_cases u₂ <;> fin_cases y₂ <;> simp [hanti1, hanti2] <;> ring
   rw [hs1, hs2, hs3, hs4]
 
-/-- Cross-bridge Gramian formula: swapping a domain index `a₀ ∈ A` with an image index `b₀ ∉ A`
-shifts `(I_A)† I_A` by `repartLoopSelf - repartLoopRight - repartLoopLeft`. -/
 theorem bipartitionMatrix_swap_gram_eq {n : ℕ}
     (A : Finset (Fin n)) (a₀ : A) (b₀ : {i : Fin n // i ∉ A})
     (I : EuclideanSpace ℂ (Fin n → Fin 2)) :
@@ -997,9 +884,6 @@ theorem bipartitionMatrix_swap_gram_eq {n : ℕ}
   rw [hG, Finset.sum_congr rfl fun b' _ ↦ hterm b']
   simp only [J, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.mul_sum]
 
-/-- Cross-bridge swap criterion: if `(I_A)† I_A = l • 1`, then the swapped tensor
-`permuteTensor (Equiv.swap a₀.1 b₀.1) I` is a partial isometry on `A` if and only if
-`repartLoopSelf - repartLoopRight - repartLoopLeft = 0`. -/
 theorem isPartialIsometry_swap_iff_repartLoop {n : ℕ}
     (A : Finset (Fin n)) (a₀ : A) (b₀ : {i : Fin n // i ∉ A})
     (I : EuclideanSpace ℂ (Fin n → Fin 2)) {l : ℝ}
@@ -1042,8 +926,6 @@ theorem isPartialIsometry_swap_iff_repartLoop {n : ℕ}
     rw [h0, add_zero] at hdiff
     exact hdiff.trans hG
 
-/-- Intertwiner formulation of the cross-bridge swap criterion: pulling domain indices by unitary
-site forms `U` (such as `leviCivita`) preserves the binor-contraction condition. -/
 theorem intertwinerOfTensor_isPartialIsometry_swap_iff_repartLoop {n : ℕ}
     (A : Finset (Fin n)) (a₀ : A) (b₀ : {i : Fin n // i ∉ A})
     {U : ∀ _ : A, Matrix (Fin 2) (Fin 2) ℂ}
@@ -1065,8 +947,6 @@ theorem intertwinerOfTensor_isPartialIsometry_swap_iff_repartLoop {n : ℕ}
   exact isPartialIsometry_swap_iff_repartLoop A a₀ b₀ I hl'
 
 end NonTrivialRepartition
-
-/-! ### 5. Bridge repartition matrices, balanced mirroring, and Algorithm 4.6 -/
 
 section BridgeRepartitionAndAlgIPT
 
@@ -1101,13 +981,10 @@ theorem stdBridgeCoeff_bridgeKet {m₁ m₂ : ℕ} (q p : BridgeIndex m₁ m₂)
   · subst hpq; simp [div_self (thetaConcat_ne_zero p)]
   · simp [Ne.symm hpq, hpq]
 
-/-- Matrix representation `repartMatrix m₁ m₂ σ` of leg permutation `σ` in the standard
-bridge-state basis. -/
 def repartMatrix (m₁ m₂ : ℕ) (σ : Equiv.Perm (Fin ((m₁ + 1) + (m₂ + 1)))) :
     Matrix (BridgeIndex m₁ m₂) (BridgeIndex m₁ m₂) ℂ :=
   Matrix.of fun p q ↦ stdBridgeCoeff (permuteTensor σ (bridgeKet q)) p
 
-/-- Definitional expansion of `repartMatrix`. -/
 theorem repartMatrix_def (m₁ m₂ : ℕ) (σ : Equiv.Perm (Fin ((m₁ + 1) + (m₂ + 1)))) :
     repartMatrix m₁ m₂ σ =
       Matrix.of fun p q ↦ stdBridgeCoeff (permuteTensor σ (bridgeKet q)) p := by rfl
@@ -1117,7 +994,6 @@ theorem repartMatrix_apply (m₁ m₂ : ℕ) (σ : Equiv.Perm (Fin ((m₁ + 1) +
     (p q : BridgeIndex m₁ m₂) :
     repartMatrix m₁ m₂ σ p q = stdBridgeCoeff (permuteTensor σ (bridgeKet q)) p := by rfl
 
-/-- Bridge expansion of `permuteTensor σ (bridgeKet q)` via columns of `repartMatrix`. -/
 theorem permuteTensor_bridgeKet_eq {m₁ m₂ : ℕ}
     (σ : Equiv.Perm (Fin ((m₁ + 1) + (m₂ + 1)))) (q : BridgeIndex m₁ m₂) :
     permuteTensor σ (bridgeKet q) =
@@ -1125,7 +1001,6 @@ theorem permuteTensor_bridgeKet_eq {m₁ m₂ : ℕ}
   have hinv := isInvariantTensor_permuteTensor stdSpinHalf σ (isInvariantTensor_bridgeKet q)
   exact sum_stdBridgeCoeff_smul_bridgeKet hinv
 
-/-- Linear transformation law for standard bridge coefficients under leg permutations `σ`. -/
 theorem stdBridgeCoeff_permuteTensor_eq {m₁ m₂ : ℕ}
     (σ : Equiv.Perm (Fin ((m₁ + 1) + (m₂ + 1))))
     {I : EuclideanSpace ℂ (Fin ((m₁ + 1) + (m₂ + 1)) → Fin 2)}
@@ -1170,8 +1045,6 @@ theorem repartMatrix_sq_eq_one_of_sq_eq_one {m₁ m₂ : ℕ}
     repartMatrix m₁ m₂ σ * repartMatrix m₁ m₂ σ = 1 := by
   rw [← repartMatrix_mul, hσ, repartMatrix_one]
 
-/-- Self-adjointness of `repartMatrix m₁ m₂ σ` with respect to the `thetaConcat`-weighted inner
-product whenever `σ * σ = 1`. -/
 theorem thetaConcat_mul_star_repartMatrix_of_sq_eq_one {m₁ m₂ : ℕ}
     {σ : Equiv.Perm (Fin ((m₁ + 1) + (m₂ + 1)))} (hσ : σ * σ = 1)
     (p q : BridgeIndex m₁ m₂) :
@@ -1239,9 +1112,6 @@ private lemma matrix_conjTranspose_mul_eq_smul_iff_mul_conjTranspose {α : Type*
   have h' : Nᴴᴴ * Nᴴ = c • 1 := by simpa only [Matrix.conjTranspose_conjTranspose] using h
   simpa only [Matrix.conjTranspose_conjTranspose] using hfwd Nᴴ h'
 
-/-- Balanced mirroring equivalence: for any balanced bipartition
-`A.card = (Finset.univ \ A).card` of a uniform-spin tensor, `(I_A)† I_A = l • 1` is equivalent
-to `(I_{Aᶜ})† I_{Aᶜ} = l • 1`. -/
 theorem bipartitionOp_compl_adjoint_comp_iff_of_card_eq {n d : ℕ}
     (A : Finset (Fin n)) (hcard : A.card = (Finset.univ \ A).card)
     (I : EuclideanSpace ℂ (Fin n → Fin (d + 1))) (l : ℂ) :
@@ -1336,8 +1206,6 @@ theorem bipartitionOp_compl_adjoint_comp_iff_of_card_eq {n d : ℕ}
   rw [← hN_gram, matrix_conjTranspose_mul_eq_smul_iff_mul_conjTranspose, hNN_MM, hc_sub2,
     hMc_gram, hc_sub1]
 
-/-- Balanced mirroring equivalence on `Fin (2 * (m + 1))`: for `A.card = m + 1`,
-`(I_A)† I_A = l • 1 ↔ (I_{Aᶜ})† I_{Aᶜ} = l • 1`. -/
 theorem bipartitionOp_compl_adjoint_comp_iff {m d : ℕ}
     (A : Finset (Fin (2 * (m + 1)))) (hA : A.card = m + 1)
     (I : EuclideanSpace ℂ (Fin (2 * (m + 1)) → Fin (d + 1))) (l : ℂ) :
@@ -1350,13 +1218,10 @@ theorem bipartitionOp_compl_adjoint_comp_iff {m d : ℕ}
     omega
   exact bipartitionOp_compl_adjoint_comp_iff_of_card_eq A hcard I l
 
-/-- The `m + 2` leg permutations tested on `2 * (m + 1)` qubits in the iterative repartition
-procedure: `0 ↦ 1`, and `k.succ ↦ Equiv.swap m (2 * m + 1 - k)`. -/
 def algIPTPerm (m : ℕ) : Fin (m + 2) → Equiv.Perm (Fin ((m + 1) + (m + 1))) :=
   Fin.cases 1 fun k : Fin (m + 1) ↦
     Equiv.swap ⟨m, by omega⟩ ⟨2 * m + 1 - k.val, by omega⟩
 
-/-- Definitional expansion of `algIPTPerm`. -/
 theorem algIPTPerm_def (m : ℕ) :
     algIPTPerm m =
       Fin.cases 1 fun k : Fin (m + 1) ↦
@@ -1376,10 +1241,6 @@ theorem algIPTPerm_sq_eq_one (m : ℕ) (r : Fin (m + 2)) :
   | zero => simp
   | succ k => simp [algIPTPerm_succ, Equiv.swap_mul_self]
 
-/-- Iterative repartition constraint predicate: a vector `c : BridgeIndex m m → ℂ` satisfies
-the algorithm conditions if there exists a common scale `l : ℝ` such that for every
-`r : Fin (m + 2)`, `repartMatrix m m (algIPTPerm m r) *ᵥ c` solves the balanced master
-equations with scale `l`. -/
 def SatisfiesAlgIPT (m : ℕ) (c : BridgeIndex m m → ℂ) : Prop :=
   ∃ l : ℝ, ∀ (r : Fin (m + 2)) (d : ℕ) (j j' : SpinPath m d),
     ∑ k : SpinPath m d,
@@ -1388,7 +1249,6 @@ def SatisfiesAlgIPT (m : ℕ) (c : BridgeIndex m m → ℂ) : Prop :=
         (thetaVal k : ℂ) =
       if j = j' then (l : ℂ) * (((d : ℂ) + 1) ^ 2 / (thetaVal j : ℂ)) else 0
 
-/-- Definitional expansion of `SatisfiesAlgIPT`. -/
 theorem satisfiesAlgIPT_def (m : ℕ) (c : BridgeIndex m m → ℂ) :
     SatisfiesAlgIPT m c =
       (∃ l : ℝ, ∀ (r : Fin (m + 2)) (d : ℕ) (j j' : SpinPath m d),
@@ -1408,8 +1268,6 @@ theorem satisfiesAlgIPT_iff (m : ℕ) (c : BridgeIndex m m → ℂ) :
             (thetaVal k : ℂ) =
           if j = j' then (l : ℂ) * (((d : ℂ) + 1) ^ 2 / (thetaVal j : ℂ)) else 0 := Iff.rfl
 
-/-- Necessity of the iterative repartition conditions: the standard bridge coefficients of any
-`SU(2)`-invariant perfect `2 * (m + 1)`-qubit tensor satisfy `SatisfiesAlgIPT`. -/
 theorem IsInvariantPerfectTensor.satisfiesAlgIPT {m : ℕ}
     {I : EuclideanSpace ℂ (Fin ((m + 1) + (m + 1)) → Fin 2)}
     (hI : IsInvariantPerfectTensor (fun _ ↦ stdSpinHalf) I) :
@@ -1430,9 +1288,6 @@ theorem IsInvariantPerfectTensor.satisfiesAlgIPT {m : ℕ}
   have hmaster := (stdBipartitionOp_adjoint_comp_eq_smul_iff_master hperm_inv l).mp hlr d j j'
   rwa [stdBridgeCoeff_permuteTensor_eq σ hI_inv] at hmaster
 
-/-- Termination soundness of the iterative repartition procedure: if no nonzero coefficient
-vector satisfies `SatisfiesAlgIPT m`, then every `SU(2)`-invariant perfect `2 * (m + 1)`-qubit
-tensor vanishes identically. -/
 theorem eq_zero_of_no_nonzero_satisfiesAlgIPT (m : ℕ)
     (hno : ∀ c : BridgeIndex m m → ℂ, SatisfiesAlgIPT m c → c = 0)
     {I : EuclideanSpace ℂ (Fin ((m + 1) + (m + 1)) → Fin 2)}

@@ -26,50 +26,8 @@ public import Mathlib.Order.Antichain
 public import PhysProof.ThirdParty.DeepMind.ConstructorTheory.ConceivableTasks
 import Mathlib.Tactic.FinCases
 
-/-!
-# Attributes as States and Coarse-Grained Process Theories
+/-! Attributes as States and Coarse-Grained Process Theories — Formalization of Section 4 ("Attributes as states", `arXiv:2401.05364v1`, lines 448–620) under. -/
 
-Formalization of Section 4 ("Attributes as states", `arXiv:2401.05364v1`, lines 448–620) under
-standard Lean axioms. Observable macrostates of `X` are inclusion antichains `Xbar : Set (Set X)`,
-and each `A : ofType X ⟶ ofType Y` induces `coarseGrainTask A Xbar Ybar` (`S ⊆ A.rel.preimage T`).
-
-## Main declarations
-* `IsAttrAntichain`, `IsNonemptyAttrAntichain`, `isAttrAntichain_iff_isAntichain`,
-  `coarseGrainTask`, `mem_coarseGrainTask_rel_iff_preimage`, `mem_coarseGrainTask_rel`.
-* `partialIdRel`, `restrictAttrs`, `sUnionAttrEquiv`, `coarseGrainHomSet_eq_sUnion_restriction`.
-* `coarseGrainTask_id_eq_id_iff`, `attrTensor`, `unitAttrAntichain`, `prodSetEquivAttrTensor`,
-  `coarseGrainTask_comp_subset`, `coarseGrainTask_tensorHom_subset`,
-  `mem_coarseGrainTask_tensorHom_iff_of_nonempty`, `coarseGrainTask_tensorHom_eq`.
-* `CoarseObj`, `IsSingleStepCoarseHom`, `IsCoarseHom`, `CoarseGrainedCat`, `singletonAntichain`,
-  `singletonEmbedding`, `forgetCoarseToRel`, `singletonCompForgetIso`,
-  `singletonCompForgetBraidedIso`.
-* `singleStepCoarse_not_closed_comp`, `coarseGrain_comp_not_wellDefined_on_reps`,
-  `setSubSMC_coarseHomSet_ambient_dependent`, `emptyAttr_counterexample_remark_4_5`.
-
-## Source correspondence
-* Definitions 4.1–4.2 (lines 457–479): `IsAttrAntichain`, `IsNonemptyAttrAntichain`,
-  `coarseGrainTask`, `mem_coarseGrainTask_rel`.
-* Proposition 4.3 (lines 487–582): `partialIdRel`, `subset_relDagger_iff_partialIdRel`,
-  `coarseGrainHomSet_eq_sUnion_restriction`, `coarseGrainTask_id_eq_id_iff`, `attrTensor`,
-  `unitAttrAntichain`, `coarseGrainTask_comp_subset`, `CoarseObj`, `IsCoarseHom`,
-  `CoarseGrainedCat`.
-* Remarks 4.4–4.5 (lines 584–619): `singletonAntichain`, `singletonEmbedding`,
-  `mem_coarseGrainTask_tensorHom_iff_of_nonempty`, `forgetCoarseToRel`, `singletonCompForgetIso`,
-  `singletonCompForgetBraidedIso`.
-
-## Formalization Notes
-* Proposition 4.3 (lines 500–509, 577–578, `arXiv:2401.05364v1`): single-step coarse-grainings are
-  not closed under composition (`singleStepCoarse_not_closed_comp`) and representative composition
-  is ill-defined (`coarseGrain_comp_not_wellDefined_on_reps`); `IsCoarseHom` closes under
-  composition, and pairwise disjoint nonempty antichains in `conceivableTasksSubSMC` are
-  single-step closed (`IsSingleStepCoarseHom.comp_conceivableTasks_of_pairwise_disjoint`).
-* Proposition 4.3 (lines 527–556): support restriction holds in `RelCat`
-  (`coarseGrainHomSet_eq_sUnion_restriction`) but fails in `setSubSMC`
-  (`setSubSMC_coarseHomSet_ambient_dependent`); `CoarseObj D` bundles `carrier`.
-* Definition 4.1 & Remark 4.5 (lines 457–462, 607–619): `{∅}` breaks reverse tensor preimages and
-  lax naturality (`emptyAttr_counterexample_remark_4_5`); `IsNonemptyAttrAntichain` makes
-  `prodSetEquivAttrTensor` invertible and `forgetCoarseToRel D` strong braided monoidal.
--/
 public section
 namespace Papers.arxiv_2401_05364
 open CategoryTheory MonoidalCategory
@@ -77,14 +35,11 @@ universe u
 private theorem pair_mem_prod {α β : Type u} {s : Set α} {t : Set β} {a : α} {b : β} :
     (a, b) ∈ s ×ˢ t ↔ a ∈ s ∧ b ∈ t := Iff.rfl
 
-/-! ### Antichains of Attributes and Coarse-Grained Tasks -/
-/-- Inclusion antichain of attributes (`S ⊆ T → S = T`). -/
 def IsAttrAntichain {X : Type u} (Xbar : Set (Set X)) : Prop :=
   ∀ ⦃S : Set X⦄, S ∈ Xbar → ∀ ⦃T : Set X⦄, T ∈ Xbar → S ⊆ T → S = T
 theorem isAttrAntichain_def {X : Type u} (Xbar : Set (Set X)) :
     IsAttrAntichain Xbar ↔ ∀ ⦃S : Set X⦄, S ∈ Xbar → ∀ ⦃T : Set X⦄, T ∈ Xbar → S ⊆ T → S = T :=
   Iff.rfl
-/-- `IsAttrAntichain Xbar` is equivalent to Mathlib's `IsAntichain (· ⊆ ·) Xbar`. -/
 theorem isAttrAntichain_iff_isAntichain {X : Type u} (Xbar : Set (Set X)) :
     IsAttrAntichain Xbar ↔ IsAntichain (· ⊆ ·) Xbar :=
   ⟨fun h _ hS _ hT hne hsub => hne (h hS hT hsub), fun h _ hS _ hT hsub => h.eq hS hT hsub⟩
@@ -93,12 +48,10 @@ theorem isAttrAntichain_iff_isAntichain {X : Type u} (Xbar : Set (Set X)) :
 @[simp] theorem isAttrAntichain_singleton {X : Type u} (S : Set X) :
     IsAttrAntichain ({S} : Set (Set X)) :=
   fun _ hA _ hB _ => (Set.mem_singleton_iff.mp hA).trans (Set.mem_singleton_iff.mp hB).symm
-/-- If an inclusion antichain `Xbar` contains `∅`, then `Xbar = {∅}` since `∅ ⊆ S` for all `S`. -/
 theorem IsAttrAntichain.eq_singleton_empty_of_empty_mem {X : Type u} {Xbar : Set (Set X)}
     (h : IsAttrAntichain Xbar) (h0 : ∅ ∈ Xbar) : Xbar = {∅} :=
   Set.ext fun S => ⟨fun hS => Set.mem_singleton_iff.mpr (h h0 hS (Set.empty_subset S)).symm,
     fun hS => Set.mem_singleton_iff.mp hS ▸ h0⟩
-/-- Inclusion antichain consisting exclusively of nonempty subsets of `X`. -/
 def IsNonemptyAttrAntichain {X : Type u} (Xbar : Set (Set X)) : Prop :=
   IsAttrAntichain Xbar ∧ ∀ ⦃S : Set X⦄, S ∈ Xbar → S.Nonempty
 theorem isNonemptyAttrAntichain_def {X : Type u} (Xbar : Set (Set X)) :
@@ -113,7 +66,6 @@ theorem IsNonemptyAttrAntichain.empty_not_mem {X : Type u} {Xbar : Set (Set X)}
 theorem isNonemptyAttrAntichain_singleton {X : Type u} {S : Set X} (hS : S.Nonempty) :
     IsNonemptyAttrAntichain ({S} : Set (Set X)) :=
   ⟨isAttrAntichain_singleton S, fun _ hT => Set.mem_singleton_iff.mp hT ▸ hS⟩
-/-- Coarse-grained task `ofType ↥Xbar ⟶ ofType ↥Ybar` induced by `A : ofType X ⟶ ofType Y`. -/
 def coarseGrainTask {X Y : Type u} (A : ofType X ⟶ ofType Y)
     (Xbar : Set (Set X)) (Ybar : Set (Set Y)) : ofType ↥Xbar ⟶ ofType ↥Ybar :=
   mkRel {(S, T) : ↥Xbar × ↥Ybar | (attrRel S.1).rel ⊆ (attrRel T.1 ≫ relDagger A).rel}
@@ -121,7 +73,6 @@ theorem coarseGrainTask_def {X Y : Type u} (A : ofType X ⟶ ofType Y)
     (Xbar : Set (Set X)) (Ybar : Set (Set Y)) : coarseGrainTask A Xbar Ybar =
       mkRel {(S, T) : ↥Xbar × ↥Ybar | (attrRel S.1).rel ⊆ (attrRel T.1 ≫ relDagger A).rel} := by
   rfl
-/-- `S` is related to `T` by `coarseGrainTask A Xbar Ybar` iff `S.1 ⊆ A.rel.preimage T.1`. -/
 theorem mem_coarseGrainTask_rel_iff_preimage {X Y : Type u} (A : ofType X ⟶ ofType Y)
     (Xbar : Set (Set X)) (Ybar : Set (Set Y)) (S : ↥Xbar) (T : ↥Ybar) :
     (S, T) ∈ (coarseGrainTask A Xbar Ybar).rel ↔ S.1 ⊆ A.rel.preimage T.1 := by
@@ -130,7 +81,6 @@ theorem mem_coarseGrainTask_rel_iff_preimage {X Y : Type u} (A : ofType X ⟶ of
       (h ((mem_attrRel_rel S.1 PUnit.unit x).mpr hx)),
     fun h ⟨u, x⟩ hx => (mem_attrRel_rel (A.rel.preimage T.1) u x).mpr
       (h ((mem_attrRel_rel S.1 u x).mp hx))⟩
-/-- `(S, T) ∈ (coarseGrainTask A Xbar Ybar).rel` iff every `x ∈ S.1` has an `A`-output in `T.1`. -/
 @[simp, grind =] theorem mem_coarseGrainTask_rel {X Y : Type u} (A : ofType X ⟶ ofType Y)
     (Xbar : Set (Set X)) (Ybar : Set (Set Y)) (S : ↥Xbar) (T : ↥Ybar) :
     (S, T) ∈ (coarseGrainTask A Xbar Ybar).rel ↔ ∀ x ∈ S.1, ∃ y ∈ T.1, (x, y) ∈ A.rel := by
@@ -138,8 +88,6 @@ theorem mem_coarseGrainTask_rel_iff_preimage {X Y : Type u} (A : ofType X ⟶ of
   exact ⟨fun h x hx => let ⟨y, hy, hxy⟩ := h hx; ⟨y, hy, hxy⟩,
     fun h x hx => let ⟨y, hy, hxy⟩ := h x hx; ⟨y, hy, hxy⟩⟩
 
-/-! ### Carrier Restriction to Support Unions in `RelCat` -/
-/-- The partial identity relation $\pi_{X'} : X \to X$ supported on `X' : Set X`. -/
 def partialIdRel {X : Type u} (X' : Set X) : ofType X ⟶ ofType X :=
   mkRel {(x₁, x₂) | x₁ = x₂ ∧ x₁ ∈ X'}
 theorem partialIdRel_def {X : Type u} (X' : Set X) :
@@ -164,7 +112,6 @@ theorem partialIdRel_def {X : Type u} (X' : Set X) :
       exact (mem_comp_rel (partialIdRel X') (partialIdRel X') x₁ x₁).mpr
         ⟨x₁, (mem_partialIdRel_rel X' x₁ x₁).mpr ⟨rfl, hx⟩,
           (mem_partialIdRel_rel X' x₁ x₁).mpr ⟨rfl, hx⟩⟩⟩
-/-- Preimage inclusion equivalences under `partialIdRel` when `S ⊆ X'` and `T ⊆ Y'`. -/
 theorem subset_relDagger_iff_partialIdRel {X Y : Type u} (A : ofType X ⟶ ofType Y)
     {X' : Set X} {Y' : Set Y} {S : Set X} {T : Set Y} (hS : S ⊆ X') (hT : T ⊆ Y') :
     ((attrRel S).rel ⊆ (attrRel T ≫ relDagger A).rel ↔
@@ -187,7 +134,6 @@ theorem subset_relDagger_iff_partialIdRel {X Y : Type u} (A : ofType X ⟶ ofTyp
       fun hy => (mem_comp_rel (attrRel T) (partialIdRel Y') u y).mpr
         ⟨y, hy, (mem_partialIdRel_rel Y' y y).mpr ⟨rfl, hT ((mem_attrRel_rel T u y).mp hy)⟩⟩⟩
   exact ⟨h₁', h₁'.trans (by simp only [reassoc_of% hT_eq])⟩
-/-- Coarse-graining `A` is invariant under `partialIdRel` when `⋃₀ Xbar ⊆ X', ⋃₀ Ybar ⊆ Y'`. -/
 theorem coarseGrainTask_partialIdRel_eq {X Y : Type u} (A : ofType X ⟶ ofType Y)
     {Xbar : Set (Set X)} {Ybar : Set (Set Y)} {X' : Set X} {Y' : Set Y}
     (hX : ⋃₀ Xbar ⊆ X') (hY : ⋃₀ Ybar ⊆ Y') :
@@ -205,7 +151,6 @@ theorem coarseGrainTask_partialIdRel_eq {X Y : Type u} (A : ofType X ⟶ ofType 
         ⟨x, (mem_partialIdRel_rel X' x x).mpr ⟨rfl, hX ⟨S.1, S.2, hx⟩⟩,
           (mem_comp_rel A (partialIdRel Y') x y).mpr
             ⟨y, hxy, (mem_partialIdRel_rel Y' y y).mpr ⟨rfl, hY ⟨T.1, T.2, hy⟩⟩⟩⟩⟩
-/-- Restriction of `Xbar : Set (Set X)` to `X' : Set X` along `Subtype.val : ↥X' → X`. -/
 def restrictAttrs {X : Type u} (X' : Set X) (Xbar : Set (Set X)) : Set (Set ↥X') :=
   Set.preimage Subtype.val '' Xbar
 theorem restrictAttrs_def {X : Type u} (X' : Set X) (Xbar : Set (Set X)) :
@@ -213,7 +158,6 @@ theorem restrictAttrs_def {X : Type u} (X' : Set X) (Xbar : Set (Set X)) :
 @[simp, grind =] theorem mem_restrictAttrs_iff {X : Type u} (X' : Set X) (Xbar : Set (Set X))
     (U : Set ↥X') : U ∈ restrictAttrs X' Xbar ↔ ∃ S ∈ Xbar, Subtype.val ⁻¹' S = U := by
   rw [restrictAttrs_def]; rfl
-/-- When `⋃₀ Xbar ⊆ X'`, `U ∈ restrictAttrs X' Xbar` iff `Subtype.val '' U ∈ Xbar`. -/
 theorem mem_restrictAttrs_iff_image_mem {X : Type u} {X' : Set X} {Xbar : Set (Set X)}
     (hX : ⋃₀ Xbar ⊆ X') (U : Set ↥X') :
     U ∈ restrictAttrs X' Xbar ↔ Subtype.val '' U ∈ Xbar := by
@@ -225,7 +169,6 @@ theorem mem_restrictAttrs_iff_image_mem {X : Type u} {X' : Set X} {Xbar : Set (S
       exists_eq_right_right]
     exact ⟨fun ⟨hx, _⟩ => hx, fun hx => ⟨hx, hX ⟨S, hS, hx⟩⟩⟩
   rwa [himg]
-/-- Canonical bijection between `↥Xbar` and `↥(restrictAttrs (⋃₀ Xbar) Xbar)`. -/
 def sUnionAttrEquiv {X : Type u} (Xbar : Set (Set X)) :
     ↥Xbar ≃ ↥(restrictAttrs (⋃₀ Xbar) Xbar) where
   toFun S := ⟨Subtype.val ⁻¹' S.1, by rw [mem_restrictAttrs_iff]; exact ⟨S.1, S.2, rfl⟩⟩
@@ -240,7 +183,6 @@ def sUnionAttrEquiv {X : Type u} (Xbar : Set (Set X)) :
 @[simp] theorem sUnionAttrEquiv_symm_coe {X : Type u} (Xbar : Set (Set X))
     (U : ↥(restrictAttrs (⋃₀ Xbar) Xbar)) :
     ((sUnionAttrEquiv Xbar).symm U).1 = Subtype.val '' U.1 := by rfl
-/-- Isomorphism in `RelCat` induced by `e : α ≃ β` via `RelCat.graphFunctor`. -/
 def equivToRelIso {α β : Type u} (e : α ≃ β) : ofType α ≅ ofType β :=
   RelCat.graphFunctor.mapIso
     { hom := TypeCat.ofHom e, inv := TypeCat.ofHom e.symm
@@ -254,10 +196,8 @@ theorem mem_equivToRelIso_hom_rel {α β : Type u} (e : α ≃ β) (a : α) (b :
     (a, b) ∈ (equivToRelIso e).hom.rel ↔ e a = b := by rfl
 theorem mem_equivToRelIso_inv_rel {α β : Type u} (e : α ≃ β) (b : β) (a : α) :
     (b, a) ∈ (equivToRelIso e).inv.rel ↔ e.symm b = a := by rfl
-/-- Isomorphism identifying `ofType ↥Xbar` with `ofType ↥(restrictAttrs (⋃₀ Xbar) Xbar)`. -/
 def sUnionAttrIso {X : Type u} (Xbar : Set (Set X)) :
     ofType ↥Xbar ≅ ofType ↥(restrictAttrs (⋃₀ Xbar) Xbar) := equivToRelIso (sUnionAttrEquiv Xbar)
-/-- In `RelCat`, coarse-grained hom-sets from `X → Y` match those from `↥(⋃₀ Xbar) → ↥(⋃₀ Ybar)`. -/
 theorem coarseGrainHomSet_eq_sUnion_restriction {X Y : Type u}
     (Xbar : Set (Set X)) (Ybar : Set (Set Y)) :
     {coarseGrainTask A Xbar Ybar | A : ofType X ⟶ ofType Y} =
@@ -283,12 +223,10 @@ theorem coarseGrainHomSet_eq_sUnion_restriction {X Y : Type u}
   exact ⟨fun h x hx => let ⟨y, hy, _, _, hxy⟩ := h x hx; ⟨y, hy, hxy⟩,
     fun h x hx => let ⟨y, hy, hxy⟩ := h x hx; ⟨y, hy, x.2, y.2, hxy⟩⟩
 
-/-! ### Unconditional Coarse-Graining Identities, Attribute Tensor Product, and Coherences -/
 @[grind =] theorem mem_coarseGrainTask_id_rel {X : Type u} (Xbar : Set (Set X))
     (S T : ↥Xbar) : (S, T) ∈ (coarseGrainTask (𝟙 (ofType X)) Xbar Xbar).rel ↔ S.1 ⊆ T.1 := by
   simp only [mem_coarseGrainTask_rel, RelCat.Hom.rel_id, mem_id_rel_ofType]
   exact ⟨fun h x hx => let ⟨y, hy, hxy⟩ := h x hx; hxy.symm ▸ hy, fun h x hx => ⟨x, h hx, rfl⟩⟩
-/-- Coarse-graining `𝟙 (ofType X)` yields `𝟙 (ofType ↥Xbar)` iff `Xbar` is an antichain. -/
 theorem coarseGrainTask_id_eq_id_iff {X : Type u} (Xbar : Set (Set X)) :
     coarseGrainTask (𝟙 (ofType X)) Xbar Xbar = 𝟙 (ofType ↥Xbar) ↔ IsAttrAntichain Xbar := by
   refine ⟨fun h S hS T hT hST => ?_, fun h => ofType_hom_ext fun S T =>
@@ -300,7 +238,6 @@ theorem coarseGrainTask_id_eq_id_iff {X : Type u} (Xbar : Set (Set X)) :
 theorem coarseGrainTask_id_of_isAttrAntichain {X : Type u} {Xbar : Set (Set X)}
     (hX : IsAttrAntichain Xbar) : coarseGrainTask (𝟙 (ofType X)) Xbar Xbar = 𝟙 (ofType ↥Xbar) :=
   (coarseGrainTask_id_eq_id_iff Xbar).mpr hX
-/-- Parallel product $\bar{X} \boxtimes \bar{Y}$ of two attribute families. -/
 def attrTensor {X Y : Type u} (Xbar : Set (Set X)) (Ybar : Set (Set Y)) : Set (Set (X × Y)) :=
   Set.image2 (· ×ˢ ·) Xbar Ybar
 theorem attrTensor_def {X Y : Type u} (Xbar : Set (Set X)) (Ybar : Set (Set Y)) :
@@ -309,7 +246,6 @@ theorem attrTensor_def {X Y : Type u} (Xbar : Set (Set X)) (Ybar : Set (Set Y)) 
     (Ybar : Set (Set Y)) (U : Set (X × Y)) :
     U ∈ attrTensor Xbar Ybar ↔ ∃ S ∈ Xbar, ∃ T ∈ Ybar, S ×ˢ T = U := by
   rw [attrTensor_def]; exact Set.mem_image2
-/-- Canonical attribute antichain $\bar{1} = \{\{*\} \}$ on the monoidal unit `PUnit`. -/
 def unitAttrAntichain : Set (Set PUnit.{u + 1}) := {Set.univ}
 theorem unitAttrAntichain_def : unitAttrAntichain.{u} = {Set.univ} := by rfl
 @[simp, grind =] theorem mem_unitAttrAntichain_iff (S : Set PUnit.{u + 1}) :
@@ -320,7 +256,6 @@ theorem isNonemptyAttrAntichain_unitAttrAntichain :
   isNonemptyAttrAntichain_singleton ⟨PUnit.unit, trivial⟩
 theorem isAttrAntichain_unitAttrAntichain : IsAttrAntichain unitAttrAntichain.{u} :=
   isNonemptyAttrAntichain_unitAttrAntichain.isAttrAntichain
-/-- Inclusion antichains are closed under `attrTensor`. -/
 theorem IsAttrAntichain.attrTensor {X Y : Type u} {Xbar : Set (Set X)} {Ybar : Set (Set Y)}
     (hX : IsAttrAntichain Xbar) (hY : IsAttrAntichain Ybar) :
     IsAttrAntichain (attrTensor Xbar Ybar) := by
@@ -335,7 +270,6 @@ theorem IsAttrAntichain.attrTensor {X Y : Type u} {Xbar : Set (Set X)} {Ybar : S
       subst hT₂_eq; simp
     · rw [hX hS₁ hS₂ (fun x hx => (pair_mem_prod.mp (hsub (pair_mem_prod.mpr ⟨hx, hy₀⟩))).1),
         hY hT₁ hT₂ (fun y hy => (pair_mem_prod.mp (hsub (pair_mem_prod.mpr ⟨hx₀, hy⟩))).2)]
-/-- Nonempty-attribute antichains are closed under `attrTensor`. -/
 theorem IsNonemptyAttrAntichain.attrTensor {X Y : Type u}
     {Xbar : Set (Set X)} {Ybar : Set (Set Y)}
     (hX : IsNonemptyAttrAntichain Xbar) (hY : IsNonemptyAttrAntichain Ybar) :
@@ -354,13 +288,11 @@ private theorem prod_eq_prod_of_nonempty {X Y : Type u} {S₁ S₂ : Set X} {T�
   · have hm : (x, y₂) ∈ S₂ ×ˢ T₂ := pair_mem_prod.mpr ⟨hx, hy₂⟩; rw [← h] at hm; exact hm.1
   · have hm : (x₁, y) ∈ S₁ ×ˢ T₁ := pair_mem_prod.mpr ⟨hx₁, hy⟩; rw [h] at hm; exact hm.2
   · have hm : (x₂, y) ∈ S₂ ×ˢ T₂ := pair_mem_prod.mpr ⟨hx₂, hy⟩; rw [← h] at hm; exact hm.2
-/-- Place `S ×ˢ T` inside `↥(attrTensor Xbar Ybar)`. -/
 def mkAttrTensorElem {X Y : Type u} {Xbar : Set (Set X)} {Ybar : Set (Set Y)}
     (S : ↥Xbar) (T : ↥Ybar) : ↥(attrTensor Xbar Ybar) :=
   ⟨S.1 ×ˢ T.1, (mem_attrTensor_iff Xbar Ybar _).mpr ⟨S.1, S.2, T.1, T.2, rfl⟩⟩
 @[simp] theorem mkAttrTensorElem_coe {X Y : Type u} {Xbar : Set (Set X)} {Ybar : Set (Set Y)}
     (S : ↥Xbar) (T : ↥Ybar) : (mkAttrTensorElem S T).1 = S.1 ×ˢ T.1 := by rfl
-/-- Bijection `↥Xbar × ↥Ybar ≃ ↥(attrTensor Xbar Ybar)` for families of nonempty attributes. -/
 noncomputable def prodSetEquivAttrTensor {X Y : Type u} {Xbar : Set (Set X)} {Ybar : Set (Set Y)}
     (hX : ∀ ⦃S : Set X⦄, S ∈ Xbar → S.Nonempty) (hY : ∀ ⦃T : Set Y⦄, T ∈ Ybar → T.Nonempty) :
     ↥Xbar × ↥Ybar ≃ ↥(attrTensor Xbar Ybar) :=
@@ -375,7 +307,6 @@ noncomputable def prodSetEquivAttrTensor {X Y : Type u} {Xbar : Set (Set X)} {Yb
 @[simp] theorem prodSetEquivAttrTensor_coe {X Y : Type u} {Xbar : Set (Set X)} {Ybar : Set (Set Y)}
     (hX : ∀ ⦃S : Set X⦄, S ∈ Xbar → S.Nonempty) (hY : ∀ ⦃T : Set Y⦄, T ∈ Ybar → T.Nonempty)
     (p : ↥Xbar × ↥Ybar) : (prodSetEquivAttrTensor hX hY p).1 = p.1.1 ×ˢ p.2.1 := by rfl
-/-- Canonical bijection `PUnit ≃ ↥unitAttrAntichain` sending `* ↦ Set.univ`. -/
 def punitEquivUnitAttrAntichain : PUnit.{u + 1} ≃ ↥unitAttrAntichain.{u} where
   toFun _ := ⟨Set.univ, (mem_unitAttrAntichain_iff Set.univ).mpr rfl⟩
   invFun _ := PUnit.unit
@@ -383,7 +314,6 @@ def punitEquivUnitAttrAntichain : PUnit.{u + 1} ≃ ↥unitAttrAntichain.{u} whe
   right_inv S := Subtype.ext ((mem_unitAttrAntichain_iff S.1).mp S.2).symm
 @[simp] theorem punitEquivUnitAttrAntichain_coe (u : PUnit.{u + 1}) :
     (punitEquivUnitAttrAntichain.{u} u).1 = Set.univ := by rfl
-/-- Graph morphism `ofType ↥Xbar ⊗ ofType ↥Ybar ⟶ ofType ↥(attrTensor Xbar Ybar)`. -/
 def attrTensorHom {X Y : Type u} (Xbar : Set (Set X)) (Ybar : Set (Set Y)) :
     ofType ↥Xbar ⊗ ofType ↥Ybar ⟶ ofType ↥(attrTensor Xbar Ybar) :=
   RelCat.graphFunctor.map (TypeCat.ofHom fun p : ↥Xbar × ↥Ybar => mkAttrTensorElem p.1 p.2)
@@ -392,16 +322,12 @@ def attrTensorHom {X Y : Type u} (Xbar : Set (Set X)) (Ybar : Set (Set Y)) :
     (S : ↥Xbar) (T : ↥Ybar) (U : ↥(attrTensor Xbar Ybar)) :
     ((S, T), U) ∈ (attrTensorHom Xbar Ybar).rel ↔ S.1 ×ˢ T.1 = U.1 := by
   change mkAttrTensorElem S T = U ↔ S.1 ×ˢ T.1 = U.1; rw [Subtype.ext_iff, mkAttrTensorElem_coe]
-/-- Isomorphism `ofType ↥Xbar ⊗ ofType ↥Ybar ≅ ofType ↥(attrTensor Xbar Ybar)` for nonempty
-attributes. -/
 noncomputable def attrTensorIso {X Y : Type u} {Xbar : Set (Set X)} {Ybar : Set (Set Y)}
     (hX : ∀ ⦃S : Set X⦄, S ∈ Xbar → S.Nonempty) (hY : ∀ ⦃T : Set Y⦄, T ∈ Ybar → T.Nonempty) :
     ofType ↥Xbar ⊗ ofType ↥Ybar ≅ ofType ↥(attrTensor Xbar Ybar) :=
   equivToRelIso (prodSetEquivAttrTensor hX hY)
-/-- Isomorphism `𝟙_ RelCat ≅ ofType ↥unitAttrAntichain` in `RelCat`. -/
 def unitAttrIso : 𝟙_ RelCat.{u} ≅ ofType ↥unitAttrAntichain.{u} :=
   equivToRelIso punitEquivUnitAttrAntichain.{u}
-/-- Unconditional sequential inclusion for coarse-grained tasks. -/
 theorem coarseGrainTask_comp_subset {X Y Z : Type u} (A : ofType X ⟶ ofType Y)
     (B : ofType Y ⟶ ofType Z) (Xbar : Set (Set X)) (Ybar : Set (Set Y)) (Zbar : Set (Set Z)) :
     (coarseGrainTask A Xbar Ybar ≫ coarseGrainTask B Ybar Zbar).rel ⊆
@@ -411,7 +337,6 @@ theorem coarseGrainTask_comp_subset {X Y Z : Type u} (A : ofType X ⟶ ofType Y)
   obtain ⟨y, hy, hxy⟩ := (mem_coarseGrainTask_rel A Xbar Ybar S T).mp hST x hx
   obtain ⟨z, hz, hyz⟩ := (mem_coarseGrainTask_rel B Ybar Zbar T U).mp hTU y hy
   exact ⟨z, hz, (mem_comp_rel A B x z).mpr ⟨y, hxy, hyz⟩⟩
-/-- Unconditional parallel inclusion for coarse-grained tasks along `attrTensorHom`. -/
 theorem coarseGrainTask_tensorHom_subset {X Y Z W : Type u}
     (A : ofType X ⟶ ofType Y) (B : ofType Z ⟶ ofType W)
     (Xbar : Set (Set X)) (Ybar : Set (Set Y)) (Zbar : Set (Set Z)) (Wbar : Set (Set W)) :
@@ -429,7 +354,6 @@ theorem coarseGrainTask_tensorHom_subset {X Y Z W : Type u}
   obtain ⟨y, hy, hxy⟩ := (mem_coarseGrainTask_rel A Xbar Ybar S U).mp hSU x hx
   obtain ⟨w, hw, hzw⟩ := (mem_coarseGrainTask_rel B Zbar Wbar T V).mp hTV z hz
   exact ⟨(y, w), hUVQ ▸ pair_mem_prod.mpr ⟨hy, hw⟩, (mem_tensorHom_rel A B x z y w).mpr ⟨hxy, hzw⟩⟩
-/-- For nonempty `S, T`, `S ×ˢ T ⊆ (A ⊗ₘ B).rel.preimage (U ×ˢ V)` iff both factor bounds hold. -/
 theorem mem_coarseGrainTask_tensorHom_iff_of_nonempty {X Y Z W : Type u}
     (A : ofType X ⟶ ofType Y) (B : ofType Z ⟶ ofType W)
     {S : Set X} {T : Set Z} (hS : S.Nonempty) (hT : T.Nonempty) (U : Set Y) (V : Set W) :
@@ -444,7 +368,6 @@ theorem mem_coarseGrainTask_tensorHom_iff_of_nonempty {X Y Z W : Type u}
   · rcases pair_mem_prod.mp hxz with ⟨hx, hz⟩
     obtain ⟨y, hy, hxy⟩ := hSU hx; obtain ⟨w, hw, hzw⟩ := hTV hz
     exact ⟨(y, w), pair_mem_prod.mpr ⟨hy, hw⟩, (mem_tensorHom_rel A B x z y w).mpr ⟨hxy, hzw⟩⟩
-/-- On nonempty attribute families, `coarseGrainTask (A ⊗ₘ B)` conjugates the tensor product. -/
 theorem coarseGrainTask_tensorHom_eq {X Y Z W : Type u}
     (A : ofType X ⟶ ofType Y) (B : ofType Z ⟶ ofType W)
     {Xbar : Set (Set X)} {Ybar : Set (Set Y)} {Zbar : Set (Set Z)} {Wbar : Set (Set W)}
@@ -472,7 +395,6 @@ theorem coarseGrainTask_tensorHom_eq {X Y Z W : Type u}
   cases ((prodSetEquivAttrTensor hX hZ).symm_apply_apply (S, T)).symm.trans hST
   cases (prodSetEquivAttrTensor hY hW).injective hEq
   exact (mem_tensorHom_rel _ _ S T U V).mp hUV
-/-- Coarse-graining `RelCat.graphFunctor.map f` into an antichain `Ybar` is the graph of `f ''`. -/
 theorem coarseGrainTask_graphFunctor_map_of_image_mem {X Y : Type u} (f : X → Y)
     {Xbar : Set (Set X)} {Ybar : Set (Set Y)}
     (hf : ∀ ⦃S : Set X⦄, S ∈ Xbar → f '' S ∈ Ybar) (hY : IsAttrAntichain Ybar) :
@@ -516,7 +438,6 @@ private theorem coarseGrainTask_equiv_eq {X Y : Type u} (f : X → Y)
   (coarseGrainTask_graphFunctor_map_of_image_mem f (fun S hS => hE ⟨S, hS⟩ ▸ (E ⟨S, hS⟩).2)
     hY).trans (congrArg (fun k => RelCat.graphFunctor.map (TypeCat.ofHom k))
       (funext fun P => Subtype.ext (hE P).symm))
-/-- Exact symmetry coarse-graining formula on nonempty attribute antichains. -/
 theorem coarseGrainTask_braiding_hom {X Y : Type u} {Xbar : Set (Set X)} {Ybar : Set (Set Y)}
     (hX : IsNonemptyAttrAntichain Xbar) (hY : IsNonemptyAttrAntichain Ybar) :
     coarseGrainTask (X := X × Y) (Y := Y × X) (β_ (ofType X) (ofType Y)).hom
@@ -528,7 +449,6 @@ theorem coarseGrainTask_braiding_hom {X Y : Type u} {Xbar : Set (Set X)} {Ybar :
       (Equiv.prodComm ↥Xbar ↥Ybar) (prodSetEquivAttrTensor hY.nonempty hX.nonempty)).symm
   obtain ⟨⟨S, T⟩, rfl⟩ := (prodSetEquivAttrTensor hX.nonempty hY.nonempty).surjective P
   simp [Set.image_swap_prod]
-/-- Exact inverse symmetry coarse-graining formula on nonempty attribute antichains. -/
 theorem coarseGrainTask_braiding_inv {X Y : Type u} {Xbar : Set (Set X)} {Ybar : Set (Set Y)}
     (hX : IsNonemptyAttrAntichain Xbar) (hY : IsNonemptyAttrAntichain Ybar) :
     coarseGrainTask (X := Y × X) (Y := X × Y) (β_ (ofType X) (ofType Y)).inv
@@ -536,7 +456,6 @@ theorem coarseGrainTask_braiding_inv {X Y : Type u} {Xbar : Set (Set X)} {Ybar :
       (attrTensorIso hY.nonempty hX.nonempty).inv ≫ (β_ (ofType ↥Xbar) (ofType ↥Ybar)).inv ≫
         (attrTensorIso hX.nonempty hY.nonempty).hom := by
   simp only [braiding_inv_eq_braiding_hom]; exact coarseGrainTask_braiding_hom hY hX
-/-- Exact forward associator coarse-graining formula on nonempty attribute antichains. -/
 theorem coarseGrainTask_associator_hom {X Y Z : Type u}
     {Xbar : Set (Set X)} {Ybar : Set (Set Y)} {Zbar : Set (Set Z)}
     (hX : IsNonemptyAttrAntichain Xbar) (hY : IsNonemptyAttrAntichain Ybar)
@@ -564,7 +483,6 @@ theorem coarseGrainTask_associator_hom {X Y Z : Type u}
   simp only [Equiv.trans_apply, Equiv.prodCongr_apply, Equiv.refl_apply, Prod.map_apply,
     Equiv.symm_apply_apply, Equiv.prodAssoc_apply, prodSetEquivAttrTensor_coe]
   ext ⟨x, y, z⟩; simp [Set.mem_image, Prod.exists, and_assoc]
-/-- Exact inverse associator coarse-graining formula on nonempty attribute antichains. -/
 theorem coarseGrainTask_associator_inv {X Y Z : Type u}
     {Xbar : Set (Set X)} {Ybar : Set (Set Y)} {Zbar : Set (Set Z)}
     (hX : IsNonemptyAttrAntichain Xbar) (hY : IsNonemptyAttrAntichain Ybar)
@@ -593,7 +511,6 @@ theorem coarseGrainTask_associator_inv {X Y Z : Type u}
   simp only [Equiv.trans_apply, Equiv.prodCongr_apply, Equiv.refl_apply, Prod.map_apply,
     Equiv.symm_apply_apply, Equiv.prodAssoc_symm_apply, prodSetEquivAttrTensor_coe]
   ext ⟨⟨x, y⟩, z⟩; simp [Set.mem_image, Prod.exists, and_assoc]
-/-- Exact left unitor forward coarse-graining formula on a nonempty attribute antichain. -/
 theorem coarseGrainTask_leftUnitor_hom {X : Type u} {Xbar : Set (Set X)}
     (hX : IsNonemptyAttrAntichain Xbar) :
     coarseGrainTask (X := PUnit.{u + 1} × X) (Y := X) (λ_ (ofType X)).hom
@@ -611,7 +528,6 @@ theorem coarseGrainTask_leftUnitor_hom {X : Type u} {Xbar : Set (Set X)}
   rw [Equiv.symm_apply_apply]; change S.1 = Prod.snd '' (U.1 ×ˢ S.1)
   rw [(mem_unitAttrAntichain_iff U.1).mp U.2]
   exact (Set.snd_image_prod ⟨PUnit.unit, Set.mem_univ _⟩ S.1).symm
-/-- Exact left unitor inverse coarse-graining formula on a nonempty attribute antichain. -/
 theorem coarseGrainTask_leftUnitor_inv {X : Type u} {Xbar : Set (Set X)}
     (hX : IsNonemptyAttrAntichain Xbar) :
     coarseGrainTask (X := X) (Y := PUnit.{u + 1} × X) (λ_ (ofType X)).inv
@@ -626,7 +542,6 @@ theorem coarseGrainTask_leftUnitor_inv {X : Type u} {Xbar : Set (Set X)}
       (congrArg (_ ≫ ·) (congrArg (· ≫ _)
         (whiskerRight_equivToRelIso punitEquivUnitAttrAntichain ↥Xbar).symm)))
   dsimp only [e1X]; ext ⟨u, x⟩; cases Subsingleton.elim u PUnit.unit; simp
-/-- Exact right unitor forward coarse-graining formula on a nonempty attribute antichain. -/
 theorem coarseGrainTask_rightUnitor_hom {X : Type u} {Xbar : Set (Set X)}
     (hX : IsNonemptyAttrAntichain Xbar) :
     coarseGrainTask (X := X × PUnit.{u + 1}) (Y := X) (ρ_ (ofType X)).hom
@@ -644,7 +559,6 @@ theorem coarseGrainTask_rightUnitor_hom {X : Type u} {Xbar : Set (Set X)}
   rw [Equiv.symm_apply_apply]; change S.1 = Prod.fst '' (S.1 ×ˢ U.1)
   rw [(mem_unitAttrAntichain_iff U.1).mp U.2]
   exact (Set.fst_image_prod S.1 ⟨PUnit.unit, Set.mem_univ _⟩).symm
-/-- Exact right unitor inverse coarse-graining formula on a nonempty attribute antichain. -/
 theorem coarseGrainTask_rightUnitor_inv {X : Type u} {Xbar : Set (Set X)}
     (hX : IsNonemptyAttrAntichain Xbar) :
     coarseGrainTask (X := X) (Y := X × PUnit.{u + 1}) (ρ_ (ofType X)).inv
@@ -660,14 +574,9 @@ theorem coarseGrainTask_rightUnitor_inv {X : Type u} {Xbar : Set (Set X)}
         (whiskerLeft_equivToRelIso ↥Xbar punitEquivUnitAttrAntichain).symm)))
   dsimp only [eX1]; ext ⟨x, u⟩; cases Subsingleton.elim u PUnit.unit; simp
 
-/-! ### The Symmetric Monoidal Category `CoarseGrainedCat D` -/
-/-- Coarse-grained object over `D`, bundling `carrier` and a nonempty-attribute antichain. -/
 structure CoarseObj (D : RelSubSMC.{u}) where
-  /-- The underlying substrate object in `D.objProp.FullSubcategory`. -/
   carrier : D.objProp.FullSubcategory
-  /-- The observable family of attributes on `asType carrier.obj`. -/
   attrs : Set (Set (asType carrier.obj))
-  /-- Nonempty-attribute antichain requirement on `attrs`. -/
   antichain : IsNonemptyAttrAntichain attrs
 namespace CoarseObj
 theorem isAttrAntichain {D : RelSubSMC.{u}} (U : CoarseObj D) : IsAttrAntichain U.attrs :=
@@ -675,7 +584,6 @@ theorem isAttrAntichain {D : RelSubSMC.{u}} (U : CoarseObj D) : IsAttrAntichain 
 theorem nonempty {D : RelSubSMC.{u}} (U : CoarseObj D) ⦃S : Set (asType U.carrier.obj)⦄
     (hS : S ∈ U.attrs) : S.Nonempty := U.antichain.nonempty hS
 end CoarseObj
-/-- Single-step coarse-grained task over `D`. -/
 def IsSingleStepCoarseHom (D : RelSubSMC.{u}) (U V : CoarseObj D)
     (R : ofType ↥U.attrs ⟶ ofType ↥V.attrs) : Prop :=
   ∃ f : U.carrier ⟶ V.carrier, D.homProp f ∧
@@ -690,8 +598,6 @@ theorem IsSingleStepCoarseHom.id (D : RelSubSMC.{u}) (U : CoarseObj D) :
     IsSingleStepCoarseHom D U U (𝟙 (ofType ↥U.attrs)) :=
   ⟨𝟙 U.carrier, D.homProp.id_mem U.carrier,
     (coarseGrainTask_id_of_isAttrAntichain U.isAttrAntichain).symm⟩
-/-- Over `conceivableTasksSubSMC`, relations between pairwise disjoint nonempty antichains are
-single-step. -/
 theorem isSingleStepCoarseHom_conceivableTasks_of_pairwise_disjoint
     {U W : CoarseObj conceivableTasksSubSMC.{u}}
     (hU : U.attrs.Pairwise Disjoint) (hW : W.attrs.Pairwise Disjoint)
@@ -711,14 +617,12 @@ theorem isSingleStepCoarseHom_conceivableTasks_of_pairwise_disjoint
     have hQQ' : Q = Q' := Subtype.ext <| by
       by_contra hne; exact Set.disjoint_left.mp (hW Q.2 Q'.2 hne) hz₀Q hz₀Q'
     exact hSS' ▸ hQQ' ▸ hS'Q'
-/-- Single-step composition closure in `conceivableTasksSubSMC` for pairwise disjoint `U, W`. -/
 theorem IsSingleStepCoarseHom.comp_conceivableTasks_of_pairwise_disjoint
     {U V W : CoarseObj conceivableTasksSubSMC.{u}}
     (hU : U.attrs.Pairwise Disjoint) (hW : W.attrs.Pairwise Disjoint)
     (R₁ : ofType ↥U.attrs ⟶ ofType ↥V.attrs) (R₂ : ofType ↥V.attrs ⟶ ofType ↥W.attrs) :
     IsSingleStepCoarseHom conceivableTasksSubSMC U W (R₁ ≫ R₂) :=
   isSingleStepCoarseHom_conceivableTasks_of_pairwise_disjoint hU hW (R₁ ≫ R₂)
-/-- Morphisms in `CoarseGrainedCat D`: composition closure of `IsSingleStepCoarseHom D`. -/
 inductive IsCoarseHom (D : RelSubSMC.{u}) :
     ∀ (U V : CoarseObj D), (ofType ↥U.attrs ⟶ ofType ↥V.attrs) → Prop
   | single {U V : CoarseObj D} {R : ofType ↥U.attrs ⟶ ofType ↥V.attrs} :
@@ -728,27 +632,21 @@ inductive IsCoarseHom (D : RelSubSMC.{u}) :
       IsCoarseHom D U V R₁ → IsCoarseHom D V W R₂ → IsCoarseHom D U W (R₁ ≫ R₂)
 theorem IsCoarseHom.id (D : RelSubSMC.{u}) (U : CoarseObj D) :
     IsCoarseHom D U U (𝟙 (ofType ↥U.attrs)) := .single (IsSingleStepCoarseHom.id D U)
-/-- On pairwise disjoint nonempty antichains in `conceivableTasksSubSMC`, `IsCoarseHom` is
-single-step. -/
 theorem isCoarseHom_conceivableTasks_iff_singleStep_of_pairwise_disjoint
     {U W : CoarseObj conceivableTasksSubSMC.{u}}
     (hU : U.attrs.Pairwise Disjoint) (hW : W.attrs.Pairwise Disjoint)
     (R : ofType ↥U.attrs ⟶ ofType ↥W.attrs) :
     IsCoarseHom conceivableTasksSubSMC U W R ↔ IsSingleStepCoarseHom conceivableTasksSubSMC U W R :=
   ⟨fun _ => isSingleStepCoarseHom_conceivableTasks_of_pairwise_disjoint hU hW R, .single⟩
-/-- Parallel product of two coarse-grained objects over `D`. -/
 @[expose] def coarseTensorObj {D : RelSubSMC.{u}} (U V : CoarseObj D) : CoarseObj D :=
   ⟨U.carrier ⊗ V.carrier, attrTensor U.attrs V.attrs, U.antichain.attrTensor V.antichain⟩
-/-- Monoidal unit object in the coarse-grained category over `D`. -/
 @[expose] def coarseTensorUnit (D : RelSubSMC.{u}) : CoarseObj D :=
   ⟨𝟙_ D.objProp.FullSubcategory, unitAttrAntichain, isNonemptyAttrAntichain_unitAttrAntichain⟩
-/-- Parallel composition of relations between attribute families of `CoarseObj D`. -/
 noncomputable def coarseTensorRel {D : RelSubSMC.{u}} {U₁ V₁ U₂ V₂ : CoarseObj D}
     (R₁ : ofType ↥U₁.attrs ⟶ ofType ↥V₁.attrs) (R₂ : ofType ↥U₂.attrs ⟶ ofType ↥V₂.attrs) :
     ofType ↥(coarseTensorObj U₁ U₂).attrs ⟶ ofType ↥(coarseTensorObj V₁ V₂).attrs :=
   (attrTensorIso U₁.nonempty U₂.nonempty).inv ≫ (R₁ ⊗ₘ R₂) ≫
     (attrTensorIso V₁.nonempty V₂.nonempty).hom
-/-- On single-step coarse-grained tasks, `coarseTensorRel` matches coarse-graining `f ⊗ₘ g`. -/
 theorem coarseTensorRel_coarseGrainTask {D : RelSubSMC.{u}} {U₁ V₁ U₂ V₂ : CoarseObj D}
     (f : U₁.carrier ⟶ V₁.carrier) (g : U₂.carrier ⟶ V₂.carrier) :
     coarseTensorRel
@@ -803,7 +701,6 @@ theorem IsCoarseHom.whiskerLeft_rel {D : RelSubSMC.{u}} (U₁ : CoarseObj D)
   | @comp _ _ _ R S _ _ ih₁ ih₂ =>
     have hc := coarseTensorRel_comp (𝟙 (ofType ↥U₁.attrs)) (𝟙 _) R S; rw [Category.comp_id] at hc
     exact hc ▸ ih₁.comp ih₂
-/-- `IsCoarseHom D` is closed under parallel composition `coarseTensorRel`. -/
 theorem IsCoarseHom.tensorHom_rel {D : RelSubSMC.{u}} {U₁ V₁ U₂ V₂ : CoarseObj D}
     {R₁ : ofType ↥U₁.attrs ⟶ ofType ↥V₁.attrs} {R₂ : ofType ↥U₂.attrs ⟶ ofType ↥V₂.attrs}
     (h₁ : IsCoarseHom D U₁ V₁ R₁) (h₂ : IsCoarseHom D U₂ V₂ R₂) :
@@ -812,10 +709,8 @@ theorem IsCoarseHom.tensorHom_rel {D : RelSubSMC.{u}} {U₁ V₁ U₂ V₂ : Coa
       coarseTensorRel R₁ (𝟙 (ofType ↥U₂.attrs)) ≫ coarseTensorRel (𝟙 (ofType ↥V₁.attrs)) R₂ := by
     rw [← coarseTensorRel_comp, Category.comp_id, Category.id_comp]
   exact hEq ▸ (h₁.whiskerRight_rel U₂).comp (h₂.whiskerLeft_rel V₁)
-/-- The symmetric monoidal category of coarse-grained tasks associated to `D : RelSubSMC.{u}`. -/
 abbrev CoarseGrainedCat (D : RelSubSMC.{u}) : Type (u + 1) := CoarseObj D
 namespace CoarseGrainedCat
-/-- Category structure on `CoarseGrainedCat D` with relational identity and composition. -/
 instance instCategory (D : RelSubSMC.{u}) : Category.{u} (CoarseGrainedCat D) where
   Hom U V := { R : ofType ↥U.attrs ⟶ ofType ↥V.attrs // IsCoarseHom D U V R }
   id U := ⟨𝟙 (ofType ↥U.attrs), by exact IsCoarseHom.id D U⟩
@@ -829,7 +724,6 @@ instance instCategory (D : RelSubSMC.{u}) : Category.{u} (CoarseGrainedCat D) wh
     (𝟙 U : U ⟶ U).1 = 𝟙 (ofType ↥U.attrs) := by rfl
 @[simp] theorem comp_val {D : RelSubSMC.{u}} {U V W : CoarseGrainedCat D}
     (f : U ⟶ V) (g : V ⟶ W) : (f ≫ g).1 = f.1 ≫ g.1 := by rfl
-/-- Construct a single-step morphism in `CoarseGrainedCat D` from a morphism `f` in `D`. -/
 @[expose] def singleHom {D : RelSubSMC.{u}} {U V : CoarseGrainedCat D}
     (f : U.carrier ⟶ V.carrier) (hf : D.homProp f) : U ⟶ V :=
   ⟨coarseGrainTask (X := asType U.carrier.obj) (Y := asType V.carrier.obj) f.hom U.attrs V.attrs,
@@ -839,7 +733,6 @@ instance instCategory (D : RelSubSMC.{u}) : Category.{u} (CoarseGrainedCat D) wh
       coarseGrainTask (X := asType U.carrier.obj) (Y := asType V.carrier.obj)
         f.hom U.attrs V.attrs := by rfl
 end CoarseGrainedCat
-/-- Faithful forgetful functor `CoarseGrainedCat D ⥤ RelCat.{u}` (`U ↦ ofType ↥U.attrs`). -/
 @[expose] def forgetCoarseToRel (D : RelSubSMC.{u}) : CoarseGrainedCat D ⥤ RelCat.{u} where
   obj U := ofType ↥U.attrs
   map f := f.1
@@ -847,10 +740,8 @@ end CoarseGrainedCat
     (forgetCoarseToRel D).obj U = ofType ↥U.attrs := by rfl
 @[simp] theorem forgetCoarseToRel_map (D : RelSubSMC.{u}) {U V : CoarseGrainedCat D}
     (f : U ⟶ V) : (forgetCoarseToRel D).map f = f.1 := by rfl
-/-- The forgetful functor `forgetCoarseToRel D : CoarseGrainedCat D ⥤ RelCat.{u}` is faithful. -/
 instance instFaithfulForgetCoarseToRel (D : RelSubSMC.{u}) : (forgetCoarseToRel D).Faithful where
   map_injective h := Subtype.ext h
-/-- Associator isomorphism in `CoarseGrainedCat D`. -/
 @[expose] noncomputable def coarseAssociator {D : RelSubSMC.{u}} (U V W : CoarseGrainedCat D) :
     coarseTensorObj (coarseTensorObj U V) W ≅ coarseTensorObj U (coarseTensorObj V W) where
   hom := CoarseGrainedCat.singleHom (α_ U.carrier V.carrier W.carrier).hom
@@ -865,7 +756,6 @@ instance instFaithfulForgetCoarseToRel (D : RelSubSMC.{u}) : (forgetCoarseToRel 
     (congrArg₂ (· ≫ ·) (coarseGrainTask_associator_inv U.antichain V.antichain W.antichain)
       (coarseGrainTask_associator_hom U.antichain V.antichain W.antichain)).trans
       (by simp [← comp_whiskerRight_assoc, ← whiskerLeft_comp_assoc]; rfl)
-/-- Left unitor isomorphism in `CoarseGrainedCat D`. -/
 @[expose] noncomputable def coarseLeftUnitor {D : RelSubSMC.{u}} (U : CoarseGrainedCat D) :
     coarseTensorObj (coarseTensorUnit D) U ≅ U where
   hom := CoarseGrainedCat.singleHom (λ_ U.carrier).hom
@@ -882,7 +772,6 @@ instance instFaithfulForgetCoarseToRel (D : RelSubSMC.{u}) : (forgetCoarseToRel 
       (coarseGrainTask_leftUnitor_hom U.antichain)).trans
       (by simp only [Category.assoc, Iso.hom_inv_id_assoc, ← comp_whiskerRight_assoc,
         Iso.hom_inv_id, id_whiskerRight, Category.id_comp, Iso.inv_hom_id]; rfl)
-/-- Right unitor isomorphism in `CoarseGrainedCat D`. -/
 @[expose] noncomputable def coarseRightUnitor {D : RelSubSMC.{u}} (U : CoarseGrainedCat D) :
     coarseTensorObj U (coarseTensorUnit D) ≅ U where
   hom := CoarseGrainedCat.singleHom (ρ_ U.carrier).hom
@@ -899,7 +788,6 @@ instance instFaithfulForgetCoarseToRel (D : RelSubSMC.{u}) : (forgetCoarseToRel 
       (coarseGrainTask_rightUnitor_hom U.antichain)).trans
       (by simp only [Category.assoc, Iso.hom_inv_id_assoc, ← whiskerLeft_comp_assoc,
         Iso.hom_inv_id, whiskerLeft_id, Category.id_comp, Iso.inv_hom_id]; rfl)
-/-- Monoidal category data on `CoarseGrainedCat D` induced by `coarseTensorObj` and unitors. -/
 noncomputable instance instMonoidalCategoryStructCoarseGrainedCat (D : RelSubSMC.{u}) :
     MonoidalCategoryStruct (CoarseGrainedCat D) where
   tensorObj U V := coarseTensorObj U V
@@ -912,21 +800,17 @@ noncomputable instance instMonoidalCategoryStructCoarseGrainedCat (D : RelSubSMC
   rightUnitor := coarseRightUnitor
 @[simp] theorem coarseTensorHom_val {D : RelSubSMC.{u}} {U₁ V₁ U₂ V₂ : CoarseGrainedCat D}
     (f : U₁ ⟶ V₁) (g : U₂ ⟶ V₂) : (f ⊗ₘ g).1 = coarseTensorRel f.1 g.1 := by rfl
-/-- Parallel composition of single-step morphisms in `CoarseGrainedCat D` arises from `f ⊗ₘ g`. -/
 theorem singleHom_tensorHom {D : RelSubSMC.{u}} {U₁ V₁ U₂ V₂ : CoarseGrainedCat D}
     (f : U₁.carrier ⟶ V₁.carrier) (hf : D.homProp f)
     (g : U₂.carrier ⟶ V₂.carrier) (hg : D.homProp g) :
     CoarseGrainedCat.singleHom f hf ⊗ₘ CoarseGrainedCat.singleHom g hg =
       CoarseGrainedCat.singleHom (f ⊗ₘ g) (D.homProp.tensorHom_mem f g hf hg) :=
   CoarseGrainedCat.hom_ext (coarseTensorRel_coarseGrainTask f g)
-/-- Unit isomorphism for `forgetCoarseToRel D`. -/
 def forgetCoarseUnitIso (D : RelSubSMC.{u}) :
     𝟙_ RelCat.{u} ≅ (forgetCoarseToRel D).obj (𝟙_ (CoarseGrainedCat D)) := unitAttrIso
-/-- Tensorator isomorphism for `forgetCoarseToRel D`. -/
 noncomputable def forgetCoarseTensorIso (D : RelSubSMC.{u}) (U V : CoarseGrainedCat D) :
     (forgetCoarseToRel D).obj U ⊗ (forgetCoarseToRel D).obj V ≅
       (forgetCoarseToRel D).obj (U ⊗ V) := attrTensorIso U.nonempty V.nonempty
-/-- Inducing data transporting the monoidal laws from `RelCat.{u}` to `CoarseGrainedCat D`. -/
 noncomputable def coarseInducingData (D : RelSubSMC.{u}) :
     Monoidal.InducingFunctorData (forgetCoarseToRel D) where
   μIso := forgetCoarseTensorIso D
@@ -949,11 +833,9 @@ noncomputable def coarseInducingData (D : RelSubSMC.{u}) :
   rightUnitor_eq U := (coarseGrainTask_rightUnitor_hom U.antichain).trans
     (by simp only [Iso.trans_hom, Iso.symm_hom, tensorIso_hom, Iso.refl_hom, id_tensorHom,
       Category.assoc]; rfl)
-/-- Monoidal category structure on `CoarseGrainedCat D`. -/
 noncomputable instance instMonoidalCategoryCoarseGrainedCat (D : RelSubSMC.{u}) :
     MonoidalCategory (CoarseGrainedCat D) :=
   Monoidal.induced (forgetCoarseToRel D) (coarseInducingData D)
-/-- Strong monoidal structure on `forgetCoarseToRel D : CoarseGrainedCat D ⥤ RelCat.{u}`. -/
 noncomputable instance instMonoidalForgetCoarseToRel (D : RelSubSMC.{u}) :
     (forgetCoarseToRel D).Monoidal :=
   Functor.CoreMonoidal.toMonoidal
@@ -989,7 +871,6 @@ noncomputable instance instMonoidalForgetCoarseToRel (D : RelSubSMC.{u}) :
 @[simp] theorem forgetCoarseToRel_δ (D : RelSubSMC.{u}) (U V : CoarseGrainedCat D) :
     Functor.OplaxMonoidal.δ (forgetCoarseToRel D) U V =
       (attrTensorIso U.nonempty V.nonempty).inv := by rfl
-/-- Symmetry braiding isomorphism in `CoarseGrainedCat D`. -/
 @[expose] noncomputable def coarseBraiding {D : RelSubSMC.{u}} (U V : CoarseGrainedCat D) :
     U ⊗ V ≅ V ⊗ U where
   hom := CoarseGrainedCat.singleHom (β_ U.carrier V.carrier).hom
@@ -1009,7 +890,6 @@ theorem forgetCoarseToRel_braiding_compat (D : RelSubSMC.{u}) (U V : CoarseGrain
         Functor.LaxMonoidal.μ (forgetCoarseToRel D) V U :=
   (congrArg _ (coarseGrainTask_braiding_hom U.antichain V.antichain)).trans
     (Iso.hom_inv_id_assoc (attrTensorIso U.nonempty V.nonempty) _)
-/-- Braided monoidal category structure on `CoarseGrainedCat D`. -/
 noncomputable instance instBraidedCategoryCoarseGrainedCat (D : RelSubSMC.{u}) :
     BraidedCategory (CoarseGrainedCat D) :=
   BraidedCategory.ofFaithful (forgetCoarseToRel D) coarseBraiding
@@ -1018,24 +898,18 @@ noncomputable instance instBraidedCategoryCoarseGrainedCat (D : RelSubSMC.{u}) :
     (β_ U V).hom.1 = coarseGrainTask (X := asType U.carrier.obj × asType V.carrier.obj)
       (Y := asType V.carrier.obj × asType U.carrier.obj) (β_ U.carrier V.carrier).hom.hom
       (attrTensor U.attrs V.attrs) (attrTensor V.attrs U.attrs) := by rfl
-/-- Braided (symmetric) monoidal functor structure on `forgetCoarseToRel D`. -/
 noncomputable instance instBraidedForgetCoarseToRel (D : RelSubSMC.{u}) :
     (forgetCoarseToRel D).Braided where
   braided U V := forgetCoarseToRel_braiding_compat D U V
-/-- Symmetric monoidal category structure on `CoarseGrainedCat D`. -/
 noncomputable instance instSymmetricCategoryCoarseGrainedCat (D : RelSubSMC.{u}) :
     SymmetricCategory (CoarseGrainedCat D) :=
   SymmetricCategory.ofFaithful (forgetCoarseToRel D)
 
-/-! ### Singleton Embedding `D.Cat ⥤ CoarseGrainedCat D` and Forgetful Comparison -/
-
-/-- The family `{{x} | x : X}` of singleton attributes on `X`. -/
 def singletonAntichain (X : Type u) : Set (Set X) := Set.range fun x : X => ({x} : Set X)
 theorem singletonAntichain_def (X : Type u) :
     singletonAntichain X = Set.range fun x : X => ({x} : Set X) := by rfl
 @[simp, grind =] theorem mem_singletonAntichain_iff {X : Type u} {S : Set X} :
     S ∈ singletonAntichain X ↔ ∃ x : X, {x} = S := by rw [singletonAntichain_def]; rfl
-/-- Construct `{x}` inside `↥(singletonAntichain X)`. -/
 def mkSingletonAttr {X : Type u} (x : X) : ↥(singletonAntichain X) :=
   ⟨{x}, mem_singletonAntichain_iff.mpr ⟨x, rfl⟩⟩
 @[simp] theorem mkSingletonAttr_coe {X : Type u} (x : X) : (mkSingletonAttr x).1 = {x} := by rfl
@@ -1044,16 +918,13 @@ theorem isAttrAntichain_singletonAntichain (X : Type u) :
   intro S hS T hT hsub; rcases mem_singletonAntichain_iff.mp hS with ⟨x, rfl⟩
   rcases mem_singletonAntichain_iff.mp hT with ⟨y, rfl⟩
   rw [Set.singleton_subset_iff, Set.mem_singleton_iff] at hsub; rw [hsub]
-/-- `singletonAntichain X` is an antichain of nonempty attributes on `X`. -/
 theorem isNonemptyAttrAntichain_singletonAntichain (X : Type u) :
     IsNonemptyAttrAntichain (singletonAntichain X) :=
   ⟨isAttrAntichain_singletonAntichain X, fun _ hS => by
     rcases mem_singletonAntichain_iff.mp hS with ⟨x, rfl⟩; exact Set.singleton_nonempty x⟩
-/-- Sending `x : X` to `{x}` in `↥(singletonAntichain X)` is injective. -/
 theorem singletonAntichain_injective (X : Type u) :
     Function.Injective (mkSingletonAttr (X := X)) :=
   fun _ _ h => Set.singleton_injective (congrArg Subtype.val h)
-/-- Canonical bijection `X ≃ ↥(singletonAntichain X)` sending `x ↦ {x}`. -/
 noncomputable def singletonAttrEquiv (X : Type u) : X ≃ ↥(singletonAntichain X) :=
   Equiv.ofBijective mkSingletonAttr ⟨singletonAntichain_injective X, fun ⟨S, hS⟩ => by
     rcases mem_singletonAntichain_iff.mp hS with ⟨x, rfl⟩; exact ⟨x, rfl⟩⟩
@@ -1062,7 +933,6 @@ noncomputable def singletonAttrEquiv (X : Type u) : X ≃ ↥(singletonAntichain
 @[simp] theorem singletonAttrEquiv_symm_mk {X : Type u} (x : X) :
     (singletonAttrEquiv X).symm (mkSingletonAttr x) = x :=
   (singletonAttrEquiv X).symm_apply_apply x
-/-- Parallel product of singleton attribute families equals `singletonAntichain (X × Y)`. -/
 theorem attrTensor_singletonAntichain (X Y : Type u) :
     attrTensor (singletonAntichain X) (singletonAntichain Y) = singletonAntichain (X × Y) := by
   ext U; simp only [mem_attrTensor_iff, mem_singletonAntichain_iff]
@@ -1070,20 +940,17 @@ theorem attrTensor_singletonAntichain (X Y : Type u) :
       rintro ⟨_, ⟨x, rfl⟩, _, ⟨y, rfl⟩, rfl⟩
       exact ⟨(x, y), Set.singleton_prod_singleton.symm⟩,
     by rintro ⟨⟨x, y⟩, rfl⟩; exact ⟨{x}, ⟨x, rfl⟩, {y}, ⟨y, rfl⟩, Set.singleton_prod_singleton⟩⟩
-/-- The singleton attribute family on `PUnit` coincides with `unitAttrAntichain`. -/
 theorem singletonAntichain_punit : singletonAntichain PUnit.{u + 1} = unitAttrAntichain.{u} := by
   ext S; simp only [mem_singletonAntichain_iff, mem_unitAttrAntichain_iff]
   exact ⟨by rintro ⟨u, rfl⟩; ext v
             exact ⟨fun _ => trivial, fun _ => Set.mem_singleton_iff.mpr (Subsingleton.elim v u)⟩,
     by rintro rfl; exact ⟨PUnit.unit, Set.ext fun v =>
       ⟨fun _ => trivial, fun _ => Set.mem_singleton_iff.mpr (Subsingleton.elim v PUnit.unit)⟩⟩⟩
-/-- On `singletonAntichain`, `coarseGrainTask A` relates `{x}` to `{y}` iff `(x, y) ∈ A.rel`. -/
 @[grind =] theorem mem_coarseGrainTask_singletonAntichain {X Y : Type u}
     (A : ofType X ⟶ ofType Y) (x : X) (y : Y) :
     (mkSingletonAttr x, mkSingletonAttr y) ∈
       (coarseGrainTask A (singletonAntichain X) (singletonAntichain Y)).rel ↔
       (x, y) ∈ A.rel := by simp [mem_coarseGrainTask_rel]
-/-- Coarse-graining commutes strictly with sequential composition on singleton antichains. -/
 theorem coarseGrainTask_comp_singletonAntichain {X Y Z : Type u}
     (A : ofType X ⟶ ofType Y) (B : ofType Y ⟶ ofType Z) :
     coarseGrainTask (A ≫ B) (singletonAntichain X) (singletonAntichain Z) =
@@ -1101,7 +968,6 @@ theorem coarseGrainTask_comp_singletonAntichain {X Y Z : Type u}
     obtain ⟨y, rfl⟩ : ∃ y, mkSingletonAttr y = T := (singletonAttrEquiv Y).surjective T
     exact (mem_comp_rel A B x z).mpr ⟨y, (mem_coarseGrainTask_singletonAntichain A x y).mp hxy,
       (mem_coarseGrainTask_singletonAntichain B y z).mp hyz⟩
-/-- Singleton-attribute embedding `D.Cat ⥤ CoarseGrainedCat D`. -/
 @[expose] def singletonEmbedding (D : RelSubSMC.{u}) : D.Cat ⥤ CoarseGrainedCat D where
   obj X := ⟨X.obj, singletonAntichain (asType X.obj.obj),
     isNonemptyAttrAntichain_singletonAntichain (asType X.obj.obj)⟩
@@ -1113,12 +979,10 @@ theorem coarseGrainTask_comp_singletonAntichain {X Y Z : Type u}
     exact CoarseGrainedCat.hom_ext <|
       coarseGrainTask_comp_singletonAntichain (X := asType _) (Y := asType _) (Z := asType _)
         f.hom.hom g.hom.hom
-/-- `singletonEmbedding D` is injective on objects. -/
 theorem singletonEmbedding_obj_injective (D : RelSubSMC.{u}) :
     Function.Injective (singletonEmbedding D).obj := by
   intro X Y h; have hobj : X.obj = Y.obj := congrArg CoarseObj.carrier h
   cases X; cases Y; cases hobj; rfl
-/-- `singletonEmbedding D` is a faithful functor. -/
 instance instFaithfulSingletonEmbedding (D : RelSubSMC.{u}) : (singletonEmbedding D).Faithful where
   map_injective {X Y} {f g} h := by
     have hrel := congrArg Subtype.val h
@@ -1129,13 +993,11 @@ instance instFaithfulSingletonEmbedding (D : RelSubSMC.{u}) : (singletonEmbeddin
       (X := asType X.obj.obj) (Y := asType Y.obj.obj) g.hom.hom x y
     exact hf.symm.trans
       ((congrArg (fun R => (mkSingletonAttr x, mkSingletonAttr y) ∈ R.rel) hrel).to_iff.trans hg)
-/-- Strict preservation of the monoidal unit on objects by `singletonEmbedding D`. -/
 theorem singletonEmbedding_obj_unit (D : RelSubSMC.{u}) :
     (singletonEmbedding D).obj (𝟙_ D.Cat) = 𝟙_ (CoarseGrainedCat D) := by
   change CoarseObj.mk (𝟙_ D.objProp.FullSubcategory) (singletonAntichain PUnit.{u + 1}) _ =
     CoarseObj.mk (𝟙_ D.objProp.FullSubcategory) unitAttrAntichain.{u} _
   congr 1; exact singletonAntichain_punit
-/-- Strict preservation of tensor products on objects by `singletonEmbedding D`. -/
 theorem singletonEmbedding_obj_tensor (D : RelSubSMC.{u}) (X Y : D.Cat) :
     (singletonEmbedding D).obj (X ⊗ Y) =
       (singletonEmbedding D).obj X ⊗ (singletonEmbedding D).obj Y := by
@@ -1153,7 +1015,6 @@ private theorem coarseGrainTask_conj_eqToHom {X Y : Type u} (A : ofType X ⟶ of
     (hDom : ofType ↥s₁ = ofType ↥s₂) (hCod : ofType ↥t₁ = ofType ↥t₂) :
     coarseGrainTask A s₁ t₁ ≫ eqToHom hCod = eqToHom hDom ≫ coarseGrainTask A s₂ t₂ := by
   cases hs; cases ht; cases hDom; cases hCod; simp
-/-- Strong monoidal structure on `singletonEmbedding D`. -/
 noncomputable instance instMonoidalSingletonEmbedding (D : RelSubSMC.{u}) :
     (singletonEmbedding D).Monoidal :=
   let F := singletonEmbedding D
@@ -1221,7 +1082,6 @@ noncomputable instance instMonoidalSingletonEmbedding (D : RelSubSMC.{u}) :
 @[simp] theorem singletonEmbedding_μ (D : RelSubSMC.{u}) (X Y : D.Cat) :
     Functor.LaxMonoidal.μ (singletonEmbedding D) X Y =
       eqToHom (singletonEmbedding_obj_tensor D X Y).symm := by rfl
-/-- Braided (symmetric) monoidal functor structure on `singletonEmbedding D`. -/
 noncomputable instance instBraidedSingletonEmbedding (D : RelSubSMC.{u}) :
     (singletonEmbedding D).Braided where
   braided X Y := by
@@ -1239,7 +1099,6 @@ private theorem singletonAttrIso_symm_rel {X : Type u} (x x' : X) :
   (mem_equivToRelIso_inv_rel (singletonAttrEquiv X) (mkSingletonAttr x) x').trans
     ⟨fun h => (singletonAttrEquiv_symm_mk x).symm.trans h,
       fun h => (singletonAttrEquiv_symm_mk x).trans h⟩
-/-- Natural isomorphism `singletonEmbedding D ⋙ forgetCoarseToRel D ≅ D.inclusion` (`{x} ↦ x`). -/
 noncomputable def singletonCompForgetIso (D : RelSubSMC.{u}) :
     singletonEmbedding D ⋙ forgetCoarseToRel D ≅ D.inclusion :=
   NatIso.ofComponents (fun X => (equivToRelIso (singletonAttrEquiv (asType X.obj.obj))).symm)
@@ -1260,7 +1119,6 @@ noncomputable def singletonCompForgetIso (D : RelSubSMC.{u}) :
         exact (mem_comp_rel ((singletonEmbedding D ⋙ forgetCoarseToRel D).map f) _ _ y).mpr
           ⟨mkSingletonAttr y, (mem_coarseGrainTask_singletonAntichain (X := asType X.obj.obj)
             (Y := asType Y.obj.obj) f.hom.hom x y).mpr hxy, singletonAttrEquiv_symm_mk y⟩)
-/-- `(singletonCompForgetIso D).hom` is a monoidal natural transformation. -/
 instance instIsMonoidalSingletonCompForgetIsoHom (D : RelSubSMC.{u}) :
     NatTrans.IsMonoidal (singletonCompForgetIso D).hom where
   unit := by
@@ -1304,7 +1162,6 @@ instance instIsMonoidalSingletonCompForgetIsoHom (D : RelSubSMC.{u}) :
       exact (mem_comp_rel _ _ _ _).mpr ⟨_, rfl, (mem_comp_rel _ _ _ _).mpr
         ⟨mkSingletonAttr (x, y), (mem_eqToHom_set_rel (attrTensor_singletonAntichain _ _)
           _ _ _).mpr Set.singleton_prod_singleton, singletonAttrEquiv_symm_mk (x, y)⟩⟩
-/-- Bundled isomorphism in `LaxBraidedFunctor D.Cat RelCat.{u}` with `D.inclusion`. -/
 noncomputable def singletonCompForgetBraidedIso (D : RelSubSMC.{u}) :
     LaxBraidedFunctor.of (singletonEmbedding D ⋙ forgetCoarseToRel D) ≅
       LaxBraidedFunctor.of D.inclusion :=
@@ -1313,15 +1170,11 @@ noncomputable def singletonCompForgetBraidedIso (D : RelSubSMC.{u}) :
   have : NatTrans.IsMonoidal e.hom := instIsMonoidalSingletonCompForgetIsoHom D
   LaxBraidedFunctor.isoMk e
 
-/-! ### Finite-Carrier Counterexamples for Section 4 Boundary Conditions -/
-
 private theorem pair_singleton_antichain :
     IsNonemptyAttrAntichain ({{0}, {1}} : Set (Set (Fin 2))) := by
   refine ⟨?_, fun S hS => by rcases hS with rfl | rfl <;> exact Set.singleton_nonempty _⟩
   rintro S (rfl | rfl) T (rfl | rfl) hST <;>
     first | rfl | (exfalso; have h0 := @hST 0; have h1 := @hST 1; revert h0 h1; decide)
-/-- Counterexample on `Fin 3, Fin 2, Fin 1`: relational composition of single-step coarse-grainings
-is strictly smaller than `coarseGrainTask (A ≫ B)` and equals no single-step coarse-graining. -/
 theorem singleStepCoarse_not_closed_comp :
     let Xbar : Set (Set (Fin 3)) := {{0, 1}, {1, 2}, {0, 2}}
     let Ybar : Set (Set (Fin 2)) := {{0}, {1}}; let Zbar : Set (Set (Fin 1)) := {{0}}
@@ -1392,7 +1245,6 @@ theorem singleStepCoarse_not_closed_comp :
   obtain ⟨z₂, hz₂, h2D⟩ := (mem_coarseGrainTask_rel D Xbar Zbar s12 z0).mp hs12 2 (by simp [s12])
   exact hs02_not_mem (hD ▸ (mem_coarseGrainTask_rel D Xbar Zbar s02 z0).mpr fun x hx => by
     rcases hx with rfl | rfl; exacts [⟨z₁, hz₁, h0D⟩, ⟨z₂, hz₂, h2D⟩])
-/-- Counterexample in `setSubSMC` showing composition on chosen representatives is ill-defined. -/
 theorem coarseGrain_comp_not_wellDefined_on_reps :
     let Xbar : Set (Set (Fin 1)) := {{0}}; let Ybar : Set (Set (Fin 2)) := {{0, 1}}
     let Zbar : Set (Set (Fin 2)) := {{0}, {1}}
@@ -1421,7 +1273,6 @@ theorem coarseGrain_comp_not_wellDefined_on_reps :
     obtain ⟨y, hy, h1y⟩ := (mem_coarseGrainTask_rel f₂ Xbar Zbar s0 z0).mp h₁ 0 rfl
     rw [Set.mem_singleton_iff] at hy; subst hy
     have h01 : (1 : Fin 2) = 0 := h1y; revert h01; decide
-/-- Counterexample in `setSubSMC` showing ambient-carrier dependence under support restriction. -/
 theorem setSubSMC_coarseHomSet_ambient_dependent :
     let Xbar : Set (Set (Fin 2)) := {{0}, {1}}; let Ybar : Set (Set (Fin 2)) := {{0}}
     let Y' : Set (Fin 2) := {0}; let Y'bar : Set (Set ↥Y') := {Set.univ}
@@ -1459,7 +1310,6 @@ theorem setSubSMC_coarseHomSet_ambient_dependent :
           ((isTotalRel_def A').mp ((isTotalDeterministic_def A').mp hA').1) (1 : Fin 2)
         exact ⟨z, trivial, h1z⟩), rfl⟩
   exact hx1_not (hEq ▸ hx1_mem)
-/-- Counterexample when `∅ ∈ Xbar`: reverse tensor preimage and lax tensorator naturality fail. -/
 theorem emptyAttr_counterexample_remark_4_5 :
     let Xbar : Set (Set (Fin 1)) := {∅}; let Ybar : Set (Set (Fin 1)) := {{0}}
     let Zbar : Set (Set (Fin 1)) := {{0}}; let Wbar : Set (Set (Fin 1)) := {{0}}

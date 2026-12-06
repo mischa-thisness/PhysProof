@@ -27,19 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import TauCeti.Geometry.Lie.Exponential.LocalInverse
 import TauCeti.Geometry.Manifold.SmoothApprox
 
-/-!
-# Nullhomotopy Characterization of `𝒢^∞_0`
-
-Formalization of the smooth-approximation and collar-homotopy equivalence characterizing the
-exponentially generated subgroup `𝒢^∞_0` (`SciPostversion2__1_.tex:538`) of Borsboom and Posthuma
-(`arXiv:2502.16151v4`):
-
-* `IsNullhomotopicRelBoundary`: continuous nullhomotopy of a gauge transformation on `D³`
-  relative to `∂D³ = S²`.
-* `mem_expGeneratedSubgroup_iff_isNullhomotopicRelBoundary` and
-  `expGeneratedSubgroup_eq_nullhomotopicRelBoundary`: `g ∈ expGeneratedSubgroup IG G` iff `g` is
-  continuously nullhomotopic relative to `∂D³`.
--/
+/-! Nullhomotopy Characterization of `𝒢^∞_0` — Formalization of the smooth-approximation and collar-homotopy equivalence characterizing the. -/
 
 public section
 
@@ -58,7 +46,6 @@ variable {EG HG : Type*} [NormedAddCommGroup EG] [NormedSpace ℝ EG]
   [TopologicalSpace HG] (IG : ModelWithCorners ℝ EG HG)
   (G : Type*) [TopologicalSpace G] [ChartedSpace HG G] [Group G]
 
-/-- Topological nullhomotopy of a gauge transformation relative to `∂D³ = S²`. -/
 def IsNullhomotopicRelBoundary (g : CompactGaugeGroup IG G) : Prop :=
   (⟨g, g.contMDiff.continuous⟩ : C(CompactSpace3, G)).HomotopicRel
     (ContinuousMap.const CompactSpace3 (1 : G)) {x : CompactSpace3 | ‖(x : Space3)‖ = 1}
@@ -452,9 +439,6 @@ private lemma exists_smooth_nullhomotopy_of_collar
     expGeneratedSubgroup_of_smooth_homotopy IG G K₂ hK₂ hK₂_bdy
       (g₀ := 1) (g₁ := gTilde) hK₂_zero hK₂_one
 
-/-- Characterization of `𝒢^∞_0 = expGeneratedSubgroup IG G` (`SciPostversion2__1_.tex:538`): a gauge
-transformation in `𝒢^I` belongs to `𝒢^∞_0` if and only if it is continuously nullhomotopic
-relative to `∂D³ = S²`. -/
 theorem mem_expGeneratedSubgroup_iff_isNullhomotopicRelBoundary
     [LieGroup IG ∞ G] [CompleteSpace EG] [FiniteDimensional ℝ EG] [IG.Boundaryless]
     (g : boundaryConstantGaugeSubgroup IG G) :

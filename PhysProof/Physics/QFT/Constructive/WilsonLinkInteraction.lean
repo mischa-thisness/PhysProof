@@ -1,16 +1,8 @@
 import PhysProof.Physics.QFT.Constructive.WilsonLinkAction
 import PhysProof.Physics.QFT.Constructive.WilsonLinkHaar
 
-/-!
-# Exact crossing interaction in doubled half-link coordinates
+/-! Exact crossing interaction in doubled half-link coordinates — On the side-four torus, every crossing plaquette is the normalized trace of paired half-path transports. -/
 
-On the side-four torus, every crossing plaquette is the normalized trace of
-paired half-path transports. Both midpoint cuts and both canonical direction
-orders are included. The resulting full Wilson action splits into two genuine
-internal half-actions and a finite sum of crossing trace pairings.
--/
-
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.WilsonLinkInteraction
 
@@ -21,29 +13,24 @@ open scoped BigOperators
 
 variable {N : ℕ}
 
-/-- Tangential translation preserves the boundary layer. -/
 def boundaryShift (ν : Fin 4) (p : BoundarySite ν) (μ : Fin 4) (hμ : μ ≠ ν) :
     BoundarySite ν :=
   ⟨shift p.1 μ, by simpa [shift, shiftBy, Ne.symm hμ] using p.2⟩
 
-/-- A boundary-layer tangential edge is internal to the positive half. -/
 def tangentEdge (ν : Fin 4) (p : BoundarySite ν) (μ : Fin 4) (hμ : μ ≠ ν) :
     InternalEdge ν :=
   ⟨(p.1, μ), by simpa [Internal, hμ] using p.2⟩
 
-/-- A half transport joins two midpoint half-links through one tangential edge. -/
 def halfTransport (ν : Fin 4) (p : BoundarySite ν) (μ : Fin 4) (hμ : μ ≠ ν)
     (X : HalfConfig N ν) : GaugeGroup N :=
   boundary X p * internal X (tangentEdge ν p μ hμ) *
     (boundary X (boundaryShift ν p μ hμ))⁻¹
 
-/-- Every half transport is continuous in the actual half-link variables. -/
 theorem continuous_halfTransport (ν : Fin 4) (p : BoundarySite ν)
     (μ : Fin 4) (hμ : μ ≠ ν) : Continuous (halfTransport (N := N) ν p μ hμ) := by
   unfold halfTransport boundary internal
   fun_prop
 
-/-- At the upper cut, reflection sends a positive endpoint to its forward neighbour. -/
 theorem linkReflectSite_plane_two (ν : Fin 4) (p : Site 4 4) (hp : p ν = 2) :
     linkReflectSite ν p = shift p ν := by
   funext j
@@ -52,7 +39,6 @@ theorem linkReflectSite_plane_two (ν : Fin 4) (p : Site 4 4) (hp : p ν = 2) :
     simp [linkReflectSite, shift, shiftBy, hp, show (1 : ZMod 4) - 2 = 2 + 1 by decide]
   · simp [linkReflectSite, shift, shiftBy, hj]
 
-/-- A lower-cut square is the exact trace pairing of its half transports. -/
 theorem square_one (ν : Fin 4) (p : BoundarySite ν) (hp : p.1 ν = 1)
     (μ : Fin 4) (hμ : μ ≠ ν) (X Y : HalfConfig N ν) :
     normalizedTrace (squareHolonomy (glue ν X Y) (back p.1 ν) ν μ) =
@@ -74,7 +60,6 @@ theorem square_one (ν : Fin 4) (p : BoundarySite ν) (hp : p.1 ν = 1)
     glue_cross_one ν X Y (boundaryShift ν p μ hμ) hq, hnegative]
   exact crossing_trace _ _ _ _ _ _
 
-/-- The upper cut reverses the two halves; trace symmetry restores the same pairing. -/
 theorem square_two (ν : Fin 4) (p : BoundarySite ν) (hp : p.1 ν = 2)
     (μ : Fin 4) (hμ : μ ≠ ν) (X Y : HalfConfig N ν) :
     normalizedTrace (squareHolonomy (glue ν X Y) p.1 ν μ) =
@@ -96,7 +81,6 @@ theorem square_two (ν : Fin 4) (p : BoundarySite ν) (hp : p.1 ν = 2)
   rw [crossing_trace]
   exact trace_pair_symm _ _
 
-/-- The crossing plaquette's exact group-valued half-path feature. -/
 def crossingFeature (ν : Fin 4) (p : CrossingPlaquette ν)
     (X : HalfConfig N ν) : GaugeGroup N :=
   halfTransport ν ⟨crossingSite ν p, crossingSite_mem ν p⟩
@@ -109,7 +93,6 @@ theorem continuous_crossingFeature (ν : Fin 4) (p : CrossingPlaquette ν) :
 theorem measurable_crossingFeature (ν : Fin 4) (p : CrossingPlaquette ν) :
     Measurable (crossingFeature (N := N) ν p) := (continuous_crossingFeature ν p).measurable
 
-/-- Reorder a canonical crossing plaquette with the normal direction first. -/
 theorem crossing_observable_normal_first (ν : Fin 4) (p : CrossingPlaquette ν)
     (U : ConfigSpace N (Edge 4 4)) :
     plaqObservable (plaqTuple p.1) U =
@@ -121,8 +104,6 @@ theorem crossing_observable_normal_first (ν : Fin 4) (p : CrossingPlaquette ν)
     simp only [crossingDirection, if_neg h1, h2]
     rw [squareHolonomy_swap, normalizedTrace_inv]
 
-/-- Every actual crossing plaquette is a pairing of the two half-path features.
-The proof includes both midpoint cuts and either canonical direction order. -/
 theorem crossing_plaq_glue (ν : Fin 4) (p : CrossingPlaquette ν)
     (X Y : HalfConfig N ν) :
     plaqObservable (plaqTuple p.1) (glue ν X Y) =
@@ -142,7 +123,6 @@ theorem crossing_plaq_glue (ν : Fin 4) (p : CrossingPlaquette ν)
       (crossingDirection ν p) (crossingDirection_ne ν p) X Y
     simpa only [hs] using h
 
-/-- The internal action of a half configuration, completed by unit unused links. -/
 def halfAction (ν : Fin 4) (X : HalfConfig N ν) : ℝ :=
   positiveAction ν (completion ν X)
 
@@ -155,7 +135,6 @@ theorem continuous_halfAction (ν : Fin 4) : Continuous (halfAction (N := N) ν)
 theorem measurable_halfAction (ν : Fin 4) : Measurable (halfAction (N := N) ν) :=
   (continuous_halfAction ν).measurable
 
-/-- Positive plaquettes depend only on the genuine internal positive links. -/
 theorem positiveAction_glue (ν : Fin 4) (X Y : HalfConfig N ν) :
     positiveAction ν (glue ν X Y) = halfAction ν X := by
   unfold halfAction positiveAction
@@ -171,7 +150,6 @@ theorem positiveAction_glue (ν : Fin 4) (X Y : HalfConfig N ν) :
     exact (completion_internal ν X ⟨(plaqTuple p i).1, hi⟩).symm
   · simp only [if_neg hp]
 
-/-- The exact crossing action is its plaquette count minus the feature pairing sum. -/
 theorem crossingAction_glue (ν : Fin 4) (X Y : HalfConfig N ν) :
     crossingAction ν (glue ν X Y) = (Fintype.card (CrossingPlaquette ν) : ℝ) -
       ∑ p : CrossingPlaquette ν,
@@ -185,7 +163,6 @@ theorem crossingAction_glue (ν : Fin 4) (X Y : HalfConfig N ν) :
   simp only [plaqAction, crossing_plaq_glue, Finset.sum_sub_distrib, Finset.sum_const,
     Finset.card_univ, nsmul_eq_mul, mul_one]
 
-/-- Full Wilson-action factorization in actual doubled Haar coordinates. -/
 theorem wilsonAction_glue (ν : Fin 4) (X Y : HalfConfig N ν) :
     wilsonGibbsAction (torusPlaquettes 4 4) (glue ν X Y) =
       (Fintype.card (CrossingPlaquette ν) : ℝ) + halfAction ν X + halfAction ν Y -
@@ -195,13 +172,10 @@ theorem wilsonAction_glue (ν : Fin 4) (X Y : HalfConfig N ν) :
     linkReflectConfig_glue, positiveAction_glue]
   ring
 
-/-- The unit half configuration gives the unit transport. -/
 theorem halfTransport_one (ν : Fin 4) (p : BoundarySite ν) (μ : Fin 4) (hμ : μ ≠ ν) :
     halfTransport ν p μ hμ (1 : HalfConfig N ν) = 1 := by
   simp [halfTransport, boundary, internal]
 
-/-- A genuine SU(2) center flip on the internal tangential edge changes the
-half transport's normalized trace from one to minus one. -/
 theorem halfTransport_centerFlip (ν : Fin 4) (p : BoundarySite ν)
     (μ : Fin 4) (hμ : μ ≠ ν) :
     normalizedTrace (halfTransport ν p μ hμ
@@ -225,12 +199,6 @@ example : ∃ p : CrossingPlaquette (0 : Fin 4), p.1.1 0 = 2 := by
   refine ⟨⟨(fun _ => 2, ⟨(0, 1), by decide⟩), ?_⟩, rfl⟩
   simp [CrossingPlaq, Crosses]
 
-#check @crossing_plaq_glue
-#check @continuous_crossingFeature
-#check @continuous_halfAction
-#check @wilsonAction_glue
-
--- Every named declaration has a strict pure-kernel axiom-closure guard.
 assert_pure_kernel boundaryShift
 assert_pure_kernel tangentEdge
 assert_pure_kernel halfTransport
@@ -251,10 +219,5 @@ assert_pure_kernel crossingAction_glue
 assert_pure_kernel wilsonAction_glue
 assert_pure_kernel halfTransport_one
 assert_pure_kernel halfTransport_centerFlip
-
-#print axioms crossing_plaq_glue
-#print axioms positiveAction_glue
-#print axioms wilsonAction_glue
-#print axioms halfTransport_centerFlip
 
 end PhysProof.WilsonLinkInteraction

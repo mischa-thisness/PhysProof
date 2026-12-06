@@ -1,26 +1,14 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Physics.Quantum.GridEntropy
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
-/-!
-# A local grid Hamiltonian with a unique product ground state
+/-! A local grid Hamiltonian with a unique product ground state — Each onsite term charges one unit when its site's value differs from a fixed reference configuration. -/
 
-Each onsite term charges one unit when its site's value differs from a fixed
-reference configuration. Edge terms vanish. The energy counts mismatches.
-This constructs witnesses for the exact grid predicates; it does not establish
-the general two-dimensional area law.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators ComplexOrder Matrix.Norms.L2Operator
 namespace PhysProof.GridQuantumState
 
 variable {L q : ℕ}
 
-/-- A diagonal local observable extends by the identity on the complement. -/
 theorem liftLocal_diagonal (S : Finset (Vertex L)) (d : RegionConfiguration q S → ℂ) :
     liftLocal S (Matrix.diagonal d) =
       Matrix.diagonal (fun x : Configuration L q => d (fun v => x v.val)) := by
@@ -43,18 +31,14 @@ theorem liftLocal_diagonal (S : Finset (Vertex L)) (d : RegionConfiguration q S 
     · rfl
     · rfl
 
-/-- One unit of energy for a mismatch at the named site. -/
 def productOnsite (c : Configuration L q) (v : Vertex L) : Operator L q :=
   Matrix.diagonal (fun x => if x v = c v then 0 else 1)
 
-/-- The total number of mismatched sites. -/
 def mismatchEnergy (c x : Configuration L q) : ℝ :=
   ∑ v, if x v = c v then 0 else 1
 
-/-- A single computational basis vector is a tensor product state. -/
 def productGround (c : Configuration L q) : State L q := PiLp.single 2 c 1
 
-/-- The Hamiltonian consists only of onsite terms. -/
 def productHamiltonian (c : Configuration L q) : Operator L q :=
   Hamiltonian (productOnsite c) (fun _ => 0)
 
@@ -155,7 +139,6 @@ theorem productHamiltonian_expectation (c : Configuration L q) (ψ : State L q) 
   simp only [Complex.normSq_eq_norm_sq,
     ← Complex.ofReal_mul, Complex.ofReal_re]
 
-/-- The excitation cost is at least one, uniformly in the lattice size. -/
 theorem productHamiltonian_gap (c : Configuration L q) :
     FullSystemGap (productHamiltonian c) (productGround c) 0 1 := by
   classical
@@ -176,7 +159,6 @@ theorem productHamiltonian_gap (c : Configuration L q) :
       Finset.sum_le_sum_of_subset_of_nonneg (Finset.erase_subset _ _)
         (fun x _ _ => mul_nonneg (mismatchEnergy_nonneg c x) (sq_nonneg _))
 
-/-- Zero energy forces every amplitude except the reference one to vanish. -/
 theorem productHamiltonian_kernel (c : Configuration L q) (ψ : State L q)
     (hψ : asMap (productHamiltonian c) ψ = 0) :
     ψ = ψ c • productGround c := by
@@ -193,7 +175,6 @@ theorem productHamiltonian_kernel (c : Configuration L q) (ψ : State L q)
     have hzero : ψ x = 0 := (mul_eq_zero.mp hz).resolve_left he
     simp [productGround, hx, hzero]
 
-/-- The exact unique-ground predicate, including the phase ambiguity. -/
 theorem productHamiltonian_uniqueGround (c : Configuration L q) :
     UniqueGround (productHamiltonian c) (productGround c) 0 := by
   classical
@@ -210,7 +191,6 @@ theorem productHamiltonian_uniqueGround (c : Configuration L q) :
     obtain ⟨θ, hθ⟩ := (Complex.norm_eq_one_iff (ψ c)).mp hc
     exact ⟨θ, by simpa only [phase, hθ] using hk⟩
 
-/-- Splitting the reference vector across any cut gives a product of basis kets. -/
 theorem splitKet_productGround (c : Configuration L q) (A : Finset (Vertex L)) :
     splitKet (productGround c) (productGround_norm c) A =
       Ket.basis (fun v : {v // v ∈ A} => c v.val) ⊗ᵠ
@@ -231,14 +211,12 @@ theorem splitKet_productGround (c : Configuration L q) (A : Finset (Vertex L)) :
   by_cases hx : x = (fun v => c v.val) <;> by_cases hz : z = (fun v => c v.val) <;>
     simp [hx, hz, eq_comm]
 
-/-- Every reduced state of this product ground vector is pure. -/
 theorem reducedMState_productGround (c : Configuration L q) (A : Finset (Vertex L)) :
     reducedMState (productGround c) (productGround_norm c) A =
       MState.pure (Ket.basis (fun v : {v // v ∈ A} => c v.val)) := by
   rw [reducedMState_eq_traceRight, splitKet_productGround,
     MState.pure_prod_pure, MState.traceRight_prod_eq]
 
-/-- Entanglement entropy vanishes for every region of the reference product state. -/
 @[simp] theorem vonNeumannEntropy_productGround (c : Configuration L q)
     (A : Finset (Vertex L)) : vonNeumannEntropy (productGround c) A = 0 := by
   rw [vonNeumannEntropy_eq_library _ (productGround_norm c), reducedMState_productGround,
@@ -248,14 +226,12 @@ assert_pure_kernel splitKet_productGround
 assert_pure_kernel reducedMState_productGround
 assert_pure_kernel vonNeumannEntropy_productGround
 
-/-- A two-by-two qubit grid satisfies all three physical hypotheses. -/
 example : let c : Configuration 2 2 := fun _ => 0
     IsGridHamiltonian 1 (productOnsite c) (fun _ => 0) ∧
     UniqueGround (productHamiltonian c) (productGround c) 0 ∧
     FullSystemGap (productHamiltonian c) (productGround c) 0 1 := by
   exact ⟨productHamiltonian_isGrid _, productHamiltonian_uniqueGround _, productHamiltonian_gap _⟩
 
-/-- With two distinct basis configurations, a zero Hamiltonian has no unit gap. -/
 theorem zeroHamiltonian_gap_control :
     ¬ FullSystemGap (0 : Operator 2 2) (productGround (fun _ => 0)) 0 1 := by
   intro h
@@ -274,8 +250,6 @@ assert_pure_kernel zeroHamiltonian_gap_control
 assert_pure_kernel productHamiltonian_gap
 assert_pure_kernel productHamiltonian_kernel
 assert_pure_kernel productHamiltonian_uniqueGround
-#check productHamiltonian
-#check productHamiltonian_isGrid
 assert_pure_kernel liftLocal_diagonal
 assert_pure_kernel productGround_norm
 assert_pure_kernel productOnsite_supported

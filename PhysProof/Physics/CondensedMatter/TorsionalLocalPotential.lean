@@ -1,45 +1,13 @@
-/- @dashboard
-id: torsional_local_potential
-label: Positive-gap force and energy remainder
-domain: condensed_matter
-phase: 10
-difficulty: hard
-blocks: casimir_local_gap_bridge
-blockedBy: torsional_potential_error
-desc: Localizes Taylor and potential error to positive gaps and bounds an inverse-cube force.
-relevance: Singular contact need not be smoothed away to certify finite-amplitude energy barriers.
-ref: Decca et al. (2003), geometry and ideal sphere-plane force
-url: https://arxiv.org/html/quant-ph/0306136v2
--/
-
-/- PLAIN
-The force can be smooth at every positive separation while becoming singular
-at contact. A safe minimum gap makes its curvature finite over the whole
-motion range. We derive the resulting torque and energy errors without
-assuming that the force extends smoothly through contact.
-confidence: 90
-breaks: Ideal supplied force and conservative lever model; no material, lifetime or period claim.
--/
-
 import PhysProof.Physics.CondensedMatter.TorsionalPotentialError
 
-/-!
-The older global C² theorems remain unchanged. Here C² is required only on
-positive separations. The curvature bound covers the complete excursion,
-not only its center. The inverse-cube family is a supplied ideal sphere-plane
-force shape, not a derivation from QFT or material data. No force-pressure
-conversion, damping, resonance fit, laboratory uncertainty or continuation
-through contact is inferred. All previous observations and admissions remain.
--/
+/-! Positive-gap force and energy remainder — The older global C² theorems remain unchanged. -/
 
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.TorsionalLocalPotential
 open Set Filter MeasureTheory TorsionalResonance TorsionalFiniteMotion TorsionalEnergy
 open TorsionalPotentialError
 open scoped Topology
 
-/-- The sharp scalar Taylor estimate, obtained from the Lagrange remainder. -/
 theorem force_remainder_bound (F : ℝ → ℝ) (z h C : ℝ)
     (hF : ContDiffOn ℝ 2 F (Ioi 0)) (hz : 0 < z) (hzh : 0 < z + h)
     (hC : CurvatureBound F z h C) :
@@ -71,7 +39,6 @@ theorem force_remainder_bound (F : ℝ → ℝ) (z h C : ℝ)
   exact div_le_div_of_nonneg_right
     (mul_le_mul_of_nonneg_right (hC.2 y ⟨hy.1.le, hy.2.le⟩) (sq_nonneg h)) (by norm_num)
 
-/-- Finite-angle torque error within the stipulated linear lever geometry. -/
 theorem torque_remainder_bound (F : ℝ → ℝ) (k b z x C : ℝ)
     (hF : ContDiffOn ℝ 2 F (Ioi 0)) (hz : 0 < z) (hx : x ∈ GapDomain b z)
     (hC : CurvatureBound F z (-b * x) C) :
@@ -83,7 +50,6 @@ theorem torque_remainder_bound (F : ℝ → ℝ) (k b z x C : ℝ)
         (by simpa [GapDomain, sub_eq_add_neg] using hx) hC) (abs_nonneg b)
     _ = _ := by rw [mul_pow, neg_sq, ← sq_abs b]; ring
 
-/-- The error is the integral of the actual torque remainder, with its sign retained. -/
 theorem potential_error_identity (F : ℝ → ℝ) (k b z q : ℝ)
     (hF : ContinuousOn F (Ioi 0)) (hz : 0 < z) (hq : q ∈ GapDomain b z) :
     potential k b z F q - stiffness k b (deriv F z)*q^2/2 =
@@ -95,8 +61,6 @@ theorem potential_error_identity (F : ℝ → ℝ) (k b z q : ℝ)
   norm_num
   ring
 
-/-- Integration improves the quadratic torque remainder to the sharp cubic energy budget.
-The absolute value handles negative displacement without reversing an inequality. -/
 theorem potential_error_bound (F : ℝ → ℝ) (k b z A C q : ℝ)
     (hF : ContDiffOn ℝ 2 F (Ioi 0)) (hC : UniformCurvature F b z A C)
     (hg : 0 < z - |b| * A) (hq : |q| ≤ A) :
@@ -128,7 +92,6 @@ theorem potential_error_bound (F : ℝ → ℝ) (k b z A C q : ℝ)
     norm_num [budget]
   exact le_of_eq ha
 
-/-- The criterion derives both actual energy inequalities; neither is assumed. -/
 theorem actual_barriers (F : ℝ → ℝ) (I k b z A C q v : ℝ)
     (hF : ContDiffOn ℝ 2 F (Ioi 0)) (hC : UniformCurvature F b z A C) (hg : 0 < z - |b| * A)
     (hc : BarrierCriterion I (stiffness k b (deriv F z)) C b A q v) :
@@ -146,7 +109,6 @@ theorem actual_barriers (F : ℝ → ℝ) (I k b z A C q v : ℝ)
   dsimp only [energy]
   constructor <;> linarith [hc.2]
 
-/-- Sufficient finite-amplitude criterion for any existing physical trajectory interval. -/
 theorem criterion_confinement (F q v : ℝ → ℝ) (I k b z a c A C : ℝ)
     (hI : 0 < I) (hz : 0 < z) (hF : ContDiffOn ℝ 2 F (Ioi 0))
     (hC : UniformCurvature F b z A C) (hg : 0 < z - |b| * A) (h0 : (0 : ℝ) ∈ Ioo a c)
@@ -157,8 +119,6 @@ theorem criterion_confinement (F q v : ℝ → ℝ) (I k b z a c A C : ℝ)
   exact barrier_confinement I k b z a c A F q v hI hz hF.continuousOn
     h0 hd hc.1 hb.1 hb.2
 
-/-- The sufficient criterion is inhabited by a constructed solution, not merely
-a condition on a supplied trajectory. Its lifetime remains local. -/
 theorem exists_confined_trajectory (F : ℝ → ℝ) (I k b z A C q₀ v₀ : ℝ)
     (hI : 0 < I) (hF : ContDiffOn ℝ 2 F (Ioi 0)) (hC : UniformCurvature F b z A C)
     (hg : 0 < z - |b| * A)
@@ -178,10 +138,8 @@ theorem exists_confined_trajectory (F : ℝ → ℝ) (I k b z A C q₀ v₀ : �
   refine ⟨ε,hε,q,v,hq,hv,fun t ht => ⟨(hd t ht).1,(hd t ht).2,?_,hconf t ht⟩⟩
   simpa [hq,hv] using he t ht
 
-/-- Supplied ideal attractive sphere-plane shape when γ is positive; contact is excluded. -/
 def inverseCube (γ d : ℝ) : ℝ := -γ/d^3
 
-/-- Regularity holds on every positive gap, with no global extension premise. -/
 theorem inverseCube_regular (γ : ℝ) : ContDiffOn ℝ 2 (inverseCube γ) (Ioi 0) := by
   apply ContDiffOn.div contDiffOn_const (contDiffOn_id.pow 3)
   intro d hd
@@ -195,7 +153,6 @@ lemma inverseCube_derivative (γ d : ℝ) (hd : d ≠ 0) :
   field_simp
   ring
 
-/-- The second derivative is identified locally, not by a false identity through contact. -/
 theorem inverseCube_second (γ d : ℝ) (hd : 0 < d) :
     deriv (deriv (inverseCube γ)) d = -12*γ/d^5 := by
   have he : deriv (inverseCube γ) =ᶠ[𝓝 d] (fun x : ℝ => 3*γ/x^4) := by
@@ -210,7 +167,6 @@ theorem inverseCube_second (γ d : ℝ) (hd : 0 < d) :
     ring
   exact hg.deriv
 
-/-- Explicit curvature budget for any strictly positive lower separation. -/
 def inverseCubeCurvature (γ dmin : ℝ) : ℝ := 12*|γ|/dmin^5
 
 theorem inverseCube_uniform (γ b z A : ℝ) (hg : 0 < z - |b| * A) :
@@ -225,7 +181,6 @@ theorem inverseCube_uniform (γ b z A : ℝ) (hg : 0 < z - |b| * A) :
   gcongr
   exact hd.1
 
-/-- Explicit inverse-cube potential error on a slab separated from contact. -/
 theorem inverseCube_potential_error (γ k b z A q : ℝ)
     (hg : 0 < z - |b| * A) (hq : |q| ≤ A) :
     |potential k b z (inverseCube γ) q - stiffness k b (3*γ/z^4)*q^2/2| ≤
@@ -240,9 +195,6 @@ theorem inverseCube_potential_error (γ k b z A q : ℝ)
     _ ≤ budget (inverseCubeCurvature γ (z - |b| * A)) b q := h
     _ = _ := by unfold budget inverseCubeCurvature; ring
 
-#check potential_error_bound
-#check exists_confined_trajectory
-#check inverseCube_uniform
 assert_pure_kernel force_remainder_bound
 assert_pure_kernel torque_remainder_bound
 assert_pure_kernel potential_error_identity

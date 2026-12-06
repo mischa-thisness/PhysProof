@@ -20,39 +20,11 @@ module
 
 public import PhysProof.ThirdParty.DeepMind.DobrushinSokal.ConditionalBoltzmann
 
-/-!
-# Kirkwood-Salsburg Kernel and Conditional Spanning-Hypergraph Expansions
-
-This module formalizes the Kirkwood-Salsburg convolutional hierarchy identity for
-$\psi(\mathbf m + \mathbf n, \mathbf l \mid \mathbf b)$, its generalized `Fin 2` form, and the
-conditional and unconditional spanning-hypergraph expansions of $\gamma(\delta_x, \mathbf x \mid
-\mathbf y)$ and $\kappa(\delta_x \mid B)$ from `arXiv:2606.29404v1` under standard Lean axioms.
-
-## Main declarations
-
-* `Papers.«arxiv-2606.29404».ksKernel_zero_middle`, `convBoltzmann_eq_sum_ksKernel`,
-  `convBoltzmann_eq_genPoissonConv_ksKernel`: Kirkwood-Salsburg kernel identities.
-* `Papers.«arxiv-2606.29404».ksKernel_diracConfig_tupleConfig_eq_sum_condSpanningHypergraphs`,
-  `ksKernel_diracConfig_tupleConfig_eq_sum_spanningHypergraphs`,
-  `ksKernel_diracConfig_finsetConfig_eq_sum_condSpanningHypergraphs`,
-  `condBoltzmann_diracConfig_finsetConfig_eq_prod`: conditional spanning-hypergraph and product
-  expansions.
-
-## Source correspondence
-
-* `arXiv:2606.29404v1`, Subsections 4.3--4.4 (`\label{eq:psi-gamma-psi}`,
-  `\label{eq:gamma-kappa-span-sum}`).
-
-## Formalization notes
-
-None.
--/
+/-! Kirkwood-Salsburg Kernel and Conditional Spanning-Hypergraph Expansions — This module formalizes the Kirkwood-Salsburg convolutional hierarchy identity for. -/
 
 public section
 
 namespace Papers.arxiv_2606_29404
-
-/-! ### Kirkwood-Salsburg Kernel, Hierarchy, and Conditional Spanning Hypergraphs -/
 
 private lemma toLeft_toRight_ext {α β : Type*} {S₁ S₂ : Finset (α ⊕ β)}
     (hL : S₁.toLeft = S₂.toLeft) (hR : S₁.toRight = S₂.toRight) : S₁ = S₂ := by
@@ -92,16 +64,12 @@ private lemma tupleConfig_sumElim {J K X : Type*} [Fintype J] [Fintype K]
     tupleConfig (Sum.elim xs ys) = tupleConfig xs + tupleConfig ys := by
   rw [tupleConfig_def, tupleConfig_def, tupleConfig_def, Fintype.sum_sum_type]; rfl
 
-/-- Evaluating the Kirkwood-Salsburg kernel at $\mathbf n = 0$ recovers
-$\kappa(\mathbf m \mid \mathbf b)$. -/
 @[simp]
 theorem ksKernel_zero_middle {X : Type*} (V : Potential X) (m b : X →₀ ℕ) :
     ksKernel V m 0 b = condBoltzmann V m b := by
   rw [ksKernel_apply, poissonConv_apply_zero, zero_add, alternatingSign_apply, configCard_zero,
     pow_zero, mul_one]
 
-/-- Kirkwood-Salsburg convolutional identity for $\psi(\mathbf m + \mathbf n, \mathbf l \mid
-\mathbf b)$. -/
 theorem convBoltzmann_eq_sum_ksKernel {X : Type*} (V : Potential X) (m n l b : X →₀ ℕ) :
     convBoltzmann V (m + n) l b =
       ∑ kk' ∈ poissonAntidiag l,
@@ -173,7 +141,6 @@ private def fin2PairEquiv (α : Type*) : α × α ≃ (Fin 2 → α) where
   left_inv := fun ⟨_, _⟩ ↦ rfl
   right_inv ks := by funext i; fin_cases i <;> rfl
 
-/-- Generalized binary convolution form of the Kirkwood-Salsburg identity over `Fin 2`. -/
 theorem convBoltzmann_eq_genPoissonConv_ksKernel {X : Type*} (V : Potential X) (m n l b : X →₀ ℕ) :
     convBoltzmann V (m + n) l b =
       genPoissonConv (fun ks : Fin 2 → (X →₀ ℕ) ↦
@@ -280,7 +247,6 @@ private noncomputable def subtypeMapEquiv {J : Type*} {K : Finset J} (S : Finset
     ⟨fun _ _ h ↦ Subtype.ext (Subtype.ext (Subtype.mk.inj h)),
       fun v ↦ let ⟨u, hu, heq⟩ := Finset.mem_map.mp v.2; ⟨⟨u, hu⟩, Subtype.ext heq⟩⟩
 
-/-- Conditional spanning-hypergraph expansion of $\gamma(\delta_x, \mathbf x \mid \mathbf y)$. -/
 theorem ksKernel_diracConfig_tupleConfig_eq_sum_condSpanningHypergraphs {J K X : Type*}
     [Fintype J] [Fintype K] (V : Potential X) (x : X) (xs : J → X) (ys : K → X) :
     ksKernel V (diracConfig x) (tupleConfig xs) (tupleConfig ys) =
@@ -357,7 +323,6 @@ theorem ksKernel_diracConfig_tupleConfig_eq_sum_condSpanningHypergraphs {J K X :
   exact sum_condSpanningHypergraphs_congr_equiv (Equiv.subtypeUnivEquiv Finset.mem_univ) _ _
     fun _ ↦ by congr 2
 
-/-- Spanning-hypergraph expansion of $\gamma(\delta_x, \mathbf x \mid \mathbf b)$. -/
 theorem ksKernel_diracConfig_tupleConfig_eq_sum_spanningHypergraphs {J X : Type*} [Fintype J]
     (V : Potential X) (x : X) (xs : J → X) (b : X →₀ ℕ) :
     ksKernel V (diracConfig x) (tupleConfig xs) b =
@@ -398,7 +363,6 @@ theorem ksKernel_diracConfig_tupleConfig_eq_sum_spanningHypergraphs {J X : Type*
     exact ⟨liftE.symm t, (mem_finsetCongr_iff liftE h t).mp ht,
       (apply_mem_finsetCongr_iff eJ _ (Sum.inl j)).mp (by rwa [Equiv.apply_symm_apply])⟩
 
-/-- Finite-subset conditional spanning-hypergraph expansion of $\gamma(\delta_x, Y \mid B)$. -/
 theorem ksKernel_diracConfig_finsetConfig_eq_sum_condSpanningHypergraphs {X : Type*}
     (V : Potential X) (x : X) {Y B : Finset X} (hdisj : Disjoint Y B) :
     ksKernel V (diracConfig x) (finsetConfig Y) (finsetConfig B) =
@@ -422,7 +386,6 @@ theorem ksKernel_diracConfig_finsetConfig_eq_sum_condSpanningHypergraphs {X : Ty
       e.image (Sum.elim (Subtype.val : Y → X) (Subtype.val : B → X)) by ext z; simp,
     tupleSubConfig_def, finsetConfig_def, Finset.sum_image (fun _ _ _ _ hab ↦ hinj hab)]
 
-/-- Product formula $\kappa(\delta_x \mid B) = \prod_{e \subseteq B} e^{-V(\delta_x + e)}$. -/
 theorem condBoltzmann_diracConfig_finsetConfig_eq_prod {X : Type*} (V : Potential X) (x : X)
     (B : Finset X) :
     condBoltzmann V (diracConfig x) (finsetConfig B) =

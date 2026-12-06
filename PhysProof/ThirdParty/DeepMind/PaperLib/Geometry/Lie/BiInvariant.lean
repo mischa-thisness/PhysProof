@@ -23,41 +23,7 @@ import TauCeti.Geometry.Lie.InvariantVectorField.Commutation
 import TauCeti.Geometry.Manifold.Riemannian.LieGroup.AdjointInvariant
 import TauCeti.LinearAlgebra.BilinearForm.Isometry
 
-/-!
-# Bi-Invariant Riemannian Geometry, Killing Curvature, and Unimodularity of Lie Groups
-
-Let $G$ be a finite-dimensional smooth real Lie group with Lie algebra $\mathfrak{g} = T_1 G$.
-For an $\mathrm{ad}(\mathfrak{g})$-invariant left-invariant Riemannian metric, the identities
-$\nabla_{X^L} Y^L = \frac{1}{2}[X, Y]^L$ and $R(X^L, Y^L) Z^L = -\frac{1}{4}[[X, Y], Z]^L$ yield
-parallel curvature ($\nabla R = 0$), the Killing--Ricci formula
-$\mathrm{Ric} = -\frac{1}{4}\kappa_{\mathfrak{g}}$, nonnegativity and flatness rigidity of Ricci
-and scalar curvature, and Killing invariance of right- and left-invariant vector fields. We also
-develop algebraic unimodularity (`LieAlgebra.IsUnimodular R L`) and `LieAlgebra.traceAd R L` over
-commutative rings with closure laws, `[Nontrivial]` witnesses (`TauCeti.heisenberg R` and
-`TauCeti.LieAlgebra.AffineLine R`), the Riemannian divergence formula
-$\mathrm{div}(X^L)(g) = -\mathrm{tr}(\mathrm{ad}_X)$, and compact-group unimodularity.
-
-## Main declarations
-
-* `LieAlgebra.IsUnimodular`, `LieAlgebra.traceAd`,
-  `LieAlgebra.isUnimodular_of_center_sup_derivedSeries_one_eq_top`,
-  `TauCeti.LieAlgebra.AffineLine.traceAd_dilation`,
-  `TauCeti.LieAlgebra.AffineLine.not_isUnimodular`, `TauCeti.instIsUnimodularHeisenberg`:
-  algebraic unimodularity, adjoint trace, closure laws, and nontrivial positive and negative
-  witnesses.
-* `CovariantDerivative.IsLeviCivitaConnection.hasParallelCurvature`,
-  `TauCeti.hasParallelCurvature_leftInvariantMetric`,
-  `CovariantDerivative.IsLeviCivitaConnection.ricciTensor_mulInvariantVectorField`,
-  `CovariantDerivative.IsLeviCivitaConnection.ricciTensor_self_nonneg`,
-  `CovariantDerivative.IsLeviCivitaConnection.scalarCurvature_one_eq_zero_iff_isLieAbelian`,
-  `CovariantDerivative.IsLeviCivitaConnection.scalarCurvature_one_eq_zero_iff_flat`: parallel
-  curvature, Killing--Ricci identity, and nonnegativity and flatness rigidity.
-* `TauCeti.Manifold.isKillingField_mulRightInvariantVectorField`,
-  `TauCeti.Manifold.isKillingField_mulInvariantVectorField`,
-  `TauCeti.Manifold.divergence_mulInvariantVectorField`,
-  `TauCeti.isUnimodular_groupLieAlgebra_of_compactSpace`, `TauCeti.sq_det_tangentAd_eq_one`:
-  Killing vector fields, Riemannian divergence, and compact Lie group unimodularity.
--/
+/-! Bi-Invariant Riemannian Geometry, Killing Curvature, and Unimodularity of Lie Groups — Let $G$ be a finite-dimensional smooth real Lie group with Lie algebra $\mathfrak{g} = T_1 G$. -/
 
 @[expose] public section
 
@@ -69,51 +35,35 @@ section Basic
 
 variable (R L : Type*) [CommRing R] [LieRing L] [LieAlgebra R L]
 
-/-- A Lie algebra $L$ over a commutative ring $R$ is *unimodular* if every adjoint endomorphism
-$\mathrm{ad}_x \in \mathrm{End}_R(L)$ has trace zero. -/
 class IsUnimodular : Prop where
-  /-- Every adjoint endomorphism of an algebraically unimodular Lie algebra has trace zero. -/
   trace_ad_eq_zero : ∀ x : L, LinearMap.trace R L (ad R L x) = 0
 
-/-- A Lie algebra $L$ over $R$ is unimodular if and only if every adjoint endomorphism
-$\mathrm{ad}_x$ has trace zero. -/
 @[simp, grind =]
 theorem isUnimodular_iff : IsUnimodular R L ↔ ∀ x : L, LinearMap.trace R L (ad R L x) = 0 :=
   ⟨fun h ↦ h.trace_ad_eq_zero, fun h ↦ ⟨h⟩⟩
 
-/-- In a unimodular Lie algebra over $R$, every adjoint endomorphism $\mathrm{ad}_x$ has trace
-zero. -/
 @[simp]
 theorem trace_ad_eq_zero [IsUnimodular R L] (x : L) : LinearMap.trace R L (ad R L x) = 0 :=
   IsUnimodular.trace_ad_eq_zero x
 
-/-- The $R$-linear *adjoint trace* functional $L \to R$ sending
-$x \mapsto \mathrm{tr}(\mathrm{ad}_x)$. -/
 noncomputable def traceAd : L →ₗ[R] R :=
   (LinearMap.trace R L).comp (ad R L).toLinearMap
 
-/-- Definitional unfolding of `LieAlgebra.traceAd`. -/
 theorem traceAd_def : traceAd R L = (LinearMap.trace R L).comp (ad R L).toLinearMap := rfl
 
-/-- Evaluation of `LieAlgebra.traceAd R L` at $x \in L$ equals $\mathrm{tr}(\mathrm{ad}_x)$. -/
 @[simp, grind =]
 theorem traceAd_apply (x : L) : traceAd R L x = LinearMap.trace R L (ad R L x) := rfl
 
-/-- Unimodularity of $L$ over $R$ is equivalent to vanishing of `traceAd R L`. -/
 theorem isUnimodular_iff_traceAd_eq_zero : IsUnimodular R L ↔ traceAd R L = 0 := by
   simp [isUnimodular_iff, LinearMap.ext_iff]
 
-/-- On a unimodular Lie algebra, the adjoint trace linear map is identically zero. -/
 theorem traceAd_eq_zero_of_isUnimodular [IsUnimodular R L] : traceAd R L = 0 :=
   (isUnimodular_iff_traceAd_eq_zero R L).mp inferInstance
 
-/-- The adjoint trace of a Lie bracket vanishes because $\mathrm{ad}_{[x, y]}$ is a commutator. -/
 theorem traceAd_lie (x y : L) : traceAd R L ⁅x, y⁆ = 0 := by
   rw [traceAd_apply, LieHom.map_lie, LinearMap.trace_lie]
 
 variable {R L} in
-/-- The adjoint trace linear form `traceAd R L` vanishes on every element of the derived ideal
-$[L, L] = \mathrm{derivedSeries}\;R\;L\;1$. -/
 theorem traceAd_eq_zero_of_mem_derivedSeries_one {x : L} (hx : x ∈ derivedSeries R L 1) :
     traceAd R L x = 0 := by
   replace hx : x ∈ Submodule.span R {⁅u, v⁆ | (u : L) (v : L)} := by
@@ -124,13 +74,11 @@ theorem traceAd_eq_zero_of_mem_derivedSeries_one {x : L} (hx : x ∈ derivedSeri
   | add _ _ _ _ hu hv => rw [map_add, hu, hv, add_zero]
   | smul t _ _ hu => rw [map_smul, hu, smul_zero]
 
-/-- The derived ideal $[L, L]$ lies in the kernel of `traceAd R L`. -/
 theorem derivedSeries_one_le_ker_traceAd :
     (derivedSeries R L 1).toSubmodule ≤ LinearMap.ker (traceAd R L) :=
   fun _ hx ↦ traceAd_eq_zero_of_mem_derivedSeries_one hx
 
 variable {R L} in
-/-- Every central element $x \in \mathfrak{z}(L)$ has vanishing adjoint trace. -/
 theorem traceAd_eq_zero_of_mem_center {x : L} (hx : x ∈ center R L) :
     traceAd R L x = 0 := by
   have had0 : ad R L x = 0 :=
@@ -144,12 +92,10 @@ section Equiv
 variable {R L₁ L₂ : Type*} [CommRing R] [LieRing L₁] [LieRing L₂]
   [LieAlgebra R L₁] [LieAlgebra R L₂]
 
-/-- A Lie algebra isomorphism preserves the adjoint trace functional. -/
 theorem _root_.LieEquiv.traceAd_apply (e : L₁ ≃ₗ⁅R⁆ L₂) (x : L₁) :
     traceAd R L₂ (e x) = traceAd R L₁ x := by
   rw [LieAlgebra.traceAd_apply, LieAlgebra.traceAd_apply, ← conj_ad_apply, LinearMap.trace_conj']
 
-/-- Algebraic unimodularity is invariant under Lie algebra isomorphism. -/
 theorem _root_.LieEquiv.isUnimodular_iff (e : L₁ ≃ₗ⁅R⁆ L₂) :
     IsUnimodular R L₁ ↔ IsUnimodular R L₂ := by
   rw [LieAlgebra.isUnimodular_iff, LieAlgebra.isUnimodular_iff]
@@ -164,21 +110,17 @@ section Closure
 
 variable (R L : Type*) [CommRing R] [LieRing L] [LieAlgebra R L]
 
-/-- Every abelian Lie algebra over a commutative ring is unimodular. -/
 instance instIsUnimodularOfIsLieAbelian [IsLieAbelian L] : IsUnimodular R L where
   trace_ad_eq_zero x := by
     have had0 : ad R L x = 0 := LinearMap.ext fun y ↦ LieModule.IsTrivial.trivial x y
     rw [had0, map_zero]
 
 variable {R L} in
-/-- Every perfect Lie algebra ($[L, L] = L$) over a commutative ring is unimodular. -/
 theorem isUnimodular_of_derivedSeries_one_eq_top (h : derivedSeries R L 1 = ⊤) :
     IsUnimodular R L where
   trace_ad_eq_zero x := traceAd_eq_zero_of_mem_derivedSeries_one (h ▸ LieSubmodule.mem_top x)
 
 variable {R L} in
-/-- A Lie algebra over a commutative ring whose center and derived ideal span the whole algebra
-($\mathfrak{z}(L) + [L, L] = L$) is unimodular. -/
 theorem isUnimodular_of_center_sup_derivedSeries_one_eq_top
     (h : center R L ⊔ derivedSeries R L 1 = ⊤) : IsUnimodular R L where
   trace_ad_eq_zero x := by
@@ -189,8 +131,6 @@ theorem isUnimodular_of_center_sup_derivedSeries_one_eq_top
     rw [← traceAd_apply, map_add, traceAd_eq_zero_of_mem_center hz,
       traceAd_eq_zero_of_mem_derivedSeries_one hd, add_zero]
 
-/-- Every nilpotent Lie algebra over a reduced commutative ring $R$ is unimodular, since each
-adjoint endomorphism is nilpotent and therefore has nilpotent trace. -/
 theorem isUnimodular_of_isNilpotent_of_isReduced [IsReduced R] [LieRing.IsNilpotent L] :
     IsUnimodular R L where
   trace_ad_eq_zero x :=
@@ -201,16 +141,12 @@ end Closure
 
 section FieldClosure
 
-/-- A finite-dimensional Lie algebra over a field admitting a reflexive invariant bilinear form with
-anisotropic diagonal splits as $\mathfrak{z}(L) \oplus [L, L]$ and is therefore unimodular. -/
 theorem isUnimodular_of_anisotropic {F L : Type*} [Field F] [LieRing L] [LieAlgebra F L]
     [FiniteDimensional F L] (B : LinearMap.BilinForm F L) (hrefl : B.IsRefl)
     (hani : B.toQuadraticMap.Anisotropic) (hinv : B.lieInvariant L) : IsUnimodular F L :=
   isUnimodular_of_center_sup_derivedSeries_one_eq_top
     (B.isCompl_center_derivedSeries_one_of_anisotropic hrefl hani hinv).sup_eq_top
 
-/-- A finite-dimensional Lie algebra over a linearly ordered field (in particular over $\mathbb{R}$)
-admitting a positive-definite symmetric invariant bilinear form is unimodular. -/
 theorem isUnimodular_of_posDef {F L : Type*} [Field F] [LinearOrder F]
     [LieRing L] [LieAlgebra F L] [FiniteDimensional F L] (B : LinearMap.BilinForm F L)
     (hsymm : B.IsSymm) (hpos : B.toQuadraticMap.PosDef) (hinv : B.lieInvariant L) :
@@ -225,8 +161,6 @@ namespace TauCeti.LieAlgebra.AffineLine
 
 variable (R : Type*) [CommRing R]
 
-/-- In the two-dimensional non-abelian affine Lie algebra `TauCeti.LieAlgebra.AffineLine R`, the
-adjoint operator of `dilation R` has trace $1$. -/
 theorem traceAd_dilation : _root_.LieAlgebra.traceAd R (AffineLine R) (dilation R) = 1 := by
   nontriviality R
   have had : _root_.LieAlgebra.ad R (AffineLine R) (dilation R) =
@@ -235,8 +169,6 @@ theorem traceAd_dilation : _root_.LieAlgebra.traceAd R (AffineLine R) (dilation 
   rw [_root_.LieAlgebra.traceAd_apply, had, LinearMap.trace_prodMap' 0 LinearMap.id, map_zero,
     zero_add, LinearMap.trace_id, Module.finrank_self, Nat.cast_one]
 
-/-- Over any nontrivial commutative ring $R$, the two-dimensional non-abelian affine Lie algebra
-`TauCeti.LieAlgebra.AffineLine R` is not unimodular. -/
 theorem not_isUnimodular [Nontrivial R] : ¬ _root_.LieAlgebra.IsUnimodular R (AffineLine R) := by
   intro h
   have h0 : _root_.LieAlgebra.traceAd R (AffineLine R) (dilation R) = 0 :=
@@ -248,14 +180,10 @@ end TauCeti.LieAlgebra.AffineLine
 
 namespace TauCeti
 
-/-- Over any nontrivial commutative ring $R$, the three-dimensional Heisenberg Lie algebra
-`TauCeti.heisenberg R` is nontrivial. -/
 instance instNontrivialHeisenberg {R : Type*} [CommRing R] [Nontrivial R] :
     Nontrivial (heisenberg R) :=
   ⟨⟨heisenbergZ R, 0, heisenbergZ_ne_zero⟩⟩
 
-/-- Over any commutative ring $R$, the three-dimensional $2$-step nilpotent Heisenberg Lie algebra
-`TauCeti.heisenberg R` is unimodular. -/
 instance instIsUnimodularHeisenberg (R : Type*) [CommRing R] :
     LieAlgebra.IsUnimodular R (heisenberg R) where
   trace_ad_eq_zero A := by
@@ -277,8 +205,6 @@ instance instIsUnimodularHeisenberg (R : Type*) [CommRing R] :
       add_zero]
 
 end TauCeti
-
-/-! ### Bi-Invariant Riemannian Geometry: Parallel Curvature, Killing--Ricci, and Rigidity -/
 
 noncomputable section
 
@@ -347,9 +273,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {cov : CovariantDerivative I E (fun g : G ↦ TangentSpace I g)}
   [ContMDiffCovariantDerivative cov ∞]
 
-/-- For an $\mathrm{ad}$-invariant left-invariant Riemannian metric on a smooth Lie group, the
-covariant derivative of the curvature tensor vanishes on all left-invariant vector fields:
-$(\nabla_{X_w} R)(X_a, X_b) X_c = 0$. -/
 theorem derivCurvatureTensor_mulInvariantVectorField (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       inner ℝ (mulInvariantVectorField a g) (mulInvariantVectorField b g) = inner ℝ a b)
@@ -389,8 +312,6 @@ theorem derivCurvatureTensor_mulInvariantVectorField (hcov : cov.IsLeviCivitaCon
   simpa only [map_sub, map_zero, mulInvariantLinearEquiv_apply] using
     congrArg (mulInvariantLinearEquiv (I := I) g) hzero
 
-/-- For an $\mathrm{ad}$-invariant left-invariant Riemannian metric on a smooth Lie group, the
-covariant derivative $\nabla R$ of the curvature tensor vanishes at every point. -/
 theorem derivCurvatureTensor_eq_zero (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       inner ℝ (mulInvariantVectorField a g) (mulInvariantVectorField b g) = inner ℝ a b)
@@ -405,8 +326,6 @@ theorem derivCurvatureTensor_eq_zero (hcov : cov.IsLeviCivitaConnection)
   obtain ⟨c, rfl⟩ := TauCeti.exists_mulInvariantVectorField_eq q
   exact hcov.derivCurvatureTensor_mulInvariantVectorField hL had w a b c g
 
-/-- An $\mathrm{ad}$-invariant left-invariant Riemannian metric on a smooth Lie group has parallel
-curvature ($\nabla R = 0$), hence is locally symmetric. -/
 theorem hasParallelCurvature (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       inner ℝ (mulInvariantVectorField a g) (mulInvariantVectorField b g) = inner ℝ a b)
@@ -415,9 +334,6 @@ theorem hasParallelCurvature (hcov : cov.IsLeviCivitaConnection)
     cov.HasParallelCurvature :=
   cov.hasParallelCurvature_iff.mpr (hcov.derivCurvatureTensor_eq_zero hL had)
 
-/-- **Killing--Ricci identity on left-invariant vector fields.** For an $\mathrm{ad}$-invariant
-left-invariant Riemannian metric on a smooth Lie group,
-$\mathrm{Ric}_g(X_a(g), X_b(g)) = -\frac{1}{4}\kappa_{\mathfrak{g}}(a, b)$. -/
 theorem ricciTensor_mulInvariantVectorField (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       inner ℝ (mulInvariantVectorField a g) (mulInvariantVectorField b g) = inner ℝ a b)
@@ -445,8 +361,6 @@ theorem ricciTensor_mulInvariantVectorField (hcov : cov.IsLeviCivitaConnection)
     ← Module.End.mul_eq_comp, LinearMap.trace_mul_comm, Module.End.mul_eq_comp,
     ← killingForm_apply_apply]
 
-/-- At the identity element of a smooth Lie group with an $\mathrm{ad}$-invariant left-invariant
-metric, $\mathrm{Ric}_1(a, b) = -\frac{1}{4}\kappa_{\mathfrak{g}}(a, b)$. -/
 theorem ricciTensor_one (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       inner ℝ (mulInvariantVectorField a g) (mulInvariantVectorField b g) = inner ℝ a b)
@@ -458,8 +372,6 @@ theorem ricciTensor_one (hcov : cov.IsLeviCivitaConnection)
   simpa only [mulInvariantVectorField_one] using
     hcov.ricciTensor_mulInvariantVectorField hL had a b 1
 
-/-- An $\mathrm{ad}$-invariant left-invariant Riemannian metric on a smooth Lie group has
-nonnegative Ricci curvature everywhere: $0 \le \mathrm{Ric}_g(v, v)$. -/
 theorem ricciTensor_self_nonneg (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       inner ℝ (mulInvariantVectorField a g) (mulInvariantVectorField b g) = inner ℝ a b)
@@ -476,9 +388,6 @@ theorem ricciTensor_self_nonneg (hcov : cov.IsLeviCivitaConnection)
     (LinearMap.BilinForm.isSymm_iff.mpr isSymm_inner) hpos had a
   linarith
 
-/-- For an $\mathrm{ad}$-invariant left-invariant Riemannian metric on a smooth Lie group, the
-diagonal Ricci curvature $\mathrm{Ric}_g(X_a(g), X_a(g))$ vanishes if and only if $a$ lies in the
-center $\mathfrak{z}(\mathfrak{g})$. -/
 theorem ricciTensor_mulInvariantVectorField_self_eq_zero_iff (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       inner ℝ (mulInvariantVectorField a g) (mulInvariantVectorField b g) = inner ℝ a b)
@@ -495,8 +404,6 @@ theorem ricciTensor_mulInvariantVectorField_self_eq_zero_iff (hcov : cov.IsLeviC
   exact LinearMap.BilinForm.killingForm_self_eq_zero_iff_of_posDef _
     (LinearMap.BilinForm.isSymm_iff.mpr isSymm_inner) hpos had a
 
-/-- At the identity of a smooth Lie group with an $\mathrm{ad}$-invariant left-invariant metric,
-$\mathrm{Ric}_1(a, a) = 0$ if and only if $a \in \mathfrak{z}(\mathfrak{g})$. -/
 theorem ricciTensor_one_self_eq_zero_iff (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       inner ℝ (mulInvariantVectorField a g) (mulInvariantVectorField b g) = inner ℝ a b)
@@ -507,8 +414,6 @@ theorem ricciTensor_one_self_eq_zero_iff (hcov : cov.IsLeviCivitaConnection)
   simpa only [mulInvariantVectorField_one] using
     hcov.ricciTensor_mulInvariantVectorField_self_eq_zero_iff hL had a 1
 
-/-- The scalar curvature of an $\mathrm{ad}$-invariant left-invariant Riemannian metric on a smooth
-Lie group is constant: $\mathrm{Scal}(g) = \mathrm{Scal}(1)$ for every $g \in G$. -/
 theorem scalarCurvature_eq_one (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       inner ℝ (mulInvariantVectorField a g) (mulInvariantVectorField b g) = inner ℝ a b)
@@ -524,8 +429,6 @@ theorem scalarCurvature_eq_one (hcov : cov.IsLeviCivitaConnection)
     hcov.ricciTensor_mulInvariantVectorField hL had (b₀ i) (b₀ i) g,
     hcov.ricciTensor_one hL had (b₀ i) (b₀ i)]
 
-/-- An $\mathrm{ad}$-invariant left-invariant Riemannian metric on a smooth Lie group has
-nonnegative scalar curvature everywhere: $0 \le \mathrm{Scal}(g)$. -/
 theorem scalarCurvature_nonneg (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       inner ℝ (mulInvariantVectorField a g) (mulInvariantVectorField b g) = inner ℝ a b)
@@ -536,9 +439,6 @@ theorem scalarCurvature_nonneg (hcov : cov.IsLeviCivitaConnection)
   rw [cov.scalarCurvature_eq_sum g (stdOrthonormalBasis ℝ (TangentSpace I g))]
   exact Finset.sum_nonneg fun i _ ↦ hcov.ricciTensor_self_nonneg hL had g _
 
-/-- For an $\mathrm{ad}$-invariant left-invariant Riemannian metric on a smooth Lie group, the
-scalar curvature at the identity vanishes if and only if the tangent Lie algebra $\mathfrak{g}$ is
-abelian. -/
 theorem scalarCurvature_one_eq_zero_iff_isLieAbelian (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       inner ℝ (mulInvariantVectorField a g) (mulInvariantVectorField b g) = inner ℝ a b)
@@ -562,9 +462,6 @@ theorem scalarCurvature_one_eq_zero_iff_isLieAbelian (hcov : cov.IsLeviCivitaCon
     intro y
     exact h.trivial (b₀ i) y
 
-/-- For an $\mathrm{ad}$-invariant left-invariant Riemannian metric on a smooth Lie group, the
-Riemann curvature tensor vanishes everywhere if and only if the tangent Lie algebra $\mathfrak{g}$
-is abelian. -/
 theorem curvatureTensor_eq_zero_iff_isLieAbelian (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       inner ℝ (mulInvariantVectorField a g) (mulInvariantVectorField b g) = inner ℝ a b)
@@ -582,8 +479,6 @@ theorem curvatureTensor_eq_zero_iff_isLieAbelian (hcov : cov.IsLeviCivitaConnect
       smul_zero, mulInvariantVectorField_zero]
     rfl
 
-/-- For an $\mathrm{ad}$-invariant left-invariant Riemannian metric on a smooth Lie group,
-$\mathrm{Scal}(1) = 0$ if and only if the curvature tensor vanishes identically on $G$. -/
 theorem scalarCurvature_one_eq_zero_iff_flat (hcov : cov.IsLeviCivitaConnection)
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       inner ℝ (mulInvariantVectorField a g) (mulInvariantVectorField b g) = inner ℝ a b)
@@ -597,9 +492,6 @@ end CovariantDerivative.IsLeviCivitaConnection
 
 namespace TauCeti
 
-/-- The smooth left-invariant Riemannian metric constructed from an $\mathrm{Ad}$-invariant
-positive-definite symmetric bilinear form on the Lie algebra of a smooth Lie group has parallel
-curvature ($\nabla R = 0$). -/
 theorem hasParallelCurvature_leftInvariantMetric
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -637,8 +529,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [RiemannianBundle (fun g : G ↦ TangentSpace I g)]
   [IsContMDiffRiemannianBundle I 1 E (fun g : G ↦ TangentSpace I g)]
 
-/-- On a smooth Lie group equipped with any $C^1$ left-invariant Riemannian metric, every
-right-invariant vector field $X^R$ ($a \in \mathfrak{g}$) is a Killing vector field. -/
 theorem isKillingField_mulRightInvariantVectorField
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       inner ℝ (mulInvariantVectorField a g) (mulInvariantVectorField b g) = inner ℝ a b)
@@ -663,8 +553,6 @@ theorem isKillingField_mulRightInvariantVectorField
   simp only [Pi.zero_apply, inner_zero_left, inner_zero_right, sub_zero] at hLie
   linarith
 
-/-- On a smooth Lie group equipped with an $\mathrm{ad}$-invariant $C^1$ left-invariant Riemannian
-metric, every left-invariant vector field $X^L$ ($a \in \mathfrak{g}$) is a Killing vector field. -/
 theorem isKillingField_mulInvariantVectorField
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       inner ℝ (mulInvariantVectorField a g) (mulInvariantVectorField b g) = inner ℝ a b)
@@ -695,9 +583,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   [RiemannianBundle (fun g : G ↦ TangentSpace I g)]
   [IsContMDiffRiemannianBundle I 1 E (fun g : G ↦ TangentSpace I g)]
 
-/-- For any $C^1$ left-invariant Riemannian metric on a smooth finite-dimensional real Lie group,
-the Riemannian divergence of every left-invariant vector field $X_a$ is constant and equals
-$-\mathrm{tr}(\mathrm{ad}_a)$. -/
 theorem divergence_mulInvariantVectorField
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       inner ℝ (mulInvariantVectorField a g) (mulInvariantVectorField b g) = inner ℝ a b)
@@ -715,9 +600,6 @@ theorem divergence_mulInvariantVectorField
     real_inner_comm (b₀ i)]
   ring
 
-/-- For any $C^1$ left-invariant Riemannian metric on a smooth finite-dimensional real Lie group,
-every left-invariant vector field is divergence-free if and only if the tangent Lie algebra
-$\mathfrak{g} = T_1 G$ is unimodular. -/
 theorem forall_divergence_mulInvariantVectorField_eq_zero_iff
     (hL : ∀ (g : G) (a b : TangentSpace I (1 : G)),
       inner ℝ (mulInvariantVectorField a g) (mulInvariantVectorField b g) = inner ℝ a b) :
@@ -745,23 +627,17 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {G : Type*} [TopologicalSpace G] [ChartedSpace H G] [Group G]
   [LieGroup I ∞ G] [CompactSpace G]
 
-/-- The derivation Lie algebra `LeftInvariantDerivation I G` of a compact smooth finite-dimensional
-real Lie group is unimodular. -/
 theorem isUnimodular_leftInvariantDerivation_of_compactSpace :
     LieAlgebra.IsUnimodular ℝ (LeftInvariantDerivation I G) :=
   LieAlgebra.isUnimodular_of_center_sup_derivedSeries_one_eq_top
     (Lie.isCompl_center_derivedSeries_one_of_compactSpace (I := I) (G := G)).sup_eq_top
 
-/-- The tangent Lie algebra `GroupLieAlgebra I G` of a compact smooth finite-dimensional real Lie
-group is unimodular. -/
 theorem isUnimodular_groupLieAlgebra_of_compactSpace :
     LieAlgebra.IsUnimodular ℝ (GroupLieAlgebra I G) :=
   (leftInvariantDerivationLieEquivGroupLieAlgebra (I := I) (G := G)
     BoundarylessManifold.isInteriorPoint).isUnimodular_iff.mp
     isUnimodular_leftInvariantDerivation_of_compactSpace
 
-/-- On a compact smooth finite-dimensional real Lie group $G$, every group adjoint automorphism
-$\mathrm{Ad}_g \colon \mathfrak{g} \to \mathfrak{g}$ satisfies $\det(\mathrm{Ad}_g)^2 = 1$. -/
 theorem sq_det_tangentAd_eq_one (g : G) :
     LinearMap.det (Lie.tangentAd (I := I) g).toLinearMap ^ 2 = 1 := by
   let _ : T2Space G := I.t2Space_of_lieGroup ∞

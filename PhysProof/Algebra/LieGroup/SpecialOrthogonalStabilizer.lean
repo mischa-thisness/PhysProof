@@ -3,13 +3,7 @@ import PhysProof.Algebra.LieGroup.SpecialOrthogonalCenter
 import PhysProof.Algebra.LieGroup.SpecialOrthogonalSubspace
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Centralizers of rotations on an orthogonal complement
-
-The coordinate block centralizer is transported through an adapted basis.
-Its scalar block supplies genuine real eigenvectors of an ambient isometry;
-no invariant subspace is assumed before the block theorem proves it.
--/
+/-! Centralizers of rotations on an orthogonal complement — The coordinate block centralizer is transported through an adapted basis. -/
 
 noncomputable section
 
@@ -22,7 +16,6 @@ section Coordinates
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E]
 
-/-- An orthonormal basis adapted to a subspace and its orthogonal complement. -/
 def adaptedBasis (U : Submodule ℝ E) :
     OrthonormalBasis (Fin (finrank ℝ U) ⊕ Fin (finrank ℝ Uᗮ)) ℝ E :=
   ((stdOrthonormalBasis ℝ U).prod (stdOrthonormalBasis ℝ Uᗮ)).map
@@ -37,7 +30,6 @@ def adaptedBasis (U : Submodule ℝ E) :
   simp [adaptedBasis, OrthonormalBasis.prod_apply]
 
 omit [FiniteDimensional ℝ E] in
-/-- A scalar second block acts by that scalar on each second-summand basis vector. -/
 theorem apply_basis_inr_of_matrix_block {a b : ℕ}
     (v : Basis (Fin a ⊕ Fin b) ℝ E) (A : E →ₗ[ℝ] E)
     (C : Matrix (Fin a) (Fin a) ℝ) (μ : ℝ)
@@ -51,7 +43,6 @@ theorem apply_basis_inr_of_matrix_block {a b : ℕ}
   cases i <;>
     simpa [Matrix.smul_apply, Matrix.one_apply, Finsupp.single_apply, eq_comm] using h
 
-/-- The block conclusion itself proves scalar action on the whole complement. -/
 theorem scalar_on_orthogonal_of_matrix_block (U : Submodule ℝ E)
     (A : E →ₗ[ℝ] E) (C : Matrix (Fin (finrank ℝ U)) (Fin (finrank ℝ U)) ℝ)
     (μ : ℝ)
@@ -65,7 +56,6 @@ theorem scalar_on_orthogonal_of_matrix_block (U : Submodule ℝ E)
   intro x hx
   exact congrArg (fun f : Uᗮ →ₗ[ℝ] E => f ⟨x, hx⟩) hlin
 
-/-- Rotations of the orthogonal complement have their expected block matrix. -/
 theorem toMatrix_extend_orthogonal (U : Submodule ℝ E) (f : Uᗮ ≃ₗᵢ[ℝ] Uᗮ) :
     LinearMap.toMatrix (adaptedBasis U).toBasis (adaptedBasis U).toBasis
         (extend Uᗮ f).toLinearMap =
@@ -120,7 +110,6 @@ theorem toMatrix_inBasis (b : OrthonormalBasis (Fin k) ℝ K)
     LinearIsometryEquiv.apply_symm_apply, OrthonormalBasis.repr_self]
   simp only [EuclideanSpace.basisFun_repr, EuclideanSpace.basisFun_apply]
 
-/-- The full special orthogonal action on the complement of U. -/
 def complementRotation (U : Submodule ℝ (Vec n))
     (B : SpecialOrthogonalGroup (finrank ℝ Uᗮ)) : Vec n ≃ₗᵢ[ℝ] Vec n :=
   extend Uᗮ (inBasis (stdOrthonormalBasis ℝ Uᗮ) (isometryHom _ B))
@@ -144,8 +133,6 @@ theorem toMatrix_complementRotation (U : Submodule ℝ (Vec n))
   rw [complementRotation, toMatrix_extend_orthogonal, toMatrix_inBasis,
     matrixHom_isometryHom]
 
-/-- Centralizing all special rotations fixing U forces a genuine block decomposition.
-Neither invariance of U nor invariance of its complement is assumed. -/
 theorem exists_matrix_block_of_commute (U : Submodule ℝ (Vec n))
     (hdim : 3 ≤ finrank ℝ Uᗮ) (A : Vec n ≃ₗᵢ[ℝ] Vec n)
     (hA : ∀ g : Vec n ≃ₗᵢ[ℝ] Vec n, LinearMap.det g.toLinearMap = 1 →
@@ -165,7 +152,6 @@ theorem exists_matrix_block_of_commute (U : Submodule ℝ (Vec n))
   simpa only [LinearMap.toMatrix_comp (adaptedBasis U).toBasis
     (adaptedBasis U).toBasis (adaptedBasis U).toBasis, toMatrix_complementRotation] using h
 
-/-- The scalar complement block of an isometry is necessarily +1 or -1. -/
 theorem exists_scalar_on_orthogonal_of_commute (U : Submodule ℝ (Vec n))
     (hdim : 3 ≤ finrank ℝ Uᗮ) (A : Vec n ≃ₗᵢ[ℝ] Vec n)
     (hA : ∀ g : Vec n ≃ₗᵢ[ℝ] Vec n, LinearMap.det g.toLinearMap = 1 →
@@ -188,9 +174,6 @@ theorem exists_scalar_on_orthogonal_of_commute (U : Submodule ℝ (Vec n))
     rw [abs_of_neg (lt_of_not_ge hμ)] at hnorm
     linarith
 
-/-- If every rotation fixing v and A⁻¹v commutes with A, the block centralizer
-produces a genuine real eigenvector. Dimension at least five leaves a complement
-of dimension at least three after the two prescribed vectors are removed. -/
 theorem exists_real_eigenvector_of_commutes_fixed_pairs (hn : 5 ≤ n)
     (A : Vec n ≃ₗᵢ[ℝ] Vec n)
     (hA : ∀ (v : Vec n), v ≠ 0 → ∀ g : Vec n ≃ₗᵢ[ℝ] Vec n,
@@ -226,9 +209,6 @@ theorem exists_real_eigenvector_of_commutes_fixed_pairs (hn : 5 ≤ n)
     exact Subtype.ext hz
   exact ⟨w, hw, μ, hμ, hscalar w w.property⟩
 
-/-- In even dimension, commuting with every special rotation fixing a vector
-and its inverse image forces an orthogonal map of determinant one to be scalar.
-The real eigenvector is produced by the preceding two-vector centralizer argument. -/
 theorem scalar_of_commutes_fixed_pairs (hn : 6 ≤ n) (heven : Even n)
     (A : Vec n ≃ₗᵢ[ℝ] Vec n) (hdet : LinearMap.det A.toLinearMap = 1)
     (hA : ∀ (v : Vec n), v ≠ 0 → ∀ g : Vec n ≃ₗᵢ[ℝ] Vec n,
@@ -268,9 +248,6 @@ theorem scalar_of_commutes_fixed_pairs (hn : 6 ≤ n) (heven : Even n)
   refine ⟨ρ, (LinearMap.toMatrix b.toBasis b.toBasis).injective ?_⟩
   simpa only [map_smul, LinearMap.toMatrix_id] using hρ
 
-/-- Every nonscalar special orthogonal map in even dimension at least six
-fails to commute with a rotation fixing some v and A⁻¹v. Both fixed vectors
-are the actual ambient vectors used by the subsequent normal commutator. -/
 theorem exists_noncommuting_fixed_pair (hn : 6 ≤ n) (heven : Even n)
     (A : SpecialOrthogonalGroup n)
     (hA : ¬ ∃ μ : ℝ, A.val = μ • (1 : Matrix (Fin n) (Fin n) ℝ)) :
@@ -299,8 +276,6 @@ theorem exists_noncommuting_fixed_pair (hn : 6 ≤ n) (heven : Even n)
   change (Matrix.toEuclideanLin).symm (isometryHom n A).toLinearMap = _
   rw [hμ, map_smul, Matrix.toLpLin_symm_id]
 
-/-- A genuine six-dimensional quarter turn instantiates the witness theorem;
-its nonzero off-diagonal entry rules out every scalar matrix. -/
 theorem six_dimensional_noncommuting_fixed_pair :
     ∃ (A : SpecialOrthogonalGroup 6) (v : Vec 6),
       v ≠ 0 ∧ ∃ B : SpecialOrthogonalGroup 6,
@@ -325,6 +300,5 @@ assert_pure_kernel exists_real_eigenvector_of_commutes_fixed_pairs
 assert_pure_kernel scalar_of_commutes_fixed_pairs
 assert_pure_kernel exists_noncommuting_fixed_pair
 assert_pure_kernel six_dimensional_noncommuting_fixed_pair
-#print axioms exists_noncommuting_fixed_pair
 
 end PhysProof.SpecialOrthogonalStabilizer

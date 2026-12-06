@@ -19,49 +19,12 @@ import TauCeti.Analysis.InnerProductSpace.Reflection
 import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Extension
 import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Uniqueness
 
-/-!
-# Parallel Transport Along Geodesics and Orthogonal-Group Fixed-Point Infrastructure
-
-Smooth parallel sections, linear-isometric parallel transport, normal-complement restriction, and
-orientation preservation along smooth geodesic segments on boundaryless Riemannian manifolds, plus
-Synge's orthogonal-group fixed-point lemma and Euclidean sharpness witnesses.
-
-## Main declarations
-* `TauCeti.Manifold.exists_parallelSection_openNhds_of_isGeodesicCurveOn_Ioo`,
-  `TauCeti.Manifold.IsGeodesicCurveOn.exists_parallelSection_Icc`,
-  `TauCeti.Manifold.IsGeodesicCurve.exists_parallelSection_univ`,
-  `TauCeti.Manifold.geodesicParallelSection`, `TauCeti.Manifold.geodesicParallelTransport`,
-  `TauCeti.Manifold.geodesicNormalParallelTransport`,
-  `TauCeti.Manifold.orientation_map_geodesicParallelTransport`: smooth parallel sections,
-  isometric parallel transport, normal-complement restriction, and orientation preservation.
-* `LinearIsometry.abs_det_eq_one`, `LinearIsometryEquiv.abs_det_eq_one`,
-  `LinearIsometryEquiv.det_eq_one_or_eq_neg_one`,
-  `LinearIsometryEquiv.det_sub_id_eq_zero_of_neg_one_pow_finrank_mul_det`,
-  `LinearIsometryEquiv.exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det`,
-  `LinearIsometryEquiv.hasEigenvalue_one_of_neg_one_pow_finrank_mul_det`,
-  `LinearIsometryEquiv.exists_ne_zero_apply_eq_self_of_odd_finrank_of_det_eq_one`,
-  `LinearIsometryEquiv.hasEigenvalue_one_of_odd_finrank_of_det_eq_one`,
-  `LinearIsometryEquiv.exists_ne_zero_apply_eq_self_of_even_finrank_of_det_eq_neg_one`,
-  `LinearIsometryEquiv.hasEigenvalue_one_of_even_finrank_of_det_eq_neg_one`,
-  `LinearIsometry.exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det`,
-  `LinearIsometry.exists_ne_zero_apply_eq_self_of_odd_finrank_of_det_eq_one`,
-  `LinearIsometry.exists_ne_zero_apply_eq_self_of_even_finrank_of_det_eq_neg_one`,
-  `LinearIsometryEquiv.orthogonalComplementSingletonEquiv`,
-  `LinearIsometryEquiv.det_orthogonalComplementSingletonEquiv`,
-  `LinearIsometryEquiv.orientation_map_eq_self_iff_det_eq_one`,
-  `LinearIsometryEquiv.orientation_map_eq_neg_self_iff_det_eq_neg_one`,
-  `TauCeti.exists_linearIsometryEquiv_fin_three_det_eq_one_fixed`,
-  `TauCeti.exists_linearIsometryEquiv_fin_two_det_eq_neg_one_fixed`,
-  `TauCeti.exists_linearIsometryEquiv_fin_two_det_eq_one_no_fixed`: Synge's orthogonal-group
-  fixed-point infrastructure, orthogonal-complement determinant, orientation signs, and witnesses.
--/
+/-! Parallel Transport Along Geodesics and Orthogonal-Group Fixed-Point Infrastructure — Smooth parallel sections, linear-isometric parallel transport, normal-complement restriction, and. -/
 
 public noncomputable section
 
 open Bundle CovariantDerivative Filter Function Manifold Metric Module Set
 open scoped ContDiff InnerProductSpace Manifold RealInnerProductSpace Topology
-
-/-! ### Parallel transport along smooth geodesic segments and all-time geodesics -/
 
 namespace TauCeti.Manifold
 
@@ -263,8 +226,6 @@ private theorem glue_parallelSection_Ioo
     · rw [alongCurve_congr _ _ _ (Filter.Eventually.mono (isOpen_Ioo.mem_nhds ht2) hV_eq₂)]
       exact hV₂_par t ⟨(le_max_right _ _).trans_lt ht2.1, ht2.2⟩
 
-/-- **Existence of smooth parallel sections on an open neighborhood `(α, β)` of `[a, b]`** inside an
-open-interval geodesic `δ` on `(c, d)`. -/
 theorem exists_parallelSection_openNhds_of_isGeodesicCurveOn_Ioo
     {δ : ℝ → M} {c d a b : ℝ} (hδ : IsGeodesicCurveOn I δ (Ioo c d))
     (hab : a ≤ b) (hsub : Icc a b ⊆ Ioo c d) (v : TangentSpace I (δ a)) :
@@ -315,7 +276,6 @@ theorem exists_parallelSection_openNhds_of_isGeodesicCurveOn_Ioo
     by rw [← hy₀_eq_b]; exact (by linarith : y₀ < y₀ + ε₁).trans_le (le_max_right _ _),
     hsub_glued, V, hV_a, hV_smooth, hV_par⟩
 
-/-- **Existence of smooth parallel sections along a geodesic segment** `γ` on `[a, b]` (`a ≤ b`). -/
 theorem IsGeodesicCurveOn.exists_parallelSection_Icc
     {γ : ℝ → M} {a b : ℝ} (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b)
     (v : TangentSpace I (γ a)) :
@@ -359,36 +319,30 @@ theorem IsGeodesicCurveOn.exists_parallelSection_Icc
           alongCurveWithin_univ, hVδ_par t ht_in]
       exact alongCurveWithin_tangentSpaceCast_eq_zero _ heq ht hwithin_δ
 
-/-- Canonical smooth parallel section along a geodesic `γ` on `[a, b]` (`a ≤ b`) from `v`. -/
 def geodesicParallelSection {γ : ℝ → M} {a b : ℝ} (hγ : IsGeodesicCurveOn I γ (Icc a b))
     (hab : a ≤ b) (v : TangentSpace I (γ a)) (t : ℝ) : TangentSpace I (γ t) :=
   (hγ.exists_parallelSection_Icc hab v).choose t
 
-/-- Unfolding identity for `geodesicParallelSection`. -/
 theorem geodesicParallelSection_def {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) (v : TangentSpace I (γ a)) (t : ℝ) :
     geodesicParallelSection hγ hab v t = (hγ.exists_parallelSection_Icc hab v).choose t := by rfl
 
-/-- At the initial endpoint `a`, `geodesicParallelSection` equals the initial vector `v`. -/
 @[simp, grind =] theorem geodesicParallelSection_apply_left {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) (v : TangentSpace I (γ a)) :
     geodesicParallelSection hγ hab v a = v := (hγ.exists_parallelSection_Icc hab v).choose_spec.1
 
-/-- `geodesicParallelSection` lifts to a `C^∞` curve into the tangent bundle on `[a, b]`. -/
 theorem contMDiffOn_geodesicParallelSection {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) (v : TangentSpace I (γ a)) :
     ContMDiffOn 𝓘(ℝ, ℝ) I.tangent ∞
       (fun t ↦ TotalSpace.mk' E (γ t) (geodesicParallelSection hγ hab v t)) (Icc a b) :=
   (hγ.exists_parallelSection_Icc hab v).choose_spec.2.1
 
-/-- `geodesicParallelSection` is Levi–Civita parallel along `γ` on `[a, b]`. -/
 theorem alongCurveWithin_geodesicParallelSection {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) (v : TangentSpace I (γ a))
     {t : ℝ} (ht : t ∈ Icc a b) :
     alongCurveWithin (leviCivitaConnection I M) γ (geodesicParallelSection hγ hab v)
       (Icc a b) t = 0 := (hγ.exists_parallelSection_Icc hab v).choose_spec.2.2 t ht
 
-/-- Uniqueness of parallel sections along a geodesic segment `[a, b]` (`a ≤ b`). -/
 theorem eq_geodesicParallelSection_of_alongCurveWithin_eq_zero {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) {v : TangentSpace I (γ a)}
     {W : ∀ t, TangentSpace I (γ t)}
@@ -403,7 +357,6 @@ theorem eq_geodesicParallelSection_of_alongCurveWithin_eq_zero {γ : ℝ → M} 
     hW_par (fun _ hs ↦ alongCurveWithin_geodesicParallelSection hγ hab v hs)
     ⟨le_rfl, hab⟩ ht (hWa.trans (geodesicParallelSection_apply_left hγ hab v).symm)
 
-/-- Parallel sections along a geodesic segment preserve pointwise inner products on `[a, b]`. -/
 theorem inner_geodesicParallelSection {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) (v w : TangentSpace I (γ a))
     {t : ℝ} (ht : t ∈ Icc a b) :
@@ -418,14 +371,12 @@ theorem inner_geodesicParallelSection {γ : ℝ → M} {a b : ℝ}
     (fun _ hs ↦ alongCurveWithin_geodesicParallelSection hγ hab w hs) ht ⟨le_rfl, hab⟩
   rwa [geodesicParallelSection_apply_left, geodesicParallelSection_apply_left] at hconst
 
-/-- Parallel sections along a geodesic segment preserve norms pointwise on `[a, b]`. -/
 @[simp, grind =] theorem norm_geodesicParallelSection {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) (v : TangentSpace I (γ a))
     {t : ℝ} (ht : t ∈ Icc a b) : ‖geodesicParallelSection hγ hab v t‖ = ‖v‖ := by
   apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
   simpa only [real_inner_self_eq_norm_sq] using inner_geodesicParallelSection hγ hab v v ht
 
-/-- Additivity of `geodesicParallelSection` in the initial tangent vector on `[a, b]`. -/
 theorem geodesicParallelSection_add {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) (v w : TangentSpace I (γ a))
     {t : ℝ} (ht : t ∈ Icc a b) : geodesicParallelSection hγ hab (v + w) t =
@@ -440,7 +391,6 @@ theorem geodesicParallelSection_add {γ : ℝ → M} {a b : ℝ}
         alongCurveWithin_geodesicParallelSection hγ hab w hs, add_zero])
     (by rw [geodesicParallelSection_apply_left, geodesicParallelSection_apply_left]) ht).symm
 
-/-- Scalar homogeneity of `geodesicParallelSection` in the initial tangent vector on `[a, b]`. -/
 theorem geodesicParallelSection_smul {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) (c : ℝ) (v : TangentSpace I (γ a))
     {t : ℝ} (ht : t ∈ Icc a b) :
@@ -456,13 +406,11 @@ theorem geodesicParallelSection_smul {γ : ℝ → M} {a b : ℝ}
         smul_zero])
     (by rw [geodesicParallelSection_apply_left]) ht).symm
 
-/-- Parallel transport of the zero initial vector vanishes identically on `[a, b]`. -/
 @[simp, grind =] theorem geodesicParallelSection_zero {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) {t : ℝ} (ht : t ∈ Icc a b) :
     geodesicParallelSection hγ hab 0 t = 0 := by
   simpa using geodesicParallelSection_smul hγ hab 0 0 ht
 
-/-- Along a geodesic `γ` on `[a, b]`, parallel transport carries `γ'(a)` to `γ'(t)` on `[a, b]`. -/
 theorem geodesicParallelSection_curveVelocityWithin {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) {t : ℝ} (ht : t ∈ Icc a b) :
     geodesicParallelSection hγ hab (curveVelocityWithin I γ (Icc a b) a) t =
@@ -476,7 +424,6 @@ theorem geodesicParallelSection_curveVelocityWithin {γ : ℝ → M} {a b : ℝ}
     (fun s hs ↦ by simpa only [accelerationWithin_def] using hγ.accelerationWithin_eq_zero s hs)
     rfl ht).symm
 
-/-- Parallel transport preserves the inner product with the geodesic velocity along `[a, b]`. -/
 theorem inner_geodesicParallelSection_curveVelocityWithin {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) (v : TangentSpace I (γ a))
     {t : ℝ} (ht : t ∈ Icc a b) :
@@ -485,7 +432,6 @@ theorem inner_geodesicParallelSection_curveVelocityWithin {γ : ℝ → M} {a b 
   rw [← geodesicParallelSection_curveVelocityWithin hγ hab ht,
     inner_geodesicParallelSection hγ hab _ _ ht]
 
-/-- **Parallel transport along a smooth geodesic segment** `γ` on `[a, b]` (`a ≤ b`). -/
 def geodesicParallelTransport {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) :
     TangentSpace I (γ a) ≃ₗᵢ[ℝ] TangentSpace I (γ b) :=
@@ -499,38 +445,32 @@ def geodesicParallelTransport {γ : ℝ → M} {a b : ℝ}
       ((TauCeti.finrank_tangentSpace (I := I) (γ a)).trans
         (TauCeti.finrank_tangentSpace (I := I) (γ b)).symm)).mp P.injective)
 
-/-- Unfolding identity for the underlying map of `geodesicParallelTransport`. -/
 theorem geodesicParallelTransport_def {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) :
     (geodesicParallelTransport hγ hab : TangentSpace I (γ a) → TangentSpace I (γ b)) =
       fun v ↦ geodesicParallelSection hγ hab v b := by rfl
 
-/-- Evaluation of `geodesicParallelTransport` at `v` equals `geodesicParallelSection` at `b`. -/
 @[simp, grind =] theorem geodesicParallelTransport_apply {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) (v : TangentSpace I (γ a)) :
     geodesicParallelTransport hγ hab v = geodesicParallelSection hγ hab v b := by rfl
 
-/-- Parallel transport along a degenerate geodesic segment `[a, a]` is the identity isometry. -/
 @[simp, grind =] theorem geodesicParallelTransport_refl {γ : ℝ → M} {a : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a a)) :
     geodesicParallelTransport hγ le_rfl = LinearIsometryEquiv.refl ℝ (TangentSpace I (γ a)) := by
   ext v; simp
 
-/-- Parallel transport along a geodesic segment `[a, b]` maps `γ'(a)` to `γ'(b)`. -/
 theorem geodesicParallelTransport_curveVelocityWithin {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) :
     geodesicParallelTransport hγ hab (curveVelocityWithin I γ (Icc a b) a) =
       curveVelocityWithin I γ (Icc a b) b :=
   geodesicParallelSection_curveVelocityWithin hγ hab ⟨hab, le_rfl⟩
 
-/-- Parallel transport along `[a, b]` preserves the inner product with the endpoint velocities. -/
 theorem inner_geodesicParallelTransport_curveVelocityWithin {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) (v : TangentSpace I (γ a)) :
     ⟪geodesicParallelTransport hγ hab v, curveVelocityWithin I γ (Icc a b) b⟫_ℝ =
       ⟪v, curveVelocityWithin I γ (Icc a b) a⟫_ℝ :=
   inner_geodesicParallelSection_curveVelocityWithin hγ hab v ⟨hab, le_rfl⟩
 
-/-- Normal parallel transport between `(ℝ ∙ γ'(a))ᗮ` and `(ℝ ∙ γ'(b))ᗮ` along `γ` on `[a, b]`. -/
 def geodesicNormalParallelTransport {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b) :
     (ℝ ∙ curveVelocityWithin I γ (Icc a b) a)ᗮ ≃ₗᵢ[ℝ]
@@ -543,14 +483,12 @@ def geodesicNormalParallelTransport {γ : ℝ → M} {a b : ℝ}
       e, geodesicParallelTransport_curveVelocityWithin]
   (LinearIsometryEquiv.submoduleMap _ e).trans (LinearIsometryEquiv.ofEq _ _ hmap)
 
-/-- Coercion formula for `geodesicNormalParallelTransport`. -/
 @[simp, grind =] theorem coe_geodesicNormalParallelTransport_apply {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b)
     (v : (ℝ ∙ curveVelocityWithin I γ (Icc a b) a)ᗮ) :
     (geodesicNormalParallelTransport hγ hab v : TangentSpace I (γ b)) =
       geodesicParallelTransport hγ hab v := by rfl
 
-/-- Coercion formula for the inverse of `geodesicNormalParallelTransport`. -/
 @[simp, grind =] theorem coe_geodesicNormalParallelTransport_symm_apply {γ : ℝ → M} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b)
     (v : (ℝ ∙ curveVelocityWithin I γ (Icc a b) b)ᗮ) :
@@ -560,8 +498,6 @@ def geodesicNormalParallelTransport {γ : ℝ → M} {a b : ℝ}
   rw [← coe_geodesicNormalParallelTransport_apply hγ hab,
     LinearIsometryEquiv.apply_symm_apply, LinearIsometryEquiv.apply_symm_apply]
 
-/-- **Global smooth parallel sections along an all-time geodesic** `γ : ℝ → M` from `v` at `t₀`,
-agreeing with `geodesicParallelSection` on every `[t₀, b]` (`t₀ < b`). -/
 theorem IsGeodesicCurve.exists_parallelSection_univ
     {γ : ℝ → M} (hγ : IsGeodesicCurve I γ) (t₀ : ℝ) (v : TangentSpace I (γ t₀)) :
     ∃ V : ∀ t, TangentSpace I (γ t), V t₀ = v ∧
@@ -652,7 +588,6 @@ theorem IsGeodesicCurve.exists_parallelSection_univ
     (hcoord s).differentiableWithinAt (hγ_chart s).differentiableWithinAt,
     alongCurveWithin_univ, hV_par s]
 
-/-- **Orientation preservation of parallel transport along a geodesic segment** `γ` on `[a, b]`. -/
 theorem orientation_map_geodesicParallelTransport
     {γ : ℝ → M} {a b : ℝ} (hγ : IsGeodesicCurveOn I γ (Icc a b)) (hab : a ≤ b)
     {ι : Type*} [Fintype ι] (o : TauCeti.Manifold.Orientation I M ι) :
@@ -739,18 +674,14 @@ theorem orientation_map_geodesicParallelTransport
 end ParallelTransport
 end TauCeti.Manifold
 
-/-! ### Orthogonal-group fixed points, orthogonal-complement determinants, and orientation signs -/
-
 section OrthogonalFixedPoint
 
 namespace LinearIsometry
 variable {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDimensional ℝ W]
 
-/-- A linear isometry endomorphism on finite-dimensional `W` has `|det| = 1`. -/
 @[simp, grind =] theorem abs_det_eq_one (T : W →ₗᵢ[ℝ] W) : |LinearMap.det T.toLinearMap| = 1 := by
   rw [← LinearMap.normDet_eq_abs_det, T.normDet_eq_one]
 
-/-- A linear isometry endomorphism on finite-dimensional `W` has determinant `1` or `-1`. -/
 theorem det_eq_one_or_eq_neg_one (T : W →ₗᵢ[ℝ] W) :
     LinearMap.det T.toLinearMap = 1 ∨ LinearMap.det T.toLinearMap = -1 :=
   (abs_eq (zero_le_one' ℝ)).mp T.abs_det_eq_one
@@ -760,7 +691,6 @@ namespace LinearIsometryEquiv
 section ArbitraryInnerProductSpace
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
-/-- Restriction of `L : V ≃ₗᵢ[ℝ] V` fixing `u` (`L u = u`) to `(ℝ ∙ u)ᗮ`. -/
 def orthogonalComplementSingletonEquiv (L : V ≃ₗᵢ[ℝ] V) {u : V} (hLu : L u = u) :
     (ℝ ∙ u)ᗮ ≃ₗᵢ[ℝ] (ℝ ∙ u)ᗮ :=
   have hmap : (ℝ ∙ u)ᗮ.map (L.toLinearEquiv : V →ₗ[ℝ] V) = (ℝ ∙ u)ᗮ := by
@@ -768,12 +698,10 @@ def orthogonalComplementSingletonEquiv (L : V ≃ₗᵢ[ℝ] V) {u : V} (hLu : L
     simp only [Set.image_singleton, LinearEquiv.coe_coe, LinearIsometryEquiv.coe_toLinearEquiv, hLu]
   (LinearIsometryEquiv.submoduleMap (ℝ ∙ u)ᗮ L).trans (LinearIsometryEquiv.ofEq _ _ hmap)
 
-/-- Coercion formula for `orthogonalComplementSingletonEquiv`. -/
 @[simp, grind =] theorem coe_orthogonalComplementSingletonEquiv_apply
     (L : V ≃ₗᵢ[ℝ] V) {u : V} (hLu : L u = u) (v : (ℝ ∙ u)ᗮ) :
     (L.orthogonalComplementSingletonEquiv hLu v : V) = L v := by rfl
 
-/-- Coercion formula for the inverse of `orthogonalComplementSingletonEquiv`. -/
 @[simp, grind =] theorem coe_orthogonalComplementSingletonEquiv_symm_apply
     (L : V ≃ₗᵢ[ℝ] V) {u : V} (hLu : L u = u) (v : (ℝ ∙ u)ᗮ) :
     ((L.orthogonalComplementSingletonEquiv hLu).symm v : V) = L.symm v := by
@@ -784,16 +712,13 @@ end ArbitraryInnerProductSpace
 section FiniteDimensional
 variable {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDimensional ℝ W]
 
-/-- A linear isometric equivalence on finite-dimensional `W` has `|det| = 1`. -/
 @[simp, grind =] theorem abs_det_eq_one (T : W ≃ₗᵢ[ℝ] W) : |LinearMap.det T.toLinearMap| = 1 :=
   T.toLinearIsometry.abs_det_eq_one
 
-/-- A linear isometric equivalence on finite-dimensional `W` has determinant `1` or `-1`. -/
 theorem det_eq_one_or_eq_neg_one (T : W ≃ₗᵢ[ℝ] W) :
     LinearMap.det T.toLinearMap = 1 ∨ LinearMap.det T.toLinearMap = -1 :=
   (abs_eq (zero_le_one' ℝ)).mp T.abs_det_eq_one
 
-/-- **Determinant identity in Synge's lemma**: `(-1)^m det(T) = -1` implies `det(T - id) = 0`. -/
 theorem det_sub_id_eq_zero_of_neg_one_pow_finrank_mul_det
     (T : W ≃ₗᵢ[ℝ] W) (h : (-1 : ℝ) ^ finrank ℝ W * LinearMap.det T.toLinearMap = -1) :
     LinearMap.det (T.toLinearMap - LinearMap.id) = 0 := by
@@ -812,8 +737,6 @@ theorem det_sub_id_eq_zero_of_neg_one_pow_finrank_mul_det
           LinearMap.det (T.toLinearMap - LinearMap.id) by ring, h, neg_one_mul]
   linarith
 
-/-- **Synge's linear-algebraic fixed-point lemma.** If `(-1)^m det(T) = -1`, then `T` fixes a
-nonzero vector `v ∈ W`. -/
 theorem exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det
     (T : W ≃ₗᵢ[ℝ] W) (h : (-1 : ℝ) ^ finrank ℝ W * LinearMap.det T.toLinearMap = -1) :
     ∃ v : W, v ≠ 0 ∧ T v = v := by
@@ -826,7 +749,6 @@ theorem exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det
   rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero] at hv_mem
   exact ⟨v, hv_ne, hv_mem⟩
 
-/-- Eigenvalue form of Synge's lemma: `(-1)^m det(T) = -1` implies `HasEigenvalue T 1`. -/
 theorem hasEigenvalue_one_of_neg_one_pow_finrank_mul_det
     (T : W ≃ₗᵢ[ℝ] W) (h : (-1 : ℝ) ^ finrank ℝ W * LinearMap.det T.toLinearMap = -1) :
     Module.End.HasEigenvalue T.toLinearMap 1 := by
@@ -834,33 +756,28 @@ theorem hasEigenvalue_one_of_neg_one_pow_finrank_mul_det
   exact Module.End.hasEigenvalue_of_hasEigenvector
     ⟨by rw [Module.End.mem_eigenspace_iff, one_smul]; exact hv_eq, hv_ne⟩
 
-/-- Odd-dimension special-orthogonal fixed-point corollary (`Odd (finrank ℝ W)`, `det(T) = 1`). -/
 theorem exists_ne_zero_apply_eq_self_of_odd_finrank_of_det_eq_one
     (T : W ≃ₗᵢ[ℝ] W) (hodd : Odd (finrank ℝ W)) (hdet : LinearMap.det T.toLinearMap = 1) :
     ∃ v : W, v ≠ 0 ∧ T v = v :=
   T.exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det
     (by rw [hodd.neg_one_pow, hdet, mul_one])
 
-/-- Odd-dimension eigenvalue-`1` corollary for special-orthogonal transformations. -/
 theorem hasEigenvalue_one_of_odd_finrank_of_det_eq_one
     (T : W ≃ₗᵢ[ℝ] W) (hodd : Odd (finrank ℝ W)) (hdet : LinearMap.det T.toLinearMap = 1) :
     Module.End.HasEigenvalue T.toLinearMap 1 :=
   T.hasEigenvalue_one_of_neg_one_pow_finrank_mul_det (by rw [hodd.neg_one_pow, hdet, mul_one])
 
-/-- Even-dimension orientation-reversing fixed-point corollary (`Even (finrank ℝ W)`). -/
 theorem exists_ne_zero_apply_eq_self_of_even_finrank_of_det_eq_neg_one
     (T : W ≃ₗᵢ[ℝ] W) (heven : Even (finrank ℝ W)) (hdet : LinearMap.det T.toLinearMap = -1) :
     ∃ v : W, v ≠ 0 ∧ T v = v :=
   T.exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det
     (by rw [heven.neg_one_pow, hdet, one_mul])
 
-/-- Even-dimension eigenvalue-`1` corollary for orientation-reversing orthogonal transformations. -/
 theorem hasEigenvalue_one_of_even_finrank_of_det_eq_neg_one
     (T : W ≃ₗᵢ[ℝ] W) (heven : Even (finrank ℝ W)) (hdet : LinearMap.det T.toLinearMap = -1) :
     Module.End.HasEigenvalue T.toLinearMap 1 :=
   T.hasEigenvalue_one_of_neg_one_pow_finrank_mul_det (by rw [heven.neg_one_pow, hdet, one_mul])
 
-/-- **Determinant of orthogonal-complement restriction** for `L : W ≃ₗᵢ[ℝ] W` fixing `u ≠ 0`. -/
 theorem det_orthogonalComplementSingletonEquiv
     (L : W ≃ₗᵢ[ℝ] W) {u : W} (hu : u ≠ 0) (hLu : L u = u) :
     LinearMap.det (L.orthogonalComplementSingletonEquiv hLu).toLinearMap =
@@ -884,7 +801,6 @@ theorem det_orthogonalComplementSingletonEquiv
       _root_.map_add, _root_.map_smul, hLe₀]; rfl
   rw [hconj, LinearMap.det_conj, LinearMap.det_prodMap, LinearMap.det_id, mul_one]
 
-/-- `L : W ≃ₗᵢ[ℝ] W` preserves an orientation `o` of `W` if and only if `det(L) = 1`. -/
 @[simp] theorem orientation_map_eq_self_iff_det_eq_one
     {ι : Type*} [Fintype ι] (o : _root_.Orientation ℝ W ι)
     (hι : Fintype.card ι = finrank ℝ W) (L : W ≃ₗᵢ[ℝ] W) :
@@ -892,7 +808,6 @@ theorem det_orthogonalComplementSingletonEquiv
   rw [_root_.Orientation.map_eq_iff_det_pos o L.toLinearEquiv hι]
   rcases L.det_eq_one_or_eq_neg_one with h | h <;> rw [h] <;> norm_num
 
-/-- `L : W ≃ₗᵢ[ℝ] W` reverses an orientation `o` of `W` if and only if `det(L) = -1`. -/
 @[simp] theorem orientation_map_eq_neg_self_iff_det_eq_neg_one
     {ι : Type*} [Fintype ι] (o : _root_.Orientation ℝ W ι)
     (hι : Fintype.card ι = finrank ℝ W) (L : W ≃ₗᵢ[ℝ] W) :
@@ -905,7 +820,6 @@ end LinearIsometryEquiv
 namespace LinearIsometry
 variable {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W] [FiniteDimensional ℝ W]
 
-/-- Synge's fixed-point lemma for linear isometry endomorphisms `T : W →ₗᵢ[ℝ] W`. -/
 theorem exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det
     (T : W →ₗᵢ[ℝ] W) (h : (-1 : ℝ) ^ finrank ℝ W * LinearMap.det T.toLinearMap = -1) :
     ∃ v : W, v ≠ 0 ∧ T v = v := by
@@ -914,7 +828,6 @@ theorem exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det
   exact Teq.exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det
     (by rwa [show Teq.toLinearMap = T.toLinearMap from LinearMap.ext fun _ ↦ rfl])
 
-/-- Eigenvalue-`1` form of Synge's orthogonal-group lemma for `T : W →ₗᵢ[ℝ] W`. -/
 theorem hasEigenvalue_one_of_neg_one_pow_finrank_mul_det
     (T : W →ₗᵢ[ℝ] W) (h : (-1 : ℝ) ^ finrank ℝ W * LinearMap.det T.toLinearMap = -1) :
     Module.End.HasEigenvalue T.toLinearMap 1 := by
@@ -922,14 +835,12 @@ theorem hasEigenvalue_one_of_neg_one_pow_finrank_mul_det
   exact Module.End.hasEigenvalue_of_hasEigenvector
     ⟨by rw [Module.End.mem_eigenspace_iff, one_smul]; exact hv_eq, hv_ne⟩
 
-/-- Odd-dimension special-orthogonal fixed-point corollary for `T : W →ₗᵢ[ℝ] W`. -/
 theorem exists_ne_zero_apply_eq_self_of_odd_finrank_of_det_eq_one
     (T : W →ₗᵢ[ℝ] W) (hodd : Odd (finrank ℝ W)) (hdet : LinearMap.det T.toLinearMap = 1) :
     ∃ v : W, v ≠ 0 ∧ T v = v :=
   T.exists_ne_zero_apply_eq_self_of_neg_one_pow_finrank_mul_det
     (by rw [hodd.neg_one_pow, hdet, mul_one])
 
-/-- Even-dimension orientation-reversing fixed-point corollary for `T : W →ₗᵢ[ℝ] W`. -/
 theorem exists_ne_zero_apply_eq_self_of_even_finrank_of_det_eq_neg_one
     (T : W →ₗᵢ[ℝ] W) (heven : Even (finrank ℝ W)) (hdet : LinearMap.det T.toLinearMap = -1) :
     ∃ v : W, v ≠ 0 ∧ T v = v :=
@@ -938,12 +849,9 @@ theorem exists_ne_zero_apply_eq_self_of_even_finrank_of_det_eq_neg_one
 end LinearIsometry
 end OrthogonalFixedPoint
 
-/-! ### Domain-authentic Euclidean witnesses and parity sharpness -/
-
 namespace TauCeti
 section EuclideanWitnesses
 
-/-- **Non-vacuity witness in odd dimension (`m = 3`, `det = 1`)** on `ℝ³`. -/
 theorem exists_linearIsometryEquiv_fin_three_det_eq_one_fixed :
     Odd (finrank ℝ (EuclideanSpace ℝ (Fin 3))) ∧
     ∃ T : EuclideanSpace ℝ (Fin 3) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 3),
@@ -976,7 +884,6 @@ theorem exists_linearIsometryEquiv_fin_three_det_eq_one_fixed :
   exact ⟨hodd, T, hne, hdet,
     T.exists_ne_zero_apply_eq_self_of_odd_finrank_of_det_eq_one hodd hdet⟩
 
-/-- **Non-vacuity witness in even dimension (`m = 2`, `det = -1`)** on `ℝ²`. -/
 theorem exists_linearIsometryEquiv_fin_two_det_eq_neg_one_fixed :
     Even (finrank ℝ (EuclideanSpace ℝ (Fin 2))) ∧
     ∃ T : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2),
@@ -991,8 +898,6 @@ theorem exists_linearIsometryEquiv_fin_two_det_eq_neg_one_fixed :
   exact ⟨heven, T, hdet,
     T.exists_ne_zero_apply_eq_self_of_even_finrank_of_det_eq_neg_one heven hdet⟩
 
-/-- **Sharpness of the parity hypothesis (`(-1)^m det(T) = -1`)**: on `EuclideanSpace ℝ (Fin 2)`
-(`m = 2` even), `Orientation.rightAngleRotation` has `det = 1` and fixes no nonzero vector. -/
 theorem exists_linearIsometryEquiv_fin_two_det_eq_one_no_fixed :
     Even (finrank ℝ (EuclideanSpace ℝ (Fin 2))) ∧
     ∃ T : EuclideanSpace ℝ (Fin 2) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2),

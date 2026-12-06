@@ -39,25 +39,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Basic
 public import TauCeti.Geometry.Manifold.Instances.ClosedBall.Basic
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 
-/-!
-# Core Definitions for Global Gauge Symmetries and Spatial Asymptotic Boundary Conditions
-
-This module defines the foundational carriers used throughout the formalization of Borsboom and
-Posthuma (arXiv:2502.16151):
-
-* `AdjointLieFiber IG G`: a nominal normed/Lie/adjoint-action wrapper around
-  `GroupLieAlgebra IG G`, avoiding orphan global instances on the model normed space `EG`.
-* `AdjointLieSection`, `AdjointLieForm`, `TotalSpaceLieForm`: smooth sections and differential forms
-  with values in the associated adjoint bundle `Ad(P) = P ×_Ad 𝔤` and on the total space `P`.
-* `IsRightEquivariantForm`, `IsHorizontalForm`, `IsHorizontalAdForm`, `HorizontalAdForm`:
-  horizontal forms of type `Ad` on a smooth principal bundle `P → B`.
-* `IsPrincipalConnection`, `PrincipalConnection`, `curvatureForm`: principal connection 1-forms
-  `A ∈ Ω¹(P, 𝔤)` and their curvature 2-forms `F(A) = dA + (1/2) [A ∧ A]`.
-* `Space3`, `CompactSpace3`, `CompactBoundary3`, `CompactGaugeGroup`,
-  `boundaryConstantGaugeSubgroup`, `boundaryTrivialGaugeSubgroup`, `CompactLieGaugeAlg`,
-  `boundaryConstantLieSubalgebra`, `boundaryZeroLieIdeal`: the compactified spatial 3-ball `D³`
-  with celestial 2-sphere boundary `S²`, smooth gauge groups, and asymptotic boundary subalgebras.
--/
+/-! Core Definitions for Global Gauge Symmetries and Spatial Asymptotic Boundary Conditions — This module defines the foundational carriers used throughout the formalization of Borsboom and. -/
 
 public section
 
@@ -68,24 +50,18 @@ open scoped ContDiff Manifold
 
 namespace Papers.arxiv_2502_16151
 
-/-! ### Adjoint Lie Algebra Fiber Wrapper -/
-
 section AdjointLieFiber
 
 variable {EG HG : Type*} [NormedAddCommGroup EG] [NormedSpace ℝ EG]
   [TopologicalSpace HG] (IG : ModelWithCorners ℝ EG HG)
   (G : Type*) [TopologicalSpace G] [ChartedSpace HG G] [Group G]
 
-/-- A single-field wrapper around `GroupLieAlgebra IG G` carrying the normed vector space, Lie
-algebra, and smooth adjoint `G`-action without creating orphan instances on the model space `EG`. -/
 @[ext]
 structure AdjointLieFiber where
-  /-- The underlying Lie algebra element in `GroupLieAlgebra IG G = TangentSpace IG (1 : G)`. -/
   val : GroupLieAlgebra IG G
 
 variable {IG G}
 
-/-- Expose `x.val : GroupLieAlgebra IG G` directly in the normed tangent model space `EG`. -/
 abbrev AdjointLieFiber.asModel (x : AdjointLieFiber IG G) : EG :=
   x.val
 
@@ -96,8 +72,6 @@ theorem AdjointLieFiber.ext_asModel {x y : AdjointLieFiber IG G}
   cases y
   congr
 
-/-- Transfer the normed additive commutative group structure from `EG = GroupLieAlgebra IG G`.
-All topological, uniform, metric, and additive group instances derive from this single instance. -/
 instance instNormedAddCommGroupAdjointLieFiber :
     NormedAddCommGroup (AdjointLieFiber IG G) where
   add x y := ⟨x.asModel + y.asModel⟩
@@ -132,7 +106,6 @@ instance instNormedAddCommGroupAdjointLieFiber :
     change dist x.asModel y.asModel = ‖-x.asModel + y.asModel‖
     exact dist_eq_norm_neg_add x.asModel y.asModel
 
-/-- Real normed vector space structure on `AdjointLieFiber IG G`. -/
 instance instNormedSpaceAdjointLieFiber :
     NormedSpace ℝ (AdjointLieFiber IG G) where
   smul r x := ⟨r • x.asModel⟩
@@ -185,8 +158,6 @@ theorem AdjointLieFiber.dist_def (x y : AdjointLieFiber IG G) :
     dist x y = dist x.asModel y.asModel := (rfl)
 
 variable (IG G) in
-/-- Canonical linear isometry equivalence identifying `AdjointLieFiber IG G` with the tangent
-model space `EG`. -/
 def AdjointLieFiber.toModelEquiv : AdjointLieFiber IG G ≃ₗᵢ[ℝ] EG where
   toFun x := x.asModel
   invFun v := ⟨v⟩
@@ -259,7 +230,6 @@ instance instLieAlgebraAdjointLieFiber : LieAlgebra ℝ (AdjointLieFiber IG G) w
 section LieEquiv
 
 variable (IG G) [LieGroup IG (minSmoothness ℝ 3) G] in
-/-- Canonical Lie algebra isomorphism `AdjointLieFiber IG G ≃ₗ⁅ℝ⁆ GroupLieAlgebra IG G`. -/
 def AdjointLieFiber.toLieEquiv : AdjointLieFiber IG G ≃ₗ⁅ℝ⁆ GroupLieAlgebra IG G where
   toFun x := x.val
   invFun v := ⟨v⟩
@@ -282,7 +252,6 @@ theorem AdjointLieFiber.toLieEquiv_symm_apply [LieGroup IG (minSmoothness ℝ 3)
 end LieEquiv
 
 variable (IG G) in
-/-- Continuous bilinear Lie bracket on `AdjointLieFiber IG G` when finite-dimensional. -/
 def AdjointLieFiber.lieBracketCLM [FiniteDimensional ℝ EG] :
     AdjointLieFiber IG G →L[ℝ] AdjointLieFiber IG G →L[ℝ] AdjointLieFiber IG G :=
   let innerMap (x : AdjointLieFiber IG G) :
@@ -368,7 +337,6 @@ instance instContinuousSMulAdjointLieFiber [LieGroup IG ∞ G] :
     (contMDiff_smul (I := IG) (I' := 𝓘(ℝ, AdjointLieFiber IG G)) (n := ∞)).continuous
 
 variable (IG) in
-/-- The continuous linear adjoint action `Ad g : 𝔤 →L[ℝ] 𝔤` on `AdjointLieFiber IG G`. -/
 def AdjointLieFiber.adjointCLM [LieGroup IG ∞ G] (g : G) :
     AdjointLieFiber IG G →L[ℝ] AdjointLieFiber IG G where
   toFun x := g • x
@@ -401,7 +369,6 @@ theorem AdjointLieFiber.gsmul_bracket [CompleteSpace EG] [LieGroup IG ∞ G] (g 
   exact TauCeti.Lie.adjointContinuousLinearMap_lie g x.val y.val
 
 variable (IG) in
-/-- Adjoint Lie algebra automorphism `Ad g : 𝔤 ≃ₗ⁅ℝ⁆ 𝔤` on `AdjointLieFiber IG G`. -/
 def AdjointLieFiber.adjointLieEquiv [CompleteSpace EG] [LieGroup IG ∞ G] (g : G) :
     AdjointLieFiber IG G ≃ₗ⁅ℝ⁆ AdjointLieFiber IG G where
   toFun x := g • x
@@ -426,13 +393,10 @@ end AdjointAction
 
 end AdjointLieFiber
 
-/-! ### Associated Adjoint Bundle, Forms, and Principal Connections -/
-
 section TotalProj
 
 variable {B G : Type*} {P : B → Type*} [TopologicalSpace (TotalSpace G P)]
 
-/-- Projection from the charted principal bundle total space to the base manifold `B`. -/
 def totalProj (x : ManifoldTotalSpace G P) : B :=
   ((ManifoldTotalSpace.homeomorph G P).symm x).proj
 
@@ -473,34 +437,28 @@ variable {EB HB B EG HG : Type*}
   [FiberBundle G P] [∀ b, MulAction Gᵐᵒᵖ (P b)] [TauCeti.PrincipalBundle G P]
   [ContMDiffFiberBundle ∞ G P IB IG]
 
-/-- Topological additive group structure on fibers of `Ad(P)` inherited from `AdjointLieFiber`. -/
 scoped instance instIsTopologicalAddGroupAssociatedAdjoint (b : B) :
     IsTopologicalAddGroup (AssociatedBundle G P (AdjointLieFiber IG G) b) :=
   inferInstanceAs (IsTopologicalAddGroup (AdjointLieFiber IG G))
 
-/-- Continuous scalar multiplication on fibers of `Ad(P)` inherited from `AdjointLieFiber`. -/
 scoped instance instContinuousSMulAssociatedAdjoint (b : B) :
     ContinuousSMul ℝ (AssociatedBundle G P (AdjointLieFiber IG G) b) :=
   inferInstanceAs (ContinuousSMul ℝ (AdjointLieFiber IG G))
 
 omit [IsManifold IB ∞ B] [CompleteSpace EG] in
-/-- The smooth associated vector bundle `Ad(P) = P ×_Ad 𝔤` is a smooth vector bundle over `B`. -/
 theorem adjointLieBundleContMDiffVectorBundle :
     ContMDiffVectorBundle ∞ (AdjointLieFiber IG G)
       (AssociatedBundle G P (AdjointLieFiber IG G)) IB :=
   TauCeti.AssociatedBundle.contMDiffVectorBundle IG
 
-/-- Smooth sections of the adjoint bundle `Ad(P) = P ×_Ad 𝔤`. -/
 abbrev AdjointLieSection :=
   ContMDiffSection IB (AdjointLieFiber IG G) ∞
     (AssociatedBundle G P (AdjointLieFiber IG G))
 
-/-- Smooth differential `k`-forms on `B` with values in the adjoint bundle `Ad(P)`. -/
 abbrev AdjointLieForm (k : ℕ) :=
   SmoothBundleForm IB (AdjointLieFiber IG G)
     (AssociatedBundle G P (AdjointLieFiber IG G)) k
 
-/-- Smooth `𝔤`-valued differential `k`-forms on the total space `P`. -/
 abbrev TotalSpaceLieForm (k : ℕ) :=
   SmoothForm (IB.prod IG) (ManifoldTotalSpace G P) (AdjointLieFiber IG G) k
 
@@ -513,8 +471,6 @@ theorem contMDiff_totalProj :
     ContMDiff (IB.prod IG) IB ∞ (totalProj (G := G) (P := P)) :=
   ManifoldTotalSpace.contMDiff_proj ∞ G P IB IG
 
-/-- A `𝔤`-valued `k`-form `η` on `P` is of type `Ad` (right-equivariant) when
-`r_h^* η = Ad_{h⁻¹} ∘ η` for all `h : G`. -/
 def IsRightEquivariantForm {k : ℕ}
     (η : RoughForm (IB.prod IG) (ManifoldTotalSpace G P) (AdjointLieFiber IG G) k) : Prop :=
   ∀ (h : G) (x : ManifoldTotalSpace G P)
@@ -533,7 +489,6 @@ theorem isRightEquivariantForm_def {k : ℕ}
           (fun y : ManifoldTotalSpace G P ↦ op h • y) η x v = h⁻¹ • η x v :=
   Iff.rfl
 
-/-- A tangent vector at `x` in `P` is vertical if it lies in `ker (π_*)`. -/
 def IsVerticalTangent (x : ManifoldTotalSpace G P)
     (v : TangentSpace (IB.prod IG) x) : Prop :=
   v ∈ (mfderiv (IB.prod IG) IB (totalProj (G := G) (P := P)) x).ker
@@ -566,7 +521,6 @@ theorem isVerticalTangent_fundamental (x : ManifoldTotalSpace G P) (ξ : GroupLi
     IsVerticalTangent (IB := IB) x (TauCeti.rightFundamentalVectorField (IB.prod IG) ξ x) :=
   isVerticalTangent_iff_exists_fundamental.mpr ⟨ξ, rfl⟩
 
-/-- A `𝔤`-valued `k`-form `η` on `P` is horizontal when it vanishes if any argument is vertical. -/
 def IsHorizontalForm {k : ℕ}
     (η : RoughForm (IB.prod IG) (ManifoldTotalSpace G P) (AdjointLieFiber IG G) k) : Prop :=
   ∀ (x : ManifoldTotalSpace G P) (v : Fin k → TangentSpace (IB.prod IG) x),
@@ -582,7 +536,6 @@ theorem isHorizontalForm_def {k : ℕ}
         (∃ i, IsVerticalTangent (IB := IB) x (v i)) → η x v = 0 :=
   Iff.rfl
 
-/-- A smooth `𝔤`-valued `k`-form on `P` is horizontal and of type `Ad`. -/
 def IsHorizontalAdForm {k : ℕ} (η : TotalSpaceLieForm IB IG G P k) : Prop :=
   IsHorizontalForm η.1 ∧ IsRightEquivariantForm η.1
 
@@ -592,7 +545,6 @@ theorem isHorizontalAdForm_def {k : ℕ} (η : TotalSpaceLieForm IB IG G P k) :
   Iff.rfl
 
 variable (IB IG G P) in
-/-- The real vector space `Ω^k_hor(P, 𝔤)^Ad` of horizontal `k`-forms of type `Ad` on `P`. -/
 def horizontalAdForms (k : ℕ) : Submodule ℝ (TotalSpaceLieForm IB IG G P k) where
   carrier := {η | IsHorizontalAdForm η}
   zero_mem' := by
@@ -622,7 +574,6 @@ def horizontalAdForms (k : ℕ) : Submodule ℝ (TotalSpaceLieForm IB IG G P k) 
         hη.2 h x v]
       exact (smul_comm (α := AdjointLieFiber IG G) h⁻¹ c _).symm
 
-/-- Carrier type for `Ω^k_hor(P, 𝔤)^Ad`, horizontal `k`-forms of type `Ad` on `P`. -/
 abbrev HorizontalAdForm (k : ℕ) :=
   ↥(horizontalAdForms IB IG G P k)
 
@@ -639,8 +590,6 @@ theorem mem_horizontalAdForms_iff {k : ℕ} (η : TotalSpaceLieForm IB IG G P k)
     η ∈ horizontalAdForms IB IG G P k ↔ IsHorizontalAdForm η :=
   Iff.rfl
 
-/-- A smooth 1-form `A ∈ Ω¹(P, 𝔤)` is a principal connection when it is right-equivariant of type
-`Ad` and reproduces the Lie algebra generators of fundamental vector fields. -/
 def IsPrincipalConnection (A : TotalSpaceLieForm IB IG G P 1) : Prop :=
   IsRightEquivariantForm A.1 ∧
     ∀ (x : ManifoldTotalSpace G P) (ξ : GroupLieAlgebra IG G),
@@ -655,12 +604,9 @@ theorem isPrincipalConnection_def (A : TotalSpaceLieForm IB IG G P 1) :
   Iff.rfl
 
 variable (IB IG G P) in
-/-- Smooth principal connection 1-forms `Conn(P) ⊂ Ω¹(P, 𝔤)`. -/
 @[ext]
 structure PrincipalConnection where
-  /-- The underlying `𝔤`-valued 1-form on the total space `P`. -/
   toForm : TotalSpaceLieForm IB IG G P 1
-  /-- The connection satisfies `Ad`-equivariance and reproduces fundamental vector fields. -/
   isPrincipalConnection : IsPrincipalConnection toForm
 
 omit [FiniteDimensional ℝ EG] [TauCeti.PrincipalBundle G P] in
@@ -679,7 +625,6 @@ theorem PrincipalConnection.right_equivariant (A : PrincipalConnection IB IG G P
       h⁻¹ • A.toForm.1 x v :=
   A.isPrincipalConnection.1 h x v
 
-/-- The curvature 2-form `F(A) = dA + (1/2) [A ∧ A] ∈ Ω²(P, 𝔤)` of a principal connection `A`. -/
 def curvatureForm (A : PrincipalConnection IB IG G P) : TotalSpaceLieForm IB IG G P 2 :=
   TauCeti.mextDerivₗ (IB.prod IG) 1 A.toForm +
     (2⁻¹ : ℝ) • TauCeti.SmoothForm.wedgeWith (AdjointLieFiber.lieBracketCLM IG G) A.toForm A.toForm
@@ -716,20 +661,14 @@ theorem curvatureForm_apply (A : PrincipalConnection IB IG G P)
 
 end PrincipalAndAdjointBundle
 
-/-! ### Spatial Compactification and Asymptotic Gauge Symmetries -/
-
 section CompactifiedSpace3
 
-/-- Flat 3-dimensional spatial Euclidean slice `Σ ≅ ℝ³`. -/
 abbrev Space3 : Type := EuclideanSpace ℝ (Fin 3)
 
-/-- Compactified spatial slice `D³` with boundary `∂D³ = S²`. -/
 abbrev CompactSpace3 : Type := Metric.closedBall (0 : Space3) 1
 
-/-- Asymptotic celestial boundary 2-sphere `∂D³ = S²`. -/
 abbrev CompactBoundary3 : Type := Metric.sphere (0 : Space3) 1
 
-/-- Base point on the boundary sphere `∂D³ = S²`. -/
 def northPole3 : CompactSpace3 :=
   ⟨EuclideanSpace.single (0 : Fin 3) (1 : ℝ), by
     rw [Metric.mem_closedBall, dist_zero_right, PiLp.norm_single]
@@ -755,7 +694,6 @@ theorem mem_boundary_compactSpace3_iff {x : CompactSpace3} :
   have : Fact (Module.finrank ℝ Space3 = 3) := ⟨finrank_euclideanSpace_fin⟩
   exact TauCeti.isBoundaryPoint_closedBall_iff
 
-/-- Inclusion of the boundary 2-sphere `CompactBoundary3` into `CompactSpace3`. -/
 def compactBoundary3Incl (x : CompactBoundary3) : CompactSpace3 :=
   ⟨x.1, Metric.sphere_subset_closedBall x.2⟩
 
@@ -776,10 +714,8 @@ section GaugeSubgroups
 
 variable [LieGroup IG ∞ G]
 
-/-- Smooth gauge transformations `C^∞(D³, G)` on the compactified 3-ball `D³`. -/
 abbrev CompactGaugeGroup : Type _ := C^∞⟮𝓡∂ 3, CompactSpace3; IG, G⟯
 
-/-- Asymptotically constant gauge transformations `𝒢^I` (constant on `∂D³ = S²`). -/
 def boundaryConstantGaugeSubgroup : Subgroup (CompactGaugeGroup IG G) where
   carrier := {g | ∀ x : CompactSpace3, ‖(x : Space3)‖ = 1 → g x = g northPole3}
   mul_mem' := fun hg hh x hx ↦ by
@@ -802,7 +738,6 @@ theorem mem_boundaryConstantGaugeSubgroup_iff_exists_const (g : CompactGaugeGrou
   ⟨fun h ↦ ⟨g northPole3, h⟩, fun ⟨_, hc⟩ x hx ↦
     (hc x hx).trans (hc northPole3 northPole3_norm).symm⟩
 
-/-- Evaluation of an asymptotically constant gauge transformation at the boundary `∂D³ = S²`. -/
 def boundaryGaugeValue : boundaryConstantGaugeSubgroup IG G →* G where
   toFun g := g.1 northPole3
   map_one' := rfl
@@ -817,7 +752,6 @@ theorem boundaryGaugeValue_apply (g : boundaryConstantGaugeSubgroup IG G)
     g.1 x = boundaryGaugeValue IG G g :=
   g.2 x hx
 
-/-- Asymptotically trivial gauge transformations `𝒢^∞` (equal to `1` on `∂D³ = S²`). -/
 def boundaryTrivialGaugeSubgroup : Subgroup (CompactGaugeGroup IG G) where
   carrier := {g | ∀ x : CompactSpace3, ‖(x : Space3)‖ = 1 → g x = 1}
   mul_mem' := fun hg hh x hx ↦ by
@@ -840,11 +774,8 @@ theorem boundaryTrivialGaugeSubgroup_le_boundaryConstantGaugeSubgroup :
 
 end GaugeSubgroups
 
-/-- Smooth `𝔤`-valued gauge parameters `C^∞(D³, 𝔤)` wrapped to carry a pointwise Lie algebra
-without orphan instances on `ContMDiffMap`. -/
 @[ext]
 structure CompactLieGaugeAlg where
-  /-- Underlying smooth `AdjointLieFiber IG G`-valued function on `CompactSpace3`. -/
   toContMDiffMap : C^∞⟮𝓡∂ 3, CompactSpace3; 𝓘(ℝ, AdjointLieFiber IG G), AdjointLieFiber IG G⟯
 
 instance instFunLikeCompactLieGaugeAlg :
@@ -964,7 +895,6 @@ instance instLieAlgebraCompactLieGaugeAlg : LieAlgebra ℝ (CompactLieGaugeAlg I
     ext x : 2
     exact lie_smul c (ξ x) (η x)
 
-/-- Infinitesimal asymptotically constant gauge parameters `Lie(𝒢^I)` (constant on `∂D³ = S²`). -/
 def boundaryConstantLieSubalgebra : LieSubalgebra ℝ (CompactLieGaugeAlg IG G) where
   carrier := {ξ | ∀ x : CompactSpace3, ‖(x : Space3)‖ = 1 → ξ x = ξ northPole3}
   add_mem' := fun hξ hη x hx ↦ by simp [hξ x hx, hη x hx]
@@ -978,7 +908,6 @@ theorem mem_boundaryConstantLieSubalgebra_iff (ξ : CompactLieGaugeAlg IG G) :
       ∀ x : CompactSpace3, ‖(x : Space3)‖ = 1 → ξ x = ξ northPole3 :=
   Iff.rfl
 
-/-- Infinitesimal asymptotically trivial gauge parameters `𝔊_∞` (vanishing on `∂D³ = S²`). -/
 def boundaryZeroLieIdeal : LieIdeal ℝ (CompactLieGaugeAlg IG G) where
   carrier := {ξ | ∀ x : CompactSpace3, ‖(x : Space3)‖ = 1 → ξ x = 0}
   add_mem' := fun hξ hη x hx ↦ by simp [hξ x hx, hη x hx]

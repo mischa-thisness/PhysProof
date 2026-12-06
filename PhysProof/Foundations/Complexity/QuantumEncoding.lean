@@ -5,16 +5,14 @@ Source: lean/OAI/MathematicalPhysics/ContinuumCoulomb/Reduction/BinaryEncoding.l
 PhysProof changes: namespace/imports; extracted only circuit prerequisites.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Data.Nat.Size
 import Mathlib.Data.List.Basic
 import Mathlib.Tactic
 
-namespace PhysProof
+/-! Explicit prefix-free binary encodings for finite source and circuit data. -/
 
-/-! Explicit prefix-free binary encodings for finite source and circuit data.
-Natural numbers use their binary digits, with one marker bit per digit.
-Pairs concatenate; lists have a binary length header. In particular, list
-serialization does not repeatedly pair large natural-number codes. -/
+namespace PhysProof
 
 namespace Complexity.Quantum
 namespace BinaryEncoding
@@ -67,12 +65,10 @@ theorem encodeDigits_length (digits : BitString) :
   | nil => rfl
   | cons b digits ih => simp only [encodeDigits, List.length_cons, ih]; omega
 
-/-- The code of a natural has linear overhead in its binary bit length. -/
 theorem natural_length (n : ℕ) : (natural.encode n).length = 2 * n.size + 1 := by
   change (encodeDigits n.bits).length = _
   rw [encodeDigits_length, Nat.size_eq_bits_len]
 
-/-- Unary electron counts use one true bit per electron and a false terminator. -/
 def encodeUnary : ℕ → BitString
   | 0 => [false]
   | n + 1 => true :: encodeUnary n

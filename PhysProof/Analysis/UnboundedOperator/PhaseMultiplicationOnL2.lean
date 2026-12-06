@@ -5,15 +5,7 @@ import Mathlib.Analysis.Fourier.FourierTransform
 import Mathlib.MeasureTheory.Measure.Count
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Strong continuity of phase multiplication on L²
-
-A real measurable frequency may be unbounded. Multiplication by its complex
-exponential nevertheless defines an isometric, strongly continuous group on
-L² of an arbitrary measure. The proof uses dominated convergence against the
-square of the input vector; no finite measure, bounded frequency, or Stone
-identification is assumed.
--/
+/-! Strong continuity of phase multiplication on L² — A real measurable frequency may be unbounded. -/
 
 noncomputable section
 open MeasureTheory Filter Topology
@@ -23,15 +15,11 @@ namespace PhysProof.UnboundedOperator
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
-/-- The squared L² norm is the integral of the pointwise squared norm. -/
 theorem lp2_norm_sq_integral (f : Lp ℂ 2 μ) :
     ‖f‖ ^ 2 = ∫ x, ‖f x‖ ^ 2 ∂μ := by
   rw [← real_inner_self_eq_norm_sq, L2.inner_def]
   simp only [real_inner_self_eq_norm_sq]
 
-/-- Pointwise continuity of uniformly bounded symbols gives strong continuity
-of the resulting multiplication operators. The bound is uniform in both the
-parameter and the underlying measure space. -/
 theorem continuous_mulL2_apply {P : Type*} [TopologicalSpace P] [FirstCountableTopology P]
     (φ : P → α → ℂ) (hφ : ∀ t, Measurable (φ t)) (M : ℝ) (hM0 : 0 ≤ M)
     (hM : ∀ t x, ‖φ t x‖ ≤ M) (hc : ∀ x, Continuous (fun t => φ t x))
@@ -72,8 +60,6 @@ theorem continuous_mulL2_apply {P : Type*} [TopologicalSpace P] [FirstCountableT
   simpa only [Function.comp_def, ← heq, Real.sqrt_sq_eq_abs, abs_norm,
     Real.sqrt_zero] using hsqrt
 
-/-- The pointwise phase with frequency `ω` and parameter `t`. The sign here is
-positive, matching the inverse Fourier transform convention. -/
 def phaseSymbol (ω : α → ℝ) (t : ℝ) (x : α) : ℂ :=
   Complex.exp (Complex.I * ((t * ω x : ℝ) : ℂ))
 
@@ -81,31 +67,26 @@ omit [MeasurableSpace α] in
 @[simp] theorem phaseSymbol_norm (ω : α → ℝ) (t : ℝ) (x : α) :
     ‖phaseSymbol ω t x‖ = 1 := Complex.norm_exp_I_mul_ofReal _
 
-/-- A measurable frequency has a measurable phase. -/
 theorem measurable_phaseSymbol {ω : α → ℝ} (hω : Measurable ω) (t : ℝ) :
     Measurable (phaseSymbol ω t) := by
   unfold phaseSymbol
   fun_prop
 
-/-- The phase-multiplication operator on the completed L² space. -/
 def phaseL2 (ω : α → ℝ) (hω : Measurable ω) (t : ℝ) :
     Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ :=
   mulL2 (measurable_phaseSymbol hω t)
     (ae_of_all _ fun x => (phaseSymbol_norm ω t x).le) (by norm_num)
 
-/-- Exact representative formula for phase multiplication. -/
 theorem phaseL2_coeFn (ω : α → ℝ) (hω : Measurable ω) (t : ℝ) (f : Lp ℂ 2 μ) :
     phaseL2 ω hω t f =ᵐ[μ] fun x => phaseSymbol ω t x * f x :=
   mulL2_coeFn _ _ _ _
 
-/-- Every orbit is norm-continuous even when the frequency is unbounded. -/
 theorem continuous_phaseL2_apply (ω : α → ℝ) (hω : Measurable ω) (f : Lp ℂ 2 μ) :
     Continuous (fun t => phaseL2 ω hω t f) := by
   exact continuous_mulL2_apply (phaseSymbol ω) (measurable_phaseSymbol hω)
     1 zero_le_one (fun t x => (phaseSymbol_norm ω t x).le)
     (fun x => by unfold phaseSymbol; fun_prop) f
 
-/-- Unit-modulus multiplication preserves the completed-space norm. -/
 theorem phaseL2_norm (ω : α → ℝ) (hω : Measurable ω) (t : ℝ) (f : Lp ℂ 2 μ) :
     ‖phaseL2 ω hω t f‖ = ‖f‖ := by
   have h : ∀ᵐ x ∂μ, ‖phaseL2 ω hω t f x‖ = ‖f x‖ := by
@@ -114,7 +95,6 @@ theorem phaseL2_norm (ω : α → ℝ) (hω : Measurable ω) (t : ℝ) (f : Lp �
   exact le_antisymm (Lp.norm_le_norm_of_ae_le (h.mono fun _ hx => hx.le))
     (Lp.norm_le_norm_of_ae_le (h.mono fun _ hx => hx.ge))
 
-/-- The phase operator is an isometry, including on spaces of infinite measure. -/
 theorem isometry_phaseL2 (ω : α → ℝ) (hω : Measurable ω) (t : ℝ) :
     Isometry (phaseL2 (μ := μ) ω hω t) := by
   apply AddMonoidHomClass.isometry_of_norm
@@ -125,7 +105,6 @@ omit [MeasurableSpace α] in
   simp [phaseSymbol]
 
 omit [MeasurableSpace α] in
-/-- Phase multiplication follows the additive parameter law pointwise. -/
 theorem phaseSymbol_add (ω : α → ℝ) (s t : ℝ) (x : α) :
     phaseSymbol ω (s + t) x = phaseSymbol ω s x * phaseSymbol ω t x := by
   simp only [phaseSymbol, add_mul, Complex.ofReal_add, mul_add, Complex.exp_add]
@@ -136,7 +115,6 @@ theorem phaseSymbol_add (ω : α → ℝ) (s t : ℝ) (x : α) :
   filter_upwards [phaseL2_coeFn ω hω 0 f] with x hx
   simpa using hx
 
-/-- The operators form a genuine additive-parameter group. -/
 theorem phaseL2_add (ω : α → ℝ) (hω : Measurable ω) (s t : ℝ) (f : Lp ℂ 2 μ) :
     phaseL2 ω hω (s + t) f = phaseL2 ω hω s (phaseL2 ω hω t f) := by
   apply Lp.ext
@@ -148,14 +126,10 @@ theorem phaseL2_add (ω : α → ℝ) (hω : Measurable ω) (s t : ℝ) (f : Lp 
     (f : Lp ℂ 2 μ) : phaseL2 ω hω (-t) (phaseL2 ω hω t f) = f := by
   rw [← phaseL2_add, neg_add_cancel, phaseL2_zero]
 
-/-- A representative-level bridge: if the input and output have the indicated
-phase relation almost everywhere, the output is exactly the phase operator. -/
 theorem eq_phaseL2_of_ae (ω : α → ℝ) (hω : Measurable ω) (t : ℝ)
     (f g : Lp ℂ 2 μ) (h : g =ᵐ[μ] fun x => phaseSymbol ω t x * f x) :
     g = phaseL2 ω hω t f := Lp.ext (h.trans (phaseL2_coeFn ω hω t f).symm)
 
-/-- Strong continuity can be used directly on any representatives satisfying
-an exact phase identity, without exposing the construction of `mulL2`. -/
 theorem continuous_of_phase_relation (ω : α → ℝ) (hω : Measurable ω)
     (f : Lp ℂ 2 μ) (g : ℝ → Lp ℂ 2 μ)
     (h : ∀ t, g t =ᵐ[μ] fun x => phaseSymbol ω t x * f x) : Continuous g := by
@@ -163,9 +137,6 @@ theorem continuous_of_phase_relation (ω : α → ℝ) (hω : Measurable ω)
   rw [heq]
   exact continuous_phaseL2_apply ω hω f
 
-/-- Simultaneous phase parameters are continuous as well. For example the
-parameter can be a spacetime translation and `q a x` its pairing with a shell
-point; no uniform bound on that pairing is required. -/
 theorem continuous_of_phase_family_relation {P : Type*} [TopologicalSpace P]
     [FirstCountableTopology P] (q : P → α → ℝ) (hq : ∀ t, Measurable (q t))
     (hc : ∀ x, Continuous (fun t => q t x)) (f : Lp ℂ 2 μ) (g : P → Lp ℂ 2 μ)
@@ -181,10 +152,6 @@ theorem continuous_of_phase_family_relation {P : Type*} [TopologicalSpace P]
   exact continuous_mulL2_apply φ hφ 1 zero_le_one hM
     (fun x => by dsimp [φ]; fun_prop) f
 
-
-/-- The inverse Fourier transform sends a spatial translation to the positive
-phase. This is valid in any finite-dimensional real inner product space, so
-coordinate time and space shifts share the same convention. -/
 theorem fourierInv_translate {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
     (f : V → ℂ) (a ξ : V) :
@@ -199,18 +166,10 @@ theorem fourierInv_translate {V : Type*} [NormedAddCommGroup V] [InnerProductSpa
     inner_neg_left, neg_neg, Circle.smul_def, Real.fourierChar_apply, smul_eq_mul,
     mul_comm Complex.I] using hshift
 
-
-/-! ## Controls -/
-
-/-- An unbounded frequency on a space of infinite measure satisfies the theorem
-for every actual L² vector, rather than only compactly supported inputs. -/
 theorem real_frequency_continuous (f : Lp ℂ 2 (volume : Measure ℝ)) :
     Continuous (fun t => phaseL2 (fun x : ℝ => x) measurable_id t f) :=
   continuous_phaseL2_apply _ measurable_id f
 
-/-- The two frequencies 0 and 1 produce different phases at time π. An actual
-nonzero two-point L² vector is moved, so continuity is not checked only on the
-zero vector or an identity family. -/
 theorem two_frequency_moves_vector :
     phaseL2 (fun i : Fin 2 => (i : ℝ)) (measurable_of_countable _) Real.pi
         (Lp.const 2 (Measure.count : Measure (Fin 2)) (1 : ℂ)) ≠
@@ -224,21 +183,13 @@ theorem two_frequency_moves_vector :
   simp only [heq, hc, Function.const_apply] at hphase
   norm_num [phaseSymbol, mul_comm Complex.I, Complex.exp_pi_mul_I] at hphase
 
-/-- The same nontrivial family has a continuous orbit in the completed space. -/
 example : Continuous (fun t =>
     phaseL2 (fun i : Fin 2 => (i : ℝ)) (measurable_of_countable _) t
       (Lp.const 2 (Measure.count : Measure (Fin 2)) (1 : ℂ))) :=
   continuous_phaseL2_apply _ _ _
 
-/-- A nonzero frequency changes the phase; a sign reversal cannot silently
-replace the positive inverse-Fourier convention. -/
 example : phaseSymbol (fun _ : Unit => (1 : ℝ)) (Real.pi / 2) () = Complex.I := by
   simp [phaseSymbol, mul_comm Complex.I, Complex.exp_pi_div_two_mul_I]
-
-#check phaseL2
-#check continuous_of_phase_relation
-#check fourierInv_translate
-
 
 assert_pure_kernel continuous_of_phase_family_relation
 assert_pure_kernel real_frequency_continuous
@@ -259,6 +210,5 @@ assert_pure_kernel phaseSymbol_norm
 assert_pure_kernel measurable_phaseSymbol
 assert_pure_kernel phaseL2_coeFn
 assert_pure_kernel continuous_phaseL2_apply
-#print axioms continuous_phaseL2_apply
 
 end PhysProof.UnboundedOperator

@@ -15,44 +15,16 @@ public import TauCeti.RingTheory.WordSeries.PowerSeries
 
 import Mathlib.Data.Nat.Cast.Field
 
-/-!
-# Formal Word Series, Power-Series Calculus, and the Exponential-Logarithm Bijection
-
-This module embeds `FreeAlgebra R X` into `TauCeti.WordSeries X R`, identifies its image with the
-finitely supported subalgebra `TauCeti.WordSeries.finSupportSubalgebra R X`, constructs homogeneous
-and bounded-length truncations together with functorial pushforward `TauCeti.WordSeries.map`, and
-develops continuous univariate power-series evaluation `TauCeti.WordSeries.evalPowerSeries`, formal
-exponential `TauCeti.WordSeries.exp`, formal shifted logarithm `TauCeti.WordSeries.logOneAdd`,
-their bijection `TauCeti.WordSeries.expEquiv` over commutative `ℚ`-algebras, the commuting
-exponential addition law, and the two-letter Baker-Campbell-Hausdorff obstruction over `ℚ`.
-
-## Main declarations
-
-- `FreeAlgebra.toWordSeries`, `FreeAlgebra.coeff_toWordSeries`,
-  `FreeAlgebra.constantCoeff_toWordSeries`, `FreeAlgebra.toWordSeries_injective`,
-  `FreeAlgebra.range_toWordSeries`, `FreeAlgebra.toFinSupportAlgEquiv`,
-  `FreeAlgebra.algEquivPolynomial`, `TauCeti.WordSeries.powerSeriesAlgEquiv`.
-- `TauCeti.WordSeries.finSupportSubalgebra`, `TauCeti.WordSeries.homogeneousProj`,
-  `TauCeti.WordSeries.truncLtSeries`, `TauCeti.WordSeries.truncLtFreeAlgebra`,
-  `TauCeti.WordSeries.quotientFiltrationEquivRangeTruncLt`, `TauCeti.WordSeries.map`.
-- `TauCeti.WordSeries.evalPowerSeries`, `TauCeti.WordSeries.evalPowerSeries_subst`,
-  `TauCeti.WordSeries.exp`, `TauCeti.WordSeries.logOneAdd`, `TauCeti.WordSeries.expEquiv`,
-  `TauCeti.WordSeries.exp_add_of_commute`, `TauCeti.WordSeries.exp_X_add_X_ne_mul_rat`.
--/
+/-! Formal Word Series, Power-Series Calculus, and the Exponential-Logarithm Bijection — This module embeds `FreeAlgebra R X` into `TauCeti.WordSeries X R`, identifies its image with the. -/
 
 @[expose] public section
 noncomputable section
 open TauCeti
 
-/-! ### 1. Word-Series Embedding, Finitely Supported Subalgebra, Truncations, and Pushforward -/
-
 namespace FreeAlgebra
 
 section ToWordSeries
 
-/-- Canonical $R$-algebra homomorphism $\iota_{\mathrm{ws}} : R\langle X \rangle \to
-R\langle\langle X \rangle\rangle$ sending each free generator $\iota_R(x)$ to the letter series
-$X_x$. -/
 def toWordSeries (R X : Type*) [CommSemiring R] :
     FreeAlgebra R X →ₐ[R] WordSeries X R :=
   FreeAlgebra.lift R WordSeries.X
@@ -71,15 +43,11 @@ theorem toWordSeries_def (R X : Type*) [CommSemiring R] :
   rw [map_list_prod, List.map_map, toWordSeries_def, FreeAlgebra.ι_comp_lift,
     WordSeries.list_prod_X]
 
-/-- Under `FreeAlgebra.toWordSeries`, each word-basis vector $e_w$ maps to the single-word monomial
-$\delta_w \in R\langle\langle X \rangle\rangle$. -/
 @[grind =] theorem toWordSeries_basisFreeMonoid (R X : Type*) [CommSemiring R]
     (w : FreeMonoid X) :
     toWordSeries R X (basisFreeMonoid R X w) = WordSeries.monomial w 1 := by
   rw [TauCeti.basisFreeMonoid_apply, toWordSeries_list_prod_map_ι, FreeMonoid.ofList_toList]
 
-/-- For every word $w \in X^*$ and every $p \in R\langle X \rangle$, the $w$-th coefficient of
-`toWordSeries R X p` equals the $w$-th word-basis coordinate `FreeAlgebra.coeff R w p`. -/
 @[simp, grind =] theorem coeff_toWordSeries {R X : Type*} [CommSemiring R] (w : FreeMonoid X)
     (p : FreeAlgebra R X) :
     WordSeries.coeff w (toWordSeries R X p) = FreeAlgebra.coeff R w p := by
@@ -94,8 +62,6 @@ $\delta_w \in R\langle\langle X \rangle\rangle$. -/
   · subst h; simp
   · simp [Ne.symm h, show v.toList ≠ w.toList from fun heq ↦ h (FreeMonoid.ext heq)]
 
-/-- The constant coefficient of `toWordSeries R X p` equals the zero-evaluation counit
-`FreeAlgebra.algebraMapInv p`. -/
 @[simp, grind =] theorem constantCoeff_toWordSeries {R X : Type*} [CommSemiring R]
     (p : FreeAlgebra R X) :
     WordSeries.constantCoeff (toWordSeries R X p) = algebraMapInv p := by
@@ -104,8 +70,6 @@ $\delta_w \in R\langle\langle X \rangle\rangle$. -/
   | grade1 x => simp [algebraMapInv]
   | mul a b ha hb | add a b ha hb => simp [ha, hb]
 
-/-- The canonical homomorphism `FreeAlgebra.toWordSeries R X` is unconditionally injective over
-every commutative semiring $R$ and every alphabet $X$. -/
 theorem toWordSeries_injective (R X : Type*) [CommSemiring R] :
     Function.Injective (toWordSeries R X) := fun _ _ hpq ↦
   ext_coeff fun w ↦ by rw [← coeff_toWordSeries, ← coeff_toWordSeries, hpq]
@@ -117,8 +81,6 @@ namespace TauCeti.WordSeries
 
 section FinSupportAndTruncations
 
-/-- The $R$-subalgebra $R\langle\langle X \rangle\rangle_{\mathrm{fin}} \le
-R\langle\langle X \rangle\rangle$ of formal word series with finite word support. -/
 def finSupportSubalgebra (R X : Type*) [CommSemiring R] : Subalgebra R (WordSeries X R) where
   carrier := {f | (Function.support fun w ↦ coeff w f).Finite}
   mul_mem' {f g} hf hg := (hf.image2 (· * ·) hg).subset fun w hw ↦ by
@@ -152,8 +114,6 @@ theorem finSupportSubalgebra_def (R X : Type*) [CommSemiring R] :
     {f : WordSeries X R} :
     f ∈ finSupportSubalgebra R X ↔ (Function.support fun w ↦ coeff w f).Finite := Iff.rfl
 
-/-- Degree-$n$ homogeneous $R$-linear projection $\mathcal{H}_n : R\langle\langle X \rangle\rangle
-\to R\langle\langle X \rangle\rangle$ retaining coefficients on words of length $n$. -/
 def homogeneousProj (R X : Type*) [CommSemiring R] (n : ℕ) :
     WordSeries X R →ₗ[R] WordSeries X R where
   toFun f := mk fun w ↦ if w.toList.length = n then coeff w f else 0
@@ -168,8 +128,6 @@ theorem homogeneousProj_def (R X : Type*) [CommSemiring R] (n : ℕ) (f : WordSe
     coeff w (homogeneousProj R X n f) = if w.toList.length = n then coeff w f else 0 := by
   rw [homogeneousProj_def, coeff_mk]
 
-/-- Degree-$< n$ series truncation $\mathcal{T}_{< n} : R\langle\langle X \rangle\rangle \to
-R\langle\langle X \rangle\rangle$ retaining coefficients on words of length $< n$. -/
 def truncLtSeries (R X : Type*) [CommSemiring R] (n : ℕ) :
     WordSeries X R →ₗ[R] WordSeries X R where
   toFun f := mk fun w ↦ if w.toList.length < n then coeff w f else 0
@@ -184,8 +142,6 @@ theorem truncLtSeries_def (R X : Type*) [CommSemiring R] (n : ℕ) (f : WordSeri
     coeff w (truncLtSeries R X n f) = if w.toList.length < n then coeff w f else 0 := by
   rw [truncLtSeries_def, coeff_mk]
 
-/-- The kernel of the degree-$< n$ series truncation $\mathcal{T}_{< n}$ coincides with the $n$-th
-filtration ideal $\mathcal{F}_n(X, R)$ viewed as an $R$-submodule. -/
 theorem ker_truncLtSeries (R X : Type*) [CommSemiring R] (n : ℕ) :
     LinearMap.ker (truncLtSeries R X n) = (filtration (ι := X) (R := R) n).restrictScalars R := by
   ext f
@@ -195,7 +151,6 @@ theorem ker_truncLtSeries (R X : Type*) [CommSemiring R] (n : ℕ) :
   split_ifs with hw; · exact hf w hw
   rfl
 
-/-- Over a finite alphabet $X$, the set of words in `FreeMonoid X` of length $< n$ is finite. -/
 theorem finite_words_length_lt (X : Type*) [Finite X] (n : ℕ) :
     {w : FreeMonoid X | w.toList.length < n}.Finite := by
   refine (Set.finite_iUnion fun i : Fin n ↦
@@ -204,9 +159,6 @@ theorem finite_words_length_lt (X : Type*) [Finite X] (n : ℕ) :
   exact Set.mem_iUnion.mpr ⟨⟨w.toList.length, hw⟩, fun j ↦ w.toList[j.1],
     FreeMonoid.ext (by simp)⟩
 
-/-- Degree-$< n$ polynomial truncation $\tau_{< n} : R\langle\langle X \rangle\rangle \to
-R\langle X \rangle$ over a finite alphabet $X$, summing $\mathrm{coeff}_w(f)\, e_w$ over words
-$w \in X^*$ of length $< n$. -/
 def truncLtFreeAlgebra (R X : Type*) [CommSemiring R] [Finite X] (n : ℕ) :
     WordSeries X R →ₗ[R] FreeAlgebra R X where
   toFun f := ∑ w ∈ (finite_words_length_lt X n).toFinset,
@@ -239,7 +191,6 @@ theorem truncLtFreeAlgebra_def (R X : Type*) [CommSemiring R] [Finite X] (n : �
     FreeAlgebra.toWordSeries R X (truncLtFreeAlgebra R X n f) = truncLtSeries R X n f := by
   ext w; rw [FreeAlgebra.coeff_toWordSeries, coeff_truncLtFreeAlgebra, coeff_truncLtSeries]
 
-/-- Evaluation of polynomial truncation $\tau_{< n}$ on a monomial $\delta_w \cdot r$. -/
 @[simp, grind =] theorem truncLtFreeAlgebra_monomial {R X : Type*} [CommSemiring R] [Finite X]
     (n : ℕ) (w : FreeMonoid X)
     (r : R) :
@@ -256,8 +207,6 @@ theorem truncLtFreeAlgebra_def (R X : Type*) [CommSemiring R] [Finite X] (n : �
   · rw [ite_eq_right hw, map_zero, coeff_zero]
     by_cases huw : u = w <;> simp_all
 
-/-- Over a finite alphabet $X$, $\tau_{< n}(\iota_{\mathrm{ws}}(e_w))$ equals the generator product
-$e_w$ when $|w| < n$ and $0$ when $|w| \ge n$. -/
 @[grind =] theorem truncLtFreeAlgebra_toWordSeries_list_prod_map_ι {R X : Type*}
     [CommSemiring R] [Finite X] (n : ℕ)
     (l : List X) :
@@ -266,7 +215,6 @@ $e_w$ when $|w| < n$ and $0$ when $|w| \ge n$. -/
   rw [FreeAlgebra.toWordSeries_list_prod_map_ι, truncLtFreeAlgebra_monomial,
     FreeMonoid.toList_ofList, one_smul]
 
-/-- Word-basis form of `truncLtFreeAlgebra_toWordSeries_list_prod_map_ι`. -/
 @[grind =] theorem truncLtFreeAlgebra_toWordSeries_basisFreeMonoid {R X : Type*}
     [CommSemiring R] [Finite X] (n : ℕ)
     (w : FreeMonoid X) :
@@ -274,8 +222,6 @@ $e_w$ when $|w| < n$ and $0$ when $|w| \ge n$. -/
       if w.toList.length < n then FreeAlgebra.basisFreeMonoid R X w else 0 := by
   rw [TauCeti.basisFreeMonoid_apply, truncLtFreeAlgebra_toWordSeries_list_prod_map_ι]
 
-/-- Over a finite alphabet $X$, the kernel of the polynomial truncation $\tau_{< n}$ coincides with
-the $n$-th filtration ideal $\mathcal{F}_n(X, R)$. -/
 theorem ker_truncLtFreeAlgebra (R X : Type*) [CommSemiring R] [Finite X] (n : ℕ) :
     LinearMap.ker (truncLtFreeAlgebra R X n) =
       (filtration (ι := X) (R := R) n).restrictScalars R := by
@@ -289,9 +235,6 @@ theorem ker_truncLtFreeAlgebra (R X : Type*) [CommSemiring R] [Finite X] (n : �
     · exact hf w hw
     · rfl
 
-/-- Over a commutative ring $R$ and a finite alphabet $X$, polynomial truncation $\tau_{< n}$
-induces a canonical $R$-linear equivalence $R\langle\langle X \rangle\rangle / \mathcal{F}_n(X, R)
-\simeq_R \mathrm{im}(\tau_{< n})$. -/
 def quotientFiltrationEquivRangeTruncLt (R X : Type*) [CommRing R] [Finite X] (n : ℕ) :
     (WordSeries X R ⧸ (filtration (ι := X) (R := R) n).restrictScalars R) ≃ₗ[R]
       LinearMap.range (truncLtFreeAlgebra R X n) :=
@@ -307,9 +250,6 @@ end FinSupportAndTruncations
 section Map
 variable {ι R S T : Type*} [Semiring R] [Semiring S] [Semiring T]
 
-/-- Coefficient pushforward $\varphi_* : R\langle\langle \iota \rangle\rangle \to
-S\langle\langle \iota \rangle\rangle$ induced coefficientwise by a semiring homomorphism
-$\varphi : R \to S$. -/
 def map (φ : R →+* S) : WordSeries ι R →+* WordSeries ι S where
   toFun f := mk fun w ↦ φ (coeff w f)
   map_one' := by classical ext w; simp [apply_ite φ]
@@ -323,11 +263,9 @@ theorem map_def (φ : R →+* S) (f : WordSeries ι R) :
 @[simp, grind =] theorem coeff_map (φ : R →+* S) (w : FreeMonoid ι) (f : WordSeries ι R) :
     coeff w (map φ f) = φ (coeff w f) := by rw [map_def, coeff_mk]
 
-/-- Pushforward along the identity semiring homomorphism is the identity. -/
 @[simp, grind =] theorem map_id :
     (map (RingHom.id R) : WordSeries ι R →+* WordSeries ι R) = RingHom.id _ := by ext f w; simp
 
-/-- Functoriality $(\psi \circ \varphi)_* = \psi_* \circ \varphi_*$ of coefficient pushforward. -/
 theorem map_comp (ψ : S →+* T) (φ : R →+* S) :
     (map (ψ.comp φ) : WordSeries ι R →+* WordSeries ι T) = (map ψ).comp (map φ) := by
   ext f w; simp
@@ -336,16 +274,13 @@ theorem map_comp (ψ : S →+* T) (φ : R →+* S) :
     map φ (monomial w r : WordSeries ι R) = monomial w (φ r) := by
   classical ext u; simp [apply_ite φ]
 
-/-- Coefficient pushforward maps constant series `C r` to `C (φ r)`. -/
 @[simp, grind =] theorem map_C (φ : R →+* S) (r : R) :
     map φ (C r : WordSeries ι R) = C (φ r) := by classical ext w; simp [apply_ite φ]
 
-/-- Coefficient pushforward preserves every single-letter series `X x`. -/
 @[simp, grind =] theorem map_X (φ : R →+* S) (x : ι) :
     map φ (WordSeries.X x : WordSeries ι R) = WordSeries.X x := by
   classical ext w; simp [apply_ite φ]
 
-/-- Coefficient pushforward commutes with `constantCoeff`. -/
 @[simp, grind =] theorem constantCoeff_map (φ : R →+* S) (f : WordSeries ι R) :
     constantCoeff (map φ f) = φ (constantCoeff f) := by
   rw [constantCoeff_apply, constantCoeff_apply, coeff_map]
@@ -353,8 +288,6 @@ theorem map_comp (ψ : S →+* T) (φ : R →+* S) :
 end Map
 section MapToWordSeries
 
-/-- Coefficient pushforward along `algebraMap R S` intertwines `FreeAlgebra.toWordSeries` with the
-canonical scalar extension `FreeAlgebra.lift R (FreeAlgebra.ι S)`. -/
 theorem map_toWordSeries_algebra {R S X : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
     (p : FreeAlgebra R X) :
     map (algebraMap R S) (FreeAlgebra.toWordSeries R X p) =
@@ -367,8 +300,6 @@ theorem map_toWordSeries_algebra {R S X : Type*} [CommSemiring R] [CommSemiring 
   | grade1 x => simp
   | mul a b ha hb | add a b ha hb => simp [map_mul, map_add, ha, hb]
 
-/-- Coefficient pushforward `WordSeries.map φ` along any homomorphism $\varphi : R \to S$ of
-commutative semirings intertwines `FreeAlgebra.toWordSeries`. -/
 theorem map_toWordSeries {R S X : Type*} [CommSemiring R] [CommSemiring S] (φ : R →+* S)
     (p : FreeAlgebra R X) :
     map φ (FreeAlgebra.toWordSeries R X p) =
@@ -379,8 +310,6 @@ theorem map_toWordSeries {R S X : Type*} [CommSemiring R] [CommSemiring S] (φ :
 
 end MapToWordSeries
 end TauCeti.WordSeries
-
-/-! ### 2. Finitely Supported Image Equivalence and Univariate Compatibility -/
 
 namespace FreeAlgebra
 
@@ -402,8 +331,6 @@ private lemma toWordSeries_sum_basisFreeMonoid {R X : Type*} [CommSemiring R]
       (fun u _ hu ↦ by rw [coeff_basisFreeMonoid_of_ne hu, mul_zero])
       (fun hnot ↦ (hnot (hs w hw)).elim), coeff_basisFreeMonoid_self, mul_one]
 
-/-- The image of `FreeAlgebra.toWordSeries R X` is precisely the subalgebra
-`WordSeries.finSupportSubalgebra R X` of finitely supported word series. -/
 theorem range_toWordSeries (R X : Type*) [CommSemiring R] :
     (toWordSeries R X).range = WordSeries.finSupportSubalgebra R X := by
   ext f
@@ -415,9 +342,6 @@ theorem range_toWordSeries (R X : Type*) [CommSemiring R] :
   rw [Function.mem_support, coeff_toWordSeries, ← repr_basisFreeMonoid_apply] at hw
   exact Finsupp.mem_support_iff.mpr hw
 
-/-- Canonical $R$-algebra isomorphism $R\langle X \rangle \simeq_R
-R\langle\langle X \rangle\rangle_{\mathrm{fin}}$ between the free associative algebra and the
-finitely supported formal word-series subalgebra, with explicit finite-sum inverse. -/
 def toFinSupportAlgEquiv (R X : Type*) [CommSemiring R] :
     FreeAlgebra R X ≃ₐ[R] WordSeries.finSupportSubalgebra R X := by
   refine AlgEquiv.ofBijective
@@ -443,8 +367,6 @@ def toFinSupportAlgEquiv (R X : Type*) [CommSemiring R] :
 end FinSupportEquiv
 section UnivariateCompatibility
 
-/-- Canonical $R$-algebra isomorphism $R\langle X \rangle \simeq_R R[T]$ on a singleton alphabet
-$X$. -/
 def algEquivPolynomial (R X : Type*) [CommSemiring R] [Unique X] :
     FreeAlgebra R X ≃ₐ[R] Polynomial R :=
   AlgEquiv.ofAlgHom (FreeAlgebra.lift R fun _ ↦ Polynomial.X)
@@ -473,9 +395,6 @@ namespace TauCeti.WordSeries
 
 section PowerSeriesAlgEquiv
 
-/-- Canonical $R$-algebra isomorphism $R\llbracket T \rrbracket \simeq_R
-R\langle\langle \iota \rangle\rangle$ on a singleton alphabet $\iota$, upgrading
-`TauCeti.WordSeries.powerSeriesEquiv`. -/
 def powerSeriesAlgEquiv (R ι : Type*) [CommSemiring R] [Unique ι] :
     PowerSeries R ≃ₐ[R] WordSeries ι R where
   __ := powerSeriesEquiv (ι := ι) (R := R)
@@ -511,17 +430,12 @@ namespace FreeAlgebra
 
 section UnivariateBridge
 
-/-- On a singleton alphabet $X$, `FreeAlgebra.toWordSeries R X` factors through
-`FreeAlgebra.algEquivPolynomial R X`, the polynomial-to-power-series inclusion, and
-`TauCeti.WordSeries.powerSeriesAlgEquiv R X`. -/
 theorem toWordSeries_eq_comp_powerSeriesAlgEquiv (R X : Type*) [CommSemiring R] [Unique X] :
     toWordSeries R X =
       (WordSeries.powerSeriesAlgEquiv R X).toAlgHom.comp
         ((Polynomial.coeToPowerSeries.algHom R).comp (algEquivPolynomial R X).toAlgHom) := by
   ext x; simp [Subsingleton.elim x default]
 
-/-- Pointwise singleton-alphabet compatibility between `FreeAlgebra.toWordSeries R X` and the
-inclusion `Polynomial R → PowerSeries R`. -/
 theorem toWordSeries_apply_eq_powerSeriesAlgEquiv {R X : Type*} [CommSemiring R] [Unique X]
     (p : FreeAlgebra R X) :
     toWordSeries R X p =
@@ -532,8 +446,6 @@ theorem toWordSeries_apply_eq_powerSeriesAlgEquiv {R X : Type*} [CommSemiring R]
 
 end UnivariateBridge
 end FreeAlgebra
-
-/-! ### 3. Continuous Power-Series Evaluation, Formal Exponential, and Formal Logarithm -/
 
 namespace TauCeti.WordSeries
 
@@ -572,10 +484,6 @@ private lemma double_sum_eq_sum_antidiagonal {M : Type*} [AddCommMonoid M] (n : 
 section EvalPowerSeriesSemiring
 variable {R ι : Type*} [CommSemiring R]
 
-/-- Continuous univariate formal power-series evaluation homomorphism
-$\mathrm{ev}_f : R\llbracket T \rrbracket \to R\langle\langle \iota \rangle\rangle$ at a word series
-$f \in R\langle\langle \iota \rangle\rangle$ with vanishing constant term $\mathrm{const}(f) = 0$,
-defined at each word $w \in \iota^*$ by $\sum_{k=0}^{|w|} a_k\,\mathrm{coeff}_w(f^k)$. -/
 def evalPowerSeries {f : WordSeries ι R} (hf : constantCoeff f = 0) :
     PowerSeries R →ₐ[R] WordSeries ι R where
   toFun Φ := mk fun w ↦
@@ -631,21 +539,18 @@ theorem evalPowerSeries_def {f : WordSeries ι R} (hf : constantCoeff f = 0) (Φ
     evalPowerSeries hf Φ = mk fun w ↦
       ∑ k ∈ Finset.range (w.toList.length + 1), PowerSeries.coeff k Φ * coeff w (f ^ k) := rfl
 
-/-- Word-coefficient formula for `evalPowerSeries`. -/
 @[simp, grind =] theorem coeff_evalPowerSeries {f : WordSeries ι R} (hf : constantCoeff f = 0)
     (Φ : PowerSeries R) (w : FreeMonoid ι) :
     coeff w (evalPowerSeries hf Φ) =
       ∑ k ∈ Finset.range (w.toList.length + 1), PowerSeries.coeff k Φ * coeff w (f ^ k) := by
   rw [evalPowerSeries_def, coeff_mk]
 
-/-- Continuous power-series evaluation maps constant series `PowerSeries.C r` to `C r`. -/
 @[simp, grind =] theorem evalPowerSeries_C {f : WordSeries ι R} (hf : constantCoeff f = 0)
     (r : R) : evalPowerSeries hf (PowerSeries.C r) = C r := by
   have hc : (PowerSeries.C r : PowerSeries R) = algebraMap R (PowerSeries R) r := by
     rw [PowerSeries.algebraMap_apply, Algebra.algebraMap_self_apply]
   rw [hc, (evalPowerSeries hf).commutes, algebraMap_eq_C]
 
-/-- Continuous power-series evaluation sends the univariate indeterminate `PowerSeries.X` to $f$. -/
 @[simp, grind =] theorem evalPowerSeries_X {f : WordSeries ι R} (hf : constantCoeff f = 0) :
     evalPowerSeries hf PowerSeries.X = f := by
   ext w; rw [coeff_evalPowerSeries]
@@ -656,8 +561,6 @@ theorem evalPowerSeries_def {f : WordSeries ι R} (hf : constantCoeff f = 0) (Φ
     rw [Finset.sum_eq_single 1 (fun k _ hk ↦ by simp [PowerSeries.coeff_X, hk])
       (fun hnot ↦ (hnot (Finset.mem_range.mpr (by omega))).elim)]; simp
 
-/-- Continuous power-series evaluation preserves the constant coefficient:
-$\mathrm{const}(\mathrm{ev}_f(\Phi)) = \Phi(0)$. -/
 @[simp, grind =] theorem constantCoeff_evalPowerSeries {f : WordSeries ι R}
     (hf : constantCoeff f = 0) (Φ : PowerSeries R) :
     constantCoeff (evalPowerSeries hf Φ) = PowerSeries.constantCoeff Φ := by
@@ -669,17 +572,10 @@ end EvalPowerSeriesSemiring
 section EvalPowerSeriesSubst
 variable {R ι : Type*} [CommRing R]
 
-/-- If $\Psi \in R\llbracket T \rrbracket$ has zero constant term, then $\mathrm{ev}_f(\Psi)$ also
-has zero constant term, allowing iterated power-series evaluation. -/
 theorem constantCoeff_evalPowerSeries_eq_zero {f : WordSeries ι R} (hf : constantCoeff f = 0)
     {Ψ : PowerSeries R} (hΨ : PowerSeries.constantCoeff Ψ = 0) :
     constantCoeff (evalPowerSeries hf Ψ) = 0 := by rw [constantCoeff_evalPowerSeries, hΨ]
 
-/-- Formal composition law for continuous power-series evaluation: for every
-$f \in R\langle\langle \iota \rangle\rangle$ with $\mathrm{const}(f) = 0$, every
-$\Psi \in R\llbracket T \rrbracket$ with $\Psi(0) = 0$, and every
-$\Phi \in R\llbracket T \rrbracket$, one has
-$\mathrm{ev}_{\mathrm{ev}_f(\Psi)}(\Phi) = \mathrm{ev}_f(\Phi(\Psi(T)))$. -/
 theorem evalPowerSeries_subst {f : WordSeries ι R} (hf : constantCoeff f = 0) {Ψ : PowerSeries R}
     (hΨ : PowerSeries.constantCoeff Ψ = 0) (Φ : PowerSeries R) :
     evalPowerSeries (constantCoeff_evalPowerSeries_eq_zero hf hΨ) Φ =
@@ -713,33 +609,23 @@ end EvalPowerSeriesSubst
 section ExpAndLog
 variable {R ι : Type*} [CommRing R] [Algebra ℚ R]
 
-/-- Formal word-series exponential $\exp(f) := \mathrm{ev}_f(\exp(T))$ over a commutative
-$\mathbb{Q}$-algebra $R$ for any $f \in R\langle\langle \iota \rangle\rangle$ with
-$\mathrm{const}(f) = 0$. -/
 def exp {f : WordSeries ι R} (hf : constantCoeff f = 0) : WordSeries ι R :=
   evalPowerSeries hf (PowerSeries.exp R)
 
 theorem exp_def {f : WordSeries ι R} (hf : constantCoeff f = 0) :
     exp hf = evalPowerSeries hf (PowerSeries.exp R) := rfl
 
-/-- Formal shifted word-series logarithm $\log(1 + f) := \mathrm{ev}_f(\log(1 + T))$ over a
-commutative $\mathbb{Q}$-algebra $R$ for any $f \in R\langle\langle \iota \rangle\rangle$ with
-$\mathrm{const}(f) = 0$. -/
 def logOneAdd {f : WordSeries ι R} (hf : constantCoeff f = 0) : WordSeries ι R :=
   evalPowerSeries hf (PowerSeries.log R)
 
 theorem logOneAdd_def {f : WordSeries ι R} (hf : constantCoeff f = 0) :
     logOneAdd hf = evalPowerSeries hf (PowerSeries.log R) := rfl
 
-/-- Explicit word-coefficient expansion
-$\mathrm{coeff}_w(\exp(f)) = \sum_{k=0}^{|w|} \frac{1}{k!}\,\mathrm{coeff}_w(f^k)$. -/
 theorem coeff_exp {f : WordSeries ι R} (hf : constantCoeff f = 0) (w : FreeMonoid ι) :
     coeff w (exp hf) =
       ∑ k ∈ Finset.range (w.toList.length + 1),
         algebraMap ℚ R (1 / k.factorial) * coeff w (f ^ k) := by simp [exp_def]
 
-/-- Explicit word-coefficient expansion
-$\mathrm{coeff}_w(\log(1 + f)) = \sum_{k=1}^{|w|} \frac{(-1)^{k-1}}{k}\,\mathrm{coeff}_w(f^k)$. -/
 theorem coeff_logOneAdd {f : WordSeries ι R} (hf : constantCoeff f = 0) (w : FreeMonoid ι) :
     coeff w (logOneAdd hf) =
       ∑ k ∈ Finset.Icc 1 w.toList.length,
@@ -754,18 +640,14 @@ theorem coeff_logOneAdd {f : WordSeries ι R} (hf : constantCoeff f = 0) (w : Fr
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk1
   simp [pow_add]
 
-/-- Constant coefficient $\mathrm{const}(\exp(f)) = 1$. -/
 @[simp, grind =] theorem constantCoeff_exp {f : WordSeries ι R} (hf : constantCoeff f = 0) :
     constantCoeff (exp hf) = 1 := by
   rw [exp_def, constantCoeff_evalPowerSeries, PowerSeries.constantCoeff_exp]
 
-/-- Constant coefficient $\mathrm{const}(\log(1 + f)) = 0$. -/
 @[simp, grind =] theorem constantCoeff_logOneAdd {f : WordSeries ι R} (hf : constantCoeff f = 0) :
     constantCoeff (logOneAdd hf) = 0 := by
   rw [logOneAdd_def, constantCoeff_evalPowerSeries, PowerSeries.constantCoeff_log]
 
-/-- Exponential-of-logarithm identity $\exp(\log(1 + f)) = 1 + f$ for every word series $f$ with
-$\mathrm{const}(f) = 0$ over a commutative $\mathbb{Q}$-algebra. -/
 @[simp, grind =] theorem exp_logOneAdd {f : WordSeries ι R} (hf : constantCoeff f = 0) :
     exp (constantCoeff_logOneAdd hf) = 1 + f := by
   have heq : exp (constantCoeff_logOneAdd hf) =
@@ -774,13 +656,9 @@ $\mathrm{const}(f) = 0$ over a commutative $\mathbb{Q}$-algebra. -/
   rw [heq, evalPowerSeries_subst hf PowerSeries.constantCoeff_log (PowerSeries.exp R),
     PowerSeries.subst_exp_log R, map_add, map_one, evalPowerSeries_X]
 
-/-- For every word series $f$ with $\mathrm{const}(f) = 0$, the shifted exponential $\exp(f) - 1$
-has vanishing constant coefficient. -/
 theorem constantCoeff_exp_sub_one {f : WordSeries ι R} (hf : constantCoeff f = 0) :
     constantCoeff (exp hf - 1) = 0 := by rw [map_sub, constantCoeff_exp, map_one, sub_self]
 
-/-- Logarithm-of-exponential identity $\log(1 + (\exp(f) - 1)) = f$ for every word series $f$ with
-$\mathrm{const}(f) = 0$ over a commutative $\mathbb{Q}$-algebra. -/
 @[simp, grind =] theorem logOneAdd_exp_sub_one {f : WordSeries ι R} (hf : constantCoeff f = 0) :
     logOneAdd (constantCoeff_exp_sub_one hf) = f := by
   have hΨ : PowerSeries.constantCoeff (PowerSeries.exp R - 1) = 0 := by
@@ -794,9 +672,6 @@ $\mathrm{const}(f) = 0$ over a commutative $\mathbb{Q}$-algebra. -/
     evalPowerSeries_X]
 
 variable (R ι) in
-/-- Canonical bijection $\{f \in R\langle\langle \iota \rangle\rangle \mid \mathrm{const}(f) = 0\}
-\simeq \{g \in R\langle\langle \iota \rangle\rangle \mid \mathrm{const}(g) = 1\}$ over a commutative
-$\mathbb{Q}$-algebra $R$, given by $f \mapsto \exp(f)$ and $g \mapsto \log(1 + (g - 1))$. -/
 def expEquiv :
     {f : WordSeries ι R // constantCoeff f = 0} ≃ {g : WordSeries ι R // constantCoeff g = 1} where
   toFun f := ⟨exp f.2, constantCoeff_exp f.2⟩
@@ -812,8 +687,6 @@ def expEquiv :
     ((expEquiv R ι).symm g : WordSeries ι R) =
       logOneAdd (by rw [map_sub, g.2, map_one, sub_self] : constantCoeff (g.1 - 1) = 0) := rfl
 
-/-- Commuting exponential addition law: if $f, g \in R\langle\langle \iota \rangle\rangle$ have zero
-constant term and commute ($f g = g f$), then $\exp(f + g) = \exp(f)\,\exp(g)$. -/
 theorem exp_add_of_commute {f g : WordSeries ι R} (hf : constantCoeff f = 0)
     (hg : constantCoeff g = 0) (hfg : Commute f g) :
     exp (by simp [hf, hg] : constantCoeff (f + g) = 0) = exp hf * exp hg := by
@@ -896,8 +769,6 @@ private lemma coeff_exp_X {R ι : Type*} [CommRing R] [Algebra ℚ R] (x : ι) (
     (by simp), hpow, coeff_monomial]
   split_ifs <;> simp
 
-/-- On the two-letter alphabet `Fin 2` over `ℚ`, the coefficient of $\exp(X_0 + X_1)$ at the
-length-$2$ word $x_0 x_1$ equals $\frac{1}{2}$. -/
 theorem coeff_exp_X_add_X_zero_one_rat :
     coeff (FreeMonoid.of (0 : Fin 2) * FreeMonoid.of 1)
       (exp (by simp : constantCoeff (X (0 : Fin 2) + X 1 : WordSeries (Fin 2) ℚ) = 0)) = 1 / 2 := by
@@ -922,8 +793,6 @@ theorem coeff_exp_X_add_X_zero_one_rat :
     hne (FreeMonoid.of 1 * FreeMonoid.of 1) (by simp), ↓reduceIte]
   norm_num
 
-/-- On the two-letter alphabet `Fin 2` over `ℚ`, the coefficient of $\exp(X_0)\,\exp(X_1)$ at the
-length-$2$ word $x_0 x_1$ equals $1$. -/
 theorem coeff_exp_X_mul_exp_X_zero_one_rat :
     coeff (FreeMonoid.of (0 : Fin 2) * FreeMonoid.of 1)
       (exp (constantCoeff_X (0 : Fin 2)) * exp (constantCoeff_X (1 : Fin 2)) :
@@ -945,8 +814,6 @@ theorem coeff_exp_X_mul_exp_X_zero_one_rat :
     Algebra.algebraMap_self_apply]
   norm_num
 
-/-- Baker-Campbell-Hausdorff noncommutativity obstruction on two letters over `ℚ`:
-$\exp(X_0 + X_1) \ne \exp(X_0)\,\exp(X_1)$ in $\mathbb{Q}\langle\langle x_0, x_1 \rangle\rangle$. -/
 theorem exp_X_add_X_ne_mul_rat :
     exp (by simp : constantCoeff (X (0 : Fin 2) + X 1 : WordSeries (Fin 2) ℚ) = 0) ≠
       exp (constantCoeff_X (0 : Fin 2)) * exp (constantCoeff_X (1 : Fin 2)) := fun h ↦ by

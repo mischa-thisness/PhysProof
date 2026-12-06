@@ -1,13 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarLocalityFourierExtension
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 
-/-!
-# Actual ambient continuation near a bounded locality neighborhood
-
-The inverse below is the genuine local inverse of the nonlinear sine chart. Its
-neighborhood is earned before choosing observables. No global inverse or uniform
-arbitrary-region mass-gap estimate is asserted.
--/
+/-! Actual ambient continuation near a bounded locality neighborhood — The inverse below is the genuine local inverse of the nonlinear sine chart. -/
 
 noncomputable section
 namespace PhysProof.FreeScalarLocalityAmbientExtension
@@ -16,7 +10,6 @@ open FreeScalarFutureTubeCorrelation FreeScalarLocalityNeighborhood
 open FreeScalarLocalityFourierExtension UniformStripFourierExtension
 open scoped Topology
 
-/-- Coordinate conjugation on the actual complex spacetime. -/
 def conjugate (z : ComplexSpacetime) : ComplexSpacetime := fun i => starRingEnd ℂ (z i)
 
 @[simp] theorem conjugate_zero : conjugate 0 = 0 := by ext i; simp [conjugate]
@@ -49,7 +42,6 @@ theorem contDiff_complexChart (a : ℝ) : ContDiff ℂ 1 (complexChart a) := by
     contDiff_const.mul ((contDiff_const.mul hp).csin)
   exact h.smul contDiff_const
 
-/-- The proved derivative, packaged with its earned inverse. -/
 def derivativeEquiv (a : ℝ) (ha : a ≠ 0) : ComplexSpacetime ≃L[ℂ] ComplexSpacetime :=
   (LinearEquiv.ofBijective (chartDerivative a).toLinearMap
     (chartDerivative_bijective ha)).toContinuousLinearEquiv
@@ -63,7 +55,6 @@ theorem chart_strictDerivative (a : ℝ) (ha : a ≠ 0) :
   (contDiff_complexChart a).contDiffAt.hasStrictFDerivAt'
     (hasFDerivAt_complexChart a) (by simp)
 
-/-- A genuine local inverse theorem for the nonlinear sine chart. -/
 def localChart (a : ℝ) (ha : a ≠ 0) :
     OpenPartialHomeomorph ComplexSpacetime ComplexSpacetime :=
   (chart_strictDerivative a ha).toOpenPartialHomeomorph (complexChart a)
@@ -77,7 +68,6 @@ theorem zero_mem_source (a : ℝ) (ha : a ≠ 0) : 0 ∈ (localChart a ha).sourc
 theorem zero_mem_target (a : ℝ) (ha : a ≠ 0) : 0 ∈ (localChart a ha).target := by
   simpa using! (chart_strictDerivative a ha).image_mem_toOpenPartialHomeomorph_target
 
-/-- The actual inverse function, used only in its earned neighborhoods. -/
 def localInverse (a : ℝ) (ha : a ≠ 0) : ComplexSpacetime → ComplexSpacetime :=
   (localChart a ha).symm
 
@@ -106,7 +96,6 @@ theorem localInverse_strictDerivative (a : ℝ) (ha : a ≠ 0) :
   simpa [localInverse, localChart, HasStrictFDerivAt.localInverse_def] using
     (chart_strictDerivative a ha).to_localInverse
 
-/-- Reality is earned from conjugation and the actual local injectivity domain. -/
 theorem localInverse_conjugate_eventually (a : ℝ) (ha : a ≠ 0) :
     ∀ᶠ z in 𝓝 (0 : ComplexSpacetime),
       localInverse a ha (conjugate z) = conjugate (localInverse a ha z) := by
@@ -131,7 +120,6 @@ theorem localInverse_conjugate_eventually (a : ℝ) (ha : a ≠ 0) :
   rw [localInverse_right a ha hcz, complexChart_conjugate,
     localInverse_right a ha hz]
 
-/-- Real coordinates used to express the actual real boundary. -/
 def realPart (z : ComplexSpacetime) : MinkowskiSpace := fun i => (z i).re
 
 theorem ofReal_realPart_of_conjugate {z : ComplexSpacetime} (hz : conjugate z = z) :
@@ -144,7 +132,6 @@ theorem ofReal_realPart_of_conjugate {z : ComplexSpacetime} (hz : conjugate z = 
     change 0 = (z i).im
     linarith
 
-/-- All inverse obligations hold together on an actual open neighborhood. -/
 theorem inverse_neighborhood (a : ℝ) (ha : a ≠ 0) :
     ∀ᶠ z in 𝓝 (0 : ComplexSpacetime),
       DifferentiableAt ℂ (localInverse a ha) z ∧
@@ -164,7 +151,6 @@ theorem inverse_neighborhood (a : ℝ) (ha : a ≠ 0) :
   filter_upwards [hd, ht, hm, localInverse_conjugate_eventually a ha] with z hz ht hm hc
   exact ⟨hz.differentiableAt (by norm_num), ht, hm, hc⟩
 
-/-- The geometric hypotheses provide a radius before any region or operator is chosen. -/
 theorem exists_inverse_radius {d M : ℝ} (hd : 0 < d) (hM : 0 ≤ M) :
     ∃ ε : ℝ, 0 < ε ∧ ε ≤ neighborhoodRadius d M / 16 ∧
       ∀ z ∈ ball (0 : ComplexSpacetime) (4 * ε),
@@ -192,7 +178,6 @@ theorem exists_inverse_radius {d M : ℝ} (hd : 0 < d) (hM : 0 ≤ M) :
   rw [mem_ball] at hz
   linarith
 
-/-- This choice depends only on the proved geometric bounds. -/
 def ambientRadius (d M : ℝ) (hd : 0 < d) (hM : 0 ≤ M) : ℝ :=
   Classical.choose (exists_inverse_radius hd hM)
 
@@ -203,7 +188,6 @@ theorem ambientRadius_le {d M : ℝ} (hd : 0 < d) (hM : 0 ≤ M) :
     ambientRadius d M hd hM ≤ neighborhoodRadius d M / 16 :=
   (Classical.choose_spec (exists_inverse_radius hd hM)).2.1
 
-/-- The actual inverse for the geometric amplitude. -/
 def geometricInverse (d M : ℝ) (hd : 0 < d) (hM : 0 ≤ M) :
     ComplexSpacetime → ComplexSpacetime :=
   localInverse (neighborhoodRadius d M / 16)
@@ -246,12 +230,10 @@ theorem norm_imagPart_le (z : ComplexSpacetime) : ‖imagPart z‖ ≤ ‖z‖ :
 open FreeScalarVacuumAlgebraNet BoseFockSpace
 variable (m : ℝ) (hm : 0 < m)
 
-/-- Pull the earned joint coefficient through the genuine nonlinear inverse. -/
 def ambientCorrelation (A B : globalAlgebra m hm) (d M : ℝ)
     (hd : 0 < d) (hM : 0 ≤ M) : ComplexSpacetime → ℂ :=
   fun z => jointCorrelation m hm A B d M (geometricInverse d M hd hM z)
 
-/-- The full complex derivative is the actual derivative composition. -/
 theorem hasFDerivAt_ambientCorrelation {O V : Set MinkowskiSpace} {d M : ℝ}
     (hd : 0 < d) (hM : 0 ≤ M)
     (hsep : ∀ x ∈ O, ∀ y ∈ V, d ^ 2 ≤ lorentzInner (x - y) (x - y))
@@ -265,7 +247,6 @@ theorem hasFDerivAt_ambientCorrelation {O V : Set MinkowskiSpace} {d M : ℝ}
   have hj := hasFDerivAt_jointCorrelation m hm hd hM hsep hbound A B hs.2.2.1
   exact hj.differentiableAt.hasFDerivAt.comp z hs.1.hasFDerivAt
 
-/-- The ambient change of coordinates preserves the exact operator-norm majorant. -/
 theorem norm_ambientCorrelation_le {O V : Set MinkowskiSpace} {d M : ℝ}
     (hd : 0 < d) (hM : 0 ≤ M)
     (hsep : ∀ x ∈ O, ∀ y ∈ V, d ^ 2 ≤ lorentzInner (x - y) (x - y))
@@ -278,7 +259,6 @@ theorem norm_ambientCorrelation_le {O V : Set MinkowskiSpace} {d M : ℝ}
   norm_jointCorrelation_le m hm hd hM hsep hbound A B
     (geometricInverse_spec hd hM hz).2.2.1
 
-/-- Real ambient points recover the actual public vacuum-subtracted translation coefficient. -/
 theorem ambientCorrelation_real {O V : Set MinkowskiSpace} {d M : ℝ}
     (hd : 0 < d) (hM : 0 ≤ M)
     (hsep : ∀ x ∈ O, ∀ y ∈ V, d ^ 2 ≤ lorentzInner (x - y) (x - y))
@@ -319,7 +299,6 @@ theorem slice_mem_ambient_ball {d M : ℝ} (hd : 0 < d) (hM : 0 ≤ M)
   have hp := ambientRadius_pos hd hM
   linarith
 
-/-- Real-interval accumulation, with a genuine open disc rather than a single boundary value. -/
 theorem eqOn_ball_of_real {r : ℝ} (hr : 0 < r) {f g : ℂ → ℂ}
     (hf : AnalyticOnNhd ℂ f (ball 0 r)) (hg : AnalyticOnNhd ℂ g (ball 0 r))
     (he : ∀ t : ℝ, |t| < r → f t = g t) : EqOn f g (ball 0 r) := by
@@ -338,7 +317,6 @@ theorem eqOn_ball_of_real {r : ℝ} (hr : 0 < r) {f g : ℂ → ℂ}
   · simpa only [dist_zero_left, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht] using
       lt_of_le_of_lt (min_le_left (ε / 2) (r / 2)) (half_lt_self hε)
 
-/-- The ambient continuation agrees with every earned timelike glued slice in the small disc. -/
 theorem ambient_slice_eq_gluedSlice {O V : Set MinkowskiSpace} {d M : ℝ}
     (hd : 0 < d) (hM : 0 ≤ M)
     (hsep : ∀ x ∈ O, ∀ y ∈ V, d ^ 2 ≤ lorentzInner (x - y) (x - y))
@@ -398,7 +376,6 @@ theorem norm_normalized (y : MinkowskiSpace) (hy : y ≠ 0) : ‖‖y‖⁻¹ �
   rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr (norm_pos_iff.mpr hy)),
     inv_mul_cancel₀ (norm_ne_zero_iff.mpr hy)]
 
-/-- The actual supremum norm, rather than a different Euclidean norm, normalizes the direction. -/
 theorem slice_normalized_imag (z : ComplexSpacetime) (hy : imagPart z ≠ 0) :
     slice (realPart z) (‖imagPart z‖⁻¹ • imagPart z) (Complex.I * (‖imagPart z‖ : ℂ)) = z := by
   have hn := norm_ne_zero_iff.mpr hy
@@ -414,7 +391,6 @@ theorem slice_normalized_negImag (z : ComplexSpacetime) (hy : imagPart z ≠ 0) 
   apply Complex.ext <;>
     simp [slice, realPart, imagPart, ofRealSpace, hn]
 
-/-- Matching on the genuine open future tube is earned by one-variable analytic uniqueness. -/
 theorem ambientCorrelation_upper {O V : Set MinkowskiSpace} {d M : ℝ}
     (hd : 0 < d) (hM : 0 ≤ M)
     (hsep : ∀ x ∈ O, ∀ y ∈ V, d ^ 2 ≤ lorentzInner (x - y) (x - y))
@@ -443,7 +419,6 @@ theorem ambientCorrelation_upper {O V : Set MinkowskiSpace} {d M : ℝ}
     slice_normalized_imag z hyn] at hh
   exact hh
 
-/-- The opposite tube matches the same ambient continuation with the earned reversed ordering. -/
 theorem ambientCorrelation_lower {O V : Set MinkowskiSpace} {d M : ℝ}
     (hd : 0 < d) (hM : 0 ≤ M)
     (hsep : ∀ x ∈ O, ∀ y ∈ V, d ^ 2 ≤ lorentzInner (x - y) (x - y))
@@ -475,7 +450,6 @@ theorem ambientCorrelation_lower {O V : Set MinkowskiSpace} {d M : ℝ}
     slice_normalized_negImag z hyn] at hh
   exact hh
 
-/-- Every positive ambient ball meets the genuine future tube in an open nonempty set. -/
 theorem future_patch_control {ε : ℝ} (hε : 0 < ε) :
     IsOpen (ball (0 : ComplexSpacetime) ε ∩ futureTube) ∧
       (ball (0 : ComplexSpacetime) ε ∩ futureTube).Nonempty := by
@@ -491,7 +465,6 @@ theorem future_patch_control {ε : ℝ} (hε : 0 < ε) :
   norm_num
   exact hε
 
-/-- The opposite open tube also has an actual nonempty intersection. -/
 theorem past_patch_control {ε : ℝ} (hε : 0 < ε) :
     IsOpen (ball (0 : ComplexSpacetime) ε ∩ pastTube) ∧
       (ball (0 : ComplexSpacetime) ε ∩ pastTube).Nonempty := by
@@ -501,7 +474,6 @@ theorem past_patch_control {ε : ℝ} (hε : 0 < ε) :
   · change - -z ∈ futureTube
     simpa using ht
 
-/-- Sine periodicity gives a genuine obstruction to a global inverse of this chart. -/
 theorem complexChart_not_injective (a : ℝ) : ¬Function.Injective (complexChart a) := by
   intro hinj
   have hs : Complex.sin (2 * (Real.pi : ℂ)) = 0 := by
@@ -519,8 +491,6 @@ theorem complexChart_not_injective (a : ℝ) : ¬Function.Injective (complexChar
   have he' := congrFun (hinj he) (0 : Fin 4)
   norm_num at he'
 
-/-- Genuine positive-variance local observables instantiate the ambient derivative, exact
-majorant, and both open-tube matching statements on one positive geometric ball. -/
 theorem local_pair_ambient_control :
     ∃ ε : ℝ, 0 < ε ∧
     ∃ (A : regionAlgebra m hm FreeScalarCompactLocalMode.box)
@@ -570,8 +540,6 @@ theorem local_pair_ambient_control :
     ambientCorrelation_lower m hm (by norm_num) (by norm_num)
       boxes_separation boxes_pair_bound A B hz⟩
 
-#check localChart
-#check localInverse_strictDerivative
 assert_pure_kernel conjugate
 assert_pure_kernel conjugate_zero
 assert_pure_kernel conjugate_conjugate
@@ -626,14 +594,4 @@ assert_pure_kernel future_patch_control
 assert_pure_kernel past_patch_control
 assert_pure_kernel complexChart_not_injective
 assert_pure_kernel local_pair_ambient_control
-#print axioms local_pair_ambient_control
-#print axioms complexChart_not_injective
-#print axioms future_patch_control
-#print axioms ambientCorrelation_upper
-#print axioms ambientCorrelation_lower
-#print axioms ambient_slice_eq_gluedSlice
-#print axioms hasFDerivAt_ambientCorrelation
-#print axioms ambientCorrelation_real
-#print axioms localInverse_strictDerivative
-#print axioms localInverse_conjugate_eventually
 end PhysProof.FreeScalarLocalityAmbientExtension

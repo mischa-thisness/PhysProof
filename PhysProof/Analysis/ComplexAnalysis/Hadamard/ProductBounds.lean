@@ -5,6 +5,7 @@ lean/patches/PrimeNumberTheoremAnd-lean4341.patch, new file SiegelZeros/ProductB
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 Retained upstream notices are in NOTICE.md; see LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Complex.BorelCaratheodory
 import Mathlib.Analysis.Meromorphic.Divisor
@@ -13,6 +14,8 @@ import Mathlib.Tactic
 import Mathlib.Topology.Algebra.InfiniteSum.Field
 import PhysProof.Analysis.ComplexAnalysis.Hadamard.DivisorLimits
 import PhysProof.Analysis.ComplexAnalysis.Hadamard.CartanBounds
+
+/-! Hadamard Factorization: Product Bounds — Formalizes `cartanProductConstant`, `cartanProductConstant_nonneg`, `hasProd_norm_inv_le_exp_of_pointwise_le_exp`. -/
 
 namespace PhysProof.ComplexAnalysis.HadamardSupport
 

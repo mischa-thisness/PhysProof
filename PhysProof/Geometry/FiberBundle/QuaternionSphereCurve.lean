@@ -1,18 +1,8 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Geometry.FiberBundle.QuaternionSphereSmooth
 import PhysProof.Geometry.FiberBundle.OpenFrameChange
 
-/-!
-# Actual derivatives of interval curves on the quaternion sphere
+/-! Actual derivatives of interval curves on the quaternion sphere — Ambient differentiability of a sphere-valued curve gives manifold differentiability, including one-sided endpoints. -/
 
-Ambient differentiability of a sphere-valued curve gives manifold
-differentiability, including one-sided endpoints. Identifying its velocity
-with `mfderivWithin` needs a unique differential; a singleton is excluded.
--/
-set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 noncomputable section
 open Set Metric
@@ -20,8 +10,6 @@ open scoped Manifold ContDiff RealInnerProductSpace
 
 namespace PhysProof.UnitaryBundleLift.QuaternionSphere
 
-/-- The stereographic chart transfers ambient differentiability to the sphere.
-No smooth extension of the curve away from the set is assumed. -/
 theorem mdifferentiableWithinAt_of_coe {g : ℝ → QuaternionSphere}
     {s : Set ℝ} {t : ℝ}
     (hg : DifferentiableWithinAt ℝ (fun r => (g r : Quaternion ℝ)) s t) :
@@ -43,7 +31,6 @@ theorem mdifferentiableWithinAt_of_coe {g : ℝ → QuaternionSphere}
     have hc := (h.comp _ (hs.differentiableAt (by decide))).comp_differentiableWithinAt t hg
     convert hc.mdifferentiableWithinAt using 1 <;> rfl
 
-/-- The inclusion of the actual manifold velocity is the proved ambient velocity. -/
 theorem dInclude_mfderivWithin {g : ℝ → QuaternionSphere} {s : Set ℝ} {t : ℝ}
     {w : Quaternion ℝ}
     (hg : HasDerivWithinAt (fun r => (g r : Quaternion ℝ)) w s t)
@@ -60,7 +47,6 @@ theorem dInclude_mfderivWithin {g : ℝ → QuaternionSphere} {s : Set ℝ} {t :
   rw [hg.derivWithin hs] at heq
   exact heq.symm
 
-/-- A base path paired with a sphere-valued curve lives in the genuine product manifold. -/
 def totalCurve {a b : ℝ} (γ : IntervalPath a b) (g : ℝ → QuaternionSphere) : ℝ → Total :=
   fun t => (γ.pos t, g t)
 
@@ -93,8 +79,6 @@ theorem totalCurve_derivative {a b t : ℝ} (γ : IntervalPath a b)
   rw [hval] at heq
   exact (totalInclude_derivative _ _).symm.trans heq.symm
 
-/-- The genuine product tangent of a horizontal ODE solution is in the
-kernel of the smooth total-space connection form. -/
 theorem totalCurve_horizontal {a b t : ℝ} (P : SmoothPlanarConnection (Quaternion ℝ))
     (γ : IntervalPath a b) (g : ℝ → QuaternionSphere) (hab : a < b)
     (ht : t ∈ Icc a b)
@@ -108,8 +92,6 @@ theorem totalCurve_horizontal {a b t : ℝ} (P : SmoothPlanarConnection (Quatern
   rw [h]
   exact (P.form_eq_zero_iff (γ.pos t) (γ.vel t) (unitaryEquiv.symm (g t)) _).mpr rfl
 
-/-- A total representative for an interval-valued sphere curve. Only its
-values on `s` are used in derivative statements; the exterior is constant. -/
 def sphereExtend (s : Set ℝ) (g : ℝ → Quaternion ℝ)
     (hg : ∀ t ∈ s, g t ∈ sphere (0 : Quaternion ℝ) 1) (t : ℝ) : QuaternionSphere := by
   classical
@@ -126,7 +108,6 @@ theorem sphereExtend_derivative {s : Set ℝ} {g : ℝ → Quaternion ℝ}
     HasDerivWithinAt (fun r => (sphereExtend s g hg r : Quaternion ℝ)) w s t := by
   exact hd.congr (fun r hr => coe_sphereExtend hg hr) (coe_sphereExtend hg ht)
 
-/-- Horizontality stated using the actual manifold derivative of the total curve. -/
 def IsHorizontal {a b : ℝ} (P : SmoothPlanarConnection (Quaternion ℝ))
     (γ : IntervalPath a b) (g : ℝ → QuaternionSphere) : Prop :=
   ∀ t ∈ Icc a b,
@@ -134,8 +115,6 @@ def IsHorizontal {a b : ℝ} (P : SmoothPlanarConnection (Quaternion ℝ))
     totalConnectionForm P ⟨totalCurve γ g t,
       mfderivWithin 𝓘(ℝ, ℝ) totalModel (totalCurve γ g) (Icc a b) t 1⟩ = 0
 
-/-- The manifold kernel condition recovers the ODE; no velocity equation is
-assumed as an extra premise of manifold horizontality. -/
 theorem IsHorizontal.ode {a b : ℝ} {P : SmoothPlanarConnection (Quaternion ℝ)}
     {γ : IntervalPath a b} {g : ℝ → QuaternionSphere} (hg : IsHorizontal P γ g)
     (hab : a < b) :
@@ -154,7 +133,6 @@ theorem IsHorizontal.ode {a b : ℝ} {P : SmoothPlanarConnection (Quaternion ℝ
   have hv := (P.form_eq_zero_iff (γ.pos t) (γ.vel t) (unitaryEquiv.symm (g t)) _).mp hz
   exact hd.congr_deriv hv
 
-/-- Uniqueness is on the specified time interval, with no condition on exterior representatives. -/
 theorem horizontal_unique {a b : ℝ} {P : SmoothPlanarConnection (Quaternion ℝ)}
     {γ : IntervalPath a b} {g k : ℝ → QuaternionSphere}
     (hab : a < b) (hg : IsHorizontal P γ g) (hk : IsHorizontal P γ k)
@@ -164,8 +142,6 @@ theorem horizontal_unique {a b : ℝ} {P : SmoothPlanarConnection (Quaternion �
   intro t ht
   exact Subtype.ext (h ht)
 
-/-- Every initial sphere point has a horizontal manifold lift. Its derivative
-and vanishing connection form are constructed from the existing ODE solver. -/
 theorem exists_horizontal {a b : ℝ} (P : SmoothPlanarConnection (Quaternion ℝ))
     (γ : IntervalPath a b) (hab : a < b) (z : QuaternionSphere) :
     ∃ g : ℝ → QuaternionSphere, g a = z ∧ IsHorizontal P γ g := by
@@ -189,8 +165,6 @@ example (z : QuaternionSphere) : ∃ g : ℝ → QuaternionSphere, g 0 = z ∧
       (IntervalPath.ofC1Path (C1PathOn.parabola 1)) g :=
   exists_horizontal _ _ zero_lt_one z
 
-/-- A singleton accepts a spurious nonzero velocity even for a constant curve.
-This regression explains the strict interval inequality above. -/
 theorem singleton_velocity_not_identified :
     HasDerivWithinAt (fun _ : ℝ => (1 : Quaternion ℝ)) quatI (Icc 0 0) 0 ∧
     derivWithin (fun _ : ℝ => (1 : Quaternion ℝ)) (Icc 0 0) 0 ≠ quatI := by
@@ -201,10 +175,6 @@ theorem singleton_velocity_not_identified :
     have hi := congrArg (fun q : Quaternion ℝ => q.imI) h
     norm_num [quatI] at hi
 
-#check mdifferentiableWithinAt_of_coe
-#check totalCurve_derivative
-#check exists_horizontal
-#check horizontal_unique
 assert_pure_kernel mdifferentiableWithinAt_of_coe
 assert_pure_kernel dInclude_mfderivWithin
 assert_pure_kernel totalCurve_derivative

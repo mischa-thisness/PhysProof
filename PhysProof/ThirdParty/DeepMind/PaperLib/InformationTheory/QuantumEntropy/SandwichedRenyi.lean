@@ -17,32 +17,7 @@ import TauCeti.Analysis.Complex.PhragmenLindelof.VerticalStrip
 import TauCeti.Analysis.Matrix.FunctionalCalculus
 import TauCeti.Analysis.SpecialFunctions.Pow.Complex
 
-/-!
-# Complex Spectral Powers and Sandwiched Rényi Divergence Data Processing
-
-This module defines complex spectral powers `Matrix.spectralCpow` on Hermitian and positive
-definite complex matrices, the sandwiched Rényi trace power `Matrix.sandwichedRenyiTrace`, and
-the sandwiched Rényi divergence `Matrix.sandwichedRenyiDiv` (`α > 1`). It establishes the analytic
-and algebraic properties of `spectralCpow` and proves Beigi's sandwiched Rényi data processing
-inequality (`α > 1`) for arbitrary positive trace-preserving linear maps on complex matrix
-algebras via vertical-strip complex interpolation (`TauCeti.PhragmenLindelof`) combined with
-Russo–Dye operator-norm contraction and Schatten `1`-norm contraction from
-`PaperLib.InformationTheory.QuantumEntropy.PositiveMap`.
-
-## Main declarations
-
-- `Matrix.spectralCpow`, `Matrix.spectralCpow_def`, `Matrix.PosDef.spectralCpow_zero`,
-  `Matrix.PosDef.spectralCpow_one`, `Matrix.PosDef.spectralCpow_add`,
-  `Matrix.PosDef.spectralCpow_conjTranspose`, `Matrix.PosDef.spectralCpow_ofReal`,
-  `Matrix.PosDef.spectralCpow_pure_imag_unitary`, `Matrix.PosDef.continuous_spectralCpow`,
-  `Matrix.PosDef.cfc_rpow_mul_cfc_rpow`.
-- `Matrix.sandwichedRenyiTrace`, `Matrix.sandwichedRenyiTrace_def`,
-  `Matrix.sandwichedRenyiDiv`, `Matrix.sandwichedRenyiDiv_def`,
-  `Matrix.sandwichedRenyiTrace_posSemidef_inner`,
-  `Matrix.sandwichedRenyiTrace_map_le_of_isPositive_isTracePreserving`,
-  `Matrix.sandwichedRenyiDiv_map_le_of_isPositive_isTracePreserving`,
-  `Matrix.exists_strict_sandwichedRenyiDiv_gap_fin_two`.
--/
+/-! Complex Spectral Powers and Sandwiched Rényi Divergence Data Processing — This module defines complex spectral powers `Matrix.spectralCpow` on Hermitian and positive. -/
 
 @[expose] public section
 
@@ -53,16 +28,10 @@ open scoped ComplexOrder ComplexConjugate ENNReal MatrixOrder Matrix.Norms.L2Ope
 
 namespace Matrix
 
-/-! ### Section 1: Complex Spectral Powers on Positive Definite Matrices -/
-
 section SpectralCpow
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-/-- Complex spectral power `spectralCpow A z` of a complex matrix `A`. When `A.IsHermitian`, it
-equals `U * diagonal (fun i ↦ (hA.eigenvalues i : ℂ) ^ z) * Uᴴ` in the eigenvector unitary `U` of
-`A`; otherwise it returns `0`. For positive definite `A`, this is entire in `z : ℂ` and extends the
-real functional calculus power `cfc (fun x : ℝ ↦ x ^ r) A`. -/
 def spectralCpow (A : Matrix n n ℂ) (z : ℂ) : Matrix n n ℂ :=
   if hA : A.IsHermitian then
     (hA.eigenvectorUnitary : Matrix n n ℂ) *
@@ -70,7 +39,6 @@ def spectralCpow (A : Matrix n n ℂ) (z : ℂ) : Matrix n n ℂ :=
       star (hA.eigenvectorUnitary : Matrix n n ℂ)
   else 0
 
-/-- Definitional expansion of `Matrix.spectralCpow` for Hermitian matrices. -/
 theorem spectralCpow_def {A : Matrix n n ℂ} (hA : A.IsHermitian) (z : ℂ) :
     spectralCpow A z =
       (hA.eigenvectorUnitary : Matrix n n ℂ) *
@@ -88,14 +56,12 @@ private lemma spectralCpow_apply {A : Matrix n n ℂ} (hA : A.IsHermitian) (z : 
   rw [mul_diagonal, star_apply]
   ring
 
-/-- For a positive definite matrix `A`, `spectralCpow A 0 = 1`. -/
 @[simp] theorem PosDef.spectralCpow_zero {A : Matrix n n ℂ} (hA : A.PosDef) :
     spectralCpow A 0 = 1 := by
   rw [spectralCpow_def hA.isHermitian]
   simp only [Complex.cpow_zero, diagonal_one, mul_one]
   exact Unitary.coe_mul_star_self hA.isHermitian.eigenvectorUnitary
 
-/-- For a positive definite matrix `A`, `spectralCpow A 1 = A`. -/
 @[simp] theorem PosDef.spectralCpow_one {A : Matrix n n ℂ} (hA : A.PosDef) :
     spectralCpow A 1 = A := by
   rw [spectralCpow_def hA.isHermitian]
@@ -104,8 +70,6 @@ private lemma spectralCpow_apply {A : Matrix n n ℂ} (hA : A.IsHermitian) (z : 
     (diagonal (RCLike.ofReal ∘ hA.isHermitian.eigenvalues))).symm.trans
     hA.isHermitian.spectral_theorem.symm
 
-/-- Multiplicative law for `spectralCpow` on positive definite matrices:
-`spectralCpow A (z₁ + z₂) = spectralCpow A z₁ * spectralCpow A z₂`. -/
 theorem PosDef.spectralCpow_add {A : Matrix n n ℂ} (hA : A.PosDef) (z₁ z₂ : ℂ) :
     spectralCpow A (z₁ + z₂) = spectralCpow A z₁ * spectralCpow A z₂ := by
   rw [spectralCpow_def hA.isHermitian, spectralCpow_def hA.isHermitian,
@@ -128,7 +92,6 @@ theorem PosDef.spectralCpow_add {A : Matrix n n ℂ} (hA : A.PosDef) (z₁ z₂ 
           (U * diagonal (fun i ↦ ((hA.isHermitian.eigenvalues i : ℝ) : ℂ) ^ z₂) * star U) := by
         simp only [Matrix.mul_assoc]
 
-/-- Conjugate transpose of `spectralCpow A z`: `(spectralCpow A z)ᴴ = spectralCpow A (conj z)`. -/
 theorem PosDef.spectralCpow_conjTranspose {A : Matrix n n ℂ} (hA : A.PosDef) (z : ℂ) :
     (spectralCpow A z)ᴴ = spectralCpow A (conj z) := by
   rw [spectralCpow_def hA.isHermitian, spectralCpow_def hA.isHermitian]
@@ -146,7 +109,6 @@ theorem PosDef.spectralCpow_conjTranspose {A : Matrix n n ℂ} (hA : A.PosDef) (
       simp [hij, hij']
   rw [hdiag, ← star_eq_conjTranspose, Matrix.mul_assoc]
 
-/-- On real exponents `r : ℝ`, `spectralCpow A r` coincides with `cfc (fun x : ℝ ↦ x ^ r) A`. -/
 theorem PosDef.spectralCpow_ofReal {A : Matrix n n ℂ} (hA : A.PosDef) (r : ℝ) :
     spectralCpow A (r : ℂ) = cfc (fun x : ℝ ↦ x ^ r) A := by
   rw [spectralCpow_def hA.isHermitian, hA.isHermitian.cfc_eq, IsHermitian.cfc,
@@ -156,7 +118,6 @@ theorem PosDef.spectralCpow_ofReal {A : Matrix n n ℂ} (hA : A.PosDef) (r : ℝ
   simp only [Function.comp_apply]
   exact (Complex.ofReal_cpow (hA.eigenvalues_pos i).le r).symm
 
-/-- For real `t : ℝ`, `spectralCpow A (Complex.I * t)` is unitary. -/
 theorem PosDef.spectralCpow_pure_imag_unitary {A : Matrix n n ℂ} (hA : A.PosDef) (t : ℝ) :
     spectralCpow A (Complex.I * t) ∈ Matrix.unitaryGroup n ℂ := by
   rw [Matrix.mem_unitaryGroup_iff']
@@ -175,7 +136,6 @@ private lemma PosDef.spectralCpow_pure_imag_opNorm_le_one {A : Matrix n n ℂ} (
     (t : ℝ) : ‖spectralCpow A (Complex.I * t)‖ ≤ 1 :=
   opNorm_unitary_le_one ⟨spectralCpow A (Complex.I * t), hA.spectralCpow_pure_imag_unitary t⟩
 
-/-- For a positive definite matrix `A`, `z ↦ spectralCpow A z` is continuous on `ℂ`. -/
 theorem PosDef.continuous_spectralCpow {A : Matrix n n ℂ} (hA : A.PosDef) :
     Continuous (fun z : ℂ ↦ spectralCpow A z) := by
   change Continuous (fun z : ℂ ↦ (fun a b : n ↦ spectralCpow A z a b))
@@ -190,8 +150,6 @@ theorem PosDef.continuous_spectralCpow {A : Matrix n n ℂ} (hA : A.PosDef) :
   exact ((differentiable_const _).cpow differentiable_id fun _ ↦ hmem).continuous.mul
     continuous_const
 
-/-- Real power multiplication law in the Hermitian functional calculus of a positive definite
-matrix: `cfc (x ↦ x ^ s₁) A * cfc (x ↦ x ^ s₂) A = cfc (x ↦ x ^ (s₁ + s₂)) A`. -/
 theorem PosDef.cfc_rpow_mul_cfc_rpow {𝕜 : Type*} [RCLike 𝕜] {A : Matrix n n 𝕜}
     (hA : A.PosDef) (s₁ s₂ : ℝ) :
     cfc (fun x : ℝ ↦ x ^ s₁) A * cfc (fun x : ℝ ↦ x ^ s₂) A =
@@ -205,8 +163,6 @@ theorem PosDef.cfc_rpow_mul_cfc_rpow {𝕜 : Type*} [RCLike 𝕜] {A : Matrix n 
   exact (Real.rpow_add (hA.eigenvalues_pos i) s₁ s₂).symm
 
 end SpectralCpow
-
-/-! ### Section 2: Entrywise Holomorphy and Strip Boundedness Helpers -/
 
 section EntrywiseHolomorphic
 
@@ -325,36 +281,27 @@ private lemma stripBdd_trace {p : Type*} [Fintype p] {F : ℂ → Matrix p p ℂ
 
 end EntrywiseHolomorphic
 
-/-! ### Section 3: Sandwiched Rényi Divergence and Beigi Data Processing (`α > 1`) -/
-
 section SandwichedRenyi
 
 variable {𝕜 n m : Type*} [RCLike 𝕜] [Fintype n] [Fintype m] [DecidableEq n] [DecidableEq m]
 
-/-- The sandwiched Rényi trace power `Q̃_α(ρ ‖ σ) = Re Tr[(σ^{(1-α)/(2α)} ρ σ^{(1-α)/(2α)})^α]`,
-evaluated via the Hermitian functional calculus. -/
 def sandwichedRenyiTrace (α : ℝ) (ρ σ : Matrix n n 𝕜) : ℝ :=
   let s := (1 - α) / (2 * α)
   let M := cfc (fun x : ℝ ↦ x ^ s) σ * ρ * cfc (fun x : ℝ ↦ x ^ s) σ
   RCLike.re (cfc (fun x : ℝ ↦ x ^ α) M).trace
 
-/-- Definitional expansion of `Matrix.sandwichedRenyiTrace`. -/
 theorem sandwichedRenyiTrace_def (α : ℝ) (ρ σ : Matrix n n 𝕜) :
     sandwichedRenyiTrace α ρ σ =
       let s := (1 - α) / (2 * α)
       let M := cfc (fun x : ℝ ↦ x ^ s) σ * ρ * cfc (fun x : ℝ ↦ x ^ s) σ
       RCLike.re (cfc (fun x : ℝ ↦ x ^ α) M).trace := rfl
 
-/-- The **sandwiched Rényi divergence** `D̃_α(ρ ‖ σ) = (α - 1)⁻¹ log Q̃_α(ρ ‖ σ)` in `EReal`
-(for `α > 1`), returning `⊥` when `ρ = 0` and `⊤` when the support condition `ker σ ≤ ker ρ`
-fails. -/
 def sandwichedRenyiDiv' (α : ℝ) (ρ σ : Matrix n n 𝕜) : EReal :=
   @ite EReal (ρ = 0) (Classical.propDecidable _) ⊥
     (@ite EReal (LinearMap.ker σ.mulVecLin ≤ LinearMap.ker ρ.mulVecLin)
       (Classical.propDecidable _)
       (((α - 1)⁻¹ * Real.log (sandwichedRenyiTrace α ρ σ) : ℝ) : EReal) ⊤)
 
-/-- Definitional expansion of `Matrix.sandwichedRenyiDiv`. -/
 theorem sandwichedRenyiDiv_def' (α : ℝ) (ρ σ : Matrix n n 𝕜) :
     sandwichedRenyiDiv' α ρ σ =
       @ite EReal (ρ = 0) (Classical.propDecidable _) ⊥
@@ -362,20 +309,16 @@ theorem sandwichedRenyiDiv_def' (α : ℝ) (ρ σ : Matrix n n 𝕜) :
           (Classical.propDecidable _)
           (((α - 1)⁻¹ * Real.log (sandwichedRenyiTrace α ρ σ) : ℝ) : EReal) ⊤) := rfl
 
-/-- For `ρ = 0`, `sandwichedRenyiDiv α 0 σ = ⊥`. -/
 @[simp] theorem sandwichedRenyiDiv_zero_left (α : ℝ) (σ : Matrix n n 𝕜) :
     sandwichedRenyiDiv' α 0 σ = ⊥ := by
   rw [sandwichedRenyiDiv_def']; split_ifs <;> simp_all
 
-/-- For nonzero `ρ` satisfying `ker σ ≤ ker ρ`, `sandwichedRenyiDiv` reduces to
-`(α - 1)⁻¹ * log (sandwichedRenyiTrace α ρ σ)`. -/
 theorem sandwichedRenyiDiv_of_ker_le' {α : ℝ} {ρ σ : Matrix n n 𝕜} (hρ : ρ ≠ 0)
     (hker : LinearMap.ker σ.mulVecLin ≤ LinearMap.ker ρ.mulVecLin) :
     sandwichedRenyiDiv' α ρ σ =
       (((α - 1)⁻¹ * Real.log (sandwichedRenyiTrace α ρ σ) : ℝ) : EReal) := by
   rw [sandwichedRenyiDiv_def']; split_ifs <;> simp_all
 
-/-- For nonzero `ρ` violating `ker σ ≤ ker ρ`, `sandwichedRenyiDiv α ρ σ = ⊤`. -/
 private theorem sandwichedRenyiDiv_of_not_ker_le {α : ℝ} {ρ σ : Matrix n n 𝕜} (hρ : ρ ≠ 0)
     (hker : ¬LinearMap.ker σ.mulVecLin ≤ LinearMap.ker ρ.mulVecLin) :
     sandwichedRenyiDiv' α ρ σ = ⊤ := by
@@ -386,8 +329,6 @@ private lemma posSemidef_conj_hermitian {C A : Matrix n n 𝕜} (hC : C.IsHermit
     (hA : A.PosSemidef) : (C * A * C).PosSemidef := by
   simpa only [hC.eq] using hA.mul_mul_conjTranspose_same C
 
-/-- The sandwiched operator `cfc (x ↦ x ^ s) σ * ρ * cfc (x ↦ x ^ s) σ` is positive
-semidefinite whenever `ρ` is positive semidefinite. -/
 theorem sandwichedRenyiTrace_posSemidef_inner {ρ σ : Matrix n n 𝕜} (hρ : ρ.PosSemidef) (s : ℝ) :
     (cfc (fun x : ℝ ↦ x ^ s) σ * ρ * cfc (fun x : ℝ ↦ x ^ s) σ).PosSemidef :=
   posSemidef_conj_hermitian (isHermitian_iff_isSelfAdjoint.mpr (cfc_predicate _ _)) hρ
@@ -942,10 +883,6 @@ private lemma sandwichedRenyiTrace_map_le_posDef
     exact (Real.rpow_le_rpow_iff hQ_out_nn (sandwichedRenyiTrace_nonneg hρ.posSemidef)
       (sub_pos.mpr hθ_lt)).mp h_div
 
-/-- **Beigi's sandwiched Rényi data processing inequality (`Q̃_α`, `α > 1`)**: for a positive
-trace-preserving linear map `Ψ : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ`, positive semidefinite `ρ`,
-and positive definite `σ` with `(Ψ σ).PosDef`,
-`sandwichedRenyiTrace α (Ψ ρ) (Ψ σ) ≤ sandwichedRenyiTrace α ρ σ`. -/
 theorem sandwichedRenyiTrace_map_le_of_isPositive_isTracePreserving
     {Ψ : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ} (hΨ : IsPositiveLinearMap Ψ)
     (htp : IsTracePreservingLinearMap Ψ) {ρ σ : Matrix n n ℂ} (hρ : ρ.PosSemidef)
@@ -1037,8 +974,6 @@ theorem sandwichedRenyiTrace_map_le_of_isPositive_isTracePreserving
   exact le_of_tendsto_of_tendsto hlim_lhs hlim_rhs
     (eventually_mem_nhdsWithin.mono fun ε hε ↦ hbound ε hε)
 
-/-- **Beigi's sandwiched Rényi data processing inequality (`D̃_α`, `α > 1`)** for positive
-trace-preserving maps and positive definite references. -/
 theorem sandwichedRenyiDiv_map_le_of_isPositive_isTracePreserving
     {Ψ : Matrix n n ℂ →ₗ[ℂ] Matrix m m ℂ} (hΨ : IsPositiveLinearMap Ψ)
     (htp : IsTracePreservingLinearMap Ψ) {ρ σ : Matrix n n ℂ} (hρ : ρ.PosSemidef)
@@ -1060,13 +995,8 @@ theorem sandwichedRenyiDiv_map_le_of_isPositive_isTracePreserving
 
 end SandwichedRenyi
 
-/-! ### Section 4: Non-Vacuity Witness (`α = 2` on `Fin 2`) -/
-
 section Witness
 
-/-- Concrete `Fin 2` witness for Beigi's sandwiched Rényi data processing inequality (`α = 2`):
-under the depolarizing channel `Ψ(A) = Tr(A) · (I₂ / 2)`, the divergence between
-`ρ = diag(1, 0)` and `σ = I₂ / 2` drops strictly from `log 2` to `0`. -/
 theorem exists_strict_sandwichedRenyiDiv_gap_fin_two :
     ∃ (Ψ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ)
       (ρ σ : Matrix (Fin 2) (Fin 2) ℂ),

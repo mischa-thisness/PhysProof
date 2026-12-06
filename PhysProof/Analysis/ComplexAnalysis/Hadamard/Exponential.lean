@@ -5,6 +5,7 @@ lean/patches/PrimeNumberTheoremAnd-lean4341.patch, new file SiegelZeros/Exponent
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 Retained upstream notices are in NOTICE.md; see LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Algebra.Ring.IsFormallyReal
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Complex.HasPrimitives
@@ -12,6 +13,8 @@ import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Complex.TaylorSeries
 import Mathlib.Tactic
 import PhysProof.Analysis.ComplexAnalysis.Hadamard.ProductBounds
+
+/-! Hadamard Factorization: Exponential — Formalizes `zero_free_polynomial_growth_is_exp_poly`, `natDegree_le_floor_of_growth_exp_eval`, `natDegree_le_floor_of_exp_eval_norm_bound`. -/
 
 namespace PhysProof.ComplexAnalysis.HadamardSupport
 

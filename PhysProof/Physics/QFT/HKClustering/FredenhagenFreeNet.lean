@@ -2,15 +2,7 @@ import PhysProof.Physics.QFT.HKClustering.Fredenhagen
 import PhysProof.Physics.QFT.FreeField.FreeScalarFiniteTubeCovarianceReduction
 import PhysProof.Physics.QFT.FreeField.FreeScalarTimeWidthClustering
 
-/-!
-# Fredenhagen's theorem on the actual free massive scalar net
-
-The energy marginal of the momentum PVM generating the public translations satisfies
-`GappedVacuum` with mass `2 π m` (the repo's momentum carries the factor `2 π`), and the
-nondegeneracy clause is the repo's theorem `zero_energy_eq_rankOne`. A coordinate-time collar gives
-`CommutesOnCollar`. There are actual local pairs with all premises and nonzero covariance, at every
-radius, so the abstract theorem is not vacuous on the free net.
--/
+/-! Fredenhagen's theorem on the actual free massive scalar net — The energy marginal of the momentum PVM generating the public translations satisfies `GappedVacuum` with mass. -/
 
 noncomputable section
 open Set Filter
@@ -31,11 +23,9 @@ attribute [local reducible] BoseFockSpace ScalarFockSpace
 
 variable (m : ℝ) (hm : 0 < m)
 
-/-- The energy PVM of the public time translations. -/
 abbrev energyPVM : BorelPVM (BoseFockSpace (OneParticleSpace m hm)) :=
   (FreeScalarTranslationSpectrum.momentumPVM m hm).marginalPVMB 0
 
-/-- **All of Fredenhagen's spectral hypotheses hold on the free net**, including nondegeneracy. -/
 theorem free_gappedVacuum :
     GappedVacuum (energyPVM m hm) (2 * Real.pi * m) (vacuum (OneParticleSpace m hm)) := by
   have hpos : 0 < 2 * Real.pi * m := by positivity
@@ -56,7 +46,6 @@ theorem expOp_eq_poincare (t : ℝ) :
     (energyPVM m hm).expOp t = poincare m hm (timeElement t) :=
   FreeScalarTranslationSpectrum.coordinate_expOp_eq_poincare m hm 0 t
 
-/-- **A coordinate-time collar gives the commutation premise on the actual operators.** -/
 theorem commutesOnCollar (O V : Set MinkowskiSpace) (r : ℝ)
     (hcollar : ∀ t : ℝ, |t| < r →
       poincareActOnRegion (timeElement t) V ⊆ causalComplement O)
@@ -107,8 +96,6 @@ theorem commutesOnCollar (O V : Set MinkowskiSpace) (r : ℝ)
   rw [hUU t Ψ] at h2
   rw [h2, hUU t]
 
-/-- **The theorem on the free net, exact prefactor.** Exponent `2 π m r` for a time collar of radius
-`r`, with no constant and with the vacuum legs in the geometric mean. -/
 theorem free_net_fredenhagen (O V : Set MinkowskiSpace) {r : ℝ} (hr : 0 < r)
     (hcollar : ∀ t : ℝ, |t| < r →
       poincareActOnRegion (timeElement t) V ⊆ causalComplement O)
@@ -122,9 +109,6 @@ theorem free_net_fredenhagen (O V : Set MinkowskiSpace) {r : ℝ} (hr : 0 < r)
         Real.sqrt (‖A₁.adjoint Ω‖ * ‖B₁ Ω‖ * ‖A₁ Ω‖ * ‖B₁.adjoint Ω‖) :=
   fredenhagen_open (free_gappedVacuum m hm) hr (commutesOnCollar m hm O V r hcollar A B)
 
-/-! ## Non-vacuity on the actual net -/
-
-/-- Spatial center at distance `R`. Same geometry as the review's `L3_Controls.lean`. -/
 def far (R : ℝ) : MinkowskiSpace := ![0, R, 0, 0]
 
 theorem far_collar {R : ℝ} {x : MinkowskiSpace} (hx : x ∈ Metric.ball (far R) (1 / 4))
@@ -189,9 +173,6 @@ theorem far_interior {R : ℝ} (hR : 9 / 2 < R) :
   rw [hone] at h
   exact h
 
-/-- **Non-vacuity at every radius.** On the actual free net, for every `r > 0` there are bounded
-operators satisfying all of Fredenhagen's premises at `τ = r` with NONZERO covariance. The operators
-are actual local observables. So the inequality is `0 < ‖cov‖ ≤ e^{-2π m r} √(...)`. -/
 theorem free_net_nonvacuous (r : ℝ) (hr : 0 < r) :
     ∃ A B : BoseFockSpace (OneParticleSpace m hm) →L[ℂ] BoseFockSpace (OneParticleSpace m hm),
       GappedVacuum (energyPVM m hm) (2 * Real.pi * m) (vacuum (OneParticleSpace m hm)) ∧
@@ -225,10 +206,5 @@ theorem free_net_nonvacuous (r : ℝ) (hr : 0 < r) :
     exact this
   exact ⟨_, _, free_gappedVacuum m hm, hc, hcov, norm_pos_iff.mpr hcov,
     fredenhagen_open (free_gappedVacuum m hm) hr hc⟩
-
-#print axioms free_gappedVacuum
-#print axioms commutesOnCollar
-#print axioms free_net_fredenhagen
-#print axioms free_net_nonvacuous
 
 end PhysProof.FredenhagenFreeNet

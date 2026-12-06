@@ -24,35 +24,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Metr
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Surface
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Regularity
 
-/-!
-# Synge's Second Variation of Riemannian Energy and Minimizing Geodesics
-
-Pointwise and integrated second variation formulas for the Riemannian energy functional
-`TauCeti.Manifold.energy` in terms of `TauCeti.Manifold.geodesicIndexForm`, specializations to
-fixed-endpoint, transverse-geodesic, and exponential variations, and nonnegativity of the index
-form along distance-minimizing geodesic segments.
-
-## Main declarations
-* `TauCeti.Manifold.hasDerivAt_inner_alongCurve_curveVelocity_fst`,
-  `TauCeti.Manifold.hasDerivAt_deriv_half_norm_sq_curveVelocity`: pointwise second transverse
-  derivative of half the squared speed along a `C³` two-parameter family.
-* `TauCeti.Manifold.hasDerivAt_deriv_energy`,
-  `TauCeti.Manifold.hasDerivAt_deriv_energy_of_acceleration_eq_zero`,
-  `TauCeti.Manifold.hasDerivAt_deriv_energy_of_isGeodesicCurveOn`,
-  `TauCeti.Manifold.hasDerivAt_deriv_energy_of_isGeodesicCurveOn_curveVelocityWithin`: general and
-  geodesic second variation formulas for Riemannian energy.
-* `TauCeti.Manifold.IsFixedEndpointVariation.acceleration_left_eq_zero`,
-  `TauCeti.Manifold.IsFixedEndpointVariation.acceleration_right_eq_zero`,
-  `TauCeti.Manifold.hasDerivAt_deriv_energy_of_transverse_acceleration_eq_zero`,
-  `TauCeti.Manifold.IsFixedEndpointVariation.hasDerivAt_deriv_energy`,
-  `TauCeti.Manifold.hasDerivAt_deriv_energy_exponentialVariation`,
-  `TauCeti.Manifold.hasDerivAt_deriv_energy_exponentialVariation_Icc`: fixed-endpoint,
-  transverse-geodesic, and exponential-variation specializations.
-* `TauCeti.Manifold.isLocalMin_energy_of_pathELength_eq_edist`,
-  `TauCeti.Manifold.geodesicIndexForm_nonneg_of_pathELength_eq_edist`,
-  `TauCeti.Manifold.geodesicIndexForm_nonneg_of_pathELength_eq_ofReal_dist`: energy local minimum
-  and index-form nonnegativity along minimizing geodesics.
--/
+/-! Synge's Second Variation of Riemannian Energy and Minimizing Geodesics — Pointwise and integrated second variation formulas for the Riemannian energy functional. -/
 
 public section
 
@@ -62,8 +34,6 @@ open scoped ContDiff ENNReal Manifold Topology
 noncomputable section
 
 namespace TauCeti.Manifold
-
-/-! ### 1. Smooth interval-extension helpers -/
 
 section Helpers
 
@@ -166,10 +136,7 @@ private theorem exists_contMDiffOn_openNhds_extension_Icc [FiniteDimensional ℝ
         filter_upwards [isOpen_Ioo.mem_nhds hioo] with s hs
         rw [hW_eq_V s (Ioo_subset_Icc_self hs)]
 
-
 end Helpers
-
-/-! ### 2. Pointwise and integrated second variation of energy -/
 
 section SecondVariation
 
@@ -254,8 +221,6 @@ private theorem contMDiffAt_acceleration_fst {F : ℝ → ℝ → M} {t : ℝ}
     rw [derivWithin_of_mem_nhds (hUo_open.mem_nhds h0Uo), Function.comp_def]
   rw [derivWithin_of_mem_nhds (hUo_open.mem_nhds h0Uo), hd1.deriv_eq, hd0]
 
-/-- Transverse derivative at `s = 0` of `s ↦ ⟪D_s ∂_t F(s, t), ∂_t F(s, t)⟫` for a two-parameter
-family `F` that is `C³` at `(0, t)`. -/
 theorem hasDerivAt_inner_alongCurve_curveVelocity_fst {F : ℝ → ℝ → M} {t : ℝ}
     (hf : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 3 (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t)) :
     HasDerivAt
@@ -366,10 +331,6 @@ theorem hasDerivAt_inner_alongCurve_curveVelocity_fst {F : ℝ → ℝ → M} {t
   dsimp only [T]
   ring
 
-/-- **Pointwise second transverse derivative of half the squared speed.** At any parameter `t` where
-a two-parameter family `F` is `C³` at `(0, t)`, the function `s ↦ ‖∂_t F(s, t)‖² / 2` has second
-derivative `‖D_t V(t)‖² - ⟪R(V(t), γ'(t))γ'(t), V(t)⟫ + d/dt ⟪A(t), γ'(t)⟫ - ⟪A(t), D_t γ'(t)⟫` at
-`s = 0`, where `γ = F 0`, `V = variationField I F`, and `A(t) = acceleration ∇ (F · t) 0`. -/
 theorem hasDerivAt_deriv_half_norm_sq_curveVelocity {F : ℝ → ℝ → M} {t : ℝ}
     (hf : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 3 (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t)) :
     HasDerivAt (deriv (fun s ↦ ‖curveVelocity I (F s) t‖ ^ 2 / 2))
@@ -407,11 +368,6 @@ theorem hasDerivAt_deriv_half_norm_sq_curveVelocity {F : ℝ → ℝ → M} {t :
     ring
   exact (hasDerivAt_inner_alongCurve_curveVelocity_fst hf).congr_of_eventuallyEq hev
 
-/-- **Synge's general second variation formula for Riemannian energy.** For any two-parameter family
-`F` that is `C³` at every point of `{0} × uIcc a b`, the second derivative at `s = 0` of
-`s ↦ energy I (F s) a b` is
-`I_{a, b}^γ(V, V) + ⟪A(b), γ'(b)⟫ - ⟪A(a), γ'(a)⟫ - ∫_a^b ⟪A(t), D_t γ'(t)⟫ dt`,
-where `γ = F 0`, `V = variationField I F`, and `A(t) = acceleration ∇ (F · t) 0`. -/
 theorem hasDerivAt_deriv_energy {F : ℝ → ℝ → M} {a b : ℝ}
     (hF : ∀ t ∈ uIcc a b, ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 3 (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t)) :
     HasDerivAt (deriv (fun s ↦ energy I (F s) a b))
@@ -574,8 +530,6 @@ theorem hasDerivAt_deriv_energy {F : ℝ → ℝ → M} {a b : ℝ}
     intervalIntegral.integral_add hint_idx hint_K', ← hidx_eq, hftc_K]
   ring
 
-/-- Second variation of energy when the central curve `F 0` has vanishing unrestricted covariant
-acceleration on `uIoo a b`. -/
 theorem hasDerivAt_deriv_energy_of_acceleration_eq_zero {F : ℝ → ℝ → M} {a b : ℝ}
     (hF : ∀ t ∈ uIcc a b, ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 3 (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t))
     (hacc : ∀ t ∈ uIoo a b, acceleration (leviCivitaConnection I M) (F 0) t = 0) :
@@ -593,7 +547,6 @@ theorem hasDerivAt_deriv_energy_of_acceleration_eq_zero {F : ℝ → ℝ → M} 
     rw [hacc t ht, inner_zero_right]
   rw [hzero, sub_zero]
 
-/-- **Second variation of energy along a geodesic**, with unrestricted endpoint velocities. -/
 theorem hasDerivAt_deriv_energy_of_isGeodesicCurveOn {F : ℝ → ℝ → M} {a b : ℝ}
     (hF : ∀ t ∈ uIcc a b, ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 3 (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t))
     (hγ : IsGeodesicCurveOn I (F 0) (uIoo a b)) :
@@ -606,8 +559,6 @@ theorem hasDerivAt_deriv_energy_of_isGeodesicCurveOn {F : ℝ → ℝ → M} {a 
   hasDerivAt_deriv_energy_of_acceleration_eq_zero hF
     ((isGeodesicCurveOn_iff_of_isOpen isOpen_Ioo).mp hγ).2
 
-/-- **Second variation of energy along a geodesic on `uIcc a b`**, written with within-interval
-endpoint velocities `curveVelocityWithin I (F 0) (uIcc a b)`. -/
 theorem hasDerivAt_deriv_energy_of_isGeodesicCurveOn_curveVelocityWithin {F : ℝ → ℝ → M} {a b : ℝ}
     (hF : ∀ t ∈ uIcc a b, ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 3 (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t))
     (hγ : IsGeodesicCurveOn I (F 0) (uIcc a b)) :
@@ -656,24 +607,17 @@ private theorem acceleration_eq_zero_of_eventually_eq {γ : ℝ → M} {t : ℝ}
   exact TotalSpace.mk_inj.mp htot
 
 omit [T2Space M] in
-/-- For a fixed-endpoint variation on `[a, b]`, the transverse covariant acceleration at `a`
-vanishes at `s = 0`. -/
 theorem IsFixedEndpointVariation.acceleration_left_eq_zero {n : WithTop ℕ∞} {F : ℝ → ℝ → M}
     {a b : ℝ} (hF : IsFixedEndpointVariation I n F a b) :
     acceleration (leviCivitaConnection I M) (fun s ↦ F s a) 0 = 0 :=
   acceleration_eq_zero_of_eventually_eq hF.eventually_apply_left
 
 omit [T2Space M] in
-/-- For a fixed-endpoint variation on `[a, b]`, the transverse covariant acceleration at `b`
-vanishes at `s = 0`. -/
 theorem IsFixedEndpointVariation.acceleration_right_eq_zero {n : WithTop ℕ∞} {F : ℝ → ℝ → M}
     {a b : ℝ} (hF : IsFixedEndpointVariation I n F a b) :
     acceleration (leviCivitaConnection I M) (fun s ↦ F s b) 0 = 0 :=
   acceleration_eq_zero_of_eventually_eq hF.eventually_apply_right
 
-/-- **Second variation of energy for transverse-geodesic variations.** If `F 0` is a geodesic on
-`uIoo a b` and the endpoint transverse curves `s ↦ F s a` and `s ↦ F s b` have zero covariant
-acceleration at `s = 0`, then `d²/ds²|_{s = 0} E_{a, b}(F_s) = I_{a, b}^γ(V, V)`. -/
 theorem hasDerivAt_deriv_energy_of_transverse_acceleration_eq_zero {F : ℝ → ℝ → M} {a b : ℝ}
     (hF : ∀ t ∈ uIcc a b, ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I 3 (fun z : ℝ × ℝ ↦ F z.1 z.2) (0, t))
     (hγ : IsGeodesicCurveOn I (F 0) (uIoo a b))
@@ -684,9 +628,6 @@ theorem hasDerivAt_deriv_energy_of_transverse_acceleration_eq_zero {F : ℝ → 
   refine (hasDerivAt_deriv_energy_of_isGeodesicCurveOn hF hγ).congr_deriv ?_
   rw [ha, hb, inner_zero_left, inner_zero_left, add_zero, sub_zero]
 
-/-- **Second variation of energy for fixed-endpoint variations.** If `F` is a `C³` fixed-endpoint
-variation of a geodesic `F 0` on `uIoo a b`, then the second derivative at `s = 0` of
-`s ↦ energy I (F s) a b` equals `geodesicIndexForm I (F 0) V V a b`. -/
 theorem IsFixedEndpointVariation.hasDerivAt_deriv_energy {F : ℝ → ℝ → M} {a b : ℝ}
     (hF : IsFixedEndpointVariation I 3 F a b)
     (hγ : IsGeodesicCurveOn I (F 0) (uIoo a b)) :
@@ -695,9 +636,6 @@ theorem IsFixedEndpointVariation.hasDerivAt_deriv_energy {F : ℝ → ℝ → M}
   hasDerivAt_deriv_energy_of_transverse_acceleration_eq_zero hF.contMDiffAt hγ
     hF.acceleration_left_eq_zero hF.acceleration_right_eq_zero
 
-/-- **Second variation of energy for exponential variations** `F(s, t) = exp_{γ(t)}(s • V(t))` of a
-geodesic `γ` on `uIoo a b` along a vector field `V` that is `C³` at every parameter of `uIcc a b`
-(with no endpoint vanishing required). -/
 theorem hasDerivAt_deriv_energy_exponentialVariation [I.Boundaryless]
     {γ : ℝ → M} {V : ∀ t, TangentSpace I (γ t)} {a b : ℝ}
     (hγ : IsGeodesicCurveOn I γ (uIoo a b))
@@ -760,10 +698,6 @@ private theorem exists_geodesic_section_extension_Icc [I.Boundaryless]
     rw [hW_eq t ht]; exact hVδ_tot ht
   · rw [uIoo_of_le hab.le]; exact hδ.mono isOpen_Ioo.uniqueDiffOn (Ioo_subset_Icc_self.trans hsub)
 
-/-- **Second variation of energy for exponential variations on a closed interval `[a, b]`.** When
-`γ` is a geodesic on `[a, b]` (`a ≤ b`) and `V` is smooth within `[a, b]` (without assuming anything
-about `γ` or `V` outside `[a, b]`), the second derivative at `s = 0` of
-`s ↦ energy I (exponentialVariation I γ V s) a b` equals `geodesicIndexForm I γ V V a b`. -/
 theorem hasDerivAt_deriv_energy_exponentialVariation_Icc [I.Boundaryless]
     {γ : ℝ → M} {V : ∀ t, TangentSpace I (γ t)} {a b : ℝ} (hab : a ≤ b)
     (hγ : IsGeodesicCurveOn I γ (Icc a b))
@@ -785,17 +719,10 @@ theorem hasDerivAt_deriv_energy_exponentialVariation_Icc [I.Boundaryless]
     exact (hasDerivAt_deriv_energy_exponentialVariation hδ_uIoo hW_at).congr_deriv
       (geodesicIndexForm_congr_totalSpace htot_uIcc htot_uIcc)
 
-
 end SecondVariation
-
-/-! ### 3. Index-form nonnegativity along minimizing geodesics -/
 
 section MinimizingGeodesic
 
-/-- **Minimizing geodesics locally minimize energy among `C²` fixed-endpoint variations.** If `F` is
-a `C²` fixed-endpoint variation of a geodesic `F 0` on `[a, b]` (`a ≤ b`) and `F 0` realizes the
-extended Riemannian distance `edist (F 0 a) (F 0 b)`, then `s ↦ energy I (F s) a b` has a local
-minimum at `s = 0`. -/
 theorem isLocalMin_energy_of_pathELength_eq_edist
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -850,11 +777,6 @@ theorem isLocalMin_energy_of_pathELength_eq_edist
     rw [← henergy0] at hsq
     exact le_of_mul_le_mul_left hsq (by positivity)
 
-/-- **Nonnegativity of the geodesic index form along an `edist`-minimizing geodesic.** On a
-boundaryless smooth Riemannian manifold `[EMetricSpace M] [IsRiemannianManifold I M]`, if `γ` is a
-geodesic on `[a, b]` (`a ≤ b`) realizing `pathELength I γ a b = edist (γ a) (γ b)`, then
-`0 ≤ geodesicIndexForm I γ V V a b` for every smooth vector field `V` along `γ` on `[a, b]` with
-`V a = 0` and `V b = 0`. -/
 theorem geodesicIndexForm_nonneg_of_pathELength_eq_edist
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]
@@ -898,9 +820,6 @@ theorem geodesicIndexForm_nonneg_of_pathELength_eq_edist
     have hnn := TauCeti.deriv_deriv_nonneg_of_isLocalMin hcont0 hloc_min
     rwa [h2nd_W.deriv, geodesicIndexForm_congr_totalSpace htot_uIcc htot_uIcc] at hnn
 
-/-- **Nonnegativity of the geodesic index form along a `dist`-minimizing geodesic.** Metric-space
-specialization of `geodesicIndexForm_nonneg_of_pathELength_eq_edist` when
-`pathELength I γ a b = ENNReal.ofReal (dist (γ a) (γ b))`. -/
 theorem geodesicIndexForm_nonneg_of_pathELength_eq_ofReal_dist
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [I.Boundaryless]

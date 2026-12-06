@@ -24,19 +24,7 @@ import TauCeti.Geometry.Manifold.Riemannian.ArcLength
 import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Minimizing
 import TauCeti.Geometry.Manifold.Riemannian.MetricBridge
 
-/-!
-# Future-Timelike Unit-Speed Integral Curve Extensions
-
-This module constructs the `g_R`-normalized future-timelike unit vector field from a time
-orientation `τ_or` and a smooth Riemannian metric `g_R` on a Lorentzian spacetime, and proves
-that its maximal integral curves exist for all time when `WithMetric g_R` is complete and either
-reach time `T > 0` inside an open relatively compact set `B` or exit `B` at some `t₁ ∈ (0, T]`.
-
-## Main declarations
-
-* `TauCeti.Manifold.exists_unitSpeed_futureTimelike_curve_of_complete`
-* `TauCeti.Manifold.exists_unitSpeed_futureTimelike_curveOn_of_compact`
--/
+/-! Future-Timelike Unit-Speed Integral Curve Extensions — This module constructs the `g_R`-normalized future-timelike unit vector field from a time. -/
 
 public section
 
@@ -226,10 +214,6 @@ private theorem not_tendsto_atTop_of_unitTimeField_isMIntegralCurve
         linarith [le_max_right 0 (b - u T₀)]⟩
   exact not_tendsto_atTop_of_tendsto_nhds hu_tend (tendsto_atTop_mono hbound htop)
 
-/-- On a spacetime equipped with a complete Riemannian metric `g_R`, through every point `q`
-there passes a globally smooth unit-`g_R`-speed future-pointing timelike curve `γ : ℝ → X`
-(`γ 0 = q`) that is `1`-Lipschitz on `[0, ∞)` into `WithMetric g_R`, has `pathELength`
-`ENNReal.ofReal (t - s)` for `0 ≤ s ≤ t`, and does not converge as `t → +∞`. -/
 theorem exists_unitSpeed_futureTimelike_curve_of_complete [T2Space X] [PreconnectedSpace X]
     [I.Boundaryless] {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ_or : TimeOrientation g)
@@ -334,9 +318,6 @@ theorem exists_unitSpeed_futureTimelike_curve_of_complete [T2Space X] [Preconnec
     norm_curveVelocity_withMetric_eq_one_of_isMIntegralCurveOn τ_or g_R isOpen_univ
       (hγ_global.isMIntegralCurveOn univ) (mem_univ r)
 
-/-- Given an open relatively compact set `B` (`IsCompact (closure B)`), a point `q ∈ B`, and
-`T > 0`, a unit-`g_R`-speed future-pointing timelike integral curve starting at `q` either reaches
-time `T` inside `B` or exits `B` at some `t₁ ∈ (0, T]`. -/
 theorem exists_unitSpeed_futureTimelike_curveOn_of_compact [T2Space X] [PreconnectedSpace X]
     [I.Boundaryless] {g : ContMDiffNondegenerateMetric (I := I) (M := X)}
     (τ_or : TimeOrientation g)

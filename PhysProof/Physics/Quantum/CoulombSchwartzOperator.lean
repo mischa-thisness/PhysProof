@@ -1,30 +1,12 @@
 import PhysProof.Physics.Quantum.CoulombDomain
 
-/-!
-# A densely defined Coulomb operator on the Schwartz domain
+/-! A densely defined Coulomb operator on the Schwartz domain — The domain is the image of Schwartz functions in L²(ℝ³). -/
 
-The domain is the image of Schwartz functions in L²(ℝ³). Injectivity of that
-embedding makes the differential action well defined, and its dense range
-supplies the domain-density field of the existing unbounded-operator interface.
-Every operator satisfying `RealizesCoulomb` extends this same restriction.
-This module proves neither self-adjointness nor uniqueness. Downstream,
-`coulombOperator_realizes` (CoulombGraphExtension) and
-`coulombOperator_isSelfAdjoint` (CoulombResolvent) show `coulombOperator` is a
-self-adjoint such extension, and `coulomb_realization_exists_unique`
-(CoulombRealization) shows it is the only self-adjoint operator satisfying
-`RealizesCoulomb`.
-
-PLAIN: We now build the actual machine on its test inputs, including a proof
-that those inputs approximate every L² state. The larger domain on which the
-operator is self-adjoint is constructed and certified in later files, not here.
-PLG confidence: 90 — density is an approximation statement, not a runtime claim.
--/
 noncomputable section
 namespace PhysProof.HydrogenForm
 open MeasureTheory CoulombAtom LineDeriv
 open scoped LineDeriv ContDiff
 
-/-- Rewrite the fixed classical second derivative as a Schwartz derivative. -/
 theorem second_lineDeriv_eq (f : SchwartzMap Space ℂ) (v x : Space) :
     lineDeriv ℝ (fun y => lineDeriv ℝ f y v) x v = (∂_{v} (∂_{v} f)) x := by
   have he : (fun y => lineDeriv ℝ f y v) =
@@ -34,7 +16,6 @@ theorem second_lineDeriv_eq (f : SchwartzMap Space ℂ) (v x : Space) :
   rw [he]
   exact (SchwartzMap.lineDerivOp_apply v (∂_{v} f) x).symm
 
-/-- The fixed differential expression is complex-linear on test functions. -/
 def coulombActionLinear (Z : ℝ) : SchwartzMap Space ℂ →ₗ[ℂ] (Space → ℂ) where
   toFun := coulombAction Z
   map_add' f g := by
@@ -51,7 +32,6 @@ def coulombActionLinear (Z : ℝ) : SchwartzMap Space ℂ →ₗ[ℂ] (Space →
       ← Finset.mul_sum, Complex.real_smul]
     ring
 
-/-- The concrete differential action as an L²-valued linear map. -/
 def coulombTestAction (Z : ℝ) : SchwartzMap Space ℂ →ₗ[ℂ] CoulombHilbert where
   toFun f := (coulombAction_memLp Z f).toLp (coulombAction Z f)
   map_add' f g := by
@@ -71,20 +51,16 @@ def coulombTestAction (Z : ℝ) : SchwartzMap Space ℂ →ₗ[ℂ] CoulombHilbe
     rw [hcf, hs, Pi.smul_apply, hf]
     exact congrFun ((coulombActionLinear Z).map_smul c f) x
 
-/-- The test-action representative agrees almost everywhere with the fixed expression. -/
 theorem coulombTestAction_ae (Z : ℝ) (f : SchwartzMap Space ℂ) :
     (coulombTestAction Z f : Space → ℂ) =ᵐ[volume] coulombAction Z f :=
   (coulombAction_memLp Z f).coeFn_toLp
 
-/-- The complex-linear Schwartz embedding in the fixed Coulomb Hilbert space. -/
 def schwartzEmbedding : SchwartzMap Space ℂ →ₗ[ℂ] CoulombHilbert :=
   (SchwartzMap.toLpCLM ℂ ℂ 2 (volume : Measure Space)).toLinearMap
 
-/-- Each L² test vector has a unique Schwartz representative. -/
 def schwartzDomainEquiv : SchwartzMap Space ℂ ≃ₗ[ℂ] schwartzEmbedding.range :=
   LinearEquiv.ofInjective schwartzEmbedding (SchwartzMap.injective_toLp 2 volume)
 
-/-- The actual differential operator on the dense Schwartz test domain. -/
 def coulombSchwartzOperator (Z : ℝ) : UnboundedOperator CoulombHilbert where
   domain := schwartzEmbedding.range
   domain_dense := by
@@ -92,13 +68,11 @@ def coulombSchwartzOperator (Z : ℝ) : UnboundedOperator CoulombHilbert where
       (p := 2) (by norm_num)
   toFun := (coulombTestAction Z).comp schwartzDomainEquiv.symm.toLinearMap
 
-/-- Applying the test operator to an embedded test function gives its concrete action. -/
 theorem coulombSchwartzOperator_apply (Z : ℝ) (f : SchwartzMap Space ℂ) :
     (coulombSchwartzOperator Z).toFun (schwartzDomainEquiv f) = coulombTestAction Z f := by
   change coulombTestAction Z (schwartzDomainEquiv.symm (schwartzDomainEquiv f)) = _
   rw [LinearEquiv.symm_apply_apply]
 
-/-- The Schwartz restriction realizes the fixed expression, without claiming self-adjointness. -/
 theorem coulombSchwartzOperator_realizes (Z : ℝ) :
     RealizesCoulomb Z (coulombSchwartzOperator Z) := by
   intro f
@@ -108,7 +82,6 @@ theorem coulombSchwartzOperator_realizes (Z : ℝ) :
   rw [coulombSchwartzOperator_apply]
   exact coulombTestAction_ae Z f
 
-/-- Every realization extends the constructed Schwartz restriction. -/
 theorem RealizesCoulomb.extends_schwartz {Z : ℝ} {T : UnboundedOperator CoulombHilbert}
     (hT : RealizesCoulomb Z T) : T.IsExtensionOf (coulombSchwartzOperator Z) := by
   rintro p ⟨x, rfl⟩
@@ -120,7 +93,6 @@ theorem RealizesCoulomb.extends_schwartz {Z : ℝ} {T : UnboundedOperator Coulom
   · rw [coulombSchwartzOperator_apply]
     exact Lp.ext (hv.trans (coulombTestAction_ae Z f).symm)
 
-/-- Extension of this restriction is exactly agreement with the fixed test-function action. -/
 theorem realizesCoulomb_iff_extends_schwartz (Z : ℝ) (T : UnboundedOperator CoulombHilbert) :
     RealizesCoulomb Z T ↔ T.IsExtensionOf (coulombSchwartzOperator Z) := by
   refine ⟨RealizesCoulomb.extends_schwartz, ?_⟩
@@ -143,19 +115,16 @@ theorem realizesCoulomb_iff_extends_schwartz (Z : ℝ) (T : UnboundedOperator Co
   rw [hv]
   exact coulombTestAction_ae Z f
 
-/-- A compactly supported test centered away from the nuclear singularity. -/
 def coulombControlBump : ContDiffBump (EuclideanSpace.single (0 : Fin 3) (1 : ℝ)) where
   rIn := 1 / 4
   rOut := 1 / 2
   rIn_pos := by norm_num
   rIn_lt_rOut := by norm_num
 
-/-- An explicit nonzero Schwartz input for the domain and charge controls. -/
 def coulombControl : SchwartzMap Space ℂ :=
   (coulombControlBump.hasCompactSupport.comp_left (g := Complex.ofReal) (by rfl)).toSchwartzMap
     (Complex.ofRealCLM.contDiff.comp coulombControlBump.contDiff)
 
-/-- The test input has value one at its center. -/
 theorem coulombControl_center :
     coulombControl (EuclideanSpace.single (0 : Fin 3) (1 : ℝ)) = 1 := by
   have h : coulombControlBump (EuclideanSpace.single (0 : Fin 3) (1 : ℝ)) = 1 :=
@@ -163,7 +132,6 @@ theorem coulombControl_center :
   change (coulombControlBump _ : ℂ) = 1
   rw [h, Complex.ofReal_one]
 
-/-- The operator domain contains an actual nonzero L² test vector. -/
 theorem coulombControl_nonzero : schwartzEmbedding coulombControl ≠ 0 := by
   intro h
   have hf : coulombControl = 0 := (SchwartzMap.injective_toLp 2 volume)
@@ -172,14 +140,12 @@ theorem coulombControl_nonzero : schwartzEmbedding coulombControl ≠ 0 := by
   rw [hf] at hc
   simp at hc
 
-/-- Changing the nuclear charge changes the fixed expression on the same nonzero input. -/
 theorem coulomb_charge_control :
     coulombAction 2 coulombControl (EuclideanSpace.single (0 : Fin 3) (1 : ℝ)) ≠
       coulombAction 1 coulombControl (EuclideanSpace.single (0 : Fin 3) (1 : ℝ)) := by
   simp only [coulombAction, coulombControl_center]
   norm_num [PiLp.norm_single, Complex.real_smul]
 
-/-- Away from the nucleus, the fixed action is continuous. -/
 theorem coulombAction_continuousOn (Z : ℝ) (f : SchwartzMap Space ℂ) :
     ContinuousOn (coulombAction Z f) ({0}ᶜ : Set Space) := by
   intro x hx
@@ -195,7 +161,6 @@ theorem coulombAction_continuousOn (Z : ℝ) (f : SchwartzMap Space ℂ) :
   apply ContinuousAt.continuousWithinAt
   fun_prop (disch := assumption)
 
-/-- The charge control survives passage to L², so it is not a one-point artifact. -/
 theorem coulombTestAction_charge_control :
     coulombTestAction 2 coulombControl ≠ coulombTestAction 1 coulombControl := by
   intro h
@@ -215,8 +180,6 @@ theorem coulombTestAction_charge_control :
   have := congrArg (fun x : Space => x 0) hz
   norm_num [EuclideanSpace.single] at this
 
-#check coulombSchwartzOperator
-#check coulombSchwartzOperator_realizes
 example : RealizesCoulomb 1 (coulombSchwartzOperator 1) :=
   coulombSchwartzOperator_realizes 1
 assert_pure_kernel second_lineDeriv_eq

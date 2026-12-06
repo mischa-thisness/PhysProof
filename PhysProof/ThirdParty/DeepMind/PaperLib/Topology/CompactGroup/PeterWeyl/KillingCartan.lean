@@ -34,29 +34,7 @@ import TauCeti.Geometry.Lie.Adjoint.Exponential.Formula
 import TauCeti.Geometry.Lie.Exponential.Generation
 import TauCeti.Geometry.Lie.Subgroup.Center
 
-/-!
-# Complexified Maximal Tori, Killing Root Reflections, and Birkhoff Lie Differentials
-
-This module establishes the Lie-algebraic and root-reflection foundations for outer automorphism
-splitting on center-free compact connected Lie groups:
-
-1. Functorial Lie-algebra equivalences `bAutLieEquiv` induced by `BirkhoffAut L` via automatic
-   smoothness of continuous Lie group automorphisms.
-2. Two-plane orthogonal exponential rotation `Ad_lieExp_twoPlane_rotation` and positive-definiteness
-   plus automorphism invariance of `-killingForm` on center-free compact Lie algebras.
-3. Complexified maximal-torus Cartan subalgebras `complexifiedTorusSubalgebra`, purely imaginary
-   root evaluation `torusWeightIm`, exponential root-space action, and explicit group-level Weyl
-   reflections `exists_weyl_reflection_of_root`.
-
-## Main declarations
-
-- `TopologicalGroup.bAutLieEquiv`
-- `TopologicalGroup.killingForm_neg_posDef_and_aut_invariant`
-- `TopologicalGroup.complexifiedTorusSubalgebra`
-- `TopologicalGroup.isCartanSubalgebra_complexifiedTorusSubalgebra`
-- `TopologicalGroup.torusWeightIm`
-- `TopologicalGroup.exists_weyl_reflection_of_root`
--/
+/-! Complexified Maximal Tori, Killing Root Reflections, and Birkhoff Lie Differentials — This module establishes the Lie-algebraic and root-reflection foundations for outer automorphism. -/
 
 @[expose] public section
 
@@ -75,8 +53,6 @@ attribute [local instance] ContMDiffMul.boundarylessManifold
 
 section BirkhoffAutDifferential
 
-/-- Smooth group automorphism associated to `φ : BirkhoffAut L` on a finite-dimensional smooth real
-Lie group `L`. -/
 def bAutSmoothHom
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {L : Type*} [TopologicalSpace L] [ChartedSpace E L] [Group L] [LieGroup 𝓘(ℝ, E) ∞ L]
@@ -84,8 +60,6 @@ def bAutSmoothHom
   (⟨φ.toContinuousMulEquiv.toMulEquiv.toMonoidHom,
     φ.toContinuousMulEquiv.continuous⟩ : L →ₜ* L).toContMDiffMonoidMorphism 𝓘(ℝ, E) 𝓘(ℝ, E)
 
-/-- Lie algebra automorphism of `LeftInvariantDerivation 𝓘(ℝ, E) L` induced by `φ : BirkhoffAut L`.
--/
 def bAutLieEquiv
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {L : Type*} [TopologicalSpace L] [ChartedSpace E L] [Group L] [LieGroup 𝓘(ℝ, E) ∞ L]
@@ -222,8 +196,6 @@ end BirkhoffAutDifferential
 
 section TwoPlaneAndKilling
 
-/-- Orthogonal 2-plane rotation formula for `Ad (lieExp A)` under an `ad`-invariant symmetric
-positive-definite bilinear form. -/
 theorem Ad_lieExp_twoPlane_rotation
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {G : Type*} [TopologicalSpace G] [ChartedSpace E G] [Group G] [LieGroup 𝓘(ℝ, E) ∞ G]
@@ -337,9 +309,6 @@ theorem Ad_lieExp_twoPlane_rotation
   rw [leftInvariantDerivationLieEquivGroupLieAlgebra_Ad, hexp_eq]
   exact htan
 
-/-- On a compact real Lie algebra with trivial center, `𝔤` is Killing and `-killingForm ℝ 𝔤` is
-symmetric, strictly positive-definite, `ad`-invariant, and invariant under every Lie algebra
-automorphism. -/
 theorem killingForm_neg_posDef_and_aut_invariant
     {𝔤 : Type*} [LieRing 𝔤] [LieAlgebra ℝ 𝔤] [LieAlgebra.IsCompact 𝔤]
     (hcent : LieAlgebra.center ℝ 𝔤 = ⊥) :
@@ -428,7 +397,6 @@ theorem tmulConj_lie {𝔤 : Type*} [LieRing 𝔤] [LieAlgebra ℝ 𝔤] (u v : 
   | add u₁ u₂ hu₁ hu₂ =>
     rw [add_lie, map_add, hu₁, hu₂, map_add, add_lie]
 
-/-- Hermitian squared norm on `ℂ ⊗[ℝ] 𝔤` associated to a bilinear form `BK` on `𝔤`. -/
 def complexBilinNormSq {𝔤 : Type*} [AddCommGroup 𝔤] [Module ℝ 𝔤]
     (BK : LinearMap.BilinForm ℝ 𝔤) (u : ℂ ⊗[ℝ] 𝔤) : ℝ :=
   BK (TauCeti.realPart 𝔤 u) (TauCeti.realPart 𝔤 u) +
@@ -512,7 +480,6 @@ end TwoPlaneAndKilling
 
 section ComplexifiedTorusAndWeylReflections
 
-/-- Complexified Lie subalgebra `(LieHom.baseChange ℂ 𝔱.incl).range` inside `ℂ ⊗[ℝ] 𝔤`. -/
 def complexifiedTorusSubalgebra {𝔤 : Type*} [LieRing 𝔤] [LieAlgebra ℝ 𝔤]
     (𝔱 : LieSubalgebra ℝ 𝔤) : LieSubalgebra ℂ (ℂ ⊗[ℝ] 𝔤) :=
   (LieHom.baseChange ℂ 𝔱.incl).range
@@ -579,9 +546,6 @@ theorem map_complexifiedTorusSubalgebra_baseChange {𝔤 : Type*} [LieRing 𝔤]
     change σ y = _ at hsy
     rw [hsx, hsy, TauCeti.one_tmul_realPart_add_I_tmul_imaginaryPart 𝔤 w]
 
-/-- If `T` is a maximal torus of a Lie group `L` whose Lie algebra `𝔤` admits a symmetric
-positive-definite `ad`-invariant bilinear form `BK`, then the complexification of `Lie(T)` is a
-Cartan subalgebra of `ℂ ⊗[ℝ] 𝔤`. -/
 theorem isCartanSubalgebra_complexifiedTorusSubalgebra
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {L : Type*} [TopologicalSpace L] [ChartedSpace E L] [Group L] [LieGroup 𝓘(ℝ, E) ∞ L]
@@ -641,8 +605,6 @@ theorem isCartanSubalgebra_complexifiedTorusSubalgebra
     exact (hpos_BK ⁅A, Y⁆ hne).ne' h0
   exact (mem_complexifiedTorusSubalgebra_iff 𝔱 z).mpr ⟨hX_mem, hY_mem⟩
 
-/-- Real linear functional `A ↦ Im (α (1 ⊗ A))` on a real Lie subalgebra `𝔱` associated to a weight
-`α` of `complexifiedTorusSubalgebra 𝔱` on `ℂ ⊗[ℝ] 𝔤`. -/
 def torusWeightIm {𝔤 : Type*} [LieRing 𝔤] [LieAlgebra ℝ 𝔤] (𝔱 : LieSubalgebra ℝ 𝔤)
     [FiniteDimensional ℂ (ℂ ⊗[ℝ] 𝔤)]
     [(complexifiedTorusSubalgebra 𝔱).IsCartanSubalgebra]
@@ -913,8 +875,6 @@ theorem Ad_lieExp_baseChange_of_mem_rootSpace
   dsimp only [u, v]
   rw [add_comm (Real.sin θ • u) (Real.cos θ • v)]
 
-/-- Group-level Weyl reflection in `N_L(T)` associated to each root `β` of the complexified maximal
-torus `complexifiedTorusSubalgebra (lieSubalgebraOfSubgroup T)`. -/
 theorem exists_weyl_reflection_of_root
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {L : Type*} [TopologicalSpace L] [ChartedSpace E L] [Group L] [LieGroup 𝓘(ℝ, E) ∞ L]

@@ -16,45 +16,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 import TauCeti.Analysis.SpecialFunctions.Gaussian.Concentration
 
-/-!
-# Limits of KMS States and Strongly Converging $C^*$-Dynamics
-
-This module develops stability of KMS states under simultaneous strong convergence of
-one-parameter $C^*$-dynamics, convergence of inverse temperatures, and weak-* convergence of
-states, together with the construction of limit one-parameter $C^*$-actions from pointwise
-convergence on a norm-dense subset.
-
-## Main declarations
-
-- `CStarAlgebra.tendsto_entireExtension_gaussianSmear_of_tendsto_action_of_tendsto`,
-  `CStarAlgebra.tendsto_entireExtension_gaussianSmear_of_tendsto_action`,
-  `CStarAlgebra.tendsto_gaussianSmear_of_tendsto_action`: norm convergence of Gaussian smearings
-  and their complex-time extensions under strongly converging $C^*$-actions.
-- `CStarAlgebra.isKMSState_of_tendsto_action_of_tendsto`,
-  `CStarAlgebra.isKMSState_of_tendsto_action`,
-  `CStarAlgebra.isKMSState_of_tendsto_action_of_unital`,
-  `CStarAlgebra.isKMSState_of_tendsto_action_nat`: stability of KMS states under converging
-  $C^*$-actions, inverse temperatures, and states.
-- `CStarAlgebra.tendsto_cstarAction_of_dense`,
-  `CStarAlgebra.continuous_limUnder_of_tendstoUniformlyOn`,
-  `CStarAlgebra.cstarActionOfTendstoOnDense`, `CStarAlgebra.cstarActionOfTendstoOnDense_apply`,
-  `CStarAlgebra.tendsto_cstarActionOfTendstoOnDense`,
-  `CStarAlgebra.cstarActionOfUniformCauchyOnDense`,
-  `CStarAlgebra.cstarActionOfUniformCauchyOnDense_apply`,
-  `CStarAlgebra.tendsto_cstarActionOfUniformCauchyOnDense`: construction of a strong limit
-  $C^*$-action from convergence on a dense subset.
-- `CStarAlgebra.tendsto_inner_cstarAction_of_tendsto_hermitian`,
-  `CStarAlgebra.tendsto_gibbsState_of_tendsto_hermitian`,
-  `CStarAlgebra.isKMSState_gibbsState_fin2_limit_witness`: finite-dimensional matrix Gibbs
-  state convergence and non-commuting $2 \times 2$ witness.
-
-## References
-
-- O. Bratteli and D. W. Robinson, *Operator Algebras and Quantum Statistical Mechanics 2*,
-  second edition, Springer, 1997, Proposition 5.3.23.
-- O. Bratteli and D. W. Robinson, *Operator Algebras and Quantum Statistical Mechanics 1*,
-  second edition, Springer, 1987, Section 2.5.3.
--/
+/-! Limits of KMS States and Strongly Converging $C^*$-Dynamics — This module develops stability of KMS states under simultaneous strong convergence of. -/
 
 public section
 
@@ -65,17 +27,12 @@ open scoped ComplexOrder
 
 namespace CStarAlgebra
 
-/-! ### Convergence of Gaussian smearings -/
-
 section GaussianSmearing
 
 variable {A : Type u} [NonUnitalCStarAlgebra A] {ι : Type v} {l : Filter ι}
 variable {α : ι → TauCeti.CStarAction (Multiplicative ℝ) A}
 variable {α₀ : TauCeti.CStarAction (Multiplicative ℝ) A}
 
-/-- Under strong convergence of one-parameter $C^*$-actions along a countably generated filter and
-convergence of complex times `z i → z₀`, the complex-time extensions of Gaussian smearings converge
-in norm. -/
 theorem tendsto_entireExtension_gaussianSmear_of_tendsto_action_of_tendsto
     [l.IsCountablyGenerated]
     (hα : ∀ (t : ℝ) (a : A),
@@ -109,8 +66,6 @@ theorem tendsto_entireExtension_gaussianSmear_of_tendsto_action_of_tendsto
       fun_prop
     exact ((hcont.tendsto z₀).comp hz).smul (hα t a)
 
-/-- Under strong convergence of one-parameter $C^*$-actions along a countably generated filter, the
-complex-time extensions of Gaussian smearings at any fixed `z : ℂ` converge in norm. -/
 theorem tendsto_entireExtension_gaussianSmear_of_tendsto_action
     [l.IsCountablyGenerated]
     (hα : ∀ (t : ℝ) (a : A),
@@ -121,8 +76,6 @@ theorem tendsto_entireExtension_gaussianSmear_of_tendsto_action
       (𝓝 (α₀.entireExtension (α₀.gaussianSmear c a) z)) :=
   tendsto_entireExtension_gaussianSmear_of_tendsto_action_of_tendsto hα tendsto_const_nhds c a
 
-/-- Under strong convergence of one-parameter $C^*$-actions along a countably generated filter,
-Gaussian smearings converge in norm. -/
 theorem tendsto_gaussianSmear_of_tendsto_action
     [l.IsCountablyGenerated]
     (hα : ∀ (t : ℝ) (a : A),
@@ -136,15 +89,11 @@ theorem tendsto_gaussianSmear_of_tendsto_action
 
 end GaussianSmearing
 
-/-! ### Stability of KMS states under strongly converging dynamics -/
-
 section KMSLimit
 
 variable {A : Type u} [NonUnitalCStarAlgebra A] [PartialOrder A]
 variable {ι : Type v} {l : Filter ι}
 
-/-- Joint continuity of evaluation for uniformly bounded pointwise-converging positive linear
-functionals. -/
 private lemma tendsto_eval_of_eventually_opNorm_le_one
     {ω : ι → A →P[ℂ] ℂ} {ω₀ : A →P[ℂ] ℂ}
     (hbound : ∀ᶠ i in l, ‖(ω i : A →L[ℂ] ℂ)‖ ≤ 1)
@@ -170,10 +119,6 @@ variable [StarOrderedRing A]
 variable {α : ι → TauCeti.CStarAction (Multiplicative ℝ) A}
 variable {α₀ : TauCeti.CStarAction (Multiplicative ℝ) A}
 
-/-- **Stability of KMS states under converging dynamics and inverse temperatures.** If `α i → α₀`
-strongly along a countably generated nontrivial filter `l`, `β i → β₀`, the positive functionals
-`ω i` are eventually `β i`-KMS states for `α i`, and `ω i → ω₀` pointwise to a positive functional
-of norm one, then `ω₀` is a `β₀`-KMS state for `α₀`. -/
 theorem isKMSState_of_tendsto_action_of_tendsto
     [l.NeBot] [l.IsCountablyGenerated] {β : ι → ℝ} {β₀ : ℝ}
     {ω : ι → A →P[ℂ] ℂ} {ω₀ : A →P[ℂ] ℂ}
@@ -215,10 +160,6 @@ theorem isKMSState_of_tendsto_action_of_tendsto
   filter_upwards [hω_kms] with i hi
   exact hi.apply_mul_entireExtension_mul_I a ((α i).isEntireAnalytic_gaussianSmear c b)
 
-/-- **Stability of KMS states under converging dynamics at fixed inverse temperature.** If
-`α i → α₀` strongly along a countably generated nontrivial filter `l`, `ω i` is eventually a
-`β`-KMS state for `α i`, and `ω i → ω₀` pointwise to a positive functional of norm one, then `ω₀`
-is a `β`-KMS state for `α₀`. -/
 theorem isKMSState_of_tendsto_action
     [l.NeBot] [l.IsCountablyGenerated] {β : ℝ} {ω : ι → A →P[ℂ] ℂ} {ω₀ : A →P[ℂ] ℂ}
     (hα : ∀ (t : ℝ) (a : A),
@@ -230,7 +171,6 @@ theorem isKMSState_of_tendsto_action
     α₀.IsKMSState β ω₀ :=
   isKMSState_of_tendsto_action_of_tendsto hα tendsto_const_nhds hω_kms hω_lim hnorm
 
-/-- Sequential specialization of `isKMSState_of_tendsto_action` for sequences indexed by `ℕ`. -/
 theorem isKMSState_of_tendsto_action_nat
     {α : ℕ → TauCeti.CStarAction (Multiplicative ℝ) A}
     {α₀ : TauCeti.CStarAction (Multiplicative ℝ) A}
@@ -251,8 +191,6 @@ section KMSLimitUnital
 variable {B : Type u} [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
 variable {ι : Type v} {l : Filter ι}
 
-/-- On a unital $C^*$-algebra, the norm-one condition on the weak-* limit functional `ω₀` is
-automatic from `ω i 1 = 1` and pointwise convergence at `1`. -/
 theorem isKMSState_of_tendsto_action_of_unital
     [l.NeBot] [l.IsCountablyGenerated]
     {α : ι → TauCeti.CStarAction (Multiplicative ℝ) B}
@@ -274,15 +212,11 @@ theorem isKMSState_of_tendsto_action_of_unital
 
 end KMSLimitUnital
 
-/-! ### Constructing a limit $C^*$-action from convergence on a dense subset -/
-
 section ActionLimit
 
 variable {A : Type u} [NonUnitalCStarAlgebra A] {ι : Type v} {l : Filter ι}
 variable {α : ι → TauCeti.CStarAction (Multiplicative ℝ) A}
 
-/-- A family of isometric automorphisms that is Cauchy on a dense set is Cauchy everywhere and
-converges to `limUnder`. -/
 private lemma tendsto_limUnder_of_cauchy_on_dense
     [l.NeBot] {s : Set A} (hs : Dense s)
     (hcauchy : ∀ (t : ℝ), ∀ a ∈ s,
@@ -312,8 +246,6 @@ private lemma tendsto_limUnder_of_cauchy_on_dense
   obtain ⟨y, hy⟩ := CompleteSpace.complete hC
   exact tendsto_nhds_limUnder ⟨y, hy⟩
 
-/-- Pointwise limit automorphisms assembled into a group homomorphism
-`Multiplicative ℝ →* (A ≃⋆ₐ[ℂ] A)`. -/
 private noncomputable def limitMonoidHomOfCauchyOnDense
     [l.NeBot] {s : Set A} (hs : Dense s)
     (hcauchy : ∀ (t : ℝ), ∀ a ∈ s,
@@ -356,9 +288,6 @@ private noncomputable def limitMonoidHomOfCauchyOnDense
       map_one' := StarAlgEquiv.ext hone_act
       map_mul' t₁ t₂ := StarAlgEquiv.ext (hmul_act t₁ t₂) }
 
-/-- If a family of one-parameter $C^*$-actions is pointwise Cauchy along a nontrivial filter on a
-dense subset `s`, then it converges strongly on all of `A` to a group homomorphism
-`Multiplicative ℝ →* (A ≃⋆ₐ[ℂ] A)`. -/
 theorem tendsto_cstarAction_of_dense
     [l.NeBot] {s : Set A} (hs : Dense s)
     (hcauchy : ∀ (t : ℝ), ∀ a ∈ s,
@@ -370,8 +299,6 @@ theorem tendsto_cstarAction_of_dense
   ⟨limitMonoidHomOfCauchyOnDense hs hcauchy,
     fun t a ↦ tendsto_limUnder_of_cauchy_on_dense hs hcauchy (Multiplicative.ofAdd t) a⟩
 
-/-- Uniform convergence of $C^*$-action orbits on every compact interval `[-T, T]` implies
-continuity of the pointwise limit orbit `t ↦ limUnder l (fun i ↦ α i (.ofAdd t) a)`. -/
 theorem continuous_limUnder_of_tendstoUniformlyOn
     [l.NeBot] {a : A} {g : ℝ → A}
     (hg : ∀ T : ℝ, TendstoUniformlyOn
@@ -398,8 +325,6 @@ variable [l.NeBot] {s : Set A} (hs : Dense s)
   (hcont : ∀ a ∈ s,
     Continuous fun t : ℝ ↦ limUnder l (fun i ↦ α i (Multiplicative.ofAdd t) a))
 
-/-- Construct the strong limit $C^*$-action from pointwise convergence on a dense subset `s`
-together with continuity of the limit orbits on `s`. -/
 noncomputable def cstarActionOfTendstoOnDense : TauCeti.CStarAction (Multiplicative ℝ) A := by
   have hcauchy : ∀ (t : ℝ), ∀ a ∈ s,
       Cauchy (Filter.map (fun i ↦ α i (Multiplicative.ofAdd t) a) l) := fun t a ha ↦ by
@@ -431,14 +356,11 @@ noncomputable def cstarActionOfTendstoOnDense : TauCeti.CStarAction (Multiplicat
     _ < ε / 3 + ε / 3 + ε / 3 := by linarith
     _ = ε := by ring
 
-/-- Pointwise evaluation formula for `cstarActionOfTendstoOnDense`. -/
 @[simp]
 theorem cstarActionOfTendstoOnDense_apply (t : Multiplicative ℝ) (a : A) :
     cstarActionOfTendstoOnDense hs hlim hcont t a = limUnder l (fun i ↦ α i t a) := by
   rfl
 
-/-- Every orbit of `α i` converges strongly to the corresponding orbit of
-`cstarActionOfTendstoOnDense`. -/
 theorem tendsto_cstarActionOfTendstoOnDense (t : ℝ) (a : A) :
     Filter.Tendsto (fun i ↦ α i (Multiplicative.ofAdd t) a) l
       (𝓝 (cstarActionOfTendstoOnDense hs hlim hcont (Multiplicative.ofAdd t) a)) := by
@@ -457,8 +379,6 @@ variable [l.NeBot] {s : Set A} (hs : Dense s)
   (huc : ∀ a ∈ s, ∀ T : ℝ, UniformCauchySeqOn
     (fun i (t : ℝ) ↦ α i (Multiplicative.ofAdd t) a) l (Set.Icc (-T) T))
 
-/-- Construct the strong limit $C^*$-action directly when the orbits of `α i` are uniformly Cauchy
-on every compact interval `[-T, T]` for every element of a dense subset `s`. -/
 noncomputable def cstarActionOfUniformCauchyOnDense : TauCeti.CStarAction (Multiplicative ℝ) A :=
   have hlim : ∀ (t : ℝ), ∀ a ∈ s,
       ∃ y : A, Filter.Tendsto (fun i ↦ α i (Multiplicative.ofAdd t) a) l (𝓝 y) := fun t a ha ↦
@@ -470,14 +390,11 @@ noncomputable def cstarActionOfUniformCauchyOnDense : TauCeti.CStarAction (Multi
       (huc a ha T).tendstoUniformlyOn_of_tendsto fun t _ ↦ tendsto_nhds_limUnder (hlim t a ha)
   cstarActionOfTendstoOnDense hs hlim hcont
 
-/-- Pointwise evaluation formula for `cstarActionOfUniformCauchyOnDense`. -/
 @[simp]
 theorem cstarActionOfUniformCauchyOnDense_apply (t : Multiplicative ℝ) (a : A) :
     cstarActionOfUniformCauchyOnDense hs huc t a = limUnder l (fun i ↦ α i t a) := by
   rfl
 
-/-- Every orbit of `α i` converges strongly to the corresponding orbit of
-`cstarActionOfUniformCauchyOnDense`. -/
 theorem tendsto_cstarActionOfUniformCauchyOnDense (t : ℝ) (a : A) :
     Filter.Tendsto (fun i ↦ α i (Multiplicative.ofAdd t) a) l
       (𝓝 (cstarActionOfUniformCauchyOnDense hs huc (Multiplicative.ofAdd t) a)) := by
@@ -491,16 +408,12 @@ end UniformCauchyOnDense
 
 end ActionLimit
 
-/-! ### Finite-dimensional matrix Gibbs witnesses -/
-
 section MatrixWitness
 
 open scoped Matrix.Norms.L2Operator MatrixOrder
 
 variable {m : Type u} [Fintype m] [DecidableEq m] {ι : Type v} {l : Filter ι}
 
-/-- Norm convergence of Hermitian matrices implies strong convergence of their inner one-parameter
-$C^*$-actions. -/
 theorem tendsto_inner_cstarAction_of_tendsto_hermitian
     {H : ι → Matrix m m ℂ} (hH : ∀ i, (H i).IsHermitian)
     {H₀ : Matrix m m ℂ} (hH₀ : H₀.IsHermitian)
@@ -515,8 +428,6 @@ theorem tendsto_inner_cstarAction_of_tendsto_hermitian
 
 variable [Nonempty m]
 
-/-- Norm convergence of Hermitian matrices `H i → H₀` and inverse temperatures `β i → β₀` implies
-pointwise convergence of the corresponding Gibbs states. -/
 theorem tendsto_gibbsState_of_tendsto_hermitian
     {H : ι → Matrix m m ℂ} (hH : ∀ i, (H i).IsHermitian)
     {H₀ : Matrix m m ℂ} (hH₀ : H₀.IsHermitian) {β : ι → ℝ} {β₀ : ℝ}
@@ -533,11 +444,6 @@ theorem tendsto_gibbsState_of_tendsto_hermitian
   exact ((htr.tendsto _).comp (hexp.mul tendsto_const_nhds)).div ((htr.tendsto _).comp hexp)
     hH₀β.trace_exp_pos.ne'
 
-/-- Concrete non-commuting $2 \times 2$ witness instantiating `isKMSState_of_tendsto_action_nat`
-for the Pauli-$Z$ Hamiltonian perturbed by `((n + 1)⁻¹)` times Pauli-$X$: the sequence of inner
-dynamics converges strongly to the Pauli-$Z$ dynamics, the perturbed Hamiltonians do not commute
-with the limit Hamiltonian, and the limit of the perturbed Gibbs states is a `β`-KMS state of the
-limit dynamics. -/
 theorem isKMSState_gibbsState_fin2_limit_witness (β : ℝ) :
     let H₀ : Matrix (Fin 2) (Fin 2) ℂ :=
       Matrix.of fun i j ↦ if i = j then (if i = 0 then (1 : ℂ) else -1) else 0

@@ -24,61 +24,7 @@ module
 public import PhysProof.ThirdParty.DeepMind.ConstructorTheory.ConceivableTasks
 public import Mathlib.Logic.Equiv.Set
 
-/-!
-# Substrates, Task-Inducing Processes, and Possible Tasks
-
-This module formalizes choices of substrates, task-inducing processes, and possible tasks from
-Section 3 (Definitions 3.1–3.3 and Proposition 3.4) of Gogioso, Wang-Maścianica, Waseem, Scandolo,
-and Coecke, *Constructor Theory as Process Theory* (`arXiv:2401.05364v1`, lines 358–446), under
-standard Lean axioms.
-
-The categorical packaging of `PossibleTaskCat` and the `RelSubSMC` specialization to concrete
-set-based process theories live in `Papers.arxiv_2401_05364.PossibleTaskCategories`.
-
-## Main declarations
-
-* `ProcessState`, `applyProcess`, `tensorState`: states `𝟙_ C ⟶ H` in a monoidal category `C`,
-  action of processes on states, and parallel composition via `(λ_ (𝟙_ C)).inv ≫ (ρ ⊗ₘ σ)`,
-  together with functoriality, braiding, associator, and unitor coherence laws.
-* `ChoiceOfSubstrates`, `ChoiceOfSubstrates.Substrate`, `ChoiceOfSubstrates.StateType`,
-  `ChoiceOfSubstrates.stateObj`, `ChoiceOfSubstrates.unitStateEquiv`,
-  `ChoiceOfSubstrates.tensorStateEquiv`, `ChoiceOfSubstrates.unitStateRelIso`,
-  `ChoiceOfSubstrates.tensorStateRelIso`: choices of substrates `(C, Σ, Γ)` in an arbitrary
-  symmetric monoidal category `C` and canonical product equivalences and `RelCat` isomorphisms on
-  substrate state spaces.
-* `IsTaskInducing`, `inducedTask`, `inducedTensorTask`: task-inducing processes (`∀ ρ ∈ Γ_H,
-  ρ ≫ f ∈ Γ_K`), closure under symmetric monoidal operations, and the induced functional tasks
-  `⌊f⌋` on single and composite substrate state spaces.
-* `RealizesTaskWithConstructor`, `PreservesConstructorAttr`, `IsPossibleTask`: diagrammatic
-  `RelCat` definitions of constructor-mediated task realization and constructor attribute
-  preservation, their equivalence with statewise characterizations
-  (`realizesTaskWithConstructor_iff`, `preservesConstructorAttr_iff`,
-  `isPossibleTask_iff_statewise`), and unconditional closure under all symmetric monoidal
-  operations (`IsPossibleTask.of_isTaskInducing`, `IsPossibleTask.id`, `IsPossibleTask.braiding`,
-  `IsPossibleTask.associator_hom`, `IsPossibleTask.associator_inv`,
-  `IsPossibleTask.leftUnitor_hom`, `IsPossibleTask.leftUnitor_inv`,
-  `IsPossibleTask.rightUnitor_hom`, `IsPossibleTask.rightUnitor_inv`, `IsPossibleTask.comp`,
-  `IsPossibleTask.tensor`).
-
-## Source correspondence
-
-* Section 3, Definition 3.1 (lines 362–370): `ProcessState`, `tensorState`, `ChoiceOfSubstrates`,
-  `ChoiceOfSubstrates.unitStateEquiv`, `ChoiceOfSubstrates.tensorStateEquiv`,
-  `ChoiceOfSubstrates.unitStateRelIso`, and `ChoiceOfSubstrates.tensorStateRelIso`.
-* Section 3, Definition 3.2 (lines 374–384): `applyProcess`, `IsTaskInducing`, `inducedTask`, and
-  `inducedTensorTask`.
-* Section 3, Definition 3.3 (lines 386–423): `RealizesTaskWithConstructor` (`\tikzfig{def28}`,
-  lines 397–409), `PreservesConstructorAttr` (`\tikzfig{def282}`, lines 411–420),
-  `realizesTaskWithConstructor_iff`, `preservesConstructorAttr_iff`, `IsPossibleTask`, and
-  `isPossibleTask_iff_statewise`.
-* Section 3, Proposition 3.4 (lines 427–445, closure laws): `IsPossibleTask.id`
-  (`\tikzfig{idtask}`), `IsPossibleTask.braiding` (`\tikzfig{swaptask}`), `IsPossibleTask.comp`
-  (`\tikzfig{seqtaskcomp}`), and `IsPossibleTask.tensor` (`\tikzfig{partaskcomp}`).
-
-## Formalization Notes
-
-None in Section 3.
--/
+/-! Substrates, Task-Inducing Processes, and Possible Tasks — This module formalizes choices of substrates, task-inducing processes, and possible tasks from. -/
 
 public section
 
@@ -88,15 +34,9 @@ open CategoryTheory MonoidalCategory
 
 universe v u
 
-/-! ### Process States and Parallel Composition of States -/
-
-/-- A state of an object `H` in a monoidal category `C` is a morphism `𝟙_ C ⟶ H` from the
-monoidal unit. -/
 abbrev ProcessState (C : Type u) [Category.{v} C] [MonoidalCategory C] (H : C) : Type v :=
   𝟙_ C ⟶ H
 
-/-- Action of a process `f : H ⟶ K` on a state `ρ : ProcessState C H` by diagram-order
-post-composition `ρ ≫ f`. -/
 def applyProcess {C : Type u} [Category.{v} C] [MonoidalCategory C] {H K : C}
     (f : H ⟶ K) (ρ : ProcessState C H) : ProcessState C K := ρ ≫ f
 
@@ -110,8 +50,6 @@ theorem applyProcess_def {C : Type u} [Category.{v} C] [MonoidalCategory C] {H K
     {H K L : C} (f : H ⟶ K) (g : K ⟶ L) (ρ : ProcessState C H) :
     applyProcess (f ≫ g) ρ = applyProcess g (applyProcess f ρ) := (Category.assoc ρ f g).symm
 
-/-- Parallel composition of states `ρ : ProcessState C H` and `σ : ProcessState C K` in a monoidal
-category `C`, given by `(λ_ (𝟙_ C)).inv ≫ (ρ ⊗ₘ σ) : 𝟙_ C ⟶ H ⊗ K`. -/
 @[expose] def tensorState {C : Type u} [Category.{v} C] [MonoidalCategory C] {H K : C}
     (ρ : ProcessState C H) (σ : ProcessState C K) : ProcessState C (H ⊗ K) :=
   (λ_ (𝟙_ C)).inv ≫ (ρ ⊗ₘ σ)
@@ -120,14 +58,12 @@ theorem tensorState_def {C : Type u} [Category.{v} C] [MonoidalCategory C] {H K 
     (ρ : ProcessState C H) (σ : ProcessState C K) :
     tensorState ρ σ = (λ_ (𝟙_ C)).inv ≫ (ρ ⊗ₘ σ) := by rfl
 
-/-- Parallel composition of states commutes with parallel composition of processes. -/
 @[reassoc] theorem tensorState_comp_tensorHom {C : Type u} [Category.{v} C] [MonoidalCategory C]
     {H₁ H₂ K₁ K₂ : C} (ρ : ProcessState C H₁) (σ : ProcessState C H₂)
     (f : H₁ ⟶ K₁) (g : H₂ ⟶ K₂) :
     tensorState ρ σ ≫ (f ⊗ₘ g) = tensorState (ρ ≫ f) (σ ≫ g) := by
   rw [tensorState, tensorState, Category.assoc, tensorHom_comp_tensorHom]
 
-/-- Post-composing a product state `tensorState ρ σ` with the braiding swaps its factors. -/
 @[reassoc] theorem tensorState_braiding {C : Type u} [Category.{v} C] [MonoidalCategory C]
     [BraidedCategory C] {H K : C} (ρ : ProcessState C H) (σ : ProcessState C K) :
     tensorState ρ σ ≫ (β_ H K).hom = tensorState σ ρ := by
@@ -135,7 +71,6 @@ theorem tensorState_def {C : Type u} [Category.{v} C] [MonoidalCategory C] {H K 
   rw [tensorState, tensorState, Category.assoc, BraidedCategory.braiding_naturality,
     ← Category.assoc, leftUnitor_inv_braiding, hunit]
 
-/-- Associativity of `tensorState` under the forward associator `(α_ H K L).hom`. -/
 @[reassoc] theorem tensorState_associator_hom {C : Type u} [Category.{v} C] [MonoidalCategory C]
     {H K L : C} (ρ : ProcessState C H) (σ : ProcessState C K) (τ : ProcessState C L) :
     tensorState (tensorState ρ σ) τ ≫ (α_ H K L).hom = tensorState ρ (tensorState σ τ) := by
@@ -154,56 +89,39 @@ theorem tensorState_def {C : Type u} [Category.{v} C] [MonoidalCategory C] {H K 
     _ = tensorState ρ (tensorState σ τ) := by
         rw [hunit, Category.assoc, ← hright, tensorState, tensorState]
 
-/-- Associativity of `tensorState` under the inverse associator `(α_ H K L).inv`. -/
 @[reassoc] theorem tensorState_associator_inv {C : Type u} [Category.{v} C] [MonoidalCategory C]
     {H K L : C} (ρ : ProcessState C H) (σ : ProcessState C K) (τ : ProcessState C L) :
     tensorState ρ (tensorState σ τ) ≫ (α_ H K L).inv = tensorState (tensorState ρ σ) τ := by
   rw [← tensorState_associator_hom ρ σ τ, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
-/-- Left unitality of `tensorState` with the unit state `𝟙 (𝟙_ C)`. -/
 @[simp, reassoc] theorem tensorState_id_left {C : Type u} [Category.{v} C] [MonoidalCategory C]
     {H : C} (ρ : ProcessState C H) : tensorState (𝟙 (𝟙_ C)) ρ ≫ (λ_ H).hom = ρ := by
   rw [tensorState, Category.assoc, id_tensorHom, leftUnitor_naturality, Iso.inv_hom_id_assoc]
 
-/-- Right unitality of `tensorState` with the unit state `𝟙 (𝟙_ C)`. -/
 @[simp, reassoc] theorem tensorState_id_right {C : Type u} [Category.{v} C] [MonoidalCategory C]
     {H : C} (ρ : ProcessState C H) : tensorState ρ (𝟙 (𝟙_ C)) ≫ (ρ_ H).hom = ρ := by
   have hunit : (λ_ (𝟙_ C)).inv ≫ (ρ_ (𝟙_ C)).hom = 𝟙 (𝟙_ C) := by monoidal
   rw [tensorState, Category.assoc, tensorHom_id, rightUnitor_naturality, ← Category.assoc,
     hunit, Category.id_comp]
 
-/-- Post-composing a state `ρ` with `(λ_ H).inv` produces `tensorState (𝟙 (𝟙_ C)) ρ`. -/
 theorem comp_leftUnitor_inv_eq_tensorState {C : Type u} [Category.{v} C] [MonoidalCategory C]
     {H : C} (ρ : ProcessState C H) : ρ ≫ (λ_ H).inv = tensorState (𝟙 (𝟙_ C)) ρ := by
   conv_lhs => rw [← tensorState_id_left ρ]
   rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
-/-- Post-composing a state `ρ` with `(ρ_ H).inv` produces `tensorState ρ (𝟙 (𝟙_ C))`. -/
 theorem comp_rightUnitor_inv_eq_tensorState {C : Type u} [Category.{v} C] [MonoidalCategory C]
     {H : C} (ρ : ProcessState C H) : ρ ≫ (ρ_ H).inv = tensorState ρ (𝟙 (𝟙_ C)) := by
   conv_lhs => rw [← tensorState_id_right ρ]
   rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
-/-! ### Choice of Substrates -/
-
-/-- A choice of substrates `(C, Σ, Γ)` in a symmetric monoidal category `C` consists of a monoidal
-collection `substrates` of objects (`I ∈ Σ` and `H ⊗ K ∈ Σ`) together with a family `stateSet` of
-distinguished state sets `Γ_H ⊆ ProcessState C H.obj` satisfying `Γ_I = {𝟙 (𝟙_ C)}` and
-bijectively identifying `Γ_{H ⊗ K}` with `Γ_H × Γ_K` under `tensorState`. -/
 structure ChoiceOfSubstrates (C : Type u) [Category.{v} C] [MonoidalCategory C]
     [SymmetricCategory C] where
-  /-- Predicate `Σ` selecting the substrates among the objects of `C`. -/
   substrates : ObjectProperty C
-  /-- Closure of `substrates` under the monoidal unit and tensor product. -/
   substratesMonoidal : substrates.IsMonoidal
-  /-- Distinguished set `Γ_H` of substrate states for each substrate `H`. -/
   stateSet : ∀ (H : substrates.FullSubcategory), Set (ProcessState C H.obj)
-  /-- The state set of the unit substrate consists solely of the identity on `𝟙_ C`. -/
   stateSet_unit : stateSet (𝟙_ substrates.FullSubcategory) = {𝟙 (𝟙_ C)}
-  /-- The state set of `H ⊗ K` is the image of `stateSet H ×ˢ stateSet K` under `tensorState`. -/
   stateSet_tensor : ∀ (H K : substrates.FullSubcategory),
     stateSet (H ⊗ K) = Set.image2 tensorState (stateSet H) (stateSet K)
-  /-- `tensorState` is injective on `stateSet H ×ˢ stateSet K`, giving `Γ_{H ⊗ K} ≃ Γ_H × Γ_K`. -/
   tensorState_injOn : ∀ (H K : substrates.FullSubcategory),
     Set.InjOn (fun p : ProcessState C H.obj × ProcessState C K.obj => tensorState p.1 p.2)
       (stateSet H ×ˢ stateSet K)
@@ -217,13 +135,10 @@ section General
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [SymmetricCategory C]
   (S : ChoiceOfSubstrates C)
 
-/-- The full symmetric monoidal subcategory of substrates `Σ` in `C`. -/
 abbrev Substrate : Type u := S.substrates.FullSubcategory
 
-/-- The type `↥(S.stateSet H)` of substrate states of `H : S.Substrate`. -/
 abbrev StateType (H : S.Substrate) : Type v := ↥(S.stateSet H)
 
-/-- The object of `RelCat.{v}` representing the state space `Γ_H` of a substrate `H`. -/
 abbrev stateObj (H : S.Substrate) : RelCat.{v} := ofType (S.StateType H)
 
 theorem mem_stateSet_unit_iff (ρ : ProcessState C (𝟙_ S.Substrate).obj) :
@@ -250,7 +165,6 @@ theorem tensorState_inj_of_mem {H K : S.Substrate}
   Prod.ext_iff.mp (S.tensorState_injOn H K (x₁ := (ρ₁, σ₁)) (x₂ := (ρ₂, σ₂))
     ⟨hρ₁, hσ₁⟩ ⟨hρ₂, hσ₂⟩ heq)
 
-/-- Canonical equivalence `PUnit.{v + 1} ≃ Γ_I` witnessing `Γ_I = 1`. -/
 @[expose] def unitStateEquiv : PUnit.{v + 1} ≃ S.StateType (𝟙_ S.Substrate) where
   toFun _ := ⟨𝟙 (𝟙_ C), S.id_mem_stateSet_unit⟩
   invFun _ := PUnit.unit
@@ -273,7 +187,6 @@ private theorem tensorState_bijOn (H K : S.Substrate) :
    fun τ hτ => let ⟨ρ, hρ, σ, hσ, h⟩ := (S.mem_stateSet_tensor_iff τ).mp hτ
      ⟨(ρ, σ), ⟨hρ, hσ⟩, h⟩⟩
 
-/-- Canonical equivalence `Γ_H × Γ_K ≃ Γ_{H ⊗ K}` induced by `tensorState`. -/
 noncomputable def tensorStateEquiv (H K : S.Substrate) :
     S.StateType H × S.StateType K ≃ S.StateType (H ⊗ K) :=
   (Equiv.Set.prod (S.stateSet H) (S.stateSet K)).symm.trans (S.tensorState_bijOn H K).equiv
@@ -292,7 +205,6 @@ theorem tensorState_coe_inj {H K : S.Substrate} {p q : S.StateType H × S.StateT
   rw [← S.tensorStateEquiv_apply_coe H K p, ← S.tensorStateEquiv_apply_coe H K q,
     ← Subtype.ext_iff, (S.tensorStateEquiv H K).injective.eq_iff]
 
-/-- Canonical isomorphism `𝟙_ RelCat.{v} ≅ S.stateObj (𝟙_ S.Substrate)` in `RelCat.{v}`. -/
 @[expose] def unitStateRelIso : 𝟙_ RelCat.{v} ≅ S.stateObj (𝟙_ S.Substrate) :=
   RelCat.graphFunctor.mapIso S.unitStateEquiv.toIso
 
@@ -306,7 +218,6 @@ theorem tensorState_coe_inj {H K : S.Substrate} {p q : S.StateType H × S.StateT
     (u : PUnit.{v + 1}) : (ρ, u) ∈ S.unitStateRelIso.inv.rel :=
   Subsingleton.elim PUnit.unit u
 
-/-- Canonical isomorphism `S.stateObj H ⊗ S.stateObj K ≅ S.stateObj (H ⊗ K)` in `RelCat.{v}`. -/
 noncomputable def tensorStateRelIso (H K : S.Substrate) :
     S.stateObj H ⊗ S.stateObj K ≅ S.stateObj (H ⊗ K) :=
   RelCat.graphFunctor.mapIso (S.tensorStateEquiv H K).toIso
@@ -327,15 +238,11 @@ end General
 
 end ChoiceOfSubstrates
 
-/-! ### Task-Inducing Processes and Induced Tasks -/
-
 section TaskInducing
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [SymmetricCategory C]
   (S : ChoiceOfSubstrates C)
 
-/-- A process `f : H.obj ⟶ K.obj` between substrates `H, K` is *task-inducing* if post-composition
-with `f` maps every state in `S.stateSet H` into `S.stateSet K`. -/
 def IsTaskInducing (H K : S.Substrate) (f : H.obj ⟶ K.obj) : Prop :=
   ∀ ρ ∈ S.stateSet H, ρ ≫ f ∈ S.stateSet K
 
@@ -418,8 +325,6 @@ theorem IsTaskInducing.rightUnitor_inv (H : S.Substrate) :
   fun ρ hρ => comp_rightUnitor_inv_eq_tensorState ρ ▸
     S.tensorState_mem_stateSet hρ S.id_mem_stateSet_unit
 
-/-- The functional task `⌊f⌋ : Γ_H ⟶ Γ_K` in `RelCat` induced by a task-inducing process
-`f : H.obj ⟶ K.obj`. -/
 def inducedTask (H K : S.Substrate) (f : H.obj ⟶ K.obj) (hf : IsTaskInducing S H K f) :
     S.stateObj H ⟶ S.stateObj K :=
   RelCat.graphFunctor.map
@@ -462,8 +367,6 @@ theorem isTotalDeterministic_inducedTask (H K : S.Substrate) (f : H.obj ⟶ K.ob
   rw [← Category.assoc, (mem_inducedTask_rel S H K f hf ρ σ).mp h₁,
     (mem_inducedTask_rel S K L g hg σ τ).mp h₂]
 
-/-- The induced task `Γ_{H₁} ⊗ Γ_{H₂} ⟶ Γ_{K₁} ⊗ Γ_{K₂}` of a task-inducing process
-`f : (H₁ ⊗ H₂).obj ⟶ (K₁ ⊗ K₂).obj`, transported across `tensorStateRelIso`. -/
 noncomputable def inducedTensorTask (H₁ H₂ K₁ K₂ : S.Substrate)
     (f : (H₁ ⊗ H₂).obj ⟶ (K₁ ⊗ K₂).obj) (hf : IsTaskInducing S (H₁ ⊗ H₂) (K₁ ⊗ K₂) f) :
     S.stateObj H₁ ⊗ S.stateObj H₂ ⟶ S.stateObj K₁ ⊗ S.stateObj K₂ :=
@@ -502,16 +405,11 @@ theorem isTotalDeterministic_inducedTensorTask (H₁ H₂ K₁ K₂ : S.Substrat
 
 end TaskInducing
 
-/-! ### Possible Tasks: Diagrammatic and Statewise Formulations -/
-
 section PossibleTasks
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [SymmetricCategory C]
   (S : ChoiceOfSubstrates C)
 
-/-- Diagrammatic condition that a task-inducing process `f : (H ⊗ W).obj ⟶ (K ⊗ W).obj` with
-constructor attribute `P ⊆ Γ_W` realizes `A : Γ_H ⟶ Γ_K` by pre-conditioning against `P` and
-discarding the constructor output (`(id_{Γ_K} × ε_{Γ_W}) ∘ ⌊f⌋ ∘ (id_{Γ_H} × P) = A`). -/
 def RealizesTaskWithConstructor (H K W : S.Substrate) (P : Set (S.StateType W))
     (f : (H ⊗ W).obj ⟶ (K ⊗ W).obj) (hf : IsTaskInducing S (H ⊗ W) (K ⊗ W) f)
     (A : S.stateObj H ⟶ S.stateObj K) : Prop :=
@@ -523,8 +421,6 @@ theorem realizesTaskWithConstructor_def (H K W : S.Substrate) (P : Set (S.StateT
     RealizesTaskWithConstructor S H K W P f hf A ↔
       postcondDiscardTask (precondTask (inducedTensorTask S H W K W f hf) P) = A := Iff.rfl
 
-/-- Equivalence of `RealizesTaskWithConstructor` with simultaneous pre/post-conditioning against
-`P` and `Set.univ`. -/
 theorem realizesTaskWithConstructor_iff_prePostcondTask (H K W : S.Substrate)
     (P : Set (S.StateType W)) (f : (H ⊗ W).obj ⟶ (K ⊗ W).obj)
     (hf : IsTaskInducing S (H ⊗ W) (K ⊗ W) f) (A : S.stateObj H ⟶ S.stateObj K) :
@@ -545,8 +441,6 @@ private theorem mem_realized_rel_iff (H K W : S.Substrate) (P : Set (S.StateType
   · exact ⟨γ', (mem_precondTask_rel _ P ρ (ρ', γ')).mpr
       ⟨γ, hγ, (mem_inducedTensorTask_rel S H W K W f hf ρ γ ρ' γ').mpr heq⟩⟩
 
-/-- Equivalence of the diagrammatic `RelCat` definition `RealizesTaskWithConstructor` with the
-statewise formula `(ρ, ρ') ∈ A.rel ↔ ∃ γ ∈ P, ∃ γ' ∈ Γ_W, f(ρ ⊗ γ) = ρ' ⊗ γ'`. -/
 theorem realizesTaskWithConstructor_iff (H K W : S.Substrate) (P : Set (S.StateType W))
     (f : (H ⊗ W).obj ⟶ (K ⊗ W).obj) (hf : IsTaskInducing S (H ⊗ W) (K ⊗ W) f)
     (A : S.stateObj H ⟶ S.stateObj K) :
@@ -560,9 +454,6 @@ theorem realizesTaskWithConstructor_iff (H K W : S.Substrate) (P : Set (S.StateT
   rintro rfl ρ ρ'
   exact mem_realized_rel_iff S H K W P f hf ρ ρ'
 
-/-- Diagrammatic condition in `RelCat` that the induced task `⌊f⌋` preserves the constructor
-attribute `P ⊆ Γ_W` regardless of the substrate input and output
-(`(ε_{Γ_K} × id_{Γ_W}) ∘ ⌊f⌋ ∘ (η_{Γ_H} × P) ⊆ P`). -/
 def PreservesConstructorAttr (H K W : S.Substrate) (P : Set (S.StateType W))
     (f : (H ⊗ W).obj ⟶ (K ⊗ W).obj) (hf : IsTaskInducing S (H ⊗ W) (K ⊗ W) f) : Prop :=
   ((λ_ (𝟙_ RelCat.{v})).inv ≫
@@ -580,9 +471,6 @@ theorem preservesConstructorAttr_def (H K W : S.Substrate) (P : Set (S.StateType
         (discardMap (S.stateObj K) ⊗ₘ 𝟙 (S.stateObj W)) ≫
         (λ_ (S.stateObj W)).hom).rel ⊆ (attrRel P).rel := Iff.rfl
 
-/-- Equivalence of the diagrammatic `RelCat` inclusion `PreservesConstructorAttr` with the
-statewise preservation condition that whenever `γ ∈ P` and `f(ρ ⊗ γ) = ρ' ⊗ γ'`, one has `γ' ∈ P`.
--/
 theorem preservesConstructorAttr_iff (H K W : S.Substrate) (P : Set (S.StateType W))
     (f : (H ⊗ W).obj ⟶ (K ⊗ W).obj) (hf : IsTaskInducing S (H ⊗ W) (K ⊗ W) f) :
     PreservesConstructorAttr S H K W P f hf ↔
@@ -615,9 +503,6 @@ theorem preservesConstructorAttr_iff (H K W : S.Substrate) (P : Set (S.StateType
     subst hγ₁₂ hγ₂'
     exact (mem_attrRel_rel P u γ₁).mpr (hpres ρ γ hγ ρ' γ₁ heq)
 
-/-- Simplified statewise characterization of `PreservesConstructorAttr` exploiting that `f` is
-task-inducing: for every `ρ : Γ_H` and `γ ∈ P`, the unique constructor output component of
-`ρ.1 ⊗ γ.1 ≫ f` belongs to `P`. -/
 theorem preservesConstructorAttr_iff_forall_input (H K W : S.Substrate) (P : Set (S.StateType W))
     (f : (H ⊗ W).obj ⟶ (K ⊗ W).obj) (hf : IsTaskInducing S (H ⊗ W) (K ⊗ W) f) :
     PreservesConstructorAttr S H K W P f hf ↔
@@ -639,9 +524,6 @@ theorem preservesConstructorAttr_iff_forall_input (H K W : S.Substrate) (P : Set
       (S.tensorStateEquiv_symm_eq_iff K W _ ρ' γ').mpr heq
     simpa [hsymm] using h ρ γ hγ
 
-/-- A task `A : S.stateObj H ⟶ S.stateObj K` is *possible* under the choice of substrates `S` if
-there exist a constructor substrate `W`, an attribute `P ⊆ Γ_W`, and a task-inducing process
-`f : (H ⊗ W).obj ⟶ (K ⊗ W).obj` that realizes `A` and preserves `P`. -/
 def IsPossibleTask (H K : S.Substrate) (A : S.stateObj H ⟶ S.stateObj K) : Prop :=
   ∃ (W : S.Substrate) (P : Set (S.StateType W)) (f : (H ⊗ W).obj ⟶ (K ⊗ W).obj)
     (hf : IsTaskInducing S (H ⊗ W) (K ⊗ W) f),
@@ -654,8 +536,6 @@ theorem isPossibleTask_def (H K : S.Substrate) (A : S.stateObj H ⟶ S.stateObj 
         RealizesTaskWithConstructor S H K W P f hf A ∧
           PreservesConstructorAttr S H K W P f hf := Iff.rfl
 
-/-- Statewise characterization of `IsPossibleTask` combining `realizesTaskWithConstructor_iff` and
-`preservesConstructorAttr_iff`. -/
 theorem isPossibleTask_iff_statewise (H K : S.Substrate) (A : S.stateObj H ⟶ S.stateObj K) :
     IsPossibleTask S H K A ↔
       ∃ (W : S.Substrate) (P : Set (S.StateType W)) (f : (H ⊗ W).obj ⟶ (K ⊗ W).obj),
@@ -671,8 +551,6 @@ theorem isPossibleTask_iff_statewise (H K : S.Substrate) (A : S.stateObj H ⟶ S
 
 end PossibleTasks
 
-/-! ### Closure of Possible Tasks Under Symmetric Monoidal Structure -/
-
 namespace IsPossibleTask
 
 section Closure
@@ -680,9 +558,6 @@ section Closure
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [SymmetricCategory C]
   {S : ChoiceOfSubstrates C}
 
-/-- Every task directly induced by a task-inducing process `g : H.obj ⟶ K.obj` is possible, using
-the trivial constructor `W := 𝟙_ S.Substrate`, attribute `P := Set.univ`, and process
-`(ρ_ H.obj).hom ≫ g ≫ (ρ_ K.obj).inv`. -/
 theorem of_isTaskInducing {H K : S.Substrate} (g : H.obj ⟶ K.obj)
     (hg : IsTaskInducing S H K g) : IsPossibleTask S H K (inducedTask S H K g hg) := by
   let W : S.Substrate := 𝟙_ S.Substrate
@@ -706,14 +581,11 @@ theorem of_isTaskInducing {H K : S.Substrate} (g : H.obj ⟶ K.obj)
       ← Category.assoc, ← comp_rightUnitor_inv_eq_tensorState] at heq
     exact (cancel_mono (ρ_ K.obj).inv).mp heq
 
-/-- Identity tasks `𝟙 (S.stateObj H)` are possible for every substrate `H`. -/
 theorem id (S : ChoiceOfSubstrates C) (H : S.Substrate) :
     IsPossibleTask S H H (𝟙 (S.stateObj H)) :=
   inducedTask_id S H ▸ of_isTaskInducing (S := S) (H := H) (K := H) (𝟙 H.obj)
     (IsTaskInducing.id S H)
 
-/-- Braiding (swap) tasks `(S.tensorStateRelIso H K).inv ≫ β ≫ (S.tensorStateRelIso K H).hom` on
-composite substrates are possible. -/
 theorem braiding (S : ChoiceOfSubstrates C) (H K : S.Substrate) :
     IsPossibleTask S (H ⊗ K) (K ⊗ H)
       ((S.tensorStateRelIso H K).inv ≫
@@ -744,7 +616,6 @@ theorem braiding (S : ChoiceOfSubstrates C) (H K : S.Substrate) :
       (σ, ρ), (mem_braiding_hom_rel (S.stateObj H) (S.stateObj K) ρ σ σ ρ).mpr ⟨rfl, rfl⟩,
       (S.mem_tensorStateRelIso_hom_rel K H (σ, ρ) _).mpr rfl⟩
 
-/-- Forward associator tasks on composite substrates are possible. -/
 theorem associator_hom (S : ChoiceOfSubstrates C) (H K L : S.Substrate) :
     IsPossibleTask S ((H ⊗ K) ⊗ L) (H ⊗ (K ⊗ L))
       ((S.tensorStateRelIso (H ⊗ K) L).inv ≫
@@ -804,7 +675,6 @@ theorem associator_hom (S : ChoiceOfSubstrates C) (H K L : S.Substrate) :
         ⟨rfl, (S.mem_tensorStateRelIso_hom_rel K L (σ, τ) _).mpr rfl⟩,
       (S.mem_tensorStateRelIso_hom_rel H (K ⊗ L) _ _).mpr rfl⟩
 
-/-- Inverse associator tasks on composite substrates are possible. -/
 theorem associator_inv (S : ChoiceOfSubstrates C) (H K L : S.Substrate) :
     IsPossibleTask S (H ⊗ (K ⊗ L)) ((H ⊗ K) ⊗ L)
       ((S.tensorStateRelIso H (K ⊗ L)).inv ≫
@@ -864,7 +734,6 @@ theorem associator_inv (S : ChoiceOfSubstrates C) (H K L : S.Substrate) :
         ⟨(S.mem_tensorStateRelIso_hom_rel H K (ρ, σ) _).mpr rfl, rfl⟩,
       (S.mem_tensorStateRelIso_hom_rel (H ⊗ K) L _ _).mpr rfl⟩
 
-/-- Forward left-unitor tasks on substrates are possible. -/
 theorem leftUnitor_hom (S : ChoiceOfSubstrates C) (H : S.Substrate) :
     IsPossibleTask S (𝟙_ S.Substrate ⊗ H) H
       ((S.tensorStateRelIso (𝟙_ S.Substrate) H).inv ≫
@@ -896,7 +765,6 @@ theorem leftUnitor_hom (S : ChoiceOfSubstrates C) (H : S.Substrate) :
         ⟨S.mem_unitStateRelIso_inv_rel u PUnit.unit, rfl⟩,
       (mem_leftUnitor_hom_rel (S.stateObj H) PUnit.unit ρ ρ).mpr rfl⟩
 
-/-- Inverse left-unitor tasks on substrates are possible. -/
 theorem leftUnitor_inv (S : ChoiceOfSubstrates C) (H : S.Substrate) :
     IsPossibleTask S H (𝟙_ S.Substrate ⊗ H)
       ((λ_ (S.stateObj H)).inv ≫
@@ -931,7 +799,6 @@ theorem leftUnitor_inv (S : ChoiceOfSubstrates C) (H : S.Substrate) :
       (S.mem_tensorStateRelIso_hom_rel (𝟙_ S.Substrate) H (u, ρ) _).mpr
         (by rw [ChoiceOfSubstrates.tensorStateEquiv_apply_coe, hu]; exact heq)⟩
 
-/-- Forward right-unitor tasks on substrates are possible. -/
 theorem rightUnitor_hom (S : ChoiceOfSubstrates C) (H : S.Substrate) :
     IsPossibleTask S (H ⊗ 𝟙_ S.Substrate) H
       ((S.tensorStateRelIso H (𝟙_ S.Substrate)).inv ≫
@@ -963,7 +830,6 @@ theorem rightUnitor_hom (S : ChoiceOfSubstrates C) (H : S.Substrate) :
         ⟨rfl, S.mem_unitStateRelIso_inv_rel u PUnit.unit⟩,
       (mem_rightUnitor_hom_rel (S.stateObj H) ρ PUnit.unit ρ).mpr rfl⟩
 
-/-- Inverse right-unitor tasks on substrates are possible. -/
 theorem rightUnitor_inv (S : ChoiceOfSubstrates C) (H : S.Substrate) :
     IsPossibleTask S H (H ⊗ 𝟙_ S.Substrate)
       ((ρ_ (S.stateObj H)).inv ≫
@@ -1033,8 +899,6 @@ private theorem seqProcess_eval {H K L W₁ W₂ : C}
           tensorState_associator_hom, ← id_tensorHom, tensorState_comp_tensorHom,
           Category.comp_id, tensorState_braiding]
 
-/-- Sequential composition `A ≫ B` of possible tasks `A` (with constructor `W₁`) and `B` (with
-constructor `W₂`) is possible, witnessed by the composite constructor `W₁ ⊗ W₂`. -/
 theorem comp {H K L : S.Substrate} {A : S.stateObj H ⟶ S.stateObj K}
     {B : S.stateObj K ⟶ S.stateObj L}
     (hA : IsPossibleTask S H K A) (hB : IsPossibleTask S K L B) :
@@ -1157,9 +1021,6 @@ private theorem isTaskInducing_tensorδ (K₁ K₂ W₁ W₂ : S.Substrate) :
         (IsTaskInducing.whiskerLeft S K₁ (IsTaskInducing.associator_hom S K₂ W₁ W₂)).comp S <|
           IsTaskInducing.associator_inv S K₁ K₂ (W₁ ⊗ W₂)
 
-/-- Parallel composition of possible tasks `A₁ : Γ_{H₁} ⟶ Γ_{K₁}` (with constructor `W₁`) and
-`A₂ : Γ_{H₂} ⟶ Γ_{K₂}` (with constructor `W₂`), transported to `Γ_{H₁ ⊗ H₂} ⟶ Γ_{K₁ ⊗ K₂}`, is
-possible, witnessed by the composite constructor `W₁ ⊗ W₂`. -/
 theorem tensor {H₁ H₂ K₁ K₂ : S.Substrate}
     {A₁ : S.stateObj H₁ ⟶ S.stateObj K₁} {A₂ : S.stateObj H₂ ⟶ S.stateObj K₂}
     (hA₁ : IsPossibleTask S H₁ K₁ A₁) (hA₂ : IsPossibleTask S H₂ K₂ A₂) :

@@ -5,7 +5,10 @@ Source: RankGraph/StackFinite.lean, lines 7–214.
 PhysProof changes: scoped extraction, namespaces, imports, local Mathlib names.
 See compiler-source-manifest.json and NOTICE.md.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.OutputCompiler
+
+/-! Cook–Levin Reduction: Bounded Machine — Formalizes `support`, `restrict`, `realizes`, `realizes_alphabet`. -/
 
 namespace PhysProof.CookLevin
 
@@ -126,7 +129,6 @@ noncomputable def supportedComputation [Fintype S] {A B : Type}
 
 end Code
 end StackDSL
-
 
 namespace BoundedExpr.Output
 open StackDSL StackDSL.Code StackDSL.Ops

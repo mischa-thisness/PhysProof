@@ -1,16 +1,8 @@
 import PhysProof.Physics.Quantum.GridCrossingEntropy
 import PhysProof.Physics.Quantum.GridBellGate
 
-/-!
-# Entropy accounting along an actual local circuit
+/-! Entropy accounting along an actual local circuit — A finite list of supported unitary gates acts on the grid vector itself. -/
 
-A finite list of supported unitary gates acts on the grid vector itself.
-Summing the one-gate bounds controls the total entropy change. From a product
-reference this bounds the final entropy. Gates contained on one side of the
-cut cost zero. No small circuit for an arbitrary gapped ground state is assumed
-to exist, so the general area-law target remains separate.
--/
-set_option autoImplicit false
 noncomputable section
 open scoped BigOperators ComplexOrder
 namespace PhysProof.GridQuantumState
@@ -56,7 +48,6 @@ theorem LocalGate.entropyCost_eq_zero_of_disjoint (g : LocalGate L q)
   apply le_antisymm _ (g.entropyCost_nonneg A)
   exact (min_le_left _ _).trans_eq (by simp [Finset.disjoint_iff_inter_eq_empty.mp h])
 
-/-- Execute the list in order, from its head to its tail. -/
 def runLocalGates : List (LocalGate L q) → State L q → State L q
   | [], Ω => Ω
   | g :: gs, Ω => runLocalGates gs (g.apply Ω)
@@ -67,7 +58,6 @@ theorem runLocalGates_norm (gs : List (LocalGate L q)) (Ω : State L q) :
   | nil => rfl
   | cons g gs ih => exact (ih _).trans (g.norm_apply Ω)
 
-/-- The sum of support-sensitive gate costs bounds the actual final entropy change. -/
 theorem abs_entropy_change_circuit (gs : List (LocalGate L q))
     (A : Finset (Vertex L)) (Ω : State L q) (hΩ : ‖Ω‖ = 1) :
     |vonNeumannEntropy (runLocalGates gs Ω) A - vonNeumannEntropy Ω A| ≤
@@ -85,7 +75,6 @@ theorem abs_entropy_change_circuit (gs : List (LocalGate L q))
         add_le_add (ih _ hn) (g.abs_entropy_change A Ω hΩ)
       _ = _ := by simp [add_comm]
 
-/-- A circuit preparing from a product reference has entropy at most its summed cut costs. -/
 theorem entropy_circuit_product_le (gs : List (LocalGate L q))
     (A : Finset (Vertex L)) (c : Configuration L q) :
     vonNeumannEntropy (runLocalGates gs (productGround c)) A ≤
@@ -98,7 +87,6 @@ example (c : Configuration 2 2) (A : Finset (Vertex 2)) :
     vonNeumannEntropy (runLocalGates [] (productGround c)) A = 0 := by
   simp [runLocalGates]
 
-/-- The already checked Bell preparation, as one executable circuit gate. -/
 def bellLocalGate : LocalGate 2 2 := ⟨bellEdge, bellEdgeGate⟩
 
 example : vonNeumannEntropy
@@ -114,8 +102,6 @@ example : bellLocalGate.entropyCost {(0, 1)} = 2 * Real.log 2 := by
   simp only [LocalGate.entropyCost, bellLocalGate, h₁, h₂]
   simp
 
-#check LocalGate
-#check runLocalGates
 assert_pure_kernel LocalGate.norm_apply
 assert_pure_kernel LocalGate.entropyCost_nonneg
 assert_pure_kernel LocalGate.abs_entropy_change

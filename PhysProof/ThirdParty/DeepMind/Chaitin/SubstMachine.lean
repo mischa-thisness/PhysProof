@@ -21,60 +21,29 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
 
 public import PhysProof.ThirdParty.DeepMind.Chaitin.WellFormed
 
-/-!
-# Strict Two-Stack Substitution Machine and Compositional Run Builders
-
-Defines the strict two-stack substitution transition `substStepComb`, proves single-step framing
-`dSubstStepFrame` via `dAppendAssoc`, and constructs compositional run derivations
-`dSubstRunZero`..`dSubstRunImp` for every `Term` and `Formula` constructor inside `T`.
-
-## Main definitions
-
-- `subCmd*`, `substInitState`, `substDoneState`
-- `substStepComb`, `substFrameComb`
-
-## Main results
-
-- `dSubstStepErr`, `dSubstStepEmpty`, `dSubstStepFrame`
-- `dSubstRunZero`, `dSubstRunVarEq`, `dSubstRunVarNe`, `dSubstRunSucc`, `dSubstRunPair`,
-  `dSubstRunApp`, `dSubstRunEq`, `dSubstRunNeg`, `dSubstRunImp`
--/
+/-! Strict Two-Stack Substitution Machine and Compositional Run Builders — Defines the strict two-stack substitution transition `substStepComb`, proves single-step framing. -/
 
 public section
 
 namespace PhysProof.ThirdParty.DeepMind.Chaitin
 
-/-! ### Section 1: Substitution Stack Commands and Strict Transition -/
-
-/-- Work-stack command: substitute in term code `ct`. -/
 @[expose] public def subCmdTerm (ct : Term) : Term := tagTerm 0 ct
-/-- Work-stack command: substitute in formula code `cA`. -/
 @[expose] public def subCmdForm (cA : Term) : Term := tagTerm 1 cA
-/-- Work-stack command: pop `r`, push `codeTermSuccTerm r`. -/
 @[expose] public def subCmdMkSucc : Term := tagTerm 2 .zero
-/-- Work-stack command: pop `r₂, r₁`, push `codeTermPairTerm r₁ r₂`. -/
 @[expose] public def subCmdMkPair : Term := tagTerm 3 .zero
-/-- Work-stack command: pop `r`, push `codeTermAppTerm cf r`. -/
 @[expose] public def subCmdMkApp (cf : Term) : Term := tagTerm 4 cf
-/-- Work-stack command: pop `r₂, r₁`, push `codeFormEqTerm r₁ r₂`. -/
 @[expose] public def subCmdMkEq : Term := tagTerm 5 .zero
-/-- Work-stack command: pop `r`, push `codeFormNegTerm r`. -/
 @[expose] public def subCmdMkNeg : Term := tagTerm 6 .zero
-/-- Work-stack command: pop `r₂, r₁`, push `codeFormImpTerm r₁ r₂`. -/
 @[expose] public def subCmdMkImp : Term := tagTerm 7 .zero
 
-/-- Initial substitution machine state for a single command `cmd` with binding `v ↦ u`. -/
 @[expose]
 public def substInitState (v u cmd : Term) : Term :=
   .succ (.pair (.pair v u) (.pair (consTerm cmd .zero) .zero))
 
-/-- Terminal substitution machine state with empty work stack and single result `res`. -/
 @[expose]
 public def substDoneState (v u res : Term) : Term :=
   .succ (.pair (.pair v u) (.pair .zero (consTerm res .zero)))
 
-/-- Term-command expansion `substTermActComb ⟨⟨v, u⟩, ct⟩`: returns `O` on error or
-`s ⟨deltaW, deltaV⟩` (mode-0 pushes onto work and value stacks). -/
 public def substTermActComb : Fun :=
   let v : Term := .app .left (.var 0)
   let u : Term := .app .right (.var 0)
@@ -109,7 +78,6 @@ public def substTermActComb : Fun :=
         tag)))
     (.var 1)))
 
-/-- Formula-command expansion `substFormActComb · cA`: returns `O` on error or `s ⟨deltaW, O⟩`. -/
 public def substFormActComb : Fun :=
   let tag : Term := .app headComb (.var 0)
   let body : Term := .app tailComb (.var 0)
@@ -133,10 +101,6 @@ public def substFormActComb : Fun :=
         (.app eq0Comb (.pair tag (numeral 2))))))
     (.var 0)))
 
-/-- Mode-classified command decoder `substActionComb ⟨⟨v, u⟩, cmd⟩`: returns `O` on error or
-`s ⟨mode, payload⟩`, where `mode = 0` pushes `⟨deltaW, deltaV⟩`, `mode = 1` pops 1 value and
-applies unary builder `payload`, and `mode =
-  2` pops 2 values and applies binary builder `payload`. -/
 public def substActionComb : Fun :=
   let ctag : Term := .app headComb (.var 1)
   let cbody : Term := .app tailComb (.var 1)
@@ -172,7 +136,6 @@ public def substActionComb : Fun :=
         ctag)))
     (.var 1)))
 
-/-- Unary AST builder for mode-1 substitution commands `substApply1Comb ⟨payload, r⟩`. -/
 public def substApply1Comb : Fun :=
   let k : Term := .app .left (.var 0)
   let extra : Term := .app .right (.var 0)
@@ -183,7 +146,6 @@ public def substApply1Comb : Fun :=
         (.app eq0Comb (.pair k (numeral 1))))))
     k))
 
-/-- Binary AST builder for mode-2 substitution commands `substApply2Comb ⟨k, ⟨r₁, r₂⟩⟩`. -/
 public def substApply2Comb : Fun :=
   let r₁ : Term := .app .left (.var 1)
   let r₂ : Term := .app .right (.var 1)
@@ -194,7 +156,6 @@ public def substApply2Comb : Fun :=
         (.app eq0Comb (.pair (.var 0) (numeral 1))))))
     (.var 0)))
 
-/-- Strict one-step transition of the substitution stack machine `substStepComb`. -/
 public def substStepComb : Fun :=
   let inner : Term := .app predComb (.var 0)
   let env : Term := .app .left inner
@@ -235,11 +196,9 @@ public def substStepComb : Fun :=
       w)))
     (.var 0)))
 
-/-- `substStepComb · O = O` in `T`. -/
 public def dSubstStepErr : Deriv (.eq (.app substStepComb .zero) .zero) :=
   dEqTrans (dAbstract _ rfl .zero) (dIfZeroZero _ _)
 
-/-- `substStepComb` fails strictly when the work stack is empty (`w = O`). -/
 public def dSubstStepEmpty (env vs : Term) :
     Deriv (.eq (.app substStepComb (.succ (.pair env (.pair .zero vs)))) .zero) := by
   let st := Term.succ (.pair env (.pair .zero vs))
@@ -249,7 +208,6 @@ public def dSubstStepEmpty (env vs : Term) :
   exact dEqTrans4 (dAbstract _ rfl st) (dIfZeroSucc _ _ _)
     (dCongApp ifZeroComb (dCongPair (.axRefl _) hw)) (dIfZeroZero _ _)
 
-/-- Two-stack framing combinator `substFrameComb ⟨st, ⟨wCtx, vCtx⟩⟩`. -/
 public def substFrameComb : Fun :=
   let inner : Term := .app predComb (.var 0)
   let env : Term := .app .left inner
@@ -263,7 +221,6 @@ public def substFrameComb : Fun :=
       (.app appendComb (.pair vs vCtx))))))
     (.var 0)))
 
-/-- `substFrameComb ⟨s ⟨env, ⟨w, vs⟩⟩, ⟨wCtx, vCtx⟩⟩` unfolds cleanly in `T`. -/
 public def dSubstFrameState (env w vs wCtx vCtx : Term) :
     Deriv (.eq (.app substFrameComb (.pair (.succ (.pair env (.pair w vs))) (.pair wCtx vCtx)))
       (.succ (.pair env (.pair (.app appendComb (.pair w wCtx))
@@ -483,7 +440,6 @@ private def dSubstStepMode2 {Γ : List Formula} (env cmd rest r₂ r₁ vs'' pay
               (DerivCtx.congPair (.ofDeriv hHeadVs1) (.ofDeriv hHeadVs))))
             (.ofDeriv hTailVs1))))))))
 
-/-- Single-step two-stack framing for `substStepComb` (dispatches only on the 3 modes). -/
 public def dSubstStepFrame (s ctx : Term) :
     Deriv (.imp (.neg (.eq (.app substStepComb s) .zero))
       (.eq (.app substStepComb (.app substFrameComb (.pair s ctx)))
@@ -851,8 +807,6 @@ public def dSubstStepFrame (s ctx : Term) :
             (DerivCtx.congPair (.eqRefl rest') (.ofDeriv (dAppendCons _ vt2 vCtx)))))
       exact DerivCtx.eqTrans hStepF (DerivCtx.eqSymm hRHS)
 
-/-! ### Section 3: Compositional Substitution Run Builders -/
-
 private def dSubstActionTerm (v u ct : Term) :
     Deriv (.eq (.app substActionComb (.pair (.pair v u) (subCmdTerm ct)))
       (.app ifZeroComb (.pair
@@ -913,7 +867,6 @@ private def dSubstRunFrame {Γ : List Formula} (v u cmd res t wCtx vCtx : Term)
     (DerivCtx.congApp substFrameComb (DerivCtx.congPair hRun (.eqRefl (.pair wCtx vCtx))))
     (.ofDeriv hDoneF)
 
-/-- 1-step run for `codeTermZeroTerm`. -/
 public def dSubstRunZero (v u : Term) :
     Deriv (.eq (.app (iterComb substStepComb)
       (.pair (substInitState v u (subCmdTerm codeTermZeroTerm)) (.succ .zero)))
@@ -939,7 +892,6 @@ public def dSubstRunZero (v u : Term) :
     (dCongApp (iterComb substStepComb) (dCongPair hStep (.axRefl .zero)))
     (dIterZero substStepComb _)
 
-/-- 1-step run for `codeTermVarTerm i` when `i = v`. -/
 public def dSubstRunVarEq (v u : Term) :
     Deriv (.eq (.app (iterComb substStepComb)
       (.pair (substInitState v u (subCmdTerm (codeTermVarTerm v))) (.succ .zero)))
@@ -970,7 +922,6 @@ public def dSubstRunVarEq (v u : Term) :
     (dCongApp (iterComb substStepComb) (dCongPair hStep (.axRefl .zero)))
     (dIterZero substStepComb _)
 
-/-- 1-step run for `codeTermVarTerm i` when `i ≠ v`. -/
 public def dSubstRunVarNe (i v u : Term) (hne : Deriv (.neg (.eq i v))) :
     Deriv (.eq (.app (iterComb substStepComb)
       (.pair (substInitState v u (subCmdTerm (codeTermVarTerm i))) (.succ .zero)))
@@ -1175,7 +1126,6 @@ private def dSubstActionMkImp (v u : Term) :
         (dIfEqFalse (hNe 6 (by decide)) _ _)))
     (dIfEqTrue hH _ _)
 
-/-- Compositional contextual run for `codeTermSuccTerm ct`. -/
 public def dSubstRunSuccCtx {Γ : List Formula} (ct r t v u : Term)
     (hChild : DerivCtx Γ (.eq (.app (iterComb substStepComb)
       (.pair (substInitState v u (subCmdTerm ct)) t)) (substDoneState v u r))) :
@@ -1209,7 +1159,6 @@ public def dSubstRunSuccCtx {Γ : List Formula} (ct r t v u : Term)
   exact dSubstRunUnary v u (subCmdTerm (codeTermSuccTerm ct)) (subCmdTerm ct) subCmdMkSucc
     r (codeTermSuccTerm r) t (.pair .zero .zero) hActP (dSubstActionMkSucc v u) hApp hChild
 
-/-- Compositional run for `codeTermSuccTerm ct`. -/
 public def dSubstRunSucc (ct r t v u : Term)
     (hChild : Deriv (.eq (.app (iterComb substStepComb)
       (.pair (substInitState v u (subCmdTerm ct)) t)) (substDoneState v u r))) :
@@ -1218,7 +1167,6 @@ public def dSubstRunSucc (ct r t v u : Term)
       (substDoneState v u (codeTermSuccTerm r))) :=
   (dSubstRunSuccCtx (Γ := []) ct r t v u (.ofDeriv hChild)).toDeriv
 
-/-- Compositional run for `codeTermPairTerm c₁ c₂`. -/
 public def dSubstRunPair (c₁ r₁ t₁ c₂ r₂ t₂ v u : Term)
     (h1 : Deriv (.eq (.app (iterComb substStepComb) (.pair (substInitState v u (subCmdTerm c₁)) t₁))
       (substDoneState v u r₁)))
@@ -1262,7 +1210,6 @@ public def dSubstRunPair (c₁ r₁ t₁ c₂ r₂ t₂ v u : Term)
     subCmdMkPair r₁ r₂ (codeTermPairTerm r₁ r₂) t₁ t₂ .zero hActP (dSubstActionMkPair v u)
     hApp h1 h2
 
-/-- Compositional run for `codeTermAppTerm cf ct`. -/
 public def dSubstRunApp (cf ct r t v u : Term)
     (hChild : Deriv (.eq (.app (iterComb substStepComb)
       (.pair (substInitState v u (subCmdTerm ct)) t)) (substDoneState v u r))) :
@@ -1310,7 +1257,6 @@ public def dSubstRunApp (cf ct r t v u : Term)
     (subCmdMkApp cf) r (codeTermAppTerm cf r) t (.pair (numeral 2) cf) hActP
     (dSubstActionMkApp v u cf) hApp (.ofDeriv hChild)).toDeriv
 
-/-- Compositional run for `codeFormEqTerm c₁ c₂`. -/
 public def dSubstRunEq (c₁ r₁ t₁ c₂ r₂ t₂ v u : Term)
     (h1 : Deriv (.eq (.app (iterComb substStepComb) (.pair (substInitState v u (subCmdTerm c₁)) t₁))
       (substDoneState v u r₁)))
@@ -1348,7 +1294,6 @@ public def dSubstRunEq (c₁ r₁ t₁ c₂ r₂ t₂ v u : Term)
     subCmdMkEq r₁ r₂ (codeFormEqTerm r₁ r₂) t₁ t₂ (numeral 1) hActP (dSubstActionMkEq v u)
     hApp h1 h2
 
-/-- Compositional run for `codeFormNegTerm cA`. -/
 public def dSubstRunNeg (cA r t v u : Term)
     (hChild : Deriv (.eq (.app (iterComb substStepComb)
       (.pair (substInitState v u (subCmdForm cA)) t)) (substDoneState v u r))) :
@@ -1384,7 +1329,6 @@ public def dSubstRunNeg (cA r t v u : Term)
     r (codeFormNegTerm r) t (.pair (numeral 1) .zero) hActP (dSubstActionMkNeg v u) hApp
     (.ofDeriv hChild)).toDeriv
 
-/-- Compositional run for `codeFormImpTerm cA cB`. -/
 public def dSubstRunImp (cA rA tA cB rB tB v u : Term)
     (h1 : Deriv (.eq (.app (iterComb substStepComb) (.pair (substInitState v u (subCmdForm cA)) tA))
       (substDoneState v u rA)))

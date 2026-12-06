@@ -21,35 +21,11 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
 
 public import PhysProof.ThirdParty.DeepMind.Chaitin.Substitution
 
-/-!
-# Object-Level Axiom Generator and Soundness for Basic Recursive Arithmetic `T`
-
-Defines the primitive recursive axiom-instance generator `axComb : Fun` covering all 28 axiom
-schemes of `Deriv` (propositional Hilbert axioms, equality axioms, Peano axioms, combinator
-defining equations, and Cantor pairing equations). Proves internal object-level axiom evaluation
-lemmas `dAx*` in `T` (used by Theorem 12) and meta-level soundness
-`axComb_sound : evalFun axComb spec ≠ 0 → ∃ A, evalFun axComb spec = codeFormula A ∧ Thm A`.
-
-## Main definitions
-
-- `axComb0`, `axComb1`, `axComb2`, `axComb3`, `axComb`
-
-## Main results
-
-- `dAxRefl`, `dAxSymm`, `dAxTrans`, `dAxCongSucc`, `dAxCongPair`, `dAxCongApp`
-- `dAxZero`, `dAxSucc`, `dAxComp`, `dAxPair`, `dAxPrecZero`, `dAxPrecSucc`
-- `dAxLeftZero`, `dAxRightZero`, `dAxLeftSuccZero`, `dAxLeftSuccSucc`, `dAxRightSuccZero`,
-  `dAxRightSuccSucc`, `dAxPairZeroZero`, `dAxPairSuccZero`, `dAxPairSucc`, `dAxLeftPair`,
-  `dAxRightPair`
-- `evalFun_axComb_deriv` (for all 28 axiom constructors)
-- `axComb_sound`
--/
+/-! Object-Level Axiom Generator and Soundness for Basic Recursive Arithmetic `T` — Defines the primitive recursive axiom-instance generator `axComb : Fun` covering all 28 axiom. -/
 
 public section
 
 namespace PhysProof.ThirdParty.DeepMind.Chaitin
-
-/-! ### Section 1: Axiom Generator Combinators `axComb0`..`axComb3` and `axComb` -/
 
 private def guard0 (cond body : Term) : Term :=
   .app ifZeroComb (.pair (.pair body .zero) cond)
@@ -73,8 +49,6 @@ private def switch7 (off : Term) (b0 b1 b2 b3 b4 b5 b6 : Term) : Term :=
       (.app eq0Comb (.pair off (numeral 1))))))
     off)
 
-/-- Axiom generator block 0 (tags `0..6`: `axK`, `axS`, `axContra`, `axRefl`, `axSymm`,
-`axTrans`, `axCongSucc`). -/
 public def axComb0 : Fun :=
   let off : Term := .var 0
   let a : Term := .var 1
@@ -102,8 +76,6 @@ public def axComb0 : Fun :=
       (codeFormEqTerm (codeTermSuccTerm a1) (codeTermSuccTerm a2)))
   abstract2 (switch7 off b0 b1 b2 b3 b4 b5 b6)
 
-/-- Axiom generator block 1 (tags `7..13`: `axCongPair`, `axCongApp`, `axSuccNeZero`,
-`axSuccInj`, `axZero`, `axSucc`, `axComp`). -/
 public def axComb1 : Fun :=
   let off : Term := .var 0
   let a : Term := .var 1
@@ -135,8 +107,6 @@ public def axComb1 : Fun :=
       (codeTermAppTerm a1 (codeTermAppTerm a21 a22)))
   abstract2 (switch7 off b0 b1 b2 b3 b4 b5 b6)
 
-/-- Axiom generator block 2 (tags `14..20`: `axPair`, `axPrecZero`, `axPrecSucc`, `axLeftZero`,
-`axRightZero`, `axLeftSuccZero`, `axLeftSuccSucc`). -/
 public def axComb2 : Fun :=
   let off : Term := .var 0
   let a : Term := .var 1
@@ -171,8 +141,6 @@ public def axComb2 : Fun :=
       (codeFormEqTerm (codeTermAppTerm codeFunLeftTerm (codeTermSuccTerm a1)) a2))
   abstract2 (switch7 off b0 b1 b2 b3 b4 b5 b6)
 
-/-- Axiom generator block 3 (tags `21..27`: `axRightSuccZero`, `axRightSuccSucc`,
-`axPairZeroZero`, `axPairSuccZero`, `axPairSucc`, `axLeftPair`, `axRightPair`). -/
 public def axComb3 : Fun :=
   let off : Term := .var 0
   let a : Term := .var 1
@@ -199,7 +167,6 @@ public def axComb3 : Fun :=
     (codeFormEqTerm (codeTermAppTerm codeFunRightTerm (codeTermPairTerm a1 a2)) a2)
   abstract2 (switch7 off b0 b1 b2 b3 b4 b5 b6)
 
-/-- Complete axiom generator `axComb ⟨tag, args⟩` for all 28 axiom schemes of `T`. -/
 public def axComb : Fun :=
   let tag : Term := .var 0
   let args : Term := .var 1
@@ -215,8 +182,6 @@ public def axComb : Fun :=
             (.app subComb (.pair tag (numeral 20))))))
         (.app subComb (.pair tag (numeral 13))))))
     (.app subComb (.pair tag (numeral 6)))))
-
-/-! ### Section 2: Object-Level Axiom Evaluation Lemmas in `T` -/
 
 private def dSubNumeral (a b : Nat) :
     Deriv (.eq (.app subComb (.pair (numeral a) (numeral b))) (numeral (a - b))) := by
@@ -359,7 +324,6 @@ private def dAnd4 {a b c d : Term} (ha : Deriv (.eq a .zero)) (hb : Deriv (.eq b
     (hc : Deriv (.eq c .zero)) (hd : Deriv (.eq d .zero)) : Deriv (.eq (and4T a b c d) .zero) :=
   dAnd2 (dAnd2 ha hb) (dAnd2 hc hd)
 
-/-- Object-level `axK` evaluation inside `T`. -/
 public def dAxK (cA cB : Term)
     (hA : Deriv (.eq (.app isFormulaComb cA) .zero))
     (hB : Deriv (.eq (.app isFormulaComb cB) .zero)) :
@@ -372,7 +336,6 @@ public def dAxK (cA cB : Term)
       (dCongSucc (dCongPair (.axRefl _) (dCongPair (.axLeftPair cA cB)
         (dCongSucc (dCongPair (.axRefl _) (dCongPair (.axRightPair cA cB) (.axLeftPair cA cB))))))))
 
-/-- Object-level `axContra` evaluation inside `T`. -/
 public def dAxContra (cA cB : Term)
     (hA : Deriv (.eq (.app isFormulaComb cA) .zero))
     (hB : Deriv (.eq (.app isFormulaComb cB) .zero)) :
@@ -389,13 +352,11 @@ public def dAxContra (cA cB : Term)
           (dCongSucc (dCongPair (.axRefl _) (.axLeftPair cA cB))))))
         (dCongSucc (dCongPair (.axRefl _) (dCongPair (.axLeftPair cA cB) (.axRightPair cA cB))))))))
 
-/-- Object-level `axRefl` evaluation inside `T`. -/
 public def dAxRefl (ct : Term) (ht : Deriv (.eq (.app isTermComb ct) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 3) ct)) (codeFormEqTerm ct ct)) :=
   dEqTrans4 (dAxBlock0 3 (by decide) ct) (dAbstract2 _ rfl (numeral 3) ct)
     (dSwitch7_3 _ _ _ _ _ _ _) (dGuard0 ht)
 
-/-- Object-level `axSymm` evaluation inside `T`. -/
 public def dAxSymm (ct cu : Term) (ht : Deriv (.eq (.app isTermComb ct) .zero))
     (hu : Deriv (.eq (.app isTermComb cu) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 4) (.pair ct cu)))
@@ -410,7 +371,6 @@ public def dAxSymm (ct cu : Term) (ht : Deriv (.eq (.app isTermComb ct) .zero))
         (dCongSucc (dCongPair (.axRefl _) (dCongPair (.axLeftPair ct cu) (.axRightPair ct cu))))
         (dCongSucc (dCongPair (.axRefl _) (dCongPair (.axRightPair ct cu) (.axLeftPair ct cu))))))))
 
-/-- Object-level `axTrans` evaluation inside `T`. -/
 public def dAxTrans (ct cu cw : Term) (ht : Deriv (.eq (.app isTermComb ct) .zero))
     (hu : Deriv (.eq (.app isTermComb cu) .zero)) (hw : Deriv (.eq (.app isTermComb cw) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 5) (.pair ct (.pair cu cw))))
@@ -432,7 +392,6 @@ public def dAxTrans (ct cu cw : Term) (ht : Deriv (.eq (.app isTermComb ct) .zer
           (dCongSucc (dCongPair (.axRefl _) (dCongPair hRL hRR)))
           (dCongSucc (dCongPair (.axRefl _) (dCongPair hL hRR))))))))))
 
-/-- Object-level `axCongSucc` evaluation inside `T`. -/
 public def dAxCongSucc (ct cu : Term) (ht : Deriv (.eq (.app isTermComb ct) .zero))
     (hu : Deriv (.eq (.app isTermComb cu) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 6) (.pair ct cu)))
@@ -450,7 +409,6 @@ public def dAxCongSucc (ct cu : Term) (ht : Deriv (.eq (.app isTermComb ct) .zer
           (dCongSucc (dCongPair (.axRefl _) (.axLeftPair ct cu)))
           (dCongSucc (dCongPair (.axRefl _) (.axRightPair ct cu))))))))))
 
-/-- Object-level `axCongPair` evaluation inside `T`. -/
 public def dAxCongPair (ct₁ cu₁ ct₂ cu₂ : Term)
     (h1 : Deriv (.eq (.app isTermComb ct₁) .zero)) (h2 : Deriv (.eq (.app isTermComb cu₁) .zero))
     (h3 : Deriv (.eq (.app isTermComb ct₂) .zero)) (h4 : Deriv (.eq (.app isTermComb cu₂) .zero)) :
@@ -480,7 +438,6 @@ public def dAxCongPair (ct₁ cu₁ ct₂ cu₂ : Term)
             (dCongSucc (dCongPair (.axRefl _) (dCongPair hLL hRL)))
             (dCongSucc (dCongPair (.axRefl _) (dCongPair hLR hRR)))))))))))))
 
-/-- Object-level `axCongApp` evaluation inside `T`. -/
 public def dAxCongApp (cf ct cu : Term) (hf : Deriv (.eq (.app isFunComb cf) .zero))
     (ht : Deriv (.eq (.app isTermComb ct) .zero)) (hu : Deriv (.eq (.app isTermComb cu) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 8) (.pair cf (.pair ct cu))))
@@ -502,21 +459,18 @@ public def dAxCongApp (cf ct cu : Term) (hf : Deriv (.eq (.app isFunComb cf) .ze
           (dCongSucc (dCongPair (.axRefl _) (dCongPair hL hRL)))
           (dCongSucc (dCongPair (.axRefl _) (dCongPair hL hRR))))))))))
 
-/-- Object-level `axZero` evaluation inside `T`. -/
 public def dAxZero (ct : Term) (ht : Deriv (.eq (.app isTermComb ct) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 11) ct))
       (codeFormEqTerm (codeTermAppTerm codeFunZeroTerm ct) codeTermZeroTerm)) :=
   dEqTrans4 (dAxBlock1 11 (by decide) (by decide) ct) (dAbstract2 _ rfl (numeral 4) ct)
     (dSwitch7_4 _ _ _ _ _ _ _) (dGuard0 ht)
 
-/-- Object-level `axSucc` evaluation inside `T`. -/
 public def dAxSucc (ct : Term) (ht : Deriv (.eq (.app isTermComb ct) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 12) ct))
       (codeFormEqTerm (codeTermAppTerm codeFunSuccTerm ct) (codeTermSuccTerm ct))) :=
   dEqTrans4 (dAxBlock1 12 (by decide) (by decide) ct) (dAbstract2 _ rfl (numeral 5) ct)
     (dSwitch7_5 _ _ _ _ _ _ _) (dGuard0 ht)
 
-/-- Object-level `axComp` evaluation inside `T`. -/
 public def dAxComp (cf cg ct : Term) (hf : Deriv (.eq (.app isFunComb cf) .zero))
     (hg : Deriv (.eq (.app isFunComb cg) .zero)) (ht : Deriv (.eq (.app isTermComb ct) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 13) (.pair cf (.pair cg ct))))
@@ -538,7 +492,6 @@ public def dAxComp (cf cg ct : Term) (hf : Deriv (.eq (.app isFunComb cf) .zero)
         (dCongSucc (dCongPair (.axRefl _) (dCongPair hL
           (dCongSucc (dCongPair (.axRefl _) (dCongPair hRL hRR))))))))))
 
-/-- Object-level `axPair` evaluation inside `T`. -/
 public def dAxPair (cf cg ct : Term) (hf : Deriv (.eq (.app isFunComb cf) .zero))
     (hg : Deriv (.eq (.app isFunComb cg) .zero)) (ht : Deriv (.eq (.app isTermComb ct) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 14) (.pair cf (.pair cg ct))))
@@ -561,7 +514,6 @@ public def dAxPair (cf cg ct : Term) (hf : Deriv (.eq (.app isFunComb cf) .zero)
           (dCongSucc (dCongPair (.axRefl _) (dCongPair hL hRR)))
           (dCongSucc (dCongPair (.axRefl _) (dCongPair hRL hRR))))))))))
 
-/-- Object-level `axPrecZero` evaluation inside `T`. -/
 public def dAxPrecZero (cf cg ct : Term) (hf : Deriv (.eq (.app isFunComb cf) .zero))
     (hg : Deriv (.eq (.app isFunComb cg) .zero)) (ht : Deriv (.eq (.app isTermComb ct) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 15) (.pair cf (.pair cg ct))))
@@ -583,7 +535,6 @@ public def dAxPrecZero (cf cg ct : Term) (hf : Deriv (.eq (.app isFunComb cf) .z
           (dCongSucc (dCongPair (.axRefl _) (dCongPair hRR (.axRefl _)))))))
         (dCongSucc (dCongPair (.axRefl _) (dCongPair hL hRR)))))))
 
-/-- Object-level `axPrecSucc` evaluation inside `T`. -/
 public def dAxPrecSucc (cf cg ca cn : Term) (hf : Deriv (.eq (.app isFunComb cf) .zero))
     (hg : Deriv (.eq (.app isFunComb cg) .zero)) (ha : Deriv (.eq (.app isTermComb ca) .zero))
     (hn : Deriv (.eq (.app isTermComb cn) .zero)) :
@@ -619,21 +570,18 @@ public def dAxPrecSucc (cf cg ca cn : Term) (hf : Deriv (.eq (.app isFunComb cf)
               (dCongSucc (dCongPair (.axRefl _) (dCongPair hPr
                 (dCongSucc (dCongPair (.axRefl _) (dCongPair hRL hRR)))))))))))))))))))
 
-/-- Object-level `axLeftZero` evaluation inside `T`. -/
 public def dAxLeftZero :
     Deriv (.eq (.app axComb (.pair (numeral 17) .zero))
       (codeFormEqTerm (codeTermAppTerm codeFunLeftTerm codeTermZeroTerm) codeTermZeroTerm)) :=
   dEqTrans3 (dAxBlock2 17 (by decide) (by decide) .zero) (dAbstract2 _ rfl (numeral 3) .zero)
     (dSwitch7_3 _ _ _ _ _ _ _)
 
-/-- Object-level `axRightZero` evaluation inside `T`. -/
 public def dAxRightZero :
     Deriv (.eq (.app axComb (.pair (numeral 18) .zero))
       (codeFormEqTerm (codeTermAppTerm codeFunRightTerm codeTermZeroTerm) codeTermZeroTerm)) :=
   dEqTrans3 (dAxBlock2 18 (by decide) (by decide) .zero) (dAbstract2 _ rfl (numeral 4) .zero)
     (dSwitch7_4 _ _ _ _ _ _ _)
 
-/-- Object-level `axLeftSuccZero` evaluation inside `T`. -/
 public def dAxLeftSuccZero (ck : Term) (hk : Deriv (.eq (.app isTermComb ck) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 19) ck))
       (codeFormImpTerm (codeFormEqTerm (codeTermAppTerm codeFunLeftTerm ck) codeTermZeroTerm)
@@ -642,7 +590,6 @@ public def dAxLeftSuccZero (ck : Term) (hk : Deriv (.eq (.app isTermComb ck) .ze
   dEqTrans4 (dAxBlock2 19 (by decide) (by decide) ck) (dAbstract2 _ rfl (numeral 5) ck)
     (dSwitch7_5 _ _ _ _ _ _ _) (dGuard0 hk)
 
-/-- Object-level `axLeftSuccSucc` evaluation inside `T`. -/
 public def dAxLeftSuccSucc (ck ca : Term) (hk : Deriv (.eq (.app isTermComb ck) .zero))
     (ha : Deriv (.eq (.app isTermComb ca) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 20) (.pair ck ca)))
@@ -663,7 +610,6 @@ public def dAxLeftSuccSucc (ck ca : Term) (hk : Deriv (.eq (.app isTermComb ck) 
             (dCongSucc (dCongPair (.axRefl _) (.axLeftPair ck ca))))))
           (.axRightPair ck ca))))))))
 
-/-- Object-level `axRightSuccZero` evaluation inside `T`. -/
 public def dAxRightSuccZero (ck : Term) (hk : Deriv (.eq (.app isTermComb ck) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 21) ck))
       (codeFormImpTerm (codeFormEqTerm (codeTermAppTerm codeFunLeftTerm ck) codeTermZeroTerm)
@@ -672,7 +618,6 @@ public def dAxRightSuccZero (ck : Term) (hk : Deriv (.eq (.app isTermComb ck) .z
   dEqTrans4 (dAxBlock3 21 (by decide) (by decide) ck) (dAbstract2 _ rfl (numeral 0) ck)
     (dSwitch7_0 _ _ _ _ _ _ _) (dGuard0 hk)
 
-/-- Object-level `axRightSuccSucc` evaluation inside `T`. -/
 public def dAxRightSuccSucc (ck ca : Term) (hk : Deriv (.eq (.app isTermComb ck) .zero))
     (ha : Deriv (.eq (.app isTermComb ca) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 22) (.pair ck ca)))
@@ -695,14 +640,12 @@ public def dAxRightSuccSucc (ck ca : Term) (hk : Deriv (.eq (.app isTermComb ck)
           (dCongSucc (dCongPair (.axRefl _)
             (dCongSucc (dCongPair (.axRefl _) (dCongPair (.axRefl _) (.axLeftPair ck ca)))))))))))))
 
-/-- Object-level `axPairZeroZero` evaluation inside `T`. -/
 public def dAxPairZeroZero :
     Deriv (.eq (.app axComb (.pair (numeral 23) .zero))
       (codeFormEqTerm (codeTermPairTerm codeTermZeroTerm codeTermZeroTerm) codeTermZeroTerm)) :=
   dEqTrans3 (dAxBlock3 23 (by decide) (by decide) .zero) (dAbstract2 _ rfl (numeral 2) .zero)
     (dSwitch7_2 _ _ _ _ _ _ _)
 
-/-- Object-level `axPairSuccZero` evaluation inside `T`. -/
 public def dAxPairSuccZero (ca : Term) (ha : Deriv (.eq (.app isTermComb ca) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 24) ca))
       (codeFormEqTerm (codeTermPairTerm (codeTermSuccTerm ca) codeTermZeroTerm)
@@ -710,7 +653,6 @@ public def dAxPairSuccZero (ca : Term) (ha : Deriv (.eq (.app isTermComb ca) .ze
   dEqTrans4 (dAxBlock3 24 (by decide) (by decide) ca) (dAbstract2 _ rfl (numeral 3) ca)
     (dSwitch7_3 _ _ _ _ _ _ _) (dGuard0 ha)
 
-/-- Object-level `axPairSucc` evaluation inside `T`. -/
 public def dAxPairSucc (ca cb : Term) (ha : Deriv (.eq (.app isTermComb ca) .zero))
     (hb : Deriv (.eq (.app isTermComb cb) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 25) (.pair ca cb)))
@@ -730,7 +672,6 @@ public def dAxPairSucc (ca cb : Term) (ha : Deriv (.eq (.app isTermComb ca) .zer
             (dCongSucc (dCongPair (.axRefl _) (.axLeftPair ca cb)))
             (.axRightPair ca cb))))))))))
 
-/-- Object-level `axLeftPair` evaluation inside `T`. -/
 public def dAxLeftPair (ca cb : Term) (ha : Deriv (.eq (.app isTermComb ca) .zero))
     (hb : Deriv (.eq (.app isTermComb cb) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 26) (.pair ca cb)))
@@ -747,7 +688,6 @@ public def dAxLeftPair (ca cb : Term) (ha : Deriv (.eq (.app isTermComb ca) .zer
             (.axRightPair ca cb)))))))
         (.axLeftPair ca cb)))))
 
-/-- Object-level `axRightPair` evaluation inside `T`. -/
 public def dAxRightPair (ca cb : Term) (ha : Deriv (.eq (.app isTermComb ca) .zero))
     (hb : Deriv (.eq (.app isTermComb cb) .zero)) :
     Deriv (.eq (.app axComb (.pair (numeral 27) (.pair ca cb)))
@@ -764,10 +704,6 @@ public def dAxRightPair (ca cb : Term) (ha : Deriv (.eq (.app isTermComb ca) .ze
             (.axRightPair ca cb)))))))
         (.axRightPair ca cb)))))
 
-/-! ### Section 3: Meta-Level Soundness & Completeness of `axComb` -/
-
-/-- Exact meta-level evaluation helper for the remaining 5 axioms (`axK`, `axS`, `axContra`,
-`axSuccNeZero`, `axSuccInj`) and all 28 axioms combined. -/
 @[expose]
 public def axSpecOf : {A : Formula} → Deriv A → Option Nat
   | _, .axK A B => some (cantorPair 0 (cantorPair (codeFormula A) (codeFormula B)))
@@ -1059,7 +995,6 @@ private theorem eval_axComb_eq (tag a : Nat) :
   have hle : ∀ n : Nat, (tag - n = 0) ↔ tag ≤ n := fun n ↦ by omega
   simp only [hle]
 
-/-- Completeness of `axComb` for every axiom constructor of `Deriv`. -/
 public theorem evalFun_axComb_axSpecOf {A : Formula} (d : Deriv A) (spec : Nat)
     (hspec : axSpecOf d = some spec) : evalFun axComb spec = codeFormula A := by
   cases d <;> simp only [axSpecOf, Option.some.injEq, reduceCtorEq] at hspec <;>
@@ -1077,7 +1012,6 @@ private theorem ite_ne_zero_of_else_zero {p : Prop} [Decidable p] {x : Nat}
   · simp only [hp, ↓reduceIte] at h; exact ⟨hp, h⟩
   · simp only [hp, ↓reduceIte] at h; exact absurd rfl h
 
-/-- Meta-level soundness of `axComb`: every nonzero output is the code of a `T`-theorem. -/
 public theorem axComb_sound (spec : Nat) (hNe : evalFun axComb spec ≠ 0) :
     ∃ A : Formula, evalFun axComb spec = codeFormula A ∧ Thm A := by
   have hPair : cantorPair (cantorLeft spec) (cantorRight spec) = spec :=

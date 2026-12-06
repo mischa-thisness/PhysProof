@@ -1,48 +1,3 @@
-/- @dashboard
-id: dirac_berry_phase
-label: Dirac-cone Berry phase
-domain: condensed_matter
-phase: 10
-difficulty: easy
-blockedBy: pauli_algebra
-blocks:
-desc: The K-valley Dirac Hamiltonian cos θ σx + sin θ σy on a momentum circle, its single-valued upper-band spinor, Berry connection −1/2 and Berry phase −π, the gauge-invariant discrete Wilson loop −cos(π/N)^N with argument exactly π for every N ≥ 3 and limit exp(−iγ) = −1, argument exactly π for any odd-winding sampling of any encircling polygon with angle steps below π and any normalised upper-band gauge, and the massive cone's phase −π(1 − cos χ), whose holonomy is −1 exactly when the mass vanishes.
-relevance: Graphene's half-integer quantum Hall plateaus are attributed to a Berry phase of π around each Dirac point. The validation node GrapheneQHETest only certifies that the constant π lies in a measured band. This module computes the phase itself from the effective Hamiltonian, in continuum and discrete gauge-invariant form, and shows that a mass term removes the quantisation. It does not derive the Dirac Hamiltonian from the honeycomb lattice or the Hall plateaus from the phase.
-ref: Berry, Proc. R. Soc. Lond. A 392, 45 (1984); Castro Neto et al., Rev. Mod. Phys. 81, 109 (2009); Zhang, Tan, Stormer and Kim, Nature 438, 201 (2005); Fukui, Hatsugai and Suzuki, J. Phys. Soc. Jpn. 74, 1674 (2005)
-url: https://doi.org/10.1098/rspa.1984.0023
-integrity: 100
-findings: 0
-contagion: 0
--/
-
-/- PLAIN
-Carry an electron's spin-like arrow once around graphene's Dirac point and the
-arrow comes home turned by half a revolution. This file checks that in two ways:
-by smooth calculus around the circle, and by multiplying the overlaps of N
-snapshots of the arrow taken around the loop. The snapshot product always points
-in exactly the opposite direction (angle π) once there are at least three
-snapshots, and it tends to −1 as the snapshots get denser. The snapshots need not
-be evenly spaced and the loop need not be a circle: any path that goes once around
-the point with neighbouring snapshots less than half a turn apart gives angle π,
-and a path that does not go around gives 0. Giving the electron a mass tilts the
-arrow out of the plane, and then the half turn is lost.
-confidence: 72
-breaks: The arrow is a two-component quantum state, not a vector in space; the
-"half turn" is a complex phase, not a rotation of anything you could see; and the
-file takes the cone's equation as given instead of deriving it from graphene's
-honeycomb lattice.
-<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M14 18 L40 44 L66 18" stroke="var(--text2)"/>
-  <path d="M14 70 L40 44 L66 70" stroke="var(--text2)"/>
-  <ellipse cx="40" cy="58" rx="22" ry="6" stroke="var(--green)" stroke-width="2"/>
-  <polyline points="56 61 61 59 58 55" stroke="var(--green)" stroke-width="2"/>
-  <line x1="22" y1="58" x2="22" y2="48" stroke="var(--amber)" stroke-width="2"/>
-  <polyline points="19 51 22 48 25 51" stroke="var(--amber)"/>
-  <line x1="58" y1="58" x2="58" y2="68" stroke="var(--amber)" stroke-width="2"/>
-  <polyline points="55 65 58 68 61 65" stroke="var(--amber)"/>
-</svg>
--/
-
 import PhysProof.Physics.Quantum.Pauli
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -53,126 +8,14 @@ import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.Tactic.FinCases
 import PhysProof.Util.AssertPureKernel
 
-/-! # The Berry phase of graphene's Dirac cone
-
-One-line answer: the upper band of the K-valley Dirac Hamiltonian carries Berry
-phase `−π` (holonomy `−1`) around the Dirac point, in continuum form and in a
-gauge-invariant discrete form that equals `−cos(π/N)^N`, with argument exactly
-`π`, for every `N ≥ 3`. The argument stays exactly `π` for any sampling of
-any polygon that winds an odd number of times around the Dirac point with angle
-steps shorter than `π`, in any normalised upper-band gauge. A mass term changes
-the phase to `−π(1 − cos χ)`.
-
-## Conventions (stated, not hidden)
-
-* Hamiltonian. `diracHamiltonian θ = cos θ • σX + sin θ • σY` is the K-valley
-  effective Hamiltonian `ħ v_F (k_x σx + k_y σy)` on the momentum circle
-  `k = (cos θ, sin θ)` with `ħ v_F |k| = 1` (Castro Neto et al. 2009, the
-  K-point form `v_F σ·p`). The K' valley has `k_x σx − k_y σy`, which reverses
-  the winding and the sign of the phase; it is not formalised here.
-* Inner product. `overlap u v = ∑ᵢ conj(uᵢ) vᵢ`, conjugate-linear in the first
-  argument (`overlap_eq_dotProduct`).
-* Berry connection `A(θ) = i ⟨u(θ), ∂θ u(θ)⟩` and Berry phase
-  `γ = ∫₀^{2π} A(θ) dθ` (Berry 1984 sign). The gauge-invariant content is the
-  holonomy `exp(−iγ)`.
-* Discrete Wilson loop `W = ∏_{j<N} ⟨u_j, u_{j+1}⟩`, first over the equally
-  spaced `θ_j = 2πj/N` (`diracLoop`), then over arbitrary sample angles. For
-  small steps `⟨u_j, u_{j+1}⟩ ≈ exp(−iA δθ)`, so `W_N → exp(−iγ)`; this limit
-  is proved for the equally spaced Dirac loop (`dirac_wilsonLoop_tendsto`), not
-  in general.
-* Winding. For sample angles `θ_0, …, θ_N` with `|θ_{j+1} − θ_j| < π`, the path
-  winds `w` times around the Dirac point when `θ_N = θ_0 + 2πw`. This is the
-  angle-lift definition of the winding number of the sampled polygon; its
-  equivalence with other definitions is not formalised.
-
-## Main definitions
-
-`phase`, `diracHamiltonian`, `diracSpinor`, `diracSpinorSouth`, `overlap`,
-`berryConnection`, `berryPhase`, `wilsonLoop`, `diracLoop`,
-`diracHamiltonianK`, `massiveHamiltonian`, `massiveSpinor`, `massiveDiracK`,
-`bandEnergy`, `massAngle`, `honeycombFactor`.
-
-## Main results
-
-* `diracSpinor_eigen`, `diracSpinorLower_eigen`, `diracHamiltonian_sq` — the
-  two bands at energies `±1`, with explicit single-valued eigenvectors.
-* `dirac_berryConnection` — `A(θ) = −1/2` for every `θ`;
-  `dirac_berryPhase` — `γ = −π`.
-* `berryConnection_gauge` — `A[e^{iχ} u] = A[u] − χ'` for a normalised
-  differentiable family; `diracSouth_berryPhase` — the other single-valued gauge
-  gives `+π`; `berryPhase_gauge_difference` — the two differ by `2π` and have
-  the same holonomy.
-* `dirac_wilsonLoop` — `W_N = −cos(π/N)^N` for `N ≥ 1`;
-  `dirac_wilsonLoop_arg` — `arg W_N = π` for `N ≥ 3`;
-  `wilsonLoop_gauge_invariant` — unchanged by any single-valued gauge;
-  `dirac_wilsonLoop_tendsto` — `W_N → exp(−iγ) = −1`.
-* `dirac_wilsonLoop_angles` — for arbitrary sample angles,
-  `W = e^{i(θ_N − θ_0)/2} ∏ cos((θ_{j+1} − θ_j)/2)`;
-  `dirac_wilsonLoop_angles_arg_odd` — `arg W = π` for every sampling with steps
-  shorter than `π` and odd winding; `dirac_wilsonLoop_angles_arg_even` —
-  `arg W = 0` for even winding, including paths that do not encircle the point.
-* `diracHamiltonianK_eigen`, `diracHamiltonian_eigen_eq`, `wilsonLoop_unit_gauge`
-  and `upperBand_wilsonLoop_arg` — at momenta `k_j = r_j (cos θ_j, sin θ_j)`
-  with `r_j > 0`, any normalised choice of upper-band states that closes up has
-  `arg W = π` under the same step and odd-winding hypotheses.
-* `massive_berryPhase` — `γ = −π(1 − cos χ)`; `massive_berryPhase_physical` —
-  `γ = −π(1 − m/√(k² + m²))` for `ħ v_F k (cos θ σx + sin θ σy) + m σz`;
-  `massive_holonomy_eq_neg_one_iff` — holonomy `−1` iff `cos χ = 0` (massless);
-  `massive_holonomy_physical_eq_neg_one_iff` — holonomy `−1` iff `m = 0` (the
-  upper band of the physical cone on the circle of radius `k` when `k > 0`).
-* `honeycomb_dirac_point` — `1 + ω + ω² = 0` for `ω = e^{2πi/3}`: the
-  nearest-neighbour honeycomb structure factor vanishes at the K phases.
-
-## Why this matters
-
-The π Berry phase at graphene's Dirac points is the standard explanation of the
-half-integer shift of its quantum Hall plateaus (Zhang et al. 2005; Novoselov et
-al., Nature 438, 197 (2005)). The validation node
-`graphene_berry_phase_matches_derived` (GrapheneQHETest) certifies only that the
-constant `π` lies in a band and says the Berry geometry is not built in-repo.
-This module builds the Berry geometry for the effective model. The Wilson loop
-is the finite, gauge-invariant form used in lattice computations of Berry
-phases and Chern numbers (Fukui, Hatsugai and Suzuki 2005; Resta, J. Phys.:
-Condens. Matter 12, R107 (2000)).
-
-## Where it breaks
-
-* The Dirac Hamiltonian is posited as the K-valley effective model. Its
-  derivation from the honeycomb tight-binding model (linearising the structure
-  factor near K) is not formalised; only the vanishing `honeycomb_dirac_point`
-  is proved, in phase coordinates, without lattice vectors.
-* One loop around one Dirac point. There is no Bloch bundle over the Brillouin
-  zone torus, no Chern number, no K' valley, no spin, and no Landau levels. The
-  link from the phase to the Hall plateaus is cited physics, not proved here.
-* `berryConnection` uses `deriv`, which is `0` at non-differentiable points;
-  every theorem here is about explicit smooth families, and the general gauge
-  law `berryConnection_gauge` carries differentiability and normalisation
-  hypotheses (the latter is load-bearing: `gauge_law_needs_normalization`).
-* `berryPhase` is the integral over `[0, 2π]`; it is a loop quantity only for
-  `2π`-periodic families (`diracSpinor_periodic`, `massiveSpinor_periodic`).
-  The continuum phase is computed for the uniformly parametrised unit circle
-  only. Arbitrary loops and samplings are covered in discrete form, by the
-  Wilson-loop theorems, and need the step bound `|θ_{j+1} − θ_j| < π`
-  (`longStep_wilsonLoop_arg`, `dirac_wilsonLoop_two`).
-* No experimental number enters; the existing validation records are unchanged.
-
-Provenance: session 1061 worker task claude-dirac-cone-berry-phase-2026-11-15.
--/
-
-set_option autoImplicit false
+/-! Dirac-cone Berry phase — The K-valley Dirac Hamiltonian cos θ σx + sin θ σy on a momentum circle, its single-valued upper-band spinor, Berry connection −1/2 and Berry phase −π. -/
 
 namespace PhysProof.CondensedMatter.DiracBerryPhase
 
 open Complex Matrix PhysProof.Quantum.Pauli
 
-/-! ## Phases and the Dirac Hamiltonian -/
-
-/-- The unit phase `e^{iθ}` for real `θ`. -/
 noncomputable def phase (θ : ℝ) : ℂ := exp (θ * I)
 
-/-- **K-valley Dirac Hamiltonian on the unit momentum circle**:
-`H(θ) = cos θ σx + sin θ σy`, i.e. `ħ v_F (k_x σx + k_y σy)` at
-`k = (cos θ, sin θ)` in units `ħ v_F |k| = 1`. -/
 noncomputable def diracHamiltonian (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   (Real.cos θ : ℂ) • σX + (Real.sin θ : ℂ) • σY
 
@@ -209,7 +52,6 @@ theorem phase_two_pi_add (θ : ℝ) : phase (θ + 2 * Real.pi) = phase θ := by
 theorem phase_neg_two_pi : phase (-(2 * Real.pi)) = 1 := by
   rw [phase, ofReal_neg, neg_mul, exp_neg]; push_cast; simp
 
-/-- In matrix form `H(θ) = [[0, e^{-iθ}], [e^{iθ}, 0]]`. -/
 theorem diracHamiltonian_eq (θ : ℝ) :
     diracHamiltonian θ = !![0, starRingEnd ℂ (phase θ); phase θ, 0] := by
   rw [star_phase]
@@ -217,7 +59,6 @@ theorem diracHamiltonian_eq (θ : ℝ) :
   fin_cases i <;> fin_cases j <;>
     simp [diracHamiltonian, σX, σY, phase_eq, Real.cos_neg, Real.sin_neg]
 
-/-- `H(θ)² = 1`: the spectrum on the unit circle is `{+1, −1}`. -/
 theorem diracHamiltonian_sq (θ : ℝ) : diracHamiltonian θ * diracHamiltonian θ = 1 := by
   rw [diracHamiltonian_eq]
   have hp := phase_mul_star θ
@@ -225,9 +66,6 @@ theorem diracHamiltonian_sq (θ : ℝ) : diracHamiltonian θ * diracHamiltonian 
   ext i j
   fin_cases i <;> fin_cases j <;> simp [hp, hp']
 
-/-! ## The single-valued spinors -/
-
-/-- The normalisation constant `1/√2`. -/
 noncomputable def invSqrtTwo : ℂ := ((Real.sqrt 2)⁻¹ : ℝ)
 
 theorem star_invSqrtTwo : starRingEnd ℂ invSqrtTwo = invSqrtTwo := by simp [invSqrtTwo]
@@ -236,7 +74,6 @@ theorem invSqrtTwo_mul_self : invSqrtTwo * invSqrtTwo = 1 / 2 := by
   rw [invSqrtTwo, ← ofReal_mul, ← mul_inv, Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 2)]
   push_cast; ring
 
-/-- The standard inner product on `ℂ²`, conjugate-linear in the first slot. -/
 noncomputable def overlap (u v : Fin 2 → ℂ) : ℂ := ∑ i, star (u i) * v i
 
 theorem overlap_eq_dotProduct (u v : Fin 2 → ℂ) : overlap u v = star u ⬝ᵥ v := rfl
@@ -246,16 +83,11 @@ theorem overlap_smul (c d : ℂ) (u v : Fin 2 → ℂ) :
   simp only [overlap, Fin.sum_univ_two, Pi.smul_apply, smul_eq_mul, RCLike.star_def, map_mul]
   ring
 
-/-- **Upper-band spinor in the north gauge**: `u(θ) = (1, e^{iθ})/√2`.
-It is `2π`-periodic (`diracSpinor_periodic`), so this is a single-valued gauge
-on the loop. -/
 noncomputable def diracSpinor (θ : ℝ) : Fin 2 → ℂ := ![invSqrtTwo, invSqrtTwo * phase θ]
 
-/-- Lower-band spinor `(1, −e^{iθ})/√2`. -/
 noncomputable def diracSpinorLower (θ : ℝ) : Fin 2 → ℂ :=
   ![invSqrtTwo, -(invSqrtTwo * phase θ)]
 
-/-- `H(θ) u(θ) = +u(θ)`. -/
 theorem diracSpinor_eigen (θ : ℝ) :
     diracHamiltonian θ *ᵥ diracSpinor θ = diracSpinor θ := by
   rw [diracHamiltonian_eq]
@@ -270,7 +102,6 @@ theorem diracSpinor_eigen (θ : ℝ) :
       add_zero]
     ring
 
-/-- `H(θ) u₋(θ) = −u₋(θ)`. -/
 theorem diracSpinorLower_eigen (θ : ℝ) :
     diracHamiltonian θ *ᵥ diracSpinorLower θ = -diracSpinorLower θ := by
   rw [diracHamiltonian_eq]
@@ -295,7 +126,6 @@ theorem diracSpinor_normalized (θ : ℝ) : overlap (diracSpinor θ) (diracSpino
       = invSqrtTwo * invSqrtTwo * (1 + starRingEnd ℂ (phase θ) * phase θ) := by ring
     _ = 1 := by rw [h, h2]; norm_num
 
-/-- The two bands are orthogonal. -/
 theorem diracSpinor_orthogonal (θ : ℝ) :
     overlap (diracSpinor θ) (diracSpinorLower θ) = 0 := by
   simp only [overlap, Fin.sum_univ_two, diracSpinor, diracSpinorLower]
@@ -307,16 +137,9 @@ theorem diracSpinor_orthogonal (θ : ℝ) :
 theorem diracSpinor_periodic (θ : ℝ) : diracSpinor (θ + 2 * Real.pi) = diracSpinor θ := by
   simp only [diracSpinor, phase_two_pi_add]
 
-/-! ## Berry connection and Berry phase (continuum) -/
-
-/-- **Berry connection** `A(θ) = i ⟨u(θ), ∂θ u(θ)⟩` of a family of spinors.
-It is real for a normalised differentiable family; it is defined with `deriv`,
-so it is only meaningful where the family is differentiable. -/
 noncomputable def berryConnection (u : ℝ → Fin 2 → ℂ) (θ : ℝ) : ℂ :=
   I * ∑ i, star (u θ i) * deriv (fun t => u t i) θ
 
-/-- **Berry phase** `γ = ∫₀^{2π} A(θ) dθ`; a loop quantity for `2π`-periodic
-families. -/
 noncomputable def berryPhase (u : ℝ → Fin 2 → ℂ) : ℂ :=
   ∫ θ in (0 : ℝ)..2 * Real.pi, berryConnection u θ
 
@@ -343,8 +166,6 @@ theorem deriv_diracSpinor_one (θ : ℝ) :
   simp only [diracSpinor, Matrix.cons_val_one, Matrix.cons_val_zero]
   exact ((hasDerivAt_phase θ).const_mul invSqrtTwo).deriv
 
-/-- **The Dirac-cone Berry connection is the constant `−1/2`** in the north
-gauge. -/
 theorem dirac_berryConnection (θ : ℝ) : berryConnection diracSpinor θ = -1 / 2 := by
   simp only [berryConnection, Fin.sum_univ_two, deriv_diracSpinor_zero, deriv_diracSpinor_one]
   simp only [diracSpinor, Matrix.cons_val_zero, Matrix.cons_val_one, RCLike.star_def, map_mul,
@@ -356,15 +177,11 @@ theorem dirac_berryConnection (θ : ℝ) : berryConnection diracSpinor θ = -1 /
       = I * I * (invSqrtTwo * invSqrtTwo) * (starRingEnd ℂ (phase θ) * phase θ) := by ring
     _ = -1 / 2 := by rw [h, h2, I_mul_I]; ring
 
-/-- **The Dirac-cone Berry phase is `−π`** in the north gauge (`≡ π mod 2π`). -/
 theorem dirac_berryPhase : berryPhase diracSpinor = -Real.pi := by
   have : berryConnection diracSpinor = fun _ => -1 / 2 := funext dirac_berryConnection
   rw [berryPhase, this, intervalIntegral.integral_const, real_smul]
   push_cast; ring
 
-/-- **Gauge law for the Berry connection**: for a normalised family `u`
-differentiable at `θ` and a real gauge function `χ` differentiable at `θ`,
-`A[e^{iχ} u](θ) = A[u](θ) − χ'(θ)`. -/
 theorem berryConnection_gauge (u : ℝ → Fin 2 → ℂ) (χ : ℝ → ℝ) (θ : ℝ)
     (hχ : DifferentiableAt ℝ χ θ) (hu : ∀ i, DifferentiableAt ℝ (fun t => u t i) θ)
     (hn : overlap (u θ) (u θ) = 1) :
@@ -394,8 +211,6 @@ theorem berryConnection_gauge (u : ℝ → Fin 2 → ℂ) (χ : ℝ → ℝ) (θ
   linear_combination (-c * Nn + I * S) * hp + (-c) * hn +
     c * (starRingEnd ℂ p * p) * Nn * I_mul_I
 
-/-- **Upper-band spinor in the south gauge**: `e^{-iθ} u(θ) = (e^{-iθ}, 1)/√2`,
-also single-valued on the loop. -/
 noncomputable def diracSpinorSouth (θ : ℝ) : Fin 2 → ℂ := phase (-θ) • diracSpinor θ
 
 theorem diracSpinorSouth_eq (θ : ℝ) :
@@ -415,7 +230,6 @@ theorem diracSpinorSouth_periodic (θ : ℝ) :
     diracSpinorSouth (θ + 2 * Real.pi) = diracSpinorSouth θ := by
   rw [diracSpinorSouth_eq, diracSpinorSouth_eq, neg_add, phase_add, phase_neg_two_pi, mul_one]
 
-/-- The south-gauge connection is `+1/2`. -/
 theorem diracSouth_berryConnection (θ : ℝ) : berryConnection diracSpinorSouth θ = 1 / 2 := by
   have h := berryConnection_gauge diracSpinor (fun t => -t) θ (by fun_prop)
     (fun i => diracSpinor_differentiable i θ) (diracSpinor_normalized θ)
@@ -424,14 +238,11 @@ theorem diracSouth_berryConnection (θ : ℝ) : berryConnection diracSpinorSouth
   rw [h, deriv_neg'']
   push_cast; ring
 
-/-- The south-gauge Berry phase is `+π`. -/
 theorem diracSouth_berryPhase : berryPhase diracSpinorSouth = Real.pi := by
   have : berryConnection diracSpinorSouth = fun _ => 1 / 2 := funext diracSouth_berryConnection
   rw [berryPhase, this, intervalIntegral.integral_const, real_smul]
   push_cast; ring
 
-/-- **The continuum Berry phase is gauge dependent by `2π`; the holonomy is not.**
-The south and north gauges give `+π` and `−π`; `exp(−iγ)` agrees. -/
 theorem berryPhase_gauge_difference :
     berryPhase diracSpinorSouth - berryPhase diracSpinor = 2 * Real.pi ∧
       exp (-I * berryPhase diracSpinorSouth) = exp (-I * berryPhase diracSpinor) := by
@@ -440,19 +251,12 @@ theorem berryPhase_gauge_difference :
   rw [exp_eq_exp_iff_exists_int]
   exact ⟨-1, by push_cast; ring⟩
 
-/-! ## The discrete, gauge-invariant Wilson loop -/
-
-/-- **Discrete Wilson loop** `∏_{j<N} ⟨u_j, u_{j+1}⟩`. For a closed loop
-(`u N = u 0`) it is invariant under single-valued gauge changes
-(`wilsonLoop_gauge_invariant`). -/
 noncomputable def wilsonLoop (u : ℕ → Fin 2 → ℂ) (N : ℕ) : ℂ :=
   ∏ j ∈ Finset.range N, overlap (u j) (u (j + 1))
 
-/-- The north-gauge spinor sampled at `θ_j = 2πj/N`. -/
 noncomputable def diracLoop (N : ℕ) (j : ℕ) : Fin 2 → ℂ :=
   diracSpinor (2 * Real.pi * j / N)
 
-/-- The sampled loop closes: `u_N = u_0` (for `N = 0` both sides are `u_0`). -/
 theorem diracLoop_closed (N : ℕ) : diracLoop N N = diracLoop N 0 := by
   rcases eq_or_ne N 0 with hN | hN
   · rw [hN]
@@ -472,7 +276,6 @@ theorem overlap_diracSpinor (a b : ℝ) :
       = invSqrtTwo * invSqrtTwo * (1 + phase b * phase (-a)) := by ring
     _ = _ := by rw [h2]; ring
 
-/-- Half-angle identity `(1 + e^{2ix})/2 = e^{ix} cos x`. -/
 theorem half_one_add_phase (x : ℝ) :
     (1 + phase (2 * x)) / 2 = phase x * (Real.cos x : ℂ) := by
   have hc : (Real.cos x : ℂ) = (phase x + phase (-x)) / 2 := by
@@ -481,8 +284,6 @@ theorem half_one_add_phase (x : ℝ) :
   have := phase_neg_mul x
   linear_combination (-1/2 : ℂ) * this
 
-/-- **The Dirac Wilson loop is `−cos(π/N)^N`** for every `N ≥ 1`: each link
-contributes `e^{iπ/N} cos(π/N)`. -/
 theorem dirac_wilsonLoop (N : ℕ) (hN : N ≠ 0) :
     wilsonLoop (diracLoop N) N = ((-(Real.cos (Real.pi / N)) ^ N : ℝ) : ℂ) := by
   have hN' : (N : ℝ) ≠ 0 := by exact_mod_cast hN
@@ -509,8 +310,6 @@ theorem cos_pi_div_pos (N : ℕ) (hN : 3 ≤ N) : 0 < Real.cos (Real.pi / N) := 
   · rw [div_lt_div_iff₀ hpos (by norm_num : (0:ℝ) < 2)]
     nlinarith [Real.pi_pos]
 
-/-- **The discrete Berry phase is exactly `π` for every `N ≥ 3`**:
-`arg W_N = π`, so `−arg W_N = −π = γ` (north gauge). -/
 theorem dirac_wilsonLoop_arg (N : ℕ) (hN : 3 ≤ N) :
     arg (wilsonLoop (diracLoop N) N) = Real.pi := by
   rw [dirac_wilsonLoop N (by omega)]
@@ -518,8 +317,6 @@ theorem dirac_wilsonLoop_arg (N : ℕ) (hN : 3 ≤ N) :
   have := pow_pos (cos_pi_div_pos N hN) N
   linarith
 
-/-- How a site-dependent phase change acts on the Wilson loop: it multiplies it
-by `e^{i(φ N − φ 0)}`. -/
 theorem wilsonLoop_gauge (u : ℕ → Fin 2 → ℂ) (φ : ℕ → ℝ) (N : ℕ) :
     wilsonLoop (fun j => phase (φ j) • u j) N = phase (φ N - φ 0) * wilsonLoop u N := by
   simp only [wilsonLoop, overlap_smul, star_phase]
@@ -528,8 +325,6 @@ theorem wilsonLoop_gauge (u : ℕ → Fin 2 → ℂ) (φ : ℕ → ℝ) (N : ℕ
   refine Finset.prod_congr rfl (fun j _ => ?_)
   rw [mul_comm, ← phase_add, sub_eq_add_neg]
 
-/-- **Gauge invariance of the Wilson loop** under every gauge change that is
-single-valued on the closed loop (`e^{iφ N} = e^{iφ 0}`). -/
 theorem wilsonLoop_gauge_invariant (u : ℕ → Fin 2 → ℂ) (φ : ℕ → ℝ) (N : ℕ)
     (hφ : phase (φ N) = phase (φ 0)) :
     wilsonLoop (fun j => phase (φ j) • u j) N = wilsonLoop u N := by
@@ -564,8 +359,6 @@ theorem cos_pi_div_pow_tendsto :
     exact pow_le_one₀ (cos_pi_div_pos N hN).le (Real.cos_le_one _)
 
 open Filter Topology in
-/-- **Continuum limit**: the discrete Wilson loop converges to the continuum
-holonomy `exp(−iγ) = −1`. -/
 theorem dirac_wilsonLoop_tendsto :
     Tendsto (fun N : ℕ => wilsonLoop (diracLoop N) N) atTop
       (𝓝 (exp (-I * berryPhase diracSpinor))) := by
@@ -581,18 +374,6 @@ theorem dirac_wilsonLoop_tendsto :
   filter_upwards [eventually_ge_atTop 1] with N hN
   rw [dirac_wilsonLoop N (by omega)]
 
-/-! ## Arbitrary samplings, encircling polygons and upper-band gauges
-
-The equally spaced loop above is one sampling of one circle. The results below
-drop both restrictions. Sample angles `θ_0, …, θ_N` are arbitrary reals; the
-hypothesis `|θ_{j+1} − θ_j| < π` says that consecutive samples are less than
-half a turn apart, and `θ_N = θ_0 + 2πw` says the sampled path winds `w` times
-around the Dirac point (for a polygon with such steps, `w` is its winding number
-about the origin; that identification is the usual definition via angle lifts
-and is not formalised here). Radii are arbitrary positive reals
-(`diracHamiltonianK_polar`), and the upper-band states may carry any
-normalised phase choice that closes up (`upperBand_wilsonLoop_arg`). -/
-
 theorem phase_int_mul_two_pi (k : ℤ) : phase (k * (2 * Real.pi)) = 1 := by
   rw [phase, ← exp_int_mul_two_pi_mul_I k]
   congr 1
@@ -604,9 +385,6 @@ theorem cos_half_pos {δ : ℝ} (h : |δ| < Real.pi) : 0 < Real.cos (δ / 2) := 
   apply Real.cos_pos_of_mem_Ioo
   constructor <;> linarith
 
-/-- **The Dirac Wilson loop at arbitrary sample angles**:
-`∏_{j<N} ⟨u(θ_j), u(θ_{j+1})⟩ = e^{i(θ_N − θ_0)/2} ∏_{j<N} cos((θ_{j+1} − θ_j)/2)`.
-No hypothesis on the angles; `dirac_wilsonLoop` is the equally spaced case. -/
 theorem dirac_wilsonLoop_angles (θ : ℕ → ℝ) (N : ℕ) :
     wilsonLoop (fun j => diracSpinor (θ j)) N =
       phase ((θ N - θ 0) / 2) *
@@ -619,28 +397,17 @@ theorem dirac_wilsonLoop_angles (θ : ℕ → ℝ) (N : ℕ) :
   rw [wilsonLoop, Finset.prod_congr rfl (fun j _ => step j), Finset.prod_mul_distrib,
     ← phase_sum, ofReal_prod, ← Finset.sum_div, Finset.sum_range_sub θ N]
 
-/-- Steps shorter than half a turn make every link factor `cos(δ/2)` positive. -/
 theorem prod_cos_half_pos (θ : ℕ → ℝ) (N : ℕ)
     (hstep : ∀ j < N, |θ (j + 1) - θ j| < Real.pi) :
     0 < ∏ j ∈ Finset.range N, Real.cos ((θ (j + 1) - θ j) / 2) :=
   Finset.prod_pos (fun j hj => cos_half_pos (hstep j (Finset.mem_range.mp hj)))
 
-/-- A sampled path that winds an integer number of times returns to the same
-spinor, so the sampled loop of states closes. -/
 theorem dirac_wilsonLoop_angles_closed (θ : ℕ → ℝ) (N : ℕ) (w : ℤ)
     (hwind : θ N = θ 0 + 2 * Real.pi * w) :
     diracSpinor (θ N) = diracSpinor (θ 0) := by
   simp only [diracSpinor, hwind, phase_add,
     show 2 * Real.pi * (w : ℝ) = w * (2 * Real.pi) by ring, phase_int_mul_two_pi, mul_one]
 
-/-- **Arbitrary sampling, odd winding: the discrete Berry phase is exactly `π`.**
-For any sample angles whose consecutive steps are shorter than `π` and whose
-path winds an odd number `w` of times around the Dirac point,
-`arg W = π`. The samples need not be equally spaced. With `w = 1` the step
-bound forces `N ≥ 3` (`three_le_of_winds_once`); `dirac_wilsonLoop_two` shows
-steps equal to `π` fail, and `longStep_wilsonLoop_arg` gives one sampling with a
-step longer than `π` for which the conclusion fails. The step bound is shown sufficient,
-not necessary. -/
 theorem dirac_wilsonLoop_angles_arg_odd (θ : ℕ → ℝ) (N : ℕ) (w : ℤ) (hw : Odd w)
     (hstep : ∀ j < N, |θ (j + 1) - θ j| < Real.pi)
     (hwind : θ N = θ 0 + 2 * Real.pi * w) :
@@ -654,8 +421,6 @@ theorem dirac_wilsonLoop_angles_arg_odd (θ : ℕ → ℝ) (N : ℕ) (w : ℤ) (
   rw [dirac_wilsonLoop_angles, hph, neg_one_mul, ← ofReal_neg]
   exact arg_ofReal_of_neg (neg_lt_zero.mpr hP)
 
-/-- Winding once with steps shorter than `π` needs at least three samples; this is
-where the `N ≥ 3` of `dirac_wilsonLoop_arg` comes from. -/
 theorem three_le_of_winds_once (θ : ℕ → ℝ) (N : ℕ)
     (hstep : ∀ j < N, |θ (j + 1) - θ j| < Real.pi)
     (hwind : θ N = θ 0 + 2 * Real.pi) : 3 ≤ N := by
@@ -670,9 +435,6 @@ theorem three_le_of_winds_once (θ : ℕ → ℝ) (N : ℕ)
   have h2' : 2 < N := by exact_mod_cast h2
   omega
 
-/-- **Even winding gives no phase**: under the same step bound, a sampled path
-that winds an even number of times, including a path that does not encircle the
-Dirac point (`w = 0`), has `arg W = 0`. -/
 theorem dirac_wilsonLoop_angles_arg_even (θ : ℕ → ℝ) (N : ℕ) (w : ℤ) (hw : Even w)
     (hstep : ∀ j < N, |θ (j + 1) - θ j| < Real.pi)
     (hwind : θ N = θ 0 + 2 * Real.pi * w) :
@@ -685,25 +447,19 @@ theorem dirac_wilsonLoop_angles_arg_even (θ : ℕ → ℝ) (N : ℕ) (w : ℤ) 
   rw [dirac_wilsonLoop_angles, hph, one_mul]
   exact arg_ofReal_of_nonneg hP.le
 
-/-- The K-valley cone at a general momentum `k = (k_x, k_y)`, in units
-`ħ v_F = 1`: `k_x σx + k_y σy`. -/
 noncomputable def diracHamiltonianK (kx ky : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   (kx : ℂ) • σX + (ky : ℂ) • σY
 
-/-- In polar coordinates `k = r (cos θ, sin θ)` the cone is `r H(θ)`. -/
 theorem diracHamiltonianK_polar (r θ : ℝ) :
     diracHamiltonianK (r * Real.cos θ) (r * Real.sin θ) = (r : ℂ) • diracHamiltonian θ := by
   rw [diracHamiltonianK, diracHamiltonian, smul_add, smul_smul, smul_smul, ofReal_mul,
     ofReal_mul]
 
-/-- The upper-band state at `k = r (cos θ, sin θ)` is `u(θ)`, with energy `r`;
-it depends on the direction of `k` only. -/
 theorem diracHamiltonianK_eigen (r θ : ℝ) :
     diracHamiltonianK (r * Real.cos θ) (r * Real.sin θ) *ᵥ diracSpinor θ =
       (r : ℂ) • diracSpinor θ := by
   rw [diracHamiltonianK_polar, smul_mulVec, diracSpinor_eigen]
 
-/-- Every `+1` eigenvector of `H(θ)` is a multiple of `u(θ)`. -/
 theorem diracHamiltonian_eigen_eq (θ : ℝ) (v : Fin 2 → ℂ)
     (hv : diracHamiltonian θ *ᵥ v = v) :
     v = (v 0 / invSqrtTwo) • diracSpinor θ := by
@@ -724,9 +480,6 @@ theorem diracHamiltonian_eigen_eq (θ : ℝ) (v : Fin 2 → ℂ)
       cons_val_zero, h1]
     field_simp
 
-/-- **Gauge invariance under unit-modulus rephasings**: if `|c_j| = 1` for
-`j ≤ N` and the rephasing closes (`c_N = c_0`), the Wilson loop is unchanged.
-This covers every normalised choice of states along a closed loop. -/
 theorem wilsonLoop_unit_gauge (u : ℕ → Fin 2 → ℂ) (c : ℕ → ℂ) (N : ℕ)
     (hc : ∀ j ≤ N, starRingEnd ℂ (c j) * c j = 1) (hcl : c N = c 0) :
     wilsonLoop (fun j => c j • u j) N = wilsonLoop u N := by
@@ -741,11 +494,6 @@ theorem wilsonLoop_unit_gauge (u : ℕ → Fin 2 → ℂ) (c : ℕ → ℂ) (N :
   simp only [wilsonLoop, overlap_smul]
   rw [Finset.prod_mul_distrib, key N le_rfl, hcl, hc 0 (Nat.zero_le _), one_mul]
 
-/-- **Any encircling polygon, any upper-band gauge: the discrete Berry phase is
-exactly `π`.** Take momenta `k_j = r_j (cos θ_j, sin θ_j)` with `r_j > 0`, whose
-angle steps are shorter than `π` and whose path winds an odd number of times
-around the Dirac point, and any normalised upper-band eigenstates `v_j` of the
-cone at `k_j` (energy `r_j`) with `v_N = v_0`. Then `arg ∏ ⟨v_j, v_{j+1}⟩ = π`. -/
 theorem upperBand_wilsonLoop_arg (θ r : ℕ → ℝ) (N : ℕ) (w : ℤ) (hw : Odd w)
     (hstep : ∀ j < N, |θ (j + 1) - θ j| < Real.pi)
     (hwind : θ N = θ 0 + 2 * Real.pi * w)
@@ -775,15 +523,9 @@ theorem upperBand_wilsonLoop_arg (θ r : ℕ → ℝ) (N : ℕ) (w : ℤ) (hw : 
   rw [hW, wilsonLoop_unit_gauge _ c N hc hcl']
   exact dirac_wilsonLoop_angles_arg_odd θ N w hw hstep hwind
 
-/-! ## The massive cone: a mass spoils the π -/
-
-/-- **Massive Dirac Hamiltonian on the Bloch sphere**:
-`sin χ (cos θ σx + sin θ σy) + cos χ σz`, the unit `d`-vector at polar angle `χ`.
-`χ = π/2` is massless (`massiveHamiltonian_massless`). -/
 noncomputable def massiveHamiltonian (χ θ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   (Real.sin χ : ℂ) • diracHamiltonian θ + (Real.cos χ : ℂ) • σZ
 
-/-- Upper-band spinor `(cos(χ/2), e^{iθ} sin(χ/2))`. -/
 noncomputable def massiveSpinor (χ θ : ℝ) : Fin 2 → ℂ :=
   ![(Real.cos (χ / 2) : ℂ), (Real.sin (χ / 2) : ℂ) * phase θ]
 
@@ -828,7 +570,6 @@ theorem massiveSpinor_periodic (χ θ : ℝ) :
     massiveSpinor χ (θ + 2 * Real.pi) = massiveSpinor χ θ := by
   simp only [massiveSpinor, phase_two_pi_add]
 
-/-- The massive connection is `−(1 − cos χ)/2 = −sin²(χ/2)`. -/
 theorem massive_berryConnection (χ θ : ℝ) :
     berryConnection (massiveSpinor χ) θ = -((1 - Real.cos χ) / 2 : ℝ) := by
   have hd0 : deriv (fun t => massiveSpinor χ t 0) θ = 0 := by simp [massiveSpinor]
@@ -849,8 +590,6 @@ theorem massive_berryConnection (χ θ : ℝ) :
   push_cast
   linear_combination (I ^ 2 * Complex.sin (χ / 2) ^ 2) * hp + Complex.sin (χ / 2) ^ 2 * I_mul_I
 
-/-- **Massive Berry phase** `γ = −π(1 − cos χ)`, minus half the solid angle
-`2π(1 − cos χ)` swept by the `d`-vector. -/
 theorem massive_berryPhase (χ : ℝ) :
     berryPhase (massiveSpinor χ) = -(Real.pi * (1 - Real.cos χ) : ℝ) := by
   have : berryConnection (massiveSpinor χ) = fun _ : ℝ => -(((1 - Real.cos χ) / 2 : ℝ) : ℂ) :=
@@ -858,8 +597,6 @@ theorem massive_berryPhase (χ : ℝ) :
   rw [berryPhase, this, intervalIntegral.integral_const, real_smul]
   push_cast; ring
 
-/-- **A mass spoils the π**: the holonomy `exp(−iγ)` of the massive cone equals
-`−1` if and only if `cos χ = 0`, i.e. the mass vanishes. -/
 theorem massive_holonomy_eq_neg_one_iff (χ : ℝ) :
     exp (-I * berryPhase (massiveSpinor χ)) = -1 ↔ Real.cos χ = 0 := by
   rw [massive_berryPhase, ← exp_pi_mul_I, exp_eq_exp_iff_exists_int]
@@ -896,12 +633,10 @@ theorem invSqrtTwo_eq_cos_pi_div_four : invSqrtTwo = (Real.cos (Real.pi / 4) : �
   field_simp
   linarith
 
-/-- At `χ = π/2` the massive Hamiltonian is the massless one. -/
 theorem massiveHamiltonian_massless (θ : ℝ) :
     massiveHamiltonian (Real.pi / 2) θ = diracHamiltonian θ := by
   simp [massiveHamiltonian]
 
-/-- At `χ = π/2` the massive spinor is the north-gauge Dirac spinor. -/
 theorem massiveSpinor_massless (θ : ℝ) : massiveSpinor (Real.pi / 2) θ = diracSpinor θ := by
   have h4 : Real.pi / 2 / 2 = Real.pi / 4 := by ring
   have hsin : Real.sin (Real.pi / 4) = Real.cos (Real.pi / 4) := by
@@ -913,22 +648,16 @@ theorem massiveSpinor_massless (θ : ℝ) : massiveSpinor (Real.pi / 2) θ = dir
   · simp only [massiveSpinor, diracSpinor, h4, hsin]
     simp [invSqrtTwo_eq_cos_pi_div_four, -ofReal_cos]
 
-/-- **Physical massive cone** `ħ v_F k (cos θ σx + sin θ σy) + m σz` at momentum
-radius `k` (in units `ħ v_F = 1`) and mass `m`. -/
 noncomputable def massiveDiracK (k m θ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   (k : ℂ) • diracHamiltonian θ + (m : ℂ) • σZ
 
-/-- Upper-band energy `√(k² + m²)`. -/
 noncomputable def bandEnergy (k m : ℝ) : ℝ := Real.sqrt (k ^ 2 + m ^ 2)
 
-/-- Polar angle of the `d`-vector, `χ = arccos(m/√(k² + m²))`. -/
 noncomputable def massAngle (k m : ℝ) : ℝ := Real.arccos (m / bandEnergy k m)
 
 theorem bandEnergy_pos (k m : ℝ) (hk : 0 < k) : 0 < bandEnergy k m := by
   unfold bandEnergy; positivity
 
-/-- `cos χ = m/√(k² + m²)` for all real `k, m` (at `k = m = 0` both sides are
-`0`). -/
 theorem cos_massAngle (k m : ℝ) :
     Real.cos (massAngle k m) = m / bandEnergy k m := by
   rcases eq_or_ne m 0 with h0 | h0
@@ -954,8 +683,6 @@ theorem sin_massAngle (k m : ℝ) (hk : 0 < k) :
     field_simp; linarith
   rw [this, Real.sqrt_sq (div_pos hk hE).le]
 
-/-- The physical massive cone is `√(k² + m²)` times the unit Bloch-sphere
-Hamiltonian at angle `massAngle k m` (for `k > 0`). -/
 theorem massiveDiracK_eq (k m θ : ℝ) (hk : 0 < k) :
     massiveDiracK k m θ = (bandEnergy k m : ℂ) • massiveHamiltonian (massAngle k m) θ := by
   have hE : (bandEnergy k m : ℂ) ≠ 0 := by exact_mod_cast (bandEnergy_pos k m hk).ne'
@@ -963,27 +690,16 @@ theorem massiveDiracK_eq (k m θ : ℝ) (hk : 0 < k) :
     cos_massAngle k m, massiveDiracK]
   congr 2 <;> push_cast <;> field_simp
 
-/-- The upper band of the physical cone has energy `√(k² + m²)`. -/
 theorem massiveDiracK_eigen (k m θ : ℝ) (hk : 0 < k) :
     massiveDiracK k m θ *ᵥ massiveSpinor (massAngle k m) θ =
       (bandEnergy k m : ℂ) • massiveSpinor (massAngle k m) θ := by
   rw [massiveDiracK_eq k m θ hk, smul_mulVec, massiveSpinor_eigen]
 
-/-- **Textbook massive Berry phase** `γ = −π(1 − m/√(k² + m²))` for the spinor
-at `massAngle k m`; it is `−π` exactly at `m = 0`. The identity holds for all
-real `k, m`. It is the Berry phase of the upper band of the cone
-`massiveDiracK k m` on the circle of radius `k` when `k > 0`
-(`massiveDiracK_eigen`). -/
 theorem massive_berryPhase_physical (k m : ℝ) :
     berryPhase (massiveSpinor (massAngle k m)) =
       -(Real.pi * (1 - m / Real.sqrt (k ^ 2 + m ^ 2)) : ℝ) := by
   rw [massive_berryPhase, cos_massAngle k m, bandEnergy]
 
-/-- **A mass spoils the π, in physical units**: the holonomy `exp(−iγ)` of the
-spinor at `massAngle k m` is `−1` if and only if `m = 0`. For `k > 0` this is
-the upper band of the cone `k (cos θ σx + sin θ σy) + m σz` on the circle of
-radius `k` (`massiveDiracK_eigen`); the equivalence itself needs no hypothesis
-on `k`. -/
 theorem massive_holonomy_physical_eq_neg_one_iff (k m : ℝ) :
     exp (-I * berryPhase (massiveSpinor (massAngle k m))) = -1 ↔ m = 0 := by
   rw [massive_holonomy_eq_neg_one_iff, cos_massAngle k m, div_eq_zero_iff]
@@ -992,15 +708,8 @@ theorem massive_holonomy_physical_eq_neg_one_iff (k m : ℝ) :
   have hm2 : m ^ 2 = 0 := by nlinarith [sq_nonneg k, sq_nonneg m]
   exact (pow_eq_zero_iff two_ne_zero).mp hm2
 
-/-! ## The honeycomb Dirac point (phase coordinates only) -/
-
-/-- Nearest-neighbour honeycomb structure factor `1 + e^{ip₁} + e^{ip₂}`, written
-in the two Bloch phases `p_i = k · a_i`; the lattice vectors are not modelled. -/
 noncomputable def honeycombFactor (p₁ p₂ : ℝ) : ℂ := 1 + phase p₁ + phase p₂
 
-/-- **The structure factor vanishes at the K phases** `(2π/3, 4π/3)`:
-`1 + ω + ω² = 0` for the primitive cube root `ω = e^{2πi/3}`; this zero is the
-band touching that the Dirac cone describes. -/
 theorem honeycomb_dirac_point :
     honeycombFactor (2 * Real.pi / 3) (4 * Real.pi / 3) = 0 := by
   have hω : IsPrimitiveRoot (phase (2 * Real.pi / 3)) 3 := by
@@ -1014,22 +723,14 @@ theorem honeycomb_dirac_point :
   rw [honeycombFactor, h2]
   linear_combination hs
 
-/-! ## Controls: each hypothesis or gauge condition is load-bearing -/
-
-/-- Control (`N ≥ 3` is needed): with two samples the states are antipodal and
-orthogonal, so the Wilson loop is `0` and its argument is `0`, not `π`. -/
 theorem dirac_wilsonLoop_two : wilsonLoop (diracLoop 2) 2 = 0 := by
   rw [dirac_wilsonLoop 2 (by norm_num)]
   simp [Real.cos_pi_div_two, -ofReal_cos]
 
-/-- Control: with one sample the loop is the trivial product `1`. -/
 theorem dirac_wilsonLoop_one : wilsonLoop (diracLoop 1) 1 = 1 := by
   rw [dirac_wilsonLoop 1 (by norm_num)]
   simp
 
-/-- Control (single-valuedness is needed): the half-twist gauge
-`φ_j = −πj/N` is not single-valued (`twisted_loop_not_closed`), and it moves
-the Wilson loop's argument from `π` to `0`. -/
 theorem twisted_wilsonLoop_arg (N : ℕ) (hN : 3 ≤ N) :
     arg (wilsonLoop (fun j : ℕ => phase (-(Real.pi * j / N)) • diracLoop N j) N) = 0 := by
   have hN' : (N : ℝ) ≠ 0 := by positivity
@@ -1041,7 +742,6 @@ theorem twisted_wilsonLoop_arg (N : ℕ) (hN : 3 ≤ N) :
       ((Real.cos (Real.pi / N) ^ N : ℝ) : ℂ) by push_cast; ring]
   exact arg_ofReal_of_nonneg (pow_nonneg (cos_pi_div_pos N hN).le N)
 
-/-- The half-twisted samples do not close: `u'_N = −u'_0`. -/
 theorem twisted_loop_not_closed (N : ℕ) (hN : N ≠ 0) :
     (fun j : ℕ => phase (-(Real.pi * j / N)) • diracLoop N j) N =
       -((fun j : ℕ => phase (-(Real.pi * j / N)) • diracLoop N j) 0) := by
@@ -1051,17 +751,13 @@ theorem twisted_loop_not_closed (N : ℕ) (hN : N ≠ 0) :
     show -(Real.pi * (N : ℕ) / N) = -Real.pi by field_simp, diracSpinor_periodic]
   simp [phase]
 
-/-- Control (a mass spoils the π), concrete instance `χ = π/3`. -/
 theorem massive_holonomy_pi_div_three :
     exp (-I * berryPhase (massiveSpinor (Real.pi / 3))) ≠ -1 := by
   rw [Ne, massive_holonomy_eq_neg_one_iff, Real.cos_pi_div_three]
   norm_num
 
-/-- The unnormalised spinor `(1, e^{iθ})`. -/
 noncomputable def unnormalizedSpinor (θ : ℝ) : Fin 2 → ℂ := ![1, phase θ]
 
-/-- Control (normalisation in `berryConnection_gauge` is load-bearing): for the
-unnormalised `(1, e^{iθ})` and `χ(θ) = −θ` the gauge law fails (`1 ≠ 0`). -/
 theorem gauge_law_needs_normalization (θ : ℝ) :
     berryConnection (fun t => phase (-t) • unnormalizedSpinor t) θ ≠
       berryConnection unnormalizedSpinor θ - ((deriv (fun t : ℝ => -t) θ : ℝ) : ℂ) := by
@@ -1090,18 +786,12 @@ theorem gauge_law_needs_normalization (θ : ℝ) :
   rw [hA, hB, deriv_neg'']
   norm_num
 
-/-- Control: at the zone centre (`p₁ = p₂ = 0`) the structure factor is `3`, not
-`0`; the band touching is special to the K phases. -/
 theorem honeycomb_gamma_point : honeycombFactor 0 0 = 3 := by
   simp [honeycombFactor, phase]; norm_num
 
-/-- Sample angles `0, 3π/2, 2π`: the lift winds once, but the first step is
-longer than `π`. -/
 noncomputable def longStepAngles (j : ℕ) : ℝ :=
   if j = 0 then 0 else if j = 1 then 3 * Real.pi / 2 else 2 * Real.pi
 
-/-- The long-step samples satisfy the winding hypothesis with `w = 1` and break
-only the step bound. -/
 theorem longStep_winds_once :
     longStepAngles 2 = longStepAngles 0 + 2 * Real.pi * ((1 : ℤ) : ℝ) ∧
       ¬ |longStepAngles 1 - longStepAngles 0| < Real.pi := by
@@ -1113,7 +803,6 @@ theorem longStep_winds_once :
   rw [h1, h0, sub_zero, abs_of_pos (by positivity), not_lt]
   linarith
 
-/-- The long-step Wilson loop is `1/2`. -/
 theorem longStep_wilsonLoop :
     wilsonLoop (fun j => diracSpinor (longStepAngles j)) 2 = (1 / 2 : ℂ) := by
   have h0 : longStepAngles 0 = 0 := by simp [longStepAngles]
@@ -1138,41 +827,17 @@ theorem longStep_wilsonLoop :
   push_cast
   ring
 
-/-- Control (the step bound in `dirac_wilsonLoop_angles_arg_odd` is
-load-bearing): with a step of `3π/2` the argument is `0`, not `π`, although the
-angle lift winds once. Geometrically the chord from angle `0` to `3π/2` takes
-the short way round, so the sampled closed polygon (the segment from angle `0`
-to `3π/2` and back, since the sample at `2π` is the point at angle `0`) does
-not encircle the Dirac point. -/
 theorem longStep_wilsonLoop_arg :
     arg (wilsonLoop (fun j => diracSpinor (longStepAngles j)) 2) = 0 := by
   rw [longStep_wilsonLoop, show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by push_cast; ring]
   exact arg_ofReal_of_nonneg (by norm_num)
 
-/-! ## Inline checks on concrete cases -/
-
-#check @dirac_berryConnection
-#check @dirac_berryPhase
-#check @dirac_wilsonLoop
-#check @dirac_wilsonLoop_arg
-#check @wilsonLoop_gauge_invariant
-#check @dirac_wilsonLoop_tendsto
-#check @massive_berryPhase
-#check @massive_holonomy_eq_neg_one_iff
-#check @honeycomb_dirac_point
-#check @dirac_wilsonLoop_angles
-#check @dirac_wilsonLoop_angles_arg_odd
-#check @upperBand_wilsonLoop_arg
-#check @massive_holonomy_physical_eq_neg_one_iff
-
-/-- `N = 3`: the triangle loop gives `−cos(π/3)³ = −1/8`. -/
 example : wilsonLoop (diracLoop 3) 3 = -(1 / 8 : ℂ) := by
   rw [dirac_wilsonLoop 3 (by norm_num)]
   have : ((3 : ℕ) : ℝ) = 3 := by norm_num
   rw [this, Real.cos_pi_div_three]
   push_cast; norm_num
 
-/-- `N = 4`: the square loop gives `−cos(π/4)⁴ = −1/4`, argument `π`. -/
 example : wilsonLoop (diracLoop 4) 4 = -(1 / 4 : ℂ) ∧
     arg (wilsonLoop (diracLoop 4) 4) = Real.pi := by
   refine ⟨?_, dirac_wilsonLoop_arg 4 (by norm_num)⟩
@@ -1185,8 +850,6 @@ example : wilsonLoop (diracLoop 4) 4 = -(1 / 4 : ℂ) ∧
   rw [h4]
   push_cast; norm_num
 
-/-- The discretised south gauge `φ_j = −2πj/N` is single-valued, so it leaves
-the Wilson loop unchanged. -/
 example (N : ℕ) (hN : N ≠ 0) :
     wilsonLoop (fun j : ℕ => phase (-(2 * Real.pi * j / N)) • diracLoop N j) N =
       wilsonLoop (diracLoop N) N := by
@@ -1196,15 +859,12 @@ example (N : ℕ) (hN : N ≠ 0) :
   rw [phase_add, phase_neg_two_pi, mul_one]
   simp
 
-/-- The massless value is recovered at `χ = π/2` and at `m = 0`. -/
 example : berryPhase (massiveSpinor (Real.pi / 2)) = -Real.pi := by
   rw [massive_berryPhase, Real.cos_pi_div_two]; push_cast; ring
 
 example (k : ℝ) : berryPhase (massiveSpinor (massAngle k 0)) = -Real.pi := by
   rw [massive_berryPhase_physical k 0]; push_cast; ring
 
-/-- The equally spaced case re-derived from the general theorem: the step
-`2π/N` is shorter than `π` exactly when `N ≥ 3`. -/
 example (N : ℕ) (hN : 3 ≤ N) :
     arg (wilsonLoop (fun j => diracSpinor (2 * Real.pi * j / N)) N) = Real.pi := by
   have hN' : (3 : ℝ) ≤ N := by exact_mod_cast hN
@@ -1217,12 +877,10 @@ example (N : ℕ) (hN : 3 ≤ N) :
     nlinarith
   · push_cast; field_simp; ring
 
-/-- Unequal steps `π/2, 3π/4, 3π/4`. -/
 noncomputable def skewAngles (j : ℕ) : ℝ :=
   if j = 0 then 0 else if j = 1 then Real.pi / 2 else if j = 2 then 5 * Real.pi / 4
     else 2 * Real.pi
 
-/-- A non-uniform sampling of the loop still gives argument exactly `π`. -/
 example : arg (wilsonLoop (fun j => diracSpinor (skewAngles j)) 3) = Real.pi := by
   have h0 : skewAngles 0 = 0 := by simp [skewAngles]
   have h1 : skewAngles 1 = Real.pi / 2 := by simp [skewAngles]
@@ -1237,10 +895,8 @@ example : arg (wilsonLoop (fun j => diracSpinor (skewAngles j)) 3) = Real.pi := 
     · rw [show (2 + 1 : ℕ) = 3 from rfl, h3, h2]; exact abs_lt.mpr ⟨by linarith, by linarith⟩
   · rw [h3, h0]; push_cast; ring
 
-/-- Out to angle `π/2` and back: a path that does not encircle the point. -/
 noncomputable def outAndBack (j : ℕ) : ℝ := if j = 1 then Real.pi / 2 else 0
 
-/-- A path that does not encircle the Dirac point picks up no phase. -/
 example : arg (wilsonLoop (fun j => diracSpinor (outAndBack j)) 2) = 0 := by
   have h0 : outAndBack 0 = 0 := by simp [outAndBack]
   have h1 : outAndBack 1 = Real.pi / 2 := by simp [outAndBack]
@@ -1252,7 +908,6 @@ example : arg (wilsonLoop (fun j => diracSpinor (outAndBack j)) 2) = 0 := by
     · rw [show (1 + 1 : ℕ) = 2 from rfl, h2, h1]; exact abs_lt.mpr ⟨by linarith, by linarith⟩
   · rw [h2, h0]; simp
 
-/-- A nonzero mass at `k = 1`: the holonomy is not `−1`. -/
 example : exp (-I * berryPhase (massiveSpinor (massAngle 1 1))) ≠ -1 := by
   rw [Ne, massive_holonomy_physical_eq_neg_one_iff 1 1]
   norm_num

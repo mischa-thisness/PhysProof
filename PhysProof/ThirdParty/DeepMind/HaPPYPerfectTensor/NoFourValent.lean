@@ -26,69 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Tactic.FinCases
 
-/-!
-# Bridge-State Proof of No Four-Valent Invariant Perfect Qubit Tensors (Proof II)
-
-This module formalizes the bridge-state proof of Theorem 3.5 (`Chapters/nogo.tex`, lines 1–8, and
-Appendix D `Chapters/no_4v.tex`, Proof II of ) of Mansuroglu and Sahlmann
-(`arXiv:2210.02483v1`) under standard Lean axioms. It is structurally independent of
-`NoFourValentIrred`, proceeding directly via the two-dimensional four-qubit bridge basis
-`BridgeIndex 1 1`, the Master Equation, and the cross-bridge repartition matrices of Algorithm 4.6
-(`algIPTPerm 1`).
-
-## Main declarations
-
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.fourSpin0`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.fourSpin1`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.fourBridge0`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.fourBridge1`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.fourBridgeEquiv`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sum_fourBridge`:
-  enumeration of the two spin-`0` and spin-`1` four-qubit bridge basis states (`BridgeIndex 1 1`),
-  their theta-network values, and explicit `leviCivita` formulas.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.four_master_norm_sq`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.exists_phases_of_four_master`:
-  exact norm-squared and polar phase parametrization of the 4-qubit Master Equation solution.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.stdBridgeCoeff_swap13_four`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.stdBridgeCoeff_swap23_four`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.stdBridgeCoeff_swap12_four`:
-  bridge-coefficient transformations under `P^*` (`Equiv.swap 1 3`), `P_{3,4}` (`Equiv.swap 2 3`),
-  and `P_{3,4} P^* P_{3,4}` (`Equiv.swap 1 2`).
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.cos_phase_eq_one_of_swap13`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.cos_phase_eq_neg_one_of_swap12`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.eq_zero_of_satisfiesAlgIPT_one`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.eq_zero_of_isInvariantPerfectTensor_four_proofII`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.eq_zero_of_isInvariantPerfectTensor_four_proofII_irred`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.isInvariantPerfectTensor_four_iff_satisfiesAlgIPT`:
-  contradictory relative-phase constraints `cos (φ₁ - φ₀) = 1` vs `cos (φ₁ - φ₀) = -1`, Proof II
-  of Theorem 3.5, and equivalence with Algorithm 4.6 (`SatisfiesAlgIPT 1`).
-
-## Source correspondence
-
-* `Chapters/nogo.tex` (lines 1–8):
-  - Proof sketch of Theorem 3.5 via Algorithm 4.6: `four_master_norm_sq`,
-    `cos_phase_eq_one_of_swap13`, `cos_phase_eq_neg_one_of_swap12`,
-    `eq_zero_of_isInvariantPerfectTensor_four_proofII`.
-* `Chapters/no_4v.tex` (Appendix D, lines 1–70):
-  - Two-state bridge decomposition (`fourBridge0`, `fourBridge1`, `sum_fourBridge`) and explicit
-    theta values (`thetaVal_fourSpin0`, `thetaVal_fourSpin1`, `thetaConcat_fourBridge0`,
-    `thetaConcat_fourBridge1`).
-  - Master Equation solution (eqs. (D.2)–(D.3)): `four_master_norm_sq`,
-    `exists_phases_of_four_master`.
-  - First repartition binor identity (eqs. ,
-    ): `permuteTensor_swap13_fourBridge0_sub_id`,
-    `permuteTensor_swap13_fourBridge1_sub_id`, `repartMatrix_swap13_four`,
-    `stdBridgeCoeff_swap13_four`.
-  - Relative-phase constraints (eqs. , ,
-    ): `cos_phase_eq_one_of_swap13`.
-  - Conjugated repartition `P_{3,4} P^* P_{3,4}`
-    (eqs.  [eq. (D.9)], (D.10)–(D.12)):
-    `stdBridgeCoeff_swap23_four`, `repartMatrix_swap12_eq`, `stdBridgeCoeff_swap12_four`,
-    `cos_phase_eq_neg_one_of_swap12`, `eq_zero_of_isInvariantPerfectTensor_four_proofII`,
-    `eq_zero_of_isInvariantPerfectTensor_four_proofII_irred`,
-    `isInvariantPerfectTensor_four_iff_satisfiesAlgIPT`.
-
-## Formalization Notes
-
-None.
--/
+/-! Bridge-State Proof of No Four-Valent Invariant Perfect Qubit Tensors (Proof II) — This module formalizes the bridge-state proof of Theorem 3.5 (`Chapters/nogo.tex`, lines 1–8, and. -/
 
 public section
 noncomputable section
@@ -98,23 +36,16 @@ open scoped InnerProductSpace
 
 namespace PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor
 
-/-! ### 1. Four-valent bridge basis (`BridgeIndex 1 1`) and explicit `leviCivita` formulas -/
-
 section FourValentBridgeBasis
 
-/-- Spin-`0` (`d = 0`) coupling path on two qubits (`1/2 ⊗ 1/2 → 0`). -/
 def fourSpin0 : SpinPath 1 0 := .down .base
 
-/-- Definitional expansion of `fourSpin0`. -/
 theorem fourSpin0_def : fourSpin0 = SpinPath.down SpinPath.base := by rfl
 
-/-- Spin-`1` (`d = 2`) coupling path on two qubits (`1/2 ⊗ 1/2 → 1`). -/
 def fourSpin1 : SpinPath 1 2 := .up .base
 
-/-- Definitional expansion of `fourSpin1`. -/
 theorem fourSpin1_def : fourSpin1 = SpinPath.up SpinPath.base := by rfl
 
-/-- Identification of `fourSpin1` with `maxSpinPath 1`. -/
 theorem fourSpin1_eq_maxSpinPath : fourSpin1 = maxSpinPath 1 := by
   rw [fourSpin1_def, maxSpinPath_succ, maxSpinPath_zero]
 
@@ -127,43 +58,34 @@ theorem thetaVal_fourSpin1 : thetaVal fourSpin1 = 3 := by
   rw [fourSpin1_def, thetaVal_up, thetaVal_base]
   norm_num
 
-/-- Uniqueness of `SpinPath 1 0`. -/
 theorem eq_fourSpin0 (p : SpinPath 1 0) : p = fourSpin0 := by
   cases p with
   | down q =>
     cases q
     rfl
 
-/-- `SpinPath 1 0` has `fourSpin0` as its unique inhabitant. -/
 instance instUniqueSpinPathFourZero : Unique (SpinPath 1 0) where
   default := fourSpin0
   uniq := eq_fourSpin0
 
-/-- Uniqueness of `SpinPath 1 2`. -/
 theorem eq_fourSpin1 (p : SpinPath 1 2) : p = fourSpin1 := by
   rw [fourSpin1_eq_maxSpinPath]
   exact eq_maxSpinPath p
 
-/-- Every two-qubit spin coupling path `SpinPath 1 d` ends at `d = 0` or `d = 2`. -/
 theorem spinPath_one_eq_zero_or_two {d : ℕ} (p : SpinPath 1 d) : d = 0 ∨ d = 2 := by
   cases p with
   | up q => cases q; exact Or.inr rfl
   | down q => cases q; exact Or.inl rfl
 
-/-- There are no two-qubit spin coupling paths `SpinPath 1 d` for `d ∉ {0, 2}`. -/
 theorem isEmpty_spinPath_one {d : ℕ} (h0 : d ≠ 0) (h2 : d ≠ 2) : IsEmpty (SpinPath 1 d) :=
   ⟨fun p ↦ (spinPath_one_eq_zero_or_two p).elim h0 h2⟩
 
-/-- Spin-`0` channel four-qubit bridge index `⟨0, fourSpin0, fourSpin0⟩`. -/
 def fourBridge0 : BridgeIndex 1 1 := ⟨0, fourSpin0, fourSpin0⟩
 
-/-- Definitional expansion of `fourBridge0`. -/
 theorem fourBridge0_def : fourBridge0 = ⟨0, fourSpin0, fourSpin0⟩ := by rfl
 
-/-- Spin-`1` channel four-qubit bridge index `⟨2, fourSpin1, fourSpin1⟩`. -/
 def fourBridge1 : BridgeIndex 1 1 := ⟨2, fourSpin1, fourSpin1⟩
 
-/-- Definitional expansion of `fourBridge1`. -/
 theorem fourBridge1_def : fourBridge1 = ⟨2, fourSpin1, fourSpin1⟩ := by rfl
 
 @[simp] theorem fourBridge0_fst : fourBridge0.1 = 0 := by rfl
@@ -184,8 +106,6 @@ theorem fourBridge0_ne_fourBridge1 : fourBridge0 ≠ fourBridge1 := by
   have hd := congrArg Sigma.fst h
   simp at hd
 
-/-- Every four-qubit bridge index `p : BridgeIndex 1 1` is either `fourBridge0` or `fourBridge1`.
--/
 theorem fourBridge_eq_zero_or_one (p : BridgeIndex 1 1) :
     p = fourBridge0 ∨ p = fourBridge1 := by
   rcases p with ⟨d, j, k⟩
@@ -193,8 +113,6 @@ theorem fourBridge_eq_zero_or_one (p : BridgeIndex 1 1) :
   · left; rw [eq_fourSpin0 j, eq_fourSpin0 k, fourBridge0_def]
   · right; rw [eq_fourSpin1 j, eq_fourSpin1 k, fourBridge1_def]
 
-/-- Canonical enumeration `Fin 2 ≃ BridgeIndex 1 1` sending `0 ↦ fourBridge0` and
-`1 ↦ fourBridge1`. -/
 def fourBridgeEquiv : Fin 2 ≃ BridgeIndex 1 1 where
   toFun i := if i = 0 then fourBridge0 else fourBridge1
   invFun p := if p.1 = 0 then 0 else 1
@@ -207,14 +125,11 @@ theorem fourBridgeEquiv_zero : fourBridgeEquiv 0 = fourBridge0 := by rfl
 @[simp]
 theorem fourBridgeEquiv_one : fourBridgeEquiv 1 = fourBridge1 := by rfl
 
-/-- Summation over `BridgeIndex 1 1` reduces to the two channels `fourBridge0` and `fourBridge1`.
--/
 theorem sum_bridgeIndex_four {M : Type*} [AddCommMonoid M] (f : BridgeIndex 1 1 → M) :
     (∑ p : BridgeIndex 1 1, f p) = f fourBridge0 + f fourBridge1 := by
   rw [← Equiv.sum_comp fourBridgeEquiv, Fin.sum_univ_two,
     fourBridgeEquiv_zero, fourBridgeEquiv_one]
 
-/-- Two-term bridge-state expansion for any `SU(2)`-invariant 4-qubit tensor. -/
 theorem sum_fourBridge {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hI : IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) I) :
     I = stdBridgeCoeff I fourBridge0 • bridgeKet fourBridge0 +
@@ -288,7 +203,6 @@ private lemma stepMap_fourSpin0_apply (w : Fin 0 → Fin 2) (z : Fin 2 → Fin 2
   simp only [h1, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
   rfl
 
-/-- Explicit `leviCivita` entry formula for the spin-`0` bridge ket `bridgeKet fourBridge0`. -/
 theorem bridgeKet_fourBridge0_apply (σ : Fin 4 → Fin 2) :
     (bridgeKet fourBridge0).ofLp σ = leviCivita (σ 0) (σ 1) * leviCivita (σ 2) (σ 3) := by
   rw [bridgeKet_one_one_apply]
@@ -318,7 +232,6 @@ theorem bridgeKet_fourBridge0_apply (σ : Fin 4 → Fin 2) :
     fin_cases u <;> fin_cases v <;> simp [Fin.sum_univ_two]
   rw [hsum, hlevi, mul_comm]
 
-/-- Explicit `leviCivita` entry formula for the spin-`1` bridge ket `bridgeKet fourBridge1`. -/
 theorem bridgeKet_fourBridge1_apply (σ : Fin 4 → Fin 2) :
     (bridgeKet fourBridge1).ofLp σ =
       (2 : ℂ)⁻¹ *
@@ -351,24 +264,18 @@ private lemma leviCivita_swap_add (a b c d : Fin 2) :
       leviCivita a c * leviCivita b d := by
   fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> simp
 
-/-- Four-qubit identity tensor across `(0, 1) → (2, 3)` in the bridge basis:
-`fourIdentityKet = (1 / 2) • bridgeKet fourBridge0 + bridgeKet fourBridge1`. -/
 def fourIdentityKet : EuclideanSpace ℂ (Fin 4 → Fin 2) :=
   (1 / 2 : ℂ) • bridgeKet fourBridge0 + bridgeKet fourBridge1
 
-/-- Definitional expansion of `fourIdentityKet`. -/
 theorem fourIdentityKet_def :
     fourIdentityKet = (1 / 2 : ℂ) • bridgeKet fourBridge0 + bridgeKet fourBridge1 := by rfl
 
-/-- Explicit `leviCivita` entry formula `fourIdentityKet.ofLp σ = ε(σ 0, σ 2) * ε(σ 1, σ 3)`. -/
 theorem fourIdentityKet_apply (σ : Fin 4 → Fin 2) :
     fourIdentityKet.ofLp σ = leviCivita (σ 0) (σ 2) * leviCivita (σ 1) (σ 3) := by
   rw [fourIdentityKet_def, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
     bridgeKet_fourBridge0_apply, bridgeKet_fourBridge1_apply]
   linear_combination (2 : ℂ)⁻¹ * leviCivita_swap_add (σ 0) (σ 1) (σ 2) (σ 3)
 
-/-- Specialization of Lemma B.6 (`sum_balanced_bridgeOp_eq_one 1`):
-`(1 / 2) • bridgeOp fourBridge0 + bridgeOp fourBridge1 = 1`. -/
 theorem four_identity_bridgeOp_eq_one :
     (1 / 2 : ℂ) • bridgeOp fourBridge0 + bridgeOp fourBridge1 = 1 := by
   have h := sum_balanced_bridgeOp_eq_one 1
@@ -378,8 +285,6 @@ theorem four_identity_bridgeOp_eq_one :
   norm_num at h
   simpa only [one_smul] using h
 
-/-- Squared Hilbert–Schmidt norm of any four-qubit bridge linear combination:
-`‖c₀ • bridgeKet fourBridge0 + c₁ • bridgeKet fourBridge1‖ ^ 2 = 4 * ‖c₀‖ ^ 2 + 3 * ‖c₁‖ ^ 2`. -/
 theorem norm_sq_fourBridge_combo (c₀ c₁ : ℂ) :
     ‖c₀ • bridgeKet fourBridge0 + c₁ • bridgeKet fourBridge1‖ ^ 2 =
       4 * ‖c₀‖ ^ 2 + 3 * ‖c₁‖ ^ 2 := by
@@ -401,8 +306,6 @@ theorem norm_sq_fourBridge_combo (c₀ c₁ : ℂ) :
 
 end FourValentBridgeBasis
 
-/-! ### 2. Master Equation solution for four qubits -/
-
 section FourMasterEquation
 
 private lemma norm_sq_complex_eq_mul_star (z : ℂ) :
@@ -410,9 +313,6 @@ private lemma norm_sq_complex_eq_mul_star (z : ℂ) :
   rw [RCLike.star_def, mul_comm, RCLike.conj_mul]
   norm_cast
 
-/-- Coefficient-level characterization of the 4-qubit Master Equation: `c` solves the balanced
-Master Equation on `BridgeIndex 1 1` with scale `l` iff `‖c fourBridge1‖ ^ 2 = l` and
-`‖c fourBridge0‖ ^ 2 = l / 4`. -/
 theorem four_master_coeff_iff (c : BridgeIndex 1 1 → ℂ) (l : ℝ) :
     (∀ (d : ℕ) (j j' : SpinPath 1 d),
         ∑ k : SpinPath 1 d,
@@ -451,9 +351,6 @@ theorem four_master_coeff_iff (c : BridgeIndex 1 1 → ℂ) (l : ℝ) :
       simp only [↓reduceIte, thetaVal_fourSpin1, ← fourBridge1_def]
       rw [← norm_sq_complex_eq_mul_star, hc1]; push_cast; ring
 
-/-- Characterization of
-`(bipartitionOp (stdLeftSet 1 1) I)† ∘ (bipartitionOp (stdLeftSet 1 1) I) = l • id`
-in terms of the two bridge-coefficient moduli `‖c₁‖ ^ 2 = l` and `‖c₀‖ ^ 2 = l / 4`. -/
 theorem four_master_iff {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hI : IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) I) (l : ℝ) :
     (bipartitionOp (d := fun _ ↦ 1) (stdLeftSet 1 1) I).adjoint ∘ₗ
@@ -462,8 +359,6 @@ theorem four_master_iff {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
   (stdBipartitionOp_adjoint_comp_eq_smul_iff_master hI l).trans
     (four_master_coeff_iff (stdBridgeCoeff I) l)
 
-/-- Master Equation norm-squared identities for a four-qubit `SU(2)`-invariant partial isometry:
-`‖stdBridgeCoeff I fourBridge1‖ ^ 2 = l` and `‖stdBridgeCoeff I fourBridge0‖ ^ 2 = l / 4`. -/
 theorem four_master_norm_sq {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hI : IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) I) {l : ℝ}
     (hl : (bipartitionOp (d := fun _ ↦ 1) (stdLeftSet 1 1) I).adjoint ∘ₗ
@@ -471,8 +366,6 @@ theorem four_master_norm_sq {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     ‖stdBridgeCoeff I fourBridge1‖ ^ 2 = l ∧ ‖stdBridgeCoeff I fourBridge0‖ ^ 2 = l / 4 :=
   (four_master_iff hI l).mp hl
 
-/-- Polar-phase parametrization of any scalar pair `(c₁, c₀)` satisfying `‖c₁‖ ^ 2 = l` and
-`‖c₀‖ ^ 2 = l / 4`. -/
 theorem exists_phases_of_four_master_coeffs {c₁ c₀ : ℂ} {l : ℝ}
     (h₁ : ‖c₁‖ ^ 2 = l) (h₀ : ‖c₀‖ ^ 2 = l / 4) :
     ∃ φ₁ φ₀ : ℝ,
@@ -489,8 +382,6 @@ theorem exists_phases_of_four_master_coeffs {c₁ c₀ : ℂ} {l : ℝ}
   · rw [hs1]; exact (Complex.norm_mul_exp_arg_mul_I c₁).symm
   · rw [hs0]; exact (Complex.norm_mul_exp_arg_mul_I c₀).symm
 
-/-- Polar-phase parametrization of the four-qubit Master Equation solution: there exist real
-phases `φ₁ φ₀ : ℝ` such that `c₁ = √l * exp (φ₁ * I)` and `c₀ = (√l / 2) * exp (φ₀ * I)`. -/
 theorem exists_phases_of_four_master {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hI : IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) I) {l : ℝ}
     (hl : (bipartitionOp (d := fun _ ↦ 1) (stdLeftSet 1 1) I).adjoint ∘ₗ
@@ -502,8 +393,6 @@ theorem exists_phases_of_four_master {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
   exists_phases_of_four_master_coeffs h1 h0
 
 end FourMasterEquation
-
-/-! ### 3. Repartition matrices for `Equiv.swap 1 3`, `Equiv.swap 2 3`, and `Equiv.swap 1 2` -/
 
 section FourRepartitionMatrices
 
@@ -528,9 +417,6 @@ private lemma swap23_vec (σ : Fin 4 → Fin 2) :
   have h3 : Equiv.swap (2 : Fin 4) 3 3 = 2 := by decide
   ext i; fin_cases i <;> simp [h0, h1, h2, h3]
 
-/-- Binor identity for the first cross-bridge repartition on `fourBridge0`:
-`permuteTensor (Equiv.swap 1 3) (bridgeKet fourBridge0) =
-  bridgeKet fourBridge0 - fourIdentityKet`. -/
 theorem permuteTensor_swap13_fourBridge0_sub_id :
     permuteTensor (d := 1) (Equiv.swap 1 3) (bridgeKet fourBridge0) =
       bridgeKet fourBridge0 - fourIdentityKet := by
@@ -542,9 +428,6 @@ theorem permuteTensor_swap13_fourBridge0_sub_id :
   rw [hanti]
   linear_combination -leviCivita_swap_add (σ 0) (σ 1) (σ 2) (σ 3)
 
-/-- Binor identity for the first cross-bridge repartition on `fourBridge1`:
-`permuteTensor (Equiv.swap 1 3) (bridgeKet fourBridge1) =
-  bridgeKet fourBridge1 - (3 / 2) • fourIdentityKet`. -/
 theorem permuteTensor_swap13_fourBridge1_sub_id :
     permuteTensor (d := 1) (Equiv.swap 1 3) (bridgeKet fourBridge1) =
       bridgeKet fourBridge1 - (3 / 2 : ℂ) • fourIdentityKet := by
@@ -559,7 +442,6 @@ theorem permuteTensor_swap13_fourBridge1_sub_id :
   rw [hanti1, hanti2]
   linear_combination -(1 / 2 : ℂ) * leviCivita_swap_add (σ 0) (σ 1) (σ 2) (σ 3)
 
-/-- Bridge expansion of `permuteTensor (Equiv.swap 1 3) (bridgeKet fourBridge0)`. -/
 theorem permuteTensor_swap13_fourBridge0 :
     permuteTensor (d := 1) (Equiv.swap 1 3) (bridgeKet fourBridge0) =
       (1 / 2 : ℂ) • bridgeKet fourBridge0 + (-1 : ℂ) • bridgeKet fourBridge1 := by
@@ -568,7 +450,6 @@ theorem permuteTensor_swap13_fourBridge0 :
   simp only [PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   ring
 
-/-- Bridge expansion of `permuteTensor (Equiv.swap 1 3) (bridgeKet fourBridge1)`. -/
 theorem permuteTensor_swap13_fourBridge1 :
     permuteTensor (d := 1) (Equiv.swap 1 3) (bridgeKet fourBridge1) =
       -(3 / 4 : ℂ) • bridgeKet fourBridge0 + -(1 / 2 : ℂ) • bridgeKet fourBridge1 := by
@@ -577,7 +458,6 @@ theorem permuteTensor_swap13_fourBridge1 :
   simp only [PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
   ring
 
-/-- Explicit matrix entries of `repartMatrix 1 1 (Equiv.swap 1 3)` (`P^*`). -/
 theorem repartMatrix_swap13_four :
     repartMatrix 1 1 (Equiv.swap 1 3) fourBridge0 fourBridge0 = 1 / 2 ∧
       repartMatrix 1 1 (Equiv.swap 1 3) fourBridge0 fourBridge1 = -(3 / 4 : ℂ) ∧
@@ -599,8 +479,6 @@ theorem repartMatrix_swap13_four :
   rw [heval _ _ fourBridge0, heval _ _ fourBridge1, heval _ _ fourBridge0, heval _ _ fourBridge1]
   simp [fourBridge0_ne_fourBridge1.symm]
 
-/-- Bridge-coefficient transformation law under `P^*` (`Equiv.swap 1 3`):
-`c'₀ = (1/2) * c₀ - (3/4) * c₁` and `c'₁ = -c₀ - (1/2) * c₁`. -/
 theorem stdBridgeCoeff_swap13_four {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hI : IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) I) :
     stdBridgeCoeff (permuteTensor (d := 1) (Equiv.swap 1 3) I) fourBridge0 =
@@ -613,7 +491,6 @@ theorem stdBridgeCoeff_swap13_four {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
   rw [h00, h01, h10, h11]
   constructor <;> ring
 
-/-- Action of `P_{3,4}` (`Equiv.swap 2 3`) on `bridgeKet fourBridge0`. -/
 theorem permuteTensor_swap23_fourBridge0 :
     permuteTensor (d := 1) (Equiv.swap 2 3) (bridgeKet fourBridge0) = -bridgeKet fourBridge0 := by
   ext σ
@@ -623,7 +500,6 @@ theorem permuteTensor_swap23_fourBridge0 :
     simpa using congr_fun₂ leviCivita_transpose (σ 2) (σ 3)
   rw [hanti, mul_neg]
 
-/-- Action of `P_{3,4}` (`Equiv.swap 2 3`) on `bridgeKet fourBridge1`. -/
 theorem permuteTensor_swap23_fourBridge1 :
     permuteTensor (d := 1) (Equiv.swap 2 3) (bridgeKet fourBridge1) = bridgeKet fourBridge1 := by
   ext σ
@@ -631,7 +507,6 @@ theorem permuteTensor_swap23_fourBridge1 :
     vec4_0, vec4_1, vec4_2, vec4_3]
   ring
 
-/-- Explicit matrix entries of `repartMatrix 1 1 (Equiv.swap 2 3)` (`P_{3,4} = diag(-1, 1)`). -/
 theorem repartMatrix_swap23_four :
     repartMatrix 1 1 (Equiv.swap 2 3) fourBridge0 fourBridge0 = -1 ∧
       repartMatrix 1 1 (Equiv.swap 2 3) fourBridge0 fourBridge1 = 0 ∧
@@ -643,8 +518,6 @@ theorem repartMatrix_swap23_four :
     fourBridge0_ne_fourBridge1, fourBridge0_ne_fourBridge1.symm, ↓reduceIte, mul_one, mul_zero,
     and_self]
 
-/-- Bridge-coefficient transformation law under `P_{3,4}` (`Equiv.swap 2 3`):
-`c'₀ = -c₀` and `c'₁ = c₁`. -/
 theorem stdBridgeCoeff_swap23_four {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hI : IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) I) :
     stdBridgeCoeff (permuteTensor (d := 1) (Equiv.swap 2 3) I) fourBridge0 =
@@ -657,14 +530,10 @@ theorem stdBridgeCoeff_swap23_four {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
   rw [h00, h01, h10, h11]
   constructor <;> ring
 
-/-- Conjugation factorization `Equiv.swap 1 2 = Equiv.swap 2 3 * Equiv.swap 1 3 * Equiv.swap 2 3`.
--/
 theorem swap12_eq_swap23_mul_swap13_mul_swap23 :
     Equiv.swap (1 : Fin 4) 2 = Equiv.swap 2 3 * Equiv.swap 1 3 * Equiv.swap 2 3 := by
   ext i; fin_cases i <;> decide
 
-/-- Matrix composition identity for `repartMatrix 1 1 (Equiv.swap 1 2)` via `repartMatrix_trans`.
--/
 theorem repartMatrix_swap12_eq :
     repartMatrix 1 1 (Equiv.swap 1 2) =
       repartMatrix 1 1 (Equiv.swap 2 3) *
@@ -675,7 +544,6 @@ theorem repartMatrix_swap12_eq :
     swap12_eq_swap23_mul_swap13_mul_swap23
   rw [hperm, repartMatrix_trans, repartMatrix_trans, Matrix.mul_assoc]
 
-/-- Explicit matrix entries of `repartMatrix 1 1 (Equiv.swap 1 2)` (`P_{3,4} P^* P_{3,4}`). -/
 theorem repartMatrix_swap12_four :
     repartMatrix 1 1 (Equiv.swap 1 2) fourBridge0 fourBridge0 = 1 / 2 ∧
       repartMatrix 1 1 (Equiv.swap 1 2) fourBridge0 fourBridge1 = 3 / 4 ∧
@@ -687,8 +555,6 @@ theorem repartMatrix_swap12_four :
   simp only [Matrix.mul_apply, sum_bridgeIndex_four, a00, a01, a10, a11, b00, b01, b10, b11]
   refine ⟨by norm_num, by norm_num, by norm_num, by norm_num⟩
 
-/-- Bridge-coefficient transformation law under `P_{3,4} P^* P_{3,4}` (`Equiv.swap 1 2`):
-`c''₀ = (1/2) * c₀ + (3/4) * c₁` and `c''₁ = c₀ - (1/2) * c₁`. -/
 theorem stdBridgeCoeff_swap12_four {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hI : IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) I) :
     stdBridgeCoeff (permuteTensor (d := 1) (Equiv.swap 1 2) I) fourBridge0 =
@@ -702,8 +568,6 @@ theorem stdBridgeCoeff_swap12_four {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
   constructor <;> ring
 
 end FourRepartitionMatrices
-
-/-! ### 4. Phase contradiction, Proof II of Theorem 3.5, and Algorithm 4.6 equivalence -/
 
 section FourPhaseContradictionAndProofII
 
@@ -761,8 +625,6 @@ private lemma norm_sq_phases {c₁ c₀ : ℂ} {l φ₁ φ₀ : ℝ} (hl : 0 ≤
       div_pow, Real.sq_sqrt hl]
     norm_num
 
-/-- Phase-trigonometric norm-squared formulas for the coefficients transformed by
-`Equiv.swap 1 3` (`P^*`). -/
 theorem norm_sq_swap13_coeffs {c₁ c₀ : ℂ} {l φ₁ φ₀ : ℝ} (hl : 0 ≤ l)
     (hc₁ : c₁ = (Real.sqrt l : ℂ) * Complex.exp (φ₁ * Complex.I))
     (hc₀ : c₀ = ((Real.sqrt l / 2 : ℝ) : ℂ) * Complex.exp (φ₀ * Complex.I)) :
@@ -778,8 +640,6 @@ theorem norm_sq_swap13_coeffs {c₁ c₀ : ℂ} {l φ₁ φ₀ : ℝ} (hl : 0 �
         ((1 / 2 : ℝ) : ℂ) * c₀ + ((-3 / 4 : ℝ) : ℂ) * c₁ := by push_cast; ring
     rw [hsub, norm_sq_linear_combo, hn0, hn1, hre]; ring
 
-/-- Phase-trigonometric norm-squared formulas for the coefficients transformed by
-`Equiv.swap 1 2` (`P_{3,4} P^* P_{3,4}`). -/
 theorem norm_sq_swap12_coeffs {c₁ c₀ : ℂ} {l φ₁ φ₀ : ℝ} (hl : 0 ≤ l)
     (hc₁ : c₁ = (Real.sqrt l : ℂ) * Complex.exp (φ₁ * Complex.I))
     (hc₀ : c₀ = ((Real.sqrt l / 2 : ℝ) : ℂ) * Complex.exp (φ₀ * Complex.I)) :
@@ -811,9 +671,6 @@ private lemma cos_eq_neg_one_and_scale_of_swap12_eq {l l'' Δφ : ℝ} (hl : 0 <
   rw [hc] at h1
   exact ⟨hc, by linarith⟩
 
-/-- First relative-phase constraint from `P^*` (`Equiv.swap 1 3`): the Master Equation on
-`permuteTensor (Equiv.swap 1 3) I` yields `l' = (l / 2) * (1 + cos (φ₁ - φ₀))`,
-`l' / 4 = (l / 8) * (5 - 3 * cos (φ₁ - φ₀))`, hence `Real.cos (φ₁ - φ₀) = 1` and `l' = l`. -/
 theorem cos_phase_eq_one_of_swap13 {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hI : IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) I)
     {l l' φ₁ φ₀ : ℝ} (hl_pos : 0 < l)
@@ -836,9 +693,6 @@ theorem cos_phase_eq_one_of_swap13 {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
   obtain ⟨hcos, hle⟩ := cos_eq_one_and_scale_of_swap13_eq hl_pos hl1' hl0'
   exact ⟨hl1', hl0', hcos, hle⟩
 
-/-- Second relative-phase constraint from `P_{3,4} P^* P_{3,4}` (`Equiv.swap 1 2`): the Master
-Equation on `permuteTensor (Equiv.swap 1 2) I` yields `l'' = (l / 2) * (1 - cos (φ₁ - φ₀))`,
-`l'' / 4 = (l / 8) * (5 + 3 * cos (φ₁ - φ₀))`, hence `Real.cos (φ₁ - φ₀) = -1` and `l'' = l`. -/
 theorem cos_phase_eq_neg_one_of_swap12 {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hI : IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) I)
     {l l'' φ₁ φ₀ : ℝ} (hl_pos : 0 < l)
@@ -871,8 +725,6 @@ private lemma algIPTPerm_one_two : algIPTPerm 1 2 = Equiv.swap 1 2 := by
   rw [algIPTPerm_succ]
   rfl
 
-/-- Termination of Algorithm 4.6 for four qubits (`m = 1`): any coefficient vector
-`c : BridgeIndex 1 1 → ℂ` satisfying `SatisfiesAlgIPT 1 c` vanishes identically. -/
 theorem eq_zero_of_satisfiesAlgIPT_one (c : BridgeIndex 1 1 → ℂ)
     (hc : SatisfiesAlgIPT 1 c) : c = 0 := by
   obtain ⟨l, hl⟩ := (satisfiesAlgIPT_iff 1 c).mp hc
@@ -925,10 +777,6 @@ theorem eq_zero_of_satisfiesAlgIPT_one (c : BridgeIndex 1 1 → ℂ)
           _ = (l / 8) * (5 + 3 * Real.cos (φ₁ - φ₀)) := by rw [hmul12', he0''])).1
     linarith
 
-/-- **Theorem 3.5, Proof II** (`Chapters/no_4v.tex`, ): every 4-valent
-`SU(2)`-invariant perfect qubit tensor on `stdSpinHalf` vanishes identically, proved directly
-via the bridge-state decomposition and the contradicting relative-phase constraints
-`cos (φ₁ - φ₀) = 1` and `cos (φ₁ - φ₀) = -1`. -/
 theorem eq_zero_of_isInvariantPerfectTensor_four_proofII
     {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hI : IsInvariantPerfectTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) I) :
@@ -949,8 +797,6 @@ theorem eq_zero_of_isInvariantPerfectTensor_four_proofII
   have hcos2 := (cos_phase_eq_neg_one_of_swap12 hI_inv hl_pos hc₁ hc₀ hl'').2.2.1
   linarith
 
-/-- Uniform qubit model-independence for Proof II of Theorem 3.5: for any continuous unitary
-representations `π i ≃ symPower 1` on `Fin 4`, every `SU(2)`-invariant perfect tensor vanishes. -/
 theorem eq_zero_of_isInvariantPerfectTensor_four_proofII_uniform
     {π : ∀ _ : Fin 4, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin 2))}
     (hπu : ∀ i, ContRepresentation.IsUnitary (π i))
@@ -977,10 +823,6 @@ theorem eq_zero_of_isInvariantPerfectTensor_four_proofII_uniform
   exact (siteTransport_eq_zero_iff (d := fun _ ↦ 1) hV I).mp
     (eq_zero_of_isInvariantPerfectTensor_four_proofII hstd)
 
-/-- General irreducible Proof II of **Theorem 3.5**: for arbitrary
-continuous unitary irreducible `SU(2)` site representations `π i ≃ symPower (d i)` on 4 legs
-encoding at least one qubit (`∃ i₀, d i₀ = 1`), every `SU(2)`-invariant perfect tensor vanishes.
--/
 theorem eq_zero_of_isInvariantPerfectTensor_four_proofII_irred {d : Fin 4 → ℕ}
     {π : ∀ i : Fin 4, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     (hπc : ∀ i, Continuous (π i))
@@ -996,8 +838,6 @@ theorem eq_zero_of_isInvariantPerfectTensor_four_proofII_irred {d : Fin 4 → �
   subst hd
   exact hI_ne (eq_zero_of_isInvariantPerfectTensor_four_proofII_uniform hπu hπe hI)
 
-/-- Equivalence between `IsInvariantPerfectTensor` and `IsInvariantTensor ∧ SatisfiesAlgIPT 1`
-for 4-qubit tensors. -/
 theorem isInvariantPerfectTensor_four_iff_satisfiesAlgIPT
     (I : EuclideanSpace ℂ (Fin 4 → Fin 2)) :
     IsInvariantPerfectTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) I ↔
@@ -1022,8 +862,6 @@ theorem isInvariantPerfectTensor_four_iff_satisfiesAlgIPT
     rw [bipartitionOp_def, hm0, map_zero, LinearMap.comp_zero]
     simp
 
-/-- For an `SU(2)`-invariant 4-qubit tensor `I`, `IsPerfectTensor I` is equivalent to
-`SatisfiesAlgIPT 1 (stdBridgeCoeff I)`. -/
 theorem isPerfectTensor_four_iff_satisfiesAlgIPT
     {I : EuclideanSpace ℂ (Fin 4 → Fin 2)}
     (hI : IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) I) :
@@ -1032,9 +870,6 @@ theorem isPerfectTensor_four_iff_satisfiesAlgIPT
   rw [isInvariantPerfectTensor_iff] at h
   exact ⟨fun hp ↦ (h.mp ⟨hI, hp⟩).2, fun ha ↦ (h.mpr ⟨hI, ha⟩).2⟩
 
-/-- Non-vacuity witness for the 4-qubit Master Equation and first repartition: `fourIdentityKet`
-is nonzero, `SU(2)`-invariant, and satisfies the partial-isometry condition with `l = l' = 1 > 0`
-both on `stdLeftSet 1 1` and after `Equiv.swap 1 3` (`P^*`). -/
 theorem fourIdentityKet_nonvacuity :
     fourIdentityKet ≠ 0 ∧
       IsInvariantTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) fourIdentityKet ∧
@@ -1082,8 +917,6 @@ theorem fourIdentityKet_nonvacuity :
       (by rw [hs0, hs1, hc0, hc1]; norm_num)
   exact ⟨hne, hinv, hl, hl'⟩
 
-/-- Non-vacuity witness for the site-representation hypotheses of
-`eq_zero_of_isInvariantPerfectTensor_four_proofII_irred`. -/
 theorem stdSpinHalf_four_nonvacuity :
     (∀ _ : Fin 4, Continuous stdSpinHalf) ∧
       (∀ _ : Fin 4, ContRepresentation.IsUnitary stdSpinHalf) ∧

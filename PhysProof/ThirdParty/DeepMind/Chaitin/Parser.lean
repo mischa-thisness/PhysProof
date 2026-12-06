@@ -21,23 +21,12 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
 
 public import PhysProof.ThirdParty.DeepMind.Chaitin.Internalize
 
-/-!
-# Ternary Program Encoding and Object-Level Parser `\parse`
-
-This module formalizes Section 7.1 of `arXiv:2606.12462`:
-- Reverse Polish ternary encoding `funToTrits`, `encodeProg : Fun → Nat` with length bound
-  `progLen (encodeProg f) ≤ 2 * astSize f` (`encodeProg f < 3 ^ (2 * astSize f + 1)`).
-- Object-level base-3 parser `parseComb` (`\parse ∈ Fun_1`), with exact meta-level evaluation
-  `evalFun_parseComb_encodeProg` and object-level theorem `dParseEncodeProg` inside `T`.
--/
+/-! Ternary Program Encoding and Object-Level Parser `\parse` — This module formalizes Section 7.1 of `arXiv:2606.12462`:. -/
 
 namespace PhysProof.ThirdParty.DeepMind.Chaitin
 
 public section
 
-/-- Reverse Polish ternary digit string encoding a combinator `f : Fun` (digits in `{0, 1, 2}`):
-`0` = `comp`, `[1, 0]` = `zero`, `[1, 1]` = `succ`, `[1, 2]` = `left`,
-`[2, 0]` = `right`, `[2, 1]` = `pair`, `[2, 2]` = `prec`. -/
 public def funToTrits : Fun → List Nat
   | .zero => [1, 0]
   | .succ => [1, 1]
@@ -47,10 +36,8 @@ public def funToTrits : Fun → List Nat
   | .pair f g => funToTrits f ++ funToTrits g ++ [2, 1]
   | .prec f g => funToTrits f ++ funToTrits g ++ [2, 2]
 
-/-- Ternary natural-number program code for a combinator `f : Fun` (`arXiv:2606.12462`, §7.1). -/
 public def encodeProg (f : Fun) : Nat := tritsToNat (funToTrits f)
 
-/-- Every digit emitted by `funToTrits f` is strictly less than `3`. -/
 public theorem funToTrits_lt_three (f : Fun) : ∀ d ∈ funToTrits f, d < 3 := by
   induction f with
   | zero | succ | left | right =>
@@ -79,7 +66,6 @@ public theorem funToTrits_lt_three (f : Fun) : ∀ d ∈ funToTrits f, d < 3 := 
     · omega
     · omega
 
-/-- Length bound: `(funToTrits f).length ≤ 2 * astSize f`. -/
 public theorem funToTrits_length_le (f : Fun) : (funToTrits f).length ≤ 2 * astSize f := by
   induction f with
   | zero => simp only [funToTrits, astSize_zero, List.length_cons, List.length_nil]; omega
@@ -96,11 +82,9 @@ public theorem funToTrits_length_le (f : Fun) : (funToTrits f).length ≤ 2 * as
     simp only [funToTrits, astSize_prec, List.length_append, List.length_cons, List.length_nil]
     omega
 
-/-- Program length bound `progLen (encodeProg f) ≤ 2 * astSize f`. -/
 public theorem progLen_encodeProg_le (f : Fun) : progLen (encodeProg f) ≤ 2 * astSize f :=
   Nat.le_trans (progLen_tritsToNat_le (funToTrits_lt_three f)) (funToTrits_length_le f)
 
-/-- Upper bound `encodeProg f < 3 ^ (2 * astSize f + 1)`. -/
 public theorem encodeProg_lt_pow3 (f : Fun) : encodeProg f < 3 ^ (2 * astSize f + 1) :=
   (progLen_le_iff (encodeProg f) (2 * astSize f)).1 (progLen_encodeProg_le f)
 
@@ -140,7 +124,6 @@ private def parseStepBody : Term :=
     mode)
   Term.app ifZeroComb (.pair (.pair st stepActive) (.app subComb (.pair rem (numeral 1))))
 
-/-- Single base-3 parser transition on state `⟨rem, ⟨mode, stack⟩⟩`. -/
 public def parseStepComb : Fun := abstract parseStepBody
 
 private def parseBody : Term :=
@@ -149,8 +132,6 @@ private def parseBody : Term :=
   let res := Term.app headComb (.app .right (.app .right st))
   Term.app ifZeroComb (.pair (.pair res .zero) (.app isFunComb res))
 
-/-- Object-level ternary program parser `\parse ∈ Fun_1`: parses `p` as a base-3 RPN string and
-returns a valid `codeFun` code (or `O` if ill-formed). -/
 public def parseComb : Fun := abstract parseBody
 
 private theorem eval_numeral_subst (n v : Nat) (u : Term) :
@@ -310,7 +291,6 @@ private theorem length_le_tritsToNat (ds : List Nat) : ds.length ≤ tritsToNat 
     have hpos := tritsToNat_pos ds
     omega
 
-/-- Meta-level exact parsing: `evalFun parseComb (encodeProg f) = codeFun f`. -/
 @[simp]
 public theorem evalFun_parseComb_encodeProg (f : Fun) :
     evalFun parseComb (encodeProg f) = codeFun f := by
@@ -340,7 +320,6 @@ public theorem evalFun_parseComb_encodeProg (f : Fun) :
     evalFun_headComb_cons, evalFun_isFunComb_codeFun f]
   simp only [↓reduceIte]
 
-/-- Object-level parsing theorem in `T`: `parseComb · k_{encodeProg f} = k_{codeFun f}`. -/
 public def dParseEncodeProg (f : Fun) :
     Deriv (.eq (.app parseComb (numeral (encodeProg f))) (numeral (codeFun f))) :=
   dEqTrans (evalFun_numeral parseComb (encodeProg f))

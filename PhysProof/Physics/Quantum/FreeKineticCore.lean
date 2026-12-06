@@ -1,18 +1,7 @@
 import PhysProof.Physics.Quantum.KineticMultiplierCore
 
-/-!
-# Schwartz space is a core for the self-adjoint free kinetic operator
+/-! The graph-density result for the momentum multiplier transports through the product Fourier homeomorphism. -/
 
-The graph-density result for the momentum multiplier transports through the
-product Fourier homeomorphism. Agreement with the exact Schwartz differential
-action identifies the transported test graph. This proves the existing
-`UnboundedOperator.IsCore` predicate for the actual free kinetic operator.
-
-PLAIN: Smooth test inputs approximate every allowed state together with its
-kinetic output. Fourier transformation preserves both convergences, so the
-momentum-space approximation is also a position-space core theorem.
-PLG confidence: 94 — convergence concerns the graph norm, not pointwise values.
--/
 noncomputable section
 namespace PhysProof.HydrogenForm
 open MeasureTheory CoulombAtom FourierTransform
@@ -39,7 +28,6 @@ def freeKineticTestGraph : Set (CoulombHilbert × CoulombHilbert) :=
   Set.range (fun f : SchwartzMap Space ℂ =>
     (schwartzEmbedding f, schwartzEmbedding (kineticTest f)))
 
-/-- Fourier transport carries the closed multiplier test graph to the kinetic graph. -/
 theorem freeKineticTestGraph_closure : closure freeKineticTestGraph =
     (freeKinetic.graph : Set (CoulombHilbert × CoulombHilbert)) := by
   let e := (Lp.fourierTransformₗᵢ Space ℂ).symm
@@ -66,7 +54,6 @@ theorem schwartz_le_freeKinetic_domain : schwartzEmbedding.range ≤ freeKinetic
   rintro x ⟨f, rfl⟩
   exact schwartz_mem_freeKinetic_domain f
 
-/-- The exact embedded Schwartz domain is a core for the self-adjoint free kinetic operator. -/
 theorem freeKinetic_schwartz_isCore :
     freeKinetic.IsCore schwartzEmbedding.range schwartz_le_freeKinetic_domain := by
   change closure {p : CoulombHilbert × CoulombHilbert | ∃ x : schwartzEmbedding.range,
@@ -86,7 +73,6 @@ theorem freeKinetic_schwartz_isCore :
   rw [he]
   exact freeKineticTestGraph_closure
 
-#check freeKinetic_schwartz_isCore
 assert_pure_kernel kineticSymbolTest_fourier
 assert_pure_kernel schwartzEmbedding_fourierInv
 assert_pure_kernel fourierInv_kineticSymbolTest

@@ -27,32 +27,7 @@ import PhysProof.ThirdParty.DeepMind.QuantumSpinKMS.AnalyticBound
 import PhysProof.ThirdParty.DeepMind.QuantumSpinKMS.ClusterExpansion
 import PhysProof.ThirdParty.DeepMind.QuantumSpinKMS.WlogShift
 
-/-!
-# Uniform-in-Temperature Decay of Correlations (`thm:DoC`)
-
-Proof of uniform-in-temperature exponential decay of correlations for finite-range, weakly
-interacting quantum spin systems (`thm:DoC`, `eq:thm-DoC`), matching Section 2.2 (`sec:mainres`)
-and Section 3.5 (`sec:pfmain`) of `arXiv:2508.15907v1`.
-
-## Main declarations
-
-* Covariance helper: `gibbsCov`, `gibbsCov_def`, `gibbsCov_eq_zero_of_empty_left`,
-  `gibbsCov_eq_zero_of_empty_right`.
-* Non-positive interaction bound: `thm_DoC_of_nonpos`.
-* Explicit constants: `docA`, `docA_def`, `docA_mem_Ioo`, `docC1`, `docC1_def`, `docC1_pos`,
-  `docC2`, `docC2_def`, `docC2_pos`, `docXi`, `docXi_def`, `docXi_pos`.
-* Main theorems: `thm_DoC_explicit` and `thm_DoC`.
-
-## Source correspondence
-
-Formalizes `arXiv:2508.15907v1`:
-* Section 2.2 (`sec:mainres`, `thm:DoC`, `eq:thm-DoC`);
-* Section 3.5 (`sec:pfmain`, proof of `thm:DoC`).
-
-## Formalization Notes
-
-None.
--/
+/-! Uniform-in-Temperature Decay of Correlations (`thm:DoC`) — Proof of uniform-in-temperature exponential decay of correlations for finite-range, weakly. -/
 
 public section
 
@@ -61,14 +36,10 @@ namespace Papers.arxiv_2508_15907
 open Matrix Finset
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
-/-! ### 1. Gibbs Covariance and Weight Bounds -/
-
 section GibbsCovariance
 
 variable {D q : ℕ}
 
-/-- Connected correlation function (covariance) of local observables `A ∈ LocalAlg X q` and
-`B ∈ LocalAlg Y q` in the finite-volume Gibbs state on `Λ`. -/
 noncomputable def gibbsCov [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
@@ -79,7 +50,6 @@ noncomputable def gibbsCov [NeZero q] (R : ℕ)
     gibbsExp R h v Λ hH β (TauCeti.QuantumSpin.inclusion hX A) *
       gibbsExp R h v Λ hH β (TauCeti.QuantumSpin.inclusion hY B)
 
-/-- Definitional expansion of `gibbsCov`. -/
 theorem gibbsCov_def [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
@@ -115,7 +85,6 @@ private lemma gibbsExp_smul [NeZero q] (R : ℕ) (h : Lattice D → Matrix (Fin 
   rw [gibbsExp_eq_trace_mul_div, gibbsExp_eq_trace_mul_div, smul_mul_assoc, Matrix.trace_smul,
     smul_eq_mul, mul_div_assoc]
 
-/-- The Gibbs covariance vanishes when the first observable has empty support. -/
 theorem gibbsCov_eq_zero_of_empty_left [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (Λ : Finset (Lattice D))
@@ -127,7 +96,6 @@ theorem gibbsCov_eq_zero_of_empty_left [NeZero q] (R : ℕ)
   rw [gibbsCov_def, map_smul, map_one, smul_mul_assoc, one_mul, gibbsExp_smul, gibbsExp_smul,
     gibbsExp_one R h v Λ hh hv hH β, mul_one, sub_self]
 
-/-- The Gibbs covariance vanishes when the second observable has empty support. -/
 theorem gibbsCov_eq_zero_of_empty_right [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (Λ : Finset (Lattice D))
@@ -228,8 +196,6 @@ private lemma norm_covTerm_le [NeZero q] {R : ℕ} {h : Lattice D → Matrix (Fi
     rw [norm_zero]; positivity
 
 end GibbsCovariance
-
-/-! ### 2. Supercluster Decomposition of the Gibbs Covariance -/
 
 section SuperclusterExpansion
 
@@ -410,8 +376,6 @@ private lemma gibbsCov_eq_sum_slices [NeZero q] (R : ℕ)
 
 end SuperclusterExpansion
 
-/-! ### 3. Decay of Correlations for Non-Positive Interactions (`sec:pfmain`) -/
-
 section NonPosDecay
 
 variable {D q : ℕ}
@@ -443,8 +407,6 @@ private lemma pow_ceil_div_le_exp {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1)
   rw [hexp_eq, hrhs_eq]
   exact Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_right hdk hlog_neg.le)
 
-/-- Uniform-in-temperature decay of correlations for non-positive interactions `v_x ≤ 0`
-(`sec:pfmain`, `eq:almostdone`). -/
 theorem thm_DoC_of_nonpos {D q R : ℕ} [NeZero q] {a : ℝ}
     (ha0 : 0 < a) (ha1 : a < 1)
     (hrC : 2 * (2 * a * (q : ℝ) ^ ((2 * R + 1) ^ D)) *
@@ -586,21 +548,15 @@ theorem thm_DoC_of_nonpos {D q R : ℕ} [NeZero q] {a : ℝ}
 
 end NonPosDecay
 
-/-! ### 4. Explicit Constants and Main Theorem (`thm:DoC`, `eq:thm-DoC`) -/
-
 section MainTheorem
 
-/-- Explicit relative form-bound threshold `a ∈ (0, 1)` for uniform-in-temperature decay of
-correlations (`thm:DoC`), matching `a = 1 / (32 q^{(2R+1)^D} C_{D,R})`. -/
 noncomputable def docA (D q R : ℕ) : ℝ :=
   1 / (32 * (q : ℝ) ^ ((2 * R + 1) ^ D) * rConnCountConst D R)
 
-/-- Definitional expansion of `docA`. -/
 theorem docA_def (D q R : ℕ) :
     docA D q R = 1 / (32 * (q : ℝ) ^ ((2 * R + 1) ^ D) * rConnCountConst D R) :=
   (rfl)
 
-/-- The threshold `docA D q R` lies in the open interval `(0, 1)`. -/
 theorem docA_mem_Ioo (D q R : ℕ) [NeZero q] : docA D q R ∈ Set.Ioo (0 : ℝ) 1 := by
   have hq1 : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne q)
   have hqpow : (1 : ℝ) ≤ (q : ℝ) ^ ((2 * R + 1) ^ D) := one_le_pow₀ hq1
@@ -609,46 +565,37 @@ theorem docA_mem_Ioo (D q R : ℕ) [NeZero q] : docA D q R ∈ Set.Ioo (0 : ℝ)
   rw [docA_def]
   exact ⟨by positivity, (div_lt_one (by linarith)).mpr (by linarith)⟩
 
-/-- Explicit prefactor constant `C₁ > 0` in `thm:DoC` (`eq:thm-DoC`). -/
 noncomputable def docC1 (D R : ℕ) : ℝ :=
   2 / (1 - (1 + 1 / (8 * rConnCountConst D R)) / 4)
 
-/-- Definitional expansion of `docC1`. -/
 theorem docC1_def (D R : ℕ) :
     docC1 D R = 2 / (1 - (1 + 1 / (8 * rConnCountConst D R)) / 4) :=
   (rfl)
 
-/-- Positivity of `docC1`. -/
 theorem docC1_pos (D R : ℕ) : 0 < docC1 D R := by
   have hC1 : 1 ≤ rConnCountConst D R := one_le_rConnCountConst D R
   have hinv : 1 / (8 * rConnCountConst D R) ≤ 1 / 8 :=
     one_div_le_one_div_of_le (by norm_num) (by linarith)
   rw [docC1_def]; exact div_pos (by norm_num) (by linarith)
 
-/-- Explicit support-size exponent `C₂ > 0` in `thm:DoC` (`eq:thm-DoC`). -/
 noncomputable def docC2 (D R : ℕ) : ℝ :=
   Real.log (4 * rConnCountConst D R + 1 / 2)
 
-/-- Definitional expansion of `docC2`. -/
 theorem docC2_def (D R : ℕ) :
     docC2 D R = Real.log (4 * rConnCountConst D R + 1 / 2) :=
   (rfl)
 
-/-- Positivity of `docC2`. -/
 theorem docC2_pos (D R : ℕ) : 0 < docC2 D R := by
   have hC1 : 1 ≤ rConnCountConst D R := one_le_rConnCountConst D R
   rw [docC2_def]; exact Real.log_pos (by linarith)
 
-/-- Explicit correlation length `ξ > 0` in `thm:DoC` (`eq:thm-DoC`). -/
 noncomputable def docXi (D R : ℕ) : ℝ :=
   (2 * (max R 1 : ℝ)) / (-Real.log ((1 + 1 / (8 * rConnCountConst D R)) / 4))
 
-/-- Definitional expansion of `docXi`. -/
 theorem docXi_def (D R : ℕ) :
     docXi D R = (2 * (max R 1 : ℝ)) / (-Real.log ((1 + 1 / (8 * rConnCountConst D R)) / 4)) :=
   (rfl)
 
-/-- Positivity of `docXi`. -/
 theorem docXi_pos (D R : ℕ) : 0 < docXi D R := by
   have hC1 : 1 ≤ rConnCountConst D R := one_le_rConnCountConst D R
   have hinv_pos : 0 < 1 / (8 * rConnCountConst D R) := by positivity
@@ -661,9 +608,6 @@ theorem docXi_pos (D R : ℕ) : 0 < docXi D R := by
     linarith
   rw [docXi_def]; exact div_pos hmax hlog
 
-/-- Explicit-constant form of **Theorem `thm:DoC`** (`arXiv:2508.15907v1`, `eq:thm-DoC`):
-uniform-in-temperature exponential decay of correlations with explicit constants `docA`, `docC1`,
-`docC2`, and `docXi`. -/
 theorem thm_DoC_explicit (D q R : ℕ) [NeZero q]
     (Λ : Finset (Lattice D))
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
@@ -728,8 +672,6 @@ theorem thm_DoC_explicit (D q R : ℕ) [NeZero q]
     hθ_eq, hratio_eq, ← docC1_def, ← docC2_def, ← docXi_def] at hbound
   exact hbound
 
-/-- **Theorem `thm:DoC`** (`arXiv:2508.15907v1`, `eq:thm-DoC`): uniform-in-temperature exponential
-decay of correlations for finite-range, weakly interacting quantum spin Hamiltonians on `ℤ^D`. -/
 theorem thm_DoC (D q R : ℕ) [NeZero q] :
     ∃ a ∈ Set.Ioo (0 : ℝ) 1, ∃ C₁ > (0 : ℝ), ∃ C₂ > (0 : ℝ), ∃ ξ > (0 : ℝ),
       ∀ (Λ : Finset (Lattice D))

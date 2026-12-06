@@ -24,67 +24,7 @@ public import PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.Repartitions
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic.FinCases
 
-/-!
-# Nonexistence of Six-Valent Invariant Perfect Qubit Tensors
-
-This module formalizes Theorem 5.1 (`Chapters/nogo.tex`, ) and Appendix E
-(`Chapters/no_6v.tex`, ) of Mansuroglu and Sahlmann (`arXiv:2210.02483v1`)
-under standard Lean axioms.
-
-## Main declarations
-
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sixSpinMax`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sixSpinDU`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sixSpinUD`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sixB33`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sixB11`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sixB10`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sixB01`, `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sixB00`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.sixBridgeEquiv`:
-  the 3 spin-coupling paths on 3 qubits, the 5 balanced bridge-basis indices in `BridgeIndex 2 2`,
-  and their `thetaVal` / `thetaConcat` evaluations (`4, 9/2, 6, 6, 8`).
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.six_master_equations`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.six_master_norm_relations`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.exists_six_master_polar_params`:
-  solution of the 4 six-valent master equations and unconditional polar parameterization.
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.repartMatrix_swap25_sixBridge`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.six_repart_swap25_forces`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.repartMatrix_swap35_sixBridge`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.repartMatrix_swap23_sixBridge`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.noSixValent_second_repart_matrix_ne_paperRHS`:
-  explicit bridge repartition matrices for `P* = Equiv.swap 2 5`, `S = Equiv.swap 3 5`, and
-  `S * P* * S = Equiv.swap 2 3`, parameter reduction under `P*`, and verification of the
-  arithmetic discrepancy in the final matrix of Appendix E eq. (E.22).
-* `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.no_nonzero_satisfiesAlgIPT_two`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.eq_zero_of_isInvariantPerfectTensor_six_stdSpinHalf`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.eq_zero_of_isInvariantPerfectTensor_six_qubits_uniform`,
-  `PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.eq_zero_of_isInvariantPerfectTensor_six_qubits_irred`:
-  nonexistence of nontrivial 6-valent `SU(2)`-invariant perfect qubit tensors.
-
-## Source correspondence
-
-* `Chapters/nogo.tex`:
-  - Theorem 5.1: `eq_zero_of_isInvariantPerfectTensor_six_stdSpinHalf`,
-    `eq_zero_of_isInvariantPerfectTensor_six_qubits_uniform`,
-    `eq_zero_of_isInvariantPerfectTensor_six_qubits_irred`.
-* `Chapters/no_6v.tex`:
-  - Eq. : `sixB33`, `sixB11`, `sixB10`, `sixB01`, `sixB00`,
-    `sixBridgeEquiv`.
-  - Eqs. – and
-    –:
-    `six_master_equations`, `six_master_norm_relations`, `exists_six_master_polar_params`.
-  - Eq.  and `P*` constraint equations (E.13)–(E.19):
-    `repartMatrix_swap25_sixBridge`, `six_repart_swap25_forces`.
-  - Second repartition eq. (E.22) and contradiction: `repartMatrix_swap35_sixBridge`,
-    `repartMatrix_swap23_sixBridge`, `noSixValent_second_repart_matrix_ne_paperRHS`.
-
-## Formalization Notes
-
-* In Appendix E (`Chapters/no_6v.tex`, eq. (E.22), lines 97–149, RHS lines 134–148 of
-  `arXiv:2210.02483v1`), the evaluated product `S * P* * S` omits the right factor `S` on the
-  second and fifth rows (matching Rows 2 and 5 of `S * P*` itself), displaying
-  `(4/9, -1/6, -1, 0, 0)` instead of `(4/9, 5/6, -1/3, 0, 0)` and `(0, 0, 0, -3/4, -1/2)` instead
-  of `(0, 0, 0, 3/4, 1/2)`. The fourth row `(0, 0, 0, -1/2, 1)` used to obtain the final
-  contradiction `0 = c̃̃_{(0,1/2,1)} = c_{(0,1/2,0)}` is unaffected and holds identically
-  (`noSixValent_second_repart_matrix_ne_paperRHS`).
--/
+/-! Nonexistence of Six-Valent Invariant Perfect Qubit Tensors — This module formalizes Theorem 5.1 (`Chapters/nogo.tex`, ) and Appendix E. -/
 
 public section
 noncomputable section
@@ -94,32 +34,24 @@ open scoped InnerProductSpace
 
 namespace PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor
 
-/-! ### 1. Six-Valent Bridge Basis and Theta Evaluations -/
-
 section SixBridgeBasis
 
-/-- Maximal spin-`3/2` coupling path on three spin-`1/2` legs. -/
 def sixSpinMax : SpinPath 2 3 :=
   .up (.up .base)
 
-/-- Definitional expansion of `sixSpinMax`. -/
 theorem sixSpinMax_def : sixSpinMax = .up (.up .base) := by rfl
 
 theorem sixSpinMax_eq_maxSpinPath : sixSpinMax = maxSpinPath 2 := by
   simp [sixSpinMax_def]
 
-/-- Spin-`1/2` coupling path on three qubits going through intermediate spin `1` then down. -/
 def sixSpinDU : SpinPath 2 1 :=
   .down (.up .base)
 
-/-- Definitional expansion of `sixSpinDU`. -/
 theorem sixSpinDU_def : sixSpinDU = .down (.up .base) := by rfl
 
-/-- Spin-`1/2` coupling path on three qubits going through intermediate spin `0` then up. -/
 def sixSpinUD : SpinPath 2 1 :=
   .up (.down .base)
 
-/-- Definitional expansion of `sixSpinUD`. -/
 theorem sixSpinUD_def : sixSpinUD = .up (.down .base) := by rfl
 
 @[simp]
@@ -143,12 +75,10 @@ theorem sixSpinDU_ne_sixSpinUD : sixSpinDU ≠ sixSpinUD := by
   rw [thetaVal_sixSpinDU, thetaVal_sixSpinUD] at hθ
   norm_num at hθ
 
-/-- Every spin-`3/2` path on 3 qubits equals `sixSpinMax`. -/
 theorem eq_sixSpinMax (p : SpinPath 2 3) : p = sixSpinMax := by
   rw [sixSpinMax_eq_maxSpinPath]
   exact eq_maxSpinPath p
 
-/-- Every spin-`1/2` path on 3 qubits equals `sixSpinDU` or `sixSpinUD`. -/
 theorem eq_sixSpinDU_or_sixSpinUD (p : SpinPath 2 1) : p = sixSpinDU ∨ p = sixSpinUD := by
   cases p with
   | up q =>
@@ -159,7 +89,6 @@ theorem eq_sixSpinDU_or_sixSpinUD (p : SpinPath 2 1) : p = sixSpinDU ∨ p = six
     | up q' => cases q'; left; rfl
     | down q' => cases q'
 
-/-- Only doubled spins `1` and `3` are inhabited by `SpinPath 2 d`. -/
 theorem isEmpty_spinPath_two_of_ne {d : ℕ} (hd1 : d ≠ 1) (hd3 : d ≠ 3) :
     IsEmpty (SpinPath 2 d) := by
   refine ⟨fun p ↦ ?_⟩
@@ -189,19 +118,14 @@ theorem sum_spinPath_two_three {M : Type*} [AddCommMonoid M] (f : SpinPath 2 3 �
     exact eq_sixSpinMax p
   rw [huniv, Finset.sum_singleton]
 
-/-- Balanced six-valent bridge index `(1, 3/2, 1)`. -/
 def sixB33 : BridgeIndex 2 2 := ⟨3, sixSpinMax, sixSpinMax⟩
 
-/-- Balanced six-valent bridge index `(1, 1/2, 1)`. -/
 def sixB11 : BridgeIndex 2 2 := ⟨1, sixSpinDU, sixSpinDU⟩
 
-/-- Balanced six-valent bridge index `(1, 1/2, 0)`. -/
 def sixB10 : BridgeIndex 2 2 := ⟨1, sixSpinDU, sixSpinUD⟩
 
-/-- Balanced six-valent bridge index `(0, 1/2, 1)`. -/
 def sixB01 : BridgeIndex 2 2 := ⟨1, sixSpinUD, sixSpinDU⟩
 
-/-- Balanced six-valent bridge index `(0, 1/2, 0)`. -/
 def sixB00 : BridgeIndex 2 2 := ⟨1, sixSpinUD, sixSpinUD⟩
 
 theorem sixB33_def : sixB33 = ⟨3, sixSpinMax, sixSpinMax⟩ := by rfl
@@ -252,7 +176,6 @@ private lemma sixBridge_exhaustive (p : BridgeIndex 2 2) :
   · rw [eq_sixSpinMax j, eq_sixSpinMax k]
     left; rfl
 
-/-- Canonical equivalence ordering the 5 balanced six-valent bridge basis indices. -/
 def sixBridgeEquiv : Fin 5 ≃ BridgeIndex 2 2 where
   toFun
     | 0 => sixB33
@@ -296,8 +219,6 @@ theorem sum_bridgeIndex_two_two {M : Type*} [AddCommMonoid M] (f : BridgeIndex 2
 
 end SixBridgeBasis
 
-/-! ### 2. Solution of the Six-Valent Master Equations -/
-
 section SixMasterEquations
 
 private lemma mul_star_self_eq_norm_sq (z : ℂ) :
@@ -305,8 +226,6 @@ private lemma mul_star_self_eq_norm_sq (z : ℂ) :
   rw [RCLike.star_def, mul_comm, RCLike.conj_mul]
   norm_cast
 
-/-- Derivation of the 4 six-valent master equations from any vector satisfying the balanced
-master equation identities. -/
 theorem six_master_equations_of_master {c : BridgeIndex 2 2 → ℂ} {l : ℝ}
     (hc : ∀ (d : ℕ) (j j' : SpinPath 2 d),
       ∑ k : SpinPath 2 d, c ⟨d, j, k⟩ * star (c ⟨d, j', k⟩) * (thetaVal k : ℂ) =
@@ -367,8 +286,6 @@ theorem six_master_equations_of_master {c : BridgeIndex 2 2 → ℂ} {l : ℝ}
   exact ⟨Complex.ofReal_injective h1c, Complex.ofReal_injective h2c,
     Complex.ofReal_injective h3c, h4⟩
 
-/-- The 4 six-valent master equations for an `SU(2)`-invariant 6-qubit tensor satisfying
-`(I_A)† I_A = l • 1` across the balanced bipartition `stdLeftSet 2 2`. -/
 theorem six_master_equations {I : EuclideanSpace ℂ (Fin 6 → Fin 2)}
     (hI : IsInvariantTensor (fun _ ↦ stdSpinHalf) I) {l : ℝ}
     (hl : (bipartitionOp (d := fun _ ↦ 1) (stdLeftSet 2 2) I).adjoint ∘ₗ
@@ -381,8 +298,6 @@ theorem six_master_equations {I : EuclideanSpace ℂ (Fin 6 → Fin 2)}
   six_master_equations_of_master
     ((stdBipartitionOp_adjoint_comp_eq_smul_iff_master hI l).mp hl)
 
-/-- Unconditional modulus relations for any solution of the 4 six-valent master equations with
-`0 < l`, requiring no nonvanishing assumption on `‖c sixB11‖` or `c sixB10`. -/
 theorem six_master_norm_relations {c : BridgeIndex 2 2 → ℂ} {l : ℝ} (hl : 0 < l)
     (h2 : (9 / 4 : ℝ) * ‖c sixB11‖ ^ 2 + 3 * ‖c sixB10‖ ^ 2 = l)
     (h3 : 4 * ‖c sixB00‖ ^ 2 + 3 * ‖c sixB01‖ ^ 2 = l)
@@ -409,8 +324,6 @@ theorem six_master_norm_relations {c : BridgeIndex 2 2 → ℂ} {l : ℝ} (hl : 
     (sq_eq_sq₀ (norm_nonneg _) (by positivity)).mp h00_sq
   exact ⟨h10_sq, h00, by linarith⟩
 
-/-- Polar parameterization of the general solution to the 4 six-valent master equations for
-`0 < l`. -/
 theorem exists_six_master_polar_params {c : BridgeIndex 2 2 → ℂ} {l : ℝ} (hl : 0 < l)
     (h1 : ‖c sixB33‖ ^ 2 = l)
     (h2 : (9 / 4 : ℝ) * ‖c sixB11‖ ^ 2 + 3 * ‖c sixB10‖ ^ 2 = l)
@@ -516,8 +429,6 @@ theorem exists_six_master_polar_params {c : BridgeIndex 2 2 → ℂ} {l : ℝ} (
               rw [← Complex.exp_add, ← Complex.exp_add]; congr 2; push_cast; ring
 
 end SixMasterEquations
-
-/-! ### 3. Closed-Form Bridge Kets and Repartition Matrices -/
 
 section SixRepartitionMatrices
 
@@ -712,7 +623,6 @@ private def perm3Equiv : Fin 6 ≃ Equiv.Perm (Fin 3) :=
 
 private lemma vec3_two {α : Type*} (a b c : α) : ![a, b, c] 2 = c := rfl
 
-/-- Closed-form entry formula for the spin-`3/2` bridge basis state `bridgeKet sixB33`. -/
 theorem bridgeKet_sixB33_apply (σ : Fin 6 → Fin 2) :
     (bridgeKet sixB33).ofLp σ =
       (6 : ℂ)⁻¹ *
@@ -772,7 +682,6 @@ theorem bridgeKet_sixB33_apply (σ : Fin 6 → Fin 2) :
     Matrix.cons_val_zero, Matrix.cons_val_one, vec3_two]
   ring
 
-/-- Closed-form entry formula for the bridge basis state `bridgeKet sixB00`. -/
 theorem bridgeKet_sixB00_apply (σ : Fin 6 → Fin 2) :
     (bridgeKet sixB00).ofLp σ =
       leviCivita (σ 0) (σ 1) * leviCivita (σ 3) (σ 4) * leviCivita (σ 2) (σ 5) := by
@@ -804,7 +713,6 @@ theorem bridgeKet_sixB00_apply (σ : Fin 6 → Fin 2) :
     sum_leviCivita_pair]
   ring
 
-/-- Closed-form entry formula for the bridge basis state `bridgeKet sixB01`. -/
 theorem bridgeKet_sixB01_apply (σ : Fin 6 → Fin 2) :
     (bridgeKet sixB01).ofLp σ =
       (2 : ℂ)⁻¹ * leviCivita (σ 0) (σ 1) *
@@ -852,7 +760,6 @@ theorem bridgeKet_sixB01_apply (σ : Fin 6 → Fin 2) :
     ring
   simp_rw [hterm, ← Finset.mul_sum, hx2, ← Finset.sum_mul, ← Finset.mul_sum, sum_leviCivita_pair]
 
-/-- Closed-form entry formula for the bridge basis state `bridgeKet sixB10`. -/
 theorem bridgeKet_sixB10_apply (σ : Fin 6 → Fin 2) :
     (bridgeKet sixB10).ofLp σ =
       (2 : ℂ)⁻¹ * leviCivita (σ 3) (σ 4) *
@@ -882,7 +789,6 @@ theorem bridgeKet_sixB10_apply (σ : Fin 6 → Fin 2) :
   simp_rw [mul_assoc ((2 : ℂ)⁻¹ * leviCivita (σ 3) (σ 4)), ← Finset.mul_sum]
   rw [sum_stepMap_sixSpinDU_leviCivita]
 
-/-- Closed-form entry formula for the bridge basis state `bridgeKet sixB11`. -/
 theorem bridgeKet_sixB11_apply (σ : Fin 6 → Fin 2) :
     (bridgeKet sixB11).ofLp σ =
       (4 : ℂ)⁻¹ *
@@ -1075,7 +981,6 @@ private lemma fin5_cases {P : Fin 5 → Prop}
     (h0 : P 0) (h1 : P 1) (h2 : P 2) (h3 : P 3) (h4 : P 4) (j : Fin 5) : P j := by
   fin_cases j <;> assumption
 
-/-- Explicit matrix of `P* = Equiv.swap 2 5` in the ordered 5-state six-valent bridge basis. -/
 theorem repartMatrix_swap25_sixBridge :
     (repartMatrix 2 2 (Equiv.swap 2 5)).submatrix sixBridgeEquiv sixBridgeEquiv =
       ![![-1 / 3, -1, 0, 0, 0],
@@ -1104,7 +1009,6 @@ theorem repartMatrix_swap25_sixBridge :
       ← sixBridgeEquiv_four, stdBridgeCoeff_bridgeKet_sixBridge]
     induction i using fin5_cases <;> simp
 
-/-- Explicit matrix of `S = Equiv.swap 3 5` in the ordered 5-state six-valent bridge basis. -/
 theorem repartMatrix_swap35_sixBridge :
     (repartMatrix 2 2 (Equiv.swap 3 5)).submatrix sixBridgeEquiv sixBridgeEquiv =
       ![![1, 0, 0, 0, 0],
@@ -1140,14 +1044,12 @@ private lemma swap35_trans_swap25_trans_swap35 :
       Equiv.swap 2 3 := by
   ext x; fin_cases x <;> decide
 
-/-- Factorization of `repartMatrix 2 2 (Equiv.swap 2 3)` as `S * P* * S`. -/
 theorem repartMatrix_swap23_eq :
     repartMatrix 2 2 (Equiv.swap 2 3) =
       repartMatrix 2 2 (Equiv.swap 3 5) * repartMatrix 2 2 (Equiv.swap 2 5) *
         repartMatrix 2 2 (Equiv.swap 3 5) := by
   rw [← swap35_trans_swap25_trans_swap35, repartMatrix_trans, repartMatrix_trans]
 
-/-- Explicit matrix of `S * P* * S = Equiv.swap 2 3` in the ordered six-valent bridge basis. -/
 theorem repartMatrix_swap23_sixBridge :
     (repartMatrix 2 2 (Equiv.swap 2 3)).submatrix sixBridgeEquiv sixBridgeEquiv =
       ![![-1 / 3, 1 / 2, 1, 0, 0],
@@ -1168,7 +1070,6 @@ theorem repartMatrix_swap23_sixBridge :
   rw [repartMatrix_swap35_sixBridge, repartMatrix_swap25_sixBridge]
   induction i using fin5_cases <;> induction j using fin5_cases <;> simp <;> norm_num
 
-/-- Displayed right-hand-side matrix in the second six-valent repartition step of the source. -/
 def paperSecondRepartRHS : Matrix (Fin 5) (Fin 5) ℂ :=
   ![![-1 / 3, 1 / 2, 1, 0, 0],
     ![4 / 9, -1 / 6, -1, 0, 0],
@@ -1184,8 +1085,6 @@ theorem paperSecondRepartRHS_def :
         ![0, 0, 0, -1 / 2, 1],
         ![0, 0, 0, -3 / 4, -1 / 2]] := by rfl
 
-/-- The true matrix `S * P* * S` differs from the displayed RHS matrix on rows 2 and 5, while
-matching identically on row 4 (`(0, 0, 0, -1/2, 1)`). -/
 theorem noSixValent_second_repart_matrix_ne_paperRHS :
     (repartMatrix 2 2 (Equiv.swap 2 3)).submatrix sixBridgeEquiv sixBridgeEquiv ≠
       paperSecondRepartRHS ∧
@@ -1213,14 +1112,8 @@ private lemma mulVec_sixBridge_apply (σ : Equiv.Perm (Fin 6)) (c : BridgeIndex 
 
 end SixRepartitionMatrices
 
-/-! ### 4. Parameter Forcing under `P*` and Algorithm 4.6 Termination -/
-
 section SixRepartitionForcing
 
-/-- Vector-level parameter forcing under `P*`: if both `c` and
-`repartMatrix 2 2 (Equiv.swap 2 5) *ᵥ c` solve the balanced master equations at `0 < l`, then
-`c sixB10 = 0`, `c sixB01 = 0`, `c sixB11 = (2 / 3) * c sixB33`,
-`‖c sixB11‖ = (2 / 3) * Real.sqrt l`, and `‖c sixB00‖ = Real.sqrt l / 2`. -/
 theorem six_repart_swap25_forces_coeff {c : BridgeIndex 2 2 → ℂ} {l : ℝ} (hl : 0 < l)
     (hc : ∀ (d : ℕ) (j j' : SpinPath 2 d),
       ∑ k : SpinPath 2 d, c ⟨d, j, k⟩ * star (c ⟨d, j', k⟩) * (thetaVal k : ℂ) =
@@ -1318,9 +1211,6 @@ theorem six_repart_swap25_forces_coeff {c : BridgeIndex 2 2 → ℂ} {l : ℝ} (
     exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp (Complex.ofReal_injective hdiff_sq)))
   exact ⟨hc10_zero, hc01_zero, hc11_eq, h11_norm, h00_val⟩
 
-/-- Tensor-level parameter forcing under `P* = Equiv.swap 2 5` for an `SU(2)`-invariant 6-qubit
-tensor `I` when both `I` and `permuteTensor (Equiv.swap 2 5) I` satisfy the balanced partial
-isometry condition with `0 < l`. -/
 theorem six_repart_swap25_forces {I : EuclideanSpace ℂ (Fin 6 → Fin 2)}
     (hI : IsInvariantTensor (fun _ ↦ stdSpinHalf) I) {l : ℝ} (hl_pos : 0 < l)
     (hl : (bipartitionOp (d := fun _ ↦ 1) (stdLeftSet 2 2) I).adjoint ∘ₗ
@@ -1340,8 +1230,6 @@ theorem six_repart_swap25_forces {I : EuclideanSpace ℂ (Fin 6 → Fin 2)}
   rw [stdBridgeCoeff_permuteTensor_eq (Equiv.swap 2 5) hI] at hmaster25
   exact six_repart_swap25_forces_coeff hl_pos hmaster hmaster25
 
-/-- Termination of Algorithm 4.6 for 6-valent qubits: no nonzero coefficient vector satisfies
-`SatisfiesAlgIPT 2 c`. -/
 theorem no_nonzero_satisfiesAlgIPT_two (c : BridgeIndex 2 2 → ℂ) (hc : SatisfiesAlgIPT 2 c) :
     c = 0 := by
   obtain ⟨l, hl⟩ := (satisfiesAlgIPT_iff 2 c).mp hc
@@ -1389,11 +1277,8 @@ theorem no_nonzero_satisfiesAlgIPT_two (c : BridgeIndex 2 2 → ℂ) (hc : Satis
 
 end SixRepartitionForcing
 
-/-! ### 5. Nonexistence of Six-Valent Invariant Perfect Qubit Tensors -/
-
 section SixValentVanishing
 
-/-- Every 6-valent `SU(2)`-invariant perfect qubit tensor on `stdSpinHalf` vanishes. -/
 theorem eq_zero_of_isInvariantPerfectTensor_six_stdSpinHalf
     {I : EuclideanSpace ℂ (Fin 6 → Fin 2)}
     (hI : IsInvariantPerfectTensor (d := fun _ ↦ 1) (fun _ ↦ stdSpinHalf) I) :
@@ -1434,8 +1319,6 @@ theorem eq_zero_of_isInvariantPerfectTensor_six_stdSpinHalf
   have hsqrt_pos : 0 < Real.sqrt l / 2 := by positivity
   linarith
 
-/-- For any continuous unitary 2-dimensional site representations `π i ≃ symPower 1`, every
-6-valent `SU(2)`-invariant perfect tensor vanishes. -/
 theorem eq_zero_of_isInvariantPerfectTensor_six_qubits_uniform
     {π : ∀ _ : Fin 6, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin 2))}
     (hπu : ∀ i, ContRepresentation.IsUnitary (π i))
@@ -1462,9 +1345,6 @@ theorem eq_zero_of_isInvariantPerfectTensor_six_qubits_uniform
   have h0 := eq_zero_of_isInvariantPerfectTensor_six_stdSpinHalf hstd
   exact (siteTransport_eq_zero_iff (d := fun _ ↦ 1) hV I).mp h0
 
-/-- For any continuous unitary irreducible `SU(2)` site representations `π i ≃ symPower (d i)` on
-6 legs encoding at least one qubit (`∃ i₀, d i₀ = 1`), every `SU(2)`-invariant perfect tensor
-vanishes. -/
 theorem eq_zero_of_isInvariantPerfectTensor_six_qubits_irred {d : Fin 6 → ℕ}
     {π : ∀ i : Fin 6, ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin (d i + 1)))}
     (hπc : ∀ i, Continuous (π i))

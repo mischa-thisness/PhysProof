@@ -5,16 +5,17 @@ lean/OAI/Analysis/ModularRecovery/FourierLocalization.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.FourthMoments
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 
+/-! Polar truncation and Fourier localization with a width-independent L1 bound. -/
+
 set_option backward.isDefEq.respectTransparency false
 
 namespace PhysProof.ModularTheory
-
-/-! Polar truncation and Fourier localization with a width-independent L1 bound. -/
 
 universe u
 

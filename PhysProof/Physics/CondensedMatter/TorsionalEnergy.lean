@@ -1,60 +1,23 @@
-/- @dashboard
-id: torsional_energy
-label: Nonlinear torsional trajectories and energy barriers
-domain: condensed_matter
-phase: 10
-difficulty: hard
-blocks: casimir_energy_bridge
-blockedBy: torsional_finite_motion
-desc: Constructs local positive-gap solutions and derives energy-based nonescape.
-relevance: A force law now generates actual nonlinear motion with a proved conserved energy.
-ref: Decca et al. (2003), geometry and equation 2
-url: https://arxiv.org/html/quant-ph/0306136v2
--/
-
-/- PLAIN
-An energy barrier can keep an oscillator inside a safe range. Here the motion
-is constructed from the force law, and conservation of energy is derived from
-that motion. A moving nonlinear example stays inside its barrier. This does
-not determine its period or the frequency returned by a laboratory fit.
-confidence: 90
-breaks: Ideal conservative dynamics, positive separation and specified force; no period or fit.
--/
-
 import PhysProof.Physics.CondensedMatter.TorsionalFiniteMotion
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Order.IntermediateValue
 
-/-!
-The signed torque and linear lever geometry are inherited without alteration.
-Force regularity is required only at positive separations, permitting singular
-inverse-power models at contact. The full C² predecessor remains unchanged.
-The quotient vector field also exists algebraically at zero inertia; its
-inertial interpretation requires nonzero inertia, and barriers require positive
-inertia. Local existence is separate from the energy barrier theorem for any physical
-trajectory on its stated interval. Neither theorem extends the solution's
-lifetime or constructs a periodic orbit. Decca's sphere-plane force, pressure
-conversion, material response, damping and high-Q fitting remain separate.
--/
+/-! Nonlinear torsional trajectories and energy barriers — The signed torque and linear lever geometry are inherited without alteration. -/
 
-set_option autoImplicit false
 noncomputable section
 namespace PhysProof.TorsionalEnergy
 open Set Filter TorsionalResonance TorsionalFiniteMotion
 open scoped Topology
 
-/-- Contact is excluded; no statement about totalized inverse powers at zero. -/
 def GapDomain (b z : ℝ) : Set ℝ := {q | 0 < z-b*q}
 
 lemma gapDomain_open (b z : ℝ) : IsOpen (GapDomain b z) :=
   isOpen_lt continuous_const (continuous_const.sub (continuous_const.mul continuous_id))
 
-/-- Actual nonlinear phase-space vector field. -/
 def field (I k b z : ℝ) (F : ℝ → ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (p.2, torque k b z F p.1 / I)
 
-/-- First-order inertial dynamics; no energy equality is supplied. -/
 def Dynamics (I k b z : ℝ) (F q v : ℝ → ℝ) (t : ℝ) : Prop :=
   HasDerivAt q (v t) t ∧ HasDerivAt v (torque k b z F (q t)/I) t
 
@@ -68,8 +31,6 @@ lemma field_regular (I k b z q₀ v₀ : ℝ) (F : ℝ → ℝ)
   unfold field torque
   fun_prop
 
-/-- Picard-Lindelöf constructs a nonempty local interval, then continuity keeps
-its separation positive. The force need not be smooth at contact. -/
 theorem exists_local_trajectory (I k b z q₀ v₀ : ℝ) (F : ℝ → ℝ)
     (hF : ContDiffOn ℝ 1 F (Ioi 0)) (hg : 0 < z - b * q₀) :
     ∃ ε > 0, ∃ q v : ℝ → ℝ, q 0 = q₀ ∧ v 0 = v₀ ∧
@@ -120,11 +81,9 @@ lemma torque_continuousOn (k b z : ℝ) (F : ℝ → ℝ)
   exact (continuousOn_const.mul continuousOn_id).sub
     (continuousOn_const.mul (hc.sub continuousOn_const))
 
-/-- Potential from the actual torque, anchored at the balanced position. -/
 def potential (k b z : ℝ) (F : ℝ → ℝ) (q : ℝ) : ℝ :=
   -(∫ s in 0..q, torque k b z F s)
 
-/-- Fundamental theorem of calculus uses only the physical positive-gap domain. -/
 theorem potential_derivative (k b z x : ℝ) (F : ℝ → ℝ)
     (hF : ContinuousOn F (Ioi 0)) (hz : 0 < z) (hx : x ∈ GapDomain b z) :
     HasDerivAt (potential k b z F) (-torque k b z F x) x := by
@@ -137,11 +96,9 @@ theorem potential_derivative (k b z x : ℝ) (F : ℝ → ℝ)
     (hc.continuousAt ((gapDomain_open b z).mem_nhds hx))
   exact hd.neg
 
-/-- Kinetic plus actual integral potential, not a supplied conserved scalar. -/
 def energy (I k b z : ℝ) (F : ℝ → ℝ) (q v : ℝ) : ℝ :=
   I*v^2/2 + potential k b z F q
 
-/-- The differential equations cancel the energy derivative. -/
 theorem energy_derivative (I k b z : ℝ) (F q v : ℝ → ℝ) (t : ℝ)
     (hI : I ≠ 0) (hz : 0 < z) (hF : ContinuousOn F (Ioi 0))
     (hg : q t ∈ GapDomain b z) (hd : Dynamics I k b z F q v t) :
@@ -152,14 +109,12 @@ theorem energy_derivative (I k b z : ℝ) (F q v : ℝ → ℝ) (t : ℝ)
   field_simp [hI]
   ring
 
-/-- Nonzero inertia connects the quotient field to Newton's inertial equation. -/
 theorem dynamics_inertial (I k b z : ℝ) (F q v : ℝ → ℝ) (t : ℝ)
     (hI : I ≠ 0) (hd : Dynamics I k b z F q v t) :
     I * deriv v t = torque k b z F (q t) := by
   rw [hd.2.deriv]
   field_simp
 
-/-- Conservation on the stated open interval; no extension in time is inferred. -/
 theorem energy_conserved (I k b z a c : ℝ) (F q v : ℝ → ℝ)
     (hI : I ≠ 0) (hz : 0 < z) (hF : ContinuousOn F (Ioi 0))
     (h0 : (0 : ℝ) ∈ Ioo a c)
@@ -171,8 +126,6 @@ theorem energy_conserved (I k b z a c : ℝ) (F q v : ℝ → ℝ)
     (fun s hs => (he s hs).differentiableAt.differentiableWithinAt)
     (fun s hs => (he s hs).deriv) ht h0
 
-/-- Energy barriers forbid crossing on any existing physical solution interval.
-This does not assume amplitude confinement or construct a global solution. -/
 theorem barrier_confinement (I k b z a c A : ℝ) (F q v : ℝ → ℝ)
     (hI : 0 < I) (hz : 0 < z) (hF : ContinuousOn F (Ioi 0))
     (h0 : (0 : ℝ) ∈ Ioo a c)
@@ -209,16 +162,12 @@ theorem barrier_confinement (I k b z a c A : ℝ) (F q v : ℝ → ℝ)
     rw [energy,hqs] at hh
     nlinarith [mul_nonneg hI.le (sq_nonneg (v s))]
 
-/-- Inverse-power regularity is certified on positive gaps only. -/
 theorem inverse_power_regular (C : ℝ) (n : ℕ) :
     ContDiffOn ℝ 1 (fun d : ℝ => -C/d^n) (Ioi 0) := by
   apply ContDiffOn.div contDiffOn_const (contDiffOn_id.pow n)
   intro d hd
   exact pow_ne_zero _ (ne_of_gt hd)
 
-#check exists_local_trajectory
-#check energy_conserved
-#check barrier_confinement
 assert_pure_kernel exists_local_trajectory
 assert_pure_kernel potential_derivative
 assert_pure_kernel energy_derivative

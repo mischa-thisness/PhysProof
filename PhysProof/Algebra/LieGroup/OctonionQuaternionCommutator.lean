@@ -1,16 +1,7 @@
 import PhysProof.Algebra.LieGroup.OctonionNormalSubgroupElements
 import Mathlib.GroupTheory.Commutator.Basic
 
-/-!
-# Quaternion-fixer commutators in actual octonion automorphism subgroups
-
-Setwise preservation of the standard quaternion subalgebra normalizes its
-pointwise fixer. The coordinate centralizer calculation below isolates the
-order-three exception to using that fixer and its quaternion-exchange conjugate.
-The commutator paths lie in the actual subgroup intersection and yield a
-nonidentity element joined to one there. Connectedness of the intersection is
-not assumed, and the full simplicity theorem remains a separate obligation.
--/
+/-! Setwise preservation of the standard quaternion subalgebra normalizes its pointwise fixer. -/
 
 noncomputable section
 open scoped Quaternion commutatorElement
@@ -36,9 +27,6 @@ private theorem unitQuaternionAut_neg_one :
   intro x
   simp [gradingAut, gradingEquiv]
 
-/-- The complete action of an automorphism centralizing the pointwise fixer
-is determined by a genuine unit quaternion, acting on the right in the second
-summand and by conjugation in the first. -/
 theorem centralizer_quaternionFixer_action (g : Aut)
     (hg : ∀ q : UnitQuaternion, Commute g (unitQuaternionAut q)) :
     ∃ q : UnitQuaternion, ∀ a b : Quaternion ℝ,
@@ -93,12 +81,8 @@ theorem centralizer_quaternionFixer_action (g : Aut)
   rw [he, map_add, ha, hb]
   simp
 
-/-- A quaternion in the real-I plane. -/
 def realIQuaternion (c s : ℝ) : Quaternion ℝ := ⟨c, s, 0, 0⟩
 
-#check realIQuaternion
-
-/-- Fixing I restricts the centralizer quaternion to the real-I plane. -/
 theorem centralizer_fixI_action (g : Aut) (hI : equiv g axisI = axisI)
     (hg : ∀ q : UnitQuaternion, Commute g (unitQuaternionAut q)) :
     ∃ c s : ℝ, c ^ 2 + s ^ 2 = 1 ∧
@@ -128,8 +112,6 @@ theorem centralizer_fixI_action (g : Aut) (hI : equiv g axisI = axisI)
   · intro a b
     exact (hq a b).trans (congrArg (fun r : Quaternion ℝ => (star r * a * r, b * r)) he)
 
-/-- Exchanging J and the doubling unit preserves the quaternion summand for
-an I-fixing automorphism centralizing the quaternion fixer. -/
 theorem exchange_preserves_quaternion_of_centralizer (g : Aut)
     (hI : equiv g axisI = axisI)
     (hg : ∀ q : UnitQuaternion, Commute g (unitQuaternionAut q)) :
@@ -147,8 +129,6 @@ theorem exchange_preserves_quaternion_of_centralizer (g : Aut)
     rw [show equiv quaternionExchangeAut⁻¹ axisJ = (0, 1) by ext <;> simp [axisJ], hform]
     ext <;> simp [realIQuaternion]
 
-/-- The only obstruction to noncommutation with both concrete fixer families
-has cube one. This is an actual coordinate calculation, not a simplicity input. -/
 theorem cube_eq_one_of_fixI_commute_fixers (g : Aut)
     (hI : equiv g axisI = axisI)
     (hg : ∀ q : UnitQuaternion, Commute g (unitQuaternionAut q))
@@ -221,8 +201,6 @@ private theorem quaternion_fixer_conj_mem (g h : Aut)
   rw [hf, ← equiv_mul_apply, mul_inv_cancel]
   rfl
 
-/-- Setwise preservation of the quaternion subalgebra normalizes its concrete
-pointwise fixer. Both directions follow from the actual actions. -/
 theorem quaternion_preserving_mem_normalizer (g : Aut)
     (hH : ∀ x : Space, (equiv g x).2 = 0 ↔ x.2 = 0) :
     g ∈ Subgroup.normalizer (quaternionSubalgebraFixer : Set Aut) := by
@@ -235,8 +213,6 @@ theorem quaternion_preserving_mem_normalizer (g : Aut)
       (quaternion_preservation_inv g hH) hh
     simpa [mul_assoc] using hk
 
-/-- Every commutator along the fixer belongs to the normal subgroup and to
-the fixer; this membership holds for the whole later path. -/
 theorem quaternion_commutator_mem_inter (N : Subgroup Aut) [N.Normal]
     (g : Aut) (hg : g ∈ N)
     (hH : ∀ x : Space, (equiv g x).2 = 0 ↔ x.2 = 0)
@@ -249,8 +225,6 @@ theorem quaternion_commutator_mem_inter (N : Subgroup Aut) [N.Normal]
     exact quaternionSubalgebraFixer.mul_mem
       (quaternion_fixer_conj_mem g h hH hh) (quaternionSubalgebraFixer.inv_mem hh)
 
-/-- The commutator path is a path in the actual intersection subtype. No
-connectedness or path connectedness of that intersection is assumed. -/
 theorem joined_quaternion_commutator (N : Subgroup Aut) [N.Normal]
     (g : Aut) (hg : g ∈ N)
     (hH : ∀ x : Space, (equiv g x).2 = 0 ↔ x.2 = 0)
@@ -270,8 +244,6 @@ theorem joined_quaternion_commutator (N : Subgroup Aut) [N.Normal]
   rw [← hbase]
   exact hp
 
-/-- A nontrivial connected normal subgroup has a nonidentity element joined
-to one inside its intersection with the concrete quaternion fixer. -/
 theorem exists_joined_ne_one_quaternion_inter (N : Subgroup Aut) [N.Normal]
     [ConnectedSpace N] (hN : N ≠ ⊥) :
     ∃ k : ↥(N ⊓ quaternionSubalgebraFixer), k ≠ 1 ∧
@@ -297,20 +269,12 @@ theorem exists_joined_ne_one_quaternion_inter (N : Subgroup Aut) [N.Normal]
   apply hq
   exact commutatorElement_eq_one_iff_commute.mp (congrArg Subtype.val heq)
 
-#check centralizer_quaternionFixer_action
-#check cube_eq_one_of_fixI_commute_fixers
-#check quaternion_commutator_mem_inter
-#check joined_quaternion_commutator
-#check exists_joined_ne_one_quaternion_inter
-
--- Exchange turns the grading involution into the explicit quaternion half-turn.
 example : quaternionExchangeAut * gradingAut * quaternionExchangeAut⁻¹ = halfTurnAut := by
   apply aut_ext
   intro x
   ext <;> simp [equiv_mul_apply, gradingAut, gradingEquiv, halfTurnAut,
     ofQuaternionAutomorphism, quaternionHalfTurn]
 
--- This half-turn does not centralize the fixer: their actions differ at L.
 example : ¬ Commute halfTurnAut
     (unitQuaternionAut ⟨⟨0, 0, 1, 0⟩, by norm_num [Quaternion.normSq_def']⟩) := by
   intro h
@@ -318,7 +282,6 @@ example : ¬ Commute halfTurnAut
     (commute_equiv _ _ h (0, 1))
   norm_num [halfTurnAut, ofQuaternionAutomorphism, quaternionHalfTurn] at hh
 
--- The endpoint has an actual nontrivial normal subgroup instance.
 example : ∃ k : ↥((⊤ : Subgroup Aut) ⊓ quaternionSubalgebraFixer), k ≠ 1 ∧
     Joined (1 : ↥((⊤ : Subgroup Aut) ⊓ quaternionSubalgebraFixer)) k := by
   letI : ConnectedSpace (⊤ : Subgroup Aut) :=
@@ -330,7 +293,6 @@ example : ∃ k : ↥((⊤ : Subgroup Aut) ⊓ quaternionSubalgebraFixer), k ≠
   rw [h, Subgroup.mem_bot] at hg
   exact gradingAut_ne_one hg
 
--- Nontriviality is essential; the bottom intersection has only the identity.
 example : ¬ ∃ k : ↥((⊥ : Subgroup Aut) ⊓ quaternionSubalgebraFixer), k ≠ 1 := by simp
 
 end PhysProof.Octonion
@@ -343,5 +305,3 @@ assert_pure_kernel PhysProof.Octonion.quaternion_preserving_mem_normalizer
 assert_pure_kernel PhysProof.Octonion.quaternion_commutator_mem_inter
 assert_pure_kernel PhysProof.Octonion.joined_quaternion_commutator
 assert_pure_kernel PhysProof.Octonion.exists_joined_ne_one_quaternion_inter
-#print axioms PhysProof.Octonion.cube_eq_one_of_fixI_commute_fixers
-#print axioms PhysProof.Octonion.exists_joined_ne_one_quaternion_inter

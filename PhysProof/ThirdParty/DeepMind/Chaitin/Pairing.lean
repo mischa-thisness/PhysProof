@@ -19,26 +19,12 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
    authors is implied. See README.md.
 -/
 
-/-!
-# Cantor Pairing, Tagged Tree Coding, and Base-3 Program Length
-
-Foundational natural-number coding primitives for the formalization of Guard's Basic Recursive
-Arithmetic, Gödel numbering of syntax and derivations, and ternary program representations
-(`arXiv:2606.12462`, Section 7.1).
-
-## Main definitions
-
-- `cantorPair`, `cantorLeft`, `cantorRight`: bijective Cantor pairing on `ℕ` with recursive
-  defining equations in terms of `0` and `Nat.succ`.
-- `tagCode`, `consCode`, `encodeList`: injective encodings of tagged nodes and lists in `ℕ`.
-- `progLen`: base-3 program length `⌊log₃ p⌋`, satisfying `progLen p ≤ n ↔ p < 3 ^ (n + 1)`.
--/
+/-! Cantor Pairing, Tagged Tree Coding, and Base-3 Program Length — Foundational natural-number coding primitives for Guard's Basic Recursive Functions. -/
 
 public section
 
 namespace PhysProof.ThirdParty.DeepMind.Chaitin
 
-/-- Triangular number `∑_{i=0}^n i`. -/
 public def tri : Nat → Nat
   | 0 => 0
   | n + 1 => tri n + (n + 1)
@@ -49,7 +35,6 @@ public theorem tri_zero : tri 0 = 0 := by rfl
 @[simp]
 public theorem tri_succ (n : Nat) : tri (n + 1) = tri n + (n + 1) := by rfl
 
-/-- Every triangular number dominates its argument. -/
 public theorem le_tri (n : Nat) : n ≤ tri n := by
   induction n with
   | zero => exact Nat.le_refl 0
@@ -57,20 +42,16 @@ public theorem le_tri (n : Nat) : n ≤ tri n := by
     rw [tri_succ]
     omega
 
-/-- Bijective Cantor pairing `⟨a, b⟩ = tri (a + b) + b` on `Nat`. -/
 public def cantorPair (a b : Nat) : Nat := tri (a + b) + b
 
-/-- Inverse of `cantorPair`, defined by primitive recursion on `k : Nat`. -/
 public def cantorUnpair : Nat → Nat × Nat
   | 0 => (0, 0)
   | k + 1 =>
     let p := cantorUnpair k
     if p.1 = 0 then (p.2 + 1, 0) else (p.1 - 1, p.2 + 1)
 
-/-- First projection of `cantorPair`. -/
 public def cantorLeft (k : Nat) : Nat := (cantorUnpair k).1
 
-/-- Second projection of `cantorPair`. -/
 public def cantorRight (k : Nat) : Nat := (cantorUnpair k).2
 
 @[simp]
@@ -114,7 +95,6 @@ public theorem cantorRight_succ_of_eq_succ {k a : Nat} (h : cantorLeft k = a + 1
   simp only [cantorLeft, cantorRight, cantorUnpair] at h ⊢
   simp only [h, Nat.add_eq_zero_iff, Nat.one_ne_zero, and_false, ↓reduceIte]
 
-/-- Round-trip law `⟨left k, right k⟩ = k`. -/
 @[simp]
 public theorem cantorPair_cantorLeft_cantorRight (k : Nat) :
     cantorPair (cantorLeft k) (cantorRight k) = k := by
@@ -154,22 +134,18 @@ private theorem cantorUnpair_cantorPair_aux (d : Nat) :
       simp only [cantorUnpair, hprev, Nat.add_eq_zero_iff, Nat.one_ne_zero, and_false, ↓reduceIte,
         Nat.add_sub_cancel]
 
-/-- Unpairing reverses `cantorPair`. -/
 @[simp]
 public theorem cantorUnpair_cantorPair (a b : Nat) : cantorUnpair (cantorPair a b) = (a, b) :=
   cantorUnpair_cantorPair_aux (a + b) a b rfl
 
-/-- Left projection recovers the first component of a Cantor pair. -/
 @[simp]
 public theorem cantorLeft_cantorPair (a b : Nat) : cantorLeft (cantorPair a b) = a := by
   simp only [cantorLeft, cantorUnpair_cantorPair]
 
-/-- Right projection recovers the second component of a Cantor pair. -/
 @[simp]
 public theorem cantorRight_cantorPair (a b : Nat) : cantorRight (cantorPair a b) = b := by
   simp only [cantorRight, cantorUnpair_cantorPair]
 
-/-- Injectivity of `cantorPair`. -/
 public theorem cantorPair_inj {a₁ b₁ a₂ b₂ : Nat} (h : cantorPair a₁ b₁ = cantorPair a₂ b₂) :
     a₁ = a₂ ∧ b₁ = b₂ := by
   have h1 := congrArg cantorLeft h
@@ -177,23 +153,19 @@ public theorem cantorPair_inj {a₁ b₁ a₂ b₂ : Nat} (h : cantorPair a₁ b
   simp only [cantorLeft_cantorPair, cantorRight_cantorPair] at h1 h2
   exact ⟨h1, h2⟩
 
-/-- Cantor pair dominates the sum of its components. -/
 public theorem add_le_cantorPair (a b : Nat) : a + b ≤ cantorPair a b := by
   unfold cantorPair
   have h := le_tri (a + b)
   omega
 
-/-- First component is bounded by its Cantor pair. -/
 public theorem left_le_cantorPair (a b : Nat) : a ≤ cantorPair a b := by
   have h := add_le_cantorPair a b
   omega
 
-/-- Second component is bounded by its Cantor pair. -/
 public theorem right_le_cantorPair (a b : Nat) : b ≤ cantorPair a b := by
   have h := add_le_cantorPair a b
   omega
 
-/-- Nonzero tagged-node code `⟨tag, body⟩ + 1` used for AST constructors. -/
 public def tagCode (tag body : Nat) : Nat := cantorPair tag body + 1
 
 public theorem tagCode_eq (tag body : Nat) : tagCode tag body = cantorPair tag body + 1 := by rfl
@@ -217,12 +189,10 @@ public theorem body_lt_tagCode (tag body : Nat) : body < tagCode tag body := by
   have h := add_lt_tagCode tag body
   omega
 
-/-- Code of the empty list. -/
 public def nilCode : Nat := 0
 
 public theorem nilCode_eq : nilCode = 0 := by rfl
 
-/-- Code of a list cons cell `h :: t`. -/
 public def consCode (h t : Nat) : Nat := cantorPair h t + 1
 
 public theorem consCode_eq (h t : Nat) : consCode h t = cantorPair h t + 1 := by rfl
@@ -234,7 +204,6 @@ public theorem consCode_inj {h₁ t₁ h₂ t₂ : Nat} (h : consCode h₁ t₁ 
     h₁ = h₂ ∧ t₁ = t₂ :=
   cantorPair_inj (Nat.succ.inj h)
 
-/-- Encode a `List Nat` as a natural number using `nilCode` and `consCode`. -/
 public def encodeList : List Nat → Nat
   | [] => nilCode
   | h :: t => consCode h (encodeList t)
@@ -263,12 +232,9 @@ public theorem encodeList_injective : ∀ {l₁ l₂ : List Nat}, encodeList l�
       obtain ⟨rfl, ht⟩ := consCode_inj h
       rw [ih ht]
 
-/-- Base-3 floor logarithm `⌊log₃ p⌋` (`0` for `p < 3`), giving the ternary program length
-`|p|` of `arXiv:2606.12462`, Section 7.1. -/
 public def progLen (p : Nat) : Nat :=
   if p < 3 then 0 else progLen (p / 3) + 1
 
-/-- Exact characterization `|p| ≤ n ↔ p < 3 ^ (n + 1)` (`arXiv:2606.12462`, §7.1). -/
 public theorem progLen_le_iff (p n : Nat) : progLen p ≤ n ↔ p < 3 ^ (n + 1) := by
   induction n generalizing p with
   | zero =>
@@ -296,9 +262,6 @@ public theorem progLen_le_iff (p n : Nat) : progLen p ≤ n ↔ p < 3 ^ (n + 1) 
       rw [hsub, ih (p / 3), Nat.pow_succ]
       omega
 
-/-- Ternary encoding of a trit list (digits in `{0, 1, 2}` representing alphabet `{1, 2, 3}`)
-with a leading sentinel `1` at the most significant digit, so `tritsToNat l < 3 ^ (l.length +
-  1)`. -/
 public def tritsToNat : List Nat → Nat
   | [] => 1
   | d :: ds => d + 3 * tritsToNat ds
@@ -322,7 +285,6 @@ public theorem tritsToNat_gt_one {d : Nat} {ds : List Nat} : 1 < tritsToNat (d :
   rw [tritsToNat_cons]
   omega
 
-/-- If every digit is `< 3`, then `tritsToNat ds < 2 * 3 ^ ds.length`. -/
 public theorem tritsToNat_lt_two_mul_pow {ds : List Nat} (h : ∀ d ∈ ds, d < 3) :
     tritsToNat ds < 2 * 3 ^ ds.length := by
   induction ds with
@@ -344,8 +306,6 @@ public theorem progLen_tritsToNat_le {ds : List Nat} (h : ∀ d ∈ ds, d < 3) :
     progLen (tritsToNat ds) ≤ ds.length :=
   (progLen_le_iff _ _).mpr (tritsToNat_lt_pow_succ h)
 
-/-- Finite pigeonhole principle on `Nat`: any map from `{0, ..., N}` into `{0, ..., N - 1}`
-collides on two distinct inputs. -/
 public theorem pigeonhole_nat (N : Nat) :
     ∀ f : Nat → Nat, (∀ d, d ≤ N → f d < N) → ∃ i j, i ≤ N ∧ j ≤ N ∧ i ≠ j ∧ f i = f j := by
   induction N with

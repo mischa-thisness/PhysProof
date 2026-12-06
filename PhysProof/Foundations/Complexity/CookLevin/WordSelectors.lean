@@ -2,8 +2,8 @@ import PhysProof.Foundations.Complexity.CookLevin.ContextClosure
 import PhysProof.Foundations.Complexity.CookLevin.MarkerParserMachine
 import PhysProof.Foundations.Complexity.CookLevin.FrameDecoderMachine
 
-/-! Small clean machines for dropping tags, reading tags, erasing words and
-projecting framed pairs. Their time bounds include consuming the discarded data. -/
+/-! Small clean machines for dropping tags, reading tags, erasing words and projecting framed pairs. Their time bounds include consuming the discarded data. -/
+
 namespace PhysProof.CookLevin.Machines.WordSelectors
 open Turing
 open Complexity.Binary (Trace)
@@ -120,7 +120,6 @@ noncomputable def head : PolyProgram id (fun b : Bool => [b]) (fun bits => bits.
   time := Polynomial.X + 2
   outputs bits := ⟨bits.tail.length + 2, by simp, headTrace bits⟩
 
-/-- A failed tagged pair becomes the valid empty/empty frame, not malformed data. -/
 def pairValueMachine : Machine where
   K := Unit
   Γ _ := Bool
@@ -168,7 +167,6 @@ noncomputable def second : PolyProgram pairBits id Prod.snd := by
   exact (asWord.comp tail).congr Prod.snd (fun p => by
     simp [pairBits, natBits])
 
-#check second
 assert_pure_kernel tail
 assert_pure_kernel erase
 assert_pure_kernel head

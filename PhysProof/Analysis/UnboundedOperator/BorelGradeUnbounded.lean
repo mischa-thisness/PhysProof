@@ -1,189 +1,3 @@
-/- @dashboard
-id: borel_grade_unbounded
-label: Unbounded Borel spectral calculus
-phase: 1
-difficulty: hard
-blocks:
-blockedBy: borel_grade_calculus, spectral_measure_uniqueness
-desc: The unbounded functional calculus f ↦ ∫ f dE for every Borel PVM and every measurable symbol, on the genuine domain {x | ∫ ‖f‖² dμ_x < ∞}. Proves the defining property ⟪y, T_f x⟫ = ∫ f dμ_{y,x} on the domain, self-adjointness for real symbols and every Borel PVM, the operator-form spectral theorem (T = ∫ λ dE with E unique, nontrivial H), the bijection between Borel PVMs and self-adjoint operators (nontrivial H), and both halves of the support equation at Borel grade: a real point is in the spectrum of ∫ λ dE iff every band around it carries spectral mass (the §10 support lemma and its §12 converse, whose product rules T_g T_f ⊆ T_{gf} are exports). Born identified: the all-sets truncation calculus, the clamp calculus, the diagonal models, the Mathlib CFC spelling, the resolvent and the bounded transform are proved to be this same calculus.
-relevance: Charter Layer 1's last open unit (s912 PLAN.md Units 0-4). The spectral theorem at Borel grade was an exists-unique statement about a weak tie; this file makes it an operator equation, closes the s902 open item (self-adjointness of pvmUnbOperator) by transfer, and turns the two all-sets tie predicates into one. Its support lemma retires the axiom mathlib_debt_spectralMeasure_vanishes_off_spectrum, discharged at its own statement in ItFromBitBridge.lean (s913).
-ref: META/s912-unbounded-scope/PLAN.md, BorelGradeCalculus.lean, SpectralUniqueness.lean
-links:
-  - Reed & Simon, Methods of Modern Mathematical Physics Vol. I, §VIII.3 | https://doi.org/10.1016/B978-0-12-585001-8.X5001-6 | source
-  - Schmüdgen, Unbounded Self-adjoint Operators on Hilbert Space, Ch. 4-5 | https://doi.org/10.1007/978-94-007-4753-1 | source
----
-# The unbounded spectral calculus at Borel grade
-
-`∫ f dE` for unbounded measurable `f`, on `{x | ∫ ‖f‖² dμ_x < ∞}`, identified with the
-other spellings of `∫ f dE` enumerated in §7–§9 and §11 (the full ledger of spellings,
-with what is and is not yet identified, is `META/s913-verify/identify/table.md`).
--/
-/- NARRATIVE
-The bounded Borel calculus at BorelPVM grade was complete by session 911: an operator for
-every bounded measurable symbol, with the sharp bound, the adjoint law and
-multiplicativity. What was missing was the unbounded case — the one quantum mechanics
-needs, because energy has no ceiling. This file truncates an unbounded symbol to
-|f| ≤ n, shows the truncated operators converge on every state whose spectral measure
-gives ∫ |f|² a finite value, and takes the limit as the operator. The truncation argument
-is the all-sets one of session 902, ported unchanged: its symbol helpers never mention
-the PVM. Four identifications do the rest. The limit operator is self-adjoint for every
-real symbol and every Borel PVM; the identity symbol recovers every self-adjoint operator
-from its unique spectral measure; and the all-sets truncation calculus, the clamp
-calculus that the legacy SpectralMeasure structure carries, and the concrete diagonal
-models are all proved to be this one operator. One more step closes a gap the library had
-carried as an axiom since session 258: if a real number r is not in the spectrum, the
-spectral measure puts no mass in a small band around r. On that band the operator moves
-every vector by less than a fixed fraction of its length, while the bounded inverse at r
-forbids exactly that, so the band is empty. Covering an interval free of spectrum by such
-bands shows the spectral measure vanishes there, which is the half of σ(T) = supp(E) the
-library had assumed.
--/
-/- REFERENCES
-[1] Reed, M., Simon, B., "Methods of Modern Mathematical Physics I: Functional
-    Analysis", Academic Press (1972), §VIII.3 — the spectral theorem for unbounded
-    self-adjoint operators in functional-calculus and projection-valued-measure form.
-    doi:10.1016/B978-0-12-585001-8.X5001-6
-[2] Schmüdgen, K., "Unbounded Self-adjoint Operators on Hilbert Space",
-    Springer GTM 265 (2012), Ch. 4 (spectral integrals of unbounded measurable
-    functions, the domain {x | ∫ |f|² d⟨E x, x⟩ < ∞}) and Ch. 5 (the spectral
-    theorem). doi:10.1007/978-94-007-4753-1
--/
-/-
-# The unbounded spectral calculus, at BorelPVM grade
-
-**What this is.** For a `BorelPVM` `E` and a measurable symbol `f : ℝ → ℂ`, bounded or not,
-the operator
-
-  `unbOperatorB E f hf : UnboundedOperator H`,  domain `{x | ∫ ‖f‖² dμ_x < ∞}`,
-
-with value the limit of the bounded calculi `offDiagOpB E (symTrunc f n)` of the
-truncations `f·1_{|f| ≤ n}`. The domain is the genuine `Integrable ‖f‖² μ_x` — never an
-integer-grid second moment (the retired `SpectralTheorem.lean` domain axiom was refuted,
-`domain_secondMoment_characterisation_yields_false`).
-
-**What is proved, in order.**
-
-1. *Construction* (§1–§2). The domain is a dense submodule; the truncations are Cauchy
-   on it (`norm_offDiagOpB_apply_sq` on the difference plus a tail estimate that holds
-   for any measure); the limit is linear and extends the bounded calculus
-   (`unbOpB_eq_offDiagOpB`: for bounded `f` the truncation sequence is eventually
-   constant).
-2. *Defining property* (§3). `⟪y, (∫ f dE) x⟫ = ∫ f dμ_{y,x}` for `x, y ∈ D_f`
-   (`inner_unbOpB`), by dominated convergence on each of the four polarisation terms.
-   **Both slots must lie in the domain.** With `y ∉ D_f` the four Bochner integrals can
-   all be junk `0` while `⟪y, T_f x⟫ ≠ 0`. This design point is kernel-checked: §9b
-   exhibits it on `ℓ²` with eigenvalues `2^k`, `f = t²`, `x = e₀`, `y = (2^{-k})_k`
-   (`inner_unbOpB_y_offdomain_witness`, `inner_unbOpB_y_arbitrary_false`).
-   `RepresentsBW`'s tie quantifies over `D × D` for the same reason.
-3. *Spectral theorem, operator form* (§4). `RepresentsBW T hsa E → T = ∫ λ dE`
-   (`eq_unbOperatorB_of_representsBW`), hence `∃! E, RepresentsBW T hsa E ∧ T = ∫ λ dE`
-   (`spectral_theoremB_operator`, `[Nontrivial H]`, a binder inherited from
-   `spectral_theoremB`: on a subsingleton `H` both sides are singletons and the statement
-   holds without it). The identification uses less than it takes: only the domain clause
-   and the first-moment tie of `RepresentsBW`, never its energy clause or `hsa`
-   (`eq_unbOperatorB_of_dom_tie`); consequently `RepresentsBW` is equivalent to those two
-   clauses and they force self-adjointness (`representsBW_iff_dom_tie`,
-   `isSelfAdjoint_of_dom_tie`, §6).
-4. *Self-adjointness* (§5). For a real measurable symbol and **every** Borel PVM,
-   `unbOperatorB E f hf` is self-adjoint in the unbounded sense (`D(T) = D(T*)` as sets
-   plus value agreement, `UnboundedOperator.IsSelfAdjoint`), not merely symmetric. The
-   adjoint-domain half is Fatou: on the band `{|f| ≤ n}` the calculus IS the truncated
-   bounded one (`unbOpB_proj_symBddSet`), so `∫ ‖f_n‖² dμ_y ≤ ‖z‖²` uniformly. The
-   reality hypothesis is load-bearing for the TRUTH of the statement, not only for its
-   proof: at the symbol `t ↦ i t` the calculus is not self-adjoint although its adjoint
-   domain is everything (`unbOperatorB_dirac_iIdℂ_not_selfAdjoint`,
-   `adjointDomain_dirac_iIdℂ_eq_top`) — the value clause fails, not the domain clause.
-5. *Converse and correspondence* (§6). Every Borel PVM is the spectral measure of its own
-   `∫ λ dE` (`representsBW_unbOperatorB`), so `E ↦ ∫ λ dE` is a bijection from Borel
-   PVMs onto self-adjoint operators (`spectral_correspondenceB`, `[Nontrivial H]`).
-6. *Grade bridge* (§7). The all-sets truncation calculus `pvmUnbOperator` of s902 IS
-   the Borel calculus of the restriction (`pvmUnbOperator_eq_unbOperatorB`), which closes
-   the s902 open item — self-adjointness of `pvmUnbOperator` — by transfer
-   (`pvmUnbOperator_isSelfAdjoint`). Transfer runs Borel → all-sets for results; it
-   does not run back for PVMs.
-7. *Clamp bridge* (§8). The clamp calculus `clampedIntegralUnbounded`, the one the
-   legacy all-sets `SpectralMeasure` structure carries through its `represents` field,
-   IS `pvmUnbOperator _ idℂ` (`clampedIntegralUnbounded_eq_pvmUnbOperator`). Corollaries:
-   the two all-sets tie predicates `PVMRepresentsC` and `PVMRepresentsBorel` are one
-   predicate; every legacy `SpectralMeasure T hsa` restricts to THE Borel spectral
-   measure of `spectral_theoremB`; the `RepresentsBorel` binder of the Stone `_borel`
-   twins is a theorem of the structure; a `SpectralMeasure`-level model exists
-   (`SpectralMeasure.ofBorelCalculus`); and the legacy `pvmUnbFunctionalCalculus` does
-   not depend on which legacy `SpectralMeasure` is chosen.
-8. *Concrete models* (§9). The maximal diagonal operator on ℓ² is the Borel calculus of
-   its diagonal PVM (`diagOpMax_eq_unbOperatorB`), with no Nelson and no
-   diagonal-specific analysis; so is the bounded diagonal operator on an arbitrary
-   Hilbert basis that carries the tree's first `HasMassGap` witness
-   (`diagGapOperator_eq_unbOperatorB`), and the bounded diagonal calculus agrees with
-   `offDiagOpB` of the diagonal PVM (`diagOnBasis_eq_offDiagOpB`). Every operator carrying
-   a legacy `SpectralMeasure` is the Borel calculus of that measure's restriction
-   (`eq_unbOperatorB_of_spectralMeasure`, §8), of which both diagonal models are instances.
-9. *The support lemma* (§10). A real point `r` of the resolvent set of `∫ λ dE` has a
-   band `(r − δ, r + δ)` of spectral projection zero
-   (`exists_band_proj_zero_of_mem_resolventSet`): on that band `‖(∫ λ dE − r) x‖ ≤ δ ‖x‖`
-   (`norm_unbOpB_idℂ_sub_smul_le_of_band`), while the bounded inverse gives
-   `‖x‖ ≤ C ‖(∫ λ dE − r) x‖` (`UnboundedOperator.norm_le_of_mem_resolventSet`), and
-   `C δ < 1` forces `x = 0`. A countable subcover (second countability of `ℝ`) then
-   empties any interval of resolvent points (`proj_Ioo_eq_zero_of_forall_mem_resolventSet`).
-   This is the `supp E ⊆ σ(∫ λ dE)` half of the spectral theorem, and it retires
-   `mathlib_debt_spectralMeasure_vanishes_off_spectrum` (ItFromBitBridge), which is
-   discharged at its own statement there.
-10. *The CFC spelling* (§11). For a bounded self-adjoint `T`, Mathlib's continuous
-   functional calculus `g(T)` (`BoundedSelfAdjoint.cfcApply`) is the Borel calculus of the
-   RMK spectral PVM of `T` for every bounded continuous real symbol
-   (`cfcApply_eq_offDiagOpB_spectralBorelPVM`).
-11. *The resolvent and the bounded transform* (§11b). `T.resolvent z` is `∫ (λ − z)⁻¹ dE`
-   as an operator equality for every representing PVM and non-real `z`
-   (`BoundedTransformLift.resolvent_eq_offDiagOpB_of_representsBW`), and the bounded
-   transform `T(1 + T²)^{-1/2}` is `∫ λ/√(1+λ²) dE_T`
-   (`BoundedTransformLift.boundedTransformClm_eq_offDiagOpB`).
-12. *The converse support lemma* (§12). If a band `(l − ε, l + ε)` has spectral projection
-   zero, `l` is in the resolvent set of `∫ λ dE`, inverted by `∫ g dE` with
-   `g = (t − l)⁻¹` off the band (`mem_resolventSet_of_proj_Ioo_eq_zero`); with §10 this is
-   `σ(∫ λ dE) ∩ ℝ = supp E` (`mem_spectrum_unbOperatorB_idℂ_iff`). The product rules it rests
-   on — `T_g (T_f x) = T_{g f} x` and `T_f (T_g y) = T_{f g} y` for bounded `g` and bounded
-   products — are exports (`offDiagOpB_unbOpB`, `unbOpB_offDiagOpB`).
-
-**Why "born identified".** Session 906 found `pvmBorelOp` and `offDiagOp` were one
-operator built twice on lines that never met; s907, s911 and s912 each found another
-unidentified parallel construction. A new spelling of `∫ λ dE` that lands without its
-identifications is the fifth. So this file does not introduce `unbOperatorB` without,
-in the same module, proving it equal to `pvmUnbOperator`, to `clampedIntegralUnbounded`
-(through `pvmUnbOperator`) and to `diagOpMax`. The bounded pair `integralBoundedB` /
-`offDiagOpB` is identified in `BorelGradeCalculus.lean` (`integralBoundedB_eq_offDiagOpB`),
-as are the Borel-grade sampling operators (`stepApprox_eq_offDiagOpB`). The s913
-identification sweep then found one live `UnboundedOperator`-valued spelling the first
-landing had missed, `diagGapOperator`, and three bounded-grade packaging gaps (the
-operator-level lift at a bounded symbol, the sampling operators, the Mathlib CFC); all
-four are now identified here or in `BorelGradeCalculus.lean`. The sweep's two residual
-pairs, the resolvent as an operator equality (B19) and the bounded transform (B20), were
-closed by the s913 landing-verify identify lens and are §11b here. Outside the table's
-scan, whose method keys on signatures that mention spectral data, the resolvent/Gram
-family of `PVMBridge.lean` (`resolventAtI`, `gramResolvent`, `gramSqrt`,
-`T_comp_gramResolvent_clm`) and `diagResolvent` are not yet identified with `offDiagOpB`;
-they follow from §11b and the `offDiagOpB` algebra and are left to a later commit. Two
-rows remain chains of rewrites rather than single theorems (A6, the closure of `diagOp`;
-B16, `specProj`).
-
-**Placement.** This module's mathematical PhysProof imports are `BorelGradeCalculus`,
-`SpectralUniqueness`, `SpectralTheorem`, `ClampedIntegral` and `DiagonalRepresents` (plus
-the `Util.AssertPureKernel` guard), none of whose closures reach `StonesTheorem`
-(kernel-checked in the s913 verify sweep: the Stones-only names do not resolve here), so
-`StonesTheorem.lean` can import it for the Borel-grade Stone port. The Fatou half of the clamp domain (`integrable_sq_of_mem_clampDomain`) is
-therefore proved here from below-Stones lemmas rather than borrowed from
-`StonesTheorem`'s `integrable_sq_of_bddAbove_clampIntegrals`, which states the same fact
-at the restricted measure.
-
-**Honest scope.** This file retires no axiom by itself. Its support lemma (§10) is what the
-discharge of `mathlib_debt_spectralMeasure_vanishes_off_spectrum` in `ItFromBitBridge`
-consumes, and its converse (§12) is what makes the support predicates there theorems. The
-retirement of `stones_theorem_bijection_nontrivial_axiom` (s913) happens in
-`StonesTheorem.lean`, which imports this file for the calculus and adds the Borel-grade
-Stone port and group-from-generator uniqueness. `spectralPVM_exists_axiom` concludes an
-all-sets existential and is out of reach at any grade. Charter Layer 1. Zero sorrys; every
-declaration's closure is `propext`, `Classical.choice`, `Quot.sound` (the headline
-declarations are pinned below and again in `PhysProof.lean`).
--/
 import PhysProof.Analysis.UnboundedOperator.BorelGradeCalculus
 import PhysProof.Analysis.SpectralTheory.SpectralUniqueness
 import PhysProof.Analysis.UnboundedOperator.SpectralTheorem
@@ -191,6 +5,8 @@ import PhysProof.Analysis.UnboundedOperator.ClampedIntegral
 import PhysProof.Analysis.UnboundedOperator.DiagonalRepresents
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Util.AssertNoSorry
+
+/-! Unbounded Borel spectral calculus — The unbounded functional calculus f ↦ ∫ f dE for every Borel PVM and every measurable symbol, on the genuine domain {x | ∫ ‖f‖² dμ_x < ∞}. -/
 
 open MeasureTheory Filter
 
@@ -203,25 +19,17 @@ open ProjectionValuedMeasure (symTrunc symTrunc_measurable symTrunc_norm_le symT
   symTrunc_tendsto norm_symTrunc_sub_le_of_ge norm_symTrunc_le symTrunc_conj
   symBddSet symBddSet_measurable symBddSet_monotone symBddSet_iUnion)
 
-/-! ## §1 The domain -/
-
-/-- `μ_{x+y} ≤ 2(μ_x + μ_y)` at Borel grade: the parallelogram law with the `μ_{x−y}`
-term dropped, legitimate because these are positive measures. It makes the domain a
-submodule. -/
 theorem scalarPVMMeasureB_add_le (E : BorelPVM H) (x y : H) :
     scalarPVMMeasureB E (x + y)
       ≤ (2 : ENNReal) • (scalarPVMMeasureB E x + scalarPVMMeasureB E y) := by
   rw [← scalarPVMMeasureB_parallelogram_measure E x y]
   exact Measure.le_add_right le_rfl
 
-/-- The zero state has the zero scalar spectral measure. -/
 theorem scalarPVMMeasureB_zero_state (E : BorelPVM H) :
     scalarPVMMeasureB E (0 : H) = 0 := by
   have h := scalarPVMMeasureB_smul_measure E 0 (0 : H)
   simpa using h
 
-/-- **The domain of `∫ f dE`**: the states whose scalar spectral measure gives `‖f‖²` a
-finite integral. -/
 noncomputable def unbDomainB (E : BorelPVM H) (f : ℝ → ℂ) : Submodule ℂ H where
   carrier := {x : H | Integrable (fun t => ‖f t‖ ^ 2) (scalarPVMMeasureB E x)}
   zero_mem' := by
@@ -243,10 +51,6 @@ theorem mem_unbDomainB (E : BorelPVM H) (f : ℝ → ℂ) (x : H) :
     x ∈ unbDomainB E f ↔ Integrable (fun t => ‖f t‖ ^ 2) (scalarPVMMeasureB E x) :=
   Iff.rfl
 
-/-! ## §2 The truncations are Cauchy, and the operator -/
-
-/-- Grade-free: the tail `∫_{|f| > N} ‖f‖²` of an integrable `‖f‖²` vanishes, for any
-measure. -/
 theorem tendsto_tail_integral_measure (μ : Measure ℝ) (f : ℝ → ℂ)
     (hf : Measurable f) (hint : Integrable (fun t => ‖f t‖ ^ 2) μ) :
     Tendsto
@@ -279,9 +83,6 @@ theorem tendsto_tail_integral_measure (μ : Measure ℝ) (f : ℝ → ℂ)
   have := tendsto_integral_of_dominated_convergence (fun t => ‖f t‖ ^ 2) hAE hint hdom hlim
   simpa using this
 
-/-- **The truncations are Cauchy at every state of finite `∫ ‖f‖² dμ_x`.** The isometry
-`norm_offDiagOpB_apply_sq` on the difference of two truncations, bounded by the tail.
-Uses only `‖symTrunc f n‖ ≤ n` and `∫ ‖f‖² < ∞`; `f` itself may be unbounded. -/
 theorem cauchySeq_offDiagOpB_symTrunc (E : BorelPVM H) (f : ℝ → ℂ)
     (hf : Measurable f) (x : H)
     (hint : Integrable (fun t => ‖f t‖ ^ 2) (scalarPVMMeasureB E x)) :
@@ -345,8 +146,6 @@ theorem cauchySeq_offDiagOpB_symTrunc (E : BorelPVM H) (f : ℝ → ℂ)
       (Real.continuous_sqrt.tendsto 0).comp htail0
     simpa using this
 
-/-- The value of `∫ f dE` at `x`: the limit of the truncated bounded calculi. Meaningful
-on `unbDomainB E f` (`tendsto_unbOpB`); off the domain it is a junk `limUnder`. -/
 noncomputable def unbOpB (E : BorelPVM H) (f : ℝ → ℂ) (hf : Measurable f) (x : H) : H :=
   limUnder atTop (fun n : ℕ => (offDiagOpB E (symTrunc f n)
     (symTrunc_measurable hf n) (symTrunc_norm_le f n)) x)
@@ -376,7 +175,6 @@ theorem unbOpB_smul (E : BorelPVM H) (f : ℝ → ℂ) (hf : Measurable f)
   have := (tendsto_unbOpB E f hf hx).const_smul c
   simpa using this
 
-/-- A bounded symbol has the whole space as domain. -/
 theorem mem_unbDomainB_of_bounded (E : BorelPVM H) {f : ℝ → ℂ} {C : ℝ}
     (hf : Measurable f) (hb : ∀ t, ‖f t‖ ≤ C) (x : H) : x ∈ unbDomainB E f := by
   refine (integrable_const (C ^ 2)).mono'
@@ -385,8 +183,6 @@ theorem mem_unbDomainB_of_bounded (E : BorelPVM H) {f : ℝ → ℂ} {C : ℝ}
   rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
   exact pow_le_pow_left₀ (norm_nonneg _) (hb t) 2
 
-/-- **The unbounded calculus extends the bounded one.** For a bounded symbol the
-truncation sequence is eventually constant: past `n ≥ C` the truncation IS the symbol. -/
 theorem unbOpB_eq_offDiagOpB (E : BorelPVM H) (f : ℝ → ℂ) {C : ℝ}
     (hf : Measurable f) (hb : ∀ t, ‖f t‖ ≤ C) (x : H) :
     unbOpB E f hf x = (offDiagOpB E f hf hb) x := by
@@ -399,9 +195,6 @@ theorem unbOpB_eq_offDiagOpB (E : BorelPVM H) (f : ℝ → ℂ) {C : ℝ}
     exact symTrunc_eq_of_le (le_trans (hb t) (le_trans hN (Nat.cast_le.mpr hn)))
   rw [offDiagOpB_congr E heq (symTrunc_measurable hf n) (symTrunc_norm_le f n) hf hb]
 
-/-! ## §3 The defining property -/
-
-/-- On the domain, `f` itself is `μ_x`-integrable (`|f| ≤ 1 + |f|²`). -/
 theorem integrable_of_mem_unbDomainB (E : BorelPVM H) (f : ℝ → ℂ)
     (hf : Measurable f) {x : H} (hx : x ∈ unbDomainB E f) :
     Integrable f (scalarPVMMeasureB E x) := by
@@ -415,7 +208,6 @@ theorem integrable_of_mem_unbDomainB (E : BorelPVM H) (f : ℝ → ℂ)
     nlinarith [norm_nonneg (f t), sq_nonneg (‖f t‖ - 1)]
   exact (integrable_norm_iff hf.aestronglyMeasurable).mp hnorm
 
-/-- Truncated diagonal integrals converge on the domain (dominated by `‖f‖`). -/
 theorem tendsto_integral_symTruncB (E : BorelPVM H) (f : ℝ → ℂ)
     (hf : Measurable f) {v : H} (hv : v ∈ unbDomainB E f) :
     Tendsto (fun n : ℕ => ∫ t, symTrunc f n t ∂(scalarPVMMeasureB E v)) atTop
@@ -427,9 +219,6 @@ theorem tendsto_integral_symTruncB (E : BorelPVM H) (f : ℝ → ℂ)
     (fun n => Eventually.of_forall (fun t => norm_symTrunc_le f n t))
     (Eventually.of_forall (fun t => symTrunc_tendsto f t))
 
-/-- Truncated off-diagonal integrals converge when BOTH states are in the domain: each of
-the four polarisation states `y ± x`, `y ± i x` is in the domain, so each diagonal term
-converges by dominated convergence. -/
 theorem tendsto_offDiagIntegralB_symTrunc (E : BorelPVM H) (f : ℝ → ℂ)
     (hf : Measurable f) {x y : H} (hx : x ∈ unbDomainB E f) (hy : y ∈ unbDomainB E f) :
     Tendsto (fun n : ℕ => offDiagIntegralB E (symTrunc f n) y x) atTop
@@ -442,9 +231,6 @@ theorem tendsto_offDiagIntegralB_symTrunc (E : BorelPVM H) (f : ℝ → ℂ)
   simp only [offDiagIntegralB]
   exact (((h1.sub h2).add ((h3.sub h4).mul_const Complex.I)).div_const 4)
 
-/-- **The defining property of the unbounded calculus at Borel grade**:
-`⟪y, (∫ f dE) x⟫ = ∫ f dμ_{y,x}` for `x, y ∈ D_f`. Both slots in the domain is
-load-bearing; see the module header. -/
 theorem inner_unbOpB (E : BorelPVM H) (f : ℝ → ℂ) (hf : Measurable f)
     {x y : H} (hx : x ∈ unbDomainB E f) (hy : y ∈ unbDomainB E f) :
     @inner ℂ H _ y (unbOpB E f hf x) = offDiagIntegralB E f y x := by
@@ -456,13 +242,11 @@ theorem inner_unbOpB (E : BorelPVM H) (f : ℝ → ℂ) (hf : Measurable f)
   refine tendsto_nhds_unique hL ?_
   simpa only [offDiagOpB_inner] using tendsto_offDiagIntegralB_symTrunc E f hf hx hy
 
-/-- The Born rule for the unbounded calculus: `⟪x, (∫ f dE) x⟫ = ∫ f dμ_x`. -/
 theorem inner_unbOpB_self (E : BorelPVM H) (f : ℝ → ℂ)
     (hf : Measurable f) {x : H} (hx : x ∈ unbDomainB E f) :
     @inner ℂ H _ x (unbOpB E f hf x) = ∫ t, f t ∂(scalarPVMMeasureB E x) := by
   rw [inner_unbOpB E f hf hx hx, offDiagIntegralB_self]
 
-/-- Symmetry on a real symbol, as a limit of the self-adjoint truncations. -/
 theorem unbOpB_symmetric (E : BorelPVM H) (f : ℝ → ℂ)
     (hf : Measurable f) (hreal : ∀ t, (starRingEnd ℂ) (f t) = f t)
     {x y : H} (hx : x ∈ unbDomainB E f) (hy : y ∈ unbDomainB E f) :
@@ -493,9 +277,6 @@ theorem unbOpB_symmetric (E : BorelPVM H) (f : ℝ → ℂ)
     simpa only [hstep] using tendsto_const_nhds.inner (tendsto_unbOpB E f hf hy)
   exact tendsto_nhds_unique hA hB
 
-/-! ## Density and packaging -/
-
-/-- The band projections `E({|f| ≤ n})` land in the domain. -/
 theorem proj_mem_unbDomainB (E : BorelPVM H) (f : ℝ → ℂ)
     (hf : Measurable f) (n : ℕ) (x : H) :
     (E.proj (symBddSet f n) (symBddSet_measurable hf n)).toClm x ∈ unbDomainB E f := by
@@ -509,8 +290,6 @@ theorem proj_mem_unbDomainB (E : BorelPVM H) (f : ℝ → ℂ)
   rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
   exact pow_le_pow_left₀ (norm_nonneg _) ht 2
 
-/-- Continuity from below at Borel grade, by the measure route
-`‖x − E(A)x‖² = μ_x(Aᶜ)`. -/
 theorem tendsto_proj_of_monotone_univB (E : BorelPVM H) {A : ℕ → Set ℝ}
     (hA : ∀ n, MeasurableSet (A n)) (hmono : Monotone A) (hU : (⋃ n, A n) = Set.univ)
     (x : H) :
@@ -533,7 +312,6 @@ theorem tendsto_proj_of_monotone_univB (E : BorelPVM H) {A : ℕ → Set ℝ}
   have h3 := (Real.continuous_sqrt.tendsto _).comp h2
   simpa [Function.comp_def] using h3
 
-/-- The domain is dense. -/
 theorem unbDomainB_dense (E : BorelPVM H) (f : ℝ → ℂ) (hf : Measurable f) :
     Dense ((unbDomainB E f : Submodule ℂ H) : Set H) := by
   intro x
@@ -542,8 +320,6 @@ theorem unbDomainB_dense (E : BorelPVM H) (f : ℝ → ℂ) (hf : Measurable f) 
   exact mem_closure_of_tendsto hlim
     (Eventually.of_forall (fun n => proj_mem_unbDomainB E f hf n x))
 
-/-- **`∫ f dE` as an unbounded operator**, for every Borel PVM and every measurable
-symbol. -/
 noncomputable def unbOperatorB (E : BorelPVM H) (f : ℝ → ℂ)
     (hf : Measurable f) : UnboundedOperator H where
   domain := unbDomainB E f
@@ -553,19 +329,10 @@ noncomputable def unbOperatorB (E : BorelPVM H) (f : ℝ → ℂ)
       map_add' := fun x y => unbOpB_add E f hf x.2 y.2
       map_smul' := fun c x => unbOpB_smul E f hf c x.2 }
 
-#check @unbOperatorB
-#check @inner_unbOpB
-
-/-- A bounded symbol's domain is the whole space, as a submodule. -/
 theorem unbDomainB_eq_top_of_bounded (E : BorelPVM H) {f : ℝ → ℂ} {C : ℝ}
     (hf : Measurable f) (hb : ∀ t, ‖f t‖ ≤ C) : unbDomainB E f = ⊤ :=
   Submodule.eq_top_iff'.mpr (mem_unbDomainB_of_bounded E hf hb)
 
-/-- **At a bounded symbol the unbounded calculus IS the bounded one, as operators**: the
-`UnboundedOperator` `∫ f dE` is the lift of `offDiagOpB E f` along
-`ofContinuousLinearMap`. `unbOpB_eq_offDiagOpB` is the value-level statement; this is
-the graph-level one, which the s913 identification sweep found missing at both grades
-(the all-sets twin is `pvmUnbOperator_eq_ofContinuousLinearMap`, §7). -/
 theorem unbOperatorB_eq_ofContinuousLinearMap (E : BorelPVM H) (f : ℝ → ℂ) {C : ℝ}
     (hf : Measurable f) (hb : ∀ t, ‖f t‖ ≤ C) :
     unbOperatorB E f hf = UnboundedOperator.ofContinuousLinearMap (offDiagOpB E f hf hb) := by
@@ -583,20 +350,12 @@ theorem unbOperatorB_eq_ofContinuousLinearMap (E : BorelPVM H) (f : ℝ → ℂ)
     show (x, unbOpB E f hf x) = (x, offDiagOpB E f hf hb x)
     rw [unbOpB_eq_offDiagOpB E f hf hb x]
 
-/-! ## §4 The spectral theorem, operator form -/
-
 theorem norm_idℂ_sq (t : ℝ) : ‖idℂ t‖ ^ 2 = t ^ 2 := by
   simp [idℂ, Complex.norm_real, Real.norm_eq_abs, sq_abs]
 
 theorem idℂ_real (t : ℝ) : (starRingEnd ℂ) (idℂ t) = idℂ t := by
   simp [idℂ]
 
-/-- **The domain clause and the first-moment tie pin the operator.** If `D(T)` is exactly
-`{x | ∫ λ² dμ_x < ∞}` and `⟪T x, y⟫ = ∫ λ dμ_{x,y}` on `D(T) × D(T)`, then `T = ∫ λ dE`
-as unbounded operators (graph equality): the domains agree by `norm_idℂ_sq`, and the
-values by density and the defining property. No energy identity and no self-adjointness
-hypothesis is used; `eq_unbOperatorB_of_representsBW` is the `RepresentsBW` form, and
-`representsBW_iff_dom_tie` (§6) shows the two clauses are all `RepresentsBW` says. -/
 theorem eq_unbOperatorB_of_dom_tie (T : UnboundedOperator H) (E : BorelPVM H)
     (hdom : ∀ x : H, x ∈ (T.domain : Set H)
       ↔ Integrable (fun lam : ℝ => lam ^ 2) (scalarPVMMeasureB E x))
@@ -613,7 +372,6 @@ theorem eq_unbOperatorB_of_dom_tie (T : UnboundedOperator H) (E : BorelPVM H)
       T.toFun ⟨x, hx⟩ = unbOpB E idℂ idℂ_measurable x := by
     intro x hx
     refine T.domain_dense.eq_of_inner_left ℂ (fun y hy => ?_)
-    -- ⟪T x, y⟫ = ∫ λ dμ_{x,y} = ⟪x, T_id y⟫ = ⟪T_id x, y⟫
     have h1 := htie ⟨x, hx⟩ ⟨y, hy⟩
     have h2 := inner_unbOpB E idℂ idℂ_measurable ((hmem y).mp hy) ((hmem x).mp hx)
     have h3 := unbOpB_symmetric E idℂ idℂ_measurable idℂ_real ((hmem x).mp hx) ((hmem y).mp hy)
@@ -633,26 +391,12 @@ theorem eq_unbOperatorB_of_dom_tie (T : UnboundedOperator H) (E : BorelPVM H)
     show (x, T.toFun ⟨x, (hmem x).mpr hx⟩) = (x, unbOpB E idℂ idℂ_measurable x)
     rw [hval x]
 
-/-- **A weak tie pins the operator**: if `E` represents `T` in the `RepresentsBW` sense,
-then `T = ∫ λ dE` as unbounded operators (graph equality). The domain clause of the tie
-is `∫ λ² dμ_x < ∞`, which is exactly `unbDomainB E idℂ`; values agree by density and the
-defining property.
-
-The proof discards the `RepresentsB` energy clause `∫ λ² dμ_x = ‖T x‖²` and never uses
-`hsa`, which appears only in the type of `RepresentsBW`: the theorem has more content
-than its statement advertises, not less (`eq_unbOperatorB_of_dom_tie` is the form with
-only what is used). -/
 theorem eq_unbOperatorB_of_representsBW (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     (E : BorelPVM H) (hE : BoundedTransformLift.RepresentsBW T hsa E) :
     T = unbOperatorB E idℂ idℂ_measurable := by
   obtain ⟨⟨hdom, -⟩, htie⟩ := hE
   exact eq_unbOperatorB_of_dom_tie T E hdom htie
 
-/-- **The unbounded spectral theorem in operator form, at Borel grade**: every
-self-adjoint `T` is `∫ λ dE(λ)` for a unique Borel PVM `E`. The `[Nontrivial H]` binder
-is inherited from `spectral_theoremB`; on a subsingleton `H` every `BorelPVM` and every
-operator is unique, so the statement also holds there (the s913 honesty sweep proved the
-binder-free form, `META/s913-verify/honesty/lensA_02_nontrivial_inherited.lean`). -/
 theorem spectral_theoremB_operator (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     [Nontrivial H] :
     ∃! E : BorelPVM H, BoundedTransformLift.RepresentsBW T hsa E ∧
@@ -661,21 +405,10 @@ theorem spectral_theoremB_operator (T : UnboundedOperator H) (hsa : T.IsSelfAdjo
   exact ⟨E, ⟨hE, eq_unbOperatorB_of_representsBW T hsa E hE⟩,
     fun E' hE' => huniq E' hE'.1⟩
 
-/-! ### Controls for §4
-
-A positive instance (the hypothesis of the identification is inhabited on every `H`) and
-a negative control (the calculus reads the sign that `λ²` erases, so the identification
-does not hold for a degenerate reason). -/
-
-/-- POSITIVE INSTANCE: the identity operator IS `∫ λ dδ₁(λ)`, on every `H`. -/
 theorem idOp_eq_unbOperatorB_dirac_one :
     UnboundedOperator.idOp (H := H) = unbOperatorB (dirac 1) idℂ idℂ_measurable :=
   eq_unbOperatorB_of_representsBW _ _ _ BoundedTransformLift.representsBW_dirac_one_idOp
 
-/-- NEGATIVE CONTROL: at the mirror Dirac PVM `δ₋₁` the calculus at `idℂ` is NOT the
-identity. The two Dirac PVMs at `±1` share every scalar clause that sees only `λ²`
-(the s781 finding that broke uniqueness at scalar grade); the unbounded calculus sees the
-sign. -/
 theorem idOp_ne_unbOperatorB_dirac_neg [Nontrivial H] :
     UnboundedOperator.idOp (H := H) ≠ unbOperatorB (dirac (-1)) idℂ idℂ_measurable := by
   intro h
@@ -696,8 +429,6 @@ theorem idOp_ne_unbOperatorB_dirac_neg [Nontrivial H] :
     linear_combination hin / 2
   exact hx0 (inner_self_eq_zero.mp h0)
 
-/-- The defining property at the Dirac model, where `D_f = H`: the textbook
-`f(a)⟪y, x⟫`. -/
 example (a : ℝ) (x y : H) :
     @inner ℂ H _ y (unbOpB (dirac a) idℂ idℂ_measurable x) = (a : ℂ) * @inner ℂ H _ y x := by
   have hD : ∀ v : H, v ∈ unbDomainB (dirac a) idℂ := by
@@ -707,9 +438,6 @@ example (a : ℝ) (x y : H) :
   rw [inner_unbOpB _ _ _ (hD x) (hD y), offDiagIntegralB_dirac]
   rfl
 
-/-! ## §5 Self-adjointness for a real symbol, every Borel PVM -/
-
-/-- On the band `{|f| ≤ n}` the unbounded calculus IS the truncated bounded one. -/
 theorem unbOpB_proj_symBddSet (E : BorelPVM H) (f : ℝ → ℂ) (hf : Measurable f) (n : ℕ)
     (w : H) :
     unbOpB E f hf ((E.proj (symBddSet f n) (symBddSet_measurable hf n)).toClm w)
@@ -743,16 +471,11 @@ theorem unbOpB_proj_symBddSet (E : BorelPVM H) (f : ℝ → ℂ) (hf : Measurabl
       simp [symTrunc, ht']
   rw [offDiagOpB_congr E heq hms hbs (symTrunc_measurable hf n) (symTrunc_norm_le f n)]
 
-/-- **The adjoint domain is contained in the domain**, for a real symbol. If
-`⟪y, T_f x⟫ = ⟪z, x⟫` on the domain, then `T_n y = E(A_n) z` on every band, so
-`∫ ‖f_n‖² dμ_y ≤ ‖z‖²` uniformly in `n`, and Fatou (`integrable_of_tendsto`) puts
-`‖f‖²` in `L¹(μ_y)`. -/
 theorem mem_unbDomainB_of_adjoint (E : BorelPVM H) (f : ℝ → ℂ) (hf : Measurable f)
     (hreal : ∀ t, (starRingEnd ℂ) (f t) = f t) {y z : H}
     (hz : ∀ x : H, x ∈ unbDomainB E f →
       @inner ℂ H _ y (unbOpB E f hf x) = @inner ℂ H _ z x) :
     y ∈ unbDomainB E f := by
-  -- T_n y = E(A_n) z
   have hTn : ∀ n : ℕ, offDiagOpB E (symTrunc f n) (symTrunc_measurable hf n)
       (symTrunc_norm_le f n) y
       = (E.proj (symBddSet f n) (symBddSet_measurable hf n)).toClm z := by
@@ -797,9 +520,6 @@ theorem mem_unbDomainB_of_adjoint (E : BorelPVM H) (f : ℝ → ℂ) (hf : Measu
     exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top
       (Filter.liminf_le_of_frequently_le' (Frequently.of_forall hle))
 
-/-- **The unbounded calculus of a real symbol is self-adjoint**, for every Borel PVM:
-`D(T) = D(T*)` as sets and the values agree (`UnboundedOperator.IsSelfAdjoint`), not
-merely symmetry. -/
 theorem unbOperatorB_isSelfAdjoint (E : BorelPVM H) (f : ℝ → ℂ) (hf : Measurable f)
     (hreal : ∀ t, (starRingEnd ℂ) (f t) = f t) :
     (unbOperatorB E f hf).IsSelfAdjoint := by
@@ -821,21 +541,11 @@ theorem unbOperatorB_isSelfAdjoint (E : BorelPVM H) (f : ℝ → ℂ) (hf : Meas
     rw [← hspec ⟨v, hv⟩]
     exact (hsymm x.2 hv).symm
 
-/-! ### Negative control for §5: the reality hypothesis is load-bearing
-
-At the non-real symbol `t ↦ i t` and the point mass `δ₁`, the calculus is `i · id` on the
-whole space. Its adjoint `−i · id` also exists everywhere, so the DOMAIN clause of
-self-adjointness holds and it is the VALUE clause that fails. The control therefore shows
-`hreal` is needed for the truth of `unbOperatorB_isSelfAdjoint`, not only by its proof
-(which uses it through the self-adjointness of the truncations). -/
-
-/-- The non-real symbol `t ↦ i t`. -/
 noncomputable def iIdℂ : ℝ → ℂ := fun t => Complex.I * (t : ℂ)
 
 theorem iIdℂ_measurable : Measurable iIdℂ :=
   measurable_const.mul Complex.continuous_ofReal.measurable
 
-/-- `iIdℂ` is not real: the `hreal` hypothesis of `unbOperatorB_isSelfAdjoint` fails. -/
 theorem iIdℂ_not_real : ¬ ∀ t, (starRingEnd ℂ) (iIdℂ t) = iIdℂ t := by
   intro h
   have h1 := h 1
@@ -845,12 +555,10 @@ theorem iIdℂ_not_real : ¬ ∀ t, (starRingEnd ℂ) (iIdℂ t) = iIdℂ t := b
     linear_combination (-1/2 : ℂ) * h2
   exact Complex.I_ne_zero this
 
-/-- Every state is in the domain at a point mass. -/
 theorem mem_unbDomainB_dirac_iIdℂ (a : ℝ) (v : H) : v ∈ unbDomainB (dirac a) iIdℂ := by
   rw [mem_unbDomainB, scalarPVMMeasureB_dirac]
   exact (integrable_dirac (by simp)).smul_measure ENNReal.ofReal_ne_top
 
-/-- At `δ₁` the calculus of `iIdℂ` acts as `i · id` in matrix elements. -/
 theorem inner_unbOpB_dirac_iIdℂ (v w : H) :
     @inner ℂ H _ w (unbOpB (dirac 1) iIdℂ iIdℂ_measurable v)
       = Complex.I * @inner ℂ H _ w v := by
@@ -858,8 +566,6 @@ theorem inner_unbOpB_dirac_iIdℂ (v w : H) :
     offDiagIntegralB_dirac]
   simp [iIdℂ]
 
-/-- NEGATIVE CONTROL: with a non-real symbol the Borel calculus is NOT self-adjoint, on
-any nontrivial `H`. -/
 theorem unbOperatorB_dirac_iIdℂ_not_selfAdjoint [Nontrivial H] :
     ¬ (unbOperatorB (dirac (H := H) 1) iIdℂ iIdℂ_measurable).IsSelfAdjoint := by
   intro hsa
@@ -886,8 +592,6 @@ theorem unbOperatorB_dirac_iIdℂ_not_selfAdjoint [Nontrivial H] :
     exact (mul_eq_zero.mp h2I).resolve_left (mul_ne_zero two_ne_zero Complex.I_ne_zero)
   exact hx0 (inner_self_eq_zero.mp h0)
 
-/-- The failure above is the value clause alone: the adjoint domain of the `iIdℂ`
-calculus at `δ₁` is all of `H` (`T* = −i · id`). -/
 theorem adjointDomain_dirac_iIdℂ_eq_top :
     ((unbOperatorB (dirac (H := H) 1) iIdℂ iIdℂ_measurable).adjointDomain : Set H)
       = Set.univ := by
@@ -898,9 +602,6 @@ theorem adjointDomain_dirac_iIdℂ_eq_top :
   rw [inner_unbOpB_dirac_iIdℂ, inner_smul_left, map_neg, Complex.conj_I]
   ring
 
-/-! ## §6 The converse, and the spectral correspondence -/
-
-/-- The unbounded isometry `‖T_f x‖² = ∫ ‖f‖² dμ_x` on the domain. -/
 theorem norm_unbOpB_sq (E : BorelPVM H) (f : ℝ → ℂ) (hf : Measurable f)
     {x : H} (hx : x ∈ unbDomainB E f) :
     ‖unbOpB E f hf x‖ ^ 2 = ∫ t, ‖f t‖ ^ 2 ∂(scalarPVMMeasureB E x) := by
@@ -917,7 +618,6 @@ theorem norm_unbOpB_sq (E : BorelPVM H) (f : ℝ → ℂ) (hf : Measurable f)
   rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
   exact pow_le_pow_left₀ (norm_nonneg _) (norm_symTrunc_le f n t) 2
 
-/-- **Every Borel PVM is the spectral measure of its own `∫ λ dE`.** -/
 theorem representsBW_unbOperatorB (E : BorelPVM H) :
     BoundedTransformLift.RepresentsBW (unbOperatorB E idℂ idℂ_measurable)
       (unbOperatorB_isSelfAdjoint E idℂ idℂ_measurable idℂ_real) E := by
@@ -939,11 +639,6 @@ theorem representsBW_of_eq_unbOperatorB (T : UnboundedOperator H) (hsa : T.IsSel
   subst h
   exact representsBW_unbOperatorB E
 
-/-- **The energy clause of `RepresentsBW` is redundant**: `RepresentsBW T hsa E` holds iff
-the domain clause and the first-moment tie do. The energy identity
-`∫ λ² dμ_x = ‖T x‖²` is a consequence of the other two (through
-`eq_unbOperatorB_of_dom_tie` and the unbounded isometry). The published predicate is
-unchanged; this only characterises what it says. -/
 theorem representsBW_iff_dom_tie (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     (E : BorelPVM H) :
     BoundedTransformLift.RepresentsBW T hsa E ↔
@@ -958,7 +653,6 @@ theorem representsBW_iff_dom_tie (T : UnboundedOperator H) (hsa : T.IsSelfAdjoin
   · rintro ⟨hdom, htie⟩
     exact representsBW_of_eq_unbOperatorB T hsa E (eq_unbOperatorB_of_dom_tie T E hdom htie)
 
-/-- Even `hsa` is a consequence: the domain clause and the tie force self-adjointness. -/
 theorem isSelfAdjoint_of_dom_tie (T : UnboundedOperator H) (E : BorelPVM H)
     (hdom : ∀ x : H, x ∈ (T.domain : Set H)
       ↔ Integrable (fun lam : ℝ => lam ^ 2) (scalarPVMMeasureB E x))
@@ -969,8 +663,6 @@ theorem isSelfAdjoint_of_dom_tie (T : UnboundedOperator H) (E : BorelPVM H)
   rw [eq_unbOperatorB_of_dom_tie T E hdom htie]
   exact unbOperatorB_isSelfAdjoint E idℂ idℂ_measurable idℂ_real
 
-/-- **The spectral correspondence at Borel grade**: `E ↦ ∫ λ dE(λ)` is a bijection from
-Borel PVMs onto self-adjoint operators. -/
 theorem spectral_correspondenceB [Nontrivial H] :
     Function.Bijective (fun E : BorelPVM H =>
       (⟨unbOperatorB E idℂ idℂ_measurable,
@@ -986,12 +678,7 @@ theorem spectral_correspondenceB [Nontrivial H] :
   · obtain ⟨E, hE, -⟩ := BoundedTransformLift.spectral_theoremB T hsa
     exact ⟨E, Subtype.ext (eq_unbOperatorB_of_representsBW T hsa E hE).symm⟩
 
-#check @spectral_theoremB_operator
-#check @spectral_correspondenceB
-
 end BorelPVM
-
-/-! ## §7 Grade bridge: the all-sets truncation calculus is the Borel one -/
 
 namespace ProjectionValuedMeasure
 
@@ -1007,7 +694,6 @@ theorem offDiagIntegral_eq_toBorelPVM (E : ProjectionValuedMeasure H) (f : ℝ �
     offDiagIntegral E f x y = BorelPVM.offDiagIntegralB E.toBorelPVM f x y := by
   simp only [offDiagIntegral, BorelPVM.offDiagIntegralB, scalarPVMMeasure_eq_toBorelPVM]
 
-/-- The two bounded Borel calculi agree on restrictions. -/
 theorem pvmBorelOp_eq_offDiagOpB (E : ProjectionValuedMeasure H) (f : ℝ → ℂ) {C : ℝ}
     (hm : Measurable f) (hb : ∀ t, ‖f t‖ ≤ C) :
     pvmBorelOp E f hm hb = BorelPVM.offDiagOpB E.toBorelPVM f hm hb :=
@@ -1026,7 +712,6 @@ theorem pvmUnbOp_eq_unbOpB (E : ProjectionValuedMeasure H) (f : ℝ → ℂ)
   unfold pvmUnbOp BorelPVM.unbOpB
   simp only [pvmBorelOp_eq_offDiagOpB]
 
-/-- **The all-sets unbounded calculus IS the Borel one of the restriction.** -/
 theorem pvmUnbOperator_eq_unbOperatorB (E : ProjectionValuedMeasure H) (f : ℝ → ℂ)
     (hf : Measurable f) :
     pvmUnbOperator E f hf = BorelPVM.unbOperatorB E.toBorelPVM f hf := by
@@ -1049,16 +734,12 @@ theorem pvmUnbOperator_eq_unbOperatorB (E : ProjectionValuedMeasure H) (f : ℝ 
     show (x, pvmUnbOp E f hf x) = (x, BorelPVM.unbOpB E.toBorelPVM f hf x)
     rw [pvmUnbOp_eq_unbOpB]
 
-/-- **The s902 open item, closed by transfer**: the all-sets truncation calculus of a
-real symbol is self-adjoint. -/
 theorem pvmUnbOperator_isSelfAdjoint (E : ProjectionValuedMeasure H) (f : ℝ → ℂ)
     (hf : Measurable f) (hreal : ∀ t, (starRingEnd ℂ) (f t) = f t) :
     (pvmUnbOperator E f hf).IsSelfAdjoint := by
   rw [pvmUnbOperator_eq_unbOperatorB]
   exact BorelPVM.unbOperatorB_isSelfAdjoint _ f hf hreal
 
-/-- The all-sets twin of `BorelPVM.unbOperatorB_eq_ofContinuousLinearMap`: at a bounded
-symbol the truncation calculus is the lift of `pvmBorelOp`, by transfer through §7. -/
 theorem pvmUnbOperator_eq_ofContinuousLinearMap (E : ProjectionValuedMeasure H) (f : ℝ → ℂ)
     {C : ℝ} (hf : Measurable f) (hb : ∀ t, ‖f t‖ ≤ C) :
     pvmUnbOperator E f hf
@@ -1066,14 +747,6 @@ theorem pvmUnbOperator_eq_ofContinuousLinearMap (E : ProjectionValuedMeasure H) 
   rw [pvmUnbOperator_eq_unbOperatorB,
     BorelPVM.unbOperatorB_eq_ofContinuousLinearMap _ f hf hb, pvmBorelOp_eq_offDiagOpB]
 
-/-! ## §8 The clamp bridge: the calculus the legacy `SpectralMeasure` carries
-
-`clampedIntegralUnbounded` is the operator the all-sets `SpectralMeasure.represents`
-field is stated over (through `PVMRepresentsC`), and hence the one the Stone `_borel`
-twins, `HasMassGap` and `vanishes_off_spectrum` see. It is the third all-sets spelling of
-`∫ λ dE`. Below: it IS `pvmUnbOperator _ idℂ`. -/
-
-/-- Each clamp integral is the bounded Borel calculus of the clamp symbol. -/
 theorem clampIntegral_eq_pvmBorelOp (E : ProjectionValuedMeasure H) (N : ℕ) :
     clampIntegral E N
       = pvmBorelOp E (clampId N) (clampId_continuous N).measurable (norm_clampId_le N) :=
@@ -1084,14 +757,6 @@ theorem norm_clampIntegral_apply_sq (E : ProjectionValuedMeasure H) (N : ℕ) (x
     ‖clampIntegral E N x‖ ^ 2 = ∫ t, ‖clampId N t‖ ^ 2 ∂(scalarPVMMeasure E x) := by
   rw [clampIntegral_eq_pvmBorelOp, norm_pvmBorelOp_apply_sq]
 
-/-- **Fatou half of the clamp domain**: if the clamp integrals stay bounded at `x`, then
-`t ↦ t²` is `μ_x`-integrable. The clamp energies `∫ ‖clampId N‖² dμ_x = ‖clampIntegral E N x‖²`
-are bounded by `B²` and converge pointwise to `t²`.
-
-`StonesTheorem.lean`'s `integrable_sq_of_bddAbove_clampIntegrals` states the same fact at
-the restricted measure `scalarPVMMeasureB E.toBorelPVM x` (equal to this one by
-`scalarPVMMeasure_eq_toBorelPVM`). It is proved again here, from lemmas below
-`StonesTheorem`, so that this module stays importable by a Borel-grade Stone port. -/
 theorem integrable_sq_of_mem_clampDomain (E : ProjectionValuedMeasure H) {x : H}
     (hx : x ∈ clampDomain E) :
     Integrable (fun t : ℝ => t ^ 2) (scalarPVMMeasure E x) := by
@@ -1122,7 +787,6 @@ theorem integrable_sq_of_mem_clampDomain (E : ProjectionValuedMeasure H) {x : H}
     exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top
       (Filter.liminf_le_of_frequently_le' (Frequently.of_forall hle))
 
-/-- **The clamp domain is the finite-second-moment domain**, both directions. -/
 theorem mem_clampDomain_iff_integrable (E : ProjectionValuedMeasure H) (x : H) :
     x ∈ clampDomain E ↔ Integrable (fun t : ℝ => t ^ 2) (scalarPVMMeasure E x) := by
   constructor
@@ -1155,9 +819,6 @@ theorem norm_clampId_sub_symTrunc_le (N : ℕ) (t : ℝ) :
     rw [h0, sub_zero]
     simpa [idℂ, Complex.norm_real, Real.norm_eq_abs] using norm_clampId_le_abs N t
 
-/-- On the domain the clamps converge to the truncation limit: the two approximating
-sequences differ by `∫ ‖clampId N − symTrunc idℂ N‖² dμ_x → 0`, dominated by `‖idℂ‖²`
-and eventually `0` pointwise. -/
 theorem tendsto_clampIntegral_pvmUnbOp (E : ProjectionValuedMeasure H) {x : H}
     (hx : x ∈ pvmUnbDomain E idℂ) :
     Tendsto (fun N : ℕ => clampIntegral E N x) atTop
@@ -1206,8 +867,6 @@ theorem tendsto_clampIntegral_pvmUnbOp (E : ProjectionValuedMeasure H) {x : H}
   have hdiff := tendsto_zero_iff_norm_tendsto_zero.mpr hnorm
   simpa using hdiff.add hT
 
-/-- **The clamp calculus IS the truncation calculus at `idℂ`** (hence, by §7, the Borel
-calculus of the restriction). -/
 theorem clampedIntegralUnbounded_eq_pvmUnbOperator (E : ProjectionValuedMeasure H) :
     clampedIntegralUnbounded E = pvmUnbOperator E idℂ idℂ_measurable := by
   have hD : ∀ x : H, x ∈ clampDomain E ↔ x ∈ pvmUnbDomain E idℂ := by
@@ -1230,8 +889,6 @@ theorem clampedIntegralUnbounded_eq_pvmUnbOperator (E : ProjectionValuedMeasure 
     show (x, (clampedIntegralUnbounded E).toFun ⟨x, hx'⟩) = (x, pvmUnbOp E idℂ idℂ_measurable x)
     rw [clampedIntegralUnbounded_apply_eq_of_tendsto E x hx' (tendsto_clampIntegral_pvmUnbOp E hx)]
 
-/-- All three all-sets-grade spellings at once: the clamp calculus is the Borel calculus
-of the restriction. -/
 theorem clampedIntegralUnbounded_eq_unbOperatorB (E : ProjectionValuedMeasure H) :
     clampedIntegralUnbounded E = BorelPVM.unbOperatorB E.toBorelPVM idℂ idℂ_measurable :=
   (clampedIntegralUnbounded_eq_pvmUnbOperator E).trans
@@ -1241,14 +898,12 @@ end ProjectionValuedMeasure
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- **The two all-sets representing predicates are one predicate.** -/
 theorem pvmRepresentsC_iff_pvmRepresentsBorel (T : UnboundedOperator H)
     (pvm : ProjectionValuedMeasure H) :
     PVMRepresentsC T pvm ↔ PVMRepresentsBorel T pvm := by
   unfold PVMRepresentsC PVMRepresentsBorel
   rw [ProjectionValuedMeasure.clampedIntegralUnbounded_eq_pvmUnbOperator]
 
-/-- A weak-form tie with a genuine operator pins the operator (graph equality). -/
 theorem eq_of_pvmRepresentsBorel (T : UnboundedOperator H) (pvm : ProjectionValuedMeasure H)
     (h : PVMRepresentsBorel T pvm) :
     T = pvm.pvmUnbOperator idℂ idℂ_measurable := by
@@ -1266,7 +921,6 @@ theorem eq_of_pvmRepresentsBorel (T : UnboundedOperator H) (pvm : ProjectionValu
   · rintro ⟨⟨x, hx⟩, hxy⟩
     exact ⟨⟨x, (hmem x).mpr hx⟩, by rw [← hxy, hv x ((hmem x).mpr hx)]⟩
 
-/-- **Every legacy all-sets `SpectralMeasure` restricts to a `RepresentsBW` witness.** -/
 theorem SpectralMeasure.representsBW_toBorelPVM (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E : SpectralMeasure T hsa) :
     BoundedTransformLift.RepresentsBW T hsa E.pvm.toBorelPVM := by
@@ -1275,19 +929,12 @@ theorem SpectralMeasure.representsBW_toBorelPVM (T : UnboundedOperator H)
     (ProjectionValuedMeasure.pvmUnbOperator_eq_unbOperatorB E.pvm idℂ idℂ_measurable)
   exact BorelPVM.representsBW_of_eq_unbOperatorB T hsa _ hT
 
-/-- **Every operator carrying a legacy `SpectralMeasure` is the Borel calculus of that
-measure's restriction.** The composition of `representsBW_toBorelPVM` with
-`eq_unbOperatorB_of_representsBW`, exported by name: the s913 identification sweep found a
-live spelling (`diagGapOperator`, §9) that was an instance of this mechanism but had never
-been identified, because the mechanism existed only as an internal step. -/
 theorem eq_unbOperatorB_of_spectralMeasure (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     (E : SpectralMeasure T hsa) :
     T = BorelPVM.unbOperatorB E.pvm.toBorelPVM idℂ idℂ_measurable :=
   BorelPVM.eq_unbOperatorB_of_representsBW T hsa _
     (SpectralMeasure.representsBW_toBorelPVM T hsa E)
 
-/-- ...hence the legacy structure's PVM is pinned: it restricts to THE Borel spectral
-measure of `spectral_theoremB`. -/
 theorem SpectralMeasure.toBorelPVM_eq_lift (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     [Nontrivial H] (E : SpectralMeasure T hsa) :
     E.pvm.toBorelPVM = BoundedTransformLift.spectralBorelPVMUnbounded T hsa :=
@@ -1295,59 +942,37 @@ theorem SpectralMeasure.toBorelPVM_eq_lift (T : UnboundedOperator H) (hsa : T.Is
     (SpectralMeasure.representsBW_toBorelPVM T hsa E)
     (BoundedTransformLift.representsBW_lift T hsa)
 
-/-- **The `SpectralMeasure`-level model**: every all-sets PVM is a legacy spectral measure
-of its own truncation calculus. `SpectralTheorem.lean` recorded this as unavailable until
-`pvmUnbOperator` was known to be self-adjoint (the s902 open item, closed in §7) and a
-clamp tie existed for it (§8). -/
 noncomputable def SpectralMeasure.ofBorelCalculus (E : ProjectionValuedMeasure H) :
     SpectralMeasure (E.pvmUnbOperator idℂ idℂ_measurable)
       (ProjectionValuedMeasure.pvmUnbOperator_isSelfAdjoint E idℂ idℂ_measurable
         BorelPVM.idℂ_real) :=
   ⟨E, (pvmRepresentsC_iff_pvmRepresentsBorel _ E).mpr (pvmRepresentsBorel_self E)⟩
 
-/-- The model carries the PVM it was built from. -/
 theorem SpectralMeasure.ofBorelCalculus_pvm (E : ProjectionValuedMeasure H) :
     (SpectralMeasure.ofBorelCalculus E).pvm = E := rfl
 
-/-- **The `RepresentsBorel` binder of the Stone `_borel` twins is a theorem of the
-structure**: every `SpectralMeasure` satisfies it. Dropping that binder from published
-signatures is a statement change and is not done here. -/
 theorem SpectralMeasure.representsBorel_of_structure (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E : SpectralMeasure T hsa) : E.RepresentsBorel T hsa :=
   (pvmRepresentsC_iff_pvmRepresentsBorel T E.pvm).mp E.represents
 
-/-- The legacy functional calculus of a `SpectralMeasure` is the Borel calculus of the
-restriction of its PVM. -/
 theorem pvmUnbFunctionalCalculus_eq_unbOperatorB (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E : SpectralMeasure T hsa) (f : ℝ → ℂ) (hf : Measurable f) :
     pvmUnbFunctionalCalculus T hsa E f hf = BorelPVM.unbOperatorB E.pvm.toBorelPVM f hf :=
   ProjectionValuedMeasure.pvmUnbOperator_eq_unbOperatorB E.pvm f hf
 
-/-- **The legacy functional calculus does not depend on the legacy structure chosen**: for
-every `SpectralMeasure` of `T` it is the Borel calculus of THE spectral measure of `T`. -/
 theorem pvmUnbFunctionalCalculus_eq_lift (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     [Nontrivial H] (E : SpectralMeasure T hsa) (f : ℝ → ℂ) (hf : Measurable f) :
     pvmUnbFunctionalCalculus T hsa E f hf
       = BorelPVM.unbOperatorB (BoundedTransformLift.spectralBorelPVMUnbounded T hsa) f hf := by
   rw [pvmUnbFunctionalCalculus_eq_unbOperatorB, SpectralMeasure.toBorelPVM_eq_lift T hsa E]
 
-#check @ProjectionValuedMeasure.clampedIntegralUnbounded_eq_pvmUnbOperator
-#check @SpectralMeasure.toBorelPVM_eq_lift
-
-/-! ## §9 The concrete model: the maximal diagonal operator on ℓ² -/
-
 open UnboundedOperator in
-/-- POSITIVE CONTROL for §8: the hypothesis of the restriction theorem is inhabited by an
-UNBOUNDED operator — the maximal diagonal operator, whose legacy `SpectralMeasure` is the
-clamp tie proved in `DiagonalRepresents`. -/
 theorem diagOpMax_representsBW (lam : ℕ → ℝ) (hsa : (diagOpMax lam).IsSelfAdjoint) :
     BoundedTransformLift.RepresentsBW (diagOpMax lam) hsa
       (diagPVM stdHilbertBasis lam).toBorelPVM :=
   SpectralMeasure.representsBW_toBorelPVM _ hsa (diagOpMaxSpectralMeasure lam hsa)
 
 open UnboundedOperator in
-/-- **The diagonal model is the Borel calculus of its diagonal PVM**: by restriction and
-identification, with no Nelson theorem and no diagonal-specific analysis. -/
 theorem diagOpMax_eq_unbOperatorB (lam : ℕ → ℝ) :
     diagOpMax lam
       = BorelPVM.unbOperatorB (diagPVM stdHilbertBasis lam).toBorelPVM idℂ idℂ_measurable :=
@@ -1355,11 +980,6 @@ theorem diagOpMax_eq_unbOperatorB (lam : ℕ → ℝ) :
     (diagOpMax_representsBW lam (diagOpMax_isSelfAdjoint_direct lam))
 
 open UnboundedOperator in
-/-- POSITIVE CONTROL for §9, ported from the Mac seat (commit 6f4e0e1d2, 2026-09-27), where it closed
-`DiagonalRepresents.lean`: the representation witness is inhabited by an operator with a
-PROPER domain. At the symbol `n ↦ n` the maximal diagonal operator carries the
-`RepresentsBW` tie and its domain is not all of `ℓ²`, so the model the identification is
-exhibited on is unbounded in the kernel's sense, not only in this section's prose. -/
 example : BoundedTransformLift.RepresentsBW
     (diagOpMax (fun n : ℕ => (n : ℝ)))
     (diagOpMax_isSelfAdjoint_direct (fun n : ℕ => (n : ℝ)))
@@ -1369,10 +989,6 @@ example : BoundedTransformLift.RepresentsBW
     diagOpMax_natCast_domain_ne_top⟩
 
 open UnboundedOperator in
-/-- The Mac seat's name for `diagOpMax_representsBW`: same statement, same proof term, declared
-there in `DiagonalRepresents.lean` (commit 6f4e0e1d2, 2026-09-27) and public under this name
-on the Mac line since then; the two lines were merged on 2026-10-05. Kept as an alias so the name keeps resolving;
-`diagOpMax_representsBW` is the declaration the rest of the library uses. -/
 theorem diag_representsBW (lam : ℕ → ℝ) (hsa : (diagOpMax lam).IsSelfAdjoint) :
     BoundedTransformLift.RepresentsBW (diagOpMax lam) hsa
       (diagPVM stdHilbertBasis lam).toBorelPVM :=
@@ -1383,13 +999,6 @@ section DiagonalOnBasis
 variable {ι : Type*} [Nonempty ι]
 
 open UnboundedOperator in
-/-- **The operator behind the tree's first `HasMassGap` witness is the Borel calculus of
-its diagonal PVM.** `diagGapOperator` (`DiagonalMassGap.lean`) is the bounded diagonal
-operator of a real symbol on an arbitrary Hilbert basis, packaged with the legacy
-`SpectralMeasure` `diagSpectralMeasure` that `diagPVM_hasMassGap` / `hasMassGap_exists`
-consume. It was a live spelling of `∫ λ dE` that the first s913 landing did not identify
-(the s913 identify lens, finding DIAG-01); it is an instance of
-`eq_unbOperatorB_of_spectralMeasure` (§8). -/
 theorem diagGapOperator_eq_unbOperatorB (b : HilbertBasis ι ℂ H) (lam : ι → ℝ)
     (M : ℝ) (hM : ∀ i, ‖(lam i : ℂ)‖ ≤ M) :
     diagGapOperator b lam M hM
@@ -1397,10 +1006,6 @@ theorem diagGapOperator_eq_unbOperatorB (b : HilbertBasis ι ℂ H) (lam : ι �
   eq_unbOperatorB_of_spectralMeasure _ _ (diagSpectralMeasure b lam M hM)
 
 open UnboundedOperator ProjectionValuedMeasure in
-/-- The bounded diagonal calculus on a Hilbert basis agrees with the Borel calculus of the
-diagonal PVM, for continuous bounded symbols. Before s913 only the
-`integralBoundedContinuous` spelling was tied to `diagOnBasis`
-(`integralBoundedContinuous_diagPVM`); this closes the chain to `offDiagOpB`. -/
 theorem diagOnBasis_eq_offDiagOpB (b : HilbertBasis ι ℂ H) (lam : ι → ℝ) (f : ℝ → ℂ)
     (C : ℝ) (hC : 0 ≤ C) (hf : ∀ t, ‖f t‖ ≤ C) (hfc : Continuous f) :
     diagOnBasis b (fun i => f (lam i)) C (fun i => hf (lam i))
@@ -1411,34 +1016,20 @@ theorem diagOnBasis_eq_offDiagOpB (b : HilbertBasis ι ℂ H) (lam : ι → ℝ)
 
 end DiagonalOnBasis
 
-/-! ## §9b Negative control for §3: both slots must lie in the domain
-
-`inner_unbOpB` asks for `x, y ∈ D_f`. Dropping `y ∈ D_f` makes it false, witnessed on
-`ℓ²(ℕ, ℂ)` with eigenvalues `λ_k = 2^k`, the unbounded symbol `f = t²`, `x = e₀`
-(`μ_x = δ₁`, so `x ∈ D_f` and `T_f x = e₀`) and `y = (2^{-k})_k ∉ D_f`: then
-`⟪y, T_f x⟫ = 1`, while every polarisation state `y + c x` has an infinite first moment
-of `f`, so all four Bochner integrals in `offDiagIntegralB` are the junk `0`. The
-mechanism: `y` has a component along `x` (that is what makes `⟪y, T_f x⟫ ≠ 0`) and its
-tail carries the infinite moment. -/
-
 namespace BothSlotsControl
 
 open UnboundedOperator BorelPVM
 
-/-- Eigenvalues `2^k`. -/
 noncomputable def lamC : ℕ → ℝ := fun k => (2 : ℝ) ^ k
 
 theorem lamC_zero : lamC 0 = 1 := pow_zero 2
 
-/-- The Borel PVM: restriction of the diagonal PVM. -/
 noncomputable abbrev EC : BorelPVM DiagH := (diagPVM stdHilbertBasis lamC).toBorelPVM
 
-/-- The unbounded symbol `t ↦ t²`. -/
 noncomputable def fsq : ℝ → ℂ := fun t => ((t : ℂ)) ^ 2
 
 theorem fsq_measurable : Measurable fsq := (Complex.continuous_ofReal.pow 2).measurable
 
-/-- `x = e₀`. -/
 noncomputable def x0 : DiagH := lp.single 2 0 (1 : ℂ)
 
 theorem x0_apply_zero : x0 0 = 1 := lp.single_apply_self 2 0 1
@@ -1459,7 +1050,6 @@ theorem y_memℓp : Memℓp (fun k : ℕ => ((((1 / 2 : ℝ) ^ k : ℝ)) : ℂ))
   rw [this]
   exact summable_geometric_of_lt_one (by norm_num) (by norm_num)
 
-/-- `y = (2^{-k})_k`. -/
 noncomputable def yC : DiagH := ⟨fun k => ((((1 / 2 : ℝ) ^ k : ℝ)) : ℂ), y_memℓp⟩
 
 @[simp] theorem yC_apply (k : ℕ) : yC k = ((((1 / 2 : ℝ) ^ k : ℝ)) : ℂ) := rfl
@@ -1478,7 +1068,6 @@ theorem EC_proj_x0 (S : Set ℝ) (hS : MeasurableSet S) :
   · subst hk; rfl
   · rw [x0_apply_ne hk, mul_zero, mul_zero]
 
-/-- `μ_{e₀} = δ₁`. -/
 theorem scalarPVMMeasureB_EC_x0 : scalarPVMMeasureB EC x0 = Measure.dirac 1 := by
   refine Measure.ext (fun S hS => ?_)
   rw [scalarPVMMeasureB_apply EC x0 S hS, EC_proj_x0, norm_smul, norm_x0, mul_one,
@@ -1491,7 +1080,6 @@ theorem x0_mem : x0 ∈ unbDomainB EC fsq := by
   rw [mem_unbDomainB, scalarPVMMeasureB_EC_x0]
   exact integrable_dirac (by simp)
 
-/-- `T_f e₀ = f(1) e₀ = e₀`, via the Born rule and the isometry at the point mass. -/
 theorem unbOpB_EC_x0 : unbOpB EC fsq fsq_measurable x0 = x0 := by
   have h1 : @inner ℂ DiagH _ x0 (unbOpB EC fsq fsq_measurable x0) = 1 := by
     rw [inner_unbOpB_self EC fsq fsq_measurable x0_mem, scalarPVMMeasureB_EC_x0, integral_dirac]
@@ -1511,7 +1099,6 @@ theorem inner_yC_x0 : @inner ℂ DiagH _ yC x0 = 1 := by
   rw [x0, lp.inner_single_right]
   simp
 
-/-- Every polarisation state `y + c x` has an infinite first moment of `f`. -/
 theorem not_integrable_fsq (c : ℂ) :
     ¬ Integrable fsq (scalarPVMMeasureB EC (yC + c • x0)) := by
   intro hint
@@ -1549,7 +1136,6 @@ theorem offDiagIntegralB_EC_yC_x0 : offDiagIntegralB EC fsq yC x0 = 0 := by
   rw [e1, e2, e3, h, h, h, h]
   simp
 
-/-- `y ∉ D_f` (otherwise `inner_unbOpB` would contradict the verdict below). -/
 theorem yC_not_mem : yC ∉ unbDomainB EC fsq := by
   intro hy
   have hint := integrable_of_mem_unbDomainB EC fsq fsq_measurable hy
@@ -1561,8 +1147,6 @@ end BothSlotsControl
 namespace BorelPVM
 
 open BothSlotsControl UnboundedOperator in
-/-- NEGATIVE CONTROL for §3: with `y` arbitrary the defining property is FALSE. The
-`y ∈ D_f` hypothesis of `inner_unbOpB` is load-bearing for its truth. -/
 theorem inner_unbOpB_y_arbitrary_false :
     ¬ (∀ (E : BorelPVM DiagH) (f : ℝ → ℂ) (hf : Measurable f) (x y : DiagH),
         x ∈ unbDomainB E f →
@@ -1573,8 +1157,6 @@ theorem inner_unbOpB_y_arbitrary_false :
   exact one_ne_zero this
 
 open BothSlotsControl UnboundedOperator in
-/-- The explicit witness behind `inner_unbOpB_y_arbitrary_false`: the domain facts and the
-value gap together. -/
 theorem inner_unbOpB_y_offdomain_witness :
     ∃ (E : BorelPVM DiagH) (f : ℝ → ℂ) (hf : Measurable f) (x y : DiagH),
       x ∈ unbDomainB E f ∧ y ∉ unbDomainB E f ∧
@@ -1584,39 +1166,17 @@ theorem inner_unbOpB_y_offdomain_witness :
 
 end BorelPVM
 
-/-! ## §10 The support lemma: resolvent points carry no spectral mass
-
-The `supp E ⊆ σ(∫ λ dE)` half of the spectral theorem (Reed–Simon I, Thm VII.2), at Borel
-grade. Route (s912 PLAN.md §4, probed s913 in `META/s913-verify/support/`):
-
-1. On the band `B = (r − δ, r + δ)` the calculus is the truncated bounded one, and there
-   `‖(∫ λ dE − r) x‖ ≤ δ ‖x‖` (`norm_unbOpB_idℂ_sub_smul_le_of_band`).
-2. A resolvent point gives `‖x‖ ≤ C ‖(∫ λ dE − r) x‖` on the domain
-   (`UnboundedOperator.norm_le_of_mem_resolventSet`). With `δ = 1/(2(C+1))`, `C δ < 1`,
-   so every vector in the range of `E(B)` is `0` (`exists_band_proj_zero_of_mem_resolventSet`).
-3. A countable subcover of `(a, b)` by such bands (second countability of `ℝ`,
-   `TopologicalSpace.countable_cover_nhdsWithin`) and countable subadditivity of each
-   `μ_x` give `E((a, b)) = 0` (`proj_Ioo_eq_zero_of_forall_band`).
-
-The route is the band estimate on the truncated calculus, not a symbol-linearity lemma for
-`unbOpB` (none was needed). A planted mutant tightening the band bound to the false
-`|t − r| ≤ δ/2` fails at the planted line and carries `sorryAx` to the discharge
-(`META/s913-verify/support/lensU4_04_mutant.lean`), so the compile measures the
-mathematics. -/
-
 namespace BorelPVM
 
 open ProjectionValuedMeasure (symTrunc symTrunc_measurable symTrunc_norm_le symTrunc_eq_of_le
   symBddSet symBddSet_measurable)
 
-/-- A zero spectral projection gives a zero scalar spectral measure of the set. -/
 theorem scalarPVMMeasureB_eq_zero_of_proj_zero (E : BorelPVM H) {S : Set ℝ}
     (hS : MeasurableSet S) (h : E.proj S hS = OrthogonalProjection.zero) (x : H) :
     scalarPVMMeasureB E x S = 0 := by
   rw [scalarPVMMeasureB_apply E x S hS, h]
   simp [OrthogonalProjection.zero]
 
-/-- Conversely, if every scalar spectral measure vanishes on `S`, the projection is zero. -/
 theorem proj_eq_zero_of_forall_measure_zero (E : BorelPVM H) {S : Set ℝ}
     (hS : MeasurableSet S) (h : ∀ x : H, scalarPVMMeasureB E x S = 0) :
     E.proj S hS = OrthogonalProjection.zero := by
@@ -1634,7 +1194,6 @@ theorem proj_eq_zero_of_forall_measure_zero (E : BorelPVM H) {S : Set ℝ}
   rw [h_eq] at hclm
   exact hclm
 
-/-- A projection is zero iff it kills every vector. -/
 theorem proj_eq_zero_of_forall_apply (E : BorelPVM H) {S : Set ℝ}
     (hS : MeasurableSet S) (h : ∀ x : H, (E.proj S hS).toClm x = 0) :
     E.proj S hS = OrthogonalProjection.zero := by
@@ -1642,7 +1201,6 @@ theorem proj_eq_zero_of_forall_apply (E : BorelPVM H) {S : Set ℝ}
   rw [scalarPVMMeasureB_apply E x S hS, h x]
   simp
 
-/-- A band `(r − δ, r + δ)` sits inside `{|λ| ≤ n}` for `n = ⌈|r| + δ⌉₊`. -/
 theorem Ioo_subset_symBddSet_idℂ (r δ : ℝ) :
     Set.Ioo (r - δ) (r + δ) ⊆ symBddSet idℂ ⌈|r| + δ⌉₊ := by
   intro t ht
@@ -1657,7 +1215,6 @@ theorem Ioo_subset_symBddSet_idℂ (r δ : ℝ) :
   rw [h3]
   exact le_trans h1 h2
 
-/-- `E(B) w` with `B ⊆ {|f| ≤ n}` is fixed by `E({|f| ≤ n})`. -/
 theorem proj_symBddSet_proj_of_subset (E : BorelPVM H) (f : ℝ → ℂ) (hf : Measurable f)
     (n : ℕ) {B : Set ℝ} (hB : MeasurableSet B) (hBn : B ⊆ symBddSet f n) (w : H) :
     (E.proj (symBddSet f n) (symBddSet_measurable hf n)).toClm ((E.proj B hB).toClm w)
@@ -1667,17 +1224,12 @@ theorem proj_symBddSet_proj_of_subset (E : BorelPVM H) (f : ℝ → ℂ) (hf : M
   have := congrArg (fun L : H →L[ℂ] H => L w) h
   simpa using this.symm
 
-/-- Band projections onto `B ⊆ {|f| ≤ n}` land in the domain of `∫ f dE`. -/
 theorem proj_mem_unbDomainB_of_subset (E : BorelPVM H) (f : ℝ → ℂ) (hf : Measurable f)
     (n : ℕ) {B : Set ℝ} (hB : MeasurableSet B) (hBn : B ⊆ symBddSet f n) (w : H) :
     (E.proj B hB).toClm w ∈ unbDomainB E f := by
   rw [← proj_symBddSet_proj_of_subset E f hf n hB hBn w]
   exact proj_mem_unbDomainB E f hf n _
 
-/-- **The band estimate**: on the range of `E((r − δ, r + δ))`,
-`‖(∫ λ dE − r) x‖ ≤ δ ‖x‖`. On the band the calculus is `offDiagOpB` of the truncated
-identity; `(∫ λ dE − r)` there is `offDiagOpB` of `t ↦ t − r`, whose squared norm is
-`∫_B |t − r|² dμ_w ≤ δ² μ_w(B) = δ² ‖x‖²`. -/
 theorem norm_unbOpB_idℂ_sub_smul_le_of_band (E : BorelPVM H) (r δ : ℝ) (hδ : 0 < δ) (w : H) :
     ‖unbOpB E idℂ idℂ_measurable ((E.proj (Set.Ioo (r - δ) (r + δ)) measurableSet_Ioo).toClm w)
         - (r : ℂ) • (E.proj (Set.Ioo (r - δ) (r + δ)) measurableSet_Ioo).toClm w‖
@@ -1742,8 +1294,6 @@ theorem norm_unbOpB_idℂ_sub_smul_le_of_band (E : BorelPVM H) (r δ : ℝ) (hδ
       _ = (δ * ‖x‖) ^ 2 := by ring
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp hfinal
 
-/-- **The Borel-grade support lemma**: a real point of the resolvent set of `∫ λ dE` has a
-spectral band of projection zero around it. -/
 theorem exists_band_proj_zero_of_mem_resolventSet (E : BorelPVM H) (r : ℝ)
     (hr : (r : ℂ) ∈ (unbOperatorB E idℂ idℂ_measurable).resolventSet) :
     ∃ δ : ℝ, 0 < δ ∧
@@ -1771,9 +1321,6 @@ theorem exists_band_proj_zero_of_mem_resolventSet (E : BorelPVM H) (r : ℝ)
   have h4 : ‖x‖ ≤ 0 := by nlinarith [norm_nonneg x]
   exact norm_le_zero_iff.mp h4
 
-/-- **The cover**: if every point of `(a, b)` has a band of projection zero, then
-`E((a, b)) = 0`. Second countability of `ℝ` gives a countable subcover; countable
-subadditivity of each `μ_x` does the rest. -/
 theorem proj_Ioo_eq_zero_of_forall_band (E : BorelPVM H) (a b : ℝ)
     (h : ∀ r ∈ Set.Ioo a b, ∃ δ : ℝ, 0 < δ ∧
       E.proj (Set.Ioo (r - δ) (r + δ)) measurableSet_Ioo = OrthogonalProjection.zero) :
@@ -1798,8 +1345,6 @@ theorem proj_Ioo_eq_zero_of_forall_band (E : BorelPVM H) (a b : ℝ)
   refine (measure_biUnion_null_iff htc).mpr (fun r hr => ?_)
   exact scalarPVMMeasureB_eq_zero_of_proj_zero E measurableSet_Ioo (hδzero r (hts hr)) x
 
-/-- **`supp E ⊆ σ(∫ λ dE)` on intervals, at Borel grade**: if every real point of `(a, b)`
-lies in the resolvent set of `∫ λ dE`, the spectral projection of `(a, b)` is zero. -/
 theorem proj_Ioo_eq_zero_of_forall_mem_resolventSet (E : BorelPVM H) (a b : ℝ)
     (h : ∀ r ∈ Set.Ioo a b, (r : ℂ) ∈ (unbOperatorB E idℂ idℂ_measurable).resolventSet) :
     E.proj (Set.Ioo a b) measurableSet_Ioo = OrthogonalProjection.zero :=
@@ -1810,9 +1355,6 @@ end BorelPVM
 
 namespace ProjectionValuedMeasure
 
-/-- **Return to all sets**: a zero Borel band of the restriction kills every subset of it
-at the all-sets grade — arbitrary subsets, measurable or not — by the all-sets
-`proj_subset_zero` (itself `proj_inter`). -/
 theorem proj_eq_zero_of_subset_of_toBorelPVM (E : ProjectionValuedMeasure H) (a b : ℝ)
     (h : E.toBorelPVM.proj (Set.Ioo a b) measurableSet_Ioo = OrthogonalProjection.zero)
     (S : Set ℝ) (hS : S ⊆ Set.Ioo a b) : E.proj S = OrthogonalProjection.zero :=
@@ -1820,23 +1362,9 @@ theorem proj_eq_zero_of_subset_of_toBorelPVM (E : ProjectionValuedMeasure H) (a 
 
 end ProjectionValuedMeasure
 
-/-! ## §11 The Mathlib CFC spelling of `g(T)`
-
-For a bounded self-adjoint `T`, two spellings of `g(T)` coexisted at Borel grade, never
-identified: Mathlib's continuous functional calculus `BoundedSelfAdjoint.cfcApply T g`
-(`PVMBridge.lean`, the calculus every bounded-transform and Gram-resolvent step of the
-spectral construction is written in), and the Borel calculus `offDiagOpB` of the Borel PVM
-`RMKSpectral.spectralBorelPVM T` constructed FROM it (`RMKSpectralConstruction.lean`). The
-s913 identification sweep found the gap (finding CFC-01); `RMKSpectralConstruction` carried
-only diagonal and measure identities. The identification is by polarisation from the
-diagonal: `⟪v, g(T) v⟫ = ∫ g dμ_v` (`diagMeasure_integral`, cut off to the spectral radius
-ball by `cutoff`, reality of the diagonal by `inner_cfc_conj`). -/
-
 namespace BorelPVM
 
 open RMKSpectral in
-/-- **Mathlib's CFC is the Borel calculus of the RMK spectral PVM**, for every bounded
-continuous real symbol: `g(T) = ∫ g dE_T`. -/
 theorem cfcApply_eq_offDiagOpB_spectralBorelPVM (T : BoundedSelfAdjoint H) [Nontrivial H]
     (g : C(ℝ, ℝ)) {C : ℝ} (hb : ∀ t, ‖((g t : ℝ) : ℂ)‖ ≤ C) :
     (T.cfcApply ⇑g).toClm
@@ -1857,29 +1385,8 @@ theorem cfcApply_eq_offDiagOpB_spectralBorelPVM (T : BoundedSelfAdjoint H) [Nont
 
 end BorelPVM
 
-/-! ## §11b The resolvent and the bounded transform are the Borel calculus
-
-The two residual pairs of the s913 identification sweep (`META/s913-verify/identify/table.md`,
-rows B19 and B20), closed by the s913 landing-verify identify lens
-(`META/s913-land-verify/identify/lensX_03_B19_resolvent.lean`, `lensX_04_B20_boundedTransform.lean`)
-and landed here with their final names.
-
-* **B19.** `T.resolvent z` is the bounded Borel calculus of any weak-grade representing PVM
-  at the resolvent symbol `(t − z)⁻¹`, as an OPERATOR equality. Both sides are left inverses
-  of `T − z` on the domain (`resolvent_left_inverse_of_representsBW`), and `z ∈ ρ(T)` makes
-  `T − z` onto `H`, so they agree everywhere; no density argument is needed.
-* **B20.** The bounded transform `B = T(1 + T²)^{-1/2}` IS `∫ ψ dE_T`, `ψ(λ) = λ/√(1+λ²)`,
-  at THE spectral measure of `T`: `B = cfc(clip)(B)` because `σ(B) ⊆ [−1, 1]`; §11 identifies
-  `cfc(clip)(B)` with the Borel calculus of the RMK PVM of `B` at `clip` (clip is bounded but
-  not compactly supported, which is why §11 is stated for every bounded `C(ℝ, ℝ)` symbol);
-  and the push-forward along `φ = ψ⁻¹` turns `clip` into `ψ` off the null junk set
-  `{1 ≤ |s|}`. -/
-
 namespace BoundedTransformLift
 
-/-- **B19, operator form.** For any Borel PVM representing `T` at weak grade and any
-non-real `z` in the resolvent set, the abstract resolvent IS the bounded Borel integral of
-the resolvent symbol. -/
 theorem resolvent_eq_integralBoundedB_of_representsBW (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E : BorelPVM H) (hbw : RepresentsBW T hsa E) (z : ℂ)
     (hz : z.im ≠ 0) (hres : z ∈ T.resolventSet)
@@ -1894,9 +1401,6 @@ theorem resolvent_eq_integralBoundedB_of_representsBW (T : UnboundedOperator H)
   rw [hR, ← hx1]
   exact (resolvent_left_inverse_of_representsBW T hsa E hbw z hz hC hf huc x).symm
 
-/-- B19 with the binders discharged: self-adjointness puts every non-real `z` in the
-resolvent set (`selfAdjoint_nonreal_in_resolventSet`); the symbol facts are
-`resolventSymbol_norm_le` and `resolventSymbol_uniformContinuous`. -/
 theorem resolvent_eq_integralBoundedB_of_representsBW' (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E : BorelPVM H) (hbw : RepresentsBW T hsa E) (z : ℂ)
     (hz : z.im ≠ 0) :
@@ -1905,7 +1409,6 @@ theorem resolvent_eq_integralBoundedB_of_representsBW' (T : UnboundedOperator H)
           (by positivity) (resolventSymbol_norm_le hz) (resolventSymbol_uniformContinuous hz) :=
   resolvent_eq_integralBoundedB_of_representsBW T hsa E hbw z hz _ _ _ _
 
-/-- B19 at `offDiagOpB`, through `integralBoundedB_eq_offDiagOpB`. -/
 theorem resolvent_eq_offDiagOpB_of_representsBW (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) (E : BorelPVM H) (hbw : RepresentsBW T hsa E) (z : ℂ)
     (hz : z.im ≠ 0) :
@@ -1916,8 +1419,6 @@ theorem resolvent_eq_offDiagOpB_of_representsBW (T : UnboundedOperator H)
   rw [resolvent_eq_integralBoundedB_of_representsBW' T hsa E hbw z hz,
     BorelPVM.integralBoundedB_eq_offDiagOpB]
 
-/-- B19 at THE spectral measure of `T` (`spectralBorelPVMUnbounded`, which represents `T` by
-`representsBW_lift`). -/
 theorem resolvent_eq_offDiagOpB_spectralBorelPVMUnbounded (T : UnboundedOperator H)
     (hsa : T.IsSelfAdjoint) [Nontrivial H] (z : ℂ) (hz : z.im ≠ 0) :
     T.resolvent z (selfAdjoint_nonreal_in_resolventSet hsa hz)
@@ -1926,7 +1427,6 @@ theorem resolvent_eq_offDiagOpB_spectralBorelPVMUnbounded (T : UnboundedOperator
           (resolventSymbol_norm_le hz) :=
   resolvent_eq_offDiagOpB_of_representsBW T hsa _ (representsBW_lift T hsa) z hz
 
-/-- The clip `s ↦ max (−1) (min 1 s)`: continuous, bounded by `1`, the identity on `[−1, 1]`. -/
 noncomputable def unitClip : C(ℝ, ℝ) := ⟨fun s => max (-1) (min 1 s), by fun_prop⟩
 
 theorem unitClip_apply_of_abs_le_one {s : ℝ} (hs : |s| ≤ 1) : unitClip s = s := by
@@ -1943,20 +1443,16 @@ theorem invBoundedTransformFun_measurable : Measurable invBoundedTransformFun :=
   unfold invBoundedTransformFun
   fun_prop
 
-/-- The squash symbol `ψ(λ) = λ/√(1+λ²)`, as a complex symbol, is measurable. -/
 theorem boundedTransformSymbol_measurable :
     Measurable (fun t : ℝ => ((invBoundedTransformFun t : ℝ) : ℂ)) :=
   Complex.continuous_ofReal.measurable.comp invBoundedTransformFun_measurable
 
-/-- ... and bounded by `1`. -/
 theorem norm_boundedTransformSymbol_le_one (t : ℝ) :
     ‖((invBoundedTransformFun t : ℝ) : ℂ)‖ ≤ 1 := by
   rw [Complex.norm_real, Real.norm_eq_abs]
   exact (BorelPVM.abs_boundedTransformSymbol_lt_one t).le
 
 open RMKSpectral BoundedSelfAdjoint in
-/-- The diagonal identity behind B20: `⟪v, (∫ clip dE_B) v⟫ = ∫ ψ dμ^{E_T}_v`, where `E_B` is
-the RMK PVM of the bounded transform and `E_T = φ_* E_B` the spectral measure of `T`. -/
 theorem inner_offDiagOpB_unitClip (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     [Nontrivial H] (v : H) :
     @inner ℂ H _ v (BorelPVM.offDiagOpB (spectralBorelPVM (boundedTransform T hsa))
@@ -1976,8 +1472,6 @@ theorem inner_offDiagOpB_unitClip (T : UnboundedOperator H) (hsa : T.IsSelfAdjoi
   rw [inv_fwd_compose_eq_id hs, unitClip_apply_of_abs_le_one hs.le]
 
 open RMKSpectral BoundedSelfAdjoint in
-/-- **B20 as an operator equality**: the bounded transform IS the Borel calculus of THE
-spectral measure of `T` at the squash symbol `ψ(λ) = λ/√(1+λ²)`. -/
 theorem boundedTransformClm_eq_offDiagOpB (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     [Nontrivial H] :
     boundedTransformClm T hsa
@@ -1996,7 +1490,6 @@ theorem boundedTransformClm_eq_offDiagOpB (T : UnboundedOperator H) (hsa : T.IsS
     (BorelPVM.inner_eq_offDiagIntegralB_of_diag _ _ _ (inner_offDiagOpB_unitClip T hsa))
 
 open RMKSpectral BoundedSelfAdjoint in
-/-- B20 for the `BoundedSelfAdjoint` packaging `boundedTransform`. -/
 theorem boundedTransform_toClm_eq_offDiagOpB (T : UnboundedOperator H) (hsa : T.IsSelfAdjoint)
     [Nontrivial H] :
     (boundedTransform T hsa).toClm
@@ -2007,55 +1500,28 @@ theorem boundedTransform_toClm_eq_offDiagOpB (T : UnboundedOperator H) (hsa : T.
 
 end BoundedTransformLift
 
-/-! ## §12 The converse support lemma: spectral points carry spectral mass
-
-§10 proved `supp E ⊆ σ(∫ λ dE)`: a real resolvent point has a band of projection zero around
-it. This section proves the converse, **`σ(∫ λ dE) ⊆ supp E`**: if a band `(l − ε, l + ε)`
-has spectral projection zero, `l` is in the resolvent set
-(`mem_resolventSet_of_proj_Ioo_eq_zero`), with the bounded Borel operator
-`R = ∫ g dE`, `g(t) = (t − l)⁻¹` off the band and `0` on it (`bandInvSym`), as the two-sided
-inverse of `∫ λ dE − l`. The two halves together are `mem_spectrum_unbOperatorB_idℂ_iff`:
-a real `l` is in the spectrum of `∫ λ dE` iff every band around it carries spectral mass.
-
-The inverse identities rest on the calculus's product rules, landed here as exports: the
-measure transform `μ_{T_g y} = ‖g‖² · μ_y` (`scalarPVMMeasureB_offDiagOpB`), the product
-rule with the bounded factor outside (`offDiagOpB_unbOpB`) and inside (`unbOpB_offDiagOpB`).
-Neither needs dominated convergence: `f_n = 1_{A_n} f` for the sublevel set
-`A_n = {|f| ≤ n}`, so `T_{g f_n} = T_{g f} ∘ E(A_n)` and `E(A_n) x → x`.
-
-Built as a lock-free probe unit (`META/s913-support-converse/build/deliverable.lean`), with
-a mutation control whose mutated statement is kernel-refuted (the band moved off `l`, at
-`dirac 1`). The two support predicates of `ItFromBitBridge.lean` become theorems there. -/
-
 namespace BorelPVM
 
 open ProjectionValuedMeasure (symTrunc symTrunc_measurable symTrunc_norm_le symTrunc_eq_of_le
   symTrunc_tendsto norm_symTrunc_le symBddSet symBddSet_measurable symBddSet_monotone
   symBddSet_iUnion)
 
-/-! ### §12.A Symbol helpers -/
-
-/-- `‖a t · b t‖ ≤ Ca · Cb`. -/
 theorem mul_bound_of_le {a b : ℝ → ℂ} {Ca Cb : ℝ}
     (hCa : 0 ≤ Ca) (ha : ∀ t, ‖a t‖ ≤ Ca) (hb : ∀ t, ‖b t‖ ≤ Cb) (t : ℝ) :
     ‖a t * b t‖ ≤ Ca * Cb := by
   rw [norm_mul]
   exact mul_le_mul (ha t) (hb t) (norm_nonneg _) hCa
 
-/-- `1_S · g` is measurable. -/
 theorem indicator_mul_measurable {S : Set ℝ} (hS : MeasurableSet S) {g : ℝ → ℂ}
     (hg : Measurable g) : Measurable fun t => S.indicator (fun _ => (1 : ℂ)) t * g t :=
   (measurable_const.indicator hS).mul hg
 
-/-- `‖1_S · g‖ ≤ C` whenever `‖g‖ ≤ C` and `0 ≤ C`. -/
 theorem indicator_mul_bound {S : Set ℝ} {g : ℝ → ℂ} {C : ℝ} (hC : 0 ≤ C)
     (hg : ∀ t, ‖g t‖ ≤ C) (t : ℝ) : ‖S.indicator (fun _ => (1 : ℂ)) t * g t‖ ≤ C := by
   by_cases ht : t ∈ S
   · rw [Set.indicator_of_mem ht, one_mul]; exact hg t
   · rw [Set.indicator_of_notMem ht, zero_mul, norm_zero]; exact hC
 
-/-- The truncation is the indicator of the sublevel set times the symbol:
-`symTrunc f n = 1_{A_n} · f` with `A_n = {|f| ≤ n}`. -/
 theorem symTrunc_eq_indicator_mul (f : ℝ → ℂ) (n : ℕ) (t : ℝ) :
     symTrunc f n t = (symBddSet f n).indicator (fun _ => (1 : ℂ)) t * f t := by
   by_cases ht : t ∈ symBddSet f n
@@ -2065,10 +1531,6 @@ theorem symTrunc_eq_indicator_mul (f : ℝ → ℂ) (n : ℕ) (t : ℝ) :
     rw [Set.indicator_of_notMem ht, zero_mul]
     simp [symTrunc, ht']
 
-/-! ### §12.B (P1) The measure transform `μ_{T_g y} = ‖g‖² · μ_y` -/
-
-/-- **(P1) The scalar spectral measure of `T_g y` is `μ_y` with density `‖g‖²`.**
-On a measurable `S`: `μ_{T_g y}(S) = ‖E(S) T_g y‖² = ‖T_{1_S g} y‖² = ∫_S ‖g‖² dμ_y`. -/
 theorem scalarPVMMeasureB_offDiagOpB (E : BorelPVM H) (g : ℝ → ℂ) {C : ℝ}
     (hg : Measurable g) (hgb : ∀ t, ‖g t‖ ≤ C) (y : H) :
     scalarPVMMeasureB E (offDiagOpB E g hg hgb y)
@@ -2098,8 +1560,6 @@ theorem scalarPVMMeasureB_offDiagOpB (E : BorelPVM H) (g : ℝ → ℂ) {C : ℝ
   · rw [Set.indicator_of_notMem ht, Set.indicator_of_notMem ht, zero_mul, norm_zero]
     simp
 
-/-- **`T_g y` lies in the domain of `∫ f dE` whenever `f · g` is bounded.** By (P1),
-`∫ ‖f‖² dμ_{T_g y} = ∫ ‖f g‖² dμ_y ≤ Cp² ‖y‖²`. -/
 theorem mem_unbDomainB_offDiagOpB (E : BorelPVM H) (f g : ℝ → ℂ) {Cg Cp : ℝ}
     (hf : Measurable f) (hg : Measurable g) (hgb : ∀ t, ‖g t‖ ≤ Cg)
     (hbp : ∀ t, ‖f t * g t‖ ≤ Cp) (y : H) :
@@ -2118,10 +1578,6 @@ theorem mem_unbDomainB_offDiagOpB (E : BorelPVM H) (f g : ℝ → ℂ) {Cg Cp : 
       rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
       exact pow_le_pow_left₀ (norm_nonneg _) (hbp t) 2)
 
-/-! ### §12.C (P2) The product rule, bounded factor outside -/
-
-/-- `T_{g · f_n} = T_{g f} ∘ E(A_n)`: the truncated product is the full product cut down
-by the sublevel projection, since `f_n = 1_{A_n} f`. -/
 theorem offDiagOpB_mul_symTrunc (E : BorelPVM H) (f g : ℝ → ℂ) {Cp Cn : ℝ}
     (hf : Measurable f)
     (hmp : Measurable fun t => g t * f t) (hbp : ∀ t, ‖g t * f t‖ ≤ Cp) (n : ℕ)
@@ -2138,9 +1594,6 @@ theorem offDiagOpB_mul_symTrunc (E : BorelPVM H) (f g : ℝ → ℂ) {Cp Cn : �
   rw [symTrunc_eq_indicator_mul]
   ring
 
-/-- **(P2) Product rule, bounded factor outside:** for `x ∈ D_f`, `g` bounded and `g f`
-bounded, `T_g ((∫ f dE) x) = T_{g f} x`. Both sides are limits along the truncations:
-`T_g (T_{f_n} x) = T_{g f_n} x = T_{g f} (E(A_n) x)`, and `E(A_n) x → x`. -/
 theorem offDiagOpB_unbOpB (E : BorelPVM H) (f g : ℝ → ℂ) {Cg Cp : ℝ}
     (hf : Measurable f) (hg : Measurable g) (hgb : ∀ t, ‖g t‖ ≤ Cg)
     (hmp : Measurable fun t => g t * f t) (hbp : ∀ t, ‖g t * f t‖ ≤ Cp)
@@ -2177,11 +1630,6 @@ theorem offDiagOpB_unbOpB (E : BorelPVM H) (f g : ℝ → ℂ) {Cg Cp : ℝ}
     (tendsto_proj_of_monotone_univB E (symBddSet_measurable hf) (symBddSet_monotone f)
       (symBddSet_iUnion f) x)
 
-/-! ### §12.D (P3) The product rule, bounded factor inside -/
-
-/-- **(P3) Product rule, bounded factor inside:** for `g` bounded and `f g` bounded,
-`(∫ f dE) (T_g y) = T_{f g} y` (with `T_g y ∈ D_f` by `mem_unbDomainB_offDiagOpB`).
-Along the truncations `T_{f_n} (T_g y) = T_{g f_n} y = T_{f g} (E(A_n) y) → T_{f g} y`. -/
 theorem unbOpB_offDiagOpB (E : BorelPVM H) (f g : ℝ → ℂ) {Cg Cp : ℝ}
     (hf : Measurable f) (hg : Measurable g) (hgb : ∀ t, ‖g t‖ ≤ Cg)
     (hmp : Measurable fun t => f t * g t) (hbp : ∀ t, ‖f t * g t‖ ≤ Cp) (y : H) :
@@ -2214,10 +1662,6 @@ theorem unbOpB_offDiagOpB (E : BorelPVM H) (f g : ℝ → ℂ) {Cg Cp : ℝ}
     (tendsto_proj_of_monotone_univB E (symBddSet_measurable hf) (symBddSet_monotone f)
       (symBddSet_iUnion f) y)
 
-/-! ### §12.E The band-inverse symbol -/
-
-/-- **The resolvent symbol at a real `l`, cut off on the band `B = (l − ε, l + ε)`:**
-`(t − l)⁻¹` off the band and `0` on it. -/
 noncomputable def bandInvSym (l ε : ℝ) : ℝ → ℂ :=
   (Set.Ioo (l - ε) (l + ε))ᶜ.indicator (fun t => ((t : ℂ) - (l : ℂ))⁻¹)
 
@@ -2225,7 +1669,6 @@ theorem bandInvSym_measurable (l ε : ℝ) : Measurable (bandInvSym l ε) :=
   Measurable.indicator ((Complex.measurable_ofReal.sub measurable_const).inv)
     measurableSet_Ioo.compl
 
-/-- Off the band `|t − l| ≥ ε`, so the symbol is bounded by `ε⁻¹`. -/
 theorem bandInvSym_norm_le (l ε : ℝ) (hε : 0 < ε) (t : ℝ) : ‖bandInvSym l ε t‖ ≤ ε⁻¹ := by
   unfold bandInvSym
   by_cases ht : t ∈ (Set.Ioo (l - ε) (l + ε))ᶜ
@@ -2240,7 +1683,6 @@ theorem bandInvSym_norm_le (l ε : ℝ) (hε : 0 < ε) (t : ℝ) : ‖bandInvSym
     exact inv_anti₀ hε hε'
   · rw [Set.indicator_of_notMem ht, norm_zero]; positivity
 
-/-- **The symbol identity `(t − l) · g(t) = 1_{Bᶜ}(t)`.** -/
 theorem sub_mul_bandInvSym (l ε : ℝ) (hε : 0 < ε) (t : ℝ) :
     ((t : ℂ) - (l : ℂ)) * bandInvSym l ε t
       = (Set.Ioo (l - ε) (l + ε))ᶜ.indicator (fun _ => (1 : ℂ)) t := by
@@ -2255,7 +1697,6 @@ theorem sub_mul_bandInvSym (l ε : ℝ) (hε : 0 < ε) (t : ℝ) :
     exact mul_inv_cancel₀ hne
   · rw [Set.indicator_of_notMem ht, Set.indicator_of_notMem ht, mul_zero]
 
-/-- `g · λ = 1_{Bᶜ} + l · g`, since `t = (t − l) + l`. -/
 theorem bandInvSym_mul_idℂ (l ε : ℝ) (hε : 0 < ε) (t : ℝ) :
     bandInvSym l ε t * idℂ t
       = (Set.Ioo (l - ε) (l + ε))ᶜ.indicator (fun _ => (1 : ℂ)) t
@@ -2264,7 +1705,6 @@ theorem bandInvSym_mul_idℂ (l ε : ℝ) (hε : 0 < ε) (t : ℝ) :
   simp only [idℂ]
   ring
 
-/-- `‖g · λ‖ ≤ 1 + |l| ε⁻¹`. -/
 theorem bandInvSym_mul_idℂ_norm_le (l ε : ℝ) (hε : 0 < ε) (t : ℝ) :
     ‖bandInvSym l ε t * idℂ t‖ ≤ 1 + |l| * ε⁻¹ := by
   rw [bandInvSym_mul_idℂ l ε hε t]
@@ -2276,19 +1716,15 @@ theorem bandInvSym_mul_idℂ_norm_le (l ε : ℝ) (hε : 0 < ε) (t : ℝ) :
     exact mul_le_mul_of_nonneg_left (bandInvSym_norm_le l ε hε t) (abs_nonneg l)
   linarith
 
-/-- The symbol `l • g` is measurable. -/
 theorem bandInvSym_smul_measurable (l ε : ℝ) :
     Measurable fun t => (l : ℂ) • bandInvSym l ε t :=
   (bandInvSym_measurable l ε).const_smul (l : ℂ)
 
-/-- `‖l • g‖ ≤ |l| ε⁻¹`. -/
 theorem bandInvSym_smul_norm_le (l ε : ℝ) (hε : 0 < ε) (t : ℝ) :
     ‖(l : ℂ) • bandInvSym l ε t‖ ≤ |l| * ε⁻¹ := by
   rw [norm_smul, Complex.norm_real, Real.norm_eq_abs]
   exact mul_le_mul_of_nonneg_left (bandInvSym_norm_le l ε hε t) (abs_nonneg l)
 
-/-- **The operator identity `T_{g λ} = E(Bᶜ) + l • T_g`**, from the symbol identity
-`g λ = 1_{Bᶜ} + l g` and additivity, the indicator law and homogeneity of the calculus. -/
 theorem offDiagOpB_bandInvSym_mul_idℂ (E : BorelPVM H) (l ε : ℝ) (hε : 0 < ε) :
     offDiagOpB E (fun t => bandInvSym l ε t * idℂ t)
         ((bandInvSym_measurable l ε).mul idℂ_measurable) (bandInvSym_mul_idℂ_norm_le l ε hε)
@@ -2310,14 +1746,12 @@ theorem offDiagOpB_bandInvSym_mul_idℂ (E : BorelPVM H) (l ε : ℝ) (hε : 0 <
     offDiagOpB_const_smul E (l : ℂ) (bandInvSym l ε) (bandInvSym_measurable l ε)
       (bandInvSym_norm_le l ε hε)]
 
-/-- `E(Bᶜ) y = y` when `E(B) = 0`. -/
 theorem proj_compl_apply_of_proj_eq_zero (E : BorelPVM H) {B : Set ℝ} (hB : MeasurableSet B)
     (h0 : E.proj B hB = OrthogonalProjection.zero) (y : H) :
     (E.proj Bᶜ hB.compl).toClm y = y := by
   rw [proj_compl E hB y, h0]
   simp [OrthogonalProjection.zero]
 
-/-- `R y ∈ D(∫ λ dE)`. -/
 theorem mem_unbDomainB_bandInvSym (E : BorelPVM H) (l ε : ℝ) (hε : 0 < ε) (y : H) :
     offDiagOpB E (bandInvSym l ε) (bandInvSym_measurable l ε) (bandInvSym_norm_le l ε hε) y
       ∈ unbDomainB E idℂ :=
@@ -2325,8 +1759,6 @@ theorem mem_unbDomainB_bandInvSym (E : BorelPVM H) (l ε : ℝ) (hε : 0 < ε) (
     (bandInvSym_norm_le l ε hε)
     (fun t => by rw [mul_comm]; exact bandInvSym_mul_idℂ_norm_le l ε hε t) y
 
-/-- **Left inverse:** `R ((∫ λ dE − l) x) = x` for `x ∈ D(∫ λ dE)`, when `E(B) = 0`.
-By (P2), `R (∫ λ dE) x = T_{g λ} x = E(Bᶜ) x + l R x`. -/
 theorem bandInv_left_inverse (E : BorelPVM H) (l ε : ℝ) (hε : 0 < ε)
     (h0 : E.proj (Set.Ioo (l - ε) (l + ε)) measurableSet_Ioo = OrthogonalProjection.zero)
     {x : H} (hx : x ∈ unbDomainB E idℂ) :
@@ -2341,8 +1773,6 @@ theorem bandInv_left_inverse (E : BorelPVM H) (l ε : ℝ) (hε : 0 < ε)
   rw [add_sub_cancel_right]
   exact proj_compl_apply_of_proj_eq_zero E measurableSet_Ioo h0 x
 
-/-- **Right inverse:** `(∫ λ dE − l) (R y) = y`, when `E(B) = 0`.
-By (P3), `(∫ λ dE) (R y) = T_{λ g} y = E(Bᶜ) y + l R y`. -/
 theorem bandInv_right_inverse (E : BorelPVM H) (l ε : ℝ) (hε : 0 < ε)
     (h0 : E.proj (Set.Ioo (l - ε) (l + ε)) measurableSet_Ioo = OrthogonalProjection.zero)
     (y : H) :
@@ -2360,13 +1790,6 @@ theorem bandInv_right_inverse (E : BorelPVM H) (l ε : ℝ) (hε : 0 < ε)
   rw [add_sub_cancel_right]
   exact proj_compl_apply_of_proj_eq_zero E measurableSet_Ioo h0 y
 
-/-! ### §12.F (P4) The headline: a zero band puts `l` in the resolvent set -/
-
-/-- **`σ(∫ λ dE) ⊆ supp E`, at Borel grade.** If the spectral projection of the band
-`(l − ε, l + ε)` is zero, then `l` lies in the resolvent set of `∫ λ dE`: the bounded
-operator `R = ∫ g dE` (`bandInvSym`) is a two-sided inverse of `∫ λ dE − l` on the domain
-(`bandInv_left_inverse`, `bandInv_right_inverse`), which is exactly the definition of
-`resolventSet`. The converse of `exists_band_proj_zero_of_mem_resolventSet` (s913 §10). -/
 theorem mem_resolventSet_of_proj_Ioo_eq_zero (E : BorelPVM H) (l ε : ℝ) (hε : 0 < ε)
     (h0 : E.proj (Set.Ioo (l - ε) (l + ε)) measurableSet_Ioo = OrthogonalProjection.zero) :
     ((l : ℝ) : ℂ) ∈ (unbOperatorB E idℂ idℂ_measurable).resolventSet := by
@@ -2390,10 +1813,6 @@ theorem mem_resolventSet_of_proj_Ioo_eq_zero (E : BorelPVM H) (l ε : ℝ) (hε 
     _ = R (T.shiftByScalar (l : ℂ) x₂) := by rw [h]
     _ = (x₂ : H) := hleft x₂
 
-/-- **`σ(∫ λ dE) ∩ ℝ = supp E`, at Borel grade.** A real `l` is in the spectrum of `∫ λ dE`
-iff every band `(l − ε, l + ε)` has nonzero spectral projection: `⇒` is
-`mem_resolventSet_of_proj_Ioo_eq_zero` (this section), `⇐` is
-`exists_band_proj_zero_of_mem_resolventSet` (§10). -/
 theorem mem_spectrum_unbOperatorB_idℂ_iff (E : BorelPVM H) (l : ℝ) :
     ((l : ℝ) : ℂ) ∈ (unbOperatorB E idℂ idℂ_measurable).spectrum
       ↔ ∀ ε : ℝ, 0 < ε →
@@ -2408,12 +1827,6 @@ theorem mem_spectrum_unbOperatorB_idℂ_iff (E : BorelPVM H) (l : ℝ) :
 end BorelPVM
 
 end PhysProof
-
-/-! ## Guards
-
-Every public declaration above is sorry-free and pure kernel. The headline set is pinned
-again in `PhysProof.lean`, because a guard reads only the environment of its own file
-(the s906 gate-blind-spot finding). -/
 
 assert_no_sorry PhysProof.BorelPVM.unbOperatorB
 assert_no_sorry PhysProof.BorelPVM.inner_unbOpB
@@ -2575,15 +1988,3 @@ assert_pure_kernel PhysProof.BorelPVM.bandInv_left_inverse
 assert_pure_kernel PhysProof.BorelPVM.bandInv_right_inverse
 assert_pure_kernel PhysProof.BorelPVM.mem_resolventSet_of_proj_Ioo_eq_zero
 assert_pure_kernel PhysProof.BorelPVM.mem_spectrum_unbOperatorB_idℂ_iff
-
-/- PLAIN
-Think of a graphic equaliser that assigns a gain to every frequency band. For a bounded
-gain the settings apply to any sound. For a gain that grows without limit (the energy
-knob, say), only sounds whose loud bands carry finite total power after amplification can
-be played at all; that restriction is the domain. On those sounds, turning the knob up
-band by band and taking the limit gives one well-defined output, and for a real-valued
-gain the result is balanced in the strong sense (self-adjoint). The file also shows that
-three equalisers built separately in the library were the same device all along.
-confidence: 72
-breaks: an equaliser acts on a fixed list of discrete bands, while a spectral measure can spread continuously with no bands at all, and self-adjointness is a statement about domains that no audio analogy captures.
--/

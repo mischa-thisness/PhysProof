@@ -21,43 +21,12 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
 
 public import PhysProof.ThirdParty.DeepMind.Chaitin.Pairing
 
-/-!
-# Guard's Basic Recursive Arithmetic: Syntax, Derivability, Semantics, and Gödel Coding
-
-Defines the quantifier-free formal system `T` of Basic Recursive Arithmetic in the formulation
-of Guard (1963) with Shoenfield's notation (`arXiv:2606.12462`, Sections 1 and 5):
-
-- Unary primitive recursive combinators `Fun` (`zero`, `succ`, `left`, `right`, `pair`, `comp`,
-  `prec`), closed under composition, pairing, and primitive recursion.
-- Terms `Term` with variables `x₀, x₁, ...`, numerals `k_n = s^n(O)`, Cantor pairing, and
-  combinator application.
-- Quantifier-free open formulas `Formula` (`=`, `¬`, `⊃`, with derived `∧`, `∨`, `≠`).
-- Explicit derivation trees `Deriv : Formula → Type` with propositional, equality, Peano,
-  combinator, and Cantor-pairing axioms plus modus ponens, substitution, and quantifier-free
-  induction, together with `Thm A := Nonempty (Deriv A)`.
-- Standard interpretation in `Nat`, soundness `Deriv.sound`, and consistency `T_consistent`.
-- Injective Gödel encodings `codeFun`, `codeTerm`, `codeFormula` and bracket abstraction
-  `abstract`, `abstract2`, `abstract3`.
-
-## Main definitions
-
-- `Fun`, `Term`, `Formula`, `Deriv`, `Thm`
-- `evalFun`, `evalTerm`, `evalForm`
-- `codeFun`, `codeTerm`, `codeFormula`
-- `abstract`, `abstract2`, `abstract3`
-
-## Main results
-
-- `Deriv.sound`: every derivable formula of `T` holds under every valuation in `Nat`.
-- `T_consistent`: `T` does not derive `O = s(O)`.
-- `codeFun_injective`, `codeTerm_injective`, `codeFormula_injective`.
--/
+/-! Guard's Basic Recursive Arithmetic: Syntax, Derivability, Semantics, and Gödel Coding — Defines the quantifier-free formal system `T` of Basic Recursive Arithmetic in the formulation. -/
 
 public section
 
 namespace PhysProof.ThirdParty.DeepMind.Chaitin
 
-/-- Primitive recursive unary combinators `Fun` of Guard's Basic Recursive Arithmetic `T`. -/
 public inductive Fun : Type
   | zero : Fun
   | succ : Fun
@@ -68,7 +37,6 @@ public inductive Fun : Type
   | prec : Fun → Fun → Fun
   deriving DecidableEq, Repr
 
-/-- Number of nodes in the combinator syntax tree of `f : Fun`. -/
 public def astSize : Fun → Nat
   | .zero => 1
   | .succ => 1
@@ -89,7 +57,6 @@ public def astSize : Fun → Nat
 @[simp] public theorem astSize_prec (f g : Fun) :
     astSize (.prec f g) = 1 + astSize f + astSize g := by rfl
 
-/-- Standard denotation of a combinator `f : Fun` as a primitive recursive function `Nat → Nat`. -/
 public def evalFun : Fun → Nat → Nat
   | .zero, _ => 0
   | .succ, x => x + 1
@@ -127,14 +94,12 @@ private theorem evalFun_prec_eq (f g : Fun) (x : Nat) :
     | succ k ih => exact congrArg (fun z ↦ evalFun g (cantorPair a (cantorPair k z))) ih
   exact h (cantorRight x)
 
-/-- Base case of primitive recursion evaluation `evalFun (prec f g) ⟨a, 0⟩ = evalFun f a`. -/
 @[simp]
 public theorem evalFun_prec_zero (f g : Fun) (a : Nat) :
     evalFun (.prec f g) (cantorPair a 0) = evalFun f a := by
   rw [evalFun_prec_eq, cantorLeft_cantorPair, cantorRight_cantorPair]
   rfl
 
-/-- Step case of primitive recursion evaluation. -/
 @[simp]
 public theorem evalFun_prec_succ (f g : Fun) (a n : Nat) :
     evalFun (.prec f g) (cantorPair a (n + 1)) =
@@ -143,7 +108,6 @@ public theorem evalFun_prec_succ (f g : Fun) (a n : Nat) :
   simp only [cantorLeft_cantorPair, cantorRight_cantorPair]
   rfl
 
-/-- Object terms of Guard's Basic Recursive Arithmetic `T`. -/
 public inductive Term : Type
   | var : Nat → Term
   | zero : Term
@@ -152,7 +116,6 @@ public inductive Term : Type
   | app : Fun → Term → Term
   deriving DecidableEq, Repr
 
-/-- Object numeral `k_n = s^n(O)`. -/
 @[expose]
 public def numeral : Nat → Term
   | 0 => .zero
@@ -161,7 +124,6 @@ public def numeral : Nat → Term
 @[simp] public theorem numeral_zero : numeral 0 = .zero := rfl
 @[simp] public theorem numeral_succ (n : Nat) : numeral (n + 1) = .succ (numeral n) := rfl
 
-/-- Single-variable term substitution `t[x_v := s]`. -/
 @[expose]
 public def Term.subst : Term → Nat → Term → Term
   | .var i, v, s => if i = v then s else .var i
@@ -181,7 +143,6 @@ public def Term.subst : Term → Nat → Term → Term
 @[simp] public theorem Term.subst_app (v : Nat) (s : Term) (f : Fun) (t : Term) :
     (Term.app f t).subst v s = .app f (t.subst v s) := rfl
 
-/-- Numerals are closed under substitution. -/
 @[simp]
 public theorem Term.subst_numeral (v : Nat) (s : Term) (n : Nat) :
     (numeral n).subst v s = numeral n := by
@@ -189,7 +150,6 @@ public theorem Term.subst_numeral (v : Nat) (s : Term) (n : Nat) :
   | zero => rfl
   | succ n ih => simp only [numeral_succ, Term.subst_succ, ih]
 
-/-- Substituting a variable for itself leaves a term unchanged. -/
 @[simp]
 public theorem Term.subst_self (v : Nat) (t : Term) : t.subst v (.var v) = t := by
   induction t with
@@ -203,7 +163,6 @@ public theorem Term.subst_self (v : Nat) (t : Term) : t.subst v (.var v) = t := 
   | pair t₁ t₂ ih₁ ih₂ => simp only [Term.subst_pair, ih₁, ih₂]
   | app f t ih => simp only [Term.subst_app, ih]
 
-/-- Standard evaluation of a `Term` under variable assignment `ρ : Nat → Nat`. -/
 public def evalTerm (ρ : Nat → Nat) : Term → Nat
   | .var i => ρ i
   | .zero => 0
@@ -222,14 +181,12 @@ public def evalTerm (ρ : Nat → Nat) : Term → Nat
 @[simp] public theorem evalTerm_app (ρ : Nat → Nat) (f : Fun) (t : Term) :
     evalTerm ρ (.app f t) = evalFun f (evalTerm ρ t) := by rfl
 
-/-- Numerals evaluate to their natural-number values under every valuation. -/
 @[simp]
 public theorem evalTerm_numeral (ρ : Nat → Nat) (n : Nat) : evalTerm ρ (numeral n) = n := by
   induction n with
   | zero => rfl
   | succ n ih => simp only [numeral_succ, evalTerm_succ, ih]
 
-/-- Semantic substitution lemma for terms. -/
 public theorem evalTerm_subst (ρ : Nat → Nat) (v : Nat) (s t : Term) :
     evalTerm ρ (t.subst v s) = evalTerm (fun i ↦ if i = v then evalTerm ρ s else ρ i) t := by
   induction t with
@@ -241,30 +198,24 @@ public theorem evalTerm_subst (ρ : Nat → Nat) (v : Nat) (s t : Term) :
   | pair t₁ t₂ ih₁ ih₂ => simp only [Term.subst_pair, evalTerm_pair, ih₁, ih₂]
   | app f t ih => simp only [Term.subst_app, evalTerm_app, ih]
 
-/-- Quantifier-free open formulas of Basic Recursive Arithmetic `T`. -/
 public inductive Formula : Type
   | eq : Term → Term → Formula
   | neg : Formula → Formula
   | imp : Formula → Formula → Formula
   deriving DecidableEq, Repr
 
-/-- Canonical falsehood `O = s(O)` of `arXiv:2606.12462`, Section 6. -/
 @[expose]
 public def falseFormula : Formula := .eq .zero (.succ .zero)
 
-/-- Derived conjunction `A ∧ B := ¬(A ⊃ ¬B)`. -/
 @[expose]
 public def Formula.conj (A B : Formula) : Formula := .neg (.imp A (.neg B))
 
-/-- Derived disjunction `A ∨ B := ¬A ⊃ B`. -/
 @[expose]
 public def Formula.disj (A B : Formula) : Formula := .imp (.neg A) B
 
-/-- Derived disequality `t ≠ u := ¬(t = u)`. -/
 @[expose]
 public def Formula.neq (t u : Term) : Formula := .neg (.eq t u)
 
-/-- Single-variable formula substitution `A[x_v := s]`. -/
 @[expose]
 public def Formula.subst : Formula → Nat → Term → Formula
   | .eq t₁ t₂, v, s => .eq (t₁.subst v s) (t₂.subst v s)
@@ -278,7 +229,6 @@ public def Formula.subst : Formula → Nat → Term → Formula
 @[simp] public theorem Formula.subst_imp (v : Nat) (s : Term) (A B : Formula) :
     (Formula.imp A B).subst v s = .imp (A.subst v s) (B.subst v s) := rfl
 
-/-- Standard truth semantics of open formulas under valuation `ρ : Nat → Nat`. -/
 public def evalForm (ρ : Nat → Nat) : Formula → Prop
   | .eq t₁ t₂ => evalTerm ρ t₁ = evalTerm ρ t₂
   | .neg A => ¬ evalForm ρ A
@@ -291,7 +241,6 @@ public def evalForm (ρ : Nat → Nat) : Formula → Prop
 @[simp] public theorem evalForm_imp (ρ : Nat → Nat) (A B : Formula) :
     evalForm ρ (.imp A B) ↔ (evalForm ρ A → evalForm ρ B) := Iff.rfl
 
-/-- Semantic substitution lemma for formulas. -/
 public theorem evalForm_subst (ρ : Nat → Nat) (v : Nat) (s : Term) (A : Formula) :
     evalForm ρ (A.subst v s) ↔
       evalForm (fun i ↦ if i = v then evalTerm ρ s else ρ i) A := by
@@ -303,7 +252,6 @@ public theorem evalForm_subst (ρ : Nat → Nat) (v : Nat) (s : Term) (A : Formu
   | imp A B ihA ihB =>
     simp only [Formula.subst_imp, evalForm_imp, ihA, ihB]
 
-/-- Explicit derivation trees of Guard's Basic Recursive Arithmetic `T` (`arXiv:2606.12462`). -/
 public inductive Deriv : Formula → Type
   | axK (A B : Formula) : Deriv (.imp A (.imp B A))
   | axS (A B C : Formula) :
@@ -349,11 +297,9 @@ public inductive Deriv : Formula → Type
   | ind (v : Nat) {A : Formula} :
       Deriv (A.subst v .zero) → Deriv (.imp A (A.subst v (.succ (.var v)))) → Deriv A
 
-/-- Provability judgement `Thm(A)` of Basic Recursive Arithmetic `T` (`arXiv:2606.12462`, §6). -/
 @[expose]
 public def Thm (A : Formula) : Prop := Nonempty (Deriv A)
 
-/-- Soundness of Guard's Basic Recursive Arithmetic `T` with respect to the standard model `Nat`. -/
 public theorem Deriv.sound {A : Formula} (d : Deriv A) : ∀ ρ : Nat → Nat, evalForm ρ A := by
   induction d with
   | axK _ _ => intro _ hA _; exact hA
@@ -425,14 +371,12 @@ public theorem Deriv.sound {A : Formula} (d : Deriv A) : ∀ ρ : Nat → Nat, e
     rw [heq] at hfin
     exact hfin
 
-/-- Consistency of Basic Recursive Arithmetic `T`: `T` does not prove `O = s(O)`. -/
 public theorem T_consistent : ¬ Thm falseFormula := by
   rintro ⟨d⟩
   have h := d.sound (fun _ ↦ 0)
   simp only [falseFormula, evalForm_eq, evalTerm_zero, evalTerm_succ] at h
   exact Nat.zero_ne_one h
 
-/-- Gödel encoding of combinators `Fun` into nonzero natural numbers (`≥ 1`). -/
 public def codeFun : Fun → Nat
   | .zero => tagCode 0 0
   | .succ => tagCode 1 0
@@ -453,11 +397,9 @@ public def codeFun : Fun → Nat
 @[simp] public theorem codeFun_prec (f g : Fun) :
     codeFun (.prec f g) = tagCode 6 (cantorPair (codeFun f) (codeFun g)) := by rfl
 
-/-- Every combinator Gödel code is nonzero. -/
 public theorem codeFun_ne_zero (f : Fun) : codeFun f ≠ 0 := by
   cases f <;> exact tagCode_ne_zero _ _
 
-/-- Injectivity of `codeFun`. -/
 public theorem codeFun_injective : ∀ {f₁ f₂ : Fun}, codeFun f₁ = codeFun f₂ → f₁ = f₂ := by
   intro f₁
   induction f₁ with
@@ -494,7 +436,6 @@ public theorem codeFun_injective : ∀ {f₁ f₂ : Fun}, codeFun f₁ = codeFun
       rw [ihf hf, ihg hg]
     | _ => have ⟨ht, _⟩ := tagCode_inj h; omega
 
-/-- Gödel encoding of terms `Term` into nonzero natural numbers (`≥ 1`). -/
 public def codeTerm : Term → Nat
   | .zero => tagCode 0 0
   | .var i => tagCode 1 i
@@ -511,11 +452,9 @@ public def codeTerm : Term → Nat
 @[simp] public theorem codeTerm_app (f : Fun) (t : Term) :
     codeTerm (.app f t) = tagCode 4 (cantorPair (codeFun f) (codeTerm t)) := by rfl
 
-/-- Every term Gödel code is nonzero. -/
 public theorem codeTerm_ne_zero (t : Term) : codeTerm t ≠ 0 := by
   cases t <;> exact tagCode_ne_zero _ _
 
-/-- Injectivity of `codeTerm`. -/
 public theorem codeTerm_injective : ∀ {t₁ t₂ : Term}, codeTerm t₁ = codeTerm t₂ → t₁ = t₂ := by
   intro t₁
   induction t₁ with
@@ -548,7 +487,6 @@ public theorem codeTerm_injective : ∀ {t₁ t₂ : Term}, codeTerm t₁ = code
       rw [codeFun_injective hf, ih ht]
     | _ => have ⟨ht, _⟩ := tagCode_inj h; omega
 
-/-- Gödel encoding of open formulas `Formula` into nonzero natural numbers (`≥ 1`). -/
 public def codeFormula : Formula → Nat
   | .eq t₁ t₂ => tagCode 2 (cantorPair (codeTerm t₁) (codeTerm t₂))
   | .neg A => tagCode 3 (codeFormula A)
@@ -561,11 +499,9 @@ public def codeFormula : Formula → Nat
 @[simp] public theorem codeFormula_imp (A B : Formula) :
     codeFormula (.imp A B) = tagCode 4 (cantorPair (codeFormula A) (codeFormula B)) := by rfl
 
-/-- Every formula Gödel code is nonzero. -/
 public theorem codeFormula_ne_zero (A : Formula) : codeFormula A ≠ 0 := by
   cases A <;> exact tagCode_ne_zero _ _
 
-/-- Injectivity of `codeFormula`. -/
 public theorem codeFormula_injective :
     ∀ {A₁ A₂ : Formula}, codeFormula A₁ = codeFormula A₂ → A₁ = A₂ := by
   intro A₁
@@ -592,21 +528,17 @@ public theorem codeFormula_injective :
       rw [ihA h1, ihB h2]
     | _ => have ⟨ht, _⟩ := tagCode_inj h; omega
 
-/-- Object identity combinator `x ↦ ⟨left x, right x⟩ = x`. -/
 @[expose]
 public def idComb : Fun := .pair .left .right
 
-/-- Evaluation of `idComb` is the identity on `Nat`. -/
 @[simp]
 public theorem evalFun_idComb (x : Nat) : evalFun idComb x = x := by
   simp only [idComb, evalFun_pair, evalFun_left, evalFun_right, cantorPair_cantorLeft_cantorRight]
 
-/-- AST size of `idComb`. -/
 @[simp]
 public theorem astSize_idComb : astSize idComb = 3 := by
   simp only [idComb, astSize_pair, astSize_left, astSize_right]
 
-/-- Predicate checking that all variables occurring in a term equal `0` (`x₀`). -/
 @[expose]
 public def Term.onlyVar0 : Term → Bool
   | .var i => i == 0
@@ -623,7 +555,6 @@ public def Term.onlyVar0 : Term → Bool
 @[simp] public theorem Term.onlyVar0_app (f : Fun) (t : Term) :
     (Term.app f t).onlyVar0 = t.onlyVar0 := rfl
 
-/-- Simultaneous substitution of `x₀ ↦ u₀, x₁ ↦ u₁` in a term. -/
 @[expose]
 public def Term.subst2 : Term → Term → Term → Term
   | .var 0, u₀, _ => u₀
@@ -646,7 +577,6 @@ public def Term.subst2 : Term → Term → Term → Term
 @[simp] public theorem Term.subst2_app (f : Fun) (t u₀ u₁ : Term) :
     (Term.app f t).subst2 u₀ u₁ = .app f (t.subst2 u₀ u₁) := rfl
 
-/-- Simultaneous substitution of `x₀ ↦ u₀, x₁ ↦ u₁, x₂ ↦ u₂` in a term. -/
 @[expose]
 public def Term.subst3 : Term → Term → Term → Term → Term
   | .var 0, u₀, _, _ => u₀
@@ -684,8 +614,6 @@ public def Term.subst3 : Term → Term → Term → Term → Term
     (numeral n).subst3 u₀ u₁ u₂ = numeral n := by
   induction n with | zero => rfl | succ n ih => exact congrArg Term.succ ih
 
-/-- Bracket abstraction compiling a one-variable `Term` (in `x₀`) into an object combinator
-`Fun` (`arXiv:2606.12462`, Section 7.4). -/
 @[expose]
 public def abstract : Term → Fun
   | .var _ => idComb
@@ -703,19 +631,16 @@ public def abstract : Term → Fun
 @[simp] public theorem abstract_app (f : Fun) (t : Term) :
     abstract (.app f t) = .comp f (abstract t) := rfl
 
-/-- Binary bracket abstraction taking `⟨x₀, x₁⟩`. -/
 @[expose]
 public def abstract2 (t : Term) : Fun :=
   abstract (t.subst2 (.app .left (.var 0)) (.app .right (.var 0)))
 
-/-- Ternary bracket abstraction taking `⟨x₀, ⟨x₁, x₂⟩⟩` (matching the recursion step of `prec`). -/
 @[expose]
 public def abstract3 (t : Term) : Fun :=
   abstract (t.subst3 (.app .left (.var 0))
     (.app .left (.app .right (.var 0)))
     (.app .right (.app .right (.var 0))))
 
-/-- Evaluation of one-variable bracket abstraction. -/
 public theorem evalFun_abstract {t : Term} (ht : t.onlyVar0 = true) (x : Nat) :
     evalFun (abstract t) x = evalTerm (fun _ ↦ x) t := by
   induction t with

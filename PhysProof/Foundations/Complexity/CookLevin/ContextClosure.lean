@@ -2,9 +2,8 @@ import PhysProof.Foundations.Complexity.CookLevin.MapSecondMachine
 import PhysProof.Foundations.Complexity.CookLevin.SwapMachine
 import PhysProof.Foundations.Complexity.CookLevin.DuplicateMachine
 
-/-! Polynomial-time product operations through actual framed-word machines.
-Reindexing below changes only the domain description when encoded bytes agree;
-all copying, swapping and retained-context execution uses the checked machines. -/
+/-! Polynomial-time product operations through actual framed-word machines. -/
+
 namespace PhysProof.CookLevin.ContextClosure
 open Turing
 open Complexity.FiniteComposition
@@ -49,7 +48,6 @@ noncomputable def duplicate {α : Type} (ea : α → List Bool) :
   reindex Machines.DuplicateMachine.polyProgram ea (fun a => (a,a))
     (fun _ => rfl) (fun _ => rfl)
 
-/-- Both computations run on actual copies of the same encoded input. -/
 noncomputable def fanout {α β γ : Type} {ea : α → List Bool}
     {eb : β → List Bool} {ec : γ → List Bool} {f : α → β} {g : α → γ}
     (P : PolyProgram ea eb f) (Q : PolyProgram ea ec g) :
@@ -100,8 +98,6 @@ example : Complexity.Binary.Trace boolAndMachine.step 1
     (boolAndMachine.initialCfg [true,false,true,false])
     (boolAndMachine.finalCfg [false]) := boolAndTrace true false
 
-/-- A nonempty question containing a false bit survives a rejecting computation.
-The four-bit encoded Boolean pair becomes one output bit in exactly 28 steps. -/
 theorem retainedQuestionExample : Complexity.Binary.Trace
     (Machines.MapSecondMachine.machine boolAndMachine).step 28
     ((Machines.MapSecondMachine.machine boolAndMachine).initialCfg
@@ -111,9 +107,6 @@ theorem retainedQuestionExample : Complexity.Binary.Trace
   simpa [pairBits, natBits] using
     Machines.MapSecondMachine.run boolAndMachine (boolAndTrace true false) [false,true]
 
-#check mapFirst
-#check fanout
-#check conjunction
 assert_pure_kernel mapFirst
 assert_pure_kernel fanout
 assert_pure_kernel conjunction

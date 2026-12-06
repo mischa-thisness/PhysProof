@@ -26,54 +26,7 @@ public import PhysProof.ThirdParty.DeepMind.BCHZassenhaus.BCHTwoOperators
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NoncommRing
 
-/-!
-# Explicit Second- and Third-Order Baker--Campbell--Hausdorff Error Bounds
-
-This module formalizes the explicit second-order comparison bounds and the third-order
-Hall-basis error polynomial (`m = 3`, degrees `4` through `8`) for the two-operator
-Baker--Campbell--Hausdorff (BCH) series from `arXiv:2607.07692v1` (Section 3 and Appendix A),
-proved under standard Lean axioms.
-
-## Main declarations
-
-* `Papers.arxiv_2607_07692.bchTwoErr`, `Papers.arxiv_2607_07692.bchTwoB1`,
-  `Papers.arxiv_2607_07692.bchTwoB2`, `Papers.arxiv_2607_07692.bch_two_err_le_B1`,
-  `Papers.arxiv_2607_07692.bchTwoB1_le_B2`, `Papers.arxiv_2607_07692.bch_two_err_le_B2`:
-  second-order truncation error and bounds `B_1^{[2]} ≤ B_2^{[2]}`.
-* `Papers.arxiv_2607_07692.bchTrunc_three`: explicit third-order truncation `Z^{[3]}(tA, tB)`.
-* `Papers.arxiv_2607_07692.bchCoeffR_three_three`,
-  `Papers.arxiv_2607_07692.bchCoeffR_three_four`,
-  `Papers.arxiv_2607_07692.bchCoeffF_three_two_three`,
-  `Papers.arxiv_2607_07692.bchCoeffF_three_two_four`,
-  `Papers.arxiv_2607_07692.bchCoeffF_three_two_five`,
-  `Papers.arxiv_2607_07692.bchCoeffF_three_two_six`,
-  `Papers.arxiv_2607_07692.bchCoeffF_three_two_seven`: exact Hall-basis formulas for all `m = 3`
-  residual and adjoint coefficients.
-* `Papers.arxiv_2607_07692.bchThreeC4`, `Papers.arxiv_2607_07692.bchThreeC5`,
-  `Papers.arxiv_2607_07692.bchThreeC6`, `Papers.arxiv_2607_07692.bchThreeC7`,
-  `Papers.arxiv_2607_07692.bchThreeC8`,
-  `Papers.arxiv_2607_07692.bchThreeC4_eq_bchLeadingCoeff`: explicit Hall-basis coefficients
-  and links to `bchCoeffR 3`, `bchCoeffF 3 2`, and `bchLeadingCoeff 3`.
-* `Papers.arxiv_2607_07692.bchThreeErr`, `Papers.arxiv_2607_07692.bchThreeB1`,
-  `Papers.arxiv_2607_07692.bchThreeB2`, `Papers.arxiv_2607_07692.bch_three_explicit_bound`,
-  `Papers.arxiv_2607_07692.bchThreeB1_le_bchThreeB2`: explicit third-order BCH error bounds.
-
-## Source correspondence
-
-* Section 3 (`BBCHZ.tex:532-591`): equations `\label{act_err_2}`, and
-  the triangle-inequality bound `B_2^{[3]}` (`BBCHZ.tex:576`).
-* Appendix A (`BBCHZ.tex:996-1023`): third-order truncation `Z^{[3]}(tA, tB)` and explicit
-  bound `\label{B1_3}` (`C_4^{[3]}` through `C_8^{[3]}`).
-
-## Formalization Notes
-
-* `BBCHZ.tex:1015-1017` prints stray norm delimiters `\| ... \| - \| ... \|` in `C_6^{[3]}`
-  and `C_7^{[3]}` (and an unbalanced `\|` in `C_7^{[3]}`); the single-norm formulas in
-  `bchThreeC6` and `bchThreeC7` match `(1 / 36) ‖f_5^{(2)}‖` and the triangle-inequality split
-  of `(1 / 42) ‖f_6^{(2)}‖`.
-* `BBCHZ.tex:1010` (`C_4^{[3]}`) and `BBCHZ.tex:1012` (`C_5^{[3]}`) negate `r_3` and `r_4`
-  inside their leading norms, matching `\label{exp_R}` up to norm-preserving negation.
--/
+/-! Explicit Second- and Third-Order Baker--Campbell--Hausdorff Error Bounds — This module formalizes the explicit second-order comparison bounds and the third-order. -/
 
 public section
 
@@ -83,41 +36,32 @@ open NormedSpace
 
 section SecondOrderComparison
 
-/-- Exact truncation error of the second-order BCH approximation. -/
 noncomputable def bchTwoErr {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜]
     (t : ℝ) (A B : 𝒜) : ℝ :=
   ‖exp (t • A) * exp (t • B) - exp (bchTrunc 2 t A B)‖
 
-/-- Definitional equation for `bchTwoErr`. -/
 theorem bchTwoErr_def {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜]
     (t : ℝ) (A B : 𝒜) :
     bchTwoErr t A B = ‖exp (t • A) * exp (t • B) - exp (bchTrunc 2 t A B)‖ := by
   rw [bchTwoErr]
 
-/-- Sharp third-order upper bound `B_1^{[2]}` for the second-order BCH truncation error. -/
 noncomputable def bchTwoB1 {𝒜 : Type*} [NormedRing 𝒜] (t : ℝ) (A B : 𝒜) : ℝ :=
   (t ^ 3 / 6) * ‖adPow A 2 B‖ +
     (t ^ 3 / 12) * ‖adPow A 2 B + (B * (A * B - B * A) - (A * B - B * A) * B)‖
 
-/-- Definitional equation for `bchTwoB1`. -/
 theorem bchTwoB1_def {𝒜 : Type*} [NormedRing 𝒜] (t : ℝ) (A B : 𝒜) :
     bchTwoB1 t A B = (t ^ 3 / 6) * ‖adPow A 2 B‖ +
       (t ^ 3 / 12) * ‖adPow A 2 B + (B * (A * B - B * A) - (A * B - B * A) * B)‖ := by
   rw [bchTwoB1]
 
-/-- Triangle-inequality third-order upper bound `B_2^{[2]}` for the second-order BCH truncation
-error. -/
 noncomputable def bchTwoB2 {𝒜 : Type*} [NormedRing 𝒜] (t : ℝ) (A B : 𝒜) : ℝ :=
   (t ^ 3 / 4) * ‖adPow A 2 B‖ + (t ^ 3 / 12) * ‖B * (A * B - B * A) - (A * B - B * A) * B‖
 
-/-- Definitional equation for `bchTwoB2`. -/
 theorem bchTwoB2_def {𝒜 : Type*} [NormedRing 𝒜] (t : ℝ) (A B : 𝒜) :
     bchTwoB2 t A B = (t ^ 3 / 4) * ‖adPow A 2 B‖ +
       (t ^ 3 / 12) * ‖B * (A * B - B * A) - (A * B - B * A) * B‖ := by
   rw [bchTwoB2]
 
-/-- The second-order BCH truncation error is bounded by `B_1^{[2]}` for nonnegative `t` and
-skew-adjoint generators. -/
 theorem bch_two_err_le_B1 {𝒜 : Type*} [NormedRing 𝒜] [StarRing 𝒜] [CStarRing 𝒜]
     [NormedAlgebra ℝ 𝒜] [CompleteSpace 𝒜] {A B : 𝒜} (hA : A ∈ skewAdjoint 𝒜)
     (hB : B ∈ skewAdjoint 𝒜) {t : ℝ} (ht : 0 ≤ t) :
@@ -125,7 +69,6 @@ theorem bch_two_err_le_B1 {𝒜 : Type*} [NormedRing 𝒜] [StarRing 𝒜] [CSta
   rw [bchTwoErr_def, bchTwoB1_def]
   exact bch_bound_two_sharp hA hB ht
 
-/-- Comparison `B_1^{[2]} ≤ B_2^{[2]}` for nonnegative `t` via the triangle inequality. -/
 theorem bchTwoB1_le_B2 {𝒜 : Type*} [NormedRing 𝒜] (A B : 𝒜) {t : ℝ} (ht : 0 ≤ t) :
     bchTwoB1 t A B ≤ bchTwoB2 t A B := by
   rw [bchTwoB1_def, bchTwoB2_def]
@@ -133,8 +76,6 @@ theorem bchTwoB1_le_B2 {𝒜 : Type*} [NormedRing 𝒜] (A B : 𝒜) {t : ℝ} (
   have hcoeff : 0 ≤ t ^ 3 / 12 := by positivity
   nlinarith
 
-/-- The second-order BCH truncation error is bounded by `B_2^{[2]}` for nonnegative `t` and
-skew-adjoint generators. -/
 theorem bch_two_err_le_B2 {𝒜 : Type*} [NormedRing 𝒜] [StarRing 𝒜] [CStarRing 𝒜]
     [NormedAlgebra ℝ 𝒜] [CompleteSpace 𝒜] {A B : 𝒜} (hA : A ∈ skewAdjoint 𝒜)
     (hB : B ∈ skewAdjoint 𝒜) {t : ℝ} (ht : 0 ≤ t) :
@@ -145,7 +86,6 @@ end SecondOrderComparison
 
 section ThirdOrderCoefficients
 
-/-- Explicit formula for the third-order BCH truncation `Z^{[3]}(tA, tB)`. -/
 theorem bchTrunc_three {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜] (t : ℝ) (A B : 𝒜) :
     bchTrunc 3 t A B =
       t • (A + B) + (t ^ 2 / 2) • (A * B - B * A) +
@@ -279,7 +219,6 @@ private theorem bchCoeffR_three_four_eq_adPhi {𝒜 : Type*} [Ring 𝒜] [Algebr
   simp only [bchCoeffR_three_three_eq_adPhi, one_pow, one_smul] at h1
   exact add_left_cancel h1
 
-/-- Explicit Hall-basis formula for the residual coefficient `r_3(A, B)` at `m = 3`. -/
 theorem bchCoeffR_three_three {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜] (A B : 𝒜) :
     bchCoeffR 3 3 A B = (1 / 12 : ℝ) • (adPow A 3 B - adPow B 2 (A * B - B * A)) := by
   rw [bchCoeffR_three_three_eq_adPhi, bchPhi_one, bchPhi_three]
@@ -287,7 +226,6 @@ theorem bchCoeffR_three_three {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜] (A B
     add_mul, mul_sub, sub_mul, mul_assoc]
   module
 
-/-- Explicit Hall-basis formula for the adjoint coefficient `f_3^{(2)}(A, B)` at `m = 3`. -/
 theorem bchCoeffF_three_two_three {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜] (A B : 𝒜) :
     bchCoeffF 3 2 3 A B =
       (1 / 2 : ℝ) • (adPow A 3 B + 2 • adPow B 1 (adPow A 2 B) + adPow B 2 (A * B - B * A)) := by
@@ -324,7 +262,6 @@ private theorem smul_comm_smul {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜]
   simp only [Algebra.smul_mul_assoc, Algebra.mul_smul_comm, smul_sub, smul_smul]
   rw [mul_comm b a]
 
-/-- Explicit Hall-basis formula for the residual coefficient `r_4(A, B)` at `m = 3`. -/
 theorem bchCoeffR_three_four {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜] (A B : 𝒜) :
     bchCoeffR 3 4 A B =
       (1 / 48 : ℝ) •
@@ -549,7 +486,6 @@ private theorem ad_A_adPow_B2 {𝒜 : Type*} [Ring 𝒜] (A B : 𝒜) :
   simp only [adPow_succ, adPow_zero]
   noncomm_ring
 
-/-- Explicit Hall-basis formula for the adjoint coefficient `f_4^{(2)}(A, B)` at `m = 3`. -/
 theorem bchCoeffF_three_two_four {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜] (A B : 𝒜) :
     bchCoeffF 3 2 4 A B =
       (1 / 6 : ℝ) • (adPow A 4 B + adPow B 1 (adPow A 3 B) - adPow B 2 (adPow A 2 B) -
@@ -588,7 +524,6 @@ theorem bchCoeffF_three_two_four {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜] (
   rw [h1, h2]
   module
 
-/-- Explicit Hall-basis formula for the adjoint coefficient `f_5^{(2)}(A, B)` at `m = 3`. -/
 theorem bchCoeffF_three_two_five {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜] (A B : 𝒜) :
     bchCoeffF 3 2 5 A B =
       (1 / 8 : ℝ) •
@@ -607,7 +542,6 @@ private theorem bchPhi_two_comm_three {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ �
   norm_num only [one_smul] at h
   exact h
 
-/-- Explicit Hall-basis formula for the adjoint coefficient `f_6^{(2)}(A, B)` at `m = 3`. -/
 theorem bchCoeffF_three_two_six {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜] (A B : 𝒜) :
     bchCoeffF 3 2 6 A B =
       (1 / 48 : ℝ) •
@@ -624,7 +558,6 @@ theorem bchCoeffF_three_two_six {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜] (A
     show (1 / 2 : ℝ) * (1 / 24) = 1 / 48 by norm_num,
     show (2 : ℝ) * (1 / 12 * (1 / 12)) = 1 / 72 by norm_num]
 
-/-- Explicit Hall-basis formula for the adjoint coefficient `f_7^{(2)}(A, B)` at `m = 3`. -/
 theorem bchCoeffF_three_two_seven {𝒜 : Type*} [Ring 𝒜] [Algebra ℝ 𝒜] (A B : 𝒜) :
     bchCoeffF 3 2 7 A B =
       (1 / 288 : ℝ) •
@@ -640,20 +573,17 @@ end ThirdOrderCoefficients
 
 section ThirdOrderBounds
 
-/-- Explicit fourth-order Hall-basis coefficient `C_4^{[3]}(A, B)` in `B_1^{[3]}`. -/
 noncomputable def bchThreeC4 {𝒜 : Type*} [NormedRing 𝒜] (A B : 𝒜) : ℝ :=
   (1 / 48 : ℝ) * ‖-adPow A 3 B + adPow B 2 (A * B - B * A)‖ +
     (1 / 24 : ℝ) * ‖adPow A 3 B‖ +
     (1 / 48 : ℝ) * ‖adPow A 3 B + 2 • adPow B 1 (adPow A 2 B) + adPow B 2 (A * B - B * A)‖
 
-/-- Definitional equation for `bchThreeC4`. -/
 theorem bchThreeC4_def {𝒜 : Type*} [NormedRing 𝒜] (A B : 𝒜) :
     bchThreeC4 A B = (1 / 48 : ℝ) * ‖-adPow A 3 B + adPow B 2 (A * B - B * A)‖ +
       (1 / 24 : ℝ) * ‖adPow A 3 B‖ +
       (1 / 48 : ℝ) * ‖adPow A 3 B + 2 • adPow B 1 (adPow A 2 B) + adPow B 2 (A * B - B * A)‖ := by
   rw [bchThreeC4]
 
-/-- Explicit fifth-order Hall-basis coefficient `C_5^{[3]}(A, B)` in `B_1^{[3]}`. -/
 noncomputable def bchThreeC5 {𝒜 : Type*} [NormedRing 𝒜] [Algebra ℝ 𝒜] (A B : 𝒜) : ℝ :=
   (1 / 240 : ℝ) *
       ‖-adPow (A * B - B * A) 1 (adPow A 2 B) +
@@ -663,7 +593,6 @@ noncomputable def bchThreeC5 {𝒜 : Type*} [NormedRing 𝒜] [Algebra ℝ 𝒜]
         (1 / 120 : ℝ) • adPow (A * B - B * A) 1 (adPow A 2 B) +
         (1 / 360 : ℝ) • adPow (A * B - B * A) 1 (adPow B 1 (A * B - B * A))‖
 
-/-- Definitional equation for `bchThreeC5`. -/
 theorem bchThreeC5_def {𝒜 : Type*} [NormedRing 𝒜] [Algebra ℝ 𝒜] (A B : 𝒜) :
     bchThreeC5 A B =
       (1 / 240 : ℝ) *
@@ -675,14 +604,11 @@ theorem bchThreeC5_def {𝒜 : Type*} [NormedRing 𝒜] [Algebra ℝ 𝒜] (A B 
             (1 / 360 : ℝ) • adPow (A * B - B * A) 1 (adPow B 1 (A * B - B * A))‖ := by
   rw [bchThreeC5]
 
-/-- Explicit sixth-order Hall-basis coefficient `C_6^{[3]}(A, B)` in `B_1^{[3]}` (using the
-single-norm expression matching `(1 / 36) ‖f_5^{(2)}‖`). -/
 noncomputable def bchThreeC6 {𝒜 : Type*} [NormedRing 𝒜] (A B : 𝒜) : ℝ :=
   (1 / 288 : ℝ) *
     ‖adPow (A * B - B * A) 1 (adPow A 3 B) -
       adPow (A * B - B * A) 1 (adPow B 2 (A * B - B * A))‖
 
-/-- Definitional equation for `bchThreeC6`. -/
 theorem bchThreeC6_def {𝒜 : Type*} [NormedRing 𝒜] (A B : 𝒜) :
     bchThreeC6 A B =
       (1 / 288 : ℝ) *
@@ -690,8 +616,6 @@ theorem bchThreeC6_def {𝒜 : Type*} [NormedRing 𝒜] (A B : 𝒜) :
           adPow (A * B - B * A) 1 (adPow B 2 (A * B - B * A))‖ := by
   rw [bchThreeC6]
 
-/-- Explicit seventh-order Hall-basis coefficient `C_7^{[3]}(A, B)` in `B_1^{[3]}` (using
-single-norm expressions for each term). -/
 noncomputable def bchThreeC7 {𝒜 : Type*} [NormedRing 𝒜] (A B : 𝒜) : ℝ :=
   (1 / 2016 : ℝ) *
       ‖adPow (A * B - B * A) 2 (adPow A 2 B) -
@@ -702,7 +626,6 @@ noncomputable def bchThreeC7 {𝒜 : Type*} [NormedRing 𝒜] (A B : 𝒜) : ℝ
         adPow (adPow B 1 (A * B - B * A)) 1 (adPow A 3 B) +
         adPow (adPow B 1 (A * B - B * A)) 1 (adPow B 2 (A * B - B * A))‖
 
-/-- Definitional equation for `bchThreeC7`. -/
 theorem bchThreeC7_def {𝒜 : Type*} [NormedRing 𝒜] (A B : 𝒜) :
     bchThreeC7 A B =
       (1 / 2016 : ℝ) *
@@ -715,7 +638,6 @@ theorem bchThreeC7_def {𝒜 : Type*} [NormedRing 𝒜] (A B : 𝒜) :
             adPow (adPow B 1 (A * B - B * A)) 1 (adPow B 2 (A * B - B * A))‖ := by
   rw [bchThreeC7]
 
-/-- Explicit eighth-order Hall-basis coefficient `C_8^{[3]}(A, B)` in `B_1^{[3]}`. -/
 noncomputable def bchThreeC8 {𝒜 : Type*} [NormedRing 𝒜] (A B : 𝒜) : ℝ :=
   (1 / 13824 : ℝ) *
     ‖adPow (adPow A 2 B) 1 (adPow (A * B - B * A) 1 (adPow A 2 B)) -
@@ -724,7 +646,6 @@ noncomputable def bchThreeC8 {𝒜 : Type*} [NormedRing 𝒜] (A B : 𝒜) : ℝ
       adPow (adPow B 1 (A * B - B * A)) 1
         (adPow (A * B - B * A) 1 (adPow B 1 (A * B - B * A)))‖
 
-/-- Definitional equation for `bchThreeC8`. -/
 theorem bchThreeC8_def {𝒜 : Type*} [NormedRing 𝒜] (A B : 𝒜) :
     bchThreeC8 A B =
       (1 / 13824 : ℝ) *
@@ -735,8 +656,6 @@ theorem bchThreeC8_def {𝒜 : Type*} [NormedRing 𝒜] (A B : 𝒜) :
             (adPow (A * B - B * A) 1 (adPow B 1 (A * B - B * A)))‖ := by
   rw [bchThreeC8]
 
-/-- Equivalence between `bchThreeC4` and the general leading error coefficient
-`bchLeadingCoeff 3`. -/
 theorem bchThreeC4_eq_bchLeadingCoeff {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜]
     (A B : 𝒜) :
     bchThreeC4 A B = bchLeadingCoeff 3 A B := by
@@ -755,8 +674,6 @@ theorem bchThreeC4_eq_bchLeadingCoeff {𝒜 : Type*} [NormedRing 𝒜] [NormedAl
   push_cast
   ring
 
-/-- Exact match between the fourth-order terms of `bch_refined_polynomial_bound` (`m = 3`) and
-`bchThreeC4`. -/
 theorem bchThreeC4_eq_refined {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜] (A B : 𝒜) :
     (1 / 4 : ℝ) * ‖bchCoeffR 3 3 A B‖ + (1 / 24 : ℝ) * ‖adPow A 3 B‖ +
         (1 / 24 : ℝ) * ‖bchCoeffF 3 2 3 A B‖ = bchThreeC4 A B := by
@@ -766,8 +683,6 @@ theorem bchThreeC4_eq_refined {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra �
       ‖-adPow A 3 B + adPow B 2 (A * B - B * A)‖ by rw [← norm_neg]; congr 1; abel_nf]
   ring
 
-/-- Exact match between the fifth-order terms of `bch_refined_polynomial_bound` (`m = 3`) and
-`bchThreeC5`. -/
 theorem bchThreeC5_eq_refined {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜] (A B : 𝒜) :
     (1 / 5 : ℝ) * ‖bchCoeffR 3 4 A B‖ + (1 / 30 : ℝ) * ‖bchCoeffF 3 2 4 A B‖ =
       bchThreeC5 A B := by
@@ -793,15 +708,11 @@ theorem bchThreeC5_eq_refined {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra �
   rw [h1, h2]
   ring
 
-/-- Exact match between the sixth-order term of `bch_refined_polynomial_bound` (`m = 3`) and
-`bchThreeC6`. -/
 theorem bchThreeC6_eq_refined {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜] (A B : 𝒜) :
     (1 / 36 : ℝ) * ‖bchCoeffF 3 2 5 A B‖ = bchThreeC6 A B := by
   rw [bchThreeC6_def, bchCoeffF_three_two_five, norm_smul, Real.norm_of_nonneg (by norm_num)]
   ring
 
-/-- Triangle-inequality bound from the seventh-order term of `bch_refined_polynomial_bound`
-(`m = 3`) to `bchThreeC7`. -/
 theorem bchThreeC7_ge_refined {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜] (A B : 𝒜) :
     (1 / 42 : ℝ) * ‖bchCoeffF 3 2 6 A B‖ ≤ bchThreeC7 A B := by
   rw [bchThreeC7_def, bchCoeffF_three_two_six]
@@ -816,38 +727,30 @@ theorem bchThreeC7_ge_refined {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra �
     Real.norm_of_nonneg (by norm_num)] at htri
   linarith
 
-/-- Exact match between the eighth-order term of `bch_refined_polynomial_bound` (`m = 3`) and
-`bchThreeC8`. -/
 theorem bchThreeC8_eq_refined {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜] (A B : 𝒜) :
     (1 / 48 : ℝ) * ‖bchCoeffF 3 2 7 A B‖ = bchThreeC8 A B := by
   rw [bchThreeC8_def, bchCoeffF_three_two_seven, norm_smul, Real.norm_of_nonneg (by norm_num)]
   ring
 
-/-- Exact truncation error of the third-order BCH approximation. -/
 noncomputable def bchThreeErr {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜]
     (t : ℝ) (A B : 𝒜) : ℝ :=
   ‖exp (t • A) * exp (t • B) - exp (bchTrunc 3 t A B)‖
 
-/-- Definitional equation for `bchThreeErr`. -/
 theorem bchThreeErr_def {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜]
     (t : ℝ) (A B : 𝒜) :
     bchThreeErr t A B = ‖exp (t • A) * exp (t • B) - exp (bchTrunc 3 t A B)‖ := by
   rw [bchThreeErr]
 
-/-- Explicit third-order polynomial error bound `B_1^{[3]}` in the classical Hall basis. -/
 noncomputable def bchThreeB1 {𝒜 : Type*} [NormedRing 𝒜] [Algebra ℝ 𝒜]
     (t : ℝ) (A B : 𝒜) : ℝ :=
   t ^ 4 * bchThreeC4 A B + t ^ 5 * bchThreeC5 A B + t ^ 6 * bchThreeC6 A B +
     t ^ 7 * bchThreeC7 A B + t ^ 8 * bchThreeC8 A B
 
-/-- Definitional equation for `bchThreeB1`. -/
 theorem bchThreeB1_def {𝒜 : Type*} [NormedRing 𝒜] [Algebra ℝ 𝒜] (t : ℝ) (A B : 𝒜) :
     bchThreeB1 t A B = t ^ 4 * bchThreeC4 A B + t ^ 5 * bchThreeC5 A B +
       t ^ 6 * bchThreeC6 A B + t ^ 7 * bchThreeC7 A B + t ^ 8 * bchThreeC8 A B := by
   rw [bchThreeB1]
 
-/-- Triangle-inequality third-order polynomial error bound `B_2^{[3]}` obtained from `B_1^{[3]}`
-by expanding each `C_j^{[3]}` into individual Hall-basis commutator norms. -/
 noncomputable def bchThreeB2 {𝒜 : Type*} [NormedRing 𝒜] (t : ℝ) (A B : 𝒜) : ℝ :=
   t ^ 4 * ((1 / 12 : ℝ) * ‖adPow A 3 B‖ + (1 / 24 : ℝ) * ‖adPow B 1 (adPow A 2 B)‖ +
       (1 / 24 : ℝ) * ‖adPow B 2 (A * B - B * A)‖) +
@@ -870,7 +773,6 @@ noncomputable def bchThreeB2 {𝒜 : Type*} [NormedRing 𝒜] (t : ℝ) (A B : �
           ‖adPow (adPow B 1 (A * B - B * A)) 1
             (adPow (A * B - B * A) 1 (adPow B 1 (A * B - B * A)))‖))
 
-/-- Definitional equation for `bchThreeB2`. -/
 theorem bchThreeB2_def {𝒜 : Type*} [NormedRing 𝒜] (t : ℝ) (A B : 𝒜) :
     bchThreeB2 t A B =
       t ^ 4 * ((1 / 12 : ℝ) * ‖adPow A 3 B‖ + (1 / 24 : ℝ) * ‖adPow B 1 (adPow A 2 B)‖ +
@@ -895,8 +797,6 @@ theorem bchThreeB2_def {𝒜 : Type*} [NormedRing 𝒜] (t : ℝ) (A B : 𝒜) :
                 (adPow (A * B - B * A) 1 (adPow B 1 (A * B - B * A)))‖)) := by
   rw [bchThreeB2]
 
-/-- Explicit third-order BCH error bound `‖exp (t • A) * exp (t • B) - exp (Z^{[3]}(tA, tB))‖
-≤ B_1^{[3]}` for nonnegative `t` and skew-adjoint generators. -/
 theorem bch_three_explicit_bound {𝒜 : Type*} [NormedRing 𝒜] [StarRing 𝒜] [CStarRing 𝒜]
     [NormedAlgebra ℝ 𝒜] [CompleteSpace 𝒜] {A B : 𝒜} (hA : A ∈ skewAdjoint 𝒜)
     (hB : B ∈ skewAdjoint 𝒜) {t : ℝ} (ht : 0 ≤ t) :
@@ -927,8 +827,6 @@ theorem bch_three_explicit_bound {𝒜 : Type*} [NormedRing 𝒜] [StarRing 𝒜
     mul_le_mul_of_nonneg_left (bchThreeC7_ge_refined A B) (pow_nonneg ht 7)
   linarith
 
-/-- The third-order BCH truncation error `bchThreeErr` is bounded by `B_1^{[3]}` for nonnegative
-`t` and skew-adjoint generators. -/
 theorem bch_three_err_le_B1 {𝒜 : Type*} [NormedRing 𝒜] [StarRing 𝒜] [CStarRing 𝒜]
     [NormedAlgebra ℝ 𝒜] [CompleteSpace 𝒜] {A B : 𝒜} (hA : A ∈ skewAdjoint 𝒜)
     (hB : B ∈ skewAdjoint 𝒜) {t : ℝ} (ht : 0 ≤ t) :
@@ -936,7 +834,6 @@ theorem bch_three_err_le_B1 {𝒜 : Type*} [NormedRing 𝒜] [StarRing 𝒜] [CS
   rw [bchThreeErr_def]
   exact bch_three_explicit_bound hA hB ht
 
-/-- Comparison `B_1^{[3]} ≤ B_2^{[3]}` for nonnegative `t` via the triangle inequality. -/
 theorem bchThreeB1_le_bchThreeB2 {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜]
     (A B : 𝒜) {t : ℝ} (ht : 0 ≤ t) :
     bchThreeB1 t A B ≤ bchThreeB2 t A B := by
@@ -1050,8 +947,6 @@ theorem bchThreeB1_le_bchThreeB2 {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra
     (mul_le_mul_of_nonneg_left hc7 (pow_nonneg ht 7)))
     (mul_le_mul_of_nonneg_left hc8 (pow_nonneg ht 8))
 
-/-- The third-order BCH truncation error is bounded by `B_2^{[3]}` for nonnegative `t` and
-skew-adjoint generators. -/
 theorem bch_three_err_le_B2 {𝒜 : Type*} [NormedRing 𝒜] [StarRing 𝒜] [CStarRing 𝒜]
     [NormedAlgebra ℝ 𝒜] [CompleteSpace 𝒜] {A B : 𝒜} (hA : A ∈ skewAdjoint 𝒜)
     (hB : B ∈ skewAdjoint 𝒜) {t : ℝ} (ht : 0 ≤ t) :

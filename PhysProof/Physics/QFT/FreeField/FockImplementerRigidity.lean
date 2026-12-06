@@ -3,17 +3,7 @@ import Mathlib.Algebra.Order.Archimedean.Basic
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.Normed.Module.Multilinear.Curry
 
-/-!
-# Rigidity of bounded Fock implementers
-
-A bounded operator transporting actual Segal field words preserves the closed
-word-length filtration. Its action on the highest sector of a repeated word
-therefore transports the corresponding repeated pure tensor. Factorial tensor
-norms in all degrees force contraction of the one-particle labels, independently
-of the norm of the implementing operator. Reversible label actions then preserve
-one-particle norms. No representation, unitarity, or domain-invariance axiom is
-assumed here.
--/
+/-! Rigidity of bounded Fock implementers — A bounded operator transporting actual Segal field words preserves the closed word-length filtration. -/
 
 noncomputable section
 open Set
@@ -21,8 +11,6 @@ namespace PhysProof.BoseFockSpace
 
 variable (h : Type*) [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteSpace h]
 
-/-- The factorial normalization of repeated creation vectors in the actual
-completed Fock norm. -/
 theorem norm_ladder_sq (f : h) (n : ℕ) :
     ‖DomainEscaper.y f n‖ ^ 2 = (n.factorial : ℝ) * (‖f‖ ^ 2) ^ n := by
   induction n with
@@ -32,7 +20,6 @@ theorem norm_ladder_sq (f : h) (n : ℕ) :
       Nat.cast_add, Nat.cast_one, pow_succ]
     ring
 
-/-- Creation ladders are the repeated pure tensors, with no lower sectors. -/
 theorem ladder_eq_pureFock (f : h) (n : ℕ) :
     DomainEscaper.y f n = pureFock h n (fun _ => f) := by
   induction n with
@@ -44,7 +31,6 @@ theorem ladder_eq_pureFock (f : h) (n : ℕ) :
     ext i
     refine Fin.cases rfl (fun j => rfl) i
 
-/-- The highest sector of a repeated field word is its creation ladder. -/
 theorem segalWord_replicate_top (f : h) (n : ℕ) :
     (segalWord h (List.replicate n f)).1 n = (DomainEscaper.y f n).1 n := by
   induction n with
@@ -59,8 +45,6 @@ theorem segalWord_replicate_top (f : h) (n : ℕ) :
       DomainEscaper.creation_coe_succ f _ (DomainEscaper.FP_y f n),
       segalWord_above_length h _ (n + 1 + 1) (by simp), map_zero, zero_add, ih]
 
-/-- Subtracting the top tensor of a nonempty repeated word leaves only strictly
-lower sectors. -/
 theorem segalWord_replicate_sub_ladder_mem (f : h) (n : ℕ) :
     segalWord h (List.replicate (n + 1) f) - DomainEscaper.y f (n + 1) ∈
       particleCutoff h n := by
@@ -83,8 +67,6 @@ private theorem exists_indexed_word {ι : Type*} (R : ι → h) (fs : List h)
     obtain ⟨ts, hts⟩ := ih (fun y hy => hfs y (by simp [hy]))
     exact ⟨i :: ts, by simp [hts]⟩
 
-/-- Word transport by a bounded map preserves every completed particle cutoff.
-The density hypothesis concerns the complex span of the labels. -/
 theorem map_particleCutoff_of_word_transport {ι : Type*} (R : ι → h)
     (hR : Dense ((Submodule.span ℂ (Set.range R)) : Set h))
     (U : BoseFockSpace h →L[ℂ] BoseFockSpace h) (a : ι → ι)
@@ -107,8 +89,6 @@ theorem map_particleCutoff_of_word_transport {ι : Type*} (R : ι → h)
   rw [closure_segalWordSpanLE h (Set.range R) hR N] at hc
   exact hc hΨ
 
-/-- A bounded word implementer transports the highest repeated-tensor sector,
-even though lower particle sectors need not yet be known to vanish. -/
 theorem map_ladder_top_of_word_transport {ι : Type*} (R : ι → h)
     (hR : Dense ((Submodule.span ℂ (Set.range R)) : Set h))
     (U : BoseFockSpace h →L[ℂ] BoseFockSpace h) (a : ι → ι)
@@ -134,7 +114,6 @@ theorem map_ladder_top_of_word_transport {ι : Type*} (R : ι → h)
     rw [ht, segalWord_replicate_top] at hz
     exact (sub_eq_zero.mp hz).symm
 
-/-- Uniform domination of all powers forces domination of their bases. -/
 theorem le_of_all_pow_le_mul {x y C : ℝ} (hy : 0 ≤ y)
     (hpow : ∀ n : ℕ, x ^ n ≤ C * y ^ n) : x ≤ y := by
   by_cases hy0 : y = 0
@@ -148,8 +127,6 @@ theorem le_of_all_pow_le_mul {x y C : ℝ} (hy : 0 ≤ y)
     exact (div_le_iff₀ (pow_pos hyp n)).mpr (hpow n)
   exact (not_lt_of_ge hp) hn
 
-/-- Bounded implementation on all Fock sectors forces contraction of every
-allowed one-particle label, regardless of the implementing operator norm. -/
 theorem norm_label_le_of_word_transport {ι : Type*} (R : ι → h)
     (hR : Dense ((Submodule.span ℂ (Set.range R)) : Set h))
     (U : BoseFockSpace h →L[ℂ] BoseFockSpace h) (a : ι → ι)
@@ -169,9 +146,6 @@ theorem norm_label_le_of_word_transport {ι : Type*} (R : ι → h)
   have hsq := le_of_all_pow_le_mul (sq_nonneg ‖R f‖) hp
   nlinarith [norm_nonneg (R f), norm_nonneg (R (a f))]
 
-/-- Vacuum preservation and covariance on the actual finite-particle domain
-transport every indexed word. Domain invariance of the implementer is not a
-premise: the argument of covariance is the original finite word. -/
 theorem word_transport_of_covariance {ι : Type*} (R : ι → h)
     (U : BoseFockSpace h →L[ℂ] BoseFockSpace h) (a : ι → ι)
     (hΩ : U (vacuum h) = vacuum h)
@@ -185,8 +159,6 @@ theorem word_transport_of_covariance {ι : Type*} (R : ι → h)
     simp only [List.map_cons, segalWord_cons, Function.comp_apply]
     rw [hcov f _ (segalWord_mem_finiteParticle h _), ih]
 
-/-- Reversible covariance forces exact label norms. This uses the inverse
-label action, not an assumed inverse or group law for the bounded operators. -/
 theorem norm_label_eq_of_reversible_word_transport {ι : Type*} (R : ι → h)
     (hR : Dense ((Submodule.span ℂ (Set.range R)) : Set h))
     (U V : BoseFockSpace h →L[ℂ] BoseFockSpace h) (a b : ι → ι)
@@ -199,8 +171,6 @@ theorem norm_label_eq_of_reversible_word_transport {ι : Type*} (R : ι → h)
   apply le_antisymm (norm_label_le_of_word_transport h R hR U a hU f)
   simpa only [hba] using norm_label_le_of_word_transport h R hR V b hV (a f)
 
-/-- A genuine obstruction: doubling every one-mode field word cannot be
-implemented by any bounded complex-linear operator on the completed Fock space. -/
 theorem no_bounded_doubling_implementer :
     ¬ ∃ U : BoseFockSpace ℂ →L[ℂ] BoseFockSpace ℂ,
       ∀ ts : List ℂ, U (segalWord ℂ ts) = segalWord ℂ (ts.map (fun z => 2 * z)) := by
@@ -212,12 +182,9 @@ theorem no_bounded_doubling_implementer :
     (by simpa using hU) 1
   norm_num at hb
 
-/-- The factorial factor is nontrivial already for three identical unit labels. -/
 example : ‖DomainEscaper.y (1 : ℂ) 3‖ ^ 2 = 6 := by
   norm_num [norm_ladder_sq]
 
-/-- The canonical one-particle embedding, obtained by currying the actual
-degree-one pure-tensor map. -/
 def oneParticleEmbeddingCLM : h →L[ℂ] BoseFockSpace h :=
   continuousMultilinearCurryFin1 ℂ h (BoseFockSpace h) (pureFock h 1)
 
@@ -231,15 +198,12 @@ theorem oneParticleEmbeddingCLM_eq_field (f : h) :
   rw [oneParticleEmbeddingCLM_apply, ← segalWord_singleton]
   rfl
 
-/-- The one-particle embedding is isometric for the completed Fock norm. -/
 def oneParticleEmbedding : h →ₗᵢ[ℂ] BoseFockSpace h where
   toLinearMap := (oneParticleEmbeddingCLM h).toLinearMap
   norm_map' f := by
     change ‖oneParticleEmbeddingCLM h f‖ = ‖f‖
     rw [oneParticleEmbeddingCLM_eq_field, segalField_vacuum_norm]
 
-/-- Extract the one-particle action of any bounded Fock operator. Using the
-adjoint of the canonical isometric embedding avoids an arbitrary sector basis. -/
 def oneParticleMap (U : BoseFockSpace h →L[ℂ] BoseFockSpace h) : h →L[ℂ] h :=
   (oneParticleEmbedding h).toContinuousLinearMap.adjoint.comp
     (U.comp (oneParticleEmbeddingCLM h))
@@ -262,7 +226,6 @@ theorem oneParticleMap_label_of_word_transport {ι : Type*} (R : ι → h)
     (U (oneParticleEmbeddingCLM h (R f))) = _
   rw [hw, oneParticleEmbedding_adjoint_apply]
 
-/-- The top sector of a mixed field word is its actual pure tensor. -/
 theorem segalWord_ofFn_top (n : ℕ) (v : Fin n → h) :
     (segalWord h (List.ofFn v)).1 n = pureTensor h n v := by
   induction n with
@@ -290,7 +253,6 @@ theorem segalWord_ofFn_sub_pureFock_mem (n : ℕ) (v : Fin (n + 1) → h) :
   · rw [segalWord_above_length h _ k (by simp; omega),
       lp.single_apply_ne 2 (n + 1) _ heq, sub_self]
 
-/-- The mixed top-sector formula for indexed labels. -/
 theorem map_pureFock_top_of_word_transport {ι : Type*} (R : ι → h)
     (hR : Dense ((Submodule.span ℂ (Set.range R)) : Set h))
     (U : BoseFockSpace h →L[ℂ] BoseFockSpace h) (a : ι → ι)
@@ -319,8 +281,6 @@ theorem map_pureFock_top_of_word_transport {ι : Type*} (R : ι → h)
     exact (sub_eq_zero.mp hz).symm
 
 omit [CompleteSpace h] in
-/-- Equality of continuous multilinear maps extends coordinate by coordinate
-from generators with dense complex span. Density of the set itself is not needed. -/
 theorem multilinear_eq_of_dense_span
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F] {n : ℕ}
     (T Q : ContinuousMultilinearMap ℂ (fun _ : Fin n => h) F)
@@ -352,9 +312,6 @@ theorem multilinear_eq_of_dense_span
       simpa only [Function.update_eq_self] using hm
   exact hfree Finset.univ v (by simp)
 
-/-- The highest-sector action extends to arbitrary one-particle vectors by
-complex multilinearity. This step is essential when labels form only a real
-subspace whose complex span is dense. -/
 theorem map_pureFock_top_all_of_word_transport {ι : Type*} (R : ι → h)
     (hR : Dense ((Submodule.span ℂ (Set.range R)) : Set h))
     (U : BoseFockSpace h →L[ℂ] BoseFockSpace h) (a : ι → ι)
@@ -376,9 +333,6 @@ theorem map_pureFock_top_all_of_word_transport {ι : Type*} (R : ι → h)
   simp only [oneParticleMap_label_of_word_transport h R U a hword]
   exact map_pureFock_top_of_word_transport h R hR U a hword n ts
 
-/-- The induced one-particle map is contractive on the entire complex Hilbert
-space. The proof first extends the multilinear top-sector identity and only
-then specializes to arbitrarily high repeated powers. -/
 theorem norm_oneParticleMap_le_of_word_transport {ι : Type*} (R : ι → h)
     (hR : Dense ((Submodule.span ℂ (Set.range R)) : Set h))
     (U : BoseFockSpace h →L[ℂ] BoseFockSpace h) (a : ι → ι)
@@ -405,8 +359,6 @@ theorem norm_oneParticleMap_le_of_word_transport {ι : Type*} (R : ι → h)
   have hsq := le_of_all_pow_le_mul (sq_nonneg ‖f‖) hp
   nlinarith [norm_nonneg f, norm_nonneg (oneParticleMap h U f)]
 
-/-- Inverse label actions induce inverse one-particle maps by complex-linear
-density, without requiring any group law for the Fock implementers. -/
 theorem oneParticleMap_leftInverse_of_word_transport {ι : Type*} (R : ι → h)
     (hR : Dense ((Submodule.span ℂ (Set.range R)) : Set h))
     (U V : BoseFockSpace h →L[ℂ] BoseFockSpace h) (a b : ι → ι)
@@ -422,9 +374,6 @@ theorem oneParticleMap_leftInverse_of_word_transport {ι : Type*} (R : ι → h)
   rw [oneParticleMap_label_of_word_transport h R U a hU,
     oneParticleMap_label_of_word_transport h R V b hV, hba]
 
-/-- Reversible bounded covariance produces a genuine complex-linear isometry
-on the one-particle space. Neither Fock unitarity nor its representation law is
-an input. -/
 theorem isometry_oneParticleMap_of_reversible_word_transport {ι : Type*} (R : ι → h)
     (hR : Dense ((Submodule.span ℂ (Set.range R)) : Set h))
     (U V : BoseFockSpace h →L[ℂ] BoseFockSpace h) (a b : ι → ι)
@@ -443,8 +392,6 @@ theorem isometry_oneParticleMap_of_reversible_word_transport {ι : Type*} (R : �
   change oneParticleMap h V (oneParticleMap h U f) = f at hl
   rwa [hl] at hc
 
-/-- Bundle the induced one-particle isometry directly from reversible
-finite-domain covariance, for use by Fock intertwining theorems. -/
 def oneParticleIsometryOfCovariance {ι : Type*} (R : ι → h)
     (hR : Dense ((Submodule.span ℂ (Set.range R)) : Set h))
     (U V : BoseFockSpace h →L[ℂ] BoseFockSpace h) (a b : ι → ι)
@@ -461,7 +408,6 @@ def oneParticleIsometryOfCovariance {ι : Type*} (R : ι → h)
       (word_transport_of_covariance h R V b hVΩ hV)).norm_map_of_map_zero
         (map_zero (oneParticleMap h U)) f
 
-/-- The bundled isometry implements precisely the given action on labels. -/
 theorem oneParticleIsometryOfCovariance_label {ι : Type*} (R : ι → h)
     (hR : Dense ((Submodule.span ℂ (Set.range R)) : Set h))
     (U V : BoseFockSpace h →L[ℂ] BoseFockSpace h) (a b : ι → ι)
@@ -476,8 +422,6 @@ theorem oneParticleIsometryOfCovariance_label {ι : Type*} (R : ι → h)
   oneParticleMap_label_of_word_transport h R U a
     (word_transport_of_covariance h R U a hUΩ hU) f
 
-/-- Real labels suffice for the global complex result, although `I` is not
-itself a real label. The proof deliberately uses the general density theorem. -/
 theorem real_label_complex_direction_control :
     ‖oneParticleMap ℂ (ContinuousLinearMap.id ℂ (BoseFockSpace ℂ)) Complex.I‖ = 1 := by
   let R : ℝ → ℂ := fun x => (x : ℂ)
@@ -499,8 +443,6 @@ theorem real_label_complex_direction_control :
     (fun _ => rfl) hw hw
   simpa using hi.norm_map_of_map_zero (map_zero (oneParticleMap ℂ U)) Complex.I
 
-#check @oneParticleIsometryOfCovariance
-#check @oneParticleIsometryOfCovariance_label
 assert_pure_kernel oneParticleIsometryOfCovariance
 assert_pure_kernel oneParticleIsometryOfCovariance_label
 assert_pure_kernel real_label_complex_direction_control
@@ -509,7 +451,6 @@ assert_pure_kernel map_pureFock_top_all_of_word_transport
 assert_pure_kernel norm_oneParticleMap_le_of_word_transport
 assert_pure_kernel oneParticleMap_leftInverse_of_word_transport
 assert_pure_kernel isometry_oneParticleMap_of_reversible_word_transport
-#print axioms isometry_oneParticleMap_of_reversible_word_transport
 assert_pure_kernel oneParticleEmbedding
 assert_pure_kernel oneParticleMap
 assert_pure_kernel oneParticleMap_label_of_word_transport
@@ -519,7 +460,6 @@ assert_pure_kernel map_pureFock_top_of_word_transport
 assert_pure_kernel word_transport_of_covariance
 assert_pure_kernel norm_label_eq_of_reversible_word_transport
 assert_pure_kernel no_bounded_doubling_implementer
-#print axioms norm_label_eq_of_reversible_word_transport
 
 assert_pure_kernel norm_ladder_sq
 assert_pure_kernel ladder_eq_pureFock

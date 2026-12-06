@@ -24,19 +24,7 @@ import TauCeti.Analysis.Convex.SimplyConnected
 import TauCeti.Analysis.Meromorphic.Divisor
 import TauCeti.NumberTheory.LSeries.RiemannZeta
 
-/-!
-# Finite-Blaschke Factorization of the Completed Riemann Zeta Function
-
-This module establishes:
-
-1. Basic zero properties of the entire completion `ξ(s) := zetaEntireCompletion s`,
-   including `ξ(1/2) ≠ 0` and the strip location `0 < Re ρ < 1` of all zeros of `ξ`.
-2. A **finite-Blaschke representation** `exists_finite_blaschke_logDeriv_zetaEntireCompletion` of
-   `logDeriv ξ` on any disc `‖w‖ ≤ R / 4` (with `s = 1/2 + w`) with an explicit
-   `O(‖w‖ * log R / R)` error bound, obtained via
-   `TauCeti.exists_differentiableOn_eqOn_mul_exp_of_divisor_eq`, Borel–Carathéodory, Cauchy's
-   second-derivative estimate, and Jensen's zero-count bound.
--/
+/-! Finite-Blaschke Factorization of the Completed Riemann Zeta Function — This module establishes:. -/
 
 open Complex Real MeasureTheory Set Filter Topology
 open scoped ComplexConjugate ComplexOrder
@@ -45,9 +33,6 @@ namespace ExplicitPrimeAbundancy
 
 public section
 
-/-! ### 1. Nonvanishing at `1/2` and zero location of `zetaEntireCompletion` -/
-
-/-- The completed zeta function does not vanish at `s = 1 / 2`. -/
 theorem zetaEntireCompletion_half_ne_zero :
     TauCeti.LFunctions.zetaEntireCompletion (1 / 2 : ℂ) ≠ 0 := by
   have h0 : (1 / 2 : ℂ) ≠ 0 := by norm_num
@@ -72,8 +57,6 @@ theorem zetaEntireCompletion_half_ne_zero :
   rw [hcomp]
   exact mul_ne_zero (mul_ne_zero h0 hsub) (mul_ne_zero hG hζ)
 
-/-- Every zero of `zetaEntireCompletion` lies in the open critical strip `0 < Re ρ < 1` and is a
-zero of `riemannZeta`. -/
 theorem zero_strip_of_zetaEntireCompletion_eq_zero {ρ : ℂ}
     (hρ : TauCeti.LFunctions.zetaEntireCompletion ρ = 0) :
     0 < ρ.re ∧ ρ.re < 1 ∧ riemannZeta ρ = 0 := by
@@ -134,7 +117,6 @@ theorem zero_strip_of_zetaEntireCompletion_eq_zero {ρ : ℂ}
       · exact hζ
   exact ⟨hgt0, hlt1, hζ0⟩
 
-/-- Every zero of `riemannZeta` with `0 < Re ρ` is a zero of `zetaEntireCompletion`. -/
 theorem zetaEntireCompletion_eq_zero_of_riemannZeta_eq_zero {ρ : ℂ}
     (hζ : riemannZeta ρ = 0) (hre : 0 < ρ.re) :
     TauCeti.LFunctions.zetaEntireCompletion ρ = 0 := by
@@ -150,8 +132,6 @@ theorem zetaEntireCompletion_eq_zero_of_riemannZeta_eq_zero {ρ : ℂ}
   have hcomp : completedRiemannZeta ρ = Gammaℝ ρ * riemannZeta ρ := by
     rw [riemannZeta_def_of_ne_zero hne0, mul_div_cancel₀ _ hG]
   rw [TauCeti.LFunctions.zetaEntireCompletion_eq_mul hne0 hne1, hcomp, hζ, mul_zero, mul_zero]
-
-/-! ### 2. Finite-Blaschke representation of `logDeriv ξ` -/
 
 private noncomputable def xiShifted (w : ℂ) : ℂ :=
   TauCeti.LFunctions.zetaEntireCompletion ((1 / 2 : ℂ) + w)
@@ -335,9 +315,6 @@ private lemma finset_prod_le_one_of_nonneg {ι : Type*} (s : Finset ι) (f : ι 
     have ha1 : f a ≤ 1 := h1 a (Finset.mem_insert_self a s)
     nlinarith
 
-/-- Finite-Blaschke approximation to `logDeriv zetaEntireCompletion` on `‖w‖ ≤ R / 4`
-(with `s = 1/2 + w`), together with the symmetry and Jensen zero-count bound for the zeros
-inside `ball 0 R`. -/
 theorem exists_finite_blaschke_logDeriv_zetaEntireCompletion (R₀ : ℝ) (hR₀ : 4 ≤ R₀) :
     ∃ (R : ℝ) (S : Finset ℂ),
       R₀ < R ∧ R < R₀ + 1 ∧

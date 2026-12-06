@@ -24,18 +24,9 @@ import TauCeti.Algebra.Lie.Sl2.JacobsonMorozov
 import TauCeti.Algebra.Lie.Whitehead
 import TauCeti.LinearAlgebra.Trace.Exact
 
-/-!
-# Reductive Lie Algebras, Ideal-Invariant Splittings, Centralizers, and Coupled Inner Automorphisms
-
-Reusable characteristic-zero Lie algebra structure theory on `Mathlib` and `TauCeti`: Killing
-quotients, canonical reductive product projections, ideal-invariant module and derivation
-splittings, reductivity of ad-semisimple centralizers with commuting Jacobson–Morozov triples,
-coupled inner automorphism groups on Lie modules, and concrete non-vacuity witnesses.
--/
+/-! Reductive Lie Algebras, Ideal-Invariant Splittings, Centralizers, and Coupled Inner Automorphisms. -/
 
 public section
-
-/-! ### 1. Killing quotients -/
 
 section KillingQuotient
 
@@ -44,8 +35,6 @@ open LieModule
 variable {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
   [FiniteDimensional K L] [LieAlgebra.IsKilling K L]
 
-/-- The Killing orthogonal complement `I.killingCompl` of any ideal `I` of a finite-dimensional
-Killing Lie algebra over a field is itself Killing. -/
 theorem LieIdeal.isKilling_killingCompl (I : LieIdeal K L) :
     LieAlgebra.IsKilling K (I.killingCompl) := by
   refine TauCeti.isKilling_of_killingForm_nondegenerate K I.killingCompl ?_
@@ -66,15 +55,12 @@ theorem LieIdeal.isKilling_killingCompl (I : LieIdeal K L) :
   rw [hker, Submodule.mem_bot] at ha'
   exact (Submodule.mem_bot K).mpr (Subtype.ext (congrArg Subtype.val ha'))
 
-/-- The canonical isomorphism `L ⧸ I ≃ₗ⁅K⁆ I.killingCompl` for an ideal `I` of a Killing
-Lie algebra. -/
 noncomputable def LieIdeal.quotientEquivKillingCompl (I : LieIdeal K L) :
     (L ⧸ I) ≃ₗ⁅K⁆ I.killingCompl :=
   I.quotientEquivOfIsCompl I.killingCompl.toLieSubalgebra <| by
     rw [I.killingCompl.toLieSubalgebra_toSubmodule, LieSubmodule.isCompl_toSubmodule]
     exact I.isCompl_killingCompl
 
-/-- Definitional characterization of `LieIdeal.quotientEquivKillingCompl`. -/
 theorem LieIdeal.quotientEquivKillingCompl_def (I : LieIdeal K L) :
     I.quotientEquivKillingCompl = I.quotientEquivOfIsCompl I.killingCompl.toLieSubalgebra
       (by rw [I.killingCompl.toLieSubalgebra_toSubmodule, LieSubmodule.isCompl_toSubmodule]
@@ -90,19 +76,15 @@ theorem LieIdeal.quotientEquivKillingCompl_def (I : LieIdeal K L) :
     I.quotientEquivKillingCompl (LieSubmodule.Quotient.mk (a : L)) = a :=
   I.quotientEquivOfIsCompl_apply_mk_coe I.killingCompl.toLieSubalgebra _ a
 
-/-- Every quotient `L ⧸ I` of a finite-dimensional Killing Lie algebra over a field is Killing. -/
 theorem LieAlgebra.isKilling_quotient_of_isKilling (I : LieIdeal K L) :
     LieAlgebra.IsKilling K (L ⧸ I) :=
   have := I.isKilling_killingCompl; I.quotientEquivKillingCompl.symm.isKilling
 
-/-- Every quotient `L ⧸ I` of a finite-dimensional Killing Lie algebra is semisimple. -/
 theorem LieAlgebra.isSemisimple_quotient_of_isKilling (I : LieIdeal K L) :
     LieAlgebra.IsSemisimple K (L ⧸ I) :=
   have := LieAlgebra.isKilling_quotient_of_isKilling I; inferInstance
 
 end KillingQuotient
-
-/-! ### 2. Reductive canonical projections and product equivalence -/
 
 namespace LieAlgebra
 
@@ -133,28 +115,22 @@ private theorem bijective_reductiveAddHom : Function.Bijective (reductiveAddHom 
       (Subtype.ext (congrArg (fun r ↦ (r.2 : L)) h))
   · obtain ⟨⟨d, z⟩, h⟩ := e.surjective x; exact ⟨(⟨d.1, d.2⟩, ⟨z.1, z.2⟩), h⟩
 
-/-- Canonical isomorphism `L ≃ₗ⁅K⁆ derivedSeries K L 1 × center K L` of a reductive
-Lie algebra in characteristic zero. -/
 noncomputable def reductiveProdEquiv : L ≃ₗ⁅K⁆ derivedSeries K L 1 × center K L :=
   (LieEquiv.ofBijective (reductiveAddHom K L) (bijective_reductiveAddHom K L)).symm
 
 @[simp, grind =] theorem reductiveProdEquiv_symm_apply (p : derivedSeries K L 1 × center K L) :
     (reductiveProdEquiv K L).symm p = (p.1 : L) + (p.2 : L) := (rfl)
 
-/-- The canonical Lie algebra projection `L →ₗ⁅K⁆ derivedSeries K L 1`. -/
 noncomputable def reductiveProjDerived : L →ₗ⁅K⁆ derivedSeries K L 1 :=
   (LieHom.fst K (derivedSeries K L 1) (center K L)).comp (reductiveProdEquiv K L).toLieHom
 
-/-- The canonical Lie algebra projection `L →ₗ⁅K⁆ center K L`. -/
 noncomputable def reductiveProjCenter : L →ₗ⁅K⁆ center K L :=
   (LieHom.snd K (derivedSeries K L 1) (center K L)).comp (reductiveProdEquiv K L).toLieHom
 
-/-- Definitional formula for `LieAlgebra.reductiveProjDerived`. -/
 theorem reductiveProjDerived_def : reductiveProjDerived K L =
     (LieHom.fst K (derivedSeries K L 1) (center K L)).comp (reductiveProdEquiv K L).toLieHom :=
   (rfl)
 
-/-- Definitional formula for `LieAlgebra.reductiveProjCenter`. -/
 theorem reductiveProjCenter_def : reductiveProjCenter K L =
     (LieHom.snd K (derivedSeries K L 1) (center K L)).comp (reductiveProdEquiv K L).toLieHom :=
   (rfl)
@@ -162,7 +138,6 @@ theorem reductiveProjCenter_def : reductiveProjCenter K L =
 @[simp, grind =] theorem reductiveProdEquiv_apply (x : L) :
     reductiveProdEquiv K L x = (reductiveProjDerived K L x, reductiveProjCenter K L x) := (rfl)
 
-/-- Every element of a reductive Lie algebra equals the sum of its derived and central parts. -/
 @[simp, grind =] theorem add_reductiveProjDerived_reductiveProjCenter (x : L) :
     (reductiveProjDerived K L x : L) + (reductiveProjCenter K L x : L) = x := by
   simpa [reductiveProdEquiv_symm_apply, reductiveProdEquiv_apply] using
@@ -194,25 +169,20 @@ theorem reductiveProjCenter_of_mem_derivedSeries
 
 variable (K L)
 
-/-- The canonical central projection `LieAlgebra.reductiveProjCenter K L` is surjective. -/
 theorem reductiveProjCenter_surjective : Function.Surjective (reductiveProjCenter K L) :=
   fun z ↦ ⟨(z : L), reductiveProjCenter_of_mem_center z.2⟩
 
-/-- The canonical derived projection `LieAlgebra.reductiveProjDerived K L` is surjective. -/
 theorem reductiveProjDerived_surjective : Function.Surjective (reductiveProjDerived K L) :=
   fun d ↦ ⟨(d : L), reductiveProjDerived_of_mem_derivedSeries d.2⟩
 
 end ReductiveProd
 end LieAlgebra
 
-/-! ### 3. Ideal-invariant submodules, reductive module splitting, and derivation splitting -/
-
 section IdealInvariant
 
 variable {R L M : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
   [AddCommGroup M] [Module R M] [LieRingModule L M] [LieModule R L M]
 
-/-- The `L`-submodule `M^I = {m ∈ M | ∀ x ∈ I, ⁅x, m⁆ = 0}` annihilated by `I`. -/
 def LieModule.idealInvariantSubmodule (I : LieIdeal R L) : LieSubmodule R L M where
   carrier := {m : M | ∀ x ∈ I, ⁅x, m⁆ = 0}
   zero_mem' x _ := lie_zero x
@@ -227,7 +197,6 @@ theorem LieModule.mem_idealInvariantSubmodule_iff (I : LieIdeal R L) {m : M} :
     m ∈ LieModule.idealInvariantSubmodule (R := R) (M := M) I ↔ ∀ x ∈ I, ⁅x, m⁆ = 0 :=
   Iff.rfl
 
-/-- An `L`-submodule of a module with trivial `I`-invariants also has trivial `I`-invariants. -/
 theorem LieModule.idealInvariantSubmodule_submodule_eq_bot {I : LieIdeal R L}
     (hM : LieModule.idealInvariantSubmodule (R := R) (M := M) I = ⊥) (N : LieSubmodule R L M) :
     LieModule.idealInvariantSubmodule (R := R) (M := N) I = ⊥ :=
@@ -246,8 +215,6 @@ variable {K L M : Type*} [Field K] [CharZero K] [LieRing L] [LieAlgebra K L]
   [FiniteDimensional K L] [HasCentralRadical K L]
   [AddCommGroup M] [Module K M] [LieRingModule L M] [LieModule K L M] [FiniteDimensional K M]
 
-/-- For a finite-dimensional module `M` over a finite-dimensional reductive Lie algebra `L` in
-characteristic zero, `M = ⁅⁅L, L⁆, M⁆ ⊕ M^⁅L, L⁆`. -/
 theorem LieModule.isCompl_derivedOper_idealInvariant :
     IsCompl ⁅derivedSeries K L 1, (⊤ : LieSubmodule K L M)⁆
       (idealInvariantSubmodule (R := K) (M := M) (derivedSeries K L 1)) := by
@@ -284,7 +251,6 @@ theorem LieModule.isCompl_derivedOper_idealInvariant :
       eq_top_iff, ← hQ.codisjoint.eq_top]
     exact sup_le_sup_left hQI _
 
-/-- The `⁅L, L⁆`-invariants of `⁅⁅L, L⁆, M⁆` vanish for a finite-dimensional module. -/
 theorem LieModule.idealInvariantSubmodule_derivedOper_eq_bot :
     idealInvariantSubmodule (R := K)
       (M := ↥(⁅derivedSeries K L 1, (⊤ : LieSubmodule K L M)⁆))
@@ -293,8 +259,6 @@ theorem LieModule.idealInvariantSubmodule_derivedOper_eq_bot :
     ((isCompl_derivedOper_idealInvariant (K := K) (L := L) (M := M)).disjoint.le_bot ⟨u.2,
       fun x hx ↦ congrArg Subtype.val ((mem_idealInvariantSubmodule_iff _).mp hu x hx)⟩)))
 
-/-- If `M^⁅L, L⁆ = ⊥` for a finite-dimensional module `M` over a reductive Lie algebra `L` in
-characteristic zero, then every Lie derivation `L → M` is uniquely inner. -/
 theorem LieDerivation.existsUnique_inner_of_idealInvariant_eq_bot
     (hW : idealInvariantSubmodule (R := K) (M := M) (derivedSeries K L 1) = ⊥)
     (D : LieDerivation K L M) : ∃! u : M, LieDerivation.inner K L M u = D := by
@@ -327,8 +291,6 @@ variable {K L M : Type*} [Field K] [CharZero K] [LieRing L] [LieAlgebra K L]
   [FiniteDimensional K L] [HasCentralRadical K L]
   [AddCommGroup M] [Module K M] [LieRingModule L M] [LieModule K L M]
 
-/-- Every Lie derivation `L → M^⁅L, L⁆` from a reductive Lie algebra in characteristic zero
-vanishes on `⁅L, L⁆`. -/
 theorem LieDerivation.apply_eq_zero_of_mem_derivedSeries_of_idealInvariant
     (D : LieDerivation K L (idealInvariantSubmodule (R := K) (M := M) (derivedSeries K L 1)))
     {x : L} (hx : x ∈ derivedSeries K L 1) : D x = 0 := by
@@ -348,8 +310,6 @@ theorem LieDerivation.apply_eq_zero_of_mem_derivedSeries_of_idealInvariant
   | smul _ _ _ hu => rw [map_smul, hu, smul_zero]
 
 variable (K L M) in
-/-- Every Lie derivation `L → M^⁅L, L⁆` factors uniquely through `reductiveProjCenter`, giving
-`LieDerivation K L (M^⁅L, L⁆) ≃ₗ[K] LieDerivation K (center K L) (M^⁅L, L⁆)`. -/
 noncomputable def LieDerivation.idealInvariantEquivCenter :
     LieDerivation K L (idealInvariantSubmodule (R := K) (M := M) (derivedSeries K L 1)) ≃ₗ[K]
       LieDerivation K (center K L)
@@ -468,8 +428,6 @@ private theorem bijective_reductiveDerivationMap :
       (reductiveProjCenter K L x) : M) = D x
     rw [hu', hI']; simpa [eM] using eM.apply_symm_apply (D x)
 
-/-- Canonical splitting of module-valued Lie derivations on a finite-dimensional reductive Lie
-algebra in characteristic zero into `⁅⁅L, L⁆, M⁆` and central derivations. -/
 noncomputable def LieDerivation.reductiveModuleEquiv :
     LieDerivation K L M ≃ₗ[K]
       ↥(⁅derivedSeries K L 1, (⊤ : LieSubmodule K L M)⁆) ×
@@ -486,8 +444,6 @@ noncomputable def LieDerivation.reductiveModuleEquiv :
       ⁅x, (p.1 : M)⁆ + (p.2 (reductiveProjCenter K L x) : M) := by
   rw [LieDerivation.reductiveModuleEquiv, LinearEquiv.symm_symm, LinearEquiv.ofBijective_apply]; rfl
 
-/-- Evaluating any `D : LieDerivation K L M` in terms of its components under
-`LieDerivation.reductiveModuleEquiv`. -/
 theorem LieDerivation.reductiveModuleEquiv_apply_eq (D : LieDerivation K L M) (x : L) :
     D x = ⁅x, ((LieDerivation.reductiveModuleEquiv K L M D).1 : M)⁆ +
       ((LieDerivation.reductiveModuleEquiv K L M D).2 (reductiveProjCenter K L x) : M) := by
@@ -497,12 +453,9 @@ theorem LieDerivation.reductiveModuleEquiv_apply_eq (D : LieDerivation K L M) (x
 
 end ReductiveDerivationSplitting
 
-/-! ### 4. Centralizer of an ad-semisimple element and commuting Jacobson–Morozov -/
-
 section Centralizer
 variable (R : Type*) {L : Type*} [CommRing R] [LieRing L] [LieAlgebra R L]
 
-/-- The centralizer Lie subalgebra `ker (ad s) = {y ∈ L | ⁅s, y⁆ = 0}` of `s : L`. -/
 def LieAlgebra.centralizerSubalgebra (s : L) : LieSubalgebra R L where
   carrier := {y : L | ⁅s, y⁆ = 0}
   zero_mem' := lie_zero s
@@ -514,7 +467,6 @@ def LieAlgebra.centralizerSubalgebra (s : L) : LieSubalgebra R L where
 @[simp, grind =] theorem LieAlgebra.mem_centralizerSubalgebra_iff (s y : L) :
     y ∈ LieAlgebra.centralizerSubalgebra R s ↔ ⁅s, y⁆ = 0 := Iff.rfl
 
-/-- The underlying submodule of `LieAlgebra.centralizerSubalgebra R s` is `ker (ad R L s)`. -/
 theorem LieAlgebra.centralizerSubalgebra_toSubmodule (s : L) :
     (LieAlgebra.centralizerSubalgebra R s).toSubmodule = LinearMap.ker (LieAlgebra.ad R L s) :=
   Submodule.ext fun _ ↦ Iff.rfl
@@ -606,9 +558,6 @@ private theorem traceForm_lie_ideal_eq_zero_of_isSolvable
     omega
   rw [hf_trace, hfU0, map_zero, zero_add, ih (Module.finrank K (W ⧸ U)) hQlt (W ⧸ U) rfl x hx y]
 
-/-- **Reductivity of the centralizer of an ad-semisimple element**: over an algebraically closed
-field of characteristic zero, `LieAlgebra.centralizerSubalgebra K s` of an `ad`-semisimple element
-`s` in a finite-dimensional Killing Lie algebra is reductive. -/
 theorem LieAlgebra.hasCentralRadical_centralizerSubalgebra {s : L}
     (hs : (ad K L s).IsSemisimple) : HasCentralRadical K (centralizerSubalgebra K s) := by
   set C := centralizerSubalgebra K s
@@ -622,10 +571,6 @@ theorem LieAlgebra.hasCentralRadical_centralizerSubalgebra {s : L}
         (LieSubmodule.lie_mem_lie trivial hr) ⟨y.1, y.2⟩
   rw [hkerC, Submodule.mem_bot] at hmemker; exact Subtype.ext (congrArg Subtype.val hmemker)
 
-/-- **Commuting Jacobson–Morozov theorem**: over an algebraically closed field of characteristic
-zero, let `s, e` be commuting elements of a finite-dimensional Killing Lie algebra `L` with `ad s`
-semisimple, `ad e` nilpotent, and `e ≠ 0`. Then `e` embeds into an `sl₂`-triple `(h, e, f)`
-commuting with `s`. -/
 theorem LieAlgebra.exists_commuting_isSl2Triple_of_isSemisimple_ad_of_isNilpotent_ad
     {s e : L} (hs : (ad K L s).IsSemisimple) (hse : ⁅s, e⁆ = 0)
     (he : _root_.IsNilpotent (ad K L e)) (he0 : e ≠ 0) :
@@ -698,8 +643,6 @@ theorem LieAlgebra.exists_commuting_isSl2Triple_of_isSemisimple_ad_of_isNilpoten
 
 end CentralizerReductive
 
-/-! ### 5. Coupled inner automorphism group `LieModule.innerAutGroup` -/
-
 namespace LieModule
 
 section InnerAutGroup
@@ -709,19 +652,16 @@ open LinearMap.GeneralLinearGroup
 variable (K L V : Type*) [Field K] [CharZero K] [LieRing L] [LieAlgebra K L]
   [AddCommGroup V] [Module K V] [LieRingModule L V] [LieModule K L V]
 
-/-- The element `exp (toEnd K L V x)` in `GL(K, V)` associated to a nilpotent module action. -/
 @[expose] noncomputable def expToEndGL (x : L) (hxV : _root_.IsNilpotent (toEnd K L V x)) :
     LinearMap.GeneralLinearGroup K V :=
   let _ : Algebra ℚ (Module.End K V) := Algebra.compHom (Module.End K V) (algebraMap ℚ K)
   TauCeti.nilpotentExpUnit hxV
 
-/-- The element `exp (ad K L x)` in `GL(K, L)` associated to an `ad`-nilpotent element. -/
 @[expose] noncomputable def expAdGL (x : L) (hxL : _root_.IsNilpotent (LieAlgebra.ad K L x)) :
     LinearMap.GeneralLinearGroup K L :=
   let _ : LieAlgebra ℚ L := TauCeti.ratLieAlgebra K L
   ofLinearEquiv (TauCeti.expAd x hxL.exists_pow_apply_eq_zero).toLinearEquiv
 
-/-- Underlying endomorphism of `LieModule.expToEndGL`. -/
 theorem coe_expToEndGL (x : L) (hxV : _root_.IsNilpotent (toEnd K L V x)) :
     let _ : Algebra ℚ (Module.End K V) := Algebra.compHom (Module.End K V) (algebraMap ℚ K)
     ((expToEndGL K L V x hxV : LinearMap.GeneralLinearGroup K V) : Module.End K V) =
@@ -729,40 +669,33 @@ theorem coe_expToEndGL (x : L) (hxV : _root_.IsNilpotent (toEnd K L V x)) :
   let _ : Algebra ℚ (Module.End K V) := Algebra.compHom (Module.End K V) (algebraMap ℚ K)
   exact TauCeti.coe_nilpotentExpUnit hxV
 
-/-- Action of `LieModule.expToEndGL` on a module vector `v : V`. -/
 theorem expToEndGL_smul (x : L) (hxV : _root_.IsNilpotent (toEnd K L V x)) (v : V) :
     let _ : Algebra ℚ (Module.End K V) := Algebra.compHom (Module.End K V) (algebraMap ℚ K)
     expToEndGL K L V x hxV • v = _root_.IsNilpotent.exp (toEnd K L V x) v := by
   let _ : Algebra ℚ (Module.End K V) := Algebra.compHom (Module.End K V) (algebraMap ℚ K)
   exact congrArg (fun f : Module.End K V ↦ f v) (coe_expToEndGL K L V x hxV)
 
-/-- Underlying endomorphism of `LieModule.expAdGL`. -/
 theorem coe_expAdGL (x : L) (hxL : _root_.IsNilpotent (LieAlgebra.ad K L x)) :
     let _ : LieAlgebra ℚ L := TauCeti.ratLieAlgebra K L
     ((expAdGL K L x hxL : LinearMap.GeneralLinearGroup K L) : Module.End K L) =
       (TauCeti.expAd x hxL.exists_pow_apply_eq_zero).toLinearMap :=
   rfl
 
-/-- Action of `LieModule.expAdGL` on a Lie algebra element `y : L`. -/
 theorem expAdGL_smul (x : L) (hxL : _root_.IsNilpotent (LieAlgebra.ad K L x)) (y : L) :
     let _ : LieAlgebra ℚ L := TauCeti.ratLieAlgebra K L
     expAdGL K L x hxL • y = TauCeti.expAd x hxL.exists_pow_apply_eq_zero y :=
   rfl
 
-/-- The coupled inner automorphism group of a Lie algebra `L` and module `V`: the subgroup of
-`GL(L) × GL(V)` generated by `(exp (ad x), exp (toEnd x))`. -/
 def innerAutGroup :
     Subgroup (LinearMap.GeneralLinearGroup K L × LinearMap.GeneralLinearGroup K V) :=
   Subgroup.closure {p | ∃ x : L, ∃ hxL : _root_.IsNilpotent (LieAlgebra.ad K L x),
     ∃ hxV : _root_.IsNilpotent (toEnd K L V x), (expAdGL K L x hxL, expToEndGL K L V x hxV) = p}
 
-/-- Definitional characterization of `LieModule.innerAutGroup`. -/
 theorem innerAutGroup_def : innerAutGroup K L V =
     Subgroup.closure {p | ∃ x : L, ∃ hxL : _root_.IsNilpotent (LieAlgebra.ad K L x),
       ∃ hxV : _root_.IsNilpotent (toEnd K L V x),
         (expAdGL K L x hxL, expToEndGL K L V x hxV) = p} := (rfl)
 
-/-- The bundled subtype of `LieModule.innerAutGroup K L V`. -/
 abbrev InnerAutGroup : Type _ := ↥(innerAutGroup K L V)
 
 variable {K L V}
@@ -777,12 +710,10 @@ private theorem fst_mem_intLieAlgebra (u : InnerAutGroup K L V) :
 
 namespace InnerAutGroup
 
-/-- The Lie algebra automorphism `L ≃ₗ⁅K⁆ L` given by the first component of `u`. -/
 noncomputable def adAct (u : InnerAutGroup K L V) : L ≃ₗ⁅K⁆ L :=
   let _ : LieAlgebra ℚ L := TauCeti.ratLieAlgebra K L
   TauCeti.intLieAlgebraLieEquiv ⟨u.1.1, fst_mem_intLieAlgebra u⟩
 
-/-- The linear automorphism `V ≃ₗ[K] V` given by the second component of `u`. -/
 def modAct (u : InnerAutGroup K L V) : V ≃ₗ[K] V := u.1.2.toLinearEquiv
 
 theorem adAct_apply (u : InnerAutGroup K L V) (x : L) :
@@ -815,8 +746,6 @@ theorem modAct_apply (u : InnerAutGroup K L V) (v : V) :
 @[simp, grind =] theorem modAct_inv (u : InnerAutGroup K L V) : modAct u⁻¹ = (modAct u).symm :=
   LinearEquiv.ext fun _ ↦ rfl
 
-/-- Equivariance of the coupled inner automorphism group:
-`modAct u ⁅x, v⁆ = ⁅adAct u x, modAct u v⁆`. -/
 theorem modAct_lie (u : InnerAutGroup K L V) (x : L) (v : V) :
     modAct u ⁅x, v⁆ = ⁅adAct u x, modAct u v⁆ := by
   rw [adAct_apply, modAct_apply, modAct_apply]
@@ -859,8 +788,6 @@ theorem modAct_lie (u : InnerAutGroup K L V) (x : L) (v : V) :
     have h := hp (p.1⁻¹ • x) (p.2⁻¹ • v)
     rw [smul_inv_smul, smul_inv_smul] at h; rw [← h, inv_smul_smul]
 
-/-- Kernel transport under the coupled inner automorphism group:
-`ker (toEnd (adAct u x)) = (ker (toEnd x)).map (modAct u)`. -/
 theorem ker_toEnd_adAct (u : InnerAutGroup K L V) (x : L) :
     LinearMap.ker (toEnd K L V (adAct u x)) =
       (LinearMap.ker (toEnd K L V x)).map (modAct u).toLinearMap := by
@@ -869,7 +796,6 @@ theorem ker_toEnd_adAct (u : InnerAutGroup K L V) (x : L) :
       rw [map_zero, modAct_lie, (modAct u).apply_symm_apply, hv]), (modAct u).apply_symm_apply v⟩,
     fun ⟨w, hw, h⟩ ↦ by rw [← h, ← modAct_lie, hw, map_zero]⟩
 
-/-- Generator of `LieModule.InnerAutGroup K L V` for `x : L` acting nilpotently on `L` and `V`. -/
 noncomputable def exp (x : L) (hxL : _root_.IsNilpotent (LieAlgebra.ad K L x))
     (hxV : _root_.IsNilpotent (toEnd K L V x)) : InnerAutGroup K L V :=
   ⟨(expAdGL K L x hxL, expToEndGL K L V x hxV), Subgroup.subset_closure ⟨x, hxL, hxV, rfl⟩⟩
@@ -882,13 +808,10 @@ noncomputable def exp (x : L) (hxL : _root_.IsNilpotent (LieAlgebra.ad K L x))
     (hxV : _root_.IsNilpotent (toEnd K L V x)) (v : V) :
     modAct (exp x hxL hxV) v = expToEndGL K L V x hxV • v := (rfl)
 
-/-- For a Killing Lie algebra `L` and finite-dimensional module `V` over a characteristic-zero
-field `K`, any `ad`-nilpotent element `x : L` yields `expOfAdNilpotent x hx : InnerAutGroup`. -/
 noncomputable def expOfAdNilpotent [LieAlgebra.IsKilling K L] [FiniteDimensional K V]
     (x : L) (hx : _root_.IsNilpotent (LieAlgebra.ad K L x)) : InnerAutGroup K L V :=
   exp x hx (TauCeti.isNilpotent_toEnd_of_isNilpotent_ad hx)
 
-/-- Definitional characterization of `LieModule.InnerAutGroup.expOfAdNilpotent`. -/
 theorem expOfAdNilpotent_def [LieAlgebra.IsKilling K L] [FiniteDimensional K V]
     (x : L) (hx : _root_.IsNilpotent (LieAlgebra.ad K L x)) :
     expOfAdNilpotent (V := V) x hx =
@@ -908,18 +831,15 @@ end InnerAutGroup
 end InnerAutGroup
 end LieModule
 
-/-! ### 6. Non-vacuity witnesses -/
 section Witnesses
 open LieAlgebra LieModule
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-/-- Non-vacuity witness for `LieAlgebra.reductiveProjCenter` on `Matrix (Fin 2) (Fin 2) ℚ`. -/
 theorem LieAlgebra.reductiveProjCenter_gl_fin_two_one :
     (reductiveProjCenter ℚ (Matrix (Fin 2) (Fin 2) ℚ) 1 : Matrix (Fin 2) (Fin 2) ℚ) = 1 := by
   simpa using congrArg Subtype.val
     (reductiveProjCenter_of_mem_center (TauCeti.one_mem_center_matrix ℚ (Fin 2)))
 
-/-- Non-vacuity witness for `LieAlgebra.reductiveProjDerived` on `Matrix (Fin 2) (Fin 2) ℚ`. -/
 theorem LieAlgebra.reductiveProjDerived_gl_fin_two_single :
     (reductiveProjDerived ℚ (Matrix (Fin 2) (Fin 2) ℚ)
       (Matrix.single (0 : Fin 2) 1 (1 : ℚ)) : Matrix (Fin 2) (Fin 2) ℚ) =
@@ -931,7 +851,6 @@ theorem LieAlgebra.reductiveProjDerived_gl_fin_two_single :
     decide
   simpa using congrArg Subtype.val (reductiveProjDerived_of_mem_derivedSeries hmem)
 
-/-- Non-vacuity witness for `LieModule.idealInvariantSubmodule` on `Matrix (Fin 2) (Fin 2) ℚ`. -/
 theorem LieModule.idealInvariantSubmodule_gl_fin_two_ne_bot :
     (1 : Matrix (Fin 2) (Fin 2) ℚ) ∈ idealInvariantSubmodule (R := ℚ)
         (M := Matrix (Fin 2) (Fin 2) ℚ) (derivedSeries ℚ (Matrix (Fin 2) (Fin 2) ℚ) 1) ∧
@@ -947,7 +866,6 @@ theorem LieModule.idealInvariantSubmodule_gl_fin_two_ne_bot :
   have h0 := congrFun (congrFun (h _ hmem) 1) 1
   simp [LieRing.of_associative_ring_bracket, Matrix.mul_apply, Matrix.single] at h0
 
-/-- Non-vacuity witness for commuting `sl₂`-triples in `sl (Fin 2) ℚ`. -/
 theorem LieAlgebra.exists_commuting_isSl2Triple_sl_fin_two_witness :
     ∃ h f : SpecialLinear.sl (Fin 2) ℚ,
       ⁅(0 : SpecialLinear.sl (Fin 2) ℚ), h⁆ = 0 ∧

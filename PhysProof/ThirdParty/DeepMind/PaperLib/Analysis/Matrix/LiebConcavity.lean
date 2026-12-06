@@ -21,49 +21,7 @@ import TauCeti.Analysis.Matrix.Kronecker
 import TauCeti.Analysis.Matrix.PosDef
 import TauCeti.Analysis.Matrix.Spectrum
 
-/-!
-# Trace Exponential Convexity, Joint Convexity of Relative Entropy, and Lieb's Concavity Theorem
-
-For Hermitian and positive definite matrices over an `RCLike` field `𝕜` ($\mathbb{R}$ or
-$\mathbb{C}$), with explicit real specializations to `Matrix n n ℝ`, this module proves:
-convexity and Loewner monotonicity of the trace exponential via Klein's inequality; operator
-monotonicity of `cfc Real.log` via `PosDef.inv_le_inv`; the Matrix Bernstein MGF quadratic bound;
-joint convexity of relative entropy via `quadOverLin` on `ρ ⊗ₖ 1` and `s • (ρ ⊗ₖ 1) + 1 ⊗ₖ σᵀ`;
-Lieb's concavity theorem; finite-sum and Bochner-integral Jensen corollaries; and `2 × 2` witnesses.
-
-## Main declarations
-
-- `convexOn_re_trace_exp`, `convexOn_trace_exp_real`, `convexOn_trace_exp_isSymm_real`,
-  `convexOn_trace_exp_sub_one_real`, `re_trace_exp_le_of_le`, `trace_exp_le_of_le_real`.
-- `one_add_le_exp_of_isHermitian`, `monotoneOn_cfc_log`, `cfc_log_le_cfc_log_of_le`,
-  `exp_smul_le_one_add_add_sq_of_isHermitian`, `exp_smul_le_one_add_add_sq`.
-- `convexOn_re_relativeEntropy_posDef`, `jointConvex_re_relativeEntropy_posDef`,
-  `jointConvex_relativeEntropy_posDef`.
-- `concaveOn_re_trace_exp_add_cfc_log`, `concaveOn_trace_exp_add_cfc_log_real`,
-  `finset_sum_weight_re_trace_exp_add_cfc_log_le`, `finset_sum_weight_re_trace_exp_add_le`,
-  `finset_sum_weight_trace_exp_add_le`, `integral_exp_mem_Icc_real`, `posDef_integral_exp_real`,
-  `integral_trace_exp_add_le_real`.
-- `lieb_concavity_witness_fin_two`, `exp_smul_le_witness_fin_two`,
-  `not_exp_smul_le_of_mul_ge_three_fin_two`, `not_exp_le_exp_of_le_fin_two`.
-
-## Source correspondence
-
-- `\label{thm:an-matrix-trace-exp}`: `convexOn_re_trace_exp`, `convexOn_trace_exp_real`,
-  `convexOn_trace_exp_isSymm_real`, `convexOn_trace_exp_sub_one_real`, `re_trace_exp_le_of_le`,
-  `trace_exp_le_of_le_real`.
-- `\label{thm:an-matrix-log-exp-order}`: `one_add_le_exp_of_isHermitian`, `monotoneOn_cfc_log`,
-  `cfc_log_le_cfc_log_of_le`, `exp_smul_le_one_add_add_sq_of_isHermitian`,
-  `exp_smul_le_one_add_add_sq`.
-- `\label{thm:an-matrix-joint-convex-entropy}`: `convexOn_re_relativeEntropy_posDef`,
-  `jointConvex_re_relativeEntropy_posDef`, `jointConvex_relativeEntropy_posDef`.
-- `\label{thm:an-matrix-lieb-concavity}`: `concaveOn_re_trace_exp_add_cfc_log`,
-  `concaveOn_trace_exp_add_cfc_log_real`, `finset_sum_weight_re_trace_exp_add_cfc_log_le`,
-  `finset_sum_weight_re_trace_exp_add_le`, `finset_sum_weight_trace_exp_add_le`,
-  `integral_exp_mem_Icc_real`, `posDef_integral_exp_real`, `integral_trace_exp_add_le_real`.
-- `\label{rem:an-matrix-lieb-witnesses}`: `lieb_concavity_witness_fin_two`,
-  `exp_smul_le_witness_fin_two`, `not_exp_smul_le_of_mul_ge_three_fin_two`,
-  `not_exp_le_exp_of_le_fin_two`.
--/
+/-! Trace Exponential Convexity, Joint Convexity of Relative Entropy, and Lieb's Concavity Theorem. -/
 
 public section
 
@@ -73,8 +31,6 @@ open Filter MeasureTheory NormedSpace Set Topology
 open scoped ComplexOrder InnerProductSpace Kronecker MatrixOrder
 
 namespace Matrix
-
-/-! ### Internal Helpers -/
 
 private def vecOne (n 𝕜 : Type*) [DecidableEq n] [Zero 𝕜] [One 𝕜] : n × n → 𝕜 :=
   fun p ↦ if p.1 = p.2 then 1 else 0
@@ -175,15 +131,12 @@ section Main
 
 variable {𝕜 n : Type*} [RCLike 𝕜] [Fintype n] [DecidableEq n]
 
-/-! ### Convexity and Monotonicity of the Trace Exponential -/
-
 private lemma klein_posDef {ρ σ : Matrix n n 𝕜} (hρ : ρ.PosDef) (hσ : σ.PosDef) :
     RCLike.re ρ.trace - RCLike.re σ.trace ≤
       RCLike.re (ρ * (cfc Real.log ρ - cfc Real.log σ)).trace := by
   have h := hρ.posSemidef.re_trace_sub_trace_le_relativeEntropy hσ.posSemidef
   rw [relativeEntropy_of_posDef hσ, EReal.coe_le_coe_iff, map_sub] at h; exact h
 
-/-- Convexity of `H ↦ RCLike.re (NormedSpace.exp H).trace` on Hermitian matrices via Klein. -/
 theorem convexOn_re_trace_exp :
     ConvexOn ℝ {H : Matrix n n 𝕜 | H.IsHermitian} (fun H ↦ RCLike.re (exp H).trace) := by
   refine ⟨fun A hA B hB a b _ _ _ ↦ (isHermitian_smul_real hA a).add (isHermitian_smul_real hB b),
@@ -205,18 +158,15 @@ theorem convexOn_re_trace_exp :
     rw [← add_mul, hab, one_mul]
   change RCLike.re ρ.trace ≤ a * RCLike.re (exp A).trace + b * RCLike.re (exp B).trace; linarith
 
-/-- Real specialization of `convexOn_re_trace_exp` on `{H : Matrix n n ℝ | H.IsHermitian}`. -/
 theorem convexOn_trace_exp_real :
     ConvexOn ℝ {H : Matrix n n ℝ | H.IsHermitian} (fun H ↦ (exp H).trace) := by
   simpa only [RCLike.re_to_real] using (convexOn_re_trace_exp (𝕜 := ℝ) (n := n))
 
-/-- Real specialization of `convexOn_re_trace_exp` on symmetric matrices `{H | H.IsSymm}`. -/
 theorem convexOn_trace_exp_isSymm_real :
     ConvexOn ℝ {H : Matrix n n ℝ | H.IsSymm} (fun H ↦ (exp H).trace) :=
   (show {H : Matrix n n ℝ | H.IsSymm} = {H : Matrix n n ℝ | H.IsHermitian} by
     ext H; exact isHermitian_iff_isSymm.symm) ▸ convexOn_trace_exp_real
 
-/-- Real convexity of `H ↦ (NormedSpace.exp H - 1).trace` on symmetric matrices. -/
 theorem convexOn_trace_exp_sub_one_real :
     ConvexOn ℝ {H : Matrix n n ℝ | H.IsSymm} (fun H ↦ (exp H - 1).trace) := by
   have h := convexOn_trace_exp_isSymm_real (n := n)
@@ -224,7 +174,6 @@ theorem convexOn_trace_exp_sub_one_real :
     fun H ↦ (exp H).trace - (1 : Matrix n n ℝ).trace by ext H; exact trace_sub _ _) ▸
     h.add (concaveOn_const _ h.1).neg
 
-/-- **Loewner monotonicity of the trace exponential** on Hermitian matrices. -/
 theorem re_trace_exp_le_of_le {A B : Matrix n n 𝕜} (hA : A.IsHermitian) (hab : A ≤ B) :
     RCLike.re (exp A).trace ≤ RCLike.re (exp B).trace := by
   have hBA : (B - A).PosSemidef := Matrix.le_iff.mp hab
@@ -242,13 +191,10 @@ theorem re_trace_exp_le_of_le {A B : Matrix n n 𝕜} (hA : A.IsHermitian) (hab 
         (hBA.eigenvalues_nonneg j)) (sq_nonneg _)
   linarith
 
-/-- Real specialization of Loewner monotonicity of the trace exponential for symmetric matrices. -/
 theorem trace_exp_le_of_le_real {A B : Matrix n n ℝ} (hA : A.IsSymm) (hab : A ≤ B) :
     (exp A).trace ≤ (exp B).trace := by
   simpa only [RCLike.re_to_real] using
     re_trace_exp_le_of_le (𝕜 := ℝ) (isHermitian_iff_isSymm.mpr hA) hab
-
-/-! ### Operator Monotonicity of Logarithm and Exponential Comparison Bounds -/
 
 private lemma cfc_real_exp_eq_exp {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     cfc Real.exp A = exp A := by
@@ -260,7 +206,6 @@ private lemma smul_one_eq_cfc_const {A : Matrix n n 𝕜} (hA : A.IsHermitian) (
     c • (1 : Matrix n n 𝕜) = cfc (fun _ : ℝ ↦ c) A := by
   rw [cfc_const c A hA.isSelfAdjoint, Algebra.algebraMap_eq_smul_one]
 
-/-- Operator exponential lower bound: `1 + A ≤ NormedSpace.exp A` for every Hermitian matrix `A`. -/
 theorem one_add_le_exp_of_isHermitian {A : Matrix n n 𝕜} (hA : A.IsHermitian) : 1 + A ≤ exp A := by
   have hfin := A.finite_real_spectrum
   rw [← cfc_real_exp_eq_exp hA, show (1 : Matrix n n 𝕜) + A = cfc (fun x : ℝ ↦ 1 + x) A by
@@ -287,7 +232,6 @@ private lemma cfc_inv_add_eq {A : Matrix n n 𝕜} (hA : A.PosDef) {t : ℝ} (ht
   rw [hA.isHermitian.spectrum_real_eq_range_eigenvalues] at hx; obtain ⟨i, rfl⟩ := hx
   exact mul_inv_cancel₀ (ne_of_gt (add_pos_of_nonneg_of_pos ht (hA.eigenvalues_pos i)))
 
-/-- Operator monotonicity of `cfc Real.log` on `{A | A.PosDef}` (over `ℝ` and `ℂ`). -/
 theorem monotoneOn_cfc_log :
     MonotoneOn (cfc Real.log : Matrix n n 𝕜 → Matrix n n 𝕜) {A | A.PosDef} := by
   intro A hA B hB hab; rw [Matrix.le_iff]
@@ -331,7 +275,6 @@ theorem monotoneOn_cfc_log :
     simp only [g, sub_mulVec, dotProduct_sub, map_sub] at hnn ⊢; linarith
   linarith
 
-/-- Operator monotonicity of `cfc Real.log`: if `A.PosDef` and `A ≤ B`, then `log A ≤ log B`. -/
 theorem cfc_log_le_cfc_log_of_le {A B : Matrix n n 𝕜} (hA : A.PosDef) (hab : A ≤ B) :
     cfc Real.log A ≤ cfc Real.log B :=
   monotoneOn_cfc_log hA (show B.PosDef by
@@ -379,7 +322,6 @@ private lemma abs_mem_spectrum_le_norm {X : Matrix n n 𝕜} (hX : X.IsHermitian
   rw [hX.l2_opNorm_eq_norm_eigenvalues]; exact norm_le_pi_norm hX.eigenvalues i
 
 open scoped Matrix.Norms.L2Operator in
-/-- **Matrix Bernstein MGF inequality** for Hermitian matrices (`‖X‖ ≤ b`, `0 ≤ θ`, `θ * b < 3`). -/
 theorem exp_smul_le_one_add_add_sq_of_isHermitian {X : Matrix n n 𝕜} (hX : X.IsHermitian)
     {b θ : ℝ} (hXb : ‖X‖ ≤ b) (hθ : 0 ≤ θ) (hθb : θ * b < 3) :
     exp (θ • X) ≤ 1 + θ • X + (θ ^ 2 / (2 * (1 - θ * b / 3))) • X ^ 2 := by
@@ -398,13 +340,10 @@ theorem exp_smul_le_one_add_add_sq_of_isHermitian {X : Matrix n n 𝕜} (hX : X.
     ((abs_mem_spectrum_le_norm hX hx).trans hXb) hθ hθb) (hfin.continuousOn _) (hfin.continuousOn _)
 
 open scoped Matrix.Norms.L2Operator in
-/-- **Matrix Bernstein MGF inequality** for real symmetric matrices. -/
 theorem exp_smul_le_one_add_add_sq {X : Matrix n n ℝ} (hX : X.IsSymm)
     {b θ : ℝ} (hXb : ‖X‖ ≤ b) (hθ : 0 ≤ θ) (hθb : θ * b < 3) :
     exp (θ • X) ≤ 1 + θ • X + (θ ^ 2 / (2 * (1 - θ * b / 3))) • X ^ 2 :=
   exp_smul_le_one_add_add_sq_of_isHermitian (isHermitian_iff_isSymm.mpr hX) hXb hθ hθb
-
-/-! ### Joint Convexity of Quantum Relative Entropy -/
 
 private lemma map_star_mul_eq_one {A B : Matrix n n 𝕜} (h : A * B = 1) :
     A.map star * B.map star = 1 := by
@@ -572,7 +511,6 @@ private lemma relEntIntegrand_convex_step {ρ₁ ρ₂ σ₁ σ₂ : Matrix n n 
       (1 - b) * q X₁ Y₁ + b * q X₂ Y₂ := by dsimp only [q]; linarith
   linarith
 
-/-- **Joint convexity of quantum relative entropy** on positive definite pairs (real-valued). -/
 theorem jointConvex_re_relativeEntropy_posDef {ρ₁ ρ₂ σ₁ σ₂ : Matrix n n 𝕜}
     (hρ₁ : ρ₁.PosDef) (hρ₂ : ρ₂.PosDef) (hσ₁ : σ₁.PosDef) (hσ₂ : σ₂.PosDef)
     {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
@@ -596,7 +534,6 @@ theorem jointConvex_re_relativeEntropy_posDef {ρ₁ ρ₂ σ₁ σ₂ : Matrix 
     rw [intervalIntegral.integral_add ((hint hρ₁ hσ₁).const_mul a) ((hint hρ₂ hσ₂).const_mul b),
       intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul])
 
-/-- `ConvexOn` form of joint convexity of quantum relative entropy on positive definite pairs. -/
 theorem convexOn_re_relativeEntropy_posDef :
     ConvexOn ℝ ({ρ : Matrix n n 𝕜 | ρ.PosDef} ×ˢ {σ : Matrix n n 𝕜 | σ.PosDef})
       (fun p : Matrix n n 𝕜 × Matrix n n 𝕜 ↦
@@ -605,7 +542,6 @@ theorem convexOn_re_relativeEntropy_posDef :
     fun ⟨_, _⟩ ⟨hρ₁, hσ₁⟩ ⟨_, _⟩ ⟨hρ₂, hσ₂⟩ _ _ ha hb hab ↦
       jointConvex_re_relativeEntropy_posDef hρ₁ hρ₂ hσ₁ hσ₂ ha hb hab⟩
 
-/-- **Joint convexity of `Matrix.relativeEntropy` (`EReal`-valued)** on positive definite pairs. -/
 theorem jointConvex_relativeEntropy_posDef {ρ₁ ρ₂ σ₁ σ₂ : Matrix n n 𝕜}
     (hρ₁ : ρ₁.PosDef) (hρ₂ : ρ₂.PosDef) (hσ₁ : σ₁.PosDef) (hσ₂ : σ₂.PosDef)
     {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
@@ -615,9 +551,6 @@ theorem jointConvex_relativeEntropy_posDef {ρ₁ ρ₂ σ₁ σ₂ : Matrix n n
     relativeEntropy_of_posDef hσ₁, relativeEntropy_of_posDef hσ₂]
   exact_mod_cast jointConvex_re_relativeEntropy_posDef hρ₁ hρ₂ hσ₁ hσ₂ ha hb hab
 
-/-! ### Lieb's Concavity Theorem -/
-
-/-- **Lieb's concavity theorem:** `X ↦ RCLike.re (exp (H + cfc Real.log X)).trace` is concave. -/
 theorem concaveOn_re_trace_exp_add_cfc_log {H : Matrix n n 𝕜} (hH : H.IsHermitian) :
     ConcaveOn ℝ {X : Matrix n n 𝕜 | X.PosDef}
       (fun X ↦ RCLike.re (exp (H + cfc Real.log X)).trace) := by
@@ -648,15 +581,11 @@ theorem concaveOn_re_trace_exp_add_cfc_log {H : Matrix n n 𝕜} (hH : H.IsHermi
     simp only [ρ, trace_add, trace_smul, map_add, RCLike.smul_re]
   change a * RCLike.re ρ₁.trace + b * RCLike.re ρ₂.trace ≤ RCLike.re σ.trace; linarith
 
-/-- Real specialization of Lieb's concavity theorem for symmetric `H : Matrix n n ℝ`. -/
 theorem concaveOn_trace_exp_add_cfc_log_real {H : Matrix n n ℝ} (hH : H.IsSymm) :
     ConcaveOn ℝ {X : Matrix n n ℝ | X.PosDef} (fun X ↦ (exp (H + cfc Real.log X)).trace) := by
   simpa only [RCLike.re_to_real] using
     concaveOn_re_trace_exp_add_cfc_log (𝕜 := ℝ) (isHermitian_iff_isSymm.mpr hH)
 
-/-! ### Finite-Sum and Probabilistic Jensen Corollaries -/
-
-/-- Finite weighted sum form of Lieb's concavity theorem over positive definite matrices. -/
 theorem finset_sum_weight_re_trace_exp_add_cfc_log_le {ι : Type*} (s : Finset ι)
     {H : Matrix n n 𝕜} (hH : H.IsHermitian) {w : ι → ℝ} {X : ι → Matrix n n 𝕜}
     (hw : ∀ i ∈ s, 0 ≤ w i) (hw1 : ∑ i ∈ s, w i = 1) (hX : ∀ i ∈ s, (X i).PosDef) :
@@ -664,7 +593,6 @@ theorem finset_sum_weight_re_trace_exp_add_cfc_log_le {ι : Type*} (s : Finset �
       RCLike.re (exp (H + cfc Real.log (∑ i ∈ s, w i • X i))).trace :=
   (concaveOn_re_trace_exp_add_cfc_log hH).le_map_sum hw hw1 hX
 
-/-- Finite weighted sum form of Lieb's concavity theorem for Hermitian matrices `Z i`. -/
 theorem finset_sum_weight_re_trace_exp_add_le {ι : Type*} (s : Finset ι)
     {H : Matrix n n 𝕜} (hH : H.IsHermitian) {w : ι → ℝ} {Z : ι → Matrix n n 𝕜}
     (hw : ∀ i ∈ s, 0 ≤ w i) (hw1 : ∑ i ∈ s, w i = 1) (hZ : ∀ i ∈ s, (Z i).IsHermitian) :
@@ -674,7 +602,6 @@ theorem finset_sum_weight_re_trace_exp_add_le {ι : Type*} (s : Finset ι)
     (finset_sum_weight_re_trace_exp_add_cfc_log_le s hH hw hw1 (X := fun i ↦ exp (Z i))
       fun i hi ↦ (hZ i hi).posDef_exp)
 
-/-- Real finite weighted sum form of Lieb's concavity theorem for symmetric `H` and `Z i`. -/
 theorem finset_sum_weight_trace_exp_add_le {ι : Type*} (s : Finset ι)
     {H : Matrix n n ℝ} (hH : H.IsSymm) {w : ι → ℝ} {Z : ι → Matrix n n ℝ}
     (hw : ∀ i ∈ s, 0 ≤ w i) (hw1 : ∑ i ∈ s, w i = 1) (hZ : ∀ i ∈ s, (Z i).IsSymm) :
@@ -722,7 +649,6 @@ private lemma integrable_exp_real {Z : Ω → Matrix n n ℝ} (hZm : AEMeasurabl
     (Real.exp b) (by filter_upwards [hZs, hZb] with ω hs hb; exact
       norm_exp_le_of_isHermitian (isHermitian_iff_isSymm.mpr hs) hb)
 
-/-- The Bochner integral `∫ ω, NormedSpace.exp (Z ω) ∂μ` lies in `[exp (-b) • 1, exp b • 1]`. -/
 theorem integral_exp_mem_Icc_real {Z : Ω → Matrix n n ℝ} (hZm : AEMeasurable Z μ)
     (hZs : ∀ᵐ ω ∂μ, (Z ω).IsSymm) {b : ℝ} (hZb : ∀ᵐ ω ∂μ, ‖Z ω‖ ≤ b) :
     (∫ ω, exp (Z ω) ∂μ) ∈ Set.Icc (Real.exp (-b) • (1 : Matrix n n ℝ)) (Real.exp b • 1) :=
@@ -731,14 +657,12 @@ theorem integral_exp_mem_Icc_real {Z : Ω → Matrix n n ℝ} (hZm : AEMeasurabl
       exp_mem_Icc_of_norm_le (isHermitian_iff_isSymm.mpr hs) hb)
     (integrable_exp_real hZm hZs hZb)
 
-/-- The Bochner integral `∫ ω, NormedSpace.exp (Z ω) ∂μ` is positive definite. -/
 theorem posDef_integral_exp_real {Z : Ω → Matrix n n ℝ} (hZm : AEMeasurable Z μ)
     (hZs : ∀ᵐ ω ∂μ, (Z ω).IsSymm) {b : ℝ} (hZb : ∀ᵐ ω ∂μ, ‖Z ω‖ ≤ b) :
     (∫ ω, exp (Z ω) ∂μ).PosDef := by
   simpa only [add_sub_cancel] using (PosDef.one.smul (Real.exp_pos (-b))).add_posSemidef
     (Matrix.le_iff.mp (integral_exp_mem_Icc_real hZm hZs hZb).1)
 
-/-- **Probabilistic Lieb concavity inequality (Jensen form)** for bounded symmetric matrices. -/
 theorem integral_trace_exp_add_le_real {H : Matrix n n ℝ} (hH : H.IsSymm)
     {Z : Ω → Matrix n n ℝ} (hZm : AEMeasurable Z μ)
     (hZs : ∀ᵐ ω ∂μ, (Z ω).IsSymm) {b : ℝ} (hZb : ∀ᵐ ω ∂μ, ‖Z ω‖ ≤ b) :
@@ -777,8 +701,6 @@ end IntegralLieb
 
 end Main
 
-/-! ### Concrete `2 × 2` Positive and Negative Witnesses -/
-
 section Witnesses
 
 private def mat2 (a b c d : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
@@ -808,7 +730,6 @@ private lemma mat2_posSemidef {a b d : ℝ} (ha : 0 < a) (hdet : b ^ 2 ≤ a * d
       (a * x 0 + b * x 1) ^ 2 + (a * d - b ^ 2) * (x 1) ^ 2 := by ring
   nlinarith [sq_nonneg (a * x 0 + b * x 1), mul_nonneg (sub_nonneg.mpr hdet) (sq_nonneg (x 1))]
 
-/-- Positive `2 × 2` witness for Lieb's concavity theorem with non-commuting symmetric matrices. -/
 theorem lieb_concavity_witness_fin_two :
     ∃ (H X₁ X₂ : Matrix (Fin 2) (Fin 2) ℝ),
       H.IsSymm ∧ X₁.PosDef ∧ X₂.PosDef ∧ H * X₁ ≠ X₁ * H ∧
@@ -824,7 +745,6 @@ theorem lieb_concavity_witness_fin_two :
         hX₂ (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)⟩
 
 open scoped Matrix.Norms.L2Operator in
-/-- Positive `2 × 2` witness for Matrix Bernstein MGF inequality on Pauli `X = [[0,1],[1,0]]`. -/
 theorem exp_smul_le_witness_fin_two :
     ∃ X : Matrix (Fin 2) (Fin 2) ℝ, X.IsSymm ∧ X 0 1 ≠ 0 ∧ ‖X‖ ≤ 1 ∧
       exp ((1 : ℝ) • X) ≤
@@ -839,7 +759,6 @@ theorem exp_smul_le_witness_fin_two :
     exp_smul_le_one_add_add_sq mat2_isSymm hnorm zero_le_one (by norm_num)⟩
 
 open scoped Matrix.Norms.L2Operator in
-/-- Sharpness witness for `θ * b < 3` in `exp_smul_le_one_add_add_sq` at `X = 1, b = 1, θ = 4`. -/
 theorem not_exp_smul_le_of_mul_ge_three_fin_two :
     let X : Matrix (Fin 2) (Fin 2) ℝ := 1
     X.IsSymm ∧ ‖X‖ ≤ 1 ∧ ¬ (exp ((4 : ℝ) • X) ≤
@@ -856,7 +775,6 @@ theorem not_exp_smul_le_of_mul_ge_three_fin_two :
     mul_one, one_mul, Pi.single_eq_same, smul_eq_mul] at hdiag
   norm_num [X] at hdiag; linarith [Real.exp_pos 4]
 
-/-- Negative witness: `A = [[0, 2], [2, 0]] ≤ B = [[4, 0], [0, 1]]`, yet `¬ (exp A ≤ exp B)`. -/
 theorem not_exp_le_exp_of_le_fin_two :
     ∃ A B : Matrix (Fin 2) (Fin 2) ℝ,
       A.IsSymm ∧ B.IsSymm ∧ A * B ≠ B * A ∧ A ≤ B ∧ ¬ (exp A ≤ exp B) := by

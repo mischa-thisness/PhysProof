@@ -29,35 +29,7 @@ import PhysProof.ThirdParty.DeepMind.QuantumSpinKMS.AnalyticBound
 import PhysProof.ThirdParty.DeepMind.QuantumSpinKMS.WlogShift
 import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 
-/-!
-# Local Indistinguishability Uniformly in Temperature
-
-Local indistinguishability (LI) for weakly interacting gapped quantum spin systems on `ℤ^D`,
-uniformly in the inverse temperature `β ≥ 0` and finite volumes `Λ' ⊆ Λ`, matching Theorem
-`thm:LI` (`eq:thm-LI`) and Section 3.6 (`sec:proof-LI`, including `thm:LI_swap`) of
-`arXiv:2508.15907v1`.
-
-## Main declarations
-
-* Truncated interaction and Gibbs identity (`sec:proof-LI`): `vTrunc`, `vTrunc_def`,
-  `vTrunc_eq_of_mem_interior`, `isHermitian_vTrunc`, `V_vTrunc_eq`, `H_vTrunc_eq`,
-  `gibbsExp_truncated_eq`, `gibbsExp_vTrunc_eq`.
-* LI swapping cancellation (`thm:LI_swap`): `thm_LI_swap` (verbatim event `E(Y, (Λ')°)`) and
-  `thm_LI_swap_boundary` (sharper boundary event `E'(Y, Λ° \ (Λ')°)`).
-* Non-positive interaction estimate and explicit constants: `thm_LI_of_nonpos`, `liA`, `liC1`,
-  `liC2`, `liXi`, `liA_mem_Ioo`, `liC1_pos`, `liC2_pos`, `liXi_pos`.
-* Main theorems (`thm:LI`, `eq:thm-LI`): `thm_LI_explicit`, `thm_LI`.
-
-## Source correspondence
-
-Formalizes `arXiv:2508.15907v1`:
-* Section 2.2 (`thm:LI`, `eq:thm-LI`);
-* Section 3.6 (`sec:proof-LI`, `thm:LI_swap`).
-
-## Formalization Notes
-
-None.
--/
+/-! Local Indistinguishability Uniformly in Temperature — Local indistinguishability (LI) for weakly interacting gapped quantum spin systems on `ℤ^D`,. -/
 
 public section
 
@@ -65,8 +37,6 @@ namespace Papers.arxiv_2508_15907
 
 open Matrix Finset
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
-
-/-! ### 1. Truncated Interaction and Gibbs State Factorization (`sec:proof-LI`) -/
 
 section TruncatedGibbs
 
@@ -84,27 +54,22 @@ private lemma inclusion_real_smul {A B : Finset (Lattice D)} (h : A ⊆ B)
     TauCeti.QuantumSpin.inclusion h (c • M) = c • TauCeti.QuantumSpin.inclusion h M := by
   rw [← Complex.coe_smul, ← Complex.coe_smul, map_smul]
 
-/-- Truncated interaction supported inside `Λ'`: equals `v x` for `x ∈ regionInterior R Λ'`
-(i.e. `B_R(x) ⊆ Λ'`) and `0` otherwise (`sec:proof-LI`). -/
 def vTrunc (R : ℕ) (Λ' : Finset (Lattice D))
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (x : Lattice D) :
     LocalAlg (latticeBall R x) q :=
   if x ∈ regionInterior R Λ' then v x else 0
 
-/-- Definitional expansion of `vTrunc`. -/
 theorem vTrunc_def (R : ℕ) (Λ' : Finset (Lattice D))
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (x : Lattice D) :
     vTrunc R Λ' v x = if x ∈ regionInterior R Λ' then v x else 0 :=
   (rfl)
 
-/-- Inside `regionInterior R Λ'`, `vTrunc` agrees identically with `v`. -/
 theorem vTrunc_eq_of_mem_interior (R : ℕ) (Λ' : Finset (Lattice D))
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) {x : Lattice D}
     (hx : x ∈ regionInterior R Λ') :
     vTrunc R Λ' v x = v x := by
   simp [vTrunc_def, hx]
 
-/-- `vTrunc` preserves Hermiticity of interaction terms. -/
 theorem isHermitian_vTrunc {R : ℕ} {Λ' : Finset (Lattice D)}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
     (hv : ∀ x, (v x).IsHermitian) (x : Lattice D) :
@@ -113,7 +78,6 @@ theorem isHermitian_vTrunc {R : ℕ} {Λ' : Finset (Lattice D)}
   · exact hv x
   · exact Matrix.isHermitian_zero
 
-/-- The interaction sum `V R (vTrunc R Λ' v) Λ` coincides with `ι_{Λ'→Λ}(V R v Λ')`. -/
 theorem V_vTrunc_eq (R : ℕ) {Λ' Λ : Finset (Lattice D)} (hΛ' : Λ' ⊆ Λ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) :
     V R (vTrunc R Λ' v) Λ = TauCeti.QuantumSpin.inclusion hΛ' (V R v Λ') := by
@@ -131,16 +95,12 @@ theorem V_vTrunc_eq (R : ℕ) {Λ' Λ : Finset (Lattice D)} (hΛ' : Λ' ⊆ Λ)
     (fun x _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_attach _ _, x.2⟩)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
-/-- The truncated Hamiltonian `H R h (vTrunc R Λ' v) Λ` equals `H^0_Λ + ι_{Λ'→Λ}(V_{Λ'})`. -/
 theorem H_vTrunc_eq (R : ℕ) {Λ' Λ : Finset (Lattice D)} (hΛ' : Λ' ⊆ Λ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) :
     H R h (vTrunc R Λ' v) Λ = H0 h Λ + TauCeti.QuantumSpin.inclusion hΛ' (V R v Λ') := by
   rw [H_def, V_vTrunc_eq R hΛ' v]
 
-/-- Gibbs expectation equality for any truncated Hamiltonian
-`H R hT vT Λ = H^0_Λ + ι_{Λ'→Λ}(V_{Λ'})` on observables supported inside `Y ⊆ Λ' ⊆ Λ`
-(`sec:proof-LI`). -/
 theorem gibbsExp_truncated_eq [NeZero q] (R : ℕ)
     (h hT : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v vT : (x : Lattice D) → LocalAlg (latticeBall R x) q)
@@ -175,7 +135,6 @@ theorem gibbsExp_truncated_eq [NeZero q] (R : ℕ)
       (Finset.union_sdiff_of_subset hΛ'),
     ← Z0_def, mul_div_mul_right _ _ (Z0_ne_zero hh (Λ \ Λ') β)]
 
-/-- Specialized truncated Gibbs state identity for `vTrunc R Λ' v` (`sec:proof-LI`). -/
 theorem gibbsExp_vTrunc_eq [NeZero q] (R : ℕ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q)
@@ -197,8 +156,6 @@ private lemma gibbsExp_congr_H [NeZero q] (R : ℕ)
   rw [gibbsExp_eq_trace_mul_div, gibbsExp_eq_trace_mul_div, Z_def, Z_def, heq]
 
 end TruncatedGibbs
-
-/-! ### 2. Local Indistinguishability Swapping Theorems (`thm:LI_swap`) -/
 
 section LISwapping
 
@@ -298,10 +255,6 @@ private lemma thm_LI_swap_of_event (R : ℕ) (h : Lattice D → Matrix (Fin q) (
     hI'_split, hJ'_split, hcongrI, hcongrJ]
   ring
 
-/-- **Theorem `thm:LI_swap`** (`arXiv:2508.15907v1`, Section 3.6): for any two interactions
-`v₁, v₂` agreeing on `regionInterior R Λ'`, restricting the product of cluster expansions to
-configurations whose supercluster containing `Y` lies inside `(Λ')°` (`E(Y, (Λ')°)`) is
-invariant under swapping `v₁` and `v₂`. -/
 theorem thm_LI_swap (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     {v₁ v₂ : (x : Lattice D) → LocalAlg (latticeBall R x) q} (β : ℝ)
     (Λ Λ' Y : Finset (Lattice D)) (hYconn : IsRConnected R Y)
@@ -318,10 +271,6 @@ theorem thm_LI_swap (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
   thm_LI_swap_of_event R h β Λ Y hYconn hy₀ (fun S₁ ↦ S₁ ⊆ regionInterior R Λ')
     (fun _ hS₁ x hx _ ↦ hv x (hS₁ hx)) B
 
-/-- Sharper boundary swapping theorem for local indistinguishability: the swapping cancellation
-already holds on the larger event `E'(Y, Λ° \ (Λ')°)` that the supercluster containing `Y` is
-disjoint from `Λ° \ (Λ')°`, ensuring every surviving cluster reaches within distance `R` of
-`Λ \ Λ'`. -/
 theorem thm_LI_swap_boundary (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     {v₁ v₂ : (x : Lattice D) → LocalAlg (latticeBall R x) q} (β : ℝ)
     (Λ Λ' Y : Finset (Lattice D)) (hYconn : IsRConnected R Y)
@@ -344,8 +293,6 @@ theorem thm_LI_swap_boundary (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q)
       exact Finset.disjoint_left.mp hdisj hx (Finset.mem_sdiff.mpr ⟨hxΛ, hnot⟩)) B
 
 end LISwapping
-
-/-! ### 3. Supercluster Grouping, Boundary Size Lower Bound, and Non-Positive LI Bound -/
 
 section NonPosLI
 
@@ -544,8 +491,6 @@ private lemma sum_surviving_eq_sum_superclusters (R : ℕ) [DecidablePred (IsRCo
   refine Finset.sum_congr rfl fun I₀ _ ↦ ?_
   rw [← Finset.sum_attach (regionInterior R Λ).powerset]
 
-/-- Local indistinguishability estimate for two non-positive, relatively `a`-form-bounded
-interactions `v₁, v₂` agreeing on `regionInterior R Λ'` (`sec:proof-LI`). -/
 theorem thm_LI_of_nonpos [NeZero q] (R : ℕ) {a : ℝ} (ha0 : 0 < a) (ha1 : a < 1)
     (hrC : 2 * (2 * a * (q : ℝ) ^ ((2 * R + 1) ^ D)) *
       (1 + 2 * a * (q : ℝ) ^ ((2 * R + 1) ^ D)) * rConnCountConst D R < 1)
@@ -772,50 +717,39 @@ theorem thm_LI_of_nonpos [NeZero q] (R : ℕ) {a : ℝ} (ha0 : 0 < a) (ha1 : a <
 
 end NonPosLI
 
-/-! ### 4. Explicit Constants and Main Theorem (`thm:LI`, `eq:thm-LI`) -/
-
 section MainTheorem
 
-/-- Explicit relative form-bound threshold `a = 1 / (32 q^{(2R+1)^D} C_{D,R})` for local
-indistinguishability (`thm:LI`), matching the threshold for decay of correlations. -/
 noncomputable def liA (D q R : ℕ) : ℝ :=
   1 / (32 * (q : ℝ) ^ ((2 * R + 1) ^ D) * rConnCountConst D R)
 
-/-- Definitional expansion of `liA`. -/
 theorem liA_def (D q R : ℕ) :
     liA D q R = 1 / (32 * (q : ℝ) ^ ((2 * R + 1) ^ D) * rConnCountConst D R) :=
   (rfl)
 
-/-- Explicit prefactor `C₁` for local indistinguishability (`thm:LI`). -/
 noncomputable def liC1 (D q R : ℕ) : ℝ :=
   let p := 4 * liA D q R * (q : ℝ) ^ ((2 * R + 1) ^ D)
   2 / (1 - 2 * p * (1 + p) * rConnCountConst D R)
 
-/-- Definitional expansion of `liC1`. -/
 theorem liC1_def (D q R : ℕ) :
     liC1 D q R =
       2 / (1 - 2 * (4 * liA D q R * (q : ℝ) ^ ((2 * R + 1) ^ D)) *
         (1 + 4 * liA D q R * (q : ℝ) ^ ((2 * R + 1) ^ D)) * rConnCountConst D R) :=
   (rfl)
 
-/-- Explicit volume-exponent constant `C₂` for local indistinguishability (`thm:LI`). -/
 noncomputable def liC2 (D q R : ℕ) : ℝ :=
   let p := 4 * liA D q R * (q : ℝ) ^ ((2 * R + 1) ^ D)
   Real.log ((1 + p) / (2 * p))
 
-/-- Definitional expansion of `liC2`. -/
 theorem liC2_def (D q R : ℕ) :
     liC2 D q R =
       Real.log ((1 + 4 * liA D q R * (q : ℝ) ^ ((2 * R + 1) ^ D)) /
         (2 * (4 * liA D q R * (q : ℝ) ^ ((2 * R + 1) ^ D)))) :=
   (rfl)
 
-/-- Explicit correlation length `ξ_LI` for local indistinguishability (`thm:LI`). -/
 noncomputable def liXi (D q R : ℕ) : ℝ :=
   let p := 4 * liA D q R * (q : ℝ) ^ ((2 * R + 1) ^ D)
   (2 * (max R 1 : ℝ)) / (-Real.log (2 * p * (1 + p) * rConnCountConst D R))
 
-/-- Definitional expansion of `liXi`. -/
 theorem liXi_def (D q R : ℕ) :
     liXi D q R =
       (2 * (max R 1 : ℝ)) /
@@ -845,7 +779,6 @@ private lemma li_theta_lt_one (D q R : ℕ) [NeZero q] :
     field_simp [hCpos.ne']; ring
   rw [heq]; linarith
 
-/-- The relative form-bound threshold `liA D q R` lies in `(0, 1)`. -/
 theorem liA_mem_Ioo (D q R : ℕ) [NeZero q] : liA D q R ∈ Set.Ioo (0 : ℝ) 1 := by
   rw [Set.mem_Ioo, liA_def]
   have hq1 : (1 : ℝ) ≤ (q : ℝ) ^ ((2 * R + 1) ^ D) := by
@@ -853,11 +786,9 @@ theorem liA_mem_Ioo (D q R : ℕ) [NeZero q] : liA D q R ∈ Set.Ioo (0 : ℝ) 1
   have hC1 : 1 ≤ rConnCountConst D R := one_le_rConnCountConst D R
   exact ⟨by positivity, (div_lt_one (by positivity)).mpr (by nlinarith)⟩
 
-/-- Positivity of `liC1 D q R`. -/
 theorem liC1_pos (D q R : ℕ) [NeZero q] : 0 < liC1 D q R := by
   rw [liC1_def]; exact div_pos two_pos (sub_pos.mpr (li_theta_lt_one D q R))
 
-/-- Positivity of `liC2 D q R`. -/
 theorem liC2_pos (D q R : ℕ) [NeZero q] : 0 < liC2 D q R := by
   rw [liC2_def, li_p_eq D q R]
   have hC1 : 1 ≤ rConnCountConst D R := one_le_rConnCountConst D R
@@ -867,7 +798,6 @@ theorem liC2_pos (D q R : ℕ) [NeZero q] : 0 < liC2 D q R := by
     rw [div_le_div_iff₀ (by positivity) (by norm_num : (0 : ℝ) < 8)]; linarith
   linarith [show (0 : ℝ) < 1 / (8 * rConnCountConst D R) by positivity]
 
-/-- Positivity of `liXi D q R`. -/
 theorem liXi_pos (D q R : ℕ) [NeZero q] : 0 < liXi D q R := by
   rw [liXi_def]
   have hθ_pos :
@@ -876,9 +806,6 @@ theorem liXi_pos (D q R : ℕ) [NeZero q] : 0 < liXi D q R := by
     rw [li_p_eq D q R]; have := rConnCountConst_pos D R; positivity
   exact div_pos (by positivity) (neg_pos.mpr (Real.log_neg hθ_pos (li_theta_lt_one D q R)))
 
-/-- **Theorem `thm:LI` (`eq:thm-LI`) with explicit constants**: local indistinguishability
-uniformly in inverse temperature `β ≥ 0` and finite volumes `Λ' ⊆ Λ`, stated with the explicit
-constants `liA`, `liC1`, `liC2`, `liXi`. -/
 theorem thm_LI_explicit (D q R : ℕ) [NeZero q]
     (Λ Λ' : Finset (Lattice D)) (hΛ' : Λ' ⊆ Λ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
@@ -949,9 +876,6 @@ theorem thm_LI_explicit (D q R : ℕ) [NeZero q]
     rw [mul_comm (liC2 D q R) (#Y : ℝ), Real.exp_nat_mul, liC2_def, Real.exp_log (by positivity)]
   simpa only [hp_eq, ← liC1_def, ← liXi_def, hexpY] using hbound
 
-/-- **Theorem `thm:LI` (`eq:thm-LI`)** (`arXiv:2508.15907v1`, Section 2.2): local
-indistinguishability of finite-volume Gibbs states uniformly in inverse temperature `β ≥ 0` and
-regions `Λ' ⊆ Λ`. -/
 theorem thm_LI (D q R : ℕ) [NeZero q] :
     ∃ a ∈ Set.Ioo (0 : ℝ) 1, ∃ C₁ > (0 : ℝ), ∃ C₂ > (0 : ℝ), ∃ ξ > (0 : ℝ),
       ∀ (Λ Λ' : Finset (Lattice D)) (hΛ' : Λ' ⊆ Λ)

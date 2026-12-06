@@ -2,14 +2,7 @@ import PhysProof.Algebra.LieGroup.E8GeckCompactCartan
 import Mathlib.Topology.Instances.AddCircle.Real
 import Mathlib.Algebra.BigOperators.Pi
 
-/-!
-# An actual eight-circle subgroup of the compact E8 automorphism group
-
-Whole-algebra determination by the compact simple-root planes is proved before
-using their rotations to establish periods. The integral period lattice is exactly
-(2 pi Z)^8. Its eight-circle quotient is a faithful continuous closed embedding
-into the actual connected compact E8 automorphism group.
--/
+/-! Whole-algebra determination by the compact simple-root planes is before using their rotations to establish periods. -/
 
 noncomputable section
 namespace PhysProof.E8GeckCompactTorus
@@ -19,9 +12,7 @@ open E8GeckCompactExponential E8GeckCompactComplexification E8GeckCompactCartan
 open TensorProduct
 open scoped TensorProduct Topology Matrix
 
--- The named tensor Lie instances reduce to Mathlib's scalar-extension instances.
 set_option backward.isDefEq.respectTransparency false in
-/-- Extend an actual compact Lie endomorphism complex-linearly. -/
 def complexHom (f : Compact →ₗ⁅ℝ⁆ Compact) : CompactComplex →ₗ⁅ℂ⁆ CompactComplex where
   __ := f.toLinearMap.baseChange ℂ
   map_lie' {x y} := by
@@ -41,7 +32,6 @@ def complexHom (f : Compact →ₗ⁅ℝ⁆ Compact) : CompactComplex →ₗ⁅�
 @[simp] theorem complexHom_tmul (f : Compact →ₗ⁅ℝ⁆ Compact) (z : ℂ) (x : Compact) :
     complexHom f (z ⊗ₜ[ℝ] x) = z ⊗ₜ[ℝ] f x := rfl
 
-/-- Conjugate through the earned complex Lie equivalence, not a real linear equivalence. -/
 def splitEnd (f : Compact →ₗ⁅ℝ⁆ Compact) : SplitComplex →ₗ⁅ℂ⁆ SplitComplex :=
   lieEquivalence.toLieHom.comp ((complexHom f).comp lieEquivalence.symm.toLieHom)
 
@@ -56,9 +46,7 @@ theorem symmetric_generator_image (z : ℂ) (i : base.support) :
   change forward _ = _
   simp only [compactSymmetricGenerator, forward_element, tmul_zero, zero_add]
 
--- Unfold the named scalar-extension instances when matching Lie-hom coercions.
 set_option backward.isDefEq.respectTransparency false in
-/-- Fixing the two actual real axes fixes each split Chevalley generator after complexification. -/
 theorem splitEnd_fixes_generators (f : Compact →ₗ⁅ℝ⁆ Compact)
     (hX : ∀ i, f (compactSkewGenerator i) = compactSkewGenerator i)
     (hY : ∀ i, f (compactSymmetricGenerator i) = compactSymmetricGenerator i)
@@ -95,9 +83,7 @@ theorem splitEnd_fixes_generators (f : Compact →ₗ⁅ℝ⁆ Compact)
   have hh := congrArg (fun v => ((1 : ℂ) ⊗ₜ[ℝ] generators.e i) - v) hm
   simpa only [sub_sub_cancel] using hh
 
--- Match the named tensor bracket with the underlying scalar-extension bracket.
 set_option backward.isDefEq.respectTransparency false in
-/-- The actual split-generator theorem extends this equality to every real split vector. -/
 theorem splitEnd_fixes_real (f : Compact →ₗ⁅ℝ⁆ Compact)
     (hX : ∀ i, f (compactSkewGenerator i) = compactSkewGenerator i)
     (hY : ∀ i, f (compactSymmetricGenerator i) = compactSymmetricGenerator i)
@@ -127,7 +113,6 @@ theorem splitEnd_fixes_real (f : Compact →ₗ⁅ℝ⁆ Compact)
       rw [LieAlgebra.ExtendScalars.bracket_tmul, one_mul]
     rw [ht, (splitEnd f).map_lie, hx, hy]
 
-/-- The compact simple-root axes determine an actual endomorphism on the entire algebra. -/
 theorem determined_by_simple_planes (f : Compact →ₗ⁅ℝ⁆ Compact)
     (hX : ∀ i, f (compactSkewGenerator i) = compactSkewGenerator i)
     (hY : ∀ i, f (compactSymmetricGenerator i) = compactSymmetricGenerator i) :
@@ -147,8 +132,6 @@ theorem determined_by_simple_planes (f : Compact →ₗ⁅ℝ⁆ Compact)
   have hz : ((1 : ℂ) ⊗ₜ[ℝ] (f x-x)) = 0 := by rw [tmul_sub, ht, sub_self]
   exact sub_eq_zero.mp ((Module.FaithfullyFlat.one_tmul_eq_zero_iff ℝ Compact _).mp hz)
 
-
-/-- Actual action transported only between the two named copies of the compact algebra. -/
 def compactAction (g : IdentityAut) : Compact ≃ₗ⁅ℝ⁆ Compact :=
   toCompact.symm.trans ((lieEquiv g.val).trans toCompact)
 
@@ -174,7 +157,6 @@ theorem compactAction_faithful (g h : IdentityAut)
   rw [toCompact.symm_apply_apply] at hh
   exact toCompact.injective hh
 
-/-- The coordinate basis is the actual simple-coroot basis, with its fixed ordering. -/
 theorem coordinates_single (i : Fin 8) (t : ℝ) :
     coordinates (Pi.single i t) = t • generators.h' (baseIndex i) := by
   have hu : coordinates (Pi.single i 1) = generators.h' (baseIndex i) := by
@@ -191,7 +173,6 @@ theorem coordinates_single (i : Fin 8) (t : ℝ) :
     · simp [h]
   rw [hs, map_smul, hu]
 
-/-- The coordinate exponential agrees with the already proved actual coroot curve. -/
 theorem compactAction_single (i : Fin 8) (t : ℝ) (x : Compact) :
     compactAction (cartanExp (Pi.single i t)) x =
       cartanAction (generators.h' (baseIndex i)) t x := by
@@ -205,8 +186,6 @@ theorem compactAction_single (i : Fin 8) (t : ℝ) (x : Compact) :
       (toCompact.symm x))
   rw [expOperator, continuousOperator_inner]
 
-
-/-- The actual angle on a simple root plane in simple-coroot coordinates. -/
 def angle (a : Fin 8 → ℝ) (j : base.support) : ℝ :=
   ∑ i, (generators.A j (baseIndex i) : ℝ) * a i
 
@@ -219,7 +198,6 @@ theorem angle_single (i : Fin 8) (t : ℝ) (j : base.support) :
   classical
   simp [angle, Pi.single_apply]
 
-/-- Both axes, with their orientation, are included in a plane rotation certificate. -/
 def Rotates (g : IdentityAut) (j : base.support) (t : ℝ) : Prop :=
   compactAction g (compactSkewGenerator j) =
     Real.cos t • compactSkewGenerator j + Real.sin t • compactSymmetricGenerator j ∧
@@ -236,7 +214,6 @@ theorem rotates_mul {g h : IdentityAut} {j : base.support} {s t : ℝ}
       Real.cos_add, Real.sin_add]
     module
 
-/-- Every real coordinate vector has its full action on all eight simple root planes. -/
 theorem cartanExp_rotates (a : Fin 8 → ℝ) (j : base.support) :
     Rotates (cartanExp a) j (angle a j) := by
   classical
@@ -250,7 +227,6 @@ theorem cartanExp_rotates (a : Fin 8 → ℝ) (j : base.support) :
     exact ⟨(compactAction_single i t _).trans (rotation_skew _ j t),
       (compactAction_single i t _).trans (rotation_symmetric _ j t)⟩
 
-/-- Equality on an actual root plane forces the cosine coefficient to be one. -/
 theorem root_plane_coefficient (j : base.support) (c s : ℝ)
     (h : c • compactSkewGenerator j + s • compactSymmetricGenerator j =
       compactSkewGenerator j) : c = 1 := by
@@ -270,14 +246,11 @@ theorem root_plane_coefficient (j : base.support) (c s : ℝ)
     rw [sub_smul, one_smul, hk, sub_self]
   exact sub_eq_zero.mp ((smul_eq_zero.mp hz).resolve_right hn)
 
-
-/-- Root angles use the actual integral E8 Cartan matrix. -/
 theorem angle_matrix (a : Fin 8 → ℝ) (j : Fin 8) :
     angle a (baseIndex j) = (E8CartanGeometry.cartan *ᵥ a) j := by
   simp only [angle, actual_cartan_matrix, Matrix.mulVec, dotProduct,
     E8CartanGeometry.cartan, Matrix.map_apply]
 
-/-- The integral adjugate really is an inverse, using the proved E8 determinant one. -/
 theorem integer_inverse : CartanMatrix.E₈.adjugate * CartanMatrix.E₈ = 1 := by
   rw [Matrix.adjugate_mul, E8CartanGeometry.integer_det, one_smul]
 
@@ -287,11 +260,9 @@ theorem real_inverse :
     (CartanMatrix.E₈.map (Int.castRingHom ℝ)) = 1
   rw [← Matrix.map_mul, integer_inverse, Matrix.map_one _ (map_zero _) (map_one _)]
 
-/-- The concrete lattice of full turns in the eight simple-coroot coordinates. -/
 def PeriodLattice (a : Fin 8 → ℝ) : Prop :=
   ∃ n : Fin 8 → ℤ, ∀ i, a i = (n i : ℝ) * (2 * Real.pi)
 
-/-- Every identity parameter is an integral full turn in every coordinate. -/
 theorem period_of_identity (a : Fin 8 → ℝ) (ha : cartanExp a = 1) : PeriodLattice a := by
   have hc (j : Fin 8) : Real.cos (angle a (baseIndex j)) = 1 := by
     have h := (cartanExp_rotates a (baseIndex j)).1
@@ -315,7 +286,6 @@ theorem period_of_identity (a : Fin 8 → ℝ) (ha : cartanExp a = 1) : PeriodLa
   rw [← hc] at hv
   exact hv.trans (mul_comm _ _)
 
-/-- Integral full turns fix the entire algebra, not only the displayed root planes. -/
 theorem identity_of_period (a : Fin 8 → ℝ) (ha : PeriodLattice a) : cartanExp a = 1 := by
   obtain ⟨n, hn⟩ := ha
   have hp (j : base.support) :
@@ -341,11 +311,9 @@ theorem identity_of_period (a : Fin 8 → ℝ) (ha : PeriodLattice a) : cartanEx
   rw [compactAction_one]
   exact determined_by_simple_planes (compactAction (cartanExp a)).toLieHom hX hY x
 
-/-- The actual exponential kernel is exactly the integral eight-dimensional period lattice. -/
 theorem cartanExp_eq_one_iff (a : Fin 8 → ℝ) : cartanExp a = 1 ↔ PeriodLattice a :=
   ⟨period_of_identity a, identity_of_period a⟩
 
-/-- Full coordinate turns are actual identities on the entire compact group action. -/
 theorem full_turn (i : Fin 8) : cartanExp (Pi.single i (2*Real.pi)) = 1 := by
   apply identity_of_period
   refine ⟨Pi.single i 1, ?_⟩
@@ -354,20 +322,16 @@ theorem full_turn (i : Fin 8) : cartanExp (Pi.single i (2*Real.pi)) = 1 := by
   · subst j; simp
   · simp [h]
 
-/-- A half-turn of the adjacent coroot is genuinely nonidentity. -/
 theorem half_turn_ne_one : cartanExp (Pi.single 2 Real.pi) ≠ 1 := by
   intro h
   have he := compactAction_single 2 Real.pi (compactSkewGenerator (baseIndex 0))
   rw [h, compactAction_one] at he
   exact adjacent_half_turn_control.2 he.symm
 
-
-/-- The actual product of eight real circles, each with period 2 pi. -/
 abbrev Torus := Fin 8 → AddCircle (2*Real.pi)
 
 local instance : Fact (0 < 2*Real.pi) := ⟨by positivity⟩
 
-/-- Coordinate quotient map onto the eight circles. -/
 def projection (a : Fin 8 → ℝ) : Torus := fun i => (a i : AddCircle (2*Real.pi))
 
 theorem projection_openQuotient : IsOpenQuotientMap projection :=
@@ -383,7 +347,6 @@ theorem projection_add (a b : Fin 8 → ℝ) : projection (a+b) = projection a +
 
 theorem projection_sub (a b : Fin 8 → ℝ) : projection (a-b) = projection a - projection b := rfl
 
-/-- The same explicit lattice is the kernel of the genuine circle quotient. -/
 theorem projection_eq_zero_iff (a : Fin 8 → ℝ) : projection a = 0 ↔ PeriodLattice a := by
   constructor
   · intro h
@@ -399,7 +362,6 @@ theorem projection_eq_zero_iff (a : Fin 8 → ℝ) : projection a = 0 ↔ Period
     apply (AddCircle.coe_eq_zero_iff _).mpr
     exact ⟨n i, by simpa only [zsmul_eq_mul] using (hn i).symm⟩
 
-/-- Equality of actual automorphisms is precisely equality in the eight-circle quotient. -/
 theorem cartanExp_eq_iff (a b : Fin 8 → ℝ) :
     cartanExp a = cartanExp b ↔ projection a = projection b := by
   have he : cartanExp (a-b)*cartanExp b = cartanExp a := by
@@ -413,13 +375,11 @@ theorem cartanExp_eq_iff (a b : Fin 8 → ℝ) :
       rw [← he, h, one_mul]
   rw [heq, cartanExp_eq_one_iff, ← projection_eq_zero_iff, projection_sub, sub_eq_zero]
 
-/-- A chosen representative is only an algebraic device; its continuity is not assumed. -/
 def representative (t : Torus) : Fin 8 → ℝ := (projection_surjective t).choose
 
 theorem projection_representative (t : Torus) : projection (representative t) = t :=
   (projection_surjective t).choose_spec
 
-/-- The actual group map on eight circles, well defined by the proved exact kernel. -/
 def torusMap (t : Torus) : IdentityAut := cartanExp (representative t)
 
 theorem torusMap_projection (a : Fin 8 → ℝ) : torusMap (projection a) = cartanExp a := by
@@ -440,14 +400,12 @@ theorem torusMap_injective : Function.Injective torusMap := by
   have he := (cartanExp_eq_iff (representative s) (representative t)).mp h
   simpa only [projection_representative] using he
 
-/-- Continuity follows through the open quotient map, with no continuous representative. -/
 theorem continuous_torusMap : Continuous torusMap := by
   apply projection_openQuotient.continuous_comp_iff.mp
   have he : torusMap ∘ projection = cartanExp := funext torusMap_projection
   rw [he]
   exact continuous_cartanExp
 
-/-- A faithful homomorphism from the actual product of eight circles. -/
 def torusHom : Multiplicative Torus →* IdentityAut where
   toFun t := torusMap t.toAdd
   map_one' := torusMap_zero
@@ -457,15 +415,12 @@ theorem torusHom_injective : Function.Injective torusHom := torusMap_injective
 
 theorem continuous_torusHom : Continuous torusHom := continuous_torusMap
 
-/-- The torus is a closed embedded subgroup of the actual connected compact E8 group. -/
 theorem torus_closedEmbedding : Topology.IsClosedEmbedding torusHom :=
   continuous_torusHom.isClosedEmbedding torusHom_injective
 
-/-- The image carries exactly the eight-circle topology. -/
 def torusHomeomorph : Multiplicative Torus ≃ₜ Set.range torusHom :=
   torus_closedEmbedding.isEmbedding.toHomeomorph
 
-/-- Every actual Cartan exponential lies in the embedded torus, and conversely. -/
 theorem torus_range : Set.range torusHom = Set.range cartanExp := by
   ext g
   constructor
@@ -474,16 +429,12 @@ theorem torus_range : Set.range torusHom = Set.range cartanExp := by
   · rintro ⟨a, rfl⟩
     exact ⟨Multiplicative.ofAdd (projection a), torusMap_projection a⟩
 
-/-- The descended map preserves the previously detected nonidentity half-turn. -/
 theorem torus_half_turn_control :
     torusHom (Multiplicative.ofAdd (projection (Pi.single 2 Real.pi))) ≠ 1 := by
   change torusMap (projection (Pi.single 2 Real.pi)) ≠ 1
   rw [torusMap_projection]
   exact half_turn_ne_one
 
-#check determined_by_simple_planes
-#check torusHom
-#check torus_closedEmbedding
 assert_pure_kernel complexHom
 assert_pure_kernel complexHom_tmul
 assert_pure_kernel splitEnd
@@ -538,12 +489,4 @@ assert_pure_kernel torus_closedEmbedding
 assert_pure_kernel torusHomeomorph
 assert_pure_kernel torus_range
 assert_pure_kernel torus_half_turn_control
-#print axioms determined_by_simple_planes
-#print axioms cartanExp_rotates
-#print axioms cartanExp_eq_one_iff
-#print axioms full_turn
-#print axioms torusHom_injective
-#print axioms continuous_torusHom
-#print axioms torus_closedEmbedding
-#print axioms torus_half_turn_control
 end PhysProof.E8GeckCompactTorus

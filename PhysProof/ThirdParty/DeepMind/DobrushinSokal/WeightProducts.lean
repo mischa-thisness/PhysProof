@@ -27,52 +27,13 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
 import Mathlib.Topology.Instances.ENNReal.Lemmas
 
-/-!
-# Weight-Finiteness Equivalences and Dobrushin-Sokal Infinite Product Estimates
-
-This module establishes the analytical properties of $r$-finite reference volumes and of the
-extended-real infinite products governing the multi-body Dobrushin-Sokal and polymer convergence
-criteria from `arXiv:2606.29404v1`, proved under standard Lean axioms.
-
-## Main declarations
-
-* `Papers.«arxiv-2606.29404».isWeightFinite_iff_summable`,
-  `isWeightFinite_iff_tprod_one_add_lt_top`, `isWeightFinite_iff_tsum_neg_log_lt_top`,
-  `IsWeightFinite.tprod_one_sub_pos`, `IsWeightFinite.tprod_one_add_eq_tsum_finsetPow`,
-  `IsWeightFinite.tprod_one_add_eq_tsum_finsetPow_complex`, `tprod_coe_finset`,
-  `tprod_coe_finset_eq_finsetPow`:
-  equivalences of weight-finiteness with real summability, finite infinite products
-  $(1 + r)^\Lambda$, logarithmic sums $-\log(1 - r)[\Lambda] = \log(1 + \alpha)[\Lambda]$, and
-  subset-monomial series.
-* `Papers.«arxiv-2606.29404».one_le_condMaxFactor`, `one_le_dobrushinFactor`, `one_le_gammaProd`,
-  `multipliable_dobrushinFactor`, `gammaProd_eq_iSup`, `dobrushinProd_eq_mul_gammaProd`,
-  `prod_powerset_mul_tsum_condMaxFactor_eq_tprod`, `tprod_condMaxFactor_le_dobrushinProd`,
-  `tendsto_gammaProd_of_dominated`, `gammaProd_iInf_eq_iInf_gammaProd`:
-  unconditional multipliability, hypergraph expansion, conditioning monotonicity, and dominated
-  convergence of `condMaxFactor`, `dobrushinProd`, and `gammaProd` in $\overline{\mathbb R}_+$.
-* `Papers.«arxiv-2606.29404».dobrushinFactor_eq_of_one_le`, `local_stability_le_dobrushinProd`,
-  `dobrushinProd_const_inv_le_dobrushinR`, `gammaProd_le_expENNReal_potentialNormSite`,
-  `one_sub_inv_gammaProd_le`:
-  simplification for $A \ge 1$, local stability estimate, uniform-activity optimization bound, and
-  exponential convexity bounds via $D_A$.
-
-## Source correspondence
-
-* `arXiv:2606.29404v1`, Subsections 2.4--2.5 (lines 227--240, 276--316), Subsections 2.7--2.8
-  (lines 384--401, 430--456), Subsection 4.5 (lines 1054--1080), and Section 5 (lines 1190--1197).
-
-## Formalization notes
-
-None.
--/
+/-! Weight-Finiteness Equivalences and Dobrushin-Sokal Infinite Product Estimates — This module establishes the analytical properties of $r$-finite reference volumes and of the. -/
 
 public section
 
 namespace Papers.arxiv_2606_29404
 
 open scoped ENNReal NNReal
-
-/-! ### 1. Weight-Finiteness Equivalences and Volume Products/Sums -/
 
 private def finsetSubsetEquiv {X : Type*} (Λ : Set X) :
     {S : Finset X // (S : Set X) ⊆ Λ} ≃ Finset Λ where
@@ -126,64 +87,48 @@ private lemma ofReal_tprod_one_add_of_summable_nonneg {ι : Type*} {f : ι → �
     ENNReal.ofReal_tsum_of_nonneg hsp0 hsp]
   exact tsum_congr fun _ ↦ ENNReal.ofReal_prod_of_nonneg fun i _ ↦ hf0 i
 
-/-- Nonnegativity of a weight function on a $w$-finite reference volume. -/
 lemma IsWeightFinite.nonneg {X : Type*} {w : X → ℝ} {Λ : Set X} (h : IsWeightFinite w Λ)
     {x : X} (hx : x ∈ Λ) : 0 ≤ w x :=
   (isWeightFinite_iff.mp h).1 x hx
 
-/-- A $w$-finite reference volume has summable real restriction $x \mapsto w(x)$ on $\Lambda$. -/
 theorem IsWeightFinite.summable {X : Type*} {w : X → ℝ} {Λ : Set X} (h : IsWeightFinite w Λ) :
     Summable (fun x : Λ ↦ w x.1) := by
   rcases isWeightFinite_iff.mp h with ⟨hw0, hlt⟩
   exact (ENNReal.summable_toReal hlt.ne).congr fun x ↦ ENNReal.toReal_ofReal (hw0 x.1 x.2)
 
-/-- For a nonnegative weight on $\Lambda$, $w$-finiteness is equivalent to real summability on
-$\Lambda$. -/
 theorem isWeightFinite_iff_summable {X : Type*} {w : X → ℝ} {Λ : Set X} (hw : ∀ x ∈ Λ, 0 ≤ w x) :
     IsWeightFinite w Λ ↔ Summable (fun x : Λ ↦ w x.1) :=
   ⟨IsWeightFinite.summable, fun hs ↦ isWeightFinite_iff.mpr ⟨hw, hs.tsum_ofReal_lt_top⟩⟩
 
-/-- Under the Dobrushin-Sokal parameter relation, $r$-finiteness of $\Lambda$ is equivalent to
-summability of $r$ on $\Lambda$. -/
 theorem IsDobrushinPair.isWeightFinite_iff_summable {X : Type*} {r α : X → ℝ}
     (hp : IsDobrushinPair r α) (Λ : Set X) :
     IsWeightFinite r Λ ↔ Summable (fun x : Λ ↦ r x.1) :=
   Papers.arxiv_2606_29404.isWeightFinite_iff_summable fun x _ ↦ hp.r_nonneg x
 
-/-- Coercion identity identifying $\mathrm{ofReal}(\sum_{x \in \Lambda} w(x))$ with the
-extended-real sum when $\Lambda$ is $w$-finite. -/
 theorem IsWeightFinite.ofReal_tsum {X : Type*} {w : X → ℝ} {Λ : Set X} (h : IsWeightFinite w Λ) :
     ENNReal.ofReal (∑' x : Λ, w x.1) = ∑' x : Λ, ENNReal.ofReal (w x.1) :=
   ENNReal.ofReal_tsum_of_nonneg (fun x ↦ h.nonneg x.2) h.summable
 
-/-- Multipliability of $1 + r$ on an $r$-finite reference volume $\Lambda$. -/
 theorem IsWeightFinite.multipliable_one_add {X : Type*} {r : X → ℝ} {Λ : Set X}
     (h : IsWeightFinite r Λ) : Multipliable (fun x : Λ ↦ 1 + r x.1) :=
   Real.multipliable_one_add_of_summable h.summable
 
-/-- Multipliability of $1 - r$ on an $r$-finite reference volume $\Lambda$. -/
 theorem IsWeightFinite.multipliable_one_sub {X : Type*} {r : X → ℝ} {Λ : Set X}
     (h : IsWeightFinite r Λ) : Multipliable (fun x : Λ ↦ 1 - r x.1) :=
   multipliable_one_sub_of_summable <|
     h.summable.congr fun x ↦ (Real.norm_of_nonneg (h.nonneg x.2)).symm
 
-/-- Compatibility between the real and extended-real infinite products $(1 + r)^\Lambda$ on an
-$r$-finite volume. -/
 theorem IsWeightFinite.ofReal_tprod_one_add {X : Type*} {r : X → ℝ} {Λ : Set X}
     (h : IsWeightFinite r Λ) :
     ENNReal.ofReal (∏' x : Λ, (1 + r x.1)) = ∏' x : Λ, (1 + ENNReal.ofReal (r x.1)) :=
   ofReal_tprod_one_add_of_summable_nonneg (fun x ↦ h.nonneg x.2) h.summable
 
-/-- For a weight $r \ge 0$ on $\Lambda$, $r$-finiteness is equivalent to finiteness of the
-infinite product $(1 + r)^\Lambda$ in $\overline{\mathbb R}_+$. -/
 theorem isWeightFinite_iff_tprod_one_add_lt_top {X : Type*} {r : X → ℝ} {Λ : Set X}
     (hr : ∀ x ∈ Λ, 0 ≤ r x) :
     IsWeightFinite r Λ ↔ ∏' x : Λ, (1 + ENNReal.ofReal (r x.1)) < ⊤ :=
   ⟨fun h ↦ h.ofReal_tprod_one_add ▸ ENNReal.ofReal_lt_top,
     fun hlt ↦ isWeightFinite_iff.mpr ⟨hr, (tsum_le_tprod_one_add _).trans_lt hlt⟩⟩
 
-/-- Pointwise logarithmic identity $-\log(1 - r(x)) = \log(1 + \alpha(x))$ for a Dobrushin-Sokal
-parameter pair $(r, \alpha)$. -/
 theorem IsDobrushinPair.neg_log_one_sub_eq_log_one_add {X : Type*} {r α : X → ℝ}
     (hp : IsDobrushinPair r α) (x : X) :
     -Real.log (1 - r x) = Real.log (1 + α x) := by
@@ -192,20 +137,15 @@ theorem IsDobrushinPair.neg_log_one_sub_eq_log_one_add {X : Type*} {r α : X →
   have hsub : 1 - r x = (1 + α x)⁻¹ := by rw [hr]; field_simp [hpos.ne']; ring
   rw [hsub, Real.log_inv, neg_neg]
 
-/-- Summability of $-\log(1 - r)$ on an $r$-finite reference volume $\Lambda$. -/
 theorem IsWeightFinite.summable_neg_log_one_sub {X : Type*} {r : X → ℝ} {Λ : Set X}
     (h : IsWeightFinite r Λ) : Summable (fun x : Λ ↦ -Real.log (1 - r x.1)) :=
   (Real.summable_log_one_add_of_summable h.summable.neg).neg.congr fun x ↦ by rw [sub_eq_add_neg]
 
-/-- Summability of $\log(1 + \alpha)$ on an $r$-finite reference volume $\Lambda$ for a
-Dobrushin-Sokal parameter pair $(r, \alpha)$. -/
 theorem IsDobrushinPair.summable_log_one_add {X : Type*} {r α : X → ℝ} {Λ : Set X}
     (hp : IsDobrushinPair r α) (h : IsWeightFinite r Λ) :
     Summable (fun x : Λ ↦ Real.log (1 + α x.1)) :=
   h.summable_neg_log_one_sub.congr fun x ↦ hp.neg_log_one_sub_eq_log_one_add x.1
 
-/-- For $r : \mathbb X \to \mathbb R$ satisfying $0 \le r(x) < 1$ on $\Lambda$, $r$-finiteness of
-$\Lambda$ is equivalent to $-\log(1 - r)[\Lambda] < \infty$. -/
 theorem isWeightFinite_iff_tsum_neg_log_lt_top {X : Type*} {r : X → ℝ} {Λ : Set X}
     (hr : ∀ x ∈ Λ, 0 ≤ r x ∧ r x < 1) :
     IsWeightFinite r Λ ↔ ∑' x : Λ, ENNReal.ofReal (-Real.log (1 - r x.1)) < ⊤ := by
@@ -219,8 +159,6 @@ theorem isWeightFinite_iff_tsum_neg_log_lt_top {X : Type*} {r : X → ℝ} {Λ :
     simpa [Real.log_exp] using Real.log_le_log hx1 hle
   linarith
 
-/-- Exponential-of-logarithm identity $(1 - r)^\Lambda = \exp(\sum_{x \in \Lambda} \log(1 - r(x)))$
-on an $r$-finite volume $\Lambda$ when $r < 1$ on $\Lambda$. -/
 theorem IsWeightFinite.tprod_one_sub_eq_exp_tsum_log {X : Type*} {r : X → ℝ} {Λ : Set X}
     (h : IsWeightFinite r Λ) (hr1 : ∀ x ∈ Λ, r x < 1) :
     ∏' x : Λ, (1 - r x.1) = Real.exp (∑' x : Λ, Real.log (1 - r x.1)) := by
@@ -230,15 +168,11 @@ theorem IsWeightFinite.tprod_one_sub_eq_exp_tsum_log {X : Type*} {r : X → ℝ}
   exact Real.rexp_tsum_eq_tprod (f := fun x : Λ ↦ 1 - r x.1)
     (fun x ↦ sub_pos.mpr (hr1 x.1 x.2)) hlog
 
-/-- Strict positivity $(1 - r)^\Lambda > 0$ on an $r$-finite volume $\Lambda$ when $r < 1$ on
-$\Lambda$. -/
 theorem IsWeightFinite.tprod_one_sub_pos {X : Type*} {r : X → ℝ} {Λ : Set X}
     (h : IsWeightFinite r Λ) (hr1 : ∀ x ∈ Λ, r x < 1) :
     0 < ∏' x : Λ, (1 - r x.1) := by
   rw [h.tprod_one_sub_eq_exp_tsum_log hr1]; exact Real.exp_pos _
 
-/-- Summability of finite-subset monomials $r^S$ over $S \Subset \Lambda$ when $\Lambda$ is
-$r$-finite. -/
 theorem IsWeightFinite.summable_finsetPow {X : Type*} {r : X → ℝ} {Λ : Set X}
     (h : IsWeightFinite r Λ) :
     Summable (fun S : {S : Finset X // (S : Set X) ⊆ Λ} ↦ finsetPow r S.1) := by
@@ -246,8 +180,6 @@ theorem IsWeightFinite.summable_finsetPow {X : Type*} {r : X → ℝ} {Λ : Set 
     (summable_finsetProd_of_summable_nonneg (fun y ↦ h.nonneg y.2) h.summable)
   exact hsp.congr fun S ↦ prod_finsetSubsetEquiv Λ r S
 
-/-- Subset-series expansion $(1 + r)^\Lambda = \sum_{S \Subset \Lambda} r^S$ on an $r$-finite
-volume $\Lambda$. -/
 theorem IsWeightFinite.tprod_one_add_eq_tsum_finsetPow {X : Type*} {r : X → ℝ} {Λ : Set X}
     (h : IsWeightFinite r Λ) :
     ∏' x : Λ, (1 + r x.1) = ∑' S : {S : Finset X // (S : Set X) ⊆ Λ}, finsetPow r S.1 := by
@@ -255,14 +187,11 @@ theorem IsWeightFinite.tprod_one_add_eq_tsum_finsetPow {X : Type*} {r : X → �
   rw [tprod_one_add hsp, ← (finsetSubsetEquiv Λ).tsum_eq]
   exact tsum_congr fun S ↦ prod_finsetSubsetEquiv Λ r S
 
-/-- Multipliability of $1 + z$ on a $|z|$-finite reference volume $\Lambda$. -/
 theorem IsWeightFinite.multipliable_one_add_complex {X : Type*} {z : X → ℂ} {Λ : Set X}
     (hz : IsWeightFinite (fun x ↦ ‖z x‖) Λ) :
     Multipliable (fun x : Λ ↦ 1 + z x.1) :=
   multipliable_one_add_of_summable hz.summable
 
-/-- Non-vanishing $(1 + z)^\Lambda \ne 0$ of the complex infinite product on a $|z|$-finite volume
-$\Lambda$ when $z(x) \ne -1$ on $\Lambda$. -/
 theorem IsWeightFinite.tprod_one_add_ne_zero {X : Type*} {z : X → ℂ} {Λ : Set X}
     (hz : IsWeightFinite (fun x ↦ ‖z x‖) Λ) (hne : ∀ x ∈ Λ, z x ≠ -1) :
     ∏' x : Λ, (1 + z x.1) ≠ 0 :=
@@ -270,8 +199,6 @@ theorem IsWeightFinite.tprod_one_add_ne_zero {X : Type*} {z : X → ℂ} {Λ : S
     (fun x h0 ↦ hne x.1 x.2 (eq_neg_iff_add_eq_zero.mpr (add_comm (1 : ℂ) (z x.1) ▸ h0)))
     hz.summable
 
-/-- Summability of complex finite-subset monomials $z^S$ over $S \Subset \Lambda$ when $\Lambda$
-is $|z|$-finite. -/
 theorem IsWeightFinite.summable_finsetPow_complex {X : Type*} {z : X → ℂ} {Λ : Set X}
     (hz : IsWeightFinite (fun x ↦ ‖z x‖) Λ) :
     Summable (fun S : {S : Finset X // (S : Set X) ⊆ Λ} ↦ finsetPow z S.1) := by
@@ -279,8 +206,6 @@ theorem IsWeightFinite.summable_finsetPow_complex {X : Type*} {z : X → ℂ} {�
     (summable_finsetProd_of_summable_norm hz.summable)
   exact hsp.congr fun S ↦ prod_finsetSubsetEquiv Λ z S
 
-/-- Complex subset-series expansion $(1 + z)^\Lambda = \sum_{S \Subset \Lambda} z^S$ on a
-$|z|$-finite volume $\Lambda$. -/
 theorem IsWeightFinite.tprod_one_add_eq_tsum_finsetPow_complex {X : Type*} {z : X → ℂ} {Λ : Set X}
     (hz : IsWeightFinite (fun x ↦ ‖z x‖) Λ) :
     ∏' x : Λ, (1 + z x.1) = ∑' S : {S : Finset X // (S : Set X) ⊆ Λ}, finsetPow z S.1 := by
@@ -288,7 +213,6 @@ theorem IsWeightFinite.tprod_one_add_eq_tsum_finsetPow_complex {X : Type*} {z : 
   rw [tprod_one_add hsp, ← (finsetSubsetEquiv Λ).tsum_eq]
   exact tsum_congr fun S ↦ prod_finsetSubsetEquiv Λ z S
 
-/-- Every finite subset $F \Subset \mathbb X$ is $w$-finite whenever $w \ge 0$ on $F$. -/
 theorem isWeightFinite_coe_finset {X : Type*} {w : X → ℝ} (F : Finset X)
     (hw : ∀ x ∈ F, 0 ≤ w x) : IsWeightFinite w (F : Set X) := by
   rw [isWeightFinite_iff]
@@ -296,19 +220,14 @@ theorem isWeightFinite_coe_finset {X : Type*} {w : X → ℝ} (F : Finset X)
   rw [Finset.tsum_subtype' F fun x ↦ ENNReal.ofReal (w x)]
   exact ENNReal.sum_lt_top.mpr fun _ _ ↦ ENNReal.ofReal_lt_top
 
-/-- Finite-volume specialization identifying an infinite product over a coerced `Finset` with its
-finite product. -/
 theorem tprod_coe_finset {X M : Type*} [CommMonoid M] [TopologicalSpace M] (F : Finset X)
     (g : X → M) : ∏' x : (F : Set X), g x.1 = ∏ x ∈ F, g x :=
   Finset.tprod_subtype' F g
 
-/-- Finite-volume specialization identifying $g^F$ with the infinite product over $x \in F$. -/
 theorem tprod_coe_finset_eq_finsetPow {X M : Type*} [CommMonoid M] [TopologicalSpace M]
     (F : Finset X) (g : X → M) : ∏' x : (F : Set X), g x.1 = finsetPow g F := by
   rw [tprod_coe_finset, finsetPow_def]
 
-/-- Monotonicity of $(1 + r)^F \le (1 + r)^\Lambda$ for a finite subset $F \subseteq \Lambda$ of an
-$r$-finite volume $\Lambda$. -/
 theorem IsWeightFinite.prod_one_add_le_tprod {X : Type*} {r : X → ℝ} {Λ : Set X} {F : Finset X}
     (hF : (F : Set X) ⊆ Λ) (h : IsWeightFinite r Λ) :
     ∏ x ∈ F, (1 + r x) ≤ ∏' x : Λ, (1 + r x.1) := by
@@ -317,8 +236,6 @@ theorem IsWeightFinite.prod_one_add_le_tprod {X : Type*} {r : X → ℝ} {Λ : S
   exact h.multipliable_one_add.prod_le_tprod_of_nonneg
     (fun y _ ↦ by linarith [h.nonneg y.2]) (fun y _ ↦ by linarith [h.nonneg y.2])
 
-/-- Extended-real finite-subset monotonicity $\prod_{x \in F} (1 + r(x)) \le (1 + r)^\Lambda$ for
-$F \subseteq \Lambda$. -/
 theorem prod_one_add_ofReal_le_tprod {X : Type*} (r : X → ℝ) {Λ : Set X} {F : Finset X}
     (hF : (F : Set X) ⊆ Λ) :
     ∏ x ∈ F, (1 + ENNReal.ofReal (r x)) ≤ ∏' x : Λ, (1 + ENNReal.ofReal (r x.1)) := by
@@ -326,8 +243,6 @@ theorem prod_one_add_ofReal_le_tprod {X : Type*} (r : X → ℝ) {Λ : Set X} {F
   rw [← finsetPow_def, ← prod_finsetSubsetEquiv Λ (fun x ↦ 1 + ENNReal.ofReal (r x)) S]
   exact (multipliable_one_add_of_summable_prod CompleteLattice.summable).prod_le_tprod
     (finsetSubsetEquiv Λ S) fun _ _ ↦ le_self_add
-
-/-! ### 2. Multipliability, Series Expansion, and Convergence of Dobrushin-Sokal Products -/
 
 private lemma hasProd_iSup_of_one_le {ι : Type*} {f : ι → ℝ≥0∞} (hf : ∀ i, 1 ≤ f i) :
     HasProd f (⨆ s : Finset ι, ∏ i ∈ s, f i) :=
@@ -369,7 +284,6 @@ private lemma hasProd_mul_compl_of_finset_ne_top {ι : Type*} {f : ι → ℝ≥
     exact Finset.prod_congr (by ext i; simp [Finset.mem_sdiff]) fun _ _ ↦ rfl
   rw [hsub, ← Finset.prod_union disjoint_sdiff_self_right, Finset.union_sdiff_of_subset hFS]
 
-/-- Lower bound $\mathrm{m}(x, e \mid B) \ge 1$ whenever $e \setminus B$ is nonempty. -/
 theorem one_le_condMaxFactor {X : Type*} (V : Potential X) (α : X → ℝ≥0∞) (x : X)
     {e B : Finset X} (he : ∃ y ∈ e, y ∉ B) :
     1 ≤ condMaxFactor V α x e B := by
@@ -381,7 +295,6 @@ theorem one_le_condMaxFactor {X : Type*} (V : Potential X) (α : X → ℝ≥0�
   exact le_max_of_le_right <| le_self_add.trans <| Finset.le_sup
     (f := fun S ↦ 1 + ‖mayerFun V (diracConfig x + finsetConfig e)‖ₑ * finsetPow α S) hmem
 
-/-- When $e \subseteq B$, the conditional maximum factor reduces to $|e^{-V(\delta_x + e)}|$. -/
 theorem condMaxFactor_of_subset {X : Type*} (V : Potential X) (α : X → ℝ≥0∞) (x : X)
     {e B : Finset X} (heB : e ⊆ B) :
     condMaxFactor V α x e B = ‖expNeg (V (diracConfig x + finsetConfig e))‖ₑ := by
@@ -396,7 +309,6 @@ theorem condMaxFactor_of_subset {X : Type*} (V : Potential X) (α : X → ℝ≥
   rw [hemp, Finset.sup_empty]
   exact max_bot_right _
 
-/-- Lower bound $\ge 1$ for every Dobrushin-Sokal factor strictly containing $\{x\}$. -/
 theorem one_le_dobrushinFactor {X : Type*} (V : Potential X) (A : X → ℝ) {S : Finset X} {x : X}
     (hx : x ∈ S) (hne : S ≠ {x}) :
     1 ≤ dobrushinFactor V A S x := by
@@ -411,7 +323,6 @@ theorem one_le_dobrushinFactor {X : Type*} (V : Potential X) (A : X → ℝ) {S 
     (f := fun T ↦ 1 + ‖mayerFun V (finsetConfig S)‖ₑ *
       finsetPow (fun z ↦ ENNReal.ofReal (A z)) T) hmem
 
-/-- At the singleton $\{x\}$, the Dobrushin-Sokal factor equals $|e^{-V(\delta_x)}|$. -/
 @[simp]
 theorem dobrushinFactor_singleton {X : Type*} (V : Potential X) (A : X → ℝ) (x : X) :
     dobrushinFactor V A {x} x = ‖expNeg (V (diracConfig x))‖ₑ := by
@@ -425,24 +336,19 @@ theorem dobrushinFactor_singleton {X : Type*} (V : Potential X) (A : X → ℝ) 
   rw [hemp, Finset.sup_empty]
   exact max_bot_right _
 
-/-- Unconditional multipliability of the factors defining $\Gamma_A(x)$ in
-$\overline{\mathbb R}_+$. -/
 theorem multipliable_dobrushinFactor {X : Type*} (V : Potential X) (A : X → ℝ) (x : X) :
     Multipliable (fun S : {S : Finset X // x ∈ S ∧ S ≠ {x}} ↦ dobrushinFactor V A S.1 x) :=
   multipliable_of_one_le fun S ↦ one_le_dobrushinFactor V A S.2.1 S.2.2
 
-/-- Supremum-over-finite-collections characterization of $\Gamma_A(x)$. -/
 theorem gammaProd_eq_iSup {X : Type*} (V : Potential X) (A : X → ℝ) (x : X) :
     gammaProd V A x =
       ⨆ F : Finset {S : Finset X // x ∈ S ∧ S ≠ {x}}, ∏ S ∈ F, dobrushinFactor V A S.1 x := by
   rw [gammaProd_def]; exact tprod_eq_iSup_of_one_le fun S ↦ one_le_dobrushinFactor V A S.2.1 S.2.2
 
-/-- Lower bound $\Gamma_A(x) \ge 1$ for all potentials $V$, weights $A$, and sites $x$. -/
 theorem one_le_gammaProd {X : Type*} (V : Potential X) (A : X → ℝ) (x : X) :
     1 ≤ gammaProd V A x := by
   rw [gammaProd_eq_iSup]; exact le_iSup_of_le ∅ (by simp)
 
-/-- Subset-product series expansion of $\Gamma_A(x)$ in $\overline{\mathbb R}_+$. -/
 theorem gammaProd_eq_tsum_sub_one {X : Type*} (V : Potential X) (A : X → ℝ) (x : X) :
     gammaProd V A x =
       ∑' F : Finset {S : Finset X // x ∈ S ∧ S ≠ {x}},
@@ -477,18 +383,14 @@ private lemma hasProd_dobrushinFactor_mem {X : Type*} (V : Potential X) (α : X 
     exact e.tprod_eq fun S ↦ dobrushinFactor V α S.1 x
   rwa [Finset.prod_singleton, dobrushinFactor_singleton, heq] at hhp
 
-/-- Unconditional multipliability of all Dobrushin-Sokal factors containing $x$. -/
 theorem multipliable_dobrushinFactor_mem {X : Type*} (V : Potential X) (α : X → ℝ) (x : X) :
     Multipliable (fun S : {S : Finset X // x ∈ S} ↦ dobrushinFactor V α S.1 x) :=
   ⟨_, hasProd_dobrushinFactor_mem V α x⟩
 
-/-- Factorization $\mathrm{dobrushinProd}(V, \alpha, x) = |e^{-V(\delta_x)}| \Gamma_\alpha(x)$
-isolating the single-site self-potential at $\{x\}$. -/
 theorem dobrushinProd_eq_mul_gammaProd {X : Type*} (V : Potential X) (α : X → ℝ) (x : X) :
     dobrushinProd V α x = ‖expNeg (V (diracConfig x))‖ₑ * gammaProd V α x := by
   rw [dobrushinProd_def]; exact (hasProd_dobrushinFactor_mem V α x).tprod_eq
 
-/-- When $V(\delta_x) = 0$, the full Dobrushin-Sokal product agrees with $\Gamma_\alpha(x)$. -/
 theorem dobrushinProd_eq_gammaProd_of_diracConfig_zero {X : Type*} (V : Potential X) (α : X → ℝ)
     (x : X) (hV : V (diracConfig x) = 0) :
     dobrushinProd V α x = gammaProd V α x := by
@@ -520,15 +422,11 @@ private lemma hasProd_condMaxFactor_split {X : Type*} (V : Potential X) (α : X 
   rw [condMaxFactor_of_subset V α x (mem_powersetNotMemFinset.mp he)]
   exact eNorm_lt_top.ne
 
-/-- Unconditional multipliability of `condMaxFactor` over all finite subsets $e \Subset \mathbb X
-\setminus \{x\}$. -/
 theorem multipliable_condMaxFactor {X : Type*} (V : Potential X) (α : X → ℝ≥0∞) (x : X)
     (B : Finset X) :
     Multipliable (fun e : {e : Finset X // x ∉ e} ↦ condMaxFactor V α x e.1 B) :=
   ⟨_, hasProd_condMaxFactor_split V α x B⟩
 
-/-- Conditional hypergraph-series factorization of the infinite product of
-$\mathrm{m}(x, e \mid B)$ over $e \Subset \mathbb X \setminus \{x\}$ when $x \notin B$. -/
 theorem prod_powerset_mul_tsum_condMaxFactor_eq_tprod {X : Type*} (V : Potential X)
     (α : X → ℝ≥0∞) {x : X} {B : Finset X} (hxB : x ∉ B) :
     (∏ e ∈ B.powerset, condMaxFactor V α x e B) *
@@ -597,8 +495,6 @@ private lemma condMaxFactor_empty_eq_dobrushinFactor_insert {X : Type*} (V : Pot
       (((insert x e).erase x).powerset.filter Finset.Nonempty |>.sup _)
   rw [hcfg, Finset.erase_insert hxe]
 
-/-- With empty conditioning $B = \varnothing$, the infinite product of `condMaxFactor` equals
-`dobrushinProd`. -/
 theorem tprod_condMaxFactor_empty_eq_dobrushinProd {X : Type*} (V : Potential X) (α₀ : X → ℝ)
     (x : X) :
     ∏' e : {e : Finset X // x ∉ e},
@@ -607,8 +503,6 @@ theorem tprod_condMaxFactor_empty_eq_dobrushinProd {X : Type*} (V : Potential X)
   rw [dobrushinProd_def, ← (insertEraseEquiv x).tprod_eq fun S ↦ dobrushinFactor V α₀ S.1 x]
   exact tprod_congr fun e ↦ condMaxFactor_empty_eq_dobrushinFactor_insert V α₀ x e.2
 
-/-- Conditioning monotonicity bounding the infinite product of $\mathrm{m}(x, e \mid B)$ above by
-`dobrushinProd` for every finite boundary set $B$. -/
 theorem tprod_condMaxFactor_le_dobrushinProd {X : Type*} (V : Potential X) (α₀ : X → ℝ) (x : X)
     (B : Finset X) :
     ∏' e : {e : Finset X // x ∉ e},
@@ -619,7 +513,6 @@ theorem tprod_condMaxFactor_le_dobrushinProd {X : Type*} (V : Potential X) (α�
     (fun e ↦ condMaxFactor_le_dobrushinFactor_insert V α₀ x e.2 B)
     ((insertEraseEquiv x).multipliable_iff.mpr (multipliable_dobrushinFactor_mem V α₀ x))
 
-/-- Pointwise monotonicity of `dobrushinFactor` in the auxiliary weight function. -/
 theorem dobrushinFactor_mono {X : Type*} (V : Potential X) {A B : X → ℝ} (hAB : ∀ y, A y ≤ B y)
     (S : Finset X) (x : X) :
     dobrushinFactor V A S x ≤ dobrushinFactor V B S x := by
@@ -628,7 +521,6 @@ theorem dobrushinFactor_mono {X : Type*} (V : Potential X) {A B : X → ℝ} (hA
   gcongr; rw [finsetPow_def, finsetPow_def]
   exact Finset.prod_le_prod fun y _ ↦ ENNReal.ofReal_le_ofReal (hAB y)
 
-/-- Monotonicity $A \le B \implies \Gamma_A(x) \le \Gamma_B(x)$ of the multi-body product. -/
 theorem gammaProd_mono {X : Type*} (V : Potential X) {A B : X → ℝ} (hAB : ∀ y, A y ≤ B y)
     (x : X) :
     gammaProd V A x ≤ gammaProd V B x := by
@@ -636,8 +528,6 @@ theorem gammaProd_mono {X : Type*} (V : Potential X) {A B : X → ℝ} (hAB : �
   exact (multipliable_dobrushinFactor V A x).tprod_le_tprod
     (fun S ↦ dobrushinFactor_mono V hAB S.1 x) (multipliable_dobrushinFactor V B x)
 
-/-- Monotonicity $A \le B \implies \mathrm{dobrushinProd}(V, A, x) \le
-\mathrm{dobrushinProd}(V, B, x)$. -/
 theorem dobrushinProd_mono {X : Type*} (V : Potential X) {A B : X → ℝ} (hAB : ∀ y, A y ≤ B y)
     (x : X) :
     dobrushinProd V A x ≤ dobrushinProd V B x := by
@@ -708,8 +598,6 @@ private lemma tendsto_dobrushinFactor_toReal {X : Type*} (V : Potential X) {A : 
   simp_rw [hreal]
   exact hg_tendsto.sub tendsto_const_nhds
 
-/-- Dominated convergence for $\Gamma_{A_n}(x)$ along a sequence $A_n \to A_\infty$ dominated by
-$A_0$ with $\Gamma_{A_0}(x) < \infty$. -/
 theorem tendsto_gammaProd_of_dominated {X : Type*} (V : Potential X) {A : ℕ → X → ℝ}
     {A_inf : X → ℝ} (hle : ∀ n y, A n y ≤ A 0 y)
     (hlim : ∀ y, Filter.Tendsto (fun n ↦ A n y) Filter.atTop (nhds (A_inf y)))
@@ -754,8 +642,6 @@ theorem tendsto_gammaProd_of_dominated {X : Type*} (V : Potential X) {A : ℕ �
   rw [hrep A_inf hle_inf]
   exact ((ENNReal.continuous_ofReal.tendsto _).comp hdom).congr fun n ↦ (hrep (A n) (hle n)).symm
 
-/-- Monotone/dominated convergence $\Gamma_{A_\infty}(x) = \inf_n \Gamma_{A_n}(x)$ along a
-pointwise decreasing nonnegative sequence $A_n$ with $\Gamma_{A_0}(x) < \infty$. -/
 theorem gammaProd_iInf_eq_iInf_gammaProd {X : Type*} (V : Potential X) {A : ℕ → X → ℝ}
     (h0 : ∀ n y, 0 ≤ A n y) (hant : ∀ n y, A (n + 1) y ≤ A n y) {x : X}
     (hfin : gammaProd V (A 0) x < ⊤) :
@@ -767,10 +653,6 @@ theorem gammaProd_iInf_eq_iInf_gammaProd {X : Type*} (V : Potential X) {A : ℕ 
     (tendsto_gammaProd_of_dominated V (fun n y ↦ hant_fn y (Nat.zero_le n)) hlim hfin)
     (tendsto_atTop_iInf (antitone_nat_of_succ_le fun n ↦ gammaProd_mono V (hant n) x))
 
-/-! ### 3. Stability, Uniform Optimization, and Convexity Inequalities -/
-
-/-- When $A \ge 1$ pointwise and $\{x\} \subsetneq S$, `dobrushinFactor` simplifies to
-$1 + |f(S)| A^{S \setminus \{x\}}$. -/
 theorem dobrushinFactor_eq_of_one_le {X : Type*} (V : Potential X) {A : X → ℝ}
     (hA : ∀ y, 1 ≤ A y) {S : Finset X} {x : X} (hx : x ∈ S) (hne : S ≠ {x}) :
     dobrushinFactor V A S x =
@@ -806,8 +688,6 @@ theorem dobrushinFactor_eq_of_one_le {X : Type*} (V : Potential X) {A : X → �
     _ ≤ 1 + ‖mayerFun V (finsetConfig S)‖ₑ * finsetPow (fun y ↦ ENNReal.ofReal (A y)) E := by
         gcongr
 
-/-- Product representation $\Gamma_A(x) = \prod_{\{x\} \subsetneq S} (1 + |f(S)| A^{S \setminus
-\{x\}})$ when $A \ge 1$ pointwise. -/
 theorem gammaProd_eq_tprod_of_one_le {X : Type*} (V : Potential X) {A : X → ℝ}
     (hA : ∀ y, 1 ≤ A y) (x : X) :
     gammaProd V A x =
@@ -820,8 +700,6 @@ theorem gammaProd_eq_tprod_of_one_le {X : Type*} (V : Potential X) {A : X → �
 private lemma expENNReal_zero : expENNReal 0 = 1 := by
   rw [← ENNReal.coe_zero, expENNReal_coe]; simp
 
-/-- Identity $\max\{|e^{-w}|, 1\} = e^{\max\{-\mathrm{Re}\,w, 0\}}$ for extended complex values
-$w \in \mathbb C \cup \{+\infty\}$. -/
 theorem max_enorm_expNeg_one_eq_expENNReal_negRePart (w : WithTop ℂ) :
     max ‖expNeg w‖ₑ 1 = expENNReal (negRePart w) := by
   cases w with
@@ -877,8 +755,6 @@ private lemma one_add_le_expENNReal (u : ℝ≥0∞) : 1 + u ≤ expENNReal u :=
     rw [h1, expENNReal_coe]
     exact ENNReal.ofReal_le_ofReal (by linarith [Real.add_one_le_exp (c : ℝ)])
 
-/-- Reciprocal identity $(e^u)^{-1} = e^{-u}$ in $\overline{\mathbb R}_+$, including at
-$u = \top$. -/
 @[simp]
 theorem inv_expENNReal (u : ℝ≥0∞) : (expENNReal u)⁻¹ = expNegENNReal u := by
   cases u with
@@ -887,8 +763,6 @@ theorem inv_expENNReal (u : ℝ≥0∞) : (expENNReal u)⁻¹ = expNegENNReal u 
     rw [expENNReal_coe, expNegENNReal_coe, ← ENNReal.ofReal_inv_of_pos (Real.exp_pos _),
       Real.exp_neg]
 
-/-- Infinite-sum-to-product identity $e^{\sum_i u_i} = \prod_i e^{u_i}$ in
-$\overline{\mathbb R}_+$. -/
 theorem expENNReal_tsum {ι : Type*} (u : ι → ℝ≥0∞) :
     expENNReal (∑' i, u i) = ∏' i, expENNReal (u i) := by
   have hprod_fin : ∀ F : Finset ι, ∏ i ∈ F, expENNReal (u i) = expENNReal (∑ i ∈ F, u i) := by
@@ -914,7 +788,6 @@ theorem expENNReal_tsum {ι : Type*} (u : ι → ℝ≥0∞) :
       exact ENNReal.ofReal_prod_of_nonneg fun i _ ↦ (Real.exp_pos _).le
     exact hhp.tprod_eq.symm
 
-/-- Local stability bound $e^{c(x)} \le \Gamma_\alpha(x)$ for every weight $\alpha$. -/
 theorem expENNReal_stabilityBound_le_gammaProd {X : Type*} (V : Potential X) (α : X → ℝ)
     (x : X) :
     expENNReal (stabilityBound V x) ≤ gammaProd V α x := by
@@ -925,8 +798,6 @@ theorem expENNReal_stabilityBound_le_gammaProd {X : Type*} (V : Potential X) (α
   exact max_le (dobrushinFactor_def V α S.1 x ▸ le_max_left _ _)
     (one_le_dobrushinFactor V α S.2.1 S.2.2)
 
-/-- Local stability inequality $|z(x) e^{-V(\delta_x)}| e^{c(x)} \le |z(x)|
-\mathrm{dobrushinProd}(V, \alpha, x)$. -/
 theorem local_stability_le_dobrushinProd {X : Type*} (V : Potential X) (z : X → ℂ) (α : X → ℝ)
     (x : X) :
     ‖z x * expNeg (V (diracConfig x))‖ₑ * expENNReal (stabilityBound V x) ≤
@@ -934,9 +805,6 @@ theorem local_stability_le_dobrushinProd {X : Type*} (V : Potential X) (z : X �
   rw [eNorm_mul, mul_assoc, dobrushinProd_eq_mul_gammaProd]
   gcongr; exact expENNReal_stabilityBound_le_gammaProd V α x
 
-/-- Uniform-activity optimization estimate: if $V(\delta_x) = 0$,
-$1 + \sum_{\{x\} \subsetneq S} |f(S)| \le C$, and $|z(x)| \le e^{-c(x) - 1} C^{-1}$, then
-$|z(x)| \mathrm{dobrushinProd}(V, C^{-1}, x) \le r_{C^{-1}}(x)$. -/
 theorem dobrushinProd_const_inv_le_dobrushinR {X : Type*} (V : Potential X) (z : X → ℂ) {C : ℝ}
     {x : X} (hV0 : V (diracConfig x) = 0)
     (hC : 1 + ∑' S : {S : Finset X // x ∈ S ∧ S ≠ {x}}, ‖mayerFun V (finsetConfig S.1)‖ₑ ≤
@@ -1019,8 +887,6 @@ private lemma norm_expNeg_sub_one_le (c : ℂ) :
     ‖Complex.exp (-c) - 1‖ ≤ Real.exp ‖c‖ - 1 := by
   simpa using Complex.norm_exp_sub_sum_le_exp_norm_sub_sum (-c) 1
 
-/-- Exponential convexity upper bound $\Gamma_A(x) \le e^{D_A(x) / A(x)}$ for $A \ge 1$ pointwise,
-holding unconditionally in $\overline{\mathbb R}_+$ (including when $D_A(x) = \infty$). -/
 theorem gammaProd_le_expENNReal_potentialNormSite {X : Type*} (V : Potential X) {A : X → ℝ}
     (hA : ∀ y, 1 ≤ A y) (x : X) :
     gammaProd V A x ≤ expENNReal (potentialNormSite V A x / ENNReal.ofReal (A x)) := by
@@ -1067,8 +933,6 @@ theorem gammaProd_le_expENNReal_potentialNormSite {X : Type*} (V : Potential X) 
       (add_le_add_right (mul_le_mul_of_nonneg_right (norm_expNeg_sub_one_le c)
         (zero_le_one.trans ht1)) 1).trans (one_add_exp_sub_one_mul_le (norm_nonneg c) ht1)
 
-/-- Convexity upper bound $1 - \Gamma_A(x)^{-1} \le 1 - e^{-D_A(x) / A(x)}$ for $A \ge 1$
-pointwise. -/
 theorem one_sub_inv_gammaProd_le {X : Type*} (V : Potential X) {A : X → ℝ}
     (hA : ∀ y, 1 ≤ A y) (x : X) :
     1 - (gammaProd V A x)⁻¹ ≤
@@ -1077,8 +941,6 @@ theorem one_sub_inv_gammaProd_le {X : Type*} (V : Potential X) {A : X → ℝ}
   exact tsub_le_tsub_left
     (ENNReal.inv_le_inv.mpr (gammaProd_le_expENNReal_potentialNormSite V hA x)) 1
 
-/-- Algebraic identity $(\Gamma_A(x) - 1) / \Gamma_A(x) = 1 - \Gamma_A(x)^{-1}$ when
-$\Gamma_A(x) < \infty$. -/
 theorem gammaProd_sub_one_div_eq_one_sub_inv {X : Type*} (V : Potential X) (A : X → ℝ)
     {x : X} (hfin : gammaProd V A x ≠ ⊤) :
     (gammaProd V A x - 1) / gammaProd V A x = 1 - (gammaProd V A x)⁻¹ := by

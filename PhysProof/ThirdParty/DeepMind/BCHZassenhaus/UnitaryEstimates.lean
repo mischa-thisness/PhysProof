@@ -35,44 +35,7 @@ import TauCeti.Analysis.ODE.DysonSeries
 import TauCeti.Analysis.SpecialFunctions.Exponential
 import TauCeti.Geometry.Lie.Adjoint.BanachDexp.Derivative
 
-/-!
-# Unitary Evolution Estimates, Taylor Adjoint Remainder, and Exponential Derivative
-
-This module establishes the analytical lemmas for error bounds of truncated
-Baker--Campbell--Hausdorff and Zassenhaus formulas in unitary problems (`arXiv:2607.07692v1`,
-Sections 2.1 and 2.2).
-
-## Main declarations
-
-* `Papers.arxiv_2607_07692.star_real_smul`, `Papers.arxiv_2607_07692.smul_mem_skewAdjoint`:
-  compatibility of `star` and `skewAdjoint` with real scalar multiplication.
-* `Papers.arxiv_2607_07692.expAd`: operator adjoint exponential
-  `exp (ad_X) Y = exp X * Y * exp (-X)`.
-* `Papers.arxiv_2607_07692.mem_unitary_of_hasDerivAt_skewAdjoint`: solutions of linear IVPs
-  `F'(t) = M(t) * F(t)`, `F(0) = 1` with continuous skew-adjoint `M` are unitary.
-* `Papers.arxiv_2607_07692.unitary_ivp_diff_norm_le`: comparison estimate for two unitary IVP
-  solutions (Lemma 1).
-* `Papers.arxiv_2607_07692.taylorAdRemainder`,
-  `Papers.arxiv_2607_07692.exp_smul_mul_exp_neg_smul_eq`,
-  `Papers.arxiv_2607_07692.norm_taylorAdRemainder_le`: Taylor expansion with integral remainder
-  `G_n(s, X, Y)` and its skew-adjoint norm bound (Lemma 2).
-* `Papers.arxiv_2607_07692.dexpIntegral`, `Papers.arxiv_2607_07692.hasDerivAt_exp_comp`:
-  Duhamel integral derivative formula for `t ↦ exp (Z t)`.
-
-## Source correspondence
-
-* `Papers.arxiv_2607_07692.unitary_ivp_diff_norm_le` formalizes Lemma 1 (`\label{lemma_estimate}`,
-  `BBCHZ.tex:229-255`).
-* `Papers.arxiv_2607_07692.taylorAdRemainder`,
-  `Papers.arxiv_2607_07692.exp_smul_mul_exp_neg_smul_eq`,
-  and `norm_taylorAdRemainder_le` formalize Lemma 2 (`\label{l:lemma2}`, `BBCHZ.tex:264-279`).
-* `Papers.arxiv_2607_07692.hasDerivAt_exp_comp` formalizes the exponential differential
-  equation `M_2(t) = \int_0^1 e^{x \ad_\Phi}(\dot{\Phi}) dx` (`BBCHZ.tex:304-308`).
-
-## Formalization Notes
-
-None.
--/
+/-! Unitary Evolution Estimates, Taylor Adjoint Remainder, and Exponential Derivative — This module establishes the analytical lemmas for error bounds of truncated. -/
 
 public section
 
@@ -83,20 +46,16 @@ open scoped Nat Interval
 
 section StarAndUnitary
 
-/-- In a Hausdorff topological real star algebra with continuous star, real scalar multiplication
-commutes with `star`. -/
 theorem star_real_smul {𝒜 : Type*} [Ring 𝒜] [StarRing 𝒜] [TopologicalSpace 𝒜] [T2Space 𝒜]
     [ContinuousStar 𝒜] [Algebra ℝ 𝒜] [ContinuousSMul ℝ 𝒜] (r : ℝ) (x : 𝒜) :
     star (r • x) = r • star x := by
   simpa using map_real_smul (starAddEquiv : 𝒜 ≃+ 𝒜) continuous_star r x
 
-/-- Real scalar multiples of skew-adjoint elements remain skew-adjoint. -/
 theorem smul_mem_skewAdjoint {𝒜 : Type*} [Ring 𝒜] [StarRing 𝒜] [TopologicalSpace 𝒜] [T2Space 𝒜]
     [ContinuousStar 𝒜] [Algebra ℝ 𝒜] [ContinuousSMul ℝ 𝒜] {r : ℝ} {x : 𝒜}
     (hx : x ∈ skewAdjoint 𝒜) : r • x ∈ skewAdjoint 𝒜 := by
   rw [skewAdjoint.mem_iff, star_real_smul, skewAdjoint.mem_iff.mp hx, smul_neg]
 
-/-- The exponential of a skew-adjoint element in a complete C⋆-ring is unitary. -/
 theorem exp_mem_unitary_of_skewAdjoint {𝒜 : Type*} [NormedRing 𝒜] [StarRing 𝒜] [CStarRing 𝒜]
     [NormedAlgebra ℝ 𝒜] [CompleteSpace 𝒜] {x : 𝒜} (hx : x ∈ skewAdjoint 𝒜) :
     exp x ∈ unitary 𝒜 := by
@@ -104,7 +63,6 @@ theorem exp_mem_unitary_of_skewAdjoint {𝒜 : Type*} [NormedRing 𝒜] [StarRin
   have : StarModule ℝ 𝒜 := ⟨star_real_smul⟩
   exact exp_mem_unitary_of_mem_skewAdjoint hx
 
-/-- Conjugating any element by the exponential of a skew-adjoint element preserves its norm. -/
 theorem norm_exp_mul_mul_exp_neg {𝒜 : Type*} [NormedRing 𝒜] [StarRing 𝒜] [CStarRing 𝒜]
     [NormedAlgebra ℝ 𝒜] [CompleteSpace 𝒜] {x : 𝒜} (hx : x ∈ skewAdjoint 𝒜) (y : 𝒜) :
     ‖exp x * y * exp (-x)‖ = ‖y‖ := by
@@ -112,12 +70,10 @@ theorem norm_exp_mul_mul_exp_neg {𝒜 : Type*} [NormedRing 𝒜] [StarRing 𝒜
   have h2 : exp (-x) ∈ unitary 𝒜 := exp_mem_unitary_of_skewAdjoint (neg_mem hx)
   rw [CStarRing.norm_mul_mem_unitary _ h2, CStarRing.norm_mem_unitary_mul _ h1]
 
-/-- Operator exponential of the adjoint map `exp (ad_X) Y` in a real normed algebra. -/
 noncomputable def expAd {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜]
     (X Y : 𝒜) : 𝒜 :=
   exp (TauCeti.Lie.continuousCommutator ℝ X) Y
 
-/-- Definitional equation for `expAd`. -/
 theorem expAd_def {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜]
     (X Y : 𝒜) :
     expAd X Y = exp (TauCeti.Lie.continuousCommutator ℝ X) Y := by
@@ -136,8 +92,6 @@ section UnitaryIVPComparison
 variable {𝒜 : Type*} [NormedRing 𝒜] [StarRing 𝒜] [CStarRing 𝒜]
   [NormedAlgebra ℝ 𝒜] [CompleteSpace 𝒜]
 
-/-- Any solution of the linear initial value problem `F'(t) = M(t) * F(t)`, `F(0) = 1` with
-continuous skew-adjoint generator `M(t)` takes unitary values for all `t : ℝ`. -/
 theorem mem_unitary_of_hasDerivAt_skewAdjoint {M F : ℝ → 𝒜}
     (hM : Continuous M) (hskew : ∀ s, M s ∈ skewAdjoint 𝒜)
     (hF : ∀ s, HasDerivAt F (M s * F s) s) (hF0 : F 0 = 1) (t : ℝ) :
@@ -161,9 +115,6 @@ theorem mem_unitary_of_hasDerivAt_skewAdjoint {M F : ℝ → 𝒜}
   · have h2 := congrArg MulOpposite.unop hu.1
     simpa [MulOpposite.unop_mul, MulOpposite.unop_star] using h2
 
-/-- **Lemma 1 (signed-time form, `BBCHZ.tex`, Lemma 1 / eq. `lemma_estimate`)**:
-If `F₁` and `F₂` solve `Fᵢ'(t) = Mᵢ(t) * Fᵢ(t)` with `Fᵢ(0) = 1` and continuous skew-adjoint
-generators `M₁, M₂`, then `‖F₁ t - F₂ t‖ ≤ |∫ s in (0 : ℝ)..t, ‖M₁ s - M₂ s‖|` for all `t`. -/
 theorem unitary_ivp_diff_norm_le_abs {M₁ M₂ F₁ F₂ : ℝ → 𝒜}
     (hM₁ : Continuous M₁) (hM₂ : Continuous M₂)
     (hskew₁ : ∀ s, M₁ s ∈ skewAdjoint 𝒜) (hskew₂ : ∀ s, M₂ s ∈ skewAdjoint 𝒜)
@@ -211,9 +162,6 @@ theorem unitary_ivp_diff_norm_le_abs {M₁ M₂ F₁ F₂ : ℝ → 𝒜}
   simp only [S, CStarRing.norm_mul_mem_unitary _ (hF₂_unit s),
     CStarRing.norm_mem_unitary_mul _ (hPhi_unit s), le_rfl]
 
-/-- **Lemma 1 (`BBCHZ.tex`, Lemma 1 / eq. `lemma_estimate`)**:
-For `t ≥ 0` and unitary IVP solutions `F₁, F₂` with continuous skew-adjoint generators `M₁, M₂`,
-`‖F₁ t - F₂ t‖ ≤ ∫ s in (0 : ℝ)..t, ‖M₁ s - M₂ s‖`. -/
 theorem unitary_ivp_diff_norm_le {M₁ M₂ F₁ F₂ : ℝ → 𝒜}
     (hM₁ : Continuous M₁) (hM₂ : Continuous M₂)
     (hskew₁ : ∀ s, M₁ s ∈ skewAdjoint 𝒜) (hskew₂ : ∀ s, M₂ s ∈ skewAdjoint 𝒜)
@@ -232,16 +180,12 @@ section TaylorAdjointRemainder
 
 variable {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜] [CompleteSpace 𝒜]
 
-/-- Taylor integral remainder `G_n(s, X, Y)` from Lemma 2:
-the integral over `[0, 1]` of `(σ^(n-1) / (n-1)!) • (exp ((s * (1 - σ)) • X) * ad_X^n Y *
-exp (-(s * (1 - σ)) • X))`. -/
 noncomputable def taylorAdRemainder (n : ℕ) (s : ℝ) (X Y : 𝒜) : 𝒜 :=
   ∫ σ in (0 : ℝ)..1,
     (σ ^ (n - 1) / ((n - 1)! : ℝ)) •
       (exp ((s * (1 - σ)) • X) * adPow X n Y * exp (-(s * (1 - σ)) • X))
 
 omit [CompleteSpace 𝒜] in
-/-- Definitional equation for `taylorAdRemainder`. -/
 theorem taylorAdRemainder_def (n : ℕ) (s : ℝ) (X Y : 𝒜) :
     taylorAdRemainder n s X Y =
       ∫ σ in (0 : ℝ)..1,
@@ -249,8 +193,6 @@ theorem taylorAdRemainder_def (n : ℕ) (s : ℝ) (X Y : 𝒜) :
           (exp ((s * (1 - σ)) • X) * adPow X n Y * exp (-(s * (1 - σ)) • X)) := by
   rw [taylorAdRemainder]
 
-/-- Equivalence between `taylorAdRemainder` and the operator exponential form
-`∫ σ in (0 : ℝ)..1, (σ^(n-1) / (n-1)!) • expAd ((s * (1 - σ)) • X) (adPow X n Y)`. -/
 theorem taylorAdRemainder_eq_expAd (n : ℕ) (s : ℝ) (X Y : 𝒜) :
     taylorAdRemainder n s X Y =
       ∫ σ in (0 : ℝ)..1,
@@ -359,9 +301,6 @@ private theorem taylorAdRemainder_step {k : ℕ} (hk : 1 ≤ k) (s : ℝ) (X Y :
     _ = (s ^ k / (k ! : ℝ)) • adPow X k Y + s ^ (k + 1) • taylorAdRemainder (k + 1) s X Y := by
           rw [smul_add, smul_smul, smul_smul, div_eq_mul_inv, pow_succ]
 
-/-- **Lemma 2 (identity, `BBCHZ.tex`, Lemma 2 / eq. `eq:Gn`)**:
-For any `n ≥ 1` and `s : ℝ`, `exp (s • X) * Y * exp (-s • X)` equals
-`∑ k ∈ Finset.range n, (s ^ k / k!) • ad_X^k Y + s ^ n • G_n(s, X, Y)`. -/
 theorem exp_smul_mul_exp_neg_smul_eq {n : ℕ} (hn : 1 ≤ n) (s : ℝ) (X Y : 𝒜) :
     exp (s • X) * Y * exp (-s • X) =
       ∑ k ∈ Finset.range n, (s ^ k / (k ! : ℝ)) • adPow X k Y +
@@ -392,17 +331,12 @@ theorem exp_smul_mul_exp_neg_smul_eq {n : ℕ} (hn : 1 ≤ n) (s : ℝ) (X Y : �
   | succ k hk ih =>
     rw [Finset.sum_range_succ, add_assoc, ← taylorAdRemainder_step hk s X Y, ih]
 
-/-- Operator-adjoint form of Lemma 2:
-`expAd (s • X) Y = ∑ k ∈ Finset.range n, (s ^ k / k!) • ad_X^k Y + s ^ n • G_n(s, X, Y)`. -/
 theorem expAd_smul_eq {n : ℕ} (hn : 1 ≤ n) (s : ℝ) (X Y : 𝒜) :
     expAd (s • X) Y =
       ∑ k ∈ Finset.range n, (s ^ k / (k ! : ℝ)) • adPow X k Y +
         s ^ n • taylorAdRemainder n s X Y := by
   rw [expAd_apply, ← neg_smul, exp_smul_mul_exp_neg_smul_eq hn s X Y]
 
-/-- **Lemma 2 (integral norm bound, `BBCHZ.tex`, eq. `norm_G`, first inequality)**:
-When `X` is skew-adjoint,
-`‖G_n(s, X, Y)‖ ≤ ∫ σ in (0 : ℝ)..1, (σ^(n-1) / (n-1)!) * ‖ad_X^n Y‖`. -/
 theorem norm_taylorAdRemainder_le_integral [StarRing 𝒜] [CStarRing 𝒜]
     (n : ℕ) (s : ℝ) {X : 𝒜} (hX : X ∈ skewAdjoint 𝒜) (Y : 𝒜) :
     ‖taylorAdRemainder n s X Y‖ ≤
@@ -416,8 +350,6 @@ theorem norm_taylorAdRemainder_le_integral [StarRing 𝒜] [CStarRing 𝒜]
   rw [norm_smul, Real.norm_of_nonneg hcoeff, neg_smul,
     norm_exp_mul_mul_exp_neg (smul_mem_skewAdjoint hX) (adPow X n Y)]
 
-/-- **Lemma 2 (factorial norm bound, `BBCHZ.tex`, eq. `norm_G`, second inequality)**:
-When `X` is skew-adjoint and `n ≥ 1`, `‖G_n(s, X, Y)‖ ≤ (1 / n!) * ‖ad_X^n Y‖`. -/
 theorem norm_taylorAdRemainder_le [StarRing 𝒜] [CStarRing 𝒜]
     {n : ℕ} (hn : 1 ≤ n) (s : ℝ) {X : 𝒜} (hX : X ∈ skewAdjoint 𝒜) (Y : 𝒜) :
     ‖taylorAdRemainder n s X Y‖ ≤ (1 / (n ! : ℝ)) * ‖adPow X n Y‖ := by
@@ -433,8 +365,6 @@ theorem norm_taylorAdRemainder_le [StarRing 𝒜] [CStarRing 𝒜]
   have hfac0 : ((m ! : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)
   field_simp [hm0, hfac0]
 
-/-- For fixed `n, X, Y`, the Taylor adjoint remainder `s ↦ taylorAdRemainder n s X Y` is
-continuous on `ℝ`. -/
 theorem continuous_taylorAdRemainder (n : ℕ) (X Y : 𝒜) :
     Continuous (fun s : ℝ => taylorAdRemainder n s X Y) := by
   let _ := TauCeti.normedAlgebraRatOfReal (R := 𝒜)
@@ -451,26 +381,20 @@ section ExponentialDerivative
 
 variable {𝒜 : Type*} [NormedRing 𝒜] [NormedAlgebra ℝ 𝒜] [CompleteSpace 𝒜]
 
-/-- Duhamel integral factor `∫ x in (0 : ℝ)..1, exp (x • Z) * Z' * exp (-x • Z)` appearing in
-`d/dt exp (Z t) = dexpIntegral (Z t) (Z' t) * exp (Z t)`. -/
 noncomputable def dexpIntegral (Z Z' : 𝒜) : 𝒜 :=
   ∫ x in (0 : ℝ)..1, exp (x • Z) * Z' * exp (-x • Z)
 
 omit [CompleteSpace 𝒜] in
-/-- Definitional equation for `dexpIntegral`. -/
 theorem dexpIntegral_def (Z Z' : 𝒜) :
     dexpIntegral Z Z' = ∫ x in (0 : ℝ)..1, exp (x • Z) * Z' * exp (-x • Z) := by
   rw [dexpIntegral]
 
-/-- Operator-adjoint form of `dexpIntegral`. -/
 theorem dexpIntegral_eq_expAd (Z Z' : 𝒜) :
     dexpIntegral Z Z' = ∫ x in (0 : ℝ)..1, expAd (x • Z) Z' := by
   rw [dexpIntegral_def]
   refine intervalIntegral.integral_congr fun x _ => ?_
   rw [expAd_apply, neg_smul]
 
-/-- If `Z` and `Z'` depend continuously on a parameter, then `s ↦ dexpIntegral (Z s) (Z' s)` is
-continuous. -/
 theorem continuous_dexpIntegral {X : Type*} [TopologicalSpace X] {Z Z' : X → 𝒜}
     (hZ : Continuous Z) (hZ' : Continuous Z') :
     Continuous (fun s => dexpIntegral (Z s) (Z' s)) := by
@@ -481,8 +405,6 @@ theorem continuous_dexpIntegral {X : Type*} [TopologicalSpace X] {Z Z' : X → �
   rw [Function.uncurry_def]
   fun_prop
 
-/-- Derivative of `t ↦ exp (Z t)` in a complete real Banach algebra:
-`HasDerivAt (fun t => exp (Z t)) (dexpIntegral (Z t) Z' * exp (Z t)) t`. -/
 theorem hasDerivAt_exp_comp {Z : ℝ → 𝒜} {Z' : 𝒜} {t : ℝ} (hZ : HasDerivAt Z Z' t) :
     HasDerivAt (fun s => exp (Z s)) (dexpIntegral (Z t) Z' * exp (Z t)) t := by
   let _ := TauCeti.normedAlgebraRatOfReal (R := 𝒜)
@@ -535,7 +457,6 @@ private theorem star_exp_of_mem_skewAdjoint [StarRing 𝒜] [CStarRing 𝒜] {y 
     rw [← exp_add_of_commute (Commute.refl y).neg_right, add_neg_cancel, exp_zero]
   exact left_inv_eq_right_inv (Unitary.mem_iff.mp hu).1 hinv
 
-/-- `dexpIntegral Z Z'` is skew-adjoint whenever both `Z` and `Z'` are skew-adjoint. -/
 theorem dexpIntegral_mem_skewAdjoint [StarRing 𝒜] [CStarRing 𝒜] {Z Z' : 𝒜}
     (hZ : Z ∈ skewAdjoint 𝒜) (hZ' : Z' ∈ skewAdjoint 𝒜) :
     dexpIntegral Z Z' ∈ skewAdjoint 𝒜 := by
@@ -574,9 +495,6 @@ private theorem integral_range_adPow (n : ℕ) (Z Z' : 𝒜) :
     have hfac0 : ((k ! : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
     field_simp [hk0, hfac0]
 
-/-- Taylor expansion of `dexpIntegral Z Z'` to order `m - 1` (`m ≥ 2`, `BBCHZ.tex:407, 649`):
-`dexpIntegral Z Z' = ∑ k ∈ range (m - 1), (1 / (k + 1)!) • ad_Z^k Z' +
-∫ x in 0..1, x^(m-1) • G_{m-1}(x, Z, Z')`. -/
 theorem dexpIntegral_eq_sum_add_remainder {m : ℕ} (hm : 2 ≤ m) (Z Z' : 𝒜) :
     dexpIntegral Z Z' =
       ∑ k ∈ Finset.range (m - 1), (1 / ((k + 1)! : ℝ)) • adPow Z k Z' +
@@ -598,9 +516,6 @@ theorem dexpIntegral_eq_sum_add_remainder {m : ℕ} (hm : 2 ≤ m) (Z Z' : 𝒜)
       0 1
   rw [hcongr, intervalIntegral.integral_add hint_sum hint_rem, integral_range_adPow]
 
-/-- Norm bound on the integral remainder in `dexpIntegral_eq_sum_add_remainder`
-(`BBCHZ.tex`, eq. `norm_G2`, lines 427-431): for `m ≥ 2` and skew-adjoint `Z`,
-`‖∫ x in 0..1, x^(m-1) • G_{m-1}(x, Z, Z')‖ ≤ (1 / m!) * ‖ad_Z^(m-1) Z'‖`. -/
 theorem norm_integral_pow_smul_taylorAdRemainder_le [StarRing 𝒜] [CStarRing 𝒜]
     {m : ℕ} (hm : 2 ≤ m) {Z : 𝒜} (hZ : Z ∈ skewAdjoint 𝒜) (Z' : 𝒜) :
     ‖∫ x in (0 : ℝ)..1, x ^ (m - 1) • taylorAdRemainder (m - 1) x Z Z'‖ ≤

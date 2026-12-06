@@ -26,32 +26,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.SectionAlongCurve.PrescribedValue
 import TauCeti.Geometry.Manifold.VectorBundle.Translate
 import TauCeti.Geometry.Manifold.VectorBundle.Trivialization
 
-/-!
-# The Geodesic Index Form and Variational Characterization of Jacobi Fields
-
-Bilinear calculus of the Riemannian geodesic index form `TauCeti.Manifold.geodesicIndexForm`,
-integration by parts against the Jacobi operator `D_t² V + R(V, γ')γ'`, variational
-characterization of Jacobi fields as the radical of the index form against endpoint-zero smooth
-variations, flat model-space specialization, and Euclidean and spherical witnesses.
-
-## Main declarations
-* `TauCeti.Manifold.continuousOn_inner_sectionAlong`,
-  `TauCeti.Manifold.totalSpace_alongCurveWithin_eq_of_eqOn`,
-  `TauCeti.Manifold.contMDiffOn_curvatureTensor_sectionAlong`.
-* `TauCeti.Manifold.geodesicIndexForm`, `TauCeti.Manifold.geodesicIndexForm_def`,
-  `TauCeti.Manifold.geodesicIndexForm_comm`, `TauCeti.Manifold.geodesicIndexForm_add_left`,
-  `TauCeti.Manifold.geodesicIndexForm_smul_left`, `TauCeti.Manifold.geodesicIndexForm_congr`,
-  `TauCeti.Manifold.geodesicIndexForm_congr_totalSpace`,
-  `TauCeti.Manifold.geodesicIndexForm_eq_integral_alongCurve`.
-* `TauCeti.Manifold.geodesicIndexForm_eq_sub_integral_jacobi`,
-  `TauCeti.Manifold.IsJacobiFieldOn.geodesicIndexForm_eq_sub`,
-  `TauCeti.Manifold.IsJacobiFieldOn.geodesicIndexForm_eq_zero_of_eq_zero`,
-  `TauCeti.Manifold.IsJacobiFieldOn.geodesicIndexForm_self_eq_zero`,
-  `TauCeti.Manifold.isJacobiFieldOn_Icc_iff_geodesicIndexForm_eq_zero`.
-* `TauCeti.Manifold.geodesicIndexForm_model_space`,
-  `TauCeti.Manifold.exists_geodesicIndexForm_pos_euclideanSpace`,
-  `TauCeti.Manifold.exists_geodesicIndexForm_neg_sphere`.
--/
+/-! The Geodesic Index Form and Variational Characterization of Jacobi Fields — Bilinear calculus of the Riemannian geodesic index form `TauCeti.Manifold.geodesicIndexForm`,. -/
 
 public section
 
@@ -62,8 +37,6 @@ noncomputable section
 
 namespace TauCeti.Manifold
 
-/-! ### 1. Bundle continuity and congruence helpers -/
-
 section BundleHelpers
 
 variable
@@ -71,8 +44,6 @@ variable
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 
-/-- The pointwise Riemannian inner product of two continuous tangent vector fields along a curve
-`γ : ℝ → M` is continuous on the parameter set `s`. -/
 theorem continuousOn_inner_sectionAlong [IsManifold I 1 M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
@@ -109,8 +80,6 @@ private theorem inner_curvatureTensor_eq_of_totalSpace_eq [FiniteDimensional ℝ
   rw [TotalSpace.mk_inj.mp hu, TotalSpace.mk_inj.mp hv,
     TotalSpace.mk_inj.mp hw, TotalSpace.mk_inj.mp hz]
 
-/-- Two tangent vector fields along curves `γ₁, γ₂ : ℝ → M` whose total-space lifts agree on `s`
-have the same covariant derivative lift along `s` at every `t ∈ s`. -/
 theorem totalSpace_alongCurveWithin_eq_of_eqOn [FiniteDimensional ℝ E] [IsManifold I 1 M]
     [ContMDiffVectorBundle 1 E (TangentSpace I : M → Type _) I]
     (cov : CovariantDerivative I E (fun x : M ↦ TangentSpace I x))
@@ -147,8 +116,6 @@ theorem totalSpace_alongCurveWithin_eq_of_eqOn [FiniteDimensional ℝ E] [IsMani
   rw [alongCurveWithin_apply, alongCurveWithin_apply, h1, hinchart]
   exact hsymm (γ₁ t) hpt _
 
-/-- Evaluating the curvature tensor of a smooth covariant derivative on three `C^n` tangent vector
-fields along a curve `γ : ℝ → M` on `s` yields a `C^n` tangent vector field along `γ` on `s`. -/
 theorem contMDiffOn_curvatureTensor_sectionAlong [FiniteDimensional ℝ E] [T2Space M]
     [IsManifold I ∞ M] [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
     (cov : CovariantDerivative I E (fun x : M ↦ TangentSpace I x))
@@ -199,8 +166,6 @@ private theorem not_uniqueDiffWithinAt_singleton (a : ℝ) :
 
 end BundleHelpers
 
-/-! ### 2. Definition, bilinearity, integration by parts, and Jacobi radical -/
-
 section IndexForm
 
 variable
@@ -211,10 +176,6 @@ variable
   [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
 
 variable (I) in
-/-- **The geodesic index form along a curve.** For tangent fields `V, W` along a curve `γ : ℝ → M`
-and parameters `a, b : ℝ`, `geodesicIndexForm I γ V W a b` integrates
-`⟪D_t V(t), D_t W(t)⟫ - ⟪R(V(t), γ'(t))γ'(t), W(t)⟫` from `a` to `b`, with longitudinal velocities
-and Levi-Civita covariant derivatives taken within `uIcc a b`. -/
 def geodesicIndexForm (γ : ℝ → M) (V W : ∀ t, TangentSpace I (γ t)) (a b : ℝ) : ℝ :=
   ∫ t in a..b,
     (inner ℝ (alongCurveWithin (leviCivitaConnection I M) γ V (uIcc a b) t)
@@ -222,7 +183,6 @@ def geodesicIndexForm (γ : ℝ → M) (V W : ∀ t, TangentSpace I (γ t)) (a b
       inner ℝ ((leviCivitaConnection I M).curvatureTensor (γ t) (V t)
         (curveVelocityWithin I γ (uIcc a b) t) (curveVelocityWithin I γ (uIcc a b) t)) (W t))
 
-/-- Defining formula for `geodesicIndexForm`. -/
 theorem geodesicIndexForm_def (γ : ℝ → M) (V W : ∀ t, TangentSpace I (γ t)) (a b : ℝ) :
     geodesicIndexForm I γ V W a b =
       ∫ t in a..b,
@@ -232,30 +192,25 @@ theorem geodesicIndexForm_def (γ : ℝ → M) (V W : ∀ t, TangentSpace I (γ 
             (curveVelocityWithin I γ (uIcc a b) t) (curveVelocityWithin I γ (uIcc a b) t)) (W t)) :=
   (rfl)
 
-/-- The geodesic index form over a degenerate parameter interval `[a, a]` vanishes. -/
 @[simp, grind =]
 theorem geodesicIndexForm_same (γ : ℝ → M) (V W : ∀ t, TangentSpace I (γ t)) (a : ℝ) :
     geodesicIndexForm I γ V W a a = 0 := by
   simp [geodesicIndexForm_def]
 
-/-- Reversing the orientation of `[a, b]` negates the geodesic index form. -/
 theorem geodesicIndexForm_symm (γ : ℝ → M) (V W : ∀ t, TangentSpace I (γ t)) (a b : ℝ) :
     geodesicIndexForm I γ V W b a = -geodesicIndexForm I γ V W a b := by
   rw [geodesicIndexForm_def, geodesicIndexForm_def, uIcc_comm b a, intervalIntegral.integral_symm]
 
-/-- The geodesic index form vanishes when its left variation field is identically zero. -/
 @[simp, grind =]
 theorem geodesicIndexForm_zero_left (γ : ℝ → M) (W : ∀ t, TangentSpace I (γ t)) (a b : ℝ) :
     geodesicIndexForm I γ (fun t ↦ (0 : TangentSpace I (γ t))) W a b = 0 := by
   simp [geodesicIndexForm_def]
 
-/-- The geodesic index form vanishes when its right variation field is identically zero. -/
 @[simp, grind =]
 theorem geodesicIndexForm_zero_right (γ : ℝ → M) (V : ∀ t, TangentSpace I (γ t)) (a b : ℝ) :
     geodesicIndexForm I γ V (fun t ↦ (0 : TangentSpace I (γ t))) a b = 0 := by
   simp [geodesicIndexForm_def]
 
-/-- The geodesic index form depends only on the values of the two sections on `uIcc a b`. -/
 theorem geodesicIndexForm_congr {γ : ℝ → M} {V₁ V₂ W₁ W₂ : ∀ t, TangentSpace I (γ t)} {a b : ℝ}
     (hV : EqOn V₁ V₂ (uIcc a b)) (hW : EqOn W₁ W₂ (uIcc a b)) :
     geodesicIndexForm I γ V₁ W₁ a b = geodesicIndexForm I γ V₂ W₂ a b := by
@@ -269,8 +224,6 @@ theorem geodesicIndexForm_congr {γ : ℝ → M} {V₁ V₂ W₁ W₂ : ∀ t, T
     alongCurveWithin_congr _ γ W₁ (mem_of_superset self_mem_nhdsWithin hW) (hW ht)
   rw [hDV, hDW, hV ht, hW ht]
 
-/-- Bundle-level congruence for `geodesicIndexForm` when two curves and sections have equal
-tangent-bundle lifts on `uIcc a b`. -/
 theorem geodesicIndexForm_congr_totalSpace
     {γ₁ γ₂ : ℝ → M} {V₁ W₁ : ∀ t, TangentSpace I (γ₁ t)} {V₂ W₂ : ∀ t, TangentSpace I (γ₂ t)}
     {a b : ℝ}
@@ -292,9 +245,6 @@ theorem geodesicIndexForm_congr_totalSpace
   rw [inner_eq_of_totalSpace_eq hDV hDW,
     inner_curvatureTensor_eq_of_totalSpace_eq (hV ht) hvel hvel (hW ht)]
 
-/-- When `V` and `W` are `C¹` on an open set containing `uIcc a b`, the within-interval velocities
-and covariant derivatives in `geodesicIndexForm` coincide with the unrestricted ones `curveVelocity`
-and `alongCurve`. -/
 theorem geodesicIndexForm_eq_integral_alongCurve
     {γ : ℝ → M} {V W : ∀ t, TangentSpace I (γ t)} {s : Set ℝ} {a b : ℝ}
     (hs : IsOpen s) (hsub : uIcc a b ⊆ s)
@@ -335,8 +285,6 @@ theorem geodesicIndexForm_eq_integral_alongCurve
       curveVelocityWithin_subset (subset_univ _) hu hγ_at.mdifferentiableWithinAt,
       curveVelocityWithin_univ]
 
-/-! ### 3. Symmetry, bilinearity, integration by parts, and Jacobi radical -/
-
 private theorem intervalIntegrable_indexForm_integrand
     {γ : ℝ → M} {V W : ∀ t, TangentSpace I (γ t)} {a b : ℝ} (hab : a ≠ b)
     (hγ : ContMDiffOn 𝓘(ℝ, ℝ) I 1 γ (uIcc a b))
@@ -361,8 +309,6 @@ private theorem intervalIntegrable_indexForm_integrand
   exact ((continuousOn_inner_sectionAlong hDV.continuousOn hDW.continuousOn).sub
     (continuousOn_inner_sectionAlong hR.continuousOn hW.continuousOn)).intervalIntegrable
 
-/-- **Symmetry of the geodesic index form.** For any curve `γ` and sections `V, W` along `γ`,
-`geodesicIndexForm I γ V W a b = geodesicIndexForm I γ W V a b`. -/
 theorem geodesicIndexForm_comm (γ : ℝ → M) (V W : ∀ t, TangentSpace I (γ t)) (a b : ℝ) :
     geodesicIndexForm I γ V W a b = geodesicIndexForm I γ W V a b := by
   rw [geodesicIndexForm_def, geodesicIndexForm_def]
@@ -377,8 +323,6 @@ theorem geodesicIndexForm_comm (γ : ℝ → M) (V W : ∀ t, TangentSpace I (γ
     simp [real_inner_comm]
   rw [real_inner_comm (alongCurveWithin (leviCivitaConnection I M) γ V (uIcc a b) t), hcurv]
 
-/-- Left additivity of the geodesic index form on `C¹` vector fields along a `C¹` curve on
-`uIcc a b`. -/
 theorem geodesicIndexForm_add_left {γ : ℝ → M} {V₁ V₂ W : ∀ t, TangentSpace I (γ t)} {a b : ℝ}
     (hV₁ : ContMDiffOn 𝓘(ℝ, ℝ) I.tangent 1 (fun t ↦ TotalSpace.mk' E (γ t) (V₁ t)) (uIcc a b))
     (hV₂ : ContMDiffOn 𝓘(ℝ, ℝ) I.tangent 1 (fun t ↦ TotalSpace.mk' E (γ t) (V₂ t)) (uIcc a b))
@@ -404,8 +348,6 @@ theorem geodesicIndexForm_add_left {γ : ℝ → M} {V₁ V₂ W : ∀ t, Tangen
       map_add, LinearMap.add_apply, LinearMap.add_apply, inner_add_left]
     ring
 
-/-- Right additivity of the geodesic index form on `C¹` vector fields along a `C¹` curve on
-`uIcc a b`. -/
 theorem geodesicIndexForm_add_right {γ : ℝ → M} {V W₁ W₂ : ∀ t, TangentSpace I (γ t)} {a b : ℝ}
     (hV : ContMDiffOn 𝓘(ℝ, ℝ) I.tangent 1 (fun t ↦ TotalSpace.mk' E (γ t) (V t)) (uIcc a b))
     (hW₁ : ContMDiffOn 𝓘(ℝ, ℝ) I.tangent 1 (fun t ↦ TotalSpace.mk' E (γ t) (W₁ t)) (uIcc a b))
@@ -415,7 +357,6 @@ theorem geodesicIndexForm_add_right {γ : ℝ → M} {V W₁ W₂ : ∀ t, Tange
   rw [geodesicIndexForm_comm, geodesicIndexForm_add_left hW₁ hW₂ hV,
     geodesicIndexForm_comm γ W₁ V, geodesicIndexForm_comm γ W₂ V]
 
-/-- Left scalar homogeneity of the geodesic index form. -/
 theorem geodesicIndexForm_smul_left (γ : ℝ → M) (c : ℝ) (V W : ∀ t, TangentSpace I (γ t))
     (a b : ℝ) :
     geodesicIndexForm I γ (fun t ↦ c • V t) W a b = c * geodesicIndexForm I γ V W a b := by
@@ -425,7 +366,6 @@ theorem geodesicIndexForm_smul_left (γ : ℝ → M) (c : ℝ) (V W : ∀ t, Tan
     LinearMap.smul_apply, real_inner_smul_left]
   ring
 
-/-- Right scalar homogeneity of the geodesic index form. -/
 theorem geodesicIndexForm_smul_right (γ : ℝ → M) (c : ℝ) (V W : ∀ t, TangentSpace I (γ t))
     (a b : ℝ) :
     geodesicIndexForm I γ V (fun t ↦ c • W t) a b = c * geodesicIndexForm I γ V W a b := by
@@ -452,9 +392,6 @@ private theorem contMDiffOn_zero_jacobiOp {γ : ℝ → M} {V : ∀ t, TangentSp
   exact hD2V.add_sectionAlong ((contMDiffOn_curvatureTensor_sectionAlong
     (leviCivitaConnection I M) (hV.of_le (by norm_num)) hvel hvel).of_le (by norm_num))
 
-/-- **Integration by parts for the geodesic index form against the Jacobi operator.** For `a ≤ b`,
-a `C²` vector field `V`, and a `C¹` vector field `W` along `γ` on `[a, b]`,
-`I_{a, b}^γ(V, W) = ⟪D_t V(b), W(b)⟫ - ⟪D_t V(a), W(a)⟫ - ∫_a^b ⟪D_t² V + R(V, γ')γ', W⟫ dt`. -/
 theorem geodesicIndexForm_eq_sub_integral_jacobi
     {γ : ℝ → M} {V W : ∀ t, TangentSpace I (γ t)} {a b : ℝ} (hab : a ≤ b)
     (hV : ContMDiffOn 𝓘(ℝ, ℝ) I.tangent 2 (fun t ↦ TotalSpace.mk' E (γ t) (V t)) (Icc a b))
@@ -517,8 +454,6 @@ theorem geodesicIndexForm_eq_sub_integral_jacobi
       intervalIntegral.integral_sub (hh'_cont.intervalIntegrable_of_Icc hab)
         (hJ_cont.intervalIntegrable_of_Icc hab), hftc]
 
-/-- Pairing a Jacobi field `V` on `[a, b]` (`a ≤ b`) against any `C¹` vector field `W` reduces the
-geodesic index form to the boundary terms `⟪D_t V(b), W(b)⟫ - ⟪D_t V(a), W(a)⟫`. -/
 theorem IsJacobiFieldOn.geodesicIndexForm_eq_sub
     {γ : ℝ → M} {V W : ∀ t, TangentSpace I (γ t)} {a b : ℝ} (hab : a ≤ b)
     (hV : IsJacobiFieldOn I γ V (Icc a b))
@@ -539,8 +474,6 @@ theorem IsJacobiFieldOn.geodesicIndexForm_eq_sub
     rw [hV.equation t ht, inner_zero_left]
   rw [hzero, sub_zero]
 
-/-- A Jacobi field `V` on `[a, b]` (`a ≤ b`) is index-form-orthogonal to every `C¹` vector field `W`
-vanishing at both endpoints `a` and `b`. -/
 theorem IsJacobiFieldOn.geodesicIndexForm_eq_zero_of_eq_zero
     {γ : ℝ → M} {V W : ∀ t, TangentSpace I (γ t)} {a b : ℝ} (hab : a ≤ b)
     (hV : IsJacobiFieldOn I γ V (Icc a b))
@@ -549,18 +482,12 @@ theorem IsJacobiFieldOn.geodesicIndexForm_eq_zero_of_eq_zero
     geodesicIndexForm I γ V W a b = 0 := by
   rw [hV.geodesicIndexForm_eq_sub hab hW, hWa, hWb, inner_zero_right, inner_zero_right, sub_self]
 
-/-- A Jacobi field `V` on `[a, b]` (`a ≤ b`) vanishing at both endpoints has zero quadratic index
-form `I_{a, b}^γ(V, V) = 0`. -/
 theorem IsJacobiFieldOn.geodesicIndexForm_self_eq_zero
     {γ : ℝ → M} {V : ∀ t, TangentSpace I (γ t)} {a b : ℝ} (hab : a ≤ b)
     (hV : IsJacobiFieldOn I γ V (Icc a b)) (hVa : V a = 0) (hVb : V b = 0) :
     geodesicIndexForm I γ V V a b = 0 :=
   hV.geodesicIndexForm_eq_zero_of_eq_zero hab (hV.contMDiffOn.of_le (by norm_num)) hVa hVb
 
-/-- **Variational characterization of Jacobi fields on `[a, b]`.** On a boundaryless smooth
-Riemannian manifold with `a < b`, a `C²` vector field `V` along a geodesic `γ` on `[a, b]` is a
-Jacobi field on `[a, b]` if and only if `geodesicIndexForm I γ V W a b = 0` for every smooth
-vector field `W` along `γ` on `[a, b]` vanishing at `a` and `b`. -/
 theorem isJacobiFieldOn_Icc_iff_geodesicIndexForm_eq_zero [I.Boundaryless]
     {γ : ℝ → M} {V : ∀ t, TangentSpace I (γ t)} {a b : ℝ} (hab : a < b)
     (hγ : IsGeodesicCurveOn I γ (Icc a b))
@@ -649,10 +576,7 @@ theorem isJacobiFieldOn_Icc_iff_geodesicIndexForm_eq_zero [I.Boundaryless]
       (fun r hr ↦ by dsimp only; rw [hJ_Ioo r hr, norm_zero])
       hnorm_cont continuousOn_const Ioo_subset_Icc_self (closure_Ioo hab.ne).symm.subset ht
 
-
 end IndexForm
-
-/-! ### 3. Flat model-space formula and Euclidean/spherical witnesses -/
 
 section Witnesses
 
@@ -673,9 +597,6 @@ private theorem alongCurveWithin_leviCivitaConnection_model_space
     christoffelMap_leviCivita_model_space, zero_apply, zero_apply, add_zero, hcoord]
   rfl
 
-/-- In a finite-dimensional real inner-product space `F` equipped with its standard flat Riemannian
-metric, the curvature term vanishes and `geodesicIndexForm` reduces to the `L²` inner product of
-ordinary `derivWithin` derivatives on `uIcc a b`. -/
 theorem geodesicIndexForm_model_space
     {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
     (γ : ℝ → F) (V W : ∀ t, TangentSpace 𝓘(ℝ, F) (γ t)) (a b : ℝ) :
@@ -691,9 +612,6 @@ theorem geodesicIndexForm_model_space
     ← alongCurveWithin_leviCivitaConnection_model_space]
   rfl
 
-/-- **Positive Euclidean witness for the geodesic index form.** On `EuclideanSpace ℝ (Fin 2)`,
-there exist an all-time unit-speed geodesic `γ` and a smooth endpoint-zero variation field `V` on
-`[0, 1]` with `0 < geodesicIndexForm 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) γ V V 0 1`. -/
 theorem exists_geodesicIndexForm_pos_euclideanSpace :
     ∃ (γ : ℝ → EuclideanSpace ℝ (Fin 2))
       (V : ∀ t, TangentSpace 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) (γ t)),
@@ -761,10 +679,6 @@ theorem exists_geodesicIndexForm_pos_euclideanSpace :
     positivity
 
 attribute [local instance] TauCeti.finrank_euclideanSpace_fin_succ_fact in
-/-- **Negative spherical witness past the conjugate locus.** On the round unit 2-sphere
-`Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1`, along a unit-speed great-circle geodesic of any
-length `L > π`, there exists a smooth endpoint-zero normal variation field `V` on `[0, L]` with
-`geodesicIndexForm (𝓡 2) γ V V 0 L < 0`. -/
 theorem exists_geodesicIndexForm_neg_sphere {L : ℝ} (hL : Real.pi < L) :
     ∃ (γ : ℝ → sphere (0 : EuclideanSpace ℝ (Fin 3)) 1)
       (V : ∀ t, TangentSpace (𝓡 2) (γ t)),

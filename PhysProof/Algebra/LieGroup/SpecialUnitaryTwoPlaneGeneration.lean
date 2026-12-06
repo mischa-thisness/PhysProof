@@ -3,14 +3,7 @@ import PhysProof.Algebra.LieGroup.SpecialUnitaryDiagonalReduction
 import Mathlib.Algebra.Group.Subgroup.Finite
 import PhysProof.Util.AssertPureKernel
 
-/-!
-# Generation of SU(n) by its coordinate SU(2) subgroups
-
-A determinant-one diagonal matrix factors into two-coordinate phase matrices,
-each pairing the first coordinate with one other coordinate. Spectral
-diagonalization and invariance under unitary conjugation then show that a normal
-subgroup containing every coordinate SU(2) is the whole special unitary group.
--/
+/-! Generation of SU(n) by its coordinate SU(2) subgroups — A determinant-one diagonal matrix factors into two-coordinate phase matrices. -/
 
 noncomputable section
 
@@ -21,7 +14,6 @@ open scoped BigOperators
 
 abbrev SU (n : ℕ) := SpecialUnitaryGroup n
 
-/-- Pair the first coordinate with a chosen successor coordinate. -/
 def coordinatePair {n : ℕ} (j : Fin n) : Fin 2 ↪ Fin (n + 1) where
   toFun := ![0, j.succ]
   inj' := by
@@ -34,7 +26,6 @@ def coordinatePair {n : ℕ} (j : Fin n) : Fin 2 ↪ Fin (n + 1) where
 theorem mul_star_of_norm_one (z : ℂ) (hz : ‖z‖ = 1) : z * star z = 1 := by
   simpa only [hz, one_pow, RCLike.ofReal_one, starRingEnd_apply] using RCLike.mul_conj (K := ℂ) z
 
-/-- The two-dimensional determinant-one diagonal phase matrix. -/
 def phaseTwo (z : ℂ) (hz : ‖z‖ = 1) : SU 2 :=
   ⟨Matrix.diagonal ![star z, z], by
     have hzs := mul_star_of_norm_one z hz
@@ -47,11 +38,9 @@ def phaseTwo (z : ℂ) (hz : ‖z‖ = 1) : SU 2 :=
       fin_cases i <;> fin_cases j <;> simp [hzs, hsz]
     · simp [Matrix.det_diagonal, Fin.prod_univ_two, hsz]⟩
 
-/-- The scalar coordinates of one embedded phase matrix. -/
 def phaseCoordinates {n : ℕ} (j : Fin n) (z : ℂ) (i : Fin (n + 1)) : ℂ :=
   if i = 0 then star z else if i = j.succ then z else 1
 
-/-- One factor in the diagonal decomposition. -/
 def phaseFactor {n : ℕ} (j : Fin n) (z : ℂ) (hz : ‖z‖ = 1) : SU (n + 1) :=
   SpecialUnitaryTwoPlane.embed (coordinatePair j) (phaseTwo z hz)
 
@@ -72,7 +61,6 @@ theorem phaseFactor_diagonal {n : ℕ} (j : Fin n) (z : ℂ) (hz : ‖z‖ = 1) 
       exact ⟨1, by simpa using h.symm⟩
     simp [phaseCoordinates, hi0, hij]
 
-/-- Determinant one supplies exactly the phase missing at the first coordinate. -/
 theorem prod_phaseCoordinates {n : ℕ} (f : Fin (n + 1) → ℂ)
     (hf : ∀ i, ‖f i‖ = 1) (hdet : ∏ i, f i = 1) :
     (∏ j : Fin n, phaseCoordinates j (f j.succ)) = f := by
@@ -91,13 +79,11 @@ theorem prod_phaseCoordinates {n : ℕ} (f : Fin (n + 1) → ℂ)
       _ = f 0 := by rw [mul_assoc, hc, mul_one]
   · simp [Finset.prod_apply, phaseCoordinates]
 
-/-- Forget the group membership proof, retaining multiplication of matrices. -/
 def matrixHom (n : ℕ) : SU n →* Matrix (Fin n) (Fin n) ℂ where
   toFun := Subtype.val
   map_one' := rfl
   map_mul' _ _ := rfl
 
-/-- Ordered product of the embedded phases; no commutative SU(n) instance is used. -/
 def phaseProduct {n : ℕ} (f : Fin (n + 1) → ℂ) (hf : ∀ i, ‖f i‖ = 1) : SU (n + 1) :=
   (List.ofFn (fun j : Fin n => phaseFactor j (f j.succ) (hf j.succ))).prod
 
@@ -119,7 +105,6 @@ theorem phaseProduct_diagonal {n : ℕ} (f : Fin (n + 1) → ℂ)
   rw [← List.map_ofFn, ← map_list_prod, List.prod_ofFn, prod_phaseCoordinates f hf hdet]
   rfl
 
-/-- A subgroup containing all coordinate SU(2)s contains every unitary diagonal. -/
 theorem diagonal_mem_of_all_twoPlane {n : ℕ} (N : Subgroup (SU (n + 1)))
     (hplanes : ∀ e : Fin 2 ↪ Fin (n + 1), (SpecialUnitaryTwoPlane.embed e).range ≤ N)
     (D : SU (n + 1)) (f : Fin (n + 1) → ℂ) (hf : ∀ i, ‖f i‖ = 1)
@@ -134,7 +119,6 @@ theorem diagonal_mem_of_all_twoPlane {n : ℕ} (N : Subgroup (SU (n + 1)))
   obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hA
   exact hplanes (coordinatePair j) ⟨phaseTwo (f j.succ) (hf j.succ), rfl⟩
 
-/-- The coordinate SU(2) subgroups generate SU(n) as a normal subgroup. -/
 theorem normal_eq_top_of_all_twoPlane {n : ℕ} (hn : 2 ≤ n)
     (N : Subgroup (SpecialUnitaryGroup n)) [N.Normal]
     (hplanes : ∀ e : Fin 2 ↪ Fin n, (SpecialUnitaryTwoPlane.embed e).range ≤ N) : N = ⊤ := by
@@ -148,7 +132,6 @@ theorem normal_eq_top_of_all_twoPlane {n : ℕ} (hn : 2 ≤ n)
     | succ n => exact diagonal_mem_of_all_twoPlane N hplanes D f hf hD
   exact SpecialUnitaryDiagonalReduction.mem_of_unitary_conj (by omega) N V D A hDN hA
 
-/-- A genuinely complex SU(3) control exercises both nontrivial phase factors. -/
 def complexPhaseCoordinates : Fin 3 → ℂ := ![1, Complex.I, -Complex.I]
 
 theorem complexPhaseCoordinates_norm (i : Fin 3) : ‖complexPhaseCoordinates i‖ = 1 := by
@@ -157,7 +140,6 @@ theorem complexPhaseCoordinates_norm (i : Fin 3) : ‖complexPhaseCoordinates i�
 theorem complexPhaseCoordinates_prod : ∏ i, complexPhaseCoordinates i = 1 := by
   simp [complexPhaseCoordinates, Fin.prod_univ_succ]
 
-/-- The ordered construction really returns diag(1, i, -i), not only the identity. -/
 theorem phaseProduct_complexPhase :
     (phaseProduct complexPhaseCoordinates complexPhaseCoordinates_norm).val =
       Matrix.diagonal ![1, Complex.I, -Complex.I] :=
@@ -173,13 +155,9 @@ theorem phaseProduct_complexPhase_ne_one :
   have him := congrArg Complex.im hi
   norm_num at him
 
-/-- The empty tail for SU(1) still reconstructs its determinant-one coordinate. -/
 example (f : Fin 1 → ℂ) (hf : ∀ i, ‖f i‖ = 1) (hdet : ∏ i, f i = 1) :
     (phaseProduct f hf).val = Matrix.diagonal f :=
   phaseProduct_diagonal f hf hdet
-
-#check phaseProduct_diagonal
-#check normal_eq_top_of_all_twoPlane
 
 assert_pure_kernel phaseTwo
 assert_pure_kernel phaseFactor_diagonal

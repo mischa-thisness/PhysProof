@@ -5,15 +5,16 @@ lean/OAI/Analysis/ModularRecovery/Recovery.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.FourierLocalization
 import Mathlib.Analysis.VonNeumannAlgebra.Basic
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 
+/-! Uniformly bounded recovery on exact factor-four spectral bands. -/
+
 set_option backward.isDefEq.respectTransparency false
 
 namespace PhysProof.ModularTheory
-
-/-! Uniformly bounded recovery on exact factor-four spectral bands. -/
 
 universe u uι
 

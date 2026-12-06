@@ -1,16 +1,6 @@
 import PhysProof.Algebra.LieGroup.EuclideanSpinUnitFactorization
 
-/-!
-# Coordinate contractions and the even Clifford centralizer
-
-The joint kernel of the actual coordinate contractions in the Euclidean Clifford
-algebra consists exactly of real scalars. Transport to the exterior algebra
-reduces the proof to its Euler operator, which acts on each existing exterior
-basis element by its cardinal degree. A proved graded commutator identity then
-shows that an even Clifford element commuting with all coordinate vectors is
-scalar. Evenness is essential: this is not a classification of the full center
-in odd dimension. The vector-action kernel of Spin is left to a separate leaf.
--/
+/-! Coordinate contractions and the even Clifford centralizer — The joint kernel of the actual coordinate contractions in the Euclidean Clifford algebra consists exactly of real. -/
 
 noncomputable section
 
@@ -20,25 +10,19 @@ open CliffordAlgebra
 
 local instance : Invertible (2 : ℝ) := invertibleOfNonzero (by norm_num)
 
-/-- Contraction by the actual coordinate functional. -/
 def coordinateContract {n : ℕ} (i : Fin n) : Clifford n →ₗ[ℝ] Clifford n :=
   contractLeft (LinearMap.proj i)
 
 abbrev ExteriorCoordinates (n : ℕ) := ExteriorAlgebra ℝ (Fin n → ℝ)
 
-/-- The same coordinate contraction for the zero quadratic form. -/
 def exteriorCoordinateContract {n : ℕ} (i : Fin n) :
     ExteriorCoordinates n →ₗ[ℝ] ExteriorCoordinates n :=
   contractLeft (Q := (0 : QuadraticForm ℝ (Fin n → ℝ))) (LinearMap.proj i)
 
-/-- Exterior Euler operator, constructed from wedge multiplication and contraction. -/
 def exteriorEuler (n : ℕ) : ExteriorCoordinates n →ₗ[ℝ] ExteriorCoordinates n :=
   ∑ i : Fin n,
     (LinearMap.mulLeft ℝ (ExteriorAlgebra.ι ℝ (axis i))).comp
       (exteriorCoordinateContract i)
-
-#check coordinateContract
-#check exteriorEuler
 
 theorem exteriorEuler_apply {n : ℕ} (x : ExteriorCoordinates n) :
     exteriorEuler n x = ∑ i, ExteriorAlgebra.ι ℝ (axis i) *
@@ -49,7 +33,6 @@ theorem exteriorEuler_apply {n : ℕ} (x : ExteriorCoordinates n) :
 theorem exteriorEuler_one (n : ℕ) : exteriorEuler n 1 = 0 := by
   simp [exteriorEuler_apply, exteriorCoordinateContract, contractLeft_one]
 
-/-- Exterior multiplication raises the Euler degree by one. -/
 theorem exteriorEuler_vector_mul {n : ℕ} (v : Fin n → ℝ)
     (x : ExteriorCoordinates n) :
     exteriorEuler n (ExteriorAlgebra.ι ℝ v * x) =
@@ -77,7 +60,6 @@ theorem exteriorEuler_vector_mul {n : ℕ} (v : Fin n → ℝ)
   simpa only [map_sum, map_smul] using
     congrArg (fun w => ExteriorAlgebra.ι ℝ w * x) hcoord
 
-/-- The actual Euler operator measures the degree of every exterior word. -/
 theorem exteriorEuler_multi {n k : ℕ} (v : Fin k → (Fin n → ℝ)) :
     exteriorEuler n (ExteriorAlgebra.ιMulti ℝ k v) =
       (k : ℝ) • ExteriorAlgebra.ιMulti ℝ k v := by
@@ -100,7 +82,6 @@ theorem exteriorBasis_empty (n : ℕ) :
     (ExteriorAlgebra.basis_apply_ofCard (b := Pi.basisFun ℝ (Fin n))
       (s := (∅ : Finset (Fin n))) (by simp : (∅ : Finset (Fin n)).card = 0))
 
-/-- Positive exterior degrees cannot lie in the joint contraction kernel. -/
 theorem exterior_joint_contraction_scalar {n : ℕ} (x : ExteriorCoordinates n)
     (hx : ∀ i : Fin n, exteriorCoordinateContract i x = 0) :
     ∃ r : ℝ, x = algebraMap ℝ (ExteriorCoordinates n) r := by
@@ -134,14 +115,12 @@ theorem exterior_joint_contraction_scalar {n : ℕ} (x : ExteriorCoordinates n)
     _ = algebraMap ℝ (ExteriorCoordinates n) (b.repr x ∅) := by
       rw [show b ∅ = 1 from exteriorBasis_empty n, Algebra.algebraMap_eq_smul_one]
 
-/-- The Clifford-to-exterior comparison transports the actual contractions. -/
 theorem equivExterior_coordinateContract {n : ℕ} (i : Fin n) (a : Clifford n) :
     equivExterior (quadraticForm n) (coordinateContract i a) =
       exteriorCoordinateContract i (equivExterior (quadraticForm n) a) := by
   exact changeForm_contractLeft (changeForm.associated_neg_proof (Q := quadraticForm n))
     (LinearMap.proj i) a
 
-/-- The simultaneous coordinate-contraction kernel is exactly the real scalars. -/
 theorem joint_coordinate_contraction_kernel {n : ℕ} (a : Clifford n) :
     (∀ i : Fin n, coordinateContract i a = 0) ↔
       ∃ r : ℝ, a = algebraMap ℝ (Clifford n) r := by
@@ -156,7 +135,6 @@ theorem joint_coordinate_contraction_kernel {n : ℕ} (a : Clifford n) :
   · rintro ⟨r, rfl⟩ i
     exact contractLeft_algebraMap _ _ _
 
-/-- The Euclidean polarization at a coordinate vector is twice that coordinate. -/
 theorem polar_axis_coordinate {n : ℕ} (i : Fin n) (v : Fin n → ℝ) :
     QuadraticMap.polar (quadraticForm n) (axis i) v = 2 * v i := by
   rw [QuadraticMap.polar_comm]
@@ -164,7 +142,6 @@ theorem polar_axis_coordinate {n : ℕ} (i : Fin n) (v : Fin n → ℝ) :
     add_mul, mul_add, Pi.single_apply, mul_ite, ite_mul]
   ring
 
-/-- The graded commutator is twice the coordinate contraction, in every degree. -/
 theorem coordinateContract_graded_commutator {n : ℕ} (i : Fin n) (a : Clifford n) :
     (2 : ℝ) • coordinateContract i a =
       ι (quadraticForm n) (axis i) * a - involute a * ι (quadraticForm n) (axis i) := by
@@ -191,7 +168,6 @@ theorem coordinateContract_graded_commutator {n : ℕ} (i : Fin n) (a : Clifford
       mul_sub, sub_mul, neg_mul, mul_assoc, sub_neg_eq_add]
     abel
 
-/-- An actual even Clifford element commuting with every coordinate vector is scalar. -/
 theorem even_axis_centralizer_scalar {n : ℕ} (a : Clifford n)
     (ha : a ∈ CliffordAlgebra.even (quadraticForm n))
     (hc : ∀ i : Fin n, Commute a (ι (quadraticForm n) (axis i))) :
@@ -202,21 +178,18 @@ theorem even_axis_centralizer_scalar {n : ℕ} (a : Clifford n)
   rw [involute_eq_of_mem_even ha, ← (hc i).eq, sub_self] at h
   exact (smul_eq_zero.mp h).resolve_left (by norm_num)
 
-/-- In dimension zero the joint-kernel conclusion classifies the entire algebra. -/
 theorem clifford_zero_scalar (a : Clifford 0) :
     ∃ r : ℝ, a = algebraMap ℝ (Clifford 0) r := by
   apply (joint_coordinate_contraction_kernel a).mp
   intro i
   exact Fin.elim0 i
 
-/-- The kernel contains genuine nonzero elements in every dimension. -/
 theorem coordinate_kernel_nonzero_scalar (n : ℕ) :
     ∃ a : Clifford n, a ≠ 0 ∧ ∀ i : Fin n, coordinateContract i a = 0 := by
   refine ⟨algebraMap ℝ (Clifford n) 2, ?_, ?_⟩
   · norm_num
   · exact (joint_coordinate_contraction_kernel _).mpr ⟨2, rfl⟩
 
-/-- A coordinate vector is detected by its own contraction. -/
 theorem coordinateContract_axis {n : ℕ} (i : Fin n) :
     coordinateContract i (ι (quadraticForm n) (axis i)) = 1 := by
   simp [coordinateContract, axis]
@@ -228,14 +201,12 @@ theorem axis_not_joint_coordinate_kernel {n : ℕ} (i : Fin n) :
   rw [coordinateContract_axis] at this
   exact one_ne_zero this
 
-/-- Three successive coordinate contractions detect the concrete odd volume word. -/
 theorem three_axis_volume_contraction :
     coordinateContract (2 : Fin 3) (coordinateContract (1 : Fin 3)
       (coordinateContract (0 : Fin 3)
         (vectorWord [axis (0 : Fin 3), axis 1, axis 2]))) = 1 := by
   simp [vectorWord, coordinateContract, contractLeft_ι_mul, axis]
 
-/-- The odd volume caveat is not a hidden element of the contraction kernel or of Spin. -/
 theorem three_axis_volume_contraction_control :
     coordinateContract (0 : Fin 3)
         (vectorWord [axis (0 : Fin 3), axis 1, axis 2]) ≠ 0 ∧
@@ -255,8 +226,5 @@ assert_pure_kernel clifford_zero_scalar
 assert_pure_kernel coordinate_kernel_nonzero_scalar
 assert_pure_kernel axis_not_joint_coordinate_kernel
 assert_pure_kernel three_axis_volume_contraction_control
-
-#print axioms joint_coordinate_contraction_kernel
-#print axioms even_axis_centralizer_scalar
 
 end PhysProof.EuclideanSpin

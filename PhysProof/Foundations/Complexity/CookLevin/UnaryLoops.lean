@@ -6,10 +6,11 @@ PhysProof changes: minimal generic extraction, namespaces, shared natBits encodi
 no game-specific dependencies or existing NP definition changes.
 See NOTICE.md and LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.MachinePrimitives
 
-/-! Actual TM2 unary guards and counted-loop execution. The loop composes supplied
-body traces; it is not a proof of an arbitrary unimplemented loop body. -/
+/-! Actual TM2 unary guards and counted-loop execution. The loop composes supplied body traces; it is not a proof of an arbitrary unimplemented loop body. -/
+
 namespace PhysProof.CookLevin.Machines
 namespace MachineUnaryCounter
 
@@ -288,8 +289,6 @@ theorem loopTrace_framed (counter : K) (guardLabel bodyLabel exitLabel : Λ)
 
 end MachineCountedLoop
 
-/-- A concrete, inhabited countdown loop: its body returns to the guard in one
-step. The final label is an exit continuation, not a halted computation. -/
 def countdownProgram : Fin 3 → Turing.TM2.Stmt (fun _ : Bool => Bool) (Fin 3)
     (Unit × Option Bool)
   | 0 => MachineUnaryCounter.guard false 1 2
@@ -316,9 +315,7 @@ example : MachineUnaryCounter.counterTapes false (fun _ => [false,true])
 example : MachineUnaryCounter.counterTapes false (fun _ => [false,true])
     9 [true,false] true = [false,true] := rfl
 
-#check countdownTrace
 assert_pure_kernel countdownTrace
-#check MachineCountedLoop.loopInTime
 assert_pure_kernel MachineUnaryCounter.guardInTime_succ
 assert_pure_kernel MachineCountedLoop.loopTrace_framed
 assert_pure_kernel MachineCountedLoop.loopInTime

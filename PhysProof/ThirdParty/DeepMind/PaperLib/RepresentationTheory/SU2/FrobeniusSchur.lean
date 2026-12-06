@@ -15,70 +15,7 @@ public import TauCeti.RepresentationTheory.SU2.Weyl.Integration
 
 import PhysProof.ThirdParty.DeepMind.PaperLib.RepresentationTheory.Invariant.Form.Pairing
 
-/-!
-# Adams-Square Parity, Frobenius–Schur Dichotomy, and Peter–Weyl Skeleton of $\mathrm{SU}(2)$
-
-This module establishes the reality, quadratic-plethysm, invariant-bilinear-form, and unitary
-Peter–Weyl skeleton structure of the compact Lie group `TauCeti.SU2`:
-
-1. **Adams-square character recurrence and alternating expansion**: on `SU(2)`, the irreducible
-   symmetric-power characters satisfy `χ_{2d+2}(g) = χ_{d+1}(g²) + χ_d(g²)`, whence the Adams-square
-   class function expands in the irreducible character basis as
-   `χ_d(g²) = ∑_{k=0}^d (-1)^{d - k} χ_{2k}(g)`.
-2. **Frobenius–Schur parity and universal dimension-parity law**: the symmetric-power model
-   `symPowerModel d` has Frobenius–Schur indicator `ν₂(π_d) = (-1)^d`. Consequently, every
-   finite-dimensional continuous irreducible representation `(π, V)` of `SU(2)` on a normed
-   `ℂ`-space satisfies `0 < Module.finrank ℂ V` and `ν₂(π) = (-1)^{dim V - 1} ∈ {1, -1}`: no
-   irreducible representation of `SU(2)` is of complex type (`ν₂(π) ≠ 0`), odd-dimensional
-   irreducibles are orthogonal (`ν₂ = 1`), and even-dimensional irreducibles are symplectic
-   (`ν₂ = -1`).
-3. **Hermite–Cayley–Sylvester quadratic plethysm and invariant bilinear forms**: the symmetric and
-   exterior squares of `symPower d` expand in characters as the even-codimension and odd-codimension
-   sums `∑_{2 ∣ (d - k)} χ_{2k}` and `∑_{2 ∤ (d - k)} χ_{2k}` with Haar integrals isolating the
-   trivial summand (`1` or `0` according to the parity of `d`). On `Sym[ℂ]^d (Fin 2 → ℂ)`, a
-   nondegenerate `SU(2)`-invariant symmetric bilinear form exists if and only if `Even d`, a
-   nondegenerate `SU(2)`-invariant alternating bilinear form exists if and only if `Odd d`, and the
-   space `Representation.invariantForms (symPower d)` is one-dimensional for every `d : ℕ`.
-4. **Canonical `ℕ`-indexed unitary Peter–Weyl skeleton**: unitarizing `symPowerModel d` on
-   `EuclideanSpace ℂ (Fin (d + 1))` defines `su2IrrepModel : ℕ → IrrepModel ℂ SU2`, an exhaustive
-   skeleton `isIrrepSkeleton_su2IrrepModel : IsIrrepSkeleton su2IrrepModel` inducing the explicit
-   matrix-coefficient Hilbert basis `su2PeterWeylBasis` of `L²(SU(2), μ)` and the character Hilbert
-   basis `su2CharacterHilbertBasis` of `classFunctionLp ℂ ℂ 2 (haarProb SU2)`.
-
-## Main declarations
-
-* `TauCeti.SU2.character_symPower_two_mul_add_two`,
-  `TauCeti.SU2.character_symPower_mul_self`: Adams-square character recurrence and alternating
-  expansion in even-degree characters.
-* `TauCeti.SU2.frobeniusSchurIndicator_symPowerModel`,
-  `TauCeti.SU2.finrank_pos_of_isIrreducible`,
-  `TauCeti.SU2.frobeniusSchurIndicator_eq_neg_one_pow_finrank_sub_one`,
-  `TauCeti.SU2.frobeniusSchurIndicator_eq_one_or_eq_neg_one`,
-  `TauCeti.SU2.frobeniusSchurIndicator_ne_zero`,
-  `TauCeti.SU2.frobeniusSchurIndicator_eq_one_iff_odd_finrank`,
-  `TauCeti.SU2.frobeniusSchurIndicator_eq_neg_one_iff_even_finrank`,
-  `TauCeti.SU2.exists_isIrreducible_frobeniusSchurIndicator_eq_one`,
-  `TauCeti.SU2.exists_isIrreducible_frobeniusSchurIndicator_eq_neg_one`: Frobenius–Schur parity and
-  orthogonal/symplectic dimension dichotomy across arbitrary finite-dimensional continuous
-  irreducible representations of `SU(2)`.
-* `TauCeti.SU2.character_symmetricPower_two_symPower`,
-  `TauCeti.SU2.character_exteriorPower_two_symPower`,
-  `TauCeti.SU2.integral_character_symmetricPower_two_symPower`,
-  `TauCeti.SU2.integral_character_exteriorPower_two_symPower`,
-  `TauCeti.SU2.exists_isInvariantForm_isSymm_nondegenerate_symPower_iff`,
-  `TauCeti.SU2.exists_isInvariantForm_isAlt_nondegenerate_symPower_iff`,
-  `TauCeti.SU2.finrank_invariantForms_symPower`,
-  `TauCeti.SU2.finrank_symmetricInvariantForms_symPower`,
-  `TauCeti.SU2.finrank_alternatingInvariantForms_symPower`: Hermite–Cayley–Sylvester quadratic
-  plethysm character formulas, Haar invariant-multiplicity integrals, and invariant bilinear form
-  classification on `Sym[ℂ]^d (Fin 2 → ℂ)`.
-* `TauCeti.SU2.su2IrrepModel`, `TauCeti.SU2.su2IrrepModel_dim`,
-  `TauCeti.SU2.nonempty_equiv_su2IrrepModel`, `TauCeti.SU2.character_su2IrrepModel`,
-  `TauCeti.SU2.isIrrepSkeleton_su2IrrepModel`, `TauCeti.SU2.su2PeterWeylBasis`,
-  `TauCeti.SU2.su2CharacterHilbertBasis`: canonical `ℕ`-indexed unitary irreducible skeleton,
-  Peter–Weyl Hilbert basis of `L²(SU(2))`, and character Hilbert basis of square-integrable class
-  functions.
--/
+/-! Adams-Square Parity, Frobenius–Schur Dichotomy, and Peter–Weyl Skeleton of $\mathrm{SU}(2)$. -/
 
 public section
 
@@ -88,10 +25,6 @@ open scoped InnerProductSpace TensorProduct
 
 namespace TauCeti.SU2
 
-/-! ### Adams-square character recurrence and alternating character expansion -/
-
-/-- Partition of `Finset.range (2 * n + 1)` into even indices `2 * r` (`r < n + 1`) and odd indices
-`2 * r + 1` (`r < n`). -/
 private lemma sum_range_two_mul_add_one {M : Type*} [AddCommMonoid M] (n : ℕ) (f : ℕ → M) :
     ∑ j ∈ range (2 * n + 1), f j =
       ∑ r ∈ range (n + 1), f (2 * r) + ∑ r ∈ range n, f (2 * r + 1) := by
@@ -103,9 +36,6 @@ private lemma sum_range_two_mul_add_one {M : Type*} [AddCommMonoid M] (n : ℕ) 
       sum_range_succ (fun r ↦ f (2 * r + 1)) n]
     abel
 
-/-- Torus specialization of the Adams-square character recurrence: splitting the weight string of
-`symPower (2 * d + 2)` at `torusHom z` into even and odd indices recovers the sum of the weight
-strings of `symPower (d + 1)` and `symPower d` at `torusHom z * torusHom z = torusHom (z * z)`. -/
 private lemma character_symPower_two_mul_add_two_torusHom (d : ℕ) (z : Circle) :
     (symPower (2 * d + 2)).character (torusHom z) =
       (symPower (d + 1)).character (torusHom z * torusHom z) +
@@ -126,9 +56,6 @@ private lemma character_symPower_two_mul_add_two_torusHom (d : ℕ) (z : Circle)
     push_cast
     ring
 
-/-- **Adams-square character recurrence on `SU(2)`**: for every degree `d : ℕ` and group element
-`g : SU2`, `(symPower (2 * d + 2)).character g` equals the sum of the Adams-square evaluations
-`(symPower (d + 1)).character (g * g) + (symPower d).character (g * g)`. -/
 theorem character_symPower_two_mul_add_two (d : ℕ) (g : SU2) :
     (symPower (2 * d + 2)).character g =
       (symPower (d + 1)).character (g * g) + (symPower d).character (g * g) := by
@@ -143,9 +70,6 @@ theorem character_symPower_two_mul_add_two (d : ℕ) (g : SU2) :
       exact character_symPower_two_mul_add_two_torusHom d z
   exact congrFun h g
 
-/-- **Alternating character expansion of the Adams square on `SU(2)`**: for every `d : ℕ` and
-`g : SU2`, `(symPower d).character (g * g)` expands in the even-degree irreducible characters as
-`∑ k ∈ Finset.range (d + 1), (-1 : ℂ) ^ (d - k) * (symPower (2 * k)).character g`. -/
 theorem character_symPower_mul_self (d : ℕ) (g : SU2) :
     (symPower d).character (g * g) =
       ∑ k ∈ range (d + 1), (-1 : ℂ) ^ (d - k) * (symPower (2 * k)).character g := by
@@ -170,17 +94,10 @@ theorem character_symPower_mul_self (d : ℕ) (g : SU2) :
     rw [hdeg]
     ring
 
-/-! ### Frobenius–Schur parity and absence of complex-type irreducibles on `SU(2)` -/
-
-/-- Bochner integrability of `(symPower d).character` against the Haar probability measure on
-`SU(2)`. -/
 private lemma integrable_character_symPower (d : ℕ) :
     Integrable (fun g : SU2 ↦ (symPower d).character g) (haarProb SU2) :=
   integrable_continuousMap SU2 ⟨fun g ↦ (symPower d).character g, continuous_character_symPower d⟩
 
-/-- **Frobenius–Schur indicator of `symPowerModel d`**: the continuous symmetric-power model of
-degree `d` on `ℂ^{d + 1}` has Frobenius–Schur indicator `(-1) ^ d` (`+1` for even `d`, `-1` for
-odd `d`). -/
 @[simp, grind =]
 theorem frobeniusSchurIndicator_symPowerModel (d : ℕ) :
     ContRepresentation.frobeniusSchurIndicator (symPowerModel d) (continuous_symPowerModel d) =
@@ -212,8 +129,6 @@ section IrreducibleFrobeniusSchur
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
   (π : ContRepresentation ℂ SU2 V)
 
-/-- Every finite-dimensional continuous irreducible representation of `SU(2)` on a normed `ℂ`-vector
-space has strictly positive `ℂ`-dimension. -/
 theorem finrank_pos_of_isIrreducible (hπ : Continuous π)
     (hirr : Representation.IsIrreducible π.toRepresentation) :
     0 < Module.finrank ℂ V := by
@@ -223,9 +138,6 @@ theorem finrank_pos_of_isIrreducible (hπ : Continuous π)
 
 variable (hπ : Continuous π)
 
-/-- **Universal Frobenius–Schur dimension-parity law for `SU(2)`**: every finite-dimensional
-continuous irreducible representation `(π, V)` of `SU(2)` on a normed `ℂ`-space has Frobenius–Schur
-indicator `(-1) ^ (Module.finrank ℂ V - 1)`. -/
 theorem frobeniusSchurIndicator_eq_neg_one_pow_finrank_sub_one
     (hirr : Representation.IsIrreducible π.toRepresentation) :
     ContRepresentation.frobeniusSchurIndicator π hπ = (-1 : ℂ) ^ (Module.finrank ℂ V - 1) := by
@@ -236,8 +148,6 @@ theorem frobeniusSchurIndicator_eq_neg_one_pow_finrank_sub_one
     (symPowerModel d) (continuous_symPowerModel d) (φ.symm.trans (symPowerModelEquiv d))
   rw [heq, frobeniusSchurIndicator_symPowerModel, hdim, Nat.add_sub_cancel]
 
-/-- For every finite-dimensional continuous irreducible representation `(π, V)` of `SU(2)`, the
-Frobenius–Schur indicator takes only the values `1` or `-1`. -/
 theorem frobeniusSchurIndicator_eq_one_or_eq_neg_one
     (hirr : Representation.IsIrreducible π.toRepresentation) :
     ContRepresentation.frobeniusSchurIndicator π hπ = 1 ∨
@@ -245,16 +155,12 @@ theorem frobeniusSchurIndicator_eq_one_or_eq_neg_one
   rw [frobeniusSchurIndicator_eq_neg_one_pow_finrank_sub_one π hπ hirr]
   exact neg_one_pow_eq_or ℂ (Module.finrank ℂ V - 1)
 
-/-- **Absence of complex-type irreducibles on `SU(2)`**: no finite-dimensional continuous
-irreducible representation of `SU(2)` has vanishing Frobenius–Schur indicator. -/
 theorem frobeniusSchurIndicator_ne_zero
     (hirr : Representation.IsIrreducible π.toRepresentation) :
     ContRepresentation.frobeniusSchurIndicator π hπ ≠ 0 := by
   rw [frobeniusSchurIndicator_eq_neg_one_pow_finrank_sub_one π hπ hirr]
   exact pow_ne_zero _ (by norm_num)
 
-/-- A finite-dimensional continuous irreducible representation `(π, V)` of `SU(2)` has
-Frobenius–Schur indicator `1` (orthogonal/real type) if and only if `Module.finrank ℂ V` is odd. -/
 theorem frobeniusSchurIndicator_eq_one_iff_odd_finrank
     (hirr : Representation.IsIrreducible π.toRepresentation) :
     ContRepresentation.frobeniusSchurIndicator π hπ = 1 ↔ Odd (Module.finrank ℂ V) := by
@@ -265,9 +171,6 @@ theorem frobeniusSchurIndicator_eq_one_iff_odd_finrank
   conv_rhs => rw [hm]
   rw [Nat.odd_add_one, Nat.not_odd_iff_even]
 
-/-- A finite-dimensional continuous irreducible representation `(π, V)` of `SU(2)` has
-Frobenius–Schur indicator `-1` (symplectic/quaternionic type) if and only if `Module.finrank ℂ V` is
-even. -/
 theorem frobeniusSchurIndicator_eq_neg_one_iff_even_finrank
     (hirr : Representation.IsIrreducible π.toRepresentation) :
     ContRepresentation.frobeniusSchurIndicator π hπ = -1 ↔ Even (Module.finrank ℂ V) := by
@@ -280,29 +183,18 @@ theorem frobeniusSchurIndicator_eq_neg_one_iff_even_finrank
 
 end IrreducibleFrobeniusSchur
 
-/-- Non-vacuity separation witness for orthogonal-type irreducibles of `SU(2)`: the `3`-dimensional
-adjoint-spin model `symPowerModel 2` is continuous, irreducible, nontrivial (`dim = 3`), and has
-Frobenius–Schur indicator `+1`. -/
 theorem exists_isIrreducible_frobeniusSchurIndicator_eq_one :
     ∃ (π : ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin 3))) (hπ : Continuous π),
       Representation.IsIrreducible π.toRepresentation ∧
       ContRepresentation.frobeniusSchurIndicator π hπ = 1 :=
   ⟨symPowerModel 2, continuous_symPowerModel 2, isIrreducible_symPowerModel 2, by simp⟩
 
-/-- Non-vacuity separation witness for symplectic-type irreducibles of `SU(2)`: the `2`-dimensional
-spinor model `symPowerModel 1` is continuous, irreducible, nontrivial (`dim = 2`), and has
-Frobenius–Schur indicator `-1`. -/
 theorem exists_isIrreducible_frobeniusSchurIndicator_eq_neg_one :
     ∃ (π : ContRepresentation ℂ SU2 (EuclideanSpace ℂ (Fin 2))) (hπ : Continuous π),
       Representation.IsIrreducible π.toRepresentation ∧
       ContRepresentation.frobeniusSchurIndicator π hπ = -1 :=
   ⟨symPowerModel 1, continuous_symPowerModel 1, isIrreducible_symPowerModel 1, by simp⟩
 
-/-! ### Canonical `ℕ`-indexed unitary irreducible skeleton and Peter–Weyl bases -/
-
-/-- **Canonical `ℕ`-indexed unitary irreducible model of `SU(2)`**: for each degree `d : ℕ`,
-unitarizing `symPowerModel d` on `EuclideanSpace ℂ (Fin (d + 1))` via Weyl's unitarian trick yields
-an `IrrepModel ℂ SU2` of dimension `d + 1`. -/
 noncomputable def su2IrrepModel (d : ℕ) : IrrepModel ℂ SU2 :=
   let hunit :=
     ContRepresentation.exists_isUnitary_congr (symPowerModel d) (continuous_symPowerModel d)
@@ -314,7 +206,6 @@ noncomputable def su2IrrepModel (d : ℕ) : IrrepModel ℂ SU2 :=
     isIrreducible :=
       ContinuousLinearEquiv.isIrreducible_congr hunit.choose (isIrreducible_symPowerModel d) }
 
-/-- Definitional unfolding of `TauCeti.SU2.su2IrrepModel`. -/
 theorem su2IrrepModel_def (d : ℕ) :
     su2IrrepModel d =
       let hunit :=
@@ -328,11 +219,9 @@ theorem su2IrrepModel_def (d : ℕ) :
           ContinuousLinearEquiv.isIrreducible_congr hunit.choose
             (isIrreducible_symPowerModel d) } := (rfl)
 
-/-- The `d`-th unitary model `su2IrrepModel d` has carrier dimension `d + 1`. -/
 @[simp, grind =]
 theorem su2IrrepModel_dim (d : ℕ) : (su2IrrepModel d).dim = d + 1 := (rfl)
 
-/-- The underlying `ℂ[SU(2)]`-representation of `su2IrrepModel d` is isomorphic to `symPower d`. -/
 theorem nonempty_equiv_su2IrrepModel (d : ℕ) :
     Nonempty ((symPower d).Equiv (su2IrrepModel d).rep.toRepresentation) := by
   let e := (ContRepresentation.exists_isUnitary_congr (symPowerModel d)
@@ -341,7 +230,6 @@ theorem nonempty_equiv_su2IrrepModel (d : ℕ) :
   obtain ⟨φ⟩ := ContRepresentation.nonempty_equiv_iff.mp ⟨(symPowerModel d).congrEquiv e⟩
   exact ⟨(symPowerModelEquiv d).trans (hrep ▸ φ)⟩
 
-/-- The continuous character of `su2IrrepModel d` is `symPowerCharacter d`. -/
 @[simp, grind =]
 theorem character_su2IrrepModel (d : ℕ) :
     ContRepresentation.character (su2IrrepModel d).rep (su2IrrepModel d).continuous_rep =
@@ -350,14 +238,12 @@ theorem character_su2IrrepModel (d : ℕ) :
   ext g
   rw [symPowerCharacter_apply, ContRepresentation.coe_character, Representation.char_iso φ.symm]
 
-/-- The `L²`-character of `su2IrrepModel d` is the `L²` class of `symPowerCharacter d`. -/
 @[simp, grind =]
 theorem characterLp_su2IrrepModel (d : ℕ) :
     ContRepresentation.characterLp (su2IrrepModel d).rep (su2IrrepModel d).continuous_rep =
       ContinuousMap.toLp 2 (haarProb SU2) ℂ (symPowerCharacter d) := by
   rw [ContRepresentation.characterLp_def, character_su2IrrepModel]
 
-/-- The Frobenius–Schur indicator of `su2IrrepModel d` is `(-1) ^ d`. -/
 @[simp, grind =]
 theorem frobeniusSchurIndicator_su2IrrepModel (d : ℕ) :
     ContRepresentation.frobeniusSchurIndicator (su2IrrepModel d).rep
@@ -367,9 +253,6 @@ theorem frobeniusSchurIndicator_su2IrrepModel (d : ℕ) :
     (su2IrrepModel d).continuous_rep (symPowerModel d) (continuous_symPowerModel d)
     (φ.symm.trans (symPowerModelEquiv d)), frobeniusSchurIndicator_symPowerModel]
 
-/-- **Exhaustive unitary skeleton of `SU(2)`**: `(su2IrrepModel d)_{d ∈ ℕ}` is pairwise
-inequivalent and represents every finite-dimensional continuous irreducible unitary representation
-of `SU(2)` up to `ℂ`-linear isometric intertwining equivalence. -/
 theorem isIrrepSkeleton_su2IrrepModel : IsIrrepSkeleton su2IrrepModel where
   pairwise_isEmpty_equiv m n hmn :=
     ⟨fun φ ↦ hmn <| (nonempty_equiv_symPower_iff m n).mp <| by
@@ -385,58 +268,43 @@ theorem isIrrepSkeleton_su2IrrepModel : IsIrrepSkeleton su2IrrepModel where
       (su2IrrepModel d).isUnitary hirr ξ
     exact ⟨d, e, he⟩
 
-/-- **Explicit Peter–Weyl Hilbert basis of `L²(SU(2), μ)`**: the normalized matrix coefficients
-`√(d + 1) · ⟪(su2IrrepModel d).rep (·) e_a, e_b⟫` indexed by
-`Σ d : ℕ, Fin (su2IrrepModel d).dim × Fin (su2IrrepModel d).dim`. -/
 noncomputable def su2PeterWeylBasis :
     HilbertBasis (Σ d : ℕ, Fin (su2IrrepModel d).dim × Fin (su2IrrepModel d).dim) ℂ
       (Lp ℂ 2 (haarProb SU2)) :=
   peterWeylBasis isIrrepSkeleton_su2IrrepModel
 
-/-- Definitional unfolding of `TauCeti.SU2.su2PeterWeylBasis`. -/
 theorem su2PeterWeylBasis_def :
     su2PeterWeylBasis = peterWeylBasis isIrrepSkeleton_su2IrrepModel := (rfl)
 
-/-- Coercion of `su2PeterWeylBasis` to a family of `L²` functions equals `peterWeylFamily`. -/
 @[simp, grind =]
 theorem coe_su2PeterWeylBasis :
     ⇑su2PeterWeylBasis = peterWeylFamily su2IrrepModel := by
   rw [su2PeterWeylBasis_def, coe_peterWeylBasis]
 
-/-- Coordinates of `f : Lp ℂ 2 (haarProb SU2)` in `su2PeterWeylBasis` are `peterWeylCoeff`. -/
 @[simp, grind =]
 theorem su2PeterWeylBasis_repr_apply (f : Lp ℂ 2 (haarProb SU2))
     (x : Σ d : ℕ, Fin (su2IrrepModel d).dim × Fin (su2IrrepModel d).dim) :
     su2PeterWeylBasis.repr f x = peterWeylCoeff su2IrrepModel f x := by
   rw [su2PeterWeylBasis_def, peterWeylBasis_repr_apply]
 
-/-- **Explicit irreducible-character Hilbert basis of `L²_cl(SU(2), μ)`**: the `ℕ`-indexed family
-of symmetric-power characters inside the closed subspace `classFunctionLp ℂ ℂ 2 (haarProb SU2)` of
-square-integrable class functions on `SU(2)`. -/
 noncomputable def su2CharacterHilbertBasis :
     HilbertBasis ℕ ℂ (classFunctionLp ℂ ℂ 2 (haarProb SU2)) :=
   characterBasis isIrrepSkeleton_su2IrrepModel
 
-/-- Definitional unfolding of `TauCeti.SU2.su2CharacterHilbertBasis`. -/
 theorem su2CharacterHilbertBasis_def :
     su2CharacterHilbertBasis = characterBasis isIrrepSkeleton_su2IrrepModel := (rfl)
 
-/-- Coercion of `su2CharacterHilbertBasis` to a family equals `characterFamily su2IrrepModel`. -/
 @[simp, grind =]
 theorem coe_su2CharacterHilbertBasis :
     ⇑su2CharacterHilbertBasis = characterFamily su2IrrepModel := by
   rw [su2CharacterHilbertBasis_def, coe_characterBasis]
 
-/-- The `d`-th basis vector of `su2CharacterHilbertBasis` coerces to the `L²` class of
-`symPowerCharacter d`. -/
 @[grind =]
 theorem coe_su2CharacterHilbertBasis_apply (d : ℕ) :
     (su2CharacterHilbertBasis d : Lp ℂ 2 (haarProb SU2)) =
       ContinuousMap.toLp 2 (haarProb SU2) ℂ (symPowerCharacter d) := by
   rw [coe_su2CharacterHilbertBasis, coe_characterFamily, characterLp_su2IrrepModel]
 
-/-- The `d`-th coordinate of a square-integrable class function `f` in `su2CharacterHilbertBasis`
-is its `L²` inner product with `symPowerCharacter d`. -/
 @[simp, grind =]
 theorem su2CharacterHilbertBasis_repr_apply (f : classFunctionLp ℂ ℂ 2 (haarProb SU2)) (d : ℕ) :
     su2CharacterHilbertBasis.repr f d =
@@ -445,11 +313,6 @@ theorem su2CharacterHilbertBasis_repr_apply (f : classFunctionLp ℂ ℂ 2 (haar
   rw [su2CharacterHilbertBasis.repr_apply_apply, Submodule.coe_inner,
     coe_su2CharacterHilbertBasis_apply]
 
-/-! ### Hermite–Cayley–Sylvester quadratic plethysm and invariant bilinear forms -/
-
-/-- Torus evaluation of the squared symmetric-power character: telescoping against the Weyl
-denominator `(z - z⁻¹)²` away from `z² = 1` and summing `(2k + 1)` at `z² = 1` gives
-`χ_d(torusHom z)² = ∑_{k=0}^d χ_{2k}(torusHom z)`. -/
 private lemma character_symPower_sq_torusHom (d : ℕ) (z : Circle) :
     ((symPower d).character (torusHom z)) ^ 2 =
       ∑ k ∈ range (d + 1), (symPower (2 * k)).character (torusHom z) := by
@@ -514,8 +377,6 @@ private lemma character_symPower_sq_torusHom (d : ℕ) (z : Circle) :
         linear_combination (-(z : ℂ) ^ (2 * n + 2) - (((z : ℂ))⁻¹) ^ (2 * n + 2)) * hz0
     rw [hlhs, hrhs]
 
-/-- Diagonal Clebsch–Gordan character square identity `χ_d(g)² = ∑_{k=0}^d χ_{2k}(g)` (kept
-`private` so it does not collide with the general Clebsch–Gordan module). -/
 private lemma character_symPower_sq_eq_sum (d : ℕ) (g : SU2) :
     ((symPower d).character g) ^ 2 = ∑ k ∈ range (d + 1), (symPower (2 * k)).character g := by
   have h : (fun g : SU2 ↦ ((symPower d).character g) ^ 2) =
@@ -528,9 +389,6 @@ private lemma character_symPower_sq_eq_sum (d : ℕ) (g : SU2) :
     exact character_symPower_sq_torusHom d z
   exact congrFun h g
 
-/-- **Hermite–Cayley–Sylvester symmetric-square character decomposition**: for every `d : ℕ` and
-`g : SU2`, the character of `(symPower d).symmetricPower 2` expands into the sum of
-`(symPower (2 * k)).character g` over `0 ≤ k ≤ d` with `Even (d - k)`. -/
 theorem character_symmetricPower_two_symPower (d : ℕ) (g : SU2) :
     ((symPower d).symmetricPower 2).character (V := Sym[ℂ]^2 (Sym[ℂ]^d (Fin 2 → ℂ))) g =
       ∑ k ∈ (range (d + 1)).filter (fun k ↦ Even (d - k)), (symPower (2 * k)).character g := by
@@ -548,9 +406,6 @@ theorem character_symmetricPower_two_symPower (d : ℕ) (g : SU2) :
       ring
   rw [sum_congr rfl hterm, ← mul_sum, mul_div_cancel_left₀ _ two_ne_zero]
 
-/-- **Hermite–Cayley–Sylvester exterior-square character decomposition**: for every `d : ℕ` and
-`g : SU2`, the character of `(symPower d).exteriorPower 2` expands into the sum of
-`(symPower (2 * k)).character g` over `0 ≤ k ≤ d` with `Odd (d - k)`. -/
 theorem character_exteriorPower_two_symPower (d : ℕ) (g : SU2) :
     ((symPower d).exteriorPower 2).character g =
       ∑ k ∈ (range (d + 1)).filter (fun k ↦ Odd (d - k)), (symPower (2 * k)).character g := by
@@ -568,8 +423,6 @@ theorem character_exteriorPower_two_symPower (d : ℕ) (g : SU2) :
       ring
   rw [sum_congr rfl hterm, ← mul_sum, mul_div_cancel_left₀ _ two_ne_zero]
 
-/-- **Haar integral of the symmetric-square character of `symPower d`**: equals `1` when `d` is
-even and `0` when `d` is odd. -/
 @[simp, grind =]
 theorem integral_character_symmetricPower_two_symPower (d : ℕ) :
     ∫ g, ((symPower d).symmetricPower 2).character (V := Sym[ℂ]^2 (Sym[ℂ]^d (Fin 2 → ℂ))) g
@@ -593,8 +446,6 @@ theorem integral_character_symmetricPower_two_symPower (d : ℕ) :
   rw [sum_congr rfl hterm, sum_ite_eq']
   simp
 
-/-- **Haar integral of the exterior-square character of `symPower d`**: equals `0` when `d` is
-even and `1` when `d` is odd. -/
 @[simp, grind =]
 theorem integral_character_exteriorPower_two_symPower (d : ℕ) :
     ∫ g, ((symPower d).exteriorPower 2).character g ∂haarProb SU2 =
@@ -619,8 +470,6 @@ theorem integral_character_exteriorPower_two_symPower (d : ℕ) :
   · simp [hd, Nat.not_odd_iff_even.mpr hd]
   · simp [hd, Nat.not_even_iff_odd.mp hd]
 
-/-- Transport of nondegenerate symmetric `SU(2)`-invariant bilinear forms across an equivalence of
-irreducible representations via `PaperLib.Representation.symmetricInvariantFormsCongr`. -/
 private lemma exists_isSymm_nondegenerate_congr_iff {V W : Type*}
     [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
     {ρ : Representation ℂ SU2 V} {σ : Representation ℂ SU2 W}
@@ -647,8 +496,6 @@ private lemma exists_isSymm_nondegenerate_congr_iff {V W : Type*}
       simpa [B] using hxy
     exact ⟨B.1, hBinv, hBsymm, hBinv.nondegenerate hB0⟩
 
-/-- Transport of nondegenerate alternating `SU(2)`-invariant bilinear forms across an equivalence of
-irreducible representations via `PaperLib.Representation.alternatingInvariantFormsCongr`. -/
 private lemma exists_isAlt_nondegenerate_congr_iff {V W : Type*}
     [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
     {ρ : Representation ℂ SU2 V} {σ : Representation ℂ SU2 W}
@@ -675,9 +522,6 @@ private lemma exists_isAlt_nondegenerate_congr_iff {V W : Type*}
       simpa [B] using hxy
     exact ⟨B.1, hBinv, hBalt, hBinv.nondegenerate hB0⟩
 
-/-- **Orthogonal invariant bilinear forms on `Sym[ℂ]^d (Fin 2 → ℂ)`**: the irreducible
-representation `symPower d` admits a nondegenerate `SU(2)`-invariant symmetric `ℂ`-bilinear form if
-and only if `d` is even. -/
 theorem exists_isInvariantForm_isSymm_nondegenerate_symPower_iff (d : ℕ) :
     (∃ B : BilinForm ℂ (Sym[ℂ]^d (Fin 2 → ℂ)),
         Representation.IsInvariantForm (symPower d) B ∧ B.IsSymm ∧ B.Nondegenerate) ↔ Even d := by
@@ -690,9 +534,6 @@ theorem exists_isInvariantForm_isSymm_nondegenerate_symPower_iff (d : ℕ) :
       (su2IrrepModel d).continuous_rep (su2IrrepModel d).isUnitary (su2IrrepModel d).isIrreducible,
     frobeniusSchurIndicator_su2IrrepModel, neg_one_pow_eq_one_iff_even (by norm_num)]
 
-/-- **Symplectic invariant bilinear forms on `Sym[ℂ]^d (Fin 2 → ℂ)`**: the irreducible
-representation `symPower d` admits a nondegenerate `SU(2)`-invariant alternating `ℂ`-bilinear form
-if and only if `d` is odd. -/
 theorem exists_isInvariantForm_isAlt_nondegenerate_symPower_iff (d : ℕ) :
     (∃ B : BilinForm ℂ (Sym[ℂ]^d (Fin 2 → ℂ)),
         Representation.IsInvariantForm (symPower d) B ∧ B.IsAlt ∧ B.Nondegenerate) ↔ Odd d := by
@@ -705,8 +546,6 @@ theorem exists_isInvariantForm_isAlt_nondegenerate_symPower_iff (d : ℕ) :
       (su2IrrepModel d).continuous_rep (su2IrrepModel d).isUnitary (su2IrrepModel d).isIrreducible,
     frobeniusSchurIndicator_su2IrrepModel, neg_one_pow_eq_neg_one_iff_odd (by norm_num)]
 
-/-- **One-dimensionality of `SU(2)`-invariant bilinear forms on `Sym[ℂ]^d (Fin 2 → ℂ)`**: in every
-degree `d : ℕ`, the `ℂ`-submodule `Representation.invariantForms (symPower d)` has dimension `1`. -/
 @[simp]
 theorem finrank_invariantForms_symPower (d : ℕ) :
     Module.finrank ℂ (Representation.invariantForms (symPower d)) = 1 := by
@@ -723,8 +562,6 @@ theorem finrank_invariantForms_symPower (d : ℕ) :
   obtain ⟨B, hB, hB0⟩ := hex
   rw [hB.invariantForms_eq_span hB0, finrank_span_singleton hB0]
 
-/-- Dimension of the submodule of symmetric `SU(2)`-invariant bilinear forms on
-`Sym[ℂ]^d (Fin 2 → ℂ)`: `1` when `Even d` and `0` otherwise. -/
 @[simp]
 theorem finrank_symmetricInvariantForms_symPower (d : ℕ) :
     Module.finrank ℂ (Representation.symmetricInvariantForms (symPower d)) =
@@ -755,8 +592,6 @@ theorem finrank_symmetricInvariantForms_symPower (d : ℕ) :
         ⟨B, hB, hsymm, hB.nondegenerate hB0⟩)
     rw [hbot, finrank_bot]
 
-/-- Dimension of the submodule of alternating `SU(2)`-invariant bilinear forms on
-`Sym[ℂ]^d (Fin 2 → ℂ)`: `0` when `Even d` and `1` when `Odd d`. -/
 @[simp]
 theorem finrank_alternatingInvariantForms_symPower (d : ℕ) :
     Module.finrank ℂ (Representation.alternatingInvariantForms (symPower d)) =

@@ -1,13 +1,6 @@
 import PhysProof.Algebra.LieGroup.E8GeckContravariantForm
 
-/-!
-# Center and real involution of the actual E8 matrix algebra
-
-The center is computed from the actual Cartan subalgebra and defining action.
-The negative weighted adjoint gives an involutive Lie automorphism. These are
-real algebraic statements; no dimension, Killing positivity or compact group
-is assumed.
--/
+/-! Center and real involution of the actual E8 matrix algebra — The center is computed from the actual Cartan subalgebra and defining action. -/
 
 noncomputable section
 namespace PhysProof.E8GeckRealStructure
@@ -15,7 +8,6 @@ open Matrix E8RootSystem E8SimpleBase E8GeckConstruction E8GeckContravariantForm
 open LieModule LieSubmodule
 local instance : DecidableEq Root := Classical.decEq _
 
-/-- The actual positive-form adjoint restricted to the generated algebra. -/
 def dagger (x : Algebra) : Algebra := ⟨adjoint x.val, adjoint_mem x.property⟩
 
 theorem dagger_involutive (x : Algebra) : dagger (dagger x) = x := by
@@ -37,7 +29,6 @@ theorem dagger_lie (x y : Algebra) : dagger ⁅x, y⁆ = ⁅dagger y, dagger x�
   apply Subtype.ext
   exact adjoint_lie x.val y.val
 
-/-- Negative adjoint preserves the actual bracket and squares to the identity. -/
 def involution : Algebra ≃ₗ⁅ℝ⁆ Algebra where
   toFun x := -dagger x
   invFun x := -dagger x
@@ -47,7 +38,6 @@ def involution : Algebra ≃ₗ⁅ℝ⁆ Algebra where
   map_smul' t x := by simp only [dagger_smul, smul_neg, RingHom.id_apply]
   map_lie' {x y} := by simp only [dagger_lie, lie_neg, neg_lie, lie_skew]
 
-/-- A central element normalizes the actual Cartan and hence belongs to it. -/
 theorem central_mem_cartan (x : Algebra) (hx : x ∈ LieAlgebra.center ℝ Algebra) :
     x ∈ Cartan := by
   rw [← LieSubalgebra.IsCartanSubalgebra.self_normalizing (H := Cartan)]
@@ -56,7 +46,6 @@ theorem central_mem_cartan (x : Algebra) (hx : x ∈ LieAlgebra.center ℝ Algeb
   rw [(mem_maxTrivSubmodule ℝ Algebra Algebra x).mp hx y]
   exact Cartan.zero_mem
 
-/-- Centrality makes the action of an element an endomorphism of Lie modules. -/
 def centralAction (x : Algebra) (hx : x ∈ LieAlgebra.center ℝ Algebra) :
     DefiningSpace →ₗ⁅ℝ, Algebra⁆ DefiningSpace where
   __ := LieModule.toEnd ℝ Algebra DefiningSpace x
@@ -66,7 +55,6 @@ def centralAction (x : Algebra) (hx : x ∈ LieAlgebra.center ℝ Algebra) :
       rw [← lie_skew, (mem_maxTrivSubmodule ℝ Algebra Algebra x).mp hx y, neg_zero]
     rw [leibniz_lie, hxy, zero_lie, zero_add]
 
-/-- All actual Cartan matrices kill this nonzero coordinate vector. -/
 theorem cartan_killed_vector (x : Algebra) (hx : x ∈ Cartan) :
     LieModule.toEnd ℝ Algebra DefiningSpace x
       (Pi.single (Sum.inl (baseIndex 0)) 1) = 0 := by
@@ -77,7 +65,6 @@ theorem cartan_killed_vector (x : Algebra) (hx : x ∈ Cartan) :
   simpa [mulVec_single] using
     RootPairing.GeckConstruction.apply_sum_inl_eq_zero_of_mem_span_h (baseIndex 0) j hs
 
-/-- The actual center is zero, using faithful irreducibility over the real field. -/
 theorem central_eq_zero (x : Algebra) (hx : x ∈ LieAlgebra.center ℝ Algebra) : x = 0 := by
   letI : LieModule.IsIrreducible ℝ Algebra DefiningSpace := defining_action_irreducible
   let f := centralAction x hx
@@ -109,7 +96,6 @@ theorem dagger_zero : dagger (0 : Algebra) = 0 := by
 theorem dagger_sub (x y : Algebra) : dagger (x - y) = dagger x - dagger y := by
   simp only [sub_eq_add_neg, dagger_add, dagger_neg]
 
-/-- The self-adjoint and skew-adjoint parts are elements of the actual algebra. -/
 def symmetricPart (x : Algebra) : Algebra := (1 / 2 : ℝ) • (x + dagger x)
 
 def skewPart (x : Algebra) : Algebra := (1 / 2 : ℝ) • (x - dagger x)
@@ -133,7 +119,6 @@ theorem symmetric_skew_intersection {x : Algebra} (hs : dagger x = x)
       _ = 0 := by nth_rw 1 [h]; exact neg_add_cancel x
   exact (smul_eq_zero.mp h2).resolve_left (by norm_num)
 
-/-- The fixed space of the negative-adjoint involution is a genuine Lie subalgebra. -/
 def skewAlgebra : LieSubalgebra ℝ Algebra where
   carrier := {x | dagger x = -x}
   zero_mem' := by simp [dagger_zero]
@@ -205,7 +190,6 @@ theorem dagger_h (i : base.support) : dagger (generators.h i) = generators.h i :
   apply Subtype.ext
   exact adjoint_weight i
 
-/-- A nonzero actual skew generator, with its opposite-sign partner in the other part. -/
 theorem generator_controls (i : base.support) :
     generators.e i - generators.f i ∈ skewAlgebra ∧
       generators.e i + generators.f i ∈ symmetricSpace ∧
@@ -225,8 +209,6 @@ theorem generator_controls (i : base.support) :
 example : generators.e (baseIndex 0) - generators.f (baseIndex 0) ∈ skewAlgebra :=
   (generator_controls (baseIndex 0)).1
 
-#check involution
-#check center_eq_bot
 assert_pure_kernel dagger
 assert_pure_kernel dagger_involutive
 assert_pure_kernel involution
@@ -256,10 +238,4 @@ assert_pure_kernel dagger_e
 assert_pure_kernel dagger_f
 assert_pure_kernel dagger_h
 assert_pure_kernel generator_controls
-#print axioms involution
-#print axioms center_eq_bot
-#print axioms decomposition_unique
-#print axioms mixed_bracket
-#print axioms symmetric_bracket
-#print axioms generator_controls
 end PhysProof.E8GeckRealStructure

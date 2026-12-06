@@ -1,14 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarNormControlledApproximation
 
-/-!
-# Removing the bounded-region restriction for the actual free-scalar vacuum
-
-This is a conditional restriction-removal theorem. A geometry-independent
-bounded-region covariance estimate remains an explicit, unproved premise.
-The actual vector state and earned norm-controlled finite-vector approximation
-extend that estimate to arbitrary regions with fixed prefactor sixteen and
-unchanged distance/rate. No unconditional HK mass gap or generic OS result is claimed.
--/
+/-! This is a conditional restriction-removal theorem. -/
 
 noncomputable section
 open Set Filter NormedSpace
@@ -17,7 +9,6 @@ open scoped Topology
 namespace PhysProof.FreeScalarUniformCovarianceTransfer
 open BoseFockSpace FreeScalarNormControlledApproximation FreeScalarVacuumAlgebraNet
 
-/-- The truncated correlation of the actual completed Fock vacuum. -/
 def vacuumCovariance (m : ℝ) (hm : 0 < m) (A B : Op m hm) : ℂ :=
   @inner ℂ (ScalarFockSpace m hm) _ (vacuum (OneParticleSpace m hm))
       (A (B (vacuum (OneParticleSpace m hm)))) -
@@ -26,33 +17,24 @@ def vacuumCovariance (m : ℝ) (hm : 0 < m) (A B : Op m hm) : ℂ :=
     @inner ℂ (ScalarFockSpace m hm) _ (vacuum (OneParticleSpace m hm))
       (B (vacuum (OneParticleSpace m hm)))
 
-/-- Exact agreement with the public net's embedded operators and vacuum functional. -/
 theorem vacuumCovariance_eq_public (m : ℝ) (hm : 0 < m) (O V : Set MinkowskiSpace)
     (A : regionAlgebra m hm O) (B : regionAlgebra m hm V) :
     vacuumCovariance m hm A B =
       vacuumState m hm (embed m hm O A * embed m hm V B) -
         vacuumState m hm (embed m hm O A) * vacuumState m hm (embed m hm V B) := rfl
 
-/-- The operator of the exact stored public theory, with its concrete subtype exposed once. -/
 def theoryOperator (m : ℝ) (hm : 0 < m) (O : Set MinkowskiSpace)
     (A : (theory m hm).net.algebra O) : Op m hm :=
   (show regionAlgebra m hm O from A).val
 
-/-- The stored theory operator belongs to the actual region algebra. -/
 theorem theoryOperator_mem (m : ℝ) (hm : 0 < m) (O : Set MinkowskiSpace)
     (A : (theory m hm).net.algebra O) : theoryOperator m hm O A ∈ regionAlgebra m hm O :=
   (show regionAlgebra m hm O from A).property
 
-/-- Exact public embedding norm, without any spacetime-norm isometry assertion.
-This is a tautology of construction: theoryOperator exposes the stored subtype operator;
-the analytic content is the independently proved restriction-removal estimate below. -/
 theorem theory_embed_norm (m : ℝ) (hm : 0 < m) (O : Set MinkowskiSpace)
     (A : (theory m hm).net.algebra O) :
     ‖(theory m hm).net.embed O A‖ = ‖theoryOperator m hm O A‖ := rfl
 
-/-- The stored theory's vacuum covariance is the actual vector-state covariance.
-This is a tautology of construction: the two definitions expose the same actual vector state;
-the covariance limit and restriction-removal estimate below carry the analytic content. -/
 theorem theory_covariance (m : ℝ) (hm : 0 < m) (O V : Set MinkowskiSpace)
     (A : (theory m hm).net.algebra O) (B : (theory m hm).net.algebra V) :
     ‖(theory m hm).vacuum ((theory m hm).net.embed O A * (theory m hm).net.embed V B) -
@@ -60,7 +42,6 @@ theorem theory_covariance (m : ℝ) (hm : 0 < m) (O V : Set MinkowskiSpace)
         (theory m hm).vacuum ((theory m hm).net.embed V B)‖ =
       ‖vacuumCovariance m hm (theoryOperator m hm O A) (theoryOperator m hm V B)‖ := rfl
 
-/-- The product coefficient needs only the adjoint and forward vacuum images. -/
 theorem vacuumCovariance_eq_inner_star (m : ℝ) (hm : 0 < m) (A B : Op m hm) :
     vacuumCovariance m hm A B =
       @inner ℂ (ScalarFockSpace m hm) _ (star A (vacuum (OneParticleSpace m hm)))
@@ -74,7 +55,6 @@ theorem vacuumCovariance_eq_inner_star (m : ℝ) (hm : 0 < m) (A B : Op m hm) :
   exact (ContinuousLinearMap.adjoint_inner_left A _ _).symm
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Bounded subregions in the public Minkowski coordinates, with the same operator bound. -/
 theorem bounded_region_approximation (m : ℝ) (hm : 0 < m) (O : Set MinkowskiSpace)
     (A : Op m hm) (hA : A ∈ regionAlgebra m hm O)
     (F : Finset (ScalarFockSpace m hm)) {ε : ℝ} (hε : 0 < ε) :
@@ -95,8 +75,6 @@ theorem bounded_region_approximation (m : ℝ) (hm : 0 < m) (O : Set MinkowskiSp
     exact FreeScalarLocalAlgebras.isotony m hm hsub hB
 
 set_option backward.isDefEq.respectTransparency false in
-/-- A sequence is selected for the two specified vacuum images only. No common strong sequence
-on every Fock vector is inferred. -/
 theorem vacuum_approximation_sequence (m : ℝ) (hm : 0 < m) (O : Set MinkowskiSpace)
     (A : Op m hm) (hA : A ∈ regionAlgebra m hm O) :
     ∃ W : ℕ → Set MinkowskiSpace, ∃ B : ℕ → Op m hm,
@@ -133,7 +111,6 @@ theorem vacuum_approximation_sequence (m : ℝ) (hm : 0 < m) (O : Set MinkowskiS
         using hn
     exact hc.trans hn'
 
-/-- Continuity is proved for the actual vector state, not assumed for arbitrary states. -/
 theorem vacuumCovariance_tendsto (m : ℝ) (hm : 0 < m) {α : Type*} {l : Filter α}
     (A B : α → Op m hm) (A₀ B₀ : Op m hm)
     (hA : Tendsto (fun a => A a (vacuum (OneParticleSpace m hm))) l
@@ -147,8 +124,6 @@ theorem vacuumCovariance_tendsto (m : ℝ) (hm : 0 < m) {α : Type*} {l : Filter
   simp only [vacuumCovariance_eq_inner_star]
   exact (hAs.inner hB).sub ((tendsto_const_nhds.inner hA).mul (tendsto_const_nhds.inner hB))
 
-/-- The still-unproved geometry-independent premise is restricted to bounded regions.
-The coefficient C precedes every region, operator and distance quantifier. -/
 def BoundedCovarianceEstimate (m : ℝ) (hm : 0 < m) (Δ C : ℝ) : Prop :=
   ∀ O V : Set MinkowskiSpace, Bornology.IsBounded O → Bornology.IsBounded V →
     ∀ A : regionAlgebra m hm O, ∀ B : regionAlgebra m hm V,
@@ -158,9 +133,6 @@ def BoundedCovarianceEstimate (m : ℝ) (hm : 0 < m) (Δ C : ℝ) : Prop :=
         Real.exp (-Δ * d)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Genuine restriction removal: the bounded-region estimate earns an arbitrary-region estimate
-with exactly factor16 and the same distance and exponential rate.
-This does not prove its premise. -/
 theorem uniform_covariance_of_bounded (m : ℝ) (hm : 0 < m) (Δ C : ℝ) (hC : 0 ≤ C)
     (hbounded : BoundedCovarianceEstimate m hm Δ C)
     (O V : Set MinkowskiSpace) (A : regionAlgebra m hm O) (B : regionAlgebra m hm V)
@@ -191,7 +163,6 @@ theorem uniform_covariance_of_bounded (m : ℝ) (hm : 0 < m) (Δ C : ℝ) (hC : 
       · exact (hBn n).2.2.2
     _ = _ := by ring
 
-/-- The full bound in the original stored theory's exact operator, state and norm interfaces. -/
 theorem public_uniform_covariance_of_bounded (m : ℝ) (hm : 0 < m) (Δ C : ℝ)
     (hC : 0 ≤ C) (hbounded : BoundedCovarianceEstimate m hm Δ C)
     (O V : Set MinkowskiSpace) (A : (theory m hm).net.algebra O)
@@ -209,8 +180,6 @@ theorem public_uniform_covariance_of_bounded (m : ℝ) (hm : 0 < m) (Δ C : ℝ)
     ⟨theoryOperator m hm V B, theoryOperator_mem m hm V B⟩ hlocal d hd hsep
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Conditional interface reduction for the actual public theory. The bounded-region premise
-remains explicit; no unconditional mass gap or axiom retirement is asserted. -/
 theorem hasMassGap_of_bounded_estimate (m : ℝ) (hm : 0 < m) (Δ C : ℝ)
     (hΔ : 0 < Δ) (hC : 0 < C) (hbounded : BoundedCovarianceEstimate m hm Δ C) :
     (theory m hm).hasMassGap Δ := by
@@ -218,13 +187,6 @@ theorem hasMassGap_of_bounded_estimate (m : ℝ) (hm : 0 < m) (Δ C : ℝ)
   exact fun O V A B hlocal d hd hsep =>
     public_uniform_covariance_of_bounded m hm Δ C hC.le hbounded O V A B hlocal d hd hsep
 
-/-- Completed-region bounded covariance estimate: the conditional bounded-region
-clustering premise where Lorentz separation is measured between the causal completions
-`causalCompletion O` and `causalCompletion V` rather than the uncompleted regions `O, V`.
-Unlike `BoundedCovarianceEstimate` (whose uncompleted separation premise is triggered by
-the thin finite tubes `tubeSequence n` in `FreeScalarFiniteTubeGeometry.lean`), this
-premise measures separation on `causalCompletion O` and `causalCompletion V` while
-remaining an explicit conditional assumption. -/
 def CausallyCompleteBoundedCovarianceEstimate (m : ℝ) (hm : 0 < m) (Δ C : ℝ) : Prop :=
   ∀ O V : Set MinkowskiSpace, Bornology.IsBounded O → Bornology.IsBounded V →
     ∀ A : regionAlgebra m hm O, ∀ B : regionAlgebra m hm V,
@@ -235,10 +197,6 @@ def CausallyCompleteBoundedCovarianceEstimate (m : ℝ) (hm : 0 < m) (Δ C : ℝ
         Real.exp (-Δ * d)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Restriction removal for `CausallyCompleteBoundedCovarianceEstimate`: monotonicity of
-`causalCompletion` (`On n ⊆ O → causalCompletion (On n) ⊆ causalCompletion O`) transfers
-completed-region separation from `O, V` to the bounded approximant subregions `On n, Vn n`
-with the same factor `16 * C`, distance `d`, and rate `Δ`. -/
 theorem causallyComplete_uniform_covariance_of_bounded (m : ℝ) (hm : 0 < m) (Δ C : ℝ) (hC : 0 ≤ C)
     (hbounded : CausallyCompleteBoundedCovarianceEstimate m hm Δ C)
     (O V : Set MinkowskiSpace) (A : regionAlgebra m hm O) (B : regionAlgebra m hm V)
@@ -271,7 +229,6 @@ theorem causallyComplete_uniform_covariance_of_bounded (m : ℝ) (hm : 0 < m) (�
       · exact (hBn n).2.2.2
     _ = _ := by ring
 
-/-- Completed-region restriction removal in the stored public theory's exact interfaces. -/
 theorem public_causallyComplete_uniform_covariance_of_bounded (m : ℝ) (hm : 0 < m) (Δ C : ℝ)
     (hC : 0 ≤ C) (hbounded : CausallyCompleteBoundedCovarianceEstimate m hm Δ C)
     (O V : Set MinkowskiSpace) (A : (theory m hm).net.algebra O)
@@ -290,9 +247,6 @@ theorem public_causallyComplete_uniform_covariance_of_bounded (m : ℝ) (hm : 0 
     ⟨theoryOperator m hm V B, theoryOperator_mem m hm V B⟩ hlocal d hd hsep
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Conditional interface reduction from `CausallyCompleteBoundedCovarianceEstimate` to
-`(theory m hm).hasCausallyCompleteMassGap Δ`. The completed-region bounded estimate
-remains an explicit conditional premise; no unconditional mass gap is claimed. -/
 theorem hasCausallyCompleteMassGap_of_bounded_estimate (m : ℝ) (hm : 0 < m) (Δ C : ℝ)
     (hΔ : 0 < Δ) (hC : 0 < C)
     (hbounded : CausallyCompleteBoundedCovarianceEstimate m hm Δ C) :
@@ -302,16 +256,12 @@ theorem hasCausallyCompleteMassGap_of_bounded_estimate (m : ℝ) (hm : 0 < m) (�
     public_causallyComplete_uniform_covariance_of_bounded m hm Δ C hC.le hbounded
       O V A B hlocal d hd hsep
 
-/-- Zero operands have exactly zero actual truncated covariance.
-This is a tautology of construction from the vector-state formula, serving only as a zero control;
-the positive-variance limit control below supplies a genuine nonzero observable. -/
 theorem zero_covariance_control (m : ℝ) (hm : 0 < m) (A : Op m hm) :
     vacuumCovariance m hm 0 A = 0 ∧ vacuumCovariance m hm A 0 = 0 := by
   simp only [vacuumCovariance]
   set v : ScalarFockSpace m hm := vacuum (OneParticleSpace m hm)
   simp
 
-/-- The normalized vacuum makes both identity-operand covariances exactly zero. -/
 theorem identity_covariance_control (m : ℝ) (hm : 0 < m) (A : Op m hm) :
     vacuumCovariance m hm 1 A = 0 ∧ vacuumCovariance m hm A 1 = 0 := by
   have hn : ‖(vacuum (OneParticleSpace m hm) : ScalarFockSpace m hm)‖ = 1 := vacuum_norm _
@@ -326,9 +276,6 @@ theorem identity_covariance_control (m : ℝ) (hm : 0 < m) (A : Op m hm) :
   simp
 
 set_option backward.isDefEq.respectTransparency false in
-/-- A genuine centered local mode has positive variance. The newly constructed bounded-region
-approximants preserve its covariance in the limit and have eventually positive variance.
-This is a same-observable control, not an assertion of nonzero separated cross-correlation. -/
 theorem positive_variance_limit_control (m : ℝ) (hm : 0 < m) :
     ∃ A : Op m hm, A ∈ regionAlgebra m hm Set.univ ∧
       0 < (vacuumCovariance m hm (star A) A).re ∧
@@ -358,10 +305,6 @@ theorem positive_variance_limit_control (m : ℝ) (hm : 0 < m) :
     Complex.continuous_re.continuousAt.tendsto.comp hcv
   exact ⟨A, hmem, hpos, W, B, hB, hcv, hreal.eventually (isOpen_Ioi.mem_nhds hpos)⟩
 
-#check @uniform_covariance_of_bounded
-#check @hasMassGap_of_bounded_estimate
-#check @causallyComplete_uniform_covariance_of_bounded
-#check @hasCausallyCompleteMassGap_of_bounded_estimate
 assert_pure_kernel vacuumCovariance
 assert_pure_kernel vacuumCovariance_eq_public
 assert_pure_kernel theoryOperator
@@ -383,16 +326,5 @@ assert_pure_kernel hasCausallyCompleteMassGap_of_bounded_estimate
 assert_pure_kernel zero_covariance_control
 assert_pure_kernel identity_covariance_control
 assert_pure_kernel positive_variance_limit_control
-#print axioms bounded_region_approximation
-#print axioms vacuum_approximation_sequence
-#print axioms vacuumCovariance_tendsto
-#print axioms uniform_covariance_of_bounded
-#print axioms theory_embed_norm
-#print axioms public_uniform_covariance_of_bounded
-#print axioms hasMassGap_of_bounded_estimate
-#print axioms causallyComplete_uniform_covariance_of_bounded
-#print axioms public_causallyComplete_uniform_covariance_of_bounded
-#print axioms hasCausallyCompleteMassGap_of_bounded_estimate
-#print axioms positive_variance_limit_control
 
 end PhysProof.FreeScalarUniformCovarianceTransfer

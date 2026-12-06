@@ -21,39 +21,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lorentzian.Tempora
 import Mathlib.Geometry.Manifold.PartitionOfUnity
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
-/-!
-# Bernal--Sánchez Smooth Cauchy Temporal Function Existence
-
-Given a preconnected Hausdorff second-countable boundaryless smooth manifold `X` equipped with a
-globally hyperbolic Lorentzian metric `g` of signature `(n, 1)` and time orientation `τ`, this
-module constructs a smooth Cauchy temporal function `T : X → ℝ`, proving Theorem 1.2 of
-Bernal and Sánchez (2005):
-
-* **Compact-slab `csInf` descent**:
-  `exists_compact_slab_hup` descends along a continuous Cauchy time function `τ₀` for a widened
-  metric `(g̃, τ̃)` on each compact slab `J^+_{g̃}(A) ∩ {τ₀ ≤ a_top}` by combining finitely many
-  local hup functions (`CausalBump`) with Lorentzian Cauchy--Schwarz cap domination.
-* **Locally finite half-slab and step assembly**:
-  `exists_half_slab_function` sums compact-slab hups locally finitely across a compact exhaustion
-  (using dual past-slab compactness from `GerochTime`) and adjoins a smooth `Bool`
-  partition-of-unity tail; `exists_slab_step_function` pairs `(τ, τ̃, τ₀)` with its time-reversed
-  counterpart to build smooth slab step functions `H_k = Ψ^-_k / (Ψ^-_k + Ψ^+_k)`.
-* **Global smooth Cauchy temporal function**:
-  `Lorentzian.exists_isSmoothCauchyTemporalFunction_of_isLipGloballyHyperbolic` and
-  `Lorentzian.exists_isSmoothCauchyTemporalFunction_of_isGloballyHyperbolic` sum `H_k` (`k ≥ 0`)
-  and `H_k - 1` (`k < 0`) locally finitely to obtain a smooth Cauchy temporal function `T`.
-
-## Main declarations
-
-* `Lorentzian.exists_isSmoothCauchyTemporalFunction_of_isLipGloballyHyperbolic`
-* `Lorentzian.exists_isSmoothCauchyTemporalFunction_of_isGloballyHyperbolic`
-* `Lorentzian.temporalSmoothing_minkowski2_witness`
-
-## References
-
-* A. N. Bernal and M. Sánchez, *Smoothness of time functions and the metric splitting of globally
-  hyperbolic spacetimes*, Commun. Math. Phys. **257** (2005), 43--50, Proposition 3.1 & Theorem 1.2.
--/
+/-! Bernal--Sánchez Smooth Cauchy Temporal Function Existence — Given a preconnected Hausdorff second-countable boundaryless smooth manifold `X` equipped with a. -/
 
 public section
 
@@ -64,8 +32,6 @@ open scoped ContDiff ENNReal Manifold NNReal Topology
 noncomputable section
 
 namespace Lorentzian
-
-/-! ### 1. Finite-Sum Derivative and Ratio Helpers -/
 
 section Helpers
 
@@ -162,8 +128,6 @@ private theorem isLipGloballyHyperbolic_reverse {n : ℕ}
 
 end Helpers
 
-/-! ### 2. Compact-Slab `csInf` Descent and Locally Finite Slab Step Functions -/
-
 section SlabFunctions
 
 variable
@@ -171,11 +135,6 @@ variable
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
 
-/-- **Compact-slab `csInf` descent**: given compact `A ⊆ {a_bot ≤ τ₀ ≤ a_top}` (`a_lo < a_bot`),
-there exists a smooth nonnegative function `Ψ` supported inside the `g_R`-`(1 / 2)`-neighborhood of
-`H_A := J^+_{g̃}(A) ∩ {τ₀ ≤ a_top}` intersected with `{a_lo < τ₀}`, strictly positive on `A`,
-whose differential is `≥ 0` (and strictly `> 0` where `Ψ > 0`) along future `g`-causal vectors on
-`{τ₀ ≤ a_top}`. -/
 private theorem exists_compact_slab_hup
     [T2Space X] [SecondCountableTopology X] [PreconnectedSpace X] [I.Boundaryless] {n : ℕ}
     {g g_w : ContMDiffNondegenerateMetric (I := I) (M := X)}
@@ -446,11 +405,6 @@ private theorem exists_compact_slab_hup
       (hc_fin_lt.le.trans (hA_sub hyA).1),
     hΨ_ge0, hΨ_gt0⟩
 
-/-- **Half-slab smooth causal bump**: for each `k : ℤ`, locally finite summation of compact-slab
-hup functions across a compact exhaustion plus a smooth `Bool` partition-of-unity tail yields a
-smooth nonnegative function `Ψ_minus` vanishing below `k - 1 / 2`, strictly positive on `{k ≤ τ₀}`,
-and strictly increasing along future `g`-causal vectors on `{k ≤ τ₀ ≤ k + 2}` (nondecreasing on
-`{τ₀ ≤ k + 2}`). -/
 private theorem exists_half_slab_function
     [T2Space X] [SecondCountableTopology X] [PreconnectedSpace X] [I.Boundaryless] {n : ℕ}
     {g g_w : ContMDiffNondegenerateMetric (I := I) (M := X)}
@@ -639,10 +593,6 @@ private theorem exists_half_slab_function
       (Finset.single_le_sum (fun m _ ↦ hΨ_ge0 m y (by linarith) v hv)
         (Finset.mem_range.mpr hm₀_lt))
 
-/-- **Smooth slab step function**: pairing `Ψ_minus` at `k` with its time-reversed counterpart
-`Ψ_plus` at `-(k + 1)` produces a smooth function `H_k : X → [0, 1]` equal to `0` on
-`{τ₀ ≤ k - 1}` and `1` on `{k + 2 ≤ τ₀}`, nondecreasing along all future `g`-causal vectors
-everywhere on `X`, and strictly increasing on `{k ≤ τ₀ ≤ k + 1}`. -/
 private theorem exists_slab_step_function
     [T2Space X] [SecondCountableTopology X] [PreconnectedSpace X] [I.Boundaryless] {n : ℕ}
     {g g_w : ContMDiffNondegenerateMetric (I := I) (M := X)}
@@ -754,8 +704,6 @@ private theorem exists_slab_step_function
 
 end SlabFunctions
 
-/-! ### 3. Global Smooth Cauchy Temporal Function -/
-
 section GlobalTemporalFunction
 
 variable
@@ -763,10 +711,6 @@ variable
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {X : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I ∞ X]
 
-/-- **Bernal--Sánchez smooth Cauchy temporal function (Lipschitz globally hyperbolic form)**:
-every preconnected Hausdorff second-countable boundaryless smooth manifold `X` equipped with a
-Lipschitz globally hyperbolic Lorentzian metric `g` of signature `(n, 1)` and time orientation `τ`
-admits a smooth Cauchy temporal function `T : X → ℝ`. -/
 theorem exists_isSmoothCauchyTemporalFunction_of_isLipGloballyHyperbolic
     [T2Space X] [SecondCountableTopology X] [PreconnectedSpace X] [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
@@ -965,10 +909,6 @@ theorem exists_isSmoothCauchyTemporalFunction_of_isLipGloballyHyperbolic
     dsimp only [Function.comp_apply]
     linarith
 
-/-- **Bernal--Sánchez smooth Cauchy temporal function existence**: every preconnected Hausdorff
-second-countable boundaryless smooth manifold `X` equipped with a globally hyperbolic Lorentzian
-metric `g` of signature `(n, 1)` and time orientation `τ` admits a smooth Cauchy temporal function
-`T : X → ℝ`. -/
 theorem exists_isSmoothCauchyTemporalFunction_of_isGloballyHyperbolic
     [T2Space X] [SecondCountableTopology X] [PreconnectedSpace X] [I.Boundaryless] {n : ℕ}
     {g : ContMDiffNondegenerateMetric (I := I) (M := X)} {τ : TimeOrientation g}
@@ -979,12 +919,8 @@ theorem exists_isSmoothCauchyTemporalFunction_of_isGloballyHyperbolic
 
 end GlobalTemporalFunction
 
-/-! ### 4. Non-Vacuity Witness on Minkowski Space -/
-
 section Witness
 
-/-- Non-vacuity witness: `2`-dimensional Minkowski space admits a smooth Cauchy temporal function
-constructed by the Bernal--Sánchez locally finite slab-smoothing assembly. -/
 theorem temporalSmoothing_minkowski2_witness :
     ∃ T : ℝ × ℝ → ℝ, IsSmoothCauchyTemporalFunction minkowskiTimeOrientation2 T :=
   exists_isSmoothCauchyTemporalFunction_of_isLipGloballyHyperbolic

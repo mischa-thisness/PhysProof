@@ -6,12 +6,11 @@ lifting through embeddedExecution. See NOTICE.md and unary-source-manifest.json.
 PhysProof changes: namespaces; reuse the existing advance and polynomial helpers;
 no game-specific imports or changes to the original NP definition.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.MachinePrimitives
 
-/-! Embed a machine with extra state and tapes, preserving every successful
-transition and its step count. A source halt may hand control to a selected
-continuation. The lifted source trace stops at that handoff; it does not assert
-that the continuation has run or that arbitrary extra tapes are empty. -/
+/-! Embed a machine with extra state and tapes, preserving every successful transition and its step count. -/
+
 namespace PhysProof.CookLevin.Machines
 namespace MachineEmbedding
 
@@ -227,7 +226,6 @@ def embeddedExecution {K E Λ Λextra σ τ : Type} {Γ : K → Type} {Δ : E �
 
 end MachineComposition
 
-#check MachineComposition.embeddedExecution
 assert_pure_kernel MachineEmbedding.step_simulation
 assert_pure_kernel MachineComposition.embeddedExecution
 end PhysProof.CookLevin.Machines

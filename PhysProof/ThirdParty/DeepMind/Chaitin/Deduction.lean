@@ -21,53 +21,27 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
 
 public import PhysProof.ThirdParty.DeepMind.Chaitin.Syntax
 
-/-!
-# Propositional Deduction Engine, Capture-Avoiding Substitution, and Bracket Abstraction
-
-Builds the internal Hilbert deduction engine and bracket abstraction layer inside Guard's Basic
-Recursive Arithmetic `T` (`arXiv:2606.12462`, Sections 6–7):
-
-- Context-based deduction `DerivCtx` with the Hilbert deduction theorem `DerivCtx.deduct`,
-  classical propositional reasoning, equality chains, capture-avoiding `Deriv.subst2`/`subst3`,
-  and Leibniz congruence (`dCongTerm`, `dCongFormula`).
-- Pairing round-trip `pair (left t) (right t) = t`, zero/successor case splitting, and
-  object-level soundness of bracket abstraction (`dAbstract`, `dAbstract2`, `dAbstract3`).
-
-## Main definitions
-
-- `DerivCtx`, `DerivCtx.deduct`, `DerivCtx.toDeriv`, `pred2Comb`
-
-## Main results
-
-- `dCongTerm`, `dCongFormula`, `dPairLeftRight`, `dAbstract`, `dAbstract2`, `dAbstract3`
--/
+/-! Propositional Deduction Engine, Capture-Avoiding Substitution, and Bracket Abstraction — Builds the internal Hilbert deduction engine and bracket abstraction layer inside Guard's Basic. -/
 
 public section
 
 namespace PhysProof.ThirdParty.DeepMind.Chaitin
 
-/-! ### Section 1: Context-Based Hilbert Deduction Engine -/
-
-/-- Propositional derivation in a finite hypothesis context `Γ`, lifting arbitrary `T`-derivations
-and closing under modus ponens so that the deduction theorem holds unconditionally. -/
 public inductive DerivCtx : List Formula → Formula → Type
   | ofDeriv {Γ : List Formula} {A : Formula} : Deriv A → DerivCtx Γ A
   | hyp {Γ : List Formula} {A : Formula} : A ∈ Γ → DerivCtx Γ A
   | mp {Γ : List Formula} {A B : Formula} :
       DerivCtx Γ (.imp A B) → DerivCtx Γ A → DerivCtx Γ B
 
-/-- Monotonicity (weakening) of `DerivCtx` under context inclusion. -/
 public def DerivCtx.weaken {Γ Δ : List Formula} {A : Formula} (h : ∀ x, x ∈ Γ → x ∈ Δ) :
     DerivCtx Γ A → DerivCtx Δ A
   | .ofDeriv d => .ofDeriv d
   | .hyp hm => .hyp (h _ hm)
   | .mp d1 d2 => .mp (d1.weaken h) (d2.weaken h)
 
-/-- Self-implication `A ⊃ A` in `T`. -/
 public def dImpRefl (A : Formula) : Deriv (.imp A A) :=
   .mp (.mp (.axS A (.imp A A) A) (.axK A (.imp A A))) (.axK A A)
 
-/-- Deduction theorem for `DerivCtx`: discharging the head hypothesis `H`. -/
 public def DerivCtx.deduct {H A : Formula} {Γ : List Formula} :
     DerivCtx (H :: Γ) A → DerivCtx Γ (.imp H A)
   | .ofDeriv d => .mp (.ofDeriv (.axK A H)) (.ofDeriv d)
@@ -82,68 +56,56 @@ public def DerivCtx.deduct {H A : Formula} {Γ : List Formula} :
       .mp (.ofDeriv (.axK A H)) (.hyp hMem)
   | .mp d1 d2 => .mp (.mp (.ofDeriv (.axS H _ A)) (d1.deduct)) (d2.deduct)
 
-/-- Convert an empty-context derivation back to a `T`-derivation. -/
 public def DerivCtx.toDeriv {A : Formula} : DerivCtx [] A → Deriv A
   | .ofDeriv d => d
   | .hyp hm => nomatch hm
   | .mp d1 d2 => .mp d1.toDeriv d2.toDeriv
 
-/-- Head hypothesis extraction in `DerivCtx`. -/
 public def DerivCtx.hyp0 {A : Formula} {Γ : List Formula} : DerivCtx (A :: Γ) A :=
   .hyp (List.mem_cons_self ..)
 
-/-- Second hypothesis extraction in `DerivCtx`. -/
 public def DerivCtx.hyp1 {A B : Formula} {Γ : List Formula} : DerivCtx (A :: B :: Γ) B :=
   .hyp (List.mem_cons_of_mem _ (List.mem_cons_self ..))
 
-/-- Third hypothesis extraction in `DerivCtx`. -/
 public def DerivCtx.hyp2 {A B C : Formula} {Γ : List Formula} :
     DerivCtx (A :: B :: C :: Γ) C :=
   .hyp (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)))
 
-/-- Fourth hypothesis extraction in `DerivCtx`. -/
 public def DerivCtx.hyp3 {A B C D : Formula} {Γ : List Formula} :
     DerivCtx (A :: B :: C :: D :: Γ) D :=
   .hyp (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _
     (List.mem_cons_self ..))))
 
-/-- Weakening by prepending one hypothesis to the context. -/
 public def DerivCtx.shift {H A : Formula} {Γ : List Formula} (d : DerivCtx Γ A) :
     DerivCtx (H :: Γ) A :=
   d.weaken (fun _ hm ↦ List.mem_cons_of_mem H hm)
 
-/-- Ex falso quodlibet in context: from `¬A` and `A`, derive any `B`. -/
 public def DerivCtx.exFalso {Γ : List Formula} {A : Formula} (B : Formula)
     (hNA : DerivCtx Γ (.neg A)) (hA : DerivCtx Γ A) : DerivCtx Γ B :=
   let h1 : DerivCtx Γ (.imp (.neg B) (.neg A)) := .mp (.ofDeriv (.axK (.neg A) (.neg B))) hNA
   .mp (.mp (.ofDeriv (.axContra A B)) h1) hA
 
-/-- Double negation elimination `¬¬A ⊢ A`. -/
 public def DerivCtx.notNotElim {Γ : List Formula} {A : Formula}
     (h : DerivCtx Γ (.neg (.neg A))) : DerivCtx Γ A :=
   let h1 : DerivCtx (.neg A :: Γ) (.neg (.neg (.neg A))) :=
     DerivCtx.exFalso (.neg (.neg (.neg A))) h.shift .hyp0
   .mp (.mp (.ofDeriv (.axContra (.neg (.neg A)) A)) h1.deduct) h
 
-/-- Proof by contradiction: if `¬A` entails `B` and `¬B`, then `A`. -/
 public def DerivCtx.byContra {Γ : List Formula} {A B : Formula}
     (hB : DerivCtx (.neg A :: Γ) B) (hNB : DerivCtx (.neg A :: Γ) (.neg B)) : DerivCtx Γ A :=
   let h1 : DerivCtx (.neg A :: Γ) (.neg (.imp A A)) := DerivCtx.exFalso _ hNB hB
   .mp (.mp (.ofDeriv (.axContra (.imp A A) A)) h1.deduct) (.ofDeriv (dImpRefl A))
 
-/-- Negation introduction: if `A` entails `B` and `¬B`, then `¬A`. -/
 public def DerivCtx.negIntro {Γ : List Formula} {A B : Formula}
     (hB : DerivCtx (A :: Γ) B) (hNB : DerivCtx (A :: Γ) (.neg B)) : DerivCtx Γ (.neg A) :=
   DerivCtx.byContra
     (DerivCtx.mp hB.deduct.shift (DerivCtx.notNotElim .hyp0))
     (DerivCtx.mp hNB.deduct.shift (DerivCtx.notNotElim .hyp0))
 
-/-- Double negation introduction `A ⊢ ¬¬A`. -/
 public def DerivCtx.notNotIntro {Γ : List Formula} {A : Formula} (h : DerivCtx Γ A) :
     DerivCtx Γ (.neg (.neg A)) :=
   DerivCtx.negIntro h.shift .hyp0
 
-/-- Classical case split on `P`: if `P ⊢ Q` and `¬P ⊢ Q`, then `⊢ Q`. -/
 public def DerivCtx.byCases {Γ : List Formula} {P Q : Formula}
     (hPos : DerivCtx (P :: Γ) Q) (hNeg : DerivCtx (.neg P :: Γ) Q) : DerivCtx Γ Q :=
   DerivCtx.byContra
@@ -163,132 +125,107 @@ public def DerivCtx.byCases {Γ : List Formula} {P Q : Formula}
         | tail _ h => exact List.mem_cons_of_mem _ (List.mem_cons_of_mem _ h)))
       .hyp1)
 
-/-- Contraposition: from `A ⊃ B`, derive `¬B ⊃ ¬A`. -/
 public def DerivCtx.contrapose {Γ : List Formula} {A B : Formula}
     (h : DerivCtx Γ (.imp A B)) : DerivCtx Γ (.imp (.neg B) (.neg A)) :=
   (DerivCtx.negIntro (.mp h.shift.shift .hyp0) .hyp1).deduct
 
-/-- Conjunction introduction in context. -/
 public def DerivCtx.conjIntro {Γ : List Formula} {A B : Formula}
     (hA : DerivCtx Γ A) (hB : DerivCtx Γ B) : DerivCtx Γ (A.conj B) :=
   DerivCtx.negIntro hB.shift (.mp .hyp0 hA.shift)
 
-/-- Left conjunction elimination in context. -/
 public def DerivCtx.conjLeft {Γ : List Formula} {A B : Formula}
     (h : DerivCtx Γ (A.conj B)) : DerivCtx Γ A :=
   DerivCtx.byContra
     ((DerivCtx.exFalso (.neg B) .hyp1 .hyp0).deduct)
     h.shift
 
-/-- Right conjunction elimination in context. -/
 public def DerivCtx.conjRight {Γ : List Formula} {A B : Formula}
     (h : DerivCtx Γ (A.conj B)) : DerivCtx Γ B :=
   DerivCtx.byContra
     (.mp (.ofDeriv (.axK (.neg B) A)) .hyp0)
     h.shift
 
-/-- Implication transitivity in context. -/
 public def DerivCtx.impTrans {Γ : List Formula} {A B C : Formula}
     (h1 : DerivCtx Γ (.imp A B)) (h2 : DerivCtx Γ (.imp B C)) : DerivCtx Γ (.imp A C) :=
   (DerivCtx.mp h2.shift (DerivCtx.mp h1.shift .hyp0)).deduct
 
-/-- Equality reflexivity in context. -/
 public def DerivCtx.eqRefl {Γ : List Formula} (t : Term) : DerivCtx Γ (.eq t t) :=
   .ofDeriv (.axRefl t)
 
-/-- Equality symmetry in context. -/
 public def DerivCtx.eqSymm {Γ : List Formula} {t u : Term} (h : DerivCtx Γ (.eq t u)) :
     DerivCtx Γ (.eq u t) :=
   .mp (.ofDeriv (.axSymm t u)) h
 
-/-- Equality transitivity in context. -/
 public def DerivCtx.eqTrans {Γ : List Formula} {t u w : Term}
     (h1 : DerivCtx Γ (.eq t u)) (h2 : DerivCtx Γ (.eq u w)) : DerivCtx Γ (.eq t w) :=
   .mp (.mp (.ofDeriv (.axTrans t u w)) h1) h2
 
-/-- Three-step equality chain in context. -/
 public def DerivCtx.eqTrans3 {Γ : List Formula} {t₁ t₂ t₃ t₄ : Term}
     (h1 : DerivCtx Γ (.eq t₁ t₂)) (h2 : DerivCtx Γ (.eq t₂ t₃))
     (h3 : DerivCtx Γ (.eq t₃ t₄)) : DerivCtx Γ (.eq t₁ t₄) :=
   (h1.eqTrans h2).eqTrans h3
 
-/-- Four-step equality chain in context. -/
 public def DerivCtx.eqTrans4 {Γ : List Formula} {t₁ t₂ t₃ t₄ t₅ : Term}
     (h1 : DerivCtx Γ (.eq t₁ t₂)) (h2 : DerivCtx Γ (.eq t₂ t₃))
     (h3 : DerivCtx Γ (.eq t₃ t₄)) (h4 : DerivCtx Γ (.eq t₄ t₅)) : DerivCtx Γ (.eq t₁ t₅) :=
   (h1.eqTrans3 h2 h3).eqTrans h4
 
-/-- Congruence for `Term.succ` in context. -/
 public def DerivCtx.congSucc {Γ : List Formula} {t u : Term} (h : DerivCtx Γ (.eq t u)) :
     DerivCtx Γ (.eq (.succ t) (.succ u)) :=
   .mp (.ofDeriv (.axCongSucc t u)) h
 
-/-- Congruence for `Term.pair` in context. -/
 public def DerivCtx.congPair {Γ : List Formula} {t₁ u₁ t₂ u₂ : Term}
     (h1 : DerivCtx Γ (.eq t₁ u₁)) (h2 : DerivCtx Γ (.eq t₂ u₂)) :
     DerivCtx Γ (.eq (.pair t₁ t₂) (.pair u₁ u₂)) :=
   .mp (.mp (.ofDeriv (.axCongPair t₁ u₁ t₂ u₂)) h1) h2
 
-/-- Congruence for `Term.app` in context. -/
 public def DerivCtx.congApp {Γ : List Formula} (f : Fun) {t u : Term}
     (h : DerivCtx Γ (.eq t u)) : DerivCtx Γ (.eq (.app f t) (.app f u)) :=
   .mp (.ofDeriv (.axCongApp f t u)) h
 
-/-- Successor injectivity in context. -/
 public def DerivCtx.succInj {Γ : List Formula} {t u : Term}
     (h : DerivCtx Γ (.eq (.succ t) (.succ u))) : DerivCtx Γ (.eq t u) :=
   .mp (.ofDeriv (.axSuccInj t u)) h
 
-/-- `s(t) ≠ O` in context. -/
 public def DerivCtx.succNeZero {Γ : List Formula} (t : Term) :
     DerivCtx Γ (.neg (.eq (.succ t) .zero)) :=
   .ofDeriv (.axSuccNeZero t)
 
-/-- `O ≠ s(t)` in context. -/
 public def DerivCtx.zeroNeSucc {Γ : List Formula} (t : Term) :
     DerivCtx Γ (.neg (.eq .zero (.succ t))) :=
   DerivCtx.negIntro (.eqSymm .hyp0) (DerivCtx.succNeZero t)
 
-/-- Closed `T`-derivation equality symmetry. -/
 public def dEqSymm {t u : Term} (h : Deriv (.eq t u)) : Deriv (.eq u t) :=
   .mp (.axSymm t u) h
 
-/-- Closed `T`-derivation equality transitivity. -/
 public def dEqTrans {t u w : Term} (h1 : Deriv (.eq t u)) (h2 : Deriv (.eq u w)) :
     Deriv (.eq t w) :=
   .mp (.mp (.axTrans t u w) h1) h2
 
-/-- Closed `T`-derivation three-step equality transitivity. -/
 public def dEqTrans3 {t₁ t₂ t₃ t₄ : Term} (h1 : Deriv (.eq t₁ t₂))
     (h2 : Deriv (.eq t₂ t₃)) (h3 : Deriv (.eq t₃ t₄)) : Deriv (.eq t₁ t₄) :=
   dEqTrans (dEqTrans h1 h2) h3
 
-/-- Closed `T`-derivation four-step equality transitivity. -/
 public def dEqTrans4 {t₁ t₂ t₃ t₄ t₅ : Term} (h1 : Deriv (.eq t₁ t₂))
     (h2 : Deriv (.eq t₂ t₃)) (h3 : Deriv (.eq t₃ t₄)) (h4 : Deriv (.eq t₄ t₅)) :
     Deriv (.eq t₁ t₅) :=
   dEqTrans (dEqTrans3 h1 h2 h3) h4
 
-/-- Closed `T`-derivation congruence for `Term.succ`. -/
 public def dCongSucc {t u : Term} (h : Deriv (.eq t u)) : Deriv (.eq (.succ t) (.succ u)) :=
   .mp (.axCongSucc t u) h
 
-/-- Closed `T`-derivation congruence for `Term.pair`. -/
 public def dCongPair {t₁ u₁ t₂ u₂ : Term} (h1 : Deriv (.eq t₁ u₁)) (h2 : Deriv (.eq t₂ u₂)) :
     Deriv (.eq (.pair t₁ t₂) (.pair u₁ u₂)) :=
   .mp (.mp (.axCongPair t₁ u₁ t₂ u₂) h1) h2
 
-/-- Closed `T`-derivation congruence for `Term.app`. -/
 public def dCongApp (f : Fun) {t u : Term} (h : Deriv (.eq t u)) :
     Deriv (.eq (.app f t) (.app f u)) :=
   .mp (.axCongApp f t u) h
 
-/-- Substitution with an explicit target-formula equality witness. -/
 public def Deriv.substEq {A B : Formula} (v : Nat) (t : Term) (d : Deriv A)
     (h : A.subst v t = B) : Deriv B :=
   h ▸ .subst v t d
 
-/-- Maximum variable index occurring in a term (plus one). -/
 public def Term.maxVar : Term → Nat
   | .var i => i + 1
   | .zero => 0
@@ -296,13 +233,11 @@ public def Term.maxVar : Term → Nat
   | .pair t₁ t₂ => max t₁.maxVar t₂.maxVar
   | .app _ t => t.maxVar
 
-/-- Maximum variable index occurring in a formula (plus one). -/
 public def Formula.maxVar : Formula → Nat
   | .eq t₁ t₂ => max t₁.maxVar t₂.maxVar
   | .neg A => A.maxVar
   | .imp A B => max A.maxVar B.maxVar
 
-/-- Substituting for a variable at or above `t.maxVar` leaves `t` unchanged. -/
 public theorem Term.subst_of_maxVar_le {t s : Term} {v : Nat} (h : t.maxVar ≤ v) :
     t.subst v s = t := by
   induction t with
@@ -318,7 +253,6 @@ public theorem Term.subst_of_maxVar_le {t s : Term} {v : Nat} (h : t.maxVar ≤ 
       ih₂ (Nat.le_trans (Nat.le_max_right ..) h)]
   | app f t ih => simp only [Term.subst_app, ih h]
 
-/-- Substituting for a variable at or above `A.maxVar` leaves `A` unchanged. -/
 public theorem Formula.subst_of_maxVar_le {A : Formula} {s : Term} {v : Nat} (h : A.maxVar ≤ v) :
     A.subst v s = A := by
   induction A with
@@ -359,7 +293,6 @@ private theorem term_subst_comm_fresh (t u₀ u₁ : Term) (w : Nat)
       ih₂ (Nat.le_trans (Nat.le_max_right ..) hwt)]
   | app f t ih => simp only [Term.subst_app, Term.subst2_app, ih hwt]
 
-/-- Simultaneous substitution of `x₀ ↦ u₀, x₁ ↦ u₁` in a formula. -/
 @[expose]
 public def Formula.subst2 : Formula → Term → Term → Formula
   | .eq t₁ t₂, u₀, u₁ => .eq (t₁.subst2 u₀ u₁) (t₂.subst2 u₀ u₁)
@@ -373,7 +306,6 @@ public def Formula.subst2 : Formula → Term → Term → Formula
 @[simp] public theorem Formula.subst2_imp (A B : Formula) (u₀ u₁ : Term) :
     (Formula.imp A B).subst2 u₀ u₁ = .imp (A.subst2 u₀ u₁) (B.subst2 u₀ u₁) := rfl
 
-/-- Simultaneous substitution of `x₀ ↦ u₀, x₁ ↦ u₁, x₂ ↦ u₂` in a formula. -/
 @[expose]
 public def Formula.subst3 : Formula → Term → Term → Term → Formula
   | .eq t₁ t₂, u₀, u₁, u₂ => .eq (t₁.subst3 u₀ u₁ u₂) (t₂.subst3 u₀ u₁ u₂)
@@ -396,7 +328,6 @@ private theorem form_subst_comm_fresh (A : Formula) (u₀ u₁ : Term) (w : Nat)
       ihA (Nat.le_trans (Nat.le_max_left ..) hwA),
       ihB (Nat.le_trans (Nat.le_max_right ..) hwA)]
 
-/-- Capture-avoiding simultaneous 2-variable substitution rule for `Deriv`. -/
 public def Deriv.subst2 {A : Formula} (u₀ u₁ : Term) (d : Deriv A) :
     Deriv (A.subst2 u₀ u₁) := by
   let w := max 2 (max A.maxVar u₁.maxVar)
@@ -464,7 +395,6 @@ private theorem form_subst3_comm_fresh (A : Formula) (u₀ u₁ u₂ : Term) (w 
       ihA (Nat.le_trans (Nat.le_max_left ..) hwA),
       ihB (Nat.le_trans (Nat.le_max_right ..) hwA)]
 
-/-- Capture-avoiding simultaneous 3-variable substitution rule for `Deriv`. -/
 public def Deriv.subst3 {A : Formula} (u₀ u₁ u₂ : Term) (d : Deriv A) :
     Deriv (A.subst3 u₀ u₁ u₂) := by
   let w := max 3 (max A.maxVar (max u₁.maxVar u₂.maxVar))
@@ -477,7 +407,6 @@ public def Deriv.subst3 {A : Formula} (u₀ u₁ u₂ : Term) (d : Deriv A) :
   exact ((((d.subst 0 (.var w)).subst 1 (.var (w + 1))).subst 2 u₂).subst (w + 1) u₁).substEq w u₀
     (form_subst3_comm_fresh A u₀ u₁ u₂ w hw1 hw2 hwA hw)
 
-/-- Simultaneous substitution of `x₀ ↦ u₀, x₁ ↦ u₁, x₂ ↦ u₂, x₃ ↦ u₃` in a term. -/
 @[expose]
 public def Term.subst4 : Term → Term → Term → Term → Term → Term
   | .var 0, u₀, _, _, _ => u₀
@@ -490,7 +419,6 @@ public def Term.subst4 : Term → Term → Term → Term → Term → Term
   | .pair t₁ t₂, u₀, u₁, u₂, u₃ => .pair (t₁.subst4 u₀ u₁ u₂ u₃) (t₂.subst4 u₀ u₁ u₂ u₃)
   | .app f t, u₀, u₁, u₂, u₃ => .app f (t.subst4 u₀ u₁ u₂ u₃)
 
-/-- Simultaneous substitution of `x₀ ↦ u₀, x₁ ↦ u₁, x₂ ↦ u₂, x₃ ↦ u₃` in a formula. -/
 @[expose]
 public def Formula.subst4 : Formula → Term → Term → Term → Term → Formula
   | .eq t₁ t₂, u₀, u₁, u₂, u₃ => .eq (t₁.subst4 u₀ u₁ u₂ u₃) (t₂.subst4 u₀ u₁ u₂ u₃)
@@ -573,7 +501,6 @@ private theorem form_subst4_comm_fresh (A : Formula) (u₀ u₁ u₂ u₃ : Term
       ihA (Nat.le_trans (Nat.le_max_left ..) hwA),
       ihB (Nat.le_trans (Nat.le_max_right ..) hwA)]
 
-/-- Capture-avoiding simultaneous 4-variable substitution rule for `Deriv`. -/
 public def Deriv.subst4 {A : Formula} (u₀ u₁ u₂ u₃ : Term) (d : Deriv A) :
     Deriv (A.subst4 u₀ u₁ u₂ u₃) := by
   let w := max 4 (max A.maxVar (max u₁.maxVar (max u₂.maxVar u₃.maxVar)))
@@ -590,7 +517,6 @@ public def Deriv.subst4 {A : Formula} (u₀ u₁ u₂ u₃ : Term) (d : Deriv A)
     (w + 2) u₂).subst (w + 1) u₁).substEq w u₀
       (form_subst4_comm_fresh A u₀ u₁ u₂ u₃ w hw1 hw2 hw3 hwA hw)
 
-/-- Leibniz congruence for arbitrary terms: `a = b ⊃ t[v := a] = t[v := b]`. -/
 public def dCongTerm : (t : Term) → (v : Nat) → (a b : Term) →
     Deriv (.imp (.eq a b) (.eq (t.subst v a) (t.subst v b)))
   | .var i, v, a, b =>
@@ -610,7 +536,6 @@ public def dCongTerm : (t : Term) → (v : Nat) → (a b : Term) →
   | .app f t, v, a, b =>
     (DerivCtx.congApp f (.mp (.ofDeriv (dCongTerm t v a b)) .hyp0)).deduct.toDeriv
 
-/-- Leibniz congruence for arbitrary formulas: `a = b ⊃ (F[v := a] ⊃ F[v := b])`. -/
 public def dCongFormula : (F : Formula) → (v : Nat) → (a b : Term) →
     Deriv (.imp (.eq a b) (.imp (F.subst v a) (F.subst v b)))
   | .eq t₁ t₂, v, a, b =>
@@ -630,35 +555,27 @@ public def dCongFormula : (F : Formula) → (v : Nat) → (a b : Term) →
       (DerivCtx.mp .hyp1 (DerivCtx.mp (DerivCtx.mp (.ofDeriv hBA) (DerivCtx.eqSymm .hyp2))
         .hyp0))).deduct).deduct).deduct.toDeriv
 
-/-- Rewrite `a` to `b` at variable `v` inside a context formula `F`. -/
 public def DerivCtx.rwForm {Γ : List Formula} (F : Formula) (v : Nat) {a b : Term}
     (heq : DerivCtx Γ (.eq a b)) (hF : DerivCtx Γ (F.subst v a)) :
     DerivCtx Γ (F.subst v b) :=
   .mp (.mp (.ofDeriv (dCongFormula F v a b)) heq) hF
 
-/-- Induction in `T` using a context-style step proof `A ⊢ A[v := s v]`. -/
 public def dInd {A : Formula} (v : Nat)
     (h0 : Deriv (A.subst v .zero))
     (hs : DerivCtx [A] (A.subst v (.succ (.var v)))) : Deriv A :=
   .ind v h0 hs.deduct.toDeriv
 
-/-! ### Section 2: Predecessor, Pairing Round-Trip, and Bracket Abstraction -/
-
-/-- Auxiliary binary predecessor combinator `⟨_, 0⟩ ↦ 0`, `⟨_, n + 1⟩ ↦ n`. -/
 @[expose]
 public def pred2Comb : Fun := .prec .zero (.comp .left .right)
 
-/-- `pred2Comb ⟨a, O⟩ = O` in `T`. -/
 public def dPred2Zero (a : Term) : Deriv (.eq (.app pred2Comb (.pair a .zero)) .zero) :=
   dEqTrans (.axPrecZero .zero (.comp .left .right) a) (.axZero a)
 
-/-- `pred2Comb ⟨a, s(n)⟩ = n` in `T`. -/
 public def dPred2Succ (a n : Term) : Deriv (.eq (.app pred2Comb (.pair a (.succ n))) n) :=
   dEqTrans3 (.axPrecSucc .zero (.comp .left .right) a n)
     (.axComp .left .right _)
     (dEqTrans (dCongApp .left (.axRightPair a _)) (.axLeftPair n _))
 
-/-- Zero-or-successor lemma inside `T`: `t ≠ O ⊃ t = s(pred2 ⟨O, t⟩)`. -/
 public def dZeroOrSucc (t : Term) :
     Deriv (.imp (.neg (.eq t .zero)) (.eq t (.succ (.app pred2Comb (.pair .zero t))))) := by
   let A : Formula :=
@@ -670,14 +587,12 @@ public def dZeroOrSucc (t : Term) :
         |>.weaken (fun _ hm ↦ List.mem_cons_of_mem _ hm)
   exact hInd.substEq 0 t (by rfl)
 
-/-- Case split in context on `t = O` vs `t = s(pred2 ⟨O, t⟩)`. -/
 public def DerivCtx.casesZeroSucc {Γ : List Formula} (t : Term) {Q : Formula}
     (hZero : DerivCtx (.eq t .zero :: Γ) Q)
     (hSucc : DerivCtx (.eq t (.succ (.app pred2Comb (.pair .zero t))) :: Γ) Q) :
     DerivCtx Γ Q :=
   DerivCtx.byCases hZero (.mp hSucc.deduct.shift (.mp (.ofDeriv (dZeroOrSucc t)) .hyp0))
 
-/-- Cantor pairing round-trip `⟨left t, right t⟩ = t` proved inside `T` by induction. -/
 public def dPairLeftRight (t : Term) :
     Deriv (.eq (.pair (.app .left t) (.app .right t)) t) := by
   let A : Formula := .eq (.pair (.app .left (.var 0)) (.app .right (.var 0))) (.var 0)
@@ -700,11 +615,9 @@ public def dPairLeftRight (t : Term) :
             (DerivCtx.eqTrans (DerivCtx.congPair (DerivCtx.eqSymm .hyp0) (.eqRefl _)) .hyp1))
   exact hInd.substEq 0 t (by rfl)
 
-/-- Identity combinator law `idComb · t = t` inside `T`. -/
 public def dIdComb (t : Term) : Deriv (.eq (.app idComb t) t) :=
   dEqTrans (.axPair .left .right t) (dPairLeftRight t)
 
-/-- Soundness of one-variable bracket abstraction inside `T`: `abstract t · u = t[x₀ := u]`. -/
 public def dAbstract : (t : Term) → (ht : t.onlyVar0 = true) → (u : Term) →
     Deriv (.eq (.app (abstract t) u) (t.subst 0 u))
   | .var i, ht, u => by
@@ -725,7 +638,6 @@ public def dAbstract : (t : Term) → (ht : t.onlyVar0 = true) → (u : Term) �
   | .app f t, ht, u =>
     dEqTrans (.axComp f (abstract t) u) (dCongApp f (dAbstract t ht u))
 
-/-- Predicate checking that all variables occurring in a term are `< k`. -/
 @[expose]
 public def Term.varsLt (k : Nat) : Term → Bool
   | .var i => decide (i < k)
@@ -745,7 +657,6 @@ public def Term.varsLt (k : Nat) : Term → Bool
 @[simp] public theorem numeral_varsLt_eq (k n : Nat) : (numeral n).varsLt k = true := by
   induction n with | zero => rfl | succ n ih => exact ih
 
-/-- Substituting `onlyVar0` terms into a 2-variable term yields an `onlyVar0` term. -/
 public theorem onlyVar0_of_varsLt2 {t u₀ u₁ : Term} (ht : t.varsLt 2 = true)
     (hu₀ : u₀.onlyVar0 = true) (hu₁ : u₁.onlyVar0 = true) :
     (t.subst2 u₀ u₁).onlyVar0 = true := by
@@ -763,7 +674,6 @@ public theorem onlyVar0_of_varsLt2 {t u₀ u₁ : Term} (ht : t.varsLt 2 = true)
     simp only [Term.subst2_pair, Term.onlyVar0_pair, ih₁ ht.1, ih₂ ht.2, Bool.and_self]
   | app f t ih => exact ih ht
 
-/-- Substituting `onlyVar0` terms into a 3-variable term yields an `onlyVar0` term. -/
 public theorem onlyVar0_of_varsLt3 {t u₀ u₁ u₂ : Term} (ht : t.varsLt 3 = true)
     (hu₀ : u₀.onlyVar0 = true) (hu₁ : u₁.onlyVar0 = true) (hu₂ : u₂.onlyVar0 = true) :
     (t.subst3 u₀ u₁ u₂).onlyVar0 = true := by
@@ -814,16 +724,13 @@ private def dSubst3Eq : (t : Term) → (ht : t.varsLt 3 = true) → (u₀ u₁ u
     dCongPair (dSubst3Eq t₁ h.1 u₀ u₁ u₂) (dSubst3Eq t₂ h.2 u₀ u₁ u₂)
   | .app f t, ht, u₀, u₁, u₂ => dCongApp f (dSubst3Eq t ht u₀ u₁ u₂)
 
-/-- Soundness of binary bracket abstraction inside `T`: `abstract2 t · ⟨u₀, u₁⟩ = t[u₀, u₁]`. -/
 public def dAbstract2 (t : Term) (ht : t.varsLt 2 = true) (u₀ u₁ : Term) :
     Deriv (.eq (.app (abstract2 t) (.pair u₀ u₁)) (t.subst2 u₀ u₁)) :=
   dEqTrans (dAbstract _ (onlyVar0_of_varsLt2 ht rfl rfl) (.pair u₀ u₁)) (dSubst2Eq t ht u₀ u₁)
 
-/-- Soundness of ternary bracket abstraction inside `T`. -/
 public def dAbstract3 (t : Term) (ht : t.varsLt 3 = true) (u₀ u₁ u₂ : Term) :
     Deriv (.eq (.app (abstract3 t) (.pair u₀ (.pair u₁ u₂))) (t.subst3 u₀ u₁ u₂)) :=
   dEqTrans (dAbstract _ (onlyVar0_of_varsLt3 ht rfl rfl rfl) (.pair u₀ (.pair u₁ u₂)))
     (dSubst3Eq t ht u₀ u₁ u₂)
-
 
 end PhysProof.ThirdParty.DeepMind.Chaitin

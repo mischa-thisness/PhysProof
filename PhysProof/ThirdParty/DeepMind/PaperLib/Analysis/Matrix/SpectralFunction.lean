@@ -23,43 +23,13 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 import TauCeti.Analysis.Matrix.FunctionalCalculus
 import TauCeti.Analysis.Matrix.L2OpNorm
 
-/-!
-# Spectral Functions, the Daleckii–Krein Fréchet Derivative, and Jordan–Wielandt Dilation
+/-! Spectral Functions, the Daleckii–Krein Fréchet Derivative, and Jordan–Wielandt Dilation — First- and second-order Fréchet calculus for $A \mapsto f(A)$ and $\Phi_f(A) = \mathrm{tr}(f(A))$ on. -/
 
-First- and second-order Fréchet calculus for $A \mapsto f(A)$ and $\Phi_f(A) = \mathrm{tr}(f(A))$ on
-`selfAdjoint (Matrix ι ι 𝕜)` ($\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$), and the Jordan–Wielandt
-Hermitian block dilation $S(X) = \begin{pmatrix} 0 & X \\ X^* & 0 \end{pmatrix}$.
-
-## Main declarations
-
-- `Matrix.dividedDiffMatrix`, `Matrix.dividedDiffMatrix_eq_integral`,
-  `Matrix.dividedDiffMatrix_le_half_add_of_convexOn`.
-- `Matrix.spectralFun`, `Matrix.daleckiiKreinCLM`, `Matrix.hasFDerivAt_spectralFun*`.
-- `Matrix.traceSpectralFun`, `Matrix.traceSpectralGradCLM`, `Matrix.hasFDerivAt_traceSpectralFun*`,
-  `Matrix.traceSpectralHessianCLM`, `Matrix.hasFDerivAt_traceSpectralGradCLM*`,
-  `Matrix.hasFDerivAt_fderiv_traceSpectralFun`, `Matrix.re_traceSpectralHessianCLM_self_*`.
-- `Matrix.blockDilation`, `Matrix.l2_opNorm_blockDilation`,
-  `Matrix.trace_cfc_blockDilation_of_even`, `Matrix.nuclear_toEuclideanLin_blockDilation`.
-
-## Source correspondence
-
-- `\label{def:divided-diff-matrix}`: `dividedDiffMatrix*`, `isHermitian_dividedDiffMatrix`.
-- `\label{thm:daleckii-krein}`: `spectralFun*`, `daleckiiKreinCLM*`, `hasFDerivAt_spectralFun*`.
-- `\label{cor:trace-spectral-fderiv}`: `traceSpectralFun*`, `traceSpectralGradCLM*`,
-  `hasFDerivAt_traceSpectralFun*`.
-- `\label{cor:trace-spectral-hessian}`: `traceSpectralHessianCLM*`, `re_traceSpectralHessianCLM_*`,
-  `hasFDerivAt_traceSpectralGradCLM*`, `hasFDerivAt_fderiv_traceSpectralFun`.
-- `\label{prop:jordan-wielandt-dilation}`: `blockDilation*`, `frobenius_*_blockDilation`,
-  `l2_opNorm_blockDilation`, `trace_cfc_blockDilation_of_even`,
-  `nuclear_toEuclideanLin_blockDilation`.
--/
 public section
 open Filter Polynomial Topology
 open scoped Matrix InnerProductSpace
 namespace Matrix
 noncomputable section
-
-/-! ### Private Scalar, Algebraic, and Approximation Helpers -/
 
 private lemma dslope_pow (n : ℕ) (a b : ℝ) :
     dslope (fun x : ℝ ↦ x ^ n) a b = ∑ k ∈ Finset.range n, a ^ k * b ^ (n - 1 - k) := by
@@ -176,13 +146,9 @@ private lemma abs_eigenvalues_sub_le_l2_opNorm {A B : Matrix ι ι 𝕜}
     ((Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card ι))).symm i)
 end UnitaryHelpers
 
-/-! ### Section 1: Divided Difference Matrix -/
-
 section DividedDiffMatrix
 variable {ι 𝕜 : Type*} [RCLike 𝕜] [Fintype ι] [DecidableEq ι]
 
-/-- The real symmetric matrix of first divided differences of `f : ℝ → ℝ` at the eigenvalues of
-`A`: $\Gamma(f, A)_{ij} = f[\lambda_i(A), \lambda_j(A)]$. -/
 def dividedDiffMatrix (f : ℝ → ℝ) (A : Matrix ι ι 𝕜) (hA : A.IsHermitian) : Matrix ι ι ℝ :=
   Matrix.of fun i j ↦ dslope f (hA.eigenvalues i) (hA.eigenvalues j)
 
@@ -259,8 +225,6 @@ theorem le_dividedDiffMatrix_of_le_deriv {f : ℝ → ℝ} {s : Set ℝ} {m : �
     (dividedDiffMatrix_seg_int hs_open hs_conv hf A hA hspec i j)
     fun _ ht ↦ hm _ (eig_seg_mem hs_conv hA hspec i j ht))
 
-/-- When `deriv f` is convex on open convex `s ⊇ spectrum ℝ A`,
-$\Gamma(f, A)_{ij} \le \tfrac{1}{2}(f'(\lambda_i(A)) + f'(\lambda_j(A)))$. -/
 theorem dividedDiffMatrix_le_half_add_of_convexOn {f : ℝ → ℝ} {s : Set ℝ} (hs_open : IsOpen s)
     (hs_conv : Convex ℝ s) (hf : ContDiffOn ℝ 1 f s) (hconv : ConvexOn ℝ s (deriv f))
     (A : Matrix ι ι 𝕜) (hA : A.IsHermitian) (hspec : spectrum ℝ A ⊆ s) (i j : ι) :
@@ -283,12 +247,9 @@ theorem dividedDiffMatrix_le_half_add_of_convexOn {f : ℝ → ℝ} {s : Set ℝ
   simp only [sub_zero, one_smul]; ring
 end DividedDiffMatrix
 
-/-! ### Section 2: Daleckii–Krein Fréchet Derivative Theorem -/
-
 section DaleckiiKrein
 variable {ι 𝕜 : Type*} [RCLike 𝕜] [Fintype ι] [DecidableEq ι]
 
-/-- The matrix spectral function `X ↦ cfc f X` on `selfAdjoint (Matrix ι ι 𝕜)`. -/
 def spectralFun (f : ℝ → ℝ) (A : selfAdjoint (Matrix ι ι 𝕜)) : Matrix ι ι 𝕜 :=
   cfc f (A : Matrix ι ι 𝕜)
 
@@ -299,8 +260,6 @@ theorem isHermitian_spectralFun (f : ℝ → ℝ) (A : selfAdjoint (Matrix ι ι
     (spectralFun f A).IsHermitian :=
   isHermitian_iff_isSelfAdjoint.mpr (cfc_predicate f (A : Matrix ι ι 𝕜))
 
-/-- The Daleckii–Krein Schur-multiplier continuous `ℝ`-linear map at `A`:
-$H \mapsto U (\Gamma(f, A) \odot (U^* H U)) U^*$. -/
 def daleckiiKreinCLM (f : ℝ → ℝ) (A : selfAdjoint (Matrix ι ι 𝕜)) :
     selfAdjoint (Matrix ι ι 𝕜) →L[ℝ] Matrix ι ι 𝕜 :=
   let hA : (A : Matrix ι ι 𝕜).IsHermitian := isHermitian_iff_isSelfAdjoint.mpr A.2
@@ -478,9 +437,6 @@ private lemma hasFDerivAt_spectralFun_polynomial (p : ℝ[X]) (A : selfAdjoint (
         daleckiiKreinCLM_linear c 0 A (fun _ ↦ differentiableAt_pow n)
           (fun _ ↦ differentiableAt_const 0)
 
-/-- **Daleckii–Krein Fréchet Derivative Theorem (local $C^1$ form)** (Bhatia, *Matrix Analysis*,
-Theorem V.3.3). If `f : ℝ → ℝ` is $C^1$ on open convex `s ⊇ spectrum ℝ A`, then `spectralFun f`
-has Fréchet derivative `daleckiiKreinCLM f A` at `A`. -/
 theorem hasFDerivAt_spectralFun_of_contDiffOn {f : ℝ → ℝ} {s : Set ℝ}
     (hs_open : IsOpen s) (hs_conv : Convex ℝ s) (hf : ContDiffOn ℝ 1 f s)
     {A : selfAdjoint (Matrix ι ι 𝕜)} (hspec : spectrum ℝ (A : Matrix ι ι 𝕜) ⊆ s) :
@@ -557,14 +513,10 @@ theorem hasFDerivAt_spectralFun_of_contDiffOn {f : ℝ → ℝ} {s : Set ℝ}
       fun i ↦ ?_).trans_lt (hN n hn)
     simpa only [Function.comp_apply, RCLike.norm_ofReal] using hp_val n _ (heig_mem X hX i)
 
-/-- **Daleckii–Krein Fréchet Derivative Theorem (global $C^1$ form)**. -/
 theorem hasFDerivAt_spectralFun {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
     (A : selfAdjoint (Matrix ι ι 𝕜)) : HasFDerivAt (spectralFun f) (daleckiiKreinCLM f A) A :=
   hasFDerivAt_spectralFun_of_contDiffOn isOpen_univ convex_univ hf.contDiffOn (Set.subset_univ _)
 
-/-! ### Section 3: Trace Spectral Function — First Fréchet Derivative -/
-
-/-- The trace spectral function $\Phi_f(A) = \mathrm{tr}(f(A)) = \sum_i f(\lambda_i(A))$. -/
 def traceSpectralFun (f : ℝ → ℝ) (A : selfAdjoint (Matrix ι ι 𝕜)) : 𝕜 :=
   (cfc f (A : Matrix ι ι 𝕜)).trace
 
@@ -602,7 +554,6 @@ private def traceMulLeftCLM : Matrix ι ι 𝕜 →L[ℝ] (selfAdjoint (Matrix �
         rw [mul_assoc]; exact mul_le_mul_of_nonneg_left (norm_mul_le M (H : Matrix ι ι 𝕜))
           (by positivity)
 
-/-- The gradient functional $H \mapsto \mathrm{tr}(f'(A) H)$ of `Matrix.traceSpectralFun f`. -/
 def traceSpectralGradCLM (f : ℝ → ℝ) (A : selfAdjoint (Matrix ι ι 𝕜)) :
     selfAdjoint (Matrix ι ι 𝕜) →L[ℝ] 𝕜 := traceMulLeftCLM (spectralFun (deriv f) A)
 
@@ -632,8 +583,6 @@ theorem trace_daleckiiKreinCLM (f : ℝ → ℝ) (A H : selfAdjoint (Matrix ι �
   simp only [trace, diag_apply, hadamard_apply, map_apply, dividedDiffMatrix_apply_diag,
     RCLike.algebraMap_eq_ofReal, diagonal_mul, Function.comp_apply]
 
-/-- **First Fréchet derivative of the trace spectral function (local $C^1$ form)**:
-$D\Phi_f(A)(H) = \mathrm{tr}(f'(A) H) = \langle f'(A), H \rangle_{\mathrm{F}}$. -/
 theorem hasFDerivAt_traceSpectralFun_of_contDiffOn {f : ℝ → ℝ} {s : Set ℝ}
     (hs_open : IsOpen s) (hs_conv : Convex ℝ s) (hf : ContDiffOn ℝ 1 f s)
     {A : selfAdjoint (Matrix ι ι 𝕜)} (hspec : spectrum ℝ (A : Matrix ι ι 𝕜) ⊆ s) :
@@ -652,9 +601,6 @@ theorem hasFDerivAt_traceSpectralFun {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f)
   hasFDerivAt_traceSpectralFun_of_contDiffOn isOpen_univ convex_univ hf.contDiffOn
     (Set.subset_univ _)
 
-/-! ### Section 4: Trace Spectral Function — Second Fréchet Derivative & Hessian Bounds -/
-
-/-- The bilinear Hessian $D^2 \Phi_f(A)(G, H) = \mathrm{tr}(D(f')(A)(G) \cdot H)$. -/
 def traceSpectralHessianCLM (f : ℝ → ℝ) (A : selfAdjoint (Matrix ι ι 𝕜)) :
     selfAdjoint (Matrix ι ι 𝕜) →L[ℝ] (selfAdjoint (Matrix ι ι 𝕜) →L[ℝ] 𝕜) :=
   (traceMulLeftCLM (ι := ι) (𝕜 := 𝕜)).comp (daleckiiKreinCLM (deriv f) A)
@@ -663,9 +609,6 @@ def traceSpectralHessianCLM (f : ℝ → ℝ) (A : selfAdjoint (Matrix ι ι �
     (A G H : selfAdjoint (Matrix ι ι 𝕜)) : traceSpectralHessianCLM f A G H =
       (daleckiiKreinCLM (deriv f) A G * (H : Matrix ι ι 𝕜)).trace := by rfl
 
-/-- Eigenbasis entrywise formula:
-$D^2 \Phi_f(A)(G, H) = \sum_{i, j} f'[\lambda_i(A), \lambda_j(A)]
-(U^* G U)_{ij} (U^* H U)_{ji}$. -/
 theorem traceSpectralHessianCLM_apply_eq_sum (f : ℝ → ℝ) (A G H : selfAdjoint (Matrix ι ι 𝕜)) :
     traceSpectralHessianCLM f A G H =
       let hA : (A : Matrix ι ι 𝕜).IsHermitian := isHermitian_iff_isSelfAdjoint.mpr A.2
@@ -680,8 +623,6 @@ theorem traceSpectralHessianCLM_apply_eq_sum (f : ℝ → ℝ) (A G H : selfAdjo
   simp only [trace, diag_apply, Matrix.mul_apply, hadamard_apply, map_apply,
     dividedDiffMatrix_apply, RCLike.algebraMap_eq_ofReal]; rfl
 
-/-- Diagonal quadratic form: $\mathrm{Re}\, D^2 \Phi_f(A)(H, H) =
-\sum_{i, j} f'[\lambda_i(A), \lambda_j(A)] \|(U^* H U)_{ij}\|^2$. -/
 theorem re_traceSpectralHessianCLM_self_eq_sum (f : ℝ → ℝ) (A H : selfAdjoint (Matrix ι ι 𝕜)) :
     RCLike.re (traceSpectralHessianCLM f A H H) =
       let hA : (A : Matrix ι ι 𝕜).IsHermitian := isHermitian_iff_isSelfAdjoint.mpr A.2
@@ -704,7 +645,6 @@ theorem traceSpectralHessianCLM_self_real_eq_sum (f : ℝ → ℝ) (A H : selfAd
   simpa only [RCLike.re_to_real, Real.norm_eq_abs, sq_abs,
     conjTranspose_eq_transpose_of_trivial] using re_traceSpectralHessianCLM_self_eq_sum f A H
 
-/-- **Second Fréchet derivative of the trace spectral function (local $C^2$ form)**. -/
 theorem hasFDerivAt_traceSpectralGradCLM_of_contDiffOn {f : ℝ → ℝ} {s : Set ℝ}
     (hs_open : IsOpen s) (hs_conv : Convex ℝ s) (hf : ContDiffOn ℝ 2 f s)
     {A : selfAdjoint (Matrix ι ι 𝕜)} (hspec : spectrum ℝ (A : Matrix ι ι 𝕜) ⊆ s) :
@@ -721,7 +661,6 @@ theorem hasFDerivAt_traceSpectralGradCLM {f : ℝ → ℝ} (hf : ContDiff ℝ 2 
   hasFDerivAt_traceSpectralGradCLM_of_contDiffOn isOpen_univ convex_univ hf.contDiffOn
     (Set.subset_univ _)
 
-/-- **Second Fréchet derivative in terms of `fderiv ℝ` (global $C^2$ form)**. -/
 theorem hasFDerivAt_fderiv_traceSpectralFun {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f)
     (A : selfAdjoint (Matrix ι ι 𝕜)) :
     HasFDerivAt (fderiv ℝ (traceSpectralFun f)) (traceSpectralHessianCLM f A) A := by
@@ -759,9 +698,6 @@ private lemma re_trace_cfc_mul_sq_eq_sum (g : ℝ → ℝ) (A H : selfAdjoint (M
     rw [((isHermitian_conj_unitary U H).apply j i).symm, RCLike.star_def, RCLike.mul_conj,
       ← RCLike.ofReal_pow, RCLike.ofReal_re]
 
-/-- Separable trace upper bound: if
-$f'[\lambda_i(A), \lambda_j(A)] \le \tfrac{1}{2}(g(\lambda_i(A)) + g(\lambda_j(A)))$, then
-$\mathrm{Re}\, D^2 \Phi_f(A)(H, H) \le \mathrm{Re}\,\mathrm{tr}(g(A) H^2)$. -/
 theorem re_traceSpectralHessianCLM_self_le_trace_cfc_mul_sq {f g : ℝ → ℝ}
     {A : selfAdjoint (Matrix ι ι 𝕜)}
     (hbound : ∀ i j,
@@ -786,8 +722,6 @@ theorem re_traceSpectralHessianCLM_self_le_trace_cfc_mul_sq {f g : ℝ → ℝ}
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [← Finset.sum_add_distrib, Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
-/-- Uniform Frobenius upper bound:
-$\mathrm{Re}\, D^2 \Phi_f(A)(H, H) \le M \|H\|_{\mathrm{F}}^2$. -/
 theorem re_traceSpectralHessianCLM_self_le_const_mul {f : ℝ → ℝ}
     {A : selfAdjoint (Matrix ι ι 𝕜)} {M : ℝ}
     (hM : ∀ i j,
@@ -808,8 +742,6 @@ theorem re_traceSpectralHessianCLM_self_le_const_mul {f : ℝ → ℝ}
   exact (hle.trans_eq htr).trans_eq <| by
     rw [← frobenius_inner_eq_trace_conjTranspose_mul, norm_sq_eq_re_inner (𝕜 := 𝕜)]
 
-/-- Spectral-norm trace upper bound:
-$\mathrm{Re}\, D^2 \Phi_f(A)(H, H) \le \|H\|_{2 \to 2}^2 \sum_i g(\lambda_i(A))$. -/
 theorem re_traceSpectralHessianCLM_self_le_l2_opNorm_sq_mul {f g : ℝ → ℝ}
     {A : selfAdjoint (Matrix ι ι 𝕜)}
     (hbound : ∀ i j,
@@ -841,15 +773,11 @@ theorem re_traceSpectralHessianCLM_self_le_l2_opNorm_sq_mul {f g : ℝ → ℝ}
       (by rw [← Finset.sum_mul, mul_comm])
 end DaleckiiKrein
 
-/-! ### Section 5: Jordan–Wielandt Hermitian Block Dilation -/
-
 section JordanWielandt
 variable {m n 𝕜 : Type*}
 
 section BlockDef
 variable {R : Type*} [Zero R] [Star R]
-/-- The Jordan–Wielandt Hermitian block dilation
-$S(X) = \begin{pmatrix} 0 & X \\ X^* & 0 \end{pmatrix}$ of a rectangular matrix `X`. -/
 def blockDilation (X : Matrix m n R) : Matrix (m ⊕ n) (m ⊕ n) R := fromBlocks 0 X Xᴴ 0
 
 theorem blockDilation_def (X : Matrix m n R) : blockDilation X = fromBlocks 0 X Xᴴ 0 := by rfl
@@ -917,8 +845,6 @@ section L2OpNormDilation
 open scoped Matrix.Norms.L2Operator
 variable [RCLike 𝕜] [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
 
-/-- The Euclidean spectral norm is preserved by block dilation:
-$\|S(X)\|_{2\to 2} = \|X\|_{2\to 2}$. -/
 @[simp] theorem l2_opNorm_blockDilation (X : Matrix m n 𝕜) : ‖blockDilation X‖ = ‖X‖ := by
   refine le_antisymm (Matrix.l2_opNorm_def (blockDilation X) ▸
       ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg X) fun z ↦
@@ -1004,8 +930,6 @@ private lemma trace_cfc_conjTranspose_mul_self (X : Matrix m n 𝕜) (g : ℝ �
     ← (toEuclideanLin X).sum_fin_singularValues (fun s ↦ g (s ^ 2)) (by simpa using hg0)]
   exact (Fintype.sum_equiv (finCongr hfin) _ _ fun _ ↦ rfl).symm
 
-/-- **Trace of an even spectral function on the Jordan–Wielandt block dilation**: for even
-$f : \mathbb{R} \to \mathbb{R}$ with $f(0) = 0$, $\mathrm{tr}(f(S(X))) = 2\sum_i f(\sigma_i(X))$. -/
 theorem trace_cfc_blockDilation_of_even (X : Matrix m n 𝕜) {f : ℝ → ℝ}
     (heven : ∀ x, f (-x) = f x) (hf0 : f 0 = 0) : (cfc f (blockDilation X)).trace =
       ((2 * (toEuclideanLin X).singularValues.sum fun _ s ↦ f s : ℝ) : 𝕜) := by
@@ -1029,7 +953,6 @@ theorem trace_cfc_blockDilation_of_even (X : Matrix m n 𝕜) {f : ℝ → ℝ}
     toEuclideanLin_conjTranspose_eq_adjoint, LinearMap.singularValues_adjoint, hsq,
     ← RCLike.ofReal_add, two_mul]
 
-/-- For any Hermitian matrix `B`, its nuclear norm equals `RCLike.re (cfc abs B).trace`. -/
 theorem nuclear_toEuclideanLin_of_isHermitian {ι : Type*} [Fintype ι] [DecidableEq ι]
     {B : Matrix ι ι 𝕜} (hB : B.IsHermitian) :
     nuclear 𝕜 (EuclideanSpace 𝕜 ι) (EuclideanSpace 𝕜 ι) (toEuclideanLin B) =
@@ -1042,7 +965,6 @@ theorem nuclear_toEuclideanLin_of_isHermitian {ι : Type*} [Fintype ι] [Decidab
     trace_cfc_conjTranspose_mul_self B Real.sqrt Real.sqrt_zero, RCLike.ofReal_re, nuclear_apply]
   exact Finsupp.sum_congr fun i _ ↦ (Real.sqrt_sq ((toEuclideanLin B).singularValues_nonneg i)).symm
 
-/-- **Nuclear norm of the Jordan–Wielandt block dilation**: $\|S(X)\|_1 = 2 \|X\|_1$. -/
 theorem nuclear_toEuclideanLin_blockDilation (X : Matrix m n 𝕜) :
     nuclear 𝕜 (EuclideanSpace 𝕜 (m ⊕ n)) (EuclideanSpace 𝕜 (m ⊕ n))
       (toEuclideanLin (blockDilation X)) =

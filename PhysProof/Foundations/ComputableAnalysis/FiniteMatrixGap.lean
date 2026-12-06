@@ -2,23 +2,14 @@ import PhysProof.Foundations.ComputableAnalysis.EncodedGaussianMatrix
 import PhysProof.Analysis.Hermitian.FiniteGapMesh
 import Mathlib.Computability.Halting
 
-/-!
-# Effective strict bottom gap of a finite Gaussian matrix
-
-The input is an explicit dimension and a finite row-major list of integer pairs.
-Zero padding agrees with the existing matrix interpretation. All bounds and finite
-searches use the actual integer encoding; the correctness bridge retains Hermiticity,
-dimension at least two, and eigenvalue multiplicity.
--/
+/-! Effective strict bottom gap of a finite Gaussian matrix — The input is an explicit dimension and a finite row-major list of integer pairs. -/
 
 namespace PhysProof.FiniteMatrixGap
 
 open EncodedIntegerRational EncodedGaussianMatrix
 
-/-- A natural upper bound for the norm of one encoded Gaussian integer. -/
 def codeBound (z : Code) : ℕ := z.1.natAbs + z.2.natAbs
 
-/-- Summing all supplied coordinates also bounds every zero-padded matrix entry. -/
 def entryBound (d : Data) : ℕ := (d.2.map codeBound).sum
 
 theorem primrec_codeBound : Primrec codeBound :=
@@ -72,16 +63,11 @@ theorem primrec_meshRadius : Primrec₂ FiniteGapMesh.meshRadius :=
   Primrec.nat_mul.comp primrec_meshDenominator
     (Primrec.succ.comp (Primrec.nat_mul.comp Primrec.fst Primrec.snd))
 
-#check entryBound
-#check norm_entry_le
-#check primrec_meshDenominator
-
 assert_pure_kernel primrec_entryBound
 assert_pure_kernel norm_entry_le
 assert_pure_kernel primrec_meshDenominator
 assert_pure_kernel primrec_meshRadius
 
-/-- The fixed mesh denominator and numerator radius for this input. -/
 def denominator (d : Data) : ℕ := FiniteGapMesh.meshDenominator d.1 (entryBound d)
 def radius (d : Data) : ℕ := FiniteGapMesh.meshRadius d.1 (entryBound d)
 def numerator (d : Data) (k : ℕ) : ℤ := (k : ℤ) - (radius d : ℤ)
@@ -96,7 +82,6 @@ theorem primrec_numerator : Primrec₂ numerator :=
   primrec_int_sub.comp (primrec_int_ofNat.comp Primrec.snd)
     (primrec_int_ofNat.comp (primrec_radius.comp Primrec.fst))
 
-/-- An integer leading determinant at a rational mesh point after denominator clearing. -/
 def minorCode (d : Data) (k j : ℕ) : ℤ :=
   (determinant (leadingShift d j (numerator d k) (denominator d))).1
 
@@ -121,7 +106,6 @@ theorem primrec_minorCode :
       determinant (leadingShift p.1.1 p.2 (numerator p.1.1 p.1.2) (denominator p.1.1)))
     Primrec.fst hdet
 
-/-- The exact number of adjacent opposite signs, computed in the integers. -/
 def signChanges (d : Data) (k : ℕ) : ℕ :=
   ((List.range d.1).map fun j =>
     if minorCode d k j * minorCode d k (j + 1) < 0 then 1 else 0).sum
@@ -155,7 +139,6 @@ private theorem primrec_bounded_exists {α : Type*} [Primcodable α]
   exact (hs.exists_mem_list.comp (Primrec.list_range.comp hf) Primrec.id).of_eq
     (fun _ => by simp)
 
-/-- No leading determinant vanishes, and the Jacobi count is exactly one. -/
 def Good (d : Data) (k : ℕ) : Prop :=
   (∀ j < d.1 + 1, j ≠ 0 → minorCode d k j ≠ 0) ∧ signChanges d k = 1
 
@@ -171,7 +154,6 @@ theorem primrec_good : PrimrecRel Good := by
         (fun _ => by tauto)
   · exact Primrec.eq.comp primrec_signChanges (Primrec.const 1)
 
-/-- A completely finite arithmetic predicate on the actual encoded data. -/
 def Test (d : Data) : Prop :=
   2 ≤ d.1 ∧ Hermitian d ∧ ∃ k < 2 * radius d + 1, Good d k
 
@@ -184,7 +166,6 @@ theorem primrec_test : PrimrecPred Test := by
   exact primrec_bounded_exists primrec_good
     (Primrec.succ.comp (Primrec.nat_mul.comp (Primrec.const 2) primrec_radius))
 
-/-- Denominator clearing multiplies the j-th minor by the positive scalar b^j. -/
 theorem shiftedDeterminant_re (d : Data) (j : Fin (d.1 + 1)) (a b : ℤ)
     (hb : 0 < b) :
     ((determinant (leadingShift d j a b)).1 : ℝ) =
@@ -231,7 +212,6 @@ theorem shiftedDeterminant_re (d : Data) (j : Fin (d.1 + 1)) (a b : ℤ)
 assert_pure_kernel primrec_test
 assert_pure_kernel shiftedDeterminant_re
 
-/-- The computed determinant has exactly the positive scaling prescribed by the mesh. -/
 theorem minorCode_cast (d : Data) (k : ℕ) (j : Fin (d.1 + 1)) :
     (minorCode d k j : ℝ) = (denominator d : ℝ) ^ j.val *
       ComplexJacobiCount.minor ((toMatrix d).map GaussianInt.toComplex)
@@ -274,7 +254,6 @@ private theorem sum_range_eq_fin {n : ℕ} (f : ℕ → ℕ) :
   rw [← List.sum_toFinset f List.nodup_range, List.toFinset_range]
   exact Finset.sum_range f
 
-/-- The executable integer sum agrees with the full Jacobi count, including multiplicity. -/
 theorem signChanges_eq (d : Data) (k : ℕ) :
     signChanges d k = ComplexJacobiCount.prefixChanges
       (ComplexJacobiCount.minor ((toMatrix d).map GaussianInt.toComplex)
@@ -286,7 +265,6 @@ theorem signChanges_eq (d : Data) (k : ℕ) :
   intro j _
   simp only [minorCode_product_neg_iff]
 
-/-- Arithmetic certificates are exactly the guarded real minor certificates. -/
 theorem good_iff (d : Data) (k : ℕ) :
     Good d k ↔
       (∀ j : Fin (d.1 + 1), j.val ≠ 0 →
@@ -306,7 +284,6 @@ theorem good_iff (d : Data) (k : ℕ) :
     intro j hj hne
     exact (minorCode_ne_zero_iff d k ⟨j, hj⟩).mpr (h ⟨j, hj⟩ hne)
 
-/-- The encoded Hermitian check is also exact after mapping into the complex numbers. -/
 theorem hermitian_complex_iff (d : Data) :
     Hermitian d ↔ ((toMatrix d).map GaussianInt.toComplex).IsHermitian := by
   rw [hermitian_iff]
@@ -314,13 +291,11 @@ theorem hermitian_complex_iff (d : Data) :
   exact Matrix.isHermitian_map_iff (fun z => GaussianInt.toComplex_star z)
     GaussianInt.toComplex_injective
 
-/-- The actual spectral predicate. Low dimensions and non-Hermitian data are rejected. -/
 def HasBottomGap (d : Data) : Prop :=
   ∃ hn : 2 ≤ d.1, ∃ hA : ((toMatrix d).map GaussianInt.toComplex).IsHermitian,
     hA.eigenvalues₀ ⟨d.1 - 1, by simp; omega⟩ <
       hA.eigenvalues₀ ⟨d.1 - 2, by simp; omega⟩
 
-/-- For a supplied genuine Hermitian matrix, this is the usual strict bottom gap. -/
 theorem hasBottomGap_iff (d : Data) (hn : 2 ≤ d.1)
     (hA : ((toMatrix d).map GaussianInt.toComplex).IsHermitian) :
     HasBottomGap d ↔
@@ -332,7 +307,6 @@ theorem hasBottomGap_iff (d : Data) (hn : 2 ≤ d.1)
   · intro h
     exact ⟨hn, hA, h⟩
 
-/-- The finite search decides exactly the original strict gap of the interpreted matrix. -/
 theorem test_iff_hasBottomGap (d : Data) : Test d ↔ HasBottomGap d := by
   constructor
   · rintro ⟨hn, hh, k, hk, hg⟩
@@ -349,7 +323,6 @@ theorem test_iff_hasBottomGap (d : Data) : Test d ↔ HasBottomGap d := by
         (entryBound d) (norm_entry_le d)).mp hg
     exact ⟨k, hk, (good_iff d k).mpr ⟨hminor, hcount⟩⟩
 
-/-- The exact spectral predicate is primitive recursive for the existing data encoding. -/
 theorem primrec_hasBottomGap : PrimrecPred HasBottomGap :=
   primrec_test.of_eq test_iff_hasBottomGap
 
@@ -367,10 +340,8 @@ assert_pure_kernel test_iff_hasBottomGap
 assert_pure_kernel primrec_hasBottomGap
 assert_pure_kernel computable_hasBottomGap
 
-/-- A genuine complex Hermitian matrix, with eigenvalues -1 and 1. -/
 def gapControl : Data := (2, [(0, 0), (0, 1), (0, -1), (0, 0)])
 
-/-- The selected mesh point is exactly one half, not a guessed floating approximation. -/
 theorem gapControl_meshPoint :
     FiniteGapMesh.meshPoint gapControl.1 (entryBound gapControl) 3674968 = 1 / 2 := by
   norm_num [gapControl, entryBound, codeBound, FiniteGapMesh.meshPoint,
@@ -385,10 +356,8 @@ theorem gapControl_test : Test gapControl := by
 theorem gapControl_hasBottomGap : HasBottomGap gapControl :=
   (test_iff_hasBottomGap gapControl).mp gapControl_test
 
-/-- The zero threshold is rejected because its first leading minor vanishes. -/
 theorem gapControl_zero_threshold_rejected : ¬Good gapControl 3340880 := by decide
 
-/-- A repeated bottom eigenvalue does not pass the exact count-one test. -/
 theorem zero_matrix_not_test : ¬Test (2, []) := by
   rintro ⟨_, _, k, _, hg⟩
   have h := (good_iff (2, []) k).mp hg
@@ -415,10 +384,6 @@ theorem nonHermitian_rejected :
   intro h
   exact nonHermitian_control
     ((test_iff_hasBottomGap (2, [(0, 0), (1, 0), (0, 0), (0, 0)])).mpr h).2.1
-
-#check hasBottomGap_iff
-#check computable_hasBottomGap
-#print axioms computable_hasBottomGap
 
 assert_pure_kernel gapControl_meshPoint
 assert_pure_kernel gapControl_good

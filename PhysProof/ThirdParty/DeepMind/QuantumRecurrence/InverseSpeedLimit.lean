@@ -24,89 +24,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
-/-!
-# Inverse Quantum Speed Limit, Fidelity Derivatives, and Mandelstam–Tamm Bounds
-
-This module formalizes the inverse quantum speed limit, the
-double-commutator operator bound, the second-derivative fidelity
-integration (–), strict monotonicity of the trace
-distance before `t_exit(ε_*)`, and the Mandelstam–Tamm Lipschitz and exit-time lower bounds from
-Marcin Kotowski and Michał Oszmaniec, *"Tight bounds on recurrence time in closed quantum
-systems"* (`arXiv:2601.10409v3`):
-
-1. **Double commutator `X_H` and operator-norm bound**: defines `doubleCommutator H ψ₀`
-   (`X_H = -[H, [H, |ψ₀⟩⟨ψ₀|]]`), proves Hermiticity, gauge invariance under shifting `H` by
-   `⟨H⟩ I`, the trace identities `Re Tr(X_H |ψ₀⟩⟨ψ₀|) = -2 ⟨ΔH²⟩` and
-   `abs_inner_doubleCommutator_le`, and the trace-distance Lipschitz bound
-   `abs_re_trace_doubleCommutator_mul_sub_le`.
-2. **Fidelity evolution and second-derivative integration**: defines `fidelityEvolution` and
-   `eigenFidelityEvolution`, proves the cosine double-sum formula, exact first and second
-   derivatives `F''(t) = Re Tr(X_H |ψ_t⟩⟨ψ_t|)`, and integrates `F''(t) ≤ -2 A + 2 B ε` on
-   `[0, T]` via the Mean Value Theorem to obtain `F'(t) ≤ (-2 A + 2 B ε) t` and
-   `F(t) ≤ 1 - (A - B ε) t²`.
-3. **Inverse quantum speed limit and strict monotonicity**: proves the non-eigenstate variance
-   equivalence (`hamiltonianVariance_pos_iff_not_eigenstate`), defines `criticalScale` (`ε_*`),
-   proves finiteness of `exitTime` for `0 < ε < ε_*` and the explicit upper bounds
-   `t_exit(ε) ≤ (ε / √⟨ΔH²⟩) (1 - ε / ε_*)^{-1/2}` (and `≤ (√2 ε) / √⟨ΔH²⟩` for
-   `ε < ε_* / 2`), and establishes strict monotonicity of `pureTraceDist ψ₀ ψ_t` on
-   `[0, t_exit(ε')]` for `ε' < ε_*`.
-4. **Mandelstam–Tamm lower bound and Lipschitz trace distance**: proves Lipschitz continuity of
-   `t ↦ evolveVec H hH t ψ₀` in `pureTraceDist` with constant `√⟨ΔH²⟩` (and `√⟨H²⟩`), and
-   deduces `ε / √⟨ΔH²⟩ ≤ t_exit(ε)`.
-
-## Main declarations
-
-* `doubleCommutator`: the double commutator `X_H = -[H, [H, |ψ₀⟩⟨ψ₀|]]`.
-* `abs_inner_doubleCommutator_le`,
-  `abs_re_trace_doubleCommutator_mul_sub_le`: operator-norm and trace-distance
-  bounds for `X_H`.
-* `fidelityEvolution`, `eigenFidelityEvolution`: fidelity
-  `F(t) = |⟨ψ₀ | ψ_t⟩|²` along Hamiltonian evolution.
-* `hasDerivAt_deriv_fidelityEvolution`,
-  `secondDeriv_fidelityEvolution_le`,
-  `deriv_fidelityEvolution_le`, `fidelityEvolution_le`:
-  differential inequalities for `F(t)` (–).
-* `hamiltonianVariance_pos_iff_not_eigenstate`, `criticalScale`,
-  `hasFiniteExitTime_of_lt_criticalScale`, `exitTime_le_of_lt_criticalScale`:
-  inverse quantum speed limit.
-* `pureTraceDist_gt_of_mem_Ioc_exitTime`: strict growth beyond `ε` on
-  `(t_exit(ε), t_exit(ε')]` for `ε < ε' < ε_*`.
-* `pureTraceDist_evolveVec_sub_le`,
-  `div_sqrt_variance_le_exitTime`: Lipschitz trace distance and Mandelstam–Tamm
-  exit-time lower bound.
-
-## Source correspondence
-
-*  (`PRL_main.tex:373`):
-  `doubleCommutator`, `hasDerivAt_deriv_fidelityEvolution`
-* `PRL_main.tex:398-402`: `re_trace_doubleCommutator_mul_self`,
-  `abs_re_trace_doubleCommutator_mul_sub_le`
-*  (`PRL_appendix.tex:210-233`):
-  `abs_inner_doubleCommutator_le`
-* – (`PRL_main.tex:404-425`):
-  `secondDeriv_fidelityEvolution_le`,
-  `deriv_fidelityEvolution_le`, `fidelityEvolution_le`,
-  `le_pureTraceDist_sq_of_forall_le`
-* ,  (`PRL_main.tex:296-307`):
-  `hamiltonianVariance_pos_iff_not_eigenstate`, `criticalScale`,
-  `hasFiniteExitTime_of_lt_criticalScale`, `exitTime_le_of_lt_criticalScale`,
-  `exitTime_le_div_sqrt_of_lt_criticalScale`
-*  (`PRL_main.tex:311-316`):
-  `exitTime_le_sqrt_two_mul_div_of_lt_half_criticalScale`
-* `PRL_supplement.tex:229-231, 465-467`:
-  `pureTraceDist_gt_of_mem_Ioc_exitTime`
-* `PRL_main.tex:309`, `PRL_supplement.tex:215-218, 394-397`:
-  `pureTraceDist_evolveVec_sub_le`,
-  `div_sqrt_variance_le_exitTime`,
-  `div_sqrt_lt_exitTime_of_variance_lt`
-
-## Formalization notes
-
-* In `PRL_supplement.tex:230, 466`, the lower-bound
-  interval is written as `[t_exit(ε), T]` with strict inequality `d_tr(ψ₀, ψ_t) > ε`; at the left
-  endpoint `t = t_exit(ε)`, `d_tr(ψ₀, ψ_t) = ε`, so strict inequality holds on
-  `(t_exit(ε), t_exit(ε')]` (`pureTraceDist_gt_of_mem_Ioc_exitTime`).
--/
+/-! Inverse Quantum Speed Limit, Fidelity Derivatives, and Mandelstam–Tamm Bounds — This module formalizes the inverse quantum speed limit, the. -/
 
 @[expose] public section
 
@@ -114,15 +32,10 @@ namespace PhysProof.ThirdParty.DeepMind.QuantumRecurrence
 
 open scoped InnerProductSpace Matrix
 
-/-! ### 1. Double Commutator `X_H` and Operator-Norm Bound -/
-
 section DoubleCommutator
 
 variable {d : ℕ}
 
-/-- The double commutator
-`X_H = -[H, [H, |ψ₀⟩⟨ψ₀|]] = 2 H |ψ₀⟩⟨ψ₀| H - (H² |ψ₀⟩⟨ψ₀| + |ψ₀⟩⟨ψ₀| H²)`
-(`PRL_main.tex:373`). -/
 def doubleCommutator (H : Matrix (Fin d) (Fin d) ℂ) (ψ₀ : EuclideanSpace ℂ (Fin d)) :
     Matrix (Fin d) (Fin d) ℂ :=
   (2 : ℂ) • (H * pureStateMatrix ψ₀ * H) -
@@ -134,7 +47,6 @@ theorem doubleCommutator_def (H : Matrix (Fin d) (Fin d) ℂ) (ψ₀ : Euclidean
         (H ^ 2 * pureStateMatrix ψ₀ + pureStateMatrix ψ₀ * H ^ 2) :=
   rfl
 
-/-- For a Hermitian Hamiltonian `H`, the double commutator `X_H` is Hermitian. -/
 @[simp]
 theorem isHermitian_doubleCommutator {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian)
     (ψ₀ : EuclideanSpace ℂ (Fin d)) :
@@ -172,8 +84,6 @@ private lemma doubleCommutator_sub_scalar (H : Matrix (Fin d) (Fin d) ℂ) (c : 
     (2 : ℂ) • (H * P * H) - (H ^ 2 * P + P * H ^ 2)
   rw [h1, h2, h3]; simp only [smul_add, smul_sub, smul_smul]; module
 
-/-- Gauge invariance of `doubleCommutator` under mean-shifting `H` to
-`shiftedHamiltonian ψ₀ H = H - ⟨H⟩ I`. -/
 theorem doubleCommutator_shiftedHamiltonian (H : Matrix (Fin d) (Fin d) ℂ)
     (ψ₀ : EuclideanSpace ℂ (Fin d)) :
     doubleCommutator (shiftedHamiltonian ψ₀ H) ψ₀ = doubleCommutator H ψ₀ := by
@@ -207,7 +117,6 @@ private lemma trace_mul_pureStateMatrix_mul_mul_pureStateMatrix
   rw [hsum]
   simp only [PiLp.inner_apply, RCLike.inner_apply, ← RCLike.star_def]
 
-/-- Trace pairing between the double commutator `X_H` and a rank-one matrix `|φ⟩⟨φ|`. -/
 theorem re_trace_doubleCommutator_mul_pureStateMatrix {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) (ψ₀ φ : EuclideanSpace ℂ (Fin d)) :
     ((doubleCommutator H ψ₀ * pureStateMatrix φ).trace).re =
@@ -254,7 +163,6 @@ private lemma inner_hermitian_self_eq_expectation {A : Matrix (Fin d) (Fin d) �
   · simp [expectation_def]
   · simp [him]
 
-/-- At `t = 0`, `Re Tr(X_H |ψ₀⟩⟨ψ₀|) = -2 ⟨ΔH²⟩` (`PRL_main.tex:398`). -/
 theorem re_trace_doubleCommutator_mul_self {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian)
     {ψ₀ : EuclideanSpace ℂ (Fin d)} (hψ : IsPureStateVec ψ₀) :
     ((doubleCommutator H ψ₀ * pureStateMatrix ψ₀).trace).re = -2 * hamiltonianVariance ψ₀ H := by
@@ -310,8 +218,6 @@ private lemma quad_form_ineq_aux {a m₄ r₁ r₂ : ℝ} (ha : 0 ≤ a) (hm₄ 
   exact ⟨hle_abs.trans (hkey _ _ hsub_nn hadd_nn hprod),
     hle_abs.trans (hkey _ _ hadd_nn hsub_nn (by linarith))⟩
 
-/-- Operator-norm bound on `X_H` (, `PRL_appendix.tex:210-233`): for any
-vector `v`, `|Re ⟨v | X_H | v⟩| ≤ (⟨ΔH²⟩ + √⟨ΔH⁴⟩) ‖v‖²`. -/
 theorem abs_inner_doubleCommutator_le {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian)
     {ψ₀ : EuclideanSpace ℂ (Fin d)} (hψ : IsPureStateVec ψ₀) (v : EuclideanSpace ℂ (Fin d)) :
     |(⟪v, (doubleCommutator H ψ₀).toEuclideanLin v⟫_ℂ).re| ≤
@@ -407,9 +313,6 @@ private lemma isPureStateVec_unit_comb {p q : ℝ} {ψ' u : EuclideanSpace ℂ (
   rw [isPureStateVec_iff]
   nlinarith [norm_nonneg ((p : ℂ) • ψ' + (q : ℂ) • u)]
 
-/-- Trace pairing bound for `X_H` against the difference of two pure-state density matrices
-(`PRL_main.tex:402`):
-`|Re Tr(X_H (|φ⟩⟨φ| - |ψ₀⟩⟨ψ₀|))| ≤ 2 (⟨ΔH²⟩ + √⟨ΔH⁴⟩) d_tr(ψ₀, φ)`. -/
 theorem abs_re_trace_doubleCommutator_mul_sub_le {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) {ψ₀ φ : EuclideanSpace ℂ (Fin d)} (hψ : IsPureStateVec ψ₀)
     (hφ : IsPureStateVec φ) :
@@ -537,14 +440,10 @@ theorem abs_re_trace_doubleCommutator_mul_sub_le {H : Matrix (Fin d) (Fin d) ℂ
 
 end DoubleCommutator
 
-/-! ### 2. Fidelity Evolution and Second-Derivative Integration -/
-
 section FidelityEvolution
 
 variable {d : ℕ}
 
-/-- Fidelity `F(t) = |⟨ψ₀ | ψ_t⟩|²` along Schrödinger evolution under a Hermitian
-Hamiltonian `H`. -/
 noncomputable def fidelityEvolution (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermitian)
     (ψ₀ : EuclideanSpace ℂ (Fin d)) (t : ℝ) : ℝ :=
   pureFidelity ψ₀ (evolveVec H hH t ψ₀)
@@ -554,7 +453,6 @@ theorem fidelityEvolution_def (H : Matrix (Fin d) (Fin d) ℂ) (hH : H.IsHermiti
     fidelityEvolution H hH ψ₀ t = pureFidelity ψ₀ (evolveVec H hH t ψ₀) :=
   rfl
 
-/-- Fidelity `F(t) = |⟨a | e^{-i diag(λ) t} a⟩|²` along eigenbasis Schrödinger evolution. -/
 noncomputable def eigenFidelityEvolution (lam : Fin d → ℝ)
     (a : EuclideanSpace ℂ (Fin d)) (t : ℝ) : ℝ :=
   pureFidelity a (eigenEvolveVec lam t a)
@@ -564,8 +462,6 @@ theorem eigenFidelityEvolution_def (lam : Fin d → ℝ)
     eigenFidelityEvolution lam a t = pureFidelity a (eigenEvolveVec lam t a) :=
   rfl
 
-/-- Fidelity evolution under a Hermitian Hamiltonian `H` equals eigenbasis fidelity evolution
-with eigenvalues `hH.eigenvalues` and state vector `toEigenbasis H hH ψ₀`. -/
 theorem fidelityEvolution_eq_eigenFidelityEvolution {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) (ψ₀ : EuclideanSpace ℂ (Fin d)) (t : ℝ) :
     fidelityEvolution H hH ψ₀ t =
@@ -621,8 +517,6 @@ private lemma norm_sum_exp_sq (w lam : Fin d → ℝ) (t : ℝ) :
   rw [hnorm_sq, hstar]
   exact re_sum_exp_mul_sum_exp w w lam t
 
-/-- Cosine double-sum formula for eigenbasis fidelity evolution:
-`F(t) = ∑_j ∑_k ‖a j‖² ‖a k‖² cos((λ_j - λ_k) t)`. -/
 theorem eigenFidelityEvolution_eq_sum_cos (lam : Fin d → ℝ)
     (a : EuclideanSpace ℂ (Fin d)) (t : ℝ) :
     eigenFidelityEvolution lam a t =
@@ -632,7 +526,6 @@ theorem eigenFidelityEvolution_eq_sum_cos (lam : Fin d → ℝ)
   push_cast at h
   exact h
 
-/-- First derivative of `fidelityEvolution H hH ψ₀` at time `t`. -/
 theorem hasDerivAt_fidelityEvolution {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian)
     (ψ₀ : EuclideanSpace ℂ (Fin d)) (t : ℝ) :
     HasDerivAt (fidelityEvolution H hH ψ₀)
@@ -662,7 +555,6 @@ theorem hasDerivAt_fidelityEvolution {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.Is
   convert hsum using 1
   dsimp only [a, lam]; simp [Finset.sum_neg_distrib]
 
-/-- The first derivative of `fidelityEvolution H hH ψ₀` vanishes at `t = 0`. -/
 theorem deriv_fidelityEvolution_zero {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian)
     (ψ₀ : EuclideanSpace ℂ (Fin d)) :
     deriv (fidelityEvolution H hH ψ₀) 0 = 0 := by
@@ -678,8 +570,6 @@ private lemma toEigenbasis_pow_toEuclideanLin (H : Matrix (Fin d) (Fin d) ℂ)
     rw [pow_succ', Matrix.toLpLin_mul_same, LinearMap.comp_apply, toEigenbasis_toEuclideanLin, ih,
       pow_succ', Matrix.toLpLin_mul_same, LinearMap.comp_apply]
 
-/-- Second-derivative identity (, `PRL_main.tex:367`):
-`F''(t) = Re Tr(X_H |ψ_t⟩⟨ψ_t|)`. -/
 theorem hasDerivAt_deriv_fidelityEvolution {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian)
     (ψ₀ : EuclideanSpace ℂ (Fin d)) (t : ℝ) :
     HasDerivAt (deriv (fidelityEvolution H hH ψ₀))
@@ -779,8 +669,6 @@ theorem hasDerivAt_deriv_fidelityEvolution {H : Matrix (Fin d) (Fin d) ℂ} (hH 
   rw [← Finset.sum_sub_distrib, ← Finset.sum_neg_distrib]
   exact Finset.sum_congr rfl fun k _ ↦ by ring
 
-/-- Second-derivative bound (, `PRL_main.tex:399`):
-`F''(t) ≤ -2 ⟨ΔH²⟩ + 2 (⟨ΔH²⟩ + √⟨ΔH⁴⟩) d_tr(ψ₀, ψ_t)`. -/
 theorem secondDeriv_fidelityEvolution_le {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian)
     {ψ₀ : EuclideanSpace ℂ (Fin d)} (hψ : IsPureStateVec ψ₀) (t : ℝ) :
     deriv (deriv (fidelityEvolution H hH ψ₀)) t ≤
@@ -803,9 +691,6 @@ theorem secondDeriv_fidelityEvolution_le {H : Matrix (Fin d) (Fin d) ℂ} (hH : 
       (abs_re_trace_doubleCommutator_mul_sub_le hH hψ (isPureStateVec_evolveVec hH hψ))
   linarith
 
-/-- First-derivative bound (, `PRL_main.tex:417`): if `d_tr(ψ₀, ψ_s) ≤ ε`
-for all `s ∈ [0, T]`, then for all `t ∈ [0, T]`,
-`F'(t) ≤ (-2 ⟨ΔH²⟩ + 2 (⟨ΔH²⟩ + √⟨ΔH⁴⟩) ε) t`. -/
 theorem deriv_fidelityEvolution_le {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian)
     {ψ₀ : EuclideanSpace ℂ (Fin d)} (hψ : IsPureStateVec ψ₀) {T ε t : ℝ}
     (hbound : ∀ s ∈ Set.Icc 0 T, pureTraceDist ψ₀ (evolveVec H hH s ψ₀) ≤ ε)
@@ -838,9 +723,6 @@ theorem deriv_fidelityEvolution_le {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHe
   have hg0 : g 0 = 0 := by simp [g, deriv_fidelityEvolution_zero hH ψ₀]
   rw [hg0] at hgt; dsimp [g] at hgt; linarith
 
-/-- Fidelity upper bound (, `PRL_main.tex:418`): if `d_tr(ψ₀, ψ_s) ≤ ε`
-for all `s ∈ [0, T]`, then for all `t ∈ [0, T]`,
-`F(t) ≤ 1 - (⟨ΔH²⟩ - (⟨ΔH²⟩ + √⟨ΔH⁴⟩) ε) t²`. -/
 theorem fidelityEvolution_le {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian)
     {ψ₀ : EuclideanSpace ℂ (Fin d)} (hψ : IsPureStateVec ψ₀) {T ε t : ℝ}
     (hbound : ∀ s ∈ Set.Icc 0 T, pureTraceDist ψ₀ (evolveVec H hH s ψ₀) ≤ ε)
@@ -876,7 +758,6 @@ theorem fidelityEvolution_le {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitia
   have hh0 : h 0 = 0 := by simp [h, fidelityEvolution_def, evolveVec_zero, pureFidelity_self hψ]
   rw [hh0] at hht; dsimp [h] at hht; linarith
 
-/-- Squared trace-distance lower bound on `[0, T]` under `∀ s ∈ [0, T], d_tr(ψ₀, ψ_s) ≤ ε`. -/
 theorem le_pureTraceDist_sq_of_forall_le {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian)
     {ψ₀ : EuclideanSpace ℂ (Fin d)} (hψ : IsPureStateVec ψ₀) {T ε t : ℝ}
     (hbound : ∀ s ∈ Set.Icc 0 T, pureTraceDist ψ₀ (evolveVec H hH s ψ₀) ≤ ε)
@@ -891,14 +772,10 @@ theorem le_pureTraceDist_sq_of_forall_le {H : Matrix (Fin d) (Fin d) ℂ} (hH : 
 
 end FidelityEvolution
 
-/-! ### 3. Inverse Quantum Speed Limit and Strict Monotonicity -/
-
 section InverseSpeedLimit
 
 variable {d : ℕ}
 
-/-- Critical trace-distance scale `ε_* = ⟨ΔH²⟩ / (⟨ΔH²⟩ + √⟨ΔH⁴⟩)`
-(, `PRL_main.tex:292`). -/
 noncomputable def criticalScale (ψ₀ : EuclideanSpace ℂ (Fin d))
     (H : Matrix (Fin d) (Fin d) ℂ) : ℝ :=
   hamiltonianVariance ψ₀ H /
@@ -910,14 +787,12 @@ theorem criticalScale_def (ψ₀ : EuclideanSpace ℂ (Fin d)) (H : Matrix (Fin 
         (hamiltonianVariance ψ₀ H + Real.sqrt (hamiltonianFourthMoment ψ₀ H)) :=
   rfl
 
-/-- The critical scale `criticalScale ψ₀ H` is nonnegative for any Hermitian Hamiltonian `H`. -/
 theorem criticalScale_nonneg {ψ₀ : EuclideanSpace ℂ (Fin d)} {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) :
     0 ≤ criticalScale ψ₀ H :=
   div_nonneg (hamiltonianVariance_nonneg hH)
     (add_nonneg (hamiltonianVariance_nonneg hH) (Real.sqrt_nonneg _))
 
-/-- The critical scale `criticalScale ψ₀ H` is at most `1` for any Hermitian Hamiltonian `H`. -/
 theorem criticalScale_le_one {ψ₀ : EuclideanSpace ℂ (Fin d)} {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) :
     criticalScale ψ₀ H ≤ 1 := by
@@ -925,7 +800,6 @@ theorem criticalScale_le_one {ψ₀ : EuclideanSpace ℂ (Fin d)} {H : Matrix (F
   exact div_le_one_of_le₀ (le_add_of_nonneg_right (Real.sqrt_nonneg _))
     (add_nonneg (hamiltonianVariance_nonneg hH) (Real.sqrt_nonneg _))
 
-/-- Invariance of `criticalScale` under unitary transformation to the eigenbasis of `H`. -/
 theorem criticalScale_eq_eigenbasis {ψ₀ : EuclideanSpace ℂ (Fin d)}
     {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian) (hψ : IsPureStateVec ψ₀) :
     criticalScale ψ₀ H =
@@ -933,8 +807,6 @@ theorem criticalScale_eq_eigenbasis {ψ₀ : EuclideanSpace ℂ (Fin d)}
   rw [criticalScale_def, criticalScale_def, hamiltonianVariance_eq_eigenbasis hH hψ,
     hamiltonianFourthMoment_eq_eigenbasis hH hψ]
 
-/-- Non-eigenstate equivalence for positive variance (,
-`PRL_main.tex:297`): for a pure state `ψ₀`, `0 < ⟨ΔH²⟩` iff `ψ₀` is not an eigenstate of `H`. -/
 theorem hamiltonianVariance_pos_iff_not_eigenstate {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) {ψ₀ : EuclideanSpace ℂ (Fin d)} (hψ : IsPureStateVec ψ₀) :
     0 < hamiltonianVariance ψ₀ H ↔ ¬ ∃ E : ℂ, H.toEuclideanLin ψ₀ = E • ψ₀ := by
@@ -984,9 +856,6 @@ private lemma pos_params_of_lt_criticalScale {H : Matrix (Fin d) (Fin d) ℂ}
     linarith
   exact ⟨hA_pos, hB_pos, hdiff_pos⟩
 
-/-- Finiteness of exit time below the critical scale (,
-`PRL_main.tex:294`): for `0 < ε < ε_*`, the trajectory `t ↦ evolvePureState H hH t ψ₀` leaves
-the open `ε`-ball around `ψ₀` in finite positive time. -/
 theorem hasFiniteExitTime_of_lt_criticalScale {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) (ψ₀ : PureState d) {ε : ℝ} (hε₀ : 0 < ε)
     (hε_lt : ε < criticalScale ψ₀.1 H) :
@@ -1020,9 +889,6 @@ theorem hasFiniteExitTime_of_lt_criticalScale {H : Matrix (Fin d) (Fin d) ℂ}
       _ = c' * T ^ 2 := by rw [mul_pow, Real.sq_sqrt hdiff_pos.le]; ring
   linarith
 
-/-- Exit-time upper bound (, `PRL_main.tex:299`) in denominator-root
-form: for `0 < ε < ε_*`,
-`t_exit(ε) ≤ ε / √(⟨ΔH²⟩ - (⟨ΔH²⟩ + √⟨ΔH⁴⟩) ε)`. -/
 theorem exitTime_le_div_sqrt_of_lt_criticalScale {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) (ψ₀ : PureState d) {ε : ℝ} (hε₀ : 0 < ε)
     (hε_lt : ε < criticalScale ψ₀.1 H) :
@@ -1048,9 +914,6 @@ theorem exitTime_le_div_sqrt_of_lt_criticalScale {H : Matrix (Fin d) (Fin d) ℂ
     rw [mul_pow, Real.sq_sqrt hdiff_pos.le, mul_comm]; exact hsq
   exact (le_div_iff₀ hsqrt_pos).mpr (by nlinarith)
 
-/-- Inverse quantum speed limit (, ,
-`PRL_main.tex:299`): for `0 < ε < ε_*`,
-`t_exit(ε) ≤ (ε / √⟨ΔH²⟩) (1 - ε / ε_*)^{-1/2}`. -/
 theorem exitTime_le_of_lt_criticalScale {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) (ψ₀ : PureState d) {ε : ℝ} (hε₀ : 0 < ε)
     (hε_lt : ε < criticalScale ψ₀.1 H) :
@@ -1070,8 +933,6 @@ theorem exitTime_le_of_lt_criticalScale {H : Matrix (Fin d) (Fin d) ℂ}
   rw [hfactor, Real.sqrt_mul hA_pos.le, Real.rpow_neg h1_pos.le, ← Real.sqrt_eq_rpow]
   ring
 
-/-- For a diagonal Hamiltonian `diagonalHamiltonian lam`, general Hermitian evolution `evolveVec`
-agrees identically with eigenbasis evolution `eigenEvolveVec lam`. -/
 @[simp]
 theorem evolveVec_diagonalHamiltonian (lam : Fin d → ℝ) (t : ℝ)
     (ψ₀ : EuclideanSpace ℂ (Fin d)) :
@@ -1136,22 +997,18 @@ theorem evolveVec_diagonalHamiltonian (lam : Fin d → ℝ) (t : ℝ)
   rw [fromEigenbasis_toEigenbasis, fromEigenbasis_toEigenbasis] at hres
   exact hres.symm
 
-/-- For a diagonal Hamiltonian `diagonalHamiltonian lam`, `evolvePureState` agrees identically
-with `eigenEvolvePureState lam`. -/
 @[simp]
 theorem evolvePureState_diagonalHamiltonian (lam : Fin d → ℝ) (t : ℝ) (ψ₀ : PureState d) :
     evolvePureState (diagonalHamiltonian lam) (isHermitian_diagonalHamiltonian lam) t ψ₀ =
       eigenEvolvePureState lam t ψ₀ :=
   Subtype.ext (by simp [evolvePureState_coe, eigenEvolvePureState_coe])
 
-/-- Eigenbasis version of `hasFiniteExitTime_of_lt_criticalScale`. -/
 theorem hasFiniteExitTime_eigen_of_lt_criticalScale (lam : Fin d → ℝ) (ψ₀ : PureState d)
     {ε : ℝ} (hε₀ : 0 < ε) (hε_lt : ε < criticalScale ψ₀.1 (diagonalHamiltonian lam)) :
     HasFiniteExitTime (fun t ↦ eigenEvolvePureState lam t ψ₀) ψ₀ ε := by
   simpa only [← evolvePureState_diagonalHamiltonian] using
     hasFiniteExitTime_of_lt_criticalScale (isHermitian_diagonalHamiltonian lam) ψ₀ hε₀ hε_lt
 
-/-- Eigenbasis version of `exitTime_le_of_lt_criticalScale`. -/
 theorem exitTime_eigen_le_of_lt_criticalScale (lam : Fin d → ℝ) (ψ₀ : PureState d)
     {ε : ℝ} (hε₀ : 0 < ε) (hε_lt : ε < criticalScale ψ₀.1 (diagonalHamiltonian lam)) :
     exitTime (fun t ↦ eigenEvolvePureState lam t ψ₀) ψ₀ ε ≤
@@ -1160,8 +1017,6 @@ theorem exitTime_eigen_le_of_lt_criticalScale (lam : Fin d → ℝ) (ψ₀ : Pur
   simpa only [← evolvePureState_diagonalHamiltonian] using
     exitTime_le_of_lt_criticalScale (isHermitian_diagonalHamiltonian lam) ψ₀ hε₀ hε_lt
 
-/-- Strict antitone monotonicity of fidelity on `[0, T]` whenever `d_tr(ψ₀, ψ_s) ≤ ε'` on `[0, T]`
-with `ε' < ε_*` (`PRL_main.tex:301`, `PRL_supplement.tex:209`). -/
 theorem strictAntiOn_fidelityEvolution_of_forall_le {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) (ψ₀ : PureState d) {T ε' : ℝ} (hT : 0 ≤ T)
     (hε' : ε' < criticalScale ψ₀.1 H)
@@ -1187,8 +1042,6 @@ theorem strictAntiOn_fidelityEvolution_of_forall_le {H : Matrix (Fin d) (Fin d) 
   have hd := deriv_fidelityEvolution_le hH ψ₀.2 hbound (Set.Ioo_subset_Icc_self hs_oo)
   exact hd.trans_lt (mul_neg_of_neg_of_pos hcoeff_neg hs_oo.1)
 
-/-- Strict monotonicity of trace distance `t ↦ d_tr(ψ₀, ψ_t)` on `[0, T]` whenever
-`d_tr(ψ₀, ψ_s) ≤ ε'` on `[0, T]` with `ε' < ε_*`. -/
 theorem strictMonoOn_pureTraceDist_of_forall_le {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) (ψ₀ : PureState d) {T ε' : ℝ} (hT : 0 ≤ T)
     (hε' : ε' < criticalScale ψ₀.1 H)
@@ -1203,7 +1056,6 @@ theorem strictMonoOn_pureTraceDist_of_forall_le {H : Matrix (Fin d) (Fin d) ℂ}
   exact Real.sqrt_lt_sqrt
     (sub_nonneg.mpr (pureFidelity_le_one ψ₀.2 (isPureStateVec_evolveVec hH ψ₀.2))) (by linarith)
 
-/-- Strict antitone monotonicity of fidelity on `[0, t_exit(ε')]` for `0 < ε' < ε_*`. -/
 theorem strictAntiOn_fidelityEvolution_Icc_exitTime {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) (ψ₀ : PureState d) {ε' : ℝ} (hε'₀ : 0 < ε')
     (hε'₂ : ε' < criticalScale ψ₀.1 H) :
@@ -1213,7 +1065,6 @@ theorem strictAntiOn_fidelityEvolution_Icc_exitTime {H : Matrix (Fin d) (Fin d) 
     simpa [PureState.dist_eq, evolvePureState_coe] using dist_le_of_le_exitTime
       (continuous_evolvePureState H hH ψ₀) (evolvePureState_zero H hH ψ₀) hε'₀ hs.1 hs.2
 
-/-- Strict monotonicity of `t ↦ d_tr(ψ₀, ψ_t)` on `[0, t_exit(ε')]` for `0 < ε' < ε_*`. -/
 theorem strictMonoOn_pureTraceDist_Icc_exitTime {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) (ψ₀ : PureState d) {ε' : ℝ} (hε'₀ : 0 < ε')
     (hε'₂ : ε' < criticalScale ψ₀.1 H) :
@@ -1223,7 +1074,6 @@ theorem strictMonoOn_pureTraceDist_Icc_exitTime {H : Matrix (Fin d) (Fin d) ℂ}
     simpa [PureState.dist_eq, evolvePureState_coe] using dist_le_of_le_exitTime
       (continuous_evolvePureState H hH ψ₀) (evolvePureState_zero H hH ψ₀) hε'₀ hs.1 hs.2
 
-/-- Strict monotonicity of `exitTime` in the threshold on `(0, ε_*)`. -/
 theorem exitTime_strictMono_of_lt_criticalScale {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) (ψ₀ : PureState d) {ε ε' : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < ε')
     (hε₂ : ε' < criticalScale ψ₀.1 H) :
@@ -1240,8 +1090,6 @@ theorem exitTime_strictMono_of_lt_criticalScale {H : Matrix (Fin d) (Fin d) ℂ}
   rw [hEq, hd2] at hd1
   exact hε₁.ne hd1.symm
 
-/-- Strict lower bound beyond `ε` after exit (`PRL_main.tex:301`, `PRL_supplement.tex:204-210`):
-for `0 < ε < ε' < ε_*` and every `t ∈ (t_exit(ε), t_exit(ε')]`, `ε < d_tr(ψ₀, ψ_t)`. -/
 theorem pureTraceDist_gt_of_mem_Ioc_exitTime {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) (ψ₀ : PureState d) {ε ε' t : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < ε')
     (hε₂ : ε' < criticalScale ψ₀.1 H)
@@ -1260,8 +1108,6 @@ theorem pureTraceDist_gt_of_mem_Ioc_exitTime {H : Matrix (Fin d) (Fin d) ℂ}
       dist_exitTime_eq (continuous_evolvePureState H hH ψ₀) (evolvePureState_zero H hH ψ₀) hε₀ hfin
   rwa [hdist] at hlt
 
-/-- Half-critical-scale exit-time bound (,
-`PRL_main.tex:306-310`): if `0 < ε < ε_* / 2`, then `t_exit(ε) ≤ (√2 ε) / √⟨ΔH²⟩`. -/
 theorem exitTime_le_sqrt_two_mul_div_of_lt_half_criticalScale {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) (ψ₀ : PureState d) {ε : ℝ} (hε₀ : 0 < ε)
     (hε_lt : ε < criticalScale ψ₀.1 H / 2) :
@@ -1290,8 +1136,6 @@ theorem exitTime_le_sqrt_two_mul_div_of_lt_half_criticalScale {H : Matrix (Fin d
     _ = (Real.sqrt 2 * ε) / Real.sqrt (hamiltonianVariance ψ₀.1 H) := by ring
 
 end InverseSpeedLimit
-
-/-! ### 4. Mandelstam–Tamm Lower Bound and Lipschitz Trace Distance -/
 
 section MandelstamTamm
 
@@ -1326,8 +1170,6 @@ private lemma norm_one_sub_exp_neg_I_mul_sq (θ : ℝ) :
   have hsin_le : Real.sin (θ / 2) ^ 2 ≤ (θ / 2) ^ 2 := Real.sin_sq_le_sq
   linarith
 
-/-- Eigenbasis Lipschitz trace-distance bound (`PRL_supplement.tex:302-305`):
-`d_tr(e^{-i diag(λ) s} ψ₀, e^{-i diag(λ) t} ψ₀) ≤ √(∑_k ‖ψ₀ k‖² λ_k²) |t - s|`. -/
 theorem pureTraceDist_eigenEvolveVec_sub_le (lam : Fin d → ℝ)
     {ψ₀ : EuclideanSpace ℂ (Fin d)} (hψ : IsPureStateVec ψ₀) (s t : ℝ) :
     pureTraceDist (eigenEvolveVec lam s ψ₀) (eigenEvolveVec lam t ψ₀) ≤
@@ -1372,9 +1214,6 @@ theorem pureTraceDist_eigenEvolveVec_sub_le (lam : Fin d → ℝ)
     exact Real.sqrt_le_sqrt hnorm_sq
   exact hdist_le.trans hnorm_le
 
-/-- Lipschitz continuity of Schrödinger evolution in pure-state trace distance with constant
-`√⟨ΔH²⟩` (`PRL_supplement.tex:302-305`):
-`d_tr(ψ_s, ψ_t) ≤ √⟨ΔH²⟩ |t - s|`. -/
 theorem pureTraceDist_evolveVec_sub_le {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian)
     {ψ₀ : EuclideanSpace ℂ (Fin d)} (hψ : IsPureStateVec ψ₀) (s t : ℝ) :
     pureTraceDist (evolveVec H hH s ψ₀) (evolveVec H hH t ψ₀) ≤
@@ -1420,9 +1259,6 @@ theorem pureTraceDist_evolveVec_sub_le {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.
       expectation_diagonalHamiltonian_pow]
   rwa [hvar_eq] at hbd
 
-/-- Lipschitz continuity of Schrödinger evolution in pure-state trace distance with constant
-`√⟨H²⟩` (`PRL_supplement.tex:302-305`):
-`d_tr(ψ_s, ψ_t) ≤ √⟨H²⟩ |t - s|`. -/
 theorem pureTraceDist_evolveVec_sub_le_sqrt_expectation_sq {H : Matrix (Fin d) (Fin d) ℂ}
     (hH : H.IsHermitian) {ψ₀ : EuclideanSpace ℂ (Fin d)} (hψ : IsPureStateVec ψ₀) (s t : ℝ) :
     pureTraceDist (evolveVec H hH s ψ₀) (evolveVec H hH t ψ₀) ≤
@@ -1449,8 +1285,6 @@ private lemma dist_evolvePureState_exitTime_eq {H : Matrix (Fin d) (Fin d) ℂ}
   simpa [PureState.dist_eq, evolvePureState_coe] using
     dist_exitTime_eq (continuous_evolvePureState H hH ψ₀) (evolvePureState_zero H hH ψ₀) hε hfin
 
-/-- Mandelstam–Tamm exit-time lower bound (`PRL_main.tex:304`, `PRL_supplement.tex:192`):
-`ε / √⟨ΔH²⟩ ≤ t_exit(ε)` whenever `0 < ε` and `HasFiniteExitTime`. -/
 theorem div_sqrt_variance_le_exitTime {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian)
     (ψ₀ : PureState d) {ε : ℝ} (hε : 0 < ε)
     (hfin : HasFiniteExitTime (fun t ↦ evolvePureState H hH t ψ₀) ψ₀ ε) :
@@ -1469,8 +1303,6 @@ theorem div_sqrt_variance_le_exitTime {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.I
     exact hε.not_ge hlip
   exact (div_le_iff₀ hsqrt_pos).mpr (by linarith)
 
-/-- Strict Mandelstam–Tamm lower bound under a strict variance upper bound `⟨ΔH²⟩ < A₁`
-(`PRL_supplement.tex:192`): `ε / √A₁ < t_exit(ε)`. -/
 theorem div_sqrt_lt_exitTime_of_variance_lt {H : Matrix (Fin d) (Fin d) ℂ} (hH : H.IsHermitian)
     (ψ₀ : PureState d) {ε A₁ : ℝ} (hε : 0 < ε)
     (hfin : HasFiniteExitTime (fun t ↦ evolvePureState H hH t ψ₀) ψ₀ ε)

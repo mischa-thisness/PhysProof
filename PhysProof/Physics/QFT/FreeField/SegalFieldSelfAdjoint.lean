@@ -1,16 +1,7 @@
 import PhysProof.Physics.QFT.FreeField.SegalFieldBounds
 import PhysProof.Analysis.UnboundedOperator.AnalyticVector
 
-/-!
-# Essential self-adjointness of the actual Segal operator
-
-The domain is exactly the existing finite-particle submodule. Actual iterates
-stay in that domain, and the proved cutoff bounds give a rising-factorial
-majorant. A shifted-binomial geometric series then earns analytic orbits at
-an explicit positive radius, including zero cutoff and zero smearing. Nelson's
-proved theorem supplies essential self-adjointness and the actual closure.
-No strong commutation, Weyl relation or local-net construction is asserted.
--/
+/-! Essential self-adjointness of the actual Segal operator — The domain is exactly the existing finite-particle submodule. -/
 
 noncomputable section
 
@@ -20,7 +11,6 @@ open UnboundedOperator
 
 variable {h : Type*} [NormedAddCommGroup h] [InnerProductSpace ℂ h] [CompleteSpace h]
 
-/-- The Segal operator with exactly its original dense finite-particle domain. -/
 def segalOperator (f : h) : UnboundedOperator (BoseFockSpace h) where
   domain := finiteParticle h
   domain_dense := finiteParticle_dense h
@@ -29,25 +19,18 @@ def segalOperator (f : h) : UnboundedOperator (BoseFockSpace h) where
       map_add' := fun Ψ Φ => segalField_map_add f Ψ.property Φ.property
       map_smul' := fun c Ψ => segalField_map_smul f c Ψ.property }
 
-#check @segalOperator
-
 theorem segalOperator_domain (f : h) : (segalOperator f).domain = finiteParticle h := rfl
 
 theorem segalOperator_apply (f : h) (Ψ : (segalOperator f).domain) :
     (segalOperator f).toFun Ψ = segalField f Ψ := rfl
 
-/-- Symmetry is the previously earned creation/annihilation adjoint identity. -/
 theorem segalOperator_symmetric (f : h) : (segalOperator f).IsSymmetric :=
   fun Ψ Φ => segalField_symmetric f Ψ.property Φ.property
 
-/-- Actual repeated action of the existing Segal field, with no orbit premise. -/
 def iteratedSegalField (f : h) (Ψ : BoseFockSpace h) : ℕ → BoseFockSpace h
   | 0 => Ψ
   | n + 1 => segalField f (iteratedSegalField f Ψ n)
 
-#check @iteratedSegalField
-
-/-- Each iteration increases the explicit particle cutoff by at most one. -/
 theorem iteratedSegalField_cutoff (f : h) {Ψ : BoseFockSpace h} (N : ℕ)
     (hΨ : ∀ k, N ≤ k → Ψ.1 k = 0) (n : ℕ) :
     ∀ k, N + n ≤ k → (iteratedSegalField f Ψ n).1 k = 0 := by
@@ -56,7 +39,6 @@ theorem iteratedSegalField_cutoff (f : h) {Ψ : BoseFockSpace h} (N : ℕ)
   | succ n ih =>
     simpa [iteratedSegalField, Nat.add_assoc] using segalField_cutoff f (N + n) ih
 
-/-- A coarser linear ceiling makes the analytic majorant uniform at zero. -/
 theorem iteratedSegalField_norm_le (f : h) {Ψ : BoseFockSpace h} (N : ℕ)
     (hΨ : ∀ k, N ≤ k → Ψ.1 k = 0) (n : ℕ) :
     ‖iteratedSegalField f Ψ n‖ ≤
@@ -83,7 +65,6 @@ theorem iteratedSegalField_norm_le (f : h) {Ψ : BoseFockSpace h} (N : ℕ)
         push_cast
         ring
 
-/-- A concrete radius, strictly positive even when the smearing vector is zero. -/
 def segalAnalyticRadius (f : h) : ℝ := (4 * (‖f‖ + 1))⁻¹
 
 omit [InnerProductSpace ℂ h] [CompleteSpace h] in
@@ -91,7 +72,6 @@ theorem segalAnalyticRadius_pos (f : h) : 0 < segalAnalyticRadius f := by
   unfold segalAnalyticRadius
   positivity
 
-/-- The actual orbit's analytic series is dominated by a summable binomial series. -/
 theorem iteratedSegalField_summable (f : h) {Ψ : BoseFockSpace h} (N : ℕ)
     (hΨ : ∀ k, N ≤ k → Ψ.1 k = 0) :
     Summable (fun n => ‖iteratedSegalField f Ψ n‖ *
@@ -125,7 +105,6 @@ theorem iteratedSegalField_summable (f : h) {Ψ : BoseFockSpace h} (N : ℕ)
       simp only [mul_pow]
       field_simp
 
-/-- The analytic orbit consists of actual field iterates on the original domain. -/
 def segalAnalyticOrbit (f : h) (Ψ : BoseFockSpace h) (N : ℕ)
     (hΨ : ∀ k, N ≤ k → Ψ.1 k = 0) : AnalyticOrbit (segalOperator f) Ψ where
   seq := iteratedSegalField f Ψ
@@ -136,41 +115,32 @@ def segalAnalyticOrbit (f : h) (Ψ : BoseFockSpace h) (N : ℕ)
   radius_pos := segalAnalyticRadius_pos f
   series_summable := iteratedSegalField_summable f N hΨ
 
-#check @segalAnalyticOrbit
-
-/-- Every vector of the original finite-particle domain is analytic. -/
 theorem segalOperator_analyticVector (f : h) {Ψ : BoseFockSpace h}
     (hΨ : Ψ ∈ finiteParticle h) : AnalyticVector (segalOperator f) Ψ := by
   obtain ⟨N, hN⟩ := hΨ
   exact ⟨segalAnalyticOrbit f Ψ N hN⟩
 
-/-- The analytic vectors are dense by actual finite-particle density. -/
 theorem segalOperator_dense_analytic (f : h) : HasDenseAnalyticVectors (segalOperator f) :=
   (finiteParticle_dense h).mono (fun _ hΨ => segalOperator_analyticVector f hΨ)
 
-/-- Nelson's proved theorem applies to the constructed Segal operator. -/
 theorem segalOperator_essentially_selfAdjoint (f : h) : (segalOperator f).IsEssSelfAdjoint :=
   nelson_analytic_vector_ess_self_adjoint_axiom (segalOperator f)
     (segalOperator_symmetric f) (segalOperator_dense_analytic f)
 
-/-- The actual graph closure, rather than an unspecified extension, is self-adjoint. -/
 theorem segalOperator_closure_selfAdjoint (f : h) :
     (UnboundedOperator.closure (segalOperator f)).IsSelfAdjoint :=
   isSelfAdjoint_closure_of_isEssSelfAdjoint (segalOperator_essentially_selfAdjoint f)
 
-/-- Symmetry excludes the multivalued fallback in the total closure construction. -/
 theorem segalOperator_closure_graph (f : h) :
     ((UnboundedOperator.closure (segalOperator f)).graph :
       Set (BoseFockSpace h × BoseFockSpace h)) =
       _root_.closure ((segalOperator f).graph : Set (BoseFockSpace h × BoseFockSpace h)) :=
   closure_graph (NelsonRoute.isClosable_of_isSymmetric (segalOperator_symmetric f))
 
-/-- The self-adjoint closure retains every original finite-particle field value. -/
 theorem segalOperator_closure_extends (f : h) :
     (UnboundedOperator.closure (segalOperator f)).IsExtensionOf (segalOperator f) :=
   closure_isExtension (NelsonRoute.isClosable_of_isSymmetric (segalOperator_symmetric f))
 
-/-- Nonzero vacuum excitation of the actual operator, with its earned analytic orbit. -/
 theorem segalOperator_vacuum_control (f : h) (hf : f ≠ 0) :
     vacuum h ≠ 0 ∧ AnalyticVector (segalOperator f) (vacuum h) ∧
       (segalOperator f).toFun ⟨vacuum h, vacuum_mem_finiteParticle h⟩ ≠ 0 ∧
@@ -178,7 +148,6 @@ theorem segalOperator_vacuum_control (f : h) (hf : f ≠ 0) :
   obtain ⟨hv, he, hn⟩ := segalField_vacuum_control f hf
   exact ⟨hv, segalOperator_analyticVector f (vacuum_mem_finiteParticle h), he, hn⟩
 
-/-- The upper ladder sector cannot cancel the lower annihilation sector. -/
 theorem ladder_norm_le_segalField (f : h) (n : ℕ) :
     ‖DomainEscaper.y f (n + 1)‖ ≤ ‖segalField f (DomainEscaper.y f n)‖ := by
   have hp := lp.norm_apply_le_norm (by norm_num : (2 : ENNReal) ≠ 0)
@@ -193,7 +162,6 @@ theorem ladder_norm_le_segalField (f : h) (n : ℕ) :
   rw [he, ← DomainEscaper.norm_y_eq] at hp
   exact hp
 
-/-- The actual Segal operator has no uniform norm bound when f is nonzero. -/
 theorem segalOperator_no_uniform_bound (f : h) (hf : f ≠ 0) :
     ¬ ∃ C : ℝ, ∀ Ψ : (segalOperator f).domain,
       ‖(segalOperator f).toFun Ψ‖ ≤ C * ‖(Ψ : BoseFockSpace h)‖ := by
@@ -245,10 +213,5 @@ assert_pure_kernel segalOperator_closure_extends
 assert_pure_kernel segalOperator_vacuum_control
 assert_pure_kernel ladder_norm_le_segalField
 assert_pure_kernel segalOperator_no_uniform_bound
-
-#print axioms segalAnalyticOrbit
-#print axioms segalOperator_closure_selfAdjoint
-#print axioms segalOperator_vacuum_control
-#print axioms segalOperator_no_uniform_bound
 
 end PhysProof.BoseFockSpace

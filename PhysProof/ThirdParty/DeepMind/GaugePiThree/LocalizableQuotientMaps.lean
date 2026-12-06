@@ -27,13 +27,7 @@ public import TauCeti.AlgebraicTopology.Sphere.CubeQuotient
 import Mathlib.GroupTheory.EckmannHilton
 import TauCeti.Geometry.Manifold.Instances.Sphere
 
-/-!
-# Homotopy Map and Collar Construction for `𝒢^∞ / 𝒢^∞_0 ≃* π₃(G, 1)`
-
-Auxiliary geometric/homotopic maps (`ballOfCube`, `boundaryTrivialToPiThree`,
-`sphereCollarMapFun`, `contMDiff_closedBallToSphere_interior`) supporting the physical gauge
-quotient isomorphism in Section 4.3 (`SciPostversion2__1_.tex:538-544`).
--/
+/-! Homotopy Map and Collar Construction for `𝒢^∞ / 𝒢^∞_0 ≃* π₃(G, 1)` — Auxiliary geometric/homotopic maps (`ballOfCube`, `boundaryTrivialToPiThree`,. -/
 
 public section
 
@@ -55,7 +49,6 @@ variable {EG HG : Type*} [NormedAddCommGroup EG] [NormedSpace ℝ EG]
   (G : Type*) [TopologicalSpace G] [ChartedSpace HG G] [Group G]
   [LieGroup IG ∞ G]
 
-/-- Conversion from the 3-cube `I^(Fin 3)` to `CompactSpace3 = D³`. -/
 def ballOfCube : C(I^(Fin 3), CompactSpace3) :=
   ⟨fun y ↦ ((TauCeti.diskHomeomorphCube.{0} 3).symm y).down,
     continuous_uliftDown.comp (TauCeti.diskHomeomorphCube.{0} 3).symm.continuous⟩
@@ -67,7 +60,6 @@ theorem norm_ballOfCube_eq_one_iff (y : I^(Fin 3)) :
     ‖(ballOfCube y : Space3)‖ = 1 ↔ y ∈ Cube.boundary (Fin 3) :=
   TauCeti.norm_down_diskHomeomorphCube_symm_eq_one_iff y
 
-/-- Generalized loop `I^3 → G` attached to `g ∈ 𝒢^∞`. -/
 def boundaryTrivialToGenLoop (g : boundaryTrivialGaugeSubgroup IG G) :
     Ω^ (Fin 3) G 1 :=
   ⟨(⟨g.1, g.1.contMDiff.continuous⟩ : C(CompactSpace3, G)).comp ballOfCube, fun y hy ↦ by
@@ -162,7 +154,6 @@ private lemma piThreePointwiseMul_eq_mul (a b : HomotopyGroup (Fin 3) G 1) :
         GenLoop.transAt_apply_of_lt i₀ _ _ hlt (a := a₁) rfl]; rfl
   exact congrFun₂ (EckmannHilton.mul hunital1 EckmannHilton.MulOneClass.isUnital hdistrib) a b
 
-/-- Canonical homomorphism `𝒢^∞ →* π_3(G, 1)`. -/
 def boundaryTrivialToPiThree :
     boundaryTrivialGaugeSubgroup IG G →* HomotopyGroup (Fin 3) G 1 where
   toFun g := ⟦boundaryTrivialToGenLoop IG G g⟧
@@ -186,8 +177,6 @@ theorem boundaryTrivialToPiThree_def (g : boundaryTrivialGaugeSubgroup IG G) :
 theorem boundaryTrivialToPiThree_apply (g : boundaryTrivialGaugeSubgroup IG G) :
     boundaryTrivialToPiThree IG G g = ⟦boundaryTrivialToGenLoop IG G g⟧ := (rfl)
 
-/-- Height coordinate deformation used to build a collar neighborhood around the north pole of
-`S³`. -/
 def sphereCollarHeight (t : I) (h : ℝ) : ℝ :=
   (1 - (t : ℝ)) * h + (t : ℝ) * min 1 ((4 / 3 : ℝ) * (h + 1) - 1)
 
@@ -207,7 +196,6 @@ private lemma sphereCollarHeight_neg_one (t : I) : sphereCollarHeight t (-1) = -
   have hmin : min (1 : ℝ) ((4 / 3 : ℝ) * ((-1 : ℝ) + 1) - 1) = -1 := by norm_num
   dsimp [sphereCollarHeight]; rw [hmin]; ring
 
-/-- Collar deformation map `I × S³ → ℝ⁴` collapsing an upper cap to the north pole. -/
 def sphereCollarMapFun (p : I × sphere (0 : EuclideanSpace ℝ (Fin 4)) 1) :
     EuclideanSpace ℝ (Fin 4) :=
   let h : ℝ := (p.2 : EuclideanSpace ℝ (Fin 4)) (Fin.last 3)

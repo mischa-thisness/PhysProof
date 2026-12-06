@@ -5,6 +5,7 @@ lean/OAI/Analysis/ModularRecovery/FourierKernels.lean.
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 See LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Analysis.ModularTheory.GaussianAverages
 import Mathlib.Algebra.Order.Monoid.Submonoid
 import Mathlib.Analysis.CStarAlgebra.SpecialFunctions.PosPart
@@ -13,11 +14,11 @@ import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.MeasureTheory.Group.Integral
 
+/-! Fourier kernels and uniform bounds for Gaussian multipliers. -/
+
 set_option backward.isDefEq.respectTransparency false
 
 namespace PhysProof.ModularTheory
-
-/-! Fourier kernels and uniform bounds for Gaussian multipliers. -/
 
 universe u uι
 

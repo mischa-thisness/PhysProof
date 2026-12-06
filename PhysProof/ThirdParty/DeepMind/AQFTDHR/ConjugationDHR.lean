@@ -29,52 +29,7 @@ public import PhysProof.ThirdParty.DeepMind.AQFTDHR.Parastatistics
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
-/-!
-# DHR Conjugation and the Finite-Statistics Symmetric Rigid Tensor $C^*$-Category
-
-Formalization of the final results of Section 3.6 (`main.tex` lines `2179–2210`, following DHR71
-and Ruzzi 2005): finite statistics for simple cocycles, Riesz projector absorption and
-compression, conjugate construction for irreducible finite-statistics cocycles via determinant
-subobjects, conjugates for finite direct sums, the unconditional existence of conjugates in
-`Z^1_{c,f}(\mathcal{A}_K)`, and the symmetric rigid tensor $C^*$-category `FiniteStatCocycle net`
-of *Where Charged Sectors are Localizable: A Viewpoint from Covariant Cohomology*
-(`arXiv:2306.08449`), under standard Lean axioms.
-
-## Main declarations
-
-* `CovariantCocycle.IsSimple.hasFiniteStatistics`, `simpleLeftInverse_map_app`
-* `id_tensor_signedProjector_comp_succ`, `signedProjector_ne_zero_of_succ`,
-  `id_tensor_signedProjector_comp_adjSwap_zero`
-* `CovariantCocycle.IsIrreducible.hasConjugate_of_hasFiniteStatistics`,
-  `CovariantCocycle.IsIrreducible.hasConjugate`, `IsConjugatePair.of_binaryDirectSum`,
-  `ObservableNet.hasNonTrivialLocalAlgebras_of_orthogonal_summands`,
-  `hasConjugate_finiteStat_with_hasFiniteStatistics`, `hasConjugate_of_hasFiniteStatistics`
-* `FiniteStatCocycle`, `FiniteStatCocycle.IsIrreducible`, `finiteStatCocycleBanach`,
-  `finiteStatCocycleCStarCategory`, `instHasIdentitiesFiniteStatCocycle`,
-  `instCategoryFiniteStatCocycle`, `instMonoidalCategoryStructFiniteStatCocycle`,
-  `instMonoidalCategoryFiniteStatCocycle`, `finiteStatBraidingIso`,
-  `instBraidedCategoryFiniteStatCocycle`, `instSymmetricCategoryFiniteStatCocycle`,
-  `exactPairing_of_isConjugatePair`, `instRightRigidCategoryFiniteStatCocycle`,
-  `instLeftRigidCategoryFiniteStatCocycle`, `instRigidCategoryFiniteStatCocycle`
-* `splitsProjection_finiteStatCocycle`, `exists_directSum_finiteStatCocycle`,
-  `finiteStatBinaryDirectSumIncl`, `isDirectSum_finiteStatCocycle`,
-  `exists_irreducible_isDirectSum_finiteStatCocycle`
-
-## Source correspondence
-
-* Section 3.6 (`main.tex:2179–2186`): `CovariantCocycle.IsSimple.hasFiniteStatistics`,
-  `simpleLeftInverse_map_app`.
-* Section 3.6 (`Prop. main.tex:2187–2190`): `FiniteStatCocycle`,
-  `finiteStatCocycleCStarCategory`, `instSymmetricCategoryFiniteStatCocycle`,
-  `splitsProjection_finiteStatCocycle`, `exists_directSum_finiteStatCocycle`,
-  `isDirectSum_finiteStatCocycle`, `exists_irreducible_isDirectSum_finiteStatCocycle`.
-* Section 3.6 (`Thm. main.tex:2208–2210`): `hasConjugate_finiteStat_with_hasFiniteStatistics`,
-  `hasConjugate_of_hasFiniteStatistics`, `instRigidCategoryFiniteStatCocycle`.
-
-## Formalization Notes
-
-None.
--/
+/-! DHR Conjugation and the Finite-Statistics Symmetric Rigid Tensor $C^*$-Category — Formalization of the final results of Section 3.6 (`main.tex` lines `2179–2210`, following DHR71. -/
 
 public section
 
@@ -85,21 +40,16 @@ open scoped Papers.arxiv_2306_08449
 
 universe uK uP uH
 
-/-! ### Simple cocycles have finite statistics (`main.tex:2179–2186`) -/
-
 section SimpleFiniteStatistics
 variable {K : Type uK} {P : Type uP} {H : Type uH}
   [CausalPoset K] [Monoid P] [CausalSymmetry K P]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {net : ObservableNet K P H}
 
-/-- Every simple covariant 1-cocycle has finite statistics (`main.tex:2179–2185`). -/
 theorem CovariantCocycle.IsSimple.hasFiniteStatistics {X : CovariantCocycle net}
     (hX : X.IsSimple) : X.HasFiniteStatistics :=
   hasFiniteStatistics_of_tensor_eq_unitCocycle (CovariantCocycle.simpleConjCocycle_tensor hX)
 
-/-- Componentwise formula `(φ_{Z, Y}(t))_a = \bar ρ^(a)_a(t_a)` (`main.tex:2185`) for the
-canonical left inverse of a simple covariant 1-cocycle. -/
 theorem simpleLeftInverse_map_app {X : CovariantCocycle net} (hX : X.IsSimple)
     {Z Y : CovariantCocycle net} (t : Intertwiner (X.tensor Z) (X.tensor Y)) (a : K) :
     ((strictSimpleLeftInverse (CovariantCocycle.simpleConjCocycle_tensor hX)).map Z Y t).app a =
@@ -108,16 +58,12 @@ theorem simpleLeftInverse_map_app {X : CovariantCocycle net} (hX : X.IsSimple)
 
 end SimpleFiniteStatistics
 
-/-! ### Riesz projector absorption and `s_0` compression -/
-
 section RieszAbsorptionCompression
 variable {K : Type uK} {P : Type uP} {H : Type uH}
   [CausalPoset K] [Monoid P] [CausalSymmetry K P]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {net : ObservableNet K P H}
 
-/-- Absorption of `1_X ⊗ P_m` into `P_{m+1}`:
-`(1_X ⊗ P_m) ∘ P_{m+1} = P_{m+1}`. -/
 theorem id_tensor_signedProjector_comp_succ (X : CovariantCocycle net) {χ : ℤ}
     (hχ : χ = 1 ∨ χ = -1) (m : ℕ) :
     ((Intertwiner.id X).tensor (signedProjector X χ m)).comp (signedProjector X χ (m + 1)) =
@@ -167,7 +113,6 @@ theorem id_tensor_signedProjector_comp_succ (X : CovariantCocycle net) {χ : ℤ
     ← Nat.cast_smul_eq_nsmul ℂ, smul_smul,
     inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)), one_smul]
 
-/-- Nonvanishing of `P_{m+1}` implies nonvanishing of `P_m`. -/
 theorem signedProjector_ne_zero_of_succ {X : CovariantCocycle net} {χ : ℤ}
     (hχ : χ = 1 ∨ χ = -1) {m : ℕ} (h : signedProjector X χ (m + 1) ≠ 0) :
     signedProjector X χ m ≠ 0 := fun h0 => h <| by
@@ -206,8 +151,6 @@ private theorem decomposeFin_symm_succ_eq_conj {m : ℕ} (j : Fin (m + 1))
       exact Equiv.swap_apply_of_ne_of_ne (Fin.succ_ne_zero _)
         (fun h => hy (Fin.succ_injective _ h))
 
-/-- Compression identity for the first adjacent swap `s_0` when `P_{m+2} = 0`:
-`(1_X ⊗ P_{m+1}) ∘ s_0 ∘ (1_X ⊗ P_{m+1}) = (χ / (m + 1)) • (1_X ⊗ P_{m+1})`. -/
 theorem id_tensor_signedProjector_comp_adjSwap_zero (X : CovariantCocycle net) {χ : ℤ}
     (hχ : χ = 1 ∨ χ = -1) {m : ℕ} (hP2 : signedProjector X χ (m + 2) = 0) :
     let Q := (Intertwiner.id X).tensor (signedProjector X χ (m + 1))
@@ -337,8 +280,6 @@ theorem id_tensor_signedProjector_comp_adjSwap_zero (X : CovariantCocycle net) {
   simpa only [one_mul] using hscaled
 
 end RieszAbsorptionCompression
-
-/-! ### Conjugate construction for irreducible finite-statistics cocycles -/
 
 section IrreducibleConjugates
 variable {K : Type uK} {P : Type uP} {H : Type uH}
@@ -641,8 +582,6 @@ private theorem hasConjugate_of_det_subobject [Nontrivial H]
     rw [← hQ_conj_app a, hQ_id, Intertwiner.id_app]
   exact ⟨Xbar, r, rbar, hXbar_fin, isConjugatePair_iff_app.mpr ⟨hfirst, hsecond⟩⟩
 
-/-- Every irreducible finite-statistics cocycle has a conjugate whose statistics are also
-finite (`[Nontrivial H]`). -/
 theorem CovariantCocycle.IsIrreducible.hasConjugate_of_hasFiniteStatistics [Nontrivial H]
     {X : CovariantCocycle net} (hX : X.IsIrreducible) (hfin : X.HasFiniteStatistics) :
     ∃ (Xbar : CovariantCocycle net)
@@ -662,7 +601,6 @@ theorem CovariantCocycle.IsIrreducible.hasConjugate_of_hasFiniteStatistics [Nont
   · exact hasConjugate_of_det_subobject hχ hP2 w hw_iso hw_proj hD_simple
       hfin.choose_spec.1 hfin.choose_spec.2.1 hbr
 
-/-- Every irreducible finite-statistics cocycle has a conjugate (`[Nontrivial H]`). -/
 theorem CovariantCocycle.IsIrreducible.hasConjugate [Nontrivial H]
     {X : CovariantCocycle net} (hX : X.IsIrreducible) (hfin : X.HasFiniteStatistics) :
     X.HasConjugate :=
@@ -670,8 +608,6 @@ theorem CovariantCocycle.IsIrreducible.hasConjugate [Nontrivial H]
   ⟨Xbar, r, rbar, hpair⟩
 
 end IrreducibleConjugates
-
-/-! ### Direct-sum conjugates and unconditional main theorem (`main.tex:2208–2210`) -/
 
 section DirectSumAndMainTheorem
 variable {K : Type uK} {P : Type uP} {H : Type uH}
@@ -769,9 +705,6 @@ private theorem directSum_conj_eq_aux {X Y Z Xbar Ybar Zbar : CovariantCocycle n
   simpa only [Intertwiner.add_app, Intertwiner.comp_app, Intertwiner.star_app, Intertwiner.id_app]
     using congrArg (fun t => t.app a) hsum
 
-/-- Direct sum of two conjugate pairs `(X, Xbar)` and `(Y, Ybar)` is a conjugate pair
-`(Z, Zbar)` via `rZ = (wbar ⊗ w) ∘ rX + (vbar ⊗ v) ∘ rY` and
-`rbarZ = (w ⊗ wbar) ∘ rbarX + (v ⊗ vbar) ∘ rbarY`. -/
 theorem IsConjugatePair.of_binaryDirectSum {X Y Z Xbar Ybar Zbar : CovariantCocycle net}
     {w : Intertwiner X Z} {v : Intertwiner Y Z}
     {wbar : Intertwiner Xbar Zbar} {vbar : Intertwiner Ybar Zbar}
@@ -802,8 +735,6 @@ theorem IsConjugatePair.of_binaryDirectSum {X Y Z Xbar Ybar Zbar : CovariantCocy
     ⟨directSum_conj_eq_aux hsum hwbar hvbar hwv_bar hvw_bar hXapp.1 hYapp.1,
      directSum_conj_eq_aux hsum_bar hw hv hwv hvw hXapp.2 hYapp.2⟩
 
-/-- Any cocycle decomposing into `k + 2` orthogonal summands on a nontrivial Hilbert space forces
-every local algebra `𝒜(o)` to contain a nontrivial orthogonal projection. -/
 theorem ObservableNet.hasNonTrivialLocalAlgebras_of_orthogonal_summands [Nontrivial H]
     {k : ℕ} {S : Fin (k + 2) → CovariantCocycle net} {Z : CovariantCocycle net}
     {w : ∀ i, Intertwiner (S i) Z}
@@ -978,8 +909,6 @@ private theorem hasConjugate_of_finiteDirectSum [Nontrivial H] :
         IsConjugatePair.of_binaryDirectSum (hw_iso 0) hu_iso (by rw [hu_proj, hsum_split])
           hwbar_iso hvbar_iso hsum_bar h0_pair hW_pair⟩
 
-/-- **Main Theorem (`main.tex:2208–2210`)**: every covariant 1-cocycle `X` with finite statistics
-admits a conjugate `Xbar` that also has finite statistics, unconditionally on `H`. -/
 theorem hasConjugate_finiteStat_with_hasFiniteStatistics {X : CovariantCocycle net}
     (hX : X.HasFiniteStatistics) :
     ∃ (Xbar : CovariantCocycle net)
@@ -996,8 +925,6 @@ theorem hasConjugate_finiteStat_with_hasFiniteStatistics {X : CovariantCocycle n
       ⟨fun _ => ContinuousLinearMap.ext fun _ => Subsingleton.elim _ _,
        fun _ => ContinuousLinearMap.ext fun _ => Subsingleton.elim _ _⟩⟩
 
-/-- **Main Theorem (`main.tex:2208–2210`)**: every covariant 1-cocycle with finite statistics
-has a conjugate in `Z^1_c(\mathcal{A}_K)`. -/
 theorem hasConjugate_of_hasFiniteStatistics {X : CovariantCocycle net}
     (hX : X.HasFiniteStatistics) : X.HasConjugate :=
   let ⟨Xbar, r, rbar, _, hpair⟩ := hasConjugate_finiteStat_with_hasFiniteStatistics hX
@@ -1005,23 +932,16 @@ theorem hasConjugate_of_hasFiniteStatistics {X : CovariantCocycle net}
 
 end DirectSumAndMainTheorem
 
-/-! ### The symmetric rigid tensor $C^*$-category `FiniteStatCocycle net` -/
-
 section FiniteStatCategory
 variable {K : Type uK} {P : Type uP} {H : Type uH}
   [CausalPoset K] [Monoid P] [CausalSymmetry K P]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- An object of the finite-statistics $C^*$-category $Z^1_{\mathrm{c,f}}(\mathcal{A}_K)$
-(`main.tex:2175–2176`). -/
 @[ext]
 structure FiniteStatCocycle (net : ObservableNet K P H) where
-  /-- Underlying covariant 1-cocycle. -/
   cocycle : CovariantCocycle net
-  /-- Standard left-inverse witness ensuring finite statistics. -/
   hasFiniteStatistics : cocycle.HasFiniteStatistics
 
-/-- Irreducibility of an object in `Z^1_{c,f}(\mathcal{A}_K)`. -/
 @[expose] def FiniteStatCocycle.IsIrreducible {net : ObservableNet K P H}
     (X : FiniteStatCocycle net) : Prop :=
   X.cocycle.IsIrreducible
@@ -1034,7 +954,6 @@ theorem FiniteStatCocycle.isIrreducible_def {net : ObservableNet K P H}
     (X : FiniteStatCocycle net) :
     X.IsIrreducible ↔ X.cocycle.IsIrreducible := Iff.rfl
 
-/-- The Banach $*$-category underlying `Z^1_{c,f}(\mathcal{A}_K)`. -/
 @[expose] noncomputable def finiteStatCocycleBanach (net : ObservableNet K P H) :
     BanachStarCategory.{max uK uP uH, max uK uH} where
   Obj := FiniteStatCocycle net
@@ -1055,8 +974,6 @@ theorem FiniteStatCocycle.isIrreducible_def {net : ObservableNet K P H}
   starHom_smul := Intertwiner.star_smul
   starHom_comp := Intertwiner.star_comp
 
-/-- The unital $C^*$-category `Z^1_{c,f}(\mathcal{A}_K)` of finite-statistics covariant
-1-cocycles and intertwiners (`main.tex:2187–2190`). -/
 @[expose] noncomputable def finiteStatCocycleCStarCategory (net : ObservableNet K P H) :
     CStarCategory.{max uK uP uH, max uK uH} where
   toBanachStarCategory := finiteStatCocycleBanach net
@@ -1080,7 +997,6 @@ theorem FiniteStatCocycle.isIrreducible_def {net : ObservableNet K P H}
     {X Y : FiniteStatCocycle net} (t : Intertwiner X.cocycle Y.cocycle) :
     (finiteStatCocycleCStarCategory net).starHom t = t.star := rfl
 
-/-- Canonical `HasIdentities` instance on `finiteStatCocycleCStarCategory net`. -/
 scoped instance instHasIdentitiesFiniteStatCocycle (net : ObservableNet K P H) :
     (finiteStatCocycleCStarCategory net).HasIdentities where
   idObj X := Intertwiner.id X.cocycle
@@ -1108,7 +1024,6 @@ theorem isUnitary_finiteStatCocycle_iff {net : ObservableNet K P H}
       u.star.comp u = Intertwiner.id X.cocycle ∧ u.comp u.star = Intertwiner.id Y.cocycle :=
   (finiteStatCocycleCStarCategory net).isUnitary_iff u
 
-/-- Mathlib `CategoryTheory.Category` instance on `FiniteStatCocycle net`. -/
 scoped instance instCategoryFiniteStatCocycle (net : ObservableNet K P H) :
     CategoryTheory.Category.{max uK uH, max uK uP uH} (FiniteStatCocycle net) where
   Hom X Y := Intertwiner X.cocycle Y.cocycle
@@ -1129,7 +1044,6 @@ theorem finiteStat_category_hom_def {net : ObservableNet K P H} (X Y : FiniteSta
     {X Y Z : FiniteStatCocycle net} (f : X ⟶ Y) (g : Y ⟶ Z) (a : K) :
     (f ≫ g).app a = g.app a * f.app a := rfl
 
-/-- Scoped `MonoidalCategoryStruct` on `FiniteStatCocycle net`. -/
 noncomputable scoped instance instMonoidalCategoryStructFiniteStatCocycle
     {net : ObservableNet K P H} :
     MonoidalCategoryStruct (FiniteStatCocycle net) where
@@ -1199,7 +1113,6 @@ private theorem finiteStat_rightUnitor_inv_app {net : ObservableNet K P H}
     (ρ_ X).inv.app a = 1 :=
   finiteStat_eqToHom_app (FiniteStatCocycle.ext (tensor_unitCocycle X.cocycle)).symm a
 
-/-- Scoped strict `MonoidalCategory` instance on `FiniteStatCocycle net`. -/
 noncomputable scoped instance instMonoidalCategoryFiniteStatCocycle
     {net : ObservableNet K P H} :
     MonoidalCategory (FiniteStatCocycle net) where
@@ -1251,8 +1164,6 @@ noncomputable scoped instance instMonoidalCategoryFiniteStatCocycle
         finiteStat_whiskerRight_eqToHom_app (FiniteStatCocycle.ext (tensor_unitCocycle _)) Y a,
       one_mul]
 
-/-- The permutation symmetry `ε(X, Y)` bundled as a categorical isomorphism `X ⊗ Y ≅ Y ⊗ X`
-in `FiniteStatCocycle net`. -/
 @[expose] noncomputable def finiteStatBraidingIso {net : ObservableNet K P H}
     (X Y : FiniteStatCocycle net) : X ⊗ Y ≅ Y ⊗ X where
   hom := braiding X.cocycle Y.cocycle
@@ -1268,7 +1179,6 @@ in `FiniteStatCocycle net`. -/
     (X Y : FiniteStatCocycle net) :
     (finiteStatBraidingIso X Y).inv = braiding Y.cocycle X.cocycle := rfl
 
-/-- Scoped `BraidedCategory` instance on `FiniteStatCocycle net`. -/
 noncomputable scoped instance instBraidedCategoryFiniteStatCocycle
     {net : ObservableNet K P H} :
     BraidedCategory (FiniteStatCocycle net) where
@@ -1288,14 +1198,11 @@ noncomputable scoped instance instBraidedCategoryFiniteStatCocycle
       braiding_app, one_mul, mul_one]
     exact braidOp_tensor_left X.cocycle Y.cocycle Z.cocycle a
 
-/-- Scoped `SymmetricCategory` instance on `FiniteStatCocycle net` (`main.tex:2187–2190`). -/
 noncomputable scoped instance instSymmetricCategoryFiniteStatCocycle
     {net : ObservableNet K P H} :
     SymmetricCategory (FiniteStatCocycle net) where
   symmetry X Y := braiding_symmetry X.cocycle Y.cocycle
 
-/-- Any solution `(r, rbar)` of `IsConjugatePair X.cocycle Y.cocycle r rbar` induces a Mathlib
-`ExactPairing X Y` in `FiniteStatCocycle net`. -/
 @[expose, implicit_reducible]
 noncomputable def exactPairing_of_isConjugatePair {net : ObservableNet K P H}
     {X Y : FiniteStatCocycle net}
@@ -1320,7 +1227,6 @@ noncomputable def exactPairing_of_isConjugatePair {net : ObservableNet K P H}
     simpa only [star_mul, star_star, ← X.cocycle.rhoAt_star, star_one] using
       congrArg star (happ a)
 
-/-- Scoped `RightRigidCategory` instance on `FiniteStatCocycle net` (`main.tex:2208–2210`). -/
 noncomputable scoped instance instRightRigidCategoryFiniteStatCocycle
     {net : ObservableNet K P H} :
     RightRigidCategory (FiniteStatCocycle net) where
@@ -1329,7 +1235,6 @@ noncomputable scoped instance instRightRigidCategoryFiniteStatCocycle
     { rightDual := ⟨h.choose, h.choose_spec.choose_spec.choose_spec.1⟩
       exact := exactPairing_of_isConjugatePair h.choose_spec.choose_spec.choose_spec.2 }
 
-/-- Scoped `LeftRigidCategory` instance on `FiniteStatCocycle net` (`main.tex:2208–2210`). -/
 noncomputable scoped instance instLeftRigidCategoryFiniteStatCocycle
     {net : ObservableNet K P H} :
     LeftRigidCategory (FiniteStatCocycle net) where
@@ -1338,13 +1243,10 @@ noncomputable scoped instance instLeftRigidCategoryFiniteStatCocycle
     { leftDual := ⟨h.choose, h.choose_spec.choose_spec.choose_spec.1⟩
       exact := exactPairing_of_isConjugatePair h.choose_spec.choose_spec.choose_spec.2.symm }
 
-/-- Scoped `RigidCategory` instance on `FiniteStatCocycle net` (`main.tex:2208–2210`). -/
 noncomputable scoped instance instRigidCategoryFiniteStatCocycle
     {net : ObservableNet K P H} :
     RigidCategory (FiniteStatCocycle net) where
 
-/-- Every nonzero `*`-projection in `finiteStatCocycleCStarCategory net` splits unconditionally
-(`main.tex:2187–2190`). -/
 theorem splitsProjection_finiteStatCocycle {net : ObservableNet K P H}
     {X : FiniteStatCocycle net} {e : Intertwiner X.cocycle X.cocycle}
     (he : (finiteStatCocycleCStarCategory net).IsStarProjection e) (hne : e ≠ 0) :
@@ -1356,8 +1258,6 @@ theorem splitsProjection_finiteStatCocycle {net : ObservableNet K P H}
     exact absurd (Intertwiner.ext (funext fun _ =>
       ContinuousLinearMap.ext fun _ => Subsingleton.elim _ _)) hne
 
-/-- Binary direct-sum closure of `FiniteStatCocycle net` under `net.HasNonTrivialLocalAlgebras`
-(`main.tex:2187–2190`). -/
 theorem exists_directSum_finiteStatCocycle {net : ObservableNet K P H}
     (hnt : net.HasNonTrivialLocalAlgebras) (X Y : FiniteStatCocycle net) :
     ∃ (Z : FiniteStatCocycle net)
@@ -1369,7 +1269,6 @@ theorem exists_directSum_finiteStatCocycle {net : ObservableNet K P H}
   exact ⟨⟨Z, CovariantCocycle.HasFiniteStatistics.of_binaryDirectSum hw hv hsum
     X.hasFiniteStatistics Y.hasFiniteStatistics⟩, w, v, hw, hv, hsum⟩
 
-/-- Binary direct-sum inclusion map `[X, Y].get i → Z` in `finiteStatCocycleCStarCategory net`. -/
 @[expose] def finiteStatBinaryDirectSumIncl {net : ObservableNet K P H}
     {X Y Z : FiniteStatCocycle net}
     (w : Intertwiner X.cocycle Z.cocycle) (v : Intertwiner Y.cocycle Z.cocycle) :
@@ -1401,8 +1300,6 @@ private theorem finiteStat_isDirectSum_two_iff {B : CStarCategory} [B.HasIdentit
   exact ⟨fun ⟨hi, hs⟩ => ⟨hi 0, hi 1, hs⟩,
     fun ⟨h0, h1, hs⟩ => ⟨fun i => by fin_cases i <;> assumption, hs⟩⟩
 
-/-- Direct-sum closure of `finiteStatCocycleCStarCategory net` expressed via
-`CStarCategory.IsDirectSum` (`main.tex:2187–2190`). -/
 theorem isDirectSum_finiteStatCocycle {net : ObservableNet K P H}
     (hnt : net.HasNonTrivialLocalAlgebras) (X Y : FiniteStatCocycle net) :
     ∃ (Z : FiniteStatCocycle net)
@@ -1413,9 +1310,6 @@ theorem isDirectSum_finiteStatCocycle {net : ObservableNet K P H}
   refine ⟨Z, w, v, (finiteStat_isDirectSum_two_iff (B := finiteStatCocycleCStarCategory net)
     X Y Z _).mpr ⟨hw, hv, hsum⟩⟩
 
-/-- **Proposition (`main.tex:2187–2190`, finite irreducible decomposition)**: every object of
-`finiteStatCocycleCStarCategory net` is a finite `*`-direct sum of irreducible objects in
-`FiniteStatCocycle net`. -/
 theorem exists_irreducible_isDirectSum_finiteStatCocycle {net : ObservableNet K P H}
     (X : FiniteStatCocycle net) :
     ∃ (k : ℕ) (S : Fin k → FiniteStatCocycle net)

@@ -13,164 +13,89 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 import Mathlib.LinearAlgebra.Matrix.Gershgorin
 
-/-!
-# Diagonally Dominant Matrices, Varah Bounds, Taussky Irreducibility, and Schur Stability
-
-This module develops row and column diagonal dominance for finite square matrices over normed
-groups, normed fields, and `RCLike` scalar fields (`ℝ` and `ℂ`):
-
-1. **Off-diagonal sums, margins, and dominance predicates**: `Matrix.offDiagRowSum`,
-   `Matrix.offDiagColSum`, `Matrix.rowDomMargin`, `Matrix.IsRowDiagDominant`,
-   `Matrix.IsStrictlyRowDiagDominant`, `Matrix.IsColDiagDominant`, and
-   `Matrix.IsStrictlyColDiagDominant`, together with transpose duality, principal reindexing, block
-   row sums, diagonal characterizations, and nonsingular diagonal scaling.
-2. **Levy–Desplanques invertibility and Varah's `ℓ_∞` bounds**: determinant nonvanishing, unit
-   status, and `Matrix.mulVec` bijectivity under strict row or column diagonal dominance, together
-   with Varah's lower bound `δ * ‖x‖ ≤ ‖A *ᵥ x‖` and inverse bound `‖A⁻¹ *ᵥ y‖ ≤ δ⁻¹ * ‖y‖`.
-3. **Taussky's irreducible diagonal dominance theorem**: via the directed off-diagonal support
-   relation `Matrix.OffDiagAdj`, weak row diagonal dominance with directed reachability to strictly
-   dominant rows implies `Matrix.mulVec` injectivity, `A.det ≠ 0`, and `IsUnit A`.
-4. **Hermitian diagonal-dominance definiteness**: quantitative Rayleigh lower bound over
-   `[RCLike 𝕜]`, implying `Matrix.PosSemidef` under weak row diagonal dominance with nonnegative
-   diagonal real parts and `Matrix.PosDef` under strict dominance or Taussky reachability.
-5. **Carlson–Markham Schur-complement stability and witnesses**: strict row diagonal dominance of
-   `Matrix.fromBlocks A B C D` implies `A.IsStrictlyRowDiagDominant`, `IsUnit A`, strict row-`ℓ₁`
-   contraction `∑ j, ‖(A⁻¹ * B) k j‖ < 1`, and strict row diagonal dominance of `D - C * A⁻¹ * B`
-   and `A - B * D⁻¹ * C`, complemented by concrete `2 × 2` and `3 × 3` real witnesses.
-
-## Main declarations
-
-- `Matrix.offDiagRowSum`, `Matrix.offDiagColSum`, `Matrix.rowDomMargin`, `Matrix.IsRowDiagDominant`,
-  `Matrix.IsStrictlyRowDiagDominant`, `Matrix.IsColDiagDominant`,
-  `Matrix.IsStrictlyColDiagDominant`.
-- `Matrix.IsStrictlyRowDiagDominant.det_ne_zero`, `Matrix.IsStrictlyRowDiagDominant.isUnit`,
-  `Matrix.IsStrictlyRowDiagDominant.mulVec_bijective`,
-  `Matrix.mul_norm_le_norm_mulVec_of_le_rowDomMargin`, `Matrix.isUnit_of_pos_le_rowDomMargin`,
-  `Matrix.norm_inv_mulVec_le_of_pos_le_rowDomMargin`.
-- `Matrix.OffDiagAdj`, `Matrix.mulVec_injective_of_isRowDiagDominant_of_reachable`,
-  `Matrix.det_ne_zero_of_isRowDiagDominant_of_reachable`,
-  `Matrix.isUnit_of_isRowDiagDominant_of_reachable`,
-  `Matrix.isUnit_of_isRowDiagDominant_of_stronglyConnected`.
-- `Matrix.IsHermitian.sum_re_sub_offDiagRowSum_mul_sq_le_re_dotProduct`,
-  `Matrix.IsHermitian.posSemidef_of_isRowDiagDominant`,
-  `Matrix.IsHermitian.posDef_of_isStrictlyRowDiagDominant`,
-  `Matrix.IsHermitian.posDef_of_isRowDiagDominant_of_reachable`.
-- `Matrix.IsStrictlyRowDiagDominant.of_fromBlocks₁₁`,
-  `Matrix.IsStrictlyRowDiagDominant.sum_norm_inv_mul_lt_one_of_fromBlocks`,
-  `Matrix.IsStrictlyRowDiagDominant.schurComplement₁₁`,
-  `Matrix.IsStrictlyRowDiagDominant.schurComplement₂₂`.
--/
+/-! Diagonally Dominant Matrices, Varah Bounds, Taussky Irreducibility, and Schur Stability — This module develops row and column diagonal dominance for finite square matrices over normed. -/
 
 @[expose] public section
 
 namespace Matrix
 
-/-! ### Off-diagonal sums, dominance margins, and diagonal-dominance predicates -/
-
 section Norm
 
 variable {n R : Type*} [Fintype n] [DecidableEq n] [Norm R]
 
-/-- The off-diagonal `ℓ₁` norm sum `∑ j ∈ Finset.univ.erase i, ‖A i j‖` of row `i` of `A`. -/
 noncomputable def offDiagRowSum (A : Matrix n n R) (i : n) : ℝ := ∑ j ∈ Finset.univ.erase i, ‖A i j‖
 
-/-- Definitional expansion of `Matrix.offDiagRowSum`. -/
 theorem offDiagRowSum_def (A : Matrix n n R) (i : n) :
     A.offDiagRowSum i = ∑ j ∈ Finset.univ.erase i, ‖A i j‖ := rfl
 
-/-- The off-diagonal `ℓ₁` norm sum `∑ i ∈ Finset.univ.erase j, ‖A i j‖` of column `j` of `A`. -/
 noncomputable def offDiagColSum (A : Matrix n n R) (j : n) : ℝ := ∑ i ∈ Finset.univ.erase j, ‖A i j‖
 
-/-- Definitional expansion of `Matrix.offDiagColSum`. -/
 theorem offDiagColSum_def (A : Matrix n n R) (j : n) :
     A.offDiagColSum j = ∑ i ∈ Finset.univ.erase j, ‖A i j‖ := rfl
 
-/-- The `j`-th off-diagonal column sum of `A` equals the `j`-th off-diagonal row sum of `Aᵀ`. -/
 theorem offDiagColSum_eq_offDiagRowSum_transpose (A : Matrix n n R) (j : n) :
     A.offDiagColSum j = Aᵀ.offDiagRowSum j := rfl
 
-/-- The `i`-th off-diagonal row sum of `Aᵀ` equals the `i`-th off-diagonal column sum of `A`. -/
 @[simp, grind =] theorem offDiagRowSum_transpose (A : Matrix n n R) (i : n) :
     Aᵀ.offDiagRowSum i = A.offDiagColSum i := rfl
 
-/-- The `j`-th off-diagonal column sum of `Aᵀ` equals the `j`-th off-diagonal row sum of `A`. -/
 @[simp, grind =] theorem offDiagColSum_transpose (A : Matrix n n R) (j : n) :
     Aᵀ.offDiagColSum j = A.offDiagRowSum j := rfl
 
-/-- The `i`-th row diagonal-dominance margin `‖A i i‖ - A.offDiagRowSum i` of `A : Matrix n n R`. -/
 noncomputable def rowDomMargin (A : Matrix n n R) (i : n) : ℝ := ‖A i i‖ - A.offDiagRowSum i
 
-/-- Definitional expansion of `Matrix.rowDomMargin`. -/
 theorem rowDomMargin_def (A : Matrix n n R) (i : n) :
     A.rowDomMargin i = ‖A i i‖ - A.offDiagRowSum i := rfl
 
-/-- `A` is (weakly) row diagonally dominant if `A.offDiagRowSum i ≤ ‖A i i‖` for every `i`. -/
 def IsRowDiagDominant (A : Matrix n n R) : Prop := ∀ i, A.offDiagRowSum i ≤ ‖A i i‖
 
-/-- Definitional expansion of `Matrix.IsRowDiagDominant`. -/
 theorem isRowDiagDominant_def (A : Matrix n n R) :
     A.IsRowDiagDominant ↔ ∀ i, A.offDiagRowSum i ≤ ‖A i i‖ := Iff.rfl
 
-/-- `A.IsRowDiagDominant` holds if and only if `A.offDiagRowSum i ≤ ‖A i i‖` for every `i`. -/
 @[grind =] theorem isRowDiagDominant_iff {A : Matrix n n R} :
     A.IsRowDiagDominant ↔ ∀ i, A.offDiagRowSum i ≤ ‖A i i‖ := Iff.rfl
 
-/-- Weak row diagonal dominance is equivalent to nonnegativity of every row dominance margin. -/
 theorem isRowDiagDominant_iff_rowDomMargin_nonneg {A : Matrix n n R} :
     A.IsRowDiagDominant ↔ ∀ i, 0 ≤ A.rowDomMargin i := by
   simp [isRowDiagDominant_iff, rowDomMargin_def, sub_nonneg]
 
-/-- `A` is strictly row diagonally dominant if `A.offDiagRowSum i < ‖A i i‖` for every `i`. -/
 def IsStrictlyRowDiagDominant (A : Matrix n n R) : Prop := ∀ i, A.offDiagRowSum i < ‖A i i‖
 
-/-- Definitional expansion of `Matrix.IsStrictlyRowDiagDominant`. -/
 theorem isStrictlyRowDiagDominant_def (A : Matrix n n R) :
     A.IsStrictlyRowDiagDominant ↔ ∀ i, A.offDiagRowSum i < ‖A i i‖ := Iff.rfl
 
-/-- `A.IsStrictlyRowDiagDominant` holds if and only if `A.offDiagRowSum i < ‖A i i‖` for all `i`. -/
 @[grind =] theorem isStrictlyRowDiagDominant_iff {A : Matrix n n R} :
     A.IsStrictlyRowDiagDominant ↔ ∀ i, A.offDiagRowSum i < ‖A i i‖ := Iff.rfl
 
-/-- Strict row diagonal dominance is equivalent to strict positivity of every row margin. -/
 theorem isStrictlyRowDiagDominant_iff_rowDomMargin_pos {A : Matrix n n R} :
     A.IsStrictlyRowDiagDominant ↔ ∀ i, 0 < A.rowDomMargin i := by
   simp [isStrictlyRowDiagDominant_iff, rowDomMargin_def, sub_pos]
 
-/-- Every strictly row diagonally dominant matrix is weakly row diagonally dominant. -/
 theorem IsStrictlyRowDiagDominant.isRowDiagDominant {A : Matrix n n R}
     (hA : A.IsStrictlyRowDiagDominant) : A.IsRowDiagDominant := fun i ↦ (hA i).le
 
-/-- `A` is (weakly) column diagonally dominant if `A.offDiagColSum j ≤ ‖A j j‖` for every `j`. -/
 def IsColDiagDominant (A : Matrix n n R) : Prop := ∀ j, A.offDiagColSum j ≤ ‖A j j‖
 
-/-- Definitional expansion of `Matrix.IsColDiagDominant`. -/
 theorem isColDiagDominant_def (A : Matrix n n R) :
     A.IsColDiagDominant ↔ ∀ j, A.offDiagColSum j ≤ ‖A j j‖ := Iff.rfl
 
-/-- `A.IsColDiagDominant` holds if and only if `A.offDiagColSum j ≤ ‖A j j‖` for every `j`. -/
 @[grind =] theorem isColDiagDominant_iff {A : Matrix n n R} :
     A.IsColDiagDominant ↔ ∀ j, A.offDiagColSum j ≤ ‖A j j‖ := Iff.rfl
 
-/-- Column diagonal dominance of `A` is equivalent to row diagonal dominance of `Aᵀ`. -/
 theorem isColDiagDominant_iff_transpose {A : Matrix n n R} :
     A.IsColDiagDominant ↔ Aᵀ.IsRowDiagDominant := Iff.rfl
 
-/-- `A` is strictly column diagonally dominant if `A.offDiagColSum j < ‖A j j‖` for every `j`. -/
 def IsStrictlyColDiagDominant (A : Matrix n n R) : Prop := ∀ j, A.offDiagColSum j < ‖A j j‖
 
-/-- Definitional expansion of `Matrix.IsStrictlyColDiagDominant`. -/
 theorem isStrictlyColDiagDominant_def (A : Matrix n n R) :
     A.IsStrictlyColDiagDominant ↔ ∀ j, A.offDiagColSum j < ‖A j j‖ := Iff.rfl
 
-/-- `A.IsStrictlyColDiagDominant` holds iff `A.offDiagColSum j < ‖A j j‖` for every `j`. -/
 @[grind =] theorem isStrictlyColDiagDominant_iff {A : Matrix n n R} :
     A.IsStrictlyColDiagDominant ↔ ∀ j, A.offDiagColSum j < ‖A j j‖ := Iff.rfl
 
-/-- Strict column diagonal dominance of `A` is equivalent to strict row dominance of `Aᵀ`. -/
 theorem isStrictlyColDiagDominant_iff_transpose {A : Matrix n n R} :
     A.IsStrictlyColDiagDominant ↔ Aᵀ.IsStrictlyRowDiagDominant := Iff.rfl
 
-/-- Every strictly column diagonally dominant matrix is weakly column diagonally dominant. -/
 theorem IsStrictlyColDiagDominant.isColDiagDominant {A : Matrix n n R}
     (hA : A.IsStrictlyColDiagDominant) : A.IsColDiagDominant := fun j ↦ (hA j).le
 
@@ -180,7 +105,6 @@ section SubmatrixAndBlocks
 
 variable {m n R : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n] [Norm R]
 
-/-- Principal reindexing along `e : m ≃ n` transports row off-diagonal sums via `e`. -/
 @[simp, grind =] theorem offDiagRowSum_submatrix_equiv (A : Matrix n n R) (e : m ≃ n) (i : m) :
     (A.submatrix e e).offDiagRowSum i = A.offDiagRowSum (e i) := by
   rw [offDiagRowSum_def, offDiagRowSum_def]
@@ -192,41 +116,34 @@ variable {m n R : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
       Finset.mem_univ _⟩, e.apply_symm_apply k⟩
     simpa [h] using (e.apply_symm_apply k).symm
 
-/-- Principal reindexing along `e : m ≃ n` transports column off-diagonal sums via `e`. -/
 @[simp, grind =] theorem offDiagColSum_submatrix_equiv (A : Matrix n n R) (e : m ≃ n) (j : m) :
     (A.submatrix e e).offDiagColSum j = A.offDiagColSum (e j) := by
   simpa only [offDiagColSum_eq_offDiagRowSum_transpose, transpose_submatrix] using
     offDiagRowSum_submatrix_equiv Aᵀ e j
 
-/-- Principal reindexing along `e : m ≃ n` transports row diagonal-dominance margins via `e`. -/
 @[simp, grind =] theorem rowDomMargin_submatrix_equiv (A : Matrix n n R) (e : m ≃ n) (i : m) :
     (A.submatrix e e).rowDomMargin i = A.rowDomMargin (e i) := by simp [rowDomMargin_def]
 
-/-- Principal reindexing along `e : m ≃ n` preserves weak row diagonal dominance. -/
 theorem isRowDiagDominant_submatrix_equiv (A : Matrix n n R) (e : m ≃ n) :
     (A.submatrix e e).IsRowDiagDominant ↔ A.IsRowDiagDominant := by
   simp only [isRowDiagDominant_iff, offDiagRowSum_submatrix_equiv, submatrix_apply]
   exact ⟨fun h i ↦ by simpa using h (e.symm i), fun h i ↦ h (e i)⟩
 
-/-- Principal reindexing along `e : m ≃ n` preserves strict row diagonal dominance. -/
 theorem isStrictlyRowDiagDominant_submatrix_equiv (A : Matrix n n R) (e : m ≃ n) :
     (A.submatrix e e).IsStrictlyRowDiagDominant ↔ A.IsStrictlyRowDiagDominant := by
   simp only [isStrictlyRowDiagDominant_iff, offDiagRowSum_submatrix_equiv, submatrix_apply]
   exact ⟨fun h i ↦ by simpa using h (e.symm i), fun h i ↦ h (e i)⟩
 
-/-- Principal reindexing along `e : m ≃ n` preserves weak column diagonal dominance. -/
 theorem isColDiagDominant_submatrix_equiv (A : Matrix n n R) (e : m ≃ n) :
     (A.submatrix e e).IsColDiagDominant ↔ A.IsColDiagDominant := by
   rw [isColDiagDominant_iff_transpose, isColDiagDominant_iff_transpose, transpose_submatrix,
     isRowDiagDominant_submatrix_equiv]
 
-/-- Principal reindexing along `e : m ≃ n` preserves strict column diagonal dominance. -/
 theorem isStrictlyColDiagDominant_submatrix_equiv (A : Matrix n n R) (e : m ≃ n) :
     (A.submatrix e e).IsStrictlyColDiagDominant ↔ A.IsStrictlyColDiagDominant := by
   rw [isStrictlyColDiagDominant_iff_transpose, isStrictlyColDiagDominant_iff_transpose,
     transpose_submatrix, isStrictlyRowDiagDominant_submatrix_equiv]
 
-/-- Off-diagonal row sum of `Matrix.fromBlocks A B C D` at a top-block index `Sum.inl i`. -/
 @[simp, grind =] theorem offDiagRowSum_fromBlocks_inl (A : Matrix m m R) (B : Matrix m n R)
     (C : Matrix n m R) (D : Matrix n n R) (i : m) :
     (fromBlocks A B C D).offDiagRowSum (Sum.inl i) = A.offDiagRowSum i + ∑ j : n, ‖B i j‖ := by
@@ -237,7 +154,6 @@ theorem isStrictlyColDiagDominant_submatrix_equiv (A : Matrix n n R) (e : m ≃ 
   simp only [fromBlocks_apply₁₁, fromBlocks_apply₁₂, ← offDiagRowSum_def] at h1 h2
   linarith
 
-/-- Off-diagonal row sum of `Matrix.fromBlocks A B C D` at a bottom-block index `Sum.inr i`. -/
 @[simp, grind =] theorem offDiagRowSum_fromBlocks_inr (A : Matrix m m R) (B : Matrix m n R)
     (C : Matrix n m R) (D : Matrix n n R) (i : n) :
     (fromBlocks A B C D).offDiagRowSum (Sum.inr i) = (∑ k : m, ‖C i k‖) + D.offDiagRowSum i := by
@@ -254,57 +170,45 @@ section SeminormedAddCommGroup
 
 variable {n R : Type*} [Fintype n] [DecidableEq n] [SeminormedAddCommGroup R]
 
-/-- Every off-diagonal row sum over a seminormed additive group is nonnegative. -/
 theorem offDiagRowSum_nonneg (A : Matrix n n R) (i : n) : 0 ≤ A.offDiagRowSum i :=
   Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
 
-/-- Every off-diagonal column sum over a seminormed additive group is nonnegative. -/
 theorem offDiagColSum_nonneg (A : Matrix n n R) (j : n) : 0 ≤ A.offDiagColSum j :=
   Finset.sum_nonneg fun _ _ ↦ norm_nonneg _
 
-/-- Every off-diagonal row sum of the zero matrix is `0`. -/
 @[simp, grind =] theorem offDiagRowSum_zero (i : n) : (0 : Matrix n n R).offDiagRowSum i = 0 := by
   simp [offDiagRowSum_def]
 
-/-- Every off-diagonal column sum of the zero matrix is `0`. -/
 @[simp, grind =] theorem offDiagColSum_zero (j : n) : (0 : Matrix n n R).offDiagColSum j = 0 := by
   simp [offDiagColSum_def]
 
-/-- Every off-diagonal row sum of a diagonal matrix is `0`. -/
 @[simp, grind =] theorem offDiagRowSum_diagonal (d : n → R) (i : n) :
     (diagonal d).offDiagRowSum i = 0 :=
   Finset.sum_eq_zero fun _ hj ↦ by
     rw [diagonal_apply_ne _ (Finset.mem_erase.mp hj).1.symm, norm_zero]
 
-/-- Every off-diagonal column sum of a diagonal matrix is `0`. -/
 @[simp, grind =] theorem offDiagColSum_diagonal (d : n → R) (j : n) :
     (diagonal d).offDiagColSum j = 0 := by
   rw [offDiagColSum_eq_offDiagRowSum_transpose, diagonal_transpose, offDiagRowSum_diagonal]
 
-/-- The `i`-th row dominance margin of `diagonal d` equals `‖d i‖`. -/
 @[simp, grind =] theorem rowDomMargin_diagonal (d : n → R) (i : n) :
     (diagonal d).rowDomMargin i = ‖d i‖ := by simp [rowDomMargin_def]
 
-/-- Every diagonal entry of a strictly row diagonally dominant matrix has positive seminorm. -/
 theorem IsStrictlyRowDiagDominant.norm_diag_pos {A : Matrix n n R}
     (hA : A.IsStrictlyRowDiagDominant) (i : n) : 0 < ‖A i i‖ :=
   (A.offDiagRowSum_nonneg i).trans_lt (hA i)
 
-/-- Every diagonal entry of a strictly row diagonally dominant matrix is nonzero. -/
 theorem IsStrictlyRowDiagDominant.diag_ne_zero {A : Matrix n n R}
     (hA : A.IsStrictlyRowDiagDominant) (i : n) : A i i ≠ 0 := by
   intro h0; have hpos := hA.norm_diag_pos i; rw [h0, norm_zero] at hpos; exact lt_irrefl 0 hpos
 
-/-- Every diagonal entry of a strictly column diagonally dominant matrix is nonzero. -/
 theorem IsStrictlyColDiagDominant.diag_ne_zero {A : Matrix n n R}
     (hA : A.IsStrictlyColDiagDominant) (j : n) : A j j ≠ 0 :=
   (isStrictlyColDiagDominant_iff_transpose.mp hA).diag_ne_zero j
 
-/-- Every diagonal matrix over a seminormed additive group is weakly row diagonally dominant. -/
 theorem isRowDiagDominant_diagonal (d : n → R) : (diagonal d).IsRowDiagDominant :=
   fun _ ↦ by simp [norm_nonneg]
 
-/-- Over `[NormedAddCommGroup G]`, `(diagonal d).IsStrictlyRowDiagDominant ↔ ∀ i, d i ≠ 0`. -/
 theorem isStrictlyRowDiagDominant_diagonal_iff {G : Type*} [NormedAddCommGroup G] (d : n → G) :
     (diagonal d).IsStrictlyRowDiagDominant ↔ ∀ i, d i ≠ 0 := by
   simp [isStrictlyRowDiagDominant_iff, norm_pos_iff]
@@ -315,26 +219,21 @@ section DiagonalScaling
 
 variable {n K : Type*} [Fintype n] [DecidableEq n] [NormedField K]
 
-/-- Left multiplication by `diagonal d` scales the `i`-th off-diagonal row sum by `‖d i‖`. -/
 @[simp, grind =] theorem offDiagRowSum_diagonal_mul (d : n → K) (A : Matrix n n K) (i : n) :
     (diagonal d * A).offDiagRowSum i = ‖d i‖ * A.offDiagRowSum i := by
   rw [offDiagRowSum_def, offDiagRowSum_def, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by simp
 
-/-- Left multiplication by `diagonal d` scales the `i`-th row dominance margin by `‖d i‖`. -/
 @[simp, grind =] theorem rowDomMargin_diagonal_mul (d : n → K) (A : Matrix n n K) (i : n) :
     (diagonal d * A).rowDomMargin i = ‖d i‖ * A.rowDomMargin i := by
   simp [rowDomMargin_def, mul_sub]
 
-/-- Left multiplication by any diagonal matrix preserves weak row diagonal dominance. -/
 theorem IsRowDiagDominant.diagonal_mul {A : Matrix n n K} (hA : A.IsRowDiagDominant) (d : n → K) :
     (diagonal d * A).IsRowDiagDominant := fun i ↦ by
   have hd_ii : ‖(diagonal d * A) i i‖ = ‖d i‖ * ‖A i i‖ := by simp
   rw [offDiagRowSum_diagonal_mul, hd_ii]
   exact mul_le_mul_of_nonneg_left (hA i) (norm_nonneg (d i))
 
-/-- Left multiplication by a diagonal matrix with nonzero diagonal entries preserves and reflects
-weak row diagonal dominance. -/
 theorem isRowDiagDominant_diagonal_mul_iff {d : n → K} (hd : ∀ i, d i ≠ 0) {A : Matrix n n K} :
     (diagonal d * A).IsRowDiagDominant ↔ A.IsRowDiagDominant := by
   refine ⟨fun h i ↦ ?_, fun h ↦ h.diagonal_mul d⟩
@@ -342,7 +241,6 @@ theorem isRowDiagDominant_diagonal_mul_iff {d : n → K} (hd : ∀ i, d i ≠ 0)
   rw [offDiagRowSum_diagonal_mul, hd_ii] at hi
   exact le_of_mul_le_mul_left hi (norm_pos_iff.mpr (hd i))
 
-/-- Left multiplication by a nonsingular diagonal matrix preserves strict row dominance. -/
 theorem IsStrictlyRowDiagDominant.diagonal_mul {A : Matrix n n K}
     (hA : A.IsStrictlyRowDiagDominant) {d : n → K} (hd : ∀ i, d i ≠ 0) :
     (diagonal d * A).IsStrictlyRowDiagDominant := fun i ↦ by
@@ -350,8 +248,6 @@ theorem IsStrictlyRowDiagDominant.diagonal_mul {A : Matrix n n K}
   rw [offDiagRowSum_diagonal_mul, hd_ii]
   exact mul_lt_mul_of_pos_left (hA i) (norm_pos_iff.mpr (hd i))
 
-/-- Left multiplication by a diagonal matrix with nonzero diagonal entries preserves and reflects
-strict row diagonal dominance. -/
 theorem isStrictlyRowDiagDominant_diagonal_mul_iff {d : n → K} (hd : ∀ i, d i ≠ 0)
     {A : Matrix n n K} :
     (diagonal d * A).IsStrictlyRowDiagDominant ↔ A.IsStrictlyRowDiagDominant := by
@@ -362,56 +258,38 @@ theorem isStrictlyRowDiagDominant_diagonal_mul_iff {d : n → K} (hd : ∀ i, d 
 
 end DiagonalScaling
 
-/-! ### Levy–Desplanques invertibility and Varah's `ℓ_∞` bounds -/
-
 section LevyDesplanquesAndVarah
 
 variable {n K : Type*} [Fintype n] [DecidableEq n] [NormedField K]
 
-/-- **Levy–Desplanques theorem (row determinant form)**: every strictly row diagonally dominant
-square matrix over a normed field has nonzero determinant. -/
 theorem IsStrictlyRowDiagDominant.det_ne_zero {A : Matrix n n K}
     (hA : A.IsStrictlyRowDiagDominant) : A.det ≠ 0 := det_ne_zero_of_sum_row_lt_diag hA
 
-/-- **Levy–Desplanques theorem (row unit form)**: every strictly row diagonally dominant square
-matrix over a normed field is a unit in `Matrix n n K`. -/
 theorem IsStrictlyRowDiagDominant.isUnit {A : Matrix n n K} (hA : A.IsStrictlyRowDiagDominant) :
     IsUnit A := A.isUnit_iff_isUnit_det.mpr hA.det_ne_zero.isUnit
 
-/-- Strictly row diagonally dominant matrices over a normed field act injectively on vectors. -/
 theorem IsStrictlyRowDiagDominant.mulVec_injective {A : Matrix n n K}
     (hA : A.IsStrictlyRowDiagDominant) : Function.Injective A.mulVec :=
   mulVec_injective_iff_isUnit.mpr hA.isUnit
 
-/-- Strictly row diagonally dominant matrices over a normed field act surjectively on vectors. -/
 theorem IsStrictlyRowDiagDominant.mulVec_surjective {A : Matrix n n K}
     (hA : A.IsStrictlyRowDiagDominant) : Function.Surjective A.mulVec :=
   mulVec_surjective_iff_isUnit.mpr hA.isUnit
 
-/-- **Levy–Desplanques theorem (bijectivity form)**: every strictly row diagonally dominant square
-matrix over a normed field induces a bijection `A.mulVec : (n → K) → (n → K)`. -/
 theorem IsStrictlyRowDiagDominant.mulVec_bijective {A : Matrix n n K}
     (hA : A.IsStrictlyRowDiagDominant) : Function.Bijective A.mulVec :=
   ⟨hA.mulVec_injective, hA.mulVec_surjective⟩
 
-/-- **Levy–Desplanques theorem (column determinant form)**: every strictly column diagonally
-dominant square matrix over a normed field has nonzero determinant. -/
 theorem IsStrictlyColDiagDominant.det_ne_zero {A : Matrix n n K}
     (hA : A.IsStrictlyColDiagDominant) : A.det ≠ 0 := det_ne_zero_of_sum_col_lt_diag hA
 
-/-- **Levy–Desplanques theorem (column unit form)**: every strictly column diagonally dominant
-square matrix over a normed field is a unit in `Matrix n n K`. -/
 theorem IsStrictlyColDiagDominant.isUnit {A : Matrix n n K} (hA : A.IsStrictlyColDiagDominant) :
     IsUnit A := A.isUnit_iff_isUnit_det.mpr hA.det_ne_zero.isUnit
 
-/-- Every strictly column diagonally dominant square matrix over a normed field induces a bijection
-`A.mulVec : (n → K) → (n → K)`. -/
 theorem IsStrictlyColDiagDominant.mulVec_bijective {A : Matrix n n K}
     (hA : A.IsStrictlyColDiagDominant) : Function.Bijective A.mulVec :=
   ⟨mulVec_injective_iff_isUnit.mpr hA.isUnit, mulVec_surjective_iff_isUnit.mpr hA.isUnit⟩
 
-/-- **Varah's `ℓ_∞` lower bound**: if every row diagonal-dominance margin of `A : Matrix n n K` is
-at least `δ`, then `δ * ‖x‖ ≤ ‖A *ᵥ x‖` for every `x : n → K` with respect to the `Pi` sup norm. -/
 theorem mul_norm_le_norm_mulVec_of_le_rowDomMargin {A : Matrix n n K} {δ : ℝ}
     (hA : ∀ i, δ ≤ A.rowDomMargin i) (x : n → K) : δ * ‖x‖ ≤ ‖A *ᵥ x‖ := by
   rcases isEmpty_or_nonempty n with hEmpty | hNonempty
@@ -432,18 +310,14 @@ theorem mul_norm_le_norm_mulVec_of_le_rowDomMargin {A : Matrix n n K} {δ : ℝ}
     have hmargin : A.rowDomMargin i * ‖x‖ ≤ ‖A *ᵥ x‖ := by rw [rowDomMargin_def, sub_mul]; linarith
     exact (mul_le_mul_of_nonneg_right (hA i) (norm_nonneg x)).trans hmargin
 
-/-- A uniform positive lower bound `0 < δ ≤ A.rowDomMargin i` implies strict row dominance. -/
 theorem isStrictlyRowDiagDominant_of_pos_le_rowDomMargin {A : Matrix n n K} {δ : ℝ} (hδ : 0 < δ)
     (hA : ∀ i, δ ≤ A.rowDomMargin i) : A.IsStrictlyRowDiagDominant :=
   isStrictlyRowDiagDominant_iff_rowDomMargin_pos.mpr fun i ↦ hδ.trans_le (hA i)
 
-/-- If `0 < δ` and every row dominance margin of `A` is at least `δ`, then `A` is a unit. -/
 theorem isUnit_of_pos_le_rowDomMargin {A : Matrix n n K} {δ : ℝ} (hδ : 0 < δ)
     (hA : ∀ i, δ ≤ A.rowDomMargin i) : IsUnit A :=
   (isStrictlyRowDiagDominant_of_pos_le_rowDomMargin hδ hA).isUnit
 
-/-- **Varah's inverse `ℓ_∞` bound**: if `0 < δ` and every row diagonal-dominance margin of
-`A : Matrix n n K` is at least `δ`, then `‖A⁻¹ *ᵥ y‖ ≤ δ⁻¹ * ‖y‖` for every `y : n → K`. -/
 theorem norm_inv_mulVec_le_of_pos_le_rowDomMargin {A : Matrix n n K} {δ : ℝ} (hδ : 0 < δ)
     (hA : ∀ i, δ ≤ A.rowDomMargin i) (y : n → K) : ‖A⁻¹ *ᵥ y‖ ≤ δ⁻¹ * ‖y‖ := by
   have hdet : IsUnit A.det := A.isUnit_iff_isUnit_det.mp (isUnit_of_pos_le_rowDomMargin hδ hA)
@@ -453,31 +327,23 @@ theorem norm_inv_mulVec_le_of_pos_le_rowDomMargin {A : Matrix n n K} {δ : ℝ} 
 
 end LevyDesplanquesAndVarah
 
-/-! ### Taussky's irreducible diagonal dominance theorem -/
-
 section OffDiagAdj
 
 variable {n R : Type*} [Zero R]
 
-/-- Directed off-diagonal support adjacency of `A`: `A.OffDiagAdj i j` means `i ≠ j ∧ A i j ≠ 0`. -/
 def OffDiagAdj (A : Matrix n n R) (i j : n) : Prop := i ≠ j ∧ A i j ≠ 0
 
-/-- Definitional expansion of `Matrix.OffDiagAdj`. -/
 theorem offDiagAdj_def (A : Matrix n n R) (i j : n) :
     A.OffDiagAdj i j ↔ i ≠ j ∧ A i j ≠ 0 := Iff.rfl
 
-/-- Characterization of `Matrix.OffDiagAdj A i j` as `i ≠ j ∧ A i j ≠ 0`. -/
 @[simp, grind =] theorem offDiagAdj_iff {A : Matrix n n R} {i j : n} :
     A.OffDiagAdj i j ↔ i ≠ j ∧ A i j ≠ 0 := Iff.rfl
 
-/-- Off-diagonal adjacency `A.OffDiagAdj i j` implies `i ≠ j`. -/
 theorem OffDiagAdj.ne {A : Matrix n n R} {i j : n} (h : A.OffDiagAdj i j) : i ≠ j := h.1
 
-/-- Off-diagonal adjacency `A.OffDiagAdj i j` implies `A i j ≠ 0`. -/
 theorem OffDiagAdj.apply_ne_zero {A : Matrix n n R} {i j : n} (h : A.OffDiagAdj i j) :
     A i j ≠ 0 := h.2
 
-/-- The off-diagonal adjacency relation `Matrix.OffDiagAdj` is irreflexive. -/
 theorem not_offDiagAdj_self (A : Matrix n n R) (i : n) : ¬ A.OffDiagAdj i i := fun h ↦ h.1 rfl
 
 end OffDiagAdj
@@ -499,9 +365,6 @@ private lemma norm_diag_mul_le_sum_of_mulVec_eq_zero {A : Matrix n n K} {v : n �
     _ ≤ ∑ j ∈ Finset.univ.erase i, ‖A i j * v j‖ := norm_sum_le _ _
     _ = ∑ j ∈ Finset.univ.erase i, ‖A i j‖ * ‖v j‖ := by simp_rw [norm_mul]
 
-/-- **Taussky's irreducible diagonal dominance theorem (injectivity form)**: if `A : Matrix n n K`
-is weakly row diagonally dominant and every row index reaches a strictly dominant row along a
-directed walk in `A.OffDiagAdj`, then `A.mulVec` is injective. -/
 theorem mulVec_injective_of_isRowDiagDominant_of_reachable {A : Matrix n n K}
     (hdom : A.IsRowDiagDominant)
     (hreach : ∀ i : n, ∃ k : n, Relation.ReflTransGen A.OffDiagAdj i k ∧
@@ -534,17 +397,11 @@ theorem mulVec_injective_of_isRowDiagDominant_of_reachable {A : Matrix n n K}
       mul_le_mul_of_nonneg_left (norm_le_pi_norm v l) (norm_nonneg _)
   exact (le_of_mul_le_mul_right hle_k hv_pos).not_gt hstrict
 
-/-- **Taussky's irreducible diagonal dominance theorem (unit form)**: if `A : Matrix n n K` is
-weakly row diagonally dominant and every row reaches a strictly dominant row via `A.OffDiagAdj`,
-then `A` is a unit in `Matrix n n K`. -/
 theorem isUnit_of_isRowDiagDominant_of_reachable {A : Matrix n n K} (hdom : A.IsRowDiagDominant)
     (hreach : ∀ i : n, ∃ k : n, Relation.ReflTransGen A.OffDiagAdj i k ∧
       A.offDiagRowSum k < ‖A k k‖) : IsUnit A :=
   mulVec_injective_iff_isUnit.mp (mulVec_injective_of_isRowDiagDominant_of_reachable hdom hreach)
 
-/-- **Taussky's irreducible diagonal dominance theorem (determinant form)**: if `A : Matrix n n K`
-is weakly row diagonally dominant and every row reaches a strictly dominant row via `A.OffDiagAdj`,
-then `A.det ≠ 0`. -/
 theorem det_ne_zero_of_isRowDiagDominant_of_reachable {A : Matrix n n K}
     (hdom : A.IsRowDiagDominant)
     (hreach : ∀ i : n, ∃ k : n, Relation.ReflTransGen A.OffDiagAdj i k ∧
@@ -552,18 +409,12 @@ theorem det_ne_zero_of_isRowDiagDominant_of_reachable {A : Matrix n n K}
   isUnit_iff_ne_zero.mp
     (A.isUnit_iff_isUnit_det.mp (isUnit_of_isRowDiagDominant_of_reachable hdom hreach))
 
-/-- **Taussky's strongly connected / irreducible corollary (unit form)**: if `A : Matrix n n K` is
-weakly row diagonally dominant, `A.OffDiagAdj` is strongly connected, and either `n` is empty or at
-least one row is strictly dominant, then `A` is a unit in `Matrix n n K`. -/
 theorem isUnit_of_isRowDiagDominant_of_stronglyConnected {A : Matrix n n K}
     (hdom : A.IsRowDiagDominant) (hconn : ∀ i j : n, Relation.ReflTransGen A.OffDiagAdj i j)
     (hstrict : IsEmpty n ∨ ∃ k : n, A.offDiagRowSum k < ‖A k k‖) : IsUnit A :=
   isUnit_of_isRowDiagDominant_of_reachable hdom fun i ↦
     hstrict.elim (fun hE ↦ hE.elim i) fun ⟨k, hk⟩ ↦ ⟨k, hconn i k, hk⟩
 
-/-- **Taussky's strongly connected / irreducible corollary (determinant form)**: if `A` is weakly
-row diagonally dominant, `A.OffDiagAdj` is strongly connected, and either `n` is empty or at least
-one row is strictly dominant, then `A.det ≠ 0`. -/
 theorem det_ne_zero_of_isRowDiagDominant_of_stronglyConnected {A : Matrix n n K}
     (hdom : A.IsRowDiagDominant) (hconn : ∀ i j : n, Relation.ReflTransGen A.OffDiagAdj i j)
     (hstrict : IsEmpty n ∨ ∃ k : n, A.offDiagRowSum k < ‖A k k‖) : A.det ≠ 0 :=
@@ -571,8 +422,6 @@ theorem det_ne_zero_of_isRowDiagDominant_of_stronglyConnected {A : Matrix n n K}
     (isUnit_of_isRowDiagDominant_of_stronglyConnected hdom hconn hstrict))
 
 end Taussky
-
-/-! ### Hermitian diagonal-dominance definiteness -/
 
 section HermitianHelpers
 
@@ -594,26 +443,20 @@ open scoped ComplexOrder
 
 variable {n 𝕜 : Type*} [Fintype n] [DecidableEq n] [RCLike 𝕜]
 
-/-- For a Hermitian matrix over `[RCLike 𝕜]`, off-diagonal column and row sums coincide. -/
 theorem IsHermitian.offDiagColSum_eq_offDiagRowSum {A : Matrix n n 𝕜} (hA : A.IsHermitian)
     (i : n) : A.offDiagColSum i = A.offDiagRowSum i := by
   simp_rw [offDiagColSum_def, offDiagRowSum_def, isHermitian_norm_apply_comm hA _ i]
 
-/-- For a Hermitian matrix over `[RCLike 𝕜]`, column and row diagonal dominance coincide. -/
 theorem IsHermitian.isColDiagDominant_iff {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     A.IsColDiagDominant ↔ A.IsRowDiagDominant := by
   simp [Matrix.isColDiagDominant_iff, Matrix.isRowDiagDominant_iff,
     hA.offDiagColSum_eq_offDiagRowSum]
 
-/-- For a Hermitian matrix over `[RCLike 𝕜]`, strict column and row diagonal dominance coincide. -/
 theorem IsHermitian.isStrictlyColDiagDominant_iff {A : Matrix n n 𝕜} (hA : A.IsHermitian) :
     A.IsStrictlyColDiagDominant ↔ A.IsStrictlyRowDiagDominant := by
   simp [Matrix.isStrictlyColDiagDominant_iff, Matrix.isStrictlyRowDiagDominant_iff,
     hA.offDiagColSum_eq_offDiagRowSum]
 
-/-- **Quantitative Rayleigh lower bound for Hermitian matrices**: for every Hermitian matrix
-`A : Matrix n n 𝕜` over `[RCLike 𝕜]` and vector `x : n → 𝕜`,
-`∑ i, (RCLike.re (A i i) - A.offDiagRowSum i) * ‖x i‖ ^ 2 ≤ RCLike.re (star x ⬝ᵥ A *ᵥ x)`. -/
 theorem IsHermitian.sum_re_sub_offDiagRowSum_mul_sq_le_re_dotProduct {A : Matrix n n 𝕜}
     (hA : A.IsHermitian) (x : n → 𝕜) :
     ∑ i : n, (RCLike.re (A i i) - A.offDiagRowSum i) * ‖x i‖ ^ 2 ≤
@@ -672,9 +515,6 @@ theorem IsHermitian.sum_re_sub_offDiagRowSum_mul_sq_le_re_dotProduct {A : Matrix
         ring
   rw [hexpand, map_add, map_sum]; simp_rw [hdiag, sub_mul, Finset.sum_sub_distrib]; linarith
 
-/-- **Hermitian diagonal-dominance positive semidefiniteness**: if `A : Matrix n n 𝕜` over
-`[RCLike 𝕜]` is Hermitian, has nonnegative diagonal real parts, and is weakly row diagonally
-dominant, then `A` is positive semidefinite. -/
 theorem IsHermitian.posSemidef_of_isRowDiagDominant {A : Matrix n n 𝕜} (hA : A.IsHermitian)
     (hdiag : ∀ i, 0 ≤ RCLike.re (A i i)) (hdom : A.IsRowDiagDominant) : A.PosSemidef := by
   refine PosSemidef.of_dotProduct_mulVec_nonneg hA fun x ↦ RCLike.nonneg_iff.mpr
@@ -683,17 +523,11 @@ theorem IsHermitian.posSemidef_of_isRowDiagDominant {A : Matrix n n 𝕜} (hA : 
     (hA.sum_re_sub_offDiagRowSum_mul_sq_le_re_dotProduct x)
   rw [← isHermitian_norm_diag_eq_re hA (hdiag i), sub_nonneg]; exact hdom i
 
-/-- **Hermitian strict diagonal-dominance positive definiteness**: if `A : Matrix n n 𝕜` over
-`[RCLike 𝕜]` is Hermitian, has nonnegative diagonal real parts, and is strictly row diagonally
-dominant, then `A` is positive definite. -/
 theorem IsHermitian.posDef_of_isStrictlyRowDiagDominant {A : Matrix n n 𝕜} (hA : A.IsHermitian)
     (hdiag : ∀ i, 0 ≤ RCLike.re (A i i)) (hdom : A.IsStrictlyRowDiagDominant) : A.PosDef :=
   (hA.posSemidef_of_isRowDiagDominant hdiag hdom.isRowDiagDominant).posDef_iff_isUnit.mpr
     hdom.isUnit
 
-/-- **Hermitian Taussky positive definiteness**: if `A : Matrix n n 𝕜` over `[RCLike 𝕜]` is
-Hermitian, has nonnegative diagonal real parts, is weakly row diagonally dominant, and every row
-reaches a strictly dominant row via `A.OffDiagAdj`, then `A` is positive definite. -/
 theorem IsHermitian.posDef_of_isRowDiagDominant_of_reachable {A : Matrix n n 𝕜}
     (hA : A.IsHermitian) (hdiag : ∀ i, 0 ≤ RCLike.re (A i i)) (hdom : A.IsRowDiagDominant)
     (hreach : ∀ i : n, ∃ k : n, Relation.ReflTransGen A.OffDiagAdj i k ∧
@@ -701,10 +535,6 @@ theorem IsHermitian.posDef_of_isRowDiagDominant_of_reachable {A : Matrix n n �
   (hA.posSemidef_of_isRowDiagDominant hdiag hdom).posDef_iff_isUnit.mpr
     (isUnit_of_isRowDiagDominant_of_reachable hdom hreach)
 
-/-- **Hermitian strongly connected positive definiteness**: if `A : Matrix n n 𝕜` over `[RCLike 𝕜]`
-is Hermitian, has nonnegative diagonal real parts, is weakly row diagonally dominant with strongly
-connected `A.OffDiagAdj`, and either `n` is empty or at least one row is strictly dominant, then `A`
-is positive definite. -/
 theorem IsHermitian.posDef_of_isRowDiagDominant_of_stronglyConnected {A : Matrix n n 𝕜}
     (hA : A.IsHermitian) (hdiag : ∀ i, 0 ≤ RCLike.re (A i i)) (hdom : A.IsRowDiagDominant)
     (hconn : ∀ i j : n, Relation.ReflTransGen A.OffDiagAdj i j)
@@ -714,33 +544,26 @@ theorem IsHermitian.posDef_of_isRowDiagDominant_of_stronglyConnected {A : Matrix
 
 end HermitianDefiniteness
 
-/-! ### Carlson–Markham Schur-complement stability theorem -/
-
 section CarlsonMarkham
 
 variable {m n K : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n] [NormedField K]
 
-/-- Strict row diagonal dominance of `Matrix.fromBlocks A B C D` passes to `A`. -/
 theorem IsStrictlyRowDiagDominant.of_fromBlocks₁₁ {A : Matrix m m K} {B : Matrix m n K}
     {C : Matrix n m K} {D : Matrix n n K}
     (h : (fromBlocks A B C D).IsStrictlyRowDiagDominant) : A.IsStrictlyRowDiagDominant := fun i ↦ by
   have hi := h (Sum.inl i); rw [offDiagRowSum_fromBlocks_inl, fromBlocks_apply₁₁] at hi
   exact lt_of_le_of_lt (le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)) hi
 
-/-- Strict row diagonal dominance of `Matrix.fromBlocks A B C D` passes to `D`. -/
 theorem IsStrictlyRowDiagDominant.of_fromBlocks₂₂ {A : Matrix m m K} {B : Matrix m n K}
     {C : Matrix n m K} {D : Matrix n n K}
     (h : (fromBlocks A B C D).IsStrictlyRowDiagDominant) : D.IsStrictlyRowDiagDominant := fun i ↦ by
   have hi := h (Sum.inr i); rw [offDiagRowSum_fromBlocks_inr, fromBlocks_apply₂₂] at hi
   exact lt_of_le_of_lt (le_add_of_nonneg_left (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)) hi
 
-/-- If `Matrix.fromBlocks A B C D` is strictly row diagonally dominant, then `IsUnit A`. -/
 theorem IsStrictlyRowDiagDominant.isUnit_of_fromBlocks₁₁ {A : Matrix m m K} {B : Matrix m n K}
     {C : Matrix n m K} {D : Matrix n n K}
     (h : (fromBlocks A B C D).IsStrictlyRowDiagDominant) : IsUnit A := h.of_fromBlocks₁₁.isUnit
 
-/-- **Carlson–Markham row-1-norm contraction**: if `Matrix.fromBlocks A B C D` is strictly row
-diagonally dominant over `[NormedField K]`, then every row of `A⁻¹ * B` has `ℓ₁` norm `< 1`. -/
 theorem IsStrictlyRowDiagDominant.sum_norm_inv_mul_lt_one_of_fromBlocks {A : Matrix m m K}
     {B : Matrix m n K} {C : Matrix n m K} {D : Matrix n n K}
     (h : (fromBlocks A B C D).IsStrictlyRowDiagDominant) (k : m) :
@@ -779,15 +602,11 @@ theorem IsStrictlyRowDiagDominant.sum_norm_inv_mul_lt_one_of_fromBlocks {A : Mat
     simpa [offDiagRowSum_fromBlocks_inl, fromBlocks_apply₁₁] using h (Sum.inl k₀)
   linarith [mul_lt_mul_of_pos_right hdom_k₀ (zero_lt_one.trans_le hr1)]
 
-/-- Non-strict form of `IsStrictlyRowDiagDominant.sum_norm_inv_mul_lt_one_of_fromBlocks`. -/
 theorem IsStrictlyRowDiagDominant.sum_norm_inv_mul_le_one_of_fromBlocks {A : Matrix m m K}
     {B : Matrix m n K} {C : Matrix n m K} {D : Matrix n n K}
     (h : (fromBlocks A B C D).IsStrictlyRowDiagDominant) (k : m) :
     ∑ j : n, ‖(A⁻¹ * B) k j‖ ≤ 1 := (h.sum_norm_inv_mul_lt_one_of_fromBlocks k).le
 
-/-- **Carlson–Markham Schur-complement stability theorem**: if `Matrix.fromBlocks A B C D` is
-strictly row diagonally dominant over `[NormedField K]`, then `D - C * A⁻¹ * B` is strictly row
-diagonally dominant. -/
 theorem IsStrictlyRowDiagDominant.schurComplement₁₁ {A : Matrix m m K} {B : Matrix m n K}
     {C : Matrix n m K} {D : Matrix n n K}
     (h : (fromBlocks A B C D).IsStrictlyRowDiagDominant) :
@@ -829,15 +648,11 @@ theorem IsStrictlyRowDiagDominant.schurComplement₁₁ {A : Matrix m m K} {B : 
     simpa [offDiagRowSum_fromBlocks_inr, fromBlocks_apply₂₂] using h (Sum.inr i)
   linarith
 
-/-- Strict row diagonal dominance of `fromBlocks A B C D` implies `IsUnit (D - C * A⁻¹ * B)`. -/
 theorem IsStrictlyRowDiagDominant.isUnit_schurComplement₁₁ {A : Matrix m m K} {B : Matrix m n K}
     {C : Matrix n m K} {D : Matrix n n K}
     (h : (fromBlocks A B C D).IsStrictlyRowDiagDominant) : IsUnit (D - C * A⁻¹ * B) :=
   h.schurComplement₁₁.isUnit
 
-/-- Complementary Carlson–Markham Schur-complement stability: if `Matrix.fromBlocks A B C D` is
-strictly row diagonally dominant over `[NormedField K]`, then `A - B * D⁻¹ * C` is strictly row
-diagonally dominant. -/
 theorem IsStrictlyRowDiagDominant.schurComplement₂₂ {A : Matrix m m K} {B : Matrix m n K}
     {C : Matrix n m K} {D : Matrix n n K}
     (h : (fromBlocks A B C D).IsStrictlyRowDiagDominant) :
@@ -849,12 +664,8 @@ theorem IsStrictlyRowDiagDominant.schurComplement₂₂ {A : Matrix m m K} {B : 
 
 end CarlsonMarkham
 
-/-! ### Concrete `[Nontrivial]` witnesses and counterexamples -/
-
 section Witnesses
 
-/-- Concrete `2 × 2` real witness: `Matrix.of ![![3, -1], ![-1, 3]]` is both strictly row
-diagonally dominant and positive definite. -/
 theorem isStrictlyRowDiagDominant_and_posDef_twoByTwo :
     let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![(3 : ℝ), -1], ![-1, 3]]
     A.IsStrictlyRowDiagDominant ∧ A.PosDef := by
@@ -867,9 +678,6 @@ theorem isStrictlyRowDiagDominant_and_posDef_twoByTwo :
     fin_cases i <;> norm_num
   exact ⟨hdom, hH.posDef_of_isStrictlyRowDiagDominant hdiag hdom⟩
 
-/-- Concrete `2 × 2` real boundary witness: `Matrix.of ![![1, -1], ![-1, 1]]` is weakly row
-diagonally dominant and positive semidefinite, but fails strict row diagonal dominance and has
-determinant zero. -/
 theorem isRowDiagDominant_and_det_eq_zero_twoByTwo :
     let A : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![(1 : ℝ), -1], ![-1, 1]]
     A.IsRowDiagDominant ∧ A.PosSemidef ∧ ¬ A.IsStrictlyRowDiagDominant ∧ A.det = 0 := by
@@ -884,8 +692,6 @@ theorem isRowDiagDominant_and_det_eq_zero_twoByTwo :
     have h0 := hs 0; simp [offDiagRowSum_def, Fin.sum_univ_two] at h0
   exact ⟨hdom, hH.posSemidef_of_isRowDiagDominant hdiag hdom, hnot, by rw [det_fin_two]; norm_num⟩
 
-/-- Concrete `2 × 2` real swap witness: `Matrix.of ![![0, 1], ![1, 0]]` is neither weakly row nor
-weakly column diagonally dominant. -/
 theorem not_isRowDiagDominant_swap_twoByTwo :
     ¬ (Matrix.of ![![(0 : ℝ), 1], ![1, 0]]).IsRowDiagDominant ∧
       ¬ (Matrix.of ![![(0 : ℝ), 1], ![1, 0]]).IsColDiagDominant := by
@@ -893,8 +699,6 @@ theorem not_isRowDiagDominant_swap_twoByTwo :
   · have h0 := h 0; simp [offDiagRowSum_def, Fin.sum_univ_two] at h0; linarith
   · have h0 := h 0; simp [offDiagColSum_def, Fin.sum_univ_two] at h0; linarith
 
-/-- Concrete `2 × 2` real witness: `Matrix.of ![![2, -3], ![0, 4]]` is strictly column diagonally
-dominant but not weakly row diagonally dominant. -/
 theorem isStrictlyColDiagDominant_not_row_twoByTwo :
     (Matrix.of ![![(2 : ℝ), -3], ![0, 4]]).IsStrictlyColDiagDominant ∧
       ¬ (Matrix.of ![![(2 : ℝ), -3], ![0, 4]]).IsRowDiagDominant := by
@@ -904,10 +708,6 @@ theorem isStrictlyColDiagDominant_not_row_twoByTwo :
     · simp [offDiagColSum_def, Fin.sum_univ_two]; norm_num
   · have h0 := h 0; simp [offDiagRowSum_def, Fin.sum_univ_two] at h0; norm_num at h0
 
-/-- Concrete `3 × 3` real Taussky tridiagonal witness:
-`A = Matrix.of ![![1, -1, 0], ![-1, 2, -1], ![0, -1, 2]]` is weakly row diagonally dominant, fails
-both strict row and strict column diagonal dominance, satisfies `A.offDiagRowSum 2 < ‖A 2 2‖` with
-strongly connected `A.OffDiagAdj`, and is invertible and positive definite by Taussky's theorem. -/
 theorem isRowDiagDominant_and_posDef_taussky_threeByThree :
     let A : Matrix (Fin 3) (Fin 3) ℝ := Matrix.of ![![(1 : ℝ), -1, 0], ![-1, 2, -1], ![0, -1, 2]]
     A.IsRowDiagDominant ∧ ¬ A.IsStrictlyRowDiagDominant ∧ ¬ A.IsStrictlyColDiagDominant ∧
@@ -938,31 +738,22 @@ theorem isRowDiagDominant_and_posDef_taussky_threeByThree :
     isUnit_of_isRowDiagDominant_of_stronglyConnected hdom hconn (Or.inr ⟨2, hrow2⟩),
     hH.posDef_of_isRowDiagDominant_of_stronglyConnected hdiag hdom hconn (Or.inr ⟨2, hrow2⟩)⟩
 
-/-- Non-vacuity witness: there exists a strictly row dominant positive definite `2 × 2` matrix. -/
 theorem exists_isStrictlyRowDiagDominant_and_posDef :
     ∃ A : Matrix (Fin 2) (Fin 2) ℝ, A.IsStrictlyRowDiagDominant ∧ A.PosDef :=
   ⟨Matrix.of ![![(3 : ℝ), -1], ![-1, 3]], isStrictlyRowDiagDominant_and_posDef_twoByTwo⟩
 
-/-- Non-tautology witness: there exists a `2 × 2` real matrix that is not weakly row dominant. -/
 theorem exists_not_isRowDiagDominant : ∃ A : Matrix (Fin 2) (Fin 2) ℝ, ¬ A.IsRowDiagDominant :=
   ⟨Matrix.of ![![(0 : ℝ), 1], ![1, 0]], not_isRowDiagDominant_swap_twoByTwo.1⟩
 
-/-- Independence witness on `Matrix (Fin 2) (Fin 2) ℝ`: there exists a `2 × 2` real matrix that is
-strictly column diagonally dominant but not weakly row diagonally dominant. -/
 theorem exists_isStrictlyColDiagDominant_and_not_isRowDiagDominant :
     ∃ A : Matrix (Fin 2) (Fin 2) ℝ, A.IsStrictlyColDiagDominant ∧ ¬ A.IsRowDiagDominant :=
   ⟨Matrix.of ![![(2 : ℝ), -3], ![0, 4]], isStrictlyColDiagDominant_not_row_twoByTwo⟩
 
-/-- Boundary separation witness on `Matrix (Fin 2) (Fin 2) ℝ`: weak row diagonal dominance and
-positive semidefiniteness do not imply strict row diagonal dominance or nonzero determinant. -/
 theorem exists_isRowDiagDominant_not_strict_and_det_eq_zero :
     ∃ A : Matrix (Fin 2) (Fin 2) ℝ,
       A.IsRowDiagDominant ∧ A.PosSemidef ∧ ¬ A.IsStrictlyRowDiagDominant ∧ A.det = 0 :=
   ⟨Matrix.of ![![(1 : ℝ), -1], ![-1, 1]], isRowDiagDominant_and_det_eq_zero_twoByTwo⟩
 
-/-- Taussky separation witness on `Matrix (Fin 3) (Fin 3) ℝ`: there exists a weakly row diagonally
-dominant `3 × 3` real matrix that is neither strictly row nor strictly column diagonally dominant,
-yet is invertible and positive definite. -/
 theorem exists_isRowDiagDominant_not_strict_and_posDef :
     ∃ A : Matrix (Fin 3) (Fin 3) ℝ,
       A.IsRowDiagDominant ∧ ¬ A.IsStrictlyRowDiagDominant ∧ ¬ A.IsStrictlyColDiagDominant ∧

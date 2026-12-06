@@ -21,42 +21,16 @@ preserved Lean 4 `module`/`public`/`@[expose]` visibility boundaries for combina
 
 public import PhysProof.ThirdParty.DeepMind.Chaitin.Coding
 
-/-!
-# Strict Stack-Machine Well-Formedness Recognizers for AST Codes
-
-Builds the strict stack-machine well-formedness recognizers `isFunComb`, `isTermComb`, and
-`isFormulaComb` inside Guard's Basic Recursive Arithmetic `T`, proves internal closure under all
-constructors (including `numComb`) via `dStrictFrame`, and proves meta-level soundness and
-completeness (`evalFun isFunComb c = 0 ↔ ∃ f, codeFun f = c`, and similarly for `Term` and
-`Formula`).
-
-## Main definitions
-
-- `wfTaskTerm`, `wfExpandComb`, `wfStepComb`, `wfFrameComb`
-- `isFunComb`, `isTermComb`, `isFormulaComb`
-
-## Main results
-
-- `dWfStepFrame`
-- `dIsFunZero`, `dIsFunSucc`, `dIsFunLeft`, `dIsFunRight`, `dIsFunPair`, `dIsFunComp`, `dIsFunPrec`
-- `dIsTermZero`, `dIsTermVar`, `dIsTermSucc`, `dIsTermPair`, `dIsTermApp`, `dIsTermNum`
-- `dIsFormEq`, `dIsFormNeg`, `dIsFormImp`
-- `evalFun_isFunComb_eq_zero_iff`, `evalFun_isTermComb_eq_zero_iff`,
-  `evalFun_isFormulaComb_eq_zero_iff`
--/
+/-! Strict Stack-Machine Well-Formedness Recognizers for AST Codes — Builds the strict stack-machine well-formedness recognizers `isFunComb`, `isTermComb`, and. -/
 
 public section
 
 namespace PhysProof.ThirdParty.DeepMind.Chaitin
 
-/-! ### Section 3: Strict Stack Machine for Well-Formed AST Codes -/
-
-/-- Task code for the well-formedness stack: `0` = `Fun`, `1` = `Term`, `2` = `Formula`. -/
 @[expose]
 public def wfTaskTerm (kind : Nat) (c : Term) : Term :=
   consTerm (numeral kind) c
 
-/-- Child-task expansion for `Fun` codes `⟨tag, body⟩`: returns `O` on error or `s delta`. -/
 public def wfFunExpandComb : Fun :=
   abstract2 (.app ifZeroComb (.pair
     (.pair (.app ifZeroComb (.pair (.pair (.succ .zero) .zero) (.var 1)))
@@ -66,7 +40,6 @@ public def wfFunExpandComb : Fun :=
         (.app subComb (.pair (.var 0) (numeral 6))))))
     (.app subComb (.pair (.var 0) (numeral 3)))))
 
-/-- Child-task expansion for `Term` codes `⟨tag, body⟩`: returns `O` on error or `s delta`. -/
 public def wfTermExpandComb : Fun :=
   abstract2 (.app ifZeroComb (.pair
     (.pair (.app ifZeroComb (.pair (.pair (.succ .zero) .zero) (.var 1)))
@@ -86,7 +59,6 @@ public def wfTermExpandComb : Fun :=
         (.app eq0Comb (.pair (.var 0) (numeral 1))))))
     (.var 0)))
 
-/-- Child-task expansion for `Formula` codes `⟨tag, body⟩`: returns `O` on error or `s delta`. -/
 public def wfFormExpandComb : Fun :=
   abstract2 (.app ifZeroComb (.pair
     (.pair (.succ (consTerm (wfTaskTerm 1 (.app .left (.var 1)))
@@ -100,7 +72,6 @@ public def wfFormExpandComb : Fun :=
         (.app eq0Comb (.pair (.var 0) (numeral 3))))))
     (.app eq0Comb (.pair (.var 0) (numeral 2)))))
 
-/-- Single-task expansion combinator `wfExpandComb · task`: returns `O` on error or `s delta`. -/
 public def wfExpandComb : Fun :=
   let kind : Term := .app headComb (.var 0)
   let c : Term := .app tailComb (.var 0)
@@ -117,7 +88,6 @@ public def wfExpandComb : Fun :=
         kind)))
     c))
 
-/-- Helper: `wfExpandComb (wfTaskTerm 0 (tagTerm tag body)) = wfFunExpandComb ⟨k_tag, body⟩`. -/
 public def dWfExpandFun (tag : Nat) (body : Term) :
     Deriv (.eq (.app wfExpandComb (wfTaskTerm 0 (tagTerm tag body)))
       (.app wfFunExpandComb (.pair (numeral tag) body))) := by
@@ -134,7 +104,6 @@ public def dWfExpandFun (tag : Nat) (body : Term) :
     (dEqTrans (dCongApp ifZeroComb (dCongPair (.axRefl _) hK)) (dIfZeroZero _ _))
     (dCongApp wfFunExpandComb hTB)
 
-/-- Helper: `wfExpandComb (wfTaskTerm 1 (tagTerm tag body)) = wfTermExpandComb ⟨k_tag, body⟩`. -/
 public def dWfExpandTerm (tag : Nat) (body : Term) :
     Deriv (.eq (.app wfExpandComb (wfTaskTerm 1 (tagTerm tag body)))
       (.app wfTermExpandComb (.pair (numeral tag) body))) := by
@@ -153,7 +122,6 @@ public def dWfExpandTerm (tag : Nat) (body : Term) :
       (dIfEqTrue hK _ _))
     (dCongApp wfTermExpandComb hTB)
 
-/-- Helper: `wfExpandComb (wfTaskTerm 2 (tagTerm tag body)) = wfFormExpandComb ⟨k_tag, body⟩`. -/
 public def dWfExpandForm (tag : Nat) (body : Term) :
     Deriv (.eq (.app wfExpandComb (wfTaskTerm 2 (tagTerm tag body)))
       (.app wfFormExpandComb (.pair (numeral tag) body))) := by
@@ -175,9 +143,6 @@ public def dWfExpandForm (tag : Nat) (body : Term) :
       (dIfEqFalse hKNe1 _ _) (dIfEqTrue hK _ _))
     (dCongApp wfFormExpandComb hTB)
 
-/-- Strict one-step transition `wfStepComb`:
-maps `O ↦ O`, `s O ↦ O`, and `s (cons task rest) ↦ if wfExpand task = O then O
-else s (append (pred (wfExpand task)) rest)`. -/
 public def wfStepComb : Fun :=
   let w : Term := .app predComb (.var 0)
   let res : Term := .app wfExpandComb (.app headComb w)
@@ -191,19 +156,15 @@ public def wfStepComb : Fun :=
         w)))
     (.var 0)))
 
-/-- `wfStepComb · O = O` in `T`. -/
 public def dWfStepErr : Deriv (.eq (.app wfStepComb .zero) .zero) :=
   dEqTrans (dAbstract _ rfl .zero) (dIfZeroZero _ _)
 
-/-- `wfStepComb · (s O) = O` in `T`. -/
 public def dWfStepDone : Deriv (.eq (.app wfStepComb (.succ .zero)) .zero) :=
   dEqTrans4 (dAbstract _ rfl (.succ .zero))
     (dIfZeroSucc _ _ .zero)
     (dCongApp ifZeroComb (dCongPair (.axRefl _) (dPredSucc .zero)))
     (dIfZeroZero _ _)
 
-/-- One-step reduction of `wfStepComb` on `s (cons task rest)` when
-`wfExpandComb task = s delta`. -/
 public def dWfStepCons (task rest delta : Term)
     (hExp : Deriv (.eq (.app wfExpandComb task) (.succ delta))) :
     Deriv (.eq (.app wfStepComb (.succ (consTerm task rest)))
@@ -224,13 +185,11 @@ public def dWfStepCons (task rest delta : Term)
       (dCongSucc (dCongApp appendComb (dCongPair
         (dEqTrans (dCongApp predComb hRes) (dPredSucc delta)) hTl))))
 
-/-- Stack-framing combinator `wfFrameComb ⟨st, ctx⟩`: appends `ctx` to the work stack. -/
 public def wfFrameComb : Fun :=
   abstract2 (.app ifZeroComb (.pair
     (.pair .zero (.succ (.app appendComb (.pair (.app predComb (.var 0)) (.var 1)))))
     (.var 0)))
 
-/-- `wfFrameComb ⟨s w, ctx⟩ = s (appendComb ⟨w, ctx⟩)` in `T`. -/
 public def dWfFrameState (w ctx : Term) :
     Deriv (.eq (.app wfFrameComb (.pair (.succ w) ctx))
       (.succ (.app appendComb (.pair w ctx)))) :=
@@ -238,7 +197,6 @@ public def dWfFrameState (w ctx : Term) :
     (dIfZeroSucc _ _ w)
     (dCongSucc (dCongApp appendComb (dCongPair (dPredSucc w) (.axRefl ctx))))
 
-/-- Single-step framing property for `wfStepComb` (zero AST case-splitting via `dAppendAssoc`). -/
 public def dWfStepFrame (s ctx : Term) :
     Deriv (.imp (.neg (.eq (.app wfStepComb s) .zero))
       (.eq (.app wfStepComb (.app wfFrameComb (.pair s ctx)))
@@ -337,17 +295,14 @@ public def dWfStepFrame (s ctx : Term) :
       (DerivCtx.congSucc (.ofDeriv (dAppendAssoc delta rest ctx)))
   exact (DerivCtx.eqTrans hStepF (DerivCtx.eqSymm hRHS)).deduct.toDeriv
 
-/-- Well-formedness completion predicate: `iter wfStepComb ⟨init, t⟩ = s O`. -/
 public def wfDonePred : Fun :=
   abstract2 (.app eq0Comb (.pair (.app (iterComb wfStepComb) (.pair (.var 0) (.var 1)))
     (.succ .zero)))
 
-/-- Witness time `wfTimeComb kind c`: least `t < s c` with `iter wfStepComb ⟨s [task], t⟩ = s O`. -/
 public def wfTimeComb (kind : Nat) : Fun :=
   abstract (.app (firstHitComb wfDonePred)
     (.pair (.succ (consTerm (wfTaskTerm kind (.var 0)) .zero)) (.succ (.var 0))))
 
-/-- Helper: `a ≤ b ⊃ a ≠ s b` in `T`. -/
 public def dNeSuccOfLe (a b : Term) :
     Deriv (.imp (.eq (.app subComb (.pair a b)) .zero) (.neg (.eq a (.succ b)))) := by
   let Γ : List Formula := [.eq a (.succ b), .eq (.app subComb (.pair a b)) .zero]
@@ -359,18 +314,13 @@ public def dNeSuccOfLe (a b : Term) :
   exact (DerivCtx.negIntro (DerivCtx.eqTrans (DerivCtx.eqSymm (.ofDeriv hOne)) hSCLe)
     (.succNeZero .zero)).deduct.toDeriv
 
-/-- Parametric AST well-formedness recognizer `isWfComb kind · c` (`O` iff `wfTimeComb kind c ≤ c`,
-equivalently `∃ t ≤ c, iter wfStepComb ⟨s [task kind c], t⟩ = s O`). -/
 public def isWfComb (kind : Nat) : Fun :=
   abstract (.app subComb (.pair (.app (wfTimeComb kind) (.var 0)) (.var 0)))
 
-/-- Well-formed `Fun` code recognizer (`O` iff `∃ f, codeFun f = c`). -/
 public def isFunComb : Fun := isWfComb 0
 
-/-- Well-formed `Term` code recognizer (`O` iff `∃ t, codeTerm t = c`). -/
 public def isTermComb : Fun := isWfComb 1
 
-/-- Well-formed `Formula` code recognizer (`O` iff `∃ A, codeFormula A = c`). -/
 public def isFormulaComb : Fun := isWfComb 2
 
 private theorem numeral_onlyVar0 (n : Nat) : (numeral n).onlyVar0 = true := by
@@ -593,52 +543,42 @@ private def dIsFunBin (tag : Nat) (hlo : 3 < tag) (hhi : tag ≤ 6) (cf cg : Ter
           (.axRefl .zero))))))
   exact dIsWfBinary 0 0 0 (tagTerm tag (.pair cf cg)) cf cg (dSuccAddLeTagPair tag cf cg) hExp
 
-/-- `isFunComb · codeFunZeroTerm = O` in `T`. -/
 public def dIsFunZero : Deriv (.eq (.app isFunComb codeFunZeroTerm) .zero) :=
   dIsFunBase 0 (by decide)
-/-- `isFunComb · codeFunSuccTerm = O` in `T`. -/
 public def dIsFunSucc : Deriv (.eq (.app isFunComb codeFunSuccTerm) .zero) :=
   dIsFunBase 1 (by decide)
-/-- `isFunComb · codeFunLeftTerm = O` in `T`. -/
 public def dIsFunLeft : Deriv (.eq (.app isFunComb codeFunLeftTerm) .zero) :=
   dIsFunBase 2 (by decide)
-/-- `isFunComb · codeFunRightTerm = O` in `T`. -/
 public def dIsFunRight : Deriv (.eq (.app isFunComb codeFunRightTerm) .zero) :=
   dIsFunBase 3 (by decide)
-/-- `isFunComb cf = O ⊃ isFunComb cg = O ⊃ isFunComb (codeFunPairTerm cf cg) = O` in `T`. -/
 public def dIsFunPair (cf cg : Term) :
     Deriv (.imp (.eq (.app isFunComb cf) .zero)
       (.imp (.eq (.app isFunComb cg) .zero) (.eq (.app isFunComb (codeFunPairTerm cf cg)) .zero)))
         :=
   dIsFunBin 4 (by decide) (by decide) cf cg
-/-- `isFunComb cf = O ⊃ isFunComb cg = O ⊃ isFunComb (codeFunCompTerm cf cg) = O` in `T`. -/
 public def dIsFunComp (cf cg : Term) :
     Deriv (.imp (.eq (.app isFunComb cf) .zero)
       (.imp (.eq (.app isFunComb cg) .zero) (.eq (.app isFunComb (codeFunCompTerm cf cg)) .zero)))
         :=
   dIsFunBin 5 (by decide) (by decide) cf cg
-/-- `isFunComb cf = O ⊃ isFunComb cg = O ⊃ isFunComb (codeFunPrecTerm cf cg) = O` in `T`. -/
 public def dIsFunPrec (cf cg : Term) :
     Deriv (.imp (.eq (.app isFunComb cf) .zero)
       (.imp (.eq (.app isFunComb cg) .zero) (.eq (.app isFunComb (codeFunPrecTerm cf cg)) .zero)))
         :=
   dIsFunBin 6 (by decide) (by decide) cf cg
 
-/-- `isTermComb · codeTermZeroTerm = O` in `T`. -/
 public def dIsTermZero : Deriv (.eq (.app isTermComb codeTermZeroTerm) .zero) := by
   have hExp : Deriv (.eq (.app wfExpandComb (wfTaskTerm 1 codeTermZeroTerm)) (.succ .zero)) :=
     dEqTrans4 (dWfExpandTerm 0 .zero) (dAbstract2 _ rfl .zero .zero)
       (dIfZeroZero _ _) (dIfZeroZero (.succ .zero) .zero)
   exact dIsWfLeaf 1 codeTermZeroTerm (.pair .zero .zero) rfl hExp
 
-/-- `isTermComb · (codeTermVarTerm v) = O` in `T`. -/
 public def dIsTermVar (v : Term) : Deriv (.eq (.app isTermComb (codeTermVarTerm v)) .zero) := by
   have hExp : Deriv (.eq (.app wfExpandComb (wfTaskTerm 1 (codeTermVarTerm v))) (.succ .zero)) :=
     dEqTrans4 (dWfExpandTerm 1 v) (dAbstract2 _ rfl (numeral 1) v)
       (dIfZeroSucc _ _ .zero) (dIfEqTrue (.axRefl (numeral 1)) _ _)
   exact dIsWfLeaf 1 (codeTermVarTerm v) (.pair (numeral 1) v) rfl hExp
 
-/-- `isTermComb ct = O ⊃ isTermComb (codeTermSuccTerm ct) = O` in `T`. -/
 public def dIsTermSucc (ct : Term) :
     Deriv (.imp (.eq (.app isTermComb ct) .zero)
       (.eq (.app isTermComb (codeTermSuccTerm ct)) .zero)) := by
@@ -650,7 +590,6 @@ public def dIsTermSucc (ct : Term) :
       (dIfEqTrue (.axRefl (numeral 2)) _ _)
   exact dIsWfUnary 1 1 (codeTermSuccTerm ct) ct (dSuccLeTagTerm 2 ct) hExp
 
-/-- `isTermComb c₁ = O ⊃ isTermComb c₂ = O ⊃ isTermComb (codeTermPairTerm c₁ c₂) = O` in `T`. -/
 public def dIsTermPair (c₁ c₂ : Term) :
     Deriv (.imp (.eq (.app isTermComb c₁) .zero)
       (.imp (.eq (.app isTermComb c₂) .zero)
@@ -667,7 +606,6 @@ public def dIsTermPair (c₁ c₂ : Term) :
             (.axRefl .zero)))))))
   exact dIsWfBinary 1 1 1 (codeTermPairTerm c₁ c₂) c₁ c₂ (dSuccAddLeTagPair 3 c₁ c₂) hExp
 
-/-- `isFunComb cf = O ⊃ isTermComb ct = O ⊃ isTermComb (codeTermAppTerm cf ct) = O` in `T`. -/
 public def dIsTermApp (cf ct : Term) :
     Deriv (.imp (.eq (.app isFunComb cf) .zero)
       (.imp (.eq (.app isTermComb ct) .zero)
@@ -685,7 +623,6 @@ public def dIsTermApp (cf ct : Term) :
             (.axRefl .zero)))))))
   exact dIsWfBinary 1 0 1 (codeTermAppTerm cf ct) cf ct (dSuccAddLeTagPair 4 cf ct) hExp
 
-/-- Every numeral code `numComb · x` is a well-formed term code inside `T`. -/
 public def dIsTermNum (x : Term) :
     Deriv (.eq (.app isTermComb (.app numComb x)) .zero) := by
   let A : Formula := .eq (.app isTermComb (.app numComb (.var 0))) .zero
@@ -696,7 +633,6 @@ public def dIsTermNum (x : Term) :
         (.mp (.ofDeriv (dIsTermSucc (.app numComb (.var 0)))) .hyp0)
   exact hInd.subst 0 x
 
-/-- `isTermComb c₁ = O ⊃ isTermComb c₂ = O ⊃ isFormulaComb (codeFormEqTerm c₁ c₂) = O` in `T`. -/
 public def dIsFormEq (c₁ c₂ : Term) :
     Deriv (.imp (.eq (.app isTermComb c₁) .zero)
       (.imp (.eq (.app isTermComb c₂) .zero)
@@ -710,7 +646,6 @@ public def dIsFormEq (c₁ c₂ : Term) :
             (.axRefl .zero)))))))
   exact dIsWfBinary 2 1 1 (codeFormEqTerm c₁ c₂) c₁ c₂ (dSuccAddLeTagPair 2 c₁ c₂) hExp
 
-/-- `isFormulaComb cA = O ⊃ isFormulaComb (codeFormNegTerm cA) = O` in `T`. -/
 public def dIsFormNeg (cA : Term) :
     Deriv (.imp (.eq (.app isFormulaComb cA) .zero)
       (.eq (.app isFormulaComb (codeFormNegTerm cA)) .zero)) := by
@@ -721,7 +656,6 @@ public def dIsFormNeg (cA : Term) :
       (dIfEqTrue (.axRefl (numeral 3)) _ _)
   exact dIsWfUnary 2 2 (codeFormNegTerm cA) cA (dSuccLeTagTerm 3 cA) hExp
 
-/-- `isFormulaComb cA = O ⊃ isFormulaComb cB = O ⊃ isFormulaComb (codeFormImpTerm cA cB) = O`. -/
 public def dIsFormImp (cA cB : Term) :
     Deriv (.imp (.eq (.app isFormulaComb cA) .zero)
       (.imp (.eq (.app isFormulaComb cB) .zero)
@@ -737,9 +671,6 @@ public def dIsFormImp (cA cB : Term) :
             (.axRefl .zero)))))))
   exact dIsWfBinary 2 2 2 (codeFormImpTerm cA cB) cA cB (dSuccAddLeTagPair 4 cA cB) hExp
 
-/-! ### Section 4: Meta-Level Soundness & Completeness of AST Recognizers -/
-
-/-- Every valid `Fun` code is accepted by `isFunComb`. -/
 public theorem evalFun_isFunComb_codeFun (f : Fun) :
     evalFun isFunComb (codeFun f) = 0 := by
   induction f with
@@ -774,7 +705,6 @@ public theorem evalFun_isFunComb_codeFun (f : Fun) :
     rw [codeFun_prec, tagCode_eq]
     exact h ihf ihg
 
-/-- Every valid `Term` code is accepted by `isTermComb`. -/
 public theorem evalFun_isTermComb_codeTerm (t : Term) :
     evalFun isTermComb (codeTerm t) = 0 := by
   induction t with
@@ -804,7 +734,6 @@ public theorem evalFun_isTermComb_codeTerm (t : Term) :
     rw [codeTerm_app, tagCode_eq]
     exact h (evalFun_isFunComb_codeFun f) ih
 
-/-- Every valid `Formula` code is accepted by `isFormulaComb`. -/
 public theorem evalFun_isFormulaComb_codeFormula (A : Formula) :
     evalFun isFormulaComb (codeFormula A) = 0 := by
   induction A with
@@ -1196,7 +1125,6 @@ private theorem isWfComb_sound (kind c : Nat) (h : evalFun (isWfComb kind) c = 0
     simpa only [encodeList_cons, encodeList_nil, consCode_eq] using hRun
   exact wfIter_sound _ [consCode kind c] hRun' (consCode kind c) (by simp)
 
-/-- Meta-level exact characterization of `isFunComb`. -/
 public theorem evalFun_isFunComb_eq_zero_iff (c : Nat) :
     evalFun isFunComb c = 0 ↔ ∃ f : Fun, codeFun f = c := by
   constructor
@@ -1208,7 +1136,6 @@ public theorem evalFun_isFunComb_eq_zero_iff (c : Nat) :
   · rintro ⟨f, rfl⟩
     exact evalFun_isFunComb_codeFun f
 
-/-- Meta-level exact characterization of `isTermComb`. -/
 public theorem evalFun_isTermComb_eq_zero_iff (c : Nat) :
     evalFun isTermComb c = 0 ↔ ∃ t : Term, codeTerm t = c := by
   constructor
@@ -1220,7 +1147,6 @@ public theorem evalFun_isTermComb_eq_zero_iff (c : Nat) :
   · rintro ⟨t, rfl⟩
     exact evalFun_isTermComb_codeTerm t
 
-/-- Meta-level exact characterization of `isFormulaComb`. -/
 public theorem evalFun_isFormulaComb_eq_zero_iff (c : Nat) :
     evalFun isFormulaComb c = 0 ↔ ∃ A : Formula, codeFormula A = c := by
   constructor

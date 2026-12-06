@@ -1,15 +1,14 @@
 import PhysProof.Physics.QFT.FreeField.TubeDensity.Defs
 import PhysProof.Physics.QFT.FreeField.FreeScalarKleinGordonRegularization
 
+/-! Free Quantum Field Theory: Transmutation — Formalizes `fubini_core`, `space_gaussian`, `time_gaussian`, `regularizedCoefficient_transmutation`. -/
+
 noncomputable section
 open MeasureTheory
 
 namespace PhysProof.TubeDensity
 open FreeScalarKleinGordonRegularization
 
-/-! The exact Gaussian transmutation law for the actual regularized coefficient. -/
-
-/-- Fubini core: a real integrable weight against the real part of a phase-times-`A` integral. -/
 theorem fubini_core {X P : Type*} [MeasurableSpace X] [MeasurableSpace P]
     {ν : Measure X} [SFinite ν] {μ : Measure P} [SFinite μ]
     {w : X → ℝ} (hw : Integrable w ν) {ph : X × P → ℂ} (hph : Measurable ph)
@@ -50,7 +49,6 @@ theorem fubini_core {X P : Type*} [MeasurableSpace X] [MeasurableSpace P]
     sub_zero] at hre
   exact hre
 
-/-- The space Gaussian transform of a plane wave. -/
 theorem space_gaussian (l : ℝ) (hl : 0 < l) (c p : E3) (w₀ : ℝ) :
     ∫ x : E3, ((Real.exp (-l * ‖x - c‖ ^ 2) : ℝ) : ℂ) *
         Complex.exp (((2 * Real.pi * (w₀ + inner ℝ p x) : ℝ) : ℂ) * Complex.I) =
@@ -86,7 +84,6 @@ theorem space_gaussian (l : ℝ) (hl : 0 < l) (c p : E3) (w₀ : ℝ) :
   push_cast
   ring
 
-/-- The time Gaussian transform of a plane wave. -/
 theorem time_gaussian (l : ℝ) (hl : 0 < l) (ω w₀ : ℝ) :
     ∫ τ : ℝ, ((Real.exp (-l * τ ^ 2) : ℝ) : ℂ) *
         Complex.exp (((2 * Real.pi * (ω * τ + w₀) : ℝ) : ℂ) * Complex.I) =
@@ -165,7 +162,6 @@ theorem regularizedCoefficient_transmutation (m : ℝ) (hm : 0 < m)
     (fun z => by rw [Complex.norm_exp_ofReal_mul_I]) hA
   simp only [hu]
   rw [hL, hR]
-  -- the two shell integrands agree up to the scalar
   have hpt : ∀ p : E3,
       (∫ x : E3, ((Real.exp (-l * ‖x - c‖ ^ 2) : ℝ) : ℂ) * Complex.exp (((2 * Real.pi *
         (onShellEnergy m hm p * t + inner ℝ p x) : ℝ) : ℂ) * Complex.I)) * A p =
@@ -210,7 +206,5 @@ theorem regularizedCoefficient_transmutation (m : ℝ) (hm : 0 < m)
           (onShellEnergy m hm p * (t + τ) + inner ℝ p c) : ℝ) : ℂ) * Complex.I)) * A p ∂μ) =
       _ from rfl]
   rw [Complex.re_ofReal_mul]
-
-#print axioms regularizedCoefficient_transmutation
 
 end PhysProof.TubeDensity

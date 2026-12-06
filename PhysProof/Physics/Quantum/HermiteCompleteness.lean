@@ -1,138 +1,3 @@
-/- @dashboard
-id: hermite_completeness
-label: Hermite completeness
-phase: 3
-difficulty: hard
-status: done
-blocks:
-blockedBy: harmonic_osc
-desc: The Hermite functions phi_n of HarmonicOscillator.lean (the ladder-built oscillator eigenfunctions) form a Hilbert basis of L2(R, C) for Lebesgue measure. Proved: phi_n is in L2 (hermiteFunction_memLp_two), the L2 classes hermiteL2 n are orthonormal, x^k e^{-x^2/2} lies in span{phi_0..phi_k} (pow_mul_gaussian_mem_span), an L2 function orthogonal to every phi_n is 0 (eq_zero_of_forall_inner_hermite_eq_zero), hence hermiteBasis : HilbertBasis N C (L2(R)) with hermiteBasis n = hermiteL2 n, the expansion f = sum <phi_n, f> phi_n in L2 and Parseval. The analytic core (moments to Fourier transform by dominated convergence, Fourier uniqueness for L1 via characteristic functions) is proved here, not assumed.
-relevance: The oscillator eigenfunctions span every square-integrable wave function on the line, so the number-operator eigenbasis is a genuine orthonormal basis of the single-mode Hilbert space. Each free-field momentum mode is such an oscillator, so this is the one-mode completeness statement behind Fock-space constructions.
-diffRationale: Orthonormality was already in the tree. Completeness needs analysis: the polynomial span from the three-term recurrence, an exchange of a power series with an integral (dominated convergence with an exponential-moment bound from Young's inequality), and Fourier uniqueness for integrable functions, built from Mathlib's Measure.ext_of_charFun on positive and negative parts.
-ref: Reed & Simon, Methods of Modern Mathematical Physics I, Sec. V.3 (the citation HarmonicOscillator.lean uses); Thangavelu, Lectures on Hermite and Laguerre expansions, Ch. 1
-url: https://en.wikipedia.org/wiki/Hermite_polynomials#Hermite_functions
-links:
-  - Hermite functions (Wikipedia) | https://en.wikipedia.org/wiki/Hermite_polynomials#Hermite_functions | wiki
-  - Reed & Simon, Methods of Modern Mathematical Physics I | https://doi.org/10.1016/B978-0-12-585001-8.X5001-6 | textbook
-  - Thangavelu, Lectures on Hermite and Laguerre expansions | https://doi.org/10.2307/j.ctv10crg8w | textbook
-  - Mathlib: HilbertBasis | https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/InnerProductSpace/l2Space.html | mathlib
-integrity: 100
-findings: 0
-contagion: 0
-auditDate: 2026-11-15
----
-# Hermite functions form a Hilbert basis of `L²(ℝ)`
-
-`HarmonicOscillator.lean` defines the Hermite functions `hermiteFunction n`
-recursively by the creation operator (`φ₀(x) = π^{-1/4} e^{-x²/2}`,
-`φ_{n+1} = a†φ_n / √(n+1)`) and proves they are orthonormal as integrals
-(`hermiteFunction_orthonormal`). Its module header also calls them an orthonormal
-basis of `L²(ℝ)`; no theorem there proves completeness. This module proves it.
-
-## What is proved
-
-All statements concern `L²(ℝ, ℂ)` with Lebesgue measure, `Lp ℂ 2 (volume : Measure ℝ)`,
-and the in-tree `hermiteFunction` (unit oscillator frequency, `ℏ = m = ω = 1`).
-
-* `hermiteFunction_memLp_two` — each `φ_n` is square integrable. The proof uses the
-  in-tree normalization `∫ conj(φ_n) φ_n = 1`: Lean's Bochner integral of a
-  non-integrable function is `0`, so a value `1` forces integrability of `|φ_n|²`.
-* `hermiteL2 n` — the class of `φ_n` in `L²`; `hermiteL2_coeFn` says it agrees with
-  `φ_n` a.e.; `inner_hermiteL2` writes the `L²` inner product as the integral;
-  `orthonormal_hermiteL2` — the family is orthonormal in `L²`.
-* `pow_mul_gaussian_mem_span` — `x^k e^{-x²/2}` lies in the complex span of
-  `φ₀, …, φ_k`, as functions `ℝ → ℂ` (exact pointwise identity, not a.e.). The proof
-  uses `φ₁ = √2 x φ₀` (from `φ₀' = -x φ₀`, re-derived here because the in-tree lemma
-  is private) and the public three-term recurrence `hermiteFunction_three_term_succ`.
-* `HermiteCompleteness.ae_eq_zero_of_fourier` — Fourier uniqueness on `L¹(ℝ)`: an
-  integrable `g : ℝ → ℂ` with `∫ e^{itx} g(x) dx = 0` for every real `t` is `0` a.e.
-  Proved from Mathlib's `Measure.ext_of_charFun` applied to the finite measures with
-  densities `max(u, 0)` and `max(-u, 0)` for `u = Re g` and `u = Im g`.
-* `HermiteCompleteness.fourier_eq_zero_of_moments` — the series/integral exchange:
-  if `g` is a.e. strongly measurable, `e^{c|x|} |g(x)|` is integrable for every real
-  `c`, and every moment `∫ x^k g(x) dx` is `0`, then `∫ e^{itx} g(x) dx = 0` for every
-  `t`. Proved by `hasSum_integral_of_dominated_convergence` with the summable bound
-  `|tx|^k / k! · |g(x)|`, whose sum `e^{|t||x|} |g(x)|` is integrable by hypothesis.
-* `HermiteCompleteness.integrable_exp_mul_norm_gaussian` — for `f ∈ L²` and every
-  real `c`, `e^{c|x|} |f(x)| e^{-x²/2}` is integrable (Young's inequality
-  `ab ≤ (a² + b²)/2` and `2c|x| - x² ≤ 2c² - x²/2`).
-* `eq_zero_of_forall_inner_hermite_eq_zero` — completeness: `f ∈ L²` with
-  `⟪φ_n, f⟫ = 0` for **every** `n` is `0`.
-* `hermiteBasis : HilbertBasis ℕ ℂ (Lp ℂ 2 volume)` with `hermiteBasis_apply`
-  (`⇑hermiteBasis = hermiteL2`), `hermiteBasis_repr_apply` (the coefficients are
-  `⟪φ_n, f⟫`), `hasSum_hermite_expansion` (`f = Σ ⟪φ_n, f⟫ φ_n` in `L²`),
-  `hasSum_hermite_parseval` (`Σ ⟪f, φ_n⟫⟪φ_n, g⟫ = ⟪f, g⟫`) and
-  `dense_span_hermiteL2`.
-
-## Controls (`HermiteControls`)
-
-* `tail_not_complete` — the mutant with `n = 0` dropped is false: the shifted family
-  `n ↦ hermiteL2 (n + 1)` is orthonormal (`tail_orthonormal`), yet `hermiteL2 0` is a
-  nonzero vector orthogonal to all of it. So orthonormality alone (what the tree had)
-  does not give a basis, and the hypothesis "for every `n`" in
-  `eq_zero_of_forall_inner_hermite_eq_zero` cannot be weakened to `n ≥ 1`.
-* `fourier_uniqueness_fails_without_integrable` — dropping `Integrable g` from Fourier
-  uniqueness is false in Lean: the constant `1` has `∫ e^{itx} · 1 dx = 0` for every
-  `t` (the integrand is not integrable, so Lean returns `0`), yet `1` is not `0` a.e.
-* Positive instances: `x e^{-x²/2}` and `x² e^{-x²/2}` in the spans of `{φ₀, φ₁}` and
-  `{φ₀, φ₁, φ₂}`; the coefficient of `φ_n` in `φ_n` is `1`; the vector `hermiteL2 0`
-  is nonzero (so the basis is not a statement about a trivial space).
-
-## What is not proved
-
-* Nothing here identifies the spectrum of a self-adjoint oscillator Hamiltonian on
-  `L²(ℝ)`; `HO_Hamiltonian` in the tree is a map on functions `ℝ → ℂ`, not an
-  operator on `Lp`. Completeness is the ingredient such a statement would use, but
-  the operator-theoretic statement (pure point spectrum `{n + 1/2}`) is not made here.
-* The Hermite isomorphism `𝓢(ℝ) ≅ s` (rapid decay of Hermite coefficients of Schwartz
-  functions, needed for white noise on `𝓢'(ℝ)`) is not proved here; this module gives
-  only the `L²` basis.
-* No explicit formula `φ_n = (2^n n! √π)^{-1/2} H_n e^{-x²/2}` relating
-  `hermiteFunction` to Mathlib's `Polynomial.hermite` is proved; the span lemma uses
-  only the recurrence.
-* Only one dimension, unit frequency, Lebesgue measure.
-* Vanishing moments alone do not force `g = 0`: there are nonzero integrable functions
-  on `(0, ∞)` with every moment zero (Stieltjes' lognormal example). The
-  exponential-moment hypothesis of `fourier_eq_zero_of_moments` rules them out and is
-  what makes the series/integral exchange valid. That counterexample is not
-  formalized here.
-* The header of `HarmonicOscillator.lean` (line 41, "forming an ONB of L^2(R)") is now
-  backed by `hermiteBasis`; this module does not edit that file.
-
-## References
-
-* Reed & Simon, *Methods of Modern Mathematical Physics I*, Sec. V.3 (the citation
-  `HarmonicOscillator.lean` gives for the Hermite basis of `L²(ℝ)`).
-* S. Thangavelu, *Lectures on Hermite and Laguerre Expansions*, Ch. 1.
--/
-
-/- PLAIN
-Every possible wave shape a particle on a line can have, as long as its total probability is finite, can be built by stacking the oscillator's standing waves, one per energy rung, with the right amounts of each. The proof works by elimination: if some shape had no overlap with any rung, it would have no overlap with "polynomial times bell curve" either, and then its frequency spectrum would be flat zero; a shape with no frequencies at all is nothing. So no shape escapes the ladder.
-confidence: 72
-breaks: "Stacking" hides that the sum is an infinite series converging in the L2 (mean-square) sense, not pointwise; "no frequencies" stands for a vanishing Fourier transform of the shape times a Gaussian, and the step from vanishing moments to vanishing Fourier transform needs the Gaussian's fast decay, which the picture does not show.
-<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-  <line x1="8" y1="66" x2="72" y2="66" stroke="var(--text2)"/>
-  <path d="M10 66 C 28 66, 32 46, 40 46 C 48 46, 52 66, 70 66" stroke="var(--green)"/>
-  <path d="M10 56 C 24 56, 30 40, 36 48 C 42 56, 46 38, 52 44 C 58 50, 62 56, 70 56" stroke="var(--green)" stroke-width="1.2"/>
-  <path d="M10 46 C 20 46, 26 30, 32 38 C 38 46, 42 26, 48 34 C 54 42, 58 34, 70 46" stroke="var(--green)" stroke-width="1"/>
-  <path d="M14 22 C 26 10, 40 30, 52 16 C 58 10, 64 14, 68 18" stroke="var(--amber)" stroke-width="2"/>
-  <line x1="40" y1="24" x2="40" y2="32" stroke="var(--amber)"/>
-  <polyline points="37,29 40,32 43,29" stroke="var(--amber)"/>
-</svg>
--/
-
-/- REFERENCES
-TEXTBOOK: Reed & Simon, Methods of Modern Mathematical Physics, Vol. I
-  url: https://doi.org/10.1016/B978-0-12-585001-8.X5001-6
-  doi: 10.1016/B978-0-12-585001-8.X5001-6
-  "Sec. V.3: Hermite functions on the line (the section HarmonicOscillator.lean cites for the Hermite basis of L^2(R))"
-
-TEXTBOOK: Thangavelu, Lectures on Hermite and Laguerre expansions
-  url: https://doi.org/10.2307/j.ctv10crg8w
-  doi: 10.2307/j.ctv10crg8w
-  "Ch. 1: Hermite functions and Hermite expansions on the line"
--/
-
 import PhysProof.Physics.Quantum.HarmonicOscillator
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.MeasureTheory.Function.L2Space
@@ -144,15 +9,12 @@ import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-open MeasureTheory Complex
+/-! Hermite completeness — The Hermite functions phi_n of HarmonicOscillator.lean (the ladder-built oscillator eigenfunctions) form a Hilbert basis of L2(R, C) for Lebesgue measure. -/
 
-/-! ### `φ_n` in `L²` and orthonormality of the `L²` classes -/
+open MeasureTheory Complex
 
 namespace PhysProof
 
-/-- `|φ_n|²` is integrable. The in-tree normalization says `∫ conj(φ_n) φ_n = 1`;
-Lean's Bochner integral of a non-integrable function is `0`, so the integrand is
-integrable, and it equals `‖φ_n‖²`. -/
 theorem hermiteFunction_integrable_normSq (n : ℕ) :
     Integrable (fun x : ℝ => ‖hermiteFunction n x‖ ^ 2) := by
   have h := hermiteFunction_orthonormal n n
@@ -168,24 +30,19 @@ theorem hermiteFunction_integrable_normSq (n : ℕ) :
   exact h2.re.congr (Filter.Eventually.of_forall fun x => by
     simp only [RCLike.re_to_complex, Complex.ofReal_re])
 
-/-- Each Hermite function is square integrable on `ℝ`. -/
 theorem hermiteFunction_memLp_two (n : ℕ) :
     MemLp (hermiteFunction n) 2 (volume : Measure ℝ) :=
   (memLp_two_iff_integrable_sq_norm
     (hermiteFunction_smooth n).continuous.aestronglyMeasurable).2
     (hermiteFunction_integrable_normSq n)
 
-/-- The `n`-th Hermite function as an element of `L²(ℝ, ℂ)`. -/
 noncomputable def hermiteL2 (n : ℕ) : Lp ℂ 2 (volume : Measure ℝ) :=
   (hermiteFunction_memLp_two n).toLp (hermiteFunction n)
 
-/-- The `L²` class `hermiteL2 n` agrees with `hermiteFunction n` almost everywhere. -/
 theorem hermiteL2_coeFn (n : ℕ) :
     (hermiteL2 n : ℝ → ℂ) =ᵐ[volume] hermiteFunction n :=
   (hermiteFunction_memLp_two n).coeFn_toLp
 
-/-- The `L²` inner product of two Hermite classes is the integral
-`∫ conj(φ_m) φ_n`. -/
 theorem inner_hermiteL2 (m n : ℕ) :
     inner ℂ (hermiteL2 m) (hermiteL2 n) =
       ∫ x : ℝ, starRingEnd ℂ (hermiteFunction m x) * hermiteFunction n x := by
@@ -194,7 +51,6 @@ theorem inner_hermiteL2 (m n : ℕ) :
   filter_upwards [hermiteL2_coeFn m, hermiteL2_coeFn n] with x hm hn
   rw [hm, hn, RCLike.inner_apply, mul_comm]
 
-/-- The Hermite classes are orthonormal in `L²(ℝ, ℂ)`. -/
 theorem orthonormal_hermiteL2 : Orthonormal ℂ hermiteL2 := by
   rw [orthonormal_iff_ite]
   intro m n
@@ -202,12 +58,8 @@ theorem orthonormal_hermiteL2 : Orthonormal ℂ hermiteL2 := by
 
 end PhysProof
 
-/-! ### Polynomial structure: `x^k e^{-x²/2}` in the span of `φ₀, …, φ_k` -/
-
 namespace PhysProof.HermiteCompleteness
 
-/-- Multiplication by the coordinate, `ψ ↦ (x ↦ x ψ(x))`, as a `ℂ`-linear map on
-functions `ℝ → ℂ`. -/
 def mulX : (ℝ → ℂ) →ₗ[ℂ] (ℝ → ℂ) where
   toFun ψ x := (x : ℂ) * ψ x
   map_add' ψ χ := by funext x; simp [mul_add]
@@ -215,12 +67,10 @@ def mulX : (ℝ → ℂ) →ₗ[ℂ] (ℝ → ℂ) where
 
 theorem mulX_apply (ψ : ℝ → ℂ) (x : ℝ) : mulX ψ x = (x : ℂ) * ψ x := rfl
 
-/-- The ground state as a closed formula (the defining equation of `hermiteFunction 0`). -/
 theorem hermiteFunction_zero_eq :
     hermiteFunction 0 = fun y : ℝ =>
       ((Real.pi ^ (-(1 : ℝ) / 4) : ℝ) : ℂ) * Complex.exp (-((y : ℂ) ^ 2 / 2)) := rfl
 
-/-- `φ₀' = -x φ₀`. (The in-tree version `hermiteFunction_zero_deriv` is private.) -/
 theorem hasDerivAt_hermiteFunction_zero (x : ℝ) :
     HasDerivAt (hermiteFunction 0) (-(x : ℂ) * hermiteFunction 0 x) x := by
   have h2 : HasDerivAt (fun y : ℝ => -((y : ℂ) ^ 2 / 2))
@@ -232,7 +82,6 @@ theorem hasDerivAt_hermiteFunction_zero (x : ℝ) :
   push_cast
   ring
 
-/-- `φ₁ = √2 x φ₀`. -/
 theorem hermiteFunction_one_eq (x : ℝ) :
     hermiteFunction 1 x = (Real.sqrt 2 : ℂ) * (x : ℂ) * hermiteFunction 0 x := by
   have hd : deriv (hermiteFunction 0) x = -(x : ℂ) * hermiteFunction 0 x :=
@@ -252,7 +101,6 @@ theorem hermiteFunction_one_eq (x : ℝ) :
   linear_combination (-(x : ℂ) * hermiteFunction 0 x) * Complex.I_sq -
     (x : ℂ) * hermiteFunction 0 x * hs2
 
-/-- `x φ₀ = φ₁ / √2`. -/
 theorem mulX_hermiteFunction_zero :
     mulX (hermiteFunction 0) = ((Real.sqrt 2 : ℂ)⁻¹) • hermiteFunction 1 := by
   funext x
@@ -262,8 +110,6 @@ theorem mulX_hermiteFunction_zero :
     exact_mod_cast this.ne'
   field_simp
 
-/-- `x φ_{n+1} = (√(n+1) φ_n + √(n+2) φ_{n+2}) / √2`, from the in-tree three-term
-recurrence. -/
 theorem mulX_hermiteFunction_succ (n : ℕ) :
     mulX (hermiteFunction (n + 1)) =
       ((Real.sqrt (↑(n + 1) : ℝ) / Real.sqrt 2 : ℝ) : ℂ) • hermiteFunction n +
@@ -278,7 +124,6 @@ theorem mulX_hermiteFunction_succ (n : ℕ) :
   field_simp
   linear_combination -h
 
-/-- Multiplication by `x` maps `span{φ₀, …, φ_k}` into `span{φ₀, …, φ_{k+1}}`. -/
 theorem mulX_mem_span_succ (k : ℕ) {ψ : ℝ → ℂ}
     (hψ : ψ ∈ Submodule.span ℂ (hermiteFunction '' Set.Iic k)) :
     mulX ψ ∈ Submodule.span ℂ (hermiteFunction '' Set.Iic (k + 1)) := by
@@ -308,8 +153,6 @@ namespace PhysProof
 
 open HermiteCompleteness
 
-/-- `x^k e^{-x²/2}` is a complex linear combination of `φ₀, …, φ_k`, as an exact
-identity of functions `ℝ → ℂ`. -/
 theorem pow_mul_gaussian_mem_span (k : ℕ) :
     (fun x : ℝ => (x : ℂ) ^ k * Complex.exp (-((x : ℂ) ^ 2 / 2))) ∈
       Submodule.span ℂ (hermiteFunction '' Set.Iic k) := by
@@ -335,8 +178,6 @@ theorem pow_mul_gaussian_mem_span (k : ℕ) :
 
 end PhysProof
 
-/-! ### Fourier uniqueness on `L¹(ℝ)` -/
-
 namespace PhysProof.HermiteCompleteness
 
 theorem norm_cexp_mul_I (t x : ℝ) : ‖Complex.exp (t * x * Complex.I)‖ = 1 := by
@@ -348,8 +189,6 @@ theorem integrable_cexp_mul {g : ℝ → ℂ} (hg : Integrable g) (t : ℝ) :
     hg.aestronglyMeasurable) (Filter.Eventually.of_forall fun x => ?_)
   rw [norm_mul, norm_cexp_mul_I, one_mul]
 
-/-- The characteristic function of `volume.withDensity (ofReal ∘ u)` is the Fourier
-integral of the positive part `max(u, 0)`. -/
 theorem charFun_withDensity_ofReal {u : ℝ → ℝ} (hu : AEMeasurable u) (t : ℝ) :
     charFun ((volume : Measure ℝ).withDensity (fun x => ENNReal.ofReal (u x))) t =
       ∫ x : ℝ, Complex.exp (t * x * Complex.I) * ((max (u x) 0 : ℝ) : ℂ) := by
@@ -359,10 +198,6 @@ theorem charFun_withDensity_ofReal {u : ℝ → ℝ} (hu : AEMeasurable u) (t : 
   simp only
   rw [ENNReal.toReal_ofReal', Complex.real_smul, mul_comm]
 
-/-- Fourier uniqueness for real integrable functions: if `∫ e^{itx} h(x) dx = 0`
-for every real `t`, then `h = 0` a.e. The finite measures with densities
-`max(h, 0)` and `max(-h, 0)` have the same characteristic function, so they are
-equal (`Measure.ext_of_charFun`), and then the densities agree a.e. -/
 theorem ae_eq_zero_of_fourier_real {h : ℝ → ℝ} (hint : Integrable h)
     (hF : ∀ t : ℝ, ∫ x : ℝ, Complex.exp (t * x * Complex.I) * (h x : ℂ) = 0) :
     h =ᵐ[volume] 0 := by
@@ -406,9 +241,6 @@ theorem ae_eq_zero_of_fourier_real {h : ℝ → ℝ} (hint : Integrable h)
   · rw [ENNReal.ofReal_eq_zero.2 (by linarith : -h x ≤ 0), ENNReal.ofReal_eq_zero] at hx
     linarith
 
-/-- Fourier uniqueness on `L¹(ℝ, ℂ)`: an integrable `g` with `∫ e^{itx} g(x) dx = 0`
-for every real `t` is `0` almost everywhere. Reduces to the real case for `Re g`
-and `Im g`, using `t ↦ -t` and complex conjugation. -/
 theorem ae_eq_zero_of_fourier {g : ℝ → ℂ} (hint : Integrable g)
     (hF : ∀ t : ℝ, ∫ x : ℝ, Complex.exp (t * x * Complex.I) * g x = 0) :
     g =ᵐ[volume] 0 := by
@@ -449,12 +281,6 @@ theorem ae_eq_zero_of_fourier {g : ℝ → ℂ} (hint : Integrable g)
   filter_upwards [hre, him] with x h1 h2
   exact Complex.ext h1 h2
 
-/-! ### From vanishing moments to a vanishing Fourier transform -/
-
-/-- The series/integral exchange. If `e^{c|x|} |g(x)|` is integrable for every real
-`c` and every moment `∫ x^k g(x) dx` vanishes, then `∫ e^{itx} g(x) dx = 0` for every
-real `t`. Dominated convergence for the series `e^{itx} = Σ (itx)^k / k!` with the
-summable bound `|tx|^k / k! · |g(x)|`, whose sum `e^{|t||x|} |g(x)|` is integrable. -/
 theorem fourier_eq_zero_of_moments {g : ℝ → ℂ} (hg : AEStronglyMeasurable g volume)
     (hexp : ∀ c : ℝ, Integrable (fun x : ℝ => Real.exp (c * |x|) * ‖g x‖))
     (hmom : ∀ k : ℕ, ∫ x : ℝ, (x : ℂ) ^ k * g x = 0) (t : ℝ) :
@@ -496,9 +322,6 @@ theorem cexp_neg_sq_half_eq (x : ℝ) :
     Complex.exp (-((x : ℂ) ^ 2 / 2)) = ((Real.exp (-(x ^ 2 / 2)) : ℝ) : ℂ) := by
   rw [Complex.ofReal_exp]; push_cast; rfl
 
-/-- For `f ∈ L²` and every real `c`, `e^{c|x|} |conj(f(x)) e^{-x²/2}|` is integrable:
-`ab ≤ (a² + b²)/2` with `a = |f(x)|`, `b = e^{c|x| - x²/2}`, and
-`b² ≤ e^{2c²} e^{-x²/2}`. -/
 theorem integrable_exp_mul_norm_gaussian {f : ℝ → ℂ} (hf : MemLp f 2 volume) (c : ℝ) :
     Integrable (fun x : ℝ =>
       Real.exp (c * |x|) * ‖starRingEnd ℂ (f x) * Complex.exp (-((x : ℂ) ^ 2 / 2))‖) := by
@@ -527,9 +350,6 @@ theorem integrable_exp_mul_norm_gaussian {f : ℝ → ℂ} (hf : MemLp f 2 volum
       _ ≤ (a ^ 2 + Real.exp (2 * c ^ 2) * Real.exp (-(1 / 2) * x ^ 2)) / 2 := by linarith
       _ = _ := rfl
 
-/-! ### Orthogonality to every `φ_n` kills every Gaussian moment -/
-
-/-- For `f ∈ L²`, `conj(f) φ_n` is integrable and its integral is `⟪f, φ_n⟫`. -/
 theorem integral_conj_mul_hermite (f : Lp ℂ 2 (volume : Measure ℝ)) (n : ℕ) :
     Integrable (fun x : ℝ => starRingEnd ℂ (f x) * hermiteFunction n x) ∧
       ∫ x : ℝ, starRingEnd ℂ (f x) * hermiteFunction n x = inner ℂ f (hermiteL2 n) := by
@@ -540,8 +360,6 @@ theorem integral_conj_mul_hermite (f : Lp ℂ 2 (volume : Measure ℝ)) (n : ℕ
   refine ⟨(L2.integrable_inner f (hermiteL2 n)).congr hae, ?_⟩
   rw [← integral_congr_ae hae, ← L2.inner_def]
 
-/-- If `⟪φ_n, f⟫ = 0` for every `n`, then `∫ conj(f) ψ = 0` (with `conj(f) ψ`
-integrable) for every `ψ` in the span of `φ₀, …, φ_k`. -/
 theorem integral_conj_mul_span_eq_zero (f : Lp ℂ 2 (volume : Measure ℝ))
     (hf : ∀ n, inner ℂ (hermiteL2 n) f = 0) (k : ℕ) {ψ : ℝ → ℂ}
     (hψ : ψ ∈ Submodule.span ℂ (hermiteFunction '' Set.Iic k)) :
@@ -568,14 +386,10 @@ theorem integral_conj_mul_span_eq_zero (f : Lp ℂ 2 (volume : Measure ℝ))
 
 end PhysProof.HermiteCompleteness
 
-/-! ### Completeness and the Hilbert basis -/
-
 namespace PhysProof
 
 open HermiteCompleteness
 
-/-- **Completeness of the Hermite functions.** An `L²(ℝ, ℂ)` function orthogonal to
-every Hermite function `φ_n`, `n ∈ ℕ`, is zero. -/
 theorem eq_zero_of_forall_inner_hermite_eq_zero (f : Lp ℂ 2 (volume : Measure ℝ))
     (hf : ∀ n, inner ℂ (hermiteL2 n) f = 0) : f = 0 := by
   set g : ℝ → ℂ := fun x => starRingEnd ℂ (f x) * Complex.exp (-((x : ℂ) ^ 2 / 2)) with hg
@@ -599,7 +413,6 @@ theorem eq_zero_of_forall_inner_hermite_eq_zero (f : Lp ℂ 2 (volume : Measure 
     map_eq_zero] at hx
   simpa using hx
 
-/-- The Hermite functions form a Hilbert basis of `L²(ℝ, ℂ)`. -/
 noncomputable def hermiteBasis : HilbertBasis ℕ ℂ (Lp ℂ 2 (volume : Measure ℝ)) :=
   HilbertBasis.mkOfOrthogonalEqBot orthonormal_hermiteL2 (by
     rw [Submodule.eq_bot_iff]
@@ -607,30 +420,25 @@ noncomputable def hermiteBasis : HilbertBasis ℕ ℂ (Lp ℂ 2 (volume : Measur
     refine eq_zero_of_forall_inner_hermite_eq_zero f fun n => ?_
     exact (Submodule.mem_orthogonal _ _).1 hf _ (Submodule.subset_span ⟨n, rfl⟩))
 
-/-- The basis vectors of `hermiteBasis` are the Hermite classes. -/
 theorem hermiteBasis_apply : ⇑hermiteBasis = hermiteL2 :=
   HilbertBasis.coe_mkOfOrthogonalEqBot _ _
 
-/-- The `n`-th coordinate of `f` in `hermiteBasis` is `⟪φ_n, f⟫`. -/
 theorem hermiteBasis_repr_apply (f : Lp ℂ 2 (volume : Measure ℝ)) (n : ℕ) :
     hermiteBasis.repr f n = inner ℂ (hermiteL2 n) f := by
   rw [HilbertBasis.repr_apply_apply, hermiteBasis_apply]
 
-/-- Hermite expansion: `f = Σ_n ⟪φ_n, f⟫ φ_n`, converging in `L²`. -/
 theorem hasSum_hermite_expansion (f : Lp ℂ 2 (volume : Measure ℝ)) :
     HasSum (fun n => inner ℂ (hermiteL2 n) f • hermiteL2 n) f := by
   have h := hermiteBasis.hasSum_repr f
   simp only [hermiteBasis_repr_apply, hermiteBasis_apply] at h
   exact h
 
-/-- Parseval for the Hermite basis: `Σ_n ⟪f, φ_n⟫ ⟪φ_n, g⟫ = ⟪f, g⟫`. -/
 theorem hasSum_hermite_parseval (f g : Lp ℂ 2 (volume : Measure ℝ)) :
     HasSum (fun n => inner ℂ f (hermiteL2 n) * inner ℂ (hermiteL2 n) g) (inner ℂ f g) := by
   have h := hermiteBasis.hasSum_inner_mul_inner f g
   simp only [hermiteBasis_apply] at h
   exact h
 
-/-- Finite linear combinations of Hermite functions are dense in `L²(ℝ, ℂ)`. -/
 theorem dense_span_hermiteL2 :
     (Submodule.span ℂ (Set.range hermiteL2)).topologicalClosure = ⊤ := by
   have h := hermiteBasis.dense_span
@@ -639,28 +447,19 @@ theorem dense_span_hermiteL2 :
 
 end PhysProof
 
-/-! ### Controls -/
-
 namespace PhysProof.HermiteControls
 
 open HermiteCompleteness
 
-/-- The vector `hermiteL2 0` is nonzero (it has norm `1`), so the basis statement is not
-about a trivial space. -/
 theorem hermiteL2_zero_ne_zero : hermiteL2 0 ≠ 0 := by
   intro h
   have h1 := orthonormal_hermiteL2.1 0
   rw [h, norm_zero] at h1
   exact zero_ne_one h1
 
-/-- The shifted family `n ↦ φ_{n+1}` is still orthonormal. -/
 theorem tail_orthonormal : Orthonormal ℂ (fun n : ℕ => hermiteL2 (n + 1)) :=
   orthonormal_hermiteL2.comp _ (fun _ _ h => Nat.succ_injective h)
 
-/-- **Mutant (drop `φ₀`).** Completeness with "for every `n`" weakened to `n ≥ 1` is
-false: `hermiteL2 0` is a nonzero vector orthogonal to every `φ_{n+1}`. So an
-orthonormal family need not be complete, and the hypothesis of
-`eq_zero_of_forall_inner_hermite_eq_zero` cannot be weakened this way. -/
 theorem tail_not_complete :
     ¬ ∀ f : Lp ℂ 2 (volume : Measure ℝ),
       (∀ n, inner ℂ (hermiteL2 (n + 1)) f = 0) → f = 0 := by
@@ -669,8 +468,6 @@ theorem tail_not_complete :
   rw [orthonormal_iff_ite.1 orthonormal_hermiteL2]
   simp
 
-/-- The shifted family does not span a dense subspace: its orthogonal complement
-contains `hermiteL2 0 ≠ 0`. -/
 theorem tail_orthogonal_ne_bot :
     (Submodule.span ℂ (Set.range fun n : ℕ => hermiteL2 (n + 1)))ᗮ ≠ ⊥ := by
   intro h
@@ -688,9 +485,6 @@ theorem tail_orthogonal_ne_bot :
   rw [h, Submodule.mem_bot] at hmem
   exact hermiteL2_zero_ne_zero hmem
 
-/-- **Mutant (drop integrability).** Fourier uniqueness without `Integrable g` is false
-in Lean: for the constant `1`, `x ↦ e^{itx} · 1` is not integrable on `ℝ`, so its
-Bochner integral is `0` for every `t`, yet `1` is not `0` a.e. -/
 theorem fourier_uniqueness_fails_without_integrable :
     ¬ ∀ h : ℝ → ℝ,
       (∀ t : ℝ, ∫ x : ℝ, Complex.exp (t * x * Complex.I) * (h x : ℂ) = 0) →
@@ -711,46 +505,25 @@ theorem fourier_uniqueness_fails_without_integrable :
   obtain ⟨x, hx⟩ := h0.exists
   exact one_ne_zero hx
 
-/-! #### Positive instances -/
-
-/-- `x e^{-x²/2}` lies in `span{φ₀, φ₁}`. -/
 example : (fun x : ℝ => (x : ℂ) ^ 1 * Complex.exp (-((x : ℂ) ^ 2 / 2))) ∈
     Submodule.span ℂ (hermiteFunction '' Set.Iic 1) :=
   pow_mul_gaussian_mem_span 1
 
-/-- `x² e^{-x²/2}` lies in `span{φ₀, φ₁, φ₂}`. -/
 example : (fun x : ℝ => (x : ℂ) ^ 2 * Complex.exp (-((x : ℂ) ^ 2 / 2))) ∈
     Submodule.span ℂ (hermiteFunction '' Set.Iic 2) :=
   pow_mul_gaussian_mem_span 2
 
-/-- Explicitly, `φ₁(x) = √2 x φ₀(x)`. -/
 example (x : ℝ) : hermiteFunction 1 x = (Real.sqrt 2 : ℂ) * (x : ℂ) * hermiteFunction 0 x :=
   hermiteFunction_one_eq x
 
-/-- The coordinate of `φ₃` along `φ₃` in the Hermite basis is `1`, along `φ₂` it is `0`. -/
 example : hermiteBasis.repr (hermiteL2 3) 3 = 1 ∧ hermiteBasis.repr (hermiteL2 3) 2 = 0 := by
   rw [hermiteBasis_repr_apply, hermiteBasis_repr_apply,
     orthonormal_iff_ite.1 orthonormal_hermiteL2, orthonormal_iff_ite.1 orthonormal_hermiteL2]
   simp
 
-/-- The basis is genuinely indexed by `hermiteL2`. -/
 example (n : ℕ) : hermiteBasis n = hermiteL2 n := by rw [hermiteBasis_apply]
 
 end PhysProof.HermiteControls
-
-#check @PhysProof.hermiteFunction_memLp_two
-#check @PhysProof.orthonormal_hermiteL2
-#check @PhysProof.pow_mul_gaussian_mem_span
-#check @PhysProof.eq_zero_of_forall_inner_hermite_eq_zero
-#check @PhysProof.hermiteBasis
-#check @PhysProof.hermiteBasis_apply
-#check @PhysProof.hasSum_hermite_expansion
-#check @PhysProof.HermiteCompleteness.ae_eq_zero_of_fourier
-#check @PhysProof.HermiteCompleteness.fourier_eq_zero_of_moments
-
--- ============================================================
--- Kernel guards
--- ============================================================
 
 namespace PhysProof
 assert_no_sorry hermiteFunction_memLp_two

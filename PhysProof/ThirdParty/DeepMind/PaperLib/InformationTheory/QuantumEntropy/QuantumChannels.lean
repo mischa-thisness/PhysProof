@@ -18,53 +18,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 import TauCeti.Analysis.Matrix.FunctionalCalculus
 import TauCeti.Analysis.Matrix.Spectrum
 
-/-!
-# Quantum Channels, POVM Effects, and Quantum Hockey-Stick Divergence
-
-For finite-dimensional matrix algebras `Matrix m m 𝕜` over `[RCLike 𝕜]` (`ℝ` or `ℂ`), this module
-develops the spectral positive-part trace `Matrix.posPartTrace`, the quantum hockey-stick
-divergence `Matrix.hockeyStickDiv`, POVM effects (`Matrix.IsEffect`) and finite POVM families
-(`Matrix.IsPOVM`), the variational effect/POVM duality and joint convexity of the hockey-stick
-divergence, positive, star-preserving, trace-preserving, and completely positive maps
-(`Matrix.IsPositiveMap`, `Matrix.IsStarPreservingMap`, `Matrix.IsTracePreserving`,
-`Matrix.idTensorMap`, `Matrix.IsCompletelyPositive`, `Matrix.IsQuantumChannel`), unitary/isometry,
-Kraus, and partial-trace channels, the Hilbert–Schmidt adjoint (`Matrix.adjointMap`), the Data
-Processing Inequality for quantum hockey-stick divergence, and explicit `Fin 2` eigenvalue formulas
-together with contraction and non-CP transpose witnesses.
-
-## Main declarations
-
-- `Matrix.posPartTrace`, `Matrix.posPartTrace_def`, `Matrix.posPartTrace_eq`,
-  `Matrix.posPartTrace_nonneg`, `Matrix.posPartTrace_zero`, `Matrix.posPartTrace_smul`,
-  `Matrix.posPartTrace_diagonal`, `Matrix.IsHermitian.posPartTrace_eq_sum_eigenvalues`,
-  `Matrix.PosSemidef.posPartTrace_eq`, `Matrix.hockeyStickDiv`, `Matrix.hockeyStickDiv_def`,
-  `Matrix.hockeyStickDiv_eq`, `Matrix.posPartTrace_conj_of_conjTranspose_mul_self`,
-  `Matrix.hockeyStickDiv_conj_of_conjTranspose_mul_self`.
-- `Matrix.IsEffect`, `Matrix.isEffect_def`, `Matrix.isEffect_iff`, `Matrix.isEffect_zero`,
-  `Matrix.isEffect_one`, `Matrix.IsEffect.one_sub`, `Matrix.IsEffect.posSemidef`,
-  `Matrix.IsEffect.isHermitian`, `Matrix.IsPOVM`, `Matrix.isPOVM_iff`, `Matrix.IsPOVM.isEffect`.
-- `Matrix.re_trace_mul_le_posPartTrace`, `Matrix.exists_isEffect_re_trace_mul_eq_posPartTrace`,
-  `Matrix.re_trace_mul_sub_le_hockeyStickDiv`, `Matrix.hockeyStickDiv_le_iff_isEffect`,
-  `Matrix.sum_max_re_trace_mul_sub_le_hockeyStickDiv`, `Matrix.hockeyStickDiv_le_iff_isPOVM`,
-  `Matrix.hockeyStickDiv_le_iff_isPOVM_sum`, `Matrix.posPartTrace_add_le`,
-  `Matrix.hockeyStickDiv_convex_sum`, `Matrix.hockeyStickDiv_convex`,
-  `Matrix.convexOn_hockeyStickDiv`.
-- `Matrix.IsPositiveMap`, `Matrix.isPositiveMap_iff`, `Matrix.IsStarPreservingMap`,
-  `Matrix.isStarPreservingMap_iff`, `Matrix.IsPositiveMap.isStarPreservingMap`,
-  `Matrix.IsTracePreserving`, `Matrix.isTracePreserving_iff`, `Matrix.idTensorMap`,
-  `Matrix.IsCompletelyPositive`, `Matrix.IsQuantumChannel`, `Matrix.IsQuantumChannel.isPositiveMap`,
-  `Matrix.IsQuantumChannel.isStarPreservingMap`, `Matrix.IsQuantumChannel.isTracePreserving`,
-  `Matrix.IsQuantumChannel.isDensityMatrix`, `Matrix.IsQuantumChannel.id`,
-  `Matrix.IsQuantumChannel.comp`, `Matrix.unitaryChannel`,
-  `Matrix.isQuantumChannel_unitaryChannel`, `Matrix.krausChannel`,
-  `Matrix.isQuantumChannel_krausChannel`, `Matrix.marginalChannel`,
-  `Matrix.isQuantumChannel_marginalCLM`.
-- `Matrix.adjointMap`, `Matrix.trace_mul_adjointMap_eq`,
-  `Matrix.IsQuantumChannel.adjointMap_isEffect`, `Matrix.IsQuantumChannel.hockeyStickDiv_le`.
-- `Matrix.IsHermitian.posPartTrace_fin_two`, `Matrix.posPartTrace_fin_two`,
-  `Matrix.exists_hockeyStickDiv_witness_fin_two`, `Matrix.transposeMap`,
-  `Matrix.not_isCompletelyPositive_transpose_fin_two`.
--/
+/-! Quantum Channels, POVM Effects, and Quantum Hockey-Stick Divergence — For finite-dimensional matrix algebras `Matrix m m 𝕜` over `[RCLike 𝕜]` (`ℝ` or `ℂ`), this module. -/
 
 @[expose] public section
 
@@ -74,24 +28,18 @@ open scoped ComplexOrder Kronecker MatrixOrder
 
 namespace Matrix
 
-/-! ### Section 1: Spectral Positive-Part Trace and Quantum Hockey-Stick Divergence -/
-
 section PosPartTrace
 
 variable {𝕜 m : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m]
 
-/-- The spectral positive-part trace `Tr (A_+)` of a matrix `A : Matrix m m 𝕜`:
-`RCLike.re hA.posSemidefPart.trace` when `A` is Hermitian, and `0` otherwise. -/
 def posPartTrace (A : Matrix m m 𝕜) : ℝ :=
   by classical exact if h : A.IsHermitian then RCLike.re h.posSemidefPart.trace else 0
 
-/-- Definitional expansion of `Matrix.posPartTrace`. -/
 theorem posPartTrace_def (A : Matrix m m 𝕜) :
     posPartTrace A =
       by classical exact if h : A.IsHermitian then RCLike.re h.posSemidefPart.trace else 0 :=
   rfl
 
-/-- For a Hermitian matrix `A`, `posPartTrace A` equals `RCLike.re hA.posSemidefPart.trace`. -/
 theorem posPartTrace_eq {A : Matrix m m 𝕜} (hA : A.IsHermitian) :
     posPartTrace A = RCLike.re hA.posSemidefPart.trace := by
   classical
@@ -99,8 +47,6 @@ theorem posPartTrace_eq {A : Matrix m m 𝕜} (hA : A.IsHermitian) :
   split_ifs
   rfl
 
-/-- For every matrix `A`, `posPartTrace A` equals the real trace of `cfc (fun t : ℝ ↦ max t 0) A`.
--/
 theorem posPartTrace_eq_re_trace_cfc (A : Matrix m m 𝕜) :
     posPartTrace A = RCLike.re (cfc (fun t : ℝ ↦ max t 0) A).trace := by
   by_cases hA : A.IsHermitian
@@ -111,7 +57,6 @@ theorem posPartTrace_eq_re_trace_cfc (A : Matrix m m 𝕜) :
     have hsa : ¬IsSelfAdjoint A := mt isHermitian_iff_isSelfAdjoint.mpr hA
     rw [cfc_apply_of_not_predicate (R := ℝ) _ hsa, trace_zero, map_zero]
 
-/-- The spectral positive-part trace `posPartTrace A` is always nonnegative. -/
 theorem posPartTrace_nonneg (A : Matrix m m 𝕜) : 0 ≤ posPartTrace A := by
   by_cases hA : A.IsHermitian
   · rw [posPartTrace_eq hA]
@@ -121,13 +66,10 @@ theorem posPartTrace_nonneg (A : Matrix m m 𝕜) : 0 ≤ posPartTrace A := by
     split_ifs
     exact le_rfl
 
-/-- The spectral positive-part trace of `0` is `0`. -/
 @[simp]
 theorem posPartTrace_zero : posPartTrace (0 : Matrix m m 𝕜) = 0 := by
   rw [posPartTrace_eq isHermitian_zero, IsHermitian.posSemidefPart_zero, trace_zero, map_zero]
 
-/-- Positive homogeneity of `Matrix.posPartTrace`: for `0 ≤ c`,
-`posPartTrace (c • A) = c * posPartTrace A`. -/
 theorem posPartTrace_smul {c : ℝ} (hc : 0 ≤ c) (A : Matrix m m 𝕜) :
     posPartTrace (c • A) = c * posPartTrace A := by
   rcases hc.eq_or_lt with rfl | hc_pos
@@ -146,7 +88,6 @@ theorem posPartTrace_smul {c : ℝ} (hc : 0 ≤ c) (A : Matrix m m 𝕜) :
       split_ifs
       simp
 
-/-- The spectral positive-part trace of a real diagonal matrix is `∑ i, max (d i) 0`. -/
 @[simp]
 theorem posPartTrace_diagonal (d : m → ℝ) :
     posPartTrace (diagonal fun i ↦ (d i : 𝕜)) = ∑ i, max (d i) 0 := by
@@ -159,39 +100,30 @@ theorem posPartTrace_diagonal (d : m → ℝ) :
   rw [posPartTrace_eq hd, hd.posSemidefPart_diagonal d, trace_diagonal, map_sum]
   simp
 
-/-- For a Hermitian matrix `A`, `posPartTrace A` equals `∑ i, max (hA.eigenvalues i) 0`. -/
 theorem IsHermitian.posPartTrace_eq_sum_eigenvalues {A : Matrix m m 𝕜} (hA : A.IsHermitian) :
     posPartTrace A = ∑ i, max (hA.eigenvalues i) 0 := by
   rw [posPartTrace_eq_re_trace_cfc, hA.trace_cfc, map_sum]
   simp
 
-/-- For a positive semidefinite matrix `A`, `posPartTrace A = RCLike.re A.trace`. -/
 theorem PosSemidef.posPartTrace_eq {A : Matrix m m 𝕜} (hA : A.PosSemidef) :
     posPartTrace A = RCLike.re A.trace := by
   rw [Matrix.posPartTrace_eq hA.isHermitian,
     IsHermitian.posSemidefPart_eq_self_of_posSemidef hA]
 
-/-- The **quantum hockey-stick divergence** `E_γ(ρ ‖ σ) = Tr ((ρ - γ σ)_+)` of matrices `ρ, σ`
-at parameter `γ : ℝ`. -/
 def hockeyStickDiv (γ : ℝ) (ρ σ : Matrix m m 𝕜) : ℝ :=
   posPartTrace (ρ - (γ : 𝕜) • σ)
 
-/-- Definitional expansion of `Matrix.hockeyStickDiv`. -/
 theorem hockeyStickDiv_def (γ : ℝ) (ρ σ : Matrix m m 𝕜) :
     hockeyStickDiv γ ρ σ = posPartTrace (ρ - (γ : 𝕜) • σ) := rfl
 
-/-- When `ρ - (γ : 𝕜) • σ` is Hermitian, `hockeyStickDiv γ ρ σ` equals
-`RCLike.re h.posSemidefPart.trace`. -/
 theorem hockeyStickDiv_eq {γ : ℝ} {ρ σ : Matrix m m 𝕜}
     (h : (ρ - (γ : 𝕜) • σ).IsHermitian) :
     hockeyStickDiv γ ρ σ = RCLike.re h.posSemidefPart.trace :=
   posPartTrace_eq h
 
-/-- The quantum hockey-stick divergence is always nonnegative. -/
 theorem hockeyStickDiv_nonneg (γ : ℝ) (ρ σ : Matrix m m 𝕜) : 0 ≤ hockeyStickDiv γ ρ σ :=
   posPartTrace_nonneg _
 
-/-- The quantum hockey-stick divergence at `γ = 1` vanishes on identical arguments. -/
 @[simp]
 theorem hockeyStickDiv_self_one (ρ : Matrix m m 𝕜) : hockeyStickDiv 1 ρ ρ = 0 := by
   simp [hockeyStickDiv_def]
@@ -202,15 +134,11 @@ section PosPartTraceConj
 
 variable {𝕜 m n : Type*} [RCLike 𝕜] [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
 
-/-- Conjugating any matrix `A` by an isometry `W` (`Wᴴ * W = 1`) preserves `Matrix.posPartTrace`.
--/
 theorem posPartTrace_conj_of_conjTranspose_mul_self {W : Matrix n m 𝕜} (hW : Wᴴ * W = 1)
     (A : Matrix m m 𝕜) : posPartTrace (W * A * Wᴴ) = posPartTrace A := by
   rw [posPartTrace_eq_re_trace_cfc, posPartTrace_eq_re_trace_cfc,
     cfc_conj_of_conjTranspose_mul_self hW (by simp) A, trace_conj_of_conjTranspose_mul_self hW]
 
-/-- Conjugating `ρ` and `σ` by an isometry `W` (`Wᴴ * W = 1`) preserves `Matrix.hockeyStickDiv`.
--/
 theorem hockeyStickDiv_conj_of_conjTranspose_mul_self {W : Matrix n m 𝕜} (hW : Wᴴ * W = 1)
     (γ : ℝ) (ρ σ : Matrix m m 𝕜) :
     hockeyStickDiv γ (W * ρ * Wᴴ) (W * σ * Wᴴ) = hockeyStickDiv γ ρ σ := by
@@ -220,60 +148,44 @@ theorem hockeyStickDiv_conj_of_conjTranspose_mul_self {W : Matrix n m 𝕜} (hW 
 
 end PosPartTraceConj
 
-/-! ### Section 2: POVM Effects, Finite POVMs, and Variational Characterization -/
-
 section EffectAndPOVM
 
 variable {𝕜 m : Type*} [RCLike 𝕜] [DecidableEq m]
 
-/-- A matrix `P : Matrix m m 𝕜` is a **POVM effect** if `0 ≤ P` and `0 ≤ 1 - P` in the Loewner
-order. -/
 def IsEffect (P : Matrix m m 𝕜) : Prop :=
   P.PosSemidef ∧ (1 - P).PosSemidef
 
-/-- Definitional expansion of `Matrix.IsEffect`. -/
 theorem isEffect_def (P : Matrix m m 𝕜) :
     P.IsEffect = (P.PosSemidef ∧ (1 - P).PosSemidef) := rfl
 
-/-- Characterization of `Matrix.IsEffect`. -/
 @[simp, grind =]
 theorem isEffect_iff {P : Matrix m m 𝕜} :
     P.IsEffect ↔ P.PosSemidef ∧ (1 - P).PosSemidef := Iff.rfl
 
-/-- The zero matrix is a POVM effect. -/
 theorem isEffect_zero : (0 : Matrix m m 𝕜).IsEffect := by
   simp [PosSemidef.zero, PosSemidef.one]
 
-/-- The identity matrix is a POVM effect. -/
 theorem isEffect_one : (1 : Matrix m m 𝕜).IsEffect := by
   simp [PosSemidef.one, PosSemidef.zero]
 
-/-- If `P` is a POVM effect, then `1 - P` is also a POVM effect. -/
 theorem IsEffect.one_sub {P : Matrix m m 𝕜} (hP : P.IsEffect) : (1 - P).IsEffect :=
   ⟨hP.2, by simpa using hP.1⟩
 
-/-- Every POVM effect is positive semidefinite. -/
 theorem IsEffect.posSemidef {P : Matrix m m 𝕜} (hP : P.IsEffect) : P.PosSemidef := hP.1
 
-/-- Every POVM effect is Hermitian. -/
 theorem IsEffect.isHermitian {P : Matrix m m 𝕜} (hP : P.IsEffect) : P.IsHermitian :=
   hP.1.isHermitian
 
-/-- A finite family `P : ι → Matrix m m 𝕜` is a **POVM** (positive operator-valued measure) if
-every `P i` is positive semidefinite and `∑ i, P i = 1`. -/
 def IsPOVM {ι : Type*} [Fintype ι] (P : ι → Matrix m m 𝕜) : Prop :=
   (∀ i, (P i).PosSemidef) ∧ ∑ i, P i = 1
 
-/-- Definitional expansion of `Matrix.IsPOVM`. -/
 theorem isPOVM_def {ι : Type*} [Fintype ι] (P : ι → Matrix m m 𝕜) :
     IsPOVM P = ((∀ i, (P i).PosSemidef) ∧ ∑ i, P i = 1) := rfl
 
-/-- Characterization of `Matrix.IsPOVM`. -/
 @[simp, grind =]
 theorem isPOVM_iff {ι : Type*} [Fintype ι] {P : ι → Matrix m m 𝕜} :
     IsPOVM P ↔ (∀ i, (P i).PosSemidef) ∧ ∑ i, P i = 1 := Iff.rfl
 
-/-- Every element of a POVM is a POVM effect. -/
 theorem IsPOVM.isEffect {ι : Type*} [Fintype ι] {P : ι → Matrix m m 𝕜}
     (hP : IsPOVM P) (i : ι) : (P i).IsEffect := by
   classical
@@ -315,8 +227,6 @@ private theorem PosSemidef.trace_mul_nonneg {A B : Matrix m m 𝕜}
 
 variable [DecidableEq m]
 
-/-- For a Hermitian matrix `A` and a POVM effect `P`,
-`RCLike.re (P * A).trace ≤ posPartTrace A`. -/
 theorem re_trace_mul_le_posPartTrace {A P : Matrix m m 𝕜}
     (hA : A.IsHermitian) (hP : P.IsEffect) :
     RCLike.re (P * A).trace ≤ posPartTrace A := by
@@ -331,8 +241,6 @@ theorem re_trace_mul_le_posPartTrace {A P : Matrix m m 𝕜}
   rw [hdecomp, trace_sub, map_sub]
   linarith [posPartTrace_eq hA]
 
-/-- **Spectral witness attaining `posPartTrace`**: for any Hermitian matrix `A`, there exists a
-POVM effect `P` such that `RCLike.re (P * A).trace = posPartTrace A`. -/
 theorem exists_isEffect_re_trace_mul_eq_posPartTrace {A : Matrix m m 𝕜} (hA : A.IsHermitian) :
     ∃ P : Matrix m m 𝕜, P.IsEffect ∧ RCLike.re (P * A).trace = posPartTrace A := by
   let d : m → ℝ := fun i ↦ if 0 < hA.eigenvalues i then 1 else 0
@@ -376,8 +284,6 @@ theorem exists_isEffect_re_trace_mul_eq_posPartTrace {A : Matrix m m 𝕜} (hA :
   rw [htr, map_sum, hA.posPartTrace_eq_sum_eigenvalues]
   simp
 
-/-- For Hermitian `ρ, σ` and any POVM effect `P`,
-`RCLike.re (P * ρ).trace - γ * RCLike.re (P * σ).trace ≤ hockeyStickDiv γ ρ σ`. -/
 theorem re_trace_mul_sub_le_hockeyStickDiv (γ : ℝ) {ρ σ P : Matrix m m 𝕜}
     (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) (hP : P.IsEffect) :
     RCLike.re (P * ρ).trace - γ * RCLike.re (P * σ).trace ≤ hockeyStickDiv γ ρ σ := by
@@ -388,9 +294,6 @@ theorem re_trace_mul_sub_le_hockeyStickDiv (γ : ℝ) {ρ σ P : Matrix m m 𝕜
   rw [← hdiff, hockeyStickDiv_def]
   exact re_trace_mul_le_posPartTrace (isHermitian_sub_smul hρ hσ γ) hP
 
-/-- **Variational effect characterization of `Matrix.hockeyStickDiv`**: for Hermitian `ρ, σ`,
-`(∀ P, P.IsEffect → RCLike.re (P * ρ).trace ≤ γ * RCLike.re (P * σ).trace + δ)` iff
-`hockeyStickDiv γ ρ σ ≤ δ`. -/
 theorem hockeyStickDiv_le_iff_isEffect {γ δ : ℝ} {ρ σ : Matrix m m 𝕜}
     (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) :
     (∀ P : Matrix m m 𝕜, P.IsEffect →
@@ -407,9 +310,6 @@ theorem hockeyStickDiv_le_iff_isEffect {γ δ : ℝ} {ρ σ : Matrix m m 𝕜}
     linarith [h P hP_eff]
   · linarith [re_trace_mul_sub_le_hockeyStickDiv γ hρ hσ hP]
 
-/-- **POVM data-processing bound**: for Hermitian `ρ, σ` and any finite POVM `P`,
-`∑ i, max (RCLike.re (P i * ρ).trace - γ * RCLike.re (P i * σ).trace) 0 ≤ hockeyStickDiv γ ρ σ`.
--/
 theorem sum_max_re_trace_mul_sub_le_hockeyStickDiv {ι : Type*} [Fintype ι] {γ : ℝ}
     {ρ σ : Matrix m m 𝕜} (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian)
     {P : ι → Matrix m m 𝕜} (hP : IsPOVM P) :
@@ -448,9 +348,6 @@ theorem sum_max_re_trace_mul_sub_le_hockeyStickDiv {ι : Type*} [Fintype ι] {γ
   rw [hsum]
   exact re_trace_mul_sub_le_hockeyStickDiv γ hρ hσ hQ_eff
 
-/-- **Variational POVM characterization of `Matrix.hockeyStickDiv`** (single-outcome form): for
-Hermitian `ρ, σ`, a bound holds uniformly over all finite POVMs `P` and outcomes `i` iff
-`hockeyStickDiv γ ρ σ ≤ δ` (`Fin 2` suffices). -/
 theorem hockeyStickDiv_le_iff_isPOVM {γ δ : ℝ} {ρ σ : Matrix m m 𝕜}
     (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) :
     (∀ {ι : Type} [Fintype ι] (P : ι → Matrix m m 𝕜), IsPOVM P →
@@ -467,8 +364,6 @@ theorem hockeyStickDiv_le_iff_isPOVM {γ δ : ℝ} {ρ σ : Matrix m m 𝕜}
     · simp [P, Fin.sum_univ_two]
   simpa [P] using h P hP 0
 
-/-- **Variational POVM characterization of `Matrix.hockeyStickDiv`** (total-variation sum form).
--/
 theorem hockeyStickDiv_le_iff_isPOVM_sum {γ δ : ℝ} {ρ σ : Matrix m m 𝕜}
     (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) :
     (∀ {ι : Type} [Fintype ι] (P : ι → Matrix m m 𝕜), IsPOVM P →
@@ -486,15 +381,12 @@ theorem hockeyStickDiv_le_iff_isPOVM_sum {γ δ : ℝ} {ρ σ : Matrix m m 𝕜}
     linarith
   · exact (sum_max_re_trace_mul_sub_le_hockeyStickDiv hρ hσ hP).trans h
 
-/-- Subadditivity of `Matrix.posPartTrace` on Hermitian matrices. -/
 theorem posPartTrace_add_le {A B : Matrix m m 𝕜} (hA : A.IsHermitian) (hB : B.IsHermitian) :
     posPartTrace (A + B) ≤ posPartTrace A + posPartTrace B := by
   obtain ⟨P, hP, hP_eq⟩ := exists_isEffect_re_trace_mul_eq_posPartTrace (hA.add hB)
   rw [← hP_eq, mul_add, trace_add, map_add]
   exact add_le_add (re_trace_mul_le_posPartTrace hA hP) (re_trace_mul_le_posPartTrace hB hP)
 
-/-- Finite-sum joint convexity (sublinearity) of `Matrix.hockeyStickDiv` for nonnegative weights.
--/
 theorem hockeyStickDiv_convex_sum {ι : Type*} (s : Finset ι) {w : ι → ℝ}
     (hw : ∀ i ∈ s, 0 ≤ w i) (γ : ℝ) {ρ σ : ι → Matrix m m 𝕜}
     (hρ : ∀ i ∈ s, (ρ i).IsHermitian) (hσ : ∀ i ∈ s, (σ i).IsHermitian) :
@@ -543,8 +435,6 @@ theorem hockeyStickDiv_convex_sum {ι : Type*} (s : Finset ι) {w : ι → ℝ}
                 (fun j hj ↦ hσt j (Finset.mem_insert_of_mem hj)))
   exact hmain s hw hρ hσ
 
-/-- Binary joint convexity (sublinearity) of `Matrix.hockeyStickDiv` on Hermitian matrices for
-nonnegative weights `a, b ≥ 0`. -/
 theorem hockeyStickDiv_convex (γ : ℝ) {ρ₁ ρ₂ σ₁ σ₂ : Matrix m m 𝕜}
     (hρ₁ : ρ₁.IsHermitian) (hρ₂ : ρ₂.IsHermitian)
     (hσ₁ : σ₁.IsHermitian) (hσ₂ : σ₂.IsHermitian)
@@ -566,8 +456,6 @@ theorem hockeyStickDiv_convex (γ : ℝ) {ρ₁ ρ₂ σ₁ σ₂ : Matrix m m �
     _ = a * hockeyStickDiv γ ρ₁ σ₁ + b * hockeyStickDiv γ ρ₂ σ₂ := by
         rw [posPartTrace_smul ha, posPartTrace_smul hb, hockeyStickDiv_def, hockeyStickDiv_def]
 
-/-- `ConvexOn ℝ` formulation of joint convexity of `Matrix.hockeyStickDiv` on the subspace of
-pairs of Hermitian matrices. -/
 theorem convexOn_hockeyStickDiv (γ : ℝ) :
     ConvexOn ℝ {p : Matrix m m 𝕜 × Matrix m m 𝕜 | p.1.IsHermitian ∧ p.2.IsHermitian}
       (fun p ↦ hockeyStickDiv γ p.1 p.2) := by
@@ -586,47 +474,35 @@ theorem convexOn_hockeyStickDiv (γ : ℝ) :
 
 end Variational
 
-/-! ### Section 3: Quantum Maps, Quantum Channels, Adjoint, and Data Processing -/
-
 section LinearMapPredicates
 
 variable {𝕜 m n : Type*} [RCLike 𝕜]
 
-/-- A `𝕜`-linear map `Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜` is **positive** if it maps positive
-semidefinite matrices to positive semidefinite matrices. -/
 def IsPositiveMap (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜) : Prop :=
   ∀ ⦃A⦄, A.PosSemidef → (Φ A).PosSemidef
 
-/-- Definitional expansion of `Matrix.IsPositiveMap`. -/
 theorem isPositiveMap_def (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜) :
     IsPositiveMap Φ = ∀ ⦃A⦄, A.PosSemidef → (Φ A).PosSemidef := rfl
 
-/-- Characterization of `Matrix.IsPositiveMap`. -/
 @[simp, grind =]
 theorem isPositiveMap_iff {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜} :
     IsPositiveMap Φ ↔ ∀ ⦃A⦄, A.PosSemidef → (Φ A).PosSemidef := Iff.rfl
 
-/-- A `𝕜`-linear map `Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜` is **star-preserving** if
-`Φ Aᴴ = (Φ A)ᴴ` for every matrix `A`. -/
 def IsStarPreservingMap (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜) : Prop :=
   ∀ A, Φ Aᴴ = (Φ A)ᴴ
 
-/-- Definitional expansion of `Matrix.IsStarPreservingMap`. -/
 theorem isStarPreservingMap_def (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜) :
     IsStarPreservingMap Φ = ∀ A, Φ Aᴴ = (Φ A)ᴴ := rfl
 
-/-- Characterization of `Matrix.IsStarPreservingMap`. -/
 @[simp, grind =]
 theorem isStarPreservingMap_iff {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜} :
     IsStarPreservingMap Φ ↔ ∀ A, Φ Aᴴ = (Φ A)ᴴ := Iff.rfl
 
-/-- A star-preserving linear map sends Hermitian matrices to Hermitian matrices. -/
 theorem IsStarPreservingMap.isHermitian {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜}
     (hΦ : IsStarPreservingMap Φ) {A : Matrix m m 𝕜} (hA : A.IsHermitian) :
     (Φ A).IsHermitian := by
   rw [IsHermitian, ← hΦ A, hA.eq]
 
-/-- A positive linear map sends Hermitian matrices to Hermitian matrices. -/
 theorem IsPositiveMap.isHermitian [Finite m] {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜}
     (hΦ : IsPositiveMap Φ) {A : Matrix m m 𝕜} (hA : A.IsHermitian) :
     (Φ A).IsHermitian := by
@@ -636,7 +512,6 @@ theorem IsPositiveMap.isHermitian [Finite m] {Φ : Matrix m m 𝕜 →ₗ[𝕜] 
   exact (hΦ hA.posSemidef_posSemidefPart).isHermitian.sub
     (hΦ hA.neg.posSemidef_posSemidefPart).isHermitian
 
-/-- Over `ℂ`, every positive linear map is star-preserving (`Φ Aᴴ = (Φ A)ᴴ`). -/
 theorem IsPositiveMap.isStarPreservingMap [Finite m] {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
     (hΦ : IsPositiveMap Φ) : IsStarPreservingMap Φ := by
   intro A
@@ -676,24 +551,18 @@ theorem IsPositiveMap.isStarPreservingMap [Finite m] {Φ : Matrix m m ℂ →ₗ
         rw [map_add, Φ.map_smul Complex.I H₂]
     _ = (Φ A)ᴴ := by rw [← hA_eq]
 
-/-- A `𝕜`-linear map `Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜` is **trace-preserving** if
-`(Φ A).trace = A.trace` for every `A`. -/
 def IsTracePreservingMap [Fintype m] [Fintype n] (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜) : Prop :=
   ∀ A, (Φ A).trace = A.trace
 
-/-- Definitional expansion of `Matrix.IsTracePreservingMap`. -/
 theorem isTracePreservingMap_def [Fintype m] [Fintype n]
     (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜) :
     IsTracePreservingMap Φ = ∀ A, (Φ A).trace = A.trace := rfl
 
-/-- Characterization of `Matrix.IsTracePreservingMap`. -/
 @[simp, grind =]
 theorem isTracePreservingMap_iff [Fintype m] [Fintype n]
     {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜} :
     IsTracePreservingMap Φ ↔ ∀ A, (Φ A).trace = A.trace := Iff.rfl
 
-/-- Blockwise tensor extension `id_k ⊗ Φ` of a `𝕜`-linear map `Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜`
-to `Matrix (k × m) (k × m) 𝕜 →ₗ[𝕜] Matrix (k × n) (k × n) 𝕜`. -/
 def idTensorMap (k : Type*) (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜) :
     Matrix (k × m) (k × m) 𝕜 →ₗ[𝕜] Matrix (k × n) (k × n) 𝕜 where
   toFun X := Matrix.of fun p q ↦ Φ (X.submatrix (p.1, ·) (q.1, ·)) p.2 q.2
@@ -710,7 +579,6 @@ def idTensorMap (k : Type*) (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜) 
         c • X.submatrix (p.1, ·) (q.1, ·) := rfl
     rw [hsub, map_smul, Matrix.smul_apply]
 
-/-- Definitional expansion of `Matrix.idTensorMap`. -/
 theorem idTensorMap_def (k : Type*) (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜) :
     idTensorMap k Φ =
       { toFun := fun X ↦ Matrix.of fun p q ↦ Φ (X.submatrix (p.1, ·) (q.1, ·)) p.2 q.2
@@ -719,25 +587,21 @@ theorem idTensorMap_def (k : Type*) (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n 
         map_smul' := fun c X ↦ by
           ext p q; exact congr_fun₂ (map_smul Φ c _) p.2 q.2 } := rfl
 
-/-- Entrywise application formula for `Matrix.idTensorMap`. -/
 @[simp, grind =]
 theorem idTensorMap_apply (k : Type*) (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜)
     (X : Matrix (k × m) (k × m) 𝕜) (p q : k × n) :
     idTensorMap k Φ X p q = Φ (X.submatrix (p.1, ·) (q.1, ·)) p.2 q.2 := rfl
 
-/-- `Matrix.idTensorMap` sends the identity map to the identity map. -/
 @[simp]
 theorem idTensorMap_id (k : Type*) :
     idTensorMap k (LinearMap.id : Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜) = LinearMap.id := by
   ext1 X; ext p q; rfl
 
-/-- `Matrix.idTensorMap` is functorial under linear-map composition. -/
 theorem idTensorMap_comp {p : Type*} (k : Type*)
     (Ψ : Matrix n n 𝕜 →ₗ[𝕜] Matrix p p 𝕜) (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜) :
     idTensorMap k (Ψ.comp Φ) = (idTensorMap k Ψ).comp (idTensorMap k Φ) := by
   ext1 X; ext a b; rfl
 
-/-- `Matrix.idTensorMap` preserves trace-preservation. -/
 theorem IsTracePreservingMap.idTensorMap {k : Type*} [Fintype k] [Fintype m] [Fintype n]
     {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜} (hΦ : IsTracePreservingMap Φ) :
     IsTracePreservingMap (idTensorMap k Φ) := by
@@ -746,22 +610,16 @@ theorem IsTracePreservingMap.idTensorMap {k : Type*} [Fintype k] [Fintype m] [Fi
   refine Finset.sum_congr rfl fun a _ ↦ ?_
   exact hΦ (X.submatrix (a, ·) (a, ·))
 
-/-- A `𝕜`-linear map `Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜` is **completely positive** if
-`idTensorMap (Fin k) Φ` is a positive map for every `k : ℕ`. -/
 def IsCompletelyPositiveMap (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜) : Prop :=
   ∀ k : ℕ, IsPositiveMap (idTensorMap (Fin k) Φ)
 
-/-- Definitional expansion of `Matrix.IsCompletelyPositiveMap`. -/
 theorem isCompletelyPositiveMap_def (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜) :
     IsCompletelyPositiveMap Φ = ∀ k : ℕ, IsPositiveMap (idTensorMap (Fin k) Φ) := rfl
 
-/-- Characterization of `Matrix.IsCompletelyPositiveMap`. -/
 @[simp, grind =]
 theorem isCompletelyPositiveMap_iff {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜} :
     IsCompletelyPositiveMap Φ ↔ ∀ k : ℕ, IsPositiveMap (idTensorMap (Fin k) Φ) := Iff.rfl
 
-/-- Complete positivity implies positivity of `idTensorMap ι Φ` for every finite index type `ι`.
--/
 theorem IsCompletelyPositiveMap.isPositiveMap_idTensorMap {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜}
     (hΦ : IsCompletelyPositiveMap Φ) (ι : Type*) [Finite ι] :
     IsPositiveMap (idTensorMap ι Φ) := by
@@ -777,7 +635,6 @@ theorem IsCompletelyPositiveMap.isPositiveMap_idTensorMap {Φ : Matrix m m 𝕜 
   rw [← posSemidef_submatrix_equiv eN.symm, hsub]
   exact hΦ (Fintype.card ι) (hX.submatrix eM.symm)
 
-/-- Every completely positive map is positive. -/
 theorem IsCompletelyPositiveMap.isPositiveMap {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜}
     (hΦ : IsCompletelyPositiveMap Φ) : IsPositiveMap Φ := by
   intro A hA
@@ -795,62 +652,50 @@ section QuantumChannels
 
 variable {𝕜 m n : Type*} [RCLike 𝕜]
 
-/-- A `ℂ`-linear map `Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ` is a **quantum channel** (CPTP map) if
-it is completely positive and trace-preserving. -/
 def IsQuantumChannel [Fintype m] [Fintype n] (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) : Prop :=
   IsCompletelyPositiveMap Φ ∧ IsTracePreservingMap Φ
 
-/-- Definitional expansion of `Matrix.IsQuantumChannel`. -/
 theorem isQuantumChannel_def [Fintype m] [Fintype n]
     (Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) :
     IsQuantumChannel Φ = (IsCompletelyPositiveMap Φ ∧ IsTracePreservingMap Φ) := rfl
 
-/-- Characterization of `Matrix.IsQuantumChannel`. -/
 @[simp, grind =]
 theorem isQuantumChannel_iff [Fintype m] [Fintype n]
     {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} :
     IsQuantumChannel Φ ↔ IsCompletelyPositiveMap Φ ∧ IsTracePreservingMap Φ := Iff.rfl
 
-/-- A quantum channel is completely positive. -/
 theorem IsQuantumChannel.isCompletelyPositiveMap [Fintype m] [Fintype n]
     {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hΦ : IsQuantumChannel Φ) :
     IsCompletelyPositiveMap Φ := hΦ.1
 
-/-- A quantum channel is trace-preserving. -/
 theorem IsQuantumChannel.isTracePreservingMap [Fintype m] [Fintype n]
     {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hΦ : IsQuantumChannel Φ) :
     IsTracePreservingMap Φ := hΦ.2
 
-/-- A quantum channel is positive. -/
 theorem IsQuantumChannel.isPositiveMap [Fintype m] [Fintype n]
     {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hΦ : IsQuantumChannel Φ) :
     IsPositiveMap Φ := hΦ.1.isPositiveMap
 
-/-- A quantum channel is star-preserving (`Φ Aᴴ = (Φ A)ᴴ`). -/
 theorem IsQuantumChannel.isStarPreservingMap [Fintype m] [Fintype n]
     {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hΦ : IsQuantumChannel Φ) :
     IsStarPreservingMap Φ := hΦ.isPositiveMap.isStarPreservingMap
 
-/-- A quantum channel preserves Hermiticity. -/
 theorem IsQuantumChannel.isHermitian [Fintype m] [Fintype n]
     {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hΦ : IsQuantumChannel Φ)
     {A : Matrix m m ℂ} (hA : A.IsHermitian) : (Φ A).IsHermitian :=
   hΦ.isPositiveMap.isHermitian hA
 
-/-- A quantum channel maps density matrices to density matrices. -/
 theorem IsQuantumChannel.isDensityMatrix [Fintype m] [Fintype n]
     {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hΦ : IsQuantumChannel Φ)
     {ρ : Matrix m m ℂ} (hρ : ρ.IsDensityMatrix) : (Φ ρ).IsDensityMatrix :=
   isDensityMatrix_iff.mpr
     ⟨hΦ.isPositiveMap hρ.posSemidef, (hΦ.isTracePreservingMap ρ).trans hρ.trace⟩
 
-/-- The identity linear map is a quantum channel. -/
 theorem IsQuantumChannel.id [Fintype m] :
     IsQuantumChannel (LinearMap.id : Matrix m m ℂ →ₗ[ℂ] Matrix m m ℂ) := by
   refine ⟨fun k X hX ↦ ?_, fun A ↦ rfl⟩
   simpa only [idTensorMap_id, LinearMap.id_apply] using hX
 
-/-- The composition of two quantum channels is a quantum channel. -/
 theorem IsQuantumChannel.comp {p : Type*} [Fintype m] [Fintype n] [Fintype p]
     {Ψ : Matrix n n ℂ →ₗ[ℂ] Matrix p p ℂ} {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ}
     (hΨ : IsQuantumChannel Ψ) (hΦ : IsQuantumChannel Φ) :
@@ -861,20 +706,17 @@ theorem IsQuantumChannel.comp {p : Type*} [Fintype m] [Fintype n] [Fintype p]
   · simp only [LinearMap.comp_apply]
     exact (hΨ.2 (Φ A)).trans (hΦ.2 A)
 
-/-- Conjugation channel `X ↦ U * X * Uᴴ` associated with a matrix `U : Matrix n m 𝕜`. -/
 def unitaryChannel [Fintype m] (U : Matrix n m 𝕜) : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜 where
   toFun X := U * X * Uᴴ
   map_add' X Y := by simp [Matrix.mul_add, Matrix.add_mul]
   map_smul' c X := by simp [Matrix.mul_smul, Matrix.smul_mul]
 
-/-- Definitional expansion of `Matrix.unitaryChannel`. -/
 theorem unitaryChannel_def [Fintype m] (U : Matrix n m 𝕜) :
     unitaryChannel U =
       { toFun := fun X ↦ U * X * Uᴴ
         map_add' := fun X Y ↦ by simp [Matrix.mul_add, Matrix.add_mul]
         map_smul' := fun c X ↦ by simp [Matrix.mul_smul, Matrix.smul_mul] } := rfl
 
-/-- Evaluation of `Matrix.unitaryChannel`. -/
 @[simp, grind =]
 theorem unitaryChannel_apply [Fintype m] (U : Matrix n m 𝕜) (X : Matrix m m 𝕜) :
     unitaryChannel U X = U * X * Uᴴ := rfl
@@ -901,7 +743,6 @@ private lemma idTensorMap_conj [Fintype m] {k : Type*} [Fintype k] [DecidableEq 
     simp [hdb.symm]
   · simp
 
-/-- Conjugation by an isometry `U : Matrix n m ℂ` (`Uᴴ * U = 1`) defines a quantum channel. -/
 theorem isQuantumChannel_unitaryChannel [Fintype m] [DecidableEq m] [Fintype n]
     {U : Matrix n m ℂ} (hU : Uᴴ * U = 1) : IsQuantumChannel (unitaryChannel U) := by
   refine ⟨fun k X hX ↦ ?_, fun A ↦ ?_⟩
@@ -909,15 +750,12 @@ theorem isQuantumChannel_unitaryChannel [Fintype m] [DecidableEq m] [Fintype n]
     exact hX.mul_mul_conjTranspose_same ((1 : Matrix (Fin k) (Fin k) ℂ) ⊗ₖ U)
   · exact trace_conj_of_conjTranspose_mul_self hU A
 
-/-- Conjugation by a unitary matrix `U ∈ Matrix.unitaryGroup m ℂ` defines a quantum channel. -/
 theorem isQuantumChannel_unitaryChannel_of_mem_unitaryGroup [Fintype m] [DecidableEq m]
     {U : Matrix m m ℂ} (hU : U ∈ Matrix.unitaryGroup m ℂ) :
     IsQuantumChannel (unitaryChannel U) :=
   isQuantumChannel_unitaryChannel
     (by simpa [star_eq_conjTranspose] using mem_unitaryGroup_iff'.mp hU)
 
-/-- Kraus operator-sum map `X ↦ ∑ r, K r * X * (K r)ᴴ` for a finite family `K : ι → Matrix n m 𝕜`.
--/
 def krausChannel {ι : Type*} [Fintype ι] [Fintype m] (K : ι → Matrix n m 𝕜) :
     Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜 where
   toFun X := ∑ r, K r * X * (K r)ᴴ
@@ -926,7 +764,6 @@ def krausChannel {ι : Type*} [Fintype ι] [Fintype m] (K : ι → Matrix n m �
   map_smul' c X := by
     simp only [Matrix.mul_smul, Matrix.smul_mul, Finset.smul_sum, RingHom.id_apply]
 
-/-- Definitional expansion of `Matrix.krausChannel`. -/
 theorem krausChannel_def {ι : Type*} [Fintype ι] [Fintype m] (K : ι → Matrix n m 𝕜) :
     krausChannel K =
       { toFun := fun X ↦ ∑ r, K r * X * (K r)ᴴ
@@ -935,14 +772,11 @@ theorem krausChannel_def {ι : Type*} [Fintype ι] [Fintype m] (K : ι → Matri
         map_smul' := fun c X ↦ by
           simp only [Matrix.mul_smul, Matrix.smul_mul, Finset.smul_sum, RingHom.id_apply] } := rfl
 
-/-- Evaluation of `Matrix.krausChannel`. -/
 @[simp, grind =]
 theorem krausChannel_apply {ι : Type*} [Fintype ι] [Fintype m]
     (K : ι → Matrix n m 𝕜) (X : Matrix m m 𝕜) :
     krausChannel K X = ∑ r, K r * X * (K r)ᴴ := rfl
 
-/-- A Kraus map `X ↦ ∑ r, K r * X * (K r)ᴴ` satisfying `∑ r, (K r)ᴴ * K r = 1` is a quantum
-channel. -/
 theorem isQuantumChannel_krausChannel {ι : Type*} [Fintype ι] [Fintype m] [DecidableEq m]
     [Fintype n] {K : ι → Matrix n m ℂ} (hK : ∑ r, (K r)ᴴ * K r = 1) :
     IsQuantumChannel (krausChannel K) := by
@@ -967,7 +801,6 @@ theorem isQuantumChannel_krausChannel {ι : Type*} [Fintype ι] [Fintype m] [Dec
       rw [trace_mul_cycle]
     simp_rw [hcyc, ← trace_sum, ← Finset.sum_mul, hK, Matrix.one_mul]
 
-/-- The `i`-th partial trace `Matrix.marginalCLM i` over `ℂ`, lifted to a `ℂ`-linear map. -/
 def marginalChannel {ι : Type*} [Fintype ι] [DecidableEq ι] {α : ι → Type*}
     [∀ j, Fintype (α j)] (i : ι) :
     Matrix (∀ j, α j) (∀ j, α j) ℂ →ₗ[ℂ] Matrix (α i) (α i) ℂ where
@@ -975,7 +808,6 @@ def marginalChannel {ι : Type*} [Fintype ι] [DecidableEq ι] {α : ι → Type
   map_add' x y := by simp [marginal_add]
   map_smul' c Γ := by simp [marginal_smul]
 
-/-- Definitional expansion of `Matrix.marginalChannel`. -/
 theorem marginalChannel_def {ι : Type*} [Fintype ι] [DecidableEq ι] {α : ι → Type*}
     [∀ j, Fintype (α j)] (i : ι) :
     marginalChannel (α := α) i =
@@ -983,14 +815,11 @@ theorem marginalChannel_def {ι : Type*} [Fintype ι] [DecidableEq ι] {α : ι 
         map_add' := fun x y ↦ by simp [marginal_add]
         map_smul' := fun c Γ ↦ by simp [marginal_smul] } := rfl
 
-/-- Evaluation of `Matrix.marginalChannel` agrees with `Matrix.marginalCLM`. -/
 @[simp, grind =]
 theorem marginalChannel_apply {ι : Type*} [Fintype ι] [DecidableEq ι] {α : ι → Type*}
     [∀ j, Fintype (α j)] (i : ι) (Γ : Matrix (∀ j, α j) (∀ j, α j) ℂ) :
     marginalChannel i Γ = marginalCLM i Γ := rfl
 
-/-- The `i`-th partial trace `Matrix.marginalCLM i` (promoted to `Matrix.marginalChannel i`) is a
-quantum channel over `ℂ`. -/
 theorem isQuantumChannel_marginalCLM {ι : Type*} [Fintype ι] [DecidableEq ι] {α : ι → Type*}
     [∀ j, Fintype (α j)] (i : ι) : IsQuantumChannel (marginalChannel (α := α) i) := by
   refine ⟨fun k X hX ↦ ?_, fun Γ ↦ ?_⟩
@@ -1015,9 +844,6 @@ section AdjointAndDPI
 
 variable {𝕜 m n : Type*} [RCLike 𝕜] [DecidableEq m] [Fintype n]
 
-/-- The Hilbert–Schmidt adjoint `Φ† : Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜` of a linear map
-`Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜`, defined explicitly via
-`(adjointMap Φ P) i j = (P * Φ (Matrix.single j i 1)).trace`. -/
 def adjointMap (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜) :
     Matrix n n 𝕜 →ₗ[𝕜] Matrix m m 𝕜 where
   toFun P := Matrix.of fun i j ↦ (P * Φ (Matrix.single j i 1)).trace
@@ -1028,21 +854,17 @@ def adjointMap (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜) :
     ext i j
     simp [Matrix.smul_mul, trace_smul]
 
-/-- Definitional expansion of `Matrix.adjointMap`. -/
 theorem adjointMap_def (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜) :
     adjointMap Φ =
       { toFun := fun P ↦ Matrix.of fun i j ↦ (P * Φ (Matrix.single j i 1)).trace
         map_add' := fun P Q ↦ by ext i j; simp [Matrix.add_mul, trace_add]
         map_smul' := fun c P ↦ by ext i j; simp [Matrix.smul_mul, trace_smul] } := rfl
 
-/-- Entrywise evaluation of `Matrix.adjointMap`. -/
 @[simp, grind =]
 theorem adjointMap_apply (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜)
     (P : Matrix n n 𝕜) (i j : m) :
     adjointMap Φ P i j = (P * Φ (Matrix.single j i 1)).trace := rfl
 
-/-- **Hilbert–Schmidt duality** for `Matrix.adjointMap`:
-`(adjointMap Φ P * A).trace = (P * Φ A).trace`. -/
 theorem trace_mul_adjointMap_eq [Fintype m] (Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜)
     (P : Matrix n n 𝕜) (A : Matrix m m 𝕜) :
     (adjointMap Φ P * A).trace = (P * Φ A).trace := by
@@ -1061,7 +883,6 @@ theorem trace_mul_adjointMap_eq [Fintype m] (Φ : Matrix m m 𝕜 →ₗ[𝕜] M
         simp only [map_sum, map_smul, Matrix.mul_sum, Matrix.mul_smul, trace_sum, trace_smul,
           smul_eq_mul]
 
-/-- The Hilbert–Schmidt adjoint of a trace-preserving map is unital: `adjointMap Φ 1 = 1`. -/
 theorem IsTracePreservingMap.adjointMap_one [Fintype m] [DecidableEq n]
     {Φ : Matrix m m 𝕜 →ₗ[𝕜] Matrix n n 𝕜} (hΦ : IsTracePreservingMap Φ) :
     adjointMap Φ 1 = 1 := by
@@ -1074,7 +895,6 @@ theorem IsTracePreservingMap.adjointMap_one [Fintype m] [DecidableEq n]
     rintro ⟨rfl, h2⟩
     exact hij h2
 
-/-- Over `ℂ`, the Hilbert–Schmidt adjoint of a positive linear map is positive. -/
 theorem IsPositiveMap.adjointMap [Finite m]
     {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hΦ : IsPositiveMap Φ) :
     IsPositiveMap (Matrix.adjointMap Φ) := by
@@ -1095,7 +915,6 @@ theorem IsPositiveMap.adjointMap [Finite m]
     rw [hquad, trace_mul_adjointMap_eq]
     exact hP.trace_mul_nonneg (hΦ (posSemidef_vecMulVec_self_star x))
 
-/-- The Hilbert–Schmidt adjoint of a quantum channel preserves POVM effects. -/
 theorem IsQuantumChannel.adjointMap_isEffect [Fintype m] [DecidableEq n]
     {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hΦ : IsQuantumChannel Φ)
     {P : Matrix n n ℂ} (hP : P.IsEffect) : (adjointMap Φ P).IsEffect := by
@@ -1105,9 +924,6 @@ theorem IsQuantumChannel.adjointMap_isEffect [Fintype m] [DecidableEq n]
   rw [hsub]
   exact hΦ.isPositiveMap.adjointMap hP.one_sub.posSemidef
 
-/-- **Data Processing Inequality for quantum hockey-stick divergence**: every quantum channel `Φ`
-contracts `hockeyStickDiv γ` on Hermitian matrices `ρ, σ` for all `γ : ℝ`:
-`hockeyStickDiv γ (Φ ρ) (Φ σ) ≤ hockeyStickDiv γ ρ σ`. -/
 theorem IsQuantumChannel.hockeyStickDiv_le [Fintype m] [DecidableEq n]
     {Φ : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ} (hΦ : IsQuantumChannel Φ)
     (γ : ℝ) {ρ σ : Matrix m m ℂ} (hρ : ρ.IsHermitian) (hσ : σ.IsHermitian) :
@@ -1123,8 +939,6 @@ theorem IsQuantumChannel.hockeyStickDiv_le [Fintype m] [DecidableEq n]
 
 end AdjointAndDPI
 
-/-! ### Section 4: Explicit `Fin 2` Formula and Non-Vacuity / Non-CP Witnesses -/
-
 section FinTwoFormula
 
 variable {𝕜 : Type*} [RCLike 𝕜]
@@ -1137,8 +951,6 @@ private lemma finTwo_card_symm_one :
       ⟨Fintype.card (Fin 2) - 1, Nat.sub_lt Fintype.card_pos Nat.one_pos⟩ :=
   Fin.ext (by change (1 : ℕ) = Fintype.card (Fin 2) - 1; rw [Fintype.card_fin])
 
-/-- Exact eigenvalue formula for `posPartTrace A` on an arbitrary `2 × 2` Hermitian matrix
-`A : Matrix (Fin 2) (Fin 2) 𝕜`. -/
 theorem IsHermitian.posPartTrace_fin_two {A : Matrix (Fin 2) (Fin 2) 𝕜} (hA : A.IsHermitian) :
     posPartTrace A =
       max 0 (((RCLike.re (A 0 0) + RCLike.re (A 1 1)) +
@@ -1169,8 +981,6 @@ theorem IsHermitian.posPartTrace_fin_two {A : Matrix (Fin 2) (Fin 2) 𝕜} (hA :
     rw [htr, hdet]; ring
   rw [hsum_eig, hA.maxEigenvalue_fin_two, hA.minEigenvalue_fin_two, hdisc, htr]
 
-/-- Exact `2 × 2` Hermitian positive-part trace formula for
-`A = Matrix.of !![(a : 𝕜), b; star b, (d : 𝕜)]` (expressed via `Matrix.of`). -/
 theorem posPartTrace_fin_two (a d : ℝ) (b : 𝕜) :
     posPartTrace (Matrix.of fun i j : Fin 2 ↦
         if i = 0 then if j = 0 then (a : 𝕜) else b
@@ -1191,10 +1001,6 @@ end FinTwoFormula
 
 section Witnesses
 
-/-- **Non-commuting `Fin 2` witness**: on qubits (`Fin 2` over `ℂ`), the pure states `|0⟩⟨0|` and
-`|+⟩⟨+|` are non-commuting density matrices with `hockeyStickDiv 1 ρ σ = √2 / 2`, and the
-completely dephasing channel `Φ` strictly contracts the divergence to
-`hockeyStickDiv 1 (Φ ρ) (Φ σ) = 1 / 2 < √2 / 2`. -/
 theorem exists_hockeyStickDiv_witness_fin_two :
     ∃ (ρ σ : Matrix (Fin 2) (Fin 2) ℂ)
       (Φ : Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin 2) ℂ),
@@ -1265,28 +1071,22 @@ theorem exists_hockeyStickDiv_witness_fin_two :
   · rw [hΦval]; norm_num
   · rw [hΦval, hval]; exact hstrict
 
-/-- Matrix transposition `A ↦ Aᵀ` bundled as a `𝕜`-linear map. -/
 def transposeMap (𝕜 m : Type*) [CommSemiring 𝕜] :
     Matrix m m 𝕜 →ₗ[𝕜] Matrix m m 𝕜 where
   toFun A := Aᵀ
   map_add' := transpose_add
   map_smul' := transpose_smul
 
-/-- Definitional expansion of `Matrix.transposeMap`. -/
 theorem transposeMap_def (𝕜 m : Type*) [CommSemiring 𝕜] :
     transposeMap 𝕜 m =
       { toFun := fun A ↦ Aᵀ
         map_add' := transpose_add
         map_smul' := transpose_smul } := rfl
 
-/-- Evaluation of `Matrix.transposeMap`. -/
 @[simp, grind =]
 theorem transposeMap_apply (𝕜 m : Type*) [CommSemiring 𝕜] (A : Matrix m m 𝕜) :
     transposeMap 𝕜 m A = Aᵀ := rfl
 
-/-- **Choi / Bell-state counterexample**: on `Fin 2` over `[RCLike 𝕜]`, matrix transposition is
-positive and trace-preserving yet NOT completely positive (its `id ⊗ transpose` image on the Bell
-projector has quadratic form `-2 < 0` on the singlet vector). -/
 theorem not_isCompletelyPositiveMap_transpose_fin_two (𝕜 : Type*) [RCLike 𝕜] :
     IsPositiveMap (transposeMap 𝕜 (Fin 2)) ∧
       IsTracePreservingMap (transposeMap 𝕜 (Fin 2)) ∧

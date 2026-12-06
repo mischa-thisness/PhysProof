@@ -29,38 +29,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Pullback.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Riemannian.Existence
 import TauCeti.Geometry.Manifold.VectorField.Prod
 
-/-!
-# Nomizu--Ozeki Complete Metrics, Product Spacetimes, and Diffeomorphism Transport
-
-This module constructs complete smooth Riemannian metrics on arbitrary finite-dimensional
-second-countable Hausdorff smooth manifolds (the Nomizu--Ozeki theorem), analyzes the Lorentzian
-product spacetime `(M × ℝ, g_M ⊕ (-dt²), ∂_t)` over a complete Riemannian manifold `(M, g_M)`,
-and transports Lorentzian metrics, time orientations, causality, global hyperbolicity, and smooth
-spacetime splittings along smooth diffeomorphisms.
-
-## Main declarations
-
-* `TauCeti.Manifold.exists_complete_contMDiffRiemannianMetric`: the **Nomizu--Ozeki theorem**:
-  every preconnected Hausdorff second-countable smooth manifold modelled on a finite-dimensional
-  space admits a smooth Riemannian metric whose induced Riemannian metric space `WithMetric g` is
-  proper and complete.
-* `TauCeti.Manifold.lorentzProdMetric` and `TauCeti.Manifold.lorentzProdTimeOrientation`: the
-  Lorentzian product metric `g_M ⊕ (-dt²)` and future time orientation `∂_t = (0, 1)` on `M × ℝ`.
-* `TauCeti.Manifold.isLorentzianMetric_lorentzProdMetric` and
-  `TauCeti.Manifold.isCausalSpacetime_lorentzProdTimeOrientation`: signature `(dim M, 1)` and
-  causality of `(M × ℝ, g_M ⊕ (-dt²), ∂_t)`.
-* `TauCeti.Manifold.causalLe_lorentzProd_iff`: when `(M, g_M)` is complete,
-  `(x, t₁) ≤ (y, t₂)` iff `dist_M(x, y) ≤ t₂ - t₁`.
-* `TauCeti.Manifold.isGloballyHyperbolic_lorentzProd`,
-  `TauCeti.Manifold.isCauchySurface_lorentzProd_slice`, and
-  `TauCeti.Manifold.isSmoothSpacetimeSplitting_lorentzProd_refl`: global hyperbolicity, Cauchy
-  slices `M × {t₀}`, and trivial splitting of a complete Lorentzian product spacetime.
-* `TauCeti.Manifold.ContMDiffNondegenerateMetric.pullbackDiffeomorph`,
-  `TauCeti.Manifold.TimeOrientation.pullbackDiffeomorph`, and
-  `TauCeti.Manifold.exists_isGloballyHyperbolic_isSmoothSpacetimeSplitting`: diffeomorphism
-  transport of Lorentzian spacetimes, yielding a globally hyperbolic structure on any manifold
-  diffeomorphic to `M × ℝ`.
--/
+/-! Nomizu--Ozeki Complete Metrics, Product Spacetimes, and Diffeomorphism Transport — This module constructs complete smooth Riemannian metrics on arbitrary finite-dimensional. -/
 
 public section
 
@@ -71,8 +40,6 @@ noncomputable section
 
 namespace TauCeti.Manifold
 
-/-! ### 0. Canonical Topological Instances on `WithMetric` -/
-
 section WithMetricInstances
 
 variable
@@ -81,21 +48,17 @@ variable
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
   {n : ℕ∞ω} {g : ContMDiffRiemannianMetric I n E (fun x : M ↦ TangentSpace I x)}
 
-/-- `WithMetric g` inherits Hausdorffness from `M` via `WithMetric.homeomorph g`. -/
 instance [T2Space M] : T2Space (WithMetric g) :=
   (WithMetric.homeomorph g).symm.t2Space
 
-/-- `WithMetric g` inherits preconnectedness from `M` via `WithMetric.homeomorph g`. -/
 instance [PreconnectedSpace M] : PreconnectedSpace (WithMetric g) :=
   PreconnectedSpace.mk <| by
     rw [← (WithMetric.homeomorph g).symm.surjective.range_eq, ← image_univ]
     exact isPreconnected_univ.image _ (WithMetric.homeomorph g).symm.continuous.continuousOn
 
-/-- `WithMetric g` inherits local compactness from `M` via `WithMetric.homeomorph g`. -/
 instance [LocallyCompactSpace M] : LocallyCompactSpace (WithMetric g) :=
   (WithMetric.homeomorph g).locallyCompactSpace_iff.mpr inferInstance
 
-/-- `WithMetric g` over a finite-dimensional Hausdorff manifold is `T3Space`. -/
 instance [FiniteDimensional ℝ E] [T2Space M] : T3Space (WithMetric g) := by
   have : LocallyCompactSpace M := Manifold.locallyCompact_of_finiteDimensional I
   have : LocallyCompactSpace (WithMetric g) :=
@@ -104,8 +67,6 @@ instance [FiniteDimensional ℝ E] [T2Space M] : T3Space (WithMetric g) := by
 
 end WithMetricInstances
 
-/-! ### 1. The Nomizu--Ozeki Theorem -/
-
 section NomizuOzeki
 
 variable
@@ -113,8 +74,6 @@ variable
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
 
-/-- Helper: for any smooth function `f : M → ℝ`, the conformally rescaled metric
-`g = φ · g₀` with `1 + ‖∇_{g₀} f‖²_{g₀} ≤ φ` makes `f` 1-Lipschitz for `riemannianEDist`. -/
 private theorem ofReal_abs_sub_le_riemannianEDist_rescale [IsManifold I ∞ M]
     (g₀ : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x))
     (f : M → ℝ) (hf : ContMDiff I 𝓘(ℝ) ∞ f)
@@ -218,10 +177,6 @@ private theorem ofReal_abs_sub_le_riemannianEDist_rescale [IsManifold I ∞ M]
         exact ENNReal.ofReal_le_ofReal (hbound t ht)
     _ = pathELength I γ 0 1 := pathELength_eq_lintegral_mfderiv_Ioo.symm
 
-/-- **The Nomizu--Ozeki theorem.** Every preconnected Hausdorff second-countable smooth manifold
-modelled on a finite-dimensional space admits a smooth Riemannian metric `g` whose induced
-Riemannian metric space `WithMetric g` (equipped with `MetricSpace.ofRiemannianMetric`) is both
-proper and complete. -/
 theorem exists_complete_contMDiffRiemannianMetric
     [T2Space M] [SecondCountableTopology M] [PreconnectedSpace M] [IsManifold I ∞ M] :
     ∃ g : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x),
@@ -281,8 +236,6 @@ theorem exists_complete_contMDiffRiemannianMetric
 
 end NomizuOzeki
 
-/-! ### 2. Lorentzian Product Spacetimes `(M × ℝ, g_M ⊕ (-dt²), ∂_t)` -/
-
 section ProductSpacetime
 
 variable
@@ -290,8 +243,6 @@ variable
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
   {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 
-/-- The pointwise Lorentzian product bilinear form `(v, w) ↦ g_M x v.1 w.1 - v.2 * w.2` on
-`T_{(x, t)} (M × ℝ)`. -/
 private def lorentzProdBilin
     (g_M : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x))
     (p : M × ℝ) :
@@ -321,7 +272,6 @@ private theorem lorentzProdBilin_apply
     sub_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
     ContinuousLinearMap.smulRight_apply, smul_apply, smul_eq_mul, ContinuousLinearEquiv.coe_coe]
 
-/-- Smoothness of the Lorentzian product bilinear form section on `M × ℝ`. -/
 private theorem contMDiff_lorentzProdBilin
     (g_M : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x)) :
     ContMDiff (I.prod 𝓘(ℝ, ℝ)) ((I.prod 𝓘(ℝ, ℝ)).prod 𝓘(ℝ, E × ℝ →L[ℝ] E × ℝ →L[ℝ] ℝ)) ∞
@@ -372,8 +322,6 @@ private theorem contMDiff_lorentzProdBilin
     ContinuousLinearMap.id_apply, smul_eq_mul]
   ring
 
-/-- The **Lorentzian product metric** `g_M ⊕ (-dt²)` on `M × ℝ` associated to a smooth Riemannian
-metric `g_M` on `M`. -/
 def lorentzProdMetric
     (g_M : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x)) :
     ContMDiffNondegenerateMetric (I := I.prod 𝓘(ℝ, ℝ)) (M := M × ℝ) where
@@ -424,7 +372,6 @@ def lorentzProdMetric
         exact (NormedSpace.fromTangentSpace p.2).injective (h.trans (map_zero _).symm)
       exact Prod.ext h1 h2
 
-/-- Evaluation of `lorentzProdMetric g_M` on tangent vectors of `M × ℝ`. -/
 @[simp]
 theorem lorentzProdMetric_apply
     (g_M : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x))
@@ -438,8 +385,6 @@ theorem lorentzProdMetric_apply
             (tangentSpaceProdEquiv (I := I) (J := 𝓘(ℝ, ℝ)) p w).2 :=
   lorentzProdBilin_apply g_M p v w
 
-/-- The standard future time orientation `∂_t = (0, 1)` on the Lorentzian product spacetime
-`(M × ℝ, g_M ⊕ (-dt²))`. -/
 def lorentzProdTimeOrientation
     (g_M : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x)) :
     TimeOrientation (lorentzProdMetric g_M) where
@@ -475,14 +420,12 @@ def lorentzProdTimeOrientation
     rw [lorentzProdMetric_apply, tangentSpaceProdEquiv_prodVectorField]
     simp
 
-/-- Components of `lorentzProdTimeOrientation g_M` under `tangentSpaceProdEquiv`. -/
 theorem tangentSpaceProdEquiv_lorentzProdTimeOrientation
     (g_M : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x)) (p : M × ℝ) :
     tangentSpaceProdEquiv (I := I) (J := 𝓘(ℝ, ℝ)) p (lorentzProdTimeOrientation g_M p) =
       (0, (NormedSpace.fromTangentSpace p.2).symm 1) :=
   tangentSpaceProdEquiv_prodVectorField _ _ p
 
-/-- Pairing `lorentzProdTimeOrientation g_M` with a tangent vector `v` gives `-v.2`. -/
 theorem lorentzProdMetric_timeOrientation_apply
     (g_M : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x))
     (p : M × ℝ) (v : TangentSpace (I.prod 𝓘(ℝ, ℝ)) p) :
@@ -492,8 +435,6 @@ theorem lorentzProdMetric_timeOrientation_apply
   rw [lorentzProdMetric_apply, tangentSpaceProdEquiv_lorentzProdTimeOrientation]
   simp
 
-/-- A tangent vector `v` on `M × ℝ` is future-causal for `lorentzProdTimeOrientation g_M` iff
-`g_M(v.1, v.1) ≤ v.2 ^ 2` and `0 < v.2`. -/
 theorem isFutureCausalVector_lorentzProd_iff
     (g_M : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x))
     (p : M × ℝ) (v : TangentSpace (I.prod 𝓘(ℝ, ℝ)) p) :
@@ -509,8 +450,6 @@ theorem isFutureCausalVector_lorentzProd_iff
   · rintro ⟨h1, h2⟩; exact ⟨by nlinarith, by linarith⟩
   · rintro ⟨h1, h2⟩; exact ⟨by nlinarith, by linarith⟩
 
-/-- **Signature of a Lorentzian product metric**: `(M × ℝ, g_M ⊕ (-dt²))` has Lorentzian signature
-`(dim M, 1)` everywhere. -/
 theorem isLorentzianMetric_lorentzProdMetric [FiniteDimensional ℝ E]
     (g_M : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x)) :
     IsLorentzianMetric (Module.finrank ℝ E) (lorentzProdMetric g_M) := by
@@ -565,8 +504,6 @@ theorem isLorentzianMetric_lorentzProdMetric [FiniteDimensional ℝ E]
     rw [sigNeg_neg, hneg₁, hpos₂, zero_add]
 
 omit [IsManifold I ∞ M] in
-/-- Helper: decomposing the velocity of a smooth curve `γ : ℝ → M × ℝ` within an interval `s`
-into its `M`-component and `ℝ`-component. -/
 private theorem tangentSpaceProdEquiv_curveVelocityWithin
     {γ : ℝ → M × ℝ} {s : Set ℝ} {t : ℝ}
     (hγ : MDifferentiableWithinAt 𝓘(ℝ, ℝ) (I.prod 𝓘(ℝ, ℝ)) γ s t)
@@ -592,9 +529,6 @@ private theorem tangentSpaceProdEquiv_curveVelocityWithin
     rfl
   exact Prod.ext h1 h2
 
-/-- Along any future-pointing causal curve `γ : ℝ → M × ℝ` on `[a, b]` for
-`lorentzProdTimeOrientation g_M`, the time coordinate strictly increases and the Riemannian
-extended distance between the spatial endpoints is bounded by the elapsed time `γ(b).2 - γ(a).2`. -/
 theorem time_lt_and_riemannianEDist_le_of_isFutureCausalCurveOn [FiniteDimensional ℝ E]
     (g_M : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x))
     {γ : ℝ → M × ℝ} {a b : ℝ}
@@ -693,7 +627,6 @@ theorem time_lt_and_riemannianEDist_le_of_isFutureCausalCurveOn [FiniteDimension
           rw [← ENNReal.ofReal_add (sub_nonneg.mpr ih₁.1.le) (sub_nonneg.mpr ih₂.1.le)]
           congr 1; ring
 
-/-- Every Lorentzian product spacetime `(M × ℝ, g_M ⊕ (-dt²), ∂_t)` is causal. -/
 theorem isCausalSpacetime_lorentzProdTimeOrientation [FiniteDimensional ℝ E]
     (g_M : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x)) :
     IsCausalSpacetime (lorentzProdTimeOrientation g_M) := by
@@ -702,9 +635,6 @@ theorem isCausalSpacetime_lorentzProdTimeOrientation [FiniteDimensional ℝ E]
   have hlt := (time_lt_and_riemannianEDist_le_of_isFutureCausalCurveOn g_M hγ).1
   exact hlt.ne (congrArg Prod.snd hab)
 
-/-- **Causal relation on a complete Lorentzian product spacetime**: if `(M, g_M)` is a complete
-connected Hausdorff finite-dimensional boundaryless Riemannian manifold, then `(x, t₁) ≤ (y, t₂)`
-in `(M × ℝ, g_M ⊕ (-dt²), ∂_t)` if and only if `dist_{g_M}(x, y) ≤ t₂ - t₁`. -/
 theorem causalLe_lorentzProd_iff
     [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M] [PreconnectedSpace M]
     (g_M : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x))
@@ -799,7 +729,6 @@ theorem causalLe_lorentzProd_iff
           (WithMetric.toWithMetric g_M x) v 1) = y
         rw [← riemannianExp_def, hv_exp, WithMetric.ofWithMetric_toWithMetric]
 
-/-- **Global hyperbolicity of complete Lorentzian product spacetimes.** -/
 theorem isGloballyHyperbolic_lorentzProd
     [FiniteDimensional ℝ E] [I.Boundaryless] [T2Space M] [PreconnectedSpace M]
     (g_M : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x))
@@ -855,8 +784,6 @@ theorem isGloballyHyperbolic_lorentzProd
     exact hcomp_ball.prod isCompact_Icc
   exact hcomp_box.of_isClosed_subset hclosed hsub
 
-/-- Every horizontal slice `M × {t₀}` in a Lorentzian product spacetime is a smooth spacelike
-embedding. -/
 theorem isSpacelikeEmbedding_lorentzProd_slice
     (g_M : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x)) (t₀ : ℝ) :
     IsSpacelikeEmbedding (lorentzProdMetric g_M) (J := I) (fun x : M ↦ (x, t₀)) := by
@@ -874,8 +801,6 @@ theorem isSpacelikeEmbedding_lorentzProd_slice
     rw [lorentzProdMetric_apply (p := (x, t₀)), h1, h2]
     simpa only [map_zero, mul_zero, sub_zero] using g_M.pos x v hv
 
-/-- Every horizontal slice `M × {t₀}` in a complete Lorentzian product spacetime is a Cauchy
-surface. -/
 theorem isCauchySurface_lorentzProd_slice
     [FiniteDimensional ℝ E] [T2Space M] [PreconnectedSpace M]
     (g_M : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x))
@@ -1035,8 +960,6 @@ theorem isCauchySurface_lorentzProd_slice
   have h2 : (γ s').2 = t₀ := (congrArg Prod.snd hx').symm
   exact hstrict.injective (h2.trans hs_eq.symm)
 
-/-- The identity diffeomorphism `M × ℝ ≃ₘ^∞ M × ℝ` is a smooth spacetime splitting of a complete
-Lorentzian product spacetime `(M × ℝ, g_M ⊕ (-dt²), ∂_t)`. -/
 theorem isSmoothSpacetimeSplitting_lorentzProd_refl
     [FiniteDimensional ℝ E] [T2Space M] [PreconnectedSpace M]
     (g_M : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x))
@@ -1068,8 +991,6 @@ theorem isSmoothSpacetimeSplitting_lorentzProd_refl
 
 end ProductSpacetime
 
-/-! ### 3. Transport of Lorentzian Structures along Smooth Diffeomorphisms -/
-
 section DiffeomorphTransport
 
 variable
@@ -1081,7 +1002,6 @@ variable
   {X₂ : Type*} [TopologicalSpace X₂] [ChartedSpace H₂ X₂] [IsManifold I₂ ∞ X₂]
 
 omit [IsManifold I₁ ∞ X₁] [IsManifold I₂ ∞ X₂] in
-/-- Helper: `mfderiv I₁ I₂ Φ x` and `mfderiv I₂ I₁ Φ.symm (Φ x)` are mutually inverse. -/
 private theorem mfderiv_diffeomorph_symm_left_inv (Φ : X₁ ≃ₘ^∞⟮I₁, I₂⟯ X₂) (x : X₁)
     (v : TangentSpace I₁ x) :
     mfderiv I₂ I₁ Φ.symm (Φ x) (mfderiv I₁ I₂ Φ x v) = v := by
@@ -1093,8 +1013,6 @@ private theorem mfderiv_diffeomorph_symm_left_inv (Φ : X₁ ≃ₘ^∞⟮I₁, 
   exact h.symm
 
 omit [IsManifold I₁ ∞ X₁] [IsManifold I₂ ∞ X₂] in
-/-- Helper: `mfderiv I₁ I₂ Φ x ∘ mfderiv I₂ I₁ Φ.symm (Φ x) = id` (handling the `Φ.symm (Φ x) = x`
-basepoint cast via `HEq`). -/
 private theorem mfderiv_diffeomorph_right_inv (Φ : X₁ ≃ₘ^∞⟮I₁, I₂⟯ X₂) (x : X₁)
     (w : TangentSpace I₂ (Φ x)) :
     mfderiv I₁ I₂ Φ x (mfderiv I₂ I₁ Φ.symm (Φ x) w) = w := by
@@ -1110,8 +1028,6 @@ private theorem mfderiv_diffeomorph_right_inv (Φ : X₁ ≃ₘ^∞⟮I₁, I₂
   rw [← hcast (Φ.symm (Φ x)) hbase _ _ HEq.rfl]
   exact h.symm
 
-/-- Pull back a smooth symmetric nondegenerate metric `g` along a smooth diffeomorphism
-`Φ : X₁ ≃ₘ^∞ X₂`. -/
 def ContMDiffNondegenerateMetric.pullbackDiffeomorph
     (g : ContMDiffNondegenerateMetric (I := I₂) (M := X₂))
     (Φ : X₁ ≃ₘ^∞⟮I₁, I₂⟯ X₂) :
@@ -1144,7 +1060,6 @@ def ContMDiffNondegenerateMetric.pullbackDiffeomorph
       obtain ⟨u, rfl⟩ := hbij.2 w
       exact hv u
 
-/-- Evaluation of `g.pullbackDiffeomorph Φ` on tangent vectors. -/
 @[simp]
 theorem ContMDiffNondegenerateMetric.pullbackDiffeomorph_apply
     (g : ContMDiffNondegenerateMetric (I := I₂) (M := X₂))
@@ -1153,7 +1068,6 @@ theorem ContMDiffNondegenerateMetric.pullbackDiffeomorph_apply
       g (Φ x) (mfderiv I₁ I₂ Φ x v) (mfderiv I₁ I₂ Φ x w) := by
   rfl
 
-/-- Pull back a time orientation `τ` along a smooth diffeomorphism `Φ : X₁ ≃ₘ^∞ X₂`. -/
 def TimeOrientation.pullbackDiffeomorph
     {g : ContMDiffNondegenerateMetric (I := I₂) (M := X₂)}
     (τ : TimeOrientation g) (Φ : X₁ ≃ₘ^∞⟮I₁, I₂⟯ X₂) :
@@ -1178,7 +1092,6 @@ def TimeOrientation.pullbackDiffeomorph
     rw [mfderiv_diffeomorph_right_inv]
     exact τ.timelike (Φ x)
 
-/-- Evaluation of `τ.pullbackDiffeomorph Φ` pushed forward by `mfderiv I₁ I₂ Φ`. -/
 @[simp]
 theorem mfderiv_pullbackDiffeomorph_timeOrientation
     {g : ContMDiffNondegenerateMetric (I := I₂) (M := X₂)}
@@ -1186,7 +1099,6 @@ theorem mfderiv_pullbackDiffeomorph_timeOrientation
     mfderiv I₁ I₂ Φ x (τ.pullbackDiffeomorph Φ x) = τ (Φ x) :=
   mfderiv_diffeomorph_right_inv Φ x (τ (Φ x))
 
-/-- Pulling back a Lorentzian metric along a smooth diffeomorphism preserves signature `(n, 1)`. -/
 theorem isLorentzianMetric_pullbackDiffeomorph
     {g : ContMDiffNondegenerateMetric (I := I₂) (M := X₂)} {n : ℕ}
     (hg : IsLorentzianMetric n g) (Φ : X₁ ≃ₘ^∞⟮I₁, I₂⟯ X₂) :
@@ -1208,8 +1120,6 @@ theorem isLorentzianMetric_pullbackDiffeomorph
   · rw [ContMDiffNondegenerateMetric.signature_snd, QuadraticMap.Equivalent.sigNeg_eq ⟨e⟩,
       ← ContMDiffNondegenerateMetric.signature_snd, hg (Φ x)]
 
-/-- A tangent vector is future-causal for `τ.pullbackDiffeomorph Φ` iff its differential under `Φ`
-is future-causal for `τ`. -/
 theorem isFutureCausalVector_pullbackDiffeomorph_iff
     {g : ContMDiffNondegenerateMetric (I := I₂) (M := X₂)}
     (τ : TimeOrientation g) (Φ : X₁ ≃ₘ^∞⟮I₁, I₂⟯ X₂) (x : X₁) (v : TangentSpace I₁ x) :
@@ -1218,8 +1128,6 @@ theorem isFutureCausalVector_pullbackDiffeomorph_iff
   simp only [isFutureCausalVector_iff, ContMDiffNondegenerateMetric.pullbackDiffeomorph_apply,
     mfderiv_pullbackDiffeomorph_timeOrientation]
 
-/-- A tangent vector is future-timelike for `τ.pullbackDiffeomorph Φ` iff its differential under `Φ`
-is future-timelike for `τ`. -/
 theorem isFutureTimelikeVector_pullbackDiffeomorph_iff
     {g : ContMDiffNondegenerateMetric (I := I₂) (M := X₂)}
     (τ : TimeOrientation g) (Φ : X₁ ≃ₘ^∞⟮I₁, I₂⟯ X₂) (x : X₁) (v : TangentSpace I₁ x) :
@@ -1228,8 +1136,6 @@ theorem isFutureTimelikeVector_pullbackDiffeomorph_iff
   simp only [isFutureTimelikeVector_iff, ContMDiffNondegenerateMetric.pullbackDiffeomorph_apply,
     mfderiv_pullbackDiffeomorph_timeOrientation]
 
-/-- A curve `γ : ℝ → X₁` is future-pointing causal for `τ.pullbackDiffeomorph Φ` iff `Φ ∘ γ` is
-future-pointing causal for `τ`. -/
 theorem isFutureCausalCurveOn_pullbackDiffeomorph_iff
     {g : ContMDiffNondegenerateMetric (I := I₂) (M := X₂)}
     (τ : TimeOrientation g) (Φ : X₁ ≃ₘ^∞⟮I₁, I₂⟯ X₂) (γ : ℝ → X₁) (a b : ℝ) :
@@ -1256,8 +1162,6 @@ theorem isFutureCausalCurveOn_pullbackDiffeomorph_iff
         (uniqueDiffOn_Icc huv t ht) (hsm'.mdifferentiableOn (by simp) t ht)]
     exact hvel t ht
 
-/-- The causal preorder pulls back along a smooth diffeomorphism:
-`CausalLe (τ.pullbackDiffeomorph Φ) x y ↔ CausalLe τ (Φ x) (Φ y)`. -/
 theorem causalLe_pullbackDiffeomorph_iff
     {g : ContMDiffNondegenerateMetric (I := I₂) (M := X₂)}
     (τ : TimeOrientation g) (Φ : X₁ ≃ₘ^∞⟮I₁, I₂⟯ X₂) (x y : X₁) :
@@ -1275,7 +1179,6 @@ theorem causalLe_pullbackDiffeomorph_iff
       have hcomp : Φ ∘ (Φ.symm ∘ γ) = γ := funext fun t ↦ Φ.apply_symm_apply (γ t)
       rwa [hcomp]
 
-/-- Global hyperbolicity pulls back along a smooth diffeomorphism. -/
 theorem isGloballyHyperbolic_pullbackDiffeomorph
     {g : ContMDiffNondegenerateMetric (I := I₂) (M := X₂)} {τ : TimeOrientation g} {n : ℕ}
     (hgh : IsGloballyHyperbolic n g τ) (Φ : X₁ ≃ₘ^∞⟮I₁, I₂⟯ X₂) :
@@ -1294,8 +1197,6 @@ theorem isGloballyHyperbolic_pullbackDiffeomorph
     rw [heq]
     exact Φ.toHomeomorph.isProperMap.isCompact_preimage (hgh.2.2 (Φ x) (Φ y))
 
-/-- Inextendible future-pointing causal curves correspond bijectively under a smooth
-diffeomorphism. -/
 theorem isInextendibleFutureCausalCurve_pullbackDiffeomorph_iff
     {g : ContMDiffNondegenerateMetric (I := I₂) (M := X₂)}
     (τ : TimeOrientation g) (Φ : X₁ ≃ₘ^∞⟮I₁, I₂⟯ X₂) (γ : ℝ → X₁) :
@@ -1312,7 +1213,6 @@ theorem isInextendibleFutureCausalCurve_pullbackDiffeomorph_iff
     simpa only [Function.comp_def, Φ.symm_apply_apply] using
       Φ.symm.continuous.continuousAt.tendsto.comp hq
 
-/-- Cauchy surfaces pull back along a smooth diffeomorphism. -/
 theorem isCauchySurface_pullbackDiffeomorph_iff
     {g : ContMDiffNondegenerateMetric (I := I₂) (M := X₂)}
     (τ : TimeOrientation g) (Φ : X₁ ≃ₘ^∞⟮I₁, I₂⟯ X₂) (S : Set X₂) :
@@ -1328,13 +1228,6 @@ theorem isCauchySurface_pullbackDiffeomorph_iff
   · intro h γ hγ
     exact h (Φ ∘ γ) ((isInextendibleFutureCausalCurve_pullbackDiffeomorph_iff τ Φ γ).mp hγ)
 
-/-- **Globally hyperbolic spacetime structures on product-diffeomorphic manifolds.**
-Given any preconnected Hausdorff second-countable smooth boundaryless manifold `M` modelled on a
-finite-dimensional space `F`, and any smooth diffeomorphism `Φ : (M × ℝ) ≃ₘ^∞ X`, there exist a
-smooth Lorentzian metric `g` and time orientation `τ` on `X` such that `(X, g, τ)` is globally
-hyperbolic of signature `(dim M, 1)` and `Φ` is a smooth spacetime splitting of `(X, g, τ)`.
-In particular, every slice `x ↦ Φ (x, t)` is a smooth spacelike embedding whose image is a Cauchy
-surface. -/
 theorem exists_isGloballyHyperbolic_isSmoothSpacetimeSplitting
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
     {G : Type*} [TopologicalSpace G] {J : ModelWithCorners ℝ F G} [J.Boundaryless]

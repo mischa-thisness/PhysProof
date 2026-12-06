@@ -17,60 +17,7 @@ public import PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.UnboundedOperator.
 
 import Mathlib.Analysis.InnerProductSpace.Completion
 
-/-!
-# The Friedrichs Extension and Semibounded Essential Self-Adjointness
-
-This module develops the Friedrichs self-adjoint extension of a densely defined semibounded
-symmetric partial linear map on a Hilbert space over any `RCLike` scalar field `𝕜` (covering both
-`ℝ` and `ℂ`), together with real-shift surjectivity and coercivity criteria and the Reed–Simon
-equivalence characterizing essential self-adjointness of semibounded operators.
-
-## Main declarations
-
-* `LinearPMap.dense_domain_of_surjective_sub_smul`,
-  `LinearPMap.isSelfAdjoint_of_surjective_sub_smul`: a symmetric partial linear map with a
-  surjective real shift `A - μ I` is automatically densely defined and self-adjoint.
-* `LinearPMap.HasLowerBound.mul_norm_le_norm_sub_smul`,
-  `LinearPMap.HasLowerBound.norm_le_inv_sub_mul_norm_sub_smul`,
-  `LinearPMap.HasLowerBound.isClosed_range_sub_smul`,
-  `LinearPMap.HasLowerBound.surjective_sub_smul_of_denseRange`,
-  `LinearPMap.forall_inner_sub_smul_eq_zero_iff`,
-  `LinearPMap.denseRange_sub_smul_iff_forall_adjoint_apply_eq_smul`: coercivity, closed range,
-  and orthogonal-complement / dense-range characterizations for real shifts below a lower bound.
-* `LinearPMap.friedrichsExtension`, `LinearPMap.le_friedrichsExtension`,
-  `LinearPMap.friedrichsExtension_le_adjoint`, `LinearPMap.friedrichsExtension_apply`,
-  `LinearPMap.dense_friedrichsExtension_domain`,
-  `LinearPMap.isFormalAdjoint_friedrichsExtension`,
-  `LinearPMap.hasLowerBound_friedrichsExtension`,
-  `LinearPMap.surjective_friedrichsExtension_sub_smul`,
-  `LinearPMap.isSelfAdjoint_friedrichsExtension`,
-  `LinearPMap.friedrichsExtension_eq_of_isSelfAdjoint`,
-  `LinearPMap.exists_isSelfAdjoint_extension_hasLowerBound`,
-  `LinearPMap.exists_seq_tendsto_energy_friedrichsExtension`: canonical Friedrichs self-adjoint
-  extension preserving the exact lower bound `γ`, constructed via the energy-norm completion,
-  together with energy-norm approximation by domain vectors of `T`.
-* `LinearPMap.isEssentiallySelfAdjoint_tfae_of_hasLowerBound`,
-  `LinearPMap.isEssentiallySelfAdjoint_iff_hasUniqueSelfAdjointExtension_of_hasLowerBound`,
-  `LinearPMap.isEssentiallySelfAdjoint_iff_forall_adjoint_apply_eq_smul_of_hasLowerBound`,
-  `LinearPMap.isEssentiallySelfAdjoint_iff_denseRange_sub_smul_of_hasLowerBound`,
-  `LinearPMap.isEssentiallySelfAdjoint_iff_closure_eq_friedrichsExtension`,
-  `LinearPMap.isEssentiallySelfAdjoint_iff_hasUniqueSelfAdjointExtension_of_isNonnegative`,
-  `LinearPMap.isEssentiallySelfAdjoint_iff_forall_adjoint_apply_add_eq_zero_of_isNonnegative`,
-  `LinearPMap.isEssentiallySelfAdjoint_iff_forall_adjoint_add_self_eq_zero_of_isNonnegative`:
-  Reed–Simon five-way characterization of essential self-adjointness for semibounded and
-  nonnegative symmetric operators.
-* `LinearPMap.friedrichsExtension_zero`,
-  `LinearPMap.friedrichsExtension_zero_euclideanSpace`,
-  `LinearPMap.isEssentiallySelfAdjoint_tfae_zero_euclideanSpace`: concrete witnesses on
-  `EuclideanSpace`.
-
-## References
-
-* M. Reed and B. Simon, *Methods of Modern Mathematical Physics II: Fourier Analysis,
-  Self-Adjointness*, Academic Press (1975), Chapter X.3 (Theorems X.23 and X.26).
-* J. Weidmann, *Linear Operators in Hilbert Spaces*, Springer (1980), Section 5.5.
-* K. Schmüdgen, *Unbounded Self-adjoint Operators on Hilbert Space*, Springer (2012), Chapter 10.
--/
+/-! The Friedrichs Extension and Semibounded Essential Self-Adjointness — This module develops the Friedrichs self-adjoint extension of a densely defined semibounded. -/
 
 public section
 
@@ -80,14 +27,10 @@ open scoped InnerProductSpace LinearPMap
 
 namespace LinearPMap
 
-/-! ### Real-shift surjectivity criterion and semibounded coercivity -/
-
 section RealShift
 
 variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
 
-/-- If `A` is symmetric and `A - μ I` is surjective for some real `μ`, then `A` has dense
-domain. -/
 theorem dense_domain_of_surjective_sub_smul [CompleteSpace H] {A : H →ₗ.[𝕜] H}
     (hsym : A.IsFormalAdjoint A) {μ : ℝ}
     (hsurj : Function.Surjective (fun x : A.domain ↦ A x - (μ : 𝕜) • (x : H))) :
@@ -113,9 +56,6 @@ theorem dense_domain_of_surjective_sub_smul [CompleteSpace H] {A : H →ₗ.[�
   rw [hx0, map_zero, Submodule.coe_zero, smul_zero, sub_zero] at hx
   exact hx.symm
 
-/-- **Real-shift surjectivity criterion for self-adjointness.** If a symmetric partial linear map
-`A` over an `RCLike` Hilbert space has a surjective real shift `x ↦ A x - μ • x`, then `A` is
-self-adjoint. Density of the domain follows automatically from surjectivity. -/
 theorem isSelfAdjoint_of_surjective_sub_smul [CompleteSpace H] {A : H →ₗ.[𝕜] H}
     (hsym : A.IsFormalAdjoint A) {μ : ℝ}
     (hsurj : Function.Surjective (fun x : A.domain ↦ A x - (μ : 𝕜) • (x : H))) :
@@ -147,8 +87,6 @@ theorem isSelfAdjoint_of_surjective_sub_smul [CompleteSpace H] {A : H →ₗ.[�
   rw [LinearPMap.isSelfAdjoint_def]
   exact (eq_of_le_of_domain_eq hle hdom).symm
 
-/-- Coercivity of real shifts of a semibounded partial linear map: if `T` has lower bound `γ`,
-then `(γ - μ) * ‖x‖ ≤ ‖T x - μ • x‖` for every `μ : ℝ` and `x ∈ T.domain`. -/
 theorem HasLowerBound.mul_norm_le_norm_sub_smul {T : H →ₗ.[𝕜] H} {γ : ℝ}
     (hT : T.HasLowerBound γ) (μ : ℝ) (x : T.domain) :
     (γ - μ) * ‖(x : H)‖ ≤ ‖T x - (μ : 𝕜) • (x : H)‖ := by
@@ -168,8 +106,6 @@ theorem HasLowerBound.mul_norm_le_norm_sub_smul {T : H →ₗ.[𝕜] H} {γ : �
       nlinarith [h1.trans h2]
     exact le_of_mul_le_mul_right hsq hxpos
 
-/-- Resolvent-type norm bound below the lower bound of a semibounded operator: if `T` has lower
-bound `γ` and `μ < γ`, then `‖x‖ ≤ (γ - μ)⁻¹ * ‖T x - μ • x‖`. -/
 theorem HasLowerBound.norm_le_inv_sub_mul_norm_sub_smul {T : H →ₗ.[𝕜] H} {γ μ : ℝ}
     (hT : T.HasLowerBound γ) (hμ : μ < γ) (x : T.domain) :
     ‖(x : H)‖ ≤ (γ - μ)⁻¹ * ‖T x - (μ : 𝕜) • (x : H)‖ := by
@@ -183,8 +119,6 @@ private theorem range_sub_smul_eq_range_smul_sub (T : H →ₗ.[𝕜] H) (c : �
   constructor <;> rintro ⟨x, rfl⟩ <;> refine ⟨-x, ?_⟩ <;>
     simp only [map_neg, Submodule.coe_neg, smul_neg] <;> abel
 
-/-- For a closed operator `T` with lower bound `γ` and `μ < γ`, the range of `T - μ I` is closed
-in `H`. -/
 theorem HasLowerBound.isClosed_range_sub_smul [CompleteSpace H] {T : H →ₗ.[𝕜] H}
     {γ μ : ℝ} (hT : T.HasLowerBound γ) (hcl : T.IsClosed) (hμ : μ < γ) :
     _root_.IsClosed (Set.range (fun x : T.domain ↦ T x - (μ : 𝕜) • (x : H))) := by
@@ -193,8 +127,6 @@ theorem HasLowerBound.isClosed_range_sub_smul [CompleteSpace H] {T : H →ₗ.[�
   rw [norm_sub_rev]
   exact hT.mul_norm_le_norm_sub_smul μ x
 
-/-- A closed operator `T` with lower bound `γ` and a real shift `μ < γ` having dense range is
-surjective at `μ`. -/
 theorem HasLowerBound.surjective_sub_smul_of_denseRange [CompleteSpace H] {T : H →ₗ.[𝕜] H}
     {γ μ : ℝ} (hT : T.HasLowerBound γ) (hcl : T.IsClosed) (hμ : μ < γ)
     (hdense : DenseRange (fun x : T.domain ↦ T x - (μ : 𝕜) • (x : H))) :
@@ -205,8 +137,6 @@ theorem HasLowerBound.surjective_sub_smul_of_denseRange [CompleteSpace H] {T : H
   rw [← Set.mem_range, hrange]
   exact Set.mem_univ z
 
-/-- For a densely defined partial linear map `T` and real `μ`, a vector `y` is orthogonal to the
-range of `T - μ I` if and only if `y ∈ T†.domain` and `T† y = μ • y`. -/
 theorem forall_inner_sub_smul_eq_zero_iff [CompleteSpace H] {T : H →ₗ.[𝕜] H}
     (hd : Dense (T.domain : Set H)) (μ : ℝ) (y : H) :
     (∀ x : T.domain, ⟪y, T x - (μ : 𝕜) • (x : H)⟫_𝕜 = 0) ↔
@@ -221,8 +151,6 @@ theorem forall_inner_sub_smul_eq_zero_iff [CompleteSpace H] {T : H →ₗ.[𝕜]
     rw [inner_sub_right, inner_smul_right, ← adjoint_isFormalAdjoint hd ⟨y, hy⟩ x, hTy,
       inner_smul_left, RCLike.conj_ofReal, sub_self]
 
-/-- For a densely defined partial linear map `T` and real `μ`, the shift `x ↦ T x - μ • x` has
-dense range if and only if `T†` has no nonzero eigenvector with eigenvalue `μ`. -/
 theorem denseRange_sub_smul_iff_forall_adjoint_apply_eq_smul [CompleteSpace H]
     {T : H →ₗ.[𝕜] H} (hd : Dense (T.domain : Set H)) (μ : ℝ) :
     DenseRange (fun x : T.domain ↦ T x - (μ : 𝕜) • (x : H)) ↔
@@ -246,15 +174,11 @@ theorem denseRange_sub_smul_iff_forall_adjoint_apply_eq_smul [CompleteSpace H]
 
 end RealShift
 
-/-! ### Canonical Friedrichs self-adjoint extension -/
-
 section FriedrichsConstruction
 
 variable {𝕜 H : Type*} [RCLike 𝕜]
   [NormedAddCommGroup H] [InnerProductSpace 𝕜 H]
 
-/-- Private wrapper equipping `T.domain` with the energy inner product
-`⟪x, y⟫_E = ⟪x, T y⟫ + (1 - γ) ⟪x, y⟫` without polluting `T.domain`'s norm instance. -/
 private structure EnergyDom (T : H →ₗ.[𝕜] H) {γ : ℝ}
     (hsym : T.IsFormalAdjoint T) (hbound : T.HasLowerBound γ) where
   val : T.domain
@@ -434,21 +358,15 @@ private theorem inner_energyEmbed_eq_of_mem_adjoint {T : H →ₗ.[𝕜] H} {γ 
     (adjoint_isFormalAdjoint hd).symm y.val ⟨energyEmbed T hsym hbound e, hmem⟩
   rw [hadj]
 
-/-- **The canonical Friedrichs self-adjoint extension.** For a symmetric operator `T` with lower
-bound `γ`, `friedrichsExtension T hsym hbound` is the restriction of `T†` to the intersection of
-`T†.domain` with the energy-norm completion `H₁ ⊆ H`. When `T` is densely defined, it is a
-self-adjoint extension of `T` preserving the exact lower bound `γ`. -/
 def friedrichsExtension (T : H →ₗ.[𝕜] H) {γ : ℝ}
     (hsym : T.IsFormalAdjoint T) (hbound : T.HasLowerBound γ) : H →ₗ.[𝕜] H :=
   (T†).domRestrict (LinearMap.range (energyEmbed T hsym hbound).toLinearMap)
 
-/-- The Friedrichs extension is a restriction of `T†`. -/
 theorem friedrichsExtension_le_adjoint (T : H →ₗ.[𝕜] H) {γ : ℝ}
     (hsym : T.IsFormalAdjoint T) (hbound : T.HasLowerBound γ) :
     friedrichsExtension T hsym hbound ≤ T† :=
   domRestrict_le
 
-/-- On its domain, the Friedrichs extension agrees with `T†`. -/
 theorem friedrichsExtension_apply (T : H →ₗ.[𝕜] H) {γ : ℝ}
     (hsym : T.IsFormalAdjoint T) (hbound : T.HasLowerBound γ)
     (x : (friedrichsExtension T hsym hbound).domain) :
@@ -456,7 +374,6 @@ theorem friedrichsExtension_apply (T : H →ₗ.[𝕜] H) {γ : ℝ}
       T† ⟨(x : H), (friedrichsExtension_le_adjoint T hsym hbound).1 x.2⟩ :=
   (friedrichsExtension_le_adjoint T hsym hbound).2 rfl
 
-/-- The Friedrichs extension extends `T` when `T` is densely defined. -/
 theorem le_friedrichsExtension (T : H →ₗ.[𝕜] H) {γ : ℝ}
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T) (hbound : T.HasLowerBound γ) :
     T ≤ friedrichsExtension T hsym hbound := by
@@ -467,15 +384,11 @@ theorem le_friedrichsExtension (T : H →ₗ.[𝕜] H) {γ : ℝ}
   rw [friedrichsExtension_apply]
   exact hle.2 hxy
 
-/-- The Friedrichs extension of a densely defined semibounded symmetric operator has dense
-domain. -/
 theorem dense_friedrichsExtension_domain (T : H →ₗ.[𝕜] H) {γ : ℝ}
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T) (hbound : T.HasLowerBound γ) :
     Dense ((friedrichsExtension T hsym hbound).domain : Set H) :=
   hd.mono (le_friedrichsExtension T hd hsym hbound).1
 
-/-- The Friedrichs extension of a densely defined semibounded symmetric operator is formally
-self-adjoint (symmetric). -/
 theorem isFormalAdjoint_friedrichsExtension (T : H →ₗ.[𝕜] H) {γ : ℝ}
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T) (hbound : T.HasLowerBound γ) :
     (friedrichsExtension T hsym hbound).IsFormalAdjoint
@@ -504,7 +417,6 @@ theorem isFormalAdjoint_friedrichsExtension (T : H →ₗ.[𝕜] H) {γ : ℝ}
     RCLike.conj_ofReal] at hconj
   exact (add_right_cancel hconj).symm
 
-/-- The Friedrichs extension preserves the exact lower bound `γ` of `T`. -/
 theorem hasLowerBound_friedrichsExtension (T : H →ₗ.[𝕜] H) {γ : ℝ}
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T) (hbound : T.HasLowerBound γ) :
     (friedrichsExtension T hsym hbound).HasLowerBound γ := by
@@ -524,7 +436,6 @@ theorem hasLowerBound_friedrichsExtension (T : H →ₗ.[𝕜] H) {γ : ℝ}
     exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr (norm_energyEmbed_le ex)
   linarith
 
-/-- The shifted Friedrichs extension `T_F - (γ - 1) I` is surjective onto `H`. -/
 theorem surjective_friedrichsExtension_sub_smul (T : H →ₗ.[𝕜] H) {γ : ℝ}
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T) (hbound : T.HasLowerBound γ) :
     Function.Surjective (fun x : (friedrichsExtension T hsym hbound).domain ↦
@@ -569,8 +480,6 @@ theorem surjective_friedrichsExtension_sub_smul (T : H →ₗ.[𝕜] H) {γ : �
     rw [← _root_.map_neg, neg_sub]
   rw [hc, neg_smul, sub_neg_eq_add, sub_add_cancel]
 
-/-- **Friedrichs extension theorem.** For every densely defined symmetric operator `T` with lower
-bound `γ`, its Friedrichs extension `friedrichsExtension T hsym hbound` is self-adjoint. -/
 theorem isSelfAdjoint_friedrichsExtension (T : H →ₗ.[𝕜] H) {γ : ℝ}
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T) (hbound : T.HasLowerBound γ) :
     IsSelfAdjoint (friedrichsExtension T hsym hbound) :=
@@ -578,15 +487,12 @@ theorem isSelfAdjoint_friedrichsExtension (T : H →ₗ.[𝕜] H) {γ : ℝ}
     (isFormalAdjoint_friedrichsExtension T hd hsym hbound)
     (surjective_friedrichsExtension_sub_smul T hd hsym hbound)
 
-/-- If `T` is already self-adjoint and bounded below, its Friedrichs extension equals `T`. -/
 theorem friedrichsExtension_eq_of_isSelfAdjoint (T : H →ₗ.[𝕜] H) {γ : ℝ}
     (hT : IsSelfAdjoint T) (hbound : T.HasLowerBound γ) :
     friedrichsExtension T hT.isFormalAdjoint hbound = T :=
   (hT.eq_of_le (isSelfAdjoint_friedrichsExtension T hT.dense_domain hT.isFormalAdjoint hbound)
     (le_friedrichsExtension T hT.dense_domain hT.isFormalAdjoint hbound)).symm
 
-/-- Every densely defined symmetric operator with lower bound `γ` admits a self-adjoint extension
-with the same lower bound `γ`. -/
 theorem exists_isSelfAdjoint_extension_hasLowerBound {T : H →ₗ.[𝕜] H} {γ : ℝ}
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T) (hbound : T.HasLowerBound γ) :
     ∃ A : H →ₗ.[𝕜] H, T ≤ A ∧ IsSelfAdjoint A ∧ A.HasLowerBound γ :=
@@ -595,10 +501,6 @@ theorem exists_isSelfAdjoint_extension_hasLowerBound {T : H →ₗ.[𝕜] H} {γ
     isSelfAdjoint_friedrichsExtension T hd hsym hbound,
     hasLowerBound_friedrichsExtension T hd hsym hbound⟩
 
-/-- **Energy-norm approximation in the Friedrichs domain.** Every vector `y` in the domain of the
-Friedrichs extension `friedrichsExtension T hsym hbound` is the limit of a sequence
-`x : ℕ → T.domain` simultaneously in `H`, in quadratic form `RCLike.re ⟪x n, T (x n)⟫_𝕜`, and as
-a Cauchy sequence in the shifted energy form `RCLike.re ⟪u, T u⟫_𝕜 + (1 - γ) * ‖u‖ ^ 2`. -/
 theorem exists_seq_tendsto_energy_friedrichsExtension (T : H →ₗ.[𝕜] H) {γ : ℝ}
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T) (hbound : T.HasLowerBound γ)
     (y : (friedrichsExtension T hsym hbound).domain) :
@@ -673,17 +575,11 @@ end Complete
 
 end FriedrichsConstruction
 
-/-! ### Reed–Simon semibounded essential self-adjointness TFAE -/
-
 section SemiboundedTFAE
 
 variable {𝕜 H : Type*} [RCLike 𝕜]
   [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [CompleteSpace H]
 
-/-- Key one-dimensional symmetric extension step for the semibounded essential self-adjointness
-theorem: if `T† y = μ • y` with `μ < γ` and `y ≠ 0`, then restricting `T†` to
-`T.domain ⊔ span {y}` yields a symmetric extension `T₁` with lower bound `μ`, whose Friedrichs
-extension contains `y` and therefore differs from the Friedrichs extension of `T`. -/
 private theorem eq_zero_of_hasUniqueSelfAdjointExtension_of_adjoint_apply_eq_smul
     {T : H →ₗ.[𝕜] H} {γ μ : ℝ} (hd : Dense (T.domain : Set H))
     (hsym : T.IsFormalAdjoint T) (hbound : T.HasLowerBound γ) (hμ : μ < γ)
@@ -768,14 +664,6 @@ private theorem eq_zero_of_hasUniqueSelfAdjointExtension_of_adjoint_apply_eq_smu
     (le_friedrichsExtension T₁ hd₁ hsym₁ hbound₁).1 hyD₁
   exact hyNotF (hEq ▸ hyA₁)
 
-/-- **Reed–Simon characterization of essential self-adjointness for semibounded operators.**
-For a densely defined symmetric operator `T` with lower bound `γ` and any real `μ < γ`, the
-following five conditions are equivalent:
-1. `T` is essentially self-adjoint;
-2. `T` has a unique self-adjoint extension;
-3. `T†` has no nonzero eigenvector for eigenvalue `μ`;
-4. the shift `x ↦ T x - μ • x` has dense range;
-5. the closure `T.closure` equals the Friedrichs extension of `T`. -/
 theorem isEssentiallySelfAdjoint_tfae_of_hasLowerBound {T : H →ₗ.[𝕜] H} {γ μ : ℝ}
     (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T)
     (hbound : T.HasLowerBound γ) (hμ : μ < γ) :
@@ -810,16 +698,12 @@ theorem isEssentiallySelfAdjoint_tfae_of_hasLowerBound {T : H →ₗ.[𝕜] H} {
     ⟨hd, hsym.isClosable hd, heq ▸ isSelfAdjoint_friedrichsExtension T hd hsym hbound⟩
   tfae_finish
 
-/-- A densely defined semibounded symmetric operator is essentially self-adjoint if and only if
-it has a unique self-adjoint extension. -/
 theorem isEssentiallySelfAdjoint_iff_hasUniqueSelfAdjointExtension_of_hasLowerBound
     {T : H →ₗ.[𝕜] H} {γ : ℝ} (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T)
     (hbound : T.HasLowerBound γ) :
     T.IsEssentiallySelfAdjoint ↔ T.HasUniqueSelfAdjointExtension :=
   (isEssentiallySelfAdjoint_tfae_of_hasLowerBound hd hsym hbound (sub_one_lt γ)).out 1 2
 
-/-- A densely defined symmetric operator with lower bound `γ` is essentially self-adjoint if and
-only if `T†` has no nonzero eigenvector for a real eigenvalue `μ < γ`. -/
 theorem isEssentiallySelfAdjoint_iff_forall_adjoint_apply_eq_smul_of_hasLowerBound
     {T : H →ₗ.[𝕜] H} {γ μ : ℝ} (hd : Dense (T.domain : Set H))
     (hsym : T.IsFormalAdjoint T) (hbound : T.HasLowerBound γ) (hμ : μ < γ) :
@@ -827,8 +711,6 @@ theorem isEssentiallySelfAdjoint_iff_forall_adjoint_apply_eq_smul_of_hasLowerBou
       ∀ y : T†.domain, T† y = (μ : 𝕜) • (y : H) → (y : H) = 0 :=
   (isEssentiallySelfAdjoint_tfae_of_hasLowerBound hd hsym hbound hμ).out 1 3
 
-/-- A densely defined symmetric operator with lower bound `γ` is essentially self-adjoint if and
-only if the real shift `x ↦ T x - μ • x` has dense range for a real `μ < γ`. -/
 theorem isEssentiallySelfAdjoint_iff_denseRange_sub_smul_of_hasLowerBound
     {T : H →ₗ.[𝕜] H} {γ μ : ℝ} (hd : Dense (T.domain : Set H))
     (hsym : T.IsFormalAdjoint T) (hbound : T.HasLowerBound γ) (hμ : μ < γ) :
@@ -836,24 +718,18 @@ theorem isEssentiallySelfAdjoint_iff_denseRange_sub_smul_of_hasLowerBound
       DenseRange (fun x : T.domain ↦ T x - (μ : 𝕜) • (x : H)) :=
   (isEssentiallySelfAdjoint_tfae_of_hasLowerBound hd hsym hbound hμ).out 1 4
 
-/-- A densely defined semibounded symmetric operator is essentially self-adjoint if and only if
-its closure equals its Friedrichs extension. -/
 theorem isEssentiallySelfAdjoint_iff_closure_eq_friedrichsExtension
     {T : H →ₗ.[𝕜] H} {γ : ℝ} (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T)
     (hbound : T.HasLowerBound γ) :
     T.IsEssentiallySelfAdjoint ↔ T.closure = friedrichsExtension T hsym hbound :=
   (isEssentiallySelfAdjoint_tfae_of_hasLowerBound hd hsym hbound (sub_one_lt γ)).out 1 5
 
-/-- A densely defined nonnegative symmetric operator is essentially self-adjoint if and only if
-it has a unique self-adjoint extension. -/
 theorem isEssentiallySelfAdjoint_iff_hasUniqueSelfAdjointExtension_of_isNonnegative
     {T : H →ₗ.[𝕜] H} (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T)
     (hpos : T.IsNonnegative) :
     T.IsEssentiallySelfAdjoint ↔ T.HasUniqueSelfAdjointExtension :=
   isEssentiallySelfAdjoint_iff_hasUniqueSelfAdjointExtension_of_hasLowerBound hd hsym hpos
 
-/-- A densely defined nonnegative symmetric operator is essentially self-adjoint if and only if
-`T† y + lam • y = 0` implies `y = 0` for a given positive real `lam`. -/
 theorem isEssentiallySelfAdjoint_iff_forall_adjoint_apply_add_eq_zero_of_isNonnegative
     {T : H →ₗ.[𝕜] H} {lam : ℝ} (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T)
     (hpos : T.IsNonnegative) (hlam : 0 < lam) :
@@ -864,8 +740,6 @@ theorem isEssentiallySelfAdjoint_iff_forall_adjoint_apply_add_eq_zero_of_isNonne
   refine forall_congr' fun y ↦ imp_congr_left ?_
   rw [RCLike.ofReal_neg, neg_smul, eq_neg_iff_add_eq_zero]
 
-/-- A densely defined nonnegative symmetric operator is essentially self-adjoint if and only if
-`T† y + y = 0` implies `y = 0`. -/
 theorem isEssentiallySelfAdjoint_iff_forall_adjoint_add_self_eq_zero_of_isNonnegative
     {T : H →ₗ.[𝕜] H} (hd : Dense (T.domain : Set H)) (hsym : T.IsFormalAdjoint T)
     (hpos : T.IsNonnegative) :
@@ -876,29 +750,22 @@ theorem isEssentiallySelfAdjoint_iff_forall_adjoint_add_self_eq_zero_of_isNonneg
 
 end SemiboundedTFAE
 
-/-! ### Concrete nontrivial witnesses -/
-
 section Witnesses
 
 variable {𝕜 H : Type*} [RCLike 𝕜]
   [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [CompleteSpace H]
 
-/-- The Friedrichs extension of the zero operator (defined on `⊤`) is `0`. -/
 theorem friedrichsExtension_zero :
     friedrichsExtension (0 : H →ₗ.[𝕜] H)
       isSelfAdjoint_zero.isFormalAdjoint isNonnegative_zero = 0 :=
   friedrichsExtension_eq_of_isSelfAdjoint
     (0 : H →ₗ.[𝕜] H) isSelfAdjoint_zero isNonnegative_zero
 
-/-- Concrete witness on the nontrivial Hilbert space `EuclideanSpace 𝕜 (Fin 2)`: the Friedrichs
-extension of the zero operator is `0`. -/
 theorem friedrichsExtension_zero_euclideanSpace :
     friedrichsExtension (0 : EuclideanSpace 𝕜 (Fin 2) →ₗ.[𝕜] EuclideanSpace 𝕜 (Fin 2))
       isSelfAdjoint_zero.isFormalAdjoint isNonnegative_zero = 0 :=
   friedrichsExtension_zero
 
-/-- Active witness verifying all five equivalent conditions of the semibounded essential
-self-adjointness TFAE on the zero operator in `EuclideanSpace 𝕜 (Fin 2)` at `μ = -1 < 0`. -/
 theorem isEssentiallySelfAdjoint_tfae_zero_euclideanSpace :
     let E := EuclideanSpace 𝕜 (Fin 2)
     let Z : E →ₗ.[𝕜] E := 0

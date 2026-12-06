@@ -6,7 +6,10 @@ PhysProof changes: minimal generic extraction, namespaces, shared natBits encodi
 no game-specific dependencies or existing NP definition changes.
 See NOTICE.md and LICENSES/Apache-2.0.txt.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.Encoding
+
+/-! Cook–Levin Reduction: Machine Primitives — Formalizes `encodeWord`, `advance`, `tapesAt`, `tapesAt_other`. -/
 
 namespace PhysProof.CookLevin.Machines
 open Turing

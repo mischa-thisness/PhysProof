@@ -1,6 +1,6 @@
 import PhysProof.Physics.QFT.FreeField.TubeDensity.Defs
-/-! Vanishing on a cylinder plus transmutation gives Gaussian decay at the rate of the
-time margin, for every exponential tilt. -/
+
+/-! Vanishing on a cylinder plus transmutation gives Gaussian decay at the rate of the time margin, for every exponential tilt. -/
 
 noncomputable section
 open MeasureTheory
@@ -33,7 +33,6 @@ theorem gaussian_decay_of_cylinder {κ : ℝ} {u : ℝ → E3 → ℝ}
     rw [div_lt_iff₀ (by positivity)] at h1
     rw [inv_mul_eq_div, div_lt_iff₀ (by positivity)]
     linarith
-  -- recentre and complete the square
   have hshift : ∫ y : E3, Real.exp (-l * ‖y‖ ^ 2) * (Real.exp (inner ℝ a y) * u t (c₀ + y)) =
       Real.exp (‖a‖ ^ 2 / (4 * l)) * ∫ x : E3, Real.exp (-l * ‖x - c‖ ^ 2) * u t x := by
     have h := integral_add_left_eq_self (μ := (volume : Measure E3))
@@ -52,7 +51,6 @@ theorem gaussian_decay_of_cylinder {κ : ℝ} {u : ℝ → E3 → ℝ}
     field_simp
     ring
   rw [hshift, hT t c l hl0]
-  -- the time integral
   have htime : |∫ τ : ℝ, Real.exp (-l * τ ^ 2) * u (t + τ) c| ≤
       C * Real.exp (Dm ^ 2) * √Real.pi * Real.exp (-l * Dm ^ 2) := by
     have hbound : ∀ τ : ℝ, ‖Real.exp (-l * τ ^ 2) * u (t + τ) c‖ ≤
@@ -107,7 +105,5 @@ theorem gaussian_decay_of_cylinder {κ : ℝ} {u : ℝ → E3 → ℝ}
           (C * Real.exp (Dm ^ 2) * √Real.pi * Real.exp (-l * Dm ^ 2))) := by
         gcongr
     _ = _ := by ring
-
-#print axioms gaussian_decay_of_cylinder
 
 end PhysProof.TubeDensity

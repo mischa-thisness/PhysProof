@@ -25,41 +25,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Orientation.Pullback
 import TauCeti.Geometry.Manifold.Riemannian.Circle
 
-/-!
-# The Bernal--Sánchez Smooth Spacetime Splitting Theorem
-
-This module proves the Bernal--Sánchez smooth orthogonal splitting theorem for globally hyperbolic
-Lorentzian spacetimes in arbitrary spatial dimension `n : ℕ` (under standard Lean axioms), together
-with a direct `1`-manifold classification proof of the `(0 + 1)`-dimensional case, product-spacetime
-witnesses, `[Nontrivial]` hypothesis-sharpness counterexamples, and smooth Cauchy-surface
-uniqueness consequences:
-
-1. **Direct `(0 + 1)`-dimensional splitting & sharpness counterexamples**:
-   - `TauCeti.Manifold.not_compactSpace_of_isCausalSpacetime_zero`: no connected compact Hausdorff
-     second-countable smooth `1`-manifold admits a causal Lorentzian spacetime structure.
-   - `TauCeti.Manifold.hasSmoothSpacetimeSplitting_zero_of_isCausalSpacetime` and
-     `TauCeti.Manifold.globallyHyperbolicSplitting_zero`: every connected Hausdorff
-     second-countable smooth `1`-manifold equipped with a causal (in particular globally
-     hyperbolic) Lorentzian metric of signature `(0, 1)` and time orientation admits a smooth
-     spacetime splitting under standard Lean axioms.
-   - `TauCeti.Manifold.exists_globallyHyperbolic_hasSmoothSpacetimeSplitting`: active
-     product-spacetime witnesses on `EuclideanSpace ℝ (Fin (n + 1))` for every `n : ℕ`.
-   - `TauCeti.Manifold.exists_compact_lorentzian_not_hasSmoothSpacetimeSplitting`: `[Nontrivial]`
-     sharpness counterexample on `Circle` showing that dropping `IsGloballyHyperbolic`
-     (specifically causality) refutes `HasSmoothSpacetimeSplitting`.
-   - `TauCeti.Manifold.isEmpty_connected_prod_real_homeomorph_bool_prod_real`: `[Nontrivial]`
-     sharpness counterexample showing that dropping `ConnectedSpace` refutes splitting over a
-     single connected Cauchy manifold.
-2. **General Bernal--Sánchez smooth spacetime splitting theorem**:
-   - `TauCeti.Manifold.bernal_sanchez_splitting`: every connected Hausdorff second-countable smooth
-     `(n + 1)`-dimensional globally hyperbolic spacetime admits a smooth spacetime splitting,
-     proved via smooth Cauchy temporal function existence (`TemporalSmoothing`) and unit-speed
-     timelike gradient flow (`TemporalSplitting`).
-3. **Connected slice & smooth Cauchy-surface consequences**:
-   - `TauCeti.Manifold.hasSmoothSpacetimeSplitting_of_isGloballyHyperbolic`
-   - `TauCeti.Manifold.exists_connected_isSmoothSpacetimeSplitting_of_isGloballyHyperbolic`
-   - `TauCeti.Manifold.diffeomorph_of_isCauchySurface_of_isGloballyHyperbolic`
--/
+/-! The Bernal--Sánchez Smooth Spacetime Splitting Theorem — This module proves the Bernal--Sánchez smooth orthogonal splitting theorem for globally hyperbolic. -/
 
 public section
 
@@ -72,13 +38,8 @@ namespace TauCeti.Manifold
 
 universe u
 
-/-! ### 1. `(0 + 1)`-Dimensional Splitting & Hypothesis-Sharpness Counterexamples (under standard
-  Lean axioms) -/
-
 section StandardLeanAxiomsZeroDimAndSharpness
 
-/-- On a `1`-dimensional tangent space (`finrank = 1`), every tangent vector is a scalar multiple
-of the nowhere-vanishing time-orientation vector `τ x`. -/
 private theorem exists_eq_smul_timeOrientation_of_finrank_one
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     (hdim : finrank ℝ E = 1)
@@ -95,8 +56,6 @@ private theorem exists_eq_smul_timeOrientation_of_finrank_one
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hv
   exact ⟨c, hc.symm⟩
 
-/-- On a `1`-dimensional tangent space, any nonzero vector whose `g`-pairing with `τ x` is negative
-is future-pointing timelike. -/
 private theorem isFutureTimelikeVector_of_pairing_neg_of_finrank_one
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     (hdim : finrank ℝ E = 1)
@@ -112,8 +71,6 @@ private theorem isFutureTimelikeVector_of_pairing_neg_of_finrank_one
     exact pos_of_mul_neg_left hneg hτ.le
   exact (τ.isFutureTimelikeVector_self x).smul hc
 
-/-- Along a smooth curve `γ : ℝ → X`, the pairing `t ↦ g (γ t) (τ (γ t)) (curveVelocity I γ t)` is
-continuous. -/
 private theorem continuous_pairing_timeOrientation_curveVelocity
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
@@ -162,8 +119,6 @@ private theorem continuous_pairing_timeOrientation_curveVelocity
       e.symmL_continuousLinearMapAt hs]
   rw [hsymm_eval, hsymm_eval]
 
-/-- On a `1`-dimensional smooth manifold, along any smooth curve `γ : ℝ → X` with nowhere-vanishing
-velocity, either `γ` or `t ↦ γ (-t)` is a globally smooth future-pointing timelike curve. -/
 private theorem isFutureTimelikeCurve_or_comp_neg_of_finrank_one
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     (hdim : finrank ℝ E = 1)
@@ -213,9 +168,6 @@ private theorem isFutureTimelikeCurve_or_comp_neg_of_finrank_one
     rw [hcomp, map_neg]
     exact neg_neg_of_pos hpos_all
 
-/-- **No compact causal `(0 + 1)`-dimensional spacetime.** No connected compact Hausdorff
-second-countable smooth `1`-manifold admits a smooth nondegenerate metric and time orientation
-whose causal preorder is antisymmetric. -/
 theorem not_compactSpace_of_isCausalSpacetime_zero
     {Y : Type u} [TopologicalSpace Y] [T2Space Y] [SecondCountableTopology Y] [ConnectedSpace Y]
     [ChartedSpace (EuclideanSpace ℝ (Fin 1)) Y] [IsManifold (𝓡 1) ∞ Y]
@@ -252,14 +204,11 @@ theorem not_compactSpace_of_isCausalSpacetime_zero
     · exact hno (fun t : ℝ ↦ γ (-t)) (-t₁) (-t₂)
         (hneg.isFutureCausalCurveOn (neg_lt_neg hgt)) (by simpa using heq)
 
-/-- Smooth reflection diffeomorphism `t ↦ -t` on `ℝ`. -/
 private def negRealDiffeomorph : ℝ ≃ₘ^∞⟮𝓘(ℝ, ℝ), 𝓘(ℝ, ℝ)⟯ ℝ where
   toEquiv := Equiv.neg ℝ
   contMDiff_toFun := contDiff_neg.contMDiff
   contMDiff_invFun := contDiff_neg.contMDiff
 
-/-- Smooth diffeomorphism `(M × ℝ) ≃ₘ^∞ ℝ` via `Prod.snd` for
-`M = ULift.{u} (EuclideanSpace ℝ (Fin 0))`. -/
 private def uliftZeroProdRealDiffeomorph :
     let e0 : ULift.{u} (EuclideanSpace ℝ (Fin 0)) ≃ₜ EuclideanSpace ℝ (Fin 0) := Homeomorph.ulift
     let _ : ChartedSpace (EuclideanSpace ℝ (Fin 0)) (ULift.{u} (EuclideanSpace ℝ (Fin 0))) :=
@@ -277,9 +226,6 @@ private def uliftZeroProdRealDiffeomorph :
       contMDiff_toFun := contMDiff_snd
       contMDiff_invFun := contMDiff_const.prodMk contMDiff_id }
 
-/-- **Unconditional standard Lean axioms `(0 + 1)`-dimensional spacetime splitting from causality.**
-Every connected Hausdorff second-countable smooth `1`-manifold equipped with a causal Lorentzian
-metric of signature `(0, 1)` and time orientation admits a smooth spacetime splitting. -/
 theorem hasSmoothSpacetimeSplitting_zero_of_isCausalSpacetime
     {Y : Type u} [TopologicalSpace Y] [T2Space Y] [SecondCountableTopology Y] [ConnectedSpace Y]
     [ChartedSpace (EuclideanSpace ℝ (Fin 1)) Y] [IsManifold (𝓡 1) ∞ Y]
@@ -407,20 +353,11 @@ theorem hasSmoothSpacetimeSplitting_zero_of_isCausalSpacetime
       funext fun t ↦ congrArg Ψ (hΦprod_snd x t)
     rwa [hcurve]
 
-/-- **Unconditional standard Lean axioms `(0 + 1)`-dimensional Bernal--Sánchez smooth splitting.**
-Every connected Hausdorff second-countable smooth `1`-manifold equipped with a globally hyperbolic
-Lorentzian metric of signature `(0, 1)` and time orientation admits a smooth spacetime
-splitting. -/
 theorem globallyHyperbolicSplitting_zero : GloballyHyperbolicSplitting.{u} 0 :=
   (globallyHyperbolicSplitting_iff 0).mpr fun _ _ _ _ _ _ _ g τ hgh ↦
     hasSmoothSpacetimeSplitting_zero_of_isCausalSpacetime
       ((isGloballyHyperbolic_iff 0 g τ).mp hgh).2.1
 
-/-- **Active product-spacetime witness in every spatial dimension `n`. (under standard Lean
-  axioms)**
-For every `n : ℕ`, `(n + 1)`-dimensional Euclidean space `ℝⁿ⁺¹` carries a globally hyperbolic
-Lorentzian metric `g` of signature `(n, 1)` and time orientation `τ` admitting a smooth spacetime
-splitting. -/
 theorem exists_globallyHyperbolic_hasSmoothSpacetimeSplitting (n : ℕ) :
     ∃ (g : ContMDiffNondegenerateMetric (I := 𝓡 (n + 1)) (M := EuclideanSpace ℝ (Fin (n + 1))))
       (τ : TimeOrientation g),
@@ -434,12 +371,6 @@ theorem exists_globallyHyperbolic_hasSmoothSpacetimeSplitting (n : ℕ) :
       ⟨EuclideanSpace ℝ (Fin n), inferInstance, inferInstance, inferInstance,
         inferInstance, inferInstance, Φ, hsplit⟩⟩
 
-/-- **Hypothesis-sharpness counterexample (under standard Lean axioms) (dropping global
-  hyperbolicity / causality).**
-There exist a nontrivial connected compact Hausdorff second-countable smooth `1`-manifold `Y`
-(namely `Circle`), a smooth Lorentzian metric `g` of signature `(0, 1)`, and a time orientation `τ`
-such that `(Y, g, τ)` is neither causal nor globally hyperbolic and admits no smooth spacetime
-splitting. -/
 theorem exists_compact_lorentzian_not_hasSmoothSpacetimeSplitting :
     ∃ (Y : Type) (_ : TopologicalSpace Y) (_ : T2Space Y) (_ : SecondCountableTopology Y)
       (_ : ConnectedSpace Y) (_ : CompactSpace Y)
@@ -469,9 +400,6 @@ theorem exists_compact_lorentzian_not_hasSmoothSpacetimeSplitting :
         exact isCompact_range (continuous_snd.comp h.symm.continuous)⟩
   exact (not_compactSpace_iff.mpr (inferInstance : NoncompactSpace ℝ)) hcompR
 
-/-- **Hypothesis-sharpness counterexample (under standard Lean axioms) (dropping connectedness).**
-No connected topological space `M` has a product `M × ℝ` homeomorphic to the nontrivial
-disconnected `1`-manifold `Bool × ℝ`. -/
 theorem isEmpty_connected_prod_real_homeomorph_bool_prod_real
     {M : Type*} [TopologicalSpace M] [ConnectedSpace M] :
     Nontrivial (Bool × ℝ) ∧ IsEmpty ((M × ℝ) ≃ₜ (Bool × ℝ)) := by
@@ -487,15 +415,8 @@ theorem isEmpty_connected_prod_real_homeomorph_bool_prod_real
 
 end StandardLeanAxiomsZeroDimAndSharpness
 
-/-! ### 2. General Bernal--Sánchez Smooth Splitting Theorem & Consequences -/
-
 section BernalSanchezSplitting
 
-/-- **Bernal--Sánchez smooth splitting theorem.** Every connected Hausdorff second-countable smooth
-`(n + 1)`-manifold equipped with a globally hyperbolic Lorentzian metric of signature `(n, 1)` and
-a time orientation admits a smooth spacetime splitting `M × ℝ ≃ₘ^∞ Y` whose horizontal slices
-`M × {t}` are smooth spacelike Cauchy surfaces and whose vertical curves `{x} × ℝ` are
-future-pointing timelike curves. -/
 theorem bernal_sanchez_splitting (n : ℕ) :
     GloballyHyperbolicSplitting.{u} n := by
   rw [globallyHyperbolicSplitting_iff]
@@ -504,8 +425,6 @@ theorem bernal_sanchez_splitting (n : ℕ) :
   exact Lorentzian.hasSmoothSpacetimeSplitting_of_isSmoothCauchyTemporalFunction
     ((isGloballyHyperbolic_iff n g τ).mp hgh).1 hT
 
-/-- Direct smooth spacetime splitting of any globally hyperbolic connected Hausdorff
-second-countable smooth `(n + 1)`-dimensional spacetime. -/
 theorem hasSmoothSpacetimeSplitting_of_isGloballyHyperbolic
     {n : ℕ} {Y : Type u} [TopologicalSpace Y] [T2Space Y] [SecondCountableTopology Y]
     [ConnectedSpace Y] [ChartedSpace (EuclideanSpace ℝ (Fin (n + 1))) Y]
@@ -515,9 +434,6 @@ theorem hasSmoothSpacetimeSplitting_of_isGloballyHyperbolic
     HasSmoothSpacetimeSplitting n g τ :=
   (bernal_sanchez_splitting.{u} n).hasSmoothSpacetimeSplitting hgh
 
-/-- Every connected Hausdorff second-countable smooth `(n + 1)`-dimensional globally hyperbolic
-spacetime `(Y, g, τ)` splits smoothly as `(M × ℝ) ≃ₘ^∞ Y` over a **connected** Hausdorff
-second-countable smooth `n`-manifold `M`. -/
 theorem exists_connected_isSmoothSpacetimeSplitting_of_isGloballyHyperbolic
     {n : ℕ} {Y : Type u} [TopologicalSpace Y] [T2Space Y] [SecondCountableTopology Y]
     [ConnectedSpace Y] [ChartedSpace (EuclideanSpace ℝ (Fin (n + 1))) Y]
@@ -537,10 +453,6 @@ theorem exists_connected_isSmoothSpacetimeSplitting_of_isGloballyHyperbolic
       (continuous_fst.comp h.symm.continuous)
   exact ⟨M, tM, t2M, scM, hconnM, cM, sM, h, hh⟩
 
-/-- **Smooth uniqueness of spacelike Cauchy surfaces in globally hyperbolic spacetimes.**
-Any two smooth `n`-dimensional spacelike Cauchy surfaces in a connected Hausdorff second-countable
-globally hyperbolic `(n + 1)`-dimensional spacetime `(Y, g, τ)` are smoothly diffeomorphic to each
-other. -/
 theorem diffeomorph_of_isCauchySurface_of_isGloballyHyperbolic
     {n : ℕ} {Y : Type u} [TopologicalSpace Y] [T2Space Y] [SecondCountableTopology Y]
     [ConnectedSpace Y] [ChartedSpace (EuclideanSpace ℝ (Fin (n + 1))) Y]

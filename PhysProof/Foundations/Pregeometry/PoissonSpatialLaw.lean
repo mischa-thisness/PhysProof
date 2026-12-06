@@ -1,55 +1,15 @@
-/- @dashboard
-id: poisson_spatial_regional_law
-label: Poisson Subregion Distribution
-phase: 6
-difficulty: medium
-blocks:
-blockedBy:
-desc: Counts in measurable subregions of the finite spatial construction have the full Poisson law.
-relevance: Derives Poisson thinning from independently sampled positions and a random sample size.
-diffRationale: Computes characteristic functions with explicit integrability and uses uniqueness.
-ref: Mathlib Measure.ext_of_charFun and iIndepFun.charFun_map_fun_finset_sum_eq_prod
-url: https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/Independence/CharacteristicFunction.html
--/
-
 import PhysProof.Foundations.Pregeometry.PoissonSpatial
 import Mathlib.Probability.Independence.CharacteristicFunction
 import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import Mathlib.Analysis.SpecialFunctions.Exponential
 
-/-!
-# The full regional law of finite spatial Poisson sampling
-
-For the existing construction `spatialLaw r μ`, counting the retained positions
-in a measurable region `A` has Poisson law with intensity `r * μ(A)`. This is
-an equality of pushforward measures for the actual count observable, derived
-from independent placement and the Poisson sample-size law. Its characteristic
-function is computed by Fubini; integrability is established from norm bounds.
-
-The result keeps multiplicities. It does not prove distinctness of positions,
-independence of disjoint-region counts, infinite-volume consistency, or Lorentz
-covariance. The existing opaque sprinkling propositions are unchanged.
--/
-
-/- PLAIN
-First choose a random Poisson number of drops, then place each independently.
-Keeping only drops in a marked patch gives another Poisson count, with rate
-scaled by the probability of landing in that patch. The theorem identifies
-every count probability, not only the average. A fair two-location example
-checks a patch that is neither empty nor the whole space.
-confidence: 95
-breaks: Repeated locations are counted separately; distinct spacetime points
-and a Lorentz-invariant process require additional constructions.
--/
-
-set_option autoImplicit false
+/-! The full regional law of finite spatial Poisson sampling — For the existing construction `spatialLaw r μ`, counting the retained positions in a measurable region `A` has Poisson. -/
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 
 namespace PhysProof.Pregeometry.PoissonSpatial
 
-/-- Unit-disk powers are integrable under a Poisson law by domination by one. -/
 theorem integrable_poisson_power (r : ℝ≥0) (z : ℂ) (hz : ‖z‖ ≤ 1) :
     Integrable (fun n : ℕ => z ^ n) (poissonMeasure r) := by
   apply (integrable_const (1 : ℝ)).mono'
@@ -58,8 +18,6 @@ theorem integrable_poisson_power (r : ℝ≥0) (z : ℂ) (hz : ‖z‖ ≤ 1) :
     rw [norm_pow]
     exact pow_le_one₀ (norm_nonneg z) hz
 
-/-- The Poisson power transform is obtained from the exponential series.
-The unit-disk hypothesis supplies integrability independently of the formula. -/
 theorem integral_poisson_power (r : ℝ≥0) (z : ℂ) (hz : ‖z‖ ≤ 1) :
     (∫ n : ℕ, z ^ n ∂poissonMeasure r) =
       Complex.exp ((r : ℂ) * (z - 1)) := by
@@ -77,7 +35,6 @@ theorem integral_poisson_power (r : ℝ≥0) (z : ℂ) (hz : ‖z‖ ≤ 1) :
     Complex.ofReal_natCast, mul_pow]
   ring
 
-/-- Characteristic-function integrands are genuinely integrable: their norm is one. -/
 theorem integrable_regional_character {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsFiniteMeasure P] (f : Ω → ℝ) (hf : Measurable f) (t : ℝ) :
     Integrable (fun ω => Complex.exp ((t : ℂ) * (f ω : ℂ) * Complex.I)) P := by
@@ -87,7 +44,6 @@ theorem integrable_regional_character {Ω : Type*} [MeasurableSpace Ω]
 
 variable {X : Type*} [MeasurableSpace X]
 
-/-- The transform of a regional indicator, computed directly from its two values. -/
 theorem charFun_region_indicator (μ : Measure X) [IsProbabilityMeasure μ]
     (A : Set X) (hA : MeasurableSet A) (t : ℝ) :
     charFun (μ.map (A.indicator (fun _ => (1 : ℝ)))) t =
@@ -106,7 +62,6 @@ theorem charFun_region_indicator (μ : Measure X) [IsProbabilityMeasure μ]
     one_smul, add_right_inj]
   rfl
 
-/-- Every spatial coordinate has the same regional-indicator transform. -/
 theorem charFun_position_indicator (μ : Measure X) [IsProbabilityMeasure μ]
     (A : Set X) (hA : MeasurableSet A) (i : ℕ) (t : ℝ) :
     charFun ((placementLaw μ).map
@@ -118,7 +73,6 @@ theorem charFun_position_indicator (μ : Measure X) [IsProbabilityMeasure μ]
     (measurePreserving_eval_infinitePi (fun _ : ℕ => μ) i).map_eq]
   exact charFun_region_indicator μ A hA t
 
-/-- For a fixed sample size, independence multiplies the indicator transforms. -/
 theorem charFun_count_fixed_size (μ : Measure X) [IsProbabilityMeasure μ]
     (A : Set X) (hA : MeasurableSet A) (n : ℕ) (t : ℝ) :
     charFun ((placementLaw μ).map (fun x : ℕ → X => countIn A (n, x))) t =
@@ -136,7 +90,6 @@ theorem charFun_count_fixed_size (μ : Measure X) [IsProbabilityMeasure μ]
     (fun i _ => (hm i).aemeasurable)]
   simp [charFun_position_indicator μ A hA]
 
-/-- Averaging the fixed-size transform over the independent Poisson cutoff. -/
 theorem charFun_countIn (r : ℝ≥0) (μ : Measure X) [IsProbabilityMeasure μ]
     (A : Set X) (hA : MeasurableSet A) (t : ℝ) :
     charFun ((spatialLaw r μ).map (countIn A)) t =
@@ -161,7 +114,6 @@ theorem charFun_countIn (r : ℝ≥0) (μ : Measure X) [IsProbabilityMeasure μ]
   · rw [← charFun_region_indicator μ A hA t]
     exact norm_charFun_le_one t
 
-/-- The characteristic function of the ordinary Poisson count viewed as real-valued. -/
 theorem charFun_poisson_count (r : ℝ≥0) (t : ℝ) :
     charFun ((poissonMeasure r).map (fun n : ℕ => (n : ℝ))) t =
       Complex.exp ((r : ℂ) * (Complex.exp ((t : ℂ) * Complex.I) - 1)) := by
@@ -176,7 +128,6 @@ theorem charFun_poisson_count (r : ℝ≥0) (t : ℝ) :
   simp_rw [he]
   exact integral_poisson_power r _ (by simp [Complex.norm_exp_ofReal_mul_I])
 
-/-- The actual regional count has Poisson law, with intensity scaled by spatial probability. -/
 theorem countIn_law (r : ℝ≥0) (μ : Measure X) [IsProbabilityMeasure μ]
     (A : Set X) (hA : MeasurableSet A) :
     (spatialLaw r μ).map (countIn A) =
@@ -187,21 +138,16 @@ theorem countIn_law (r : ℝ≥0) (μ : Measure X) [IsProbabilityMeasure μ]
   congr 1
   simp only [NNReal.coe_mul, Complex.ofReal_mul, measureReal_def, ENNReal.toReal]
 
-#check countIn_law
-
-/-- A nondegenerate two-location placement law for the regional distribution control. -/
 noncomputable def fairBooleanPlacement : Measure Bool :=
   (PMF.bernoulli (1 / 2) (by norm_num)).toMeasure
 
 instance fairBooleanPlacement_isProbabilityMeasure : IsProbabilityMeasure fairBooleanPlacement :=
   inferInstanceAs (IsProbabilityMeasure (PMF.bernoulli (1 / 2) (by norm_num)).toMeasure)
 
-/-- Each of the two locations receives exactly half of the placement probability. -/
 theorem fairBooleanPlacement_true : fairBooleanPlacement {true} = (1 / 2 : ℝ≥0∞) := by
   rw [fairBooleanPlacement, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton true)]
   norm_num [PMF.bernoulli_apply]
 
-/-- A proper nonempty region has the nondegenerate Poisson law of intensity one. -/
 theorem fairBoolean_count_law :
     (spatialLaw 2 fairBooleanPlacement).map (countIn {true}) =
       (poissonMeasure 1).map (fun n : ℕ => (n : ℝ)) := by
@@ -222,8 +168,5 @@ assert_pure_kernel charFun_countIn
 assert_pure_kernel charFun_poisson_count
 assert_pure_kernel countIn_law
 assert_pure_kernel fairBoolean_count_law
-
-#print axioms countIn_law
-#print axioms fairBoolean_count_law
 
 end PhysProof.Pregeometry.PoissonSpatial

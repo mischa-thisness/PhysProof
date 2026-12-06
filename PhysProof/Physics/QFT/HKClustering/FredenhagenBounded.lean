@@ -1,12 +1,6 @@
 import PhysProof.Physics.QFT.HKClustering.Fredenhagen
-/-!
-# A bounded generator admits no nonzero instance
 
-If the energy is bounded and the premises hold for some `τ > 0`, the covariance is zero. In particular
-no finite-dimensional diagonal `H` can witness a nonzero covariance, so a non-vacuity control with
-nonzero covariance must have an unbounded generator. Reason: both matrix elements extend to entire
-functions of complex time, so matching on an interval is matching for all times, and then `τ → ∞`.
--/
+/-! A bounded generator admits no nonzero instance — If the energy is bounded and the premises hold for some `τ > 0`, the covariance is zero. -/
 
 noncomputable section
 open MeasureTheory Set Filter
@@ -17,7 +11,6 @@ open Fredenhagen BorelPVM
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- The energy band `[m, M]` times the exponential at complex time `z`. -/
 def bandSymbol (m M : ℝ) (z : ℂ) (x : ℝ) : ℂ :=
   (Icc m M).indicator (fun _ => (1 : ℂ)) x * Complex.exp (Complex.I * z * (x : ℂ))
 
@@ -38,7 +31,6 @@ theorem bandSymbol_hasDerivAt (m M x : ℝ) (z : ℂ) :
   dsimp only [bandSymbol, bandDerivative, id_eq]
   ring
 
-/-- The radius of the band. -/
 def radius (m M : ℝ) : ℝ := max |m| |M|
 
 theorem abs_le_radius {m M x : ℝ} (hx : x ∈ Icc m M) : |x| ≤ radius m M := by
@@ -102,7 +94,6 @@ theorem differentiable_integral_band (m M : ℝ) (μ : Measure ℝ) [IsFiniteMea
     (integrable_const _)
     (ae_of_all _ (fun x w _ => bandSymbol_hasDerivAt m M x w))).2.differentiableAt
 
-/-- The band matrix element, entire in complex time. -/
 def bandCont (E : BorelPVM H) (m M : ℝ) (u v : H) (z : ℂ) : ℂ :=
   offDiagIntegralB E (bandSymbol m M z) u v
 
@@ -112,7 +103,6 @@ theorem differentiable_bandCont (E : BorelPVM H) (m M : ℝ) (u v : H) :
   have hd := fun w => differentiable_integral_band m M (scalarPVMMeasureB E w)
   exact (((hd _).sub (hd _)).add (((hd _).sub (hd _)).mul_const Complex.I)).div_const 4
 
-/-- On a band vector the real boundary is the group matrix element. -/
 theorem bandCont_real (E : BorelPVM H) {m M : ℝ} (u : H) {v : H}
     (hv : (E.proj (Icc m M) measurableSet_Icc).toClm v = v) (t : ℝ) :
     bandCont E m M u v (t : ℂ) = inner ℂ u (E.expOp t v) := by
@@ -125,7 +115,6 @@ theorem bandCont_real (E : BorelPVM H) {m M : ℝ} (u : H) {v : H}
     (fun x => (BorelPVM.expFun_norm t x).le) measurableSet_Icc
     (bandSymbol_measurable m M (t : ℂ)) hb u v hv
 
-/-- A centered vector lies in the band when the energy is bounded by `M`. -/
 theorem band_centered {E : BorelPVM H} {m M : ℝ} {Ω : H} (h : GappedVacuum E m Ω)
     (hbdd : E.proj (Ioi M) measurableSet_Ioi = OrthogonalProjection.zero) (v : H) :
     (E.proj (Icc m M) measurableSet_Icc).toClm (centered Ω v) = centered Ω v := by
@@ -143,7 +132,6 @@ theorem band_centered {E : BorelPVM H} {m M : ℝ} {Ω : H} (h : GappedVacuum E 
   rw [ContinuousLinearMap.comp_apply, h1]
   exact h.above_centered v
 
-/-- Matching on an interval is matching for all times when the energy is bounded. -/
 theorem match_all {E : BorelPVM H} {m M : ℝ} {Ω : H} (h : GappedVacuum E m Ω)
     (hbdd : E.proj (Ioi M) measurableSet_Ioi = OrthogonalProjection.zero)
     {τ : ℝ} (hτ : 0 < τ) (a b c d : H)
@@ -183,7 +171,6 @@ theorem match_all {E : BorelPVM H} {m M : ℝ} {Ω : H} (h : GappedVacuum E m Ω
   have := heq (mem_univ (t : ℂ))
   rwa [hreal_f, hreal_g] at this
 
-/-- **A bounded generator forces zero covariance.** -/
 theorem bounded_generator_forces_zero {E : BorelPVM H} {m M : ℝ} {Ω : H} (h : GappedVacuum E m Ω)
     (hbdd : E.proj (Ioi M) measurableSet_Ioi = OrthogonalProjection.zero)
     {τ : ℝ} (hτ : 0 < τ) {A B : H →L[ℂ] H} (hc : CommutesOnCollar E τ A B) :
@@ -212,9 +199,5 @@ theorem bounded_generator_forces_zero {E : BorelPVM H} {m M : ℝ} {Ω : H} (h :
     apply ge_of_tendsto hlim
     filter_upwards [eventually_gt_atTop 0] with σ hσ using hb σ hσ
   exact norm_le_zero_iff.mp hle
-
-#print axioms differentiable_bandCont
-#print axioms match_all
-#print axioms bounded_generator_forces_zero
 
 end PhysProof.FredenhagenBounded

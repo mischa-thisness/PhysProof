@@ -5,10 +5,13 @@ lean/patches/PrimeNumberTheoremAnd-lean4341.patch, new file Erdos970/Rectangle.l
 PhysProof changes: namespace/imports and compatibility with the local Mathlib pin.
 Retained upstream notices are in NOTICE.md; see LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.Normed.Order.Lattice
 import Mathlib.Order.Interval.Set.Monotone
+
+/-! Complex Residue Calculus: Rectangle — Formalizes `symm`, `symm_re`, `square_subset_square`, `SmallSquareInRectangle`. -/
 
 namespace PhysProof.ComplexAnalysis.RectangleResidues
 

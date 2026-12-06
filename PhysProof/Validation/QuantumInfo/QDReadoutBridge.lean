@@ -1,38 +1,8 @@
-/- @dashboard
-id: qd_readout_bridge
-label: Derived calibration for a noisy target-witness readout
-domain: quantum_info
-phase: 3
-difficulty: medium
-blocks:
-blockedBy: binary_readout_channel, qd_repeated_witness_bridge
-desc: Derives the repeated-test calibration premise from a fixed confusion channel and exhibits selection bias from asymmetric loss.
-relevance: Noisy readout can be bounded uniformly; retaining selected detections requires a separate denominator.
-ref: Chen et al. (2019), tomography supplement; detector model derived here
-url: https://arxiv.org/html/1808.07388v2
--/
-/- PLAIN
-A one-percent error in either report direction gives a proved error envelope
-for the fixed forty-copy test. Those percentages are model parameters, not
-measurements from the paper. Keeping yes reports more often than no reports
-can make a product-state control appear to pass almost always.
-confidence: 100
-breaks: Fixed channel rates, independent copies and the target instrument are supplied; this does not calibrate or reanalyse the existing tomography experiment.
--/
 import PhysProof.Physics.Quantum.BinaryReadoutChannel
 import PhysProof.Validation.QuantumInfo.QDRepeatedWitnessBridge
 
-/-!
-The original paper reconstructs a density from 729 local Pauli settings and
-reports a resampling uncertainty. It supplies neither the fixed confusion
-rates below nor a uniform target-POVM calibration or fair-loss guarantee.
-The current results preserve those stored values and distinguish the ideal
-global projector, classical reporting channel, and retained conditional law.
-Forty retained copies are a different resource protocol from forty attempted
-copies; no fixed-attempt success count or postselection-free guarantee follows.
--/
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
+/-! Derived calibration for a noisy target-witness readout — The original paper reconstructs a density from 729 local Pauli settings and reports a resampling uncertainty. -/
+
 set_option linter.style.longLine false
 set_option maxRecDepth 2000
 open scoped BigOperators
@@ -51,14 +21,12 @@ def onePercent : Confusion where
   beta_nonneg := by norm_num
   beta_le_one := by norm_num
 
-/-- Uniform calibration is derived from the actual measurement effects. -/
 theorem one_percent_uniform (ρ : MState (Fin 6 → Bool)) :
     |yesProbability (confused (targetPOVM targetB targetB_norm) onePercent) ρ -
       acceptance targetB targetB_norm ρ| ≤ 1/100 := by
   exact calibrated_to_delta _ ρ onePercent (1/100) (by norm_num [onePercent])
     (by norm_num [onePercent])
 
-/-- No final calibration premise is assumed by this finite-test bridge. -/
 theorem one_percent_false_positive (ρ : MState (Fin 6 → Bool))
     (hρ : RepresentedBiseparable ρ) :
     allSuccess ((confused (targetPOVM targetB targetB_norm) onePercent).measure ρ) 40 < 1/20 :=
@@ -73,7 +41,6 @@ theorem one_percent_null_sharp (ρ : MState (Fin 6 → Bool))
     onePercent cutCeiling (by norm_num [onePercent]) (represented_acceptance_bound ρ hρ)
   convert h using 1 <;> norm_num [onePercent, yesProbability]
 
-/-- Both endpoint errors are attained by explicit normalized densities. -/
 theorem endpoints_attained :
     yesProbability (confused (targetPOVM targetB targetB_norm) onePercent)
       (density targetB targetB_norm) = 99/100 ∧
@@ -120,7 +87,6 @@ theorem boundary_retention_positive :
 def selectedBoundary : ProbDistribution Bool :=
   retained (targetPOVM targetB targetB_norm) boundaryDensity biasedRetention boundary_retention_positive
 
-/-- All three raw outcomes have positive mass; no denominator-zero trick is used. -/
 theorem all_loss_outcomes_populated :
     ∀ o : Option Bool, 0 < ((lossy (targetPOVM targetB targetB_norm) biasedRetention).measure
       boundaryDensity o : ℝ) := by
@@ -150,7 +116,6 @@ theorem selection_exceeds_99 : (99/100 : ℝ) < (selectedBoundary true : ℝ) :=
   norm_num [biasedRetention]
   linarith [ceiling_gt_nine_tenths]
 
-/-- A represented product input can pass forty retained trials with probability above one half. -/
 theorem selection_false_positive_control :
     RepresentedBiseparable boundaryDensity ∧ (1/2 : ℝ) < allSuccess selectedBoundary 40 := by
   refine ⟨boundary_represented, ?_⟩
@@ -159,8 +124,6 @@ theorem selection_false_positive_control :
   have hnum : (1/2 : ℝ) < (99/100 : ℝ)^40 := by norm_num
   linarith
 
-/-- Under the 1% symmetric confusion channel, the 40-copy all-success rate is below `1/20`
-for every represented biseparable state and above `1/2` for the ideal target density. -/
 theorem qd_noisy_readout_separation_matches_derived (ρ : MState (Fin 6 → Bool))
     (hρ : RepresentedBiseparable ρ) :
     allSuccess ((confused (targetPOVM targetB targetB_norm) onePercent).measure ρ) 40 < 1 / 20 ∧
@@ -171,8 +134,6 @@ theorem qd_noisy_readout_separation_matches_derived (ρ : MState (Fin 6 → Bool
   rw [noisy_ideal_power.1]
   exact noisy_ideal_power.2.1
 
-/-- The 1%-confusion readout separates the ideal and phase-flipped targets by `49/50` per copy,
-whereas biased retention inflates the biseparable boundary's 40-copy pass rate above `1/2`. -/
 theorem qd_readout_endpoint_gap_and_selection_matches_derived :
     yesProbability (confused (targetPOVM targetB targetB_norm) onePercent)
       (density targetB targetB_norm) -
@@ -186,10 +147,6 @@ theorem qd_readout_endpoint_gap_and_selection_matches_derived :
   rw [endpoints_attained.1, endpoints_attained.2]
   norm_num
 
-/-- For every scalar fidelity `f` in `qdPhotonicBranchingFidelityB.interval`, the 1%-confused
-readout of `(intervalEnsemble f hf).toDensity` has exact yes-probability `1/100 + (98/100) * f`
-inside `QDPhotonicObjectivityTestB.theoreticalBound`, deviates from `f` by at most `1/100`, and
-satisfies the sharp 40-copy bound `(1/100 + (98/100) * cutCeiling)^40 < 1/20`. -/
 theorem qd_ro_w7_affine_confused_interval_readout_matches_derived (f : ℝ)
     (hf : f ∈ qdPhotonicBranchingFidelityB.interval) :
     yesProbability (confused (targetPOVM targetB targetB_norm) onePercent)
@@ -221,10 +178,6 @@ theorem qd_ro_w7_affine_confused_interval_readout_matches_derived (f : ℝ)
     norm_num [Measurement.interval, qdPhotonicBranchingFidelityB] at hlo hhi
     constructor <;> linarith
 
-/-- Connects the exact postselection bias identity `retained_bias` on `boundaryDensity` under
-`biasedRetention` (`(selectedBoundary true : ℝ) - cutCeiling = cutCeiling * (1 - cutCeiling) * (89 / 100) / retention ...`),
-the strict separation `cutCeiling < 99/100 < selectedBoundary true`, positivity of all three raw
-lossy outcomes `all_loss_outcomes_populated`, and `qdPhotonicObjectivityTestB_consistent`. -/
 theorem qd_ro_w7_retained_bias_and_loss_outcomes_matches_derived :
     (selectedBoundary true : ℝ) - cutCeiling =
       cutCeiling * (1 - cutCeiling) * (89 / 100) /
@@ -251,10 +204,6 @@ theorem qd_ro_w7_retained_bias_and_loss_outcomes_matches_derived :
     rwa [hdiff] at hb
   · linarith [ceiling_lt_91]
 
-/-- Proves that `boundaryDensity` attains the sharp `one_percent_null_sharp` ceiling at every
-trial count `n : ℕ` with single-copy confused yes-probability `(249 + 49 * √5) / 400`, and connects
-the signed endpoint readout errors (`-1/100` on `targetB`, `+1/100` on `flippedTarget`) to the
-uniform calibration envelope `one_percent_uniform`. -/
 theorem qd_ro_w4_boundary_attains_sharp_confused_null_matches_derived :
     yesProbability (confused (targetPOVM targetB targetB_norm) onePercent) boundaryDensity =
       (249 + 49 * Real.sqrt 5) / 400 ∧
@@ -293,10 +242,6 @@ theorem qd_ro_w4_boundary_attains_sharp_confused_null_matches_derived :
   · rw [endpoints_attained.2, flipped_target_zero_acceptance]
     norm_num
 
-/-- Computes the exact 1%-confused readout probability of `heterogeneousEnsemble.toDensity`
-(`(449 + 49 * √5) / 800`), proves that it lies in `QDPhotonicObjectivityTestB.theoreticalBound`
-and strictly below `boundaryDensity`'s confused readout, and evaluates the exact total retention
-probability `(453 + 89 * √5) / 800` on `boundaryDensity` under `biasedRetention`. -/
 theorem qd_ro_w4_heterogeneous_confused_readout_and_retention_matches_derived :
     yesProbability (confused (targetPOVM targetB targetB_norm) onePercent)
       heterogeneousEnsemble.toDensity = (449 + 49 * Real.sqrt 5) / 800 ∧
@@ -334,11 +279,6 @@ theorem qd_ro_w4_heterogeneous_confused_readout_and_retention_matches_derived :
     norm_num [biasedRetention]
     ring
 
-/-- Quantifies the exact readout shift `(1 - 2 * f) / 100` induced by `onePercent` classical
-confusion on `(intervalEnsemble f hf).toDensity` for every `f ∈ qdPhotonicBranchingFidelityB.interval`,
-proves the resulting bilateral readout band `34751 / 50000 ≤ yesProbability ... ≤ 35143 / 50000`
-and central value `34947 / 50000` at `qdPhotonicBranchingFidelityB.value`, and pairs with
-`TestablePrediction.isConsistent (alpha := QDPhotonicObjectivityTestB)`. -/
 theorem qd_ro_w15_confused_interval_shift_and_band_matches_derived :
     (∀ f ∈ qdPhotonicBranchingFidelityB.interval,
       ∀ hf : f ∈ qdPhotonicBranchingFidelityB.interval,
@@ -370,10 +310,6 @@ theorem qd_ro_w15_confused_interval_shift_and_band_matches_derived :
   · rw [(qd_ro_w7_affine_confused_interval_readout_matches_derived _ qd_den_w7_centerMem).1]
     norm_num [qdPhotonicBranchingFidelityB]
 
-/-- Derives the exact three-outcome probabilities (`some true`, `some false`, `none`) and their
-conservation identity (`= 1`) for the lossy detector `lossy (targetPOVM targetB targetB_norm) biasedRetention`
-on `boundaryDensity`, together with strict rational bounds `4/5 < retention ... < 82/100` and
-membership in `TestablePrediction.theoreticalBound QDPhotonicObjectivityTestB`. -/
 theorem qd_ro_w15_lossy_outcome_decomposition_and_retention_bracket_matches_derived :
     (((lossy (targetPOVM targetB targetB_norm) biasedRetention).measure boundaryDensity
       (some true) : ℝ)) = (45 + 9 * Real.sqrt 5) / 80 ∧
@@ -428,11 +364,6 @@ theorem qd_ro_w15_lossy_outcome_decomposition_and_retention_bracket_matches_deri
     rw [Set.mem_Icc]
     constructor <;> nlinarith [Real.sqrt_nonneg 5]
 
-/-- Connects the symmetric 1%-confused endpoint readout sum (`= 1`) and span (`= 98/100`) across
-`density targetB targetB_norm` and `density flippedTarget flippedTarget_norm` to the exact
-confused-readout separation `(49 + 49 * √5) / 800` between `boundaryDensity` and
-`heterogeneousEnsemble.toDensity`, paired with `qdPhotonicBranchingFidelityB` 1σ consistency
-`[699/1000, 707/1000]` and `QDPhotonicObjectivityTestB`. -/
 theorem qd_ro_w18_confused_endpoint_sum_and_boundary_heterogeneous_gap_matches_derived :
     yesProbability (confused (targetPOVM targetB targetB_norm) onePercent)
       (density targetB targetB_norm) +
@@ -458,11 +389,6 @@ theorem qd_ro_w18_confused_endpoint_sum_and_boundary_heterogeneous_gap_matches_d
   · rw [Measurement.consistentWith_Icc_iff]
     norm_num [qdPhotonicBranchingFidelityB]
 
-/-- Derives the affine biased-retention law `1 / 100 + (89 / 100) * f` and bilateral rational band
-`63211 / 100000 ≤ retention ... ≤ 63923 / 100000` across `(intervalEnsemble f hf).toDensity` for
-every `f ∈ qdPhotonicBranchingFidelityB.interval`, together with its exact central evaluation
-`63567 / 100000` at `qdPhotonicBranchingFidelityB.value` and `qdPhotonicPointerCoherenceB` 1σ
-consistency `[14/1000, 26/1000]`. -/
 theorem qd_ro_w18_interval_biased_retention_band_and_center_matches_derived :
     (∀ f ∈ qdPhotonicBranchingFidelityB.interval,
       ∀ hf : f ∈ qdPhotonicBranchingFidelityB.interval,
@@ -510,10 +436,6 @@ theorem qd_ro_w18_interval_biased_retention_band_and_center_matches_derived :
   · rw [Measurement.consistentWith_Icc_iff]
     norm_num [qdPhotonicPointerCoherenceB]
 
-/-- Decomposes the `49 / 50` confused-readout span between the ideal target density `targetB` and
-the orthogonal `flippedTarget` density through the setting-B center ensemble density into exact
-offsets `14553 / 50000` and `34447 / 50000`, paired with `qdPhotonicBranchingFidelityB` 1σ
-consistency `[699/1000, 707/1000]` and `QDPhotonicObjectivityTestB`. -/
 theorem qd_ro_w22_center_confused_readout_vs_endpoints_and_sum_matches_derived :
     yesProbability (confused (targetPOVM targetB targetB_norm) onePercent)
         (density targetB targetB_norm) -
@@ -566,11 +488,6 @@ theorem qd_ro_w22_center_confused_readout_vs_endpoints_and_sum_matches_derived :
   · rw [Measurement.consistentWith_Icc_iff]
     norm_num [qdPhotonicBranchingFidelityB]
 
-/-- Evaluates the exact biased-retention gaps from `boundaryDensity` to
-`heterogeneousEnsemble.toDensity` (`(89 + 89√5) / 1600`) and to the setting-B center ensemble
-density (`(11125√5 - 6942) / 100000`), establishes strict ordering between the heterogeneous and
-boundary retentions, and pairs with `qdPhotonicBranchingFidelityA` 1σ consistency
-`[857/1000, 861/1000]` and `QDPhotonicObjectivityTestA`. -/
 theorem qd_ro_w22_boundary_vs_heterogeneous_biased_retention_gap_matches_derived :
     retention (targetPOVM targetB targetB_norm) boundaryDensity biasedRetention -
       retention (targetPOVM targetB targetB_norm)
@@ -614,11 +531,6 @@ theorem qd_ro_w22_boundary_vs_heterogeneous_biased_retention_gap_matches_derived
   · rw [Measurement.consistentWith_Icc_iff]
     norm_num [qdPhotonicBranchingFidelityA]
 
-/-- Evaluates the 1%-confused readout gap `(6125√5 - 3822) / 50000` between `boundaryDensity` and
-the setting-B center ensemble density, evaluates the confused-readout headroom `(294 - 98√5) / 800`
-from `boundaryDensity` to the ideal target density `targetB`, proves strict ordering between the
-center ensemble and `boundaryDensity`, and pairs with `qdPhotonicBranchingFidelityB` 1σ consistency
-`[699/1000, 707/1000]` and `QDPhotonicObjectivityTestB`. -/
 theorem qd_ro_w26_boundary_vs_center_confused_readout_and_ideal_headroom_matches_derived :
     yesProbability (confused (targetPOVM targetB targetB_norm) onePercent) boundaryDensity -
       yesProbability (confused (targetPOVM targetB targetB_norm) onePercent)
@@ -656,12 +568,6 @@ theorem qd_ro_w26_boundary_vs_center_confused_readout_and_ideal_headroom_matches
   · rw [Measurement.consistentWith_Icc_iff]
     norm_num [qdPhotonicBranchingFidelityB]
 
-/-- Evaluates the exact three-outcome probabilities (`6327 / 10000`, `297 / 100000`,
-`36433 / 100000`, summing to `1`) of `lossy (targetPOVM targetB targetB_norm) biasedRetention` on
-the setting-B center ensemble density, together with its biased-retention excess
-`(25009 - 11125√5) / 200000` above `heterogeneousEnsemble.toDensity`, paired with
-`qdPhotonicBranchingFidelityA` 1σ consistency `[857/1000, 861/1000]` and
-`QDPhotonicObjectivityTestA`. -/
 theorem qd_ro_w26_center_lossy_outcomes_and_heterogeneous_retention_gap_matches_derived :
     (((lossy (targetPOVM targetB targetB_norm) biasedRetention).measure
       (intervalEnsemble (qdPhotonicBranchingFidelityB.value : ℝ)
@@ -735,12 +641,6 @@ theorem qd_ro_w26_center_lossy_outcomes_and_heterogeneous_retention_gap_matches_
   · rw [Measurement.consistentWith_Icc_iff]
     norm_num [qdPhotonicBranchingFidelityA]
 
-/-- Evaluates the 1%-confused readout excess `(13769 - 6125√5) / 100000` of the setting-B center
-ensemble density over `heterogeneousEnsemble.toDensity`, the confused-readout headroom
-`(343 - 49√5) / 800` from `heterogeneousEnsemble.toDensity` to the ideal target density `targetB`,
-and the confused-readout span `(245 + 49√5) / 400` from `flippedTarget` to `boundaryDensity`,
-paired with `qdPhotonicBranchingFidelityB` 1σ consistency `[699/1000, 707/1000]` and
-`QDPhotonicObjectivityTestB`. -/
 theorem qd_ro_w30_center_vs_heterogeneous_confused_readout_and_ideal_headroom_matches_derived :
     yesProbability (confused (targetPOVM targetB targetB_norm) onePercent)
         (intervalEnsemble (qdPhotonicBranchingFidelityB.value : ℝ)
@@ -773,11 +673,6 @@ theorem qd_ro_w30_center_vs_heterogeneous_confused_readout_and_ideal_headroom_ma
   · rw [Measurement.consistentWith_Icc_iff]
     norm_num [qdPhotonicBranchingFidelityB]
 
-/-- Evaluates the exact biased-retention probabilities of the ideal target density `targetB`
-(`9 / 10`) and the orthogonal `flippedTarget` density (`1 / 100`), together with the biased-retention
-headroom `26433 / 100000` from the setting-B center ensemble density to `targetB`, paired with
-`qdPhotonicBranchingFidelityA` 1σ consistency `[857/1000, 861/1000]` and
-`QDPhotonicObjectivityTestA`. -/
 theorem qd_ro_w30_ideal_and_flipped_biased_retentions_and_center_headroom_matches_derived :
     retention (targetPOVM targetB targetB_norm) (density targetB targetB_norm) biasedRetention =
       9 / 10 ∧
@@ -817,11 +712,6 @@ theorem qd_ro_w30_ideal_and_flipped_biased_retentions_and_center_headroom_matche
   · rw [Measurement.consistentWith_Icc_iff]
     norm_num [qdPhotonicBranchingFidelityA]
 
-/-- Evaluates the exact 1%-confused readout `yesProbability` sums of `boundaryDensity` with
-`heterogeneousEnsemble.toDensity` (`(947 + 147√5) / 800`), `boundaryDensity` with the ideal target
-density `targetB` (`(645 + 49√5) / 400`), and `heterogeneousEnsemble.toDensity` with `flippedTarget`
-(`(457 + 49√5) / 800`), paired with `qdPhotonicBranchingFidelityB` 1σ consistency
-`[699/1000, 707/1000]` and `QDPhotonicObjectivityTestB`. -/
 theorem qd_ro_w34_conf_sums_matches_derived :
     yesProbability (confused (targetPOVM targetB targetB_norm) onePercent) boundaryDensity +
       yesProbability (confused (targetPOVM targetB targetB_norm) onePercent)
@@ -851,11 +741,6 @@ theorem qd_ro_w34_conf_sums_matches_derived :
   · rw [Measurement.consistentWith_Icc_iff]
     norm_num [qdPhotonicBranchingFidelityB]
 
-/-- Evaluates the exact biased-retention sums of the ideal target density `targetB` with
-`flippedTarget` (`91 / 100`), the setting-B center ensemble density with `flippedTarget`
-(`64567 / 100000`), and the setting-B center ensemble density with `targetB` (`153567 / 100000`),
-paired with `qdPhotonicBranchingFidelityA` 1σ consistency `[857/1000, 861/1000]` and
-`QDPhotonicObjectivityTestA`. -/
 theorem qd_ro_w34_ret_sums_matches_derived :
     retention (targetPOVM targetB targetB_norm) (density targetB targetB_norm) biasedRetention +
       retention (targetPOVM targetB targetB_norm)
@@ -887,26 +772,6 @@ theorem qd_ro_w34_ret_sums_matches_derived :
   · rw [Measurement.consistentWith_Icc_iff]
     norm_num [qdPhotonicBranchingFidelityA]
 
-#check one_percent_false_positive
-#check selection_false_positive_control
-#check qd_noisy_readout_separation_matches_derived
-#check qd_readout_endpoint_gap_and_selection_matches_derived
-#check qd_ro_w7_affine_confused_interval_readout_matches_derived
-#check qd_ro_w7_retained_bias_and_loss_outcomes_matches_derived
-#check qd_ro_w4_boundary_attains_sharp_confused_null_matches_derived
-#check qd_ro_w4_heterogeneous_confused_readout_and_retention_matches_derived
-#check qd_ro_w15_confused_interval_shift_and_band_matches_derived
-#check qd_ro_w15_lossy_outcome_decomposition_and_retention_bracket_matches_derived
-#check qd_ro_w18_confused_endpoint_sum_and_boundary_heterogeneous_gap_matches_derived
-#check qd_ro_w18_interval_biased_retention_band_and_center_matches_derived
-#check qd_ro_w22_center_confused_readout_vs_endpoints_and_sum_matches_derived
-#check qd_ro_w22_boundary_vs_heterogeneous_biased_retention_gap_matches_derived
-#check qd_ro_w26_boundary_vs_center_confused_readout_and_ideal_headroom_matches_derived
-#check qd_ro_w26_center_lossy_outcomes_and_heterogeneous_retention_gap_matches_derived
-#check qd_ro_w30_center_vs_heterogeneous_confused_readout_and_ideal_headroom_matches_derived
-#check qd_ro_w30_ideal_and_flipped_biased_retentions_and_center_headroom_matches_derived
-#check qd_ro_w34_conf_sums_matches_derived
-#check qd_ro_w34_ret_sums_matches_derived
 example : cutCeiling < (99 / 100 : ℝ) :=
   qd_ro_w7_retained_bias_and_loss_outcomes_matches_derived.2.1
 assert_pure_kernel one_percent_uniform

@@ -1,36 +1,8 @@
-/- @dashboard
-id: repeated_measurement_witness
-label: Independent repeated POVM trials and fixed all-success tests
-domain: quantum_info
-phase: 3
-difficulty: medium
-blocks: qd_repeated_witness_bridge
-blockedBy: finite_ensemble_witness
-desc: Constructs a normalized product law from an actual binary Born measurement and derives exact finite all-success probability.
-relevance: A witness expectation requires a sampling model before it yields a finite-data decision guarantee.
-ref: Bourennane et al. (2004), witness Eq.1; finite repeated-test extension derived here
-url: https://arxiv.org/html/quant-ph/0309043
--/
-/- PLAIN
-Measure independent, identically prepared copies with a fixed yes-or-no test.
-Accept the entire block only when every outcome is yes. The probability of
-accepting the block is derived from the product of actual Born distributions.
-This conservative procedure can have low power even for entangled states.
-confidence: 100
-breaks: Independence, fixed trial count, preselected measurement and calibration remain model assumptions.
--/
 import PhysProof.Physics.Quantum.FiniteEnsembleWitness
 
-/-!
-A finite, normalized operational sampling law. Independence is represented by
-`ProbDistribution.prod`, not asserted of laboratory data. These are separate
-identically prepared copies, not repeated disturbance of one physical system.
-The all-success rule is fixed before the data. A null false-positive bound is
-not a posterior probability and does not make an accepted sample infallible.
--/
+/-! Independent repeated POVM trials and fixed all-success tests — A finite, normalized operational sampling law. -/
+
 set_option linter.style.longLine false
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
 open scoped BigOperators RealInnerProductSpace
 noncomputable section
 namespace PhysProof.RepeatedMeasurementWitness
@@ -51,7 +23,6 @@ def constantSample : (n : ℕ) → Bool → Sample n
   | 0, _ => ()
   | n+1, b => (b, constantSample n b)
 
-/-- The empty experiment has one outcome; each fresh copy adds its Born law. -/
 def trials (D : ProbDistribution Bool) : (n : ℕ) → ProbDistribution (Sample n)
   | 0 => ProbDistribution.constant ()
   | n+1 => D.prod (trials D n)
@@ -91,7 +62,6 @@ theorem allSuccess_bound (D : ProbDistribution Bool) (n : ℕ) (c : ℝ)
   rw [allSuccess_eq]
   exact pow_le_pow_left₀ Prob.zero_le_coe hc n
 
-/-- A declared absolute calibration error transfers a true ideal null ceiling. -/
 theorem calibrated_bound (D : ProbDistribution Bool) (n : ℕ) (ideal c delta : ℝ)
     (hideal : ideal ≤ c) (hcal : |(D true : ℝ) - ideal| ≤ delta) :
     allSuccess D n ≤ (c+delta)^n := by
@@ -105,7 +75,6 @@ theorem positive_accepted_sample (D : ProbDistribution Bool) (n : ℕ)
   rw [constant_probability]
   exact pow_pos hp n
 
-/-- A normalized law copying a single outcome; independence deliberately fails. -/
 def copiedLaw (D : ProbDistribution Bool) (n : ℕ) : ProbDistribution (Sample (n+1)) :=
   ProbDistribution.mk'
     (fun s => (D true : ℝ) * (if s = constantSample (n+1) true then 1 else 0) +
@@ -137,7 +106,6 @@ theorem copied_two_exceeds_independent (D : ProbDistribution Bool)
   rw [allSuccess_eq, copied_allSuccess]
   nlinarith [mul_pos hp (sub_pos.mpr hp1)]
 
-/-- Two chances to accept a block are a different protocol than one fixed block. -/
 theorem two_block_probability (D : ProbDistribution Bool) (n : ℕ) :
     eventMass ((trials D n).prod (trials D n))
       (fun s => s.1 = constantSample n true ∨ s.2 = constantSample n true) =
@@ -171,7 +139,6 @@ theorem measured_allSuccess (Λ : POVM Bool d) (ρ : MState d) (n : ℕ) :
     eventMass (measuredTrials Λ ρ n) (fun s => s = constantSample n true) =
       (Λ.measure ρ true : ℝ)^n := allSuccess_eq (Λ.measure ρ) n
 
-/-- A valid but completely miscalibrated yes/no instrument. -/
 def alwaysYes : POVM Bool d where
   mats b := if b then 1 else 0
   nonneg b := by cases b <;> simp
@@ -181,8 +148,6 @@ theorem alwaysYes_probability (ρ : MState d) : (alwaysYes.measure ρ true : ℝ
   change ⟪(1 : HermitianMat d ℂ), ρ.M⟫ = 1
   simp [ρ.tr]
 
-#check measured_allSuccess
-#check calibrated_bound
 assert_pure_kernel trials_normalized
 assert_pure_kernel constant_probability
 assert_pure_kernel allSuccess_eq

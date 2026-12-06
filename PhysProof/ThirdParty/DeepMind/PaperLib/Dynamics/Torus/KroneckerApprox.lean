@@ -10,38 +10,7 @@ module
 
 public import PhysProof.ThirdParty.DeepMind.PaperLib.Dynamics.Torus.KroneckerClosure
 
-/-!
-# Simultaneous Kronecker Diophantine Approximation
-
-This module develops simultaneous Kronecker Diophantine approximation over an arbitrary finite
-index type `ι`, bridging modulo-$\mathbb{Z}$ non-resonance (`UnitAddTorus.IsNonResonantModZ`)
-with $\mathbb{Q}$-linear independence of $\{1\} \cup \{\theta_j \mid j \in \iota\}$ and deriving
-both $\mathbb{N}$-multiplier and $\mathbb{Z}$-multiplier approximation theorems (including
-arbitrary base-point shifts and arbitrarily large multipliers) from forward-orbit density on
-`UnitAddTorus ι`.
-
-## Main declarations
-
-- `UnitAddTorus.isNonResonantModZ_iff_linearIndependent_option`,
-  `UnitAddTorus.isNonResonantModZ_of_linearIndependent_option`,
-  `UnitAddTorus.isNonResonantModZ_iff_linearIndependent_cons_one`,
-  `UnitAddTorus.isNonResonantModZ_of_linearIndependent_cons_one`
-- `UnitAddTorus.exists_nat_abs_add_mul_sub_sub_lt_of_isNonResonantModZ`,
-  `UnitAddTorus.exists_nat_abs_mul_sub_sub_lt_of_isNonResonantModZ`,
-  `UnitAddTorus.exists_nat_ge_abs_mul_sub_sub_lt_of_isNonResonantModZ`,
-  `UnitAddTorus.exists_int_abs_mul_sub_sub_lt_of_isNonResonantModZ`
-- `UnitAddTorus.isNonResonantModZ_iff_forall_exists_nat_abs_mul_sub_sub_lt`,
-  `UnitAddTorus.isNonResonantModZ_iff_forall_exists_int_abs_mul_sub_sub_lt`
-- `UnitAddTorus.exists_nat_abs_mul_sub_sub_lt`,
-  `UnitAddTorus.exists_int_abs_mul_sub_sub_lt`,
-  `UnitAddTorus.exists_nat_abs_mul_sub_sub_lt_fin`,
-  `UnitAddTorus.exists_int_abs_mul_sub_sub_lt_fin`
-- `UnitAddTorus.linearIndependent_cons_one_sqrt_two_fin_one`,
-  `UnitAddTorus.exists_nat_abs_mul_sqrt_two_sub_sub_lt_fin_one`,
-  `UnitAddTorus.not_exists_int_abs_mul_zero_sub_half_lt`,
-  `UnitAddTorus.not_exists_nat_abs_mul_zero_sub_half_lt`,
-  `UnitAddTorus.not_exists_int_abs_mul_diag_sqrt_two_sub_lt`
--/
+/-! Simultaneous Kronecker Diophantine Approximation — This module develops simultaneous Kronecker Diophantine approximation over an arbitrary finite. -/
 
 @[expose] public section
 
@@ -51,8 +20,6 @@ section LinearIndependence
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Modulo-`ℤ` non-resonance of `θ : ι → ℝ` over a finite index type `ι` is equivalent to
-`ℚ`-linear independence of the family `Option.elim' (1 : ℝ) θ` adjoining `1` to `θ`. -/
 theorem isNonResonantModZ_iff_linearIndependent_option {θ : ι → ℝ} :
     IsNonResonantModZ θ ↔ LinearIndependent ℚ (Option.elim' (1 : ℝ) θ) := by
   classical
@@ -103,14 +70,10 @@ theorem isNonResonantModZ_iff_linearIndependent_option {θ : ι → ℝ} :
       have hj : (γ j : ℚ) = 0 := hg_zero (some j)
       exact_mod_cast hj)
 
-/-- If `Option.elim' (1 : ℝ) θ` is `ℚ`-linearly independent over a finite index type `ι`, then
-`θ : ι → ℝ` is non-resonant modulo `ℤ^ι`. -/
 theorem isNonResonantModZ_of_linearIndependent_option {θ : ι → ℝ}
     (hθ : LinearIndependent ℚ (Option.elim' (1 : ℝ) θ)) : IsNonResonantModZ θ :=
   isNonResonantModZ_iff_linearIndependent_option.mpr hθ
 
-/-- On `Fin k`, modulo-`ℤ` non-resonance of `θ : Fin k → ℝ` is equivalent to `ℚ`-linear
-independence of `Fin.cons (1 : ℝ) θ : Fin (k + 1) → ℝ`. -/
 theorem isNonResonantModZ_iff_linearIndependent_cons_one {k : ℕ} {θ : Fin k → ℝ} :
     IsNonResonantModZ θ ↔ LinearIndependent ℚ (Fin.cons (1 : ℝ) θ) := by
   rw [isNonResonantModZ_iff_linearIndependent_option]
@@ -120,8 +83,6 @@ theorem isNonResonantModZ_iff_linearIndependent_cons_one {k : ℕ} {θ : Fin k �
   rw [← hcomp]
   exact linearIndependent_equiv (finSuccEquiv k).symm
 
-/-- On `Fin k`, if `Fin.cons (1 : ℝ) θ` is `ℚ`-linearly independent, then `θ` is non-resonant
-modulo `ℤ^k`. -/
 theorem isNonResonantModZ_of_linearIndependent_cons_one {k : ℕ} {θ : Fin k → ℝ}
     (hθ : LinearIndependent ℚ (Fin.cons (1 : ℝ) θ)) : IsNonResonantModZ θ :=
   isNonResonantModZ_iff_linearIndependent_cons_one.mpr hθ
@@ -132,10 +93,6 @@ section SimultaneousApproximation
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **Simultaneous Kronecker Diophantine approximation** with base point `β`: if `θ : ι → ℝ`
-over a finite index type `ι` is non-resonant modulo `ℤ^ι`, then for every base vector `β : ι → ℝ`,
-target `α : ι → ℝ`, and tolerance `ε > 0`, there exist `q : ℕ` and `p : ι → ℤ` such that
-`|β j + q * θ j - p j - α j| < ε` for all `j : ι`. -/
 theorem exists_nat_abs_add_mul_sub_sub_lt_of_isNonResonantModZ {θ : ι → ℝ}
     (hθ : IsNonResonantModZ θ) (β α : ι → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ (q : ℕ) (p : ι → ℤ), ∀ j : ι, |β j + (q : ℝ) * θ j - (p j : ℝ) - α j| < ε := by
@@ -162,20 +119,12 @@ theorem exists_nat_abs_add_mul_sub_sub_lt_of_isNonResonantModZ {θ : ι → ℝ}
   rw [hdiff]
   exact hyV j
 
-/-- **Simultaneous Kronecker Diophantine approximation** (`ℕ`-multiplier form): if `θ : ι → ℝ`
-over a finite index type `ι` is non-resonant modulo `ℤ^ι`, then for every `α : ι → ℝ` and
-`ε > 0`, there exist `q : ℕ` and `p : ι → ℤ` such that `|q * θ j - p j - α j| < ε` for all
-`j : ι`. -/
 theorem exists_nat_abs_mul_sub_sub_lt_of_isNonResonantModZ {θ : ι → ℝ}
     (hθ : IsNonResonantModZ θ) (α : ι → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ (q : ℕ) (p : ι → ℤ), ∀ j : ι, |(q : ℝ) * θ j - (p j : ℝ) - α j| < ε := by
   obtain ⟨q, p, hqp⟩ := exists_nat_abs_add_mul_sub_sub_lt_of_isNonResonantModZ hθ 0 α hε
   exact ⟨q, p, fun j ↦ by simpa using hqp j⟩
 
-/-- **Simultaneous Kronecker Diophantine approximation** with arbitrarily large `q ≥ N`: if
-`θ : ι → ℝ` over a finite index type `ι` is non-resonant modulo `ℤ^ι`, then for every `N : ℕ`,
-`α : ι → ℝ`, and `ε > 0`, there exist `q : ℕ` with `N ≤ q` and `p : ι → ℤ` such that
-`|q * θ j - p j - α j| < ε` for all `j : ι`. -/
 theorem exists_nat_ge_abs_mul_sub_sub_lt_of_isNonResonantModZ {θ : ι → ℝ}
     (hθ : IsNonResonantModZ θ) (N : ℕ) (α : ι → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ (q : ℕ) (p : ι → ℤ), N ≤ q ∧ ∀ j : ι, |(q : ℝ) * θ j - (p j : ℝ) - α j| < ε := by
@@ -187,10 +136,6 @@ theorem exists_nat_ge_abs_mul_sub_sub_lt_of_isNonResonantModZ {θ : ι → ℝ}
   rw [hmul]
   exact hrp j
 
-/-- **Simultaneous Kronecker Diophantine approximation** (`ℤ`-multiplier form): if `θ : ι → ℝ`
-over a finite index type `ι` is non-resonant modulo `ℤ^ι`, then for every `α : ι → ℝ` and
-`ε > 0`, there exist `q : ℤ` and `p : ι → ℤ` such that `|q * θ j - p j - α j| < ε` for all
-`j : ι`. -/
 theorem exists_int_abs_mul_sub_sub_lt_of_isNonResonantModZ {θ : ι → ℝ}
     (hθ : IsNonResonantModZ θ) (α : ι → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ (q : ℤ) (p : ι → ℤ), ∀ j : ι, |(q : ℝ) * θ j - (p j : ℝ) - α j| < ε := by
@@ -252,8 +197,6 @@ private lemma isNonResonantModZ_of_forall_exists_int_abs_mul_sub_sub_lt {θ : ι
       _ = 1 / 4 := by field_simp [hS_pos.ne']
   linarith [half_le_abs_int_sub_half k]
 
-/-- Characterization of `UnitAddTorus.IsNonResonantModZ θ` by simultaneous Kronecker Diophantine
-approximation with `ℤ` multipliers. -/
 theorem isNonResonantModZ_iff_forall_exists_int_abs_mul_sub_sub_lt {θ : ι → ℝ} :
     IsNonResonantModZ θ ↔
       ∀ (α : ι → ℝ) {ε : ℝ}, 0 < ε →
@@ -261,8 +204,6 @@ theorem isNonResonantModZ_iff_forall_exists_int_abs_mul_sub_sub_lt {θ : ι → 
   ⟨fun hθ α _ hε ↦ exists_int_abs_mul_sub_sub_lt_of_isNonResonantModZ hθ α hε,
     isNonResonantModZ_of_forall_exists_int_abs_mul_sub_sub_lt⟩
 
-/-- Characterization of `UnitAddTorus.IsNonResonantModZ θ` by simultaneous Kronecker Diophantine
-approximation with `ℕ` multipliers. -/
 theorem isNonResonantModZ_iff_forall_exists_nat_abs_mul_sub_sub_lt {θ : ι → ℝ} :
     IsNonResonantModZ θ ↔
       ∀ (α : ι → ℝ) {ε : ℝ}, 0 < ε →
@@ -276,10 +217,6 @@ end SimultaneousApproximation
 
 section LinearIndependentApprox
 
-/-- **Simultaneous Kronecker Diophantine approximation** (`ℕ`-multiplier form under `ℚ`-linear
-independence): if `Option.elim' (1 : ℝ) θ` is `ℚ`-linearly independent over a finite index type
-`ι`, then for every `α : ι → ℝ` and `ε > 0`, there exist `q : ℕ` and `p : ι → ℤ` such that
-`|q * θ j - p j - α j| < ε` for all `j : ι`. -/
 theorem exists_nat_abs_mul_sub_sub_lt {ι : Type*} [Finite ι] {θ : ι → ℝ}
     (hθ : LinearIndependent ℚ (Option.elim' (1 : ℝ) θ)) (α : ι → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ (q : ℕ) (p : ι → ℤ), ∀ j : ι, |(q : ℝ) * θ j - (p j : ℝ) - α j| < ε := by
@@ -287,10 +224,6 @@ theorem exists_nat_abs_mul_sub_sub_lt {ι : Type*} [Finite ι] {θ : ι → ℝ}
   exact exists_nat_abs_mul_sub_sub_lt_of_isNonResonantModZ
     (isNonResonantModZ_of_linearIndependent_option hθ) α hε
 
-/-- **Simultaneous Kronecker Diophantine approximation** (`ℤ`-multiplier form under `ℚ`-linear
-independence): if `Option.elim' (1 : ℝ) θ` is `ℚ`-linearly independent over a finite index type
-`ι`, then for every `α : ι → ℝ` and `ε > 0`, there exist `q : ℤ` and `p : ι → ℤ` such that
-`|q * θ j - p j - α j| < ε` for all `j : ι`. -/
 theorem exists_int_abs_mul_sub_sub_lt {ι : Type*} [Finite ι] {θ : ι → ℝ}
     (hθ : LinearIndependent ℚ (Option.elim' (1 : ℝ) θ)) (α : ι → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ (q : ℤ) (p : ι → ℤ), ∀ j : ι, |(q : ℝ) * θ j - (p j : ℝ) - α j| < ε := by
@@ -298,20 +231,12 @@ theorem exists_int_abs_mul_sub_sub_lt {ι : Type*} [Finite ι] {θ : ι → ℝ}
   exact exists_int_abs_mul_sub_sub_lt_of_isNonResonantModZ
     (isNonResonantModZ_of_linearIndependent_option hθ) α hε
 
-/-- **Simultaneous Kronecker Diophantine approximation** on `Fin k` (`ℕ`-multiplier form): if
-`Fin.cons (1 : ℝ) θ` is `ℚ`-linearly independent, then for every `α : Fin k → ℝ` and `ε > 0`,
-there exist `q : ℕ` and `p : Fin k → ℤ` such that `|q * θ j - p j - α j| < ε` for all
-`j : Fin k`. -/
 theorem exists_nat_abs_mul_sub_sub_lt_fin {k : ℕ} {θ : Fin k → ℝ}
     (hθ : LinearIndependent ℚ (Fin.cons (1 : ℝ) θ)) (α : Fin k → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ (q : ℕ) (p : Fin k → ℤ), ∀ j : Fin k, |(q : ℝ) * θ j - (p j : ℝ) - α j| < ε :=
   exists_nat_abs_mul_sub_sub_lt_of_isNonResonantModZ
     (isNonResonantModZ_of_linearIndependent_cons_one hθ) α hε
 
-/-- **Simultaneous Kronecker Diophantine approximation** on `Fin k` (`ℤ`-multiplier form): if
-`Fin.cons (1 : ℝ) θ` is `ℚ`-linearly independent, then for every `α : Fin k → ℝ` and `ε > 0`,
-there exist `q : ℤ` and `p : Fin k → ℤ` such that `|q * θ j - p j - α j| < ε` for all
-`j : Fin k`. -/
 theorem exists_int_abs_mul_sub_sub_lt_fin {k : ℕ} {θ : Fin k → ℝ}
     (hθ : LinearIndependent ℚ (Fin.cons (1 : ℝ) θ)) (α : Fin k → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ (q : ℤ) (p : Fin k → ℤ), ∀ j : Fin k, |(q : ℝ) * θ j - (p j : ℝ) - α j| < ε :=
@@ -322,20 +247,14 @@ end LinearIndependentApprox
 
 section Witnesses
 
-/-- Concrete `ℚ`-linear independence witness on `Fin 1`: the family `Fin.cons (1 : ℝ) (fun _ ↦ √2)`
-(i.e. `![1, √2]`) is `ℚ`-linearly independent. -/
 theorem linearIndependent_cons_one_sqrt_two_fin_one :
     LinearIndependent ℚ (Fin.cons (1 : ℝ) (fun _ : Fin 1 ↦ √2)) :=
   isNonResonantModZ_iff_linearIndependent_cons_one.mp isNonResonantModZ_const_sqrt_two_fin_one
 
-/-- Positive witness for simultaneous Kronecker approximation on `Fin 1`: multiples of `√2`
-approximate every target `α : Fin 1 → ℝ` modulo `ℤ` within any tolerance `ε > 0`. -/
 theorem exists_nat_abs_mul_sqrt_two_sub_sub_lt_fin_one (α : Fin 1 → ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ (q : ℕ) (p : Fin 1 → ℤ), ∀ j : Fin 1, |(q : ℝ) * √2 - (p j : ℝ) - α j| < ε :=
   exists_nat_abs_mul_sub_sub_lt_fin linearIndependent_cons_one_sqrt_two_fin_one α hε
 
-/-- Sharpness witness (`ℤ` multipliers): simultaneous Kronecker approximation fails at the
-resonant frequency `θ = 0 : Fin 1 → ℝ` for target `α = fun _ ↦ 1 / 2` and tolerance `ε = 1 / 4`. -/
 theorem not_exists_int_abs_mul_zero_sub_half_lt :
     ¬ ∃ (q : ℤ) (p : Fin 1 → ℤ),
       ∀ j : Fin 1, |(q : ℝ) * (0 : Fin 1 → ℝ) j - (p j : ℝ) - (1 / 2 : ℝ)| < 1 / 4 := by
@@ -346,17 +265,12 @@ theorem not_exists_int_abs_mul_zero_sub_half_lt :
     simpa using htmp
   linarith [half_le_abs_int_sub_half (-p 0)]
 
-/-- Sharpness witness (`ℕ` multipliers): simultaneous Kronecker approximation fails at the
-resonant frequency `θ = 0 : Fin 1 → ℝ` for target `α = fun _ ↦ 1 / 2` and tolerance `ε = 1 / 4`. -/
 theorem not_exists_nat_abs_mul_zero_sub_half_lt :
     ¬ ∃ (q : ℕ) (p : Fin 1 → ℤ),
       ∀ j : Fin 1, |(q : ℝ) * (0 : Fin 1 → ℝ) j - (p j : ℝ) - (1 / 2 : ℝ)| < 1 / 4 := by
   rintro ⟨q, p, hqp⟩
   exact not_exists_int_abs_mul_zero_sub_half_lt ⟨(q : ℤ), p, fun j ↦ by simpa using hqp j⟩
 
-/-- Multi-dimensional sharpness witness: coordinatewise irrationality does not suffice for
-simultaneous Kronecker approximation, as `θ = ![√2, √2] : Fin 2 → ℝ` cannot approximate
-`α = ![0, 1 / 2]` within `ε = 1 / 4`. -/
 theorem not_exists_int_abs_mul_diag_sqrt_two_sub_lt :
     ¬ ∃ (q : ℤ) (p : Fin 2 → ℤ),
       ∀ j : Fin 2, |(q : ℝ) * (![√2, √2] : Fin 2 → ℝ) j - (p j : ℝ) - (![0, 1 / 2] : Fin 2 → ℝ) j| <

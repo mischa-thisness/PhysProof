@@ -2,16 +2,7 @@ import PhysProof.Algebra.LieGroup.SpecialUnitaryRealification
 import Mathlib.Topology.Connected.LocallyPathConnected
 import Mathlib.Topology.Algebra.Module.LocallyConvex
 
-/-!
-# Local path connectedness of the native special unitary groups
-
-The existing first-column charts identify two open pieces of SU(n+2) with
-punctured spheres times SU(n+1). Stereographic projection gives locally
-path-connected cap coordinates. Product neighborhood bases and an open-cover
-quotient then prove local path connectedness inductively, in the given matrix
-subtype topology. Both singleton ranks and a nonidentity SU(5) neighborhood
-provide concrete controls.
--/
+/-! Local path connectedness of the native special unitary groups — The existing first-column charts identify two open pieces of SU(n+2) with punctured spheres times SU(n+1). -/
 
 noncomputable section
 
@@ -24,7 +15,6 @@ section LocalTopology
 
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
-/-- Product paths in product neighborhood bases give local path connectedness. -/
 theorem locPathConnected_prod [LocallyPathConnectedSpace X] [LocallyPathConnectedSpace Y] :
     LocallyPathConnectedSpace (X × Y) := by
   refine .of_bases (ι := Set X × Set Y)
@@ -42,7 +32,6 @@ theorem locPathConnected_prod [LocallyPathConnectedSpace X] [LocallyPathConnecte
       ((Homeomorph.Set.prod U V).symm.surjective.pathConnectedSpace
         (Homeomorph.Set.prod U V).symm.continuous)
 
-/-- An open two-set cover glues local path connectedness via its quotient map. -/
 theorem locPathConnected_of_open_cover (U V : Set X)
     (hU : IsOpen U) (hV : IsOpen V) (hcover : U ∪ V = univ)
     [LocallyPathConnectedSpace U] [LocallyPathConnectedSpace V] : LocallyPathConnectedSpace X := by
@@ -61,15 +50,12 @@ theorem locPathConnected_of_open_cover (U V : Set X)
 
 end LocalTopology
 
-/-- A north cap has real normed coordinates under stereographic projection. -/
 theorem northBase_locPathConnected (n : ℕ) : LocallyPathConnectedSpace (northBase n) :=
   (SphereCover.capEquiv (pole n)).isOpenEmbedding.locallyPathConnectedSpace
 
-/-- The opposite cap has the same actual normed-coordinate construction. -/
 theorem southBase_locPathConnected (n : ℕ) : LocallyPathConnectedSpace (southBase n) :=
   (SphereCover.capEquiv (-pole n)).isOpenEmbedding.locallyPathConnectedSpace
 
-/-- The singleton SU(1) starts the two-chart induction. -/
 theorem locPathConnected_succ (n : ℕ) : LocallyPathConnectedSpace (SU (n + 1)) := by
   induction n with
   | zero =>
@@ -94,7 +80,6 @@ theorem locPathConnected_succ (n : ℕ) : LocallyPathConnectedSpace (SU (n + 1))
       ((isOpen_southBase _).preimage (continuous_firstColumn _))
       (by rw [← preimage_union, northBase_union_southBase, preimage_univ])
 
-/-- Every rank of the native matrix SU group is locally path connected. -/
 theorem locPathConnected (n : ℕ) : LocallyPathConnectedSpace (SU n) := by
   cases n with
   | zero =>
@@ -104,7 +89,6 @@ theorem locPathConnected (n : ℕ) : LocallyPathConnectedSpace (SU n) := by
     infer_instance
   | succ n => exact locPathConnected_succ n
 
-/-- Every given open neighborhood contains an open path-connected neighborhood. -/
 theorem openPathConnectedNeighborhood (n : ℕ) (g : SU n) (U : Set (SU n))
     (hU : IsOpen U) (hg : g ∈ U) :
     ∃ V, IsOpen V ∧ g ∈ V ∧ V ⊆ U ∧ IsPathConnected V := by
@@ -113,17 +97,14 @@ theorem openPathConnectedNeighborhood (n : ℕ) (g : SU n) (U : Set (SU n))
     (isOpen_isPathConnected_basis g).mem_iff.mp (hU.mem_nhds hg)
   exact ⟨V, hV, hgV, hVU, hpV⟩
 
-/-- Rank zero has its actual singleton topology. -/
 theorem rank_zero_control : (∀ g : SU 0, g = 1) ∧ LocallyPathConnectedSpace (SU 0) :=
   ⟨fun g => (SpecialUnitaryRealification.realification_zero_control g).1,
     locPathConnected 0⟩
 
-/-- The determinant-one equation makes rank one a singleton too. -/
 theorem rank_one_control : (∀ g : SU 1, g = 1) ∧ LocallyPathConnectedSpace (SU 1) :=
   ⟨fun g => (SpecialUnitaryRealification.realification_one_control g).1,
     locPathConnected 1⟩
 
-/-- The genuine SU(5) phase has an open path-connected neighborhood excluding identity. -/
 theorem su5_nonidentity_neighborhood_control :
     SpecialUnitaryRealification.su5Phase ≠ 1 ∧
       ∃ V : Set (SU 5), IsOpen V ∧ SpecialUnitaryRealification.su5Phase ∈ V ∧
@@ -139,9 +120,6 @@ theorem su5_nonidentity_neighborhood_control :
 example : LocPathConnectedSpace (SU 2) := locPathConnected 2
 example : LocPathConnectedSpace (SU 5) := locPathConnected 5
 
-#check locPathConnected
-#check openPathConnectedNeighborhood
-
 assert_pure_kernel locPathConnected_prod
 assert_pure_kernel locPathConnected_of_open_cover
 assert_pure_kernel northBase_locPathConnected
@@ -152,9 +130,5 @@ assert_pure_kernel openPathConnectedNeighborhood
 assert_pure_kernel rank_zero_control
 assert_pure_kernel rank_one_control
 assert_pure_kernel su5_nonidentity_neighborhood_control
-
-#print axioms locPathConnected
-#print axioms openPathConnectedNeighborhood
-#print axioms su5_nonidentity_neighborhood_control
 
 end PhysProof.SpecialUnitaryLocPathConnected

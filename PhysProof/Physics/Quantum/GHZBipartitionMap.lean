@@ -1,34 +1,7 @@
-/- @dashboard
-id: ghz_bipartition_map
-label: GHZ — explicit maps for every nontrivial cut
-phase: 2
-difficulty: medium-hard
-blocks: ghz_bipartition_bridge
-blockedBy: ghz_fidelity_witness
-witness_level: declared
-desc: Constructs computational-basis cut isometries for finite qubit registers and derives the balanced GHZ Schmidt identity for every nonempty proper subset. The finite product-mixture ceiling then uses these actual maps.
-relevance: Discharges the ideal target and bipartition representation obligation left explicit in the generic GHZ fidelity witness. Experimental state reconstruction remains separate.
-ref: Bourennane et al., Phys. Rev. Lett. 92, 087902 (2004), Appendix
-url: https://doi.org/10.1103/PhysRevLett.92.087902
--/
-
-/- PLAIN
-Split the qubits into any two nonempty groups. A basis assignment restricts
-to an assignment on each group; joining the assignments reverses the split.
-We turn that reversible indexing operation into a norm-preserving map of
-quantum states. The all-zero and all-one branches stay distinct on both
-sides, so the balanced GHZ state has two equal Schmidt weights at every
-such split. Mixtures of products across any of those splits have fidelity
-at most one-half with this explicit target.
-confidence: 100
-breaks: An empty side makes the two restricted branches coincide. The proof
-models the ideal finite register, not tomography or statistical confidence.
--/
-
 import PhysProof.Physics.Quantum.GHZFidelityWitness
 
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
+/-! GHZ — explicit maps for every nontrivial cut — Constructs computational-basis cut isometries for finite qubit registers and derives the balanced GHZ Schmidt identity for every. -/
+
 set_option linter.style.longLine false
 
 open scoped BigOperators TensorProduct
@@ -41,23 +14,18 @@ abbrev RightAssignment {n : ℕ} (S : Finset (Fin n)) := ({i // i ∉ S} → Boo
 abbrev LeftSpace {n : ℕ} (S : Finset (Fin n)) := EuclideanSpace ℂ (LeftAssignment S)
 abbrev RightSpace {n : ℕ} (S : Finset (Fin n)) := EuclideanSpace ℂ (RightAssignment S)
 
-/-- All nonempty proper subsets, represented without choosing one preferred cut. -/
 def NontrivialCut (n : ℕ) := {S : Finset (Fin n) // S.Nonempty ∧ ∃ i, i ∉ S}
 
-/-- Restrict a global bit assignment to the chosen subset and its complement. -/
 def assignmentSplit {n : ℕ} (S : Finset (Fin n)) :
     (Fin n → Bool) ≃ LeftAssignment S × RightAssignment S :=
   Equiv.piEquivPiSubtypeProd (fun i => i ∈ S) (fun _ => Bool)
 
-/-- Basis reindexing followed by the inverse tensor-basis representation.
-This is a linear isometric equivalence even at a trivial cut. -/
 noncomputable def cutIsometry {n : ℕ} (S : Finset (Fin n)) :
     Register n ≃ₗᵢ[ℂ] LeftSpace S ⊗[ℂ] RightSpace S :=
   (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (assignmentSplit S)).trans
     ((EuclideanSpace.basisFun (LeftAssignment S) ℂ).tensorProduct
       (EuclideanSpace.basisFun (RightAssignment S) ℂ)).repr.symm
 
-/-- Every computational basis state maps to the product of its restrictions. -/
 theorem cutIsometry_basis {n : ℕ} (S : Finset (Fin n)) (z : Fin n → Bool) :
     cutIsometry S (EuclideanSpace.basisFun (Fin n → Bool) ℂ z) =
       EuclideanSpace.basisFun (LeftAssignment S) ℂ (fun i => z i) ⊗ₜ[ℂ]
@@ -68,19 +36,16 @@ theorem cutIsometry_basis {n : ℕ} (S : Finset (Fin n)) (z : Fin n → Bool) :
   exact (OrthonormalBasis.repr_symm_single _ _).trans
     (OrthonormalBasis.tensorProduct_apply _ _ _ _)
 
-/-- Fin 2 indexes the zero and one branches used by the existing witness. -/
 def branchBit (i : Fin 2) : Bool := decide (i = 1)
 
 theorem branchBit_injective : Function.Injective branchBit := by
   intro i j h
   fin_cases i <;> fin_cases j <;> simp_all [branchBit]
 
-/-- Two constant-assignment computational basis vectors. -/
 noncomputable def branches (α : Type*) [Fintype α] [DecidableEq α] :
     Fin 2 → EuclideanSpace ℂ (α → Bool) :=
   fun i => EuclideanSpace.basisFun (α → Bool) ℂ (fun _ => branchBit i)
 
-/-- A nonempty register makes the zero and one assignments distinct. -/
 theorem branches_orthonormal (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :
     Orthonormal ℂ (branches α) := by
   classical
@@ -89,7 +54,6 @@ theorem branches_orthonormal (α : Type*) [Fintype α] [DecidableEq α] [Nonempt
   apply branchBit_injective
   exact congrFun h (Classical.choice (inferInstance : Nonempty α))
 
-/-- The balanced ideal n-qubit GHZ vector in the global computational basis. -/
 noncomputable def ghz (n : ℕ) : Register n :=
   ∑ i : Fin 2, GHZFidelityWitness.halfAmplitude • branches (Fin n) i
 
@@ -100,8 +64,6 @@ theorem ghz_norm {n : ℕ} (hn : 0 < n) : ‖ghz n‖ = 1 := by
     norm_num [GHZFidelityWitness.halfAmplitude_norm_sq]
   nlinarith [norm_nonneg (ghz n)]
 
-/-- The target identity is constructed for every cut, rather than assumed.
-Only nontrivial cuts have orthonormal local branch families. -/
 theorem cutIsometry_ghz {n : ℕ} (S : Finset (Fin n)) :
     cutIsometry S (ghz n) = GHZFidelityWitness.balancedTarget
       (branches {i // i ∈ S}) (branches {i // i ∉ S}) := by
@@ -120,7 +82,6 @@ theorem right_branches_orthonormal {n : ℕ} (S : NontrivialCut n) :
   haveI : Nonempty {i // i ∉ S.val} := ⟨⟨i, hi⟩⟩
   exact branches_orthonormal _
 
-/-- Embed an actual product across a chosen physical subset into the global register. -/
 noncomputable def cutProduct {n : ℕ} (S : Finset (Fin n))
     (x : LeftSpace S) (y : RightSpace S) : Register n :=
   (cutIsometry S).symm (x ⊗ₜ[ℂ] y)
@@ -130,8 +91,6 @@ theorem cutProduct_norm {n : ℕ} (S : Finset (Fin n))
     ‖cutProduct S x y‖ = 1 := by
   simp [cutProduct, TensorProduct.norm_tmul, hx, hy]
 
-/-- Finite mixtures of normalized products across arbitrary nontrivial subsets
-have GHZ fidelity at most one-half. No cut map or target identity is a premise. -/
 theorem ghz_product_ensemble_fidelity_le {n : ℕ} {J : Type*} [Fintype J]
     (cuts : J → NontrivialCut n) (weight : J → ℝ)
     (x : ∀ j, LeftSpace (cuts j).val) (y : ∀ j, RightSpace (cuts j).val)
@@ -155,12 +114,10 @@ theorem ghz_product_ensemble_fidelity_le {n : ℕ} {J : Type*} [Fintype J]
   · intro j i
     exact le_of_eq GHZFidelityWitness.halfAmplitude_norm_sq
 
-/-- Every constant-assignment basis vector is normalized, even for an empty side. -/
 theorem branches_norm (α : Type*) [Fintype α] [DecidableEq α] (i : Fin 2) :
     ‖branches α i‖ = 1 :=
   (EuclideanSpace.basisFun (α → Bool) ℂ).orthonormal.norm_eq_one _
 
-/-- Recombining the two restricted branch products gives the global branch. -/
 theorem cutProduct_branch {n : ℕ} (S : Finset (Fin n)) (i : Fin 2) :
     cutProduct S (branches {j // j ∈ S} i) (branches {j // j ∉ S} i) =
       branches (Fin n) i := by
@@ -168,7 +125,6 @@ theorem cutProduct_branch {n : ℕ} (S : Finset (Fin n)) (i : Fin 2) :
   rw [cutProduct, LinearIsometryEquiv.apply_symm_apply]
   exact (cutIsometry_basis S (fun _ => branchBit i)).symm
 
-/-- Each global branch attains the half ceiling at every nontrivial cut. -/
 theorem ghz_branch_fidelity {n : ℕ} (S : NontrivialCut n) (i : Fin 2) :
     GHZFidelityWitness.pureFidelity (ghz n) (branches (Fin n) i) = 1 / 2 := by
   have hi := (cutIsometry S.val).inner_map_map (ghz n) (branches (Fin n) i)
@@ -181,7 +137,6 @@ theorem ghz_branch_fidelity {n : ℕ} (S : NontrivialCut n) (i : Fin 2) :
     (left_branches_orthonormal S) (right_branches_orthonormal S) i).trans
     GHZFidelityWitness.halfAmplitude_norm_sq
 
-/-- Any singleton of a three-qubit register is a nontrivial physical cut. -/
 def singletonCut (i : Fin 3) : NontrivialCut 3 :=
   ⟨{i}, by
     constructor
@@ -191,13 +146,10 @@ def singletonCut (i : Fin 3) : NontrivialCut 3 :=
       · exact ⟨0, by decide⟩
       · exact ⟨0, by decide⟩⟩
 
-/-- The two components deliberately use different bipartitions. -/
 def exampleCuts : Fin 2 → NontrivialCut 3 := ![singletonCut 0, singletonCut 1]
 
 theorem exampleCuts_different : (exampleCuts 0).val ≠ (exampleCuts 1).val := by decide
 
-/-- A concrete three-qubit mixture: equal weights, normalized products, and
-fidelity exactly one-half, even though its components use different cuts. -/
 theorem three_qubit_mixture_saturates :
     (∑ _j : Fin 2, (1 : ℝ) / 2) = 1 ∧ (0 : ℝ) ≤ 1 / 2 ∧
     (∀ j : Fin 2, ‖branches {i // i ∈ (exampleCuts j).val} j‖ = 1 ∧
@@ -213,14 +165,11 @@ theorem three_qubit_mixture_saturates :
     simp only [cutProduct_branch, ghz_branch_fidelity (singletonCut 0)]
     norm_num
 
-/-- The concrete GHZ state has fidelity one, so it lies strictly above the
-half ceiling of every represented finite biseparable ensemble. -/
 theorem three_qubit_self_fidelity :
     GHZFidelityWitness.pureFidelity (ghz 3) (ghz 3) = 1 := by
   simp [GHZFidelityWitness.pureFidelity, inner_self_eq_norm_sq_to_K,
     ghz_norm (show 0 < 3 by norm_num)]
 
-/-- A pure product is the one-component case of the actual mixture theorem. -/
 theorem ghz_cut_product_fidelity_le {n : ℕ} (S : NontrivialCut n)
     (x : LeftSpace S.val) (y : RightSpace S.val) (hx : ‖x‖ = 1) (hy : ‖y‖ = 1) :
     GHZFidelityWitness.pureFidelity (ghz n) (cutProduct S.val x y) ≤ 1 / 2 := by
@@ -229,7 +178,6 @@ theorem ghz_cut_product_fidelity_le {n : ℕ} (S : NontrivialCut n)
     (fun _ => hx) (fun _ => hy)
   simpa [GHZFidelityWitness.ensembleFidelity] using h
 
-/-- The actual three-qubit target is entangled at every nontrivial physical cut. -/
 theorem three_qubit_not_product (S : NontrivialCut 3) :
     ¬ ∃ (x : LeftSpace S.val) (y : RightSpace S.val),
       ‖x‖ = 1 ∧ ‖y‖ = 1 ∧ ghz 3 = cutProduct S.val x y := by
@@ -238,8 +186,6 @@ theorem three_qubit_not_product (S : NontrivialCut 3) :
   rw [← heq, three_qubit_self_fidelity] at h
   norm_num at h
 
-/-- On an empty side the two restricted assignments coincide: the needed
-orthogonality hypothesis fails, despite the split map still existing. -/
 theorem empty_side_branches_coincide (n : ℕ) :
     branches {i : Fin n // i ∈ (∅ : Finset (Fin n))} 0 =
       branches {i : Fin n // i ∈ (∅ : Finset (Fin n))} 1 := by
@@ -249,9 +195,6 @@ theorem empty_side_branches_coincide (n : ℕ) :
   funext i
   exact False.elim (Finset.notMem_empty i.val i.property)
 
-/-- A concrete trivial-cut control: the three-qubit GHZ target itself is a
-unit product across the empty cut and has product fidelity one. Including
-this cut would make the half-ceiling statement false. -/
 theorem empty_cut_product_control :
     ∃ (x : LeftSpace (∅ : Finset (Fin 3))) (y : RightSpace (∅ : Finset (Fin 3))),
       ‖x‖ = 1 ∧ ‖y‖ = 1 ∧ ghz 3 = cutProduct ∅ x y ∧
@@ -282,9 +225,6 @@ example : (exampleCuts 0).val ≠ (exampleCuts 1).val := exampleCuts_different
 example : ¬ ∃ (x : LeftSpace (singletonCut 0).val) (y : RightSpace (singletonCut 0).val),
     ‖x‖ = 1 ∧ ‖y‖ = 1 ∧ ghz 3 = cutProduct (singletonCut 0).val x y :=
   three_qubit_not_product (singletonCut 0)
-
-#check cutIsometry_ghz
-#check ghz_product_ensemble_fidelity_le
 
 assert_pure_kernel cutIsometry_basis
 assert_pure_kernel branchBit_injective

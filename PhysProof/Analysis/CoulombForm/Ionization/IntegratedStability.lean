@@ -5,6 +5,7 @@ Source: lean/OAI/Analysis/CoulombIonization/Ionization/IntegratedStability.lean
 PhysProof changes: namespace/imports; IntegratedStability retains only the
 Hardy and energy-lower-bound section. See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Calculus.ContDiff.Defs
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
@@ -17,6 +18,8 @@ import Mathlib.Tactic
 import PhysProof.Analysis.CoulombForm.FormDomain.TrialSmoothTest
 import PhysProof.Analysis.CoulombForm.FieldAnalysis.HardyField
 import PhysProof.Analysis.CoulombForm.Variational.Electrostatic
+
+/-! Coulomb Quadratic Form: Integrated Stability — Formalizes `linearMap_ne_zero_ae`, `configuration_ae_nonsingular`, `integrated_potential_stability`. -/
 
 namespace PhysProof
 
@@ -168,7 +171,6 @@ theorem formEnergy_uniform_lower_bound {N M : ℕ} {Z : ℝ}
     mul_one] at hps hts
   unfold formEnergy
   nlinarith
-
 
 end CoulombAtom
 end

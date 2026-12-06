@@ -21,85 +21,54 @@ module
 public import PhysProof.ThirdParty.DeepMind.DobrushinSokal.Potentials
 public import Mathlib.SetTheory.Cardinal.Order
 
-/-!
-# Hypergraph Cluster Decompositions, Tuple Formulas, and Spanning Partition Schemes
-
-Combinatorial hypergraph identities for finite particle tuples and conditional hypergraphs from
-`arXiv:2606.29404v1` under standard Lean axioms:
-1. Cluster decomposition of `hypergraphs V` over `UnivPartition V` into `clusterHypergraphs`.
-2. Subset-counting formula for `multiChoose`, tuple formulas for `condPotential`, `condBoltzmann`,
-   `boltzmannFactor`, and `clusterUrsellTuple`, and decompositions into `spanningHypergraphs` and
-   `condSpanningHypergraphs`.
-3. Explicit well-order partition scheme (`minSpanningHypergraph`, `maxSpanningHypergraph`,
-   `incrementalSpan`), existential partition scheme `exists_spanningHypergraph_partition_scheme`,
-   incremental vertex partition, and weighted interval-sum factorization.
-
-## Source correspondence
-
-* `arXiv:2606.29404v1`, Subsection 2.2, Section 4 introductory formulas, Subsection 4.4
-  (`\label{lem:spanning-hypergraph-partition-scheme}`), and Subsection 5.2.
--/
+/-! Hypergraph Cluster Decompositions, Tuple Formulas, and Spanning Partition Schemes — Combinatorial hypergraph identities for finite particle tuples and conditional hypergraphs from. -/
 
 public section
 
 namespace Papers.arxiv_2606_29404
 
-/-! ### 1. Cluster Decomposition of Hypergraphs -/
-
-/-- When $V$ is empty, $\mathfrak C_V = \varnothing$ since connected graphs are non-empty. -/
 @[simp]
 theorem clusterHypergraphs_of_isEmpty (V : Type*) [Fintype V] [IsEmpty V] :
     clusterHypergraphs V = ∅ := by
   ext h; simp only [mem_clusterHypergraphs, Finset.notMem_empty, iff_false, not_and]
   intro _ hconn; rcases hconn.nonempty with ⟨v⟩; exact IsEmpty.false v
 
-/-- On a non-empty subsingleton type $V$, $\mathfrak C_V = \mathfrak H_V$. -/
 theorem clusterHypergraphs_of_subsingleton (V : Type*) [Fintype V] [Nonempty V]
     [Subsingleton V] : clusterHypergraphs V = hypergraphs V := by
   ext h; simp [SimpleGraph.Connected.of_subsingleton]
 
-/-- When $|V| = 1$, every hypergraph on $V$ is a cluster hypergraph ($\mathfrak C_V =
-\mathfrak H_V$). -/
 theorem clusterHypergraphs_of_card_eq_one {V : Type*} [Fintype V] (hV : Fintype.card V = 1) :
     clusterHypergraphs V = hypergraphs V := by
   have : Nonempty V := Fintype.card_pos_iff.mp (by lia)
   have : Subsingleton V := Fintype.card_le_one_iff_subsingleton.mp hV.le
   exact clusterHypergraphs_of_subsingleton V
 
-/-- Type of unordered set partitions $\mathfrak P_V$ of a finite vertex type $V$. -/
 abbrev UnivPartition (V : Type*) [Fintype V] : Type _ :=
   @Finpartition (Finset V) (@Finset.instLattice V (Classical.decEq V)) _ (Finset.univ : Finset V)
 
-/-- Blocks of an unordered set partition $P \in \mathfrak P_V$. -/
 def partitionParts {V : Type*} [Fintype V] (P : UnivPartition V) : Finset (Finset V) :=
   @Finpartition.parts (Finset V) (@Finset.instLattice V (Classical.decEq V)) _ Finset.univ P
 
-/-- Finite set $\mathfrak P_V$ of all unordered partitions of a finite vertex type $V$. -/
 noncomputable def univPartitions (V : Type*) [Fintype V] : Finset (UnivPartition V) :=
   let _ : DecidableEq V := Classical.decEq V; Finset.univ
 
-/-- Every unordered partition of $V$ belongs to `univPartitions V`. -/
 @[simp]
 theorem mem_univPartitions {V : Type*} [Fintype V] (P : UnivPartition V) :
     P ∈ univPartitions V := by
   let _ : DecidableEq V := Classical.decEq V; unfold univPartitions; exact Finset.mem_univ P
 
-/-- Every block of a partition $P \in \mathfrak P_V$ is non-empty. -/
 theorem nonempty_of_mem_partitionParts {V : Type*} [Fintype V] {P : UnivPartition V}
     {B : Finset V} (hB : B ∈ partitionParts P) : B.Nonempty := by
   let _ : DecidableEq V := Classical.decEq V; exact P.nonempty_of_mem_parts hB
 
-/-- Blocks in `partitionParts P` are pairwise disjoint. -/
 theorem pairwiseDisjoint_partitionParts {V : Type*} [Fintype V] (P : UnivPartition V) :
     (partitionParts P : Set (Finset V)).PairwiseDisjoint id := by
   let _ : DecidableEq V := Classical.decEq V; exact P.disjoint
 
-/-- Every vertex $v \in V$ belongs to a unique block of `partitionParts P`. -/
 theorem existsUnique_mem_partitionParts {V : Type*} [Fintype V] (P : UnivPartition V) (v : V) :
     ∃! B, B ∈ partitionParts P ∧ v ∈ B := by
   let _ : DecidableEq V := Classical.decEq V; exact P.existsUnique_mem (Finset.mem_univ v)
 
-/-- Connected-component partition of $V$ induced by the primal graph of $\mathfrak h$. -/
 noncomputable def hypergraphPartition {V : Type*} [Fintype V]
     (h : Finset (Finset V)) : UnivPartition V :=
   let _ : DecidableEq V := Classical.decEq V
@@ -266,8 +235,6 @@ private lemma assembleClusterFamily_props {V : Type*} [Fintype V]
       · intro v hv; rcases Finset.mem_map.mp hv with ⟨x, _, rfl⟩; exact x.2
   exact ⟨hh, hpart, hrec⟩
 
-/-- Cluster decomposition identity: summing $\prod_{e \in \mathfrak h} w(e)$ over $\mathfrak H_V$
-factors over unordered partitions $P \in \mathfrak P_V$ into products of cluster sums. -/
 theorem sum_hypergraphs_prod_eq_sum_univPartitions {V R : Type*} [Fintype V] [CommSemiring R]
     (w : Finset V → R) :
     ∑ h ∈ hypergraphs V, ∏ e ∈ h, w e =
@@ -328,8 +295,6 @@ theorem sum_hypergraphs_prod_eq_sum_univPartitions {V R : Type*} [Fintype V] [Co
     rw [hbi_eq, Finset.prod_biUnion hdisj]
     exact Finset.prod_congr rfl fun B _ ↦ by rw [Finset.prod_map]; rfl
 
-/-! ### 2. Tuple Formulas and Spanning-Hypergraph Decompositions -/
-
 private lemma multiChoose_eq_prod_of_support_subset {X : Type*} (n k : X →₀ ℕ) (U : Finset X)
     (hn : n.support ⊆ U) (hk : k.support ⊆ U) :
     multiChoose n k = ∏ x ∈ U, (n x).choose (k x) := by
@@ -384,8 +349,6 @@ private lemma multiChoose_add_diracConfig {X : Type*} (n k : X →₀ ℕ) (x₀
     obtain ⟨m, hm⟩ : ∃ m, k x₀ = m + 1 := Nat.exists_eq_succ_of_ne_zero hk0
     rw [hm, Nat.add_sub_cancel, Nat.choose_succ_succ, add_comm ((n x₀).choose m), add_mul]
 
-/-- For any finite subset $T \subseteq J$, the number of subsets $S \subseteq T$ with
-$\mathbf x_S = \mathbf k$ equals $\binom{\mathbf x_T}{\mathbf k}$. -/
 theorem card_powerset_filter_tupleSubConfig_eq {J X : Type*} (xs : J → X) (T : Finset J)
     (k : X →₀ ℕ) :
     (@Finset.filter _ (fun S ↦ tupleSubConfig xs S = k) (Classical.decPred _) T.powerset).card =
@@ -450,8 +413,6 @@ theorem card_powerset_filter_tupleSubConfig_eq {J X : Type*} (xs : J → X) (T :
         · subst hx; rw [diracConfig_apply_self]; lia
         · simp [diracConfig_apply_of_ne hx]
 
-/-- On a finite index type $J$, the number of subsets $S \subseteq J$ with $\mathbf x_S =
-\mathbf k$ equals $\binom{\mathbf x}{\mathbf k}$. -/
 theorem card_univ_powerset_filter_tupleSubConfig_eq {J X : Type*} [Fintype J] (xs : J → X)
     (k : X →₀ ℕ) :
     (@Finset.filter _ (fun S : Finset J ↦ tupleSubConfig xs S = k) (Classical.decPred _)
@@ -502,15 +463,12 @@ private lemma tupleSubConfig_eq_zero_iff {J X : Type*} (xs : J → X) (S : Finse
   rw [tupleSubConfig_def, ← Finset.insert_erase hj, Finset.sum_insert (Finset.notMem_erase _ _),
     configCard_add, configCard_diracConfig] at hcard; lia
 
-/-- Tuple representation of the conditional potential: $V(\mathbf n \mid \mathbf y) =
-\sum_{S \subseteq K} V(\mathbf n + \mathbf y_S)$. -/
 theorem condPotential_tupleConfig {X K : Type*} [Fintype K] (V : Potential X) (n : X →₀ ℕ)
     (ys : K → X) :
     condPotential V n (tupleConfig ys) =
       ∑ S ∈ (Finset.univ : Finset K).powerset, V (n + tupleSubConfig ys S) := by
   rw [condPotential_apply]; exact sum_poissonAntidiag_tupleConfig ys (fun c ↦ V (n + c))
 
-/-- Exponential subset-sum formula for $\kappa(\mathbf x \mid \mathbf b)$ on a finite tuple. -/
 theorem condBoltzmann_tupleConfig_eq_expNeg {X J : Type*} [Fintype J] (V : Potential X)
     (xs : J → X) (b : X →₀ ℕ) :
     condBoltzmann V (tupleConfig xs) b =
@@ -531,8 +489,6 @@ theorem condBoltzmann_tupleConfig_eq_expNeg {X J : Type*} [Fintype J] (V : Poten
   · simp [g, hS, (tupleSubConfig_eq_zero_iff xs S).not.mpr hS.ne_empty]
   · simp [g, Finset.not_nonempty_iff_eq_empty.mp hS]
 
-/-- Product representation $\kappa(\mathbf x \mid \mathbf b) = \prod_{\varnothing \ne S \subseteq
-J} (1 + f(\mathbf x_S \mid \mathbf b))$ of the conditional Boltzmann factor. -/
 theorem condBoltzmann_tupleConfig_eq_prod {X J : Type*} [Fintype J] (V : Potential X)
     (xs : J → X) (b : X →₀ ℕ) :
     condBoltzmann V (tupleConfig xs) b =
@@ -541,8 +497,6 @@ theorem condBoltzmann_tupleConfig_eq_prod {X J : Type*} [Fintype J] (V : Potenti
   rw [condBoltzmann_tupleConfig_eq_expNeg, expNeg_sum]
   exact Finset.prod_congr rfl fun _ _ ↦ (one_add_condMayerFun V _ b).symm
 
-/-- Hypergraph expansion $\kappa(\mathbf x \mid \mathbf b) = \sum_{\mathfrak h \in \mathfrak H_J}
-\prod_{e \in \mathfrak h} f(\mathbf x_e \mid \mathbf b)$ of the conditional Boltzmann factor. -/
 theorem condBoltzmann_tupleConfig_eq_sum_hypergraphs {X J : Type*} [Fintype J] (V : Potential X)
     (xs : J → X) (b : X →₀ ℕ) :
     condBoltzmann V (tupleConfig xs) b =
@@ -551,9 +505,6 @@ theorem condBoltzmann_tupleConfig_eq_sum_hypergraphs {X J : Type*} [Fintype J] (
     show ((Finset.univ : Finset J).powerset.filter Finset.Nonempty).powerset = hypergraphs J by
       ext h; simp [mem_hypergraphs, Finset.subset_iff]]
 
-/-- Conditional-hypergraph expansion $\kappa(\mathbf x \mid \mathbf y) = \sum_{\mathfrak h \in
-\mathfrak H_{J \mid K}} \prod_{e \in \mathfrak h} f(\mathbf x_{e \cap J} + \mathbf y_{e \cap K})$
-for two finite tuples $\mathbf x \in \mathbb X^J$ and $\mathbf y \in \mathbb X^K$. -/
 theorem condBoltzmann_tupleConfig_eq_sum_condHypergraphs {X J K : Type*} [Fintype J] [Fintype K]
     (V : Potential X) (xs : J → X) (ys : K → X) :
     condBoltzmann V (tupleConfig xs) (tupleConfig ys) =
@@ -595,8 +546,6 @@ theorem condBoltzmann_tupleConfig_eq_sum_condHypergraphs {X J K : Type*} [Fintyp
     Finset.prod_one_add, show edges.powerset = condHypergraphs J K by
       ext h; simp [edges, mem_condHypergraphs, Finset.subset_iff]]
 
-/-- Exponential subset-sum formula $\kappa(\mathbf x) = \exp\big(-\sum_{\varnothing \ne S
-\subseteq J} V(\mathbf x_S)\big)$ for the unconditional Boltzmann factor on a finite tuple. -/
 theorem boltzmannFactor_tupleConfig_eq_expNeg {X J : Type*} [Fintype J] (V : Potential X)
     (xs : J → X) :
     boltzmannFactor V (tupleConfig xs) =
@@ -604,8 +553,6 @@ theorem boltzmannFactor_tupleConfig_eq_expNeg {X J : Type*} [Fintype J] (V : Pot
         V (tupleSubConfig xs S)) := by
   rw [boltzmannFactor_def, condBoltzmann_tupleConfig_eq_expNeg]; simp
 
-/-- Product formula $\kappa(\mathbf x) = \prod_{\varnothing \ne S \subseteq J} (1 +
-f(\mathbf x_S))$ for the unconditional Boltzmann factor on a finite tuple. -/
 theorem boltzmannFactor_tupleConfig_eq_prod {X J : Type*} [Fintype J] (V : Potential X)
     (xs : J → X) :
     boltzmannFactor V (tupleConfig xs) =
@@ -613,29 +560,21 @@ theorem boltzmannFactor_tupleConfig_eq_prod {X J : Type*} [Fintype J] (V : Poten
         (1 + mayerFun V (tupleSubConfig xs S)) := by
   rw [boltzmannFactor_def, condBoltzmann_tupleConfig_eq_prod]; simp
 
-/-- Hypergraph expansion $\kappa(\mathbf x) = \sum_{\mathfrak h \in \mathfrak H_J} \prod_{e \in
-\mathfrak h} f(\mathbf x_e)$ for the unconditional Boltzmann factor on a finite tuple. -/
 theorem boltzmannFactor_tupleConfig_eq_sum_hypergraphs {X J : Type*} [Fintype J] (V : Potential X)
     (xs : J → X) :
     boltzmannFactor V (tupleConfig xs) =
       ∑ h ∈ hypergraphs J, ∏ e ∈ h, mayerFun V (tupleSubConfig xs e) := by
   rw [boltzmannFactor_def, condBoltzmann_tupleConfig_eq_sum_hypergraphs]; simp
 
-/-- Cluster-hypergraph Ursell sum $\varphi(\mathbf x) = \sum_{\mathfrak h \in \mathfrak C_J}
-\prod_{e \in \mathfrak h} f(\mathbf x_e)$ evaluated on a finite tuple $\mathbf x \in
-\mathbb X^J$. -/
 noncomputable def clusterUrsellTuple {X : Type*} (V : Potential X) {J : Type*} [Fintype J]
     (xs : J → X) : ℂ :=
   ∑ h ∈ clusterHypergraphs J, ∏ e ∈ h, mayerFun V (tupleSubConfig xs e)
 
-/-- Explicit sum formula for `clusterUrsellTuple`. -/
 theorem clusterUrsellTuple_def {X : Type*} (V : Potential X) {J : Type*} [Fintype J]
     (xs : J → X) : clusterUrsellTuple V xs =
       ∑ h ∈ clusterHypergraphs J, ∏ e ∈ h, mayerFun V (tupleSubConfig xs e) := by
   unfold clusterUrsellTuple; rfl
 
-/-- Partition-cluster identity $\kappa(\mathbf x) = \sum_{\mathfrak p \in \mathfrak P_J}
-\prod_{B \in \mathfrak p} \varphi(\mathbf x_B)$ for the tuple Boltzmann factor. -/
 theorem boltzmannFactor_tupleConfig_eq_sum_univPartitions {X J : Type*} [Fintype J]
     (V : Potential X) (xs : J → X) :
     boltzmannFactor V (tupleConfig xs) =
@@ -647,22 +586,16 @@ theorem boltzmannFactor_tupleConfig_eq_sum_univPartitions {X J : Type*} [Fintype
   refine Finset.sum_congr rfl fun hB _ ↦ Finset.prod_congr rfl fun e _ ↦ ?_
   rw [tupleSubConfig_def, Finset.sum_map, Function.Embedding.coeFn_mk, ← tupleSubConfig_def]
 
-/-- Coercing $Y \subseteq \mathbb X$ via `Subtype.val` identifies `tupleConfig` with
-`finsetConfig Y`. -/
 @[simp]
 theorem tupleConfig_subtype_val {X : Type*} (Y : Finset X) :
     tupleConfig (Subtype.val : Y → X) = finsetConfig Y := by
   rw [tupleConfig_def, finsetConfig_def, Finset.sum_coe_sort]
 
-/-- Restricting the inclusion tuple of $Y \subseteq \mathbb X$ to $e \subseteq Y$ yields
-`finsetConfig` of the embedded subset in $\mathbb X$. -/
 theorem tupleSubConfig_subtype_val {X : Type*} (Y : Finset X) (e : Finset Y) :
     tupleSubConfig (Subtype.val : Y → X) e =
       finsetConfig (e.map ⟨Subtype.val, Subtype.val_injective⟩) := by
   rw [tupleSubConfig_def, finsetConfig_def, Finset.sum_map]; rfl
 
-/-- Canonical embedding $Y \sqcup B \hookrightarrow \mathbb X$ for disjoint finite subsets
-$Y, B \subseteq \mathbb X$. -/
 def sumElimSubtypeEmb {X : Type*} {Y B : Finset X} (hdisj : Disjoint Y B) : (Y ⊕ B) ↪ X where
   toFun := Sum.elim Subtype.val Subtype.val
   inj' := by
@@ -672,27 +605,20 @@ def sumElimSubtypeEmb {X : Type*} {Y B : Finset X} (hdisj : Disjoint Y B) : (Y �
     · exact (Finset.disjoint_left.mp hdisj y₂.2 (heq.symm ▸ b₁.2)).elim
     · exact congrArg Sum.inr (Subtype.ext heq)
 
-/-- For disjoint finite subsets $Y, B \subseteq \mathbb X$, `tupleSubConfig` along `Sum.elim`
-coincides with `finsetConfig` of the embedded subset in $\mathbb X$. -/
 theorem tupleSubConfig_sumElim_subtype_val {X : Type*} {Y B : Finset X} (hdisj : Disjoint Y B)
     (e : Finset (Y ⊕ B)) :
     tupleSubConfig (Sum.elim (Subtype.val : Y → X) (Subtype.val : B → X)) e =
       finsetConfig (e.map (sumElimSubtypeEmb hdisj)) := by
   rw [tupleSubConfig_def, finsetConfig_def, Finset.sum_map]; rfl
 
-/-- Family $\mathfrak S_V = \{\mathfrak h \in \mathfrak H_V \mid \mathrm{span}(\mathfrak h) = V\}$
-of spanning hypergraphs on a finite vertex type $V$. -/
 noncomputable def spanningHypergraphs (V : Type*) [Fintype V] : Finset (Finset (Finset V)) :=
   @Finset.filter _ (fun h ↦ hypergraphSpan h = Finset.univ) (Classical.decPred _) (hypergraphs V)
 
-/-- Membership in `spanningHypergraphs V`. -/
 @[simp]
 theorem mem_spanningHypergraphs {V : Type*} [Fintype V] {h : Finset (Finset V)} :
     h ∈ spanningHypergraphs V ↔ (∀ e ∈ h, e.Nonempty) ∧ ∀ v : V, ∃ e ∈ h, v ∈ e := by
   simp [spanningHypergraphs, Finset.ext_iff]
 
-/-- Decomposition of $\mathfrak H_J$ by vertex span $S = \mathrm{span}(\mathfrak h) \subseteq J$
-into $\mathfrak S_S$. -/
 theorem sum_hypergraphs_eq_sum_spanningHypergraphs {J A : Type*} [Fintype J] [AddCommMonoid A]
     (F : Finset (Finset J) → A) :
     ∑ h ∈ hypergraphs J, F h =
@@ -732,7 +658,6 @@ theorem sum_hypergraphs_eq_sum_spanningHypergraphs {J A : Type*} [Fintype J] [Ad
         map_pullSubtypeEdge (hesub e heh)⟩⟩
       rintro ⟨_, ⟨e', he'h, rfl⟩, rfl⟩; rwa [map_pullSubtypeEdge (hesub e' he'h)]
 
-/-- Multiplicative edge-weight form of the spanning-hypergraph decomposition on $J$. -/
 theorem sum_hypergraphs_prod_eq_sum_spanningHypergraphs {J R : Type*} [Fintype J]
     [CommSemiring R] (w : Finset J → R) :
     ∑ h ∈ hypergraphs J, ∏ e ∈ h, w e =
@@ -741,19 +666,14 @@ theorem sum_hypergraphs_prod_eq_sum_spanningHypergraphs {J R : Type*} [Fintype J
   rw [sum_hypergraphs_eq_sum_spanningHypergraphs]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by rw [Finset.prod_map]; rfl
 
-/-- Left-hand spanned vertex subset $\{j \in J \mid \mathrm{inl}\,j \in
-\mathrm{span}(\mathfrak h)\}$ of a conditional hypergraph on $J \sqcup K$. -/
 noncomputable def condLeftSpan {J K : Type*} [Fintype J]
     (h : Finset (Finset (J ⊕ K))) : Finset J :=
   @Finset.filter J (fun j ↦ Sum.inl j ∈ hypergraphSpan h) (Classical.decPred _) Finset.univ
 
-/-- Membership in `condLeftSpan h`. -/
 @[simp]
 theorem mem_condLeftSpan {J K : Type*} [Fintype J] {h : Finset (Finset (J ⊕ K))} {j : J} :
     j ∈ condLeftSpan h ↔ Sum.inl j ∈ hypergraphSpan h := by simp [condLeftSpan]
 
-/-- Decomposition of $\mathfrak H_{J \mid K}$ by left vertex span $S \subseteq J$ into
-$\mathfrak S_{S \mid K}$. -/
 theorem sum_condHypergraphs_eq_sum_condSpanningHypergraphs {J K A : Type*} [Fintype J]
     [Fintype K] [AddCommMonoid A] (F : Finset (Finset (J ⊕ K)) → A) :
     ∑ h ∈ condHypergraphs J K, F h =
@@ -806,7 +726,6 @@ theorem sum_condHypergraphs_eq_sum_condSpanningHypergraphs {J K A : Type*} [Fint
       refine ⟨?_, fun heh ↦ ⟨pull e, ⟨e, heh, rfl⟩, hmap_pull e heh⟩⟩
       rintro ⟨_, ⟨e', he'h, rfl⟩, rfl⟩; rwa [hmap_pull e' he'h]
 
-/-- Multiplicative edge-weight form of the conditional spanning-hypergraph decomposition. -/
 theorem sum_condHypergraphs_prod_eq_sum_condSpanningHypergraphs {J K R : Type*} [Fintype J]
     [Fintype K] [CommSemiring R] (w : Finset (J ⊕ K) → R) :
     ∑ h ∈ condHypergraphs J K, ∏ e ∈ h, w e =
@@ -816,17 +735,12 @@ theorem sum_condHypergraphs_prod_eq_sum_condSpanningHypergraphs {J K R : Type*} 
   rw [sum_condHypergraphs_eq_sum_condSpanningHypergraphs]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by rw [Finset.prod_map]; rfl
 
-/-! ### 3. Spanning-Hypergraph Partition Scheme -/
-
-/-- Set $\{u \in U \mid \mathrm{inl}\,u \in e \land \mathrm{inl}\,u \notin
-\mathrm{span}(\mathfrak h_{\prec e})\}$ of $U$-vertices first covered by edge $e$. -/
 noncomputable def incrementalSpan {U V : Type*} [Fintype U]
     (r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop)
     (h : Finset (Finset (U ⊕ V))) (e : Finset (U ⊕ V)) : Finset U :=
   @Finset.filter U (fun u ↦ Sum.inl u ∈ e ∧ ∀ e' ∈ h, r e' e → Sum.inl u ∉ e')
     (Classical.decPred _) Finset.univ
 
-/-- Membership in `incrementalSpan r h e`. -/
 @[simp]
 theorem mem_incrementalSpan {U V : Type*} [Fintype U]
     {r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop}
@@ -834,20 +748,16 @@ theorem mem_incrementalSpan {U V : Type*} [Fintype U]
     u ∈ incrementalSpan r h e ↔ Sum.inl u ∈ e ∧ ∀ e' ∈ h, r e' e → Sum.inl u ∉ e' := by
   simp [incrementalSpan]
 
-/-- Every vertex in `incrementalSpan r h e` lies in the $U$-part of $e$. -/
 theorem sum_inl_mem_of_mem_incrementalSpan {U V : Type*} [Fintype U]
     {r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop}
     {h : Finset (Finset (U ⊕ V))} {e : Finset (U ⊕ V)} {u : U}
     (hu : u ∈ incrementalSpan r h e) : Sum.inl u ∈ e := (mem_incrementalSpan.mp hu).1
 
-/-- Minimal spanning sub-hypergraph $\mathfrak m(\mathfrak h) = \{e \in \mathfrak h \mid e \cap U
-\not\subseteq \mathrm{span}(\mathfrak h_{\prec e})\}$. -/
 noncomputable def minSpanningHypergraph {U V : Type*} [Fintype U]
     (r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop)
     (h : Finset (Finset (U ⊕ V))) : Finset (Finset (U ⊕ V)) :=
   @Finset.filter _ (fun e ↦ (incrementalSpan r h e).Nonempty) (Classical.decPred _) h
 
-/-- Membership in `minSpanningHypergraph r h`. -/
 @[simp]
 theorem mem_minSpanningHypergraph {U V : Type*} [Fintype U]
     {r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop}
@@ -855,13 +765,10 @@ theorem mem_minSpanningHypergraph {U V : Type*} [Fintype U]
     e ∈ minSpanningHypergraph r h ↔ e ∈ h ∧ (incrementalSpan r h e).Nonempty := by
   simp [minSpanningHypergraph]
 
-/-- `minSpanningHypergraph r h` is a sub-hypergraph of `h`. -/
 theorem minSpanningHypergraph_subset {U V : Type*} [Fintype U]
     (r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop) (h : Finset (Finset (U ⊕ V))) :
     minSpanningHypergraph r h ⊆ h := fun _ he ↦ (mem_minSpanningHypergraph.mp he).1
 
-/-- Maximal spanning super-hypergraph $\mathfrak M(\mathfrak h) = \mathfrak h \cup \{e \subseteq
-U \sqcup V \mid \varnothing \ne e \cap U \subseteq \mathrm{span}(\mathfrak h_{\prec e})\}$. -/
 noncomputable def maxSpanningHypergraph {U V : Type*} [Fintype U] [Fintype V]
     (r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop)
     (h : Finset (Finset (U ⊕ V))) : Finset (Finset (U ⊕ V)) :=
@@ -870,7 +777,6 @@ noncomputable def maxSpanningHypergraph {U V : Type*} [Fintype U] [Fintype V]
       ((∃ u : U, Sum.inl u ∈ e) ∧ ∀ u : U, Sum.inl u ∈ e → ∃ e' ∈ h, r e' e ∧ Sum.inl u ∈ e'))
     (Classical.decPred _) (Finset.univ : Finset (U ⊕ V)).powerset
 
-/-- Membership in `maxSpanningHypergraph r h`. -/
 @[simp]
 theorem mem_maxSpanningHypergraph {U V : Type*} [Fintype U] [Fintype V]
     {r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop}
@@ -879,25 +785,19 @@ theorem mem_maxSpanningHypergraph {U V : Type*} [Fintype U] [Fintype V]
       ((∃ u : U, Sum.inl u ∈ e) ∧ ∀ u : U, Sum.inl u ∈ e → ∃ e' ∈ h, r e' e ∧ Sum.inl u ∈ e') := by
   simp [maxSpanningHypergraph]
 
-/-- `h` is contained in `maxSpanningHypergraph r h`. -/
 theorem subset_maxSpanningHypergraph {U V : Type*} [Fintype U] [Fintype V]
     (r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop) (h : Finset (Finset (U ⊕ V))) :
     h ⊆ maxSpanningHypergraph r h := fun _ he ↦ mem_maxSpanningHypergraph.mpr (Or.inl he)
 
-/-- Image $\mathfrak m(\mathfrak S_{U \mid V})$ of `condSpanningHypergraphs U V` under
-`minSpanningHypergraph r`. -/
 noncomputable def minSpanningImage (U V : Type*) [Fintype U] [Fintype V]
     (r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop) : Finset (Finset (Finset (U ⊕ V))) :=
   @Finset.image _ _ (Classical.decEq _) (minSpanningHypergraph r) (condSpanningHypergraphs U V)
 
-/-- Redundant spanning edges $\mathfrak M(\mathfrak h) \setminus \mathfrak h$ above
-$\mathfrak h$. -/
 noncomputable def redundantSpanningEdges {U V : Type*} [Fintype U] [Fintype V]
     (r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop)
     (h : Finset (Finset (U ⊕ V))) : Finset (Finset (U ⊕ V)) :=
   @Finset.filter _ (· ∉ h) (Classical.decPred _) (maxSpanningHypergraph r h)
 
-/-- Membership in `redundantSpanningEdges r h`. -/
 @[simp]
 theorem mem_redundantSpanningEdges {U V : Type*} [Fintype U] [Fintype V]
     {r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop}
@@ -938,7 +838,6 @@ private lemma prefix_cover_minSpanningHypergraph_iff {U V : Type*} [Fintype U]
   · exact ⟨e₀, he₀, heq ▸ hr₁, sum_inl_mem_of_mem_incrementalSpan hu₀⟩
   · exact ⟨e₀, he₀, _root_.trans hlt hr₁, sum_inl_mem_of_mem_incrementalSpan hu₀⟩
 
-/-- `incrementalSpan` is unchanged upon replacing $\mathfrak h$ by $\mathfrak m(\mathfrak h)$. -/
 theorem incrementalSpan_minSpanningHypergraph {U V : Type*} [Fintype U]
     (r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop) [IsWellOrder (Finset (U ⊕ V)) r]
     (h : Finset (Finset (U ⊕ V))) (e : Finset (U ⊕ V)) :
@@ -946,8 +845,6 @@ theorem incrementalSpan_minSpanningHypergraph {U V : Type*} [Fintype U]
   ext u; simp only [mem_incrementalSpan]; refine and_congr_right fun _ ↦ ?_
   simpa only [not_exists, not_and] using (prefix_cover_minSpanningHypergraph_iff r h e u).not
 
-/-- Idempotence $\mathfrak m(\mathfrak m(\mathfrak h)) = \mathfrak m(\mathfrak h)$ under a
-well-order on edges. -/
 @[simp]
 theorem minSpanningHypergraph_idem {U V : Type*} [Fintype U]
     (r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop) [IsWellOrder (Finset (U ⊕ V)) r]
@@ -955,7 +852,6 @@ theorem minSpanningHypergraph_idem {U V : Type*} [Fintype U]
     minSpanningHypergraph r (minSpanningHypergraph r h) = minSpanningHypergraph r h := by
   ext e; simp [incrementalSpan_minSpanningHypergraph]
 
-/-- `minSpanningHypergraph r` maps `condSpanningHypergraphs U V` into itself. -/
 theorem minSpanningHypergraph_mem_condSpanningHypergraphs {U V : Type*} [Fintype U] [Fintype V]
     (r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop) [IsWellOrder (Finset (U ⊕ V)) r]
     {h : Finset (Finset (U ⊕ V))} (hh : h ∈ condSpanningHypergraphs U V) :
@@ -967,7 +863,6 @@ theorem minSpanningHypergraph_mem_condSpanningHypergraphs {U V : Type*} [Fintype
   rcases exists_min_covering_edge r he₁ hu₁ with ⟨e₀, he₀, hu₀, _⟩
   exact ⟨e₀, he₀, sum_inl_mem_of_mem_incrementalSpan hu₀⟩
 
-/-- `maxSpanningHypergraph r` maps `condSpanningHypergraphs U V` into itself. -/
 theorem maxSpanningHypergraph_mem_condSpanningHypergraphs {U V : Type*} [Fintype U] [Fintype V]
     (r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop)
     {h : Finset (Finset (U ⊕ V))} (hh : h ∈ condSpanningHypergraphs U V) :
@@ -977,8 +872,6 @@ theorem maxSpanningHypergraph_mem_condSpanningHypergraphs {U V : Type*} [Fintype
   · exact (mem_maxSpanningHypergraph.mp he).elim (hne e) And.left
   · rcases hspan u with ⟨e, he, hu⟩; exact ⟨e, subset_maxSpanningHypergraph r h he, hu⟩
 
-/-- Characterization of $\mathfrak m(\mathfrak S_{U \mid V})$: $\mathfrak h \in
-\mathfrak m(\mathfrak S_{U \mid V})$ iff every edge has non-empty incremental span. -/
 theorem mem_minSpanningImage_iff {U V : Type*} [Fintype U] [Fintype V]
     (r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop) [IsWellOrder (Finset (U ⊕ V)) r]
     {h : Finset (Finset (U ⊕ V))} :
@@ -991,17 +884,12 @@ theorem mem_minSpanningImage_iff {U V : Type*} [Fintype U] [Fintype V]
   · rintro ⟨hh, hall⟩; refine ⟨h, hh, ?_⟩
     ext e; simp only [mem_minSpanningHypergraph, and_iff_left_iff_imp]; exact hall e
 
-/-- Every edge of a hypergraph in `minSpanningImage U V r` has non-empty incremental span. -/
 theorem incrementalSpan_nonempty_of_mem {U V : Type*} [Fintype U] [Fintype V]
     {r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop} [IsWellOrder (Finset (U ⊕ V)) r]
     {h : Finset (Finset (U ⊕ V))} (hh : h ∈ minSpanningImage U V r)
     {e : Finset (U ⊕ V)} (he : e ∈ h) :
     (incrementalSpan r h e).Nonempty := (mem_minSpanningImage_iff r |>.mp hh).2 e he
 
-/-- Interval characterization of fibers of $\mathfrak m$: for $\mathfrak h \in
-\mathfrak m(\mathfrak S_{U \mid V})$ and $\mathfrak h' \in \mathfrak S_{U \mid V}$, we have
-$\mathfrak m(\mathfrak h') = \mathfrak h$ iff $\mathfrak h \subseteq \mathfrak h' \subseteq
-\mathfrak M(\mathfrak h)$. -/
 theorem minSpanningHypergraph_eq_iff {U V : Type*} [Fintype U] [Fintype V]
     (r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop) [IsWellOrder (Finset (U ⊕ V)) r]
     {h h' : Finset (Finset (U ⊕ V))} (hh : h ∈ minSpanningImage U V r)
@@ -1042,12 +930,6 @@ theorem minSpanningHypergraph_eq_iff {U V : Type*} [Fintype U] [Fintype V]
       rcases mem_incrementalSpan.mp hu with ⟨hue, hnone⟩
       rcases hcov u hue with ⟨e', he'h, hr', hu'⟩; exact (hnone e' he'h hr' hu').elim
 
-/-- Partition scheme for conditional spanning hypergraphs: for finite types $U$ and $V$, there
-exist maps $\mathfrak m : \mathfrak S_{U \mid V} \to \mathfrak S_{U \mid V}$ and $\mathfrak M :
-\mathfrak m(\mathfrak S_{U \mid V}) \to \mathfrak S_{U \mid V}$ whose fibers coincide with the
-intervals $\{\mathfrak h' \in \mathfrak S_{U \mid V} \mid \mathfrak h \subseteq \mathfrak h'
-\subseteq \mathfrak M(\mathfrak h)\}$, partitioning $\mathfrak S_{U \mid V}$ into pairwise
-disjoint intervals. -/
 theorem exists_spanningHypergraph_partition_scheme (U V : Type*) [Fintype U] [Fintype V] :
     ∃ (m : condSpanningHypergraphs U V → condSpanningHypergraphs U V)
       (M : Set.range m → condSpanningHypergraphs U V),
@@ -1078,7 +960,6 @@ theorem exists_spanningHypergraph_partition_scheme (U V : Type*) [Fintype U] [Fi
   · ext h'; simp only [Set.mem_iUnion, Set.mem_univ, iff_true]
     let hm : Set.range m := ⟨m h', ⟨h', rfl⟩⟩; refine ⟨hm, ?_⟩; rw [← hfib hm]; rfl
 
-/-- As $e$ ranges over $\mathfrak h$, the sets `incrementalSpan r h e` are pairwise disjoint. -/
 theorem pairwiseDisjoint_incrementalSpan {U V : Type*} [Fintype U]
     (r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop) [IsWellOrder (Finset (U ⊕ V)) r]
     (h : Finset (Finset (U ⊕ V))) :
@@ -1091,8 +972,6 @@ theorem pairwiseDisjoint_incrementalSpan {U V : Type*} [Fintype U]
   · exact hne heq
   · exact hnone₁ e₂ he₂ hgt hue₂
 
-/-- For $\mathfrak h \in \mathfrak S_{U \mid V}$, the sets `incrementalSpan r h e` ($e \in
-\mathfrak h$) cover all of $U$. -/
 theorem iUnion_incrementalSpan {U V : Type*} [Fintype U] [Fintype V]
     (r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop) [IsWellOrder (Finset (U ⊕ V)) r]
     {h : Finset (Finset (U ⊕ V))} (hh : h ∈ condSpanningHypergraphs U V) :
@@ -1102,8 +981,6 @@ theorem iUnion_incrementalSpan {U V : Type*} [Fintype U] [Fintype V]
   rcases exists_min_covering_edge r he₁ hu₁ with ⟨e₀, he₀, hu₀, _⟩
   exact ⟨e₀, minSpanningHypergraph_subset r h he₀, hu₀⟩
 
-/-- Product over $U$ factors over $e \in \mathfrak h$ along `incrementalSpan r h e` for every
-$\mathfrak h \in \mathfrak S_{U \mid V}$. -/
 theorem prod_univ_eq_prod_incrementalSpan {U V M : Type*} [Fintype U] [Fintype V] [CommMonoid M]
     (r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop) [IsWellOrder (Finset (U ⊕ V)) r]
     {h : Finset (Finset (U ⊕ V))} (hh : h ∈ condSpanningHypergraphs U V) (α : U → M) :
@@ -1116,10 +993,6 @@ theorem prod_univ_eq_prod_incrementalSpan {U V M : Type*} [Fintype U] [Fintype V
     exact ⟨e₀, minSpanningHypergraph_subset r h he₀, hu₀⟩
   rw [← hbi, Finset.prod_biUnion (pairwiseDisjoint_incrementalSpan r h)]
 
-/-- Weighted interval-sum identity on $\mathfrak S_{U \mid V}$: summing $\prod_{e \in
-\mathfrak h'} w(e)$ over $\mathfrak S_{U \mid V}$ equals $\sum_{\mathfrak h \in
-\mathfrak m(\mathfrak S_{U \mid V})} \big(\prod_{e \in \mathfrak h} w(e)\big) \prod_{e \in
-\mathfrak M(\mathfrak h) \setminus \mathfrak h} (1 + w(e))$. -/
 theorem sum_condSpanningHypergraphs_prod_eq {U V R : Type*} [Fintype U] [Fintype V]
     [CommSemiring R] (r : Finset (U ⊕ V) → Finset (U ⊕ V) → Prop)
     [IsWellOrder (Finset (U ⊕ V)) r] (w : Finset (U ⊕ V) → R) :

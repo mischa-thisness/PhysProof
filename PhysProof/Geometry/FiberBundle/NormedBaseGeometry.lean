@@ -1,17 +1,7 @@
-/-
-Copyright (c) 2026 PhysProof Contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 import PhysProof.Geometry.FiberBundle.NormedBaseFrame
 
-/-!
-# Group and connection laws on the normed-base quaternion bundle
+/-! Group and connection laws on the normed-base quaternion bundle — Gauge changes compose and invert in their actual noncommutative order. -/
 
-Gauge changes compose and invert in their actual noncommutative order.
-The total manifold has a smooth right action, a smooth division map, and
-unique vertical tangents on which the connection recovers the generator.
--/
-set_option autoImplicit false
 noncomputable section
 open Set
 open scoped Manifold ContDiff
@@ -22,7 +12,6 @@ variable {E 𝔸 : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [StarModule ℝ 𝔸] [ContinuousStar 𝔸]
 namespace BaseUnitaryFrame
 
-/-- Successive frame changes retain their multiplication order. -/
 def comp (v u : BaseUnitaryFrame E 𝔸) : BaseUnitaryFrame E 𝔸 where
   val := fun x => v.val x * u.val x
   mem_unitary := fun x => (unitary 𝔸).mul_mem (v.mem_unitary x) (u.mem_unitary x)
@@ -36,7 +25,6 @@ theorem comp_fderiv (v u : BaseUnitaryFrame E 𝔸) (x a : E) :
     ((v.hasFDerivAt x).mul' (u.hasFDerivAt x)).fderiv
   simpa [comp, Pi.mul_def, add_comm] using h
 
-/-- Connection transformation composes in the same order as the coordinates. -/
 theorem gauge_comp_form (v u : BaseUnitaryFrame E 𝔸) (P : OpenBaseConnection E 𝔸)
     (x a : E) :
     ((v.comp u).gauge P).form x a = (v.gauge (u.gauge P)).form x a := by
@@ -52,7 +40,6 @@ theorem gauge_comp_form (v u : BaseUnitaryFrame E 𝔸) (P : OpenBaseConnection 
   simp only [star_mul, sub_mul, add_mul, mul_sub, mul_assoc, cancel]
   noncomm_ring
 
-/-- Inverting the frame restores the original coefficients. -/
 theorem gauge_inv_form (u : BaseUnitaryFrame E 𝔸) (P : OpenBaseConnection E 𝔸)
     (x a : E) : (u.inv.gauge (u.gauge P)).form x a = P.form x a := by
   rw [← gauge_comp_form]
@@ -63,7 +50,6 @@ theorem gauge_inv_form (u : BaseUnitaryFrame E 𝔸) (P : OpenBaseConnection E �
   rw [hconst]
   simp
 
-/-- Coordinate horizontality is equivalent in the two frames. -/
 theorem horizontal_gauge_iff (u : BaseUnitaryFrame E 𝔸) (P : OpenBaseConnection E 𝔸)
     {a b : ℝ} (γ : BaseIntervalPath E a b) (g : ℝ → 𝔸) :
     (u.gauge P).Horizontal γ (fun t => u.val (γ.pos t) * g t) ↔ P.Horizontal γ g := by
@@ -83,7 +69,6 @@ end BaseUnitaryFrame
 namespace QuaternionBase
 open QuaternionSphere (dInclude dRight dInclude_dRight existsUnique_tangent mem_unitary_iff)
 
-/-- The connection recovers the actual vertical tangent's Lie-algebra generator. -/
 theorem vertical_tangent (P : OpenBaseConnection E (Quaternion ℝ))
     (x : E) (g : QuaternionSphere) (ξ : Quaternion ℝ) (hξ : star ξ = -ξ) :
     ∃! w : TangentSpace (𝓡 3) g,
@@ -99,7 +84,6 @@ theorem vertical_tangent (P : OpenBaseConnection E (Quaternion ℝ))
   rw [connectionForm_apply, show dInclude g w = (g : Quaternion ℝ) * ξ from hw]
   simp [ambientForm_apply, ← mul_assoc, Unitary.star_mul_self_of_mem hg]
 
-/-- Equivariance uses the actual right-action differential on the sphere. -/
 theorem connectionForm_right_equivariant (P : OpenBaseConnection E (Quaternion ℝ))
     (x v : E) (g k : QuaternionSphere) (w : TangentSpace (𝓡 3) g) :
     connectionForm P x (g * k) (v, dRight g k w) =
@@ -111,7 +95,6 @@ theorem connectionForm_right_equivariant (P : OpenBaseConnection E (Quaternion �
   simp only [star_mul]
   noncomm_ring
 
-/-- The right group action on the actual total space. -/
 def rightAction (p : (Total E) × QuaternionSphere) : (Total E) := (p.1.1, p.1.2 * p.2)
 
 theorem rightAction_smooth :
@@ -140,7 +123,6 @@ theorem rightTranslate_derivative (g : QuaternionSphere) (z : (Total E))
   rw [mfderiv_prodMap mdifferentiableAt_id (hr.mdifferentiable one_ne_zero z.2), mfderiv_id]
   rfl
 
-/-- Right equivariance of the connection evaluated on the genuine total tangent map. -/
 theorem totalConnectionForm_right (P : OpenBaseConnection E (Quaternion ℝ))
     (g : QuaternionSphere) (p : TangentBundle (totalModel E) (Total E)) :
     totalConnectionForm P (tangentMap (totalModel E) (totalModel E) (rightTranslate g) p) =
@@ -151,7 +133,6 @@ theorem totalConnectionForm_right (P : OpenBaseConnection E (Quaternion ℝ))
   exact connectionForm_right_equivariant P p.1.1 p.2.1 p.1.2 g p.2.2
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
-/-- Every two points over the same base are related by exactly one group element. -/
 theorem rightAction_torsor (p q : (Total E)) (hx : p.1 = q.1) :
     ∃! g : QuaternionSphere, rightAction (p, g) = q := by
   refine ⟨p.2⁻¹ * q.2, ?_, ?_⟩
@@ -161,14 +142,12 @@ theorem rightAction_torsor (p q : (Total E)) (hx : p.1 = q.1) :
     change p.2 * g = q.2 at h
     exact (eq_inv_mul_iff_mul_eq).mpr h
 
-/-- Division is defined smoothly on all pairs, hence also on the fibre product. -/
 def division (p : (Total E) × (Total E)) : QuaternionSphere := p.1.2⁻¹ * p.2.2
 
 theorem division_smooth :
     ContMDiff ((totalModel E).prod (totalModel E)) (𝓡 3) ∞ (division (E := E)) :=
   contMDiff_fst.snd.inv.mul contMDiff_snd.snd
 
-/-- The left frame maps respect the right action, with noncommutative order intact. -/
 theorem frameTotal_rightAction (u : BaseUnitaryFrame E (Quaternion ℝ))
     (z : (Total E)) (g : QuaternionSphere) :
     frameTotal u (rightAction (z, g)) = rightAction (frameTotal u z, g) := by
@@ -177,7 +156,6 @@ theorem frameTotal_rightAction (u : BaseUnitaryFrame E (Quaternion ℝ))
   apply Subtype.ext
   exact (mul_assoc _ _ _).symm
 
-/-- The genuine manifold condition is equivalent after an actual frame change. -/
 theorem horizontal_frame_iff (u : BaseUnitaryFrame E (Quaternion ℝ))
     {a b : ℝ} (P : OpenBaseConnection E (Quaternion ℝ)) (γ : BaseIntervalPath E a b)
     (g : ℝ → QuaternionSphere) (hab : a < b) :
@@ -194,8 +172,6 @@ example : ∃! w : TangentSpace (𝓡 3) (1 : QuaternionSphere),
       connectionForm fourCoordinateConnection 0 1 (0, w) = quatI :=
   vertical_tangent _ _ _ _ star_quatI
 
-#check rightAction_torsor
-#check horizontal_frame_iff
 assert_pure_kernel BaseUnitaryFrame.comp_fderiv
 assert_pure_kernel BaseUnitaryFrame.gauge_comp_form
 assert_pure_kernel BaseUnitaryFrame.gauge_inv_form

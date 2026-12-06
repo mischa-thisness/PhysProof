@@ -30,26 +30,7 @@ import Mathlib.Analysis.CStarAlgebra.SpecialFunctions.PosPart
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.PosPart.Basic
 import Mathlib.Tactic.Linarith
 
-/-!
-# Left Inverses, Kadison–Schwarz, and Faithfulness on $Z^1_c(\mathcal{A}_K)$
-
-Formalization of the first part of Section 3.6 (`main.tex` lines `2156–2185`): positivity in
-endomorphism $C^*$-algebras, left inverses, positive/normalized/standard left inverses, finite
-statistics, the Kadison–Schwarz inequality, faithfulness, and the projection cardinality bound of
-*Where Charged Sectors are Localizable: A Viewpoint from Covariant Cohomology*
-(`arXiv:2306.08449`), under standard Lean axioms.
-
-## Main declarations
-
-* `instCStarAlgebraIntertwiner`, `instPartialOrderIntertwiner`, `instStarOrderedRingIntertwiner`
-* `Intertwiner.IsPositive`, `Intertwiner.isPositive_iff_exists_star_comp_self`,
-  `Intertwiner.isPositive_iff_forall_app_nonneg`
-* `LeftInverse`, `LeftInverse.IsPositive`, `LeftInverse.IsNormalized`, `LeftInverse.IsStandard`,
-  `CovariantCocycle.HasFiniteStatistics`, `unitLeftInverse`, `strictSimpleLeftInverse`
-* `LeftInverse.kadison_schwarz`, `LeftInverse.IsStandard.eq_zero_of_map_star_comp_self`,
-  `LeftInverse.map_conj_braiding`, `LeftInverse.IsStandard.exists_proj_scalar_ge`,
-  `LeftInverse.IsStandard.card_orthogonal_projections_le`
--/
+/-! Left Inverses, Kadison–Schwarz, and Faithfulness on $Z^1_c(\mathcal{A}_K)$ — Formalization of the first part of Section 3.6 (`main.tex` lines `2156–2185`): positivity in. -/
 
 @[expose] public section
 
@@ -60,15 +41,12 @@ open scoped Papers.arxiv_2306_08449 CStarAlgebra
 
 universe uK uP uH
 
-/-! ### Positivity in endomorphism $C^*$-algebras and left inverses (§3.6) -/
-
 section PositivityAndLeftInverses
 variable {K : Type uK} {P : Type uP} {H : Type uH}
   [CausalPoset K] [Monoid P] [CausalSymmetry K P]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   {net : ObservableNet K P H}
 
-/-- `NormedRing` structure on endomorphism intertwiners `(Y, Y)`. -/
 noncomputable instance instNormedRingIntertwiner (Y : CovariantCocycle net) :
     NormedRing (Intertwiner Y Y) :=
   { instNormedAddCommGroupIntertwiner (X := Y) (Y := Y) with
@@ -91,7 +69,6 @@ noncomputable instance instNormedRingIntertwiner (Y : CovariantCocycle net) :
       rw [Int.cast_negSucc, neg_smul]
     norm_mul_le := Intertwiner.norm_comp_le }
 
-/-- `StarRing` structure on endomorphism intertwiners `(Y, Y)`. -/
 noncomputable instance instStarRingIntertwiner (Y : CovariantCocycle net) :
     StarRing (Intertwiner Y Y) where
   star := Intertwiner.star
@@ -99,35 +76,29 @@ noncomputable instance instStarRingIntertwiner (Y : CovariantCocycle net) :
   star_mul := Intertwiner.star_comp
   star_add := Intertwiner.star_add
 
-/-- `CStarRing` structure on endomorphism intertwiners `(Y, Y)`. -/
 instance instCStarRingIntertwiner (Y : CovariantCocycle net) :
     CStarRing (Intertwiner Y Y) where
   norm_mul_self_le f := by
     change ‖f‖ * ‖f‖ ≤ ‖f.star.comp f‖
     rw [Intertwiner.norm_star_comp_self, sq]
 
-/-- `NormedAlgebra ℂ` structure on endomorphism intertwiners `(Y, Y)`. -/
 noncomputable instance instNormedAlgebraIntertwiner (Y : CovariantCocycle net) :
     NormedAlgebra ℂ (Intertwiner Y Y) :=
   { Algebra.ofModule (fun c f g => Intertwiner.smul_comp c f g)
       (fun c f g => Intertwiner.comp_smul c f g) with
     norm_smul_le := norm_smul_le }
 
-/-- `StarModule ℂ` structure on endomorphism intertwiners `(Y, Y)`. -/
 instance instStarModuleIntertwiner (Y : CovariantCocycle net) :
     StarModule ℂ (Intertwiner Y Y) where
   star_smul := Intertwiner.star_smul
 
-/-- Unital `CStarAlgebra` structure on endomorphism intertwiners `(Y, Y)`. -/
 noncomputable instance instCStarAlgebraIntertwiner (Y : CovariantCocycle net) :
     CStarAlgebra (Intertwiner Y Y) where
 
-/-- Spectral partial order on endomorphism intertwiners `(Y, Y)`. -/
 noncomputable instance instPartialOrderIntertwiner (Y : CovariantCocycle net) :
     PartialOrder (Intertwiner Y Y) :=
   CStarAlgebra.spectralOrder (Intertwiner Y Y)
 
-/-- `StarOrderedRing` structure on endomorphism intertwiners `(Y, Y)`. -/
 noncomputable instance instStarOrderedRingIntertwiner (Y : CovariantCocycle net) :
     StarOrderedRing (Intertwiner Y Y) :=
   CStarAlgebra.spectralOrderedRing (Intertwiner Y Y)
@@ -167,7 +138,6 @@ theorem Intertwiner.tensor_sum_right {ι : Type*} (s : Finset ι)
     simp only [← X.rhoAtStarAlgHom_apply o o]; exact map_sum _ _ s
   rw [hr, Finset.mul_sum]
 
-/-- An endomorphism `t ∈ (Y, Y)` is positive if `0 ≤ t` in `(Y, Y)`. -/
 def Intertwiner.IsPositive {Y : CovariantCocycle net} (t : Intertwiner Y Y) : Prop :=
   (0 : Intertwiner Y Y) ≤ t
 
@@ -177,7 +147,6 @@ theorem Intertwiner.isPositive_def {Y : CovariantCocycle net} (t : Intertwiner Y
 @[simp] theorem Intertwiner.isPositive_iff {Y : CovariantCocycle net} (t : Intertwiner Y Y) :
     t.IsPositive ↔ (0 : Intertwiner Y Y) ≤ t := Iff.rfl
 
-/-- Evaluation map `t ↦ t_o` as a non-unital `⋆`-algebra homomorphism on `(Y, Y)`. -/
 def Intertwiner.evalStarAlgHom (Y : CovariantCocycle net) (o : K) :
     Intertwiner Y Y →⋆ₙₐ[ℂ] (H →L[ℂ] H) where
   toFun s := s.app o
@@ -297,20 +266,16 @@ theorem ofReal_smul_id_isPositive_iff [Nontrivial H] (Y : CovariantCocycle net) 
 
 end Intertwiner
 
-/-- A left inverse `φ` of a covariant 1-cocycle `X` (`main.tex:2156–2166`). -/
 @[ext]
 structure LeftInverse (X : CovariantCocycle net) where
-  /-- Family of complex-linear maps `φ_{Z, Y} : (X ⊗ Z, X ⊗ Y) →ₗ[ℂ] (Z, Y)`. -/
   map (Z Y : CovariantCocycle net) :
     Intertwiner (X.tensor Z) (X.tensor Y) →ₗ[ℂ] Intertwiner Z Y
-  /-- Right tensoriality `φ_{Z ⊗ W, Y ⊗ W}(t ⊗ 1_W) = φ_{Z, Y}(t) ⊗ 1_W` modulo `tensor_assoc`. -/
   map_tensor_id : ∀ {Z Y : CovariantCocycle net} (W : CovariantCocycle net)
       (t : Intertwiner (X.tensor Z) (X.tensor Y)),
     map (Z.tensor W) (Y.tensor W)
       ((eqToHom (tensor_assoc X Y W)).comp
         ((t.tensor (Intertwiner.id W)).comp (eqToHom (tensor_assoc X Z W).symm))) =
       (map Z Y t).tensor (Intertwiner.id W)
-  /-- Bimodule property `φ_{Z', Y'}((1_X ⊗ s) ∘ t ∘ (1_X ⊗ r)) = s ∘ φ_{Z, Y}(t) ∘ r`. -/
   map_bimodule : ∀ {Z Y Z' Y' : CovariantCocycle net}
       (s : Intertwiner Y Y') (t : Intertwiner (X.tensor Z) (X.tensor Y)) (r : Intertwiner Z' Z),
     map Z' Y' (((Intertwiner.id X).tensor s).comp (t.comp ((Intertwiner.id X).tensor r))) =
@@ -319,7 +284,6 @@ structure LeftInverse (X : CovariantCocycle net) where
 namespace LeftInverse
 variable {X : CovariantCocycle net}
 
-/-- Positivity of a left inverse (`main.tex:2166–2168`). -/
 def IsPositive (φ : LeftInverse X) : Prop :=
   ∀ (Y : CovariantCocycle net) {t : Intertwiner (X.tensor Y) (X.tensor Y)},
     t.IsPositive → (φ.map Y Y t).IsPositive
@@ -332,7 +296,6 @@ theorem isPositive_def (φ : LeftInverse X) :
     φ.IsPositive ↔ ∀ (Y : CovariantCocycle net) {t : Intertwiner (X.tensor Y) (X.tensor Y)},
       t.IsPositive → (φ.map Y Y t).IsPositive := Iff.rfl
 
-/-- Normalization `φ_{I, I}(1_{X ⊗ I}) = 1_I` of a left inverse (`main.tex:2168–2169`). -/
 def IsNormalized (φ : LeftInverse X) : Prop :=
   φ.map (unitCocycle net) (unitCocycle net)
     (Intertwiner.id (X.tensor (unitCocycle net))) = Intertwiner.id (unitCocycle net)
@@ -345,7 +308,6 @@ theorem isNormalized_def (φ : LeftInverse X) :
     φ.IsNormalized ↔ φ.map (unitCocycle net) (unitCocycle net)
       (Intertwiner.id (X.tensor (unitCocycle net))) = Intertwiner.id (unitCocycle net) := Iff.rfl
 
-/-- Standardness `φ_{X, X}(ε(X, X))^2 = c · 1_X` (`c > 0`) (`main.tex:2170–2171`). -/
 def IsStandard (φ : LeftInverse X) : Prop :=
   φ.IsPositive ∧ φ.IsNormalized ∧
     ∃ c : ℝ, 0 < c ∧
@@ -397,8 +359,6 @@ theorem IsNormalized.map_id_tensor {φ : LeftInverse X} (hφ : φ.IsNormalized)
 
 end LeftInverse
 
-/-- **Definition (`main.tex:2173–2177`)**: A covariant 1-cocycle `X` has finite statistics
-(`X ∈ Z^1_{c,f}(𝒜_K)`) if it admits a standard left inverse. -/
 def CovariantCocycle.HasFiniteStatistics (X : CovariantCocycle net) : Prop :=
   ∃ φ : LeftInverse X, φ.IsStandard
 
@@ -408,7 +368,6 @@ theorem CovariantCocycle.hasFiniteStatistics_def (X : CovariantCocycle net) :
 @[simp] theorem CovariantCocycle.hasFiniteStatistics_iff (X : CovariantCocycle net) :
     X.HasFiniteStatistics ↔ ∃ φ : LeftInverse X, φ.IsStandard := Iff.rfl
 
-/-- Canonical standard left inverse of `unitCocycle net`. -/
 noncomputable def unitLeftInverse (net : ObservableNet K P H) :
     LeftInverse (unitCocycle net) where
   map Z Y :=
@@ -430,8 +389,6 @@ theorem hasFiniteStatistics_unitCocycle (net : ObservableNet K P H) :
     (unitCocycle net).HasFiniteStatistics :=
   ⟨unitLeftInverse net, unitLeftInverse_isStandard net⟩
 
-/-- Left inverse `φ_{Z, Y}(t) = 1_{\bar X} ⊗ t` (`(φ_{Z, Y}(t))_a = \bar ρ^{(a)}_a(t_a)`,
-`main.tex:2179–2185`) when `Xbar ⊗ X = I`. -/
 noncomputable def strictSimpleLeftInverse {X Xbar : CovariantCocycle net}
     (h : Xbar.tensor X = unitCocycle net) : LeftInverse X where
   map Z Y :=
@@ -478,8 +435,6 @@ theorem hasFiniteStatistics_of_tensor_eq_unitCocycle {X Xbar : CovariantCocycle 
 
 end PositivityAndLeftInverses
 
-/-! ### Kadison–Schwarz, faithfulness, and projection bound -/
-
 section KadisonSchwarz
 variable {K : Type uK} {P : Type uP} {H : Type uH}
   [CausalPoset K] [Monoid P] [CausalSymmetry K P]
@@ -506,7 +461,6 @@ theorem IsPositive.mono {φ : LeftInverse X} (hpos : φ.IsPositive)
     φ.map Y Y a ≤ φ.map Y Y b := by
   rw [← sub_nonneg] at hab ⊢; rw [← map_sub]; exact hpos Y hab
 
-/-- **Kadison–Schwarz inequality**: `φ_{Y, Y}(a)^* ∘ φ_{Y, Y}(a) ≤ φ_{Y, Y}(a^* ∘ a)`. -/
 theorem kadison_schwarz {φ : LeftInverse X} (hpos : φ.IsPositive) (hnorm : φ.IsNormalized)
     {Y : CovariantCocycle net} (a : Intertwiner (X.tensor Y) (X.tensor Y)) :
     (φ.map Y Y a).star.comp (φ.map Y Y a) ≤ φ.map Y Y (a.star.comp a) := by
@@ -526,7 +480,6 @@ theorem kadison_schwarz {φ : LeftInverse X} (hpos : φ.IsPositive) (hnorm : φ.
     hnorm.map_id_tensor, sub_self, sub_zero, sub_nonneg] at hD_pos
   exact hD_pos
 
-/-- **Faithfulness of standard left inverses**: `φ_{Z, Z}(S^* ∘ S) = 0 → S = 0`. -/
 theorem IsStandard.eq_zero_of_map_star_comp_self {φ : LeftInverse X} (hφ : φ.IsStandard)
     {Z Y : CovariantCocycle net} {S : Intertwiner (X.tensor Z) (X.tensor Y)}
     (hS : φ.map Z Z (S.star.comp S) = 0) : S = 0 := by
@@ -614,7 +567,6 @@ theorem IsStandard.eq_zero_of_map_star_comp_self {φ : LeftInverse X} (hφ : φ.
     (x := X.tensor Z) (y := X.tensor Y)).mp
     (by change A = 0; rw [hB_eq, hB, Intertwiner.comp_zero])
 
-/-- Restriction identity on `braiding` along any intertwiner `w ∈ (Y, X)`. -/
 theorem map_conj_braiding (φ : LeftInverse X) {Y : CovariantCocycle net} (w : Intertwiner Y X) :
     φ.map Y Y ((w.tensor (Intertwiner.id Y)).comp
         ((braiding Y Y).comp (w.star.tensor (Intertwiner.id Y)))) =
@@ -632,7 +584,6 @@ theorem map_conj_braiding (φ : LeftInverse X) {Y : CovariantCocycle net} (w : I
       Intertwiner.comp_assoc]
   rw [hinner, φ.map_bimodule]
 
-/-- Every nonzero `*`-projection `e ∈ (X, X)` has `φ_{I, I}(e ⊗ 1_I) = μ · 1_I` with `c ≤ μ`. -/
 theorem IsStandard.exists_proj_scalar_ge [Nontrivial H] {φ : LeftInverse X}
     {c : ℝ} (hpos : φ.IsPositive) (hnorm : φ.IsNormalized) (hc : 0 < c)
     (hR_sq : (φ.map X X (braiding X X)).comp (φ.map X X (braiding X X)) =
@@ -712,7 +663,6 @@ theorem IsStandard.exists_proj_scalar_ge [Nontrivial H] {φ : LeftInverse X}
       (hconj : (((μ * c - c ^ 2 : ℝ) : ℂ) • e).IsPositive)
   exact le_of_mul_le_mul_right (by linarith [sq c] : c * c ≤ μ * c) hc
 
-/-- Bound `(k : ℝ) * c ≤ 1` (`k ≤ ⌊1 / c⌋`) on pairwise orthogonal nonzero `*`-projections. -/
 theorem IsStandard.card_orthogonal_projections_le [Nontrivial H] {φ : LeftInverse X}
     {c : ℝ} (hpos : φ.IsPositive) (hnorm : φ.IsNormalized) (hc : 0 < c)
     (hR_sq : (φ.map X X (braiding X X)).comp (φ.map X X (braiding X X)) =

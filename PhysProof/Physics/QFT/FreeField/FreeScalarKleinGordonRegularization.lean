@@ -2,15 +2,7 @@ import PhysProof.Physics.QFT.FreeField.FreeScalarLocalRealKleinGordon
 import PhysProof.Physics.QFT.FreeField.PauliJordanClassicalSolution
 import PhysProof.Physics.QFT.FreeField.FockAntiunitaryTranslations
 
-/-!
-# Smooth regularization of the actual real Klein–Gordon functional
-
-An arbitrary one-particle Hilbert vector is paired with translated real Schwartz
-smearings. All polynomial shell moments follow from the Schwartz factor, without
-energy-moment hypotheses on the vector. The Fourier phase and the shell measure
-are those of the public mass-shell restriction. Unique continuation beyond the
-earned vanishing cylinder is a separate, unproved obligation.
--/
+/-! Smooth regularization of the actual real Klein–Gordon functional — An arbitrary one-particle Hilbert vector is paired with translated real Schwartz smearings. -/
 
 noncomputable section
 open Set Filter MeasureTheory FourierTransform
@@ -19,19 +11,15 @@ open scoped Topology Laplacian ContDiff
 namespace PhysProof.FreeScalarKleinGordonRegularization
 open PauliJordan FreeScalarLocalRealKleinGordon
 
-/-- The actual spacetime translation associated to the classical parameter. -/
 def spacetime (z : ClassicalParameter) : MinkowskiSpace := Fin.cons z.1 (WithLp.ofLp z.2)
 
-/-- The original real functional, evaluated on actual translated real tests. -/
 def regularizedCoefficient (m : ℝ) (hm : 0 < m) (v : OneParticleSpace m hm)
     (f : SchwartzSpace4) (z : ClassicalParameter) : ℝ :=
   realFunctional m hm v (poincareActTestFn (spacetime z, (1 : SL2C)) f)
 
-/-- The existing L² representative, with its coercion made explicit through the public alias. -/
 def representative (m : ℝ) (hm : 0 < m) (v : OneParticleSpace m hm) : Momentum → ℂ :=
   @CoeFun.coe (Lp ℂ 2 (massShellMeasure m hm)) (fun _ => Momentum → ℂ) Lp.instCoeFun v
 
-/-- Its Fourier amplitude uses the measurable representative of the arbitrary L² vector. -/
 def amplitude (m : ℝ) (hm : 0 < m) (v : OneParticleSpace m hm)
     (f : SchwartzSpace4) (q : ClassicalParameter) : ℂ :=
   inner ℂ ((representative m hm v) q.2) (massShellRestrictionSchwartz m hm f q.2)
@@ -43,7 +31,6 @@ theorem stronglyMeasurable_amplitude (m : ℝ) (hm : 0 < m)
     ((massShellRestrictionSchwartz m hm f).continuous.stronglyMeasurable.comp_measurable
       measurable_snd)
 
-/-- The Schwartz factor supplies every energy moment in L². -/
 def weightedRestriction (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) (n : ℕ) :
     SchwartzMap Momentum ℂ :=
   SchwartzMap.smulLeftCLM ℂ (fun p => (onShellEnergy m hm p : ℂ) ^ n)
@@ -57,7 +44,6 @@ theorem weightedRestriction_apply (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4)
     ((Complex.ofRealCLM.hasTemperateGrowth.comp
       (onShellEnergy_hasTemperateGrowth m hm)).pow n) _ p
 
-/-- Cauchy–Schwarz against the arbitrary L² vector earns the weighted L¹ bound. -/
 theorem shell_moment_integrable (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (n : ℕ) :
     Integrable (fun p => onShellEnergy m hm p ^ n *
@@ -75,7 +61,6 @@ theorem shell_moment_integrable (m : ℝ) (hm : 0 < m)
   rw [inner_smul_right, norm_mul, norm_pow, Complex.norm_real,
     Real.norm_eq_abs, abs_of_pos (onShellEnergy_pos m hm p)]
 
-/-- All moments for the actual pushforward measure; no off-shell regularity is assumed. -/
 theorem amplitude_moment_integrable (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (n : ℕ) :
     Integrable (fun q => ‖q‖ ^ n * ‖amplitude m hm v f q‖)
@@ -89,7 +74,6 @@ theorem amplitude_moment_integrable (m : ℝ) (hm : 0 < m)
   simp_rw [norm_classicalShell]
   exact shell_moment_integrable m hm v f n
 
-/-- A joint Fourier integral over the actual shell pushforward. -/
 def coefficientFourier (m : ℝ) (hm : 0 < m) (v : OneParticleSpace m hm)
     (f : SchwartzSpace4) : ClassicalParameter → ℂ :=
   VectorFourier.fourierIntegral Real.fourierChar (classicalShellMeasure m hm)
@@ -101,7 +85,6 @@ theorem contDiff_coefficientFourier (m : ℝ) (hm : 0 < m)
   VectorFourier.contDiff_fourierIntegral classicalPairing
     (fun n _ => amplitude_moment_integrable m hm v f n)
 
-/-- The positive Fourier phase after undoing the shell pushforward. -/
 theorem coefficientFourier_apply (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) :
     coefficientFourier m hm v f z =
@@ -120,7 +103,6 @@ theorem coefficientFourier_apply (m : ℝ) (hm : 0 < m)
       ((classicalPairing.flip z).continuous.neg))).stronglyMeasurable.smul
         (stronglyMeasurable_amplitude m hm v f)).aestronglyMeasurable
 
-/-- The product coordinate convention agrees with the actual Euclidean shell pairing. -/
 theorem spacetime_shell_inner (m : ℝ) (hm : 0 < m) (z : ClassicalParameter)
     (p : Momentum) :
     inner ℝ (WithLp.toLp 2 (spacetime z)) (massShellEmbed m hm p) =
@@ -135,7 +117,6 @@ theorem spacetime_shell_inner (m : ℝ) (hm : 0 < m) (z : ClassicalParameter)
   intro i _
   ring
 
-/-- The translated restriction has this phase almost everywhere for the actual L² representative. -/
 theorem translated_restriction_ae (m : ℝ) (hm : 0 < m)
     (f : SchwartzSpace4) (z : ClassicalParameter) :
     representative m hm (massShellRestriction m hm
@@ -155,7 +136,6 @@ theorem translated_restriction_ae (m : ℝ) (hm : 0 < m)
   rw [hFourier, PoincareFourierAction.fourierInv_translation, hFourier,
     spacetime_shell_inner]
 
-/-- The Fourier construction is the complex matrix coefficient of the actual translated test. -/
 theorem coefficientFourier_eq_inner (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) :
     coefficientFourier m hm v f z =
@@ -171,14 +151,12 @@ theorem coefficientFourier_eq_inner (m : ℝ) (hm : 0 < m)
   exact (inner_smul_right (representative m hm v p)
     (massShellRestrictionSchwartz m hm f p) _).symm
 
-/-- Identification with the original continuous real Schwartz functional. -/
 theorem regularizedCoefficient_eq_re (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) :
     regularizedCoefficient m hm v f z = (coefficientFourier m hm v f z).re := by
   rw [coefficientFourier_eq_inner]
   rfl
 
-/-- Joint smoothness is earned for the actual translated-test coefficient. -/
 theorem contDiff_regularizedCoefficient (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) :
     ContDiff ℝ ∞ (regularizedCoefficient m hm v f) := by
@@ -187,7 +165,6 @@ theorem contDiff_regularizedCoefficient (m : ℝ) (hm : 0 < m)
       funext (regularizedCoefficient_eq_re m hm v f)]
   exact Complex.reCLM.contDiff.comp (contDiff_coefficientFourier m hm v f)
 
-/-- The actual translation isometry gives a uniform bound at every real spacetime point. -/
 theorem regularizedCoefficient_bound (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) :
     |regularizedCoefficient m hm v f z| ≤ ‖v‖ * ‖massShellRestriction m hm f‖ := by
@@ -197,7 +174,6 @@ theorem regularizedCoefficient_bound (m : ℝ) (hm : 0 < m)
     (congrArg (fun r => ‖v‖ * r)
       ((FockAntiunitary.oneParticleTranslation m hm (spacetime z)).norm_map _)))
 
-/-- The coordinate directions in the actual time–space product. -/
 def coordinateDirection (μ : Fin 4) : ClassicalParameter :=
   Fin.cases (1, 0) (fun i => (0, EuclideanSpace.single i 1)) μ
 
@@ -213,7 +189,6 @@ theorem pairing_coordinateDirection (m : ℝ) (hm : 0 < m)
       classicalShell, mul_zero, zero_add, hi]
     rfl
 
-/-- The pushed measure is concentrated on the original shell graph. -/
 theorem ae_shell (m : ℝ) (hm : 0 < m) :
     ∀ᵐ q ∂classicalShellMeasure m hm, q = classicalShell m hm q.2 := by
   apply (ae_map_iff (continuous_classicalShell m hm).aemeasurable
@@ -222,7 +197,6 @@ theorem ae_shell (m : ℝ) (hm : 0 < m) :
   exact Eventually.of_forall fun p => rfl
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The first parameter derivative has the opposite sign from test differentiation. -/
 theorem coefficientFourier_first (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) (μ : Fin 4) :
     iteratedFDeriv ℝ 1 (coefficientFourier m hm v f) z ![coordinateDirection μ] =
@@ -251,7 +225,6 @@ theorem coefficientFourier_first (m : ℝ) (hm : 0 < m)
   ring
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The second parameter derivative equals the actual twice differentiated test coefficient. -/
 theorem coefficientFourier_second (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) (μ : Fin 4) :
     iteratedFDeriv ℝ 2 (coefficientFourier m hm v f) z
@@ -280,7 +253,6 @@ theorem coefficientFourier_second (m : ℝ) (hm : 0 < m)
   simp only [Complex.I_sq]
   ring
 
-/-- The second derivative of the original real coefficient, in every spacetime coordinate. -/
 theorem regularizedCoefficient_second (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) (μ : Fin 4) :
     iteratedFDeriv ℝ 2 (regularizedCoefficient m hm v f) z
@@ -295,7 +267,6 @@ theorem regularizedCoefficient_second (m : ℝ) (hm : 0 < m)
   rw [coefficientFourier_second, regularizedCoefficient_eq_re]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Ordinary twice differentiated time dependence, with the original test operator. -/
 theorem deriv_deriv_regularizedCoefficient (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (t : ℝ) (x : Momentum) :
     deriv (deriv (fun s => regularizedCoefficient m hm v f (s, x))) t =
@@ -324,7 +295,6 @@ theorem deriv_deriv_regularizedCoefficient (m : ℝ) (hm : 0 < m)
   rw [hv]
   exact regularizedCoefficient_second m hm v f (t, x) 0
 
-/-- Fixed-time spatial slices inherit the earned joint second derivatives. -/
 theorem slice_second (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (t : ℝ) (x : Momentum) (i : Fin 3) :
     iteratedFDeriv ℝ 2 (fun y => regularizedCoefficient m hm v f (t, y)) x
@@ -349,7 +319,6 @@ theorem slice_second (m : ℝ) (hm : 0 < m)
   exact regularizedCoefficient_second m hm v f (t, x) i.succ
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The ordinary spatial Laplacian is the sum of the actual coordinate-test derivatives. -/
 theorem laplacian_regularizedCoefficient (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (t : ℝ) (x : Momentum) :
     Δ (fun y => regularizedCoefficient m hm v f (t, y)) x =
@@ -360,7 +329,6 @@ theorem laplacian_regularizedCoefficient (m : ℝ) (hm : 0 < m)
     (EuclideanSpace.basisFun (Fin 3) ℝ)) x]
   simp only [EuclideanSpace.basisFun_apply, slice_second]
 
-/-- The translated coefficient of the actual Klein–Gordon test is zero on the shell. -/
 theorem regularizedCoefficient_kleinGordon_test (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (z : ClassicalParameter) :
     regularizedCoefficient m hm v (kleinGordon m f) z = 0 := by
@@ -368,7 +336,6 @@ theorem regularizedCoefficient_kleinGordon_test (m : ℝ) (hm : 0 < m)
   simp only [massShellRestrictionSchwartz_eq, PauliJordan.restriction_kleinGordon,
     Pi.zero_apply, inner_zero_right, mul_zero, integral_zero, Complex.zero_re]
 
-/-- Actual pointwise classical KG with speed one and mass `2πm`, for every Hilbert vector. -/
 theorem regularizedCoefficient_kleinGordon (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) (t : ℝ) (x : Momentum) :
     deriv (deriv (fun s => regularizedCoefficient m hm v f (s, x))) t -
@@ -391,12 +358,10 @@ theorem regularizedCoefficient_kleinGordon (m : ℝ) (hm : 0 < m)
   rw [he, map_add, map_sub, map_sum, map_smul] at hz
   exact hz
 
-/-- The explicit cylinder left after translating a smearing with support radius `r`. -/
 def erodedCylinder (T r : ℝ) : Set ClassicalParameter :=
   {z | |z.1| < T - r ∧ |z.2 0 - (T + 16)| < 1 / 4 - r ∧
     |z.2 1| < 1 / 4 - r ∧ |z.2 2| < 1 / 4 - r}
 
-/-- Strict compact topological support earns actual pointwise localization after translation. -/
 theorem translated_test_support {T r : ℝ} (f : SchwartzSpace4)
     (hf : tsupport f ⊆ Metric.closedBall 0 r) {z : ClassicalParameter}
     (hz : z ∈ erodedCylinder T r) :
@@ -428,7 +393,6 @@ theorem translated_test_support {T r : ℝ} (f : SchwartzSpace4)
     abs_lt.mpr ⟨by linarith, by linarith⟩,
     abs_lt.mpr ⟨by linarith, by linarith⟩⟩
 
-/-- Local real annihilation gives vanishing on the earned eroded cylinder. -/
 theorem regularizedCoefficient_eq_zero_on_cylinder (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) {T r : ℝ}
     (hvan : ∀ g : SchwartzSpace4,
@@ -439,7 +403,6 @@ theorem regularizedCoefficient_eq_zero_on_cylinder (m : ℝ) (hm : 0 < m)
   intro z hz
   exact hvan _ (translated_test_support f hf hz)
 
-/-- The prospective propagation target has a fixed margin even on the closed remote box. -/
 theorem closed_box_margin {T : ℝ} (hT : 8 ≤ T) {a : MinkowskiSpace}
     (ha : a ∈ closure FreeScalarSeparatedCovarianceNonzero.separatedBox) :
     |a 0| + ‖FreeScalarMassiveJointSupport.spatialPart
@@ -470,7 +433,6 @@ theorem closed_box_margin {T : ℝ} (hT : 8 ≤ T) {a : MinkowskiSpace}
   simp only [sub_zero] at hn
   linarith
 
-/-- Pointwise support in the open box implies topological support in its closed enlargement. -/
 theorem target_tsupport_margin {T r : ℝ} (hT : 8 ≤ T) (hr : r < 1 / 4)
     (f : SchwartzSpace4)
     (hf : Function.support f ⊆
@@ -492,7 +454,6 @@ theorem target_tsupport_margin {T r : ℝ} (hT : 8 ≤ T) (hr : r < 1 / 4)
     (WithLp.ofLp y - FreeScalarFiniteTubeGeometry.tubeCenter T)‖ ≤ T - 2 at hmarg
   linarith
 
-/-- The earned vanishing cylinder is nonempty for the intended tube and smearing radii. -/
 theorem erodedCylinder_nonempty {T r : ℝ} (hT : 8 ≤ T) (hr : r < 1 / 4) :
     (erodedCylinder T r).Nonempty := by
   refine ⟨(0, WithLp.toLp 2 ![T + 16, 0, 0]), ?_⟩
@@ -505,7 +466,6 @@ theorem erodedCylinder_nonempty {T r : ℝ} (hT : 8 ≤ T) (hr : r < 1 / 4) :
   ext i
   fin_cases i <;> rfl
 
-/-- The real boundary at the origin is the original real functional. -/
 theorem regularizedCoefficient_zero_parameter (m : ℝ) (hm : 0 < m)
     (v : OneParticleSpace m hm) (f : SchwartzSpace4) :
     regularizedCoefficient m hm v f 0 = realFunctional m hm v f := by
@@ -514,7 +474,6 @@ theorem regularizedCoefficient_zero_parameter (m : ℝ) (hm : 0 < m)
   change realFunctional m hm v (poincareActTestFn 1 f) = _
   rw [poincareActTestFn_one]
 
-/-- A genuine compact local mode gives a strictly positive constructed solution. -/
 theorem positive_mode_control (m : ℝ) (hm : 0 < m) :
     HasCompactSupport (modeTest m hm : Position → ℝ) ∧
     regularizedCoefficient m hm (modeVector m hm) (modeTest m hm) 0 = ‖modeVector m hm‖ ^ 2 ∧
@@ -522,14 +481,12 @@ theorem positive_mode_control (m : ℝ) (hm : 0 < m) :
   rw [regularizedCoefficient_zero_parameter]
   exact ⟨(mode_positive_control m hm).1, (mode_positive_control m hm).2.2.2⟩
 
-/-- The zero vector produces the zero solution. -/
 theorem zero_vector_control (m : ℝ) (hm : 0 < m) (f : SchwartzSpace4) :
     regularizedCoefficient m hm 0 f = 0 := by
   funext z
   simp only [regularizedCoefficient, zero_functional_control, ContinuousLinearMap.zero_apply,
     Pi.zero_apply]
 
-/-- Pointwise support in an open ball does not imply topological support in that ball. -/
 theorem support_not_tsupport_control :
     ∃ f : SchwartzSpace4, HasCompactSupport (f : Position → ℝ) ∧
       Function.support f ⊆ Metric.ball 0 2 ∧ ¬tsupport f ⊆ Metric.ball 0 2 := by
@@ -548,11 +505,6 @@ theorem support_not_tsupport_control :
     have hh := h hy
     rw [Metric.mem_ball, dist_zero_right, hn] at hh
     exact (lt_irrefl (2 : ℝ)) hh
-
-#check shell_moment_integrable
-#check contDiff_regularizedCoefficient
-#check regularizedCoefficient_kleinGordon
-#check regularizedCoefficient_eq_zero_on_cylinder
 
 example (v : OneParticleSpace 1 one_pos) (f : SchwartzSpace4) :
     ContDiff ℝ ∞ (regularizedCoefficient 1 one_pos v f) :=
@@ -598,12 +550,4 @@ assert_pure_kernel regularizedCoefficient_zero_parameter
 assert_pure_kernel positive_mode_control
 assert_pure_kernel zero_vector_control
 assert_pure_kernel support_not_tsupport_control
-#print axioms positive_mode_control
-#print axioms support_not_tsupport_control
-#print axioms target_tsupport_margin
-#print axioms regularizedCoefficient_eq_zero_on_cylinder
-#print axioms coefficientFourier_eq_inner
-#print axioms regularizedCoefficient_kleinGordon
-#print axioms shell_moment_integrable
-#print axioms contDiff_coefficientFourier
 end PhysProof.FreeScalarKleinGordonRegularization

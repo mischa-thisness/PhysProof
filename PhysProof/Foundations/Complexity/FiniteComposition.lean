@@ -5,9 +5,13 @@ Source: lean/OAI/Combinatorics/KMedian/Hardness/Composition.lean
 PhysProof changes: namespaces/imports, minimal trace dependencies; generalized work alphabets; the original
 InP and InNP definitions are unchanged. See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Computability.TuringMachine.Computable
 import PhysProof.Foundations.Complexity.FiniteMachineTrace
 import PhysProof.Util.AssertPureKernel
+
+/-! Complexity: Finite Composition — Formalizes `Machine`, `cfg_ext`, `congr`, `tm2PolyTimeComp`. -/
+
 namespace PhysProof
 
 section Inline_PCPInherited
@@ -685,10 +689,6 @@ end Complexity.FiniteComposition
 
 namespace Complexity
 
-/-- General polynomial-time composition on Mathlib's exact TM2 model.
-The composition constructs sum-type stacks and transfers the intermediate
-output twice. It uses finite stack indices, control labels and internal states,
-but does not need the unused upstream assumption that every work alphabet is finite. -/
 noncomputable def tm2PolyTimeComp {α β γ : Type}
     {ea : α → List Bool} {eb : β → List Bool} {ec : γ → List Bool}
     {f : α → β} {g : β → γ}

@@ -22,32 +22,7 @@ module
 
 public import PhysProof.ThirdParty.DeepMind.QuantumSpinKMS.ClusterOperators
 
-/-!
-# Without-Loss-of-Generality Non-Positive Interaction Shift
-
-Implements the without-loss-of-generality shift `v_x ≤ 0` of Section 2.1 (`sec:setup`) and its
-simultaneous truncated variant for local indistinguishability (`sec:proof-LI`) of
-`arXiv:2508.15907v1`: setting `ã = a / |B_R|`, `ĥ_z = (1 + ã N_Λ(z)) h_z`, and
-`v̂_x = v_x - ã H^0_{B_R(x)} ≤ 0` leaves `H_Λ` unchanged while preserving the spectral gap and
-doubling the relative form-bound constant to `2a`.
-
-## Main declarations
-
-* `ballCoverCount`, `ballCoverCount_le`.
-* `shiftedH`, `shiftedV`, `shiftedVTrunc`, `shiftedVTrunc_eq_shiftedV_of_mem_interior`.
-* `H_shifted_eq`, `Z_shifted_eq`, `H_shiftedTrunc_eq`.
-* `isGappedOnSite_shiftedH`, `neg_shiftedV_posSemidef`, `neg_shiftedVTrunc_posSemidef`,
-  `isRelFormBounded_shiftedV`, `isRelFormBounded_shiftedVTrunc`.
-
-## Source correspondence
-
-Formalizes `arXiv:2508.15907v1`:
-* `sec:setup` (WLOG `v_x ≤ 0` reduction) and `sec:proof-LI` (truncated shifted interaction).
-
-## Formalization Notes
-
-None.
--/
+/-! Without-Loss-of-Generality Non-Positive Interaction Shift — Implements the without-loss-of-generality shift `v_x ≤ 0` of Section 2.1 (`sec:setup`) and its. -/
 
 public section
 
@@ -60,28 +35,23 @@ section WlogShift
 
 variable {D q : ℕ}
 
-/-- Number of interior sites `x ∈ regionInterior R Λ` whose `R`-ball covers `z`. -/
 def ballCoverCount (R : ℕ) (Λ : Finset (Lattice D)) (z : Lattice D) : ℕ :=
   #((regionInterior R Λ).filter fun x ↦ z ∈ latticeBall R x)
 
-/-- Definitional expansion of `ballCoverCount`. -/
 theorem ballCoverCount_def (R : ℕ) (Λ : Finset (Lattice D)) (z : Lattice D) :
     ballCoverCount R Λ z = #((regionInterior R Λ).filter fun x ↦ z ∈ latticeBall R x) :=
   (rfl)
 
-/-- Every lattice site is covered by at most `#B_R(0)` interior `R`-balls. -/
 theorem ballCoverCount_le (R : ℕ) (Λ : Finset (Lattice D)) (z : Lattice D) :
     ballCoverCount R Λ z ≤ #(latticeBall R (0 : Lattice D)) := by
   rw [ballCoverCount, ← card_latticeBall_eq R z]
   exact Finset.card_le_card fun _ hx ↦ mem_latticeBall_comm.mp (Finset.mem_filter.mp hx).2
 
-/-- Shifted on-site Hamiltonian `h̃_z = (1 + (a / |B_R|) * ballCoverCount R Λ z) • h_z`. -/
 noncomputable def shiftedH (R : ℕ) (Λ : Finset (Lattice D))
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (a : ℝ) (z : Lattice D) :
     Matrix (Fin q) (Fin q) ℂ :=
   ((1 + (a / (#(latticeBall R (0 : Lattice D)) : ℝ)) * (ballCoverCount R Λ z : ℝ) : ℝ) : ℂ) • h z
 
-/-- Definitional expansion of `shiftedH`. -/
 theorem shiftedH_def (R : ℕ) (Λ : Finset (Lattice D))
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ) (a : ℝ) (z : Lattice D) :
     shiftedH R Λ h a z =
@@ -89,20 +59,17 @@ theorem shiftedH_def (R : ℕ) (Λ : Finset (Lattice D))
         (ballCoverCount R Λ z : ℝ) : ℝ) : ℂ) • h z :=
   (rfl)
 
-/-- Shifted interaction term `ṽ_x = v_x - (a / |B_R|) • H^0_{B_R(x)}`. -/
 noncomputable def shiftedV (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (a : ℝ) (x : Lattice D) :
     LocalAlg (latticeBall R x) q :=
   v x - ((a / (#(latticeBall R (0 : Lattice D)) : ℝ) : ℝ) : ℂ) • H0 h (latticeBall R x)
 
-/-- Definitional expansion of `shiftedV`. -/
 theorem shiftedV_def (R : ℕ) (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (a : ℝ) (x : Lattice D) :
     shiftedV R h v a x =
       v x - ((a / (#(latticeBall R (0 : Lattice D)) : ℝ) : ℝ) : ℂ) • H0 h (latticeBall R x) :=
   (rfl)
 
-/-- Truncated shifted interaction term for local indistinguishability on `Λ' ⊆ Λ`. -/
 noncomputable def shiftedVTrunc (R : ℕ) (Λ' : Finset (Lattice D))
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (a : ℝ) (x : Lattice D) :
@@ -110,7 +77,6 @@ noncomputable def shiftedVTrunc (R : ℕ) (Λ' : Finset (Lattice D))
   (if x ∈ regionInterior R Λ' then v x else 0) -
     ((a / (#(latticeBall R (0 : Lattice D)) : ℝ) : ℝ) : ℂ) • H0 h (latticeBall R x)
 
-/-- Definitional expansion of `shiftedVTrunc`. -/
 theorem shiftedVTrunc_def (R : ℕ) (Λ' : Finset (Lattice D))
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (a : ℝ) (x : Lattice D) :
@@ -119,7 +85,6 @@ theorem shiftedVTrunc_def (R : ℕ) (Λ' : Finset (Lattice D))
         ((a / (#(latticeBall R (0 : Lattice D)) : ℝ) : ℝ) : ℂ) • H0 h (latticeBall R x) :=
   (rfl)
 
-/-- Inside `regionInterior R Λ'`, `shiftedVTrunc` agrees identically with `shiftedV`. -/
 theorem shiftedVTrunc_eq_shiftedV_of_mem_interior (R : ℕ) (Λ' : Finset (Lattice D))
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (a : ℝ)
@@ -127,14 +92,12 @@ theorem shiftedVTrunc_eq_shiftedV_of_mem_interior (R : ℕ) (Λ' : Finset (Latti
     shiftedVTrunc R Λ' h v a x = shiftedV R h v a x := by
   simp [shiftedVTrunc, shiftedV, hx]
 
-/-- `shiftedH` is Hermitian whenever `h` is Hermitian. -/
 theorem isHermitian_shiftedH {R : ℕ} {Λ : Finset (Lattice D)}
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ} (hh : ∀ z, (h z).IsHermitian)
     (a : ℝ) (z : Lattice D) : (shiftedH R Λ h a z).IsHermitian := by
   rw [shiftedH, Complex.coe_smul]
   exact (hh z).smul (IsSelfAdjoint.all _)
 
-/-- `shiftedV` is Hermitian whenever `h` and `v` are Hermitian. -/
 theorem isHermitian_shiftedV {R : ℕ} {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
     (hh : ∀ z, (h z).IsHermitian) (hv : ∀ x, (v x).IsHermitian)
@@ -142,7 +105,6 @@ theorem isHermitian_shiftedV {R : ℕ} {h : Lattice D → Matrix (Fin q) (Fin q)
   rw [shiftedV, Complex.coe_smul]
   exact (hv x).sub ((isHermitian_H0 hh _).smul (IsSelfAdjoint.all _))
 
-/-- `shiftedVTrunc` is Hermitian whenever `h` and `v` are Hermitian. -/
 theorem isHermitian_shiftedVTrunc {R : ℕ} {Λ' : Finset (Lattice D)}
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q}
@@ -176,7 +138,6 @@ private lemma H0_shiftedH_eq (R : ℕ) (Λ : Finset (Lattice D))
   refine Finset.sum_congr rfl fun z _ ↦ ?_
   rw [onSiteTerm_shiftedH_eq, Complex.ofReal_mul, Complex.ofReal_natCast, smul_smul, ballCoverCount]
 
-/-- The WLOG shift leaves the full Hamiltonian `H_Λ` unchanged. -/
 theorem H_shifted_eq (R : ℕ) (Λ : Finset (Lattice D))
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (a : ℝ) :
@@ -185,14 +146,12 @@ theorem H_shifted_eq (R : ℕ) (Λ : Finset (Lattice D))
   simp only [shiftedV, map_sub, map_smul, Finset.sum_sub_distrib, ← Finset.smul_sum]
   abel
 
-/-- The WLOG shift leaves the full partition function `Z_Λ` unchanged. -/
 theorem Z_shifted_eq (R : ℕ) (Λ : Finset (Lattice D))
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (a β : ℝ) :
     Z R (shiftedH R Λ h a) (shiftedV R h v a) Λ β = Z R h v Λ β := by
   rw [Z_def, Z_def, H_shifted_eq]
 
-/-- The truncated shifted Hamiltonian equals `H^0_Λ + ι_{Λ'→Λ}(V_{Λ'})` for `Λ' ⊆ Λ`. -/
 theorem H_shiftedTrunc_eq (R : ℕ) {Λ' Λ : Finset (Lattice D)} (hΛ' : Λ' ⊆ Λ)
     (h : Lattice D → Matrix (Fin q) (Fin q) ℂ)
     (v : (x : Lattice D) → LocalAlg (latticeBall R x) q) (a : ℝ) :
@@ -221,7 +180,6 @@ theorem H_shiftedTrunc_eq (R : ℕ) {Λ' Λ : Finset (Lattice D)} (hΛ' : Λ' �
   rw [htrunc]
   abel
 
-/-- The shifted on-site Hamiltonian preserves the spectral gap condition for `a ≥ 0`. -/
 theorem isGappedOnSite_shiftedH {R : ℕ} {Λ : Finset (Lattice D)}
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ} {a : ℝ}
     (hh : ∀ z, IsGappedOnSite (h z)) (ha : 0 ≤ a) (z : Lattice D) :
@@ -234,7 +192,6 @@ theorem isGappedOnSite_shiftedH {R : ℕ} {Λ : Finset (Lattice D)}
     linarith
   exact (hh z).scale hc
 
-/-- After the WLOG shift, every interaction term satisfies `-ṽ_x ≥ 0` (i.e., `ṽ_x ≤ 0`). -/
 theorem neg_shiftedV_posSemidef {R : ℕ} {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q} {a : ℝ}
     (hh : ∀ z, IsGappedOnSite (h z)) (hfb : IsRelFormBounded R h v a) (x : Lattice D) :
@@ -249,7 +206,6 @@ theorem neg_shiftedV_posSemidef {R : ℕ} {h : Lattice D → Matrix (Fin q) (Fin
     zero_mul, sub_zero]
   linarith [Complex.re_le_norm ⟪ψ, (v x).toEuclideanLin ψ⟫_ℂ, hfb.form_bound x ψ]
 
-/-- After the WLOG shift, every truncated interaction term satisfies `-ṽ'_x ≥ 0`. -/
 theorem neg_shiftedVTrunc_posSemidef {R : ℕ} {Λ' : Finset (Lattice D)}
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q} {a : ℝ}
@@ -298,7 +254,6 @@ private lemma norm_inner_H0_eq_re {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     _ = (⟪ψ, (H0 h Γ).toEuclideanLin ψ⟫_ℂ).re := by
         rw [Complex.norm_real, Real.norm_of_nonneg hre0]
 
-/-- The shifted interaction `shiftedV` is relatively `(2a)`-form-bounded w.r.t. `shiftedH`. -/
 theorem isRelFormBounded_shiftedV {R : ℕ} {Λ : Finset (Lattice D)}
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q} {a : ℝ}
@@ -329,8 +284,6 @@ theorem isRelFormBounded_shiftedV {R : ℕ} {Λ : Finset (Lattice D)}
           (⟪ψ, (H0 (shiftedH R Λ h a) (latticeBall R x)).toEuclideanLin ψ⟫_ℂ).re :=
         mul_le_mul_of_nonneg_left hleH (div_nonneg (by linarith) (Nat.cast_nonneg _))
 
-/-- The truncated shifted interaction `shiftedVTrunc` is relatively `(2a)`-form-bounded w.r.t.
-`shiftedH`. -/
 theorem isRelFormBounded_shiftedVTrunc {R : ℕ} {Λ Λ' : Finset (Lattice D)}
     {h : Lattice D → Matrix (Fin q) (Fin q) ℂ}
     {v : (x : Lattice D) → LocalAlg (latticeBall R x) q} {a : ℝ}

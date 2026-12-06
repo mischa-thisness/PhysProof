@@ -5,6 +5,7 @@ Source: lean/OAI/Analysis/CoulombIonization/FormDomain/TrialSmoothTest.lean
 PhysProof changes: namespace/imports; IntegratedStability retains only the
 Hardy and energy-lower-bound section. See LICENSES/Apache-2.0.txt.
 -/
+
 import Mathlib.Algebra.Ring.IsFormallyReal
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
@@ -14,6 +15,8 @@ import Mathlib.Data.Real.StarOrdered
 import Mathlib.Tactic
 import PhysProof.Analysis.CoulombForm.Model
 import PhysProof.Analysis.CoulombForm.FormDomain.WeakDerivative
+
+/-! Coulomb Quadratic Form: Trial Smooth Test — Formalizes `integrable_norm_sq_div_of_support`, `smoothForm`, `formDomain_nonempty`, `formValues_nonempty`. -/
 
 namespace PhysProof
 

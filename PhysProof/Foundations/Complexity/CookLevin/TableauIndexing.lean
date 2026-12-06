@@ -4,7 +4,10 @@ Adapted from OpenAI math adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 Source: Main.lean 64–76 and 98–192; numeric CSP indexing, with our NumberedCSP interface.
 See tableau-runtime-source-manifest.json and NOTICE.md.
 -/
+
 import PhysProof.Foundations.Complexity.CookLevin.CSPWriter
+
+/-! Cook–Levin Reduction: Tableau Indexing — Formalizes `alphabetCodec`, `padAt`, `canonicalVerifier`, `canonicalVerifier_satisfiable_iff`. -/
 
 noncomputable section
 open scoped Classical

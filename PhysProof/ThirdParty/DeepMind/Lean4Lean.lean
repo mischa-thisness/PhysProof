@@ -10,3 +10,6 @@ import PhysProof.ThirdParty.DeepMind.Lean4Lean.Syntax
 import PhysProof.ThirdParty.DeepMind.Lean4Lean.Typing
 import PhysProof.ThirdParty.DeepMind.Lean4Lean.Metatheory
 import PhysProof.ThirdParty.DeepMind.Lean4Lean.Conjectures
+
+/-! PhysProof.ThirdParty.DeepMind.Lean4Lean — Ported formalization module. -/
+
