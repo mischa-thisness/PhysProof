@@ -370,8 +370,14 @@ theorem grand_unified_proof_su5
     /- 1. Embedding -/
     (∃ (ι : StandardModelGroup →* SU5) (hker : SMKernel ≤ ι.ker),
       Function.Injective (QuotientGroup.lift SMKernel ι hker)) ∧
-    /- 2. Anomaly cancellation -/
-    (anomaly_antifundamental.value + (anomaly_antisymmetric 5).value = 0) ∧
+    /- 2. Anomaly cancellation (genuine SU(5) 5̄ ⊕ 10 representation-theoretic cancellation) -/
+    (Papers.arxiv_2205_03428.repDim (Papers.arxiv_2205_03428.suAntiFundRep 5) = 5 ∧
+      Papers.arxiv_2205_03428.repDim (Papers.arxiv_2205_03428.suAntisymRep 5) = 10 ∧
+      (∀ X Y Z : LieAlgebra.Unitary.su (Fin 5),
+        Papers.arxiv_2205_03428.cubicTrace (Papers.arxiv_2205_03428.suAntiFundRep 5) X Y Z +
+          Papers.arxiv_2205_03428.cubicTrace (Papers.arxiv_2205_03428.suAntisymRep 5) X Y Z = 0) ∧
+      (∃ X : LieAlgebra.Unitary.su (Fin 5),
+        Papers.arxiv_2205_03428.cubicTrace (Papers.arxiv_2205_03428.suAntiFundRep 5) X X X ≠ 0)) ∧
     /- 3. Mass gap (THE Millennium Prize Problem) -/
     (∃ (H_space : Type)
        (_ : NormedAddCommGroup H_space)
@@ -582,8 +588,14 @@ theorem grand_unified_bootstrap :
        (qft : WightmanTheory (yangMillsFieldContent
          (↥(Matrix.specialUnitaryGroup (Fin 3) ℂ))) H_space),
        qft.isNontrivial ∧ ∃ Δ_qcd : ℝ, 0 < Δ_qcd ∧ qft.hasMassGap Δ_qcd) ∧
-    /- 2. GUT unification (all forces derive from one group) -/
-    (anomaly_antifundamental.value + (anomaly_antisymmetric 5).value = 0) ∧
+    /- 2. GUT unification (genuine SU(5) 5̄ ⊕ 10 representation-theoretic anomaly cancellation) -/
+    (Papers.arxiv_2205_03428.repDim (Papers.arxiv_2205_03428.suAntiFundRep 5) = 5 ∧
+      Papers.arxiv_2205_03428.repDim (Papers.arxiv_2205_03428.suAntisymRep 5) = 10 ∧
+      (∀ X Y Z : LieAlgebra.Unitary.su (Fin 5),
+        Papers.arxiv_2205_03428.cubicTrace (Papers.arxiv_2205_03428.suAntiFundRep 5) X Y Z +
+          Papers.arxiv_2205_03428.cubicTrace (Papers.arxiv_2205_03428.suAntisymRep 5) X Y Z = 0) ∧
+      (∃ X : LieAlgebra.Unitary.su (Fin 5),
+        Papers.arxiv_2205_03428.cubicTrace (Papers.arxiv_2205_03428.suAntiFundRep 5) X X X ≠ 0)) ∧
     /- 3. BF can detect the gap (It from Bit): the concrete
        ≤ 95-instruction Brainfuck gap detector decides the spectral-gap
        predicate on every unary-encoded finite spectrum, given linear
@@ -650,8 +662,14 @@ theorem grand_unified_proof_su5_unconditional
     /- 1. Embedding -/
     (∃ (ι : StandardModelGroup →* SU5) (hker : SMKernel ≤ ι.ker),
       Function.Injective (QuotientGroup.lift SMKernel ι hker)) ∧
-    /- 2. Anomaly cancellation -/
-    (anomaly_antifundamental.value + (anomaly_antisymmetric 5).value = 0) ∧
+    /- 2. Anomaly cancellation (genuine SU(5) 5̄ ⊕ 10 representation-theoretic cancellation) -/
+    (Papers.arxiv_2205_03428.repDim (Papers.arxiv_2205_03428.suAntiFundRep 5) = 5 ∧
+      Papers.arxiv_2205_03428.repDim (Papers.arxiv_2205_03428.suAntisymRep 5) = 10 ∧
+      (∀ X Y Z : LieAlgebra.Unitary.su (Fin 5),
+        Papers.arxiv_2205_03428.cubicTrace (Papers.arxiv_2205_03428.suAntiFundRep 5) X Y Z +
+          Papers.arxiv_2205_03428.cubicTrace (Papers.arxiv_2205_03428.suAntisymRep 5) X Y Z = 0) ∧
+      (∃ X : LieAlgebra.Unitary.su (Fin 5),
+        Papers.arxiv_2205_03428.cubicTrace (Papers.arxiv_2205_03428.suAntiFundRep 5) X X X ≠ 0)) ∧
     /- 3. Mass gap (Clay Millennium Prize) -/
     (∃ (H_space : Type)
        (_ : NormedAddCommGroup H_space)
@@ -824,8 +842,14 @@ theorem grand_unified_bootstrap_unconditional :
        (qft : WightmanTheory (yangMillsFieldContent
          (↥(Matrix.specialUnitaryGroup (Fin 3) ℂ))) H_space),
        qft.isNontrivial ∧ ∃ Δ_qcd : ℝ, 0 < Δ_qcd ∧ qft.hasMassGap Δ_qcd) ∧
-    /- 2. GUT unification (anomaly cancellation) -/
-    (anomaly_antifundamental.value + (anomaly_antisymmetric 5).value = 0) ∧
+    /- 2. GUT unification (genuine SU(5) 5̄ ⊕ 10 representation-theoretic anomaly cancellation) -/
+    (Papers.arxiv_2205_03428.repDim (Papers.arxiv_2205_03428.suAntiFundRep 5) = 5 ∧
+      Papers.arxiv_2205_03428.repDim (Papers.arxiv_2205_03428.suAntisymRep 5) = 10 ∧
+      (∀ X Y Z : LieAlgebra.Unitary.su (Fin 5),
+        Papers.arxiv_2205_03428.cubicTrace (Papers.arxiv_2205_03428.suAntiFundRep 5) X Y Z +
+          Papers.arxiv_2205_03428.cubicTrace (Papers.arxiv_2205_03428.suAntisymRep 5) X Y Z = 0) ∧
+      (∃ X : LieAlgebra.Unitary.su (Fin 5),
+        Papers.arxiv_2205_03428.cubicTrace (Papers.arxiv_2205_03428.suAntiFundRep 5) X X X ≠ 0)) ∧
     /- 3. BF can detect the gap (It from Bit): the concrete
        ≤ 95-instruction Brainfuck gap detector decides the spectral-gap
        predicate on every unary-encoded finite spectrum, given linear

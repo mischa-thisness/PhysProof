@@ -92,6 +92,8 @@ import Mathlib
 import PhysProof.Algebra.LieGroup.MatrixLieGroup
 import PhysProof.Algebra.LieGroup.SpecialOrthogonalGroup
 import PhysProof.Geometry.FiberBundle.Connection
+import PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lie.CompactLieAlgebra
+import PhysProof.ThirdParty.DeepMind.PaperLib.Topology.CompactGroup.PeterWeyl.KillingCartan
 import PhysProof.Linter
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
@@ -201,13 +203,14 @@ SU(3), governing the weak and strong nuclear forces respectively, are direct ins
 Of the 25 declarations that once carried sorry, 24 are fully proved; the last,
 compact_simple_classification — the deep theorem that every compact simple Lie group
 corresponds to some Dynkin type — has been a named Mathlib-debt axiom since session 210,
-so the file has zero open sorrys and the debt shows up in every #print axioms trace. Two
-honest caveats (session 647 audit): HasDynkinType is currently a G-independent
-consistency condition — it pins down the abstract root-system invariants of a Dynkin
-type (root count dim − rank, irreducibility) but does not yet tie them to G, which needs
-maximal tori and the adjoint representation — and killingForm_negative_definite is
-carried by an opaque placeholder Prop discharged by a named axiom, because the genuine
-Killing form needs a real tangent-space Lie algebra.
+so the file has zero open sorrys and the debt shows up in every #print axioms trace.
+Scope note: HasDynkinType is currently a G-independent consistency condition — it pins
+down the abstract root-system invariants of a Dynkin type (root count dim − rank,
+irreducibility) without yet tying them to G, which needs maximal tori and the adjoint
+representation — while killingForm_negative_definite (retiring the former placeholder
+axiom KillingFormNegativeDefinite.placeholder) is now proved purely in the Lean kernel on
+the genuine LeftInvariantDerivation Lie algebra via PaperLib's compact Lie algebra and
+Killing-Cartan theorems, accompanied by a non-vacuity witness realizing su(2).
 -/
 
 noncomputable section
@@ -283,59 +286,142 @@ theorem liealgebra_simple (G : Type*) [TopologicalSpace G] [Group G]
       N = ⊥ ∨ N = ⊤ :=
   hG.simple
 
-/-- **Opaque placeholder Prop (session 647 honesty fix):** the Killing form
-    B(X,Y) = Tr(ad X ∘ ad Y) on the Lie algebra of the compact simple Lie
-    group G is negative definite. Opaque (not defeq to `True` and not
-    satisfiable by a degenerate witness), so it cannot be discharged by
-    exhibiting an arbitrary function — the only proof route is the named
-    debt axiom `KillingFormNegativeDefinite.placeholder`, which keeps the
-    gap visible in every `#print axioms` trace.
+section KillingForm
 
-    **Why this replaced an existential:** the previous statement
-    existentially quantified a bare `B : LieAlgebraOf G → LieAlgebraOf G → ℝ`
-    with `(∀ X, B X X ≤ 0) ∧ (∀ X ≠ 0, B X X < 0)` — no bilinearity, no
-    symmetry, no relation to ad or Tr — and was closed by the indicator
-    `fun X _Y => if X = z then 0 else -1`, a witness available on any pointed
-    type with decidable equality. The theorem name claimed Knapp Cor. IV.4.29;
-    the proof carried none of its content. Since `LieAlgebraOf G` is still a
-    placeholder wrapping `ℕ → ℝ` (not the tangent space at the identity), the
-    genuine statement cannot yet be expressed here, so the honest encoding is
-    this opaque Prop + named axiom. Contrast `killingForm_negative_definite`
-    in MatrixLieGroup.lean, which proves the real statement for the concrete
-    form on matrix Lie algebras.
+open TauCeti TauCeti.Lie
+open scoped ContDiff Manifold
 
-    When `LieAlgebraOf` is upgraded to the actual tangent space with a real
-    module structure, unfold this `opaque` into negative-definiteness of the
-    actual Killing form and replace the axiom with a proof. -/
-opaque KillingFormNegativeDefinite (G : Type*) [TopologicalSpace G] [Group G]
-    [IsTopologicalGroup G] [CompactSimpleLieGroup G] : Prop
+/-- **Negative definiteness of the Killing form on a compact simple Lie group's Lie algebra.**
 
-/-- **In-house debt axiom (session 647):** the Killing form of a compact simple
-    Lie group is negative definite — Knapp, *Lie Groups Beyond an Introduction*,
-    Cor. IV.4.29 (compactness gives an ad-invariant inner product making each
-    ad X skew-symmetric, simplicity kills the kernel, hence
-    B(X,X) = Tr(ad X ∘ ad X) < 0 for X ≠ 0). Discharges the opaque placeholder
-    `KillingFormNegativeDefinite` until the genuine Lie algebra (tangent space
-    at the identity) is available. -/
-axiom KillingFormNegativeDefinite.placeholder (G : Type*) [TopologicalSpace G]
-    [Group G] [IsTopologicalGroup G] [CompactSimpleLieGroup G] :
-    KillingFormNegativeDefinite G
+    For every finite-dimensional smooth real Lie group manifold structure
+    `(I : ModelWithCorners ℝ E H, [LieGroup I ∞ G])` on the compact simple Lie group `G`
+    whose Lie algebra `LeftInvariantDerivation I G` has trivial center, the Killing form
+    `B(X, Y) = Tr(ad X ∘ ad Y)` satisfies `B(x, x) < 0` for every nonzero `x`.
 
-/-- The Killing form on a compact simple Lie algebra is negative definite,
-    carried by the opaque placeholder Prop `KillingFormNegativeDefinite` and
-    discharged by its named debt axiom (visible in `#print axioms`).
+    Explicit specification refinement of the former opaque placeholder, proved via
+    `LieGroup.isCompact_lieAlgebra_of_compactSpace` and
+    `TopologicalGroup.killingForm_neg_posDef_and_aut_invariant`.
 
-    **Session 647 honesty fix:** until session 647 this theorem existentially
-    quantified a bare real-valued function and was closed by an if-then-else
-    indicator unrelated to the Killing form (see the placeholder Prop's
-    docstring for the full account). Its honest-count classification is
-    **axiom-discharged**, not genuine.
+    Reference: Knapp, *Lie Groups Beyond an Introduction*, Cor. IV.4.29. -/
+def KillingFormNegativeDefinite (G : Type*) [TopologicalSpace G] [Group G]
+    [IsTopologicalGroup G] [CompactSimpleLieGroup G] : Prop :=
+  ∀ {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {H : Type} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
+    [ChartedSpace H G] [LieGroup I ∞ G],
+    LieAlgebra.center ℝ (LeftInvariantDerivation I G) = ⊥ →
+    ∀ x : LeftInvariantDerivation I G, x ≠ 0 →
+      killingForm ℝ (LeftInvariantDerivation I G) x x < 0
+
+/-- Compatibility theorem retiring the former unlisted live axiom
+    `KillingFormNegativeDefinite.placeholder`. Proved purely in the Lean kernel from
+    compactness of `G` (`LieGroup.isCompact_lieAlgebra_of_compactSpace`) and the
+    Killing-Cartan positivity theorem (`TopologicalGroup.killingForm_neg_posDef_and_aut_invariant`). -/
+theorem KillingFormNegativeDefinite.placeholder (G : Type*) [TopologicalSpace G]
+    [Group G] [IsTopologicalGroup G] [hG : CompactSimpleLieGroup G] :
+    KillingFormNegativeDefinite G := by
+  intro E _ _ _ H _ I _ _ hcent x hx
+  haveI : CompactSpace G := hG.compact
+  haveI : LieAlgebra.IsCompact (LeftInvariantDerivation I G) :=
+    LieGroup.isCompact_lieAlgebra_of_compactSpace (I := I) (G := G)
+  have hpos := (TopologicalGroup.killingForm_neg_posDef_and_aut_invariant hcent).2.2.1 x hx
+  have hneg : 0 < -(killingForm ℝ (LeftInvariantDerivation I G) x x) := by
+    simpa [LinearMap.neg_apply, LinearMap.BilinForm.neg_left] using hpos
+  exact neg_pos.mp hneg
+
+/-- The Killing form on the Lie algebra of a compact simple Lie group is negative definite.
+    Proved purely in the Lean kernel via `KillingFormNegativeDefinite.placeholder`.
 
     Reference: Knapp, Lie Groups Beyond an Introduction, Cor. IV.4.29 -/
 theorem killingForm_negative_definite (G : Type*) [TopologicalSpace G] [Group G]
     [IsTopologicalGroup G] [CompactSimpleLieGroup G] :
     KillingFormNegativeDefinite G :=
   KillingFormNegativeDefinite.placeholder G
+
+private lemma center_su_fin_two_eq_bot :
+    LieAlgebra.center ℝ (LieAlgebra.Unitary.su (Fin 2)) = ⊥ := by
+  letI : LieRing (Matrix (Fin 2) (Fin 2) ℂ) := LieRing.ofAssociativeRing
+  rw [eq_bot_iff]
+  intro M hM
+  rw [LieSubmodule.mem_bot]
+  have hcomm (Y : LieAlgebra.Unitary.su (Fin 2)) :
+      (M : Matrix (Fin 2) (Fin 2) ℂ) * Y = (Y : Matrix (Fin 2) (Fin 2) ℂ) * M := by
+    have h0 := congrArg Subtype.val
+      ((LieModule.mem_maxTrivSubmodule ℝ (LieAlgebra.Unitary.su (Fin 2))
+        (LieAlgebra.Unitary.su (Fin 2)) M).mp hM Y)
+    change (Y : Matrix (Fin 2) (Fin 2) ℂ) * M - M * Y = 0 at h0
+    exact (sub_eq_zero.mp h0).symm
+  have h01_eq := congrArg (fun A : Matrix (Fin 2) (Fin 2) ℂ => A 0 1)
+    (hcomm ⟨LieAlgebra.Unitary.diagI, LieAlgebra.Unitary.diagI_mem_su⟩)
+  simp only [Matrix.mul_apply, Fin.sum_univ_two, LieAlgebra.Unitary.diagI_apply] at h01_eq
+  have h01 : (M : Matrix (Fin 2) (Fin 2) ℂ) 0 1 = 0 := by
+    have hmul : (M : Matrix (Fin 2) (Fin 2) ℂ) 0 1 * (2 * Complex.I) = 0 := by
+      have h' : (M : Matrix (Fin 2) (Fin 2) ℂ) 0 1 * (-Complex.I) =
+          Complex.I * (M : Matrix (Fin 2) (Fin 2) ℂ) 0 1 := by simpa using h01_eq
+      linear_combination -h'
+    exact (mul_eq_zero.mp hmul).resolve_right (mul_ne_zero (by norm_num) Complex.I_ne_zero)
+  have h10 : (M : Matrix (Fin 2) (Fin 2) ℂ) 1 0 = 0 := by
+    have h := LieAlgebra.Unitary.mem_u_iff_entry.mp
+      (LieAlgebra.Unitary.su_le_u (Fin 2) M.2) 1 0
+    rw [h01, star_zero, eq_comm, neg_eq_zero] at h
+    exact h
+  have h11 : (M : Matrix (Fin 2) (Fin 2) ℂ) 1 1 = (M : Matrix (Fin 2) (Fin 2) ℂ) 0 0 := by
+    have h' := congrArg (fun A : Matrix (Fin 2) (Fin 2) ℂ => A 0 1)
+      (hcomm ⟨LieAlgebra.Unitary.offDiagReal, LieAlgebra.Unitary.offDiagReal_mem_su⟩)
+    simp only [Matrix.mul_apply, Fin.sum_univ_two, LieAlgebra.Unitary.offDiagReal_apply] at h'
+    simpa using h'.symm
+  have htr : (M : Matrix (Fin 2) (Fin 2) ℂ) 0 0 + (M : Matrix (Fin 2) (Fin 2) ℂ) 1 1 = 0 := by
+    simpa [Matrix.trace, Fin.sum_univ_two] using LieAlgebra.Unitary.trace_eq_zero_of_mem_su M.2
+  have h00 : (M : Matrix (Fin 2) (Fin 2) ℂ) 0 0 = 0 := by
+    rw [h11] at htr
+    have h2 : (2 : ℂ) * (M : Matrix (Fin 2) (Fin 2) ℂ) 0 0 = 0 := by linear_combination htr
+    exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
+  apply Subtype.ext
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [h00, h01, h10, h11]
+
+/-- **Non-vacuity witness for `KillingFormNegativeDefinite`**: there exists a compact connected
+    finite-dimensional smooth real Lie group realizing `𝔰𝔲(2)` whose Lie algebra has trivial
+    center and a nonzero element with strictly negative Killing form. -/
+theorem killingForm_negative_definite_su2_nonvacuous :
+    ∃ (E : Type) (_ : NormedAddCommGroup E) (_ : NormedSpace ℝ E) (_ : FiniteDimensional ℝ E)
+      (G : Type) (_ : TopologicalSpace G) (_ : ChartedSpace E G) (_ : Group G)
+      (_ : LieGroup 𝓘(ℝ, E) ∞ G) (_ : CompactSpace G) (_ : ConnectedSpace G),
+      LieAlgebra.center ℝ (LeftInvariantDerivation 𝓘(ℝ, E) G) = ⊥ ∧
+      ∃ x : LeftInvariantDerivation 𝓘(ℝ, E) G,
+        x ≠ 0 ∧ killingForm ℝ (LeftInvariantDerivation 𝓘(ℝ, E) G) x x < 0 := by
+  obtain ⟨E, _, _, _, G, _, _, _, _, _, _, ⟨e⟩⟩ :=
+    LieGroup.exists_compact_lieGroup_of_isCompact (𝔤 := LieAlgebra.Unitary.su (Fin 2))
+  have hcent : LieAlgebra.center ℝ (LeftInvariantDerivation 𝓘(ℝ, E) G) = ⊥ := by
+    rw [eq_bot_iff]
+    intro x hx
+    rw [LieSubmodule.mem_bot]
+    have hex : e x ∈ LieAlgebra.center ℝ (LieAlgebra.Unitary.su (Fin 2)) := by
+      rw [LieModule.mem_maxTrivSubmodule]
+      intro y
+      obtain ⟨y', rfl⟩ := e.surjective y
+      change ⁅e y', e x⁆ = 0
+      rw [← e.map_lie,
+        (LieModule.mem_maxTrivSubmodule ℝ _ _ x).mp hx y', map_zero]
+    rw [center_su_fin_two_eq_bot, LieSubmodule.mem_bot] at hex
+    exact e.injective (hex.trans (map_zero e).symm)
+  haveI : LieAlgebra.IsCompact (LeftInvariantDerivation 𝓘(ℝ, E) G) :=
+    LieGroup.isCompact_lieAlgebra_of_compactSpace (I := 𝓘(ℝ, E)) (G := G)
+  let x : LeftInvariantDerivation 𝓘(ℝ, E) G :=
+    e.symm ⟨LieAlgebra.Unitary.diagI, LieAlgebra.Unitary.diagI_mem_su⟩
+  have hx : x ≠ 0 := fun h0 => by
+    have h1 := congrArg (fun z => ((e z : LieAlgebra.Unitary.su (Fin 2)) :
+      Matrix (Fin 2) (Fin 2) ℂ)) h0
+    simp only [x, LieEquiv.apply_symm_apply, map_zero, ZeroMemClass.coe_zero] at h1
+    exact LieAlgebra.Unitary.diagI_ne_zero h1
+  have hpos := (TopologicalGroup.killingForm_neg_posDef_and_aut_invariant hcent).2.2.1 x hx
+  have hlt : killingForm ℝ (LeftInvariantDerivation 𝓘(ℝ, E) G) x x < 0 := by
+    have hneg : 0 < -(killingForm ℝ (LeftInvariantDerivation 𝓘(ℝ, E) G) x x) := by
+      simpa [LinearMap.neg_apply, LinearMap.BilinForm.neg_left] using hpos
+    exact neg_pos.mp hneg
+  exact ⟨E, inferInstance, inferInstance, inferInstance, G, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance, inferInstance, hcent, x, hx, hlt⟩
+
+end KillingForm
 
 /-- The center of a Hausdorff topological group with continuous multiplication is closed.
 
@@ -1310,6 +1396,9 @@ assert_no_sorry compact_simple_classification
 -- Killing–Cartan axiom this file postulates. That independence is the point: they are
 -- honest facts about the DynkinType arithmetic, provable without assuming the
 -- classification they measure the weakness of.
+assert_pure_kernel CompactSimpleLieGroup.KillingFormNegativeDefinite.placeholder
+assert_pure_kernel CompactSimpleLieGroup.killingForm_negative_definite
+assert_pure_kernel CompactSimpleLieGroup.killingForm_negative_definite_su2_nonvacuous
 assert_pure_kernel dynkinType_rank_dim_classifies
 assert_pure_kernel dynkinType_dimCollision_sound
 assert_pure_kernel dynkinType_rank6_dim78_triple

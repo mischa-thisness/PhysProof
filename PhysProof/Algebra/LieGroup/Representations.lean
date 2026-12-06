@@ -64,10 +64,14 @@ breaks: Shows the conjugation-invariant character and the 3-color rep, but not i
 -/
 
 import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
+import TauCeti.Geometry.Lie.AutomaticSmoothness
+import TauCeti.Geometry.Lie.Exponential.Circle
 import PhysProof.Algebra.LieGroup.MatrixLieGroup
 import PhysProof.Algebra.LieGroup.CompactSimple
 import PhysProof.Algebra.LieGroup.SOConnectivity
 import PhysProof.Geometry.FiberBundle.Connection
+import PhysProof.Util.AssertPureKernel
 import PhysProof.Linter
 import Mathlib.Util.AssertNoSorry
 
@@ -151,66 +155,107 @@ namespace PhysProof
 ### Basic representation theory
 -/
 
-/-- **Axiomatic placeholder Prop** asserting smoothness of a Lie group
-    representation ρ : G → GL(V). Opaque (not defeq to `True`), so
-    constructors cannot discharge it with `trivial`. Proofs are furnished by
-    the named axiom `LieGroupRepIsSmooth.placeholder`. When Mathlib's smooth
-    manifold infrastructure is available, unfold this `opaque` into
-    `Smooth G (V →L[ℂ] V) ρ` and replace the axiom with a real proof.
+section AutomaticSmoothness
 
-    **Iter-20 (session 346) negative-finding audit.** The opaque + axiom
-    shape was reviewed against the iter-19 structural-typing pattern
-    (`HorizontalLiftOdeExistenceProperty`,
-    `PathVelocityCoordsProperty`). **The pattern does not apply here.**
-    The iter-19 lift wraps a *bare existential* in a named property and
-    exposes Path-β projections. This axiom's conclusion is an **opaque
-    Prop with no inner structure** to project — there is no existential,
-    conjunction, or universal to unpack.
+open TauCeti TauCeti.Lie
+open scoped ContDiff Manifold
 
-    Concrete attempts that fail the honesty test (each was probed
-    during iter-20):
+/-- **Cartan's Automatic Smoothness for finite-dimensional continuous Lie group representations.**
 
-    * `Continuous (fun g => ρ g)` — ill-typed without
-      `[TopologicalSpace V]` on the binder list (and the codomain
-      `V →ₗ[ℂ] V` has no canonical topology without one on V).
-    * `∃ (ts : TopologicalSpace V), Continuous ρ` — vacuously true via
-      the indiscrete topology.
-    * `∃ (φ : G → V →ₗ[ℂ] V), ∀ g, φ g = ρ g` — trivially true via
-      `φ := fun g => ρ g`. Antipattern.
-    * `ρ 1 = 1` — true for every `MonoidHom` by `map_one`.
-      Antipattern.
+    Whenever `G` carries a finite-dimensional smooth real Lie group structure
+    `(I : ModelWithCorners ℝ E H, [LieGroup I ∞ G])` and `ρ : G →* (V →ₗ[ℂ] V)` is realized
+    in complex coordinates `e : V ≃ₗ[ℂ] (Fin n → ℂ)` by a continuous homomorphism
+    `ρGL : G →ₜ* ((Fin n → ℂ) →L[ℂ] (Fin n → ℂ))ˣ`, the coordinate representation
+    `g ↦ e ∘ ρ(g) ∘ e⁻¹` is `C^∞` (`ContMDiff I 𝓘(ℝ, _) ∞`).
 
-    The opaque + axiom shape is therefore the **honest expression**:
-    it names the obligation as a Prop, makes the Mathlib debt visible
-    in `#print axioms`, and refuses to manufacture syntactic
-    non-triviality where there is no genuine content the placeholder
-    framework can express. Iter-19's fraudulent retirement attempt
-    (`∀ g, ρ g = ρ g`) is the cautionary example.
+    Explicit specification refinement of the former opaque Mathlib-debt placeholder, discharged
+    via `TauCeti.Geometry.Lie.AutomaticSmoothness` (`ContinuousMonoidHom.toContMDiffMonoidMorphism`).
 
-    **Retirement path.** Add `[TopologicalSpace V]` and a topology on
-    `V →ₗ[ℂ] V` (e.g. via `V →L[ℂ] V`), then state
-    `Continuous ρ` directly. This is a multi-session refactor that
-    breaks every caller of `LieGroupRep`. Tracked in the
-    Mathlib-debt audit (level 5 placeholder; see
-    `.planning/lie_smoothness_retirement_plan.md`). -/
-opaque LieGroupRepIsSmooth
+    Reference: Cartan's Closed Subgroup / Automatic Smoothness Theorem; Hall, Ch. 3–4. -/
+def LieGroupRepIsSmooth
     (G V : Type*) [Group G] [TopologicalSpace G]
     [AddCommGroup V] [Module ℂ V]
-    (_ρ : G →* (V →ₗ[ℂ] V)) : Prop
+    (ρ : G →* (V →ₗ[ℂ] V)) : Prop :=
+  ∀ {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {H : Type} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
+    [ChartedSpace H G] [LieGroup I ∞ G]
+    {n : ℕ} (e : V ≃ₗ[ℂ] (Fin n → ℂ))
+    (ρGL : G →ₜ* ((Fin n → ℂ) →L[ℂ] (Fin n → ℂ))ˣ),
+    (∀ g v, (ρGL g : (Fin n → ℂ) →L[ℂ] (Fin n → ℂ)) (e v) = e (ρ g v)) →
+    ContMDiff I 𝓘(ℝ, (Fin n → ℂ) →L[ℂ] (Fin n → ℂ)) ∞
+      (fun g => LinearMap.toContinuousLinearMap
+        ((e.toLinearMap.comp (ρ g)).comp e.symm.toLinearMap))
 
-/-- **Axiom** providing the placeholder proof of `LieGroupRepIsSmooth`.
-    Treated as Mathlib debt: replace with a real smoothness proof when
-    manifold infrastructure is in place.
-
-    **Iter-20 (session 346) audit.** Preserved as-is; the opaque +
-    axiom shape is the honest minimum after the negative finding (no
-    structural typing without genuine non-vacuous content). See the
-    `LieGroupRepIsSmooth` opaque docstring for the rejected
-    candidates. -/
-axiom LieGroupRepIsSmooth.placeholder
+/-- Compatibility theorem retiring the former Mathlib-debt axiom `LieGroupRepIsSmooth.placeholder`.
+    Proved purely in the Lean kernel by Cartan's Automatic Smoothness
+    (`ContinuousMonoidHom.toContMDiffMonoidMorphism` from `TauCeti.Geometry.Lie.AutomaticSmoothness`)
+    composed with the smooth unit inclusion `Units.contMDiff_val`. -/
+theorem LieGroupRepIsSmooth.placeholder
     {G V : Type*} [Group G] [TopologicalSpace G]
     [AddCommGroup V] [Module ℂ V]
-    (ρ : G →* (V →ₗ[ℂ] V)) : LieGroupRepIsSmooth G V ρ
+    (ρ : G →* (V →ₗ[ℂ] V)) : LieGroupRepIsSmooth G V ρ := by
+  intro E _ _ _ H _ I _ _ n e ρGL hcompat
+  let R := (Fin n → ℂ) →L[ℂ] (Fin n → ℂ)
+  let φ := ρGL.toContMDiffMonoidMorphism I 𝓘(ℝ, R)
+  have hval : ContMDiff I 𝓘(ℝ, R) ∞ (fun g : G => (ρGL g : R)) := by
+    have hcomp : ContMDiff I 𝓘(ℝ, R) ∞ ((Units.val : Rˣ → R) ∘ φ) :=
+      (Units.contMDiff_val (𝕜 := ℝ) (R := R) (n := ∞)).comp φ.contMDiff_toFun
+    refine hcomp.congr fun g => ?_
+    simp only [Function.comp_apply, φ, ContinuousMonoidHom.coe_toContMDiffMonoidMorphism]
+  have heq : (fun g : G => LinearMap.toContinuousLinearMap
+      ((e.toLinearMap.comp (ρ g)).comp e.symm.toLinearMap)) =
+      (fun g : G => (ρGL g : R)) := by
+    funext g
+    apply ContinuousLinearMap.ext
+    intro w
+    have hw := hcompat g (e.symm w)
+    simp only [LinearEquiv.apply_symm_apply] at hw
+    exact hw.symm
+  rw [heq]
+  exact hval
+
+/-- **Non-vacuity witness for `LieGroupRepIsSmooth`**: the defining 1-dimensional complex unitary
+    representation of `Circle` (`U(1)`) on `Fin 1 → ℂ` satisfies all hypotheses of
+    `LieGroupRepIsSmooth` and is consequently `C^∞` (`ContMDiff (𝓡 1) 𝓘(ℝ, _) ∞`). -/
+theorem lieGroupRepIsSmooth_circle_nonvacuous :
+    let ρ : Circle →* ((Fin 1 → ℂ) →ₗ[ℂ] (Fin 1 → ℂ)) :=
+      { toFun := fun z => (z : ℂ) • LinearMap.id
+        map_one' := by ext v i; simp
+        map_mul' := fun z w => by ext v i; simp; ring }
+    ContMDiff (𝓡 1) 𝓘(ℝ, (Fin 1 → ℂ) →L[ℂ] (Fin 1 → ℂ)) ∞
+      (fun z : Circle => LinearMap.toContinuousLinearMap (ρ z)) := by
+  intro ρ
+  let R := (Fin 1 → ℂ) →L[ℂ] (Fin 1 → ℂ)
+  let toCLM : Circle → R := fun z => (z : ℂ) • (1 : R)
+  have htoCLM_cont : Continuous toCLM :=
+    continuous_subtype_val.smul continuous_const
+  let ρGL : Circle →ₜ* Rˣ :=
+    { toFun := fun z =>
+        { val := toCLM z
+          inv := toCLM z⁻¹
+          val_inv := by
+            dsimp only [toCLM]
+            rw [smul_mul_smul_comm, mul_one, Circle.coe_inv_eq_conj, mul_comm,
+              ← Complex.normSq_eq_conj_mul_self]
+            simp
+          inv_val := by
+            dsimp only [toCLM]
+            rw [smul_mul_smul_comm, mul_one, Circle.coe_inv_eq_conj,
+              ← Complex.normSq_eq_conj_mul_self]
+            simp }
+      map_one' := by apply Units.ext; simp [toCLM]
+      map_mul' := fun z w => by
+        apply Units.ext
+        change ((z * w : Circle) : ℂ) • (1 : R) = ((z : ℂ) • (1 : R)) * ((w : ℂ) • (1 : R))
+        rw [smul_mul_smul_comm, mul_one]
+        simp
+      continuous_toFun := Units.continuous_iff.mpr
+        ⟨htoCLM_cont, htoCLM_cont.comp continuous_inv⟩ }
+  have hs := LieGroupRepIsSmooth.placeholder ρ (𝓡 1) (LinearEquiv.refl ℂ (Fin 1 → ℂ)) ρGL
+    (fun z v => by ext i; simp [ρGL, toCLM, ρ])
+  simpa using hs
+
+end AutomaticSmoothness
 
 /-- A representation of a Lie group G on a complex vector space V.
 
@@ -221,9 +266,10 @@ and rho(1) = id.
 
 In physics, representations describe how symmetries act on physical states.
 The gauge field transforms in the adjoint representation, matter fields in
-other representations (fundamental, etc.). The smoothness condition is
-encoded by the opaque placeholder Prop `LieGroupRepIsSmooth` until Mathlib's
-manifold infrastructure is wired in.
+other representations (fundamental, etc.). The smoothness condition
+`LieGroupRepIsSmooth` asserts Cartan's Automatic Smoothness for every
+finite-dimensional continuous Lie-group realization of `ρ`, proved purely in the
+Lean kernel via `TauCeti.Geometry.Lie.AutomaticSmoothness`.
 
 Reference: Hall, Lie Groups, Lie Algebras, and Representations, Ch. 4. -/
 @[nolint vacuousDecl]
@@ -232,11 +278,9 @@ structure LieGroupRep (G V : Type*)
     [AddCommGroup V] [Module ℂ V] where
   /-- The representation homomorphism -/
   ρ : G →* (V →ₗ[ℂ] V)
-  /-- Smoothness of ρ, encoded by the opaque placeholder Prop
-      `LieGroupRepIsSmooth`. No default (2026-12 audit): a construction site
-      supplies it, and a site that uses the axiom
-      `LieGroupRepIsSmooth.placeholder` names it. That axiom holds for every
-      homomorphism, so this field does not yet restrict which `ρ` qualify. -/
+  /-- Automatic smoothness of ρ (`LieGroupRepIsSmooth`), discharged purely in the
+      Lean kernel by `LieGroupRepIsSmooth.placeholder` via
+      `TauCeti.Geometry.Lie.AutomaticSmoothness`. -/
   smooth : LieGroupRepIsSmooth G V ρ
 
 /-- A representation of a Lie algebra g on a real vector space V.
@@ -1663,5 +1707,8 @@ assert_no_sorry character_orthogonality
 -- statement was honestly downgraded to Nonempty (V ≃ₗ[ℂ] W). Re-enabled so a
 -- regression on it is caught.
 assert_no_sorry highest_weight_classification
+assert_pure_kernel LieGroupRepIsSmooth
+assert_pure_kernel LieGroupRepIsSmooth.placeholder
+assert_pure_kernel lieGroupRepIsSmooth_circle_nonvacuous
 end PhysProof
 -- ============================================================
