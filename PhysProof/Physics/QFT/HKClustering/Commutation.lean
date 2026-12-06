@@ -1,5 +1,6 @@
 import PhysProof.Physics.QFT.HKClustering.CollarRate
 import PhysProof.Physics.QFT.FreeField.FreeScalarLocalityDecay
+import Mathlib.Analysis.Calculus.Deriv.Star
 
 /-! The literal hypothesis of Fredenhagen's 1985 theorem as a predicate on `HKTheory`.
 -/

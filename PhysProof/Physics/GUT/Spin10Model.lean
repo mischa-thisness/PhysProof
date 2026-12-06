@@ -116,7 +116,11 @@ PAPER: Baez & Huerta, Theorem 3 (Levi Conant Prize 2013)
   arxiv: 0904.1556
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.CliffordAlgebra.SpinGroup
+import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.Topology.Instances.Matrix
 import PhysProof.Physics.GUT.GeorgiGlashow
 import PhysProof.Physics.GUT.PatiSalam
 import PhysProof.Physics.GUT.GUTStandardModelSpinDiagram

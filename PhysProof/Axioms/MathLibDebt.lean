@@ -622,8 +622,14 @@ def mathlibDebtItems : List String :=
     "LieAlgValued1FormIsSmooth.placeholder",
     "LieAlgValued2FormIsSmooth.placeholder",
     "LieGroupRepIsSmooth.placeholder",
-      -- Smoothness of Lie-algebra-valued 1-form (connection 1-form),
-      -- 2-form (curvature 2-form), and Lie group representations.
+      -- RETIRED 2026-12 (Track C): `LieGroupRepIsSmooth` refined to Cartan's Automatic
+      -- Smoothness for finite-dimensional continuous realizations into `GL(n, ℂ)` and
+      -- proved as a pure-kernel theorem via `TauCeti.Geometry.Lie.AutomaticSmoothness`
+      -- (`ContinuousMonoidHom.toContMDiffMonoidMorphism`), with a concrete `Circle` (`U(1)`)
+      -- non-vacuity witness (`lieGroupRepIsSmooth_circle_nonvacuous`). The registry string
+      -- remains in `mathlibDebtItems` and has moved to `retiredMathlibDebtItems`.
+      -- Smoothness of Lie-algebra-valued 1-form (connection 1-form) and
+      -- 2-form (curvature 2-form) remain live in `activeMathlibDebtItems`.
       -- Audited s346 iter-20 (negative finding): the opaque + axiom
       -- shape is the honest minimum given the current placeholder
       -- TangentData / LieAlgebraOf framework — no honest Tier-3
@@ -2041,11 +2047,11 @@ assert_pure_kernel margolus_levitin_bare_positivity_yields_false
 
 `mathlibDebtItems` (43 entries) retains retired historical registry strings for
 tooling and audit continuity. Below we separate `mathlibDebtItems` into its exact
-14 currently live `axiom` declarations (`activeMathlibDebtItems`) and its 29
+13 currently live `axiom` declarations (`activeMathlibDebtItems`) and its 30
 retired entries (`retiredMathlibDebtItems`), proving exact counts and a disjoint
 set partition over `String` in pure kernel. -/
 
-/-- The 14 entries of `mathlibDebtItems` that remain live `axiom` declarations in `PhysProof`. -/
+/-- The 13 entries of `mathlibDebtItems` that remain live `axiom` declarations in `PhysProof`. -/
 def activeMathlibDebtItems : List String :=
   [
     "wightman_forward_tube_analyticity_axiom",
@@ -2060,11 +2066,10 @@ def activeMathlibDebtItems : List String :=
     "constructive_yang_mills_existence_axiom",
     "LieAlgValued1FormIsSmooth.placeholder",
     "LieAlgValued2FormIsSmooth.placeholder",
-    "LieGroupRepIsSmooth.placeholder",
     "uniq_through_adapter"
   ]
 
-/-- The 29 entries of `mathlibDebtItems` whose `axiom` declarations have been retired
+/-- The 30 entries of `mathlibDebtItems` whose `axiom` declarations have been retired
 (proved as theorems or superseded in-tree while keeping historical registry strings). -/
 def retiredMathlibDebtItems : List String :=
   [
@@ -2073,6 +2078,7 @@ def retiredMathlibDebtItems : List String :=
     "mathlib_debt_limit_kernel_weak_star",
     "pathVelocity_coords",
     "pathVelocity_const_coords",
+    "LieGroupRepIsSmooth.placeholder",
     "finite_lattice_gap_decidable_axiom",
     "freeScalarField_separable_axiom",
     "freeScalarField_poincareRep_axiom",
@@ -2105,11 +2111,11 @@ def activeMathlibDebtCount : ℕ := activeMathlibDebtItems.length
 /-- Number of retired historical entries retained in `mathlibDebtItems`. -/
 def retiredMathlibDebtCount : ℕ := retiredMathlibDebtItems.length
 
-theorem activeMathlibDebtCount_eq : activeMathlibDebtCount = 14 := rfl
+theorem activeMathlibDebtCount_eq : activeMathlibDebtCount = 13 := rfl
 
-theorem retiredMathlibDebtItems_length : retiredMathlibDebtItems.length = 29 := rfl
+theorem retiredMathlibDebtItems_length : retiredMathlibDebtItems.length = 30 := rfl
 
-theorem retiredMathlibDebtCount_eq : retiredMathlibDebtCount = 29 := rfl
+theorem retiredMathlibDebtCount_eq : retiredMathlibDebtCount = 30 := rfl
 
 theorem mathlibDebtCount_eq : mathlibDebtCount = 43 := rfl
 
@@ -2146,8 +2152,8 @@ theorem mem_mathlibDebtItems_iff_active_or_retired (s : String) :
 #check @active_add_retired_eq_mathlibDebtCount
 #check @mem_mathlibDebtItems_iff_active_or_retired
 
-example : activeMathlibDebtCount = 14 := activeMathlibDebtCount_eq
-example : retiredMathlibDebtItems.length = 29 := retiredMathlibDebtItems_length
+example : activeMathlibDebtCount = 13 := activeMathlibDebtCount_eq
+example : retiredMathlibDebtItems.length = 30 := retiredMathlibDebtItems_length
 example : activeMathlibDebtItems.length + retiredMathlibDebtItems.length = mathlibDebtCount :=
   active_add_retired_eq_mathlibDebtCount
 
@@ -2168,7 +2174,7 @@ assert_pure_kernel mathlibDebtItems_subset_active_append_retired
 assert_pure_kernel mem_mathlibDebtItems_iff_active_or_retired
 
 -- Compile-time environment check for `MathLibDebt` (Layer L0):
--- `MathLibDebt.lean` is a pure-kernel L0 catalog + witness library (all 14 live axioms in
+-- `MathLibDebt.lean` is a pure-kernel L0 catalog + witness library (all 13 live axioms in
 -- `activeMathlibDebtItems` are declared in their domain L1–L3 modules; the full two-sided
 -- comparison with the library environment is `assert_live_axiom_inventory_matches_env`,
 -- defined in `PhysProof/Axioms/LiveAxiomInventory.lean` and run in the root `PhysProof.lean`).

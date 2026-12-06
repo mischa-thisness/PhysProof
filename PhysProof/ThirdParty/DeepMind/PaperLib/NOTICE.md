@@ -11,6 +11,7 @@ Copyright 2026 Google LLC.
 - Prepended standard Apache-2.0 attribution headers referencing the exact upstream commit and file path.
 - Retained Lean 4.36 `module` / `public` / `@[expose]` structure verbatim (matching Mathlib v4.36 and TauCeti v4.36 module semantics; required so `Real` stays opaque in `whnf`/`fun_prop`).
 - Rewrote internal `PaperLib.*` imports to `PhysProof.ThirdParty.DeepMind.PaperLib.*`.
+- In `LinearAlgebra/TraceNorm/DaySo.lean`, renamed `Matrix.traceNorm*` to `Matrix.nuclearNorm*` (and updated its `QuantumRecurrence` callers) to avoid a Lean constant-name collision with vendored `QuantumInfo.ForMathlib.MatrixNorm.TraceNorm.Matrix.traceNorm`.
 
 ## Ported Modules (Track B Quantum Information & Matrix Analysis Closure — 22 Files)
 

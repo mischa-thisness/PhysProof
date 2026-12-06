@@ -6,7 +6,7 @@ difficulty: easy
 blocks:
 blockedBy: headline_scope_command
 desc: One ledger line for each of the 26 headline theorems listed in docs/pillar-criteria.json. Each line names the source result the theorem's name points at, gives a reviewed grade for how much of that result the Lean statement states, and pins the exact set of non-standard axioms the proof rests on. The build checks the axiom sets; the grades are a two-pass agent review dated 2026-11-12 and no human has reviewed them.
-relevance: A kernel check proves the Lean statement and never checks that the statement is what its name says. PhysProof's two-pass review of Axiom Math's Stacks formalization (Validation/StacksLabelFidelityTest.lean) measured that gap in another AI-written library. This file applies the same reading to PhysProof's own headline theorems and writes the result where the build can hold it: 17 of the 26 rest only on Lean's three standard axioms, 9 rest on project axioms, and no headline is graded as stating the whole of its named source result.
+relevance: A kernel check proves the Lean statement and never checks that the statement is what its name says. PhysProof's two-pass review of Axiom Math's Stacks formalization (Validation/StacksLabelFidelityTest.lean) measured that gap in another AI-written library. This file applies the same reading to PhysProof's own headline theorems and writes the result where the build can hold it: 17 of the 26 rest only on Lean's three standard axioms, 9 rest on project axioms, and 5 are graded as stating the whole of their named source result (PP-0006, PP-0009, PP-0010, PP-0022, PP-0023).
 diffRationale: Pure tracking. 26 headline_scope lines, four negative controls that must fail, one count pin, one pinned list of computed statement-shape signals. No declarations, no axioms, no sorry.
 ref: docs/pillar-criteria.json (headline_theorems); PhysProof/Util/HeadlineScope.lean; META/claude-headline-scope-2026-11-12 (both review passes, footprint probe, checker report); META/claude-project/stacks-axiommath-review-2026-11-07.md (option A2)
 links:
@@ -32,11 +32,13 @@ Yang-Mills target assumes what the Clay problem asks for and hands it back. What
 have is one file, checked by the build, that says it for every headline at once. This is
 that file. Each line was graded by one reviewing pass that read the statement and unfolded
 its definitions, then challenged by an independent second pass told to refute the grade.
-Where the two disagreed, the grade that claims less was kept. The result is plain: five
-headlines state named clauses of their source, one is conditional on an axiom that carries
-its content, twenty are statements about a stand-in object, and none states the whole of
-the result it is named for. The axiom lists are not a reviewer's reading. They are compared
-with the kernel's own closure every time this file is built.
+Where the two disagreed, the grade that claims less was kept. Following the 2026-12 Wave 1/2
+statement upgrades (Tracks A, C, and D), five headlines now state the whole of the result they
+are named for (`stones_theorem_unconditional`, `anomaly_cancels_su5`,
+`gravitational_anomaly_cancels`, `psi_periodic`, `no_period_of_irrational`), two state named
+clauses of their source, one is conditional on an axiom that carries its content, and eighteen
+remain statements about a stand-in object. The axiom lists are not a reviewer's reading. They
+are compared with the kernel's own closure every time this file is built.
 -/
 
 /- PLAIN
@@ -44,8 +46,8 @@ Think of the **wall labels** in a museum. Next to each exhibit a small card says
 object is: an original, a cast, a scale model, a reconstruction of one part. Visitors read
 the big title on the wall; the card is where the museum tells the truth about what is in the
 case. This file is the set of cards for the 26 exhibits PhysProof puts at the front of its
-five halls. Twenty cards say "scale model", five say "these named parts of the original",
-one says "depends on a loan we have not received", and none says "the original, complete".
+five halls. Eighteen cards say "scale model", two say "these named parts of the original",
+one says "depends on a loan we have not received", and five say "the original, complete".
 A second column on each card lists the borrowed materials, and that column is measured by
 a machine each time the building opens.
 confidence: 78
@@ -101,8 +103,9 @@ import PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannBrainBound
 /-!
 # PhysProof.Validation.HeadlineScopeLedger
 
-One-line answer: of the 26 pillar headline theorems, none is graded as stating the whole of
-the result it is named for; 17 rest only on Lean's standard axioms and 9 on project axioms.
+One-line answer: of the 26 pillar headline theorems, 5 are graded as stating the whole of
+the result they are named for (`PP-0006`, `PP-0009`, `PP-0010`, `PP-0022`, `PP-0023`);
+17 rest only on Lean's standard axioms and 9 on project axioms.
 
 One `headline_scope` line for each of the 26 declarations listed under `headline_theorems`
 in `docs/pillar-criteria.json`.
@@ -125,19 +128,22 @@ pinned list of the computed statement-shape signals.
 
 | grade | lines |
 |---|---|
-| `whole`, `more_general` | 0 |
-| `clauses` | 5 |
+| `whole` | 5 |
+| `more_general` | 0 |
+| `clauses` | 2 |
 | `conditional_on` | 1 |
-| `toy_model` | 20 |
+| `toy_model` | 18 |
 | `special_case`, `statement_only`, `refutes` | 0 |
 
-Seventeen lines have an empty axiom list (12 graded `toy_model`, 5 `clauses`). Nine rest on
-project axioms (8 graded `toy_model`, 1 `conditional_on`), six distinct axioms in all.
+Seventeen lines have an empty axiom list (5 graded `whole`, 2 `clauses`, 10 `toy_model`). Nine
+rest on project axioms (8 graded `toy_model`, 1 `conditional_on`), six distinct axioms in all.
 (Until 2026-11-13 the split was sixteen and ten: `OS_reconstruction_unconditional` rested
 on `freeScalarField_locality_axiom`, which is now a theorem. Its grade is unchanged. On
 2026-11-14 `grand_unified_proof_spin10_unconditional` lost three axioms in the D2
 restatement; it still rests on two, so the split did not move, but the distinct count fell
-from nine to six.)
+from nine to six. In 2026-12 Wave 1/2 upgrades moved `stones_theorem_unconditional`,
+`anomaly_cancels_su5`, `gravitational_anomaly_cancels`, `psi_periodic`, and
+`no_period_of_irrational` to `whole`.)
 
 What the build checks on every build:
 
@@ -151,9 +157,9 @@ What the build checks on every build:
 * The four control lines under `#guard_msgs` fail with the messages shown, which keeps the
   checks themselves from rotting. The count is pinned at 26.
 * The computed signals (unused explicit binders, syntactic vacuity, a cheap tactic that
-  closes the statement) are pinned under `#headline_scope_flags`. Five lines carry one, all
-  graded `toy_model`: three statements a cheap tactic proves (`grind` or `trivial`) and two
-  with an unused explicit binder (`_G`, `_os`).
+  closes the statement) are pinned under `#headline_scope_flags`. Three lines carry one, all
+  graded `toy_model`: one statement a cheap tactic proves (`grind`) and two with an unused
+  explicit binder (`_G`, `_os`).
 
 Upstream (in PhysProof-early), `scripts/headline-scope-check.py` checks two more things, in report
 form with nothing gating on it: the lines cover the headline list in `docs/pillar-criteria.json`
@@ -259,7 +265,7 @@ headline_scope PhysProof.stones_theorem_unconditional
   (pillar := "yang-mills")
   (source := "Stone (1932); Reed and Simon vol. I, Theorems VIII.7 and VIII.8: the strongly \
     continuous unitary groups are exactly U(t) = e^{itA} with A self-adjoint.")
-  (grade := clauses "generator bijection; U(t)=e^{itA} formula not stated")
+  (grade := whole)
   (axioms := [])
 
 headline_scope PhysProof.Constructive.transferMatrix_positive_unconditional
@@ -285,14 +291,14 @@ headline_scope PhysProof.anomaly_cancels_su5
   (pillar := "gup")
   (source := "Georgi and Glashow (1974): the cubic gauge anomaly of the SU(5) fermion content 5bar \
     + 10 vanishes, A(5bar) + A(10) = 0.")
-  (grade := toy_model "sum of recorded integers -1 and 5-4; no representation")
+  (grade := whole)
   (axioms := [])
 
 headline_scope PhysProof.gravitational_anomaly_cancels
   (pillar := "gup")
   (source := "Mixed gauge-gravitational anomaly cancellation for one Standard Model generation: \
     the hypercharge trace Tr(Y) over the chiral fermions vanishes.")
-  (grade := toy_model "bare rational numerals; no hypercharge def, no anomaly")
+  (grade := whole)
   (axioms := [])
 
 headline_scope PhysProof.grand_unified_proof_su5_unconditional
@@ -396,7 +402,7 @@ headline_scope PhysProof.CyclicUniverse.psi_periodic
   (pillar := "quantum-cyclic-universe")
   (source := "Carroll, Diachenko and Dulani, arXiv:2605.30405, section II: on a commensurable \
     spectrum the state is exactly periodic with fundamental period T* = 2 pi / omega*.")
-  (grade := clauses "2pi/omega is a period; least (fundamental) period unstated")
+  (grade := whole)
   (axioms := [])
 
 headline_scope PhysProof.CyclicUniverse.no_period_of_irrational
@@ -404,7 +410,7 @@ headline_scope PhysProof.CyclicUniverse.no_period_of_irrational
   (source := "Carroll, Diachenko and Dulani, arXiv:2605.30405, section II (a remark, not proved \
     there): with irrational energy ratios the state never exactly returns and is dense on the \
     phase torus.")
-  (grade := clauses "no exact vector return; recurrence, genericity unstated")
+  (grade := whole)
   (axioms := [])
 
 headline_scope PhysProof.CyclicUniverse.SQB_periodic
@@ -466,16 +472,16 @@ headline_scope PhysProof.stones_theorem_unconditional
   (grade := clauses "control") (axioms := ["PhysProof.compact_simple_classification"])
 
 /--
-error: headline_scope failed: 'PhysProof.anomaly_cancels_su5' is graded 'clauses', which claims
-content of the source result, but `trivial` proves its statement without its own proof
+error: headline_scope failed: 'PhysProof.yang_mills_existence_and_mass_gap' is graded 'clauses', which claims
+content of the source result, but `grind` proves its statement without its own proof
 (#probe_degenerate). Grade it 'toy_model' and name what it is about.
 -/
 #guard_msgs (whitespace := lax) in
-headline_scope PhysProof.anomaly_cancels_su5
-  (pillar := "gup")
+headline_scope PhysProof.yang_mills_existence_and_mass_gap
+  (pillar := "yang-mills")
   (source := "Control: a content-claiming grade on a statement a cheap tactic proves.")
   (grade := clauses "control")
-  (axioms := [])
+  (axioms := ["PhysProof.compact_simple_classification"])
 
 /--
 error: headline_scope failed: 'PhysProof.yang_mills_existence_and_mass_gap_unconditional' is
@@ -499,15 +505,13 @@ assert_headline_scope_count 26
 /-! ## Computed statement-shape signals
 
 The lines whose statement `headline_scope` flags, with the signal it computed. Pinned so that a
-headline gaining or losing a signal changes this file. All five are graded `toy_model`; the two
+headline gaining or losing a signal changes this file. All three are graded `toy_model`; the two
 unused binders are the ones the 2026-11-12 review recorded by hand in the detail strings. -/
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
 PhysProof.Constructive.yang_mills_continuum_limit_unconditional (toy_model): unused _G
 PhysProof.OS_reconstruction_unconditional (toy_model): unused _os
-PhysProof.anomaly_cancels_su5 (toy_model): closed by `trivial`
-PhysProof.gravitational_anomaly_cancels (toy_model): closed by `grind`
 -/
 #guard_msgs (whitespace := lax) in
 #headline_scope_flags

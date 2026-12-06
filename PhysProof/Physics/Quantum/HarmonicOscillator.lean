@@ -188,7 +188,14 @@ sorry tokens and declares no axioms. (Prose corrected s797 -- 2026-08-06 audit:
 code had outrun the documentation.)
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.MeasureTheory.Integral.Gamma
+import Mathlib.Order.CompletePartialOrder
 import PhysProof.Physics.Quantum.HilbertSpaceQM
 import Mathlib.Util.AssertNoSorry
 

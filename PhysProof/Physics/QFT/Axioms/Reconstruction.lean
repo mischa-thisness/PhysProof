@@ -202,7 +202,9 @@ Wightman-to-OS statements are disclosed trivial-witness closes. (Prose corrected
 sorries with 5 remaining.)
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Algebra.Order.Archimedean.Real.Hom
+import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Physics.QFT.Axioms.OsterwalderSchrader
 import PhysProof.Physics.QFT.FreeField.ScalarField

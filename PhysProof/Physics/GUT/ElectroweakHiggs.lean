@@ -113,7 +113,9 @@ PAPER: CMS Collaboration, "High-precision measurement of the W boson mass with t
   "CMS W boson mass m_W = 80.3602 +- 0.0099 GeV"
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Algebra.Ring.IsFormallyReal
 import PhysProof.Physics.GUT.SymmetryBreaking
 import PhysProof.Validation.ParticlePhysics.WBosonTest
 import PhysProof.Validation.ParticlePhysics.HiggsTest

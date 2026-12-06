@@ -96,7 +96,12 @@ PAPER: Baez & Huerta, Theorem 1
   arxiv: 0904.1556
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.RingTheory.SimpleRing.Principal
+import Mathlib.Topology.Instances.Matrix
 import PhysProof.Algebra.LieGroup.MatrixLieGroup
 import PhysProof.Algebra.LieGroup.CompactSimple
 import PhysProof.Algebra.LieGroup.Representations

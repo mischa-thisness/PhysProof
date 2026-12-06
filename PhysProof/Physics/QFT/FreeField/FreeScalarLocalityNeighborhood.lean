@@ -1,4 +1,5 @@
 import PhysProof.Physics.QFT.FreeField.FreeScalarTubeBoundaryGluing
+import Mathlib.Analysis.Complex.TaylorSeries
 
 /-!
 # Actual locality neighborhoods and directional Cauchy data

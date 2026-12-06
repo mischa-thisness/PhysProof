@@ -581,7 +581,8 @@ a higher universe level than `α`.
   isFast := true
   test declName := do
     if [(`PhysProof.LocalAlgebraNet), (`PhysProof.HKTheory),
-        (`TrianglePattern.TriangleFamily)].contains declName then return none
+        (`TrianglePattern.TriangleFamily),
+        (`BanachStarCategory), (`CStarCategory)].contains declName then return none
     if ← Batteries.Tactic.Lint.isAutoDecl declName then return none
     let bad := badParams (univParamsGrouped (← getConstInfo declName).type declName).toArray
     if bad.isEmpty then return none

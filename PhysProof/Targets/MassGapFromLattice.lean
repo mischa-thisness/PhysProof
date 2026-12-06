@@ -196,7 +196,9 @@ limit under asymptotic freedom is not proved here and has not been resolved even
 paper.
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Analysis.CStarAlgebra.Module.Constructions
+import Mathlib.MeasureTheory.Function.L2Space
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Physics.QFT.Axioms.OsterwalderSchrader
 import PhysProof.Physics.QFT.Axioms.Reconstruction

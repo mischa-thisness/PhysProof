@@ -2,8 +2,8 @@
 
 Standalone Lean 4 + Mathlib formalization of mathematical physics, quantum information, and computational metatheory, with kernel-checked axiom and headline-scope ledgers.
 
-- **Toolchain:** `leanprover/lean4:v4.36.0-rc2`
-- **Modules:** **1,372** Lean modules under `PhysProof/` (+ root `PhysProof.lean`) + **53** vendored modules under `vendor/lean-quantuminfo/`
+- **Toolchain:** `leanprover/lean4:v4.36.0`
+- **Modules:** **1,602** Lean modules under `PhysProof/` (+ root `PhysProof.lean`) + **53** vendored modules under `vendor/lean-quantuminfo/`
 - **Live Observatory & Honest Axiom/Sorry Ledger:** [physproof.thisness.us](https://physproof.thisness.us)
 - **Machine-Readable Manifest (v0.4):** [formalization.yaml](formalization.yaml)
 

@@ -125,6 +125,7 @@ import PhysProof.Physics.QFT.Axioms.OsterwalderSchrader
 import PhysProof.ThirdParty.DeepMind.QuantumSpinKMS.ThermodynamicLimit
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Algebra.Order.Field.GeomSum
 import Mathlib.Order.Filter.AtTopBot.Basic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel

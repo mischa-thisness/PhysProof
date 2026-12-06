@@ -304,7 +304,11 @@ This module does not establish an experimental validation of the free model.
 import PhysProof.Physics.QFT.FreeField.ScalarMassShell
 import PhysProof.Physics.QFT.FreeField.PauliJordanCausalSupport
 import PhysProof.Physics.QFT.FreeField.ScalarJointSpectralConstruction
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Analysis.CStarAlgebra.Module.Constructions
+import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.RingTheory.SimpleRing.Principal
 import PhysProof.Physics.QFT.FreeField.FockSpace
 import PhysProof.Physics.QFT.FreeField.FockCyclicity
 import PhysProof.Physics.QFT.FreeField.FockImplementerRigidity

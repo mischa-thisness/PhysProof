@@ -115,7 +115,13 @@ PAPER: Georgi & Glashow (1974); Langacker §4.2
   doi: 10.1103/PhysRevLett.32.438
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.RingTheory.SimpleRing.Principal
 import PhysProof.Physics.GUT.StandardModelGroup
 import PhysProof.Physics.GUT.GeorgiGlashow
 import PhysProof.Algebra.LieGroup.Representations

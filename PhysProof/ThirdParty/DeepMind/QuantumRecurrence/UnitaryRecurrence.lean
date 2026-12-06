@@ -3,7 +3,7 @@ Copyright 2026 Google LLC
 Licensed under the Apache License, Version 2.0 (see LICENSES/Apache-2.0.txt).
 Ported from google-deepmind/formal-papers-2026 at commit 18792c65c1a00793f457747d168fb4eef3dd5513
 (arxiv/2601.10409/Papers/arxiv_2601_10409/UnitaryRecurrence.lean).
-Modifications: rewrote `PaperLib.*` and `Papers.*` imports/namespaces to `PhysProof.ThirdParty.DeepMind.*`.
+Modifications: rewrote `PaperLib.*` and `Papers.*` imports/namespaces to `PhysProof.ThirdParty.DeepMind.*`; updated `DaySo` `Matrix.traceNorm*` calls to `Matrix.nuclearNorm*`.
 -/
 
 module
@@ -34,7 +34,7 @@ This module formalizes Section II of the Supplemental Material ("Recurrence for 
 space of unitary channels", `PRL_supplement.tex:38-133`) of Marcin Kotowski and Michał Oszmaniec,
 *"Tight bounds on recurrence time in closed quantum systems"* (`arXiv:2601.10409v3`) on canonical
 CPTP channels (`QuantumInformation.IsQuantumChannel`) with the Kitaev–Watrous diamond norm
-`channelDiamondNorm` (`QuantumInformation.blockLift` + `Matrix.traceNorm`), under standard Lean
+`channelDiamondNorm` (`QuantumInformation.blockLift` + `Matrix.nuclearNorm`), under standard Lean
 axioms:
 
 1. **Canonical CPTP channels and diamond norm**: `QuantumChannelSpace d` (`MetricSpace` via
@@ -74,7 +74,7 @@ General Hermitian Hamiltonian evolution and general-`H` Theorem S1 live in
 ## Formalization notes
 
 * Canonical CPTP channels and the Kitaev–Watrous diamond norm are formalized using
-  `QuantumInformation.IsQuantumChannel`, `QuantumInformation.blockLift`, and `Matrix.traceNorm`
+  `QuantumInformation.IsQuantumChannel`, `QuantumInformation.blockLift`, and `Matrix.nuclearNorm`
   (`channelDiamondNorm`) because `PaperLib.Analysis.OperatorSpace.Choi` does not currently
   compile against `TauCeti` `v4.36.0`.
 -/
@@ -134,16 +134,16 @@ section CanonicalChannels
 variable {d : ℕ}
 
 private lemma traceNorm_eq_schattenNorm_one {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
-    (A : Matrix ι κ ℂ) : A.traceNorm = Matrix.schattenNorm 1 A := by
-  rw [Matrix.traceNorm_eq_sum_singularValues, Matrix.schattenNorm_one]
+    (A : Matrix ι κ ℂ) : A.nuclearNorm = Matrix.schattenNorm 1 A := by
+  rw [Matrix.nuclearNorm_eq_sum_singularValues, Matrix.schattenNorm_one]
 private lemma traceNorm_sum_le {ι m n : Type*} [Fintype m] [Fintype n] (s : Finset ι)
-    (f : ι → Matrix m n ℂ) : (∑ i ∈ s, f i).traceNorm ≤ ∑ i ∈ s, (f i).traceNorm := by
+    (f : ι → Matrix m n ℂ) : (∑ i ∈ s, f i).nuclearNorm ≤ ∑ i ∈ s, (f i).nuclearNorm := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert a s ha ih =>
     rw [Finset.sum_insert ha,
-      Finset.sum_insert ha]; exact (Matrix.traceNorm_add_le _ _).trans (by gcongr)
+      Finset.sum_insert ha]; exact (Matrix.nuclearNorm_add_le _ _).trans (by gcongr)
 private lemma matrix_eq_sum_single {m : Type*} [Fintype m] [DecidableEq m] (X : Matrix m m ℂ) :
     X = ∑ a : m, ∑ b : m, X a b • Matrix.single a b (1 : ℂ) := by
   ext i j; simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.single_apply,
@@ -151,7 +151,7 @@ private lemma matrix_eq_sum_single {m : Type*} [Fintype m] [DecidableEq m] (X : 
   rw [Finset.sum_eq_single i (fun a _ ha ↦ Finset.sum_eq_zero fun b _ ↦ by simp [ha]) (by simp),
     Finset.sum_eq_single j (fun b _ hb ↦ by simp [hb]) (by simp)]; simp
 private lemma traceNorm_single_one_le {m : Type*} [Fintype m] [DecidableEq m] (a b : m) :
-    (Matrix.single a b (1 : ℂ)).traceNorm ≤ 1 := by
+    (Matrix.single a b (1 : ℂ)).nuclearNorm ≤ 1 := by
   obtain ⟨B, hB, htr⟩ := Matrix.exists_opNorm_le_one_trace_conjTranspose_mul_eq
     (Matrix.single a b (1 : ℂ))
   have htr_val : (Bᴴ * Matrix.single a b (1 : ℂ)).trace = star (B a b) := by
@@ -232,36 +232,36 @@ theorem QuantumChannelSpace.comp_def (Ψ Φ : QuantumChannelSpace d) :
 
 /-- The canonical Kitaev–Watrous diamond norm `‖Φ‖_⋄ = sup_{‖X‖₁ ≤ 1} ‖(id_d ⊗ Φ)(X)‖₁` on linear
 superoperators `Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ`, defined via
-`QuantumInformation.blockLift` and `Matrix.traceNorm`. -/
+`QuantumInformation.blockLift` and `Matrix.nuclearNorm`. -/
 noncomputable def channelDiamondNorm
     (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ) : ℝ :=
   sSup { r : ℝ | ∃ X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ,
-    X.traceNorm ≤ 1 ∧ r = (QuantumInformation.blockLift (Fin d) Φ X).traceNorm }
+    X.nuclearNorm ≤ 1 ∧ r = (QuantumInformation.blockLift (Fin d) Φ X).nuclearNorm }
 theorem channelDiamondNorm_def
     (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ) :
     channelDiamondNorm Φ = sSup { r : ℝ | ∃ X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ,
-      X.traceNorm ≤ 1 ∧ r = (QuantumInformation.blockLift (Fin d) Φ X).traceNorm } := by rfl
+      X.nuclearNorm ≤ 1 ∧ r = (QuantumInformation.blockLift (Fin d) Φ X).nuclearNorm } := by rfl
 theorem bddAbove_channelDiamondNorm_set
     (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ) :
     BddAbove { r : ℝ | ∃ X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ,
-      X.traceNorm ≤ 1 ∧ r = (QuantumInformation.blockLift (Fin d) Φ X).traceNorm } := by
+      X.nuclearNorm ≤ 1 ∧ r = (QuantumInformation.blockLift (Fin d) Φ X).nuclearNorm } := by
   refine ⟨∑ p : Fin d × Fin d, ∑ q : Fin d × Fin d,
-    (QuantumInformation.blockLift (Fin d) Φ (Matrix.single p q (1 : ℂ))).traceNorm, ?_⟩
-  rintro r ⟨X, hX, rfl⟩; change (blockLiftLin (Fin d) Φ X).traceNorm ≤ _
+    (QuantumInformation.blockLift (Fin d) Φ (Matrix.single p q (1 : ℂ))).nuclearNorm, ?_⟩
+  rintro r ⟨X, hX, rfl⟩; change (blockLiftLin (Fin d) Φ X).nuclearNorm ≤ _
   conv_lhs => rw [matrix_eq_sum_single X]
   rw [map_sum]; refine (traceNorm_sum_le Finset.univ _).trans (Finset.sum_le_sum fun p _ ↦ ?_)
   rw [map_sum]; refine (traceNorm_sum_le Finset.univ _).trans (Finset.sum_le_sum fun q _ ↦ ?_)
-  rw [map_smul, Matrix.traceNorm_smul]
-  exact mul_le_of_le_one_left (Matrix.traceNorm_nonneg _)
+  rw [map_smul, Matrix.nuclearNorm_smul]
+  exact mul_le_of_le_one_left (Matrix.nuclearNorm_nonneg _)
     ((Matrix.norm_apply_le_l2_opNorm X p q).trans <|
       (Matrix.l2_opNorm_le_schattenNorm (by norm_num) X).trans <|
         (traceNorm_eq_schattenNorm_one X).symm.trans_le hX)
 theorem channelDiamondNorm_nonneg (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ) :
-    0 ≤ channelDiamondNorm Φ := Real.sSup_nonneg fun _ ⟨_, _, hr⟩ ↦ hr ▸ Matrix.traceNorm_nonneg _
+    0 ≤ channelDiamondNorm Φ := Real.sSup_nonneg fun _ ⟨_, _, hr⟩ ↦ hr ▸ Matrix.nuclearNorm_nonneg _
 theorem traceNorm_blockLift_le_channelDiamondNorm
     (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ)
-    {X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ} (hX : X.traceNorm ≤ 1) :
-    (QuantumInformation.blockLift (Fin d) Φ X).traceNorm ≤ channelDiamondNorm Φ :=
+    {X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ} (hX : X.nuclearNorm ≤ 1) :
+    (QuantumInformation.blockLift (Fin d) Φ X).nuclearNorm ≤ channelDiamondNorm Φ :=
   le_csSup (bddAbove_channelDiamondNorm_set Φ) ⟨X, hX, rfl⟩
 @[simp] theorem channelDiamondNorm_zero :
     channelDiamondNorm (0 : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ) = 0 := by
@@ -269,15 +269,15 @@ theorem traceNorm_blockLift_le_channelDiamondNorm
   rw [channelDiamondNorm_def]; exact Real.sSup_le (fun _ ⟨_, _, hr⟩ ↦ by simp [hr]) le_rfl
 theorem channelDiamondNorm_neg (Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ) :
     channelDiamondNorm (-Φ) = channelDiamondNorm Φ := by
-  simp only [channelDiamondNorm_def, blockLift_neg_map, Matrix.traceNorm_neg]
+  simp only [channelDiamondNorm_def, blockLift_neg_map, Matrix.nuclearNorm_neg]
 theorem channelDiamondNorm_add_le
     (Φ Ψ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ) :
     channelDiamondNorm (Φ + Ψ) ≤ channelDiamondNorm Φ + channelDiamondNorm Ψ := by
   rw [channelDiamondNorm_def]
   refine csSup_le ⟨0, 0, by simp, by
-    change 0 = (blockLiftLin (Fin d) (Φ + Ψ) 0).traceNorm; simp⟩ ?_
+    change 0 = (blockLiftLin (Fin d) (Φ + Ψ) 0).nuclearNorm; simp⟩ ?_
   rintro r ⟨X, hX, rfl⟩; rw [QuantumInformation.blockLift_add]
-  exact (Matrix.traceNorm_add_le _ _).trans (add_le_add
+  exact (Matrix.nuclearNorm_add_le _ _).trans (add_le_add
     (traceNorm_blockLift_le_channelDiamondNorm Φ hX)
       (traceNorm_blockLift_le_channelDiamondNorm Ψ hX))
 theorem channelDiamondNorm_eq_zero_iff
@@ -290,9 +290,9 @@ theorem channelDiamondNorm_eq_zero_iff
     have hsingle : ∀ i j : Fin d, Φ (Matrix.single i j (1 : ℂ)) = 0 := fun i j ↦ by
       let E : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ := Matrix.single (k₀, i) (k₀, j) (1 : ℂ)
       have hlift0 : QuantumInformation.blockLift (Fin d) Φ E = 0 :=
-        Matrix.traceNorm_eq_zero_iff.mp (le_antisymm
+        Matrix.nuclearNorm_eq_zero_iff.mp (le_antisymm
           ((traceNorm_blockLift_le_channelDiamondNorm Φ
-            (traceNorm_single_one_le (k₀, i) (k₀, j))).trans_eq h0) (Matrix.traceNorm_nonneg _))
+            (traceNorm_single_one_le (k₀, i) (k₀, j))).trans_eq h0) (Matrix.nuclearNorm_nonneg _))
       ext a b
       have hblk : (Matrix.of fun x y : Fin d ↦ E (k₀, x) (k₀, y)) = Matrix.single i j (1 : ℂ) := by
         ext x y; simp [E, Matrix.single_apply]
@@ -375,12 +375,12 @@ theorem channelDiamondNorm_comp_unitary_left (U : Matrix.unitaryGroup (Fin d) �
       one_kronecker_mem_unitaryGroup U.2⟩
   have htn : ∀ X, (QuantumInformation.blockLift (Fin d)
         ((QuantumInformation.krausConjLinearMap (U : Matrix (Fin d) (Fin d) ℂ)).comp Δ)
-        X).traceNorm = (QuantumInformation.blockLift (Fin d) Δ X).traceNorm := fun X ↦ by
+        X).nuclearNorm = (QuantumInformation.blockLift (Fin d) Δ X).nuclearNorm := fun X ↦ by
     rw [QuantumInformation.blockLift_comp, blockLift_krausConjLinearMap]
     change ((W : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) *
       QuantumInformation.blockLift (Fin d) Δ X *
-      (W⁻¹ : Matrix.unitaryGroup (Fin d × Fin d) ℂ)).traceNorm = _
-    rw [Matrix.traceNorm_mul_unitary, Matrix.traceNorm_unitary_mul]
+      (W⁻¹ : Matrix.unitaryGroup (Fin d × Fin d) ℂ)).nuclearNorm = _
+    rw [Matrix.nuclearNorm_mul_unitary, Matrix.nuclearNorm_unitary_mul]
   simp only [channelDiamondNorm_def, htn]
 
 /-- Right composition with a unitary conjugation channel preserves `channelDiamondNorm`. -/
@@ -397,15 +397,15 @@ theorem channelDiamondNorm_comp_unitary_right (U : Matrix.unitaryGroup (Fin d) �
     simpa [Wm, Wmi, Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp W.2
   rw [channelDiamondNorm_def, channelDiamondNorm_def]; congr 1; ext r; constructor
   · rintro ⟨X, hX, rfl⟩
-    refine ⟨Wm * X * Wmi, by rwa [Matrix.traceNorm_mul_unitary, Matrix.traceNorm_unitary_mul],
+    refine ⟨Wm * X * Wmi, by rwa [Matrix.nuclearNorm_mul_unitary, Matrix.nuclearNorm_unitary_mul],
       by rw [QuantumInformation.blockLift_comp, blockLift_krausConjLinearMap]; rfl⟩
   · rintro ⟨Y, hY, rfl⟩
-    refine ⟨Wmi * Y * Wm, by rwa [Matrix.traceNorm_mul_unitary, Matrix.traceNorm_unitary_mul], ?_⟩
+    refine ⟨Wmi * Y * Wm, by rwa [Matrix.nuclearNorm_mul_unitary, Matrix.nuclearNorm_unitary_mul], ?_⟩
     rw [QuantumInformation.blockLift_comp, blockLift_krausConjLinearMap]
     have hWX : Wm * (Wmi * Y * Wm) * Wmi = Y := by
       simp only [← Matrix.mul_assoc]; rw [h1, one_mul, Matrix.mul_assoc, h1, mul_one]
-    change (QuantumInformation.blockLift (Fin d) Δ Y).traceNorm =
-      (QuantumInformation.blockLift (Fin d) Δ (Wm * (Wmi * Y * Wm) * Wmi)).traceNorm
+    change (QuantumInformation.blockLift (Fin d) Δ Y).nuclearNorm =
+      (QuantumInformation.blockLift (Fin d) Δ (Wm * (Wmi * Y * Wm) * Wmi)).nuclearNorm
     rw [hWX]
 
 /-- Left composition with a unitary channel preserves distance on `QuantumChannelSpace d`. -/
@@ -776,7 +776,7 @@ private lemma traceNorm_blockLift_diagonalUnitary_sub_pure (u v : Fin d → ℝ)
     (QuantumInformation.blockLift (Fin d)
         (QuantumInformation.krausConjLinearMap (diagonalUnitaryMatrix u) -
           QuantumInformation.krausConjLinearMap (diagonalUnitaryMatrix v))
-        ((pureStateMatrix Ψ).submatrix (ancillaCoordEquiv d) (ancillaCoordEquiv d))).traceNorm =
+        ((pureStateMatrix Ψ).submatrix (ancillaCoordEquiv d) (ancillaCoordEquiv d))).nuclearNorm =
       2 * pureTraceDist (ancillaUnitaryPhaseAct u Ψ) (ancillaUnitaryPhaseAct v Ψ) := by
   rw [blockLift_sub_map, blockLift_diagonalUnitary_pureStateMatrix u Ψ,
     blockLift_diagonalUnitary_pureStateMatrix v Ψ,
@@ -787,19 +787,19 @@ private lemma traceNorm_blockLift_diagonalUnitary_sub_pure (u v : Fin d → ℝ)
       (pureStateMatrix (ancillaUnitaryPhaseAct u Ψ) -
         pureStateMatrix (ancillaUnitaryPhaseAct v Ψ)).submatrix
         (ancillaCoordEquiv d) (ancillaCoordEquiv d) by ext; simp,
-    Matrix.traceNorm_submatrix_equiv (ancillaCoordEquiv d) (ancillaCoordEquiv d)]
+    Matrix.nuclearNorm_submatrix_equiv (ancillaCoordEquiv d) (ancillaCoordEquiv d)]
   linarith [pureTraceDist_eq_half_traceNorm (isPureStateVec_ancillaUnitaryPhaseAct (u := u) hΨ)
     (isPureStateVec_ancillaUnitaryPhaseAct (u := v) hΨ)]
 
 private lemma traceNorm_submatrix_pureStateMatrix {Ψ : EuclideanSpace ℂ (Fin (d * d))}
     (hΨ : IsPureStateVec Ψ) :
-    ((pureStateMatrix Ψ).submatrix (ancillaCoordEquiv d) (ancillaCoordEquiv d)).traceNorm = 1 := by
-  rw [Matrix.traceNorm_submatrix_equiv (ancillaCoordEquiv d) (ancillaCoordEquiv d)]
+    ((pureStateMatrix Ψ).submatrix (ancillaCoordEquiv d) (ancillaCoordEquiv d)).nuclearNorm = 1 := by
+  rw [Matrix.nuclearNorm_submatrix_equiv (ancillaCoordEquiv d) (ancillaCoordEquiv d)]
   have hpsd : (pureStateMatrix Ψ).PosSemidef := by
     rw [show pureStateMatrix Ψ = Matrix.vecMulVec Ψ.ofLp (star Ψ.ofLp) by
       ext i j; simp [pureStateMatrix_apply, Matrix.vecMulVec_apply]]
     exact Matrix.posSemidef_vecMulVec_self_star Ψ.ofLp
-  rw [hpsd.traceNorm_eq_re_trace, hΨ.trace_pureStateMatrix]; simp
+  rw [hpsd.nuclearNorm_eq_re_trace, hΨ.trace_pureStateMatrix]; simp
 
 private lemma norm_add_real_mul_sq (z d_z : ℂ) (t : ℝ) :
     ‖z + (t : ℂ) * d_z‖ ^ 2 = ‖z‖ ^ 2 + 2 * t * (z * star d_z).re + t ^ 2 * ‖d_z‖ ^ 2 := by
@@ -898,13 +898,13 @@ theorem traceNorm_blockLift_diagonalUnitary_sub_le {κ : Type*} [Fintype κ]
     (u v : Fin d → ℝ) (X : Matrix (κ × Fin d) (κ × Fin d) ℂ) :
     (QuantumInformation.blockLift κ
         (QuantumInformation.krausConjLinearMap (diagonalUnitaryMatrix u) -
-          QuantumInformation.krausConjLinearMap (diagonalUnitaryMatrix v)) X).traceNorm ≤
-      unitaryDiamondDist u v * X.traceNorm := by
+          QuantumInformation.krausConjLinearMap (diagonalUnitaryMatrix v)) X).nuclearNorm ≤
+      unitaryDiamondDist u v * X.nuclearNorm := by
   classical
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · have : IsEmpty (κ × Fin 0) := ⟨fun p ↦ Fin.elim0 p.2⟩
-    rw [Matrix.traceNorm_isEmpty]
-    exact mul_nonneg (unitaryDiamondDist_nonneg u v) (Matrix.traceNorm_nonneg X)
+    rw [Matrix.nuclearNorm_isEmpty]
+    exact mul_nonneg (unitaryDiamondDist_nonneg u v) (Matrix.nuclearNorm_nonneg X)
   · obtain ⟨z₀, r, hr_nn, h2r_le, hball⟩ := exists_center_ball_phase hd u v
     let Wu : Matrix (κ × Fin d) (κ × Fin d) ℂ := (1 : Matrix κ κ ℂ) ⊗ₖ diagonalUnitaryMatrix u
     let Wv : Matrix (κ × Fin d) (κ × Fin d) ℂ := (1 : Matrix κ κ ℂ) ⊗ₖ diagonalUnitaryMatrix v
@@ -968,14 +968,14 @@ theorem traceNorm_blockLift_diagonalUnitary_sub_le {κ : Type*} [Fintype κ]
         ((mul_le_mul hW_sub_norm hB'_norm (norm_nonneg _) hr_nn).trans (mul_one r).le)
       exact (norm_mul_le _ _).trans
         ((mul_le_mul hWH_norm (norm_sub_le _ _) (norm_nonneg _) zero_le_one).trans (by linarith))
-    calc M.traceNorm = ‖(Cᴴ * X).trace‖ := by
+    calc M.nuclearNorm = ‖(Cᴴ * X).trace‖ := by
           rw [traceNorm_eq_schattenNorm_one, ← htr_eq, hB_tr, RCLike.norm_ofReal,
             abs_of_nonneg (Matrix.schattenNorm_nonneg 1 M)]
-      _ ≤ ‖C‖ * X.traceNorm := by
+      _ ≤ ‖C‖ * X.nuclearNorm := by
           rw [traceNorm_eq_schattenNorm_one]
           exact Matrix.norm_trace_conjTranspose_mul_le_opNorm_mul_schattenNorm_one C X
-      _ ≤ unitaryDiamondDist u v * X.traceNorm :=
-          mul_le_mul_of_nonneg_right (hC_norm.trans h2r_le) (Matrix.traceNorm_nonneg X)
+      _ ≤ unitaryDiamondDist u v * X.nuclearNorm :=
+          mul_le_mul_of_nonneg_right (hC_norm.trans h2r_le) (Matrix.nuclearNorm_nonneg X)
 
 /-- For diagonal unitary channels, ancilla stabilization on pure states does not increase
 distinguishability: `ancillaUnitaryDiamondDist u v = unitaryDiamondDist u v`. -/
@@ -1062,7 +1062,7 @@ theorem channelDiamondNorm_diagonalUnitary_sub_eq_ancillaUnitaryDiamondDist (u v
         (traceNorm_submatrix_pureStateMatrix Ψ.2).le)
     rw [channelDiamondNorm_def]
     refine csSup_le ⟨0, 0, by simp, by
-      change 0 = (blockLiftLin (Fin d) Φ 0).traceNorm; simp⟩ ?_
+      change 0 = (blockLiftLin (Fin d) Φ 0).nuclearNorm; simp⟩ ?_
     rintro r ⟨X, hX, rfl⟩; rw [ancillaUnitaryDiamondDist_eq_unitaryDiamondDist]
     exact (traceNorm_blockLift_diagonalUnitary_sub_le u v X).trans
       (mul_le_of_le_one_right (unitaryDiamondDist_nonneg u v) hX)
@@ -1117,7 +1117,7 @@ private lemma traceNorm_blockLift_le_of_isQuantumChannel
     {Φ : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ}
     (hΦ : QuantumInformation.IsQuantumChannel Φ)
     (X : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    (QuantumInformation.blockLift (Fin d) Φ X).traceNorm ≤ X.traceNorm := by
+    (QuantumInformation.blockLift (Fin d) Φ X).nuclearNorm ≤ X.nuclearNorm := by
   let Ψ := blockLiftLin (Fin d) Φ
   have hpos : Matrix.IsPositiveLinearMap Ψ := fun A hA ↦
     (QuantumInformation.isCPMap_iff.mp hΦ.isCPMap) d A hA
@@ -1203,7 +1203,7 @@ theorem continuous_diagonalChannelFlow (lam : Fin d → ℝ) (Φ₀ : QuantumCha
           ext X i j; simp [diagonalChannelFlow_coe, Us, Ut, LinearMap.sub_apply,
             LinearMap.comp_apply], channelDiamondNorm_def]
       refine csSup_le ⟨0, 0, by simp, by
-        change 0 = (blockLiftLin (Fin d) ((Us.1 - Ut.1).comp Φ₀.1) 0).traceNorm; simp⟩ ?_
+        change 0 = (blockLiftLin (Fin d) ((Us.1 - Ut.1).comp Φ₀.1) 0).nuclearNorm; simp⟩ ?_
       rintro r ⟨X, hX, rfl⟩; rw [QuantumInformation.blockLift_comp]
       exact (traceNorm_blockLift_diagonalUnitary_sub_le (fun k ↦ lam k * s)
         (fun k ↦ lam k * t) _).trans (mul_le_of_le_one_right (unitaryDiamondDist_nonneg _ _)

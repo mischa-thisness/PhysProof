@@ -153,7 +153,11 @@ PAPER: [Streater & Wightman, PCT, Spin and Statistics, and All That; Haag, Local
 PAPER: Jaffe & Witten, Clay Problem Statement (non-triviality requirement)
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Algebra.Lie.Basic
+import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Physics.QFT.Axioms.OsterwalderSchrader
 import PhysProof.Physics.QFT.Axioms.Reconstruction

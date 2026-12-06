@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.LinearAlgebra.UnitaryGroup
 import PhysProof.Physics.GUT.ElectroweakHiggs
 import PhysProof.Validation.ParticlePhysics.TopQuarkTest
 import PhysProof.Validation.ParticlePhysics.QuarkMassTest

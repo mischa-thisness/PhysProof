@@ -10,32 +10,32 @@ phase: 0
 difficulty: easy
 blocks:
 blockedBy: mathlib_debt, degenerate_statements
-desc: 3-stratum ledger of the 91 live axiom names (14 + 57 + 20). The root build compares it with the environment in both directions.
-relevance: Lists every live `axiom` declared in a PhysProof module; `assert_live_axiom_inventory_matches_env`, run in PhysProof.lean, fails the root build on any mismatch (91 == 91 today).
+desc: 3-stratum ledger of the 79 live axiom names (13 + 54 + 12) plus the empty vendored axiom stratum (0). The root build compares both with the environment in both directions.
+relevance: Lists every live `axiom` declared in a PhysProof module; `assert_live_axiom_inventory_matches_env`, run in PhysProof.lean, fails the root build on any mismatch (79 == 79 today; vendored 0 == 0).
 diffRationale: Pure-kernel decidable ledger arithmetic, disjointness proofs, and Meta env checks.
 ref: PhysProof/Axioms/MathLibDebt.lean; PhysProof/Axioms/DegenerateStatements.lean
 ---
 # Complete Live Axiom Inventory
 
-Kernel-checked partition of all 91 live `axiom` declarations in `PhysProof/`.
+Kernel-checked partition of all 79 live `axiom` declarations in `PhysProof/`.
 -/
 
 /- NARRATIVE
 `MathLibDebt.lean` tracks two historical registries: `mathlibDebtItems` (43 entries,
-split into 14 live `activeMathlibDebtItems` and 29 `retiredMathlibDebtItems`) and
-`frontierResearchItems` (59 entries, of which 57 remain live `axiom` declarations and
-2 have been retired to pure-kernel `theorem`s). Across the entire `PhysProof/` tree,
-however, 20 additional live `axiom` declarations stand outside both registries —
+split into 13 live `activeMathlibDebtItems` and 30 `retiredMathlibDebtItems`) and
+`frontierResearchItems` (59 entries, of which 54 remain live `axiom` declarations and
+5 have been retired to pure-kernel `theorem`s). Across the entire `PhysProof/` tree,
+however, 12 additional live `axiom` declarations stand outside both registries —
 spanning constructive QFT thermodynamic-limit and Osterwalder–Schrader debt, compact
-Lie/GUT structure and embedding axioms, the private Gribov gauge-fixing obstruction
-axiom, Lean4Lean metatheory soundness/adapter axioms, and pregeometry / quantum
-Darwinism axioms.
+Lie/GUT structure axioms, the private Gribov gauge-fixing obstruction axiom, remaining
+Lean4Lean metatheory soundness/falsifier axioms, and pregeometry / quantum Darwinism axioms.
 
-This module records those exact 20 declarations in `unlistedLiveAxiomItems` (both as a
+This module records those exact 12 declarations in `unlistedLiveAxiomItems` (both as a
 single canonical list and decomposed into five domain-typed category sublists), defines
-`frontierResearchAxiomNames` together with its 57/2 active-vs-retired split, assembles
-the 91-element `allLiveAxiomItems` ledger, and proves `Nodup`, exact cardinalities,
-category decomposition, and pairwise `List.Disjoint` theorems in pure kernel.
+`frontierResearchAxiomNames` together with its 54/5 active-vs-retired split, assembles
+the 79-element `allLiveAxiomItems` ledger, tracks the now-empty `vendoredLiveAxiomItems`
+stratum (`0`), and proves `Nodup`, exact cardinalities, category decomposition, and
+pairwise `List.Disjoint` theorems in pure kernel.
 -/
 
 import PhysProof.Axioms.MathLibDebt
@@ -49,9 +49,9 @@ import PhysProof.Util.AssertNativeCount
 /-!
 # Complete Live Axiom Inventory
 
-Kernel-checked partition of all 91 live `axiom` declarations in `PhysProof/` across
-`activeMathlibDebtItems` (14), `activeFrontierResearchItems` (57), and
-`unlistedLiveAxiomItems` (20).
+Kernel-checked partition of all 79 live `axiom` declarations in `PhysProof/` across
+`activeMathlibDebtItems` (13), `activeFrontierResearchItems` (54), and
+`unlistedLiveAxiomItems` (12), together with `vendoredLiveAxiomItems` (0).
 -/
 
 /-!
@@ -81,7 +81,7 @@ in the module was changed.
 
 namespace PhysProof.Axioms
 
-/-! ## 1. Categorized Unlisted Live Axioms (20 total) -/
+/-! ## 1. Categorized Unlisted Live Axioms (12 total) -/
 
 /-- Constructive QFT and Osterwalder–Schrader axioms not listed in
 `activeMathlibDebtItems` or `frontierResearchItems` (3 items). -/
@@ -97,14 +97,12 @@ def constructiveQftUnlistedAxioms : List String :=
       -- Infinite-volume Schwinger temperedness bound (also in degenerateStatementItems).
   ]
 
-/-- Lie-group classification and GUT subgroup-inclusion axioms not listed in
-`activeMathlibDebtItems` or `frontierResearchItems` (2 items; `inclSU5_Spin10` and
-`inclPS_Spin10` became concrete definitions on 2026-11-14). -/
+/-- Lie-group classification axiom not listed in
+`activeMathlibDebtItems` or `frontierResearchItems` (1 item; `inclSU5_Spin10` and
+`inclPS_Spin10` became concrete definitions on 2026-11-14, and
+`KillingFormNegativeDefinite.placeholder` was retired to a pure-kernel theorem in 2026-12). -/
 def lieGutUnlistedAxioms : List String :=
-  [ "KillingFormNegativeDefinite.placeholder",
-      -- PhysProof/Algebra/LieGroup/CompactSimple.lean:320
-      -- Negative-definiteness of the Killing form on compact semisimple Lie algebras.
-    "compact_simple_classification",
+  [ "compact_simple_classification"
       -- PhysProof/Algebra/LieGroup/CompactSimple.lean:854
       -- Cartan–Killing classification witness (also in degenerateStatementItems).
   ]
@@ -117,36 +115,17 @@ def gaugePrivateUnlistedAxioms : List String :=
       -- Singer–Gribov topological obstruction to global continuous Coulomb gauge fixing.
   ]
 
-/-- Lean4Lean metatheory kernel-interface, adapter, and paper-§6 falsifier axioms
-not listed in `activeMathlibDebtItems` or `frontierResearchItems` (11 items). -/
+/-- Lean4Lean metatheory soundness and paper-§6 falsifier axioms not listed in
+`activeMathlibDebtItems` or `frontierResearchItems` (4 items; `IsDefEq`,
+`IsDefEq.{closedN',weakN,isType}`, and `{closedN',weakN,isType}_through_adapter`
+were retired via the ported Lean4Lean kernel in 2026-12). -/
 def metatheoryUnlistedAxioms : List String :=
-  [ "IsDefEq",
-      -- PhysProof/Foundations/Metatheory/Soundness.lean:201
-      -- Abstract definitional-equality relation of the Lean4Lean kernel model.
-    "IsDefEq.closedN'",
-      -- PhysProof/Foundations/Metatheory/Soundness.lean:225
-      -- Closedness under context bound for definitional equality.
-    "IsDefEq.weakN",
-      -- PhysProof/Foundations/Metatheory/Soundness.lean:250
-      -- Weakening preservation for definitional equality.
-    "IsDefEq.isType",
-      -- PhysProof/Foundations/Metatheory/Soundness.lean:267
-      -- Well-typedness of sides of a definitional equality judgment.
-    "IsDefEq.uniq",
-      -- PhysProof/Foundations/Metatheory/Soundness.lean:301
+  [ "IsDefEq.uniq",
+      -- PhysProof/Foundations/Metatheory/Soundness.lean
       -- Type uniqueness up to definitional equality.
     "typeCheck_sound",
-      -- PhysProof/Foundations/Metatheory/Soundness.lean:355
+      -- PhysProof/Foundations/Metatheory/Soundness.lean
       -- Soundness of fuel-bounded `typeCheck` (also in degenerateStatementItems).
-    "closedN'_through_adapter",
-      -- PhysProof/Foundations/Metatheory/Lean4LeanAdapter.lean:298
-      -- Transport of `closedN'` across the Lean4Lean AST adapter.
-    "weakN_through_adapter",
-      -- PhysProof/Foundations/Metatheory/Lean4LeanAdapter.lean:314
-      -- Transport of `weakN` across the Lean4Lean AST adapter.
-    "isType_through_adapter",
-      -- PhysProof/Foundations/Metatheory/Lean4LeanAdapter.lean:330
-      -- Transport of `isType` across the Lean4Lean AST adapter.
     "correspondence_falsifier_specified_to_H1",
       -- PhysProof/Foundations/Metatheory/SheafOfSorries.lean:392
       -- Paper-§6 sheaf-of-sorries boundary witness at level H1.
@@ -169,28 +148,20 @@ def foundationsUnlistedAxioms : List String :=
       -- Horodecki–Korbicz–Horodecki theorem: strong quantum Darwinism implies approximate SBS.
   ]
 
-/-- The exact 20 live `axiom` declarations in `PhysProof/**/*.lean` that appear in
+/-- The exact 12 live `axiom` declarations in `PhysProof/**/*.lean` that appear in
 neither `activeMathlibDebtItems` nor `frontierResearchItems`. -/
 def unlistedLiveAxiomItems : List String :=
   [ -- Constructive QFT / OS Hamiltonian (3)
     "OSHamiltonian_axiom",
     "mathlib_debt_limit_cluster_decomposition",
     "mathlib_debt_limit_temperedness",
-    -- Lie groups & GUT embeddings (2)
-    "KillingFormNegativeDefinite.placeholder",
+    -- Lie groups & GUT (1)
     "compact_simple_classification",
     -- Private fiber-bundle / gauge obstruction (1)
     "gribov_no_global_gauge_axiom",
-    -- Metatheory / Lean4Lean & SheafOfSorries (11)
-    "IsDefEq",
-    "IsDefEq.closedN'",
-    "IsDefEq.weakN",
-    "IsDefEq.isType",
+    -- Metatheory / Lean4Lean & SheafOfSorries (4)
     "IsDefEq.uniq",
     "typeCheck_sound",
-    "closedN'_through_adapter",
-    "weakN_through_adapter",
-    "isType_through_adapter",
     "correspondence_falsifier_specified_to_H1",
     "correspondence_falsifier_axiom_discharged_to_H2",
     -- Pregeometry & Quantum Darwinism (3)
@@ -204,25 +175,28 @@ def unlistedLiveAxiomCount : ℕ := unlistedLiveAxiomItems.length
 
 /-! ## 2. Frontier-Research Axiom Names & Active/Retired Split -/
 
-/-- Canonical name list of all `frontierResearchItems` entries (59 total: 57 live
-`axiom` declarations and 2 entries retired to pure-kernel `theorem`s). -/
+/-- Canonical name list of all `frontierResearchItems` entries (59 total: 54 live
+`axiom` declarations and 5 entries retired to pure-kernel `theorem`s). -/
 abbrev frontierResearchAxiomNames : List String := frontierResearchItems
 
-/-- The 2 entries in `frontierResearchItems` that have been retired from `axiom`
-to pure-kernel `theorem` declarations in-tree (`Sprinkling.lean:353` and
-`AnomalyCancellation.lean:358`). -/
+/-- The 5 entries in `frontierResearchItems` that have been retired from `axiom`
+to pure-kernel `theorem` declarations in-tree (`Sprinkling.lean`, `AnomalyCancellation.lean`,
+`SymmetryRecovery.lean`, `TensorNetwork.lean`, and `LCQFT.lean`). -/
 def retiredFrontierResearchItems : List String :=
   [ "MyrheimMeyer2dHolds.placeholder",
-    "Spin10SpinorAnomalyFreeHolds.placeholder" ]
+    "Spin10SpinorAnomalyFreeHolds.placeholder",
+    "WilsonActionClassicalLimitHolds.placeholder",
+    "IsPerfectHaPPY.placeholder",
+    "HasCauchySurfaceP.placeholder" ]
 
-/-- The 57 entries of `frontierResearchItems` that remain live `axiom` declarations. -/
+/-- The 54 entries of `frontierResearchItems` that remain live `axiom` declarations. -/
 def activeFrontierResearchItems : List String :=
   frontierResearchItems.filter (fun name => !retiredFrontierResearchItems.contains name)
 
-/-- Complete ledger of all 91 live `axiom` declarations across `PhysProof/**/*.lean`,
+/-- Complete ledger of all 79 live `axiom` declarations across `PhysProof/**/*.lean`,
 assembled as the disjoint concatenation of the three live strata:
-`activeMathlibDebtItems` (14) + `activeFrontierResearchItems` (57) +
-`unlistedLiveAxiomItems` (20) = 91. -/
+`activeMathlibDebtItems` (13) + `activeFrontierResearchItems` (54) +
+`unlistedLiveAxiomItems` (12) = 79. -/
 def allLiveAxiomItems : List String :=
   activeMathlibDebtItems ++ activeFrontierResearchItems ++ unlistedLiveAxiomItems
 
@@ -240,14 +214,14 @@ theorem unlistedLiveAxiomItems_eq_categories :
       foundationsUnlistedAxioms := by
   decide
 
-theorem unlistedLiveAxiomCount_eq : unlistedLiveAxiomCount = 20 := by
+theorem unlistedLiveAxiomCount_eq : unlistedLiveAxiomCount = 12 := by
   decide
 
 theorem unlistedLiveAxiomItems_category_lengths :
     constructiveQftUnlistedAxioms.length = 3 ∧
-    lieGutUnlistedAxioms.length = 2 ∧
+    lieGutUnlistedAxioms.length = 1 ∧
     gaugePrivateUnlistedAxioms.length = 1 ∧
-    metatheoryUnlistedAxioms.length = 11 ∧
+    metatheoryUnlistedAxioms.length = 4 ∧
     foundationsUnlistedAxioms.length = 3 := by
   decide
 
@@ -263,10 +237,10 @@ theorem frontierResearchAxiomNames_nodup : frontierResearchAxiomNames.Nodup := b
 theorem retiredFrontierResearchItems_nodup : retiredFrontierResearchItems.Nodup := by
   decide
 
-theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 57 := by
+theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 54 := by
   decide
 
-theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 2 := by
+theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 5 := by
   decide
 
 theorem retiredFrontierResearchItems_sub_frontier :
@@ -311,7 +285,7 @@ theorem disjoint_activeMathlibDebt_frontierResearch :
     List.Disjoint activeMathlibDebtItems frontierResearchAxiomNames := by
   rw [List.Disjoint]; decide
 
-theorem allLiveAxiomCount_eq : allLiveAxiomCount = 91 := by
+theorem allLiveAxiomCount_eq : allLiveAxiomCount = 79 := by
   decide
 
 theorem allLiveAxiomItems_nodup : allLiveAxiomItems.Nodup := by
@@ -502,7 +476,7 @@ private def verifyFullLiveAxiomInventorySync : Lean.Elab.Command.CommandElabM Un
        `PhysProof.*` axioms, found {envAxioms.size} (duplicates: {dupEnv.toList})"
 
 /-- Full two-sided environment equality check (invoke after `import PhysProof`): verifies
-exact bijection (`91 == 91`) between all non-`native_decide` `ConstantInfo.axiomInfo`
+exact bijection (`79 == 79`) between all non-`native_decide` `ConstantInfo.axiomInfo`
 constants under `PhysProof.*` (including `private axiom`s) and `allLiveAxiomItems`,
 checking each stratum (`activeMathlibDebtItems`, `activeFrontierResearchItems`,
 `unlistedLiveAxiomItems`) individually and confirming zero overlap with retired lists. -/
@@ -519,12 +493,13 @@ stratum from `allLiveAxiomItems`: the project did not write them and does not co
 among its own, but every vendored module is in the root import closure, so they are axioms
 of the built environment.
 
-* `sandwichedRenyiEntropy_DPI_ax` (`QuantumInfo/Finite/Entropy/DPI.lean`): the data
-  processing inequality for the sandwiched Rényi relative entropy, stated as an axiom
-  upstream beside the `sorry` proof of `sandwichedRenyiEntropy_DPI`.
+* `sandwichedRenyiEntropy_DPI_ax` (`QuantumInfo/Finite/Entropy/DPI.lean`) was retired to a
+  pure-kernel `theorem` in 2026-12 (Track B, via DeepMind `PaperLib` `PositiveDataProcessing`
+  and `SandwichedRenyi` + regularized spectral cutoffs), bringing the vendored axiom count
+  from `1` to `0`.
 
 Added in 2026-12 (audit COR-12): until then no inventory or gate listed it. -/
-def vendoredLiveAxiomItems : List String := ["sandwichedRenyiEntropy_DPI_ax"]
+def vendoredLiveAxiomItems : List String := []
 
 /-- The non-generated axioms declared in vendored modules (`ClassicalInfo.*`,
 `QuantumInfo.*`), by full user-facing name. -/

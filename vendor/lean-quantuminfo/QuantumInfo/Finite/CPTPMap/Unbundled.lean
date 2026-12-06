@@ -4,6 +4,7 @@ Released under MIT license as described in the file LICENSE.
 Authors: Alex Meiburg
 -/
 import QuantumInfo.Finite.CPTPMap.MatrixMap
+import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-! # Properties of Matrix Maps
 

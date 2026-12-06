@@ -21,6 +21,7 @@ import PhysProof.Linter
 import PhysProof.Analysis.UnboundedOperator.ClampedIntegral
 import PhysProof.Analysis.SpectralTheory.BorelSpectralMeasure
 import PhysProof.Analysis.Distribution.GraphRestrictionDensity
+import Mathlib.MeasureTheory.Measure.SeparableMeasure
 
 /-!
 # Positive Mass Shell, One-Particle Space, and Base Segal Field Infrastructure

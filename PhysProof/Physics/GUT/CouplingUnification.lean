@@ -130,7 +130,9 @@ PAPER: Langacker & Luo, "Implications of Precision Electroweak Experiments", PRD
   "Precision analysis of coupling unification with LEP data"
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Algebra.Order.Star.Rat
 import PhysProof.Physics.GUT.StandardModelGroup
 import PhysProof.Physics.GUT.GeorgiGlashow
 import PhysProof.Linter

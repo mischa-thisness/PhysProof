@@ -192,7 +192,20 @@ PAPER: [Folland, Quantum Field Theory: A Tourist Guide for Mathematicians](https
   url: https://bookstore.ams.org/surv-149
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Algebra.Ring.IsFormallyReal
+import Mathlib.Analysis.CStarAlgebra.Module.Constructions
+import Mathlib.Analysis.InnerProductSpace.Completion
+import Mathlib.Analysis.InnerProductSpace.TensorProduct
+import Mathlib.Analysis.InnerProductSpace.l2Space
+import Mathlib.Analysis.PSeries
+import Mathlib.LinearAlgebra.CliffordAlgebra.Contraction
+import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
+import Mathlib.LinearAlgebra.ExteriorPower.Pairing
+import Mathlib.LinearAlgebra.Matrix.Permanent
+import Mathlib.LinearAlgebra.TensorPower.Symmetric
+import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.RingTheory.SimpleRing.Principal
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Mathlib.PermanentPosSemidef
 import PhysProof.Mathlib.IteratedTensor

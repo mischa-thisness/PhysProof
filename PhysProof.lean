@@ -1306,6 +1306,16 @@ import PhysProof.Physics.Quantum.HermiteWhiteNoise
 import PhysProof.Physics.Quantum.PhaseCovariantCloning
 import PhysProof.Physics.Gravity.SchwarzschildPPN
 
+-- DeepMind formal-papers* Wave 1/2 integrations & parallel bridges (2026-12)
+-- Every remaining module under PhysProof/ThirdParty/DeepMind/* is transitively imported
+-- through the domain modules above plus these entrypoints (0 orphan modules).
+import PhysProof.Foundations.ConstructorTheory.ProcessTheoryBridge
+import PhysProof.ThirdParty.DeepMind.Lean4Lean
+import PhysProof.ThirdParty.DeepMind.Chaitin
+import PhysProof.ThirdParty.DeepMind.BCHZassenhaus.BCHDynkin
+import PhysProof.ThirdParty.DeepMind.BCHZassenhaus.Zassenhaus
+import PhysProof.ThirdParty.DeepMind.GaugePiThree.GaussConstraintSurface
+
 -- ============================================================
 -- WHOLE-PROJECT SOUNDNESS GUARD (session 788)
 --
@@ -1994,7 +2004,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 --   barePropField: catches bare Prop fields in structures via findBarePropFields (wired 2026-12)
 --   impossibleInstance: instances with uninferrable arguments — 3 known cases suppressed
 --   synTaut: syntactic tautologies (a = a) — 3 known cases suppressed
---   checkUnivs: bad universe levels in types — 3 known cases suppressed
+--   checkUnivs: bad universe levels in types — 5 known bundled-category/structure cases suppressed
 --   universeBumpWitness: catches Stacks-0780-style ∃ (T : Type (u + 1)) witnesses (0 errors)
 -- Known exceptions are suppressed with @[nolint linterName] at their definition site.
 -- Files using @[nolint sorryInDef/barePropField] must import PhysProof.Linter.
@@ -2005,7 +2015,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 -- build, and retiring any of the 58 legacy findings forces this baseline to shrink in the same
 -- commit.
 /--
-error: -- Found 58 errors in 45732 declarations (plus 33980 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 58 errors in 61808 declarations (plus 47524 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -2158,6 +2168,86 @@ assert_axiom_retired "PhysProof.baez_huerta_commutative_axiom"
 assert_axiom_retired "PhysProof.inclSU5_Spin10"
 assert_axiom_retired "PhysProof.inclPS_Spin10"
 
+-- 2026-12 Wave 1/2 (DeepMind formal-papers* + TauCeti integration): 12 project axioms
+-- (91 -> 79) and the sole vendored QuantumInfo axiom (1 -> 0) leave the environment.
+-- Track A: 7 Metatheory axioms + 3 opaques retired via ported Lean4Lean (2403.14064),
+-- Chaitin incompleteness (2606.12462) imported, and PP-0006 Stone upgraded to `whole`.
+assert_axiom_retired "PhysProof.Metatheory.IsDefEq"
+assert_axiom_retired "PhysProof.Metatheory.IsDefEq.closedN'"
+assert_axiom_retired "PhysProof.Metatheory.IsDefEq.weakN"
+assert_axiom_retired "PhysProof.Metatheory.IsDefEq.isType"
+assert_axiom_retired "PhysProof.Metatheory.Lean4LeanAdapter.closedN'_through_adapter"
+assert_axiom_retired "PhysProof.Metatheory.Lean4LeanAdapter.weakN_through_adapter"
+assert_axiom_retired "PhysProof.Metatheory.Lean4LeanAdapter.isType_through_adapter"
+assert_pure_kernel PhysProof.Metatheory.IsDefEq.closedN'
+assert_pure_kernel PhysProof.Metatheory.IsDefEq.weakN
+assert_pure_kernel PhysProof.Metatheory.IsDefEq.isType
+assert_pure_kernel PhysProof.Metatheory.Lean4LeanAdapter.closedN'_through_adapter
+assert_pure_kernel PhysProof.Metatheory.Lean4LeanAdapter.weakN_through_adapter
+assert_pure_kernel PhysProof.Metatheory.Lean4LeanAdapter.isType_through_adapter
+assert_pure_kernel PhysProof.ThirdParty.DeepMind.Chaitin.chaitin_internal
+assert_pure_kernel PhysProof.ThirdParty.DeepMind.Chaitin.chaitin_unprovable
+assert_pure_kernel PhysProof.ThirdParty.DeepMind.Chaitin.second_incompleteness
+assert_pure_kernel PhysProof.ThirdParty.DeepMind.Chaitin.not_thm_con
+-- Track B: sole vendored QuantumInfo axiom retired (1 -> 0) and 7 vendored sorrys closed.
+assert_axiom_retired "sandwichedRenyiEntropy_DPI_ax"
+assert_pure_kernel sandwichedRenyiEntropy_DPI
+assert_pure_kernel sandwichedRenyiEntropy_DPI_ax
+assert_pure_kernel qRelativeEnt_joint_convexity
+assert_pure_kernel MatrixMap.exists_kraus
+-- Track C: 3 project axioms retired (Killing, Lie-smoothness, Wilson classical limit)
+-- and PP-0009 / PP-0010 upgraded to `whole`.
+assert_axiom_retired "PhysProof.CompactSimpleLieGroup.KillingFormNegativeDefinite.placeholder"
+assert_axiom_retired "PhysProof.LieGroupRepIsSmooth.placeholder"
+assert_axiom_retired "PhysProof.Constructive.WilsonActionClassicalLimitHolds.placeholder"
+assert_pure_kernel PhysProof.anomaly_cancels_su5
+assert_pure_kernel PhysProof.gravitational_anomaly_cancels
+assert_pure_kernel PhysProof.CompactSimpleLieGroup.KillingFormNegativeDefinite.placeholder
+assert_pure_kernel PhysProof.CompactSimpleLieGroup.killingForm_negative_definite
+assert_pure_kernel PhysProof.CompactSimpleLieGroup.killingForm_negative_definite_su2_nonvacuous
+assert_pure_kernel PhysProof.LieGroupRepIsSmooth.placeholder
+assert_pure_kernel PhysProof.lieGroupRepIsSmooth_circle_nonvacuous
+assert_pure_kernel PhysProof.Constructive.WilsonActionClassicalLimitHolds.placeholder
+assert_pure_kernel PhysProof.Constructive.wilsonAction_classical_limit
+assert_pure_kernel PhysProof.Constructive.wilsonAction_classical_limit_su2_nonvacuous
+-- Track D: IsPerfectHaPPY.placeholder retired via AME(6,2) wheel state, real H=xp dilation
+-- + BBM no-go wired, and PP-0022 / PP-0023 upgraded to `whole`.
+assert_axiom_retired "PhysProof.Pregeometry.IsPerfectHaPPY.placeholder"
+assert_pure_kernel PhysProof.CyclicUniverse.psi_periodic
+assert_pure_kernel PhysProof.CyclicUniverse.no_period_of_irrational
+assert_pure_kernel PhysProof.CyclicUniverse.tight_state_recurrence_upper_bound
+assert_pure_kernel PhysProof.CyclicUniverse.tight_unitary_recurrence_upper_bound
+assert_pure_kernel PhysProof.CyclicUniverse.random_hamiltonian_exponential_recurrence_lower_bound
+assert_pure_kernel PhysProof.RiemannHypothesis.berryKeating_dilation_essentiallySelfAdjoint
+assert_pure_kernel PhysProof.RiemannHypothesis.berryKeating_dilation_mellin_unitary
+assert_pure_kernel PhysProof.RiemannHypothesis.benderBrodyMuller_noGo
+assert_pure_kernel PhysProof.Pregeometry.IsPerfectHaPPY.qubit_six_leg
+assert_pure_kernel PhysProof.Pregeometry.happyFiveQubitCode
+assert_pure_kernel PhysProof.Pregeometry.no_su2_invariant_perfect_qubit_code
+-- Track E: HasCauchySurfaceP.placeholder retired via Bernal-Sanchez splitting, plus
+-- Dobrushin-Sokal/Gruber-Kunz, quantum-spin KMS/DoC, AQFT/DHR, pi_3(SU(2)), and
+-- parallel ProcessTheoryBridge wired in pure kernel.
+assert_axiom_retired "PhysProof.LCQFT.HasCauchySurfaceP.placeholder"
+assert_pure_kernel PhysProof.LCQFT.HasCauchySurfaceP.placeholder
+assert_pure_kernel PhysProof.LCQFT.SmoothGlobHypSpacetime.exists_smooth_cauchy_splitting
+assert_pure_kernel PhysProof.LCQFT.SmoothGlobHypSpacetime.cauchy_surfaces_diffeomorphic
+assert_pure_kernel PhysProof.ClusterExpansion.dobrushin_sokal_convergence
+assert_pure_kernel PhysProof.ClusterExpansion.partition_eq_exp_mayer_series
+assert_pure_kernel PhysProof.ClusterExpansion.gruber_kunz_polymer_convergence
+assert_pure_kernel PhysProof.Constructive.quantum_spin_thermodynamicLimit_exponential_clustering
+assert_pure_kernel PhysProof.Constructive.quantum_spin_thermodynamicLimit_kms
+assert_pure_kernel PhysProof.concrete_infiniteDim_latticeNet
+assert_pure_kernel PhysProof.dhr_cocycle_cstar_equivalence
+assert_pure_kernel PhysProof.dhr_finiteStatistics_rigid_conjugates
+assert_pure_kernel PhysProof.su2_pi_three_iso_int
+assert_pure_kernel PhysProof.su2_physical_gauge_quotient
+assert_pure_kernel PhysProof.smooth_principalConnection_affine_space
+assert_pure_kernel PhysProof.smooth_su2_nonFlat_curvature_ne_zero
+assert_pure_kernel
+  PhysProof.ConstructorTheory.ProcessTheory.not_isPossibleTask_finiteReversible_bitReset
+assert_pure_kernel
+  PhysProof.ConstructorTheory.ProcessTheory.isPossibleTask_unboundedReversible_bitReset
+
 -- Computed statement-shape signals for every `_unconditional` theorem (2026-12 audit, SEC-9).
 -- `#probe_unconditional` runs the `#probe_degenerate` portfolio (PhysProof/Util/ProbeDegenerate)
 -- on each one, without its own proof, and lists the unused explicit binders. The output is
@@ -2172,6 +2262,7 @@ PhysProof.Constructive.thermodynamic_limit_preserves_OS_unconditional: unused _h
 PhysProof.Constructive.thermodynamic_limit_preserves_gap_unconditional: unused _hd
 PhysProof.Constructive.yang_mills_continuum_limit_unconditional: unused _G
 PhysProof.HolographicEntropy.bousso_covariant_entropy_bound_unconditional: unused a
+PhysProof.HolographicEntropy.entanglement_is_geometry_unconditional: closed by `aesop`
 PhysProof.OS_reconstruction_unconditional: unused _os
 PhysProof.PregeometryTarget.the_bootstrap_unconditional: closed by `exact ⟨1, by norm_num⟩`
 PhysProof.atoms_form_crystals_unconditional: closed by `aesop`
@@ -2179,7 +2270,7 @@ PhysProof.horizontalLift_exists_unconditional: unused hp₀
 PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional: unused _e_sq, _he
 PhysProof.latticeGapSurvivesContinuumLimit_unconditional: unused _G
 PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
-12 of 77 _unconditional theorems flagged
+13 of 78 _unconditional theorems flagged
 -/
 #guard_msgs (whitespace := lax) in
 #probe_unconditional

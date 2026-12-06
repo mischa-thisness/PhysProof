@@ -109,7 +109,14 @@ PAPER: Baez & Huerta, Corollary 1
   arxiv: 0904.1556
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Complex.Circle
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Geometry.Manifold.Algebra.LieGroup
+import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 import PhysProof.Physics.GUT.StandardModelGroup
 import PhysProof.Algebra.LieGroup.CompactSimple
 import PhysProof.Algebra.LieGroup.Representations

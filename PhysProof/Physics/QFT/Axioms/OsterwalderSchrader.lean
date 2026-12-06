@@ -156,7 +156,10 @@ functionals on ordinary functions rather than as elements of the Schwartz dual s
 simplification noted in the code that does not affect the logical content of the axioms.
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import Mathlib.Util.AssertNoSorry
 

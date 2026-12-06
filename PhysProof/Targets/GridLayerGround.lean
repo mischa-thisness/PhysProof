@@ -1,5 +1,6 @@
 import PhysProof.Targets.GridLayerOrder
 import PhysProof.Physics.Quantum.GridEdgeGround
+import Mathlib.Data.Finset.Pairwise
 
 /-!
 # Local gapped ground states prepared by one disjoint edge layer

@@ -141,7 +141,14 @@ PAPER: Georgi & Glashow, "Unity of All Elementary-Particle Forces", PRL 32 (1974
   "Original SU(5) GUT paper establishing anomaly cancellation"
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Algebra.Lie.OfAssociative
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+import Mathlib.LinearAlgebra.CliffordAlgebra.SpinGroup
+import Mathlib.RepresentationTheory.Irreducible
+import Mathlib.Topology.Instances.Matrix
 import PhysProof.Physics.GUT.StandardModelGroup
 import PhysProof.Physics.GUT.GeorgiGlashow
 import PhysProof.Algebra.LieGroup.Representations

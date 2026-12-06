@@ -167,7 +167,9 @@ regression guards remain commented out until the genuine Wick-rotation construct
 lands upstream.
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Analysis.CStarAlgebra.Module.Constructions
+import Mathlib.Order.CompletePartialOrder
 import PhysProof.Physics.QFT.Axioms.WightmanAxioms
 import PhysProof.Physics.QFT.Axioms.OsterwalderSchrader
 import PhysProof.Physics.QFT.Axioms.Reconstruction

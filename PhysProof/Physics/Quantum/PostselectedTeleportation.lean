@@ -23,6 +23,7 @@ coverage, or that a particular experiment implements the stated instrument.
 -/
 
 import PhysProof.Physics.Quantum.ClassicalTeleportationBound
+import Mathlib.Util.AssertNoSorry
 
 /-! # Postselected classical teleportation
 

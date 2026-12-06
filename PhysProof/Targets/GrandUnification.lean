@@ -109,7 +109,12 @@ PAPER: Georgi (1974); Baez & Huerta (2010)
   arxiv: 0904.1556
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Algebra.Lie.OfAssociative
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.CliffordAlgebra.SpinGroup
+import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.Topology.Instances.Matrix
 import PhysProof.Physics.GUT.StandardModelGroup
 import PhysProof.Physics.GUT.GeorgiGlashow
 import PhysProof.Physics.GUT.PatiSalam

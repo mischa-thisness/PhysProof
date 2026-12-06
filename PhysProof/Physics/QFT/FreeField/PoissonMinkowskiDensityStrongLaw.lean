@@ -15,6 +15,7 @@ url: https://leanprover-community.github.io/mathlib4_docs/Mathlib/MeasureTheory/
 import PhysProof.Physics.QFT.FreeField.PoissonMinkowskiCountConcentration
 import Mathlib.Analysis.PSeries
 import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
+import Mathlib.MeasureTheory.Order.Group.Lattice
 
 /-!
 # Almost-sure density recovery along actual Minkowski cubes

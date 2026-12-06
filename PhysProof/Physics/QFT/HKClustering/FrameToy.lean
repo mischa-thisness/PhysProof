@@ -1,4 +1,5 @@
 import PhysProof.Physics.QFT.HKClustering.Relations
+import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 /-! **Without the group law, the lab form does not imply the all-directions form.** A two-level system with
 a true spectral gap, vacuum `e₀`, time translations acting by the phase `e^{it}` on `e₁`. Every other
 cover element acts trivially, which `HKTheory` allows because it states no group law. Local algebras

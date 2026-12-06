@@ -150,7 +150,11 @@ using a Hardy inequality and a Neumann-series resolvent rather than a general
 Kato-Rellich theorem.
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Analysis.CStarAlgebra.Module.Constructions
+import Mathlib.Analysis.InnerProductSpace.Adjoint
+import Mathlib.Analysis.InnerProductSpace.Laplacian
+import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
 import PhysProof.Physics.Quantum.HilbertSpaceQM
 import PhysProof.Foundations.PhysicalConstants
 import PhysProof.Analysis.UnboundedOperator.Adjoint

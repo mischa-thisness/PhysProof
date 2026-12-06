@@ -170,7 +170,11 @@ PAPER: Montgomery, "The pair correlation of zeros of the zeta function", Proc. S
   "Pair correlation of zeta zeros matches GUE eigenvalue statistics"
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Analysis.InnerProductSpace.Completion
+import Mathlib.Analysis.InnerProductSpace.LinearPMap
+import Mathlib.NumberTheory.LSeries.Nonvanishing
+import Mathlib.RingTheory.SimpleRing.Principal
 import PhysProof.Linter
 import PhysProof.Analysis.UnboundedOperator.SpectralTheorem
 import PhysProof.Analysis.UnboundedOperator.DiagonalPointSpectrum

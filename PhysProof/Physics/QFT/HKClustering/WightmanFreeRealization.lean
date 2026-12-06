@@ -1,4 +1,5 @@
 import PhysProof.Physics.QFT.HKClustering.WightmanRealization
+import Batteries.Tactic.OpenPrivate
 import PhysProof.Physics.QFT.HKClustering.FredenhagenSharp
 import PhysProof.Physics.QFT.FreeField.FreeScalarLocality
 import PhysProof.Physics.QFT.FreeField.FreeScalarVacuumCyclicity

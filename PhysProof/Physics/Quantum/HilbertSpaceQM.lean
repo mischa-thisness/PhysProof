@@ -114,7 +114,15 @@ PAPER: [Folland, Quantum Field Theory: A Tourist Guide for Mathematicians](https
 This file formalizes the mathematical backbone of quantum mechanics — how states live, how observables are measured, and how time evolves them — establishing the Hilbert space framework on which every quantum field theory is built. Following von Neumann's operator formulation with the functional-analytic rigor of Reed and Simon, it defines QuantumState as a unit vector in a complex Hilbert space, Observable as a bounded self-adjoint operator, and derives expectationValue, variance, stdDev, the commutator, and the Born-rule scaffolding. The headline results are all proved: Observable.spectrum_real (the spectrum of a self-adjoint operator is real), expectationValue_real (⟨ψ,Aψ⟩ has vanishing imaginary part), the Robertson uncertainty_principle (ΔA·ΔB ≥ ½|⟨[A,B]⟩|), timeEvolution_unitary (U(t)=exp(-iHt) is unitary via skew-adjointness and exp_mem_unitary_of_mem_skewAdjoint), and ehrenfest, linking expectation-value dynamics to the commutator with the Hamiltonian. The uncertainty proof is geometric: private lemmas norm_sq_shifted and stdDev_eq_norm_shifted recast standard deviations as norms of mean-shifted operator images, then commutator_inner_eq plus a triangle-inequality bound on z−conj(z) and Cauchy-Schwarz close it. These underpin experimental physics, from measurement limits in quantum computing to the classical limit Ehrenfest recovers. As to formalization status, the file is fully sorry-free and declares no local axioms; three theorems carry assert_no_sorry regression guards. The restriction to bounded operators means unbounded Hamiltonians live in the separate UnboundedOperator module where Stone's theorem applies.
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+import Mathlib.Analysis.CStarAlgebra.Module.Constructions
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
+import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.RingTheory.SimpleRing.Principal
 import Mathlib.Util.AssertNoSorry
 
 namespace PhysProof

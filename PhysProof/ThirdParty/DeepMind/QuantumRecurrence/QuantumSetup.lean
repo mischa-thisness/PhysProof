@@ -3,7 +3,7 @@ Copyright 2026 Google LLC
 Licensed under the Apache License, Version 2.0 (see LICENSES/Apache-2.0.txt).
 Ported from google-deepmind/formal-papers-2026 at commit 18792c65c1a00793f457747d168fb4eef3dd5513
 (arxiv/2601.10409/Papers/arxiv_2601_10409/QuantumSetup.lean).
-Modifications: rewrote `PaperLib.*` and `Papers.*` imports/namespaces to `PhysProof.ThirdParty.DeepMind.*`.
+Modifications: rewrote `PaperLib.*` and `Papers.*` imports/namespaces to `PhysProof.ThirdParty.DeepMind.*`; updated `DaySo` `Matrix.traceNorm*` calls to `Matrix.nuclearNorm*`.
 -/
 
 module
@@ -47,7 +47,7 @@ time in closed quantum systems"* (`arXiv:2601.10409v3`):
    (`Matrix.IsHermitian.spectral_theorem`), and operator expectation values (`expectation`),
    variance (`hamiltonianVariance`), and fourth central moment (`hamiltonianFourthMoment`).
 4. **Schatten-1 trace norm equivalence**: `pureTraceDist_eq_half_traceNorm` connecting
-   `pureTraceDist` to `(1 / 2) * Matrix.traceNorm (pureStateMatrix ψ - pureStateMatrix φ)`
+   `pureTraceDist` to `(1 / 2) * Matrix.nuclearNorm (pureStateMatrix ψ - pureStateMatrix φ)`
    (`PaperLib.LinearAlgebra.TraceNorm.DaySo`).
 
 ## Main declarations
@@ -74,7 +74,7 @@ time in closed quantum systems"* (`arXiv:2601.10409v3`):
   `hamiltonianVariance`, `hamiltonianFourthMoment`:
   expectation values `⟨A⟩ = Re Tr(|ψ₀⟩⟨ψ₀| A)` and second and fourth central moments of `H`.
 * `pureTraceDist_eq_half_traceNorm`: equivalence between `pureTraceDist ψ φ` and
-  `(1 / 2) * (pureStateMatrix ψ - pureStateMatrix φ).traceNorm`.
+  `(1 / 2) * (pureStateMatrix ψ - pureStateMatrix φ).nuclearNorm`.
 
 ## Source correspondence
 
@@ -1203,7 +1203,7 @@ private lemma trace_hermitian_sq_eq_sum_eigenvalues_sq {A : Matrix (Fin d) (Fin 
 theorem pureTraceDist_eq_half_traceNorm {ψ φ : EuclideanSpace ℂ (Fin d)}
     (hψ : IsPureStateVec ψ) (hφ : IsPureStateVec φ) :
     pureTraceDist ψ φ =
-      (1 / 2 : ℝ) * (pureStateMatrix ψ - pureStateMatrix φ).traceNorm := by
+      (1 / 2 : ℝ) * (pureStateMatrix ψ - pureStateMatrix φ).nuclearNorm := by
   let M := pureStateMatrix ψ - pureStateMatrix φ
   have hM : M.IsHermitian := (isHermitian_pureStateMatrix ψ).sub (isHermitian_pureStateMatrix φ)
   let s := pureTraceDist ψ φ
@@ -1263,8 +1263,8 @@ theorem pureTraceDist_eq_half_traceNorm {ψ φ : EuclideanSpace ℂ (Fin d)}
     have hfid : ‖⟪ψ, φ⟫_ℂ‖ ^ 2 = 1 - s ^ 2 := by
       dsimp only [s]; rw [sq_pureTraceDist hψ hφ, pureFidelity_def]; ring
     linarith
-  have hsum_mul : M.traceNorm * s = 2 * s ^ 2 := by
-    rw [hM.traceNorm_eq_sum_abs_eigenvalues, Finset.sum_mul,
+  have hsum_mul : M.nuclearNorm * s = 2 * s ^ 2 := by
+    rw [hM.nuclearNorm_eq_sum_abs_eigenvalues, Finset.sum_mul,
       Finset.sum_congr rfl fun k _ ↦ habs_mul k, hsum_sq]
   by_cases hs0 : s = 0
   · have hsum_sq0 : ∑ k : Fin d, (hM.eigenvalues k) ^ 2 = 0 := by rw [hsum_sq, hs0]; ring
@@ -1276,10 +1276,10 @@ theorem pureTraceDist_eq_half_traceNorm {ψ φ : EuclideanSpace ℂ (Fin d)}
             (Finset.mem_univ k)).trans_eq hsum_sq0)
           (sq_nonneg _)
       exact sq_eq_zero_iff.mp hk0
-    simp [M, hM.traceNorm_eq_sum_abs_eigenvalues, heig0, s, hs0]
-  · have htr_eq : M.traceNorm = 2 * s :=
+    simp [M, hM.nuclearNorm_eq_sum_abs_eigenvalues, heig0, s, hs0]
+  · have htr_eq : M.nuclearNorm = 2 * s :=
       mul_right_cancel₀ hs0 (by linarith [hsum_mul])
-    change s = (1 / 2 : ℝ) * M.traceNorm
+    change s = (1 / 2 : ℝ) * M.nuclearNorm
     linarith
 
 end SchattenTraceNorm

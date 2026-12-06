@@ -88,7 +88,16 @@ breaks: the four-family table and five exceptions are carried by a named classif
 </svg>
 -/
 
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Algebra.Lie.Killing
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Geometry.Manifold.Algebra.LeftInvariantDerivation
+import Mathlib.Order.CompletePartialOrder
+import Mathlib.Topology.Algebra.ClopenNhdofOne
+import Mathlib.Topology.GDelta.MetrizableSpace
+import Mathlib.Topology.LocallyConstant.Basic
 import PhysProof.Algebra.LieGroup.MatrixLieGroup
 import PhysProof.Algebra.LieGroup.SpecialOrthogonalGroup
 import PhysProof.Geometry.FiberBundle.Connection

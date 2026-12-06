@@ -1,6 +1,6 @@
 # formalization.yaml (mathlib-initiative schema v0.4)
 # GENERATED directly from live Lean Environment (#formalization_env_json)
-# Commit: 8a3659575753+ | Toolchain: leanprover/lean4:v4.36.0-rc2 | Generated: 2026-12-05T10:01Z
+# Commit: 136d3e884b44+ | Toolchain: leanprover/lean4:v4.36.0 | Generated: 2026-12-06T16:53Z
 # Schema validated: v0.4.schema.json PASS
 version: v0.4
 project:
@@ -21,8 +21,8 @@ sources:
   id: https://www.claymath.org/wp-content/uploads/2022/06/yangmills.pdf
   type: article
   relationship: other
-  note: 'Target specification, not a proved solution: yang_mills_existence_and_mass_gap_unconditional rests on
-    constructive_yang_mills_existence_axiom and is graded toy_model in HeadlineScopeLedger.'
+  note: 'Target specification, not a proved solution: yang_mills_existence_and_mass_gap_unconditional rests on constructive_yang_mills_existence_axiom
+    and is graded toy_model in HeadlineScopeLedger.'
 - title: 'Methods of Modern Mathematical Physics, Vol. I: Functional Analysis'
   authors:
   - Michael Reed
@@ -30,7 +30,8 @@ sources:
   type: book
   location: Theorems VIII.7-VIII.8 (Stone's theorem) and Borel functional calculus
   relationship: formalizes
-  note: Unbounded Borel spectral theorem and Stone generator bijection proved in pure kernel.
+  note: Unbounded Borel spectral theorem and Stone generator bijection with explicit U(t)=e^{itA} formula proved
+    in pure kernel (PP-0006 graded whole).
 - title: 'PCT, Spin and Statistics, and All That / Quantum Physics: A Functional Integral Point of View'
   authors:
   - Raymond Streater
@@ -59,11 +60,41 @@ sources:
 related_formalizations:
 - id: https://github.com/leanprover-community/mathlib4
   relationship: builds-on
-  note: Pinned at 9d581dfff2e41de989072ea63abf3daf69311520 in lake-manifest.json (leanprover/lean4:v4.36.0-rc2).
+  note: Pinned at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 in lake-manifest.json (leanprover/lean4:v4.36.0).
+- id: https://github.com/TauCetiProject/TauCeti
+  relationship: builds-on
+  note: Pinned at d91980bdc255e6e50506be147ad9bcb88eb9fcc0 (v4.36.0) in lake-manifest.json; provides operator, spectral,
+    and functional analysis infrastructure consumed by ported DeepMind formalizations.
 - id: https://github.com/Timeroot/Lean-QuantumInfo
   relationship: builds-on
-  note: Vendored 53-file transitive closure in vendor/lean-quantuminfo/ (MIT, Lean v4.36.0-rc2 compatibility rev
-    9eed7dc0387f29f24f6f746163d4d9613de0c680).
+  note: Vendored 53-file transitive closure in vendor/lean-quantuminfo/ (MIT, rev 9eed7dc0387f29f24f6f746163d4d9613de0c680);
+    sole vendored axiom sandwichedRenyiEntropy_DPI_ax retired by proof and 7 vendored sorrys closed via ported DeepMind
+    PaperLib.
+- id: https://github.com/google-deepmind/formal-papers
+  relationship: adapts
+  note: Ported 114-file transitive PaperLib closure under PhysProof/ThirdParty/DeepMind/PaperLib/ at commit 642cfe616ff9cac7357068d0bb3f4043ef4a7be6
+    (Apache-2.0, recorded in NOTICE.md).
+- id: https://github.com/google-deepmind/formal-papers-2022
+  relationship: adapts
+  note: Ported arXiv:2205.03428 (GUT anomaly cancellation) and arXiv:2210.02483 (HaPPY perfect tensors) at commit
+    f1da17ed750fed9c44eb42691a62e7c37c955608 (Apache-2.0 / CC BY 4.0, recorded in NOTICE.md).
+- id: https://github.com/google-deepmind/formal-papers-2023
+  relationship: adapts
+  note: Ported arXiv:2306.08449 (AQFT / DHR superselection sectors) at commit 817f46184552b72ec77ee6943dfce191d9fe96c6
+    (Apache-2.0 / CC BY 4.0, recorded in NOTICE.md).
+- id: https://github.com/google-deepmind/formal-papers-2024
+  relationship: adapts
+  note: Ported arXiv:2403.14064 (Lean4Lean type-theory metatheory) and arXiv:2401.05364 (constructor/process theory)
+    at commit 61ed363f081fb42dc9522c8d155cd0b524d95828 (Apache-2.0 / CC BY 4.0, recorded in NOTICE.md).
+- id: https://github.com/google-deepmind/formal-papers-2025
+  relationship: adapts
+  note: Ported arXiv:2508.15907 (quantum spin KMS / decay of correlations) and arXiv:2502.16151 (pi_3(SU(2)) gauge
+    quotient) at commit dbf4993261a477ad5c76c1189d1617b5ef27e5e4 (Apache-2.0 / CC BY 4.0, recorded in NOTICE.md).
+- id: https://github.com/google-deepmind/formal-papers-2026
+  relationship: adapts
+  note: Ported arXiv:2606.12462 (Chaitin incompleteness), arXiv:2607.07692 (BCH/Zassenhaus), arXiv:2601.10409 (quantum
+    recurrence), arXiv:2607.19067 (Berry-Keating dilation & BBM no-go), and arXiv:2606.29404 (Dobrushin-Sokal/Gruber-Kunz)
+    at commit 18792c65c1a00793f457747d168fb4eef3dd5513 (Apache-2.0 / CC BY 4.0, recorded in NOTICE.md).
 - id: https://github.com/AxiomMath/Stacks
   relationship: adapts
   note: Not a Lake dependency. Adapted StacksCore/Topology (09UV) and StacksCore/Tactic attribute patterns under
@@ -84,16 +115,17 @@ automation:
     - Codex
     - Gemini
     framework: Multi-seat formalization workflow with build-gated Lean 4 honesty linters
-    tool_setup: Lean leanprover/lean4:v4.36.0-rc2 verified headlessly on Google Colab High-RAM CPU via physproof-colab
+    tool_setup: Lean leanprover/lean4:v4.36.0 verified headlessly on Google Colab High-RAM CPU via physproof-colab
   - method: other
     prompting_notes: Mischa directs research scope, epistemic rules, and architectural rulings; AI seats author
       and verify Lean proofs.
   notes: project.authors lists the principal of record (Mischa); proofs and infrastructure were authored collaboratively
     by AI agent seats under Mischa's direction, with machine-checked kernel gates.
 status:
-  scope: Mathematical physics (QFT axiomatics, free scalar Fock space, principal bundles, Lie groups, cyclic cosmology),
+  scope: Mathematical physics (QFT axiomatics, free scalar Fock space, principal bundles, Lie groups, GUT anomaly
+    cancellation, Lorentzian Cauchy splitting, AQFT/DHR sectors, cluster expansions, quantum spin KMS, cyclic cosmology),
     operator theory, quantum information, computable analysis, validation omnibus (258 predictions + 93 refutations),
-    and formal metatheory.
+    and formal metatheory (Lean4Lean, Chaitin).
   sorry_count: 40
   sorry_in_definitions: 0
   axioms:
@@ -102,10 +134,8 @@ status:
   - Quot.sound
   - sorryAx
   - PhysProof.BekensteinVerificationBoundHolds.placeholder
-  - PhysProof.CompactSimpleLieGroup.KillingFormNegativeDefinite.placeholder
   - PhysProof.Constructive.ContinuumLimitImpliesPoincareHolds.placeholder
   - PhysProof.Constructive.ItFromBitHandlesContinuousSymmetriesHolds.placeholder
-  - PhysProof.Constructive.WilsonActionClassicalLimitHolds.placeholder
   - PhysProof.Constructive.mathlib_debt_limit_cluster_decomposition
   - PhysProof.Constructive.mathlib_debt_limit_temperedness
   - PhysProof.Constructive.transferMatrix_spectral_square_root_exists
@@ -118,21 +148,12 @@ status:
   - PhysProof.HolographicEntropy.HolographicPrincipleHolds.placeholder
   - PhysProof.Jacobson.VerlindeEntropicGravityHolds.placeholder
   - PhysProof.LCQFT.CausallyConvexM.placeholder
-  - PhysProof.LCQFT.HasCauchySurfaceP.placeholder
   - PhysProof.LCQFT.IsGloballyHyperbolicP.placeholder
   - PhysProof.LCQFT.PreservesOrientationM.placeholder
   - PhysProof.LieAlgValued1FormIsSmooth.placeholder
   - PhysProof.LieAlgValued2FormIsSmooth.placeholder
-  - PhysProof.LieGroupRepIsSmooth.placeholder
-  - PhysProof.Metatheory.IsDefEq
-  - PhysProof.Metatheory.IsDefEq.closedN'
-  - PhysProof.Metatheory.IsDefEq.isType
   - PhysProof.Metatheory.IsDefEq.uniq
-  - PhysProof.Metatheory.IsDefEq.weakN
-  - PhysProof.Metatheory.Lean4LeanAdapter.closedN'_through_adapter
-  - PhysProof.Metatheory.Lean4LeanAdapter.isType_through_adapter
   - PhysProof.Metatheory.Lean4LeanAdapter.uniq_through_adapter
-  - PhysProof.Metatheory.Lean4LeanAdapter.weakN_through_adapter
   - PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_axiom_discharged_to_H2
   - PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_specified_to_H1
   - PhysProof.Metatheory.typeCheck_sound
@@ -146,7 +167,6 @@ status:
   - PhysProof.Pregeometry.CheegerMullerSchraderHolds.placeholder
   - PhysProof.Pregeometry.EPRLAmplitudeHolds.placeholder
   - PhysProof.Pregeometry.HauptvermutungHolds.placeholder
-  - PhysProof.Pregeometry.IsPerfectHaPPY.placeholder
   - PhysProof.Pregeometry.KleitmanRothschildHolds.placeholder
   - PhysProof.Pregeometry.LawWithoutLawHolds.placeholder
   - PhysProof.Pregeometry.MalamentTheoremHolds.placeholder
@@ -273,8 +293,8 @@ status:
     - propext
     - Classical.choice
     - Quot.sound
-    note: tag=PP-0005; pillar=yang-mills; grade=toy_model (free scalar field witness; _os unused, no Schwinger
-      link); unused_binders=_os
+    note: tag=PP-0005; pillar=yang-mills; grade=toy_model (free scalar field witness; _os unused, no Schwinger link);
+      unused_binders=_os
   - declaration: PhysProof.stones_theorem_unconditional
     file: PhysProof/Analysis/UnboundedOperator/StonesTheorem.lean
     sorry_count: 0
@@ -282,7 +302,7 @@ status:
     - propext
     - Classical.choice
     - Quot.sound
-    note: tag=PP-0006; pillar=yang-mills; grade=clauses (generator bijection; U(t)=e^{itA} formula not stated)
+    note: tag=PP-0006; pillar=yang-mills; grade=whole
   - declaration: PhysProof.Constructive.transferMatrix_positive_unconditional
     file: PhysProof/Physics/QFT/Constructive/TransferMatrix.lean
     sorry_count: 0
@@ -301,8 +321,8 @@ status:
     - Quot.sound
     - PhysProof.wightman_forward_tube_analyticity_axiom
     - PhysProof.wightman_reconstruction_antiunitary_axiom
-    note: tag=PP-0008; pillar=yang-mills; grade=conditional_on (wightman_reconstruction_antiunitary_axiom; no
-      field law)
+    note: tag=PP-0008; pillar=yang-mills; grade=conditional_on (wightman_reconstruction_antiunitary_axiom; no field
+      law)
   - declaration: PhysProof.anomaly_cancels_su5
     file: PhysProof/Physics/GUT/AnomalyCancellation.lean
     sorry_count: 0
@@ -310,7 +330,7 @@ status:
     - propext
     - Classical.choice
     - Quot.sound
-    note: tag=PP-0009; pillar=gup; grade=toy_model (sum of recorded integers -1 and 5-4; no representation); probe_degenerate=trivial
+    note: tag=PP-0009; pillar=gup; grade=whole
   - declaration: PhysProof.gravitational_anomaly_cancels
     file: PhysProof/Physics/GUT/AnomalyCancellation.lean
     sorry_count: 0
@@ -318,7 +338,7 @@ status:
     - propext
     - Classical.choice
     - Quot.sound
-    note: tag=PP-0010; pillar=gup; grade=toy_model (bare rational numerals; no hypercharge def, no anomaly); probe_degenerate=grind
+    note: tag=PP-0010; pillar=gup; grade=whole
   - declaration: PhysProof.grand_unified_proof_su5_unconditional
     file: PhysProof/Targets/GrandUnification.lean
     sorry_count: 0
@@ -366,8 +386,8 @@ status:
     - propext
     - Classical.choice
     - Quot.sound
-    note: tag=PP-0015; pillar=bootstrap; grade=toy_model (List Nat stand-in spectrum; gap = 0 in, 1 out, some
-      e >= 2)
+    note: tag=PP-0015; pillar=bootstrap; grade=toy_model (List Nat stand-in spectrum; gap = 0 in, 1 out, some e
+      >= 2)
   - declaration: PhysProof.kernel_simulable_by_bf
     file: PhysProof/Targets/DigitalPhysicsBootstrap.lean
     sorry_count: 0
@@ -375,8 +395,7 @@ status:
     - propext
     - Classical.choice
     - Quot.sound
-    note: tag=PP-0016; pillar=bootstrap; grade=toy_model (free decision bit; List-of-tags kernel; constant BF
-      witness)
+    note: tag=PP-0016; pillar=bootstrap; grade=toy_model (free decision bit; List-of-tags kernel; constant BF witness)
   - declaration: PhysProof.gapDetectorUnary_correct
     file: PhysProof/Foundations/ItFromBit/GapCorrectness.lean
     sorry_count: 0
@@ -400,8 +419,7 @@ status:
     - propext
     - Classical.choice
     - Quot.sound
-    note: tag=PP-0019; pillar=riemann; grade=toy_model (diagonal model; zeros in eigenvalues, no converse, no
-      H=xp)
+    note: tag=PP-0019; pillar=riemann; grade=toy_model (diagonal model; zeros in eigenvalues, no converse, no H=xp)
   - declaration: PhysProof.Awareness.physproof_isAware
     file: PhysProof/Foundations/Awareness/PhysProof.lean
     sorry_count: 0
@@ -426,8 +444,7 @@ status:
     - propext
     - Classical.choice
     - Quot.sound
-    note: tag=PP-0022; pillar=quantum-cyclic-universe; grade=clauses (2pi/omega is a period; least (fundamental)
-      period unstated)
+    note: tag=PP-0022; pillar=quantum-cyclic-universe; grade=whole
   - declaration: PhysProof.CyclicUniverse.no_period_of_irrational
     file: PhysProof/Physics/Cosmology/CyclicUniverse/Periodicity.lean
     sorry_count: 0
@@ -435,8 +452,7 @@ status:
     - propext
     - Classical.choice
     - Quot.sound
-    note: tag=PP-0023; pillar=quantum-cyclic-universe; grade=clauses (no exact vector return; recurrence, genericity
-      unstated)
+    note: tag=PP-0023; pillar=quantum-cyclic-universe; grade=whole
   - declaration: PhysProof.CyclicUniverse.SQB_periodic
     file: PhysProof/Physics/Cosmology/CyclicUniverse/BoltzmannEntropy.lean
     sorry_count: 0
@@ -444,8 +460,8 @@ status:
     - propext
     - Classical.choice
     - Quot.sound
-    note: tag=PP-0024; pillar=quantum-cyclic-universe; grade=clauses (S_QB(t+T*)=S_QB(t) only; no excursion or
-      minimum asserted)
+    note: tag=PP-0024; pillar=quantum-cyclic-universe; grade=clauses (S_QB(t+T*)=S_QB(t) only; no excursion or minimum
+      asserted)
   - declaration: PhysProof.CyclicUniverse.quantum_cyclic_universe_periodic_and_BB_safe
     file: PhysProof/Physics/Cosmology/CyclicUniverse/BoltzmannBrainBound.lean
     sorry_count: 0
@@ -465,21 +481,21 @@ status:
     note: tag=PP-0026; pillar=quantum-cyclic-universe; grade=toy_model (bare numerals 10^10 < e^(10^66); no period,
       rate or units)
 fidelity:
-  divergences: 'Live Lean environment (4.36.0-rc2, 1373 PhysProof modules + 53 vendored Lean-QuantumInfo modules,
-    44004 reportable declarations): 40 direct sorry-carrying theorem declarations (including policy-protected
-    permanent-by-design paper admissions), 0 direct sorry-carrying definitions, and 3 transitive sorry-carrying
-    definition carriers pinned by assert_sorry_def_carriers_confined. Non-standard axioms: 91 live project axioms
-    (exact bijection checked by assert_live_axiom_inventory_matches_env, 60 named *.placeholder), 1 pinned vendored
-    axiom (sandwichedRenyiEntropy_DPI_ax, checked by assert_vendored_axiom_inventory_matches_env), and 32 compiler-generated
-    native_decide auxiliary axioms. Across the 26 pillar headlines in PhysProof.Validation.HeadlineScopeLedger,
-    scope grades are clauses=5, conditional_on=1, toy_model=20 (0 graded whole). Premise audit (0F5X guard): 11
-    registered non-trivial premise witnesses and 0 cheaply refutable headline premise bundles.'
+  divergences: 'Live Lean environment (4.36.0, 1603 PhysProof modules + 53 vendored Lean-QuantumInfo modules, 59543
+    reportable declarations): 40 direct sorry-carrying theorem declarations (including policy-protected permanent-by-design
+    paper admissions), 0 direct sorry-carrying definitions, and 3 transitive sorry-carrying definition carriers
+    pinned by assert_sorry_def_carriers_confined. Non-standard axioms: 79 live project axioms (exact bijection checked
+    by assert_live_axiom_inventory_matches_env, 55 named *.placeholder), 0 vendored axioms (sole former vendored
+    axiom sandwichedRenyiEntropy_DPI_ax retired by proof; checked by assert_vendored_axiom_inventory_matches_env),
+    and 32 compiler-generated native_decide auxiliary axioms. Across the 26 pillar headlines in PhysProof.Validation.HeadlineScopeLedger,
+    scope grades are whole=5, clauses=2, conditional_on=1, toy_model=18. Premise audit (0F5X guard): 11 registered
+    non-trivial premise witnesses and 0 cheaply refutable headline premise bundles.'
 review:
   status: agent-reviewed
-  notes: 'Every proof is type-checked by the Lean 4.36.0-rc2 kernel with build-gated root linters (vacuousDecl,
-    sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness, unusedPhysicsHyp),
-    exact two-sided axiom/sorry carrier gates, #probe_degenerate, and 0F5X-style #probe_premises checks. Headline
-    scope grades are two-pass agent-reviewed; no external human mathematician statement audit is claimed.'
+  notes: 'Every proof is type-checked by the Lean 4.36.0 kernel with build-gated root linters (vacuousDecl, sorryInDef,
+    barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness, unusedPhysicsHyp), exact two-sided
+    axiom/sorry carrier gates, #probe_degenerate, and 0F5X-style #probe_premises checks. Headline scope grades are
+    two-pass agent-reviewed; no external human mathematician statement audit is claimed.'
 alignment:
   permanent_tags_count: 51
   premise_witnesses_count: 11
@@ -528,8 +544,8 @@ alignment:
     declaration: PhysProof.stones_theorem_unconditional
     file: PhysProof/Analysis/UnboundedOperator/StonesTheorem.lean
     tier: kernel_pure
-    grade: clauses
-    detail: generator bijection; U(t)=e^{itA} formula not stated
+    grade: whole
+    detail: ''
     non_standard_axioms: []
   - tag: PP-0007
     declaration: PhysProof.Constructive.transferMatrix_positive_unconditional
@@ -552,15 +568,15 @@ alignment:
     declaration: PhysProof.anomaly_cancels_su5
     file: PhysProof/Physics/GUT/AnomalyCancellation.lean
     tier: kernel_pure
-    grade: toy_model
-    detail: sum of recorded integers -1 and 5-4; no representation
+    grade: whole
+    detail: ''
     non_standard_axioms: []
   - tag: PP-0010
     declaration: PhysProof.gravitational_anomaly_cancels
     file: PhysProof/Physics/GUT/AnomalyCancellation.lean
     tier: kernel_pure
-    grade: toy_model
-    detail: bare rational numerals; no hypercharge def, no anomaly
+    grade: whole
+    detail: ''
     non_standard_axioms: []
   - tag: PP-0011
     declaration: PhysProof.grand_unified_proof_su5_unconditional
@@ -651,15 +667,15 @@ alignment:
     declaration: PhysProof.CyclicUniverse.psi_periodic
     file: PhysProof/Physics/Cosmology/CyclicUniverse/Periodicity.lean
     tier: kernel_pure
-    grade: clauses
-    detail: 2pi/omega is a period; least (fundamental) period unstated
+    grade: whole
+    detail: ''
     non_standard_axioms: []
   - tag: PP-0023
     declaration: PhysProof.CyclicUniverse.no_period_of_irrational
     file: PhysProof/Physics/Cosmology/CyclicUniverse/Periodicity.lean
     tier: kernel_pure
-    grade: clauses
-    detail: no exact vector return; recurrence, genericity unstated
+    grade: whole
+    detail: ''
     non_standard_axioms: []
   - tag: PP-0024
     declaration: PhysProof.CyclicUniverse.SQB_periodic
@@ -857,6 +873,7 @@ alignment:
     grade: kernel_pure_landmark
     detail: Stacks fidelity
     non_standard_axioms: []
-acknowledgements: Built on Lean 4 and Mathlib; vendors a 53-file closure of Timeroot/Lean-QuantumInfo (MIT); adapts
-  StacksCore/Topology (09UV) and attribute design from AxiomMath/Stacks (Apache-2.0); retains attributed modules
-  from openai/math and PrimeNumberTheoremAnd (Apache-2.0, see NOTICE.md).
+acknowledgements: Built on Lean 4, Mathlib, and TauCeti; vendors a 53-file closure of Timeroot/Lean-QuantumInfo
+  (MIT); adapts ported PaperLib and paper modules from google-deepmind/formal-papers* (Apache-2.0 / CC BY 4.0);
+  adapts StacksCore/Topology (09UV) and attribute design from AxiomMath/Stacks (Apache-2.0); retains attributed
+  modules from openai/math and PrimeNumberTheoremAnd (Apache-2.0, see NOTICE.md).

@@ -22,6 +22,7 @@ breaks: Phase length and uniform sampling are stipulated; plate settings are not
 -/
 
 import PhysProof.Physics.Quantum.PageWoottersFiniteWindow
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 The Moreva v1 Eq.11 discrepancy and all earlier empirical admissions are
