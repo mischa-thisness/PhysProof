@@ -240,7 +240,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
 
 /--
-error: -- Found 21 errors in 62160 declarations (plus 48043 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 21 errors in 62252 declarations (plus 48096 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -423,10 +423,25 @@ assert_pure_kernel PhysProof.FreeScalarJointAnalyticity.continuation_eqOn_of_rea
 assert_pure_kernel PhysProof.BusyBeaver.BBFuelSize_eventually_gt
 assert_pure_kernel PhysProof.BusyBeaver.KcSettle_le_BBFuel_Kc
 assert_pure_kernel PhysProof.BusyBeaver.bitvec_machine_reachability_lt_two_pow
+assert_pure_kernel PhysProof.LandauerSiliconBridge.bitErasures_eq_card_erasedLanes
+assert_pure_kernel PhysProof.LandauerSiliconBridge.register_landauer_zeroize_exact_bound
+assert_pure_kernel PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
+assert_pure_kernel PhysProof.LandauerSiliconBridge.whole_register_zeroize_landauer_bound
+assert_pure_kernel PhysProof.LandauerSiliconBridge.whole_register_idle_zero_heat
+assert_pure_kernel PhysProof.LandauerSiliconBridge.swapBank_zeroize_byte_witness
+assert_pure_kernel PhysProof.InformationTheory.ItsCryptoBridge.otp_key_min_expected_length
+assert_pure_kernel PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_implies_key_entropy_ge
+assert_pure_kernel PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
+assert_pure_kernel PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_zero_mutualInfo
+assert_pure_kernel PhysProof.InformationTheory.ItsCryptoBridge.otpByteSlice_key_min_expected_length
+assert_pure_kernel PhysProof.InformationTheory.ItsCryptoBridge.otpByteSlice_perfect_secrecy_zero_mutualInfo
+assert_pure_kernel PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_key_min_expected_length
+assert_pure_kernel PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_key_entropy_gt_121
+assert_pure_kernel PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_distinct_tags_zero_mutualInfo
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)
-26 headlines probed: 0 refutable, 0 bumped-universe, 19/20 project premise heads witnessed
+28 headlines probed: 0 refutable, 0 bumped-universe, 21/22 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

@@ -15,8 +15,10 @@ import PhysProof.Targets.RiemannHypothesis
 import PhysProof.Physics.Cosmology.CyclicUniverse.Periodicity
 import PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannEntropy
 import PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannBrainBound
+import PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge
+import PhysProof.Foundations.InformationTheory.SourceCodingItsCryptoBridge
 
-/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 26 pillar headline theorems (`whole=5, clauses=2, conditional_on=1, toy_model=18`). -/
+/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 28 pillar headline theorems (`whole=7, clauses=2, conditional_on=1, toy_model=18`). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "yang-mills")
@@ -223,6 +225,22 @@ headline_scope PhysProof.CyclicUniverse.bb_window_nonempty
   (grade := toy_model "bare numerals 10^10 < e^(10^66); no period, rate or units")
   (axioms := [])
 
+headline_scope PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
+  (pillar := "bootstrap")
+  (source := "Classical finite-bath Reeb-Wolf (2014) Landauer bound coupled to \
+    PhysProofSoC.LandauerTile.bitErasures: on the erased-lane subspace, beta * heat >= \
+    bitErasures * ln 2 - H(S').")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
+  (pillar := "bootstrap")
+  (source := "Shannon (1948, 1949) secrecy-coding theorem coupled to \
+    PhysProofISA.ItsCrypto.otpEncrypt: perfect secrecy I(M; C) = 0 forces any \
+    Kraft-admissible key code to have expected length >= Hb(M).")
+  (grade := whole)
+  (axioms := [])
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -284,7 +302,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 26
+assert_headline_scope_count 28
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

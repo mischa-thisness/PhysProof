@@ -26,6 +26,8 @@ import PhysProof.Validation.Omnibus
 import PhysProof.Validation.StacksLabelFidelityTest
 import PhysProof.Algebra.LieGroup.SOConnectivity
 import PhysProof.Foundations.AlgorithmicInfo.BusyBeaver
+import PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge
+import PhysProof.Foundations.InformationTheory.SourceCodingItsCryptoBridge
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -144,6 +146,16 @@ add_to_lit_ref ARXIV "2605.30405" "§IV periodic" PhysProof.CyclicUniverse.quant
 add_to_phys_tag "PP-0026" "QCU BB window" PhysProof.CyclicUniverse.bb_window_nonempty
 add_to_phys_tier kernel_pure "qcu" PhysProof.CyclicUniverse.bb_window_nonempty
 add_to_lit_ref ARXIV "2605.30405" "§IV numerals" PhysProof.CyclicUniverse.bb_window_nonempty
+
+add_to_phys_tag "PP-0027" "Landauer L6-L2" PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
+add_to_phys_tier kernel_pure "bootstrap" PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
+add_to_lit_ref DOI "10.1088/1367-2630/16/10/103011" "Reeb-Wolf Landauer" PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
+add_to_lit_ref DOI "10.1147/rd.53.0183" "Landauer 1961 bound" PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
+
+add_to_phys_tag "PP-0028" "OTP secrecy coding" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
+add_to_phys_tier kernel_pure "bootstrap" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
+add_to_lit_ref DOI "10.1002/j.1538-7305.1948.tb01338.x" "Shannon 1948 coding" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
+add_to_lit_ref DOI "10.1002/j.1538-7305.1949.tb00928.x" "Shannon 1949 secrecy" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
 
 add_to_phys_tag "PP-0101" "Borel spectral" PhysProof.BorelPVM.spectral_theoremB_operator
 add_to_phys_tier kernel_pure "analysis" PhysProof.BorelPVM.spectral_theoremB_operator
@@ -274,6 +286,18 @@ add_to_lit_ref DOI "10.1145/3427361.3427369" "Aaronson 2020" PhysProof.BusyBeave
 
 add_to_phys_tag "PP-0133" "B-bit < 2^B" PhysProof.BusyBeaver.bitvec_machine_reachability_lt_two_pow
 add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.BusyBeaver.bitvec_machine_reachability_lt_two_pow
+
+add_to_phys_tag "PP-0134" "64-bit zeroize heat" PhysProof.LandauerSiliconBridge.register_landauer_zeroize_exact_bound
+add_to_phys_tier kernel_pure "info-thermo" PhysProof.LandauerSiliconBridge.register_landauer_zeroize_exact_bound
+add_to_lit_ref DOI "10.1088/1367-2630/16/10/103011" "64-lane zeroize" PhysProof.LandauerSiliconBridge.register_landauer_zeroize_exact_bound
+
+add_to_phys_tag "PP-0135" "OTP zero mutual info" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_zero_mutualInfo
+add_to_phys_tier kernel_pure "info-theory" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_zero_mutualInfo
+add_to_lit_ref DOI "10.1002/j.1538-7305.1949.tb00928.x" "I(M;C) = 0 exact" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_zero_mutualInfo
+
+add_to_phys_tag "PP-0136" "MAC61 tag indep" PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_distinct_tags_zero_mutualInfo
+add_to_phys_tier kernel_pure "info-theory" PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_distinct_tags_zero_mutualInfo
+add_to_lit_ref DOI "10.1016/0022-0000(81)90033-7" "Wegman-Carter 1981" PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_distinct_tags_zero_mutualInfo
 
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
@@ -501,6 +525,40 @@ register_nontrivial_witness
   PhysProof.TagRegistry.quadMassAction_not_zero_el
   "quadratic mass action S(phi) = 1/2 int phi^2 with Euler-Lagrange operator id != 0"
 
+noncomputable def uniformByteDist : PhysProof.InformationTheory.FinDist (BitVec 8) :=
+  PhysProof.InformationTheory.uniformDist (BitVec 8)
+
+theorem uniformByteDist_entropy_ne_zero :
+    PhysProof.InformationTheory.Hb uniformByteDist ≠ 0 := by
+  have h := PhysProof.InformationTheory.ItsCryptoBridge.Hb_uniform_bitVec 8
+  change PhysProof.InformationTheory.Hb (PhysProof.InformationTheory.uniformDist (BitVec 8)) ≠ 0
+  rw [h]
+  norm_num
+
+theorem fixedByteCode_kraft :
+    PhysProof.InformationTheory.kraftAdmissible (fun _ : BitVec 8 => 8) :=
+  (PhysProof.InformationTheory.ItsCryptoBridge.otp_key_fixed_length_optimal 8).1
+
+theorem fixedByteCode_expected_len_ne_zero :
+    PhysProof.InformationTheory.L uniformByteDist (fun _ : BitVec 8 => 8) ≠ 0 := by
+  have h := (PhysProof.InformationTheory.ItsCryptoBridge.otp_key_fixed_length_optimal 8).2
+  change PhysProof.InformationTheory.L (PhysProof.InformationTheory.uniformDist (BitVec 8))
+    (fun _ : BitVec 8 => 8) ≠ 0
+  rw [h]
+  norm_num
+
+register_nontrivial_witness
+  PhysProof.InformationTheory.FinDist
+  PhysProof.TagRegistry.uniformByteDist
+  PhysProof.TagRegistry.uniformByteDist_entropy_ne_zero
+  "uniform 8-bit distribution over BitVec 8 with Shannon entropy Hb = 8 != 0"
+
+register_nontrivial_witness
+  PhysProof.InformationTheory.kraftAdmissible
+  PhysProof.TagRegistry.fixedByteCode_kraft
+  PhysProof.TagRegistry.fixedByteCode_expected_len_ne_zero
+  "Kraft-admissible fixed 8-bit prefix code on BitVec 8 with expected length 8 != 0"
+
 assert_pure_kernel kernelDecision_nontrivial
 assert_pure_kernel sampleKernelComputation
 assert_pure_kernel sampleKernelComputation_steps_pos
@@ -508,6 +566,10 @@ assert_pure_kernel quadMassAction
 assert_pure_kernel quadMassELOp
 assert_pure_kernel quadMassAction_isEulerLagrangeOp
 assert_pure_kernel quadMassAction_not_zero_el
+assert_pure_kernel uniformByteDist
+assert_pure_kernel uniformByteDist_entropy_ne_zero
+assert_pure_kernel fixedByteCode_kraft
+assert_pure_kernel fixedByteCode_expected_len_ne_zero
 
 assert_phys_tags_unique
 verify_phys_tier_kernel_pure
@@ -538,5 +600,7 @@ assert_premises_not_refutable PhysProof.CyclicUniverse.no_period_of_irrational
 assert_premises_not_refutable PhysProof.CyclicUniverse.SQB_periodic
 assert_premises_not_refutable PhysProof.CyclicUniverse.quantum_cyclic_universe_periodic_and_BB_safe
 assert_premises_not_refutable PhysProof.CyclicUniverse.bb_window_nonempty
+assert_premises_not_refutable PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
+assert_premises_not_refutable PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
 
 end PhysProof.TagRegistry
