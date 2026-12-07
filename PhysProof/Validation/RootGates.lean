@@ -240,7 +240,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
 
 /--
-error: -- Found 20 errors in 62251 declarations (plus 48096 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 20 errors in 62347 declarations (plus 48248 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -436,10 +436,27 @@ assert_pure_kernel PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_key_min_e
 assert_pure_kernel PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_key_entropy_gt_121
 assert_pure_kernel PhysProof.Analysis.compactSelfAdjoint_spectralDecomp
 assert_pure_kernel PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_distinct_tags_zero_mutualInfo
+assert_pure_kernel PhysProof.BusyBeaverHardwareBridge.rtl_umode_orbit_refines_runStage3
+assert_pure_kernel PhysProof.BusyBeaverHardwareBridge.stage3_umode_bitvec_reachability_horizon
+assert_pure_kernel PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_watchdog_bound
+assert_pure_kernel PhysProof.BusyBeaverHardwareBridge.busy_beaver_dominates_rtl_cycle_horizon
+assert_pure_kernel PhysProof.BusyBeaverHardwareBridge.busy_beaver_dominates_soc_watchdog
+assert_pure_kernel PhysProof.BusyBeaverHardwareBridge.counterLoopSoc_tight_3bit_horizon
+assert_pure_kernel PhysProof.source_coding_uniform3_kraft_redundancy_gt_duda2013_rans
+assert_pure_kernel PhysProof.source_coding_uniform3_achieves_bracket_above_duda2013_rans
+assert_pure_kernel PhysProof.source_coding_dyadic_robotNew_zero_redundancy_lt_duda2013_rans
+assert_pure_kernel PhysProof.pw_twoTime_michelson_contrast_below_moreva_external_visibility
+assert_pure_kernel PhysProof.pw_twoTime_VV_michelson_contrast_below_moreva_external_visibility
+assert_pure_kernel PhysProof.pw_twoTime_luders_visibility_deficit_exceeds_moreva_deficit
+assert_pure_kernel PhysProof.sbs_dephasingGap_mem_qdPhotonicPointerCoherenceA
+assert_pure_kernel PhysProof.coherent_dephasingGap_bits_not_mem_qdPhotonicPointerCoherenceA
+assert_pure_kernel PhysProof.coherent_dephasingGap_bits_not_mem_qdPhotonicPointerCoherenceB
+assert_pure_kernel PhysProof.fermi_pauli_exclusion_norm_sq_mem_vip2_interval
+assert_pure_kernel PhysProof.fermi_pauli_exclusion_norm_sq_eq_vip2_central
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)
-28 headlines probed: 0 refutable, 0 bumped-universe, 21/22 project premise heads witnessed
+29 headlines probed: 0 refutable, 0 bumped-universe, 23/24 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

@@ -305,6 +305,7 @@ import PhysProof.Combinatorics.PlaneColoring.Seven
 import PhysProof.Computable.HydrogenSpectrum
 import PhysProof.Foundations.AlgorithmicInfo.AlgorithmicProbability
 import PhysProof.Foundations.AlgorithmicInfo.BusyBeaver
+import PhysProof.Foundations.AlgorithmicInfo.BusyBeaverHardwareBridge
 import PhysProof.Foundations.AlgorithmicInfo.KolmogorovComplexity
 import PhysProof.Foundations.AlgorithmicInfo.KolmogorovUncomputable
 import PhysProof.Foundations.Awareness.A4Invariance
@@ -1524,6 +1525,7 @@ import PhysProof.Validation.ParticlePhysics.MuonicHydrogenProtonRadius
 import PhysProof.Validation.ParticlePhysics.MuonicHydrogenRadialSuperposition
 import PhysProof.Validation.ParticlePhysics.NeutrinoTest
 import PhysProof.Validation.ParticlePhysics.NeutronLifetimeMasterFormula
+import PhysProof.Validation.ParticlePhysics.PauliExclusionTest
 import PhysProof.Validation.ParticlePhysics.PositroniumOrderAlphaFour
 import PhysProof.Validation.ParticlePhysics.QCDTest
 import PhysProof.Validation.ParticlePhysics.QCDTwoLoopRunning

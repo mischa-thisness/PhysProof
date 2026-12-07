@@ -26,6 +26,7 @@ import PhysProof.Validation.Omnibus
 import PhysProof.Validation.StacksLabelFidelityTest
 import PhysProof.Algebra.LieGroup.SOConnectivity
 import PhysProof.Foundations.AlgorithmicInfo.BusyBeaver
+import PhysProof.Foundations.AlgorithmicInfo.BusyBeaverHardwareBridge
 import PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge
 import PhysProof.Foundations.InformationTheory.SourceCodingItsCryptoBridge
 
@@ -157,6 +158,10 @@ add_to_phys_tier kernel_pure "bootstrap" PhysProof.InformationTheory.ItsCryptoBr
 add_to_lit_ref DOI "10.1002/j.1538-7305.1948.tb01338.x" "Shannon 1948 coding" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
 add_to_lit_ref DOI "10.1002/j.1538-7305.1949.tb00928.x" "Shannon 1949 secrecy" PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
 
+add_to_phys_tag "PP-0029" "SoC B-bit horizon" PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_watchdog_bound
+add_to_phys_tier kernel_pure "bootstrap" PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_watchdog_bound
+add_to_lit_ref BIB "PhysProof2026" "BitVec RTL horizon" PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_watchdog_bound
+
 add_to_phys_tag "PP-0101" "Borel spectral" PhysProof.BorelPVM.spectral_theoremB_operator
 add_to_phys_tier kernel_pure "analysis" PhysProof.BorelPVM.spectral_theoremB_operator
 add_to_lit_ref WIKIDATA "Q1425077" "spectral theorem" PhysProof.BorelPVM.spectral_theoremB_operator
@@ -248,7 +253,7 @@ add_to_phys_tier kernel_pure "refutation" PhysProof.WilsonGibbs.haar_point_refut
 add_to_phys_tag "PP-0123" "refute unres SRT" PhysProof.Awareness.bf_unrestrictedSRT_false
 add_to_phys_tier kernel_pure "refutation" PhysProof.Awareness.bf_unrestrictedSRT_false
 
-add_to_phys_tag "PP-0124" "omnibus 258" PhysProof.validation_omnibus_conj
+add_to_phys_tag "PP-0124" "omnibus 262" PhysProof.validation_omnibus_conj
 add_to_phys_tier kernel_pure "validation" PhysProof.validation_omnibus_conj
 
 add_to_phys_tag "PP-0125" "Stacks fidelity" PhysProof.stacksFidelity_falsifies_label_means_scope
@@ -298,6 +303,13 @@ add_to_lit_ref DOI "10.1002/j.1538-7305.1949.tb00928.x" "I(M;C) = 0 exact" PhysP
 add_to_phys_tag "PP-0136" "MAC61 tag indep" PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_distinct_tags_zero_mutualInfo
 add_to_phys_tier kernel_pure "info-theory" PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_distinct_tags_zero_mutualInfo
 add_to_lit_ref DOI "10.1016/0022-0000(81)90033-7" "Wegman-Carter 1981" PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_distinct_tags_zero_mutualInfo
+
+add_to_phys_tag "PP-0137" "BB beats SoC watchdog" PhysProof.BusyBeaverHardwareBridge.busy_beaver_dominates_soc_watchdog
+add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.BusyBeaverHardwareBridge.busy_beaver_dominates_soc_watchdog
+add_to_lit_ref DOI "10.1002/j.1538-7305.1962.tb00480.x" "Rado 1962 S(n) vs RTL" PhysProof.BusyBeaverHardwareBridge.busy_beaver_dominates_soc_watchdog
+
+add_to_phys_tag "PP-0138" "3-bit RTL tight loop" PhysProof.BusyBeaverHardwareBridge.counterLoopSoc_tight_3bit_horizon
+add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.BusyBeaverHardwareBridge.counterLoopSoc_tight_3bit_horizon
 
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
@@ -559,6 +571,18 @@ register_nontrivial_witness
   PhysProof.TagRegistry.fixedByteCode_expected_len_ne_zero
   "Kraft-admissible fixed 8-bit prefix code on BitVec 8 with expected length 8 != 0"
 
+register_nontrivial_witness
+  PhysProof.BusyBeaverHardwareBridge.OrbitStdStage3
+  PhysProof.BusyBeaverHardwareBridge.counterLoopInit_orbitStd
+  PhysProof.BusyBeaverHardwareBridge.counterLoopInit_pc_advances
+  "2-instruction RV64I U-mode counter loop at DOMA_CODE_BASE whose PC advances under Stage-3 PMP"
+
+register_nontrivial_witness
+  PhysProof.BusyBeaverHardwareBridge.Stage3UmodeFactorsThrough
+  PhysProof.BusyBeaverHardwareBridge.counterLoopInit_factors
+  PhysProof.BusyBeaverHardwareBridge.counterLoopObs_step1_ne_step0
+  "3-bit hardware slice (x1[1:0], pc[2]) of RV64I U-mode counter loop cycling tightly over all 8 states"
+
 assert_pure_kernel kernelDecision_nontrivial
 assert_pure_kernel sampleKernelComputation
 assert_pure_kernel sampleKernelComputation_steps_pos
@@ -602,5 +626,6 @@ assert_premises_not_refutable PhysProof.CyclicUniverse.quantum_cyclic_universe_p
 assert_premises_not_refutable PhysProof.CyclicUniverse.bb_window_nonempty
 assert_premises_not_refutable PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
 assert_premises_not_refutable PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
+assert_premises_not_refutable PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_watchdog_bound
 
 end PhysProof.TagRegistry

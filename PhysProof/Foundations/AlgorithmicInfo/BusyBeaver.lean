@@ -59,7 +59,8 @@ def codesOfSizeLeList : ℕ → List Code
         (prev.filter fun c₂ => decide (codeSize c₁ + codeSize c₂ ≤ k)).flatMap fun c₂ =>
           [Code.pair c₁ c₂, Code.comp c₁ c₂, Code.prec c₁ c₂]
       let unary := prev.map Code.rfind'
-      [Code.zero, Code.succ, Code.left, Code.right] ++ binary ++ unary
+      let base : List Code := [Code.zero, Code.succ, Code.left, Code.right]
+      base ++ binary ++ unary
 
 theorem mem_codesOfSizeLeList (c : Code) (k : ℕ) :
     c ∈ codesOfSizeLeList k ↔ codeSize c ≤ k := by

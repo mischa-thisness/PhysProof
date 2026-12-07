@@ -1,5 +1,6 @@
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Physics.Quantum.BellTheorem
+import PhysProof.Physics.Quantum.PageWoottersTwoTimeInstrument
 
 /-! Page-Wootters Time Emergence — Moreva 2014 — Three benchmarks testing the Page-Wootters mechanism (time emerges from entanglement in a static universe) via the Moreva et al. -/
 
@@ -701,5 +702,51 @@ assert_pure_kernel pw_time_w28_pi_sixth_evolution_and_complement_product_matches
 assert_pure_kernel pw_time_w28_complement_product_quarter_sin_sq_and_fidelity_deficit_matches_derived
 assert_pure_kernel pw_time_w32_malus_diff_matches_derived
 assert_pure_kernel pw_time_w32_eight_phase_matches_derived
+
+theorem pw_twoTime_michelson_contrast_below_moreva_external_visibility
+    (v : ℝ) (hv : v ∈ moreva_2014_external_visibility.interval) :
+    (Quantum.PageWoottersTwoTimeInstrument.conditional 0 0 1 -
+      Quantum.PageWoottersTwoTimeInstrument.conditional (Real.pi / 2) 0 1) /
+    (Quantum.PageWoottersTwoTimeInstrument.conditional 0 0 1 +
+      Quantum.PageWoottersTwoTimeInstrument.conditional (Real.pi / 2) 0 1) < v := by
+  rw [Quantum.PageWoottersTwoTimeInstrument.conditional_HV,
+      Quantum.PageWoottersTwoTimeInstrument.conditional_HV,
+      Real.cos_zero, Real.cos_pi_div_two]
+  simp only [Measurement.interval, moreva_2014_external_visibility, Set.mem_Icc] at hv
+  push_cast at hv
+  linarith
+
+theorem pw_twoTime_VV_michelson_contrast_below_moreva_external_visibility
+    (v : ℝ) (hv : v ∈ moreva_2014_external_visibility.interval) :
+    (Quantum.PageWoottersTwoTimeInstrument.conditional (Real.pi / 2) 1 1 -
+      Quantum.PageWoottersTwoTimeInstrument.conditional 0 1 1) /
+    (Quantum.PageWoottersTwoTimeInstrument.conditional (Real.pi / 2) 1 1 +
+      Quantum.PageWoottersTwoTimeInstrument.conditional 0 1 1) < v := by
+  rw [Quantum.PageWoottersTwoTimeInstrument.conditional_VV,
+      Quantum.PageWoottersTwoTimeInstrument.conditional_VV,
+      Real.sin_pi_div_two, Real.sin_zero]
+  simp only [Measurement.interval, moreva_2014_external_visibility, Set.mem_Icc] at hv
+  push_cast at hv
+  linarith
+
+theorem pw_twoTime_luders_visibility_deficit_exceeds_moreva_deficit
+    (v : ℝ) (hv : v ∈ moreva_2014_external_visibility.interval) :
+    1 - v <
+      1 - (Quantum.PageWoottersTwoTimeInstrument.conditional 0 0 1 -
+        Quantum.PageWoottersTwoTimeInstrument.conditional (Real.pi / 2) 0 1) /
+      (Quantum.PageWoottersTwoTimeInstrument.conditional 0 0 1 +
+        Quantum.PageWoottersTwoTimeInstrument.conditional (Real.pi / 2) 0 1) := by
+  have hpeak := (Quantum.PageWoottersTwoTimeInstrument.initial_measurement_changes_protocol 0).2
+  have hmin : Quantum.PageWoottersTwoTimeInstrument.conditional (Real.pi / 2) 0 1 = 1 / 4 := by
+    rw [Quantum.PageWoottersTwoTimeInstrument.conditional_HV, Real.cos_pi_div_two]
+    norm_num
+  rw [hpeak, hmin]
+  simp only [Measurement.interval, moreva_2014_external_visibility, Set.mem_Icc] at hv
+  push_cast at hv
+  linarith
+
+assert_pure_kernel pw_twoTime_michelson_contrast_below_moreva_external_visibility
+assert_pure_kernel pw_twoTime_VV_michelson_contrast_below_moreva_external_visibility
+assert_pure_kernel pw_twoTime_luders_visibility_deficit_exceeds_moreva_deficit
 
 end PhysProof

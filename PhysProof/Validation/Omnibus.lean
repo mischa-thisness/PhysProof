@@ -53,6 +53,7 @@ import PhysProof.Validation.ParticlePhysics.MuonGMinus2Test
 import PhysProof.Validation.ParticlePhysics.MuonicHydrogenProtonRadius
 import PhysProof.Validation.ParticlePhysics.NeutrinoTest
 import PhysProof.Validation.ParticlePhysics.NeutronLifetimeMasterFormula
+import PhysProof.Validation.ParticlePhysics.PauliExclusionTest
 import PhysProof.Validation.ParticlePhysics.PositroniumOrderAlphaFour
 import PhysProof.Validation.ParticlePhysics.QCDTest
 import PhysProof.Validation.ParticlePhysics.QuarkMassTest
@@ -96,7 +97,7 @@ import Lean.Elab.Command
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Validation Omnibus — every registered experiment in one theorem — Aggregates all 258 kernel-checked `TestablePrediction` consistency proofs (`validationRegistry`). -/
+/-! Validation Omnibus — every registered experiment in one theorem — Aggregates all 262 kernel-checked `TestablePrediction` consistency proofs (`validationRegistry`). -/
 
 set_option linter.style.longLine false
 
@@ -395,7 +396,11 @@ noncomputable def validationChunk6 : List ValidatedPrediction :=
     { Experiment := UniverseEntropyEganLineweaverTest, consistent := universeEntropyEganLineweaverTest_consistent },
     { Experiment := CosmicHorizonBoussoBoundTest, consistent := cosmicHorizonBoussoBoundTest_consistent },
     { Experiment := SmbhEntropyDominanceTest, consistent := smbhEntropyDominanceTest_consistent },
-    { Experiment := SchwarzschildBoussoSaturationTest, consistent := schwarzschildBoussoSaturationTest_consistent }
+    { Experiment := SchwarzschildBoussoSaturationTest, consistent := schwarzschildBoussoSaturationTest_consistent },
+    { Experiment := Duda2013RansOverheadTest, consistent := duda2013RansOverheadTest_consistent },
+    { Experiment := QDPhotonicPointerCoherenceATest, consistent := qdPhotonicPointerCoherenceATest_consistent },
+    { Experiment := QDPhotonicPointerCoherenceBTest, consistent := qdPhotonicPointerCoherenceBTest_consistent },
+    { Experiment := VIP2PauliExclusionTest, consistent := vip2PauliExclusionTest_consistent }
   ]
 
 noncomputable def validationRegistry : List ValidatedPrediction :=
@@ -497,7 +502,9 @@ noncomputable def refutationRegistry : List RefutedBound :=
     { datum := mandelstam_tamm_saturation_coefficient, rivalBand := (Set.Iio mtSaturationCoefficient), refuted := sub_mandelstam_tamm_evolution_falsified_tight },
     { datum := mandelstam_tamm_saturation_coefficient, rivalBand := (Set.Iio ((15707 : ℝ) / 10000)), refuted := sub_mandelstam_tamm_evolution_falsified_rational },
     { datum := biosphere_neuronal_rate_measurement, rivalBand := (Set.Ici ((69 : ℝ) * 10 ^ 44)), refuted := biosphere_below_sun_compute_ceiling_falsified },
-    { datum := lloyd_2000_ultimate_ceiling_ops_per_second, rivalBand := (Set.Ici ((55 : ℝ) * 10 ^ 49)), refuted := above_lloyd_ceiling_falsified }
+    { datum := lloyd_2000_ultimate_ceiling_ops_per_second, rivalBand := (Set.Ici ((55 : ℝ) * 10 ^ 49)), refuted := above_lloyd_ceiling_falsified },
+    { datum := duda_2013_rans_overhead, rivalBand := (Set.Iio (0 : ℝ)), refuted := duda_2013_sub_entropy_falsified },
+    { datum := vip2_2022_pauli_exclusion_bound, rivalBand := (Set.Ici ((1 : ℝ) / 10 ^ 40)), refuted := vip2_2022_falsifies_order_1e40_pep_violation }
   ]
 
 structure BandClaim where
@@ -572,11 +579,11 @@ noncomputable def bandRegistry : List BandClaim :=
     { datum := stacksFidelity_frontier_overstated_either, band := (Set.Icc 2 12), holds := stacksFidelity_either_in_band }
   ]
 
-theorem validationRegistry_length : validationRegistry.length = 258 := by
+theorem validationRegistry_length : validationRegistry.length = 262 := by
   simp only [validationRegistry, validationChunk0, validationChunk1, validationChunk2, validationChunk3, validationChunk4, validationChunk5, validationChunk6, List.length_append, List.length_cons,
     List.length_nil]
 
-theorem refutationRegistry_length : refutationRegistry.length = 93 := by
+theorem refutationRegistry_length : refutationRegistry.length = 95 := by
   simp only [refutationRegistry, List.length_cons, List.length_nil]
 
 theorem bandRegistry_length : bandRegistry.length = 62 := by
@@ -904,8 +911,14 @@ private theorem validation_omnibus_step15 {R : Prop} (hR : R) :
 
 private theorem validation_omnibus_step16 :
     TestablePrediction.isConsistent (alpha := SmbhEntropyDominanceTest) ∧
-    TestablePrediction.isConsistent (alpha := SchwarzschildBoussoSaturationTest) :=
-  ⟨smbhEntropyDominanceTest_consistent, schwarzschildBoussoSaturationTest_consistent⟩
+    TestablePrediction.isConsistent (alpha := SchwarzschildBoussoSaturationTest) ∧
+    TestablePrediction.isConsistent (alpha := Duda2013RansOverheadTest) ∧
+    TestablePrediction.isConsistent (alpha := QDPhotonicPointerCoherenceATest) ∧
+    TestablePrediction.isConsistent (alpha := QDPhotonicPointerCoherenceBTest) ∧
+    TestablePrediction.isConsistent (alpha := VIP2PauliExclusionTest) :=
+  ⟨smbhEntropyDominanceTest_consistent, schwarzschildBoussoSaturationTest_consistent,
+   duda2013RansOverheadTest_consistent, qdPhotonicPointerCoherenceATest_consistent,
+   qdPhotonicPointerCoherenceBTest_consistent, vip2PauliExclusionTest_consistent⟩
 
 set_option maxRecDepth 4096 in
 theorem validation_omnibus_conj :
@@ -1166,7 +1179,11 @@ theorem validation_omnibus_conj :
     TestablePrediction.isConsistent (alpha := UniverseEntropyEganLineweaverTest) ∧
     TestablePrediction.isConsistent (alpha := CosmicHorizonBoussoBoundTest) ∧
     TestablePrediction.isConsistent (alpha := SmbhEntropyDominanceTest) ∧
-    TestablePrediction.isConsistent (alpha := SchwarzschildBoussoSaturationTest) :=
+    TestablePrediction.isConsistent (alpha := SchwarzschildBoussoSaturationTest) ∧
+    TestablePrediction.isConsistent (alpha := Duda2013RansOverheadTest) ∧
+    TestablePrediction.isConsistent (alpha := QDPhotonicPointerCoherenceATest) ∧
+    TestablePrediction.isConsistent (alpha := QDPhotonicPointerCoherenceBTest) ∧
+    TestablePrediction.isConsistent (alpha := VIP2PauliExclusionTest) :=
   validation_omnibus_step0 <|
   validation_omnibus_step1 <|
   validation_omnibus_step2 <|

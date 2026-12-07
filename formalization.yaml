@@ -2,753 +2,591 @@
 version: v0.4
 project:
   name: PhysProof
-  description: Standalone Lean 4 + Mathlib + TauCeti formalization of mathematical physics, quantum information, operator theory, and computational metatheory, paired with compile-time axiom inventories, graded headline-scope ledgers, permanent PP-XXXX tags, and 0F5X-style premise witnesses.
-  authors:
-  - Mischa
-  responsible_maintainers:
-  - Mischa
+  description: "Standalone Lean 4 + Mathlib formalization of mathematical physics, quantum information, operator theory, and computational metatheory, paired with compile-time axiom inventories, graded headline-scope ledgers, permanent PP-XXXX tags, and 0F5X-style premise witnesses."
+  authors: [Mischa]
+  responsible_maintainers: [Mischa]
   license: CC0-1.0
 sources:
-- title: Yang-Mills Existence and Mass Gap (Clay Millennium Problem statement)
-  authors:
-  - Arthur Jaffe
-  - Edward Witten
-  id: https://www.claymath.org/wp-content/uploads/2022/06/yangmills.pdf
-  type: article
-  relationship: other
-  note: Open target specification; pillar headlines in alignment.statements are graded toy_model.
-- title: 'Methods of Modern Mathematical Physics, Vol. I: Functional Analysis'
-  authors:
-  - Michael Reed
-  - Barry Simon
-  id: isbn:9780125850506
-  type: book
-  location: Theorems VIII.7-VIII.8 (Stone's theorem) and Borel functional calculus
-  relationship: formalizes
-  note: Unbounded Borel spectral theorem and Stone generator bijection with explicit U(t)=e^{itA} proved in pure kernel (PP-0006 graded whole).
-- title: PCT, Spin and Statistics, and All That
-  authors:
-  - Raymond F. Streater
-  - Arthur S. Wightman
-  id: isbn:9780691070629
-  type: book
-  relationship: adapts
-  note: Wightman axiomatics, Fock CCR/CAR, edge-of-the-wedge rigidity, and local Reeh-Schlieder.
-- title: 'Quantum Physics: A Functional Integral Point of View'
-  authors:
-  - James Glimm
-  - Arthur Jaffe
-  id: doi:10.1007/978-1-4612-4728-9
-  type: book
-  relationship: adapts
-  note: Constructive QFT interfaces, free scalar Hilbert space, and reflection positivity.
-- title: Axioms for Euclidean Green's Functions II
-  authors:
-  - Konrad Osterwalder
-  - Robert Schrader
-  id: doi:10.1007/BF01608978
-  type: article
-  relationship: adapts
-  note: Osterwalder-Schrader reconstruction interfaces and reflection-positivity lemmas.
-- title: Unity of All Elementary-Particle Forces
-  authors:
-  - Howard Georgi
-  - Sheldon L. Glashow
-  id: doi:10.1103/PhysRevLett.32.438
-  type: article
-  relationship: formalizes
-  note: Representation-theoretic SU(5) 5bar + 10 cubic and mixed gravitational anomaly cancellation (PP-0009, PP-0010 graded whole).
-- title: The Algebra of Grand Unified Theories
-  authors:
-  - John Baez
-  - John Huerta
-  id: arXiv:0904.1556
-  type: article
-  relationship: adapts
-  note: Spin(10) unification square on concrete Lie algebra embeddings.
-- title: Bemerkungen zur Unitaraquivalenz von Lorentzinvarianten Feldern
-  authors:
-  - Helmut Reeh
-  - Siegfried Schlieder
-  id: doi:10.1007/BF02787889
-  type: article
-  relationship: formalizes
-  note: Pure-kernel local Reeh-Schlieder cyclicity for the massive 4D free scalar field (PP-0129).
-- title: Quantum Darwinism and Spectrum Broadcast Structures
-  authors:
-  - Jaroslaw K. Korbicz
-  - Roberto Horodecki
-  - Pawel Horodecki
-  id: arXiv:1803.08936
-  type: article
-  relationship: formalizes
-  note: Pure-kernel PGM Holevo bound (PP-0126) and basis-free Strong QD to approximate isometric SBS (PP-0127).
-- title: Quantum Cyclic Universes
-  authors:
-  - Sean M. Carroll
-  - A. Diachenko
-  - S. Dulani
-  id: arXiv:2605.30405
-  type: article
-  relationship: formalizes
-  note: Exact fundamental periodicity, irrational-ratio Kronecker density/recurrence/genericity (PP-0022, PP-0023 graded whole), and quantum Boltzmann entropy periodicity.
-- title: 'Lean4Lean: Towards a Verified Typechecker for Lean, in Lean'
-  authors:
-  - Mario Carneiro
-  id: arXiv:2403.14064
-  type: article
-  relationship: adapts
-  note: Ported Lean4Lean typing judgment and metatheory retiring 7 project axioms and 3 opaques in Soundness.lean and Lean4LeanAdapter.lean.
-- title: 'The Stacks Project (Chapter 5: Topology, Tag 09UV)'
-  authors:
-  - The Stacks Project Authors
-  id: https://stacks.math.columbia.edu/tag/09UV
-  type: web post
-  location: Tag 09UV
-  relationship: adapts
-  note: Relatively compact shrinking refinement consumed by LocallyTrivialPrincipalBundle.
-- title: PhysProof Live Observatory & Kernel-Verifiable Corpus
-  authors:
-  - Mischa
-  id: https://physproof.thisness.us
-  type: original-proof
-  relationship: other
-  note: Live Rust Wasm index, WebGPU dependency DAG, nanoda_lib browser verifier, and env-manifest.json.
+  - title: Yang-Mills Existence and Mass Gap (Clay Millennium Problem statement)
+    authors: [Arthur Jaffe, Edward Witten]
+    id: "https://www.claymath.org/wp-content/uploads/2022/06/yangmills.pdf"
+    type: article
+    relationship: other
+    note: Open target specification; pillar headlines in alignment.statements are graded toy_model.
+  - title: "Methods of Modern Mathematical Physics, Vol. I: Functional Analysis"
+    authors: [Michael Reed, Barry Simon]
+    id: "isbn:9780125850506"
+    type: book
+    location: "Theorems VIII.7-VIII.8 (Stone's theorem) and Borel functional calculus"
+    relationship: formalizes
+    note: Unbounded Borel spectral theorem and Stone generator bijection proved in pure kernel.
+  - title: "PCT, Spin and Statistics, and All That"
+    authors: [Raymond F. Streater, Arthur S. Wightman]
+    id: "isbn:9780691070629"
+    type: book
+    relationship: adapts
+    note: "Wightman axiomatics, Fock CCR/CAR, edge-of-the-wedge rigidity, and local Reeh-Schlieder."
+  - title: "Quantum Physics: A Functional Integral Point of View"
+    authors: [James Glimm, Arthur Jaffe]
+    id: "doi:10.1007/978-1-4612-4728-9"
+    type: book
+    relationship: adapts
+    note: "Constructive QFT interfaces, free scalar Hilbert space, and reflection positivity."
+  - title: "Axioms for Euclidean Green's Functions II"
+    authors: [Konrad Osterwalder, Robert Schrader]
+    id: "doi:10.1007/BF01608978"
+    type: article
+    relationship: adapts
+    note: Osterwalder-Schrader reconstruction interfaces and reflection-positivity lemmas.
+  - title: Unity of All Elementary-Particle Forces
+    authors: [Howard Georgi, Sheldon L. Glashow]
+    id: "doi:10.1103/PhysRevLett.32.438"
+    type: article
+    relationship: adapts
+    note: SU(5) anomaly cancellation and Standard Model embedding interfaces.
+  - title: The Algebra of Grand Unified Theories
+    authors: [John Baez, John Huerta]
+    id: "arXiv:0904.1556"
+    type: article
+    relationship: adapts
+    note: Spin(10) unification square on concrete Lie algebra embeddings.
+  - title: Bemerkungen zur Unitaraquivalenz von Lorentzinvarianten Feldern
+    authors: [Helmut Reeh, Siegfried Schlieder]
+    id: "doi:10.1007/BF02787889"
+    type: article
+    relationship: formalizes
+    note: Pure-kernel local Reeh-Schlieder cyclicity for the massive 4D free scalar field.
+  - title: Quantum Darwinism and Spectrum Broadcast Structures
+    authors: [Jaroslaw K. Korbicz, Roberto Horodecki, Pawel Horodecki]
+    id: "arXiv:1803.08936"
+    type: article
+    relationship: formalizes
+    note: Pure-kernel PGM Holevo bound and basis-free Strong QD to approximate isometric SBS.
+  - title: Quantum Cyclic Universes
+    authors: [Sean M. Carroll, A. Diachenko, S. Dulani]
+    id: "arXiv:2605.30405"
+    type: article
+    relationship: formalizes
+    note: State and quantum Boltzmann entropy periodicity on commensurable finite spectra.
+  - title: "Lean4Lean: Towards a Verified Typechecker for Lean, in Lean"
+    authors: [Mario Carneiro]
+    id: "arXiv:2403.14064"
+    type: article
+    relationship: background
+    note: Kernel metatheory adapter interface and Brainfuck simulation models.
+  - title: "The Stacks Project (Chapter 5: Topology, Tag 09UV)"
+    authors: [The Stacks Project Authors]
+    id: "https://stacks.math.columbia.edu/tag/09UV"
+    type: web post
+    location: Tag 09UV
+    relationship: adapts
+    note: Relatively compact shrinking refinement consumed by LocallyTrivialPrincipalBundle.
+  - title: "PhysProof Live Observatory & Kernel-Verifiable Corpus"
+    authors: [Mischa]
+    id: "https://physproof.thisness.us"
+    type: original-proof
+    relationship: other
+    note: "Live Rust Wasm index, WebGPU dependency DAG, nanoda_lib browser verifier, and env-manifest.json."
 related_formalizations:
-- id: https://github.com/leanprover-community/mathlib4
-  relationship: builds-on
-  note: Mathlib4 v4.36.0 dependency pinned at fc4f59e577feb1a4956671bc04ac18aaaf8cd842 in lake-manifest.json.
-- id: https://github.com/TauCetiProject/TauCeti
-  relationship: builds-on
-  note: TauCeti v4.36.0 dependency pinned at d91980bdc255e6e50506be147ad9bcb88eb9fcc0 in lake-manifest.json; provides operator, Lie, spectral, and Lorentzian analysis infrastructure.
-- id: https://github.com/Timeroot/Lean-QuantumInfo
-  relationship: builds-on
-  note: Vendored 53-file transitive closure in vendor/lean-quantuminfo/ (MIT, rev 9eed7dc0387f29f24f6f746163d4d9613de0c680); local adaptations retire sandwichedRenyiEntropy_DPI_ax (0 vendored axioms) and discharge 7 vendored sorrys.
-- id: https://github.com/google-deepmind/formal-papers
-  relationship: adapts
-  note: Ported 114-file transitive PaperLib closure under PhysProof/ThirdParty/DeepMind/PaperLib/ at commit 642cfe616ff9cac7357068d0bb3f4043ef4a7be6 (Apache-2.0, see NOTICE.md).
-- id: https://github.com/google-deepmind/formal-papers-2022
-  relationship: adapts
-  note: Ported arXiv:2205.03428 (GUT anomaly cancellation) and arXiv:2210.02483 (HaPPY perfect tensors) at commit f1da17ed750fed9c44eb42691a62e7c37c955608 (Apache-2.0 / CC BY 4.0, see NOTICE.md).
-- id: https://github.com/google-deepmind/formal-papers-2023
-  relationship: adapts
-  note: Ported arXiv:2306.08449 (AQFT / DHR superselection sectors) at commit 817f46184552b72ec77ee6943dfce191d9fe96c6 (Apache-2.0 / CC BY 4.0, see NOTICE.md).
-- id: https://github.com/google-deepmind/formal-papers-2024
-  relationship: adapts
-  note: Ported arXiv:2403.14064 (Lean4Lean type-theory metatheory) and arXiv:2401.05364 (constructor/process theory) at commit 61ed363f081fb42dc9522c8d155cd0b524d95828 (Apache-2.0 / CC BY 4.0, see NOTICE.md).
-- id: https://github.com/google-deepmind/formal-papers-2025
-  relationship: adapts
-  note: Ported arXiv:2508.15907 (quantum spin KMS / decay of correlations) and arXiv:2502.16151 (pi_3(SU(2)) gauge quotient) at commit dbf4993261a477ad5c76c1189d1617b5ef27e5e4 (Apache-2.0 / CC BY 4.0, see NOTICE.md).
-- id: https://github.com/google-deepmind/formal-papers-2026
-  relationship: adapts
-  note: Ported arXiv:2606.12462 (Chaitin incompleteness), arXiv:2607.07692 (BCH/Zassenhaus), arXiv:2601.10409 (quantum recurrence), arXiv:2607.19067 (Berry-Keating dilation & BBM no-go), and arXiv:2606.29404 (Dobrushin-Sokal/Gruber-Kunz) at commit 18792c65c1a00793f457747d168fb4eef3dd5513 (Apache-2.0 / CC BY 4.0, see NOTICE.md).
-- id: https://github.com/AxiomMath/Stacks
-  relationship: adapts
-  note: Adapted 09UV topology cover lemma and StacksCore tag/tier attribute patterns (Apache-2.0, see NOTICE.md).
-- id: https://github.com/mischa-thisness/physproof-system
-  relationship: builds-on
-  note: Pinned MIT zero-Mathlib diamond packages PhysProofISA (isa/) and PhysProofSoC (silicon/) at v0.6.0 (1a09ef11a3e9fadef964d8262aa7d0d7e6785e30) in lakefile.toml and lake-manifest.json, directly coupled via LandauerSiliconBridge (PP-0027) and SourceCodingItsCryptoBridge (PP-0028).
-- id: https://github.com/mischa-thisness/lean-os
-  relationship: independent
-  note: Archived legacy RV64GC microkernel repository (consolidated into mischa-thisness/physproof-system).
-- id: https://github.com/mischa-thisness/physproof-soc
-  relationship: independent
-  note: Archived legacy Proof-to-Transistor RTL repository (consolidated into mischa-thisness/physproof-system).
-- id: https://github.com/openai/math
-  relationship: adapts
-  note: Adapted Coulomb form, plane coloring, complexity, quantum, and measure modules (Apache-2.0, see NOTICE.md).
-- id: https://github.com/mrdouglasny/bochner
-  relationship: adapts
-  note: Adapted Minlos projection/support/concentration measure modules (Apache-2.0, see NOTICE.md).
-- id: https://github.com/AlexKontorovich/PrimeNumberTheoremAnd
-  relationship: adapts
-  note: Adapted Hadamard factorization and Cartan bounds modules (Apache-2.0, see NOTICE.md).
-- id: https://github.com/leanprover-community/batteries
-  relationship: adapts
-  note: Adapted checkUnivs environment linter in PhysProof/Linter.lean (Apache-2.0, see NOTICE.md).
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: builds-on
+    note: Mathlib4 dependency pinned in lake-manifest.json.
+  - id: "https://github.com/Timeroot/Lean-QuantumInfo"
+    relationship: builds-on
+    note: Vendored transitive closure in vendor/lean-quantuminfo/ (MIT).
+  - id: "https://github.com/AxiomMath/Stacks"
+    relationship: adapts
+    note: "Adapted 09UV topology cover lemma and StacksCore tag/tier attribute patterns (Apache-2.0, see NOTICE.md)."
+  - id: "https://github.com/mischa-thisness/physproof-system"
+    relationship: builds-on
+    note: "Pinned MIT zero-Mathlib diamond packages PhysProofISA (isa/) and PhysProofSoC (silicon/) coupled via LandauerSiliconBridge, SourceCodingItsCryptoBridge, and BusyBeaverHardwareBridge."
+  - id: "https://github.com/mischa-thisness/lean-os"
+    relationship: independent
+    note: Archived legacy RV64GC microkernel repository (consolidated into mischa-thisness/physproof-system).
+  - id: "https://github.com/mischa-thisness/physproof-soc"
+    relationship: independent
+    note: Archived legacy Proof-to-Transistor RTL repository (consolidated into mischa-thisness/physproof-system).
+  - id: "https://github.com/openai/math"
+    relationship: adapts
+    note: "Adapted Coulomb form, plane coloring, complexity, quantum, and measure modules (Apache-2.0, see NOTICE.md)."
+  - id: "https://github.com/mrdouglasny/bochner"
+    relationship: adapts
+    note: "Adapted Minlos projection/support/concentration measure modules (Apache-2.0, see NOTICE.md)."
+  - id: "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd"
+    relationship: adapts
+    note: "Adapted Hadamard factorization and Cartan bounds modules (Apache-2.0, see NOTICE.md)."
+  - id: "https://github.com/leanprover-community/batteries"
+    relationship: adapts
+    note: "Adapted checkUnivs environment linter in PhysProof/Linter.lean (Apache-2.0, see NOTICE.md)."
 classification:
-  arxiv:
-  - math-ph
-  - hep-th
-  - quant-ph
-  - math.FA
-  - math.OA
-  - cs.LO
-  msc2020:
-  - 81T05
-  - 81T13
-  - 81P45
-  - 47B25
-  - 53C05
-  - 55R10
-  - 03B35
-  - 68V20
+  arxiv: [math-ph, hep-th, quant-ph, math.FA, math.OA, cs.LO]
+  msc2020: [81T05, 81T13, 81P45, 47B25, 53C05, 55R10, 03B35, 68V20]
 automation:
   methods:
-  - method: manual
-    prompting_notes: Mischa sets research direction, epistemic integrity rules, and architectural rulings.
-  - method: agent
-    models:
-    - Claude
-    - Codex
-    - Gemini
-    framework: Interactive multi-agent formalization with compile-time Lean 4 epistemic gates
-    tool_setup: Lean 4.36.0 + Mathlib + TauCeti verified headlessly on Google Colab High-RAM CPU via physproof-colab
-  - method: autonomous
-    models:
-    - Claude
-    - Codex
-    - Gemini
-    framework: Automated proof search and audit loops under build-gated linters
-  notes: project.authors lists the principal of record (Mischa); Lean proofs and validation gates were authored collaboratively by AI seats under Mischa's direction.
+    - method: manual
+      prompting_notes: "Mischa sets research direction, epistemic integrity rules, and architectural rulings."
+    - method: agent
+      models: [Claude, Codex, Gemini]
+      framework: Interactive multi-agent formalization with compile-time Lean 4 epistemic gates
+      tool_setup: Lean 4 + Mathlib verified headlessly on Google Colab High-RAM CPU via physproof-colab
+    - method: autonomous
+      models: [Claude, Codex, Gemini]
+      framework: Automated proof search and audit loops under build-gated linters
+  notes: "project.authors lists the principal of record (Mischa); Lean proofs and validation gates were authored collaboratively by AI seats under Mischa's direction."
 status:
-  scope: Mathematical physics (QFT axiomatics, free scalar Fock space, local Reeh-Schlieder, principal bundles, Lie groups, GUT anomaly cancellation, Lorentzian Cauchy splitting, AQFT/DHR sectors, cluster expansions, quantum spin KMS, cyclic cosmology), operator theory, quantum information (Strong QD -> SBS, PGM Holevo decoding), computable analysis, algorithmic information (BusyBeaver dominance), validation omnibus (predictions, refutations, and band claims), and formal metatheory (Lean4Lean, Chaitin). Live per-commit module, declaration, and tag dossier metrics are published in Tier-2 env-manifest.json on https://physproof.thisness.us.
+  scope: "Mathematical physics (QFT axiomatics, free scalar Fock space, principal bundles, Lie groups, cyclic cosmology), operator theory, quantum information, computable analysis, validation omnibus (predictions, refutations, and band claims), and formal metatheory. Live per-commit module, declaration, and tag dossier metrics are published in Tier-2 env-manifest.json on https://physproof.thisness.us."
   sorry_count: 40
   sorry_in_definitions: 0
   axioms:
-  - propext
-  - Classical.choice
-  - Quot.sound
-  - sorryAx
-  - PhysProof.BekensteinVerificationBoundHolds.placeholder
-  - PhysProof.Constructive.ContinuumLimitImpliesPoincareHolds.placeholder
-  - PhysProof.Constructive.ItFromBitHandlesContinuousSymmetriesHolds.placeholder
-  - PhysProof.Constructive.mathlib_debt_limit_cluster_decomposition
-  - PhysProof.Constructive.mathlib_debt_limit_temperedness
-  - PhysProof.Constructive.transferMatrix_spectral_square_root_exists
-  - PhysProof.ConstructorTheory.ConstructorRetainsAbility.placeholder
-  - PhysProof.ElitzurTheoremHolds.placeholder
-  - PhysProof.FmsMechanismHolds.placeholder
-  - PhysProof.HolographicEntropy.BoussoBoundHolds.placeholder
-  - PhysProof.HolographicEntropy.CasiniBoundHolds.placeholder
-  - PhysProof.HolographicEntropy.EntanglementIsGeometryHolds.placeholder
-  - PhysProof.HolographicEntropy.HolographicPrincipleHolds.placeholder
-  - PhysProof.Jacobson.VerlindeEntropicGravityHolds.placeholder
-  - PhysProof.LCQFT.CausallyConvexM.placeholder
-  - PhysProof.LCQFT.IsGloballyHyperbolicP.placeholder
-  - PhysProof.LCQFT.PreservesOrientationM.placeholder
-  - PhysProof.LieAlgValued1FormIsSmooth.placeholder
-  - PhysProof.LieAlgValued2FormIsSmooth.placeholder
-  - PhysProof.Metatheory.IsDefEq.uniq
-  - PhysProof.Metatheory.Lean4LeanAdapter.uniq_through_adapter
-  - PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_axiom_discharged_to_H2
-  - PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_specified_to_H1
-  - PhysProof.Metatheory.typeCheck_sound
-  - PhysProof.PatiSalamSpinIsomorphismHolds.placeholder
-  - PhysProof.Pregeometry.BDActionContinuumLimitHolds.placeholder
-  - PhysProof.Pregeometry.BarrettCraneAmplitudeHolds.placeholder
-  - PhysProof.Pregeometry.BitCountDeterminesDimensionHolds.placeholder
-  - PhysProof.Pregeometry.BondIsBekenstein.placeholder
-  - PhysProof.Pregeometry.CdtPhaseStructureHolds.placeholder
-  - PhysProof.Pregeometry.CdtSpectralDimensionReductionHolds.placeholder
-  - PhysProof.Pregeometry.CheegerMullerSchraderHolds.placeholder
-  - PhysProof.Pregeometry.EPRLAmplitudeHolds.placeholder
-  - PhysProof.Pregeometry.HauptvermutungHolds.placeholder
-  - PhysProof.Pregeometry.KleitmanRothschildHolds.placeholder
-  - PhysProof.Pregeometry.LawWithoutLawHolds.placeholder
-  - PhysProof.Pregeometry.MalamentTheoremHolds.placeholder
-  - PhysProof.Pregeometry.MeraEntanglementAreaLawHolds.placeholder
-  - PhysProof.Pregeometry.MyrheimMeyerDimensionHolds.placeholder
-  - PhysProof.Pregeometry.ReggeParallelsWilsonHolds.placeholder
-  - PhysProof.Pregeometry.RideoutSorkinClassificationHolds.placeholder
-  - PhysProof.Pregeometry.SpinNetworkFromTriangulationHolds.placeholder
-  - PhysProof.Pregeometry.SpinNetworkHolonomyHolds.placeholder
-  - PhysProof.Pregeometry.SpinfoamBoundaryHolds.placeholder
-  - PhysProof.Pregeometry.SpinfoamCompositionHolds.placeholder
-  - PhysProof.Pregeometry.SpinfoamCosmologicalConstantHolds.placeholder
-  - PhysProof.Pregeometry.SpinfoamPartitionFunctionHolds.placeholder
-  - PhysProof.Pregeometry.SpinfoamReggeLimitHolds.placeholder
-  - PhysProof.Pregeometry.SpontaneousDimensionalReductionHolds.placeholder
-  - PhysProof.Pregeometry.SprinklingExpectedCountHolds.placeholder
-  - PhysProof.Pregeometry.VolumeOperatorSelfAdjointHolds.placeholder
-  - PhysProof.Pregeometry.bekenstein_constrains_causet_size
-  - PhysProof.Pregeometry.order_plus_number_eq_geometry
-  - PhysProof.PregeometryTarget.BitsToGeometryHolds.placeholder
-  - PhysProof.PregeometryTarget.BootstrapHolds.placeholder
-  - PhysProof.PregeometryTarget.GeometryToGravityHolds.placeholder
-  - PhysProof.PregeometryTarget.GravityToMatterHolds.placeholder
-  - PhysProof.PregeometryTarget.PregeometryThesisHolds.placeholder
-  - PhysProof.PregeometryTarget.UniverseBitCountBoundHolds.placeholder
-  - PhysProof.QuantumDarwinism.strong_qd_implies_approx_sbs
-  - PhysProof.ReflPos.OSHamiltonian_axiom
-  - PhysProof.RiemannHypothesis.ConnesTraceFormulaHolds.placeholder
-  - PhysProof.RiemannHypothesis.MontgomeryPairCorrelationHolds.placeholder
-  - PhysProof.RiemannHypothesis.riemann_hypothesis_axiom
-  - PhysProof.WheelerDeWitt.HartleHawkingNoBoundaryHolds.placeholder
-  - PhysProof.WheelerDeWitt.PageWoottersMechanismHolds.placeholder
-  - PhysProof.WheelerDeWitt.WdwVsStoneHolds.placeholder
-  - PhysProof.WickTwoPointCompatible.placeholder
-  - PhysProof.borchers_wightman_hk_gap_transfer
-  - PhysProof.borchers_wightman_hk_net
-  - PhysProof.compact_simple_classification
-  - PhysProof.constructive_yang_mills_existence_axiom
-  - PhysProof.cubitt_perez_wolf_encoding
-  - PhysProof.cubitt_perez_wolf_encoding_computable
-  - PhysProof.cubitt_perez_wolf_encoding_halting
-  - PhysProof.gribov_no_global_gauge_axiom
-  - PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom
-  - PhysProof.wightman_forward_tube_analyticity_axiom
-  - PhysProof.wightman_reconstruction_antiunitary_axiom
-  - PhysProof.add_nonzero_monotone_check._native.native_decide.ax_1_1
-  - PhysProof.allPositions_single1_verified._native.native_decide.ax_1_1
-  - PhysProof.all_ones_match._native.native_decide.ax_1_1
-  - PhysProof.all_positions_match._native.native_decide.ax_1_1
-  - PhysProof.bitmap_correct_nonzero_tail._native.native_decide.ax_1_1
-  - PhysProof.bitmap_correct_zero_tail._native.native_decide.ax_1_1
-  - PhysProof.endToEnd_alt_tail_verified._native.native_decide.ax_1_1
-  - PhysProof.phases14_c8c9_expected_verified._native.native_decide.ax_1_1
-  - PhysProof.phases14_fuel_verified._native.native_decide.ax_1_1
-  - PhysProof.phases14_scanState_verified._native.native_decide.ax_1_1
-  - PhysProof.phases14_window_verified._native.native_decide.ax_1_1
-  - PhysProof.scanBody_fullCheck_00._native.native_decide.ax_1_1
-  - PhysProof.scanBody_fullCheck_01._native.native_decide.ax_1_1
-  - PhysProof.scanBody_fullCheck_10._native.native_decide.ax_1_1
-  - PhysProof.scanBody_fullCheck_11._native.native_decide.ax_1_1
-  - PhysProof.scanBody_tapeCheck_00._native.native_decide.ax_1_1
-  - PhysProof.scanBody_tapeCheck_01._native.native_decide.ax_1_1
-  - PhysProof.scanBody_tapeCheck_10._native.native_decide.ax_1_1
-  - PhysProof.scanBody_tapeCheck_11._native.native_decide.ax_1_1
-  - PhysProof.scan_iter_frame_0._native.native_decide.ax_1_1
-  - PhysProof.scan_iter_frame_010._native.native_decide.ax_1_1
-  - PhysProof.scan_iter_frame_100._native.native_decide.ax_1_1
-  - PhysProof.scan_iter_frame_110._native.native_decide.ax_1_1
-  - PhysProof.scan_iter_frame_255._native.native_decide.ax_1_1
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - sorryAx
+    - PhysProof.BekensteinVerificationBoundHolds.placeholder
+    - PhysProof.Constructive.ContinuumLimitImpliesPoincareHolds.placeholder
+    - PhysProof.Constructive.ItFromBitHandlesContinuousSymmetriesHolds.placeholder
+    - PhysProof.Constructive.mathlib_debt_limit_cluster_decomposition
+    - PhysProof.Constructive.mathlib_debt_limit_temperedness
+    - PhysProof.Constructive.transferMatrix_spectral_square_root_exists
+    - PhysProof.ConstructorTheory.ConstructorRetainsAbility.placeholder
+    - PhysProof.ElitzurTheoremHolds.placeholder
+    - PhysProof.FmsMechanismHolds.placeholder
+    - PhysProof.HolographicEntropy.BoussoBoundHolds.placeholder
+    - PhysProof.HolographicEntropy.CasiniBoundHolds.placeholder
+    - PhysProof.HolographicEntropy.EntanglementIsGeometryHolds.placeholder
+    - PhysProof.HolographicEntropy.HolographicPrincipleHolds.placeholder
+    - PhysProof.Jacobson.VerlindeEntropicGravityHolds.placeholder
+    - PhysProof.LCQFT.CausallyConvexM.placeholder
+    - PhysProof.LCQFT.IsGloballyHyperbolicP.placeholder
+    - PhysProof.LCQFT.PreservesOrientationM.placeholder
+    - PhysProof.LieAlgValued1FormIsSmooth.placeholder
+    - PhysProof.LieAlgValued2FormIsSmooth.placeholder
+    - PhysProof.Metatheory.IsDefEq.uniq
+    - PhysProof.Metatheory.Lean4LeanAdapter.uniq_through_adapter
+    - PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_axiom_discharged_to_H2
+    - PhysProof.Metatheory.SheafOfSorries.correspondence_falsifier_specified_to_H1
+    - PhysProof.Metatheory.typeCheck_sound
+    - PhysProof.PatiSalamSpinIsomorphismHolds.placeholder
+    - PhysProof.Pregeometry.BDActionContinuumLimitHolds.placeholder
+    - PhysProof.Pregeometry.BarrettCraneAmplitudeHolds.placeholder
+    - PhysProof.Pregeometry.BitCountDeterminesDimensionHolds.placeholder
+    - PhysProof.Pregeometry.BondIsBekenstein.placeholder
+    - PhysProof.Pregeometry.CdtPhaseStructureHolds.placeholder
+    - PhysProof.Pregeometry.CdtSpectralDimensionReductionHolds.placeholder
+    - PhysProof.Pregeometry.CheegerMullerSchraderHolds.placeholder
+    - PhysProof.Pregeometry.EPRLAmplitudeHolds.placeholder
+    - PhysProof.Pregeometry.HauptvermutungHolds.placeholder
+    - PhysProof.Pregeometry.KleitmanRothschildHolds.placeholder
+    - PhysProof.Pregeometry.LawWithoutLawHolds.placeholder
+    - PhysProof.Pregeometry.MalamentTheoremHolds.placeholder
+    - PhysProof.Pregeometry.MeraEntanglementAreaLawHolds.placeholder
+    - PhysProof.Pregeometry.MyrheimMeyerDimensionHolds.placeholder
+    - PhysProof.Pregeometry.ReggeParallelsWilsonHolds.placeholder
+    - PhysProof.Pregeometry.RideoutSorkinClassificationHolds.placeholder
+    - PhysProof.Pregeometry.SpinNetworkFromTriangulationHolds.placeholder
+    - PhysProof.Pregeometry.SpinNetworkHolonomyHolds.placeholder
+    - PhysProof.Pregeometry.SpinfoamBoundaryHolds.placeholder
+    - PhysProof.Pregeometry.SpinfoamCompositionHolds.placeholder
+    - PhysProof.Pregeometry.SpinfoamCosmologicalConstantHolds.placeholder
+    - PhysProof.Pregeometry.SpinfoamPartitionFunctionHolds.placeholder
+    - PhysProof.Pregeometry.SpinfoamReggeLimitHolds.placeholder
+    - PhysProof.Pregeometry.SpontaneousDimensionalReductionHolds.placeholder
+    - PhysProof.Pregeometry.SprinklingExpectedCountHolds.placeholder
+    - PhysProof.Pregeometry.VolumeOperatorSelfAdjointHolds.placeholder
+    - PhysProof.Pregeometry.bekenstein_constrains_causet_size
+    - PhysProof.Pregeometry.order_plus_number_eq_geometry
+    - PhysProof.PregeometryTarget.BitsToGeometryHolds.placeholder
+    - PhysProof.PregeometryTarget.BootstrapHolds.placeholder
+    - PhysProof.PregeometryTarget.GeometryToGravityHolds.placeholder
+    - PhysProof.PregeometryTarget.GravityToMatterHolds.placeholder
+    - PhysProof.PregeometryTarget.PregeometryThesisHolds.placeholder
+    - PhysProof.PregeometryTarget.UniverseBitCountBoundHolds.placeholder
+    - PhysProof.QuantumDarwinism.strong_qd_implies_approx_sbs
+    - PhysProof.ReflPos.OSHamiltonian_axiom
+    - PhysProof.RiemannHypothesis.ConnesTraceFormulaHolds.placeholder
+    - PhysProof.RiemannHypothesis.MontgomeryPairCorrelationHolds.placeholder
+    - PhysProof.RiemannHypothesis.riemann_hypothesis_axiom
+    - PhysProof.WheelerDeWitt.HartleHawkingNoBoundaryHolds.placeholder
+    - PhysProof.WheelerDeWitt.PageWoottersMechanismHolds.placeholder
+    - PhysProof.WheelerDeWitt.WdwVsStoneHolds.placeholder
+    - PhysProof.WickTwoPointCompatible.placeholder
+    - PhysProof.borchers_wightman_hk_gap_transfer
+    - PhysProof.borchers_wightman_hk_net
+    - PhysProof.compact_simple_classification
+    - PhysProof.constructive_yang_mills_existence_axiom
+    - PhysProof.cubitt_perez_wolf_encoding
+    - PhysProof.cubitt_perez_wolf_encoding_computable
+    - PhysProof.cubitt_perez_wolf_encoding_halting
+    - PhysProof.gribov_no_global_gauge_axiom
+    - PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom
+    - PhysProof.wightman_forward_tube_analyticity_axiom
+    - PhysProof.wightman_reconstruction_antiunitary_axiom
+    - PhysProof.add_nonzero_monotone_check._native.native_decide.ax_1_1
+    - PhysProof.allPositions_single1_verified._native.native_decide.ax_1_1
+    - PhysProof.all_ones_match._native.native_decide.ax_1_1
+    - PhysProof.all_positions_match._native.native_decide.ax_1_1
+    - PhysProof.bitmap_correct_nonzero_tail._native.native_decide.ax_1_1
+    - PhysProof.bitmap_correct_zero_tail._native.native_decide.ax_1_1
+    - PhysProof.endToEnd_alt_tail_verified._native.native_decide.ax_1_1
+    - PhysProof.phases14_c8c9_expected_verified._native.native_decide.ax_1_1
+    - PhysProof.phases14_fuel_verified._native.native_decide.ax_1_1
+    - PhysProof.phases14_scanState_verified._native.native_decide.ax_1_1
+    - PhysProof.phases14_window_verified._native.native_decide.ax_1_1
+    - PhysProof.scanBody_fullCheck_00._native.native_decide.ax_1_1
+    - PhysProof.scanBody_fullCheck_01._native.native_decide.ax_1_1
+    - PhysProof.scanBody_fullCheck_10._native.native_decide.ax_1_1
+    - PhysProof.scanBody_fullCheck_11._native.native_decide.ax_1_1
+    - PhysProof.scanBody_tapeCheck_00._native.native_decide.ax_1_1
+    - PhysProof.scanBody_tapeCheck_01._native.native_decide.ax_1_1
+    - PhysProof.scanBody_tapeCheck_10._native.native_decide.ax_1_1
+    - PhysProof.scanBody_tapeCheck_11._native.native_decide.ax_1_1
+    - PhysProof.scan_iter_frame_0._native.native_decide.ax_1_1
+    - PhysProof.scan_iter_frame_010._native.native_decide.ax_1_1
+    - PhysProof.scan_iter_frame_100._native.native_decide.ax_1_1
+    - PhysProof.scan_iter_frame_110._native.native_decide.ax_1_1
+    - PhysProof.scan_iter_frame_255._native.native_decide.ax_1_1
   main_results:
-  - declaration: PhysProof.BorelPVM.spectral_theoremB_operator
-    file: PhysProof/Analysis/UnboundedOperator/BorelGradeUnbounded.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0101: Borel spectral'
-  - declaration: PhysProof.WeylPerturbation.weyl
-    file: PhysProof/Foundations/ComputableAnalysis/NeuralGapDetection.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0102: Weyl perturbation'
-  - declaration: PhysProof.QuantumDarwinism.strongSubadditivity
-    file: PhysProof/Foundations/QuantumDarwinism/DensityOperator.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0103: SSA von Neumann'
-  - declaration: PhysProof.ShallowRelu.approx_of_continuous
-    file: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0104: shallow ReLU UAT'
-  - declaration: PhysProof.multivariate_UAT_relu_mlp_certified
-    file: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0105: multivariate UAT'
-  - declaration: PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace
-    file: PhysProof/Foundations/ComputableAnalysis/CybenkoLemma1.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0106: Cybenko Jordan'
-  - declaration: PhysProof.BoseFockSpace.ccr
-    file: PhysProof/Physics/QFT/FreeField/FockSpace.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0107: Bose Fock CCR'
-  - declaration: PhysProof.FermiFockSpace.car
-    file: PhysProof/Physics/QFT/FreeField/FockSpace.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0108: Fermi Fock CAR'
-  - declaration: PhysProof.FermiFockSpace.pauli_exclusion
-    file: PhysProof/Physics/QFT/FreeField/FockSpace.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0109: Pauli exclusion'
-  - declaration: PhysProof.OneParticleSpace.separableSpace
-    file: PhysProof/Physics/QFT/FreeField/ScalarMassShell.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0110: 1-particle sep'
-  - declaration: PhysProof.freeScalarField_locality_iff_im_massShell_inner_eq_zero
-    file: PhysProof/Physics/QFT/FreeField/ScalarField.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0111: free locality'
-  - declaration: PhysProof.LocallyTrivialPrincipalBundle.exists_subdivision_along_path
-    file: PhysProof/Geometry/FiberBundle/LocalTriviality.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0112: bundle path sub'
-  - declaration: PhysProof.LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement
-    file: PhysProof/Geometry/FiberBundle/LocalTriviality.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0113: bundle 09UV shrk'
-  - declaration: PhysProof.CategoryTheory.CechSet.gluingProperty_holds
-    file: PhysProof/CategoryTheory/CechSetCohomology.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0114: Cech H0 gluing'
-  - declaration: PhysProof.CategoryTheory.CechSet.TriangleWitness.h1Nontrivial_triangle
-    file: PhysProof/CategoryTheory/CechSetCohomology.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0115: Cech H1 triangle'
-  - declaration: PhysProof.CategoryTheory.CechSet.TetrahedronWitness.h2Nontrivial_tetrahedron
-    file: PhysProof/CategoryTheory/CechSetCohomology.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0116: Cech H2 tetra'
-  - declaration: PhysProof.Awareness.physproof_isAwareRich
-    file: PhysProof/Foundations/Awareness/Rich.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0117: Rich AWARENESS'
-  - declaration: PhysProof.Awareness.declared_strictly_below_rich
-    file: PhysProof/Foundations/Awareness/Rich.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0118: thermostat sep'
-  - declaration: PhysProof.ProjectionValuedMeasure.weighted_stepFun_L2_convergence_refuted
-    file: PhysProof/Analysis/UnboundedOperator/PVMIntegration.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0119: refute dyadic L2'
-  - declaration: PhysProof.bisectLimit_is_eigenvalue_hypothesis_yields_false
-    file: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0120: refute bisection'
-  - declaration: PhysProof.hminors_forall_threshold_unsatisfiable
-    file: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0121: refute all-minor'
-  - declaration: PhysProof.WilsonGibbs.haar_point_refutes_positivity
-    file: PhysProof/Physics/QFT/Constructive/HaarPointExpectation.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0122: refute Haar b=0'
-  - declaration: PhysProof.Awareness.bf_unrestrictedSRT_false
-    file: PhysProof/Foundations/Awareness/RichWitness.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0123: refute unres SRT'
-  - declaration: PhysProof.validation_omnibus_conj
-    file: PhysProof/Validation/Omnibus.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0124: omnibus 258'
-  - declaration: PhysProof.stacksFidelity_falsifies_label_means_scope
-    file: PhysProof/Validation/StacksLabelFidelityTest.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0125: Stacks fidelity'
-  - declaration: PhysProof.QuantumDarwinism.FiniteQuantumPGMDecoding.pgm_error_le_holevoDeficit
-    file: PhysProof/Foundations/QuantumDarwinism/FiniteQuantumPGMDecoding.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0126: PGM Holevo bound'
-  - declaration: PhysProof.QuantumDarwinism.SpectrumBroadcastStrongQDApproximation.strongQD_isometricSBS_approximation
-    file: PhysProof/Foundations/QuantumDarwinism/SpectrumBroadcastStrongQDApproximation.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0127: Strong QD -> iso SBS'
-  - declaration: PhysProof.FreeScalarJointAnalyticity.analyticOnNhd_of_differentiableOn
-    file: PhysProof/Physics/QFT/FreeField/FreeScalarJointAnalyticity.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0128: 4D polydisc Goursat'
-  - declaration: PhysProof.FreeScalarJointAnalyticity.local_reeh_schlieder
-    file: PhysProof/Physics/QFT/FreeField/FreeScalarJointAnalyticity.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0129: free Reeh-Schlieder'
-  - declaration: PhysProof.FreeScalarJointAnalyticity.continuation_eqOn_of_real_open
-    file: PhysProof/Physics/QFT/FreeField/FreeScalarJointAnalyticity.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0130: free EoW rigidity'
-  - declaration: PhysProof.BusyBeaver.BBFuelSize_eventually_gt
-    file: PhysProof/Foundations/AlgorithmicInfo/BusyBeaver.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0131: BBFuelSize dom'
-  - declaration: PhysProof.BusyBeaver.KcSettle_le_BBFuel_Kc
-    file: PhysProof/Foundations/AlgorithmicInfo/BusyBeaver.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0132: KcSettle <= BB'
-  - declaration: PhysProof.BusyBeaver.bitvec_machine_reachability_lt_two_pow
-    file: PhysProof/Foundations/AlgorithmicInfo/BusyBeaver.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0133: B-bit < 2^B'
-  - declaration: PhysProof.LandauerSiliconBridge.register_landauer_zeroize_exact_bound
-    file: PhysProof/Foundations/InformationThermodynamics/LandauerSiliconBridge.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0134: 64-bit zeroize heat'
-  - declaration: PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_zero_mutualInfo
-    file: PhysProof/Foundations/InformationTheory/SourceCodingItsCryptoBridge.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0135: OTP zero mutual info'
-  - declaration: PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_distinct_tags_zero_mutualInfo
-    file: PhysProof/Foundations/InformationTheory/SourceCodingItsCryptoBridge.lean
-    sorry_count: 0
-    axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    note: 'PP-0136: MAC61 tag indep'
+    - declaration: PhysProof.BorelPVM.spectral_theoremB_operator
+      file: PhysProof/Analysis/UnboundedOperator/BorelGradeUnbounded.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0101: Borel spectral"
+    - declaration: PhysProof.WeylPerturbation.weyl
+      file: PhysProof/Foundations/ComputableAnalysis/NeuralGapDetection.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0102: Weyl perturbation"
+    - declaration: PhysProof.QuantumDarwinism.strongSubadditivity
+      file: PhysProof/Foundations/QuantumDarwinism/DensityOperator.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0103: SSA von Neumann"
+    - declaration: PhysProof.ShallowRelu.approx_of_continuous
+      file: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0104: shallow ReLU UAT"
+    - declaration: PhysProof.multivariate_UAT_relu_mlp_certified
+      file: PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0105: multivariate UAT"
+    - declaration: PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace
+      file: PhysProof/Foundations/ComputableAnalysis/CybenkoLemma1.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0106: Cybenko Jordan"
+    - declaration: PhysProof.BoseFockSpace.ccr
+      file: PhysProof/Physics/QFT/FreeField/FockSpace.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0107: Bose Fock CCR"
+    - declaration: PhysProof.FermiFockSpace.car
+      file: PhysProof/Physics/QFT/FreeField/FockSpace.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0108: Fermi Fock CAR"
+    - declaration: PhysProof.FermiFockSpace.pauli_exclusion
+      file: PhysProof/Physics/QFT/FreeField/FockSpace.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0109: Pauli exclusion"
+    - declaration: PhysProof.OneParticleSpace.separableSpace
+      file: PhysProof/Physics/QFT/FreeField/ScalarMassShell.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0110: 1-particle sep"
+    - declaration: PhysProof.freeScalarField_locality_iff_im_massShell_inner_eq_zero
+      file: PhysProof/Physics/QFT/FreeField/ScalarField.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0111: free locality"
+    - declaration: PhysProof.LocallyTrivialPrincipalBundle.exists_subdivision_along_path
+      file: PhysProof/Geometry/FiberBundle/LocalTriviality.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0112: bundle path sub"
+    - declaration: PhysProof.LocallyTrivialPrincipalBundle.exists_relatively_compact_refinement
+      file: PhysProof/Geometry/FiberBundle/LocalTriviality.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0113: bundle 09UV shrk"
+    - declaration: PhysProof.CategoryTheory.CechSet.gluingProperty_holds
+      file: PhysProof/CategoryTheory/CechSetCohomology.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0114: Cech H0 gluing"
+    - declaration: PhysProof.CategoryTheory.CechSet.TriangleWitness.h1Nontrivial_triangle
+      file: PhysProof/CategoryTheory/CechSetCohomology.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0115: Cech H1 triangle"
+    - declaration: PhysProof.CategoryTheory.CechSet.TetrahedronWitness.h2Nontrivial_tetrahedron
+      file: PhysProof/CategoryTheory/CechSetCohomology.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0116: Cech H2 tetra"
+    - declaration: PhysProof.Awareness.physproof_isAwareRich
+      file: PhysProof/Foundations/Awareness/Rich.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0117: Rich AWARENESS"
+    - declaration: PhysProof.Awareness.declared_strictly_below_rich
+      file: PhysProof/Foundations/Awareness/Rich.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0118: thermostat sep"
+    - declaration: PhysProof.ProjectionValuedMeasure.weighted_stepFun_L2_convergence_refuted
+      file: PhysProof/Analysis/UnboundedOperator/PVMIntegration.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0119: refute dyadic L2"
+    - declaration: PhysProof.bisectLimit_is_eigenvalue_hypothesis_yields_false
+      file: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0120: refute bisection"
+    - declaration: PhysProof.hminors_forall_threshold_unsatisfiable
+      file: PhysProof/Foundations/ComputableAnalysis/FiniteDimSpectral.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0121: refute all-minor"
+    - declaration: PhysProof.WilsonGibbs.haar_point_refutes_positivity
+      file: PhysProof/Physics/QFT/Constructive/HaarPointExpectation.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0122: refute Haar b=0"
+    - declaration: PhysProof.Awareness.bf_unrestrictedSRT_false
+      file: PhysProof/Foundations/Awareness/RichWitness.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0123: refute unres SRT"
+    - declaration: PhysProof.validation_omnibus_conj
+      file: PhysProof/Validation/Omnibus.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0124: omnibus 262"
+    - declaration: PhysProof.stacksFidelity_falsifies_label_means_scope
+      file: PhysProof/Validation/StacksLabelFidelityTest.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0125: Stacks fidelity"
+    - declaration: PhysProof.QuantumDarwinism.FiniteQuantumPGMDecoding.pgm_error_le_holevoDeficit
+      file: PhysProof/Foundations/QuantumDarwinism/FiniteQuantumPGMDecoding.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0126: PGM Holevo bound"
+    - declaration: PhysProof.QuantumDarwinism.SpectrumBroadcastStrongQDApproximation.strongQD_isometricSBS_approximation
+      file: PhysProof/Foundations/QuantumDarwinism/SpectrumBroadcastStrongQDApproximation.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0127: Strong QD -> iso SBS"
+    - declaration: PhysProof.FreeScalarJointAnalyticity.analyticOnNhd_of_differentiableOn
+      file: PhysProof/Physics/QFT/FreeField/FreeScalarJointAnalyticity.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0128: 4D polydisc Goursat"
+    - declaration: PhysProof.FreeScalarJointAnalyticity.local_reeh_schlieder
+      file: PhysProof/Physics/QFT/FreeField/FreeScalarJointAnalyticity.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0129: free Reeh-Schlieder"
+    - declaration: PhysProof.FreeScalarJointAnalyticity.continuation_eqOn_of_real_open
+      file: PhysProof/Physics/QFT/FreeField/FreeScalarJointAnalyticity.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0130: free EoW rigidity"
+    - declaration: PhysProof.BusyBeaver.BBFuelSize_eventually_gt
+      file: PhysProof/Foundations/AlgorithmicInfo/BusyBeaver.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0131: BBFuelSize dom"
+    - declaration: PhysProof.BusyBeaver.KcSettle_le_BBFuel_Kc
+      file: PhysProof/Foundations/AlgorithmicInfo/BusyBeaver.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0132: KcSettle <= BB"
+    - declaration: PhysProof.BusyBeaver.bitvec_machine_reachability_lt_two_pow
+      file: PhysProof/Foundations/AlgorithmicInfo/BusyBeaver.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0133: B-bit < 2^B"
+    - declaration: PhysProof.LandauerSiliconBridge.register_landauer_zeroize_exact_bound
+      file: PhysProof/Foundations/InformationThermodynamics/LandauerSiliconBridge.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0134: 64-bit zeroize heat"
+    - declaration: PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_zero_mutualInfo
+      file: PhysProof/Foundations/InformationTheory/SourceCodingItsCryptoBridge.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0135: OTP zero mutual info"
+    - declaration: PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_distinct_tags_zero_mutualInfo
+      file: PhysProof/Foundations/InformationTheory/SourceCodingItsCryptoBridge.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0136: MAC61 tag indep"
+    - declaration: PhysProof.BusyBeaverHardwareBridge.busy_beaver_dominates_soc_watchdog
+      file: PhysProof/Foundations/AlgorithmicInfo/BusyBeaverHardwareBridge.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0137: BB beats SoC watchdog"
+    - declaration: PhysProof.BusyBeaverHardwareBridge.counterLoopSoc_tight_3bit_horizon
+      file: PhysProof/Foundations/AlgorithmicInfo/BusyBeaverHardwareBridge.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0138: 3-bit RTL tight loop"
 fidelity:
-  divergences: 'Across the 28 pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean, scope grades are whole=7, clauses=2, conditional_on=1, toy_model=18 (PP-0006, PP-0009, PP-0010, PP-0022, PP-0023, PP-0027, and PP-0028 graded whole); honest grades and exact kernel axiom closures are recorded in alignment.statements. Pure-kernel flagship mathematical landmarks (PP-0101..PP-0136, 36 entries) are promoted in status.main_results and verified at compile time to depend only on propext, Classical.choice, and Quot.sound. Live Lean 4.36.0 environment (1613 PhysProof project modules + 53 vendored Lean-QuantumInfo modules, 59926 reportable declarations): 40 direct sorry-carrying theorem declarations (permanent-by-design research frontier admissions tracked in PhysProof/Validation/PermanentSorryRegistry.lean), 0 direct sorry-carrying definitions, and 0 transitive sorry-carrying definition carriers (assert_sorry_def_carriers_confined). status.axioms lists 79 live project axioms (assert_live_axiom_inventory_matches_env),
-    0 vendored axioms (former sandwichedRenyiEntropy_DPI_ax retired by proof; assert_vendored_axiom_inventory_matches_env), and 24 native_decide compiler-trust auxiliaries. Premise audit (0F5X): 18 registered non-trivial witnesses (21/22 headline project premise heads witnessed, 0 refutable, 0 bumped-universe). Validation omnibus: 258 predictions, 93 refutations, 62 band claims.'
+  divergences: "Across the 29 pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean, scope grades are whole=8, clauses=2, conditional_on=1, toy_model=18 (PP-0006, PP-0009, PP-0010, PP-0022, PP-0023, PP-0027, PP-0028, and PP-0029 graded whole); honest grades and kernel axiom closures are recorded in alignment.statements. Pure-kernel flagship mathematical landmarks (PP-0101..PP-0138) are promoted in status.main_results and verified at compile time to depend only on propext, Classical.choice, and Quot.sound. status.axioms includes live project axioms, vendored axioms (0 after retiring sandwichedRenyiEntropy_DPI_ax), and native_decide compiler-trust auxiliaries. Vendored vendor/lean-quantuminfo/ files also retain upstream sorrys outside the PhysProof project sorry_count; permanent-by-design research frontier sorrys are tracked explicitly in PhysProof/Validation/PermanentSorryRegistry.lean."
 review:
   status: agent-reviewed
-  notes: 'Machine-checked on every build by 8 root linters (7 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness; plus 1 pinned-baseline unusedPhysicsHyp), two-sided project (79) and vendored (0) axiom inventory gates, sorry-def carrier confinement (0 carriers), PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes (21/22), and HeadlineScopeLedger negative controls. No human peer review claimed.'
+  notes: "Machine-checked on every build by 8 root linters (7 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness; plus 1 pinned-baseline unusedPhysicsHyp), two-sided project and vendored axiom inventory gates, sorry-def carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, and HeadlineScopeLedger negative controls. No human peer review claimed."
 alignment:
   namespace: PhysProof
   statements:
-  - source: 'Jaffe and Witten (2000), Quantum Yang-Mills Theory (Clay problem statement): a nontrivial quantum Yang-Mills theory with a mass gap exists for every compact…'
-    lean: PhysProof.yang_mills_existence_and_mass_gap
-    module: PhysProof.Targets.YangMillsMassGap
-    status: toy_model
-    note: PP-0001; yang-mills; hyps qft,hnt,hgap,hcl restated; arbitrary action, no YM tie; axioms=PhysProof.compact_simple_classification
-  - source: 'Jaffe and Witten (2000), Quantum Yang-Mills Theory (Clay problem statement): a nontrivial quantum Yang-Mills theory with a mass gap exists for every compact…'
-    lean: PhysProof.yang_mills_existence_and_mass_gap_unconditional
-    module: PhysProof.Targets.YangMillsMassGap
-    status: toy_model
-    note: PP-0002; yang-mills; = constructive_yang_mills_existence_axiom; arbitrary action; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom
-  - source: 'Mass gap of three-dimensional Yang-Mills theory, as named. No established theorem identified: the cited Magnen, Rivasseau and Seneor (1993) paper constructs…'
-    lean: PhysProof.yang_mills_3d_mass_gap_unconditional
-    module: PhysProof.Targets.YangMillsMassGap
-    status: toy_model
-    note: PP-0003; yang-mills; 4D WightmanTheory from trivialOSTheory via axiom; not 3D YM; axioms=PhysProof.compact_simple_classification,PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom
-  - source: Continuum limit of four-dimensional lattice Yang-Mills theory with a mass gap surviving the limit. Open; Balaban's papers give ultraviolet stability only.
-    lean: PhysProof.Constructive.yang_mills_continuum_limit_unconditional
-    module: PhysProof.Physics.QFT.Constructive.ContinuumLimit
-    status: toy_model
-    note: PP-0004; yang-mills; equivalent to exists D, 0 < D; no YM object; _G unused
-  - source: 'Osterwalder and Schrader, Commun. Math. Phys. 42 (1975): Schwinger functions satisfying the OS axioms are those of a Wightman theory reconstructed from them.'
-    lean: PhysProof.OS_reconstruction_unconditional
-    module: PhysProof.Physics.QFT.Axioms.Reconstruction
-    status: toy_model
-    note: PP-0005; yang-mills; free scalar field witness; _os unused, no Schwinger link
-  - source: 'Stone (1932); Reed and Simon vol. I, Theorems VIII.7 and VIII.8: the strongly continuous unitary groups are exactly U(t) = e^{itA} with A self-adjoint.'
-    lean: PhysProof.stones_theorem_unconditional
-    module: PhysProof.Analysis.UnboundedOperator.StonesTheorem
-    status: whole
-    note: PP-0006; yang-mills
-  - source: Positivity of the lattice gauge theory transfer matrix on L2 of the spatial link variables (Osterwalder and Seiler 1978; the module cites Kogut and Susskind…
-    lean: PhysProof.Constructive.transferMatrix_positive_unconditional
-    module: PhysProof.Physics.QFT.Constructive.TransferMatrix
-    status: toy_model
-    note: PP-0007; yang-mills; bare-function A with T=A∘A; no L2, adjoint or positivity; axioms=PhysProof.Constructive.transferMatrix_spectral_square_root_exists
-  - source: 'Jost (1957); Streater and Wightman, PCT, Spin and Statistics, and All That, Theorem 4-3: the CPT theorem for Wightman fields.'
-    lean: PhysProof.cpt_theorem_unconditional
-    module: PhysProof.Physics.QFT.Axioms.CPTTheorem
-    status: conditional_on
-    note: PP-0008; yang-mills; wightman_reconstruction_antiunitary_axiom; no field law; axioms=PhysProof.wightman_forward_tube_analyticity_axiom,PhysProof.wightman_reconstruction_antiunitary_axiom
-  - source: 'Georgi and Glashow (1974): the cubic gauge anomaly of the SU(5) fermion content 5bar + 10 vanishes, A(5bar) + A(10) = 0.'
-    lean: PhysProof.anomaly_cancels_su5
-    module: PhysProof.Physics.GUT.AnomalyCancellation
-    status: whole
-    note: PP-0009; gup
-  - source: 'Mixed gauge-gravitational anomaly cancellation for one Standard Model generation: the hypercharge trace Tr(Y) over the chiral fermions vanishes.'
-    lean: PhysProof.gravitational_anomaly_cancels
-    module: PhysProof.Physics.GUT.AnomalyCancellation
-    status: whole
-    note: PP-0010; gup
-  - source: Georgi and Glashow (1974) SU(5) unification (SM/Z6 embedding, anomaly freedom, adjoint-VEV stabilizer) together with the Jaffe-Witten mass gap at G = SU(5).
-    lean: PhysProof.grand_unified_proof_su5_unconditional
-    module: PhysProof.Targets.GrandUnification
-    status: toy_model
-    note: PP-0011; gup; mass gap stand-in via YM axiom; clause 4 = hypothesis f; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom
-  - source: Baez and Huerta (2010) Spin(10) unification square and one generation as the anomaly-free 16, together with the Jaffe-Witten mass gap at G = Spin(10).
-    lean: PhysProof.grand_unified_proof_spin10_unconditional
-    module: PhysProof.Targets.GrandUnification
-    status: toy_model
-    note: PP-0012; gup; mass gap via YM axiom; BH square on concrete embeddings; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom
-  - source: Jaffe and Witten (2000) existence and mass gap, read as holding at once for SU(3), SU(5) and Spin(10).
-    lean: PhysProof.mass_gap_universality_unconditional
-    module: PhysProof.Targets.GrandUnification
-    status: toy_model
-    note: PP-0013; gup; any gapped Wightman QFT, G-independent index; YM axiom; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom
-  - source: 'PhysProof''s own Grand Unified Bootstrap synthesis, not a literature theorem: QCD mass gap, GUT anomaly freedom, a gap-detecting program and a Bekenstein…'
-    lean: PhysProof.grand_unified_bootstrap_unconditional
-    module: PhysProof.Targets.GrandUnification
-    status: toy_model
-    note: PP-0014; gup; conj 4 floor witness; conj 1 YM-axiom stand-in; toy gap; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom
-  - source: 'Wheeler (1990), Information, Physics, Quantum: The Search for Links: the It from Bit thesis. A thesis, not a theorem.'
-    lean: PhysProof.it_from_bit
-    module: PhysProof.Foundations.ItFromBit.ItFromBit
-    status: toy_model
-    note: PP-0015; bootstrap; List Nat stand-in spectrum; gap = 0 in, 1 out, some e >= 2
-  - source: Brainfuck simulability of Lean 4 kernel type-checking (Turing completeness applied to the kernel of Carneiro, Lean4Lean, arXiv:2403.14064).
-    lean: PhysProof.kernel_simulable_by_bf
-    module: PhysProof.Targets.DigitalPhysicsBootstrap
-    status: toy_model
-    note: PP-0016; bootstrap; free decision bit; List-of-tags kernel; constant BF witness
-  - source: 'PhysProof-internal: the unary Brainfuck gap detector is correct; the module presents it as a spectral-gap detector.'
-    lean: PhysProof.gapDetectorUnary_correct
-    module: PhysProof.Foundations.ItFromBit.GapCorrectness
-    status: toy_model
-    note: PP-0017; bootstrap; BF program meets Bool spec hasGap on List Nat; no operator
-  - source: 'Berry and Keating (1999), H = xp and the Riemann zeros: a self-adjoint quantization of xp whose eigenvalues are exactly the ordinates of the zeta zeros. Open…'
-    lean: PhysProof.RiemannHypothesis.berryKeatingConjecture
-    module: PhysProof.Targets.RiemannHypothesis
-    status: toy_model
-    note: PP-0018; riemann; restates hypothesis bk; forward-inclusion-only structure
-  - source: 'Berry and Keating (1999), H = xp and the Riemann zeros: a self-adjoint quantization of xp whose eigenvalues are exactly the ordinates of the zeta zeros. Open…'
-    lean: PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
-    module: PhysProof.Targets.RiemannHypothesis
-    status: toy_model
-    note: PP-0019; riemann; diagonal model; zeros in eigenvalues, no converse, no H=xp
-  - source: 'The Participatory Proof (PhysProof awareness paper), Theorem 5.6: the PhysProof repository is a Physical Aware System (A1 to A4).'
-    lean: PhysProof.Awareness.physproof_isAware
-    module: PhysProof.Foundations.Awareness.PhysProof
-    status: toy_model
-    note: 'PP-0020; awareness; stub physproofSystem: Unit state, const [] maps, 0-vs-0 row'
-  - source: 'The Participatory Proof (PhysProof awareness paper), Theorem 5.6'': the same claim with no axiom dependency.'
-    lean: PhysProof.Awareness.physproof_isAware_unconditional
-    module: PhysProof.Foundations.Awareness.PhysProof
-    status: toy_model
-    note: PP-0021; awareness; stub physproofSystem; same Prop as physproof_isAware
-  - source: 'Carroll, Diachenko and Dulani, arXiv:2605.30405, section II: on a commensurable spectrum the state is exactly periodic with fundamental period T* = 2 pi /…'
-    lean: PhysProof.CyclicUniverse.psi_periodic
-    module: PhysProof.Physics.Cosmology.CyclicUniverse.Periodicity
-    status: whole
-    note: PP-0022; quantum-cyclic-universe
-  - source: 'Carroll, Diachenko and Dulani, arXiv:2605.30405, section II (a remark, not proved there): with irrational energy ratios the state never exactly returns and is…'
-    lean: PhysProof.CyclicUniverse.no_period_of_irrational
-    module: PhysProof.Physics.Cosmology.CyclicUniverse.Periodicity
-    status: whole
-    note: PP-0023; quantum-cyclic-universe
-  - source: 'Carroll, Diachenko and Dulani, arXiv:2605.30405, section III: the quantum Boltzmann entropy repeats every period, with one low-entropy excursion per cycle.'
-    lean: PhysProof.CyclicUniverse.SQB_periodic
-    module: PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannEntropy
-    status: clauses
-    note: PP-0024; quantum-cyclic-universe; S_QB(t+T*)=S_QB(t) only; no excursion or minimum asserted
-  - source: 'Carroll, Diachenko and Dulani, arXiv:2605.30405, section IV: the cyclic universe is exactly periodic and avoids Boltzmann-brain domination when T* lies in the…'
-    lean: PhysProof.CyclicUniverse.quantum_cyclic_universe_periodic_and_BB_safe
-    module: PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannBrainBound
-    status: clauses
-    note: PP-0025; quantum-cyclic-universe; psi, S_QB T*-periodic; 0<T*; BB-safety not stated
-  - source: 'Carroll, Diachenko and Dulani, arXiv:2605.30405, section IV: the admissible period window 10^10 yr <= T* <= e^(10^66), derived from the Boltzmann-brain count.'
-    lean: PhysProof.CyclicUniverse.bb_window_nonempty
-    module: PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannBrainBound
-    status: toy_model
-    note: PP-0026; quantum-cyclic-universe; bare numerals 10^10 < e^(10^66); no period, rate or units
-  - source: 'Classical finite-bath Reeb-Wolf (2014) Landauer bound coupled to PhysProofSoC.LandauerTile.bitErasures: on the erased-lane subspace, beta * heat >= bitErasures * ln 2 - H(S'').'
-    lean: PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
-    module: PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge
-    status: whole
-    note: PP-0027; bootstrap
-  - source: 'Shannon (1948, 1949) secrecy-coding theorem coupled to PhysProofISA.ItsCrypto.otpEncrypt: perfect secrecy I(M; C) = 0 forces any Kraft-admissible key code to have expected length >= Hb(M).'
-    lean: PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
-    module: PhysProof.Foundations.InformationTheory.SourceCodingItsCryptoBridge
-    status: whole
-    note: PP-0028; bootstrap
-acknowledgements: Builds on Lean 4.36.0, Mathlib4, TauCeti, pinned physproof-system (PhysProofISA + PhysProofSoC, MIT), and vendored Lean-QuantumInfo (MIT); adapts verified components from google-deepmind/formal-papers* (Apache-2.0 / CC BY 4.0), AxiomMath/Stacks, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json.
+    - source: "Jaffe and Witten (2000), Quantum Yang-Mills Theory (Clay problem statement): a nontrivial quantum Yang-Mills theory with a mass gap exists for every compact…"
+      lean: PhysProof.yang_mills_existence_and_mass_gap
+      module: PhysProof.Targets.YangMillsMassGap
+      status: toy_model
+      note: "PP-0001; yang-mills; hyps qft,hnt,hgap,hcl restated; arbitrary action, no YM tie; axioms=PhysProof.compact_simple_classification"
+    - source: "Jaffe and Witten (2000), Quantum Yang-Mills Theory (Clay problem statement): a nontrivial quantum Yang-Mills theory with a mass gap exists for every compact…"
+      lean: PhysProof.yang_mills_existence_and_mass_gap_unconditional
+      module: PhysProof.Targets.YangMillsMassGap
+      status: toy_model
+      note: "PP-0002; yang-mills; = constructive_yang_mills_existence_axiom; arbitrary action; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
+    - source: "Mass gap of three-dimensional Yang-Mills theory, as named. No established theorem identified: the cited Magnen, Rivasseau and Seneor (1993) paper constructs…"
+      lean: PhysProof.yang_mills_3d_mass_gap_unconditional
+      module: PhysProof.Targets.YangMillsMassGap
+      status: toy_model
+      note: "PP-0003; yang-mills; 4D WightmanTheory from trivialOSTheory via axiom; not 3D YM; axioms=PhysProof.compact_simple_classification,PhysProof.os_reconstruction_with_mass_gap_and_nontriviality_axiom"
+    - source: "Continuum limit of four-dimensional lattice Yang-Mills theory with a mass gap surviving the limit. Open; Balaban's papers give ultraviolet stability only."
+      lean: PhysProof.Constructive.yang_mills_continuum_limit_unconditional
+      module: PhysProof.Physics.QFT.Constructive.ContinuumLimit
+      status: toy_model
+      note: "PP-0004; yang-mills; equivalent to exists D, 0 < D; no YM object; _G unused"
+    - source: "Osterwalder and Schrader, Commun. Math. Phys. 42 (1975): Schwinger functions satisfying the OS axioms are those of a Wightman theory reconstructed from them."
+      lean: PhysProof.OS_reconstruction_unconditional
+      module: PhysProof.Physics.QFT.Axioms.Reconstruction
+      status: toy_model
+      note: "PP-0005; yang-mills; free scalar field witness; _os unused, no Schwinger link"
+    - source: "Stone (1932); Reed and Simon vol. I, Theorems VIII.7 and VIII.8: the strongly continuous unitary groups are exactly U(t) = e^{itA} with A self-adjoint."
+      lean: PhysProof.stones_theorem_unconditional
+      module: PhysProof.Analysis.UnboundedOperator.StonesTheorem
+      status: whole
+      note: PP-0006; yang-mills
+    - source: Positivity of the lattice gauge theory transfer matrix on L2 of the spatial link variables (Osterwalder and Seiler 1978; the module cites Kogut and Susskind…
+      lean: PhysProof.Constructive.transferMatrix_positive_unconditional
+      module: PhysProof.Physics.QFT.Constructive.TransferMatrix
+      status: toy_model
+      note: "PP-0007; yang-mills; bare-function A with T=A∘A; no L2, adjoint or positivity; axioms=PhysProof.Constructive.transferMatrix_spectral_square_root_exists"
+    - source: "Jost (1957); Streater and Wightman, PCT, Spin and Statistics, and All That, Theorem 4-3: the CPT theorem for Wightman fields."
+      lean: PhysProof.cpt_theorem_unconditional
+      module: PhysProof.Physics.QFT.Axioms.CPTTheorem
+      status: conditional_on
+      note: "PP-0008; yang-mills; wightman_reconstruction_antiunitary_axiom; no field law; axioms=PhysProof.wightman_forward_tube_analyticity_axiom,PhysProof.wightman_reconstruction_antiunitary_axiom"
+    - source: "Georgi and Glashow (1974): the cubic gauge anomaly of the SU(5) fermion content 5bar + 10 vanishes, A(5bar) + A(10) = 0."
+      lean: PhysProof.anomaly_cancels_su5
+      module: PhysProof.Physics.GUT.AnomalyCancellation
+      status: whole
+      note: PP-0009; gup
+    - source: "Mixed gauge-gravitational anomaly cancellation for one Standard Model generation: the hypercharge trace Tr(Y) over the chiral fermions vanishes."
+      lean: PhysProof.gravitational_anomaly_cancels
+      module: PhysProof.Physics.GUT.AnomalyCancellation
+      status: whole
+      note: PP-0010; gup
+    - source: "Georgi and Glashow (1974) SU(5) unification (SM/Z6 embedding, anomaly freedom, adjoint-VEV stabilizer) together with the Jaffe-Witten mass gap at G = SU(5)."
+      lean: PhysProof.grand_unified_proof_su5_unconditional
+      module: PhysProof.Targets.GrandUnification
+      status: toy_model
+      note: "PP-0011; gup; mass gap stand-in via YM axiom; clause 4 = hypothesis f; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
+    - source: "Baez and Huerta (2010) Spin(10) unification square and one generation as the anomaly-free 16, together with the Jaffe-Witten mass gap at G = Spin(10)."
+      lean: PhysProof.grand_unified_proof_spin10_unconditional
+      module: PhysProof.Targets.GrandUnification
+      status: toy_model
+      note: "PP-0012; gup; mass gap via YM axiom; BH square on concrete embeddings; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
+    - source: "Jaffe and Witten (2000) existence and mass gap, read as holding at once for SU(3), SU(5) and Spin(10)."
+      lean: PhysProof.mass_gap_universality_unconditional
+      module: PhysProof.Targets.GrandUnification
+      status: toy_model
+      note: "PP-0013; gup; any gapped Wightman QFT, G-independent index; YM axiom; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
+    - source: "PhysProof's own Grand Unified Bootstrap synthesis, not a literature theorem: QCD mass gap, GUT anomaly freedom, a gap-detecting program and a Bekenstein…"
+      lean: PhysProof.grand_unified_bootstrap_unconditional
+      module: PhysProof.Targets.GrandUnification
+      status: toy_model
+      note: "PP-0014; gup; conj 4 floor witness; conj 1 YM-axiom stand-in; toy gap; axioms=PhysProof.compact_simple_classification,PhysProof.constructive_yang_mills_existence_axiom"
+    - source: "Wheeler (1990), Information, Physics, Quantum: The Search for Links: the It from Bit thesis. A thesis, not a theorem."
+      lean: PhysProof.it_from_bit
+      module: PhysProof.Foundations.ItFromBit.ItFromBit
+      status: toy_model
+      note: "PP-0015; bootstrap; List Nat stand-in spectrum; gap = 0 in, 1 out, some e >= 2"
+    - source: "Brainfuck simulability of Lean 4 kernel type-checking (Turing completeness applied to the kernel of Carneiro, Lean4Lean, arXiv:2403.14064)."
+      lean: PhysProof.kernel_simulable_by_bf
+      module: PhysProof.Targets.DigitalPhysicsBootstrap
+      status: toy_model
+      note: PP-0016; bootstrap; free decision bit; List-of-tags kernel; constant BF witness
+    - source: "PhysProof-internal: the unary Brainfuck gap detector is correct; the module presents it as a spectral-gap detector."
+      lean: PhysProof.gapDetectorUnary_correct
+      module: PhysProof.Foundations.ItFromBit.GapCorrectness
+      status: toy_model
+      note: PP-0017; bootstrap; BF program meets Bool spec hasGap on List Nat; no operator
+    - source: "Berry and Keating (1999), H = xp and the Riemann zeros: a self-adjoint quantization of xp whose eigenvalues are exactly the ordinates of the zeta zeros. Open…"
+      lean: PhysProof.RiemannHypothesis.berryKeatingConjecture
+      module: PhysProof.Targets.RiemannHypothesis
+      status: toy_model
+      note: PP-0018; riemann; restates hypothesis bk; forward-inclusion-only structure
+    - source: "Berry and Keating (1999), H = xp and the Riemann zeros: a self-adjoint quantization of xp whose eigenvalues are exactly the ordinates of the zeta zeros. Open…"
+      lean: PhysProof.RiemannHypothesis.berryKeatingConjecture_unconditional
+      module: PhysProof.Targets.RiemannHypothesis
+      status: toy_model
+      note: "PP-0019; riemann; diagonal model; zeros in eigenvalues, no converse, no H=xp"
+    - source: "The Participatory Proof (PhysProof awareness paper), Theorem 5.6: the PhysProof repository is a Physical Aware System (A1 to A4)."
+      lean: PhysProof.Awareness.physproof_isAware
+      module: PhysProof.Foundations.Awareness.PhysProof
+      status: toy_model
+      note: "PP-0020; awareness; stub physproofSystem: Unit state, const [] maps, 0-vs-0 row"
+    - source: "The Participatory Proof (PhysProof awareness paper), Theorem 5.6': the same claim with no axiom dependency."
+      lean: PhysProof.Awareness.physproof_isAware_unconditional
+      module: PhysProof.Foundations.Awareness.PhysProof
+      status: toy_model
+      note: PP-0021; awareness; stub physproofSystem; same Prop as physproof_isAware
+    - source: "Carroll, Diachenko and Dulani, arXiv:2605.30405, section II: on a commensurable spectrum the state is exactly periodic with fundamental period T* = 2 pi /…"
+      lean: PhysProof.CyclicUniverse.psi_periodic
+      module: PhysProof.Physics.Cosmology.CyclicUniverse.Periodicity
+      status: whole
+      note: PP-0022; quantum-cyclic-universe
+    - source: "Carroll, Diachenko and Dulani, arXiv:2605.30405, section II (a remark, not proved there): with irrational energy ratios the state never exactly returns and is…"
+      lean: PhysProof.CyclicUniverse.no_period_of_irrational
+      module: PhysProof.Physics.Cosmology.CyclicUniverse.Periodicity
+      status: whole
+      note: PP-0023; quantum-cyclic-universe
+    - source: "Carroll, Diachenko and Dulani, arXiv:2605.30405, section III: the quantum Boltzmann entropy repeats every period, with one low-entropy excursion per cycle."
+      lean: PhysProof.CyclicUniverse.SQB_periodic
+      module: PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannEntropy
+      status: clauses
+      note: "PP-0024; quantum-cyclic-universe; S_QB(t+T*)=S_QB(t) only; no excursion or minimum asserted"
+    - source: "Carroll, Diachenko and Dulani, arXiv:2605.30405, section IV: the cyclic universe is exactly periodic and avoids Boltzmann-brain domination when T* lies in the…"
+      lean: PhysProof.CyclicUniverse.quantum_cyclic_universe_periodic_and_BB_safe
+      module: PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannBrainBound
+      status: clauses
+      note: "PP-0025; quantum-cyclic-universe; psi, S_QB T*-periodic; 0<T*; BB-safety not stated"
+    - source: "Carroll, Diachenko and Dulani, arXiv:2605.30405, section IV: the admissible period window 10^10 yr <= T* <= e^(10^66), derived from the Boltzmann-brain count."
+      lean: PhysProof.CyclicUniverse.bb_window_nonempty
+      module: PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannBrainBound
+      status: toy_model
+      note: "PP-0026; quantum-cyclic-universe; bare numerals 10^10 < e^(10^66); no period, rate or units"
+    - source: "Classical finite-bath Reeb-Wolf (2014) Landauer bound coupled to PhysProofSoC.LandauerTile.bitErasures: on the erased-lane subspace, beta * heat >=…"
+      lean: PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
+      module: PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge
+      status: whole
+      note: PP-0027; bootstrap
+    - source: "Shannon (1948, 1949) secrecy-coding theorem coupled to PhysProofISA.ItsCrypto.otpEncrypt: perfect secrecy I(M; C) = 0 forces any Kraft-admissible key code to…"
+      lean: PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
+      module: PhysProof.Foundations.InformationTheory.SourceCodingItsCryptoBridge
+      status: whole
+      note: PP-0028; bootstrap
+    - source: "Finite-state pigeonhole recurrence & reachability (PP-0133) over Stage3Isa/SocCore.rtlRunUmode: every factoring B-bit U-mode slice revisits in <= 2^B steps…"
+      lean: PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_watchdog_bound
+      module: PhysProof.Foundations.AlgorithmicInfo.BusyBeaverHardwareBridge
+      status: whole
+      note: PP-0029; bootstrap
+acknowledgements: "Builds on Mathlib4 and vendored Lean-QuantumInfo (MIT); adapts verified components from AxiomMath/Stacks, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

@@ -82,9 +82,9 @@ theorem hydrogen_balmer_alpha_matches_derived :
 
 def hydrogen_lyman_alpha_nist : Measurement where
   experimentName := "Hydrogen Lyman-alpha (H I n = 2 -> 1, fine structure unresolved) vacuum wavelength"
-  source := "NIST Atomic Spectra Database (NIST SRD 78), H I lines, observed vacuum wavelength; accessed 2026-08"
-  doi := "10.18434/T4W30F"
-  year := 2026
+  source := "Kramida, At. Data Nucl. Data Tables 96, 586-644 (2010); NIST Atomic Spectra Database (SRD 78) H I compilation"
+  doi := "10.1016/j.adt.2010.05.001"
+  year := 2010
   value := 12156701 / 100000
   uncertainty := 21 / 100000
   uncertainty_nonneg := by norm_num
@@ -92,9 +92,9 @@ def hydrogen_lyman_alpha_nist : Measurement where
 
 def hydrogen_balmer_alpha_nist : Measurement where
   experimentName := "Hydrogen Balmer-alpha (H I n = 3 -> 2, fine structure unresolved) vacuum wavelength"
-  source := "NIST Atomic Spectra Database (NIST SRD 78), H I lines, observed vacuum wavelength; accessed 2026-08"
-  doi := "10.18434/T4W30F"
-  year := 2026
+  source := "Kramida, At. Data Nucl. Data Tables 96, 586-644 (2010); NIST Atomic Spectra Database (SRD 78) H I compilation"
+  doi := "10.1016/j.adt.2010.05.001"
+  year := 2010
   value := 656460 / 1000
   uncertainty := 3 / 1000
   uncertainty_nonneg := by norm_num
@@ -102,9 +102,9 @@ def hydrogen_balmer_alpha_nist : Measurement where
 
 def hydrogen_ionization_nist : Measurement where
   experimentName := "Hydrogen ionization energy (H I 1s ground state)"
-  source := "NIST Atomic Spectra Database (NIST SRD 78), Ionization Energies, H I; accessed 2026-08"
-  doi := "10.18434/T4W30F"
-  year := 2026
+  source := "Kramida, At. Data Nucl. Data Tables 96, 586-644 (2010); NIST Atomic Spectra Database (SRD 78) H I compilation"
+  doi := "10.1016/j.adt.2010.05.001"
+  year := 2010
   value := 13598434599702 / 10 ^ 12
   uncertainty := 12 / 10 ^ 12
   uncertainty_nonneg := by norm_num

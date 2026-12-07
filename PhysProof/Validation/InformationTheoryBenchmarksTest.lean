@@ -1,8 +1,9 @@
 import PhysProof.Validation.TestablePrediction
+import PhysProof.Foundations.InformationTheory.SourceCoding
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 import PhysProof.Util.AssertPureKernel
 
-/-! Information-Theory Benchmarks — Shannon, Holevo, QKD — Three benchmark information-theoretic bounds confronted with experimental data. -/
+/-! Information-Theory Benchmarks — Shannon, Holevo, QKD, and rANS coding bounds confronted with locked data. -/
 
 set_option linter.style.longLine false
 namespace PhysProof
@@ -732,5 +733,151 @@ assert_pure_kernel infobench_w28_qkd_headroom_difference_and_dyadic_qber_thirty_
 assert_pure_kernel infobench_w28_shannon_capacity_bilinear_scaling_and_dyadic_snr_six_seven_matches_derived
 assert_pure_kernel infobench_w32_snr_eight_matches_derived
 assert_pure_kernel infobench_w32_qkd_affine_matches_derived
+
+def duda_2013_rans_overhead : Measurement where
+  experimentName := "ANS/rANS stream-coding redundancy band E[L] - H(p) in bits/symbol (Duda 2013)"
+  source := "Duda, Asymmetric Numeral Systems, arXiv:1311.2540 (2013); theoretical/benchmark redundancy band ~1e-3..1e-2 bits/symbol"
+  doi := "10.48550/arXiv.1311.2540"
+  year := 2013
+  value := 5 / 1000
+  uncertainty := 4 / 1000
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.dimensionless
+
+inductive Duda2013RansOverheadTest : Type
+
+noncomputable instance : TestablePrediction Duda2013RansOverheadTest where
+  theoreticalBound := Set.Ico 0 1
+  measurement := duda_2013_rans_overhead
+
+theorem duda2013RansOverheadTest_consistent :
+    TestablePrediction.isConsistent (alpha := Duda2013RansOverheadTest) := by
+  change duda_2013_rans_overhead.consistentWith (Set.Ico (0 : ℝ) 1)
+  intro x hx
+  simp only [Measurement.interval, duda_2013_rans_overhead, Set.mem_Icc] at hx
+  push_cast at hx
+  rw [Set.mem_Ico]
+  constructor <;> linarith [hx.1, hx.2]
+
+theorem duda_2013_sub_entropy_falsified :
+    ¬ duda_2013_rans_overhead.consistentWith (Set.Iio (0 : ℝ)) := by
+  intro hc
+  have hval := hc duda_2013_rans_overhead.value_mem_interval
+  simp only [Set.mem_Iio, duda_2013_rans_overhead] at hval
+  norm_num at hval
+
+theorem source_coding_uniform3_kraft_redundancy_gt_duda2013_rans
+    (ℓ : Fin 3 → ℕ) (hadm : InformationTheory.kraftAdmissible ℓ)
+    (r : ℝ) (hr : r ∈ duda_2013_rans_overhead.interval) :
+    r < InformationTheory.L (InformationTheory.uniformDist (Fin 3)) ℓ -
+      InformationTheory.Hb (InformationTheory.uniformDist (Fin 3)) := by
+  have hkraft : (1 / 2 : ℝ) ^ (ℓ 0) + (1 / 2 : ℝ) ^ (ℓ 1) + (1 / 2 : ℝ) ^ (ℓ 2) ≤ 1 := by
+    simpa [InformationTheory.kraftAdmissible, Fin.sum_univ_three] using hadm
+  have hpos0 : (0 : ℝ) < (1 / 2 : ℝ) ^ (ℓ 0) := by positivity
+  have hpos1 : (0 : ℝ) < (1 / 2 : ℝ) ^ (ℓ 1) := by positivity
+  have hpos2 : (0 : ℝ) < (1 / 2 : ℝ) ^ (ℓ 2) := by positivity
+  have hge1_0 : 1 ≤ ℓ 0 := by
+    by_contra h
+    have h0 : ℓ 0 = 0 := by omega
+    rw [h0, pow_zero] at hkraft
+    linarith
+  have hge1_1 : 1 ≤ ℓ 1 := by
+    by_contra h
+    have h1 : ℓ 1 = 0 := by omega
+    rw [h1, pow_zero] at hkraft
+    linarith
+  have hge1_2 : 1 ≤ ℓ 2 := by
+    by_contra h
+    have h2 : ℓ 2 = 0 := by omega
+    rw [h2, pow_zero] at hkraft
+    linarith
+  have h01 : ¬ (ℓ 0 = 1 ∧ ℓ 1 = 1) := by
+    rintro ⟨h0, h1⟩
+    rw [h0, h1, pow_one] at hkraft
+    linarith
+  have h02 : ¬ (ℓ 0 = 1 ∧ ℓ 2 = 1) := by
+    rintro ⟨h0, h2⟩
+    rw [h0, h2, pow_one] at hkraft
+    linarith
+  have h12 : ¬ (ℓ 1 = 1 ∧ ℓ 2 = 1) := by
+    rintro ⟨h1, h2⟩
+    rw [h1, h2, pow_one] at hkraft
+    linarith
+  have hsum_nat : 5 ≤ ℓ 0 + ℓ 1 + ℓ 2 := by omega
+  have hsum : (5 : ℝ) ≤ (ℓ 0 : ℝ) + (ℓ 1 : ℝ) + (ℓ 2 : ℝ) := by exact_mod_cast hsum_nat
+  have hL : (5 : ℝ) / 3 ≤ InformationTheory.L (InformationTheory.uniformDist (Fin 3)) ℓ := by
+    unfold InformationTheory.L InformationTheory.uniformDist
+    rw [Fin.sum_univ_three]
+    simp only [Fintype.card_fin, Nat.cast_ofNat]
+    linarith
+  have hH : InformationTheory.Hb (InformationTheory.uniformDist (Fin 3)) < 8 / 5 := by
+    unfold InformationTheory.Hb
+    rw [InformationTheory.H_uniform_eq_log_card, Fintype.card_fin]
+    have hlog2 : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+    rw [div_lt_iff₀ hlog2]
+    have h5 : (5 : ℝ) * Real.log 3 < (8 : ℝ) * Real.log 2 := by
+      have hpow : Real.log ((3 : ℝ) ^ (5 : ℕ)) < Real.log ((2 : ℝ) ^ (8 : ℕ)) :=
+        Real.log_lt_log (by positivity) (by norm_num)
+      rw [Real.log_pow, Real.log_pow] at hpow
+      push_cast at hpow
+      exact hpow
+    linarith
+  simp only [Measurement.interval, duda_2013_rans_overhead, Set.mem_Icc] at hr
+  push_cast at hr
+  linarith
+
+theorem source_coding_uniform3_achieves_bracket_above_duda2013_rans
+    (r : ℝ) (hr : r ∈ duda_2013_rans_overhead.interval) :
+    ∃ ℓ : Fin 3 → ℕ, InformationTheory.kraftAdmissible ℓ ∧
+      r < InformationTheory.L (InformationTheory.uniformDist (Fin 3)) ℓ -
+        InformationTheory.Hb (InformationTheory.uniformDist (Fin 3)) ∧
+      InformationTheory.L (InformationTheory.uniformDist (Fin 3)) ℓ -
+        InformationTheory.Hb (InformationTheory.uniformDist (Fin 3)) < 1 := by
+  have hp : ∀ i : Fin 3, 0 < (InformationTheory.uniformDist (Fin 3)).prob i := by
+    intro i
+    simp [InformationTheory.uniformDist]
+  obtain ⟨ℓ, hadm, _, hlt⟩ := InformationTheory.source_coding_theorem
+    (InformationTheory.uniformDist (Fin 3)) hp
+  refine ⟨ℓ, hadm, source_coding_uniform3_kraft_redundancy_gt_duda2013_rans ℓ hadm r hr, ?_⟩
+  linarith
+
+theorem source_coding_dyadic_robotNew_zero_redundancy_lt_duda2013_rans
+    (r : ℝ) (hr : r ∈ duda_2013_rans_overhead.interval) :
+    ∃ ℓ : Fin 4 → ℕ, InformationTheory.kraftAdmissible ℓ ∧
+      InformationTheory.L InformationTheory.robotNew ℓ -
+        InformationTheory.Hb InformationTheory.robotNew = 0 ∧
+      InformationTheory.L InformationTheory.robotNew ℓ -
+        InformationTheory.Hb InformationTheory.robotNew < r := by
+  let ℓ : Fin 4 → ℕ := ![3, 3, 2, 1]
+  have hadm : InformationTheory.kraftAdmissible ℓ := by
+    unfold InformationTheory.kraftAdmissible
+    rw [Fin.sum_univ_four]
+    simp only [ℓ, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
+    norm_num
+  have hge := InformationTheory.entropy_le_expected_length
+    InformationTheory.robotNew ℓ hadm
+  have hL : InformationTheory.L InformationTheory.robotNew ℓ = 7 / 4 := by
+    unfold InformationTheory.L InformationTheory.robotNew
+    rw [Fin.sum_univ_four]
+    simp only [ℓ, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+      Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
+    norm_num
+  have hle : InformationTheory.L InformationTheory.robotNew ℓ ≤
+      InformationTheory.Hb InformationTheory.robotNew := by
+    rw [hL, InformationTheory.robot_Hb]
+  have hzero : InformationTheory.L InformationTheory.robotNew ℓ -
+      InformationTheory.Hb InformationTheory.robotNew = 0 :=
+    sub_eq_zero.mpr (le_antisymm hle hge)
+  refine ⟨ℓ, hadm, hzero, ?_⟩
+  simp only [Measurement.interval, duda_2013_rans_overhead, Set.mem_Icc] at hr
+  push_cast at hr
+  linarith
+
+assert_pure_kernel duda2013RansOverheadTest_consistent
+assert_pure_kernel duda_2013_sub_entropy_falsified
+assert_pure_kernel source_coding_uniform3_kraft_redundancy_gt_duda2013_rans
+assert_pure_kernel source_coding_uniform3_achieves_bracket_above_duda2013_rans
+assert_pure_kernel source_coding_dyadic_robotNew_zero_redundancy_lt_duda2013_rans
 
 end PhysProof

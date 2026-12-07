@@ -1,6 +1,7 @@
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.Falsifiability
 import PhysProof.Foundations.QuantumDarwinism.ObjectivityBound
+import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastPointerDephasing
 import PhysProof.Physics.Quantum.GHZFidelityWitness
 
 /-! Quantum Darwinism Photonic Test — Six-photon branching-state fidelities from Chen et al. (2019). -/
@@ -83,6 +84,26 @@ theorem qdPhotonicObjectivityTestB_consistent :
   show qdPhotonicBranchingFidelityB.consistentWith (Set.Icc (1/2) 1)
   rw [Measurement.consistentWith_Icc_iff]
   constructor <;> push_cast <;> norm_num [qdPhotonicBranchingFidelityB]
+
+inductive QDPhotonicPointerCoherenceATest : Type
+
+noncomputable instance : TestablePrediction QDPhotonicPointerCoherenceATest where
+  theoreticalBound := Set.Icc (-1 / 100) (5 / 100)
+  measurement := qdPhotonicPointerCoherenceA
+
+theorem qdPhotonicPointerCoherenceATest_consistent :
+    TestablePrediction.isConsistent (alpha := QDPhotonicPointerCoherenceATest) :=
+  qd_photonic_pointer_coherence_suppressed.1
+
+inductive QDPhotonicPointerCoherenceBTest : Type
+
+noncomputable instance : TestablePrediction QDPhotonicPointerCoherenceBTest where
+  theoreticalBound := Set.Icc (-1 / 100) (5 / 100)
+  measurement := qdPhotonicPointerCoherenceB
+
+theorem qdPhotonicPointerCoherenceBTest_consistent :
+    TestablePrediction.isConsistent (alpha := QDPhotonicPointerCoherenceBTest) :=
+  qd_photonic_pointer_coherence_suppressed.2.1
 
 theorem qd_photonic_falsifies_biseparability (T : Prop)
     (hT : T → (qdPhotonicBranchingFidelityA.value : ℝ) -
@@ -661,12 +682,79 @@ assert_pure_kernel qd_w30_fidelity_plus_coherence_intervals_and_unbalanced_sum_m
 assert_pure_kernel qd_w34_plateau_ceiling_matches_derived
 assert_pure_kernel qd_w34_coherence_spans_matches_derived
 
+theorem sbs_dephasingGap_mem_qdPhotonicPointerCoherenceA
+    {ι a b c : Type*} [Fintype ι] [DecidableEq ι]
+    [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b] [Fintype c] [DecidableEq c]
+    (p : ProbDistribution ι)
+    (ρ : MState (ι × (a × b × c)))
+    (h : QuantumDarwinism.SpectrumBroadcastDiagonalCriterion.FixedPointerSBS3 p ρ) :
+    QuantumDarwinism.SpectrumBroadcastPointerDephasing.dephasingGap ρ / Real.log 2 ∈
+      qdPhotonicPointerCoherenceA.interval := by
+  have hfix := QuantumDarwinism.SpectrumBroadcastPointerDephasing.sbs_fixed_by_dephase p ρ h
+  have hzero : QuantumDarwinism.SpectrumBroadcastPointerDephasing.dephasingGap ρ = 0 :=
+    (QuantumDarwinism.SpectrumBroadcastPointerDephasing.dephasingGap_zero_iff ρ).mpr hfix.symm
+  rw [hzero, zero_div]
+  simp only [Measurement.interval, qdPhotonicPointerCoherenceA, Set.mem_Icc]
+  norm_num
+
+private lemma coherent_binEntropy_bits_ge :
+    (288 / 625 : ℝ) ≤ Real.binEntropy (9 / 25) / Real.log 2 := by
+  have hlog_a : (16 / 25 : ℝ) ≤ Real.log ((9 / 25 : ℝ)⁻¹) := by
+    have h := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 9 / 25)
+    rw [Real.log_inv]
+    linarith
+  have hlog_b : (9 / 25 : ℝ) ≤ Real.log ((16 / 25 : ℝ)⁻¹) := by
+    have h := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 16 / 25)
+    rw [Real.log_inv]
+    linarith
+  have hbin_ge : (288 / 625 : ℝ) ≤ Real.binEntropy (9 / 25) := by
+    rw [Real.binEntropy, show (1 : ℝ) - 9 / 25 = 16 / 25 by norm_num]
+    nlinarith
+  have hlog2_pos : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+  have hlog2_le : Real.log (2 : ℝ) ≤ 1 := by
+    linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+  rw [le_div_iff₀ hlog2_pos]
+  nlinarith
+
+theorem coherent_dephasingGap_bits_not_mem_qdPhotonicPointerCoherenceA :
+    QuantumDarwinism.SpectrumBroadcastPointerDephasing.dephasingGap
+        QuantumDarwinism.SpectrumBroadcastPointerDephasing.coherentDensity / Real.log 2 ∉
+      qdPhotonicPointerCoherenceA.interval := by
+  rw [QuantumDarwinism.SpectrumBroadcastPointerDephasing.coherent_gap]
+  intro hmem
+  have hhi := hmem.2
+  simp only [qdPhotonicPointerCoherenceA] at hhi
+  push_cast at hhi
+  linarith [coherent_binEntropy_bits_ge]
+
+theorem coherent_dephasingGap_bits_not_mem_qdPhotonicPointerCoherenceB :
+    QuantumDarwinism.SpectrumBroadcastPointerDephasing.dephasingGap
+        QuantumDarwinism.SpectrumBroadcastPointerDephasing.coherentDensity / Real.log 2 ∉
+      qdPhotonicPointerCoherenceB.interval := by
+  rw [QuantumDarwinism.SpectrumBroadcastPointerDephasing.coherent_gap]
+  intro hmem
+  have hhi := hmem.2
+  simp only [qdPhotonicPointerCoherenceB] at hhi
+  push_cast at hhi
+  linarith [coherent_binEntropy_bits_ge]
+
+assert_pure_kernel qdPhotonicPointerCoherenceATest_consistent
+assert_pure_kernel qdPhotonicPointerCoherenceBTest_consistent
+assert_pure_kernel sbs_dephasingGap_mem_qdPhotonicPointerCoherenceA
+assert_pure_kernel coherent_dephasingGap_bits_not_mem_qdPhotonicPointerCoherenceA
+assert_pure_kernel coherent_dephasingGap_bits_not_mem_qdPhotonicPointerCoherenceB
+
 end PhysProof
 
 namespace PhysProof
 assert_no_sorry qd_photonic_pointer_coherence_suppressed
 assert_no_sorry qdPhotonicObjectivityTestA_consistent
 assert_no_sorry qdPhotonicObjectivityTestB_consistent
+assert_no_sorry qdPhotonicPointerCoherenceATest_consistent
+assert_no_sorry qdPhotonicPointerCoherenceBTest_consistent
+assert_no_sorry sbs_dephasingGap_mem_qdPhotonicPointerCoherenceA
+assert_no_sorry coherent_dephasingGap_bits_not_mem_qdPhotonicPointerCoherenceA
+assert_no_sorry coherent_dephasingGap_bits_not_mem_qdPhotonicPointerCoherenceB
 assert_no_sorry qd_photonic_falsifies_biseparability
 assert_no_sorry ghz_model_plateau_ratio_one
 assert_no_sorry ghz_model_ceiling_ratio_two

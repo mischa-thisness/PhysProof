@@ -17,8 +17,9 @@ import PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannEntropy
 import PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannBrainBound
 import PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge
 import PhysProof.Foundations.InformationTheory.SourceCodingItsCryptoBridge
+import PhysProof.Foundations.AlgorithmicInfo.BusyBeaverHardwareBridge
 
-/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 28 pillar headline theorems (`whole=7, clauses=2, conditional_on=1, toy_model=18`). -/
+/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 29 pillar headline theorems (`whole=8, clauses=2, conditional_on=1, toy_model=18`). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "yang-mills")
@@ -241,6 +242,14 @@ headline_scope PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_k
   (grade := whole)
   (axioms := [])
 
+headline_scope PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_watchdog_bound
+  (pillar := "bootstrap")
+  (source := "Finite-state pigeonhole recurrence & reachability (PP-0133) over \
+    Stage3Isa/SocCore.rtlRunUmode: every factoring B-bit U-mode slice revisits in \
+    <= 2^B steps and reaches in < 2^B.")
+  (grade := whole)
+  (axioms := [])
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -302,7 +311,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 28
+assert_headline_scope_count 29
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
