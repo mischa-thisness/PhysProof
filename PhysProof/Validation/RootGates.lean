@@ -240,14 +240,11 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
 
 /--
-error: -- Found 21 errors in 62252 declarations (plus 48096 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 20 errors in 62251 declarations (plus 48096 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
 This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
--- PhysProof.Analysis.HilbertSchmidt
-#check @PhysProof.Analysis.compactSelfAdjoint_spectralDecomp /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hcompact` -/
-
 -- PhysProof.Analysis.UnboundedOperator.StonesTheorem
 #check @PhysProof.spectralGenerator_extends_borel /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hG` -/
 
@@ -437,6 +434,7 @@ assert_pure_kernel PhysProof.InformationTheory.ItsCryptoBridge.otpByteSlice_key_
 assert_pure_kernel PhysProof.InformationTheory.ItsCryptoBridge.otpByteSlice_perfect_secrecy_zero_mutualInfo
 assert_pure_kernel PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_key_min_expected_length
 assert_pure_kernel PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_key_entropy_gt_121
+assert_pure_kernel PhysProof.Analysis.compactSelfAdjoint_spectralDecomp
 assert_pure_kernel PhysProof.InformationTheory.ItsCryptoBridge.wcMac61_distinct_tags_zero_mutualInfo
 
 /--

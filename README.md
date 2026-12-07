@@ -6,6 +6,7 @@ Standalone Lean 4 + Mathlib formalization of mathematical physics, quantum infor
 - **Modules:** **1,612** Lean modules under `PhysProof/` (+ root `PhysProof.lean` = **1,613** project modules) + **53** vendored modules under `vendor/lean-quantuminfo/`
 - **Live Observatory & Honest Axiom/Sorry Ledger:** [physproof.thisness.us](https://physproof.thisness.us)
 - **Machine-Readable Manifest (v0.4):** [formalization.yaml](formalization.yaml)
+- **Trust Surface & Verification Contract:** [TRUST.md](TRUST.md)
 - **Bibliography & Citation:** [references.bib](references.bib) · [CITATION.cff](CITATION.cff)
 
 ## Build & Verify

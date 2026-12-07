@@ -6,6 +6,7 @@ import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 import Mathlib.Analysis.Normed.Operator.Compact.Basic
+import Mathlib.LinearAlgebra.Eigenspace.ContinuousLinearMap
 import Mathlib.LinearAlgebra.Trace
 import Mathlib.Topology.Algebra.InfiniteSum.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -20,7 +21,9 @@ open Filter
 
 namespace PhysProof.Analysis
 
-variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+universe u
+
+variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 def IsHilbertSchmidt (T : H →L[ℂ] H) : Prop :=
   ∃ (ι : Type) (b : HilbertBasis ι ℂ H),
@@ -151,27 +154,58 @@ theorem hilbertSchmidt_isCompact (T : H →L[ℂ] H) (hhs : IsHilbertSchmidt T) 
     exact squeeze_zero (fun s => norm_nonneg _) hop htail
   exact isCompactOperator_of_tendsto htendsto (Eventually.of_forall hFcompact)
 
-structure CompactSpectralDecomp (n : ℕ) (T : H →L[ℂ] H) where
-  eigenvalues : Fin n → ℝ
-  eigenvectors : OrthonormalBasis (Fin n) ℂ H
+structure CompactSpectralDecomp (ι : Type*) (T : H →L[ℂ] H) where
+  eigenvalues : ι → ℝ
+  eigenvectors : HilbertBasis ι ℂ H
   eigenvalue_eq : ∀ i, T (eigenvectors i) = (eigenvalues i : ℂ) • eigenvectors i
-  eigenvalues_antitone : Antitone eigenvalues
 
 theorem compactSelfAdjoint_spectralDecomp (T : H →L[ℂ] H)
     (hcompact : IsCompactOperator T)
-    (hsa : ∀ x y : H, @inner ℂ H _ (T x) y = @inner ℂ H _ x (T y))
-    [FiniteDimensional ℂ H] :
-    Nonempty (CompactSpectralDecomp (Module.finrank ℂ H) T) := by
-  have hTsym : (T : H →ₗ[ℂ] H).IsSymmetric := hsa
-  set n := Module.finrank ℂ H
-  exact ⟨{
-    eigenvalues := hTsym.eigenvalues rfl
-    eigenvectors := hTsym.eigenvectorBasis rfl
-    eigenvalue_eq := fun i => by
-      have h := hTsym.apply_eigenvectorBasis rfl i
-      exact h
-    eigenvalues_antitone := hTsym.eigenvalues_antitone rfl
-  }⟩
+    (hsa : ∀ x y : H, @inner ℂ H _ (T x) y = @inner ℂ H _ x (T y)) :
+    ∃ (ι : Type u), Nonempty (CompactSpectralDecomp ι T) := by
+  classical
+  have hTsym : T.IsSymmetric := hsa
+  let E : ℂ → Submodule ℂ H := fun μ => Module.End.eigenspace (T : Module.End ℂ H) μ
+  haveI : ∀ μ : ℂ, CompleteSpace (E μ) := fun μ =>
+    (T.isClosed_eigenspace μ).completeSpace_coe
+  choose ι b _ using fun μ : ℂ => exists_hilbertBasis ℂ (E μ)
+  let e : (Σ μ : ℂ, ι μ) → H := fun k => (b k.1 k.2 : H)
+  have horth : Orthonormal ℂ e :=
+    hTsym.orthogonalFamily_eigenspaces.orthonormal_sigma_orthonormal
+      (fun μ => (b μ).orthonormal)
+  have hspan :
+      (⨆ μ : ℂ, E μ) ≤ (Submodule.span ℂ (Set.range e)).topologicalClosure := by
+    refine iSup_le fun μ x hx => ?_
+    have hsum : HasSum (fun j => (b μ).repr ⟨x, hx⟩ j • (b μ j : H)) x := by
+      simpa only [map_smul, Submodule.subtypeL_apply] using
+        ((b μ).hasSum_repr ⟨x, hx⟩).mapL (E μ).subtypeL
+    refine mem_closure_of_tendsto hsum (Eventually.of_forall fun s => ?_)
+    refine Submodule.sum_mem _ fun j _ => ?_
+    exact (Submodule.span ℂ (Set.range e)).smul_mem _
+      (Submodule.subset_span (Set.mem_range.mpr ⟨⟨μ, j⟩, rfl⟩))
+  have hbot : (Submodule.span ℂ (Set.range e))ᗮ = ⊥ := by
+    refine le_antisymm ?_ bot_le
+    rw [← Submodule.orthogonal_closure]
+    exact (Submodule.orthogonal_le hspan).trans_eq
+      (ContinuousLinearMap.orthogonalComplement_iSup_eigenspaces_eq_bot hcompact hTsym)
+  refine ⟨Σ μ : ℂ, ι μ, ⟨{
+    eigenvalues := fun k => k.1.re
+    eigenvectors := HilbertBasis.mkOfOrthogonalEqBot horth hbot
+    eigenvalue_eq := fun k => ?_
+  }⟩⟩
+  rw [HilbertBasis.coe_mkOfOrthogonalEqBot]
+  have hmem : e k ∈ E k.1 := (b k.1 k.2).property
+  have heig : T (e k) = k.1 • e k := Module.End.mem_eigenspace_iff.mp hmem
+  have hne : e k ≠ 0 := horth.ne_zero k
+  have hre : (k.1.re : ℂ) = k.1 := by
+    have hconj : starRingEnd ℂ k.1 * @inner ℂ H _ (e k) (e k) =
+        k.1 * @inner ℂ H _ (e k) (e k) := by
+      have h1 : @inner ℂ H _ (T (e k)) (e k) = @inner ℂ H _ (e k) (T (e k)) := hsa (e k) (e k)
+      rw [heig, inner_smul_left, inner_smul_right] at h1
+      exact h1
+    have hself : @inner ℂ H _ (e k) (e k) ≠ 0 := inner_self_ne_zero.mpr hne
+    exact Complex.conj_eq_iff_re.mp (mul_right_cancel₀ hself hconj)
+  simpa only [hre] using heig
 
 theorem positiveSelfAdjoint_sqrtExists (T : H →L[ℂ] H)
     (_hcompact : IsCompactOperator T)
