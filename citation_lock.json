@@ -1,17 +1,18 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-07T00:07:28Z",
+  "generated_at_utc": "2026-12-07T04:12:49Z",
   "sources": {
-    "references_bib_sha256": "5962ac9feeb03fc793582b04a2931ca3cd171caa20147fab18d49a6dfeb4ce5f",
+    "references_bib_sha256": "4eab31b79ea29855514758fdcd1dd5b312f80c418477170f5a938f4d6fe798a9",
     "tag_registry_sha256": "db224052e11ff9376e274f958545445ff9bb992ef71e7055069e8eaa460c6df1",
     "validation_dois_sha256": "12bc44f60eb81028594d1628aaf5378af1db42dc1e66a8a5b2bf5cf0da7de42e",
     "validation_doi_count": 178,
-    "references_bib_count": 144,
-    "total_canonical_entries": 313
+    "references_bib_count": 158,
+    "total_canonical_entries": 329
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
     "Abouzaid2026": "arxiv:2606.18119",
+    "Adhikari2025": "arxiv:2508.15907",
     "Arnold1989": "doi:10.1007/978-1-4757-2063-1",
     "Aspect1982": "doi:10.1103/physrevlett.49.1804",
     "AthenodorouTeper2020": "doi:10.1007/jhep11(2020)172",
@@ -45,7 +46,9 @@
     "Chalmers1995": "manual:Chalmers1995",
     "Chen2006": "doi:10.1103/physrevd.73.014516",
     "Chen2019": "doi:10.1016/j.scib.2019.03.032",
+    "CiolliRuzziVasselli2024": "doi:10.1007/s00220-023-04919-y",
     "Conway1990": "doi:10.1007/978-1-4757-4383-8",
+    "Cook1971": "doi:10.1145/800157.805047",
     "CoverThomas2006": "doi:10.1002/047174882x",
     "Creutz1983": "doi:10.1017/cbo9780511564048",
     "CubittPerezGarciaWolf2015": "doi:10.1038/nature16059",
@@ -54,17 +57,22 @@
     "Dago2021": "doi:10.1103/physrevlett.126.170601",
     "DeMouraUllrich2021": "doi:10.1007/978-3-030-79876-5_37",
     "Deutsch2013": "doi:10.1007/s11229-013-0279-z",
+    "DoplicherHaagRoberts1971": "doi:10.1007/bf01877742",
     "DouglasBochner2026": "manual:DouglasBochner2026",
     "Duda2013": "arxiv:1311.2540",
     "EHT2019": "doi:10.3847/2041-8213/ab0ec7",
+    "EganLineweaver2010": "doi:10.1088/0004-637x/710/2/1825",
+    "Fock1932": "doi:10.1007/bf01344458",
     "Folland2008": "manual:Folland2008",
     "FrancoPaull1983": "doi:10.1016/0166-218x(83)90017-3",
     "Gaudenzi2018": "doi:10.1038/s41567-018-0070-7",
     "GelfandVilenkin1964": "manual:GelfandVilenkin1964",
     "GeorgiGlashow1974": "doi:10.1103/physrevlett.32.438",
+    "GibbonsHawking1977": "doi:10.1103/physrevd.15.2738",
     "Giustina2015": "doi:10.1103/physrevlett.115.250401",
     "GlimmJaffe1987": "doi:10.1007/978-1-4612-4728-9",
     "Godel1931": "doi:10.1007/bf01700692",
+    "Gogioso2023": "doi:10.4204/eptcs.397.9",
     "GriffithsSchroeter2018": "doi:10.1017/9781316995433",
     "GrossWilczek1973": "doi:10.1103/physrevlett.30.1343",
     "Haag1996": "doi:10.1007/978-3-642-61458-3",
@@ -77,6 +85,7 @@
     "Hong2016": "doi:10.1126/sciadv.1501492",
     "Hornik1991": "doi:10.1016/0893-6080(91)90009-t",
     "HorodeckiKorbiczHorodecki2015": "doi:10.1103/physreva.91.032122",
+    "Humphreys1972": "doi:10.1007/978-1-4612-6398-2",
     "Husemoller1994": "doi:10.1007/978-1-4757-2261-1",
     "Jacobson1995": "doi:10.1103/physrevlett.75.1260",
     "JaffeWitten2000": "manual:JaffeWitten2000",
@@ -94,6 +103,7 @@
     "Lindley1956": "doi:10.1214/aoms/1177728069",
     "Lloyd2000": "doi:10.1038/35023282",
     "MagnenRivasseauSeneor1993": "doi:10.1007/bf02097397",
+    "MansurogluSahlmann2023": "doi:10.1007/jhep02(2023)062",
     "MargolusLevitin1998": "doi:10.1016/s0167-2789(98)00054-2",
     "Mathlib4": "manual:Mathlib4",
     "McMillan1956": "doi:10.1109/tit.1956.1056818",
@@ -102,6 +112,7 @@
     "Moreva2014": "doi:10.1103/physreva.89.052122",
     "Muller1993": "manual:Muller1993",
     "Nakahara2003": "doi:10.1201/9781315275826",
+    "Napolitano2022": "doi:10.3390/sym14050893",
     "NielsenChuang2010": "doi:10.1017/cbo9780511976667",
     "Okamoto2008": "doi:10.1088/1367-2630/10/7/073033",
     "OpenAIMath2026": "manual:OpenAIMath2026",
@@ -111,6 +122,8 @@
     "PDG2022": "doi:10.1093/ptep/ptac097",
     "PDG2024": "doi:10.1103/physrevd.110.030001",
     "PageWootters1983": "doi:10.1103/physrevd.27.2885",
+    "Pastawski2015": "doi:10.1007/jhep06(2015)149",
+    "Pauli1925": "doi:10.1007/bf02980631",
     "Pazy1983": "doi:10.1007/978-1-4612-5561-1",
     "PhysLean2024": "arxiv:2409.03787",
     "PhysProof2026": "manual:PhysProof2026",
@@ -145,6 +158,7 @@
     "Treves1967": "manual:Treves1967",
     "Tsirelson1980": "doi:10.1007/bf00417500",
     "Turing1936": "doi:10.1112/plms/s2-42.1.230",
+    "Viazovska2017": "doi:10.4007/annals.2017.185.3.7",
     "Wheeler1990": "manual:Wheeler1990",
     "Will2014": "doi:10.12942/lrr-2014-4",
     "Wilson1974": "doi:10.1103/physrevd.10.2445",
@@ -442,6 +456,36 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:1503.06237": {
+      "canonical_key": "arxiv:1503.06237",
+      "kind": "arxiv",
+      "identifier": "1503.06237",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Pastawski2015"
+      ],
+      "files": [],
+      "source_sha256": "81065a1ccd04875cbd75dded56e4fa0231765042dff2d178697a1eadd85b5a9b",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
+      "resolved": {
+        "title": "Holographic quantum error-correcting codes: Toy models for the bulk/boundary correspondence",
+        "authors": [
+          "Fernando Pastawski",
+          "Beni Yoshida",
+          "Daniel Harlow",
+          "John Preskill"
+        ],
+        "year": 2015,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "arxiv:1803.08936": {
       "canonical_key": "arxiv:1803.08936",
       "kind": "arxiv",
@@ -533,6 +577,94 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:2210.02483": {
+      "canonical_key": "arxiv:2210.02483",
+      "kind": "arxiv",
+      "identifier": "2210.02483",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "MansurogluSahlmann2023"
+      ],
+      "files": [],
+      "source_sha256": "d1871fcde97a01febc88e222c004f295f57bcce3c22f683414bdaeb65c8ab60d",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
+      "resolved": {
+        "title": "No invariant perfect qubit codes",
+        "authors": [
+          "Refik Mansuroglu",
+          "Hanno Sahlmann"
+        ],
+        "year": 2022,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2306.08449": {
+      "canonical_key": "arxiv:2306.08449",
+      "kind": "arxiv",
+      "identifier": "2306.08449",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "CiolliRuzziVasselli2024"
+      ],
+      "files": [],
+      "source_sha256": "eebb92fd8f862d872776b5618db3807e97d872438e690e10c5608bf5a2f663a8",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
+      "resolved": {
+        "title": "Where charged sectors are localizable: a viewpoint from covariant cohomology",
+        "authors": [
+          "Fabio Ciolli",
+          "Giuseppe Ruzzi",
+          "Ezio Vasselli"
+        ],
+        "year": 2023,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2401.05364": {
+      "canonical_key": "arxiv:2401.05364",
+      "kind": "arxiv",
+      "identifier": "2401.05364",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Gogioso2023"
+      ],
+      "files": [],
+      "source_sha256": "71e2c38600bc63a3791e313ae99521a2df13cc84be708dde7f5c5218d464884f",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
+      "resolved": {
+        "title": "Constructor Theory as Process Theory",
+        "authors": [
+          "Stefano Gogioso",
+          "Vincent Wang-Maścianica",
+          "Muhammad Hamza Waseem",
+          "Carlo Maria Scandolo",
+          "Bob Coecke"
+        ],
+        "year": 2023,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "arxiv:2403.14064": {
       "canonical_key": "arxiv:2403.14064",
       "kind": "arxiv",
@@ -590,6 +722,36 @@
       },
       "semantic_match": false,
       "notes": "low_title_overlap(0.00)"
+    },
+    "arxiv:2508.15907": {
+      "canonical_key": "arxiv:2508.15907",
+      "kind": "arxiv",
+      "identifier": "2508.15907",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Adhikari2025"
+      ],
+      "files": [],
+      "source_sha256": "3f5d84bfdeef273af8d93fd598c76b3320dec7a72934722955654417b38a4784",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
+      "resolved": {
+        "title": "Uniform-in-temperature locality estimates for weakly interacting quantum systems",
+        "authors": [
+          "Arka Adhikari",
+          "Joscha Henheik",
+          "Marius Lemm",
+          "Tom Wessel"
+        ],
+        "year": 2025,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "arxiv:2509.12337": {
       "canonical_key": "arxiv:2509.12337",
@@ -983,7 +1145,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-07T00:07:28Z",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -1158,6 +1320,33 @@
         ],
         "year": 1983,
         "container": "Applied Mathematical Sciences"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/978-1-4612-6398-2": {
+      "canonical_key": "doi:10.1007/978-1-4612-6398-2",
+      "kind": "doi",
+      "identifier": "10.1007/978-1-4612-6398-2",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Humphreys1972"
+      ],
+      "files": [],
+      "source_sha256": "5e7c66250d53f21fc55782f6bb9f2ab56191e73ef19ee2c735c074f72b21aeb1",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
+      "resolved": {
+        "title": "Introduction to Lie Algebras and Representation Theory",
+        "authors": [
+          "Humphreys, James E."
+        ],
+        "year": 1972,
+        "container": "Graduate Texts in Mathematics"
       },
       "semantic_match": true,
       "notes": ""
@@ -1599,6 +1788,33 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.1007/bf01344458": {
+      "canonical_key": "doi:10.1007/bf01344458",
+      "kind": "doi",
+      "identifier": "10.1007/bf01344458",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Fock1932"
+      ],
+      "files": [],
+      "source_sha256": "704319d94d07decc9d25240412fd0a5e8914fdcea97cb74587328f4bd7fd0348",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
+      "resolved": {
+        "title": "Konfigurationsraum und zweite Quantelung",
+        "authors": [
+          "Fock, V."
+        ],
+        "year": 1932,
+        "container": "Zeitschrift f�r Physik"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1007/bf01608978": {
       "canonical_key": "doi:10.1007/bf01608978",
       "kind": "doi",
@@ -1709,6 +1925,35 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1007/bf01877742": {
+      "canonical_key": "doi:10.1007/bf01877742",
+      "kind": "doi",
+      "identifier": "10.1007/bf01877742",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "DoplicherHaagRoberts1971"
+      ],
+      "files": [],
+      "source_sha256": "cb0ba14176d262c13a9ac587213d848f175f3a48889d674ddfb1a327cb092994",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
+      "resolved": {
+        "title": "Local observables and particle statistics I",
+        "authors": [
+          "Doplicher, Sergio",
+          "Haag, Rudolf",
+          "Roberts, John E."
+        ],
+        "year": 1971,
+        "container": "Communications in Mathematical Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1007/bf02097397": {
       "canonical_key": "doi:10.1007/bf02097397",
       "kind": "doi",
@@ -1795,6 +2040,33 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1007/bf02980631": {
+      "canonical_key": "doi:10.1007/bf02980631",
+      "kind": "doi",
+      "identifier": "10.1007/bf02980631",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Pauli1925"
+      ],
+      "files": [],
+      "source_sha256": "51934a800dc26923b3c9a362f26bd24299f715721dbdbd70bb43753eca53289b",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
+      "resolved": {
+        "title": "Über den Zusammenhang des Abschlusses der Elektronengruppen im Atom mit der Komplexstruktur der Spektren",
+        "authors": [
+          "Pauli, W."
+        ],
+        "year": 1925,
+        "container": "Zeitschrift für Physik"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1007/bfb0065832": {
       "canonical_key": "doi:10.1007/bfb0065832",
       "kind": "doi",
@@ -1818,6 +2090,64 @@
         ],
         "year": 1970,
         "container": "Lecture Notes in Mathematics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/jhep02(2023)062": {
+      "canonical_key": "doi:10.1007/jhep02(2023)062",
+      "kind": "doi",
+      "identifier": "10.1007/jhep02(2023)062",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "MansurogluSahlmann2023"
+      ],
+      "files": [],
+      "source_sha256": "e24b0f7a4d8921a4f2aa6fb94cd6c73afd1c74ace82d365ca9639fd230b14499",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
+      "resolved": {
+        "title": "No invariant perfect qubit codes",
+        "authors": [
+          "Mansuroglu, Refik",
+          "Sahlmann, Hanno"
+        ],
+        "year": 2023,
+        "container": "Journal of High Energy Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/jhep06(2015)149": {
+      "canonical_key": "doi:10.1007/jhep06(2015)149",
+      "kind": "doi",
+      "identifier": "10.1007/jhep06(2015)149",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Pastawski2015"
+      ],
+      "files": [],
+      "source_sha256": "0a282d0dd8ed64441a9a129af18831c17c683c3c6df8b3eb7f011a0a4da2cdee",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
+      "resolved": {
+        "title": "Holographic quantum error-correcting codes: toy models for the bulk/boundary correspondence",
+        "authors": [
+          "Pastawski, Fernando",
+          "Yoshida, Beni",
+          "Harlow, Daniel",
+          "Preskill, John"
+        ],
+        "year": 2015,
+        "container": "Journal of High Energy Physics"
       },
       "semantic_match": true,
       "notes": ""
@@ -1902,6 +2232,35 @@
           "Koma, Tohru"
         ],
         "year": 2006,
+        "container": "Communications in Mathematical Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/s00220-023-04919-y": {
+      "canonical_key": "doi:10.1007/s00220-023-04919-y",
+      "kind": "doi",
+      "identifier": "10.1007/s00220-023-04919-y",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "CiolliRuzziVasselli2024"
+      ],
+      "files": [],
+      "source_sha256": "e19314ff2d19e547a0086164e880037eb3b525a0901890038de51f7668fe42f7",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
+      "resolved": {
+        "title": "Where Charged Sectors are Localizable: A Viewpoint from Covariant Cohomology",
+        "authors": [
+          "Ciolli, Fabio",
+          "Ruzzi, Giuseppe",
+          "Vasselli, Ezio"
+        ],
+        "year": 2024,
         "container": "Communications in Mathematical Physics"
       },
       "semantic_match": true,
@@ -2084,7 +2443,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-07T00:07:28Z",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -4088,18 +4447,21 @@
       "kind": "doi",
       "identifier": "10.1088/0004-637x/710/2/1825",
       "stores": [
+        "references.bib",
         "validation"
       ],
-      "bib_keys": [],
+      "bib_keys": [
+        "EganLineweaver2010"
+      ],
       "files": [
         "PhysProof/Validation/CosmologyGravity/CyclicUniverseTest.lean",
         "PhysProof/Validation/QuantumGravity/BoussoBoundTest.lean"
       ],
-      "source_sha256": "2c0976cfc0240b9628bdcfa3f36e77de6b29baf31ffa96a4a5e2834cbe5793be",
+      "source_sha256": "6cc368784f83624c0a3cdcb5b176620e463e19de032559b680586b2fce13e685",
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
       "resolved": {
         "title": "A LARGER ESTIMATE OF THE ENTROPY OF THE UNIVERSE",
         "authors": [
@@ -4110,7 +4472,7 @@
         "container": "The Astrophysical Journal"
       },
       "semantic_match": true,
-      "notes": "validation_only_doi"
+      "notes": ""
     },
     "doi:10.1088/0026-1394/26/1/004": {
       "canonical_key": "doi:10.1088/0026-1394/26/1/004",
@@ -5172,17 +5534,20 @@
       "kind": "doi",
       "identifier": "10.1103/physrevd.15.2738",
       "stores": [
+        "references.bib",
         "validation"
       ],
-      "bib_keys": [],
+      "bib_keys": [
+        "GibbonsHawking1977"
+      ],
       "files": [
         "PhysProof/Validation/CosmologyGravity/CyclicUniverseTest.lean"
       ],
-      "source_sha256": "2cdb7de36b3b57044e16af9e41b5e88dd5960cdc2c811b658b00b5f60458f397",
+      "source_sha256": "6c7c04c67031cc5ab0ea38c4cba7df121e0ad68940f3067109376cc5f4a6c392",
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
       "resolved": {
         "title": "Cosmological event horizons, thermodynamics, and particle creation",
         "authors": [
@@ -5193,7 +5558,7 @@
         "container": "Physical Review D"
       },
       "semantic_match": true,
-      "notes": "validation_only_doi"
+      "notes": ""
     },
     "doi:10.1103/physrevd.23.287": {
       "canonical_key": "doi:10.1103/physrevd.23.287",
@@ -7765,6 +8130,33 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1145/800157.805047": {
+      "canonical_key": "doi:10.1145/800157.805047",
+      "kind": "doi",
+      "identifier": "10.1145/800157.805047",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Cook1971"
+      ],
+      "files": [],
+      "source_sha256": "1e54154a8fff98efb9b4b6866c7b87ed29d11bc974d340502461d7da382f0189",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
+      "resolved": {
+        "title": "The complexity of theorem-proving procedures",
+        "authors": [
+          "Cook, Stephen A."
+        ],
+        "year": 1971,
+        "container": "Proceedings of the third annual ACM symposium on Theory of computing  - STOC '71"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1147/rd.176.0525": {
       "canonical_key": "doi:10.1147/rd.176.0525",
       "kind": "doi",
@@ -7839,7 +8231,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-07T00:07:28Z",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -8118,7 +8510,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-07T00:07:28Z",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -8233,6 +8625,40 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "doi:10.3390/sym14050893": {
+      "canonical_key": "doi:10.3390/sym14050893",
+      "kind": "doi",
+      "identifier": "10.3390/sym14050893",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Napolitano2022"
+      ],
+      "files": [],
+      "source_sha256": "2639835d1a56fe4c4741984910952380854573641ea95b1711293ad14d85c46e",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
+      "resolved": {
+        "title": "Testing the Pauli Exclusion Principle with the VIP-2 Experiment",
+        "authors": [
+          "Napolitano, Fabrizio",
+          "Bartalucci, Sergio",
+          "Bertolucci, Sergio",
+          "Bazzi, Massimiliano",
+          "Bragadireanu, Mario",
+          "Capoccia, Cesidio",
+          "Cargnelli, Michael",
+          "Clozza, Alberto"
+        ],
+        "year": 2022,
+        "container": "Symmetry"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.3847/0004-6256/152/2/41": {
       "canonical_key": "doi:10.3847/0004-6256/152/2/41",
@@ -8534,6 +8960,64 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "doi:10.4007/annals.2017.185.3.7": {
+      "canonical_key": "doi:10.4007/annals.2017.185.3.7",
+      "kind": "doi",
+      "identifier": "10.4007/annals.2017.185.3.7",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Viazovska2017"
+      ],
+      "files": [],
+      "source_sha256": "b555511d063eb44e9131a3c9f85da3ba2137160ac93a61dc956855079367d050",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
+      "resolved": {
+        "title": "The sphere packing problem in dimension $8$",
+        "authors": [
+          "Viazovska, Maryna"
+        ],
+        "year": 2017,
+        "container": "Annals of Mathematics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.4204/eptcs.397.9": {
+      "canonical_key": "doi:10.4204/eptcs.397.9",
+      "kind": "doi",
+      "identifier": "10.4204/eptcs.397.9",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Gogioso2023"
+      ],
+      "files": [],
+      "source_sha256": "bccbd1adbb4dd1e3b9a170d7ccbea63d51a1ffdb5be54f9611b63aa0a3917c53",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
+      "resolved": {
+        "title": "Constructor Theory as Process Theory",
+        "authors": [
+          "Gogioso, Stefano",
+          "Wang-Maścianica, Vincent",
+          "Waseem, Muhammad Hamza",
+          "Scandolo, Carlo Maria",
+          "Coecke, Bob"
+        ],
+        "year": 2023,
+        "container": "Electronic Proceedings in Theoretical Computer Science"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.4310/atmp.1997.v1.n2.a8": {
       "canonical_key": "doi:10.4310/atmp.1997.v1.n2.a8",
@@ -9268,13 +9752,13 @@
         "OpenAIMath2026"
       ],
       "files": [],
-      "source_sha256": "16c9b138403630450ca67439139fc9130e2ba2f31576b09c525c73e5f1b5e580",
+      "source_sha256": "98e3e3b2f0e257e2de9c96980065e0b9bd478fc560dd14c15e6feaa1208a3bc1",
       "status": "manual_primary_source",
       "retracted": false,
       "provider": "manual_exemption",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
+      "checked_at_utc": "2026-12-07T04:12:49Z",
       "resolved": {
-        "title": "openai/math: Formalized Mathematics in Lean 4",
+        "title": "openai/math: Lean 4 Formalizations of Research Mathematics",
         "authors": [
           "OpenAI"
         ],

@@ -2,6 +2,7 @@ import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.Falsifiability
 import PhysProof.Foundations.Awareness.Thermo
 import PhysProof.Foundations.InformationThermodynamics.MargolusLevitin
+import PhysProof.Foundations.InformationThermodynamics.LandauerErasure
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
@@ -571,6 +572,81 @@ theorem landauer_w32_bath_midpoint_matches_derived :
     push_cast at hj hg
     constructor <;> linarith [hj.1, hj.2, hg.1, hg.2]
 
+theorem landauer_gaudenzi2018_swap_witness_mem_interval :
+    (1 * LandauerErasure.bathHeat (LandauerErasure.twoLevel (Real.log 9))
+        LandauerErasure.swapEraser InformationTheory.fairCoin
+        (CanonicalFeedback.gibbs 1 (LandauerErasure.twoLevel (Real.log 9)))) / Real.log 2 ∈
+      landauer_gaudenzi2018_fe8.interval := by
+  have hprob : (CanonicalFeedback.gibbs 1 (LandauerErasure.twoLevel (Real.log 9))).prob true = 1 / 10 := by
+    rw [LandauerErasure.gibbs_twoLevel_true, Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 9)]
+    norm_num
+  have hheat : LandauerErasure.bathHeat (LandauerErasure.twoLevel (Real.log 9))
+      LandauerErasure.swapEraser InformationTheory.fairCoin
+      (CanonicalFeedback.gibbs 1 (LandauerErasure.twoLevel (Real.log 9))) = (2 / 5 : ℝ) * Real.log 9 := by
+    rw [LandauerErasure.swap_bathHeat]
+    simp only [LandauerErasure.meanEnergy, Fintype.sum_bool, LandauerErasure.twoLevel,
+      InformationTheory.fairCoin, Bool.false_eq_true, ite_true, ite_false, hprob]
+    ring
+  have hlog2 : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+  have hlo : 3 * Real.log 2 < Real.log 9 := by
+    rw [show (3 : ℝ) * Real.log 2 = Real.log ((2 : ℝ) ^ (3 : ℕ)) by rw [Real.log_pow]; norm_num]
+    exact Real.log_lt_log (by norm_num) (by norm_num)
+  have hhi : 2 * Real.log 9 < 7 * Real.log 2 := by
+    rw [show (2 : ℝ) * Real.log 9 = Real.log ((9 : ℝ) ^ (2 : ℕ)) by rw [Real.log_pow]; norm_num,
+        show (7 : ℝ) * Real.log 2 = Real.log ((2 : ℝ) ^ (7 : ℕ)) by rw [Real.log_pow]; norm_num]
+    exact Real.log_lt_log (by norm_num) (by norm_num)
+  rw [hheat, one_mul, Measurement.interval, Set.mem_Icc]
+  simp only [landauer_gaudenzi2018_fe8]
+  push_cast
+  constructor
+  · rw [le_div_iff₀ hlog2]; linarith
+  · rw [div_le_iff₀ hlog2]; linarith
+
+theorem landauer_hong2016_swap_witness_mem_interval :
+    (1 * LandauerErasure.bathHeat (LandauerErasure.twoLevel (Real.log 19))
+        LandauerErasure.swapEraser InformationTheory.fairCoin
+        (CanonicalFeedback.gibbs 1 (LandauerErasure.twoLevel (Real.log 19)))) / Real.log 2 ∈
+      landauer_hong2016_nanomagnet.interval := by
+  have hprob : (CanonicalFeedback.gibbs 1 (LandauerErasure.twoLevel (Real.log 19))).prob true = 1 / 20 := by
+    rw [LandauerErasure.gibbs_twoLevel_true, Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 19)]
+    norm_num
+  have hheat : LandauerErasure.bathHeat (LandauerErasure.twoLevel (Real.log 19))
+      LandauerErasure.swapEraser InformationTheory.fairCoin
+      (CanonicalFeedback.gibbs 1 (LandauerErasure.twoLevel (Real.log 19))) = (9 / 20 : ℝ) * Real.log 19 := by
+    rw [LandauerErasure.swap_bathHeat]
+    simp only [LandauerErasure.meanEnergy, Fintype.sum_bool, LandauerErasure.twoLevel,
+      InformationTheory.fairCoin, Bool.false_eq_true, ite_true, ite_false, hprob]
+    ring
+  have hlog2 : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+  have hlo : 4 * Real.log 2 < Real.log 19 := by
+    rw [show (4 : ℝ) * Real.log 2 = Real.log ((2 : ℝ) ^ (4 : ℕ)) by rw [Real.log_pow]; norm_num]
+    exact Real.log_lt_log (by norm_num) (by norm_num)
+  have hhi : Real.log 19 < 5 * Real.log 2 := by
+    rw [show (5 : ℝ) * Real.log 2 = Real.log ((2 : ℝ) ^ (5 : ℕ)) by rw [Real.log_pow]; norm_num]
+    exact Real.log_lt_log (by norm_num) (by norm_num)
+  rw [hheat, one_mul, Measurement.interval, Set.mem_Icc]
+  simp only [landauer_hong2016_nanomagnet]
+  push_cast
+  constructor
+  · rw [le_div_iff₀ hlog2]; linarith
+  · rw [div_le_iff₀ hlog2]; linarith
+
+theorem landauer_jun2014_lower_edge_cleared_by_reeb_wolf
+    {B : Type*} [Fintype B] [Nonempty B] (β : ℝ) (E : B → ℝ)
+    (U : (Bool × B) ≃ (Bool × B)) (ε : ℝ) (hε : ε ≤ 1 / 2)
+    (herr : LandauerErasure.erasureError U InformationTheory.fairCoin (CanonicalFeedback.gibbs β E) ≤ ε)
+    (hbin : Real.binEntropy ε ≤ (1 - ((landauer_jun2014_asymptotic.value : ℝ) - landauer_jun2014_asymptotic.uncertainty)) * Real.log 2) :
+    (landauer_jun2014_asymptotic.value : ℝ) - landauer_jun2014_asymptotic.uncertainty ≤
+      (β * LandauerErasure.bathHeat E U InformationTheory.fairCoin (CanonicalFeedback.gibbs β E)) / Real.log 2 := by
+  have hlog2 : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+  have hrw := LandauerErasure.landauer_bit_erasure_bound β E U ε hε herr
+  have hexp :
+      (1 - ((landauer_jun2014_asymptotic.value : ℝ) - landauer_jun2014_asymptotic.uncertainty)) * Real.log 2 =
+        Real.log 2 - ((landauer_jun2014_asymptotic.value : ℝ) - landauer_jun2014_asymptotic.uncertainty) * Real.log 2 := by
+    ring
+  rw [le_div_iff₀ hlog2]
+  linarith
+
 assert_no_sorry landauer_ladder_floor_matches_derived
 assert_no_sorry landauerAccounted_ratio_clears_floor
 assert_no_sorry landauer_hong2016_encoding_matches_derived
@@ -602,6 +678,9 @@ assert_no_sorry landauer_ladder_w28_two_bath_temperature_difference_and_pairwise
 assert_no_sorry landauer_ladder_w28_central_ratio_hierarchy_and_1sigma_ratio_envelopes_matches_derived
 assert_no_sorry landauer_w32_mean_excess_matches_derived
 assert_no_sorry landauer_w32_bath_midpoint_matches_derived
+assert_no_sorry landauer_gaudenzi2018_swap_witness_mem_interval
+assert_no_sorry landauer_hong2016_swap_witness_mem_interval
+assert_no_sorry landauer_jun2014_lower_edge_cleared_by_reeb_wolf
 
 assert_pure_kernel landauer_ladder_floor_matches_derived
 assert_pure_kernel landauerAccounted_ratio_clears_floor
@@ -634,5 +713,8 @@ assert_pure_kernel landauer_ladder_w28_two_bath_temperature_difference_and_pairw
 assert_pure_kernel landauer_ladder_w28_central_ratio_hierarchy_and_1sigma_ratio_envelopes_matches_derived
 assert_pure_kernel landauer_w32_mean_excess_matches_derived
 assert_pure_kernel landauer_w32_bath_midpoint_matches_derived
+assert_pure_kernel landauer_gaudenzi2018_swap_witness_mem_interval
+assert_pure_kernel landauer_hong2016_swap_witness_mem_interval
+assert_pure_kernel landauer_jun2014_lower_edge_cleared_by_reeb_wolf
 
 end PhysProof
