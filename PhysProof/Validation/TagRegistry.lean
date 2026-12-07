@@ -33,6 +33,7 @@ import PhysProof.Physics.Classical.Symplectic.Integrators
 import PhysProof.Physics.Classical.Symplectic.ShadowHamiltonian
 import PhysProof.Physics.Classical.Symplectic.NegativeControls
 import PhysProof.Physics.Classical.DiscreteMechanics.DiscreteNoether
+import PhysProof.Targets.NeuralControl.DuffingCert.Theorem
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -181,6 +182,10 @@ add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 IX.3" PhysProof.Symplectic.
 add_to_phys_tag "PP-0033" "Discrete Noether" PhysProof.DiscreteMechanics.discrete_noether_telescoping
 add_to_phys_tier kernel_pure "symplectic" PhysProof.DiscreteMechanics.discrete_noether_telescoping
 add_to_lit_ref DOI "10.1017/S096249290100006X" "Marsden-West 1.3.3" PhysProof.DiscreteMechanics.discrete_noether_telescoping
+
+add_to_phys_tag "PP-0034" "Duffing ZOH ReLU ctrl" PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
+add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
+add_to_lit_ref BIB "PhysProof2026" "Q4.11 CROWN 592-cell" PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
 
 add_to_phys_tag "PP-0101" "Borel spectral" PhysProof.BorelPVM.spectral_theoremB_operator
 add_to_phys_tier kernel_pure "analysis" PhysProof.BorelPVM.spectral_theoremB_operator
@@ -354,6 +359,21 @@ add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 VI.4" PhysProof.Symplectic.
 add_to_phys_tag "PP-0144" "Adaptive-h break" PhysProof.Symplectic.adaptiveStormerVerletHO_not_symplectic
 add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.adaptiveStormerVerletHO_not_symplectic
 add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 VIII.2" PhysProof.Symplectic.adaptiveStormerVerletHO_not_symplectic
+
+add_to_phys_tag "PP-0145" "ZOH reduces to Verlet" PhysProof.NeuralControl.duffingZOHStepReal_eq_stormerVerlet
+add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.duffingZOHStepReal_eq_stormerVerlet
+
+add_to_phys_tag "PP-0146" "ZOH practical stab" PhysProof.NeuralControl.zoh_practical_stability
+add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.zoh_practical_stability
+
+add_to_phys_tag "PP-0147" "592-cell CROWN tree" PhysProof.NeuralControl.DuffingCert.duffing_cert_tree_ok
+add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.DuffingCert.duffing_cert_tree_ok
+
+add_to_phys_tag "PP-0148" "1-LSB tamper rejected" PhysProof.NeuralControl.DuffingCert.duffing_1lsb_tamper_rejected
+add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.DuffingCert.duffing_1lsb_tamper_rejected
+
+add_to_phys_tag "PP-0149" "Passive u=0 rejected" PhysProof.NeuralControl.DuffingCert.duffing_passive_u0_rejected
+add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.DuffingCert.duffing_passive_u0_rejected
 
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
@@ -689,6 +709,30 @@ register_nontrivial_witness
   PhysProof.TagRegistry.freeParticleUniformPath_momentum_ne_zero
   "uniform-velocity trajectory q(k)=k solving free-particle DEL with conserved momentum 1 != 0"
 
+theorem duffingDomainOrigin_mem :
+    PhysProof.NeuralControl.MemBox2
+      PhysProof.NeuralControl.DuffingCert.duffingSpec.domain 0 0 := by
+  unfold PhysProof.NeuralControl.MemBox2 PhysProof.NeuralControl.MemBox1
+    PhysProof.NeuralControl.toReal PhysProof.NeuralControl.KernelReplay.qScale
+    PhysProof.NeuralControl.DuffingCert.duffingSpec
+  norm_num
+
+theorem duffingDomain_hi_ne_zero :
+    PhysProof.NeuralControl.toReal
+      PhysProof.NeuralControl.DuffingCert.duffingSpec.domain.x.hi ≠ 0 := by
+  unfold PhysProof.NeuralControl.toReal PhysProof.NeuralControl.KernelReplay.qScale
+    PhysProof.NeuralControl.DuffingCert.duffingSpec
+  norm_num
+
+register_nontrivial_witness
+  PhysProof.NeuralControl.MemBox2
+  PhysProof.TagRegistry.duffingDomainOrigin_mem
+  PhysProof.TagRegistry.duffingDomain_hi_ne_zero
+  "origin (0,0) in verified Q4.11 Duffing basin [-0.75, 0.75] x [-1, 1] with x.hi = 0.75 != 0"
+
+assert_pure_kernel duffingDomainOrigin_mem
+assert_pure_kernel duffingDomain_hi_ne_zero
+
 assert_pure_kernel freeParticleLd_ne_zero
 assert_pure_kernel freeParticleDiscreteSym_generator_ne_zero
 assert_pure_kernel freeParticleUniformPath_isDEL
@@ -742,5 +786,6 @@ assert_premises_not_refutable PhysProof.Symplectic.stormerVerlet_contDiff_isSymp
 assert_premises_not_refutable PhysProof.Symplectic.yoshida4_contDiff_isSymplectic
 assert_premises_not_refutable PhysProof.Symplectic.verletHO_energy_bounded_all_time
 assert_premises_not_refutable PhysProof.DiscreteMechanics.discrete_noether_telescoping
+assert_premises_not_refutable PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
 
 end PhysProof.TagRegistry

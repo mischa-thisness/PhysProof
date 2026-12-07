@@ -240,7 +240,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
 
 /--
-error: -- Found 19 errors in 62577 declarations (plus 48405 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 19 errors in 62881 declarations (plus 48776 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -485,10 +485,24 @@ assert_pure_kernel PhysProof.Symplectic.KernelClosures.discrete_noether_telescop
 assert_pure_kernel PhysProof.Symplectic.KernelClosures.explicitEulerHO_energy_iterate_kernel
 assert_pure_kernel PhysProof.Symplectic.KernelClosures.rk4_non_symplectic_witness_kernel
 assert_pure_kernel PhysProof.Symplectic.KernelClosures.adaptive_step_breaks_symplectic_kernel
+assert_pure_kernel PhysProof.NeuralControl.duffingZOHStepReal_eq_stormerVerlet
+assert_pure_kernel PhysProof.NeuralControl.evalMLPAff_sound
+assert_pure_kernel PhysProof.NeuralControl.duffingZOHStepAff_sound
+assert_pure_kernel PhysProof.NeuralControl.checkCertTree_sound
+assert_pure_kernel PhysProof.NeuralControl.zoh_practical_stability
+assert_pure_kernel PhysProof.NeuralControl.zoh_practical_stability_all_time
+assert_pure_kernel PhysProof.NeuralControl.DuffingCert.duffingSpec_valid
+assert_pure_kernel PhysProof.NeuralControl.DuffingCert.duffing_ball_trap_ok
+assert_pure_kernel PhysProof.NeuralControl.DuffingCert.duffing_leaf_spot_check
+assert_pure_kernel PhysProof.NeuralControl.DuffingCert.duffing_tightest_leaf_ok
+assert_pure_kernel PhysProof.NeuralControl.DuffingCert.duffing_1lsb_tamper_rejected
+assert_pure_kernel PhysProof.NeuralControl.DuffingCert.duffing_passive_u0_rejected
+assert_pure_kernel PhysProof.NeuralControl.DuffingCert.duffing_cert_tree_ok
+assert_pure_kernel PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)
-33 headlines probed: 0 refutable, 0 bumped-universe, 26/27 project premise heads witnessed
+34 headlines probed: 0 refutable, 0 bumped-universe, 27/28 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises
