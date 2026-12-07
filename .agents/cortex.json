@@ -6,12 +6,16 @@
   "signal_keywords": [
     "lean4",
     "mathlib",
+    "tauceti",
     "sorry",
     "lake",
     "axiom",
     "linter",
     "rootgates",
     "nanoda",
-    "formalization"
+    "formalization",
+    "trust",
+    "native_decide",
+    "unusedphysicshyp"
   ]
 }
