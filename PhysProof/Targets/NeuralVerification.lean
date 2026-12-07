@@ -2,7 +2,7 @@ import PhysProof.Targets.DigitalPhysicsBootstrap
 import PhysProof.Foundations.ItFromBit.ItFromBit
 import PhysProof.Analysis.UnboundedOperator.PVMIntegration
 import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Util.AssertNoSorry
+import PhysProof.Util.AssertPureKernel
 import PhysProof.Analysis.UnboundedOperator.ClampedIntegral
 
 /-! Neural Verification Bridge — Verified neural networks as universal gap detectors — extending It-from-Bit from discrete BF to continuous certified approximation. -/
@@ -564,59 +564,17 @@ theorem flattenMatrix_continuous (n : ℕ) :
   intro k
   exact continuous_apply_apply _ _
 
-theorem neural_extends_bf_gap_detection
-    (n : ℕ) (_hn : 2 ≤ n) (ε : ℝ) (_hε : 0 < ε) (R : ℝ) (_hR : 0 < R)
-    (m : ℕ)
-    (W₁ : Matrix (Fin m) (Fin (n * n)) ℝ) (b₁ : Fin m → ℝ)
-    (W₂ : Matrix (Fin 1) (Fin m) ℝ) (b₂ : Fin 1 → ℝ)
-    (h_approx : ∀ (H : Matrix (Fin n) (Fin n) ℝ) (hH : H.IsHermitian),
-      (∀ i j, |H i j| ≤ R) →
-      |reluMLP W₁ b₁ W₂ b₂ (flattenMatrix H) 0 -
-        spectralGapMatrix H hH| ≤ ε) :
-    ∃ (m : ℕ)
-      (W₁ : Matrix (Fin m) (Fin (n * n)) ℝ) (b₁ : Fin m → ℝ)
-      (W₂ : Matrix (Fin 1) (Fin m) ℝ) (b₂ : Fin 1 → ℝ),
-      ∀ (H : Matrix (Fin n) (Fin n) ℝ) (hH : H.IsHermitian),
-        (∀ i j, |H i j| ≤ R) →
-        |reluMLP W₁ b₁ W₂ b₂ (flattenMatrix H) 0 -
-          spectralGapMatrix H hH| ≤ ε :=
-  ⟨m, W₁, b₁, W₂, b₂, h_approx⟩
-
-theorem neural_simulation_thesis :
-    (∀ (spec : FiniteSpectrum) (fuel : ℕ)
-        (hfuel : (encodeUnary spec).length * 25 + 1200 ≤ fuel),
-      (∃ Δ : ℕ, FiniteSpectrumHasGap spec Δ) ↔
-        bfRunOnInput gapDetectorUnaryAST (encodeUnary spec) fuel = some [1])
-    →
-    (∀ (f : ℝ → ℝ) (hf : Continuous f) (ε : ℝ) (hε : 0 < ε),
-      ∃ (m : ℕ), m > 0)
-    →
-    (∃ (prog : List BFInstruction) (inp : List UInt8) (fuel : ℕ),
-      bfRunOnInput prog inp fuel = some [1])
-    →
-    ∃ (detector : List BFInstruction) (encoding : List UInt8) (fuel : ℕ),
-      bfRunOnInput detector encoding fuel = some [1] := by
-  intro _h_itfrombit _h_uat ⟨prog, inp, fuel, hrun⟩
-  exact ⟨prog, inp, fuel, hrun⟩
-
-theorem neural_yangmills_gap_bound
-    {H_hilb : Type*} [NormedAddCommGroup H_hilb] [InnerProductSpace ℂ H_hilb]
-    [CompleteSpace H_hilb]
-    (Ham : UnboundedOperator H_hilb) (hsa : Ham.IsSelfAdjoint)
-    (E : SpectralMeasure Ham hsa)
-    (δ : ℝ) (hδ : 0 < δ)
-    (h_continuum : ∃ Δ : ℝ, HasMassGap Ham hsa E Δ ∧ δ ≤ Δ) :
-    ∃ Δ : ℝ, HasMassGap Ham hsa E Δ := by
-  obtain ⟨Δ, hgap, _⟩ := h_continuum
-  exact ⟨Δ, hgap⟩
-
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry neural_extends_bf_gap_detection
-assert_no_sorry spectralGapMatrix_continuous
-assert_no_sorry spectralGapMatrix_continuous_split
-assert_no_sorry universal_approximation_scalar_unconditional
-assert_no_sorry interval_nonempty
-assert_no_sorry Interval.unit_contains_zero
+assert_pure_kernel reluMLP_continuous
+assert_pure_kernel ibp_relu_sound
+assert_pure_kernel ibp_affine_relu_sound
+assert_pure_kernel spectralGapMatrix_nonneg
+assert_pure_kernel spectralGapMatrix_continuous
+assert_pure_kernel spectralGapMatrix_continuous_split
+assert_pure_kernel flattenMatrix_continuous
+assert_pure_kernel universal_approximation_scalar_unconditional
+assert_pure_kernel interval_nonempty
+assert_pure_kernel Interval.unit_contains_zero
 end PhysProof

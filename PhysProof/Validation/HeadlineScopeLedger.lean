@@ -18,8 +18,11 @@ import PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannBrainBound
 import PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge
 import PhysProof.Foundations.InformationTheory.SourceCodingItsCryptoBridge
 import PhysProof.Foundations.AlgorithmicInfo.BusyBeaverHardwareBridge
+import PhysProof.Physics.Classical.Symplectic.Integrators
+import PhysProof.Physics.Classical.Symplectic.ShadowHamiltonian
+import PhysProof.Physics.Classical.DiscreteMechanics.DiscreteNoether
 
-/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 29 pillar headline theorems (`whole=8, clauses=2, conditional_on=1, toy_model=18`). -/
+/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 33 pillar headline theorems (`whole=11, clauses=3, conditional_on=1, toy_model=18`). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "yang-mills")
@@ -250,6 +253,35 @@ headline_scope PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_w
   (grade := whole)
   (axioms := [])
 
+headline_scope PhysProof.Symplectic.stormerVerlet_contDiff_isSymplectic
+  (pillar := "symplectic")
+  (source := "Hairer, Lubich and Wanner (2006), Geometric Numerical Integration, VI.3: \
+    Störmer-Verlet on any C^2 separable Hamiltonian T(p) + V(q) preserves the canonical \
+    symplectic 2-form.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.Symplectic.yoshida4_contDiff_isSymplectic
+  (pillar := "symplectic")
+  (source := "Yoshida (1990), Phys. Lett. A 150: symmetric 3-stage 4th-order composition of \
+    Störmer-Verlet on any C^2 separable Hamiltonian preserves the canonical symplectic 2-form.")
+  (grade := clauses "general C^2 symplecticity only; O(h^5) accuracy on HO")
+  (axioms := [])
+
+headline_scope PhysProof.Symplectic.verletHO_energy_bounded_all_time
+  (pillar := "symplectic")
+  (source := "Hairer, Lubich and Wanner (2006), IX.3: exact quadratic modified Hamiltonian \
+    for harmonic Störmer-Verlet bounds |H(z_k) - H(z_0)| <= (h*w)^2/(4-(h*w)^2) * H(z_0) for all k.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.DiscreteMechanics.discrete_noether_telescoping
+  (pillar := "symplectic")
+  (source := "Marsden and West (2001), Acta Numerica 10, Thm. 1.3.3: Discrete Noether theorem — \
+    any continuous symmetry of a multi-DOF discrete Lagrangian L_d conserves discrete momentum.")
+  (grade := whole)
+  (axioms := [])
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -311,7 +343,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 29
+assert_headline_scope_count 33
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

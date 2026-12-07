@@ -661,10 +661,17 @@ import PhysProof.Mathlib.PermanentPosSemidef
 import PhysProof.Mathlib.SchurHadamard
 import PhysProof.Mathlib.SymMapDescent
 import PhysProof.Mathlib.ULiftInnerProduct
+import PhysProof.Physics.Classical.DiscreteMechanics.DiscreteNoether
+import PhysProof.Physics.Classical.DiscreteMechanics.Variational
 import PhysProof.Physics.Classical.Hamiltonian
 import PhysProof.Physics.Classical.Lagrangian
 import PhysProof.Physics.Classical.Maxwell
 import PhysProof.Physics.Classical.Noether
+import PhysProof.Physics.Classical.Symplectic.Basic
+import PhysProof.Physics.Classical.Symplectic.Integrators
+import PhysProof.Physics.Classical.Symplectic.KernelClosures
+import PhysProof.Physics.Classical.Symplectic.NegativeControls
+import PhysProof.Physics.Classical.Symplectic.ShadowHamiltonian
 import PhysProof.Physics.Classical.YangMillsClassical
 import PhysProof.Physics.Classical.YangMillsGaugeGroupAction
 import PhysProof.Physics.Classical.YangMillsMatrixGaugeCovariance

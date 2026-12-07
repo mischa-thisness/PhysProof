@@ -29,6 +29,10 @@ import PhysProof.Foundations.AlgorithmicInfo.BusyBeaver
 import PhysProof.Foundations.AlgorithmicInfo.BusyBeaverHardwareBridge
 import PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge
 import PhysProof.Foundations.InformationTheory.SourceCodingItsCryptoBridge
+import PhysProof.Physics.Classical.Symplectic.Integrators
+import PhysProof.Physics.Classical.Symplectic.ShadowHamiltonian
+import PhysProof.Physics.Classical.Symplectic.NegativeControls
+import PhysProof.Physics.Classical.DiscreteMechanics.DiscreteNoether
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -161,6 +165,22 @@ add_to_lit_ref DOI "10.1002/j.1538-7305.1949.tb00928.x" "Shannon 1949 secrecy" P
 add_to_phys_tag "PP-0029" "SoC B-bit horizon" PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_watchdog_bound
 add_to_phys_tier kernel_pure "bootstrap" PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_watchdog_bound
 add_to_lit_ref BIB "PhysProof2026" "BitVec RTL horizon" PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_watchdog_bound
+
+add_to_phys_tag "PP-0030" "Störmer-Verlet symp" PhysProof.Symplectic.stormerVerlet_contDiff_isSymplectic
+add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.stormerVerlet_contDiff_isSymplectic
+add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 VI.3" PhysProof.Symplectic.stormerVerlet_contDiff_isSymplectic
+
+add_to_phys_tag "PP-0031" "Yoshida 4th symp" PhysProof.Symplectic.yoshida4_contDiff_isSymplectic
+add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.yoshida4_contDiff_isSymplectic
+add_to_lit_ref DOI "10.1016/0375-9601(90)90092-3" "Yoshida 1990 Eq.2.11" PhysProof.Symplectic.yoshida4_contDiff_isSymplectic
+
+add_to_phys_tag "PP-0032" "HO shadow H bound" PhysProof.Symplectic.verletHO_energy_bounded_all_time
+add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.verletHO_energy_bounded_all_time
+add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 IX.3" PhysProof.Symplectic.verletHO_energy_bounded_all_time
+
+add_to_phys_tag "PP-0033" "Discrete Noether" PhysProof.DiscreteMechanics.discrete_noether_telescoping
+add_to_phys_tier kernel_pure "symplectic" PhysProof.DiscreteMechanics.discrete_noether_telescoping
+add_to_lit_ref DOI "10.1017/S096249290100006X" "Marsden-West 1.3.3" PhysProof.DiscreteMechanics.discrete_noether_telescoping
 
 add_to_phys_tag "PP-0101" "Borel spectral" PhysProof.BorelPVM.spectral_theoremB_operator
 add_to_phys_tier kernel_pure "analysis" PhysProof.BorelPVM.spectral_theoremB_operator
@@ -310,6 +330,30 @@ add_to_lit_ref DOI "10.1002/j.1538-7305.1962.tb00480.x" "Rado 1962 S(n) vs RTL" 
 
 add_to_phys_tag "PP-0138" "3-bit RTL tight loop" PhysProof.BusyBeaverHardwareBridge.counterLoopSoc_tight_3bit_horizon
 add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.BusyBeaverHardwareBridge.counterLoopSoc_tight_3bit_horizon
+
+add_to_phys_tag "PP-0139" "Implicit midpoint" PhysProof.Symplectic.implicitMidpoint_isSymplecticAt
+add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.implicitMidpoint_isSymplecticAt
+add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 VI.4" PhysProof.Symplectic.implicitMidpoint_isSymplecticAt
+
+add_to_phys_tag "PP-0140" "Cayley symplectic" PhysProof.Symplectic.cayley_transform_isSymplectic
+add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.cayley_transform_isSymplectic
+add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 IV.8" PhysProof.Symplectic.cayley_transform_isSymplectic
+
+add_to_phys_tag "PP-0141" "SO(2) ang momentum" PhysProof.DiscreteMechanics.discrete_rotation_angular_momentum_conservation
+add_to_phys_tier kernel_pure "symplectic" PhysProof.DiscreteMechanics.discrete_rotation_angular_momentum_conservation
+add_to_lit_ref DOI "10.1017/S096249290100006X" "Marsden-West 2001" PhysProof.DiscreteMechanics.discrete_rotation_angular_momentum_conservation
+
+add_to_phys_tag "PP-0142" "Euler blowup ctrl" PhysProof.Symplectic.explicitEulerHO_energy_unbounded
+add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.explicitEulerHO_energy_unbounded
+add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 I.2" PhysProof.Symplectic.explicitEulerHO_energy_unbounded
+
+add_to_phys_tag "PP-0143" "RK4 non-symp ctrl" PhysProof.Symplectic.rk4HO_not_symplectic
+add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.rk4HO_not_symplectic
+add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 VI.4" PhysProof.Symplectic.rk4HO_not_symplectic
+
+add_to_phys_tag "PP-0144" "Adaptive-h break" PhysProof.Symplectic.adaptiveStormerVerletHO_not_symplectic
+add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.adaptiveStormerVerletHO_not_symplectic
+add_to_lit_ref DOI "10.1007/3-540-30666-8" "HLW 2006 VIII.2" PhysProof.Symplectic.adaptiveStormerVerletHO_not_symplectic
 
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
@@ -583,6 +627,73 @@ register_nontrivial_witness
   PhysProof.BusyBeaverHardwareBridge.counterLoopObs_step1_ne_step0
   "3-bit hardware slice (x1[1:0], pc[2]) of RV64I U-mode counter loop cycling tightly over all 8 states"
 
+noncomputable def freeParticleLd : PhysProof.DiscreteMechanics.DiscreteLagrangian ℝ :=
+  PhysProof.DiscreteMechanics.trapezoidalDiscreteLagrangian 1 (fun _ : ℝ => 0)
+
+theorem freeParticleLd_ne_zero : freeParticleLd 0 1 ≠ 0 := by
+  simp only [freeParticleLd, PhysProof.DiscreteMechanics.trapezoidalDiscreteLagrangian,
+    RCLike.inner_apply, conj_trivial]
+  norm_num
+
+noncomputable def freeParticleDiscreteSym :
+    PhysProof.DiscreteMechanics.DiscreteSymmetry
+      (PhysProof.DiscreteMechanics.trapezoidalDiscreteLagrangian 1 (fun _ : ℝ => 0)) :=
+  PhysProof.DiscreteMechanics.translationSymmetry 1 (fun _ : ℝ => 0) 1 (fun _ _ => rfl)
+
+theorem freeParticleDiscreteSym_generator_ne_zero :
+    freeParticleDiscreteSym.generator 0 ≠ 0 := by
+  rw [freeParticleDiscreteSym, PhysProof.DiscreteMechanics.translationSymmetry_generator]
+  norm_num
+
+theorem freeParticleUniformPath_isDEL :
+    PhysProof.DiscreteMechanics.IsDiscreteEulerLagrange
+      (PhysProof.DiscreteMechanics.trapezoidalDiscreteLagrangian 1 (fun _ : ℝ => 0))
+      1 (fun k => (k : ℝ)) := by
+  intro k _
+  apply ContinuousLinearMap.ext
+  intro v
+  simp only [add_apply, zero_apply]
+  rw [PhysProof.DiscreteMechanics.trapezoidal_D2 1 one_ne_zero _ _ (differentiableAt_const 0) v,
+    PhysProof.DiscreteMechanics.trapezoidal_D1 1 one_ne_zero _ _ (differentiableAt_const 0) v,
+    (hasFDerivAt_const (0 : ℝ) _).fderiv]
+  simp only [zero_apply, RCLike.inner_apply, conj_trivial]
+  push_cast
+  ring
+
+theorem freeParticleUniformPath_momentum_ne_zero :
+    PhysProof.DiscreteMechanics.discreteNoetherMomentum
+      (PhysProof.DiscreteMechanics.trapezoidalDiscreteLagrangian 1 (fun _ : ℝ => 0))
+      freeParticleDiscreteSym.generator 0 1 ≠ 0 := by
+  unfold PhysProof.DiscreteMechanics.discreteNoetherMomentum
+  rw [freeParticleDiscreteSym, PhysProof.DiscreteMechanics.translationSymmetry_generator,
+    PhysProof.DiscreteMechanics.trapezoidal_D2 1 one_ne_zero 0 1 (differentiableAt_const 0) 1,
+    (hasFDerivAt_const (0 : ℝ) _).fderiv]
+  simp only [zero_apply, RCLike.inner_apply, conj_trivial]
+  norm_num
+
+register_nontrivial_witness
+  PhysProof.DiscreteMechanics.DiscreteLagrangian
+  PhysProof.TagRegistry.freeParticleLd
+  PhysProof.TagRegistry.freeParticleLd_ne_zero
+  "1D free-particle trapezoidal discrete Lagrangian with L_d(0, 1) = 1/2 != 0"
+
+register_nontrivial_witness
+  PhysProof.DiscreteMechanics.DiscreteSymmetry
+  PhysProof.TagRegistry.freeParticleDiscreteSym
+  PhysProof.TagRegistry.freeParticleDiscreteSym_generator_ne_zero
+  "1D free-particle trapezoidal discrete Lagrangian with unit translation symmetry generator 1 != 0"
+
+register_nontrivial_witness
+  PhysProof.DiscreteMechanics.IsDiscreteEulerLagrange
+  PhysProof.TagRegistry.freeParticleUniformPath_isDEL
+  PhysProof.TagRegistry.freeParticleUniformPath_momentum_ne_zero
+  "uniform-velocity trajectory q(k)=k solving free-particle DEL with conserved momentum 1 != 0"
+
+assert_pure_kernel freeParticleLd_ne_zero
+assert_pure_kernel freeParticleDiscreteSym_generator_ne_zero
+assert_pure_kernel freeParticleUniformPath_isDEL
+assert_pure_kernel freeParticleUniformPath_momentum_ne_zero
+
 assert_pure_kernel kernelDecision_nontrivial
 assert_pure_kernel sampleKernelComputation
 assert_pure_kernel sampleKernelComputation_steps_pos
@@ -627,5 +738,9 @@ assert_premises_not_refutable PhysProof.CyclicUniverse.bb_window_nonempty
 assert_premises_not_refutable PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer_bound
 assert_premises_not_refutable PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
 assert_premises_not_refutable PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_watchdog_bound
+assert_premises_not_refutable PhysProof.Symplectic.stormerVerlet_contDiff_isSymplectic
+assert_premises_not_refutable PhysProof.Symplectic.yoshida4_contDiff_isSymplectic
+assert_premises_not_refutable PhysProof.Symplectic.verletHO_energy_bounded_all_time
+assert_premises_not_refutable PhysProof.DiscreteMechanics.discrete_noether_telescoping
 
 end PhysProof.TagRegistry

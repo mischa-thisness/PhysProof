@@ -3,7 +3,7 @@ import Mathlib.RingTheory.Etale.Weakly
 import Mathlib.RingTheory.Flat.TorsionFree
 import Mathlib.RingTheory.TotallySplit
 import PhysProof.Physics.Classical.Lagrangian
-import Mathlib.Util.AssertNoSorry
+import PhysProof.Util.AssertPureKernel
 
 /-! Hamiltonian Mechanics — Legendre transform, Hamilton's equations, and symplectic structure. -/
 
@@ -487,11 +487,11 @@ theorem hamiltonian_energy_conservation {Q : Type*} [NormedAddCommGroup Q]
 end PhysProof
 
 namespace PhysProof
-assert_no_sorry canonicalSymplecticForm_nondegenerate
-assert_no_sorry exists_subgradient
-assert_no_sorry hamilton_eulerLagrange_equiv
-assert_no_sorry hamiltonian_energy_conservation
-assert_no_sorry isHamiltonFlow
-assert_no_sorry legendreTransform_bddAbove
-assert_no_sorry legendreTransform_involutive
+assert_pure_kernel canonicalSymplecticForm_nondegenerate
+assert_pure_kernel exists_subgradient
+assert_pure_kernel hamilton_eulerLagrange_equiv
+assert_pure_kernel hamiltonian_energy_conservation
+assert_pure_kernel isHamiltonFlow
+assert_pure_kernel legendreTransform_bddAbove
+assert_pure_kernel legendreTransform_involutive
 end PhysProof

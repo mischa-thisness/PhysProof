@@ -240,7 +240,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
 
 /--
-error: -- Found 20 errors in 62347 declarations (plus 48248 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 19 errors in 62577 declarations (plus 48405 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -295,9 +295,6 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 
 -- PhysProof.Targets.MassGapFromLattice
 #check @PhysProof.wilsonAction_continuum_limit /- completed theorem does not use explicit Prop hypothesis/hypotheses: `ha` -/
-
--- PhysProof.Targets.NeuralVerification
-#check @PhysProof.neural_yangmills_gap_bound /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hδ` -/
 -/
 #guard_msgs (whitespace := lax) in
 #lint only unusedPhysicsHyp in PhysProof
@@ -453,10 +450,45 @@ assert_pure_kernel PhysProof.coherent_dephasingGap_bits_not_mem_qdPhotonicPointe
 assert_pure_kernel PhysProof.coherent_dephasingGap_bits_not_mem_qdPhotonicPointerCoherenceB
 assert_pure_kernel PhysProof.fermi_pauli_exclusion_norm_sq_mem_vip2_interval
 assert_pure_kernel PhysProof.fermi_pauli_exclusion_norm_sq_eq_vip2_central
+assert_pure_kernel PhysProof.canonicalSymplecticForm_nondegenerate
+assert_pure_kernel PhysProof.hamiltonian_energy_conservation
+assert_pure_kernel PhysProof.ibp_relu_sound
+assert_pure_kernel PhysProof.ibp_affine_relu_sound
+assert_pure_kernel PhysProof.Symplectic.symplecticEulerA_isSymplectic
+assert_pure_kernel PhysProof.Symplectic.symplecticEulerB_isSymplectic
+assert_pure_kernel PhysProof.Symplectic.stormerVerlet_isSymplectic
+assert_pure_kernel PhysProof.Symplectic.stormerVerlet_contDiff_isSymplectic
+assert_pure_kernel PhysProof.Symplectic.yoshida4_isSymplectic
+assert_pure_kernel PhysProof.Symplectic.yoshida4_contDiff_isSymplectic
+assert_pure_kernel PhysProof.Symplectic.implicitMidpoint_isSymplecticAt
+assert_pure_kernel PhysProof.Symplectic.cayley_transform_isSymplectic
+assert_pure_kernel PhysProof.Symplectic.verletHO_shadowHamiltonian_invariant
+assert_pure_kernel PhysProof.Symplectic.verletHO_energy_bounded_all_time
+assert_pure_kernel PhysProof.Symplectic.verletHO_onestep_local_error
+assert_pure_kernel PhysProof.Symplectic.yoshida4HO_onestep_local_error
+assert_pure_kernel PhysProof.Symplectic.explicitEulerHO_unit_energy_iterate
+assert_pure_kernel PhysProof.Symplectic.explicitEulerHO_energy_unbounded
+assert_pure_kernel PhysProof.Symplectic.explicitEulerHO_not_symplectic
+assert_pure_kernel PhysProof.Symplectic.rk4HO_energy_step
+assert_pure_kernel PhysProof.Symplectic.rk4HO_not_symplectic
+assert_pure_kernel PhysProof.Symplectic.adaptiveStormerVerletHO_not_symplectic
+assert_pure_kernel PhysProof.DiscreteMechanics.discreteAction_stationary_iff_DEL
+assert_pure_kernel PhysProof.DiscreteMechanics.trapezoidal_DEL_eq_stormerVerlet
+assert_pure_kernel PhysProof.DiscreteMechanics.discrete_noether_telescoping
+assert_pure_kernel PhysProof.DiscreteMechanics.discrete_translation_momentum_conservation
+assert_pure_kernel PhysProof.DiscreteMechanics.discrete_rotation_angular_momentum_conservation
+assert_pure_kernel PhysProof.Symplectic.KernelClosures.stormerVerlet_symplectic_kernel
+assert_pure_kernel PhysProof.Symplectic.KernelClosures.verletHO_shadow_iterate_kernel
+assert_pure_kernel PhysProof.Symplectic.KernelClosures.yoshida3Stage_symplectic_kernel
+assert_pure_kernel PhysProof.Symplectic.KernelClosures.cayley_midpoint_det_eq_kernel
+assert_pure_kernel PhysProof.Symplectic.KernelClosures.discrete_noether_telescoping_kernel
+assert_pure_kernel PhysProof.Symplectic.KernelClosures.explicitEulerHO_energy_iterate_kernel
+assert_pure_kernel PhysProof.Symplectic.KernelClosures.rk4_non_symplectic_witness_kernel
+assert_pure_kernel PhysProof.Symplectic.KernelClosures.adaptive_step_breaks_symplectic_kernel
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)
-29 headlines probed: 0 refutable, 0 bumped-universe, 23/24 project premise heads witnessed
+33 headlines probed: 0 refutable, 0 bumped-universe, 26/27 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises
