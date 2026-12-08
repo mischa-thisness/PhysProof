@@ -1,37 +1,26 @@
 import PhysProof.Targets.NeuralControl.SDPCrown.EllipsoidTheory
+import PhysProof.Targets.NeuralControl.SDPCrown.RatKernel
 import PhysProof.Util.AssertPureKernel
 
-/-! SDP-CROWN Pure-Kernel Witness Replay — Rational `by decide` checker & negative controls. -/
+/-! SDP-CROWN Real Witness Bridge — Mathlib soundness proof for zero-Mathlib RatKernel checker. -/
 
 namespace PhysProof.NeuralControl.SDPCrown
 
 open Finset BigOperators
 
-structure RatBallWitness (n : ℕ) where
-  scale : Int
-  c : Fin n → Int
-  xhat : Fin n → Int
-  g : Fin n → Int
-  rhoSqNum : Int
-  lamNum : Int
-  lamDen : Int
-  marginNum : Int
-  marginDen : Int
+private theorem sumFinAux_eq_range_sum (k : ℕ) (f : ℕ → Int) :
+    sumFinAux k f = ∑ j ∈ Finset.range k, f j := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    simp only [sumFinAux, Finset.sum_range_succ, ih]
 
-def intPhi {n : ℕ} (w : RatBallWitness n) (i : Fin n) : Int :=
-  let a := w.lamDen * (w.c i - w.g i) - w.lamNum * w.xhat i
-  let b := w.lamDen * w.g i + w.lamNum * w.xhat i
-  min (min a b) 0
-
-def checkRatBallWitness {n : ℕ} (w : RatBallWitness n) : Bool :=
-  if w.scale ≤ 0 || w.lamNum ≤ 0 || w.lamDen ≤ 0 || w.marginDen ≤ 0 then
-    false
-  else
-    let xhatSq : Int := ∑ i : Fin n, (w.xhat i) ^ 2
-    let phiSq : Int := ∑ i : Fin n, (intPhi w i) ^ 2
-    let lhs := w.marginDen * (w.lamNum ^ 2 * (w.rhoSqNum - xhatSq) + phiSq)
-    let rhs := -2 * w.marginNum * w.lamNum * w.lamDen * w.scale ^ 2
-    decide (lhs ≤ rhs)
+theorem sumFin_eq_finset_sum {n : ℕ} (f : Fin n → Int) :
+    sumFin f = ∑ i : Fin n, f i := by
+  unfold sumFin
+  rw [sumFinAux_eq_range_sum, ← Fin.sum_univ_eq_sum_range]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp [i.isLt]
 
 theorem checkRatBallWitness_sound {n : ℕ} (w : RatBallWitness n)
     (hok : checkRatBallWitness w = true) :
@@ -60,8 +49,10 @@ theorem checkRatBallWitness_sound {n : ℕ} (w : RatBallWitness n)
     have hineq_int :
         w.marginDen * (w.lamNum ^ 2 * (w.rhoSqNum - ∑ i : Fin n, (w.xhat i) ^ 2) +
           ∑ i : Fin n, (intPhi w i) ^ 2) ≤
-        -2 * w.marginNum * w.lamNum * w.lamDen * w.scale ^ 2 :=
-      of_decide_eq_true hok
+        -2 * w.marginNum * w.lamNum * w.lamDen * w.scale ^ 2 := by
+      have hraw := of_decide_eq_true hok
+      rw [sumFin_eq_finset_sum, sumFin_eq_finset_sum] at hraw
+      simpa only [sq] using hraw
     have hineq_real :
         (w.marginDen : ℝ) *
           ((w.lamNum : ℝ) ^ 2 * ((w.rhoSqNum : ℝ) - ∑ i : Fin n, (w.xhat i : ℝ) ^ 2) +
@@ -133,24 +124,6 @@ theorem checkRatBallWitness_sound {n : ℕ} (w : RatBallWitness n)
     have hmain := sdpCrown_ball_lb cR xhR gR x rho lamR hlam hball
     linarith
 
-def witness4NeuronSdp : RatBallWitness 4 where
-  scale := 2048
-  c := fun _ => -2048
-  xhat := fun _ => 0
-  g := fun _ => -1024
-  rhoSqNum := 2048 * 2048
-  lamNum := 1
-  lamDen := 1
-  marginNum := -1
-  marginDen := 1
-
-def witness4Neuron1LsbTamper : RatBallWitness 4 :=
-  { witness4NeuronSdp with marginNum := -2047, marginDen := 2048 }
-
-theorem sdpCrown_4neuron_witness_ok :
-    checkRatBallWitness witness4NeuronSdp = true := by
-  decide
-
 theorem sdpCrown_4neuron_beats_chord_and_alpha :
     checkRatBallWitness witness4NeuronSdp = true ∧
       (-(4 : ℝ) / 2) <
@@ -159,13 +132,8 @@ theorem sdpCrown_4neuron_beats_chord_and_alpha :
   unfold witness4NeuronSdp
   norm_num
 
-theorem sdpCrown_1lsb_dual_tamper_rejected :
-    checkRatBallWitness witness4Neuron1LsbTamper = false := by
-  decide
-
+assert_pure_kernel sumFin_eq_finset_sum
 assert_pure_kernel checkRatBallWitness_sound
-assert_pure_kernel sdpCrown_4neuron_witness_ok
 assert_pure_kernel sdpCrown_4neuron_beats_chord_and_alpha
-assert_pure_kernel sdpCrown_1lsb_dual_tamper_rejected
 
 end PhysProof.NeuralControl.SDPCrown

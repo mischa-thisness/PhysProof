@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://physproof.thisness.us/"><img src="https://img.shields.io/badge/Live_Observatory-physproof.thisness.us-A855F7?style=flat-square&labelColor=111116" alt="Live Observatory" /></a>
-  <a href="https://physproof.thisness.us/#verify"><img src="https://img.shields.io/badge/nanoda__lib_0.4.33-49_Browser_Closures-00FF94?style=flat-square&labelColor=111116" alt="49 Independent nanoda_lib Browser Proof Closures" /></a>
+  <a href="https://physproof.thisness.us/#verify"><img src="https://img.shields.io/badge/nanoda__lib_0.4.33-54_Browser_Closures-00FF94?style=flat-square&labelColor=111116" alt="54 Independent nanoda_lib Browser Proof Closures" /></a>
   <a href="lean-toolchain"><img src="https://img.shields.io/badge/Lean_4-v4.36.0_%2B_Mathlib_%2B_TauCeti-38BDF8?style=flat-square&labelColor=111116" alt="Lean 4 v4.36.0" /></a>
   <a href="TRUST.md"><img src="https://img.shields.io/badge/Escape_Hatches-0_Forbidden_%C2%B7_0_Sorry_Defs-00FF94?style=flat-square&labelColor=111116" alt="Zero Forbidden Escape Hatches" /></a>
   <a href="PhysProof/Validation/Omnibus.lean"><img src="https://img.shields.io/badge/Empirical_Omnibus-262_Pred_%C2%B7_95_Refut-00E5FF?style=flat-square&labelColor=111116" alt="262 Empirical Predictions, 95 Refutations" /></a>
@@ -15,7 +15,7 @@
 
 > **Machine-checked mathematical physics, operator theory, quantum information, geometric mechanics, and computational metatheory in Lean 4 (`v4.36.0`)** — paired with compile-time epistemic honesty gates, direct proof-to-silicon bridges into [`physproof-system`](https://github.com/mischa-thisness/physproof-system), an empirical laboratory validation omnibus, and independent client-side WebAssembly kernel checking via [`physproof-live`](https://github.com/mischa-thisness/physproof-live).
 >
-> **1,662 project + 94 vendored modules · 0 forbidden escape hatches · 0 sorry-carrying definitions · 38 graded pillar headlines (`whole=15`, `clauses=4`, `conditional_on=1`, `toy_model=18`) · 99 `PP-XXXX` tags · 262 empirical predictions & 95 formal refutations.**
+> **1,663 project + 94 vendored modules · 0 forbidden escape hatches · 0 sorry-carrying definitions · 38 graded pillar headlines (`whole=15`, `clauses=4`, `conditional_on=1`, `toy_model=18`) · 99 `PP-XXXX` tags · 262 empirical predictions & 95 formal refutations.**
 
 <p align="center">
   <a href="#why-physproof">Why PhysProof</a> ·
@@ -277,7 +277,7 @@ Enforced by exact two-sided environment equality in [`LiveAxiomInventory.lean`](
 </details>
 
 <details>
-<summary><strong>Repository Directory Map (<code>1,662</code> Project + <code>94</code> Vendored Lean Modules)</strong></summary>
+<summary><strong>Repository Directory Map (<code>1,663</code> Project + <code>94</code> Vendored Lean Modules)</strong></summary>
 
 ```text
 PhysProof/
@@ -315,11 +315,11 @@ PhysProof/
 ### 1. Don't Trust Our Build Logs — Verify Proofs Directly in Your Browser
 Visit [**`https://physproof.thisness.us/#verify`**](https://physproof.thisness.us/#verify) (or press `V` anywhere on the observatory) to download deterministic `lean4export 3.1.0` NDJSON closures straight from R2 and independently typecheck them on your own CPU inside a Web Worker running unmodified upstream Rust [**`nanoda_lib 0.4.33`**](https://github.com/ammkrn/nanoda_lib) (`kernel.wasm`) — zero trust in Lean's C++ kernel or our CI logs required.
 
-- **49 curated closures live today:** **20** from `PhysProof` (Track 5A Symplectic, Track 5B Duffing Neural Control, Track 3 Raw-Data Hensen 2015, `grid_exists_flip`, `it_from_bit_gap`, `digital_bootstrap`) alongside **29** ISA / OS / SoC RTL / constant-time closures from `physproof-system`.
+- **54 curated closures live today:** **25** from `PhysProof` (Track 5A Symplectic, Track 5B Duffing / α-CROWN / SDP-CROWN Neural Control, `piso-audit` `PP-0161`, Track 3 Raw-Data Hensen 2015, `grid_exists_flip`, `it_from_bit_gap`, `digital_bootstrap`) alongside **29** ISA / OS / SoC RTL / constant-time closures from `physproof-system`.
 
 ### 2. Local / Cloud Lean 4 Build & Targeted Verification Gates
 
-> **Resource note:** Building the full `1,756`-module corpus from scratch requires Mathlib precompiled `.olean` caches (`lake exe cache get`) and high RAM (`32 GB+` recommended for full `RootGates` linting across `63,506` declarations; targeted modules build rapidly once Mathlib cache is fetched).
+> **Resource note:** Building the full `1,757`-module corpus from scratch requires Mathlib precompiled `.olean` caches (`lake exe cache get`) and high RAM (`32 GB+` recommended for full `RootGates` linting across `63,510` declarations; targeted modules build rapidly once Mathlib cache is fetched).
 
 ```bash
 # Fetch precompiled Mathlib caches and build the complete PhysProof library + RootGates

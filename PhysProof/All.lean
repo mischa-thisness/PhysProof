@@ -1222,6 +1222,7 @@ import PhysProof.Targets.NeuralControl.KernelReplay.MLP
 import PhysProof.Targets.NeuralControl.RealBridge
 import PhysProof.Targets.NeuralControl.SDPCrown.EllipsoidTheory
 import PhysProof.Targets.NeuralControl.SDPCrown.KernelWitness
+import PhysProof.Targets.NeuralControl.SDPCrown.RatKernel
 import PhysProof.Targets.NeuralVerification
 import PhysProof.Targets.PregeometryTarget
 import PhysProof.Targets.RiemannHypothesis
