@@ -10,6 +10,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 | ID / Date | Verdict | Consensus | Paired Dossier | Document |
 | :--- | :--- | :---: | :--- | :--- |
+| `CNL-20261208-15A8` (2026-12-07) | `APPROVE_WITH_GATES` (92%) | 7/7 | [DR-20261208-35C9](research/DR-20261208-35C9_physproof_rsi_methodologies.md) | [Ratify PhysProof RSI Charter Behind Gate-0 Hardening & Air-Gapped Attestation](council/CNL-20261208-15A8_physproof_rsi_charter.md) |
 | `CNL-20261208-BE56` (2026-12-07) | `PIVOT` (92%) | 7/7 | [DR-20261208-538B](research/DR-20261208-538B_abc_vojta_physproof.md) | [Pivot to Pruned Option D: `CyclicUniverse`, `StatementFidelity` & RH Watch](council/CNL-20261208-BE56_abc_vojta_physproof.md) |
 | `CNL-20261208-CE02` (2026-12-07) | `APPROVE_WITH_GATES` (91%) | 7/7 | [DR-20261208-DDFC](research/DR-20261208-DDFC_alphaxiv_physproof_relevance.md) | [Four-Wave Isolated Blueprint for Six 2026 Stack Upgrades & `TRUST.md` Hygiene](council/CNL-20261208-CE02_physproof_six_upgrades_blueprint.md) |
 | `CNL-20261207-D1C5` (2026-12-07) | `PIVOT` (92%) | 5/7 *(7/7 subst.)* | [DR-20261207-LPDE](research/DR-20261207-LPDE_leanpde_physproof_applicability.md) | [Pivot Track 5 to Two-Plane 1D Core; Lock `physproof-system` to 2A](council/CNL-20261207-D1C5_track5_floatlib_symlean_numeric_tiles.md) |
