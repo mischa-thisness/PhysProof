@@ -4,11 +4,12 @@ The `checkUnivs` adapter below is ported from Batteries under Apache-2.0 (see LI
 -/
 
 import Mathlib.Tactic.Linter.Lint
+import Lean.Elab.Command
 import Lean.Util.CollectLevelParams
 import Lean.Util.ForEachExpr
 import PhysProof.Util.ProjectScope
 
-/-! PhysProof Compile-Time Linters — Six custom `@[env_linter]` honesty checks (`vacuousDecl`, `sorryInDef`, `barePropField`, `checkUnivs`, `universeBumpWitness`, `unusedPhysicsHyp`). -/
+/-! PhysProof Compile-Time Linters — Six `@[env_linter]` honesty checks plus unsuppressable `@[nolint]` and underscore/anonymous hypothesis confinement. -/
 
 public meta section
 
@@ -86,6 +87,36 @@ private partial def hasTrueExistsBodyAux (forDef : Bool) (ty : Expr) : MetaM Boo
 private def hasTrueExistsBody (ty : Expr) : MetaM Bool :=
   hasTrueExistsBodyAux false ty
 
+private partial def hasReflExistsBodyAux (forDef : Bool) (ty : Expr) : MetaM Bool := do
+  let tyr ← withReducible (whnf ty)
+  if let some (dom, pred) := tyr.app2? ``Exists then
+    if forDef && dom.hasFVar then
+      let nonempTy ← mkAppM ``Nonempty #[dom]
+      if (← synthInstance? nonempTy).isNone then
+        return false
+    let pred ← if pred.isLambda then pure pred else withReducible (whnf pred)
+    if pred.isLambda then
+      return ← lambdaTelescope pred fun _ body => do
+        let br ← withReducible (whnf body)
+        if let some (_, lhs, rhs) := br.eq? then
+          if lhs == rhs then return true
+        hasReflExistsBodyAux forDef br
+  if let some (lhs, rhs) := tyr.app2? ``And then
+    let lhsRefl ← do
+      if ← isTrueExpr lhs then pure true
+      else if let some (_, a, b) := (← withReducible (whnf lhs)).eq? then
+        if a == b then pure true else hasReflExistsBodyAux forDef lhs
+      else hasReflExistsBodyAux forDef lhs
+    if lhsRefl then
+      if ← isTrueExpr rhs then return true
+      if let some (_, a, b) := (← withReducible (whnf rhs)).eq? then
+        if a == b then return true
+      return ← hasReflExistsBodyAux forDef rhs
+  return false
+
+private def hasReflExistsBody (ty : Expr) : MetaM Bool :=
+  hasReflExistsBodyAux false ty
+
 run_elab do
   let genuine ← Lean.Elab.Term.elabType
     (← `(∃ b : Bool, (if b then (1 : Nat) else 2) = 1))
@@ -103,12 +134,19 @@ run_elab do
   let reducibleBody ← Lean.Elab.Term.elabType (← `(∃ n : Nat, (fun _ : Nat => True) n))
   unless ← hasTrueExistsBody reducibleBody do
     throwError "Reducible True existential was missed"
+  let reflExists ← Lean.Elab.Term.elabType (← `(∃ n : Nat, n = n))
+  unless ← hasReflExistsBody reflExists do
+    throwError "Reflexive existential `∃ n, n = n` was missed"
+  let nonReflExists ← Lean.Elab.Term.elabType (← `(∃ n : Nat, n + 1 = 2))
+  if ← hasReflExistsBody nonReflExists then
+    throwError "Non-reflexive existential `∃ n, n + 1 = 2` was falsely flagged"
 
 private def isNolintedFieldProjection (declName : Name) : MetaM Bool := do
   let env ← getEnv
-  if let Name.str parent _ := declName then
-    if isStructure env parent then
-      return !(← Batteries.Tactic.Lint.shouldBeLinted `vacuousDecl parent)
+  if let Name.str parent field := declName then
+    if let some si := getStructureInfo? env parent then
+      if si.fieldNames.contains (Name.mkSimple field) then
+        return !(← Batteries.Tactic.Lint.shouldBeLinted `vacuousDecl parent)
   return false
 
 private def checkVacuousConclusion (declName : Name) : MetaM (Option MessageData) := do
@@ -118,13 +156,34 @@ private def checkVacuousConclusion (declName : Name) : MetaM (Option MessageData
   let env ← getEnv
   let info ← getConstInfo declName
   if ← isProp info.type then
-    return ← forallTelescopeSafe info.type fun _ ty => do
+    let rawEq? ← forallTelescope info.type fun _ rawTy => do
+      if let some (_, lhs, rhs) := rawTy.consumeMData.eq? then
+        if lhs == rhs && (← Batteries.Tactic.Lint.shouldBeLinted `synTaut declName) then
+          return some m!"syntactic reflexivity tautology `a = a` — conclusion holds by `rfl` \
+            without mathematical content."
+      return none
+    if rawEq?.isSome then return rawEq?
+    return ← forallTelescopeSafe info.type fun xs ty => do
       if ← isTrueExpr ty then
         return some m!"declaration has conclusion `True` — this proves nothing. \
           Use a real mathematical statement or mark as `sorry`."
       if ← hasTrueExistsBody ty then
         return some m!"existential with `True` body — witness exists trivially. \
           Strengthen the existential body to a real property."
+      if ← hasReflExistsBody ty then
+        return some m!"existential with reflexive tautology `x = x` body — witness exists trivially. \
+          Strengthen the existential body to a real property."
+      let tyr ← withReducible (whnf ty)
+      for x in xs do
+        let d ← x.fvarId!.getDecl
+        if ← isProp d.type then
+          let dtyr ← withReducible (whnf d.type)
+          if dtyr.isConstOf ``False then
+            return some m!"syntactic ex-falso tautology `False → P` — hypothesis `{d.userName}` \
+              is `False`."
+          if d.binderInfo.isExplicit && dtyr == tyr then
+            return some m!"syntactic identity tautology `P → P` — conclusion repeats explicit \
+              hypothesis `{d.userName}`."
       return none
   if let .defnInfo val := info then
     if !env.isProjectionFn declName && !env.isConstructor declName then
@@ -136,6 +195,8 @@ private def checkVacuousConclusion (declName : Name) : MetaM (Option MessageData
             return some m!"Prop definition has body `True` — predicate holds vacuously."
           if ← hasTrueExistsBodyAux true body then
             return some m!"Prop definition has existential `True` body — predicate holds vacuously."
+          if ← hasReflExistsBodyAux true body then
+            return some m!"Prop definition has existential reflexive `x = x` body — predicate holds vacuously."
           return none
   if isStructure env declName then
     if let some structInfo := getStructureInfo? env declName then
@@ -149,19 +210,49 @@ private def checkVacuousConclusion (declName : Name) : MetaM (Option MessageData
               this is a placeholder axiom with no mathematical content"
   return none
 
-/-- Linter that flags vacuous declarations in PhysProof.
+/-- Linter that flags vacuous declarations and syntactic tautologies in PhysProof.
 
 A "vacuous" declaration is one whose conclusion has no mathematical content:
 - `True` as conclusion (proves nothing)
-- `∃ x, True` (trivially satisfiable)
+- `∃ x, True` or `∃ x, x = x` (trivially satisfiable)
+- Syntactic tautologies: `a = a`, explicit `P → P`, and `False → P`
 - Structure fields of type `True` (placeholder axioms)
 
-Use `@[nolint vacuousDecl]` to suppress for known exceptions. -/
+Use `@[nolint vacuousDecl]` to suppress for known exceptions (confined by
+`assert_nolint_and_underscore_hyps_confined`). -/
 @[env_linter] public def vacuousDecl : Batteries.Tactic.Lint.Linter where
   test := checkVacuousConclusion
   noErrorsFound := "No vacuous declarations found in PhysProof."
   errorsFound := "VACUOUS DECLARATIONS FOUND. These declarations have conclusions \
     with no mathematical content."
+
+run_elab withoutModifyingEnv do
+  let mkTestThm (name : Name) (ty val : Expr) : MetaM Unit :=
+    addDecl <| .thmDecl { name := name, levelParams := [], type := ty, value := val }
+  let elabClosed (stx : TSyntax `term) (exp? : Option Expr := none) : Lean.Elab.TermElabM Expr := do
+    let e ← Lean.Elab.Term.elabTerm stx exp?
+    Lean.Elab.Term.synthesizeSyntheticMVarsNoPostponing
+    instantiateMVars e
+  let eqReflTy ← elabClosed (← `(∀ n : Nat, n = n))
+  let eqReflVal ← elabClosed (← `(fun (n : Nat) => (rfl : n = n))) (some eqReflTy)
+  mkTestThm `vacuousSelfTestEqRefl eqReflTy eqReflVal
+  unless (← checkVacuousConclusion `vacuousSelfTestEqRefl).isSome do
+    throwError "vacuousDecl missed `a = a`"
+  let idTy ← elabClosed (← `(∀ P : Prop, P → P))
+  let idVal ← elabClosed (← `(fun (_ : Prop) (h : _) => h)) (some idTy)
+  mkTestThm `vacuousSelfTestImpId idTy idVal
+  unless (← checkVacuousConclusion `vacuousSelfTestImpId).isSome do
+    throwError "vacuousDecl missed `P → P`"
+  let exfTy ← elabClosed (← `(False → (0 : Nat) = 1))
+  let exfVal ← elabClosed (← `(fun h => False.elim h)) (some exfTy)
+  mkTestThm `vacuousSelfTestFalseImp exfTy exfVal
+  unless (← checkVacuousConclusion `vacuousSelfTestFalseImp).isSome do
+    throwError "vacuousDecl missed `False → P`"
+  let exReflTy ← elabClosed (← `(∃ n : Nat, n = n))
+  let exReflVal ← elabClosed (← `(⟨0, rfl⟩)) (some exReflTy)
+  mkTestThm `vacuousSelfTestExistsRefl exReflTy exReflVal
+  unless (← checkVacuousConclusion `vacuousSelfTestExistsRefl).isSome do
+    throwError "vacuousDecl missed `∃ x, x = x`"
 
 private def isSorrySourceConst (env : Environment) (c : Name) : Bool :=
   PhysProof.ProjectScope.isProjectDecl env c
@@ -386,23 +477,231 @@ Use `@[nolint universeBumpWitness]` when a universe bump is genuinely intended. 
         (`Type (u + 1)` or higher); check for degenerate `ULift`/`PUnit` witnesses."
     return none
 
+private def peelLams (e : Expr) (maxK : Nat) : Array Expr × Expr := Id.run do
+  let mut tys : Array Expr := #[]
+  let mut cur := e
+  for _ in [:maxK] do
+    match cur.consumeMData with
+    | .lam _ ty b _ =>
+      tys := tys.push ty
+      cur := b
+    | _ => break
+  return (tys, cur)
+
+private def headForallBinders (ty : Expr) (n : Nat) : Array (Name × BinderInfo) := Id.run do
+  let mut acc : Array (Name × BinderInfo) := #[]
+  let mut e := ty
+  for _ in [:n] do
+    match e.consumeMData with
+    | .forallE bn _ body bi =>
+      acc := acc.push (bn, bi)
+      e := body
+    | _ => break
+  return acc
+
+private partial def lambdaBoundedTelescopePastLets {α : Type} (e : Expr) (n : Nat)
+    (acc : Array Expr) (k : Array Expr → Expr → MetaM α) : MetaM α := do
+  if n == 0 then
+    k acc e
+  else
+    match e.consumeMData with
+    | .lam bn ty body bi =>
+      withLocalDecl bn bi ty fun fvar =>
+        lambdaBoundedTelescopePastLets (body.instantiate1 fvar) (n - 1) (acc.push fvar) k
+    | .letE bn ty val body nonDep =>
+      withLetDecl bn ty val (nondep := nonDep) fun fvar =>
+        lambdaBoundedTelescopePastLets (body.instantiate1 fvar) n acc fun xs inner =>
+          k xs (Expr.letE bn ty val (inner.abstract #[fvar]) nonDep)
+    | _ =>
+      k acc e
+
+private partial def hasDeadBindingAux (e : Expr) : StateM (Std.HashSet Expr) Bool := do
+  if (← get).contains e then return false
+  modify (·.insert e)
+  match e with
+  | .letE _ ty v b _ =>
+    if !b.hasLooseBVar 0 then return true
+    if ← hasDeadBindingAux ty then return true
+    if ← hasDeadBindingAux v then return true
+    hasDeadBindingAux b
+  | .app f a =>
+    let fn := e.getAppFn.consumeMData
+    if fn.isLambda then
+      let args := e.getAppArgs
+      let (tys, remBody) := peelLams fn args.size
+      let k := tys.size
+      for j in [:k] do
+        if !remBody.hasLooseBVar (k - 1 - j) then return true
+      if ← hasDeadBindingAux remBody then return true
+      for ty in tys do
+        if ← hasDeadBindingAux ty then return true
+      for arg in args do
+        if ← hasDeadBindingAux arg then return true
+      return false
+    else
+      if ← hasDeadBindingAux f then return true
+      hasDeadBindingAux a
+  | .lam _ ty b _ | .forallE _ ty b _ =>
+    if ← hasDeadBindingAux ty then return true
+    hasDeadBindingAux b
+  | .proj _ _ s | .mdata _ s => hasDeadBindingAux s
+  | _ => return false
+
+private def hasDeadBinding (e : Expr) : Bool :=
+  (hasDeadBindingAux e).run' {}
+
+private partial def hasEssentialBVarAux (depth : Nat) (e : Expr) :
+    StateM (Std.HashMap (Expr × Nat) Bool) Bool := do
+  if e.looseBVarRange ≤ depth then return false
+  let key := (e, depth)
+  if let some cached := (← get)[key]? then return cached
+  let res ← match e with
+    | .bvar idx => pure (idx == depth)
+    | .letE _ ty v b _ => do
+      if ← hasEssentialBVarAux (depth + 1) b then pure true
+      else if b.hasLooseBVar 0 then
+        if ← hasEssentialBVarAux 0 b then
+          if ← hasEssentialBVarAux depth v then pure true
+          else hasEssentialBVarAux depth ty
+        else pure false
+      else pure false
+    | .app f a => do
+      let fn := e.getAppFn.consumeMData
+      if fn.isLambda then
+        let args := e.getAppArgs
+        let (tys, remBody) := peelLams fn args.size
+        let k := tys.size
+        if ← hasEssentialBVarAux (depth + k) remBody then pure true
+        else
+          let mut found := false
+          for i in [k : args.size] do
+            if ← hasEssentialBVarAux depth args[i]! then
+              found := true
+              break
+          if found then pure true
+          else
+            let mut live : Array Bool := Array.replicate k false
+            for rev in [:k] do
+              let j := k - 1 - rev
+              let mut isLive := false
+              if remBody.hasLooseBVar (k - 1 - j) then
+                if ← hasEssentialBVarAux (k - 1 - j) remBody then
+                  isLive := true
+              if !isLive then
+                for j' in [j + 1 : k] do
+                  if live[j']! then
+                    let ty' := tys[j']!
+                    if ty'.hasLooseBVar (j' - 1 - j) then
+                      if ← hasEssentialBVarAux (j' - 1 - j) ty' then
+                        isLive := true
+                        break
+              live := live.set! j isLive
+            for j in [:k] do
+              if live[j]! then
+                if ← hasEssentialBVarAux depth args[j]! then
+                  found := true
+                  break
+                if ← hasEssentialBVarAux (depth + j) tys[j]! then
+                  found := true
+                  break
+            pure found
+      else
+        if ← hasEssentialBVarAux depth f then pure true
+        else hasEssentialBVarAux depth a
+    | .lam _ ty b _ | .forallE _ ty b _ => do
+      if ← hasEssentialBVarAux depth ty then pure true
+      else hasEssentialBVarAux (depth + 1) b
+    | .proj _ _ s | .mdata _ s => hasEssentialBVarAux depth s
+    | _ => pure false
+  modify (·.insert key res)
+  return res
+
+private partial def collectEssentialFVarsAux (e : Expr) :
+    StateM (Std.HashSet Expr × Std.HashSet FVarId × Std.HashMap (Expr × Nat) Bool) Unit := do
+  if !e.hasFVar then return
+  if (← get).1.contains e then return
+  modify fun (vis, used, bmap) => (vis.insert e, used, bmap)
+  match e with
+  | .fvar id => modify fun (vis, used, bmap) => (vis, used.insert id, bmap)
+  | .letE _ ty v b _ =>
+    collectEssentialFVarsAux b
+    if b.hasLooseBVar 0 then
+      let (live, bmap') := (hasEssentialBVarAux 0 b).run (← get).2.2
+      modify fun (vis, used, _) => (vis, used, bmap')
+      if live then
+        collectEssentialFVarsAux ty
+        collectEssentialFVarsAux v
+  | .app f a =>
+    let fn := e.getAppFn.consumeMData
+    if fn.isLambda then
+      let args := e.getAppArgs
+      let (tys, remBody) := peelLams fn args.size
+      let k := tys.size
+      collectEssentialFVarsAux remBody
+      for i in [k : args.size] do
+        collectEssentialFVarsAux args[i]!
+      let mut live : Array Bool := Array.replicate k false
+      for rev in [:k] do
+        let j := k - 1 - rev
+        let mut isLive := false
+        if remBody.hasLooseBVar (k - 1 - j) then
+          let (l, bmap') := (hasEssentialBVarAux (k - 1 - j) remBody).run (← get).2.2
+          modify fun (vis, used, _) => (vis, used, bmap')
+          if l then isLive := true
+        if !isLive then
+          for j' in [j + 1 : k] do
+            if live[j']! then
+              let ty' := tys[j']!
+              if ty'.hasLooseBVar (j' - 1 - j) then
+                let (l, bmap') := (hasEssentialBVarAux (j' - 1 - j) ty').run (← get).2.2
+                modify fun (vis, used, _) => (vis, used, bmap')
+                if l then
+                  isLive := true
+                  break
+        live := live.set! j isLive
+      for j in [:k] do
+        if live[j]! then
+          collectEssentialFVarsAux tys[j]!
+          collectEssentialFVarsAux args[j]!
+    else
+      collectEssentialFVarsAux f
+      collectEssentialFVarsAux a
+  | .lam _ ty b _ | .forallE _ ty b _ =>
+    collectEssentialFVarsAux ty
+    collectEssentialFVarsAux b
+  | .proj _ _ s | .mdata _ s => collectEssentialFVarsAux s
+  | _ => return
+
+public def collectEssentialFVars (e : Expr) : Std.HashSet FVarId :=
+  ((collectEssentialFVarsAux e).run ({}, {}, {})).2.2.1
+
+public def usedEssentially (e : Expr) (fvar : FVarId) : Bool :=
+  if hasDeadBinding e then (collectEssentialFVars e).contains fvar else e.containsFVar fvar
+
 public def findUnusedExplicitPropHyps (ty val : Expr) : MetaM (Array Name) := do
   if val.hasSorry then return #[]
-  lambdaBoundedTelescope val ty.getNumHeadForalls fun xs body => do
+  let k := ty.getNumHeadForalls
+  let tyBinders := headForallBinders ty k
+  lambdaBoundedTelescopePastLets val k #[] fun xs body => do
     let concl ← instantiateForall ty xs
+    let dead := hasDeadBinding body
+    let essBody := if dead then collectEssentialFVars body else {}
     let mut unused : Array Name := #[]
     for i in [:xs.size] do
-      let x := xs[i]!
-      let decl ← x.fvarId!.getDecl
-      let cleanName := decl.userName.eraseMacroScopes
-      if decl.binderInfo.isExplicit && !decl.userName.hasMacroScopes && !cleanName.isAnonymous &&
+      let (bn, bi) := tyBinders[i]!
+      let cleanName := bn.eraseMacroScopes
+      if bi.isExplicit && !bn.hasMacroScopes && !cleanName.isAnonymous &&
           !cleanName.toString.startsWith "_" then
+        let x := xs[i]!
+        let decl ← x.fvarId!.getDecl
         if ← isProp decl.type then
-          let usedInBody := body.containsFVar x.fvarId! || concl.containsFVar x.fvarId!
+          let usedInBody :=
+            (if dead then essBody.contains x.fvarId! else body.containsFVar x.fvarId!) ||
+            usedEssentially concl x.fvarId!
           let mut usedInLaterBinder := false
           for j in [i + 1 : xs.size] do
             let laterDecl ← xs[j]!.fvarId!.getDecl
-            if laterDecl.type.containsFVar x.fvarId! then
+            if usedEssentially laterDecl.type x.fvarId! then
               usedInLaterBinder := true
           if !usedInBody && !usedInLaterBinder then
             unused := unused.push cleanName
@@ -468,6 +767,55 @@ run_elab do
       unless wrappedFlagged.isEmpty do
         throwError
           s!"unusedPhysicsHyp misclassified inner def-wrapped binder: {wrappedFlagged}"
+  withLocalDeclD `n (mkConst ``Nat) fun n => do
+    let gt ← mkAppM ``GT.gt #[n, mkNatLit 0]
+    withLocalDeclD `hpos gt fun hpos => do
+      let reflN ← mkEqRefl n
+      let deadLetBody := Expr.letE `_ gt hpos reflN true
+      let deadLetTerm ← mkLambdaFVars #[n, hpos] deadLetBody
+      let deadLetFlagged ← findUnusedExplicitPropHyps (← inferType deadLetTerm) deadLetTerm
+      unless deadLetFlagged == #[`hpos] do
+        throwError s!"unusedPhysicsHyp missed dead `letE`: got {deadLetFlagged}"
+      let deadBetaBody := Expr.app (Expr.lam `_ gt reflN .default) hpos
+      let deadBetaTerm ← mkLambdaFVars #[n, hpos] deadBetaBody
+      let deadBetaFlagged ← findUnusedExplicitPropHyps (← inferType deadBetaTerm) deadBetaTerm
+      unless deadBetaFlagged == #[`hpos] do
+        throwError s!"unusedPhysicsHyp missed dead beta-redex `have _ := hpos`: got {deadBetaFlagged}"
+      let chainedDeadBody :=
+        Expr.letE `h1 gt hpos (Expr.letE `_ gt (.bvar 0) reflN true) true
+      let chainedDeadTerm ← mkLambdaFVars #[n, hpos] chainedDeadBody
+      let chainedDeadFlagged ←
+        findUnusedExplicitPropHyps (← inferType chainedDeadTerm) chainedDeadTerm
+      unless chainedDeadFlagged == #[`hpos] do
+        throwError s!"unusedPhysicsHyp missed chained dead `have`: got {chainedDeadFlagged}"
+      let liveLetBody := Expr.letE `h1 gt hpos (.bvar 0) true
+      let liveLetTerm ← mkLambdaFVars #[n, hpos] liveLetBody
+      let liveLetFlagged ← findUnusedExplicitPropHyps (← inferType liveLetTerm) liveLetTerm
+      unless liveLetFlagged.isEmpty do
+        throwError s!"unusedPhysicsHyp falsely flagged live `have h1 := hpos`: {liveLetFlagged}"
+      let multiArgBody :=
+        mkApp2
+          (Expr.lam `x (mkConst ``Nat)
+            (Expr.lam `_ gt (mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Nat) (.bvar 1)) .default)
+            .default)
+          n hpos
+      let multiArgTerm ← mkLambdaFVars #[n, hpos] multiArgBody
+      let multiArgFlagged ← findUnusedExplicitPropHyps (← inferType multiArgTerm) multiArgTerm
+      unless multiArgFlagged == #[`hpos] do
+        throwError s!"unusedPhysicsHyp missed multi-arg dead beta-redex: got {multiArgFlagged}"
+      let splitTy ← mkForallFVars #[n, hpos] (← mkEq n n)
+      let letBeforeLamTerm :=
+        Expr.lam `n (mkConst ``Nat)
+          (Expr.letE `k (mkConst ``Nat) (.bvar 0)
+            (Expr.lam `hpos (mkApp4 (mkConst ``GT.gt [0]) (mkConst ``Nat) (mkConst ``instLTNat) (.bvar 1) (mkNatLit 0))
+              (mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Nat) (.bvar 1)) .default) false) .default
+      let lblFlagged ← findUnusedExplicitPropHyps splitTy letBeforeLamTerm
+      unless lblFlagged == #[`hpos] do
+        throwError s!"unusedPhysicsHyp missed `let`-before-`intro` unused hyp: got {lblFlagged}"
+      let splitVal ← withLocalDeclD `_hpos gt fun hpos_ => mkLambdaFVars #[n, hpos_] reflN
+      let splitFlagged ← findUnusedExplicitPropHyps splitTy splitVal
+      unless splitFlagged == #[`hpos] do
+        throwError s!"unusedPhysicsHyp missed `val.type` vs `val.value` `_hpos` split: got {splitFlagged}"
 
 /-- Linter that flags completed (`sorry`-free) theorems in `PhysProof.*` with explicit
 `Prop` hypotheses that never appear in the proof term or conclusion type. In formalizations
@@ -493,5 +841,339 @@ with `_` or add `@[nolint unusedPhysicsHyp]`. -/
       return some m!"completed theorem does not use explicit Prop hypothesis/hypotheses: \
         {MessageData.joinSep names ", "}"
     | _ => return none
+
+private def isStaticAnonBinder (bn : Name) : Bool :=
+  bn.isAnonymous || bn.hasMacroScopes
+
+private partial def hasCandidateUnderscoreOrAnon (e : Expr) : Bool :=
+  match e.consumeMData with
+  | .forallE bn _ body bi =>
+    let clean := bn.eraseMacroScopes
+    let isCand := bi.isExplicit && (
+      (!bn.hasMacroScopes && !clean.isAnonymous && clean.toString.startsWith "_") ||
+      isStaticAnonBinder bn
+    )
+    isCand || hasCandidateUnderscoreOrAnon body
+  | .letE _ _ _ body _ => hasCandidateUnderscoreOrAnon body
+  | _ => false
+
+public def pinnedNolintDecls : Array (String × Array String) := #[
+  ("PhysProof.CA_deterministic", #["synTaut"]),
+  ("PhysProof.CompactSimpleLieGroup", #["vacuousDecl"]),
+  ("PhysProof.ConstructorTheory.Constructor", #["vacuousDecl"]),
+  ("PhysProof.GaussianMeasure", #["vacuousDecl"]),
+  ("PhysProof.LCQFT.LocCovQFTTheory.einsteinCausality", #["synTaut"]),
+  ("PhysProof.LieAlgValued1Form", #["vacuousDecl"]),
+  ("PhysProof.LieAlgValued2Form", #["vacuousDecl"]),
+  ("PhysProof.LieGroupRep", #["vacuousDecl"]),
+  ("PhysProof.Metatheory.SheafOfSorries.SheafOfSorriesAgenda", #["barePropField"]),
+  ("PhysProof.PrefixFreeSet", #["vacuousDecl"]),
+  ("PhysProof.Pregeometry.NegativeTwentyQuestions", #["vacuousDecl"]),
+  ("PhysProof.Pregeometry.TwoComplex", #["checkUnivs"]),
+  ("PhysProof.QuantumDarwinism.QDarwinismSetup", #["checkUnivs"]),
+  ("PhysProof.ThirdParty.DeepMind.Lean4Lean.VExpr.closedN_const", #["vacuousDecl"]),
+  ("PhysProof.ThirdParty.DeepMind.Lean4Lean.VExpr.closedN_sort", #["vacuousDecl"]),
+  ("PhysProof.ThirdParty.DeepMind.Lean4Lean.VLevel.wf_zero", #["vacuousDecl"]),
+  ("PhysProof.bf_tape_is_CA_configuration", #["synTaut"]),
+  ("PhysProof.transferMatrix", #["sorryInDef"])
+]
+
+public def pinnedUnusedAnonPropHypDecls : Array String := #[
+  "PhysProof.FredenhagenNet.collar_empty",
+  "PhysProof.FreeScalarCPTWightman.cpt_intertwine",
+  "PhysProof.HolographicEntropy.bousso_covariant_entropy_bound_unconditional",
+  "PhysProof.UnitaryBundleLift.hasDerivWithinAt_exp_neg_smul",
+  "PhysProof.band_omnibus",
+  "PhysProof.raw_validation_omnibus",
+  "PhysProof.refutation_omnibus",
+  "PhysProof.validation_omnibus",
+  "PhysProof.ym_cluster_decomposition",
+  "PhysProof.ym_euclidean_covariance",
+  "PhysProof.ym_reflection_positive",
+  "_private.PhysProof.Algebra.LieGroup.SOConnectivity.0.PhysProof.son_simple_axiom",
+  "_private.PhysProof.Geometry.FiberBundle.HolonomyIdentification.0.PhysProof.UnitaryBundleLift.Identification.expCurve_coeff",
+  "_private.PhysProof.Physics.GUT.SymmetryBreaking.0.PhysProof.inclSM_mem_stabilizer"
+]
+
+public def pinnedUnderscorePropHypDecls : Array String := #[
+  "Papers.arxiv_2607_07692.dynkinBchExpr_deg",
+  "PhysProof.Analysis.perronFrobenius_gap",
+  "PhysProof.Analysis.positiveSelfAdjoint_sqrtExists",
+  "PhysProof.Axioms.stepFun_tendsto_continuous_of_finite_borel_measure",
+  "PhysProof.BoundedSelfAdjoint.cfcApply_neg",
+  "PhysProof.BoundedTransformLift.integral_diagMeasure_gramSqrt",
+  "PhysProof.BoundedTransformLift.sqrt_mul_truncGram_le_one",
+  "PhysProof.ClusterExpansion.cluster_expansion_exponentialDecay",
+  "PhysProof.ClusterExpansion.kpGeometricParameter_lt_one",
+  "PhysProof.ClusterExpansion.kpMargin_pos",
+  "PhysProof.ClusterExpansion.kpMargin_resilient",
+  "PhysProof.Cognition.mixedCMC_two_step_relay",
+  "PhysProof.Constructive.LimitKernelWeakStarProperty.bound_pos",
+  "PhysProof.Constructive.LimitKernelWeakStarProperty.gap_pos",
+  "PhysProof.Constructive.RenormalizationGroupStatementAudit.halvingSteps_invSq",
+  "PhysProof.Constructive.os1VanishingRate_nonneg",
+  "PhysProof.Constructive.thermodynamic_limit_exists_unconditional",
+  "PhysProof.Constructive.thermodynamic_limit_preserves_OS_unconditional",
+  "PhysProof.Constructive.thermodynamic_limit_preserves_gap_unconditional",
+  "PhysProof.Constructive.transferMatrix_positive",
+  "PhysProof.Constructive.transferMatrix_positive_unconditional",
+  "PhysProof.CoulombAtom.sorted_potential_stability",
+  "PhysProof.FreeScalarRemoteBoxApproximationObstruction.eventually_remote_box_error_floor",
+  "PhysProof.FreeScalarRemoteBoxGrowingBudget.eventually_remote_box_error_floor_of_weighted_budget",
+  "PhysProof.GaugeLieAlgebra.gellMann_isospin_doublet_in_cartan",
+  "PhysProof.GaugeLieAlgebra.gellMann_isospin_subspace_closed",
+  "PhysProof.GaugeLieAlgebra.gellMann_uspin_doublet_in_cartan",
+  "PhysProof.GaugeLieAlgebra.gellMann_vspin_doublet_in_cartan",
+  "PhysProof.GaussianCharFunctionHolds.placeholder_unconditional",
+  "PhysProof.MassShellLorentz.energy_sq",
+  "PhysProof.MatrixHorizontalLift.restScheduleDeriv_restsAtEnds",
+  "PhysProof.MatrixHorizontalLift.restSchedule_hasDerivAt",
+  "PhysProof.Metatheory.Lean4LeanAdapter.closedN'_through_adapter",
+  "PhysProof.Metatheory.Lean4LeanAdapter.isType_through_adapter",
+  "PhysProof.Metatheory.Lean4LeanAdapter.weakN_through_adapter",
+  "PhysProof.MetrologyDetectionChannel.response_gain_bounds",
+  "PhysProof.OSSchwartz.IsOSReflectionPositive.self_smul_eq_zero",
+  "PhysProof.OSReconstructionWithMassGapProperty.gap_pos",
+  "PhysProof.OS_massGap_implies_Wightman_massGap",
+  "PhysProof.Pregeometry.kleitman_rothschild_statement",
+  "PhysProof.Pregeometry.malament_theorem",
+  "PhysProof.ProjectionValuedMeasure.cauchySeq_stepApprox_fixed",
+  "PhysProof.ProjectionValuedMeasure.lintegral_simpleFun_scalarPVMMeasure",
+  "PhysProof.QuantumDarwinism.born_rule_equal_coefficients",
+  "PhysProof.QuantumDarwinism.casBroadcast_holevo",
+  "PhysProof.QuantumDarwinism.envariance_equal_coefficients",
+  "PhysProof.QuantumDarwinism.generic_quantum_darwinism",
+  "PhysProof.QuantumDarwinism.no_broadcast_superposition",
+  "PhysProof.QuantumDarwinism.synergy_I_univ",
+  "PhysProof.SpecialUnitaryGroup.connected",
+  "PhysProof.SpecialUnitaryGroup.liealgebra_dim",
+  "PhysProof.SpecialUnitaryGroup.simply_connected",
+  "PhysProof.SpectralCorrelationDecay.norm_sub_vacuum_le",
+  "PhysProof.SpectralCorrelationDecay.norm_sub_vacuum_pow_nat_le",
+  "PhysProof.UnboundedOperator.AnalyticOrbit.expOrbit_term_deriv_norm_le",
+  "PhysProof.UnboundedOperator.essRange_gapSymbol",
+  "PhysProof.UnitaryBundleLift.NormedTransportAtlas.PathChain.eval_rmul",
+  "PhysProof.UnitaryBundleLift.norm_dysonSecondRev_le",
+  "PhysProof.UnitaryBundleLift.norm_dysonSecond_le",
+  "PhysProof.UnitaryBundleLift.norm_transport_sub_one_le'",
+  "PhysProof.UnitaryBundleLift.prodErr_le_of_le",
+  "PhysProof.UnitaryBundleLift.prodErr_le_of_le'",
+  "PhysProof.UnitaryBundleLift.squareBound_le",
+  "PhysProof.UnitaryBundleLift.transport_const_eq_exp",
+  "PhysProof.WilsonBlockResampling.integrable_balanceIntegrand",
+  "PhysProof.WilsonCovarianceComparison.abs_covarianceIntegrand_le",
+  "PhysProof.WilsonStrongCouplingDecay.four_prefactor_le",
+  "PhysProof.WilsonStrongCouplingDecayGeneral.small_coupling_half_of_le_threshold",
+  "PhysProof.WilsonStrongCouplingDecayGeneral.small_coupling_of_lt_threshold",
+  "PhysProof.antiSelfDual_is_yangMills",
+  "PhysProof.atoms_form_crystals",
+  "PhysProof.bargmann_hall_wightman_extension_axiom",
+  "PhysProof.bianchi_identity",
+  "PhysProof.bisectNth_converges_to_ith_of_sturm_enum",
+  "PhysProof.born_rule_preserved",
+  "PhysProof.card_filter_lt_mu_eq",
+  "PhysProof.concentrationBadSetN_measure_bound",
+  "PhysProof.connectedCorrelation_excited_subspace",
+  "PhysProof.continuous_iInf_sphere_of_jointly_continuous",
+  "PhysProof.continuous_iSup_sphere_of_jointly_continuous",
+  "PhysProof.coordPolynomialFunction_uniform_relu_approximable",
+  "PhysProof.coordPolynomialFunction_uniform_relu_approximable_K_empty",
+  "PhysProof.coordPolynomialFunction_uniform_relu_approximable_affine",
+  "PhysProof.coordPolynomialFunction_uniform_relu_approximable_affine_subcase",
+  "PhysProof.coordPolynomialFunction_uniform_relu_approximable_k0",
+  "PhysProof.coordPolynomialFunction_uniform_relu_approximable_n1",
+  "PhysProof.coordPolynomialFunction_uniform_relu_approximable_zero",
+  "PhysProof.coordSubalgebra_separatesPoints_of_pos",
+  "PhysProof.cpt_preserves_mass_gap",
+  "PhysProof.cpt_preserves_mass_gap_of_conjPVM_fixed",
+  "PhysProof.cpt_preserves_mass_gap_of_pvm_commutes",
+  "PhysProof.cpt_translation_inner_product",
+  "PhysProof.encodeBitmap_byte0_div4_pos",
+  "PhysProof.exists_yarotsky_precision",
+  "PhysProof.finite_lattice_gap_decidable",
+  "PhysProof.first_variation_by_parts",
+  "PhysProof.first_variation_formula",
+  "PhysProof.fourthHaarMoment_ne_zero",
+  "PhysProof.fourthHaarMoment_pos",
+  "PhysProof.gaussian_quadForm_integral_le",
+  "PhysProof.givensRotation_det",
+  "PhysProof.gribov_hypothesis_is_necessary",
+  "PhysProof.haarKurtosis_ne_gaussian",
+  "PhysProof.hamilton_eulerLagrange_equiv",
+  "PhysProof.hermitian_middle_eigenvalues_sum_continuous",
+  "PhysProof.highest_weight_classification",
+  "PhysProof.hille_yosida_reverse",
+  "PhysProof.hydrogen_hamiltonian_selfadjoint",
+  "PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional",
+  "PhysProof.jost_point_total_reflection_axiom",
+  "PhysProof.kernel_eval_ae_zero",
+  "PhysProof.lattice_massGap_pos",
+  "PhysProof.logSobolev_implies_spectral_gap",
+  "PhysProof.mathlib_debt_spectralMeasure_vanishes_off_spectrum",
+  "PhysProof.maxwellBianchi",
+  "PhysProof.multivariate_UAT_relu_mlp_certified",
+  "PhysProof.multivariate_continuous_to_shallow_relu_uat_axiom",
+  "PhysProof.neural_certified_gap_detection",
+  "PhysProof.neural_extends_bf_gap_detection_unconditional",
+  "PhysProof.os_reconstruction_with_mass_gap",
+  "PhysProof.polyEvalBound_pointwise",
+  "PhysProof.relu_squaring_of_yarotsky_k0",
+  "PhysProof.relu_squaring_of_yarotsky_k1",
+  "PhysProof.rotation_symmetry_implies_angular_momentum_conservation",
+  "PhysProof.scanBody_wideTape_extract",
+  "PhysProof.selfDual_is_yangMills",
+  "PhysProof.spectral_gap_hierarchy_unconditional",
+  "PhysProof.spectral_gap_implies_exponential_decay",
+  "PhysProof.ssh_has_band_gap",
+  "PhysProof.stones_theorem_bijection_nontrivial_axiom",
+  "PhysProof.superk_epi0_excludes_minimalSU5_region",
+  "PhysProof.superk_nuK_excludes_minimalSU5_region",
+  "PhysProof.transferMatrix_eigenvalue_gap",
+  "PhysProof.transferMatrix_largestEigenvalue_pos",
+  "PhysProof.transferMatrix_secondEigenvalue_pos",
+  "PhysProof.truncation_eigenvalue_upper_bound",
+  "PhysProof.uniformPLApprox_at_last_inner_knot",
+  "PhysProof.uniformPLApprox_eq_active_sum_on_subinterval",
+  "PhysProof.universal_approximation_certified",
+  "PhysProof.universal_approximation_certified_unconditional",
+  "PhysProof.universal_approximation_certified_unconditional.universal_approximation_certified_unconditional_general",
+  "PhysProof.wilsonAction_continuum_limit",
+  "TopologicalGroup.isCartanSubalgebra_complexifiedTorusSubalgebra",
+  "TrianglePattern.triangleFamily_sameRole_commonRole_heq",
+  "_private.PhysProof.Algebra.LieGroup.MatrixLieGroup.0.PhysProof.SpecialUnitaryGroup.su_n_simply_connected_axiom",
+  "_private.PhysProof.Algebra.LieGroup.SOConnectivity.0.PhysProof.givens_mul_preserves_col0",
+  "_private.PhysProof.Algebra.LieGroup.SOConnectivity.0.PhysProof.psu_simple_axiom",
+  "_private.PhysProof.Algebra.LieGroup.SOConnectivity.0.PhysProof.so3_conjugate_to_givens12",
+  "_private.PhysProof.Algebra.LieGroup.SOConnectivity.0.PhysProof.so3_pi_from_half_turn",
+  "_private.PhysProof.Algebra.LieGroup.SOConnectivity.0.PhysProof.so_connected",
+  "_private.PhysProof.Algebra.LieGroup.SOConnectivity.0.PhysProof.son_simple_axiom",
+  "_private.PhysProof.Algebra.LieGroup.SpecialOrthogonalGroup.0.PhysProof.SpecialOrthogonalGroup.surj_of_trace_neg1_case11",
+  "_private.PhysProof.Algebra.LieGroup.SpecialOrthogonalGroup.0.PhysProof.SpecialOrthogonalGroup.surj_of_trace_neg1_case22",
+  "_private.PhysProof.Analysis.Measure.MinlosConcentration.0.PhysProof.joint_kernel_bound_finite",
+  "_private.PhysProof.Analysis.Measure.MinlosConcentration.0.PhysProof.tail_bound_uniform",
+  "_private.PhysProof.Analysis.Measure.MinlosSupport.0.PhysProof.cexp_neg_sq_integrable_prob'",
+  "_private.PhysProof.Analysis.Measure.MinlosSupport.0.PhysProof.exp_neg_sq_integrable_prob'",
+  "_private.PhysProof.Analysis.Measure.MinlosSupport.0.PhysProof.mul_exp_neg_le_one'",
+  "_private.PhysProof.Analysis.PerronFrobenius.0.PhysProof.Analysis.eigenvalue_le_norm",
+  "_private.PhysProof.Analysis.PerronFrobenius.0.PhysProof.Analysis.norm_sub_smul_sq_le",
+  "_private.PhysProof.Analysis.SpectralGap.CorrelationDecay.0.PhysProof.eq_zero_of_le_mul_exp_neg_div",
+  "_private.PhysProof.Foundations.ItFromBit.GapCorrectnessStructure.0.PhysProof.scanBody_prefix_step",
+  "_private.PhysProof.Physics.Classical.Hamiltonian.0.PhysProof.exists_subgradient",
+  "_private.PhysProof.Physics.Classical.Hamiltonian.0.PhysProof.legendreTransform_bddAbove",
+  "_private.PhysProof.Physics.CondensedMatter.BandGap.0.PhysProof.ssh1_eigenvalue_ge_t",
+  "_private.PhysProof.Physics.CondensedMatter.BandGap.0.PhysProof.ssh1_eigenvalue_not_in_Ioo",
+  "_private.PhysProof.Physics.CondensedMatter.BandGap.0.PhysProof.ssh_entry_01",
+  "_private.PhysProof.Physics.CondensedMatter.BandGap.0.PhysProof.ssh_entry_12",
+  "_private.PhysProof.Physics.QFT.Axioms.PoincareGroup.0.PhysProof.orthochronous_mul",
+  "_private.PhysProof.Targets.MassGapFromLattice.0.PhysProof.transferMatrix_contraction_axiom",
+  "_private.PhysProof.Targets.SpectralGapUndecidability.0.PhysProof.finite_lattice_gap_decidable_axiom",
+  "_private.PhysProof.ThirdParty.DeepMind.GaugePiThree.NullhomotopicSubgroup.0.Papers.arxiv_2502_16151.exists_smooth_nullhomotopy_of_collar",
+  "_private.PhysProof.ThirdParty.DeepMind.PaperLib.Analysis.UnboundedOperator.SelfAdjointExtensions.0.LinearPMap.cayleyGraph_singleValued",
+  "_private.PhysProof.ThirdParty.DeepMind.PaperLib.Geometry.Lorentzian.LocalConeChart.0.Lorentzian.flatCone_perturbation_bounds",
+  "_private.PhysProof.ThirdParty.DeepMind.PaperLib.InformationTheory.QuantumEntropy.SandwichedRenyi.0.Matrix.beigi_right_bound",
+  "fourthHaarMoment_pos"
+]
+
+private def checkNolintAndUnderscoreHypsConfined : MetaM Unit := do
+  let env ← getEnv
+  let mut nolints : Array (String × Array String) := #[]
+  let mut cands : Array (Name × TheoremVal) := #[]
+  for idx in [:env.header.moduleNames.size] do
+    let modName := env.header.moduleNames[idx]!
+    if modName.getRoot == `PhysProof then
+      let mdata := env.header.moduleData[idx]!
+      for ci in mdata.constants do
+        let n := ci.name
+        if let some arr := Batteries.Tactic.Lint.nolintAttr.getParam? env n then
+          if !arr.isEmpty then
+            nolints := nolints.push (n.toString, (arr.map Name.toString).qsort (· < ·))
+        if let .thmInfo val := ci then
+          if hasCandidateUnderscoreOrAnon val.type then
+            cands := cands.push (n, val)
+  for (n, ci) in env.constants.map₂ do
+    if let some arr := Batteries.Tactic.Lint.nolintAttr.getParam? env n then
+      if !arr.isEmpty then
+        nolints := nolints.push (n.toString, (arr.map Name.toString).qsort (· < ·))
+    if let .thmInfo val := ci then
+      if hasCandidateUnderscoreOrAnon val.type then
+        cands := cands.push (n, val)
+  let mut forbiddenNolints : Array String := #[]
+  for (ns, ls) in nolints do
+    if ls.contains "unusedPhysicsHyp" || ls.contains "universeBumpWitness" then
+      forbiddenNolints := forbiddenNolints.push s!"{ns} -> {ls}"
+  unless forbiddenNolints.isEmpty do
+    throwError "assert_nolint_and_underscore_hyps_confined failed: forbidden @[nolint] on \
+      unusedPhysicsHyp/universeBumpWitness: {forbiddenNolints.toList}"
+  let sortedNolints := nolints.qsort (fun a b => a.1 < b.1)
+  let sortedPinnedNolints :=
+    (pinnedNolintDecls.map fun (ns, ls) => (ns, ls.qsort (· < ·))).qsort (fun a b => a.1 < b.1)
+  unless sortedNolints == sortedPinnedNolints do
+    let unpinnedNolints := sortedNolints.filter (fun p => !sortedPinnedNolints.contains p)
+    let staleNolints := sortedPinnedNolints.filter (fun p => !sortedNolints.contains p)
+    throwError "assert_nolint_and_underscore_hyps_confined failed: @[nolint] mismatch \
+      (found {sortedNolints.size}, pinned {sortedPinnedNolints.size}) — \
+      unpinned: {unpinnedNolints.toList}; stale: {staleNolints.toList}"
+  let mut underscoreFound : Array String := #[]
+  let mut anonUnusedFound : Array String := #[]
+  for (n, val) in cands do
+    if ← Batteries.Tactic.Lint.isAutoDecl n then continue
+    if val.value.hasSorry then continue
+    let k := val.type.getNumHeadForalls
+    let tyBinders := headForallBinders val.type k
+    let (hasU, hasA) ← forallBoundedTelescope val.type (some k) fun xs _ => do
+      let mut uFound := false
+      let mut aFound := false
+      for i in [:xs.size] do
+        let (bn, bi) := tyBinders[i]!
+        if bi.isExplicit then
+          let d ← xs[i]!.fvarId!.getDecl
+          let clean := bn.eraseMacroScopes
+          if !bn.hasMacroScopes && !clean.isAnonymous && clean.toString.startsWith "_" then
+            if ← isProp d.type then uFound := true
+          else if isStaticAnonBinder bn then
+            if ← isProp d.type then aFound := true
+      return (uFound, aFound)
+    if hasU then underscoreFound := underscoreFound.push n.toString
+    if hasA then
+      let isUnusedA ← lambdaBoundedTelescopePastLets val.value k #[] fun xs body => do
+        let concl ← instantiateForall val.type xs
+        let dead := hasDeadBinding body
+        let essBody := if dead then collectEssentialFVars body else {}
+        for i in [:xs.size] do
+          let (bn, bi) := tyBinders[i]!
+          if bi.isExplicit && isStaticAnonBinder bn then
+            let x := xs[i]!
+            let d ← x.fvarId!.getDecl
+            if ← isProp d.type then
+              let usedInBody :=
+                (if dead then essBody.contains x.fvarId! else body.containsFVar x.fvarId!) ||
+                usedEssentially concl x.fvarId!
+              let mut usedInLater := false
+              for j in [i + 1 : xs.size] do
+                let ld ← xs[j]!.fvarId!.getDecl
+                if usedEssentially ld.type x.fvarId! then usedInLater := true
+              if !usedInBody && !usedInLater then
+                return true
+        return false
+      if isUnusedA then anonUnusedFound := anonUnusedFound.push n.toString
+  let sortedUnder := underscoreFound.qsort (· < ·)
+  let sortedPinnedUnder := pinnedUnderscorePropHypDecls.qsort (· < ·)
+  unless sortedUnder == sortedPinnedUnder do
+    let unpinnedUnder := sortedUnder.filter (fun s => !sortedPinnedUnder.contains s)
+    let staleUnder := sortedPinnedUnder.filter (fun s => !sortedUnder.contains s)
+    throwError "assert_nolint_and_underscore_hyps_confined failed: `_`-prefixed explicit Prop \
+      hypothesis mismatch (found {sortedUnder.size}, pinned {sortedPinnedUnder.size}) — \
+      unpinned: {unpinnedUnder.toList}; stale: {staleUnder.toList}"
+  let sortedAnon := anonUnusedFound.qsort (· < ·)
+  let sortedPinnedAnon := pinnedUnusedAnonPropHypDecls.qsort (· < ·)
+  unless sortedAnon == sortedPinnedAnon do
+    let unpinnedAnon := sortedAnon.filter (fun s => !sortedPinnedAnon.contains s)
+    let staleAnon := sortedPinnedAnon.filter (fun s => !sortedAnon.contains s)
+    throwError "assert_nolint_and_underscore_hyps_confined failed: unused static anonymous \
+      `(_ : P)` hypothesis mismatch (found {sortedAnon.size}, pinned {sortedPinnedAnon.size}) — \
+      unpinned: {unpinnedAnon.toList}; stale: {staleAnon.toList}"
+
+elab "assert_nolint_and_underscore_hyps_confined" : command =>
+  Elab.Command.liftTermElabM checkNolintAndUnderscoreHypsConfined
 
 end PhysProof.Linter

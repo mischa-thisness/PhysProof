@@ -6,7 +6,7 @@ Every claim in **PhysProof** (`mischa-thisness/PhysProof`, Layer 6) separates wh
 
 | Component | Scope | Automated Verification Gate |
 | :--- | :--- | :--- |
-| **Lean 4 Kernel & GMP** | `leanprover/lean4:v4.36.0` (`lean-toolchain`), Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, `TauCeti` `v4.36.0`, `PhysProofISA` & `PhysProofSoC` (`physproof-system` `v0.6.0`) | `lake build PhysProof` (offloaded to Google Colab High-RAM via `physproof-colab`) |
+| **Lean 4 Kernel & GMP** | `leanprover/lean4:v4.36.0` (`lean-toolchain`), Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, `TauCeti` `v4.36.0`, `PhysProofISA` & `PhysProofSoC` (`physproof-system` `v0.7.0` companion; pinned `isa/`+`silicon/` rev `1a09ef11`) | `lake build PhysProof` (offloaded to Google Colab High-RAM via `physproof-colab`) |
 | **Standard Logic Axioms** | `{propext, Classical.choice, Quot.sound}` only for all `kernel_pure` theorems (`235+` `assert_pure_kernel` guards) | `PhysProof/Validation/RootGates.lean` (`assert_pure_kernel`, `verify_all_phys_tier_kernel_pure`) |
 | **Independent Rust Kernel (`nanoda_lib 0.4.33`)** | Exported featured Layer-6 proof closures via Lean `v4.36.0` built-in `bin/leanexport` (emitting `format.version = "3.1.0"` NDJSON) checked independently in native Rust and in-browser Wasm32 (`https://physproof.thisness.us/#verify`) | `physproof-live` `kernel.wasm` & CI closure check |
 
@@ -25,7 +25,7 @@ PhysProof enforces **typed `sorry` / explicit axiom quarantine over weakened the
 
 ## 3. Compiler & Kernel Escape-Hatch Ratchet
 
-All project `.lean` files (`PhysProof.lean` and `PhysProof/**/*.lean`) are audited by the nesting-aware Lean 4 lexer in `physproof-live/scripts/check_lean_hygiene.py` (ignoring block/line comments, string literals, backtick `Name` literals, and `@[aesop ... unsafe ...]` tactic-priority annotations):
+All project `.lean` files (`PhysProof.lean`, `PhysProof/**/*.lean`, `vendor/**/*.lean`, and `lakefile.*`) are audited by the nesting-aware Lean 4 lexer in `physproof-live/scripts/check_lean_hygiene.py --vendor-audit` (enforced as a blocking PR CI gate in `.github/workflows/hygiene-gate.yml`, ignoring block/line comments, string literals, backtick `Name` literals, and narrowly scoped `@[aesop ... unsafe ...]` tactic-priority clauses):
 
 | Escape Hatch | Pinned Ceiling | Enforcement Gate |
 | :--- | :---: | :--- |
@@ -35,7 +35,9 @@ All project `.lean` files (`PhysProof.lean` and `PhysProof/**/*.lean`) are audit
 | Lean `unsafe` declarations / modifiers | **0** | `check_lean_hygiene.py` (`escape_hatch`) |
 | `debug.skipKernelTC` / `skipKernelTC` | **0** | `check_lean_hygiene.py` (`escape_hatch`) |
 | `trustedArith` | **0** | `check_lean_hygiene.py` (`escape_hatch`) |
-| `native_decide` (`Lean.ofReduceBool`) | **24** (strictly pinned per file across 6 `GapCorrectness*` files; ratchets down only) | `check_lean_hygiene.py` (`unpinned_native_decide`) + `assert_native_axiom_count` (`PhysProof/Util/AssertNativeCount.lean`) |
+| `bv_decide` / direct `Lean.ofReduceBool` / `Lean.ofReduceNat` / `Lean.trustCompiler` | **0** | `check_lean_hygiene.py` (`escape_hatch`) + `assert_native_axioms_confined` (`PhysProof/Axioms/LiveAxiomInventory.lean`) |
+| `addDeclCore` / `doCheck := false` / `setEnv` / `sorryAx` / non-TCB `modifyEnv` / non-TCB `run_elab`/`initialize`/`IO.` | **0** | `check_lean_hygiene.py` (`escape_hatch`, `non_tcb_meta_io`) |
+| `native_decide` (`Lean.ofReduceBool` generated auxiliaries) | **24** (strictly pinned per file across 6 `GapCorrectness*` files; ratchets down only) | `check_lean_hygiene.py` (`unpinned_native_decide`) + `assert_native_axioms_confined` + `assert_native_axiom_count` (`PhysProof/Util/AssertNativeCount.lean`) |
 
 Pinned `native_decide` allowlist (all isolated to `PhysProof/Foundations/ItFromBit/`):
 - `GapCorrectnessComputation.lean`: `<= 2`
@@ -47,7 +49,7 @@ Pinned `native_decide` allowlist (all isolated to `PhysProof/Foundations/ItFromB
 
 ## 4. Semantic Honesty Linters & Provenance Gates
 
-- **8 Root Linters (`PhysProof/Linter.lean` + `PhysProof/Validation/RootGates.lean`):** `7` zero-error linters (`vacuousDecl`, `sorryInDef`, `barePropField`, `impossibleInstance`, `synTaut`, `checkUnivs`, `universeBumpWitness`) plus `1` two-sided pinned-baseline linter (`unusedPhysicsHyp`, ratcheting down as statements are strengthened).
+- **8 Root Linters & Anti-Goodhart Confinement (`PhysProof/Linter.lean` + `PhysProof/Validation/RootGates.lean`):** `7` zero-error linters (`vacuousDecl` including syntactic tautologies `a = a`, explicit `P → P`, `False → P`, and `∃ x, x = x`, with strict field-only `isNolintedFieldProjection`; `sorryInDef`; `barePropField`; `impossibleInstance`; `synTaut`; `checkUnivs`; `universeBumpWitness`), `1` two-sided pinned-baseline linter (`unusedPhysicsHyp` reading `val.type` binder names with DAG-memoized `usedEssentially` closing single- and multi-arg dead `have _ := h` / `.letE` / `let`-before-`intro` discards, ratcheting down as statements are strengthened), plus unsuppressable `assert_nolint_and_underscore_hyps_confined` (pinning exact `18` `@[nolint]`, `176` `_`-prefixed explicit `Prop` theorem binders, and `14` unused anonymous/macro explicit `Prop` binders) and `assert_native_axioms_confined` (pinning `24` generated native axioms strictly to `6` `GapCorrectness*` files and `0` `bv_decide`/direct compiler-trust refs).
 - **Premise & Unconditional Probes:** `#probe_headline_premises` (`0F5X` non-trivial witnesses in `TagRegistry.lean`) and `#probe_unconditional` (`#guard_msgs` pinned).
 - **Licensing & Third-Party Isolation:** Repository is `CC0-1.0`; all third-party Apache-2.0 files live under `PhysProof/ThirdParty/` (or annotated files) and are locked in `LICENSES/third-party-manifest.json`; `vendor/` trees (`vendor/lean-quantuminfo/` MIT; optional `vendor/elliptic-pde/` Apache-2.0) are audited for zero escape hatches, zero PII, and strict sub-license parity via `check_lean_hygiene.py --vendor-audit` + `physproof-live/scripts/verify_dossiers.py` (12-Gate offline provenance verifier).
 - **Explicit Out-of-Kernel Infrastructure:** Google Colab High-RAM build runners, GitHub Actions `sync-corpus` CI, and Cloudflare Workers/R2 observatory hosting (`physproof-live`) are publication/telemetry transport only; none can alter Lean's kernel verdict or independent `nanoda_lib` Wasm checks.

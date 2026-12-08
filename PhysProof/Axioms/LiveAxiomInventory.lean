@@ -7,7 +7,7 @@ import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.AssertNativeCount
 import PhysProof.Util.ProjectScope
 
-/-! Complete Live Axiom Inventory — Kernel-checked partition of all 79 live project axioms (13 Mathlib debt, 54 frontier research, 12 unlisted) and 0 vendored axioms. -/
+/-! Complete Live Axiom Inventory — Kernel-checked partition of all 79 live project axioms (13 Mathlib debt, 54 frontier research, 12 unlisted), 0 vendored axioms, and 24 confined native-evaluation axioms. -/
 
 namespace PhysProof.Axioms
 
@@ -329,6 +329,80 @@ elab "assert_vendored_axiom_inventory_matches_env" : command => do
     Lean.throwError
       m!"assert_vendored_axiom_inventory_matches_env failed: `vendoredLiveAxiomItems` lists \
        name(s) that are not axioms of a vendored module in this environment: {stale}"
+
+def pinnedNativeAxiomCounts : Array (Lean.Name × Nat) := #[
+  (`PhysProof.Foundations.ItFromBit.GapCorrectnessComputation, 2),
+  (`PhysProof.Foundations.ItFromBit.GapCorrectnessFrames, 5),
+  (`PhysProof.Foundations.ItFromBit.GapCorrectnessStructureNative, 7),
+  (`PhysProof.Foundations.ItFromBit.GapCorrectnessStructurePhase6, 1),
+  (`PhysProof.Foundations.ItFromBit.GapCorrectnessStructurePhases14, 1),
+  (`PhysProof.Foundations.ItFromBit.GapCorrectnessStructureScanBody, 8)
+]
+
+private def isBvDecideNativeAxiom (n : Lean.Name) : Bool :=
+  match n.components.reverse with
+  | _ :: tactic :: native :: _ => native == `_native && tactic == `bv_decide
+  | _ => false
+
+private def directCompilerTrustConsts : List Lean.Name :=
+  [`Lean.ofReduceBool, `Lean.ofReduceNat, `Lean.trustCompiler]
+
+private def exprUsesDirectCompilerTrust (e : Lean.Expr) : Bool :=
+  e.getUsedConstants.any fun c => directCompilerTrustConsts.contains c
+
+elab "assert_native_axioms_confined" : command => do
+  let env ← Lean.getEnv
+  let mut nativeByMod : Std.HashMap Lean.Name Nat := {}
+  let mut nativeTotal : Nat := 0
+  let mut bvNativeFound : Array Lean.Name := #[]
+  let mut directTrustFound : Array Lean.Name := #[]
+  let checkConst := fun (modName : Lean.Name) (n : Lean.Name) (ci : Lean.ConstantInfo) =>
+    (let direct :=
+      exprUsesDirectCompilerTrust ci.type ||
+      ((ci.value? (allowOpaque := true)).map exprUsesDirectCompilerTrust |>.getD false)
+     let isGen :=
+      match ci with
+      | .axiomInfo _ => PhysProof.NativeCount.isGeneratedNativeAxiom env n
+      | _ => false
+     (direct, isGen, isGen && isBvDecideNativeAxiom n, modName))
+  for idx in [:env.header.moduleNames.size] do
+    let modName := env.header.moduleNames[idx]!
+    if PhysProof.ProjectScope.projectModuleRoots.contains modName.getRoot then
+      let mdata := env.header.moduleData[idx]!
+      for ci in mdata.constants do
+        let (direct, isGen, isBv, m) := checkConst modName ci.name ci
+        if direct then
+          directTrustFound := directTrustFound.push ci.name
+        if isGen then
+          nativeTotal := nativeTotal + 1
+          nativeByMod := nativeByMod.insert m ((nativeByMod[m]?.getD 0) + 1)
+          if isBv then
+            bvNativeFound := bvNativeFound.push ci.name
+  for (n, ci) in env.constants.map₂ do
+    let (direct, isGen, isBv, m) := checkConst env.header.mainModule n ci
+    if direct then
+      directTrustFound := directTrustFound.push n
+    if isGen then
+      nativeTotal := nativeTotal + 1
+      nativeByMod := nativeByMod.insert m ((nativeByMod[m]?.getD 0) + 1)
+      if isBv then
+        bvNativeFound := bvNativeFound.push n
+  unless bvNativeFound.isEmpty do
+    Lean.throwError
+      m!"assert_native_axioms_confined failed: forbidden `bv_decide` native axiom(s) found: \
+       {bvNativeFound.toList}"
+  unless directTrustFound.isEmpty do
+    Lean.throwError
+      m!"assert_native_axioms_confined failed: forbidden direct compiler-trust constant \
+       reference (`Lean.ofReduceBool`/`Lean.ofReduceNat`/`Lean.trustCompiler`) in: \
+       {directTrustFound.toList}"
+  let foundPairs := nativeByMod.toArray.qsort (fun a b => a.1.toString < b.1.toString)
+  let pinnedPairs := pinnedNativeAxiomCounts.qsort (fun a b => a.1.toString < b.1.toString)
+  let pinnedTotal := pinnedPairs.foldl (fun acc p => acc + p.2) 0
+  unless foundPairs == pinnedPairs && nativeTotal == pinnedTotal do
+    Lean.throwError
+      m!"assert_native_axioms_confined failed: generated native axioms (total={nativeTotal}, \
+       pinned={pinnedTotal}) drifted — found: {foundPairs.toList}; pinned: {pinnedPairs.toList}"
 
 assert_imported_axioms_in_live_inventory
 

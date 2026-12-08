@@ -240,13 +240,19 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
 
 /--
-error: -- Found 19 errors in 63510 declarations (plus 49704 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 28 errors in 63533 declarations (plus 49739 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
 This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
+-- PhysProof.Analysis.CoulombForm.Variational.Electrostatic
+#check @PhysProof.CoulombAtom.sorted_pairPotential_lower /- completed theorem does not use explicit Prop hypothesis/hypotheses: `h0` -/
+
+-- PhysProof.Analysis.UnboundedOperator.PVMIntegration
+#check @PhysProof.ProjectionValuedMeasure.weighted_stepFun_L2_convergence_continuous /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hC`, `hf` -/
+
 -- PhysProof.Analysis.UnboundedOperator.StonesTheorem
-#check @PhysProof.spectralGenerator_extends_borel /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hG` -/
+#check @PhysProof.spectralGenerator_extends_borel /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hE`, `hG` -/
 
 -- PhysProof.Foundations.ComputableAnalysis.NeuralApproximation
 #check PhysProof.neural_certified_gap_detection /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hn` -/
@@ -272,6 +278,9 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 -- PhysProof.Geometry.FiberBundle.Curvature
 #check @PhysProof.CurvatureForm.is_horizontal /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hv` -/
 
+-- PhysProof.Geometry.FiberBundle.MatrixHorizontalLift
+#check @PhysProof.MatrixHorizontalLift.restSchedule_hasDerivAt /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hT` -/
+
 -- PhysProof.Physics.Classical.YangMillsClassical
 #check @PhysProof.yangMillsAction_gauge_invariant /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hAdDeriv` -/
 
@@ -283,6 +292,15 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 -- PhysProof.Physics.QFT.Constructive.WickRotation
 #check PhysProof.schwinger_two_point_decay /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hΔ` -/
 
+-- PhysProof.Physics.QFT.FreeField.FreeScalarFutureTubeCorrelation
+#check PhysProof.FreeScalarFutureTubeCorrelation.massive_energy_le /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hm` -/
+
+-- PhysProof.Physics.QFT.FreeField.FreeScalarJointAnalyticity
+#check @PhysProof.FreeScalarJointAnalyticity.cauchyKernel1D_eq_geom_inv /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hh` -/
+
+-- PhysProof.Physics.QFT.FreeField.MassShellSpectrum
+#check PhysProof.MassShellSpectrum.invariantMass_lower_bound /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hm` -/
+
 -- PhysProof.Physics.Quantum.BekensteinBound
 #check PhysProof.bekenstein_constrains_spectrum /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hR`, `hE` -/
 #check PhysProof.bekenstein_bounds_finiteSpectrum /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hR`, `hE` -/
@@ -293,8 +311,13 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 -- PhysProof.Targets.HolographicEntropy
 #check PhysProof.HolographicEntropy.rt_subadditivity /- completed theorem does not use explicit Prop hypothesis/hypotheses: `haA`, `haB` -/
 
--- PhysProof.Targets.MassGapFromLattice
-#check @PhysProof.wilsonAction_continuum_limit /- completed theorem does not use explicit Prop hypothesis/hypotheses: `ha` -/
+-- PhysProof.ThirdParty.DeepMind.PaperLib.Topology.LocallyCompactGroupLie.Basic
+#check @TopologicalGroup.contMDiff_openSubgroup_subtypeVal /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hG` -/
+
+-- PhysProof.Validation.ParticlePhysics.HydrogenRecoilTest
+#check @PhysProof.hrecoil_w6_omitted_budget_and_widening_matches_derived /- completed theorem does not use explicit Prop hypothesis/hypotheses: `h26` -/
+#check @PhysProof.hrecoil_w30_three_stage_experimental_bohr_miss_and_dirac_shift_matches_derived /- completed theorem does not use explicit Prop hypothesis/hypotheses: `h26` -/
+#check @PhysProof.hrecoil_w34_dirac_casc_matches_derived /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hr` -/
 -/
 #guard_msgs (whitespace := lax) in
 #lint only unusedPhysicsHyp in PhysProof
@@ -402,6 +425,8 @@ PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
 
 assert_live_axiom_inventory_matches_env
 assert_vendored_axiom_inventory_matches_env
+assert_native_axioms_confined
+assert_nolint_and_underscore_hyps_confined
 
 assert_phys_tags_unique
 verify_all_phys_tier_kernel_pure
