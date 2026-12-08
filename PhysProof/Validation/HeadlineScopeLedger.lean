@@ -22,9 +22,12 @@ import PhysProof.Physics.Classical.Symplectic.Integrators
 import PhysProof.Physics.Classical.Symplectic.ShadowHamiltonian
 import PhysProof.Physics.Classical.DiscreteMechanics.DiscreteNoether
 import PhysProof.Targets.NeuralControl.DuffingCert.Theorem
+import PhysProof.Targets.NeuralControl.SDPCrown.EllipsoidTheory
+import PhysProof.Foundations.QuantumCrypto.AuthenticatedPAComposition
+import PhysProof.Analysis.SpectralTheory.CompactFredholmBridge
 import PhysProof.Validation.RawData.BellBridge
 
-/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 35 pillar headline theorems (`whole=13, clauses=3, conditional_on=1, toy_model=18`). -/
+/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 38 pillar headline theorems (`whole=15, clauses=4, conditional_on=1, toy_model=18`). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "yang-mills")
@@ -298,6 +301,27 @@ headline_scope PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violat
   (grade := whole)
   (axioms := [])
 
+headline_scope PhysProof.NeuralControl.SDPCrown.sdpCrown_ball_lb
+  (pillar := "symplectic")
+  (source := "Chiu et al. (2025), arXiv:2506.06665, Thm. 4.1: SDP-CROWN l2-ball inter-neuron \
+    ReLU lower bound with single dual scalar lambda > 0.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.Foundations.QuantumCrypto.authenticated_pa_composable_security
+  (pillar := "quantum-info")
+  (source := "Authenticated privacy amplification (cf. FVQKD arXiv:2610.30645): 2-universal \
+    LHL + PP-0028 wcMac61 (1/P61) in diagonal MState TrDist; not full BB84.")
+  (grade := clauses "PA + wcMac61 auth in diagonal MState; no BB84 or Q-H_min")
+  (axioms := [])
+
+headline_scope PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
+  (pillar := "analysis")
+  (source := "Evans Appendix D Thm. 5 via alejandro-soto-franco/EllipticPDE (arXiv:2609.32561): \
+    full 5-part Riesz-Fredholm alternative for Hilbert-Schmidt operators on complex Hilbert spaces.")
+  (grade := whole)
+  (axioms := [])
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -359,7 +383,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 35
+assert_headline_scope_count 38
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

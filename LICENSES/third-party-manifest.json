@@ -12,6 +12,16 @@
       "copyright": "Copyright (c) 2024 Alex Meiburg",
       "file_count": 53,
       "notes": "Vendored 53-file transitive closure (ClassicalInfo/ and QuantumInfo/) from Lean v4.36.0 compatibility rev; local adaptations retire sandwichedRenyiEntropy_DPI_ax and discharge 7 vendored sorrys."
+    },
+    {
+      "path": "vendor/elliptic-pde/",
+      "upstream_repo": "https://github.com/alejandro-soto-franco/EllipticPDE",
+      "upstream_commit": "216a5e796a8296878a5fe70b9bb4cfa4d0ea6538",
+      "license": "Apache-2.0",
+      "license_file": "vendor/elliptic-pde/LICENSE",
+      "copyright": "Copyright (c) 2026 Alejandro Soto Franco",
+      "file_count": 41,
+      "notes": "Vendored 41-file pure Apache-2.0 zero-MIT transitive slice (A1c) excluding EllipticPdes/Brouwer/ (MIT); compact operators, Fredholm alternative, compact spectrum, Lax-Milgram/Garding forms, H1 Sobolev/Poincare, and Rellich-Kondrachov compactness."
     }
   ],
   "protected_files": [

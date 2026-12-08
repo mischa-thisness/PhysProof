@@ -34,6 +34,16 @@ import PhysProof.Physics.Classical.Symplectic.ShadowHamiltonian
 import PhysProof.Physics.Classical.Symplectic.NegativeControls
 import PhysProof.Physics.Classical.DiscreteMechanics.DiscreteNoether
 import PhysProof.Targets.NeuralControl.DuffingCert.Theorem
+import PhysProof.Targets.NeuralControl.KernelReplay.AlphaCrown
+import PhysProof.Targets.NeuralControl.AlphaCrownBridge
+import PhysProof.Targets.NeuralControl.SDPCrown.EllipsoidTheory
+import PhysProof.Targets.NeuralControl.SDPCrown.KernelWitness
+import PhysProof.Foundations.QuantumCrypto.TwoUniversalHash
+import PhysProof.Foundations.QuantumCrypto.ClassicalLHL
+import PhysProof.Foundations.QuantumCrypto.CQTraceDistance
+import PhysProof.Foundations.QuantumCrypto.AuthenticatedPAComposition
+import PhysProof.Analysis.SpectralTheory.CompactFredholmBridge
+import PhysProof.Foundations.Metatheory.TheoremIsoHash
 import PhysProof.Validation.RawData.MicroKernel
 import PhysProof.Validation.RawData.BellBridge
 
@@ -193,6 +203,18 @@ add_to_phys_tag "PP-0035" "Hensen 2015 E4 Bell" PhysProof.Validation.RawData.Bel
 add_to_phys_tier kernel_pure "quantum-info" PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
 add_to_lit_ref DOI "10.1038/nature15759" "Hensen 2015 Fig. 4a" PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
 add_to_lit_ref ARXIV "1510.07233" "Elkouss-Wehner tail" PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
+
+add_to_phys_tag "PP-0036" "SDP-CROWN l2 bound" PhysProof.NeuralControl.SDPCrown.sdpCrown_ball_lb
+add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.SDPCrown.sdpCrown_ball_lb
+add_to_lit_ref ARXIV "2506.06665" "SDP-CROWN Thm. 4.1" PhysProof.NeuralControl.SDPCrown.sdpCrown_ball_lb
+
+add_to_phys_tag "PP-0037" "Auth PA composition" PhysProof.Foundations.QuantumCrypto.authenticated_pa_composable_security
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Foundations.QuantumCrypto.authenticated_pa_composable_security
+add_to_lit_ref ARXIV "2610.30645" "QKD-M1 PA+MAC comp" PhysProof.Foundations.QuantumCrypto.authenticated_pa_composable_security
+
+add_to_phys_tag "PP-0038" "HS Fredholm alt" PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
+add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
+add_to_lit_ref ARXIV "2609.32561" "Evans App D Thm 5" PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
 
 add_to_phys_tag "PP-0101" "Borel spectral" PhysProof.BorelPVM.spectral_theoremB_operator
 add_to_phys_tier kernel_pure "analysis" PhysProof.BorelPVM.spectral_theoremB_operator
@@ -393,6 +415,42 @@ add_to_lit_ref ARXIV "2210.01948" "SAVI Ville stopping" PhysProof.Validation.Raw
 add_to_phys_tag "PP-0152" "LHV win<=3 via Bell" PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_three_via_chsh_pointwise
 add_to_phys_tier kernel_pure "quantum-info" PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_three_via_chsh_pointwise
 add_to_lit_ref DOI "10.1103/PhysRevLett.23.880" "CHSH 1969 pointwise" PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_three_via_chsh_pointwise
+
+add_to_phys_tag "PP-0153" "SDP-CROWN sqrt(n) gap" PhysProof.NeuralControl.SDPCrown.sdpCrown_strictly_tighter_sqrt_n
+add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.SDPCrown.sdpCrown_strictly_tighter_sqrt_n
+add_to_lit_ref ARXIV "2506.06665" "SDP-CROWN Thm. 5.3" PhysProof.NeuralControl.SDPCrown.sdpCrown_strictly_tighter_sqrt_n
+
+add_to_phys_tag "PP-0154" "SDP Thm C.1 ctrl" PhysProof.NeuralControl.SDPCrown.sdpCrown_ext_counterexample_without_crossing_box
+add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.SDPCrown.sdpCrown_ext_counterexample_without_crossing_box
+add_to_lit_ref ARXIV "2506.06665" "Thm. C.1 crossing hyp" PhysProof.NeuralControl.SDPCrown.sdpCrown_ext_counterexample_without_crossing_box
+
+add_to_phys_tag "PP-0155" "SDP witness replay" PhysProof.NeuralControl.SDPCrown.checkRatBallWitness_sound
+add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.SDPCrown.checkRatBallWitness_sound
+add_to_lit_ref ARXIV "2506.06665" "Rational dual replay" PhysProof.NeuralControl.SDPCrown.checkRatBallWitness_sound
+
+add_to_phys_tag "PP-0156" "Alpha-CROWN sound" PhysProof.NeuralControl.affReLUWithAlpha_sound
+add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.affReLUWithAlpha_sound
+add_to_lit_ref ARXIV "2612.06067" "Asymmetric alpha sound" PhysProof.NeuralControl.affReLUWithAlpha_sound
+
+add_to_phys_tag "PP-0157" "wcMac61 2-universal" PhysProof.Foundations.QuantumCrypto.wcMac61_isStronglyTwoUniversal
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Foundations.QuantumCrypto.wcMac61_isStronglyTwoUniversal
+add_to_lit_ref ARXIV "2610.30645" "Mersenne 2-univ MAC" PhysProof.Foundations.QuantumCrypto.wcMac61_isStronglyTwoUniversal
+
+add_to_phys_tag "PP-0158" "Classical LHL" PhysProof.Foundations.QuantumCrypto.classical_leftover_hash_lemma
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Foundations.QuantumCrypto.classical_leftover_hash_lemma
+add_to_lit_ref ARXIV "2610.30645" "H2 collision extractor" PhysProof.Foundations.QuantumCrypto.classical_leftover_hash_lemma
+
+add_to_phys_tag "PP-0159" "CQ trace = TV dist" PhysProof.Foundations.QuantumCrypto.trDistance_ofClassical_eq_tvDist
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Foundations.QuantumCrypto.trDistance_ofClassical_eq_tvDist
+add_to_lit_ref ARXIV "2610.30645" "Diagonal trace norm" PhysProof.Foundations.QuantumCrypto.trDistance_ofClassical_eq_tvDist
+
+add_to_phys_tag "PP-0160" "HS discrete spectrum" PhysProof.Analysis.SpectralTheory.hilbertSchmidt_discrete_spectrum
+add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.SpectralTheory.hilbertSchmidt_discrete_spectrum
+add_to_lit_ref ARXIV "2609.32561" "Evans App D.5 Thm 6" PhysProof.Analysis.SpectralTheory.hilbertSchmidt_discrete_spectrum
+
+add_to_phys_tag "PP-0161" "PISO R-normalizer" PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm
+add_to_phys_tier kernel_pure "bootstrap" PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm
+add_to_lit_ref ARXIV "2611.29603" "8-rule R iso hash" PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm
 
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
@@ -767,6 +825,32 @@ register_nontrivial_witness
   PhysProof.TagRegistry.allPlusLhvModel_corr_ne_zero
   "Dirac all-plus LHV vertex model with E(0,0) = 1 != 0"
 
+theorem wcMac61_forgery_distinct_inputs :
+    (0 : Fin PhysProofISA.ItsCrypto.P61) ≠ (1 : Fin PhysProofISA.ItsCrypto.P61) := by
+  decide
+
+register_nontrivial_witness
+  PhysProof.Foundations.QuantumCrypto.IsTwoUniversal
+  PhysProof.Foundations.QuantumCrypto.wcMac61_isTwoUniversal
+  PhysProof.TagRegistry.wcMac61_forgery_distinct_inputs
+  "strongly 2-universal Mersenne prime P61 Wegman-Carter hash family over distinct inputs 0 != 1"
+
+theorem idComplex_isHilbertSchmidt :
+    PhysProof.Analysis.IsHilbertSchmidt (ContinuousLinearMap.id ℂ ℂ) :=
+  ⟨Unit, (OrthonormalBasis.singleton Unit ℂ).toHilbertBasis, (hasSum_fintype _).summable⟩
+
+theorem idComplex_apply_one_ne_zero : ContinuousLinearMap.id ℂ ℂ 1 ≠ 0 :=
+  one_ne_zero
+
+register_nontrivial_witness
+  PhysProof.Analysis.IsHilbertSchmidt
+  PhysProof.TagRegistry.idComplex_isHilbertSchmidt
+  PhysProof.TagRegistry.idComplex_apply_one_ne_zero
+  "1D identity operator on C is Hilbert-Schmidt with id(1) = 1 != 0"
+
+assert_pure_kernel wcMac61_forgery_distinct_inputs
+assert_pure_kernel idComplex_isHilbertSchmidt
+assert_pure_kernel idComplex_apply_one_ne_zero
 assert_pure_kernel allPlusLhvModel_corr_ne_zero
 assert_pure_kernel duffingDomainOrigin_mem
 assert_pure_kernel duffingDomain_hi_ne_zero
@@ -826,5 +910,8 @@ assert_premises_not_refutable PhysProof.Symplectic.verletHO_energy_bounded_all_t
 assert_premises_not_refutable PhysProof.DiscreteMechanics.discrete_noether_telescoping
 assert_premises_not_refutable PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
 assert_premises_not_refutable PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
+assert_premises_not_refutable PhysProof.NeuralControl.SDPCrown.sdpCrown_ball_lb
+assert_premises_not_refutable PhysProof.Foundations.QuantumCrypto.authenticated_pa_composable_security
+assert_premises_not_refutable PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
 
 end PhysProof.TagRegistry

@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://physproof.thisness.us/"><img src="https://img.shields.io/badge/Live_Observatory-physproof.thisness.us-A855F7?style=flat-square&labelColor=111116" alt="Live Observatory" /></a>
-  <a href="https://physproof.thisness.us/#verify"><img src="https://img.shields.io/badge/nanoda__lib_0.4.33-40_Browser_Closures-00FF94?style=flat-square&labelColor=111116" alt="40 Independent nanoda_lib Browser Proof Closures" /></a>
+  <a href="https://physproof.thisness.us/#verify"><img src="https://img.shields.io/badge/nanoda__lib_0.4.33-49_Browser_Closures-00FF94?style=flat-square&labelColor=111116" alt="49 Independent nanoda_lib Browser Proof Closures" /></a>
   <a href="lean-toolchain"><img src="https://img.shields.io/badge/Lean_4-v4.36.0_%2B_Mathlib_%2B_TauCeti-38BDF8?style=flat-square&labelColor=111116" alt="Lean 4 v4.36.0" /></a>
   <a href="TRUST.md"><img src="https://img.shields.io/badge/Escape_Hatches-0_Forbidden_%C2%B7_0_Sorry_Defs-00FF94?style=flat-square&labelColor=111116" alt="Zero Forbidden Escape Hatches" /></a>
   <a href="PhysProof/Validation/Omnibus.lean"><img src="https://img.shields.io/badge/Empirical_Omnibus-262_Pred_%C2%B7_95_Refut-00E5FF?style=flat-square&labelColor=111116" alt="262 Empirical Predictions, 95 Refutations" /></a>
@@ -15,7 +15,7 @@
 
 > **Machine-checked mathematical physics, operator theory, quantum information, geometric mechanics, and computational metatheory in Lean 4 (`v4.36.0`)** — paired with compile-time epistemic honesty gates, direct proof-to-silicon bridges into [`physproof-system`](https://github.com/mischa-thisness/physproof-system), an empirical laboratory validation omnibus, and independent client-side WebAssembly kernel checking via [`physproof-live`](https://github.com/mischa-thisness/physproof-live).
 >
-> **1,622 project + 53 vendored modules · 752,449 Lean LOC · 42,187 theorems & lemmas · 22,729 `assert_pure_kernel` guards · 0 forbidden escape hatches · 0 sorry-carrying definitions · 33 graded pillar headlines · 262 empirical predictions & 95 formal refutations.**
+> **1,659 project + 94 vendored modules · 0 forbidden escape hatches · 0 sorry-carrying definitions · 38 graded pillar headlines (`15 whole`) · 99 `PP-XXXX` tags · 262 empirical predictions & 95 formal refutations.**
 
 <p align="center">
   <a href="#why-physproof">Why PhysProof</a> ·
@@ -214,9 +214,9 @@ Every theorem below is compile-time verified by `assert_pure_kernel` in [`RootGa
 | **Computable Analysis, Neural UAT & Busy Beaver** | `PP-0104`–`PP-0106`, `PP-0131`–`PP-0133` | Shallow & multivariate certified ReLU universal approximation, Cybenko Jordan-measure lemma, interval bound propagation (`ibp_relu_sound`), Radó `BBFuelSize` eventual dominance & Kolmogorov fuel settling, Chaitin incompleteness (`arXiv:2606.12462`) | [`NeuralApproximation.lean`](PhysProof/Foundations/ComputableAnalysis/NeuralApproximation.lean) · [`BusyBeaver.lean`](PhysProof/Foundations/AlgorithmicInfo/BusyBeaver.lean) · [`NeuralVerification.lean`](PhysProof/Targets/NeuralVerification.lean) |
 
 <details>
-<summary><strong>Complete 33-Headline Graded Scope Ledger (<code>PP-0001</code>–<code>PP-0033</code>: 11 <code>whole</code> · 3 <code>clauses</code> · 1 <code>conditional_on</code> · 18 <code>toy_model</code>)</strong></summary>
+<summary><strong>Complete 38-Headline Graded Scope Ledger (<code>PP-0001</code>–<code>PP-0038</code>: 15 <code>whole</code> · 4 <code>clauses</code> · 1 <code>conditional_on</code> · 18 <code>toy_model</code>)</strong></summary>
 
-Every row below is mechanically enforced at compile time in [`PhysProof/Validation/HeadlineScopeLedger.lean`](PhysProof/Validation/HeadlineScopeLedger.lean) (`assert_headline_scope_count 33`) and [`PhysProof/Validation/TagRegistry.lean`](PhysProof/Validation/TagRegistry.lean):
+Every row below is mechanically enforced at compile time in [`PhysProof/Validation/HeadlineScopeLedger.lean`](PhysProof/Validation/HeadlineScopeLedger.lean) (`assert_headline_scope_count 38`) and [`PhysProof/Validation/TagRegistry.lean`](PhysProof/Validation/TagRegistry.lean):
 
 | Tag | Pillar | Lean Declaration | Grade | Custom Axioms | Scope Notes |
 | :---: | :--- | :--- | :---: | :---: | :--- |
@@ -253,6 +253,11 @@ Every row below is mechanically enforced at compile time in [`PhysProof/Validati
 | `PP-0031` | `symplectic` | `PhysProof.Symplectic.yoshida4_contDiff_isSymplectic` | `clauses` | `0` | General $C^2$ symplecticity + $O(h^5)$ harmonic local error |
 | `PP-0032` | `symplectic` | `PhysProof.Symplectic.verletHO_energy_bounded_all_time` | **`whole`** | **`0`** | **All-time shadow-Hamiltonian energy bound $\forall k \in \mathbb{N}$** |
 | `PP-0033` | `symplectic` | `PhysProof.DiscreteMechanics.discrete_noether_telescoping` | **`whole`** | **`0`** | **Multi-DOF Discrete Noether momentum conservation** |
+| `PP-0034` | `symplectic` | `PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability` | **`whole`** | **`0`** | **Dissipative ZOH 2D Duffing Q4.11 ReLU MLP 592-cell practical stability** |
+| `PP-0035` | `quantum-info` | `PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge` | **`whole`** | **`0`** | **Hensen 2015 Fig. 4a Elkouss–Wehner & setting-conditional Ville CHSH bridge** |
+| `PP-0036` | `symplectic` | `PhysProof.NeuralControl.SDPCrown.sdpCrown_ball_lb` | **`whole`** | **`0`** | **SDP-CROWN $\ell_2$-ball inter-neuron ReLU lower bound (`arXiv:2506.06665` Thm. 4.1)** |
+| `PP-0037` | `quantum-info` | `PhysProof.Foundations.QuantumCrypto.authenticated_pa_composable_security` | `clauses` | `0` | 2-universal LHL + `wcMac61` auth in diagonal `MState` `TrDist`; no BB84 / $Q$-$H_{\min}$ |
+| `PP-0038` | `analysis` | `PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative` | **`whole`** | **`0`** | **5-part Riesz–Fredholm alternative for Hilbert–Schmidt operators (Evans App. D)** |
 
 </details>
 
@@ -272,7 +277,7 @@ Enforced by exact two-sided environment equality in [`LiveAxiomInventory.lean`](
 </details>
 
 <details>
-<summary><strong>Repository Directory Map (<code>1,622</code> Project + <code>53</code> Vendored Lean Modules)</strong></summary>
+<summary><strong>Repository Directory Map (<code>1,659</code> Project + <code>94</code> Vendored Lean Modules)</strong></summary>
 
 ```text
 PhysProof/
@@ -281,10 +286,11 @@ PhysProof/
 ├── lakefile.toml / lake-manifest.json # Mathlib v4.36.0 + TauCeti v4.36.0 + PhysProofISA & PhysProofSoC
 ├── TRUST.md                          # Machine-paired trust surface & escape-hatch ratchet contract
 ├── formalization.yaml                # Schema-v0.4 formalization manifest (mathlib-initiative)
-├── references.bib / citation_lock.json # 165 BibTeX refs & 332 Crossref-locked citation entries
+├── references.bib / citation_lock.json # 174 BibTeX refs & 346 Crossref/arXiv-locked citation entries
 ├── CITATION.cff / NOTICE.md          # Standardized citation & 337 third-party Apache-2.0 notices
-├── LICENSES/third-party-manifest.json # Exact allowlist of 337 protected third-party Apache-2.0 files
+├── LICENSES/third-party-manifest.json # Exact allowlist of 337 protected third-party Apache-2.0 files + vendored EllipticPDE
 ├── vendor/lean-quantuminfo/          # 53 vendored MIT modules (Timeroot/Lean-QuantumInfo, 0 axioms)
+├── vendor/elliptic-pde/              # 41 vendored pure Apache-2.0 modules (alejandro-soto-franco/EllipticPDE A1c, 0 MIT / 0 sorry / 0 axioms)
 └── PhysProof/
     ├── All.lean                      # Sorted deduplicated import barrel
     ├── Linter.lean                   # 6 custom @[env_linter] semantic honesty linters
@@ -309,11 +315,11 @@ PhysProof/
 ### 1. Don't Trust Our Build Logs — Verify Proofs Directly in Your Browser
 Visit [**`https://physproof.thisness.us/#verify`**](https://physproof.thisness.us/#verify) (or press `V` anywhere on the observatory) to download deterministic `lean4export 3.1.0` NDJSON closures straight from R2 and independently typecheck them on your own CPU inside a Web Worker running unmodified upstream Rust [**`nanoda_lib 0.4.33`**](https://github.com/ammkrn/nanoda_lib) (`kernel.wasm`) — zero trust in Lean's C++ kernel or our CI logs required.
 
-- **40 curated closures live today:** **11** from `PhysProof` (`grid_exists_flip`, `it_from_bit_gap`, `digital_bootstrap`, plus all **8** Track 5A Symplectic / Shadow-Hamiltonian / Discrete Noether / Negative-Control closures checking in `5.2 ms – 478.1 ms`) alongside **29** ISA / OS / SoC RTL / constant-time closures from `physproof-system`.
+- **49 curated closures live today:** **20** from `PhysProof` (Track 5A Symplectic, Track 5B Duffing Neural Control, Track 3 Raw-Data Hensen 2015, `grid_exists_flip`, `it_from_bit_gap`, `digital_bootstrap`) alongside **29** ISA / OS / SoC RTL / constant-time closures from `physproof-system`.
 
 ### 2. Local / Cloud Lean 4 Build & Targeted Verification Gates
 
-> **Resource note:** Building the full `1,675`-module corpus from scratch requires Mathlib precompiled `.olean` caches (`lake exe cache get`) and high RAM (`32 GB+` recommended for full `RootGates` linting across `62,577` declarations; targeted modules build rapidly once Mathlib cache is fetched).
+> **Resource note:** Building the full `1,753`-module corpus from scratch requires Mathlib precompiled `.olean` caches (`lake exe cache get`) and high RAM (`32 GB+` recommended for full `RootGates` linting across `63,400+` declarations; targeted modules build rapidly once Mathlib cache is fetched).
 
 ```bash
 # Fetch precompiled Mathlib caches and build the complete PhysProof library + RootGates
@@ -324,11 +330,11 @@ lake build
 To verify individual epistemic ledgers and gates directly:
 
 ```bash
-lake build PhysProof.Validation.HeadlineScopeLedger     # 33 graded headlines + 4 negative #guard_msgs controls
-lake build PhysProof.Validation.TagRegistry             # 77 PP-XXXX tags, 84 lit_refs, 23 0F5X witnesses
+lake build PhysProof.Validation.HeadlineScopeLedger     # 38 graded headlines + 4 negative #guard_msgs controls
+lake build PhysProof.Validation.TagRegistry             # 99 PP-XXXX tags, 102 lit_refs, 27 0F5X witnesses
 lake build PhysProof.Validation.PermanentSorryRegistry  # 12 protected permanent-sorry frontier modules
 lake build PhysProof.Validation.Omnibus                 # 262 predictions, 95 refutations, 62 bands
-lake build PhysProof.Validation.RootGates               # 8 root linters, 287 pure-kernel & 43 retired-axiom gates
+lake build PhysProof.Validation.RootGates               # 8 root linters, 353 pure-kernel & 43 retired-axiom gates
 lake build PhysProof.Physics.Classical.Symplectic.KernelClosures  # Zero-Mathlib Track 5A closures (<5s)
 ```
 

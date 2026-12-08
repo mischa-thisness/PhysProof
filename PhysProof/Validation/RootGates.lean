@@ -240,7 +240,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
 
 /--
-error: -- Found 19 errors in 63225 declarations (plus 49122 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 19 errors in 63447 declarations (plus 49580 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -517,10 +517,45 @@ assert_pure_kernel PhysProof.Validation.RawData.BellBridge.hensen2015_ville_weal
 assert_pure_kernel PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
 assert_pure_kernel PhysProof.raw_validation_omnibus
 assert_pure_kernel PhysProof.rawValidationRegistry_length
+assert_pure_kernel PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm
+assert_pure_kernel PhysProof.Metatheory.TheoremIsoHash.pisoHash_eq_symm
+assert_pure_kernel PhysProof.Metatheory.TheoremIsoHash.pisoNorm_and_comm_witness
+assert_pure_kernel PhysProof.Metatheory.TheoremIsoHash.pisoNorm_binder_perm_witness
+assert_pure_kernel PhysProof.Metatheory.TheoremIsoHash.pisoNorm_under_outer_binder_witness
+assert_pure_kernel PhysProof.Metatheory.TheoremIsoHash.pisoHash_imp_noncomm_ne_control
+assert_pure_kernel PhysProof.NeuralControl.KernelReplay.alpha_zero_slope_beats_symmetric_chord_lower
+assert_pure_kernel PhysProof.NeuralControl.KernelReplay.alpha_wide_interval_upper_sound_regression
+assert_pure_kernel PhysProof.NeuralControl.KernelReplay.alpha_outside_unit_rejected_neg
+assert_pure_kernel PhysProof.NeuralControl.KernelReplay.alpha_outside_unit_rejected_gt1
+assert_pure_kernel PhysProof.NeuralControl.affReLUWithAlpha_sound
+assert_pure_kernel PhysProof.NeuralControl.checkAlphaReLUWitness_sound
+assert_pure_kernel PhysProof.NeuralControl.SDPCrown.sdpCrown_ball_lb
+assert_pure_kernel PhysProof.NeuralControl.SDPCrown.sdpCrown_zeroCenter_lb
+assert_pure_kernel PhysProof.NeuralControl.SDPCrown.sdpCrown_zeroCenter_tight
+assert_pure_kernel PhysProof.NeuralControl.SDPCrown.sdpCrown_ellipsoid_box_lb
+assert_pure_kernel PhysProof.NeuralControl.SDPCrown.sdpCrown_strictly_tighter_sqrt_n
+assert_pure_kernel PhysProof.NeuralControl.SDPCrown.sdpCrown_ext_counterexample_without_crossing_box
+assert_pure_kernel PhysProof.NeuralControl.SDPCrown.checkRatBallWitness_sound
+assert_pure_kernel PhysProof.NeuralControl.SDPCrown.sdpCrown_4neuron_beats_chord_and_alpha
+assert_pure_kernel PhysProof.NeuralControl.SDPCrown.sdpCrown_1lsb_dual_tamper_rejected
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.wcMac61_isStronglyTwoUniversal
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.wcMac61_forgery_prob_eq
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.wcMac61_two_message_key_reuse_unique_key
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.classical_leftover_hash_lemma
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.trDistance_ofClassical_eq_tvDist
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.trDistance_ofClassical_triangle
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.authenticated_pa_composable_security
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.auth_key_reuse_breaks_composable_secrecy
+assert_pure_kernel PhysProof.Analysis.SpectralTheory.traceClass_isCompact
+assert_pure_kernel PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
+assert_pure_kernel PhysProof.Analysis.SpectralTheory.hilbertSchmidt_discrete_spectrum
+assert_pure_kernel PhysProof.Analysis.SpectralTheory.id_not_compact_of_infinite_dim
+assert_pure_kernel PhysProof.Analysis.SpectralTheory.id_zero_not_mem_spectrum
+assert_pure_kernel PhysProof.Analysis.SpectralTheory.id_ker_one_sub_not_finiteDimensional
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)
-35 headlines probed: 0 refutable, 0 bumped-universe, 28/29 project premise heads witnessed
+38 headlines probed: 0 refutable, 0 bumped-universe, 31/32 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

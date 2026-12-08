@@ -223,6 +223,7 @@ import PhysProof.Analysis.SpectralTheory.BorelPVMIsometricCompression
 import PhysProof.Analysis.SpectralTheory.BorelSpectralMeasure
 import PhysProof.Analysis.SpectralTheory.BoundedBorelIntegration
 import PhysProof.Analysis.SpectralTheory.BoundedTransformLift
+import PhysProof.Analysis.SpectralTheory.CompactFredholmBridge
 import PhysProof.Analysis.SpectralTheory.DirectSumBorelCalculus
 import PhysProof.Analysis.SpectralTheory.DirectSumBorelPVM
 import PhysProof.Analysis.SpectralTheory.PVMBridge
@@ -493,6 +494,7 @@ import PhysProof.Foundations.Metatheory.LanguageOfThought
 import PhysProof.Foundations.Metatheory.Lean4LeanAdapter
 import PhysProof.Foundations.Metatheory.Lean4LeanContextErasureBoundary
 import PhysProof.Foundations.Metatheory.LiveImportHollow
+import PhysProof.Foundations.Metatheory.PisoAuditCli
 import PhysProof.Foundations.Metatheory.PvsNPCompiled
 import PhysProof.Foundations.Metatheory.RevElephantTaxonomy
 import PhysProof.Foundations.Metatheory.SchmidhuberCompiled
@@ -502,6 +504,7 @@ import PhysProof.Foundations.Metatheory.TaoICM
 import PhysProof.Foundations.Metatheory.TaoMath2
 import PhysProof.Foundations.Metatheory.TegmarkIPAM
 import PhysProof.Foundations.Metatheory.TheoPhysEvalGemini
+import PhysProof.Foundations.Metatheory.TheoremIsoHash
 import PhysProof.Foundations.Metatheory.VExpr
 import PhysProof.Foundations.PhysicalConstants
 import PhysProof.Foundations.Pregeometry.BenincasaDowkerAction
@@ -550,6 +553,10 @@ import PhysProof.Foundations.ProofEconomy.LivingNetwork
 import PhysProof.Foundations.ProofEconomy.Pipeline
 import PhysProof.Foundations.ProofEconomy.RedBlueTeam
 import PhysProof.Foundations.ProofEconomy.Renewal
+import PhysProof.Foundations.QuantumCrypto.AuthenticatedPAComposition
+import PhysProof.Foundations.QuantumCrypto.CQTraceDistance
+import PhysProof.Foundations.QuantumCrypto.ClassicalLHL
+import PhysProof.Foundations.QuantumCrypto.TwoUniversalHash
 import PhysProof.Foundations.QuantumDarwinism.BroadcastCircuit
 import PhysProof.Foundations.QuantumDarwinism.CausalRecords
 import PhysProof.Foundations.QuantumDarwinism.ClassicalBroadcast
@@ -1185,6 +1192,7 @@ import PhysProof.Targets.ItFromBitUAT
 import PhysProof.Targets.LatticeGapStatementAuditTargets
 import PhysProof.Targets.MassGapFromLattice
 import PhysProof.Targets.MassGapFromOS
+import PhysProof.Targets.NeuralControl.AlphaCrownBridge
 import PhysProof.Targets.NeuralControl.DuffingCert.Assembly
 import PhysProof.Targets.NeuralControl.DuffingCert.Shard00
 import PhysProof.Targets.NeuralControl.DuffingCert.Shard01
@@ -1204,10 +1212,13 @@ import PhysProof.Targets.NeuralControl.DuffingCert.Shard14
 import PhysProof.Targets.NeuralControl.DuffingCert.Shard15
 import PhysProof.Targets.NeuralControl.DuffingCert.Spec
 import PhysProof.Targets.NeuralControl.DuffingCert.Theorem
+import PhysProof.Targets.NeuralControl.KernelReplay.AlphaCrown
 import PhysProof.Targets.NeuralControl.KernelReplay.CertTree
 import PhysProof.Targets.NeuralControl.KernelReplay.Dyadic
 import PhysProof.Targets.NeuralControl.KernelReplay.MLP
 import PhysProof.Targets.NeuralControl.RealBridge
+import PhysProof.Targets.NeuralControl.SDPCrown.EllipsoidTheory
+import PhysProof.Targets.NeuralControl.SDPCrown.KernelWitness
 import PhysProof.Targets.NeuralVerification
 import PhysProof.Targets.PregeometryTarget
 import PhysProof.Targets.RiemannHypothesis

@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-08T01:47:02Z",
+  "generated_at_utc": "2026-12-08T06:05:17Z",
   "sources": {
-    "references_bib_sha256": "de365a676890dfd0f7df3f9b1df2e388d27f17d7a5f83748f21db8dfef6e555b",
-    "tag_registry_sha256": "c71bef4da136b22b1e231d53d3d8867f2a44a9d3025c9605491fc613ffaa9047",
+    "references_bib_sha256": "929786a8d1b72bce28a0a0656629c5ecd1385db5f1730550cc5250e807beca6b",
+    "tag_registry_sha256": "f4367e1a2e8250ca274645495698672f5740dd55455a721466ab2d487e8a8d9c",
     "validation_dois_sha256": "6d09aea42300e5211bfb653a133adcbaf757cfb378567f1f216a70b3952485a5",
     "validation_doi_count": 180,
-    "references_bib_count": 167,
-    "total_canonical_entries": 340
+    "references_bib_count": 173,
+    "total_canonical_entries": 346
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -46,6 +46,7 @@
     "Chalmers1995": "manual:Chalmers1995",
     "Chen2006": "doi:10.1103/physrevd.73.014516",
     "Chen2019": "doi:10.1016/j.scib.2019.03.032",
+    "Chiu2025SDPCrown": "arxiv:2506.06665",
     "CiolliRuzziVasselli2024": "doi:10.1007/s00220-023-04919-y",
     "Conway1990": "doi:10.1007/978-1-4757-4383-8",
     "Cook1971": "doi:10.1145/800157.805047",
@@ -56,6 +57,7 @@
     "DLMF": "manual:DLMF",
     "Dago2021": "doi:10.1103/physrevlett.126.170601",
     "DeMouraUllrich2021": "doi:10.1007/978-3-030-79876-5_37",
+    "Deng2026FVQKD": "arxiv:2610.30645",
     "Deutsch2013": "doi:10.1007/s11229-013-0279-z",
     "DoplicherHaagRoberts1971": "doi:10.1007/bf01877742",
     "DouglasBochner2026": "manual:DouglasBochner2026",
@@ -87,6 +89,7 @@
     "Hong2016": "doi:10.1126/sciadv.1501492",
     "Hornik1991": "doi:10.1016/0893-6080(91)90009-t",
     "HorodeckiKorbiczHorodecki2015": "doi:10.1103/physreva.91.032122",
+    "Huang2026DistributedABCrown": "arxiv:2612.06067",
     "Humphreys1972": "doi:10.1007/978-1-4612-6398-2",
     "Husemoller1994": "doi:10.1007/978-1-4757-2261-1",
     "Jacobson1995": "doi:10.1103/physrevlett.75.1260",
@@ -101,6 +104,8 @@
     "Landauer1961": "doi:10.1147/rd.53.0183",
     "LeOlayaCastro2019": "doi:10.1103/physrevlett.122.010403",
     "LeanQuantumInfo2024": "manual:LeanQuantumInfo2024",
+    "Lessmann2026TheoremHashing": "arxiv:2611.29603",
+    "Li2026MathlibNetwork": "arxiv:2604.24797",
     "LiVitanyi2019": "doi:10.1007/978-3-030-11298-1",
     "LiebRuskai1973": "doi:10.1063/1.1666274",
     "Lindley1956": "doi:10.1214/aoms/1177728069",
@@ -151,6 +156,7 @@
     "Shannon1949": "doi:10.1002/j.1538-7305.1949.tb00928.x",
     "ShepherdsonSturgis1963": "doi:10.1145/321160.321170",
     "Solomonoff1964": "doi:10.1016/s0019-9958(64)90223-2",
+    "SotoFranco2026EllipticPDE": "arxiv:2609.32561",
     "StacksProject": "manual:StacksProject",
     "Storz2023": "doi:10.1038/s41586-023-05885-0",
     "StreaterWightman1964": "doi:10.1515/9781400884230",
@@ -792,6 +798,37 @@
       "semantic_match": false,
       "notes": "low_title_overlap(0.00)"
     },
+    "arxiv:2506.06665": {
+      "canonical_key": "arxiv:2506.06665",
+      "kind": "arxiv",
+      "identifier": "2506.06665",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Chiu2025SDPCrown"
+      ],
+      "files": [],
+      "source_sha256": "6c47393f4d8370cf43373756b104b80c51617fc1a1044e5e38340b69de1a54c3",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-08T06:05:17Z",
+      "resolved": {
+        "title": "SDP-CROWN: Efficient Bound Propagation for Neural Network Verification with Tightness of Semidefinite Programming",
+        "authors": [
+          "Hong-Ming Chiu",
+          "Hao Chen",
+          "Huan Zhang",
+          "Richard Y. Zhang"
+        ],
+        "year": 2025,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "arxiv:2508.15907": {
       "canonical_key": "arxiv:2508.15907",
       "kind": "arxiv",
@@ -891,6 +928,36 @@
       "semantic_match": false,
       "notes": "low_title_overlap(0.17)"
     },
+    "arxiv:2604.24797": {
+      "canonical_key": "arxiv:2604.24797",
+      "kind": "arxiv",
+      "identifier": "2604.24797",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Li2026MathlibNetwork"
+      ],
+      "files": [],
+      "source_sha256": "88622f1f0fa03ecd2a5d49d1a729e2af229e0f85f347f6e32b569358436b502e",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-08T06:05:17Z",
+      "resolved": {
+        "title": "The Network Structure of Mathlib",
+        "authors": [
+          "Xinze Li",
+          "Nanyun Peng",
+          "Simone Severini",
+          "Patrick Shafto"
+        ],
+        "year": 2026,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "arxiv:2605.30405": {
       "canonical_key": "arxiv:2605.30405",
       "kind": "arxiv",
@@ -951,6 +1018,35 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:2609.32561": {
+      "canonical_key": "arxiv:2609.32561",
+      "kind": "arxiv",
+      "identifier": "2609.32561",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "SotoFranco2026EllipticPDE"
+      ],
+      "files": [],
+      "source_sha256": "ba335efce8e871b7555025a4786f22f18bba1c062c327ba86c73510d66b4a8f7",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-08T06:05:17Z",
+      "resolved": {
+        "title": "Formalising Linear Elliptic PDE Theory in Lean 4",
+        "authors": [
+          "Alejandro José Soto Franco",
+          "Kobe Marshall-Stevens"
+        ],
+        "year": 2026,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "arxiv:2610.16733": {
       "canonical_key": "arxiv:2610.16733",
       "kind": "arxiv",
@@ -978,6 +1074,103 @@
           "Sudip Chakraborty",
           "Shailesh Chandrasekharan",
           "Rama Govindarajan"
+        ],
+        "year": 2026,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2610.30645": {
+      "canonical_key": "arxiv:2610.30645",
+      "kind": "arxiv",
+      "identifier": "2610.30645",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Deng2026FVQKD"
+      ],
+      "files": [],
+      "source_sha256": "fff3e35829b3171f759e1d6967b86c68720fe0a6b16f3092443c27a9242726b7",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-08T06:05:17Z",
+      "resolved": {
+        "title": "FVQKD: A Formal Verification of Quantum Key Distribution Security in Rocq",
+        "authors": [
+          "Ruixuan Deng",
+          "Zhengfeng Ji",
+          "Jiayu Zhang",
+          "Li Zhou"
+        ],
+        "year": 2026,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2611.29603": {
+      "canonical_key": "arxiv:2611.29603",
+      "kind": "arxiv",
+      "identifier": "2611.29603",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Lessmann2026TheoremHashing"
+      ],
+      "files": [],
+      "source_sha256": "840ec0a250a8ec43c3f8b0e23b56ec01db45c5a5593a75087cc6db39e875a608",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-08T06:05:17Z",
+      "resolved": {
+        "title": "Hashing Theorems Modulo Rewrites and Binder Permutation Enables Equivalence Search over 200k Mathlib Theorems",
+        "authors": [
+          "Samuel Leßmann",
+          "Simon Henniger",
+          "Gabriel Poesia",
+          "Nada Amin"
+        ],
+        "year": 2026,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2612.06067": {
+      "canonical_key": "arxiv:2612.06067",
+      "kind": "arxiv",
+      "identifier": "2612.06067",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Huang2026DistributedABCrown"
+      ],
+      "files": [],
+      "source_sha256": "442aa9d6ad8e4fee4eb5dcf3a3e3d0d22170242294f7afd3531a42be55bfd716",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-08T06:05:17Z",
+      "resolved": {
+        "title": "Scaling Neural Network Verification with Distributed $αβ$-CROWN",
+        "authors": [
+          "Lei Huang",
+          "Yifei Li",
+          "Xuanle Li",
+          "Raghav Chandrasekar",
+          "Robert Bates",
+          "Xiangru Zhong",
+          "Linshu Yang",
+          "Ketan Bhardwaj"
         ],
         "year": 2026,
         "container": "arXiv"
@@ -1214,7 +1407,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-08T01:47:02Z",
+      "checked_at_utc": "2026-12-08T06:05:17Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -2624,7 +2817,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-08T01:47:02Z",
+      "checked_at_utc": "2026-12-08T06:05:17Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -8504,7 +8697,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-08T01:47:02Z",
+      "checked_at_utc": "2026-12-08T06:05:17Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
