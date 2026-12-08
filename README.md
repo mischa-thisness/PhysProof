@@ -15,7 +15,7 @@
 
 > **Machine-checked mathematical physics, operator theory, quantum information, geometric mechanics, and computational metatheory in Lean 4 (`v4.36.0`)** — paired with compile-time epistemic honesty gates, direct proof-to-silicon bridges into [`physproof-system`](https://github.com/mischa-thisness/physproof-system), an empirical laboratory validation omnibus, and independent client-side WebAssembly kernel checking via [`physproof-live`](https://github.com/mischa-thisness/physproof-live).
 >
-> **1,659 project + 94 vendored modules · 0 forbidden escape hatches · 0 sorry-carrying definitions · 38 graded pillar headlines (`15 whole`) · 99 `PP-XXXX` tags · 262 empirical predictions & 95 formal refutations.**
+> **1,662 project + 94 vendored modules · 0 forbidden escape hatches · 0 sorry-carrying definitions · 38 graded pillar headlines (`whole=15`, `clauses=4`, `conditional_on=1`, `toy_model=18`) · 99 `PP-XXXX` tags · 262 empirical predictions & 95 formal refutations.**
 
 <p align="center">
   <a href="#why-physproof">Why PhysProof</a> ·
@@ -111,19 +111,19 @@ Every formal verification project faces a core risk: **the build turns green, ye
 If a genuine physical step is not yet proved, PhysProof **forbids** silently weakening the theorem, discarding a physical hypothesis, substituting a trivial `Unit` witness, or smuggling an unrecorded axiom. Instead, open frontier steps stay either as an **explicitly inventoried `axiom`** (tracked by exact two-sided equality against the Lean environment) or as a **protected typed `sorry`** (in one of 12 registered permanent-`sorry` frontier modules that cannot even be silently discharged without deliberate review).
 
 ### 2. Why PhysProof Proudly Displays `18` `toy_model` Grades
-Look at [`PhysProof/Validation/HeadlineScopeLedger.lean`](PhysProof/Validation/HeadlineScopeLedger.lean). Every one of the **33 pillar headline theorems** (`PP-0001`–`PP-0033`) carries a **compile-time checked scope grade** alongside its exact kernel axiom closure:
+Look at [`PhysProof/Validation/HeadlineScopeLedger.lean`](PhysProof/Validation/HeadlineScopeLedger.lean). Every one of the **38 pillar headline theorems** (`PP-0001`–`PP-0038`) carries a **compile-time checked scope grade** alongside its exact kernel axiom closure:
 
-- **`whole` (`11` headlines)** — Proves the full source mathematical result with **zero custom axioms** (`[propext, Classical.choice, Quot.sound]` only). Examples: Stone's theorem (`PP-0006`), $SU(5)$ & gravitational anomaly cancellation (`PP-0009`–`PP-0010`), cyclic-universe periodicity & irrational non-return (`PP-0022`–`PP-0023`), all three proof-to-silicon bridges (`PP-0027`–`PP-0029`), Störmer–Verlet symplecticity (`PP-0030`), all-time harmonic shadow-Hamiltonian energy bound (`PP-0032`), and multi-DOF Discrete Noether (`PP-0033`).
-- **`clauses` (`3` headlines)** — Proves a genuine named subset of the target statement (`0` custom axioms). Examples: Yoshida 4th-order general $C^2$ symplecticity + $O(h^5)$ harmonic local accuracy (`PP-0031`), cyclic-universe $S_{\mathrm{QB}}(t+T^*) = S_{\mathrm{QB}}(t)$ periodicity (`PP-0024`–`PP-0025`).
+- **`whole` (`15` headlines)** — Proves the full source mathematical result with **zero custom axioms** (`[propext, Classical.choice, Quot.sound]` only). Examples: Stone's theorem (`PP-0006`), $SU(5)$ & gravitational anomaly cancellation (`PP-0009`–`PP-0010`), cyclic-universe periodicity & irrational non-return (`PP-0022`–`PP-0023`), all three proof-to-silicon bridges (`PP-0027`–`PP-0029`), Störmer–Verlet symplecticity (`PP-0030`), all-time harmonic shadow-Hamiltonian energy bound (`PP-0032`), multi-DOF Discrete Noether (`PP-0033`), Q4.11 Duffing neural ZOH practical stability (`PP-0034`), Hensen 2015 `E4` raw-data Bell violation bridge (`PP-0035`), SDP-CROWN $\ell_2$-ball bound (`PP-0036`), and Hilbert–Schmidt Riesz–Fredholm alternative (`PP-0038`).
+- **`clauses` (`4` headlines)** — Proves a genuine named subset of the target statement (`0` custom axioms). Examples: Yoshida 4th-order general $C^2$ symplecticity + $O(h^5)$ harmonic local accuracy (`PP-0031`), cyclic-universe $S_{\mathrm{QB}}(t+T^*) = S_{\mathrm{QB}}(t)$ periodicity (`PP-0024`–`PP-0025`), and QKD-M1 authenticated privacy amplification in diagonal `MState` (`PP-0037`).
 - **`conditional_on` (`1` headline)** — Proves the theorem conditional on explicitly named, audited axioms (`PP-0008` CPT theorem on Wightman analyticity/reconstruction axioms).
 - **`toy_model` (`18` headlines)** — Explicitly marks stand-in models, open Millennium problem targets (Yang–Mills existence & mass gap `PP-0001`–`PP-0005`, Berry–Keating Riemann Hypothesis `PP-0018`–`PP-0019`), and legacy exploratory stubs (`PP-0015`–`PP-0017`, `PP-0020`–`PP-0021`).
 
 The ledger includes **4 compile-time `#guard_msgs` negative controls** proving that the compiler *rejects* the build if anyone writes a wrong axiom footprint, grades an axiom-dependent theorem as `whole`, or grades a `grind`-solvable statement as `clauses`.
 
 ### 3. Eight Root Linters, Zero Escape Hatches & `0F5X` Premise Witnesses
-- **Escape-Hatch Ratchet (`TRUST.md` §3):** A nesting-aware Lean 4 lexer (`physproof-live/scripts/check_lean_hygiene.py`) enforces **0** occurrences of `implemented_by`, `csimp`, `@[extern]`, Lean `unsafe`, `debug.skipKernelTC`, and `trustedArith` across all `1,622` project `.lean` files. Compiler-trusted `native_decide` (`Lean.ofReduceBool`) is strictly isolated to **24** pinned sites across 6 `ItFromBit/GapCorrectness*` files and ratchets downward only (`32 → 24` after pure-kernel pointer bounds retired 8 sites).
-- **8 Root Semantic Linters ([`Linter.lean`](PhysProof/Linter.lean) + [`RootGates.lean`](PhysProof/Validation/RootGates.lean)):** `7` zero-error linters (`vacuousDecl`, `sorryInDef`, `barePropField`, `impossibleInstance`, `synTaut`, `checkUnivs`, `universeBumpWitness`) pass with **0 errors across `62,577` declarations** (`+ 48,405` auto-generated), paired with `1` two-sided `#guard_msgs`-pinned `unusedPhysicsHyp` baseline (**19** legacy findings, ratcheted downward from `58 → 21 → 20 → 19`).
-- **`0F5X`-Style Non-Trivial Premise Witnesses ([`TagRegistry.lean`](PhysProof/Validation/TagRegistry.lean)):** `#probe_headline_premises` checks that no headline statement has contradictory premises (`0` refutable) or sneaky universe bumps (`0` bumped-universe), and verifies **23** registered non-trivial inhabiting witnesses covering **`26 / 27`** headline project premise heads. The lone unwitnessed head — `WightmanTheory.hasClassicalLimit` — is left *honestly unwitnessed* because Lorentzian action indefiniteness prevents a naive positive-definite witness.
+- **Escape-Hatch Ratchet (`TRUST.md` §3):** A nesting-aware Lean 4 lexer (`physproof-live/scripts/check_lean_hygiene.py`) enforces **0** occurrences of `implemented_by`, `csimp`, `@[extern]`, Lean `unsafe`, `debug.skipKernelTC`, and `trustedArith` across all `1,662` project `.lean` files. Compiler-trusted `native_decide` (`Lean.ofReduceBool`) is strictly isolated to **24** pinned sites across 6 `ItFromBit/GapCorrectness*` files and ratchets downward only (`32 → 24` after pure-kernel pointer bounds retired 8 sites).
+- **8 Root Semantic Linters ([`Linter.lean`](PhysProof/Linter.lean) + [`RootGates.lean`](PhysProof/Validation/RootGates.lean)):** `7` zero-error linters (`vacuousDecl`, `sorryInDef`, `barePropField`, `impossibleInstance`, `synTaut`, `checkUnivs`, `universeBumpWitness`) pass with **0 errors across `63,506` declarations** (`+ 49,698` auto-generated), paired with `1` two-sided `#guard_msgs`-pinned `unusedPhysicsHyp` baseline (**19** legacy findings, ratcheted downward from `58 → 21 → 20 → 19`).
+- **`0F5X`-Style Non-Trivial Premise Witnesses ([`TagRegistry.lean`](PhysProof/Validation/TagRegistry.lean)):** `#probe_headline_premises` checks that no headline statement has contradictory premises (`0` refutable) or sneaky universe bumps (`0` bumped-universe), and verifies **27** registered non-trivial inhabiting witnesses covering **`31 / 32`** headline project premise heads. The lone unwitnessed head — `WightmanTheory.hasClassicalLimit` — is left *honestly unwitnessed* because Lorentzian action indefiniteness prevents a naive positive-definite witness.
 
 ---
 
@@ -192,10 +192,10 @@ A major validation for formalizing physics is **what breaks when you force every
 
 ## Corpus Atlas & Flagship Landmarks
 
-At current `HEAD`, PhysProof spans **1,622 project `.lean` modules** (`728,283` LOC, `40,780` theorems/lemmas, `12,523` definitions/structures) plus **53 vendored `QuantumInfo` modules** (`24,166` LOC, `1,407` theorems/lemmas, `0` vendored axioms) = **1,675 Lean 4 modules · 752,449 LOC · 42,187 theorems & lemmas**:
+At current `HEAD`, PhysProof spans **1,662 project `.lean` modules** (`737,080` LOC, `42,989` theorems/lemmas, `12,369` definitions/structures) plus **94 vendored modules** (`53` `QuantumInfo` + `41` `EllipticPDE`, `33,247` LOC, `1,949` theorems/lemmas, `0` vendored axioms) = **1,756 Lean 4 modules · 770,327 LOC · 44,938 theorems & lemmas**:
 
 <p align="center">
-  <img src="docs/assets/corpus-atlas.png" alt="PhysProof Corpus Domain Atlas — Exact Module & Theorem Distribution across 10 Domains, 33 Graded Pillar Headlines, Live Axiom Partition, and Empirical Omnibus Telemetry" width="100%" />
+  <img src="docs/assets/corpus-atlas.png" alt="PhysProof Corpus Domain Atlas — Exact Module & Theorem Distribution across 10 Domains, 38 Graded Pillar Headlines, Live Axiom Partition, and Empirical Omnibus Telemetry" width="100%" />
 </p>
 
 ### Curated Pure-Kernel Landmarks (`0 sorry` · `[propext, Classical.choice, Quot.sound]` Only)
@@ -277,7 +277,7 @@ Enforced by exact two-sided environment equality in [`LiveAxiomInventory.lean`](
 </details>
 
 <details>
-<summary><strong>Repository Directory Map (<code>1,659</code> Project + <code>94</code> Vendored Lean Modules)</strong></summary>
+<summary><strong>Repository Directory Map (<code>1,662</code> Project + <code>94</code> Vendored Lean Modules)</strong></summary>
 
 ```text
 PhysProof/
@@ -295,13 +295,13 @@ PhysProof/
     ├── All.lean                      # Sorted deduplicated import barrel
     ├── Linter.lean                   # 6 custom @[env_linter] semantic honesty linters
     ├── Axioms/                       # 3 modules: LiveAxiomInventory, MathLibDebt, DegenerateStatements
-    ├── Physics/                      # 446 modules: QFT (267), Quantum (122), CondensedMatter (16), GUT (15), Classical/Symplectic (14), Cosmology (10), ...
-    ├── Foundations/                  # 288 modules: Complexity (70), QuantumDarwinism (39), Pregeometry (35), ItFromBit (22), Metatheory (20), Awareness (16), InfoTheory (14), ComputableAnalysis (12), InfoThermo (10), ProofEconomy (9), ...
+    ├── Physics/                      # 448 modules: QFT (267), Quantum (122), CondensedMatter (16), GUT (15), Classical/Symplectic (14), Cosmology (12), ...
+    ├── Foundations/                  # 296 modules: Complexity (70), QuantumDarwinism (39), Pregeometry (35), ItFromBit (22), Metatheory (23), Awareness (16), InfoTheory (14), ComputableAnalysis (12), InfoThermo (10), ProofEconomy (9), QuantumCrypto (4), ...
     ├── ThirdParty/DeepMind/          # 229 modules: ported Apache-2.0 PaperLib + 11 papers (Lean4Lean, Chaitin, BCH, AME(6,2), Cluster, KMS, DHR, π₃(SU(2)), ProcessTheory)
-    ├── Analysis/                     # 185 modules: UnboundedOperator (60), ComplexAnalysis (27), ModularTheory (26), Measure (18), SpectralTheory (11), CoulombForm (10), HilbertSchmidt, ...
-    ├── Validation/                   # 173 modules: RootGates, HeadlineScopeLedger, TagRegistry, PermanentSorryRegistry, Omnibus (262 pred / 95 refut / 62 bands), Particle/Cosmo/QG/QI/CM tests
+    ├── Analysis/                     # 186 modules: UnboundedOperator (60), ComplexAnalysis (27), ModularTheory (26), Measure (18), SpectralTheory (12), CoulombForm (10), HilbertSchmidt, ...
+    ├── Validation/                   # 176 modules: RootGates, HeadlineScopeLedger, TagRegistry, PermanentSorryRegistry, Omnibus (262 pred / 95 refut / 62 bands), RawData, Particle/Cosmo/QG/QI/CM tests
     ├── Algebra/LieGroup/             # 105 modules: SU(n), Spin(10), SO connectivity, G₂, E₈ Geck compact construction, compact simple classification
-    ├── Targets/                      # 84 modules: GridIsoperimetry, NeuralVerification, YangMillsMassGap, GrandUnification, DigitalPhysicsBootstrap, ...
+    ├── Targets/                      # 111 modules: GridIsoperimetry, NeuralVerification, NeuralControl, YangMillsMassGap, GrandUnification, DigitalPhysicsBootstrap, ...
     ├── Geometry/                     # 60 modules: FiberBundle local triviality, connections, holonomy, curvature, Lorentzian smooth Cauchy splitting
     └── Util/, Combinatorics/, Mathlib/, Wheeler/, Topology/, CategoryTheory/, Computable/
 ```
@@ -319,7 +319,7 @@ Visit [**`https://physproof.thisness.us/#verify`**](https://physproof.thisness.u
 
 ### 2. Local / Cloud Lean 4 Build & Targeted Verification Gates
 
-> **Resource note:** Building the full `1,753`-module corpus from scratch requires Mathlib precompiled `.olean` caches (`lake exe cache get`) and high RAM (`32 GB+` recommended for full `RootGates` linting across `63,400+` declarations; targeted modules build rapidly once Mathlib cache is fetched).
+> **Resource note:** Building the full `1,756`-module corpus from scratch requires Mathlib precompiled `.olean` caches (`lake exe cache get`) and high RAM (`32 GB+` recommended for full `RootGates` linting across `63,506` declarations; targeted modules build rapidly once Mathlib cache is fetched).
 
 ```bash
 # Fetch precompiled Mathlib caches and build the complete PhysProof library + RootGates
@@ -334,7 +334,7 @@ lake build PhysProof.Validation.HeadlineScopeLedger     # 38 graded headlines + 
 lake build PhysProof.Validation.TagRegistry             # 99 PP-XXXX tags, 102 lit_refs, 27 0F5X witnesses
 lake build PhysProof.Validation.PermanentSorryRegistry  # 12 protected permanent-sorry frontier modules
 lake build PhysProof.Validation.Omnibus                 # 262 predictions, 95 refutations, 62 bands
-lake build PhysProof.Validation.RootGates               # 8 root linters, 353 pure-kernel & 43 retired-axiom gates
+lake build PhysProof.Validation.RootGates               # 8 root linters, 372 pure-kernel & 43 retired-axiom gates
 lake build PhysProof.Physics.Classical.Symplectic.KernelClosures  # Zero-Mathlib Track 5A closures (<5s)
 ```
 

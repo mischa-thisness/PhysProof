@@ -500,6 +500,7 @@ import PhysProof.Foundations.Metatheory.RevElephantTaxonomy
 import PhysProof.Foundations.Metatheory.SchmidhuberCompiled
 import PhysProof.Foundations.Metatheory.SheafOfSorries
 import PhysProof.Foundations.Metatheory.Soundness
+import PhysProof.Foundations.Metatheory.StatementFidelity
 import PhysProof.Foundations.Metatheory.TaoICM
 import PhysProof.Foundations.Metatheory.TaoMath2
 import PhysProof.Foundations.Metatheory.TegmarkIPAM
@@ -698,6 +699,7 @@ import PhysProof.Physics.CondensedMatter.TorsionalFiniteMotion
 import PhysProof.Physics.CondensedMatter.TorsionalLocalPotential
 import PhysProof.Physics.CondensedMatter.TorsionalPotentialError
 import PhysProof.Physics.CondensedMatter.TorsionalResonance
+import PhysProof.Physics.Cosmology.CyclicUniverse.AlgebraicRecurrence
 import PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannBrainBound
 import PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannEntropy
 import PhysProof.Physics.Cosmology.CyclicUniverse.CommensurabilityOrigin
@@ -705,6 +707,7 @@ import PhysProof.Physics.Cosmology.CyclicUniverse.DeSitterConstraints
 import PhysProof.Physics.Cosmology.CyclicUniverse.FineTuning
 import PhysProof.Physics.Cosmology.CyclicUniverse.Periodicity
 import PhysProof.Physics.Cosmology.CyclicUniverse.QuantumRecurrence
+import PhysProof.Physics.Cosmology.CyclicUniverse.RothRecurrence
 import PhysProof.Physics.Cosmology.CyclicUniverse.Spectrum
 import PhysProof.Physics.Cosmology.CyclicUniverse.TimeSymmetry
 import PhysProof.Physics.Cosmology.CyclicUniverse.TimeSymmetryFourier

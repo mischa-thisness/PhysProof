@@ -240,7 +240,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
 
 /--
-error: -- Found 19 errors in 63447 declarations (plus 49580 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 19 errors in 63506 declarations (plus 49698 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -552,6 +552,25 @@ assert_pure_kernel PhysProof.Analysis.SpectralTheory.hilbertSchmidt_discrete_spe
 assert_pure_kernel PhysProof.Analysis.SpectralTheory.id_not_compact_of_infinite_dim
 assert_pure_kernel PhysProof.Analysis.SpectralTheory.id_zero_not_mem_spectrum
 assert_pure_kernel PhysProof.Analysis.SpectralTheory.id_ker_one_sub_not_finiteDimensional
+assert_pure_kernel PhysProof.Metatheory.StatementFidelity.maxAdmissibleGrade_monotone
+assert_pure_kernel PhysProof.Metatheory.StatementFidelity.conjectured_cannot_claim_content
+assert_pure_kernel PhysProof.Metatheory.StatementFidelity.hasWitness_iff_exists_uncontradicted_spec
+assert_pure_kernel PhysProof.Metatheory.StatementFidelity.witness_separation_concrete
+assert_pure_kernel PhysProof.Metatheory.StatementFidelity.collapsed_lhs_satisfies_every_nonneg_bound
+assert_pure_kernel PhysProof.Metatheory.StatementFidelity.nontrivial_bound_requires_positive_lhs
+assert_pure_kernel PhysProof.Metatheory.StatementFidelity.additive_collapse_separation_concrete
+assert_pure_kernel PhysProof.CyclicUniverse.norm_exp_I_sub_one_ge_four_mul_dist_round
+assert_pure_kernel PhysProof.CyclicUniverse.phase_defect_le_of_psi_norm
+assert_pure_kernel PhysProof.CyclicUniverse.algebraic_recurrence_norm_lower_bound
+assert_pure_kernel PhysProof.CyclicUniverse.algebraic_recurrence_time_lower_bound
+assert_pure_kernel PhysProof.CyclicUniverse.sqrt_two_recurrence_explicit_lower_bound
+assert_pure_kernel PhysProof.CyclicUniverse.sqrt_two_recurrence_explicit_time_bound
+assert_pure_kernel PhysProof.CyclicUniverse.liouville_breaks_polynomial_recurrence_lower_bound
+assert_pure_kernel PhysProof.CyclicUniverse.roth_int_linear_form_lower_bound
+assert_pure_kernel PhysProof.CyclicUniverse.roth_recurrence_norm_lower_bound
+assert_pure_kernel PhysProof.CyclicUniverse.roth_recurrence_time_lower_bound
+assert_pure_kernel PhysProof.CyclicUniverse.algebraic_energy_ratio_irrationalityExponent_eq_two
+assert_pure_kernel PhysProof.CyclicUniverse.cbrt_two_recurrence_roth_lower_bound
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)
