@@ -1,0 +1,53 @@
+# PhysProof — Executive Council Decisions, Deep Research Dossiers & Blueprints
+
+Public archive of adversarial Executive Council deliberations, primary-source Deep Research dossiers, corpus surveys, and architectural blueprints governing **`mischa-thisness/PhysProof`** and its cross-stack interfaces with [`physproof-system`](https://github.com/mischa-thisness/physproof-system/blob/main/docs/README.md), [`physproof-live`](https://github.com/mischa-thisness/physproof-live/blob/main/docs/README.md), and [`nullg`](https://github.com/mischa-thisness/nullg/blob/main/docs/README.md).
+
+All documents in this archive have been scrubbed of local workstation paths, hostnames, private endpoints, and personal metadata.
+
+---
+
+## 1. Executive Council Decision Records (`docs/council/`)
+
+| ID / Date | Verdict | Consensus | Paired Dossier | Document |
+| :--- | :--- | :---: | :--- | :--- |
+| `CNL-20261208-BE56` (2026-12-07) | `PIVOT` (92%) | 7/7 | [DR-20261208-538B](research/DR-20261208-538B_abc_vojta_physproof.md) | [Pivot to Pruned Option D: `CyclicUniverse`, `StatementFidelity` & RH Watch](council/CNL-20261208-BE56_abc_vojta_physproof.md) |
+| `CNL-20261208-CE02` (2026-12-07) | `APPROVE_WITH_GATES` (91%) | 7/7 | [DR-20261208-DDFC](research/DR-20261208-DDFC_alphaxiv_physproof_relevance.md) | [Four-Wave Isolated Blueprint for Six 2026 Stack Upgrades & `TRUST.md` Hygiene](council/CNL-20261208-CE02_physproof_six_upgrades_blueprint.md) |
+| `CNL-20261207-D1C5` (2026-12-07) | `PIVOT` (92%) | 5/7 *(7/7 subst.)* | [DR-20261207-LPDE](research/DR-20261207-LPDE_leanpde_physproof_applicability.md) | [Pivot Track 5 to Two-Plane 1D Core; Lock `physproof-system` to 2A](council/CNL-20261207-D1C5_track5_floatlib_symlean_numeric_tiles.md) |
+| `CNL-20261207-D2AB` (2026-12-07) | `APPROVE_WITH_GATES` (92%) | 7/7 | [DR-20261206-T3E4](research/DR-20261206-T3E4_track3_raw_data_e4_discovery_loop.md) | [Track 3 E4: Two-Cone Micro-Kernel, PPLG v3 & Static `#lab`](council/CNL-20261207-D2AB_track3_e4_raw_data_verification.md) |
+| `CNL-20261207-F8B5` (2026-12-07) | `APPROVE_WITH_GATES` (89%) | 4/7 | [DR-20261206-T5NC](research/DR-20261206-T5NC_track5_neural_control_symplectic_live_viz.md) | [Ship Track 5A Symplectic First; Gate Two-Plane 5B After P0 Fixes](council/CNL-20261207-F8B5_track5_neural_control_symplectic.md) |
+| 2026-12-06 | `HARD REJECT` | 3/3 | — | [Executive Council Evaluation: `tavisrudd/ergodis`](council/2026-12-06_ergodis_council_evaluation.md) |
+| 2026-12-06 | `HOLD / PIVOT` | 3–0 / 2–1 | [Full-Stack Report](research/2026-12-05_physproof_full_stack_and_restructuring_report.md) | [Executive Council Audit: PhysProof Full-Stack Monorepo Consolidation Plan](council/2026-12-06_physproof_monorepo_council_audit.md) |
+
+---
+
+## 2. Deep Research Dossiers & Corpus Surveys (`docs/research/`)
+
+| ID / Date | Grade · Conf | Primary Ratio | Document |
+| :--- | :---: | :---: | :--- |
+| `DR-20261208-35C9` (2026-12-07) | `A` · 93% | 99% | [Recursive Self-Improvement Across the PhysProof 8-Layer Physics-to-Silicon Stack](research/DR-20261208-35C9_physproof_rsi_methodologies.md) |
+| `DR-20261208-538B` (2026-12-07) | `A` · 90% | 93% | [`abc` & Vojta Conjectures: Dec 2026 Lean 4 Ecosystem & PhysProof Integration Audit](research/DR-20261208-538B_abc_vojta_physproof.md) |
+| `DR-20261208-DDFC` (2026-12-07) | `A` · 94% | 100% | [alphaXiv Platform & 2026 Papers: Actionable Relevance Audit for PhysProof Stack](research/DR-20261208-DDFC_alphaxiv_physproof_relevance.md) |
+| `DR-20261207-LPDE` (2026-12-07) | `A` · 91% | 100% | [LeanPDE Ecosystem Applicability to PhysProof, `physproof-system` & `physproof-live`](research/DR-20261207-LPDE_leanpde_physproof_applicability.md) |
+| `DR-20261206-T3E4` (2026-12-07) | `B` · 87% | 94% | [Track 3: Pure-Kernel E4 Raw-Data Verification & Live `#lab` Discovery Cockpit](research/DR-20261206-T3E4_track3_raw_data_e4_discovery_loop.md) |
+| `DR-20261206-T5NC` (2026-12-06) | `B` · 86% | 96% | [Track 5: Certified Neural Control, Symplectic Integrators & Live Visualization](research/DR-20261206-T5NC_track5_neural_control_symplectic_live_viz.md) |
+| 2026-12-05 | Survey | 43/43 Repos | [DeepMind `formal-papers*` (43/43 Repos) to PhysProof Verified Theorem Proposal](research/2026-12-05_deepmind_formal_papers_physproof_proposal.md) |
+| 2026-12-05 | Synthesis | 8 Layers | [The Full PhysProof Stack: From Semiconductor Physics to an Experimentally Validated Digital Twin](research/2026-12-05_physproof_full_stack_and_restructuring_report.md) |
+| 2026-12-05 | Corpus Audit | 1,376 Files | [PhysProof Metadata Cleanup, `formalization.yaml` Overhaul & Ecosystem Alignment](research/2026-12-05_physproof_metadata_cleanup_proposal.md) |
+
+---
+
+## 3. Companion Blueprints & Execution Plans (`docs/blueprints/`)
+
+- [PhysProof Out-of-Band Metadata v2 — Architectural Upgrade Blueprint (2026-12-05)](blueprints/2026-12-05_metadata_architecture_deep_upgrade.md)
+- [Track 3 v1 E4 Council-Locked Execution Plan (2026-12-07)](blueprints/2026-12-07_track3_e4_session_plan.md)
+- [Track 5A/5B Council-Locked Execution Plan (2026-12-07)](blueprints/2026-12-07_track5_session_plan.md)
+- [PhysProof Full-Stack Monorepo Migration Plan (2026-12-05, Superseded)](blueprints/2026-12-05_physproof_monorepo_migration_plan.md)
+- [PhysProof v2 Monograph Rebuild Strategy (2026-11-29, Superseded)](blueprints/2026-11-29_physproof_v2_rebuild_strategy.md)
+
+---
+
+## 4. Companion Repository Archives
+
+- **[`physproof-live/docs/`](https://github.com/mischa-thisness/physproof-live/blob/main/docs/README.md)** — UI/UX OLED Redesign Council (`CNL-20261208-E8E3`), Bare-Metal Wasm/GPU/Cloudflare Benchmark Dossier, and Live Production Audits.
+- **[`physproof-system/docs/`](https://github.com/mischa-thisness/physproof-system/blob/main/docs/README.md)** — Tacit Research Superoptimization Dossier (`DR-20261206-TACIT`), Phase 1 Zero-Churn Council (`CNL-20261207-3370`), and PhysProof-SoC Blueprint.
+- **[`nullg/docs/`](https://github.com/mischa-thisness/nullg/blob/main/docs/README.md)** — NullG v3.2 Architecture Specification, Council Audits (`CNL-20261207-A518`, `CNL-20261207-3370`), Tacit Research Dossier (`DR-20261206-TACIT`), and Gate 0A–0C Qualification Records.
