@@ -87,6 +87,8 @@ import PhysProof.Validation.QuantumInfo.SuperDenseCodingTest
 import PhysProof.Validation.QuantumInfo.SuperdenseCapacityTest
 import PhysProof.Validation.QuantumInfo.TeleportationTest
 import PhysProof.Validation.QuantumSpeedLimitTest
+import PhysProof.Validation.RawData.BellBridge
+import PhysProof.Validation.RawData.RawDataDischarge
 import PhysProof.Validation.SATHardnessTest
 import PhysProof.Validation.SATPopperCellBinomial
 import PhysProof.Validation.SolarComputeTest
@@ -1298,6 +1300,83 @@ elab "assert_omnibus_complete" : command => do
       {"\n  ".intercalate sorted.toList}"
 
 assert_omnibus_complete
+
+def rawValidationRegistry : List PhysProof.Validation.RawData.RawDataDischarge :=
+  [PhysProof.Validation.RawData.BellBridge.hensen2015RawDataDischarge]
+
+theorem rawValidationRegistry_length : rawValidationRegistry.length = 1 :=
+  rfl
+
+theorem raw_validation_omnibus :
+    ∀ r ∈ rawValidationRegistry,
+      r.causalStatus.isValidForE4 = true ∧
+      r.fixedHorizonPBound < 1 ∧
+      r.anytimeVillePBound ≤ 1 :=
+  fun r _ => ⟨r.causalStatusValid, r.fixedHorizonPBound_lt_one, r.anytimeVillePBound_le_one⟩
+
+assert_no_sorry raw_validation_omnibus
+assert_pure_kernel raw_validation_omnibus
+assert_pure_kernel rawValidationRegistry_length
+
+private partial def collectRawDischarges (env : Environment) (e : Expr)
+    (visited : Std.HashSet Name) (acc : Std.HashSet Name) :
+    Std.HashSet Name × Std.HashSet Name :=
+  let e := e.consumeMData
+  match e with
+  | .const c _ =>
+    if visited.contains c then
+      (visited, acc)
+    else
+      let visited := visited.insert c
+      match env.find? c with
+      | some (.defnInfo d) =>
+        if d.type.consumeMData.isConstOf ``PhysProof.Validation.RawData.RawDataDischarge then
+          (visited, acc.insert c)
+        else
+          (visited, acc)
+      | _ => (visited, acc)
+  | .app f a =>
+    let (visited, acc) := collectRawDischarges env f visited acc
+    collectRawDischarges env a visited acc
+  | .letE _ _ v b _ =>
+    let (visited, acc) := collectRawDischarges env v visited acc
+    collectRawDischarges env b visited acc
+  | .lam _ _ b _ =>
+    collectRawDischarges env b visited acc
+  | .proj _ _ s =>
+    collectRawDischarges env s visited acc
+  | _ => (visited, acc)
+
+elab "assert_raw_omnibus_complete" : command => do
+  let env ← getEnv
+  let some (.defnInfo regInfo) := env.find? ``rawValidationRegistry
+    | throwError "assert_raw_omnibus_complete failed: `PhysProof.rawValidationRegistry` not found"
+  let (_, registered) := collectRawDischarges env regInfo.value {} {}
+  if registered.size == 0 then
+    throwError "assert_raw_omnibus_complete failed: extracted 0 discharges from `rawValidationRegistry`"
+  let mods := env.header.moduleNames
+  let mut missing : Array String := #[]
+  for (n, ci) in env.constants do
+    if let .defnInfo d := ci then
+      if !(env.getProjectionFnInfo? n).isSome then
+        let inValidation : Bool :=
+          match env.getModuleIdxFor? n with
+          | some idx =>
+            match mods[idx.toNat]? with
+            | some m => (`PhysProof.Validation).isPrefixOf m
+            | none => false
+          | none => (`PhysProof.Validation).isPrefixOf env.header.mainModule
+        if inValidation then
+          if d.type.consumeMData.isConstOf ``PhysProof.Validation.RawData.RawDataDischarge then
+            if !registered.contains n then
+              missing := missing.push s!"{n}"
+  unless missing.isEmpty do
+    let sorted := missing.qsort (· < ·)
+    throwError "assert_raw_omnibus_complete failed: {sorted.size} `RawDataDischarge` definition(s) \
+      in `PhysProof.Validation.*` missing from `rawValidationRegistry`:\n  \
+      {"\n  ".intercalate sorted.toList}"
+
+assert_raw_omnibus_complete
 
 end OmnibusCompletenessGate
 

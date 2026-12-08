@@ -240,7 +240,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
 
 /--
-error: -- Found 19 errors in 62881 declarations (plus 48776 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 19 errors in 63225 declarations (plus 49122 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -407,6 +407,7 @@ assert_phys_tags_unique
 verify_all_phys_tier_kernel_pure
 assert_permanent_sorry_registry_valid
 assert_omnibus_complete
+assert_raw_omnibus_complete
 
 assert_pure_kernel PhysProof.QuantumDarwinism.FiniteQuantumPGMDecoding.pgm_error_le_holevoDeficit
 open PhysProof.QuantumDarwinism.SpectrumBroadcastStrongQDApproximation in
@@ -499,10 +500,27 @@ assert_pure_kernel PhysProof.NeuralControl.DuffingCert.duffing_1lsb_tamper_rejec
 assert_pure_kernel PhysProof.NeuralControl.DuffingCert.duffing_passive_u0_rejected
 assert_pure_kernel PhysProof.NeuralControl.DuffingCert.duffing_cert_tree_ok
 assert_pure_kernel PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
+assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.DyadicLBInt.mulLB_le
+assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.DyadicLBInt.powLB_le
+assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.finiteTree_ville_bound
+assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.negControl_lhv_expectedWealth_le_one
+assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.negControl_inadmissible_bet_rejected
+assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.negControl_nonzero_tau_invalidates_tight_zero_tau_bet
+assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.negControl_outOfWindow_row_rejected
+assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.hensen2015_e4_certificate
+assert_pure_kernel PhysProof.Validation.RawData.postHocSandbox_invalid_for_E4
+assert_pure_kernel PhysProof.Validation.RawData.RawDataDischarge.causal_firewall_enforced
+assert_pure_kernel PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_three_via_chsh_pointwise
+assert_pure_kernel PhysProof.Validation.RawData.BellBridge.binomTailNum_eq_finset_sum
+assert_pure_kernel PhysProof.Validation.RawData.BellBridge.hensen2015_elkouss_wehner_real_p_le
+assert_pure_kernel PhysProof.Validation.RawData.BellBridge.hensen2015_ville_wealth_real_bounds
+assert_pure_kernel PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
+assert_pure_kernel PhysProof.raw_validation_omnibus
+assert_pure_kernel PhysProof.rawValidationRegistry_length
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)
-34 headlines probed: 0 refutable, 0 bumped-universe, 27/28 project premise heads witnessed
+35 headlines probed: 0 refutable, 0 bumped-universe, 28/29 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

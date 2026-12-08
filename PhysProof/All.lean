@@ -1615,6 +1615,9 @@ import PhysProof.Validation.QuantumInfo.SuperdenseCapacityTest
 import PhysProof.Validation.QuantumInfo.TeleportationTest
 import PhysProof.Validation.QuantumSpeedLimitDatumTest
 import PhysProof.Validation.QuantumSpeedLimitTest
+import PhysProof.Validation.RawData.BellBridge
+import PhysProof.Validation.RawData.MicroKernel
+import PhysProof.Validation.RawData.RawDataDischarge
 import PhysProof.Validation.SATHardnessTest
 import PhysProof.Validation.SATPopperCellBinomial
 import PhysProof.Validation.SolarComputeTest

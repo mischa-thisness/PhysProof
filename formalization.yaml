@@ -436,6 +436,76 @@ status:
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
       note: "PP-0138: 3-bit RTL tight loop"
+    - declaration: PhysProof.Symplectic.implicitMidpoint_isSymplecticAt
+      file: PhysProof/Physics/Classical/Symplectic/Integrators.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0139: Implicit midpoint"
+    - declaration: PhysProof.Symplectic.cayley_transform_isSymplectic
+      file: PhysProof/Physics/Classical/Symplectic/Integrators.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0140: Cayley symplectic"
+    - declaration: PhysProof.DiscreteMechanics.discrete_rotation_angular_momentum_conservation
+      file: PhysProof/Physics/Classical/DiscreteMechanics/DiscreteNoether.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0141: SO(2) ang momentum"
+    - declaration: PhysProof.Symplectic.explicitEulerHO_energy_unbounded
+      file: PhysProof/Physics/Classical/Symplectic/NegativeControls.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0142: Euler blowup ctrl"
+    - declaration: PhysProof.Symplectic.rk4HO_not_symplectic
+      file: PhysProof/Physics/Classical/Symplectic/NegativeControls.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0143: RK4 non-symp ctrl"
+    - declaration: PhysProof.Symplectic.adaptiveStormerVerletHO_not_symplectic
+      file: PhysProof/Physics/Classical/Symplectic/NegativeControls.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0144: Adaptive-h break"
+    - declaration: PhysProof.NeuralControl.duffingZOHStepReal_eq_stormerVerlet
+      file: PhysProof/Targets/NeuralControl/RealBridge.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0145: ZOH reduces to Verlet"
+    - declaration: PhysProof.NeuralControl.zoh_practical_stability
+      file: PhysProof/Targets/NeuralControl/RealBridge.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0146: ZOH practical stab"
+    - declaration: PhysProof.NeuralControl.DuffingCert.duffing_cert_tree_ok
+      file: PhysProof/Targets/NeuralControl/DuffingCert/Assembly.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0147: 592-cell CROWN tree"
+    - declaration: PhysProof.NeuralControl.DuffingCert.duffing_1lsb_tamper_rejected
+      file: PhysProof/Targets/NeuralControl/DuffingCert/Spec.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0148: 1-LSB tamper rejected"
+    - declaration: PhysProof.NeuralControl.DuffingCert.duffing_passive_u0_rejected
+      file: PhysProof/Targets/NeuralControl/DuffingCert/Spec.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0149: Passive u=0 rejected"
+    - declaration: PhysProof.Validation.RawData.MicroKernel.hensen2015_e4_certificate
+      file: PhysProof/Validation/RawData/MicroKernel.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0150: Hensen E4 micro-kernel"
+    - declaration: PhysProof.Validation.RawData.MicroKernel.finiteTree_ville_bound
+      file: PhysProof/Validation/RawData/MicroKernel.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0151: Finite-tree Ville bound"
+    - declaration: PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_three_via_chsh_pointwise
+      file: PhysProof/Validation/RawData/BellBridge.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0152: LHV win<=3 via Bell"
 fidelity:
   divergences: "Across the 29 pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean, scope grades are whole=8, clauses=2, conditional_on=1, toy_model=18 (PP-0006, PP-0009, PP-0010, PP-0022, PP-0023, PP-0027, PP-0028, and PP-0029 graded whole); honest grades and kernel axiom closures are recorded in alignment.statements. Pure-kernel flagship mathematical landmarks (PP-0101..PP-0138) are promoted in status.main_results and verified at compile time to depend only on propext, Classical.choice, and Quot.sound. status.axioms includes live project axioms, vendored axioms (0 after retiring sandwichedRenyiEntropy_DPI_ax), and native_decide compiler-trust auxiliaries. Vendored vendor/lean-quantuminfo/ files also retain upstream sorrys outside the PhysProof project sorry_count; permanent-by-design research frontier sorrys are tracked explicitly in PhysProof/Validation/PermanentSorryRegistry.lean."
 review:
@@ -589,4 +659,34 @@ alignment:
       module: PhysProof.Foundations.AlgorithmicInfo.BusyBeaverHardwareBridge
       status: whole
       note: PP-0029; bootstrap
+    - source: "Hairer, Lubich and Wanner (2006), Geometric Numerical Integration, VI.3: Störmer-Verlet on any C^2 separable Hamiltonian T(p) + V(q) preserves the canonical…"
+      lean: PhysProof.Symplectic.stormerVerlet_contDiff_isSymplectic
+      module: PhysProof.Physics.Classical.Symplectic.Integrators
+      status: whole
+      note: PP-0030; symplectic
+    - source: "Yoshida (1990), Phys. Lett. A 150: symmetric 3-stage 4th-order composition of Störmer-Verlet on any C^2 separable Hamiltonian preserves the canonical…"
+      lean: PhysProof.Symplectic.yoshida4_contDiff_isSymplectic
+      module: PhysProof.Physics.Classical.Symplectic.Integrators
+      status: clauses
+      note: PP-0031; symplectic; general C^2 symplecticity only; O(h^5) accuracy on HO
+    - source: "Hairer, Lubich and Wanner (2006), IX.3: exact quadratic modified Hamiltonian for harmonic Störmer-Verlet bounds |H(z_k) - H(z_0)| <= (h*w)^2/(4-(h*w)^2) *…"
+      lean: PhysProof.Symplectic.verletHO_energy_bounded_all_time
+      module: PhysProof.Physics.Classical.Symplectic.ShadowHamiltonian
+      status: whole
+      note: PP-0032; symplectic
+    - source: "Marsden and West (2001), Acta Numerica 10, Thm. 1.3.3: Discrete Noether theorem — any continuous symmetry of a multi-DOF discrete Lagrangian L_d conserves…"
+      lean: PhysProof.DiscreteMechanics.discrete_noether_telescoping
+      module: PhysProof.Physics.Classical.DiscreteMechanics.DiscreteNoether
+      status: whole
+      note: PP-0033; symplectic
+    - source: "Dissipative ZOH 2D Duffing (h=1/16, gamma=127/128) Q4.11 width-8 ReLU MLP: all-time Omega_0.5 invariance, finite-time hit of B_0.0625(0), ultimate V <= 1/64."
+      lean: PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
+      module: PhysProof.Targets.NeuralControl.DuffingCert.Theorem
+      status: whole
+      note: PP-0034; symplectic
+    - source: "Hensen et al. (2015) Fig. 4a counts & Elkouss-Wehner (2016) biased binomial p <= 0.039175 + setting-conditional DyadicLBInt Ville W >= 5.2367 (p <= 0.1910)…"
+      lean: PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
+      module: PhysProof.Validation.RawData.BellBridge
+      status: whole
+      note: PP-0035; quantum-info
 acknowledgements: "Builds on Mathlib4 and vendored Lean-QuantumInfo (MIT); adapts verified components from AxiomMath/Stacks, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

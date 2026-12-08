@@ -34,6 +34,8 @@ import PhysProof.Physics.Classical.Symplectic.ShadowHamiltonian
 import PhysProof.Physics.Classical.Symplectic.NegativeControls
 import PhysProof.Physics.Classical.DiscreteMechanics.DiscreteNoether
 import PhysProof.Targets.NeuralControl.DuffingCert.Theorem
+import PhysProof.Validation.RawData.MicroKernel
+import PhysProof.Validation.RawData.BellBridge
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -186,6 +188,11 @@ add_to_lit_ref DOI "10.1017/S096249290100006X" "Marsden-West 1.3.3" PhysProof.Di
 add_to_phys_tag "PP-0034" "Duffing ZOH ReLU ctrl" PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
 add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
 add_to_lit_ref BIB "PhysProof2026" "Q4.11 CROWN 592-cell" PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
+
+add_to_phys_tag "PP-0035" "Hensen 2015 E4 Bell" PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
+add_to_lit_ref DOI "10.1038/nature15759" "Hensen 2015 Fig. 4a" PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
+add_to_lit_ref ARXIV "1510.07233" "Elkouss-Wehner tail" PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
 
 add_to_phys_tag "PP-0101" "Borel spectral" PhysProof.BorelPVM.spectral_theoremB_operator
 add_to_phys_tier kernel_pure "analysis" PhysProof.BorelPVM.spectral_theoremB_operator
@@ -374,6 +381,18 @@ add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.DuffingCert.du
 
 add_to_phys_tag "PP-0149" "Passive u=0 rejected" PhysProof.NeuralControl.DuffingCert.duffing_passive_u0_rejected
 add_to_phys_tier kernel_pure "symplectic" PhysProof.NeuralControl.DuffingCert.duffing_passive_u0_rejected
+
+add_to_phys_tag "PP-0150" "Hensen E4 micro-kernel" PhysProof.Validation.RawData.MicroKernel.hensen2015_e4_certificate
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Validation.RawData.MicroKernel.hensen2015_e4_certificate
+add_to_lit_ref DOI "10.1038/nature15759" "Fig. 4a Init certificate" PhysProof.Validation.RawData.MicroKernel.hensen2015_e4_certificate
+
+add_to_phys_tag "PP-0151" "Finite-tree Ville bound" PhysProof.Validation.RawData.MicroKernel.finiteTree_ville_bound
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Validation.RawData.MicroKernel.finiteTree_ville_bound
+add_to_lit_ref ARXIV "2210.01948" "SAVI Ville stopping" PhysProof.Validation.RawData.MicroKernel.finiteTree_ville_bound
+
+add_to_phys_tag "PP-0152" "LHV win<=3 via Bell" PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_three_via_chsh_pointwise
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_three_via_chsh_pointwise
+add_to_lit_ref DOI "10.1103/PhysRevLett.23.880" "CHSH 1969 pointwise" PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_three_via_chsh_pointwise
 
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
@@ -730,6 +749,25 @@ register_nontrivial_witness
   PhysProof.TagRegistry.duffingDomain_hi_ne_zero
   "origin (0,0) in verified Q4.11 Duffing basin [-0.75, 0.75] x [-1, 1] with x.hi = 0.75 != 0"
 
+noncomputable def allPlusLhvModel : LocalHiddenVariableModel :=
+  PhysProof.Validation.RawData.BellBridge.lhvVertexToModel ⟨true, true, true, true⟩
+
+theorem allPlusLhvModel_corr_ne_zero :
+    allPlusLhvModel.correlation 0 0 ≠ 0 := by
+  unfold allPlusLhvModel PhysProof.Validation.RawData.BellBridge.lhvVertexToModel
+    LocalHiddenVariableModel.correlation PhysProof.Validation.RawData.BellBridge.lhvSign
+  dsimp only
+  simp only [↓reduceIte, mul_one, MeasureTheory.integral_const,
+    MeasureTheory.probReal_univ, one_smul]
+  norm_num
+
+register_nontrivial_witness
+  LocalHiddenVariableModel
+  PhysProof.TagRegistry.allPlusLhvModel
+  PhysProof.TagRegistry.allPlusLhvModel_corr_ne_zero
+  "Dirac all-plus LHV vertex model with E(0,0) = 1 != 0"
+
+assert_pure_kernel allPlusLhvModel_corr_ne_zero
 assert_pure_kernel duffingDomainOrigin_mem
 assert_pure_kernel duffingDomain_hi_ne_zero
 
@@ -787,5 +825,6 @@ assert_premises_not_refutable PhysProof.Symplectic.yoshida4_contDiff_isSymplecti
 assert_premises_not_refutable PhysProof.Symplectic.verletHO_energy_bounded_all_time
 assert_premises_not_refutable PhysProof.DiscreteMechanics.discrete_noether_telescoping
 assert_premises_not_refutable PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
+assert_premises_not_refutable PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
 
 end PhysProof.TagRegistry

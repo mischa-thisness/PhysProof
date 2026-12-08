@@ -1,0 +1,1312 @@
+import Init
+
+/-! Raw-Data E4 Micro-Kernel — Init-only DyadicLBInt, setting-conditional finite-tree Ville, biased Elkouss-Wehner binomial tail, and Hensen 2015 Fig. 4a witness. -/
+
+namespace PhysProof.Validation.RawData.MicroKernel
+
+private theorem lt_of_blt_eq_true {a b : Nat} (h : Nat.blt a b = true) : a < b :=
+  Nat.le_of_ble_eq_true h
+
+private theorem nat_div2_lt {n m : Nat} (h : n < 2 * m) : n / 2 < m := by
+  cases Nat.lt_or_ge (n / 2) m with
+  | inl hlt => exact hlt
+  | inr hge =>
+    have h1 : 2 * m ≤ 2 * (n / 2) := Nat.mul_le_mul_left 2 hge
+    have h2 : 2 * (n / 2) ≤ n := by
+      rw [Nat.mul_comm]
+      exact Nat.div_mul_le_self n 2
+    exact False.elim (Nat.not_le_of_gt h (Nat.le_trans h1 h2))
+
+private theorem nat_mul_interchange (a b c d : Nat) :
+    (a * b) * (c * d) = (a * c) * (b * d) := by
+  rw [Nat.mul_assoc, ← Nat.mul_assoc b c d, Nat.mul_comm b c, Nat.mul_assoc c b d, ← Nat.mul_assoc]
+
+private theorem nat_mul_rswap (a b c : Nat) : a * b * c = a * c * b := by
+  rw [Nat.mul_assoc, Nat.mul_comm b c, ← Nat.mul_assoc]
+
+private theorem nat_mul_rswap_pair (x a b c : Nat) :
+    x * b * (a * c) = x * c * (a * b) := by
+  rw [Nat.mul_assoc x b (a * c), ← Nat.mul_assoc b a c, Nat.mul_comm b a,
+      Nat.mul_comm (a * b) c, ← Nat.mul_assoc x c (a * b)]
+
+private theorem nat_add_interchange (a b c d : Nat) :
+    (a + b) + (c + d) = (a + c) + (b + d) := by
+  rw [Nat.add_assoc, ← Nat.add_assoc b c d, Nat.add_comm b c, Nat.add_assoc c b d, ← Nat.add_assoc]
+
+private theorem nat_add_pairs (a0 b0 a1 b1 a2 b2 a3 b3 : Nat) :
+    a0 + (b0 + (a1 + (b1 + (a2 + (b2 + (a3 + b3)))))) =
+      (a0 + b0) + ((a1 + b1) + ((a2 + b2) + (a3 + b3))) := by
+  rw [← Nat.add_assoc a0 b0, ← Nat.add_assoc a1 b1, ← Nat.add_assoc a2 b2]
+
+structure DyadicLBInt where
+  mant : Nat
+  exp : Int
+deriving DecidableEq, Repr
+
+def pow2Num : Int → Nat
+  | Int.ofNat n => 2 ^ n
+  | Int.negSucc _ => 1
+
+def pow2Den : Int → Nat
+  | Int.ofNat _ => 1
+  | Int.negSucc n => 2 ^ (n + 1)
+
+theorem pow2Num_pos (e : Int) : 0 < pow2Num e := by
+  cases e with
+  | ofNat n => exact Nat.pow_pos (Nat.succ_pos 1)
+  | negSucc _ => exact Nat.succ_pos 0
+
+theorem pow2Den_pos (e : Int) : 0 < pow2Den e := by
+  cases e with
+  | ofNat _ => exact Nat.succ_pos 0
+  | negSucc n => exact Nat.pow_pos (Nat.succ_pos 1)
+
+theorem pow2_negOfNat (k : Nat) :
+    pow2Num (Int.negOfNat k) = 1 ∧ pow2Den (Int.negOfNat k) = 2 ^ k := by
+  cases k with
+  | zero => exact ⟨rfl, rfl⟩
+  | succ m => exact ⟨rfl, rfl⟩
+
+theorem pow2_subNatNat (a b : Nat) :
+    pow2Num (Int.subNatNat a b) * 2 ^ b = 2 ^ a * pow2Den (Int.subNatNat a b) := by
+  unfold Int.subNatNat
+  cases h : b - a with
+  | zero =>
+    have hba : b ≤ a := Nat.le_of_sub_eq_zero h
+    change 2 ^ (a - b) * 2 ^ b = 2 ^ a * 1
+    rw [Nat.mul_one, ← Nat.pow_add, Nat.sub_add_cancel hba]
+  | succ k =>
+    have hab : a < b := Nat.lt_of_sub_pos (by rw [h]; exact Nat.succ_pos k)
+    have hba_eq : a + (k + 1) = b := by
+      have h1 := Nat.add_sub_cancel' (Nat.le_of_lt hab)
+      rw [h] at h1
+      exact h1
+    change 1 * 2 ^ b = 2 ^ a * 2 ^ (k + 1)
+    rw [Nat.one_mul, ← Nat.pow_add, hba_eq]
+
+theorem pow2_add_int (a b : Int) :
+    pow2Num (a + b) * (pow2Den a * pow2Den b) =
+      (pow2Num a * pow2Num b) * pow2Den (a + b) := by
+  cases a with
+  | ofNat m =>
+    cases b with
+    | ofNat n =>
+      change 2 ^ (m + n) * (1 * 1) = (2 ^ m * 2 ^ n) * 1
+      rw [Nat.mul_one, Nat.mul_one, Nat.pow_add]
+    | negSucc n =>
+      change pow2Num (Int.subNatNat m (n + 1)) * (1 * 2 ^ (n + 1)) =
+        (2 ^ m * 1) * pow2Den (Int.subNatNat m (n + 1))
+      rw [Nat.one_mul, Nat.mul_one]
+      exact pow2_subNatNat m (n + 1)
+  | negSucc m =>
+    cases b with
+    | ofNat n =>
+      change pow2Num (Int.subNatNat n (m + 1)) * (2 ^ (m + 1) * 1) =
+        (1 * 2 ^ n) * pow2Den (Int.subNatNat n (m + 1))
+      rw [Nat.mul_one, Nat.one_mul]
+      exact pow2_subNatNat n (m + 1)
+    | negSucc n =>
+      change 1 * (2 ^ (m + 1) * 2 ^ (n + 1)) =
+        (1 * 1) * 2 ^ (Nat.succ (m + n) + 1)
+      rw [Nat.one_mul, Nat.one_mul, ← Nat.pow_add]
+      have hidx : (m + 1) + (n + 1) = Nat.succ (m + n) + 1 := by
+        rw [Nat.add_assoc, Nat.add_comm 1 (n + 1), ← Nat.add_assoc]
+        rfl
+      rw [hidx]
+
+theorem pow2_mul_ofNat (e : Int) (n : Nat) :
+    pow2Num (e * Int.ofNat n) = (pow2Num e) ^ n ∧
+    pow2Den (e * Int.ofNat n) = (pow2Den e) ^ n := by
+  cases e with
+  | ofNat m =>
+    change 2 ^ (m * n) = (2 ^ m) ^ n ∧ 1 = 1 ^ n
+    exact ⟨Nat.pow_mul 2 m n, (Nat.one_pow n).symm⟩
+  | negSucc m =>
+    change pow2Num (Int.negOfNat ((m + 1) * n)) = 1 ^ n ∧
+      pow2Den (Int.negOfNat ((m + 1) * n)) = (2 ^ (m + 1)) ^ n
+    have h := pow2_negOfNat ((m + 1) * n)
+    refine ⟨?_, ?_⟩
+    · rw [h.1, Nat.one_pow]
+    · rw [h.2, Nat.pow_mul]
+
+def DyadicLBInt.le (a b : DyadicLBInt) : Prop :=
+  a.mant * pow2Num a.exp * pow2Den b.exp ≤ b.mant * pow2Num b.exp * pow2Den a.exp
+
+theorem DyadicLBInt.le_refl (a : DyadicLBInt) : DyadicLBInt.le a a :=
+  Nat.le_refl _
+
+theorem DyadicLBInt.le_trans {a b c : DyadicLBInt}
+    (hab : DyadicLBInt.le a b) (hbc : DyadicLBInt.le b c) :
+    DyadicLBInt.le a c := by
+  unfold DyadicLBInt.le at hab hbc ⊢
+  have h1 : (a.mant * pow2Num a.exp * pow2Den c.exp) * pow2Den b.exp ≤
+      (b.mant * pow2Num b.exp * pow2Den c.exp) * pow2Den a.exp := by
+    have hmul := Nat.mul_le_mul_right (pow2Den c.exp) hab
+    have hl : (a.mant * pow2Num a.exp * pow2Den b.exp) * pow2Den c.exp =
+        (a.mant * pow2Num a.exp * pow2Den c.exp) * pow2Den b.exp := by
+      rw [Nat.mul_assoc, Nat.mul_comm (pow2Den b.exp) (pow2Den c.exp), ← Nat.mul_assoc]
+    have hr : (b.mant * pow2Num b.exp * pow2Den a.exp) * pow2Den c.exp =
+        (b.mant * pow2Num b.exp * pow2Den c.exp) * pow2Den a.exp := by
+      rw [Nat.mul_assoc, Nat.mul_comm (pow2Den a.exp) (pow2Den c.exp), ← Nat.mul_assoc]
+    rw [hl, hr] at hmul
+    exact hmul
+  have h2 : (b.mant * pow2Num b.exp * pow2Den c.exp) * pow2Den a.exp ≤
+      (c.mant * pow2Num c.exp * pow2Den a.exp) * pow2Den b.exp := by
+    have hmul := Nat.mul_le_mul_right (pow2Den a.exp) hbc
+    have hr : (c.mant * pow2Num c.exp * pow2Den b.exp) * pow2Den a.exp =
+        (c.mant * pow2Num c.exp * pow2Den a.exp) * pow2Den b.exp := by
+      rw [Nat.mul_assoc, Nat.mul_comm (pow2Den b.exp) (pow2Den a.exp), ← Nat.mul_assoc]
+    rw [hr] at hmul
+    exact hmul
+  exact Nat.le_of_mul_le_mul_right (Nat.le_trans h1 h2) (pow2Den_pos b.exp)
+
+def DyadicLBInt.mulExact (a b : DyadicLBInt) : DyadicLBInt :=
+  ⟨a.mant * b.mant, a.exp + b.exp⟩
+
+def DyadicLBInt.powExact (base : DyadicLBInt) (n : Nat) : DyadicLBInt :=
+  ⟨base.mant ^ n, base.exp * Int.ofNat n⟩
+
+theorem DyadicLBInt.mulExact_mono {a₁ a₂ b₁ b₂ : DyadicLBInt}
+    (ha : DyadicLBInt.le a₁ a₂) (hb : DyadicLBInt.le b₁ b₂) :
+    DyadicLBInt.le (mulExact a₁ b₁) (mulExact a₂ b₂) := by
+  unfold DyadicLBInt.le at ha hb ⊢
+  unfold mulExact
+  have hprod := Nat.mul_le_mul ha hb
+  have hscale :=
+    Nat.mul_le_mul_right (pow2Den (a₁.exp + b₁.exp) * pow2Den (a₂.exp + b₂.exp)) hprod
+  have hadd1 := pow2_add_int a₁.exp b₁.exp
+  have hadd2 := pow2_add_int a₂.exp b₂.exp
+  have hlhs :
+      (a₁.mant * pow2Num a₁.exp * pow2Den a₂.exp *
+        (b₁.mant * pow2Num b₁.exp * pow2Den b₂.exp)) *
+        (pow2Den (a₁.exp + b₁.exp) * pow2Den (a₂.exp + b₂.exp)) =
+      (a₁.mant * b₁.mant * pow2Num (a₁.exp + b₁.exp) * pow2Den (a₂.exp + b₂.exp)) *
+        (pow2Den a₁.exp * pow2Den b₁.exp * (pow2Den a₂.exp * pow2Den b₂.exp)) := by
+    have step1 :
+        (a₁.mant * pow2Num a₁.exp * pow2Den a₂.exp) *
+          (b₁.mant * pow2Num b₁.exp * pow2Den b₂.exp) =
+        ((a₁.mant * b₁.mant) * (pow2Num a₁.exp * pow2Num b₁.exp)) *
+          (pow2Den a₂.exp * pow2Den b₂.exp) := by
+      rw [nat_mul_interchange (a₁.mant * pow2Num a₁.exp) (pow2Den a₂.exp)
+            (b₁.mant * pow2Num b₁.exp) (pow2Den b₂.exp),
+          nat_mul_interchange a₁.mant (pow2Num a₁.exp) b₁.mant (pow2Num b₁.exp)]
+    rw [step1,
+        nat_mul_interchange ((a₁.mant * b₁.mant) * (pow2Num a₁.exp * pow2Num b₁.exp))
+          (pow2Den a₂.exp * pow2Den b₂.exp) (pow2Den (a₁.exp + b₁.exp)) (pow2Den (a₂.exp + b₂.exp)),
+        Nat.mul_assoc (a₁.mant * b₁.mant) (pow2Num a₁.exp * pow2Num b₁.exp) (pow2Den (a₁.exp + b₁.exp)),
+        ← hadd1,
+        ← Nat.mul_assoc (a₁.mant * b₁.mant) (pow2Num (a₁.exp + b₁.exp)) (pow2Den a₁.exp * pow2Den b₁.exp),
+        nat_mul_interchange (a₁.mant * b₁.mant * pow2Num (a₁.exp + b₁.exp))
+          (pow2Den a₁.exp * pow2Den b₁.exp) (pow2Den a₂.exp * pow2Den b₂.exp) (pow2Den (a₂.exp + b₂.exp)),
+        nat_mul_rswap_pair (a₁.mant * b₁.mant * pow2Num (a₁.exp + b₁.exp))
+          (pow2Den a₁.exp * pow2Den b₁.exp) (pow2Den a₂.exp * pow2Den b₂.exp) (pow2Den (a₂.exp + b₂.exp))]
+  have hrhs :
+      (a₂.mant * pow2Num a₂.exp * pow2Den a₁.exp *
+        (b₂.mant * pow2Num b₂.exp * pow2Den b₁.exp)) *
+        (pow2Den (a₁.exp + b₁.exp) * pow2Den (a₂.exp + b₂.exp)) =
+      (a₂.mant * b₂.mant * pow2Num (a₂.exp + b₂.exp) * pow2Den (a₁.exp + b₁.exp)) *
+        (pow2Den a₁.exp * pow2Den b₁.exp * (pow2Den a₂.exp * pow2Den b₂.exp)) := by
+    have step1 :
+        (a₂.mant * pow2Num a₂.exp * pow2Den a₁.exp) *
+          (b₂.mant * pow2Num b₂.exp * pow2Den b₁.exp) =
+        ((a₂.mant * b₂.mant) * (pow2Num a₂.exp * pow2Num b₂.exp)) *
+          (pow2Den a₁.exp * pow2Den b₁.exp) := by
+      rw [nat_mul_interchange (a₂.mant * pow2Num a₂.exp) (pow2Den a₁.exp)
+            (b₂.mant * pow2Num b₂.exp) (pow2Den b₁.exp),
+          nat_mul_interchange a₂.mant (pow2Num a₂.exp) b₂.mant (pow2Num b₂.exp)]
+    rw [step1,
+        Nat.mul_comm (pow2Den (a₁.exp + b₁.exp)) (pow2Den (a₂.exp + b₂.exp)),
+        nat_mul_interchange ((a₂.mant * b₂.mant) * (pow2Num a₂.exp * pow2Num b₂.exp))
+          (pow2Den a₁.exp * pow2Den b₁.exp) (pow2Den (a₂.exp + b₂.exp)) (pow2Den (a₁.exp + b₁.exp)),
+        Nat.mul_assoc (a₂.mant * b₂.mant) (pow2Num a₂.exp * pow2Num b₂.exp) (pow2Den (a₂.exp + b₂.exp)),
+        ← hadd2,
+        ← Nat.mul_assoc (a₂.mant * b₂.mant) (pow2Num (a₂.exp + b₂.exp)) (pow2Den a₂.exp * pow2Den b₂.exp),
+        nat_mul_interchange (a₂.mant * b₂.mant * pow2Num (a₂.exp + b₂.exp))
+          (pow2Den a₂.exp * pow2Den b₂.exp) (pow2Den a₁.exp * pow2Den b₁.exp) (pow2Den (a₁.exp + b₁.exp)),
+        nat_mul_rswap_pair (a₂.mant * b₂.mant * pow2Num (a₂.exp + b₂.exp))
+          (pow2Den a₂.exp * pow2Den b₂.exp) (pow2Den a₁.exp * pow2Den b₁.exp) (pow2Den (a₁.exp + b₁.exp)),
+        Nat.mul_comm (pow2Den a₂.exp * pow2Den b₂.exp) (pow2Den a₁.exp * pow2Den b₁.exp)]
+  rw [hlhs, hrhs] at hscale
+  have hpos : 0 < pow2Den a₁.exp * pow2Den b₁.exp * (pow2Den a₂.exp * pow2Den b₂.exp) :=
+    Nat.mul_pos (Nat.mul_pos (pow2Den_pos a₁.exp) (pow2Den_pos b₁.exp))
+      (Nat.mul_pos (pow2Den_pos a₂.exp) (pow2Den_pos b₂.exp))
+  exact Nat.le_of_mul_le_mul_right hscale hpos
+
+theorem DyadicLBInt.powExact_mono {a b : DyadicLBInt} (hab : DyadicLBInt.le a b) (n : Nat) :
+    DyadicLBInt.le (powExact a n) (powExact b n) := by
+  unfold DyadicLBInt.le at hab ⊢
+  unfold powExact
+  have ha := pow2_mul_ofNat a.exp n
+  have hb := pow2_mul_ofNat b.exp n
+  rw [ha.1, ha.2, hb.1, hb.2]
+  have hpow : (a.mant * pow2Num a.exp * pow2Den b.exp) ^ n ≤
+      (b.mant * pow2Num b.exp * pow2Den a.exp) ^ n := Nat.pow_le_pow_left hab n
+  rw [Nat.mul_pow, Nat.mul_pow, Nat.mul_pow, Nat.mul_pow] at hpow
+  exact hpow
+
+def DyadicLBInt.shiftDown (d : DyadicLBInt) (k : Nat) : DyadicLBInt :=
+  ⟨d.mant / 2 ^ k, d.exp + Int.ofNat k⟩
+
+theorem DyadicLBInt.shiftDown_le (d : DyadicLBInt) (k : Nat) :
+    DyadicLBInt.le (shiftDown d k) d := by
+  unfold DyadicLBInt.le shiftDown
+  have hdiv : (d.mant / 2 ^ k) * 2 ^ k ≤ d.mant := Nat.div_mul_le_self d.mant (2 ^ k)
+  have hadd := pow2_add_int d.exp (Int.ofNat k)
+  change pow2Num (d.exp + Int.ofNat k) * (pow2Den d.exp * 1) =
+    (pow2Num d.exp * 2 ^ k) * pow2Den (d.exp + Int.ofNat k) at hadd
+  rw [Nat.mul_one] at hadd
+  have h1 : (d.mant / 2 ^ k) * pow2Num (d.exp + Int.ofNat k) * pow2Den d.exp =
+      ((d.mant / 2 ^ k) * 2 ^ k) * pow2Num d.exp * pow2Den (d.exp + Int.ofNat k) := by
+    rw [Nat.mul_assoc, hadd, ← Nat.mul_assoc, ← Nat.mul_assoc,
+        nat_mul_rswap (d.mant / 2 ^ k) (pow2Num d.exp) (2 ^ k)]
+  rw [h1]
+  exact Nat.mul_le_mul_right (pow2Den (d.exp + Int.ofNat k))
+    (Nat.mul_le_mul_right (pow2Num d.exp) hdiv)
+
+def DyadicLBInt.normalizeStep (d : DyadicLBInt) (threshShift k : Nat) : DyadicLBInt :=
+  if 2 ^ threshShift ≤ d.mant then shiftDown d k else d
+
+theorem DyadicLBInt.normalizeStep_le (d : DyadicLBInt) (threshShift k : Nat) :
+    DyadicLBInt.le (normalizeStep d threshShift k) d := by
+  unfold normalizeStep
+  split
+  · exact shiftDown_le d k
+  · exact le_refl d
+
+def DyadicLBInt.normalize64 (d : DyadicLBInt) : DyadicLBInt :=
+  let d := normalizeStep d 128 64
+  let d := normalizeStep d 96 32
+  let d := normalizeStep d 80 16
+  let d := normalizeStep d 72 8
+  let d := normalizeStep d 68 4
+  let d := normalizeStep d 66 2
+  normalizeStep d 65 1
+
+theorem DyadicLBInt.normalize64_le (d : DyadicLBInt) :
+    DyadicLBInt.le (normalize64 d) d := by
+  unfold normalize64
+  exact le_trans (normalizeStep_le _ 65 1)
+    (le_trans (normalizeStep_le _ 66 2)
+      (le_trans (normalizeStep_le _ 68 4)
+        (le_trans (normalizeStep_le _ 72 8)
+          (le_trans (normalizeStep_le _ 80 16)
+            (le_trans (normalizeStep_le _ 96 32)
+              (normalizeStep_le d 128 64))))))
+
+def DyadicLBInt.mulLB (a b : DyadicLBInt) : DyadicLBInt :=
+  normalize64 (mulExact a b)
+
+theorem DyadicLBInt.mulLB_le (a b : DyadicLBInt) :
+    DyadicLBInt.le (mulLB a b) (mulExact a b) :=
+  normalize64_le (mulExact a b)
+
+def DyadicLBInt.powLBGo : Nat → DyadicLBInt → DyadicLBInt → Nat → DyadicLBInt
+  | 0, acc, _, _ => acc
+  | fuel + 1, acc, base, n =>
+    match n with
+    | 0 => acc
+    | _ =>
+      let acc' := match n % 2 with | 1 => mulLB acc base | _ => acc
+      powLBGo fuel acc' (mulLB base base) (n / 2)
+
+def DyadicLBInt.powLB (base : DyadicLBInt) (n : Nat) : DyadicLBInt :=
+  powLBGo 16 ⟨1, 0⟩ base n
+
+private theorem mulExact_powExact_zero_eq (acc base : DyadicLBInt) :
+    DyadicLBInt.le acc (DyadicLBInt.mulExact acc (DyadicLBInt.powExact base 0)) := by
+  unfold DyadicLBInt.le DyadicLBInt.mulExact DyadicLBInt.powExact
+  have h0 : base.exp * Int.ofNat 0 = Int.ofNat 0 := Int.mul_zero base.exp
+  have ha : acc.exp + Int.ofNat 0 = acc.exp := Int.add_zero acc.exp
+  rw [Nat.pow_zero, Nat.mul_one, h0, ha]
+  exact Nat.le_refl _
+
+private theorem powExact_mulExact_sq_le (base : DyadicLBInt) (q : Nat) :
+    DyadicLBInt.le (DyadicLBInt.powExact (DyadicLBInt.mulExact base base) q)
+      (DyadicLBInt.powExact base (2 * q)) := by
+  unfold DyadicLBInt.le DyadicLBInt.powExact DyadicLBInt.mulExact
+  have h1 := pow2_mul_ofNat (base.exp + base.exp) q
+  have h2 := pow2_mul_ofNat base.exp (2 * q)
+  rw [h1.1, h1.2, h2.1, h2.2]
+  have hadd := pow2_add_int base.exp base.exp
+  have hadd_pow :
+      (pow2Num (base.exp + base.exp)) ^ q * ((pow2Den base.exp) ^ q * (pow2Den base.exp) ^ q) =
+      ((pow2Num base.exp) ^ q * (pow2Num base.exp) ^ q) * (pow2Den (base.exp + base.exp)) ^ q := by
+    have hp := congrArg (fun x => x ^ q) hadd
+    rw [Nat.mul_pow, Nat.mul_pow, Nat.mul_pow, Nat.mul_pow] at hp
+    exact hp
+  have h2q_m : (base.mant * base.mant) ^ q = base.mant ^ (2 * q) := by
+    rw [Nat.pow_mul, Nat.pow_two]
+  have h2q_n : (pow2Num base.exp) ^ (2 * q) = (pow2Num base.exp) ^ q * (pow2Num base.exp) ^ q := by
+    rw [Nat.two_mul, Nat.pow_add]
+  have h2q_d : (pow2Den base.exp) ^ (2 * q) = (pow2Den base.exp) ^ q * (pow2Den base.exp) ^ q := by
+    rw [Nat.two_mul, Nat.pow_add]
+  rw [h2q_m, h2q_n, h2q_d]
+  have heq :
+      base.mant ^ (2 * q) * pow2Num (base.exp + base.exp) ^ q *
+        (pow2Den base.exp ^ q * pow2Den base.exp ^ q) =
+      base.mant ^ (2 * q) * (pow2Num base.exp ^ q * pow2Num base.exp ^ q) *
+        pow2Den (base.exp + base.exp) ^ q := by
+    rw [Nat.mul_assoc, hadd_pow, ← Nat.mul_assoc]
+  rw [heq]
+  exact Nat.le_refl _
+
+private theorem mulExact_assoc_pow_succ_le (acc base : DyadicLBInt) (m : Nat) :
+    DyadicLBInt.le
+      (DyadicLBInt.mulExact (DyadicLBInt.mulExact acc base) (DyadicLBInt.powExact base m))
+      (DyadicLBInt.mulExact acc (DyadicLBInt.powExact base (m + 1))) := by
+  unfold DyadicLBInt.le DyadicLBInt.mulExact DyadicLBInt.powExact
+  have hm : acc.mant * base.mant * base.mant ^ m = acc.mant * base.mant ^ (m + 1) := by
+    rw [Nat.pow_succ, Nat.mul_assoc, Nat.mul_comm base.mant (base.mant ^ m)]
+  have he : acc.exp + base.exp + base.exp * Int.ofNat m =
+      acc.exp + base.exp * Int.ofNat (m + 1) := by
+    have hmul : base.exp * Int.ofNat (m + 1) = base.exp * Int.ofNat m + base.exp := by
+      have h1 : Int.ofNat (m + 1) = Int.ofNat m + 1 := rfl
+      rw [h1, Int.mul_add, Int.mul_one]
+    rw [hmul, Int.add_comm (base.exp * Int.ofNat m) base.exp, ← Int.add_assoc]
+  rw [hm, he]
+  exact Nat.le_refl _
+
+theorem DyadicLBInt.powLBGo_le :
+    ∀ (fuel : Nat) (acc base : DyadicLBInt) (n : Nat),
+      n < 2 ^ fuel →
+      DyadicLBInt.le (powLBGo fuel acc base n) (mulExact acc (powExact base n))
+  | 0, acc, base, n, hlt => by
+    have hn0 : n = 0 := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hlt)
+    rw [hn0]
+    exact mulExact_powExact_zero_eq acc base
+  | fuel + 1, acc, base, 0, _ =>
+    mulExact_powExact_zero_eq acc base
+  | fuel + 1, acc, base, n + 1, hlt => by
+    have hlt2 : n + 1 < 2 ^ fuel * 2 := by
+      rw [← Nat.pow_succ]
+      exact hlt
+    have hdiv_lt : (n + 1) / 2 < 2 ^ fuel :=
+      nat_div2_lt (by rw [Nat.mul_comm]; exact hlt2)
+    have hsq : DyadicLBInt.le (powExact (mulLB base base) ((n + 1) / 2))
+        (powExact base (2 * ((n + 1) / 2))) :=
+      le_trans (powExact_mono (mulLB_le base base) ((n + 1) / 2))
+        (powExact_mulExact_sq_le base ((n + 1) / 2))
+    have hdm : 2 * ((n + 1) / 2) + (n + 1) % 2 = n + 1 := Nat.div_add_mod (n + 1) 2
+    have hmod_lt : (n + 1) % 2 < 2 := Nat.mod_lt (n + 1) (Nat.succ_pos 1)
+    change DyadicLBInt.le
+      (powLBGo fuel (match (n + 1) % 2 with | 1 => mulLB acc base | _ => acc)
+        (mulLB base base) ((n + 1) / 2))
+      (mulExact acc (powExact base (n + 1)))
+    cases hm : (n + 1) % 2 with
+    | zero =>
+      have hn_eq : 2 * ((n + 1) / 2) = n + 1 := by
+        rw [hm, Nat.add_zero] at hdm
+        exact hdm
+      have hih := powLBGo_le fuel acc (mulLB base base) ((n + 1) / 2) hdiv_lt
+      have hstep1 := le_trans hih (mulExact_mono (le_refl acc) hsq)
+      rw [hn_eq] at hstep1
+      exact hstep1
+    | succ k =>
+      cases k with
+      | zero =>
+        have hn_eq : 2 * ((n + 1) / 2) + 1 = n + 1 := by
+          rw [hm] at hdm
+          exact hdm
+        have hih := powLBGo_le fuel (mulLB acc base) (mulLB base base) ((n + 1) / 2) hdiv_lt
+        have hstep1 := le_trans hih (mulExact_mono (mulLB_le acc base) hsq)
+        have hstep2 := le_trans hstep1 (mulExact_assoc_pow_succ_le acc base (2 * ((n + 1) / 2)))
+        rw [hn_eq] at hstep2
+        exact hstep2
+      | succ j =>
+        rw [hm] at hmod_lt
+        have hbad := Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ hmod_lt)
+        exact False.elim (Nat.not_lt_zero j hbad)
+
+theorem DyadicLBInt.powLB_le (base : DyadicLBInt) (n : Nat) (hn : n < 2 ^ 16) :
+    DyadicLBInt.le (powLB base n) (powExact base n) := by
+  have h := powLBGo_le 16 ⟨1, 0⟩ base n hn
+  unfold DyadicLBInt.le at h ⊢
+  unfold mulExact at h
+  have h1 : 1 * (powExact base n).mant = (powExact base n).mant := Nat.one_mul _
+  have h2 : (0 : Int) + (powExact base n).exp = (powExact base n).exp := Int.zero_add _
+  rw [h1, h2] at h
+  exact h
+
+def listSum {α : Type} : List α → (α → Nat) → Nat
+  | [], _ => 0
+  | x :: xs, f => f x + listSum xs f
+
+theorem listSum_congr {α : Type} (l : List α) {f g : α → Nat}
+    (h : ∀ x, f x = g x) : listSum l f = listSum l g := by
+  induction l with
+  | nil => rfl
+  | cons x xs ih =>
+    change f x + listSum xs f = g x + listSum xs g
+    rw [h x, ih]
+
+theorem listSum_mono {α : Type} (l : List α) {f g : α → Nat}
+    (h : ∀ x, x ∈ l → f x ≤ g x) :
+    listSum l f ≤ listSum l g := by
+  induction l with
+  | nil => exact Nat.le_refl 0
+  | cons x xs ih =>
+    exact Nat.add_le_add
+      (h x (List.Mem.head xs))
+      (ih (fun y hy => h y (List.Mem.tail x hy)))
+
+theorem listSum_mul_left {α : Type} (c : Nat) (l : List α) (f : α → Nat) :
+    listSum l (fun x => c * f x) = c * listSum l f := by
+  induction l with
+  | nil => exact (Nat.mul_zero c).symm
+  | cons x xs ih =>
+    change c * f x + listSum xs (fun y => c * f y) = c * (f x + listSum xs f)
+    rw [ih, Nat.mul_add]
+
+theorem listSum_mul_right {α : Type} (l : List α) (f : α → Nat) (c : Nat) :
+    listSum l (fun x => f x * c) = listSum l f * c := by
+  induction l with
+  | nil => exact (Nat.zero_mul c).symm
+  | cons x xs ih =>
+    change f x * c + listSum xs (fun y => f y * c) = (f x + listSum xs f) * c
+    rw [ih, Nat.add_mul]
+
+theorem listSum_add {α : Type} (l : List α) (f g : α → Nat) :
+    listSum l (fun x => f x + g x) = listSum l f + listSum l g := by
+  induction l with
+  | nil => rfl
+  | cons x xs ih =>
+    change (f x + g x) + listSum xs (fun y => f y + g y) =
+      (f x + listSum xs f) + (g x + listSum xs g)
+    rw [ih]
+    exact nat_add_interchange (f x) (g x) (listSum xs f) (listSum xs g)
+
+theorem listSum_swap {α β : Type} (la : List α) (lb : List β) (f : α → β → Nat) :
+    listSum la (fun a => listSum lb (fun b => f a b)) =
+      listSum lb (fun b => listSum la (fun a => f a b)) := by
+  induction la with
+  | nil =>
+    induction lb with
+    | nil => rfl
+    | cons b bs ihb =>
+      change 0 = 0 + listSum bs (fun _ => 0)
+      rw [Nat.zero_add]
+      exact ihb
+  | cons a as iha =>
+    change listSum lb (fun b => f a b) + listSum as (fun a' => listSum lb (fun b => f a' b)) =
+      listSum lb (fun b => f a b + listSum as (fun a' => f a' b))
+    rw [iha, listSum_add]
+
+private theorem listSum_triple_reassoc {α β γ : Type}
+    (lo : List α) (lq : List β) (lv : List γ)
+    (w : β → γ → Nat) (k : β → γ → α → Nat) (r : α → Nat) :
+    listSum lo (fun o => (listSum lq fun q => listSum lv fun v => w q v * k q v o) * r o) =
+      listSum lq (fun q => listSum lv fun v => w q v * listSum lo fun o => k q v o * r o) := by
+  have h1 :
+      listSum lo (fun o => (listSum lq fun q => listSum lv fun v => w q v * k q v o) * r o) =
+      listSum lo (fun o => listSum lq fun q => listSum lv fun v => w q v * (k q v o * r o)) := by
+    apply listSum_congr lo
+    intro o
+    rw [← listSum_mul_right]
+    apply listSum_congr lq
+    intro q
+    rw [← listSum_mul_right]
+    apply listSum_congr lv
+    intro v
+    exact Nat.mul_assoc _ _ _
+  rw [h1, listSum_swap lo lq]
+  apply listSum_congr lq
+  intro q
+  rw [listSum_swap lo lv]
+  apply listSum_congr lv
+  intro v
+  rw [listSum_mul_left]
+
+private theorem listSum_double_mul_right {β γ : Type} (lq : List β) (lv : List γ)
+    (w : β → γ → Nat) (c : Nat) :
+    listSum lq (fun q => listSum lv fun v => w q v * c) =
+      listSum lq (fun q => listSum lv fun v => w q v) * c := by
+  rw [← listSum_mul_right]
+  apply listSum_congr lq
+  intro q
+  rw [listSum_mul_right]
+
+def expectedWealth {α : Type} (outcomes : List α) (K : List α → α → Nat)
+    (R : Nat → List α → α → Nat) : Nat → List α → Nat → Nat
+  | 0, _, w => w
+  | n + 1, h, w =>
+    listSum outcomes (fun x => K h x * expectedWealth outcomes K R n (x :: h) (w * R n h x))
+
+theorem expectedWealth_le {α : Type} (outcomes : List α) (K : List α → α → Nat) (Q : Nat)
+    (R : Nat → List α → α → Nat) (D : Nat)
+    (hSuper : ∀ t h, listSum outcomes (fun x => K h x * R t h x) ≤ Q * D) :
+    ∀ (n : Nat) (h : List α) (w : Nat),
+      expectedWealth outcomes K R n h w ≤ w * (Q * D) ^ n
+  | 0, _, w => by
+    change w ≤ w * 1
+    rw [Nat.mul_one]
+    exact Nat.le_refl w
+  | n + 1, h, w => by
+    unfold expectedWealth
+    have h1 : listSum outcomes
+        (fun x => K h x * expectedWealth outcomes K R n (x :: h) (w * R n h x)) ≤
+      listSum outcomes (fun x => K h x * (w * R n h x * (Q * D) ^ n)) :=
+      listSum_mono outcomes (fun x _ =>
+        Nat.mul_le_mul_left (K h x)
+          (expectedWealth_le outcomes K Q R D hSuper n (x :: h) (w * R n h x)))
+    have hrearr :
+        listSum outcomes (fun x => K h x * (w * R n h x * (Q * D) ^ n)) =
+        w * (Q * D) ^ n * listSum outcomes (fun x => K h x * R n h x) := by
+      have hterm :
+          listSum outcomes (fun x => K h x * (w * R n h x * (Q * D) ^ n)) =
+          listSum outcomes (fun x => (w * (Q * D) ^ n) * (K h x * R n h x)) :=
+        listSum_congr outcomes (fun x => by
+          rw [nat_mul_rswap w (R n h x) ((Q * D) ^ n), Nat.mul_comm (K h x),
+              Nat.mul_assoc (w * (Q * D) ^ n) (R n h x) (K h x), Nat.mul_comm (R n h x) (K h x)])
+      rw [hterm, listSum_mul_left]
+    rw [hrearr] at h1
+    have h2 : w * (Q * D) ^ n * listSum outcomes (fun x => K h x * R n h x) ≤
+        w * (Q * D) ^ n * (Q * D) :=
+      Nat.mul_le_mul_left (w * (Q * D) ^ n) (hSuper n h)
+    have h3 : w * (Q * D) ^ n * (Q * D) = w * (Q * D) ^ (n + 1) := by
+      rw [Nat.mul_assoc, ← Nat.pow_succ]
+    rw [h3] at h2
+    exact Nat.le_trans h1 h2
+
+def expectedStopped {α : Type} (outcomes : List α) (K : List α → α → Nat) (Q : Nat)
+    (R : Nat → List α → α → Nat) (D : Nat) : Nat → List α → Nat → Nat → Nat
+  | 0, _, w, _ => w
+  | n + 1, h, w, thresh =>
+    if thresh ≤ w then
+      w * (Q * D) ^ (n + 1)
+    else
+      listSum outcomes
+        (fun x => K h x * expectedStopped outcomes K Q R D n (x :: h) (w * R n h x) (thresh * D))
+
+def hitMass {α : Type} (outcomes : List α) (K : List α → α → Nat) (Q : Nat)
+    (R : Nat → List α → α → Nat) (D : Nat) : Nat → List α → Nat → Nat → Nat
+  | 0, _, w, thresh => if thresh ≤ w then 1 else 0
+  | n + 1, h, w, thresh =>
+    if thresh ≤ w then
+      Q ^ (n + 1)
+    else
+      listSum outcomes
+        (fun x => K h x * hitMass outcomes K Q R D n (x :: h) (w * R n h x) (thresh * D))
+
+theorem expectedStopped_le {α : Type} (outcomes : List α) (K : List α → α → Nat) (Q : Nat)
+    (R : Nat → List α → α → Nat) (D : Nat)
+    (hSuper : ∀ t h, listSum outcomes (fun x => K h x * R t h x) ≤ Q * D) :
+    ∀ (n : Nat) (h : List α) (w thresh : Nat),
+      expectedStopped outcomes K Q R D n h w thresh ≤ w * (Q * D) ^ n
+  | 0, _, w, _ => by
+    change w ≤ w * 1
+    rw [Nat.mul_one]
+    exact Nat.le_refl w
+  | n + 1, h, w, thresh => by
+    unfold expectedStopped
+    split
+    · exact Nat.le_refl _
+    · have h1 :
+        listSum outcomes
+          (fun x =>
+            K h x * expectedStopped outcomes K Q R D n (x :: h) (w * R n h x) (thresh * D)) ≤
+        listSum outcomes (fun x => K h x * (w * R n h x * (Q * D) ^ n)) :=
+        listSum_mono outcomes (fun x _ =>
+          Nat.mul_le_mul_left (K h x)
+            (expectedStopped_le outcomes K Q R D hSuper n (x :: h) (w * R n h x) (thresh * D)))
+      have hrearr :
+          listSum outcomes (fun x => K h x * (w * R n h x * (Q * D) ^ n)) =
+          w * (Q * D) ^ n * listSum outcomes (fun x => K h x * R n h x) := by
+        have hterm :
+            listSum outcomes (fun x => K h x * (w * R n h x * (Q * D) ^ n)) =
+            listSum outcomes (fun x => (w * (Q * D) ^ n) * (K h x * R n h x)) :=
+          listSum_congr outcomes (fun x => by
+            rw [nat_mul_rswap w (R n h x) ((Q * D) ^ n), Nat.mul_comm (K h x),
+                Nat.mul_assoc (w * (Q * D) ^ n) (R n h x) (K h x), Nat.mul_comm (R n h x) (K h x)])
+        rw [hterm, listSum_mul_left]
+      rw [hrearr] at h1
+      have h2 : w * (Q * D) ^ n * listSum outcomes (fun x => K h x * R n h x) ≤
+          w * (Q * D) ^ n * (Q * D) :=
+        Nat.mul_le_mul_left (w * (Q * D) ^ n) (hSuper n h)
+      have h3 : w * (Q * D) ^ n * (Q * D) = w * (Q * D) ^ (n + 1) := by
+        rw [Nat.mul_assoc, ← Nat.pow_succ]
+      rw [h3] at h2
+      exact Nat.le_trans h1 h2
+
+theorem thresh_mul_hitMass_le_expectedStopped {α : Type} (outcomes : List α)
+    (K : List α → α → Nat) (Q : Nat) (R : Nat → List α → α → Nat) (D : Nat) :
+    ∀ (n : Nat) (h : List α) (w thresh : Nat),
+      thresh * D ^ n * hitMass outcomes K Q R D n h w thresh ≤
+        expectedStopped outcomes K Q R D n h w thresh
+  | 0, _, w, thresh => by
+    unfold hitMass expectedStopped
+    rw [Nat.pow_zero, Nat.mul_one]
+    split
+    · case isTrue htw =>
+      rw [Nat.mul_one]
+      exact htw
+    · case isFalse _ =>
+      rw [Nat.mul_zero]
+      exact Nat.zero_le w
+  | n + 1, h, w, thresh => by
+    unfold hitMass expectedStopped
+    split
+    · case isTrue htw =>
+      have hlhs : thresh * D ^ (n + 1) * Q ^ (n + 1) = thresh * (Q * D) ^ (n + 1) := by
+        rw [Nat.mul_pow, Nat.mul_assoc, Nat.mul_comm (D ^ (n + 1)) (Q ^ (n + 1))]
+      rw [hlhs]
+      exact Nat.mul_le_mul_right ((Q * D) ^ (n + 1)) htw
+    · case isFalse _ =>
+      have hscale :
+          thresh * D ^ (n + 1) *
+            listSum outcomes
+              (fun x => K h x * hitMass outcomes K Q R D n (x :: h) (w * R n h x) (thresh * D)) =
+          listSum outcomes
+            (fun x => K h x * ((thresh * D) * D ^ n *
+              hitMass outcomes K Q R D n (x :: h) (w * R n h x) (thresh * D))) := by
+        rw [← listSum_mul_left]
+        apply listSum_congr outcomes
+        intro x
+        rw [Nat.pow_succ, ← Nat.mul_assoc thresh (D ^ n) D,
+            nat_mul_rswap thresh (D ^ n) D,
+            ← Nat.mul_assoc (thresh * D * D ^ n) (K h x),
+            Nat.mul_comm (thresh * D * D ^ n) (K h x),
+            Nat.mul_assoc (K h x)]
+      rw [hscale]
+      exact listSum_mono outcomes (fun x _ =>
+        Nat.mul_le_mul_left (K h x)
+          (thresh_mul_hitMass_le_expectedStopped outcomes K Q R D n (x :: h)
+            (w * R n h x) (thresh * D)))
+
+theorem finiteTree_ville_bound {α : Type} (outcomes : List α)
+    (K : List α → α → Nat) (Q : Nat) (R : Nat → List α → α → Nat) (D : Nat)
+    (hD : 0 < D)
+    (hSuper : ∀ t h, listSum outcomes (fun x => K h x * R t h x) ≤ Q * D)
+    (n initW thresh : Nat) :
+    thresh * hitMass outcomes K Q R D n [] initW thresh ≤ initW * Q ^ n := by
+  have h1 := thresh_mul_hitMass_le_expectedStopped outcomes K Q R D n [] initW thresh
+  have h2 := expectedStopped_le outcomes K Q R D hSuper n [] initW thresh
+  have h3 := Nat.le_trans h1 h2
+  have hlhs : thresh * D ^ n * hitMass outcomes K Q R D n [] initW thresh =
+      (thresh * hitMass outcomes K Q R D n [] initW thresh) * D ^ n :=
+    nat_mul_rswap thresh (D ^ n) (hitMass outcomes K Q R D n [] initW thresh)
+  have hrhs : initW * (Q * D) ^ n = (initW * Q ^ n) * D ^ n := by
+    rw [Nat.mul_pow, Nat.mul_assoc]
+  rw [hlhs, hrhs] at h3
+  exact Nat.le_of_mul_le_mul_right h3 (Nat.pow_pos hD)
+
+structure ChshOutcome where
+  a : Bool
+  b : Bool
+  corr : Bool
+deriving DecidableEq, Repr
+
+def allChshOutcomes : List ChshOutcome :=
+  [ ⟨false, false, true⟩, ⟨false, false, false⟩,
+    ⟨false, true, true⟩, ⟨false, true, false⟩,
+    ⟨true, false, true⟩, ⟨true, false, false⟩,
+    ⟨true, true, true⟩, ⟨true, true, false⟩ ]
+
+def allSettings : List (Bool × Bool) :=
+  [(false, false), (false, true), (true, false), (true, true)]
+
+def chshWin (a b corr : Bool) : Bool :=
+  if a && b then !corr else corr
+
+def chshWinCorr (a b win : Bool) : Bool :=
+  if a && b then !win else win
+
+structure LhvVertex where
+  a0 : Bool
+  a1 : Bool
+  b0 : Bool
+  b1 : Bool
+deriving DecidableEq, Repr
+
+def lhvCorr (v : LhvVertex) (a b : Bool) : Bool :=
+  (if a then v.a1 else v.a0) == (if b then v.b1 else v.b0)
+
+def allLhvVertices : List LhvVertex :=
+  [ ⟨false, false, false, false⟩, ⟨false, false, false, true⟩,
+    ⟨false, false, true, false⟩, ⟨false, false, true, true⟩,
+    ⟨false, true, false, false⟩, ⟨false, true, false, true⟩,
+    ⟨false, true, true, false⟩, ⟨false, true, true, true⟩,
+    ⟨true, false, false, false⟩, ⟨true, false, false, true⟩,
+    ⟨true, false, true, false⟩, ⟨true, false, true, true⟩,
+    ⟨true, true, false, false⟩, ⟨true, true, false, true⟩,
+    ⟨true, true, true, false⟩, ⟨true, true, true, true⟩ ]
+
+def lhvWinCount (v : LhvVertex) : Nat :=
+  listSum allSettings (fun ab => if chshWin ab.1 ab.2 (lhvCorr v ab.1 ab.2) then 1 else 0)
+
+private theorem list_all_mem {α : Type} {l : List α} {p : α → Bool}
+    (hall : l.all p = true) : ∀ x, x ∈ l → p x = true := by
+  induction l with
+  | nil => intro _ hx; cases hx
+  | cons a as ih =>
+    unfold List.all at hall
+    cases hpa : p a with
+    | false =>
+      rw [hpa] at hall
+      cases hall
+    | true =>
+      rw [hpa, Bool.true_and] at hall
+      intro x hx
+      cases hx with
+      | head => exact hpa
+      | tail _ hmem => exact ih hall x hmem
+
+theorem chsh_lhv_max_three_wins :
+    ∀ v, v ∈ allLhvVertices → lhvWinCount v ≤ 3 := by
+  intro v hv
+  have hall : allLhvVertices.all (fun x => Nat.ble (lhvWinCount x) 3) = true := rfl
+  exact Nat.le_of_ble_eq_true (list_all_mem hall v hv)
+
+structure ChshBet where
+  den : Nat
+  denPos : 0 < den
+  factor : Bool → Bool → Bool → Nat
+
+structure SettingCorner where
+  w00 : Nat
+  w01 : Nat
+  w10 : Nat
+  w11 : Nat
+deriving DecidableEq, Repr
+
+def SettingCorner.get (q : SettingCorner) (a b : Bool) : Nat :=
+  match a, b with
+  | false, false => q.w00
+  | false, true => q.w01
+  | true, false => q.w10
+  | true, true => q.w11
+
+def settingCornerDen (tauDen : Nat) : Nat :=
+  4 * tauDen * tauDen
+
+def prodSettingCorner (tauNum tauDen : Nat) (biasA biasB : Bool) : SettingCorner :=
+  let wA0 := if !biasA then tauDen + 2 * tauNum else tauDen - 2 * tauNum
+  let wA1 := if biasA then tauDen + 2 * tauNum else tauDen - 2 * tauNum
+  let wB0 := if !biasB then tauDen + 2 * tauNum else tauDen - 2 * tauNum
+  let wB1 := if biasB then tauDen + 2 * tauNum else tauDen - 2 * tauNum
+  ⟨wA0 * wB0, wA0 * wB1, wA1 * wB0, wA1 * wB1⟩
+
+def simplexSettingCorner (tauNum tauDen : Nat) (pairIdx : Nat) : SettingCorner :=
+  let hi := tauDen * (tauDen + 4 * tauNum)
+  let lo := tauDen * (tauDen - 4 * tauNum)
+  match pairIdx with
+  | 0 => ⟨hi, hi, lo, lo⟩
+  | 1 => ⟨hi, lo, hi, lo⟩
+  | 2 => ⟨hi, lo, lo, hi⟩
+  | 3 => ⟨lo, hi, hi, lo⟩
+  | 4 => ⟨lo, hi, lo, hi⟩
+  | _ => ⟨lo, lo, hi, hi⟩
+
+def biasedSettingCorners (tauNum tauDen : Nat) : List SettingCorner :=
+  [ prodSettingCorner tauNum tauDen false false,
+    prodSettingCorner tauNum tauDen false true,
+    prodSettingCorner tauNum tauDen true false,
+    prodSettingCorner tauNum tauDen true true,
+    simplexSettingCorner tauNum tauDen 0,
+    simplexSettingCorner tauNum tauDen 1,
+    simplexSettingCorner tauNum tauDen 2,
+    simplexSettingCorner tauNum tauDen 3,
+    simplexSettingCorner tauNum tauDen 4,
+    simplexSettingCorner tauNum tauDen 5 ]
+
+def lhvCornerKernel (q : SettingCorner) (v : LhvVertex) (o : ChshOutcome) : Nat :=
+  if o.corr == lhvCorr v o.a o.b then q.get o.a o.b else 0
+
+private theorem lhvPair_sum (q : SettingCorner) (a b c : Bool) (f : ChshOutcome → Nat) :
+    (if true == c then q.get a b else 0) * f ⟨a, b, true⟩ +
+      (if false == c then q.get a b else 0) * f ⟨a, b, false⟩ =
+      q.get a b * f ⟨a, b, c⟩ := by
+  cases c with
+  | false =>
+    change 0 * f ⟨a, b, true⟩ + q.get a b * f ⟨a, b, false⟩ = q.get a b * f ⟨a, b, false⟩
+    rw [Nat.zero_mul, Nat.zero_add]
+  | true =>
+    change q.get a b * f ⟨a, b, true⟩ + 0 * f ⟨a, b, false⟩ = q.get a b * f ⟨a, b, true⟩
+    rw [Nat.zero_mul, Nat.add_zero]
+
+theorem listSum_lhvCorner_eq_settings (q : SettingCorner) (v : LhvVertex)
+    (f : ChshOutcome → Nat) :
+    listSum allChshOutcomes (fun o => lhvCornerKernel q v o * f o) =
+      listSum allSettings (fun ab => q.get ab.1 ab.2 * f ⟨ab.1, ab.2, lhvCorr v ab.1 ab.2⟩) := by
+  dsimp only [allChshOutcomes, allSettings, lhvCornerKernel, listSum]
+  have h00 := lhvPair_sum q false false (lhvCorr v false false) f
+  have h01 := lhvPair_sum q false true (lhvCorr v false true) f
+  have h10 := lhvPair_sum q true false (lhvCorr v true false) f
+  have h11 := lhvPair_sum q true true (lhvCorr v true true) f
+  rw [Nat.add_zero, Nat.add_zero, nat_add_pairs, h00, h01, h10, h11]
+
+def checkVertexCorner (bet : ChshBet) (tauDen : Nat) (q : SettingCorner)
+    (v : LhvVertex) : Bool :=
+  Nat.ble
+    (listSum allSettings (fun ab => q.get ab.1 ab.2 * bet.factor ab.1 ab.2 (lhvCorr v ab.1 ab.2)))
+    (settingCornerDen tauDen * bet.den)
+
+def checkAllLhvAdmissible (bet : ChshBet) (tauNum tauDen : Nat) : Bool :=
+  (biasedSettingCorners tauNum tauDen).all fun q =>
+    allLhvVertices.all fun v =>
+      checkVertexCorner bet tauDen q v
+
+def IsLhvVertexAdmissible (bet : ChshBet) (tauNum tauDen : Nat) : Prop :=
+  ∀ q, q ∈ biasedSettingCorners tauNum tauDen →
+    ∀ v, v ∈ allLhvVertices →
+      listSum allSettings (fun ab => q.get ab.1 ab.2 * bet.factor ab.1 ab.2 (lhvCorr v ab.1 ab.2)) ≤
+        settingCornerDen tauDen * bet.den
+
+def checkSettingMarginalBalanced (bet : ChshBet) (xiNum xiDen : Nat) : Bool :=
+  allSettings.all fun ab =>
+    let rw := bet.factor ab.1 ab.2 (chshWinCorr ab.1 ab.2 true)
+    let rl := bet.factor ab.1 ab.2 (chshWinCorr ab.1 ab.2 false)
+    Nat.ble (xiNum * rw + (xiDen - xiNum) * rl) (xiDen * bet.den) &&
+      Nat.ble (rw + rl) (2 * bet.den)
+
+def IsSettingMarginalBalanced (bet : ChshBet) (xiNum xiDen : Nat) : Prop :=
+  ∀ ab, ab ∈ allSettings →
+    let rw := bet.factor ab.1 ab.2 (chshWinCorr ab.1 ab.2 true)
+    let rl := bet.factor ab.1 ab.2 (chshWinCorr ab.1 ab.2 false)
+    xiNum * rw + (xiDen - xiNum) * rl ≤ xiDen * bet.den ∧
+      rw + rl ≤ 2 * bet.den
+
+def IsSettingConditionalAdmissible (bet : ChshBet) (tauNum tauDen xiNum xiDen : Nat) : Prop :=
+  IsLhvVertexAdmissible bet tauNum tauDen ∧ IsSettingMarginalBalanced bet xiNum xiDen
+
+theorem isLhvVertexAdmissible_of_check {bet : ChshBet} {tauNum tauDen : Nat}
+    (h : checkAllLhvAdmissible bet tauNum tauDen = true) :
+    IsLhvVertexAdmissible bet tauNum tauDen := by
+  intro q hq v hv
+  have h1 := list_all_mem h q hq
+  have h2 := list_all_mem h1 v hv
+  exact Nat.le_of_ble_eq_true h2
+
+theorem isSettingMarginalBalanced_of_check {bet : ChshBet} {xiNum xiDen : Nat}
+    (h : checkSettingMarginalBalanced bet xiNum xiDen = true) :
+    IsSettingMarginalBalanced bet xiNum xiDen := by
+  intro ab hab
+  have h1 := list_all_mem h ab hab
+  cases hb1 : Nat.ble (xiNum * bet.factor ab.1 ab.2 (chshWinCorr ab.1 ab.2 true) +
+      (xiDen - xiNum) * bet.factor ab.1 ab.2 (chshWinCorr ab.1 ab.2 false)) (xiDen * bet.den) with
+  | false =>
+    dsimp only at h1
+    rw [hb1] at h1
+    cases h1
+  | true =>
+    dsimp only at h1
+    rw [hb1, Bool.true_and] at h1
+    exact ⟨Nat.le_of_ble_eq_true hb1, Nat.le_of_ble_eq_true h1⟩
+
+def lhvMixtureKernel (tauNum tauDen : Nat)
+    (mixWeight : List ChshOutcome → SettingCorner → LhvVertex → Nat)
+    (h : List ChshOutcome) (o : ChshOutcome) : Nat :=
+  listSum (biasedSettingCorners tauNum tauDen) fun q =>
+    listSum allLhvVertices fun v =>
+      mixWeight h q v * lhvCornerKernel q v o
+
+private theorem abstract_mixture_supermartingale {α β γ : Type}
+    (lo : List α) (lq : List β) (lv : List γ)
+    (w : β → γ → Nat) (k : β → γ → α → Nat) (r : α → Nat)
+    (W bound : Nat)
+    (hCorner : ∀ q, q ∈ lq → ∀ v, v ∈ lv → listSum lo (fun o => k q v o * r o) ≤ bound)
+    (hWeightSum : listSum lq (fun q => listSum lv (fun v => w q v)) ≤ W) :
+    listSum lo (fun o => (listSum lq fun q => listSum lv fun v => w q v * k q v o) * r o) ≤
+      W * bound := by
+  rw [listSum_triple_reassoc lo lq lv w k r]
+  have hbound :
+      listSum lq (fun q => listSum lv fun v => w q v * listSum lo fun o => k q v o * r o) ≤
+      listSum lq (fun q => listSum lv fun v => w q v * bound) :=
+    listSum_mono lq fun q hq =>
+      listSum_mono lv fun v hv =>
+        Nat.mul_le_mul_left (w q v) (hCorner q hq v hv)
+  rw [listSum_double_mul_right lq lv w bound] at hbound
+  exact Nat.le_trans hbound (Nat.mul_le_mul_right bound hWeightSum)
+
+theorem lhvMixtureKernel_supermartingale (bet : ChshBet) (tauNum tauDen W : Nat)
+    (hAdm : IsLhvVertexAdmissible bet tauNum tauDen)
+    (mixWeight : List ChshOutcome → SettingCorner → LhvVertex → Nat)
+    (hWeightSum : ∀ h,
+      listSum (biasedSettingCorners tauNum tauDen)
+        (fun q => listSum allLhvVertices (fun v => mixWeight h q v)) ≤ W)
+    (h : List ChshOutcome) :
+    listSum allChshOutcomes
+      (fun o => lhvMixtureKernel tauNum tauDen mixWeight h o * bet.factor o.a o.b o.corr) ≤
+      (W * settingCornerDen tauDen) * bet.den := by
+  rw [Nat.mul_assoc]
+  exact abstract_mixture_supermartingale
+    allChshOutcomes (biasedSettingCorners tauNum tauDen) allLhvVertices
+    (mixWeight h) lhvCornerKernel (fun o => bet.factor o.a o.b o.corr)
+    W (settingCornerDen tauDen * bet.den)
+    (fun q hq v hv => by
+      rw [listSum_lhvCorner_eq_settings q v (fun o => bet.factor o.a o.b o.corr)]
+      exact hAdm q hq v hv)
+    (hWeightSum h)
+
+theorem negControl_lhv_expectedWealth_le_one (bet : ChshBet)
+    (tauNum tauDen xiNum xiDen W n : Nat)
+    (hAdm : IsSettingConditionalAdmissible bet tauNum tauDen xiNum xiDen)
+    (mixWeight : List ChshOutcome → SettingCorner → LhvVertex → Nat)
+    (hWeightSum : ∀ h,
+      listSum (biasedSettingCorners tauNum tauDen)
+        (fun q => listSum allLhvVertices (fun v => mixWeight h q v)) ≤ W) :
+    expectedWealth allChshOutcomes
+      (lhvMixtureKernel tauNum tauDen mixWeight)
+      (fun _ _ o => bet.factor o.a o.b o.corr) n [] 1 ≤
+      (W * settingCornerDen tauDen * bet.den) ^ n := by
+  have h := expectedWealth_le allChshOutcomes
+    (lhvMixtureKernel tauNum tauDen mixWeight)
+    (W * settingCornerDen tauDen)
+    (fun _ _ o => bet.factor o.a o.b o.corr)
+    bet.den
+    (fun _ h => lhvMixtureKernel_supermartingale bet tauNum tauDen W hAdm.1 mixWeight hWeightSum h)
+    n [] 1
+  rw [Nat.one_mul] at h
+  exact h
+
+theorem lhvMixture_ville_bound (bet : ChshBet)
+    (tauNum tauDen xiNum xiDen W n initW thresh : Nat)
+    (hAdm : IsSettingConditionalAdmissible bet tauNum tauDen xiNum xiDen)
+    (mixWeight : List ChshOutcome → SettingCorner → LhvVertex → Nat)
+    (hWeightSum : ∀ h,
+      listSum (biasedSettingCorners tauNum tauDen)
+        (fun q => listSum allLhvVertices (fun v => mixWeight h q v)) ≤ W) :
+    thresh * hitMass allChshOutcomes
+      (lhvMixtureKernel tauNum tauDen mixWeight)
+      (W * settingCornerDen tauDen)
+      (fun _ _ o => bet.factor o.a o.b o.corr)
+      bet.den n [] initW thresh ≤
+      initW * (W * settingCornerDen tauDen) ^ n :=
+  finiteTree_ville_bound allChshOutcomes
+    (lhvMixtureKernel tauNum tauDen mixWeight)
+    (W * settingCornerDen tauDen)
+    (fun _ _ o => bet.factor o.a o.b o.corr)
+    bet.den bet.denPos
+    (fun _ h => lhvMixtureKernel_supermartingale bet tauNum tauDen W hAdm.1 mixWeight hWeightSum h)
+    n initW thresh
+
+def binomTailDown : Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat
+  | 0, _, _, _, _, _, acc => acc
+  | rem + 1, n, j, c, pNum, qNum, acc =>
+    let term := c * (pNum ^ j) * (qNum ^ (n - j))
+    let cPrev := c * j / (n - j + 1)
+    binomTailDown rem n (j - 1) cPrev pNum qNum (acc + term)
+
+def binomTailNum (n k pNum qNum : Nat) : Nat :=
+  if k ≤ n then
+    binomTailDown (n - k + 1) n n 1 pNum qNum 0
+  else 0
+
+structure Fig4aCounts where
+  c00 : Nat
+  a00 : Nat
+  c01 : Nat
+  a01 : Nat
+  c10 : Nat
+  a10 : Nat
+  c11 : Nat
+  a11 : Nat
+deriving DecidableEq, Repr
+
+def Fig4aCounts.n00 (f : Fig4aCounts) : Nat := f.c00 + f.a00
+def Fig4aCounts.n01 (f : Fig4aCounts) : Nat := f.c01 + f.a01
+def Fig4aCounts.n10 (f : Fig4aCounts) : Nat := f.c10 + f.a10
+def Fig4aCounts.n11 (f : Fig4aCounts) : Nat := f.c11 + f.a11
+
+def Fig4aCounts.totalTrials (f : Fig4aCounts) : Nat :=
+  f.n00 + f.n01 + f.n10 + f.n11
+
+def Fig4aCounts.totalWins (f : Fig4aCounts) : Nat :=
+  f.c00 + f.c01 + f.c10 + f.a11
+
+def Fig4aCounts.totalLosses (f : Fig4aCounts) : Nat :=
+  f.a00 + f.a01 + f.a10 + f.c11
+
+def Fig4aCounts.chshNum (f : Fig4aCounts) : Int :=
+  let d00 := Int.ofNat f.c00 - Int.ofNat f.a00
+  let d01 := Int.ofNat f.c01 - Int.ofNat f.a01
+  let d10 := Int.ofNat f.c10 - Int.ofNat f.a10
+  let d11 := Int.ofNat f.a11 - Int.ofNat f.c11
+  d00 * Int.ofNat (f.n01 * f.n10 * f.n11) +
+    d01 * Int.ofNat (f.n00 * f.n10 * f.n11) +
+    d10 * Int.ofNat (f.n00 * f.n01 * f.n11) +
+    d11 * Int.ofNat (f.n00 * f.n01 * f.n10)
+
+def Fig4aCounts.chshDen (f : Fig4aCounts) : Nat :=
+  f.n00 * f.n01 * f.n10 * f.n11
+
+def hensenFig4a : Fig4aCounts :=
+  ⟨46, 7, 63, 16, 46, 16, 10, 41⟩
+
+def hensenTauNum : Nat := 108
+def hensenTauDen : Nat := 10000000
+def hensenXiNum : Nat := 300013
+def hensenXiDen : Nat := 400000
+
+def hensenDyadicBet : ChshBet where
+  den := 1024
+  denPos := Nat.succ_pos 1023
+  factor := fun a b corr => if chshWin a b corr then 1092 else 819
+
+def hensenWinFactor : DyadicLBInt := ⟨1092, -10⟩
+def hensenLossFactor : DyadicLBInt := ⟨819, -10⟩
+
+def hensenVilleWealthLB : DyadicLBInt :=
+  DyadicLBInt.mulLB
+    (DyadicLBInt.powLB hensenWinFactor hensenFig4a.totalWins)
+    (DyadicLBInt.powLB hensenLossFactor hensenFig4a.totalLosses)
+
+def hensenVilleWealthExact : DyadicLBInt :=
+  DyadicLBInt.mulExact
+    (DyadicLBInt.powExact hensenWinFactor hensenFig4a.totalWins)
+    (DyadicLBInt.powExact hensenLossFactor hensenFig4a.totalLosses)
+
+theorem hensen_counts_exact :
+    hensenFig4a.totalTrials = 245 ∧
+    hensenFig4a.totalWins = 196 ∧
+    hensenFig4a.totalLosses = 49 :=
+  ⟨rfl, rfl, rfl⟩
+
+theorem hensen_xi_ub_sound :
+    (3 * hensenTauDen * hensenTauDen +
+      12 * (hensenTauNum * hensenTauDen + hensenTauNum * hensenTauNum)) * hensenXiDen ≤
+      hensenXiNum * (4 * hensenTauDen * hensenTauDen) :=
+  Nat.le_of_ble_eq_true rfl
+
+theorem hensen_elkouss_wehner_p_le :
+    binomTailNum hensenFig4a.totalTrials hensenFig4a.totalWins
+      hensenXiNum (hensenXiDen - hensenXiNum) * 1000000 ≤
+      39175 * (hensenXiDen ^ hensenFig4a.totalTrials) :=
+  Nat.le_of_ble_eq_true rfl
+
+theorem hensen_dyadicBet_admissible :
+    IsSettingConditionalAdmissible hensenDyadicBet
+      hensenTauNum hensenTauDen hensenXiNum hensenXiDen :=
+  ⟨isLhvVertexAdmissible_of_check rfl, isSettingMarginalBalanced_of_check rfl⟩
+
+theorem hensen_ville_wealthLB_sound :
+    DyadicLBInt.le hensenVilleWealthLB hensenVilleWealthExact := by
+  unfold hensenVilleWealthLB hensenVilleWealthExact
+  exact DyadicLBInt.le_trans
+    (DyadicLBInt.mulLB_le _ _)
+    (DyadicLBInt.mulExact_mono
+      (DyadicLBInt.powLB_le hensenWinFactor hensenFig4a.totalWins (lt_of_blt_eq_true rfl))
+      (DyadicLBInt.powLB_le hensenLossFactor hensenFig4a.totalLosses (lt_of_blt_eq_true rfl)))
+
+theorem hensen_ville_wealth_ge :
+    52367 * pow2Den hensenVilleWealthLB.exp ≤
+      10000 * hensenVilleWealthLB.mant * pow2Num hensenVilleWealthLB.exp :=
+  Nat.le_of_ble_eq_true rfl
+
+theorem hensen_ville_p_le :
+    10000 * pow2Den hensenVilleWealthLB.exp ≤
+      1910 * hensenVilleWealthLB.mant * pow2Num hensenVilleWealthLB.exp :=
+  Nat.le_of_ble_eq_true rfl
+
+theorem hensen_chsh_gt_two :
+    2 * Int.ofNat hensenFig4a.chshDen < hensenFig4a.chshNum ∧
+    24224 * Int.ofNat hensenFig4a.chshDen ≤ 10000 * hensenFig4a.chshNum := by
+  refine ⟨?_, ?_⟩
+  · exact Int.ofNat_lt.mpr (lt_of_blt_eq_true rfl)
+  · exact Int.ofNat_le.mpr (Nat.le_of_ble_eq_true rfl)
+
+def marginalSkewBet : ChshBet where
+  den := 100
+  denPos := Nat.succ_pos 99
+  factor := fun a b _ =>
+    match a, b with
+    | false, false => 86
+    | false, true => 129
+    | true, false => 101
+    | true, true => 84
+
+def overBet : ChshBet where
+  den := 1024
+  denPos := Nat.succ_pos 1023
+  factor := fun a b corr => if chshWin a b corr then 1200 else 900
+
+theorem negControl_inadmissible_bet_rejected :
+    ¬ IsSettingConditionalAdmissible overBet hensenTauNum hensenTauDen hensenXiNum hensenXiDen ∧
+    ¬ IsSettingConditionalAdmissible marginalSkewBet
+        hensenTauNum hensenTauDen hensenXiNum hensenXiDen := by
+  refine ⟨?_, ?_⟩
+  · intro hAdm
+    have h00 := hAdm.2 (false, false) (List.Mem.head _)
+    have hfail :
+        ¬ (hensenXiNum * 1200 + (hensenXiDen - hensenXiNum) * 900 ≤ hensenXiDen * 1024) :=
+      Nat.not_le_of_gt (lt_of_blt_eq_true rfl)
+    exact hfail h00.1
+  · intro hAdm
+    have h01 := hAdm.2 (false, true) (List.Mem.tail _ (List.Mem.head _))
+    have hfail : ¬ (129 + 129 ≤ 2 * 100) :=
+      Nat.not_le_of_gt (lt_of_blt_eq_true rfl)
+    exact hfail h01.2
+
+def tightZeroTauBet : ChshBet where
+  den := 4
+  denPos := Nat.succ_pos 3
+  factor := fun a b corr => if chshWin a b corr then 5 else 1
+
+theorem negControl_nonzero_tau_invalidates_tight_zero_tau_bet :
+    IsLhvVertexAdmissible tightZeroTauBet 0 1 ∧
+    ¬ IsLhvVertexAdmissible tightZeroTauBet hensenTauNum hensenTauDen := by
+  refine ⟨isLhvVertexAdmissible_of_check rfl, ?_⟩
+  intro hAdm
+  have hq : prodSettingCorner hensenTauNum hensenTauDen false false ∈
+      biasedSettingCorners hensenTauNum hensenTauDen := List.Mem.head _
+  have hv : (⟨false, false, false, false⟩ : LhvVertex) ∈ allLhvVertices := List.Mem.head _
+  have hle := hAdm _ hq _ hv
+  have hfail :
+      ¬ (listSum allSettings
+          (fun ab =>
+            (prodSettingCorner hensenTauNum hensenTauDen false false).get ab.1 ab.2 *
+              tightZeroTauBet.factor ab.1 ab.2
+                (lhvCorr ⟨false, false, false, false⟩ ab.1 ab.2)) ≤
+        settingCornerDen hensenTauDen * tightZeroTauBet.den) :=
+    Nat.not_le_of_gt (lt_of_blt_eq_true rfl)
+  exact hfail hle
+
+structure HeraldingParams where
+  win1StartCh0Ps : Nat
+  win1StartCh1Ps : Nat
+  winLengthPs : Nat
+  winSepPs : Nat
+  readoutStartNs : Nat
+  readoutLengthNs : Nat
+  maxInvalidSyncs : Nat
+deriving DecidableEq, Repr
+
+def hensenHeraldingParams : HeraldingParams where
+  win1StartCh0Ps := 5426350
+  win1StartCh1Ps := 5425700
+  winLengthPs := 52450
+  winSepPs := 250000
+  readoutStartNs := 10620
+  readoutLengthNs := 3700
+  maxInvalidSyncs := 250
+
+structure RawCandidateRow where
+  click1TimePs : Nat
+  click1Chan : Nat
+  click2TimePs : Nat
+  click2Chan : Nat
+  randA : Bool
+  randB : Bool
+  readoutATimeNs : Nat
+  readoutBTimeNs : Nat
+  exciteATimeNs : Nat
+  exciteBTimeNs : Nat
+  invMarkerA : Nat
+  invMarkerB : Nat
+deriving DecidableEq, Repr
+
+def inWindow (t start len : Nat) : Bool :=
+  Nat.ble start t && Nat.blt t (start + len)
+
+def heraldingFilter (p : HeraldingParams) (r : RawCandidateRow) : Bool :=
+  let w1Ch0 := (r.click1Chan == 0) && inWindow r.click1TimePs p.win1StartCh0Ps p.winLengthPs
+  let w1Ch1 := (r.click1Chan == 1) && inWindow r.click1TimePs p.win1StartCh1Ps p.winLengthPs
+  let w2Ch0 :=
+    (r.click2Chan == 0) && inWindow r.click2TimePs (p.win1StartCh0Ps + p.winSepPs) p.winLengthPs
+  let w2Ch1 :=
+    (r.click2Chan == 1) && inWindow r.click2TimePs (p.win1StartCh1Ps + p.winSepPs) p.winLengthPs
+  let psiMinus := r.click1Chan != r.click2Chan
+  let noInvA := (r.invMarkerA == 0) || Nat.blt p.maxInvalidSyncs r.invMarkerA
+  let noInvB := (r.invMarkerB == 0) || Nat.blt p.maxInvalidSyncs r.invMarkerB
+  let noExcite := (r.exciteATimeNs == 0) && (r.exciteBTimeNs == 0)
+  (w1Ch0 || w1Ch1) && (w2Ch0 || w2Ch1) && psiMinus && noInvA && noInvB && noExcite
+
+def readoutClick (p : HeraldingParams) (tNs : Nat) : Bool :=
+  Nat.blt p.readoutStartNs tNs && Nat.ble tNs (p.readoutStartNs + p.readoutLengthNs)
+
+def extractOutcome (p : HeraldingParams) (r : RawCandidateRow) : ChshOutcome :=
+  let x := readoutClick p r.readoutATimeNs
+  let y := readoutClick p r.readoutBTimeNs
+  ⟨r.randA, r.randB, x == y⟩
+
+def syntheticOutOfWindowRow : RawCandidateRow where
+  click1TimePs := 5420000
+  click1Chan := 0
+  click2TimePs := 5680000
+  click2Chan := 1
+  randA := false
+  randB := false
+  readoutATimeNs := 11000
+  readoutBTimeNs := 11000
+  exciteATimeNs := 0
+  exciteBTimeNs := 0
+  invMarkerA := 0
+  invMarkerB := 0
+
+def syntheticValidRow : RawCandidateRow where
+  click1TimePs := 5430000
+  click1Chan := 0
+  click2TimePs := 5680000
+  click2Chan := 1
+  randA := false
+  randB := false
+  readoutATimeNs := 11000
+  readoutBTimeNs := 11000
+  exciteATimeNs := 0
+  exciteBTimeNs := 0
+  invMarkerA := 0
+  invMarkerB := 0
+
+theorem negControl_outOfWindow_row_rejected :
+    heraldingFilter hensenHeraldingParams syntheticOutOfWindowRow = false ∧
+    heraldingFilter hensenHeraldingParams syntheticValidRow = true :=
+  ⟨rfl, rfl⟩
+
+theorem hensen2015_e4_certificate :
+    (hensenFig4a.totalTrials = 245 ∧
+      hensenFig4a.totalWins = 196 ∧
+      hensenFig4a.totalLosses = 49) ∧
+    ((3 * hensenTauDen * hensenTauDen +
+      12 * (hensenTauNum * hensenTauDen + hensenTauNum * hensenTauNum)) * hensenXiDen ≤
+      hensenXiNum * (4 * hensenTauDen * hensenTauDen)) ∧
+    (binomTailNum hensenFig4a.totalTrials hensenFig4a.totalWins
+      hensenXiNum (hensenXiDen - hensenXiNum) * 1000000 ≤
+      39175 * (hensenXiDen ^ hensenFig4a.totalTrials)) ∧
+    IsSettingConditionalAdmissible hensenDyadicBet
+      hensenTauNum hensenTauDen hensenXiNum hensenXiDen ∧
+    DyadicLBInt.le hensenVilleWealthLB hensenVilleWealthExact ∧
+    (52367 * pow2Den hensenVilleWealthLB.exp ≤
+      10000 * hensenVilleWealthLB.mant * pow2Num hensenVilleWealthLB.exp) ∧
+    (10000 * pow2Den hensenVilleWealthLB.exp ≤
+      1910 * hensenVilleWealthLB.mant * pow2Num hensenVilleWealthLB.exp) ∧
+    (2 * Int.ofNat hensenFig4a.chshDen < hensenFig4a.chshNum ∧
+      24224 * Int.ofNat hensenFig4a.chshDen ≤ 10000 * hensenFig4a.chshNum) ∧
+    (∀ (W : Nat) (mixWeight : List ChshOutcome → SettingCorner → LhvVertex → Nat),
+      (∀ h, listSum (biasedSettingCorners hensenTauNum hensenTauDen)
+        (fun q => listSum allLhvVertices (fun v => mixWeight h q v)) ≤ W) →
+      expectedWealth allChshOutcomes
+        (lhvMixtureKernel hensenTauNum hensenTauDen mixWeight)
+        (fun _ _ o => hensenDyadicBet.factor o.a o.b o.corr) 245 [] 1 ≤
+        (W * settingCornerDen hensenTauDen * hensenDyadicBet.den) ^ 245 ∧
+      52367 * hitMass allChshOutcomes
+        (lhvMixtureKernel hensenTauNum hensenTauDen mixWeight)
+        (W * settingCornerDen hensenTauDen)
+        (fun _ _ o => hensenDyadicBet.factor o.a o.b o.corr)
+        hensenDyadicBet.den 245 [] 10000 52367 ≤
+        10000 * (W * settingCornerDen hensenTauDen) ^ 245) ∧
+    (¬ IsSettingConditionalAdmissible overBet hensenTauNum hensenTauDen hensenXiNum hensenXiDen ∧
+      ¬ IsSettingConditionalAdmissible marginalSkewBet
+          hensenTauNum hensenTauDen hensenXiNum hensenXiDen) ∧
+    (IsLhvVertexAdmissible tightZeroTauBet 0 1 ∧
+      ¬ IsLhvVertexAdmissible tightZeroTauBet hensenTauNum hensenTauDen) ∧
+    (heraldingFilter hensenHeraldingParams syntheticOutOfWindowRow = false ∧
+      heraldingFilter hensenHeraldingParams syntheticValidRow = true) :=
+  ⟨hensen_counts_exact,
+    hensen_xi_ub_sound,
+    hensen_elkouss_wehner_p_le,
+    hensen_dyadicBet_admissible,
+    hensen_ville_wealthLB_sound,
+    hensen_ville_wealth_ge,
+    hensen_ville_p_le,
+    hensen_chsh_gt_two,
+    fun W mixWeight hW =>
+      ⟨negControl_lhv_expectedWealth_le_one hensenDyadicBet
+          hensenTauNum hensenTauDen hensenXiNum hensenXiDen W 245
+          hensen_dyadicBet_admissible mixWeight hW,
+        lhvMixture_ville_bound hensenDyadicBet
+          hensenTauNum hensenTauDen hensenXiNum hensenXiDen W 245 10000 52367
+          hensen_dyadicBet_admissible mixWeight hW⟩,
+    negControl_inadmissible_bet_rejected,
+    negControl_nonzero_tau_invalidates_tight_zero_tau_bet,
+    negControl_outOfWindow_row_rejected⟩
+
+end PhysProof.Validation.RawData.MicroKernel

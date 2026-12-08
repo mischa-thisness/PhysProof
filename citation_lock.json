@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-07T18:48:40Z",
+  "generated_at_utc": "2026-12-08T01:47:02Z",
   "sources": {
-    "references_bib_sha256": "ad01f158f4f9117d9bb799e77da32d8212b4b327913b676a79b655214a0cb7f8",
-    "tag_registry_sha256": "0f880f95fac98aba8556179e8be186ef7f169fd1fd908d9142c07a282ca48e05",
+    "references_bib_sha256": "de365a676890dfd0f7df3f9b1df2e388d27f17d7a5f83748f21db8dfef6e555b",
+    "tag_registry_sha256": "c71bef4da136b22b1e231d53d3d8867f2a44a9d3025c9605491fc613ffaa9047",
     "validation_dois_sha256": "6d09aea42300e5211bfb653a133adcbaf757cfb378567f1f216a70b3952485a5",
     "validation_doi_count": 180,
-    "references_bib_count": 161,
-    "total_canonical_entries": 332
+    "references_bib_count": 167,
+    "total_canonical_entries": 340
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -62,6 +62,7 @@
     "Duda2013": "doi:10.48550/arxiv.1311.2540",
     "EHT2019": "doi:10.3847/2041-8213/ab0ec7",
     "EganLineweaver2010": "doi:10.1088/0004-637x/710/2/1825",
+    "ElkoussWehner2016": "doi:10.1038/npjqi.2016.26",
     "Fock1932": "doi:10.1007/bf01344458",
     "Folland2008": "manual:Folland2008",
     "FrancoPaull1983": "doi:10.1016/0166-218x(83)90017-3",
@@ -76,6 +77,7 @@
     "GriffithsSchroeter2018": "doi:10.1017/9781316995433",
     "GrossWilczek1973": "doi:10.1103/physrevlett.30.1343",
     "Haag1996": "doi:10.1007/978-3-642-61458-3",
+    "HairerLubichWanner2006": "doi:10.1007/3-540-30666-8",
     "Hall2015": "doi:10.1007/978-3-319-13467-3",
     "Hastings2007": "doi:10.1088/1742-5468/2007/08/p08024",
     "HastingsKoma2006": "doi:10.1007/s00220-006-0030-4",
@@ -106,6 +108,7 @@
     "MagnenRivasseauSeneor1993": "doi:10.1007/bf02097397",
     "MansurogluSahlmann2023": "doi:10.1007/jhep02(2023)062",
     "MargolusLevitin1998": "doi:10.1016/s0167-2789(98)00054-2",
+    "MarsdenWest2001": "doi:10.1017/s096249290100006x",
     "Mathlib4": "manual:Mathlib4",
     "McMillan1956": "doi:10.1109/tit.1956.1056818",
     "Minsky1961": "doi:10.2307/1970290",
@@ -133,6 +136,7 @@
     "Popper1959": "doi:10.4324/9780203994627",
     "PrimeNumberTheoremAnd": "manual:PrimeNumberTheoremAnd",
     "Rado1962": "doi:10.1002/j.1538-7305.1962.tb00480.x",
+    "RamdasEtAl2023": "doi:10.1214/23-sts894",
     "ReebWolf2014": "doi:10.1088/1367-2630/16/10/103011",
     "ReedSimon1975": "doi:10.1016/b978-0-12-585002-5.x5001-8",
     "ReedSimon1980": "doi:10.1016/b978-0-12-585001-8.x5001-6",
@@ -161,6 +165,7 @@
     "Tsirelson1980": "doi:10.1007/bf00417500",
     "Turing1936": "doi:10.1112/plms/s2-42.1.230",
     "Viazovska2017": "doi:10.4007/annals.2017.185.3.7",
+    "Ville1939": "manual:Ville1939",
     "WegmanCarter1981": "doi:10.1016/0022-0000(81)90033-7",
     "Wheeler1990": "manual:Wheeler1990",
     "Will2014": "doi:10.12942/lrr-2014-4",
@@ -168,6 +173,7 @@
     "WoottersZurek1982": "doi:10.1038/299802a0",
     "Yan2018": "doi:10.1103/physrevlett.120.210601",
     "YangMills1954": "doi:10.1103/physrev.96.191",
+    "Yoshida1990": "doi:10.1016/0375-9601(90)90092-3",
     "Zurek2009": "doi:10.1038/nphys1202",
     "bbchallenge2025": "arxiv:2509.12337",
     "vonNeumann1930": "doi:10.1007/bf01782338"
@@ -489,6 +495,35 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:1510.07233": {
+      "canonical_key": "arxiv:1510.07233",
+      "kind": "arxiv",
+      "identifier": "1510.07233",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "ElkoussWehner2016"
+      ],
+      "files": [],
+      "source_sha256": "17255c089f7c4fd128c02d79c8905a6224229524eb18643d47d11320dff376c7",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-08T01:47:02Z",
+      "resolved": {
+        "title": "(Nearly) optimal P-values for all Bell inequalities",
+        "authors": [
+          "David Elkouss",
+          "Stephanie Wehner"
+        ],
+        "year": 2015,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "arxiv:1803.08936": {
       "canonical_key": "arxiv:1803.08936",
       "kind": "arxiv",
@@ -575,6 +610,37 @@
           "Michael Teper"
         ],
         "year": 2020,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2210.01948": {
+      "canonical_key": "arxiv:2210.01948",
+      "kind": "arxiv",
+      "identifier": "2210.01948",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "RamdasEtAl2023"
+      ],
+      "files": [],
+      "source_sha256": "eee7c5a3440695175ade5578aeb8d1ba16803245e1116ed0142cab60b3a775aa",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-08T01:47:02Z",
+      "resolved": {
+        "title": "Game-theoretic statistics and safe anytime-valid inference",
+        "authors": [
+          "Aaditya Ramdas",
+          "Peter Grünwald",
+          "Vladimir Vovk",
+          "Glenn Shafer"
+        ],
+        "year": 2022,
         "container": "arXiv"
       },
       "semantic_match": true,
@@ -1148,7 +1214,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-07T18:48:40Z",
+      "checked_at_utc": "2026-12-08T01:47:02Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -1270,6 +1336,32 @@
         ],
         "year": 1962,
         "container": "Bell System Technical Journal"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/3-540-30666-8": {
+      "canonical_key": "doi:10.1007/3-540-30666-8",
+      "kind": "doi",
+      "identifier": "10.1007/3-540-30666-8",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "HairerLubichWanner2006"
+      ],
+      "files": [],
+      "source_sha256": "2b85abc8f73e24eafb4d21d7279b4b5845b8f645fab1d6ddd8dd94bee457f59d",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-08T01:47:02Z",
+      "resolved": {
+        "title": "Geometric Numerical Integration",
+        "authors": [],
+        "year": 2006,
+        "container": "Springer Series in Computational Mathematics"
       },
       "semantic_match": true,
       "notes": ""
@@ -2437,6 +2529,34 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1016/0375-9601(90)90092-3": {
+      "canonical_key": "doi:10.1016/0375-9601(90)90092-3",
+      "kind": "doi",
+      "identifier": "10.1016/0375-9601(90)90092-3",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Yoshida1990"
+      ],
+      "files": [],
+      "source_sha256": "d054deebd4d1457702fa5e4eb1d1fbb7903c4de67d98878b3caec1a193de45de",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-08T01:47:02Z",
+      "resolved": {
+        "title": "Construction of higher order symplectic integrators",
+        "authors": [
+          "Yoshida, Haruo"
+        ],
+        "year": 1990,
+        "container": "Physics Letters A"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1016/0893-6080(91)90009-t": {
       "canonical_key": "doi:10.1016/0893-6080(91)90009-t",
       "kind": "doi",
@@ -2504,7 +2624,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-07T18:48:40Z",
+      "checked_at_utc": "2026-12-08T01:47:02Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -3012,6 +3132,35 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1017/s096249290100006x": {
+      "canonical_key": "doi:10.1017/s096249290100006x",
+      "kind": "doi",
+      "identifier": "10.1017/s096249290100006x",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "MarsdenWest2001"
+      ],
+      "files": [],
+      "source_sha256": "ca8b6d442294d6a1820984467164d7a20532dec743f77b6b2338fd082a1a05db",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-08T01:47:02Z",
+      "resolved": {
+        "title": "Discrete mechanics and variational integrators",
+        "authors": [
+          "Marsden, J. E.",
+          "West, M."
+        ],
+        "year": 2001,
+        "container": "Acta Numerica"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1038/299802a0": {
       "canonical_key": "doi:10.1038/299802a0",
       "kind": "doi",
@@ -3363,6 +3512,7 @@
       "kind": "doi",
       "identifier": "10.1038/nature15759",
       "stores": [
+        "TagRegistry.lean",
         "references.bib",
         "validation"
       ],
@@ -3371,7 +3521,8 @@
       ],
       "files": [
         "PhysProof/Validation/ParticlePhysics/BellTest.lean",
-        "PhysProof/Validation/ParticlePhysics/CHSHLoopholeFreeTest.lean"
+        "PhysProof/Validation/ParticlePhysics/CHSHLoopholeFreeTest.lean",
+        "PhysProof/Validation/RawData/BellBridge.lean"
       ],
       "source_sha256": "82205e8c471bd2a2ddef9d063f6765cf5d024185bb4d9ab65f83256e8c042703",
       "status": "verified",
@@ -3708,6 +3859,34 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "doi:10.1038/npjqi.2016.26": {
+      "canonical_key": "doi:10.1038/npjqi.2016.26",
+      "kind": "doi",
+      "identifier": "10.1038/npjqi.2016.26",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "ElkoussWehner2016"
+      ],
+      "files": [],
+      "source_sha256": "0ae127d4533f8e254dd91f8d92cb055005ae6909526efbe582c4aebf1634a2f4",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-08T01:47:02Z",
+      "resolved": {
+        "title": "(Nearly) optimal P values for all Bell inequalities",
+        "authors": [
+          "Elkouss, David",
+          "Wehner, Stephanie"
+        ],
+        "year": 2016,
+        "container": "npj Quantum Information"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1038/s41467-017-01904-7": {
       "canonical_key": "doi:10.1038/s41467-017-01904-7",
@@ -6685,6 +6864,7 @@
       "kind": "doi",
       "identifier": "10.1103/physrevlett.23.880",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -8324,7 +8504,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-07T18:48:40Z",
+      "checked_at_utc": "2026-12-08T01:47:02Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -8355,6 +8535,36 @@
       },
       "semantic_match": false,
       "notes": "year_delta(2003 vs 2018)"
+    },
+    "doi:10.1214/23-sts894": {
+      "canonical_key": "doi:10.1214/23-sts894",
+      "kind": "doi",
+      "identifier": "10.1214/23-sts894",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "RamdasEtAl2023"
+      ],
+      "files": [],
+      "source_sha256": "5f436c7490b967f542f01bf66b3a5e754a128718adcdd32c613616703bf1c392",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-08T01:47:02Z",
+      "resolved": {
+        "title": "Game-Theoretic Statistics and Safe Anytime-Valid Inference",
+        "authors": [
+          "Ramdas, Aaditya",
+          "Grünwald, Peter",
+          "Vovk, Vladimir",
+          "Shafer, Glenn"
+        ],
+        "year": 2023,
+        "container": "Statistical Science"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1214/aoms/1177728069": {
       "canonical_key": "doi:10.1214/aoms/1177728069",
@@ -10063,6 +10273,33 @@
       },
       "semantic_match": true,
       "notes": "Classic 1967 monograph (Academic Press, pre-DOI)"
+    },
+    "manual:Ville1939": {
+      "canonical_key": "manual:Ville1939",
+      "kind": "manual",
+      "identifier": "Ville1939",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Ville1939"
+      ],
+      "files": [],
+      "source_sha256": "0437fd48e58a3d2f024517caee8747390107d6f227d38f591f51538304647171",
+      "status": "manual_primary_source",
+      "retracted": false,
+      "provider": "manual_exemption",
+      "checked_at_utc": "2026-12-08T01:47:02Z",
+      "resolved": {
+        "title": "Etude critique de la notion de collectif",
+        "authors": [
+          "Ville, Jean"
+        ],
+        "year": 1939,
+        "container": "Gauthier-Villars"
+      },
+      "semantic_match": true,
+      "notes": "Classic 1939 monograph (Gauthier-Villars, pre-DOI primary source for Ville's inequality)"
     },
     "manual:Wheeler1990": {
       "canonical_key": "manual:Wheeler1990",

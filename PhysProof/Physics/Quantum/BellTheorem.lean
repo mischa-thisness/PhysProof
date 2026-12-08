@@ -84,7 +84,7 @@ theorem LocalHiddenVariableModel.correlation_bound
             exact model.product_bound a b l)
     _ = 1 := by simp
 
-private theorem chsh_pointwise (a0 a1 b0 b1 : ℝ)
+theorem chsh_pointwise (a0 a1 b0 b1 : ℝ)
     (ha0 : |a0| ≤ 1) (ha1 : |a1| ≤ 1) (hb0 : |b0| ≤ 1) (hb1 : |b1| ≤ 1) :
     |a0 * b0 + a0 * b1 + a1 * b0 - a1 * b1| ≤ 2 := by
   have key : a0 * b0 + a0 * b1 + a1 * b0 - a1 * b1 =
