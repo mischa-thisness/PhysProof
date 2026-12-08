@@ -49,6 +49,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 ## 4. Companion Repository Archives
 
+- **[`physproof-forge/docs/`](https://github.com/mischa-thisness/physproof-forge/blob/main/docs/README.md)** — Wave 2 Unified-Physics Discovery Dossier (`DR-20261208-D203`) and Executive Council Charter (`CNL-20261208-2E61`).
 - **[`physproof-live/docs/`](https://github.com/mischa-thisness/physproof-live/blob/main/docs/README.md)** — UI/UX OLED Redesign Council (`CNL-20261208-E8E3`), Bare-Metal Wasm/GPU/Cloudflare Benchmark Dossier, and Live Production Audits.
 - **[`physproof-system/docs/`](https://github.com/mischa-thisness/physproof-system/blob/main/docs/README.md)** — Tacit Research Superoptimization Dossier (`DR-20261206-TACIT`), Phase 1 Zero-Churn Council (`CNL-20261207-3370`), and PhysProof-SoC Blueprint.
 - **[`nullg/docs/`](https://github.com/mischa-thisness/nullg/blob/main/docs/README.md)** — NullG v3.2 Architecture Specification, Council Audits (`CNL-20261207-A518`, `CNL-20261207-3370`), Tacit Research Dossier (`DR-20261206-TACIT`), and Gate 0A–0C Qualification Records.

@@ -1,18 +1,20 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-08T06:05:17Z",
+  "generated_at_utc": "2026-12-08T21:31:30Z",
   "sources": {
-    "references_bib_sha256": "929786a8d1b72bce28a0a0656629c5ecd1385db5f1730550cc5250e807beca6b",
+    "references_bib_sha256": "9091145bb2ac76f1e44891ecc6ca1b93cc5c0e77413d8df3f4e42894461ba8c9",
     "tag_registry_sha256": "f4367e1a2e8250ca274645495698672f5740dd55455a721466ab2d487e8a8d9c",
-    "validation_dois_sha256": "6d09aea42300e5211bfb653a133adcbaf757cfb378567f1f216a70b3952485a5",
-    "validation_doi_count": 180,
-    "references_bib_count": 173,
-    "total_canonical_entries": 346
+    "validation_dois_sha256": "8a1d4cd3908a879238158370517ca79510c4ddae001a36a5675a21f196fad1b9",
+    "validation_doi_count": 182,
+    "references_bib_count": 175,
+    "total_canonical_entries": 350
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
     "Abouzaid2026": "arxiv:2606.18119",
     "Adhikari2025": "arxiv:2508.15907",
+    "Aguillard2025MuonG2Final": "doi:10.1103/7clf-sm2v",
+    "Aliberti2025WP25": "doi:10.1016/j.physrep.2025.08.002",
     "Arnold1989": "doi:10.1007/978-1-4757-2063-1",
     "Aspect1982": "doi:10.1103/physrevlett.49.1804",
     "AthenodorouTeper2020": "doi:10.1007/jhep11(2020)172",
@@ -798,6 +800,74 @@
       "semantic_match": false,
       "notes": "low_title_overlap(0.00)"
     },
+    "arxiv:2505.21476": {
+      "canonical_key": "arxiv:2505.21476",
+      "kind": "arxiv",
+      "identifier": "2505.21476",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Aliberti2025WP25"
+      ],
+      "files": [],
+      "source_sha256": "366b43915356b928284597ec036053dc7f2615cb70e708f17caccb858bca614b",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-08T21:31:30Z",
+      "resolved": {
+        "title": "The anomalous magnetic moment of the muon in the Standard Model: an update",
+        "authors": [
+          "R. Aliberti",
+          "T. Aoyama",
+          "E. Balzani",
+          "A. Bashir",
+          "G. Benton",
+          "J. Bijnens",
+          "V. Biloshytskyi",
+          "T. Blum"
+        ],
+        "year": 2025,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2506.03069": {
+      "canonical_key": "arxiv:2506.03069",
+      "kind": "arxiv",
+      "identifier": "2506.03069",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Aguillard2025MuonG2Final"
+      ],
+      "files": [],
+      "source_sha256": "dd946fee6350c48714f3a6f4cf29895a28bbc86c14ba76479d9c5ae769eac0e1",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-08T21:31:30Z",
+      "resolved": {
+        "title": "Measurement of the Positive Muon Anomalous Magnetic Moment to 127 ppb",
+        "authors": [
+          "The Muon $g-2$ Collaboration",
+          ":",
+          "D. P. Aguillard",
+          "T. Albahri",
+          "D. Allspach",
+          "J. Annala",
+          "K. Badgley",
+          "S. Baeßler"
+        ],
+        "year": 2025,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "arxiv:2506.06665": {
       "canonical_key": "arxiv:2506.06665",
       "kind": "arxiv",
@@ -1407,7 +1477,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-08T06:05:17Z",
+      "checked_at_utc": "2026-12-08T21:31:30Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -2817,7 +2887,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-08T06:05:17Z",
+      "checked_at_utc": "2026-12-08T21:31:30Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -2888,7 +2958,8 @@
       ],
       "bib_keys": [],
       "files": [
-        "PhysProof/Validation/ParticlePhysics/ChargeAndUnitarityTest.lean"
+        "PhysProof/Validation/ParticlePhysics/ChargeAndUnitarityTest.lean",
+        "PhysProof/Validation/ParticlePhysics/NeutrinoTest.lean"
       ],
       "source_sha256": "23bbf12b46862d76d95138b3c0f19019d5c3bbee08c7bfb105349ad4cf3e1ba6",
       "status": "verified",
@@ -2996,6 +3067,43 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "doi:10.1016/j.physrep.2025.08.002": {
+      "canonical_key": "doi:10.1016/j.physrep.2025.08.002",
+      "kind": "doi",
+      "identifier": "10.1016/j.physrep.2025.08.002",
+      "stores": [
+        "references.bib",
+        "validation"
+      ],
+      "bib_keys": [
+        "Aliberti2025WP25"
+      ],
+      "files": [
+        "PhysProof/Validation/ParticlePhysics/MuonGMinus2Test.lean"
+      ],
+      "source_sha256": "753a768854a7112b22d9c48a16692145164a4b52f2e2ee660ceba23812efd059",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-08T21:31:30Z",
+      "resolved": {
+        "title": "The anomalous magnetic moment of the muon in the Standard Model: an update",
+        "authors": [
+          "Aliberti, R.",
+          "Aoyama, T.",
+          "Balzani, E.",
+          "Bashir, A.",
+          "Benton, G.",
+          "Bijnens, J.",
+          "Biloshytskyi, V.",
+          "Blum, T."
+        ],
+        "year": 2025,
+        "container": "Physics Reports"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1016/j.procs.2018.11.026": {
       "canonical_key": "doi:10.1016/j.procs.2018.11.026",
@@ -5410,6 +5518,43 @@
         ],
         "year": 2022,
         "container": "Progress of Theoretical and Experimental Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1103/7clf-sm2v": {
+      "canonical_key": "doi:10.1103/7clf-sm2v",
+      "kind": "doi",
+      "identifier": "10.1103/7clf-sm2v",
+      "stores": [
+        "references.bib",
+        "validation"
+      ],
+      "bib_keys": [
+        "Aguillard2025MuonG2Final"
+      ],
+      "files": [
+        "PhysProof/Validation/ParticlePhysics/MuonGMinus2Test.lean"
+      ],
+      "source_sha256": "61270ee906ffebb17ba65a30ae693d66ab5edc5200bcde7f59463da46e75a699",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-08T21:31:30Z",
+      "resolved": {
+        "title": "Measurement of the Positive Muon Anomalous Magnetic Moment to 127 ppb",
+        "authors": [
+          "Aguillard, D. P.",
+          "Albahri, T.",
+          "Allspach, D.",
+          "Annala, J.",
+          "Badgley, K.",
+          "Baeßler, S.",
+          "Bailey, I.",
+          "Bailey, L."
+        ],
+        "year": 2025,
+        "container": "Physical Review Letters"
       },
       "semantic_match": true,
       "notes": ""
@@ -8697,7 +8842,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-08T06:05:17Z",
+      "checked_at_utc": "2026-12-08T21:31:30Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"

@@ -2,13 +2,139 @@ import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.Falsifiability
 import PhysProof.Validation.ParticlePhysics.ElectronGMinus2Test
 
-/-! Muon g-2 Anomaly — Muon anomalous magnetic moment -- the 5σ tension between the 2023 experimental world average (BNL+FNAL, reported in the Fermilab 2023 PRL) and the 2020 SM. -/
+/-! Muon g-2 Validation — WP25 SM vs final FNAL (~0.60σ); WP20 quarantined in HistoricalWP20. -/
 
 set_option linter.style.longLine false
 namespace PhysProof
 
+def muon_amu_exp_2025 : Measurement where
+  experimentName := "Muon anomalous magnetic moment (2025 final world average BNL+FNAL Run 1-6, 124 ppb)"
+  source := "Aguillard et al. (Muon g-2 Collaboration), Phys. Rev. Lett. 135 (2025); Zenodo 10.5281/zenodo.19188733"
+  doi := "10.1103/7clf-sm2v"
+  year := 2025
+  value := 1165920715 / 1000000000000
+  uncertainty := 145 / 1000000000000
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.dimensionless
+
+def muon_amu_sm_wp25 : Measurement where
+  experimentName := "Muon a_mu SM prediction (2025 Theory Initiative White Paper WP25, lattice-QCD LO HVP)"
+  source := "Aliberti et al. (Muon g-2 Theory Initiative), Phys. Rept. 1143, 1-158 (2025)"
+  doi := "10.1016/j.physrep.2025.08.002"
+  year := 2025
+  value := 116592033 / 100000000000
+  uncertainty := 62 / 100000000000
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.dimensionless
+
+theorem muon_amu_exp_2025_positive :
+    (0 : ℝ) < (muon_amu_exp_2025.value : ℝ) - muon_amu_exp_2025.uncertainty := by
+  simp [muon_amu_exp_2025]; norm_num
+
+theorem muon_amu_exp_2025_mem_wp25_interval :
+    (muon_amu_exp_2025.value : ℝ) ∈ muon_amu_sm_wp25.interval := by
+  simp only [Measurement.interval, Set.mem_Icc, muon_amu_exp_2025, muon_amu_sm_wp25]
+  push_cast
+  constructor <;> norm_num
+
+theorem muon_gminus2_wp25_consistent :
+    muon_amu_exp_2025.consistentWith muon_amu_sm_wp25.interval := by
+  apply Measurement.consistentWith_Icc
+  · simp [muon_amu_exp_2025, muon_amu_sm_wp25]; norm_num
+  · simp [muon_amu_exp_2025, muon_amu_sm_wp25]; norm_num
+
+theorem muon_gminus2_wp25_not_disjoint :
+    ¬ muon_amu_sm_wp25.disjointFrom muon_amu_exp_2025 := by
+  intro hd
+  exact Measurement.no_common_value_of_disjoint _ _ hd
+    ⟨(muon_amu_exp_2025.value : ℝ),
+      muon_amu_exp_2025_mem_wp25_interval,
+      muon_amu_exp_2025.value_mem_interval⟩
+
+theorem muon_gminus2_wp25_sub_one_sigma_derived :
+    ((60 : ℝ) / 100) ^ 2 *
+        ((muon_amu_exp_2025.uncertainty : ℝ) ^ 2 + (muon_amu_sm_wp25.uncertainty : ℝ) ^ 2) ≤
+      ((muon_amu_exp_2025.value : ℝ) - (muon_amu_sm_wp25.value : ℝ)) ^ 2 ∧
+    ((muon_amu_exp_2025.value : ℝ) - (muon_amu_sm_wp25.value : ℝ)) ^ 2 <
+      ((61 : ℝ) / 100) ^ 2 *
+        ((muon_amu_exp_2025.uncertainty : ℝ) ^ 2 + (muon_amu_sm_wp25.uncertainty : ℝ) ^ 2) := by
+  constructor <;>
+  · simp only [muon_amu_exp_2025, muon_amu_sm_wp25]
+    push_cast
+    norm_num
+
+theorem muon_gminus2_wp25_refutes_obsolete_wp20_bsm_shift :
+    ¬ muon_amu_exp_2025.consistentWith
+        (Set.Icc (116592200 / 100000000000 : ℝ) (116592350 / 100000000000)) := by
+  intro hc
+  have h := (Measurement.consistentWith_Icc_iff muon_amu_exp_2025
+    (116592200 / 100000000000 : ℝ) (116592350 / 100000000000)).mp hc
+  simp [muon_amu_exp_2025] at h
+  linarith [h.1]
+
+theorem muon_amu_consistent_with_qed_scale :
+    muon_amu_exp_2025.consistentWith (Set.Icc (1/1000 : ℝ) (2/1000)) := by
+  apply Measurement.consistentWith_Icc
+  · simp [muon_amu_exp_2025]; norm_num
+  · simp [muon_amu_exp_2025]; norm_num
+
+theorem classical_amu_zero_violates :
+    ¬ (muon_amu_exp_2025.consistentWith (Set.Icc (0 : ℝ) (1/1000))) := by
+  intro hc
+  have := (Measurement.consistentWith_Icc_iff muon_amu_exp_2025 0 (1/1000)).mp hc
+  simp [muon_amu_exp_2025] at this
+  linarith [this.2]
+
+theorem classical_amu_zero_falsified (T : Prop)
+    (hT : T → muon_amu_exp_2025.consistentWith (Set.Icc (0 : ℝ) (1 / 1000))) : ¬ T :=
+  Measurement.falsifies hT classical_amu_zero_violates
+
+inductive MuonGMinus2Test : Type
+
+noncomputable instance : TestablePrediction MuonGMinus2Test where
+  theoreticalBound := muon_amu_sm_wp25.interval
+  measurement := muon_amu_exp_2025
+
+theorem muonGMinus2Test_consistent :
+    TestablePrediction.isConsistent (alpha := MuonGMinus2Test) :=
+  muon_gminus2_wp25_consistent
+
+theorem muon_amu_sm_wp25_consistent_with_bound :
+    muon_amu_sm_wp25.consistentWith
+      (TestablePrediction.theoreticalBound (alpha := MuonGMinus2Test)) := by
+  change muon_amu_sm_wp25.interval ⊆ muon_amu_sm_wp25.interval
+  exact Set.Subset.rfl
+
+theorem muon_gminus2_wp25_zero_tension_bundle :
+    ¬ muon_amu_sm_wp25.disjointFrom muon_amu_exp_2025 ∧
+    muon_amu_exp_2025.consistentWith muon_amu_sm_wp25.interval ∧
+    ((60 : ℝ) / 100) ^ 2 *
+        ((muon_amu_exp_2025.uncertainty : ℝ) ^ 2 + (muon_amu_sm_wp25.uncertainty : ℝ) ^ 2) ≤
+      ((muon_amu_exp_2025.value : ℝ) - (muon_amu_sm_wp25.value : ℝ)) ^ 2 ∧
+    ((muon_amu_exp_2025.value : ℝ) - (muon_amu_sm_wp25.value : ℝ)) ^ 2 <
+      ((61 : ℝ) / 100) ^ 2 *
+        ((muon_amu_exp_2025.uncertainty : ℝ) ^ 2 + (muon_amu_sm_wp25.uncertainty : ℝ) ^ 2) ∧
+    TestablePrediction.isConsistent (alpha := MuonGMinus2Test) :=
+  ⟨muon_gminus2_wp25_not_disjoint,
+   muon_gminus2_wp25_consistent,
+   muon_gminus2_wp25_sub_one_sigma_derived.1,
+   muon_gminus2_wp25_sub_one_sigma_derived.2,
+   muonGMinus2Test_consistent⟩
+
+assert_pure_kernel muon_amu_exp_2025_positive
+assert_pure_kernel muon_amu_exp_2025_mem_wp25_interval
+assert_pure_kernel muon_gminus2_wp25_consistent
+assert_pure_kernel muon_gminus2_wp25_not_disjoint
+assert_pure_kernel muon_gminus2_wp25_sub_one_sigma_derived
+assert_pure_kernel muon_gminus2_wp25_refutes_obsolete_wp20_bsm_shift
+assert_pure_kernel muon_gminus2_wp25_zero_tension_bundle
+
+namespace HistoricalWP20
+
+noncomputable def historicalQedScaleBand : Set ℝ := Set.Icc (116 / 100000 : ℝ) (117 / 100000)
+
 def muon_amu_fnal : Measurement where
-  experimentName := "Muon anomalous magnetic moment (2023 world average BNL+FNAL, Fermilab PRL 2023)"
+  experimentName := "Muon anomalous magnetic moment (HISTORICAL 2023 world average BNL+FNAL, superseded by 2025 Run 1-6)"
   source := "Aguillard et al. (Muon g-2 Collaboration), Phys. Rev. Lett. 131, 161802 (2023)"
   doi := "10.1103/PhysRevLett.131.161802"
   year := 2023
@@ -18,7 +144,7 @@ def muon_amu_fnal : Measurement where
   dimension := Dimension.dimensionless
 
 def muon_amu_sm : Measurement where
-  experimentName := "Muon a_mu SM prediction (Theory White Paper)"
+  experimentName := "Muon a_mu SM prediction (HISTORICAL 2020 WP20 dispersive baseline, superseded by 2025 WP25)"
   source := "Aoyama et al., Phys. Rep. 887, 1 (2020)"
   doi := "10.1016/j.physrep.2020.07.006"
   year := 2020
@@ -53,33 +179,8 @@ theorem muon_amu_consistent_with_qed_scale :
   · simp [muon_amu_fnal]; norm_num
   · simp [muon_amu_fnal]; norm_num
 
-theorem classical_amu_zero_violates :
-    ¬ (muon_amu_fnal.consistentWith (Set.Icc (0 : ℝ) (1/1000))) := by
-  intro hc
-  have := (Measurement.consistentWith_Icc_iff muon_amu_fnal 0 (1/1000)).mp hc
-  simp [muon_amu_fnal] at this
-  linarith [this.2]
-
-theorem classical_amu_zero_falsified (T : Prop)
-    (hT : T → muon_amu_fnal.consistentWith (Set.Icc (0 : ℝ) (1 / 1000))) : ¬ T :=
-  Measurement.falsifies hT classical_amu_zero_violates
-
-inductive MuonGMinus2Test : Type
-
-noncomputable instance : TestablePrediction MuonGMinus2Test where
-  theoreticalBound := Set.Icc (116/100000 : ℝ) (117/100000)
-  measurement := muon_amu_fnal
-
-theorem muonGMinus2Test_consistent :
-    TestablePrediction.isConsistent (alpha := MuonGMinus2Test) := by
-  change muon_amu_fnal.consistentWith (Set.Icc (116/100000 : ℝ) (117/100000))
-  apply Measurement.consistentWith_Icc
-  · simp [muon_amu_fnal]; norm_num
-  · simp [muon_amu_fnal]; norm_num
-
 theorem muon_amu_sm_consistent_with_qed_band :
-    muon_amu_sm.consistentWith
-      (TestablePrediction.theoreticalBound (alpha := MuonGMinus2Test)) := by
+    muon_amu_sm.consistentWith historicalQedScaleBand := by
   change muon_amu_sm.consistentWith (Set.Icc (116/100000 : ℝ) (117/100000))
   apply Measurement.consistentWith_Icc
   · simp [muon_amu_sm]; norm_num
@@ -94,8 +195,7 @@ theorem muon_gminus2_long_chain_anomaly_with_qed_anchor :
    muon_amu_positive⟩
 
 theorem muonGMinus2_band_contains_schwinger_derived :
-    alphaCODATA2022 / (2 * Real.pi) ∈
-      TestablePrediction.theoreticalBound (alpha := MuonGMinus2Test) := by
+    alphaCODATA2022 / (2 * Real.pi) ∈ historicalQedScaleBand := by
   change alphaCODATA2022 / (2 * Real.pi) ∈
     Set.Icc (116 / 100000 : ℝ) (117 / 100000)
   have h := schwinger_term_in_band
@@ -122,8 +222,7 @@ theorem muon_schwinger_term_excluded_from_fnal_interval :
     by rw [hval]; linarith [h.1]⟩
 
 theorem muon_ae_schwinger_scale_matches_derived :
-    alphaCODATA2022 / (2 * Real.pi) ∈
-      TestablePrediction.theoreticalBound (alpha := MuonGMinus2Test) ∧
+    alphaCODATA2022 / (2 * Real.pi) ∈ historicalQedScaleBand ∧
     |(muon_amu_fnal.value : ℝ) - alphaCODATA2022 / (2 * Real.pi)| < 5 / 10 ^ 6 ∧
     |(muon_amu_sm.value : ℝ) - alphaCODATA2022 / (2 * Real.pi)| < 5 / 10 ^ 6 := by
   have h1 := schwinger_term_in_band
@@ -167,8 +266,7 @@ noncomputable def mg2_w6_muonTwoLoopSum : ℝ :=
       (alphaCODATA2022 / Real.pi) ^ 2
 
 theorem mg2_w6_two_loop_muon_qed_matches_derived :
-    mg2_w6_muonTwoLoopSum ∈
-      TestablePrediction.theoreticalBound (alpha := MuonGMinus2Test) ∧
+    mg2_w6_muonTwoLoopSum ∈ historicalQedScaleBand ∧
     alphaCODATA2022 / (2 * Real.pi) < mg2_w6_muonTwoLoopSum ∧
     |(muon_amu_fnal.value : ℝ) - mg2_w6_muonTwoLoopSum| < 4 / 10 ^ 7 ∧
     |(muon_amu_sm.value : ℝ) - mg2_w6_muonTwoLoopSum| < 4 / 10 ^ 7 := by
@@ -295,8 +393,7 @@ theorem mg2_w9_sm_discrepancy_and_schwinger_gap_matches_derived :
       (muon_amu_sm.value : ℝ) - alphaCODATA2022 / (2 * Real.pi) ∧
     (muon_amu_sm.value : ℝ) - alphaCODATA2022 / (2 * Real.pi) <
       45181 / 10 ^ 10 ∧
-    muon_amu_sm.consistentWith
-      (TestablePrediction.theoreticalBound (alpha := MuonGMinus2Test)) ∧
+    muon_amu_sm.consistentWith historicalQedScaleBand ∧
     muon_amu_sm.disjointFrom muon_amu_fnal := by
   have h1 := schwinger_term_in_band
   have hsm : (muon_amu_sm.value : ℝ) = 116591810 / 100000000000 := by
@@ -378,8 +475,7 @@ theorem mg2_w14_fnal_sm_relative_precision_and_five_sigma_matches_derived :
     ((51 : ℝ) / 10) ^ 2 *
         ((muon_amu_fnal.uncertainty : ℝ) ^ 2 + (muon_amu_sm.uncertainty : ℝ) ^ 2) ≤
       ((muon_amu_fnal.value : ℝ) - (muon_amu_sm.value : ℝ)) ^ 2 ∧
-    muon_amu_sm.consistentWith
-      (TestablePrediction.theoreticalBound (alpha := MuonGMinus2Test)) := by
+    muon_amu_sm.consistentWith historicalQedScaleBand := by
   refine ⟨?_, ?_, ?_, ?_, ?_,
     muon_gminus2_five_sigma_derived.1, muon_amu_sm_consistent_with_qed_band⟩
   · simp only [muon_amu_fnal]; norm_num
@@ -421,8 +517,7 @@ theorem mg2_w18_fnal_sm_discrepancy_identity_and_post_schwinger_fnal_matches_der
       Set.Icc (442059 / 10 ^ 11 : ℝ) (452059 / 10 ^ 11) ∧
     ((muon_amu_fnal.value : ℝ) - 3 * muon_amu_fnal.uncertainty) -
       ((muon_amu_sm.value : ℝ) + 3 * muon_amu_sm.uncertainty) = 54 / 10 ^ 11 ∧
-    muon_amu_sm.consistentWith
-      (TestablePrediction.theoreticalBound (alpha := MuonGMinus2Test)) ∧
+    muon_amu_sm.consistentWith historicalQedScaleBand ∧
     muon_amu_sm.disjointFrom muon_amu_fnal := by
   have h1 := schwinger_term_in_band
   have hfnal : (muon_amu_fnal.value : ℝ) = 116592059 / 100000000000 := by
@@ -491,8 +586,7 @@ theorem mg2_w26_sm_post_two_loop_residual_and_gyromagnetic_gap_matches_derived :
     eg2_electronGFactor muon_amu_sm.value -
       eg2_electronGFactor mg2_w6_muonTwoLoopSum ∈
       Set.Icc (74 / 10 ^ 8 : ℝ) (78 / 10 ^ 8) ∧
-    muon_amu_sm.consistentWith
-      (TestablePrediction.theoreticalBound (alpha := MuonGMinus2Test)) := by
+    muon_amu_sm.consistentWith historicalQedScaleBand := by
   have h18 := Set.mem_Icc.mp
     mg2_w18_two_loop_sum_window_and_muon_gyromagnetic_shift_matches_derived.2.2.1
   have hsm : (muon_amu_sm.value : ℝ) = 116591810 / 10 ^ 11 := by
@@ -622,8 +716,7 @@ theorem mg2_w34_mid_2loop_gap_matches_derived :
     eg2_electronGFactor (((muon_amu_fnal.value : ℝ) + muon_amu_sm.value) / 2) -
       eg2_electronGFactor mg2_w6_muonTwoLoopSum ∈
       Set.Icc (74249 / 10 ^ 11 : ℝ) (78249 / 10 ^ 11) ∧
-    muon_amu_sm.consistentWith
-      (TestablePrediction.theoreticalBound (alpha := MuonGMinus2Test)) := by
+    muon_amu_sm.consistentWith historicalQedScaleBand := by
   have h18 := Set.mem_Icc.mp
     mg2_w18_two_loop_sum_window_and_muon_gyromagnetic_shift_matches_derived.2.2.1
   have hfnal : (muon_amu_fnal.value : ℝ) = 116592059 / 10 ^ 11 := by
@@ -656,5 +749,7 @@ assert_pure_kernel mg2_w30_two_loop_post_schwinger_gyromagnetic_shift_and_fnal_s
 assert_pure_kernel mg2_w30_muon_electron_gyromagnetic_two_loop_gap_and_three_sigma_separation_matches_derived
 assert_pure_kernel mg2_w34_1loop_g_gaps_matches_derived
 assert_pure_kernel mg2_w34_mid_2loop_gap_matches_derived
+
+end HistoricalWP20
 
 end PhysProof

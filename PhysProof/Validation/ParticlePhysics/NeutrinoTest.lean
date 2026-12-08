@@ -1,7 +1,7 @@
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.EmpiricalDischarge
 
-/-! Neutrino Mass & LEP Validation — KATRIN neutrino mass bound and LEP generation count — GUT constraints. -/
+/-! Neutrino Mass & PDG 2026 N_ν — KATRIN 2025, solar Δm²₂₁, N_ν=2.9963(74) (0.50σ). -/
 
 set_option linter.style.longLine false
 namespace PhysProof
@@ -26,13 +26,13 @@ def delta_m21_squared : Measurement where
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
-def neutrino_generations_lep : Measurement where
-  experimentName := "Number of neutrino generations N_ν (LEP)"
-  source := "LEP EWWG, Phys. Rept. 427, 257 (2006)"
-  doi := "10.1016/j.physrep.2005.12.006"
-  year := 2006
-  value := 29840 / 10000
-  uncertainty := 82 / 10000
+def neutrino_generations_pdg2026 : Measurement where
+  experimentName := "Number of light neutrino species N_ν (Janot-Jadach 2020 / PDG 2026 S007NE)"
+  source := "P. Janot, S. Jadach, Phys. Lett. B 803, 135319 (2020); PDG 2026 S007NE"
+  doi := "10.1016/j.physletb.2020.135319"
+  year := 2020
+  value := 29963 / 10000
+  uncertainty := 74 / 10000
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
@@ -44,43 +44,28 @@ theorem neutrino_mass_splitting_positive :
     (0 : ℝ) < (delta_m21_squared.value : ℝ) := by
   simp [delta_m21_squared]
 
-theorem three_generations :
-    neutrino_generations_lep.consistentWith (Set.Icc (29/10) (31/10)) := by
-  apply Measurement.consistentWith_Icc
-  · simp [neutrino_generations_lep]; norm_num
-  · simp [neutrino_generations_lep]; norm_num
-
-theorem not_four_generations :
-    ¬ (neutrino_generations_lep.consistentWith (Set.Icc (39/10) (41/10))) := by
-  intro h
-  have := (Measurement.consistentWith_Icc_iff _ _ _).mp h
-  simp [neutrino_generations_lep] at this
-  linarith [this.2]
-
-theorem three_outside_lep_one_sigma :
-    neutrino_generations_lep.value + neutrino_generations_lep.uncertainty < 3 := by
-  simp [neutrino_generations_lep]; norm_num
-
-theorem lep_nnu_three_not_mem_1sigma :
-    (3 : ℝ) ∉ neutrino_generations_lep.interval := by
-  simp only [Measurement.interval, Set.mem_Icc, neutrino_generations_lep]
-  push_neg
-  intro _
-  norm_num
-
-theorem lep_nnu_three_mem_2sigma :
-    (3 : ℝ) ∈ Set.Icc
-      ((neutrino_generations_lep.value : ℝ) - 2 * neutrino_generations_lep.uncertainty)
-      ((neutrino_generations_lep.value : ℝ) + 2 * neutrino_generations_lep.uncertainty) := by
-  simp only [Set.mem_Icc, neutrino_generations_lep]
+theorem pdg2026_nnu_three_mem_1sigma :
+    (3 : ℝ) ∈ neutrino_generations_pdg2026.interval := by
+  simp only [Measurement.interval, Set.mem_Icc, neutrino_generations_pdg2026]
+  push_cast
   constructor <;> norm_num
 
-theorem lep_nnu_two_sigma_tension_lock :
-    (3 : ℝ) ∉ neutrino_generations_lep.interval ∧
-    (3 : ℝ) ∈ Set.Icc
-      ((neutrino_generations_lep.value : ℝ) - 2 * neutrino_generations_lep.uncertainty)
-      ((neutrino_generations_lep.value : ℝ) + 2 * neutrino_generations_lep.uncertainty) :=
-  ⟨lep_nnu_three_not_mem_1sigma, lep_nnu_three_mem_2sigma⟩
+theorem pdg2026_nnu_pull_half_sigma :
+    (3 - neutrino_generations_pdg2026.value) / neutrino_generations_pdg2026.uncertainty = 1 / 2 := by
+  simp [neutrino_generations_pdg2026]; norm_num
+
+theorem three_generations :
+    neutrino_generations_pdg2026.consistentWith (Set.Icc (298 / 100 : ℝ) (302 / 100)) := by
+  apply Measurement.consistentWith_Icc
+  · simp [neutrino_generations_pdg2026]; norm_num
+  · simp [neutrino_generations_pdg2026]; norm_num
+
+theorem not_four_generations :
+    ¬ (neutrino_generations_pdg2026.consistentWith (Set.Icc (39/10) (41/10))) := by
+  intro h
+  have := (Measurement.consistentWith_Icc_iff _ _ _).mp h
+  simp [neutrino_generations_pdg2026] at this
+  linarith [this.2]
 
 theorem katrin_seesaw_band_consistent :
     neutrino_mass_katrin.consistentWith (Set.Icc 0 2) := by
@@ -97,8 +82,8 @@ theorem delta_m21_solar_band_consistent :
 inductive NeutrinoGenerationTest : Type
 
 noncomputable instance : TestablePrediction NeutrinoGenerationTest where
-  theoreticalBound := Set.Icc (29/10) (31/10)
-  measurement := neutrino_generations_lep
+  theoreticalBound := Set.Icc (298 / 100 : ℝ) (302 / 100)
+  measurement := neutrino_generations_pdg2026
 
 theorem neutrinoGenerationTest_consistent :
     TestablePrediction.isConsistent (alpha := NeutrinoGenerationTest) :=
@@ -127,16 +112,127 @@ theorem neutrinoDeltaM21SolarTest_consistent :
 theorem neutrino_long_chain_3gen_seesaw_bundle :
     (neutrino_mass_katrin.value : ℝ) < 1 ∧
     (0 : ℝ) < (delta_m21_squared.value : ℝ) ∧
-    neutrino_generations_lep.consistentWith (Set.Icc (29/10 : ℝ) (31/10)) ∧
-    ¬ neutrino_generations_lep.consistentWith (Set.Icc (39/10 : ℝ) (41/10)) :=
+    (3 : ℝ) ∈ neutrino_generations_pdg2026.interval ∧
+    neutrino_generations_pdg2026.consistentWith (Set.Icc (298 / 100 : ℝ) (302 / 100)) ∧
+    ¬ neutrino_generations_pdg2026.consistentWith (Set.Icc (39/10 : ℝ) (41/10)) :=
   ⟨neutrino_mass_tiny,
    neutrino_mass_splitting_positive,
+   pdg2026_nnu_three_mem_1sigma,
    three_generations,
    not_four_generations⟩
 
 def uniquelyThreeLightSpecies (q : ℚ) : Prop :=
   (∃ n : ℕ, (n : ℚ) - 1/2 < q ∧ q < (n : ℚ) + 1/2) ∧
   (∀ n : ℕ, (n : ℚ) - 1/2 < q → q < (n : ℚ) + 1/2 → n = 3)
+
+def pdg2026NeutrinoCountDischarge : EmpiricalDischarge uniquelyThreeLightSpecies where
+  lo := 298 / 100
+  hi := 302 / 100
+  derivation := by
+    intro q hlo hhi
+    unfold uniquelyThreeLightSpecies
+    constructor
+    · refine ⟨3, ?_, ?_⟩
+      · have h3 : ((3 : ℕ) : ℚ) = 3 := by norm_num
+        rw [h3]; linarith
+      · have h3 : ((3 : ℕ) : ℚ) = 3 := by norm_num
+        rw [h3]; linarith
+    · intro n h1 h2
+      have hu : (n : ℚ) < 4 := by linarith
+      have hl : (2 : ℚ) < (n : ℚ) := by linarith
+      have hu' : n < 4 := by exact_mod_cast hu
+      have hl' : 2 < n := by exact_mod_cast hl
+      omega
+  refutable := ⟨5, by
+    intro h
+    unfold uniquelyThreeLightSpecies at h
+    have h5 := h.2 5 (by norm_num) (by norm_num)
+    omega⟩
+  notTheWindow := ⟨27/10, Or.inl (by norm_num), by
+    unfold uniquelyThreeLightSpecies
+    constructor
+    · refine ⟨3, ?_, ?_⟩
+      · have h3 : ((3 : ℕ) : ℚ) = 3 := by norm_num
+        rw [h3]; norm_num
+      · have h3 : ((3 : ℕ) : ℚ) = 3 := by norm_num
+        rw [h3]; norm_num
+    · intro n h1 h2
+      have hu : (n : ℚ) < 4 := by linarith
+      have hl : (2 : ℚ) < (n : ℚ) := by linarith
+      have hu' : n < 4 := by exact_mod_cast hu
+      have hl' : 2 < n := by exact_mod_cast hl
+      omega⟩
+  datum := neutrino_generations_pdg2026
+  cited := by unfold neutrino_generations_pdg2026; simp
+  resolved := by unfold neutrino_generations_pdg2026; norm_num
+  evidence := by unfold Measurement.withinBandQ neutrino_generations_pdg2026; norm_num
+  slackFactor := 3
+  discriminating := by unfold neutrino_generations_pdg2026; norm_num
+
+theorem pdg2026_nnu_uniquely_three :
+    uniquelyThreeLightSpecies neutrino_generations_pdg2026.value :=
+  pdg2026NeutrinoCountDischarge.discharge
+
+theorem pdg2026_neutrino_zero_tension_bundle :
+    (3 : ℝ) ∈ neutrino_generations_pdg2026.interval ∧
+    (3 - neutrino_generations_pdg2026.value) / neutrino_generations_pdg2026.uncertainty = 1 / 2 ∧
+    uniquelyThreeLightSpecies neutrino_generations_pdg2026.value ∧
+    ¬ neutrino_generations_pdg2026.consistentWith (Set.Icc (39 / 10 : ℝ) (41 / 10)) ∧
+    TestablePrediction.isConsistent (alpha := NeutrinoGenerationTest) :=
+  ⟨pdg2026_nnu_three_mem_1sigma,
+   pdg2026_nnu_pull_half_sigma,
+   pdg2026_nnu_uniquely_three,
+   not_four_generations,
+   neutrinoGenerationTest_consistent⟩
+
+assert_pure_kernel pdg2026_nnu_three_mem_1sigma
+assert_pure_kernel pdg2026_nnu_pull_half_sigma
+assert_pure_kernel pdg2026_nnu_uniquely_three
+assert_pure_kernel pdg2026_neutrino_zero_tension_bundle
+
+namespace HistoricalLEP2006
+
+def neutrino_generations_lep : Measurement where
+  experimentName := "Number of neutrino generations N_ν (HISTORICAL LEP EWWG 2006, superseded by Janot-Jadach 2020 / PDG 2026)"
+  source := "LEP EWWG, Phys. Rept. 427, 257 (2006)"
+  doi := "10.1016/j.physrep.2005.12.006"
+  year := 2006
+  value := 29840 / 10000
+  uncertainty := 82 / 10000
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.dimensionless
+
+theorem not_four_generations :
+    ¬ (neutrino_generations_lep.consistentWith (Set.Icc (39/10) (41/10))) := by
+  intro h
+  have := (Measurement.consistentWith_Icc_iff _ _ _).mp h
+  simp [neutrino_generations_lep] at this
+  linarith [this.2]
+
+theorem three_outside_lep_one_sigma :
+    neutrino_generations_lep.value + neutrino_generations_lep.uncertainty < 3 := by
+  simp [neutrino_generations_lep]; norm_num
+
+theorem lep_nnu_three_not_mem_1sigma :
+    (3 : ℝ) ∉ neutrino_generations_lep.interval := by
+  simp only [Measurement.interval, Set.mem_Icc, neutrino_generations_lep]
+  push Not
+  intro _
+  norm_num
+
+theorem lep_nnu_three_mem_2sigma :
+    (3 : ℝ) ∈ Set.Icc
+      ((neutrino_generations_lep.value : ℝ) - 2 * neutrino_generations_lep.uncertainty)
+      ((neutrino_generations_lep.value : ℝ) + 2 * neutrino_generations_lep.uncertainty) := by
+  simp only [Set.mem_Icc, neutrino_generations_lep]
+  constructor <;> norm_num
+
+theorem lep_nnu_two_sigma_tension_lock :
+    (3 : ℝ) ∉ neutrino_generations_lep.interval ∧
+    (3 : ℝ) ∈ Set.Icc
+      ((neutrino_generations_lep.value : ℝ) - 2 * neutrino_generations_lep.uncertainty)
+      ((neutrino_generations_lep.value : ℝ) + 2 * neutrino_generations_lep.uncertainty) :=
+  ⟨lep_nnu_three_not_mem_1sigma, lep_nnu_three_mem_2sigma⟩
 
 def lepNeutrinoCountDischarge : EmpiricalDischarge uniquelyThreeLightSpecies where
   lo := 29/10
@@ -555,5 +651,7 @@ assert_pure_kernel neutrino_w30_seesaw_multiplicative_product_and_katrin_fractio
 assert_pure_kernel neutrino_w30_solar_10sigma_window_and_lep_2sigma_three_gen_inclusion_matches_derived
 assert_pure_kernel neutrino_w34_m_sum_matches_derived
 assert_pure_kernel neutrino_w34_lep_3sig_matches_derived
+
+end HistoricalLEP2006
 
 end PhysProof

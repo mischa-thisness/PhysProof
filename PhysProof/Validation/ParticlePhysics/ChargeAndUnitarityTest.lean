@@ -217,9 +217,9 @@ theorem ckm_row1_direct_sum_matches_derived :
 def lepCorrectedNeutrinoCountDischarge : EmpiricalDischarge uniquelyThreeLightSpecies where
   lo := 29 / 10
   hi := 31 / 10
-  derivation := lepNeutrinoCountDischarge.derivation
-  refutable := lepNeutrinoCountDischarge.refutable
-  notTheWindow := lepNeutrinoCountDischarge.notTheWindow
+  derivation := HistoricalLEP2006.lepNeutrinoCountDischarge.derivation
+  refutable := HistoricalLEP2006.lepNeutrinoCountDischarge.refutable
+  notTheWindow := HistoricalLEP2006.lepNeutrinoCountDischarge.notTheWindow
   datum := neutrino_generations_lep_corrected
   cited := by unfold neutrino_generations_lep_corrected; simp
   resolved := by unfold neutrino_generations_lep_corrected; norm_num
@@ -241,9 +241,9 @@ theorem three_mem_lep_corrected_1sigma :
   constructor <;> norm_num [neutrino_generations_lep_corrected]
 
 theorem lep_nnu_deficit_resolved_by_luminosity_correction :
-    (3 : ℝ) ∉ neutrino_generations_lep.interval ∧
+    (3 : ℝ) ∉ HistoricalLEP2006.neutrino_generations_lep.interval ∧
     (3 : ℝ) ∈ neutrino_generations_lep_corrected.interval :=
-  ⟨lep_nnu_three_not_mem_1sigma, three_mem_lep_corrected_1sigma⟩
+  ⟨HistoricalLEP2006.lep_nnu_three_not_mem_1sigma, three_mem_lep_corrected_1sigma⟩
 
 theorem neutrino_count_corrected_matches_derived :
     uniquelyThreeLightSpecies neutrino_generations_lep_corrected.value ∧
@@ -330,7 +330,7 @@ theorem charge_unitarity_w6_ckm_anomaly_and_lep_resolution_matches_derived :
       ((ckm_row1_direct_sum.value : ℝ) - 3 * ckm_row1_direct_sum.uncertainty)
       ((ckm_row1_direct_sum.value : ℝ) + 3 * ckm_row1_direct_sum.uncertainty) ∧
     ckm_row1_direct_sum.disjointFrom ckm_row1_sum_sq ∧
-    ((3 : ℝ) ∉ neutrino_generations_lep.interval ∧
+    ((3 : ℝ) ∉ HistoricalLEP2006.neutrino_generations_lep.interval ∧
      (3 : ℝ) ∈ neutrino_generations_lep_corrected.interval) ∧
     ¬ neutrino_generations_lep_corrected.consistentWith (Set.Ioo (7 / 2 : ℝ) (9 / 2)) :=
   ⟨unitary4_row1_partial_normsq_le_one,
@@ -358,21 +358,21 @@ theorem charge_unitarity_w14_generation_anomaly_cancellation_and_neutrality_wind
    matter_neutrality_matches_derived.2.2⟩
 
 theorem charge_unitarity_w14_lep_luminosity_shift_and_unitarity_deficit_matches_derived :
-    (neutrino_generations_lep_corrected.value : ℝ) - neutrino_generations_lep.value = 123 / 10000 ∧
-    (neutrino_generations_lep.uncertainty : ℝ) -
+    (neutrino_generations_lep_corrected.value : ℝ) - HistoricalLEP2006.neutrino_generations_lep.value = 123 / 10000 ∧
+    (HistoricalLEP2006.neutrino_generations_lep.uncertainty : ℝ) -
       neutrino_generations_lep_corrected.uncertainty = 8 / 10000 ∧
     3 - (neutrino_generations_lep_corrected.value : ℝ) = 37 / 10000 ∧
-    3 - (neutrino_generations_lep.value : ℝ) = 160 / 10000 ∧
+    3 - (HistoricalLEP2006.neutrino_generations_lep.value : ℝ) = 160 / 10000 ∧
     4 * (3 - (neutrino_generations_lep_corrected.value : ℝ)) <
-      3 - (neutrino_generations_lep.value : ℝ) ∧
+      3 - (HistoricalLEP2006.neutrino_generations_lep.value : ℝ) ∧
     1 - (ckm_row1_direct_sum.value : ℝ) = 16 / 10000 ∧
     TestablePrediction.isConsistent (alpha := CKMDirectRow1Test) ∧
     TestablePrediction.isConsistent (alpha := NeutrinoCountCorrectedTest) :=
-  ⟨by simp [neutrino_generations_lep_corrected, neutrino_generations_lep]; norm_num,
-   by simp [neutrino_generations_lep_corrected, neutrino_generations_lep]; norm_num,
+  ⟨by simp [neutrino_generations_lep_corrected, HistoricalLEP2006.neutrino_generations_lep]; norm_num,
+   by simp [neutrino_generations_lep_corrected, HistoricalLEP2006.neutrino_generations_lep]; norm_num,
    by simp [neutrino_generations_lep_corrected]; norm_num,
-   by simp [neutrino_generations_lep]; norm_num,
-   by simp [neutrino_generations_lep_corrected, neutrino_generations_lep]; norm_num,
+   by simp [HistoricalLEP2006.neutrino_generations_lep]; norm_num,
+   by simp [neutrino_generations_lep_corrected, HistoricalLEP2006.neutrino_generations_lep]; norm_num,
    by simp [ckm_row1_direct_sum]; norm_num,
    ckmDirectRow1Test_consistent,
    neutrinoCountCorrectedTest_consistent⟩
@@ -477,7 +477,7 @@ theorem charge_unitarity_w26_ckm_direct_3sigma_window_and_lep_overlap_witness_ma
     (ckm_row1_direct_sum.value : ℝ) + 2 * ckm_row1_direct_sum.uncertainty = 9998 / 10000 ∧
     (ckm_row1_direct_sum.value : ℝ) - 3 * ckm_row1_direct_sum.uncertainty = 9963 / 10000 ∧
     (ckm_row1_direct_sum.value : ℝ) + 3 * ckm_row1_direct_sum.uncertainty = 10005 / 10000 ∧
-    (299 / 100 : ℝ) ∈ neutrino_generations_lep.interval ∧
+    (299 / 100 : ℝ) ∈ HistoricalLEP2006.neutrino_generations_lep.interval ∧
     (299 / 100 : ℝ) ∈ neutrino_generations_lep_corrected.interval ∧
     TestablePrediction.isConsistent (alpha := CKMDirectRow1Test) ∧
     TestablePrediction.isConsistent (alpha := NeutrinoCountCorrectedTest) :=
@@ -485,7 +485,7 @@ theorem charge_unitarity_w26_ckm_direct_3sigma_window_and_lep_overlap_witness_ma
    by simp [ckm_row1_direct_sum]; norm_num,
    by simp [ckm_row1_direct_sum]; norm_num,
    by simp [ckm_row1_direct_sum]; norm_num,
-   by unfold Measurement.interval; rw [Set.mem_Icc]; simp [neutrino_generations_lep]; norm_num,
+   by unfold Measurement.interval; rw [Set.mem_Icc]; simp [HistoricalLEP2006.neutrino_generations_lep]; norm_num,
    by unfold Measurement.interval; rw [Set.mem_Icc]; simp [neutrino_generations_lep_corrected]; norm_num,
    ckmDirectRow1Test_consistent,
    neutrinoCountCorrectedTest_consistent⟩

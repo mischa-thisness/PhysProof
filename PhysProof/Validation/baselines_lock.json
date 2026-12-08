@@ -1,0 +1,71 @@
+{
+  "schema": "physproof-validation-baselines/v1",
+  "ratified_by": "CNL-20261208-2E61",
+  "updated_utc": "2026-12-08",
+  "policy": "Only status='active' baselines may be ingested by physproof-forge Wave 2 evaluation pipelines. Historical records under HistoricalWP20 / HistoricalLEP2006 namespaces are preserved strictly for mathematical/provenance continuity.",
+  "baselines": [
+    {
+      "id": "muon_amu_exp_2025",
+      "module": "PhysProof.Validation.ParticlePhysics.MuonGMinus2Test",
+      "lean_decl": "PhysProof.muon_amu_exp_2025",
+      "status": "active",
+      "value_rat": "1165920715 / 1000000000000",
+      "uncertainty_rat": "145 / 1000000000000",
+      "doi": "10.1103/7clf-sm2v",
+      "zenodo_doi": "10.5281/zenodo.19188733",
+      "supersedes": "PhysProof.HistoricalWP20.muon_amu_fnal",
+      "notes": "Final BNL + Fermilab Run 1-6 experimental world average (124 ppb, PRL 135, 2025)."
+    },
+    {
+      "id": "muon_amu_sm_wp25",
+      "module": "PhysProof.Validation.ParticlePhysics.MuonGMinus2Test",
+      "lean_decl": "PhysProof.muon_amu_sm_wp25",
+      "status": "active",
+      "value_rat": "116592033 / 100000000000",
+      "uncertainty_rat": "62 / 100000000000",
+      "doi": "10.1016/j.physrep.2025.08.002",
+      "arxiv": "2505.21476",
+      "supersedes": "PhysProof.HistoricalWP20.muon_amu_sm",
+      "notes": "2025 Muon g-2 Theory Initiative White Paper Update (WP25, lattice-QCD LO HVP). Consistent with muon_amu_exp_2025 at ~0.60 sigma (zero tension)."
+    },
+    {
+      "id": "muon_amu_fnal_2023_historical",
+      "module": "PhysProof.Validation.ParticlePhysics.MuonGMinus2Test",
+      "lean_decl": "PhysProof.HistoricalWP20.muon_amu_fnal",
+      "status": "superseded",
+      "superseded_by": "PhysProof.muon_amu_exp_2025",
+      "doi": "10.1103/PhysRevLett.131.161802",
+      "notes": "Historical 2023 FNAL+BNL world average; quarantined under HistoricalWP20."
+    },
+    {
+      "id": "muon_amu_sm_wp20_historical",
+      "module": "PhysProof.Validation.ParticlePhysics.MuonGMinus2Test",
+      "lean_decl": "PhysProof.HistoricalWP20.muon_amu_sm",
+      "status": "superseded",
+      "superseded_by": "PhysProof.muon_amu_sm_wp25",
+      "doi": "10.1016/j.physrep.2020.07.006",
+      "notes": "Superseded 2020 WP20 dispersive SM baseline (5.1-5.2 sigma tension resolved in WP25); quarantined under HistoricalWP20."
+    },
+    {
+      "id": "neutrino_generations_pdg2026",
+      "module": "PhysProof.Validation.ParticlePhysics.NeutrinoTest",
+      "lean_decl": "PhysProof.neutrino_generations_pdg2026",
+      "status": "active",
+      "value_rat": "29963 / 10000",
+      "uncertainty_rat": "74 / 10000",
+      "doi": "10.1016/j.physletb.2020.135319",
+      "pdg_id": "S007NE",
+      "supersedes": "PhysProof.HistoricalLEP2006.neutrino_generations_lep",
+      "notes": "Janot & Jadach (2020) corrected LEP luminosity / PDG 2026 S007NE (exact 0.50 sigma from N_nu = 3, zero tension)."
+    },
+    {
+      "id": "neutrino_generations_lep_2006_historical",
+      "module": "PhysProof.Validation.ParticlePhysics.NeutrinoTest",
+      "lean_decl": "PhysProof.HistoricalLEP2006.neutrino_generations_lep",
+      "status": "superseded",
+      "superseded_by": "PhysProof.neutrino_generations_pdg2026",
+      "doi": "10.1016/j.physrep.2005.12.006",
+      "notes": "Superseded LEP EWWG 2006 N_nu = 2.9840(82) (~1.95 sigma pull resolved by Bhabha luminosity correction); quarantined under HistoricalLEP2006."
+    }
+  ]
+}
