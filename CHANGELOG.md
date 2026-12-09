@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- **Accessible README Technical Explainers (`README.md`):** Added unobtrusive italic conceptual explainers immediately after the header summary, throughout *Why PhysProof?*, and alongside dense technical sections, application tables, 7-layer architecture and hardware bridges (`PP-0027`–`PP-0029`), 5-stage epistemic firewall, Track 5A symplectic proofs and negative controls, kernel refutations, pure-kernel landmarks, scope/axiom ledgers, build/verify commands, and companion ecosystem links (`physproof-forge` added) — preserving all exact metrics, links, equations, and `md_viewer.js`-compatible single-line italics.
+
 ### Added
 - **Cross-Stack Docs Index (`docs/README.md`):** Cross-linked `physproof-system` Deep Research dossier `DR-20261209-7728` and Executive Council decision record `CNL-20261209-F1FD` (indigenous 3-layer zero-`unsafe` epistemic gate adapted from `PhysProof/PhysProof/Linter.lean`).
 - **Post-`G1-MVW2` Wave 2 Cert #2, Domain-Generic `E4DischargeCore`, & Post-LUNA-2020 BBN Baseline Audit (`CNL-20261208-2E61` Gate `G2-Phase2` — `PhysProof/Targets/TheoryCerts/UvZPrimeLeptoquark/Cert.lean`, `PhysProof/Validation/RawData/{E4DischargeCore,RawDataDischarge}.lean`, `PhysProof/Validation/CosmologyGravity/BBNDeuteriumTest.lean`, `PhysProof/Validation/{baselines_lock.json,RootGates.lean,pins/uv_zprime_leptoquark_cert.pin.json}`, `PhysProof/All.lean`, `references.bib`, `citation_lock.json`, `README.md`):**
