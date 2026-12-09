@@ -2,7 +2,7 @@
   "schema": "physproof-validation-baselines/v1",
   "ratified_by": "CNL-20261208-2E61",
   "updated_utc": "2026-12-08",
-  "policy": "Only status='active' baselines may be ingested by physproof-forge Wave 2 evaluation pipelines. Historical records under HistoricalWP20 / HistoricalLEP2006 namespaces are preserved strictly for mathematical/provenance continuity.",
+  "policy": "Only status='active' baselines may be ingested by physproof-forge Wave 2 evaluation pipelines. Historical records under HistoricalWP20 / HistoricalLEP2006 / HistoricalPreLUNA2018 namespaces are preserved strictly for mathematical/provenance continuity.",
   "baselines": [
     {
       "id": "muon_amu_exp_2025",
@@ -66,6 +66,70 @@
       "superseded_by": "PhysProof.neutrino_generations_pdg2026",
       "doi": "10.1016/j.physrep.2005.12.006",
       "notes": "Superseded LEP EWWG 2006 N_nu = 2.9840(82) (~1.95 sigma pull resolved by Bhabha luminosity correction); quarantined under HistoricalLEP2006."
+    },
+    {
+      "id": "bbn_deuterium_observed_pdg2026",
+      "module": "PhysProof.Validation.CosmologyGravity.BBNDeuteriumTest",
+      "lean_decl": "PhysProof.bbn_deuterium_observed_pdg2026",
+      "status": "active",
+      "value_rat": "2508 / 1000",
+      "uncertainty_rat": "29 / 1000",
+      "doi": "10.1142/S0217751X26300115",
+      "supersedes": "PhysProof.HistoricalPreLUNA2018.bbn_deuterium_observed",
+      "notes": "PDG 2026 Ch. 24 BBN Eq. 24.2 world average across 12 QSO DLA systems (S=1.08), incl. Kislitsyn 2024 (10.1093/mnras/stae248) and Guarneri 2024 (arXiv:2402.05586)."
+    },
+    {
+      "id": "bbn_deuterium_predicted_yeh2021",
+      "module": "PhysProof.Validation.CosmologyGravity.BBNDeuteriumTest",
+      "lean_decl": "PhysProof.bbn_deuterium_predicted_yeh2021",
+      "status": "active",
+      "value_rat": "251 / 100",
+      "uncertainty_rat": "11 / 100",
+      "doi": "10.1088/1475-7516/2021/03/046",
+      "arxiv": "2011.13874",
+      "supersedes": "PhysProof.HistoricalPreLUNA2018.bbn_deuterium_predicted",
+      "notes": "Post-LUNA-2020 empirical data-driven SBBN+CMB prediction (0.02 sigma vs PDG 2026; overlaps 1-sigma interval completely)."
+    },
+    {
+      "id": "bbn_deuterium_predicted_parthenope2021",
+      "module": "PhysProof.Validation.CosmologyGravity.BBNDeuteriumTest",
+      "lean_decl": "PhysProof.bbn_deuterium_predicted_parthenope2021",
+      "status": "active",
+      "value_rat": "251 / 100",
+      "uncertainty_rat": "7 / 100",
+      "doi": "10.1088/1475-7516/2021/04/020",
+      "arxiv": "2011.11537",
+      "supersedes": "PhysProof.HistoricalPreLUNA2018.bbn_deuterium_predicted",
+      "notes": "Post-LUNA-2020 PArthENoPE v3.0 empirical prediction (0.03 sigma vs PDG 2026; overlaps 1-sigma interval completely)."
+    },
+    {
+      "id": "bbn_deuterium_predicted_primat2021",
+      "module": "PhysProof.Validation.CosmologyGravity.BBNDeuteriumTest",
+      "lean_decl": "PhysProof.bbn_deuterium_predicted_primat2021",
+      "status": "active",
+      "value_rat": "2439 / 1000",
+      "uncertainty_rat": "37 / 1000",
+      "doi": "10.1093/mnras/stab135",
+      "arxiv": "2011.11320",
+      "notes": "Post-LUNA-2020 PRIMAT theory-guided d+d rate prediction (1.47 sigma vs PDG 2026; explicitly code-dependent nuclear-rate split flagged by PDG 2026 Ch. 24 and PRyMordial 2024)."
+    },
+    {
+      "id": "bbn_deuterium_cooke2018_historical",
+      "module": "PhysProof.Validation.CosmologyGravity.BBNDeuteriumTest",
+      "lean_decl": "PhysProof.HistoricalPreLUNA2018.bbn_deuterium_observed",
+      "status": "superseded",
+      "superseded_by": "PhysProof.bbn_deuterium_observed_pdg2026",
+      "doi": "10.3847/1538-4357/aaab53",
+      "notes": "Superseded 2018 Cooke et al. 7-QSO deuterium average (2.527 +/- 0.030); quarantined under HistoricalPreLUNA2018."
+    },
+    {
+      "id": "bbn_deuterium_pitrou2018_historical",
+      "module": "PhysProof.Validation.CosmologyGravity.BBNDeuteriumTest",
+      "lean_decl": "PhysProof.HistoricalPreLUNA2018.bbn_deuterium_predicted",
+      "status": "superseded",
+      "superseded_by": "PhysProof.bbn_deuterium_predicted_yeh2021",
+      "doi": "10.1016/j.physrep.2018.04.005",
+      "notes": "Pre-LUNA-2020 Pitrou 2018 prediction (2.459 +/- 0.036); quarantined under HistoricalPreLUNA2018 alongside bbn_deuterium_1sigma_disjoint."
     }
   ]
 }

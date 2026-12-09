@@ -2,28 +2,48 @@ import PhysProof.Validation.Falsifiability
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Util.AssertPureKernel
 
-/-! BBN Primordial Deuterium Validation — Big Bang Nucleosynthesis primordial deuterium D/H — the BBN↔CMB concordance and the lithium-7 problem. -/
+/-! BBN Primordial Deuterium — Post-LUNA-2020 & PDG 2026 concordance; pre-LUNA 2018 quarantined. -/
 
 set_option linter.style.longLine false
 namespace PhysProof
 
-def bbn_deuterium_observed : Measurement where
-  experimentName := "Primordial deuterium 10⁵(D/H) (Cooke 2018)"
-  source := "Cooke, Pettini & Steidel, ApJ 855, 102 (2018)"
-  doi := "10.3847/1538-4357/aaab53"
-  year := 2018
-  value := 2527 / 1000
-  uncertainty := 3 / 100
+def bbn_deuterium_observed_pdg2026 : Measurement where
+  experimentName := "Primordial deuterium 10⁵(D/H) (PDG 2026 world average, 12 QSO systems)"
+  source := "Takahashi et al. (PDG 2026, Ch. 24 BBN Eq. 24.2), Int. J. Mod. Phys. A 41, 2630011 (2026)"
+  doi := "10.1142/S0217751X26300115"
+  year := 2026
+  value := 2508 / 1000
+  uncertainty := 29 / 1000
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
-def bbn_deuterium_predicted : Measurement where
-  experimentName := "SBBN-predicted 10⁵(D/H) at Planck Ω_b (Pitrou 2018)"
-  source := "Pitrou, Coc, Uzan & Vangioni, Phys. Rep. 754, 1 (2018)"
-  doi := "10.1016/j.physrep.2018.04.005"
-  year := 2018
-  value := 2459 / 1000
-  uncertainty := 36 / 1000
+def bbn_deuterium_predicted_yeh2021 : Measurement where
+  experimentName := "Post-LUNA SBBN-predicted 10⁵(D/H) at Planck Ω_b (Yeh-Olive-Fields 2021, empirical)"
+  source := "Yeh, Olive & Fields, JCAP 03, 046 (2021)"
+  doi := "10.1088/1475-7516/2021/03/046"
+  year := 2021
+  value := 251 / 100
+  uncertainty := 11 / 100
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.dimensionless
+
+def bbn_deuterium_predicted_parthenope2021 : Measurement where
+  experimentName := "Post-LUNA SBBN-predicted 10⁵(D/H) at Planck Ω_b (PArthENoPE 2021, empirical)"
+  source := "Pisanti, Mangano, Miele & Mazzella, JCAP 04, 020 (2021)"
+  doi := "10.1088/1475-7516/2021/04/020"
+  year := 2021
+  value := 251 / 100
+  uncertainty := 7 / 100
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.dimensionless
+
+def bbn_deuterium_predicted_primat2021 : Measurement where
+  experimentName := "Post-LUNA SBBN-predicted 10⁵(D/H) at Planck Ω_b (PRIMAT 2021, theory-guided d+d)"
+  source := "Pitrou, Coc, Uzan & Vangioni, MNRAS 502, 2474 (2021)"
+  doi := "10.1093/mnras/stab135"
+  year := 2021
+  value := 2439 / 1000
+  uncertainty := 37 / 1000
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
@@ -77,50 +97,124 @@ def bbn_lithium7_predicted : Measurement where
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
-theorem bbn_deuterium_observed_positive :
-    (0 : ℝ) < (bbn_deuterium_observed.value : ℝ) := by
-  norm_num [bbn_deuterium_observed]
+theorem bbn_deuterium_pdg2026_positive :
+    (0 : ℝ) < (bbn_deuterium_observed_pdg2026.value : ℝ) := by
+  norm_num [bbn_deuterium_observed_pdg2026]
 
 theorem bbn_baryon_density_positive :
     (0 : ℝ) < (bbn_baryon_density.value : ℝ) := by
   norm_num [bbn_baryon_density]
 
-theorem bbn_deuterium_within_2sigma :
-    ((bbn_deuterium_observed.value : ℝ) - (bbn_deuterium_predicted.value : ℝ)) ^ 2
-      ≤ 4 * (((bbn_deuterium_observed.uncertainty : ℝ)) ^ 2
-             + ((bbn_deuterium_predicted.uncertainty : ℝ)) ^ 2) := by
-  norm_num [bbn_deuterium_observed, bbn_deuterium_predicted]
+theorem bbn_deuterium_pdg2026_mem_yeh2021_interval :
+    (bbn_deuterium_observed_pdg2026.value : ℝ) ∈ bbn_deuterium_predicted_yeh2021.interval := by
+  simp only [Measurement.interval, Set.mem_Icc, bbn_deuterium_observed_pdg2026,
+    bbn_deuterium_predicted_yeh2021]
+  push_cast
+  constructor <;> norm_num
 
-theorem bbn_deuterium_1sigma_disjoint :
-    bbn_deuterium_predicted.disjointFrom bbn_deuterium_observed := by
-  apply Measurement.disjointFrom_of_upper_lt_lower
-  norm_num [bbn_deuterium_predicted, bbn_deuterium_observed]
+theorem bbn_deuterium_pdg2026_consistent_with_yeh2021 :
+    bbn_deuterium_observed_pdg2026.consistentWith bbn_deuterium_predicted_yeh2021.interval := by
+  apply Measurement.consistentWith_Icc
+  · simp [bbn_deuterium_observed_pdg2026, bbn_deuterium_predicted_yeh2021]; norm_num
+  · simp [bbn_deuterium_observed_pdg2026, bbn_deuterium_predicted_yeh2021]; norm_num
+
+theorem bbn_deuterium_pdg2026_yeh2021_not_disjoint :
+    ¬ bbn_deuterium_predicted_yeh2021.disjointFrom bbn_deuterium_observed_pdg2026 := by
+  intro hd
+  exact Measurement.no_common_value_of_disjoint _ _ hd
+    ⟨(bbn_deuterium_observed_pdg2026.value : ℝ),
+      bbn_deuterium_pdg2026_mem_yeh2021_interval,
+      bbn_deuterium_observed_pdg2026.value_mem_interval⟩
+
+theorem bbn_deuterium_pdg2026_mem_parthenope2021_interval :
+    (bbn_deuterium_observed_pdg2026.value : ℝ) ∈
+      bbn_deuterium_predicted_parthenope2021.interval := by
+  simp only [Measurement.interval, Set.mem_Icc, bbn_deuterium_observed_pdg2026,
+    bbn_deuterium_predicted_parthenope2021]
+  push_cast
+  constructor <;> norm_num
+
+theorem bbn_deuterium_pdg2026_consistent_with_parthenope2021 :
+    bbn_deuterium_observed_pdg2026.consistentWith
+      bbn_deuterium_predicted_parthenope2021.interval := by
+  apply Measurement.consistentWith_Icc
+  · simp [bbn_deuterium_observed_pdg2026, bbn_deuterium_predicted_parthenope2021]; norm_num
+  · simp [bbn_deuterium_observed_pdg2026, bbn_deuterium_predicted_parthenope2021]; norm_num
+
+theorem bbn_deuterium_pdg2026_parthenope2021_not_disjoint :
+    ¬ bbn_deuterium_predicted_parthenope2021.disjointFrom bbn_deuterium_observed_pdg2026 := by
+  intro hd
+  exact Measurement.no_common_value_of_disjoint _ _ hd
+    ⟨(bbn_deuterium_observed_pdg2026.value : ℝ),
+      bbn_deuterium_pdg2026_mem_parthenope2021_interval,
+      bbn_deuterium_observed_pdg2026.value_mem_interval⟩
+
+theorem bbn_deuterium_postluna_empirical_sub_0p05sigma :
+    ((bbn_deuterium_observed_pdg2026.value : ℝ) -
+      (bbn_deuterium_predicted_yeh2021.value : ℝ)) ^ 2 <
+      ((5 : ℝ) / 100) ^ 2 *
+        ((bbn_deuterium_observed_pdg2026.uncertainty : ℝ) ^ 2 +
+         (bbn_deuterium_predicted_yeh2021.uncertainty : ℝ) ^ 2) ∧
+    ((bbn_deuterium_observed_pdg2026.value : ℝ) -
+      (bbn_deuterium_predicted_parthenope2021.value : ℝ)) ^ 2 <
+      ((5 : ℝ) / 100) ^ 2 *
+        ((bbn_deuterium_observed_pdg2026.uncertainty : ℝ) ^ 2 +
+         (bbn_deuterium_predicted_parthenope2021.uncertainty : ℝ) ^ 2) := by
+  constructor <;> norm_num [bbn_deuterium_observed_pdg2026, bbn_deuterium_predicted_yeh2021,
+    bbn_deuterium_predicted_parthenope2021]
+
+theorem bbn_deuterium_primat2021_code_dependent_1sigma_disjoint :
+    bbn_deuterium_predicted_primat2021.disjointFrom bbn_deuterium_observed_pdg2026 ∧
+    ((bbn_deuterium_observed_pdg2026.value : ℝ) -
+      (bbn_deuterium_predicted_primat2021.value : ℝ)) ^ 2 ≤
+      4 * ((bbn_deuterium_observed_pdg2026.uncertainty : ℝ) ^ 2 +
+           (bbn_deuterium_predicted_primat2021.uncertainty : ℝ) ^ 2) := by
+  constructor
+  · apply Measurement.disjointFrom_of_upper_lt_lower
+    norm_num [bbn_deuterium_predicted_primat2021, bbn_deuterium_observed_pdg2026]
+  · norm_num [bbn_deuterium_observed_pdg2026, bbn_deuterium_predicted_primat2021]
 
 inductive BBNDeuteriumTest : Type
 
 noncomputable instance : TestablePrediction BBNDeuteriumTest where
   theoreticalBound := Set.Icc (22 / 10) (27 / 10)
-  measurement := bbn_deuterium_observed
+  measurement := bbn_deuterium_observed_pdg2026
 
 theorem bbnDeuteriumTest_consistent :
     TestablePrediction.isConsistent (alpha := BBNDeuteriumTest) := by
-  change bbn_deuterium_observed.consistentWith (Set.Icc (22 / 10) (27 / 10))
+  change bbn_deuterium_observed_pdg2026.consistentWith (Set.Icc (22 / 10) (27 / 10))
   apply Measurement.consistentWith_Icc
-  · norm_num [bbn_deuterium_observed]
-  · norm_num [bbn_deuterium_observed]
+  · norm_num [bbn_deuterium_observed_pdg2026]
+  · norm_num [bbn_deuterium_observed_pdg2026]
 
 inductive BBNDeuteriumPredictedTest : Type
 
 noncomputable instance : TestablePrediction BBNDeuteriumPredictedTest where
   theoreticalBound := Set.Icc (22 / 10) (27 / 10)
-  measurement := bbn_deuterium_predicted
+  measurement := bbn_deuterium_predicted_yeh2021
 
 theorem bbnDeuteriumPredictedTest_consistent :
     TestablePrediction.isConsistent (alpha := BBNDeuteriumPredictedTest) := by
-  change bbn_deuterium_predicted.consistentWith (Set.Icc (22 / 10) (27 / 10))
+  change bbn_deuterium_predicted_yeh2021.consistentWith (Set.Icc (22 / 10) (27 / 10))
   apply Measurement.consistentWith_Icc
-  · norm_num [bbn_deuterium_predicted]
-  · norm_num [bbn_deuterium_predicted]
+  · norm_num [bbn_deuterium_predicted_yeh2021]
+  · norm_num [bbn_deuterium_predicted_yeh2021]
+
+theorem bbn_deuterium_postluna_concordance_bundle :
+    ¬ bbn_deuterium_predicted_yeh2021.disjointFrom bbn_deuterium_observed_pdg2026 ∧
+    ¬ bbn_deuterium_predicted_parthenope2021.disjointFrom bbn_deuterium_observed_pdg2026 ∧
+    bbn_deuterium_observed_pdg2026.consistentWith bbn_deuterium_predicted_yeh2021.interval ∧
+    bbn_deuterium_observed_pdg2026.consistentWith bbn_deuterium_predicted_parthenope2021.interval ∧
+    bbn_deuterium_predicted_primat2021.disjointFrom bbn_deuterium_observed_pdg2026 ∧
+    TestablePrediction.isConsistent (alpha := BBNDeuteriumTest) ∧
+    TestablePrediction.isConsistent (alpha := BBNDeuteriumPredictedTest) :=
+  ⟨bbn_deuterium_pdg2026_yeh2021_not_disjoint,
+   bbn_deuterium_pdg2026_parthenope2021_not_disjoint,
+   bbn_deuterium_pdg2026_consistent_with_yeh2021,
+   bbn_deuterium_pdg2026_consistent_with_parthenope2021,
+   bbn_deuterium_primat2021_code_dependent_1sigma_disjoint.1,
+   bbnDeuteriumTest_consistent,
+   bbnDeuteriumPredictedTest_consistent⟩
 
 inductive BBNHelium4Test : Type
 
@@ -163,28 +257,30 @@ theorem bbn_lithium_no_common_value :
   Measurement.no_common_value_of_disjoint _ _ bbn_lithium7_disjoint
 
 theorem bbn_low_deuterium_falsified (T : Prop)
-    (hT : T → bbn_deuterium_observed.consistentWith (Set.Icc 1 (3 / 2))) : ¬ T := by
+    (hT : T → bbn_deuterium_observed_pdg2026.consistentWith (Set.Icc 1 (3 / 2))) : ¬ T := by
   apply Measurement.falsifies hT
   intro hc
   have := (Measurement.consistentWith_Icc_iff _ _ _).mp hc
-  simp [bbn_deuterium_observed] at this; linarith
+  simp [bbn_deuterium_observed_pdg2026] at this; linarith
 
 theorem bbn_deuterium_generic_falsify (T : Prop)
-    (hT : T → bbn_deuterium_observed.consistentWith (Set.Icc 1 (3 / 2))) : ¬ T :=
+    (hT : T → bbn_deuterium_observed_pdg2026.consistentWith (Set.Icc 1 (3 / 2))) : ¬ T :=
   bbn_low_deuterium_falsified T hT
 
 theorem bbn_long_chain_concordance_and_lithium_problem :
-    ((bbn_deuterium_observed.value : ℝ) - (bbn_deuterium_predicted.value : ℝ)) ^ 2
-      ≤ 4 * (((bbn_deuterium_observed.uncertainty : ℝ)) ^ 2
-             + ((bbn_deuterium_predicted.uncertainty : ℝ)) ^ 2) ∧
-    (22 / 10 : ℝ) ≤ (bbn_deuterium_observed.value : ℝ) - bbn_deuterium_observed.uncertainty ∧
+    ((bbn_deuterium_observed_pdg2026.value : ℝ) -
+      (bbn_deuterium_predicted_yeh2021.value : ℝ)) ^ 2
+      ≤ 4 * (((bbn_deuterium_observed_pdg2026.uncertainty : ℝ)) ^ 2
+             + ((bbn_deuterium_predicted_yeh2021.uncertainty : ℝ)) ^ 2) ∧
+    (22 / 10 : ℝ) ≤ (bbn_deuterium_observed_pdg2026.value : ℝ) -
+      bbn_deuterium_observed_pdg2026.uncertainty ∧
     (24 / 100 : ℝ) ≤ (bbn_helium4_observed.value : ℝ) - bbn_helium4_observed.uncertainty ∧
     (bbn_lithium7_observed.value : ℝ) + bbn_lithium7_observed.uncertainty
       < (bbn_lithium7_predicted.value : ℝ) - bbn_lithium7_predicted.uncertainty ∧
     (0 : ℝ) < (bbn_baryon_density.value : ℝ) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · norm_num [bbn_deuterium_observed, bbn_deuterium_predicted]
-  · norm_num [bbn_deuterium_observed]
+  · norm_num [bbn_deuterium_observed_pdg2026, bbn_deuterium_predicted_yeh2021]
+  · norm_num [bbn_deuterium_observed_pdg2026]
   · norm_num [bbn_helium4_observed]
   · norm_num [bbn_lithium7_observed, bbn_lithium7_predicted]
   · norm_num [bbn_baryon_density]
@@ -222,13 +318,14 @@ theorem bbn_helium4_freezeout_matches_derived :
 theorem bbn_deuterium_concordance_matches_derived :
     (∀ ω ∈ bbn_baryon_density.interval,
       bbnEta10 ω ∈ Set.Icc (6086 / 1000 : ℝ) (6169 / 1000)) ∧
-    ((bbn_deuterium_observed.value : ℝ) - (bbn_deuterium_predicted.value : ℝ)) ^ 2
-      ≤ 4 * (((bbn_deuterium_observed.uncertainty : ℝ)) ^ 2
-             + ((bbn_deuterium_predicted.uncertainty : ℝ)) ^ 2) ∧
+    ((bbn_deuterium_observed_pdg2026.value : ℝ) -
+      (bbn_deuterium_predicted_yeh2021.value : ℝ)) ^ 2
+      ≤ 4 * (((bbn_deuterium_observed_pdg2026.uncertainty : ℝ)) ^ 2
+             + ((bbn_deuterium_predicted_yeh2021.uncertainty : ℝ)) ^ 2) ∧
     TestablePrediction.isConsistent (alpha := BBNDeuteriumTest) ∧
     TestablePrediction.isConsistent (alpha := BBNDeuteriumPredictedTest) := by
-  refine ⟨?_, bbn_deuterium_within_2sigma, bbnDeuteriumTest_consistent,
-    bbnDeuteriumPredictedTest_consistent⟩
+  refine ⟨?_, by norm_num [bbn_deuterium_observed_pdg2026, bbn_deuterium_predicted_yeh2021],
+    bbnDeuteriumTest_consistent, bbnDeuteriumPredictedTest_consistent⟩
   intro ω hω
   rw [Measurement.interval, Set.mem_Icc] at hω
   simp only [bbn_baryon_density] at hω
@@ -380,37 +477,6 @@ theorem bbn_s991_electron_per_baryon_and_helium_number_identity_matches_derived 
     unfold bbn_s991_electronPerBaryon
     rw [Set.mem_Icc]
     constructor <;> linarith [hY.1, hY.2]
-
-theorem bbn_s991_deuterium_abundance_ratio_and_eta_roundtrip_matches_derived :
-    (bbn_deuterium_observed.value : ℝ) - (bbn_deuterium_predicted.value : ℝ) = 17 / 250 ∧
-    (∀ d_o ∈ bbn_deuterium_observed.interval,
-      ∀ d_p ∈ bbn_deuterium_predicted.interval,
-        bbn_s991_deuteriumRatio d_o d_p ∈
-          Set.Icc (2497 / 2495 : ℝ) (2557 / 2423)) ∧
-    (∀ om ∈ bbn_baryon_density.interval,
-      bbn_s987_omegaBFromEta10 (bbnEta10 om) = om ∧
-      bbnEta10 om ∈ Set.Icc (6086058 / 1000000 : ℝ) (6168228 / 1000000)) ∧
-    TestablePrediction.isConsistent (alpha := BBNDeuteriumTest) ∧
-    TestablePrediction.isConsistent (alpha := BBNDeuteriumPredictedTest) := by
-  refine ⟨by simp [bbn_deuterium_observed, bbn_deuterium_predicted]; norm_num,
-    ?_, ?_, bbnDeuteriumTest_consistent, bbnDeuteriumPredictedTest_consistent⟩
-  · intro d_o ho d_p hp
-    rw [Measurement.interval, Set.mem_Icc] at ho hp
-    simp only [bbn_deuterium_observed] at ho
-    simp only [bbn_deuterium_predicted] at hp
-    unfold bbn_s991_deuteriumRatio
-    have hp_pos : (0 : ℝ) < d_p := by linarith [hp.1]
-    rw [Set.mem_Icc]
-    constructor
-    · rw [le_div_iff₀ hp_pos]; linarith [ho.1, hp.2]
-    · rw [div_le_iff₀ hp_pos]; linarith [ho.2, hp.1]
-  · intro om hom
-    refine ⟨by unfold bbn_s987_omegaBFromEta10 bbnEta10; ring, ?_⟩
-    rw [Measurement.interval, Set.mem_Icc] at hom
-    simp only [bbn_baryon_density] at hom
-    unfold bbnEta10
-    rw [Set.mem_Icc]
-    constructor <;> linarith [hom.1, hom.2]
 
 noncomputable def bbn_s995_meanMolecularWeightPerElectron (Y_p : ℝ) : ℝ :=
   1 / bbn_s991_electronPerBaryon Y_p
@@ -616,46 +682,6 @@ theorem bbn_s1003_neutral_gas_molecular_weight_and_ion_reciprocity_matches_deriv
     · rw [le_div_iff₀ hpos]; linarith [hY.1]
     · rw [div_le_iff₀ hpos]; linarith [hY.2]
 
-theorem bbn_s1003_deuterium_fractional_shift_and_helium_concordance_matches_derived :
-    (∀ d_o d_p : ℝ, d_p ≠ 0 →
-      1 + bbn_s1003_deuteriumFractionalShift d_o d_p =
-        bbn_s991_deuteriumRatio d_o d_p) ∧
-    bbn_s1003_deuteriumFractionalShift
-      (bbn_deuterium_observed.value : ℝ) (bbn_deuterium_predicted.value : ℝ) = 68 / 2459 ∧
-    (∀ d_o ∈ bbn_deuterium_observed.interval,
-      ∀ d_p ∈ bbn_deuterium_predicted.interval,
-        bbn_s1003_deuteriumFractionalShift d_o d_p ∈
-          Set.Icc (2 / 2495 : ℝ) (134 / 2423)) ∧
-    (∀ Y_o ∈ bbn_helium4_observed.interval,
-      ∀ Y_p ∈ bbn_helium4_predicted.interval,
-        Y_p - Y_o ∈ Set.Icc (-178 / 100000 : ℝ) (536 / 100000)) ∧
-    TestablePrediction.isConsistent (alpha := BBNDeuteriumTest) ∧
-    TestablePrediction.isConsistent (alpha := BBNDeuteriumPredictedTest) := by
-  refine ⟨?_,
-    by unfold bbn_s1003_deuteriumFractionalShift
-       simp [bbn_deuterium_observed, bbn_deuterium_predicted]; norm_num,
-    ?_, ?_, bbnDeuteriumTest_consistent, bbnDeuteriumPredictedTest_consistent⟩
-  · intro d_o d_p hp
-    unfold bbn_s1003_deuteriumFractionalShift bbn_s991_deuteriumRatio
-    field_simp [hp]
-    ring
-  · intro d_o ho d_p hp
-    rw [Measurement.interval, Set.mem_Icc] at ho hp
-    simp only [bbn_deuterium_observed] at ho
-    simp only [bbn_deuterium_predicted] at hp
-    unfold bbn_s1003_deuteriumFractionalShift
-    have hp_pos : (0 : ℝ) < d_p := by linarith [hp.1]
-    rw [Set.mem_Icc]
-    constructor
-    · rw [le_div_iff₀ hp_pos]; linarith [ho.1, hp.2]
-    · rw [div_le_iff₀ hp_pos]; linarith [ho.2, hp.1]
-  · intro Y_o ho Y_p hp
-    rw [Measurement.interval, Set.mem_Icc] at ho hp
-    simp only [bbn_helium4_observed] at ho
-    simp only [bbn_helium4_predicted] at hp
-    rw [Set.mem_Icc]
-    constructor <;> linarith [ho.1, ho.2, hp.1, hp.2]
-
 noncomputable def bbn_s1007_electronExcessPerIon (Y_p : ℝ) : ℝ :=
   bbn_s991_electronPerBaryon Y_p - bbn_s995_totalIonPerBaryon Y_p
 
@@ -756,6 +782,140 @@ theorem bbn_s1011_electron_ion_matches_derived :
     rw [Set.mem_Icc]
     constructor <;> linarith [hY.1, hY.2]
 
+assert_pure_kernel bbn_deuterium_pdg2026_positive
+assert_pure_kernel bbn_deuterium_pdg2026_mem_yeh2021_interval
+assert_pure_kernel bbn_deuterium_pdg2026_consistent_with_yeh2021
+assert_pure_kernel bbn_deuterium_pdg2026_yeh2021_not_disjoint
+assert_pure_kernel bbn_deuterium_pdg2026_mem_parthenope2021_interval
+assert_pure_kernel bbn_deuterium_pdg2026_consistent_with_parthenope2021
+assert_pure_kernel bbn_deuterium_pdg2026_parthenope2021_not_disjoint
+assert_pure_kernel bbn_deuterium_postluna_empirical_sub_0p05sigma
+assert_pure_kernel bbn_deuterium_primat2021_code_dependent_1sigma_disjoint
+assert_pure_kernel bbn_deuterium_postluna_concordance_bundle
+assert_pure_kernel bbn_helium4_freezeout_matches_derived
+assert_pure_kernel bbn_deuterium_concordance_matches_derived
+assert_pure_kernel bbn_w5_helium4_predicted_inversion_matches_derived
+assert_pure_kernel bbn_w5_lithium7_depletion_factor_matches_derived
+assert_pure_kernel bbn_s987_hydrogen_helium_mass_conservation_matches_derived
+assert_pure_kernel bbn_s987_helium_number_ratio_and_eta_inversion_matches_derived
+assert_pure_kernel bbn_s991_electron_per_baryon_and_helium_number_identity_matches_derived
+assert_pure_kernel bbn_s995_mean_molecular_weight_per_electron_and_freezeout_duality_matches_derived
+assert_pure_kernel bbn_s995_primordial_ion_fraction_and_lithium_excess_matches_derived
+assert_pure_kernel bbn_s999_ionized_plasma_molecular_weight_and_freezeout_matches_derived
+assert_pure_kernel bbn_s999_lithium_survival_fraction_and_depletion_reciprocity_matches_derived
+assert_pure_kernel bbn_s1003_neutral_gas_molecular_weight_and_ion_reciprocity_matches_derived
+assert_pure_kernel bbn_s1007_electron_ion_excess_and_molecular_weight_harmonic_sum_matches_derived
+assert_pure_kernel bbn_s1007_lithium_fractional_excess_and_spite_depletion_matches_derived
+assert_pure_kernel bbn_s1011_electron_ion_matches_derived
+
+namespace HistoricalPreLUNA2018
+
+def bbn_deuterium_observed : Measurement where
+  experimentName := "Primordial deuterium 10⁵(D/H) (HISTORICAL Cooke 2018, superseded by PDG 2026)"
+  source := "Cooke, Pettini & Steidel, ApJ 855, 102 (2018)"
+  doi := "10.3847/1538-4357/aaab53"
+  year := 2018
+  value := 2527 / 1000
+  uncertainty := 3 / 100
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.dimensionless
+
+def bbn_deuterium_predicted : Measurement where
+  experimentName := "SBBN-predicted 10⁵(D/H) (HISTORICAL pre-LUNA Pitrou 2018, superseded post-LUNA 2020)"
+  source := "Pitrou, Coc, Uzan & Vangioni, Phys. Rep. 754, 1 (2018)"
+  doi := "10.1016/j.physrep.2018.04.005"
+  year := 2018
+  value := 2459 / 1000
+  uncertainty := 36 / 1000
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.dimensionless
+
+theorem bbn_deuterium_observed_positive :
+    (0 : ℝ) < (bbn_deuterium_observed.value : ℝ) := by
+  norm_num [bbn_deuterium_observed]
+
+theorem bbn_deuterium_within_2sigma :
+    ((bbn_deuterium_observed.value : ℝ) - (bbn_deuterium_predicted.value : ℝ)) ^ 2
+      ≤ 4 * (((bbn_deuterium_observed.uncertainty : ℝ)) ^ 2
+             + ((bbn_deuterium_predicted.uncertainty : ℝ)) ^ 2) := by
+  norm_num [bbn_deuterium_observed, bbn_deuterium_predicted]
+
+theorem bbn_deuterium_1sigma_disjoint :
+    bbn_deuterium_predicted.disjointFrom bbn_deuterium_observed := by
+  apply Measurement.disjointFrom_of_upper_lt_lower
+  norm_num [bbn_deuterium_predicted, bbn_deuterium_observed]
+
+theorem bbn_s991_deuterium_abundance_ratio_and_eta_roundtrip_matches_derived :
+    (bbn_deuterium_observed.value : ℝ) - (bbn_deuterium_predicted.value : ℝ) = 17 / 250 ∧
+    (∀ d_o ∈ bbn_deuterium_observed.interval,
+      ∀ d_p ∈ bbn_deuterium_predicted.interval,
+        bbn_s991_deuteriumRatio d_o d_p ∈
+          Set.Icc (2497 / 2495 : ℝ) (2557 / 2423)) ∧
+    (∀ om ∈ bbn_baryon_density.interval,
+      bbn_s987_omegaBFromEta10 (bbnEta10 om) = om ∧
+      bbnEta10 om ∈ Set.Icc (6086058 / 1000000 : ℝ) (6168228 / 1000000)) ∧
+    TestablePrediction.isConsistent (alpha := BBNDeuteriumTest) ∧
+    TestablePrediction.isConsistent (alpha := BBNDeuteriumPredictedTest) := by
+  refine ⟨by simp [bbn_deuterium_observed, bbn_deuterium_predicted]; norm_num,
+    ?_, ?_, bbnDeuteriumTest_consistent, bbnDeuteriumPredictedTest_consistent⟩
+  · intro d_o ho d_p hp
+    rw [Measurement.interval, Set.mem_Icc] at ho hp
+    simp only [bbn_deuterium_observed] at ho
+    simp only [bbn_deuterium_predicted] at hp
+    unfold bbn_s991_deuteriumRatio
+    have hp_pos : (0 : ℝ) < d_p := by linarith [hp.1]
+    rw [Set.mem_Icc]
+    constructor
+    · rw [le_div_iff₀ hp_pos]; linarith [ho.1, hp.2]
+    · rw [div_le_iff₀ hp_pos]; linarith [ho.2, hp.1]
+  · intro om hom
+    refine ⟨by unfold bbn_s987_omegaBFromEta10 bbnEta10; ring, ?_⟩
+    rw [Measurement.interval, Set.mem_Icc] at hom
+    simp only [bbn_baryon_density] at hom
+    unfold bbnEta10
+    rw [Set.mem_Icc]
+    constructor <;> linarith [hom.1, hom.2]
+
+theorem bbn_s1003_deuterium_fractional_shift_and_helium_concordance_matches_derived :
+    (∀ d_o d_p : ℝ, d_p ≠ 0 →
+      1 + bbn_s1003_deuteriumFractionalShift d_o d_p =
+        bbn_s991_deuteriumRatio d_o d_p) ∧
+    bbn_s1003_deuteriumFractionalShift
+      (bbn_deuterium_observed.value : ℝ) (bbn_deuterium_predicted.value : ℝ) = 68 / 2459 ∧
+    (∀ d_o ∈ bbn_deuterium_observed.interval,
+      ∀ d_p ∈ bbn_deuterium_predicted.interval,
+        bbn_s1003_deuteriumFractionalShift d_o d_p ∈
+          Set.Icc (2 / 2495 : ℝ) (134 / 2423)) ∧
+    (∀ Y_o ∈ bbn_helium4_observed.interval,
+      ∀ Y_p ∈ bbn_helium4_predicted.interval,
+        Y_p - Y_o ∈ Set.Icc (-178 / 100000 : ℝ) (536 / 100000)) ∧
+    TestablePrediction.isConsistent (alpha := BBNDeuteriumTest) ∧
+    TestablePrediction.isConsistent (alpha := BBNDeuteriumPredictedTest) := by
+  refine ⟨?_,
+    by unfold bbn_s1003_deuteriumFractionalShift
+       simp [bbn_deuterium_observed, bbn_deuterium_predicted]; norm_num,
+    ?_, ?_, bbnDeuteriumTest_consistent, bbnDeuteriumPredictedTest_consistent⟩
+  · intro d_o d_p hp
+    unfold bbn_s1003_deuteriumFractionalShift bbn_s991_deuteriumRatio
+    field_simp [hp]
+    ring
+  · intro d_o ho d_p hp
+    rw [Measurement.interval, Set.mem_Icc] at ho hp
+    simp only [bbn_deuterium_observed] at ho
+    simp only [bbn_deuterium_predicted] at hp
+    unfold bbn_s1003_deuteriumFractionalShift
+    have hp_pos : (0 : ℝ) < d_p := by linarith [hp.1]
+    rw [Set.mem_Icc]
+    constructor
+    · rw [le_div_iff₀ hp_pos]; linarith [ho.1, hp.2]
+    · rw [div_le_iff₀ hp_pos]; linarith [ho.2, hp.1]
+  · intro Y_o ho Y_p hp
+    rw [Measurement.interval, Set.mem_Icc] at ho hp
+    simp only [bbn_helium4_observed] at ho
+    simp only [bbn_helium4_predicted] at hp
+    rw [Set.mem_Icc]
+    constructor <;> linarith [ho.1, ho.2, hp.1, hp.2]
+
 theorem bbn_s1011_li_deut_ratio_matches_derived :
     (∀ li_p li_o : ℝ, li_p ≠ 0 → li_o ≠ 0 →
       bbn_s999_lithiumSurvivalFraction li_o li_p *
@@ -787,23 +947,11 @@ theorem bbn_s1011_li_deut_ratio_matches_derived :
     · rw [le_div_iff₀ ho_pos]; linarith [hp.1, ho.2]
     · rw [div_le_iff₀ ho_pos]; linarith [hp.2, ho.1]
 
-assert_pure_kernel bbn_helium4_freezeout_matches_derived
-assert_pure_kernel bbn_deuterium_concordance_matches_derived
-assert_pure_kernel bbn_w5_helium4_predicted_inversion_matches_derived
-assert_pure_kernel bbn_w5_lithium7_depletion_factor_matches_derived
-assert_pure_kernel bbn_s987_hydrogen_helium_mass_conservation_matches_derived
-assert_pure_kernel bbn_s987_helium_number_ratio_and_eta_inversion_matches_derived
-assert_pure_kernel bbn_s991_electron_per_baryon_and_helium_number_identity_matches_derived
+assert_pure_kernel bbn_deuterium_1sigma_disjoint
 assert_pure_kernel bbn_s991_deuterium_abundance_ratio_and_eta_roundtrip_matches_derived
-assert_pure_kernel bbn_s995_mean_molecular_weight_per_electron_and_freezeout_duality_matches_derived
-assert_pure_kernel bbn_s995_primordial_ion_fraction_and_lithium_excess_matches_derived
-assert_pure_kernel bbn_s999_ionized_plasma_molecular_weight_and_freezeout_matches_derived
-assert_pure_kernel bbn_s999_lithium_survival_fraction_and_depletion_reciprocity_matches_derived
-assert_pure_kernel bbn_s1003_neutral_gas_molecular_weight_and_ion_reciprocity_matches_derived
 assert_pure_kernel bbn_s1003_deuterium_fractional_shift_and_helium_concordance_matches_derived
-assert_pure_kernel bbn_s1007_electron_ion_excess_and_molecular_weight_harmonic_sum_matches_derived
-assert_pure_kernel bbn_s1007_lithium_fractional_excess_and_spite_depletion_matches_derived
-assert_pure_kernel bbn_s1011_electron_ion_matches_derived
 assert_pure_kernel bbn_s1011_li_deut_ratio_matches_derived
+
+end HistoricalPreLUNA2018
 
 end PhysProof

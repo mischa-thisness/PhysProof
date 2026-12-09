@@ -1230,6 +1230,7 @@ import PhysProof.Targets.SpectralGapHierarchy
 import PhysProof.Targets.SpectralGapUndecidability
 import PhysProof.Targets.TheoryCerts.Contract
 import PhysProof.Targets.TheoryCerts.Mvw2Pilot.Cert
+import PhysProof.Targets.TheoryCerts.UvZPrimeLeptoquark.Cert
 import PhysProof.Targets.YangMillsMassGap
 import PhysProof.ThirdParty.DeepMind.AQFTDHR.CategoryEquiv
 import PhysProof.ThirdParty.DeepMind.AQFTDHR.Cocycle
@@ -1633,6 +1634,7 @@ import PhysProof.Validation.QuantumInfo.TeleportationTest
 import PhysProof.Validation.QuantumSpeedLimitDatumTest
 import PhysProof.Validation.QuantumSpeedLimitTest
 import PhysProof.Validation.RawData.BellBridge
+import PhysProof.Validation.RawData.E4DischargeCore
 import PhysProof.Validation.RawData.MicroKernel
 import PhysProof.Validation.RawData.RawDataDischarge
 import PhysProof.Validation.SATHardnessTest

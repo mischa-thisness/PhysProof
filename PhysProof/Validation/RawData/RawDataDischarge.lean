@@ -2,23 +2,13 @@ import Mathlib.Data.Rat.Defs
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.Validation.RawData.MicroKernel
+import PhysProof.Validation.RawData.E4DischargeCore
 
-/-! Raw-Data E4 Discharge Contract — Provenance, explicit PhysicalAssumptions TCB, 3-state CausalStatus firewall, and RawDataDischarge record. -/
+/-! Raw-Data E4 Discharge — CHSH RawDataDischarge record bridged to generic E4DischargeCore. -/
 
 set_option linter.style.longLine false
 
 namespace PhysProof.Validation.RawData
-
-structure RawDatasetProvenance where
-  experimentName : String
-  doi : String
-  sha256 : String
-  licenseSpdx : String
-  publishedCountSummary : String
-  rawArchiveUrl : String
-  trialCount : Nat
-  zeroBundledRawData : Bool := true
-deriving DecidableEq, Repr
 
 structure PhysicalAssumptions where
   spacelikeSeparated : Bool
@@ -27,29 +17,6 @@ structure PhysicalAssumptions where
   fairSamplingScope : String
   parserSpecHash : String
 deriving DecidableEq, Repr
-
-inductive CausalStatus where
-  | RetrospectiveCanonical
-  | PostHocSandboxInvalid
-  | ProspectivePreCommitted
-deriving DecidableEq, Repr
-
-def CausalStatus.isValidForE4 : CausalStatus → Bool
-  | .RetrospectiveCanonical => true
-  | .PostHocSandboxInvalid => false
-  | .ProspectivePreCommitted => true
-
-theorem postHocSandbox_invalid_for_E4 :
-    CausalStatus.isValidForE4 CausalStatus.PostHocSandboxInvalid = false :=
-  rfl
-
-theorem retrospectiveCanonical_valid_for_E4 :
-    CausalStatus.isValidForE4 CausalStatus.RetrospectiveCanonical = true :=
-  rfl
-
-theorem prospectivePreCommitted_valid_for_E4 :
-    CausalStatus.isValidForE4 CausalStatus.ProspectivePreCommitted = true :=
-  rfl
 
 assert_no_sorry postHocSandbox_invalid_for_E4
 assert_pure_kernel postHocSandbox_invalid_for_E4
@@ -111,7 +78,47 @@ theorem RawDataDischarge.causal_firewall_enforced (d : RawDataDischarge) :
   rw [h] at hv
   cases hv
 
+def RawDataDischarge.toE4Core (d : RawDataDischarge)
+    (preReg : Option PreRegistrationCommitment)
+    (hPre : d.causalStatus = CausalStatus.ProspectivePreCommitted →
+      ∃ c, preReg = some c ∧ c.isValidPreCommitment = true)
+    (hTrialsPos : 0 < d.nTrials) : E4DischargeCore where
+  domain := DataDomain.BellOptics
+  provenance := d.provenance
+  causalStatus := d.causalStatus
+  causalStatusValid := d.causalStatusValid
+  preReg := preReg
+  prospectiveRequiresPreReg := hPre
+  nonOverlappingBlockCount := d.nTrials
+  blockCount_pos := hTrialsPos
+  villeWealthLB := d.villeWealthLB
+  villeWealthExact := d.villeWealthExact
+  villeWealthLB_sound := d.villeWealthLB_sound
+  villeThreshNum := d.villeThreshNum
+  villeThreshDen := d.villeThreshDen
+  villeThreshNum_pos := d.villeThreshNum_pos
+  villeThreshDen_pos := d.villeThreshDen_pos
+  villeWealthExceeds := d.villeWealthExceeds
+  summaryStatisticLabel := "chsh-setting-conditional-ville-e-process"
+
+def RawDataDischarge.toRetrospectiveE4Core (d : RawDataDischarge)
+    (hRetro : d.causalStatus = CausalStatus.RetrospectiveCanonical)
+    (hTrialsPos : 0 < d.nTrials) : E4DischargeCore :=
+  d.toE4Core none (fun hPros => by rw [hRetro] at hPros; cases hPros) hTrialsPos
+
+theorem RawDataDischarge.toE4Core_preserves_provenance (d : RawDataDischarge)
+    (preReg : Option PreRegistrationCommitment)
+    (hPre : d.causalStatus = CausalStatus.ProspectivePreCommitted →
+      ∃ c, preReg = some c ∧ c.isValidPreCommitment = true)
+    (hTrialsPos : 0 < d.nTrials) :
+    (d.toE4Core preReg hPre hTrialsPos).provenance = d.provenance ∧
+    (d.toE4Core preReg hPre hTrialsPos).domain = DataDomain.BellOptics ∧
+    (d.toE4Core preReg hPre hTrialsPos).causalStatus ≠ CausalStatus.PostHocSandboxInvalid :=
+  ⟨rfl, rfl, (d.toE4Core preReg hPre hTrialsPos).causal_firewall_enforced⟩
+
 assert_no_sorry RawDataDischarge.causal_firewall_enforced
+assert_no_sorry RawDataDischarge.toE4Core_preserves_provenance
 assert_pure_kernel RawDataDischarge.causal_firewall_enforced
+assert_pure_kernel RawDataDischarge.toE4Core_preserves_provenance
 
 end PhysProof.Validation.RawData

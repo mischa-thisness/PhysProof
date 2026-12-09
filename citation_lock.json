@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-08T21:31:30Z",
+  "generated_at_utc": "2026-12-09T05:08:38Z",
   "sources": {
-    "references_bib_sha256": "9091145bb2ac76f1e44891ecc6ca1b93cc5c0e77413d8df3f4e42894461ba8c9",
+    "references_bib_sha256": "6c9eca11980ce1dafbe765ede1dbe3b4d84ae7d084034c774959fc934b85845f",
     "tag_registry_sha256": "f4367e1a2e8250ca274645495698672f5740dd55455a721466ab2d487e8a8d9c",
-    "validation_dois_sha256": "8a1d4cd3908a879238158370517ca79510c4ddae001a36a5675a21f196fad1b9",
-    "validation_doi_count": 182,
-    "references_bib_count": 175,
-    "total_canonical_entries": 350
+    "validation_dois_sha256": "daa4ab446d240e4b15da211991b4f2c65ed54e94262d1a1f066e596b61b10c89",
+    "validation_doi_count": 186,
+    "references_bib_count": 181,
+    "total_canonical_entries": 360
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -39,6 +39,7 @@
     "Bousso1999": "doi:10.1088/1126-6708/1999/07/004",
     "BratteliRobinson1987": "doi:10.1007/978-3-662-02520-8",
     "BrunettiFredenhagenVerch2003": "doi:10.1007/s00220-003-0815-7",
+    "Burns2024PRyMordial": "doi:10.1140/epjc/s10052-024-12442-0",
     "Bursuc2025": "arxiv:2509.22908",
     "CHSH1969": "doi:10.1103/physrevlett.23.880",
     "CODATA2018": "doi:10.1103/revmodphys.93.025010",
@@ -121,6 +122,7 @@
     "Minsky1961": "doi:10.2307/1970290",
     "MontvayMunster1994": "doi:10.1017/cbo9780511470783",
     "Moreva2014": "doi:10.1103/physreva.89.052122",
+    "Mossa2020LUNA": "doi:10.1038/s41586-020-2878-4",
     "Muller1993": "manual:Muller1993",
     "Nakahara2003": "doi:10.1201/9781315275826",
     "Napolitano2022": "doi:10.3390/sym14050893",
@@ -132,12 +134,15 @@
     "OsterwalderSeiler1978": "doi:10.1016/0003-4916(78)90039-8",
     "PDG2022": "doi:10.1093/ptep/ptac097",
     "PDG2024": "doi:10.1103/physrevd.110.030001",
+    "PDG2026BBN": "doi:10.1142/s0217751x26300115",
     "PageWootters1983": "doi:10.1103/physrevd.27.2885",
     "Pastawski2015": "doi:10.1007/jhep06(2015)149",
     "Pauli1925": "doi:10.1007/bf02980631",
     "Pazy1983": "doi:10.1007/978-1-4612-5561-1",
     "PhysLean2024": "arxiv:2409.03787",
     "PhysProof2026": "manual:PhysProof2026",
+    "Pisanti2021PArthENoPE": "doi:10.1088/1475-7516/2021/04/020",
+    "Pitrou2021PRIMAT": "doi:10.1093/mnras/stab135",
     "Planck2018VI": "doi:10.1051/0004-6361/201833910",
     "PolyanskiyPoorVerdu2010": "doi:10.1109/tit.2010.2043769",
     "Popper1959": "doi:10.4324/9780203994627",
@@ -181,6 +186,7 @@
     "WoottersZurek1982": "doi:10.1038/299802a0",
     "Yan2018": "doi:10.1103/physrevlett.120.210601",
     "YangMills1954": "doi:10.1103/physrev.96.191",
+    "Yeh2021BBN": "doi:10.1088/1475-7516/2021/03/046",
     "Yoshida1990": "doi:10.1016/0375-9601(90)90092-3",
     "Zurek2009": "doi:10.1038/nphys1202",
     "bbchallenge2025": "arxiv:2509.12337",
@@ -623,6 +629,95 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:2011.11320": {
+      "canonical_key": "arxiv:2011.11320",
+      "kind": "arxiv",
+      "identifier": "2011.11320",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Pitrou2021PRIMAT"
+      ],
+      "files": [],
+      "source_sha256": "7fc47eda46bf989c40f95448d18fa787fecd07191b7a44e22ee7a613b1d67a00",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-09T05:07:41Z",
+      "resolved": {
+        "title": "A new tension in the cosmological model from primordial deuterium?",
+        "authors": [
+          "Cyril Pitrou",
+          "Alain Coc",
+          "Jean-Philippe Uzan",
+          "Elisabeth Vangioni"
+        ],
+        "year": 2020,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2011.11537": {
+      "canonical_key": "arxiv:2011.11537",
+      "kind": "arxiv",
+      "identifier": "2011.11537",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Pisanti2021PArthENoPE"
+      ],
+      "files": [],
+      "source_sha256": "4405f3e6b6dc5de9f5e66ee865f71e9b89a32d1748d1b2060c17a560f49cda22",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-09T05:07:41Z",
+      "resolved": {
+        "title": "Primordial Deuterium after LUNA: concordances and error budget",
+        "authors": [
+          "Ofelia Pisanti",
+          "Gianpiero Mangano",
+          "Gennaro Miele",
+          "Pierpaolo Mazzella"
+        ],
+        "year": 2020,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2011.13874": {
+      "canonical_key": "arxiv:2011.13874",
+      "kind": "arxiv",
+      "identifier": "2011.13874",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Yeh2021BBN"
+      ],
+      "files": [],
+      "source_sha256": "4bf77543707202a09ad7c3c2ebb706181a444f714f335ca6c5a9b71d5a7a2617",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-09T05:07:41Z",
+      "resolved": {
+        "title": "The Impact of New d(p,γ)He3 Rates on Big Bang Nucleosynthesis",
+        "authors": [
+          "Tsung-Han Yeh",
+          "Keith A. Olive",
+          "Brian D. Fields"
+        ],
+        "year": 2020,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "arxiv:2210.01948": {
       "canonical_key": "arxiv:2210.01948",
       "kind": "arxiv",
@@ -704,6 +799,35 @@
           "Fabio Ciolli",
           "Giuseppe Ruzzi",
           "Ezio Vasselli"
+        ],
+        "year": 2023,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2307.07061": {
+      "canonical_key": "arxiv:2307.07061",
+      "kind": "arxiv",
+      "identifier": "2307.07061",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Burns2024PRyMordial"
+      ],
+      "files": [],
+      "source_sha256": "12f6256f59d57b9f04941065d7cbf21a823a22cd4f974043238d26922977a40d",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-09T05:07:41Z",
+      "resolved": {
+        "title": "PRyMordial: The First Three Minutes, Within and Beyond the Standard Model",
+        "authors": [
+          "Anne-Katherine Burns",
+          "Tim M. P. Tait",
+          "Mauro Valli"
         ],
         "year": 2023,
         "container": "arXiv"
@@ -1477,7 +1601,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-08T21:31:30Z",
+      "checked_at_utc": "2026-12-09T05:08:38Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -2887,7 +3011,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-08T21:31:30Z",
+      "checked_at_utc": "2026-12-09T05:08:38Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -4350,6 +4474,40 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.1038/s41586-020-2878-4": {
+      "canonical_key": "doi:10.1038/s41586-020-2878-4",
+      "kind": "doi",
+      "identifier": "10.1038/s41586-020-2878-4",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Mossa2020LUNA"
+      ],
+      "files": [],
+      "source_sha256": "39283183ec2b313638d30a6c91a452c623e73a511452a507ebea0336dc1867ec",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-09T05:07:41Z",
+      "resolved": {
+        "title": "The baryon density of the Universe from an improved rate of deuterium burning",
+        "authors": [
+          "Mossa, V.",
+          "Stöckel, K.",
+          "Cavanna, F.",
+          "Ferraro, F.",
+          "Aliotta, M.",
+          "Barile, F.",
+          "Bemmerer, D.",
+          "Best, A."
+        ],
+        "year": 2020,
+        "container": "Nature"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1038/s41586-021-04203-w": {
       "canonical_key": "doi:10.1038/s41586-021-04203-w",
       "kind": "doi",
@@ -5338,6 +5496,71 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.1088/1475-7516/2021/03/046": {
+      "canonical_key": "doi:10.1088/1475-7516/2021/03/046",
+      "kind": "doi",
+      "identifier": "10.1088/1475-7516/2021/03/046",
+      "stores": [
+        "references.bib",
+        "validation"
+      ],
+      "bib_keys": [
+        "Yeh2021BBN"
+      ],
+      "files": [
+        "PhysProof/Validation/CosmologyGravity/BBNDeuteriumTest.lean"
+      ],
+      "source_sha256": "9815178602556ea6308757e073659d600ef106fbc50c2e785b4af2f604e3b256",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-09T05:07:41Z",
+      "resolved": {
+        "title": "The impact of new d(p,γ)3 rates on Big Bang Nucleosynthesis",
+        "authors": [
+          "Yeh, Tsung-Han",
+          "Olive, Keith A.",
+          "Fields, Brian D."
+        ],
+        "year": 2021,
+        "container": "Journal of Cosmology and Astroparticle Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1088/1475-7516/2021/04/020": {
+      "canonical_key": "doi:10.1088/1475-7516/2021/04/020",
+      "kind": "doi",
+      "identifier": "10.1088/1475-7516/2021/04/020",
+      "stores": [
+        "references.bib",
+        "validation"
+      ],
+      "bib_keys": [
+        "Pisanti2021PArthENoPE"
+      ],
+      "files": [
+        "PhysProof/Validation/CosmologyGravity/BBNDeuteriumTest.lean"
+      ],
+      "source_sha256": "9eebc156e0fe69b261487350d25931745020573e929ce8e797e525f3aefc7e83",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-09T05:07:41Z",
+      "resolved": {
+        "title": "Primordial Deuterium after LUNA: concordances and error budget",
+        "authors": [
+          "Pisanti, O.",
+          "Mangano, G.",
+          "Miele, G.",
+          "Mazzella, P."
+        ],
+        "year": 2021,
+        "container": "Journal of Cosmology and Astroparticle Physics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1088/1742-5468/2007/08/p08024": {
       "canonical_key": "doi:10.1088/1742-5468/2007/08/p08024",
       "kind": "doi",
@@ -5446,6 +5669,39 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "doi:10.1093/mnras/stab135": {
+      "canonical_key": "doi:10.1093/mnras/stab135",
+      "kind": "doi",
+      "identifier": "10.1093/mnras/stab135",
+      "stores": [
+        "references.bib",
+        "validation"
+      ],
+      "bib_keys": [
+        "Pitrou2021PRIMAT"
+      ],
+      "files": [
+        "PhysProof/Validation/CosmologyGravity/BBNDeuteriumTest.lean"
+      ],
+      "source_sha256": "a081beb513bec7f24366257aea9553f23b2f485c4bd04c10bb471c8475e5933e",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-09T05:07:41Z",
+      "resolved": {
+        "title": "A new tension in the cosmological model from primordial deuterium?",
+        "authors": [
+          "Pitrou, Cyril",
+          "Coc, Alain",
+          "Uzan, Jean-Philippe",
+          "Vangioni, Elisabeth"
+        ],
+        "year": 2021,
+        "container": "Monthly Notices of the Royal Astronomical Society"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1093/ptep/ptaa104": {
       "canonical_key": "doi:10.1093/ptep/ptaa104",
@@ -8654,6 +8910,35 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.1140/epjc/s10052-024-12442-0": {
+      "canonical_key": "doi:10.1140/epjc/s10052-024-12442-0",
+      "kind": "doi",
+      "identifier": "10.1140/epjc/s10052-024-12442-0",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Burns2024PRyMordial"
+      ],
+      "files": [],
+      "source_sha256": "17f393312c1acbddb70b85751c3907f2f0f63afcb9c53f2dccafd25ba3668ca1",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-09T05:07:41Z",
+      "resolved": {
+        "title": "PRyMordial: the first three minutes, within and beyond the standard model",
+        "authors": [
+          "Burns, Anne-Katherine",
+          "Tait, Tim M. P.",
+          "Valli, Mauro"
+        ],
+        "year": 2024,
+        "container": "The European Physical Journal C"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1142/s0217732309031958": {
       "canonical_key": "doi:10.1142/s0217732309031958",
       "kind": "doi",
@@ -8683,6 +8968,43 @@
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
+    },
+    "doi:10.1142/s0217751x26300115": {
+      "canonical_key": "doi:10.1142/s0217751x26300115",
+      "kind": "doi",
+      "identifier": "10.1142/s0217751x26300115",
+      "stores": [
+        "references.bib",
+        "validation"
+      ],
+      "bib_keys": [
+        "PDG2026BBN"
+      ],
+      "files": [
+        "PhysProof/Validation/CosmologyGravity/BBNDeuteriumTest.lean"
+      ],
+      "source_sha256": "54ba633f67135f6f21d0423bfeff171f05ac0f172f143f7cd19d5038cd90ac15",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-09T05:07:41Z",
+      "resolved": {
+        "title": "Review of Particle Physics\n                    <sup>*</sup>",
+        "authors": [
+          "Particle Data Group",
+          "Takahashi, F.",
+          "Hikasa, K.",
+          "Sumino, Y.",
+          "Tanabashi, M.",
+          "Tanaka, J.",
+          "Yokoyama, M.",
+          "Agashe, K."
+        ],
+        "year": 2026,
+        "container": "International Journal of Modern Physics A"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "doi:10.1145/321160.321170": {
       "canonical_key": "doi:10.1145/321160.321170",
@@ -8842,7 +9164,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-08T21:31:30Z",
+      "checked_at_utc": "2026-12-09T05:08:38Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
