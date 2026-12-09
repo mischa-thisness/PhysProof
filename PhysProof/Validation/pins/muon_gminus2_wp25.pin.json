@@ -1,0 +1,1844 @@
+{
+  "schema": "physproof-rsi-pin/v2",
+  "file": "PhysProof/Validation/ParticlePhysics/MuonGMinus2Test.lean",
+  "decl": "PhysProof.muon_gminus2_wp25_zero_tension_bundle",
+  "kind": "theorem",
+  "statement_sha256": "f778d64bce98735fa1f2b0dffd26d498ecea7f07948c2afdc96a01385c40c388",
+  "statement_and_defs_sha256": "6ca0857b600a1ab528c98f4151fec242bd871395e5a15d6dca47f9e49fce9f3c",
+  "cone_size": 305,
+  "anonymous_instances_hashed": 121,
+  "syntax_decls_hashed": 6,
+  "modules_scanned": 111,
+  "cone": [
+    {
+      "file": "PhysProof/Algebra/LieGroup/CompactSimple.lean",
+      "kind": "class",
+      "name": "PhysProof.CompactSimpleLieGroup",
+      "sha256": "cb87104b268d5c71a78779f03594a8bc90cef1e86eb19d1d6003a7a413e5deab"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8FiniteRoots.lean",
+      "kind": "def",
+      "name": "PhysProof.E8FiniteRoots.realRoots",
+      "sha256": "c1ffb7a23c74688926c487f9a92e2239c3e4608f4db87385235240d49309ce69"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8FiniteRoots.lean",
+      "kind": "def",
+      "name": "PhysProof.E8FiniteRoots.realize",
+      "sha256": "360770941575302baf945ef6ddc1765c1f04b920fc380de076f4787115a3853d"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8FiniteRoots.lean",
+      "kind": "def",
+      "name": "PhysProof.E8FiniteRoots.simple",
+      "sha256": "adc4ce91a49f6a81864374df0d6c6919d973d910faa062c99fd154a27cdfca78"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactAutomorphism.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.E8GeckCompactAutomorphism.Aut",
+      "sha256": "bba364548bb4d540a9acecfb0b394d5293cd1ae01e718ee4deaa1030939d19e9"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactAutomorphism.lean",
+      "kind": "def",
+      "name": "PhysProof.E8GeckCompactAutomorphism.Space",
+      "sha256": "e9879b2931e5e620806a0ec90b9e934df246cad2227d66713e090f649356f462"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactAutomorphism.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactAutomorphism.__anon_instance#1",
+      "sha256": "2a1b75c006bf5dc4a1375aeb36396386b4bb0867631b074f95a8b55c43cf11a9"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactAutomorphism.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactAutomorphism.__anon_instance#2",
+      "sha256": "498f6ca329cd2df4a709f7348a22445279c03df602965b719e99e55696ab5bac"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactAutomorphism.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactAutomorphism.__anon_instance#3",
+      "sha256": "f9a1fa527202433e0582066a1413cc1efbf2fb027932c43d1ea9e86a990dbbcb"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactAutomorphism.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactAutomorphism.__anon_instance#4",
+      "sha256": "3fc19d839903ec8787775e79b4aeed76ba7a7545c97e7e78685ded0462bac397"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactAutomorphism.lean",
+      "kind": "def",
+      "name": "PhysProof.E8GeckCompactAutomorphism.automorphismSubgroup",
+      "sha256": "197402becf4a80b028b40dd1bcf2a1f7e0f0ef7e1da12d57f6806a5ca53bd0ef"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactAutomorphism.lean",
+      "kind": "def",
+      "name": "PhysProof.E8GeckCompactAutomorphism.equiv",
+      "sha256": "6bf0f807f40e22a44a333a42676a78cfd6f1e8d030b120e13b97f271256eda34"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactAutomorphism.lean",
+      "kind": "def",
+      "name": "PhysProof.E8GeckCompactAutomorphism.killingCore",
+      "sha256": "0342f24a37c580483c9995067b677c1316c85a9975bbb9d36a21e38a8c8d06a0"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactAutomorphism.lean",
+      "kind": "def",
+      "name": "PhysProof.E8GeckCompactAutomorphism.toCompact",
+      "sha256": "4583a13c68380401df90679b0139742f7f50edf2b7dbb43c5e6d69154c71374c"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactComplexification.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.E8GeckCompactComplexification.CompactComplex",
+      "sha256": "14a2594d286de628319db3ffdccd625649a94e7caf42c186bc7d0b52007a60d4"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactComplexification.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.E8GeckCompactComplexification.SplitComplex",
+      "sha256": "8709735204bc3a914305cebc186b2aaafb952d19f7de437a1a0c132cb9613041"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactComplexification.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactComplexification.compactLieAlgebra",
+      "sha256": "47623f2f00343375f90a01c2c68dd7fadc74d56d8247f34c4606d2749c7f1eec"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactComplexification.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactComplexification.compactLieRing",
+      "sha256": "2eb4e7b0a27c3126308e669265adb54463b5e1d062fc2debda91a0075312c8e2"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactComplexification.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactComplexification.splitLieAlgebra",
+      "sha256": "815ce76eedc26bb7dbd7a6894d840f14a0f4a32bdff7a63354e7cf82aa4feb94"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactComplexification.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactComplexification.splitLieRing",
+      "sha256": "27a66e83fb8273832d46dde481b12400b2dbb2503c1fe3dab8d6a0c76d08136b"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactDual.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.E8GeckCompactDual.Compact",
+      "sha256": "ec708fc865adbc6609f9c64892e046b1e15b9c10039e665552814f00907fb229"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactDual.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.E8GeckCompactDual.Doubled",
+      "sha256": "d35fbdccebe0e4b4387b27b1d6d13e2576f4b5529504ad0216d83cecf56719b7"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactDual.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactDual.__anon_instance#1",
+      "sha256": "2a1b75c006bf5dc4a1375aeb36396386b4bb0867631b074f95a8b55c43cf11a9"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactDual.lean",
+      "kind": "def",
+      "name": "PhysProof.E8GeckCompactDual.block",
+      "sha256": "8108298b04fb147224bcc7d4ea17a01f193a85e13baec864561435dac218266f"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactDual.lean",
+      "kind": "def",
+      "name": "PhysProof.E8GeckCompactDual.compactAlgebra",
+      "sha256": "a8c088e703da23562b8a1eed66416c577cd78ad23a82311d53e0d3e5dec8d07e"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactExponential.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.E8GeckCompactExponential.IdentityAut",
+      "sha256": "f8b9f51a5fe7a894c49898c382aebf1b95df2b76edb8144d69c825f1f32c674a"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactExponential.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactExponential.__anon_instance#1",
+      "sha256": "82d8969730de82f10b4ce20cbdc5b8806dedb988de8a1c3b4248f3010a446bef"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactGroupSimplicity.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.E8GeckCompactGroupSimplicity.Group",
+      "sha256": "4641f340dc607411f12f6139f0fed034842505684a57958a95e40ad11feea856"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactGroupSimplicity.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactGroupSimplicity.__anon_instance#1",
+      "sha256": "b19c26de4f0f8b0b7e7f4e7da768a6925b7f683f0a4312e7b7c257c8ef6b53c6"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactGroupSimplicity.lean",
+      "kind": "def",
+      "name": "PhysProof.E8GeckCompactGroupSimplicity.act",
+      "sha256": "cde8d29f396f19f4298c1a7ab5aedc667e0e2eab128677bdd68ca186c4a7a4c2"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactLocalSlice.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.E8GeckCompactLocalSlice.Operator",
+      "sha256": "46d31d3a2a542e43e2aca8ef6536d9b2d4281f891379a8e81f0eacc4badcf1e7"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactLocalSlice.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactLocalSlice.__anon_instance#1",
+      "sha256": "b19c26de4f0f8b0b7e7f4e7da768a6925b7f683f0a4312e7b7c257c8ef6b53c6"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactSimplicity.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactSimplicity.__anon_instance#1",
+      "sha256": "540d58c6137b9ba9a5a0a5cca347a5f3012f665cc86c2f0f80e320baeb5c7b1d"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactSimplicity.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactSimplicity.__anon_instance#2",
+      "sha256": "180249ac5b23c9d6a4283014c9a1344558f54fa53c7169200e540b54feaadc4d"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactSimplicity.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactSimplicity.__anon_instance#3",
+      "sha256": "ae77d41b16dea6637828e88ef299da3f2cf93b5869028fa38b39e552b8472ac0"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactSimplicity.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactSimplicity.__anon_instance#4",
+      "sha256": "e148dc897607ceff88ae07f72f3d9b7ec58d49caba8345d9e48f4be4c7dd4b59"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactSimplicity.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactSimplicity.__anon_instance#5",
+      "sha256": "1bce6896e2970426c5bdd225e7cb3e34195dcc89004e98bcff751480cd94b9b7"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactSimplicity.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactSimplicity.__anon_instance#6",
+      "sha256": "0da8f0fd4dca4ceca8c27e8a35e2d79faba6267dcc9a7d9423e7631207a301b7"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactSimplicity.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactSimplicity.__anon_instance#7",
+      "sha256": "24485d18266f7e606d9b9c38917ad181316c3c82ea0c80917bcaf021f0b17074"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactSimplicity.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactSimplicity.__anon_instance#8",
+      "sha256": "4e41eadddc45e052cf83677d27000aa88b3cddb3bf6ea79df287f0a02b4d964f"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactSimplicity.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckCompactSimplicity.__anon_instance#9",
+      "sha256": "46b41f443304e361ed0fd55e98c1af0cc464e4c72ff5b675f16d192689f737d8"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckConstruction.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.E8GeckConstruction.Algebra",
+      "sha256": "b75b6f64ba5224af5868d45ec710635f28385083ef8eac144be5cce5f8b84c06"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckConstruction.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.E8GeckConstruction.Cartan",
+      "sha256": "bf9ca44b39bb35933fe3b8cb7658b1a2ce742814cb12b0dbc001b283e51d5b89"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckConstruction.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.E8GeckConstruction.Coordinate",
+      "sha256": "eef5486f0c19637049a132a1d0e2ed16a891339dc488d462724f4df0aed2290f"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckConstruction.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckConstruction.__anon_instance#1",
+      "sha256": "2a1b75c006bf5dc4a1375aeb36396386b4bb0867631b074f95a8b55c43cf11a9"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckConstruction.lean",
+      "kind": "def",
+      "name": "PhysProof.E8GeckConstruction.matrixAlgebra",
+      "sha256": "f048de30aecc2ae415386eed3c3ff098f284d7d4a2aaaf9bcbd725218f57adc5"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckContravariantForm.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckContravariantForm.__anon_instance#1",
+      "sha256": "2a1b75c006bf5dc4a1375aeb36396386b4bb0867631b074f95a8b55c43cf11a9"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckContravariantForm.lean",
+      "kind": "def",
+      "name": "PhysProof.E8GeckContravariantForm.adjoint",
+      "sha256": "14784a01242fe30c8b4a475643bab8863c431bd4e43184efe5479e5cb8d9582f"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckContravariantForm.lean",
+      "kind": "def",
+      "name": "PhysProof.E8GeckContravariantForm.cartanGram",
+      "sha256": "9bf7c44aac95674732b6f71681decc110955b7c1b830e74cb5d6228294cc02cd"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckContravariantForm.lean",
+      "kind": "def",
+      "name": "PhysProof.E8GeckContravariantForm.gram",
+      "sha256": "23eb745509a023112e7cc03a82d018b7a80d537b1bf1c11185286332498646cc"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckKillingForm.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckKillingForm.__anon_instance#1",
+      "sha256": "2a1b75c006bf5dc4a1375aeb36396386b4bb0867631b074f95a8b55c43cf11a9"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckRealStructure.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckRealStructure.__anon_instance#1",
+      "sha256": "2a1b75c006bf5dc4a1375aeb36396386b4bb0867631b074f95a8b55c43cf11a9"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckRealStructure.lean",
+      "kind": "def",
+      "name": "PhysProof.E8GeckRealStructure.dagger",
+      "sha256": "473244aa49722e57093c349b519ed1e53c9587972c1773a65cf3d6c021f4296f"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckRealStructure.lean",
+      "kind": "def",
+      "name": "PhysProof.E8GeckRealStructure.skewAlgebra",
+      "sha256": "046b15639633309ab77c65f2da1090121faf337769f46d382b8d5f0fca67ca14"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckRealStructure.lean",
+      "kind": "def",
+      "name": "PhysProof.E8GeckRealStructure.symmetricSpace",
+      "sha256": "3f5bc943120d58f528bf65624b02422b5c431fcdbb47c308e99423ff1108458a"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckRootIdentification.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckRootIdentification.__anon_instance#1",
+      "sha256": "2a1b75c006bf5dc4a1375aeb36396386b4bb0867631b074f95a8b55c43cf11a9"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckRootIdentification.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckRootIdentification.__anon_instance#2",
+      "sha256": "c4270e0661146828ea1aada71419b132201bb8412f517c62068d3bc2aee46780"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckRootIdentification.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckRootIdentification.__anon_instance#3",
+      "sha256": "0903c0dbd4875792374f97854965cc2fd22c1d1fd54a8f7378a2963691266ac3"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckScalarCentroid.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckScalarCentroid.__anon_instance#1",
+      "sha256": "2a1b75c006bf5dc4a1375aeb36396386b4bb0867631b074f95a8b55c43cf11a9"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckScalarCentroid.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckScalarCentroid.__anon_instance#2",
+      "sha256": "c4270e0661146828ea1aada71419b132201bb8412f517c62068d3bc2aee46780"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckScalarCentroid.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckScalarCentroid.__anon_instance#3",
+      "sha256": "0903c0dbd4875792374f97854965cc2fd22c1d1fd54a8f7378a2963691266ac3"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckSimplicity.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckSimplicity.__anon_instance#1",
+      "sha256": "2a1b75c006bf5dc4a1375aeb36396386b4bb0867631b074f95a8b55c43cf11a9"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckSimplicity.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckSimplicity.__anon_instance#2",
+      "sha256": "c4270e0661146828ea1aada71419b132201bb8412f517c62068d3bc2aee46780"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckSimplicity.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckSimplicity.__anon_instance#3",
+      "sha256": "0903c0dbd4875792374f97854965cc2fd22c1d1fd54a8f7378a2963691266ac3"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckSimplicity.lean",
+      "kind": "instance",
+      "name": "PhysProof.E8GeckSimplicity.__anon_instance#4",
+      "sha256": "ed0ce221e1e79d8ecaca5351c278ef7c5e072a172a70cec320aee21444ca9e24"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckSimplicity.lean",
+      "kind": "notation",
+      "name": "PhysProof.E8GeckSimplicity.__syntax_notation#1",
+      "sha256": "0214bb278d6f5404b883083c3134a2adfba7431597e98aa221faf5b2c5714295"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8RootSystem.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.E8RootSystem.Root",
+      "sha256": "81f64fa0c60c180a1fb4a4802d508d9f02d081f64f0b84e1b8e60a26307e3e6b"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8RootSystem.lean",
+      "kind": "def",
+      "name": "PhysProof.E8RootSystem.dotForm",
+      "sha256": "5c95b43789ab801dedd23cca2a634a91b76d48f292c8862f753d8bcd88f3eec6"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8RootSystem.lean",
+      "kind": "def",
+      "name": "PhysProof.E8RootSystem.pairing",
+      "sha256": "acafe5ec91a5a2f8d1cc2ca15595f2a647d0ef946c83b831137589e1e712eb04"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8RootSystem.lean",
+      "kind": "def",
+      "name": "PhysProof.E8RootSystem.reflectRoot",
+      "sha256": "8fc0b774e223d4cc0ffce61526aa61bffca8c083c75179a645f9dd1242e6264f"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8RootSystem.lean",
+      "kind": "def",
+      "name": "PhysProof.E8RootSystem.rootPermutation",
+      "sha256": "d3b0b135b8bb385594ea708ddc84a29cce9ef0388fa596d7e75aac656434c000"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8RootSystem.lean",
+      "kind": "def",
+      "name": "PhysProof.E8RootSystem.rootReflection",
+      "sha256": "d24e2435b0fb48b2baf7b7c4d1c3a679fdf0bf5382d7319402b2d3f8602fc844"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8SimpleBase.lean",
+      "kind": "def",
+      "name": "PhysProof.E8SimpleBase.base",
+      "sha256": "fff61a910273afe411dfe41906056c41cd7de3ddd3a00e073d86046f4c400b58"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8SimpleBase.lean",
+      "kind": "def",
+      "name": "PhysProof.E8SimpleBase.simpleIndex",
+      "sha256": "6b2d5678a12ae7831f1aa01c46f21559024d90593b26d757439b29a17f9b0d92"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8SimpleBase.lean",
+      "kind": "def",
+      "name": "PhysProof.E8SimpleBase.simpleSet",
+      "sha256": "10b382079220535a21b4ca341f9ae62151bf7d16b29487dac31537c4cdbb1f31"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8SimpleRootGeometry.lean",
+      "kind": "def",
+      "name": "PhysProof.E8SimpleRootGeometry.reflection",
+      "sha256": "ae530d980329c8efb62df75e9c57d4832745ec26fb4dbd46bc870f512742a1a0"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8SimpleRootGeometry.lean",
+      "kind": "def",
+      "name": "PhysProof.E8SimpleRootGeometry.roots",
+      "sha256": "d0d606531758115ce37682a639d9c88d18030e3c521b2df2bb425e3bbb3025b2"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/MatrixLieGroup.lean",
+      "kind": "def",
+      "name": "PhysProof.SpecialUnitaryGroup",
+      "sha256": "13267e0ab62c58c3d7b0baf2e4cb4b0a338ba715f13b001b0f6895e05635d93e"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/MatrixLieGroup.lean",
+      "kind": "def",
+      "name": "PhysProof.SpecialUnitaryGroup.LieAlg",
+      "sha256": "f04c8198daa319812a7293cbcf04fc8ed5ab1f7d8a95c5ab8ccf239aa8769369"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/MatrixLieGroup.lean",
+      "kind": "instance",
+      "name": "PhysProof.SpecialUnitaryGroup.__anon_instance#1",
+      "sha256": "8f6e76551068aae3c06525cbe6b98e64b563d845a3a742dbcb0ab354b5c9d809"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/MatrixLieGroup.lean",
+      "kind": "instance",
+      "name": "PhysProof.SpecialUnitaryGroup.__anon_instance#2",
+      "sha256": "db93f13a1f613d45643a24b021f7f35da73b88b0994cdaa835d2bd413c312efb"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/MatrixLieGroup.lean",
+      "kind": "instance",
+      "name": "PhysProof.SpecialUnitaryGroup.__anon_instance#3",
+      "sha256": "fc0e4074f82079d1ac1dfd8d40cde70f4e03b2f5668fb880f89062131e8e32be"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/MatrixLieGroup.lean",
+      "kind": "def",
+      "name": "PhysProof.SpecialUnitaryGroup.killingForm",
+      "sha256": "2a5f896f6c6b196b8a619cb6b32d186bef343b5946135f1ef98573e7a67ef680"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/OctonionAutomorphism.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.Octonion.Aut",
+      "sha256": "bba364548bb4d540a9acecfb0b394d5293cd1ae01e718ee4deaa1030939d19e9"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/OctonionAutomorphism.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.Octonion.Space",
+      "sha256": "28bd981c6af7a3fb6a6350189ac44f41ada6f537e205720c604f13e3f1daaa7d"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/OctonionAutomorphism.lean",
+      "kind": "def",
+      "name": "PhysProof.Octonion.automorphismSubgroup",
+      "sha256": "fe3aa766dc4859d68eb0c0d5f0b46979b32c7eebf09ccf1d41fc7e0291041044"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/OctonionAutomorphism.lean",
+      "kind": "def",
+      "name": "PhysProof.Octonion.equiv",
+      "sha256": "6bf0f807f40e22a44a333a42676a78cfd6f1e8d030b120e13b97f271256eda34"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/OctonionAutomorphism.lean",
+      "kind": "def",
+      "name": "PhysProof.Octonion.mul",
+      "sha256": "f3408cfe558ad623073bdf01e8c07ec66decaee2cb82d8bece5215494d7d4801"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/OctonionAutomorphism.lean",
+      "kind": "def",
+      "name": "PhysProof.Octonion.ofLinearEquiv",
+      "sha256": "0216096a85eed91a97309817194fd8c36c55a0d167277b5815ac3cc2bc977288"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/PositiveAdjointMatrixLieAlgebra.lean",
+      "kind": "instance",
+      "name": "PhysProof.PositiveAdjointMatrixLieAlgebra.__anon_instance#1",
+      "sha256": "cc9559e3ef50156aa8869498c418a350ac8411d3c04f7688b8e38ed665c55129"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/PositiveAdjointMatrixLieAlgebra.lean",
+      "kind": "instance",
+      "name": "PhysProof.PositiveAdjointMatrixLieAlgebra.__anon_instance#2",
+      "sha256": "8c95954478c54152b25ccaef7975de79f45219e81a3e1ec4e8aaa39aba57f492"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/PositiveAdjointMatrixLieAlgebra.lean",
+      "kind": "def",
+      "name": "PhysProof.PositiveAdjointMatrixLieAlgebra.adjoint",
+      "sha256": "4561f84ba261e3f013992d2f19d75e477cc63ce087ae58f9803d60d874720e30"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/Representations.lean",
+      "kind": "structure",
+      "name": "PhysProof.LieGroupRep",
+      "sha256": "d44463c4b15a9d51777853c7e57c8f902bde9bec44d0f4d7758182314292ce5d"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/Representations.lean",
+      "kind": "def",
+      "name": "PhysProof.LieGroupRepIsSmooth",
+      "sha256": "b719b42c31094b0de5eab44e45294d3c79dae8f7f230b98f152a34bd3e9aa019"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialOrthogonalGroup.lean",
+      "kind": "def",
+      "name": "PhysProof.SpecialOrthogonalGroup",
+      "sha256": "e9ce0b9f245262e71555d984eafedd15b72fa610b3829eb50f182e45a043321a"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialOrthogonalGroup.lean",
+      "kind": "def",
+      "name": "PhysProof.SpecialOrthogonalGroup.LieAlg",
+      "sha256": "0a8682b2b4f716590b2823a17f98f108b0d223c2bc95a0dda998edaf269df987"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialOrthogonalGroup.lean",
+      "kind": "instance",
+      "name": "PhysProof.SpecialOrthogonalGroup.__anon_instance#1",
+      "sha256": "6f5b5f80cf29ae07aba21e7028b14aa569fd4e05887164a1dbf33db8d71172ac"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialOrthogonalGroup.lean",
+      "kind": "instance",
+      "name": "PhysProof.SpecialOrthogonalGroup.__anon_instance#2",
+      "sha256": "5afc8ef070f04ca6e3a0cbe3d6f0438b6bd98180eaf0f2840ca1e3738690c064"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialOrthogonalReflections.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.SpecialOrthogonalReflections.Vec",
+      "sha256": "841ec86c40eff146790133c5a0a128beb9d43433bfdf13d278c628a2a4361e1d"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialUnitaryBlock.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.SpecialUnitaryBlock.SU",
+      "sha256": "78dddb8aa5b49adffe95c4ef8bdf2fa30c57f02e5c04800e76ae36629d92a9bb"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialUnitaryBlock.lean",
+      "kind": "def",
+      "name": "PhysProof.SpecialUnitaryBlock.block",
+      "sha256": "75b84554198155764fd09a58336a6184174de8828a883d75a2b18866b4f03303"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialUnitaryDiagonalReduction.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.SpecialUnitaryDiagonalReduction.SU",
+      "sha256": "38a35817e87e9de9a36e6868fa8ab6d2f1e7304352947983abd5e6a51c7e394b"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialUnitaryTwoPlaneGeneration.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.SpecialUnitaryTwoPlaneGeneration.SU",
+      "sha256": "38a35817e87e9de9a36e6868fa8ab6d2f1e7304352947983abd5e6a51c7e394b"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/UnitarySphereSection.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.SpecialUnitarySphere.SU",
+      "sha256": "78dddb8aa5b49adffe95c4ef8bdf2fa30c57f02e5c04800e76ae36629d92a9bb"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/UnitarySphereSection.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.SpecialUnitarySphere.Sphere",
+      "sha256": "a017e2815dc24b9bb7791b48c6e89d851cf00912d75477de18dfcca71c34dd15"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/UnitarySphereSection.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.SpecialUnitarySphere.Vec",
+      "sha256": "173e094b6b3a2db21406ba4b08ed2b0fed8583db4d39dbd7d508750c56ae01ae"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/UnitarySphereSection.lean",
+      "kind": "def",
+      "name": "PhysProof.SpecialUnitarySphere.denominator",
+      "sha256": "cab979caa6c135375175e6773250bc6840b2d5f2ff5b6426c3af16fafc52f5e2"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/UnitarySphereSection.lean",
+      "kind": "def",
+      "name": "PhysProof.SpecialUnitarySphere.displacement",
+      "sha256": "095d2bcc968b9defd9170c006d9fdbbb51600c8f7f9c6d4050b6a142cd6bebf9"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/UnitarySphereSection.lean",
+      "kind": "def",
+      "name": "PhysProof.SpecialUnitarySphere.pole",
+      "sha256": "e73a68f80446c8a78c1e85945fc36414297ddd48789d0a25909e455102d7771d"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/UnitarySphereSection.lean",
+      "kind": "def",
+      "name": "PhysProof.SpecialUnitarySphere.rankOne",
+      "sha256": "fdcb617a5885468094afcd6be0fa941a2939e0c1d24d762fd02e10c6a6b77f14"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/UnitarySphereSection.lean",
+      "kind": "def",
+      "name": "PhysProof.SpecialUnitarySphere.reflection",
+      "sha256": "d8d880d2535eb44bd69728d997abc65b94047b5b9c8ccb112c0b2d3a415eac72"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "structure",
+      "name": "PhysProof.Dimension",
+      "sha256": "a21747ff2e6027a8a24b5b9d786643344b0dda0688ed35240c6a7481c442a2ef"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "def",
+      "name": "PhysProof.Dimension.dimensionless",
+      "sha256": "a1cd64a7db188f1bf30610a29a7ae47a56ff4901311f3006c0cdb2f5fe535ed8"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "def",
+      "name": "PhysProof.Dimension.energy",
+      "sha256": "c581c38922d1fed6fc3a3bb29dfc85826276f4191119279a37f6bf78f7ae74ec"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "def",
+      "name": "PhysProof.Dimension.time_",
+      "sha256": "6231c538e15a36783ade4ce654cf5bfe64c8c56f206a154e0179b558683d014d"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "structure",
+      "name": "PhysProof.Quantity",
+      "sha256": "0604ba7335b36bd021e2ad5bf0a4cb3a0a68df06fe1dabea14bab6efd28b35ed"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "instance",
+      "name": "PhysProof.Quantity.__anon_instance#10",
+      "sha256": "5922a80796dbbc60ed4e065efbd379f2ff3067d8ca92b9d7f5761592dfc80d94"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "instance",
+      "name": "PhysProof.Quantity.__anon_instance#11",
+      "sha256": "f500ba1111c5f494cda218a82d96dea46d41f890a6ee6d9ba136b21c470af444"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "instance",
+      "name": "PhysProof.Quantity.__anon_instance#12",
+      "sha256": "99a4782c317babefd31b84e88068d4deb31c97b04edbfbea59b613443b5b6e1f"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "instance",
+      "name": "PhysProof.Quantity.__anon_instance#8",
+      "sha256": "bfea83571c3c3bc5e20beba269dfcc167143572a2dffb3141e4ce36fed771fe3"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "instance",
+      "name": "PhysProof.Quantity.__anon_instance#9",
+      "sha256": "020e995fa48fbe33c097b18c426f28c52268e39c5fe00f620b2f6f81ebe68f79"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "def",
+      "name": "PhysProof.Quantity.mul",
+      "sha256": "d7a7d335320c8b301794e61143c8d3999985d6f0d1d45a756b3dc260add9db0f"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#1",
+      "sha256": "fb3c8b436c2a0d98d85cdde57161a7eb82e9092cca7d94afecccb19e5955bf06"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#2",
+      "sha256": "1a22c87ca1dc50c1acfc487b7a77b91f3e492899bc148a4e756838cc867cae08"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#3",
+      "sha256": "10634feedde1f8b3111a25377c74516bba461f8cc4f6afd94513e399bd77bbdf"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#4",
+      "sha256": "22fc5b5e9bab53b83d9ba2ed630160427f2ac47c5dceff3239ed824e46157d63"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#5",
+      "sha256": "8ba6d72e0787bdd470433f82eddc6f4966d3571d828a955d5c3dfc0957ad5bc0"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#6",
+      "sha256": "5dd85b356c72871dd89ec623ad58ffd0b31a3881e8f1cdda3dd1fd3da151c806"
+    },
+    {
+      "file": "PhysProof/Foundations/Units.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#7",
+      "sha256": "74430b8a3c5ab38fb473983b6a31e79bc89f00ead0dc2963739c6c11c2cece62"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/Connection.lean",
+      "kind": "structure",
+      "name": "PhysProof.LieAlgValued1Form",
+      "sha256": "c699e3c05ec2141aa7120a3b2f58410129dcad1745e7b167cd6bfc216d112a00"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/Connection.lean",
+      "kind": "opaque",
+      "name": "PhysProof.LieAlgValued1FormIsSmooth",
+      "sha256": "97481ea8461bb1119dcacda3710d0ca31c67b69a661c1b83bc88c4d9ab261a35"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/Connection.lean",
+      "kind": "structure",
+      "name": "PhysProof.LieAlgebraOf",
+      "sha256": "d22a682eba5bc4ffa2d2a8c5a3d6693baf5880f8573eba474d4e56687b47d578"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/Connection.lean",
+      "kind": "structure",
+      "name": "PhysProof.TangentData",
+      "sha256": "b8fd7d2e583fdb20985a8f0fdfb92f3aa102b07152f8070b4f5c1f8a9573a9e6"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "elab",
+      "name": "PhysProof.Linter.__syntax_elab#1",
+      "sha256": "4fc3b987d3052bb53b4aa10fcd3e05fde8c8c6831d9536dd3492921107ff3d42"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
+      "name": "PhysProof.Linter.checkNolintAndUnderscoreHypsConfined",
+      "sha256": "6f53fa6a396c80984968e6343287d210654d14ee27ce56f96561c3deac145984"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
+      "name": "PhysProof.Linter.hasCandidateUnderscoreOrAnon",
+      "sha256": "3573fc2024eb30b3425b5bf5fc6d455b668479491e627375384202f0a739b1cf"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
+      "name": "PhysProof.Linter.hasDeadBinding",
+      "sha256": "64d2b46e7f2e4538dde75f64fdd6eafbbbd0afd77f246ec162c4eab01a9d1249"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
+      "name": "PhysProof.Linter.hasDeadBindingAux",
+      "sha256": "54883bf8e8d039a4f67f38c63e73dade47be76d9f79bfd38f24e188db62ff00c"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
+      "name": "PhysProof.Linter.headForallBinders",
+      "sha256": "8f214af4ca2649d76c47db8842e9fb56819199a9dcb591ae9cd769dd7be515bf"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
+      "name": "PhysProof.Linter.isStaticAnonBinder",
+      "sha256": "dc142ecde4d8493f8ddea530e0df62cd07efaf11c5d129b05e6aaacac0b41a4b"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
+      "name": "PhysProof.Linter.lambdaBoundedTelescopePastLets",
+      "sha256": "bd373d607dfbd85ba59736b62ee4343dfc7cf08523f5f3e504cb28287b3208a6"
+    },
+    {
+      "file": "PhysProof/Linter.lean",
+      "kind": "def",
+      "name": "PhysProof.Linter.peelLams",
+      "sha256": "7be1a78f2c848614a408f0748f2d7287a98ffe4d1158ec3cf4e094ccd6eb7c93"
+    },
+    {
+      "file": "PhysProof/Physics/GUT/GeorgiGlashow.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.SU5",
+      "sha256": "91cc4fb2ddef9ad28ed6e62f84c8042ec9fd1d4c3f9c997750928267801996fe"
+    },
+    {
+      "file": "PhysProof/Physics/GUT/GeorgiGlashow.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#1",
+      "sha256": "a92dfdc9bae1118a48889970c81cd3474d84287a58fb980529279fd2f456bcef"
+    },
+    {
+      "file": "PhysProof/Physics/GUT/GeorgiGlashow.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#2",
+      "sha256": "94ea79cb99a1cbc3aaf3738cfe7f16aedeb6561dc4035d3e211a7731c59163d6"
+    },
+    {
+      "file": "PhysProof/Physics/GUT/StandardModelGroup.lean",
+      "kind": "def",
+      "name": "PhysProof.SMKernel",
+      "sha256": "048ee647a525b5121c14c3c3175161af1966769a04a356d84691e84fbba7694e"
+    },
+    {
+      "file": "PhysProof/Physics/GUT/StandardModelGroup.lean",
+      "kind": "def",
+      "name": "PhysProof.StandardModelGaugeGroup",
+      "sha256": "fc9161e5badcbcaa146873988dad4ca9861fb903821b4403b27bc2f774d70307"
+    },
+    {
+      "file": "PhysProof/Physics/GUT/StandardModelGroup.lean",
+      "kind": "def",
+      "name": "PhysProof.StandardModelGroup",
+      "sha256": "3d9cd50a64cbd369167f33589ada5a39e69c88f3a3917b5ccf52d32283e39411"
+    },
+    {
+      "file": "PhysProof/Physics/GUT/StandardModelGroup.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#1",
+      "sha256": "0c5ad77dc9cb563301bb3ca1984ff06bd3935fe0548d8d323a5d7adcae3a22a3"
+    },
+    {
+      "file": "PhysProof/Physics/GUT/StandardModelGroup.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#2",
+      "sha256": "3a71ddae19fbaa1caa596fef93a940f6bffad19b40cfd41292aeb785332a5cac"
+    },
+    {
+      "file": "PhysProof/Physics/GUT/StandardModelGroup.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#3",
+      "sha256": "6a719fa1aef89847520a461b8d531de7efe48b2c261c92ecda5f4815c33db82a"
+    },
+    {
+      "file": "PhysProof/Physics/GUT/StandardModelGroup.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#4",
+      "sha256": "a3213a53ac1b0ace927e5d90a6aff8ac17ed6a9a2544c59abe04eb9c71576fe1"
+    },
+    {
+      "file": "PhysProof/Physics/GUT/StandardModelGroup.lean",
+      "kind": "def",
+      "name": "PhysProof.smKernelGenerator",
+      "sha256": "811082e3980fc908629cc6a0b00e36ebc8469d15da26a2b79798800230b118b9"
+    },
+    {
+      "file": "PhysProof/Physics/QFT/Constructive/TransferMatrix.lean",
+      "kind": "def",
+      "name": "PhysProof.Constructive.SpatialLatticeHilbert",
+      "sha256": "d9a3c7c7f4f3cbc3d589d1ba70f0822d98659321b063af8579f3f93a4e10582c"
+    },
+    {
+      "file": "PhysProof/Physics/QFT/Constructive/TransferMatrix.lean",
+      "kind": "def",
+      "name": "PhysProof.Constructive.transferMatrix",
+      "sha256": "581f6d014ef681bfe9795b994da9db7d71ee6fb12bc3b61bc10055832e2cac29"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
+      "kind": "class",
+      "name": "LieAlgebra.IsCompact",
+      "sha256": "a2e521ffccd3e16d26bc36669e91b8bbf8e75ac6def87fc02fb2cce22d896a4d"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
+      "kind": "instance",
+      "name": "LieAlgebra.__anon_instance#1",
+      "sha256": "0cc6a0ca5f261b4bbe3e13107a8f2bd1ec63182a318884c9fdc7c7a310402b0a"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "structure",
+      "name": "LieAlgebra.DoubleExtension",
+      "sha256": "b31a9de2ddf99da436ee7f623b3f676b57ebf759371d9536872654279d1235e9"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "instance",
+      "name": "LieAlgebra.DoubleExtension.instLieAlgebra",
+      "sha256": "48a72367fc386564ba999090905e4a0f48483e7972e6770ae77cb1004e8b3027"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "instance",
+      "name": "LieAlgebra.DoubleExtension.instLieRing",
+      "sha256": "e281e1cb2842c6de0abbaa8f813ecab419536940806ff5d900fac9e72e8e720f"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "def",
+      "name": "LieDerivation.IsAltBilinSkew",
+      "sha256": "12e53e3d0715e8bc1ccac6d9514a4879756b378d17dd2c5a5f4cb02e12868e09"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "def",
+      "name": "LieDerivation.altBilinSkewSubalgebra",
+      "sha256": "e92c72bc201d05f10e7da20a29f96350956afb4cc201dfbe897c6a2eed3e7be9"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "structure",
+      "name": "LieAlgebra.CharTwoNonNilp",
+      "sha256": "911e65d2a17a1ead9f0e0328dfc611200717b3b823272a698a5d996f4010a265"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "instance",
+      "name": "LieAlgebra.CharTwoNonNilp.__anon_instance#1",
+      "sha256": "b5dde607596d7db7c7febe58498c491e6d5eb579920ef215f2de0b6d431d1ff3"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "instance",
+      "name": "LieAlgebra.CharTwoNonNilp.__anon_instance#10",
+      "sha256": "cecd17a2c01f445a4694c7e8e6a1b7960f3839d241c888ea11e7f7685c435530"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "instance",
+      "name": "LieAlgebra.CharTwoNonNilp.__anon_instance#11",
+      "sha256": "d210a2a4025349e31bfabd917f5778dd09fe282cb35df1b3fb4e50505437791e"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "instance",
+      "name": "LieAlgebra.CharTwoNonNilp.__anon_instance#12",
+      "sha256": "38c86a4261df787b1c243b9fe27a21c67222011a9576a491b68b8808a227e7c8"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "instance",
+      "name": "LieAlgebra.CharTwoNonNilp.__anon_instance#13",
+      "sha256": "fb5204f456d966a275ae9905c02846c8e2075ceaa467f9ddbcd02c959fb5e928"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "instance",
+      "name": "LieAlgebra.CharTwoNonNilp.__anon_instance#14",
+      "sha256": "c923233bba3778916da89d89e670317655f474cce94b92360a774c78d04750ea"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "instance",
+      "name": "LieAlgebra.CharTwoNonNilp.__anon_instance#2",
+      "sha256": "88778ca34ab3667053149406f6c86aada979d5de53c1292acf5605f65c4b8fa7"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "instance",
+      "name": "LieAlgebra.CharTwoNonNilp.__anon_instance#3",
+      "sha256": "df8e3e19b811c656792439533ecaa7d96f1bcc1b8c61cd8132042a855aa894d6"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "instance",
+      "name": "LieAlgebra.CharTwoNonNilp.__anon_instance#4",
+      "sha256": "173022d045a8f8a55cf101046114173e9349dc245a1e527a721d15c8aa70e9cb"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "instance",
+      "name": "LieAlgebra.CharTwoNonNilp.__anon_instance#5",
+      "sha256": "2236eeca027ce27d4d6bfaff90d4a86c63d01b4271b96ee4493a07f8a0ffb06a"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "instance",
+      "name": "LieAlgebra.CharTwoNonNilp.__anon_instance#6",
+      "sha256": "1cd5ce61bc5f58e57bae9f8da73e5871f4eb834b0c08fc208e0ccf737391c5e7"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "instance",
+      "name": "LieAlgebra.CharTwoNonNilp.__anon_instance#7",
+      "sha256": "baf59728aea1905ec840d5ab941e2d3ee27737328025ab7d6059cedd0daf12d2"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "instance",
+      "name": "LieAlgebra.CharTwoNonNilp.__anon_instance#8",
+      "sha256": "7d0e2ea1d77671f481f07fa6d4072c261f4b43fd887c4d45270b805859b37c22"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "instance",
+      "name": "LieAlgebra.CharTwoNonNilp.__anon_instance#9",
+      "sha256": "fc825c69ec879b3ba8de0fdd17ec5f266a74bc8468398c224469d6727482491a"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "abbrev",
+      "name": "LieModule.InnerAutGroup",
+      "sha256": "d496d3f16fa63f3e29c79e14241b2a79db8196f7cee6acfaa83fa48874dfc355"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "def",
+      "name": "LieModule.InnerAutGroup.exp",
+      "sha256": "51cde29c21815a74d8c7963c0bb912af0d851c4910865390ccf003048038d095"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "def",
+      "name": "LieModule.expAdGL",
+      "sha256": "13ec2cab3f02c8ee7e9e8d00132a141fcb5e38ebe088ebea4ddd542e07bf2a6d"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "def",
+      "name": "LieModule.expToEndGL",
+      "sha256": "16cd2ea61a9429604aeacb38b5a51499a44b3cfdfc1e56b186901dcb79601be9"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "def",
+      "name": "LieModule.innerAutGroup",
+      "sha256": "6330df03eb0c868270eff0053f42e894ade94bfb714f6f1fed79e4903d40cf2f"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Unitary.lean",
+      "kind": "def",
+      "name": "LieAlgebra.Unitary.u",
+      "sha256": "9e2ea8fded72c0fd7ff70e1b3b4191147148c41f3b4ee0175b09a00211dad295"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "structure",
+      "name": "LinearMap.BilinAlg",
+      "sha256": "473cd13d253ba201ee73e3dcacfa2404a718adb2155707c249db9ebdae1d85b6"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "structure",
+      "name": "LinearMap.BilinLie",
+      "sha256": "743fc51869419dc561398615bde7f83c49c8af94de49e94c4d59d66bd559931d"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#1",
+      "sha256": "71e780b12f1a80bcdefffd3c7eb0dfdcc2da7f078690955813ac3778677ba2e3"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#10",
+      "sha256": "43e910ed155c26ae2b59fbbbf4507a091ae7ae118dbd7aab3b1dd6cea8b22736"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#11",
+      "sha256": "cf446486e2a8d867ea5ec4171e527611ffcd8dd07df7932708c437b331d68d0f"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#12",
+      "sha256": "f3a636100bc881e33d727674d0bb84ad77626ae3a7f655d853b2f174b4c60997"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#13",
+      "sha256": "f8b335285e75a742584ebc3743b18a915f9a8cab8eb6894e672d41188d297e85"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#14",
+      "sha256": "0ef0bed48a984abfe82e3145ae74c481bbcc151ef79992ab791b0fd7726d699c"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#15",
+      "sha256": "88d19f805852edf3a1399c1e2cdef367fad8d4670a81fb353532548e74d96ac0"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#16",
+      "sha256": "cde61c2f3c28f8730db66d8574bd19d91e8f45089e5d4798b1e4f6e99839d752"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#17",
+      "sha256": "12fffd4f300aeabddd60d6003999575641e8b5b1090951e7ac5875e8e63ca2ac"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#18",
+      "sha256": "701fd60d66a63fc8f9946ce930907c134828d515722b9a41f56b98b1d999c3cc"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#2",
+      "sha256": "af1e5fdf2e21d6f2fc0a5db1882d224623b794b9aabf281a78b17479194d83dc"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#3",
+      "sha256": "4b2680c886a2ee6ee5b798a2e9f4b768a5a80655c02d10e13d82cf9471112e7a"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#4",
+      "sha256": "714899379296efbd41df90ee67936e61d4ea3de6924c9d2200d11fcd5841b826"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#5",
+      "sha256": "71bd4e2596cb67207aa3881aa39ec82613884c8d0f2914d9ae4f2562ed16518c"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#6",
+      "sha256": "6aee28d1659da0ff22415da85a925700ce7fe4fba4c81c9ea0892f6a00992a8d"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#7",
+      "sha256": "b1638e991fa05c1cc6a0bee5ac850f31af33f271749b7fa760a951cc4b6ceedc"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#8",
+      "sha256": "73ad106bfcd22c3d3e1354f1251c339331f821ebd473525df97224dab49039d7"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "instance",
+      "name": "LinearMap.__anon_instance#9",
+      "sha256": "e37e20454fedce7d1288a58a28bf30e1f5067a1741db314d12c181d67fcf259d"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "instance",
+      "name": "TauCeti.__anon_instance#1",
+      "sha256": "65bf057a0a8eb5a5420b15391eb7c9972b5d150c65048937c4cfb638c2737364"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "instance",
+      "name": "TauCeti.__anon_instance#2",
+      "sha256": "d3b5b3384928c81c0a518368f64b475101fd0d8b1012a2a3aeb1b8a0e579e722"
+    },
+    {
+      "file": "PhysProof/Topology/SphereCover.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.SphereCover.Sphere",
+      "sha256": "6b73ea9aa0769cb23d735fb36a895b581ffbd7d0085aba398153aa9d0c884ba4"
+    },
+    {
+      "file": "PhysProof/Util/AssertNotAxiom.lean",
+      "kind": "elab",
+      "name": "__syntax_elab#1",
+      "sha256": "67c96c5eb5135d0900b075d99053e528dff50370df1a2e3235b4f4c2944e5b22"
+    },
+    {
+      "file": "PhysProof/Util/AssertNotAxiom.lean",
+      "kind": "elab",
+      "name": "__syntax_elab#2",
+      "sha256": "c42b8dfff2cbb51719ed72fcb903658a96cea0f8ef2bba7aa101a4bb9475d6df"
+    },
+    {
+      "file": "PhysProof/Util/AssertNotAxiom.lean",
+      "kind": "elab",
+      "name": "__syntax_elab#3",
+      "sha256": "25c87681820f05ff615037b2e13216263309fdc10301fb1a8efcb7163c9fbfd1"
+    },
+    {
+      "file": "PhysProof/Util/AssertNotAxiom.lean",
+      "kind": "def",
+      "name": "axiomNameMatches",
+      "sha256": "94cad0ec2755732a767de93f4082cbaed282e9d9dff2357fc7f01ad0e8ebc600"
+    },
+    {
+      "file": "PhysProof/Util/AssertPureKernel.lean",
+      "kind": "elab",
+      "name": "__syntax_elab#1",
+      "sha256": "9a2460859880f6a0825707b752cf53c598042dd58cc620479ec8bb66dafd6d00"
+    },
+    {
+      "file": "PhysProof/Util/ProjectScope.lean",
+      "kind": "def",
+      "name": "PhysProof.ProjectScope.axiomNameMatches",
+      "sha256": "248d9245df1624468fa5be864e115e629496d7886066cef120e953a31fec91ca"
+    },
+    {
+      "file": "PhysProof/Validation/EmpiricalDischarge.lean",
+      "kind": "def",
+      "name": "PhysProof.Measurement.withinBandQ",
+      "sha256": "4129dbdb8c3c75c05773ae397132309f71e900d6cc000d529e7022e444a6e947"
+    },
+    {
+      "file": "PhysProof/Validation/EmpiricalDischarge.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#1",
+      "sha256": "8a8f2fd4e0b17563d0699d457a1c17de8a17a4cdae6b1a3932bf82c880093fe2"
+    },
+    {
+      "file": "PhysProof/Validation/Falsifiability.lean",
+      "kind": "def",
+      "name": "PhysProof.toyMeasurement",
+      "sha256": "460f63a8bb08262574a7b6421cbbe57a6c0d5ebef2517a01dcae2dfc9ee34103"
+    },
+    {
+      "file": "PhysProof/Validation/Measurement.lean",
+      "kind": "structure",
+      "name": "PhysProof.Measurement",
+      "sha256": "a0a902e23d05af868c4480b2fd7220ce2354f5af4873afab13bc40e2016c207d"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.Alpha1InvMZTest",
+      "sha256": "c59aa6349c862efeff696a9e32dcc7612ea319a28c1909db2f50179d12f46543"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.Alpha2InvMZTest",
+      "sha256": "bd5f689784624eb82d94b2f8da8c3e06a712129d9b5fad7752dcc24e018059c8"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.Alpha3InvMZTest",
+      "sha256": "4b57f7833cc70664916df0573d03a241ef5f464f1dcc80e092043e5d29cf9b87"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.AlphaS1TeVTest",
+      "sha256": "07df2b8b7142ca1a43582914eb20a88c9b566293861bf97c679774711f84406f"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.AlphaSTauTest",
+      "sha256": "7128921ba2fa0e0789aea0b6cf86bb91b07c6300d59e58f82bd696a6f078c7dc"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.AsymptoticFreedomTest",
+      "sha256": "d71a911d079af913b7474e8e9829cd6ac8d3bd48ae8b59f6eee96e7556156c7b"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#1",
+      "sha256": "9e878c027609d16247df6be12a26df75c5e27bfdb369b49da8eaa60bd42715b9"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#2",
+      "sha256": "167ad79f88eadec616a343e6a7fd52a7deb9949010437d3b54a3276ff4479e5a"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#3",
+      "sha256": "4fd9d7535ff5ac839cfddf8b29ec80350a88c7f95d6db2b63c17b74296fc279b"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#4",
+      "sha256": "9d289fdcf34c42fd96c3fb7fcc5869133373d65c416581167560590bf71ff40f"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#5",
+      "sha256": "84bb0c51d4add74ebe4d31324965c615d718c3dd93b8609ce5733f9d85b00837"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#6",
+      "sha256": "54bf17380b4257cd7738167127adf1fd1c3f212afc3c6d91b7a8c07465a4ae35"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "def",
+      "name": "PhysProof.alpha1_inv_mz",
+      "sha256": "9bbe23994be012f7f6ed9decd04295d374178a5ff0744388b2cc40e50997b57c"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "def",
+      "name": "PhysProof.alpha2_inv_mz",
+      "sha256": "de5f27b14a42269d9e6fa33a48e826c8fa7a88ec94a78dfd4cede8d82a8a3b5a"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "def",
+      "name": "PhysProof.alpha3_inv_mz",
+      "sha256": "ef4f0d4b8d4a6ee36f85a1c24ff267c469a48f8ace3715ac68efb1669e5185d4"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "def",
+      "name": "PhysProof.alpha_s_1tev",
+      "sha256": "45c42dde6be4b903b7c65b170f661b246a3a624952602b6d804691da9fbbad54"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "def",
+      "name": "PhysProof.alpha_s_mz",
+      "sha256": "7a5cb8110722a6db3b664c5fefa8b7af7096232f8a0341933572b79f44fb7ff7"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/AsymptoticFreedomTest.lean",
+      "kind": "def",
+      "name": "PhysProof.alpha_s_tau",
+      "sha256": "01a96683356230a2c618b150f2e98164fe69bbbb08d2f03d71ead8cd71bb5c6d"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/ElectronGMinus2Test.lean",
+      "kind": "inductive",
+      "name": "PhysProof.ElectronGMinus2Test",
+      "sha256": "ad511d62b578f47374f445c20ff75a819789a501e787e8ac684c88f2479becd9"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/ElectronGMinus2Test.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#1",
+      "sha256": "e793eac20e26e6a2b968ecd9dbd273f0c066a0fe3b08831bb54fe2086a8a1fbc"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/ElectronGMinus2Test.lean",
+      "kind": "def",
+      "name": "PhysProof.electron_ae_measured",
+      "sha256": "56b2ddefcc27f1af0c01c2cff32de57786ce9134ca84525045db85e4be99be33"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/GUTTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.ProtonStabilityTest",
+      "sha256": "7330a40ce278eb58f3028ee0557aa7a8789ae549e87eac15f598eacae9c8b435"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/GUTTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.WeakMixingAngleTest",
+      "sha256": "6b6c7d076fd573c511ff14c4242054430b449cd5ec3fa7383f4e02a8e30b7401"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/GUTTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#1",
+      "sha256": "9bf7661554678422da1ac2521886a846a1cbfb19ecdf2bb4c364d8bb3515da12"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/GUTTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#2",
+      "sha256": "138643c1ddd7ae77bad3121e767e455f0c2979a0f474cd26fe9a09fac93a22a9"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/GUTTest.lean",
+      "kind": "def",
+      "name": "PhysProof.proton_lifetime_limit",
+      "sha256": "eec011e3ebe6ac3287061114e8c280bb4e998e454594d9acdec3fdd17f6ed410"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/GUTTest.lean",
+      "kind": "def",
+      "name": "PhysProof.weak_mixing_angle_pdg",
+      "sha256": "0befac1e46dd85007052f8f16dc0c33c923c8dc5e8c95f2d167985e4d926473e"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/HiggsTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.HiggsMassTest",
+      "sha256": "b4239814f3f1c14135e03118d8f6478ff70a60a60f855134c763bea53998174f"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/HiggsTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.HiggsVEVTest",
+      "sha256": "8fa2c1f1e3593efae2d2c2c39a32461427212465119ebee6c6d4ca06401adca2"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/HiggsTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#1",
+      "sha256": "5be1a83df76d069bbd654ef404c9690b89ff8e4fe107e48e7790edb1ef64e709"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/HiggsTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#2",
+      "sha256": "fea664cc855755af4bba21ba3d6de9703ff93d1369320b59475f47127c9213ab"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/HiggsTest.lean",
+      "kind": "def",
+      "name": "PhysProof.higgs_mass_combined",
+      "sha256": "15eba751f3963f670f181a126edef76592b48a053bbd62e29b231e32c3bf2807"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/HiggsTest.lean",
+      "kind": "def",
+      "name": "PhysProof.higgs_vev",
+      "sha256": "c94841f6d9bcf947e178c2fe33bf68c7f623c285f4e2a2aa248fa78fd5492fb0"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/MuonGMinus2Test.lean",
+      "kind": "inductive",
+      "name": "PhysProof.MuonGMinus2Test",
+      "sha256": "84bdfca8f45ef9e41a9d42dc33221b5d093ff39e1668a9144863f76af8483734"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/MuonGMinus2Test.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#1",
+      "sha256": "91e088d0891549a940fff4a7abe1cdca53ca7b7e5496290831197db5b3128381"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/MuonGMinus2Test.lean",
+      "kind": "def",
+      "name": "PhysProof.muon_amu_exp_2025",
+      "sha256": "c6f3c73df1e0582031bb8480c764b683c44e02def58d0e0cd4b2fabc21391139"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/WBosonTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.WBosonMassTest",
+      "sha256": "c0566cedd41f6d54a2af69db8caf09cd5613ea8846410cdefb79fa947ffcbd48"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/WBosonTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.ZBosonMassTest",
+      "sha256": "cc142c87783958c1ec665cb0361e06cb6c15449f30eb4df459ac94f7fe196d8c"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/WBosonTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#1",
+      "sha256": "313b8998a5dd3fe9335ec0eb4c7df4bad4110d28a2524e44da14fd6a1b9f6d0d"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/WBosonTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#2",
+      "sha256": "fee86fdd7b17b7eaec578bf8439fea903f351bedd9d082a3fb105636878162b1"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/WBosonTest.lean",
+      "kind": "def",
+      "name": "PhysProof.w_boson_mass_cms",
+      "sha256": "f8d4a7c2d18814a1b3addb814fd3d03d34ae377c404b4327dd2a5d9430a63ae6"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/WBosonTest.lean",
+      "kind": "def",
+      "name": "PhysProof.z_boson_mass_pdg",
+      "sha256": "65b09ae174b7b03c195070277e073a1e0af3b8854a4d7ceebf3e3b09c2406ef7"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.ElectronMassTest",
+      "sha256": "46fd41311318ebbd6d08df6f8d50f1bb15c6917357354756bdb931559b095107"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.JpsiMassTest",
+      "sha256": "013f1ad87e6e4f06503dd26bc3090ea0b12da3b24af0d8f39e17d6d3e3314ec8"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.KaonMassTest",
+      "sha256": "24760f9c41567bccdbb9c25848db1ebb348cca0e9ac6e8ffccd0e08c207caad5"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.MuonLifetimeTest",
+      "sha256": "979549268ec77452860ec3efbc8b898aa72bf79fe123970a6e464e7c6d4cb459"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.MuonMassTest",
+      "sha256": "b6300865f0c8d6b2dabf0a25f0bde03d4aa365521b924900a6440468f29a6c95"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.NeutronLifetimeTest",
+      "sha256": "1a6d6efb1dc8e26ed5a9abcad7060b00bb42ab9efa65012d7e5956a85e051fa2"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.NeutronMassTest",
+      "sha256": "5a62e91b3a4f637f1c68c075442eef87d5fdcf4b7698351615872a10f1c030f0"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.PionChargedMassTest",
+      "sha256": "2ed16846e11a79cf30ae9c98fe64df312ff86758fcd26298c3c58b432689baeb"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.PionNeutralMassTest",
+      "sha256": "53b0a26d07901ea43e44d181d8d1a9d7c07593c1dae4744c7b5c31619244e0b1"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.ProtonMassTest",
+      "sha256": "5fa4e8b741bad8353353ab6d922037329809676cb428a09f74b8313a1332f99c"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.TauMassTest",
+      "sha256": "259b6ad3f7f0c419d71e30e5103e44ff4e0b81fcea0f17b2fd648036fc9107fa"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.UpsilonMassTest",
+      "sha256": "1936f9edded43b21ca5a201e393a42fe4cee2467981d52bee8a9398a3de720f2"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.ZBosonWidthTest",
+      "sha256": "65452864328a94c319db2f1e83fd7bc33661bf0309cd53457e1ebfa73b7c59c8"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "inductive",
+      "name": "PhysProof.ZooZBosonMassTest",
+      "sha256": "73926c246d49b8b7293bb0ba4bcf6c0dad199d714b3ae2f702f936823f50a689"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#1",
+      "sha256": "f16133db6d94816ecbb737467245d1c02cd42da7e0b7bd73a84f83ed50a4622e"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#10",
+      "sha256": "016aa18328e1c050bd01256140469d93792a219a7e2a6a34429c58cef13a96a7"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#11",
+      "sha256": "beb496b8ae997d51f8daad143b5c88d3d14460d44f52bf00186c0e1c765cc42a"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#12",
+      "sha256": "f275bf1c847112b7ffb970dc9912cdaf4e8a646e6b84b4218c61d238359ccc16"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#13",
+      "sha256": "51f55eff40b4b36af1d19269d36b81b862b630658a2ab471a2e077fc34428549"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#14",
+      "sha256": "2350705401a752d481b259bbddf2de3b527a81c744edae6f830bc48862431479"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#2",
+      "sha256": "9bdc7d1d5e6e0d418d3afaf90635449541b766152ec71d5212d7cec183591df1"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#3",
+      "sha256": "f56a6c01f47e94d433f2f389c491310e5e85ede9d50f16f8f9a6d84d65865f07"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#4",
+      "sha256": "32d47ffb05e3cf05f8cad1b242347fe58dadbe8a60fd9bfd5f388b5a6e6278c1"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#5",
+      "sha256": "6045d5f2a7e43878d9bdf061f476575a3cc96ec22a613aaa829459b0a4500409"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#6",
+      "sha256": "892fdea946012216c588f764cbe00612aca7f31582e85a040a285aca70116afb"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#7",
+      "sha256": "51007fa4a6b772850e5cef7d4eccae35418da8b0d62b0ce49ef707a4754d9eec"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#8",
+      "sha256": "2617d9a1dadc6b16da291ca0b453aecdd1280ff96947f99911b67c3ecea2a806"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#9",
+      "sha256": "ccd4b07c948d0eb8589150d80ecef60cfa5d7a9aff8f78e8a94614cd86c81129"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "def",
+      "name": "PhysProof.electron_mass_mev",
+      "sha256": "709e229a73f621b40e08313588c670fad5edfb95b66d96f4caf49d3a44718fd6"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "def",
+      "name": "PhysProof.jpsi_mass",
+      "sha256": "5fcf47382815df3813a90b12ad3ab73f5039cbfbacc8d3b72fbeb3364843a24c"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "def",
+      "name": "PhysProof.kaon_charged_mass",
+      "sha256": "d085a1549ff81b0a9034bd88fae84d52fcbc3dc3416560f858e59f4bece586e1"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "def",
+      "name": "PhysProof.muon_lifetime_us",
+      "sha256": "89bf519f0d962580b2855adc82c0be9489c1cd1d35d8d71aa9be9fb1aa812f7e"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "def",
+      "name": "PhysProof.muon_mass_mev",
+      "sha256": "5fa0b69decfd7b92068746b72b435baf9ce1f0f80ebb6a0c63d85d3159e6843f"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "def",
+      "name": "PhysProof.neutron_lifetime",
+      "sha256": "d644be01ab67ce6468e18af3aebd5efcc85fb8db7b8ae05f5519c9601902d551"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "def",
+      "name": "PhysProof.neutron_mass_mev",
+      "sha256": "0281c3268022ce60be5ff48253301ecdd042465c068b8b796ca8763015a7b7cd"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "def",
+      "name": "PhysProof.pion_charged_mass",
+      "sha256": "2ebc8ed39280eff7b1cbda6d816178248ffc47375c25d1cb26f7201ea9fb2d04"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "def",
+      "name": "PhysProof.pion_neutral_mass",
+      "sha256": "b666c22d176c121151c63bf9c8782ef3c103f204fe344ea7dd18a6590cc01211"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "def",
+      "name": "PhysProof.proton_mass_mev",
+      "sha256": "64a84d6a4d40151c31aaa07b2e0fa3823ca70cf9d418eb036e5dddd25047596b"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "def",
+      "name": "PhysProof.tau_lepton_mass",
+      "sha256": "6f51e6714a9f4d45c1ef352406ff95265ff59ce1000c34f8e6fd6edcb28d9bbd"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "def",
+      "name": "PhysProof.upsilon_mass",
+      "sha256": "b6fdb879361e0213fb7154ebfe79021bd382ebb4ccd9c7481c91f8eb6144e98f"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "def",
+      "name": "PhysProof.z_boson_mass",
+      "sha256": "11a3515aebdeebb4135d941aa5be03f85bece27cf8e90dccbaa25ba7fbe3a2ed"
+    },
+    {
+      "file": "PhysProof/Validation/ParticleZooTest.lean",
+      "kind": "def",
+      "name": "PhysProof.z_boson_width",
+      "sha256": "4a8b9a6fa2fb9ee1b7cecd33af79d01f14ef69f0715a4a83bb5e7f0df59f9906"
+    },
+    {
+      "file": "PhysProof/Validation/TestablePrediction.lean",
+      "kind": "class",
+      "name": "PhysProof.TestablePrediction",
+      "sha256": "91d9e4d7a3ea8c74214566a5a611b6a9fcd7595288c4765fb4ee4b81bbf78d18"
+    },
+    {
+      "file": "PhysProof/Validation/TestablePrediction.lean",
+      "kind": "def",
+      "name": "PhysProof.TestablePrediction.isConsistent",
+      "sha256": "3cf447d05e402ad7175c9443e4c7b3281c29bc6cb6d5b342cfd27d7534146838"
+    },
+    {
+      "file": "PhysProof/Validation/TestablePrediction.lean",
+      "kind": "inductive",
+      "name": "PhysProof.ToyExperiment",
+      "sha256": "7da17b6c04a7ef5b6f960bd1a6d61ab97e3f2a594c79a1febb87243a3938f7aa"
+    },
+    {
+      "file": "PhysProof/Validation/TestablePrediction.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#1",
+      "sha256": "f084e3f94515e1c8c042d318d795a97ee0f085f3c22cd7d2cf61b1816ef7d0b8"
+    },
+    {
+      "file": "PhysProof/Validation/TestablePrediction.lean",
+      "kind": "def",
+      "name": "PhysProof.toyMeasurement",
+      "sha256": "55511d1ed9cd54c11ad33a215f2c428961444109dd3d3ad9f68af22c045b8343"
+    }
+  ]
+}

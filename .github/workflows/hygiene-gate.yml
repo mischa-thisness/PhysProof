@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   lean-hygiene:
-    name: Blocking Lean Hygiene & Vendor Audit (Zero Secrets / Zero Lean Elab)
+    name: Blocking Lean Hygiene, Vendor Audit, Immutable-Path & Pin Gate (Zero Secrets / Zero Lean Elab)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -33,6 +33,14 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      - name: Checkout physproof-forge Gate-0 guard (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: mischa-thisness/physproof-forge
+          path: _physproof_forge
+          fetch-depth: 1
+          persist-credentials: false
+
       - name: Setup Python 3.12
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -44,21 +52,53 @@ jobs:
       - name: Validate formalization.yaml (v0.4 schema)
         run: check-jsonschema --schemafile _physproof_live/scripts/formalization.schema.json formalization.yaml
 
-      - name: Run blocking Lean 4 hygiene & vendor audit gate
+      - name: Run blocking Lean 4 hygiene, vendor audit & branch-agnostic immutable-path gate
         env:
           EVENT_NAME: ${{ github.event_name }}
           HEAD_REF: ${{ github.head_ref }}
+          PR_ACTOR: ${{ github.event.pull_request.user.login }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           EXTRA_ARGS=()
-          if [ "$EVENT_NAME" = "pull_request" ] && [[ "$HEAD_REF" == rsi/auto/* ]]; then
+          ENFORCE_IMMUTABLE=0
+          ALLOWLIST_MODE="none"
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            ENFORCE_IMMUTABLE=1
+            # Human CODEOWNERS override permitted ONLY for repo owner on non-rsi/auto/* PRs with explicit `tcb-override` label.
+            if [[ "$HEAD_REF" != rsi/auto/* ]] && [ "$PR_ACTOR" = "mischa-thisness" ] && [[ ",$PR_LABELS," == *",tcb-override,"* ]]; then
+              echo "CODEOWNERS human tcb-override active for non-autonomous PR by $PR_ACTOR."
+              ENFORCE_IMMUTABLE=0
+            fi
+            if [[ "$HEAD_REF" == rsi/auto/wave2-* ]]; then
+              ALLOWLIST_MODE="theory-certs"
+            fi
+          fi
+
+          if [ "$ENFORCE_IMMUTABLE" -eq 1 ]; then
             mapfile -t CHANGED < <(git diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA")
             if [ "${#CHANGED[@]}" -gt 0 ]; then
               EXTRA_ARGS=(--check-immutable-paths "${CHANGED[@]}")
+              python _physproof_forge/guards/rsi_guard.py check-paths \
+                --repo . \
+                --allowlist "$ALLOWLIST_MODE" \
+                --files "${CHANGED[@]}"
             fi
           fi
+
           python _physproof_live/scripts/check_lean_hygiene.py \
             --physproof-dir . \
             --vendor-audit \
             "${EXTRA_ARGS[@]}"
+
+      - name: Verify transitive dependency-cone statement_and_defs_sha256 pins (CNL-20261208-2E61 G0-Sec)
+        run: |
+          if [ -d PhysProof/Validation/pins ] && compgen -G "PhysProof/Validation/pins/*.pin.json" > /dev/null; then
+            python _physproof_forge/guards/rsi_guard.py verify-pin \
+              --repo . \
+              --pins-dir PhysProof/Validation/pins
+          else
+            echo "ERROR: PhysProof/Validation/pins/*.pin.json missing — Gate G0-Sec requires active pin coverage." >&2
+            exit 1
+          fi

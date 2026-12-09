@@ -1,0 +1,116 @@
+{
+  "schema": "physproof-rsi-pin/v2",
+  "file": "PhysProof/Targets/TheoryCerts/Mvw2Pilot/Cert.lean",
+  "decl": "PhysProof.TheoryCerts.Mvw2Pilot.cert_bundle_all_controls_pass",
+  "kind": "theorem",
+  "statement_sha256": "5d626a5ec97f0ab8a06747c3f896ee39a971c71d0d98e84c3110bd6840522b98",
+  "statement_and_defs_sha256": "13a2d6d1947014d095d2aca4b8dc109200a04063a316f597c1dd472a354a395e",
+  "cone_size": 17,
+  "anonymous_instances_hashed": 0,
+  "syntax_decls_hashed": 1,
+  "modules_scanned": 4,
+  "cone": [
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "structure",
+      "name": "PhysProof.TheoryCerts.PositivitySpec",
+      "sha256": "a7861ec3fe0d39afdaf48fe8f5126ad45a745928642ab1210827155ec1c57de6"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "structure",
+      "name": "PhysProof.TheoryCerts.ScaledMeasurement",
+      "sha256": "a2447989d45493118e48f9b2311aa9e4abd7458107c4b5018961839909d088ba"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "structure",
+      "name": "PhysProof.TheoryCerts.TheoryCertContract",
+      "sha256": "ffcd5e4da0f06398e8307a573fe2a5c589d501c38ebc5f6dc76aebbbe979428b"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "structure",
+      "name": "PhysProof.TheoryCerts.WeylFermionSpec",
+      "sha256": "e7c3cd52ca567c8b9a8bba9137111e61c75fb36007c35e8fa428978d35de89f9"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.checkAnomalies",
+      "sha256": "56d24fdefe9424849b335d70616c40c581e3dd73581c03822986a25a055144c4"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.checkContract",
+      "sha256": "7a9f80f5d7a6253f4d02b80f7ace6b6bb4a2209394d40b43f59e6a6ea0abf217"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.checkPositivity",
+      "sha256": "02deb94b9efee8212911ad105960dce0b8ee121e10d2a55ad506ce77fd0caa8b"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.cubicHyperchargeSum",
+      "sha256": "4bd61bd795f6ed84b8a45a24cbfdb126dc7654d24484bb7c6358a7c5c81a0784"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.gravAnomalySum",
+      "sha256": "8db59f046d5bddfe1f71157abc1e81b53af1aabb6237752c1b555476b034a01b"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.pdg2026Nnu1e4",
+      "sha256": "b79323fd40b7b77c2e7181613af8f8908f06f43f8366c922432a99fac7687ee2"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.su2DoubletCount",
+      "sha256": "baf8ecfd380751885a7befeb14ce60d81cdf2a7f898cac21d9e53aea4706e3d0"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.su2SqU1AnomalySum",
+      "sha256": "ba7a35ab3519ef773d2a92077ef80ae01be81e1e909b0d608423766ea7d22b34"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.su3SqU1AnomalySum",
+      "sha256": "f1e3d68675b8cff1da29872738efa40dc5943e9cdbffed7cc092f81ccac54ee6"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.sumInt",
+      "sha256": "35c5afd75b0c62c5487702fb1008357ad65c67ab1b3f90d2214dea37bea2fa74"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.within1Sigma",
+      "sha256": "8482cc1eef3fd43956b1d37e87e0e763f69fc2a2219c93ba4381687fe78fa4b8"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.wp25MuonResidual1e12",
+      "sha256": "7f277274f575425b3d766f9b2facc0ae157b6228ca162bcf8a69535b6a2e18ca"
+    },
+    {
+      "file": "PhysProof/Util/AssertPureKernel.lean",
+      "kind": "elab",
+      "name": "__syntax_elab#1",
+      "sha256": "9a2460859880f6a0825707b752cf53c598042dd58cc620479ec8bb66dafd6d00"
+    }
+  ]
+}

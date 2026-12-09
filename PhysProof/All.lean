@@ -1228,6 +1228,8 @@ import PhysProof.Targets.PregeometryTarget
 import PhysProof.Targets.RiemannHypothesis
 import PhysProof.Targets.SpectralGapHierarchy
 import PhysProof.Targets.SpectralGapUndecidability
+import PhysProof.Targets.TheoryCerts.Contract
+import PhysProof.Targets.TheoryCerts.Mvw2Pilot.Cert
 import PhysProof.Targets.YangMillsMassGap
 import PhysProof.ThirdParty.DeepMind.AQFTDHR.CategoryEquiv
 import PhysProof.ThirdParty.DeepMind.AQFTDHR.Cocycle
