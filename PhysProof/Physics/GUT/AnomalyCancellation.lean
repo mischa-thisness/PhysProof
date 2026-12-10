@@ -487,12 +487,22 @@ theorem gravitational_anomaly_cancels :
     norm_num at h1
 
 theorem gravitational_anomaly_cancels' :
-    (↑(colorDim .quarkDoubletL) * ↑(weakIsospinDim .quarkDoubletL) * hypercharge .quarkDoubletL) +
-    (↑(colorDim .upQuarkR) * ↑(weakIsospinDim .upQuarkR) * hypercharge .upQuarkR) +
+    (↑(colorDim .quarkDoubletL) * ↑(weakIsospinDim .quarkDoubletL) * hypercharge .quarkDoubletL) -
+    (↑(colorDim .upQuarkR) * ↑(weakIsospinDim .upQuarkR) * hypercharge .upQuarkR) -
     (↑(colorDim .downQuarkR) * ↑(weakIsospinDim .downQuarkR) * hypercharge .downQuarkR) +
-    (↑(colorDim .leptonDoubletL) * ↑(weakIsospinDim .leptonDoubletL) * hypercharge .leptonDoubletL) +
-    (↑(colorDim .electronR) * ↑(weakIsospinDim .electronR) * hypercharge .electronR) +
+    (↑(colorDim .leptonDoubletL) * ↑(weakIsospinDim .leptonDoubletL) * hypercharge .leptonDoubletL) -
+    (↑(colorDim .electronR) * ↑(weakIsospinDim .electronR) * hypercharge .electronR) -
     (↑(colorDim .neutrinoR) * ↑(weakIsospinDim .neutrinoR) * hypercharge .neutrinoR) = 0 := by
+  simp [colorDim, weakIsospinDim, hypercharge]
+  norm_num
+
+theorem cubic_hypercharge_cancels_sm :
+    (↑(colorDim .quarkDoubletL) * ↑(weakIsospinDim .quarkDoubletL) * (hypercharge .quarkDoubletL) ^ 3) -
+    (↑(colorDim .upQuarkR) * ↑(weakIsospinDim .upQuarkR) * (hypercharge .upQuarkR) ^ 3) -
+    (↑(colorDim .downQuarkR) * ↑(weakIsospinDim .downQuarkR) * (hypercharge .downQuarkR) ^ 3) +
+    (↑(colorDim .leptonDoubletL) * ↑(weakIsospinDim .leptonDoubletL) * (hypercharge .leptonDoubletL) ^ 3) -
+    (↑(colorDim .electronR) * ↑(weakIsospinDim .electronR) * (hypercharge .electronR) ^ 3) -
+    (↑(colorDim .neutrinoR) * ↑(weakIsospinDim .neutrinoR) * (hypercharge .neutrinoR) ^ 3) = 0 := by
   simp [colorDim, weakIsospinDim, hypercharge]
   norm_num
 

@@ -240,7 +240,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
 
 /--
-error: -- Found 28 errors in 63722 declarations (plus 49914 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 28 errors in 63777 declarations (plus 49971 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -325,7 +325,8 @@ This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
 assert_axiom_retired "PhysProof.spectralPVM_exists_axiom"
 
 assert_axiom_retired "PhysProof.freeScalarField_locality_axiom"
-assert_axiom_retired "freeScalarField_locality_axiom"
+assert_axiom_retired "PhysProof.Pregeometry.MyrheimMeyer2dHolds.placeholder"
+assert_axiom_retired "PhysProof.Spin10SpinorAnomalyFreeHolds.placeholder"
 
 assert_axiom_retired "PhysProof.clebschGordan_equivariant_iso_inhabited_axiom"
 assert_axiom_retired "PhysProof.baez_huerta_commutative_axiom"
@@ -418,13 +419,14 @@ PhysProof.horizontalLift_exists_unconditional: unused hp₀
 PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional: unused _e_sq, _he
 PhysProof.latticeGapSurvivesContinuumLimit_unconditional: unused _G
 PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
-13 of 78 _unconditional theorems flagged
+13 of 79 _unconditional theorems flagged
 -/
 #guard_msgs (whitespace := lax) in
 #probe_unconditional
 
 assert_live_axiom_inventory_matches_env
 assert_vendored_axiom_inventory_matches_env
+assert_vendored_elliptic_pde_zero_sorry
 assert_native_axioms_confined
 assert_nolint_and_underscore_hyps_confined
 
@@ -596,6 +598,13 @@ assert_pure_kernel PhysProof.CyclicUniverse.roth_recurrence_norm_lower_bound
 assert_pure_kernel PhysProof.CyclicUniverse.roth_recurrence_time_lower_bound
 assert_pure_kernel PhysProof.CyclicUniverse.algebraic_energy_ratio_irrationalityExponent_eq_two
 assert_pure_kernel PhysProof.CyclicUniverse.cbrt_two_recurrence_roth_lower_bound
+assert_pure_kernel PhysProof.TheoryCerts.chiralColorTriplet_anomaly_rejected
+assert_pure_kernel PhysProof.TheoryCerts.UvZPrimeLeptoquark.candidate_uv_matching_ok
+assert_pure_kernel PhysProof.Metatheory.TheoremIsoHash.pisoNorm_nonhead_ex_premise_witness
+assert_pure_kernel PhysProof.cubic_hypercharge_cancels_sm
+assert_pure_kernel PhysProof.CyclicUniverse.ProjectiveCoarsegraining.SQB_nonneg_unconditional
+assert_pure_kernel PhysProof.CyclicUniverse.quantum_cyclic_universe_periodic_in_bb_window
+assert_pure_kernel PhysProof.katrin_2025_90cl_band_interval_eq
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)

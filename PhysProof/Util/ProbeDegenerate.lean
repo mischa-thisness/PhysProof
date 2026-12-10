@@ -102,8 +102,9 @@ elab "assert_not_degenerate " n:ident : command => do
 namespace PhysProof.ProbeDegenerate
 
 def isUnconditionalName (env : Environment) (n : Name) : Bool :=
-  PhysProof.ProjectScope.isPhysProofModuleDecl env n && !n.isInternalDetail &&
-    match n with
+  let u := privateToUserName n
+  PhysProof.ProjectScope.isPhysProofModuleDecl env n && !u.isInternalDetail &&
+    match u with
     | .str _ s => s.endsWith "_unconditional"
     | _ => false
 

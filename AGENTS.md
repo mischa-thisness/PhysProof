@@ -1,6 +1,6 @@
 # PhysProof — Agent Context & Live-Streaming Charter
 
-Standalone Lean 4 (`leanprover/lean4:v4.36.0`) + Mathlib + TauCeti formalization of mathematical physics, quantum information, operator theory, and computational metatheory (Layer 6 of the 3-repo stack: `PhysProof` L6 ↔ [`physproof-system`](https://github.com/mischa-thisness/physproof-system) L1–L4 zero-Mathlib core ↔ [`physproof-live`](https://github.com/mischa-thisness/physproof-live) L5/L7).
+Standalone Lean 4 (`leanprover/lean4:v4.36.0`) + Mathlib + TauCeti formalization of mathematical physics, quantum information, operator theory, and computational metatheory (Layer 6 of the 4-repo stack: `PhysProof` L6 ↔ [`physproof-system`](https://github.com/mischa-thisness/physproof-system) L1–L4 zero-Mathlib core ↔ [`physproof-forge`](https://github.com/mischa-thisness/physproof-forge) L6.5 off-kernel synthesis & Gate-0 guards ↔ [`physproof-live`](https://github.com/mischa-thisness/physproof-live) L5/L7).
 
 - **Public Repo (CC0-1.0):** `https://github.com/mischa-thisness/PhysProof` · **Trust Contract:** [`TRUST.md`](TRUST.md) · **Live Observatory:** `https://physproof.thisness.us/`
 - **Validation Entrypoints:** `formalization.yaml` (v0.4), `references.bib`, `PhysProof/Linter.lean` (`6` `@[env_linter]`s), `PhysProof/Validation/RootGates.lean` (`7` zero-error root linters + `1` pinned-baseline `unusedPhysicsHyp` + axiom/sorry/tag/omnibus gates), `HeadlineScopeLedger.lean`, `TagRegistry.lean` (`PP-XXXX` + `0F5X`), `PermanentSorryRegistry.lean`, `Omnibus.lean`.

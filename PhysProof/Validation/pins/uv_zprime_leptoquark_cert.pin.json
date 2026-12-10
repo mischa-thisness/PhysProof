@@ -4,8 +4,8 @@
   "decl": "PhysProof.TheoryCerts.UvZPrimeLeptoquark.cert_bundle_all_controls_pass",
   "kind": "theorem",
   "statement_sha256": "5d626a5ec97f0ab8a06747c3f896ee39a971c71d0d98e84c3110bd6840522b98",
-  "statement_and_defs_sha256": "90caa35ee73570937b6abe191e9aec28d28920713b60f7c273292f6154089b9e",
-  "cone_size": 17,
+  "statement_and_defs_sha256": "26389bfd68d6bfe1c36b92d704e80e52bff74114e5db6e9befade694a3ebe98a",
+  "cone_size": 35,
   "anonymous_instances_hashed": 0,
   "syntax_decls_hashed": 1,
   "modules_scanned": 4,
@@ -31,14 +31,20 @@
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
       "kind": "structure",
+      "name": "PhysProof.TheoryCerts.VerifiedTheoryBundle",
+      "sha256": "3719794a8e21f53042f6a86f862be8d34870df076e621eb44d5bbe47894c6b08"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "structure",
       "name": "PhysProof.TheoryCerts.WeylFermionSpec",
-      "sha256": "e7c3cd52ca567c8b9a8bba9137111e61c75fb36007c35e8fa428978d35de89f9"
+      "sha256": "8c2b51d730f2b159c293d68dbff4fa4face19494594c4ce16d73d877ede8547a"
     },
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
       "kind": "def",
       "name": "PhysProof.TheoryCerts.checkAnomalies",
-      "sha256": "56d24fdefe9424849b335d70616c40c581e3dd73581c03822986a25a055144c4"
+      "sha256": "9b076545c02feb78be6c8771bb44a8081fe29598262dc1ac428aba6d9d73d1d2"
     },
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
@@ -56,13 +62,25 @@
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
       "kind": "def",
       "name": "PhysProof.TheoryCerts.cubicHyperchargeSum",
-      "sha256": "4bd61bd795f6ed84b8a45a24cbfdb126dc7654d24484bb7c6358a7c5c81a0784"
+      "sha256": "84b77883d3981186329ad86e53aa330fe83adb129523e2381f7e988de6f9f7c1"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.cubicU1PrimeSum",
+      "sha256": "7b7caacbe7a76769c8f8565266e7a5b31c6401fccbb7928b991319b7cfa956c2"
     },
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
       "kind": "def",
       "name": "PhysProof.TheoryCerts.gravAnomalySum",
-      "sha256": "8db59f046d5bddfe1f71157abc1e81b53af1aabb6237752c1b555476b034a01b"
+      "sha256": "8bfbdd8e482f2aeabfba5302993c6b197719c5ac51284d52759e42f8fc1967c9"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.gravU1PrimeSum",
+      "sha256": "7fbe90ded46ff520c3075c849e459fdbae89f4e8faf5af698e8f32e849517a44"
     },
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
@@ -74,25 +92,73 @@
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
       "kind": "def",
       "name": "PhysProof.TheoryCerts.su2DoubletCount",
-      "sha256": "baf8ecfd380751885a7befeb14ce60d81cdf2a7f898cac21d9e53aea4706e3d0"
+      "sha256": "06cd34e9c8c08076b75d0688e033b4c2ba9bb06cc405e56ea9b7065ed679ee70"
     },
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
       "kind": "def",
       "name": "PhysProof.TheoryCerts.su2SqU1AnomalySum",
-      "sha256": "ba7a35ab3519ef773d2a92077ef80ae01be81e1e909b0d608423766ea7d22b34"
+      "sha256": "badd420a56ec8ed56af56aec69c16bf5b5745d242e80a9c7551f992c8353ecdc"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.su2SqU1PrimeSum",
+      "sha256": "2c63e1929541094567a289f47c130c70985a5692759212ef2f7549ed7f5ae90b"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.su3CubicAnomalySum",
+      "sha256": "089b95fd9f22e32a002a84137a97dce27bf3141744a24f9fee90adbb186eaaaa"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.su3CubicCoeff",
+      "sha256": "3d5d1d126693ad59e3fd7607439630ae5b4f149a8560896c736e58c06f1fead0"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.su3DimOf",
+      "sha256": "108bb6b041cfd30ab4279b408f65dcd9fc45f35536dd1fd87716d5afb3def058"
     },
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
       "kind": "def",
       "name": "PhysProof.TheoryCerts.su3SqU1AnomalySum",
-      "sha256": "f1e3d68675b8cff1da29872738efa40dc5943e9cdbffed7cc092f81ccac54ee6"
+      "sha256": "168c4a8a02ee652af11913e3b9ebd53f47a94b382017b148c9d906a2cc1fbcfe"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.su3SqU1PrimeSum",
+      "sha256": "fa134d02d1c460e4caf5403ebd913b5e584672e0d2e2cb7b133ace49841c5a5f"
     },
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
       "kind": "def",
       "name": "PhysProof.TheoryCerts.sumInt",
       "sha256": "35c5afd75b0c62c5487702fb1008357ad65c67ab1b3f90d2214dea37bea2fa74"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.u1YSqU1PrimeSum",
+      "sha256": "72962205ad2164c69d16c7094bcce1a856007866159ebddea8cc9603dc6c612f"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.u1YU1PrimeSqSum",
+      "sha256": "67592b7199ba7840d2beeaebddb3c5031cd24e97c1fef7fd3b645a5c5db065f9"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.validFermionIrrep",
+      "sha256": "f24c8f003e279ccfa6db6c3ccaeec946534bbbd55ef2a659429d4a56bffd0a60"
     },
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
@@ -107,10 +173,52 @@
       "sha256": "7f277274f575425b3d766f9b2facc0ae157b6228ca162bcf8a69535b6a2e18ca"
     },
     {
+      "file": "PhysProof/Targets/TheoryCerts/UvZPrimeLeptoquark/Cert.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.UvZPrimeLeptoquark.candidateSpec",
+      "sha256": "4c8a895ba546d1f84466d2e8dc772b951b8615ec63ca7eaee7830c23a85cedc2"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/UvZPrimeLeptoquark/Cert.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.UvZPrimeLeptoquark.mutantAnomalousU1Gauge",
+      "sha256": "4eec1590d7e72d858da734650822ece2216b179420d650756b6a9b2d09c42038"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/UvZPrimeLeptoquark/Cert.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.UvZPrimeLeptoquark.mutantLightDiracNuRNnu",
+      "sha256": "cdd4830be351d3c964ee2f9af1a7cddf598c8e1d73659457aebeb589b305f064"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/UvZPrimeLeptoquark/Cert.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.UvZPrimeLeptoquark.mutantLightLmuLtauWp20",
+      "sha256": "9ae0cb1ec13a770d8a77ce57b331179b714f484bd878b55fabcc315f69caaeff"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/UvZPrimeLeptoquark/Cert.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.UvZPrimeLeptoquark.mutantPositivityNegativeCoupling",
+      "sha256": "70b562e536457e3b86fa3aaaeef7791d51b8f141ab0e24e038913a57db50e863"
+    },
+    {
+      "file": "PhysProof/Targets/TheoryCerts/UvZPrimeLeptoquark/Cert.lean",
+      "kind": "def",
+      "name": "PhysProof.TheoryCerts.UvZPrimeLeptoquark.verifiedBundle",
+      "sha256": "8bacab3d7d504ad143988272e0e65e9bced127054b0db855534591e8fef328d5"
+    },
+    {
       "file": "PhysProof/Util/AssertPureKernel.lean",
       "kind": "elab",
       "name": "__syntax_elab#1",
       "sha256": "9a2460859880f6a0825707b752cf53c598042dd58cc620479ec8bb66dafd6d00"
+    },
+    {
+      "file": "PhysProof/Util/ProjectScope.lean",
+      "kind": "def",
+      "name": "PhysProof.ProjectScope.standardAxioms",
+      "sha256": "1766e7a0f3418fe71f0a2b8fe639af0a49911bd32dc9734db8903dc7b0f71e2e"
     }
   ]
 }

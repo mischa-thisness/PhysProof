@@ -191,6 +191,10 @@ private def checkVacuousConclusion (declName : Name) : MetaM (Option MessageData
         pure (← withReducible (whnf ty)).isProp
       if returnsProp then
         return ← lambdaTelescope val.value fun _ body => do
+          let br ← withReducible (whnf body)
+          if let some (_, lhs, rhs) := br.consumeMData.eq? then
+            if lhs == rhs then
+              return some m!"Prop definition has reflexive tautology `a = a` body — predicate holds vacuously."
           if ← isTrueExpr body then
             return some m!"Prop definition has body `True` — predicate holds vacuously."
           if ← hasTrueExistsBodyAux true body then
@@ -283,9 +287,9 @@ public def constReachesSorryAx (env : Environment) (n : Name) : Bool :=
   Id.run ((constReachesSorry env n).run' {})
 
 private def checkSorryInDef (declName : Name) : MetaM (Option MessageData) := do
-  unless isPhysProofDecl (← getEnv) declName do return none
-  if ← Batteries.Tactic.Lint.isAutoDecl declName then return none
   let env ← getEnv
+  unless isPhysProofDecl env declName do return none
+  if PhysProof.ProjectScope.isCompilerInternalAux env declName then return none
   let info ← getConstInfo declName
   match info with
   | .defnInfo val =>
@@ -294,6 +298,19 @@ private def checkSorryInDef (declName : Name) : MetaM (Option MessageData) := do
         theorem or definition it uses) — this creates silent axiom contagion. \
         Downstream code inheriting this value gets an invisible sorry dependency. \
         Consider using `axiom` or `opaque` instead, or add `@[nolint sorryInDef]` if this is a known placeholder."
+    return none
+  | .opaqueInfo val =>
+    if exprReachesSorry env val.type || exprReachesSorry env val.value then
+      return some m!"opaque declaration rests on `sorry` (in its type or value) — \
+        this creates silent axiom contagion invisible to theorem sorry counts."
+    return none
+  | .inductInfo val =>
+    if exprReachesSorry env val.type then
+      return some m!"inductive/structure header rests on `sorry`."
+    return none
+  | .ctorInfo val =>
+    if exprReachesSorry env val.type then
+      return some m!"constructor field type rests on `sorry`."
     return none
   | _ => return none
 
@@ -436,13 +453,30 @@ run_elab do
   unless (badParams good.toArray).isEmpty do
     throwError "Legacy universe gate rejected a universe paired with a good parameter"
 
+private partial def sortLevelHasBump : Level → Bool
+  | .zero => false
+  | .param _ | .mvar _ => false
+  | .succ inner => inner != .zero && !(match inner with | .param _ => true | _ => false) &&
+      (inner.getOffset ≥ 1 || sortLevelHasBump inner)
+  | .max a b | .imax a b => sortLevelHasBump a || sortLevelHasBump b
+
+private partial def exprHasUniverseBumpWitness (concl : Expr) : MetaM Bool := do
+  let cr ← withReducible (whnf concl)
+  if let some (dom, pred) := cr.app2? ``Exists then
+    let domWhnf ← whnf dom
+    if let .sort v := domWhnf then
+      if (!v.isZero && v.getOffset ≥ 2) || sortLevelHasBump v then
+        return true
+    let pred ← if pred.isLambda then pure pred else withReducible (whnf pred)
+    if pred.isLambda then
+      return ← lambdaTelescope pred fun _ body => exprHasUniverseBumpWitness body
+  if let some (lhs, rhs) := cr.app2? ``And then
+    if ← exprHasUniverseBumpWitness lhs then return true
+    return ← exprHasUniverseBumpWitness rhs
+  return false
+
 private def hasUniverseBumpTypeWitness (ty : Expr) : MetaM Bool := do
-  forallTelescopeSafe ty fun _ concl => do
-    if let some (dom, _) := concl.app2? ``Exists then
-      let domWhnf ← whnf dom
-      if let .sort v := domWhnf then
-        return !v.isZero && v.getOffset ≥ 2
-    return false
+  forallTelescopeSafe ty fun _ concl => exprHasUniverseBumpWitness concl
 
 run_elab do
   let u := Level.param `u
@@ -457,6 +491,11 @@ run_elab do
   let valueExists ← Lean.Elab.Term.elabType (← `(∃ (n : Nat), n = n))
   if ← hasUniverseBumpTypeWitness valueExists then
     throwError "universeBumpWitness falsely flagged value existential `∃ (n : Nat), n = n`"
+  let nestedBumped :=
+    mkApp2 (mkConst ``Exists [1, .succ (.succ (.succ u))]) (mkConst ``Nat)
+      (Expr.lam `n (mkConst ``Nat) bumpedExists .default)
+  unless ← hasUniverseBumpTypeWitness nestedBumped do
+    throwError "universeBumpWitness missed 2nd-binder `∃ (n : Nat) (T : Type (u + 1)), ...`"
 
 /-- Linter that flags existential quantifications over bumped type universes
 (`∃ (T : Type (u + 1)), ...`), the specification hazard caught in Stacks Tag 0780.
@@ -682,30 +721,33 @@ public def findUnusedExplicitPropHyps (ty val : Expr) : MetaM (Array Name) := do
   if val.hasSorry then return #[]
   let k := ty.getNumHeadForalls
   let tyBinders := headForallBinders ty k
-  lambdaBoundedTelescopePastLets val k #[] fun xs body => do
-    let concl ← instantiateForall ty xs
-    let dead := hasDeadBinding body
-    let essBody := if dead then collectEssentialFVars body else {}
-    let mut unused : Array Name := #[]
-    for i in [:xs.size] do
-      let (bn, bi) := tyBinders[i]!
-      let cleanName := bn.eraseMacroScopes
-      if bi.isExplicit && !bn.hasMacroScopes && !cleanName.isAnonymous &&
-          !cleanName.toString.startsWith "_" then
-        let x := xs[i]!
-        let decl ← x.fvarId!.getDecl
-        if ← isProp decl.type then
-          let usedInBody :=
-            (if dead then essBody.contains x.fvarId! else body.containsFVar x.fvarId!) ||
-            usedEssentially concl x.fvarId!
-          let mut usedInLaterBinder := false
-          for j in [i + 1 : xs.size] do
-            let laterDecl ← xs[j]!.fvarId!.getDecl
-            if usedEssentially laterDecl.type x.fvarId! then
-              usedInLaterBinder := true
-          if !usedInBody && !usedInLaterBinder then
-            unused := unused.push cleanName
-    return unused
+  lambdaBoundedTelescopePastLets val k #[] fun xs0 body0 => do
+    let remTy ← instantiateForall ty xs0
+    forallBoundedTelescope remTy (some (k - xs0.size)) fun xsRem concl => do
+      let xs := xs0 ++ xsRem
+      let body := if xsRem.isEmpty then body0 else mkAppN body0 xsRem
+      let dead := hasDeadBinding body
+      let essBody := if dead then collectEssentialFVars body else {}
+      let mut unused : Array Name := #[]
+      for i in [:xs.size] do
+        let (bn, bi) := tyBinders[i]!
+        let cleanName := bn.eraseMacroScopes
+        if bi.isExplicit && !bn.hasMacroScopes && !cleanName.isAnonymous &&
+            !cleanName.toString.startsWith "_" then
+          let x := xs[i]!
+          let decl ← x.fvarId!.getDecl
+          if ← isProp decl.type then
+            let usedInBody :=
+              (if dead then essBody.contains x.fvarId! else body.containsFVar x.fvarId!) ||
+              usedEssentially concl x.fvarId!
+            let mut usedInLaterBinder := false
+            for j in [i + 1 : xs.size] do
+              let laterDecl ← xs[j]!.fvarId!.getDecl
+              if usedEssentially laterDecl.type x.fvarId! then
+                usedInLaterBinder := true
+            if !usedInBody && !usedInLaterBinder then
+              unused := unused.push cleanName
+      return unused
 
 run_elab do
   let unusedTerm ← withLocalDeclD `n (mkConst ``Nat) fun n => do
@@ -874,8 +916,7 @@ public def pinnedNolintDecls : Array (String × Array String) := #[
   ("PhysProof.ThirdParty.DeepMind.Lean4Lean.VExpr.closedN_const", #["vacuousDecl"]),
   ("PhysProof.ThirdParty.DeepMind.Lean4Lean.VExpr.closedN_sort", #["vacuousDecl"]),
   ("PhysProof.ThirdParty.DeepMind.Lean4Lean.VLevel.wf_zero", #["vacuousDecl"]),
-  ("PhysProof.bf_tape_is_CA_configuration", #["synTaut"]),
-  ("PhysProof.transferMatrix", #["sorryInDef"])
+  ("PhysProof.bf_tape_is_CA_configuration", #["synTaut"])
 ]
 
 public def pinnedUnusedAnonPropHypDecls : Array String := #[

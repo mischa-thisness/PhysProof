@@ -169,6 +169,77 @@ example (D : ℕ) (α : Fin D → ℂ) (E : Fin D → ℝ) (t : ℝ) :
     SQB (fineCoarsegraining D) α E t = 0 :=
   SQB_zero_of_minimal _ α E t (fun _ => rfl)
 
+structure ProjectiveCoarsegraining (D m : ℕ) extends Coarsegraining D m where
+  idem : ∀ a, M a * M a = M a
+  dim_eq_trace : ∀ a, (dim a : ℂ) = Matrix.trace (M a)
+
+noncomputable def trivialProjectiveCoarsegraining (D : ℕ) : ProjectiveCoarsegraining D 1 where
+  toCoarsegraining := trivialCoarsegraining D
+  idem := fun _ => Matrix.one_mul 1
+  dim_eq_trace := fun _ => by simp [trivialCoarsegraining, Matrix.trace]
+
+noncomputable def fineProjectiveCoarsegraining (D : ℕ) : ProjectiveCoarsegraining D D where
+  toCoarsegraining := fineCoarsegraining D
+  idem := fun a => by
+    ext i j
+    simp only [fineCoarsegraining, Matrix.mul_apply, Matrix.single_apply]
+    rw [Finset.sum_eq_single a]
+    · by_cases hi : a = i <;> by_cases hj : a = j <;> simp [hi, hj]
+    · intro k _ hk
+      have hne : ¬(a = k) := Ne.symm hk
+      simp [hne]
+    · intro ha
+      exact absurd (Finset.mem_univ a) ha
+  dim_eq_trace := fun a => by
+    simp only [fineCoarsegraining, Matrix.trace, Matrix.diag, Matrix.single_apply, Nat.cast_one]
+    rw [Finset.sum_eq_single a]
+    · simp
+    · intro k _ hk
+      have hne2 : a ≠ k := Ne.symm hk
+      simp [hne2]
+    · intro ha
+      exact absurd (Finset.mem_univ a) ha
+
+theorem qform_idem_nonneg (C : ProjectiveCoarsegraining D m) (a : Fin m) (v : Fin D → ℂ) :
+    0 ≤ (qform (C.M a) v).re := by
+  have hidem : C.M a = C.M a * C.M a := (C.idem a).symm
+  have hrew : qform (C.M a) v =
+      ∑ k : Fin D, ((starRingEnd ℂ) (∑ i : Fin D, C.M a k i * v i)) *
+        (∑ j : Fin D, C.M a k j * v j) := by
+    calc qform (C.M a) v
+        = ∑ i : Fin D, ∑ j : Fin D, (starRingEnd ℂ) (v i) * (C.M a * C.M a) i j * v j := by
+            unfold qform; rw [← hidem]
+      _ = ∑ i : Fin D, ∑ j : Fin D, ∑ k : Fin D,
+            (starRingEnd ℂ) (v i) * (C.M a i k * C.M a k j) * v j := by
+            simp_rw [Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul]
+      _ = ∑ k : Fin D, ∑ i : Fin D, ∑ j : Fin D,
+            (starRingEnd ℂ) (v i) * (C.M a i k * C.M a k j) * v j := by
+            rw [Finset.sum_congr rfl (fun i _ => Finset.sum_comm)]
+            exact Finset.sum_comm
+      _ = ∑ k : Fin D, ((starRingEnd ℂ) (∑ i : Fin D, C.M a k i * v i)) *
+            (∑ j : Fin D, C.M a k j * v j) := by
+            refine Finset.sum_congr rfl fun k _ => ?_
+            rw [map_sum, Finset.sum_mul]
+            refine Finset.sum_congr rfl fun i _ => ?_
+            rw [map_mul, Finset.mul_sum]
+            refine Finset.sum_congr rfl fun j _ => ?_
+            rw [C.herm a k i]
+            ring
+  rw [hrew, Complex.re_sum]
+  refine Finset.sum_nonneg fun k _ => ?_
+  rw [mul_comm, Complex.mul_conj, Complex.ofReal_re]
+  exact Complex.normSq_nonneg _
+
+theorem ProjectiveCoarsegraining.pa_nonneg (C : ProjectiveCoarsegraining D m)
+    (α : Fin D → ℂ) (E : Fin D → ℝ) (a : Fin m) (t : ℝ) :
+    0 ≤ pa C.toCoarsegraining α E a t :=
+  qform_idem_nonneg C a (psi α E t)
+
+theorem ProjectiveCoarsegraining.SQB_nonneg_unconditional (C : ProjectiveCoarsegraining D m)
+    (α : Fin D → ℂ) (E : Fin D → ℝ) (t : ℝ) :
+    0 ≤ SQB C.toCoarsegraining α E t :=
+  SQB_nonneg C.toCoarsegraining α E t (fun a => C.pa_nonneg α E a t)
+
 end CyclicUniverse
 end PhysProof
 
@@ -181,4 +252,8 @@ assert_no_sorry CyclicUniverse.SQB_periodic
 assert_no_sorry CyclicUniverse.SQB_nonneg
 assert_no_sorry CyclicUniverse.SQB_zero_of_minimal
 assert_no_sorry CyclicUniverse.SQB_zero_of_concentrated
+assert_no_sorry CyclicUniverse.qform_idem_nonneg
+assert_no_sorry CyclicUniverse.ProjectiveCoarsegraining.SQB_nonneg_unconditional
+assert_pure_kernel CyclicUniverse.qform_idem_nonneg
+assert_pure_kernel CyclicUniverse.ProjectiveCoarsegraining.SQB_nonneg_unconditional
 end PhysProof

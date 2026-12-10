@@ -24,7 +24,7 @@ private partial def constUsesBoth (env : Environment) (a b : Name) (c : Name) :
         if ra && rb then return (ra, rb)
         let ra := ra || d == a
         let rb := rb || d == b
-        if isSourceConst env d && d != a && d != b then
+        if isSourceConst env d then
           let (da, db) ← constUsesBoth env a b d
           return (ra || da, rb || db)
         return (ra, rb)
@@ -50,14 +50,20 @@ private def renderNames (ns : Array Name) (cap : Nat := 20) : String :=
   if ns.size > cap then s!"\n  - {body}\n  … and {ns.size - cap} more"
   else if ns.isEmpty then "" else s!"\n  - {body}"
 
+private def isReportableDefOrOpaque (env : Environment) (n : Name) : Bool :=
+  PhysProof.ProjectScope.isPhysProofModuleDecl env n
+    && !PhysProof.ProjectScope.isCompilerInternalAux env n
+
 def sorryDefCarriers (env : Environment) : Nat × Array Name := Id.run do
   let mut scanned := 0
   let mut out : Array Name := #[]
   for (n, ci) in env.constants.toList do
-    if let .defnInfo _ := ci then
-      if isReportable env n then
+    match ci with
+    | .defnInfo _ | .opaqueInfo _ =>
+      if isReportableDefOrOpaque env n then
         scanned := scanned + 1
         if PhysProof.Linter.constReachesSorryAx env n then out := out.push n
+    | _ => pure ()
   return (scanned, out.qsort Name.lt)
 
 def cooccurrenceCarriers (env : Environment) (a b : Name) : Nat × Array Name := Id.run do

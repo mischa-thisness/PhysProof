@@ -6,44 +6,44 @@ namespace PhysProof.TheoryCerts.Mvw2Pilot
 
 def candidateSpec : TheoryCertContract where
   fermions := [
-    { su3Dim := 3, su2Dim := 2, y6 := 1 },
-    { su3Dim := 3, su2Dim := 1, y6 := (-4) },
-    { su3Dim := 3, su2Dim := 1, y6 := 2 },
-    { su3Dim := 1, su2Dim := 2, y6 := (-3) },
-    { su3Dim := 1, su2Dim := 1, y6 := 6 } ]
+    { su3Rep := 3, su2Dim := 2, y6 := 1 },
+    { su3Rep := (-3), su2Dim := 1, y6 := (-4) },
+    { su3Rep := (-3), su2Dim := 1, y6 := 2 },
+    { su3Rep := 1, su2Dim := 2, y6 := (-3) },
+    { su3Rep := 1, su2Dim := 1, y6 := 6 } ]
   positivity := { cHH := 0, cWWWW := 0, cLL := 0, cHQ := 0 }
   muonDeltaAmu1e12 := 0
   nNu1e4 := 30000
 
 def mutantAnomalousHypercharge : TheoryCertContract where
   fermions := [
-    { su3Dim := 3, su2Dim := 2, y6 := 1 },
-    { su3Dim := 3, su2Dim := 1, y6 := (-4) },
-    { su3Dim := 3, su2Dim := 1, y6 := 2 },
-    { su3Dim := 1, su2Dim := 2, y6 := (-3) },
-    { su3Dim := 1, su2Dim := 1, y6 := 5 } ]
+    { su3Rep := 3, su2Dim := 2, y6 := 1 },
+    { su3Rep := (-3), su2Dim := 1, y6 := (-4) },
+    { su3Rep := (-3), su2Dim := 1, y6 := 2 },
+    { su3Rep := 1, su2Dim := 2, y6 := (-3) },
+    { su3Rep := 1, su2Dim := 1, y6 := 5 } ]
   positivity := { cHH := 1, cWWWW := 1, cLL := 1, cHQ := 0 }
   muonDeltaAmu1e12 := 0
   nNu1e4 := 30000
 
 def mutantPositivitySignFlip : TheoryCertContract where
   fermions := [
-    { su3Dim := 3, su2Dim := 2, y6 := 1 },
-    { su3Dim := 3, su2Dim := 1, y6 := (-4) },
-    { su3Dim := 3, su2Dim := 1, y6 := 2 },
-    { su3Dim := 1, su2Dim := 2, y6 := (-3) },
-    { su3Dim := 1, su2Dim := 1, y6 := 6 } ]
+    { su3Rep := 3, su2Dim := 2, y6 := 1 },
+    { su3Rep := (-3), su2Dim := 1, y6 := (-4) },
+    { su3Rep := (-3), su2Dim := 1, y6 := 2 },
+    { su3Rep := 1, su2Dim := 2, y6 := (-3) },
+    { su3Rep := 1, su2Dim := 1, y6 := 6 } ]
   positivity := { cHH := (-1), cWWWW := 1, cLL := 1, cHQ := 0 }
   muonDeltaAmu1e12 := 0
   nNu1e4 := 30000
 
 def mutantObsoleteWp20BsmShift : TheoryCertContract where
   fermions := [
-    { su3Dim := 3, su2Dim := 2, y6 := 1 },
-    { su3Dim := 3, su2Dim := 1, y6 := (-4) },
-    { su3Dim := 3, su2Dim := 1, y6 := 2 },
-    { su3Dim := 1, su2Dim := 2, y6 := (-3) },
-    { su3Dim := 1, su2Dim := 1, y6 := 6 } ]
+    { su3Rep := 3, su2Dim := 2, y6 := 1 },
+    { su3Rep := (-3), su2Dim := 1, y6 := (-4) },
+    { su3Rep := (-3), su2Dim := 1, y6 := 2 },
+    { su3Rep := 1, su2Dim := 2, y6 := (-3) },
+    { su3Rep := 1, su2Dim := 1, y6 := 6 } ]
   positivity := { cHH := 4, cWWWW := 2, cLL := 4, cHQ := 1 }
   muonDeltaAmu1e12 := 2490
   nNu1e4 := 30000

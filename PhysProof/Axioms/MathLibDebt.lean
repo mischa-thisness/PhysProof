@@ -8,6 +8,7 @@ import PhysProof.Mathlib.IteratedTensor
 import PhysProof.Mathlib.SymMapDescent
 import PhysProof.Util.AssertNotAxiom
 import PhysProof.Util.AssertPureKernel
+import PhysProof.Util.ProjectScope
 
 /-! In-House Build Queue (a.k.a. Mathlib-Debt Registry) — Registry of in-house build-queue axioms (Yang-Mills charter). Name preserved for #print axioms continuity. -/
 
@@ -379,8 +380,8 @@ run_elab do
   let mut retiredStillAxiom : Array Lean.Name := #[]
   for (name, cinfo) in env.constants do
     if let .axiomInfo _ := cinfo then
-      let u := (Lean.privateToUserName? name).getD name
-      if (`PhysProof).isPrefixOf u then
+      if PhysProof.ProjectScope.isPhysProofModuleDecl env name then
+        let u := (Lean.privateToUserName? name).getD name
         let short := match u.eraseMacroScopes with
           | .str (.str _ parent) "placeholder" => s!"{parent}.placeholder"
           | .str (.str _ "IsDefEq") child => s!"IsDefEq.{child}"

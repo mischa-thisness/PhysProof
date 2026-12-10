@@ -1,8 +1,8 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-09T05:08:38Z",
+  "generated_at_utc": "2026-12-10T03:02:05Z",
   "sources": {
-    "references_bib_sha256": "6c9eca11980ce1dafbe765ede1dbe3b4d84ae7d084034c774959fc934b85845f",
+    "references_bib_sha256": "b55f8bd283f31eb5bdfa87f0d9bb91f0fd8c69495bd624480b5a1446e03ec19b",
     "tag_registry_sha256": "f4367e1a2e8250ca274645495698672f5740dd55455a721466ab2d487e8a8d9c",
     "validation_dois_sha256": "daa4ab446d240e4b15da211991b4f2c65ed54e94262d1a1f066e596b61b10c89",
     "validation_doi_count": 186,
@@ -1601,7 +1601,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-09T05:08:38Z",
+      "checked_at_utc": "2026-12-10T03:02:05Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -3011,7 +3011,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-09T05:08:38Z",
+      "checked_at_utc": "2026-12-10T03:02:05Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -9164,7 +9164,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-09T05:08:38Z",
+      "checked_at_utc": "2026-12-10T03:02:05Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -10728,13 +10728,13 @@
         "OpenAIMath2026"
       ],
       "files": [],
-      "source_sha256": "98e3e3b2f0e257e2de9c96980065e0b9bd478fc560dd14c15e6feaa1208a3bc1",
+      "source_sha256": "16c9b138403630450ca67439139fc9130e2ba2f31576b09c525c73e5f1b5e580",
       "status": "manual_primary_source",
       "retracted": false,
       "provider": "manual_exemption",
-      "checked_at_utc": "2026-12-07T04:12:49Z",
+      "checked_at_utc": "2026-12-10T03:02:05Z",
       "resolved": {
-        "title": "openai/math: Lean 4 Formalizations of Research Mathematics",
+        "title": "openai/math: Formalized Mathematics in Lean 4",
         "authors": [
           "OpenAI"
         ],

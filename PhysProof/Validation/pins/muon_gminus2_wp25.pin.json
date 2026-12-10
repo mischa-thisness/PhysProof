@@ -4,10 +4,10 @@
   "decl": "PhysProof.muon_gminus2_wp25_zero_tension_bundle",
   "kind": "theorem",
   "statement_sha256": "f778d64bce98735fa1f2b0dffd26d498ecea7f07948c2afdc96a01385c40c388",
-  "statement_and_defs_sha256": "6ca0857b600a1ab528c98f4151fec242bd871395e5a15d6dca47f9e49fce9f3c",
-  "cone_size": 305,
+  "statement_and_defs_sha256": "741eece4c6ca9642262b89e794b6c04b4fa25e3e0c1e2f26019ddcbe1a146407",
+  "cone_size": 582,
   "anonymous_instances_hashed": 121,
-  "syntax_decls_hashed": 6,
+  "syntax_decls_hashed": 258,
   "modules_scanned": 111,
   "cone": [
     {
@@ -15,6 +15,42 @@
       "kind": "class",
       "name": "PhysProof.CompactSimpleLieGroup",
       "sha256": "cb87104b268d5c71a78779f03594a8bc90cef1e86eb19d1d6003a7a413e5deab"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8FiniteRoots.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.E8FiniteRoots.PairCode",
+      "sha256": "2c4ce256de571eba75140754914b66c4f021eed58f2b7d596adb9af7d4bac72a"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8FiniteRoots.lean",
+      "kind": "def",
+      "name": "PhysProof.E8FiniteRoots.doubledRoots",
+      "sha256": "d16a9434f12dc53e084c0e719059033569ce7c47b7ba85370febcb99e8001f7d"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8FiniteRoots.lean",
+      "kind": "def",
+      "name": "PhysProof.E8FiniteRoots.halfRoots",
+      "sha256": "55d7a6786e635c844b5167f67b6ecc3b5d8a7ec9c4c7d17f03baf05e7b91600e"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8FiniteRoots.lean",
+      "kind": "def",
+      "name": "PhysProof.E8FiniteRoots.halfVector",
+      "sha256": "3064e9087b455bc91d0e916f2bdd5153782c899eb0b3fd0371c2b2fe47c50dc9"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8FiniteRoots.lean",
+      "kind": "def",
+      "name": "PhysProof.E8FiniteRoots.pairRoots",
+      "sha256": "1869f53e21d5f34923fd92c550e186af00e3c08477d9b9f74da516e2cadf3d79"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8FiniteRoots.lean",
+      "kind": "def",
+      "name": "PhysProof.E8FiniteRoots.pairVector",
+      "sha256": "bf90447b0c1064fa75e527d0720b2f1d6205f2d67839c1ff75f8bd668dac3b59"
     },
     {
       "file": "PhysProof/Algebra/LieGroup/E8FiniteRoots.lean",
@@ -27,6 +63,12 @@
       "kind": "def",
       "name": "PhysProof.E8FiniteRoots.realize",
       "sha256": "360770941575302baf945ef6ddc1765c1f04b920fc380de076f4787115a3853d"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8FiniteRoots.lean",
+      "kind": "def",
+      "name": "PhysProof.E8FiniteRoots.sign",
+      "sha256": "c4d4c2da108a18d5044a14df619b9c7fca33cf025d4416eff0eb442624e2d698"
     },
     {
       "file": "PhysProof/Algebra/LieGroup/E8FiniteRoots.lean",
@@ -69,6 +111,12 @@
       "kind": "instance",
       "name": "PhysProof.E8GeckCompactAutomorphism.__anon_instance#4",
       "sha256": "3fc19d839903ec8787775e79b4aeed76ba7a7545c97e7e78685ded0462bac397"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactAutomorphism.lean",
+      "kind": "attribute",
+      "name": "PhysProof.E8GeckCompactAutomorphism.__syntax_attribute#1",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
     },
     {
       "file": "PhysProof/Algebra/LieGroup/E8GeckCompactAutomorphism.lean",
@@ -131,6 +179,12 @@
       "sha256": "27a66e83fb8273832d46dde481b12400b2dbb2503c1fe3dab8d6a0c76d08136b"
     },
     {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactDerivation.lean",
+      "kind": "attribute",
+      "name": "PhysProof.E8GeckCompactDerivation.__syntax_attribute#1",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
       "file": "PhysProof/Algebra/LieGroup/E8GeckCompactDual.lean",
       "kind": "abbrev",
       "name": "PhysProof.E8GeckCompactDual.Compact",
@@ -147,6 +201,12 @@
       "kind": "instance",
       "name": "PhysProof.E8GeckCompactDual.__anon_instance#1",
       "sha256": "2a1b75c006bf5dc4a1375aeb36396386b4bb0867631b074f95a8b55c43cf11a9"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactDual.lean",
+      "kind": "attribute",
+      "name": "PhysProof.E8GeckCompactDual.__syntax_attribute#1",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
     },
     {
       "file": "PhysProof/Algebra/LieGroup/E8GeckCompactDual.lean",
@@ -201,6 +261,12 @@
       "kind": "instance",
       "name": "PhysProof.E8GeckCompactLocalSlice.__anon_instance#1",
       "sha256": "b19c26de4f0f8b0b7e7f4e7da768a6925b7f683f0a4312e7b7c257c8ef6b53c6"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckCompactSimple.lean",
+      "kind": "abbrev",
+      "name": "PhysProof.E8GeckCompactSimple.Carrier",
+      "sha256": "2a0bd520c0df22ebf21007f1a5eea5f56a7eeceb868b1a2d06ebc1c004ba09b9"
     },
     {
       "file": "PhysProof/Algebra/LieGroup/E8GeckCompactSimplicity.lean",
@@ -282,6 +348,12 @@
     },
     {
       "file": "PhysProof/Algebra/LieGroup/E8GeckConstruction.lean",
+      "kind": "attribute",
+      "name": "PhysProof.E8GeckConstruction.__syntax_attribute#1",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckConstruction.lean",
       "kind": "def",
       "name": "PhysProof.E8GeckConstruction.matrixAlgebra",
       "sha256": "f048de30aecc2ae415386eed3c3ff098f284d7d4a2aaaf9bcbd725218f57adc5"
@@ -291,6 +363,12 @@
       "kind": "instance",
       "name": "PhysProof.E8GeckContravariantForm.__anon_instance#1",
       "sha256": "2a1b75c006bf5dc4a1375aeb36396386b4bb0867631b074f95a8b55c43cf11a9"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/E8GeckContravariantForm.lean",
+      "kind": "attribute",
+      "name": "PhysProof.E8GeckContravariantForm.__syntax_attribute#1",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
     },
     {
       "file": "PhysProof/Algebra/LieGroup/E8GeckContravariantForm.lean",
@@ -558,6 +636,30 @@
     },
     {
       "file": "PhysProof/Algebra/LieGroup/PositiveAdjointMatrixLieAlgebra.lean",
+      "kind": "attribute",
+      "name": "PhysProof.PositiveAdjointMatrixLieAlgebra.__syntax_attribute#1",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/PositiveAdjointMatrixLieAlgebra.lean",
+      "kind": "variable",
+      "name": "PhysProof.PositiveAdjointMatrixLieAlgebra.__syntax_variable#2",
+      "sha256": "cf76638414fc6735ce2eaa00f322cdb35642e829c91be00243bc0d392b6fad80"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/PositiveAdjointMatrixLieAlgebra.lean",
+      "kind": "variable",
+      "name": "PhysProof.PositiveAdjointMatrixLieAlgebra.__syntax_variable#3",
+      "sha256": "9ac4db9a0b4f570d3d148aa8511ab82a6e1bf3ccdac3517b4225179d5b574a03"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/PositiveAdjointMatrixLieAlgebra.lean",
+      "kind": "variable",
+      "name": "PhysProof.PositiveAdjointMatrixLieAlgebra.__syntax_variable#4",
+      "sha256": "2790e5bf418ac20636fee161f69d582bb30b366bcd9eec82e44e0c309d1dfd10"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/PositiveAdjointMatrixLieAlgebra.lean",
       "kind": "def",
       "name": "PhysProof.PositiveAdjointMatrixLieAlgebra.adjoint",
       "sha256": "4561f84ba261e3f013992d2f19d75e477cc63ce087ae58f9803d60d874720e30"
@@ -573,6 +675,78 @@
       "kind": "def",
       "name": "PhysProof.LieGroupRepIsSmooth",
       "sha256": "b719b42c31094b0de5eab44e45294d3c79dae8f7f230b98f152a34bd3e9aa019"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SOConnectivity.lean",
+      "kind": "def",
+      "name": "PhysProof.E\u2088",
+      "sha256": "7c502dfe0129c23c1aa94c12e036368d959011fd33523ffcea1960ff0ecc5286"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SOConnectivity.lean",
+      "kind": "def",
+      "name": "PhysProof.G\u2082",
+      "sha256": "8600894157d95f82c53fc6d74b1d34cf71098aabe807dc21f63de1f3afaf5d58"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SOConnectivity.lean",
+      "kind": "attribute",
+      "name": "PhysProof.__syntax_attribute#1",
+      "sha256": "66b75423a0db577053ea1e644c2a3315735268be2cc56ace171fb2ef1eda1e1d"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SOConnectivity.lean",
+      "kind": "attribute",
+      "name": "PhysProof.__syntax_attribute#2",
+      "sha256": "f89b4882cc2ac1619393f0883ba3f434b25566a632116794e6c1440271bfe1b9"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SOConnectivity.lean",
+      "kind": "attribute",
+      "name": "PhysProof.__syntax_attribute#3",
+      "sha256": "1e1c14de8e50cd561b104fb68c8a12a5d2d6b725fd5be63d6d6c4dd584bfa2c5"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SOConnectivity.lean",
+      "kind": "attribute",
+      "name": "PhysProof.__syntax_attribute#4",
+      "sha256": "a66f8e9439bfcd5cb5661f375af3fbb525faec9613f9ffae57a699c903c69265"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SOConnectivity.lean",
+      "kind": "attribute",
+      "name": "PhysProof.__syntax_attribute#5",
+      "sha256": "e73754873cc18dd45260f2200c47e1f3c90dee0566651ac9236b6900497f9ecf"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SOConnectivity.lean",
+      "kind": "attribute",
+      "name": "PhysProof.__syntax_attribute#6",
+      "sha256": "e72599c2a8d412fd10255798760741ef6327e6e85b0bed63294451afc394d20f"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SOConnectivity.lean",
+      "kind": "def",
+      "name": "PhysProof.instGroupE\u2088",
+      "sha256": "5ff6ef1ea9dad285ef48eae6df2ada570d70780383b0c1e30ef491e2aea8a84c"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SOConnectivity.lean",
+      "kind": "def",
+      "name": "PhysProof.instGroupG\u2082",
+      "sha256": "98accf5409e996fc7adce55a3de2ac35d735083e8d30e954fa394cfc1a396d9c"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SOConnectivity.lean",
+      "kind": "def",
+      "name": "PhysProof.instTopologicalSpaceE\u2088",
+      "sha256": "bed7e3afe1d642e128290f2f0675d739780f22cccc69d842ae3b3eac8e90d7e8"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SOConnectivity.lean",
+      "kind": "def",
+      "name": "PhysProof.instTopologicalSpaceG\u2082",
+      "sha256": "d03bea56e5f63582d0c8cf677620c82e77bf2f28cb4c24f729a3efcaf4430ee4"
     },
     {
       "file": "PhysProof/Algebra/LieGroup/SpecialOrthogonalGroup.lean",
@@ -599,10 +773,58 @@
       "sha256": "5afc8ef070f04ca6e3a0cbe3d6f0438b6bd98180eaf0f2840ca1e3738690c064"
     },
     {
+      "file": "PhysProof/Algebra/LieGroup/SpecialOrthogonalNormal.lean",
+      "kind": "variable",
+      "name": "PhysProof.SpecialOrthogonalNormal.__syntax_variable#1",
+      "sha256": "ddf755a696d218b66f18d65d24b2a99f4cc7c59921152892fab0ff5927644f12"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialOrthogonalNormal.lean",
+      "kind": "variable",
+      "name": "PhysProof.SpecialOrthogonalNormal.__syntax_variable#2",
+      "sha256": "ae06ff3c3d7f2574588da014eb6b9dc8aeef477ed1a74e71290e75cd3fc0bdf4"
+    },
+    {
       "file": "PhysProof/Algebra/LieGroup/SpecialOrthogonalReflections.lean",
       "kind": "abbrev",
       "name": "PhysProof.SpecialOrthogonalReflections.Vec",
       "sha256": "841ec86c40eff146790133c5a0a128beb9d43433bfdf13d278c628a2a4361e1d"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialOrthogonalStabilizer.lean",
+      "kind": "variable",
+      "name": "PhysProof.SpecialOrthogonalStabilizer.__syntax_variable#1",
+      "sha256": "ae06ff3c3d7f2574588da014eb6b9dc8aeef477ed1a74e71290e75cd3fc0bdf4"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialOrthogonalStabilizer.lean",
+      "kind": "variable",
+      "name": "PhysProof.SpecialOrthogonalStabilizer.__syntax_variable#2",
+      "sha256": "b1ff7bc53fe9304de7e07bcf9ff881b689ad778a1583920876d208d85a9352bb"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialOrthogonalSubspace.lean",
+      "kind": "variable",
+      "name": "PhysProof.SpecialOrthogonalSubspace.__syntax_variable#1",
+      "sha256": "ae06ff3c3d7f2574588da014eb6b9dc8aeef477ed1a74e71290e75cd3fc0bdf4"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialOrthogonalSubspace.lean",
+      "kind": "variable",
+      "name": "PhysProof.SpecialOrthogonalSubspace.__syntax_variable#2",
+      "sha256": "877319a5eaf0f354aa8d34126abf46e02b10adcbcc823046ef991b5c89cef52b"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialOrthogonalSubspace.lean",
+      "kind": "variable",
+      "name": "PhysProof.SpecialOrthogonalSubspace.__syntax_variable#3",
+      "sha256": "ae06ff3c3d7f2574588da014eb6b9dc8aeef477ed1a74e71290e75cd3fc0bdf4"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialOrthogonalSubspace.lean",
+      "kind": "variable",
+      "name": "PhysProof.SpecialOrthogonalSubspace.__syntax_variable#4",
+      "sha256": "b1ff7bc53fe9304de7e07bcf9ff881b689ad778a1583920876d208d85a9352bb"
     },
     {
       "file": "PhysProof/Algebra/LieGroup/SpecialUnitaryBlock.lean",
@@ -621,6 +843,24 @@
       "kind": "abbrev",
       "name": "PhysProof.SpecialUnitaryDiagonalReduction.SU",
       "sha256": "38a35817e87e9de9a36e6868fa8ab6d2f1e7304352947983abd5e6a51c7e394b"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialUnitarySphereCharts.lean",
+      "kind": "variable",
+      "name": "PhysProof.SpecialUnitarySphereCharts.__syntax_variable#1",
+      "sha256": "5897dbfe22bf67b00d8dbf5e1970c0a00bdfdd659593d285b3438785b0c0bcc3"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialUnitaryTwoPlane.lean",
+      "kind": "attribute",
+      "name": "PhysProof.SpecialUnitaryTwoPlane.__syntax_attribute#1",
+      "sha256": "587adb4b36e2c914a9cbb0f90494979f4ed213744ea7403d0beae1b5661a2e03"
+    },
+    {
+      "file": "PhysProof/Algebra/LieGroup/SpecialUnitaryTwoPlane.lean",
+      "kind": "variable",
+      "name": "PhysProof.SpecialUnitaryTwoPlane.__syntax_variable#2",
+      "sha256": "e5ac1e3b38529720cc4b74f6ae4f2dc871fd3eb5f652f998da7405b7500696e6"
     },
     {
       "file": "PhysProof/Algebra/LieGroup/SpecialUnitaryTwoPlaneGeneration.lean",
@@ -786,6 +1026,24 @@
     },
     {
       "file": "PhysProof/Geometry/FiberBundle/Connection.lean",
+      "kind": "variable",
+      "name": "PhysProof.ConnectionForm.__syntax_variable#1",
+      "sha256": "5607215385ade69a6573221910b45a01a1985609f0a3b4cbc3c4510647479848"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/Connection.lean",
+      "kind": "variable",
+      "name": "PhysProof.ConnectionForm.__syntax_variable#2",
+      "sha256": "026cd895597c6615271ce0965fca15c4c3dad0d4672bd0100d00346199c54a2e"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/Connection.lean",
+      "kind": "variable",
+      "name": "PhysProof.ConnectionForm.__syntax_variable#3",
+      "sha256": "4093092c2cd1164ca106a64292b83b13e999f1fd415169bfd35f2f58f8380de8"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/Connection.lean",
       "kind": "structure",
       "name": "PhysProof.LieAlgValued1Form",
       "sha256": "c699e3c05ec2141aa7120a3b2f58410129dcad1745e7b167cd6bfc216d112a00"
@@ -809,6 +1067,108 @@
       "sha256": "b8fd7d2e583fdb20985a8f0fdfb92f3aa102b07152f8070b4f5c1f8a9573a9e6"
     },
     {
+      "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
+      "kind": "variable",
+      "name": "PhysProof.GaugeTransformation.__syntax_variable#10",
+      "sha256": "b3be6f34a5cf63aaeb86b5fc62bf31c17c69cf9a8b062c6a1b01be09568916c2"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
+      "kind": "variable",
+      "name": "PhysProof.GaugeTransformation.__syntax_variable#11",
+      "sha256": "4093092c2cd1164ca106a64292b83b13e999f1fd415169bfd35f2f58f8380de8"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
+      "kind": "variable",
+      "name": "PhysProof.GaugeTransformation.__syntax_variable#8",
+      "sha256": "5607215385ade69a6573221910b45a01a1985609f0a3b4cbc3c4510647479848"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
+      "kind": "variable",
+      "name": "PhysProof.GaugeTransformation.__syntax_variable#9",
+      "sha256": "c3aa1a7ef5fd844f987d48904111721648acb2b0cf57bb246c3041fe7927a16e"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
+      "kind": "def",
+      "name": "PhysProof.HasContinuousDivision",
+      "sha256": "367330a6b6a1d96721ad3093017a5470d5d6e3f47870c51cb8822b488d65a1db"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
+      "kind": "structure",
+      "name": "PhysProof.PrincipalBundle",
+      "sha256": "44b0b23eb05d81db4387f572c22a3d95c1a1706e1eeda6509e1815997323d222"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
+      "kind": "variable",
+      "name": "PhysProof.PrincipalBundle.__syntax_variable#4",
+      "sha256": "5607215385ade69a6573221910b45a01a1985609f0a3b4cbc3c4510647479848"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
+      "kind": "variable",
+      "name": "PhysProof.PrincipalBundle.__syntax_variable#5",
+      "sha256": "c3aa1a7ef5fd844f987d48904111721648acb2b0cf57bb246c3041fe7927a16e"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
+      "kind": "variable",
+      "name": "PhysProof.PrincipalBundle.__syntax_variable#6",
+      "sha256": "b3be6f34a5cf63aaeb86b5fc62bf31c17c69cf9a8b062c6a1b01be09568916c2"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
+      "kind": "variable",
+      "name": "PhysProof.PrincipalBundle.__syntax_variable#7",
+      "sha256": "b34d0495cdb10f762a81865cbc3690c65b7bc03a14e5ccc32396cac3065d1061"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
+      "kind": "variable",
+      "name": "PhysProof.__syntax_variable#1",
+      "sha256": "5607215385ade69a6573221910b45a01a1985609f0a3b4cbc3c4510647479848"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
+      "kind": "variable",
+      "name": "PhysProof.__syntax_variable#12",
+      "sha256": "5607215385ade69a6573221910b45a01a1985609f0a3b4cbc3c4510647479848"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
+      "kind": "variable",
+      "name": "PhysProof.__syntax_variable#13",
+      "sha256": "c3aa1a7ef5fd844f987d48904111721648acb2b0cf57bb246c3041fe7927a16e"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
+      "kind": "variable",
+      "name": "PhysProof.__syntax_variable#14",
+      "sha256": "b3be6f34a5cf63aaeb86b5fc62bf31c17c69cf9a8b062c6a1b01be09568916c2"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
+      "kind": "variable",
+      "name": "PhysProof.__syntax_variable#15",
+      "sha256": "b34d0495cdb10f762a81865cbc3690c65b7bc03a14e5ccc32396cac3065d1061"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
+      "kind": "variable",
+      "name": "PhysProof.__syntax_variable#2",
+      "sha256": "c1cfc3b15853168d771d7c77007bcfe2cfc9445ecd1f81da52b3bd9aa24d2a99"
+    },
+    {
+      "file": "PhysProof/Geometry/FiberBundle/PrincipalBundle.lean",
+      "kind": "variable",
+      "name": "PhysProof.__syntax_variable#3",
+      "sha256": "b3be6f34a5cf63aaeb86b5fc62bf31c17c69cf9a8b062c6a1b01be09568916c2"
+    },
+    {
       "file": "PhysProof/Linter.lean",
       "kind": "elab",
       "name": "PhysProof.Linter.__syntax_elab#1",
@@ -824,7 +1184,7 @@
       "file": "PhysProof/Linter.lean",
       "kind": "def",
       "name": "PhysProof.Linter.hasCandidateUnderscoreOrAnon",
-      "sha256": "3573fc2024eb30b3425b5bf5fc6d455b668479491e627375384202f0a739b1cf"
+      "sha256": "bd4d394c944854ef12ecd5aaf51b06f2fafd99ae6ea7258d4021a672fa52a623"
     },
     {
       "file": "PhysProof/Linter.lean",
@@ -929,16 +1289,16 @@
       "sha256": "811082e3980fc908629cc6a0b00e36ebc8469d15da26a2b79798800230b118b9"
     },
     {
-      "file": "PhysProof/Physics/QFT/Constructive/TransferMatrix.lean",
-      "kind": "def",
-      "name": "PhysProof.Constructive.SpatialLatticeHilbert",
-      "sha256": "d9a3c7c7f4f3cbc3d589d1ba70f0822d98659321b063af8579f3f93a4e10582c"
+      "file": "PhysProof/Physics/QFT/Constructive/LatticeGaugeTheory.lean",
+      "kind": "variable",
+      "name": "PhysProof.Constructive.__syntax_variable#1",
+      "sha256": "3b5216dc706c00b79829cdd5a78b4f77ca3c75929ff55d78d4c3f79cf4f07e30"
     },
     {
       "file": "PhysProof/Physics/QFT/Constructive/TransferMatrix.lean",
-      "kind": "def",
-      "name": "PhysProof.Constructive.transferMatrix",
-      "sha256": "581f6d014ef681bfe9795b994da9db7d71ee6fb12bc3b61bc10055832e2cac29"
+      "kind": "variable",
+      "name": "PhysProof.Constructive.__syntax_variable#1",
+      "sha256": "7fdbcbfbba5d7b7ac79ff7740fcb59def0e16e389f7cfde9f1b9bebd6c1b5938"
     },
     {
       "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
@@ -948,15 +1308,147 @@
     },
     {
       "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
+      "kind": "attribute",
+      "name": "LieAlgebra.Unitary.__syntax_attribute#13",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
+      "kind": "attribute",
+      "name": "LieAlgebra.Unitary.__syntax_attribute#15",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.Unitary.__syntax_variable#14",
+      "sha256": "a8e02118c87c253ca40d1a588adaf9866c16adf264a7ad9571498968bc80b8aa"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
       "kind": "instance",
       "name": "LieAlgebra.__anon_instance#1",
       "sha256": "0cc6a0ca5f261b4bbe3e13107a8f2bd1ec63182a318884c9fdc7c7a310402b0a"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
+      "kind": "attribute",
+      "name": "LieAlgebra.__syntax_attribute#11",
+      "sha256": "6f042f291cc029f5ea56b175e9f0d2ba4ab90ac9e25d630b0ccbb5b814246ba2"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
+      "kind": "attribute",
+      "name": "LieAlgebra.__syntax_attribute#4",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#12",
+      "sha256": "1ebea5bd0688611ae6fcd604aaa77274e823737e04aec95e00a88519e738cea8"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#3",
+      "sha256": "f325be03b40ec27ccafb23626ff140c7bc7d8f51c70fb4122d1f09e998d11b30"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#5",
+      "sha256": "f990aa01dbc8e2432b8cb1d14ba1e4b5c192f3679b95c6d40933867fe397dc48"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#6",
+      "sha256": "2c9deb59531386a0ad7bc54c6171cb7342050b4f89d583e13c0c56ca2e4fbe34"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#7",
+      "sha256": "4b709b8d36eb3595641ccc131c27d5f5a9b3e55190ece7791b7314451be7c654"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#8",
+      "sha256": "a606b99697e6e678f8b02f368d450beb8d941706f954b39a07741963f351ecfd"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
+      "kind": "variable",
+      "name": "LieSubalgebra.__syntax_variable#1",
+      "sha256": "424b4b13107ed3ff9db46d7ac26d46a087ce26bbf6223ba5b645c5d0f87d507e"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
+      "kind": "variable",
+      "name": "LieSubalgebra.__syntax_variable#2",
+      "sha256": "7473b1d461bc14617f37146bbb33ca9b945033571e6fed34aefb34a71a654e46"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
+      "kind": "variable",
+      "name": "LinearMap.BilinForm.__syntax_variable#10",
+      "sha256": "76615ab41801aea1f3f2e56f44cbe0395b31b6e893175dbb4ff0ebd80ef0ec23"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Compact.lean",
+      "kind": "attribute",
+      "name": "__syntax_attribute#9",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.Cotangent.__syntax_variable#10",
+      "sha256": "519c9a7b12c12a8f805b8705e4313e02e7eb8704d8a479ae89407492f0c348ee"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.Cotangent.__syntax_variable#9",
+      "sha256": "a399d3bbe368926c3021cf674e4b689813fab56a5ee3414f9c5d6295ba2c81c5"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.Diamond.__syntax_variable#12",
+      "sha256": "3345f16fb80685a2bb443cf7aa50b3794e636cb45a12a823943ba810995cab3f"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.Diamond.__syntax_variable#13",
+      "sha256": "d8fe0a40b2cea39bb486ffc6bcd7373ccdc396f63da6ceb2a60e8b3b160d0c7f"
     },
     {
       "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
       "kind": "structure",
       "name": "LieAlgebra.DoubleExtension",
       "sha256": "b31a9de2ddf99da436ee7f623b3f676b57ebf759371d9536872654279d1235e9"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.DoubleExtension.__syntax_variable#4",
+      "sha256": "7a87de2e668ed205f6be537c5d61cf4835a4b5805908446f57a383678620bd64"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.DoubleExtension.__syntax_variable#5",
+      "sha256": "c9f6044b67b6dcb8b2d2a49f205b48dc8354490979737cdbd83e87735dd82208"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.DoubleExtension.__syntax_variable#6",
+      "sha256": "9d52da424eda092c895b8ef8981e08e2278193094297cfda39e0b4a86cd299fc"
     },
     {
       "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
@@ -972,15 +1464,51 @@
     },
     {
       "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "attribute",
+      "name": "LieAlgebra.__syntax_attribute#11",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "attribute",
+      "name": "LieAlgebra.__syntax_attribute#8",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
       "kind": "def",
       "name": "LieDerivation.IsAltBilinSkew",
       "sha256": "12e53e3d0715e8bc1ccac6d9514a4879756b378d17dd2c5a5f4cb02e12868e09"
     },
     {
       "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "attribute",
+      "name": "LieDerivation.__syntax_attribute#3",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "variable",
+      "name": "LieDerivation.__syntax_variable#2",
+      "sha256": "f325be03b40ec27ccafb23626ff140c7bc7d8f51c70fb4122d1f09e998d11b30"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
       "kind": "def",
       "name": "LieDerivation.altBilinSkewSubalgebra",
       "sha256": "e92c72bc201d05f10e7da20a29f96350956afb4cc201dfbe897c6a2eed3e7be9"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "variable",
+      "name": "LinearMap.BilinForm.__syntax_variable#1",
+      "sha256": "f325be03b40ec27ccafb23626ff140c7bc7d8f51c70fb4122d1f09e998d11b30"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/DoubleExtension.lean",
+      "kind": "variable",
+      "name": "TrivialLieModule.__syntax_variable#7",
+      "sha256": "06bb567aaa16f7a5d82bb892f64212097230d1afbdc5ab4ce4a4976aa04eda48"
     },
     {
       "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
@@ -1073,6 +1601,78 @@
       "sha256": "fc825c69ec879b3ba8de0fdd17ec5f266a74bc8468398c224469d6727482491a"
     },
     {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "def",
+      "name": "LieAlgebra.CharTwoNonNilp.toCoordsLinearEquiv",
+      "sha256": "473ccb6fc7bd0d8495454b948adf2045a78e451aa1e5ced6d4812ef2d9128361"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "attribute",
+      "name": "LieAlgebra.Cotangent.__syntax_attribute#4",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "attribute",
+      "name": "LieAlgebra.Cotangent.__syntax_attribute#6",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.Cotangent.__syntax_variable#5",
+      "sha256": "913df1d1792d3fc5b7b0e344679074de2042c7a6e5e974be6d3615e55424e3e6"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "variable",
+      "name": "LieDerivation.__syntax_variable#1",
+      "sha256": "f325be03b40ec27ccafb23626ff140c7bc7d8f51c70fb4122d1f09e998d11b30"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "variable",
+      "name": "LinearMap.BilinForm.__syntax_variable#2",
+      "sha256": "f325be03b40ec27ccafb23626ff140c7bc7d8f51c70fb4122d1f09e998d11b30"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/InvertibleDerivation.lean",
+      "kind": "variable",
+      "name": "LinearMap.BilinForm.__syntax_variable#3",
+      "sha256": "f89206ca38c08262665798f9e72b2b1050bc973339b19742de96f5b61983ab2f"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Normed.lean",
+      "kind": "class",
+      "name": "PaperLib.NormedLieAlgebra",
+      "sha256": "534af0584122d405450268f73336c63af161c9ae8648190363e5828bbd23156c"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Normed.lean",
+      "kind": "class",
+      "name": "PaperLib.NormedLieRing",
+      "sha256": "d783c3c0d6700110b69938d4fd1be071491f6025517418223a568cb1d6a4eb5a"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#2",
+      "sha256": "a47196b6b9bc02ac4eb745efe21e75998e95404b0a87074dcfca0cd6ee262b7a"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#3",
+      "sha256": "300c25383c6a974a1e90c39e9afff8972ea9f34d51e4bf186464cb01a1a05bd0"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#4",
+      "sha256": "ea8cae6a2c81f13afe80d1f367f1c41da42da2e4b6cb43459ff32f78a2bb3f06"
+    },
+    {
       "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
       "kind": "abbrev",
       "name": "LieModule.InnerAutGroup",
@@ -1083,6 +1683,18 @@
       "kind": "def",
       "name": "LieModule.InnerAutGroup.exp",
       "sha256": "51cde29c21815a74d8c7963c0bb912af0d851c4910865390ccf003048038d095"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "variable",
+      "name": "LieModule.__syntax_variable#13",
+      "sha256": "fc65c93355fdcc87421e1ee823b228fb9f2c7481ee6bd0ccff7f133fac7c3485"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "variable",
+      "name": "LieModule.__syntax_variable#14",
+      "sha256": "e135820680628b8de8852878788b60aa81e5e4e054771d3d67b56053a85eb77c"
     },
     {
       "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
@@ -1103,10 +1715,124 @@
       "sha256": "6330df03eb0c868270eff0053f42e894ade94bfb714f6f1fed79e4903d40cf2f"
     },
     {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "attribute",
+      "name": "__syntax_attribute#15",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "variable",
+      "name": "__syntax_variable#1",
+      "sha256": "c62823f81b0c8653dfba5f6f50c9e822ba1650c5314588fe89732a7a6959f90a"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "variable",
+      "name": "__syntax_variable#10",
+      "sha256": "db7e049a20b06bf3ec714d81c44106a3de7132fb29f53906cf47a358dddfbd78"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "variable",
+      "name": "__syntax_variable#11",
+      "sha256": "49927667b5c19afb265e6d537f8764095af2f00e3e9c88c9923d7a63d5c9c7df"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "variable",
+      "name": "__syntax_variable#12",
+      "sha256": "64c19ad1472113393139811f0dde5b18d9a1c72eaf2c59de5caf767a1ec5ef46"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "variable",
+      "name": "__syntax_variable#5",
+      "sha256": "f919eaafe67840ab8b8ebb7f7970795b274d797baf2ce43ea5a01df3c90ebdd2"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "variable",
+      "name": "__syntax_variable#6",
+      "sha256": "644cb2c2d29c297743b3b2144260db96af465eaabed2ac22eebddf8b9e3c3818"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "variable",
+      "name": "__syntax_variable#7",
+      "sha256": "c638d252babcdfca98e4e4dd76adca490686adee510c6b5c4455f79dfe0ccd13"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "variable",
+      "name": "__syntax_variable#8",
+      "sha256": "ab824545622f85767361cea5375fb5e738aa0c9b0f9eccd805ec8bac3cfb63c7"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Reductive.lean",
+      "kind": "variable",
+      "name": "__syntax_variable#9",
+      "sha256": "ab824545622f85767361cea5375fb5e738aa0c9b0f9eccd805ec8bac3cfb63c7"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Unitary.lean",
+      "kind": "attribute",
+      "name": "LieAlgebra.Unitary.__syntax_attribute#1",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Unitary.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.Unitary.__syntax_variable#2",
+      "sha256": "a8e02118c87c253ca40d1a588adaf9866c16adf264a7ad9571498968bc80b8aa"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Unitary.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.Unitary.__syntax_variable#3",
+      "sha256": "a8e02118c87c253ca40d1a588adaf9866c16adf264a7ad9571498968bc80b8aa"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Unitary.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.Unitary.__syntax_variable#4",
+      "sha256": "a8e02118c87c253ca40d1a588adaf9866c16adf264a7ad9571498968bc80b8aa"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Unitary.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.Unitary.__syntax_variable#5",
+      "sha256": "a8e02118c87c253ca40d1a588adaf9866c16adf264a7ad9571498968bc80b8aa"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Unitary.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.Unitary.__syntax_variable#6",
+      "sha256": "a8e02118c87c253ca40d1a588adaf9866c16adf264a7ad9571498968bc80b8aa"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Unitary.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.Unitary.__syntax_variable#7",
+      "sha256": "a8e02118c87c253ca40d1a588adaf9866c16adf264a7ad9571498968bc80b8aa"
+    },
+    {
       "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/Lie/Unitary.lean",
       "kind": "def",
       "name": "LieAlgebra.Unitary.u",
       "sha256": "9e2ea8fded72c0fd7ff70e1b3b4191147148c41f3b4ee0175b09a00211dad295"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "attribute",
+      "name": "LieAlgebra.__syntax_attribute#12",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#13",
+      "sha256": "aae0910ed0414ae0bd5464ed07c7a3df8785dd24427386745267b502f207bd9f"
     },
     {
       "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
@@ -1229,6 +1955,438 @@
       "sha256": "e37e20454fedce7d1288a58a28bf30e1f5067a1741db314d12c181d67fcf259d"
     },
     {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "attribute",
+      "name": "LinearMap.__syntax_attribute#24",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "attribute",
+      "name": "LinearMap.__syntax_attribute#6",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "attribute",
+      "name": "LinearMap.__syntax_attribute#7",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#1",
+      "sha256": "80a21d85febe03b2e3135ce18ddb72bc3b92917b37bfa5e41d73fdf6e925a0ac"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#10",
+      "sha256": "b39b0fb9f6569131938f7186cb7ddf331f5c090f3d4d5159e26dde44ca8942f8"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#11",
+      "sha256": "d33c51f131bada5ef30842444813a0749157c8ce8349d7b0b936a1c418680577"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#14",
+      "sha256": "2af0371fbadcefa52fdeaf8154744b2d6607b42097586f09c35fcc11bd00bea9"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#15",
+      "sha256": "be712cfbcbe242f77689dd9fc07d6f01fd04207e144ce0e9da60e6f4f697123a"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#16",
+      "sha256": "8a69b9dd9d7ba82ae338d18087b4e054ddb29a40648ccc8d4e414629613a7a93"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#17",
+      "sha256": "8a69b9dd9d7ba82ae338d18087b4e054ddb29a40648ccc8d4e414629613a7a93"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#18",
+      "sha256": "7ece268ec6374e27187aabd68518eb06bd5be005b7a09b9de80de7e57521c543"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#19",
+      "sha256": "3c316cac2aed5135da69611b77b6ea4176022c0eb80acc7d7ee308b859a5dc0a"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#2",
+      "sha256": "da4ebd4bf8ebcb7667f2f3569f1019ce7c7708929846b009122c440e567a1673"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#20",
+      "sha256": "13c8e195d2bb0fc0c458e04082ce73cbda91df23d475c3d27f79c5996d9fefda"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#21",
+      "sha256": "13c8e195d2bb0fc0c458e04082ce73cbda91df23d475c3d27f79c5996d9fefda"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#22",
+      "sha256": "da4ebd4bf8ebcb7667f2f3569f1019ce7c7708929846b009122c440e567a1673"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#23",
+      "sha256": "970407b3fafd4471f57aad54cb7841de96666617e593fcddb9d0492d454bae4d"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#25",
+      "sha256": "2af0371fbadcefa52fdeaf8154744b2d6607b42097586f09c35fcc11bd00bea9"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#26",
+      "sha256": "970407b3fafd4471f57aad54cb7841de96666617e593fcddb9d0492d454bae4d"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#27",
+      "sha256": "47cbc02cca3c4ba223fc6e5cca009da8b903db01b99cccce2433091ff6b05b9d"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#3",
+      "sha256": "970407b3fafd4471f57aad54cb7841de96666617e593fcddb9d0492d454bae4d"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#30",
+      "sha256": "3345f16fb80685a2bb443cf7aa50b3794e636cb45a12a823943ba810995cab3f"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#4",
+      "sha256": "2af0371fbadcefa52fdeaf8154744b2d6607b42097586f09c35fcc11bd00bea9"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#5",
+      "sha256": "970407b3fafd4471f57aad54cb7841de96666617e593fcddb9d0492d454bae4d"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#8",
+      "sha256": "2af0371fbadcefa52fdeaf8154744b2d6607b42097586f09c35fcc11bd00bea9"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#9",
+      "sha256": "be712cfbcbe242f77689dd9fc07d6f01fd04207e144ce0e9da60e6f4f697123a"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "attribute",
+      "name": "__syntax_attribute#28",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Algebra/NonAssoc/LeftSymmetric.lean",
+      "kind": "variable",
+      "name": "__syntax_variable#29",
+      "sha256": "d5de6e600bc9e79aa7d94f2a57b987b3cfa82909ee198bc71fc74065ce1c88b1"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariant.lean",
+      "kind": "variable",
+      "name": "CovariantDerivative.IsLeviCivitaConnection.__syntax_variable#13",
+      "sha256": "3fb7321a2b5bf799986e20f90342f896f46bf1c424189ad04699cd2a7b65934c"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariant.lean",
+      "kind": "attribute",
+      "name": "LieAlgebra.__syntax_attribute#1",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariant.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#2",
+      "sha256": "aae0910ed0414ae0bd5464ed07c7a3df8785dd24427386745267b502f207bd9f"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariant.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#3",
+      "sha256": "4def4fa6b8240db2ae636cd6d0ef3302032ed22e13c202cad8a72553999c42d8"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariant.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#4",
+      "sha256": "4def4fa6b8240db2ae636cd6d0ef3302032ed22e13c202cad8a72553999c42d8"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariant.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#5",
+      "sha256": "f5c9c38990417c1f9006c9949dc40b8bb59316a3868b37ab500c032aaa8c34bb"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariant.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#6",
+      "sha256": "aae0910ed0414ae0bd5464ed07c7a3df8785dd24427386745267b502f207bd9f"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariant.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#7",
+      "sha256": "4def4fa6b8240db2ae636cd6d0ef3302032ed22e13c202cad8a72553999c42d8"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariant.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#8",
+      "sha256": "4def4fa6b8240db2ae636cd6d0ef3302032ed22e13c202cad8a72553999c42d8"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariant.lean",
+      "kind": "variable",
+      "name": "TauCeti.LieAlgebra.AffineLine.__syntax_variable#9",
+      "sha256": "3345f16fb80685a2bb443cf7aa50b3794e636cb45a12a823943ba810995cab3f"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariant.lean",
+      "kind": "variable",
+      "name": "TauCeti.Manifold.__syntax_variable#14",
+      "sha256": "7d1e88c8634457b5765cdc348e7d103b0cf8f22e4c43b2a0941b206b1239685f"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariant.lean",
+      "kind": "variable",
+      "name": "TauCeti.Manifold.__syntax_variable#15",
+      "sha256": "91ef8c3be5204d4b41ec1d2c770d43ebd5d4e2468609c675174d0b2b56786dcb"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariant.lean",
+      "kind": "variable",
+      "name": "TauCeti.__syntax_variable#16",
+      "sha256": "bd4859e4441aaf1dfc5a4aba10bf08fff4cba339ce2d4df7eecf0ca7abbf1555"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariant.lean",
+      "kind": "attribute",
+      "name": "__syntax_attribute#10",
+      "sha256": "493749db258bf375a39989e7b2c8c0f81bc4530793cd5799fdfdb7ed62f99002"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariant.lean",
+      "kind": "attribute",
+      "name": "__syntax_attribute#11",
+      "sha256": "d90cbd2dbdc2a47deaf8cbcc440cc1e000c51119bdc5f77c784ac5c3872231e7"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariant.lean",
+      "kind": "variable",
+      "name": "__syntax_variable#12",
+      "sha256": "fb8ac8b873a49b2f2a1070c447171163e90322619f8aa38a3fa3489a98271eb7"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariantSplitting.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#1",
+      "sha256": "1ebea5bd0688611ae6fcd604aaa77274e823737e04aec95e00a88519e738cea8"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariantSplitting.lean",
+      "kind": "attribute",
+      "name": "TauCeti.Lie.__syntax_attribute#2",
+      "sha256": "493749db258bf375a39989e7b2c8c0f81bc4530793cd5799fdfdb7ed62f99002"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/BiInvariantSplitting.lean",
+      "kind": "attribute",
+      "name": "TauCeti.Lie.__syntax_attribute#3",
+      "sha256": "d90cbd2dbdc2a47deaf8cbcc440cc1e000c51119bdc5f77c784ac5c3872231e7"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/CompactLieAlgebra.lean",
+      "kind": "attribute",
+      "name": "LieGroup.__syntax_attribute#1",
+      "sha256": "493749db258bf375a39989e7b2c8c0f81bc4530793cd5799fdfdb7ed62f99002"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/CompactLieAlgebra.lean",
+      "kind": "attribute",
+      "name": "LieGroup.__syntax_attribute#2",
+      "sha256": "d90cbd2dbdc2a47deaf8cbcc440cc1e000c51119bdc5f77c784ac5c3872231e7"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/CompactLieAlgebra.lean",
+      "kind": "attribute",
+      "name": "LieGroup.__syntax_attribute#3",
+      "sha256": "0f5292ecb6d0bb801518d114ad50a78418f03ee8b108a9c59ff61fe87bead33a"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/CompactLieAlgebra.lean",
+      "kind": "attribute",
+      "name": "LieGroup.__syntax_attribute#4",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/ComplexProduct.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#1",
+      "sha256": "d6d294e399d0413f3883fd9bb4b54e4baacef4faffb232623cab9e1be73750e6"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/ComplexProduct.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#10",
+      "sha256": "a4e3ad910e8719dcc1434efd35fd9243a3a0cd478fc9e343331fd2f7dca5e195"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/ComplexProduct.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#11",
+      "sha256": "6ad90ad2de4219211b6c665a1ddd3912ce8e0607fcaef43a7190ce19af3c9de3"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/ComplexProduct.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#12",
+      "sha256": "17be5693dde2a750e2de4e47d480c49f7847cfd5fa231f4d83434728b3dde688"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/ComplexProduct.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#13",
+      "sha256": "f325be03b40ec27ccafb23626ff140c7bc7d8f51c70fb4122d1f09e998d11b30"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/ComplexProduct.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#14",
+      "sha256": "3345f16fb80685a2bb443cf7aa50b3794e636cb45a12a823943ba810995cab3f"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/ComplexProduct.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#2",
+      "sha256": "17af8b912e8bc6dba0e332cd4e9ed60083c2116fc7ccbf39ba9ef497b2aa89e8"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/ComplexProduct.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#3",
+      "sha256": "a20436dd988a53d5b28568265aae5bd9c8e6b4f37e37d76b8033faa341a5e068"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/ComplexProduct.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#4",
+      "sha256": "3cfee81d651804cfbe31815053d35f9545b9dbd7c8e079e512b85cf891c58d4f"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/ComplexProduct.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#5",
+      "sha256": "d6d294e399d0413f3883fd9bb4b54e4baacef4faffb232623cab9e1be73750e6"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/ComplexProduct.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#6",
+      "sha256": "36c170a493484e0196bd87081d5796c9797a68a7d93b7fd91cb561dce14cc83b"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/ComplexProduct.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#7",
+      "sha256": "34e0cf3cfdb2016753540b4fa741dc6ac6a316f5142d92e1bed2788739da7fd0"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/ComplexProduct.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#8",
+      "sha256": "d6d294e399d0413f3883fd9bb4b54e4baacef4faffb232623cab9e1be73750e6"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/ComplexProduct.lean",
+      "kind": "variable",
+      "name": "LinearMap.__syntax_variable#9",
+      "sha256": "53bfbaf293d4e84078dbe7b606f86e2363f43567dddbc847496783386e731be4"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/IntegralLeaf/Correspondence.lean",
+      "kind": "attribute",
+      "name": "LieSubalgebra.__syntax_attribute#2",
+      "sha256": "493749db258bf375a39989e7b2c8c0f81bc4530793cd5799fdfdb7ed62f99002"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/IntegralLeaf/Correspondence.lean",
+      "kind": "attribute",
+      "name": "LieSubalgebra.__syntax_attribute#3",
+      "sha256": "d90cbd2dbdc2a47deaf8cbcc440cc1e000c51119bdc5f77c784ac5c3872231e7"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/IntegralLeaf/Correspondence.lean",
+      "kind": "attribute",
+      "name": "LieSubalgebra.__syntax_attribute#4",
+      "sha256": "0f5292ecb6d0bb801518d114ad50a78418f03ee8b108a9c59ff61fe87bead33a"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/IntegralLeaf/Correspondence.lean",
+      "kind": "attribute",
+      "name": "LieSubalgebra.__syntax_attribute#6",
+      "sha256": "ecca64a3d8406676bbf6faa79dc58e8e22e5b7e45cee52a1cf1416f8af69e058"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/IntegralLeaf/Correspondence.lean",
+      "kind": "attribute",
+      "name": "LieSubalgebra.__syntax_attribute#7",
+      "sha256": "25d6d573fee4228b28d044ec33e94038de61b041b9e27737ff446309c9c938fb"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/IntegralLeaf/Correspondence.lean",
+      "kind": "variable",
+      "name": "LieSubalgebra.__syntax_variable#1",
+      "sha256": "283e70d21269d512e36b4ab670d471db640ad38f19ba44eb5c29bc4791719a20"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/IntegralLeaf/Correspondence.lean",
+      "kind": "variable",
+      "name": "LieSubalgebra.__syntax_variable#5",
+      "sha256": "6460836a55bc1367afea76c799940422512012e7e887bbb7684878f98f077c03"
+    },
+    {
       "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
       "kind": "instance",
       "name": "TauCeti.__anon_instance#1",
@@ -1241,10 +2399,490 @@
       "sha256": "d3b5b3384928c81c0a518368f64b475101fd0d8b1012a2a3aeb1b8a0e579e722"
     },
     {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "attribute",
+      "name": "TauCeti.__syntax_attribute#10",
+      "sha256": "493749db258bf375a39989e7b2c8c0f81bc4530793cd5799fdfdb7ed62f99002"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "attribute",
+      "name": "TauCeti.__syntax_attribute#12",
+      "sha256": "493749db258bf375a39989e7b2c8c0f81bc4530793cd5799fdfdb7ed62f99002"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "attribute",
+      "name": "TauCeti.__syntax_attribute#18",
+      "sha256": "493749db258bf375a39989e7b2c8c0f81bc4530793cd5799fdfdb7ed62f99002"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "attribute",
+      "name": "TauCeti.__syntax_attribute#19",
+      "sha256": "493749db258bf375a39989e7b2c8c0f81bc4530793cd5799fdfdb7ed62f99002"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "attribute",
+      "name": "TauCeti.__syntax_attribute#4",
+      "sha256": "493749db258bf375a39989e7b2c8c0f81bc4530793cd5799fdfdb7ed62f99002"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "attribute",
+      "name": "TauCeti.__syntax_attribute#6",
+      "sha256": "493749db258bf375a39989e7b2c8c0f81bc4530793cd5799fdfdb7ed62f99002"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "variable",
+      "name": "TauCeti.__syntax_variable#1",
+      "sha256": "3b3a6752f065eefe8832ee8846864028e9ae9c6cb9a69392a4cd9aafcabea6d8"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "variable",
+      "name": "TauCeti.__syntax_variable#11",
+      "sha256": "361b2fc9f5ca6787c6c39f8a06528b4c6f4a1047c9112f6d76f224802025c098"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "variable",
+      "name": "TauCeti.__syntax_variable#13",
+      "sha256": "0f8bb8f02c5b8a88539815d429706f49c2a997cc7d49310ffde084bd3169b249"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "variable",
+      "name": "TauCeti.__syntax_variable#14",
+      "sha256": "1c4f5414484baf321bf14f92aa4c6d002aae896b8d7a7fdf92513bbcc69619d2"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "variable",
+      "name": "TauCeti.__syntax_variable#15",
+      "sha256": "9325d31bba19365b1a345c7d3c3c0fd9c9e7e2f33911eb4cd61fe421b1d7b299"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "variable",
+      "name": "TauCeti.__syntax_variable#16",
+      "sha256": "220c0d4f509db52c55b7fff6e4a2089725ab5b191e8f8af44fc4346b45775748"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "variable",
+      "name": "TauCeti.__syntax_variable#17",
+      "sha256": "361b2fc9f5ca6787c6c39f8a06528b4c6f4a1047c9112f6d76f224802025c098"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "variable",
+      "name": "TauCeti.__syntax_variable#2",
+      "sha256": "056ca6d567bcd74f3a2aec433c32d0f34113aae7e9cb422a1a722b506ee877cd"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "variable",
+      "name": "TauCeti.__syntax_variable#3",
+      "sha256": "9325d31bba19365b1a345c7d3c3c0fd9c9e7e2f33911eb4cd61fe421b1d7b299"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "variable",
+      "name": "TauCeti.__syntax_variable#5",
+      "sha256": "361b2fc9f5ca6787c6c39f8a06528b4c6f4a1047c9112f6d76f224802025c098"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "variable",
+      "name": "TauCeti.__syntax_variable#7",
+      "sha256": "9325d31bba19365b1a345c7d3c3c0fd9c9e7e2f33911eb4cd61fe421b1d7b299"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "variable",
+      "name": "TauCeti.__syntax_variable#8",
+      "sha256": "dfd402d2d80a902f3351566c7e4926f89edadda86a968bee0ab7997bcdc01497"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Lie/LeftInvariantForm.lean",
+      "kind": "variable",
+      "name": "TauCeti.__syntax_variable#9",
+      "sha256": "361b2fc9f5ca6787c6c39f8a06528b4c6f4a1047c9112f6d76f224802025c098"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/MetricLieGroup/Milnor.lean",
+      "kind": "variable",
+      "name": "CovariantDerivative.IsLeviCivitaConnection.__syntax_variable#4",
+      "sha256": "dc6fbeb234bdb831a99e4ae5de91f2fa432447a252272079ea2cf8c3eacf8277"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/MetricLieGroup/Milnor.lean",
+      "kind": "variable",
+      "name": "CovariantDerivative.IsLeviCivitaConnection.__syntax_variable#5",
+      "sha256": "a027d710307b85ad2c9371c6b109f3620ff05f62c1b24ed2eff4e386c37bef69"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/MetricLieGroup/Milnor.lean",
+      "kind": "variable",
+      "name": "CovariantDerivative.IsLeviCivitaConnection.__syntax_variable#6",
+      "sha256": "6f1b40994672b93083acbb8a3c953dded2cb510220d2958ef8601afda15bded0"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/MetricLieGroup/Milnor.lean",
+      "kind": "variable",
+      "name": "CovariantDerivative.IsLeviCivitaConnection.__syntax_variable#7",
+      "sha256": "33c6f8745aa42b56c1115e12dbf674745efe808c91af5febbd0548df3467f764"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/MetricLieGroup/Milnor.lean",
+      "kind": "class",
+      "name": "LieAlgebra.InnerProductLieAlgebra",
+      "sha256": "2d2867cb6b265f9682232f9a50a7811f422117ae82f20e0822d176076eae95ef"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/MetricLieGroup/Milnor.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.IsMilnorBasis.__syntax_variable#11",
+      "sha256": "09ccb68614c2df63edbd9d875cfeef6224fad7125e87db338194b53e1e95291a"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/MetricLieGroup/Milnor.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.IsMilnorBasis.__syntax_variable#9",
+      "sha256": "0d707063661e5b40323d5899408121b96b0a0f6bc8be42cfe270e1a7bf943674"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/MetricLieGroup/Milnor.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.Milnor3.__syntax_variable#12",
+      "sha256": "067ca37fc7e376d8bdfcc36817f734eca265332907ccd7b4c5dbd750317d5b15"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/MetricLieGroup/Milnor.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#1",
+      "sha256": "148b5bfc6ed722e5251f7ba59b524b794cc0d20fcbd37010e3cb8b410dc83be2"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/MetricLieGroup/Milnor.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#10",
+      "sha256": "148b5bfc6ed722e5251f7ba59b524b794cc0d20fcbd37010e3cb8b410dc83be2"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/MetricLieGroup/Milnor.lean",
+      "kind": "variable",
+      "name": "LieAlgebra.__syntax_variable#8",
+      "sha256": "52f1ef59522bb6aee22291641ea77be45d3bf0fecc72d23cde02f8e97d144175"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/MetricLieGroup/Milnor.lean",
+      "kind": "attribute",
+      "name": "__syntax_attribute#2",
+      "sha256": "493749db258bf375a39989e7b2c8c0f81bc4530793cd5799fdfdb7ed62f99002"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/MetricLieGroup/Milnor.lean",
+      "kind": "variable",
+      "name": "__syntax_variable#3",
+      "sha256": "1c0e1ae0b4214c5783a22bcb8e5ef54a9e67f8cab3cac1fe13ab3a51df024829"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Riemannian/BonnetMyers.lean",
+      "kind": "variable",
+      "name": "CovariantDerivative.__syntax_variable#1",
+      "sha256": "a41ed477e699b8dad13846e6fab52cbfa9a0a722bee00f10a8cd375a5a5c6bac"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Riemannian/BonnetMyers.lean",
+      "kind": "variable",
+      "name": "TauCeti.Manifold.__syntax_variable#2",
+      "sha256": "f3b04c89362c0a82809656f9d4884f29abded9e237fd612dce4e28c6713867ce"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Riemannian/BonnetMyers.lean",
+      "kind": "variable",
+      "name": "TauCeti.__syntax_variable#3",
+      "sha256": "ed2385a9fada9b400a45448e032bd8a18b9d8d79a10c7818ebfd67fe8bb56205"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Riemannian/IndexForm.lean",
+      "kind": "attribute",
+      "name": "TauCeti.Manifold.__syntax_attribute#4",
+      "sha256": "f73231dcd1c060677397a84341d4b69b0d4420b8c625db9a9b71158b3f9978c1"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Riemannian/IndexForm.lean",
+      "kind": "variable",
+      "name": "TauCeti.Manifold.__syntax_variable#1",
+      "sha256": "0ff18bb00a1ca76d165c1846fdb4c8854cbf9e368e4e3aa73bfcf801beefcc5c"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Riemannian/IndexForm.lean",
+      "kind": "variable",
+      "name": "TauCeti.Manifold.__syntax_variable#2",
+      "sha256": "17870869af4511a8bce250d4f4d5522139cc9476e0f644c1983b0c6ec815e14a"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Riemannian/IndexForm.lean",
+      "kind": "variable",
+      "name": "TauCeti.Manifold.__syntax_variable#3",
+      "sha256": "85d538c35016e128fb6564b5f0ca999c3787202bed9479cbbb49b53d30d9a855"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Riemannian/ParallelTransport.lean",
+      "kind": "variable",
+      "name": "LinearIsometry.__syntax_variable#2",
+      "sha256": "afcce6bb60cba6bdb5730f3a191e8c41e11a88679c87c807d958854884f4aee4"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Riemannian/ParallelTransport.lean",
+      "kind": "variable",
+      "name": "LinearIsometry.__syntax_variable#5",
+      "sha256": "afcce6bb60cba6bdb5730f3a191e8c41e11a88679c87c807d958854884f4aee4"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Riemannian/ParallelTransport.lean",
+      "kind": "variable",
+      "name": "LinearIsometryEquiv.__syntax_variable#3",
+      "sha256": "e991b0e5544409558a176af06f22c6c125e2b6db23060096cf72524fe2a9422e"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Riemannian/ParallelTransport.lean",
+      "kind": "variable",
+      "name": "LinearIsometryEquiv.__syntax_variable#4",
+      "sha256": "afcce6bb60cba6bdb5730f3a191e8c41e11a88679c87c807d958854884f4aee4"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Riemannian/ParallelTransport.lean",
+      "kind": "variable",
+      "name": "TauCeti.Manifold.__syntax_variable#1",
+      "sha256": "a6463fc7c0beb5d07810dfdfd17b4999a810b32f1d93fe46a8890ee72401e01e"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Riemannian/SecondVariation.lean",
+      "kind": "variable",
+      "name": "TauCeti.Manifold.__syntax_variable#1",
+      "sha256": "0ff18bb00a1ca76d165c1846fdb4c8854cbf9e368e4e3aa73bfcf801beefcc5c"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Geometry/Riemannian/SecondVariation.lean",
+      "kind": "variable",
+      "name": "TauCeti.Manifold.__syntax_variable#2",
+      "sha256": "17870869af4511a8bce250d4f4d5522139cc9476e0f644c1983b0c6ec815e14a"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/GroupTheory/ArithmeticLattice/Cocompact.lean",
+      "kind": "class",
+      "name": "AddSubgroup.IsCocompact",
+      "sha256": "d2a4ed9996076ce7bdced3b8be16ec0dccc9bea770d604589feec258dc23a261"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/GroupTheory/ArithmeticLattice/Cocompact.lean",
+      "kind": "class",
+      "name": "AddSubgroup.IsUniformLattice",
+      "sha256": "94745d030577d5ebebce5342e53d03927062ea921c270eeeb59e15aa328d2f56"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/GroupTheory/ArithmeticLattice/Cocompact.lean",
+      "kind": "variable",
+      "name": "ContinuousMulEquiv.__syntax_variable#6",
+      "sha256": "cd23a262ff759671ce7b217e636a2f57d890d231ce94f2c47c9c809fa5fb76be"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/GroupTheory/ArithmeticLattice/Cocompact.lean",
+      "kind": "variable",
+      "name": "QuotientGroup.__syntax_variable#2",
+      "sha256": "e7dff611404d5d37e052a00205d127b0ecde2e30c171f8c8b7ebb5c953a78956"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/GroupTheory/ArithmeticLattice/Cocompact.lean",
+      "kind": "variable",
+      "name": "QuotientGroup.__syntax_variable#9",
+      "sha256": "6aaeb73dd1ab85dc7ed6c4914f420480f16a812632f517f6d1b3ea0f69531639"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/GroupTheory/ArithmeticLattice/Cocompact.lean",
+      "kind": "class",
+      "name": "Subgroup.IsCocompact",
+      "sha256": "6049eb345adc94780f94e032e8bad7bdc6b15d490b1f15c4bd3f16de26e8e0c6"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/GroupTheory/ArithmeticLattice/Cocompact.lean",
+      "kind": "class",
+      "name": "Subgroup.IsUniformLattice",
+      "sha256": "d2391e1228bc1f302988a81b49b69d1d748eff3abdb2f24ac42abc7ed631bcac"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/GroupTheory/ArithmeticLattice/Cocompact.lean",
+      "kind": "variable",
+      "name": "Subgroup.__syntax_variable#10",
+      "sha256": "d0fc37acc7a8dd933c6d2ec072bde6301b07e7996e86c53f3d40fd806a0b77e6"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/GroupTheory/ArithmeticLattice/Cocompact.lean",
+      "kind": "variable",
+      "name": "Subgroup.__syntax_variable#11",
+      "sha256": "9fac60480fd92b319b6001d7102b8127d0aec19c180fba812c7294d9e7f319b2"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/GroupTheory/ArithmeticLattice/Cocompact.lean",
+      "kind": "variable",
+      "name": "Subgroup.__syntax_variable#12",
+      "sha256": "d745afae87adb8b23c53c37c437a77315723b630b30197065436949c9354b42c"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/GroupTheory/ArithmeticLattice/Cocompact.lean",
+      "kind": "variable",
+      "name": "Subgroup.__syntax_variable#3",
+      "sha256": "e7dff611404d5d37e052a00205d127b0ecde2e30c171f8c8b7ebb5c953a78956"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/GroupTheory/ArithmeticLattice/Cocompact.lean",
+      "kind": "variable",
+      "name": "Subgroup.__syntax_variable#5",
+      "sha256": "e7dff611404d5d37e052a00205d127b0ecde2e30c171f8c8b7ebb5c953a78956"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/GroupTheory/ArithmeticLattice/Cocompact.lean",
+      "kind": "variable",
+      "name": "Subgroup.__syntax_variable#7",
+      "sha256": "cd23a262ff759671ce7b217e636a2f57d890d231ce94f2c47c9c809fa5fb76be"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/GroupTheory/ArithmeticLattice/Cocompact.lean",
+      "kind": "variable",
+      "name": "Subgroup.__syntax_variable#8",
+      "sha256": "ebcc25d269de95e07cf55fd1e33b76db8328b998cd0a145bd082420e6b1bac1d"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/GroupTheory/ArithmeticLattice/Cocompact.lean",
+      "kind": "attribute",
+      "name": "__syntax_attribute#1",
+      "sha256": "315eb1f6495b2b3abf254165e7c8ef82d675aeb86a9c4b54f5f8517decd5ed84"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/GroupTheory/ArithmeticLattice/Cocompact.lean",
+      "kind": "attribute",
+      "name": "__syntax_attribute#4",
+      "sha256": "a6bc7c4609ad35d455aeb33be5324ccb6c7a9a804ad3de0111bbc43d5b9d4be9"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Topology/CompactGroup/Defs.lean",
+      "kind": "variable",
+      "name": "Subgroup.__syntax_variable#1",
+      "sha256": "5717bdd127e96722d1fde91f2e33050f183ab74e82a553c63a8f15aca0c64486"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Topology/CompactGroup/Defs.lean",
+      "kind": "variable",
+      "name": "Subgroup.__syntax_variable#2",
+      "sha256": "2dba247a0c3e9333d24348c89296dfac3637b19d33a7d3483c74534c57f14abb"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Topology/CompactGroup/Defs.lean",
+      "kind": "variable",
+      "name": "Subgroup.__syntax_variable#3",
+      "sha256": "2dba247a0c3e9333d24348c89296dfac3637b19d33a7d3483c74534c57f14abb"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Topology/CompactGroup/Defs.lean",
+      "kind": "variable",
+      "name": "Subgroup.__syntax_variable#4",
+      "sha256": "3614567c8654f8976f33ef2079d2a76cf3d801b23a39ac087dd31280dd5004a4"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Topology/CompactGroup/Defs.lean",
+      "kind": "variable",
+      "name": "Subgroup.__syntax_variable#5",
+      "sha256": "20f2f4dbbb0d1ba38b1119267e1fe2aaa81daeeead96a81b5034e316bf8acb67"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Topology/CompactGroup/Defs.lean",
+      "kind": "variable",
+      "name": "TopologicalGroup.BirkhoffAut.__syntax_variable#10",
+      "sha256": "1c4f5414484baf321bf14f92aa4c6d002aae896b8d7a7fdf92513bbcc69619d2"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Topology/CompactGroup/Defs.lean",
+      "kind": "variable",
+      "name": "TopologicalGroup.BirkhoffAut.__syntax_variable#11",
+      "sha256": "e7dff611404d5d37e052a00205d127b0ecde2e30c171f8c8b7ebb5c953a78956"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Topology/CompactGroup/Defs.lean",
+      "kind": "variable",
+      "name": "TopologicalGroup.BirkhoffAut.__syntax_variable#12",
+      "sha256": "1c4f5414484baf321bf14f92aa4c6d002aae896b8d7a7fdf92513bbcc69619d2"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Topology/CompactGroup/Defs.lean",
+      "kind": "variable",
+      "name": "TopologicalGroup.BirkhoffAut.__syntax_variable#7",
+      "sha256": "7379f0b4252be531d2da3985ecde4af86106715bb5489c1e1c9d5418fef1200e"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Topology/CompactGroup/Defs.lean",
+      "kind": "variable",
+      "name": "TopologicalGroup.BirkhoffAut.__syntax_variable#8",
+      "sha256": "c2ce1c7810ec2e989f0388019addcd503d8034f2f0e9b61c4f07fecb2d398ab9"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Topology/CompactGroup/Defs.lean",
+      "kind": "variable",
+      "name": "TopologicalGroup.BirkhoffAut.__syntax_variable#9",
+      "sha256": "e7dff611404d5d37e052a00205d127b0ecde2e30c171f8c8b7ebb5c953a78956"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Topology/CompactGroup/Defs.lean",
+      "kind": "variable",
+      "name": "TopologicalGroup.IsSemisimpleConnectedCompact.__syntax_variable#6",
+      "sha256": "94e520d40c26add428361ad6717a70f129581e4bf939274e5b32a154934b0991"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Topology/CompactGroup/PeterWeyl/KillingCartan.lean",
+      "kind": "attribute",
+      "name": "TopologicalGroup.__syntax_attribute#1",
+      "sha256": "493749db258bf375a39989e7b2c8c0f81bc4530793cd5799fdfdb7ed62f99002"
+    },
+    {
+      "file": "PhysProof/ThirdParty/DeepMind/PaperLib/Topology/CompactGroup/PeterWeyl/KillingCartan.lean",
+      "kind": "attribute",
+      "name": "TopologicalGroup.__syntax_attribute#2",
+      "sha256": "d90cbd2dbdc2a47deaf8cbcc440cc1e000c51119bdc5f77c784ac5c3872231e7"
+    },
+    {
+      "file": "PhysProof/Topology/PresentationVanKampen.lean",
+      "kind": "variable",
+      "name": "PhysProof.PresentationVanKampen.__syntax_variable#1",
+      "sha256": "460429b2d0bf6da926abd65d07818b5055dac8290a9c55cb872345d94ee46ee8"
+    },
+    {
       "file": "PhysProof/Topology/SphereCover.lean",
       "kind": "abbrev",
       "name": "PhysProof.SphereCover.Sphere",
       "sha256": "6b73ea9aa0769cb23d735fb36a895b581ffbd7d0085aba398153aa9d0c884ba4"
+    },
+    {
+      "file": "PhysProof/Topology/SphereCover.lean",
+      "kind": "variable",
+      "name": "PhysProof.SphereCover.__syntax_variable#1",
+      "sha256": "a1652b2995df83e90cbb38b877f20bd9925c86e2efea80a3c29a9c21d9759209"
+    },
+    {
+      "file": "PhysProof/Topology/SphereCover.lean",
+      "kind": "variable",
+      "name": "PhysProof.SphereCover.__syntax_variable#2",
+      "sha256": "74549504c9edc9016cfd1484eff39b601c0c704cad18798256fbcb26988cf73e"
+    },
+    {
+      "file": "PhysProof/Topology/TwoChartSimplyConnected.lean",
+      "kind": "variable",
+      "name": "PhysProof.TwoChartSimplyConnected.__syntax_variable#1",
+      "sha256": "203a56ce4c1624851967f108a7ac2d9a98e0878217639a657b7b5e18a2dd18d8"
     },
     {
       "file": "PhysProof/Util/AssertNotAxiom.lean",
@@ -1281,6 +2919,24 @@
       "kind": "def",
       "name": "PhysProof.ProjectScope.axiomNameMatches",
       "sha256": "248d9245df1624468fa5be864e115e629496d7886066cef120e953a31fec91ca"
+    },
+    {
+      "file": "PhysProof/Util/ProjectScope.lean",
+      "kind": "def",
+      "name": "PhysProof.ProjectScope.standardAxioms",
+      "sha256": "1766e7a0f3418fe71f0a2b8fe639af0a49911bd32dc9734db8903dc7b0f71e2e"
+    },
+    {
+      "file": "PhysProof/Validation/EmpiricalDischarge.lean",
+      "kind": "structure",
+      "name": "PhysProof.EmpiricalDischarge",
+      "sha256": "a22e4954a32930827e497c8d4879898ece533ab71f7f1986e43f862fb53e48fc"
+    },
+    {
+      "file": "PhysProof/Validation/EmpiricalDischarge.lean",
+      "kind": "variable",
+      "name": "PhysProof.EmpiricalDischarge.__syntax_variable#1",
+      "sha256": "333f18de16b9eca0c943eeb794464216b0fc511f996a4c6d28906a56d9578231"
     },
     {
       "file": "PhysProof/Validation/EmpiricalDischarge.lean",
@@ -1521,6 +3177,12 @@
       "kind": "def",
       "name": "PhysProof.muon_amu_exp_2025",
       "sha256": "c6f3c73df1e0582031bb8480c764b683c44e02def58d0e0cd4b2fabc21391139"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/MuonGMinus2Test.lean",
+      "kind": "def",
+      "name": "PhysProof.muon_amu_sm_wp25",
+      "sha256": "9d28a4879f0f53e85643eb0306465cae8dfb20effa1e0d1e1ded93936e794ce2"
     },
     {
       "file": "PhysProof/Validation/ParticlePhysics/WBosonTest.lean",

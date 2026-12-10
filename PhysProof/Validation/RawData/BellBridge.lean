@@ -360,6 +360,7 @@ def hensen2015Assumptions : PhysicalAssumptions where
 
 def hensen2015RawDataDischarge : RawDataDischarge where
   provenance := hensen2015Provenance
+  provenanceSha256Valid := rfl
   assumptions := hensen2015Assumptions
   causalStatus := CausalStatus.RetrospectiveCanonical
   causalStatusValid := rfl
@@ -389,6 +390,11 @@ def hensen2015RawDataDischarge : RawDataDischarge where
   fixedHorizonRejection := hensen_elkouss_wehner_p_le
   villeWealthLB := hensenVilleWealthLB
   villeWealthExact := hensenVilleWealthExact
+  winFactor := hensenWinFactor
+  lossFactor := hensenLossFactor
+  winFactor_eq := rfl
+  lossFactor_eq := rfl
+  villeWealthExact_eq := rfl
   villeWealthLB_sound := hensen_ville_wealthLB_sound
   villeThreshNum := 52367
   villeThreshDen := 10000

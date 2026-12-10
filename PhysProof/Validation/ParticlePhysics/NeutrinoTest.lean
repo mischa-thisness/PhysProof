@@ -16,6 +16,31 @@ def neutrino_mass_katrin : Measurement where
   uncertainty_nonneg := le_refl 0
   dimension := Dimension.energy
 
+def neutrino_mass_katrin_90cl_band : Measurement where
+  experimentName := "Neutrino mass 90% CL physical band [0, 0.45] eV (KATRIN 2025, 259 days)"
+  source := "KATRIN Collaboration, Science 388, 180 (2025)"
+  doi := "10.1126/science.adq9592"
+  year := 2025
+  value := 45 / 200
+  uncertainty := 45 / 200
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.energy
+
+theorem katrin_2025_90cl_band_interval_eq :
+    neutrino_mass_katrin_90cl_band.interval = Set.Icc (0 : ℝ) (9 / 20) ∧
+    (0 : ℝ) ∈ neutrino_mass_katrin_90cl_band.interval ∧
+    (neutrino_mass_katrin.value : ℝ) ∈ neutrino_mass_katrin_90cl_band.interval := by
+  refine ⟨?_, ?_, ?_⟩
+  · unfold Measurement.interval
+    simp [neutrino_mass_katrin_90cl_band]
+    norm_num
+  · simp [Measurement.interval, neutrino_mass_katrin_90cl_band]
+    norm_num
+  · simp [Measurement.interval, neutrino_mass_katrin_90cl_band, neutrino_mass_katrin]
+    norm_num
+
+assert_pure_kernel katrin_2025_90cl_band_interval_eq
+
 def delta_m21_squared : Measurement where
   experimentName := "Neutrino Δm²₂₁ (solar)"
   source := "Super-Kamiokande + SNO, PDG 2022"

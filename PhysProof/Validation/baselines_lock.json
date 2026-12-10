@@ -1,7 +1,7 @@
 {
   "schema": "physproof-validation-baselines/v1",
   "ratified_by": "CNL-20261208-2E61",
-  "updated_utc": "2026-12-08",
+  "updated_utc": "2026-12-09",
   "policy": "Only status='active' baselines may be ingested by physproof-forge Wave 2 evaluation pipelines. Historical records under HistoricalWP20 / HistoricalLEP2006 / HistoricalPreLUNA2018 namespaces are preserved strictly for mathematical/provenance continuity.",
   "baselines": [
     {
@@ -57,6 +57,17 @@
       "pdg_id": "S007NE",
       "supersedes": "PhysProof.HistoricalLEP2006.neutrino_generations_lep",
       "notes": "Janot & Jadach (2020) corrected LEP luminosity / PDG 2026 S007NE (exact 0.50 sigma from N_nu = 3, zero tension)."
+    },
+    {
+      "id": "neutrino_generations_lep_corrected",
+      "module": "PhysProof.Validation.ParticlePhysics.ChargeAndUnitarityTest",
+      "lean_decl": "PhysProof.neutrino_generations_lep_corrected",
+      "status": "active",
+      "value_rat": "29963 / 10000",
+      "uncertainty_rat": "74 / 10000",
+      "doi": "10.1016/j.physletb.2020.135319",
+      "pdg_id": "S007NE",
+      "notes": "Companion PDG 2026 S007NE / Janot-Jadach 2020 N_nu record coupled to electroweak charge & CKM unitarity validation."
     },
     {
       "id": "neutrino_generations_lep_2006_historical",

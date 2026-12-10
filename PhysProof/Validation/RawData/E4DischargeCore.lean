@@ -64,7 +64,7 @@ deriving DecidableEq, Repr
 def PreRegistrationCommitment.isValidPreCommitment (c : PreRegistrationCommitment) : Bool :=
   isSha256Hex c.commitmentSha256 &&
     Nat.blt c.preRegTimestampUtc c.dataReleaseTimestampUtc &&
-    (c.holdoutManifestHash != "")
+    isSha256Hex c.holdoutManifestHash
 
 def checkCausalAndPreReg (cs : CausalStatus) (preReg : Option PreRegistrationCommitment) : Bool :=
   match cs with
@@ -78,6 +78,7 @@ def checkCausalAndPreReg (cs : CausalStatus) (preReg : Option PreRegistrationCom
 structure E4DischargeCore where
   domain : DataDomain
   provenance : RawDatasetProvenance
+  provenanceSha256Valid : isSha256Hex provenance.sha256 = true
   causalStatus : CausalStatus
   causalStatusValid : causalStatus.isValidForE4 = true
   preReg : Option PreRegistrationCommitment
@@ -188,6 +189,7 @@ def sampleCosmologyProspectiveProvenance : RawDatasetProvenance where
 def sampleCosmologyProspectiveCore : E4DischargeCore where
   domain := DataDomain.Cosmology
   provenance := sampleCosmologyProspectiveProvenance
+  provenanceSha256Valid := rfl
   causalStatus := CausalStatus.ProspectivePreCommitted
   causalStatusValid := rfl
   preReg := some sampleValidCosmologyCommitment

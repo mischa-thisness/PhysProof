@@ -25,6 +25,7 @@ assert_pure_kernel prospectivePreCommitted_valid_for_E4
 
 structure RawDataDischarge where
   provenance : RawDatasetProvenance
+  provenanceSha256Valid : isSha256Hex provenance.sha256 = true
   assumptions : PhysicalAssumptions
   causalStatus : CausalStatus
   causalStatusValid : causalStatus.isValidForE4 = true
@@ -58,6 +59,19 @@ structure RawDataDischarge where
       tailBoundNum * xiDen ^ nTrials
   villeWealthLB : MicroKernel.DyadicLBInt
   villeWealthExact : MicroKernel.DyadicLBInt
+  winFactor : MicroKernel.DyadicLBInt
+  lossFactor : MicroKernel.DyadicLBInt
+  winFactor_eq :
+    winFactor.mant * bet.den * MicroKernel.pow2Num winFactor.exp =
+      bet.factor false false true * MicroKernel.pow2Den winFactor.exp
+  lossFactor_eq :
+    lossFactor.mant * bet.den * MicroKernel.pow2Num lossFactor.exp =
+      bet.factor false false false * MicroKernel.pow2Den lossFactor.exp
+  villeWealthExact_eq :
+    villeWealthExact =
+      MicroKernel.DyadicLBInt.mulExact
+        (MicroKernel.DyadicLBInt.powExact winFactor kWins)
+        (MicroKernel.DyadicLBInt.powExact lossFactor (nTrials - kWins))
   villeWealthLB_sound : MicroKernel.DyadicLBInt.le villeWealthLB villeWealthExact
   villeThreshNum : Nat
   villeThreshDen : Nat
@@ -85,6 +99,7 @@ def RawDataDischarge.toE4Core (d : RawDataDischarge)
     (hTrialsPos : 0 < d.nTrials) : E4DischargeCore where
   domain := DataDomain.BellOptics
   provenance := d.provenance
+  provenanceSha256Valid := d.provenanceSha256Valid
   causalStatus := d.causalStatus
   causalStatusValid := d.causalStatusValid
   preReg := preReg

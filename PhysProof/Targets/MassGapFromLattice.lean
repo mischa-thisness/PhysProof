@@ -368,7 +368,6 @@ theorem transferMatrix_memLp {G : Type*}
   obtain ⟨C, hC⟩ := hbound
   exact MeasureTheory.MemLp.of_bound hmeas C hC
 
-@[nolint sorryInDef]
 noncomputable def transferMatrix {G : Type*}
     [TopologicalSpace G] [Group G] [IsTopologicalGroup G] [CompactSpace G]
     [MeasurableSpace G] [BorelSpace G] [CompactSimpleLieGroup G]

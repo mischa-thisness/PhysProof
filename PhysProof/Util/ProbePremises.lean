@@ -120,11 +120,16 @@ def findWitnessesFor (env : Environment) (targetType : Name) : Array WitnessEntr
 
 def witnessMatchesTarget (witnessDecl targetType : Name) : MetaM Bool := do
   let info ← getConstInfo witnessDecl
-  forallTelescope info.type fun _ body => do
+  forallTelescope info.type fun xs body => do
     let checkExpr (e : Expr) : Bool :=
       match e.consumeMData.getAppFn with
       | .const c _ => ((privateToUserName? c).getD c) == targetType
       | _ => false
+    for x in xs do
+      let xTy ← inferType x
+      if checkExpr xTy then return false
+      if let some inner := xTy.app1? ``Nonempty then
+        if checkExpr inner then return false
     if checkExpr body then return true
     if let some inner := body.app1? ``Nonempty then
       if checkExpr inner then return true
@@ -142,7 +147,7 @@ def combinedNonStandardAxioms (a b : Name) : CoreM (Array String) := do
   return merged.qsort (· < ·)
 
 def registerWitness (targetType witnessDecl nontrivialProof : Name) (note : String) :
-    MetaM Unit := do
+    TermElabM Unit := do
   if note.isEmpty || note.length > 120 then
     throwError "register_nontrivial_witness: note must be 1..120 characters, got {note.length}"
   let targetNorm := (privateToUserName? targetType).getD targetType
@@ -160,6 +165,12 @@ def registerWitness (targetType witnessDecl nontrivialProof : Name) (note : Stri
     throwError "register_nontrivial_witness failed: '{pfNorm}' has a syntactically \
       vacuous conclusion (assert_not_vacuous refuses it)."
   let axs ← combinedNonStandardAxioms witnessDecl nontrivialProof
+  if axs.contains "sorryAx" then
+    throwError "register_nontrivial_witness failed: witness '{witnessNorm}' or proof '{pfNorm}' \
+      depends on `sorryAx`."
+  if let some refBy ← premisesRefutable? witnessDecl then
+    throwError "register_nontrivial_witness failed: witness '{witnessNorm}' has refutable \
+      premises ({refBy})."
   let env ← getEnv
   if (allWitnesses env).any (fun w => w.targetType == targetNorm && w.witnessDecl == witnessDecl) then
     logWarning m!"'{targetNorm}' already has witness '{witnessDecl}' registered; skipping duplicate."

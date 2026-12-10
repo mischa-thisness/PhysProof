@@ -26,7 +26,7 @@ universe u
 variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 def IsHilbertSchmidt (T : H →L[ℂ] H) : Prop :=
-  ∃ (ι : Type) (b : HilbertBasis ι ℂ H),
+  ∃ (ι : Type u) (b : HilbertBasis ι ℂ H),
     Summable (fun n => ‖T (b n)‖ ^ 2)
 
 def hilbertSchmidtNormSq (T : H →L[ℂ] H)

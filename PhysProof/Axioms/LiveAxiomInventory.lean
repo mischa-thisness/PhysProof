@@ -330,6 +330,22 @@ elab "assert_vendored_axiom_inventory_matches_env" : command => do
       m!"assert_vendored_axiom_inventory_matches_env failed: `vendoredLiveAxiomItems` lists \
        name(s) that are not axioms of a vendored module in this environment: {stale}"
 
+elab "assert_vendored_elliptic_pde_zero_sorry" : command => do
+  let env ← Lean.getEnv
+  let mut ellipticSorryDecls : Array Lean.Name := #[]
+  for idx in [:env.header.moduleNames.size] do
+    let modName := env.header.moduleNames[idx]!
+    if modName.getRoot == `EllipticPdes then
+      let mdata := env.header.moduleData[idx]!
+      for ci in mdata.constants do
+        let valSorry := ((ci.value? (allowOpaque := true)).map (·.hasSorry)).getD false
+        if ci.type.hasSorry || valSorry then
+          ellipticSorryDecls := ellipticSorryDecls.push ci.name
+  unless ellipticSorryDecls.isEmpty do
+    Lean.throwError
+      m!"assert_vendored_elliptic_pde_zero_sorry failed: `EllipticPdes` (`vendor/elliptic-pde/`) \
+       must remain 0-sorry, found: {ellipticSorryDecls.toList}"
+
 def pinnedNativeAxiomCounts : Array (Lean.Name × Nat) := #[
   (`PhysProof.Foundations.ItFromBit.GapCorrectnessComputation, 2),
   (`PhysProof.Foundations.ItFromBit.GapCorrectnessFrames, 5),

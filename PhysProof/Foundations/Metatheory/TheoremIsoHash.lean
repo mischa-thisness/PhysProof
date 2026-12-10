@@ -155,6 +155,14 @@ def collectNonDepPremises : Nat → PisoTm → List PisoTm × PisoTm
         ([], .forallP d b)
   | _ + 1, t => ([], t)
 
+def splitFirstExistsPremise : List PisoTm → Option (List PisoTm × PisoTm × PisoTm × List PisoTm)
+  | [] => none
+  | (.sigma .ex d1 d2) :: rest => some ([], d1, d2, rest)
+  | p :: rest =>
+      match splitFirstExistsPremise rest with
+      | some (pre, d1, d2, post) => some (p :: pre, d1, d2, post)
+      | none => none
+
 def rebuildNonDepForall (ps : List PisoTm) (conc : PisoTm) : PisoTm :=
   ps.foldr (fun p acc => .forallP p (acc.shiftBVar 0 1)) conc
 
@@ -201,20 +209,28 @@ def pisoNorm : Nat → PisoTm → PisoTm
           else if d' == .top && !b'.hasBVar 0 then
             b'.shiftBVar 1 (-1)
           else
-            match d' with
-            | .sigma .ex d1 d2 =>
-                if !b'.hasBVar 0 then
-                  let bShift := b'.shiftBVar 1 1
-                  pisoNorm fuel (.forallP d1 (.forallP d2 bShift))
-                else
-                  .forallP d' b'
-            | _ =>
-                let (ps, conc) := collectNonDepPremises fuel (.forallP d' b')
-                if conc == .top then
-                  .top
-                else
-                  let sortedPs := sortTms (ps.filter (fun p => p != .top))
-                  rebuildNonDepForall sortedPs conc
+            let (ps, conc) := collectNonDepPremises fuel (.forallP d' b')
+            if conc == .top then
+              .top
+            else if ps.isEmpty then
+              .forallP d' b'
+            else
+              let sortedPs := sortTms (ps.filter (fun p => p != .top))
+              match splitFirstExistsPremise sortedPs with
+              | some (pre, d1, d2, post) =>
+                  let shiftedOthers := (pre ++ post).map (fun p => p.shiftBVar 0 1)
+                  let inner := rebuildNonDepForall (d2 :: shiftedOthers) (conc.shiftBVar 0 1)
+                  pisoNorm fuel (.forallP d1 inner)
+              | none =>
+                  match conc with
+                  | .forallP dom depBody =>
+                      if depBody.hasBVar 0 && !sortedPs.isEmpty then
+                        let shiftedPs := sortedPs.map (fun p => p.shiftBVar 0 1)
+                        pisoNorm fuel (.forallP dom (rebuildNonDepForall shiftedPs depBody))
+                      else
+                        rebuildNonDepForall sortedPs conc
+                  | _ =>
+                      rebuildNonDepForall sortedPs conc
 
 def fnvOffset : UInt64 := 14695981039346656037
 def fnvPrime : UInt64 := 1099511628211
@@ -627,6 +643,26 @@ theorem pisoHash_imp_vs_and_ne_control :
     pisoHash (.forallP (.atom 1) (.atom 2)) ≠ pisoHash (.sigma .and (.atom 1) (.atom 2)) := by
   decide
 
+theorem pisoNorm_nonhead_ex_premise_witness :
+    let exAB : PisoTm := .sigma .ex (.atom 10) (.app (.atom 11) (.bvar 0))
+    let p : PisoTm := .atom 12
+    let q : PisoTm := .atom 13
+    let exZ : PisoTm :=
+      .sigma .ex (.app (.atom 10) (.bvar 0)) (.app (.app (.atom 11) (.bvar 1)) (.bvar 0))
+    let pz : PisoTm := .app (.atom 12) (.bvar 0)
+    let qz : PisoTm := .app (.atom 13) (.bvar 0)
+    let form1 : PisoTm :=
+      .forallP (.atom 9) (.forallP exZ (.forallP (pz.shiftBVar 0 1) (qz.shiftBVar 0 2)))
+    let form2 : PisoTm :=
+      .forallP (.atom 9) (.forallP pz (.forallP (exZ.shiftBVar 0 1) (qz.shiftBVar 0 2)))
+    let form3 : PisoTm :=
+      .forallP (.atom 9) (.forallP (.sigma .and pz exZ) (qz.shiftBVar 0 1))
+    pisoHash (.forallP exAB (.forallP p q)) = pisoHash (.forallP p (.forallP exAB q)) ∧
+    pisoHash (.forallP (.sigma .and p exAB) q) = pisoHash (.forallP exAB (.forallP p q)) ∧
+    pisoHash form1 = pisoHash form2 ∧
+    pisoHash form3 = pisoHash form1 := by
+  decide
+
 assert_pure_kernel pisoHash_of_pisoNorm_eq
 assert_pure_kernel pisoNorm_commBin_comm
 assert_pure_kernel pisoHash_commBin_comm
@@ -642,5 +678,6 @@ assert_pure_kernel pisoNorm_under_outer_binder_witness
 assert_pure_kernel pisoNorm_true_erase_witness
 assert_pure_kernel pisoHash_imp_noncomm_ne_control
 assert_pure_kernel pisoHash_imp_vs_and_ne_control
+assert_pure_kernel pisoNorm_nonhead_ex_premise_witness
 
 end PhysProof.Metatheory.TheoremIsoHash

@@ -52,20 +52,26 @@ jobs:
       - name: Validate formalization.yaml (v0.4 schema)
         run: check-jsonschema --schemafile _physproof_live/scripts/formalization.schema.json formalization.yaml
 
-      - name: Run blocking Lean 4 hygiene, vendor audit & branch-agnostic immutable-path gate
+      - name: Run blocking Lean 4 hygiene, vendor audit & NUL-safe immutable-path gate
         env:
           EVENT_NAME: ${{ github.event_name }}
           HEAD_REF: ${{ github.head_ref }}
+          ACTOR: ${{ github.actor }}
           PR_ACTOR: ${{ github.event.pull_request.user.login }}
           PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
         run: |
-          EXTRA_ARGS=()
+          set -euo pipefail
           ENFORCE_IMMUTABLE=0
           ALLOWLIST_MODE="none"
+          DIFF_RANGE=""
+
           if [ "$EVENT_NAME" = "pull_request" ]; then
             ENFORCE_IMMUTABLE=1
+            DIFF_RANGE="${BASE_SHA}...${HEAD_SHA}"
             # Human CODEOWNERS override permitted ONLY for repo owner on non-rsi/auto/* PRs with explicit `tcb-override` label.
             if [[ "$HEAD_REF" != rsi/auto/* ]] && [ "$PR_ACTOR" = "mischa-thisness" ] && [[ ",$PR_LABELS," == *",tcb-override,"* ]]; then
               echo "CODEOWNERS human tcb-override active for non-autonomous PR by $PR_ACTOR."
@@ -74,23 +80,38 @@ jobs:
             if [[ "$HEAD_REF" == rsi/auto/wave2-* ]]; then
               ALLOWLIST_MODE="theory-certs"
             fi
-          fi
-
-          if [ "$ENFORCE_IMMUTABLE" -eq 1 ]; then
-            mapfile -t CHANGED < <(git diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA")
-            if [ "${#CHANGED[@]}" -gt 0 ]; then
-              EXTRA_ARGS=(--check-immutable-paths "${CHANGED[@]}")
-              python _physproof_forge/guards/rsi_guard.py check-paths \
-                --repo . \
-                --allowlist "$ALLOWLIST_MODE" \
-                --files "${CHANGED[@]}"
+          elif [ "$EVENT_NAME" = "push" ] && [ "$ACTOR" != "mischa-thisness" ]; then
+            ENFORCE_IMMUTABLE=1
+            if [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+              DIFF_RANGE="${PUSH_BEFORE}..${PUSH_AFTER}"
+            else
+              DIFF_RANGE="${PUSH_AFTER}^..${PUSH_AFTER}"
             fi
           fi
 
-          python _physproof_live/scripts/check_lean_hygiene.py \
-            --physproof-dir . \
-            --vendor-audit \
-            "${EXTRA_ARGS[@]}"
+          if [ "$ENFORCE_IMMUTABLE" -eq 1 ]; then
+            CHANGED_Z="$(mktemp)"
+            trap 'rm -f "$CHANGED_Z"' EXIT
+            git diff -z --no-renames --name-only "$DIFF_RANGE" > "$CHANGED_Z"
+            if [ -s "$CHANGED_Z" ]; then
+              python _physproof_forge/guards/rsi_guard.py check-paths \
+                --repo . \
+                --allowlist "$ALLOWLIST_MODE" \
+                --files-stdin0 < "$CHANGED_Z"
+              python _physproof_live/scripts/check_lean_hygiene.py \
+                --physproof-dir . \
+                --vendor-audit \
+                --check-immutable-stdin0 < "$CHANGED_Z"
+            else
+              python _physproof_live/scripts/check_lean_hygiene.py \
+                --physproof-dir . \
+                --vendor-audit
+            fi
+          else
+            python _physproof_live/scripts/check_lean_hygiene.py \
+              --physproof-dir . \
+              --vendor-audit
+          fi
 
       - name: Verify transitive dependency-cone statement_and_defs_sha256 pins (CNL-20261208-2E61 G0-Sec)
         run: |
