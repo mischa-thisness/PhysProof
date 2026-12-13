@@ -1,6 +1,6 @@
 import PhysProof.Physics.Quantum.IdentityChannelCapacity
 import PhysProof.Physics.Quantum.MerminGHZ
-import QuantumInfo.Finite.CPTPMap.CPTP
+import PhysProof.QuantumInfo.Channel
 
 /-! Sharp single-use superdense coding — Alice transmits one qubit. Bob may retain an arbitrary finite-dimensional system. -/
 

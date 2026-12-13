@@ -1,5 +1,5 @@
 import PhysProof.Foundations.InformationThermodynamics.QuantumLandauerErasure
-import QuantumInfo.Finite.Entropy.SSA
+import PhysProof.QuantumInfo.SSA
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 import PhysProof.Util.AssertPureKernel
 
@@ -124,8 +124,8 @@ theorem no_exact_erasure_gibbs_bath [Nonempty dB] (β : ℝ) (H : HermitianMat d
 
 theorem exp_log_of_posDef {d : Type*} [Fintype d] [DecidableEq d] (A : HermitianMat d ℂ)
     (hA : A.mat.PosDef) : A.log.exp = A := by
-  rw [HermitianMat.exp, HermitianMat.log, ← HermitianMat.cfc_comp,
-    HermitianMat.cfc_congr_of_posDef hA (g := id) (fun x hx => by
+  rw [HermitianMat.exp, HermitianMat.log, HermitianMat.cfc_comp,
+    HermitianMat.cfc_congr_of_posDef A hA (g := id) (fun x hx => by
       simp [Real.exp_log (show (0 : ℝ) < x from hx)])]
   exact HermitianMat.cfc_id A
 
@@ -234,8 +234,8 @@ theorem entropy_pos_needs_nontrivial :
     ¬ ∀ ρ : MState (Fin 1), ρ.M.ker = ⊥ → 0 < Sᵥₙ ρ := by
   intro h
   have h1 := h MState.uniform uniform_ker
-  rw [Sᵥₙ_unit_zero] at h1
-  exact lt_irrefl 0 h1
+  rw [MState.uniform, Sᵥₙ_ofClassical, Hₛ_uniform] at h1
+  simp at h1
 
 theorem coinState_ker {p : Prob} (h0 : 0 < (p : ℝ)) (h1 : (p : ℝ) < 1) :
     (MState.ofClassical (ProbDistribution.coin p)).M.ker = ⊥ := by

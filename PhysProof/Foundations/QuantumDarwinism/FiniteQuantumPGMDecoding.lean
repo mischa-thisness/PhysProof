@@ -21,25 +21,31 @@ def invSqrt (A : HermitianMat d ℂ) : HermitianMat d ℂ :=
   A.cfc (fun x => if x = 0 then 0 else (Real.sqrt x)⁻¹)
 
 theorem invSqrt_nonneg (A : HermitianMat d ℂ) (hA : 0 ≤ A) : 0 ≤ invSqrt A :=
-  cfc_nonneg_of_nonneg hA fun x _ => by
-    split_ifs
+  cfc_nonneg_of_nonneg A _ fun i => by
+    split_ifs with h0
     · exact le_rfl
-    · positivity
+    · exact (inv_pos.mpr (Real.sqrt_pos.mpr
+        (lt_of_le_of_ne ((HermitianMat.zero_le_iff.mp hA).eigenvalues_nonneg i) (Ne.symm h0)))).le
 
 theorem invSqrt_conj_self (A : HermitianMat d ℂ) (hA : 0 ≤ A) :
     A.conj (invSqrt A).mat = A.supportProj := by
-  have h : (A.cfc id).conj (A.cfc (fun x => if x = 0 then 0 else (Real.sqrt x)⁻¹)).mat =
-      A.cfc (id * (fun x => if x = 0 then 0 else (Real.sqrt x)⁻¹) ^ 2) :=
-    cfc_conj A id (fun x => if x = 0 then 0 else (Real.sqrt x)⁻¹)
-  rw [cfc_id] at h
+  let g : ℝ → ℝ := fun x => if x = 0 then 0 else (Real.sqrt x)⁻¹
+  have h : A.conj (A.cfc g).mat = A.cfc (fun x => g x * (x * g x)) := by
+    apply HermitianMat.ext
+    rw [HermitianMat.conj_apply_mat, (A.cfc g).H.eq]
+    have h1 : A.mat = (A.cfc id).mat := by rw [HermitianMat.cfc_id]
+    rw [Matrix.mul_assoc, h1, ← HermitianMat.mat_cfc_mul_apply, ← HermitianMat.mat_cfc_mul_apply]
+    rfl
   rw [invSqrt, h, supportProj_eq_cfc]
-  apply cfc_congr_of_nonneg hA
+  apply cfc_congr_of_nonneg A _ _ hA
   intro x hx
-  simp only [Pi.mul_apply, Pi.pow_apply, id_eq]
+  dsimp only [g]
   by_cases hx0 : x = 0
   · simp [hx0]
   · simp only [hx0, ite_false]
-    rw [inv_pow, Real.sq_sqrt hx, mul_inv_cancel₀ hx0]
+    have hsne : Real.sqrt x ≠ 0 := (Real.sqrt_pos.mpr (lt_of_le_of_ne hx (Ne.symm hx0))).ne'
+    field_simp [hsne]
+    nlinarith [Real.mul_self_sqrt hx]
 
 theorem ensembleMean_HermitianMat (p : ProbDistribution ι) (ρ : ι → MState d) :
     (ensembleMean p ρ).M = ∑ i, (p i : ℝ) • (ρ i).M := by
@@ -203,7 +209,11 @@ theorem gramState_sqrt_eq (p : ProbDistribution ι) (ρ : ι → MState d) :
       calc
         Kᴴ * R.sqrt.mat * (R.sqrt.mat * K)
             = Kᴴ * (R.sqrt.mat * R.sqrt.mat) * K := by simp only [Matrix.mul_assoc]
-        _ = Kᴴ * R.mat * K := by rw [HermitianMat.sqrt_sq (invSqrt_nonneg ρbar.M ρbar.nonneg)]
+        _ = Kᴴ * R.mat * K := by
+          have hRsq : R.sqrt.mat * R.sqrt.mat = R.mat := by
+            simpa [pow_two] using congrArg HermitianMat.mat
+              (HermitianMat.sqrt_sq (invSqrt_nonneg ρbar.M ρbar.nonneg))
+          rw [hRsq]
     have hSN : S = Nᴴ * N := by
       change (Kᴴ * R.mat * K).transpose = Nᴴ * N
       rw [← hMM]
@@ -217,8 +227,11 @@ theorem gramState_sqrt_eq (p : ProbDistribution ι) (ρ : ι → MState d) :
     exact Matrix.posSemidef_conjTranspose_mul_self N
   have h1 : CFC.sqrt (gramState p ρ).m = S :=
     CFC.sqrt_unique hSS (Matrix.nonneg_iff_posSemidef.mpr hS_psd)
+  have hGsq : (gramState p ρ).M.sqrt.mat * (gramState p ρ).M.sqrt.mat = (gramState p ρ).m := by
+    have h := congrArg HermitianMat.mat (HermitianMat.sqrt_sq (gramState p ρ).nonneg)
+    simpa [pow_two] using h
   have h2 : CFC.sqrt (gramState p ρ).m = (gramState p ρ).M.sqrt.mat :=
-    CFC.sqrt_unique (HermitianMat.sqrt_sq (gramState p ρ).nonneg)
+    CFC.sqrt_unique hGsq
       (Matrix.nonneg_iff_posSemidef.mpr
         (HermitianMat.zero_le_iff.mp (HermitianMat.sqrt_nonneg (gramState p ρ).M)))
   exact h2.symm.trans h1
@@ -314,7 +327,8 @@ theorem pgm_error_le_holevoDeficit (p : ProbDistribution ι) (ρ : ι → MState
     simp_rw [Real.sq_sqrt Prob.zero_le_coe]
     exact (spectralPrior p ρ).normalized
   have hdiag_norm (z : ι × d) : (G.M.sqrt.mat z z).re ^ 2 = ‖G.M.sqrt.mat z z‖ ^ 2 := by
-    have him : (G.M.sqrt.mat z z).im = 0 := G.M.sqrt.complex_im_eq_zero z
+    have him : (G.M.sqrt.mat z z).im = 0 := Complex.conj_eq_iff_im.mp (by
+      simpa [Matrix.conjTranspose_apply] using congrFun (congrFun G.M.sqrt.H.eq z) z)
     rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, him, mul_zero, add_zero, sq]
   have hcs_le : c ^ 2 ≤ weightedSuccess p ρ (pgmPOVM p ρ) := by
     rw [hprior, mul_one] at hcs
@@ -512,8 +526,10 @@ theorem orientation_invSqrt_matrix :
   ext i j
   rw [Matrix.mul_apply]
   simp only [Matrix.mul_diagonal, Matrix.conjTranspose_apply, Fin.sum_univ_two]
+  have h4 : Real.sqrt 4 = 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
   fin_cases i <;> fin_cases j <;>
-    simp [orientationMeanUnitary, Complex.conj_ofReal] <;>
+    simp [orientationMeanUnitary, Complex.conj_ofReal, h4] <;>
     field_simp [hs0] <;> norm_num
 
 theorem orientation_pgm_control :

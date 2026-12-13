@@ -95,7 +95,7 @@ private def failOnForeignCarriers (cmd what : String) (scanned : Nat)
     throwError
       "{cmd} failed (FOREIGN carrier): {foreign.size} declaration(s) of {scanned} \
        scanned rest on {what} but are declared outside the project modules \
-       (PhysProof, ClassicalInfo, QuantumInfo) and are not compiler-generated.\
+       (PhysProof, EllipticPdes) and are not compiler-generated.\
        {renderNames foreign}"
 
 run_cmd withoutModifyingEnv do

@@ -1,4 +1,4 @@
-import QuantumInfo.Finite.Entanglement
+import PhysProof.QuantumInfo.Entanglement
 import PhysProof.Util.AssertPureKernel
 
 /-! Entropy change with an unchanged marginal — If two bipartite mixed states have the same second marginal, their total entropies differ by at most the sum of their first-marginal. -/

@@ -77,9 +77,8 @@ private theorem bellLayer_endpoint_entropy (es : List (Edge L))
       vonNeumannEntropy (edgeBellState e) {v} := by
   rw [vonNeumannEntropy_eq_library _ (bellLayerState_norm es hd),
     vonNeumannEntropy_eq_library _ (edgeBellState_norm e)]
-  congr 1
-  apply MState.ext_m
-  exact bellLayer_reduction_subset es hd e he _ (Finset.singleton_subset_iff.mpr hv)
+  exact congrArg Sᵥₙ (MState.ext_m
+    (bellLayer_reduction_subset es hd e he _ (Finset.singleton_subset_iff.mpr hv)))
 
 theorem bellLayerState_endpoint_entropies (es : List (Edge L))
     (hd : es.Pairwise (fun e f => Disjoint (EdgeSites e) (EdgeSites f)))

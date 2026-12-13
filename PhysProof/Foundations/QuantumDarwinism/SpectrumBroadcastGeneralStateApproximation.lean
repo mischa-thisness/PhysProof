@@ -94,7 +94,6 @@ theorem pointerConditional_cq_active (p : ProbDistribution ι) (τ : ι → MSta
   apply MState.ext_m
   change ((p i : ℝ)⁻¹ • principalBlock (cqState p τ) i).mat = _
   rw [principalBlock_cq,smul_smul,inv_mul_cancel₀ (Prob.zero_lt_coe hi).ne',one_smul]
-  rfl
 
 assert_pure_kernel pointerEmbedding
 assert_pure_kernel pointerEmbedding_block
@@ -370,7 +369,7 @@ theorem inactive_canonical_conditionals :
     simp [Fin.sum_univ_two,ProbDistribution.constant]
   funext i
   fin_cases i
-  · exact pointerConditional_cq_active _ _ _ (by simp [ProbDistribution.constant])
+  · exact pointerConditional_cq_active _ _ _ (by rw [ProbDistribution.constant_eq]; simp)
   · simpa [pointerConditional,pointerPrior_cq,ProbDistribution.constant_eq] using hm
 
 theorem inactive_canonical_distinct :
@@ -411,7 +410,7 @@ theorem inactive_full_state_control :
     simp only [measurementDeficit,Hₛ_constant_eq_zero,deterministic_prior_control,sub_self,zero_add]
   obtain ⟨hs,ht⟩ := arbitrary_isometricSBS_approximation ρ
     coordinatePOVM coordinatePOVM coordinatePOVM
-  refine ⟨hs,(traceDistance_eq_zero_iff _ _).mp (le_antisymm ?_ ?_)⟩
+  refine ⟨hs,(_root_.traceDistance_eq_zero_iff _ _).mp (le_antisymm ?_ ?_)⟩
   · simpa only [hg,hc,hd,Real.sqrt_zero,zero_add] using ht
   · exact mul_nonneg (by norm_num : (0 : ℝ) ≤ 1/2) (Matrix.traceNorm_nonneg _)
 

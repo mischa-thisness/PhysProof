@@ -1,6 +1,6 @@
 import PhysProof.Physics.Quantum.GridBellControl
 import PhysProof.Physics.Quantum.GridEdgeGround
-import QuantumInfo.Finite.Qubit.Basic
+import PhysProof.QuantumInfo.Qubit
 
 /-! A concrete entangling gate on a grid edge — Hadamard followed by controlled-NOT prepares the embedded Bell pair from the all-zero product state. -/
 

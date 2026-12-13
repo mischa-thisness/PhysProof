@@ -1,5 +1,5 @@
 import PhysProof.Physics.Quantum.GridState
-import QuantumInfo.Finite.Entropy.VonNeumann
+import PhysProof.QuantumInfo.VonNeumann
 import PhysProof.Util.AssertPureKernel
 
 /-! Normalized reduced grid states and the volume entropy bound — The grid's coefficient matrix defines the same mixed state used by the matrix entropy library. -/

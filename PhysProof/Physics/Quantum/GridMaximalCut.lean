@@ -1,5 +1,5 @@
 import PhysProof.Physics.Quantum.GridRegionState
-import QuantumInfo.Finite.Entanglement
+import PhysProof.QuantumInfo.Entanglement
 
 /-! A grid state saturating the volume entropy bound — A cut with equally many sites on either side admits a normalized grid vector whose actual reduced density matrix is maximally. -/
 

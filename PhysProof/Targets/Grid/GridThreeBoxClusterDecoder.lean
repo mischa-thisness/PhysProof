@@ -216,6 +216,34 @@ private theorem decoded_gram (ψ : Ket (Fin 2)) :
     _ = (r * r) * (ψ.vec a * (starRingEnd ℂ) (ψ.vec a')) := by ring
     _ = _ := by rw [hr]; ring
 
+private theorem ofEquiv_apply_m (ρ : MState (RegionConfiguration 2 S)) :
+    (CPTPMap.ofEquiv tripleCoords ρ).m = (ρ.relabel tripleCoords.symm).m := by
+  ext i j
+  change (Matrix.of (fun r s => if tripleCoords s = r then (1 : ℂ) else 0) * ρ.m *
+    (Matrix.of (fun r s => if tripleCoords s = r then (1 : ℂ) else 0))ᴴ) i j =
+    ρ.m (tripleCoords.symm i) (tripleCoords.symm j)
+  have h1 : ∀ (a : RegionConfiguration 2 S) (k : Triple),
+      tripleCoords a = k ↔ a = tripleCoords.symm k :=
+    fun a k => Equiv.apply_eq_iff_eq_symm_apply tripleCoords
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply, h1]
+  simp
+
+private theorem cptp_traceRight_apply {d₁ d₂ : Type*} [Fintype d₁] [DecidableEq d₁]
+    [Fintype d₂] [DecidableEq d₂] (ρ : MState (d₁ × d₂)) :
+    (CPTPMap.traceRight (d₁ := d₁) (d₂ := d₂)) ρ = ρ.traceRight := by
+  apply MState.ext_m
+  ext i j
+  change (∑ k : d₂,
+    Matrix.of (fun (r : d₁) (p : d₁ × d₂) => if p.1 = r ∧ p.2 = k then (1 : ℂ) else 0) * ρ.m *
+      (Matrix.of (fun (r : d₁) (p : d₁ × d₂) => if p.1 = r ∧ p.2 = k then (1 : ℂ) else 0))ᴴ) i j =
+    ∑ k : d₂, ρ.m (i, k) (j, k)
+  rw [Matrix.sum_apply]
+  apply Finset.sum_congr rfl
+  intro k _
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply,
+    Fintype.sum_prod_type]
+  simp [ite_and, apply_ite]
+
 private theorem decoded_state (ψ : Ket (Fin 2)) :
     CPTPMap.ofUnitary decodingUnitary
       (CPTPMap.ofEquiv tripleCoords
@@ -223,9 +251,10 @@ private theorem decoded_state (ψ : Ket (Fin 2)) :
       (MState.pure ψ).prod auxiliary := by
   apply MState.ext_m
   change decodingUnitary.val *
-    ((reducedMState (threeBoxClusterLogicalState ψ) (threeBoxClusterLogicalState_norm ψ) S).relabel
-      tripleCoords.symm).m * decodingUnitary.valᴴ = _
-  rw [retained_matrix]
+    (CPTPMap.ofEquiv tripleCoords
+      (reducedMState (threeBoxClusterLogicalState ψ) (threeBoxClusterLogicalState_norm ψ) S)).m *
+    decodingUnitary.valᴴ = _
+  rw [ofEquiv_apply_m, retained_matrix]
   calc
     _ = (decodingUnitary.val * smallCoefficient ψ) *
         (decodingUnitary.val * smallCoefficient ψ)ᴴ := by
@@ -236,11 +265,8 @@ theorem threeBoxClusterDecoder_recovers (ψ : Ket (Fin 2)) :
     threeBoxClusterDecoder
       (reducedMState (threeBoxClusterLogicalState ψ) (threeBoxClusterLogicalState_norm ψ)
         ({(1, 2), (1, 1), (0, 1)} : Finset (Vertex 3))) = MState.pure ψ := by
-  change (CPTPMap.ofUnitary decodingUnitary
-    (CPTPMap.ofEquiv tripleCoords
-      (reducedMState (threeBoxClusterLogicalState ψ)
-        (threeBoxClusterLogicalState_norm ψ) S))).traceRight = _
-  rw [decoded_state, MState.traceRight_prod_eq]
+  rw [threeBoxClusterDecoder, CPTPMap.compose_eq, CPTPMap.compose_eq, decoded_state,
+    cptp_traceRight_apply, MState.traceRight_prod_eq]
 
 private def phaseKet (z : ℂ) (hz : ‖z‖ = 1) : Ket (Fin 2) where
   vec := ![r, r * z]

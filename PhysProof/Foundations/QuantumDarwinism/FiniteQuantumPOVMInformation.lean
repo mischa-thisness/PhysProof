@@ -227,9 +227,9 @@ theorem measuredInformation_le_holevo (p : ProbDistribution ι) (ρ : ι → MSt
   have h := qMutualInfo_strong_subadditivity (cqState p (fun i => povmEmbedded Λ (ρ i)))
   rw [cq_first_fragment] at h
   simp_rw [povmEmbedded_retained] at h
+  change measuredInformation p ρ Λ ≤ qMutualInfo (cqState p (fun i =>
+    embedState (povmDilation Λ) (povmDilation_isometry Λ) (ρ i))) at h
   rw [cq_mutualInfo_eq_holevo] at h
-  change measuredInformation p ρ Λ ≤ holevoInformation p (fun i =>
-    embedState (povmDilation Λ) (povmDilation_isometry Λ) (ρ i)) at h
   rwa [holevoInformation_embed] at h
 
 theorem measuredInformation_bounds (p : ProbDistribution ι) (ρ : ι → MState d)
@@ -284,7 +284,6 @@ theorem measuredInformation_shannon (p : ProbDistribution ι) (ρ : ι → MStat
     SpectrumBroadcastIndependenceBoundary.classical_traceRight,
     bornJoint_first_marginal,bornJoint_second_marginal]
   simp only [Sᵥₙ_ofClassical]
-  ring
 
 theorem measuredInformation_saturation_orthogonal (p : ProbDistribution ι)
     (ρ : ι → MState d) (Λ : POVM X d) (h : measuredInformation p ρ Λ = Hₛ p) :
@@ -618,7 +617,7 @@ theorem inactive_povm_control :
 theorem deterministic_prior_control (i : ι) (ρ : ι → MState d) (Λ : POVM X d) :
     measuredInformation (ProbDistribution.constant i) ρ Λ = 0 := by
   have h := measuredInformation_bounds (ProbDistribution.constant i) ρ Λ
-  have hz : Hₛ (ProbDistribution.constant i) = 0 := Hₛ_constant_eq_zero
+  have hz : Hₛ (ProbDistribution.constant i) = 0 := Hₛ_constant_eq_zero i
   exact le_antisymm (hz ▸ h.2.1.trans h.2.2) h.1
 
 open SpectrumBroadcastIndependenceBoundary in

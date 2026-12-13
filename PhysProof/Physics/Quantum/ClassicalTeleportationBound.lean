@@ -75,7 +75,7 @@ theorem Channel.toCPTP_map {ι : Type*} [Fintype ι] (C : Channel ι) (P : QMatr
   change (MatrixMap.of_choi_matrix C.choi) P = C.map P
   ext a b
   simp only [MatrixMap.of_choi_matrix, Channel.choi, Channel.map,
-    LinearMap.coe_mk, AddHom.coe_mk, Matrix.sum_apply, Matrix.smul_apply,
+    LinearMap.coe_mk, AddHom.coe_mk, Matrix.of_apply, Matrix.sum_apply, Matrix.smul_apply,
     smul_eq_mul, Matrix.kronecker_apply, Matrix.transpose_apply,
     Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two,
     Finset.mul_sum]

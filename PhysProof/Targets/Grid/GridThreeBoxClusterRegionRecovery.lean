@@ -41,12 +41,39 @@ def threeBoxClusterRegionErasure (A : Finset (Vertex 3)) :
     CPTPMap (Configuration 3 2) (RegionConfiguration 2 A) :=
   CPTPMap.traceRight ∘ₘ CPTPMap.ofEquiv (configurationEquiv A).symm
 
+private theorem ofEquiv_apply_relabel {a b : Type*} [Fintype a] [DecidableEq a]
+    [Fintype b] [DecidableEq b] (e : a ≃ b) (ρ : MState a) :
+    CPTPMap.ofEquiv e ρ = ρ.relabel e.symm := by
+  apply MState.ext_m
+  ext i j
+  change (Matrix.of (fun r s => if e s = r then (1 : ℂ) else 0) * ρ.m *
+    (Matrix.of (fun r s => if e s = r then (1 : ℂ) else 0))ᴴ) i j =
+    ρ.m (e.symm i) (e.symm j)
+  have h1 : ∀ (x : a) (k : b), e x = k ↔ x = e.symm k := fun x k => (e.eq_symm_apply).symm
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply, h1]
+  simp
+
+private theorem cptp_traceRight_apply {d₁ d₂ : Type*} [Fintype d₁] [DecidableEq d₁]
+    [Fintype d₂] [DecidableEq d₂] (ρ : MState (d₁ × d₂)) :
+    (CPTPMap.traceRight (d₁ := d₁) (d₂ := d₂)) ρ = ρ.traceRight := by
+  apply MState.ext_m
+  ext i j
+  change (∑ k : d₂,
+    Matrix.of (fun (r : d₁) (p : d₁ × d₂) => if p.1 = r ∧ p.2 = k then (1 : ℂ) else 0) * ρ.m *
+      (Matrix.of (fun (r : d₁) (p : d₁ × d₂) => if p.1 = r ∧ p.2 = k then (1 : ℂ) else 0))ᴴ) i j =
+    ∑ k : d₂, ρ.m (i, k) (j, k)
+  rw [Matrix.sum_apply]
+  apply Finset.sum_congr rfl
+  intro k _
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply,
+    Fintype.sum_prod_type]
+  simp [ite_and, apply_ite]
+
 private theorem region_erasure_pure (A : Finset (Vertex 3)) (ψ : Ket (Fin 2)) :
     threeBoxClusterRegionErasure A (MState.pure (encodedKet ψ)) =
       reducedMState (threeBoxClusterLogicalState ψ) (threeBoxClusterLogicalState_norm ψ) A := by
-  rw [reducedMState_eq_traceRight]
-  change (CPTPMap.ofEquiv (configurationEquiv A).symm
-    (MState.pure (encodedKet ψ))).traceRight = _
+  rw [reducedMState_eq_traceRight, threeBoxClusterRegionErasure, CPTPMap.compose_eq,
+    cptp_traceRight_apply, ofEquiv_apply_relabel]
   congr 1
 
 private theorem channel_eq_id_of_pure (T : CPTPMap (Fin 2) (Fin 2))
@@ -80,13 +107,12 @@ theorem threeBoxClusterRegionDecoder_channel_identity (A : Finset (Vertex 3))
 
 private theorem product_compose {a b c R : Type*}
     [Fintype a] [Fintype b] [Fintype c] [Fintype R]
-    [DecidableEq a] [DecidableEq b] [DecidableEq R]
+    [DecidableEq a] [DecidableEq b] [DecidableEq c] [DecidableEq R]
     (T : CPTPMap b c) (U : CPTPMap a b) :
     (T.prod (CPTPMap.id (dIn := R))) ∘ₘ (U.prod (CPTPMap.id (dIn := R))) =
       (T ∘ₘ U).prod (CPTPMap.id (dIn := R)) := by
-  classical
   apply CPTPMap.ext
-  dsimp only [CPTPMap.compose, CPTPMap.prod, CPTPMap.id, HPMap.map]
+  dsimp only [CPTPMap.compose, CPTPMap.prod, CPTPMap.id]
   rw [← MatrixMap.kron_comp_distrib]
   rfl
 

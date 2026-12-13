@@ -1,12 +1,11 @@
 import PhysProof.Linter
 import PhysProof.Foundations.QuantumDarwinism.DensityOperator
-import QuantumInfo.Finite.MState
-import QuantumInfo.Finite.CPTPMap.Bundled
-import QuantumInfo.Finite.CPTPMap.CPTP
-import QuantumInfo.Finite.Entropy.VonNeumann
-import QuantumInfo.Finite.Entropy.SSA
+import PhysProof.QuantumInfo.MState
+import PhysProof.QuantumInfo.Channel
+import PhysProof.QuantumInfo.VonNeumann
+import PhysProof.QuantumInfo.SSA
 
-/-! QuantumInfo Adapter — Bridges PhysProof's basis-free `DensityOperator` types with vendored `Lean-QuantumInfo` `MState`, CPTP channels, and entropy theorems. -/
+/-! QuantumInfo Adapter — Bridges PhysProof's DensityOperator with in-house PhysProof.QuantumInfo. -/
 
 open scoped ComplexOrder
 

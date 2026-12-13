@@ -1,5 +1,5 @@
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastInformationLoss
-import QuantumInfo.ForMathlib.Isometry
+import PhysProof.QuantumInfo.Channel
 import PhysProof.Util.AssertPureKernel
 
 /-! Quantum Landauer bound from unitary system-bath dynamics — Finite-dimensional quantum Reeb-Wolf identity. A system state rho starts uncorrelated with a bath state gamma. -/
@@ -81,7 +81,7 @@ def gibbsState [Nonempty dB] (β : ℝ) (H : HermitianMat dB ℂ) : MState dB wh
     exact inv_mul_cancel₀ (partitionFunction_pos β H).ne'
 
 theorem log_exp_eq_self (A : HermitianMat dB ℂ) : A.exp.log = A := by
-  rw [HermitianMat.exp, HermitianMat.log, ← HermitianMat.cfc_comp]
+  rw [HermitianMat.exp, HermitianMat.log, HermitianMat.cfc_comp]
   have : (Real.log ∘ Real.exp) = id := by funext x; simp
   rw [this, HermitianMat.cfc_id]
 
@@ -141,17 +141,23 @@ variable {d : Type*} [Fintype d] [DecidableEq d]
 theorem uniform_M_eq [Nonempty d] :
     (MState.uniform : MState d).M =
       ((Finset.univ.card (α := d) : ℝ)⁻¹) • (1 : HermitianMat d ℂ) := by
-  rw [MState.uniform, MState.coe_ofClassical, ← HermitianMat.diagonal_one,
-    ← HermitianMat.diagonal_mul]
-  congr 1
-  funext x
-  simp [ProbDistribution.uniform_def]
+  apply HermitianMat.ext
+  rw [MState.uniform, MState.coe_ofClassical, HermitianMat.mat_smul, HermitianMat.mat_one,
+    HermitianMat.diagonal_mat]
+  ext i j
+  by_cases h : i = j
+  · subst h
+    simp [ProbDistribution.uniform_def]
+  · simp [h]
 
 omit [DecidableEq d] in
 theorem card_univ_pos [Nonempty d] : (0 : ℝ) < (Finset.univ.card (α := d) : ℝ) := by
   exact_mod_cast Finset.Nonempty.card_pos Finset.univ_nonempty
 
 theorem uniform_ker [Nonempty d] : (MState.uniform : MState d).M.ker = ⊥ := by
+  have _ : (1 : HermitianMat d ℂ).NonSingular := by
+    rw [HermitianMat.nonSingular_iff_det_ne_zero]
+    simp
   have : (MState.uniform : MState d).M.NonSingular := by
     rw [uniform_M_eq]
     exact HermitianMat.nonSingular_smul (isUnit_iff_ne_zero.mpr (inv_ne_zero card_univ_pos.ne'))
@@ -159,6 +165,9 @@ theorem uniform_ker [Nonempty d] : (MState.uniform : MState d).M.ker = ⊥ := by
 
 theorem log_uniform [Nonempty d] :
     (MState.uniform : MState d).M.log = (-Real.log (Finset.univ.card (α := d) : ℝ)) • 1 := by
+  have _ : (1 : HermitianMat d ℂ).NonSingular := by
+    rw [HermitianMat.nonSingular_iff_det_ne_zero]
+    simp
   rw [uniform_M_eq, HermitianMat.log_smul (inv_ne_zero card_univ_pos.ne'), HermitianMat.log_one,
     add_zero, Real.log_inv]
 
@@ -226,9 +235,21 @@ theorem gibbs_qubit_M (β : ℝ) :
     (gibbsState β qubitHamiltonian).M = HermitianMat.diagonal ℂ
       (fun i => (partitionFunction β qubitHamiltonian)⁻¹ * Real.exp (-β * ![(0 : ℝ), 1] i)) := by
   change ((partitionFunction β qubitHamiltonian)⁻¹ • ((-β) • qubitHamiltonian).exp) = _
-  rw [qubitHamiltonian, ← HermitianMat.diagonal_mul, HermitianMat.exp,
-    HermitianMat.cfc_diagonal, ← HermitianMat.diagonal_mul]
-  rfl
+  have hsmul : (-β) • qubitHamiltonian =
+      HermitianMat.diagonal ℂ (fun i => -β * ![(0 : ℝ), 1] i) := by
+    apply HermitianMat.ext
+    rw [HermitianMat.mat_smul, qubitHamiltonian, HermitianMat.diagonal_mat, HermitianMat.diagonal_mat]
+    ext i j
+    by_cases h : i = j
+    · subst h; simp
+    · simp [h]
+  rw [hsmul, HermitianMat.exp, HermitianMat.cfc_diagonal]
+  apply HermitianMat.ext
+  rw [HermitianMat.mat_smul, HermitianMat.diagonal_mat, HermitianMat.diagonal_mat]
+  ext i j
+  by_cases h : i = j
+  · subst h; simp
+  · simp [h]
 
 theorem gibbs_qubit_ne_uniform {β : ℝ} (hβ : β ≠ 0) :
     gibbsState β qubitHamiltonian ≠ MState.uniform := by
@@ -260,6 +281,10 @@ theorem swap_gibbs_qubit_heat_pos {β : ℝ} (hβ : 0 < β) :
       (gibbsState β qubitHamiltonian) := by
   have h1 := swap_gibbs_qubit_strict_drop hβ.ne'
   have h2 := quantum_landauer_heat_bound β qubitHamiltonian (swapUnitary (Fin 2)) MState.uniform
+  generalize bathHeat qubitHamiltonian (swapUnitary (Fin 2)) MState.uniform
+      (gibbsState β qubitHamiltonian) = Q at h2 ⊢
+  generalize Sᵥₙ (finalState (swapUnitary (Fin 2)) MState.uniform
+      (gibbsState β qubitHamiltonian)).traceRight = S at h1 h2
   exact pos_of_mul_pos_right (lt_of_lt_of_le h1 h2) hβ.le
 
 theorem swap_gibbs_qubit_bound_strict {β : ℝ} (hβ : β ≠ 0) :
@@ -291,7 +316,7 @@ def pureBath : MState (Fin 2) := MState.ofClassical (ProbDistribution.constant 0
 
 theorem log_pureBath : pureBath.M.log = 0 := by
   rw [pureBath, MState.coe_ofClassical, HermitianMat.log, HermitianMat.cfc_diagonal]
-  convert HermitianMat.diagonal_zero (𝕜 := ℂ) (n := Fin 2)
+  convert HermitianMat.diagonal_zero (n := Fin 2)
   funext i
   fin_cases i <;> simp
 
@@ -426,8 +451,25 @@ theorem heat_bound_flip_fails {β : ℝ} (hβ : β ≠ 0) :
           (gibbsState β qubitHamiltonian) ≤
         Sᵥₙ (MState.uniform : MState (Fin 2)) -
           Sᵥₙ (finalState (swapUnitary (Fin 2)) MState.uniform
-            (gibbsState β qubitHamiltonian)).traceRight) :=
-  not_le.mpr (swap_gibbs_qubit_bound_strict hβ)
+            (gibbsState β qubitHamiltonian)).traceRight) := by
+  rw [not_le, quantum_reeb_wolf_heat_identity]
+  set γ := gibbsState β qubitHamiltonian with hγ
+  have hL := swap_traceLeft (MState.uniform : MState (Fin 2)) γ
+  have hR := swap_traceRight (MState.uniform : MState (Fin 2)) γ
+  have hI : qMutualInfo (finalState (swapUnitary (Fin 2)) MState.uniform γ) = 0 := by
+    rw [qMutualInfo, hL, hR, Sᵥₙ_finalState]
+    ring
+  have hk : γ.M.ker ≤ (MState.uniform : MState (Fin 2)).M.ker := by
+    rw [hγ, gibbsState_ker]
+    exact bot_le
+  have hD0 := SpectrumBroadcastQuantumCriterion.relative_inner_nonneg MState.uniform γ hk
+  have hDne : ⟪(MState.uniform : MState (Fin 2)).M,
+      (MState.uniform : MState (Fin 2)).M.log - γ.M.log⟫ ≠ 0 := fun hz =>
+    gibbs_qubit_ne_uniform hβ
+      ((SpectrumBroadcastQuantumCriterion.relative_inner_eq_zero_iff _ _ hk).mp hz).symm
+  rw [hI, hL]
+  have := lt_of_le_of_ne hD0 (Ne.symm hDne)
+  linarith
 
 example : Sᵥₙ ((MState.uniform : MState (Fin 2)).U_conj (permUnitary (Equiv.swap 0 1))) =
     Real.log 2 := by
@@ -450,7 +492,7 @@ example : Real.log 2 -
 
 example : 0 < bathHeat qubitHamiltonian (swapUnitary (Fin 2)) MState.uniform
     (gibbsState 1 qubitHamiltonian) :=
-  swap_gibbs_qubit_heat_pos one_pos
+  swap_gibbs_qubit_heat_pos (β := 1) one_pos
 
 example : (Real.log 2 -
       Sᵥₙ (finalState cnotUnitary MState.uniform (gibbsState 2 qubitHamiltonian)).traceRight) / 2 ≤

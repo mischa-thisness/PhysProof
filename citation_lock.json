@@ -2,12 +2,12 @@
   "schema": "physproof-citation-lock-v1",
   "generated_at_utc": "2026-12-10T03:02:05Z",
   "sources": {
-    "references_bib_sha256": "b55f8bd283f31eb5bdfa87f0d9bb91f0fd8c69495bd624480b5a1446e03ec19b",
+    "references_bib_sha256": "4f339634f5cb534520702d068fd4b2bd19644199fd069d8d921204178afa6a30",
     "tag_registry_sha256": "f4367e1a2e8250ca274645495698672f5740dd55455a721466ab2d487e8a8d9c",
     "validation_dois_sha256": "daa4ab446d240e4b15da211991b4f2c65ed54e94262d1a1f066e596b61b10c89",
     "validation_doi_count": 186,
-    "references_bib_count": 181,
-    "total_canonical_entries": 360
+    "references_bib_count": 180,
+    "total_canonical_entries": 359
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -106,7 +106,6 @@
     "LairdLebiereRosenbloom2017": "doi:10.1609/aimag.v38i4.2744",
     "Landauer1961": "doi:10.1147/rd.53.0183",
     "LeOlayaCastro2019": "doi:10.1103/physrevlett.122.010403",
-    "LeanQuantumInfo2024": "manual:LeanQuantumInfo2024",
     "Lessmann2026TheoremHashing": "arxiv:2611.29603",
     "Li2026MathlibNetwork": "arxiv:2604.24797",
     "LiVitanyi2019": "doi:10.1007/978-3-030-11298-1",
@@ -10635,33 +10634,6 @@
       },
       "semantic_match": true,
       "notes": "MIT M.S. thesis (1949, pre-DOI primary source for Kraft's inequality)"
-    },
-    "manual:LeanQuantumInfo2024": {
-      "canonical_key": "manual:LeanQuantumInfo2024",
-      "kind": "manual",
-      "identifier": "LeanQuantumInfo2024",
-      "stores": [
-        "references.bib"
-      ],
-      "bib_keys": [
-        "LeanQuantumInfo2024"
-      ],
-      "files": [],
-      "source_sha256": "1681540e8b116b2371037aba0b426c78f24f1885464e4e74968f562c1d3634a8",
-      "status": "manual_primary_source",
-      "retracted": false,
-      "provider": "manual_exemption",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
-      "resolved": {
-        "title": "Lean-QuantumInfo: Quantum Information Theory in Lean 4",
-        "authors": [
-          "Meiburg, Alex and others"
-        ],
-        "year": 2024,
-        "container": "https://github.com/Timeroot/Lean-QuantumInfo"
-      },
-      "semantic_match": true,
-      "notes": "Open-source Lean 4 quantum information repository"
     },
     "manual:Mathlib4": {
       "canonical_key": "manual:Mathlib4",

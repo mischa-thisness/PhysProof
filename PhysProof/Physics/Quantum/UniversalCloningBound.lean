@@ -1,4 +1,4 @@
-import QuantumInfo.Finite.CPTPMap.CPTP
+import PhysProof.QuantumInfo.Channel
 import PhysProof.Physics.Quantum.IdentityChannelCapacity
 import Mathlib.Tactic
 import PhysProof.Util.AssertPureKernel

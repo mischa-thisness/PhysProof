@@ -1,5 +1,5 @@
 import PhysProof.Physics.Quantum.PageWoottersClockPOVM
-import QuantumInfo.Finite.CPTPMap.Unbundled
+import PhysProof.QuantumInfo.Channel
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 

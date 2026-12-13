@@ -8,9 +8,9 @@ import Mathlib.Tactic
 import PhysProof.Physics.Quantum.HilbertSpaceQM
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
-import QuantumInfo.Finite.MState
-import QuantumInfo.Finite.Entropy.VonNeumann
-import QuantumInfo.Finite.Entropy.SSA
+import PhysProof.QuantumInfo.MState
+import PhysProof.QuantumInfo.VonNeumann
+import PhysProof.QuantumInfo.SSA
 
 /-! Density Operators — Density matrices, partial trace, von Neumann entropy, and strong subadditivity. -/
 
@@ -781,7 +781,6 @@ theorem strongSubadditivity_axiom
   set bC := stdOrthonormalBasis ℂ H_C
   set X := toMState ((bA.tensorProduct bB).tensorProduct bC) t.ρ_ABC with hX
   have h := Sᵥₙ_strong_subadditivity X.assoc
-  dsimp only at h
   rw [Sᵥₙ_of_assoc_eq, MState.traceLeft_right_assoc, MState.assoc'_assoc] at h
   have hAB : X.traceRight = toMState (bA.tensorProduct bB) t.ρ_AB := by
     rw [t.ρ_AB_eq, hX]

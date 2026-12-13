@@ -30,10 +30,10 @@ theorem traceDistance_sq_le_factor_overlap (ρ σ : MState d) (A B : Matrix d d 
   have hSh : Sᴴ = S := helstromSign_hermitian ρ σ
   have hSS : Sᴴ * S = 1 := by rw [hSh]; exact helstromSign_sq ρ σ
   have hnA : ‖hsVector A‖^2 = 1 := by
-    rw [hsVector_norm_sq,Matrix.trace_mul_comm,hA,ρ.tr']
+    rw [hsVector_norm_sq,Matrix.trace_mul_comm,hA,ρ.trace_m]
     rfl
   have hnB : ‖hsVector B‖^2 = 1 := by
-    rw [hsVector_norm_sq,Matrix.trace_mul_comm,hB,σ.tr']
+    rw [hsVector_norm_sq,Matrix.trace_mul_comm,hB,σ.trace_m]
     rfl
   have hnH : ‖hsVector H‖^2 = 2-2 * (Aᴴ * B).trace.re := by
     change ‖hsVector A-hsVector B‖^2= _
@@ -80,7 +80,8 @@ theorem traceDistance_projected_le (ρ σ : MState d) (P : HermitianMat d ℂ)
   let r := (Real.sqrt q)⁻¹
   let B := r • (P.mat * A)
   have hAh : Aᴴ = A := ρ.M.sqrt.H
-  have hAA : A * A = ρ.m := HermitianMat.sqrt_sq ρ.nonneg
+  have hAA : A * A = ρ.m := by
+    simpa [A, pow_two] using congrArg HermitianMat.mat (HermitianMat.sqrt_sq ρ.nonneg)
   have hs0 : Real.sqrt q ≠ 0 := (Real.sqrt_pos.mpr hq).ne'
   have hrq : r * q = Real.sqrt q := by
     calc r * q = r * (Real.sqrt q * Real.sqrt q) := by rw [Real.mul_self_sqrt hq.le]
@@ -88,7 +89,7 @@ theorem traceDistance_projected_le (ρ σ : MState d) (P : HermitianMat d ℂ)
   have hrrq : (r * r) * q = 1 := by rw [mul_assoc,hrq]; exact inv_mul_cancel₀ hs0
   have ht : (P.mat * ρ.m).trace.re = q := by
     have h := congrArg (fun M : Matrix d d ℂ => M.trace.re) hbranch
-    rw [Matrix.trace_smul,Complex.smul_re,smul_eq_mul,σ.tr',Complex.one_re,mul_one] at h
+    rw [Matrix.trace_smul,Complex.smul_re,smul_eq_mul,σ.trace_m,Complex.one_re,mul_one] at h
     rw [Matrix.trace_mul_cycle,hP] at h
     exact h.symm
   have hB : B * Bᴴ = σ.m := by
@@ -228,7 +229,7 @@ theorem enlarged_dimension : Fintype.card (ι × (d × ι)) =
 theorem zeroError_cq (p : ProbDistribution ι) (ρ : ι → MState d) (Γ : POVM ι d)
     (hΓ : weightedSuccess p ρ Γ = 1) :
     cqState p (fun i => povmEmbedded Γ (ρ i)) = cqState p (orthogonalRecord Γ ρ) := by
-  apply (traceDistance_eq_zero_iff _ _).mp
+  apply (_root_.traceDistance_eq_zero_iff _ _).mp
   apply le_antisymm
   · have h := (traceDistance_cq_le p (fun i => povmEmbedded Γ (ρ i))
         (orthogonalRecord Γ ρ)).trans (orthogonalRecord_weighted_distance p ρ Γ)
@@ -256,7 +257,8 @@ theorem halfZX_orthogonalization_control :
       coordinateRecord (mapLabelPOVM SpectrumBroadcastDiagonalCriterion.fairWeights
         coordinateRecord halfZX)
     rw [mapLabelPOVM,coarsePOVM_error,halfZX_decoding_control.1] at h
-    rw [show Real.sqrt (1/4) = (1/2 : ℝ) by norm_num] at h
+    rw [show Real.sqrt (1/4) = (1/2 : ℝ) by
+      rw [show (1/4 : ℝ) = (1/2)^2 by norm_num, Real.sqrt_sq (by norm_num)]] at h
     exact h
   · exact decodedRecord_supports _ _ _ 0 1 (by decide)
 
@@ -344,8 +346,7 @@ theorem coherent_sharp_control :
     rw [hσ]
     matrix_expand
   · change TrDistance ρ σ = _
-    rw [hd]
-    norm_num
+    rw [hd, show (1 - 9/25 : ℝ) = (4/5)^2 by norm_num, Real.sqrt_sq (by norm_num)]
 
 theorem finOne_no_orthogonal_pair (ρ σ : MState (Fin 1)) : ρ.m * σ.m ≠ 0 := by
   have hM (τ : MState (Fin 1)) : τ.M = 1 := by

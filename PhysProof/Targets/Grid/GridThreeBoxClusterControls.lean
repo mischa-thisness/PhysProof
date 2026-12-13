@@ -51,8 +51,8 @@ private theorem state_apply (x : Configuration 3 2) :
   exact mul_comm _ _
 
 theorem threeBoxClusterState_norm : ‖threeBoxClusterState‖ = 1 := by
-  rw [threeBoxClusterState, Matrix.isometry_preserves_norm _
-    (columns_isometry _ configuration_injective)]
+  change ‖WithLp.toLp 2 (columns threeBoxClusterConfiguration *ᵥ (WithLp.toLp 2 amplitude).ofLp)‖ = 1
+  rw [Matrix.isometry_preserves_norm _ (columns_isometry _ configuration_injective)]
   have hs : ‖(WithLp.toLp 2 amplitude : EuclideanSpace ℂ (Fin 4))‖ ^ 2 = 1 := by
     rw [EuclideanSpace.norm_sq_eq]
     norm_num [Fin.sum_univ_four, amplitude]

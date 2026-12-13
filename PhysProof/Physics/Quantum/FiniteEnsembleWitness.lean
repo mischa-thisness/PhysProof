@@ -1,5 +1,5 @@
 import PhysProof.Physics.Quantum.BranchingStateCuts
-import QuantumInfo.Finite.POVM
+import PhysProof.QuantumInfo.POVM
 
 /-! Finite mixtures as density operators and fidelity measurements — Finite normalized mixtures and an explicit target-projector measurement. -/
 

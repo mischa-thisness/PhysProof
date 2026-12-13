@@ -40,10 +40,19 @@ theorem pointer_projective (i : ι) : IsStarProjection (pointerProjection (d := 
 
 omit [Fintype d] in
 theorem pointer_sum : ∑ i : ι, pointerProjection (d := d) i = 1 := by
+  have hsum : ∀ s : Finset ι,
+      (∑ i ∈ s, pointerProjection (d := d) i).mat =
+        ∑ i ∈ s, (pointerProjection (d := d) i).mat := fun s => by
+    induction s using Finset.induction_on with
+    | empty => rfl
+    | insert a s ha ih =>
+      rw [Finset.sum_insert ha, Finset.sum_insert ha]
+      exact congrArg ((pointerProjection (d := d) a).mat + ·) ih
   apply HermitianMat.ext
-  rw [mat_finset_sum, mat_one]
+  rw [hsum]
   ext ⟨s,x⟩ ⟨t,y⟩
-  simp [pointerProjection, diagonal_mat, Matrix.sum_apply, Matrix.diagonal_apply, Matrix.one_apply]
+  simp [pointerProjection, HermitianMat.diagonal, Matrix.sum_apply, Matrix.diagonal_apply,
+    Matrix.one_apply]
 
 def pointerPOVM : POVM ι (ι × d) where
   mats := pointerProjection
@@ -169,20 +178,59 @@ theorem pointerDephase_conj (ρ : MState (ι × d)) :
 
 theorem pointerDephase_kernel_le (ρ : MState (ι × d)) :
     (pointerDephase ρ).M.ker ≤ ρ.M.ker := by
-  have hk : (∑ i : ι, ρ.M.conj (pointerProjection (d := d) i).mat).ker =
-      ⨅ i : ι, (ρ.M.conj (pointerProjection (d := d) i).mat).ker := by
-    apply HermitianMat.ker_sum
-    exact fun i => conj_nonneg _ ρ.nonneg
   intro v hv
-  have hvsum : ∑ i : ι, (pointerProjection (d := d) i).mat *ᵥ v = v := by
+  rw [pointerDephase_conj, mem_ker_iff_mulVec_zero, mat_finset_sum] at hv
+  have hvsum : ∑ i : ι, (pointerProjection (d := d) i).mat *ᵥ v.ofLp = v.ofLp := by
     rw [← Matrix.sum_mulVec, ← mat_finset_sum, pointer_sum, mat_one, Matrix.one_mulVec]
-  rw [pointerDephase_conj, hk, Submodule.mem_iInf] at hv
-  replace hvsum := congr(WithLp.toLp 2 $hvsum)
-  simp only [WithLp.toLp_sum, WithLp.toLp_ofLp] at hvsum
-  rw [← hvsum]
-  exact Submodule.sum_mem _ fun i _ => by
-    change Matrix.toEuclideanLin (pointerProjection (d := d) i).mat v ∈ ρ.M.ker
-    simpa [HermitianMat.ker_conj ρ.nonneg] using hv i
+  have hterm : ∀ i : ι, ρ.m *ᵥ ((pointerProjection (d := d) i).mat *ᵥ v.ofLp) = 0 := by
+    have hdot : ∑ i : ι, (star v.ofLp ⬝ᵥ
+        ((ρ.M.conj (pointerProjection (d := d) i).mat).mat *ᵥ v.ofLp)).re = 0 := by
+      have h0 : star v.ofLp ⬝ᵥ ((∑ i : ι, (ρ.M.conj (pointerProjection (d := d) i).mat).mat) *ᵥ v.ofLp) = 0 := by
+        rw [hv, dotProduct_zero]
+      rw [Matrix.sum_mulVec, dotProduct_sum] at h0
+      simpa only [Complex.re_sum, Complex.zero_re] using congrArg Complex.re h0
+    have hnn : ∀ i ∈ (Finset.univ : Finset ι),
+        0 ≤ (star v.ofLp ⬝ᵥ ((ρ.M.conj (pointerProjection (d := d) i).mat).mat *ᵥ v.ofLp)).re := fun i _ =>
+      (Complex.le_def.mp
+        ((Matrix.posSemidef_iff_dotProduct_mulVec.mp
+          (zero_le_iff.mp (conj_nonneg (pointerProjection (d := d) i).mat ρ.nonneg))).2 v.ofLp)).1
+    have hzero := (Finset.sum_eq_zero_iff_of_nonneg hnn).mp hdot
+    intro i
+    have hi_re : (star v.ofLp ⬝ᵥ ((ρ.M.conj (pointerProjection (d := d) i).mat).mat *ᵥ v.ofLp)).re = 0 :=
+      hzero i (Finset.mem_univ i)
+    have hi_im : (star v.ofLp ⬝ᵥ ((ρ.M.conj (pointerProjection (d := d) i).mat).mat *ᵥ v.ofLp)).im = 0 := by
+      have hpos :=
+        (Matrix.posSemidef_iff_dotProduct_mulVec.mp
+          (zero_le_iff.mp (conj_nonneg (pointerProjection (d := d) i).mat ρ.nonneg))).2 v.ofLp
+      exact (Complex.le_def.mp hpos).2.symm
+    have hi : star ((pointerProjection (d := d) i).mat *ᵥ v.ofLp) ⬝ᵥ
+        (ρ.m *ᵥ ((pointerProjection (d := d) i).mat *ᵥ v.ofLp)) = 0 := by
+      have hcomplex : star v.ofLp ⬝ᵥ ((ρ.M.conj (pointerProjection (d := d) i).mat).mat *ᵥ v.ofLp) = 0 :=
+        Complex.ext hi_re hi_im
+      simpa only [conj_apply_mat, conjTranspose_mat, Matrix.star_mulVec, Matrix.dotProduct_mulVec,
+        Matrix.vecMul_vecMul, Matrix.mulVec_mulVec, Matrix.mul_assoc] using hcomplex
+    have hpsd_sq : ρ.M.sqrt.mat *ᵥ ((pointerProjection (d := d) i).mat *ᵥ v.ofLp) = 0 := by
+      have hsq : ρ.M.sqrt.mat * ρ.M.sqrt.mat = ρ.m := by
+        simpa [sq] using congrArg HermitianMat.mat (sqrt_sq ρ.nonneg)
+      set w := (pointerProjection (d := d) i).mat *ᵥ v.ofLp
+      have hnorm : star (ρ.M.sqrt.mat *ᵥ w) ⬝ᵥ (ρ.M.sqrt.mat *ᵥ w) = 0 := by
+        rw [Matrix.star_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_vecMul,
+          ρ.M.sqrt.H.eq, hsq, ← Matrix.dotProduct_mulVec]
+        exact hi
+      ext k
+      have hsum0 : ∑ j : ι × d, ‖(ρ.M.sqrt.mat *ᵥ w) j‖ ^ 2 = 0 := by
+        have hre := congrArg Complex.re hnorm
+        simp only [dotProduct, Pi.star_apply, Complex.re_sum, Complex.star_def, Complex.conj_mul',
+          ← Complex.ofReal_pow, Complex.ofReal_re, Complex.zero_re] at hre
+        exact hre
+      have hk0 : ‖(ρ.M.sqrt.mat *ᵥ w) k‖ ^ 2 = 0 :=
+        (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => sq_nonneg _)).mp hsum0 k (Finset.mem_univ k)
+      exact norm_eq_zero.mp (sq_eq_zero_iff.mp hk0)
+    have hsq : ρ.M.sqrt.mat * ρ.M.sqrt.mat = ρ.m := by
+      simpa [sq] using congrArg HermitianMat.mat (sqrt_sq ρ.nonneg)
+    rw [← hsq, ← Matrix.mulVec_mulVec, hpsd_sq, Matrix.mulVec_zero]
+  rw [mem_ker_iff_mulVec_zero, ← hvsum, Matrix.mulVec_sum]
+  exact Finset.sum_eq_zero fun i _ => hterm i
 
 theorem pointer_commutes (ρ : MState (ι × d)) (i : ι) :
     Commute (pointerProjection (d := d) i).mat (pointerDephase ρ).m := by
@@ -223,7 +271,47 @@ theorem inner_cfc_dephase (ρ : MState (ι × d)) (f : ℝ → ℝ) :
   symm
   apply inner_dephase_of_commute
   intro i
-  exact (pointer_commutes ρ i).cfc_right f
+  set A := (pointerDephase ρ).M
+  set P := (pointerProjection (d := d) i).mat
+  set U := A.H.eigenvectorUnitary.val
+  set Q := Uᴴ * P * U
+  have hU1 : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp A.H.eigenvectorUnitary.property
+  have hU2 : U * Uᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp A.H.eigenvectorUnitary.property
+  have hAeq : A.mat = U * Matrix.diagonal (fun k => (A.H.eigenvalues k : ℂ)) * Uᴴ := by
+    have h := HermitianMat.cfc_mat_eq A id
+    rwa [HermitianMat.cfc_id] at h
+  have hcomm : P * A.mat = A.mat * P := pointer_commutes ρ i
+  have hQcomm : Q * Matrix.diagonal (fun k => (A.H.eigenvalues k : ℂ)) =
+      Matrix.diagonal (fun k => (A.H.eigenvalues k : ℂ)) * Q := by
+    calc Q * Matrix.diagonal (fun k => (A.H.eigenvalues k : ℂ))
+        = Uᴴ * (P * (U * Matrix.diagonal (fun k => (A.H.eigenvalues k : ℂ)) * Uᴴ)) * U := by
+          simp only [Q, Matrix.mul_assoc, hU1, Matrix.mul_one]
+      _ = Uᴴ * ((U * Matrix.diagonal (fun k => (A.H.eigenvalues k : ℂ)) * Uᴴ) * P) * U := by
+          rw [← hAeq, hcomm, hAeq]
+      _ = Matrix.diagonal (fun k => (A.H.eigenvalues k : ℂ)) * Q := by
+          simp only [Q, Matrix.mul_assoc, ← Matrix.mul_assoc Uᴴ U, hU1, Matrix.one_mul]
+  have hQcomm_f : Q * Matrix.diagonal (fun k => (f (A.H.eigenvalues k) : ℂ)) =
+      Matrix.diagonal (fun k => (f (A.H.eigenvalues k) : ℂ)) * Q := by
+    ext j k
+    simp only [Matrix.mul_diagonal, Matrix.diagonal_mul]
+    by_cases hjk : A.H.eigenvalues j = A.H.eigenvalues k
+    · rw [hjk, mul_comm]
+    · have hentry := congrFun (congrFun hQcomm j) k
+      simp only [Matrix.mul_diagonal, Matrix.diagonal_mul] at hentry
+      have hsub : ((A.H.eigenvalues k : ℂ) - (A.H.eigenvalues j : ℂ)) * Q j k = 0 := by
+        linear_combination hentry
+      rcases mul_eq_zero.mp hsub with h0 | h0
+      · exact absurd (Complex.ofReal_injective (sub_eq_zero.mp h0)).symm hjk
+      · simp [h0]
+  change P * (A.cfc f).mat = (A.cfc f).mat * P
+  rw [HermitianMat.cfc_mat_eq A f]
+  calc P * (U * Matrix.diagonal (fun k => (f (A.H.eigenvalues k) : ℂ)) * Uᴴ)
+      = U * (Q * Matrix.diagonal (fun k => (f (A.H.eigenvalues k) : ℂ))) * Uᴴ := by
+        simp only [Q, Matrix.mul_assoc, ← Matrix.mul_assoc U Uᴴ, hU2, Matrix.one_mul]
+    _ = U * (Matrix.diagonal (fun k => (f (A.H.eigenvalues k) : ℂ)) * Q) * Uᴴ := by
+        rw [hQcomm_f]
+    _ = U * Matrix.diagonal (fun k => (f (A.H.eigenvalues k) : ℂ)) * Uᴴ * P := by
+        simp only [Q, Matrix.mul_assoc, hU2, Matrix.mul_one]
 
 def dephasingGap (ρ : MState (ι × d)) : ℝ := Sᵥₙ (pointerDephase ρ) - Sᵥₙ ρ
 
@@ -239,7 +327,7 @@ theorem dephasing_relative_inner (ρ : MState (ι × d)) :
 
 theorem dephasingGap_nonneg (ρ : MState (ι × d)) : 0 ≤ dephasingGap ρ := by
   rw [← dephasing_relative_inner]
-  exact relative_inner_nonneg _ _ (pointerDephase_kernel_le ρ)
+  exact SpectrumBroadcastQuantumCriterion.relative_inner_nonneg _ _ (pointerDephase_kernel_le ρ)
 
 theorem dephasing_umegaki (ρ : MState (ι × d)) :
     umegakiEntropy ρ (pointerDephase ρ) = ENNReal.ofReal (dephasingGap ρ) := by
@@ -248,7 +336,7 @@ theorem dephasing_umegaki (ρ : MState (ι × d)) :
 theorem dephasingGap_zero_iff (ρ : MState (ι × d)) :
     dephasingGap ρ = 0 ↔ ρ = pointerDephase ρ := by
   rw [← dephasing_relative_inner]
-  exact relative_inner_eq_zero_iff _ _ (pointerDephase_kernel_le ρ)
+  exact SpectrumBroadcastQuantumCriterion.relative_inner_eq_zero_iff _ _ (pointerDephase_kernel_le ρ)
 
 theorem traceDistance_dephase_le (ρ : MState (ι × d)) :
     TrDistance ρ (pointerDephase ρ) ≤ Real.sqrt (dephasingGap ρ) := by
@@ -418,7 +506,7 @@ theorem coherent_control :
     exact hg.ne' ((dephasingGap_zero_iff _).mpr h)
   have ht : 0 < TrDistance coherentDensity (pointerDephase coherentDensity) :=
     lt_of_le_of_ne (mul_nonneg (by norm_num) (Matrix.traceNorm_nonneg _))
-      (Ne.symm (mt (traceDistance_eq_zero_iff _ _).mp he))
+      (Ne.symm (mt (_root_.traceDistance_eq_zero_iff _ _).mp he))
   have hc := (quantum_sbs_iff_local_saturation _ _).mp
     (coherent_dephase ▸ coherent_dephase_sbs)
   refine ⟨hg,?_,ht,traceDistance_dephase_le _,hc.1,hc.2,?_⟩
@@ -456,7 +544,8 @@ theorem inactive_control :
   refine ⟨?_,inactive_entanglement_saturation_control.2.2⟩
   apply principalBlock_zero
   rw [pointerPrior_cq]
-  norm_num [ProbDistribution.constant]
+  apply Prob.ext
+  simp [ProbDistribution.constant, ProbDistribution.mk'_coe]
 
 assert_pure_kernel pointerProjection
 assert_pure_kernel pointer_left_apply

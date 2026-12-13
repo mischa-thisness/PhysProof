@@ -4,16 +4,6 @@
   "protected_file_count": 337,
   "vendored_trees": [
     {
-      "path": "vendor/lean-quantuminfo/",
-      "upstream_repo": "https://github.com/Timeroot/Lean-QuantumInfo",
-      "upstream_commit": "9eed7dc0387f29f24f6f746163d4d9613de0c680",
-      "license": "MIT",
-      "license_file": "vendor/lean-quantuminfo/LICENSE",
-      "copyright": "Copyright (c) 2024 Alex Meiburg",
-      "file_count": 53,
-      "notes": "Vendored 53-file transitive closure (ClassicalInfo/ and QuantumInfo/) from Lean v4.36.0 compatibility rev; local adaptations retire sandwichedRenyiEntropy_DPI_ax and discharge 7 vendored sorrys."
-    },
-    {
       "path": "vendor/elliptic-pde/",
       "upstream_repo": "https://github.com/alejandro-soto-franco/EllipticPDE",
       "upstream_commit": "216a5e796a8296878a5fe70b9bb4cfa4d0ea6538",

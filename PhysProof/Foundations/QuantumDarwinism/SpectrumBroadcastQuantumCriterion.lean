@@ -1,5 +1,5 @@
 import PhysProof.Foundations.QuantumDarwinism.FiniteQuantumRecordNondisturbance
-import QuantumInfo.Finite.Entropy.Relative
+import PhysProof.QuantumInfo.Relative
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastDiagonalCriterion
 
 /-! Quantum entropy and product criterion — Actual quantum relative entropy, marginal products and fixed-pointer SBS. -/
@@ -129,7 +129,6 @@ theorem weighted_log_ratio (a b w : ℝ) (hs : b = 0 → a * w = 0) :
 theorem inner_self_log (A : HermitianMat d ℂ) :
     ⟪A,A.log⟫ = ∑ i, A.H.eigenvalues i * Real.log (A.H.eigenvalues i) := by
   rw [inner_eq_re_trace, HermitianMat.log, trace_mul_cfc]
-  simp
 
 theorem inner_cross_log (A B : HermitianMat d ℂ) :
     ⟪A,B.log⟫ = ∑ i, ∑ j,
@@ -291,11 +290,22 @@ theorem marginal_product_kernel_le (ρ : MState (a × b)) :
   let PA := A.supportProj
   let PB := B.supportProj
   have htransport : (A ⊗ₖ B).ker ≤ (PA ⊗ₖ PB).ker := by
-    apply ker_kron_le_of_le A.mat PA.mat B.mat PB.mat
-    · change A.ker ≤ A.supportProj.ker
-      rw [supportProjection_ker]
-    · change B.ker ≤ B.supportProj.ker
-      rw [supportProjection_ker]
+    intro v hv
+    rw [mem_ker_iff_mulVec_zero, kronecker_mat] at hv ⊢
+    have hk := ker_kron_le_of_le A.mat PA.mat B.mat PB.mat
+      (fun u hu => by
+        rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hu ⊢
+        have h' : (WithLp.toLp 2 u : EuclideanSpace ℂ a) ∈ A.ker :=
+          (mem_ker_iff_mulVec_zero A _).mpr hu
+        rw [← HermitianMat.supportProjection_ker] at h'
+        exact (mem_ker_iff_mulVec_zero PA _).mp h')
+      (fun u hu => by
+        rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hu ⊢
+        have h' : (WithLp.toLp 2 u : EuclideanSpace ℂ b) ∈ B.ker :=
+          (mem_ker_iff_mulVec_zero B _).mpr hu
+        rw [← HermitianMat.supportProjection_ker] at h'
+        exact (mem_ker_iff_mulVec_zero PB _).mp h')
+    exact (LinearMap.mem_ker.mp (hk (LinearMap.mem_ker.mpr hv)))
   have hf : (PA.mat ⊗ₖ (1 : Matrix b b ℂ)) * ((1 : Matrix a a ℂ) ⊗ₖ PB.mat) =
       PA.mat ⊗ₖ PB.mat := by
     rw [← Matrix.mul_kronecker_mul, mul_one, one_mul]

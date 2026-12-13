@@ -1,4 +1,4 @@
-import QuantumInfo.Finite.Entanglement
+import PhysProof.QuantumInfo.Entanglement
 import PhysProof.Util.AssertPureKernel
 import Mathlib.Data.ZMod.Basic
 

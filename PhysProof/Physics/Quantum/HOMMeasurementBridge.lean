@@ -1,5 +1,5 @@
 import PhysProof.Physics.Quantum.HongOuMandel
-import QuantumInfo.Finite.POVM
+import PhysProof.QuantumInfo.POVM
 
 /-! Operational HOM bridge — A normalized amplitude vector becomes `Ket`, then `MState.pure`. -/
 

@@ -1,4 +1,4 @@
-import QuantumInfo.Finite.Entanglement
+import PhysProof.QuantumInfo.Entanglement
 import PhysProof.Util.AssertPureKernel
 
 /-! Pure marginals and crossed reductions — A pure marginal of an actual pure bipartite state forces its density matrix to factor. -/

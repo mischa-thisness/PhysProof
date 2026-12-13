@@ -1,5 +1,6 @@
 import PhysProof.Foundations.QuantumDarwinism.SpectrumBroadcastCommonPointer
 import Mathlib.Analysis.InnerProductSpace.JointEigenspace
+import Mathlib.LinearAlgebra.Matrix.IsDiag
 
 /-! The actual common pointer algebra — System coefficient matrices of all three actual local density matrices must share one diagonalizing basis. -/
 

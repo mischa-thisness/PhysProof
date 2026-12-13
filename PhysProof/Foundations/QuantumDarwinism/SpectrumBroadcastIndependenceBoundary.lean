@@ -1,6 +1,6 @@
-import QuantumInfo.Finite.Entanglement
-import QuantumInfo.Finite.POVM
-import QuantumInfo.Finite.Distance.TraceDistance
+import PhysProof.QuantumInfo.Entanglement
+import PhysProof.QuantumInfo.POVM
+import PhysProof.QuantumInfo.TraceDistance
 import PhysProof.Util.AssertPureKernel
 
 /-! Perfect records do not eliminate higher conditional correlations — An actual diagonal qubit/three-qutrit state realizes the finite counterexample of Feller, Roussel. -/
@@ -220,7 +220,7 @@ def recordPOVM : POVM (Fin 2) Q where
     rw [Fin.sum_univ_two, ← HermitianMat.diagonal_add_apply, ← HermitianMat.diagonal_one]
     congr 1
     funext a
-    by_cases h : a.val = 0 <;> simp [h]
+    by_cases h : a = 0 <;> simp [h]
 
 theorem record_readout : recordPOVM.measure recordState = ProbDistribution.constant 1 := by
   apply ProbDistribution.ext

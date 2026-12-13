@@ -286,7 +286,7 @@ theorem cq_product_kl (p : ProbDistribution ι) (q : ι → ProbDistribution (α
     · rw [mul_div_mul_left _ _ hp]
       ring
   simp only [conditionalCorrelation, diagonal_correlation_eq_kl, klDivD, toFinDist,
-    Fintype.sum_prod_type, cqDistribution, ProbDistribution.mk', ProbDistribution.funlike_apply,
+    Fintype.sum_prod_type, cqDistribution, ProbDistribution.mk'_coe,
     hpoint, Finset.mul_sum]
 
 theorem traceDistance_productReference_le (p : ProbDistribution ι)
@@ -322,8 +322,8 @@ theorem cq_traceDistance {ι α β γ : Type*} [Fintype ι] [Fintype α] [Fintyp
     TrDistance (cqState p q) (cqState p r) =
       ∑ s, (p s : ℝ) * TrDistance (MState.ofClassical (q s)) (MState.ofClassical (r s)) := by
   simp only [cqState, traceDistance_classical]
-  simp only [cqDistribution, ProbDistribution.mk',
-    ProbDistribution.funlike_apply, Fintype.sum_prod_type, ← mul_sub, abs_mul,
+  simp only [cqDistribution, ProbDistribution.mk'_coe,
+    Fintype.sum_prod_type, ← mul_sub, abs_mul,
     abs_of_nonneg (Prob.zero_le_coe), ← Finset.mul_sum]
   simp only [mul_div_assoc, Finset.sum_div]
 

@@ -345,14 +345,14 @@ theorem coherentProductTriple_correlation :
   rw [conditionalTotalCorrelation,coherentProductTriple_fragments.1,
     coherentProductTriple_fragments.2.1,coherentProductTriple_fragments.2.2]
   simp [coherentProductTriple,coherentProduct,entropy_product,basisRecord_pure,
-    coherentRecords_entropy]
+    coherentRecords_entropy,Sᵥₙ_of_pure_zero]
 
 theorem coherentProductTriple_local_saturation : OriginalLocalSaturation coherentProductTriple := by
   have h : qMutualInfo coherentProduct = 0 :=
     (mutualInfo_zero_iff_product _).mpr (by simp [coherentProduct])
   rw [OriginalLocalSaturation,coherentProductTriple_fragments.1,
     coherentProductTriple_fragments.2.1,coherentProductTriple_fragments.2.2]
-  simp [h,coherentProductTriple]
+  simp [h,coherentProductTriple,Sᵥₙ_of_pure_zero]
 
 theorem local_fixedness_necessary_control :
     conditionalTotalCorrelation coherentProductTriple = 0 ∧

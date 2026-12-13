@@ -131,7 +131,7 @@ theorem entropy_eq_min_generalizedCost (r : Region) (ρ : MState Qutrit) :
 theorem pair_pure_control (k : Fin 3) :
     Sᵥₙ (reduced (.pairMissing k) (MState.pure (Ket.basis (0 : Qutrit)))) =
       Real.log 3 := by
-  simp [entropy_reduced]
+  simp [entropy_reduced, Sᵥₙ_of_pure_zero]
 
 theorem pair_uniform_control (k : Fin 3) :
     Sᵥₙ (reduced (.pairMissing k) (MState.uniform : MState Qutrit)) =

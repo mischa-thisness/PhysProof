@@ -50,7 +50,7 @@ theorem diagonal_kernel_le (G : MState d) (q : ProbDistribution d)
   change G.m * (1-P.mat) = 0 at hm
   rw [mul_sub,mul_one,sub_eq_zero] at hm
   intro v hv
-  have hp : v ∈ P.ker := by simpa only [P,supportProjection_ker] using hv
+  have hp : v ∈ P.ker := by simpa only [P,HermitianMat.supportProjection_ker] using hv
   rw [mem_ker_iff_mulVec_zero] at hp ⊢
   change G.m.mulVec (v : d → ℂ) = 0
   rw [hm,← Matrix.mulVec_mulVec,hp,Matrix.mulVec_zero]
@@ -72,14 +72,16 @@ theorem diagonal_relative_inner (G : MState d) (q : ProbDistribution d)
 
 theorem entropy_le_diagonal (G : MState d) (q : ProbDistribution d)
     (hdiag : ∀ i, G.m i i = (q i : ℂ)) : Sᵥₙ G ≤ Hₛ q := by
-  have h := relative_inner_nonneg G (MState.ofClassical q) (diagonal_kernel_le G q hdiag)
+  have h := SpectrumBroadcastQuantumCriterion.relative_inner_nonneg G (MState.ofClassical q)
+    (diagonal_kernel_le G q hdiag)
   rw [diagonal_relative_inner G q hdiag] at h
   linarith
 
 theorem entropy_eq_diagonal_iff (G : MState d) (q : ProbDistribution d)
     (hdiag : ∀ i, G.m i i = (q i : ℂ)) :
     Sᵥₙ G = Hₛ q ↔ G = MState.ofClassical q := by
-  rw [← relative_inner_eq_zero_iff G _ (diagonal_kernel_le G q hdiag),
+  rw [← SpectrumBroadcastQuantumCriterion.relative_inner_eq_zero_iff G _
+    (diagonal_kernel_le G q hdiag),
     diagonal_relative_inner G q hdiag,sub_eq_zero,eq_comm]
 
 def ensembleMean (p : ProbDistribution ι) (ρ : ι → MState d) : MState d :=
@@ -157,13 +159,13 @@ private theorem pure_traceRight_m {α β : Type*} [Fintype α] [DecidableEq α]
     [Fintype β] [DecidableEq β] (ψ : Ket (α × β)) (x y : α) :
     (MState.pure ψ).traceRight.m x y = ∑ z : β, ψ (x, z) * starRingEnd ℂ (ψ (y, z)) := by
   simp only [MState.m, MState.traceRight_M, HermitianMat.traceRight, Matrix.traceRight]
-  exact Finset.sum_congr rfl fun _ _ => MState.pure_apply ψ
+  exact Finset.sum_congr rfl fun _ _ => MState.pure_apply ψ _ _
 
 private theorem pure_traceLeft_m {α β : Type*} [Fintype α] [DecidableEq α]
     [Fintype β] [DecidableEq β] (ψ : Ket (α × β)) (x y : β) :
     (MState.pure ψ).traceLeft.m x y = ∑ z : α, ψ (z, x) * starRingEnd ℂ (ψ (z, y)) := by
   simp only [MState.m, MState.traceLeft_M, HermitianMat.traceLeft, Matrix.traceLeft]
-  exact Finset.sum_congr rfl fun _ _ => MState.pure_apply ψ
+  exact Finset.sum_congr rfl fun _ _ => MState.pure_apply ψ _ _
 
 private theorem ensemblePurification_apply (p : ProbDistribution ι) (ρ : ι → MState d)
     (x : d) (z : ι × d) :
@@ -199,10 +201,9 @@ theorem purify_cross_pair (ρ σ : MState d) (k l : d) :
   rw [ho,Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro x _
-  change (_ * (Real.sqrt (ρ.M.H.eigenvalues k) : ℂ))*
-    (starRingEnd ℂ) (_ * (Real.sqrt (σ.M.H.eigenvalues l) : ℂ)) = _
-  rw [map_mul,Complex.conj_ofReal]
-  simp only [MState.m]
+  change ((Real.sqrt (ρ.M.H.eigenvalues k) : ℂ) * ρ.M.H.eigenvectorUnitary x k) *
+    (starRingEnd ℂ) ((Real.sqrt (σ.M.H.eigenvalues l) : ℂ) * σ.M.H.eigenvectorUnitary x l) = _
+  rw [map_mul, Complex.conj_ofReal]
   ring
 
 theorem purify_column_pair (ρ : MState d) (k l : d) :
@@ -324,7 +325,7 @@ def holevoInformation (p : ProbDistribution ι) (ρ : ι → MState d) : ℝ :=
 theorem cq_mutualInfo_eq_holevo (p : ProbDistribution ι) (ρ : ι → MState d) :
     qMutualInfo (cqState p ρ) = holevoInformation p ρ := by
   rw [qMutualInfo,cq_pointer_marginal,Sᵥₙ_ofClassical,cq_entropy]
-  change Sᵥₙ (ensembleMean p ρ)+Hₛ p-(Hₛ p+_) = _
+  change Hₛ p + Sᵥₙ (ensembleMean p ρ) - (Hₛ p + _) = _
   unfold holevoInformation
   ring
 
@@ -557,7 +558,7 @@ theorem constant_prior_saturation (i : ι) (ρ : ι → MState d) :
     Hₛ (ProbDistribution.constant i) = 0 := by
   have hu := cq_mutualInfo_le_pointerEntropy (ProbDistribution.constant i) ρ
   rw [Hₛ_constant_eq_zero] at hu
-  exact ⟨le_antisymm hu (mutualInfo_nonneg _),Hₛ_constant_eq_zero⟩
+  exact ⟨le_antisymm hu (mutualInfo_nonneg _), Hₛ_constant_eq_zero i⟩
 
 theorem inactive_entanglement_saturation_control :
     LocalInformationSaturation (ProbDistribution.constant (0 : Fin 2)) inactiveQuantumBlocks ∧

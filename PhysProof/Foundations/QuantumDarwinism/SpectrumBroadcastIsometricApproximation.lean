@@ -24,14 +24,13 @@ theorem isometric_conj_mul (V : Matrix e d ℂ) (hV : Vᴴ * V = 1)
     _ = V * A * (Vᴴ * V) * B * Vᴴ := by simp only [Matrix.mul_assoc]
     _ = _ := by rw [hV,Matrix.mul_one]; simp only [Matrix.mul_assoc]
 
-omit [DecidableEq e] in
 theorem traceNorm_isometric_conj (V : Matrix e d ℂ) (hV : Vᴴ * V = 1)
     (A : Matrix d d ℂ) : (V * A * Vᴴ).traceNorm = A.traceNorm := by
   classical
   let R := CFC.sqrt (Aᴴ * A)
   have hR : 0 ≤ R := CFC.sqrt_nonneg _
   have hRR : R * R = Aᴴ * A :=
-    CFC.sqrt_mul_sqrt_self _ (Matrix.nonneg_conjTranspose_mul_self A)
+    CFC.sqrt_mul_sqrt_self _ (Matrix.nonneg_iff_posSemidef.mpr (Matrix.posSemidef_conjTranspose_mul_self A))
   have hP : 0 ≤ V * R * Vᴴ := Matrix.nonneg_iff_posSemidef.mpr
     ((Matrix.nonneg_iff_posSemidef.mp hR).mul_mul_conjTranspose_same V)
   have hadj : (V * A * Vᴴ)ᴴ = V * Aᴴ * Vᴴ := by
@@ -271,7 +270,7 @@ theorem pointerProduct_gentle (ρ : MState (ι × a)) (σ : MState (ι × b))
       Real.sqrt (1-q) := by
     by_cases hz : q = 0
     · simpa only [hz,sub_zero,Real.sqrt_one] using
-        traceDistance_le_one (ρ.prod (σ.prod τ))
+        _root_.traceDistance_le_one (ρ.prod (σ.prod τ))
           ((pointerRecord ρ i).prod ((pointerRecord σ i).prod (pointerRecord τ i)))
     · exact traceDistance_projected_le _ _ P hP q (lt_of_le_of_ne hq (Ne.symm hz)) hbranch
   exact hg.trans (Real.sqrt_le_sqrt (triple_failure_le _ _ _))
@@ -480,7 +479,7 @@ theorem decoded_zero_cost (p : ProbDistribution ι) (ρ : ι → MState (a × b 
     (ΛA : POVM X a) (ΛB : POVM Y b) (ΛC : POVM Z c)
     (hC : quantumConditionalCorrelation p ρ = 0) (hD : measurementDeficit p ρ ΛA ΛB ΛC = 0) :
     cqState p (decodedEnsemble p ρ ΛA ΛB ΛC) = decodedReference p ρ ΛA ΛB ΛC := by
-  apply (traceDistance_eq_zero_iff _ _).mp
+  apply (_root_.traceDistance_eq_zero_iff _ _).mp
   apply le_antisymm
   · have h := (decoded_approximation p ρ ΛA ΛB ΛC).2
     simpa only [hC,hD,Real.sqrt_zero,zero_add] using h
@@ -569,7 +568,7 @@ private theorem trDistance_pos_of_ne {α : Type*} [Fintype α] [DecidableEq α]
     mul_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) (Matrix.traceNorm_nonneg _)
   have h0 : (0 : ℝ) ≠ TrDistance ρ σ := by
     intro hz
-    exact hne ((traceDistance_eq_zero_iff ρ σ).mp hz.symm)
+    exact hne ((_root_.traceDistance_eq_zero_iff ρ σ).mp hz.symm)
   exact lt_of_le_of_ne hle h0
 
 attribute [local irreducible] TrDistance

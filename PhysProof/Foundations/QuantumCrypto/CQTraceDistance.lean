@@ -1,5 +1,5 @@
 import PhysProof.Foundations.QuantumCrypto.ClassicalLHL
-import QuantumInfo.Finite.Distance.TraceDistance
+import PhysProof.QuantumInfo.TraceDistance
 import PhysProof.Util.AssertPureKernel
 
 /-! Classical-Quantum Trace Distance Bridge — Diagonal trace norm = TV distance (arXiv:2610.30645). -/

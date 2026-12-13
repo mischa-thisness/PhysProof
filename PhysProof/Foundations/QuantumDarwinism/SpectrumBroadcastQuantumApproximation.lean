@@ -46,7 +46,9 @@ theorem finite_hellinger_le {α : Type*} [Fintype α] (p q : FinDist α)
 theorem norm_sqrt_state (ρ : MState d) : ‖ρ.M.sqrt‖^2 = 1 := by
   rw [← real_inner_self_eq_norm_sq]
   change (ρ.M.sqrt.mat * ρ.M.sqrt.mat).trace.re = 1
-  rw [sqrt_sq ρ.nonneg]
+  have hsq : ρ.M.sqrt.mat * ρ.M.sqrt.mat = ρ.M.mat := by
+    simpa [sq] using congrArg HermitianMat.mat (sqrt_sq ρ.nonneg)
+  rw [hsq]
   exact ρ.tr
 
 theorem sqrt_distance_spectral (ρ σ : MState d) :
@@ -191,8 +193,10 @@ theorem traceDistance_le_sqrt_distance (ρ σ : MState d) :
   have hdecomp : (ρ.M-σ.M).mat = X.mat*H.mat + H.mat*Y.mat := by
     change ρ.M.mat-σ.M.mat = X.mat*(X.mat-Y.mat)+(X.mat-Y.mat)*Y.mat
     rw [mul_sub,sub_mul]
-    have hx : X.mat*X.mat = ρ.M.mat := sqrt_sq ρ.nonneg
-    have hy : Y.mat*Y.mat = σ.M.mat := sqrt_sq σ.nonneg
+    have hx : X.mat*X.mat = ρ.M.mat := by
+      simpa [sq] using congrArg HermitianMat.mat (sqrt_sq ρ.nonneg)
+    have hy : Y.mat*Y.mat = σ.M.mat := by
+      simpa [sq] using congrArg HermitianMat.mat (sqrt_sq σ.nonneg)
     rw [hx,hy]
     abel
   have he : 2*TrDistance ρ σ =
@@ -282,9 +286,18 @@ def quantumProduct (τ : MState (a × b × c)) : MState (a × b × c) :=
 theorem quantumProduct_kernel_le (τ : MState (a × b × c)) :
     (quantumProduct τ).M.ker ≤ τ.M.ker := by
   apply le_trans ?_ (marginal_product_kernel_le τ)
-  exact ker_kron_le_of_le τ.traceRight.m τ.traceRight.m
+  intro v hv
+  rw [mem_ker_iff_mulVec_zero] at hv ⊢
+  have hk := ker_kron_le_of_le τ.traceRight.m τ.traceRight.m
     (τ.traceLeft.traceRight.prod τ.traceLeft.traceLeft).m τ.traceLeft.m
-    le_rfl (marginal_product_kernel_le τ.traceLeft)
+    le_rfl (fun u hu => by
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hu ⊢
+      have h' : (WithLp.toLp 2 u : EuclideanSpace ℂ (b × c)) ∈
+          (τ.traceLeft.traceRight.prod τ.traceLeft.traceLeft).M.ker :=
+        (mem_ker_iff_mulVec_zero _ _).mpr hu
+      exact (mem_ker_iff_mulVec_zero τ.traceLeft.M _).mp
+        (marginal_product_kernel_le τ.traceLeft h'))
+  exact LinearMap.mem_ker.mp (hk (LinearMap.mem_ker.mpr hv))
 
 theorem relative_inner_quantumProduct (τ : MState (a × b × c)) :
     ⟪τ.M,τ.M.log-(quantumProduct τ).M.log⟫ = totalCorrelation τ := by
@@ -309,12 +322,11 @@ theorem traceDistance_quantumProduct_le (τ : MState (a × b × c)) :
 def pointerBlock (E : HermitianMat (ι × d) ℂ) (s : ι) : HermitianMat d ℂ :=
   ⟨E.mat.submatrix (Prod.mk s) (Prod.mk s),E.H.submatrix _⟩
 
-omit [Fintype d] [DecidableEq d] [Fintype ι] [DecidableEq ι] in
+omit [DecidableEq d] [DecidableEq ι] in
 theorem pointerBlock_nonneg (E : HermitianMat (ι × d) ℂ) (s : ι) (h : 0 ≤ E) :
     0 ≤ pointerBlock E s := by
   exact zero_le_iff.mpr ((zero_le_iff.mp h).submatrix _)
 
-omit [Fintype d] [Fintype ι] in
 theorem pointerBlock_effect (E : HermitianMat (ι × d) ℂ) (s : ι)
     (h0 : 0 ≤ E) (h1 : E ≤ 1) :
     0 ≤ pointerBlock E s ∧ pointerBlock E s ≤ 1 := by

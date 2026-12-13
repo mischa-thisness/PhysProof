@@ -9,8 +9,9 @@ variable {L q : ℕ}
 
 def gateProductKet (g : EdgeGate L q) (c : Configuration L q) :
     Ket (RegionConfiguration q (EdgeSites g.edge)) :=
-  ⟨fun x => g.unitary.val x (fun v => c v.val),
-    Matrix.unitaryGroup_row_norm g.unitary (fun v => c v.val)⟩
+  ⟨fun x => g.unitary.val x (fun v => c v.val), by
+    simpa [Matrix.conjTranspose_apply, norm_star] using
+      Matrix.unitaryGroup_row_norm (star g.unitary) (fun v => c v.val)⟩
 
 theorem gateProductKet_prepares (g : EdgeGate L q) (c : Configuration L q) :
     asMap (liftLocal (EdgeSites g.edge) g.unitary.val) (productGround c) =

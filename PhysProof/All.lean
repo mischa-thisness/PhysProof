@@ -1117,6 +1117,19 @@ import PhysProof.Physics.Quantum.SuperdenseCoding
 import PhysProof.Physics.Quantum.TsirelsonBound
 import PhysProof.Physics.Quantum.UniversalCloningBound
 import PhysProof.Physics.Quantum.WheelerDeWitt
+import PhysProof.QuantumInfo.Channel
+import PhysProof.QuantumInfo.DPI
+import PhysProof.QuantumInfo.Entanglement
+import PhysProof.QuantumInfo.HermitianMat
+import PhysProof.QuantumInfo.Ket
+import PhysProof.QuantumInfo.MState
+import PhysProof.QuantumInfo.POVM
+import PhysProof.QuantumInfo.Prob
+import PhysProof.QuantumInfo.Qubit
+import PhysProof.QuantumInfo.Relative
+import PhysProof.QuantumInfo.SSA
+import PhysProof.QuantumInfo.TraceDistance
+import PhysProof.QuantumInfo.VonNeumann
 import PhysProof.Targets.CapstoneVacuityAudit
 import PhysProof.Targets.ConstructiveProofChain
 import PhysProof.Targets.DigitalPhysicsBootstrap
@@ -1631,6 +1644,7 @@ import PhysProof.Validation.QuantumInfo.SorkinThreeSlitTest
 import PhysProof.Validation.QuantumInfo.SuperDenseCodingTest
 import PhysProof.Validation.QuantumInfo.SuperdenseCapacityTest
 import PhysProof.Validation.QuantumInfo.TeleportationTest
+import PhysProof.Validation.QuantumInfoParityGate
 import PhysProof.Validation.QuantumSpeedLimitDatumTest
 import PhysProof.Validation.QuantumSpeedLimitTest
 import PhysProof.Validation.RawData.BellBridge

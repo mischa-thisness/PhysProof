@@ -146,13 +146,12 @@ theorem coarsePOVM_measure (Λ : POVM X d) (g : X → ι) (ρ : MState d) (i : �
     ((coarsePOVM Λ g).measure ρ i : ℝ) =
       ∑ x, if g x=i then (Λ.measure ρ x : ℝ) else 0 := by
   change ⟪∑ x, if g x=i then Λ.mats x else 0, ρ.M⟫ = _
-  change (HermitianMat.innerₗ.flip ρ.M) (∑ x, if g x=i then Λ.mats x else 0) = _
-  rw [map_sum]
+  rw [sum_inner]
   apply Finset.sum_congr rfl
   intro x _
   split_ifs
   · rfl
-  · simp
+  · exact HermitianMat.inner_zero_left ρ.M
 
 omit [DecidableEq X] in
 theorem coarsePOVM_error (p : ProbDistribution ι) (ρ : ι → MState d)

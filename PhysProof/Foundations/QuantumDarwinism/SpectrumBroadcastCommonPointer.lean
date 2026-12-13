@@ -43,15 +43,51 @@ theorem admissible_nonempty (ρ : MState (ι × a)) :
 theorem admissible_closed (ρ : MState (ι × a)) :
     IsClosed {U : Matrix.unitaryGroup ι ℂ | AdmissiblePointer ρ U} := by
   have hR : Continuous (MState.traceRight : MState (ι × a) → MState ι) := by
-    change Continuous (fun σ : MState (ι × a) =>
-      (CPTPMap.traceRight (d₁ := ι) (d₂ := a)).toPTPMap σ)
+    have hfun : (MState.traceRight : MState (ι × a) → MState ι) =
+        fun σ => (CPTPMap.traceRight (d₁ := ι) (d₂ := a)).toPTPMap σ := by
+      funext σ
+      apply MState.ext_m
+      ext i j
+      change (∑ k : a, σ.m (i, k) (j, k)) = (CPTPMap.traceRight (d₁ := ι) (d₂ := a)).map σ.m i j
+      simp only [CPTPMap.traceRight, CPTPMap.of_kraus_CPTPMap, MatrixMap.of_kraus_apply,
+        Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply,
+        Fintype.sum_prod_type]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      have h1 : ∀ q₁ : ι, ∀ q₂ : a,
+          (∑ p₁ : ι, ∑ p₂ : a, (if p₁ = i ∧ p₂ = k then (1 : ℂ) else 0) * σ.m (p₁, p₂) (q₁, q₂)) *
+            star (if q₁ = j ∧ q₂ = k then (1 : ℂ) else 0) =
+          if q₁ = j ∧ q₂ = k then σ.m (i, k) (j, k) else 0 := fun q₁ q₂ => by
+        by_cases hq : q₁ = j ∧ q₂ = k
+        · rcases hq with ⟨rfl, rfl⟩
+          simp only [and_self, ite_true, star_one, mul_one]
+          have hp : ∀ p₁ : ι,
+              (∑ p₂ : a, (if p₁ = i ∧ p₂ = q₂ then (1 : ℂ) else 0) * σ.m (p₁, p₂) (q₁, q₂)) =
+              if p₁ = i then σ.m (i, q₂) (q₁, q₂) else 0 := fun p₁ => by
+            by_cases hp1 : p₁ = i
+            · subst hp1; simp [ite_mul]
+            · simp [hp1]
+          simp_rw [hp]; simp
+        · simp [hq]
+      simp_rw [h1]
+      have h2 : ∀ q₁ : ι, (∑ q₂ : a, if q₁ = j ∧ q₂ = k then σ.m (i, k) (j, k) else 0) =
+          if q₁ = j then σ.m (i, k) (j, k) else 0 := fun q₁ => by
+        by_cases hq1 : q₁ = j
+        · subst hq1; simp
+        · simp [hq1]
+      simp_rw [h2]; simp
+    rw [hfun]
     exact map_continuous _
   have hD : Continuous (pointerDephase : MState (ι × a) → MState (ι × a)) := by
     change Continuous (fun σ : MState (ι × a) =>
       (pointerDephasingChannel (ι := ι) (d := a)).toPTPMap σ)
     exact map_continuous _
-  exact isClosed_eq (hR.comp (hD.comp (rotated_continuous ρ)))
-    (hR.comp (rotated_continuous ρ))
+  have hset : {U : Matrix.unitaryGroup ι ℂ | AdmissiblePointer ρ U} =
+      {U : Matrix.unitaryGroup ι ℂ |
+        ((pointerDephase (rotated ρ U)).traceRight).M = ((rotated ρ U).traceRight).M} :=
+    Set.ext fun U => ⟨fun h => congrArg MState.M h, fun h => MState.ext h⟩
+  rw [hset]
+  exact isClosed_eq (continuous_induced_dom.comp (hR.comp (hD.comp (rotated_continuous ρ))))
+    (continuous_induced_dom.comp (hR.comp (rotated_continuous ρ)))
 
 theorem admissible_compact (ρ : MState (ι × a)) :
     IsCompact {U : Matrix.unitaryGroup ι ℂ | AdmissiblePointer ρ U} := by
@@ -111,16 +147,14 @@ theorem conditionalTotalCorrelation_rotated (ρ : MState (ι × (a × b × c)))
     conditionalTotalCorrelation (rotated ρ U) = conditionalTotalCorrelation ρ := by
   simp only [conditionalTotalCorrelation,(fragment_rotated ρ U).1,
     (fragment_rotated ρ U).2.2.1,(fragment_rotated ρ U).2.2.2,rotated_entropy,
-    rotated_traceRight]
-  simp [Sᵥₙ]
+    rotated_traceRight, Sᵥₙ_U_conj]
 
 theorem original_saturation_rotated (ρ : MState (ι × (a × b × c)))
     (U : Matrix.unitaryGroup ι ℂ) :
     OriginalLocalSaturation (rotated ρ U) ↔ OriginalLocalSaturation ρ := by
   simp only [OriginalLocalSaturation,(fragment_rotated ρ U).1,
     (fragment_rotated ρ U).2.2.1,(fragment_rotated ρ U).2.2.2,rotated_information,
-    rotated_traceRight]
-  simp [Sᵥₙ]
+    rotated_traceRight, Sᵥₙ_U_conj]
 
 def localLossSum (ρ : MState (ι × (a × b × c)))
     (U : Matrix.unitaryGroup ι ℂ) : ℝ :=

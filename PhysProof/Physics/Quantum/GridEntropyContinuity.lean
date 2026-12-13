@@ -25,7 +25,8 @@ variable {L q : ℕ}
     Continuous (fun Ω : {Ω : State L q // ‖Ω‖ = 1} =>
       reducedMState Ω.val Ω.property A) := by
   apply continuous_induced_rng.mpr
-  exact ((continuous_reducedDensity A).comp continuous_subtype_val).subtype_mk _
+  exact HermitianMat.continuous_of_continuous_mat
+    ((continuous_reducedDensity A).comp continuous_subtype_val)
 
 theorem continuous_vonNeumannEntropy_unit (A : Finset (Vertex L)) :
     Continuous (fun Ω : {Ω : State L q // ‖Ω‖ = 1} => vonNeumannEntropy Ω.val A) := by

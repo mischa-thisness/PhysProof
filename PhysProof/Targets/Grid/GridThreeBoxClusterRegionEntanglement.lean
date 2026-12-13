@@ -55,13 +55,12 @@ private theorem pure_product_of_local_decode {a b R : Type*}
 
 private theorem product_compose {a b c R : Type*}
     [Fintype a] [Fintype b] [Fintype c] [Fintype R]
-    [DecidableEq a] [DecidableEq b] [DecidableEq R]
+    [DecidableEq a] [DecidableEq b] [DecidableEq c] [DecidableEq R]
     (T : CPTPMap b c) (U : CPTPMap a b) :
     (T.prod (CPTPMap.id (dIn := R))) ∘ₘ (U.prod (CPTPMap.id (dIn := R))) =
       (T ∘ₘ U).prod (CPTPMap.id (dIn := R)) := by
-  classical
   apply CPTPMap.ext
-  dsimp only [CPTPMap.compose, CPTPMap.prod, CPTPMap.id, HPMap.map]
+  dsimp only [CPTPMap.compose, CPTPMap.prod, CPTPMap.id]
   rw [← MatrixMap.kron_comp_distrib]
   rfl
 

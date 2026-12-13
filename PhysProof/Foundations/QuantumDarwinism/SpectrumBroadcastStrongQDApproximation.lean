@@ -238,7 +238,6 @@ theorem weak_monotonicity (ρ : MState (ι × (a × b))) :
     rw [← hL, ← hR, hΩ]
     exact Sᵥₙ_of_partial_eq ω
   have hssa := Sᵥₙ_strong_subadditivity η
-  dsimp only at hssa
   rw [hη_ent, hη_a, hη_sa, hη_sb] at hssa
   linarith
 

@@ -1,7 +1,7 @@
-import QuantumInfo.Finite.POVM
-import QuantumInfo.Finite.Distance.TraceDistance
-import QuantumInfo.Finite.Qubit.Basic
-import QuantumInfo.Finite.Unitary
+import PhysProof.QuantumInfo.POVM
+import PhysProof.QuantumInfo.TraceDistance
+import PhysProof.QuantumInfo.Qubit
+import PhysProof.QuantumInfo.Channel
 import PhysProof.Util.AssertPureKernel
 
 /-! Finite quantum record discrimination — Actual finite Holevo–Helstrom discrimination, attaining POVM and noncommuting mixed controls. -/
