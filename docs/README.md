@@ -39,6 +39,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 ## 3. Companion Blueprints & Execution Plans (`docs/blueprints/`)
 
+- [Clean-Room `PhysProof.QuantumInfo` Replacement — Audit & Scoping Blueprint (2026-12-12)](blueprints/2026-12-12_cleanroom_physproof_quantuminfo_scope.md)
 - [PhysProof Out-of-Band Metadata v2 — Architectural Upgrade Blueprint (2026-12-05)](blueprints/2026-12-05_metadata_architecture_deep_upgrade.md)
 - [Track 3 v1 E4 Council-Locked Execution Plan (2026-12-07)](blueprints/2026-12-07_track3_e4_session_plan.md)
 - [Track 5A/5B Council-Locked Execution Plan (2026-12-07)](blueprints/2026-12-07_track5_session_plan.md)
