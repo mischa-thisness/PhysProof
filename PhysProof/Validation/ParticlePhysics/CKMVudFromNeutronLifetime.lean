@@ -114,9 +114,9 @@ theorem neutron_lifetime_interval_eq :
   simp only [Measurement.interval, neutron_lifetime]
   norm_num
 
-theorem ckm_vud_interval_eq :
-    ckm_vud.interval = Set.Icc (97419 / 100000 : ℝ) (97451 / 100000) := by
-  simp only [Measurement.interval, ckm_vud]
+theorem vud_superallowed_ht2020_interval_eq :
+    vud_superallowed_ht2020.interval = Set.Icc (97342 / 100000 : ℝ) (97404 / 100000) := by
+  simp only [Measurement.interval, vud_superallowed_ht2020]
   norm_num
 
 def TauBox (f rc τ lam : ℝ) : Prop :=
@@ -132,8 +132,8 @@ def JointRCTauBox (f rc τ lam : ℝ) : Prop :=
   lam ∈ Set.Icc (-12767 / 10000 : ℝ) (-12741 / 10000)
 
 theorem inputBox_iff_tauBox {f rc v τ lam : ℝ} (hτ : τ ∈ neutron_lifetime.interval) :
-    InputBox f rc v lam ↔ v ∈ ckm_vud.interval ∧ TauBox f rc τ lam := by
-  rw [ckm_vud_interval_eq]
+    InputBox f rc v lam ↔ v ∈ vud_superallowed_ht2020.interval ∧ TauBox f rc τ lam := by
+  rw [vud_superallowed_ht2020_interval_eq]
   unfold InputBox TauBox
   constructor
   · rintro ⟨hf, hr, hv, hl⟩
@@ -276,30 +276,35 @@ theorem vudCentral_mem : vudCentral ∈ Set.Icc (97437 / 100000 : ℝ) (97438 / 
   exact vudFromLifetime_mem_Icc_of _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num)
     (by norm_num)
 
-theorem vudCentral_near_ckm_vud :
-    |vudCentral - (ckm_vud.value : ℝ)| ≤ 3 / 100000 := by
+theorem vudCentral_above_vudDirect :
+    vudCentral - (vudDirect : ℝ) ∈ Set.Icc (64 / 100000 : ℝ) (65 / 100000) := by
   obtain ⟨h1, h2⟩ := vudCentral_mem
-  simp only [ckm_vud]
+  simp only [vudDirect]
   push_cast
-  rw [abs_le]
   constructor <;> linarith
 
 inductive CKMVudNeutronTest : Type
 
 noncomputable instance : TestablePrediction CKMVudNeutronTest where
   theoreticalBound := Set.Icc (9731 / 10000 : ℝ) (9757 / 10000)
-  measurement := ckm_vud
+  measurement := vud_superallowed_ht2020
+
+instance : PriorRegimeOf CKMVudNeutronTest where
+  priorRegime := .DirectPriorFree
+  priorNote := "Compares neutron-lifetime-inverted |V_ud| band [0.9731, 0.9757] against direct 0+ -> 0+ superallowed Hardy & Towner 2020 measurement 0.97373(31), without unitarity-prior global fit."
 
 theorem ckmVudNeutronTest_consistent :
     TestablePrediction.isConsistent (alpha := CKMVudNeutronTest) := by
-  change ckm_vud.consistentWith (Set.Icc (9731 / 10000 : ℝ) (9757 / 10000))
+  change vud_superallowed_ht2020.consistentWith (Set.Icc (9731 / 10000 : ℝ) (9757 / 10000))
   rw [Measurement.consistentWith_Icc_iff]
-  constructor <;> norm_num [ckm_vud]
+  constructor <;> norm_num [vud_superallowed_ht2020]
 
-theorem ckm_vud_margin :
-    (9731 / 10000 : ℝ) + 1 / 1000 < (ckm_vud.value : ℝ) - ckm_vud.uncertainty ∧
-      (ckm_vud.value : ℝ) + ckm_vud.uncertainty + 1 / 1000 < 9757 / 10000 := by
-  simp only [ckm_vud]
+theorem vud_superallowed_margin :
+    (9731 / 10000 : ℝ) + 3 / 10000 <
+      (vud_superallowed_ht2020.value : ℝ) - vud_superallowed_ht2020.uncertainty ∧
+      (vud_superallowed_ht2020.value : ℝ) + vud_superallowed_ht2020.uncertainty + 16 / 10000 <
+      9757 / 10000 := by
+  simp only [vud_superallowed_ht2020]
   push_cast
   constructor <;> norm_num
 
@@ -412,10 +417,10 @@ theorem ckm_vud_from_neutron_lifetime_verdict :
    fun _ _ _ _ h => vudFromLifetime_mem_jointRCBox h,
    vudCentral_mem, ckmVudNeutronTest_consistent⟩
 
-example : vudFromLifetime phaseSpaceF radCorrDR tauPredicted lambdaPDG = ckm_vud.value := by
+example : vudFromLifetime phaseSpaceF radCorrDR tauPredicted lambdaPDG = vudDirect := by
   unfold tauPredicted
   exact vudFromLifetime_lifetimeAt _ (by norm_num [phaseSpaceF])
-    (by norm_num [radCorrDR]) (by norm_num [ckm_vud])
+    (by norm_num [radCorrDR]) (by norm_num [vudDirect])
 
 example : vudCentral ∈ Set.Icc (9731 / 10000 : ℝ) (9757 / 10000) :=
   vudFromLifetime_mem_box central_mem_tauBox
@@ -438,6 +443,39 @@ example : vudFromLifetime phaseSpaceF radCorrDR beamLifetime lambdaPDG ≤ 9717 
   · have := Real.sqrt_nonneg ((beamStat : ℝ) ^ 2 + (beamSyst : ℝ) ^ 2)
     linarith
 
+namespace HistoricalPDG2022GlobalFitInputs
+
+theorem ckm_vud_interval_eq :
+    PhysProof.HistoricalPDG2022GlobalFit.ckm_vud.interval =
+      Set.Icc (97419 / 100000 : ℝ) (97451 / 100000) := by
+  simp only [Measurement.interval, PhysProof.HistoricalPDG2022GlobalFit.ckm_vud]
+  norm_num
+
+theorem vudCentral_near_ckm_vud :
+    |vudCentral - (PhysProof.HistoricalPDG2022GlobalFit.ckm_vud.value : ℝ)| ≤ 3 / 100000 := by
+  obtain ⟨h1, h2⟩ := vudCentral_mem
+  simp only [PhysProof.HistoricalPDG2022GlobalFit.ckm_vud]
+  push_cast
+  rw [abs_le]
+  constructor <;> linarith
+
+theorem ckm_vud_margin :
+    (9731 / 10000 : ℝ) + 1 / 1000 <
+      (PhysProof.HistoricalPDG2022GlobalFit.ckm_vud.value : ℝ) -
+        PhysProof.HistoricalPDG2022GlobalFit.ckm_vud.uncertainty ∧
+      (PhysProof.HistoricalPDG2022GlobalFit.ckm_vud.value : ℝ) +
+        PhysProof.HistoricalPDG2022GlobalFit.ckm_vud.uncertainty + 1 / 1000 <
+      9757 / 10000 := by
+  simp only [PhysProof.HistoricalPDG2022GlobalFit.ckm_vud]
+  push_cast
+  constructor <;> norm_num
+
+assert_pure_kernel ckm_vud_interval_eq
+assert_pure_kernel vudCentral_near_ckm_vud
+assert_pure_kernel ckm_vud_margin
+
+end HistoricalPDG2022GlobalFitInputs
+
 assert_pure_kernel masterK_pos
 assert_pure_kernel vudFromLifetime_nonneg
 assert_pure_kernel vudFromLifetime_neg_lambda
@@ -450,7 +488,7 @@ assert_pure_kernel lifetimeAt_neg_vudFromLifetime
 assert_pure_kernel vudFromLifetime_mem_Icc_of
 assert_pure_kernel tauDenom_mem
 assert_pure_kernel neutron_lifetime_interval_eq
-assert_pure_kernel ckm_vud_interval_eq
+assert_pure_kernel vud_superallowed_ht2020_interval_eq
 assert_pure_kernel inputBox_iff_tauBox
 assert_pure_kernel tauBox_subset_jointRCTauBox
 assert_pure_kernel central_mem_tauBox
@@ -466,9 +504,9 @@ assert_pure_kernel band_lower_edge_sharp
 assert_pure_kernel band_upper_edge_sharp
 assert_pure_kernel jointRC_band_exceeds_tauBox_band
 assert_pure_kernel vudCentral_mem
-assert_pure_kernel vudCentral_near_ckm_vud
+assert_pure_kernel vudCentral_above_vudDirect
 assert_pure_kernel ckmVudNeutronTest_consistent
-assert_pure_kernel ckm_vud_margin
+assert_pure_kernel vud_superallowed_margin
 assert_pure_kernel vudDirect_mem_band
 assert_pure_kernel vud_without_radiative_correction_mem
 assert_pure_kernel vud_pre2002_gA_mem

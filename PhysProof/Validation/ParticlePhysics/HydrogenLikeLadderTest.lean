@@ -326,6 +326,10 @@ noncomputable instance : TestablePrediction MuoniumReducedMassTest where
   theoreticalBound := Set.Icc (2455456800000000 : ℝ) 2455554900000000
   measurement := muonium_1s_2s_meyer2000
 
+instance : PriorRegimeOf MuoniumReducedMassTest where
+  priorRegime := .DirectPriorFree
+  priorNote := "Meyer et al., PRL 84, 1136 (2000) (4 ppb) remains the most precise experimental Muonium 1S-2S measurement; PSI Mu-MASS 2022 (PRL 128, 011802, arXiv:2108.12891) measured the 2S-2P Lamb shift (1047.2(2.5) MHz), while 10 kHz CW 1S-2S spectroscopy is ongoing."
+
 theorem muoniumReducedMassTest_consistent :
     TestablePrediction.isConsistent (alpha := MuoniumReducedMassTest) := by
   change muonium_1s_2s_meyer2000.consistentWith

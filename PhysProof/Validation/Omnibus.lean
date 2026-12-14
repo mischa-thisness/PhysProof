@@ -99,7 +99,7 @@ import Lean.Elab.Command
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Validation Omnibus — every registered experiment in one theorem — Aggregates all 262 kernel-checked `TestablePrediction` consistency proofs (`validationRegistry`). -/
+/-! Validation Omnibus — Aggregates all 258 prior-regime-checked predictions and raw discharges. -/
 
 set_option linter.style.longLine false
 
@@ -109,6 +109,16 @@ structure ValidatedPrediction where
   (Experiment : Type)
   [inst : TestablePrediction Experiment]
   consistent : @TestablePrediction.isConsistent Experiment inst
+  priorRegime : PriorRegime := .DirectPriorFree
+  priorRegimeValid : priorRegime.isRegistryAdmissible = true := by rfl
+
+theorem ValidatedPrediction.cannot_be_globalFitQuarantined (v : ValidatedPrediction) :
+    v.priorRegime ≠ PriorRegime.GlobalFitQuarantined :=
+  PriorRegime.ne_globalFitQuarantined_of_admissible v.priorRegimeValid
+
+theorem ValidatedPrediction.cannot_be_historicalBenchQuarantined (v : ValidatedPrediction) :
+    v.priorRegime ≠ PriorRegime.HistoricalBenchQuarantined :=
+  PriorRegime.ne_historicalBenchQuarantined_of_admissible v.priorRegimeValid
 
 structure RefutedBound where
   datum : Measurement
@@ -126,7 +136,6 @@ noncomputable def validationChunk0 : List ValidatedPrediction :=
     { Experiment := CasimirEffectTest, consistent := casimirEffectTest_consistent },
     { Experiment := CasimirLamoreauxTest, consistent := casimirLamoreauxTest_consistent },
     { Experiment := QHETest, consistent := qheTest_consistent },
-    { Experiment := QHEAlphaInverseTest, consistent := qheAlphaInverseTest_consistent },
     { Experiment := JosephsonKJTest, consistent := josephsonKJTest_consistent },
     { Experiment := VonKlitzingRKTest, consistent := vonKlitzingRKTest_consistent },
     { Experiment := Helium4LambdaTest, consistent := helium4_lambda_consistent },
@@ -172,23 +181,21 @@ noncomputable def validationChunk1 : List ValidatedPrediction :=
     { Experiment := DeSitterEntropyTest, consistent := deSitterEntropyTest_consistent },
     { Experiment := DeSitterTemperatureTest, consistent := deSitterTemperatureTest_consistent },
     { Experiment := UniverseEntropyTest, consistent := universeEntropyTest_consistent },
-    { Experiment := GW250114PrimaryMassTest, consistent := gw250114PrimaryMassTest_consistent },
-    { Experiment := GW250114SecondaryMassTest, consistent := gw250114SecondaryMassTest_consistent },
+    { Experiment := GW250114PrimaryMassTest, consistent := gw250114PrimaryMassTest_consistent, priorRegime := .ConditionalBranch },
+    { Experiment := GW250114SecondaryMassTest, consistent := gw250114SecondaryMassTest_consistent, priorRegime := .ConditionalBranch },
     { Experiment := GW250114DeltaF220Test, consistent := gw250114DeltaF220Test_consistent },
     { Experiment := GW250114DeltaTau220Test, consistent := gw250114DeltaTau220Test_consistent },
     { Experiment := GW250114DeltaF221Test, consistent := gw250114DeltaF221Test_consistent },
-    { Experiment := GW250114IMRMassTest, consistent := gw250114IMRMassTest_consistent },
-    { Experiment := GW250114IMRSpinTest, consistent := gw250114IMRSpinTest_consistent },
+    { Experiment := GW250114IMRMassTest, consistent := gw250114IMRMassTest_consistent, priorRegime := .ConditionalBranch },
+    { Experiment := GW250114IMRSpinTest, consistent := gw250114IMRSpinTest_consistent, priorRegime := .ConditionalBranch },
     { Experiment := GW250114F220Test, consistent := gw250114F220Test_consistent },
     { Experiment := GW250114Tau220Test, consistent := gw250114Tau220Test_consistent },
     { Experiment := GravitySpeedTest, consistent := gravitySpeedTest_consistent },
-    { Experiment := GW150914FinalMassTest, consistent := gw150914FinalMassTest_consistent },
-    { Experiment := GW150914PrimaryMassTest, consistent := gw150914PrimaryMassTest_consistent },
-    { Experiment := GW150914SecondaryMassTest, consistent := gw150914SecondaryMassTest_consistent },
-    { Experiment := GW150914EnergyRadiatedTest, consistent := gw150914EnergyRadiatedTest_consistent },
+    { Experiment := GW150914FinalMassTest, consistent := gw150914FinalMassTest_consistent, priorRegime := .ConditionalBranch },
+    { Experiment := GW150914PrimaryMassTest, consistent := gw150914PrimaryMassTest_consistent, priorRegime := .ConditionalBranch },
+    { Experiment := GW150914SecondaryMassTest, consistent := gw150914SecondaryMassTest_consistent, priorRegime := .ConditionalBranch },
+    { Experiment := GW150914EnergyRadiatedTest, consistent := gw150914EnergyRadiatedTest_consistent, priorRegime := .ConditionalBranch },
     { Experiment := LigoBBHCountTest, consistent := ligoBBHCountTest_consistent },
-    { Experiment := GW250114InitialAreaTest, consistent := gw250114InitialAreaTest_consistent },
-    { Experiment := GW250114FinalAreaTest, consistent := gw250114FinalAreaTest_consistent },
     { Experiment := Holography.HawkingRadiatedEnergyTest, consistent := Holography.hawkingRadiatedEnergyTest_consistent },
     { Experiment := CowNeutronPhaseTest, consistent := cowNeutronPhaseTest_consistent },
     { Experiment := PPNGammaTest, consistent := ppnGammaTest_consistent },
@@ -238,8 +245,7 @@ noncomputable def validationChunk2 : List ValidatedPrediction :=
     { Experiment := BaseQMRatioTest, consistent := baseTest_consistent },
     { Experiment := AlphaAntihydrogenTest, consistent := alphaTest_consistent },
     { Experiment := KaonCPTMassTest, consistent := kaonCPTTest_consistent },
-    { Experiment := CKMUnitarityTest, consistent := ckmUnitarityTest_consistent },
-    { Experiment := JarlskogCPTest, consistent := jarlskogCPTest_consistent },
+    { Experiment := JarlskogCPTest, consistent := jarlskogCPTest_consistent, priorRegime := .ConditionalBranch },
     { Experiment := NeutronChargeTest, consistent := neutronChargeTest_consistent },
     { Experiment := MatterNeutralityTest, consistent := matterNeutralityTest_consistent },
     { Experiment := CKMDirectRow1Test, consistent := ckmDirectRow1Test_consistent },
@@ -513,6 +519,16 @@ structure BandClaim where
   datum : Measurement
   band : Set ℝ
   holds : datum.consistentWith band
+  priorRegime : PriorRegime := .DirectPriorFree
+  priorRegimeValid : priorRegime.isRegistryAdmissible = true := by rfl
+
+theorem BandClaim.cannot_be_globalFitQuarantined (b : BandClaim) :
+    b.priorRegime ≠ PriorRegime.GlobalFitQuarantined :=
+  PriorRegime.ne_globalFitQuarantined_of_admissible b.priorRegimeValid
+
+theorem BandClaim.cannot_be_historicalBenchQuarantined (b : BandClaim) :
+    b.priorRegime ≠ PriorRegime.HistoricalBenchQuarantined :=
+  PriorRegime.ne_historicalBenchQuarantined_of_admissible b.priorRegimeValid
 
 noncomputable def bandRegistry : List BandClaim :=
   [
@@ -529,14 +545,12 @@ noncomputable def bandRegistry : List BandClaim :=
     { datum := m87_shadow_diameter, band := (Set.Icc (38 : ℝ) 46), holds := m87_shadow_consistent_with_gr },
     { datum := m87_bh_mass, band := (Set.Icc (4 : ℝ) 10), holds := m87_bh_mass_consistent_with_estimate_bracket },
     { datum := sgra_shadow_diameter, band := (Set.Icc (47 : ℝ) 56), holds := sgra_shadow_consistent_with_gr },
-    { datum := alpha_inverse_codata2022, band := (Set.Icc (13703/100) (13704/100)), holds := alpha_inverse_2022_consistent },
-    { datum := alpha_inverse_codata2018, band := (Set.Icc (13703/100) (13704/100)), holds := alpha_inverse_2018_consistent },
-    { datum := alpha_s_mz, band := (Set.Icc (10/100) (13/100)), holds := alpha_s_consistent },
-    { datum := sin2_theta_w, band := (Set.Icc (22/100) (24/100)), holds := sin2_theta_w_consistent },
-    { datum := proton_electron_mass_ratio, band := (Set.Icc 1836 1837), holds := mass_ratio_consistent },
-    { datum := rydberg_constant, band := (Set.Icc 10973731 10973732), holds := rydberg_consistent },
-    { datum := gravitational_constant_scaled, band := (Set.Icc (667/100) (668/100)), holds := gravitational_constant_consistent },
-    { datum := proton_charge_radius, band := (Set.Icc (82/100) (88/100)), holds := proton_charge_radius_consistent },
+    { datum := alpha_s_mz, band := (Set.Icc (10/100) (13/100)), holds := alpha_s_consistent, priorRegime := .ConditionalBranch },
+    { datum := sin2_theta_w, band := (Set.Icc (22/100) (24/100)), holds := sin2_theta_w_consistent, priorRegime := .ConditionalBranch },
+    { datum := proton_electron_mass_ratio, band := (Set.Icc 1836 1837), holds := mass_ratio_consistent, priorRegime := .ConditionalBranch },
+    { datum := rydberg_constant, band := (Set.Icc 10973731 10973732), holds := rydberg_consistent, priorRegime := .ConditionalBranch },
+    { datum := gravitational_constant_scaled, band := (Set.Icc (667/100) (668/100)), holds := gravitational_constant_consistent, priorRegime := .ConditionalBranch },
+    { datum := proton_charge_radius, band := (Set.Icc (82/100) (88/100)), holds := proton_charge_radius_consistent, priorRegime := .ConditionalBranch },
     { datum := alpha_inverse_mutant, band := (Set.Icc ((13703 : ℝ)/100) (13704/100)), holds := alpha_transposed_passes_canonical_band },
     { datum := alpha_s_5sigma_high, band := (Set.Icc (10/100) (13/100)), holds := alpha_s_5sigma_still_passes },
     { datum := hensen2015, band := (Set.Icc 0 (2 * Real.sqrt 2)), holds := hensen_consistent_with_qm },
@@ -544,14 +558,14 @@ noncomputable def bandRegistry : List BandClaim :=
     { datum := giustina2015, band := (Set.Icc 0 (2 * Real.sqrt 2)), holds := giustina_consistent_with_qm },
     { datum := shalm2015, band := (Set.Icc 0 (2 * Real.sqrt 2)), holds := shalm_consistent_with_qm },
     { datum := electron_ae_measured, band := (Set.Icc (1159 / 1000000) (1160 / 1000000)), holds := electron_ae_consistent_with_qed_bound },
-    { datum := electron_ae_qed, band := (Set.Icc (1159 / 1000000) (1160 / 1000000)), holds := electron_ae_qed_in_bound },
+    { datum := ConditionalCsRecoilQED.electron_ae_qed, band := (Set.Icc (1159 / 1000000) (1160 / 1000000)), holds := ConditionalCsRecoilQED.electron_ae_qed_in_bound, priorRegime := .ConditionalBranch },
     { datum := hydrogen_ground_state_energy, band := (Set.Icc (-1362 / 100) (-1359 / 100)), holds := hydrogen_ground_state_consistent },
     { datum := hydrogen_lyman_alpha, band := (Set.Icc (1019 / 100) (1022 / 100)), holds := hydrogen_lyman_alpha_consistent },
     { datum := hydrogen_balmer_alpha, band := (Set.Icc (187 / 100) (190 / 100)), holds := hydrogen_balmer_alpha_consistent },
     { datum := lamb_shift_2s_2p, band := (Set.Icc 1050 1065), holds := lamb_shift_in_qed_window },
-    { datum := lamb_shift_qed_prediction, band := (Set.Icc 1050 1065), holds := lamb_shift_qed_in_window },
+    { datum := lamb_shift_qed_prediction, band := (Set.Icc 1050 1065), holds := lamb_shift_qed_in_window, priorRegime := .ConditionalBranch },
     { datum := muon_amu_exp_2025, band := (Set.Icc (1/1000 : ℝ) (2/1000)), holds := muon_amu_consistent_with_qed_scale },
-    { datum := muon_amu_sm_wp25, band := (TestablePrediction.theoreticalBound (alpha := MuonGMinus2Test)), holds := muon_amu_sm_wp25_consistent_with_bound },
+    { datum := muon_amu_sm_wp25, band := (TestablePrediction.theoreticalBound (alpha := MuonGMinus2Test)), holds := muon_amu_sm_wp25_consistent_with_bound, priorRegime := .ConditionalBranch },
     { datum := neutrino_generations_pdg2026, band := (Set.Icc (298/100 : ℝ) (302/100)), holds := three_generations },
     { datum := neutrino_mass_katrin, band := (Set.Icc 0 2), holds := katrin_seesaw_band_consistent },
     { datum := delta_m21_squared, band := (Set.Icc 6 9), holds := delta_m21_solar_band_consistent },
@@ -581,14 +595,14 @@ noncomputable def bandRegistry : List BandClaim :=
     { datum := stacksFidelity_frontier_overstated_either, band := (Set.Icc 2 12), holds := stacksFidelity_either_in_band }
   ]
 
-theorem validationRegistry_length : validationRegistry.length = 262 := by
+theorem validationRegistry_length : validationRegistry.length = 258 := by
   simp only [validationRegistry, validationChunk0, validationChunk1, validationChunk2, validationChunk3, validationChunk4, validationChunk5, validationChunk6, List.length_append, List.length_cons,
     List.length_nil]
 
 theorem refutationRegistry_length : refutationRegistry.length = 95 := by
   simp only [refutationRegistry, List.length_cons, List.length_nil]
 
-theorem bandRegistry_length : bandRegistry.length = 62 := by
+theorem bandRegistry_length : bandRegistry.length = 60 := by
   simp only [bandRegistry, List.length_cons, List.length_nil]
 
 private theorem validation_omnibus_step0 {R : Prop} (hR : R) :
@@ -601,7 +615,6 @@ private theorem validation_omnibus_step0 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := CasimirEffectTest) ∧
     TestablePrediction.isConsistent (alpha := CasimirLamoreauxTest) ∧
     TestablePrediction.isConsistent (alpha := QHETest) ∧
-    TestablePrediction.isConsistent (alpha := QHEAlphaInverseTest) ∧
     TestablePrediction.isConsistent (alpha := JosephsonKJTest) ∧
     TestablePrediction.isConsistent (alpha := VonKlitzingRKTest) ∧
     TestablePrediction.isConsistent (alpha := Helium4LambdaTest) ∧
@@ -609,7 +622,7 @@ private theorem validation_omnibus_step0 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := DebyeCopperTest) ∧
     TestablePrediction.isConsistent (alpha := BKTUniversalJumpTest) ∧
     R :=
-  ⟨awarenessA1Test_consistent, awarenessA2Test_consistent, awarenessA3Test_consistent, awarenessA4Test_consistent, cmc_preference_consistent, collectiveSparseCodeTest_consistent, casimirEffectTest_consistent, casimirLamoreauxTest_consistent, qheTest_consistent, qheAlphaInverseTest_consistent, josephsonKJTest_consistent, vonKlitzingRKTest_consistent, helium4_lambda_consistent, von_klitzing_1980_consistent, debye_copper_consistent, bkt_universal_jump_consistent, hR⟩
+  ⟨awarenessA1Test_consistent, awarenessA2Test_consistent, awarenessA3Test_consistent, awarenessA4Test_consistent, cmc_preference_consistent, collectiveSparseCodeTest_consistent, casimirEffectTest_consistent, casimirLamoreauxTest_consistent, qheTest_consistent, josephsonKJTest_consistent, vonKlitzingRKTest_consistent, helium4_lambda_consistent, von_klitzing_1980_consistent, debye_copper_consistent, bkt_universal_jump_consistent, hR⟩
 
 private theorem validation_omnibus_step1 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := AluminumCoherenceTest) ∧
@@ -674,8 +687,6 @@ private theorem validation_omnibus_step3 {R : Prop} (hR : R) :
 private theorem validation_omnibus_step4 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := GW150914EnergyRadiatedTest) ∧
     TestablePrediction.isConsistent (alpha := LigoBBHCountTest) ∧
-    TestablePrediction.isConsistent (alpha := GW250114InitialAreaTest) ∧
-    TestablePrediction.isConsistent (alpha := GW250114FinalAreaTest) ∧
     TestablePrediction.isConsistent (alpha := Holography.HawkingRadiatedEnergyTest) ∧
     TestablePrediction.isConsistent (alpha := CowNeutronPhaseTest) ∧
     TestablePrediction.isConsistent (alpha := PPNGammaTest) ∧
@@ -689,7 +700,7 @@ private theorem validation_omnibus_step4 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := NagataVisibilityTest) ∧
     TestablePrediction.isConsistent (alpha := NagataSensitivityTest) ∧
     R :=
-  ⟨gw150914EnergyRadiatedTest_consistent, ligoBBHCountTest_consistent, gw250114InitialAreaTest_consistent, gw250114FinalAreaTest_consistent, Holography.hawkingRadiatedEnergyTest_consistent, cowNeutronPhaseTest_consistent, ppnGammaTest_consistent, ppnBetaTest_consistent, hulseTaylorTest_consistent, gwSpeedTest_consistent, planckLengthTest_consistent, holometer_consistency, heisenbergSQLRatioN4Test_consistent, heisenbergSQLRatioN3Test_consistent, nagataVisibilityTest_consistent, nagataSensitivityTest_consistent, hR⟩
+  ⟨gw150914EnergyRadiatedTest_consistent, ligoBBHCountTest_consistent, Holography.hawkingRadiatedEnergyTest_consistent, cowNeutronPhaseTest_consistent, ppnGammaTest_consistent, ppnBetaTest_consistent, hulseTaylorTest_consistent, gwSpeedTest_consistent, planckLengthTest_consistent, holometer_consistency, heisenbergSQLRatioN4Test_consistent, heisenbergSQLRatioN3Test_consistent, nagataVisibilityTest_consistent, nagataSensitivityTest_consistent, hR⟩
 
 private theorem validation_omnibus_step5 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := ToyabeInfoEngineTest) ∧
@@ -733,7 +744,6 @@ private theorem validation_omnibus_step6 {R : Prop} (hR : R) :
 
 private theorem validation_omnibus_step7 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := KaonCPTMassTest) ∧
-    TestablePrediction.isConsistent (alpha := CKMUnitarityTest) ∧
     TestablePrediction.isConsistent (alpha := JarlskogCPTest) ∧
     TestablePrediction.isConsistent (alpha := NeutronChargeTest) ∧
     TestablePrediction.isConsistent (alpha := MatterNeutralityTest) ∧
@@ -749,7 +759,7 @@ private theorem validation_omnibus_step7 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := HiggsVEVTest) ∧
     TestablePrediction.isConsistent (alpha := HydrogenLadderRatioTest) ∧
     R :=
-  ⟨kaonCPTTest_consistent, ckmUnitarityTest_consistent, jarlskogCPTest_consistent, neutronChargeTest_consistent, matterNeutralityTest_consistent, ckmDirectRow1Test_consistent, neutrinoCountCorrectedTest_consistent, electronGMinus2Test_consistent, protonStabilityTest_consistent, weakMixingAngleTest_consistent, glueballMassGapTest_consistent, pionMassTest_consistent, stringTensionTest_consistent, higgsMassTest_consistent, higgsVEVTest_consistent, hydrogenLadderRatioTest_consistent, hR⟩
+  ⟨kaonCPTTest_consistent, jarlskogCPTest_consistent, neutronChargeTest_consistent, matterNeutralityTest_consistent, ckmDirectRow1Test_consistent, neutrinoCountCorrectedTest_consistent, electronGMinus2Test_consistent, protonStabilityTest_consistent, weakMixingAngleTest_consistent, glueballMassGapTest_consistent, pionMassTest_consistent, stringTensionTest_consistent, higgsMassTest_consistent, higgsVEVTest_consistent, hydrogenLadderRatioTest_consistent, hR⟩
 
 private theorem validation_omnibus_step8 {R : Prop} (hR : R) :
     TestablePrediction.isConsistent (alpha := Hydrogen1S3SReducedMassTest) ∧
@@ -933,7 +943,6 @@ theorem validation_omnibus_conj :
     TestablePrediction.isConsistent (alpha := CasimirEffectTest) ∧
     TestablePrediction.isConsistent (alpha := CasimirLamoreauxTest) ∧
     TestablePrediction.isConsistent (alpha := QHETest) ∧
-    TestablePrediction.isConsistent (alpha := QHEAlphaInverseTest) ∧
     TestablePrediction.isConsistent (alpha := JosephsonKJTest) ∧
     TestablePrediction.isConsistent (alpha := VonKlitzingRKTest) ∧
     TestablePrediction.isConsistent (alpha := Helium4LambdaTest) ∧
@@ -990,8 +999,6 @@ theorem validation_omnibus_conj :
     TestablePrediction.isConsistent (alpha := GW150914SecondaryMassTest) ∧
     TestablePrediction.isConsistent (alpha := GW150914EnergyRadiatedTest) ∧
     TestablePrediction.isConsistent (alpha := LigoBBHCountTest) ∧
-    TestablePrediction.isConsistent (alpha := GW250114InitialAreaTest) ∧
-    TestablePrediction.isConsistent (alpha := GW250114FinalAreaTest) ∧
     TestablePrediction.isConsistent (alpha := Holography.HawkingRadiatedEnergyTest) ∧
     TestablePrediction.isConsistent (alpha := CowNeutronPhaseTest) ∧
     TestablePrediction.isConsistent (alpha := PPNGammaTest) ∧
@@ -1037,7 +1044,6 @@ theorem validation_omnibus_conj :
     TestablePrediction.isConsistent (alpha := BaseQMRatioTest) ∧
     TestablePrediction.isConsistent (alpha := AlphaAntihydrogenTest) ∧
     TestablePrediction.isConsistent (alpha := KaonCPTMassTest) ∧
-    TestablePrediction.isConsistent (alpha := CKMUnitarityTest) ∧
     TestablePrediction.isConsistent (alpha := JarlskogCPTest) ∧
     TestablePrediction.isConsistent (alpha := NeutronChargeTest) ∧
     TestablePrediction.isConsistent (alpha := MatterNeutralityTest) ∧
@@ -1216,10 +1222,34 @@ theorem band_omnibus :
     ∀ b ∈ bandRegistry, b.datum.consistentWith b.band :=
   fun b _ => b.holds
 
+theorem validationRegistry_priorRegimes_admissible :
+    ∀ p ∈ validationRegistry.map ValidatedPrediction.priorRegime,
+      p ≠ PriorRegime.GlobalFitQuarantined ∧
+      p ≠ PriorRegime.HistoricalBenchQuarantined ∧
+      p.isRegistryAdmissible = true := by
+  intro p hp
+  rcases List.mem_map.mp hp with ⟨v, _, rfl⟩
+  exact ⟨v.cannot_be_globalFitQuarantined,
+         v.cannot_be_historicalBenchQuarantined,
+         v.priorRegimeValid⟩
+
+theorem bandRegistry_priorRegimes_admissible :
+    ∀ p ∈ bandRegistry.map BandClaim.priorRegime,
+      p ≠ PriorRegime.GlobalFitQuarantined ∧
+      p ≠ PriorRegime.HistoricalBenchQuarantined ∧
+      p.isRegistryAdmissible = true := by
+  intro p hp
+  rcases List.mem_map.mp hp with ⟨b, _, rfl⟩
+  exact ⟨b.cannot_be_globalFitQuarantined,
+         b.cannot_be_historicalBenchQuarantined,
+         b.priorRegimeValid⟩
+
 assert_no_sorry band_omnibus
 assert_no_sorry validation_omnibus_conj
 assert_no_sorry validation_omnibus
 assert_no_sorry refutation_omnibus
+assert_no_sorry validationRegistry_priorRegimes_admissible
+assert_no_sorry bandRegistry_priorRegimes_admissible
 
 assert_pure_kernel validation_omnibus_conj
 assert_pure_kernel validation_omnibus
@@ -1228,16 +1258,22 @@ assert_pure_kernel validationRegistry_length
 assert_pure_kernel refutationRegistry_length
 assert_pure_kernel band_omnibus
 assert_pure_kernel bandRegistry_length
+assert_pure_kernel ValidatedPrediction.cannot_be_globalFitQuarantined
+assert_pure_kernel ValidatedPrediction.cannot_be_historicalBenchQuarantined
+assert_pure_kernel validationRegistry_priorRegimes_admissible
+assert_pure_kernel BandClaim.cannot_be_globalFitQuarantined
+assert_pure_kernel BandClaim.cannot_be_historicalBenchQuarantined
+assert_pure_kernel bandRegistry_priorRegimes_admissible
 
 section OmnibusCompletenessGate
 
-open Lean Elab Command
+open Lean Meta Elab Command
 
 private partial def collectValidatedExperiments (env : Environment) (e : Expr)
     (visited : Std.HashSet Name) (acc : Std.HashSet Name) :
     Std.HashSet Name × Std.HashSet Name :=
   let e := e.consumeMData
-  if e.isAppOfArity ``ValidatedPrediction.mk 3 then
+  if e.isAppOfArity ``ValidatedPrediction.mk 5 then
     match (e.getAppArgs[0]!).consumeMData with
     | .const expName _ => (visited, acc.insert expName)
     | _ => (visited, acc)
@@ -1266,13 +1302,54 @@ private partial def collectValidatedExperiments (env : Environment) (e : Expr)
       collectValidatedExperiments env s visited acc
     | _ => (visited, acc)
 
-elab "assert_omnibus_complete" : command => do
+private def isQuarantinedPriorRegimeExpr (e : Expr) : MetaM Bool := do
+  let r := (← whnf e).consumeMData
+  match r with
+  | .const c _ =>
+    return c == ``PriorRegime.GlobalFitQuarantined ||
+           c == ``PriorRegime.HistoricalBenchQuarantined
+  | _ => return false
+
+private def collectQuarantinedPriorExperiments (env : Environment) :
+    MetaM (Std.HashSet Name) := do
+  let mut out : Std.HashSet Name := {}
+  let mods := env.header.moduleNames
+  for (n, ci) in env.constants do
+    if let .defnInfo d := ci then
+      if !(env.getProjectionFnInfo? n).isSome && (← Meta.isInstance n) then
+        let inPhysProof : Bool :=
+          match env.getModuleIdxFor? n with
+          | some idx =>
+            match mods[idx.toNat]? with
+            | some m => (`PhysProof).isPrefixOf m
+            | none => false
+          | none => (`PhysProof).isPrefixOf env.header.mainModule
+        if inPhysProof then
+          let ty := d.type.consumeMData
+          if ty.isAppOfArity ``PriorRegimeOf 1 then
+            let targetExpr := (← withTransparency .reducible (whnf ty.appArg!)).consumeMData
+            match targetExpr with
+            | .const targetName _ =>
+              let c := mkConst n (d.levelParams.map Level.param)
+              let v := (← whnf c).consumeMData
+              let regExpr :=
+                if v.isAppOfArity ``PriorRegimeOf.mk 3 then
+                  v.getAppArgs[1]!
+                else
+                  Expr.proj ``PriorRegimeOf 0 c
+              if ← isQuarantinedPriorRegimeExpr regExpr then
+                out := out.insert targetName
+            | _ => pure ()
+  return out
+
+private def checkOmnibusComplete : MetaM Unit := do
   let env ← getEnv
   let some (.defnInfo regInfo) := env.find? ``validationRegistry
     | throwError "assert_omnibus_complete failed: `PhysProof.validationRegistry` not found"
   let (_, registered) := collectValidatedExperiments env regInfo.value {} {}
   if registered.size == 0 then
     throwError "assert_omnibus_complete failed: extracted 0 experiments from `validationRegistry`"
+  let quarantined ← collectQuarantinedPriorExperiments env
   let mods := env.header.moduleNames
   let mut missing : Array String := #[]
   for (n, ci) in env.constants do
@@ -1290,7 +1367,9 @@ elab "assert_omnibus_complete" : command => do
           if ty.isAppOfArity ``TestablePrediction 1 then
             match ty.appArg!.consumeMData with
             | .const expName _ =>
-              if expName != ``ToyExperiment && !registered.contains expName then
+              if expName != ``ToyExperiment &&
+                 !registered.contains expName &&
+                 !quarantined.contains expName then
                 missing := missing.push s!"{expName} (instance {n})"
             | _ => pure ()
   unless missing.isEmpty do
@@ -1298,6 +1377,9 @@ elab "assert_omnibus_complete" : command => do
     throwError "assert_omnibus_complete failed: {sorted.size} `TestablePrediction` instance(s) \
       in `PhysProof.Validation.*` missing from `validationRegistry`:\n  \
       {"\n  ".intercalate sorted.toList}"
+
+elab "assert_omnibus_complete" : command =>
+  Elab.Command.liftTermElabM checkOmnibusComplete
 
 assert_omnibus_complete
 

@@ -4,9 +4,9 @@
   "decl": "PhysProof.muon_gminus2_wp25_zero_tension_bundle",
   "kind": "theorem",
   "statement_sha256": "f778d64bce98735fa1f2b0dffd26d498ecea7f07948c2afdc96a01385c40c388",
-  "statement_and_defs_sha256": "741eece4c6ca9642262b89e794b6c04b4fa25e3e0c1e2f26019ddcbe1a146407",
-  "cone_size": 582,
-  "anonymous_instances_hashed": 121,
+  "statement_and_defs_sha256": "ab85a81c3d63e18eb2f52b59aa71ac951431003499bbe36acfd34afc71751946",
+  "cone_size": 587,
+  "anonymous_instances_hashed": 123,
   "syntax_decls_hashed": 258,
   "modules_scanned": 111,
   "cone": [
@@ -2927,6 +2927,18 @@
       "sha256": "1766e7a0f3418fe71f0a2b8fe639af0a49911bd32dc9734db8903dc7b0f71e2e"
     },
     {
+      "file": "PhysProof/Validation/Consistency.lean",
+      "kind": "inductive",
+      "name": "PhysProof.PriorRegime",
+      "sha256": "3a74610d55a92f96dcd93b168f6f5066b53dcea5a1bca3d9a9232386f6ea613d"
+    },
+    {
+      "file": "PhysProof/Validation/Consistency.lean",
+      "kind": "class",
+      "name": "PhysProof.PriorRegimeOf",
+      "sha256": "534a872bbfd49b836df9f7525a3e8fb255097d2b16939e3c0c4b7e5139e31111"
+    },
+    {
       "file": "PhysProof/Validation/EmpiricalDischarge.lean",
       "kind": "structure",
       "name": "PhysProof.EmpiricalDischarge",
@@ -3072,6 +3084,18 @@
     },
     {
       "file": "PhysProof/Validation/ParticlePhysics/ElectronGMinus2Test.lean",
+      "kind": "structure",
+      "name": "PhysProof.ConditionalCsRecoilQED.CsConditionalQEDBranch",
+      "sha256": "3e5efde73f12fd14011cb90cdc3e724ce2391d193e50c310c1870948837c7ad2"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/ElectronGMinus2Test.lean",
+      "kind": "instance",
+      "name": "PhysProof.ConditionalCsRecoilQED.__anon_instance#3",
+      "sha256": "f7764372df096f8c43b5a2e4267077c6a5d198cef9c194b82537098815172b2f"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/ElectronGMinus2Test.lean",
       "kind": "inductive",
       "name": "PhysProof.ElectronGMinus2Test",
       "sha256": "ad511d62b578f47374f445c20ff75a819789a501e787e8ac684c88f2479becd9"
@@ -3081,6 +3105,12 @@
       "kind": "instance",
       "name": "PhysProof.__anon_instance#1",
       "sha256": "e793eac20e26e6a2b968ecd9dbd273f0c066a0fe3b08831bb54fe2086a8a1fbc"
+    },
+    {
+      "file": "PhysProof/Validation/ParticlePhysics/ElectronGMinus2Test.lean",
+      "kind": "instance",
+      "name": "PhysProof.__anon_instance#2",
+      "sha256": "9516ecedb23840677e62f54cae79e9af2c5d4f3273aa69f79141b1724e7e78e8"
     },
     {
       "file": "PhysProof/Validation/ParticlePhysics/ElectronGMinus2Test.lean",

@@ -94,9 +94,9 @@ theorem zpow_two_eq_pow2Num_div_pow2Den (e : Int) :
     (2 : ℚ) ^ e = (pow2Num e : ℚ) / (pow2Den e : ℚ) := by
   cases e with
   | ofNat n =>
-    simp [pow2Num, pow2Den]
+    simp [pow2Num, pow2Den, fastPow2_eq_pow]
   | negSucc n =>
-    simp [pow2Num, pow2Den, zpow_negSucc]
+    simp [pow2Num, pow2Den, fastPow2_eq_pow, zpow_negSucc]
 
 theorem dyadicToRat_eq_frac (d : DyadicLBInt) :
     dyadicToRat d = ((d.mant * pow2Num d.exp : Nat) : ℚ) / (pow2Den d.exp : ℚ) := by
@@ -349,6 +349,7 @@ def hensen2015Provenance : RawDatasetProvenance where
   publishedCountSummary := "arXiv:1508.05949 Fig. 4a counts: (46,7), (63,16), (46,16), (10,41); n=245, k=196, S=2.4225"
   rawArchiveUrl := "https://doi.org/10.4121/uuid:6e19e9b2-4a2d-40b5-8dd3-a660bf3c0a31"
   trialCount := 245
+  dataReleaseTimestampUtc := 1445385600
   zeroBundledRawData := true
 
 def hensen2015Assumptions : PhysicalAssumptions where
@@ -361,9 +362,16 @@ def hensen2015Assumptions : PhysicalAssumptions where
 def hensen2015RawDataDischarge : RawDataDischarge where
   provenance := hensen2015Provenance
   provenanceSha256Valid := rfl
+  provenanceDoiNonEmpty := rfl
+  zeroBundledRawDataValid := rfl
   assumptions := hensen2015Assumptions
+  externalIngestionDisclosed := fun _ => rfl
   causalStatus := CausalStatus.RetrospectiveCanonical
   causalStatusValid := rfl
+  analysisCommitTimestampUtc := 1775001600
+  preReg := none
+  retrospectiveRequiresReleased := fun _ => by decide
+  prospectiveRequiresPreReg := fun h => by cases h
   bet := hensenDyadicBet
   tauNum := hensenTauNum
   tauDen := hensenTauDen
@@ -374,8 +382,10 @@ def hensen2015RawDataDischarge : RawDataDischarge where
   xiDen := hensenXiDen
   xiDen_pos := by norm_num [hensenXiDen]
   xi_le_one := by norm_num [hensenXiNum, hensenXiDen]
+  xi_lt_one := by norm_num [hensenXiNum, hensenXiDen]
   xi_ub_sound := hensen_xi_ub_sound
   admissible := hensen_dyadicBet_admissible
+  bet_winOnly := fun a b corr => by cases a <;> cases b <;> cases corr <;> rfl
   nTrials := hensenFig4a.totalTrials
   kWins := hensenFig4a.totalWins
   kWins_le_nTrials := by decide
@@ -406,6 +416,23 @@ def hensen2015RawDataDischarge : RawDataDischarge where
   villeWealthExceeds := hensen_ville_wealth_ge
   anytimeVillePBound_ge := by norm_num
 
+def hensen2015E4Core : E4DischargeCore :=
+  hensen2015RawDataDischarge.toE4Core (by decide)
+
+theorem hensen2015E4Core_locked_and_e4 :
+    hensen2015E4Core.causalStatus = CausalStatus.RetrospectiveCanonical ∧
+    hensen2015E4Core.isSyntheticFixture = false ∧
+    hensen2015E4Core.nullModelKernelChecked = true ∧
+    hensen2015E4Core.etier = EmpiricalTier.E4RawKernel ∧
+    hensen2015E4Core.etier.code = 4 ∧
+    hensen2015E4Core.effectiveEpistemicClass =
+      "class_a_raw_kernel_conditional_ingestion" ∧
+    hensen2015E4Core.offKernelReductionScope = "" ∧
+    hensen2015E4Core.heraldingFilterKernelChecked = false ∧
+    isNonEmptyScope hensen2015E4Core.externalIngestionScope = true ∧
+    hensen2015E4Core.provenance.zeroBundledRawData = true :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
 assert_no_sorry lhvVertex_chsh_bound_via_bellTheorem
 assert_no_sorry lhvVertex_winCount_le_three_via_chsh_pointwise
 assert_no_sorry dyadicLBInt_le_iff_toRat
@@ -431,5 +458,7 @@ assert_pure_kernel hensen2015_elkouss_wehner_real_p_le
 assert_pure_kernel hensen2015_ville_wealth_real_bounds
 assert_pure_kernel hensen2015_e4_bell_violation_bridge
 assert_pure_kernel hensen2015RawDataDischarge
+assert_pure_kernel hensen2015E4Core
+assert_pure_kernel hensen2015E4Core_locked_and_e4
 
 end PhysProof.Validation.RawData.BellBridge

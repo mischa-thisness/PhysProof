@@ -1,10 +1,55 @@
 import PhysProof.Validation.Measurement
 import PhysProof.Util.AssertPureKernel
 
-/-! Consistency Predicate — Predicate for proving measurement intervals fall within theoretical bounds. -/
+/-! Consistency Predicate — Measurement containment predicates and `PriorRegime` classification. -/
 
 set_option linter.style.longLine false
 namespace PhysProof
+
+inductive PriorRegime where
+  | DirectPriorFree
+  | ConditionalBranch
+  | GlobalFitQuarantined
+  | HistoricalBenchQuarantined
+deriving DecidableEq, Repr
+
+def PriorRegime.isRegistryAdmissible : PriorRegime → Bool
+  | .DirectPriorFree => true
+  | .ConditionalBranch => true
+  | .GlobalFitQuarantined => false
+  | .HistoricalBenchQuarantined => false
+
+class PriorRegimeOf (α : Type*) where
+  priorRegime : PriorRegime
+  priorNote : String := ""
+
+theorem PriorRegime.directPriorFree_admissible :
+    PriorRegime.DirectPriorFree.isRegistryAdmissible = true :=
+  rfl
+
+theorem PriorRegime.conditionalBranch_admissible :
+    PriorRegime.ConditionalBranch.isRegistryAdmissible = true :=
+  rfl
+
+theorem PriorRegime.globalFitQuarantined_not_admissible :
+    PriorRegime.GlobalFitQuarantined.isRegistryAdmissible = false :=
+  rfl
+
+theorem PriorRegime.historicalBenchQuarantined_not_admissible :
+    PriorRegime.HistoricalBenchQuarantined.isRegistryAdmissible = false :=
+  rfl
+
+theorem PriorRegime.ne_globalFitQuarantined_of_admissible {r : PriorRegime}
+    (h : r.isRegistryAdmissible = true) : r ≠ PriorRegime.GlobalFitQuarantined := by
+  intro hEq
+  rw [hEq] at h
+  cases h
+
+theorem PriorRegime.ne_historicalBenchQuarantined_of_admissible {r : PriorRegime}
+    (h : r.isRegistryAdmissible = true) : r ≠ PriorRegime.HistoricalBenchQuarantined := by
+  intro hEq
+  rw [hEq] at h
+  cases h
 
 noncomputable def Measurement.consistentWith (m : Measurement) (bound : Set ℝ) : Prop :=
   m.interval ⊆ bound
@@ -467,6 +512,12 @@ assert_pure_kernel consistency_w24_triple_minus_quadruple_disjoint_matches_deriv
 assert_pure_kernel consistency_w28_four_fifths_weighted_blend_matches_derived
 assert_pure_kernel consistency_w28_quadruple_minus_quintuple_disjoint_matches_derived
 assert_pure_kernel consistency_w32_five_sixths_blend_matches_derived
+assert_pure_kernel PriorRegime.directPriorFree_admissible
+assert_pure_kernel PriorRegime.conditionalBranch_admissible
+assert_pure_kernel PriorRegime.globalFitQuarantined_not_admissible
+assert_pure_kernel PriorRegime.historicalBenchQuarantined_not_admissible
+assert_pure_kernel PriorRegime.ne_globalFitQuarantined_of_admissible
+assert_pure_kernel PriorRegime.ne_historicalBenchQuarantined_of_admissible
 assert_pure_kernel consistency_w32_quintuple_minus_sextuple_matches_derived
 
 end PhysProof

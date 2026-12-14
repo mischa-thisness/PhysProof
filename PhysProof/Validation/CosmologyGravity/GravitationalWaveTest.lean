@@ -129,17 +129,33 @@ noncomputable instance : TestablePrediction GW150914FinalMassTest where
   theoreticalBound := Set.Icc 50 80
   measurement := gw150914_final_mass
 
+instance : PriorRegimeOf GW150914FinalMassTest where
+  priorRegime := .ConditionalBranch
+  priorNote := "Full-IMR GR waveform parameter estimate for GW150914 remnant mass (Abbott et al. 2016); conditional on GR binary black-hole waveform template."
+
 noncomputable instance : TestablePrediction GW150914PrimaryMassTest where
   theoreticalBound := Set.Icc 20 80
   measurement := gw150914_primary_initial_mass
+
+instance : PriorRegimeOf GW150914PrimaryMassTest where
+  priorRegime := .ConditionalBranch
+  priorNote := "Full-IMR GR waveform parameter estimate for GW150914 primary mass (Abbott et al. 2016); conditional on GR binary black-hole waveform template."
 
 noncomputable instance : TestablePrediction GW150914SecondaryMassTest where
   theoreticalBound := Set.Icc 20 80
   measurement := gw150914_secondary_initial_mass
 
+instance : PriorRegimeOf GW150914SecondaryMassTest where
+  priorRegime := .ConditionalBranch
+  priorNote := "Full-IMR GR waveform parameter estimate for GW150914 secondary mass (Abbott et al. 2016); conditional on GR binary black-hole waveform template."
+
 noncomputable instance : TestablePrediction GW150914EnergyRadiatedTest where
   theoreticalBound := Set.Ioo 0 10
   measurement := gw150914_energy_radiated
+
+instance : PriorRegimeOf GW150914EnergyRadiatedTest where
+  priorRegime := .ConditionalBranch
+  priorNote := "Full-IMR GR waveform parameter estimate for GW150914 radiated energy (Abbott et al. 2016); conditional on GR binary black-hole waveform template."
 
 noncomputable instance : TestablePrediction LigoBBHCountTest where
   theoreticalBound := Set.Icc 10 500
@@ -149,9 +165,17 @@ noncomputable instance : TestablePrediction GW250114InitialAreaTest where
   theoreticalBound := Set.Icc 100000 500000
   measurement := gw250114_initial_total_area
 
+instance : PriorRegimeOf GW250114InitialAreaTest where
+  priorRegime := .GlobalFitQuarantined
+  priorNote := "Quarantined LVK GW250114 rounded headline initial area (240000 km^2) matching AreaTheoremGW250114 stub; excluded from prior-free validationRegistry awaiting disjoint inspiral Kerr posteriors."
+
 noncomputable instance : TestablePrediction GW250114FinalAreaTest where
   theoreticalBound := Set.Icc 216000 800000
   measurement := gw250114_final_area
+
+instance : PriorRegimeOf GW250114FinalAreaTest where
+  priorRegime := .GlobalFitQuarantined
+  priorNote := "Quarantined LVK GW250114 rounded headline remnant area (400000 km^2) matching AreaTheoremGW250114 stub; excluded from prior-free validationRegistry awaiting disjoint post-transient ringdown Kerr posteriors."
 
 theorem gw150914FinalMassTest_consistent :
     TestablePrediction.isConsistent (alpha := GW150914FinalMassTest) := by

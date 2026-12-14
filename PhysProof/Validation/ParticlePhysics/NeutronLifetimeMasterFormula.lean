@@ -97,6 +97,16 @@ def lambdaPre2002 : ℚ := -12637 / 10000
 
 def vudDirect : ℚ := 97373 / 100000
 
+def vud_superallowed_ht2020 : Measurement where
+  experimentName := "|V_ud| from superallowed 0+ -> 0+ nuclear beta decays (Hardy & Towner 2020)"
+  source := "Hardy & Towner, Phys. Rev. C 102, 045501 (2020)"
+  doi := "10.1103/PhysRevC.102.045501"
+  year := 2020
+  value := 97373 / 100000
+  uncertainty := 31 / 100000
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.dimensionless
+
 def beamLifetime : ℚ := 8877 / 10
 
 def beamStat : ℚ := 12 / 10
@@ -104,12 +114,12 @@ def beamStat : ℚ := 12 / 10
 def beamSyst : ℚ := 19 / 10
 
 noncomputable def tauPredicted : ℝ :=
-  lifetimeAt phaseSpaceF radCorrDR ckm_vud.value lambdaPDG
+  lifetimeAt phaseSpaceF radCorrDR vudDirect lambdaPDG
 
 theorem tauPredicted_mem :
-    tauPredicted ∈ Set.Icc (87843 / 100 : ℝ) (87844 / 100) := by
+    tauPredicted ∈ Set.Icc (87955 / 100 : ℝ) (87956 / 100) := by
   unfold tauPredicted
-  simp only [phaseSpaceF, radCorrDR, lambdaPDG, ckm_vud]
+  simp only [phaseSpaceF, radCorrDR, lambdaPDG, vudDirect]
   push_cast
   exact lifetimeAt_mem_Icc_of _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num)
 
@@ -117,45 +127,42 @@ theorem tauPredicted_mem_target : tauPredicted ∈ Set.Icc (877 : ℝ) 880 := by
   obtain ⟨h1, h2⟩ := tauPredicted_mem
   constructor <;> linarith
 
-theorem tauPredicted_near_pdg :
-    |tauPredicted - (neutron_lifetime.value : ℝ)| < 1 / 20 := by
+theorem tauPredicted_above_pdg_offset :
+    tauPredicted - (neutron_lifetime.value : ℝ) ∈ Set.Icc (115 / 100 : ℝ) (116 / 100) := by
   obtain ⟨h1, h2⟩ := tauPredicted_mem
   simp only [neutron_lifetime]
   push_cast
-  rw [abs_lt]
   constructor <;> linarith
 
 theorem lifetime_ms06_mem :
-    lifetimeAt phaseSpaceF radCorrMS06 ckm_vud.value lambdaPDG ∈
-      Set.Icc (87933 / 100 : ℝ) (87934 / 100) := by
-  simp only [phaseSpaceF, radCorrMS06, lambdaPDG, ckm_vud]
+    lifetimeAt phaseSpaceF radCorrMS06 vudDirect lambdaPDG ∈
+      Set.Icc (88045 / 100 : ℝ) (88046 / 100) := by
+  simp only [phaseSpaceF, radCorrMS06, lambdaPDG, vudDirect]
   push_cast
   exact lifetimeAt_mem_Icc_of _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num)
 
 theorem lifetime_cms19_mem :
-    lifetimeAt phaseSpaceF radCorrCMS19 ckm_vud.value lambdaPDG ∈
-      Set.Icc (87881 / 100 : ℝ) (87882 / 100) := by
-  simp only [phaseSpaceF, radCorrCMS19, lambdaPDG, ckm_vud]
+    lifetimeAt phaseSpaceF radCorrCMS19 vudDirect lambdaPDG ∈
+      Set.Icc (87993 / 100 : ℝ) (87994 / 100) := by
+  simp only [phaseSpaceF, radCorrCMS19, lambdaPDG, vudDirect]
   push_cast
   exact lifetimeAt_mem_Icc_of _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num)
 
 theorem lifetime_directVud_mem :
     lifetimeAt phaseSpaceF radCorrDR vudDirect lambdaPDG ∈
-      Set.Icc (87955 / 100 : ℝ) (87956 / 100) := by
-  simp only [phaseSpaceF, radCorrDR, lambdaPDG, vudDirect]
-  push_cast
-  exact lifetimeAt_mem_Icc_of _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num)
+      Set.Icc (87955 / 100 : ℝ) (87956 / 100) :=
+  tauPredicted_mem
 
 def InputBox (f rc v lam : ℝ) : Prop :=
   f ∈ Set.Icc (16886 / 10000 : ℝ) (16888 / 10000) ∧
   rc ∈ Set.Icc (3970 / 100000 : ℝ) (4014 / 100000) ∧
-  v ∈ Set.Icc (97419 / 100000 : ℝ) (97451 / 100000) ∧
+  v ∈ Set.Icc (97342 / 100000 : ℝ) (97404 / 100000) ∧
   lam ∈ Set.Icc (-12767 / 10000 : ℝ) (-12741 / 10000)
 
 def JointRCBox (f rc v lam : ℝ) : Prop :=
   f ∈ Set.Icc (16886 / 10000 : ℝ) (16888 / 10000) ∧
   rc ∈ Set.Icc (3915 / 100000 : ℝ) (4014 / 100000) ∧
-  v ∈ Set.Icc (97419 / 100000 : ℝ) (97451 / 100000) ∧
+  v ∈ Set.Icc (97342 / 100000 : ℝ) (97404 / 100000) ∧
   lam ∈ Set.Icc (-12767 / 10000 : ℝ) (-12741 / 10000)
 
 def WideBox (f rc v lam : ℝ) : Prop :=
@@ -165,15 +172,15 @@ def WideBox (f rc v lam : ℝ) : Prop :=
   lam ∈ Set.Icc (-12767 / 10000 : ℝ) (-12741 / 10000)
 
 theorem central_mem_inputBox :
-    InputBox (phaseSpaceF : ℝ) radCorrDR ckm_vud.value lambdaPDG := by
-  simp only [InputBox, phaseSpaceF, radCorrDR, ckm_vud, lambdaPDG, Set.mem_Icc]
+    InputBox (phaseSpaceF : ℝ) radCorrDR vudDirect lambdaPDG := by
+  simp only [InputBox, phaseSpaceF, radCorrDR, vudDirect, lambdaPDG, Set.mem_Icc]
   push_cast
   norm_num
 
 theorem inputBox_subset_wideBox {f rc v lam : ℝ} (h : InputBox f rc v lam) :
     WideBox f rc v lam := by
   obtain ⟨hf, ⟨hr1, hr2⟩, ⟨hv1, hv2⟩, hl⟩ := h
-  exact ⟨hf, ⟨by linarith, hr2⟩, ⟨by linarith, hv2⟩, hl⟩
+  exact ⟨hf, ⟨by linarith, hr2⟩, ⟨hv1, by linarith⟩, hl⟩
 
 theorem inputBox_subset_jointRCBox {f rc v lam : ℝ} (h : InputBox f rc v lam) :
     JointRCBox f rc v lam := by
@@ -183,12 +190,12 @@ theorem inputBox_subset_jointRCBox {f rc v lam : ℝ} (h : InputBox f rc v lam) 
 theorem jointRCBox_subset_wideBox {f rc v lam : ℝ} (h : JointRCBox f rc v lam) :
     WideBox f rc v lam := by
   obtain ⟨hf, ⟨hr1, hr2⟩, ⟨hv1, hv2⟩, hl⟩ := h
-  exact ⟨hf, ⟨by linarith, hr2⟩, ⟨by linarith, hv2⟩, hl⟩
+  exact ⟨hf, ⟨by linarith, hr2⟩, ⟨hv1, by linarith⟩, hl⟩
 
 theorem cms19_central_mem_jointRCBox :
-    JointRCBox (phaseSpaceF : ℝ) radCorrCMS19 ckm_vud.value lambdaPDG ∧
-    ¬ InputBox (phaseSpaceF : ℝ) radCorrCMS19 ckm_vud.value lambdaPDG := by
-  simp only [JointRCBox, InputBox, phaseSpaceF, radCorrCMS19, ckm_vud, lambdaPDG,
+    JointRCBox (phaseSpaceF : ℝ) radCorrCMS19 vudDirect lambdaPDG ∧
+    ¬ InputBox (phaseSpaceF : ℝ) radCorrCMS19 vudDirect lambdaPDG := by
+  simp only [JointRCBox, InputBox, phaseSpaceF, radCorrCMS19, vudDirect, lambdaPDG,
     Set.mem_Icc]
   push_cast
   norm_num
@@ -213,7 +220,7 @@ theorem denom_mem {f rc v lam f1 f2 r1 r2 v1 v2 : ℝ}
     (by positivity)
 
 theorem lifetimeAt_mem_box {f rc v lam : ℝ} (h : InputBox f rc v lam) :
-    lifetimeAt f rc v lam ∈ Set.Icc (8764 / 10 : ℝ) (8805 / 10) := by
+    lifetimeAt f rc v lam ∈ Set.Icc (8772 / 10 : ℝ) (8819 / 10) := by
   obtain ⟨hf, hr, hv, hl⟩ := h
   have hD := denom_mem hf hr hv hl (by norm_num) (by norm_num) (by norm_num)
   have hDpos : 0 < f * (1 + rc) * v ^ 2 * (1 + 3 * lam ^ 2) :=
@@ -233,7 +240,7 @@ theorem lifetimeAt_mem_wideBox {f rc v lam : ℝ} (h : WideBox f rc v lam) :
   · linarith [hD.1]
 
 theorem lifetimeAt_mem_jointRCBox {f rc v lam : ℝ} (h : JointRCBox f rc v lam) :
-    lifetimeAt f rc v lam ∈ Set.Icc (8764 / 10 : ℝ) (88093 / 100) := by
+    lifetimeAt f rc v lam ∈ Set.Icc (8772 / 10 : ℝ) (8824 / 10) := by
   obtain ⟨hf, hr, hv, hl⟩ := h
   have hD := denom_mem hf hr hv hl (by norm_num) (by norm_num) (by norm_num)
   have hDpos : 0 < f * (1 + rc) * v ^ 2 * (1 + 3 * lam ^ 2) :=
@@ -244,45 +251,27 @@ theorem lifetimeAt_mem_jointRCBox {f rc v lam : ℝ} (h : JointRCBox f rc v lam)
 
 theorem beam_excluded_over_box {f rc v lam : ℝ} (h : InputBox f rc v lam) :
     lifetimeAt f rc v lam < (beamLifetime : ℝ) ∧
-    9 * ((beamStat : ℝ) ^ 2 + (beamSyst : ℝ) ^ 2) <
+    (25 / 4 : ℝ) * ((beamStat : ℝ) ^ 2 + (beamSyst : ℝ) ^ 2) <
       ((beamLifetime : ℝ) - lifetimeAt f rc v lam) ^ 2 := by
   have hb := (lifetimeAt_mem_box h).2
   simp only [beamLifetime, beamStat, beamSyst]
   push_cast
-  have hx : (72 / 10 : ℝ) ≤ 8877 / 10 - lifetimeAt f rc v lam := by linarith
+  have hx : (58 / 10 : ℝ) ≤ 8877 / 10 - lifetimeAt f rc v lam := by linarith
   constructor
   · linarith
   · nlinarith
 
 theorem beam_excluded_over_jointRCBox {f rc v lam : ℝ} (h : JointRCBox f rc v lam) :
     lifetimeAt f rc v lam < (beamLifetime : ℝ) ∧
-    9 * ((beamStat : ℝ) ^ 2 + (beamSyst : ℝ) ^ 2) <
+    4 * ((beamStat : ℝ) ^ 2 + (beamSyst : ℝ) ^ 2) <
       ((beamLifetime : ℝ) - lifetimeAt f rc v lam) ^ 2 := by
   have hb := (lifetimeAt_mem_jointRCBox h).2
   simp only [beamLifetime, beamStat, beamSyst]
   push_cast
-  have hx : (677 / 100 : ℝ) ≤ 8877 / 10 - lifetimeAt f rc v lam := by linarith
+  have hx : (53 / 10 : ℝ) ≤ 8877 / 10 - lifetimeAt f rc v lam := by linarith
   constructor
   · linarith
   · nlinarith
-
-theorem beam_not_three_sigma_at_adsBjSR_corner :
-    lifetimeAt (16886 / 10000) (radCorrAdS - 32 / 100000) (97419 / 100000)
-        (-12741 / 10000) ∈ Set.Icc (880962 / 1000 : ℝ) (880963 / 1000) ∧
-    ((beamLifetime : ℝ) - lifetimeAt (16886 / 10000) (radCorrAdS - 32 / 100000)
-        (97419 / 100000) (-12741 / 10000)) ^ 2 <
-      9 * ((beamStat : ℝ) ^ 2 + (beamSyst : ℝ) ^ 2) := by
-  have h := lifetimeAt_mem_Icc_of (16886 / 10000) (3910 / 100000) (97419 / 100000)
-    (-12741 / 10000) (880962 / 1000) (880963 / 1000) (by norm_num) (by norm_num)
-    (by norm_num)
-  have hrc : ((radCorrAdS : ℝ) - 32 / 100000) = 3910 / 100000 := by
-    simp only [radCorrAdS]; push_cast; norm_num
-  rw [hrc]
-  refine ⟨h, ?_⟩
-  obtain ⟨h1, h2⟩ := h
-  simp only [beamLifetime, beamStat, beamSyst]
-  push_cast
-  nlinarith
 
 theorem beam_excluded_over_wideBox {f rc v lam : ℝ} (h : WideBox f rc v lam) :
     lifetimeAt f rc v lam < (beamLifetime : ℝ) ∧
@@ -314,22 +303,22 @@ theorem beam_not_mem_window : (beamLifetime : ℝ) ∉ Set.Icc (877 : ℝ) 880 :
   norm_num
 
 theorem lifetime_without_radiative_correction_mem :
-    lifetimeAt phaseSpaceF 0 ckm_vud.value lambdaPDG ∈
-      Set.Icc (91350 / 100 : ℝ) (91351 / 100) := by
-  simp only [phaseSpaceF, lambdaPDG, ckm_vud]
+    lifetimeAt phaseSpaceF 0 vudDirect lambdaPDG ∈
+      Set.Icc (91466 / 100 : ℝ) (91467 / 100) := by
+  simp only [phaseSpaceF, lambdaPDG, vudDirect]
   push_cast
   exact lifetimeAt_mem_Icc_of _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num)
 
 theorem lifetime_pre2002_gA_mem :
-    lifetimeAt phaseSpaceF radCorrDR ckm_vud.value lambdaPre2002 ∈
-      Set.Icc (89195 / 100 : ℝ) (89196 / 100) := by
-  simp only [phaseSpaceF, radCorrDR, lambdaPre2002, ckm_vud]
+    lifetimeAt phaseSpaceF radCorrDR vudDirect lambdaPre2002 ∈
+      Set.Icc (89309 / 100 : ℝ) (89310 / 100) := by
+  simp only [phaseSpaceF, radCorrDR, lambdaPre2002, vudDirect]
   push_cast
   exact lifetimeAt_mem_Icc_of _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num)
 
 theorem controls_miss_window :
-    lifetimeAt phaseSpaceF 0 ckm_vud.value lambdaPDG ∉ Set.Icc (877 : ℝ) 880 ∧
-    lifetimeAt phaseSpaceF radCorrDR ckm_vud.value lambdaPre2002 ∉
+    lifetimeAt phaseSpaceF 0 vudDirect lambdaPDG ∉ Set.Icc (877 : ℝ) 880 ∧
+    lifetimeAt phaseSpaceF radCorrDR vudDirect lambdaPre2002 ∉
       Set.Icc (877 : ℝ) 880 := by
   have h1 := lifetime_without_radiative_correction_mem.1
   have h2 := lifetime_pre2002_gA_mem.1
@@ -340,12 +329,16 @@ theorem controls_miss_window :
 inductive NeutronLifetimeMasterFormulaTest : Type
 
 noncomputable instance : TestablePrediction NeutronLifetimeMasterFormulaTest where
-  theoreticalBound := Set.Icc (8764 / 10 : ℝ) (8805 / 10)
+  theoreticalBound := Set.Icc (8772 / 10 : ℝ) (8819 / 10)
   measurement := neutron_lifetime
+
+instance : PriorRegimeOf NeutronLifetimeMasterFormulaTest where
+  priorRegime := .DirectPriorFree
+  priorNote := "Uses direct non-circular 0+ -> 0+ superallowed Hardy & Towner 2020 |V_ud| = 0.97373(31) (tauPredicted = 879.55-879.56 s) instead of unitarity-prior PDG 2022 global-fit ckm_vud."
 
 theorem neutronLifetimeMasterFormulaTest_consistent :
     TestablePrediction.isConsistent (alpha := NeutronLifetimeMasterFormulaTest) := by
-  change neutron_lifetime.consistentWith (Set.Icc (8764 / 10 : ℝ) (8805 / 10))
+  change neutron_lifetime.consistentWith (Set.Icc (8772 / 10 : ℝ) (8819 / 10))
   rw [Measurement.consistentWith_Icc_iff]
   constructor <;> norm_num [neutron_lifetime]
 
@@ -353,12 +346,12 @@ theorem neutron_lifetime_master_formula_verdict :
     masterK ∈ Set.Icc (861125 / 100 : ℝ) (861126 / 100) ∧
     tauPredicted ∈ Set.Icc (877 : ℝ) 880 ∧
     (∀ f rc v lam : ℝ, InputBox f rc v lam →
-      lifetimeAt f rc v lam ∈ Set.Icc (8764 / 10 : ℝ) (8805 / 10) ∧
-      9 * ((beamStat : ℝ) ^ 2 + (beamSyst : ℝ) ^ 2) <
+      lifetimeAt f rc v lam ∈ Set.Icc (8772 / 10 : ℝ) (8819 / 10) ∧
+      (25 / 4 : ℝ) * ((beamStat : ℝ) ^ 2 + (beamSyst : ℝ) ^ 2) <
         ((beamLifetime : ℝ) - lifetimeAt f rc v lam) ^ 2) ∧
     (∀ f rc v lam : ℝ, JointRCBox f rc v lam →
-      lifetimeAt f rc v lam ∈ Set.Icc (8764 / 10 : ℝ) (88093 / 100) ∧
-      9 * ((beamStat : ℝ) ^ 2 + (beamSyst : ℝ) ^ 2) <
+      lifetimeAt f rc v lam ∈ Set.Icc (8772 / 10 : ℝ) (8824 / 10) ∧
+      4 * ((beamStat : ℝ) ^ 2 + (beamSyst : ℝ) ^ 2) <
         ((beamLifetime : ℝ) - lifetimeAt f rc v lam) ^ 2) ∧
     TestablePrediction.isConsistent (alpha := NeutronLifetimeMasterFormulaTest) :=
   ⟨masterK_mem_target, tauPredicted_mem_target,
@@ -366,30 +359,68 @@ theorem neutron_lifetime_master_formula_verdict :
    fun _ _ _ _ h => ⟨lifetimeAt_mem_jointRCBox h, (beam_excluded_over_jointRCBox h).2⟩,
    neutronLifetimeMasterFormulaTest_consistent⟩
 
-example : lifetimeAt (16886 / 10000) (3915 / 100000) (97419 / 100000) (-12741 / 10000) ≤
-    88093 / 100 :=
+example : lifetimeAt (16886 / 10000) (3915 / 100000) (97342 / 100000) (-12741 / 10000) ≤
+    8824 / 10 :=
   (lifetimeAt_mem_jointRCBox ⟨by norm_num, by norm_num, by norm_num, by norm_num⟩).2
 
-example : 9 * ((beamStat : ℝ) ^ 2 + (beamSyst : ℝ) ^ 2) <
-    ((beamLifetime : ℝ) - lifetimeAt phaseSpaceF radCorrCMS19 ckm_vud.value lambdaPDG) ^ 2 :=
+example : 4 * ((beamStat : ℝ) ^ 2 + (beamSyst : ℝ) ^ 2) <
+    ((beamLifetime : ℝ) - lifetimeAt phaseSpaceF radCorrCMS19 vudDirect lambdaPDG) ^ 2 :=
   (beam_excluded_over_jointRCBox cms19_central_mem_jointRCBox.1).2
 
-example : tauPredicted ∈ Set.Icc (8764 / 10 : ℝ) (8805 / 10) :=
+example : tauPredicted ∈ Set.Icc (8772 / 10 : ℝ) (8819 / 10) :=
   lifetimeAt_mem_box central_mem_inputBox
 
-example : lifetimeAt (16886 / 10000) (3970 / 100000) (97419 / 100000) (-12741 / 10000) ≤
-    8805 / 10 :=
+example : lifetimeAt (16886 / 10000) (3970 / 100000) (97342 / 100000) (-12741 / 10000) ≤
+    8819 / 10 :=
   (lifetimeAt_mem_box ⟨by norm_num, by norm_num, by norm_num, by norm_num⟩).2
 
-example : WideBox (phaseSpaceF : ℝ) radCorrDR vudDirect lambdaPDG ∧
-    ¬ InputBox (phaseSpaceF : ℝ) radCorrDR vudDirect lambdaPDG := by
-  simp only [WideBox, InputBox, phaseSpaceF, radCorrDR, vudDirect, lambdaPDG, Set.mem_Icc]
-  push_cast
-  norm_num
-
-example : lifetimeAt phaseSpaceF radCorrDR ckm_vud.value (-lambdaPDG) = tauPredicted := by
+example : lifetimeAt phaseSpaceF radCorrDR vudDirect (-lambdaPDG) = tauPredicted := by
   rw [lifetimeAt_neg_lambda]
   rfl
+
+namespace HistoricalPDG2022GlobalFitInputs
+
+noncomputable def tauPredictedGlobalFit : ℝ :=
+  lifetimeAt phaseSpaceF radCorrDR HistoricalPDG2022GlobalFit.ckm_vud.value lambdaPDG
+
+theorem tauPredictedGlobalFit_mem :
+    tauPredictedGlobalFit ∈ Set.Icc (87843 / 100 : ℝ) (87844 / 100) := by
+  unfold tauPredictedGlobalFit
+  simp only [phaseSpaceF, radCorrDR, lambdaPDG, HistoricalPDG2022GlobalFit.ckm_vud]
+  push_cast
+  exact lifetimeAt_mem_Icc_of _ _ _ _ _ _ (by norm_num) (by norm_num) (by norm_num)
+
+theorem tauPredictedGlobalFit_near_pdg :
+    |tauPredictedGlobalFit - (neutron_lifetime.value : ℝ)| < 1 / 20 := by
+  obtain ⟨h1, h2⟩ := tauPredictedGlobalFit_mem
+  simp only [neutron_lifetime]
+  push_cast
+  rw [abs_lt]
+  constructor <;> linarith
+
+theorem beam_not_three_sigma_at_adsBjSR_corner :
+    lifetimeAt (16886 / 10000) (radCorrAdS - 32 / 100000) (97419 / 100000)
+        (-12741 / 10000) ∈ Set.Icc (880962 / 1000 : ℝ) (880963 / 1000) ∧
+    ((beamLifetime : ℝ) - lifetimeAt (16886 / 10000) (radCorrAdS - 32 / 100000)
+        (97419 / 100000) (-12741 / 10000)) ^ 2 <
+      9 * ((beamStat : ℝ) ^ 2 + (beamSyst : ℝ) ^ 2) := by
+  have h := lifetimeAt_mem_Icc_of (16886 / 10000) (3910 / 100000) (97419 / 100000)
+    (-12741 / 10000) (880962 / 1000) (880963 / 1000) (by norm_num) (by norm_num)
+    (by norm_num)
+  have hrc : ((radCorrAdS : ℝ) - 32 / 100000) = 3910 / 100000 := by
+    simp only [radCorrAdS]; push_cast; norm_num
+  rw [hrc]
+  refine ⟨h, ?_⟩
+  obtain ⟨h1, h2⟩ := h
+  simp only [beamLifetime, beamStat, beamSyst]
+  push_cast
+  nlinarith
+
+assert_pure_kernel tauPredictedGlobalFit_mem
+assert_pure_kernel tauPredictedGlobalFit_near_pdg
+assert_pure_kernel beam_not_three_sigma_at_adsBjSR_corner
+
+end HistoricalPDG2022GlobalFitInputs
 
 assert_pure_kernel masterK_eq
 assert_pure_kernel kCoeff_bounds
@@ -401,7 +432,7 @@ assert_pure_kernel lifetimeAt_mem_Icc_of
 assert_pure_kernel mul_mem_Icc_of_nonneg
 assert_pure_kernel tauPredicted_mem
 assert_pure_kernel tauPredicted_mem_target
-assert_pure_kernel tauPredicted_near_pdg
+assert_pure_kernel tauPredicted_above_pdg_offset
 assert_pure_kernel lifetime_ms06_mem
 assert_pure_kernel lifetime_cms19_mem
 assert_pure_kernel lifetime_directVud_mem
@@ -416,7 +447,6 @@ assert_pure_kernel lifetimeAt_mem_wideBox
 assert_pure_kernel lifetimeAt_mem_jointRCBox
 assert_pure_kernel beam_excluded_over_box
 assert_pure_kernel beam_excluded_over_jointRCBox
-assert_pure_kernel beam_not_three_sigma_at_adsBjSR_corner
 assert_pure_kernel beam_excluded_over_wideBox
 assert_pure_kernel beam_not_three_sigma_at_wideBox_corner
 assert_pure_kernel beam_not_mem_window

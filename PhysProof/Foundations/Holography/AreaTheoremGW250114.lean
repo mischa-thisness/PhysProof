@@ -1,11 +1,14 @@
 import PhysProof.Validation.CosmologyGravity.GravitationalWaveTest
+import PhysProof.Util.AssertPureKernel
 
-/-! Hawking Area Theorem — GW250114 witness (LIGO 2025) — Second observational witness of Hawking' area theorem, via the GW250114 binary-black-hole merger. -/
+/-! Hawking Area Theorem GW250114 Stub Quarantine — Quarantined hardcoded 240000 < 400000 LVK summary inequality awaiting disjoint Kerr inspiral/ringdown posteriors. -/
 
 set_option linter.style.longLine false
 
 namespace PhysProof
 namespace Holography
+
+namespace HistoricalStubGW250114
 
 theorem gw250114_initial_area_value :
     (gw250114_initial_total_area.value : ℝ) = 240000 := by
@@ -35,6 +38,10 @@ structure HawkingAreaWitnessGW250114 where
   initial : Measurement
   final : Measurement
 
+instance : PriorRegimeOf HawkingAreaWitnessGW250114 where
+  priorRegime := .GlobalFitQuarantined
+  priorNote := "Quarantined hardcoded 240000 < 400000 LVK headline-area stub awaiting disjoint Kerr inspiral and post-transient ringdown posteriors."
+
 def canonicalHawkingAreaWitnessGW250114 : HawkingAreaWitnessGW250114 where
   initial := gw250114_initial_total_area
   final := gw250114_final_area
@@ -61,6 +68,12 @@ theorem area_theorem_falsifier_gw250114 (T : Prop)
   have h_falsify := hT ht
   have h_truth := gw250114_final_area_exceeds_initial
   linarith
+
+assert_pure_kernel gw250114_final_area_exceeds_initial
+assert_pure_kernel canonicalHawkingAreaWitnessGW250114_verified
+assert_pure_kernel area_theorem_falsifier_gw250114
+
+end HistoricalStubGW250114
 
 end Holography
 end PhysProof
