@@ -21,6 +21,7 @@ import PhysProof.Validation.CosmologyGravity.GW250114MassesTest
 import PhysProof.Validation.CosmologyGravity.GW250114RingdownTest
 import PhysProof.Validation.CosmologyGravity.GravitationalWaveTest
 import PhysProof.Validation.CosmologyGravity.HawkingRadiatedEnergy
+import PhysProof.Validation.CosmologyGravity.KerrRingdownShadowBridge
 import PhysProof.Validation.CosmologyGravity.NeutronInterferometryTest
 import PhysProof.Validation.CosmologyGravity.PrecisionGRTest
 import PhysProof.Validation.DigitalTest
@@ -33,6 +34,7 @@ import PhysProof.Validation.LandauerTest
 import PhysProof.Validation.LanguageOfThoughtTest
 import PhysProof.Validation.MutationTest
 import PhysProof.Validation.PageWoottersTimeEmergenceTest
+import PhysProof.Validation.ParticlePhysics.AlphaFourWayBridge
 import PhysProof.Validation.ParticlePhysics.AsymptoticFreedomTest
 import PhysProof.Validation.ParticlePhysics.BellTest
 import PhysProof.Validation.ParticlePhysics.CHSHLoopholeFreeTest
@@ -59,6 +61,7 @@ import PhysProof.Validation.ParticlePhysics.QCDTest
 import PhysProof.Validation.ParticlePhysics.QuarkMassTest
 import PhysProof.Validation.ParticlePhysics.SpectralTest
 import PhysProof.Validation.ParticlePhysics.TopQuarkTest
+import PhysProof.Validation.ParticlePhysics.VudNeutronSuperallowedRatio
 import PhysProof.Validation.ParticlePhysics.WBosonTest
 import PhysProof.Validation.ParticleZooTest
 import PhysProof.Validation.QuantumCloningTest
@@ -99,7 +102,7 @@ import Lean.Elab.Command
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Validation Omnibus — Aggregates all 258 prior-regime-checked predictions and raw discharges. -/
+/-! Validation Omnibus — Aggregates all 261 prior-regime-checked predictions and raw discharges. -/
 
 set_option linter.style.longLine false
 
@@ -408,7 +411,10 @@ noncomputable def validationChunk6 : List ValidatedPrediction :=
     { Experiment := Duda2013RansOverheadTest, consistent := duda2013RansOverheadTest_consistent },
     { Experiment := QDPhotonicPointerCoherenceATest, consistent := qdPhotonicPointerCoherenceATest_consistent },
     { Experiment := QDPhotonicPointerCoherenceBTest, consistent := qdPhotonicPointerCoherenceBTest_consistent },
-    { Experiment := VIP2PauliExclusionTest, consistent := vip2PauliExclusionTest_consistent }
+    { Experiment := VIP2PauliExclusionTest, consistent := vip2PauliExclusionTest_consistent },
+    { Experiment := AlphaFourWayBridge.QHECalculableCapacitorAlphaTest, consistent := AlphaFourWayBridge.qheCalculableCapacitorAlphaTest_consistent },
+    { Experiment := AlphaFourWayBridge.MuoniumLambShiftTest, consistent := AlphaFourWayBridge.muoniumLambShiftTest_consistent },
+    { Experiment := VudNeutronSuperallowedRatio.UCNTauBottleLifetimeTest, consistent := VudNeutronSuperallowedRatio.ucnTauBottleLifetimeTest_consistent }
   ]
 
 noncomputable def validationRegistry : List ValidatedPrediction :=
@@ -512,7 +518,9 @@ noncomputable def refutationRegistry : List RefutedBound :=
     { datum := biosphere_neuronal_rate_measurement, rivalBand := (Set.Ici ((69 : ℝ) * 10 ^ 44)), refuted := biosphere_below_sun_compute_ceiling_falsified },
     { datum := lloyd_2000_ultimate_ceiling_ops_per_second, rivalBand := (Set.Ici ((55 : ℝ) * 10 ^ 49)), refuted := above_lloyd_ceiling_falsified },
     { datum := duda_2013_rans_overhead, rivalBand := (Set.Iio (0 : ℝ)), refuted := duda_2013_sub_entropy_falsified },
-    { datum := vip2_2022_pauli_exclusion_bound, rivalBand := (Set.Ici ((1 : ℝ) / 10 ^ 40)), refuted := vip2_2022_falsifies_order_1e40_pep_violation }
+    { datum := vip2_2022_pauli_exclusion_bound, rivalBand := (Set.Ici ((1 : ℝ) / 10 ^ 40)), refuted := vip2_2022_falsifies_order_1e40_pep_violation },
+    { datum := AlphaFourWayBridge.muonium_lamb_shift_ohayon2022, rivalBand := (Set.Icc (10578 / 10 : ℝ) (10579 / 10)), refuted := AlphaFourWayBridge.muonium_lamb_inconsistent_with_hydrogen_band },
+    { datum := gw250114_tau_220, rivalBand := (Set.Icc (0 : ℝ) (2713 / 1000000)), refuted := KerrRingdownShadowBridge.gw250114_tau_refutes_schwarzschild_band }
   ]
 
 structure BandClaim where
@@ -595,11 +603,11 @@ noncomputable def bandRegistry : List BandClaim :=
     { datum := stacksFidelity_frontier_overstated_either, band := (Set.Icc 2 12), holds := stacksFidelity_either_in_band }
   ]
 
-theorem validationRegistry_length : validationRegistry.length = 258 := by
+theorem validationRegistry_length : validationRegistry.length = 261 := by
   simp only [validationRegistry, validationChunk0, validationChunk1, validationChunk2, validationChunk3, validationChunk4, validationChunk5, validationChunk6, List.length_append, List.length_cons,
     List.length_nil]
 
-theorem refutationRegistry_length : refutationRegistry.length = 95 := by
+theorem refutationRegistry_length : refutationRegistry.length = 97 := by
   simp only [refutationRegistry, List.length_cons, List.length_nil]
 
 theorem bandRegistry_length : bandRegistry.length = 60 := by
@@ -927,10 +935,16 @@ private theorem validation_omnibus_step16 :
     TestablePrediction.isConsistent (alpha := Duda2013RansOverheadTest) ∧
     TestablePrediction.isConsistent (alpha := QDPhotonicPointerCoherenceATest) ∧
     TestablePrediction.isConsistent (alpha := QDPhotonicPointerCoherenceBTest) ∧
-    TestablePrediction.isConsistent (alpha := VIP2PauliExclusionTest) :=
+    TestablePrediction.isConsistent (alpha := VIP2PauliExclusionTest) ∧
+    TestablePrediction.isConsistent (alpha := AlphaFourWayBridge.QHECalculableCapacitorAlphaTest) ∧
+    TestablePrediction.isConsistent (alpha := AlphaFourWayBridge.MuoniumLambShiftTest) ∧
+    TestablePrediction.isConsistent (alpha := VudNeutronSuperallowedRatio.UCNTauBottleLifetimeTest) :=
   ⟨smbhEntropyDominanceTest_consistent, schwarzschildBoussoSaturationTest_consistent,
    duda2013RansOverheadTest_consistent, qdPhotonicPointerCoherenceATest_consistent,
-   qdPhotonicPointerCoherenceBTest_consistent, vip2PauliExclusionTest_consistent⟩
+   qdPhotonicPointerCoherenceBTest_consistent, vip2PauliExclusionTest_consistent,
+   AlphaFourWayBridge.qheCalculableCapacitorAlphaTest_consistent,
+   AlphaFourWayBridge.muoniumLambShiftTest_consistent,
+   VudNeutronSuperallowedRatio.ucnTauBottleLifetimeTest_consistent⟩
 
 set_option maxRecDepth 4096 in
 theorem validation_omnibus_conj :
@@ -1191,7 +1205,10 @@ theorem validation_omnibus_conj :
     TestablePrediction.isConsistent (alpha := Duda2013RansOverheadTest) ∧
     TestablePrediction.isConsistent (alpha := QDPhotonicPointerCoherenceATest) ∧
     TestablePrediction.isConsistent (alpha := QDPhotonicPointerCoherenceBTest) ∧
-    TestablePrediction.isConsistent (alpha := VIP2PauliExclusionTest) :=
+    TestablePrediction.isConsistent (alpha := VIP2PauliExclusionTest) ∧
+    TestablePrediction.isConsistent (alpha := AlphaFourWayBridge.QHECalculableCapacitorAlphaTest) ∧
+    TestablePrediction.isConsistent (alpha := AlphaFourWayBridge.MuoniumLambShiftTest) ∧
+    TestablePrediction.isConsistent (alpha := VudNeutronSuperallowedRatio.UCNTauBottleLifetimeTest) :=
   validation_omnibus_step0 <|
   validation_omnibus_step1 <|
   validation_omnibus_step2 <|

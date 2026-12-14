@@ -248,7 +248,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
 
 /--
-error: -- Found 28 errors in 64715 declarations (plus 50710 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 28 errors in 64884 declarations (plus 50883 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -848,6 +848,10 @@ assert_pure_kernel PhysProof.PriorRegime.ne_historicalBenchQuarantined_of_admiss
 assert_pure_kernel PhysProof.validationRegistry_priorRegimes_admissible
 assert_pure_kernel PhysProof.bandRegistry_priorRegimes_admissible
 assert_pure_kernel PhysProof.ConditionalCsRecoilQED.canonicalCsConditionalQEDBranch_flips_sign
+assert_pure_kernel PhysProof.AlphaFourWayBridge.alpha_four_way_bridge_verdict
+assert_pure_kernel PhysProof.VudNeutronSuperallowedRatio.vud_neutron_superallowed_bridge_verdict
+assert_pure_kernel PhysProof.KerrRingdownShadowBridge.kerr_ringdown_shadow_bridge_verdict
+assert_pure_kernel PhysProof.ExpansionGrowthBridge.expansion_growth_bridge_verdict
 assert_pure_kernel PhysProof.raw_validation_omnibus
 assert_pure_kernel PhysProof.rawValidationRegistry_length
 assert_pure_kernel PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm
