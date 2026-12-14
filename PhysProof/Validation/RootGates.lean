@@ -240,7 +240,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
 
 /--
-error: -- Found 28 errors in 64415 declarations (plus 50422 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 28 errors in 64780 declarations (plus 51019 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -419,7 +419,7 @@ PhysProof.horizontalLift_exists_unconditional: unused hp₀
 PhysProof.hydrogen_hamiltonian_selfadjoint_unconditional: unused _e_sq, _he
 PhysProof.latticeGapSurvivesContinuumLimit_unconditional: unused _G
 PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
-13 of 79 _unconditional theorems flagged
+13 of 80 _unconditional theorems flagged
 -/
 #guard_msgs (whitespace := lax) in
 #probe_unconditional
@@ -427,6 +427,7 @@ PhysProof.neural_extends_bf_gap_detection_unconditional: unused _hn, _hR
 assert_live_axiom_inventory_matches_env
 assert_vendored_axiom_inventory_matches_env
 assert_vendored_elliptic_pde_zero_sorry
+assert_vendored_openai_pi_exponent_zero_sorry
 assert_native_axioms_confined
 assert_nolint_and_underscore_hyps_confined
 
@@ -605,6 +606,35 @@ assert_pure_kernel PhysProof.cubic_hypercharge_cancels_sm
 assert_pure_kernel PhysProof.CyclicUniverse.ProjectiveCoarsegraining.SQB_nonneg_unconditional
 assert_pure_kernel PhysProof.CyclicUniverse.quantum_cyclic_universe_periodic_in_bb_window
 assert_pure_kernel PhysProof.katrin_2025_90cl_band_interval_eq
+assert_pure_kernel PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
+assert_pure_kernel PhysProof.NumberTheory.Pi.isBorelNormal_of_pow
+assert_pure_kernel PhysProof.NumberTheory.Pi.isWellDistributedModOne_intPoly_mul_pi
+assert_pure_kernel PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
+assert_pure_kernel PhysProof.NumberTheory.Pi.intervalDiscrepancy_nat_mul_pi_power_decay
+assert_pure_kernel PhysProof.NumberTheory.Pi.bbp_pi_identity
+assert_pure_kernel PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_iff_borelNormal_16
+assert_pure_kernel PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2
+assert_pure_kernel PhysProof.NumberTheory.Pi.sahaSinha_tsum_eq_pi
+assert_pure_kernel PhysProof.NumberTheory.Pi.sahaSinha_madhavaLeibniz_limit_bridge
+assert_pure_kernel PhysProof.NumberTheory.Pi.tableMakersDilemma_defeat
+assert_pure_kernel PhysProof.NumberTheory.Pi.polynomial_lookahead_digit_decidability
+assert_pure_kernel PhysProof.NumberTheory.Pi.exists_incompressible_string
+assert_pure_kernel PhysProof.NumberTheory.Pi.piBinarySeq_K_plain_log_bound
+assert_pure_kernel PhysProof.NumberTheory.Pi.pi_algorithmic_randomness_duality
+assert_pure_kernel PhysProof.NumberTheory.Pi.HypothesisABarrier.baileyCrandallR_den_odd
+assert_pure_kernel PhysProof.NumberTheory.Pi.HypothesisABarrier.bbpTail_asymptotic_exact
+assert_pure_kernel PhysProof.NumberTheory.Pi.HypothesisABarrier.baileyCrandallOrbit_not_tendsto_finite_set
+assert_pure_kernel PhysProof.NumberTheory.Pi.HypothesisABarrier.baileyCrandallHypothesisA_implies_isBorelNormal_16
+assert_pure_kernel PhysProof.NumberTheory.Pi.HypothesisABarrier.not_isWellDistributedModOne_baileyCrandall
+assert_pure_kernel PhysProof.NumberTheory.Pi.HypothesisABarrier.decay_and_irrationality_insufficient_for_hypothesisA
+assert_pure_kernel PhysProof.NumberTheory.Pi.pi_irrationalityExponent_eq_two
+assert_pure_kernel PhysProof.NumberTheory.Pi.pi_irrationality_measure_exact
+assert_pure_kernel PhysProof.NumberTheory.Pi.flint_hills_summable
+assert_pure_kernel PhysProof.NumberTheory.Pi.pi_hasEffectiveIrrationalityBound
+assert_pure_kernel PhysProof.NumberTheory.Pi.pi_intervalDiscrepancy_optimal_decay
+assert_pure_kernel PhysProof.NumberTheory.Pi.pi_tableMakersDilemma_defeat_linear
+assert_pure_kernel PhysProof.NumberTheory.Pi.pi_totalBaseDigit_unconditional
+assert_pure_kernel PhysProof.NumberTheory.Pi.pi_rung2_unconditional_package
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)

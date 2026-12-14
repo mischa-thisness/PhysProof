@@ -346,6 +346,22 @@ elab "assert_vendored_elliptic_pde_zero_sorry" : command => do
       m!"assert_vendored_elliptic_pde_zero_sorry failed: `EllipticPdes` (`vendor/elliptic-pde/`) \
        must remain 0-sorry, found: {ellipticSorryDecls.toList}"
 
+elab "assert_vendored_openai_pi_exponent_zero_sorry" : command => do
+  let env ← Lean.getEnv
+  let mut oaiSorryDecls : Array Lean.Name := #[]
+  for idx in [:env.header.moduleNames.size] do
+    let modName := env.header.moduleNames[idx]!
+    if modName.getRoot == `OAI then
+      let mdata := env.header.moduleData[idx]!
+      for ci in mdata.constants do
+        let valSorry := ((ci.value? (allowOpaque := true)).map (·.hasSorry)).getD false
+        if ci.type.hasSorry || valSorry then
+          oaiSorryDecls := oaiSorryDecls.push ci.name
+  unless oaiSorryDecls.isEmpty do
+    Lean.throwError
+      m!"assert_vendored_openai_pi_exponent_zero_sorry failed: `OAI` (`vendor/openai-pi-exponent/`) \
+       must remain 0-sorry, found: {oaiSorryDecls.toList}"
+
 def pinnedNativeAxiomCounts : Array (Lean.Name × Nat) := #[
   (`PhysProof.Foundations.ItFromBit.GapCorrectnessComputation, 2),
   (`PhysProof.Foundations.ItFromBit.GapCorrectnessFrames, 5),

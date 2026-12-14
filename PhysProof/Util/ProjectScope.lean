@@ -7,9 +7,9 @@ namespace PhysProof.ProjectScope
 
 open Lean
 
-def projectModuleRoots : List Name := [`PhysProof, `EllipticPdes]
+def projectModuleRoots : List Name := [`PhysProof, `EllipticPdes, `OAI]
 
-def vendoredModuleRoots : List Name := [`EllipticPdes]
+def vendoredModuleRoots : List Name := [`EllipticPdes, `OAI]
 
 def standardAxioms : List Name := [``propext, ``Classical.choice, ``Quot.sound]
 
