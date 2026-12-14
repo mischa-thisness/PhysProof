@@ -12,6 +12,16 @@
       "copyright": "Copyright (c) 2026 Alejandro Soto Franco",
       "file_count": 41,
       "notes": "Vendored 41-file pure Apache-2.0 zero-MIT transitive slice (A1c) excluding EllipticPdes/Brouwer/ (MIT); compact operators, Fredholm alternative, compact spectrum, Lax-Milgram/Garding forms, H1 Sobolev/Poincare, and Rellich-Kondrachov compactness."
+    },
+    {
+      "path": "vendor/openai-pi-exponent/",
+      "upstream_repo": "https://github.com/openai/math",
+      "upstream_commit": "0a7d702ba75db81ba09de7600adeefcd637588c1",
+      "license": "Apache-2.0",
+      "license_file": "vendor/openai-pi-exponent/LICENSE",
+      "copyright": "Copyright 2026 OpenAI",
+      "file_count": 869,
+      "notes": "Vendored 869-file pure Apache-2.0 OAI.NumberTheory.PiExponent formalization of mu(pi) = 2 and Flint-Hills series convergence from openai/math (123 modified files: 29 minimal Lean v4.34.1->v4.36.0 syntax/API compatibility patches + 101 bare `import Mathlib` -> minimal `Mathlib.*` import-shaking patches [7 overlap], 746 byte-identical, 0 statement changes, 0 proof changes, 0 sorries, 0 custom axioms)."
     }
   ],
   "protected_files": [

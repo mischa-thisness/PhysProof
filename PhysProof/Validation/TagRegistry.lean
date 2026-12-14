@@ -46,6 +46,12 @@ import PhysProof.Analysis.SpectralTheory.CompactFredholmBridge
 import PhysProof.Foundations.Metatheory.TheoremIsoHash
 import PhysProof.Validation.RawData.MicroKernel
 import PhysProof.Validation.RawData.BellBridge
+import PhysProof.NumberTheory.Pi.BorelNormality
+import PhysProof.NumberTheory.Pi.BaileyCrandall
+import PhysProof.NumberTheory.Pi.SahaSinhaSeries
+import PhysProof.NumberTheory.Pi.DigitDecidability
+import PhysProof.NumberTheory.Pi.HypothesisABarrier
+import PhysProof.NumberTheory.Pi.PiExponentBridge
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
 
@@ -451,6 +457,36 @@ add_to_lit_ref ARXIV "2609.32561" "Evans App D.5 Thm 6" PhysProof.Analysis.Spect
 add_to_phys_tag "PP-0161" "PISO R-normalizer" PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm
 add_to_phys_tier kernel_pure "bootstrap" PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm
 add_to_lit_ref ARXIV "2611.29603" "8-rule R iso hash" PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm
+
+add_to_phys_tag "PP-0162" "Wall Borel normality" PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
+add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
+
+add_to_phys_tag "PP-0163" "Erdos-Turan disc" PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
+add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
+
+add_to_phys_tag "PP-0164" "BBP base-16 pi" PhysProof.NumberTheory.Pi.bbp_pi_identity
+add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.bbp_pi_identity
+
+add_to_phys_tag "PP-0165" "Bailey-Crandall red" PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2
+add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2
+
+add_to_phys_tag "PP-0166" "Saha-Sinha pi series" PhysProof.NumberTheory.Pi.sahaSinha_tsum_eq_pi
+add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.sahaSinha_tsum_eq_pi
+
+add_to_phys_tag "PP-0167" "TMD defeat O(M*n)" PhysProof.NumberTheory.Pi.tableMakersDilemma_defeat
+add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.tableMakersDilemma_defeat
+
+add_to_phys_tag "PP-0168" "Pi ML-Kolmogorov dual" PhysProof.NumberTheory.Pi.pi_algorithmic_randomness_duality
+add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.pi_algorithmic_randomness_duality
+
+add_to_phys_tag "PP-0169" "Hyp A barrier" PhysProof.NumberTheory.Pi.HypothesisABarrier.decay_and_irrationality_insufficient_for_hypothesisA
+add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.HypothesisABarrier.decay_and_irrationality_insufficient_for_hypothesisA
+
+add_to_phys_tag "PP-0170" "Pi mu=2 & Flint-Hills" PhysProof.NumberTheory.Pi.pi_irrationality_measure_exact
+add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.pi_irrationality_measure_exact
+
+add_to_phys_tag "PP-0171" "Optimal O(N^-1+eta)" PhysProof.NumberTheory.Pi.pi_intervalDiscrepancy_optimal_decay
+add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.pi_intervalDiscrepancy_optimal_decay
 
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial

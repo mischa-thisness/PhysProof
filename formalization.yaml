@@ -108,7 +108,7 @@ related_formalizations:
     note: Archived legacy Proof-to-Transistor RTL repository (consolidated into mischa-thisness/physproof-system).
   - id: "https://github.com/openai/math"
     relationship: adapts
-    note: "Adapted Coulomb form, plane coloring, complexity, quantum, and measure modules (Apache-2.0, see NOTICE.md)."
+    note: "Adapted Coulomb form, plane coloring, complexity, quantum, and measure modules, and vendored OAI.NumberTheory.PiExponent (869 files) in vendor/openai-pi-exponent/ (Apache-2.0, see NOTICE.md)."
   - id: "https://github.com/mrdouglasny/bochner"
     relationship: adapts
     note: "Adapted Minlos projection/support/concentration measure modules (Apache-2.0, see NOTICE.md)."
@@ -749,4 +749,4 @@ alignment:
       module: PhysProof.Analysis.SpectralTheory.CompactFredholmBridge
       status: whole
       note: PP-0038; analysis
-acknowledgements: "Builds on Mathlib4, TauCeti, and vendored zero-MIT EllipticPDE A1c (Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
+acknowledgements: "Builds on Mathlib4, TauCeti, vendored zero-MIT EllipticPDE A1c (Apache-2.0, 41 files), and vendored openai/math OAI.NumberTheory.PiExponent (Apache-2.0, 869 files); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

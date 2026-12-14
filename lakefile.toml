@@ -42,6 +42,15 @@ srcDir = "vendor/elliptic-pde"
 globs = ["EllipticPdes.+"]
 leanOptions = { autoImplicit = true, relaxedAutoImplicit = false, weak.linter.mathlibStandardSet = false }
 
+# Vendored 869-file pure Apache-2.0 PiExponent formalization from openai/math
+# (commit 0a7d702ba75db81ba09de7600adeefcd637588c1, 29 minimal Lean v4.34.1->v4.36.0 patches).
+# Preserves upstream autoImplicit=false and maxSynthPendingDepth=1 without weakening PhysProof's own.
+[[lean_lib]]
+name = "OAI"
+srcDir = "vendor/openai-pi-exponent"
+globs = ["OAI.+"]
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 1, weak.linter.mathlibStandardSet = false }
+
 [[lean_lib]]
 name = "PhysProof"
 globs = ["PhysProof", "PhysProof.+"]

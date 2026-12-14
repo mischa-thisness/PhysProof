@@ -670,6 +670,12 @@ import PhysProof.Mathlib.PermanentPosSemidef
 import PhysProof.Mathlib.SchurHadamard
 import PhysProof.Mathlib.SymMapDescent
 import PhysProof.Mathlib.ULiftInnerProduct
+import PhysProof.NumberTheory.Pi.BaileyCrandall
+import PhysProof.NumberTheory.Pi.BorelNormality
+import PhysProof.NumberTheory.Pi.DigitDecidability
+import PhysProof.NumberTheory.Pi.HypothesisABarrier
+import PhysProof.NumberTheory.Pi.PiExponentBridge
+import PhysProof.NumberTheory.Pi.SahaSinhaSeries
 import PhysProof.Physics.Classical.DiscreteMechanics.DiscreteNoether
 import PhysProof.Physics.Classical.DiscreteMechanics.Variational
 import PhysProof.Physics.Classical.Hamiltonian
