@@ -1028,6 +1028,7 @@ import PhysProof.Physics.Quantum.CoulombSymmetry
 import PhysProof.Physics.Quantum.DensityOperatorBridge
 import PhysProof.Physics.Quantum.DirichletBox
 import PhysProof.Physics.Quantum.EntangledGames
+import PhysProof.Physics.Quantum.FermionSineDPP
 import PhysProof.Physics.Quantum.FiniteEnsembleWitness
 import PhysProof.Physics.Quantum.FiniteMetrologyEstimator
 import PhysProof.Physics.Quantum.FreeKinetic
@@ -1095,6 +1096,7 @@ import PhysProof.Physics.Quantum.MetrologyConfidence
 import PhysProof.Physics.Quantum.MetrologyDetectionChannel
 import PhysProof.Physics.Quantum.MetrologyOptimalPhase
 import PhysProof.Physics.Quantum.MetrologySensitivity
+import PhysProof.Physics.Quantum.MultipartiteGramEntropy
 import PhysProof.Physics.Quantum.NeutronGravityPhase
 import PhysProof.Physics.Quantum.PageWoottersClockPOVM
 import PhysProof.Physics.Quantum.PageWoottersConditioning

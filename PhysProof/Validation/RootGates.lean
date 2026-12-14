@@ -248,7 +248,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
 
 /--
-error: -- Found 28 errors in 64415 declarations (plus 50422 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 28 errors in 64482 declarations (plus 50499 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -618,6 +618,19 @@ assert_pure_kernel PhysProof.cubic_hypercharge_cancels_sm
 assert_pure_kernel PhysProof.CyclicUniverse.ProjectiveCoarsegraining.SQB_nonneg_unconditional
 assert_pure_kernel PhysProof.CyclicUniverse.quantum_cyclic_universe_periodic_in_bb_window
 assert_pure_kernel PhysProof.katrin_2025_90cl_band_interval_eq
+assert_pure_kernel Sᵥₙ_prod
+assert_pure_kernel hadamardChannel_qRelativeEnt_DPI
+assert_pure_kernel Sᵥₙ_le_hadamardChannel
+assert_pure_kernel ghz3_SSA_and_qcmi
+assert_pure_kernel slocc_marginal_rank_le
+assert_pure_kernel slocc_localFilter_Sᵥₙ_not_monotone
+assert_pure_kernel primeCutoffKet_qMutualInfo_pos
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.slaterTwoPoint_bounds
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.coincidence_statistics_controls
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.fermionSineKernel_pairCorrelation_tendsto
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.fermionSineKernel_pairCorrelation_quadratic_sandwich
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.fermionSineKernel_pairCorrelation_isBigO
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.unit_tent_structureFactor_duality
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)
