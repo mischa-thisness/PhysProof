@@ -27,6 +27,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 | ID / Date | Grade · Conf | Primary Ratio | Document |
 | :--- | :---: | :---: | :--- |
+| 2026-12-14 | Monograph | 10M Verified + OEIS | [Going Deep on $\pi$: 255,000 Live In-Context Digits, a 10-Million-Digit Spectral & Dynamical Scan, and the 4-Tier Theory of Decidability](research/2026-12-14_pi_deep_analysis_dossier.md) |
 | `DR-20261214-CE6C` (2026-12-14) | `A` · 93% | 90% (95% w/ Crossref/arXiv) | [PhysProof Empirical Grounding: 5 Colab GPU Campaigns, 4 Measure Bridges & `#lab` v2](research/DR-20261214-CE6C_colab_gpu_empirical_bridges_and_lab_v2.md) |
 | `DR-20261208-35C9` (2026-12-07) | `A` · 93% | 99% | [Recursive Self-Improvement Across the PhysProof 8-Layer Physics-to-Silicon Stack](research/DR-20261208-35C9_physproof_rsi_methodologies.md) |
 | `DR-20261208-538B` (2026-12-07) | `A` · 90% | 93% | [`abc` & Vojta Conjectures: Dec 2026 Lean 4 Ecosystem & PhysProof Integration Audit](research/DR-20261208-538B_abc_vojta_physproof.md) |
@@ -42,6 +43,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 ## 3. Companion Blueprints & Execution Plans (`docs/blueprints/`)
 
+- [Autonomous Launch Prompt: The $\pi$ Normality, Irrationality & Chaos Lab (`PhysProof` + Colab + `#lab/pi`, 2026-12-14)](blueprints/2026-12-14_pi_campaign_launch_prompt.md)
 - [Autonomous `/swarm /goal` Launch Prompt: Empirical Grounding, 5 Colab-GPU Campaigns, 4 Measure Bridges & Live `#lab/quest` Expedition (`CNL-20261214-15F6`, 2026-12-14)](blueprints/2026-12-14_empirical_grounding_swarm_launch_prompt.md)
 - [PhysProof Empirical Grounding, GPU Data Discovery & `#lab` v2 Master Plan (`DR-20261214-CE6C` / `CNL-20261214-15F6`, 2026-12-14)](blueprints/2026-12-14_empirical_grounding_and_lab_v2_master_plan.md)
 - [Tier-0 Pure-CIC (`CIC_0`) Zero-Axiom Stack — 5-Stage Implementation Plan & Goal (`CNL-20261214-7FEF`, 2026-12-13)](blueprints/2026-12-13_tier0_cic0_implementation_plan.md)
