@@ -248,7 +248,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
 
 /--
-error: -- Found 28 errors in 65792 declarations (plus 51870 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 28 errors in 66058 declarations (plus 52030 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -853,7 +853,9 @@ assert_pure_kernel PhysProof.AlphaFourWayBridge.alpha_four_way_bridge_verdict
 assert_pure_kernel PhysProof.VudNeutronSuperallowedRatio.vud_neutron_superallowed_bridge_verdict
 assert_pure_kernel PhysProof.KerrRingdownShadowBridge.kerr_ringdown_shadow_bridge_verdict
 assert_pure_kernel PhysProof.ExpansionGrowthBridge.expansion_growth_bridge_verdict
+assert_pure_kernel PhysProof.ExpansionGrowthBridge.c4_cosmology_ldlt_prior_reversal_verdict
 assert_pure_kernel PhysProof.Holography.KerrAreaSpinBridge.kerr_area_spin_bridge_verdict
+assert_pure_kernel PhysProof.Holography.KerrAreaSpinBridge.c2_gw250114_campaign_bridge_verdict
 assert_pure_kernel PhysProof.FiniteShotQuantumInfoBridge.finite_shot_quantum_info_bridge_verdict
 assert_pure_kernel PhysProof.GrossVitellsLEE.gross_vitells_lee_bridge_verdict
 assert_pure_kernel PhysProof.QuantumInfo.DiamondSDP.watrous_dual_sdp_bound
@@ -879,6 +881,13 @@ assert_pure_kernel PhysProof.Validation.RawData.QpuShotCert.checkThreeBasisHoeff
 assert_pure_kernel PhysProof.Validation.RawData.QpuShotCert.c5_qpu_dual_sdp_e35_certificate
 assert_pure_kernel PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_bg_free_e4_certificate
 assert_pure_kernel PhysProof.Validation.RawData.CmsDimuonBMinusLCert.c3a_cms_dimuon_drell_yan_e35_certificate
+assert_pure_kernel PhysProof.Validation.RawData.CosmologyLDLCert.int_ldlt_det_identity
+assert_pure_kernel PhysProof.Validation.RawData.CosmologyLDLCert.int_mahalanobis_num_nonneg
+assert_pure_kernel PhysProof.Validation.RawData.CosmologyLDLCert.priorRobust_and_reversal_disjoint
+assert_pure_kernel PhysProof.Validation.RawData.CosmologyLDLCert.c4_cosmology_ldlt_e35_certificate
+assert_pure_kernel PhysProof.Validation.RawData.LvkKerrAreaCert.disjoint_gate_excludes_overlap
+assert_pure_kernel PhysProof.Validation.RawData.LvkKerrAreaCert.schwarzschild_proxy_passes_while_spinning_kerr_fails_exact
+assert_pure_kernel PhysProof.Validation.RawData.LvkKerrAreaCert.c2_lvk_kerr_area_e35_certificate
 assert_pure_kernel PhysProof.raw_validation_omnibus
 assert_pure_kernel PhysProof.rawValidationRegistry_length
 assert_pure_kernel PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm

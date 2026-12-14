@@ -1,4 +1,5 @@
 import PhysProof.Foundations.Holography.AreaTheorem
+import Mathlib.Analysis.Real.Pi.Bounds
 import PhysProof.Util.AssertPureKernel
 
 /-! Spinning Kerr Area and Disjoint Gate Bridge — Exact physical-unit A_Kerr(M, chi), spin anti-monotonicity, disjoint inspiral-ringdown gate contract, Malmquist P_det reweighting, and negative mutants. -/
@@ -252,8 +253,188 @@ theorem malmquist_nonuniform_pDet_shifts_odds {ι : Type*} [Fintype ι] (w pDet 
   nlinarith
 
 theorem zero_pDet_blind_region_mutant :
-    malmquistWeight (fun _ : Fin 2 => (1 : ℝ)) (fun i => if i = 0 then 0 else 1) 0 = 0 := by
-  simp [malmquistWeight]
+    let w : Fin 2 → ℝ := fun _ => 1
+    let pDet : Fin 2 → ℝ := fun i => if i = 0 then 0 else 1
+    malmquistWeight w pDet 0 = 0 ∧
+    (∑ i : Fin 2, malmquistWeight w pDet i) < ∑ i : Fin 2, w i := by
+  dsimp only
+  refine ⟨by simp [malmquistWeight], ?_⟩
+  simp [malmquistWeight, Fin.sum_univ_two]
+
+noncomputable def solarGeomKm : ℝ := 1476625 / 1000000
+
+theorem c2_gw250114_premerger_benchmark_area_bounds :
+    kerrAreaPhysical solarGeomKm 1 (336 / 10) (5 / 100) +
+        kerrAreaPhysical solarGeomKm 1 (322 / 10) (5 / 100) <
+      237400 ∧
+    237100 < kerrAreaPhysical solarGeomKm 1 (336 / 10) (5 / 100) +
+        kerrAreaPhysical solarGeomKm 1 (322 / 10) (5 / 100) := by
+  have hpi_lo := Real.pi_gt_d4
+  have hpi_hi := Real.pi_lt_d4
+  have h1_hi := (kerrAreaPhysical_bounds solarGeomKm 1 (336 / 10) (5 / 100)).2
+  have h2_hi := (kerrAreaPhysical_bounds solarGeomKm 1 (322 / 10) (5 / 100)).2
+  have hrt : (9987 / 10000 : ℝ) < Real.sqrt (1 - (5 / 100 : ℝ) ^ 2) := by
+    rw [Real.lt_sqrt (by norm_num)]
+    norm_num
+  have h1_lo : 8 * Real.pi * (solarGeomKm * (336 / 10) / 1 ^ 2) ^ 2 * (19987 / 10000) <
+      kerrAreaPhysical solarGeomKm 1 (336 / 10) (5 / 100) := by
+    unfold kerrAreaPhysical solarGeomKm
+    have hbase : 0 < 8 * Real.pi * ((1476625 / 1000000 : ℝ) * (336 / 10) / 1 ^ 2) ^ 2 := by
+      have hpi : 0 < Real.pi := Real.pi_pos
+      positivity
+    nlinarith
+  have h2_lo : 8 * Real.pi * (solarGeomKm * (322 / 10) / 1 ^ 2) ^ 2 * (19987 / 10000) <
+      kerrAreaPhysical solarGeomKm 1 (322 / 10) (5 / 100) := by
+    unfold kerrAreaPhysical solarGeomKm
+    have hbase : 0 < 8 * Real.pi * ((1476625 / 1000000 : ℝ) * (322 / 10) / 1 ^ 2) ^ 2 := by
+      have hpi : 0 < Real.pi := Real.pi_pos
+      positivity
+    nlinarith
+  simp only [solarGeomKm] at h1_hi h2_hi h1_lo h2_lo ⊢
+  constructor <;> nlinarith
+
+theorem c2_gw250114_stabilized_t0_sweeps_positive_area_increase :
+    375000 < kerrAreaPhysical solarGeomKm 1 (63707 / 1000) (3621 / 5000) ∧
+    360000 < kerrAreaPhysical solarGeomKm 1 (61487 / 1000) (6699 / 10000) ∧
+    345000 < kerrAreaPhysical solarGeomKm 1 (59296 / 1000) (3039 / 5000) ∧
+    408000 < kerrAreaPhysical solarGeomKm 1 (67489 / 1000) (963 / 1250) ∧
+    345000 < kerrAreaPhysical solarGeomKm 1 (59260 / 1000) (3043 / 5000) ∧
+    107000 < kerrAreaDelta solarGeomKm 1 (336 / 10) (5 / 100) (322 / 10) (5 / 100)
+      (59260 / 1000) (3043 / 5000) ∧
+    137000 < kerrAreaDelta solarGeomKm 1 (336 / 10) (5 / 100) (322 / 10) (5 / 100)
+      (63707 / 1000) (3621 / 5000) := by
+  have hpi_lo := Real.pi_gt_d4
+  have hinit := c2_gw250114_premerger_benchmark_area_bounds.1
+  have h6M : 375000 < kerrAreaPhysical solarGeomKm 1 (63707 / 1000) (3621 / 5000) := by
+    have hrt : (6895 / 10000 : ℝ) < Real.sqrt (1 - (3621 / 5000 : ℝ) ^ 2) := by
+      rw [Real.lt_sqrt (by norm_num)]; norm_num
+    unfold kerrAreaPhysical solarGeomKm
+    have hbase : 0 < 8 * Real.pi * ((1476625 / 1000000 : ℝ) * (63707 / 1000) / 1 ^ 2) ^ 2 := by
+      have hpi : 0 < Real.pi := Real.pi_pos; positivity
+    nlinarith
+  have h9M : 360000 < kerrAreaPhysical solarGeomKm 1 (61487 / 1000) (6699 / 10000) := by
+    have hrt : (7424 / 10000 : ℝ) < Real.sqrt (1 - (6699 / 10000 : ℝ) ^ 2) := by
+      rw [Real.lt_sqrt (by norm_num)]; norm_num
+    unfold kerrAreaPhysical solarGeomKm
+    have hbase : 0 < 8 * Real.pi * ((1476625 / 1000000 : ℝ) * (61487 / 1000) / 1 ^ 2) ^ 2 := by
+      have hpi : 0 < Real.pi := Real.pi_pos; positivity
+    nlinarith
+  have h12M2 : 345000 < kerrAreaPhysical solarGeomKm 1 (59296 / 1000) (3039 / 5000) := by
+    have hrt : (7940 / 10000 : ℝ) < Real.sqrt (1 - (3039 / 5000 : ℝ) ^ 2) := by
+      rw [Real.lt_sqrt (by norm_num)]; norm_num
+    unfold kerrAreaPhysical solarGeomKm
+    have hbase : 0 < 8 * Real.pi * ((1476625 / 1000000 : ℝ) * (59296 / 1000) / 1 ^ 2) ^ 2 := by
+      have hpi : 0 < Real.pi := Real.pi_pos; positivity
+    nlinarith
+  have h12M1 : 408000 < kerrAreaPhysical solarGeomKm 1 (67489 / 1000) (963 / 1250) := by
+    have hrt : (6375 / 10000 : ℝ) < Real.sqrt (1 - (963 / 1250 : ℝ) ^ 2) := by
+      rw [Real.lt_sqrt (by norm_num)]; norm_num
+    unfold kerrAreaPhysical solarGeomKm
+    have hbase : 0 < 8 * Real.pi * ((1476625 / 1000000 : ℝ) * (67489 / 1000) / 1 ^ 2) ^ 2 := by
+      have hpi : 0 < Real.pi := Real.pi_pos; positivity
+    nlinarith
+  have h15M1 : 345000 < kerrAreaPhysical solarGeomKm 1 (59260 / 1000) (3043 / 5000) := by
+    have hrt : (7934 / 10000 : ℝ) < Real.sqrt (1 - (3043 / 5000 : ℝ) ^ 2) := by
+      rw [Real.lt_sqrt (by norm_num)]; norm_num
+    unfold kerrAreaPhysical solarGeomKm
+    have hbase : 0 < 8 * Real.pi * ((1476625 / 1000000 : ℝ) * (59260 / 1000) / 1 ^ 2) ^ 2 := by
+      have hpi : 0 < Real.pi := Real.pi_pos; positivity
+    nlinarith
+  refine ⟨h6M, h9M, h12M2, h12M1, h15M1, ?_, ?_⟩ <;> (unfold kerrAreaDelta; linarith)
+
+theorem c2_gw250114_schwarzschild_proxy_overestimates_by_18pct_at_6M :
+    (118 / 100 : ℝ) * kerrAreaPhysical solarGeomKm 1 (63707 / 1000) (3621 / 5000) <
+      kerrAreaPhysical solarGeomKm 1 (63707 / 1000) 0 ∧
+    kerrAreaDelta solarGeomKm 1 1 0 1 0 (15 / 10) 1 < -95 := by
+  have hpi_lo := Real.pi_gt_d4
+  constructor
+  · have hrt : Real.sqrt (1 - (3621 / 5000 : ℝ) ^ 2) < 6896 / 10000 := by
+      rw [Real.sqrt_lt' (by norm_num)]; norm_num
+    unfold kerrAreaPhysical solarGeomKm
+    have hbase : 0 < 8 * Real.pi * ((1476625 / 1000000 : ℝ) * (63707 / 1000) / 1 ^ 2) ^ 2 := by
+      have hpi : 0 < Real.pi := Real.pi_pos; positivity
+    have hzero : Real.sqrt (1 - (0 : ℝ) ^ 2) = 1 := by norm_num
+    rw [hzero]
+    nlinarith
+  · unfold kerrAreaDelta
+    rw [kerrAreaPhysical_zero_spin, kerrAreaPhysical_extremal_spin]
+    unfold solarGeomKm
+    nlinarith
+
+noncomputable def gw250114LiveDisjointGateT0_0M : DisjointInspiralRingdownGate where
+  inspiral := {
+    tStart := 1420878139220459 / 1000000
+    tEnd := 1420878141220459 / 1000000
+    valid := by norm_num
+  }
+  ringdown := {
+    tStart := 1420878141235932 / 1000000
+    tEnd := 1420878141835932 / 1000000
+    valid := by norm_num
+  }
+  postTransientGap := 15 / 1000
+  gapNonneg := by norm_num
+  strictSeparation := by norm_num
+
+noncomputable def gw250114LiveDisjointGateT0_15M : DisjointInspiralRingdownGate where
+  inspiral := {
+    tStart := 1420878139220459 / 1000000
+    tEnd := 1420878141220459 / 1000000
+    valid := by norm_num
+  }
+  ringdown := {
+    tStart := 1420878141240986 / 1000000
+    tEnd := 1420878141840986 / 1000000
+    valid := by norm_num
+  }
+  postTransientGap := 20 / 1000
+  gapNonneg := by norm_num
+  strictSeparation := by norm_num
+
+theorem c2_o4a_malmquist_gw250114_reweighting :
+    let w : Fin 2 → ℝ := fun _ => 1
+    let pDet : Fin 2 → ℝ := fun i => if i = 0 then 652104 / 1000000 else 9 / 10
+    (153 / 100 : ℝ) < malmquistWeight w pDet 0 ∧
+    (∀ i, 0 ≤ malmquistPosterior w pDet i) ∧
+    (∑ i : Fin 2, malmquistPosterior w pDet i) = 1 ∧
+    w 0 / w 1 < malmquistPosterior w pDet 0 / malmquistPosterior w pDet 1 := by
+  dsimp only
+  have hw : ∀ i : Fin 2, (0 : ℝ) ≤ (fun _ : Fin 2 => (1 : ℝ)) i := fun _ => by norm_num
+  have hsum : (0 : ℝ) < ∑ i : Fin 2, (fun _ : Fin 2 => (1 : ℝ)) i := by simp
+  have hp0 : ∀ i : Fin 2, (0 : ℝ) < (if i = 0 then 652104 / 1000000 else 9 / 10) := by
+    intro i; fin_cases i <;> norm_num
+  have hp1 : ∀ i : Fin 2, (if i = 0 then (652104 / 1000000 : ℝ) else 9 / 10) ≤ 1 := by
+    intro i; fin_cases i <;> norm_num
+  have hpost := malmquistPosterior_nonneg_and_sum_one _ _ hw hsum hp0 hp1
+  have hodds := malmquist_nonuniform_pDet_shifts_odds _ _ hw hp0
+    (i := (0 : Fin 2)) (j := (1 : Fin 2)) (by norm_num) (by norm_num) (by norm_num)
+  exact ⟨by norm_num [malmquistWeight], hpost.1, hpost.2, hodds⟩
+
+theorem c2_gw250114_campaign_bridge_verdict :
+    107000 < kerrAreaDelta solarGeomKm 1 (336 / 10) (5 / 100) (322 / 10) (5 / 100)
+      (59260 / 1000) (3043 / 5000) ∧
+    137000 < kerrAreaDelta solarGeomKm 1 (336 / 10) (5 / 100) (322 / 10) (5 / 100)
+      (63707 / 1000) (3621 / 5000) ∧
+    (118 / 100 : ℝ) * kerrAreaPhysical solarGeomKm 1 (63707 / 1000) (3621 / 5000) <
+      kerrAreaPhysical solarGeomKm 1 (63707 / 1000) 0 ∧
+    kerrAreaDelta solarGeomKm 1 1 0 1 0 (15 / 10) 1 < -95 ∧
+    Disjoint gw250114LiveDisjointGateT0_0M.inspiral.interval
+      gw250114LiveDisjointGateT0_0M.ringdown.interval ∧
+    Disjoint gw250114LiveDisjointGateT0_15M.inspiral.interval
+      gw250114LiveDisjointGateT0_15M.ringdown.interval ∧
+    (let w : Fin 2 → ℝ := fun _ => 1
+     let pDet : Fin 2 → ℝ := fun i => if i = 0 then 652104 / 1000000 else 9 / 10
+     (153 / 100 : ℝ) < malmquistWeight w pDet 0 ∧
+     (∀ i, 0 ≤ malmquistPosterior w pDet i) ∧
+     (∑ i : Fin 2, malmquistPosterior w pDet i) = 1 ∧
+     w 0 / w 1 < malmquistPosterior w pDet 0 / malmquistPosterior w pDet 1) :=
+  ⟨c2_gw250114_stabilized_t0_sweeps_positive_area_increase.2.2.2.2.2.1,
+   c2_gw250114_stabilized_t0_sweeps_positive_area_increase.2.2.2.2.2.2,
+   c2_gw250114_schwarzschild_proxy_overestimates_by_18pct_at_6M.1,
+   c2_gw250114_schwarzschild_proxy_overestimates_by_18pct_at_6M.2,
+   (disjoint_gate_zero_shared_samples gw250114LiveDisjointGateT0_0M).1,
+   (disjoint_gate_zero_shared_samples gw250114LiveDisjointGateT0_15M).1,
+   c2_o4a_malmquist_gw250114_reweighting⟩
 
 theorem kerr_area_spin_bridge_verdict :
     (∀ M χ : ℝ, kerrAreaPhysical 1 1 M χ = kerrHorizonArea M χ) ∧
@@ -289,6 +470,11 @@ assert_pure_kernel malmquistPosterior_nonneg_and_sum_one
 assert_pure_kernel malmquist_constant_pDet_invariant
 assert_pure_kernel malmquist_nonuniform_pDet_shifts_odds
 assert_pure_kernel zero_pDet_blind_region_mutant
+assert_pure_kernel c2_gw250114_premerger_benchmark_area_bounds
+assert_pure_kernel c2_gw250114_stabilized_t0_sweeps_positive_area_increase
+assert_pure_kernel c2_gw250114_schwarzschild_proxy_overestimates_by_18pct_at_6M
+assert_pure_kernel c2_o4a_malmquist_gw250114_reweighting
+assert_pure_kernel c2_gw250114_campaign_bridge_verdict
 assert_pure_kernel kerr_area_spin_bridge_verdict
 
 end KerrAreaSpinBridge

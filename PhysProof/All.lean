@@ -1666,7 +1666,9 @@ import PhysProof.Validation.QuantumSpeedLimitDatumTest
 import PhysProof.Validation.QuantumSpeedLimitTest
 import PhysProof.Validation.RawData.BellBridge
 import PhysProof.Validation.RawData.CmsDimuonBMinusLCert
+import PhysProof.Validation.RawData.CosmologyLDLCert
 import PhysProof.Validation.RawData.E4DischargeCore
+import PhysProof.Validation.RawData.LvkKerrAreaCert
 import PhysProof.Validation.RawData.MicroKernel
 import PhysProof.Validation.RawData.NistBell2015Cert
 import PhysProof.Validation.RawData.QpuShotCert

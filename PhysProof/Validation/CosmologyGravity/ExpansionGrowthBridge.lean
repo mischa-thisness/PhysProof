@@ -503,6 +503,148 @@ theorem efstathiou_des5y_lowz_offset_dark_energy_systematics :
   simp only [Measurement.interval, Set.mem_Icc, sn_des5y_lowz_offset_efstathiou2024]
   norm_num
 
+noncomputable def c4Desy5CovA : ℝ := 33 / 10000
+
+noncomputable def c4Desy5CovB : ℝ := -61 / 5000
+
+noncomputable def c4Desy5CovC : ℝ := 561 / 10000
+
+theorem c4_desy5_ldlt_decomposition_certified :
+    0 < c4Desy5CovA ∧
+    c4Desy5CovA * c4Desy5CovC - c4Desy5CovB ^ 2 = 3629 / 100000000 ∧
+    c4Desy5CovB / c4Desy5CovA = -122 / 33 ∧
+    c4Desy5CovC - c4Desy5CovB ^ 2 / c4Desy5CovA = 3629 / 330000 := by
+  refine ⟨by norm_num [c4Desy5CovA], by norm_num [c4Desy5CovA, c4Desy5CovB, c4Desy5CovC],
+    by norm_num [c4Desy5CovA, c4Desy5CovB], by norm_num [c4Desy5CovA, c4Desy5CovB, c4Desy5CovC]⟩
+
+theorem c4_desy5_mzp_sweep_exact_ldlt_identities :
+    ldlForm2 c4Desy5CovA c4Desy5CovB c4Desy5CovC (493 / 2000) (-1689 / 2000) = 13658547 / 725800 ∧
+    ldlForm2 c4Desy5CovA c4Desy5CovB c4Desy5CovC (537 / 5000) (-4371 / 10000) = 132139413 / 36290000 ∧
+    ldlForm2 c4Desy5CovA c4Desy5CovB c4Desy5CovC (919 / 10000) (-3918 / 10000) = 1071747 / 382000 ∧
+    ldlForm2 c4Desy5CovA c4Desy5CovB c4Desy5CovC (3857 / 10000) (-12519 / 10000) = 1388715 / 29032 := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    norm_num [ldlForm2, c4Desy5CovA, c4Desy5CovB, c4Desy5CovC]
+
+theorem c4_desy5_mzp_concordance_flip_and_wrong_sign_mutant :
+    (18 : ℝ) < quadForm2 c4Desy5CovA c4Desy5CovB c4Desy5CovC (493 / 2000) (-1689 / 2000) ∧
+    quadForm2 c4Desy5CovA c4Desy5CovB c4Desy5CovC (537 / 5000) (-4371 / 10000) < 618 / 100 ∧
+    quadForm2 c4Desy5CovA c4Desy5CovB c4Desy5CovC (919 / 10000) (-3918 / 10000) < 3 ∧
+    (47 : ℝ) < quadForm2 c4Desy5CovA c4Desy5CovB c4Desy5CovC (3857 / 10000) (-12519 / 10000) := by
+  obtain ⟨h0, h36, h40, hpos⟩ := c4_desy5_mzp_sweep_exact_ldlt_identities
+  have ha : c4Desy5CovA ≠ 0 := by norm_num [c4Desy5CovA]
+  have hdet : c4Desy5CovA * c4Desy5CovC - c4Desy5CovB ^ 2 ≠ 0 := by
+    norm_num [c4Desy5CovA, c4Desy5CovB, c4Desy5CovC]
+  rw [← ldl_certificate_eq_quadForm _ _ _ _ _ ha hdet,
+    ← ldl_certificate_eq_quadForm _ _ _ _ _ ha hdet,
+    ← ldl_certificate_eq_quadForm _ _ _ _ _ ha hdet,
+    ← ldl_certificate_eq_quadForm _ _ _ _ _ ha hdet, h0, h36, h40, hpos]
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num⟩
+
+theorem c4_affine_mzp_ray_concordance_across_efstathiou_band :
+    ∀ ΔM ∈ sn_des5y_lowz_offset_efstathiou2024.interval,
+      let t : ℝ := ΔM / (-36 / 1000)
+      quadForm2 c4Desy5CovA c4Desy5CovB c4Desy5CovC
+        (493 / 2000 + t * (-1391 / 10000)) (-1689 / 2000 + t * (4074 / 10000)) < 618 / 100 := by
+  intro ΔM hΔM
+  dsimp only
+  simp only [Measurement.interval, Set.mem_Icc, sn_des5y_lowz_offset_efstathiou2024] at hΔM
+  push_cast at hΔM
+  let t : ℝ := ΔM / (-36 / 1000)
+  have ht1 : (7 / 9 : ℝ) ≤ t := by simp only [t]; linarith [hΔM.2]
+  have ht2 : t ≤ (11 / 9 : ℝ) := by simp only [t]; linarith [hΔM.1]
+  have hprod : (t - 7 / 9) * (t - 11 / 9) ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
+  have hexpand : quadForm2 c4Desy5CovA c4Desy5CovB c4Desy5CovC
+      (493 / 2000 + t * (-1391 / 10000)) (-1689 / 2000 + t * (4074 / 10000)) =
+      (13658547 / 725800 : ℝ) - (80124099 / 3629000) * t + (250453053 / 36290000) * t ^ 2 := by
+    unfold quadForm2 c4Desy5CovA c4Desy5CovB c4Desy5CovC
+    ring
+  change quadForm2 c4Desy5CovA c4Desy5CovB c4Desy5CovC
+    (493 / 2000 + t * (-1391 / 10000)) (-1689 / 2000 + t * (4074 / 10000)) < 618 / 100
+  rw [hexpand]
+  nlinarith
+
+structure PriorSweepEvidence where
+  narrowDeltaLnB : ℚ
+  nominalDeltaLnB : ℚ
+  wideDeltaLnB : ℚ
+
+def priorReversalDetected (e : PriorSweepEvidence) : Prop :=
+  e.wideDeltaLnB < 0 ∧ 0 < e.narrowDeltaLnB
+
+def c4PantheonPriorSweep : PriorSweepEvidence where
+  narrowDeltaLnB := 25927 / 100000
+  nominalDeltaLnB := -202867 / 100000
+  wideDeltaLnB := -424647 / 100000
+
+def c4DesDovekiePriorSweep : PriorSweepEvidence where
+  narrowDeltaLnB := 199066 / 100000
+  nominalDeltaLnB := -36776 / 100000
+  wideDeltaLnB := -237872 / 100000
+
+def c4Union3PriorSweep : PriorSweepEvidence where
+  narrowDeltaLnB := 399937 / 100000
+  nominalDeltaLnB := 257572 / 100000
+  wideDeltaLnB := 8678 / 100000
+
+def c4Desy5PriorSweep : PriorSweepEvidence where
+  narrowDeltaLnB := 494153 / 100000
+  nominalDeltaLnB := 346473 / 100000
+  wideDeltaLnB := 93937 / 100000
+
+theorem c4_four_sn_compilations_exact_ldlt_hierarchy :
+    let dPan := ldlForm2 (3005 / 1000000) (-10534 / 1000000) (48020 / 1000000) (789 / 5000) (-5840 / 10000)
+    let dDov := ldlForm2 (3467 / 1000000) (-13111 / 1000000) (60565 / 1000000) (391 / 2000) (-7243 / 10000)
+    let dU3 := ldlForm2 (8719 / 1000000) (-28345 / 1000000) (106323 / 1000000) (681 / 2000) (-11108 / 10000)
+    let dD5 := ldlForm2 (3267 / 1000000) (-12194 / 1000000) (56128 / 1000000) (493 / 2000) (-8445 / 10000)
+    dPan = 348857329 / 41668680 ∧
+    dDov = 21029088289 / 1904026700 ∧
+    dU3 = 164357431891 / 12359121200 ∧
+    dD5 = 2654367103 / 138706160 ∧
+    (8 : ℝ) < dPan ∧ dPan < dDov ∧ dDov < dU3 ∧ dU3 < dD5 ∧
+    priorReversalDetected c4PantheonPriorSweep ∧
+    priorReversalDetected c4DesDovekiePriorSweep ∧
+    ¬ priorReversalDetected c4Union3PriorSweep ∧
+    ¬ priorReversalDetected c4Desy5PriorSweep := by
+  dsimp only
+  have hPan : ldlForm2 (3005 / 1000000) (-10534 / 1000000) (48020 / 1000000) (789 / 5000) (-5840 / 10000) =
+      348857329 / 41668680 := by norm_num [ldlForm2]
+  have hDov : ldlForm2 (3467 / 1000000) (-13111 / 1000000) (60565 / 1000000) (391 / 2000) (-7243 / 10000) =
+      21029088289 / 1904026700 := by norm_num [ldlForm2]
+  have hU3 : ldlForm2 (8719 / 1000000) (-28345 / 1000000) (106323 / 1000000) (681 / 2000) (-11108 / 10000) =
+      164357431891 / 12359121200 := by norm_num [ldlForm2]
+  have hD5 : ldlForm2 (3267 / 1000000) (-12194 / 1000000) (56128 / 1000000) (493 / 2000) (-8445 / 10000) =
+      2654367103 / 138706160 := by norm_num [ldlForm2]
+  rw [hPan, hDov, hU3, hD5]
+  refine ⟨rfl, rfl, rfl, rfl, by norm_num, by norm_num, by norm_num, by norm_num,
+    ⟨by norm_num [c4PantheonPriorSweep], by norm_num [c4PantheonPriorSweep]⟩,
+    ⟨by norm_num [c4DesDovekiePriorSweep], by norm_num [c4DesDovekiePriorSweep]⟩,
+    fun h => by norm_num [priorReversalDetected, c4Union3PriorSweep] at h,
+    fun h => by norm_num [priorReversalDetected, c4Desy5PriorSweep] at h⟩
+
+theorem c4_cosmology_ldlt_prior_reversal_verdict :
+    (0 < c4Desy5CovA ∧ c4Desy5CovA * c4Desy5CovC - c4Desy5CovB ^ 2 = 3629 / 100000000) ∧
+    (18 : ℝ) < quadForm2 c4Desy5CovA c4Desy5CovB c4Desy5CovC (493 / 2000) (-1689 / 2000) ∧
+    (∀ ΔM ∈ sn_des5y_lowz_offset_efstathiou2024.interval,
+      let t : ℝ := ΔM / (-36 / 1000)
+      quadForm2 c4Desy5CovA c4Desy5CovB c4Desy5CovC
+        (493 / 2000 + t * (-1391 / 10000)) (-1689 / 2000 + t * (4074 / 10000)) < 618 / 100) ∧
+    (47 : ℝ) < quadForm2 c4Desy5CovA c4Desy5CovB c4Desy5CovC (3857 / 10000) (-12519 / 10000) ∧
+    (let dPan := ldlForm2 (3005 / 1000000) (-10534 / 1000000) (48020 / 1000000) (789 / 5000) (-5840 / 10000)
+     let dDov := ldlForm2 (3467 / 1000000) (-13111 / 1000000) (60565 / 1000000) (391 / 2000) (-7243 / 10000)
+     let dU3 := ldlForm2 (8719 / 1000000) (-28345 / 1000000) (106323 / 1000000) (681 / 2000) (-11108 / 10000)
+     let dD5 := ldlForm2 (3267 / 1000000) (-12194 / 1000000) (56128 / 1000000) (493 / 2000) (-8445 / 10000)
+     (8 : ℝ) < dPan ∧ dPan < dDov ∧ dDov < dU3 ∧ dU3 < dD5 ∧
+     priorReversalDetected c4PantheonPriorSweep ∧
+     priorReversalDetected c4DesDovekiePriorSweep ∧
+     ¬ priorReversalDetected c4Union3PriorSweep ∧
+     ¬ priorReversalDetected c4Desy5PriorSweep) :=
+  ⟨⟨c4_desy5_ldlt_decomposition_certified.1, c4_desy5_ldlt_decomposition_certified.2.1⟩,
+   c4_desy5_mzp_concordance_flip_and_wrong_sign_mutant.1,
+   c4_affine_mzp_ray_concordance_across_efstathiou_band,
+   c4_desy5_mzp_concordance_flip_and_wrong_sign_mutant.2.2.2,
+   c4_four_sn_compilations_exact_ldlt_hierarchy.2.2.2.2⟩
+
 theorem expansion_growth_bridge_verdict :
     (∀ L ℓ dM z : ℝ, 0 < L → 0 < ℓ → 0 < dM → -1 < z →
       luminosityDistanceFromFlux L (flrwBolometricFlux L dM z) =
@@ -563,6 +705,12 @@ assert_pure_kernel zero_point_scale_093_reconciles
 assert_pure_kernel act_shoes_tension_exceeds_4_2_sigma
 assert_pure_kernel cchp_two_sigma_window_contains_early_and_late
 assert_pure_kernel efstathiou_des5y_lowz_offset_dark_energy_systematics
+assert_pure_kernel c4_desy5_ldlt_decomposition_certified
+assert_pure_kernel c4_desy5_mzp_sweep_exact_ldlt_identities
+assert_pure_kernel c4_desy5_mzp_concordance_flip_and_wrong_sign_mutant
+assert_pure_kernel c4_affine_mzp_ray_concordance_across_efstathiou_band
+assert_pure_kernel c4_four_sn_compilations_exact_ldlt_hierarchy
+assert_pure_kernel c4_cosmology_ldlt_prior_reversal_verdict
 assert_pure_kernel expansion_growth_bridge_verdict
 
 end ExpansionGrowthBridge
