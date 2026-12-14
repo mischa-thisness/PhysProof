@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-14T07:49:25Z",
+  "generated_at_utc": "2026-12-14T10:27:30Z",
   "sources": {
     "references_bib_sha256": "4f339634f5cb534520702d068fd4b2bd19644199fd069d8d921204178afa6a30",
     "tag_registry_sha256": "f4367e1a2e8250ca274645495698672f5740dd55455a721466ab2d487e8a8d9c",
-    "validation_dois_sha256": "60cf1c44719daa6d8220310715356a19e071fc40ffc7534a2ce765eed53824e2",
-    "validation_doi_count": 206,
+    "validation_dois_sha256": "b3b6a8bd6ee27e2d3fa0eef9b21da8c459c2c43bf21c00f7045fb96f83e4d7bc",
+    "validation_doi_count": 212,
     "references_bib_count": 180,
-    "total_canonical_entries": 379
+    "total_canonical_entries": 385
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -705,7 +705,7 @@
       "provider": "arxiv_atom",
       "checked_at_utc": "2026-12-09T05:07:41Z",
       "resolved": {
-        "title": "The Impact of New d(p,γ)He3 Rates on Big Bang Nucleosynthesis",
+        "title": "The Impact of New d(p,\u03b3)He3 Rates on Big Bang Nucleosynthesis",
         "authors": [
           "Tsung-Han Yeh",
           "Keith A. Olive",
@@ -738,7 +738,7 @@
         "title": "Game-theoretic statistics and safe anytime-valid inference",
         "authors": [
           "Aaditya Ramdas",
-          "Peter Grünwald",
+          "Peter Gr\u00fcnwald",
           "Vladimir Vovk",
           "Glenn Shafer"
         ],
@@ -854,7 +854,7 @@
         "title": "Constructor Theory as Process Theory",
         "authors": [
           "Stefano Gogioso",
-          "Vincent Wang-Maścianica",
+          "Vincent Wang-Ma\u015bcianica",
           "Muhammad Hamza Waseem",
           "Carlo Maria Scandolo",
           "Bob Coecke"
@@ -983,7 +983,7 @@
           "D. Allspach",
           "J. Annala",
           "K. Badgley",
-          "S. Baeßler"
+          "S. Bae\u00dfler"
         ],
         "year": 2025,
         "container": "arXiv"
@@ -1231,7 +1231,7 @@
       "resolved": {
         "title": "Formalising Linear Elliptic PDE Theory in Lean 4",
         "authors": [
-          "Alejandro José Soto Franco",
+          "Alejandro Jos\u00e9 Soto Franco",
           "Kobe Marshall-Stevens"
         ],
         "year": 2026,
@@ -1325,7 +1325,7 @@
       "resolved": {
         "title": "Hashing Theorems Modulo Rewrites and Binder Permutation Enables Equivalence Search over 200k Mathlib Theorems",
         "authors": [
-          "Samuel Leßmann",
+          "Samuel Le\u00dfmann",
           "Simon Henniger",
           "Gabriel Poesia",
           "Nada Amin"
@@ -1354,7 +1354,7 @@
       "provider": "arxiv_atom",
       "checked_at_utc": "2026-12-08T06:05:17Z",
       "resolved": {
-        "title": "Scaling Neural Network Verification with Distributed $αβ$-CROWN",
+        "title": "Scaling Neural Network Verification with Distributed $\u03b1\u03b2$-CROWN",
         "authors": [
           "Lei Huang",
           "Yifei Li",
@@ -1600,7 +1600,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "checked_at_utc": "2026-12-14T10:27:30Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -1622,12 +1622,12 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Equal numbers of neuronal and nonneuronal cells make the human brain an isometrically scaled‐up primate brain",
+        "title": "Equal numbers of neuronal and nonneuronal cells make the human brain an isometrically scaled\u2010up primate brain",
         "authors": [
           "Azevedo, Frederico A.C.",
           "Carvalho, Ludmila R.B.",
           "Grinberg, Lea T.",
-          "Farfel, José Marcelo",
+          "Farfel, Jos\u00e9 Marcelo",
           "Ferretti, Renata E.L.",
           "Leite, Renata E.P.",
           "Filho, Wilson Jacob",
@@ -1990,7 +1990,7 @@
         "title": "An Introduction to Kolmogorov Complexity and Its Applications",
         "authors": [
           "Li, Ming",
-          "Vitányi, Paul"
+          "Vit\u00e1nyi, Paul"
         ],
         "year": 2019,
         "container": "Texts in Computer Science"
@@ -2182,7 +2182,7 @@
       "resolved": {
         "title": "Unbounded Self-adjoint Operators on Hilbert Space",
         "authors": [
-          "Schmüdgen, Konrad"
+          "Schm\u00fcdgen, Konrad"
         ],
         "year": 2012,
         "container": "Graduate Texts in Mathematics"
@@ -2263,7 +2263,7 @@
       "resolved": {
         "title": "Convergent renormalization expansions for lattice gauge theories",
         "authors": [
-          "Bałaban, T."
+          "Ba\u0142aban, T."
         ],
         "year": 1988,
         "container": "Communications in Mathematical Physics"
@@ -2288,12 +2288,12 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "�ber die Entropieverminderung in einem thermodynamischen System bei Eingriffen intelligenter Wesen",
+        "title": "\ufffdber die Entropieverminderung in einem thermodynamischen System bei Eingriffen intelligenter Wesen",
         "authors": [
           "Szilard, L."
         ],
         "year": 1929,
-        "container": "Zeitschrift f�r Physik"
+        "container": "Zeitschrift f\ufffdr Physik"
       },
       "semantic_match": true,
       "notes": "validation_only_doi"
@@ -2320,7 +2320,7 @@
           "Fock, V."
         ],
         "year": 1932,
-        "container": "Zeitschrift f�r Physik"
+        "container": "Zeitschrift f\ufffdr Physik"
       },
       "semantic_match": true,
       "notes": ""
@@ -2398,12 +2398,12 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I",
+        "title": "\u00dcber formal unentscheidbare S\u00e4tze der Principia Mathematica und verwandter Systeme I",
         "authors": [
-          "Gödel, Kurt"
+          "G\u00f6del, Kurt"
         ],
         "year": 1931,
-        "container": "Monatshefte für Mathematik und Physik"
+        "container": "Monatshefte f\u00fcr Mathematik und Physik"
       },
       "semantic_match": true,
       "notes": ""
@@ -2486,7 +2486,7 @@
         "authors": [
           "Magnen, Jacques",
           "Rivasseau, Vincent",
-          "Sénéor, Roland"
+          "S\u00e9n\u00e9or, Roland"
         ],
         "year": 1993,
         "container": "Communications in Mathematical Physics"
@@ -2539,7 +2539,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Bemerkungen zur unitäräquivalenz von lorentzinvarianten feldern",
+        "title": "Bemerkungen zur unit\u00e4r\u00e4quivalenz von lorentzinvarianten feldern",
         "authors": [
           "Reeh, H.",
           "Schlieder, S."
@@ -2567,12 +2567,12 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-07T04:12:49Z",
       "resolved": {
-        "title": "Über den Zusammenhang des Abschlusses der Elektronengruppen im Atom mit der Komplexstruktur der Spektren",
+        "title": "\u00dcber den Zusammenhang des Abschlusses der Elektronengruppen im Atom mit der Komplexstruktur der Spektren",
         "authors": [
           "Pauli, W."
         ],
         "year": 1925,
-        "container": "Zeitschrift für Physik"
+        "container": "Zeitschrift f\u00fcr Physik"
       },
       "semantic_match": true,
       "notes": ""
@@ -2707,7 +2707,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "The Generally Covariant Locality Principle – A New Paradigm for Local Quantum Field Theory",
+        "title": "The Generally Covariant Locality Principle \u2013 A New Paradigm for Local Quantum Field Theory",
         "authors": [
           "Brunetti, Romeo",
           "Fredenhagen, Klaus",
@@ -3010,7 +3010,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "checked_at_utc": "2026-12-14T10:27:30Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -3093,7 +3093,7 @@
         "title": "Improved Bhabha cross section at LEP and the number of light neutrino species",
         "authors": [
           "Janot, Patrick",
-          "Jadach, Stanisław"
+          "Jadach, Stanis\u0142aw"
         ],
         "year": 2020,
         "container": "Physics Letters B"
@@ -3398,7 +3398,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "K0– mass and decay-width differences: CPLEAR evaluation",
+        "title": "K0\u2013 mass and decay-width differences: CPLEAR evaluation",
         "authors": [
           "Angelopoulos, A.",
           "Apostolakis, A.",
@@ -3463,7 +3463,7 @@
         "title": "Quantum Fields on a Lattice",
         "authors": [
           "Montvay, Istvan",
-          "Münster, Gernot"
+          "M\u00fcnster, Gernot"
         ],
         "year": 1994,
         "container": "Cambridge University Press"
@@ -3630,7 +3630,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Experimental test of quantum nonlocality in three-photon Greenberger–Horne–Zeilinger entanglement",
+        "title": "Experimental test of quantum nonlocality in three-photon Greenberger\u2013Horne\u2013Zeilinger entanglement",
         "authors": [
           "Pan, Jian-Wei",
           "Bouwmeester, Dik",
@@ -3848,7 +3848,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Observation of a quarter of an electron charge at the ν = 5/2 quantum Hall state",
+        "title": "Observation of a quarter of an electron charge at the \u03bd = 5/2 quantum Hall state",
         "authors": [
           "Dolev, M.",
           "Heiblum, M.",
@@ -3916,9 +3916,9 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Experimental verification of Landauer’s principle linking information and thermodynamics",
+        "title": "Experimental verification of Landauer\u2019s principle linking information and thermodynamics",
         "authors": [
-          "Bérut, Antoine",
+          "B\u00e9rut, Antoine",
           "Arakelyan, Artak",
           "Petrosyan, Artyom",
           "Ciliberto, Sergio",
@@ -3958,7 +3958,7 @@
         "authors": [
           "Hensen, B.",
           "Bernien, H.",
-          "Dréau, A. E.",
+          "Dr\u00e9au, A. E.",
           "Reiserer, A.",
           "Kalb, N.",
           "Blok, M. S.",
@@ -4089,7 +4089,7 @@
         "authors": [
           "Hamel, Deny R.",
           "Shalm, Lynden K.",
-          "Hübel, Hannes",
+          "H\u00fcbel, Hannes",
           "Miller, Aaron J.",
           "Marsili, Francesco",
           "Verma, Varun B.",
@@ -4367,7 +4367,7 @@
         "title": "Quantum Landauer erasure with a molecular nanomagnet",
         "authors": [
           "Gaudenzi, R.",
-          "Burzurí, E.",
+          "Burzur\u00ed, E.",
           "Maegawa, S.",
           "van der Zant, H. S. J.",
           "Luis, F."
@@ -4395,7 +4395,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Characterization of the 1S–2S transition in antihydrogen",
+        "title": "Characterization of the 1S\u20132S transition in antihydrogen",
         "authors": [
           "Ahmadi, M.",
           "Alves, B. X. R.",
@@ -4493,7 +4493,7 @@
         "title": "The baryon density of the Universe from an improved rate of deuterium burning",
         "authors": [
           "Mossa, V.",
-          "Stöckel, K.",
+          "St\u00f6ckel, K.",
           "Cavanna, F.",
           "Ferraro, F.",
           "Aliotta, M.",
@@ -4526,10 +4526,10 @@
       "resolved": {
         "title": "Determination of the fine-structure constant with an accuracy of 81 parts per trillion",
         "authors": [
-          "Morel, Léo",
+          "Morel, L\u00e9o",
           "Yao, Zhibin",
-          "Cladé, Pierre",
-          "Guellati-Khélifa, Saïda"
+          "Clad\u00e9, Pierre",
+          "Guellati-Kh\u00e9lifa, Sa\u00efda"
         ],
         "year": 2020,
         "container": "Nature"
@@ -4554,7 +4554,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "A 16-parts-per-trillion measurement of the antiproton-to-proton charge–mass ratio",
+        "title": "A 16-parts-per-trillion measurement of the antiproton-to-proton charge\u2013mass ratio",
         "authors": [
           "Borchert, M. J.",
           "Devlin, J. A.",
@@ -4594,7 +4594,7 @@
           "van Leent, Tim",
           "Redeker, Kai",
           "Garthoff, Robert",
-          "Schwonnek, René",
+          "Schwonnek, Ren\u00e9",
           "Fertig, Florian",
           "Eppelt, Sebastian",
           "Rosenfeld, Wenjamin"
@@ -4695,11 +4695,11 @@
         "title": "Loophole-free Bell inequality violation with superconducting circuits",
         "authors": [
           "Storz, Simon",
-          "Schär, Josua",
+          "Sch\u00e4r, Josua",
           "Kulikov, Anatoly",
           "Magnard, Paul",
           "Kurpiers, Philipp",
-          "Lütolf, Janis",
+          "L\u00fctolf, Janis",
           "Walter, Theo",
           "Copetudo, Adrian"
         ],
@@ -4767,7 +4767,7 @@
           "Matveev, Arthur",
           "Grinin, Alexey",
           "Pohl, Randolf",
-          "Hänsch, Theodor W.",
+          "H\u00e4nsch, Theodor W.",
           "Udem, Thomas"
         ],
         "year": 2026,
@@ -4798,7 +4798,7 @@
           "Hensen, B.",
           "Kalb, N.",
           "Blok, M. S.",
-          "Dréau, A. E.",
+          "Dr\u00e9au, A. E.",
           "Reiserer, A.",
           "Vermeulen, R. F. L.",
           "Schouten, R. N.",
@@ -4834,7 +4834,7 @@
           "Caffau, E.",
           "Ludwig, H.-G.",
           "Behara, N. T.",
-          "González Hernández, J. I.",
+          "Gonz\u00e1lez Hern\u00e1ndez, J. I.",
           "Steffen, M.",
           "Cayrel, R."
         ],
@@ -5071,7 +5071,7 @@
         "title": "Positional information, in bits",
         "authors": [
           "Dubuis, Julien O.",
-          "Tkačik, Gašper",
+          "Tka\u010dik, Ga\u0161per",
           "Wieschaus, Eric F.",
           "Gregor, Thomas",
           "Bialek, William"
@@ -5162,7 +5162,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "A ‘Pretty Good’ Measurement for Distinguishing Quantum States",
+        "title": "A \u2018Pretty Good\u2019 Measurement for Distinguishing Quantum States",
         "authors": [
           "Hausladen, Paul",
           "Wootters, William K."
@@ -5517,7 +5517,7 @@
           "Keil, Robert",
           "Kaufmann, Thomas",
           "Pressl, Benedikt",
-          "Brukner, Časlav",
+          "Brukner, \u010caslav",
           "Weihs, Gregor"
         ],
         "year": 2017,
@@ -5578,7 +5578,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-09T05:07:41Z",
       "resolved": {
-        "title": "The impact of new d(p,γ)3 rates on Big Bang Nucleosynthesis",
+        "title": "The impact of new d(p,\u03b3)3 rates on Big Bang Nucleosynthesis",
         "authors": [
           "Yeh, Tsung-Han",
           "Olive, Keith A.",
@@ -5887,14 +5887,14 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-08T21:31:30Z",
       "resolved": {
-        "title": "Measurement of the Positive Muon Anomalous Magnetic Moment to 127 ppb",
+        "title": "Measurement of the Positive Muon Anomalous Magnetic Moment to 127\u00a0ppb",
         "authors": [
-          "Aguillard, D. P.",
+          "Aguillard, D.\u2009P.",
           "Albahri, T.",
           "Allspach, D.",
           "Annala, J.",
           "Badgley, K.",
-          "Baeßler, S.",
+          "Bae\u00dfler, S.",
           "Bailey, I.",
           "Bailey, L."
         ],
@@ -5923,9 +5923,9 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "GW250114: Testing Hawking’s Area Law and the Kerr Nature of Black Holes",
+        "title": "GW250114: Testing Hawking\u2019s Area Law and the Kerr Nature of Black Holes",
         "authors": [
-          "Abac, A. G.",
+          "Abac, A.\u2009G.",
           "Abouelfettouh, I.",
           "Acernese, F.",
           "Ackley, K.",
@@ -6125,7 +6125,7 @@
       "resolved": {
         "title": "Quantum copying: Beyond the no-cloning theorem",
         "authors": [
-          "Bužek, V.",
+          "Bu\u017eek, V.",
           "Hillery, M."
         ],
         "year": 1996,
@@ -6182,7 +6182,7 @@
       "resolved": {
         "title": "Bell measurements for teleportation",
         "authors": [
-          "Lütkenhaus, N.",
+          "L\u00fctkenhaus, N.",
           "Calsamiglia, J.",
           "Suominen, K.-A."
         ],
@@ -6363,7 +6363,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-14T07:49:25Z",
       "resolved": {
-        "title": "Superallowed \n<mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"><mml:mrow><mml:msup><mml:mn>0</mml:mn><mml:mo>+</mml:mo></mml:msup><mml:mo>→</mml:mo><mml:msup><mml:mn>0</mml:mn><mml:mo>+</mml:mo></mml:msup></mml:mrow></mml:math>\n nuclear \n<mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"><mml:mi>β</mml:mi></mml:math>\n decays: 2020 critical survey, with implications for \n<mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"><mml:msub><mml:mi>V</mml:mi><mml:mi mathvariant=\"italic\">ud</mml:mi></mml:msub></mml:math>\n and CKM unitarity",
+        "title": "Superallowed \n<mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"><mml:mrow><mml:msup><mml:mn>0</mml:mn><mml:mo>+</mml:mo></mml:msup><mml:mo>\u2192</mml:mo><mml:msup><mml:mn>0</mml:mn><mml:mo>+</mml:mo></mml:msup></mml:mrow></mml:math>\n nuclear \n<mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"><mml:mi>\u03b2</mml:mi></mml:math>\n decays: 2020 critical survey, with implications for \n<mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"><mml:msub><mml:mi>V</mml:mi><mml:mi mathvariant=\"italic\">ud</mml:mi></mml:msub></mml:math>\n and CKM unitarity",
         "authors": [
           "Hardy, J. C.",
           "Towner, I. S."
@@ -6418,7 +6418,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Search for proton decay via\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mi>p</mml:mi>\n                      <mml:mo stretchy=\"false\">→</mml:mo>\n                      <mml:msup>\n                        <mml:mi>e</mml:mi>\n                        <mml:mo>+</mml:mo>\n                      </mml:msup>\n                      <mml:msup>\n                        <mml:mi>π</mml:mi>\n                        <mml:mn>0</mml:mn>\n                      </mml:msup>\n                    </mml:math>\n                    and\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mi>p</mml:mi>\n                      <mml:mo stretchy=\"false\">→</mml:mo>\n                      <mml:msup>\n                        <mml:mi>μ</mml:mi>\n                        <mml:mo>+</mml:mo>\n                      </mml:msup>\n                      <mml:msup>\n                        <mml:mi>π</mml:mi>\n                        <mml:mn>0</mml:mn>\n                      </mml:msup>\n                    </mml:math>\n                    with an enlarged fiducial volume in Super-Kamiokande I-IV",
+        "title": "Search for proton decay via\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mi>p</mml:mi>\n                      <mml:mo stretchy=\"false\">\u2192</mml:mo>\n                      <mml:msup>\n                        <mml:mi>e</mml:mi>\n                        <mml:mo>+</mml:mo>\n                      </mml:msup>\n                      <mml:msup>\n                        <mml:mi>\u03c0</mml:mi>\n                        <mml:mn>0</mml:mn>\n                      </mml:msup>\n                    </mml:math>\n                    and\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mi>p</mml:mi>\n                      <mml:mo stretchy=\"false\">\u2192</mml:mo>\n                      <mml:msup>\n                        <mml:mi>\u03bc</mml:mi>\n                        <mml:mo>+</mml:mo>\n                      </mml:msup>\n                      <mml:msup>\n                        <mml:mi>\u03c0</mml:mi>\n                        <mml:mn>0</mml:mn>\n                      </mml:msup>\n                    </mml:math>\n                    with an enlarged fiducial volume in Super-Kamiokande I-IV",
         "authors": [
           "Takenaka, A.",
           "Abe, K.",
@@ -6455,13 +6455,13 @@
         "title": "Tests of general relativity with binary black holes from the second LIGO-Virgo gravitational-wave transient catalog",
         "authors": [
           "Abbott, R.",
-          "Abbott, T. D.",
+          "Abbott, T.\u2009D.",
           "Abraham, S.",
           "Acernese, F.",
           "Ackley, K.",
           "Adams, A.",
           "Adams, C.",
-          "Adhikari, R. X."
+          "Adhikari, R.\u2009X."
         ],
         "year": 2021,
         "container": "Physical Review D"
@@ -6502,8 +6502,8 @@
           "Amsler, C.",
           "Gutsche, T.",
           "Hanhart, C.",
-          "Hernández-Rey, J. J.",
-          "Lourenço, C.",
+          "Hern\u00e1ndez-Rey, J.\u2009J.",
+          "Louren\u00e7o, C.",
           "Masoni, A.",
           "Mikhasenko, M."
         ],
@@ -6808,7 +6808,7 @@
           "Alexandru, A.",
           "Dong, S. J.",
           "Draper, T.",
-          "Horváth, I.",
+          "Horv\u00e1th, I.",
           "Lee, F. X.",
           "Liu, K. F.",
           "Mathur, N."
@@ -6836,7 +6836,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Search for proton decay via\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mi>p</mml:mi>\n                      <mml:mo stretchy=\"false\">→</mml:mo>\n                      <mml:mi>ν</mml:mi>\n                      <mml:msup>\n                        <mml:mi>K</mml:mi>\n                        <mml:mo>+</mml:mo>\n                      </mml:msup>\n                    </mml:math>\n                    using\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mrow>\n                        <mml:mn>260</mml:mn>\n                        <mml:mtext> </mml:mtext>\n                        <mml:mtext> </mml:mtext>\n                        <mml:mi>kiloton</mml:mi>\n                        <mml:mo>·</mml:mo>\n                        <mml:mi>year</mml:mi>\n                      </mml:mrow>\n                    </mml:math>\n                    data of Super-Kamiokande",
+        "title": "Search for proton decay via\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mi>p</mml:mi>\n                      <mml:mo stretchy=\"false\">\u2192</mml:mo>\n                      <mml:mi>\u03bd</mml:mi>\n                      <mml:msup>\n                        <mml:mi>K</mml:mi>\n                        <mml:mo>+</mml:mo>\n                      </mml:msup>\n                    </mml:math>\n                    using\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mrow>\n                        <mml:mn>260</mml:mn>\n                        <mml:mtext>\u2009</mml:mtext>\n                        <mml:mtext>\u2009</mml:mtext>\n                        <mml:mi>kiloton</mml:mi>\n                        <mml:mo>\u00b7</mml:mo>\n                        <mml:mi>year</mml:mi>\n                      </mml:mrow>\n                    </mml:math>\n                    data of Super-Kamiokande",
         "authors": [
           "Abe, K.",
           "Hayato, Y.",
@@ -6900,7 +6900,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Muon\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mi>g</mml:mi>\n                      <mml:mo>−</mml:mo>\n                      <mml:mn>2</mml:mn>\n                    </mml:math>\n                    and\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mi>α</mml:mi>\n                      <mml:mo stretchy=\"false\">(</mml:mo>\n                      <mml:msubsup>\n                        <mml:mi>M</mml:mi>\n                        <mml:mi>Z</mml:mi>\n                        <mml:mn>2</mml:mn>\n                      </mml:msubsup>\n                      <mml:mo stretchy=\"false\">)</mml:mo>\n                    </mml:math>\n                    : A new data-based analysis",
+        "title": "Muon\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mi>g</mml:mi>\n                      <mml:mo>\u2212</mml:mo>\n                      <mml:mn>2</mml:mn>\n                    </mml:math>\n                    and\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mi>\u03b1</mml:mi>\n                      <mml:mo stretchy=\"false\">(</mml:mo>\n                      <mml:msubsup>\n                        <mml:mi>M</mml:mi>\n                        <mml:mi>Z</mml:mi>\n                        <mml:mn>2</mml:mn>\n                      </mml:msubsup>\n                      <mml:mo stretchy=\"false\">)</mml:mo>\n                    </mml:math>\n                    : A new data-based analysis",
         "authors": [
           "Keshavarzi, Alexander",
           "Nomura, Daisuke",
@@ -7018,7 +7018,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Precision Measurement of the Hydrogen\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mn>1</mml:mn>\n                      <mml:mi>S</mml:mi>\n                      <mml:mtext mathvariant=\"normal\">−</mml:mtext>\n                      <mml:mn>2</mml:mn>\n                      <mml:mi>S</mml:mi>\n                    </mml:math>\n                    Frequency via a 920-km Fiber Link",
+        "title": "Precision Measurement of the Hydrogen\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mn>1</mml:mn>\n                      <mml:mi>S</mml:mi>\n                      <mml:mtext mathvariant=\"normal\">\u2212</mml:mtext>\n                      <mml:mn>2</mml:mn>\n                      <mml:mi>S</mml:mi>\n                    </mml:math>\n                    Frequency via a 920-km Fiber Link",
         "authors": [
           "Matveev, Arthur",
           "Parthey, Christian G.",
@@ -7088,10 +7088,10 @@
       "resolved": {
         "title": "Experimental Observation of the Role of Mutual Information in the Nonequilibrium Dynamics of a Maxwell Demon",
         "authors": [
-          "Koski, J. V.",
-          "Maisi, V. F.",
+          "Koski, J.\u2009V.",
+          "Maisi, V.\u2009F.",
           "Sagawa, T.",
-          "Pekola, J. P."
+          "Pekola, J.\u2009P."
         ],
         "year": 2014,
         "container": "Physical Review Letters"
@@ -7120,10 +7120,10 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "High-Precision Test of Landauer’s Principle in a Feedback Trap",
+        "title": "High-Precision Test of Landauer\u2019s Principle in a Feedback Trap",
         "authors": [
           "Jun, Yonggun",
-          "Gavrilov, Momčilo",
+          "Gavrilov, Mom\u010dilo",
           "Bechhoefer, John"
         ],
         "year": 2014,
@@ -7153,11 +7153,11 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Significant-Loophole-Free Test of Bell’s Theorem with Entangled Photons",
+        "title": "Significant-Loophole-Free Test of Bell\u2019s Theorem with Entangled Photons",
         "authors": [
           "Giustina, Marissa",
-          "Versteegh, Marijn A. M.",
-          "Wengerowsky, Sören",
+          "Versteegh, Marijn A.\u2009M.",
+          "Wengerowsky, S\u00f6ren",
           "Handsteiner, Johannes",
           "Hochrainer, Armin",
           "Phelan, Kevin",
@@ -7227,10 +7227,10 @@
       "resolved": {
         "title": "Observation of Gravitational Waves from a Binary Black Hole Merger",
         "authors": [
-          "Abbott, B. P.",
+          "Abbott, B.\u2009P.",
           "Abbott, R.",
-          "Abbott, T. D.",
-          "Abernathy, M. R.",
+          "Abbott, T.\u2009D.",
+          "Abernathy, M.\u2009R.",
           "Acernese, F.",
           "Ackley, K.",
           "Adams, C.",
@@ -7357,9 +7357,9 @@
       "resolved": {
         "title": "GW170817: Observation of Gravitational Waves from a Binary Neutron Star Inspiral",
         "authors": [
-          "Abbott, B. P.",
+          "Abbott, B.\u2009P.",
           "Abbott, R.",
-          "Abbott, T. D.",
+          "Abbott, T.\u2009D.",
           "Acernese, F.",
           "Ackley, K.",
           "Adams, C.",
@@ -7395,7 +7395,7 @@
           "Mazumdar, Anupam",
           "Morley, Gavin W.",
           "Ulbricht, Hendrik",
-          "Toroš, Marko",
+          "Toro\u0161, Marko",
           "Paternostro, Mauro",
           "Geraci, Andrew A.",
           "Barker, Peter F."
@@ -7454,14 +7454,14 @@
       "resolved": {
         "title": "Single-Atom Demonstration of the Quantum Landauer Principle",
         "authors": [
-          "Yan, L. L.",
-          "Xiong, T. P.",
+          "Yan, L.\u2009L.",
+          "Xiong, T.\u2009P.",
           "Rehan, K.",
           "Zhou, F.",
-          "Liang, D. F.",
+          "Liang, D.\u2009F.",
           "Chen, L.",
-          "Zhang, J. Q.",
-          "Yang, W. L."
+          "Zhang, J.\u2009Q.",
+          "Yang, W.\u2009L."
         ],
         "year": 2018,
         "container": "Physical Review Letters"
@@ -7547,7 +7547,7 @@
       "resolved": {
         "title": "Measurement of the Weak Axial-Vector Coupling Constant in the Decay of Free Neutrons Using a Pulsed Cold Neutron Beam",
         "authors": [
-          "Märkisch, B.",
+          "M\u00e4rkisch, B.",
           "Mest, H.",
           "Saul, H.",
           "Wang, X.",
@@ -7579,9 +7579,9 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Information and Thermodynamics: Fast and Precise Approach to Landauer’s Bound in an Underdamped Micromechanical Oscillator",
+        "title": "Information and Thermodynamics: Fast and Precise Approach to Landauer\u2019s Bound in an Underdamped Micromechanical Oscillator",
         "authors": [
-          "Dago, Salambô",
+          "Dago, Salamb\u00f4",
           "Pereda, Jorge",
           "Barros, Nicolas",
           "Ciliberto, Sergio",
@@ -7610,16 +7610,16 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-14T07:49:25Z",
       "resolved": {
-        "title": "Improved Neutron Lifetime Measurement with\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mrow>\n                        <mml:mi>UCN</mml:mi>\n                        <mml:mi>τ</mml:mi>\n                      </mml:mrow>\n                    </mml:math>",
+        "title": "Improved Neutron Lifetime Measurement with\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mrow>\n                        <mml:mi>UCN</mml:mi>\n                        <mml:mi>\u03c4</mml:mi>\n                      </mml:mrow>\n                    </mml:math>",
         "authors": [
-          "Gonzalez, F. M.",
-          "Fries, E. M.",
+          "Gonzalez, F.\u2009M.",
+          "Fries, E.\u2009M.",
           "Cude-Woods, C.",
           "Bailey, T.",
           "Blatnik, M.",
-          "Broussard, L. J.",
-          "Callahan, N. B.",
-          "Choi, J. H."
+          "Broussard, L.\u2009J.",
+          "Callahan, N.\u2009B.",
+          "Choi, J.\u2009H."
         ],
         "year": 2021,
         "container": "Physical Review Letters"
@@ -7681,8 +7681,8 @@
         "title": "Measurement of the Electron Magnetic Moment",
         "authors": [
           "Fan, X.",
-          "Myers, T. G.",
-          "Sukra, B. A. D.",
+          "Myers, T.\u2009G.",
+          "Sukra, B.\u2009A.\u2009D.",
           "Gabrielse, G."
         ],
         "year": 2023,
@@ -7708,14 +7708,14 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Measurement of the Positive Muon Anomalous Magnetic Moment to 0.20 ppm",
+        "title": "Measurement of the Positive Muon Anomalous Magnetic Moment to 0.20\u00a0ppm",
         "authors": [
-          "Aguillard, D. P.",
+          "Aguillard, D.\u2009P.",
           "Albahri, T.",
           "Allspach, D.",
           "Anisenkov, A.",
           "Badgley, K.",
-          "Baeßler, S.",
+          "Bae\u00dfler, S.",
           "Bailey, I.",
           "Bailey, L."
         ],
@@ -7742,15 +7742,15 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Determination of Spin-Parity Quantum Numbers of\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mrow>\n                        <mml:mi>X</mml:mi>\n                        <mml:mo stretchy=\"false\">(</mml:mo>\n                        <mml:mn>2370</mml:mn>\n                        <mml:mo stretchy=\"false\">)</mml:mo>\n                      </mml:mrow>\n                    </mml:math>\n                    as\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:msup>\n                        <mml:mn>0</mml:mn>\n                        <mml:mrow>\n                          <mml:mo>−</mml:mo>\n                          <mml:mo>+</mml:mo>\n                        </mml:mrow>\n                      </mml:msup>\n                    </mml:math>\n                    from\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mrow>\n                        <mml:mi>J</mml:mi>\n                        <mml:mo>/</mml:mo>\n                        <mml:mi>ψ</mml:mi>\n                        <mml:mo stretchy=\"false\">→</mml:mo>\n                        <mml:mi>γ</mml:mi>\n                        <mml:msubsup>\n                          <mml:mrow>\n                            <mml:mi>K</mml:mi>\n                          </mml:mrow>\n                          <mml:mrow>\n                            <mml:mi>S</mml:mi>\n                          </mml:mrow>\n                          <mml:mrow>\n                            <mml:mn>0</mml:mn>\n                          </mml:mrow>\n                        </mml:msubsup>\n                        <mml:msubsup>\n                          <mml:mrow>\n                            <mml:mi>K</mml:mi>\n                          </mml:mrow>\n                          <mml:mrow>\n                            <mml:mi>S</mml:mi>\n                          </mml:mrow>\n                          <mml:mrow>\n                            <mml:mn>0</mml:mn>\n                          </mml:mrow>\n                        </mml:msubsup>\n                        <mml:msup>\n                          <mml:mrow>\n                            <mml:mi>η</mml:mi>\n                          </mml:mrow>\n                          <mml:mrow>\n                            <mml:mo>′</mml:mo>\n                          </mml:mrow>\n                        </mml:msup>\n                      </mml:mrow>\n                    </mml:math>",
+        "title": "Determination of Spin-Parity Quantum Numbers of\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mrow>\n                        <mml:mi>X</mml:mi>\n                        <mml:mo stretchy=\"false\">(</mml:mo>\n                        <mml:mn>2370</mml:mn>\n                        <mml:mo stretchy=\"false\">)</mml:mo>\n                      </mml:mrow>\n                    </mml:math>\n                    as\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:msup>\n                        <mml:mn>0</mml:mn>\n                        <mml:mrow>\n                          <mml:mo>\u2212</mml:mo>\n                          <mml:mo>+</mml:mo>\n                        </mml:mrow>\n                      </mml:msup>\n                    </mml:math>\n                    from\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mrow>\n                        <mml:mi>J</mml:mi>\n                        <mml:mo>/</mml:mo>\n                        <mml:mi>\u03c8</mml:mi>\n                        <mml:mo stretchy=\"false\">\u2192</mml:mo>\n                        <mml:mi>\u03b3</mml:mi>\n                        <mml:msubsup>\n                          <mml:mrow>\n                            <mml:mi>K</mml:mi>\n                          </mml:mrow>\n                          <mml:mrow>\n                            <mml:mi>S</mml:mi>\n                          </mml:mrow>\n                          <mml:mrow>\n                            <mml:mn>0</mml:mn>\n                          </mml:mrow>\n                        </mml:msubsup>\n                        <mml:msubsup>\n                          <mml:mrow>\n                            <mml:mi>K</mml:mi>\n                          </mml:mrow>\n                          <mml:mrow>\n                            <mml:mi>S</mml:mi>\n                          </mml:mrow>\n                          <mml:mrow>\n                            <mml:mn>0</mml:mn>\n                          </mml:mrow>\n                        </mml:msubsup>\n                        <mml:msup>\n                          <mml:mrow>\n                            <mml:mi>\u03b7</mml:mi>\n                          </mml:mrow>\n                          <mml:mrow>\n                            <mml:mo>\u2032</mml:mo>\n                          </mml:mrow>\n                        </mml:msup>\n                      </mml:mrow>\n                    </mml:math>",
         "authors": [
           "Ablikim, M.",
-          "Achasov, M. N.",
+          "Achasov, M.\u2009N.",
           "Adlarson, P.",
-          "Ai, X. C.",
+          "Ai, X.\u2009C.",
           "Aliberti, R.",
           "Amoroso, A.",
-          "An, M. R.",
+          "An, M.\u2009R.",
           "An, Q."
         ],
         "year": 2024,
@@ -7810,12 +7810,12 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Combination of Measurements of the Top Quark Mass from Data Collected by the ATLAS and CMS Experiments at\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:msqrt>\n                        <mml:mi>s</mml:mi>\n                      </mml:msqrt>\n                      <mml:mo>=</mml:mo>\n                      <mml:mn>7</mml:mn>\n                    </mml:math>\n                    and 8 TeV",
+        "title": "Combination of Measurements of the Top Quark Mass from Data Collected by the ATLAS and CMS Experiments at\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:msqrt>\n                        <mml:mi>s</mml:mi>\n                      </mml:msqrt>\n                      <mml:mo>=</mml:mo>\n                      <mml:mn>7</mml:mn>\n                    </mml:math>\n                    and 8\u00a0TeV",
         "authors": [
           "Hayrapetyan, A.",
           "Tumasyan, A.",
           "Adam, W.",
-          "Andrejkovic, J. W.",
+          "Andrejkovic, J.\u2009W.",
           "Bergauer, T.",
           "Chatterjee, S.",
           "Damanakis, K.",
@@ -7849,11 +7849,11 @@
           "Cao, Zhen",
           "Aharonian, F.",
           "Axikegu",
-          "Bai, Y. X.",
-          "Bao, Y. W.",
+          "Bai, Y.\u2009X.",
+          "Bao, Y.\u2009W.",
           "Bastieri, D.",
-          "Bi, X. J.",
-          "Bi, Y. J."
+          "Bi, X.\u2009J.",
+          "Bi, Y.\u2009J."
         ],
         "year": 2024,
         "container": "Physical Review Letters"
@@ -8113,7 +8113,7 @@
         "authors": [
           "Aspect, Alain",
           "Dalibard, Jean",
-          "Roger, Gérard"
+          "Roger, G\u00e9rard"
         ],
         "year": 1982,
         "container": "Physical Review Letters"
@@ -8433,7 +8433,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Demonstration of the Casimir Force in the 0.6 to\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mn>6</mml:mn>\n                      <mml:mi/>\n                      <mml:mi>μ</mml:mi>\n                      <mml:mi>m</mml:mi>\n                    </mml:math>\n                    Range",
+        "title": "Demonstration of the Casimir Force in the 0.6 to\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mn>6</mml:mn>\n                      <mml:mi/>\n                      <mml:mi>\u03bc</mml:mi>\n                      <mml:mi>m</mml:mi>\n                    </mml:math>\n                    Range",
         "authors": [
           "Lamoreaux, S. K."
         ],
@@ -8491,14 +8491,14 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Measurement of the<mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mml:mn>1</mml:mn><mml:mi mathvariant=\"italic\">s</mml:mi><mml:mi>−</mml:mi><mml:mn>2</mml:mn><mml:mi mathvariant=\"italic\">s</mml:mi></mml:math>Energy Interval in Muonium",
+        "title": "Measurement of the<mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mml:mn>1</mml:mn><mml:mi mathvariant=\"italic\">s</mml:mi><mml:mi>\u2212</mml:mi><mml:mn>2</mml:mn><mml:mi mathvariant=\"italic\">s</mml:mi></mml:math>Energy Interval in Muonium",
         "authors": [
           "Meyer, V.",
           "Bagayev, S. N.",
           "Baird, P. E. G.",
           "Bakule, P.",
           "Boshier, M. G.",
-          "Breitrück, A.",
+          "Breitr\u00fcck, A.",
           "Cornish, S. L.",
           "Dychkov, S."
         ],
@@ -8563,7 +8563,7 @@
           "Beveratos, Alexios",
           "Brouri, Rosa",
           "Gacoin, Thierry",
-          "Villing, André",
+          "Villing, Andr\u00e9",
           "Poizat, Jean-Philippe",
           "Grangier, Philippe"
         ],
@@ -8620,7 +8620,7 @@
         "title": "Measurement of the Casimir Force between Dissimilar Metals",
         "authors": [
           "Decca, R. S.",
-          "López, D.",
+          "L\u00f3pez, D.",
           "Fischbach, E.",
           "Krause, D. E."
         ],
@@ -8679,13 +8679,13 @@
         "title": "GWTC-3: Compact Binary Coalescences Observed by LIGO and Virgo during the Second Part of the Third Observing Run",
         "authors": [
           "Abbott, R.",
-          "Abbott, T. D.",
+          "Abbott, T.\u2009D.",
           "Acernese, F.",
           "Ackley, K.",
           "Adams, C.",
           "Adhikari, N.",
-          "Adhikari, R. X.",
-          "Adya, V. B."
+          "Adhikari, R.\u2009X.",
+          "Adya, V.\u2009B."
         ],
         "year": 2023,
         "container": "Physical Review X"
@@ -8896,7 +8896,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Experimental test of Landauer’s principle in single-bit operations on nanomagnetic memory bits",
+        "title": "Experimental test of Landauer\u2019s principle in single-bit operations on nanomagnetic memory bits",
         "authors": [
           "Hong, Jeongmin",
           "Lambson, Brian",
@@ -8983,7 +8983,7 @@
       "resolved": {
         "title": "Experimental Quantum Cloning of Single Photons",
         "authors": [
-          "Lamas-Linares, Antı́a",
+          "Lamas-Linares, Ant\u0131\u0301a",
           "Simon, Christoph",
           "Howell, John C.",
           "Bouwmeester, Dik"
@@ -9105,11 +9105,11 @@
         "title": "Proton Structure from the Measurement of 2S-2P Transition Frequencies of Muonic Hydrogen",
         "authors": [
           "Antognini, Aldo",
-          "Nez, François",
+          "Nez, Fran\u00e7ois",
           "Schuhmann, Karsten",
           "Amaro, Fernando D.",
-          "Biraben, François",
-          "Cardoso, João M. R.",
+          "Biraben, Fran\u00e7ois",
+          "Cardoso, Jo\u00e3o M. R.",
           "Covita, Daniel S.",
           "Dax, Andreas"
         ],
@@ -9176,7 +9176,7 @@
           "Yu, Chenghui",
           "Zhong, Weicheng",
           "Estey, Brian",
-          "Müller, Holger"
+          "M\u00fcller, Holger"
         ],
         "year": 2018,
         "container": "Science"
@@ -9209,7 +9209,7 @@
           "Maisenbacher, Lothar",
           "Wirthl, Vitaly",
           "Pohl, Randolf",
-          "Hänsch, Theodor W.",
+          "H\u00e4nsch, Theodor W.",
           "Udem, Thomas"
         ],
         "year": 2020,
@@ -9237,7 +9237,7 @@
       "resolved": {
         "title": "High-precision measurement of the\n                    <i>W</i>\n                    boson mass with the CDF II detector",
         "authors": [
-          "CDF Collaboration†‡",
+          "CDF Collaboration\u2020\u2021",
           "Aaltonen, T.",
           "Amerio, S.",
           "Amidei, D.",
@@ -9271,12 +9271,12 @@
       "resolved": {
         "title": "Direct neutrino-mass measurement based on 259 days of KATRIN data",
         "authors": [
-          "KATRIN Collaboration†",
+          "KATRIN Collaboration\u2020",
           "Aker, Max",
           "Batzler, Dominic",
           "Beglarian, Armen",
           "Behrens, Jan",
-          "Beisenkötter, Justus",
+          "Beisenk\u00f6tter, Justus",
           "Biassoni, Matteo",
           "Bieringer, Benedikt"
         ],
@@ -9332,7 +9332,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "THE SPECIFIC HEAT OF COPPER FROM 20° TO 300 deg;K",
+        "title": "THE SPECIFIC HEAT OF COPPER FROM 20\u00b0 TO 300 deg;K",
         "authors": [
           "Martin, Douglas L."
         ],
@@ -9359,7 +9359,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Measurement of the inclusive 3-jet production differential cross section in proton–proton collisions at 7 TeV and determination of the strong coupling constant in the TeV range",
+        "title": "Measurement of the inclusive 3-jet production differential cross section in proton\u2013proton collisions at 7 TeV\u00a0and determination of the strong coupling constant in the TeV\u00a0range",
         "authors": [
           "Khachatryan, V.",
           "Sirunyan, A. M.",
@@ -9367,7 +9367,7 @@
           "Adam, W.",
           "Bergauer, T.",
           "Dragicevic, M.",
-          "Erö, J.",
+          "Er\u00f6, J.",
           "Fabjan, C."
         ],
         "year": 2015,
@@ -9630,7 +9630,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "checked_at_utc": "2026-12-14T10:27:30Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -9682,7 +9682,7 @@
         "title": "Game-Theoretic Statistics and Safe Anytime-Valid Inference",
         "authors": [
           "Ramdas, Aaditya",
-          "Grünwald, Peter",
+          "Gr\u00fcnwald, Peter",
           "Vovk, Vladimir",
           "Shafer, Glenn"
         ],
@@ -9850,7 +9850,7 @@
       "resolved": {
         "title": "Positional Information, Positional Error, and Readout Precision in Morphogenesis: A Mathematical Framework",
         "authors": [
-          "Tkačik, Gašper",
+          "Tka\u010dik, Ga\u0161per",
           "Dubuis, Julien O",
           "Petkova, Mariela D",
           "Gregor, Thomas"
@@ -9887,7 +9887,7 @@
           "Tatlock, Zachary"
         ],
         "year": 2019,
-        "container": "Foundations and Trends® in Programming Languages"
+        "container": "Foundations and Trends\u00ae in Programming Languages"
       },
       "semantic_match": true,
       "notes": ""
@@ -10090,16 +10090,16 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "NOMINAL VALUES FOR SELECTED SOLAR AND PLANETARY QUANTITIES: IAU 2015 RESOLUTION B3\n                    <sup>*</sup>\n                    <sup>†</sup>",
+        "title": "NOMINAL VALUES FOR SELECTED SOLAR AND PLANETARY QUANTITIES: IAU 2015 RESOLUTION B3\n                    <sup>*</sup>\n                    <sup>\u2020</sup>",
         "authors": [
-          "Prša, Andrej",
+          "Pr\u0161a, Andrej",
           "Harmanec, Petr",
           "Torres, Guillermo",
           "Mamajek, Eric",
           "Asplund, Martin",
           "Capitaine, Nicole",
-          "Christensen-Dalsgaard, Jørgen",
-          "Depagne, Éric"
+          "Christensen-Dalsgaard, J\u00f8rgen",
+          "Depagne, \u00c9ric"
         ],
         "year": 2016,
         "container": "The Astronomical Journal"
@@ -10152,7 +10152,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Precession of Mercury’s Perihelion from Ranging to the MESSENGER Spacecraft",
+        "title": "Precession of Mercury\u2019s Perihelion from Ranging to the MESSENGER Spacecraft",
         "authors": [
           "Park, Ryan S.",
           "Folkner, William M.",
@@ -10287,7 +10287,7 @@
       "provider": "crossref",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "A Comprehensive Measurement of the Local Value of the Hubble Constant with 1 km s\n                    <sup>−1</sup>\n                    Mpc\n                    <sup>−1</sup>\n                    Uncertainty from the Hubble Space Telescope and the SH0ES Team",
+        "title": "A Comprehensive Measurement of the Local Value of the Hubble Constant with 1 km s\n                    <sup>\u22121</sup>\n                    Mpc\n                    <sup>\u22121</sup>\n                    Uncertainty from the Hubble Space Telescope and the SH0ES Team",
         "authors": [
           "Riess, Adam G.",
           "Yuan, Wenlong",
@@ -10364,7 +10364,7 @@
           "Archibald, Anne M.",
           "Arzoumanian, Zaven",
           "Baker, Paul T.",
-          "Bécsy, Bence",
+          "B\u00e9csy, Bence",
           "Blecha, Laura",
           "Brazier, Adam"
         ],
@@ -10421,7 +10421,7 @@
         "title": "Constructor Theory as Process Theory",
         "authors": [
           "Gogioso, Stefano",
-          "Wang-Maścianica, Vincent",
+          "Wang-Ma\u015bcianica, Vincent",
           "Waseem, Muhammad Hamza",
           "Scandolo, Carlo Maria",
           "Coecke, Bob"
@@ -10719,7 +10719,7 @@
       "provider": "arxiv_atom_via_doi",
       "checked_at_utc": "2026-12-14T07:49:25Z",
       "resolved": {
-        "title": "The Atacama Cosmology Telescope: DR6 Power Spectra, Likelihoods and $Λ$CDM Parameters",
+        "title": "The Atacama Cosmology Telescope: DR6 Power Spectra, Likelihoods and $\u039b$CDM Parameters",
         "authors": [
           "Thibaut Louis",
           "Adrien La Posta",
@@ -10790,7 +10790,7 @@
         "title": "KiDS-Legacy: Cosmological constraints from cosmic shear with the complete Kilo-Degree Survey",
         "authors": [
           "Angus H. Wright",
-          "Benjamin Stölzner",
+          "Benjamin St\u00f6lzner",
           "Marika Asgari",
           "Maciej Bilicki",
           "Benjamin Giblin",
@@ -10893,7 +10893,7 @@
           "Mario Carneiro",
           "Floris van Doorn",
           "Martin Dvorak",
-          "Andrés Goens"
+          "Andr\u00e9s Goens"
         ],
         "year": 2025,
         "container": "arXiv"
@@ -11021,6 +11021,176 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.5281/zenodo.14641262": {
+      "canonical_key": "doi:10.5281/zenodo.14641262",
+      "kind": "doi",
+      "identifier": "10.5281/zenodo.14641262",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/RawData/QpuShotCert.lean"
+      ],
+      "source_sha256": "984ec379768090bfa742e3e71aad178eb8da823c78c660c0ec1df301035163b9",
+      "status": "verified",
+      "retracted": false,
+      "provider": "datacite",
+      "checked_at_utc": "2026-12-14T10:28:32Z",
+      "resolved": {
+        "title": "Sample of Aquila data",
+        "authors": [
+          "Meurice, Yannick"
+        ],
+        "year": 2025,
+        "container": "Zenodo"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi_datacite"
+    },
+    "doi:10.5281/zenodo.17817109": {
+      "canonical_key": "doi:10.5281/zenodo.17817109",
+      "kind": "doi",
+      "identifier": "10.5281/zenodo.17817109",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/RawData/QpuShotCert.lean"
+      ],
+      "source_sha256": "685ead74fbb2247ff38ced61b6e08034832231e7964735f811abd0216e5b34a2",
+      "status": "verified",
+      "retracted": false,
+      "provider": "datacite",
+      "checked_at_utc": "2026-12-14T10:28:32Z",
+      "resolved": {
+        "title": "Fermionic dynamics on a trapped-ion quantum computer beyond exact classical simulation",
+        "authors": [
+          "Phasecraft (United Kingdom)",
+          "Phasecraft Inc. (United States)",
+          "Flynn, Brian",
+          "Montanaro, Ashley",
+          "Bosse, Jan Lukas"
+        ],
+        "year": 2025,
+        "container": "Zenodo"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi_datacite"
+    },
+    "doi:10.5281/zenodo.20768087": {
+      "canonical_key": "doi:10.5281/zenodo.20768087",
+      "kind": "doi",
+      "identifier": "10.5281/zenodo.20768087",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/RawData/QpuShotCert.lean"
+      ],
+      "source_sha256": "e07b99e41c44d77333fdd351415890969fea2af5584db5f569ac54d274d4f8cd",
+      "status": "verified",
+      "retracted": false,
+      "provider": "datacite",
+      "checked_at_utc": "2026-12-14T10:28:32Z",
+      "resolved": {
+        "title": "Calibration-Conditioned FiLM Decoders for Low-Latency Decoding of Quantum Error Correction Evaluated on IBM Repetition-Code Experiments - Datasets",
+        "authors": [
+          "Stein, Samuel"
+        ],
+        "year": 2026,
+        "container": "Zenodo"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi_datacite"
+    },
+    "doi:10.5281/zenodo.23339851": {
+      "canonical_key": "doi:10.5281/zenodo.23339851",
+      "kind": "doi",
+      "identifier": "10.5281/zenodo.23339851",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/RawData/QpuShotCert.lean"
+      ],
+      "source_sha256": "f31aa40b22d484451d1615e57e981a88f517b824278b6629899ce36dd5786b15",
+      "status": "verified",
+      "retracted": false,
+      "provider": "datacite",
+      "checked_at_utc": "2026-12-14T10:28:32Z",
+      "resolved": {
+        "title": "Data and code for \"Geometric heat pumping on a quantum processor\"",
+        "authors": [
+          "Caselli, Ger\u00f3nimo J.",
+          "Manuel, Luis",
+          "Arrachea, Liliana",
+          "Cornaglia, Pablo Sebasti\u00e1n"
+        ],
+        "year": 2026,
+        "container": "Zenodo"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi_datacite"
+    },
+    "doi:10.5281/zenodo.23683180": {
+      "canonical_key": "doi:10.5281/zenodo.23683180",
+      "kind": "doi",
+      "identifier": "10.5281/zenodo.23683180",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/RawData/QpuShotCert.lean"
+      ],
+      "source_sha256": "f645dc6a435291e7dd62c042e0974ae5099759a5d8c42b0c727470ea976dac9f",
+      "status": "verified",
+      "retracted": false,
+      "provider": "datacite",
+      "checked_at_utc": "2026-12-14T10:28:32Z",
+      "resolved": {
+        "title": "Quantum Cooling by Classical Shadows",
+        "authors": [
+          "Wang, Xuepeng",
+          "Chowdhury, Debanjan"
+        ],
+        "year": 2026,
+        "container": "Zenodo"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi_datacite"
+    },
+    "doi:10.5281/zenodo.24031814": {
+      "canonical_key": "doi:10.5281/zenodo.24031814",
+      "kind": "doi",
+      "identifier": "10.5281/zenodo.24031814",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/RawData/QpuShotCert.lean"
+      ],
+      "source_sha256": "dfc4ae86a6ab4f7130d86bc9a2c1ef1531457203102a7b2c17a795eb828d9c2b",
+      "status": "verified",
+      "retracted": false,
+      "provider": "datacite",
+      "checked_at_utc": "2026-12-14T10:28:32Z",
+      "resolved": {
+        "title": "OSIRIS Unified Quantum Hardware Evidence Package v2.0: Multi-Qubit Hayden-Preskill Capacity Bound, Staggered Dynamical Decoupling, and SYS-021 Cryptographic Ledger",
+        "authors": [
+          "Davis, Devin Phillip"
+        ],
+        "year": 2026,
+        "container": "Zenodo"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi_datacite"
+    },
     "manual:AxiomMathStacks2026": {
       "canonical_key": "manual:AxiomMathStacks2026",
       "kind": "manual",
@@ -11146,7 +11316,7 @@
       "provider": "manual_exemption",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "bochner: Bochner–Minlos Theorem in Lean 4",
+        "title": "bochner: Bochner\u2013Minlos Theorem in Lean 4",
         "authors": [
           "Douglas, Michael R."
         ],
@@ -11227,7 +11397,7 @@
       "provider": "manual_exemption",
       "checked_at_utc": "2026-12-06T08:21:32Z",
       "resolved": {
-        "title": "Quantum Yang–Mills Theory",
+        "title": "Quantum Yang\u2013Mills Theory",
         "authors": [
           "Jaffe, Arthur and Witten, Edward"
         ],

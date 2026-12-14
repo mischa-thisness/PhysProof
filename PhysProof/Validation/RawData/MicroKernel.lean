@@ -1,6 +1,6 @@
 import Init
 
-/-! Raw-Data E4 Micro-Kernel — Init-only DyadicLBInt, setting-conditional finite-tree Ville, biased Elkouss-Wehner binomial tail, and Hensen 2015 Fig. 4a witness. -/
+/-! Raw-Data E4 Micro-Kernel — Init-only DyadicLBInt (64/128-bit), setting-conditional finite-tree Ville (CHSH and 16-state Bell), biased Elkouss-Wehner tail, and Hensen 2015 Fig. 4a witness. -/
 
 namespace PhysProof.Validation.RawData.MicroKernel
 
@@ -1393,5 +1393,894 @@ theorem fastPow2_exp16384_benchmark :
     DyadicLBInt.le ⟨fastPow 10 4950, 0⟩ ⟨1000000000000000000, 16384⟩ ∧
     DyadicLBInt.le ⟨8, 0⟩ ⟨fastPow 10 4933, -16384⟩ :=
   ⟨Nat.le_of_ble_eq_true rfl, Nat.le_of_ble_eq_true rfl⟩
+
+def DyadicLBInt.normalize128Hi (d : DyadicLBInt) : DyadicLBInt :=
+  match Nat.ble (fastPow2 240) d.mant with
+  | true =>
+    match Nat.ble (fastPow2 272) d.mant with
+    | true => shiftDown d 144
+    | false =>
+      match Nat.ble (fastPow2 256) d.mant with
+      | true => shiftDown d 128
+      | false => shiftDown d 112
+  | false =>
+    match Nat.ble (fastPow2 224) d.mant with
+    | true => shiftDown d 96
+    | false => shiftDown d 80
+
+theorem DyadicLBInt.normalize128Hi_le (d : DyadicLBInt) :
+    DyadicLBInt.le (normalize128Hi d) d := by
+  unfold normalize128Hi
+  cases Nat.ble (fastPow2 240) d.mant
+  · cases Nat.ble (fastPow2 224) d.mant
+    · exact shiftDown_le d 80
+    · exact shiftDown_le d 96
+  · cases Nat.ble (fastPow2 272) d.mant
+    · cases Nat.ble (fastPow2 256) d.mant
+      · exact shiftDown_le d 112
+      · exact shiftDown_le d 128
+    · exact shiftDown_le d 144
+
+def DyadicLBInt.normalize128Lo (d : DyadicLBInt) : DyadicLBInt :=
+  match Nat.ble (fastPow2 176) d.mant with
+  | true =>
+    match Nat.ble (fastPow2 192) d.mant with
+    | true => shiftDown d 64
+    | false => shiftDown d 48
+  | false =>
+    match Nat.ble (fastPow2 160) d.mant with
+    | true => shiftDown d 32
+    | false =>
+      match Nat.ble (fastPow2 144) d.mant with
+      | true => shiftDown d 16
+      | false => d
+
+theorem DyadicLBInt.normalize128Lo_le (d : DyadicLBInt) :
+    DyadicLBInt.le (normalize128Lo d) d := by
+  unfold normalize128Lo
+  cases Nat.ble (fastPow2 176) d.mant
+  · cases Nat.ble (fastPow2 160) d.mant
+    · cases Nat.ble (fastPow2 144) d.mant
+      · exact le_refl d
+      · exact shiftDown_le d 16
+    · exact shiftDown_le d 32
+  · cases Nat.ble (fastPow2 192) d.mant
+    · exact shiftDown_le d 48
+    · exact shiftDown_le d 64
+
+def DyadicLBInt.normalize128 (d : DyadicLBInt) : DyadicLBInt :=
+  match Nat.ble (fastPow2 208) d.mant with
+  | true => normalize128Hi d
+  | false => normalize128Lo d
+
+theorem DyadicLBInt.normalize128_le (d : DyadicLBInt) :
+    DyadicLBInt.le (normalize128 d) d := by
+  unfold normalize128
+  cases Nat.ble (fastPow2 208) d.mant
+  · exact normalize128Lo_le d
+  · exact normalize128Hi_le d
+
+def DyadicLBInt.mulLB128 (a b : DyadicLBInt) : DyadicLBInt :=
+  normalize128 (mulExact a b)
+
+theorem DyadicLBInt.mulLB128_le (a b : DyadicLBInt) :
+    DyadicLBInt.le (mulLB128 a b) (mulExact a b) :=
+  normalize128_le (mulExact a b)
+
+def DyadicLBInt.powLB32Go : Nat → DyadicLBInt → DyadicLBInt → Nat → DyadicLBInt
+  | 0, acc, _, _ => acc
+  | fuel + 1, acc, base, n =>
+    match n with
+    | 0 => acc
+    | _ =>
+      let acc' := match n % 2 with | 1 => mulLB128 acc base | _ => acc
+      powLB32Go fuel acc' (mulLB128 base base) (n / 2)
+
+def DyadicLBInt.powLB32 (base : DyadicLBInt) (n : Nat) : DyadicLBInt :=
+  powLB32Go 32 ⟨1, 0⟩ base n
+
+theorem DyadicLBInt.powLB32Go_le :
+    ∀ (fuel : Nat) (acc base : DyadicLBInt) (n : Nat),
+      n < 2 ^ fuel →
+      DyadicLBInt.le (powLB32Go fuel acc base n) (mulExact acc (powExact base n))
+  | 0, acc, base, n, hlt => by
+    have hn0 : n = 0 := Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hlt)
+    rw [hn0]
+    exact mulExact_powExact_zero_eq acc base
+  | fuel + 1, acc, base, 0, _ =>
+    mulExact_powExact_zero_eq acc base
+  | fuel + 1, acc, base, n + 1, hlt => by
+    have hlt2 : n + 1 < 2 ^ fuel * 2 := by
+      rw [← Nat.pow_succ]
+      exact hlt
+    have hdiv_lt : (n + 1) / 2 < 2 ^ fuel :=
+      nat_div2_lt (by rw [Nat.mul_comm]; exact hlt2)
+    have hsq : DyadicLBInt.le (powExact (mulLB128 base base) ((n + 1) / 2))
+        (powExact base (2 * ((n + 1) / 2))) :=
+      le_trans (powExact_mono (mulLB128_le base base) ((n + 1) / 2))
+        (powExact_mulExact_sq_le base ((n + 1) / 2))
+    have hdm : 2 * ((n + 1) / 2) + (n + 1) % 2 = n + 1 := Nat.div_add_mod (n + 1) 2
+    have hmod_lt : (n + 1) % 2 < 2 := Nat.mod_lt (n + 1) (Nat.succ_pos 1)
+    change DyadicLBInt.le
+      (powLB32Go fuel (match (n + 1) % 2 with | 1 => mulLB128 acc base | _ => acc)
+        (mulLB128 base base) ((n + 1) / 2))
+      (mulExact acc (powExact base (n + 1)))
+    cases hm : (n + 1) % 2 with
+    | zero =>
+      have hn_eq : 2 * ((n + 1) / 2) = n + 1 := by
+        rw [hm, Nat.add_zero] at hdm
+        exact hdm
+      have hih := powLB32Go_le fuel acc (mulLB128 base base) ((n + 1) / 2) hdiv_lt
+      have hstep1 := le_trans hih (mulExact_mono (le_refl acc) hsq)
+      rw [hn_eq] at hstep1
+      exact hstep1
+    | succ k =>
+      cases k with
+      | zero =>
+        have hn_eq : 2 * ((n + 1) / 2) + 1 = n + 1 := by
+          rw [hm] at hdm
+          exact hdm
+        have hih := powLB32Go_le fuel (mulLB128 acc base) (mulLB128 base base) ((n + 1) / 2) hdiv_lt
+        have hstep1 := le_trans hih (mulExact_mono (mulLB128_le acc base) hsq)
+        have hstep2 := le_trans hstep1 (mulExact_assoc_pow_succ_le acc base (2 * ((n + 1) / 2)))
+        rw [hn_eq] at hstep2
+        exact hstep2
+      | succ j =>
+        rw [hm] at hmod_lt
+        have hbad := Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ hmod_lt)
+        exact False.elim (Nat.not_lt_zero j hbad)
+
+theorem DyadicLBInt.powLB32_le (base : DyadicLBInt) (n : Nat) (hn : n < 2 ^ 32) :
+    DyadicLBInt.le (powLB32 base n) (powExact base n) := by
+  have h := powLB32Go_le 32 ⟨1, 0⟩ base n hn
+  unfold DyadicLBInt.le at h ⊢
+  unfold mulExact at h
+  have h1 : 1 * (powExact base n).mant = (powExact base n).mant := Nat.one_mul _
+  have h2 : (0 : Int) + (powExact base n).exp = (powExact base n).exp := Int.zero_add _
+  rw [h1, h2] at h
+  exact h
+
+def DyadicLBInt.leRat (d : DyadicLBInt) (num den : Nat) : Prop :=
+  d.mant * pow2Num d.exp * den ≤ num * pow2Den d.exp
+
+theorem DyadicLBInt.leRat_of_le {a b : DyadicLBInt} {num den : Nat}
+    (hab : DyadicLBInt.le a b) (hb : b.leRat num den) : a.leRat num den := by
+  unfold DyadicLBInt.le at hab
+  unfold DyadicLBInt.leRat at hb ⊢
+  have h1 : (a.mant * pow2Num a.exp * den) * pow2Den b.exp ≤
+      (b.mant * pow2Num b.exp * den) * pow2Den a.exp := by
+    have hmul := Nat.mul_le_mul_right den hab
+    have hl : a.mant * pow2Num a.exp * pow2Den b.exp * den =
+        (a.mant * pow2Num a.exp * den) * pow2Den b.exp :=
+      nat_mul_rswap (a.mant * pow2Num a.exp) (pow2Den b.exp) den
+    have hr : b.mant * pow2Num b.exp * pow2Den a.exp * den =
+        (b.mant * pow2Num b.exp * den) * pow2Den a.exp :=
+      nat_mul_rswap (b.mant * pow2Num b.exp) (pow2Den a.exp) den
+    rw [hl, hr] at hmul
+    exact hmul
+  have h2 : (b.mant * pow2Num b.exp * den) * pow2Den a.exp ≤
+      (num * pow2Den a.exp) * pow2Den b.exp := by
+    have hmul := Nat.mul_le_mul_right (pow2Den a.exp) hb
+    have hr : num * pow2Den b.exp * pow2Den a.exp =
+        (num * pow2Den a.exp) * pow2Den b.exp :=
+      nat_mul_rswap num (pow2Den b.exp) (pow2Den a.exp)
+    rw [hr] at hmul
+    exact hmul
+  exact Nat.le_of_mul_le_mul_right (Nat.le_trans h1 h2) (pow2Den_pos b.exp)
+
+theorem DyadicLBInt.leRat_mulExact {a b : DyadicLBInt} {na da nb db : Nat}
+    (ha : a.leRat na da) (hb : b.leRat nb db) :
+    (mulExact a b).leRat (na * nb) (da * db) := by
+  unfold DyadicLBInt.leRat at ha hb ⊢
+  unfold mulExact
+  have hprod := Nat.mul_le_mul ha hb
+  have hscale := Nat.mul_le_mul_right (pow2Den (a.exp + b.exp)) hprod
+  have hadd := pow2_add_int a.exp b.exp
+  have hlhs :
+      (a.mant * pow2Num a.exp * da * (b.mant * pow2Num b.exp * db)) * pow2Den (a.exp + b.exp) =
+      (a.mant * b.mant * pow2Num (a.exp + b.exp) * (da * db)) *
+        (pow2Den a.exp * pow2Den b.exp) := by
+    have step1 :
+        a.mant * pow2Num a.exp * da * (b.mant * pow2Num b.exp * db) =
+        ((a.mant * b.mant) * (pow2Num a.exp * pow2Num b.exp)) * (da * db) := by
+      rw [nat_mul_interchange (a.mant * pow2Num a.exp) da (b.mant * pow2Num b.exp) db,
+          nat_mul_interchange a.mant (pow2Num a.exp) b.mant (pow2Num b.exp)]
+    rw [step1,
+        nat_mul_rswap ((a.mant * b.mant) * (pow2Num a.exp * pow2Num b.exp)) (da * db)
+          (pow2Den (a.exp + b.exp)),
+        Nat.mul_assoc (a.mant * b.mant) (pow2Num a.exp * pow2Num b.exp) (pow2Den (a.exp + b.exp)),
+        ← hadd,
+        ← Nat.mul_assoc (a.mant * b.mant) (pow2Num (a.exp + b.exp)) (pow2Den a.exp * pow2Den b.exp),
+        nat_mul_rswap (a.mant * b.mant * pow2Num (a.exp + b.exp))
+          (pow2Den a.exp * pow2Den b.exp) (da * db)]
+  have hrhs :
+      (na * pow2Den a.exp * (nb * pow2Den b.exp)) * pow2Den (a.exp + b.exp) =
+      ((na * nb) * pow2Den (a.exp + b.exp)) * (pow2Den a.exp * pow2Den b.exp) := by
+    rw [nat_mul_interchange na (pow2Den a.exp) nb (pow2Den b.exp),
+        nat_mul_rswap (na * nb) (pow2Den a.exp * pow2Den b.exp) (pow2Den (a.exp + b.exp))]
+  rw [hlhs, hrhs] at hscale
+  exact Nat.le_of_mul_le_mul_right hscale (Nat.mul_pos (pow2Den_pos a.exp) (pow2Den_pos b.exp))
+
+theorem DyadicLBInt.leRat_powExact {a : DyadicLBInt} {num den : Nat}
+    (ha : a.leRat num den) (n : Nat) :
+    (powExact a n).leRat (num ^ n) (den ^ n) := by
+  unfold DyadicLBInt.leRat at ha ⊢
+  unfold powExact
+  have hp := pow2_mul_ofNat a.exp n
+  rw [hp.1, hp.2]
+  have hpow : (a.mant * pow2Num a.exp * den) ^ n ≤ (num * pow2Den a.exp) ^ n :=
+    Nat.pow_le_pow_left ha n
+  rw [Nat.mul_pow, Nat.mul_pow, Nat.mul_pow] at hpow
+  exact hpow
+
+structure Bell16Outcome where
+  x : Bool
+  y : Bool
+  aOut : Bool
+  bOut : Bool
+deriving DecidableEq, Repr
+
+def allBell16Outcomes : List Bell16Outcome :=
+  [ ⟨false, false, false, false⟩, ⟨false, false, false, true⟩,
+    ⟨false, false, true, false⟩, ⟨false, false, true, true⟩,
+    ⟨false, true, false, false⟩, ⟨false, true, false, true⟩,
+    ⟨false, true, true, false⟩, ⟨false, true, true, true⟩,
+    ⟨true, false, false, false⟩, ⟨true, false, false, true⟩,
+    ⟨true, false, true, false⟩, ⟨true, false, true, true⟩,
+    ⟨true, true, false, false⟩, ⟨true, true, false, true⟩,
+    ⟨true, true, true, false⟩, ⟨true, true, true, true⟩ ]
+
+def lhvA (v : LhvVertex) (x : Bool) : Bool :=
+  if x then v.a1 else v.a0
+
+def lhvB (v : LhvVertex) (y : Bool) : Bool :=
+  if y then v.b1 else v.b0
+
+def lhv16CornerKernel (q : SettingCorner) (v : LhvVertex) (o : Bell16Outcome) : Nat :=
+  if (o.aOut == lhvA v o.x) && (o.bOut == lhvB v o.y) then q.get o.x o.y else 0
+
+private theorem nat_add_quads (q00 q01 q02 q03 q10 q11 q12 q13
+    q20 q21 q22 q23 q30 q31 q32 q33 : Nat) :
+    q00 + (q01 + (q02 + (q03 +
+      (q10 + (q11 + (q12 + (q13 +
+        (q20 + (q21 + (q22 + (q23 +
+          (q30 + (q31 + (q32 + q33)))))))))))))) =
+      (q00 + q01 + q02 + q03) +
+        ((q10 + q11 + q12 + q13) +
+          ((q20 + q21 + q22 + q23) +
+            (q30 + q31 + q32 + q33))) := by
+  rw [← Nat.add_assoc q00 q01, ← Nat.add_assoc (q00 + q01) q02,
+      ← Nat.add_assoc (q00 + q01 + q02) q03,
+      ← Nat.add_assoc q10 q11, ← Nat.add_assoc (q10 + q11) q12,
+      ← Nat.add_assoc (q10 + q11 + q12) q13,
+      ← Nat.add_assoc q20 q21, ← Nat.add_assoc (q20 + q21) q22,
+      ← Nat.add_assoc (q20 + q21 + q22) q23,
+      ← Nat.add_assoc q30 q31, ← Nat.add_assoc (q30 + q31) q32]
+
+private theorem nat_add4_congr {a1 a2 b1 b2 c1 c2 d1 d2 : Nat}
+    (ha : a1 = a2) (hb : b1 = b2) (hc : c1 = c2) (hd : d1 = d2) :
+    a1 + (b1 + (c1 + d1)) = a2 + (b2 + (c2 + d2)) := by
+  subst ha; subst hb; subst hc; subst hd; rfl
+
+private theorem lhv16Quad_sum (w f00 f01 f10 f11 : Nat) (a b : Bool) :
+    (if (false == a) && (false == b) then w else 0) * f00 +
+      (if (false == a) && (true == b) then w else 0) * f01 +
+      (if (true == a) && (false == b) then w else 0) * f10 +
+      (if (true == a) && (true == b) then w else 0) * f11 =
+      w * (match a, b with
+        | false, false => f00
+        | false, true => f01
+        | true, false => f10
+        | true, true => f11) := by
+  cases a <;> cases b
+  · change w * f00 + 0 * f01 + 0 * f10 + 0 * f11 = w * f00
+    rw [Nat.zero_mul, Nat.zero_mul, Nat.zero_mul, Nat.add_zero]
+  · change 0 * f00 + w * f01 + 0 * f10 + 0 * f11 = w * f01
+    rw [Nat.zero_mul, Nat.zero_mul, Nat.zero_mul, Nat.zero_add, Nat.add_zero]
+  · change 0 * f00 + 0 * f01 + w * f10 + 0 * f11 = w * f10
+    rw [Nat.zero_mul, Nat.zero_mul, Nat.zero_mul, Nat.add_zero, Nat.zero_add]
+  · change 0 * f00 + 0 * f01 + 0 * f10 + w * f11 = w * f11
+    rw [Nat.zero_mul, Nat.zero_mul, Nat.zero_mul, Nat.add_zero, Nat.zero_add]
+
+private theorem lhv16Quad_fn (w : Nat) (a b : Bool) (g : Bool → Bool → Nat) :
+    (if (false == a) && (false == b) then w else 0) * g false false +
+      (if (false == a) && (true == b) then w else 0) * g false true +
+      (if (true == a) && (false == b) then w else 0) * g true false +
+      (if (true == a) && (true == b) then w else 0) * g true true =
+      w * g a b := by
+  refine Eq.trans (lhv16Quad_sum w (g false false) (g false true) (g true false) (g true true) a b) ?_
+  cases a <;> cases b <;> rfl
+
+theorem listSum_lhv16Corner_eq_settings (q : SettingCorner) (v : LhvVertex)
+    (f : Bell16Outcome → Nat) :
+    listSum allBell16Outcomes (fun o => lhv16CornerKernel q v o * f o) =
+      listSum allSettings
+        (fun xy => q.get xy.1 xy.2 * f ⟨xy.1, xy.2, lhvA v xy.1, lhvB v xy.2⟩) := by
+  dsimp only [allBell16Outcomes, allSettings, lhv16CornerKernel, listSum]
+  rw [Nat.add_zero, Nat.add_zero]
+  exact Eq.trans (nat_add_quads _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)
+    (nat_add4_congr
+      (lhv16Quad_fn (q.get false false) (lhvA v false) (lhvB v false) (fun a b => f ⟨false, false, a, b⟩))
+      (lhv16Quad_fn (q.get false true) (lhvA v false) (lhvB v true) (fun a b => f ⟨false, true, a, b⟩))
+      (lhv16Quad_fn (q.get true false) (lhvA v true) (lhvB v false) (fun a b => f ⟨true, false, a, b⟩))
+      (lhv16Quad_fn (q.get true true) (lhvA v true) (lhvB v true) (fun a b => f ⟨true, true, a, b⟩)))
+
+structure Bell16Bet where
+  den : Nat
+  denPos : 0 < den
+  factor : Bool → Bool → Bool → Bool → Nat
+
+def checkVertexCorner16 (bet : Bell16Bet) (qDen : Nat) (q : SettingCorner)
+    (v : LhvVertex) : Bool :=
+  Nat.ble
+    (listSum allSettings
+      (fun xy => q.get xy.1 xy.2 * bet.factor xy.1 xy.2 (lhvA v xy.1) (lhvB v xy.2)))
+    (qDen * bet.den)
+
+def checkCornersLhv16Admissible (bet : Bell16Bet) (corners : List SettingCorner)
+    (qDen : Nat) : Bool :=
+  corners.all fun q =>
+    allLhvVertices.all fun v =>
+      checkVertexCorner16 bet qDen q v
+
+def IsCornersLhv16Admissible (bet : Bell16Bet) (corners : List SettingCorner)
+    (qDen : Nat) : Prop :=
+  ∀ q, q ∈ corners →
+    ∀ v, v ∈ allLhvVertices →
+      listSum allSettings
+        (fun xy => q.get xy.1 xy.2 * bet.factor xy.1 xy.2 (lhvA v xy.1) (lhvB v xy.2)) ≤
+        qDen * bet.den
+
+theorem isCornersLhv16Admissible_of_check {bet : Bell16Bet} {corners : List SettingCorner}
+    {qDen : Nat} (h : checkCornersLhv16Admissible bet corners qDen = true) :
+    IsCornersLhv16Admissible bet corners qDen := by
+  intro q hq v hv
+  have h1 := list_all_mem h q hq
+  have h2 := list_all_mem h1 v hv
+  exact Nat.le_of_ble_eq_true h2
+
+def uniformSettingCorners : List SettingCorner :=
+  [⟨1, 1, 1, 1⟩]
+
+def checkUniformLhv16Admissible (bet : Bell16Bet) : Bool :=
+  checkCornersLhv16Admissible bet uniformSettingCorners 4
+
+def IsUniformLhv16Admissible (bet : Bell16Bet) : Prop :=
+  IsCornersLhv16Admissible bet uniformSettingCorners 4
+
+theorem isUniformLhv16Admissible_of_check {bet : Bell16Bet}
+    (h : checkUniformLhv16Admissible bet = true) :
+    IsUniformLhv16Admissible bet :=
+  isCornersLhv16Admissible_of_check h
+
+def checkAllLhv16Admissible (bet : Bell16Bet) (tauNum tauDen : Nat) : Bool :=
+  checkCornersLhv16Admissible bet (biasedSettingCorners tauNum tauDen) (settingCornerDen tauDen)
+
+def IsLhv16VertexAdmissible (bet : Bell16Bet) (tauNum tauDen : Nat) : Prop :=
+  IsCornersLhv16Admissible bet (biasedSettingCorners tauNum tauDen) (settingCornerDen tauDen)
+
+theorem isLhv16VertexAdmissible_of_check {bet : Bell16Bet} {tauNum tauDen : Nat}
+    (h : checkAllLhv16Admissible bet tauNum tauDen = true) :
+    IsLhv16VertexAdmissible bet tauNum tauDen :=
+  isCornersLhv16Admissible_of_check h
+
+def lhv16MixtureKernel (corners : List SettingCorner)
+    (mixWeight : List Bell16Outcome → SettingCorner → LhvVertex → Nat)
+    (h : List Bell16Outcome) (o : Bell16Outcome) : Nat :=
+  listSum corners fun q =>
+    listSum allLhvVertices fun v =>
+      mixWeight h q v * lhv16CornerKernel q v o
+
+theorem lhv16MixtureKernel_supermartingale (bet : Bell16Bet)
+    (corners : List SettingCorner) (qDen W : Nat)
+    (hAdm : IsCornersLhv16Admissible bet corners qDen)
+    (mixWeight : List Bell16Outcome → SettingCorner → LhvVertex → Nat)
+    (hWeightSum : ∀ h,
+      listSum corners (fun q => listSum allLhvVertices (fun v => mixWeight h q v)) ≤ W)
+    (h : List Bell16Outcome) :
+    listSum allBell16Outcomes
+      (fun o =>
+        lhv16MixtureKernel corners mixWeight h o * bet.factor o.x o.y o.aOut o.bOut) ≤
+      (W * qDen) * bet.den := by
+  rw [Nat.mul_assoc]
+  exact abstract_mixture_supermartingale
+    allBell16Outcomes corners allLhvVertices
+    (mixWeight h) lhv16CornerKernel (fun o => bet.factor o.x o.y o.aOut o.bOut)
+    W (qDen * bet.den)
+    (fun q hq v hv => by
+      rw [listSum_lhv16Corner_eq_settings q v (fun o => bet.factor o.x o.y o.aOut o.bOut)]
+      exact hAdm q hq v hv)
+    (hWeightSum h)
+
+theorem lhv16Mixture_ville_bound (bet : Bell16Bet)
+    (corners : List SettingCorner) (qDen W n initW thresh : Nat)
+    (hAdm : IsCornersLhv16Admissible bet corners qDen)
+    (mixWeight : List Bell16Outcome → SettingCorner → LhvVertex → Nat)
+    (hWeightSum : ∀ h,
+      listSum corners (fun q => listSum allLhvVertices (fun v => mixWeight h q v)) ≤ W) :
+    thresh * hitMass allBell16Outcomes
+      (lhv16MixtureKernel corners mixWeight)
+      (W * qDen)
+      (fun _ _ o => bet.factor o.x o.y o.aOut o.bOut)
+      bet.den n [] initW thresh ≤
+      initW * (W * qDen) ^ n :=
+  finiteTree_ville_bound allBell16Outcomes
+    (lhv16MixtureKernel corners mixWeight)
+    (W * qDen)
+    (fun _ _ o => bet.factor o.x o.y o.aOut o.bOut)
+    bet.den bet.denPos
+    (fun _ h => lhv16MixtureKernel_supermartingale bet corners qDen W hAdm mixWeight hWeightSum h)
+    n initW thresh
+
+structure Bell16Counts where
+  n0000 : Nat
+  n0001 : Nat
+  n0010 : Nat
+  n0011 : Nat
+  n0100 : Nat
+  n0101 : Nat
+  n0110 : Nat
+  n0111 : Nat
+  n1000 : Nat
+  n1001 : Nat
+  n1010 : Nat
+  n1011 : Nat
+  n1100 : Nat
+  n1101 : Nat
+  n1110 : Nat
+  n1111 : Nat
+deriving DecidableEq, Repr
+
+private theorem bool_and_left {a b : Bool} (h : (a && b) = true) : a = true := by
+  cases a with | true => rfl | false => cases h
+
+private theorem bool_and_right {a b : Bool} (h : (a && b) = true) : b = true := by
+  cases a with | true => exact h | false => cases h
+
+def checkBool2 (p : Bool → Bool) : Bool := p false && p true
+
+def checkBool4 (p : Bool → Bool → Bool) : Bool := checkBool2 (fun a => checkBool2 (p a))
+
+def checkBool16 (p : Bool → Bool → Bool → Bool → Bool) : Bool :=
+  checkBool4 (fun x y => checkBool4 (p x y))
+
+private theorem bool2_of_check {p : Bool → Bool} (h : checkBool2 p = true) :
+    ∀ b : Bool, p b = true := fun b =>
+  match b with | false => bool_and_left h | true => bool_and_right h
+
+private theorem bool4_of_check {p : Bool → Bool → Bool} (h : checkBool4 p = true) :
+    ∀ a b : Bool, p a b = true := fun a b =>
+  bool2_of_check (bool2_of_check h a) b
+
+theorem bool16_of_check {p : Bool → Bool → Bool → Bool → Bool} (h : checkBool16 p = true) :
+    ∀ x y a b : Bool, p x y a b = true := fun x y a b =>
+  bool4_of_check (bool4_of_check h x y) a b
+
+def Bell16Counts.get (c : Bell16Counts) (x y a b : Bool) : Nat :=
+  match x, y, a, b with
+  | false, false, false, false => c.n0000
+  | false, false, false, true => c.n0001
+  | false, false, true, false => c.n0010
+  | false, false, true, true => c.n0011
+  | false, true, false, false => c.n0100
+  | false, true, false, true => c.n0101
+  | false, true, true, false => c.n0110
+  | false, true, true, true => c.n0111
+  | true, false, false, false => c.n1000
+  | true, false, false, true => c.n1001
+  | true, false, true, false => c.n1010
+  | true, false, true, true => c.n1011
+  | true, true, false, false => c.n1100
+  | true, true, false, true => c.n1101
+  | true, true, true, false => c.n1110
+  | true, true, true, true => c.n1111
+
+def Bell16Counts.totalTrials (c : Bell16Counts) : Nat :=
+  (c.n0000 + c.n0001 + c.n0010 + c.n0011) +
+    (c.n0100 + c.n0101 + c.n0110 + c.n0111) +
+    (c.n1000 + c.n1001 + c.n1010 + c.n1011) +
+    (c.n1100 + c.n1101 + c.n1110 + c.n1111)
+
+def Bell16Counts.allLtPow32 (c : Bell16Counts) : Prop :=
+  ∀ x y a b : Bool, c.get x y a b < 2 ^ 32
+
+def Bell16Counts.checkAllLtPow32 (c : Bell16Counts) : Bool :=
+  checkBool16 (fun x y a b => Nat.blt (c.get x y a b) (2 ^ 32))
+
+theorem Bell16Counts.allLtPow32_of_check {c : Bell16Counts}
+    (h : c.checkAllLtPow32 = true) : c.allLtPow32 := fun x y a b =>
+  lt_of_blt_eq_true (bool16_of_check h x y a b)
+
+structure Bell16Factors where
+  f0000 : DyadicLBInt
+  f0001 : DyadicLBInt
+  f0010 : DyadicLBInt
+  f0011 : DyadicLBInt
+  f0100 : DyadicLBInt
+  f0101 : DyadicLBInt
+  f0110 : DyadicLBInt
+  f0111 : DyadicLBInt
+  f1000 : DyadicLBInt
+  f1001 : DyadicLBInt
+  f1010 : DyadicLBInt
+  f1011 : DyadicLBInt
+  f1100 : DyadicLBInt
+  f1101 : DyadicLBInt
+  f1110 : DyadicLBInt
+  f1111 : DyadicLBInt
+deriving DecidableEq, Repr
+
+def Bell16Factors.get (f : Bell16Factors) (x y a b : Bool) : DyadicLBInt :=
+  match x, y, a, b with
+  | false, false, false, false => f.f0000
+  | false, false, false, true => f.f0001
+  | false, false, true, false => f.f0010
+  | false, false, true, true => f.f0011
+  | false, true, false, false => f.f0100
+  | false, true, false, true => f.f0101
+  | false, true, true, false => f.f0110
+  | false, true, true, true => f.f0111
+  | true, false, false, false => f.f1000
+  | true, false, false, true => f.f1001
+  | true, false, true, false => f.f1010
+  | true, false, true, true => f.f1011
+  | true, true, false, false => f.f1100
+  | true, true, false, true => f.f1101
+  | true, true, true, false => f.f1110
+  | true, true, true, true => f.f1111
+
+def Bell16Factors.leBet (f : Bell16Factors) (bet : Bell16Bet) : Prop :=
+  ∀ x y a b : Bool, (f.get x y a b).leRat (bet.factor x y a b) bet.den
+
+def Bell16Factors.checkLeBet (f : Bell16Factors) (bet : Bell16Bet) : Bool :=
+  checkBool16 fun x y a b =>
+    let d := f.get x y a b
+    Nat.ble (d.mant * pow2Num d.exp * bet.den) (bet.factor x y a b * pow2Den d.exp)
+
+theorem Bell16Factors.leBet_of_check {f : Bell16Factors} {bet : Bell16Bet}
+    (h : f.checkLeBet bet = true) : f.leBet bet := fun x y a b =>
+  Nat.le_of_ble_eq_true (bool16_of_check h x y a b)
+
+private def quadWealthLB (a b c d : DyadicLBInt) (na nb nc nd : Nat) : DyadicLBInt :=
+  DyadicLBInt.mulLB128
+    (DyadicLBInt.mulLB128 (DyadicLBInt.powLB32 a na) (DyadicLBInt.powLB32 b nb))
+    (DyadicLBInt.mulLB128 (DyadicLBInt.powLB32 c nc) (DyadicLBInt.powLB32 d nd))
+
+private def quadWealthExact (a b c d : DyadicLBInt) (na nb nc nd : Nat) : DyadicLBInt :=
+  DyadicLBInt.mulExact
+    (DyadicLBInt.mulExact (DyadicLBInt.powExact a na) (DyadicLBInt.powExact b nb))
+    (DyadicLBInt.mulExact (DyadicLBInt.powExact c nc) (DyadicLBInt.powExact d nd))
+
+private theorem quadWealthLB_sound {a b c d : DyadicLBInt} {na nb nc nd : Nat}
+    (ha : na < 2 ^ 32) (hb : nb < 2 ^ 32) (hc : nc < 2 ^ 32) (hd : nd < 2 ^ 32) :
+    DyadicLBInt.le (quadWealthLB a b c d na nb nc nd) (quadWealthExact a b c d na nb nc nd) := by
+  unfold quadWealthLB quadWealthExact
+  exact DyadicLBInt.le_trans (DyadicLBInt.mulLB128_le _ _)
+    (DyadicLBInt.mulExact_mono
+      (DyadicLBInt.le_trans (DyadicLBInt.mulLB128_le _ _)
+        (DyadicLBInt.mulExact_mono (DyadicLBInt.powLB32_le a na ha)
+          (DyadicLBInt.powLB32_le b nb hb)))
+      (DyadicLBInt.le_trans (DyadicLBInt.mulLB128_le _ _)
+        (DyadicLBInt.mulExact_mono (DyadicLBInt.powLB32_le c nc hc)
+          (DyadicLBInt.powLB32_le d nd hd))))
+
+def Bell16Counts.wealthLB (c : Bell16Counts) (f : Bell16Factors) : DyadicLBInt :=
+  DyadicLBInt.mulLB128
+    (DyadicLBInt.mulLB128
+      (quadWealthLB f.f0000 f.f0001 f.f0010 f.f0011 c.n0000 c.n0001 c.n0010 c.n0011)
+      (quadWealthLB f.f0100 f.f0101 f.f0110 f.f0111 c.n0100 c.n0101 c.n0110 c.n0111))
+    (DyadicLBInt.mulLB128
+      (quadWealthLB f.f1000 f.f1001 f.f1010 f.f1011 c.n1000 c.n1001 c.n1010 c.n1011)
+      (quadWealthLB f.f1100 f.f1101 f.f1110 f.f1111 c.n1100 c.n1101 c.n1110 c.n1111))
+
+def Bell16Counts.wealthExact (c : Bell16Counts) (f : Bell16Factors) : DyadicLBInt :=
+  DyadicLBInt.mulExact
+    (DyadicLBInt.mulExact
+      (quadWealthExact f.f0000 f.f0001 f.f0010 f.f0011 c.n0000 c.n0001 c.n0010 c.n0011)
+      (quadWealthExact f.f0100 f.f0101 f.f0110 f.f0111 c.n0100 c.n0101 c.n0110 c.n0111))
+    (DyadicLBInt.mulExact
+      (quadWealthExact f.f1000 f.f1001 f.f1010 f.f1011 c.n1000 c.n1001 c.n1010 c.n1011)
+      (quadWealthExact f.f1100 f.f1101 f.f1110 f.f1111 c.n1100 c.n1101 c.n1110 c.n1111))
+
+theorem Bell16Counts.wealthLB_sound (c : Bell16Counts) (f : Bell16Factors)
+    (hLt : c.allLtPow32) :
+    DyadicLBInt.le (c.wealthLB f) (c.wealthExact f) := by
+  unfold wealthLB wealthExact
+  exact DyadicLBInt.le_trans (DyadicLBInt.mulLB128_le _ _)
+    (DyadicLBInt.mulExact_mono
+      (DyadicLBInt.le_trans (DyadicLBInt.mulLB128_le _ _)
+        (DyadicLBInt.mulExact_mono
+          (quadWealthLB_sound (hLt false false false false) (hLt false false false true)
+            (hLt false false true false) (hLt false false true true))
+          (quadWealthLB_sound (hLt false true false false) (hLt false true false true)
+            (hLt false true true false) (hLt false true true true))))
+      (DyadicLBInt.le_trans (DyadicLBInt.mulLB128_le _ _)
+        (DyadicLBInt.mulExact_mono
+          (quadWealthLB_sound (hLt true false false false) (hLt true false false true)
+            (hLt true false true false) (hLt true false true true))
+          (quadWealthLB_sound (hLt true true false false) (hLt true true false true)
+            (hLt true true true false) (hLt true true true true)))))
+
+def Bell16Counts.betProductNum (c : Bell16Counts) (bet : Bell16Bet) : Nat :=
+  (((bet.factor false false false false ^ c.n0000 *
+      bet.factor false false false true ^ c.n0001) *
+    (bet.factor false false true false ^ c.n0010 *
+      bet.factor false false true true ^ c.n0011)) *
+   ((bet.factor false true false false ^ c.n0100 *
+      bet.factor false true false true ^ c.n0101) *
+    (bet.factor false true true false ^ c.n0110 *
+      bet.factor false true true true ^ c.n0111))) *
+  (((bet.factor true false false false ^ c.n1000 *
+      bet.factor true false false true ^ c.n1001) *
+    (bet.factor true false true false ^ c.n1010 *
+      bet.factor true false true true ^ c.n1011)) *
+   ((bet.factor true true false false ^ c.n1100 *
+      bet.factor true true false true ^ c.n1101) *
+    (bet.factor true true true false ^ c.n1110 *
+      bet.factor true true true true ^ c.n1111)))
+
+private theorem mulLB128_leRat {a b : DyadicLBInt} {na da nb db : Nat}
+    (ha : a.leRat na da) (hb : b.leRat nb db) :
+    (DyadicLBInt.mulLB128 a b).leRat (na * nb) (da * db) :=
+  DyadicLBInt.leRat_of_le (DyadicLBInt.mulLB128_le a b) (DyadicLBInt.leRat_mulExact ha hb)
+
+private theorem powLB32_leRat {a : DyadicLBInt} {v den : Nat} (n : Nat)
+    (hn : n < 2 ^ 32) (ha : a.leRat v den) :
+    (DyadicLBInt.powLB32 a n).leRat (v ^ n) (den ^ n) :=
+  DyadicLBInt.leRat_of_le (DyadicLBInt.powLB32_le a n hn) (DyadicLBInt.leRat_powExact ha n)
+
+private theorem quadWealthLB_leRat {a b c d : DyadicLBInt}
+    {va vb vc vd den : Nat} (na nb nc nd : Nat)
+    (hna : na < 2 ^ 32) (hnb : nb < 2 ^ 32) (hnc : nc < 2 ^ 32) (hnd : nd < 2 ^ 32)
+    (ha : a.leRat va den) (hb : b.leRat vb den)
+    (hc : c.leRat vc den) (hd : d.leRat vd den) :
+    (quadWealthLB a b c d na nb nc nd).leRat
+      ((va ^ na * vb ^ nb) * (vc ^ nc * vd ^ nd))
+      (den ^ (na + nb + nc + nd)) := by
+  unfold quadWealthLB
+  have h3 := mulLB128_leRat
+    (mulLB128_leRat (powLB32_leRat na hna ha) (powLB32_leRat nb hnb hb))
+    (mulLB128_leRat (powLB32_leRat nc hnc hc) (powLB32_leRat nd hnd hd))
+  have hden : (den ^ na * den ^ nb) * (den ^ nc * den ^ nd) = den ^ (na + nb + nc + nd) := by
+    rw [← Nat.pow_add, ← Nat.pow_add, ← Nat.pow_add, ← Nat.add_assoc]
+  rw [hden] at h3
+  exact h3
+
+theorem Bell16Counts.wealthLB_leRat_bet (c : Bell16Counts) (f : Bell16Factors) (bet : Bell16Bet)
+    (hLt : c.allLtPow32) (hLe : f.leBet bet) :
+    (c.wealthLB f).leRat (c.betProductNum bet) (bet.den ^ c.totalTrials) := by
+  unfold wealthLB betProductNum
+  have hAll := mulLB128_leRat
+    (mulLB128_leRat
+      (quadWealthLB_leRat c.n0000 c.n0001 c.n0010 c.n0011
+        (hLt false false false false) (hLt false false false true)
+        (hLt false false true false) (hLt false false true true)
+        (hLe false false false false) (hLe false false false true)
+        (hLe false false true false) (hLe false false true true))
+      (quadWealthLB_leRat c.n0100 c.n0101 c.n0110 c.n0111
+        (hLt false true false false) (hLt false true false true)
+        (hLt false true true false) (hLt false true true true)
+        (hLe false true false false) (hLe false true false true)
+        (hLe false true true false) (hLe false true true true)))
+    (mulLB128_leRat
+      (quadWealthLB_leRat c.n1000 c.n1001 c.n1010 c.n1011
+        (hLt true false false false) (hLt true false false true)
+        (hLt true false true false) (hLt true false true true)
+        (hLe true false false false) (hLe true false false true)
+        (hLe true false true false) (hLe true false true true))
+      (quadWealthLB_leRat c.n1100 c.n1101 c.n1110 c.n1111
+        (hLt true true false false) (hLt true true false true)
+        (hLt true true true false) (hLt true true true true)
+        (hLe true true false false) (hLe true true false true)
+        (hLe true true true false) (hLe true true true true)))
+  have hden :
+      (bet.den ^ (c.n0000 + c.n0001 + c.n0010 + c.n0011) *
+        bet.den ^ (c.n0100 + c.n0101 + c.n0110 + c.n0111)) *
+      (bet.den ^ (c.n1000 + c.n1001 + c.n1010 + c.n1011) *
+        bet.den ^ (c.n1100 + c.n1101 + c.n1110 + c.n1111)) =
+      bet.den ^ c.totalTrials := by
+    unfold totalTrials
+    rw [← Nat.pow_add, ← Nat.pow_add, ← Nat.pow_add, ← Nat.add_assoc]
+  rw [hden] at hAll
+  exact hAll
+
+def bell16OverBet : Bell16Bet where
+  den := 1024
+  denPos := Nat.succ_pos 1023
+  factor := fun x y a b => if chshWin x y (a == b) then 1200 else 900
+
+def bell16ChshDyadicBet : Bell16Bet where
+  den := 1024
+  denPos := Nat.succ_pos 1023
+  factor := fun x y a b => if chshWin x y (a == b) then 1092 else 819
+
+def bell16ChshDyadicFactors : Bell16Factors :=
+  ⟨⟨1092, -10⟩, ⟨819, -10⟩, ⟨819, -10⟩, ⟨1092, -10⟩,
+   ⟨1092, -10⟩, ⟨819, -10⟩, ⟨819, -10⟩, ⟨1092, -10⟩,
+   ⟨1092, -10⟩, ⟨819, -10⟩, ⟨819, -10⟩, ⟨1092, -10⟩,
+   ⟨819, -10⟩, ⟨1092, -10⟩, ⟨1092, -10⟩, ⟨819, -10⟩⟩
+
+def bell16UniformCounts (n : Nat) : Bell16Counts :=
+  ⟨n, n, n, n, n, n, n, n, n, n, n, n, n, n, n, n⟩
+
+def bell16FairCoinCounts : Bell16Counts :=
+  bell16UniformCounts 1000000
+
+theorem bell16ChshDyadicBet_admissible :
+    IsLhv16VertexAdmissible bell16ChshDyadicBet 0 1 :=
+  isLhv16VertexAdmissible_of_check rfl
+
+def bell16UniformOverBet : Bell16Bet where
+  den := 1024
+  denPos := Nat.succ_pos 1023
+  factor := fun x y a b => if (a == b) == !(x && y) then 1200 else 900
+
+theorem negControl_bell16_uniform_overBet_rejected :
+    ¬ IsUniformLhv16Admissible bell16UniformOverBet := by
+  intro hAdm
+  have hq : (⟨1, 1, 1, 1⟩ : SettingCorner) ∈ uniformSettingCorners := List.Mem.head _
+  have hv : (⟨false, false, false, false⟩ : LhvVertex) ∈ allLhvVertices := List.Mem.head _
+  have hle := hAdm _ hq _ hv
+  have hfail :
+      ¬ (listSum allSettings
+          (fun xy =>
+            (⟨1, 1, 1, 1⟩ : SettingCorner).get xy.1 xy.2 *
+              bell16UniformOverBet.factor xy.1 xy.2
+                (lhvA ⟨false, false, false, false⟩ xy.1)
+                (lhvB ⟨false, false, false, false⟩ xy.2)) ≤
+        4 * bell16UniformOverBet.den) :=
+    Nat.not_le_of_gt (lt_of_blt_eq_true rfl)
+  exact hfail hle
+
+theorem negControl_bell16_inadmissible_bet_rejected :
+    ¬ IsLhv16VertexAdmissible bell16OverBet 0 1 := by
+  intro hAdm
+  have hq : prodSettingCorner 0 1 false false ∈ biasedSettingCorners 0 1 := List.Mem.head _
+  have hv : (⟨false, false, false, false⟩ : LhvVertex) ∈ allLhvVertices := List.Mem.head _
+  have hle := hAdm _ hq _ hv
+  have hfail :
+      ¬ (listSum allSettings
+          (fun xy =>
+            (prodSettingCorner 0 1 false false).get xy.1 xy.2 *
+              bell16OverBet.factor xy.1 xy.2
+                (lhvA ⟨false, false, false, false⟩ xy.1)
+                (lhvB ⟨false, false, false, false⟩ xy.2)) ≤
+        settingCornerDen 1 * bell16OverBet.den) :=
+    Nat.not_le_of_gt (lt_of_blt_eq_true rfl)
+  exact hfail hle
+
+theorem pow2_le_of_exp_le {a b : Int} (h : a ≤ b) :
+    pow2Num a * pow2Den b ≤ pow2Num b * pow2Den a := by
+  have hnn : Int.NonNeg (b - a) := h
+  cases hd : b - a with
+  | ofNat k =>
+    have hba : a + Int.ofNat k = b := by
+      rw [← hd, Int.add_comm, Int.sub_add_cancel]
+    have hadd := pow2_add_int a (Int.ofNat k)
+    rw [hba] at hadd
+    change pow2Num b * (pow2Den a * 1) = (pow2Num a * fastPow2 k) * pow2Den b at hadd
+    rw [Nat.mul_one, fastPow2_eq_pow] at hadd
+    have h1 : 1 ≤ 2 ^ k := Nat.pow_pos (Nat.succ_pos 1)
+    have h2 : pow2Num a * 1 * pow2Den b ≤ pow2Num a * 2 ^ k * pow2Den b :=
+      Nat.mul_le_mul_right (pow2Den b) (Nat.mul_le_mul_left (pow2Num a) h1)
+    rw [Nat.mul_one, ← hadd] at h2
+    exact h2
+  | negSucc k =>
+    rw [hd] at hnn
+    cases hnn
+
+theorem DyadicLBInt.le_of_mant_exp_le {a b : DyadicLBInt}
+    (hm : a.mant ≤ b.mant) (he : a.exp ≤ b.exp) :
+    DyadicLBInt.le a b := by
+  unfold DyadicLBInt.le
+  rw [Nat.mul_assoc, Nat.mul_assoc]
+  exact Nat.mul_le_mul hm (pow2_le_of_exp_le he)
+
+theorem DyadicLBInt.le_shift_one (k : Nat) (e : Int) :
+    DyadicLBInt.le ⟨fastPow2 k, e⟩ ⟨1, e + Int.ofNat k⟩ ∧
+    DyadicLBInt.le ⟨1, e + Int.ofNat k⟩ ⟨fastPow2 k, e⟩ := by
+  unfold DyadicLBInt.le
+  have hadd := pow2_add_int e (Int.ofNat k)
+  change pow2Num (e + Int.ofNat k) * (pow2Den e * 1) =
+    (pow2Num e * fastPow2 k) * pow2Den (e + Int.ofNat k) at hadd
+  rw [Nat.mul_one] at hadd
+  have heq :
+      fastPow2 k * pow2Num e * pow2Den (e + Int.ofNat k) =
+      1 * pow2Num (e + Int.ofNat k) * pow2Den e := by
+    rw [Nat.one_mul, hadd, Nat.mul_comm (pow2Num e) (fastPow2 k)]
+  rw [heq]
+  exact ⟨Nat.le_refl _, Nat.le_refl _⟩
+
+theorem DyadicLBInt.le_one_of_mant_exp_shift {d : DyadicLBInt} {k : Nat} {e : Int}
+    (hm : d.mant ≤ fastPow2 k) (he : d.exp + Int.ofNat k ≤ e) :
+    DyadicLBInt.le d ⟨1, e⟩ :=
+  le_trans (le_of_mant_exp_le (a := d) (b := ⟨fastPow2 k, d.exp⟩) hm (Int.le_refl d.exp))
+    (le_trans (le_shift_one k d.exp).1
+      (le_of_mant_exp_le (a := ⟨1, d.exp + Int.ofNat k⟩) (b := ⟨1, e⟩) (Nat.le_refl 1) he))
+
+theorem DyadicLBInt.one_le_of_mant_exp_shift {d : DyadicLBInt} {k : Nat} {e : Int}
+    (hm : fastPow2 k ≤ d.mant) (he : e ≤ d.exp + Int.ofNat k) :
+    DyadicLBInt.le ⟨1, e⟩ d :=
+  le_trans (le_of_mant_exp_le (a := ⟨1, e⟩) (b := ⟨1, d.exp + Int.ofNat k⟩) (Nat.le_refl 1) he)
+    (le_trans (le_shift_one k d.exp).2
+      (le_of_mant_exp_le (a := ⟨fastPow2 k, d.exp⟩) (b := d) hm (Int.le_refl d.exp)))
+
+def DyadicLBInt.geRatMatch (d : DyadicLBInt) (num den : Nat) : Bool :=
+  match d with
+  | ⟨m, e⟩ => Nat.ble (num * pow2Den e) (den * m * pow2Num e)
+
+theorem DyadicLBInt.geRat_of_match {d : DyadicLBInt} {num den : Nat}
+    (h : d.geRatMatch num den = true) :
+    num * pow2Den d.exp ≤ den * d.mant * pow2Num d.exp := by
+  cases d with
+  | mk m e => exact Nat.le_of_ble_eq_true h
+
+def DyadicLBInt.geUnitMatch (d : DyadicLBInt) (num : Nat) : Bool :=
+  match d with
+  | ⟨m, e⟩ => Nat.ble (num * pow2Den e) (m * pow2Num e)
+
+theorem DyadicLBInt.geUnit_of_match {d : DyadicLBInt} {num : Nat}
+    (h : d.geUnitMatch num = true) :
+    num * pow2Den d.exp ≤ d.mant * pow2Num d.exp := by
+  cases d with
+  | mk m e => exact Nat.le_of_ble_eq_true h
+
+def DyadicLBInt.leScaledMatch (d : DyadicLBInt) (num den : Nat) : Bool :=
+  match d with
+  | ⟨m, e⟩ => Nat.ble (den * m * pow2Num e) (num * pow2Den e)
+
+theorem DyadicLBInt.leScaled_of_match {d : DyadicLBInt} {num den : Nat}
+    (h : d.leScaledMatch num den = true) :
+    den * d.mant * pow2Num d.exp ≤ num * pow2Den d.exp := by
+  cases d with
+  | mk m e => exact Nat.le_of_ble_eq_true h
+
+private theorem fair_pair_lt (n : Nat) (hn : n ≠ 0) :
+    1092 ^ n * 819 ^ n < 1024 ^ (n + n) := by
+  rw [← Nat.mul_pow, Nat.pow_add, ← Nat.mul_pow]
+  exact Nat.pow_lt_pow_left (lt_of_blt_eq_true rfl) hn
+
+private theorem fair_quad_lt (n : Nat) (hn : n ≠ 0) :
+    (1092 ^ n * 819 ^ n) * (819 ^ n * 1092 ^ n) < 1024 ^ (n + n + n + n) := by
+  have h1 := fair_pair_lt n hn
+  have h2 : 819 ^ n * 1092 ^ n < 1024 ^ (n + n) := by
+    rw [Nat.mul_comm]
+    exact h1
+  have hmul := Nat.mul_lt_mul_of_lt_of_lt h1 h2
+  have hden : 1024 ^ (n + n) * 1024 ^ (n + n) = 1024 ^ (n + n + n + n) := by
+    rw [← Nat.pow_add, ← Nat.add_assoc]
+  rw [hden] at hmul
+  exact hmul
+
+private theorem fair_quad_rev_lt (n : Nat) (hn : n ≠ 0) :
+    (819 ^ n * 1092 ^ n) * (1092 ^ n * 819 ^ n) < 1024 ^ (n + n + n + n) := by
+  rw [Nat.mul_comm]
+  exact fair_quad_lt n hn
+
+private theorem fair_16_lt (n : Nat) (hn : n ≠ 0) :
+    (bell16UniformCounts n).betProductNum bell16ChshDyadicBet <
+      bell16ChshDyadicBet.den ^ (bell16UniformCounts n).totalTrials := by
+  unfold Bell16Counts.betProductNum bell16UniformCounts bell16ChshDyadicBet
+    Bell16Counts.totalTrials
+  dsimp only [chshWin]
+  have hq := fair_quad_lt n hn
+  have hqr := fair_quad_rev_lt n hn
+  have hA := Nat.mul_lt_mul_of_lt_of_lt hq hq
+  have hB := Nat.mul_lt_mul_of_lt_of_lt hq hqr
+  have hAll := Nat.mul_lt_mul_of_lt_of_lt hA hB
+  have hden :
+      (1024 ^ (n + n + n + n) * 1024 ^ (n + n + n + n)) *
+      (1024 ^ (n + n + n + n) * 1024 ^ (n + n + n + n)) =
+      1024 ^ ((n + n + n + n) + (n + n + n + n) + (n + n + n + n) + (n + n + n + n)) := by
+    rw [← Nat.pow_add, ← Nat.pow_add, ← Nat.add_assoc]
+  rw [hden] at hAll
+  exact hAll
+
+theorem negControl_bell16_fairCoin_wealth_lt_one :
+    bell16FairCoinCounts.betProductNum bell16ChshDyadicBet <
+      bell16ChshDyadicBet.den ^ bell16FairCoinCounts.totalTrials := by
+  have h : bell16FairCoinCounts = bell16UniformCounts 1000000 := rfl
+  rw [h]
+  exact fair_16_lt 1000000 (Nat.succ_ne_zero 999999)
 
 end PhysProof.Validation.RawData.MicroKernel

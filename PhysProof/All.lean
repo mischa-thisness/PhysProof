@@ -431,6 +431,7 @@ import PhysProof.Foundations.Convention
 import PhysProof.Foundations.Holography.AreaTheorem
 import PhysProof.Foundations.Holography.AreaTheoremGW250114
 import PhysProof.Foundations.Holography.BekensteinBousso
+import PhysProof.Foundations.Holography.KerrAreaSpinBridge
 import PhysProof.Foundations.InformationTheory.BayesLearnerProgress
 import PhysProof.Foundations.InformationTheory.BayesMixture
 import PhysProof.Foundations.InformationTheory.CompassionateDecision
@@ -1121,9 +1122,11 @@ import PhysProof.Physics.Quantum.UniversalCloningBound
 import PhysProof.Physics.Quantum.WheelerDeWitt
 import PhysProof.QuantumInfo.Channel
 import PhysProof.QuantumInfo.DPI
+import PhysProof.QuantumInfo.DiamondSDP
 import PhysProof.QuantumInfo.Entanglement
 import PhysProof.QuantumInfo.HermitianMat
 import PhysProof.QuantumInfo.Ket
+import PhysProof.QuantumInfo.LiebRobinson
 import PhysProof.QuantumInfo.MState
 import PhysProof.QuantumInfo.POVM
 import PhysProof.QuantumInfo.Prob
@@ -1509,6 +1512,7 @@ import PhysProof.Validation.CondensedMatter.CasimirResonanceBridge
 import PhysProof.Validation.CondensedMatter.CondensedMatterBenchmarksTest
 import PhysProof.Validation.CondensedMatter.CondensedMatterClassicsTest
 import PhysProof.Validation.CondensedMatter.FQHEFractionalChargeTest
+import PhysProof.Validation.CondensedMatter.FiniteShotQuantumInfoBridge
 import PhysProof.Validation.CondensedMatter.GrapheneQHETest
 import PhysProof.Validation.CondensedMatter.HeliumIdealBoseMiss
 import PhysProof.Validation.CondensedMatter.JosephsonDynamicsBridge
@@ -1576,6 +1580,7 @@ import PhysProof.Validation.ParticlePhysics.ConstructiveQFTTest
 import PhysProof.Validation.ParticlePhysics.ElectronGMinus2Test
 import PhysProof.Validation.ParticlePhysics.GUTTest
 import PhysProof.Validation.ParticlePhysics.GlueballTest
+import PhysProof.Validation.ParticlePhysics.GrossVitellsLEE
 import PhysProof.Validation.ParticlePhysics.HiggsTest
 import PhysProof.Validation.ParticlePhysics.Hydrogen2026Test
 import PhysProof.Validation.ParticlePhysics.HydrogenDiracEnclosure
@@ -1654,8 +1659,11 @@ import PhysProof.Validation.QuantumInfoParityGate
 import PhysProof.Validation.QuantumSpeedLimitDatumTest
 import PhysProof.Validation.QuantumSpeedLimitTest
 import PhysProof.Validation.RawData.BellBridge
+import PhysProof.Validation.RawData.CmsDimuonBMinusLCert
 import PhysProof.Validation.RawData.E4DischargeCore
 import PhysProof.Validation.RawData.MicroKernel
+import PhysProof.Validation.RawData.NistBell2015Cert
+import PhysProof.Validation.RawData.QpuShotCert
 import PhysProof.Validation.RawData.RawDataDischarge
 import PhysProof.Validation.SATHardnessTest
 import PhysProof.Validation.SATPopperCellBinomial
