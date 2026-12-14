@@ -29,6 +29,14 @@ assert_axiom_carriers_confined
   PhysProof.RiemannHypothesis.berry_keating_operator_existence_axiom
   PhysProof.RiemannHypothesis.berryKeatingOperatorExistenceProperty
 assert_axiom_carriers_confined
+  PhysProof.RiemannHypothesis.MontgomeryPairCorrelationHolds.placeholder to
+  PhysProof.RiemannHypothesis.MontgomeryPairCorrelationHolds.placeholder
+  PhysProof.RiemannHypothesis.montgomeryPairCorrelation
+assert_axiom_carriers_confined
+  PhysProof.RiemannHypothesis.ConnesTraceFormulaHolds.placeholder to
+  PhysProof.RiemannHypothesis.ConnesTraceFormulaHolds.placeholder
+  PhysProof.RiemannHypothesis.connesTraceFormula
+assert_axiom_carriers_confined
   PhysProof.cubitt_perez_wolf_encoding to
   PhysProof.cubitt_perez_wolf_encoding
   PhysProof.cubitt_perez_wolf_encoding_computable
@@ -240,7 +248,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
 
 /--
-error: -- Found 28 errors in 64780 declarations (plus 51019 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 28 errors in 65249 declarations (plus 51480 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -380,6 +388,11 @@ assert_pure_kernel PhysProof.CyclicUniverse.random_hamiltonian_exponential_recur
 assert_pure_kernel PhysProof.RiemannHypothesis.berryKeating_dilation_essentiallySelfAdjoint
 assert_pure_kernel PhysProof.RiemannHypothesis.berryKeating_dilation_mellin_unitary
 assert_pure_kernel PhysProof.RiemannHypothesis.benderBrodyMuller_noGo
+assert_pure_kernel PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.pointSpectrum_dilationClosure
+assert_pure_kernel PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.pointSpectrum_freeBbmRealization
+assert_pure_kernel PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.purePointSubspace_dilationClosure
+assert_pure_kernel PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.isPurelyAbsolutelyContinuousOn_dilationClosure
+assert_pure_kernel PhysProof.ThirdParty.DeepMind.BerryKeatingDilation.not_isStrictHermiteBiehler_deBrangesXiCandidate
 assert_pure_kernel PhysProof.Pregeometry.IsPerfectHaPPY.qubit_six_leg
 assert_pure_kernel PhysProof.Pregeometry.happyFiveQubitCode
 assert_pure_kernel PhysProof.Pregeometry.no_su2_invariant_perfect_qubit_code
@@ -436,6 +449,253 @@ verify_all_phys_tier_kernel_pure
 assert_permanent_sorry_registry_valid
 assert_omnibus_complete
 assert_raw_omnibus_complete
+
+section PriorRegimeRootGate
+
+open Lean Meta Elab Command
+
+private def evalPriorRegimeExpr (e : Expr) : MetaM (Option Name) := do
+  let r := (← whnf e).consumeMData
+  match r with
+  | .const c _ =>
+    if c == ``PhysProof.PriorRegime.DirectPriorFree ||
+       c == ``PhysProof.PriorRegime.ConditionalBranch ||
+       c == ``PhysProof.PriorRegime.GlobalFitQuarantined ||
+       c == ``PhysProof.PriorRegime.HistoricalBenchQuarantined then
+      return some c
+    else
+      return none
+  | _ => return none
+
+private def extractPriorRegimeFromInst (n : Name) (lvls : List Name) : MetaM (Option Name) := do
+  let c := mkConst n (lvls.map Level.param)
+  let v := (← whnf c).consumeMData
+  if v.isAppOfArity ``PhysProof.PriorRegimeOf.mk 3 then
+    evalPriorRegimeExpr v.getAppArgs[1]!
+  else
+    evalPriorRegimeExpr (Expr.proj ``PhysProof.PriorRegimeOf 0 c)
+
+private def extractEqRhsNat? (env : Environment) (decl : Name) : Option Nat :=
+  match env.find? decl with
+  | some ci =>
+    let ty := ci.type.consumeMData
+    if ty.isAppOfArity ``Eq 3 then
+      let rhs := ty.appArg!.consumeMData
+      if let some n := rhs.rawNatLit? then some n
+      else if rhs.isAppOfArity ``OfNat.ofNat 3 then rhs.getAppArgs[1]!.rawNatLit?
+      else none
+    else none
+  | none => none
+
+private partial def collectValidatedPredictionEntries (env : Environment) (e : Expr)
+    (visited : Std.HashSet Name) (acc : Array (Expr × Expr)) :
+    Std.HashSet Name × Array (Expr × Expr) :=
+  let e := e.consumeMData
+  if e.isAppOfArity ``PhysProof.ValidatedPrediction.mk 5 then
+    let args := e.getAppArgs
+    (visited, acc.push (args[0]!, args[3]!))
+  else
+    match e with
+    | .const c _ =>
+      if visited.contains c then
+        (visited, acc)
+      else
+        let visited := visited.insert c
+        if c.toString.startsWith "PhysProof.validationChunk" then
+          match env.find? c with
+          | some (.defnInfo d) => collectValidatedPredictionEntries env d.value visited acc
+          | _ => (visited, acc)
+        else
+          (visited, acc)
+    | .app f a =>
+      let (visited, acc) := collectValidatedPredictionEntries env f visited acc
+      collectValidatedPredictionEntries env a visited acc
+    | .letE _ _ v b _ =>
+      let (visited, acc) := collectValidatedPredictionEntries env v visited acc
+      collectValidatedPredictionEntries env b visited acc
+    | .lam _ _ b _ =>
+      collectValidatedPredictionEntries env b visited acc
+    | .proj _ _ s =>
+      collectValidatedPredictionEntries env s visited acc
+    | _ => (visited, acc)
+
+private partial def collectBandClaimEntries (e : Expr) (acc : Array (Expr × Expr)) :
+    Array (Expr × Expr) :=
+  let e := e.consumeMData
+  if e.isAppOfArity ``PhysProof.BandClaim.mk 5 then
+    let args := e.getAppArgs
+    acc.push (args[0]!, args[3]!)
+  else
+    match e with
+    | .app f a => collectBandClaimEntries a (collectBandClaimEntries f acc)
+    | .letE _ _ v b _ => collectBandClaimEntries b (collectBandClaimEntries v acc)
+    | .lam _ _ b _ => collectBandClaimEntries b acc
+    | .proj _ _ s => collectBandClaimEntries s acc
+    | _ => acc
+
+private partial def collectTransitivePhysProofConsts (env : Environment) (e : Expr)
+    (visited : Std.HashSet Name) : Std.HashSet Name :=
+  e.getUsedConstants.foldl (init := visited) fun vis c =>
+    if vis.contains c || !PhysProof.ProjectScope.isPhysProofModuleDecl env c then
+      vis
+    else
+      let vis := vis.insert c
+      match env.find? c with
+      | some (.defnInfo d) => collectTransitivePhysProofConsts env d.value vis
+      | _ => vis
+
+private def checkValidationPriorRegimesClean : MetaM Unit := do
+  let env ← getEnv
+  let some (.defnInfo regInfo) := env.find? ``PhysProof.validationRegistry
+    | throwError "assert_validation_prior_regimes_clean failed: `PhysProof.validationRegistry` not found"
+  let some expectedValLen := extractEqRhsNat? env ``PhysProof.validationRegistry_length
+    | throwError "assert_validation_prior_regimes_clean failed: could not read `validationRegistry_length`"
+  let (_, entries) := collectValidatedPredictionEntries env regInfo.value {} #[]
+  if entries.size != expectedValLen then
+    throwError "assert_validation_prior_regimes_clean failed: extracted {entries.size} entries from `validationRegistry`, expected {expectedValLen}"
+  let mut regimeByTarget : Std.HashMap Name (Name × Name) := {}
+  let mut quarantinedCount : Nat := 0
+  let mut errors : Array String := #[]
+  for (n, ci) in env.constants do
+    if let .defnInfo d := ci then
+      if !(env.getProjectionFnInfo? n).isSome &&
+          PhysProof.ProjectScope.isPhysProofModuleDecl env n &&
+          (← Meta.isInstance n) then
+        let ty := d.type.consumeMData
+        if ty.isAppOfArity ``PhysProof.PriorRegimeOf 1 then
+          let targetExpr := (← withTransparency .reducible (whnf ty.appArg!)).consumeMData
+          match targetExpr with
+          | .const targetName _ =>
+            match ← extractPriorRegimeFromInst n d.levelParams with
+            | none =>
+              errors := errors.push s!"PriorRegimeOf instance `{n}` for `{targetName}` did not reduce to a concrete `PriorRegime` constructor"
+            | some regCtor =>
+              if regCtor == ``PhysProof.PriorRegime.GlobalFitQuarantined then
+                quarantinedCount := quarantinedCount + 1
+              match regimeByTarget[targetName]? with
+              | none =>
+                regimeByTarget := regimeByTarget.insert targetName (n, regCtor)
+              | some (prevInst, prevReg) =>
+                if prevReg != regCtor then
+                  errors := errors.push s!"conflicting `PriorRegimeOf` instances for `{targetName}`: `{prevInst}` ({prevReg}) vs `{n}` ({regCtor})"
+          | _ =>
+            errors := errors.push s!"PriorRegimeOf instance `{n}` has non-constant target `{targetExpr}`"
+  if quarantinedCount == 0 then
+    errors := errors.push "no `GlobalFitQuarantined` `PriorRegimeOf` declarations found in `PhysProof.*`"
+  for (expExpr, regExpr) in entries do
+    let expCanon := (← withTransparency .reducible (whnf expExpr)).consumeMData
+    match expCanon with
+    | .const expName _ =>
+      match ← evalPriorRegimeExpr regExpr with
+      | none =>
+        errors := errors.push s!"validationRegistry entry `{expName}` has non-concrete `priorRegime`"
+      | some entryReg =>
+        if entryReg == ``PhysProof.PriorRegime.GlobalFitQuarantined ||
+           entryReg == ``PhysProof.PriorRegime.HistoricalBenchQuarantined then
+          errors := errors.push s!"validationRegistry entry `{expName}` has forbidden priorRegime `{entryReg}`"
+        match regimeByTarget[expName]? with
+        | none => pure ()
+        | some (instName, instReg) =>
+          if instReg == ``PhysProof.PriorRegime.GlobalFitQuarantined ||
+             instReg == ``PhysProof.PriorRegime.HistoricalBenchQuarantined then
+            errors := errors.push s!"quarantined experiment `{expName}` (`{instName}` = `{instReg}`) must not appear in `validationRegistry`"
+          else if instReg != entryReg then
+            errors := errors.push s!"validationRegistry entry `{expName}` declares `{entryReg}` but `{instName}` declares `{instReg}`"
+    | _ =>
+      errors := errors.push s!"validationRegistry entry has non-constant experiment `{expCanon}`"
+  let mut quarantinedMeasurements : Std.HashSet Name := {}
+  for (n, ci) in env.constants do
+    if let .defnInfo d := ci then
+      if !(env.getProjectionFnInfo? n).isSome &&
+          PhysProof.ProjectScope.isPhysProofModuleDecl env n &&
+          (← Meta.isInstance n) then
+        let ty := d.type.consumeMData
+        if ty.isAppOfArity ``PhysProof.TestablePrediction 1 then
+          let expCanon := (← withTransparency .reducible (whnf ty.appArg!)).consumeMData
+          match expCanon with
+          | .const expName _ =>
+            match regimeByTarget[expName]? with
+            | some (_, instReg) =>
+              if instReg == ``PhysProof.PriorRegime.GlobalFitQuarantined ||
+                 instReg == ``PhysProof.PriorRegime.HistoricalBenchQuarantined then
+                let instConst := mkConst n (d.levelParams.map Level.param)
+                let instVal := (← whnf instConst).consumeMData
+                let measExpr :=
+                  if instVal.isAppOfArity ``PhysProof.TestablePrediction.mk 3 then
+                    instVal.getAppArgs[2]!
+                  else
+                    Expr.proj ``PhysProof.TestablePrediction 1 instConst
+                let measConsts := collectTransitivePhysProofConsts env measExpr {}
+                for c in measConsts do
+                  if let some cinfo := env.find? c then
+                    let cty := (← withTransparency .reducible (whnf cinfo.type)).consumeMData
+                    if cty.isConstOf ``PhysProof.Measurement then
+                      quarantinedMeasurements := quarantinedMeasurements.insert c
+            | none => pure ()
+          | _ => pure ()
+  if quarantinedMeasurements.isEmpty then
+    errors := errors.push "extracted 0 `Measurement` constants from quarantined `TestablePrediction` instances"
+  let some (.defnInfo bandInfo) := env.find? ``PhysProof.bandRegistry
+    | throwError "assert_validation_prior_regimes_clean failed: `PhysProof.bandRegistry` not found"
+  let some expectedBandLen := extractEqRhsNat? env ``PhysProof.bandRegistry_length
+    | throwError "assert_validation_prior_regimes_clean failed: could not read `bandRegistry_length`"
+  let bandEntries := collectBandClaimEntries bandInfo.value #[]
+  if bandEntries.size != expectedBandLen then
+    errors := errors.push s!"extracted {bandEntries.size} entries from `bandRegistry`, expected {expectedBandLen}"
+  let mut sawConditionalElectronAe := false
+  for (datumExpr, regExpr) in bandEntries do
+    let datumCanon := (← withTransparency .reducible (whnf datumExpr)).consumeMData
+    match datumCanon with
+    | .const datumName _ =>
+      match ← evalPriorRegimeExpr regExpr with
+      | none =>
+        errors := errors.push s!"bandRegistry entry `{datumName}` has non-concrete `priorRegime`"
+      | some entryReg =>
+        if entryReg == ``PhysProof.PriorRegime.GlobalFitQuarantined ||
+           entryReg == ``PhysProof.PriorRegime.HistoricalBenchQuarantined then
+          errors := errors.push s!"bandRegistry entry `{datumName}` has forbidden priorRegime `{entryReg}`"
+        match regimeByTarget[datumName]? with
+        | none => pure ()
+        | some (instName, instReg) =>
+          if instReg == ``PhysProof.PriorRegime.GlobalFitQuarantined ||
+             instReg == ``PhysProof.PriorRegime.HistoricalBenchQuarantined then
+            errors := errors.push s!"quarantined bandRegistry datum `{datumName}` (`{instName}` = `{instReg}`) is forbidden"
+          else if instReg != entryReg then
+            errors := errors.push s!"bandRegistry entry `{datumName}` declares `{entryReg}` but `{instName}` declares `{instReg}`"
+        let datumConsts := collectTransitivePhysProofConsts env datumExpr {}
+        for c in datumConsts do
+          if c == ``PhysProof.alpha_inverse_codata2022 ||
+             c == ``PhysProof.alpha_inverse_codata2018 ||
+             quarantinedMeasurements.contains c then
+            errors := errors.push s!"bandRegistry entry `{datumName}` transitively uses quarantined datum `{c}`"
+          match regimeByTarget[c]? with
+          | some (instName, instReg) =>
+            if instReg == ``PhysProof.PriorRegime.GlobalFitQuarantined ||
+               instReg == ``PhysProof.PriorRegime.HistoricalBenchQuarantined then
+              errors := errors.push s!"bandRegistry entry `{datumName}` transitively uses quarantined target `{c}` (`{instName}` = `{instReg}`)"
+            else if entryReg == ``PhysProof.PriorRegime.DirectPriorFree &&
+                    instReg == ``PhysProof.PriorRegime.ConditionalBranch then
+              errors := errors.push s!"bandRegistry entry `{datumName}` declares `DirectPriorFree` but transitively uses `ConditionalBranch` target `{c}` (`{instName}`)"
+          | none => pure ()
+        if datumName == ``PhysProof.ConditionalCsRecoilQED.electron_ae_qed then
+          sawConditionalElectronAe := true
+          if entryReg != ``PhysProof.PriorRegime.ConditionalBranch then
+            errors := errors.push s!"bandRegistry entry `{datumName}` must declare `ConditionalBranch`, got `{entryReg}`"
+    | _ =>
+      errors := errors.push s!"bandRegistry entry has non-constant datum `{datumCanon}`"
+  unless sawConditionalElectronAe do
+    errors := errors.push "expected `ConditionalCsRecoilQED.electron_ae_qed` tagged `ConditionalBranch` in `bandRegistry`"
+  unless errors.isEmpty do
+    let sorted := errors.qsort (· < ·)
+    throwError "assert_validation_prior_regimes_clean failed ({sorted.size} error(s)):\n  \
+      {"\n  ".intercalate sorted.toList}"
+
+elab "assert_validation_prior_regimes_clean" : command =>
+  Elab.Command.liftTermElabM checkValidationPriorRegimesClean
+
+end PriorRegimeRootGate
+
+assert_validation_prior_regimes_clean
 
 assert_pure_kernel PhysProof.QuantumDarwinism.FiniteQuantumPGMDecoding.pgm_error_le_holevoDeficit
 open PhysProof.QuantumDarwinism.SpectrumBroadcastStrongQDApproximation in
@@ -528,6 +788,10 @@ assert_pure_kernel PhysProof.NeuralControl.DuffingCert.duffing_1lsb_tamper_rejec
 assert_pure_kernel PhysProof.NeuralControl.DuffingCert.duffing_passive_u0_rejected
 assert_pure_kernel PhysProof.NeuralControl.DuffingCert.duffing_cert_tree_ok
 assert_pure_kernel PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_stability
+assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.fastPow_eq_pow
+assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.fastPow2_eq_pow
+assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.fastPow2_exp16384_benchmark
+assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.DyadicLBInt.mulExact_one_right
 assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.DyadicLBInt.mulLB_le
 assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.DyadicLBInt.powLB_le
 assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.finiteTree_ville_bound
@@ -537,12 +801,58 @@ assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.negControl_nonzero_t
 assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.negControl_outOfWindow_row_rejected
 assert_pure_kernel PhysProof.Validation.RawData.MicroKernel.hensen2015_e4_certificate
 assert_pure_kernel PhysProof.Validation.RawData.postHocSandbox_invalid_for_E4
+assert_pure_kernel PhysProof.Validation.RawData.listNoDup_zero_one
+assert_pure_kernel PhysProof.Validation.RawData.negControl_duplicate_outcomes_rejected
+assert_pure_kernel PhysProof.Validation.RawData.NullOutcomeModel.ville_bound
+assert_pure_kernel PhysProof.Validation.RawData.foldRealizedNullProb_mul_foldWealthExact_le
+assert_pure_kernel PhysProof.Validation.RawData.negControl_fixed_null_high_factor_rejected
+assert_pure_kernel PhysProof.Validation.RawData.negControl_certainty_gt_one_violates_supermartingale
+assert_pure_kernel PhysProof.Validation.RawData.negControl_unnormalized_subprob_rejected
+assert_pure_kernel PhysProof.Validation.RawData.negControl_zero_null_kernel_outcome_rejected
+assert_pure_kernel PhysProof.Validation.RawData.negControl_inflated_block_factor_rejected
+assert_pure_kernel PhysProof.Validation.RawData.E4DischargeCore.bundled_raw_data_rejected
+assert_pure_kernel PhysProof.Validation.RawData.E4DischargeCore.already_released_locked_to_retrospective
+assert_pure_kernel PhysProof.Validation.RawData.E4DischargeCore.unreleased_requires_prospective
+assert_pure_kernel PhysProof.Validation.RawData.E4DischargeCore.offKernel_forces_e35
+assert_pure_kernel PhysProof.Validation.RawData.E4DischargeCore.e4_implies_zero_offKernel
+assert_pure_kernel PhysProof.Validation.RawData.E4DischargeCore.unverified_heralding_disclosed
+assert_pure_kernel PhysProof.Validation.RawData.E4DischargeCore.all_wealthBlocks_linked
+assert_pure_kernel PhysProof.Validation.RawData.E4DischargeCore.ville_hitting_mass_bound
+assert_pure_kernel PhysProof.Validation.RawData.E4DischargeCore.ville_threshold_bound
+assert_pure_kernel PhysProof.Validation.RawData.E4DischargeCore.ville_fold_horizon_bound
+assert_pure_kernel PhysProof.Validation.RawData.E4DischargeCore.realized_path_null_prob_le_inv_thresh
+assert_pure_kernel PhysProof.Validation.RawData.E4DischargeCore.synthetic_fixture_cannot_be_e4
+assert_pure_kernel PhysProof.Validation.RawData.E4DischargeCore.ungrounded_null_cannot_be_e4
+assert_pure_kernel PhysProof.Validation.RawData.E4DischargeCore.empty_doi_cannot_be_e4
+assert_pure_kernel PhysProof.Validation.RawData.E4DischargeCore.wealthBlocks_nonempty
+assert_pure_kernel PhysProof.Validation.RawData.sampleFoldWealthBlocks_linked
+assert_pure_kernel PhysProof.Validation.RawData.sampleFoldWealthLB_sound
+assert_pure_kernel PhysProof.Validation.RawData.sample_qpu_e35_locked_and_disclosed
 assert_pure_kernel PhysProof.Validation.RawData.RawDataDischarge.causal_firewall_enforced
+assert_pure_kernel PhysProof.Validation.RawData.RawDataDischarge.already_released_locked_to_retrospective
+assert_pure_kernel PhysProof.Validation.RawData.RawDataDischarge.unreleased_requires_prospective
+assert_pure_kernel PhysProof.Validation.RawData.RawDataDischarge.unverified_heralding_disclosed
+assert_pure_kernel PhysProof.Validation.RawData.RawDataDischarge.lhvMixture_ville_bound
+assert_pure_kernel PhysProof.Validation.RawData.negControl_asymmetric_bet_rejected
 assert_pure_kernel PhysProof.Validation.RawData.BellBridge.lhvVertex_winCount_le_three_via_chsh_pointwise
 assert_pure_kernel PhysProof.Validation.RawData.BellBridge.binomTailNum_eq_finset_sum
 assert_pure_kernel PhysProof.Validation.RawData.BellBridge.hensen2015_elkouss_wehner_real_p_le
 assert_pure_kernel PhysProof.Validation.RawData.BellBridge.hensen2015_ville_wealth_real_bounds
 assert_pure_kernel PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
+assert_pure_kernel PhysProof.Validation.RawData.BellBridge.hensen2015E4Core_locked_and_e4
+assert_pure_kernel PhysProof.PriorRegime.directPriorFree_admissible
+assert_pure_kernel PhysProof.PriorRegime.conditionalBranch_admissible
+assert_pure_kernel PhysProof.PriorRegime.globalFitQuarantined_not_admissible
+assert_pure_kernel PhysProof.PriorRegime.historicalBenchQuarantined_not_admissible
+assert_pure_kernel PhysProof.PriorRegime.ne_globalFitQuarantined_of_admissible
+assert_pure_kernel PhysProof.PriorRegime.ne_historicalBenchQuarantined_of_admissible
+assert_pure_kernel PhysProof.validationRegistry_priorRegimes_admissible
+assert_pure_kernel PhysProof.bandRegistry_priorRegimes_admissible
+assert_pure_kernel PhysProof.ConditionalCsRecoilQED.canonicalCsConditionalQEDBranch_flips_sign
+assert_pure_kernel PhysProof.AlphaFourWayBridge.alpha_four_way_bridge_verdict
+assert_pure_kernel PhysProof.VudNeutronSuperallowedRatio.vud_neutron_superallowed_bridge_verdict
+assert_pure_kernel PhysProof.KerrRingdownShadowBridge.kerr_ringdown_shadow_bridge_verdict
+assert_pure_kernel PhysProof.ExpansionGrowthBridge.expansion_growth_bridge_verdict
 assert_pure_kernel PhysProof.raw_validation_omnibus
 assert_pure_kernel PhysProof.rawValidationRegistry_length
 assert_pure_kernel PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm
@@ -606,6 +916,19 @@ assert_pure_kernel PhysProof.cubic_hypercharge_cancels_sm
 assert_pure_kernel PhysProof.CyclicUniverse.ProjectiveCoarsegraining.SQB_nonneg_unconditional
 assert_pure_kernel PhysProof.CyclicUniverse.quantum_cyclic_universe_periodic_in_bb_window
 assert_pure_kernel PhysProof.katrin_2025_90cl_band_interval_eq
+assert_pure_kernel Sᵥₙ_prod
+assert_pure_kernel hadamardChannel_qRelativeEnt_DPI
+assert_pure_kernel Sᵥₙ_le_hadamardChannel
+assert_pure_kernel ghz3_SSA_and_qcmi
+assert_pure_kernel slocc_marginal_rank_le
+assert_pure_kernel slocc_localFilter_Sᵥₙ_not_monotone
+assert_pure_kernel primeCutoffKet_qMutualInfo_pos
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.slaterTwoPoint_bounds
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.coincidence_statistics_controls
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.fermionSineKernel_pairCorrelation_tendsto
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.fermionSineKernel_pairCorrelation_quadratic_sandwich
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.fermionSineKernel_pairCorrelation_isBigO
+assert_pure_kernel PhysProof.Quantum.FermionSineDPP.unit_tent_structureFactor_duality
 assert_pure_kernel PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
 assert_pure_kernel PhysProof.NumberTheory.Pi.isBorelNormal_of_pow
 assert_pure_kernel PhysProof.NumberTheory.Pi.isWellDistributedModOne_intPoly_mul_pi

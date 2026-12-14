@@ -43,29 +43,99 @@ structure DyadicLBInt where
   exp : Int
 deriving DecidableEq, Repr
 
+def fastPowGo : Nat → Nat → Nat → Nat → Nat
+  | 0, acc, base, n => acc * base ^ n
+  | fuel + 1, acc, base, n =>
+    match n with
+    | 0 => acc
+    | 1 => acc * base
+    | _ =>
+      let acc' := match n % 2 with | 0 => acc | _ => acc * base
+      fastPowGo fuel acc' (base * base) (n / 2)
+
+def fastPow (base n : Nat) : Nat :=
+  fastPowGo 32 1 base n
+
+def fastPow2 (n : Nat) : Nat :=
+  fastPow 2 n
+
+theorem fastPowGo_eq :
+    ∀ (fuel acc base n : Nat), fastPowGo fuel acc base n = acc * base ^ n
+  | 0, _, _, _ => rfl
+  | _ + 1, acc, base, 0 => by
+    change acc = acc * base ^ 0
+    rw [Nat.pow_zero, Nat.mul_one]
+  | _ + 1, acc, base, 1 => by
+    change acc * base = acc * base ^ 1
+    rw [Nat.pow_succ, Nat.pow_zero, Nat.one_mul]
+  | fuel + 1, acc, base, n + 2 => by
+    have hdm : 2 * ((n + 2) / 2) + (n + 2) % 2 = n + 2 := Nat.div_add_mod (n + 2) 2
+    have hmod_lt : (n + 2) % 2 < 2 := Nat.mod_lt (n + 2) (Nat.succ_pos 1)
+    have hsq : (base * base) ^ ((n + 2) / 2) = base ^ (2 * ((n + 2) / 2)) := by
+      rw [Nat.pow_mul, Nat.pow_two]
+    change fastPowGo fuel
+        (match (n + 2) % 2 with | 0 => acc | _ => acc * base)
+        (base * base) ((n + 2) / 2) = acc * base ^ (n + 2)
+    rw [fastPowGo_eq fuel]
+    cases hm : (n + 2) % 2 with
+    | zero =>
+      have hn_eq : 2 * ((n + 2) / 2) = n + 2 := by
+        rw [hm, Nat.add_zero] at hdm
+        exact hdm
+      change acc * (base * base) ^ ((n + 2) / 2) = acc * base ^ (n + 2)
+      rw [hsq, hn_eq]
+    | succ k =>
+      cases k with
+      | zero =>
+        have hn_eq : 2 * ((n + 2) / 2) + 1 = n + 2 := by
+          rw [hm] at hdm
+          exact hdm
+        change (acc * base) * (base * base) ^ ((n + 2) / 2) = acc * base ^ (n + 2)
+        rw [hsq, Nat.mul_assoc, Nat.mul_comm base (base ^ (2 * ((n + 2) / 2))),
+            ← Nat.pow_succ]
+        change acc * base ^ (2 * ((n + 2) / 2) + 1) = acc * base ^ (n + 2)
+        rw [hn_eq]
+      | succ j =>
+        rw [hm] at hmod_lt
+        have hbad := Nat.lt_of_succ_lt_succ (Nat.lt_of_succ_lt_succ hmod_lt)
+        exact False.elim (Nat.not_lt_zero j hbad)
+
+theorem fastPow_eq_pow (base n : Nat) : fastPow base n = base ^ n := by
+  unfold fastPow
+  rw [fastPowGo_eq, Nat.one_mul]
+
+theorem fastPow2_eq_pow (n : Nat) : fastPow2 n = 2 ^ n :=
+  fastPow_eq_pow 2 n
+
 def pow2Num : Int → Nat
-  | Int.ofNat n => 2 ^ n
+  | Int.ofNat n => fastPow2 n
   | Int.negSucc _ => 1
 
 def pow2Den : Int → Nat
   | Int.ofNat _ => 1
-  | Int.negSucc n => 2 ^ (n + 1)
+  | Int.negSucc n => fastPow2 (n + 1)
 
 theorem pow2Num_pos (e : Int) : 0 < pow2Num e := by
   cases e with
-  | ofNat n => exact Nat.pow_pos (Nat.succ_pos 1)
+  | ofNat n =>
+    change 0 < fastPow2 n
+    rw [fastPow2_eq_pow]
+    exact Nat.pow_pos (Nat.succ_pos 1)
   | negSucc _ => exact Nat.succ_pos 0
 
 theorem pow2Den_pos (e : Int) : 0 < pow2Den e := by
   cases e with
   | ofNat _ => exact Nat.succ_pos 0
-  | negSucc n => exact Nat.pow_pos (Nat.succ_pos 1)
+  | negSucc n =>
+    change 0 < fastPow2 (n + 1)
+    rw [fastPow2_eq_pow]
+    exact Nat.pow_pos (Nat.succ_pos 1)
 
 theorem pow2_negOfNat (k : Nat) :
     pow2Num (Int.negOfNat k) = 1 ∧ pow2Den (Int.negOfNat k) = 2 ^ k := by
   cases k with
   | zero => exact ⟨rfl, rfl⟩
-  | succ m => exact ⟨rfl, rfl⟩
+  | succ m => exact ⟨rfl, fastPow2_eq_pow (m + 1)⟩
 
 theorem pow2_subNatNat (a b : Nat) :
     pow2Num (Int.subNatNat a b) * 2 ^ b = 2 ^ a * pow2Den (Int.subNatNat a b) := by
@@ -73,16 +143,16 @@ theorem pow2_subNatNat (a b : Nat) :
   cases h : b - a with
   | zero =>
     have hba : b ≤ a := Nat.le_of_sub_eq_zero h
-    change 2 ^ (a - b) * 2 ^ b = 2 ^ a * 1
-    rw [Nat.mul_one, ← Nat.pow_add, Nat.sub_add_cancel hba]
+    change fastPow2 (a - b) * 2 ^ b = 2 ^ a * 1
+    rw [fastPow2_eq_pow, Nat.mul_one, ← Nat.pow_add, Nat.sub_add_cancel hba]
   | succ k =>
     have hab : a < b := Nat.lt_of_sub_pos (by rw [h]; exact Nat.succ_pos k)
     have hba_eq : a + (k + 1) = b := by
       have h1 := Nat.add_sub_cancel' (Nat.le_of_lt hab)
       rw [h] at h1
       exact h1
-    change 1 * 2 ^ b = 2 ^ a * 2 ^ (k + 1)
-    rw [Nat.one_mul, ← Nat.pow_add, hba_eq]
+    change 1 * 2 ^ b = 2 ^ a * fastPow2 (k + 1)
+    rw [fastPow2_eq_pow, Nat.one_mul, ← Nat.pow_add, hba_eq]
 
 theorem pow2_add_int (a b : Int) :
     pow2Num (a + b) * (pow2Den a * pow2Den b) =
@@ -91,24 +161,24 @@ theorem pow2_add_int (a b : Int) :
   | ofNat m =>
     cases b with
     | ofNat n =>
-      change 2 ^ (m + n) * (1 * 1) = (2 ^ m * 2 ^ n) * 1
-      rw [Nat.mul_one, Nat.mul_one, Nat.pow_add]
+      change fastPow2 (m + n) * (1 * 1) = (fastPow2 m * fastPow2 n) * 1
+      rw [fastPow2_eq_pow, fastPow2_eq_pow, fastPow2_eq_pow, Nat.mul_one, Nat.mul_one, Nat.pow_add]
     | negSucc n =>
-      change pow2Num (Int.subNatNat m (n + 1)) * (1 * 2 ^ (n + 1)) =
-        (2 ^ m * 1) * pow2Den (Int.subNatNat m (n + 1))
-      rw [Nat.one_mul, Nat.mul_one]
+      change pow2Num (Int.subNatNat m (n + 1)) * (1 * fastPow2 (n + 1)) =
+        (fastPow2 m * 1) * pow2Den (Int.subNatNat m (n + 1))
+      rw [fastPow2_eq_pow, fastPow2_eq_pow, Nat.one_mul, Nat.mul_one]
       exact pow2_subNatNat m (n + 1)
   | negSucc m =>
     cases b with
     | ofNat n =>
-      change pow2Num (Int.subNatNat n (m + 1)) * (2 ^ (m + 1) * 1) =
-        (1 * 2 ^ n) * pow2Den (Int.subNatNat n (m + 1))
-      rw [Nat.mul_one, Nat.one_mul]
+      change pow2Num (Int.subNatNat n (m + 1)) * (fastPow2 (m + 1) * 1) =
+        (1 * fastPow2 n) * pow2Den (Int.subNatNat n (m + 1))
+      rw [fastPow2_eq_pow, fastPow2_eq_pow, Nat.mul_one, Nat.one_mul]
       exact pow2_subNatNat n (m + 1)
     | negSucc n =>
-      change 1 * (2 ^ (m + 1) * 2 ^ (n + 1)) =
-        (1 * 1) * 2 ^ (Nat.succ (m + n) + 1)
-      rw [Nat.one_mul, Nat.one_mul, ← Nat.pow_add]
+      change 1 * (fastPow2 (m + 1) * fastPow2 (n + 1)) =
+        (1 * 1) * fastPow2 (Nat.succ (m + n) + 1)
+      rw [fastPow2_eq_pow, fastPow2_eq_pow, fastPow2_eq_pow, Nat.one_mul, Nat.one_mul, ← Nat.pow_add]
       have hidx : (m + 1) + (n + 1) = Nat.succ (m + n) + 1 := by
         rw [Nat.add_assoc, Nat.add_comm 1 (n + 1), ← Nat.add_assoc]
         rfl
@@ -119,11 +189,13 @@ theorem pow2_mul_ofNat (e : Int) (n : Nat) :
     pow2Den (e * Int.ofNat n) = (pow2Den e) ^ n := by
   cases e with
   | ofNat m =>
-    change 2 ^ (m * n) = (2 ^ m) ^ n ∧ 1 = 1 ^ n
+    change fastPow2 (m * n) = (fastPow2 m) ^ n ∧ 1 = 1 ^ n
+    rw [fastPow2_eq_pow, fastPow2_eq_pow]
     exact ⟨Nat.pow_mul 2 m n, (Nat.one_pow n).symm⟩
   | negSucc m =>
     change pow2Num (Int.negOfNat ((m + 1) * n)) = 1 ^ n ∧
-      pow2Den (Int.negOfNat ((m + 1) * n)) = (2 ^ (m + 1)) ^ n
+      pow2Den (Int.negOfNat ((m + 1) * n)) = (fastPow2 (m + 1)) ^ n
+    rw [fastPow2_eq_pow]
     have h := pow2_negOfNat ((m + 1) * n)
     refine ⟨?_, ?_⟩
     · rw [h.1, Nat.one_pow]
@@ -162,6 +234,13 @@ theorem DyadicLBInt.le_trans {a b c : DyadicLBInt}
 
 def DyadicLBInt.mulExact (a b : DyadicLBInt) : DyadicLBInt :=
   ⟨a.mant * b.mant, a.exp + b.exp⟩
+
+theorem DyadicLBInt.mulExact_one_right (a : DyadicLBInt) :
+    mulExact a ⟨1, 0⟩ = a := by
+  cases a with
+  | mk m e =>
+    unfold mulExact
+    rw [Nat.mul_one, Int.add_zero]
 
 def DyadicLBInt.powExact (base : DyadicLBInt) (n : Nat) : DyadicLBInt :=
   ⟨base.mant ^ n, base.exp * Int.ofNat n⟩
@@ -245,16 +324,17 @@ theorem DyadicLBInt.powExact_mono {a b : DyadicLBInt} (hab : DyadicLBInt.le a b)
   exact hpow
 
 def DyadicLBInt.shiftDown (d : DyadicLBInt) (k : Nat) : DyadicLBInt :=
-  ⟨d.mant / 2 ^ k, d.exp + Int.ofNat k⟩
+  ⟨d.mant / fastPow2 k, d.exp + Int.ofNat k⟩
 
 theorem DyadicLBInt.shiftDown_le (d : DyadicLBInt) (k : Nat) :
     DyadicLBInt.le (shiftDown d k) d := by
   unfold DyadicLBInt.le shiftDown
+  rw [fastPow2_eq_pow]
   have hdiv : (d.mant / 2 ^ k) * 2 ^ k ≤ d.mant := Nat.div_mul_le_self d.mant (2 ^ k)
   have hadd := pow2_add_int d.exp (Int.ofNat k)
   change pow2Num (d.exp + Int.ofNat k) * (pow2Den d.exp * 1) =
-    (pow2Num d.exp * 2 ^ k) * pow2Den (d.exp + Int.ofNat k) at hadd
-  rw [Nat.mul_one] at hadd
+    (pow2Num d.exp * fastPow2 k) * pow2Den (d.exp + Int.ofNat k) at hadd
+  rw [fastPow2_eq_pow, Nat.mul_one] at hadd
   have h1 : (d.mant / 2 ^ k) * pow2Num (d.exp + Int.ofNat k) * pow2Den d.exp =
       ((d.mant / 2 ^ k) * 2 ^ k) * pow2Num d.exp * pow2Den (d.exp + Int.ofNat k) := by
     rw [Nat.mul_assoc, hadd, ← Nat.mul_assoc, ← Nat.mul_assoc,
@@ -264,7 +344,7 @@ theorem DyadicLBInt.shiftDown_le (d : DyadicLBInt) (k : Nat) :
     (Nat.mul_le_mul_right (pow2Num d.exp) hdiv)
 
 def DyadicLBInt.normalizeStep (d : DyadicLBInt) (threshShift k : Nat) : DyadicLBInt :=
-  if 2 ^ threshShift ≤ d.mant then shiftDown d k else d
+  if fastPow2 threshShift ≤ d.mant then shiftDown d k else d
 
 theorem DyadicLBInt.normalizeStep_le (d : DyadicLBInt) (threshShift k : Nat) :
     DyadicLBInt.le (normalizeStep d threshShift k) d := by
@@ -1308,5 +1388,10 @@ theorem hensen2015_e4_certificate :
     negControl_inadmissible_bet_rejected,
     negControl_nonzero_tau_invalidates_tight_zero_tau_bet,
     negControl_outOfWindow_row_rejected⟩
+
+theorem fastPow2_exp16384_benchmark :
+    DyadicLBInt.le ⟨fastPow 10 4950, 0⟩ ⟨1000000000000000000, 16384⟩ ∧
+    DyadicLBInt.le ⟨8, 0⟩ ⟨fastPow 10 4933, -16384⟩ :=
+  ⟨Nat.le_of_ble_eq_true rfl, Nat.le_of_ble_eq_true rfl⟩
 
 end PhysProof.Validation.RawData.MicroKernel

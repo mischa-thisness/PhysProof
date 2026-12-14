@@ -3,40 +3,10 @@ import PhysProof.Validation.Falsifiability
 import Mathlib.LinearAlgebra.UnitaryGroup
 import PhysProof.Util.AssertPureKernel
 
-/-! CP Violation & CKM Matrix — CKM matrix elements and Jarlskog invariant — CP violation and matter-antimatter asymmetry. -/
+/-! CP Violation and CKM Matrix — Jarlskog CP violation and SU(3) unitarity identities; PDG-2022 unitarity-prior global fit quarantined in HistoricalPDG2022GlobalFit. -/
 
 set_option linter.style.longLine false
 namespace PhysProof
-
-def ckm_vud : Measurement where
-  experimentName := "|V_ud| (CKM global fit)"
-  source := "PDG 2022, Workman et al. (PTEP 2022, 083C01), CKM global fit"
-  doi := "10.1093/ptep/ptac097"
-  year := 2022
-  value := 97435 / 100000
-  uncertainty := 16 / 100000
-  uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
-
-def ckm_vus : Measurement where
-  experimentName := "|V_us| (CKM global fit)"
-  source := "PDG 2022, Workman et al. (PTEP 2022, 083C01), CKM global fit"
-  doi := "10.1093/ptep/ptac097"
-  year := 2022
-  value := 22500 / 100000
-  uncertainty := 67 / 100000
-  uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
-
-def ckm_vcb : Measurement where
-  experimentName := "|V_cb| (CKM global fit)"
-  source := "PDG 2022, Workman et al. (PTEP 2022, 083C01), CKM global fit"
-  doi := "10.1093/ptep/ptac097"
-  year := 2022
-  value := 4182 / 100000
-  uncertainty := 85 / 100000
-  uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
 
 def jarlskog_invariant : Measurement where
   experimentName := "Jarlskog invariant J"
@@ -47,32 +17,6 @@ def jarlskog_invariant : Measurement where
   uncertainty := 15 / 10000000
   uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
-
-def ckm_row1_sum_sq : Measurement where
-  experimentName := "CKM first row unitarity |V_ud|² + |V_us|²"
-  source := "derived from PDG 2022 global-fit inputs"
-  doi := "10.1093/ptep/ptac097"
-  year := 2022
-  value := (97435 / 100000) ^ 2 + (22500 / 100000) ^ 2
-  uncertainty := 4 / 10000
-  uncertainty_nonneg := by norm_num
-  dimension := Dimension.dimensionless
-
-theorem ckm_row1_sum_sq_value_eq :
-    ckm_row1_sum_sq.value = 9999829225 / 10000000000 := by
-  norm_num [ckm_row1_sum_sq]
-
-theorem ckm_hierarchy :
-    (ckm_vcb.value : ℝ) < ckm_vus.value ∧
-    (ckm_vus.value : ℝ) < ckm_vud.value := by
-  constructor
-  · simp [ckm_vcb, ckm_vus]; norm_num
-  · simp [ckm_vus, ckm_vud]; norm_num
-
-theorem ckm_unitarity_row1 :
-    (ckm_row1_sum_sq.value : ℝ) ∈ Set.Icc (998/1000 : ℝ) (1001/1000) := by
-  simp [ckm_row1_sum_sq]
-  constructor <;> norm_num
 
 theorem jarlskog_positive :
     (0 : ℝ) < (jarlskog_invariant.value : ℝ) := by
@@ -94,24 +38,15 @@ theorem cp_conservation_falsified_by_jarlskog (T : Prop)
     ¬ T :=
   Measurement.falsifies hT cp_conserving_falsified
 
-inductive CKMUnitarityTest : Type
-
-noncomputable instance : TestablePrediction CKMUnitarityTest where
-  theoreticalBound := Set.Icc (99/100) (101/100)
-  measurement := ckm_row1_sum_sq
-
-theorem ckmUnitarityTest_consistent :
-    TestablePrediction.isConsistent (alpha := CKMUnitarityTest) := by
-  change ckm_row1_sum_sq.consistentWith (Set.Icc (99/100) (101/100))
-  apply Measurement.consistentWith_Icc
-  · simp [ckm_row1_sum_sq]; norm_num
-  · simp [ckm_row1_sum_sq]; norm_num
-
 inductive JarlskogCPTest : Type
 
 noncomputable instance : TestablePrediction JarlskogCPTest where
   theoreticalBound := Set.Ioo 0 (1/10000)
   measurement := jarlskog_invariant
+
+instance : PriorRegimeOf JarlskogCPTest where
+  priorRegime := .ConditionalBranch
+  priorNote := "PDG 2022 CKM global-fit Jarlskog invariant J = 3.08(15)e-5 tested against (0, 1e-4) to refute CP conservation; conditional on 3-generation CKM parametrization."
 
 theorem jarlskogCPTest_consistent :
     TestablePrediction.isConsistent (alpha := JarlskogCPTest) := by
@@ -119,25 +54,6 @@ theorem jarlskogCPTest_consistent :
   intro x hx
   simp [Measurement.interval, jarlskog_invariant, Set.mem_Ioo, Set.mem_Icc] at *
   exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
-
-theorem ckm_elements_within_asserted_bands :
-    ckm_vud.consistentWith (Set.Icc (97/100) (98/100)) ∧
-    ckm_vus.consistentWith (Set.Icc (22/100) (23/100)) ∧
-    ckm_vcb.consistentWith (Set.Icc (3/100) (6/100)) ∧
-    jarlskog_invariant.interval ⊆ Set.Ioo (0 : ℝ) (1/10000) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · apply Measurement.consistentWith_Icc
-    · simp [ckm_vud]; norm_num
-    · simp [ckm_vud]; norm_num
-  · apply Measurement.consistentWith_Icc
-    · simp [ckm_vus]; norm_num
-    · simp [ckm_vus]; norm_num
-  · apply Measurement.consistentWith_Icc
-    · simp [ckm_vcb]; norm_num
-    · simp [ckm_vcb]; norm_num
-  · intro x hx
-    simp [Measurement.interval, jarlskog_invariant, Set.mem_Ioo, Set.mem_Icc] at *
-    exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
 
 theorem unitary_row1_normsq_sum (U : Matrix.unitaryGroup (Fin 3) ℂ) :
     (∑ j, ‖(U : Matrix (Fin 3) (Fin 3) ℂ) 0 j‖ ^ 2) = 1 := by
@@ -151,13 +67,6 @@ theorem unitary_row1_normsq_sum (U : Matrix.unitaryGroup (Fin 3) ℂ) :
     rw [Matrix.star_apply, Complex.ofReal_pow]
     exact (Complex.mul_conj' ((U : Matrix (Fin 3) (Fin 3) ℂ) 0 k)).symm
   exact_mod_cast key
-
-theorem ckm_unitarity_row1_matches_derived :
-    (∀ U : Matrix.unitaryGroup (Fin 3) ℂ,
-        (∑ j, ‖(U : Matrix (Fin 3) (Fin 3) ℂ) 0 j‖ ^ 2) = 1) ∧
-      (1 : ℝ) ∈ Set.Icc (99/100 : ℝ) (101/100) ∧
-      TestablePrediction.isConsistent (alpha := CKMUnitarityTest) :=
-  ⟨unitary_row1_normsq_sum, by rw [Set.mem_Icc]; norm_num, ckmUnitarityTest_consistent⟩
 
 theorem two_generation_jarlskog_vanishes (U : Matrix.unitaryGroup (Fin 2) ℂ) :
     ((U : Matrix (Fin 2) (Fin 2) ℂ) 0 0 * (U : Matrix (Fin 2) (Fin 2) ℂ) 1 1 *
@@ -197,6 +106,124 @@ theorem three_generations_required_matches_derived :
   ⟨two_generation_jarlskog_vanishes, jarlskog_positive, fun U => by
     rw [two_generation_jarlskog_vanishes U]
     exact ne_of_lt jarlskog_positive⟩
+
+theorem cp_viol_w18_jarlskog_zero_pull_and_5sigma_cp_violation_clearance_matches_derived :
+    (jarlskog_invariant.value : ℝ) / jarlskog_invariant.uncertainty = 308 / 15 ∧
+    (20 : ℝ) < (jarlskog_invariant.value : ℝ) / jarlskog_invariant.uncertainty ∧
+    (jarlskog_invariant.value : ℝ) - 5 * jarlskog_invariant.uncertainty = 233 / 10000000 ∧
+    (0 : ℝ) < (jarlskog_invariant.value : ℝ) - 5 * jarlskog_invariant.uncertainty ∧
+    jarlskog_invariant.interval = Set.Icc (293 / 10000000 : ℝ) (323 / 10000000) ∧
+    TestablePrediction.isConsistent (alpha := JarlskogCPTest) := by
+  refine ⟨by simp [jarlskog_invariant]; norm_num,
+    by simp [jarlskog_invariant]; norm_num,
+    by simp [jarlskog_invariant]; norm_num,
+    by simp [jarlskog_invariant]; norm_num,
+    by unfold Measurement.interval; simp [jarlskog_invariant]; norm_num,
+    jarlskogCPTest_consistent⟩
+
+assert_pure_kernel three_generations_required_matches_derived
+assert_pure_kernel cp_viol_w18_jarlskog_zero_pull_and_5sigma_cp_violation_clearance_matches_derived
+
+namespace HistoricalPDG2022GlobalFit
+
+def ckm_vud : Measurement where
+  experimentName := "|V_ud| (CKM global fit, unitarity prior)"
+  source := "PDG 2022, Workman et al. (PTEP 2022, 083C01), CKM global fit"
+  doi := "10.1093/ptep/ptac097"
+  year := 2022
+  value := 97435 / 100000
+  uncertainty := 16 / 100000
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.dimensionless
+
+def ckm_vus : Measurement where
+  experimentName := "|V_us| (CKM global fit, unitarity prior)"
+  source := "PDG 2022, Workman et al. (PTEP 2022, 083C01), CKM global fit"
+  doi := "10.1093/ptep/ptac097"
+  year := 2022
+  value := 22500 / 100000
+  uncertainty := 67 / 100000
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.dimensionless
+
+def ckm_vcb : Measurement where
+  experimentName := "|V_cb| (CKM global fit, unitarity prior)"
+  source := "PDG 2022, Workman et al. (PTEP 2022, 083C01), CKM global fit"
+  doi := "10.1093/ptep/ptac097"
+  year := 2022
+  value := 4182 / 100000
+  uncertainty := 85 / 100000
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.dimensionless
+
+def ckm_row1_sum_sq : Measurement where
+  experimentName := "CKM first row unitarity |V_ud|² + |V_us|² (PDG 2022 unitarity-prior global fit)"
+  source := "derived from PDG 2022 global-fit inputs"
+  doi := "10.1093/ptep/ptac097"
+  year := 2022
+  value := (97435 / 100000) ^ 2 + (22500 / 100000) ^ 2
+  uncertainty := 4 / 10000
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.dimensionless
+
+theorem ckm_row1_sum_sq_value_eq :
+    ckm_row1_sum_sq.value = 9999829225 / 10000000000 := by
+  norm_num [ckm_row1_sum_sq]
+
+theorem ckm_hierarchy :
+    (ckm_vcb.value : ℝ) < ckm_vus.value ∧
+    (ckm_vus.value : ℝ) < ckm_vud.value := by
+  constructor
+  · simp [ckm_vcb, ckm_vus]; norm_num
+  · simp [ckm_vus, ckm_vud]; norm_num
+
+theorem ckm_unitarity_row1 :
+    (ckm_row1_sum_sq.value : ℝ) ∈ Set.Icc (998/1000 : ℝ) (1001/1000) := by
+  simp [ckm_row1_sum_sq]
+  constructor <;> norm_num
+
+inductive CKMUnitarityTest : Type
+
+noncomputable instance : TestablePrediction CKMUnitarityTest where
+  theoreticalBound := Set.Icc (99/100) (101/100)
+  measurement := ckm_row1_sum_sq
+
+instance : PriorRegimeOf CKMUnitarityTest where
+  priorRegime := .GlobalFitQuarantined
+  priorNote := "Circular tautology: PDG 2022 global-fit |V_ud|=0.97435(16), |V_us|=0.22500(67) impose 3-generation unitarity as a fit prior, contradicting direct |V_ud|^2+|V_us|^2 = 0.9984(7) (-2.29 sigma)."
+
+theorem ckmUnitarityTest_consistent :
+    TestablePrediction.isConsistent (alpha := CKMUnitarityTest) := by
+  change ckm_row1_sum_sq.consistentWith (Set.Icc (99/100) (101/100))
+  apply Measurement.consistentWith_Icc
+  · simp [ckm_row1_sum_sq]; norm_num
+  · simp [ckm_row1_sum_sq]; norm_num
+
+theorem ckm_elements_within_asserted_bands :
+    ckm_vud.consistentWith (Set.Icc (97/100) (98/100)) ∧
+    ckm_vus.consistentWith (Set.Icc (22/100) (23/100)) ∧
+    ckm_vcb.consistentWith (Set.Icc (3/100) (6/100)) ∧
+    jarlskog_invariant.interval ⊆ Set.Ioo (0 : ℝ) (1/10000) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · apply Measurement.consistentWith_Icc
+    · simp [ckm_vud]; norm_num
+    · simp [ckm_vud]; norm_num
+  · apply Measurement.consistentWith_Icc
+    · simp [ckm_vus]; norm_num
+    · simp [ckm_vus]; norm_num
+  · apply Measurement.consistentWith_Icc
+    · simp [ckm_vcb]; norm_num
+    · simp [ckm_vcb]; norm_num
+  · intro x hx
+    simp [Measurement.interval, jarlskog_invariant, Set.mem_Ioo, Set.mem_Icc] at *
+    exact ⟨by linarith [hx.1], by linarith [hx.2]⟩
+
+theorem ckm_unitarity_row1_matches_derived :
+    (∀ U : Matrix.unitaryGroup (Fin 3) ℂ,
+        (∑ j, ‖(U : Matrix (Fin 3) (Fin 3) ℂ) 0 j‖ ^ 2) = 1) ∧
+      (1 : ℝ) ∈ Set.Icc (99/100 : ℝ) (101/100) ∧
+      TestablePrediction.isConsistent (alpha := CKMUnitarityTest) :=
+  ⟨unitary_row1_normsq_sum, by rw [Set.mem_Icc]; norm_num, ckmUnitarityTest_consistent⟩
 
 theorem cpv_long_chain_ckm_hierarchy_unitarity_jarlskog :
     ((ckm_vcb.value : ℝ) < (ckm_vus.value : ℝ) ∧
@@ -356,20 +383,6 @@ theorem cp_viol_w18_exact_row1_unitarity_deficit_and_wolfenstein_lambda6_scale_m
     by unfold cp_viol_w6_wolfensteinJMax cp_viol_w14_wolfensteinA; simp [ckm_vud, ckm_vus, ckm_vcb]; norm_num,
     ckmUnitarityTest_consistent⟩
 
-theorem cp_viol_w18_jarlskog_zero_pull_and_5sigma_cp_violation_clearance_matches_derived :
-    (jarlskog_invariant.value : ℝ) / jarlskog_invariant.uncertainty = 308 / 15 ∧
-    (20 : ℝ) < (jarlskog_invariant.value : ℝ) / jarlskog_invariant.uncertainty ∧
-    (jarlskog_invariant.value : ℝ) - 5 * jarlskog_invariant.uncertainty = 233 / 10000000 ∧
-    (0 : ℝ) < (jarlskog_invariant.value : ℝ) - 5 * jarlskog_invariant.uncertainty ∧
-    jarlskog_invariant.interval = Set.Icc (293 / 10000000 : ℝ) (323 / 10000000) ∧
-    TestablePrediction.isConsistent (alpha := JarlskogCPTest) := by
-  refine ⟨by simp [jarlskog_invariant]; norm_num,
-    by simp [jarlskog_invariant]; norm_num,
-    by simp [jarlskog_invariant]; norm_num,
-    by simp [jarlskog_invariant]; norm_num,
-    by unfold Measurement.interval; simp [jarlskog_invariant]; norm_num,
-    jarlskogCPTest_consistent⟩
-
 theorem cp_viol_w22_ckm_1sigma_intervals_and_wolfenstein_apex_sq_matches_derived :
     ckm_vud.interval = Set.Icc (97419 / 100000 : ℝ) (97451 / 100000) ∧
     ckm_vus.interval = Set.Icc (22433 / 100000 : ℝ) (22567 / 100000) ∧
@@ -501,7 +514,6 @@ theorem cp_viol_w34_15sigma_j_matches_derived :
     jarlskogCPTest_consistent⟩
 
 assert_pure_kernel ckm_unitarity_row1_matches_derived
-assert_pure_kernel three_generations_required_matches_derived
 assert_pure_kernel cp_viol_vub_sq_unitarity_deficit_matches_derived
 assert_pure_kernel cp_viol_cabibbo_power_scaling_matches_derived
 assert_pure_kernel cp_viol_w6_unitary_two_gen_cabibbo_conservation_matches_derived
@@ -509,7 +521,6 @@ assert_pure_kernel cp_viol_w6_wolfenstein_jarlskog_scale_and_hierarchy_matches_d
 assert_pure_kernel cp_viol_w14_wolfenstein_a_parameter_and_disjointness_matches_derived
 assert_pure_kernel cp_viol_w14_reduced_jarlskog_sin_delta_and_cp_floor_matches_derived
 assert_pure_kernel cp_viol_w18_exact_row1_unitarity_deficit_and_wolfenstein_lambda6_scale_matches_derived
-assert_pure_kernel cp_viol_w18_jarlskog_zero_pull_and_5sigma_cp_violation_clearance_matches_derived
 assert_pure_kernel cp_viol_w22_ckm_1sigma_intervals_and_wolfenstein_apex_sq_matches_derived
 assert_pure_kernel cp_viol_w22_reduced_jarlskog_complement_and_jmax_headroom_matches_derived
 assert_pure_kernel cp_viol_w26_ckm_diagonal_dominance_pulls_and_squared_contributions_matches_derived
@@ -518,5 +529,7 @@ assert_pure_kernel cp_viol_w30_wolfenstein_lambda4_scale_and_vcb_ratio_brackets_
 assert_pure_kernel cp_viol_w30_jarlskog_20sigma_window_and_vub_lower_bound_matches_derived
 assert_pure_kernel cp_viol_w34_vud4_diff_matches_derived
 assert_pure_kernel cp_viol_w34_15sigma_j_matches_derived
+
+end HistoricalPDG2022GlobalFit
 
 end PhysProof

@@ -1,7 +1,7 @@
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.FundamentalConstantsTest
 
-/-! Casimir Effect & Quantum Hall Validation — Casimir effect (vacuum energy) and quantum Hall effect (exact quantization). -/
+/-! Casimir Effect and Quantum Hall Validation — Casimir force and QHE resistance quantization; CODATA-2018 alpha alias quarantined in HistoricalCODATA2018QHEAlias. -/
 
 set_option linter.style.longLine false
 namespace PhysProof
@@ -34,16 +34,6 @@ def qhe_resistance : Measurement where
   value := 1
   uncertainty := 0
   uncertainty_nonneg := le_refl 0
-  dimension := Dimension.dimensionless
-
-def qhe_alpha_inverse : Measurement where
-  experimentName := "Fine structure constant α⁻¹ (QHE + CODATA)"
-  source := "Tiesinga et al., Rev. Mod. Phys. 93, 025010 (2021)"
-  doi := "10.1103/RevModPhys.93.025010"
-  year := 2021
-  value := 137035999084 / 1000000000
-  uncertainty := 21 / 1000000000
-  uncertainty_nonneg := by norm_num
   dimension := Dimension.dimensionless
 
 theorem casimir_matches_qft :
@@ -100,32 +90,6 @@ theorem qheTest_consistent :
   apply Measurement.consistentWith_Icc
   · simp [qhe_resistance]; norm_num
   · simp [qhe_resistance]; norm_num
-
-inductive QHEAlphaInverseTest : Type
-
-noncomputable instance : TestablePrediction QHEAlphaInverseTest where
-  theoreticalBound := Set.Icc (13703/100) (13704/100)
-  measurement := qhe_alpha_inverse
-
-theorem qheAlphaInverseTest_consistent :
-    TestablePrediction.isConsistent (alpha := QHEAlphaInverseTest) := by
-  change qhe_alpha_inverse.consistentWith (Set.Icc (13703/100) (13704/100))
-  apply Measurement.consistentWith_Icc
-  · simp [qhe_alpha_inverse]; norm_num
-  · simp [qhe_alpha_inverse]; norm_num
-
-theorem qhe_alpha_shares_codata2018_literal :
-    qhe_alpha_inverse.value = alpha_inverse_codata2018.value ∧
-    qhe_alpha_inverse.uncertainty = alpha_inverse_codata2018.uncertainty := by
-  constructor <;> rfl
-
-theorem morel_value_outside_qhe_alpha_band :
-    (137035999206 / 1000000000 : ℝ) ∉
-      Set.Icc ((qhe_alpha_inverse.value : ℝ) - qhe_alpha_inverse.uncertainty)
-        ((qhe_alpha_inverse.value : ℝ) + qhe_alpha_inverse.uncertainty) := by
-  simp only [Set.mem_Icc, not_and, not_le, qhe_alpha_inverse]
-  intro _
-  norm_num
 
 theorem casimir_qhe_long_chain_precision_progression :
     casimir_force_decca.consistentWith (Set.Icc (99/100 : ℝ) (101/100)) ∧
@@ -206,36 +170,6 @@ noncomputable def cas_qhe_w5_rydbergEnergyFromQHEAlpha_eV
 
 noncomputable def cas_qhe_w5_casimirEnergyPerAreaQFT (ℏ c d : ℝ) : ℝ :=
   -(Real.pi ^ 2 * ℏ * c / (720 * d ^ 3))
-
-theorem cas_qhe_w5_alpha_inverse_qhe_metrology_matches_derived :
-    (∀ h e mu0 c : ℝ,
-      cas_qhe_w5_alphaInverseFromQHE (qheHallResistance h e 1) mu0 c =
-        2 * h / (mu0 * c * e ^ 2)) ∧
-    qhe_alpha_inverse.value = alpha_inverse_codata2018.value ∧
-    (qhe_alpha_inverse.value : ℝ) ∈ qhe_alpha_inverse.interval ∧
-    (qhe_alpha_inverse.value : ℝ) ∈
-      TestablePrediction.theoreticalBound (alpha := QHEAlphaInverseTest) ∧
-    cas_qhe_w5_rydbergEnergyFromQHEAlpha_eV 1 (51099895 / 100)
-        (qhe_alpha_inverse.value : ℝ) ∈
-      Set.Icc (13605 / 1000 : ℝ) (13606 / 1000) ∧
-    TestablePrediction.isConsistent (alpha := QHEAlphaInverseTest) ∧
-    rydberg_constant.consistentWith (Set.Icc 10973731 10973732) := by
-  refine ⟨?_, qhe_alpha_shares_codata2018_literal.1, ?_, ?_, ?_,
-    qheAlphaInverseTest_consistent, rydberg_consistent⟩
-  · intro h e mu0 c
-    unfold cas_qhe_w5_alphaInverseFromQHE qheHallResistance
-    push_cast
-    ring
-  · rw [Measurement.interval, Set.mem_Icc]
-    simp [qhe_alpha_inverse]; norm_num
-  · change (qhe_alpha_inverse.value : ℝ) ∈ Set.Icc (13703 / 100 : ℝ) (13704 / 100)
-    rw [Set.mem_Icc]
-    simp only [qhe_alpha_inverse]
-    push_cast; constructor <;> norm_num
-  · rw [Set.mem_Icc]
-    unfold cas_qhe_w5_rydbergEnergyFromQHEAlpha_eV
-    simp only [qhe_alpha_inverse]
-    push_cast; constructor <;> norm_num
 
 theorem cas_qhe_w5_casimir_energy_pressure_matches_derived :
     (∀ ℏ c d : ℝ, d ≠ 0 →
@@ -361,28 +295,6 @@ theorem cas_qhe_s991_casimir_force_gradient_virial_and_decca_enclosure_matches_d
       casimir_force_decca, casimir_force_lamoreaux] at hrd hrl ⊢
     constructor <;> linarith
 
-theorem cas_qhe_s991_qhe_parallel_conductance_and_alpha_interval_matches_derived :
-    (∀ (h e : ℝ) (ν₁ ν₂ : ℕ), h ≠ 0 → e ≠ 0 → ν₁ ≠ 0 → ν₂ ≠ 0 →
-      (qheHallResistance h e ν₁)⁻¹ + (qheHallResistance h e ν₂)⁻¹ =
-        (qheHallResistance h e (ν₁ + ν₂))⁻¹ ∧
-      qheHallResistance h e ν₁ / qheHallResistance h e ν₂ = (ν₂ : ℝ) / (ν₁ : ℝ)) ∧
-    (∀ a_inv ∈ qhe_alpha_inverse.interval,
-      1 / a_inv ∈ Set.Icc (72973525 / 10000000000 : ℝ) (72973526 / 10000000000)) := by
-  refine ⟨?_, ?_⟩
-  · intro h e ν₁ ν₂ hh he hν₁ hν₂
-    have hν₁R : (ν₁ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hν₁
-    have hν₂R : (ν₂ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hν₂
-    simp only [qheHallResistance, Nat.cast_add]
-    constructor <;> field_simp
-  · intro a_inv ha
-    simp only [Measurement.interval, Set.mem_Icc, qhe_alpha_inverse] at ha ⊢
-    have ha_pos : 0 < a_inv := by linarith [ha.1]
-    constructor
-    · rw [div_le_div_iff₀ (by norm_num) ha_pos]
-      linarith [ha.2]
-    · rw [div_le_div_iff₀ ha_pos (by norm_num)]
-      linarith [ha.1]
-
 theorem cas_qhe_s995_casimir_areal_work_and_lamoreaux_decca_ratio_matches_derived :
     (∀ ℏ c d : ℝ, d ≠ 0 →
       cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c (2 * d) -
@@ -406,22 +318,6 @@ theorem cas_qhe_s995_casimir_areal_work_and_lamoreaux_decca_ratio_matches_derive
     ring
   · unfold casimirPressureQFT
     ring
-
-theorem cas_qhe_s995_qhe_series_difference_and_morel_tension_ratio_matches_derived :
-    (∀ h e : ℝ, h ≠ 0 → e ≠ 0 →
-      qheHallResistance h e 1 - qheHallResistance h e 2 = qheHallResistance h e 2 ∧
-      qheHallResistance h e 2 - qheHallResistance h e 3 = qheHallResistance h e 6) ∧
-    ((137035999206 / 1000000000 : ℚ) - qhe_alpha_inverse.value) /
-      qhe_alpha_inverse.uncertainty = 122 / 21 ∧
-    (((137035999206 / 1000000000 : ℚ) - qhe_alpha_inverse.value) /
-      qhe_alpha_inverse.uncertainty : ℝ) ∈ Set.Icc (58 / 10 : ℝ) (59 / 10) ∧
-    TestablePrediction.isConsistent (alpha := QHETest) := by
-  refine ⟨?_, by norm_num [qhe_alpha_inverse],
-    by norm_num [qhe_alpha_inverse, Set.mem_Icc], qheTest_consistent⟩
-  intro h e hh he
-  unfold qheHallResistance
-  push_cast
-  constructor <;> ring
 
 theorem cas_qhe_s999_casimir_triadic_dilation_and_error_ratio_matches_derived :
     (∀ ℏ c d : ℝ, d ≠ 0 →
@@ -448,28 +344,6 @@ theorem cas_qhe_s999_casimir_triadic_dilation_and_error_ratio_matches_derived :
   rw [show (3 * d) ^ 3 = 27 * d ^ 3 by ring]
   field_simp [hd, hd3, hd4]
   ring
-
-theorem cas_qhe_s999_qhe_egyptian_plateau_sum_and_rydberg_scaling_matches_derived :
-    (∀ h e : ℝ,
-      qheHallResistance h e 2 + qheHallResistance h e 3 + qheHallResistance h e 6 =
-        qheHallResistance h e 1 ∧
-      qheHallResistance h e 3 - qheHallResistance h e 4 = qheHallResistance h e 12) ∧
-    (∀ c m_e c2_over_e alpha_inv : ℝ,
-      cas_qhe_w5_rydbergEnergyFromQHEAlpha_eV (c * m_e) c2_over_e alpha_inv =
-        c * cas_qhe_w5_rydbergEnergyFromQHEAlpha_eV m_e c2_over_e alpha_inv) ∧
-    qhe_alpha_inverse.uncertainty / qhe_alpha_inverse.value ∈
-      Set.Icc (15 / 10 ^ 11 : ℚ) (16 / 10 ^ 11) ∧
-    TestablePrediction.isConsistent (alpha := QHEAlphaInverseTest) := by
-  refine ⟨?_, ?_,
-    by simp only [qhe_alpha_inverse, Set.mem_Icc]; constructor <;> norm_num,
-    qheAlphaInverseTest_consistent⟩
-  · intro h e
-    unfold qheHallResistance
-    push_cast
-    constructor <;> ring
-  · intro c m_e c2_over_e alpha_inv
-    unfold cas_qhe_w5_rydbergEnergyFromQHEAlpha_eV
-    ring
 
 theorem cas_qhe_s1003_casimir_quartic_dilation_and_areal_work_matches_derived :
     (∀ ℏ c d : ℝ, d ≠ 0 →
@@ -504,27 +378,6 @@ theorem cas_qhe_s1003_casimir_quartic_dilation_and_areal_work_matches_derived :
     field_simp [hd, hd3, hd4]
     ring
 
-theorem cas_qhe_s1003_qhe_harmonic_plateau_identity_and_alpha_metrology_matches_derived :
-    (∀ h e : ℝ,
-      qheHallResistance h e 4 + qheHallResistance h e 12 = qheHallResistance h e 3 ∧
-      2 * qheHallResistance h e 2 = qheHallResistance h e 1) ∧
-    (∀ c rK mu0 v : ℝ,
-      cas_qhe_w5_alphaInverseFromQHE (c * rK) mu0 v =
-        c * cas_qhe_w5_alphaInverseFromQHE rK mu0 v) ∧
-    (qhe_alpha_inverse.value - 137 : ℚ) ∈
-      Set.Icc (35999 / 1000000 : ℚ) (36000 / 1000000) ∧
-    TestablePrediction.isConsistent (alpha := QHEAlphaInverseTest) := by
-  refine ⟨?_, ?_,
-    by simp only [qhe_alpha_inverse, Set.mem_Icc]; constructor <;> norm_num,
-    qheAlphaInverseTest_consistent⟩
-  · intro h e
-    unfold qheHallResistance
-    push_cast
-    constructor <;> ring
-  · intro c rK mu0 v
-    unfold cas_qhe_w5_alphaInverseFromQHE
-    ring
-
 theorem cas_qhe_s1007_casimir_quintic_dilation_and_areal_work_matches_derived :
     (∀ ℏ c d : ℝ, d ≠ 0 →
       cas_qhe_w5_casimirEnergyPerAreaQFT ℏ c (5 * d) =
@@ -556,29 +409,6 @@ theorem cas_qhe_s1007_casimir_quintic_dilation_and_areal_work_matches_derived :
     rw [show (5 * d) ^ 3 = 125 * d ^ 3 by ring]
     field_simp [hd, hd3, hd4]
     ring
-
-theorem cas_qhe_s1007_qhe_dyadic_subharmonic_sum_and_rydberg_scaling_matches_derived :
-    (∀ h e : ℝ,
-      qheHallResistance h e 2 + 2 * qheHallResistance h e 4 = qheHallResistance h e 1 ∧
-      3 * qheHallResistance h e 6 = qheHallResistance h e 2) ∧
-    (∀ m_e c2_over_e a : ℝ, a ≠ 0 →
-      cas_qhe_w5_rydbergEnergyFromQHEAlpha_eV m_e c2_over_e (2 * a) =
-        cas_qhe_w5_rydbergEnergyFromQHEAlpha_eV m_e c2_over_e a / 4) ∧
-    (qhe_alpha_inverse.value / 137 : ℚ) ∈
-      Set.Icc (1 : ℚ) (10003 / 10000) ∧
-    TestablePrediction.isConsistent (alpha := QHEAlphaInverseTest) := by
-  refine ⟨?_, ?_,
-    by simp only [qhe_alpha_inverse, Set.mem_Icc]; constructor <;> norm_num,
-    qheAlphaInverseTest_consistent⟩
-  · intro h e
-    unfold qheHallResistance
-    push_cast
-    constructor <;> ring
-  · intro m_e c2_over_e a ha
-    have ha2 : a ^ 2 ≠ 0 := pow_ne_zero 2 ha
-    unfold cas_qhe_w5_rydbergEnergyFromQHEAlpha_eV
-    rw [show (2 * a) ^ 2 = 4 * a ^ 2 by ring]
-    field_simp [ha2]
 
 theorem cas_qhe_s1011_sextic_work_matches_derived :
     (∀ ℏ c d : ℝ, d ≠ 0 →
@@ -612,6 +442,194 @@ theorem cas_qhe_s1011_sextic_work_matches_derived :
     field_simp [hd, hd3, hd4]
     ring
 
+assert_pure_kernel casimir_force_ratio_matches_derived
+assert_pure_kernel qhe_plateau_quantization_matches_derived
+assert_pure_kernel cas_qhe_w5_casimir_energy_pressure_matches_derived
+assert_pure_kernel cas_qhe_w1_hall_conductance_plateau_hierarchy_matches_derived
+assert_pure_kernel cas_qhe_w1_casimir_decca_lamoreaux_refinement_matches_derived
+assert_pure_kernel cas_qhe_s991_casimir_force_gradient_virial_and_decca_enclosure_matches_derived
+assert_pure_kernel cas_qhe_s995_casimir_areal_work_and_lamoreaux_decca_ratio_matches_derived
+assert_pure_kernel cas_qhe_s999_casimir_triadic_dilation_and_error_ratio_matches_derived
+assert_pure_kernel cas_qhe_s1003_casimir_quartic_dilation_and_areal_work_matches_derived
+assert_pure_kernel cas_qhe_s1007_casimir_quintic_dilation_and_areal_work_matches_derived
+assert_pure_kernel cas_qhe_s1011_sextic_work_matches_derived
+
+namespace HistoricalCODATA2018QHEAlias
+
+def qhe_alpha_inverse : Measurement where
+  experimentName := "Fine structure constant α⁻¹ (QHE + CODATA 2018 global-average alias)"
+  source := "Tiesinga et al., Rev. Mod. Phys. 93, 025010 (2021)"
+  doi := "10.1103/RevModPhys.93.025010"
+  year := 2021
+  value := 137035999084 / 1000000000
+  uncertainty := 21 / 1000000000
+  uncertainty_nonneg := by norm_num
+  dimension := Dimension.dimensionless
+
+inductive QHEAlphaInverseTest : Type
+
+noncomputable instance : TestablePrediction QHEAlphaInverseTest where
+  theoreticalBound := Set.Icc (13703/100) (13704/100)
+  measurement := qhe_alpha_inverse
+
+instance : PriorRegimeOf QHEAlphaInverseTest where
+  priorRegime := .GlobalFitQuarantined
+  priorNote := "Quarantined CODATA-2018 global average alpha^-1 = 137.035999084(21) (0.15 ppb) aliased as QHE; standalone calculable-capacitor + QHE precision is ~18-24 ppb."
+
+theorem qheAlphaInverseTest_consistent :
+    TestablePrediction.isConsistent (alpha := QHEAlphaInverseTest) := by
+  change qhe_alpha_inverse.consistentWith (Set.Icc (13703/100) (13704/100))
+  apply Measurement.consistentWith_Icc
+  · simp [qhe_alpha_inverse]; norm_num
+  · simp [qhe_alpha_inverse]; norm_num
+
+theorem qhe_alpha_shares_codata2018_literal :
+    qhe_alpha_inverse.value = alpha_inverse_codata2018.value ∧
+    qhe_alpha_inverse.uncertainty = alpha_inverse_codata2018.uncertainty := by
+  constructor <;> rfl
+
+theorem morel_value_outside_qhe_alpha_band :
+    (137035999206 / 1000000000 : ℝ) ∉
+      Set.Icc ((qhe_alpha_inverse.value : ℝ) - qhe_alpha_inverse.uncertainty)
+        ((qhe_alpha_inverse.value : ℝ) + qhe_alpha_inverse.uncertainty) := by
+  simp only [Set.mem_Icc, not_and, not_le, qhe_alpha_inverse]
+  intro _
+  norm_num
+
+theorem cas_qhe_w5_alpha_inverse_qhe_metrology_matches_derived :
+    (∀ h e mu0 c : ℝ,
+      cas_qhe_w5_alphaInverseFromQHE (qheHallResistance h e 1) mu0 c =
+        2 * h / (mu0 * c * e ^ 2)) ∧
+    qhe_alpha_inverse.value = alpha_inverse_codata2018.value ∧
+    (qhe_alpha_inverse.value : ℝ) ∈ qhe_alpha_inverse.interval ∧
+    (qhe_alpha_inverse.value : ℝ) ∈
+      TestablePrediction.theoreticalBound (alpha := QHEAlphaInverseTest) ∧
+    cas_qhe_w5_rydbergEnergyFromQHEAlpha_eV 1 (51099895 / 100)
+        (qhe_alpha_inverse.value : ℝ) ∈
+      Set.Icc (13605 / 1000 : ℝ) (13606 / 1000) ∧
+    TestablePrediction.isConsistent (alpha := QHEAlphaInverseTest) ∧
+    rydberg_constant.consistentWith (Set.Icc 10973731 10973732) := by
+  refine ⟨?_, qhe_alpha_shares_codata2018_literal.1, ?_, ?_, ?_,
+    qheAlphaInverseTest_consistent, rydberg_consistent⟩
+  · intro h e mu0 c
+    unfold cas_qhe_w5_alphaInverseFromQHE qheHallResistance
+    push_cast
+    ring
+  · rw [Measurement.interval, Set.mem_Icc]
+    simp [qhe_alpha_inverse]; norm_num
+  · change (qhe_alpha_inverse.value : ℝ) ∈ Set.Icc (13703 / 100 : ℝ) (13704 / 100)
+    rw [Set.mem_Icc]
+    simp only [qhe_alpha_inverse]
+    push_cast; constructor <;> norm_num
+  · rw [Set.mem_Icc]
+    unfold cas_qhe_w5_rydbergEnergyFromQHEAlpha_eV
+    simp only [qhe_alpha_inverse]
+    push_cast; constructor <;> norm_num
+
+theorem cas_qhe_s991_qhe_parallel_conductance_and_alpha_interval_matches_derived :
+    (∀ (h e : ℝ) (ν₁ ν₂ : ℕ), h ≠ 0 → e ≠ 0 → ν₁ ≠ 0 → ν₂ ≠ 0 →
+      (qheHallResistance h e ν₁)⁻¹ + (qheHallResistance h e ν₂)⁻¹ =
+        (qheHallResistance h e (ν₁ + ν₂))⁻¹ ∧
+      qheHallResistance h e ν₁ / qheHallResistance h e ν₂ = (ν₂ : ℝ) / (ν₁ : ℝ)) ∧
+    (∀ a_inv ∈ qhe_alpha_inverse.interval,
+      1 / a_inv ∈ Set.Icc (72973525 / 10000000000 : ℝ) (72973526 / 10000000000)) := by
+  refine ⟨?_, ?_⟩
+  · intro h e ν₁ ν₂ hh he hν₁ hν₂
+    have hν₁R : (ν₁ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hν₁
+    have hν₂R : (ν₂ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hν₂
+    simp only [qheHallResistance, Nat.cast_add]
+    constructor <;> field_simp
+  · intro a_inv ha
+    simp only [Measurement.interval, Set.mem_Icc, qhe_alpha_inverse] at ha ⊢
+    have ha_pos : 0 < a_inv := by linarith [ha.1]
+    constructor
+    · rw [div_le_div_iff₀ (by norm_num) ha_pos]
+      linarith [ha.2]
+    · rw [div_le_div_iff₀ ha_pos (by norm_num)]
+      linarith [ha.1]
+
+theorem cas_qhe_s995_qhe_series_difference_and_morel_tension_ratio_matches_derived :
+    (∀ h e : ℝ, h ≠ 0 → e ≠ 0 →
+      qheHallResistance h e 1 - qheHallResistance h e 2 = qheHallResistance h e 2 ∧
+      qheHallResistance h e 2 - qheHallResistance h e 3 = qheHallResistance h e 6) ∧
+    ((137035999206 / 1000000000 : ℚ) - qhe_alpha_inverse.value) /
+      qhe_alpha_inverse.uncertainty = 122 / 21 ∧
+    (((137035999206 / 1000000000 : ℚ) - qhe_alpha_inverse.value) /
+      qhe_alpha_inverse.uncertainty : ℝ) ∈ Set.Icc (58 / 10 : ℝ) (59 / 10) ∧
+    TestablePrediction.isConsistent (alpha := QHETest) := by
+  refine ⟨?_, by norm_num [qhe_alpha_inverse],
+    by norm_num [qhe_alpha_inverse, Set.mem_Icc], qheTest_consistent⟩
+  intro h e hh he
+  unfold qheHallResistance
+  push_cast
+  constructor <;> ring
+
+theorem cas_qhe_s999_qhe_egyptian_plateau_sum_and_rydberg_scaling_matches_derived :
+    (∀ h e : ℝ,
+      qheHallResistance h e 2 + qheHallResistance h e 3 + qheHallResistance h e 6 =
+        qheHallResistance h e 1 ∧
+      qheHallResistance h e 3 - qheHallResistance h e 4 = qheHallResistance h e 12) ∧
+    (∀ c m_e c2_over_e alpha_inv : ℝ,
+      cas_qhe_w5_rydbergEnergyFromQHEAlpha_eV (c * m_e) c2_over_e alpha_inv =
+        c * cas_qhe_w5_rydbergEnergyFromQHEAlpha_eV m_e c2_over_e alpha_inv) ∧
+    qhe_alpha_inverse.uncertainty / qhe_alpha_inverse.value ∈
+      Set.Icc (15 / 10 ^ 11 : ℚ) (16 / 10 ^ 11) ∧
+    TestablePrediction.isConsistent (alpha := QHEAlphaInverseTest) := by
+  refine ⟨?_, ?_,
+    by simp only [qhe_alpha_inverse, Set.mem_Icc]; constructor <;> norm_num,
+    qheAlphaInverseTest_consistent⟩
+  · intro h e
+    unfold qheHallResistance
+    push_cast
+    constructor <;> ring
+  · intro c m_e c2_over_e alpha_inv
+    unfold cas_qhe_w5_rydbergEnergyFromQHEAlpha_eV
+    ring
+
+theorem cas_qhe_s1003_qhe_harmonic_plateau_identity_and_alpha_metrology_matches_derived :
+    (∀ h e : ℝ,
+      qheHallResistance h e 4 + qheHallResistance h e 12 = qheHallResistance h e 3 ∧
+      2 * qheHallResistance h e 2 = qheHallResistance h e 1) ∧
+    (∀ c rK mu0 v : ℝ,
+      cas_qhe_w5_alphaInverseFromQHE (c * rK) mu0 v =
+        c * cas_qhe_w5_alphaInverseFromQHE rK mu0 v) ∧
+    (qhe_alpha_inverse.value - 137 : ℚ) ∈
+      Set.Icc (35999 / 1000000 : ℚ) (36000 / 1000000) ∧
+    TestablePrediction.isConsistent (alpha := QHEAlphaInverseTest) := by
+  refine ⟨?_, ?_,
+    by simp only [qhe_alpha_inverse, Set.mem_Icc]; constructor <;> norm_num,
+    qheAlphaInverseTest_consistent⟩
+  · intro h e
+    unfold qheHallResistance
+    push_cast
+    constructor <;> ring
+  · intro c rK mu0 v
+    unfold cas_qhe_w5_alphaInverseFromQHE
+    ring
+
+theorem cas_qhe_s1007_qhe_dyadic_subharmonic_sum_and_rydberg_scaling_matches_derived :
+    (∀ h e : ℝ,
+      qheHallResistance h e 2 + 2 * qheHallResistance h e 4 = qheHallResistance h e 1 ∧
+      3 * qheHallResistance h e 6 = qheHallResistance h e 2) ∧
+    (∀ m_e c2_over_e a : ℝ, a ≠ 0 →
+      cas_qhe_w5_rydbergEnergyFromQHEAlpha_eV m_e c2_over_e (2 * a) =
+        cas_qhe_w5_rydbergEnergyFromQHEAlpha_eV m_e c2_over_e a / 4) ∧
+    (qhe_alpha_inverse.value / 137 : ℚ) ∈
+      Set.Icc (1 : ℚ) (10003 / 10000) ∧
+    TestablePrediction.isConsistent (alpha := QHEAlphaInverseTest) := by
+  refine ⟨?_, ?_,
+    by simp only [qhe_alpha_inverse, Set.mem_Icc]; constructor <;> norm_num,
+    qheAlphaInverseTest_consistent⟩
+  · intro h e
+    unfold qheHallResistance
+    push_cast
+    constructor <;> ring
+  · intro m_e c2_over_e a ha
+    have ha2 : a ^ 2 ≠ 0 := pow_ne_zero 2 ha
+    unfold cas_qhe_w5_rydbergEnergyFromQHEAlpha_eV
+    rw [show (2 * a) ^ 2 = 4 * a ^ 2 by ring]
+    field_simp [ha2]
+
 theorem cas_qhe_s1011_qhe_triad_matches_derived :
     (∀ h e : ℝ,
       qheHallResistance h e 3 + 2 * qheHallResistance h e 6 =
@@ -639,23 +657,14 @@ theorem cas_qhe_s1011_qhe_triad_matches_derived :
 example : qhe_alpha_inverse.value = alpha_inverse_codata2018.value :=
   cas_qhe_w5_alpha_inverse_qhe_metrology_matches_derived.2.1
 
-assert_pure_kernel casimir_force_ratio_matches_derived
-assert_pure_kernel qhe_plateau_quantization_matches_derived
 assert_pure_kernel cas_qhe_w5_alpha_inverse_qhe_metrology_matches_derived
-assert_pure_kernel cas_qhe_w5_casimir_energy_pressure_matches_derived
-assert_pure_kernel cas_qhe_w1_hall_conductance_plateau_hierarchy_matches_derived
-assert_pure_kernel cas_qhe_w1_casimir_decca_lamoreaux_refinement_matches_derived
-assert_pure_kernel cas_qhe_s991_casimir_force_gradient_virial_and_decca_enclosure_matches_derived
 assert_pure_kernel cas_qhe_s991_qhe_parallel_conductance_and_alpha_interval_matches_derived
-assert_pure_kernel cas_qhe_s995_casimir_areal_work_and_lamoreaux_decca_ratio_matches_derived
 assert_pure_kernel cas_qhe_s995_qhe_series_difference_and_morel_tension_ratio_matches_derived
-assert_pure_kernel cas_qhe_s999_casimir_triadic_dilation_and_error_ratio_matches_derived
 assert_pure_kernel cas_qhe_s999_qhe_egyptian_plateau_sum_and_rydberg_scaling_matches_derived
-assert_pure_kernel cas_qhe_s1003_casimir_quartic_dilation_and_areal_work_matches_derived
 assert_pure_kernel cas_qhe_s1003_qhe_harmonic_plateau_identity_and_alpha_metrology_matches_derived
-assert_pure_kernel cas_qhe_s1007_casimir_quintic_dilation_and_areal_work_matches_derived
 assert_pure_kernel cas_qhe_s1007_qhe_dyadic_subharmonic_sum_and_rydberg_scaling_matches_derived
-assert_pure_kernel cas_qhe_s1011_sextic_work_matches_derived
 assert_pure_kernel cas_qhe_s1011_qhe_triad_matches_derived
+
+end HistoricalCODATA2018QHEAlias
 
 end PhysProof

@@ -101,9 +101,17 @@ noncomputable instance : TestablePrediction GW250114IMRMassTest where
   theoreticalBound := Set.Icc (-(35 : ℝ) / 100) (35 / 100)
   measurement := gw250114_imr_delta_mass
 
+instance : PriorRegimeOf GW250114IMRMassTest where
+  priorRegime := .ConditionalBranch
+  priorNote := "GW250114 IMR-vs-ringdown mass consistency test conditioned on GR IMR waveform templates (LVK PRL 135, 111403, 2025)."
+
 noncomputable instance : TestablePrediction GW250114IMRSpinTest where
   theoreticalBound := Set.Icc (-(35 : ℝ) / 100) (35 / 100)
   measurement := gw250114_imr_delta_spin
+
+instance : PriorRegimeOf GW250114IMRSpinTest where
+  priorRegime := .ConditionalBranch
+  priorNote := "GW250114 IMR-vs-ringdown spin consistency test conditioned on GR IMR waveform templates (LVK PRL 135, 111403, 2025)."
 
 noncomputable instance : TestablePrediction GW250114F220Test where
   theoreticalBound := Set.Icc (100 : ℝ) 500

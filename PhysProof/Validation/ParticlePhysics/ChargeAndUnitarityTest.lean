@@ -91,6 +91,10 @@ noncomputable instance : TestablePrediction CKMDirectRow1Test where
   theoreticalBound := Set.Icc (99 / 100 : ℝ) 1
   measurement := ckm_row1_direct_sum
 
+instance : PriorRegimeOf CKMDirectRow1Test where
+  priorRegime := .DirectPriorFree
+  priorNote := "Direct non-circular first-row CKM sum |V_ud|^2 + |V_us|^2 = 0.9984(7) (-2.29 sigma vs exact unitarity), replacing quarantined PDG-2022 unitarity-prior global fit."
+
 noncomputable instance : TestablePrediction NeutrinoCountCorrectedTest where
   theoreticalBound := Set.Ioo (5 / 2 : ℝ) (7 / 2)
   measurement := neutrino_generations_lep_corrected
@@ -185,9 +189,9 @@ theorem ckm_direct_row1_not_consistent_with_unitarity :
   norm_num [ckm_row1_direct_sum] at h
 
 theorem ckm_direct_disjoint_from_fit :
-    ckm_row1_direct_sum.disjointFrom ckm_row1_sum_sq := by
+    ckm_row1_direct_sum.disjointFrom HistoricalPDG2022GlobalFit.ckm_row1_sum_sq := by
   apply Measurement.disjointFrom_of_upper_lt_lower
-  norm_num [ckm_row1_direct_sum, ckm_row1_sum_sq]
+  norm_num [ckm_row1_direct_sum, HistoricalPDG2022GlobalFit.ckm_row1_sum_sq]
 
 theorem unitary4_row1_partial_normsq_le_one (U : Matrix.unitaryGroup (Fin 4) ℂ) :
     (∑ j : Fin 3, ‖(U : Matrix (Fin 4) (Fin 4) ℂ) 0 (Fin.castSucc j)‖ ^ 2) ≤ 1 := by
@@ -329,7 +333,7 @@ theorem charge_unitarity_w6_ckm_anomaly_and_lep_resolution_matches_derived :
     (1 : ℝ) ∈ Set.Icc
       ((ckm_row1_direct_sum.value : ℝ) - 3 * ckm_row1_direct_sum.uncertainty)
       ((ckm_row1_direct_sum.value : ℝ) + 3 * ckm_row1_direct_sum.uncertainty) ∧
-    ckm_row1_direct_sum.disjointFrom ckm_row1_sum_sq ∧
+    ckm_row1_direct_sum.disjointFrom HistoricalPDG2022GlobalFit.ckm_row1_sum_sq ∧
     ((3 : ℝ) ∉ HistoricalLEP2006.neutrino_generations_lep.interval ∧
      (3 : ℝ) ∈ neutrino_generations_lep_corrected.interval) ∧
     ¬ neutrino_generations_lep_corrected.consistentWith (Set.Ioo (7 / 2 : ℝ) (9 / 2)) :=
@@ -398,13 +402,13 @@ theorem charge_unitarity_w18_lep_corrected_half_sigma_pull_and_direct_ckm_interv
       neutrino_generations_lep_corrected.uncertainty = 1 / 2 ∧
     neutrino_generations_lep_corrected.interval = Set.Icc (29889 / 10000 : ℝ) (30037 / 10000) ∧
     ckm_row1_direct_sum.interval = Set.Icc (9977 / 10000 : ℝ) (9991 / 10000) ∧
-    (ckm_row1_sum_sq.value : ℝ) - ckm_row1_direct_sum.value = 633169 / 400000000 ∧
+    (HistoricalPDG2022GlobalFit.ckm_row1_sum_sq.value : ℝ) - ckm_row1_direct_sum.value = 633169 / 400000000 ∧
     TestablePrediction.isConsistent (alpha := CKMDirectRow1Test) ∧
     TestablePrediction.isConsistent (alpha := NeutrinoCountCorrectedTest) :=
   ⟨by simp [neutrino_generations_lep_corrected]; norm_num,
    by unfold Measurement.interval; simp [neutrino_generations_lep_corrected]; norm_num,
    by unfold Measurement.interval; simp [ckm_row1_direct_sum]; norm_num,
-   by simp [ckm_row1_sum_sq, ckm_row1_direct_sum]; norm_num,
+   by simp [HistoricalPDG2022GlobalFit.ckm_row1_sum_sq, ckm_row1_direct_sum]; norm_num,
    ckmDirectRow1Test_consistent,
    neutrinoCountCorrectedTest_consistent⟩
 
@@ -516,9 +520,9 @@ theorem charge_unitarity_w30_cubic_hypercharge_anomaly_and_neutrality_2sigma_win
    matterNeutralityTest_consistent⟩
 
 theorem charge_unitarity_w30_ckm_direct_vs_fit_deficit_ratio_and_lep_corrected_2sigma_window_matches_derived :
-    (1 - (ckm_row1_direct_sum.value : ℝ)) / (1 - (ckm_row1_sum_sq.value : ℝ)) =
+    (1 - (ckm_row1_direct_sum.value : ℝ)) / (1 - (HistoricalPDG2022GlobalFit.ckm_row1_sum_sq.value : ℝ)) =
       640000 / 6831 ∧
-    (1 - (ckm_row1_direct_sum.value : ℝ)) / (1 - (ckm_row1_sum_sq.value : ℝ)) ∈
+    (1 - (ckm_row1_direct_sum.value : ℝ)) / (1 - (HistoricalPDG2022GlobalFit.ckm_row1_sum_sq.value : ℝ)) ∈
       Set.Icc (93 : ℝ) 94 ∧
     (neutrino_generations_lep_corrected.value : ℝ) -
       2 * neutrino_generations_lep_corrected.uncertainty = 5963 / 2000 ∧
@@ -527,8 +531,8 @@ theorem charge_unitarity_w30_ckm_direct_vs_fit_deficit_ratio_and_lep_corrected_2
     ¬ neutrino_generations_lep_corrected.consistentWith (Set.Icc (12 / 5 : ℝ) (13 / 5)) ∧
     TestablePrediction.isConsistent (alpha := CKMDirectRow1Test) ∧
     TestablePrediction.isConsistent (alpha := NeutrinoCountCorrectedTest) :=
-  ⟨by simp [ckm_row1_direct_sum, ckm_row1_sum_sq]; norm_num,
-   by rw [Set.mem_Icc]; simp [ckm_row1_direct_sum, ckm_row1_sum_sq]; norm_num,
+  ⟨by simp [ckm_row1_direct_sum, HistoricalPDG2022GlobalFit.ckm_row1_sum_sq]; norm_num,
+   by rw [Set.mem_Icc]; simp [ckm_row1_direct_sum, HistoricalPDG2022GlobalFit.ckm_row1_sum_sq]; norm_num,
    by simp [neutrino_generations_lep_corrected]; norm_num,
    by simp [neutrino_generations_lep_corrected]; norm_num,
    by

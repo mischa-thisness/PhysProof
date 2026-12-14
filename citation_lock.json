@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-10T03:02:05Z",
+  "generated_at_utc": "2026-12-14T07:49:25Z",
   "sources": {
     "references_bib_sha256": "4f339634f5cb534520702d068fd4b2bd19644199fd069d8d921204178afa6a30",
     "tag_registry_sha256": "f4367e1a2e8250ca274645495698672f5740dd55455a721466ab2d487e8a8d9c",
-    "validation_dois_sha256": "daa4ab446d240e4b15da211991b4f2c65ed54e94262d1a1f066e596b61b10c89",
-    "validation_doi_count": 186,
+    "validation_dois_sha256": "60cf1c44719daa6d8220310715356a19e071fc40ffc7534a2ce765eed53824e2",
+    "validation_doi_count": 206,
     "references_bib_count": 180,
-    "total_canonical_entries": 359
+    "total_canonical_entries": 379
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -1600,7 +1600,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-10T03:02:05Z",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -3010,7 +3010,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-10T03:02:05Z",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -4507,6 +4507,36 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1038/s41586-020-2964-7": {
+      "canonical_key": "doi:10.1038/s41586-020-2964-7",
+      "kind": "doi",
+      "identifier": "10.1038/s41586-020-2964-7",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/ParticlePhysics/ElectronGMinus2Test.lean"
+      ],
+      "source_sha256": "835e82fd50c05ce8867b2f84297e4ccb54a36b33f16551d0b462536bec86ee29",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "Determination of the fine-structure constant with an accuracy of 81 parts per trillion",
+        "authors": [
+          "Morel, Léo",
+          "Yao, Zhibin",
+          "Cladé, Pierre",
+          "Guellati-Khélifa, Saïda"
+        ],
+        "year": 2020,
+        "container": "Nature"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
     "doi:10.1038/s41586-021-04203-w": {
       "canonical_key": "doi:10.1038/s41586-021-04203-w",
       "kind": "doi",
@@ -5230,6 +5260,39 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.1088/0026-1394/35/2/3": {
+      "canonical_key": "doi:10.1088/0026-1394/35/2/3",
+      "kind": "doi",
+      "identifier": "10.1088/0026-1394/35/2/3",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/ParticlePhysics/AlphaFourWayBridge.lean"
+      ],
+      "source_sha256": "df8184b211b04eb2a9b2d81f492668ed8953236d0b2393b96bc9b7fadf2fc58c",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "Determination of the von Klitzing constant and the fine-structure constant through a comparison of the quantized Hall resistance and the ohm derived from the NIST calculable capacitor",
+        "authors": [
+          "Jeffery, A",
+          "Elmquist, R E",
+          "Shields, J Q",
+          "Lee, L H",
+          "Cage, M E",
+          "Shields, S H",
+          "Dziuba, R F"
+        ],
+        "year": 1998,
+        "container": "Metrologia"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
     "doi:10.1088/0264-9381/21/15/r01": {
       "canonical_key": "doi:10.1088/0264-9381/21/15/r01",
       "kind": "doi",
@@ -5777,6 +5840,33 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1098/rspa.1985.0119": {
+      "canonical_key": "doi:10.1098/rspa.1985.0119",
+      "kind": "doi",
+      "identifier": "10.1098/rspa.1985.0119",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/CosmologyGravity/KerrRingdownShadowBridge.lean"
+      ],
+      "source_sha256": "021932e8e9973348a2e5738c451191e0ed11fb86d7f01d06731c438416b9ecfa",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "An analytic representation for the quasi-normal modes of Kerr black holes",
+        "authors": [
+          "Leaver, E. W."
+        ],
+        "year": 1985,
+        "container": "Proceedings of the Royal Society of London. A. Mathematical and Physical Sciences"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
     "doi:10.1103/7clf-sm2v": {
       "canonical_key": "doi:10.1103/7clf-sm2v",
       "kind": "doi",
@@ -5824,7 +5914,8 @@
       "bib_keys": [],
       "files": [
         "PhysProof/Validation/CosmologyGravity/GW250114MassesTest.lean",
-        "PhysProof/Validation/CosmologyGravity/GravitationalWaveTest.lean"
+        "PhysProof/Validation/CosmologyGravity/GravitationalWaveTest.lean",
+        "PhysProof/Validation/CosmologyGravity/KerrRingdownShadowBridge.lean"
       ],
       "source_sha256": "305ca38e994348d96fea3982890404c90b7b8c55e57ebc92df10c98e85133308",
       "status": "verified",
@@ -6254,6 +6345,35 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1103/physrevc.102.045501": {
+      "canonical_key": "doi:10.1103/physrevc.102.045501",
+      "kind": "doi",
+      "identifier": "10.1103/physrevc.102.045501",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/ParticlePhysics/NeutronLifetimeMasterFormula.lean",
+        "PhysProof/Validation/ParticlePhysics/VudNeutronSuperallowedRatio.lean"
+      ],
+      "source_sha256": "b58f9ed15dae788ad509940b72d767c2d5500799d740815e18e676955c1eb127",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "Superallowed \n<mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"><mml:mrow><mml:msup><mml:mn>0</mml:mn><mml:mo>+</mml:mo></mml:msup><mml:mo>→</mml:mo><mml:msup><mml:mn>0</mml:mn><mml:mo>+</mml:mo></mml:msup></mml:mrow></mml:math>\n nuclear \n<mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"><mml:mi>β</mml:mi></mml:math>\n decays: 2020 critical survey, with implications for \n<mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\"><mml:msub><mml:mi>V</mml:mi><mml:mi mathvariant=\"italic\">ud</mml:mi></mml:msub></mml:math>\n and CKM unitarity",
+        "authors": [
+          "Hardy, J. C.",
+          "Towner, I. S."
+        ],
+        "year": 2020,
+        "container": "Physical Review C"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
     "doi:10.1103/physrevd.10.2445": {
       "canonical_key": "doi:10.1103/physrevd.10.2445",
       "kind": "doi",
@@ -6392,6 +6512,63 @@
       },
       "semantic_match": true,
       "notes": ""
+    },
+    "doi:10.1103/physrevd.110.036001": {
+      "canonical_key": "doi:10.1103/physrevd.110.036001",
+      "kind": "doi",
+      "identifier": "10.1103/physrevd.110.036001",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/ParticlePhysics/AlphaFourWayBridge.lean"
+      ],
+      "source_sha256": "8edb815619b11f9bad5cf23b35af2a6d1ba251a101643e0299c98ac813c2358d",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "Calculation of the total 10th order QED contribution to the electron magnetic moment",
+        "authors": [
+          "Volkov, Sergey"
+        ],
+        "year": 2024,
+        "container": "Physical Review D"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
+    "doi:10.1103/physrevd.111.l031902": {
+      "canonical_key": "doi:10.1103/physrevd.111.l031902",
+      "kind": "doi",
+      "identifier": "10.1103/physrevd.111.l031902",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/ParticlePhysics/AlphaFourWayBridge.lean"
+      ],
+      "source_sha256": "d15a6e3121a6302a162e56f81243082a7f9bcd2571d0b9631448f1a9cee99a41",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "Verification of the tenth-order QED contribution to the anomalous magnetic moment of the electron from diagrams without fermion loops",
+        "authors": [
+          "Aoyama, Tatsumi",
+          "Hayakawa, Masashi",
+          "Hirayama, Akira",
+          "Nio, Makiko"
+        ],
+        "year": 2025,
+        "container": "Physical Review D"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
     },
     "doi:10.1103/physrevd.15.2738": {
       "canonical_key": "doi:10.1103/physrevd.15.2738",
@@ -6676,6 +6853,36 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.1103/physrevd.91.033006": {
+      "canonical_key": "doi:10.1103/physrevd.91.033006",
+      "kind": "doi",
+      "identifier": "10.1103/physrevd.91.033006",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/ParticlePhysics/AlphaFourWayBridge.lean"
+      ],
+      "source_sha256": "d162acc8a7702932a7f2c27a8e27bc0b889ed39ad79714fe9ff77c923a1dd506",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "Tenth-order electron anomalous magnetic moment: Contribution of diagrams without closed lepton loops",
+        "authors": [
+          "Aoyama, Tatsumi",
+          "Hayakawa, Masashi",
+          "Kinoshita, Toichiro",
+          "Nio, Makiko"
+        ],
+        "year": 2015,
+        "container": "Physical Review D"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
     "doi:10.1103/physrevd.97.114025": {
       "canonical_key": "doi:10.1103/physrevd.97.114025",
       "kind": "doi",
@@ -6821,6 +7028,40 @@
           "Holzwarth, Ronald",
           "Udem, Thomas",
           "Wilken, Tobias"
+        ],
+        "year": 2013,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
+    "doi:10.1103/physrevlett.111.222501": {
+      "canonical_key": "doi:10.1103/physrevlett.111.222501",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.111.222501",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/ParticlePhysics/VudNeutronSuperallowedRatio.lean"
+      ],
+      "source_sha256": "d313bc749664689391a679508bff6024b97c6df8ef658416f7dc791560c3874f",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "Improved Determination of the Neutron Lifetime",
+        "authors": [
+          "Yue, A. T.",
+          "Dewey, M. S.",
+          "Gilliam, D. M.",
+          "Greene, G. L.",
+          "Laptev, A. B.",
+          "Nico, J. S.",
+          "Snow, W. M.",
+          "Wietfeldt, F. E."
         ],
         "year": 2013,
         "container": "Physical Review Letters"
@@ -7165,6 +7406,35 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.1103/physrevlett.120.202002": {
+      "canonical_key": "doi:10.1103/physrevlett.120.202002",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.120.202002",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/ParticlePhysics/VudNeutronSuperallowedRatio.lean"
+      ],
+      "source_sha256": "8b7db740f2fe77898a3348edd9ce2b682ddb424fbdf4b01aef88fdcc93329e46",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "Neutron Lifetime and Axial Coupling Connection",
+        "authors": [
+          "Czarnecki, Andrzej",
+          "Marciano, William J.",
+          "Sirlin, Alberto"
+        ],
+        "year": 2018,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
     "doi:10.1103/physrevlett.120.210601": {
       "canonical_key": "doi:10.1103/physrevlett.120.210601",
       "kind": "doi",
@@ -7199,6 +7469,36 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1103/physrevlett.121.241804": {
+      "canonical_key": "doi:10.1103/physrevlett.121.241804",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.121.241804",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/ParticlePhysics/VudNeutronSuperallowedRatio.lean"
+      ],
+      "source_sha256": "1f8787ff10c22c2a13330e1b98dfc0809a9bc158e4a915537ef55cc1781945bd",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "Reduced Hadronic Uncertainty in the Determination of\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:msub>\n                        <mml:mi>V</mml:mi>\n                        <mml:mrow>\n                          <mml:mi>u</mml:mi>\n                          <mml:mi>d</mml:mi>\n                        </mml:mrow>\n                      </mml:msub>\n                    </mml:math>",
+        "authors": [
+          "Seng, Chien-Yeah",
+          "Gorchtein, Mikhail",
+          "Patel, Hiren H.",
+          "Ramsey-Musolf, Michael J."
+        ],
+        "year": 2018,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
     "doi:10.1103/physrevlett.122.010403": {
       "canonical_key": "doi:10.1103/physrevlett.122.010403",
       "kind": "doi",
@@ -7227,6 +7527,40 @@
       },
       "semantic_match": true,
       "notes": ""
+    },
+    "doi:10.1103/physrevlett.122.242501": {
+      "canonical_key": "doi:10.1103/physrevlett.122.242501",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.122.242501",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/ParticlePhysics/VudNeutronSuperallowedRatio.lean"
+      ],
+      "source_sha256": "e34bb8e2f3be6cefbf8cf68cd87cb316ee63c1d00f7af18a2c6445af86130bde",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "Measurement of the Weak Axial-Vector Coupling Constant in the Decay of Free Neutrons Using a Pulsed Cold Neutron Beam",
+        "authors": [
+          "Märkisch, B.",
+          "Mest, H.",
+          "Saul, H.",
+          "Wang, X.",
+          "Abele, H.",
+          "Dubbers, D.",
+          "Klopf, M.",
+          "Petoukhov, A."
+        ],
+        "year": 2019,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
     },
     "doi:10.1103/physrevlett.126.170601": {
       "canonical_key": "doi:10.1103/physrevlett.126.170601",
@@ -7258,6 +7592,74 @@
       },
       "semantic_match": true,
       "notes": ""
+    },
+    "doi:10.1103/physrevlett.127.162501": {
+      "canonical_key": "doi:10.1103/physrevlett.127.162501",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.127.162501",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/ParticlePhysics/VudNeutronSuperallowedRatio.lean"
+      ],
+      "source_sha256": "ebb4d970a350a2de3073eea339ff1595a157bc80ffe62ed55b4d7fe0ca95d097",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "Improved Neutron Lifetime Measurement with\n                    <mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\">\n                      <mml:mrow>\n                        <mml:mi>UCN</mml:mi>\n                        <mml:mi>τ</mml:mi>\n                      </mml:mrow>\n                    </mml:math>",
+        "authors": [
+          "Gonzalez, F. M.",
+          "Fries, E. M.",
+          "Cude-Woods, C.",
+          "Bailey, T.",
+          "Blatnik, M.",
+          "Broussard, L. J.",
+          "Callahan, N. B.",
+          "Choi, J. H."
+        ],
+        "year": 2021,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
+    "doi:10.1103/physrevlett.128.011802": {
+      "canonical_key": "doi:10.1103/physrevlett.128.011802",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.128.011802",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/ParticlePhysics/AlphaFourWayBridge.lean"
+      ],
+      "source_sha256": "044e18da5bd048a5488b7cfa1214cfc1336a61859ce3aff7b23795eb97b5da29",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "Precision Measurement of the Lamb Shift in Muonium",
+        "authors": [
+          "Ohayon, B.",
+          "Janka, G.",
+          "Cortinovis, I.",
+          "Burkley, Z.",
+          "Borges, L. de Sousa",
+          "Depero, E.",
+          "Golovizin, A.",
+          "Ni, X."
+        ],
+        "year": 2022,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
     },
     "doi:10.1103/physrevlett.130.071801": {
       "canonical_key": "doi:10.1103/physrevlett.130.071801",
@@ -7356,6 +7758,40 @@
       },
       "semantic_match": true,
       "notes": ""
+    },
+    "doi:10.1103/physrevlett.132.191901": {
+      "canonical_key": "doi:10.1103/physrevlett.132.191901",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.132.191901",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/ParticlePhysics/VudNeutronSuperallowedRatio.lean"
+      ],
+      "source_sha256": "c0685bfab4990b6f9a0f84a0739e43d053ba3289b23e4ca8d92e065b57e6fdde",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "Lattice QCD Calculation of Electroweak Box Contributions to Superallowed Nuclear and Neutron Beta Decays",
+        "authors": [
+          "Ma, Peng-Xiang",
+          "Feng, Xu",
+          "Gorchtein, Mikhail",
+          "Jin, Lu-Chang",
+          "Liu, Keh-Fei",
+          "Seng, Chien-Yeah",
+          "Wang, Bi-Geng",
+          "Zhang, Zhao-Long"
+        ],
+        "year": 2024,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
     },
     "doi:10.1103/physrevlett.132.261902": {
       "canonical_key": "doi:10.1103/physrevlett.132.261902",
@@ -8717,6 +9153,37 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.1126/science.aap7706": {
+      "canonical_key": "doi:10.1126/science.aap7706",
+      "kind": "doi",
+      "identifier": "10.1126/science.aap7706",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/ParticlePhysics/ElectronGMinus2Test.lean"
+      ],
+      "source_sha256": "95476698718d8899ed1b62d362f9e2a175314e2fa8262e94176de945d4a2ffd9",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "Measurement of the fine-structure constant as a test of the Standard Model",
+        "authors": [
+          "Parker, Richard H.",
+          "Yu, Chenghui",
+          "Zhong, Weicheng",
+          "Estey, Brian",
+          "Müller, Holger"
+        ],
+        "year": 2018,
+        "container": "Science"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
     "doi:10.1126/science.abc7776": {
       "canonical_key": "doi:10.1126/science.abc7776",
       "kind": "doi",
@@ -9163,7 +9630,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-10T03:02:05Z",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref"
@@ -9548,6 +10015,7 @@
       ],
       "bib_keys": [],
       "files": [
+        "PhysProof/Validation/ParticlePhysics/AlphaFourWayBridge.lean",
         "PhysProof/Validation/ParticlePhysics/ElectronGMinus2Test.lean"
       ],
       "source_sha256": "d98298d1164727430cad69e4c3a4137938628bda7380d358a9d7139e302ed140",
@@ -10148,6 +10616,65 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.48550/arxiv.2408.06153": {
+      "canonical_key": "doi:10.48550/arxiv.2408.06153",
+      "kind": "doi",
+      "identifier": "10.48550/arxiv.2408.06153",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/CosmologyGravity/ExpansionGrowthBridge.lean"
+      ],
+      "source_sha256": "6edcee3365a704dbb3567693a0cf63e3daf8dffe4afbfcd5d1bf4c1673beb89d",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom_via_doi",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "Status Report on the Chicago-Carnegie Hubble Program (CCHP): Measurement of the Hubble Constant Using the Hubble and James Webb Space Telescopes",
+        "authors": [
+          "Wendy L. Freedman",
+          "Barry F. Madore",
+          "In Sung Jang",
+          "Taylor J. Hoyt",
+          "Abigail J. Lee",
+          "Kayla A. Owens"
+        ],
+        "year": 2024,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
+    "doi:10.48550/arxiv.2408.07175": {
+      "canonical_key": "doi:10.48550/arxiv.2408.07175",
+      "kind": "doi",
+      "identifier": "10.48550/arxiv.2408.07175",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/CosmologyGravity/ExpansionGrowthBridge.lean"
+      ],
+      "source_sha256": "15dd67e1c97c6e9e27c5d0a58469c97e4b05ac0dd2e9e8917935db335fcfc63d",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom_via_doi",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "Evolving Dark Energy or Supernovae Systematics?",
+        "authors": [
+          "George Efstathiou"
+        ],
+        "year": 2024,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
     "doi:10.48550/arxiv.2412.13872": {
       "canonical_key": "doi:10.48550/arxiv.2412.13872",
       "kind": "doi",
@@ -10170,6 +10697,108 @@
           "CMS Collaboration"
         ],
         "year": 2024,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
+    "doi:10.48550/arxiv.2503.14452": {
+      "canonical_key": "doi:10.48550/arxiv.2503.14452",
+      "kind": "doi",
+      "identifier": "10.48550/arxiv.2503.14452",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/CosmologyGravity/ExpansionGrowthBridge.lean"
+      ],
+      "source_sha256": "fed38acafcfc1a50500c136c089db11da8a76756c31888fba1ae425b7d6dfd3a",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom_via_doi",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "The Atacama Cosmology Telescope: DR6 Power Spectra, Likelihoods and $Λ$CDM Parameters",
+        "authors": [
+          "Thibaut Louis",
+          "Adrien La Posta",
+          "Zachary Atkins",
+          "Hidde T. Jense",
+          "Irene Abril-Cabezas",
+          "Graeme E. Addison",
+          "Peter A. R. Ade",
+          "Simone Aiola"
+        ],
+        "year": 2025,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
+    "doi:10.48550/arxiv.2503.14738": {
+      "canonical_key": "doi:10.48550/arxiv.2503.14738",
+      "kind": "doi",
+      "identifier": "10.48550/arxiv.2503.14738",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/CosmologyGravity/ExpansionGrowthBridge.lean"
+      ],
+      "source_sha256": "24bd5468dd61b6229b7675b14bb960099841359065d38199fc214c0dfedfd92a",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom_via_doi",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "DESI DR2 Results II: Measurements of Baryon Acoustic Oscillations and Cosmological Constraints",
+        "authors": [
+          "DESI Collaboration",
+          "M. Abdul-Karim",
+          "J. Aguilar",
+          "S. Ahlen",
+          "S. Alam",
+          "L. Allen",
+          "C. Allende Prieto",
+          "O. Alves"
+        ],
+        "year": 2025,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
+    "doi:10.48550/arxiv.2503.19441": {
+      "canonical_key": "doi:10.48550/arxiv.2503.19441",
+      "kind": "doi",
+      "identifier": "10.48550/arxiv.2503.19441",
+      "stores": [
+        "validation"
+      ],
+      "bib_keys": [],
+      "files": [
+        "PhysProof/Validation/CosmologyGravity/ExpansionGrowthBridge.lean"
+      ],
+      "source_sha256": "989c9341216a82259be28db0c3100ad39fffeef353dd3140711e3bcb16786561",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom_via_doi",
+      "checked_at_utc": "2026-12-14T07:49:25Z",
+      "resolved": {
+        "title": "KiDS-Legacy: Cosmological constraints from cosmic shear with the complete Kilo-Degree Survey",
+        "authors": [
+          "Angus H. Wright",
+          "Benjamin Stölzner",
+          "Marika Asgari",
+          "Maciej Bilicki",
+          "Benjamin Giblin",
+          "Catherine Heymans",
+          "Hendrik Hildebrandt",
+          "Henk Hoekstra"
+        ],
+        "year": 2025,
         "container": "arXiv"
       },
       "semantic_match": true,

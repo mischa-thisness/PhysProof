@@ -653,7 +653,7 @@ private partial def collectOmnibusValidations (env : Environment) (e : Expr)
     (visited : Std.HashSet Name) (acc : Array (Name × Name × Name)) :
     Std.HashSet Name × Array (Name × Name × Name) :=
   let e := e.consumeMData
-  if e.isAppOfArity `PhysProof.ValidatedPrediction.mk 3 then
+  if e.isAppOfArity `PhysProof.ValidatedPrediction.mk 5 then
     let args := e.getAppArgs
     let expN := match args[0]!.consumeMData with | .const c _ => c | _ => .anonymous
     let instN := match args[1]!.consumeMData.getAppFn with | .const c _ => c | _ => .anonymous
@@ -680,20 +680,20 @@ private partial def collectOmnibusValidations (env : Environment) (e : Expr)
     | .proj _ _ s => collectOmnibusValidations env s visited acc
     | _ => (visited, acc)
 
-private partial def collectOmnibusCtor3 (ctorName : Name) (e : Expr)
+private partial def collectOmnibusCtor (ctorName : Name) (arity : Nat) (e : Expr)
     (acc : Array (Name × Name)) : Array (Name × Name) :=
   let e := e.consumeMData
-  if e.isAppOfArity ctorName 3 then
+  if e.isAppOfArity ctorName arity then
     let args := e.getAppArgs
     let measN := match args[0]!.consumeMData.getAppFn with | .const c _ => c | _ => .anonymous
     let pfN := match args[2]!.consumeMData.getAppFn with | .const c _ => c | _ => .anonymous
     acc.push (measN, pfN)
   else
     match e with
-    | .app f a => collectOmnibusCtor3 ctorName a (collectOmnibusCtor3 ctorName f acc)
-    | .letE _ _ v b _ => collectOmnibusCtor3 ctorName b (collectOmnibusCtor3 ctorName v acc)
-    | .lam _ _ b _ => collectOmnibusCtor3 ctorName b acc
-    | .proj _ _ s => collectOmnibusCtor3 ctorName s acc
+    | .app f a => collectOmnibusCtor ctorName arity a (collectOmnibusCtor ctorName arity f acc)
+    | .letE _ _ v b _ => collectOmnibusCtor ctorName arity b (collectOmnibusCtor ctorName arity v acc)
+    | .lam _ _ b _ => collectOmnibusCtor ctorName arity b acc
+    | .proj _ _ s => collectOmnibusCtor ctorName arity s acc
     | _ => acc
 
 private def collectConstsWithEnv (e : Expr) (envConsts : Array (Array Name)) : Std.HashSet Name := Id.run do
@@ -1112,7 +1112,7 @@ def buildEnvManifestJson : TermElabM Json := do
 
   let mut refutsJson : Array Json := #[]
   if let some (.defnInfo refInfo) := env.find? `PhysProof.refutationRegistry then
-    let refEntries := collectOmnibusCtor3 `PhysProof.RefutedBound.mk refInfo.value #[]
+    let refEntries := collectOmnibusCtor `PhysProof.RefutedBound.mk 3 refInfo.value #[]
     for (measN, pfN) in refEntries do
       if let some mi := measMap[measN]? then
         measMap := measMap.insert measN { mi with inRefReg := true }
@@ -1123,7 +1123,7 @@ def buildEnvManifestJson : TermElabM Json := do
       ]
 
   if let some (.defnInfo bandInfo) := env.find? `PhysProof.bandRegistry then
-    let bandEntries := collectOmnibusCtor3 `PhysProof.BandClaim.mk bandInfo.value #[]
+    let bandEntries := collectOmnibusCtor `PhysProof.BandClaim.mk 5 bandInfo.value #[]
     for (measN, _) in bandEntries do
       if let some mi := measMap[measN]? then
         measMap := measMap.insert measN { mi with inBandReg := true }

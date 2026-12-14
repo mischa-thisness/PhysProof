@@ -147,9 +147,17 @@ noncomputable instance : TestablePrediction GW250114PrimaryMassTest where
   theoreticalBound := Set.Icc 25 40
   measurement := gw250114_primary_mass
 
+instance : PriorRegimeOf GW250114PrimaryMassTest where
+  priorRegime := .ConditionalBranch
+  priorNote := "Full-IMR GR waveform parameter estimate for GW250114 primary mass (LVK PRL 135, 111403, 2025); conditional on GR waveform templates."
+
 noncomputable instance : TestablePrediction GW250114SecondaryMassTest where
   theoreticalBound := Set.Icc 25 40
   measurement := gw250114_secondary_mass
+
+instance : PriorRegimeOf GW250114SecondaryMassTest where
+  priorRegime := .ConditionalBranch
+  priorNote := "Full-IMR GR waveform parameter estimate for GW250114 secondary mass (LVK PRL 135, 111403, 2025); conditional on GR waveform templates."
 
 theorem gw250114PrimaryMassTest_consistent :
     TestablePrediction.isConsistent (alpha := GW250114PrimaryMassTest) := by
