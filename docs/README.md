@@ -28,6 +28,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 | ID / Date | Grade · Conf | Primary Ratio | Document |
 | :--- | :---: | :---: | :--- |
+| `DR-20261215-97B8` (2026-12-15) | `A` · 96% | 100% (34/34) | [arXiv:2612.15100 Dynamic Dictionaries & Lean 4 Clean-Room Synthesis Across the PhysProof Stack](research/DR-20261215-97B8_arxiv_2612_15100_dynamic_dictionaries_physproof.md) |
 | `DR-20261215-E0D7` (2026-12-15) | `A` · 97% | 100% (`repo_read` 380/380) | [Exhaustive Mathematical & Kernel Audit of `openai/math` for PhysProof Grand Unification & Empirical Omnibus](research/DR-20261215-E0D7_openai_math_physproof_unification_audit.md) |
 | 2026-12-14 | Monograph | 177 Thms · 15 Wasm + `nanoda_lib` | [The $\pi$ Lab: Independent Rust Kernel Verification of $\mu(\pi) = 2$, String-Amplitude Series, Epistemic Anti-Vacuity Auditing, and Obstruction Cartography of the Borel Normality Barrier](research/2026-12-14_pi_lab_campaign_monograph.md) |
 | `DR-20261214-6434` (2026-12-14) | `A` · 95% | 95% (35/37) | [Strogatz's 7 RH Perspectives, Arithmetic Tensor Geometry & PhysProof Execution Blueprint](research/DR-20261214-6434_rh_quantum_chaos_atg_physproof.md) |
@@ -47,6 +48,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 ## 3. Companion Blueprints & Execution Plans (`docs/blueprints/`)
 
+- [Autonomous `/goal` Launch Prompt: Clean-Room `arXiv:2612.15100` Synthesis — Phases A, B & C (`DR-20261215-97B8`, 2026-12-15)](blueprints/2026-12-15_arxiv_2612_15100_phases_a_b_c_launch_prompt.md)
 - [Autonomous `/swarm /goal` Launch Prompts: The Zeta, Quantum Chaos & Multipartite Entanglement Lab (`#lab/zeta`) — Master All-Waves & Standalone Wave 0–3 Instructions (`CNL-20261214-1A9F`, 2026-12-14)](blueprints/2026-12-14_zeta_quantum_chaos_lab_launch_prompts.md)
 - [The Zeta, Quantum Chaos & Multipartite Entanglement Lab (`#lab/zeta`) — Four-Wave Clean-Room Execution Master Plan (`DR-20261214-6434` / `CNL-20261214-1A9F`, 2026-12-14)](blueprints/2026-12-14_zeta_quantum_chaos_lab_master_plan.md)
 - [Autonomous Launch Prompt: The $\pi$ Normality, Irrationality & Chaos Lab (`PhysProof` + Colab + `#lab/pi`, 2026-12-14)](blueprints/2026-12-14_pi_campaign_launch_prompt.md)
