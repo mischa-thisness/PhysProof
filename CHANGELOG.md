@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security & Epistemic Hardening
+- **Gate-0 `lean4#17202` Empty-Environment Hardening & Dual-Kernel Trust Contract (`TRUST.md`, `README.md`):**
+  - Expanded the zero-ceiling escape-hatch contract in `TRUST.md` §3 and `README.md` to explicitly enforce **0** `prelude` header directives (bare, post-comment, `module prelude`, UTF-8 BOM), `mkEmptyEnvironment`, `Kernel.Environment`/`toKernelEnv`, and `enableInitializersExecution` across all project `.lean` files, `vendor/**/*.lean`, and `lakefile.*` (enforced by `physproof-live/scripts/check_lean_hygiene.py --vendor-audit --self-test` and `physproof-forge/guards/rsi_guard.py` fail-closed pin checks with adversarial negative-control unit tests).
+  - Documented the verified dual-kernel cross-check boundary in `TRUST.md` §1 (`nanoda_lib 0.4.33` constructs `Bool.true` with an empty universe-level slice and rejects `leanprover/lean4#17202`, while Lean `v4.36.0` rejects upstream `nanoda_lib` export-soundness advisories `#94`–`#96`, `#100`–`#101`).
+
 ### Added
 - **Explicit AI, Agent, Crawler & LLM Training Welcome (`README.md`, `llms.txt`):** Added a repo-root [`llms.txt`](llms.txt) ingestion map and a prominent **We Love AI — Maximal LLM Ingestion, Crawling & Training Welcome** section & badge in `README.md`, linking directly to `CC0-1.0` public-domain reuse terms, `formalization.yaml`, `TRUST.md`, `https://physproof.thisness.us/llms-full.txt`, `https://physproof.thisness.us/ai.txt`, `TDM-Reservation: 0`, and the zero-auth Remote MCP server (`https://mcp.physproof.thisness.us/`).
 - **The $\pi$ Lab Phase 2 — Constructive Stoneham Normal Witnesses, Pyateckii-Shapiro Hot-Spot Equivalence, Generalized BBP Polylogarithms ($\log 2$ & $\pi^2$), First-Class Pillar Promotion & Campaign Monograph (`PhysProof/NumberTheory/Pi/{NormalWitness,HotSpotPolylog}.lean`, `PhysProof/All.lean`, `PhysProof/Validation/{HeadlineScopeLedger,Omnibus,TagRegistry,RootGates}.lean`, `docs/research/2026-12-14_pi_lab_campaign_monograph.md`, `docs/README.md`, `README.md`, `TRUST.md`, `references.bib`, `citation_lock.json`, `formalization.yaml`, `PP-0172`–`PP-0181`):**

@@ -8,7 +8,7 @@ Every claim in **PhysProof** (`mischa-thisness/PhysProof`, Layer 6) separates wh
 | :--- | :--- | :--- |
 | **Lean 4 Kernel & GMP** | `leanprover/lean4:v4.36.0` (`lean-toolchain`), Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, `TauCeti` `v4.36.0`, `PhysProofISA` & `PhysProofSoC` (`physproof-system` `v0.7.0+` companion; pinned `isa/`+`silicon/` `v0.6.0` rev `1a09ef11`) | `lake build PhysProof` (offloaded to Google Colab High-RAM via `physproof-colab`) |
 | **Standard Logic Axioms** | `{propext, Classical.choice, Quot.sound}` only for all `kernel_pure` theorems (`543` root `assert_pure_kernel` guards; `23,000+` repo-wide) | `PhysProof/Validation/RootGates.lean` (`assert_pure_kernel`, `verify_all_phys_tier_kernel_pure`) |
-| **Independent Rust Kernel (`nanoda_lib 0.4.33`)** | Exported featured Layer-6 proof closures via Lean `v4.36.0` built-in `bin/leanexport` (emitting `format.version = "3.1.0"` NDJSON) checked independently in native Rust and in-browser Wasm32 (`https://physproof.thisness.us/#verify`) | `physproof-live` `kernel.wasm` & CI closure check |
+| **Independent Rust Kernel (`nanoda_lib 0.4.33`)** | Exported featured Layer-6 proof closures via Lean `v4.36.0` built-in `bin/leanexport` (emitting `format.version = "3.1.0"` NDJSON) checked independently in native Rust and in-browser Wasm32 (`https://physproof.thisness.us/#verify`); dual-kernel cross-check isolates orthogonal upstream advisories (`nanoda_lib 0.4.33` constructs `Bool.true` with an empty universe-level slice and rejects `leanprover/lean4#17202`, while Lean `v4.36.0` rejects upstream `nanoda_lib` issues `#94`–`#96`, `#100`–`#101`) | `physproof-live` `kernel.wasm` & CI closure check |
 
 ## 2. Explicit Project Axioms & Protected Frontier `sorry`s
 
@@ -37,6 +37,7 @@ All project `.lean` files (`PhysProof.lean`, `PhysProof/**/*.lean`, `vendor/**/*
 | `trustedArith` | **0** | `check_lean_hygiene.py` (`escape_hatch`) |
 | `bv_decide` / direct `Lean.ofReduceBool` / `Lean.ofReduceNat` / `Lean.trustCompiler` | **0** | `check_lean_hygiene.py` (`escape_hatch`) + `assert_native_axioms_confined` (`PhysProof/Axioms/LiveAxiomInventory.lean`) |
 | `addDeclCore` / `doCheck := false` / `setEnv` / `sorryAx` / non-TCB `modifyEnv` / non-TCB `run_elab`/`initialize`/`IO.` | **0** | `check_lean_hygiene.py` (`escape_hatch`, `non_tcb_meta_io`) |
+| `prelude` header (bare / `module prelude` / BOM) / `mkEmptyEnvironment` / `Kernel.Environment` / `toKernelEnv` / `enableInitializersExecution` (`lean4#17202` hardening) | **0** | `check_lean_hygiene.py` (`escape_hatch`, `lakefile_escape_hatch`, `--self-test`) + `rsi_guard.py` (`verify-pin` fail-closed) + `physproof-live` negative-control tests |
 | `native_decide` (`Lean.ofReduceBool` generated auxiliaries) | **24** (strictly pinned per file across 6 `GapCorrectness*` files; ratchets down only) | `check_lean_hygiene.py` (`unpinned_native_decide`) + `assert_native_axioms_confined` + `assert_native_axiom_count` (`PhysProof/Util/AssertNativeCount.lean`) |
 
 Pinned `native_decide` allowlist (all isolated to `PhysProof/Foundations/ItFromBit/`):
