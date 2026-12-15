@@ -245,10 +245,10 @@ assert_pure_kernel PhysProof.CybenkoLemma1.jordan_parts_eq_on_halfspace
 assert_axiom_retired "PhysProof.instT2SpaceG₂"
 assert_axiom_retired "PhysProof.instT2SpaceE₈"
 
-#lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
+#lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 28 errors in 66224 declarations (plus 52399 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 28 errors in 66320 declarations (plus 52428 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -446,6 +446,7 @@ assert_nolint_and_underscore_hyps_confined
 
 assert_phys_tags_unique
 verify_all_phys_tier_kernel_pure
+verify_all_phys_tier_zero_axiom
 assert_permanent_sorry_registry_valid
 assert_omnibus_complete
 assert_raw_omnibus_complete

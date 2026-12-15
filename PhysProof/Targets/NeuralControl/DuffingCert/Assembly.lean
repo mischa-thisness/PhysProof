@@ -109,5 +109,7 @@ theorem duffing_cert_leaf_count : duffingCertTree.leafCount = 592 := by
 
 assert_pure_kernel duffing_cert_tree_ok
 assert_pure_kernel duffing_cert_leaf_count
+assert_zero_axioms duffing_cert_tree_ok
+assert_zero_axioms duffing_cert_leaf_count
 
 end PhysProof.NeuralControl.DuffingCert

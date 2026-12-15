@@ -4,11 +4,11 @@
   "decl": "PhysProof.muon_gminus2_wp25_zero_tension_bundle",
   "kind": "theorem",
   "statement_sha256": "f778d64bce98735fa1f2b0dffd26d498ecea7f07948c2afdc96a01385c40c388",
-  "statement_and_defs_sha256": "ab85a81c3d63e18eb2f52b59aa71ac951431003499bbe36acfd34afc71751946",
-  "cone_size": 587,
+  "statement_and_defs_sha256": "8f9ca8d8fccff4cd8fb50ce690736e132330723cb583ed427f528702d7f6674e",
+  "cone_size": 644,
   "anonymous_instances_hashed": 123,
-  "syntax_decls_hashed": 258,
-  "modules_scanned": 111,
+  "syntax_decls_hashed": 277,
+  "modules_scanned": 112,
   "cone": [
     {
       "file": "PhysProof/Algebra/LieGroup/CompactSimple.lean",
@@ -1178,7 +1178,7 @@
       "file": "PhysProof/Linter.lean",
       "kind": "def",
       "name": "PhysProof.Linter.checkNolintAndUnderscoreHypsConfined",
-      "sha256": "6f53fa6a396c80984968e6343287d210654d14ee27ce56f96561c3deac145984"
+      "sha256": "cc588f8baeb2becc388bc520f95124511ecf871c23a9eb92c5f47406e0a4b2bb"
     },
     {
       "file": "PhysProof/Linter.lean",
@@ -2910,9 +2910,351 @@
     },
     {
       "file": "PhysProof/Util/AssertPureKernel.lean",
+      "kind": "structure",
+      "name": "ZeroAxiomAudit",
+      "sha256": "469abb5b055d9eb51073cffb171371fa6c5496ee647a879b1232b94117ba7f5b"
+    },
+    {
+      "file": "PhysProof/Util/AssertPureKernel.lean",
       "kind": "elab",
       "name": "__syntax_elab#1",
       "sha256": "9a2460859880f6a0825707b752cf53c598042dd58cc620479ec8bb66dafd6d00"
+    },
+    {
+      "file": "PhysProof/Util/AssertPureKernel.lean",
+      "kind": "elab",
+      "name": "__syntax_elab#2",
+      "sha256": "dc38ad2dc22a49e25e823878cdd9a3a5a5e028d59ee9de124fe7fbbcc57ae71a"
+    },
+    {
+      "file": "PhysProof/Util/AssertPureKernel.lean",
+      "kind": "def",
+      "name": "auditZeroAxiomCone",
+      "sha256": "13fa1cfe17d15458b3a951b68af79a6a071123bb1a7762c5cbbaaae8afaddd3e"
+    },
+    {
+      "file": "PhysProof/Util/AssertPureKernel.lean",
+      "kind": "def",
+      "name": "checkZeroAxiomCompliance",
+      "sha256": "6e0cb12737eb555ed111fba2ff334bb489c85411fed0974b1241069aa5c01f17"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "structure",
+      "name": "PhysProof.Tag.LitRef",
+      "sha256": "b1f1e57a0b24f26f03590305f922e6c44d616d59130f7e33f4ba7ed1f8e3bd4a"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.LitRef.toReportJson",
+      "sha256": "2711f2492d4794c36587dca1dcd7f0b67c4dc61e9a5a41fc2b4e629b27f2ff01"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "inductive",
+      "name": "PhysProof.Tag.LitWork",
+      "sha256": "f2047b1e99e6779d1e7dcb25c81814662ee22d595023f3001a3558d974fec9b7"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.LitWork.code",
+      "sha256": "41ca654aa08f60e99896057387b506538494cd7ca738e03ff22ea7f2ed7d0fc3"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "structure",
+      "name": "PhysProof.Tag.TagEntry",
+      "sha256": "240cc02382161538074ff472b874bad2e10178761d7949e09a512daa99b82e18"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "inductive",
+      "name": "PhysProof.Tag.Tier",
+      "sha256": "2890642556efb3c589e8dd8e7020d3eede0bf879f5a426b738ab12b27b35b836"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.Tier.asString",
+      "sha256": "91955615c4650935cf132781fb58b54f25d5ffba485abce3e603d6afb0b33b93"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "structure",
+      "name": "PhysProof.Tag.TierEntry",
+      "sha256": "71df8a374b60946ae4e1ed9824607119cf413f7e64920bfecb3b964ebf39234d"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.TierEntry.toReportJson",
+      "sha256": "d53005e078e8a428c83a912c7f818dd330a15761ae577cd65a9ecd813a0b5768"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "elab",
+      "name": "PhysProof.Tag.__syntax_elab#12",
+      "sha256": "73ed18a1c174242a3b0479fe3472e264b3fe54c7606e754b207db739c1a847b5"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "elab",
+      "name": "PhysProof.Tag.__syntax_elab#13",
+      "sha256": "5f5ca8419d120bba4f57cc95071f8feb7c0582a0c5ff340631817b43e38d9752"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "elab",
+      "name": "PhysProof.Tag.__syntax_elab#14",
+      "sha256": "2aa081816bff69ced55ef86a40e7fb87bfc71e22cfb824e4d330e43b58bd7278"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "elab",
+      "name": "PhysProof.Tag.__syntax_elab#15",
+      "sha256": "984d075c6828f0d2017855608f6a0f75183d417df4438e318240e1ce419c4173"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "elab",
+      "name": "PhysProof.Tag.__syntax_elab#16",
+      "sha256": "78a66a88a63e4bb182dab642667c95ce4ce85bc1dcac73c4d66b5e3a6bf79359"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "elab",
+      "name": "PhysProof.Tag.__syntax_elab#17",
+      "sha256": "a7171d8a114ea87e5afa63d99090cc171e8bd9cf83c7c69d82a2dd7d2e251cea"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "elab",
+      "name": "PhysProof.Tag.__syntax_elab#18",
+      "sha256": "1416037ed0afa3b45b28a60c40dfc161ecf883522e61340d020533dcf51eb2e9"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "elab",
+      "name": "PhysProof.Tag.__syntax_elab#3",
+      "sha256": "0dd6cee6f1d0e6f6467b92defb35c58ad8ff13713370b4ba52a54039f9d2e62f"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "elab",
+      "name": "PhysProof.Tag.__syntax_elab#4",
+      "sha256": "e348e209a767ec51babcf4cfebc3d49664efebb46320ac186b55aa97a1694a8f"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "elab",
+      "name": "PhysProof.Tag.__syntax_elab#5",
+      "sha256": "7325e41ff84c6efc5321241f4c66d5c90d5140ab9d78fa5b4c670523102f05d4"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "elab",
+      "name": "PhysProof.Tag.__syntax_elab#9",
+      "sha256": "195707599d07a3224a902391cf30b0e1f579cc4fae603c54d9e450693ead5faf"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "syntax",
+      "name": "PhysProof.Tag.__syntax_syntax#1",
+      "sha256": "519d504a398da30c7a57ee2998e8f794f5afd5a984cecb244a7d5345aedadede"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "syntax",
+      "name": "PhysProof.Tag.__syntax_syntax#10",
+      "sha256": "3e3c9b1f3fb1ae09455dc18c02c18bd5ca8679962a7ab958a992a05a4be2d50d"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "syntax",
+      "name": "PhysProof.Tag.__syntax_syntax#11",
+      "sha256": "16efad2b8d59379a053df25d4b8a5971dfe67ff1e215f846a43cf86988ce84c5"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "syntax",
+      "name": "PhysProof.Tag.__syntax_syntax#2",
+      "sha256": "9ec1d2ac461ae3d137e8f70c4c40ce4a53475d60cc354860d2c9eea3ac4cf9f4"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "syntax",
+      "name": "PhysProof.Tag.__syntax_syntax#6",
+      "sha256": "3f64968dbf54e4440eb37da85a727dc299150f47e8647e97c684d2aec8623c00"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "syntax",
+      "name": "PhysProof.Tag.__syntax_syntax#7",
+      "sha256": "7ce61ee958e6138e923914901763044da819b6bc79de8aa282bb51c10db43351"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "syntax",
+      "name": "PhysProof.Tag.__syntax_syntax#8",
+      "sha256": "d805be53d8e61dc492d8abdc0a3474bb9d01c95f3bd5287b7ef2ad79c977c249"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.allLitRefs",
+      "sha256": "659a87b78316e2bbf7cb92ec066247c0ed5838dd9afe81f89677db53807a6831"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.allTags",
+      "sha256": "e7401a90b5537284f1527d8a30f6b3b1102e63deaa329541136387a3f9872197"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.allTierEntries",
+      "sha256": "e15108035dccbabd7f744c82dd251c09859310607b2f499f44c64b53291e84be"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.commentSuffix",
+      "sha256": "72a24d91a3ad914aa31ab360372d2ce0d34a11e1d6b51dad16c64049d431c97d"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.declModuleName",
+      "sha256": "8a8887f4cf83e6520e181061e939a0fb893249ca3cafacb51ecde4d9211dac5d"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.egaPart",
+      "sha256": "ffd314dbd51c1574297580feb1d58e11a18a4095b8f3e93295b91a698d5df9ec"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.isBibKeyChar",
+      "sha256": "372a68ab09a2737f641e6a47869259e7a204e8b7023822c61d486315872e2a1e"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.isDottedNumber",
+      "sha256": "31faf3e0ead1e1bb892dc859e485a3b7440c64267e621896bde4fde26c7decb9"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.isSgaNumber",
+      "sha256": "609b1ce377fd5dc0605248766d173cb0f994105e7e25f67b95f74e9f53ff30ce"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.litLocatorUrl",
+      "sha256": "b700ce060c9de9cf8a5a995d222a6ab3cd81c24878da7ebab3d732c8281b3fa1"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.localLitRefs",
+      "sha256": "f5c88ccfb49ae57f9f3d992c4faae59ac7341721db9ea0d9adc82feaa73dceee"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.localTags",
+      "sha256": "ac7b0cb57f62c5c919d518b37648e929e0646f5bf36c44ca12bca8232c268544"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.localTierEntries",
+      "sha256": "f51ef9a74fe68b66660a67b92b76511ebc23a461b09678e9099add3510bf7db1"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.nonStandardAxioms",
+      "sha256": "812bca3fcf19c752a5a428e4e0ca105eb9b0f51d67592fcdbf60f2c312c03635"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.normalizeSpaces",
+      "sha256": "e984c24f15990647b5c1d620dd2290d20b33a5b5b8146f296153ba9068d6def3"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.parseEgaLocator",
+      "sha256": "c38c511a071fdd6c36c871ef8bb9d915e793bcc0ff96a0c6464012351c147710"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.parseSgaLocator",
+      "sha256": "4410ab02a2a08954c126eb44525708ccc84f6b60f3a81639fff53c1c54257fc4"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.renderLitLocator",
+      "sha256": "5823141f260dbf05fe78644753ecade41230bd8818798e694ffd005a660af271"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.sgaVolumes",
+      "sha256": "aa307c1948b16bb3a18280467a184c3ffa19c60f7d9eb3e4b8cd33a78edb668d"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.validateArxivLocator",
+      "sha256": "6e763bb267fa31e834d7774f87f0b22be739e5056edb4c3d10c7b9887bb80db7"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.validateBibLocator",
+      "sha256": "19295c20a448c4a43de779f0f48c59cee6373ff062a6f6a79f61c681df86768e"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.validateDlmfLocator",
+      "sha256": "2440e98e99bb30b2a2ee1f3224e1511ab6ff6838dec83d045e084e3d463ac03a"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.validateDoiLocator",
+      "sha256": "61ac4e2c71184f0af70810e32608d82824bddb73d007ab8581d4cfc5a17551bf"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.validateSectionLocator",
+      "sha256": "6c763031d7c7427b13e55197c6df5aa747f5bdb91abe53c60b143067e1f2f0b2"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.validateStacksLocator",
+      "sha256": "a8e36bf40591af0e408340df76afce926656f403b341f150411d3dec9ac6b8f8"
+    },
+    {
+      "file": "PhysProof/Util/PhysTagAttribute.lean",
+      "kind": "def",
+      "name": "PhysProof.Tag.validateWikidataLocator",
+      "sha256": "94f4370b474de8ecbf34bdf84682e4ca856278f207d9f6cb484fa3f373bb99d1"
     },
     {
       "file": "PhysProof/Util/ProjectScope.lean",

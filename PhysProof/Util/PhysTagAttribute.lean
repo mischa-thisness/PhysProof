@@ -38,6 +38,7 @@ def validateCommentLength (comment : String) : CoreM Unit := do
       realized in at most {maxCommentLength}, e.g. \"(ii)\" or \"affine case\""
 
 inductive Tier where
+  | zeroAxiom
   | kernelPure
   | frontier
   deriving BEq, Hashable, Inhabited, Repr
@@ -45,14 +46,16 @@ inductive Tier where
 namespace Tier
 
 def asString : Tier → String
+  | .zeroAxiom => "zero_axiom"
   | .kernelPure => "kernel_pure"
   | .frontier => "frontier"
 
 def parse (s : String) : Except String Tier :=
   match (normalizeSpaces s).toLower with
+  | "zero_axiom" | "zero-axiom" => .ok .zeroAxiom
   | "kernel_pure" | "kernel-pure" => .ok .kernelPure
   | "frontier" => .ok .frontier
-  | other => .error s!"expected tier 'kernel_pure' or 'frontier', got '{other}'"
+  | other => .error s!"expected tier 'zero_axiom', 'kernel_pure', or 'frontier', got '{other}'"
 
 end Tier
 
@@ -88,6 +91,8 @@ def addTier (decl : Name) (tierStr note : String) (checkKernelNow : Bool := true
     | .ok t => pure t
     | .error e => throwError e
   validateCommentLength note
+  if checkKernelNow && tier == .zeroAxiom then
+    checkZeroAxiomCompliance "@[phys_tier zero_axiom]" decl
   if checkKernelNow && tier == .kernelPure then
     let extra ← nonStandardAxioms decl
     if !extra.isEmpty then
@@ -105,7 +110,7 @@ syntax (name := physTierAttr) "phys_tier " ident (ppSpace str)? : attr
 initialize
   registerBuiltinAttribute {
     name := `physTierAttr
-    descr := "Classify a PhysProof declaration into the kernel_pure or frontier tier."
+    descr := "Classify a PhysProof declaration into the zero_axiom, kernel_pure, or frontier tier."
     add := fun decl stx kind => do
       unless kind == AttributeKind.global do throwError "this attribute must be global"
       let (tierId, note) ← match stx with
@@ -135,6 +140,12 @@ elab (name := verifyPhysTierKernelPure) "verify_phys_tier_kernel_pure" : command
       if !extra.isEmpty then
         throwError m!"verify_phys_tier_kernel_pure failed: kernel_pure declaration '{e.declName}' \
           depends on non-standard axiom(s) {extra}."
+
+elab (name := verifyPhysTierZeroAxiom) "verify_phys_tier_zero_axiom" : command => do
+  let entries := localTierEntries (← getEnv)
+  for e in entries do
+    if e.tier == .zeroAxiom then
+      liftCoreM <| checkZeroAxiomCompliance "verify_phys_tier_zero_axiom" e.declName
 
 elab "#phys_tiers?" : command => do
   let entries := localTierEntries (← getEnv)
@@ -600,12 +611,21 @@ elab "verify_all_phys_tier_kernel_pure" : command => do
         throwError m!"verify_all_phys_tier_kernel_pure failed: kernel_pure declaration \
           '{e.declName}' depends on non-standard axiom(s) {extra}."
 
+elab "verify_all_phys_tier_zero_axiom" : command => do
+  let entries := allTierEntries (← getEnv)
+  for e in entries do
+    if e.tier == .zeroAxiom then
+      liftCoreM <| checkZeroAxiomCompliance "verify_all_phys_tier_zero_axiom" e.declName
+
 #guard (validateTagString "pp-09uv").toOption == some "PP-09UV"
 #guard (validateTagString "PP-YM01").toOption == some "PP-YM01"
 #guard (validateTagString "09UV").isOk == false
 #guard (validateTagString "PP-09U").isOk == false
 #guard (validateTagString "PP-09UVX").isOk == false
 #guard (validateTagString "PP-09_V").isOk == false
+#guard (Tier.parse "zero_axiom").toOption == some .zeroAxiom
+#guard (Tier.parse "zero-axiom").toOption == some .zeroAxiom
+#guard Tier.zeroAxiom.asString == "zero_axiom"
 #guard (Tier.parse "kernel_pure").toOption == some .kernelPure
 #guard (Tier.parse "kernel-pure").toOption == some .kernelPure
 #guard (Tier.parse "FRONTIER").toOption == some .frontier
@@ -641,5 +661,54 @@ run_elab do
     pure true
   unless rejected do
     throwError "Expected @[phys_tier kernel_pure] to reject sorryAx"
+  let r0 ← auditZeroAxiomCone ``Nat.add_comm
+  unless r0.isClean do
+    throwError m!"Expected Nat.add_comm to pass CIC_0, got {repr r0}"
+  let rejPropext ← try
+    addTier ``propext "zero_axiom" "negative propext" true
+    pure false
+  catch _ =>
+    pure true
+  unless rejPropext do
+    throwError "Expected @[phys_tier zero_axiom] to reject propext"
+  let rejPropextThm ← try
+    addTier ``Nat.add_mul "zero_axiom" "negative propext thm" true
+    pure false
+  catch _ =>
+    pure true
+  unless rejPropextThm do
+    throwError "Expected @[phys_tier zero_axiom] to reject propext-bearing theorem Nat.add_mul"
+  let rejCtor ← try
+    addTier ``Eq.refl "zero_axiom" "negative ctor" true
+    pure false
+  catch _ =>
+    pure true
+  unless rejCtor do
+    throwError "Expected @[phys_tier zero_axiom] to reject non-theorem Prop constructor Eq.refl"
+  let rejNonProp ← try
+    addTier ``Nat.add "zero_axiom" "negative non-Prop" true
+    pure false
+  catch _ =>
+    pure true
+  unless rejNonProp do
+    throwError "Expected @[phys_tier zero_axiom] to reject non-Prop Nat.add"
+  let rejPropDef ← withoutModifyingEnv do
+    let dName := `_zeroAxiomSelfTestPropDef
+    let ty := mkApp3 (mkConst ``Eq [1]) (mkConst ``Nat) (mkNatLit 0) (mkNatLit 0)
+    let val := mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Nat) (mkNatLit 0)
+    addDecl <| .defnDecl {
+      name := dName, levelParams := [], type := ty, value := val,
+      hints := .abbrev, safety := .safe
+    }
+    try
+      checkZeroAxiomCompliance "self_test" dName
+      pure false
+    catch _ =>
+      pure true
+  unless rejPropDef do
+    throwError "Expected checkZeroAxiomCompliance to reject Prop-typed def (non-theorem)"
+  let rMiss ← auditZeroAxiomCone `_zeroAxiomSelfTestMissingConst
+  unless rMiss.missing == [`_zeroAxiomSelfTestMissingConst] && !rMiss.isClean do
+    throwError m!"Expected auditZeroAxiomCone to fail closed on missing constant, got {repr rMiss}"
 
 end PhysProof.Tag

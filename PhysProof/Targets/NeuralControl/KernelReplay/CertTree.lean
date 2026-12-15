@@ -1,5 +1,6 @@
 import PhysProof.Targets.NeuralControl.KernelReplay.MLP
 import PhysProof.Util.AssertPureKernel
+import PhysProof.Util.ZeroAxiomKit
 
 /-! Gap-Free BSP Lyapunov Certificate Verifier — Balanced `CertTree` & leaf spot-check. -/
 
@@ -143,16 +144,28 @@ theorem checkCertTree_splitX_iff (spec : LyapCertSpec) (b : QBox2) (mid : Int) (
       (b.x.lo ≤ mid ∧ mid ≤ b.x.hi) ∧
         checkCertTree spec ⟨⟨b.x.lo, mid⟩, b.v⟩ l = true ∧
         checkCertTree spec ⟨⟨mid, b.x.hi⟩, b.v⟩ r = true := by
-  simp [checkCertTree, Bool.and_eq_true, and_assoc]
+  refine ⟨fun h => ?_, fun ⟨hm, hl, hr⟩ => ?_⟩
+  · have ⟨h1, hr⟩ := (PhysProof.ZeroAxiomKit.bool_and_eq_true_iff _ _).mp h
+    have ⟨hm, hl⟩ := (PhysProof.ZeroAxiomKit.bool_and_eq_true_iff _ _).mp h1
+    exact ⟨of_decide_eq_true hm, hl, hr⟩
+  · exact (PhysProof.ZeroAxiomKit.bool_and_eq_true_iff _ _).mpr
+      ⟨(PhysProof.ZeroAxiomKit.bool_and_eq_true_iff _ _).mpr ⟨decide_eq_true hm, hl⟩, hr⟩
 
 theorem checkCertTree_splitV_iff (spec : LyapCertSpec) (b : QBox2) (mid : Int) (l r : CertTree) :
     checkCertTree spec b (.splitV mid l r) = true ↔
       (b.v.lo ≤ mid ∧ mid ≤ b.v.hi) ∧
         checkCertTree spec ⟨b.x, ⟨b.v.lo, mid⟩⟩ l = true ∧
         checkCertTree spec ⟨b.x, ⟨mid, b.v.hi⟩⟩ r = true := by
-  simp [checkCertTree, Bool.and_eq_true, and_assoc]
+  refine ⟨fun h => ?_, fun ⟨hm, hl, hr⟩ => ?_⟩
+  · have ⟨h1, hr⟩ := (PhysProof.ZeroAxiomKit.bool_and_eq_true_iff _ _).mp h
+    have ⟨hm, hl⟩ := (PhysProof.ZeroAxiomKit.bool_and_eq_true_iff _ _).mp h1
+    exact ⟨of_decide_eq_true hm, hl, hr⟩
+  · exact (PhysProof.ZeroAxiomKit.bool_and_eq_true_iff _ _).mpr
+      ⟨(PhysProof.ZeroAxiomKit.bool_and_eq_true_iff _ _).mpr ⟨decide_eq_true hm, hl⟩, hr⟩
 
 assert_pure_kernel checkCertTree_splitX_iff
 assert_pure_kernel checkCertTree_splitV_iff
+assert_zero_axioms checkCertTree_splitX_iff
+assert_zero_axioms checkCertTree_splitV_iff
 
 end PhysProof.NeuralControl.KernelReplay

@@ -1,4 +1,4 @@
-import Init
+import PhysProof.Util.AssertPureKernel
 
 /-! LVK C2 Kerr Area Cert — Init-only E4 strain gate and E3.5 disjoint ringdown Kerr area checks. -/
 
@@ -283,5 +283,14 @@ theorem c2_lvk_kerr_area_e35_certificate :
       negControlFloMutant negControlFhiMutant = false :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
    rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+assert_zero_axioms disjoint_gate_excludes_overlap
+assert_zero_axioms schwarzschild_proxy_passes_while_spinning_kerr_fails_exact
+assert_zero_axioms malmquist_blind_region_rejected
+assert_zero_axioms c2_metadata_provenance_and_quarantine_ok
+assert_zero_axioms c2_gwosc_disjoint_causal_window_verified
+assert_zero_axioms c2_stable_t0_sweeps_kerr_area_verified
+assert_zero_axioms c2_malmquist_o4b_concordance_and_negative_controls
+assert_zero_axioms c2_lvk_kerr_area_e35_certificate
 
 end PhysProof.Validation.RawData.LvkKerrAreaCert

@@ -1,8 +1,11 @@
 import PhysProof.Util.AssertPureKernel
+import PhysProof.Util.ZeroAxiomKit
 
 /-! Immutable Wave 2 Class A TheoryCert Contract — Init-only SM/U(1)' anomalies, cones & UV match. -/
 
 namespace PhysProof.TheoryCerts
+
+open PhysProof.ZeroAxiomKit (intEq bool_and_eq_true_iff list_all_eq_true_mp)
 
 structure WeylFermionSpec where
   su3Rep : Int
@@ -49,11 +52,11 @@ def su3DimOf (su3Rep : Int) : Int :=
   if su3Rep < 0 then -su3Rep else su3Rep
 
 def su3CubicCoeff (su3Rep : Int) : Int :=
-  if su3Rep == 3 then 1 else if su3Rep == (-3) then (-1) else 0
+  if intEq su3Rep 3 then 1 else if intEq su3Rep (-3) then (-1) else 0
 
 def validFermionIrrep (f : WeylFermionSpec) : Bool :=
-  (f.su3Rep == 1 || f.su3Rep == 3 || f.su3Rep == (-3)) &&
-  (f.su2Dim == 1 || f.su2Dim == 2)
+  (intEq f.su3Rep 1 || intEq f.su3Rep 3 || intEq f.su3Rep (-3)) &&
+  (intEq f.su2Dim 1 || intEq f.su2Dim 2)
 
 def su3CubicAnomalySum (fs : List WeylFermionSpec) : Int :=
   sumInt (fs.map fun f => su3CubicCoeff f.su3Rep * f.su2Dim)
@@ -65,19 +68,19 @@ def cubicHyperchargeSum (fs : List WeylFermionSpec) : Int :=
   sumInt (fs.map fun f => su3DimOf f.su3Rep * f.su2Dim * f.y6 * f.y6 * f.y6)
 
 def su2SqU1AnomalySum (fs : List WeylFermionSpec) : Int :=
-  sumInt (fs.map fun f => if f.su2Dim == 2 then su3DimOf f.su3Rep * f.y6 else 0)
+  sumInt (fs.map fun f => if intEq f.su2Dim 2 then su3DimOf f.su3Rep * f.y6 else 0)
 
 def su3SqU1AnomalySum (fs : List WeylFermionSpec) : Int :=
-  sumInt (fs.map fun f => if su3DimOf f.su3Rep == 3 then f.su2Dim * f.y6 else 0)
+  sumInt (fs.map fun f => if intEq (su3DimOf f.su3Rep) 3 then f.su2Dim * f.y6 else 0)
 
 def su2DoubletCount (fs : List WeylFermionSpec) : Int :=
-  sumInt (fs.map fun f => if f.su2Dim == 2 then su3DimOf f.su3Rep else 0)
+  sumInt (fs.map fun f => if intEq f.su2Dim 2 then su3DimOf f.su3Rep else 0)
 
 def su3SqU1PrimeSum (fs : List WeylFermionSpec) : Int :=
-  sumInt (fs.map fun f => if su3DimOf f.su3Rep == 3 then f.su2Dim * f.qPrime6 else 0)
+  sumInt (fs.map fun f => if intEq (su3DimOf f.su3Rep) 3 then f.su2Dim * f.qPrime6 else 0)
 
 def su2SqU1PrimeSum (fs : List WeylFermionSpec) : Int :=
-  sumInt (fs.map fun f => if f.su2Dim == 2 then su3DimOf f.su3Rep * f.qPrime6 else 0)
+  sumInt (fs.map fun f => if intEq f.su2Dim 2 then su3DimOf f.su3Rep * f.qPrime6 else 0)
 
 def u1YSqU1PrimeSum (fs : List WeylFermionSpec) : Int :=
   sumInt (fs.map fun f => su3DimOf f.su3Rep * f.su2Dim * f.y6 * f.y6 * f.qPrime6)
@@ -92,23 +95,23 @@ def gravU1PrimeSum (fs : List WeylFermionSpec) : Int :=
   sumInt (fs.map fun f => su3DimOf f.su3Rep * f.su2Dim * f.qPrime6)
 
 def hasNonzeroU1PrimeCharge (fs : List WeylFermionSpec) : Bool :=
-  fs.any (fun f => f.qPrime6 != 0)
+  fs.any (fun f => !intEq f.qPrime6 0)
 
 def checkAnomalies (fs : List WeylFermionSpec) : Bool :=
   !fs.isEmpty &&
   fs.all validFermionIrrep &&
-  su3CubicAnomalySum fs == 0 &&
-  gravAnomalySum fs == 0 &&
-  cubicHyperchargeSum fs == 0 &&
-  su2SqU1AnomalySum fs == 0 &&
-  su3SqU1AnomalySum fs == 0 &&
-  su2DoubletCount fs % 2 == 0 &&
-  su3SqU1PrimeSum fs == 0 &&
-  su2SqU1PrimeSum fs == 0 &&
-  u1YSqU1PrimeSum fs == 0 &&
-  u1YU1PrimeSqSum fs == 0 &&
-  cubicU1PrimeSum fs == 0 &&
-  gravU1PrimeSum fs == 0
+  intEq (su3CubicAnomalySum fs) 0 &&
+  intEq (gravAnomalySum fs) 0 &&
+  intEq (cubicHyperchargeSum fs) 0 &&
+  intEq (su2SqU1AnomalySum fs) 0 &&
+  intEq (su3SqU1AnomalySum fs) 0 &&
+  intEq (su2DoubletCount fs % 2) 0 &&
+  intEq (su3SqU1PrimeSum fs) 0 &&
+  intEq (su2SqU1PrimeSum fs) 0 &&
+  intEq (u1YSqU1PrimeSum fs) 0 &&
+  intEq (u1YU1PrimeSqSum fs) 0 &&
+  intEq (cubicU1PrimeSum fs) 0 &&
+  intEq (gravU1PrimeSum fs) 0
 
 def checkPositivity (p : PositivitySpec) : Bool :=
   p.cHH ≥ 0 && p.cWWWW ≥ 0 && p.cLL ≥ 0 && p.cHQ * p.cHQ ≤ p.cHH * p.cLL
@@ -134,15 +137,15 @@ def checkVectorZPrimeUvMatching (uv : VectorZPrimeUvParams) (c : TheoryCertContr
   let halfUlps := 50 * uv.mGeV * uv.mGeV
   let amuScaled := 10000 * c.muonDeltaAmu1e12
   uv.mGeV ≥ 1000 &&
-  uv.g1e4 != 0 &&
+  !intEq uv.g1e4 0 &&
   uv.scale1e4 > 0 &&
   hasNonzeroU1PrimeCharge c.fermions &&
   rhs - halfUlps ≤ lhs &&
   lhs ≤ rhs + halfUlps &&
-  c.positivity.cHH == 2 * uv.scale1e4 &&
-  c.positivity.cWWWW == uv.scale1e4 &&
-  c.positivity.cLL == 4 * uv.scale1e4 &&
-  c.positivity.cHQ == 2 * uv.scale1e4 &&
+  intEq c.positivity.cHH (2 * uv.scale1e4) &&
+  intEq c.positivity.cWWWW uv.scale1e4 &&
+  intEq c.positivity.cLL (4 * uv.scale1e4) &&
+  intEq c.positivity.cHQ (2 * uv.scale1e4) &&
   c.muonDeltaAmu1e12 ≥ 0 &&
   94 * uv.scale1e4 - 5000 ≤ amuScaled &&
   amuScaled ≤ 95 * uv.scale1e4 + 5000 &&
@@ -168,34 +171,31 @@ def anomalousChiralTripletFermions : List WeylFermionSpec :=
 
 theorem checkContract_implies_anomalies (c : TheoryCertContract)
     (h : checkContract c = true) : checkAnomalies c.fermions = true := by
-  unfold checkContract at h
-  simp only [Bool.and_eq_true] at h
-  exact h.1.1.1
+  have h1 := (bool_and_eq_true_iff _ _).mp h
+  have h2 := (bool_and_eq_true_iff _ _).mp h1.1
+  exact ((bool_and_eq_true_iff _ _).mp h2.1).1
 
 theorem checkContract_implies_positivity (c : TheoryCertContract)
     (h : checkContract c = true) : checkPositivity c.positivity = true := by
-  unfold checkContract at h
-  simp only [Bool.and_eq_true] at h
-  exact h.1.1.2
+  have h1 := (bool_and_eq_true_iff _ _).mp h
+  have h2 := (bool_and_eq_true_iff _ _).mp h1.1
+  exact ((bool_and_eq_true_iff _ _).mp h2.1).2
 
 theorem checkContract_implies_wp25_muon (c : TheoryCertContract)
     (h : checkContract c = true) :
     within1Sigma c.muonDeltaAmu1e12 wp25MuonResidual1e12 = true := by
-  unfold checkContract at h
-  simp only [Bool.and_eq_true] at h
-  exact h.1.2
+  have h1 := (bool_and_eq_true_iff _ _).mp h
+  exact ((bool_and_eq_true_iff _ _).mp h1.1).2
 
 theorem checkContract_implies_pdg2026_nnu (c : TheoryCertContract)
     (h : checkContract c = true) :
-    within1Sigma c.nNu1e4 pdg2026Nnu1e4 = true := by
-  unfold checkContract at h
-  simp only [Bool.and_eq_true] at h
-  exact h.2
+    within1Sigma c.nNu1e4 pdg2026Nnu1e4 = true :=
+  ((bool_and_eq_true_iff _ _).mp h).2
 
 theorem verifiedBundle_separates_mutants (b : VerifiedTheoryBundle) (m : TheoryCertContract)
     (hm : m ∈ b.mutants) : b.candidate ≠ m := by
   intro heq
-  have hfail := List.all_eq_true.mp b.mutantsFail m hm
+  have hfail := list_all_eq_true_mp b.mutantsFail m hm
   rw [← heq, b.candidateOk] at hfail
   cases hfail
 
@@ -214,5 +214,12 @@ assert_pure_kernel checkContract_implies_pdg2026_nnu
 assert_pure_kernel verifiedBundle_separates_mutants
 assert_pure_kernel smOneGen_anomaly_free
 assert_pure_kernel chiralColorTriplet_anomaly_rejected
+assert_zero_axioms checkContract_implies_anomalies
+assert_zero_axioms checkContract_implies_positivity
+assert_zero_axioms checkContract_implies_wp25_muon
+assert_zero_axioms checkContract_implies_pdg2026_nnu
+assert_zero_axioms verifiedBundle_separates_mutants
+assert_zero_axioms smOneGen_anomaly_free
+assert_zero_axioms chiralColorTriplet_anomaly_rejected
 
 end PhysProof.TheoryCerts

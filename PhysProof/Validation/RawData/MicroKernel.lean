@@ -1,8 +1,23 @@
-import Init
+import PhysProof.Util.AssertPureKernel
+import PhysProof.Util.ZeroAxiomKit
 
 /-! Raw-Data E4 Micro-Kernel — Init-only DyadicLBInt (64/128-bit), setting-conditional finite-tree Ville (CHSH and 16-state Bell), biased Elkouss-Wehner tail, and Hensen 2015 Fig. 4a witness. -/
 
 namespace PhysProof.Validation.RawData.MicroKernel
+
+open PhysProof.ZeroAxiomKit
+
+private theorem nat_succ_ne_zero (n : Nat) : n + 1 ≠ 0 :=
+  fun h => Nat.noConfusion h
+
+private theorem nat_pow_lt_pow_left {a b : Nat} (h : a < b) : ∀ {n : Nat}, n ≠ 0 → a ^ n < b ^ n
+  | 0, h0 => False.elim (h0 rfl)
+  | 1, _ => by
+    rw [Nat.pow_succ, Nat.pow_zero, Nat.one_mul, Nat.pow_succ, Nat.pow_zero, Nat.one_mul]
+    exact h
+  | n + 2, _ => by
+    rw [Nat.pow_succ, Nat.pow_succ]
+    exact Nat.mul_lt_mul_of_lt_of_lt (nat_pow_lt_pow_left h (nat_succ_ne_zero n)) h
 
 private theorem lt_of_blt_eq_true {a b : Nat} (h : Nat.blt a b = true) : a < b :=
   Nat.le_of_ble_eq_true h
@@ -14,20 +29,20 @@ private theorem nat_div2_lt {n m : Nat} (h : n < 2 * m) : n / 2 < m := by
     have h1 : 2 * m ≤ 2 * (n / 2) := Nat.mul_le_mul_left 2 hge
     have h2 : 2 * (n / 2) ≤ n := by
       rw [Nat.mul_comm]
-      exact Nat.div_mul_le_self n 2
+      exact nat_div_mul_le_self n 2
     exact False.elim (Nat.not_le_of_gt h (Nat.le_trans h1 h2))
 
 private theorem nat_mul_interchange (a b c d : Nat) :
     (a * b) * (c * d) = (a * c) * (b * d) := by
-  rw [Nat.mul_assoc, ← Nat.mul_assoc b c d, Nat.mul_comm b c, Nat.mul_assoc c b d, ← Nat.mul_assoc]
+  rw [nat_mul_assoc, ← nat_mul_assoc b c d, Nat.mul_comm b c, nat_mul_assoc c b d, ← nat_mul_assoc]
 
 private theorem nat_mul_rswap (a b c : Nat) : a * b * c = a * c * b := by
-  rw [Nat.mul_assoc, Nat.mul_comm b c, ← Nat.mul_assoc]
+  rw [nat_mul_assoc, Nat.mul_comm b c, ← nat_mul_assoc]
 
 private theorem nat_mul_rswap_pair (x a b c : Nat) :
     x * b * (a * c) = x * c * (a * b) := by
-  rw [Nat.mul_assoc x b (a * c), ← Nat.mul_assoc b a c, Nat.mul_comm b a,
-      Nat.mul_comm (a * b) c, ← Nat.mul_assoc x c (a * b)]
+  rw [nat_mul_assoc x b (a * c), ← nat_mul_assoc b a c, Nat.mul_comm b a,
+      Nat.mul_comm (a * b) c, ← nat_mul_assoc x c (a * b)]
 
 private theorem nat_add_interchange (a b c d : Nat) :
     (a + b) + (c + d) = (a + c) + (b + d) := by
@@ -69,10 +84,10 @@ theorem fastPowGo_eq :
     change acc * base = acc * base ^ 1
     rw [Nat.pow_succ, Nat.pow_zero, Nat.one_mul]
   | fuel + 1, acc, base, n + 2 => by
-    have hdm : 2 * ((n + 2) / 2) + (n + 2) % 2 = n + 2 := Nat.div_add_mod (n + 2) 2
+    have hdm : 2 * ((n + 2) / 2) + (n + 2) % 2 = n + 2 := nat_div_add_mod (n + 2) 2
     have hmod_lt : (n + 2) % 2 < 2 := Nat.mod_lt (n + 2) (Nat.succ_pos 1)
     have hsq : (base * base) ^ ((n + 2) / 2) = base ^ (2 * ((n + 2) / 2)) := by
-      rw [Nat.pow_mul, Nat.pow_two]
+      rw [nat_pow_mul, nat_pow_two]
     change fastPowGo fuel
         (match (n + 2) % 2 with | 0 => acc | _ => acc * base)
         (base * base) ((n + 2) / 2) = acc * base ^ (n + 2)
@@ -91,7 +106,7 @@ theorem fastPowGo_eq :
           rw [hm] at hdm
           exact hdm
         change (acc * base) * (base * base) ^ ((n + 2) / 2) = acc * base ^ (n + 2)
-        rw [hsq, Nat.mul_assoc, Nat.mul_comm base (base ^ (2 * ((n + 2) / 2))),
+        rw [hsq, nat_mul_assoc, Nat.mul_comm base (base ^ (2 * ((n + 2) / 2))),
             ← Nat.pow_succ]
         change acc * base ^ (2 * ((n + 2) / 2) + 1) = acc * base ^ (n + 2)
         rw [hn_eq]
@@ -144,15 +159,15 @@ theorem pow2_subNatNat (a b : Nat) :
   | zero =>
     have hba : b ≤ a := Nat.le_of_sub_eq_zero h
     change fastPow2 (a - b) * 2 ^ b = 2 ^ a * 1
-    rw [fastPow2_eq_pow, Nat.mul_one, ← Nat.pow_add, Nat.sub_add_cancel hba]
+    rw [fastPow2_eq_pow, Nat.mul_one, ← nat_pow_add, nat_sub_add_cancel hba]
   | succ k =>
-    have hab : a < b := Nat.lt_of_sub_pos (by rw [h]; exact Nat.succ_pos k)
+    have hab : a < b := nat_lt_of_sub_pos (by rw [h]; exact Nat.succ_pos k)
     have hba_eq : a + (k + 1) = b := by
-      have h1 := Nat.add_sub_cancel' (Nat.le_of_lt hab)
+      have h1 := nat_add_sub_cancel' (Nat.le_of_lt hab)
       rw [h] at h1
       exact h1
     change 1 * 2 ^ b = 2 ^ a * fastPow2 (k + 1)
-    rw [fastPow2_eq_pow, Nat.one_mul, ← Nat.pow_add, hba_eq]
+    rw [fastPow2_eq_pow, Nat.one_mul, ← nat_pow_add, hba_eq]
 
 theorem pow2_add_int (a b : Int) :
     pow2Num (a + b) * (pow2Den a * pow2Den b) =
@@ -162,7 +177,7 @@ theorem pow2_add_int (a b : Int) :
     cases b with
     | ofNat n =>
       change fastPow2 (m + n) * (1 * 1) = (fastPow2 m * fastPow2 n) * 1
-      rw [fastPow2_eq_pow, fastPow2_eq_pow, fastPow2_eq_pow, Nat.mul_one, Nat.mul_one, Nat.pow_add]
+      rw [fastPow2_eq_pow, fastPow2_eq_pow, fastPow2_eq_pow, Nat.mul_one, Nat.mul_one, nat_pow_add]
     | negSucc n =>
       change pow2Num (Int.subNatNat m (n + 1)) * (1 * fastPow2 (n + 1)) =
         (fastPow2 m * 1) * pow2Den (Int.subNatNat m (n + 1))
@@ -178,7 +193,7 @@ theorem pow2_add_int (a b : Int) :
     | negSucc n =>
       change 1 * (fastPow2 (m + 1) * fastPow2 (n + 1)) =
         (1 * 1) * fastPow2 (Nat.succ (m + n) + 1)
-      rw [fastPow2_eq_pow, fastPow2_eq_pow, fastPow2_eq_pow, Nat.one_mul, Nat.one_mul, ← Nat.pow_add]
+      rw [fastPow2_eq_pow, fastPow2_eq_pow, fastPow2_eq_pow, Nat.one_mul, Nat.one_mul, ← nat_pow_add]
       have hidx : (m + 1) + (n + 1) = Nat.succ (m + n) + 1 := by
         rw [Nat.add_assoc, Nat.add_comm 1 (n + 1), ← Nat.add_assoc]
         rfl
@@ -191,7 +206,7 @@ theorem pow2_mul_ofNat (e : Int) (n : Nat) :
   | ofNat m =>
     change fastPow2 (m * n) = (fastPow2 m) ^ n ∧ 1 = 1 ^ n
     rw [fastPow2_eq_pow, fastPow2_eq_pow]
-    exact ⟨Nat.pow_mul 2 m n, (Nat.one_pow n).symm⟩
+    exact ⟨nat_pow_mul 2 m n, (Nat.one_pow n).symm⟩
   | negSucc m =>
     change pow2Num (Int.negOfNat ((m + 1) * n)) = 1 ^ n ∧
       pow2Den (Int.negOfNat ((m + 1) * n)) = (fastPow2 (m + 1)) ^ n
@@ -199,7 +214,7 @@ theorem pow2_mul_ofNat (e : Int) (n : Nat) :
     have h := pow2_negOfNat ((m + 1) * n)
     refine ⟨?_, ?_⟩
     · rw [h.1, Nat.one_pow]
-    · rw [h.2, Nat.pow_mul]
+    · rw [h.2, nat_pow_mul]
 
 def DyadicLBInt.le (a b : DyadicLBInt) : Prop :=
   a.mant * pow2Num a.exp * pow2Den b.exp ≤ b.mant * pow2Num b.exp * pow2Den a.exp
@@ -216,10 +231,10 @@ theorem DyadicLBInt.le_trans {a b c : DyadicLBInt}
     have hmul := Nat.mul_le_mul_right (pow2Den c.exp) hab
     have hl : (a.mant * pow2Num a.exp * pow2Den b.exp) * pow2Den c.exp =
         (a.mant * pow2Num a.exp * pow2Den c.exp) * pow2Den b.exp := by
-      rw [Nat.mul_assoc, Nat.mul_comm (pow2Den b.exp) (pow2Den c.exp), ← Nat.mul_assoc]
+      rw [nat_mul_assoc, Nat.mul_comm (pow2Den b.exp) (pow2Den c.exp), ← nat_mul_assoc]
     have hr : (b.mant * pow2Num b.exp * pow2Den a.exp) * pow2Den c.exp =
         (b.mant * pow2Num b.exp * pow2Den c.exp) * pow2Den a.exp := by
-      rw [Nat.mul_assoc, Nat.mul_comm (pow2Den a.exp) (pow2Den c.exp), ← Nat.mul_assoc]
+      rw [nat_mul_assoc, Nat.mul_comm (pow2Den a.exp) (pow2Den c.exp), ← nat_mul_assoc]
     rw [hl, hr] at hmul
     exact hmul
   have h2 : (b.mant * pow2Num b.exp * pow2Den c.exp) * pow2Den a.exp ≤
@@ -227,7 +242,7 @@ theorem DyadicLBInt.le_trans {a b c : DyadicLBInt}
     have hmul := Nat.mul_le_mul_right (pow2Den a.exp) hbc
     have hr : (c.mant * pow2Num c.exp * pow2Den b.exp) * pow2Den a.exp =
         (c.mant * pow2Num c.exp * pow2Den a.exp) * pow2Den b.exp := by
-      rw [Nat.mul_assoc, Nat.mul_comm (pow2Den b.exp) (pow2Den a.exp), ← Nat.mul_assoc]
+      rw [nat_mul_assoc, Nat.mul_comm (pow2Den b.exp) (pow2Den a.exp), ← nat_mul_assoc]
     rw [hr] at hmul
     exact hmul
   exact Nat.le_of_mul_le_mul_right (Nat.le_trans h1 h2) (pow2Den_pos b.exp)
@@ -272,9 +287,9 @@ theorem DyadicLBInt.mulExact_mono {a₁ a₂ b₁ b₂ : DyadicLBInt}
     rw [step1,
         nat_mul_interchange ((a₁.mant * b₁.mant) * (pow2Num a₁.exp * pow2Num b₁.exp))
           (pow2Den a₂.exp * pow2Den b₂.exp) (pow2Den (a₁.exp + b₁.exp)) (pow2Den (a₂.exp + b₂.exp)),
-        Nat.mul_assoc (a₁.mant * b₁.mant) (pow2Num a₁.exp * pow2Num b₁.exp) (pow2Den (a₁.exp + b₁.exp)),
+        nat_mul_assoc (a₁.mant * b₁.mant) (pow2Num a₁.exp * pow2Num b₁.exp) (pow2Den (a₁.exp + b₁.exp)),
         ← hadd1,
-        ← Nat.mul_assoc (a₁.mant * b₁.mant) (pow2Num (a₁.exp + b₁.exp)) (pow2Den a₁.exp * pow2Den b₁.exp),
+        ← nat_mul_assoc (a₁.mant * b₁.mant) (pow2Num (a₁.exp + b₁.exp)) (pow2Den a₁.exp * pow2Den b₁.exp),
         nat_mul_interchange (a₁.mant * b₁.mant * pow2Num (a₁.exp + b₁.exp))
           (pow2Den a₁.exp * pow2Den b₁.exp) (pow2Den a₂.exp * pow2Den b₂.exp) (pow2Den (a₂.exp + b₂.exp)),
         nat_mul_rswap_pair (a₁.mant * b₁.mant * pow2Num (a₁.exp + b₁.exp))
@@ -297,9 +312,9 @@ theorem DyadicLBInt.mulExact_mono {a₁ a₂ b₁ b₂ : DyadicLBInt}
         Nat.mul_comm (pow2Den (a₁.exp + b₁.exp)) (pow2Den (a₂.exp + b₂.exp)),
         nat_mul_interchange ((a₂.mant * b₂.mant) * (pow2Num a₂.exp * pow2Num b₂.exp))
           (pow2Den a₁.exp * pow2Den b₁.exp) (pow2Den (a₂.exp + b₂.exp)) (pow2Den (a₁.exp + b₁.exp)),
-        Nat.mul_assoc (a₂.mant * b₂.mant) (pow2Num a₂.exp * pow2Num b₂.exp) (pow2Den (a₂.exp + b₂.exp)),
+        nat_mul_assoc (a₂.mant * b₂.mant) (pow2Num a₂.exp * pow2Num b₂.exp) (pow2Den (a₂.exp + b₂.exp)),
         ← hadd2,
-        ← Nat.mul_assoc (a₂.mant * b₂.mant) (pow2Num (a₂.exp + b₂.exp)) (pow2Den a₂.exp * pow2Den b₂.exp),
+        ← nat_mul_assoc (a₂.mant * b₂.mant) (pow2Num (a₂.exp + b₂.exp)) (pow2Den a₂.exp * pow2Den b₂.exp),
         nat_mul_interchange (a₂.mant * b₂.mant * pow2Num (a₂.exp + b₂.exp))
           (pow2Den a₂.exp * pow2Den b₂.exp) (pow2Den a₁.exp * pow2Den b₁.exp) (pow2Den (a₁.exp + b₁.exp)),
         nat_mul_rswap_pair (a₂.mant * b₂.mant * pow2Num (a₂.exp + b₂.exp))
@@ -320,7 +335,7 @@ theorem DyadicLBInt.powExact_mono {a b : DyadicLBInt} (hab : DyadicLBInt.le a b)
   rw [ha.1, ha.2, hb.1, hb.2]
   have hpow : (a.mant * pow2Num a.exp * pow2Den b.exp) ^ n ≤
       (b.mant * pow2Num b.exp * pow2Den a.exp) ^ n := Nat.pow_le_pow_left hab n
-  rw [Nat.mul_pow, Nat.mul_pow, Nat.mul_pow, Nat.mul_pow] at hpow
+  rw [nat_mul_pow, nat_mul_pow, nat_mul_pow, nat_mul_pow] at hpow
   exact hpow
 
 def DyadicLBInt.shiftDown (d : DyadicLBInt) (k : Nat) : DyadicLBInt :=
@@ -330,14 +345,14 @@ theorem DyadicLBInt.shiftDown_le (d : DyadicLBInt) (k : Nat) :
     DyadicLBInt.le (shiftDown d k) d := by
   unfold DyadicLBInt.le shiftDown
   rw [fastPow2_eq_pow]
-  have hdiv : (d.mant / 2 ^ k) * 2 ^ k ≤ d.mant := Nat.div_mul_le_self d.mant (2 ^ k)
+  have hdiv : (d.mant / 2 ^ k) * 2 ^ k ≤ d.mant := nat_div_mul_le_self d.mant (2 ^ k)
   have hadd := pow2_add_int d.exp (Int.ofNat k)
   change pow2Num (d.exp + Int.ofNat k) * (pow2Den d.exp * 1) =
     (pow2Num d.exp * fastPow2 k) * pow2Den (d.exp + Int.ofNat k) at hadd
   rw [fastPow2_eq_pow, Nat.mul_one] at hadd
   have h1 : (d.mant / 2 ^ k) * pow2Num (d.exp + Int.ofNat k) * pow2Den d.exp =
       ((d.mant / 2 ^ k) * 2 ^ k) * pow2Num d.exp * pow2Den (d.exp + Int.ofNat k) := by
-    rw [Nat.mul_assoc, hadd, ← Nat.mul_assoc, ← Nat.mul_assoc,
+    rw [nat_mul_assoc, hadd, ← nat_mul_assoc, ← nat_mul_assoc,
         nat_mul_rswap (d.mant / 2 ^ k) (pow2Num d.exp) (2 ^ k)]
   rw [h1]
   exact Nat.mul_le_mul_right (pow2Den (d.exp + Int.ofNat k))
@@ -412,21 +427,21 @@ private theorem powExact_mulExact_sq_le (base : DyadicLBInt) (q : Nat) :
       (pow2Num (base.exp + base.exp)) ^ q * ((pow2Den base.exp) ^ q * (pow2Den base.exp) ^ q) =
       ((pow2Num base.exp) ^ q * (pow2Num base.exp) ^ q) * (pow2Den (base.exp + base.exp)) ^ q := by
     have hp := congrArg (fun x => x ^ q) hadd
-    rw [Nat.mul_pow, Nat.mul_pow, Nat.mul_pow, Nat.mul_pow] at hp
+    rw [nat_mul_pow, nat_mul_pow, nat_mul_pow, nat_mul_pow] at hp
     exact hp
   have h2q_m : (base.mant * base.mant) ^ q = base.mant ^ (2 * q) := by
-    rw [Nat.pow_mul, Nat.pow_two]
+    rw [nat_pow_mul, nat_pow_two]
   have h2q_n : (pow2Num base.exp) ^ (2 * q) = (pow2Num base.exp) ^ q * (pow2Num base.exp) ^ q := by
-    rw [Nat.two_mul, Nat.pow_add]
+    rw [Nat.two_mul, nat_pow_add]
   have h2q_d : (pow2Den base.exp) ^ (2 * q) = (pow2Den base.exp) ^ q * (pow2Den base.exp) ^ q := by
-    rw [Nat.two_mul, Nat.pow_add]
+    rw [Nat.two_mul, nat_pow_add]
   rw [h2q_m, h2q_n, h2q_d]
   have heq :
       base.mant ^ (2 * q) * pow2Num (base.exp + base.exp) ^ q *
         (pow2Den base.exp ^ q * pow2Den base.exp ^ q) =
       base.mant ^ (2 * q) * (pow2Num base.exp ^ q * pow2Num base.exp ^ q) *
         pow2Den (base.exp + base.exp) ^ q := by
-    rw [Nat.mul_assoc, hadd_pow, ← Nat.mul_assoc]
+    rw [nat_mul_assoc, hadd_pow, ← nat_mul_assoc]
   rw [heq]
   exact Nat.le_refl _
 
@@ -436,13 +451,13 @@ private theorem mulExact_assoc_pow_succ_le (acc base : DyadicLBInt) (m : Nat) :
       (DyadicLBInt.mulExact acc (DyadicLBInt.powExact base (m + 1))) := by
   unfold DyadicLBInt.le DyadicLBInt.mulExact DyadicLBInt.powExact
   have hm : acc.mant * base.mant * base.mant ^ m = acc.mant * base.mant ^ (m + 1) := by
-    rw [Nat.pow_succ, Nat.mul_assoc, Nat.mul_comm base.mant (base.mant ^ m)]
+    rw [Nat.pow_succ, nat_mul_assoc, Nat.mul_comm base.mant (base.mant ^ m)]
   have he : acc.exp + base.exp + base.exp * Int.ofNat m =
       acc.exp + base.exp * Int.ofNat (m + 1) := by
     have hmul : base.exp * Int.ofNat (m + 1) = base.exp * Int.ofNat m + base.exp := by
       have h1 : Int.ofNat (m + 1) = Int.ofNat m + 1 := rfl
-      rw [h1, Int.mul_add, Int.mul_one]
-    rw [hmul, Int.add_comm (base.exp * Int.ofNat m) base.exp, ← Int.add_assoc]
+      rw [h1, int_mul_add, int_mul_one]
+    rw [hmul, int_add_comm (base.exp * Int.ofNat m) base.exp, ← int_add_assoc]
   rw [hm, he]
   exact Nat.le_refl _
 
@@ -466,7 +481,7 @@ theorem DyadicLBInt.powLBGo_le :
         (powExact base (2 * ((n + 1) / 2))) :=
       le_trans (powExact_mono (mulLB_le base base) ((n + 1) / 2))
         (powExact_mulExact_sq_le base ((n + 1) / 2))
-    have hdm : 2 * ((n + 1) / 2) + (n + 1) % 2 = n + 1 := Nat.div_add_mod (n + 1) 2
+    have hdm : 2 * ((n + 1) / 2) + (n + 1) % 2 = n + 1 := nat_div_add_mod (n + 1) 2
     have hmod_lt : (n + 1) % 2 < 2 := Nat.mod_lt (n + 1) (Nat.succ_pos 1)
     change DyadicLBInt.le
       (powLBGo fuel (match (n + 1) % 2 with | 1 => mulLB acc base | _ => acc)
@@ -503,7 +518,7 @@ theorem DyadicLBInt.powLB_le (base : DyadicLBInt) (n : Nat) (hn : n < 2 ^ 16) :
   unfold DyadicLBInt.le at h ⊢
   unfold mulExact at h
   have h1 : 1 * (powExact base n).mant = (powExact base n).mant := Nat.one_mul _
-  have h2 : (0 : Int) + (powExact base n).exp = (powExact base n).exp := Int.zero_add _
+  have h2 : (0 : Int) + (powExact base n).exp = (powExact base n).exp := int_zero_add _
   rw [h1, h2] at h
   exact h
 
@@ -543,7 +558,7 @@ theorem listSum_mul_right {α : Type} (l : List α) (f : α → Nat) (c : Nat) :
   | nil => exact (Nat.zero_mul c).symm
   | cons x xs ih =>
     change f x * c + listSum xs (fun y => f y * c) = (f x + listSum xs f) * c
-    rw [ih, Nat.add_mul]
+    rw [ih, nat_add_mul]
 
 theorem listSum_add {α : Type} (l : List α) (f g : α → Nat) :
     listSum l (fun x => f x + g x) = listSum l f + listSum l g := by
@@ -587,7 +602,7 @@ private theorem listSum_triple_reassoc {α β γ : Type}
     rw [← listSum_mul_right]
     apply listSum_congr lv
     intro v
-    exact Nat.mul_assoc _ _ _
+    exact nat_mul_assoc _ _ _
   rw [h1, listSum_swap lo lq]
   apply listSum_congr lq
   intro q
@@ -636,14 +651,14 @@ theorem expectedWealth_le {α : Type} (outcomes : List α) (K : List α → α �
           listSum outcomes (fun x => (w * (Q * D) ^ n) * (K h x * R n h x)) :=
         listSum_congr outcomes (fun x => by
           rw [nat_mul_rswap w (R n h x) ((Q * D) ^ n), Nat.mul_comm (K h x),
-              Nat.mul_assoc (w * (Q * D) ^ n) (R n h x) (K h x), Nat.mul_comm (R n h x) (K h x)])
+              nat_mul_assoc (w * (Q * D) ^ n) (R n h x) (K h x), Nat.mul_comm (R n h x) (K h x)])
       rw [hterm, listSum_mul_left]
     rw [hrearr] at h1
     have h2 : w * (Q * D) ^ n * listSum outcomes (fun x => K h x * R n h x) ≤
         w * (Q * D) ^ n * (Q * D) :=
       Nat.mul_le_mul_left (w * (Q * D) ^ n) (hSuper n h)
     have h3 : w * (Q * D) ^ n * (Q * D) = w * (Q * D) ^ (n + 1) := by
-      rw [Nat.mul_assoc, ← Nat.pow_succ]
+      rw [nat_mul_assoc, ← Nat.pow_succ]
     rw [h3] at h2
     exact Nat.le_trans h1 h2
 
@@ -696,14 +711,14 @@ theorem expectedStopped_le {α : Type} (outcomes : List α) (K : List α → α 
             listSum outcomes (fun x => (w * (Q * D) ^ n) * (K h x * R n h x)) :=
           listSum_congr outcomes (fun x => by
             rw [nat_mul_rswap w (R n h x) ((Q * D) ^ n), Nat.mul_comm (K h x),
-                Nat.mul_assoc (w * (Q * D) ^ n) (R n h x) (K h x), Nat.mul_comm (R n h x) (K h x)])
+                nat_mul_assoc (w * (Q * D) ^ n) (R n h x) (K h x), Nat.mul_comm (R n h x) (K h x)])
         rw [hterm, listSum_mul_left]
       rw [hrearr] at h1
       have h2 : w * (Q * D) ^ n * listSum outcomes (fun x => K h x * R n h x) ≤
           w * (Q * D) ^ n * (Q * D) :=
         Nat.mul_le_mul_left (w * (Q * D) ^ n) (hSuper n h)
       have h3 : w * (Q * D) ^ n * (Q * D) = w * (Q * D) ^ (n + 1) := by
-        rw [Nat.mul_assoc, ← Nat.pow_succ]
+        rw [nat_mul_assoc, ← Nat.pow_succ]
       rw [h3] at h2
       exact Nat.le_trans h1 h2
 
@@ -727,7 +742,7 @@ theorem thresh_mul_hitMass_le_expectedStopped {α : Type} (outcomes : List α)
     split
     · case isTrue htw =>
       have hlhs : thresh * D ^ (n + 1) * Q ^ (n + 1) = thresh * (Q * D) ^ (n + 1) := by
-        rw [Nat.mul_pow, Nat.mul_assoc, Nat.mul_comm (D ^ (n + 1)) (Q ^ (n + 1))]
+        rw [nat_mul_pow, nat_mul_assoc, Nat.mul_comm (D ^ (n + 1)) (Q ^ (n + 1))]
       rw [hlhs]
       exact Nat.mul_le_mul_right ((Q * D) ^ (n + 1)) htw
     · case isFalse _ =>
@@ -741,11 +756,11 @@ theorem thresh_mul_hitMass_le_expectedStopped {α : Type} (outcomes : List α)
         rw [← listSum_mul_left]
         apply listSum_congr outcomes
         intro x
-        rw [Nat.pow_succ, ← Nat.mul_assoc thresh (D ^ n) D,
+        rw [Nat.pow_succ, ← nat_mul_assoc thresh (D ^ n) D,
             nat_mul_rswap thresh (D ^ n) D,
-            ← Nat.mul_assoc (thresh * D * D ^ n) (K h x),
+            ← nat_mul_assoc (thresh * D * D ^ n) (K h x),
             Nat.mul_comm (thresh * D * D ^ n) (K h x),
-            Nat.mul_assoc (K h x)]
+            nat_mul_assoc (K h x)]
       rw [hscale]
       exact listSum_mono outcomes (fun x _ =>
         Nat.mul_le_mul_left (K h x)
@@ -765,7 +780,7 @@ theorem finiteTree_ville_bound {α : Type} (outcomes : List α)
       (thresh * hitMass outcomes K Q R D n [] initW thresh) * D ^ n :=
     nat_mul_rswap thresh (D ^ n) (hitMass outcomes K Q R D n [] initW thresh)
   have hrhs : initW * (Q * D) ^ n = (initW * Q ^ n) * D ^ n := by
-    rw [Nat.mul_pow, Nat.mul_assoc]
+    rw [nat_mul_pow, nat_mul_assoc]
   rw [hlhs, hrhs] at h3
   exact Nat.le_of_mul_le_mul_right h3 (Nat.pow_pos hD)
 
@@ -1007,7 +1022,7 @@ theorem lhvMixtureKernel_supermartingale (bet : ChshBet) (tauNum tauDen W : Nat)
     listSum allChshOutcomes
       (fun o => lhvMixtureKernel tauNum tauDen mixWeight h o * bet.factor o.a o.b o.corr) ≤
       (W * settingCornerDen tauDen) * bet.den := by
-  rw [Nat.mul_assoc]
+  rw [nat_mul_assoc]
   exact abstract_mixture_supermartingale
     allChshOutcomes (biasedSettingCorners tauNum tauDen) allLhvVertices
     (mixWeight h) lhvCornerKernel (fun o => bet.factor o.a o.b o.corr)
@@ -1181,8 +1196,8 @@ theorem hensen_chsh_gt_two :
     2 * Int.ofNat hensenFig4a.chshDen < hensenFig4a.chshNum ∧
     24224 * Int.ofNat hensenFig4a.chshDen ≤ 10000 * hensenFig4a.chshNum := by
   refine ⟨?_, ?_⟩
-  · exact Int.ofNat_lt.mpr (lt_of_blt_eq_true rfl)
-  · exact Int.ofNat_le.mpr (Nat.le_of_ble_eq_true rfl)
+  · exact int_ofNat_lt.mpr (lt_of_blt_eq_true rfl)
+  · exact int_ofNat_le.mpr (Nat.le_of_ble_eq_true rfl)
 
 def marginalSkewBet : ChshBet where
   den := 100
@@ -1499,7 +1514,7 @@ theorem DyadicLBInt.powLB32Go_le :
         (powExact base (2 * ((n + 1) / 2))) :=
       le_trans (powExact_mono (mulLB128_le base base) ((n + 1) / 2))
         (powExact_mulExact_sq_le base ((n + 1) / 2))
-    have hdm : 2 * ((n + 1) / 2) + (n + 1) % 2 = n + 1 := Nat.div_add_mod (n + 1) 2
+    have hdm : 2 * ((n + 1) / 2) + (n + 1) % 2 = n + 1 := nat_div_add_mod (n + 1) 2
     have hmod_lt : (n + 1) % 2 < 2 := Nat.mod_lt (n + 1) (Nat.succ_pos 1)
     change DyadicLBInt.le
       (powLB32Go fuel (match (n + 1) % 2 with | 1 => mulLB128 acc base | _ => acc)
@@ -1536,7 +1551,7 @@ theorem DyadicLBInt.powLB32_le (base : DyadicLBInt) (n : Nat) (hn : n < 2 ^ 32) 
   unfold DyadicLBInt.le at h ⊢
   unfold mulExact at h
   have h1 : 1 * (powExact base n).mant = (powExact base n).mant := Nat.one_mul _
-  have h2 : (0 : Int) + (powExact base n).exp = (powExact base n).exp := Int.zero_add _
+  have h2 : (0 : Int) + (powExact base n).exp = (powExact base n).exp := int_zero_add _
   rw [h1, h2] at h
   exact h
 
@@ -1588,9 +1603,9 @@ theorem DyadicLBInt.leRat_mulExact {a b : DyadicLBInt} {na da nb db : Nat}
     rw [step1,
         nat_mul_rswap ((a.mant * b.mant) * (pow2Num a.exp * pow2Num b.exp)) (da * db)
           (pow2Den (a.exp + b.exp)),
-        Nat.mul_assoc (a.mant * b.mant) (pow2Num a.exp * pow2Num b.exp) (pow2Den (a.exp + b.exp)),
+        nat_mul_assoc (a.mant * b.mant) (pow2Num a.exp * pow2Num b.exp) (pow2Den (a.exp + b.exp)),
         ← hadd,
-        ← Nat.mul_assoc (a.mant * b.mant) (pow2Num (a.exp + b.exp)) (pow2Den a.exp * pow2Den b.exp),
+        ← nat_mul_assoc (a.mant * b.mant) (pow2Num (a.exp + b.exp)) (pow2Den a.exp * pow2Den b.exp),
         nat_mul_rswap (a.mant * b.mant * pow2Num (a.exp + b.exp))
           (pow2Den a.exp * pow2Den b.exp) (da * db)]
   have hrhs :
@@ -1610,7 +1625,7 @@ theorem DyadicLBInt.leRat_powExact {a : DyadicLBInt} {num den : Nat}
   rw [hp.1, hp.2]
   have hpow : (a.mant * pow2Num a.exp * den) ^ n ≤ (num * pow2Den a.exp) ^ n :=
     Nat.pow_le_pow_left ha n
-  rw [Nat.mul_pow, Nat.mul_pow, Nat.mul_pow] at hpow
+  rw [nat_mul_pow, nat_mul_pow, nat_mul_pow] at hpow
   exact hpow
 
 structure Bell16Outcome where
@@ -1782,7 +1797,7 @@ theorem lhv16MixtureKernel_supermartingale (bet : Bell16Bet)
       (fun o =>
         lhv16MixtureKernel corners mixWeight h o * bet.factor o.x o.y o.aOut o.bOut) ≤
       (W * qDen) * bet.den := by
-  rw [Nat.mul_assoc]
+  rw [nat_mul_assoc]
   exact abstract_mixture_supermartingale
     allBell16Outcomes corners allLhvVertices
     (mixWeight h) lhv16CornerKernel (fun o => bet.factor o.x o.y o.aOut o.bOut)
@@ -2042,7 +2057,7 @@ private theorem quadWealthLB_leRat {a b c d : DyadicLBInt}
     (mulLB128_leRat (powLB32_leRat na hna ha) (powLB32_leRat nb hnb hb))
     (mulLB128_leRat (powLB32_leRat nc hnc hc) (powLB32_leRat nd hnd hd))
   have hden : (den ^ na * den ^ nb) * (den ^ nc * den ^ nd) = den ^ (na + nb + nc + nd) := by
-    rw [← Nat.pow_add, ← Nat.pow_add, ← Nat.pow_add, ← Nat.add_assoc]
+    rw [← nat_pow_add, ← nat_pow_add, ← nat_pow_add, ← Nat.add_assoc]
   rw [hden] at h3
   exact h3
 
@@ -2080,7 +2095,7 @@ theorem Bell16Counts.wealthLB_leRat_bet (c : Bell16Counts) (f : Bell16Factors) (
         bet.den ^ (c.n1100 + c.n1101 + c.n1110 + c.n1111)) =
       bet.den ^ c.totalTrials := by
     unfold totalTrials
-    rw [← Nat.pow_add, ← Nat.pow_add, ← Nat.pow_add, ← Nat.add_assoc]
+    rw [← nat_pow_add, ← nat_pow_add, ← nat_pow_add, ← Nat.add_assoc]
   rw [hden] at hAll
   exact hAll
 
@@ -2155,7 +2170,7 @@ theorem pow2_le_of_exp_le {a b : Int} (h : a ≤ b) :
   cases hd : b - a with
   | ofNat k =>
     have hba : a + Int.ofNat k = b := by
-      rw [← hd, Int.add_comm, Int.sub_add_cancel]
+      rw [← hd, int_add_comm, int_sub_add_cancel]
     have hadd := pow2_add_int a (Int.ofNat k)
     rw [hba] at hadd
     change pow2Num b * (pow2Den a * 1) = (pow2Num a * fastPow2 k) * pow2Den b at hadd
@@ -2173,7 +2188,7 @@ theorem DyadicLBInt.le_of_mant_exp_le {a b : DyadicLBInt}
     (hm : a.mant ≤ b.mant) (he : a.exp ≤ b.exp) :
     DyadicLBInt.le a b := by
   unfold DyadicLBInt.le
-  rw [Nat.mul_assoc, Nat.mul_assoc]
+  rw [nat_mul_assoc, nat_mul_assoc]
   exact Nat.mul_le_mul hm (pow2_le_of_exp_le he)
 
 theorem DyadicLBInt.le_shift_one (k : Nat) (e : Int) :
@@ -2194,7 +2209,7 @@ theorem DyadicLBInt.le_shift_one (k : Nat) (e : Int) :
 theorem DyadicLBInt.le_one_of_mant_exp_shift {d : DyadicLBInt} {k : Nat} {e : Int}
     (hm : d.mant ≤ fastPow2 k) (he : d.exp + Int.ofNat k ≤ e) :
     DyadicLBInt.le d ⟨1, e⟩ :=
-  le_trans (le_of_mant_exp_le (a := d) (b := ⟨fastPow2 k, d.exp⟩) hm (Int.le_refl d.exp))
+  le_trans (le_of_mant_exp_le (a := d) (b := ⟨fastPow2 k, d.exp⟩) hm (int_le_refl d.exp))
     (le_trans (le_shift_one k d.exp).1
       (le_of_mant_exp_le (a := ⟨1, d.exp + Int.ofNat k⟩) (b := ⟨1, e⟩) (Nat.le_refl 1) he))
 
@@ -2203,7 +2218,7 @@ theorem DyadicLBInt.one_le_of_mant_exp_shift {d : DyadicLBInt} {k : Nat} {e : In
     DyadicLBInt.le ⟨1, e⟩ d :=
   le_trans (le_of_mant_exp_le (a := ⟨1, e⟩) (b := ⟨1, d.exp + Int.ofNat k⟩) (Nat.le_refl 1) he)
     (le_trans (le_shift_one k d.exp).2
-      (le_of_mant_exp_le (a := ⟨fastPow2 k, d.exp⟩) (b := d) hm (Int.le_refl d.exp)))
+      (le_of_mant_exp_le (a := ⟨fastPow2 k, d.exp⟩) (b := d) hm (int_le_refl d.exp)))
 
 def DyadicLBInt.geRatMatch (d : DyadicLBInt) (num den : Nat) : Bool :=
   match d with
@@ -2237,8 +2252,8 @@ theorem DyadicLBInt.leScaled_of_match {d : DyadicLBInt} {num den : Nat}
 
 private theorem fair_pair_lt (n : Nat) (hn : n ≠ 0) :
     1092 ^ n * 819 ^ n < 1024 ^ (n + n) := by
-  rw [← Nat.mul_pow, Nat.pow_add, ← Nat.mul_pow]
-  exact Nat.pow_lt_pow_left (lt_of_blt_eq_true rfl) hn
+  rw [← nat_mul_pow, nat_pow_add, ← nat_mul_pow]
+  exact nat_pow_lt_pow_left (lt_of_blt_eq_true rfl) hn
 
 private theorem fair_quad_lt (n : Nat) (hn : n ≠ 0) :
     (1092 ^ n * 819 ^ n) * (819 ^ n * 1092 ^ n) < 1024 ^ (n + n + n + n) := by
@@ -2248,7 +2263,7 @@ private theorem fair_quad_lt (n : Nat) (hn : n ≠ 0) :
     exact h1
   have hmul := Nat.mul_lt_mul_of_lt_of_lt h1 h2
   have hden : 1024 ^ (n + n) * 1024 ^ (n + n) = 1024 ^ (n + n + n + n) := by
-    rw [← Nat.pow_add, ← Nat.add_assoc]
+    rw [← nat_pow_add, ← Nat.add_assoc]
   rw [hden] at hmul
   exact hmul
 
@@ -2272,7 +2287,7 @@ private theorem fair_16_lt (n : Nat) (hn : n ≠ 0) :
       (1024 ^ (n + n + n + n) * 1024 ^ (n + n + n + n)) *
       (1024 ^ (n + n + n + n) * 1024 ^ (n + n + n + n)) =
       1024 ^ ((n + n + n + n) + (n + n + n + n) + (n + n + n + n) + (n + n + n + n)) := by
-    rw [← Nat.pow_add, ← Nat.pow_add, ← Nat.add_assoc]
+    rw [← nat_pow_add, ← nat_pow_add, ← Nat.add_assoc]
   rw [hden] at hAll
   exact hAll
 
@@ -2281,6 +2296,25 @@ theorem negControl_bell16_fairCoin_wealth_lt_one :
       bell16ChshDyadicBet.den ^ bell16FairCoinCounts.totalTrials := by
   have h : bell16FairCoinCounts = bell16UniformCounts 1000000 := rfl
   rw [h]
-  exact fair_16_lt 1000000 (Nat.succ_ne_zero 999999)
+  exact fair_16_lt 1000000 (nat_succ_ne_zero 999999)
+
+assert_zero_axioms fastPow_eq_pow
+assert_zero_axioms fastPow2_eq_pow
+assert_zero_axioms fastPow2_exp16384_benchmark
+assert_zero_axioms DyadicLBInt.mulExact_one_right
+assert_zero_axioms DyadicLBInt.mulLB_le
+assert_zero_axioms DyadicLBInt.powLB_le
+assert_zero_axioms DyadicLBInt.powLB32_le
+assert_zero_axioms finiteTree_ville_bound
+assert_zero_axioms lhvMixture_ville_bound
+assert_zero_axioms lhv16Mixture_ville_bound
+assert_zero_axioms negControl_lhv_expectedWealth_le_one
+assert_zero_axioms negControl_inadmissible_bet_rejected
+assert_zero_axioms negControl_nonzero_tau_invalidates_tight_zero_tau_bet
+assert_zero_axioms negControl_outOfWindow_row_rejected
+assert_zero_axioms hensen2015_e4_certificate
+assert_zero_axioms Bell16Counts.wealthLB_sound
+assert_zero_axioms Bell16Counts.wealthLB_leRat_bet
+assert_zero_axioms negControl_bell16_fairCoin_wealth_lt_one
 
 end PhysProof.Validation.RawData.MicroKernel

@@ -1,8 +1,11 @@
-import Init
+import PhysProof.Util.AssertPureKernel
+import PhysProof.Util.ZeroAxiomKit
 
 /-! QPU Shot E3.5 Cert — Init-only O(1) rational dual-SDP and 6-archive C5 witness. -/
 
 namespace PhysProof.Validation.RawData.QpuShotCert
+
+open PhysProof.ZeroAxiomKit
 
 inductive NoiseModelScope where
   | effectiveSingleQubitPauli
@@ -159,41 +162,57 @@ private theorem of_intLeBool {a b : Int} (h : intLeBool a b = true) : a ≤ b :=
 def dephasingBlockDet (pNum zNum : Int) : Int :=
   zNum * zNum - (zNum - 2 * pNum) * (zNum - 2 * pNum)
 
+private theorem int_add_sub_cancel (a b : Int) : a + b - b = a := by
+  rw [int_sub_eq_add_neg, int_add_assoc, int_add_neg_cancel, int_add_zero]
+
+private theorem int_sub_zero (a : Int) : a - 0 = a := by
+  rw [int_sub_eq_add_neg]
+  exact int_add_zero a
+
+private theorem int_mul_sub (a b c : Int) : a * (b - c) = a * b - a * c := by
+  rw [int_sub_eq_add_neg, int_mul_add, int_mul_neg, ← int_sub_eq_add_neg]
+
+private theorem int_sub_mul (a b c : Int) : (a - b) * c = a * c - b * c := by
+  rw [int_sub_eq_add_neg, int_add_mul, int_neg_mul, ← int_sub_eq_add_neg]
+
+private theorem int_sub_sub (a b c : Int) : a - b - c = a - (b + c) := by
+  rw [int_sub_eq_add_neg, int_sub_eq_add_neg, int_sub_eq_add_neg, int_neg_add, int_add_assoc]
+
 private theorem int_add_right_cancel {a b c : Int} (h : a + c = b + c) : a = b := by
   have h1 := congrArg (fun x => x - c) h
-  rw [Int.add_sub_cancel, Int.add_sub_cancel] at h1
+  rw [int_add_sub_cancel, int_add_sub_cancel] at h1
   exact h1
 
 theorem dephasingBlockDet_eq_four_mul (pNum zNum : Int) :
     dephasingBlockDet pNum zNum = 4 * pNum * (zNum - pNum) := by
   apply int_add_right_cancel (c := (zNum - 2 * pNum) * (zNum - 2 * pNum))
   unfold dephasingBlockDet
-  rw [Int.sub_add_cancel]
+  rw [int_sub_add_cancel]
   have h1 : 4 * pNum * (zNum - pNum) = 4 * (pNum * zNum) - 4 * (pNum * pNum) := by
-    rw [Int.mul_sub, Int.mul_assoc, Int.mul_assoc]
+    rw [int_mul_sub, int_mul_assoc, int_mul_assoc]
   have h2 : (zNum - 2 * pNum) * (zNum - 2 * pNum) =
       zNum * zNum - 4 * (pNum * zNum) + 4 * (pNum * pNum) := by
-    rw [Int.sub_mul, Int.mul_sub, Int.mul_sub]
+    rw [int_sub_mul, int_mul_sub, int_mul_sub]
     have ha : zNum * (2 * pNum) = 2 * (pNum * zNum) := by
-      rw [Int.mul_comm zNum (2 * pNum), Int.mul_assoc]
-    have hb : 2 * pNum * zNum = 2 * (pNum * zNum) := Int.mul_assoc 2 pNum zNum
+      rw [int_mul_comm zNum (2 * pNum), int_mul_assoc]
+    have hb : 2 * pNum * zNum = 2 * (pNum * zNum) := int_mul_assoc 2 pNum zNum
     have hc : 2 * pNum * (2 * pNum) = 4 * (pNum * pNum) := by
-      rw [Int.mul_assoc 2 pNum (2 * pNum), ← Int.mul_assoc pNum 2 pNum,
-          Int.mul_comm pNum 2, Int.mul_assoc 2 pNum pNum, ← Int.mul_assoc 2 2 (pNum * pNum)]
+      rw [int_mul_assoc 2 pNum (2 * pNum), ← int_mul_assoc pNum 2 pNum,
+          int_mul_comm pNum 2, int_mul_assoc 2 pNum pNum, ← int_mul_assoc 2 2 (pNum * pNum)]
       rfl
     have h4 : 2 * (pNum * zNum) + 2 * (pNum * zNum) = 4 * (pNum * zNum) := by
-      rw [← Int.add_mul]
+      rw [← int_add_mul]
       rfl
-    rw [ha, hb, hc, Int.sub_sub, Int.sub_eq_add_neg, Int.sub_eq_add_neg,
-        Int.neg_add, Int.neg_add, Int.neg_neg,
-        ← Int.add_assoc (-(2 * (pNum * zNum))),
-        ← Int.neg_add, h4, ← Int.add_assoc, ← Int.sub_eq_add_neg]
+    rw [ha, hb, hc, int_sub_sub, int_sub_eq_add_neg, int_sub_eq_add_neg,
+        int_neg_add, int_neg_add, int_neg_neg,
+        ← int_add_assoc (-(2 * (pNum * zNum))),
+        ← int_neg_add, h4, ← int_add_assoc, ← int_sub_eq_add_neg]
   rw [h1, h2]
-  rw [Int.sub_eq_add_neg, Int.sub_eq_add_neg, Int.add_assoc (4 * (pNum * zNum)),
-      Int.add_comm (-(4 * (pNum * pNum))), Int.add_assoc (zNum * zNum + -(4 * (pNum * zNum))),
-      Int.add_comm (4 * (pNum * pNum)), Int.add_left_neg, Int.add_zero,
-      ← Int.add_assoc, Int.add_comm (4 * (pNum * zNum)) (zNum * zNum),
-      Int.add_assoc, Int.add_right_neg, Int.add_zero]
+  rw [int_sub_eq_add_neg, int_sub_eq_add_neg, int_add_assoc (4 * (pNum * zNum)),
+      int_add_comm (-(4 * (pNum * pNum))), int_add_assoc (zNum * zNum + -(4 * (pNum * zNum))),
+      int_add_comm (4 * (pNum * pNum)), int_neg_add_cancel, int_add_zero,
+      ← int_add_assoc, int_add_comm (4 * (pNum * zNum)) (zNum * zNum),
+      int_add_assoc, int_add_neg_cancel, int_add_zero]
 
 def checkDephasingDualSDP (pNum zNum den : Int) : Bool :=
   intLtBool 0 den &&
@@ -236,12 +255,12 @@ theorem checkDephasingDualSDP_sound {pNum zNum den : Int}
         | succ m' =>
           rw [hd, hpv] at hdet_nn
           change Int.NonNeg (Int.ofNat (4 * (m' + 1)) * Int.negSucc k - 0) at hdet_nn
-          rw [Int.sub_zero] at hdet_nn
+          rw [int_sub_zero] at hdet_nn
           have hmul : Int.ofNat (4 * (m' + 1)) * Int.negSucc k =
               Int.negSucc (4 * (m' + 1) * (k + 1) - 1) := by
             change Int.negOfNat (4 * (m' + 1) * Nat.succ k) = _
             have hpos : 4 * (m' + 1) * Nat.succ k = (4 * (m' + 1) * (k + 1) - 1) + 1 :=
-              (Nat.sub_add_cancel
+              (nat_sub_add_cancel
                 (Nat.mul_pos (Nat.mul_pos (Nat.succ_pos 3) (Nat.succ_pos m'))
                   (Nat.succ_pos k))).symm
             rw [hpos]
@@ -256,7 +275,7 @@ theorem checkDephasingDualSDP_sound {pNum zNum den : Int}
     cases hd : zNum - pNum with
     | ofNat k =>
       have hsub : 2 * zNum - 2 * pNum = Int.ofNat (2 * k) := by
-        rw [← Int.mul_sub, hd]
+        rw [← int_mul_sub, hd]
         rfl
       change Int.NonNeg (2 * zNum - 2 * pNum)
       rw [hsub]
@@ -289,8 +308,10 @@ def listHeadNat : List Nat → Nat
 
 def listLastNat : List Nat → Nat
   | [] => 0
-  | [x] => x
-  | _ :: xs => listLastNat xs
+  | x :: xs =>
+    match xs with
+    | [] => x
+    | y :: ys => listLastNat (y :: ys)
 
 def osirisArmACircuits : Nat := 9
 def osirisArmAShotsPerCircuit : Nat := 2048
@@ -358,5 +379,10 @@ theorem c5_qpu_dual_sdp_e35_certificate :
    ⟨rfl, Nat.le_of_ble_eq_true rfl⟩,
    ⟨rfl, rfl, Nat.le_of_ble_eq_true rfl⟩,
    rfl, rfl⟩
+
+assert_zero_axioms dephasingBlockDet_eq_four_mul
+assert_zero_axioms checkDephasingDualSDP_sound
+assert_zero_axioms checkThreeBasisHoeffdingSlack_sound
+assert_zero_axioms c5_qpu_dual_sdp_e35_certificate
 
 end PhysProof.Validation.RawData.QpuShotCert

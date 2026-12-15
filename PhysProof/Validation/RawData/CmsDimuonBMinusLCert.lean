@@ -1,8 +1,11 @@
-import Init
+import PhysProof.Util.AssertPureKernel
+import PhysProof.Util.ZeroAxiomKit
 
 /-! CMS Dimuon U(1)_{B-L} Cert — Init-only E4 background-free Poisson and E3.5 Drell-Yan CL_s. -/
 
 namespace PhysProof.Validation.RawData.CmsDimuonBMinusLCert
+
+open PhysProof.ZeroAxiomKit
 
 def c3aBgFreeEmpiricalTierCode : Nat := 4
 def c3aDrellYanBgFitTierCode : Nat := 5
@@ -94,8 +97,8 @@ theorem expUpperScaled_ge_lower (p q K : Nat) :
     expTaylorScaledNum p q K * expUpperScaledDen p q K ≤
       expUpperScaledNum p q K * expTaylorScaledDen q K := by
   unfold expUpperScaledNum expUpperScaledDen expTaylorScaledDen
-  rw [Nat.add_mul, Nat.mul_comm (q ^ K * fact K) ((K + 1) * (q * (K + 2) - p)),
-      ← Nat.mul_assoc]
+  rw [nat_add_mul, Nat.mul_comm (q ^ K * fact K) ((K + 1) * (q * (K + 2) - p)),
+      ← nat_mul_assoc]
   exact Nat.le_add_right _ _
 
 def poissonPolyScaledNum (lam n : Nat) : Nat :=
@@ -146,12 +149,12 @@ theorem expTaylorScaledNum_mono_step (p q K : Nat) :
   have hfact : fact (K + 1) = (K + 1) * fact K := rfl
   rw [hpow, hfact]
   have hr : q ^ K * q * ((K + 1) * fact K) = (q * (K + 1)) * (q ^ K * fact K) := by
-    rw [Nat.mul_assoc (q ^ K) q ((K + 1) * fact K),
-        ← Nat.mul_assoc q (K + 1) (fact K),
+    rw [nat_mul_assoc (q ^ K) q ((K + 1) * fact K),
+        ← nat_mul_assoc q (K + 1) (fact K),
         Nat.mul_comm (q ^ K) ((q * (K + 1)) * fact K),
-        Nat.mul_assoc (q * (K + 1)) (fact K) (q ^ K),
+        nat_mul_assoc (q * (K + 1)) (fact K) (q ^ K),
         Nat.mul_comm (fact K) (q ^ K)]
-  rw [hr, ← Nat.mul_assoc]
+  rw [hr, ← nat_mul_assoc]
   exact Nat.mul_le_mul_right (q ^ K * fact K) h
 
 def checkChernoffBlockCLs95 (nObs lamNum lamDen nBlocks blkEvents K ratioNum ratioDen
@@ -253,5 +256,13 @@ theorem c3a_cms_dimuon_drell_yan_e35_certificate :
    ⟨Nat.le_of_ble_eq_true rfl, Nat.le_of_ble_eq_true rfl⟩,
    rfl, rfl, rfl,
    ⟨rfl, rfl⟩⟩
+
+assert_zero_axioms expUpperScaled_ge_lower
+assert_zero_axioms checkPoissonUpper_sound
+assert_zero_axioms checkPoissonLowerExceeds_sound
+assert_zero_axioms expTaylorScaledNum_mono_step
+assert_zero_axioms checkGrossVitellsUpper_sound
+assert_zero_axioms c3a_cms_dimuon_bg_free_e4_certificate
+assert_zero_axioms c3a_cms_dimuon_drell_yan_e35_certificate
 
 end PhysProof.Validation.RawData.CmsDimuonBMinusLCert

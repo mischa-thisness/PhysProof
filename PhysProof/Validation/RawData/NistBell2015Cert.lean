@@ -1,3 +1,5 @@
+import PhysProof.Util.AssertPureKernel
+import PhysProof.Util.ZeroAxiomKit
 import PhysProof.Validation.RawData.MicroKernel
 
 /-! NIST Photonic Bell E4 Cert — Init-only K=1 biased-setting (tau=1/2000) holdout Ville bounds. -/
@@ -5,6 +7,24 @@ import PhysProof.Validation.RawData.MicroKernel
 namespace PhysProof.Validation.RawData.NistBell2015Cert
 
 open PhysProof.Validation.RawData.MicroKernel
+open PhysProof.ZeroAxiomKit
+
+private theorem nat_succ_ne_zero (n : Nat) : n + 1 ≠ 0 :=
+  fun h => Nat.noConfusion h
+
+private theorem nat_ne_of_beq_false {a b : Nat} (h : Nat.beq a b = false) : a ≠ b := by
+  intro heq
+  rw [heq, nat_beq_refl] at h
+  cases h
+
+private theorem nat_pow_lt_pow_left {a b : Nat} (h : a < b) : ∀ {n : Nat}, n ≠ 0 → a ^ n < b ^ n
+  | 0, h0 => False.elim (h0 rfl)
+  | 1, _ => by
+    rw [Nat.pow_succ, Nat.pow_zero, Nat.one_mul, Nat.pow_succ, Nat.pow_zero, Nat.one_mul]
+    exact h
+  | n + 2, _ => by
+    rw [Nat.pow_succ, Nat.pow_succ]
+    exact Nat.mul_lt_mul_of_lt_of_lt (nat_pow_lt_pow_left h (nat_succ_ne_zero n)) h
 
 def nistPefDen : Nat := 1000000000
 def nistTauNum : Nat := 1
@@ -184,13 +204,13 @@ private theorem inv_bound_of_wealth_lb {d : DyadicLBInt} {wNum wDen pNum pDen : 
     (hcross : wDen * pDen ≤ pNum * wNum) :
     pDen * pow2Den d.exp ≤ pNum * d.mant * pow2Num d.exp := by
   have h1 : wDen * (pDen * pow2Den d.exp) ≤ pNum * (wNum * pow2Den d.exp) := by
-    rw [← Nat.mul_assoc, ← Nat.mul_assoc]
+    rw [← nat_mul_assoc, ← nat_mul_assoc]
     exact Nat.mul_le_mul_right (pow2Den d.exp) hcross
   have h2 : pNum * (wNum * pow2Den d.exp) ≤ wDen * (pNum * d.mant * pow2Num d.exp) := by
     have hmul := Nat.mul_le_mul_left pNum hw
     have hrhs : pNum * (wDen * d.mant * pow2Num d.exp) = wDen * (pNum * d.mant * pow2Num d.exp) := by
-      rw [← Nat.mul_assoc, ← Nat.mul_assoc, Nat.mul_comm pNum wDen, Nat.mul_assoc, Nat.mul_assoc,
-        ← Nat.mul_assoc pNum]
+      rw [← nat_mul_assoc, ← nat_mul_assoc, Nat.mul_comm pNum wDen, nat_mul_assoc, nat_mul_assoc,
+        ← nat_mul_assoc pNum]
     rw [hrhs] at hmul
     exact hmul
   exact Nat.le_of_mul_le_mul_left (Nat.le_trans h1 h2) hwDen
@@ -200,10 +220,10 @@ private theorem inv_bound_of_wealth_lb_unit {d : DyadicLBInt} {wNum pNum pDen : 
     (hcross : pDen ≤ pNum * wNum) :
     pDen * pow2Den d.exp ≤ pNum * d.mant * pow2Num d.exp := by
   have h1 : pDen * pow2Den d.exp ≤ pNum * (wNum * pow2Den d.exp) := by
-    rw [← Nat.mul_assoc]
+    rw [← nat_mul_assoc]
     exact Nat.mul_le_mul_right (pow2Den d.exp) hcross
   have h2 : pNum * (wNum * pow2Den d.exp) ≤ pNum * d.mant * pow2Num d.exp := by
-    rw [Nat.mul_assoc]
+    rw [nat_mul_assoc]
     exact Nat.mul_le_mul_left pNum hw
   exact Nat.le_trans h1 h2
 
@@ -348,7 +368,7 @@ private theorem pow_quad_eq (a b c e : Nat) :
   rw [Nat.pow_zero]
   repeat rw [Nat.mul_one]
   repeat rw [Nat.add_zero]
-  rw [← Nat.pow_add, ← Nat.pow_add, ← Nat.pow_add, ← Nat.add_assoc]
+  rw [← nat_pow_add, ← nat_pow_add, ← nat_pow_add, ← Nat.add_assoc]
 
 private theorem nistNegCtrl_biased_exact_eq :
     nistNegCtrlLhvBiased100MCounts.betProductNum nistCal0111Bet =
@@ -367,20 +387,20 @@ private theorem click_quad_lt (n : Nat) (hn : n ≠ 0) :
   rw [Nat.pow_zero]
   repeat rw [Nat.one_mul]
   repeat rw [Nat.zero_add]
-  rw [← Nat.mul_pow, ← Nat.mul_pow, ← Nat.mul_pow]
+  rw [← nat_mul_pow, ← nat_mul_pow, ← nat_mul_pow]
   have hden :
       1000000000 ^ (n + n + n + n) =
       ((1000000000 * 1000000000) * (1000000000 * 1000000000)) ^ n := by
-    rw [Nat.mul_pow, Nat.mul_pow, ← Nat.pow_add, ← Nat.pow_add, ← Nat.add_assoc]
+    rw [nat_mul_pow, nat_mul_pow, ← nat_pow_add, ← nat_pow_add, ← Nat.add_assoc]
   rw [hden]
-  exact Nat.pow_lt_pow_left (Nat.le_of_ble_eq_true rfl) hn
+  exact nat_pow_lt_pow_left (Nat.le_of_ble_eq_true rfl) hn
 
 private theorem nistNegCtrl_click_exact_lt :
     nistNegCtrlLhvClick100MCounts.betProductNum nistCal0111Bet <
       nistCal0111Bet.den ^ nistNegCtrlLhvClick100MCounts.totalTrials := by
   have h : nistNegCtrlLhvClick100MCounts = nistClickVertexCounts 25000000 := rfl
   rw [h]
-  exact click_quad_lt 25000000 (Nat.succ_ne_zero 24999999)
+  exact click_quad_lt 25000000 (nat_succ_ne_zero 24999999)
 
 theorem nist_negControl_lhv_biased_100M_certificate :
     nistNegCtrlLhvBiased100MCounts.totalTrials = 100000000 ∧
@@ -455,23 +475,33 @@ theorem nist_combined_four_holdouts_e4_certificate :
       (nistCal0111Bet.den ^ nist1945Counts.totalTrials *
         nistCal0111Bet.den ^ nist0343Counts.totalTrials) =
       nistCal0111Bet.den ^ nistCombinedTotalTrials := by
-    rw [← Nat.pow_add, ← Nat.pow_add, ← Nat.pow_add]
+    rw [← nat_pow_add, ← nat_pow_add, ← nat_pow_add]
     exact congrArg (fun e => nistCal0111Bet.den ^ e) rfl
   rw [hden] at hAll
   have hw : 427209645 * pow2Den nistCombinedWealthLB.exp ≤
       nistCombinedWealthLB.mant * pow2Num nistCombinedWealthLB.exp :=
     DyadicLBInt.geUnit_of_match rfl
   have hcal : nistCalibrationRunCode ∉ nistHoldoutRunCodes :=
-    nat_not_mem_four (by intro h; cases h) (by intro h; cases h)
-      (by intro h; cases h) (by intro h; cases h)
+    nat_not_mem_four (nat_ne_of_beq_false rfl) (nat_ne_of_beq_false rfl)
+      (nat_ne_of_beq_false rfl) (nat_ne_of_beq_false rfl)
   have hblk : nistBlockedRunCode ∉ nistHoldoutRunCodes :=
-    nat_not_mem_four (by intro h; cases h) (by intro h; cases h)
-      (by intro h; cases h) (by intro h; cases h)
+    nat_not_mem_four (nat_ne_of_beq_false rfl) (nat_ne_of_beq_false rfl)
+      (nat_ne_of_beq_false rfl) (nat_ne_of_beq_false rfl)
   exact ⟨hcal, hblk, rfl, rfl, nist_01_11_pef_admissible, hAll, hw,
     inv_bound_of_wealth_lb_unit hw (Nat.le_of_ble_eq_true rfl),
     fun W mixWeight hW =>
       lhv16Mixture_ville_bound nistCal0111Bet
         (biasedSettingCorners nistTauNum nistTauDen) (settingCornerDen nistTauDen)
         W nistCombinedTotalTrials 1 427209645 nist_01_11_pef_admissible mixWeight hW⟩
+
+assert_zero_axioms nist_01_11_pef_admissible
+assert_zero_axioms nist_01_11_factors_leBet
+assert_zero_axioms negControl_bell16_biased_overBet_rejected
+assert_zero_axioms nist_19_45_e4_certificate
+assert_zero_axioms nist_17_04_completeblind_e4_certificate
+assert_zero_axioms nist_02_54_e4_certificate
+assert_zero_axioms nist_03_43_e4_certificate
+assert_zero_axioms nist_negControl_lhv_biased_100M_certificate
+assert_zero_axioms nist_combined_four_holdouts_e4_certificate
 
 end PhysProof.Validation.RawData.NistBell2015Cert

@@ -4,11 +4,11 @@
   "decl": "PhysProof.TheoryCerts.UvZPrimeLeptoquark.cert_bundle_all_controls_pass",
   "kind": "theorem",
   "statement_sha256": "5d626a5ec97f0ab8a06747c3f896ee39a971c71d0d98e84c3110bd6840522b98",
-  "statement_and_defs_sha256": "26389bfd68d6bfe1c36b92d704e80e52bff74114e5db6e9befade694a3ebe98a",
-  "cone_size": 35,
+  "statement_and_defs_sha256": "a6070314aa8c1b78ae5a485a8794154c0e67a14328ea808930c6a5d39bef56f1",
+  "cone_size": 40,
   "anonymous_instances_hashed": 0,
-  "syntax_decls_hashed": 1,
-  "modules_scanned": 4,
+  "syntax_decls_hashed": 2,
+  "modules_scanned": 5,
   "cone": [
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
@@ -44,7 +44,7 @@
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
       "kind": "def",
       "name": "PhysProof.TheoryCerts.checkAnomalies",
-      "sha256": "9b076545c02feb78be6c8771bb44a8081fe29598262dc1ac428aba6d9d73d1d2"
+      "sha256": "6751dd637ff8c0835002ad7d12c2cf09e203ba75dda2a778320b2333213ae23c"
     },
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
@@ -92,19 +92,19 @@
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
       "kind": "def",
       "name": "PhysProof.TheoryCerts.su2DoubletCount",
-      "sha256": "06cd34e9c8c08076b75d0688e033b4c2ba9bb06cc405e56ea9b7065ed679ee70"
+      "sha256": "10b95349826ba9f95795ff54b8c40ee03bdb19cdf7cd9e3b50e9d8f2dc28cbfe"
     },
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
       "kind": "def",
       "name": "PhysProof.TheoryCerts.su2SqU1AnomalySum",
-      "sha256": "badd420a56ec8ed56af56aec69c16bf5b5745d242e80a9c7551f992c8353ecdc"
+      "sha256": "8bc4d2843c44d3fba182318b371f7b58c7f42319872886c6774c0fa2d622f063"
     },
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
       "kind": "def",
       "name": "PhysProof.TheoryCerts.su2SqU1PrimeSum",
-      "sha256": "2c63e1929541094567a289f47c130c70985a5692759212ef2f7549ed7f5ae90b"
+      "sha256": "ed48e37f4b3b24be6b32c622aa2016b20554491539015167d43fa94c4e5b8d21"
     },
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
@@ -116,7 +116,7 @@
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
       "kind": "def",
       "name": "PhysProof.TheoryCerts.su3CubicCoeff",
-      "sha256": "3d5d1d126693ad59e3fd7607439630ae5b4f149a8560896c736e58c06f1fead0"
+      "sha256": "e21cec7940037603d29e9af9c153678f17f06c37d24b25909588d622af9331a2"
     },
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
@@ -128,13 +128,13 @@
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
       "kind": "def",
       "name": "PhysProof.TheoryCerts.su3SqU1AnomalySum",
-      "sha256": "168c4a8a02ee652af11913e3b9ebd53f47a94b382017b148c9d906a2cc1fbcfe"
+      "sha256": "c8cf4c2d8ef365debe103086858e6da673c4f67da5cf2ba516b340db8242598a"
     },
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
       "kind": "def",
       "name": "PhysProof.TheoryCerts.su3SqU1PrimeSum",
-      "sha256": "fa134d02d1c460e4caf5403ebd913b5e584672e0d2e2cb7b133ace49841c5a5f"
+      "sha256": "b8b0c99e96251483da954cf11104418408d16c47b415fa53337c0ebbbc3289cc"
     },
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
@@ -158,7 +158,7 @@
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
       "kind": "def",
       "name": "PhysProof.TheoryCerts.validFermionIrrep",
-      "sha256": "f24c8f003e279ccfa6db6c3ccaeec946534bbbd55ef2a659429d4a56bffd0a60"
+      "sha256": "1be38b8a547bce13bf420c60e18e7cf5736506cdb1343a8db8cf60ec69d0965f"
     },
     {
       "file": "PhysProof/Targets/TheoryCerts/Contract.lean",
@@ -210,15 +210,45 @@
     },
     {
       "file": "PhysProof/Util/AssertPureKernel.lean",
+      "kind": "structure",
+      "name": "ZeroAxiomAudit",
+      "sha256": "469abb5b055d9eb51073cffb171371fa6c5496ee647a879b1232b94117ba7f5b"
+    },
+    {
+      "file": "PhysProof/Util/AssertPureKernel.lean",
       "kind": "elab",
       "name": "__syntax_elab#1",
       "sha256": "9a2460859880f6a0825707b752cf53c598042dd58cc620479ec8bb66dafd6d00"
+    },
+    {
+      "file": "PhysProof/Util/AssertPureKernel.lean",
+      "kind": "elab",
+      "name": "__syntax_elab#2",
+      "sha256": "dc38ad2dc22a49e25e823878cdd9a3a5a5e028d59ee9de124fe7fbbcc57ae71a"
+    },
+    {
+      "file": "PhysProof/Util/AssertPureKernel.lean",
+      "kind": "def",
+      "name": "auditZeroAxiomCone",
+      "sha256": "13fa1cfe17d15458b3a951b68af79a6a071123bb1a7762c5cbbaaae8afaddd3e"
+    },
+    {
+      "file": "PhysProof/Util/AssertPureKernel.lean",
+      "kind": "def",
+      "name": "checkZeroAxiomCompliance",
+      "sha256": "6e0cb12737eb555ed111fba2ff334bb489c85411fed0974b1241069aa5c01f17"
     },
     {
       "file": "PhysProof/Util/ProjectScope.lean",
       "kind": "def",
       "name": "PhysProof.ProjectScope.standardAxioms",
       "sha256": "1766e7a0f3418fe71f0a2b8fe639af0a49911bd32dc9734db8903dc7b0f71e2e"
+    },
+    {
+      "file": "PhysProof/Util/ZeroAxiomKit.lean",
+      "kind": "def",
+      "name": "PhysProof.ZeroAxiomKit.intEq",
+      "sha256": "0fdcc70062bc2204c19455f8e71027af8b2e2b5897f8b3b62f74d5c66dacb416"
     }
   ]
 }

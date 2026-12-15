@@ -1504,6 +1504,7 @@ import PhysProof.Util.ProbeDegenerate
 import PhysProof.Util.ProbePremises
 import PhysProof.Util.ProjectScope
 import PhysProof.Util.SorryCarriers
+import PhysProof.Util.ZeroAxiomKit
 import PhysProof.Validation.AwarenessTest
 import PhysProof.Validation.COVibrationTest
 import PhysProof.Validation.CognitiveArchitectureTest

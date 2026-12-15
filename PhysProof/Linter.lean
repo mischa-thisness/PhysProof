@@ -7,9 +7,10 @@ import Mathlib.Tactic.Linter.Lint
 import Lean.Elab.Command
 import Lean.Util.CollectLevelParams
 import Lean.Util.ForEachExpr
+import PhysProof.Util.PhysTagAttribute
 import PhysProof.Util.ProjectScope
 
-/-! PhysProof Compile-Time Linters — Six `@[env_linter]` honesty checks plus unsuppressable `@[nolint]` and underscore/anonymous hypothesis confinement. -/
+/-! PhysProof Compile-Time Linters — Seven `@[env_linter]` honesty checks plus unsuppressable `@[nolint]` and underscore/anonymous hypothesis confinement. -/
 
 public meta section
 
@@ -884,6 +885,162 @@ with `_` or add `@[nolint unusedPhysicsHyp]`. -/
         {MessageData.joinSep names ", "}"
     | _ => return none
 
+private def isIntOrFinTypeExpr (e : Expr) : Bool :=
+  let fn := e.consumeMData.getAppFn
+  fn.isConstOf ``Int || fn.isConstOf ``Fin
+
+private def exprHasIntOrFinBeq (e : Expr) : Bool :=
+  runST fun σ => do
+    let hit ← ST.mkRef (σ := σ) false
+    e.forEach fun cur => do
+      if ← hit.get then return
+      let cur := cur.consumeMData
+      match cur with
+      | .const n _ =>
+        if n == `Int.instLinearOrderPackage || n == `Fin.instLinearOrderPackage ||
+            n == `instBEqInt || n == `Int.instBEq || n == `Fin.instBEq then
+          hit.set true
+      | .app .. =>
+        let fn := cur.getAppFn.consumeMData
+        let args := cur.getAppArgs
+        if (fn.isConstOf ``BEq.beq || fn.isConstOf ``instBEqOfDecidableEq) &&
+            args.size ≥ 1 && isIntOrFinTypeExpr args[0]! then
+          hit.set true
+      | _ => pure ()
+    hit.get
+
+private def isOverlappingMultiMatch (c : Name) (ci : ConstantInfo) : Bool := Id.run do
+  let leaf := match c.components.reverse with | l :: _ => l.toString | [] => ""
+  if leaf.startsWith "_sparseCasesOn" then return true
+  if leaf == "splitter" then
+    let u := ci.type.getUsedConstants
+    if u.contains ``False || u.contains ``Not then return true
+  if !leaf.startsWith "match_" then return false
+  let mut cur := ci.type.consumeMData
+  let mut motiveArity : Nat := 0
+  while cur.isForall do
+    match cur with
+    | .forallE bn ty body _ =>
+      if bn == `motive then
+        motiveArity := ty.getNumHeadForalls
+        cur := body
+        break
+      cur := body
+    | _ => break
+  if motiveArity < 2 then return false
+  if let some val := ci.value? (allowOpaque := true) then
+    for u in val.getUsedConstants do
+      if u == ``Nat.hasNotBit then return true
+      match u.components.reverse with
+      | l :: _ => if l.toString.startsWith "_sparseCasesOn" then return true
+      | [] => pure ()
+  for _ in [:motiveArity] do
+    match cur with
+    | .forallE _ _ body _ => cur := body
+    | _ => return false
+  while cur.isForall do
+    match cur with
+    | .forallE _ branchTy body _ =>
+      let mut b := branchTy
+      while b.isForall do
+        match b with
+        | .forallE _ _ b' _ => b := b'
+        | _ => break
+      let args := b.getAppArgs
+      if args.size == motiveArity && args.all (fun a => a.consumeMData.isBVar) then
+        return true
+      cur := body
+    | _ => break
+  return false
+
+private def scanTierZeroBodyHazards (env : Environment) (declName : Name) :
+    Bool × Bool := Id.run do
+  let checked := (env.setExporting false).checked.get
+  let mut visited : Std.HashSet Name := {}
+  let mut stack : Array Name := #[declName]
+  let mut hasIntFinBeq := false
+  let mut hasOverlapMatch := false
+  while !stack.isEmpty do
+    let c := stack.back!
+    stack := stack.pop
+    if visited.contains c then continue
+    visited := visited.insert c
+    if c == `Int.instLinearOrderPackage || c == `Fin.instLinearOrderPackage ||
+        c == `instBEqInt || c == `Int.instBEq || c == `Fin.instBEq then
+      hasIntFinBeq := true
+    let some ci := checked.find? c | continue
+    if !hasIntFinBeq && exprHasIntOrFinBeq ci.type then
+      hasIntFinBeq := true
+    if !hasOverlapMatch && isOverlappingMultiMatch c ci then
+      hasOverlapMatch := true
+    if let some val := ci.value? (allowOpaque := true) then
+      if !hasIntFinBeq && exprHasIntOrFinBeq val then
+        hasIntFinBeq := true
+      if PhysProof.ProjectScope.isProjectDecl env c || c == declName then
+        for u in val.getUsedConstants do
+          if !visited.contains u then
+            stack := stack.push u
+    if PhysProof.ProjectScope.isProjectDecl env c || c == declName then
+      for u in ci.type.getUsedConstants do
+        if !visited.contains u then
+          stack := stack.push u
+  return (hasIntFinBeq, hasOverlapMatch)
+
+private def checkTierZeroHygiene (declName : Name) : MetaM (Option MessageData) := do
+  let env ← getEnv
+  unless isPhysProofDecl env declName do return none
+  if ← Batteries.Tactic.Lint.isAutoDecl declName then return none
+  unless (PhysProof.Tag.allTierEntries env).any
+      (fun e => e.declName == declName && e.tier == .zeroAxiom) do
+    return none
+  let (hasIntFinBeq, hasOverlapMatch) := scanTierZeroBodyHazards env declName
+  let r ← auditZeroAxiomCone declName
+  let mut issues : List MessageData := []
+  if hasIntFinBeq then
+    issues := issues ++
+      [m!"uses `BEq.beq` / `LinearOrderPackage` on `Int` or `Fin` \
+        (use `PhysProof.ZeroAxiomKit.intEq` / `finEq`)"]
+  if hasOverlapMatch then
+    issues := issues ++
+      [m!"uses overlapping multi-column `match` \
+        (use nested single-scrutinee constructor match)"]
+  if !r.isTheorem then
+    issues := issues ++ [m!"target is not a theorem"]
+  if !r.isPropTarget then
+    issues := issues ++ [m!"target type is not a `Prop`"]
+  if !r.axioms.isEmpty then
+    issues := issues ++
+      [m!"depends on axiom(s) {r.axioms} (zero_axiom requires 0 axioms; \
+        avoid `propext` and use nested single-scrutinee constructor match / \
+        `PhysProof.ZeroAxiomKit`)"]
+  if !r.quots.isEmpty then
+    issues := issues ++
+      [m!"depends on `Quot` declaration(s) {r.quots} (zero_axiom requires 0 quots)"]
+  if !r.opaques.isEmpty then
+    issues := issues ++
+      [m!"depends on `opaque` declaration(s) {r.opaques} (zero_axiom requires 0 opaques)"]
+  if !r.unsafeOrPartial.isEmpty then
+    issues := issues ++
+      [m!"depends on non-safe/partial declaration(s) {r.unsafeOrPartial}"]
+  if !r.missing.isEmpty then
+    issues := issues ++
+      [m!"references missing kernel constant(s) {r.missing}"]
+  if issues.isEmpty then return none
+  return some (MessageData.joinSep issues "; ")
+
+/-- Linter that enforces `CIC_0` (`zero_axiom`) hygiene on every declaration tagged
+`@[phys_tier zero_axiom]`: rejects `BEq.beq` on `Int`/`Fin` (suggesting
+`PhysProof.ZeroAxiomKit.intEq` / `finEq`), overlapping multi-column `match`
+discriminators (suggesting nested single-scrutinee constructor match), and any
+transitive `propext`/axiom, `Quot`, or `opaque` dependency. -/
+@[env_linter] public def tierZeroHygiene : Batteries.Tactic.Lint.Linter where
+  noErrorsFound := "All @[phys_tier zero_axiom] declarations satisfy CIC_0 hygiene."
+  errorsFound := "TIER ZERO (CIC_0) HYGIENE VIOLATIONS FOUND. Declarations tagged \
+    `@[phys_tier zero_axiom]` must avoid `BEq.beq` on `Int`/`Fin` (use \
+    `PhysProof.ZeroAxiomKit.intEq` / `finEq`), overlapping multi-column `match` \
+    (use nested single-scrutinee constructor match), and all axioms, `Quot`, and `opaque`s."
+  test := checkTierZeroHygiene
+
 private def isStaticAnonBinder (bn : Name) : Bool :=
   bn.isAnonymous || bn.hasMacroScopes
 
@@ -1140,11 +1297,12 @@ private def checkNolintAndUnderscoreHypsConfined : MetaM Unit := do
         cands := cands.push (n, val)
   let mut forbiddenNolints : Array String := #[]
   for (ns, ls) in nolints do
-    if ls.contains "unusedPhysicsHyp" || ls.contains "universeBumpWitness" then
+    if ls.contains "unusedPhysicsHyp" || ls.contains "universeBumpWitness" ||
+        ls.contains "tierZeroHygiene" then
       forbiddenNolints := forbiddenNolints.push s!"{ns} -> {ls}"
   unless forbiddenNolints.isEmpty do
     throwError "assert_nolint_and_underscore_hyps_confined failed: forbidden @[nolint] on \
-      unusedPhysicsHyp/universeBumpWitness: {forbiddenNolints.toList}"
+      unusedPhysicsHyp/universeBumpWitness/tierZeroHygiene: {forbiddenNolints.toList}"
   let sortedNolints := nolints.qsort (fun a b => a.1 < b.1)
   let sortedPinnedNolints :=
     (pinnedNolintDecls.map fun (ns, ls) => (ns, ls.qsort (· < ·))).qsort (fun a b => a.1 < b.1)

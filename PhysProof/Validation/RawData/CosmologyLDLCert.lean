@@ -1,8 +1,11 @@
-import Init
+import PhysProof.Util.AssertPureKernel
+import PhysProof.Util.ZeroAxiomKit
 
 /-! Cosmology C4 LDL^T Cert — Init-only E3.5 BAO/SNe/CMB rational ellipsoid and ablation checks. -/
 
 namespace PhysProof.Validation.RawData.CosmologyLDLCert
+
+open PhysProof.ZeroAxiomKit
 
 def c4EmpiricalTierCode : Nat := 5
 def c4CausalStatus : String := "RetrospectiveCanonical"
@@ -37,8 +40,11 @@ def qValid (x : QPair) : Bool :=
 
 def intLtBool (a b : Int) : Bool :=
   match b - a with
-  | Int.ofNat (Nat.succ _) => true
-  | _ => false
+  | Int.ofNat n =>
+    match n with
+    | 0 => false
+    | Nat.succ _ => true
+  | Int.negSucc _ => false
 
 def intLeBool (a b : Int) : Bool :=
   match b - a with
@@ -121,16 +127,19 @@ def checkFullEllipsoid
     (C : Sym2Q) (w : LDL2Witness) (dx y : Vec2Q) (d2 : QPair) : Bool :=
   checkLDL2Fact C w && checkForwardSub w dx y && checkMahalanobisSq w y d2
 
+private theorem int_add_sub_cancel (a b : Int) : a + b - b = a := by
+  rw [int_sub_eq_add_neg, int_add_assoc, int_add_neg_cancel, int_add_zero]
+
 theorem int_ldlt_det_identity (d0 d1 l : Int) :
     d0 * (l * l * d0 + d1) - (l * d0) * (l * d0) = d0 * d1 := by
   have h1 : d0 * (l * l * d0 + d1) = d0 * (l * l * d0) + d0 * d1 :=
-    Int.mul_add d0 (l * l * d0) d1
+    int_mul_add d0 (l * l * d0) d1
   have h2 : d0 * (l * l * d0) = (l * d0) * (l * d0) := by
     calc
-      d0 * (l * l * d0) = d0 * (l * (l * d0)) := by rw [Int.mul_assoc]
-      _ = d0 * l * (l * d0) := by rw [Int.mul_assoc]
-      _ = l * d0 * (l * d0) := by rw [Int.mul_comm d0 l]
-  rw [h1, h2, Int.add_comm ((l * d0) * (l * d0)) (d0 * d1), Int.add_sub_cancel]
+      d0 * (l * l * d0) = d0 * (l * (l * d0)) := by rw [int_mul_assoc]
+      _ = d0 * l * (l * d0) := by rw [int_mul_assoc]
+      _ = l * d0 * (l * d0) := by rw [int_mul_comm d0 l]
+  rw [h1, h2, int_add_comm ((l * d0) * (l * d0)) (d0 * d1), int_add_sub_cancel]
 
 private theorem int_mul_nonneg {a b : Int} (ha : Int.NonNeg a) (hb : Int.NonNeg b) :
     Int.NonNeg (a * b) := by
@@ -198,18 +207,28 @@ private theorem intLtBool_asym (a : Int)
     | succ k => cases h2
   | negSucc k => cases h1
 
+private theorem bool_and_left {a b : Bool} (h : (a && b) = true) : a = true := by
+  cases a with | true => rfl | false => cases h
+
+private theorem bool_and_right {a b : Bool} (h : (a && b) = true) : b = true := by
+  cases a with | true => exact h | false => cases h
+
 theorem priorRobust_and_reversal_disjoint (s : PriorSweep)
     (hRob : isPriorRobustPositive s = true)
     (hRev : hasPriorSignReversal s = true) : False := by
   unfold isPriorRobustPositive at hRob
   unfold hasPriorSignReversal at hRev
-  cases hN : intLtBool 0 s.dlnBNarrow1e5 <;> simp [hN] at hRob hRev
-  cases hNom : intLtBool 0 s.dlnBNom1e5 <;> simp [hNom] at hRob
-  cases hW : intLtBool 0 s.dlnBWide1e5 <;> simp [hW] at hRob
-  cases hNomNeg : intLtBool s.dlnBNom1e5 0
-  · simp [hNomNeg] at hRev
-    exact intLtBool_asym s.dlnBWide1e5 hW hRev
-  · exact intLtBool_asym s.dlnBNom1e5 hNom hNomNeg
+  have hNom : intLtBool 0 s.dlnBNom1e5 = true :=
+    bool_and_right (bool_and_left (bool_and_left (bool_and_left (bool_and_left hRob))))
+  have hW : intLtBool 0 s.dlnBWide1e5 = true :=
+    bool_and_right (bool_and_left (bool_and_left (bool_and_left hRob)))
+  have hOr : (intLtBool s.dlnBNom1e5 0 || intLtBool s.dlnBWide1e5 0) = true :=
+    bool_and_right hRev
+  cases hNomNeg : intLtBool s.dlnBNom1e5 0 with
+  | true => exact intLtBool_asym s.dlnBNom1e5 hNom hNomNeg
+  | false =>
+    rw [hNomNeg] at hOr
+    exact intLtBool_asym s.dlnBWide1e5 hW hOr
 
 def chi2TwoDof95Q : QPair := ⟨59915, 10000⟩
 def chi2TwoDof2SigmaQ : QPair := ⟨61801, 10000⟩
@@ -391,5 +410,17 @@ theorem c4_cosmology_ldlt_e35_certificate :
     checkForwardSub ellipsoidLDL ellZeroDx corruptedEllZeroY = false :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
    rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+assert_zero_axioms int_ldlt_det_identity
+assert_zero_axioms int_sq_nonneg
+assert_zero_axioms int_mahalanobis_num_nonneg
+assert_zero_axioms priorRobust_and_reversal_disjoint
+assert_zero_axioms c4_metadata_and_precommitment_ok
+assert_zero_axioms c4_desi_dr2_lya_aligned_and_transpose_rejected
+assert_zero_axioms c4_four_compilations_ldlt_verified
+assert_zero_axioms c4_four_compilations_sigma_and_prior_reversal
+assert_zero_axioms c4_desy5_efstathiou_delta_mzp_ablation_verified
+assert_zero_axioms c4_negative_controls_rejected
+assert_zero_axioms c4_cosmology_ldlt_e35_certificate
 
 end PhysProof.Validation.RawData.CosmologyLDLCert
