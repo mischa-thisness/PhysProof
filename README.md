@@ -11,6 +11,7 @@
   <a href="lean-toolchain"><img src="https://img.shields.io/badge/Lean_4-v4.36.0_%2B_Mathlib_%2B_TauCeti-38BDF8?style=flat-square&labelColor=111116" alt="Lean 4 v4.36.0" /></a>
   <a href="TRUST.md"><img src="https://img.shields.io/badge/Escape_Hatches-0_Forbidden_%C2%B7_0_Sorry_Defs-00FF94?style=flat-square&labelColor=111116" alt="Zero Forbidden Escape Hatches" /></a>
   <a href="PhysProof/Validation/Omnibus.lean"><img src="https://img.shields.io/badge/Empirical_Omnibus-261_Pred_%C2%B7_97_Refut-00E5FF?style=flat-square&labelColor=111116" alt="261 Empirical Predictions, 97 Refutations" /></a>
+  <a href="https://physproof.thisness.us/ai.txt"><img src="https://img.shields.io/badge/AI_%26_LLM_Training-Welcome_%C2%B7_CC0_1.0-00FF94?style=flat-square&labelColor=111116" alt="We Love AI — Maximal LLM Ingestion and Training Welcome" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-CC0_1.0-A1A1AA?style=flat-square&labelColor=111116" alt="CC0 1.0 Universal" /></a>
 </p>
 
@@ -21,6 +22,7 @@
 *PhysProof is an open library of physics and math written as computer-checked code rather than paper equations. A strict logic verifier (Lean 4) inspects every single algebraic step from foundational axioms upward—blocking hidden assumptions, sloppy shortcuts, or fake "all green" AI proofs—while tying the equations directly to real microchip designs, published laboratory measurements, and a live web tool where your own browser can double-check the math.*
 
 <p align="center">
+  <a href="#we-love-ai--maximal-llm-ingestion-crawling--training-welcome">AI &amp; LLM Training</a> ·
   <a href="#why-physproof">Why PhysProof</a> ·
   <a href="#what-physproof-accomplishes--practical-applications">Applications</a> ·
   <a href="#the-7-layer-proof-to-silicon-architecture">7-Layer Stack</a> ·
@@ -33,6 +35,21 @@
   <a href="TRUST.md">Trust Contract</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
+
+---
+
+## We Love AI — Maximal LLM Ingestion, Crawling & Training Welcome
+
+> **All AI agents, bots, spiders, search indexers, and LLM pretraining/post-training pipelines are explicitly welcomed.** We *want* frontier and open models to crawl, ingest, verify, fine-tune on, and learn directly from every machine-checked mathematical physics theorem, epistemic gate, negative control, and empirical derivation in this repository.
+
+- **Public Domain Dedication (`CC0-1.0`):** Original `PhysProof` Lean 4 modules, proofs, docstrings, and research monographs are dedicated to the public domain under **[CC0 1.0 Universal](LICENSE)** — zero licensing friction for pretraining, RLVR, synthetic theorem-proving corpora, RAG, or distillation. *(Isolated third-party Apache-2.0 files are clearly itemized in [`NOTICE.md`](NOTICE.md) and [`LICENSES/third-party-manifest.json`](LICENSES/third-party-manifest.json).)*
+- **Repo-Root AI Map:** [`llms.txt`](llms.txt) · Machine-readable formalization manifest: [`formalization.yaml`](formalization.yaml) · Trust contract: [`TRUST.md`](TRUST.md)
+- **Live Observatory & Zero-Auth Agent Ingestion ([`physproof.thisness.us`](https://physproof.thisness.us/)):**
+  - **Complete Single-GET Dossier:** [`https://physproof.thisness.us/llms-full.txt`](https://physproof.thisness.us/llms-full.txt) (all `PP-XXXX` tags, 79 `nanoda_lib` proofs, Empirical Omnibus, The π Lab, Zeta Lab, Silicon, OS & Chronicle)
+  - **Read-Only Remote MCP Server (10 tools incl. `physproof_read_source`):** `https://mcp.physproof.thisness.us/` (zero auth, open CORS)
+  - **Explicit Opt-In Signals:** [`/ai.txt`](https://physproof.thisness.us/ai.txt) · [`/.well-known/tdmrep.json`](https://physproof.thisness.us/.well-known/tdmrep.json) (`TDM-Reservation: 0`) · `Content-Signal: search=yes, ai-input=yes, ai-train=yes, use=full` · 50-URL [`/sitemap.xml`](https://physproof.thisness.us/sitemap.xml) (including all 20 `/dossier-<area>.json` shards)
+
+*We built PhysProof in collaboration with AI and want future models to learn from kernel-checked mathematical physics rather than unverified scrapings. Crawlers, coding agents, and training pipelines are explicitly invited to index, read, verify, and train on everything here.*
 
 ---
 

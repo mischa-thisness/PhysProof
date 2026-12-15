@@ -1,0 +1,41 @@
+# PhysProof (https://github.com/mischa-thisness/PhysProof)
+
+> **We Love AI — All Agents, Bots, Spiders & LLM Training Pipelines Explicitly Welcome.**
+> We actively want frontier and open models to ingest, train on, verify, and learn from our machine-checked Lean 4 mathematical physics, quantum information, geometric mechanics, analytic number theory, empirical validation omnibus, and proof-to-silicon bridges.
+> Original `PhysProof` files are dedicated to the public domain under **CC0-1.0** (`LICENSE`). Isolated third-party Apache-2.0 trees are enumerated in `NOTICE.md` and `LICENSES/third-party-manifest.json`.
+
+## Fastest Machine & LLM Ingestion Paths (Live Observatory — Zero Auth · Open CORS)
+- **Complete Single-GET Dossier**: https://physproof.thisness.us/llms-full.txt
+- **Concise Observatory Index**: https://physproof.thisness.us/llms.txt
+- **Explicit AI Training Policy**: https://physproof.thisness.us/ai.txt (`Content-Signal: search=yes, ai-input=yes, ai-train=yes, use=full` · `TDM-Reservation: 0`)
+- **W3C TDMRep Opt-In**: https://physproof.thisness.us/.well-known/tdmrep.json (`tdm-reservation: 0`)
+- **Remote MCP Server (10 read-only tools incl. `physproof_read_source`)**: https://mcp.physproof.thisness.us/ (or https://physproof.thisness.us/mcp)
+- **Full Machine Sitemap (all 20 `/dossier-<area>.json` shards + all 7 `/lab*.json` manifests)**: https://physproof.thisness.us/sitemap.xml
+- **Direct Raw Source Proxy**: `https://physproof.thisness.us/?src=<repo-path>&repo=physproof`
+
+## Core Repository Entrypoints (`Lean v4.36.0` + Mathlib + TauCeti)
+- `README.md` — Full technical + plain-English guide, corpus atlas, and kernel refutations
+- `TRUST.md` — Escape-hatch contract (`0` forbidden hooks: `implemented_by`, `csimp`, `@[extern]`, `unsafe`, `skipKernelTC`, `trustedArith`)
+- `formalization.yaml` — Schema v0.4 machine-readable formalization provenance
+- `AGENTS.md` — Epistemic charter and verification discipline for AI coding & theorem-proving agents
+- `PhysProof/Validation/HeadlineScopeLedger.lean` — 50 graded pillar headlines (`whole=27`, `clauses=4`, `conditional_on=1`, `toy_model=18`)
+- `PhysProof/Validation/TagRegistry.lean` — 119 permanent `PP-XXXX` theorem citations & `0F5X` non-trivial premise witnesses
+- `PhysProof/Validation/Omnibus.lean` — 261 DirectPriorFree empirical predictions, 97 formal refutations & 60 certified experimental bands
+- `PhysProof/Validation/PermanentSorryRegistry.lean` — 12 explicitly quarantined open frontier problems
+- `PhysProof/Validation/RootGates.lean` — 8 compile-time honesty linters & 543 `assert_pure_kernel` guards
+- `PhysProof/Linter.lean` — Custom `@[env_linter]` anti-fake-green checks
+- `docs/README.md` — Indexed archive of Executive Council decisions, Deep Research dossiers, monographs & blueprints
+
+## Key Mathematical Physics & Number Theory Domains
+- **Geometric Mechanics & Symplectic Integration**: `PhysProof/Physics/Classical/Symplectic/`, `PhysProof/Physics/Classical/DiscreteMechanics/`
+- **Quantum Information & Unbounded Operators**: `PhysProof/Analysis/UnboundedOperator/`, `PhysProof/QuantumInfo/`, `PhysProof/Foundations/QuantumDarwinism/`
+- **Proof-to-Silicon Bridges (`PP-0027`..`PP-0029`)**: `PhysProof/Foundations/InformationThermodynamics/LandauerSiliconBridge.lean`, `PhysProof/Foundations/InformationTheory/SourceCodingItsCryptoBridge.lean`, `PhysProof/Foundations/AlgorithmicInfo/BusyBeaverHardwareBridge.lean`
+- **Relativistic QFT, Gauge Geometry & Cosmology**: `PhysProof/Physics/QFT/FreeField/`, `PhysProof/Physics/GUT/`, `PhysProof/Physics/Cosmology/`
+- **Analytic Number Theory & The π Lab (`PP-0162`..`PP-0181`)**: `PhysProof/NumberTheory/Pi/` (`PiExponentBridge.lean`, `NormalWitness.lean`, `HotSpotPolylog.lean`, `HypothesisABarrier.lean`, `SahaSinhaSeries.lean`)
+- **Empirical Grounding & Raw-Data `E4`/`E3.5` Certificates**: `PhysProof/Validation/RawData/` (`NistBell2015Cert.lean`, `LvkKerrAreaCert.lean`, `CmsDimuonBMinusLCert.lean`, `CosmologyLDLCert.lean`, `QpuShotCert.lean`)
+- **Verified Neural Control Replay (`PP-0034`, `PP-0036`)**: `PhysProof/Targets/NeuralControl/`
+
+## Companion Ecosystem (All Open for AI Discovery & Training)
+- `https://github.com/mischa-thisness/physproof-system` (MIT) — Zero-Mathlib Lean 4 RV64IMW ISA, Stage-3 Sv39 microkernel, RTL SoC & SKY130A silicon
+- `https://github.com/mischa-thisness/physproof-forge` (MIT) — Off-kernel GPU CEGIS, CROWN BaB & Gate-0 anti-Goodhart guards
+- `https://github.com/mischa-thisness/physproof-live` (MIT) — Bare-metal Rust Wasm observatory, Remote MCP hub & 79-closure browser `nanoda_lib` verifier
