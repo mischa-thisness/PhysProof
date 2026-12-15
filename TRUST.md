@@ -7,7 +7,7 @@ Every claim in **PhysProof** (`mischa-thisness/PhysProof`, Layer 6) separates wh
 | Component | Scope | Automated Verification Gate |
 | :--- | :--- | :--- |
 | **Lean 4 Kernel & GMP** | `leanprover/lean4:v4.36.0` (`lean-toolchain`), Mathlib `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, `TauCeti` `v4.36.0`, `PhysProofISA` & `PhysProofSoC` (`physproof-system` `v0.7.0+` companion; pinned `isa/`+`silicon/` `v0.6.0` rev `1a09ef11`) | `lake build PhysProof` (offloaded to Google Colab High-RAM via `physproof-colab`) |
-| **Standard Logic Axioms** | `{propext, Classical.choice, Quot.sound}` only for all `kernel_pure` theorems (`379` root `assert_pure_kernel` guards; `23,000+` repo-wide) | `PhysProof/Validation/RootGates.lean` (`assert_pure_kernel`, `verify_all_phys_tier_kernel_pure`) |
+| **Standard Logic Axioms** | `{propext, Classical.choice, Quot.sound}` only for all `kernel_pure` theorems (`543` root `assert_pure_kernel` guards; `23,000+` repo-wide) | `PhysProof/Validation/RootGates.lean` (`assert_pure_kernel`, `verify_all_phys_tier_kernel_pure`) |
 | **Independent Rust Kernel (`nanoda_lib 0.4.33`)** | Exported featured Layer-6 proof closures via Lean `v4.36.0` built-in `bin/leanexport` (emitting `format.version = "3.1.0"` NDJSON) checked independently in native Rust and in-browser Wasm32 (`https://physproof.thisness.us/#verify`) | `physproof-live` `kernel.wasm` & CI closure check |
 
 ## 2. Explicit Project Axioms & Protected Frontier `sorry`s
@@ -21,7 +21,7 @@ PhysProof enforces **typed `sorry` / explicit axiom quarantine over weakened the
 | **Retired Axioms** | **44** permanently locked unique retired axiom names (forbids silent re-introduction) | `assert_axiom_retired` guards in `PhysProof/Validation/RootGates.lean` |
 | **Protected Permanent-`sorry` Modules** | **12** research-frontier modules (forbids silent weakening or unapproved discharge) | `assert_permanent_sorry_registry_valid` in `PhysProof/Validation/PermanentSorryRegistry.lean` |
 | **Sorry-Carrying Definitions & Opaques** | **0** | `assert_sorry_def_carriers_confined to` + `sorryInDef` linter in `PhysProof/Validation/RootGates.lean` |
-| **Headline Scope Grades** | **38** pillar headlines (`whole=15`, `clauses=4`, `conditional_on=1`, `toy_model=18`), compile-time checked against exact kernel axiom closures | `PhysProof/Validation/HeadlineScopeLedger.lean` + `#probe_headline_premises` (`0` refutable, `0` bumped-universe) + `check_lean_hygiene.py` parity check |
+| **Headline Scope Grades** | **50** pillar headlines (`whole=27`, `clauses=4`, `conditional_on=1`, `toy_model=18`), compile-time checked against exact kernel axiom closures | `PhysProof/Validation/HeadlineScopeLedger.lean` + `#probe_headline_premises` (`0` refutable, `0` bumped-universe) + `check_lean_hygiene.py` parity check |
 
 ## 3. Compiler & Kernel Escape-Hatch Ratchet
 

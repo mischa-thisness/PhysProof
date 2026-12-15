@@ -91,6 +91,9 @@ related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: builds-on
     note: Mathlib4 dependency pinned in lake-manifest.json.
+  - id: "https://github.com/Timeroot/Lean-QuantumInfo"
+    relationship: builds-on
+    note: Vendored transitive closure in vendor/lean-quantuminfo/ (MIT).
   - id: "https://github.com/alejandro-soto-franco/EllipticPDE"
     relationship: builds-on
     note: "Vendored zero-MIT pure Apache-2.0 DAG slice A1c (41 files, compact operators & Riesz-Fredholm theory) in vendor/elliptic-pde/ (see NOTICE.md)."
@@ -108,7 +111,7 @@ related_formalizations:
     note: Archived legacy Proof-to-Transistor RTL repository (consolidated into mischa-thisness/physproof-system).
   - id: "https://github.com/openai/math"
     relationship: adapts
-    note: "Adapted Coulomb form, plane coloring, complexity, quantum, and measure modules, and vendored OAI.NumberTheory.PiExponent (869 files) in vendor/openai-pi-exponent/ (Apache-2.0, see NOTICE.md)."
+    note: "Adapted Coulomb form, plane coloring, complexity, quantum, and measure modules (Apache-2.0, see NOTICE.md)."
   - id: "https://github.com/mrdouglasny/bochner"
     relationship: adapts
     note: "Adapted Minlos projection/support/concentration measure modules (Apache-2.0, see NOTICE.md)."
@@ -551,8 +554,48 @@ status:
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
       note: "PP-0161: PISO R-normalizer"
+    - declaration: PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
+      file: PhysProof/NumberTheory/Pi/BorelNormality.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0163: Erdos-Turan disc"
+    - declaration: PhysProof.NumberTheory.Pi.bbp_pi_identity
+      file: PhysProof/NumberTheory/Pi/BaileyCrandall.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0164: BBP base-16 pi"
+    - declaration: PhysProof.NumberTheory.Pi.tableMakersDilemma_defeat
+      file: PhysProof/NumberTheory/Pi/DigitDecidability.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0167: TMD defeat O(M*n)"
+    - declaration: PhysProof.NumberTheory.Pi.bbp_log_two_identity
+      file: PhysProof/NumberTheory/Pi/HotSpotPolylog.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0177: BBP base-2 log 2"
+    - declaration: PhysProof.NumberTheory.Pi.irrational_log_two
+      file: PhysProof/NumberTheory/Pi/HotSpotPolylog.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0178: Irrational log 2"
+    - declaration: PhysProof.NumberTheory.Pi.piSqOrbit_equidistributed_iff_borelNormal_16
+      file: PhysProof/NumberTheory/Pi/HotSpotPolylog.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0179: pi^2 orbit -> norm"
+    - declaration: PhysProof.NumberTheory.Pi.decay_and_irrationality_insufficient_for_hotSpot
+      file: PhysProof/NumberTheory/Pi/HotSpotPolylog.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0180: Hot-Spot barrier"
+    - declaration: PhysProof.NumberTheory.Pi.baileyCrandallOrbit_polyShift_ratPerturb_not_tendsto_finite_set
+      file: PhysProof/NumberTheory/Pi/HotSpotPolylog.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0181: Poly-shift excl"
 fidelity:
-  divergences: "Across the 38 pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean, scope grades are whole=15, clauses=4, conditional_on=1, toy_model=18 (PP-0006, PP-0009, PP-0010, PP-0022, PP-0023, PP-0027..PP-0030, PP-0032..PP-0036, and PP-0038 graded whole; PP-0024, PP-0025, PP-0031, and PP-0037 graded clauses); honest grades and kernel axiom closures are recorded in alignment.statements. Pure-kernel flagship mathematical landmarks (PP-0101..PP-0161) are promoted in status.main_results and verified at compile time to depend only on propext, Classical.choice, and Quot.sound. status.axioms includes live project axioms, vendored axioms (0 in vendor/elliptic-pde/), and native_decide compiler-trust auxiliaries. Permanent-by-design research frontier sorrys are tracked explicitly in PhysProof/Validation/PermanentSorryRegistry.lean."
+  divergences: "Across the 38 pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean, scope grades are whole=15, clauses=4, conditional_on=1, toy_model=18 (PP-0006, PP-0009, PP-0010, PP-0022, PP-0023, PP-0027..PP-0030, PP-0032..PP-0036, and PP-0038 graded whole; PP-0024, PP-0025, PP-0031, and PP-0037 graded clauses); honest grades and kernel axiom closures are recorded in alignment.statements. Pure-kernel flagship mathematical landmarks (PP-0101..PP-0161) are promoted in status.main_results and verified at compile time to depend only on propext, Classical.choice, and Quot.sound. status.axioms includes live project axioms, vendored axioms (0 across both vendor/lean-quantuminfo/ and vendor/elliptic-pde/), and native_decide compiler-trust auxiliaries. Vendored vendor/lean-quantuminfo/ files also retain upstream sorrys outside the PhysProof project sorry_count (vendor/elliptic-pde/ has 0 sorrys and 0 axioms); permanent-by-design research frontier sorrys are tracked explicitly in PhysProof/Validation/PermanentSorryRegistry.lean."
 review:
   status: agent-reviewed
   notes: "Machine-checked on every build by 8 root linters (7 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness; plus 1 pinned-baseline unusedPhysicsHyp), two-sided project and vendored axiom inventory gates, sorry-def carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, and HeadlineScopeLedger negative controls. No human peer review claimed."
@@ -743,10 +786,70 @@ alignment:
       lean: PhysProof.Foundations.QuantumCrypto.authenticated_pa_composable_security
       module: PhysProof.Foundations.QuantumCrypto.AuthenticatedPAComposition
       status: clauses
-      note: "PP-0037; quantum-info; PA + wcMac61 auth in diagonal MState; no BB84 or Q-H_min"
-    - source: "Evans Appendix D Thm. 5 via alejandro-soto-franco/EllipticPDE (arXiv:2609.32561): full 5-part Riesz-Fredholm alternative for Hilbert-Schmidt operators on complex Hilbert spaces."
+      note: PP-0037; quantum-info; PA + wcMac61 auth in diagonal MState; no BB84 or Q-H_min
+    - source: "Evans Appendix D Thm. 5 via alejandro-soto-franco/EllipticPDE (arXiv:2609.32561): full 5-part Riesz-Fredholm alternative for Hilbert-Schmidt operators on…"
       lean: PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
       module: PhysProof.Analysis.SpectralTheory.CompactFredholmBridge
       status: whole
       note: PP-0038; analysis
-acknowledgements: "Builds on Mathlib4, TauCeti, vendored zero-MIT EllipticPDE A1c (Apache-2.0, 41 files), and vendored openai/math OAI.NumberTheory.PiExponent (Apache-2.0, 869 files); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
+    - source: "Wall (1949): a real number is Borel normal in base b >= 2 iff the sequence {b^n * alpha} is equidistributed modulo 1."
+      lean: PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
+      module: PhysProof.NumberTheory.Pi.BorelNormality
+      status: whole
+      note: PP-0162; number-theory
+    - source: "Bailey and Crandall (2001): equidistribution mod 1 of the BBP chaotic orbit x_{n+1} = {16 x_n + R(n+1)} implies base-2 Borel normality of pi."
+      lean: PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2
+      module: PhysProof.NumberTheory.Pi.BaileyCrandall
+      status: whole
+      note: PP-0165; number-theory
+    - source: "Saha and Sinha (PRL 2024): exact parametric string-amplitude series equals pi for every positive parameter lambda > 0."
+      lean: PhysProof.NumberTheory.Pi.sahaSinha_tsum_eq_pi
+      module: PhysProof.NumberTheory.Pi.SahaSinhaSeries
+      status: whole
+      note: PP-0166; number-theory
+    - source: "Algorithmic randomness duality of pi: computable binary digits, O(log N) Kolmogorov compressibility, and non-Martin-Lof randomness alongside random witnesses."
+      lean: PhysProof.NumberTheory.Pi.pi_algorithmic_randomness_duality
+      module: PhysProof.NumberTheory.Pi.DigitDecidability
+      status: whole
+      note: PP-0168; number-theory
+    - source: "Hypothesis A barrier: irrational BBP-type orbit with super-exponential kick decay < R(n) failing both equidistribution and finite-set convergence."
+      lean: PhysProof.NumberTheory.Pi.HypothesisABarrier.decay_and_irrationality_insufficient_for_hypothesisA
+      module: PhysProof.NumberTheory.Pi.HypothesisABarrier
+      status: whole
+      note: PP-0169; number-theory
+    - source: Exact irrationality measure mu(pi) = 2 via vendored 869-module proof (OpenAI Math 2026) in pure Lean 4 kernel.
+      lean: PhysProof.NumberTheory.Pi.pi_irrationality_measure_exact
+      module: PhysProof.NumberTheory.Pi.PiExponentBridge
+      status: whole
+      note: PP-0170; number-theory
+    - source: "Alekseyev (2011) and OpenAI Math (2026): unconditional convergence of the Flint Hills series sum (n^3 sin^2 n)^{-1} from mu(pi) = 2."
+      lean: PhysProof.NumberTheory.Pi.flint_hills_summable
+      module: PhysProof.NumberTheory.Pi.PiExponentBridge
+      status: whole
+      note: PP-0172; number-theory
+    - source: "Optimal O(N^{-1+eta}) interval discrepancy decay for {n * pi} for every eta > 0 from mu(pi) = 2 and Erdos-Turan."
+      lean: PhysProof.NumberTheory.Pi.pi_intervalDiscrepancy_optimal_decay
+      module: PhysProof.NumberTheory.Pi.PiExponentBridge
+      status: whole
+      note: PP-0171; number-theory
+    - source: "Stoneham (1973) and Bailey-Crandall (2002): full 2-parameter constructive base-b Borel normality of alpha_{b,c} for all coprime b, c >= 2."
+      lean: PhysProof.NumberTheory.Pi.isBorelNormal_stoneham
+      module: PhysProof.NumberTheory.Pi.NormalWitness
+      status: whole
+      note: PP-0173; number-theory
+    - source: "Constructive separation of Borel normality from Martin-Lof randomness: alpha_{2,3} is irrational, base-2 normal, computable, and not ML-random."
+      lean: PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_witness
+      module: PhysProof.NumberTheory.Pi.NormalWitness
+      status: whole
+      note: PP-0174; number-theory
+    - source: "Pyateckii-Shapiro (1951) and Bailey-Crandall (2002) Hot-Spot Lemma: base-b Borel normality holds iff cylinder densities are uniformly bounded by C / b^k."
+      lean: PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity
+      module: PhysProof.NumberTheory.Pi.HotSpotPolylog
+      status: whole
+      note: PP-0175; number-theory
+    - source: "Bailey, Borwein, and Plouffe (1997): exact base-16 degree-2 polylogarithmic BBP series identity for pi^2."
+      lean: PhysProof.NumberTheory.Pi.bbp_pi_sq_identity
+      module: PhysProof.NumberTheory.Pi.HotSpotPolylog
+      status: whole
+      note: PP-0176; number-theory
+acknowledgements: "Builds on Mathlib4, TauCeti, vendored Lean-QuantumInfo (MIT), and vendored zero-MIT EllipticPDE A1c (Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

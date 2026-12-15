@@ -1,26 +1,30 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-14T10:27:30Z",
+  "generated_at_utc": "2026-12-14T23:45:37Z",
   "sources": {
-    "references_bib_sha256": "4f339634f5cb534520702d068fd4b2bd19644199fd069d8d921204178afa6a30",
-    "tag_registry_sha256": "75eade50b4c6476ae2a02fbe8f918f463eb92b9db2e7789cc883c3b08cdf15b5",
+    "references_bib_sha256": "78345146d7585d5e3839488c3bfbec431f4dddbab289e89e36b75e8a8bf907a0",
+    "tag_registry_sha256": "233b9f593a94f0f786f33df374b02271b81e918284589ccf5d50440373d2c08e",
     "validation_dois_sha256": "b3b6a8bd6ee27e2d3fa0eef9b21da8c459c2c43bf21c00f7045fb96f83e4d7bc",
     "validation_doi_count": 212,
-    "references_bib_count": 180,
-    "total_canonical_entries": 385
+    "references_bib_count": 196,
+    "total_canonical_entries": 402
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
     "Abouzaid2026": "arxiv:2606.18119",
     "Adhikari2025": "arxiv:2508.15907",
     "Aguillard2025MuonG2Final": "doi:10.1103/7clf-sm2v",
+    "Alekseyev2011": "arxiv:1104.5100",
     "Aliberti2025WP25": "doi:10.1016/j.physrep.2025.08.002",
     "Arnold1989": "doi:10.1007/978-1-4757-2063-1",
     "Aspect1982": "doi:10.1103/physrevlett.49.1804",
     "AthenodorouTeper2020": "doi:10.1007/jhep11(2020)172",
     "AxiomMathStacks2026": "manual:AxiomMathStacks2026",
+    "BBP1997": "doi:10.1090/s0025-5718-97-00856-9",
     "BESIII2024": "doi:10.1103/physrevlett.132.181901",
     "BaezHuerta2010": "doi:10.1090/s0273-0979-10-01294-2",
+    "BaileyCrandall2001": "doi:10.1080/10586458.2001.10504441",
+    "BaileyCrandall2002": "doi:10.1080/10586458.2002.10504704",
     "Balaban1984": "doi:10.1007/bf01215753",
     "Balaban1988": "doi:10.1007/bf01217741",
     "BarnumKnill2002": "doi:10.1063/1.1459754",
@@ -36,6 +40,7 @@
     "BisognanoWichmann1975": "doi:10.1063/1.522605",
     "Bogachev1998": "doi:10.1090/surv/062",
     "BoolosBurgessJeffrey2007": "doi:10.1017/cbo9780511804076",
+    "Borel1909": "doi:10.1007/bf03019651",
     "Bousso1999": "doi:10.1088/1126-6708/1999/07/004",
     "BratteliRobinson1987": "doi:10.1007/978-3-662-02520-8",
     "BrunettiFredenhagenVerch2003": "doi:10.1007/s00220-003-0815-7",
@@ -47,6 +52,7 @@
     "Carneiro2024": "arxiv:2403.14064",
     "CarrollDiachenkoDulani2026": "arxiv:2605.30405",
     "Chalmers1995": "manual:Chalmers1995",
+    "Champernowne1933": "doi:10.1112/jlms/s1-8.4.254",
     "Chen2006": "doi:10.1103/physrevd.73.014516",
     "Chen2019": "doi:10.1016/j.scib.2019.03.032",
     "Chiu2025SDPCrown": "arxiv:2506.06665",
@@ -68,6 +74,7 @@
     "EHT2019": "doi:10.3847/2041-8213/ab0ec7",
     "EganLineweaver2010": "doi:10.1088/0004-637x/710/2/1825",
     "ElkoussWehner2016": "doi:10.1038/npjqi.2016.26",
+    "ErdosTuran1948": "manual:ErdosTuran1948",
     "Fock1932": "doi:10.1007/bf01344458",
     "Folland2008": "manual:Folland2008",
     "FrancoPaull1983": "doi:10.1016/0166-218x(83)90017-3",
@@ -101,8 +108,10 @@
     "Jun2014": "doi:10.1103/physrevlett.113.190601",
     "Kato1976": "doi:10.1007/978-3-642-66282-9",
     "KobayashiNomizu1963": "doi:10.1002/9781118165584",
+    "Kolmogorov1965": "doi:10.1080/00207166808803030",
     "Kraft1949": "manual:Kraft1949",
     "Kramida2010": "doi:10.1016/j.adt.2010.05.001",
+    "KuipersNiederreiter1974": "manual:KuipersNiederreiter1974",
     "LairdLebiereRosenbloom2017": "doi:10.1609/aimag.v38i4.2744",
     "Landauer1961": "doi:10.1147/rd.53.0183",
     "LeOlayaCastro2019": "doi:10.1103/physrevlett.122.010403",
@@ -116,6 +125,7 @@
     "MansurogluSahlmann2023": "doi:10.1007/jhep02(2023)062",
     "MargolusLevitin1998": "doi:10.1016/s0167-2789(98)00054-2",
     "MarsdenWest2001": "doi:10.1017/s096249290100006x",
+    "MartinLof1966": "doi:10.1016/s0019-9958(66)80018-9",
     "Mathlib4": "manual:Mathlib4",
     "McMillan1956": "doi:10.1109/tit.1956.1056818",
     "Minsky1961": "doi:10.2307/1970290",
@@ -146,6 +156,7 @@
     "PolyanskiyPoorVerdu2010": "doi:10.1109/tit.2010.2043769",
     "Popper1959": "doi:10.4324/9780203994627",
     "PrimeNumberTheoremAnd": "manual:PrimeNumberTheoremAnd",
+    "PyateckiiShapiro1951": "manual:PyateckiiShapiro1951",
     "Rado1962": "doi:10.1002/j.1538-7305.1962.tb00480.x",
     "RamdasEtAl2023": "doi:10.1214/23-sts894",
     "ReebWolf2014": "doi:10.1088/1367-2630/16/10/103011",
@@ -154,6 +165,7 @@
     "ReehSchlieder1961": "doi:10.1007/bf02787889",
     "RieffelVanDaele1977": "doi:10.2140/pjm.1977.69.187",
     "Ringer2019": "doi:10.1561/2500000045",
+    "SahaSinha2024": "doi:10.1103/physrevlett.132.221601",
     "Schmidhuber2009": "doi:10.11499/sicejl.48.21",
     "Schmudgen2012": "doi:10.1007/978-94-007-4753-1",
     "Schwindt1999": "doi:10.1103/physreva.60.4285",
@@ -164,6 +176,7 @@
     "Solomonoff1964": "doi:10.1016/s0019-9958(64)90223-2",
     "SotoFranco2026EllipticPDE": "arxiv:2609.32561",
     "StacksProject": "manual:StacksProject",
+    "Stoneham1973": "doi:10.4064/aa-22-3-277-286",
     "Storz2023": "doi:10.1038/s41586-023-05885-0",
     "StreaterWightman1964": "doi:10.1515/9781400884230",
     "Surya2019": "doi:10.1007/s41114-019-0023-1",
@@ -178,7 +191,9 @@
     "Turing1936": "doi:10.1112/plms/s2-42.1.230",
     "Viazovska2017": "doi:10.4007/annals.2017.185.3.7",
     "Ville1939": "manual:Ville1939",
+    "Wall1949": "manual:Wall1949",
     "WegmanCarter1981": "doi:10.1016/0022-0000(81)90033-7",
+    "Weyl1916": "doi:10.1007/bf01475864",
     "Wheeler1990": "manual:Wheeler1990",
     "Will2014": "doi:10.12942/lrr-2014-4",
     "Wilson1974": "doi:10.1103/physrevd.10.2445",
@@ -187,6 +202,7 @@
     "YangMills1954": "doi:10.1103/physrev.96.191",
     "Yeh2021BBN": "doi:10.1088/1475-7516/2021/03/046",
     "Yoshida1990": "doi:10.1016/0375-9601(90)90092-3",
+    "ZeilbergerZudilin2020": "doi:10.2140/moscow.2020.9.407",
     "Zurek2009": "doi:10.1038/nphys1202",
     "bbchallenge2025": "arxiv:2509.12337",
     "vonNeumann1930": "doi:10.1007/bf01782338"
@@ -330,6 +346,34 @@
           "Fay Dowker"
         ],
         "year": 2010,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:1104.5100": {
+      "canonical_key": "arxiv:1104.5100",
+      "kind": "arxiv",
+      "identifier": "1104.5100",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Alekseyev2011"
+      ],
+      "files": [],
+      "source_sha256": "a2609e1edfd77ffdd4e03a1bc0d1d1ec40838c352480c875e342bfbc12d5d369",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-14T23:27:36Z",
+      "resolved": {
+        "title": "On convergence of the Flint Hills series",
+        "authors": [
+          "Max A. Alekseyev"
+        ],
+        "year": 2011,
         "container": "arXiv"
       },
       "semantic_match": true,
@@ -595,6 +639,34 @@
           "W. L. Yang"
         ],
         "year": 2018,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:1912.06345": {
+      "canonical_key": "arxiv:1912.06345",
+      "kind": "arxiv",
+      "identifier": "1912.06345",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "ZeilbergerZudilin2020"
+      ],
+      "files": [],
+      "source_sha256": "377379a077a3e6c576aaf8541975ae8786062cee1d1b510ae2db7fcbb724d6db",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-14T23:27:36Z",
+      "resolved": {
+        "title": "The Irrationality Measure of Pi is at most 7.103205334137...",
+        "authors": [
+          "Doron Zeilberger",
+          "Wadim Zudilin"
+        ],
+        "year": 2019,
         "container": "arXiv"
       },
       "semantic_match": true,
@@ -1599,11 +1671,11 @@
       "source_sha256": "e46656416deb49148461245bba0faadf68048f9e3e3fd3a6e27e991b34927aae",
       "status": "not_found",
       "retracted": false,
-      "provider": "crossref",
-      "checked_at_utc": "2026-12-14T10:27:30Z",
+      "provider": "crossref+datacite",
+      "checked_at_utc": "2026-12-14T23:45:37Z",
       "resolved": null,
       "semantic_match": false,
-      "notes": "HTTP 404 from Crossref"
+      "notes": "HTTP 404 from Crossref & DataCite"
     },
     "doi:10.1002/cne.21974": {
       "canonical_key": "doi:10.1002/cne.21974",
@@ -2325,6 +2397,33 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1007/bf01475864": {
+      "canonical_key": "doi:10.1007/bf01475864",
+      "kind": "doi",
+      "identifier": "10.1007/bf01475864",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Weyl1916"
+      ],
+      "files": [],
+      "source_sha256": "c0e13472c675458e5547ffe7e737a338bc473ab6fea0201e077002d5ebb61b3a",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T23:27:36Z",
+      "resolved": {
+        "title": "�ber die Gleichverteilung von Zahlen mod. Eins",
+        "authors": [
+          "Weyl, Hermann"
+        ],
+        "year": 1916,
+        "container": "Mathematische Annalen"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1007/bf01608978": {
       "canonical_key": "doi:10.1007/bf01608978",
       "kind": "doi",
@@ -2573,6 +2672,33 @@
         ],
         "year": 1925,
         "container": "Zeitschrift für Physik"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1007/bf03019651": {
+      "canonical_key": "doi:10.1007/bf03019651",
+      "kind": "doi",
+      "identifier": "10.1007/bf03019651",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Borel1909"
+      ],
+      "files": [],
+      "source_sha256": "4b89846fb209dfd796e4e9bba044f096ee96db5c4d4eef41e58429f4c080d253",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T23:27:36Z",
+      "resolved": {
+        "title": "Les probabilités dénombrables et leurs applications arithmétiques",
+        "authors": [
+          "Émile Borel, M."
+        ],
+        "year": 1909,
+        "container": "Rendiconti del Circolo Matematico di Palermo"
       },
       "semantic_match": true,
       "notes": ""
@@ -3009,11 +3135,11 @@
       "source_sha256": "67a211792a352a4b2de13c57cacc543ffc8d766c6708aa2d9154e7f537efc0a5",
       "status": "not_found",
       "retracted": false,
-      "provider": "crossref",
-      "checked_at_utc": "2026-12-14T10:27:30Z",
+      "provider": "crossref+datacite",
+      "checked_at_utc": "2026-12-14T23:45:37Z",
       "resolved": null,
       "semantic_match": false,
-      "notes": "HTTP 404 from Crossref"
+      "notes": "HTTP 404 from Crossref & DataCite"
     },
     "doi:10.1016/j.adt.2010.05.001": {
       "canonical_key": "doi:10.1016/j.adt.2010.05.001",
@@ -3316,6 +3442,34 @@
           "Solomonoff, R.J."
         ],
         "year": 1964,
+        "container": "Information and Control"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1016/s0019-9958(66)80018-9": {
+      "canonical_key": "doi:10.1016/s0019-9958(66)80018-9",
+      "kind": "doi",
+      "identifier": "10.1016/s0019-9958(66)80018-9",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "MartinLof1966"
+      ],
+      "files": [],
+      "source_sha256": "48692031a48f8f78f67cda46bfd965d16bfbbefa1ec2d7236a69c90671ae77f1",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T23:27:36Z",
+      "resolved": {
+        "title": "The definition of random sequences",
+        "authors": [
+          "Martin-Löf, Per"
+        ],
+        "year": 1966,
         "container": "Information and Control"
       },
       "semantic_match": true,
@@ -5145,6 +5299,33 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.1080/00207166808803030": {
+      "canonical_key": "doi:10.1080/00207166808803030",
+      "kind": "doi",
+      "identifier": "10.1080/00207166808803030",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Kolmogorov1965"
+      ],
+      "files": [],
+      "source_sha256": "c52275b3c1691b9e8955d32a6476fd1b3fe39d0641253ff6b620b62abc1f94c2",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T23:27:36Z",
+      "resolved": {
+        "title": "Three approaches to the quantitative definition of information\n                    <sup>*</sup>",
+        "authors": [
+          "Kolmogorov, A. N."
+        ],
+        "year": 1968,
+        "container": "International Journal of Computer Mathematics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1080/09500349414552221": {
       "canonical_key": "doi:10.1080/09500349414552221",
       "kind": "doi",
@@ -5169,6 +5350,64 @@
         ],
         "year": 1994,
         "container": "Journal of Modern Optics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1080/10586458.2001.10504441": {
+      "canonical_key": "doi:10.1080/10586458.2001.10504441",
+      "kind": "doi",
+      "identifier": "10.1080/10586458.2001.10504441",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "BaileyCrandall2001"
+      ],
+      "files": [],
+      "source_sha256": "e3d792f27d047254a4e20be4358caf6bb5962e1311fb8432c0ebbf36d7eb7dbb",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T23:27:36Z",
+      "resolved": {
+        "title": "On the Random Character of Fundamental Constant Expansions",
+        "authors": [
+          "Bailey, David H.",
+          "Crandall, Richard E."
+        ],
+        "year": 2001,
+        "container": "Experimental Mathematics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1080/10586458.2002.10504704": {
+      "canonical_key": "doi:10.1080/10586458.2002.10504704",
+      "kind": "doi",
+      "identifier": "10.1080/10586458.2002.10504704",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "BaileyCrandall2002"
+      ],
+      "files": [],
+      "source_sha256": "e5228abf2ae1daf44b8eddac3f3b15d3032eadfdfc384f5913d4577ff528bc19",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T23:27:36Z",
+      "resolved": {
+        "title": "Random Generators and Normal Numbers",
+        "authors": [
+          "Bailey, David H.",
+          "Crandall, Richard E."
+        ],
+        "year": 2002,
+        "container": "Experimental Mathematics"
       },
       "semantic_match": true,
       "notes": ""
@@ -5646,6 +5885,36 @@
         ],
         "year": 2007,
         "container": "Journal of Statistical Mechanics: Theory and Experiment"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1090/s0025-5718-97-00856-9": {
+      "canonical_key": "doi:10.1090/s0025-5718-97-00856-9",
+      "kind": "doi",
+      "identifier": "10.1090/s0025-5718-97-00856-9",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "BBP1997"
+      ],
+      "files": [],
+      "source_sha256": "3dfb99a10b492d2f4b03c2cb6221225c238c532cf0470653ec8b0fde2b0f59d9",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T23:27:36Z",
+      "resolved": {
+        "title": "On the rapid computation of various polylogarithmic constants",
+        "authors": [
+          "Bailey, David",
+          "Borwein, Peter",
+          "Plouffe, Simon"
+        ],
+        "year": 1997,
+        "container": "Mathematics of Computation"
       },
       "semantic_match": true,
       "notes": ""
@@ -7793,6 +8062,35 @@
       "semantic_match": true,
       "notes": "validation_only_doi"
     },
+    "doi:10.1103/physrevlett.132.221601": {
+      "canonical_key": "doi:10.1103/physrevlett.132.221601",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.132.221601",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "SahaSinha2024"
+      ],
+      "files": [],
+      "source_sha256": "51e0aaa03ea5064a9329e5c1adae93cab74a8a08b33cd8de5b7175ed191eb4ba",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T23:27:36Z",
+      "resolved": {
+        "title": "Field Theory Expansions of String Theory Amplitudes",
+        "authors": [
+          "Saha, Arnab Priya",
+          "Sinha, Aninda"
+        ],
+        "year": 2024,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1103/physrevlett.132.261902": {
       "canonical_key": "doi:10.1103/physrevlett.132.261902",
       "kind": "doi",
@@ -8849,6 +9147,33 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1112/jlms/s1-8.4.254": {
+      "canonical_key": "doi:10.1112/jlms/s1-8.4.254",
+      "kind": "doi",
+      "identifier": "10.1112/jlms/s1-8.4.254",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Champernowne1933"
+      ],
+      "files": [],
+      "source_sha256": "09d67a56cdf30fb540ea2e6a8d8e4473b1a96e9fe60dbd8d9a45d58e2911483a",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T23:27:36Z",
+      "resolved": {
+        "title": "The Construction of Decimals Normal in the Scale of Ten",
+        "authors": [
+          "Champernowne, D. G."
+        ],
+        "year": 1933,
+        "container": "Journal of the London Mathematical Society"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1112/plms/s2-42.1.230": {
       "canonical_key": "doi:10.1112/plms/s2-42.1.230",
       "kind": "doi",
@@ -9629,11 +9954,11 @@
       "source_sha256": "efa7ac429c250d6567a508b5ec18d596559bf583a41a057ce559c66009ae3b12",
       "status": "not_found",
       "retracted": false,
-      "provider": "crossref",
-      "checked_at_utc": "2026-12-14T10:27:30Z",
+      "provider": "crossref+datacite",
+      "checked_at_utc": "2026-12-14T23:45:37Z",
       "resolved": null,
       "semantic_match": false,
-      "notes": "HTTP 404 from Crossref"
+      "notes": "HTTP 404 from Crossref & DataCite"
     },
     "doi:10.1201/9781315275826": {
       "canonical_key": "doi:10.1201/9781315275826",
@@ -9920,6 +10245,34 @@
         ],
         "year": 2017,
         "container": "AI Magazine"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.2140/moscow.2020.9.407": {
+      "canonical_key": "doi:10.2140/moscow.2020.9.407",
+      "kind": "doi",
+      "identifier": "10.2140/moscow.2020.9.407",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "ZeilbergerZudilin2020"
+      ],
+      "files": [],
+      "source_sha256": "712a4825063af7025801c5e079a1c81c58d47f328484f223b561ea655c6acdc4",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T23:27:36Z",
+      "resolved": {
+        "title": "The irrationality measure of π is at most\n7.103205334137…",
+        "authors": [
+          "Zeilberger, Doron",
+          "Zudilin, Wadim"
+        ],
+        "year": 2020,
+        "container": "Moscow Journal of Combinatorics and Number Theory"
       },
       "semantic_match": true,
       "notes": ""
@@ -10397,6 +10750,34 @@
         ],
         "year": 2017,
         "container": "Annals of Mathematics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.4064/aa-22-3-277-286": {
+      "canonical_key": "doi:10.4064/aa-22-3-277-286",
+      "kind": "doi",
+      "identifier": "10.4064/aa-22-3-277-286",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Stoneham1973"
+      ],
+      "files": [],
+      "source_sha256": "9eb8e7bf26a05efeeae18aef063aaeae1eb3c919747ea5656458b53869306e35",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-14T23:27:36Z",
+      "resolved": {
+        "title": "On absolute (j, ε)-normality in the rational fractions with applications to normal numbers",
+        "authors": [
+          "Stoneham, R."
+        ],
+        "year": 1973,
+        "container": "Acta Arithmetica"
       },
       "semantic_match": true,
       "notes": ""
@@ -11326,6 +11707,34 @@
       "semantic_match": true,
       "notes": "Open-source Lean 4 Bochner-Minlos repository"
     },
+    "manual:ErdosTuran1948": {
+      "canonical_key": "manual:ErdosTuran1948",
+      "kind": "manual",
+      "identifier": "ErdosTuran1948",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "ErdosTuran1948"
+      ],
+      "files": [],
+      "source_sha256": "092c1a7e136ec2bbe10f5dc930b51d6d9b5864f56570fd4e9a1f8e4cf3367972",
+      "status": "manual_primary_source",
+      "retracted": false,
+      "provider": "manual_exemption",
+      "checked_at_utc": "2026-12-14T23:27:36Z",
+      "resolved": {
+        "title": "On a problem in the theory of uniform distribution. I",
+        "authors": [
+          "Erdos, Paul and Turan, Pal"
+        ],
+        "year": 1948,
+        "container": "Indagationes Mathematicae"
+      },
+      "semantic_match": true,
+      "notes": "Indagationes Mathematicae 10, 370-378 (1948, pre-DOI primary source for Erdos-Turan discrepancy inequality)"
+    },
     "manual:Folland2008": {
       "canonical_key": "manual:Folland2008",
       "kind": "manual",
@@ -11434,6 +11843,33 @@
       "semantic_match": true,
       "notes": "MIT M.S. thesis (1949, pre-DOI primary source for Kraft's inequality)"
     },
+    "manual:KuipersNiederreiter1974": {
+      "canonical_key": "manual:KuipersNiederreiter1974",
+      "kind": "manual",
+      "identifier": "KuipersNiederreiter1974",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "KuipersNiederreiter1974"
+      ],
+      "files": [],
+      "source_sha256": "8e3feba2d20c941f2ea7869ca363b8276506f8ef52835a3d3dd10baed132190f",
+      "status": "manual_primary_source",
+      "retracted": false,
+      "provider": "manual_exemption",
+      "checked_at_utc": "2026-12-14T23:27:36Z",
+      "resolved": {
+        "title": "Uniform Distribution of Sequences",
+        "authors": [
+          "Kuipers, L. and Niederreiter, H."
+        ],
+        "year": 1974,
+        "container": "Wiley-Interscience"
+      },
+      "semantic_match": true,
+      "notes": "Wiley-Interscience monograph (1974, pre-DOI standard treatise on uniform distribution of sequences)"
+    },
     "manual:Mathlib4": {
       "canonical_key": "manual:Mathlib4",
       "kind": "manual",
@@ -11493,6 +11929,7 @@
       "kind": "manual",
       "identifier": "OpenAIMath2026",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -11569,6 +12006,34 @@
       },
       "semantic_match": true,
       "notes": "Open-source Lean 4 complex analysis repository"
+    },
+    "manual:PyateckiiShapiro1951": {
+      "canonical_key": "manual:PyateckiiShapiro1951",
+      "kind": "manual",
+      "identifier": "PyateckiiShapiro1951",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "PyateckiiShapiro1951"
+      ],
+      "files": [],
+      "source_sha256": "01852b3df8be257b0bea25a087b5288474a1a30dec55992123351cb60d4b9d86",
+      "status": "manual_primary_source",
+      "retracted": false,
+      "provider": "manual_exemption",
+      "checked_at_utc": "2026-12-14T23:27:36Z",
+      "resolved": {
+        "title": "On the laws of distribution of the fractional parts of an exponential function",
+        "authors": [
+          "Pyateckii-Shapiro, I. I."
+        ],
+        "year": 1951,
+        "container": "Izvestiya Akademii Nauk SSSR Ser. Mat."
+      },
+      "semantic_match": true,
+      "notes": "Izvestiya Akademii Nauk SSSR Ser. Mat. 15, 47-52 (1951, pre-DOI primary source for Hot-Spot normality criterion)"
     },
     "manual:StacksProject": {
       "canonical_key": "manual:StacksProject",
@@ -11731,6 +12196,34 @@
       },
       "semantic_match": true,
       "notes": "Classic 1939 monograph (Gauthier-Villars, pre-DOI primary source for Ville's inequality)"
+    },
+    "manual:Wall1949": {
+      "canonical_key": "manual:Wall1949",
+      "kind": "manual",
+      "identifier": "Wall1949",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Wall1949"
+      ],
+      "files": [],
+      "source_sha256": "af9304e1b1b9985b214ef38e4a3cb8ed10fd9c11344895538c5672ead5bf50f7",
+      "status": "manual_primary_source",
+      "retracted": false,
+      "provider": "manual_exemption",
+      "checked_at_utc": "2026-12-14T23:27:36Z",
+      "resolved": {
+        "title": "Normal Numbers",
+        "authors": [
+          "Wall, Donald D."
+        ],
+        "year": 1949,
+        "container": ""
+      },
+      "semantic_match": true,
+      "notes": "UC Berkeley Ph.D. thesis (1949, pre-DOI primary source for Wall's equivalence of Borel normality and equidistribution)"
     },
     "manual:Wheeler1990": {
       "canonical_key": "manual:Wheeler1990",

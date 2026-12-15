@@ -28,6 +28,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 | ID / Date | Grade · Conf | Primary Ratio | Document |
 | :--- | :---: | :---: | :--- |
+| 2026-12-14 | Monograph | 177 Thms · 15 Wasm + `nanoda_lib` | [The $\pi$ Lab: Independent Rust Kernel Verification of $\mu(\pi) = 2$, String-Amplitude Series, Epistemic Anti-Vacuity Auditing, and Obstruction Cartography of the Borel Normality Barrier](research/2026-12-14_pi_lab_campaign_monograph.md) |
 | `DR-20261214-6434` (2026-12-14) | `A` · 95% | 95% (35/37) | [Strogatz's 7 RH Perspectives, Arithmetic Tensor Geometry & PhysProof Execution Blueprint](research/DR-20261214-6434_rh_quantum_chaos_atg_physproof.md) |
 | 2026-12-14 | Monograph | 10M Verified + OEIS | [Going Deep on $\pi$: 255,000 Live In-Context Digits, a 10-Million-Digit Spectral & Dynamical Scan, and the 4-Tier Theory of Decidability](research/2026-12-14_pi_deep_analysis_dossier.md) |
 | `DR-20261214-CE6C` (2026-12-14) | `A` · 93% | 90% (95% w/ Crossref/arXiv) | [PhysProof Empirical Grounding: 5 Colab GPU Campaigns, 4 Measure Bridges & `#lab` v2](research/DR-20261214-CE6C_colab_gpu_empirical_bridges_and_lab_v2.md) |

@@ -50,7 +50,9 @@ import PhysProof.NumberTheory.Pi.BorelNormality
 import PhysProof.NumberTheory.Pi.BaileyCrandall
 import PhysProof.NumberTheory.Pi.SahaSinhaSeries
 import PhysProof.NumberTheory.Pi.DigitDecidability
+import PhysProof.NumberTheory.Pi.HotSpotPolylog
 import PhysProof.NumberTheory.Pi.HypothesisABarrier
+import PhysProof.NumberTheory.Pi.NormalWitness
 import PhysProof.NumberTheory.Pi.PiExponentBridge
 
 /-! Permanent `PP-XXXX` Tag Registry — Assigns unique `PP-XXXX` tags, `@[phys_tier]` purity pins, `@[lit_ref]` citations, and `0F5X` premise witnesses. -/
@@ -459,34 +461,87 @@ add_to_phys_tier kernel_pure "bootstrap" PhysProof.Metatheory.TheoremIsoHash.pis
 add_to_lit_ref ARXIV "2611.29603" "8-rule R iso hash" PhysProof.Metatheory.TheoremIsoHash.pisoHash_commBin_comm
 
 add_to_phys_tag "PP-0162" "Wall Borel normality" PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
-add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
+add_to_lit_ref BIB "Wall1949" "Base-b normality iff eqd" PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
 
 add_to_phys_tag "PP-0163" "Erdos-Turan disc" PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
-add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
+add_to_lit_ref BIB "ErdosTuran1948" "Quantitative discrepancy" PhysProof.NumberTheory.Pi.intervalDiscrepancy_le_erdosTuran
 
 add_to_phys_tag "PP-0164" "BBP base-16 pi" PhysProof.NumberTheory.Pi.bbp_pi_identity
-add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.bbp_pi_identity
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.bbp_pi_identity
+add_to_lit_ref DOI "10.1090/S0025-5718-97-00856-9" "BBP hex formula for pi" PhysProof.NumberTheory.Pi.bbp_pi_identity
 
 add_to_phys_tag "PP-0165" "Bailey-Crandall red" PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2
-add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2
+add_to_lit_ref DOI "10.1080/10586458.2001.10504441" "BBP orbit to normality" PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2
 
 add_to_phys_tag "PP-0166" "Saha-Sinha pi series" PhysProof.NumberTheory.Pi.sahaSinha_tsum_eq_pi
-add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.sahaSinha_tsum_eq_pi
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.sahaSinha_tsum_eq_pi
+add_to_lit_ref DOI "10.1103/PhysRevLett.132.221601" "String amplitude pi sum" PhysProof.NumberTheory.Pi.sahaSinha_tsum_eq_pi
 
 add_to_phys_tag "PP-0167" "TMD defeat O(M*n)" PhysProof.NumberTheory.Pi.tableMakersDilemma_defeat
-add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.tableMakersDilemma_defeat
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.tableMakersDilemma_defeat
 
 add_to_phys_tag "PP-0168" "Pi ML-Kolmogorov dual" PhysProof.NumberTheory.Pi.pi_algorithmic_randomness_duality
-add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.pi_algorithmic_randomness_duality
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.pi_algorithmic_randomness_duality
+add_to_lit_ref DOI "10.1016/S0019-9958(66)80018-9" "Martin-Lof randomness" PhysProof.NumberTheory.Pi.pi_algorithmic_randomness_duality
 
 add_to_phys_tag "PP-0169" "Hyp A barrier" PhysProof.NumberTheory.Pi.HypothesisABarrier.decay_and_irrationality_insufficient_for_hypothesisA
-add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.HypothesisABarrier.decay_and_irrationality_insufficient_for_hypothesisA
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.HypothesisABarrier.decay_and_irrationality_insufficient_for_hypothesisA
+add_to_lit_ref DOI "10.1080/10586458.2001.10504441" "Hypothesis A obstruction" PhysProof.NumberTheory.Pi.HypothesisABarrier.decay_and_irrationality_insufficient_for_hypothesisA
 
-add_to_phys_tag "PP-0170" "Pi mu=2 & Flint-Hills" PhysProof.NumberTheory.Pi.pi_irrationality_measure_exact
-add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.pi_irrationality_measure_exact
+add_to_phys_tag "PP-0170" "Pi mu=2 exact" PhysProof.NumberTheory.Pi.pi_irrationality_measure_exact
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.pi_irrationality_measure_exact
+add_to_lit_ref BIB "OpenAIMath2026" "Exact mu(pi)=2 proof" PhysProof.NumberTheory.Pi.pi_irrationality_measure_exact
 
 add_to_phys_tag "PP-0171" "Optimal O(N^-1+eta)" PhysProof.NumberTheory.Pi.pi_intervalDiscrepancy_optimal_decay
-add_to_phys_tier kernel_pure "analysis" PhysProof.NumberTheory.Pi.pi_intervalDiscrepancy_optimal_decay
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.pi_intervalDiscrepancy_optimal_decay
+add_to_lit_ref BIB "OpenAIMath2026" "Optimal Weyl decay" PhysProof.NumberTheory.Pi.pi_intervalDiscrepancy_optimal_decay
+
+add_to_phys_tag "PP-0172" "Flint-Hills conv" PhysProof.NumberTheory.Pi.flint_hills_summable
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.flint_hills_summable
+add_to_lit_ref ARXIV "1104.5100" "Flint Hills convergence" PhysProof.NumberTheory.Pi.flint_hills_summable
+add_to_lit_ref BIB "OpenAIMath2026" "Unconditional mu(pi)=2" PhysProof.NumberTheory.Pi.flint_hills_summable
+
+add_to_phys_tag "PP-0173" "Stoneham normal" PhysProof.NumberTheory.Pi.isBorelNormal_stoneham
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.isBorelNormal_stoneham
+add_to_lit_ref DOI "10.4064/aa-22-3-277-286" "Stoneham normal family" PhysProof.NumberTheory.Pi.isBorelNormal_stoneham
+add_to_lit_ref DOI "10.1080/10586458.2002.10504704" "Bailey-Crandall coprime" PhysProof.NumberTheory.Pi.isBorelNormal_stoneham
+
+add_to_phys_tag "PP-0174" "Normal not ML-rand" PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_witness
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_witness
+add_to_lit_ref DOI "10.4064/aa-22-3-277-286" "Stoneham alpha_{2,3}" PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_witness
+add_to_lit_ref DOI "10.1016/S0019-9958(66)80018-9" "Strict ML separation" PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_witness
+
+add_to_phys_tag "PP-0175" "Hot-Spot lemma" PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity
+add_to_lit_ref BIB "PyateckiiShapiro1951" "Hot-Spot normality iff" PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity
+add_to_lit_ref DOI "10.1080/10586458.2002.10504704" "Bailey-Crandall Thm 2" PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity
+
+add_to_phys_tag "PP-0176" "BBP base-16 pi^2" PhysProof.NumberTheory.Pi.bbp_pi_sq_identity
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.bbp_pi_sq_identity
+add_to_lit_ref DOI "10.1090/S0025-5718-97-00856-9" "Degree-2 BBP pi^2" PhysProof.NumberTheory.Pi.bbp_pi_sq_identity
+
+add_to_phys_tag "PP-0177" "BBP base-2 log 2" PhysProof.NumberTheory.Pi.bbp_log_two_identity
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.bbp_log_two_identity
+add_to_lit_ref DOI "10.1090/S0025-5718-97-00856-9" "Base-2 BBP log 2" PhysProof.NumberTheory.Pi.bbp_log_two_identity
+
+add_to_phys_tag "PP-0178" "Irrational log 2" PhysProof.NumberTheory.Pi.irrational_log_two
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.irrational_log_two
+add_to_lit_ref DOI "10.1080/10586458.2001.10504441" "Unconditional log 2 irr" PhysProof.NumberTheory.Pi.irrational_log_two
+
+add_to_phys_tag "PP-0179" "pi^2 orbit -> norm" PhysProof.NumberTheory.Pi.piSqOrbit_equidistributed_iff_borelNormal_16
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.piSqOrbit_equidistributed_iff_borelNormal_16
+add_to_lit_ref DOI "10.1080/10586458.2001.10504441" "pi^2 orbit equivalence" PhysProof.NumberTheory.Pi.piSqOrbit_equidistributed_iff_borelNormal_16
+
+add_to_phys_tag "PP-0180" "Hot-Spot barrier" PhysProof.NumberTheory.Pi.decay_and_irrationality_insufficient_for_hotSpot
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.decay_and_irrationality_insufficient_for_hotSpot
+add_to_lit_ref BIB "PyateckiiShapiro1951" "Hot-Spot blowup barrier" PhysProof.NumberTheory.Pi.decay_and_irrationality_insufficient_for_hotSpot
+
+add_to_phys_tag "PP-0181" "Poly-shift excl" PhysProof.NumberTheory.Pi.baileyCrandallOrbit_polyShift_ratPerturb_not_tendsto_finite_set
+add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.baileyCrandallOrbit_polyShift_ratPerturb_not_tendsto_finite_set
+add_to_lit_ref DOI "10.1080/10586458.2001.10504441" "No poly-shift attractor" PhysProof.NumberTheory.Pi.baileyCrandallOrbit_polyShift_ratPerturb_not_tendsto_finite_set
 
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
@@ -884,6 +939,17 @@ register_nontrivial_witness
   PhysProof.TagRegistry.idComplex_apply_one_ne_zero
   "1D identity operator on C is Hilbert-Schmidt with id(1) = 1 != 0"
 
+theorem natMulPi_step_ne_zero :
+    (fun n : ℕ => (n : ℝ) * Real.pi) 1 ≠ 0 := by
+  simp [Real.pi_ne_zero]
+
+register_nontrivial_witness
+  Real.IsEquidistributedModOne
+  PhysProof.NumberTheory.Pi.isEquidistributedModOne_nat_mul_pi
+  PhysProof.TagRegistry.natMulPi_step_ne_zero
+  "Weyl sequence n*pi is equidistributed mod 1 with 1*pi = pi != 0"
+
+assert_pure_kernel natMulPi_step_ne_zero
 assert_pure_kernel wcMac61_forgery_distinct_inputs
 assert_pure_kernel idComplex_isHilbertSchmidt
 assert_pure_kernel idComplex_apply_one_ne_zero
@@ -949,5 +1015,17 @@ assert_premises_not_refutable PhysProof.Validation.RawData.BellBridge.hensen2015
 assert_premises_not_refutable PhysProof.NeuralControl.SDPCrown.sdpCrown_ball_lb
 assert_premises_not_refutable PhysProof.Foundations.QuantumCrypto.authenticated_pa_composable_security
 assert_premises_not_refutable PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
+assert_premises_not_refutable PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
+assert_premises_not_refutable PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2
+assert_premises_not_refutable PhysProof.NumberTheory.Pi.sahaSinha_tsum_eq_pi
+assert_premises_not_refutable PhysProof.NumberTheory.Pi.pi_algorithmic_randomness_duality
+assert_premises_not_refutable PhysProof.NumberTheory.Pi.HypothesisABarrier.decay_and_irrationality_insufficient_for_hypothesisA
+assert_premises_not_refutable PhysProof.NumberTheory.Pi.pi_irrationality_measure_exact
+assert_premises_not_refutable PhysProof.NumberTheory.Pi.flint_hills_summable
+assert_premises_not_refutable PhysProof.NumberTheory.Pi.pi_intervalDiscrepancy_optimal_decay
+assert_premises_not_refutable PhysProof.NumberTheory.Pi.isBorelNormal_stoneham
+assert_premises_not_refutable PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_witness
+assert_premises_not_refutable PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity
+assert_premises_not_refutable PhysProof.NumberTheory.Pi.bbp_pi_sq_identity
 
 end PhysProof.TagRegistry

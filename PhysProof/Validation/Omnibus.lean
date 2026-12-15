@@ -98,11 +98,19 @@ import PhysProof.Validation.SolarComputeTest
 import PhysProof.Validation.StacksLabelFidelityTest
 import PhysProof.Validation.UltimateLaptopTest
 import PhysProof.Validation.VericodingTest
+import PhysProof.NumberTheory.Pi.BaileyCrandall
+import PhysProof.NumberTheory.Pi.BorelNormality
+import PhysProof.NumberTheory.Pi.DigitDecidability
+import PhysProof.NumberTheory.Pi.HotSpotPolylog
+import PhysProof.NumberTheory.Pi.HypothesisABarrier
+import PhysProof.NumberTheory.Pi.NormalWitness
+import PhysProof.NumberTheory.Pi.PiExponentBridge
+import PhysProof.NumberTheory.Pi.SahaSinhaSeries
 import Lean.Elab.Command
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Validation Omnibus — Aggregates all 261 prior-regime-checked predictions and raw discharges. -/
+/-! Validation Omnibus — Aggregates all 261 predictions, raw discharges, and the pi Lab pillar. -/
 
 set_option linter.style.longLine false
 
@@ -1478,5 +1486,76 @@ elab "assert_raw_omnibus_complete" : command => do
 assert_raw_omnibus_complete
 
 end OmnibusCompletenessGate
+
+theorem pi_lab_pillar_omnibus :
+    (sSup {ν : ℝ | 0 < ν ∧
+      Set.Infinite {r : ℚ | 2 ≤ r.den ∧ 0 < |Real.pi - (r : ℝ)| ∧
+        |Real.pi - (r : ℝ)| < (r.den : ℝ) ^ (-ν)}} = 2) ∧
+    Summable (fun n : ℕ =>
+      1 / (((n + 1 : ℕ) : ℝ) ^ 3 * Real.sin (n + 1 : ℕ) ^ 2)) ∧
+    (∀ {η : ℝ}, 0 < η → ∃ A : ℝ, 0 < A ∧
+      ∀ {a b : ℝ}, 0 ≤ a → a < b → b ≤ 1 → ∀ {N : ℕ}, 1 ≤ N →
+        PhysProof.NumberTheory.Pi.intervalDiscrepancy
+          (fun n : ℕ => (n : ℝ) * Real.pi) a b N ≤
+          A * (N : ℝ) ^ (-(1 - η))) ∧
+    (∀ {b : ℕ}, 2 ≤ b → ∀ α : ℝ,
+      PhysProof.NumberTheory.Pi.IsBorelNormal b α ↔
+        Real.IsEquidistributedModOne (fun n : ℕ => (b : ℝ) ^ n * α)) ∧
+    (∀ (lam : ℝ), 0 < lam →
+      4 + ∑' n : ℕ, PhysProof.NumberTheory.Pi.origTerm lam (n + 1) = Real.pi) ∧
+    (Real.IsEquidistributedModOne PhysProof.NumberTheory.Pi.baileyCrandallOrbit →
+      PhysProof.NumberTheory.Pi.IsBorelNormal 2 Real.pi) ∧
+    (Computable PhysProof.NumberTheory.Pi.piBinarySeq ∧
+      ¬ PhysProof.NumberTheory.Pi.ComputableMLRandom
+        PhysProof.NumberTheory.Pi.piBinarySeq) ∧
+    (∀ b c : ℕ, 2 ≤ b → 2 ≤ c → Nat.Coprime b c →
+      PhysProof.NumberTheory.Pi.IsBorelNormal b
+        (PhysProof.NumberTheory.Pi.stoneham b c)) ∧
+    (∃ α : ℝ, Irrational α ∧ PhysProof.NumberTheory.Pi.IsBorelNormal 2 α ∧
+      Computable (fun n =>
+        decide (PhysProof.NumberTheory.Pi.baseDigit 2 α n = 1)) ∧
+      ¬ PhysProof.NumberTheory.Pi.ComputableMLRandom (fun n =>
+        decide (PhysProof.NumberTheory.Pi.baseDigit 2 α n = 1))) ∧
+    (∀ b : ℕ, 2 ≤ b → ∀ α : ℝ,
+      PhysProof.NumberTheory.Pi.IsBorelNormal b α ↔
+        ∃ C : ℝ, 0 < C ∧
+          PhysProof.NumberTheory.Pi.HasBoundedCylinderDensity b α C) ∧
+    Irrational (Real.log 2) ∧
+    (Real.pi ^ 2 =
+      ∑' k : ℕ, (16 : ℝ) ^ (-(k : ℤ)) *
+        (16 / (8 * (k : ℝ) + 1) ^ 2 - 16 / (8 * (k : ℝ) + 2) ^ 2 -
+          8 / (8 * (k : ℝ) + 3) ^ 2 - 16 / (8 * (k : ℝ) + 4) ^ 2 -
+          4 / (8 * (k : ℝ) + 5) ^ 2 - 4 / (8 * (k : ℝ) + 6) ^ 2 +
+          2 / (8 * (k : ℝ) + 7) ^ 2)) ∧
+    (∃ (α : ℝ) (ρ y : ℕ → ℝ),
+      Irrational α ∧
+      y 0 = 0 ∧
+      (∀ n, y (n + 1) = Int.fract (16 * y n + ρ (n + 1))) ∧
+      (∀ n, 1 ≤ n → 0 < ρ n ∧
+        ρ n < PhysProof.NumberTheory.Pi.HypothesisABarrier.baileyCrandallR n) ∧
+      (∀ n, Real.distInt (y (n + 1) - (16 : ℝ) ^ n * α) <
+        1 / (64 * ((n + 1 : ℕ) : ℝ) ^ 2)) ∧
+      (∀ (F : Finset ℝ) (hF : F.Nonempty),
+        ¬ Filter.Tendsto
+          (fun n : ℕ ↦ F.inf' hF fun c ↦ Real.distInt (y n - c))
+          Filter.atTop (nhds 0)) ∧
+      ¬ Real.IsEquidistributedModOne y) :=
+  ⟨PhysProof.NumberTheory.Pi.pi_irrationality_measure_exact,
+    PhysProof.NumberTheory.Pi.flint_hills_summable,
+    fun hη => PhysProof.NumberTheory.Pi.pi_intervalDiscrepancy_optimal_decay hη,
+    fun hb α => PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow hb α,
+    PhysProof.NumberTheory.Pi.sahaSinha_tsum_eq_pi,
+    PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2,
+    ⟨PhysProof.NumberTheory.Pi.pi_algorithmic_randomness_duality.2.2.2.1,
+      PhysProof.NumberTheory.Pi.pi_algorithmic_randomness_duality.2.2.1⟩,
+    PhysProof.NumberTheory.Pi.isBorelNormal_stoneham,
+    PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_witness,
+    PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity,
+    PhysProof.NumberTheory.Pi.irrational_log_two,
+    PhysProof.NumberTheory.Pi.bbp_pi_sq_identity,
+    PhysProof.NumberTheory.Pi.HypothesisABarrier.decay_and_irrationality_insufficient_for_hypothesisA⟩
+
+assert_no_sorry pi_lab_pillar_omnibus
+assert_pure_kernel pi_lab_pillar_omnibus
 
 end PhysProof

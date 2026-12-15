@@ -248,7 +248,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness in PhysProof
 
 /--
-error: -- Found 28 errors in 66058 declarations (plus 52030 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 28 errors in 66224 declarations (plus 52399 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -993,10 +993,42 @@ assert_pure_kernel PhysProof.NumberTheory.Pi.pi_intervalDiscrepancy_optimal_deca
 assert_pure_kernel PhysProof.NumberTheory.Pi.pi_tableMakersDilemma_defeat_linear
 assert_pure_kernel PhysProof.NumberTheory.Pi.pi_totalBaseDigit_unconditional
 assert_pure_kernel PhysProof.NumberTheory.Pi.pi_rung2_unconditional_package
+assert_pure_kernel PhysProof.NumberTheory.Pi.summable_stoneham
+assert_pure_kernel PhysProof.NumberTheory.Pi.stoneham_pos
+assert_pure_kernel PhysProof.NumberTheory.Pi.stoneham_lt_one
+assert_pure_kernel PhysProof.NumberTheory.Pi.irrational_stoneham
+assert_pure_kernel PhysProof.NumberTheory.Pi.isBorelNormal_stoneham
+assert_pure_kernel PhysProof.NumberTheory.Pi.isBorelNormal_stoneham_two_three
+assert_pure_kernel PhysProof.NumberTheory.Pi.isBorelNormal_stoneham_ten_three
+assert_pure_kernel PhysProof.NumberTheory.Pi.isBorelNormal_stoneham_sixteen_three
+assert_pure_kernel PhysProof.NumberTheory.Pi.exists_isBorelNormal
+assert_pure_kernel PhysProof.NumberTheory.Pi.stoneham_two_three_binarySeq_computable
+assert_pure_kernel PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_witness
+assert_pure_kernel PhysProof.NumberTheory.Pi.hasBoundedCylinderDensity_iff_hasBoundedIntervalDensity
+assert_pure_kernel PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity
+assert_pure_kernel PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedIntervalDensity
+assert_pure_kernel PhysProof.NumberTheory.Pi.bbp_log_two_identity
+assert_pure_kernel PhysProof.NumberTheory.Pi.logTwoOrbit_equidistributed_iff_borelNormal_2
+assert_pure_kernel PhysProof.NumberTheory.Pi.irrational_log_two
+assert_pure_kernel PhysProof.NumberTheory.Pi.logTwoOrbit_not_tendsto_finite_set
+assert_pure_kernel PhysProof.NumberTheory.Pi.bbp_pi_sq_identity
+assert_pure_kernel PhysProof.NumberTheory.Pi.abs_piSqTail_le
+assert_pure_kernel PhysProof.NumberTheory.Pi.piSqOrbit_weyl_sum_diff_le
+assert_pure_kernel PhysProof.NumberTheory.Pi.piSqOrbit_equidistributed_iff_borelNormal_16
+assert_pure_kernel PhysProof.NumberTheory.Pi.piSqOrbit_equidistributed_implies_borelNormal_2
+assert_pure_kernel PhysProof.NumberTheory.Pi.barrierAlpha_allZero_density_tendsto_one
+assert_pure_kernel PhysProof.NumberTheory.Pi.barrierAlpha_cylinderDensity_blowup
+assert_pure_kernel PhysProof.NumberTheory.Pi.barrierAlpha_not_isBorelNormal_16
+assert_pure_kernel PhysProof.NumberTheory.Pi.barrierAlpha_fails_hotSpot
+assert_pure_kernel PhysProof.NumberTheory.Pi.decay_and_irrationality_insufficient_for_hotSpot
+assert_pure_kernel PhysProof.NumberTheory.Pi.baileyCrandallOrbit_polyShift_ratPerturb_not_tendsto_finite_set
+assert_pure_kernel PhysProof.NumberTheory.Pi.baileyCrandallOrbit_sub_eventually_periodic_not_tendsto_finite_set
+assert_pure_kernel PhysProof.NumberTheory.Pi.baileyCrandallOrbit_sub_pow_rat_not_tendsto_finite_set
+assert_pure_kernel PhysProof.pi_lab_pillar_omnibus
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)
-38 headlines probed: 0 refutable, 0 bumped-universe, 31/32 project premise heads witnessed
+50 headlines probed: 0 refutable, 0 bumped-universe, 32/33 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

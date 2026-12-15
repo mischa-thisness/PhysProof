@@ -673,7 +673,9 @@ import PhysProof.Mathlib.ULiftInnerProduct
 import PhysProof.NumberTheory.Pi.BaileyCrandall
 import PhysProof.NumberTheory.Pi.BorelNormality
 import PhysProof.NumberTheory.Pi.DigitDecidability
+import PhysProof.NumberTheory.Pi.HotSpotPolylog
 import PhysProof.NumberTheory.Pi.HypothesisABarrier
+import PhysProof.NumberTheory.Pi.NormalWitness
 import PhysProof.NumberTheory.Pi.PiExponentBridge
 import PhysProof.NumberTheory.Pi.SahaSinhaSeries
 import PhysProof.Physics.Classical.DiscreteMechanics.DiscreteNoether

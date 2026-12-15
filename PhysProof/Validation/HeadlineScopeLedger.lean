@@ -25,9 +25,17 @@ import PhysProof.Targets.NeuralControl.DuffingCert.Theorem
 import PhysProof.Targets.NeuralControl.SDPCrown.EllipsoidTheory
 import PhysProof.Foundations.QuantumCrypto.AuthenticatedPAComposition
 import PhysProof.Analysis.SpectralTheory.CompactFredholmBridge
+import PhysProof.NumberTheory.Pi.BaileyCrandall
+import PhysProof.NumberTheory.Pi.BorelNormality
+import PhysProof.NumberTheory.Pi.DigitDecidability
+import PhysProof.NumberTheory.Pi.HotSpotPolylog
+import PhysProof.NumberTheory.Pi.HypothesisABarrier
+import PhysProof.NumberTheory.Pi.NormalWitness
+import PhysProof.NumberTheory.Pi.PiExponentBridge
+import PhysProof.NumberTheory.Pi.SahaSinhaSeries
 import PhysProof.Validation.RawData.BellBridge
 
-/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 38 pillar headline theorems (`whole=15, clauses=4, conditional_on=1, toy_model=18`). -/
+/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 50 pillar headline theorems (`whole=27, clauses=4, conditional_on=1, toy_model=18`). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "yang-mills")
@@ -322,6 +330,90 @@ headline_scope PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alterna
   (grade := whole)
   (axioms := [])
 
+headline_scope PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
+  (pillar := "number-theory")
+  (source := "Wall (1949): a real number is Borel normal in base b >= 2 iff the sequence \
+    {b^n * alpha} is equidistributed modulo 1.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2
+  (pillar := "number-theory")
+  (source := "Bailey and Crandall (2001): equidistribution mod 1 of the BBP chaotic orbit \
+    x_{n+1} = {16 x_n + R(n+1)} implies base-2 Borel normality of pi.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.sahaSinha_tsum_eq_pi
+  (pillar := "number-theory")
+  (source := "Saha and Sinha (PRL 2024): exact parametric string-amplitude series equals pi \
+    for every positive parameter lambda > 0.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.pi_algorithmic_randomness_duality
+  (pillar := "number-theory")
+  (source := "Algorithmic randomness duality of pi: computable binary digits, O(log N) \
+    Kolmogorov compressibility, and non-Martin-Lof randomness alongside random witnesses.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.HypothesisABarrier.decay_and_irrationality_insufficient_for_hypothesisA
+  (pillar := "number-theory")
+  (source := "Hypothesis A barrier: irrational BBP-type orbit with super-exponential kick \
+    decay < R(n) failing both equidistribution and finite-set convergence.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.pi_irrationality_measure_exact
+  (pillar := "number-theory")
+  (source := "Exact irrationality measure mu(pi) = 2 via vendored 869-module proof \
+    (OpenAI Math 2026) in pure Lean 4 kernel.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.flint_hills_summable
+  (pillar := "number-theory")
+  (source := "Alekseyev (2011) and OpenAI Math (2026): unconditional convergence of the \
+    Flint Hills series sum (n^3 sin^2 n)^{-1} from mu(pi) = 2.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.pi_intervalDiscrepancy_optimal_decay
+  (pillar := "number-theory")
+  (source := "Optimal O(N^{-1+eta}) interval discrepancy decay for {n * pi} for every \
+    eta > 0 from mu(pi) = 2 and Erdos-Turan.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.isBorelNormal_stoneham
+  (pillar := "number-theory")
+  (source := "Stoneham (1973) and Bailey-Crandall (2002): full 2-parameter constructive \
+    base-b Borel normality of alpha_{b,c} for all coprime b, c >= 2.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_witness
+  (pillar := "number-theory")
+  (source := "Constructive separation of Borel normality from Martin-Lof randomness: \
+    alpha_{2,3} is irrational, base-2 normal, computable, and not ML-random.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity
+  (pillar := "number-theory")
+  (source := "Pyateckii-Shapiro (1951) and Bailey-Crandall (2002) Hot-Spot Lemma: base-b \
+    Borel normality holds iff cylinder densities are uniformly bounded by C / b^k.")
+  (grade := whole)
+  (axioms := [])
+
+headline_scope PhysProof.NumberTheory.Pi.bbp_pi_sq_identity
+  (pillar := "number-theory")
+  (source := "Bailey, Borwein, and Plouffe (1997): exact base-16 degree-2 polylogarithmic \
+    BBP series identity for pi^2.")
+  (grade := whole)
+  (axioms := [])
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -383,7 +475,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 38
+assert_headline_scope_count 50
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
