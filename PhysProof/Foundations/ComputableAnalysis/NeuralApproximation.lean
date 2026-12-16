@@ -3252,7 +3252,7 @@ where
       exact multivariate_UAT_relu_mlp_certified n k hn_ge2 f _hf K _hK hK_nt ε hε
 
 theorem neural_certified_gap_detection
-    (n : ℕ) (hn : 2 ≤ n)
+    (n : ℕ)
     (ε : ℝ) (hε : 0 < ε)
     (gap_fn : (Fin (n * n) → ℝ) → (Fin 1 → ℝ))
     (_cert : CertifiedNeuralApprox (n * n) 1 gap_fn Set.univ)

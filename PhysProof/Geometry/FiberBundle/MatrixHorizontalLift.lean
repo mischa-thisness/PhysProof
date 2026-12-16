@@ -894,9 +894,8 @@ theorem restSchedule_mapsTo {T ε : ℝ} (hε : 0 < ε) (hT : 2 * ε < T) :
           mul_le_mul_of_nonneg_left (Real.smoothTransition.le_one _) hT0.le
       _ = T := mul_one T
 
-theorem restSchedule_hasDerivAt {T ε : ℝ} (_hε : 0 < ε) (hT : 2 * ε < T) (t : ℝ) :
+theorem restSchedule_hasDerivAt {T ε : ℝ} (_hε : 0 < ε) (t : ℝ) :
     HasDerivAt (restSchedule T ε) (restScheduleDeriv T ε t) t := by
-  have hD : T - 2 * ε ≠ 0 := by intro h; linarith [sub_eq_zero.mp h]
   have hinner : HasDerivAt (fun x : ℝ => (x - ε) / (T - 2 * ε))
       (1 / (T - 2 * ε)) t := by
     simpa using ((hasDerivAt_id t).sub_const ε).div_const (T - 2 * ε)
@@ -939,7 +938,7 @@ theorem exists_restSchedule {T ε : ℝ} (hε : 0 < ε) (hT : 2 * ε < T) :
   ⟨restSchedule T ε, restScheduleDeriv T ε,
    restSchedule_zero hε hT, restSchedule_end hε hT,
    restSchedule_mapsTo hε hT,
-   fun t _ => (restSchedule_hasDerivAt hε hT t).hasDerivWithinAt,
+   fun t _ => (restSchedule_hasDerivAt hε t).hasDerivWithinAt,
    restScheduleDeriv_restsAtEnds hε hT⟩
 
 theorem exists_reparam_into_restingCoeffs (A g : ℝ → 𝔸) {T ε : ℝ}
@@ -1001,7 +1000,7 @@ theorem exists_restSchedule_bounded {T ε : ℝ} (hε : 0 < ε) (hT : 2 * ε < T
   exact ⟨restSchedule T ε, restScheduleDeriv T ε, D,
     restSchedule_zero hε hT, restSchedule_end hε hT,
     restSchedule_mapsTo hε hT,
-    fun t _ => (restSchedule_hasDerivAt hε hT t).hasDerivWithinAt,
+    fun t _ => (restSchedule_hasDerivAt hε t).hasDerivWithinAt,
     restScheduleDeriv_restsAtEnds hε hT, hD⟩
 
 end Reparametrisation

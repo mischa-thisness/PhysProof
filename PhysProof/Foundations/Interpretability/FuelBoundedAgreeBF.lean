@@ -1,7 +1,6 @@
 import PhysProof.Foundations.ItFromBit.ItFromBit
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
-import PhysProof.Util.AssertNativeCount
 
 /-! Fuel-bounded agreement stated directly on PhysProof's Brainfuck interpreter (`bfRun` / `bfRunOnInput`, `Foundations/ItFromBit/Interpreter.lean`). -/
 
@@ -322,8 +321,8 @@ assert_pure_kernel gapDetector_meets_gapOracle_three_spectra
 assert_pure_kernel bfRunOnInput_eq_iff_forall_bfFuelBoundedAgree
 assert_pure_kernel it_from_bit_of_meets'
 assert_pure_kernel gapDetectorBitmap_meets_gapOracle_of_le
-assert_native_axiom_count gapDetectorBitmap_correct = 13
-assert_native_axiom_count gapDetectorBitmap_meets_gapOracle = 13
-assert_native_axiom_count it_from_bit_bitmap_on_finset = 13
-assert_native_axiom_count it_from_bit_via_meets_bitmap = 13
+assert_pure_kernel gapDetectorBitmap_correct
+assert_pure_kernel gapDetectorBitmap_meets_gapOracle
+assert_pure_kernel it_from_bit_bitmap_on_finset
+assert_pure_kernel it_from_bit_via_meets_bitmap
 end PhysProof.Interpretability

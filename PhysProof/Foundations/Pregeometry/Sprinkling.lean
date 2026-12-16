@@ -2,6 +2,9 @@ import PhysProof.Linter
 import PhysProof.Foundations.Pregeometry.CausalSet
 import PhysProof.Foundations.Pregeometry.FaithfulEmbedding
 import PhysProof.Foundations.Pregeometry.MyrheimMeyerPoisson
+import PhysProof.Foundations.Pregeometry.MyrheimMeyerDimensionConsistency
+import PhysProof.Foundations.Pregeometry.MyrheimMeyerPoissonConsistency
+import PhysProof.Foundations.Pregeometry.SprinklingExpectedCountBoundary
 import Mathlib.Data.Finset.Basic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
@@ -65,27 +68,109 @@ theorem sprinklingIsFaithful {M : LorentzianManifold} {density : ℝ}
         sprinklingCausalOrder S p q ↔ M.causalOrder (S.embed p) (S.embed q) :=
   ⟨S.embed_injective, fun _ _ => Iff.rfl⟩
 
-opaque SprinklingExpectedCountHolds : Prop
-axiom SprinklingExpectedCountHolds.placeholder : SprinklingExpectedCountHolds
-
-theorem sprinklingExpectedCount : SprinklingExpectedCountHolds :=
-  SprinklingExpectedCountHolds.placeholder
-
 theorem sprinklingLocallyFinite {M : LorentzianManifold} {density : ℝ}
     (S : Sprinkling M density) (region : Set M.carrier) :
     Set.Finite {p : S.Points | S.embed p ∈ region} :=
   Set.toFinite _
 
-opaque MyrheimMeyerDimensionHolds : Prop
-axiom MyrheimMeyerDimensionHolds.placeholder : MyrheimMeyerDimensionHolds
-
-theorem myrheimMeyerDimension : MyrheimMeyerDimensionHolds :=
-  MyrheimMeyerDimensionHolds.placeholder
-
 open MeasureTheory
 open scoped NNReal ENNReal
 open MyrheimMeyerTwoDimensional (Event Precedes)
 open MyrheimMeyerDiamondTransport (Diamond)
+
+def SprinklingExpectedCountHolds : Prop :=
+  (∀ (X : Type) [MeasurableSpace X] (density : ℝ≥0) (vol : Measure X)
+      [IsFiniteMeasure vol] [NeZero vol] (A : Set X), MeasurableSet A →
+      (∫ ω, PoissonSpatial.countIn A ω ∂PoissonSpatial.finiteVolumeLaw density vol) =
+        (density : ℝ) * vol.real A) ∧
+  (∀ (D : Diamond) (density : ℝ≥0) (A : Set Event), MeasurableSet A →
+      (∫ ω, PoissonSpatial.countIn A ω ∂MyrheimMeyerPoisson.poissonLaw D
+        (MyrheimMeyerPoisson.intensity D density)) =
+        (density : ℝ) * (volume : Measure Event).real (A ∩ D.region))
+
+theorem SprinklingExpectedCountHolds.placeholder : SprinklingExpectedCountHolds :=
+  ⟨fun _ _ density vol _ _ A hA => PoissonSpatial.expected_count_volume density vol A hA,
+   fun D density A hA => MyrheimMeyerPoisson.expected_region_count D density A hA⟩
+
+theorem sprinklingExpectedCount : SprinklingExpectedCountHolds :=
+  SprinklingExpectedCountHolds.placeholder
+
+theorem sprinklingExpectedCount_positive_control :
+    (∫ ω, PoissonSpatial.countIn Set.univ ω ∂PoissonSpatial.finiteVolumeLaw 2
+        (Measure.dirac ())) = 2 ∧
+    ∀ {r : ℝ≥0}, 0 < r →
+      0 < ∫ ω, PoissonSpatial.countIn Set.univ ω
+        ∂PoissonSpatial.spatialLaw r (Measure.dirac ()) := by
+  refine ⟨?_, fun hr => ?_⟩
+  · simpa using
+      PoissonSpatial.expected_count_volume 2 (Measure.dirac ()) Set.univ MeasurableSet.univ
+  · exact PoissonSpatial.expected_count_pos hr (Measure.dirac ()) Set.univ MeasurableSet.univ
+      (by simp)
+
+theorem sprinklingExpectedCount_negative_controls :
+    (∀ ρ : ℝ, 0 < ρ →
+      ¬ ∃ μ : Measure (Set (Fin 2)), IsProbabilityMeasure μ ∧
+        ∀ A : Set (Fin 2),
+          (∫ S, SprinklingExpectedCountBoundary.count A S ∂μ) =
+            ρ * SprinklingExpectedCountBoundary.twoPointModel.volume A) ∧
+    (∀ ρ : ℝ, 1 < ρ →
+      ¬ ∃ μ : Measure (Set (Fin 2)), IsProbabilityMeasure μ ∧
+        ∀ A : Set (Fin 2),
+          (∫ S, SprinklingExpectedCountBoundary.count A S ∂μ) = ρ * (A.ncard : ℝ)) :=
+  ⟨SprinklingExpectedCountBoundary.no_expected_count_law,
+   SprinklingExpectedCountBoundary.no_counting_volume_law_above_one⟩
+
+def MyrheimMeyerDimensionHolds : Prop :=
+  StrictAntiOn MyrheimMeyerGammaRatio.ratio (Set.Ici 2) ∧
+  MyrheimMeyerGammaRatio.ratio '' Set.Ici 2 = Set.Ioc 0 (1 / 4) ∧
+  (∀ r : ℝ, 0 < r → r ≤ 1 / 4 →
+    ∃! d : ℝ, 2 ≤ d ∧ MyrheimMeyerGammaRatio.ratio d = r) ∧
+  (∀ d : ℝ, 2 ≤ d →
+    MyrheimMeyerDimensionConsistency.estimate (MyrheimMeyerGammaRatio.ratio d) = some d) ∧
+  MyrheimMeyerGammaRatio.ratio 2 = 1 / 4 ∧
+  MyrheimMeyerGammaRatio.ratio 4 = 1 / 20 ∧
+  (∀ D : Diamond,
+    ∀ᵐ ω ∂PoissonSpatial.placementLaw D.law,
+      ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in Filter.atTop, ∃ d : ℝ,
+        MyrheimMeyerDimensionConsistency.estimate
+          (MyrheimMeyerStrongLaw.prefixCount n ω / (n : ℝ) ^ 2) = some d ∧ |d - 2| < ε) ∧
+  (∀ (D : Diamond) (ε : ℝ), 0 < ε →
+    Filter.Tendsto (fun density : ℝ≥0 =>
+      (PoissonSpatial.finiteVolumeLaw density
+        ((volume : Measure Event).restrict D.region)).real
+        (MyrheimMeyerPoissonConsistency.deviationEvent ε))
+      Filter.atTop (nhds 0))
+
+theorem MyrheimMeyerDimensionHolds.placeholder : MyrheimMeyerDimensionHolds :=
+  ⟨MyrheimMeyerGammaRatio.ratio_strictAnti,
+   MyrheimMeyerGammaRatio.ratio_image,
+   fun _ hr hr2 => MyrheimMeyerGammaRatio.existsUnique_dimension hr hr2,
+   fun _ hd => MyrheimMeyerDimensionConsistency.estimate_ratio hd,
+   MyrheimMeyerGammaRatio.ratio_two,
+   MyrheimMeyerGammaRatio.ratio_four,
+   MyrheimMeyerDimensionConsistency.ae_dimension_consistency,
+   fun D ε hε => MyrheimMeyerPoissonConsistency.finiteVolume_deviation_probability_tendsto D ε hε⟩
+
+theorem myrheimMeyerDimension : MyrheimMeyerDimensionHolds :=
+  MyrheimMeyerDimensionHolds.placeholder
+
+theorem myrheimMeyerDimension_positive_controls :
+    MyrheimMeyerDimensionConsistency.estimate (1 / 4) = some 2 ∧
+    MyrheimMeyerDimensionConsistency.estimate (1 / 20) = some 4 :=
+  ⟨MyrheimMeyerDimensionConsistency.estimate_quarter,
+   MyrheimMeyerDimensionConsistency.estimate_twentieth⟩
+
+theorem myrheimMeyerDimension_negative_controls :
+    MyrheimMeyerDimensionConsistency.estimate 0 = none ∧
+    MyrheimMeyerDimensionConsistency.estimate (-1) = none ∧
+    (¬ ∃ d : ℝ, 2 ≤ d ∧ MyrheimMeyerGammaRatio.ratio d = 0) ∧
+    MyrheimMeyerGammaRatio.ratio 4 ≠ 1 / 60 := by
+  refine ⟨MyrheimMeyerDimensionConsistency.estimate_zero,
+    MyrheimMeyerDimensionConsistency.estimate_negative, ?_,
+    MyrheimMeyerGammaRatio.ratio_four_ne_one_sixtieth⟩
+  rintro ⟨d, hd, he⟩
+  have hpos := MyrheimMeyerGammaRatio.ratio_pos (by linarith : 0 < d)
+  linarith
 
 def MyrheimMeyer2dHolds : Prop :=
   ∀ D : Diamond,
@@ -126,6 +211,16 @@ example :
       MyrheimMeyerTwoDimensional.timelikeSample) = 1 :=
   (myrheimMeyer_2d_realized_controls MyrheimMeyerDiamondTransport.tiltedDiamond).1
 
+assert_pure_kernel SprinklingExpectedCountHolds
+assert_pure_kernel SprinklingExpectedCountHolds.placeholder
+assert_pure_kernel sprinklingExpectedCount
+assert_pure_kernel sprinklingExpectedCount_positive_control
+assert_pure_kernel sprinklingExpectedCount_negative_controls
+assert_pure_kernel MyrheimMeyerDimensionHolds
+assert_pure_kernel MyrheimMeyerDimensionHolds.placeholder
+assert_pure_kernel myrheimMeyerDimension
+assert_pure_kernel myrheimMeyerDimension_positive_controls
+assert_pure_kernel myrheimMeyerDimension_negative_controls
 assert_pure_kernel MyrheimMeyer2dHolds
 assert_pure_kernel MyrheimMeyer2dHolds.placeholder
 assert_pure_kernel myrheimMeyer_2d

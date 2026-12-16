@@ -89,7 +89,7 @@ theorem cauchyKernel1D_denom_ne_zero {r : ℝ} {h : ℂ} (hh : ‖h‖ < r) (t :
   rw [h1] at h2
   linarith
 
-theorem cauchyKernel1D_eq_geom_inv {r : ℝ} (hr : 0 < r) {h : ℂ} (hh : ‖h‖ < r)
+theorem cauchyKernel1D_eq_geom_inv {r : ℝ} (hr : 0 < r) {h : ℂ}
     (t : UnitAddCircle) :
     cauchyKernel1D r h t = (1 - (r : ℂ)⁻¹ * fourier (-1 : ℤ) t * h)⁻¹ := by
   have hr0 : (r : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hr.ne'
@@ -106,10 +106,6 @@ theorem cauchyKernel1D_eq_geom_inv {r : ℝ} (hr : 0 < r) {h : ℂ} (hh : ‖h�
               ((r : ℂ) * (r : ℂ)⁻¹) * (fourier (1 : ℤ) t * fourier (-1 : ℤ) t) * h := by ring
       _ = (r : ℂ) * fourier (1 : ℤ) t - h := by
         rw [mul_inv_cancel₀ hr0, fourier_one_mul_neg_one, one_mul, one_mul]
-  have h1 : 1 - (r : ℂ)⁻¹ * fourier (-1 : ℤ) t * h ≠ 0 := by
-    intro hz
-    rw [hz, mul_zero] at hmul
-    exact cauchyKernel1D_denom_ne_zero hh t hmul.symm
   unfold cauchyKernel1D
   rw [← hmul, mul_inv, mul_inv_cancel_left₀ (mul_ne_zero hr0 hf0)]
 
@@ -154,7 +150,7 @@ theorem hasSum_cauchyKernel1D {r : ℝ} (hr : 0 < r) {h : ℂ} (hh : ‖h‖ < r
     rw [hnorm, div_lt_one hr]
     exact hh
   have hs := hasSum_geometric_of_norm_lt_one hq
-  rw [cauchyKernel1D_eq_geom_inv hr hh t]
+  rw [cauchyKernel1D_eq_geom_inv hr t]
   refine hs.congr_fun fun k => ?_
   simp only [q, mul_pow, inv_pow, ← fourier_neg_nat_eq_pow]
 

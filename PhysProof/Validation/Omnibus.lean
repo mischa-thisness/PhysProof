@@ -4,6 +4,7 @@ import PhysProof.Validation.AwarenessTest
 import PhysProof.Validation.COVibrationTest
 import PhysProof.Validation.CognitiveArchitectureTest
 import PhysProof.Validation.CollectiveComputationTest
+import PhysProof.Validation.CondensedMatter.BKTBishopReppyTest
 import PhysProof.Validation.CondensedMatter.CasimirQHETest
 import PhysProof.Validation.CondensedMatter.CondensedMatterBenchmarksTest
 import PhysProof.Validation.CondensedMatter.CondensedMatterClassicsTest
@@ -110,7 +111,7 @@ import Lean.Elab.Command
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! Validation Omnibus — Aggregates all 261 predictions, raw discharges, and the pi Lab pillar. -/
+/-! Validation Omnibus — Aggregates all 262 predictions, raw discharges, and the pi Lab pillar. -/
 
 set_option linter.style.longLine false
 
@@ -422,7 +423,8 @@ noncomputable def validationChunk6 : List ValidatedPrediction :=
     { Experiment := VIP2PauliExclusionTest, consistent := vip2PauliExclusionTest_consistent },
     { Experiment := AlphaFourWayBridge.QHECalculableCapacitorAlphaTest, consistent := AlphaFourWayBridge.qheCalculableCapacitorAlphaTest_consistent },
     { Experiment := AlphaFourWayBridge.MuoniumLambShiftTest, consistent := AlphaFourWayBridge.muoniumLambShiftTest_consistent },
-    { Experiment := VudNeutronSuperallowedRatio.UCNTauBottleLifetimeTest, consistent := VudNeutronSuperallowedRatio.ucnTauBottleLifetimeTest_consistent }
+    { Experiment := VudNeutronSuperallowedRatio.UCNTauBottleLifetimeTest, consistent := VudNeutronSuperallowedRatio.ucnTauBottleLifetimeTest_consistent },
+    { Experiment := BKTBishopReppyUniversalJumpTest, consistent := bkt_bishop_reppy_universal_jump_consistent }
   ]
 
 noncomputable def validationRegistry : List ValidatedPrediction :=
@@ -611,7 +613,7 @@ noncomputable def bandRegistry : List BandClaim :=
     { datum := stacksFidelity_frontier_overstated_either, band := (Set.Icc 2 12), holds := stacksFidelity_either_in_band }
   ]
 
-theorem validationRegistry_length : validationRegistry.length = 261 := by
+theorem validationRegistry_length : validationRegistry.length = 262 := by
   simp only [validationRegistry, validationChunk0, validationChunk1, validationChunk2, validationChunk3, validationChunk4, validationChunk5, validationChunk6, List.length_append, List.length_cons,
     List.length_nil]
 
@@ -946,13 +948,15 @@ private theorem validation_omnibus_step16 :
     TestablePrediction.isConsistent (alpha := VIP2PauliExclusionTest) ∧
     TestablePrediction.isConsistent (alpha := AlphaFourWayBridge.QHECalculableCapacitorAlphaTest) ∧
     TestablePrediction.isConsistent (alpha := AlphaFourWayBridge.MuoniumLambShiftTest) ∧
-    TestablePrediction.isConsistent (alpha := VudNeutronSuperallowedRatio.UCNTauBottleLifetimeTest) :=
+    TestablePrediction.isConsistent (alpha := VudNeutronSuperallowedRatio.UCNTauBottleLifetimeTest) ∧
+    TestablePrediction.isConsistent (alpha := BKTBishopReppyUniversalJumpTest) :=
   ⟨smbhEntropyDominanceTest_consistent, schwarzschildBoussoSaturationTest_consistent,
    duda2013RansOverheadTest_consistent, qdPhotonicPointerCoherenceATest_consistent,
    qdPhotonicPointerCoherenceBTest_consistent, vip2PauliExclusionTest_consistent,
    AlphaFourWayBridge.qheCalculableCapacitorAlphaTest_consistent,
    AlphaFourWayBridge.muoniumLambShiftTest_consistent,
-   VudNeutronSuperallowedRatio.ucnTauBottleLifetimeTest_consistent⟩
+   VudNeutronSuperallowedRatio.ucnTauBottleLifetimeTest_consistent,
+   bkt_bishop_reppy_universal_jump_consistent⟩
 
 set_option maxRecDepth 4096 in
 theorem validation_omnibus_conj :
@@ -1216,7 +1220,8 @@ theorem validation_omnibus_conj :
     TestablePrediction.isConsistent (alpha := VIP2PauliExclusionTest) ∧
     TestablePrediction.isConsistent (alpha := AlphaFourWayBridge.QHECalculableCapacitorAlphaTest) ∧
     TestablePrediction.isConsistent (alpha := AlphaFourWayBridge.MuoniumLambShiftTest) ∧
-    TestablePrediction.isConsistent (alpha := VudNeutronSuperallowedRatio.UCNTauBottleLifetimeTest) :=
+    TestablePrediction.isConsistent (alpha := VudNeutronSuperallowedRatio.UCNTauBottleLifetimeTest) ∧
+    TestablePrediction.isConsistent (alpha := BKTBishopReppyUniversalJumpTest) :=
   validation_omnibus_step0 <|
   validation_omnibus_step1 <|
   validation_omnibus_step2 <|

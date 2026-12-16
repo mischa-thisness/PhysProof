@@ -120,7 +120,7 @@ lemma integrated_potential_stability {N M : ℕ} {Z : ℝ} (hZ : 0 ≤ Z) (hM : 
       (fun x : Configuration N =>
       (-Z * ∑ i, ‖f x‖ ^ 2 / ‖x i‖) + ∑ i, ∑ j, if j < i then ‖f x‖ ^ 2 / ‖x i - x j‖ else 0) := by
     filter_upwards [configuration_ae_nonsingular N] with x hx
-    have hh := mul_le_mul_of_nonneg_right (potential_stability hZ hM x hx.1 hx.2)
+    have hh := mul_le_mul_of_nonneg_right (potential_stability hZ hM x hx.2)
       (sq_nonneg ‖f x‖)
     simp only [sub_mul, add_mul, pairPotential, Finset.sum_mul, ite_mul, zero_mul] at hh
     simp only [mul_assoc, Finset.sum_mul, Finset.mul_sum] at hh

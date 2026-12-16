@@ -65,10 +65,14 @@ def phases14_c8c9_expected_check : Bool :=
 
 theorem phases14_c8c9_expected_verified :
     phases14_c8c9_expected_check = true := by
-  native_decide
+  unfold phases14_c8c9_expected_check
+  rw [List.all_eq_true]; intro n _
+  dsimp only
+  rw [bitmapPhases14_eq_prog,
+    bfRun_bitmapPhases14Prog n.toUInt8 (List.replicate 31 0) 21000 (by omega)]
+  simp [bitmapPostPhases14State, bitmapExpected]
 
 theorem phases14_phase6_gives_expected (byte0 : UInt8) (c8 c9 c10 : UInt8)
-    (hc8 : c8 = 0 ∨ c8 = 1) (hc9 : c9 = 0 ∨ c9 = 1) (hc10 : c10 = 0 ∨ c10 = 1)
     (hphases14 : bfRun bitmapPhases14 (BFState.initial (byte0 :: List.replicate 31 0)) 21000 =
       some (mkBitmapScanState c8 c9 c10 31 (List.replicate 31 0))) :
     [if c8 != 0 && c9 != 0 && (1 : UInt8) != 0 then (1 : UInt8) else 0] =

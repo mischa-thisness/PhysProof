@@ -7,8 +7,12 @@ import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 import Mathlib.RingTheory.SimpleRing.Principal
 import PhysProof.Physics.GUT.StandardModelGroup
 import PhysProof.Algebra.LieGroup.CompactSimple
+import PhysProof.Algebra.LieGroup.SpecialUnitaryExteriorSquareSurjective
+import PhysProof.Algebra.LieGroup.SpecialUnitaryQuaternionSpinLift
+import PhysProof.Algebra.LieGroup.EuclideanSpinBlockInclusion
 import PhysProof.Linter
 import Mathlib.Util.AssertNoSorry
+import PhysProof.Util.AssertPureKernel
 
 /-! The Pati-Salam model SU(4)×SU(2)×SU(2) — lepton number as fourth color, SM ↪ PS ↪ Spin(10). -/
 
@@ -413,11 +417,126 @@ noncomputable def inclSM_PS_kernel_isZ3 :
     rw [hker_eq]; exact smPSKernel_order
   zmodMulEquivOfGenerator hgen hcard
 
-opaque PatiSalamSpinIsomorphismHolds : Prop
-axiom PatiSalamSpinIsomorphismHolds.placeholder : PatiSalamSpinIsomorphismHolds
+def PatiSalamSpinIsomorphismHolds : Prop :=
+  (∃ e₆ : SU4 ≃* EuclideanSpin.Spin 6, Continuous e₆ ∧ Continuous e₆.symm) ∧
+  (∃ e₄ : (Matrix.specialUnitaryGroup (Fin 2) ℂ × SU2R) ≃* EuclideanSpin.Spin 4,
+      Continuous e₄ ∧ Continuous e₄.symm) ∧
+  (∃ φ : (SU4 × Matrix.specialUnitaryGroup (Fin 2) ℂ × SU2R) →* EuclideanSpin.Spin 10,
+      Continuous φ ∧
+      ∀ p : SU4 × Matrix.specialUnitaryGroup (Fin 2) ℂ × SU2R,
+        φ p = 1 ↔
+          p = 1 ∨
+            p = (SpecialUnitaryExteriorSquareAction.negativeIdentity,
+                 SpecialUnitaryQuaternionAction.negativeIdentity,
+                 SpecialUnitaryQuaternionAction.negativeIdentity))
+
+theorem PatiSalamSpinIsomorphismHolds.placeholder : PatiSalamSpinIsomorphismHolds := by
+  refine ⟨⟨SpecialUnitaryExteriorSquareSurjective.exteriorSpinEquiv,
+      SpecialUnitaryExteriorSquareSurjective.exteriorSpinHomeomorph.continuous,
+      SpecialUnitaryExteriorSquareSurjective.exteriorSpinHomeomorph.continuous_invFun⟩,
+    ⟨SpecialUnitaryQuaternionSpinLift.quaternionSpinEquiv,
+      SpecialUnitaryQuaternionSpinLift.quaternionSpinHomeomorph.continuous,
+      SpecialUnitaryQuaternionSpinLift.quaternionSpinHomeomorph.continuous_invFun⟩,
+    ?_⟩
+  let φ : (SU4 × Matrix.specialUnitaryGroup (Fin 2) ℂ × SU2R) →* EuclideanSpin.Spin 10 :=
+    (EuclideanSpin.blockSpin 6 4).comp
+      (SpecialUnitaryExteriorSquareSpinLift.exteriorSpinLift.prodMap
+        SpecialUnitaryQuaternionSpinLift.quaternionSpinLift)
+  refine ⟨φ, ?_, ?_⟩
+  · exact (EuclideanSpin.continuous_blockSpin 6 4).comp
+      ((SpecialUnitaryExteriorSquareSpinLift.continuous_exteriorSpinLift.comp continuous_fst).prodMk
+        (SpecialUnitaryQuaternionSpinLift.continuous_quaternionSpinLift.comp continuous_snd))
+  · intro p
+    change EuclideanSpin.blockSpin 6 4
+      (SpecialUnitaryExteriorSquareSpinLift.exteriorSpinLift p.1,
+       SpecialUnitaryQuaternionSpinLift.quaternionSpinLift p.2) = 1 ↔ _
+    rw [EuclideanSpin.blockSpin_eq_one_iff]
+    constructor
+    · rintro (⟨h4, h2⟩ | ⟨h4, h2⟩)
+      · exact Or.inl (Prod.ext
+          (SpecialUnitaryExteriorSquareSpinLift.exteriorSpinLift_injective
+            (h4.trans SpecialUnitaryExteriorSquareSpinLift.exteriorSpinLift.map_one.symm))
+          (SpecialUnitaryQuaternionSpinLift.quaternionSpinLift_injective
+            (h2.trans SpecialUnitaryQuaternionSpinLift.quaternionSpinLift.map_one.symm)))
+      · right
+        apply Prod.ext
+        · apply SpecialUnitaryExteriorSquareSpinLift.exteriorSpinLift_injective
+          rw [SpecialUnitaryExteriorSquareSpinLift.exteriorSpinLift_negativeIdentity]
+          exact Subtype.ext h4
+        · apply SpecialUnitaryQuaternionSpinLift.quaternionSpinLift_injective
+          rw [SpecialUnitaryQuaternionSpinLift.quaternionSpinLift_diagonal_negative]
+          exact Subtype.ext h2
+    · rintro (rfl | rfl)
+      · exact Or.inl ⟨SpecialUnitaryExteriorSquareSpinLift.exteriorSpinLift.map_one,
+          SpecialUnitaryQuaternionSpinLift.quaternionSpinLift.map_one⟩
+      · right
+        change (SpecialUnitaryExteriorSquareSpinLift.exteriorSpinLift
+            SpecialUnitaryExteriorSquareAction.negativeIdentity).val = -1 ∧
+          (SpecialUnitaryQuaternionSpinLift.quaternionSpinLift
+            (SpecialUnitaryQuaternionAction.negativeIdentity,
+             SpecialUnitaryQuaternionAction.negativeIdentity)).val = -1
+        rw [SpecialUnitaryExteriorSquareSpinLift.exteriorSpinLift_negativeIdentity,
+            SpecialUnitaryQuaternionSpinLift.quaternionSpinLift_diagonal_negative]
+        exact ⟨rfl, rfl⟩
 
 theorem patiSalam_spin_isomorphism : PatiSalamSpinIsomorphismHolds :=
   PatiSalamSpinIsomorphismHolds.placeholder
+
+theorem patiSalam_spin_isomorphism_positive_controls :
+    SpecialUnitaryExteriorSquareSurjective.exteriorSpinEquiv
+        SpecialUnitaryExteriorSquareAction.negativeIdentity =
+        EuclideanSpin.minusOne (0 : Fin 6) ∧
+      SpecialUnitaryExteriorSquareSurjective.exteriorSpinEquiv
+        SpecialUnitaryExteriorSquareAction.negativeIdentity ≠ 1 ∧
+      SpecialUnitaryQuaternionSpinLift.quaternionSpinEquiv
+        (SpecialUnitaryQuaternionAction.negativeIdentity,
+         SpecialUnitaryQuaternionAction.negativeIdentity) =
+        EuclideanSpin.minusOne (0 : Fin 4) ∧
+      SpecialUnitaryQuaternionSpinLift.quaternionSpinEquiv
+        (SpecialUnitaryQuaternionAction.negativeIdentity,
+         SpecialUnitaryQuaternionAction.negativeIdentity) ≠ 1 :=
+  ⟨SpecialUnitaryExteriorSquareSurjective.central_sign_controls.1,
+   SpecialUnitaryExteriorSquareSurjective.central_sign_controls.2.1,
+   SpecialUnitaryQuaternionSpinLift.diagonal_sign_control.2.1,
+   SpecialUnitaryQuaternionSpinLift.diagonal_sign_control.2.2⟩
+
+theorem patiSalam_spin_isomorphism_negative_controls :
+    (∀ φ : (SU4 × Matrix.specialUnitaryGroup (Fin 2) ℂ × SU2R) →* EuclideanSpin.Spin 10,
+      (∀ p, φ p = 1 ↔
+        p = 1 ∨
+          p = (SpecialUnitaryExteriorSquareAction.negativeIdentity,
+               SpecialUnitaryQuaternionAction.negativeIdentity,
+               SpecialUnitaryQuaternionAction.negativeIdentity)) →
+      ¬ Function.Injective φ ∧
+      φ (SpecialUnitaryExteriorSquareAction.negativeIdentity, 1, 1) ≠ 1 ∧
+      φ (1, SpecialUnitaryQuaternionAction.negativeIdentity, 1) ≠ 1) ∧
+    (∀ (v : SpecialOrthogonalReflections.Vec 6), v ≠ 0 →
+      ¬ ∃ A : SpecialOrthogonalGroup 6,
+        A.val = SpecialOrthogonalReflections.reflectionMatrix v) := by
+  refine ⟨fun φ hφ => ?_,
+    fun v hv => SpecialUnitaryExteriorSquareSurjective.single_reflection_excluded v hv⟩
+  have hneg2 : SpecialUnitaryQuaternionAction.negativeIdentity ≠ 1 :=
+    SpecialUnitaryQuaternionAction.negativeIdentity_ne_one
+  have hneg4 : SpecialUnitaryExteriorSquareAction.negativeIdentity ≠ 1 := by
+    intro h
+    have h0 := congrArg (fun M : SU4 => M.val 0 0) h
+    simp [SpecialUnitaryExteriorSquareAction.negativeIdentity] at h0
+    norm_num at h0
+  refine ⟨?_, ?_, ?_⟩
+  · intro hinj
+    have hker : φ (SpecialUnitaryExteriorSquareAction.negativeIdentity,
+        SpecialUnitaryQuaternionAction.negativeIdentity,
+        SpecialUnitaryQuaternionAction.negativeIdentity) = φ 1 := by
+      rw [map_one, (hφ _).mpr (Or.inr rfl)]
+    exact hneg4 (congrArg Prod.fst (hinj hker))
+  · intro h1
+    rcases (hφ _).mp h1 with h | h
+    · exact hneg4 (congrArg Prod.fst h)
+    · exact hneg2 (congrArg (fun p => p.2.1) h).symm
+  · intro h1
+    rcases (hφ _).mp h1 with h | h
+    · exact hneg2 (congrArg (fun p => p.2.1) h)
+    · exact hneg2 (congrArg (fun p => p.2.2) h).symm
 
 theorem patiSalam_fermion_dim : 4 * 2 * 1 + 4 * 1 * 2 = 16 := by norm_num
 
@@ -430,4 +549,9 @@ assert_no_sorry inclSM_PS_kernel_isZ3
 assert_no_sorry inclSM_PS_SU2R_mem
 assert_no_sorry inclSM_PS_SU4_mem
 assert_no_sorry patiSalam_spin_isomorphism
+assert_pure_kernel PatiSalamSpinIsomorphismHolds
+assert_pure_kernel PatiSalamSpinIsomorphismHolds.placeholder
+assert_pure_kernel patiSalam_spin_isomorphism
+assert_pure_kernel patiSalam_spin_isomorphism_positive_controls
+assert_pure_kernel patiSalam_spin_isomorphism_negative_controls
 end PhysProof

@@ -248,84 +248,27 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 28 errors in 66881 declarations (plus 52862 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 7 errors in 67034 declarations (plus 53185 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
 This linter can be disabled with `@[nolint unusedPhysicsHyp]`. -/
--- PhysProof.Analysis.CoulombForm.Variational.Electrostatic
-#check @PhysProof.CoulombAtom.sorted_pairPotential_lower /- completed theorem does not use explicit Prop hypothesis/hypotheses: `h0` -/
-
--- PhysProof.Analysis.UnboundedOperator.PVMIntegration
-#check @PhysProof.ProjectionValuedMeasure.weighted_stepFun_L2_convergence_continuous /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hC`, `hf` -/
-
--- PhysProof.Analysis.UnboundedOperator.StonesTheorem
-#check @PhysProof.spectralGenerator_extends_borel /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hE`, `hG` -/
-
--- PhysProof.Foundations.ComputableAnalysis.NeuralApproximation
-#check PhysProof.neural_certified_gap_detection /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hn` -/
-
--- PhysProof.Foundations.ComputableAnalysis.PredictionEquivalence
-#check PhysProof.computable_physics_complete_bridge /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hn` -/
-
--- PhysProof.Foundations.ItFromBit.GapCorrectnessStructureNative
-#check PhysProof.singleNonzeroTail_any_nonzero✝ /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hk` -/
-
--- PhysProof.Foundations.ItFromBit.GapCorrectnessStructurePhase6
-#check PhysProof.phases14_phase6_gives_expected /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hc8`, `hc9`, `hc10` -/
-
--- PhysProof.Foundations.ItFromBit.GapCorrectnessStructureScanBody
-#check PhysProof.scanBodyPrefix_run /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hctr` -/
-
--- PhysProof.Foundations.Probability.BornRuleFromBits
-#check @PhysProof.born_probability_consistent_with_QM /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hφ` -/
-
 -- PhysProof.Foundations.QuantumDarwinism.Envariance
 #check @PhysProof.QuantumDarwinism.born_rule_from_envariance /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hd`, `hprob_nonneg`, `henv_axiom` -/
 
 -- PhysProof.Geometry.FiberBundle.Curvature
 #check @PhysProof.CurvatureForm.is_horizontal /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hv` -/
 
--- PhysProof.Geometry.FiberBundle.MatrixHorizontalLift
-#check @PhysProof.MatrixHorizontalLift.restSchedule_hasDerivAt /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hT` -/
-
--- PhysProof.Physics.Classical.YangMillsClassical
-#check @PhysProof.yangMillsAction_gauge_invariant /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hAdDeriv` -/
-
 -- PhysProof.Physics.QFT.Constructive.ThermodynamicLimit
 #check PhysProof.Constructive.thermodynamic_limit_exists /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hd`, `hdecay`, `hΔ₀` -/
 #check PhysProof.Constructive.thermodynamic_limit_preserves_OS /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hd`, `hΔ₀` -/
 #check PhysProof.Constructive.thermodynamic_limit_preserves_gap /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hd`, `hΔ₀` -/
 
--- PhysProof.Physics.QFT.Constructive.WickRotation
-#check PhysProof.schwinger_two_point_decay /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hΔ` -/
-
--- PhysProof.Physics.QFT.FreeField.FreeScalarFutureTubeCorrelation
-#check PhysProof.FreeScalarFutureTubeCorrelation.massive_energy_le /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hm` -/
-
--- PhysProof.Physics.QFT.FreeField.FreeScalarJointAnalyticity
-#check @PhysProof.FreeScalarJointAnalyticity.cauchyKernel1D_eq_geom_inv /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hh` -/
-
--- PhysProof.Physics.QFT.FreeField.MassShellSpectrum
-#check PhysProof.MassShellSpectrum.invariantMass_lower_bound /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hm` -/
-
--- PhysProof.Physics.Quantum.BekensteinBound
-#check PhysProof.bekenstein_constrains_spectrum /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hR`, `hE` -/
-#check PhysProof.bekenstein_bounds_finiteSpectrum /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hR`, `hE` -/
-
 -- PhysProof.Targets.DigitalPhysicsBootstrap
 #check PhysProof.verified_digital_physics_bootstrap /- completed theorem does not use explicit Prop hypothesis/hypotheses: `h_sound` -/
 
--- PhysProof.Targets.HolographicEntropy
-#check PhysProof.HolographicEntropy.rt_subadditivity /- completed theorem does not use explicit Prop hypothesis/hypotheses: `haA`, `haB` -/
-
 -- PhysProof.ThirdParty.DeepMind.PaperLib.Topology.LocallyCompactGroupLie.Basic
 #check @TopologicalGroup.contMDiff_openSubgroup_subtypeVal /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hG` -/
-
--- PhysProof.Validation.ParticlePhysics.HydrogenRecoilTest
-#check @PhysProof.hrecoil_w6_omitted_budget_and_widening_matches_derived /- completed theorem does not use explicit Prop hypothesis/hypotheses: `h26` -/
-#check @PhysProof.hrecoil_w30_three_stage_experimental_bohr_miss_and_dirac_shift_matches_derived /- completed theorem does not use explicit Prop hypothesis/hypotheses: `h26` -/
-#check @PhysProof.hrecoil_w34_dirac_casc_matches_derived /- completed theorem does not use explicit Prop hypothesis/hypotheses: `hr` -/
 -/
 #guard_msgs (whitespace := lax) in
 #lint only unusedPhysicsHyp in PhysProof
@@ -1108,6 +1051,31 @@ assert_pure_kernel PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universa
 assert_pure_kernel PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability
 assert_pure_kernel PhysProof.Physics.QFT.ScaleToConformal4D.scale_to_conformal_4d_and_so42_lie_algebra
 assert_pure_kernel PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
+assert_pure_kernel PhysProof.gapDetectorDirect_eq_hasGap
+assert_pure_kernel PhysProof.gapDetectorBitmap_correct
+assert_pure_kernel PhysProof.Physics.Quantum.GOERMTUniversality.goe_wigner_surmise_from_gaussian_measure
+assert_pure_kernel PhysProof.Physics.QFT.ScaleToConformal4D.so42_full_15d_lie_algebra_and_polchinski_improvement
+assert_pure_kernel PhysProof.bkt_bishop_reppy_e3_empirical_bridge
+assert_axiom_retired "PhysProof.ElitzurTheoremHolds.placeholder"
+assert_axiom_retired "PhysProof.PatiSalamSpinIsomorphismHolds.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.SprinklingExpectedCountHolds.placeholder"
+assert_axiom_retired "PhysProof.Pregeometry.MyrheimMeyerDimensionHolds.placeholder"
+assert_axiom_retired "PhysProof.HolographicEntropy.CasiniBoundHolds.placeholder"
+assert_pure_kernel PhysProof.ElitzurTheoremHolds.placeholder
+assert_pure_kernel PhysProof.elitzur_z2_twoLink_witness
+assert_pure_kernel PhysProof.elitzur_countercontrols_nonvacuous
+assert_pure_kernel PhysProof.PatiSalamSpinIsomorphismHolds.placeholder
+assert_pure_kernel PhysProof.patiSalam_spin_isomorphism_positive_controls
+assert_pure_kernel PhysProof.patiSalam_spin_isomorphism_negative_controls
+assert_pure_kernel PhysProof.Pregeometry.SprinklingExpectedCountHolds.placeholder
+assert_pure_kernel PhysProof.Pregeometry.sprinklingExpectedCount_positive_control
+assert_pure_kernel PhysProof.Pregeometry.sprinklingExpectedCount_negative_controls
+assert_pure_kernel PhysProof.Pregeometry.MyrheimMeyerDimensionHolds.placeholder
+assert_pure_kernel PhysProof.Pregeometry.myrheimMeyerDimension_positive_controls
+assert_pure_kernel PhysProof.Pregeometry.myrheimMeyerDimension_negative_controls
+assert_pure_kernel PhysProof.HolographicEntropy.CasiniBoundHolds.placeholder
+assert_pure_kernel PhysProof.HolographicEntropy.casini_bekenstein_rindler_witness
+assert_pure_kernel PhysProof.HolographicEntropy.casini_bound_negative_controls
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)
@@ -1120,7 +1088,7 @@ PhysProof.Analysis.SpectralTheory.InterpolatedFactors.interpolated_free_group_fa
 PhysProof.Symplectic.SymmetricPolar.symmetric_polar_gromov_width: premises not cheaply refutable; witnessed 0/1 (unwitnessed: OAI.SymmetricPolar.IsSymmetricConvexBody)
 PhysProof.Physics.QFT.VertexAlgebraNet.strongly_rational_voa_conformal_net: premises not cheaply refutable; witnessed 0/4 (unwitnessed: OAI.StronglyRationalVOA.CFTTypeVOA, OAI.StronglyRationalVOA.CFTTypeVOA.UnitaryStructure, OAI.StronglyRationalVOA.VertexAlgebra.IsSimple, OAI.StronglyRationalVOA.CFTTypeVOA.IsStronglyRational)
 PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality: premises not cheaply refutable; witnessed 0/3 (unwitnessed: OAI.EntropyPhotonNumber.State, OAI.EntropyPhotonNumber.FiniteEnergy, OAI.EntropyPhotonNumber.IsBeamSplitterOutput)
-85 headlines probed: 0 refutable, 0 bumped-universe, 32/50 project premise heads witnessed
+88 headlines probed: 0 refutable, 0 bumped-universe, 32/50 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

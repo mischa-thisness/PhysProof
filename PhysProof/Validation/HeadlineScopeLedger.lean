@@ -28,6 +28,7 @@ import PhysProof.Targets.NeuralControl.SDPCrown.EllipsoidTheory
 import PhysProof.Foundations.QuantumCrypto.AuthenticatedPAComposition
 import PhysProof.Analysis.Sobolev.EuclideanRellichAdapter
 import PhysProof.Analysis.SpectralTheory.CompactFredholmBridge
+import PhysProof.Validation.CondensedMatter.BKTBishopReppyTest
 import PhysProof.NumberTheory.Pi.BaileyCrandall
 import PhysProof.NumberTheory.Pi.BorelNormality
 import PhysProof.NumberTheory.Pi.DigitDecidability
@@ -43,7 +44,7 @@ import PhysProof.Physics.Quantum.GOERMTUniversality
 import PhysProof.Validation.RawData.BellBridge
 import PhysProof.Validation.UnificationWavesCertificate
 
-/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 85 pillar headline theorems (`whole=47, clauses=18, special_case=1, conditional_on=1, toy_model=18`). -/
+/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 88 pillar headline theorems (`whole=48, clauses=20, special_case=1, conditional_on=1, toy_model=18`). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "yang-mills")
@@ -624,8 +625,8 @@ headline_scope PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_
     separatrix & superfluid witnesses, hbar/h jump identity, T_BKT window, exp(b/sqrt t) growth.")
   (grade := clauses "KT RG invariant, separatrix & superfluid, unit conv, exp")
   (axioms := [])
-  (not_verified := "Microscopic 2D XY RG derivation, RG-flow derivation of exp(b/sqrt t), \
-    K(T_c+)=0 discontinuity, and coupling K_c=2/pi to Bishop-Reppy rho_s/T_c data.")
+  (not_verified := "Microscopic 2D XY RG derivation, RG-flow derivation of exp(b/sqrt t), and \
+    K(T_c+)=0 discontinuity; Bishop-Reppy E3 coupling is in PP-0232.")
 
 headline_scope PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise
   (pillar := "quantum-info")
@@ -633,8 +634,8 @@ headline_scope PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality
     repulsion, closed-form Wigner GOE PDF/CDF/mode, and GUE/GOE s->0+ ratio.")
   (grade := clauses "2x2 SO(2) gap, codim-2, closed-form GOE PDF, GUE/GOE ratio")
   (axioms := [])
-  (not_verified := "Deriving wignerGOE as pushforward of 2x2 Gaussian GOE measure, GSE beta=4, \
-    unit mean spacing, large-N Fredholm bulk spacing, and Dyson BM universality.")
+  (not_verified := "GSE beta=4, large-N Fredholm bulk spacing, and Dyson BM universality; 2D \
+    Gaussian GOE pushforward & unit mean spacing are in PP-0230.")
 
 headline_scope PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability
   (pillar := "gravity")
@@ -651,8 +652,8 @@ headline_scope PhysProof.Physics.QFT.ScaleToConformal4D.scale_to_conformal_4d_an
     divergence identities, EM & Lambda witnesses, 15D so(4,2) basis & [D,P/K],[P,P],[K,K],[K,P].")
   (grade := clauses "4D T_uv HasDerivAt/div, EM & Lambda, 15D so(4,2) brackets")
   (axioms := [])
-  (not_verified := "Field-level QFT/RG a-theorem, Polchinski virial improvement Theta_uv, \
-    Lorentz M sub-brackets, and Noether charge bridge to so(4,2).")
+  (not_verified := "Field-level QFT/RG a-theorem & Noether quantization; Lorentz M brackets, \
+    15D basis independence, Jacobi, and virial improvement are in PP-0231.")
 
 headline_scope PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
   (pillar := "analysis")
@@ -662,6 +663,33 @@ headline_scope PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
   (axioms := [])
   (not_verified := "Non-zero-trace H^1(Omega) on Lipschitz domains and general Kondrachov \
     W^{1,p} -> L^q (q < p*); H_0^1(Omega) is trivial if interior(Omega) = empty.")
+
+headline_scope PhysProof.Physics.Quantum.GOERMTUniversality.goe_wigner_surmise_from_gaussian_measure
+  (pillar := "quantum-info")
+  (source := "Wigner (1957); Mehta (2004): 2x2 GOE 2D (a-c,2b) Gaussian pushforward to \
+    wignerGOECDF/PDF via polar coordinates, total mass 1, and exact unit mean spacing.")
+  (grade := clauses "2D GOE Gaussian pushforward CDF/PDF, mass 1, unit mean")
+  (axioms := [])
+  (not_verified := "Marginalizing Tr(H)=a+c from 3D GOE Gaussian, GSE beta=4, large-N Fredholm \
+    bulk spacing, and Dyson BM universality.")
+
+headline_scope PhysProof.Physics.QFT.ScaleToConformal4D.so42_full_15d_lie_algebra_and_polchinski_improvement
+  (pillar := "qft")
+  (source := "Polchinski (1988): complete 15D so(4,2) brackets ([M,M],[M,P],[M,K],[M,D],[K,P]), \
+    basis independence/span/Jacobi, and 4D Polchinski virial improvement with scalar 3-jet.")
+  (grade := clauses "Full 15D so(4,2) basis/brackets/Jacobi, 4D virial improv.")
+  (axioms := [])
+  (not_verified := "Field-level QFT/RG a-theorem and Noether-charge operator quantization \
+    bridge to so(4,2).")
+
+headline_scope PhysProof.bkt_bishop_reppy_e3_empirical_bridge
+  (pillar := "condensed-matter")
+  (source := "Bishop-Reppy (1978, PRL 40 1727 & J. Phys. C6-339): CODATA SI/CGS \
+    Nelson-Kosterlitz 4He jump vs 3.50e-9 g/cm2/K +/-13% (DirectPriorFree) & 2x controls.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Microscopic 2D XY RG derivation and multi-film frequency-dependent \
+    dynamical torsional oscillator fits.")
 
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
@@ -724,7 +752,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 85
+assert_headline_scope_count 88
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

@@ -8,7 +8,7 @@ import PhysProof.Util.AssertPureKernel
 import PhysProof.Util.AssertNativeCount
 import PhysProof.Util.ProjectScope
 
-/-! Complete Live Axiom Inventory — Kernel-checked partition of all 79 live project axioms (13 Mathlib debt, 54 frontier research, 12 unlisted), 0 vendored axioms, and 24 confined native-evaluation axioms. -/
+/-! Complete Live Axiom Inventory — Kernel-checked partition of all 74 live project axioms (13 Mathlib debt, 49 frontier research, 12 unlisted), 0 vendored axioms, and 0 native-evaluation axioms. -/
 
 namespace PhysProof.Axioms
 
@@ -64,7 +64,12 @@ def retiredFrontierResearchItems : List String :=
     "Spin10SpinorAnomalyFreeHolds.placeholder",
     "WilsonActionClassicalLimitHolds.placeholder",
     "IsPerfectHaPPY.placeholder",
-    "HasCauchySurfaceP.placeholder" ]
+    "HasCauchySurfaceP.placeholder",
+    "ElitzurTheoremHolds.placeholder",
+    "PatiSalamSpinIsomorphismHolds.placeholder",
+    "SprinklingExpectedCountHolds.placeholder",
+    "MyrheimMeyerDimensionHolds.placeholder",
+    "CasiniBoundHolds.placeholder" ]
 
 def activeFrontierResearchItems : List String :=
   frontierResearchItems.filter (fun name => !retiredFrontierResearchItems.contains name)
@@ -106,10 +111,10 @@ theorem frontierResearchAxiomNames_nodup : frontierResearchAxiomNames.Nodup := b
 theorem retiredFrontierResearchItems_nodup : retiredFrontierResearchItems.Nodup := by
   decide
 
-theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 54 := by
+theorem activeFrontierResearchItems_length : activeFrontierResearchItems.length = 49 := by
   decide
 
-theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 5 := by
+theorem retiredFrontierResearchItems_length : retiredFrontierResearchItems.length = 10 := by
   decide
 
 theorem retiredFrontierResearchItems_sub_frontier :
@@ -154,7 +159,7 @@ theorem disjoint_activeMathlibDebt_frontierResearch :
     List.Disjoint activeMathlibDebtItems frontierResearchAxiomNames := by
   rw [List.Disjoint]; decide
 
-theorem allLiveAxiomCount_eq : allLiveAxiomCount = 79 := by
+theorem allLiveAxiomCount_eq : allLiveAxiomCount = 74 := by
   decide
 
 theorem allLiveAxiomItems_nodup : allLiveAxiomItems.Nodup := by
@@ -419,14 +424,7 @@ elab "assert_vendored_openai_pi_exponent_zero_sorry" : command =>
   checkVendoredRootZeroSorry `OAI "assert_vendored_openai_pi_exponent_zero_sorry"
     "`vendor/openai-pi-exponent/`, `vendor/openai-math/`"
 
-def pinnedNativeAxiomCounts : Array (Lean.Name × Nat) := #[
-  (`PhysProof.Foundations.ItFromBit.GapCorrectnessComputation, 2),
-  (`PhysProof.Foundations.ItFromBit.GapCorrectnessFrames, 5),
-  (`PhysProof.Foundations.ItFromBit.GapCorrectnessStructureNative, 7),
-  (`PhysProof.Foundations.ItFromBit.GapCorrectnessStructurePhase6, 1),
-  (`PhysProof.Foundations.ItFromBit.GapCorrectnessStructurePhases14, 1),
-  (`PhysProof.Foundations.ItFromBit.GapCorrectnessStructureScanBody, 8)
-]
+def pinnedNativeAxiomCounts : Array (Lean.Name × Nat) := #[]
 
 private def isBvDecideNativeAxiom (n : Lean.Name) : Bool :=
   match n.components.reverse with

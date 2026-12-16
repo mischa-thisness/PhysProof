@@ -7,9 +7,11 @@ import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.RingTheory.SimpleRing.Principal
 import PhysProof.Physics.GUT.StandardModelGroup
 import PhysProof.Physics.GUT.GeorgiGlashow
+import PhysProof.Physics.GUT.ElitzurInequality
 import PhysProof.Algebra.LieGroup.Representations
 import PhysProof.Linter
 import Mathlib.Util.AssertNoSorry
+import PhysProof.Util.AssertPureKernel
 
 /-! GUT Symmetry Breaking — The Higgs mechanism for GUT breaking — SU(5) → SM via adjoint Higgs VEV, plus Fröhlich-Morchio-Strocchi rigorous reformulation. -/
 
@@ -395,11 +397,61 @@ theorem massive_boson_count : (5 ^ 2 - 1) - (3 ^ 2 - 1 + (2 ^ 2 - 1) + 1) = 12 :
 
 example : (5 ^ 2 - 1) - (3 ^ 2 - 1 + (2 ^ 2 - 1) + 1) = 12 := by norm_num
 
-opaque ElitzurTheoremHolds : Prop
-axiom ElitzurTheoremHolds.placeholder : ElitzurTheoremHolds
+def ElitzurTheoremHolds : Prop :=
+  (∀ {Ω K : Type} [Fintype Ω] [Nonempty Ω] [Group K] [Fintype K] [MulAction K Ω]
+      (Sinv Ssrc O : Ω → ℝ) (J B M : ℝ),
+      (∀ (k : K) (ω : Ω), Sinv (k • ω) = Sinv ω) →
+      (∀ (k : K) (ω : Ω), |Ssrc (k • ω) - Ssrc ω| ≤ B) →
+      (∀ ω, |O ω| ≤ M) →
+      (∀ ω, ∑ k : K, O (k • ω) = 0) →
+      |ElitzurInequality.gibbsExpect Sinv Ssrc J O| ≤ (Real.exp (|J| * B) - 1) * M) ∧
+  (∀ (d : ℕ) {ε : ℝ}, 0 < ε →
+      ∃ J₀ : ℝ, 0 < J₀ ∧
+        ∀ (L : ℕ) [NeZero L], 2 ≤ L →
+          ∀ Sinv : (LatticeRectangle.Edge d L → ℤˣ) → ℝ,
+            ElitzurInequality.IsGaugeInvariant (ElitzurInequality.torusGraph d L) Sinv →
+            ∀ (e : LatticeRectangle.Edge d L) (J : ℝ), |J| < J₀ →
+              |ElitzurInequality.gibbsExpect Sinv ElitzurInequality.linkSource J
+                (ElitzurInequality.linkSpin e)| < ε) ∧
+  (∀ {V E : Type} [Fintype E] [DecidableEq E] [DecidableEq V]
+      (G : ElitzurInequality.LinkGraph V E) (Sinv : (E → ℤˣ) → ℝ),
+      ElitzurInequality.IsGaugeInvariant G Sinv →
+      ∀ (e : E), G.src e ≠ G.tgt e →
+        ElitzurInequality.gibbsExpect Sinv ElitzurInequality.linkSource 0
+          (ElitzurInequality.linkSpin e) = 0)
+
+theorem ElitzurTheoremHolds.placeholder : ElitzurTheoremHolds :=
+  ⟨fun Sinv Ssrc O J B M hinv hsrc hO hcancel =>
+      ElitzurInequality.elitzur_bound Sinv Ssrc O J B M hinv hsrc hO hcancel,
+   fun d _ hε => ElitzurInequality.z2_torus_no_local_gauge_breaking d hε,
+   fun G Sinv hinv e hloop =>
+      ElitzurInequality.z2_link_expectation_zero_source G Sinv hinv e hloop⟩
 
 theorem elitzur_theorem_statement : ElitzurTheoremHolds :=
   ElitzurTheoremHolds.placeholder
+
+theorem elitzur_z2_twoLink_witness :
+    ElitzurInequality.gibbsExpect (fun σ => -ElitzurInequality.wilsonLoop σ)
+      ElitzurInequality.linkSource 0 (ElitzurInequality.linkSpin (0 : Fin 2)) = 0 :=
+  ElitzurInequality.z2_link_expectation_zero_source ElitzurInequality.twoLinkGraph _
+    (fun g σ => congrArg Neg.neg (ElitzurInequality.wilsonLoop_gaugeInvariant g σ)) 0 (by decide)
+
+theorem elitzur_countercontrols_nonvacuous :
+    (¬ ElitzurInequality.IsGaugeInvariant ElitzurInequality.twoLinkGraph
+        ElitzurInequality.tiltedAction ∧
+      0 < ElitzurInequality.gibbsExpect ElitzurInequality.tiltedAction
+        ElitzurInequality.linkSource 0 (ElitzurInequality.linkSpin 0)) ∧
+    (ElitzurInequality.IsGaugeInvariant ElitzurInequality.twoLinkGraph
+        (fun σ => -ElitzurInequality.wilsonLoop σ) ∧
+      0 < ElitzurInequality.gibbsExpect (fun σ => -ElitzurInequality.wilsonLoop σ)
+        ElitzurInequality.linkSource 0 ElitzurInequality.wilsonLoop) ∧
+    (∀ {J : ℝ}, 0 < J →
+      0 < ElitzurInequality.gibbsExpect (fun _ : Fin 2 → ℤˣ => (0 : ℝ))
+        ElitzurInequality.linkSource J (ElitzurInequality.linkSpin 0)) :=
+  ⟨⟨ElitzurInequality.tiltedAction_not_gaugeInvariant, ElitzurInequality.tilted_expectation_pos⟩,
+   ⟨fun g σ => congrArg Neg.neg (ElitzurInequality.wilsonLoop_gaugeInvariant g σ),
+    ElitzurInequality.wilson_expectation_pos⟩,
+   fun hJ => ElitzurInequality.control_source_polarizes hJ⟩
 
 opaque FmsMechanismHolds : Prop
 axiom FmsMechanismHolds.placeholder : FmsMechanismHolds
@@ -419,4 +471,9 @@ assert_no_sorry inclSM_mem_stabilizer
 assert_no_sorry stabilizer_le_inclSM_range
 assert_no_sorry elitzur_theorem_statement
 assert_no_sorry fms_mechanism_statement
+assert_pure_kernel ElitzurTheoremHolds
+assert_pure_kernel ElitzurTheoremHolds.placeholder
+assert_pure_kernel elitzur_theorem_statement
+assert_pure_kernel elitzur_z2_twoLink_witness
+assert_pure_kernel elitzur_countercontrols_nonvacuous
 end PhysProof

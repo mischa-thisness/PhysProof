@@ -1401,10 +1401,8 @@ assert_no_sorry stone_quotient_L2_convergence
 assert_no_sorry stone_quotient_tendsto
 assert_no_sorry spectral_stone_quot_conv
 
-theorem spectralGenerator_extends_borel (E : SpectralMeasure A hsa)
-    (hE : E.RepresentsBorel A hsa)
+theorem spectralGenerator_extends_borel
     (G : StronglyContUnitaryGroup H)
-    (hG : ∀ t, G.U t = spectralUnitaryGroup E t)
     (h_stone_quot_conv : ∀ (x : H) (hx : x ∈ A.domain),
       ∃ (y : H), Filter.Tendsto
         (fun (t : ℝ) => ((↑t : ℂ) * Complex.I)⁻¹ •
@@ -1415,13 +1413,6 @@ theorem spectralGenerator_extends_borel (E : SpectralMeasure A hsa)
   intro p hp
   obtain ⟨⟨x, hx⟩, hpx⟩ := hp
   rw [← hpx]
-  have _hxE : x ∈ (E.pvm.pvmUnbOperator idℂ idℂ_measurable).domain := by
-    have h := hE.1
-    change x ∈ (E.pvm.pvmUnbOperator idℂ idℂ_measurable).domain
-    rw [show (x ∈ (E.pvm.pvmUnbOperator idℂ idℂ_measurable).domain) ↔
-      (x ∈ (↑(E.pvm.pvmUnbOperator idℂ idℂ_measurable).domain : Set H)) from Iff.rfl]
-    rw [← h]
-    exact hx
   obtain ⟨y, hy_conv, hy_eq⟩ := h_stone_quot_conv x hx
   have hx_gen : x ∈ G.generator.domain := ⟨y, hy_conv⟩
   have hgen_spec : Filter.Tendsto
@@ -1437,15 +1428,14 @@ theorem spectralGenerator_extends_borel (E : SpectralMeasure A hsa)
   exact ⟨⟨x, hx_gen⟩, Prod.ext rfl h_gen_val⟩
 
 theorem spectralGenerator_extends_borel_unconditional (E : SpectralMeasure A hsa)
-    (hE : E.RepresentsBorel A hsa) (G : StronglyContUnitaryGroup H)
+    (G : StronglyContUnitaryGroup H)
     (hG : ∀ t, G.U t = spectralUnitaryGroup E t) :
     G.generator.IsExtensionOf A :=
-  spectralGenerator_extends_borel E hE G hG (spectral_stone_quot_conv E G hG)
+  spectralGenerator_extends_borel G (spectral_stone_quot_conv E G hG)
 
-theorem spectralGenerator_restriction_borel (E : SpectralMeasure A hsa)
-    (hE : E.RepresentsBorel A hsa)
+include hsa in
+theorem spectralGenerator_restriction_borel
     (G : StronglyContUnitaryGroup H)
-    (hG : ∀ t, G.U t = spectralUnitaryGroup E t)
     (h_stone_quot_conv : ∀ (x : H) (hx : x ∈ A.domain),
       ∃ (y : H), Filter.Tendsto
         (fun (t : ℝ) => ((↑t : ℂ) * Complex.I)⁻¹ •
@@ -1454,7 +1444,7 @@ theorem spectralGenerator_restriction_borel (E : SpectralMeasure A hsa)
         y = A.toFun ⟨x, hx⟩) :
     A.IsExtensionOf G.generator := by
   have hA_sub_gen : G.generator.IsExtensionOf A :=
-    spectralGenerator_extends_borel E hE G hG h_stone_quot_conv
+    spectralGenerator_extends_borel G h_stone_quot_conv
   have hgen_sym : G.generator.IsSymmetric := StronglyContUnitaryGroup.generator_isSymmetric G
   intro p hp
   obtain ⟨⟨x, hx_gen⟩, hpx⟩ := hp
@@ -1498,14 +1488,14 @@ theorem spectralGenerator_restriction_borel (E : SpectralMeasure A hsa)
   exact ⟨⟨x, hx_in_A⟩, Prod.ext rfl hval_eq⟩
 
 theorem spectralGenerator_restriction_borel_unconditional
-    (E : SpectralMeasure A hsa) (hE : E.RepresentsBorel A hsa)
+    (E : SpectralMeasure A hsa)
     (G : StronglyContUnitaryGroup H)
     (hG : ∀ t, G.U t = spectralUnitaryGroup E t) :
     A.IsExtensionOf G.generator :=
-  spectralGenerator_restriction_borel E hE G hG (spectral_stone_quot_conv E G hG)
+  spectralGenerator_restriction_borel (hsa := hsa) G (spectral_stone_quot_conv E G hG)
 
 theorem stones_theorem_forward_borel (A : UnboundedOperator H) (hsa : A.IsSelfAdjoint)
-    (E : SpectralMeasure A hsa) (hE : E.RepresentsBorel A hsa)
+    (E : SpectralMeasure A hsa)
     (h_stone_quot_conv : ∀ (G : StronglyContUnitaryGroup H),
       (∀ t, G.U t = spectralUnitaryGroup E t) →
       ∀ (x : H) (hx : x ∈ A.domain),
@@ -1524,15 +1514,14 @@ theorem stones_theorem_forward_borel (A : UnboundedOperator H) (hsa : A.IsSelfAd
   }
   have hG : ∀ t, G.U t = spectralUnitaryGroup E t := fun _ => rfl
   exact ⟨G,
-    spectralGenerator_extends_borel E hE G hG (h_stone_quot_conv G hG),
-    spectralGenerator_restriction_borel E hE G hG (h_stone_quot_conv G hG)⟩
+    spectralGenerator_extends_borel G (h_stone_quot_conv G hG),
+    spectralGenerator_restriction_borel (hsa := hsa) G (h_stone_quot_conv G hG)⟩
 
 theorem stones_theorem_forward_borel_unconditional (A : UnboundedOperator H)
-    (hsa : A.IsSelfAdjoint) (E : SpectralMeasure A hsa)
-    (hE : E.RepresentsBorel A hsa) :
+    (hsa : A.IsSelfAdjoint) (E : SpectralMeasure A hsa) :
     ∃ (G : StronglyContUnitaryGroup H),
       G.generator.IsExtensionOf A ∧ A.IsExtensionOf G.generator :=
-  stones_theorem_forward_borel A hsa E hE fun G hG =>
+  stones_theorem_forward_borel A hsa E fun G hG =>
     spectral_stone_quot_conv E G hG
 
 assert_no_sorry spectralGenerator_extends_borel

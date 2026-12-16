@@ -1973,8 +1973,7 @@ end WeightedStepFunRefutation
 
 theorem weighted_stepFun_L2_convergence_continuous
     (E : ProjectionValuedMeasure H)
-    (f : ℝ → ℂ) (C : ℝ) (hC : 0 ≤ C)
-    (hf : ∀ t, ‖f t‖ ≤ C) (hfc : Continuous f)
+    (f : ℝ → ℂ) (hfc : Continuous f)
     (N : ℕ) (y : H)
     (hy : y = (E.proj (Ico (-(N : ℝ)) N)).toClm y) :
     ∀ ε > 0, ∃ K : ℕ, ∀ n ≥ K, ∀ m ≥ n, N ≤ n →
@@ -1985,8 +1984,6 @@ theorem weighted_stepFun_L2_convergence_continuous
        (‖(E.proj (Ico val (val + 1/(2 : ℝ)^m))).toClm y‖ *
         ‖(E.proj (Ico val (val + 1/(2 : ℝ)^m))).toClm y‖))
       < ε := by
-  let _hC' := hC
-  let _hf' := hf
   intro ε hε
   by_cases hy0 : y = 0
   · refine ⟨0, fun n _ m _ _ => ?_⟩

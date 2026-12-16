@@ -75,8 +75,20 @@ theorem born_rule_from_algorithmic_probability
 
 theorem born_probability_consistent_with_QM
     (φ ψ : H) (hφ : ‖φ‖ = 1) :
-    bornProbability φ ψ = ‖@inner ℂ _ _ φ ψ‖ ^ 2 := by
-  rfl
+    bornProbability φ ψ = ‖@inner ℂ _ _ φ ψ‖ ^ 2 ∧
+    bornProbability φ ψ ≤ ‖ψ‖ ^ 2 ∧
+    bornProbability φ φ = 1 ∧
+    ∀ (H_op : Observable H) (t : ℝ),
+      bornProbability φ (timeEvolution H_op t φ) =
+        survivalProbability H_op ⟨φ, hφ⟩ t := by
+  refine ⟨rfl, ?_, ?_, fun _ _ => rfl⟩
+  · unfold bornProbability
+    have hcs : ‖@inner ℂ _ _ φ ψ‖ ≤ ‖ψ‖ := by
+      simpa [hφ] using norm_inner_le_norm (𝕜 := ℂ) φ ψ
+    exact pow_le_pow_left₀ (norm_nonneg _) hcs 2
+  · unfold bornProbability
+    rw [inner_self_eq_norm_sq_to_K, hφ]
+    norm_num
 
 theorem solomonoff_bounds_born_probability
     (U : PrefixFreeInterpreter)

@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-16T11:29:40Z",
+  "generated_at_utc": "2026-12-16T20:28:55Z",
   "sources": {
-    "references_bib_sha256": "b823a50debe2ff84e12ea7e0fe988199258ebf168218cc16e9677c51a8090e38",
-    "tag_registry_sha256": "8ccb1c39d13c3b6775920ba45a91ac88d95e741919c8c6cbbab8e7e6754faad4",
-    "validation_dois_sha256": "b3b6a8bd6ee27e2d3fa0eef9b21da8c459c2c43bf21c00f7045fb96f83e4d7bc",
-    "validation_doi_count": 212,
-    "references_bib_count": 201,
-    "total_canonical_entries": 407
+    "references_bib_sha256": "ea2c076ae8116c28dc3bff3951ac935a89f6c6407c754eeeb490dde2afb9c056",
+    "tag_registry_sha256": "168490fbb6d7856a1ee99b30db6351478da8d17dcc8125297b7ae2c9fe6d4503",
+    "validation_dois_sha256": "65f417ee303c2b6a98073ddf7586d666401c253f9376ff50cd22ae28d6361ca6",
+    "validation_doi_count": 213,
+    "references_bib_count": 202,
+    "total_canonical_entries": 408
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -38,6 +38,7 @@
     "Berut2012": "doi:10.1038/nature10872",
     "Bhatia1997": "doi:10.1007/978-1-4612-0653-8",
     "BishopReppy1978": "doi:10.1103/physrevlett.40.1727",
+    "BishopReppy1978LT15": "doi:10.1051/jphyscol:19786151",
     "BisognanoWichmann1975": "doi:10.1063/1.522605",
     "Bogachev1998": "doi:10.1090/surv/062",
     "BoolosBurgessJeffrey2007": "doi:10.1017/cbo9780511804076",
@@ -599,13 +600,21 @@
       ],
       "files": [],
       "source_sha256": "6d4265092048cd5d0227b58074d8f6c87526faf6555e948517aec733f7732755",
-      "status": "network_error",
+      "status": "verified",
       "retracted": false,
       "provider": "arxiv_atom",
-      "checked_at_utc": "2026-12-16T11:29:40Z",
-      "resolved": null,
-      "semantic_match": false,
-      "notes": "HTTP Error 429: Unknown Error"
+      "checked_at_utc": "2026-12-16T20:28:55Z",
+      "resolved": {
+        "title": "The interior of dynamical vacuum black holes I: The $C^0$-stability of the Kerr Cauchy horizon",
+        "authors": [
+          "Mihalis Dafermos",
+          "Jonathan Luk"
+        ],
+        "year": 2017,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
     },
     "arxiv:1803.08936": {
       "canonical_key": "arxiv:1803.08936",
@@ -1724,7 +1733,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T11:29:40Z",
+      "checked_at_utc": "2026-12-16T20:28:55Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"
@@ -3216,7 +3225,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T11:29:40Z",
+      "checked_at_utc": "2026-12-16T20:28:55Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"
@@ -5113,6 +5122,38 @@
         ],
         "year": 2020,
         "container": "Astronomy &amp; Astrophysics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.1051/jphyscol:19786151": {
+      "canonical_key": "doi:10.1051/jphyscol:19786151",
+      "kind": "doi",
+      "identifier": "10.1051/jphyscol:19786151",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib",
+        "validation"
+      ],
+      "bib_keys": [
+        "BishopReppy1978LT15"
+      ],
+      "files": [
+        "PhysProof/Validation/CondensedMatter/BKTBishopReppyTest.lean"
+      ],
+      "source_sha256": "7eac262881b5494fe779e293f227509203a05dbbf5d0d26d55dc8491750bb207",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T20:28:55Z",
+      "resolved": {
+        "title": "A PRECISION MEASUREMENT OF THE SUPERFLUID DENSITY NEAR THE TRANSITION OF A 2D SUPERFLUID",
+        "authors": [
+          "Bishop, D. J.",
+          "Reppy, J. D."
+        ],
+        "year": 1978,
+        "container": "Le Journal de Physique Colloques"
       },
       "semantic_match": true,
       "notes": ""
@@ -10069,7 +10110,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T11:29:40Z",
+      "checked_at_utc": "2026-12-16T20:28:55Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"

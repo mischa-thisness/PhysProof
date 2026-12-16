@@ -15,9 +15,9 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | :--- | :---: | :---: | :--- |
 | `forbidden_escape_hatches` | `==` | `0` | `check_lean_hygiene.py --vendor-audit` + `assert_native_axioms_confined` |
 | `bv_decide_total` | `==` | `0` | `check_lean_hygiene.py` (`escape_hatch`) + `assert_native_axioms_confined` |
-| `native_decide_ceiling` | `<=` | `24` | `check_lean_hygiene.py` (`unpinned_native_decide`) + `assert_native_axiom_count` |
+| `native_decide_ceiling` | `<=` | `0` | `check_lean_hygiene.py` (`unpinned_native_decide`) + `assert_native_axioms_confined` |
 | `root_linters` | `>=` | `9` | `PhysProof/Validation/RootGates.lean` (`#lint only` + `unusedPhysicsHyp`) |
-| `unused_physics_hyp` | `<=` | `28` | `PhysProof/Validation/RootGates.lean` (`#guard_msgs` pinned baseline) |
+| `unused_physics_hyp` | `<=` | `7` | `PhysProof/Validation/RootGates.lean` (`#guard_msgs` pinned baseline) |
 | `sorry_in_defs` | `==` | `0` | `sorryInDef` linter + `assert_sorry_def_carriers_confined` |
 | `vendored_axioms` | `==` | `0` | `assert_vendored_axiom_inventory_matches_env` (`vendor/elliptic-pde`, `vendor/openai-pi-exponent`, `vendor/openai-math`) |
 | `vendored_sorrys` | `==` | `0` | `assert_vendored_elliptic_pde_zero_sorry` + `assert_vendored_openai_pi_exponent_zero_sorry` |
@@ -34,22 +34,22 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `pinned_sha` | `0cfbae360d1b2c2b2ea6a746f4b0d0e2bb79b9f0` | `PhysProof` `HEAD` |
 | `toolchain` | `leanprover/lean4:v4.36.0` | `lean-toolchain` |
 | `mathlib_rev` | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` | `lake-manifest.json` |
-| `lean_files` | `1759` | `check_lean_hygiene.py` lexer scan |
-| `audited_decls` | `66881` | `PhysProof/Validation/RootGates.lean` |
-| `unused_physics_hyp` | `28` | `PhysProof/Validation/RootGates.lean` |
+| `lean_files` | `1760` | `check_lean_hygiene.py` lexer scan |
+| `audited_decls` | `67034` | `PhysProof/Validation/RootGates.lean` |
+| `unused_physics_hyp` | `7` | `PhysProof/Validation/RootGates.lean` |
 | `forbidden_escape_hatches` | `0` | `check_lean_hygiene.py --vendor-audit` |
-| `native_decide_hits` | `24` | `PhysProof/Foundations/ItFromBit/GapCorrectness*.lean` |
-| `native_decide_files` | `6` | `check_lean_hygiene.py` (`NATIVE_DECIDE_PINNED_COUNTS`) |
+| `native_decide_hits` | `0` | `check_lean_hygiene.py` (`NATIVE_DECIDE_PINNED_COUNTS = {}`) |
+| `native_decide_files` | `0` | `check_lean_hygiene.py` (`NATIVE_DECIDE_PINNED_COUNTS = {}`) |
 | `bv_decide_hits` | `0` | `check_lean_hygiene.py` |
 | `root_linters` | `9` | `PhysProof/Validation/RootGates.lean` (`8` zero-error + `1` pinned baseline) |
-| `live_project_axioms` | `79` | `PhysProof/Axioms/LiveAxiomInventory.lean` |
-| `retired_axioms` | `44` | `PhysProof/Validation/RootGates.lean` (`assert_axiom_retired`) |
+| `live_project_axioms` | `74` | `PhysProof/Axioms/LiveAxiomInventory.lean` |
+| `retired_axioms` | `49` | `PhysProof/Validation/RootGates.lean` (`assert_axiom_retired`) |
 | `permanent_sorry_modules` | `12` | `PhysProof/Validation/PermanentSorryRegistry.lean` |
 | `quantum_info_cleanroom_files` | `15` | `PhysProof/QuantumInfo/**/*.lean` (`CC0-1.0`, zero `sorry`) |
-| `physproof_closures` | `57` | `physproof-live/public/data/proofs.json` |
+| `physproof_closures` | `63` | `physproof-live/public/data/proofs.json` |
 <!-- END TRUST-PINS -->
 
-- **Headline Scope Grades**: **98** pillar headlines (`whole=56`, `clauses=22`, `special_case=1`, `conditional_on=1`, `toy_model=18`) verified at compile time across `PhysProof/Validation/HeadlineScopeLedger.lean` (`85`) and Colab-safe sharded verification roots `PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean` (`7 + 5 + 1 = 13`).
+- **Headline Scope Grades**: **101** pillar headlines (`whole=57`, `clauses=24`, `special_case=1`, `conditional_on=1`, `toy_model=18`) verified at compile time across `PhysProof/Validation/HeadlineScopeLedger.lean` (`88`) and Colab-safe sharded verification roots `PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean` (`7 + 5 + 1 = 13`).
 
 ---
 
@@ -97,15 +97,9 @@ All project `.lean` files (`PhysProof.lean`, `PhysProof/**/*.lean`, `vendor/**/*
 | `bv_decide` / direct `Lean.ofReduceBool` / `Lean.ofReduceNat` / `Lean.trustCompiler` | `== 0` | `check_lean_hygiene.py` + `assert_native_axioms_confined` |
 | `addDeclCore` / `doCheck := false` / `setEnv` / `sorryAx` / non-TCB `modifyEnv` / non-TCB `run_elab`/`initialize`/`IO.` | `== 0` | `check_lean_hygiene.py` (`escape_hatch`, `non_tcb_meta_io`) |
 | `prelude` header (bare / `module prelude` / BOM) / `mkEmptyEnvironment` / `Kernel.Environment` / `toKernelEnv` / `enableInitializersExecution` (`lean4#17202`) | `== 0` | `check_lean_hygiene.py --self-test` + `rsi_guard.py verify-pin` |
-| `native_decide` (`Lean.ofReduceBool` generated auxiliaries) | `<= 24` (pinned strictly to 6 `GapCorrectness*` files under `PhysProof/Foundations/ItFromBit/`, ratchets down only) | `check_lean_hygiene.py` (`unpinned_native_decide`) + `assert_native_axioms_confined` + `assert_native_axiom_count` |
+| `native_decide` (`Lean.ofReduceBool` generated auxiliaries) | `== 0` (burned down permanently from `24 -> 0` across all 6 `GapCorrectness*` files) | `check_lean_hygiene.py` (`unpinned_native_decide`) + `assert_native_axioms_confined` |
 
-Pinned per-file `native_decide` allowlist (`PhysProof/Foundations/ItFromBit/`):
-- `GapCorrectnessComputation.lean`: `<= 2`
-- `GapCorrectnessFrames.lean`: `<= 5`
-- `GapCorrectnessStructureNative.lean`: `<= 7`
-- `GapCorrectnessStructurePhase6.lean`: `<= 1`
-- `GapCorrectnessStructurePhases14.lean`: `<= 1`
-- `GapCorrectnessStructureScanBody.lean`: `<= 8`
+All `24` legacy `native_decide` invocations across `PhysProof/Foundations/ItFromBit/GapCorrectness*.lean` have been eliminated and replaced by pure-kernel symbolic BF execution (`NATIVE_DECIDE_PINNED_COUNTS = {}`, `pinnedNativeAxiomCounts = #[]`).
 
 ---
 

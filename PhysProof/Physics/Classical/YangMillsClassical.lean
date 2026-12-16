@@ -202,10 +202,6 @@ theorem yangMillsAction_gauge_invariant {gAlg : Type*}
       fderiv ℝ (fun y => gaugeDeriv y ν) x (Pi.single μ 1) -
       fderiv ℝ (fun y => gaugeDeriv y μ) x (Pi.single ν 1) +
       bracket (gaugeDeriv x μ) (gaugeDeriv x ν) = 0)
-    (hAdDeriv : ∀ (x : Fin 4 → ℝ) (μ : Fin 4) (v : gAlg),
-      fderiv ℝ (fun y => Ad.toFun (gauge y) v) x
-        (Pi.single μ 1) =
-      bracket (gaugeDeriv x μ) (Ad.toFun (gauge x) v))
     (hbracket_add_left : ∀ a b c : gAlg, bracket (a + b) c = bracket a c + bracket b c)
     (hbracket_add_right : ∀ a b c : gAlg, bracket a (b + c) = bracket a b + bracket a c)
     (hbracket_skew : ∀ a b : gAlg, bracket a b = -(bracket b a))

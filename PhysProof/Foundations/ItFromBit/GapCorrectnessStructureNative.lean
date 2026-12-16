@@ -15,9 +15,32 @@ private theorem singleNonzeroTail_length (k : Nat) (hk : k < 31) :
     (singleNonzeroTail k).length = 31 := by
   simp [singleNonzeroTail, List.length_append, List.length_replicate]; omega
 
-private theorem singleNonzeroTail_any_nonzero (k : Nat) (hk : k < 31) :
+private theorem singleNonzeroTail_any_nonzero (k : Nat) :
     (singleNonzeroTail k).any (· != 0) = true := by
   simp [singleNonzeroTail]
+
+private theorem singleNonzeroTail_bound (k : Nat) :
+    ∀ v ∈ singleNonzeroTail k, v.toNat ≤ 1 := by
+  intro v hv
+  simp only [singleNonzeroTail, List.mem_append, List.mem_replicate, List.mem_singleton] at hv
+  rcases hv with (⟨_, rfl⟩ | rfl) | ⟨_, rfl⟩ <;> decide +kernel
+
+private theorem canonical_nonzero_tail_run (byte0 : UInt8) (fuel : Nat)
+    (hfuel : 21398 ≤ fuel) :
+    bfRunOnInput gapDetectorBitmapAST
+      (byte0 :: ((1 : UInt8) :: List.replicate 30 (0 : UInt8))) fuel =
+      some (bitmapExpected byte0 true) := by
+  have h := bfRunOnInput_gapDetectorBitmapAST_of_bound byte0
+    ((1 : UInt8) :: List.replicate 30 (0 : UInt8)) 1 (by simp)
+    (fun v hv => by
+      rcases List.mem_cons.mp hv with rfl | hmem
+      · decide +kernel
+      · rw [List.mem_replicate] at hmem; rw [hmem.2]; decide +kernel)
+    fuel (by omega)
+  have hany : (((1 : UInt8) :: List.replicate 30 (0 : UInt8)).any (· != 0)) = true := by
+    decide +kernel
+  rw [hany] at h
+  exact h
 
 private def allPositionsMatchCanonical : Bool :=
   (List.range 256).all (fun n =>
@@ -26,7 +49,15 @@ private def allPositionsMatchCanonical : Bool :=
       bfRunOnInput gapDetectorBitmapAST (n.toUInt8 :: (1 :: List.replicate 30 0)) 22000))
 
 private theorem all_positions_match : allPositionsMatchCanonical = true := by
-  native_decide
+  unfold allPositionsMatchCanonical
+  rw [List.all_eq_true]; intro n _
+  rw [List.all_eq_true]; intro k hk
+  have hk_lt : k < 31 := List.mem_range.mp hk
+  have hlhs := bfRunOnInput_gapDetectorBitmapAST_of_bound n.toUInt8 (singleNonzeroTail k) 1
+    (singleNonzeroTail_length k hk_lt) (singleNonzeroTail_bound k) 22000 (by omega)
+  rw [singleNonzeroTail_any_nonzero k] at hlhs
+  have hrhs := canonical_nonzero_tail_run n.toUInt8 22000 (by omega)
+  rw [hlhs, hrhs, beq_self_eq_true]
 
 private theorem bitmap_run_at_position (byte0 : UInt8) (k : Nat) (hk : k < 31) :
     bfRunOnInput gapDetectorBitmapAST (byte0 :: singleNonzeroTail k) 22000 =
@@ -54,7 +85,30 @@ private def addNonzeroMonotone : Bool :=
         (n.toUInt8 :: ((1 : UInt8) :: List.replicate 30 (0 : UInt8))) 22000))
 
 private theorem add_nonzero_monotone_check : addNonzeroMonotone = true := by
-  native_decide
+  unfold addNonzeroMonotone
+  rw [List.all_eq_true]; intro n _
+  rw [List.all_eq_true]; intro kIdx _
+  let tail : List UInt8 := (List.range 31).map (fun i =>
+    if i == 0 || i == kIdx + 1 then (1 : UInt8) else 0)
+  have hlen : tail.length = 31 := by simp [tail]
+  have hbound : ∀ v ∈ tail, v.toNat ≤ 1 := by
+    intro v hv
+    simp only [tail, List.mem_map] at hv
+    obtain ⟨i, _, rfl⟩ := hv
+    split_ifs <;> decide +kernel
+  have hany : tail.any (· != 0) = true := by
+    rw [List.any_eq_true]
+    refine ⟨1, ?_, by decide +kernel⟩
+    simp only [tail, List.mem_map]
+    exact ⟨0, List.mem_range.mpr (by omega), by simp⟩
+  have hlhs := bfRunOnInput_gapDetectorBitmapAST_of_bound n.toUInt8 tail 1 hlen hbound
+    22000 (by omega)
+  rw [hany] at hlhs
+  have hrhs := canonical_nonzero_tail_run n.toUInt8 22000 (by omega)
+  change (bfRunOnInput gapDetectorBitmapAST (n.toUInt8 :: tail) 22000 ==
+    bfRunOnInput gapDetectorBitmapAST
+      (n.toUInt8 :: ((1 : UInt8) :: List.replicate 30 (0 : UInt8))) 22000) = true
+  rw [hlhs, hrhs, beq_self_eq_true]
 
 private theorem all_ones_match :
     (List.range 256).all (fun n =>
@@ -62,7 +116,15 @@ private theorem all_ones_match :
         (n.toUInt8 :: List.replicate 31 (1 : UInt8)) 22000 ==
       bfRunOnInput gapDetectorBitmapAST
         (n.toUInt8 :: ((1 : UInt8) :: List.replicate 30 (0 : UInt8))) 22000) = true := by
-  native_decide
+  rw [List.all_eq_true]; intro n _
+  have hbound : ∀ v ∈ List.replicate 31 (1 : UInt8), v.toNat ≤ 1 := by
+    intro v hv; rw [List.mem_replicate] at hv; rw [hv.2]; decide +kernel
+  have hany : (List.replicate 31 (1 : UInt8)).any (· != 0) = true := by decide +kernel
+  have hlhs := bfRunOnInput_gapDetectorBitmapAST_of_bound n.toUInt8
+    (List.replicate 31 (1 : UInt8)) 1 (by simp) hbound 22000 (by omega)
+  rw [hany] at hlhs
+  have hrhs := canonical_nonzero_tail_run n.toUInt8 22000 (by omega)
+  rw [hlhs, hrhs, beq_self_eq_true]
 
 private def singleValueTail (k : Nat) (v : UInt8) : List UInt8 :=
   List.replicate k 0 ++ [v] ++ List.replicate (30 - k) 0
@@ -584,12 +646,19 @@ theorem gapDetectorBitmapAST_full_decomp :
   have h2 := bitmapPhases14_split
   rw [h2] at h1; exact h1
 
+theorem bitmapPhases14_eq_prog : bitmapPhases14 = bitmapPhases14Prog := by
+  decide +kernel
+
 def phases14_fuel_check : Bool :=
   (List.range 256).all (fun n =>
     (bfRun bitmapPhases14 (BFState.initial (n.toUInt8 :: List.replicate 31 0)) 21000).isSome)
 
 theorem phases14_fuel_verified : phases14_fuel_check = true := by
-  native_decide
+  unfold phases14_fuel_check
+  rw [List.all_eq_true]; intro n _
+  rw [bitmapPhases14_eq_prog,
+    bfRun_bitmapPhases14Prog n.toUInt8 (List.replicate 31 0) 21000 (by omega)]
+  rfl
 
 def phases14_scanState_check : Bool :=
   (List.range 256).all (fun n =>
@@ -605,7 +674,42 @@ def phases14_scanState_check : Bool :=
     | none => false)
 
 theorem phases14_scanState_verified : phases14_scanState_check = true := by
-  native_decide
+  unfold phases14_scanState_check
+  rw [List.all_eq_true]; intro n _
+  simp only [bitmapPhases14_eq_prog,
+    bfRun_bitmapPhases14Prog n.toUInt8 (List.replicate 31 0) 21000 (by omega),
+    bitmapPostPhases14State]
+  have hA : n.toUInt8 &&& 1 = 0 ∨ n.toUInt8 &&& 1 = 1 := by
+    have hlt : (n.toUInt8 &&& 1).toNat < 2 := by
+      rw [UInt8.toNat_and]
+      have h1 : (1 : UInt8).toNat = 1 := rfl
+      rw [h1, Nat.and_one_is_mod]; omega
+    have hcas : (n.toUInt8 &&& 1).toNat = 0 ∨ (n.toUInt8 &&& 1).toNat = 1 := by omega
+    rcases hcas with h0 | h1
+    · exact Or.inl (UInt8.toNat_inj.mp h0)
+    · exact Or.inr (UInt8.toNat_inj.mp h1)
+  have hB : ((if (n.toUInt8 >>> 1 &&& 1 == 0) = true then (1 : UInt8) else 0) == 0 ||
+      (if (n.toUInt8 >>> 1 &&& 1 == 0) = true then (1 : UInt8) else 0) == 1) = true := by
+    split_ifs <;> decide +kernel
+  have hC : ((if (n.toUInt8 >>> 2 == 0) = true then (0 : UInt8) else 1) == 0 ||
+      (if (n.toUInt8 >>> 2 == 0) = true then (0 : UInt8) else 1) == 1) = true := by
+    split_ifs <;> decide +kernel
+  have hA' : (n.toUInt8 &&& 1 == 0 || n.toUInt8 &&& 1 == 1) = true := by
+    rcases hA with h | h <;> simp [h]
+  simp only [show ((13 : Int) == 13) = true from rfl,
+    show ((8 : Int) == 8) = true from rfl,
+    show ((9 : Int) == 8) = false from rfl, show ((9 : Int) == 9) = true from rfl,
+    show ((10 : Int) == 8) = false from rfl, show ((10 : Int) == 9) = false from rfl,
+    show ((10 : Int) == 10) = true from rfl,
+    show ((11 : Int) == 8) = false from rfl, show ((11 : Int) == 9) = false from rfl,
+    show ((11 : Int) == 10) = false from rfl, show ((11 : Int) == 11) = true from rfl,
+    show ((12 : Int) == 8) = false from rfl, show ((12 : Int) == 9) = false from rfl,
+    show ((12 : Int) == 10) = false from rfl, show ((12 : Int) == 11) = false from rfl,
+    show ((12 : Int) == 12) = true from rfl,
+    show ((13 : Int) == 8) = false from rfl, show ((13 : Int) == 9) = false from rfl,
+    show ((13 : Int) == 10) = false from rfl, show ((13 : Int) == 11) = false from rfl,
+    show ((13 : Int) == 12) = false from rfl,
+    Bool.false_eq_true, ite_false, ite_true, hA', hB, hC, beq_self_eq_true, Bool.and_true]
 
 def phase6_output_check : Bool :=
   [0, 1].all (fun c8n =>
@@ -642,7 +746,23 @@ private def endToEnd_alt_tail_check : Bool :=
     bfRunOnInput gapDetectorBitmapAST (n.toUInt8 :: can_tail) 40000)
 
 private theorem endToEnd_alt_tail_verified : endToEnd_alt_tail_check = true := by
-  native_decide
+  unfold endToEnd_alt_tail_check
+  rw [List.all_eq_true]; intro n _
+  let alt_tail : List UInt8 := List.replicate 30 (0 : UInt8) ++ [(1 : UInt8)]
+  have hlen : alt_tail.length = 31 := by simp [alt_tail]
+  have hbound : ∀ v ∈ alt_tail, v.toNat ≤ 1 := by
+    intro v hv
+    simp only [alt_tail, List.mem_append, List.mem_replicate, List.mem_singleton] at hv
+    rcases hv with ⟨_, rfl⟩ | rfl <;> decide +kernel
+  have hany : alt_tail.any (· != 0) = true := by decide +kernel
+  have hlhs := bfRunOnInput_gapDetectorBitmapAST_of_bound n.toUInt8 alt_tail 1 hlen hbound
+    40000 (by omega)
+  rw [hany] at hlhs
+  have hrhs := canonical_nonzero_tail_run n.toUInt8 40000 (by omega)
+  change (bfRunOnInput gapDetectorBitmapAST (n.toUInt8 :: alt_tail) 40000 ==
+    bfRunOnInput gapDetectorBitmapAST
+      (n.toUInt8 :: ((1 : UInt8) :: List.replicate 30 (0 : UInt8))) 40000) = true
+  rw [hlhs, hrhs, beq_self_eq_true]
 
 private def allPositions_single1_check : Bool :=
   let can_tail := (1 : UInt8) :: List.replicate 30 (0 : UInt8)
@@ -654,7 +774,18 @@ private def allPositions_single1_check : Bool :=
       bfRunOnInput gapDetectorBitmapAST (n.toUInt8 :: can_tail) 40000))
 
 private theorem allPositions_single1_verified : allPositions_single1_check = true := by
-  native_decide
+  unfold allPositions_single1_check
+  rw [List.all_eq_true]; intro n _
+  rw [List.all_eq_true]; intro k hk
+  have hk_lt : k < 31 := List.mem_range.mp hk
+  have hlhs := bfRunOnInput_gapDetectorBitmapAST_of_bound n.toUInt8 (singleNonzeroTail k) 1
+    (singleNonzeroTail_length k hk_lt) (singleNonzeroTail_bound k) 40000 (by omega)
+  rw [singleNonzeroTail_any_nonzero k] at hlhs
+  have hrhs := canonical_nonzero_tail_run n.toUInt8 40000 (by omega)
+  change (bfRunOnInput gapDetectorBitmapAST (n.toUInt8 :: singleNonzeroTail k) 40000 ==
+    bfRunOnInput gapDetectorBitmapAST
+      (n.toUInt8 :: ((1 : UInt8) :: List.replicate 30 (0 : UInt8))) 40000) = true
+  rw [hlhs, hrhs, beq_self_eq_true]
 
 end PhysProof
 

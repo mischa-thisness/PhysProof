@@ -84,14 +84,13 @@ lemma card_small_fin_le (N M : ℕ) : (Finset.univ.filter (fun i : Fin N => i.va
   rwa [Finset.card_image_of_injective _ Fin.val_injective, Finset.card_range] at hh
 
 lemma sorted_pairPotential_lower {N : ℕ} (x : Configuration N)
-    (hs : Monotone (fun i => ‖x i‖)) (h0 : ∀ i, x i ≠ 0)
+    (hs : Monotone (fun i => ‖x i‖))
     (hi : Function.Injective x) :
     (∑ i : Fin N, (i.val : ℝ) / (2 * ‖x i‖)) ≤ pairPotential x := by
   classical
   unfold pairPotential
   apply Finset.sum_le_sum
   intro i _
-  have hr : 0 < ‖x i‖ := norm_pos_iff.mpr (h0 i)
   calc
     _ = ∑ j : Fin N, if j < i then 1 / (2 * ‖x i‖) else 0 := by
       rw [← Finset.sum_filter]
@@ -112,11 +111,11 @@ lemma sorted_pairPotential_lower {N : ℕ} (x : Configuration N)
 
 lemma sorted_potential_stability {N M : ℕ} {Z : ℝ} (_hZ : 0 ≤ Z) (hM : 2 * Z ≤ M)
     (x : Configuration N) (hs : Monotone (fun i => ‖x i‖))
-    (h0 : ∀ i, x i ≠ 0) (hi : Function.Injective x) :
+    (hi : Function.Injective x) :
     -(1 / 8 : ℝ) * (∑ i, 1 / ‖x i‖ ^ 2) - 2 * Z ^ 2 * M ≤
       -Z * (∑ i, 1 / ‖x i‖) + pairPotential x := by
   classical
-  have hp := sorted_pairPotential_lower x hs h0 hi
+  have hp := sorted_pairPotential_lower x hs hi
   have hc := card_small_fin_le N M
   have ht (i : Fin N) : Z * (1 / ‖x i‖) - (i.val : ℝ) / (2 * ‖x i‖) ≤
       (1 / 8 : ℝ) * (1 / ‖x i‖ ^ 2) + (if i.val < M then 2 * Z ^ 2 else 0) := by
@@ -146,12 +145,12 @@ lemma sorted_potential_stability {N M : ℕ} {Z : ℝ} (_hZ : 0 ≤ Z) (hM : 2 *
   linarith
 
 lemma potential_stability {N M : ℕ} {Z : ℝ} (hZ : 0 ≤ Z) (hM : 2 * Z ≤ M)
-    (x : Configuration N) (h0 : ∀ i, x i ≠ 0) (hi : Function.Injective x) :
+    (x : Configuration N) (hi : Function.Injective x) :
     -(1 / 8 : ℝ) * (∑ i, 1 / ‖x i‖ ^ 2) - 2 * Z ^ 2 * M ≤
       -Z * (∑ i, 1 / ‖x i‖) + pairPotential x := by
   let σ := Tuple.sort (fun i => ‖x i‖)
   have hs : Monotone (fun i => ‖(x ∘ σ) i‖) := Tuple.monotone_sort (fun i => ‖x i‖)
-  have hh := sorted_potential_stability hZ hM (x ∘ σ) hs (fun i => h0 (σ i))
+  have hh := sorted_potential_stability hZ hM (x ∘ σ) hs
     (hi.comp σ.injective)
   rw [pairPotential_perm] at hh
   change -(1 / 8 : ℝ) * (∑ i, 1 / ‖x (σ i)‖ ^ 2) - 2 * Z ^ 2 * M ≤

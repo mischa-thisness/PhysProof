@@ -1544,6 +1544,7 @@ import PhysProof.Validation.COVibrationTest
 import PhysProof.Validation.CognitiveArchitectureTest
 import PhysProof.Validation.CollectiveComputationTest
 import PhysProof.Validation.CondensedMatter.AluminumPippardPenetration
+import PhysProof.Validation.CondensedMatter.BKTBishopReppyTest
 import PhysProof.Validation.CondensedMatter.BoseEinsteinIntegrals
 import PhysProof.Validation.CondensedMatter.CasimirCalibrationBridge
 import PhysProof.Validation.CondensedMatter.CasimirEnergyBridge

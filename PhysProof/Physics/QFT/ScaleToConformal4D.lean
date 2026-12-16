@@ -12,7 +12,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
-/-! 4D Scale to Conformal Symmetry — Stress-tensor dilatation/special-conformal conservation, Polchinski virial current, and 15D so(4,2) Lie algebra. -/
+/-! 4D Scale to Conformal — Polchinski virial improvement and full 15D so(4,2) Lie algebra. -/
 
 set_option linter.style.longLine false
 
@@ -865,6 +865,620 @@ theorem scale_to_conformal_4d_and_so42_lie_algebra :
       fun μ ν => ⟨conformal_bracket_P_P μ ν, conformal_bracket_K_K μ ν,
         conformal_bracket_K_P μ ν⟩⟩⟩
 
+theorem isSO42_smul {c : ℝ} {X : Matrix (Fin 6) (Fin 6) ℝ} (hX : IsSO42 X) :
+    IsSO42 (c • X) := by
+  rw [isSO42_iff_entries] at hX ⊢
+  intro r col
+  have hx := hX r col
+  simp only [Matrix.smul_apply, smul_eq_mul]
+  calc
+    c * X col r * eta42Vec col + eta42Vec r * (c * X r col)
+      = c * (X col r * eta42Vec col + eta42Vec r * X r col) := by ring
+    _ = 0 := by rw [hx, mul_zero]
+
+def so42Lorentz (μ ν : Fin 4) : Matrix (Fin 6) (Fin 6) ℝ :=
+  minkowskiEta ν • so42Gen (embed4To6 μ) (embed4To6 ν)
+
+theorem so42Lorentz_isSO42 (μ ν : Fin 4) :
+    IsSO42 (so42Lorentz μ ν) :=
+  isSO42_smul (so42Gen_isSO42 (embed4To6 μ) (embed4To6 ν))
+
+theorem so42Lorentz_eq_singles (μ ν : Fin 4) :
+    so42Lorentz μ ν =
+      Matrix.single (embed4To6 μ) (embed4To6 ν) (minkowskiEta ν) -
+        Matrix.single (embed4To6 ν) (embed4To6 μ) (minkowskiEta μ) := by
+  unfold so42Lorentz so42Gen
+  rw [eta42Vec_embed4To6 μ, eta42Vec_embed4To6 ν, smul_sub,
+    Matrix.smul_single, Matrix.smul_single]
+  simp only [smul_eq_mul, mul_one]
+  congr 2
+  calc
+    minkowskiEta ν * (minkowskiEta μ * minkowskiEta ν)
+      = minkowskiEta μ * (minkowskiEta ν * minkowskiEta ν) := by ring
+    _ = minkowskiEta μ := by rw [minkowskiEta_sq ν, mul_one]
+
+theorem so42Lorentz_antisymm (μ ν : Fin 4) :
+    so42Lorentz μ ν = -so42Lorentz ν μ := by
+  rw [so42Lorentz_eq_singles μ ν, so42Lorentz_eq_singles ν μ]
+  abel
+
+theorem so42Lorentz_self (μ : Fin 4) :
+    so42Lorentz μ μ = 0 := by
+  rw [so42Lorentz_eq_singles μ μ, sub_self]
+
+theorem conformal_bracket_K_P_lorentz (μ ν : Fin 4) :
+    matComm (conformalK μ) (conformalP ν) =
+      (if μ = ν then (2 * minkowskiEta μ) • conformalD else 0) -
+        (2 : ℝ) • so42Lorentz μ ν := by
+  rw [conformal_bracket_K_P μ ν]
+  unfold so42Lorentz
+  rw [smul_smul]
+
+theorem conformal_bracket_M_D (μ ν : Fin 4) :
+    matComm (so42Lorentz μ ν) conformalD = 0 := by
+  have hi4 := embed4To6_ne_four μ
+  have hi5 := embed4To6_ne_five μ
+  have hj4 := embed4To6_ne_four ν
+  have hj5 := embed4To6_ne_five ν
+  unfold matComm
+  rw [so42Lorentz_eq_singles μ ν, conformalD_eq_singles]
+  simp only [mul_add, add_mul, mul_sub, sub_mul,
+    single_mul_single_zero hi4, single_mul_single_zero hi4.symm,
+    single_mul_single_zero hi5, single_mul_single_zero hi5.symm,
+    single_mul_single_zero hj4, single_mul_single_zero hj4.symm,
+    single_mul_single_zero hj5, single_mul_single_zero hj5.symm,
+    add_zero, sub_self]
+
+private theorem single_mul_single_ite (a b c d : Fin 6) (x y : ℝ) :
+    Matrix.single a b x * Matrix.single c d y =
+      if b = c then Matrix.single a d (x * y) else 0 := by
+  split_ifs with h
+  · subst h
+    simp [Matrix.single_mul_single_same]
+  · exact single_mul_single_zero h
+
+private theorem embed4To6_inj_iff (a b : Fin 4) :
+    embed4To6 a = embed4To6 b ↔ a = b := by
+  constructor
+  · intro h
+    have hv : (embed4To6 a).val = (embed4To6 b).val := congrArg Fin.val h
+    exact Fin.ext hv
+  · intro h
+    rw [h]
+
+private theorem four_ne_embed4To6 (μ : Fin 4) :
+    (4 : Fin 6) ≠ embed4To6 μ :=
+  (embed4To6_ne_four μ).symm
+
+private theorem five_ne_embed4To6 (μ : Fin 4) :
+    (5 : Fin 6) ≠ embed4To6 μ :=
+  (embed4To6_ne_five μ).symm
+
+private theorem lorentz_pair_cancel (a b c d : Fin 4) :
+    (if b = c then
+        Matrix.single (embed4To6 a) (embed4To6 d) (minkowskiEta b * minkowskiEta d)
+      else 0) -
+      (if c = b then
+        Matrix.single (embed4To6 d) (embed4To6 a) (minkowskiEta c * minkowskiEta a)
+      else 0) =
+      if b = c then minkowskiEta b • so42Lorentz a d else 0 := by
+  by_cases h : b = c
+  · subst h
+    simp only [↓reduceIte, so42Lorentz_eq_singles, smul_sub,
+      Matrix.smul_single, Matrix.smul_single, smul_eq_mul]
+  · have h' : c ≠ b := Ne.symm h
+    simp [h, h']
+
+theorem conformal_bracket_M_P (μ ν ρ : Fin 4) :
+    matComm (so42Lorentz μ ν) (conformalP ρ) =
+      (if ν = ρ then minkowskiEta ν • conformalP μ else 0) -
+        (if μ = ρ then minkowskiEta μ • conformalP ν else 0) := by
+  have h1 : (ρ = ν) ↔ (ν = ρ) := eq_comm
+  have h2 : (ρ = μ) ↔ (μ = ρ) := eq_comm
+  unfold matComm conformalP
+  rw [so42Lorentz_eq_singles μ ν, so42Gen_four_eq_singles ρ, so42Gen_five_eq_singles ρ,
+    so42Gen_four_eq_singles μ, so42Gen_five_eq_singles μ,
+    so42Gen_four_eq_singles ν, so42Gen_five_eq_singles ν]
+  simp only [mul_sub, sub_mul, mul_add, add_mul, single_mul_single_ite,
+    embed4To6_ne_four, embed4To6_ne_five, four_ne_embed4To6, five_ne_embed4To6,
+    embed4To6_inj_iff, h1, h2, ↓reduceIte, mul_one, zero_sub, sub_zero, add_zero, zero_add]
+  ext r c
+  by_cases hνρ : ν = ρ <;> by_cases hμρ : μ = ρ
+  all_goals
+    simp only [hνρ, hμρ, ↓reduceIte, Matrix.sub_apply, Matrix.add_apply, Matrix.neg_apply,
+      Matrix.smul_apply, smul_eq_mul, Matrix.zero_apply, Matrix.single_apply,
+      mul_sub, mul_add, mul_ite, mul_zero, mul_one]
+    ring
+
+theorem conformal_bracket_M_K (μ ν ρ : Fin 4) :
+    matComm (so42Lorentz μ ν) (conformalK ρ) =
+      (if ν = ρ then minkowskiEta ν • conformalK μ else 0) -
+        (if μ = ρ then minkowskiEta μ • conformalK ν else 0) := by
+  have h1 : (ρ = ν) ↔ (ν = ρ) := eq_comm
+  have h2 : (ρ = μ) ↔ (μ = ρ) := eq_comm
+  unfold matComm conformalK
+  rw [so42Lorentz_eq_singles μ ν, so42Gen_four_eq_singles ρ, so42Gen_five_eq_singles ρ,
+    so42Gen_four_eq_singles μ, so42Gen_five_eq_singles μ,
+    so42Gen_four_eq_singles ν, so42Gen_five_eq_singles ν]
+  simp only [mul_sub, sub_mul, mul_add, add_mul, single_mul_single_ite,
+    embed4To6_ne_four, embed4To6_ne_five, four_ne_embed4To6, five_ne_embed4To6,
+    embed4To6_inj_iff, h1, h2, ↓reduceIte, mul_one, zero_sub, sub_zero, add_zero, zero_add]
+  ext r c
+  by_cases hνρ : ν = ρ <;> by_cases hμρ : μ = ρ
+  all_goals
+    simp only [hνρ, hμρ, ↓reduceIte, Matrix.sub_apply, Matrix.add_apply, Matrix.neg_apply,
+      Matrix.smul_apply, smul_eq_mul, Matrix.zero_apply, Matrix.single_apply,
+      mul_sub, mul_add, mul_ite, mul_zero, mul_one]
+    ring
+
+theorem conformal_bracket_M_M (μ ν ρ σ : Fin 4) :
+    matComm (so42Lorentz μ ν) (so42Lorentz ρ σ) =
+      (if ν = ρ then minkowskiEta ν • so42Lorentz μ σ else 0) -
+        (if μ = ρ then minkowskiEta μ • so42Lorentz ν σ else 0) -
+        (if ν = σ then minkowskiEta ν • so42Lorentz μ ρ else 0) +
+        (if μ = σ then minkowskiEta μ • so42Lorentz ν ρ else 0) := by
+  unfold matComm
+  conv_lhs => rw [so42Lorentz_eq_singles μ ν, so42Lorentz_eq_singles ρ σ]
+  simp only [mul_sub, sub_mul, single_mul_single_ite, embed4To6_inj_iff]
+  rw [← lorentz_pair_cancel μ ν ρ σ, ← lorentz_pair_cancel ν μ ρ σ,
+    ← lorentz_pair_cancel μ ν σ ρ, ← lorentz_pair_cancel ν μ σ ρ]
+  abel
+
+def so42Basis15 : Fin 15 → Matrix (Fin 6) (Fin 6) ℝ :=
+  ![conformalD,
+    conformalP 0, conformalP 1, conformalP 2, conformalP 3,
+    conformalK 0, conformalK 1, conformalK 2, conformalK 3,
+    so42Lorentz 0 1, so42Lorentz 0 2, so42Lorentz 0 3,
+    so42Lorentz 1 2, so42Lorentz 1 3, so42Lorentz 2 3]
+
+theorem so42Basis15_isSO42 (i : Fin 15) :
+    IsSO42 (so42Basis15 i) := by
+  fin_cases i
+  · exact conformalD_isSO42
+  · exact conformalP_isSO42 0
+  · exact conformalP_isSO42 1
+  · exact conformalP_isSO42 2
+  · exact conformalP_isSO42 3
+  · exact conformalK_isSO42 0
+  · exact conformalK_isSO42 1
+  · exact conformalK_isSO42 2
+  · exact conformalK_isSO42 3
+  · exact so42Lorentz_isSO42 0 1
+  · exact so42Lorentz_isSO42 0 2
+  · exact so42Lorentz_isSO42 0 3
+  · exact so42Lorentz_isSO42 1 2
+  · exact so42Lorentz_isSO42 1 3
+  · exact so42Lorentz_isSO42 2 3
+
+private theorem so42Basis15_entry_eq (g : Fin 15 → ℝ)
+    (hsum : ∑ i : Fin 15, g i • so42Basis15 i = 0) (r c : Fin 6) :
+    ∑ i : Fin 15, g i * so42Basis15 i r c = 0 := by
+  have h := congrFun (congrFun hsum r) c
+  simpa only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.zero_apply] using h
+
+theorem so42Basis15_linearIndependent :
+    LinearIndependent ℝ so42Basis15 := by
+  rw [Fintype.linearIndependent_iff]
+  intro g hsum
+  have h45 := so42Basis15_entry_eq g hsum 4 5
+  have h04 := so42Basis15_entry_eq g hsum 0 4
+  have h05 := so42Basis15_entry_eq g hsum 0 5
+  have h14 := so42Basis15_entry_eq g hsum 1 4
+  have h15 := so42Basis15_entry_eq g hsum 1 5
+  have h24 := so42Basis15_entry_eq g hsum 2 4
+  have h25 := so42Basis15_entry_eq g hsum 2 5
+  have h34 := so42Basis15_entry_eq g hsum 3 4
+  have h35 := so42Basis15_entry_eq g hsum 3 5
+  have h01 := so42Basis15_entry_eq g hsum 0 1
+  have h02 := so42Basis15_entry_eq g hsum 0 2
+  have h03 := so42Basis15_entry_eq g hsum 0 3
+  have h12 := so42Basis15_entry_eq g hsum 1 2
+  have h13 := so42Basis15_entry_eq g hsum 1 3
+  have h23 := so42Basis15_entry_eq g hsum 2 3
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, so42Basis15, conformalD_eq_singles,
+    conformalP, conformalK, so42Gen, so42Lorentz_eq_singles, embed4To6, minkowskiEta, eta42Vec,
+    Matrix.add_apply, Matrix.sub_apply, Matrix.single_apply, Matrix.cons_val_zero,
+    Matrix.cons_val_succ]
+    at h45 h04 h05 h14 h15 h24 h25 h34 h35 h01 h02 h03 h12 h13 h23
+  norm_num at h45 h04 h05 h14 h15 h24 h25 h34 h35 h01 h02 h03 h12 h13 h23
+  intro i
+  fin_cases i
+  · exact h45
+  · change g 1 = 0; linarith
+  · change g 2 = 0; linarith
+  · change g 3 = 0; linarith
+  · change g 4 = 0; linarith
+  · change g 5 = 0; linarith
+  · change g 6 = 0; linarith
+  · change g 7 = 0; linarith
+  · change g 8 = 0; linarith
+  · exact h01
+  · exact h02
+  · exact h03
+  · exact h12
+  · exact h13
+  · exact h23
+
+theorem so42Basis15_span {X : Matrix (Fin 6) (Fin 6) ℝ} (hX : IsSO42 X) :
+    ∃ c : Fin 15 → ℝ, X = ∑ i : Fin 15, c i • so42Basis15 i := by
+  let c : Fin 15 → ℝ :=
+    ![X 4 5,
+      (X 0 4 - X 0 5) / 2, (X 1 4 - X 1 5) / 2, (X 2 4 - X 2 5) / 2, (X 3 4 - X 3 5) / 2,
+      (X 0 4 + X 0 5) / 2, (X 1 4 + X 1 5) / 2, (X 2 4 + X 2 5) / 2, (X 3 4 + X 3 5) / 2,
+      X 0 1, X 0 2, X 0 3, X 1 2, X 1 3, X 2 3]
+  refine ⟨c, ?_⟩
+  rw [isSO42_iff_entries] at hX
+  ext r col
+  have hsym := hX r col
+  have hsym' := hX col r
+  fin_cases r <;> fin_cases col <;>
+  · simp only [c, so42Basis15, Fin.sum_univ_succ, Fin.sum_univ_zero, conformalD_eq_singles,
+      conformalP, conformalK, so42Gen, so42Lorentz_eq_singles, embed4To6, minkowskiEta, eta42Vec,
+      Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Matrix.add_apply, Matrix.sub_apply,
+      Matrix.single_apply, Matrix.cons_val_zero, Matrix.cons_val_succ] at hsym hsym' ⊢
+    norm_num at hsym hsym' ⊢
+    all_goals linarith
+
+theorem matComm_antisymm (X Y : Matrix (Fin 6) (Fin 6) ℝ) :
+    matComm X Y = -matComm Y X := by
+  unfold matComm
+  abel
+
+theorem matComm_jacobi (X Y Z : Matrix (Fin 6) (Fin 6) ℝ) :
+    matComm X (matComm Y Z) + matComm Y (matComm Z X) + matComm Z (matComm X Y) = 0 := by
+  unfold matComm
+  simp only [mul_sub, sub_mul, Matrix.mul_assoc]
+  abel
+
+theorem so42Basis15_jacobi (i j k : Fin 15) :
+    matComm (so42Basis15 i) (matComm (so42Basis15 j) (so42Basis15 k)) +
+      matComm (so42Basis15 j) (matComm (so42Basis15 k) (so42Basis15 i)) +
+      matComm (so42Basis15 k) (matComm (so42Basis15 i) (so42Basis15 j)) = 0 :=
+  matComm_jacobi (so42Basis15 i) (so42Basis15 j) (so42Basis15 k)
+
+structure PolchinskiVirialJet where
+  base : StressTensor4D
+  d2L : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ
+  d3L : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ
+  d2L_tensor_symm : ∀ α β μ ν : Fin 4, d2L α β μ ν = d2L α β ν μ
+  d2L_deriv_symm : ∀ α β μ ν : Fin 4, d2L α β μ ν = d2L β α μ ν
+  d3L_tensor_symm : ∀ γ α β μ ν : Fin 4, d3L γ α β μ ν = d3L γ α β ν μ
+  d3L_deriv_symm12 : ∀ γ α β μ ν : Fin 4, d3L γ α β μ ν = d3L α γ β μ ν
+  d3L_deriv_symm23 : ∀ γ α β μ ν : Fin 4, d3L γ α β μ ν = d3L γ β α μ ν
+  virial_trace : base.trace =
+    ∑ α : Fin 4, ∑ β : Fin 4, minkowskiEta α * minkowskiEta β * d2L α β α β
+
+def PolchinskiVirialJet.deltaT (J : PolchinskiVirialJet) (μ ν : Fin 4) : ℝ :=
+  let η : ℝ := if μ = ν then minkowskiEta μ else 0
+  let div2L := fun a b => ∑ α : Fin 4, minkowskiEta α * J.d2L a α b α
+  let boxL := ∑ α : Fin 4, minkowskiEta α * J.d2L α α μ ν
+  let divdivL := ∑ α : Fin 4, ∑ β : Fin 4, minkowskiEta α * minkowskiEta β * J.d2L α β α β
+  let d2TrL := ∑ α : Fin 4, minkowskiEta α * J.d2L μ ν α α
+  let boxTrL := ∑ α : Fin 4, ∑ β : Fin 4, minkowskiEta α * minkowskiEta β * J.d2L α α β β
+  (1 / 2 : ℝ) * (div2L μ ν + div2L ν μ - boxL - η * divdivL) -
+    (1 / 6 : ℝ) * (d2TrL - η * boxTrL)
+
+def PolchinskiVirialJet.dDeltaT (J : PolchinskiVirialJet) (γ μ ν : Fin 4) : ℝ :=
+  let η : ℝ := if μ = ν then minkowskiEta μ else 0
+  let ddiv2L := fun a b => ∑ α : Fin 4, minkowskiEta α * J.d3L γ a α b α
+  let dboxL := ∑ α : Fin 4, minkowskiEta α * J.d3L γ α α μ ν
+  let ddivdivL := ∑ α : Fin 4, ∑ β : Fin 4, minkowskiEta α * minkowskiEta β * J.d3L γ α β α β
+  let dd2TrL := ∑ α : Fin 4, minkowskiEta α * J.d3L γ μ ν α α
+  let dboxTrL := ∑ α : Fin 4, ∑ β : Fin 4, minkowskiEta α * minkowskiEta β * J.d3L γ α α β β
+  (1 / 2 : ℝ) * (ddiv2L μ ν + ddiv2L ν μ - dboxL - η * ddivdivL) -
+    (1 / 6 : ℝ) * (dd2TrL - η * dboxTrL)
+
+theorem PolchinskiVirialJet.deltaT_symm (J : PolchinskiVirialJet) (μ ν : Fin 4) :
+    J.deltaT μ ν = J.deltaT ν μ := by
+  unfold PolchinskiVirialJet.deltaT
+  dsimp only
+  have hη : (if μ = ν then minkowskiEta μ else (0 : ℝ)) =
+      (if ν = μ then minkowskiEta ν else 0) := by
+    by_cases h : μ = ν
+    · subst h; simp
+    · simp [h, Ne.symm h]
+  have hbox : (∑ α : Fin 4, minkowskiEta α * J.d2L α α μ ν) =
+      ∑ α : Fin 4, minkowskiEta α * J.d2L α α ν μ :=
+    Finset.sum_congr rfl fun α _ => by rw [J.d2L_tensor_symm α α μ ν]
+  have hd2tr : (∑ α : Fin 4, minkowskiEta α * J.d2L μ ν α α) =
+      ∑ α : Fin 4, minkowskiEta α * J.d2L ν μ α α :=
+    Finset.sum_congr rfl fun α _ => by rw [J.d2L_deriv_symm μ ν α α]
+  rw [hη, hbox, hd2tr]
+  ring
+
+theorem PolchinskiVirialJet.dDeltaT_conserved (J : PolchinskiVirialJet) (ν : Fin 4) :
+    ∑ μ : Fin 4, minkowskiEta μ * J.dDeltaT μ μ ν = 0 := by
+  have hsplit : ∀ μ : Fin 4,
+      minkowskiEta μ * J.dDeltaT μ μ ν =
+        (1 / 2 : ℝ) *
+          (minkowskiEta μ * (∑ α : Fin 4, minkowskiEta α * J.d3L μ μ α ν α) -
+            minkowskiEta μ * (∑ α : Fin 4, minkowskiEta α * J.d3L μ α α μ ν)) +
+        (1 / 2 : ℝ) *
+          (minkowskiEta μ * (∑ α : Fin 4, minkowskiEta α * J.d3L μ ν α μ α) -
+            minkowskiEta μ * ((if μ = ν then minkowskiEta μ else (0 : ℝ)) *
+              ∑ α : Fin 4, ∑ β : Fin 4, minkowskiEta α * minkowskiEta β * J.d3L μ α β α β)) -
+        (1 / 6 : ℝ) *
+          (minkowskiEta μ * (∑ α : Fin 4, minkowskiEta α * J.d3L μ μ ν α α) -
+            minkowskiEta μ * ((if μ = ν then minkowskiEta μ else (0 : ℝ)) *
+              ∑ α : Fin 4, ∑ β : Fin 4, minkowskiEta α * minkowskiEta β * J.d3L μ α α β β)) := by
+    intro μ
+    unfold PolchinskiVirialJet.dDeltaT
+    dsimp only
+    ring
+  simp only [hsplit, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
+  have h1 :
+      (∑ μ : Fin 4, minkowskiEta μ * ∑ α : Fin 4, minkowskiEta α * J.d3L μ μ α ν α) =
+        ∑ μ : Fin 4, minkowskiEta μ * ∑ α : Fin 4, minkowskiEta α * J.d3L μ α α μ ν := by
+    calc
+      ∑ μ : Fin 4, minkowskiEta μ * ∑ α : Fin 4, minkowskiEta α * J.d3L μ μ α ν α
+        = ∑ μ : Fin 4, ∑ α : Fin 4, minkowskiEta μ * minkowskiEta α * J.d3L μ μ α ν α := by
+            refine Finset.sum_congr rfl fun μ _ => ?_
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun α _ => by ring
+      _ = ∑ α : Fin 4, ∑ μ : Fin 4, minkowskiEta α * minkowskiEta μ * J.d3L α α μ ν μ := rfl
+      _ = ∑ α : Fin 4, ∑ μ : Fin 4, minkowskiEta α * minkowskiEta μ * J.d3L μ α α μ ν := by
+            refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun μ _ => ?_
+            rw [J.d3L_tensor_symm α α μ ν μ, J.d3L_deriv_symm23 α α μ μ ν,
+              J.d3L_deriv_symm12 α μ α μ ν]
+      _ = ∑ μ : Fin 4, ∑ α : Fin 4, minkowskiEta μ * minkowskiEta α * J.d3L μ α α μ ν := by
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun α _ => by ring
+      _ = ∑ μ : Fin 4, minkowskiEta μ * ∑ α : Fin 4, minkowskiEta α * J.d3L μ α α μ ν := by
+            refine Finset.sum_congr rfl fun μ _ => ?_
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun α _ => by ring
+  have h2 :
+      (∑ μ : Fin 4, minkowskiEta μ * ∑ α : Fin 4, minkowskiEta α * J.d3L μ ν α μ α) =
+        ∑ μ : Fin 4, minkowskiEta μ * ((if μ = ν then minkowskiEta μ else (0 : ℝ)) *
+          ∑ α : Fin 4, ∑ β : Fin 4, minkowskiEta α * minkowskiEta β * J.d3L μ α β α β) := by
+    symm
+    rw [Finset.sum_eq_single ν]
+    · simp only [↓reduceIte]
+      have hsq := minkowskiEta_sq ν
+      calc
+        minkowskiEta ν * (minkowskiEta ν *
+            ∑ α : Fin 4, ∑ β : Fin 4, minkowskiEta α * minkowskiEta β * J.d3L ν α β α β)
+          = ∑ α : Fin 4, ∑ β : Fin 4, minkowskiEta α * minkowskiEta β * J.d3L ν α β α β := by
+              rw [← mul_assoc, hsq, one_mul]
+        _ = ∑ μ : Fin 4, minkowskiEta μ * ∑ α : Fin 4, minkowskiEta α * J.d3L μ ν α μ α := by
+              refine Finset.sum_congr rfl fun α _ => ?_
+              rw [Finset.mul_sum]
+              refine Finset.sum_congr rfl fun β _ => ?_
+              rw [J.d3L_deriv_symm12 α ν β α β]
+              ring
+    · intro μ _ hμ
+      simp [hμ]
+    · intro hnot
+      exact False.elim (hnot (Finset.mem_univ ν))
+  have h3 :
+      (∑ μ : Fin 4, minkowskiEta μ * ∑ α : Fin 4, minkowskiEta α * J.d3L μ μ ν α α) =
+        ∑ μ : Fin 4, minkowskiEta μ * ((if μ = ν then minkowskiEta μ else (0 : ℝ)) *
+          ∑ α : Fin 4, ∑ β : Fin 4, minkowskiEta α * minkowskiEta β * J.d3L μ α α β β) := by
+    symm
+    rw [Finset.sum_eq_single ν]
+    · simp only [↓reduceIte]
+      have hsq := minkowskiEta_sq ν
+      calc
+        minkowskiEta ν * (minkowskiEta ν *
+            ∑ α : Fin 4, ∑ β : Fin 4, minkowskiEta α * minkowskiEta β * J.d3L ν α α β β)
+          = ∑ α : Fin 4, ∑ β : Fin 4, minkowskiEta α * minkowskiEta β * J.d3L ν α α β β := by
+              rw [← mul_assoc, hsq, one_mul]
+        _ = ∑ μ : Fin 4, minkowskiEta μ * ∑ α : Fin 4, minkowskiEta α * J.d3L μ μ ν α α := by
+              refine Finset.sum_congr rfl fun α _ => ?_
+              rw [Finset.mul_sum]
+              refine Finset.sum_congr rfl fun β _ => ?_
+              rw [J.d3L_deriv_symm23 α α ν β β, J.d3L_deriv_symm12 α ν α β β]
+              ring
+    · intro μ _ hμ
+      simp [hμ]
+    · intro hnot
+      exact False.elim (hnot (Finset.mem_univ ν))
+  rw [h1, h2, h3]
+  ring
+
+def PolchinskiVirialJet.improvedStressTensor (J : PolchinskiVirialJet) : StressTensor4D where
+  T := fun μ ν => J.base.T μ ν + J.deltaT μ ν
+  dT := fun γ μ ν => J.base.dT γ μ ν + J.dDeltaT γ μ ν
+  symm := fun μ ν => by
+    rw [J.base.symm μ ν, J.deltaT_symm μ ν]
+  conserved := fun ν => by
+    simp_rw [mul_add, Finset.sum_add_distrib]
+    rw [J.base.conserved ν, J.dDeltaT_conserved ν, add_zero]
+
+theorem PolchinskiVirialJet.improvedStressTensor_trace_zero (J : PolchinskiVirialJet) :
+    J.improvedStressTensor.trace = 0 := by
+  unfold StressTensor4D.trace PolchinskiVirialJet.improvedStressTensor
+  dsimp only
+  simp_rw [mul_add, Finset.sum_add_distrib]
+  change J.base.trace + ∑ μ : Fin 4, minkowskiEta μ * J.deltaT μ μ = 0
+  have htrDelta : ∑ μ : Fin 4, minkowskiEta μ * J.deltaT μ μ =
+      -(∑ α : Fin 4, ∑ β : Fin 4, minkowskiEta α * minkowskiEta β * J.d2L α β α β) := by
+    let divdivL := ∑ α : Fin 4, ∑ β : Fin 4, minkowskiEta α * minkowskiEta β * J.d2L α β α β
+    let boxTrL := ∑ α : Fin 4, ∑ β : Fin 4, minkowskiEta α * minkowskiEta β * J.d2L α α β β
+    have hsplit : ∀ μ : Fin 4,
+        minkowskiEta μ * J.deltaT μ μ =
+          (1 / 2 : ℝ) * (minkowskiEta μ * (∑ α : Fin 4, minkowskiEta α * J.d2L μ α μ α)) +
+          (1 / 2 : ℝ) * (minkowskiEta μ * (∑ α : Fin 4, minkowskiEta α * J.d2L μ α μ α)) -
+          (1 / 2 : ℝ) * (minkowskiEta μ * (∑ α : Fin 4, minkowskiEta α * J.d2L α α μ μ)) -
+          (1 / 2 : ℝ) * (minkowskiEta μ * minkowskiEta μ * divdivL) -
+          (1 / 6 : ℝ) * (minkowskiEta μ * (∑ α : Fin 4, minkowskiEta α * J.d2L μ μ α α)) +
+          (1 / 6 : ℝ) * (minkowskiEta μ * minkowskiEta μ * boxTrL) := by
+      intro μ
+      unfold PolchinskiVirialJet.deltaT
+      simp only [↓reduceIte]
+      ring
+    simp only [hsplit, minkowskiEta_sq, one_mul, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+      ← Finset.mul_sum]
+    have hdiv : ∑ μ : Fin 4, minkowskiEta μ * ∑ α : Fin 4, minkowskiEta α * J.d2L μ α μ α =
+        divdivL := by
+      dsimp only [divdivL]
+      refine Finset.sum_congr rfl fun μ _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun α _ => by ring
+    have hbox1 : ∑ μ : Fin 4, minkowskiEta μ * ∑ α : Fin 4, minkowskiEta α * J.d2L α α μ μ =
+        boxTrL := by
+      dsimp only [boxTrL]
+      calc
+        ∑ μ : Fin 4, minkowskiEta μ * ∑ α : Fin 4, minkowskiEta α * J.d2L α α μ μ
+          = ∑ μ : Fin 4, ∑ α : Fin 4, minkowskiEta α * minkowskiEta μ * J.d2L α α μ μ := by
+              refine Finset.sum_congr rfl fun μ _ => ?_
+              rw [Finset.mul_sum]
+              refine Finset.sum_congr rfl fun α _ => by ring
+        _ = ∑ α : Fin 4, ∑ μ : Fin 4, minkowskiEta α * minkowskiEta μ * J.d2L α α μ μ :=
+              Finset.sum_comm
+    have hbox2 : ∑ μ : Fin 4, minkowskiEta μ * ∑ α : Fin 4, minkowskiEta α * J.d2L μ μ α α =
+        boxTrL := by
+      dsimp only [boxTrL]
+      refine Finset.sum_congr rfl fun μ _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun α _ => by ring
+    have hfour_div : ∑ _ : Fin 4, divdivL = 4 * divdivL := by
+      simp
+    have hfour_box : ∑ _ : Fin 4, boxTrL = 4 * boxTrL := by
+      simp
+    rw [hdiv, hbox1, hbox2, hfour_div, hfour_box]
+    ring
+  rw [htrDelta, J.virial_trace]
+  ring
+
+theorem PolchinskiVirialJet.improvedStressTensor_conformal_currents_conserved
+    (J : PolchinskiVirialJet) (x : Fin 4 → ℝ) :
+    J.improvedStressTensor.dilatationDiv x = 0 ∧
+    ∀ α : Fin 4, J.improvedStressTensor.specialConformalDiv x α = 0 :=
+  J.improvedStressTensor.traceless_implies_conformal_currents_conserved
+    J.improvedStressTensor_trace_zero x
+
+private def freeScalarD2f (α β : Fin 4) : ℝ :=
+  if α = 0 ∧ β = 0 then -6 else if α = 1 ∧ β = 1 then -2 else 0
+
+private def freeScalarD3f (γ α β : Fin 4) : ℝ :=
+  if γ = 0 ∧ α = 0 ∧ β = 0 then -12
+  else if (γ = 0 ∧ α = 1 ∧ β = 1) ∨ (γ = 1 ∧ α = 0 ∧ β = 1) ∨ (γ = 1 ∧ α = 1 ∧ β = 0) then -4
+  else 0
+
+def freeScalarBaseStressTensor : StressTensor4D where
+  T := fun μ ν => if μ = ν then (2 : ℝ) else 0
+  dT := fun γ μ ν =>
+    if γ = 0 ∧ μ = ν then 4
+    else if γ = 1 ∧ ((μ = 1 ∧ ν = 0) ∨ (μ = 0 ∧ ν = 1)) then 4
+    else 0
+  symm := fun μ ν => by
+    by_cases h : μ = ν
+    · subst h; rfl
+    · simp [h, Ne.symm h]
+  conserved := fun ν => by
+    fin_cases ν <;> simp [Fin.sum_univ_four, minkowskiEta]
+
+def freeScalarHarmonicVirialWitness : PolchinskiVirialJet where
+  base := freeScalarBaseStressTensor
+  d2L := fun α β μ ν => (if μ = ν then minkowskiEta μ else 0) * freeScalarD2f α β
+  d3L := fun γ α β μ ν => (if μ = ν then minkowskiEta μ else 0) * freeScalarD3f γ α β
+  d2L_tensor_symm := fun α β μ ν => by
+    by_cases h : μ = ν
+    · subst h; rfl
+    · simp [h, Ne.symm h]
+  d2L_deriv_symm := fun α β μ ν => by
+    fin_cases α <;> fin_cases β <;> simp [freeScalarD2f]
+  d3L_tensor_symm := fun γ α β μ ν => by
+    by_cases h : μ = ν
+    · subst h; rfl
+    · simp [h, Ne.symm h]
+  d3L_deriv_symm12 := fun γ α β μ ν => by
+    fin_cases γ <;> fin_cases α <;> fin_cases β <;> simp [freeScalarD3f]
+  d3L_deriv_symm23 := fun γ α β μ ν => by
+    fin_cases γ <;> fin_cases α <;> fin_cases β <;> simp [freeScalarD3f]
+  virial_trace := by
+    unfold StressTensor4D.trace freeScalarBaseStressTensor freeScalarD2f
+    simp [Fin.sum_univ_four, minkowskiEta]
+    norm_num
+
+theorem freeScalarHarmonicVirialWitness_nontrivial (x : Fin 4 → ℝ) :
+    freeScalarHarmonicVirialWitness.base.trace = 4 ∧
+    freeScalarHarmonicVirialWitness.base.trace ≠ 0 ∧
+    freeScalarHarmonicVirialWitness.d3L 0 0 0 0 0 = 12 ∧
+    freeScalarHarmonicVirialWitness.improvedStressTensor.T 0 0 = 4 / 3 ∧
+    freeScalarHarmonicVirialWitness.improvedStressTensor.T 0 0 ≠ 0 ∧
+    freeScalarHarmonicVirialWitness.improvedStressTensor.T 2 2 = 2 / 3 ∧
+    freeScalarHarmonicVirialWitness.improvedStressTensor.trace = 0 ∧
+    freeScalarHarmonicVirialWitness.improvedStressTensor.dilatationDiv x = 0 ∧
+    ∀ α : Fin 4, freeScalarHarmonicVirialWitness.improvedStressTensor.specialConformalDiv x α = 0 := by
+  have hbase : freeScalarHarmonicVirialWitness.base.trace = 4 := by
+    unfold StressTensor4D.trace freeScalarHarmonicVirialWitness freeScalarBaseStressTensor
+    simp [Fin.sum_univ_four, minkowskiEta]
+    norm_num
+  have hd3 : freeScalarHarmonicVirialWitness.d3L 0 0 0 0 0 = 12 := by
+    simp [freeScalarHarmonicVirialWitness, freeScalarD3f, minkowskiEta]
+  have hT00 : freeScalarHarmonicVirialWitness.improvedStressTensor.T 0 0 = 4 / 3 := by
+    unfold PolchinskiVirialJet.improvedStressTensor PolchinskiVirialJet.deltaT
+      freeScalarHarmonicVirialWitness freeScalarBaseStressTensor freeScalarD2f
+    simp [Fin.sum_univ_four, minkowskiEta]
+    norm_num
+  have hT22 : freeScalarHarmonicVirialWitness.improvedStressTensor.T 2 2 = 2 / 3 := by
+    unfold PolchinskiVirialJet.improvedStressTensor PolchinskiVirialJet.deltaT
+      freeScalarHarmonicVirialWitness freeScalarBaseStressTensor freeScalarD2f
+    simp [Fin.sum_univ_four, minkowskiEta]
+    norm_num
+  have hconf := freeScalarHarmonicVirialWitness.improvedStressTensor_conformal_currents_conserved x
+  refine ⟨hbase, by rw [hbase]; norm_num, hd3, hT00, by rw [hT00]; norm_num, hT22,
+    freeScalarHarmonicVirialWitness.improvedStressTensor_trace_zero, hconf.1, hconf.2⟩
+
+theorem so42_full_15d_lie_algebra_and_polchinski_improvement :
+    (∀ μ ν : Fin 4, IsSO42 (so42Lorentz μ ν) ∧ so42Lorentz μ ν = -so42Lorentz ν μ) ∧
+    (∀ μ : Fin 4, matComm conformalD (conformalP μ) = conformalP μ ∧
+      matComm conformalD (conformalK μ) = -conformalK μ) ∧
+    (∀ μ ν : Fin 4, matComm (conformalP μ) (conformalP ν) = 0 ∧
+      matComm (conformalK μ) (conformalK ν) = 0 ∧
+      matComm (conformalK μ) (conformalP ν) =
+        (if μ = ν then (2 * minkowskiEta μ) • conformalD else 0) -
+          (2 : ℝ) • so42Lorentz μ ν) ∧
+    (∀ μ ν : Fin 4, matComm (so42Lorentz μ ν) conformalD = 0) ∧
+    (∀ μ ν ρ : Fin 4,
+      matComm (so42Lorentz μ ν) (conformalP ρ) =
+        (if ν = ρ then minkowskiEta ν • conformalP μ else 0) -
+          (if μ = ρ then minkowskiEta μ • conformalP ν else 0) ∧
+      matComm (so42Lorentz μ ν) (conformalK ρ) =
+        (if ν = ρ then minkowskiEta ν • conformalK μ else 0) -
+          (if μ = ρ then minkowskiEta μ • conformalK ν else 0)) ∧
+    (∀ μ ν ρ σ : Fin 4,
+      matComm (so42Lorentz μ ν) (so42Lorentz ρ σ) =
+        (if ν = ρ then minkowskiEta ν • so42Lorentz μ σ else 0) -
+          (if μ = ρ then minkowskiEta μ • so42Lorentz ν σ else 0) -
+          (if ν = σ then minkowskiEta ν • so42Lorentz μ ρ else 0) +
+          (if μ = σ then minkowskiEta μ • so42Lorentz ν ρ else 0)) ∧
+    ((∀ i : Fin 15, IsSO42 (so42Basis15 i)) ∧
+      LinearIndependent ℝ so42Basis15 ∧
+      (∀ X : Matrix (Fin 6) (Fin 6) ℝ, IsSO42 X →
+        ∃ c : Fin 15 → ℝ, X = ∑ i : Fin 15, c i • so42Basis15 i) ∧
+      (∀ i j k : Fin 15,
+        matComm (so42Basis15 i) (matComm (so42Basis15 j) (so42Basis15 k)) +
+          matComm (so42Basis15 j) (matComm (so42Basis15 k) (so42Basis15 i)) +
+          matComm (so42Basis15 k) (matComm (so42Basis15 i) (so42Basis15 j)) = 0)) ∧
+    (∀ J : PolchinskiVirialJet,
+      J.improvedStressTensor.trace = 0 ∧
+      ∀ x : Fin 4 → ℝ,
+        J.improvedStressTensor.dilatationDiv x = 0 ∧
+        ∀ α : Fin 4, J.improvedStressTensor.specialConformalDiv x α = 0) ∧
+    (∀ x : Fin 4 → ℝ,
+      freeScalarHarmonicVirialWitness.base.trace = 4 ∧
+      freeScalarHarmonicVirialWitness.improvedStressTensor.T 0 0 = 4 / 3 ∧
+      freeScalarHarmonicVirialWitness.improvedStressTensor.trace = 0 ∧
+      freeScalarHarmonicVirialWitness.improvedStressTensor.dilatationDiv x = 0 ∧
+      ∀ α : Fin 4, freeScalarHarmonicVirialWitness.improvedStressTensor.specialConformalDiv x α = 0) :=
+  ⟨fun μ ν => ⟨so42Lorentz_isSO42 μ ν, so42Lorentz_antisymm μ ν⟩,
+    fun μ => ⟨conformal_bracket_D_P μ, conformal_bracket_D_K μ⟩,
+    fun μ ν => ⟨conformal_bracket_P_P μ ν, conformal_bracket_K_K μ ν,
+      conformal_bracket_K_P_lorentz μ ν⟩,
+    conformal_bracket_M_D,
+    fun μ ν ρ => ⟨conformal_bracket_M_P μ ν ρ, conformal_bracket_M_K μ ν ρ⟩,
+    conformal_bracket_M_M,
+    ⟨so42Basis15_isSO42, so42Basis15_linearIndependent, fun _ hX => so42Basis15_span hX,
+      so42Basis15_jacobi⟩,
+    fun J => ⟨J.improvedStressTensor_trace_zero,
+      J.improvedStressTensor_conformal_currents_conserved⟩,
+    fun x =>
+      let hw := freeScalarHarmonicVirialWitness_nontrivial x
+      ⟨hw.1, hw.2.2.2.1, hw.2.2.2.2.2.2.1, hw.2.2.2.2.2.2.2.1, hw.2.2.2.2.2.2.2.2⟩⟩
+
 end
 
 end PhysProof.Physics.QFT.ScaleToConformal4D
@@ -889,3 +1503,25 @@ assert_no_sorry PhysProof.Physics.QFT.ScaleToConformal4D.conformal_bracket_K_P
 assert_pure_kernel PhysProof.Physics.QFT.ScaleToConformal4D.conformal_bracket_K_P
 assert_no_sorry PhysProof.Physics.QFT.ScaleToConformal4D.scale_to_conformal_4d_and_so42_lie_algebra
 assert_pure_kernel PhysProof.Physics.QFT.ScaleToConformal4D.scale_to_conformal_4d_and_so42_lie_algebra
+assert_no_sorry PhysProof.Physics.QFT.ScaleToConformal4D.so42Lorentz_isSO42
+assert_pure_kernel PhysProof.Physics.QFT.ScaleToConformal4D.so42Lorentz_isSO42
+assert_no_sorry PhysProof.Physics.QFT.ScaleToConformal4D.conformal_bracket_M_D
+assert_pure_kernel PhysProof.Physics.QFT.ScaleToConformal4D.conformal_bracket_M_D
+assert_no_sorry PhysProof.Physics.QFT.ScaleToConformal4D.conformal_bracket_M_P
+assert_pure_kernel PhysProof.Physics.QFT.ScaleToConformal4D.conformal_bracket_M_P
+assert_no_sorry PhysProof.Physics.QFT.ScaleToConformal4D.conformal_bracket_M_K
+assert_pure_kernel PhysProof.Physics.QFT.ScaleToConformal4D.conformal_bracket_M_K
+assert_no_sorry PhysProof.Physics.QFT.ScaleToConformal4D.conformal_bracket_M_M
+assert_pure_kernel PhysProof.Physics.QFT.ScaleToConformal4D.conformal_bracket_M_M
+assert_no_sorry PhysProof.Physics.QFT.ScaleToConformal4D.so42Basis15_linearIndependent
+assert_pure_kernel PhysProof.Physics.QFT.ScaleToConformal4D.so42Basis15_linearIndependent
+assert_no_sorry PhysProof.Physics.QFT.ScaleToConformal4D.so42Basis15_span
+assert_pure_kernel PhysProof.Physics.QFT.ScaleToConformal4D.so42Basis15_span
+assert_no_sorry PhysProof.Physics.QFT.ScaleToConformal4D.so42Basis15_jacobi
+assert_pure_kernel PhysProof.Physics.QFT.ScaleToConformal4D.so42Basis15_jacobi
+assert_no_sorry PhysProof.Physics.QFT.ScaleToConformal4D.PolchinskiVirialJet.improvedStressTensor_trace_zero
+assert_pure_kernel PhysProof.Physics.QFT.ScaleToConformal4D.PolchinskiVirialJet.improvedStressTensor_trace_zero
+assert_no_sorry PhysProof.Physics.QFT.ScaleToConformal4D.freeScalarHarmonicVirialWitness_nontrivial
+assert_pure_kernel PhysProof.Physics.QFT.ScaleToConformal4D.freeScalarHarmonicVirialWitness_nontrivial
+assert_no_sorry PhysProof.Physics.QFT.ScaleToConformal4D.so42_full_15d_lie_algebra_and_polchinski_improvement
+assert_pure_kernel PhysProof.Physics.QFT.ScaleToConformal4D.so42_full_15d_lie_algebra_and_polchinski_improvement

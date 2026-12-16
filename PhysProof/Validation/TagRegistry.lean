@@ -669,6 +669,7 @@ add_to_lit_ref DOI "10.1147/rd.176.0525" "Bennett 1973 history" PhysProof.Inform
 add_to_phys_tag "PP-0225" "BKT jump & singularity" PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
 add_to_phys_tier kernel_pure "condensed-matter" PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
 add_to_lit_ref DOI "10.1103/PhysRevLett.40.1727" "Bishop-Reppy 1978 BKT" PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
+add_to_lit_ref DOI "10.1051/jphyscol:19786151" "Bishop-Reppy 1978 LT15" PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
 add_to_lit_ref DOI "10.1103/PhysRevLett.39.1201" "Nelson-Kosterlitz 1977" PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
 
 add_to_phys_tag "PP-0226" "GOE RMT Wigner surmise" PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise
@@ -686,6 +687,20 @@ add_to_lit_ref DOI "10.1016/0550-3213(88)90179-4" "Polchinski 1988 CFT" PhysProo
 add_to_phys_tag "PP-0229" "Euclidean Rellich H01" PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
 add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
 add_to_lit_ref BIB "SotoFranco2026EllipticPDE" "EllipticPdes Rellich" PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
+
+add_to_phys_tag "PP-0230" "GOE 2D Gaussian pushfwd" PhysProof.Physics.Quantum.GOERMTUniversality.goe_wigner_surmise_from_gaussian_measure
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Physics.Quantum.GOERMTUniversality.goe_wigner_surmise_from_gaussian_measure
+add_to_lit_ref DOI "10.2307/1970008" "Wigner 1958 RMT" PhysProof.Physics.Quantum.GOERMTUniversality.goe_wigner_surmise_from_gaussian_measure
+
+add_to_phys_tag "PP-0231" "Full 15D so42 & virial" PhysProof.Physics.QFT.ScaleToConformal4D.so42_full_15d_lie_algebra_and_polchinski_improvement
+add_to_phys_tier kernel_pure "qft" PhysProof.Physics.QFT.ScaleToConformal4D.so42_full_15d_lie_algebra_and_polchinski_improvement
+add_to_lit_ref DOI "10.1016/0550-3213(88)90179-4" "Polchinski 1988 CFT" PhysProof.Physics.QFT.ScaleToConformal4D.so42_full_15d_lie_algebra_and_polchinski_improvement
+
+add_to_phys_tag "PP-0232" "BKT Bishop-Reppy E3" PhysProof.bkt_bishop_reppy_e3_empirical_bridge
+add_to_phys_tier kernel_pure "condensed-matter" PhysProof.bkt_bishop_reppy_e3_empirical_bridge
+add_to_lit_ref DOI "10.1051/jphyscol:19786151" "Bishop-Reppy 1978 LT15" PhysProof.bkt_bishop_reppy_e3_empirical_bridge
+add_to_lit_ref DOI "10.1103/PhysRevLett.40.1727" "Bishop-Reppy 1978 PRL" PhysProof.bkt_bishop_reppy_e3_empirical_bridge
+add_to_lit_ref DOI "10.1103/PhysRevLett.39.1201" "Nelson-Kosterlitz 1977" PhysProof.bkt_bishop_reppy_e3_empirical_bridge
 
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
@@ -1217,6 +1232,15 @@ assert_premises_not_refutable PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_c
 assert_premises_not_refutable PhysProof.Physics.QFT.ScaleToConformal4D.StressTensor4D.dilatationDiv_eq_trace
 assert_premises_not_refutable PhysProof.Physics.QFT.ScaleToConformal4D.StressTensor4D.specialConformalDiv_eq
 assert_premises_not_refutable PhysProof.Physics.QFT.ScaleToConformal4D.scale_to_conformal_4d_and_so42_lie_algebra
+register_nontrivial_witness
+  PhysProof.Physics.QFT.ScaleToConformal4D.PolchinskiVirialJet
+  PhysProof.Physics.QFT.ScaleToConformal4D.freeScalarHarmonicVirialWitness
+  PhysProof.Physics.QFT.ScaleToConformal4D.freeScalarHarmonicVirialWitness_nontrivial
+  "non-zero harmonic free massless scalar 3-jet Polchinski virial improvement witness (trace=4 -> Theta_00=4/3, trace=0)"
+
+assert_premises_not_refutable PhysProof.Physics.Quantum.GOERMTUniversality.goe_wigner_surmise_from_gaussian_measure
+assert_premises_not_refutable PhysProof.Physics.QFT.ScaleToConformal4D.so42_full_15d_lie_algebra_and_polchinski_improvement
+assert_premises_not_refutable PhysProof.bkt_bishop_reppy_e3_empirical_bridge
 assert_premises_not_refutable PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
 
 end PhysProof.TagRegistry

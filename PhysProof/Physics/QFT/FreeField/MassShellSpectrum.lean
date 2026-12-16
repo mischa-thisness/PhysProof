@@ -121,7 +121,7 @@ theorem positive_sector_energy_gap (m : ℝ) (hm : 0 < m) (n : ℕ) (hn : 0 < n)
   have hmul := mul_le_mul_of_nonneg_right hn' (show 0 ≤ 2 * Real.pi * m by positivity)
   nlinarith only [h, hmul]
 
-theorem invariantMass_lower_bound (m : ℝ) (hm : 0 ≤ m) (n : ℕ)
+theorem invariantMass_lower_bound (m : ℝ) (n : ℕ)
     (p : Fin n → Momentum) :
     2 * Real.pi * (n : ℝ) * m ≤
       Real.sqrt (-lorentzInner (totalMomentum m n p) (totalMomentum m n p)) := by
@@ -130,9 +130,6 @@ theorem invariantMass_lower_bound (m : ℝ) (hm : 0 ≤ m) (n : ℕ)
     le_trans (sq_nonneg _) h
   have hs := Real.sq_sqrt hnon
   have hp := Real.sqrt_nonneg (-lorentzInner (totalMomentum m n p) (totalMomentum m n p))
-  have hc : 0 ≤ 2 * Real.pi * (n : ℝ) * m :=
-    mul_nonneg (mul_nonneg (mul_nonneg (by norm_num) Real.pi_pos.le)
-      (Nat.cast_nonneg n)) hm
   nlinarith
 
 theorem totalMomentum_permute (m : ℝ) (n : ℕ) (p : Fin n → Momentum)

@@ -393,7 +393,7 @@ private theorem bitmap_nonzero_tail_eq_canonical (byte0 : UInt8)
   obtain ⟨hc8_eq, hc9_eq⟩ := hc_eq
   subst hc8_eq; subst hc9_eq
 
-  have hout_eq := phases14_phase6_gives_expected byte0 c8 c9 c10' hc8 hc9 hc10' hphases14_can_orig
+  have hout_eq := phases14_phase6_gives_expected byte0 c8 c9 c10' hphases14_can_orig
   have hr6_expected : r6.outputBuf = bitmapExpected byte0 true := by
     rw [hr6_out, hout_eq]
 

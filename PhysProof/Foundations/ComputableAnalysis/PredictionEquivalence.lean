@@ -63,7 +63,7 @@ theorem bekenstein_limits_prediction_precision
   ⟨bekensteinBound_pos R E hR hE, bekensteinMaxStates_pos R E⟩
 
 theorem computable_physics_complete_bridge
-    (n : ℕ) (hn : 2 ≤ n)
+    (n : ℕ)
     (H : RatHermitian n) (scale : ℕ) :
     ∃ (spec : FiniteSpectrum),
       spec = H.toFiniteSpectrum scale ∧

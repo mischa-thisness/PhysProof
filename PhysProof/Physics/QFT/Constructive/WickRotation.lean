@@ -41,34 +41,60 @@ theorem wick_rotation_wightman_to_schwinger
   exact ⟨os, Δ, hΔpos, hos⟩
 
 theorem schwinger_two_point_decay
-    (os : OSTheory) (Δ : ℝ) (hΔ : 0 < Δ) (hgap : os.hasMassGap Δ) :
-    ∃ (C : ℝ), 0 < C ∧ ∀ (τ : ℝ), 1 ≤ τ →
-      ∃ (S₂_value : ℝ), |S₂_value| ≤ C * Real.exp (-Δ * τ) := by
-  obtain ⟨_, C₀, K, _, hK⟩ := hgap
-  refine ⟨|C₀| + 1, by positivity, fun τ hτ => ?_⟩
-  let x : EuclideanSpace4 := (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun i =>
-    if i = 0 then τ else 0)
-  let y : EuclideanSpace4 := (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun _ => 0)
-  refine ⟨K (combinePoints x y), ?_⟩
-  have hbound := hK x y
-  have hx0 : x 0 = τ := by
-    change (WithLp.equiv 2 (Fin 4 → ℝ) ((WithLp.equiv 2 (Fin 4 → ℝ)).symm
-      (fun i => if i = 0 then τ else 0))) 0 = τ
-    simp [WithLp.equiv]
-  have hy0 : y 0 = (0 : ℝ) := by
-    change (WithLp.equiv 2 (Fin 4 → ℝ) ((WithLp.equiv 2 (Fin 4 → ℝ)).symm
-      (fun _ => (0 : ℝ)))) 0 = 0
-    simp [WithLp.equiv]
-  have htime : |x 0 - y 0| = τ := by
-    rw [hx0, hy0, sub_zero, abs_of_nonneg (by linarith)]
-  rw [htime] at hbound
-  calc |K (combinePoints x y)| ≤ C₀ * Real.exp (-Δ * τ) := hbound
-    _ ≤ |C₀| * Real.exp (-Δ * τ) := by
-        gcongr
-        exact le_abs_self C₀
-    _ ≤ (|C₀| + 1) * Real.exp (-Δ * τ) := by
-        gcongr
-        linarith
+    (os : OSTheory) (Δ : ℝ) (hgap : os.hasMassGap Δ) :
+    ∃ (C : ℝ) (K : EuclideanSpace ℝ (Fin (4 * 2)) → ℝ),
+      0 < C ∧
+      (∀ f : EuclideanSpace ℝ (Fin (4 * 2)) → ℝ,
+        os.schwingerFn 2 f = ∫ p, K p * f p) ∧
+      (∀ (τ : ℝ), 1 ≤ τ →
+        |K (combinePoints
+            ((WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun i => if i = 0 then τ else 0))
+            ((WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun _ => 0)))| ≤
+          C * Real.exp (-Δ * τ)) ∧
+      Filter.Tendsto
+        (fun τ : ℝ => K (combinePoints
+          ((WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun i => if i = 0 then τ else 0))
+          ((WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun _ => 0))))
+        Filter.atTop (nhds 0) := by
+  obtain ⟨hΔ, C₀, K, hrep, hK⟩ := hgap
+  have hdecay : ∀ (τ : ℝ), 1 ≤ τ →
+      |K (combinePoints
+          ((WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun i => if i = 0 then τ else 0))
+          ((WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun _ => 0)))| ≤
+        (|C₀| + 1) * Real.exp (-Δ * τ) := by
+    intro τ hτ
+    let x : EuclideanSpace4 := (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun i =>
+      if i = 0 then τ else 0)
+    let y : EuclideanSpace4 := (WithLp.equiv 2 (Fin 4 → ℝ)).symm (fun _ => 0)
+    have hbound := hK x y
+    have hx0 : x 0 = τ := by
+      change (WithLp.equiv 2 (Fin 4 → ℝ) ((WithLp.equiv 2 (Fin 4 → ℝ)).symm
+        (fun i => if i = 0 then τ else 0))) 0 = τ
+      simp [WithLp.equiv]
+    have hy0 : y 0 = (0 : ℝ) := by
+      change (WithLp.equiv 2 (Fin 4 → ℝ) ((WithLp.equiv 2 (Fin 4 → ℝ)).symm
+        (fun _ => (0 : ℝ)))) 0 = 0
+      simp [WithLp.equiv]
+    have htime : |x 0 - y 0| = τ := by
+      rw [hx0, hy0, sub_zero, abs_of_nonneg (by linarith)]
+    rw [htime] at hbound
+    calc |K (combinePoints x y)| ≤ C₀ * Real.exp (-Δ * τ) := hbound
+      _ ≤ |C₀| * Real.exp (-Δ * τ) := by
+          gcongr
+          exact le_abs_self C₀
+      _ ≤ (|C₀| + 1) * Real.exp (-Δ * τ) := by
+          gcongr
+          linarith
+  refine ⟨|C₀| + 1, K, by positivity, hrep, hdecay, ?_⟩
+  have hneg : Filter.Tendsto (fun τ : ℝ => -Δ * τ) Filter.atTop Filter.atBot :=
+    Filter.Tendsto.const_mul_atTop_of_neg (neg_lt_zero.mpr hΔ) Filter.tendsto_id
+  have hexp : Filter.Tendsto (fun τ : ℝ => (|C₀| + 1) * Real.exp (-Δ * τ))
+      Filter.atTop (nhds 0) := by
+    simpa only [Function.comp_apply, mul_zero] using
+      (Real.tendsto_exp_atBot.comp hneg).const_mul (|C₀| + 1)
+  refine squeeze_zero_norm' ?_ hexp
+  filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with τ hτ
+  simpa only [Real.norm_eq_abs] using hdecay τ hτ
 
 theorem massGap_equivalence
     {FieldIndex : Type*} [DecidableEq FieldIndex] [Fintype FieldIndex]

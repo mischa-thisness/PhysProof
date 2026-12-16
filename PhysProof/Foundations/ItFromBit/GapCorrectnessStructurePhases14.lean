@@ -22,8 +22,84 @@ def phases14_window_check : Bool :=
         s.tape j == (mkBitmapScanState c8 c9 c10 31 (List.replicate 31 0)).tape j)
     | none => false)
 
+private theorem bitmapPhases14_bfProgBounds :
+    bfProgBounds bitmapPhases14 0 = some (0, 13, 13) := by
+  decide +kernel
+
+private theorem bfRunWithBounds_bounds_of_bfProgBounds
+    (prog : List BFInstruction) (s : BFState) (fuel : Nat)
+    (lo hi plo phi pend : Int)
+    (hb : bfProgBounds prog s.pointer = some (plo, phi, pend))
+    (r : BFState) (lo' hi' : Int)
+    (hrun : bfRunWithBounds prog s fuel lo hi = some (r, lo', hi')) :
+    min lo plo ≤ lo' ∧ hi' ≤ max hi phi := by
+  induction fuel generalizing prog s lo hi plo phi with
+  | zero =>
+    simp only [bfRunWithBounds] at hrun
+    split at hrun
+    · simp only [Option.some.injEq, Prod.mk.injEq] at hrun
+      obtain ⟨_, rfl, rfl⟩ := hrun
+      exact ⟨min_le_left _ _, le_max_left _ _⟩
+    · simp at hrun
+  | succ n ih =>
+    simp only [bfRunWithBounds] at hrun
+    cases hexec : bfExecOne prog s with
+    | none =>
+      rw [hexec] at hrun
+      simp only [Option.some.injEq, Prod.mk.injEq] at hrun
+      obtain ⟨_, rfl, rfl⟩ := hrun
+      exact ⟨min_le_left _ _, le_max_left _ _⟩
+    | some ps =>
+      rw [hexec] at hrun
+      obtain ⟨hlo_p, hhi_p⟩ := bfProgBounds_contains_start prog s.pointer plo phi pend hb
+      obtain ⟨plo', phi', hb', hlo_le, hhi_le⟩ := bfProgBounds_execOne_step hb hexec
+      obtain ⟨h1, h2⟩ := ih ps.1 ps.2 (min lo s.pointer) (max hi s.pointer) plo' phi' hb' hrun
+      exact ⟨by omega, by omega⟩
+
 theorem phases14_window_verified : phases14_window_check = true := by
-  native_decide
+  unfold phases14_window_check
+  rw [List.all_eq_true]; intro n _
+  let byte0 := n.toUInt8
+  let initial := BFState.initial (byte0 :: List.replicate 31 0)
+  have hrun : bfRun bitmapPhases14 initial 21000 =
+      some (bitmapPostPhases14State byte0 (List.replicate 31 0)) := by
+    rw [bitmapPhases14_eq_prog]
+    exact bfRun_bitmapPhases14Prog byte0 (List.replicate 31 0) 21000 (by omega)
+  have hfst := bfRunWithBounds_fst bitmapPhases14 initial 21000 0 0
+  rw [hrun] at hfst
+  cases hwb : bfRunWithBounds bitmapPhases14 initial 21000 0 0 with
+  | none => rw [hwb] at hfst; simp at hfst
+  | some v =>
+    rcases v with ⟨s, lo, hi⟩
+    rw [hwb] at hfst
+    simp only [Option.map_some, Option.some.injEq] at hfst
+    subst hfst
+    obtain ⟨hlo, hhi⟩ := bfRunWithBounds_bounds_of_bfProgBounds bitmapPhases14 initial 21000
+      0 0 0 13 13 bitmapPhases14_bfProgBounds
+      (bitmapPostPhases14State byte0 (List.replicate 31 0)) lo hi hwb
+    have hlo' : 0 ≤ lo := by omega
+    have hhi' : hi ≤ 13 := by omega
+    dsimp only
+    rw [show bfRunWithBounds bitmapPhases14
+        (BFState.initial (n.toUInt8 :: List.replicate 31 0)) 21000 0 0 =
+        some (bitmapPostPhases14State byte0 (List.replicate 31 0), lo, hi) from hwb]
+    simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true]
+    refine ⟨⟨⟨⟨hlo', hhi'⟩, rfl⟩, rfl⟩, ?_⟩
+    intro j _
+    simp only [bitmapPostPhases14State, mkBitmapScanState, beq_iff_eq]
+    by_cases h8 : (j : Int) = 8
+    · simp [h8]
+    · by_cases h9 : (j : Int) = 9
+      · simp [h9]
+      · by_cases h10 : (j : Int) = 10
+        · simp [h10]
+        · by_cases h11 : (j : Int) = 11
+          · simp [h11]
+          · by_cases h12 : (j : Int) = 12
+            · simp [h12]
+            · by_cases h13 : (j : Int) = 13
+              · simp [h13]
+              · simp [h8, h9, h10, h11, h12, h13]
 
 theorem phases14_canonical_state (byte0 : UInt8) :
     ∃ s, bfRun bitmapPhases14 (BFState.initial (byte0 :: List.replicate 31 0)) 21000 = some s ∧

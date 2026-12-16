@@ -36,10 +36,49 @@ private def scanBody_fullCheck (c8 c9 : UInt8) : Bool :=
           s'.outputBuf == ([] : List UInt8)
         | none => false)))
 
-private theorem scanBody_fullCheck_00 : scanBody_fullCheck 0 0 = true := by native_decide
-private theorem scanBody_fullCheck_01 : scanBody_fullCheck 0 1 = true := by native_decide
-private theorem scanBody_fullCheck_10 : scanBody_fullCheck 1 0 = true := by native_decide
-private theorem scanBody_fullCheck_11 : scanBody_fullCheck 1 1 = true := by native_decide
+private theorem scanBody_fullCheck_all (c8 c9 : UInt8) : scanBody_fullCheck c8 c9 = true := by
+  unfold scanBody_fullCheck
+  rw [List.all_eq_true]; intro c10 hc10
+  rw [List.all_eq_true]; intro cIdx _
+  rw [List.all_eq_true]; intro v _
+  have hc10_val : c10 = 0 ∨ c10 = 1 := by simp at hc10; exact hc10
+  have hc10_le : c10.toUInt8.toNat ≤ 1 := by
+    rcases hc10_val with rfl | rfl <;> decide +kernel
+  have hv_le : v.toUInt8.toNat ≤ 255 := Nat.lt_succ_iff.mp v.toUInt8.toNat_lt
+  set counter := (cIdx + 1).toUInt8
+  let s : BFState :=
+    { tape := fun j =>
+        if j == 8 then c8 else if j == 9 then c9
+        else if j == 10 then c10.toUInt8 else if j == 11 then (0 : UInt8)
+        else if j == 12 then 0 else if j == 13 then counter
+        else 0,
+      pointer := 13, inputBuf := [v.toUInt8], outputBuf := [] }
+  have ht10 : s.tape 10 = c10.toUInt8 := by simp [s]
+  have hfuel : (if v.toUInt8 == 0 then 5 else
+      13 + 2 * v.toUInt8.toNat + 2 * (s.tape 10).toNat) ≤ 600 := by
+    rw [ht10]; split_ifs <;> omega
+  have hrun := bfRun_bitmapScanBodyProg s v.toUInt8 [] rfl rfl 600 hfuel
+  have hbody : scanBody = bitmapScanBodyProg := rfl
+  dsimp only
+  rw [hbody, hrun]
+  have ht8 : s.tape 8 = c8 := by simp [s]
+  have ht9 : s.tape 9 = c9 := by simp [s]
+  have ht13 : s.tape 13 = counter := by simp [s]
+  simp only [Bool.and_eq_true, beq_iff_eq, cell10Update]
+  refine ⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, rfl⟩, ?_⟩, trivial⟩, rfl⟩
+  · simpa using ht8
+  · simpa using ht9
+  · simp [ht10]
+  · simpa using ht13
+
+private theorem scanBody_fullCheck_00 : scanBody_fullCheck 0 0 = true :=
+  scanBody_fullCheck_all 0 0
+private theorem scanBody_fullCheck_01 : scanBody_fullCheck 0 1 = true :=
+  scanBody_fullCheck_all 0 1
+private theorem scanBody_fullCheck_10 : scanBody_fullCheck 1 0 = true :=
+  scanBody_fullCheck_all 1 0
+private theorem scanBody_fullCheck_11 : scanBody_fullCheck 1 1 = true :=
+  scanBody_fullCheck_all 1 1
 
 private theorem scanBody_fullCheck_correct (c8 c9 : UInt8)
     (hc8 : c8 = 0 ∨ c8 = 1) (hc9 : c9 = 0 ∨ c9 = 1) :
@@ -77,10 +116,60 @@ def scanBody_tapeCheck (c8 c9 : UInt8) : Bool :=
           s'.inputBuf == ([] : List UInt8)
         | none => false)))
 
-private theorem scanBody_tapeCheck_00 : scanBody_tapeCheck 0 0 = true := by native_decide
-private theorem scanBody_tapeCheck_01 : scanBody_tapeCheck 0 1 = true := by native_decide
-private theorem scanBody_tapeCheck_10 : scanBody_tapeCheck 1 0 = true := by native_decide
-private theorem scanBody_tapeCheck_11 : scanBody_tapeCheck 1 1 = true := by native_decide
+private theorem scanBody_tapeCheck_all (c8 c9 : UInt8) : scanBody_tapeCheck c8 c9 = true := by
+  unfold scanBody_tapeCheck
+  rw [List.all_eq_true]; intro c10 hc10
+  rw [List.all_eq_true]; intro cIdx _
+  rw [List.all_eq_true]; intro v _
+  have hc10_val : c10 = 0 ∨ c10 = 1 := by simp at hc10; exact hc10
+  have hc10_le : c10.toUInt8.toNat ≤ 1 := by
+    rcases hc10_val with rfl | rfl <;> decide +kernel
+  have hv_le : v.toUInt8.toNat ≤ 255 := Nat.lt_succ_iff.mp v.toUInt8.toNat_lt
+  set counter := (cIdx + 1).toUInt8
+  let s : BFState :=
+    { tape := fun j =>
+        if j == 8 then c8 else if j == 9 then c9
+        else if j == 10 then c10.toUInt8 else if j == 11 then (0 : UInt8)
+        else if j == 12 then 0 else if j == 13 then counter
+        else 0,
+      pointer := 13, inputBuf := [v.toUInt8], outputBuf := [] }
+  let expectedTape : Int → UInt8 := fun j =>
+    if j == 8 then c8 else if j == 9 then c9
+    else if j == 10 then cell10Update c10.toUInt8 v.toUInt8
+    else if j == 11 then (0 : UInt8)
+    else if j == 12 then 0 else if j == 13 then (counter - 1)
+    else 0
+  have ht10 : s.tape 10 = c10.toUInt8 := by simp [s]
+  have hfuel : (if v.toUInt8 == 0 then 5 else
+      13 + 2 * v.toUInt8.toNat + 2 * (s.tape 10).toNat) ≤ 600 := by
+    rw [ht10]; split_ifs <;> omega
+  have hrun := bfRun_bitmapScanBodyProg s v.toUInt8 [] rfl rfl 600 hfuel
+  have hbody : scanBody = bitmapScanBodyProg := rfl
+  dsimp only
+  rw [hbody, hrun]
+  have ht13 : s.tape 13 = counter := by simp [s]
+  simp only [Bool.and_eq_true, List.all_eq_true, beq_iff_eq]
+  refine ⟨⟨⟨?_, ?_⟩, ?_⟩, trivial⟩
+  · intro j _
+    simp only [s, cell10Update, beq_iff_eq]
+    by_cases h10 : (j : Int) = 10
+    · simp [h10]
+    · by_cases h12 : (j : Int) = 12
+      · simp [h12]
+      · by_cases h13 : (j : Int) = 13
+        · simp [h13]
+        · simp [h10, h12, h13]
+  · simp [s]
+  · simp [s]
+
+private theorem scanBody_tapeCheck_00 : scanBody_tapeCheck 0 0 = true :=
+  scanBody_tapeCheck_all 0 0
+private theorem scanBody_tapeCheck_01 : scanBody_tapeCheck 0 1 = true :=
+  scanBody_tapeCheck_all 0 1
+private theorem scanBody_tapeCheck_10 : scanBody_tapeCheck 1 0 = true :=
+  scanBody_tapeCheck_all 1 0
+private theorem scanBody_tapeCheck_11 : scanBody_tapeCheck 1 1 = true :=
+  scanBody_tapeCheck_all 1 1
 
 theorem scanBody_tapeCheck_correct (c8 c9 : UInt8)
     (hc8 : c8 = 0 ∨ c8 = 1) (hc9 : c9 = 0 ∨ c9 = 1) :
@@ -168,7 +257,7 @@ theorem scanBodySuffix_noInput : BFProg.noInput scanBodySuffix := by
   apply BFProg.noInputBool_imp; decide
 
 theorem scanBodyPrefix_run (c8 c9 c10 counter : UInt8) (v : UInt8)
-    (rest : List UInt8) (hctr : counter ≠ 0) :
+    (rest : List UInt8) :
     bfRun scanBodyPrefix (mkBitmapScanState c8 c9 c10 counter (v :: rest)) 3 =
       some { tape := fun j =>
                if j == 8 then c8 else if j == 9 then c9

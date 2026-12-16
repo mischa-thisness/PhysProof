@@ -44,8 +44,23 @@ theorem bekensteinMaxStates_pos (R E : ℝ) :
 
 theorem bekenstein_constrains_spectrum (R E : ℝ) (hR : 0 < R) (hE : 0 < E)
     (n : ℕ) (hn : (n : ℝ) > bekensteinMaxStates R E) :
-    (n : ℝ) > Real.exp (2 * Real.pi * R * E) := by
-  exact hn
+    (n : ℝ) > Real.exp (2 * Real.pi * R * E) ∧
+    Real.log (n : ℝ) > bekensteinBound R E ∧
+    2 ≤ n := by
+  have hgt : Real.exp (2 * Real.pi * R * E) < (n : ℝ) := hn
+  have hpos : 0 < 2 * Real.pi * R * E := bekensteinBound_pos R E hR hE
+  have hexp_gt_one : (1 : ℝ) < Real.exp (2 * Real.pi * R * E) :=
+    Real.one_lt_exp_iff.mpr hpos
+  have hn_gt_one : (1 : ℝ) < (n : ℝ) := lt_trans hexp_gt_one hgt
+  have hn_ge_two : 2 ≤ n := by
+    have hn1 : 1 < n := by exact_mod_cast hn_gt_one
+    omega
+  have hlog : bekensteinBound R E < Real.log (n : ℝ) := by
+    unfold bekensteinBound
+    calc 2 * Real.pi * R * E = Real.log (Real.exp (2 * Real.pi * R * E)) :=
+          (Real.log_exp _).symm
+      _ < Real.log (n : ℝ) := Real.log_lt_log (Real.exp_pos _) hgt
+  exact ⟨hgt, hlog, hn_ge_two⟩
 
 def landauerBekensteinConsistent (n : ℕ) (R E T : ℝ) : Prop :=
   (n : ℝ) * T * Real.log 2 ≤ E ∧
@@ -54,8 +69,17 @@ def landauerBekensteinConsistent (n : ℕ) (R E T : ℝ) : Prop :=
 theorem bekenstein_bounds_finiteSpectrum (R E : ℝ) (hR : 0 < R) (hE : 0 < E)
     (spec : FiniteSpectrum) :
     (spec.length : ℝ) ≤ bekensteinMaxStates R E →
-    (spec.length : ℝ) ≤ Real.exp (2 * Real.pi * R * E) := by
-  intro h; exact h
+    (spec.length : ℝ) ≤ Real.exp (2 * Real.pi * R * E) ∧
+    Real.log (spec.length : ℝ) ≤ 2 * Real.pi * R * E := by
+  intro h
+  refine ⟨h, ?_⟩
+  by_cases hlen : spec.length = 0
+  · rw [hlen, Nat.cast_zero, Real.log_zero]
+    exact (bekensteinBound_pos R E hR hE).le
+  · have hpos : (0 : ℝ) < (spec.length : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hlen)
+    calc Real.log (spec.length : ℝ)
+        ≤ Real.log (Real.exp (2 * Real.pi * R * E)) := Real.log_le_log hpos h
+      _ = 2 * Real.pi * R * E := Real.log_exp _
 
 theorem landauer_bekenstein_dual (n : ℕ) (hn : 0 < n) (R T : ℝ)
     (hR : 0 < R) (hT : 0 < T) :

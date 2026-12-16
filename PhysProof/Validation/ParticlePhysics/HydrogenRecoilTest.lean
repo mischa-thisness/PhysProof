@@ -178,8 +178,7 @@ theorem hrecoil_w6_omitted_budget_and_widening_matches_derived
       hydrogen_1s_2s.interval)
     (h26_fit : scale * CoulombFiniteMass.transition26 ((1 / aInverse) ^ 2) rho + delta26 ∈
       hydrogen_2s_6p_2026.interval)
-    (h12 : nu12 ∈ hydrogen_1s_2s.interval)
-    (h26 : nu26 ∈ hydrogen_2s_6p_2026.interval) :
+    (h12 : nu12 ∈ hydrogen_1s_2s.interval) :
     delta26 - CoulombFiniteMass.transitionRatio ((1 / aInverse) ^ 2) rho * delta12 ∈
       Set.Icc (1067167000 : ℝ) 1067171000 ∧
     (5142000 : ℝ) ≤
@@ -192,7 +191,6 @@ theorem hrecoil_w6_omitted_budget_and_widening_matches_derived
   have hbud := hydrogen_omitted_terms_must_meet_budget ((1 / aInverse) ^ 2) rho scale
     delta12 delta26 hx hm h12_fit h26_fit
   have hshift := hydrogen_codata_recoil_shift_matches_derived ha hr h12
-  have _ := h26
   refine ⟨⟨hbud.1, hbud.2⟩, by linarith [hshift.2], by linarith [hshift.1]⟩
 
 theorem hrecoil_w6_radial_exclusion_and_fittability_matches_derived
@@ -502,8 +500,7 @@ theorem hrecoil_w30_three_stage_experimental_bohr_miss_and_dirac_shift_matches_d
     {aInverse rho nu12 nu26 : ℝ}
     (ha : aInverse ∈ alpha_inverse_codata2022.interval)
     (hr : rho ∈ proton_electron_mass_ratio.interval)
-    (h12 : nu12 ∈ hydrogen_1s_2s.interval)
-    (h26 : nu26 ∈ hydrogen_2s_6p_2026.interval) :
+    (h12 : nu12 ∈ hydrogen_1s_2s.interval) :
     let x : ℝ := (1 / aInverse) ^ 2
     nu26 - (8 / 27) * nu12 =
       (CoulombDirac.transitionRatio x - 8 / 27) * nu12 +
@@ -522,7 +519,6 @@ theorem hrecoil_w30_three_stage_experimental_bohr_miss_and_dirac_shift_matches_d
   have hm : CoulombFiniteMass.massRatioBox rho := hydrogen_mass_input hr
   have h14 := hrecoil_w14_net_dirac_recoil_shift_over_bohr_matches_derived ha hr h12
   have hrecoil := hydrogen_quadratic_mass_shift hx hm h12
-  have _ := h26
   refine ⟨by ring, by ring,
     ⟨by linarith [h14.2.1, hrecoil.2], by linarith [h14.2.2.1, hrecoil.1]⟩,
     ⟨hrecoil.1, hrecoil.2⟩,
@@ -554,9 +550,8 @@ theorem hrecoil_w30_experimental_cascade_sum_and_difference_remainders_matches_d
     hydrogen_refutes_finite_mass_band⟩
 
 theorem hrecoil_w34_dirac_casc_matches_derived
-    {aInverse rho nu12 nu26 : ℝ}
+    {aInverse nu12 nu26 : ℝ}
     (ha : aInverse ∈ alpha_inverse_codata2022.interval)
-    (hr : rho ∈ proton_electron_mass_ratio.interval)
     (h12 : nu12 ∈ hydrogen_1s_2s.interval)
     (h26 : nu26 ∈ hydrogen_2s_6p_2026.interval) :
     let x : ℝ := (1 / aInverse) ^ 2
@@ -571,7 +566,6 @@ theorem hrecoil_w34_dirac_casc_matches_derived
     HydrogenFiniteMassCertificate := by
   intro x
   have hx : CoulombDirac.couplingBox x := hydrogen_codata_coupling_input ha
-  have _ := hr
   have h26d := hydrogen_additional_correction_required hx h12 h26
   refine ⟨by ring, by ring,
     ⟨by linarith [h26d.1], by linarith [h26d.2]⟩,

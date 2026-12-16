@@ -468,21 +468,18 @@ theorem temporal_margin (z : ℂ) : margin (temporal z) = z.im := by
 theorem temporal_mem {z : ℂ} (hz : 0 ≤ z.im) : temporal z ∈ closedFutureTube := by
   simpa only [closedFutureTube, mem_setOf_eq, temporal_margin] using hz
 
-include hm in
 theorem massive_energy_le {q : MinkowskiSpace} (hq : q ∈ massiveBand m) :
     2 * Real.pi * m ≤ q 0 := by
   have h := hq.2
   rw [lorentz_eq_time_spatial] at h
-  have hk : 0 ≤ 2 * Real.pi * m := by positivity
   nlinarith [hq.1, sq_nonneg ‖spatialPart q‖]
 
-include hm in
 theorem cutSymbol_temporal (z : ℂ) : cutSymbol m (temporal z) =
     fun q => (massiveBand m).indicator (fun _ => (1 : ℂ)) q *
       FreeScalarComplexTimeCorrelation.symbol (2 * Real.pi * m) z (q 0) := by
   funext q
   by_cases hq : q ∈ massiveBand m
-  · have hE : q 0 ∈ Ici (2 * Real.pi * m) := massive_energy_le m hm hq
+  · have hE : q 0 ∈ Ici (2 * Real.pi * m) := massive_energy_le m hq
     simp only [cutSymbol, indicator_of_mem hq, one_mul,
       FreeScalarComplexTimeCorrelation.symbol, indicator_of_mem hE]
     simp only [tubeSymbol, temporal, Pi.single_apply, mul_ite, mul_zero,
@@ -514,7 +511,7 @@ theorem operator_temporal (z : ℂ) (hz : 0 ≤ z.im) :
   erw [BorelPVM4.boundedOp_mul _ _ _ _ _ _ _
       ((measurable_const.indicator (measurableSet_massiveBand m)).mul
         (hf.comp (measurable_pi_apply 0))) hp]
-  exact BorelPVM4.boundedOp_congr _ (cutSymbol_temporal m hm z) _ _ _ _
+  exact BorelPVM4.boundedOp_congr _ (cutSymbol_temporal m z) _ _ _ _
 
 set_option backward.isDefEq.respectTransparency false in
 theorem correlation_temporal (u v : ScalarFockSpace m hm) (z : ℂ) (hz : 0 ≤ z.im) :
