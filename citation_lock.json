@@ -1,9 +1,9 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-14T23:45:37Z",
+  "generated_at_utc": "2026-12-16T03:47:04Z",
   "sources": {
     "references_bib_sha256": "78345146d7585d5e3839488c3bfbec431f4dddbab289e89e36b75e8a8bf907a0",
-    "tag_registry_sha256": "233b9f593a94f0f786f33df374b02271b81e918284589ccf5d50440373d2c08e",
+    "tag_registry_sha256": "1c9958f62ca251fd11eb17839819ec19399932fd432e63297742580e55a211a2",
     "validation_dois_sha256": "b3b6a8bd6ee27e2d3fa0eef9b21da8c459c2c43bf21c00f7045fb96f83e4d7bc",
     "validation_doi_count": 212,
     "references_bib_count": 196,
@@ -1672,7 +1672,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-14T23:45:37Z",
+      "checked_at_utc": "2026-12-16T03:47:04Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"
@@ -3136,7 +3136,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-14T23:45:37Z",
+      "checked_at_utc": "2026-12-16T03:47:04Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"
@@ -9955,7 +9955,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-14T23:45:37Z",
+      "checked_at_utc": "2026-12-16T03:47:04Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"
