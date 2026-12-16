@@ -9,6 +9,7 @@ import PhysProof.Physics.CondensedMatter.HardSphereBECBridge
 import PhysProof.Physics.Classical.BoltzmannNonuniquenessBridge
 import PhysProof.Foundations.Complexity.SATComputabilityBridge
 import PhysProof.Physics.CondensedMatter.CoulombIonizationBridge
+import PhysProof.Validation.SATComputabilityEmpiricalBridge
 
 /-! Sharded Wave 2B Verification Root — Compile-time kernel, linter, scope-ledger, tag, and zero-sorry gates for the 5 large Wave 2B OAIMath cones (PP-0219..PP-0223). -/
 
@@ -82,6 +83,7 @@ assert_pure_kernel PhysProof.Physics.CondensedMatter.HardSphereBEC.hard_sphere_c
 assert_pure_kernel PhysProof.Physics.Classical.BoltzmannNonuniqueness.periodic_hard_sphere_boltzmann_nonuniqueness
 assert_pure_kernel PhysProof.RandomSAT.three_sat_threshold_computable
 assert_pure_kernel PhysProof.Physics.CondensedMatter.CoulombIonization.neutral_atom_ionization_deficit_limit
+assert_pure_kernel PhysProof.sat3_computable_threshold_empirical_bridge
 
 assert_premises_not_refutable PhysProof.Physics.CondensedMatter.CoulombRadii.neutral_atom_outer_radii_asymptotic
 assert_premises_not_refutable PhysProof.Physics.CondensedMatter.HardSphereBEC.hard_sphere_condensation_all_ground_states
@@ -92,12 +94,14 @@ assert_premises_not_refutable PhysProof.Physics.CondensedMatter.CoulombIonizatio
 assert_imported_axioms_in_live_inventory
 assert_vendored_axiom_inventory_matches_env
 assert_vendored_openai_pi_exponent_zero_sorry
+assert_shard_zero_native_axioms
 
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-info: 5 headlines probed: 0 refutable, 0 bumped-universe, 0/0 project premise heads witnessed
+info: PhysProof.Physics.CondensedMatter.CoulombRadii.neutral_atom_outer_radii_asymptotic: premises not cheaply refutable; witnessed 0/2 (unwitnessed: OAI.NeutralAtom.Wavefunction, OAI.NeutralAtom.IsNormalizedGroundState)
+5 headlines probed: 0 refutable, 0 bumped-universe, 0/2 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

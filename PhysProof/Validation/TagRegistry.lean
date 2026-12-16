@@ -666,6 +666,27 @@ add_to_phys_tier kernel_pure "bootstrap" PhysProof.InformationThermodynamics.Spa
 add_to_lit_ref ARXIV "2612.15100" "headroom & thermo" PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.space_bounded_cell_probe_thermo_synthesis
 add_to_lit_ref DOI "10.1147/rd.176.0525" "Bennett 1973 history" PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.space_bounded_cell_probe_thermo_synthesis
 
+add_to_phys_tag "PP-0225" "BKT jump & singularity" PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
+add_to_phys_tier kernel_pure "condensed-matter" PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
+add_to_lit_ref DOI "10.1103/PhysRevLett.40.1727" "Bishop-Reppy 1978 BKT" PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
+add_to_lit_ref DOI "10.1103/PhysRevLett.39.1201" "Nelson-Kosterlitz 1977" PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
+
+add_to_phys_tag "PP-0226" "GOE RMT Wigner surmise" PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise
+add_to_lit_ref DOI "10.2307/1970008" "Wigner 1958 RMT" PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise
+
+add_to_phys_tag "PP-0227" "Kerr Cauchy blue-shift" PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability
+add_to_phys_tier kernel_pure "gravity" PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability
+add_to_lit_ref ARXIV "1710.01722" "Dafermos-Luk 2017 SCC" PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability
+
+add_to_phys_tag "PP-0228" "4D scale->conformal so42" PhysProof.Physics.QFT.ScaleToConformal4D.scale_to_conformal_4d_and_so42_lie_algebra
+add_to_phys_tier kernel_pure "qft" PhysProof.Physics.QFT.ScaleToConformal4D.scale_to_conformal_4d_and_so42_lie_algebra
+add_to_lit_ref DOI "10.1016/0550-3213(88)90179-4" "Polchinski 1988 CFT" PhysProof.Physics.QFT.ScaleToConformal4D.scale_to_conformal_4d_and_so42_lie_algebra
+
+add_to_phys_tag "PP-0229" "Euclidean Rellich H01" PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
+add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
+add_to_lit_ref BIB "SotoFranco2026EllipticPDE" "EllipticPdes Rellich" PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
+
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
 
@@ -1179,5 +1200,23 @@ assert_premises_not_refutable PhysProof.EntangledGames.threshold_parallel_repeti
 assert_premises_not_refutable PhysProof.GridQuantumState.uniform_subvolume_square
 assert_premises_not_refutable PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality
 assert_premises_not_refutable PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.space_bounded_cell_probe_thermo_synthesis
+register_nontrivial_witness
+  PhysProof.Physics.QFT.ScaleToConformal4D.StressTensor4D
+  PhysProof.Physics.QFT.ScaleToConformal4D.emRadiationTensor
+  PhysProof.Physics.QFT.ScaleToConformal4D.emRadiationTensor_nontrivial_ne_zero
+  "traceless 4D EM radiation stress-energy tensor diag(3,1,1,1) with T_00 = 3 != 0"
+
+assert_premises_not_refutable PhysProof.Physics.CondensedMatter.BKTUniversalJump.kt_rg_hyperbola_invariant
+assert_premises_not_refutable PhysProof.Physics.CondensedMatter.BKTUniversalJump.kt_superfluid_phase_bound
+assert_premises_not_refutable PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
+assert_premises_not_refutable PhysProof.Physics.Quantum.GOERMTUniversality.so2_conj_preserves_goeGap
+assert_premises_not_refutable PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise
+assert_premises_not_refutable PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_horizon_ordering
+assert_premises_not_refutable PhysProof.Physics.Gravity.KerrCauchyHorizon.kappa_cauchy_dominates_event
+assert_premises_not_refutable PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability
+assert_premises_not_refutable PhysProof.Physics.QFT.ScaleToConformal4D.StressTensor4D.dilatationDiv_eq_trace
+assert_premises_not_refutable PhysProof.Physics.QFT.ScaleToConformal4D.StressTensor4D.specialConformalDiv_eq
+assert_premises_not_refutable PhysProof.Physics.QFT.ScaleToConformal4D.scale_to_conformal_4d_and_so42_lie_algebra
+assert_premises_not_refutable PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
 
 end PhysProof.TagRegistry

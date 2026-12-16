@@ -26,6 +26,7 @@ import PhysProof.Physics.Classical.DiscreteMechanics.DiscreteNoether
 import PhysProof.Targets.NeuralControl.DuffingCert.Theorem
 import PhysProof.Targets.NeuralControl.SDPCrown.EllipsoidTheory
 import PhysProof.Foundations.QuantumCrypto.AuthenticatedPAComposition
+import PhysProof.Analysis.Sobolev.EuclideanRellichAdapter
 import PhysProof.Analysis.SpectralTheory.CompactFredholmBridge
 import PhysProof.NumberTheory.Pi.BaileyCrandall
 import PhysProof.NumberTheory.Pi.BorelNormality
@@ -35,10 +36,14 @@ import PhysProof.NumberTheory.Pi.HypothesisABarrier
 import PhysProof.NumberTheory.Pi.NormalWitness
 import PhysProof.NumberTheory.Pi.PiExponentBridge
 import PhysProof.NumberTheory.Pi.SahaSinhaSeries
+import PhysProof.Physics.CondensedMatter.BKTUniversalJump
+import PhysProof.Physics.Gravity.KerrCauchyHorizon
+import PhysProof.Physics.QFT.ScaleToConformal4D
+import PhysProof.Physics.Quantum.GOERMTUniversality
 import PhysProof.Validation.RawData.BellBridge
 import PhysProof.Validation.UnificationWavesCertificate
 
-/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 80 pillar headline theorems (`whole=46, clauses=14, special_case=1, conditional_on=1, toy_model=18`). -/
+/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 85 pillar headline theorems (`whole=47, clauses=18, special_case=1, conditional_on=1, toy_model=18`). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "yang-mills")
@@ -613,6 +618,51 @@ headline_scope PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.s
   (not_verified := "Gate-local fairCoin lane resets; uncompressed Fin P61 tag oracle; \
     bare 10^120 constant; no Bennett pebble game, asymptotic cell-probe, QFT, or SPICE.")
 
+headline_scope PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
+  (pillar := "condensed-matter")
+  (source := "Nelson-Kosterlitz (1977), Bishop-Reppy (1978): KT RG hyperbola invariant on [a,b], \
+    separatrix & superfluid witnesses, hbar/h jump identity, T_BKT window, exp(b/sqrt t) growth.")
+  (grade := clauses "KT RG invariant, separatrix & superfluid, unit conv, exp")
+  (axioms := [])
+  (not_verified := "Microscopic 2D XY RG derivation, RG-flow derivation of exp(b/sqrt t), \
+    K(T_c+)=0 discontinuity, and coupling K_c=2/pi to Bishop-Reppy rho_s/T_c data.")
+
+headline_scope PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise
+  (pillar := "quantum-info")
+  (source := "Wigner (1958); Mehta (2004): 2x2 real-symmetric SO(2) gap invariance, codim-2 \
+    repulsion, closed-form Wigner GOE PDF/CDF/mode, and GUE/GOE s->0+ ratio.")
+  (grade := clauses "2x2 SO(2) gap, codim-2, closed-form GOE PDF, GUE/GOE ratio")
+  (axioms := [])
+  (not_verified := "Deriving wignerGOE as pushforward of 2x2 Gaussian GOE measure, GSE beta=4, \
+    unit mean spacing, large-N Fredholm bulk spacing, and Dyson BM universality.")
+
+headline_scope PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability
+  (pillar := "gravity")
+  (source := "Penrose (1968); Dafermos-Luk (2017): Kerr r_-<r_+, kappa_->kappa_+, Ansorg-Hennig \
+    area product, outer-area bridge, exp(kappa_- v)/v^p blowup, and extremal collapse.")
+  (grade := clauses "Kerr r_-<r_+, kappa_->kappa_+, area product, blue-shift")
+  (axioms := [])
+  (not_verified := "Kerr metric/Killing derivation of kappa_+/-, geodesic blue-shift, \
+    linear wave Price tails, and nonlinear Einstein-vacuum PDE / C^0 extendibility.")
+
+headline_scope PhysProof.Physics.QFT.ScaleToConformal4D.scale_to_conformal_4d_and_so42_lie_algebra
+  (pillar := "qft")
+  (source := "Polchinski (1988): 4D Minkowski dilatation/special-conformal HasDerivAt & 1-jet \
+    divergence identities, EM & Lambda witnesses, 15D so(4,2) basis & [D,P/K],[P,P],[K,K],[K,P].")
+  (grade := clauses "4D T_uv HasDerivAt/div, EM & Lambda, 15D so(4,2) brackets")
+  (axioms := [])
+  (not_verified := "Field-level QFT/RG a-theorem, Polchinski virial improvement Theta_uv, \
+    Lorentz M sub-brackets, and Noether charge bridge to so(4,2).")
+
+headline_scope PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
+  (pillar := "analysis")
+  (source := "Rellich (1930); Kondrachov (1945); Soto Franco (2026) EllipticPDE: compact embedding \
+    H_0^1(Omega) -> L^2(Omega) on bounded measurable domains in finite-dimensional Euclidean spaces.")
+  (grade := whole)
+  (axioms := [])
+  (not_verified := "Non-zero-trace H^1(Omega) on Lipschitz domains and general Kondrachov \
+    W^{1,p} -> L^q (q < p*); H_0^1(Omega) is trivial if interior(Omega) = empty.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -674,7 +724,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 80
+assert_headline_scope_count 85
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

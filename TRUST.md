@@ -34,8 +34,8 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `pinned_sha` | `9971c5e7fd37e5f2d43b2b8d90d4204ab5a580a1` | `PhysProof` `HEAD` |
 | `toolchain` | `leanprover/lean4:v4.36.0` | `lean-toolchain` |
 | `mathlib_rev` | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` | `lake-manifest.json` |
-| `lean_files` | `1752` | `check_lean_hygiene.py` lexer scan |
-| `audited_decls` | `66669` | `PhysProof/Validation/RootGates.lean` |
+| `lean_files` | `1759` | `check_lean_hygiene.py` lexer scan |
+| `audited_decls` | `66881` | `PhysProof/Validation/RootGates.lean` |
 | `unused_physics_hyp` | `28` | `PhysProof/Validation/RootGates.lean` |
 | `forbidden_escape_hatches` | `0` | `check_lean_hygiene.py --vendor-audit` |
 | `native_decide_hits` | `24` | `PhysProof/Foundations/ItFromBit/GapCorrectness*.lean` |
@@ -46,10 +46,10 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `retired_axioms` | `44` | `PhysProof/Validation/RootGates.lean` (`assert_axiom_retired`) |
 | `permanent_sorry_modules` | `12` | `PhysProof/Validation/PermanentSorryRegistry.lean` |
 | `quantum_info_cleanroom_files` | `15` | `PhysProof/QuantumInfo/**/*.lean` (`CC0-1.0`, zero `sorry`) |
-| `physproof_closures` | `47` | `physproof-live/public/data/proofs.json` |
+| `physproof_closures` | `57` | `physproof-live/public/data/proofs.json` |
 <!-- END TRUST-PINS -->
 
-- **Headline Scope Grades**: **93** pillar headlines (`whole=55`, `clauses=18`, `special_case=1`, `conditional_on=1`, `toy_model=18`) verified at compile time across `PhysProof/Validation/HeadlineScopeLedger.lean` (`80`) and Colab-safe sharded verification roots `PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean` (`7 + 5 + 1 = 13`).
+- **Headline Scope Grades**: **98** pillar headlines (`whole=56`, `clauses=22`, `special_case=1`, `conditional_on=1`, `toy_model=18`) verified at compile time across `PhysProof/Validation/HeadlineScopeLedger.lean` (`85`) and Colab-safe sharded verification roots `PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean` (`7 + 5 + 1 = 13`).
 
 ---
 

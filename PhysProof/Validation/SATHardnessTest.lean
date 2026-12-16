@@ -1,6 +1,7 @@
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Validation.Consistency
 import PhysProof.Foundations.Complexity.RandomSAT
+import PhysProof.Foundations.Complexity.RandomSATBridge
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
@@ -764,6 +765,152 @@ theorem sat_hardness_clause_ratio_matches_derived :
      (by norm_num [sat3_median_propagations_n60_a426]),
    sat3FirstMomentN60Test_consistent⟩
 
+theorem sat3_first_moment_limitingCenter_le :
+    OAI.FixedClauseThreshold.limitingCenter 3 ≤ 26 / 5 := by
+  let ρ : ℝ := 32 * (7 / 8 : ℝ) ^ 26
+  have hρ0 : 0 ≤ ρ := by unfold ρ; positivity
+  have hρ1 : ρ < 1 := by unfold ρ; norm_num
+  have hdiv : Filter.Tendsto (fun n : ℕ => n / 5) Filter.atTop Filter.atTop := by
+    rw [Filter.tendsto_atTop_atTop]
+    intro b
+    refine ⟨5 * b, fun n hn => ?_⟩
+    omega
+  have hpow : Filter.Tendsto (fun n : ℕ => ρ ^ (n / 5)) Filter.atTop (nhds 0) :=
+    (tendsto_pow_atTop_nhds_zero_of_lt_one hρ0 hρ1).comp hdiv
+  have hrhs : Filter.Tendsto
+      (fun n : ℕ => (26 / 5 : ℝ) + (OAI.FixedClauseThreshold.capMultiplier 3 : ℝ) * (16 * ρ ^ (n / 5)))
+      Filter.atTop (nhds (26 / 5)) := by
+    simpa using tendsto_const_nhds.add
+      ((hpow.const_mul 16).const_mul (OAI.FixedClauseThreshold.capMultiplier 3 : ℝ))
+  have hle : ∀ᶠ n : ℕ in Filter.atTop,
+      OAI.FixedClauseThreshold.center n 3 ≤
+        (26 / 5 : ℝ) + (OAI.FixedClauseThreshold.capMultiplier 3 : ℝ) * (16 * ρ ^ (n / 5)) := by
+    filter_upwards [Filter.eventually_ge_atTop 3] with n hn
+    let m : ℕ := ⌊(26 / 5 : ℝ) * (n : ℝ)⌋₊
+    have hmn_real : (m : ℝ) ≤ (26 / 5 : ℝ) * (n : ℝ) :=
+      Nat.floor_le (by positivity)
+    have hcap : m ≤ OAI.FixedClauseThreshold.mainCap n 3 := by
+      have hm_lt : (m : ℝ) ≤ 16 * (n : ℝ) := by linarith
+      have hm_nat : m ≤ 16 * n := by exact_mod_cast hm_lt
+      simpa [OAI.FixedClauseThreshold.mainCap, OAI.FixedClauseThreshold.capMultiplier] using hm_nat
+    have hup := OAI.FixedClauseThreshold.center_upper_by_probability (n := n) (k := 3) (m := m)
+      hn (by omega) hcap
+    have hm_div : (m : ℝ) / (n : ℝ) ≤ 26 / 5 := by
+      have hn_pos : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+      exact (div_le_iff₀ hn_pos).mpr hmn_real
+    have hq_le : 26 * (n / 5) ≤ m := by
+      apply Nat.le_floor
+      have h5 : (5 * (n / 5) : ℕ) ≤ n := Nat.mul_div_le n 5
+      have h5r : (5 : ℝ) * ((n / 5 : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast h5
+      push_cast
+      linarith
+    have hn_le : n ≤ 5 * (n / 5) + 4 := by omega
+    have hfm : OAI.FixedClauseThreshold.properSATProbability n 3 m ≤ 16 * ρ ^ (n / 5) := by
+      have h1 := OAI.FixedClauseThreshold.first_moment_bound (n := n) (k := 3) (m := m) hn
+      have h78 : (1 : ℝ) - (2 : ℝ)⁻¹ ^ (3 : ℕ) = 7 / 8 := by norm_num
+      rw [h78] at h1
+      have h2pow : (2 : ℝ) ^ n ≤ (2 : ℝ) ^ (5 * (n / 5) + 4) :=
+        pow_le_pow_right₀ (by norm_num) hn_le
+      have h78pow : (7 / 8 : ℝ) ^ m ≤ (7 / 8 : ℝ) ^ (26 * (n / 5)) :=
+        pow_le_pow_of_le_one (by norm_num) (by norm_num) hq_le
+      have hmul := mul_le_mul h2pow h78pow (by positivity) (by positivity)
+      have heq : (2 : ℝ) ^ (5 * (n / 5) + 4) * (7 / 8 : ℝ) ^ (26 * (n / 5)) = 16 * ρ ^ (n / 5) := by
+        unfold ρ
+        rw [pow_add, pow_mul, pow_mul, mul_pow]
+        norm_num
+        ring
+      linarith
+    have hmul_cap := mul_le_mul_of_nonneg_left hfm
+      (Nat.cast_nonneg (OAI.FixedClauseThreshold.capMultiplier 3) : (0 : ℝ) ≤ _)
+    linarith
+  exact le_of_tendsto_of_tendsto (OAI.FixedClauseThreshold.center_tendsto 3 (by norm_num)) hrhs hle
+
+theorem sat3_properSATProbability_n60_a55_in_bound :
+    OAI.FixedClauseThreshold.properSATProbability 60 3 330 ∈
+      TestablePrediction.theoreticalBound (alpha := Sat3FirstMomentN60Test) := by
+  change OAI.FixedClauseThreshold.properSATProbability 60 3 330 ∈ Set.Icc (0 : ℝ) (85 / 1000)
+  refine ⟨OAI.FixedClauseThreshold.properSATProbability_nonneg 60 3 330, ?_⟩
+  have hfm := OAI.FixedClauseThreshold.first_moment_bound (n := 60) (k := 3) (m := 330) (by norm_num)
+  have h78 : (1 : ℝ) - (2 : ℝ)⁻¹ ^ (3 : ℕ) = 7 / 8 := by norm_num
+  rw [h78] at hfm
+  have hq : (((2 : ℚ) ^ 60 * (7 / 8 : ℚ) ^ 330 : ℚ) : ℝ) < ((85 / 1000 : ℚ) : ℝ) :=
+    Rat.cast_lt.mpr first_moment_n60_alpha55
+  rw [Rat.cast_mul, Rat.cast_pow, Rat.cast_pow, Rat.cast_div, Rat.cast_div,
+    Rat.cast_ofNat, Rat.cast_ofNat, Rat.cast_ofNat, Rat.cast_ofNat, Rat.cast_ofNat] at hq
+  exact hfm.trans hq.le
+
+theorem sat3_properSATProbability_n60_a70_le_expected :
+    200 * OAI.FixedClauseThreshold.properSATProbability 60 3 420 ≤
+      (sat3_expected_sat_count_n60_a70 : ℝ) := by
+  have hfm := OAI.FixedClauseThreshold.first_moment_bound (n := 60) (k := 3) (m := 420) (by norm_num)
+  have h78 : (1 : ℝ) - (2 : ℝ)⁻¹ ^ (3 : ℕ) = 7 / 8 := by norm_num
+  rw [h78] at hfm
+  have hcast : (sat3_expected_sat_count_n60_a70 : ℝ) =
+      200 * ((2 : ℝ) ^ (60 : ℕ) * (7 / 8 : ℝ) ^ (420 : ℕ)) := by
+    unfold sat3_expected_sat_count_n60_a70
+    simp only [Rat.cast_mul, Rat.cast_pow, Rat.cast_div, Rat.cast_ofNat]
+  rw [hcast]
+  exact mul_le_mul_of_nonneg_left hfm (by norm_num)
+
+theorem sat3_empirical_asymptotic_threshold_bridge :
+    OAI.FixedClauseThreshold.HasLimitingThreshold 3 ∧
+    (0 < OAI.FixedClauseThreshold.limitingCenter 3 ∧
+      OAI.FixedClauseThreshold.limitingCenter 3 ≤ 26 / 5) ∧
+    OAI.FixedClauseThreshold.properSATProbability 60 3 330 ∈
+      TestablePrediction.theoreticalBound (alpha := Sat3FirstMomentN60Test) ∧
+    (200 * OAI.FixedClauseThreshold.properSATProbability 60 3 420 ≤
+      (sat3_expected_sat_count_n60_a70 : ℝ) ∧
+      (sat3_expected_sat_count_n60_a70 : ℝ) < 1 / 1000) ∧
+    Filter.Tendsto
+      (fun n : ℕ => OAI.FixedClauseThreshold.properSATProbability n 3 ⌊(55 / 10 : ℝ) * (n : ℝ)⌋₊)
+      Filter.atTop (nhds 0) ∧
+    Filter.Tendsto
+      (fun n : ℕ => OAI.FixedClauseThreshold.properSATProbability n 3 ⌊(7 : ℝ) * (n : ℝ)⌋₊)
+      Filter.atTop (nhds 0) ∧
+    ((∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 3 ≤ n →
+        ProbabilityTheory.variance
+          (OAI.RandomKSAT.H : OAI.RandomKSAT.Stream n 3 → ℝ)
+          (OAI.RandomKSAT.streamLaw n 3) ≤ C * n * OAI.RandomKSAT.ell 3 n) ∧
+      (∀ B : ℝ, 0 < B → ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, 3 ≤ n →
+        ProbabilityTheory.variance
+          (OAI.RandomKSAT.T B : OAI.RandomKSAT.Stream n 3 → ℝ)
+          (OAI.RandomKSAT.streamLaw n 3) ≤ C * n * OAI.RandomKSAT.ell 3 n) ∧
+      (∃ c : ℝ, 0 < c ∧
+        (∃ N : ℕ, ∀ n : ℕ, N ≤ n → 3 ≤ n →
+          c * n ≤ ProbabilityTheory.variance
+            (OAI.RandomKSAT.H : OAI.RandomKSAT.Stream n 3 → ℝ)
+            (OAI.RandomKSAT.streamLaw n 3)) ∧
+        (∀ B : ℝ, OAI.RandomKSAT.U 3 < B → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → 3 ≤ n →
+          c * n ≤ ProbabilityTheory.variance
+            (OAI.RandomKSAT.T B : OAI.RandomKSAT.Stream n 3 → ℝ)
+            (OAI.RandomKSAT.streamLaw n 3)))) ∧
+    sat3_sat_count_n60_a30.value = 200 ∧
+    (1 / 2 : ℝ) ∈ sat3_sat_fraction_n60_a426.interval ∧
+    sat3_sat_count_n60_a55.value = 0 ∧
+    TestablePrediction.isConsistent (alpha := Sat3FirstMomentN60Test) ∧
+    sat3_sat_count_n60_a70.value = 0 ∧
+    (sat3_median_decisions_n60_a30.disjointFrom sat3_median_decisions_n60_a426 ∧
+      sat3_median_decisions_n60_a60.disjointFrom sat3_median_decisions_n60_a426) :=
+  ⟨PhysProof.RandomSAT.fixed_clause_limiting_threshold 3 (by norm_num),
+   ⟨OAI.FixedClauseThreshold.limitingCenter_pos 3 (by norm_num),
+    sat3_first_moment_limitingCenter_le⟩,
+   sat3_properSATProbability_n60_a55_in_bound,
+   ⟨sat3_properSATProbability_n60_a70_le_expected, by
+     have hq : (sat3_expected_sat_count_n60_a70 : ℝ) < ((1 / 1000 : ℚ) : ℝ) :=
+       Rat.cast_lt.mpr sat3_expected_count_tiny
+     simpa using hq⟩,
+   PhysProof.RandomSAT.fixed_clause_supercritical_limit 3 (by norm_num) (55 / 10)
+     (lt_of_le_of_lt sat3_first_moment_limitingCenter_le (by norm_num)),
+   PhysProof.RandomSAT.fixed_clause_supercritical_limit 3 (by norm_num) 7
+     (lt_of_le_of_lt sat3_first_moment_limitingCenter_le (by norm_num)),
+   PhysProof.RandomSAT.sat_threshold_variance_scaling 3 (by norm_num),
+   rfl,
+   sat3_a426_straddles_half,
+   rfl,
+   sat3FirstMomentN60Test_consistent,
+   sat3_popper_cell_observed_zero,
+   sat3_easy_hard_easy_n60⟩
+
 end PhysProof
 
 namespace PhysProof
@@ -805,6 +952,10 @@ assert_no_sorry sat_hardness_easy_hard_easy_decision_visit_gaps_and_ratios_match
 assert_no_sorry sat_hardness_unsat_verify_excess_and_crossover_span_matches_derived
 assert_no_sorry sat_hardness_sq_decision_matches_derived
 assert_no_sorry sat_hardness_clause_ratio_matches_derived
+assert_no_sorry sat3_first_moment_limitingCenter_le
+assert_no_sorry sat3_properSATProbability_n60_a55_in_bound
+assert_no_sorry sat3_properSATProbability_n60_a70_le_expected
+assert_no_sorry sat3_empirical_asymptotic_threshold_bridge
 assert_pure_kernel sat3FirstMomentN60Test_consistent
 assert_pure_kernel sat3_bound_edge_is_theorem_backed
 assert_pure_kernel sat3_expected_count_n60_a55_lt
@@ -843,4 +994,8 @@ assert_pure_kernel sat_hardness_easy_hard_easy_decision_visit_gaps_and_ratios_ma
 assert_pure_kernel sat_hardness_unsat_verify_excess_and_crossover_span_matches_derived
 assert_pure_kernel sat_hardness_sq_decision_matches_derived
 assert_pure_kernel sat_hardness_clause_ratio_matches_derived
+assert_pure_kernel sat3_first_moment_limitingCenter_le
+assert_pure_kernel sat3_properSATProbability_n60_a55_in_bound
+assert_pure_kernel sat3_properSATProbability_n60_a70_le_expected
+assert_pure_kernel sat3_empirical_asymptotic_threshold_bridge
 end PhysProof

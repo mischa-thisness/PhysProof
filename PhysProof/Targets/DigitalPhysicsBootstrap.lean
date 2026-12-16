@@ -6,6 +6,7 @@ import PhysProof.Foundations.PhysicalConstants
 import PhysProof.Foundations.Metatheory.Soundness
 import PhysProof.Analysis.UnboundedOperator.SpectralMeasure
 import PhysProof.Physics.Quantum.BellTheorem
+import PhysProof.Physics.Classical.NavierStokesTuringBridge
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 
@@ -241,11 +242,111 @@ theorem verified_digital_physics_bootstrap
     exact ⟨prog, inp, bfFuel, output, hrun⟩
   · exact h_itfrombit
 
+def kernelDecisionFluidMachine : OAI.BalancedTransport.FiniteMachine where
+  states := 0
+  symbols := 1
+  initial := 0
+  blank := 0
+  transition := fun _ sym => if sym = 1 then none else some ⟨0, 0, .stay⟩
+
+def kernelDecisionFluidInput :
+    KernelDecision → OAI.BalancedTransport.Input kernelDecisionFluidMachine
+  | .accept => [1]
+  | .reject => [0]
+
+theorem kernelDecisionFluidMachine_halts_iff (d : KernelDecision) :
+    OAI.BalancedTransport.Halts kernelDecisionFluidMachine (kernelDecisionFluidInput d) ↔
+      d = .accept := by
+  cases d with
+  | accept =>
+    simp only [iff_true]
+    refine ⟨OAI.BalancedTransport.initialConfiguration kernelDecisionFluidMachine [1],
+      Relation.ReflTransGen.refl, ?_⟩
+    simp [OAI.BalancedTransport.machineStep, OAI.BalancedTransport.initialConfiguration,
+      kernelDecisionFluidMachine]
+    decide
+  | reject =>
+    simp only [reduceCtorEq, iff_false]
+    rintro ⟨c, hsteps, hnone⟩
+    have hinv : ∀ c', Relation.ReflTransGen
+        (fun a b => OAI.BalancedTransport.machineStep kernelDecisionFluidMachine a = some b)
+        (OAI.BalancedTransport.initialConfiguration kernelDecisionFluidMachine [0]) c' →
+        c' = OAI.BalancedTransport.initialConfiguration kernelDecisionFluidMachine [0] := by
+      intro c' h
+      induction h with
+      | refl => rfl
+      | @tail a b _ hstep ih =>
+        subst ih
+        have hself : OAI.BalancedTransport.machineStep kernelDecisionFluidMachine
+            (OAI.BalancedTransport.initialConfiguration kernelDecisionFluidMachine [0]) =
+            some (OAI.BalancedTransport.initialConfiguration kernelDecisionFluidMachine [0]) := by
+          unfold OAI.BalancedTransport.machineStep OAI.BalancedTransport.initialConfiguration
+            kernelDecisionFluidMachine
+          simp only [le_refl, ↓reduceIte, Int.toNat_zero, List.getElem?_cons_zero,
+            Option.getD_some, zero_ne_one, Option.map_some, add_zero]
+          congr 1
+          congr 1
+          funext z
+          by_cases hz : z = 0
+          · subst hz
+            simp
+          · simp [Function.update_of_ne hz]
+        rw [hself] at hstep
+        exact (Option.some.inj hstep).symm
+    have hc := hinv c hsteps
+    subst hc
+    simp [OAI.BalancedTransport.machineStep, OAI.BalancedTransport.initialConfiguration,
+      kernelDecisionFluidMachine] at hnone
+    exact absurd hnone (by decide)
+
+open OAI.BalancedTransport OAI.BalancedTransport.Geometry in
+theorem digital_physics_continuum_fluid_bootstrap :
+    ∃ U f₀ f₁ : Family Velocity,
+    ∃ X : Family MaterialFlow,
+    ∃ repeated : FiniteMachine → Velocity,
+      EffectiveFamily U ∧ EffectiveFamily f₀ ∧ EffectiveFamily f₁ ∧
+      (∀ M, Function.Periodic (repeated M) 1) ∧
+      (∀ (M : FiniteMachine) (w : Input M),
+        Smooth (U M w) ∧ Smooth (f₀ M w) ∧ Smooth (f₁ M w) ∧
+        f₀ M w = inertialCoefficient (U M w) ∧
+        f₁ M w = viscousCoefficient (U M w) ∧
+        CommonCompactSupport (U M w) (f₀ M w) (f₁ M w) ∧
+        BoundedMixed (U M w) ∧
+        PeriodicAfterOne (U M w) ∧
+        (∀ t, 1 ≤ t → ∀ x, U M w t x = repeated M t x) ∧
+        ComparisonClass (U M w) (fun _ _ => 0) ∧
+        IsMaterialFlow (U M w) (X M w) ∧
+        ((∃ t : ℝ, 0 ≤ t ∧ X M w t fixedLabel ∈ observer) ↔ Halts M w) ∧
+        ∀ ν : ℝ, 0 < ν →
+          let f := affineForce (f₀ M w) (f₁ M w) ν
+          ZeroDataSolution ν f (U M w) (fun _ _ => 0) ∧
+          Smooth f ∧ BoundedMixed f ∧ PeriodicAfterOne f ∧
+          UniqueInComparison ν f (U M w) ∧
+          (ComputableReal ν → EffectiveFieldIn ∅ f) ∧
+          (∀ name : ℕ → ℚ, RealName name ν → EffectiveFieldIn {nameOracle name} f)) ∧
+      (∀ (d : KernelDecision),
+        let M := kernelDecisionFluidMachine
+        let w := kernelDecisionFluidInput d
+        IsMaterialFlow (U M w) (X M w) ∧
+        ((∃ t : ℝ, 0 ≤ t ∧ X M w t fixedLabel ∈ observer) ↔ d = .accept) ∧
+        ∀ (comp : KernelComputation),
+          ∃ prog inp fuel, fuel ≥ comp.steps ∧
+            bfRunOnInput prog inp fuel = some [if d = .accept then 1 else 0]) := by
+  obtain ⟨U, f₀, f₁, X, repeated, hU, hf₀, hf₁, hper, hreal⟩ :=
+    PhysProof.Physics.Classical.NavierStokesTuring.forced_navier_stokes_turing_universal
+  refine ⟨U, f₀, f₁, X, repeated, hU, hf₀, hf₁, hper, hreal, fun d => ?_⟩
+  have hd := hreal kernelDecisionFluidMachine (kernelDecisionFluidInput d)
+  exact ⟨hd.2.2.2.2.2.2.2.2.2.2.1,
+    hd.2.2.2.2.2.2.2.2.2.2.2.1.trans (kernelDecisionFluidMachine_halts_iff d),
+    fun comp => kernel_simulable_by_bf d comp⟩
+
 end PhysProof
 
 namespace PhysProof
 assert_no_sorry kernel_simulable_by_bf
 assert_no_sorry it_from_bit_not_LHV_unconditional
+assert_no_sorry kernelDecisionFluidMachine_halts_iff
+assert_no_sorry digital_physics_continuum_fluid_bootstrap
 
 assert_pure_kernel kernel_simulable_by_bf
 assert_pure_kernel landauerBound_pos
@@ -256,4 +357,6 @@ assert_pure_kernel all_reductions_are_physical
 assert_pure_kernel it_from_bit_not_LHV
 assert_pure_kernel kernel_verified_roundtrip
 assert_pure_kernel verified_kernel_roundtrip
+assert_pure_kernel kernelDecisionFluidMachine_halts_iff
+assert_pure_kernel digital_physics_continuum_fluid_bootstrap
 end PhysProof

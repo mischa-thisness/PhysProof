@@ -39,6 +39,7 @@ assert_premises_not_refutable PhysProof.Analysis.SpectralTheory.StrongKadisonKas
 assert_imported_axioms_in_live_inventory
 assert_vendored_axiom_inventory_matches_env
 assert_vendored_openai_pi_exponent_zero_sorry
+assert_shard_zero_native_axioms
 
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 #lint only unusedPhysicsHyp in PhysProof

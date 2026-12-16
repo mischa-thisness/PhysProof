@@ -17,6 +17,7 @@ import PhysProof.Physics.Quantum.CasimirModeSum
 import PhysProof.Validation.CondensedMatter.CasimirQHETest
 import PhysProof.Physics.Gravity.PhotonSphere
 import PhysProof.Validation.CosmologyGravity.BlackHoleShadowTest
+import PhysProof.Physics.Quantum.PhotonNumberBridge
 
 /-! A single, explicitly scoped validation theorem — The first three conjuncts collect the generated registries. -/
 
@@ -1029,5 +1030,92 @@ assert_pure_kernel page_wootters_relational_time_certificate
 assert_pure_kernel aharonov_bohm_gauge_holonomy_certificate
 assert_no_sorry unified_validation_with_derived_physics
 assert_pure_kernel unified_validation_with_derived_physics
+
+def HOMPhotonNumberUnifiedCertificate : Prop :=
+  HOMInterferenceCertificate ∧
+  HOMMeasurementCertificate ∧
+  (∀ (n : ℕ), 1 ≤ n → ∀ (ρA ρB ρC : OAI.EntropyPhotonNumber.State n),
+    OAI.EntropyPhotonNumber.FiniteEnergy ρA →
+    OAI.EntropyPhotonNumber.FiniteEnergy ρB →
+    OAI.EntropyPhotonNumber.IsBeamSplitterOutput (1 / 2) ρA ρB ρC →
+    (OAI.EntropyPhotonNumber.gInv (OAI.EntropyPhotonNumber.entropy ρA / n) +
+      OAI.EntropyPhotonNumber.gInv (OAI.EntropyPhotonNumber.entropy ρB / n)) / 2 ≤
+      OAI.EntropyPhotonNumber.gInv (OAI.EntropyPhotonNumber.entropy ρC / n)) ∧
+  (∀ (n : ℕ), 1 ≤ n → ∀ (ρA ρB : OAI.EntropyPhotonNumber.State n),
+    OAI.EntropyPhotonNumber.FiniteEnergy ρA →
+    OAI.EntropyPhotonNumber.FiniteEnergy ρB →
+    ∀ (hη : (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1),
+      OAI.EntropyPhotonNumber.g
+        ((OAI.EntropyPhotonNumber.gInv (OAI.EntropyPhotonNumber.entropy ρA / n) +
+          OAI.EntropyPhotonNumber.gInv (OAI.EntropyPhotonNumber.entropy ρB / n)) / 2) ≤
+        OAI.EntropyPhotonNumber.entropy
+          (OAI.EntropyPhotonNumber.beamOutput (1 / 2) hη ρA ρB) / n) ∧
+  (∀ (t r s : ℝ) (h : t ^ 2 + r ^ 2 = 1) (hs : 2 * s ^ 2 = 1),
+    (Quantum.HOMMeasurementBridge.coincidenceMeasurement.measure
+      (Quantum.HOMMeasurementBridge.splitterChannel t r h
+        (Quantum.HOMMeasurementBridge.density (Quantum.HongOuMandel.bosonInput s)
+          (Quantum.HongOuMandel.bosonInput_normalized s hs))) true : ℝ) =
+      (r ^ 2 - t ^ 2) ^ 2 ∧
+    (Quantum.HOMMeasurementBridge.coincidenceMeasurement.measure
+      (Quantum.HOMMeasurementBridge.splitterChannel t r h
+        (Quantum.HOMMeasurementBridge.density Quantum.HongOuMandel.distinguishableInput
+          Quantum.HongOuMandel.distinguishableInput_normalized)) true : ℝ) =
+      t ^ 4 + r ^ 4 ∧
+    (∀ (n : ℕ), 1 ≤ n → ∀ (ρA ρB ρC : OAI.EntropyPhotonNumber.State n),
+      OAI.EntropyPhotonNumber.FiniteEnergy ρA →
+      OAI.EntropyPhotonNumber.FiniteEnergy ρB →
+      OAI.EntropyPhotonNumber.IsBeamSplitterOutput (t ^ 2) ρA ρB ρC →
+      t ^ 2 * OAI.EntropyPhotonNumber.gInv (OAI.EntropyPhotonNumber.entropy ρA / n) +
+        r ^ 2 * OAI.EntropyPhotonNumber.gInv (OAI.EntropyPhotonNumber.entropy ρB / n) ≤
+        OAI.EntropyPhotonNumber.gInv (OAI.EntropyPhotonNumber.entropy ρC / n)))
+
+theorem hom_photon_number_unified_certificate : HOMPhotonNumberUnifiedCertificate := by
+  refine ⟨hom_interference_certificate, hom_measurement_certificate, ?_, ?_, ?_⟩
+  · intro n hn ρA ρB ρC hA hB hC
+    have h := PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality
+      n hn ρA ρB ρC hA hB (1 / 2) ⟨by norm_num, by norm_num⟩ hC
+    linarith
+  · intro n hn ρA ρB hA hB hη
+    have h := PhysProof.Quantum.PhotonNumber.epni_entropy_closed hn hη hA hB
+    have harg :
+        (1 / 2 : ℝ) * OAI.EntropyPhotonNumber.gInv (OAI.EntropyPhotonNumber.entropy ρA / n) +
+          (1 - (1 / 2 : ℝ)) *
+            OAI.EntropyPhotonNumber.gInv (OAI.EntropyPhotonNumber.entropy ρB / n) =
+        (OAI.EntropyPhotonNumber.gInv (OAI.EntropyPhotonNumber.entropy ρA / n) +
+          OAI.EntropyPhotonNumber.gInv (OAI.EntropyPhotonNumber.entropy ρB / n)) / 2 := by
+      ring
+    rwa [harg] at h
+  · intro t r s h hs
+    refine ⟨Quantum.HOMMeasurementBridge.boson_probability t r s h hs,
+      Quantum.HOMMeasurementBridge.distinguishable_probability t r h, ?_⟩
+    intro n hn ρA ρB ρC hA hB hC
+    have ht_mem : t ^ 2 ∈ Set.Icc (0 : ℝ) 1 := ⟨sq_nonneg t, by nlinarith [sq_nonneg r]⟩
+    have he := PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality
+      n hn ρA ρB ρC hA hB (t ^ 2) ht_mem hC
+    have h1r : 1 - t ^ 2 = r ^ 2 := by linarith
+    rwa [h1r] at he
+
+theorem unified_validation_with_bosonic_epni :
+    ((((((UnifiedValidation ∧ CHSHPredictionCertificate) ∧
+      MerminExpansionCertificate ∧ AntibunchingSourceCertificate ∧
+      SuperdenseCapacityCertificate ∧ Hydrogen2026Certificate) ∧
+      HydrogenCorrectionCertificate) ∧ HydrogenFiniteMassCertificate) ∧
+      TeleportationChannelCertificate ∧ SuperdenseOperationalCertificate ∧
+      HOMInterferenceCertificate ∧ HOMMeasurementCertificate) ∧
+      UniversalCloningCertificate ∧ QuantumSpeedLimitCertificate ∧
+      ElectroweakHiggsCertificate ∧ CasimirModeSumCertificate ∧
+      PhotonSphereShadowCertificate ∧ QCDAsymptoticFreedomCertificate ∧
+      BlackHoleThermodynamicsCertificate ∧ LandauerThermodynamicsCertificate ∧
+      JosephsonMetrologyCertificate ∧ PageWoottersRelationalTimeCertificate ∧
+      AharonovBohmGaugeHolonomyCertificate) ∧
+    HOMPhotonNumberUnifiedCertificate :=
+  ⟨unified_validation_with_derived_physics, hom_photon_number_unified_certificate⟩
+
+example : HOMPhotonNumberUnifiedCertificate := unified_validation_with_bosonic_epni.2
+
+assert_no_sorry hom_photon_number_unified_certificate
+assert_pure_kernel hom_photon_number_unified_certificate
+assert_no_sorry unified_validation_with_bosonic_epni
+assert_pure_kernel unified_validation_with_bosonic_epni
 
 end PhysProof

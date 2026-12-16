@@ -30,8 +30,30 @@ def refutationPortfolio : CoreM (Array (String × Syntax.Tactic)) := do
     ("aesop", ← `(tactic| aesop)),
     ("grind", ← `(tactic| grind))]
 
+private def isStopRelationHead (fn : Expr) : Bool :=
+  fn.isConstOf ``Not || fn.isConstOf ``LE.le || fn.isConstOf ``LT.lt ||
+    fn.isConstOf ``GE.ge || fn.isConstOf ``GT.gt ||
+    fn.isConstOf ``HasSubset.Subset || fn.isConstOf ``Membership.mem
+
+private partial def forallPremiseTelescope {α : Type} (type : Expr)
+    (k : Array Expr → Expr → MetaM α) (whnfBody : Bool := false) : MetaM α :=
+  go #[] type
+where
+  go (acc : Array Expr) (e : Expr) : MetaM α :=
+    forallTelescope e fun xs body => do
+      let acc := acc ++ xs
+      let bodyRed ← withReducible (whnf body)
+      if isStopRelationHead bodyRed.consumeMData.getAppFn then
+        k acc body
+      else
+        let bodyWhnf ← whnf body
+        if bodyWhnf.isForall then
+          go acc bodyWhnf
+        else
+          k acc (if whnfBody then bodyWhnf else body)
+
 def mkPremiseRefutationType (ty : Expr) : MetaM (Option Expr) := do
-  forallTelescope ty fun xs concl => do
+  forallPremiseTelescope ty fun xs concl => do
     if xs.isEmpty then return none
     let conclWhnf ← withReducible (whnf concl)
     if conclWhnf.isConstOf ``False || conclWhnf.isAppOfArity ``Not 1 then
@@ -87,13 +109,18 @@ def exprHasBumpedUniverse (e : Expr) : Bool :=
     | _ => false).isSome
 
 def isProjectHead (env : Environment) (n : Name) : Bool :=
-  PhysProof.ProjectScope.isPhysProofModuleDecl env n
+  PhysProof.ProjectScope.isProjectDecl env n
 
 def binderProjectHead? (env : Environment) (ty : Expr) : MetaM (Option Name) := do
-  forallTelescope ty fun _ body => do
-    let b := body.consumeMData
-    let fn := b.getAppFn
-    if let .const c _ := fn then
+  let syntHead? ← forallTelescope ty fun _ body => do
+    if let .const c _ := body.consumeMData.getAppFn then
+      if isProjectHead env c then
+        return some ((privateToUserName? c).getD c)
+    return none
+  if syntHead?.isSome then
+    return syntHead?
+  forallPremiseTelescope ty (whnfBody := true) fun _ body => do
+    if let .const c _ := body.consumeMData.getAppFn then
       if isProjectHead env c then
         return some ((privateToUserName? c).getD c)
     return none
@@ -208,7 +235,7 @@ def probeDeclarationPremises (decl : Name) : TermElabM PremiseReport := do
   let env ← getEnv
   let info ← getConstInfo decl
   let refutable ← premisesRefutable? decl
-  let (projHeads, bumped) ← forallTelescope info.type fun xs _ => do
+  let (projHeads, bumped) ← forallPremiseTelescope info.type fun xs _ => do
     let mut projHeads : Array Name := #[]
     let mut bumped : Array Name := #[]
     for x in xs do
@@ -386,5 +413,18 @@ error: register_nontrivial_witness failed: '_pp_vacuousControl' has a syntactica
 -/
 #guard_msgs (whitespace := lax) in
 register_nontrivial_witness _pp_SampleSpace _pp_sampleWitness _pp_vacuousControl "vacuous proof rejected"
+
+private def _pp_wrapped_contradiction : Prop :=
+  ∀ (n : Nat), n = 0 → n = 1 → 2 + 2 = 5
+
+private theorem _pp_wrapped_contradictory_hyps : _pp_wrapped_contradiction := by
+  intro n h1 h2
+  omega
+
+/--
+error: assert_premises_not_refutable failed: the premises of '_pp_wrapped_contradictory_hyps' imply `False` via `omega`, so the theorem holds vacuously.
+-/
+#guard_msgs (whitespace := lax) in
+assert_premises_not_refutable _pp_wrapped_contradictory_hyps
 
 end ProbePremisesTests

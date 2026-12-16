@@ -1,6 +1,8 @@
 import PhysProof.Validation.TestablePrediction
 import PhysProof.Foundations.InformationTheory.SourceCoding
 import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Util.AssertNoSorry
+import PhysProof.Physics.Quantum.AmplitudeDampingBridge
 import PhysProof.Util.AssertPureKernel
 
 /-! Information-Theory Benchmarks — Shannon, Holevo, QKD, and rANS coding bounds confronted with locked data. -/
@@ -879,5 +881,140 @@ assert_pure_kernel duda_2013_sub_entropy_falsified
 assert_pure_kernel source_coding_uniform3_kraft_redundancy_gt_duda2013_rans
 assert_pure_kernel source_coding_uniform3_achieves_bracket_above_duda2013_rans
 assert_pure_kernel source_coding_dyadic_robotNew_zero_redundancy_lt_duda2013_rans
+
+theorem gad_capacity_within_holevo_qubit_ceiling (γ ν : ℝ)
+    (hγ : γ ∈ Set.Icc (0 : ℝ) 1) (hν : ν ∈ Set.Icc (0 : ℝ) 1) :
+    (∀ n : ℕ, 1 ≤ n → OAI.GAD.holevo γ ν n = (n : ℝ) * OAI.GAD.holevo γ ν 1) ∧
+    OAI.GAD.capacity γ ν = OAI.GAD.holevo γ ν 1 ∧
+    OAI.GAD.capacity γ ν ∈ Set.Icc (0 : ℝ) (Real.logb 2 2) ∧
+    OAI.GAD.capacity γ ν ∈ TestablePrediction.theoreticalBound (alpha := HolevoQubitTest) := by
+  obtain ⟨hadd, ⟨p, hpmax, hformula⟩, hcap_eq, _⟩ :=
+    PhysProof.Quantum.AmplitudeDamping.gad_capacity_complete γ ν hγ hν
+  have hlog2 : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+  have hcap_nonneg : (0 : ℝ) ≤ OAI.GAD.capacity γ ν := by
+    unfold OAI.GAD.capacity
+    exact le_csSup
+      ⟨OAI.GAD.objective γ ν p / Real.log 2,
+        fun _ hR => OAI.GAD.achievable_upper γ ν hγ hν hpmax hR⟩
+      (OAI.GAD.zero_achievable γ ν hγ hν)
+  have hu0 : (0 : ℝ) ≤ OAI.GAD.v γ ν p := OAI.GAD.v_nonneg hγ hν p
+  have hsqrt_le : Real.sqrt (1 - 4 * OAI.GAD.v γ ν p) ≤ 1 := by
+    calc Real.sqrt (1 - 4 * OAI.GAD.v γ ν p) ≤ Real.sqrt 1 := Real.sqrt_le_sqrt (by linarith)
+      _ = 1 := Real.sqrt_one
+  have hsqrt_nonneg : (0 : ℝ) ≤ Real.sqrt (1 - 4 * OAI.GAD.v γ ν p) := Real.sqrt_nonneg _
+  have hg_nonneg : (0 : ℝ) ≤ OAI.GAD.g (OAI.GAD.v γ ν p) := by
+    unfold OAI.GAD.g
+    exact Real.binEntropy_nonneg (by linarith) (by linarith)
+  have hobj_le : OAI.GAD.objective γ ν p ≤ Real.log 2 := by
+    unfold OAI.GAD.objective
+    linarith [Real.binEntropy_le_log_two (p := (1 - γ) * p + γ * ν), hg_nonneg]
+  have hcap_le_one : OAI.GAD.capacity γ ν ≤ 1 := by
+    rw [hcap_eq, hformula 1 le_rfl, Nat.cast_one]
+    have hdiv : (1 : ℝ) / Real.log 2 * OAI.GAD.objective γ ν p =
+        OAI.GAD.objective γ ν p / Real.log 2 := by ring
+    rw [hdiv, div_le_one hlog2]
+    exact hobj_le
+  refine ⟨hadd, hcap_eq, ?_, ?_⟩
+  · rw [holevo_qubit_ceiling_eq_log2_dim, Set.mem_Icc]
+    exact ⟨hcap_nonneg, hcap_le_one⟩
+  · change OAI.GAD.capacity γ ν ∈ Set.Icc (0 : ℝ) (102 / 100)
+    rw [Set.mem_Icc]
+    exact ⟨hcap_nonneg, by linarith⟩
+
+theorem holevo_qubit_gad_capacity_bridge :
+    (∀ γ ν : ℝ, γ ∈ Set.Icc (0 : ℝ) 1 → ν ∈ Set.Icc (0 : ℝ) 1 →
+      (∀ n : ℕ, 1 ≤ n → OAI.GAD.holevo γ ν n = (n : ℝ) * OAI.GAD.holevo γ ν 1) ∧
+      OAI.GAD.capacity γ ν = OAI.GAD.holevo γ ν 1 ∧
+      OAI.GAD.capacity γ ν ∈ Set.Icc (0 : ℝ) (Real.logb 2 2) ∧
+      OAI.GAD.capacity γ ν ∈ TestablePrediction.theoreticalBound (alpha := HolevoQubitTest)) ∧
+    (OAI.GAD.capacity 0 0 = Real.logb 2 2 ∧
+      OAI.GAD.capacity 0 0 = (holevo_qubit_bound.value : ℝ) ∧
+      OAI.GAD.capacity 0 0 ∈ holevo_qubit_bound.interval ∧
+      ∀ n : ℕ, 1 ≤ n → OAI.GAD.holevo 0 0 n = (n : ℝ)) ∧
+    (OAI.GAD.capacity (1 / 2) (1 / 2) = OAI.GAD.holevo (1 / 2) (1 / 2) 1 ∧
+      OAI.GAD.capacity (1 / 2) (1 / 2) ∈ Set.Ioo (0 : ℝ) (Real.logb 2 2) ∧
+      ∀ n : ℕ, 1 ≤ n → OAI.GAD.holevo (1 / 2) (1 / 2) n =
+        (n : ℝ) * OAI.GAD.holevo (1 / 2) (1 / 2) 1) ∧
+    Real.logb 2 2 = 1 ∧
+    TestablePrediction.isConsistent (alpha := HolevoQubitTest) ∧
+    ¬ (holevo_superluminal_claim.consistentWith
+        (TestablePrediction.theoreticalBound (alpha := HolevoQubitTest))) := by
+  have hlog2 : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+  have h0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  have hobj0 : ∀ q : ℝ, OAI.GAD.objective 0 0 q = Real.binEntropy q := by
+    intro q
+    unfold OAI.GAD.objective OAI.GAD.g OAI.GAD.v
+    have hv0 : (0 : ℝ) * 0 * (1 - 0) + 0 * (1 - 0) * (q - 0) ^ 2 = 0 := by ring
+    have hq0 : (1 - (0 : ℝ)) * q + 0 * 0 = q := by ring
+    rw [hv0, hq0, show (1 : ℝ) - 4 * 0 = 1 by norm_num, Real.sqrt_one,
+      show ((1 : ℝ) + 1) / 2 = 1 by norm_num, Real.binEntropy_one, sub_zero]
+  have hmax0 : OAI.GAD.Maximizes 0 0 (1 / 2) := by
+    refine ⟨⟨by norm_num, by norm_num⟩, fun q _ => ?_⟩
+    rw [hobj0 q, hobj0 (1 / 2), show (1 / 2 : ℝ) = 2⁻¹ by norm_num, Real.binEntropy_two_inv]
+    exact Real.binEntropy_le_log_two
+  have hcap0 : OAI.GAD.capacity 0 0 = 1 := by
+    rw [OAI.GAD.capacity_formula 0 0 h0 h0 hmax0, hobj0 (1 / 2),
+      show (1 / 2 : ℝ) = 2⁻¹ by norm_num, Real.binEntropy_two_inv]
+    exact div_self (ne_of_gt hlog2)
+  have hhalf : (1 / 2 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  obtain ⟨hadd_half, ⟨p, hpmax, _⟩, hcap_half, _⟩ :=
+    PhysProof.Quantum.AmplitudeDamping.gad_capacity_complete (1 / 2) (1 / 2) hhalf hhalf
+  have hcap_half_obj : OAI.GAD.capacity (1 / 2) (1 / 2) =
+      OAI.GAD.objective (1 / 2) (1 / 2) p / Real.log 2 :=
+    OAI.GAD.capacity_formula (1 / 2) (1 / 2) hhalf hhalf hpmax
+  have hv_mid : OAI.GAD.v (1 / 2) (1 / 2) (1 / 2) = 1 / 8 := by
+    unfold OAI.GAD.v
+    norm_num
+  have hobj_mid_pos : (0 : ℝ) < OAI.GAD.objective (1 / 2) (1 / 2) (1 / 2) := by
+    unfold OAI.GAD.objective OAI.GAD.g
+    rw [hv_mid, show (1 - (1 / 2 : ℝ)) * (1 / 2) + (1 / 2) * (1 / 2) = 2⁻¹ by norm_num,
+      Real.binEntropy_two_inv, show (1 : ℝ) - 4 * (1 / 8) = 1 / 2 by norm_num]
+    have hsqrt_pos : (0 : ℝ) < Real.sqrt (1 / 2) := Real.sqrt_pos.mpr (by norm_num)
+    have hne : (1 + Real.sqrt (1 / 2)) / 2 ≠ 2⁻¹ := by
+      intro heq
+      linarith
+    linarith [Real.binEntropy_lt_log_two.mpr hne]
+  have hcap_half_pos : (0 : ℝ) < OAI.GAD.capacity (1 / 2) (1 / 2) := by
+    rw [hcap_half_obj]
+    exact div_pos (lt_of_lt_of_le hobj_mid_pos (hpmax.2 (1 / 2) hhalf)) hlog2
+  have hv_ge : (1 / 8 : ℝ) ≤ OAI.GAD.v (1 / 2) (1 / 2) p := by
+    unfold OAI.GAD.v
+    nlinarith [sq_nonneg (p - 1 / 2)]
+  have hv_le : OAI.GAD.v (1 / 2) (1 / 2) p ≤ 1 / 4 :=
+    OAI.GAD.v_le_quarter hhalf hhalf hpmax.1
+  have hsqrt_lt : Real.sqrt (1 - 4 * OAI.GAD.v (1 / 2) (1 / 2) p) < 1 := by
+    calc Real.sqrt (1 - 4 * OAI.GAD.v (1 / 2) (1 / 2) p)
+        < Real.sqrt 1 := Real.sqrt_lt_sqrt (by linarith) (by linarith)
+      _ = 1 := Real.sqrt_one
+  have hsqrt_nonneg : (0 : ℝ) ≤ Real.sqrt (1 - 4 * OAI.GAD.v (1 / 2) (1 / 2) p) :=
+    Real.sqrt_nonneg _
+  have hg_pos : (0 : ℝ) < OAI.GAD.g (OAI.GAD.v (1 / 2) (1 / 2) p) := by
+    unfold OAI.GAD.g
+    exact Real.binEntropy_pos (by linarith) (by linarith)
+  have hobj_lt : OAI.GAD.objective (1 / 2) (1 / 2) p < Real.log 2 := by
+    unfold OAI.GAD.objective
+    linarith [Real.binEntropy_le_log_two (p := (1 - (1 / 2 : ℝ)) * p + (1 / 2) * (1 / 2)), hg_pos]
+  have hcap_half_lt : OAI.GAD.capacity (1 / 2) (1 / 2) < Real.logb 2 2 := by
+    rw [holevo_qubit_ceiling_eq_log2_dim, hcap_half_obj, div_lt_one hlog2]
+    exact hobj_lt
+  refine ⟨fun γ ν hγ hν => gad_capacity_within_holevo_qubit_ceiling γ ν hγ hν,
+    ⟨?_, ?_, ?_, ?_⟩,
+    ⟨hcap_half, ⟨hcap_half_pos, hcap_half_lt⟩, hadd_half⟩,
+    holevo_qubit_ceiling_eq_log2_dim,
+    holevoQubitTest_consistent,
+    holevo_superluminal_rate_falsified⟩
+  · rw [hcap0, holevo_qubit_ceiling_eq_log2_dim]
+  · rw [hcap0, holevo_qubit_bound_value]
+  · rw [hcap0, ← holevo_qubit_bound_value]
+    exact holevo_qubit_bound.value_mem_interval
+  · intro n hn
+    rw [PhysProof.Quantum.AmplitudeDamping.holevo_additive 0 0 h0 h0 n hn,
+      ← PhysProof.Quantum.AmplitudeDamping.capacity_eq_single_letter_holevo 0 0 h0 h0,
+      hcap0, mul_one]
+
+assert_no_sorry gad_capacity_within_holevo_qubit_ceiling
+assert_pure_kernel gad_capacity_within_holevo_qubit_ceiling
+assert_no_sorry holevo_qubit_gad_capacity_bridge
+assert_pure_kernel holevo_qubit_gad_capacity_bridge
 
 end PhysProof

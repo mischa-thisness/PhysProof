@@ -1,3 +1,4 @@
+import Lean.Util.CollectAxioms
 import PhysProof.Axioms.MathLibDebt
 import PhysProof.Axioms.DegenerateStatements
 import Mathlib.Data.List.Basic
@@ -232,8 +233,9 @@ def canonShortAxiomName (n : Lean.Name) : String :=
   | _ => u.toString
 
 def collectEnvPhysProofAxioms (env : Lean.Environment) : Array (Lean.Name × String) := Id.run do
+  let env := env.setExporting false
   let mut acc : Array (Lean.Name × String) := #[]
-  for (name, cinfo) in env.constants do
+  for (name, cinfo) in env.checked.get.constants do
     if let .axiomInfo _ := cinfo then
       if !PhysProof.NativeCount.isGeneratedNativeAxiom env name then
         if PhysProof.ProjectScope.isPhysProofModuleDecl env name then
@@ -309,8 +311,9 @@ elab "assert_live_axiom_inventory_synced" : command =>
 def vendoredLiveAxiomItems : List String := []
 
 def collectEnvVendoredAxioms (env : Lean.Environment) : Array String := Id.run do
+  let env := env.setExporting false
   let mut acc : Array String := #[]
-  for (name, cinfo) in env.constants do
+  for (name, cinfo) in env.checked.get.constants do
     if let .axiomInfo _ := cinfo then
       if !PhysProof.NativeCount.isGeneratedNativeAxiom env name then
         if PhysProof.ProjectScope.isVendoredModuleDecl env name then
@@ -330,37 +333,91 @@ elab "assert_vendored_axiom_inventory_matches_env" : command => do
       m!"assert_vendored_axiom_inventory_matches_env failed: `vendoredLiveAxiomItems` lists \
        name(s) that are not axioms of a vendored module in this environment: {stale}"
 
-elab "assert_vendored_elliptic_pde_zero_sorry" : command => do
-  let env ← Lean.getEnv
-  let mut ellipticSorryDecls : Array Lean.Name := #[]
-  for idx in [:env.header.moduleNames.size] do
-    let modName := env.header.moduleNames[idx]!
-    if modName.getRoot == `EllipticPdes then
-      let mdata := env.header.moduleData[idx]!
-      for ci in mdata.constants do
-        let valSorry := ((ci.value? (allowOpaque := true)).map (·.hasSorry)).getD false
-        if ci.type.hasSorry || valSorry then
-          ellipticSorryDecls := ellipticSorryDecls.push ci.name
-  unless ellipticSorryDecls.isEmpty do
-    Lean.throwError
-      m!"assert_vendored_elliptic_pde_zero_sorry failed: `EllipticPdes` (`vendor/elliptic-pde/`) \
-       must remain 0-sorry, found: {ellipticSorryDecls.toList}"
+private partial def constReachesSorryKenv (findConst : Lean.Name → Option Lean.ConstantInfo)
+    (c : Lean.Name) : StateM (Std.HashMap Lean.Name Bool) Bool := do
+  if c == ``sorryAx then
+    return true
+  if let some b := (← get)[c]? then
+    return b
+  modify (·.insert c false)
+  let r ←
+    match findConst c with
+    | none => pure false
+    | some ci =>
+      let v? := ci.value? (allowOpaque := true)
+      if ci.type.hasSorry || (v?.map (·.hasSorry)).getD false then
+        pure true
+      else
+        let used := ci.type.getUsedConstants ++ ((v?.map (·.getUsedConstants)).getD #[])
+        used.anyM (constReachesSorryKenv findConst)
+  modify (·.insert c r)
+  return r
 
-elab "assert_vendored_openai_pi_exponent_zero_sorry" : command => do
-  let env ← Lean.getEnv
-  let mut oaiSorryDecls : Array Lean.Name := #[]
-  for idx in [:env.header.moduleNames.size] do
-    let modName := env.header.moduleNames[idx]!
-    if modName.getRoot == `OAI then
-      let mdata := env.header.moduleData[idx]!
-      for ci in mdata.constants do
-        let valSorry := ((ci.value? (allowOpaque := true)).map (·.hasSorry)).getD false
-        if ci.type.hasSorry || valSorry then
-          oaiSorryDecls := oaiSorryDecls.push ci.name
-  unless oaiSorryDecls.isEmpty do
+private def constantInfoReachesSorryKenv (findConst : Lean.Name → Option Lean.ConstantInfo)
+    (ci : Lean.ConstantInfo) : StateM (Std.HashMap Lean.Name Bool) Bool := do
+  if ci.name == ``sorryAx then
+    return true
+  let v? := ci.value? (allowOpaque := true)
+  if ci.type.hasSorry || (v?.map (·.hasSorry)).getD false then
+    return true
+  let used := ci.type.getUsedConstants ++ ((v?.map (·.getUsedConstants)).getD #[])
+  used.anyM (constReachesSorryKenv findConst)
+
+private def checkVendoredRootZeroSorry (root : Lean.Name) (cmdName label : String) :
+    Lean.Elab.Command.CommandElabM Unit := do
+  let origEnv ← Lean.getEnv
+  if origEnv.header.isModule then
     Lean.throwError
-      m!"assert_vendored_openai_pi_exponent_zero_sorry failed: `OAI` (`vendor/openai-pi-exponent/`) \
-       must remain 0-sorry, found: {oaiSorryDecls.toList}"
+      m!"{cmdName} failed: cannot verify `{root}` ({label}) from inside a `module` file without \
+       private `.olean.private` visibility"
+  let env := origEnv.setExporting false
+  let kenv := env.checked.get
+  let targetMods := env.header.moduleNames.map (fun m => m.getRoot == root)
+  let mainInRoot := env.header.mainModule.getRoot == root
+  let sorryDecls : Array Lean.Name := Id.run <|
+    (StateT.run' (s := ({} : Std.HashMap Lean.Name Bool)) do
+      let mut sorrySet : Lean.NameSet := {}
+      let mut out : Array Lean.Name := #[]
+      for (name, ci) in kenv.constants do
+        let inRoot :=
+          match env.getModuleIdxFor? name with
+          | some idx => targetMods[idx.toNat]?.getD false
+          | none => mainInRoot
+        if inRoot then
+          if ← constReachesSorryKenv kenv.find? name then
+            if !sorrySet.contains name then
+              sorrySet := sorrySet.insert name
+              out := out.push name
+          else if ← constantInfoReachesSorryKenv kenv.find? ci then
+            if !sorrySet.contains name then
+              sorrySet := sorrySet.insert name
+              out := out.push name
+      for idx in [:env.header.moduleNames.size] do
+        if targetMods[idx]! then
+          let mdata := env.header.moduleData[idx]!
+          for ci in mdata.constants do
+            let alreadyCovered :=
+              match env.getModuleIdxFor? ci.name with
+              | some ownerIdx => ownerIdx.toNat == idx && (kenv.find? ci.name).isSome
+              | none => false
+            if !alreadyCovered then
+              if ← constantInfoReachesSorryKenv kenv.find? ci then
+                if !sorrySet.contains ci.name then
+                  sorrySet := sorrySet.insert ci.name
+                  out := out.push ci.name
+      return out)
+  unless sorryDecls.isEmpty do
+    let sorted := sorryDecls.qsort (fun a b => a.toString < b.toString)
+    Lean.throwError
+      m!"{cmdName} failed: `{root}` ({label}) must remain 0-sorry, found: {sorted.toList}"
+
+elab "assert_vendored_elliptic_pde_zero_sorry" : command =>
+  checkVendoredRootZeroSorry `EllipticPdes "assert_vendored_elliptic_pde_zero_sorry"
+    "`vendor/elliptic-pde/`"
+
+elab "assert_vendored_openai_pi_exponent_zero_sorry" : command =>
+  checkVendoredRootZeroSorry `OAI "assert_vendored_openai_pi_exponent_zero_sorry"
+    "`vendor/openai-pi-exponent/`, `vendor/openai-math/`"
 
 def pinnedNativeAxiomCounts : Array (Lean.Name × Nat) := #[
   (`PhysProof.Foundations.ItFromBit.GapCorrectnessComputation, 2),
@@ -376,65 +433,153 @@ private def isBvDecideNativeAxiom (n : Lean.Name) : Bool :=
   | _ :: tactic :: native :: _ => native == `_native && tactic == `bv_decide
   | _ => false
 
+private def isGeneratedNativeAxiomShape (env : Lean.Environment) (n : Lean.Name)
+    (ci : Lean.ConstantInfo) : Bool :=
+  match ci with
+  | .axiomInfo _ =>
+    PhysProof.NativeCount.isGeneratedNativeAxiom env n ||
+      match n.components.reverse with
+      | ax :: tactic :: native :: _ =>
+        native == `_native && PhysProof.NativeCount.isAxSuffix ax &&
+          (tactic == `native_decide || tactic == `decide || tactic == `bv_decide)
+      | _ => false
+  | _ => false
+
 private def directCompilerTrustConsts : List Lean.Name :=
   [`Lean.ofReduceBool, `Lean.ofReduceNat, `Lean.trustCompiler]
 
 private def exprUsesDirectCompilerTrust (e : Lean.Expr) : Bool :=
   e.getUsedConstants.any fun c => directCompilerTrustConsts.contains c
 
+private partial def constReachesDirectTrustKenv
+    (findConst : Lean.Name → Option Lean.ConstantInfo) (c : Lean.Name) :
+    StateM (Std.HashMap Lean.Name Bool) Bool := do
+  if directCompilerTrustConsts.contains c then
+    return true
+  if let some b := (← get)[c]? then
+    return b
+  modify (·.insert c false)
+  let r ←
+    match findConst c with
+    | none => pure false
+    | some ci =>
+      let v? := ci.value? (allowOpaque := true)
+      if exprUsesDirectCompilerTrust ci.type ||
+          (v?.map exprUsesDirectCompilerTrust).getD false then
+        pure true
+      else
+        let used := ci.type.getUsedConstants ++ ((v?.map (·.getUsedConstants)).getD #[])
+        used.anyM (constReachesDirectTrustKenv findConst)
+  modify (·.insert c r)
+  return r
+
+private def constantInfoReachesDirectTrustKenv
+    (findConst : Lean.Name → Option Lean.ConstantInfo)
+    (ci : Lean.ConstantInfo) : StateM (Std.HashMap Lean.Name Bool) Bool := do
+  if directCompilerTrustConsts.contains ci.name then
+    return true
+  let v? := ci.value? (allowOpaque := true)
+  if exprUsesDirectCompilerTrust ci.type ||
+      (v?.map exprUsesDirectCompilerTrust).getD false then
+    return true
+  let used := ci.type.getUsedConstants ++ ((v?.map (·.getUsedConstants)).getD #[])
+  used.anyM (constReachesDirectTrustKenv findConst)
+
+private structure NativeAxiomScan where
+  nativeByMod : Std.HashMap Lean.Name Nat := {}
+  nativeTotal : Nat := 0
+  bvNativeFound : Array Lean.Name := #[]
+  directTrustFound : Array Lean.Name := #[]
+
+private def scanProjectNativeAxioms (env : Lean.Environment) : NativeAxiomScan := Id.run <|
+  (StateT.run' (s := ({} : Std.HashMap Lean.Name Bool)) do
+    let env := env.setExporting false
+    let kenv := env.checked.get
+    let mut nativeByMod : Std.HashMap Lean.Name Nat := {}
+    let mut nativeTotal : Nat := 0
+    let mut bvNativeFound : Array Lean.Name := #[]
+    let mut directTrustFound : Array Lean.Name := #[]
+    let mut seen : Lean.NameSet := {}
+    for (n, ci) in kenv.constants do
+      let modName :=
+        match env.getModuleIdxFor? n with
+        | some idx => env.header.moduleNames[idx.toNat]!
+        | none => env.header.mainModule
+      if PhysProof.ProjectScope.projectModuleRoots.contains modName.getRoot then
+        seen := seen.insert n
+        if ← constReachesDirectTrustKenv kenv.find? n then
+          directTrustFound := directTrustFound.push n
+        if isGeneratedNativeAxiomShape env n ci then
+          nativeTotal := nativeTotal + 1
+          nativeByMod := nativeByMod.insert modName ((nativeByMod[modName]?.getD 0) + 1)
+          if isBvDecideNativeAxiom n then
+            bvNativeFound := bvNativeFound.push n
+    for idx in [:env.header.moduleNames.size] do
+      let modName := env.header.moduleNames[idx]!
+      if PhysProof.ProjectScope.projectModuleRoots.contains modName.getRoot then
+        let mdata := env.header.moduleData[idx]!
+        for ci in mdata.constants do
+          let alreadyCovered :=
+            seen.contains ci.name &&
+              match env.getModuleIdxFor? ci.name with
+              | some ownerIdx => ownerIdx.toNat == idx
+              | none => false
+          if !alreadyCovered then
+            if ← constantInfoReachesDirectTrustKenv kenv.find? ci then
+              directTrustFound := directTrustFound.push ci.name
+            if isGeneratedNativeAxiomShape env ci.name ci then
+              nativeTotal := nativeTotal + 1
+              nativeByMod := nativeByMod.insert modName ((nativeByMod[modName]?.getD 0) + 1)
+              if isBvDecideNativeAxiom ci.name then
+                bvNativeFound := bvNativeFound.push ci.name
+    return { nativeByMod, nativeTotal, bvNativeFound, directTrustFound })
+
 elab "assert_native_axioms_confined" : command => do
   let env ← Lean.getEnv
-  let mut nativeByMod : Std.HashMap Lean.Name Nat := {}
-  let mut nativeTotal : Nat := 0
-  let mut bvNativeFound : Array Lean.Name := #[]
-  let mut directTrustFound : Array Lean.Name := #[]
-  let checkConst := fun (modName : Lean.Name) (n : Lean.Name) (ci : Lean.ConstantInfo) =>
-    (let direct :=
-      exprUsesDirectCompilerTrust ci.type ||
-      ((ci.value? (allowOpaque := true)).map exprUsesDirectCompilerTrust |>.getD false)
-     let isGen :=
-      match ci with
-      | .axiomInfo _ => PhysProof.NativeCount.isGeneratedNativeAxiom env n
-      | _ => false
-     (direct, isGen, isGen && isBvDecideNativeAxiom n, modName))
-  for idx in [:env.header.moduleNames.size] do
-    let modName := env.header.moduleNames[idx]!
-    if PhysProof.ProjectScope.projectModuleRoots.contains modName.getRoot then
-      let mdata := env.header.moduleData[idx]!
-      for ci in mdata.constants do
-        let (direct, isGen, isBv, m) := checkConst modName ci.name ci
-        if direct then
-          directTrustFound := directTrustFound.push ci.name
-        if isGen then
-          nativeTotal := nativeTotal + 1
-          nativeByMod := nativeByMod.insert m ((nativeByMod[m]?.getD 0) + 1)
-          if isBv then
-            bvNativeFound := bvNativeFound.push ci.name
-  for (n, ci) in env.constants.map₂ do
-    let (direct, isGen, isBv, m) := checkConst env.header.mainModule n ci
-    if direct then
-      directTrustFound := directTrustFound.push n
-    if isGen then
-      nativeTotal := nativeTotal + 1
-      nativeByMod := nativeByMod.insert m ((nativeByMod[m]?.getD 0) + 1)
-      if isBv then
-        bvNativeFound := bvNativeFound.push n
-  unless bvNativeFound.isEmpty do
+  if env.header.isModule then
+    Lean.throwError
+      "assert_native_axioms_confined failed: cannot run inside a `module` file without \
+       private visibility"
+  let scan := scanProjectNativeAxioms env
+  unless scan.bvNativeFound.isEmpty do
     Lean.throwError
       m!"assert_native_axioms_confined failed: forbidden `bv_decide` native axiom(s) found: \
-       {bvNativeFound.toList}"
-  unless directTrustFound.isEmpty do
+       {scan.bvNativeFound.toList}"
+  unless scan.directTrustFound.isEmpty do
     Lean.throwError
       m!"assert_native_axioms_confined failed: forbidden direct compiler-trust constant \
        reference (`Lean.ofReduceBool`/`Lean.ofReduceNat`/`Lean.trustCompiler`) in: \
-       {directTrustFound.toList}"
-  let foundPairs := nativeByMod.toArray.qsort (fun a b => a.1.toString < b.1.toString)
+       {scan.directTrustFound.toList}"
+  let foundPairs := scan.nativeByMod.toArray.qsort (fun a b => a.1.toString < b.1.toString)
   let pinnedPairs := pinnedNativeAxiomCounts.qsort (fun a b => a.1.toString < b.1.toString)
   let pinnedTotal := pinnedPairs.foldl (fun acc p => acc + p.2) 0
-  unless foundPairs == pinnedPairs && nativeTotal == pinnedTotal do
+  unless foundPairs == pinnedPairs && scan.nativeTotal == pinnedTotal do
     Lean.throwError
-      m!"assert_native_axioms_confined failed: generated native axioms (total={nativeTotal}, \
-       pinned={pinnedTotal}) drifted — found: {foundPairs.toList}; pinned: {pinnedPairs.toList}"
+      m!"assert_native_axioms_confined failed: generated native axioms \
+       (total={scan.nativeTotal}, pinned={pinnedTotal}) drifted — found: {foundPairs.toList}; \
+       pinned: {pinnedPairs.toList}"
+
+elab "assert_shard_zero_native_axioms" : command => do
+  let env ← Lean.getEnv
+  if env.header.isModule then
+    Lean.throwError
+      "assert_shard_zero_native_axioms failed: cannot run inside a `module` file without \
+       private visibility"
+  let scan := scanProjectNativeAxioms env
+  unless scan.bvNativeFound.isEmpty do
+    Lean.throwError
+      m!"assert_shard_zero_native_axioms failed: forbidden `bv_decide` native axiom(s) found: \
+       {scan.bvNativeFound.toList}"
+  unless scan.directTrustFound.isEmpty do
+    Lean.throwError
+      m!"assert_shard_zero_native_axioms failed: forbidden direct compiler-trust constant \
+       reference (`Lean.ofReduceBool`/`Lean.ofReduceNat`/`Lean.trustCompiler`) in: \
+       {scan.directTrustFound.toList}"
+  unless scan.nativeTotal == 0 do
+    let foundPairs := scan.nativeByMod.toArray.qsort (fun a b => a.1.toString < b.1.toString)
+    Lean.throwError
+      m!"assert_shard_zero_native_axioms failed: sharded verification root must have 0 \
+       generated native axioms, found {scan.nativeTotal} across: {foundPairs.toList}"
 
 assert_imported_axioms_in_live_inventory
 

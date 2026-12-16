@@ -220,6 +220,7 @@ import PhysProof.Analysis.OrthogonalizingSpectralEvolution
 import PhysProof.Analysis.PerronFrobenius
 import PhysProof.Analysis.Polynomial.RationalComplexRootBounds
 import PhysProof.Analysis.RealComplexL2Jentzsch
+import PhysProof.Analysis.Sobolev.EuclideanRellichAdapter
 import PhysProof.Analysis.SpectralGap.CorrelationDecay
 import PhysProof.Analysis.SpectralGap.MeasureLogSobolev
 import PhysProof.Analysis.SpectralTheory.BorelPVM4FunctionalCalculus
@@ -714,6 +715,7 @@ import PhysProof.Physics.Classical.YangMillsClassical
 import PhysProof.Physics.Classical.YangMillsGaugeGroupAction
 import PhysProof.Physics.Classical.YangMillsMatrixGaugeCovariance
 import PhysProof.Physics.CondensedMatter.BCSGapRatio
+import PhysProof.Physics.CondensedMatter.BKTUniversalJump
 import PhysProof.Physics.CondensedMatter.BandGap
 import PhysProof.Physics.CondensedMatter.BlochTheory
 import PhysProof.Physics.CondensedMatter.CriticalSKBridge
@@ -759,6 +761,7 @@ import PhysProof.Physics.GUT.Spin10Model
 import PhysProof.Physics.GUT.StandardModelGroup
 import PhysProof.Physics.GUT.SymmetryBreaking
 import PhysProof.Physics.GUT.YukawaFermionMasses
+import PhysProof.Physics.Gravity.KerrCauchyHorizon
 import PhysProof.Physics.Gravity.PhotonSphere
 import PhysProof.Physics.Gravity.SchwarzschildPPN
 import PhysProof.Physics.QFT.Axioms.CPTTheorem
@@ -1027,6 +1030,7 @@ import PhysProof.Physics.QFT.HKClustering.ZeroMomentumTheory
 import PhysProof.Physics.QFT.HKClustering.ZeroMomentumVacuum
 import PhysProof.Physics.QFT.Renormalization.EpsteinGlaser
 import PhysProof.Physics.QFT.SU3ColorFactors
+import PhysProof.Physics.QFT.ScaleToConformal4D
 import PhysProof.Physics.QFT.TwoDimensional.YangMills2D
 import PhysProof.Physics.QFT.VertexAlgebraNetBridge
 import PhysProof.Physics.Quantum.AharonovBohmInterference
@@ -1072,6 +1076,7 @@ import PhysProof.Physics.Quantum.FreeKineticCore
 import PhysProof.Physics.Quantum.FreeKineticResolvent
 import PhysProof.Physics.Quantum.GHZBipartitionMap
 import PhysProof.Physics.Quantum.GHZFidelityWitness
+import PhysProof.Physics.Quantum.GOERMTUniversality
 import PhysProof.Physics.Quantum.GridArbitraryCut
 import PhysProof.Physics.Quantum.GridBellControl
 import PhysProof.Physics.Quantum.GridBellGapObstruction

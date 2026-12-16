@@ -248,7 +248,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 28 errors in 66669 declarations (plus 52764 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 28 errors in 66881 declarations (plus 52862 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -1098,10 +1098,29 @@ assert_pure_kernel PhysProof.InformationThermodynamics.SpaceBoundedCellProbeTher
 assert_pure_kernel PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.rv64_headroom_le_sixteen_thirds
 assert_pure_kernel PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.rv64_headroom_sharp_witness
 assert_pure_kernel PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.space_bounded_cell_probe_thermo_synthesis
+assert_pure_kernel PhysProof.holevo_qubit_gad_capacity_bridge
+assert_pure_kernel PhysProof.hom_photon_number_unified_certificate
+assert_pure_kernel PhysProof.unified_validation_with_bosonic_epni
+assert_pure_kernel PhysProof.sat3_empirical_asymptotic_threshold_bridge
+assert_pure_kernel PhysProof.digital_physics_continuum_fluid_bootstrap
+assert_pure_kernel PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity
+assert_pure_kernel PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise
+assert_pure_kernel PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability
+assert_pure_kernel PhysProof.Physics.QFT.ScaleToConformal4D.scale_to_conformal_4d_and_so42_lie_algebra
+assert_pure_kernel PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)
-80 headlines probed: 0 refutable, 0 bumped-universe, 32/33 project premise heads witnessed
+PhysProof.Analysis.Measure.RokhlinMixing.mixing_all_finite_orders: premises not cheaply refutable; witnessed 0/1 (unwitnessed: OAI.Rokhlin.IsMixing)
+PhysProof.Analysis.Measure.SelfSimilarDimension.entropy_rate_dimension: premises not cheaply refutable; witnessed 0/2 (unwitnessed: OAI.EntropyRateDimension.System, OAI.EntropyRateDimension.System.SelfSimilar)
+PhysProof.Analysis.Measure.StronglyRayleighDPP.countable_positive_contraction_dpp_exists_unique: premises not cheaply refutable; witnessed 0/1 (unwitnessed: OAI.Problem336AdditiveD139.PositiveContractionKernel)
+PhysProof.Analysis.SpectralTheory.CrouzeixHilbert.crouzeix_hilbert: premises not cheaply refutable; witnessed 0/1 (unwitnessed: OAI.CrouzeixHilbert.Operator)
+PhysProof.Analysis.SpectralTheory.FactorGeneration.single_generation_of_II1_separable_predual: premises not cheaply refutable; witnessed 0/2 (unwitnessed: OAI.Generator.IsII1Factor, OAI.Generator.HasSeparablePredual)
+PhysProof.Analysis.SpectralTheory.InterpolatedFactors.interpolated_free_group_factors_all_isomorphic: premises not cheaply refutable; witnessed 0/2 (unwitnessed: OAI.FreeGroupFactorMain.Interpolation.Model, OAI.FreeGroupFactorMain.Interpolation.Model.Valid)
+PhysProof.Symplectic.SymmetricPolar.symmetric_polar_gromov_width: premises not cheaply refutable; witnessed 0/1 (unwitnessed: OAI.SymmetricPolar.IsSymmetricConvexBody)
+PhysProof.Physics.QFT.VertexAlgebraNet.strongly_rational_voa_conformal_net: premises not cheaply refutable; witnessed 0/4 (unwitnessed: OAI.StronglyRationalVOA.CFTTypeVOA, OAI.StronglyRationalVOA.CFTTypeVOA.UnitaryStructure, OAI.StronglyRationalVOA.VertexAlgebra.IsSimple, OAI.StronglyRationalVOA.CFTTypeVOA.IsStronglyRational)
+PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality: premises not cheaply refutable; witnessed 0/3 (unwitnessed: OAI.EntropyPhotonNumber.State, OAI.EntropyPhotonNumber.FiniteEnergy, OAI.EntropyPhotonNumber.IsBeamSplitterOutput)
+85 headlines probed: 0 refutable, 0 bumped-universe, 32/50 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

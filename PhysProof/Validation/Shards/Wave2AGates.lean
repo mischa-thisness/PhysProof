@@ -11,6 +11,7 @@ import PhysProof.Physics.Classical.StandardMapEntropyBridge
 import PhysProof.Physics.Classical.VlasovMaxwellBridge
 import PhysProof.Physics.CondensedMatter.TriangularLatticeBridge
 import PhysProof.Physics.CondensedMatter.LaughlinFockBridge
+import PhysProof.Validation.CondensedMatter.LaughlinFQHEBridge
 
 /-! Sharded Wave 2A Verification Root — Compile-time kernel, linter, scope-ledger, tag, and zero-sorry gates for the 7 large Wave 2A OAIMath cones (PP-0212..PP-0218). -/
 
@@ -106,6 +107,8 @@ assert_pure_kernel PhysProof.Physics.Classical.StandardMapEntropy.standard_map_p
 assert_pure_kernel PhysProof.Physics.Classical.VlasovMaxwell.global_classical_relativistic_vlasov_maxwell
 assert_pure_kernel PhysProof.Physics.CondensedMatter.TriangularLattice.triangular_lattice_universal_energy_minimum
 assert_pure_kernel PhysProof.Physics.CondensedMatter.LaughlinFock.laughlin_fock_spectral_gap_inequality
+assert_pure_kernel PhysProof.laughlin_fock_concrete_gap_witness
+assert_pure_kernel PhysProof.laughlin_fqhe_microscopic_empirical_bridge
 
 assert_premises_not_refutable PhysProof.Quantum.DimensionTenChannel.exists_ppt_channel_non_eb_square
 assert_premises_not_refutable PhysProof.Analysis.SpectralTheory.FreeEntropySeparation.voiculescu_free_entropy_separation
@@ -118,12 +121,15 @@ assert_premises_not_refutable PhysProof.Physics.CondensedMatter.LaughlinFock.lau
 assert_imported_axioms_in_live_inventory
 assert_vendored_axiom_inventory_matches_env
 assert_vendored_openai_pi_exponent_zero_sorry
+assert_shard_zero_native_axioms
 
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 #lint only unusedPhysicsHyp in PhysProof
 
 /--
-info: 7 headlines probed: 0 refutable, 0 bumped-universe, 0/0 project premise heads witnessed
+info: PhysProof.Physics.Classical.VlasovMaxwell.global_classical_relativistic_vlasov_maxwell: premises not cheaply refutable; witnessed 0/2 (unwitnessed: OAI.RVM.Datum, OAI.RVM.Admissible)
+PhysProof.Physics.CondensedMatter.TriangularLattice.triangular_lattice_universal_energy_minimum: premises not cheaply refutable; witnessed 0/3 (unwitnessed: OAI.AtomicTriangular.AdmissiblePotential, OAI.AtomicTriangular.LocallyFinite, OAI.AtomicTriangular.DensityOne)
+7 headlines probed: 0 refutable, 0 bumped-universe, 0/5 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

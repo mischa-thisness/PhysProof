@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://physproof.thisness.us/"><img src="https://img.shields.io/badge/Live_Observatory-physproof.thisness.us-A855F7?style=flat-square&labelColor=111116" alt="Live Observatory" /></a>
   <a href="https://physproof.thisness.us/#lab/pi"><img src="https://img.shields.io/badge/The_%CF%80_Lab-%CE%BC(%CF%80)%3D2_%C2%B7_177_Thms-F59E0B?style=flat-square&labelColor=111116" alt="The Pi Lab: mu(pi)=2 and Borel Normality Barrier" /></a>
-  <a href="https://physproof.thisness.us/#verify"><img src="https://img.shields.io/badge/nanoda__lib_0.4.33-86_Browser_%2B_118k_Native-00FF94?style=flat-square&labelColor=111116" alt="86 Independent nanoda_lib Browser Proof Closures + 118,315-Decl Native Audit" /></a>
+  <a href="https://physproof.thisness.us/#verify"><img src="https://img.shields.io/badge/nanoda__lib_0.4.33-96_Browser_%2B_118k_Native-00FF94?style=flat-square&labelColor=111116" alt="96 Independent nanoda_lib Browser Proof Closures + 118,315-Decl Native Audit" /></a>
   <a href="lean-toolchain"><img src="https://img.shields.io/badge/Lean_4-v4.36.0_%2B_Mathlib_%2B_TauCeti-38BDF8?style=flat-square&labelColor=111116" alt="Lean 4 v4.36.0" /></a>
   <a href="TRUST.md"><img src="https://img.shields.io/badge/Escape_Hatches-0_Forbidden_%C2%B7_0_Sorry_Defs-00FF94?style=flat-square&labelColor=111116" alt="Zero Forbidden Escape Hatches" /></a>
   <a href="PhysProof/Validation/Omnibus.lean"><img src="https://img.shields.io/badge/Empirical_Omnibus-261_Pred_%C2%B7_97_Refut-00E5FF?style=flat-square&labelColor=111116" alt="261 Empirical Predictions, 97 Refutations" /></a>
@@ -17,7 +17,7 @@
 
 > **Machine-checked mathematical physics, operator theory, quantum information, geometric mechanics, analytic number theory, and computational metatheory in Lean 4 (`v4.36.0`)** — paired with compile-time epistemic honesty gates, direct proof-to-silicon bridges into [`physproof-system`](https://github.com/mischa-thisness/physproof-system), an empirical laboratory validation omnibus, and independent client-side WebAssembly kernel checking via [`physproof-live`](https://github.com/mischa-thisness/physproof-live).
 >
-> **1,752 project + 9,095 vendored modules · 0 forbidden escape hatches · 0 sorry-carrying definitions · 93 graded pillar headlines (`whole=55`, `clauses=18`, `special_case=1`, `conditional_on=1`, `toy_model=18`) · 162 `PP-XXXX` tags · 261 DirectPriorFree empirical predictions & 97 formal refutations.**
+> **1,759 project + 9,095 vendored modules · 0 forbidden escape hatches · 0 sorry-carrying definitions · 98 graded pillar headlines (`whole=56`, `clauses=22`, `special_case=1`, `conditional_on=1`, `toy_model=18`) · 167 `PP-XXXX` tags · 261 DirectPriorFree empirical predictions & 97 formal refutations.**
 
 *PhysProof is an open library of physics and math written as computer-checked code rather than paper equations. A strict logic verifier (Lean 4) inspects every single algebraic step from foundational axioms upward—blocking hidden assumptions, sloppy shortcuts, or fake "all green" AI proofs—while tying the equations directly to real microchip designs, published laboratory measurements, and a live web tool where your own browser can double-check the math.*
 
@@ -45,7 +45,7 @@
 - **Public Domain Dedication (`CC0-1.0`):** Original `PhysProof` Lean 4 modules, proofs, docstrings, and research monographs are dedicated to the public domain under **[CC0 1.0 Universal](LICENSE)** — zero licensing friction for pretraining, RLVR, synthetic theorem-proving corpora, RAG, or distillation. *(Isolated third-party Apache-2.0 files are clearly itemized in [`NOTICE.md`](NOTICE.md) and [`LICENSES/third-party-manifest.json`](LICENSES/third-party-manifest.json).)*
 - **Repo-Root AI Map:** [`llms.txt`](llms.txt) · Machine-readable formalization manifest: [`formalization.yaml`](formalization.yaml) · Trust contract: [`TRUST.md`](TRUST.md)
 - **Live Observatory & Zero-Auth Agent Ingestion ([`physproof.thisness.us`](https://physproof.thisness.us/)):**
-  - **Complete Single-GET Dossier:** [`https://physproof.thisness.us/llms-full.txt`](https://physproof.thisness.us/llms-full.txt) (all `PP-XXXX` tags, 86 `nanoda_lib` proofs, Empirical Omnibus, The π Lab, Zeta Lab, Silicon, OS & Chronicle)
+  - **Complete Single-GET Dossier:** [`https://physproof.thisness.us/llms-full.txt`](https://physproof.thisness.us/llms-full.txt) (all `PP-XXXX` tags, 96 `nanoda_lib` proofs, Empirical Omnibus, The π Lab, Zeta Lab, Silicon, OS & Chronicle)
   - **Read-Only Remote MCP Server (10 tools incl. `physproof_read_source`):** `https://mcp.physproof.thisness.us/` (zero auth, open CORS)
   - **Explicit Opt-In Signals:** [`/ai.txt`](https://physproof.thisness.us/ai.txt) · [`/.well-known/tdmrep.json`](https://physproof.thisness.us/.well-known/tdmrep.json) (`TDM-Reservation: 0`) · `Content-Signal: search=yes, ai-input=yes, ai-train=yes, use=full` · 50-URL [`/sitemap.xml`](https://physproof.thisness.us/sitemap.xml) (including all 20 `/dossier-<area>.json` shards)
 
@@ -289,7 +289,7 @@ A major validation for formalizing physics is **what breaks when you force every
 
 ## Corpus Atlas & Flagship Landmarks
 
-At current `HEAD`, PhysProof spans **1,752 project `.lean` modules** plus **9,095 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones, `0` vendored axioms, `0` vendored `sorry`s) = **10,847 Lean 4 modules**:
+At current `HEAD`, PhysProof spans **1,759 project `.lean` modules** plus **9,095 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones, `0` vendored axioms, `0` vendored `sorry`s) = **10,854 Lean 4 modules**:
 
 *The full library spans over 2.4 million lines of machine-checked code across 10,847 files—including 9,095 bundled Apache-2.0 PDE, Diophantine-geometry, and mathematical-physics files ("vendored modules") pinned directly in the repo with zero `sorry`s and zero custom axioms so nothing breaks upstream. Below are the flagship results proved strictly from Lean's three standard textbook axioms of logic, with zero custom assumptions and zero unproved placeholders.*
 
@@ -314,9 +314,9 @@ Every theorem below is compile-time verified by `assert_pure_kernel` in [`RootGa
 | **Analytic Number Theory & The $\pi$ Lab** | `PP-0162`–`PP-0181` | Exact irrationality measure $\mu(\pi) = 2$ & Flint Hills convergence $\sum \frac{1}{n^3 \sin^2 n} < \infty$ (over 869-file `nanoda_lib`-audited `vendor/openai-pi-exponent/`), optimal $O(N^{-(1-\eta)})$ linear discrepancy for $\{n\pi\}$, linear $L \le 2n+K$ Table-Maker's Dilemma defeat, Saha–Sinha (2024 *PRL*) string-amplitude $\pi$ series & Madhava–Leibniz limit, Wall's theorem, Pyateckii-Shapiro Hot-Spot equivalence, BBP spigots & chaotic orbits for $\pi$, $\log 2$, and $\pi^2$, binary-program `K_plain` / `ComputableMLRandom` duality, constructive Stoneham normal-vs-ML-random separation (`borelNormal_and_not_computableMLRandom_witness`), and Hypothesis A / Hot-Spot counter-barrier<br>*Proves optimal rational-approximation and spacing laws for $\pi$, connects string-theory amplitudes and hexadecimal digit-jumping formulas across $\pi$, $\log 2$, and $\pi^2$, proves on an explicit Stoneham constant that digit normality is strictly weaker than algorithmic randomness, and maps the exact barrier blocking a proof of $\pi$'s digit normality.* | [`PiExponentBridge.lean`](PhysProof/NumberTheory/Pi/PiExponentBridge.lean) · [`NormalWitness.lean`](PhysProof/NumberTheory/Pi/NormalWitness.lean) · [`HotSpotPolylog.lean`](PhysProof/NumberTheory/Pi/HotSpotPolylog.lean) · [`BorelNormality.lean`](PhysProof/NumberTheory/Pi/BorelNormality.lean) · [`BaileyCrandall.lean`](PhysProof/NumberTheory/Pi/BaileyCrandall.lean) · [`SahaSinhaSeries.lean`](PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean) · [`DigitDecidability.lean`](PhysProof/NumberTheory/Pi/DigitDecidability.lean) · [`HypothesisABarrier.lean`](PhysProof/NumberTheory/Pi/HypothesisABarrier.lean) |
 
 <details>
-<summary><strong>Complete 93-Headline Graded Scope Ledger (<code>PP-0001</code>–<code>PP-0038</code> + 12 <code>number-theory</code> + <code>PP-0210</code>–<code>PP-0211</code> + 41 Unification Waves Headlines: 55 <code>whole</code> · 18 <code>clauses</code> · 1 <code>special_case</code> · 1 <code>conditional_on</code> · 18 <code>toy_model</code>)</strong></summary>
+<summary><strong>Complete 98-Headline Graded Scope Ledger (<code>PP-0001</code>–<code>PP-0038</code> + 12 <code>number-theory</code> + <code>PP-0210</code>–<code>PP-0211</code> + 41 Unification Waves + <code>PP-0225</code>–<code>PP-0229</code>: 56 <code>whole</code> · 22 <code>clauses</code> · 1 <code>special_case</code> · 1 <code>conditional_on</code> · 18 <code>toy_model</code>)</strong></summary>
 
-Every row below is mechanically enforced at compile time across [`PhysProof/Validation/HeadlineScopeLedger.lean`](PhysProof/Validation/HeadlineScopeLedger.lean) (`80`), [`PhysProof/Validation/TagRegistry.lean`](PhysProof/Validation/TagRegistry.lean), and the 3 Colab-safe sharded verification roots [`PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean`](PhysProof/Validation/Shards/) (`7 + 5 + 1 = 13`):
+Every row below is mechanically enforced at compile time across [`PhysProof/Validation/HeadlineScopeLedger.lean`](PhysProof/Validation/HeadlineScopeLedger.lean) (`85`), [`PhysProof/Validation/TagRegistry.lean`](PhysProof/Validation/TagRegistry.lean), and the 3 Colab-safe sharded verification roots [`PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean`](PhysProof/Validation/Shards/) (`7 + 5 + 1 = 13`):
 
 *Read the Grade column as an honest progress meter: `whole` means the full theorem is proved with zero extra assumptions, `clauses` means a real sub-part is proved, `conditional_on` means the proof depends on named assumptions, and `toy_model` flags a simplified prototype of an open research problem.*
 
@@ -415,6 +415,11 @@ Every row below is mechanically enforced at compile time across [`PhysProof/Vali
 | `PP-0222` | `bootstrap` | `PhysProof.RandomSAT.three_sat_threshold_computable` | `clauses` | **`0`** | `k = 3` random SAT threshold `alpha_3` computable via `Partrec` (`Wave2BGates`) |
 | `PP-0223` | `analysis` | `PhysProof.Physics.CondensedMatter.CoulombIonization.neutral_atom_ionization_deficit_limit` | **`whole`** | **`0`** | **Spin-1/2 neutral atom `m^(7/3)` TF ionization deficit limit** (`Wave2BGates`) |
 | `PP-0224` | `analysis` | `PhysProof.Analysis.SpectralTheory.StrongKadisonKastler.universal_strong_kadison_kastler_stability` | **`whole`** | **`0`** | **Universal strong Kadison–Kastler stability** (`Wave3Gates`) |
+| `PP-0225` | `condensed-matter` | `PhysProof.Physics.CondensedMatter.BKTUniversalJump.bkt_universal_jump_and_essential_singularity` | `clauses` | **`0`** | KT RG invariant on $[a,b]$, separatrix & superfluid witnesses, $\hbar/h$ jump, $\exp(b/\sqrt{t})$ growth |
+| `PP-0226` | `quantum-info` | `PhysProof.Physics.Quantum.GOERMTUniversality.goe_rmt_universality_and_wigner_surmise` | `clauses` | **`0`** | $2\times 2$ $SO(2)$ gap invariance, codim-2 repulsion, closed-form GOE PDF/CDF/mode, GUE/GOE ratio |
+| `PP-0227` | `gravity` | `PhysProof.Physics.Gravity.KerrCauchyHorizon.kerr_cauchy_horizon_scc_blueshift_instability` | `clauses` | **`0`** | Kerr $r_- < r_+$, $\kappa_- > \kappa_+$, Ansorg–Hennig area product, blue-shift blowup & extremal collapse |
+| `PP-0228` | `qft` | `PhysProof.Physics.QFT.ScaleToConformal4D.scale_to_conformal_4d_and_so42_lie_algebra` | `clauses` | **`0`** | 4D $T_{\mu\nu}$ `HasDerivAt`/div identities, EM & $\Lambda$ witnesses, 15D $\mathfrak{so}(4,2)$ brackets |
+| `PP-0229` | `analysis` | `PhysProof.Analysis.Sobolev.rellich_kondrachov_H01_isCompact` | **`whole`** | **`0`** | **Rellich–Kondrachov $H_0^1(\Omega) \hookrightarrow L^2(\Omega)$ compact embedding on bounded Euclidean domains** |
 
 </details>
 
@@ -436,7 +441,7 @@ Enforced by exact two-sided environment equality in [`LiveAxiomInventory.lean`](
 </details>
 
 <details>
-<summary><strong>Repository Directory Map (<code>1,752</code> Project + <code>9,095</code> Vendored Lean Modules)</strong></summary>
+<summary><strong>Repository Directory Map (<code>1,759</code> Project + <code>9,095</code> Vendored Lean Modules)</strong></summary>
 
 ```text
 PhysProof/
@@ -479,7 +484,7 @@ Visit [**`https://physproof.thisness.us/#verify`**](https://physproof.thisness.u
 
 *You never have to take our server's word—or even Lean's own compiler's word—for a proof. Pressing `V` on the website downloads the raw step-by-step logic file and runs a completely separate open-source verifier right inside your browser tab, like having an independent accountant re-check every calculation on your own desk.*
 
-- **86 curated browser closures + `118,315`-decl native Rust audit live today:** **47** from `PhysProof` (including Stratum 0 `cell_probe_cic0` `PP-0210` `39.8 KiB` gz / `29.0 ms` / `0` axioms, 15 from **The $\pi$ Lab** `PP-0162`–`PP-0181`, 8 from Waves 2–3 Raw-Data `E4`/`E3.5` NIST Bell / CERN CMS / QPU Dual-SDP / Cosmology `LDL^T` / LVK `GW250114` Kerr Area, Track 5A Symplectic, Track 5B Duffing / α-CROWN / SDP-CROWN Neural Control, Wave 2 Class A `TheoryCerts`, `piso-audit` `PP-0161`, Hensen 2015 `E4`, `grid_exists_flip`, `it_from_bit_gap`, `digital_bootstrap`) alongside **39** ISA / OS / SoC RTL / constant-time / CMOS-0 closures from `physproof-system` — plus the `193.05 MiB` gz (**`118,315` declarations**) native `nanoda_lib 0.4.33` verification of `OAI.NumberTheory.PiExponent` ($\mu(\pi)=2$ & Flint Hills).
+- **96 curated browser closures + `118,315`-decl native Rust audit live today:** **57** from `PhysProof` (including Stratum 0 `cell_probe_cic0` `PP-0210` `39.8 KiB` gz / `29.0 ms` / `0` axioms, 10 new Track-1/3A/3C unification closures across 4D Scale-to-Conformal `so(4,2)`, Kerr Cauchy-Horizon SCC, BKT RG hyperbola / superfluid / essential singularity, 2×2 GOE avoided-crossing / `SO(2)` / GUE-vs-GOE, `PP-0194` Random $k$-SAT limiting threshold, and `PP-0229` Euclidean Rellich zero-extension, 15 from **The $\pi$ Lab** `PP-0162`–`PP-0181`, 8 from Waves 2–3 Raw-Data `E4`/`E3.5` NIST Bell / CERN CMS / QPU Dual-SDP / Cosmology `LDL^T` / LVK `GW250114` Kerr Area, Track 5A Symplectic, Track 5B Duffing / α-CROWN / SDP-CROWN Neural Control, Wave 2 Class A `TheoryCerts`, `piso-audit` `PP-0161`, Hensen 2015 `E4`, `grid_exists_flip`, `it_from_bit_gap`, `digital_bootstrap`) alongside **39** ISA / OS / SoC RTL / constant-time / CMOS-0 closures from `physproof-system` — plus the `193.05 MiB` gz (**`118,315` declarations**) native `nanoda_lib 0.4.33` verification of `OAI.NumberTheory.PiExponent` ($\mu(\pi)=2$ & Flint Hills).
 
 ### 2. Local / Cloud Lean 4 Build & Targeted Verification Gates
 

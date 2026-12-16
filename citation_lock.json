@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-16T06:52:00Z",
+  "generated_at_utc": "2026-12-16T11:29:40Z",
   "sources": {
-    "references_bib_sha256": "78345146d7585d5e3839488c3bfbec431f4dddbab289e89e36b75e8a8bf907a0",
-    "tag_registry_sha256": "3a57d76e6d4dd33148b522f84c98e684dea51636032112dff007100b1ce6b93d",
+    "references_bib_sha256": "b823a50debe2ff84e12ea7e0fe988199258ebf168218cc16e9677c51a8090e38",
+    "tag_registry_sha256": "8ccb1c39d13c3b6775920ba45a91ac88d95e741919c8c6cbbab8e7e6754faad4",
     "validation_dois_sha256": "b3b6a8bd6ee27e2d3fa0eef9b21da8c459c2c43bf21c00f7045fb96f83e4d7bc",
     "validation_doi_count": 212,
-    "references_bib_count": 196,
-    "total_canonical_entries": 403
+    "references_bib_count": 201,
+    "total_canonical_entries": 407
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -37,6 +37,7 @@
     "BerryKeating1999": "doi:10.1137/s0036144598347497",
     "Berut2012": "doi:10.1038/nature10872",
     "Bhatia1997": "doi:10.1007/978-1-4612-0653-8",
+    "BishopReppy1978": "doi:10.1103/physrevlett.40.1727",
     "BisognanoWichmann1975": "doi:10.1063/1.522605",
     "Bogachev1998": "doi:10.1090/surv/062",
     "BoolosBurgessJeffrey2007": "doi:10.1017/cbo9780511804076",
@@ -64,6 +65,7 @@
     "CubittPerezGarciaWolf2015": "doi:10.1038/nature16059",
     "Cybenko1989": "doi:10.1007/bf02551274",
     "DLMF": "manual:DLMF",
+    "DafermosLuk2017": "arxiv:1710.01722",
     "Dago2021": "doi:10.1103/physrevlett.126.170601",
     "DeMouraUllrich2021": "doi:10.1007/978-3-030-79876-5_37",
     "Deng2026FVQKD": "arxiv:2610.30645",
@@ -135,6 +137,7 @@
     "Muller1993": "manual:Muller1993",
     "Nakahara2003": "doi:10.1201/9781315275826",
     "Napolitano2022": "doi:10.3390/sym14050893",
+    "NelsonKosterlitz1977": "doi:10.1103/physrevlett.39.1201",
     "NielsenChuang2010": "doi:10.1017/cbo9780511976667",
     "Okamoto2008": "doi:10.1088/1367-2630/10/7/073033",
     "OpenAIMath2026": "manual:OpenAIMath2026",
@@ -153,6 +156,7 @@
     "Pisanti2021PArthENoPE": "doi:10.1088/1475-7516/2021/04/020",
     "Pitrou2021PRIMAT": "doi:10.1093/mnras/stab135",
     "Planck2018VI": "doi:10.1051/0004-6361/201833910",
+    "Polchinski1988": "doi:10.1016/0550-3213(88)90179-4",
     "PolyanskiyPoorVerdu2010": "doi:10.1109/tit.2010.2043769",
     "Popper1959": "doi:10.4324/9780203994627",
     "PrimeNumberTheoremAnd": "manual:PrimeNumberTheoremAnd",
@@ -195,6 +199,7 @@
     "WegmanCarter1981": "doi:10.1016/0022-0000(81)90033-7",
     "Weyl1916": "doi:10.1007/bf01475864",
     "Wheeler1990": "manual:Wheeler1990",
+    "Wigner1958": "doi:10.2307/1970008",
     "Will2014": "doi:10.12942/lrr-2014-4",
     "Wilson1974": "doi:10.1103/physrevd.10.2445",
     "WoottersZurek1982": "doi:10.1038/299802a0",
@@ -580,6 +585,27 @@
       },
       "semantic_match": true,
       "notes": ""
+    },
+    "arxiv:1710.01722": {
+      "canonical_key": "arxiv:1710.01722",
+      "kind": "arxiv",
+      "identifier": "1710.01722",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "DafermosLuk2017"
+      ],
+      "files": [],
+      "source_sha256": "6d4265092048cd5d0227b58074d8f6c87526faf6555e948517aec733f7732755",
+      "status": "network_error",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-16T11:29:40Z",
+      "resolved": null,
+      "semantic_match": false,
+      "notes": "HTTP Error 429: Unknown Error"
     },
     "arxiv:1803.08936": {
       "canonical_key": "arxiv:1803.08936",
@@ -1698,7 +1724,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T06:52:00Z",
+      "checked_at_utc": "2026-12-16T11:29:40Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"
@@ -3095,6 +3121,34 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1016/0550-3213(88)90179-4": {
+      "canonical_key": "doi:10.1016/0550-3213(88)90179-4",
+      "kind": "doi",
+      "identifier": "10.1016/0550-3213(88)90179-4",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Polchinski1988"
+      ],
+      "files": [],
+      "source_sha256": "5940a93e6e099a37cc0339f42cfe9a7127d6bbe0ca8166fe9f0e5be97ae601d4",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T11:24:00Z",
+      "resolved": {
+        "title": "Scale and conformal invariance in quantum field theory",
+        "authors": [
+          "Polchinski, Joseph"
+        ],
+        "year": 1988,
+        "container": "Nuclear Physics B"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1016/0893-6080(91)90009-t": {
       "canonical_key": "doi:10.1016/0893-6080(91)90009-t",
       "kind": "doi",
@@ -3162,7 +3216,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T06:52:00Z",
+      "checked_at_utc": "2026-12-16T11:29:40Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"
@@ -8327,22 +8381,55 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1103/physrevlett.39.1201": {
+      "canonical_key": "doi:10.1103/physrevlett.39.1201",
+      "kind": "doi",
+      "identifier": "10.1103/physrevlett.39.1201",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "NelsonKosterlitz1977"
+      ],
+      "files": [],
+      "source_sha256": "9c85a81d67f0e970de95599b307c531caa6132bb6f353f4a89f80919bdee9caf",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T11:24:00Z",
+      "resolved": {
+        "title": "Universal Jump in the Superfluid Density of Two-Dimensional Superfluids",
+        "authors": [
+          "Nelson, David R.",
+          "Kosterlitz, J. M."
+        ],
+        "year": 1977,
+        "container": "Physical Review Letters"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1103/physrevlett.40.1727": {
       "canonical_key": "doi:10.1103/physrevlett.40.1727",
       "kind": "doi",
       "identifier": "10.1103/physrevlett.40.1727",
       "stores": [
+        "TagRegistry.lean",
+        "references.bib",
         "validation"
       ],
-      "bib_keys": [],
+      "bib_keys": [
+        "BishopReppy1978"
+      ],
       "files": [
         "PhysProof/Validation/CondensedMatter/CondensedMatterClassicsTest.lean"
       ],
-      "source_sha256": "cbe6c9e60419dfa80632b31ce434f22f7bb39e719f9b0e4f370d79588c063919",
+      "source_sha256": "c26243ffc99498e8510e64830f3666eed36a19a2cd57c62d7abae3f4e35b3e52",
       "status": "verified",
       "retracted": false,
       "provider": "crossref",
-      "checked_at_utc": "2026-12-06T08:21:32Z",
+      "checked_at_utc": "2026-12-16T11:24:00Z",
       "resolved": {
         "title": "Study of the Superfluid Transition in Two-Dimensional<mml:math xmlns:mml=\"http://www.w3.org/1998/Math/MathML\" display=\"inline\"><mml:mrow><mml:mmultiscripts><mml:mrow><mml:mi mathvariant=\"normal\">He</mml:mi></mml:mrow><mml:mprescripts/><mml:mrow/><mml:mrow><mml:mn>4</mml:mn></mml:mrow><mml:mrow/><mml:mrow/></mml:mmultiscripts></mml:mrow></mml:math>Films",
         "authors": [
@@ -8353,7 +8440,7 @@
         "container": "Physical Review Letters"
       },
       "semantic_match": true,
-      "notes": "validation_only_doi"
+      "notes": ""
     },
     "doi:10.1103/physrevlett.45.494": {
       "canonical_key": "doi:10.1103/physrevlett.45.494",
@@ -9982,7 +10069,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T06:52:00Z",
+      "checked_at_utc": "2026-12-16T11:29:40Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"
@@ -10328,6 +10415,34 @@
         ],
         "year": 1977,
         "container": "Pacific Journal of Mathematics"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "doi:10.2307/1970008": {
+      "canonical_key": "doi:10.2307/1970008",
+      "kind": "doi",
+      "identifier": "10.2307/1970008",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Wigner1958"
+      ],
+      "files": [],
+      "source_sha256": "d808d5a34d302a11823b3c5cd7edad080e83ae5167535470a1f1c3e366053e75",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T11:24:00Z",
+      "resolved": {
+        "title": "On the Distribution of the Roots of Certain Symmetric Matrices",
+        "authors": [
+          "Wigner, Eugene P."
+        ],
+        "year": 1958,
+        "container": "The Annals of Mathematics"
       },
       "semantic_match": true,
       "notes": ""
