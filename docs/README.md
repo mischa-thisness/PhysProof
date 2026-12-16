@@ -48,6 +48,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 ## 3. Companion Blueprints & Execution Plans (`docs/blueprints/`)
 
+- [QIP 2027 Formalization Evaluation & Paper `#166` (Dupuis `arXiv:2105.05342v2`) Dual-Use Pilot Blueprint (`PP-0039` / `PP-0210`, 2026-12-15)](blueprints/2026-12-15_qip2027_166_dual_use_pilot_plan.md)
 - [Autonomous `/goal` Launch Prompt: Clean-Room `arXiv:2612.15100` Synthesis — Phases A, B & C (`DR-20261215-97B8`, 2026-12-15)](blueprints/2026-12-15_arxiv_2612_15100_phases_a_b_c_launch_prompt.md)
 - [Autonomous `/swarm /goal` Launch Prompts: The Zeta, Quantum Chaos & Multipartite Entanglement Lab (`#lab/zeta`) — Master All-Waves & Standalone Wave 0–3 Instructions (`CNL-20261214-1A9F`, 2026-12-14)](blueprints/2026-12-14_zeta_quantum_chaos_lab_launch_prompts.md)
 - [The Zeta, Quantum Chaos & Multipartite Entanglement Lab (`#lab/zeta`) — Four-Wave Clean-Room Execution Master Plan (`DR-20261214-6434` / `CNL-20261214-1A9F`, 2026-12-14)](blueprints/2026-12-14_zeta_quantum_chaos_lab_master_plan.md)
