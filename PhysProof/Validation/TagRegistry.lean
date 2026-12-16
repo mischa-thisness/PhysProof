@@ -543,6 +543,118 @@ add_to_phys_tag "PP-0181" "Poly-shift excl" PhysProof.NumberTheory.Pi.baileyCran
 add_to_phys_tier kernel_pure "number-theory" PhysProof.NumberTheory.Pi.baileyCrandallOrbit_polyShift_ratPerturb_not_tendsto_finite_set
 add_to_lit_ref DOI "10.1080/10586458.2001.10504441" "No poly-shift attractor" PhysProof.NumberTheory.Pi.baileyCrandallOrbit_polyShift_ratPerturb_not_tendsto_finite_set
 
+add_to_phys_tag "PP-0182" "Brenier 1/3 stability" PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_stability
+add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_stability
+add_to_lit_ref BIB "OpenAIMath2026" "Sharp 1/3 W2 Holder" PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_stability
+
+add_to_phys_tag "PP-0183" "FK planar maps -> CRT" PhysProof.Analysis.Measure.FKCRT.finite_fk_maps_converge_to_brownian_crt
+add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.Measure.FKCRT.finite_fk_maps_converge_to_brownian_crt
+add_to_lit_ref BIB "OpenAIMath2026" "GHP Brownian CRT limit" PhysProof.Analysis.Measure.FKCRT.finite_fk_maps_converge_to_brownian_crt
+
+add_to_phys_tag "PP-0184" "Rokhlin multiple mix" PhysProof.Analysis.Measure.RokhlinMixing.mixing_all_finite_orders
+add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.Measure.RokhlinMixing.mixing_all_finite_orders
+add_to_lit_ref BIB "OpenAIMath2026" "All finite orders k>=3" PhysProof.Analysis.Measure.RokhlinMixing.mixing_all_finite_orders
+
+add_to_phys_tag "PP-0185" "Self-similar dim min" PhysProof.Analysis.Measure.SelfSimilarDimension.entropy_rate_dimension
+add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.Measure.SelfSimilarDimension.entropy_rate_dimension
+add_to_lit_ref BIB "OpenAIMath2026" "Exact dim min(1, h/chi)" PhysProof.Analysis.Measure.SelfSimilarDimension.entropy_rate_dimension
+
+add_to_phys_tag "PP-0186" "Countable DPP exists" PhysProof.Analysis.Measure.StronglyRayleighDPP.countable_positive_contraction_dpp_exists_unique
+add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.Measure.StronglyRayleighDPP.countable_positive_contraction_dpp_exists_unique
+add_to_lit_ref BIB "OpenAIMath2026" "Positive-contraction DPP" PhysProof.Analysis.Measure.StronglyRayleighDPP.countable_positive_contraction_dpp_exists_unique
+
+add_to_phys_tag "PP-0187" "Crouzeix constant 2" PhysProof.Analysis.SpectralTheory.CrouzeixHilbert.crouzeix_hilbert
+add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.SpectralTheory.CrouzeixHilbert.crouzeix_hilbert
+add_to_lit_ref BIB "OpenAIMath2026" "Sharp W(A) bound C=2" PhysProof.Analysis.SpectralTheory.CrouzeixHilbert.crouzeix_hilbert
+
+add_to_phys_tag "PP-0188" "II1 single generation" PhysProof.Analysis.SpectralTheory.FactorGeneration.single_generation_of_II1_separable_predual
+add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.SpectralTheory.FactorGeneration.single_generation_of_II1_separable_predual
+add_to_lit_ref BIB "OpenAIMath2026" "Separable-predual II1" PhysProof.Analysis.SpectralTheory.FactorGeneration.single_generation_of_II1_separable_predual
+
+add_to_phys_tag "PP-0189" "L(F_r) all isomorphic" PhysProof.Analysis.SpectralTheory.InterpolatedFactors.interpolated_free_group_factors_all_isomorphic
+add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.SpectralTheory.InterpolatedFactors.interpolated_free_group_factors_all_isomorphic
+add_to_lit_ref BIB "OpenAIMath2026" "Free group factor iso" PhysProof.Analysis.SpectralTheory.InterpolatedFactors.interpolated_free_group_factors_all_isomorphic
+
+add_to_phys_tag "PP-0190" "Sharp 1D Lieb-Thirring" PhysProof.Analysis.SpectralTheory.SharpLiebThirring.sharp_lieb_thirring
+add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.SpectralTheory.SharpLiebThirring.sharp_lieb_thirring
+add_to_lit_ref BIB "OpenAIMath2026" "1D gamma in (1/2,3/2)" PhysProof.Analysis.SpectralTheory.SharpLiebThirring.sharp_lieb_thirring
+
+add_to_phys_tag "PP-0191" "Exact L = RL = BPL" PhysProof.Foundations.Complexity.Logspace.exact_logarithmic_space_derandomization
+add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.Foundations.Complexity.Logspace.exact_logarithmic_space_derandomization
+add_to_lit_ref BIB "OpenAIMath2026" "Logspace derandomization" PhysProof.Foundations.Complexity.Logspace.exact_logarithmic_space_derandomization
+
+add_to_phys_tag "PP-0192" "Memory-precision bound" PhysProof.Foundations.Complexity.MemoryPrecision.memory_precision_cube_sample_lower_bound
+add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.Foundations.Complexity.MemoryPrecision.memory_precision_cube_sample_lower_bound
+add_to_lit_ref BIB "OpenAIMath2026" "Streaming sample bound" PhysProof.Foundations.Complexity.MemoryPrecision.memory_precision_cube_sample_lower_bound
+
+add_to_phys_tag "PP-0193" "QAC parity lower bound" PhysProof.Foundations.Complexity.QACParity.qac_parity_lower_bound
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Foundations.Complexity.QACParity.qac_parity_lower_bound
+add_to_lit_ref BIB "OpenAIMath2026" "Const-depth QAC sep" PhysProof.Foundations.Complexity.QACParity.qac_parity_lower_bound
+
+add_to_phys_tag "PP-0194" "Random k-SAT threshold" PhysProof.RandomSAT.fixed_clause_limiting_threshold
+add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.RandomSAT.fixed_clause_limiting_threshold
+add_to_lit_ref BIB "OpenAIMath2026" "Limiting threshold k>=3" PhysProof.RandomSAT.fixed_clause_limiting_threshold
+
+add_to_phys_tag "PP-0195" "k-SAT variance scaling" PhysProof.RandomSAT.sat_threshold_variance_scaling
+add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.RandomSAT.sat_threshold_variance_scaling
+add_to_lit_ref BIB "OpenAIMath2026" "Two-sided variance" PhysProof.RandomSAT.sat_threshold_variance_scaling
+
+add_to_phys_tag "PP-0196" "Single-fold Diophantine" PhysProof.Foundations.Computability.SingleFold.single_fold_diophantine_universality
+add_to_phys_tier kernel_pure "algorithmic-info" PhysProof.Foundations.Computability.SingleFold.single_fold_diophantine_universality
+add_to_lit_ref BIB "OpenAIMath2026" "Exp-free RE Diophantine" PhysProof.Foundations.Computability.SingleFold.single_fold_diophantine_universality
+
+add_to_phys_tag "PP-0197" "Courtade-Kumar 1-h(e)" PhysProof.InformationTheory.CourtadeKumar.courtade_kumar_bound
+add_to_phys_tier kernel_pure "info-theory" PhysProof.InformationTheory.CourtadeKumar.courtade_kumar_bound
+add_to_lit_ref BIB "OpenAIMath2026" "Most informative Bool" PhysProof.InformationTheory.CourtadeKumar.courtade_kumar_bound
+
+add_to_phys_tag "PP-0198" "Zero distillable key" PhysProof.Foundations.QuantumCrypto.ZeroKey.explicit_zero_distillable_secret_key
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Foundations.QuantumCrypto.ZeroKey.explicit_zero_distillable_secret_key
+add_to_lit_ref BIB "OpenAIMath2026" "Bound entanglement gap" PhysProof.Foundations.QuantumCrypto.ZeroKey.explicit_zero_distillable_secret_key
+
+add_to_phys_tag "PP-0199" "Coulomb OT Monge fail" PhysProof.Physics.Classical.CoulombTransport.coulomb_counterexample_and_equal_infima
+add_to_phys_tier kernel_pure "analysis" PhysProof.Physics.Classical.CoulombTransport.coulomb_counterexample_and_equal_infima
+add_to_lit_ref BIB "OpenAIMath2026" "3D multi-marginal OT" PhysProof.Physics.Classical.CoulombTransport.coulomb_counterexample_and_equal_infima
+
+add_to_phys_tag "PP-0200" "Forced NS Turing univ" PhysProof.Physics.Classical.NavierStokesTuring.forced_navier_stokes_turing_universal
+add_to_phys_tier kernel_pure "bootstrap" PhysProof.Physics.Classical.NavierStokesTuring.forced_navier_stokes_turing_universal
+add_to_lit_ref BIB "OpenAIMath2026" "Smooth compact forcing" PhysProof.Physics.Classical.NavierStokesTuring.forced_navier_stokes_turing_universal
+
+add_to_phys_tag "PP-0201" "Symmetric polar width 4" PhysProof.Symplectic.SymmetricPolar.symmetric_polar_gromov_width
+add_to_phys_tier kernel_pure "symplectic" PhysProof.Symplectic.SymmetricPolar.symmetric_polar_gromov_width
+add_to_lit_ref BIB "OpenAIMath2026" "Gromov width K x K*" PhysProof.Symplectic.SymmetricPolar.symmetric_polar_gromov_width
+
+add_to_phys_tag "PP-0202" "Critical SK mixing" PhysProof.Physics.CondensedMatter.CriticalSK.critical_mixing_lower_bounds
+add_to_phys_tier kernel_pure "analysis" PhysProof.Physics.CondensedMatter.CriticalSK.critical_mixing_lower_bounds
+add_to_lit_ref BIB "OpenAIMath2026" "n^(2/3) & n^(5/3) lower" PhysProof.Physics.CondensedMatter.CriticalSK.critical_mixing_lower_bounds
+
+add_to_phys_tag "PP-0203" "d>=3 Heisenberg KMS" PhysProof.Physics.CondensedMatter.HeisenbergKMS.spontaneous_magnetization
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Physics.CondensedMatter.HeisenbergKMS.spontaneous_magnetization
+add_to_lit_ref BIB "OpenAIMath2026" "Ordered KMS d>=3 l>=1" PhysProof.Physics.CondensedMatter.HeisenbergKMS.spontaneous_magnetization
+
+add_to_phys_tag "PP-0204" "Radial pair transition" PhysProof.Physics.CondensedMatter.RadialTransition.radial_pair_potential_phase_transition
+add_to_phys_tier kernel_pure "analysis" PhysProof.Physics.CondensedMatter.RadialTransition.radial_pair_potential_phase_transition
+add_to_lit_ref BIB "OpenAIMath2026" "Free-energy corner" PhysProof.Physics.CondensedMatter.RadialTransition.radial_pair_potential_phase_transition
+
+add_to_phys_tag "PP-0205" "VOA -> conformal net" PhysProof.Physics.QFT.VertexAlgebraNet.strongly_rational_voa_conformal_net
+add_to_phys_tier kernel_pure "analysis" PhysProof.Physics.QFT.VertexAlgebraNet.strongly_rational_voa_conformal_net
+add_to_lit_ref BIB "OpenAIMath2026" "CKLW strong locality" PhysProof.Physics.QFT.VertexAlgebraNet.strongly_rational_voa_conformal_net
+
+add_to_phys_tag "PP-0206" "Qubit GAD capacity" PhysProof.Quantum.AmplitudeDamping.gad_capacity_complete
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Quantum.AmplitudeDamping.gad_capacity_complete
+add_to_lit_ref BIB "OpenAIMath2026" "Single-letter Holevo" PhysProof.Quantum.AmplitudeDamping.gad_capacity_complete
+
+add_to_phys_tag "PP-0207" "Entangled parallel rep" PhysProof.EntangledGames.threshold_parallel_repetition
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.EntangledGames.threshold_parallel_repetition
+add_to_lit_ref BIB "OpenAIMath2026" "Native PhysProof bound" PhysProof.EntangledGames.threshold_parallel_repetition
+
+add_to_phys_tag "PP-0208" "2D gapped subvolume" PhysProof.GridQuantumState.uniform_subvolume_square
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.GridQuantumState.uniform_subvolume_square
+add_to_lit_ref BIB "OpenAIMath2026" "Square-box S<=C*n^(1+e)" PhysProof.GridQuantumState.uniform_subvolume_square
+
+add_to_phys_tag "PP-0209" "Bosonic EPNI exact" PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality
+add_to_lit_ref BIB "OpenAIMath2026" "Beam-splitter EPNI" PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality
+
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
 
@@ -1027,5 +1139,33 @@ assert_premises_not_refutable PhysProof.NumberTheory.Pi.isBorelNormal_stoneham
 assert_premises_not_refutable PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_witness
 assert_premises_not_refutable PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity
 assert_premises_not_refutable PhysProof.NumberTheory.Pi.bbp_pi_sq_identity
+assert_premises_not_refutable PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_stability
+assert_premises_not_refutable PhysProof.Analysis.Measure.FKCRT.finite_fk_maps_converge_to_brownian_crt
+assert_premises_not_refutable PhysProof.Analysis.Measure.RokhlinMixing.mixing_all_finite_orders
+assert_premises_not_refutable PhysProof.Analysis.Measure.SelfSimilarDimension.entropy_rate_dimension
+assert_premises_not_refutable PhysProof.Analysis.Measure.StronglyRayleighDPP.countable_positive_contraction_dpp_exists_unique
+assert_premises_not_refutable PhysProof.Analysis.SpectralTheory.CrouzeixHilbert.crouzeix_hilbert
+assert_premises_not_refutable PhysProof.Analysis.SpectralTheory.FactorGeneration.single_generation_of_II1_separable_predual
+assert_premises_not_refutable PhysProof.Analysis.SpectralTheory.InterpolatedFactors.interpolated_free_group_factors_all_isomorphic
+assert_premises_not_refutable PhysProof.Analysis.SpectralTheory.SharpLiebThirring.sharp_lieb_thirring
+assert_premises_not_refutable PhysProof.Foundations.Complexity.Logspace.exact_logarithmic_space_derandomization
+assert_premises_not_refutable PhysProof.Foundations.Complexity.MemoryPrecision.memory_precision_cube_sample_lower_bound
+assert_premises_not_refutable PhysProof.Foundations.Complexity.QACParity.qac_parity_lower_bound
+assert_premises_not_refutable PhysProof.RandomSAT.fixed_clause_limiting_threshold
+assert_premises_not_refutable PhysProof.RandomSAT.sat_threshold_variance_scaling
+assert_premises_not_refutable PhysProof.Foundations.Computability.SingleFold.single_fold_diophantine_universality
+assert_premises_not_refutable PhysProof.InformationTheory.CourtadeKumar.courtade_kumar_bound
+assert_premises_not_refutable PhysProof.Foundations.QuantumCrypto.ZeroKey.explicit_zero_distillable_secret_key
+assert_premises_not_refutable PhysProof.Physics.Classical.CoulombTransport.coulomb_counterexample_and_equal_infima
+assert_premises_not_refutable PhysProof.Physics.Classical.NavierStokesTuring.forced_navier_stokes_turing_universal
+assert_premises_not_refutable PhysProof.Symplectic.SymmetricPolar.symmetric_polar_gromov_width
+assert_premises_not_refutable PhysProof.Physics.CondensedMatter.CriticalSK.critical_mixing_lower_bounds
+assert_premises_not_refutable PhysProof.Physics.CondensedMatter.HeisenbergKMS.spontaneous_magnetization
+assert_premises_not_refutable PhysProof.Physics.CondensedMatter.RadialTransition.radial_pair_potential_phase_transition
+assert_premises_not_refutable PhysProof.Physics.QFT.VertexAlgebraNet.strongly_rational_voa_conformal_net
+assert_premises_not_refutable PhysProof.Quantum.AmplitudeDamping.gad_capacity_complete
+assert_premises_not_refutable PhysProof.EntangledGames.threshold_parallel_repetition
+assert_premises_not_refutable PhysProof.GridQuantumState.uniform_subvolume_square
+assert_premises_not_refutable PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality
 
 end PhysProof.TagRegistry

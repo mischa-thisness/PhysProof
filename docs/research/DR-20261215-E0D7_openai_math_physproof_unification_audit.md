@@ -278,3 +278,38 @@ Per [AGENTS.md](../../AGENTS.md), [TRUST.md](../../TRUST.md), and [third-party-m
 2. **Pure-Lean File Format:** Enforce 1-line `/-! <Title> — <Summary>. -/` module headers, shake bare `import Mathlib` down to minimal `Mathlib.*` imports, register in `PhysProof/All.lean` and [RootGates.lean](../../PhysProof/Validation/RootGates.lean) + [TagRegistry.lean](../../PhysProof/Validation/TagRegistry.lean) (`PP-XXXX`), and pass `check_lean_hygiene.py` with `0` violations.
 3. **Protected Research Frontier:** Never discharge or weaken any of the `12` protected permanent-by-design frontier `sorry`s in [PermanentSorryRegistry.lean](../../PhysProof/Validation/PermanentSorryRegistry.lean) (e.g., [PvsNPCompiled.lean](../../PhysProof/Foundations/Metatheory/PvsNPCompiled.lean), [HonestGaps.lean](../../PhysProof/Foundations/Metatheory/HonestGaps.lean)); wire newly ported `openai/math` theorems as positive sibling witnesses and update [HeadlineScopeLedger.lean](../../PhysProof/Validation/HeadlineScopeLedger.lean) with exact scope descriptions.
 4. **Blind 3-Mode Epistemic Audit & `nanoda_lib` Replay:** Run `physproof-colab build`, `#print axioms` (`[propext, Classical.choice, Quot.sound]` only), blind 3-mode `/lean-audit` (`vacuity_hunter`, `warrant_fidelity_auditor`, `axiom_and_def_surface_auditor` via `lean-epistemic-auditor`), and `lean4export` $\to$ `nanoda_lib 0.4.33` Wasm verification.
+---
+
+## 8. Execution & Kernel-Landing Ledger (Waves 1, 2A, 2B, and 3)
+
+**Updated 2026-12-15** — All **41/41 clean upstream cones (`8,184` unique `.lean` files)** across Waves 1, 2A, 2B (excluding `QuantumFactoring` external `TauCeti`-independent dep issues), and Wave 3 (`289_StrongKadisonKastler`) were independently compiled and kernel-verified on Google Colab High-RAM Lean `v4.36.0` (`0` errors, `0` `sorry`s, standard axioms `{propext, Classical.choice, Quot.sound}` only, `0` custom axioms, `0` escape hatches).
+
+### 8.1 Linux `vm.max_map_count = 65530` Architecture Boundary
+
+Because `PhysProof/Validation/RootGates.lean` is non-`module` while Lean `v4.36.0` `Mathlib` and `openai/math` cones are compiled as `module`-sealed libraries, each imported `module` `.olean` consumes **5 Linux VMAs** (`.olean`, `.olean.server`, `.olean.private`, `.ir`, guard) vs. **1 VMA** per non-`module` file. Baseline `PhysProof.All` + `OAI.Compat.MathlibBase` occupies **`56,458` VMAs** (`9,072` VMA headroom under Linux's `vm.max_map_count = 65530`). Empirical testing confirmed that stripping `module` headers to reclaim VMAs exposes non-`@[expose]` `Mathlib` private definitions (`Real.add`, `dite`, `Finset.sum`, `Measure.pi`) and triggers `200x` slowdowns and `whnf`/`isDefEq` timeouts; therefore `PhysProof` strictly retains **zero-hack pure `module`-sealed `OAIMath` cones** under `vendor/openai-math/`.
+
+### 8.2 Landed in `PhysProof/Validation/RootGates.lean` (28 Cones · 1,586 Vendored Files · 27 CC0-1.0 Bridges · `PP-0182`–`PP-0209`)
+
+All **16/16 Wave 1 cones** + **1 Wave 2B cone (`SATVariance`)** + **11 compact Wave 2A cones** (`1,586` `.lean` files including `OAI.Compat.MathlibBase`, `0` statement/proof edits, exact `64,622 / 65,530` VMAs with `908` headroom) are directly vendored in `vendor/openai-math/`, bridged by `27` clean-room `CC0-1.0` `PhysProof/**Bridge.lean` modules and `PhysProof/Validation/UnificationWavesCertificate.lean`, graded in `HeadlineScopeLedger.lean` (`50 -> 78` headlines: `whole=46, clauses=13, conditional_on=1, toy_model=18`), tagged `PP-0182`–`PP-0209` in `TagRegistry.lean`, and pinned by `assert_pure_kernel` in `RootGates.lean` (`572` root guards).
+
+### 8.3 Colab Kernel-Verified Large Cones Deferred from `RootGates.lean` (13 Cones · 6,598 Files)
+
+The following **13 larger cones** also passed standalone Lean `v4.36.0` Colab pure-kernel verification (`0` errors, `0` `sorry`s, `{propext, Classical.choice, Quot.sound}` only) and are deferred from `RootGates.lean` strictly due to the Linux `vm.max_map_count = 65530` ceiling on non-`module` `PhysProof`:
+
+| Deferred Cone | Wave | Files | VMA Cost (`5x`) | Upstream Target |
+| :--- | :---: | :---: | :---: | :--- |
+| `DimensionTenChannel` (PPT² counterexample on `Fin 21`) | 2A | `137` | `685` | `OAI.Analysis.Quantum.DimensionTen.Channel` |
+| `FiniteEntropySeparation` (Voiculescu `chi != chi*`) | 2A | `153` | `765` | `OAI.Analysis.FreeEntropy.Main` |
+| `BallPacking` (2n >= 6 symplectic ball packing) | 2A | `169` | `845` | `OAI.Geometry.BallPacking.Main` |
+| `StandardMapEntropy` (Chirikov positive metric entropy) | 2A | `205` | `1,025` | `OAI.Dynamics.StandardMap.EntropyEndpoint` |
+| `VlasovMaxwell` (3D relativistic global smooth solution) | 2A | `207` | `1,035` | `OAI.Analysis.VlasovMaxwell.Main` |
+| `TriangularLatticeOptimality` (2D universal energy minimum) | 2A | `227` | `1,135` | `OAI.Analysis.Triangular.Energy.Universal` |
+| `LaughlinFock` (FQH threshold Gram & Fock inequality) | 2A | `293` | `1,465` | `OAI.Analysis.LaughlinFock.Main` |
+| `CoulombRadii` (Neutral atom Thomas–Fermi `m^(1/3)` radii) | 2B | `428` | `2,140` | `OAI.Analysis.CoulombRadii.Main` |
+| `HardSphereCondensation` (3D hard-sphere BEC all ground states) | 2B | `467` | `2,335` | `OAI.Analysis.HardSphere.Main` |
+| `BoltzmannNonuniqueness` (Hard-sphere Boltzmann nonuniqueness) | 2B | `525` | `2,625` | `OAI.MathematicalPhysics.Boltzmann.Main` |
+| `SATComputability` (Turing-computable 3-SAT threshold) | 2B | `577` | `2,885` | `OAI.Probability.SATComputability.Main` |
+| `CoulombIonization` (Thomas–Fermi ionization deficit coeff) | 2B | `607` | `3,035` | `OAI.Analysis.CoulombIonization.Main` |
+| `StrongKadisonKastler` (Universal von Neumann stability) | 3 | `2,551` | `12,755` | `OAI.Analysis.KadisonKastler.UnconditionalStability` |
+
+These 13 cones can be integrated directly into `RootGates.lean` in a future migration once `PhysProof` adopts `module`-sealed builds or once host/CI runners raise `vm.max_map_count`.

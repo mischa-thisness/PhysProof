@@ -248,7 +248,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 28 errors in 66320 declarations (plus 52428 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 28 errors in 66391 declarations (plus 52445 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -1026,10 +1026,39 @@ assert_pure_kernel PhysProof.NumberTheory.Pi.baileyCrandallOrbit_polyShift_ratPe
 assert_pure_kernel PhysProof.NumberTheory.Pi.baileyCrandallOrbit_sub_eventually_periodic_not_tendsto_finite_set
 assert_pure_kernel PhysProof.NumberTheory.Pi.baileyCrandallOrbit_sub_pow_rat_not_tendsto_finite_set
 assert_pure_kernel PhysProof.pi_lab_pillar_omnibus
+assert_pure_kernel PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_stability
+assert_pure_kernel PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_sharp
+assert_pure_kernel PhysProof.Analysis.Measure.FKCRT.finite_fk_maps_converge_to_brownian_crt
+assert_pure_kernel PhysProof.Analysis.Measure.RokhlinMixing.mixing_all_finite_orders
+assert_pure_kernel PhysProof.Analysis.Measure.SelfSimilarDimension.entropy_rate_dimension
+assert_pure_kernel PhysProof.Analysis.Measure.StronglyRayleighDPP.countable_positive_contraction_dpp_exists_unique
+assert_pure_kernel PhysProof.Analysis.SpectralTheory.CrouzeixHilbert.crouzeix_hilbert
+assert_pure_kernel PhysProof.Analysis.SpectralTheory.FactorGeneration.single_generation_of_II1_separable_predual
+assert_pure_kernel PhysProof.Analysis.SpectralTheory.InterpolatedFactors.interpolated_free_group_factors_all_isomorphic
+assert_pure_kernel PhysProof.Analysis.SpectralTheory.SharpLiebThirring.sharp_lieb_thirring
+assert_pure_kernel PhysProof.Foundations.Complexity.Logspace.exact_logarithmic_space_derandomization
+assert_pure_kernel PhysProof.Foundations.Complexity.MemoryPrecision.memory_precision_cube_sample_lower_bound
+assert_pure_kernel PhysProof.Foundations.Complexity.QACParity.qac_parity_lower_bound
+assert_pure_kernel PhysProof.RandomSAT.fixed_clause_limiting_threshold
+assert_pure_kernel PhysProof.RandomSAT.sat_threshold_variance_scaling
+assert_pure_kernel PhysProof.Foundations.Computability.SingleFold.single_fold_diophantine_universality
+assert_pure_kernel PhysProof.InformationTheory.CourtadeKumar.courtade_kumar_bound
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.ZeroKey.explicit_zero_distillable_secret_key
+assert_pure_kernel PhysProof.Physics.Classical.CoulombTransport.coulomb_counterexample_and_equal_infima
+assert_pure_kernel PhysProof.Physics.Classical.NavierStokesTuring.forced_navier_stokes_turing_universal
+assert_pure_kernel PhysProof.Symplectic.SymmetricPolar.symmetric_polar_gromov_width
+assert_pure_kernel PhysProof.Physics.CondensedMatter.CriticalSK.critical_mixing_lower_bounds
+assert_pure_kernel PhysProof.Physics.CondensedMatter.HeisenbergKMS.spontaneous_magnetization
+assert_pure_kernel PhysProof.Physics.CondensedMatter.RadialTransition.radial_pair_potential_phase_transition
+assert_pure_kernel PhysProof.Physics.QFT.VertexAlgebraNet.strongly_rational_voa_conformal_net
+assert_pure_kernel PhysProof.Quantum.AmplitudeDamping.gad_capacity_complete
+assert_pure_kernel PhysProof.EntangledGames.threshold_parallel_repetition
+assert_pure_kernel PhysProof.GridQuantumState.uniform_subvolume_square
+assert_pure_kernel PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)
-50 headlines probed: 0 refutable, 0 bumped-universe, 32/33 project premise heads witnessed
+78 headlines probed: 0 refutable, 0 bumped-universe, 32/33 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

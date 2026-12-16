@@ -17,7 +17,7 @@
 
 > **Machine-checked mathematical physics, operator theory, quantum information, geometric mechanics, analytic number theory, and computational metatheory in Lean 4 (`v4.36.0`)** — paired with compile-time epistemic honesty gates, direct proof-to-silicon bridges into [`physproof-system`](https://github.com/mischa-thisness/physproof-system), an empirical laboratory validation omnibus, and independent client-side WebAssembly kernel checking via [`physproof-live`](https://github.com/mischa-thisness/physproof-live).
 >
-> **1,705 project + 910 vendored modules · 0 forbidden escape hatches · 0 sorry-carrying definitions · 50 graded pillar headlines (`whole=27`, `clauses=4`, `conditional_on=1`, `toy_model=18`) · 119 `PP-XXXX` tags · 261 DirectPriorFree empirical predictions & 97 formal refutations.**
+> **1,733 project + 2,496 vendored modules · 0 forbidden escape hatches · 0 sorry-carrying definitions · 78 graded pillar headlines (`whole=46`, `clauses=13`, `conditional_on=1`, `toy_model=18`) · 147 `PP-XXXX` tags · 261 DirectPriorFree empirical predictions & 97 formal refutations.**
 
 *PhysProof is an open library of physics and math written as computer-checked code rather than paper equations. A strict logic verifier (Lean 4) inspects every single algebraic step from foundational axioms upward—blocking hidden assumptions, sloppy shortcuts, or fake "all green" AI proofs—while tying the equations directly to real microchip designs, published laboratory measurements, and a live web tool where your own browser can double-check the math.*
 
@@ -173,9 +173,9 @@ The ledger includes **4 compile-time `#guard_msgs` negative controls** proving t
 *Those negative controls work like deliberate fire drills: the build verifies that trying to inflate a theorem's honesty grade actually fails.*
 
 ### 3. Eight Root Linters, Zero Escape Hatches & `0F5X` Premise Witnesses
-- **Escape-Hatch Ratchet (`TRUST.md` §3):** A nesting-aware Lean 4 lexer (`physproof-live/scripts/check_lean_hygiene.py --vendor-audit`, blocking PR CI in [`.github/workflows/hygiene-gate.yml`](.github/workflows/hygiene-gate.yml)) enforces **0** occurrences of `implemented_by`, `csimp`, `@[extern]`, Lean `unsafe`, `debug.skipKernelTC`, `trustedArith`, `bv_decide`, `addDeclCore`, `setEnv`, `sorryAx`, `prelude` header directives, `mkEmptyEnvironment`, `Kernel.Environment`/`toKernelEnv`, `enableInitializersExecution`, and direct `Lean.ofReduceBool`/`Lean.ofReduceNat`/`Lean.trustCompiler` across all `1,705` project + `910` vendored `.lean` files and `lakefile.*`. Compiler-trusted `native_decide` (`Lean.ofReduceBool` auxiliaries) is strictly isolated to **24** pinned sites across 6 `ItFromBit/GapCorrectness*` files (enforced both lexically and in-kernel by `assert_native_axioms_confined`) and ratchets downward only (`32 → 24`).
+- **Escape-Hatch Ratchet (`TRUST.md` §3):** A nesting-aware Lean 4 lexer (`physproof-live/scripts/check_lean_hygiene.py --vendor-audit`, blocking PR CI in [`.github/workflows/hygiene-gate.yml`](.github/workflows/hygiene-gate.yml)) enforces **0** occurrences of `implemented_by`, `csimp`, `@[extern]`, Lean `unsafe`, `debug.skipKernelTC`, `trustedArith`, `bv_decide`, `addDeclCore`, `setEnv`, `sorryAx`, `prelude` header directives, `mkEmptyEnvironment`, `Kernel.Environment`/`toKernelEnv`, `enableInitializersExecution`, and direct `Lean.ofReduceBool`/`Lean.ofReduceNat`/`Lean.trustCompiler` across all `1,733` project + `2,496` vendored `.lean` files and `lakefile.*`. Compiler-trusted `native_decide` (`Lean.ofReduceBool` auxiliaries) is strictly isolated to **24** pinned sites across 6 `ItFromBit/GapCorrectness*` files (enforced both lexically and in-kernel by `assert_native_axioms_confined`) and ratchets downward only (`32 → 24`).
   *An automated code scanner checks every file in the repository to forbid compiler backdoors that skip logical proof-checking, while locking down the 24 legacy fast-evaluation sites so their count can only shrink over time.*
-- **8 Root Semantic Linters & Anti-Goodhart Confinement ([`Linter.lean`](PhysProof/Linter.lean) + [`RootGates.lean`](PhysProof/Validation/RootGates.lean)):** `7` zero-error linters (`vacuousDecl` including syntactic tautologies `a = a`, `P → P`, `False → P`, `∃ x, x = x`; `sorryInDef` covering `def` and `opaque`; `barePropField`; `impossibleInstance`; `synTaut`; `checkUnivs`; recursive `universeBumpWitness`) pass with **0 errors across `66,058` declarations** (`+ 52,030` auto-generated), paired with `1` two-sided `#guard_msgs`-pinned `unusedPhysicsHyp` baseline (**28** legacy findings after DAG-memoized `usedEssentially` exposed `11` dead-`have`/beta-redex discards) plus unsuppressable `assert_nolint_and_underscore_hyps_confined` (`17` `@[nolint]`, `176` `_`-prefixed, `14` anon/macro explicit `Prop` binders) and `assert_native_axioms_confined`.
+- **8 Root Semantic Linters & Anti-Goodhart Confinement ([`Linter.lean`](PhysProof/Linter.lean) + [`RootGates.lean`](PhysProof/Validation/RootGates.lean)):** `7` zero-error linters (`vacuousDecl` including syntactic tautologies `a = a`, `P → P`, `False → P`, `∃ x, x = x`; `sorryInDef` covering `def` and `opaque`; `barePropField`; `impossibleInstance`; `synTaut`; `checkUnivs`; recursive `universeBumpWitness`) pass with **0 errors across `66,391` declarations** (`+ 52,445` auto-generated), paired with `1` two-sided `#guard_msgs`-pinned `unusedPhysicsHyp` baseline (**28** legacy findings after DAG-memoized `usedEssentially` exposed `11` dead-`have`/beta-redex discards) plus unsuppressable `assert_nolint_and_underscore_hyps_confined` (`17` `@[nolint]`, `176` `_`-prefixed, `14` anon/macro explicit `Prop` binders) and `assert_native_axioms_confined`.
   *Automated style and logic auditors inspect all 66,058 definitions to catch empty claims ("X equals X"), hidden placeholders inside helper definitions, or theorems that list impressive physics inputs and then ignore them inside the proof.*
 - **`0F5X`-Style Non-Trivial Premise Witnesses ([`TagRegistry.lean`](PhysProof/Validation/TagRegistry.lean)):** `#probe_headline_premises` checks that no headline statement has contradictory premises (`0` refutable) or sneaky universe bumps (`0` bumped-universe), and verifies **27** registered non-trivial inhabiting witnesses covering **`31 / 32`** headline project premise heads. The lone unwitnessed head — `WightmanTheory.hasClassicalLimit` — is left *honestly unwitnessed* because Lorentzian action indefiniteness prevents a naive positive-definite witness.
   *In logic, if your starting assumptions contradict each other, you can "prove" anything at all—even that 2 + 2 = 5. These witnesses construct real, concrete examples showing that the starting assumptions of each headline theorem can actually be satisfied.*
@@ -288,9 +288,9 @@ A major validation for formalizing physics is **what breaks when you force every
 
 ## Corpus Atlas & Flagship Landmarks
 
-At current `HEAD`, PhysProof spans **1,705 project `.lean` modules** plus **910 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/`, `0` vendored axioms, `0` vendored `sorry`s) = **2,615 Lean 4 modules · 865,000+ LOC**:
+At current `HEAD`, PhysProof spans **1,733 project `.lean` modules** plus **2,496 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `1,586` in `vendor/openai-math/`, `0` vendored axioms, `0` vendored `sorry`s) = **4,229 Lean 4 modules · 1,100,000+ LOC**:
 
-*The full library spans over 865,000 lines of machine-checked code across 2,615 files—including 910 bundled Apache-2.0 PDE and Diophantine-geometry files ("vendored modules") pinned directly in the repo with zero `sorry`s and zero custom axioms so nothing breaks upstream. Below are the flagship results proved strictly from Lean's three standard textbook axioms of logic, with zero custom assumptions and zero unproved placeholders.*
+*The full library spans over 865,000 lines of machine-checked code across 4,229 files—including 2,496 bundled Apache-2.0 PDE, Diophantine-geometry, and mathematical-physics files ("vendored modules") pinned directly in the repo with zero `sorry`s and zero custom axioms so nothing breaks upstream. Below are the flagship results proved strictly from Lean's three standard textbook axioms of logic, with zero custom assumptions and zero unproved placeholders.*
 
 <p align="center">
   <img src="docs/assets/corpus-atlas.png" alt="PhysProof Corpus Domain Atlas — Exact Module & Theorem Distribution across 10 Domains, 38 Graded Pillar Headlines, Live Axiom Partition, and Empirical Omnibus Telemetry" width="100%" />
@@ -313,9 +313,9 @@ Every theorem below is compile-time verified by `assert_pure_kernel` in [`RootGa
 | **Analytic Number Theory & The $\pi$ Lab** | `PP-0162`–`PP-0181` | Exact irrationality measure $\mu(\pi) = 2$ & Flint Hills convergence $\sum \frac{1}{n^3 \sin^2 n} < \infty$ (over 869-file `nanoda_lib`-audited `vendor/openai-pi-exponent/`), optimal $O(N^{-(1-\eta)})$ linear discrepancy for $\{n\pi\}$, linear $L \le 2n+K$ Table-Maker's Dilemma defeat, Saha–Sinha (2024 *PRL*) string-amplitude $\pi$ series & Madhava–Leibniz limit, Wall's theorem, Pyateckii-Shapiro Hot-Spot equivalence, BBP spigots & chaotic orbits for $\pi$, $\log 2$, and $\pi^2$, binary-program `K_plain` / `ComputableMLRandom` duality, constructive Stoneham normal-vs-ML-random separation (`borelNormal_and_not_computableMLRandom_witness`), and Hypothesis A / Hot-Spot counter-barrier<br>*Proves optimal rational-approximation and spacing laws for $\pi$, connects string-theory amplitudes and hexadecimal digit-jumping formulas across $\pi$, $\log 2$, and $\pi^2$, proves on an explicit Stoneham constant that digit normality is strictly weaker than algorithmic randomness, and maps the exact barrier blocking a proof of $\pi$'s digit normality.* | [`PiExponentBridge.lean`](PhysProof/NumberTheory/Pi/PiExponentBridge.lean) · [`NormalWitness.lean`](PhysProof/NumberTheory/Pi/NormalWitness.lean) · [`HotSpotPolylog.lean`](PhysProof/NumberTheory/Pi/HotSpotPolylog.lean) · [`BorelNormality.lean`](PhysProof/NumberTheory/Pi/BorelNormality.lean) · [`BaileyCrandall.lean`](PhysProof/NumberTheory/Pi/BaileyCrandall.lean) · [`SahaSinhaSeries.lean`](PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean) · [`DigitDecidability.lean`](PhysProof/NumberTheory/Pi/DigitDecidability.lean) · [`HypothesisABarrier.lean`](PhysProof/NumberTheory/Pi/HypothesisABarrier.lean) |
 
 <details>
-<summary><strong>Complete 50-Headline Graded Scope Ledger (<code>PP-0001</code>–<code>PP-0038</code> + 12 <code>number-theory</code> Headlines: 27 <code>whole</code> · 4 <code>clauses</code> · 1 <code>conditional_on</code> · 18 <code>toy_model</code>)</strong></summary>
+<summary><strong>Complete 78-Headline Graded Scope Ledger (<code>PP-0001</code>–<code>PP-0038</code> + 12 <code>number-theory</code> + 28 Unification Waves Headlines: 46 <code>whole</code> · 13 <code>clauses</code> · 1 <code>conditional_on</code> · 18 <code>toy_model</code>)</strong></summary>
 
-Every row below is mechanically enforced at compile time in [`PhysProof/Validation/HeadlineScopeLedger.lean`](PhysProof/Validation/HeadlineScopeLedger.lean) (`assert_headline_scope_count 50`) and [`PhysProof/Validation/TagRegistry.lean`](PhysProof/Validation/TagRegistry.lean):
+Every row below is mechanically enforced at compile time in [`PhysProof/Validation/HeadlineScopeLedger.lean`](PhysProof/Validation/HeadlineScopeLedger.lean) (`assert_headline_scope_count 78`) and [`PhysProof/Validation/TagRegistry.lean`](PhysProof/Validation/TagRegistry.lean):
 
 *Read the Grade column as an honest progress meter: `whole` means the full theorem is proved with zero extra assumptions, `clauses` means a real sub-part is proved, `conditional_on` means the proof depends on named assumptions, and `toy_model` flags a simplified prototype of an open research problem.*
 
@@ -371,6 +371,34 @@ Every row below is mechanically enforced at compile time in [`PhysProof/Validati
 | `PP-0174` | `number-theory` | `PhysProof.NumberTheory.Pi.borelNormal_and_not_computableMLRandom_witness` | **`whole`** | **`0`** | **Explicit irrational $\alpha_{2,3}$ that is base-2 Borel normal, `Computable`, and `¬ ComputableMLRandom`** |
 | `PP-0175` | `number-theory` | `PhysProof.NumberTheory.Pi.isBorelNormal_iff_exists_boundedCylinderDensity` | **`whole`** | **`0`** | **Pyateckii-Shapiro (1951) Hot-Spot equivalence ($\mathrm{IsBorelNormal} \iff \exists C > 0,\; \limsup \le C b^{-k}$)** |
 | `PP-0176` | `number-theory` | `PhysProof.NumberTheory.Pi.bbp_pi_sq_identity` | **`whole`** | **`0`** | **BBP (1997) exact 7-term base-16 degree-2 polylogarithmic series identity for $\pi^2$** |
+| `PP-0182` | `analysis` | `PhysProof.Analysis.Measure.BrenierStability.brenier_one_third_stability` | `clauses` | **`0`** | uniform convex source, compact target; sharp in sibling |
+| `PP-0183` | `analysis` | `PhysProof.Analysis.Measure.FKCRT.finite_fk_maps_converge_to_brownian_crt` | `clauses` | **`0`** | q > 4 supercritical FK-CRT regime only; excludes q <= 4 |
+| `PP-0184` | `analysis` | `PhysProof.Analysis.Measure.RokhlinMixing.mixing_all_finite_orders` | **`whole`** | **`0`** | **Rokhlin multiple mix** (All finite orders k>=3) |
+| `PP-0185` | `analysis` | `PhysProof.Analysis.Measure.SelfSimilarDimension.entropy_rate_dimension` | **`whole`** | **`0`** | **Self-similar dim min** (Exact dim min(1, h/chi)) |
+| `PP-0186` | `analysis` | `PhysProof.Analysis.Measure.StronglyRayleighDPP.countable_positive_contraction_dpp_exists_unique` | **`whole`** | **`0`** | **Countable DPP exists** (Positive-contraction DPP) |
+| `PP-0187` | `analysis` | `PhysProof.Analysis.SpectralTheory.CrouzeixHilbert.crouzeix_hilbert` | **`whole`** | **`0`** | **Crouzeix constant 2** (Sharp W(A) bound C=2) |
+| `PP-0188` | `analysis` | `PhysProof.Analysis.SpectralTheory.FactorGeneration.single_generation_of_II1_separable_predual` | **`whole`** | **`0`** | **II1 single generation** (Separable-predual II1) |
+| `PP-0189` | `analysis` | `PhysProof.Analysis.SpectralTheory.InterpolatedFactors.interpolated_free_group_factors_all_isomorphic` | **`whole`** | **`0`** | **L(F_r) all isomorphic** (Free group factor iso) |
+| `PP-0190` | `analysis` | `PhysProof.Analysis.SpectralTheory.SharpLiebThirring.sharp_lieb_thirring` | `clauses` | **`0`** | 1D full-spectrum LT for gamma in (1/2, 3/2); not d>=2 |
+| `PP-0191` | `bootstrap` | `PhysProof.Foundations.Complexity.Logspace.exact_logarithmic_space_derandomization` | **`whole`** | **`0`** | **Exact L = RL = BPL** (Logspace derandomization) |
+| `PP-0192` | `bootstrap` | `PhysProof.Foundations.Complexity.MemoryPrecision.memory_precision_cube_sample_lower_bound` | `clauses` | **`0`** | noiseless Gaussian linear stream, M<=d^2, eps<=1/10 only |
+| `PP-0193` | `quantum-info` | `PhysProof.Foundations.Complexity.QACParity.qac_parity_lower_bound` | **`whole`** | **`0`** | **QAC parity lower bound** (Const-depth QAC sep) |
+| `PP-0194` | `bootstrap` | `PhysProof.RandomSAT.fixed_clause_limiting_threshold` | **`whole`** | **`0`** | **Random k-SAT threshold** (Limiting threshold k>=3) |
+| `PP-0195` | `bootstrap` | `PhysProof.RandomSAT.sat_threshold_variance_scaling` | `clauses` | **`0`** | k>=4 exact Theta(n); k=3 upper has extra log n factor |
+| `PP-0196` | `bootstrap` | `PhysProof.Foundations.Computability.SingleFold.single_fold_diophantine_universality` | **`whole`** | **`0`** | **Single-fold Diophantine** (Exp-free RE Diophantine) |
+| `PP-0197` | `bootstrap` | `PhysProof.InformationTheory.CourtadeKumar.courtade_kumar_bound` | **`whole`** | **`0`** | **Courtade-Kumar 1-h(e)** (Most informative Bool) |
+| `PP-0198` | `quantum-info` | `PhysProof.Foundations.QuantumCrypto.ZeroKey.explicit_zero_distillable_secret_key` | **`whole`** | **`0`** | **Zero distillable key** (Bound entanglement gap) |
+| `PP-0199` | `analysis` | `PhysProof.Physics.Classical.CoulombTransport.coulomb_counterexample_and_equal_infima` | **`whole`** | **`0`** | **Coulomb OT Monge fail** (3D multi-marginal OT) |
+| `PP-0200` | `bootstrap` | `PhysProof.Physics.Classical.NavierStokesTuring.forced_navier_stokes_turing_universal` | `clauses` | **`0`** | smooth forced 3D NS simulates finite machines; not unforced |
+| `PP-0201` | `symplectic` | `PhysProof.Symplectic.SymmetricPolar.symmetric_polar_gromov_width` | **`whole`** | **`0`** | **Symmetric polar width 4** (Gromov width K x K*) |
+| `PP-0202` | `analysis` | `PhysProof.Physics.CondensedMatter.CriticalSK.critical_mixing_lower_bounds` | **`whole`** | **`0`** | **Critical SK mixing** (n^(2/3) & n^(5/3) lower) |
+| `PP-0203` | `quantum-info` | `PhysProof.Physics.CondensedMatter.HeisenbergKMS.spontaneous_magnetization` | `clauses` | **`0`** | ordered KMS magnetization >= l/8 for d>=3; no crit exp |
+| `PP-0204` | `analysis` | `PhysProof.Physics.CondensedMatter.RadialTransition.radial_pair_potential_phase_transition` | **`whole`** | **`0`** | **Radial pair transition** (Free-energy corner) |
+| `PP-0205` | `analysis` | `PhysProof.Physics.QFT.VertexAlgebraNet.strongly_rational_voa_conformal_net` | `clauses` | **`0`** | strongly rational simple unitary CFT-type VOAs only |
+| `PP-0206` | `quantum-info` | `PhysProof.Quantum.AmplitudeDamping.gad_capacity_complete` | **`whole`** | **`0`** | **Qubit GAD capacity** (Single-letter Holevo) |
+| `PP-0207` | `quantum-info` | `PhysProof.EntangledGames.threshold_parallel_repetition` | **`whole`** | **`0`** | **Entangled parallel rep** (Native PhysProof bound) |
+| `PP-0208` | `quantum-info` | `PhysProof.GridQuantumState.uniform_subvolume_square` | `clauses` | **`0`** | 2D gapped subvolume S<=C*n^(1+e) only; not O(n) area law |
+| `PP-0209` | `quantum-info` | `PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality` | **`whole`** | **`0`** | **Bosonic EPNI exact** (Beam-splitter EPNI) |
 
 </details>
 
@@ -392,7 +420,7 @@ Enforced by exact two-sided environment equality in [`LiveAxiomInventory.lean`](
 </details>
 
 <details>
-<summary><strong>Repository Directory Map (<code>1,705</code> Project + <code>910</code> Vendored Lean Modules)</strong></summary>
+<summary><strong>Repository Directory Map (<code>1,733</code> Project + <code>2,496</code> Vendored Lean Modules)</strong></summary>
 
 ```text
 PhysProof/
@@ -402,10 +430,11 @@ PhysProof/
 ├── TRUST.md                          # Machine-paired trust surface & escape-hatch ratchet contract
 ├── formalization.yaml                # Schema-v0.4 formalization manifest (mathlib-initiative)
 ├── references.bib / citation_lock.json # BibTeX refs & 402 Crossref/arXiv-locked citation entries
-├── CITATION.cff / NOTICE.md          # Standardized citation & 337 third-party Apache-2.0 notices + 2 vendored trees
+├── CITATION.cff / NOTICE.md          # Standardized citation & 337 third-party Apache-2.0 notices + 3 vendored trees
 ├── LICENSES/third-party-manifest.json # Exact allowlist of 337 protected Apache-2.0 files + vendored EllipticPDE & OAI
 ├── vendor/elliptic-pde/              # 41 vendored pure Apache-2.0 modules (alejandro-soto-franco/EllipticPDE A1c, 0 MIT / 0 sorry / 0 axioms)
 ├── vendor/openai-pi-exponent/        # 869 vendored pure Apache-2.0 modules (openai/math OAI.NumberTheory.PiExponent, 0 sorry / 0 axioms)
+├── vendor/openai-math/               # 1,586 vendored pure Apache-2.0 module-sealed modules (28 openai/math Unification cones, 0 sorry / 0 axioms)
 └── PhysProof/
     ├── All.lean                      # Sorted deduplicated import barrel
     ├── Linter.lean                   # 6 custom @[env_linter] semantic honesty linters

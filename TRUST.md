@@ -19,7 +19,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `root_linters` | `>=` | `9` | `PhysProof/Validation/RootGates.lean` (`#lint only` + `unusedPhysicsHyp`) |
 | `unused_physics_hyp` | `<=` | `28` | `PhysProof/Validation/RootGates.lean` (`#guard_msgs` pinned baseline) |
 | `sorry_in_defs` | `==` | `0` | `sorryInDef` linter + `assert_sorry_def_carriers_confined` |
-| `vendored_axioms` | `==` | `0` | `assert_vendored_axiom_inventory_matches_env` (`vendor/elliptic-pde`, `vendor/openai-pi-exponent`) |
+| `vendored_axioms` | `==` | `0` | `assert_vendored_axiom_inventory_matches_env` (`vendor/elliptic-pde`, `vendor/openai-pi-exponent`, `vendor/openai-math`) |
 | `vendored_sorrys` | `==` | `0` | `assert_vendored_elliptic_pde_zero_sorry` + `assert_vendored_openai_pi_exponent_zero_sorry` |
 | `permanent_sorry_registry_valid` | `==` | `true` | `assert_permanent_sorry_registry_valid` (`PhysProof/Validation/PermanentSorryRegistry.lean`) |
 <!-- END TRUST-RATCHETS -->
@@ -34,8 +34,8 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `pinned_sha` | `255e15edf7ead63e5606e5cb751b103e1b2396d8` | `PhysProof` `HEAD` |
 | `toolchain` | `leanprover/lean4:v4.36.0` | `lean-toolchain` |
 | `mathlib_rev` | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` | `lake-manifest.json` |
-| `lean_files` | `1706` | `check_lean_hygiene.py` lexer scan |
-| `audited_decls` | `66320` | `PhysProof/Validation/RootGates.lean` |
+| `lean_files` | `1734` | `check_lean_hygiene.py` lexer scan |
+| `audited_decls` | `66391` | `PhysProof/Validation/RootGates.lean` |
 | `unused_physics_hyp` | `28` | `PhysProof/Validation/RootGates.lean` |
 | `forbidden_escape_hatches` | `0` | `check_lean_hygiene.py --vendor-audit` |
 | `native_decide_hits` | `24` | `PhysProof/Foundations/ItFromBit/GapCorrectness*.lean` |
@@ -49,7 +49,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `physproof_closures` | `46` | `physproof-live/public/data/proofs.json` |
 <!-- END TRUST-PINS -->
 
-- **Headline Scope Grades**: **50** pillar headlines (`whole=27`, `clauses=4`, `conditional_on=1`, `toy_model=18`) verified at compile time in `PhysProof/Validation/HeadlineScopeLedger.lean`.
+- **Headline Scope Grades**: **78** pillar headlines (`whole=46`, `clauses=13`, `conditional_on=1`, `toy_model=18`) verified at compile time in `PhysProof/Validation/HeadlineScopeLedger.lean`.
 
 ---
 
@@ -111,5 +111,5 @@ Pinned per-file `native_decide` allowlist (`PhysProof/Foundations/ItFromBit/`):
 
 ## 6. Licensing, Vendored Isolation & Out-of-Kernel Transport
 
-- **Clean-Room Core & Third-Party Isolation:** Repository license is `CC0-1.0`; third-party Apache-2.0 files are tracked in `LICENSES/third-party-manifest.json`; vendored `vendor/elliptic-pde/` and `vendor/openai-pi-exponent/` are audited for zero escape hatches, zero PII, zero `sorry`s, and zero custom axioms (`check_lean_hygiene.py --vendor-audit` + `physproof-live/scripts/verify_dossiers.py`). The retired `v4.32.2` fork `mischa-thisness/lean-quantum-info` is frozen as an archival baseline (`ARCHIVAL_BASELINE`) and is never imported by `PhysProof`.
+- **Clean-Room Core & Third-Party Isolation:** Repository license is `CC0-1.0`; third-party Apache-2.0 files are tracked in `LICENSES/third-party-manifest.json`; vendored `vendor/elliptic-pde/` (`41` files), `vendor/openai-pi-exponent/` (`869` files), and `vendor/openai-math/` (`1,586` `module`-sealed files across `28` cones) are audited for zero escape hatches, zero PII, zero `sorry`s, and zero custom axioms (`check_lean_hygiene.py --vendor-audit` + `physproof-live/scripts/verify_dossiers.py`). The retired `v4.32.2` fork `mischa-thisness/lean-quantum-info` is frozen as an archival baseline (`ARCHIVAL_BASELINE`) and is never imported by `PhysProof`.
 - **Out-of-Kernel Publication Infrastructure:** Google Colab High-RAM build runners, GitHub Actions `sync-corpus`, and Cloudflare Workers/R2 observatory hosting (`physproof-live`) are publication and telemetry transport only; none can alter Lean's kernel verdict or independent `nanoda_lib` Wasm checks.

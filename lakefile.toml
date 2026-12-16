@@ -48,8 +48,45 @@ leanOptions = { autoImplicit = true, relaxedAutoImplicit = false, weak.linter.ma
 [[lean_lib]]
 name = "OAI"
 srcDir = "vendor/openai-pi-exponent"
-globs = ["OAI.+"]
+roots = ["OAI.NumberTheory.PiExponent"]
+globs = ["OAI.NumberTheory.PiExponent.+"]
 leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 1, weak.linter.mathlibStandardSet = false }
+
+# Vendored pure Apache-2.0 Grand Unification cones from openai/math
+# (commit d8a83e95f2784780115951f4e26343f0de305676, Lean v4.36.0 compatibility + MathlibBase import shaking).
+# Disjoint from OAI.NumberTheory.PiExponent; 0 sorries, 0 custom axioms, 0 escape hatches.
+[[lean_lib]]
+name = "OAIMath"
+srcDir = "vendor/openai-math"
+roots = [
+  "OAI.Analysis",
+  "OAI.Combinatorics",
+  "OAI.Compat",
+  "OAI.Computability",
+  "OAI.Dynamics",
+  "OAI.Geometry",
+  "OAI.InformationTheory",
+  "OAI.MathematicalPhysics",
+  "OAI.MeasureTheory",
+  "OAI.NumberTheory.SingleFold",
+  "OAI.Probability",
+  "OAI.RepresentationTheory",
+]
+globs = [
+  "OAI.Analysis.+",
+  "OAI.Combinatorics.+",
+  "OAI.Compat.+",
+  "OAI.Computability.+",
+  "OAI.Dynamics.+",
+  "OAI.Geometry.+",
+  "OAI.InformationTheory.+",
+  "OAI.MathematicalPhysics.+",
+  "OAI.MeasureTheory.+",
+  "OAI.NumberTheory.SingleFold.+",
+  "OAI.Probability.+",
+  "OAI.RepresentationTheory.+",
+]
+leanOptions = { autoImplicit = false, relaxedAutoImplicit = false, maxSynthPendingDepth = 3, weak.linter.mathlibStandardSet = false }
 
 [[lean_lib]]
 name = "PhysProof"
