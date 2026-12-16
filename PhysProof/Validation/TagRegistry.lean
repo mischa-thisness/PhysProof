@@ -27,7 +27,9 @@ import PhysProof.Validation.StacksLabelFidelityTest
 import PhysProof.Algebra.LieGroup.SOConnectivity
 import PhysProof.Foundations.AlgorithmicInfo.BusyBeaver
 import PhysProof.Foundations.AlgorithmicInfo.BusyBeaverHardwareBridge
+import PhysProof.Foundations.Complexity.CellProbeCleanRoom0
 import PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge
+import PhysProof.Foundations.InformationThermodynamics.SpaceBoundedCellProbeThermo
 import PhysProof.Foundations.InformationTheory.SourceCodingItsCryptoBridge
 import PhysProof.Physics.Classical.Symplectic.Integrators
 import PhysProof.Physics.Classical.Symplectic.ShadowHamiltonian
@@ -655,6 +657,15 @@ add_to_phys_tag "PP-0209" "Bosonic EPNI exact" PhysProof.Quantum.PhotonNumber.en
 add_to_phys_tier kernel_pure "quantum-info" PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality
 add_to_lit_ref BIB "OpenAIMath2026" "Beam-splitter EPNI" PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality
 
+add_to_phys_tag "PP-0210" "Cell-probe CIC_0" PhysProof.Complexity.CellProbeCleanRoom0.cellProbe0_master_certificate
+add_to_phys_tier zero_axiom "bootstrap" PhysProof.Complexity.CellProbeCleanRoom0.cellProbe0_master_certificate
+add_to_lit_ref ARXIV "2612.15100" "clean-room finitary" PhysProof.Complexity.CellProbeCleanRoom0.cellProbe0_master_certificate
+
+add_to_phys_tag "PP-0211" "Cell-probe thermo" PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.space_bounded_cell_probe_thermo_synthesis
+add_to_phys_tier kernel_pure "bootstrap" PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.space_bounded_cell_probe_thermo_synthesis
+add_to_lit_ref ARXIV "2612.15100" "headroom & thermo" PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.space_bounded_cell_probe_thermo_synthesis
+add_to_lit_ref DOI "10.1147/rd.176.0525" "Bennett 1973 history" PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.space_bounded_cell_probe_thermo_synthesis
+
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
 
@@ -1167,5 +1178,6 @@ assert_premises_not_refutable PhysProof.Quantum.AmplitudeDamping.gad_capacity_co
 assert_premises_not_refutable PhysProof.EntangledGames.threshold_parallel_repetition
 assert_premises_not_refutable PhysProof.GridQuantumState.uniform_subvolume_square
 assert_premises_not_refutable PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality
+assert_premises_not_refutable PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.space_bounded_cell_probe_thermo_synthesis
 
 end PhysProof.TagRegistry

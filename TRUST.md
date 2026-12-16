@@ -31,11 +31,11 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 <!-- BEGIN TRUST-PINS -->
 | Pin Key | Value | Primary Source |
 | :--- | :--- | :--- |
-| `pinned_sha` | `255e15edf7ead63e5606e5cb751b103e1b2396d8` | `PhysProof` `HEAD` |
+| `pinned_sha` | `9971c5e7fd37e5f2d43b2b8d90d4204ab5a580a1` | `PhysProof` `HEAD` |
 | `toolchain` | `leanprover/lean4:v4.36.0` | `lean-toolchain` |
 | `mathlib_rev` | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` | `lake-manifest.json` |
-| `lean_files` | `1734` | `check_lean_hygiene.py` lexer scan |
-| `audited_decls` | `66391` | `PhysProof/Validation/RootGates.lean` |
+| `lean_files` | `1736` | `check_lean_hygiene.py` lexer scan |
+| `audited_decls` | `66669` | `PhysProof/Validation/RootGates.lean` |
 | `unused_physics_hyp` | `28` | `PhysProof/Validation/RootGates.lean` |
 | `forbidden_escape_hatches` | `0` | `check_lean_hygiene.py --vendor-audit` |
 | `native_decide_hits` | `24` | `PhysProof/Foundations/ItFromBit/GapCorrectness*.lean` |
@@ -46,10 +46,10 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `retired_axioms` | `44` | `PhysProof/Validation/RootGates.lean` (`assert_axiom_retired`) |
 | `permanent_sorry_modules` | `12` | `PhysProof/Validation/PermanentSorryRegistry.lean` |
 | `quantum_info_cleanroom_files` | `15` | `PhysProof/QuantumInfo/**/*.lean` (`CC0-1.0`, zero `sorry`) |
-| `physproof_closures` | `46` | `physproof-live/public/data/proofs.json` |
+| `physproof_closures` | `47` | `physproof-live/public/data/proofs.json` |
 <!-- END TRUST-PINS -->
 
-- **Headline Scope Grades**: **78** pillar headlines (`whole=46`, `clauses=13`, `conditional_on=1`, `toy_model=18`) verified at compile time in `PhysProof/Validation/HeadlineScopeLedger.lean`.
+- **Headline Scope Grades**: **80** pillar headlines (`whole=46`, `clauses=14`, `special_case=1`, `conditional_on=1`, `toy_model=18`) verified at compile time in `PhysProof/Validation/HeadlineScopeLedger.lean`.
 
 ---
 

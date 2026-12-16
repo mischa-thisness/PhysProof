@@ -65,6 +65,8 @@ def maxDetailLength : Nat := 60
 
 def maxSourceLength : Nat := 200
 
+def maxNotVerifiedLength : Nat := 160
+
 structure Signals where
   unusedExplicitBinders : Array Name := #[]
   syntacticallyVacuous : Bool := false
@@ -98,6 +100,7 @@ structure Entry where
   source : String
   grade : Grade
   detail : String
+  notVerified : String := ""
   axioms : Array String
   signals : Signals := {}
   deriving BEq, Inhabited, Repr
@@ -125,7 +128,7 @@ def renderAxioms (axs : Array String) : String :=
   "[" ++ ", ".intercalate (axs.toList.map (fun a => "\"" ++ a ++ "\"")) ++ "]"
 
 def addEntry (decl : Name) (pillar source : String) (grade : Grade) (detail : String)
-    (expected : Array String) (signals : Signals) : CoreM Unit := do
+    (expected : Array String) (signals : Signals) (notVerified : String := "") : CoreM Unit := do
   if pillar.isEmpty then
     throwError "headline_scope '{decl}': the pillar key is empty"
   if source.isEmpty then
@@ -140,6 +143,9 @@ def addEntry (decl : Name) (pillar source : String) (grade : Grade) (detail : St
   if detail.length > maxDetailLength then
     throwError "headline_scope '{decl}': the detail \"{detail}\" is {detail.length} characters; \
       name the clause, restriction, hypothesis or axiom in at most {maxDetailLength}"
+  if notVerified.length > maxNotVerifiedLength then
+    throwError "headline_scope '{decl}': the not_verified clause is {notVerified.length} \
+      characters; state what is not verified in at most {maxNotVerifiedLength}"
   let sorted := expected.qsort (· < ·)
   for i in [1:sorted.size] do
     if sorted[i]! == sorted[i - 1]! then
@@ -177,7 +183,7 @@ def addEntry (decl : Name) (pillar source : String) (grade : Grade) (detail : St
       declaration gets exactly one"
   let entry : Entry :=
     { declName := decl, pillar := pillar, source := source, grade := grade, detail := detail,
-      axioms := actual, signals := signals }
+      notVerified := notVerified, axioms := actual, signals := signals }
   modifyEnv (headlineScopeExt.addEntry · entry)
 
 declare_syntax_cat headlineScopeVal
@@ -200,13 +206,15 @@ def elabHeadlineScope : CommandElab := fun stx => do
   let mut source? : Option String := none
   let mut grade? : Option (Grade × String) := none
   let mut axioms? : Option (Array String) := none
+  let mut notVerified? : Option String := none
   for arg in args do
     let `(headlineScopeArg| ($key:ident := $val:headlineScopeVal)) := arg
       | throwUnsupportedSyntax
     let keyName := key.getId.toString
     let unreadable : CommandElabM Unit :=
       throwErrorAt key "headline_scope: cannot read argument '{keyName}' (expected \
-        pillar := \"…\", source := \"…\", grade := <grade> \"detail\", axioms := [\"…\", …])"
+        pillar := \"…\", source := \"…\", grade := <grade> \"detail\", axioms := [\"…\", …], \
+        optional not_verified := \"…\")"
     if keyName == "pillar" then
       let `(headlineScopeVal| $s:str) := val | unreadable
       if pillar?.isSome then throwErrorAt key "pillar is given twice"
@@ -225,6 +233,10 @@ def elabHeadlineScope : CommandElab := fun stx => do
       let `(headlineScopeVal| [$xs:str,*]) := val | unreadable
       if axioms?.isSome then throwErrorAt key "axioms is given twice"
       axioms? := some (xs.getElems.map (·.getString))
+    else if keyName == "not_verified" then
+      let `(headlineScopeVal| $s:str) := val | unreadable
+      if notVerified?.isSome then throwErrorAt key "not_verified is given twice"
+      notVerified? := some s.getString
     else
       unreadable
   let some pillar := pillar? | throwError "headline_scope: missing (pillar := \"…\")"
@@ -235,13 +247,14 @@ def elabHeadlineScope : CommandElab := fun stx => do
         declaration that rests only on propext, Classical.choice and Quot.sound"
   let decl ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo d
   let signals ← liftTermElabM <| computeSignals decl
-  liftCoreM <| addEntry decl pillar source grade detail expected signals
+  liftCoreM <| addEntry decl pillar source grade detail expected signals (notVerified?.getD "")
 
 elab "#headline_scopes" : command => do
   let entries := allEntries (← getEnv)
   let lines := entries.toList.map fun e =>
     let detail := if e.detail.isEmpty then "" else s!" \"{e.detail}\""
-    m!"[{e.pillar}] {e.declName}: {e.grade.keyword}{detail}; axioms {renderAxioms e.axioms}; \
+    let notVer := if e.notVerified.isEmpty then "" else s!"; not_verified: \"{e.notVerified}\""
+    m!"[{e.pillar}] {e.declName}: {e.grade.keyword}{detail}; axioms {renderAxioms e.axioms}{notVer}; \
       signals: {e.signals.render}"
   logInfo (MessageData.joinSep lines "\n")
 
@@ -252,6 +265,7 @@ def Entry.toReportJson (e : Entry) : Json :=
     ("source", toJson e.source),
     ("grade", toJson e.grade.keyword),
     ("detail", toJson e.detail),
+    ("notVerified", toJson e.notVerified),
     ("axioms", toJson e.axioms),
     ("unusedExplicitBinders", toJson (e.signals.unusedExplicitBinders.map (·.toString))),
     ("syntacticallyVacuous", toJson e.signals.syntacticallyVacuous),

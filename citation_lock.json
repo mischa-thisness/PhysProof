@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-16T03:47:04Z",
+  "generated_at_utc": "2026-12-16T03:59:14Z",
   "sources": {
     "references_bib_sha256": "78345146d7585d5e3839488c3bfbec431f4dddbab289e89e36b75e8a8bf907a0",
-    "tag_registry_sha256": "1c9958f62ca251fd11eb17839819ec19399932fd432e63297742580e55a211a2",
+    "tag_registry_sha256": "8e752a033130231d1394042bab70c9832bcad6060e39a33ac7a7aef1ffee8d12",
     "validation_dois_sha256": "b3b6a8bd6ee27e2d3fa0eef9b21da8c459c2c43bf21c00f7045fb96f83e4d7bc",
     "validation_doi_count": 212,
     "references_bib_count": 196,
-    "total_canonical_entries": 402
+    "total_canonical_entries": 403
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -1443,6 +1443,32 @@
       "semantic_match": true,
       "notes": ""
     },
+    "arxiv:2612.15100": {
+      "canonical_key": "arxiv:2612.15100",
+      "kind": "arxiv",
+      "identifier": "2612.15100",
+      "stores": [
+        "TagRegistry.lean"
+      ],
+      "bib_keys": [],
+      "files": [],
+      "source_sha256": "257ee7982d46512bc420a961d4d05ffcd7f02b215a6851eb3b7d1a0db14de375",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-16T03:59:14Z",
+      "resolved": {
+        "title": "Constant-Time Dynamic Dictionaries Need Randomness",
+        "authors": [
+          "Sorrachai Yingchareonthawornchai",
+          "Goran Zuzic"
+        ],
+        "year": 2026,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": "validation_only_doi"
+    },
     "arxiv:gr-qc/9504004": {
       "canonical_key": "arxiv:gr-qc/9504004",
       "kind": "arxiv",
@@ -1672,7 +1698,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T03:47:04Z",
+      "checked_at_utc": "2026-12-16T03:59:14Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"
@@ -3136,7 +3162,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T03:47:04Z",
+      "checked_at_utc": "2026-12-16T03:59:14Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"
@@ -9885,6 +9911,7 @@
       "kind": "doi",
       "identifier": "10.1147/rd.176.0525",
       "stores": [
+        "TagRegistry.lean",
         "references.bib"
       ],
       "bib_keys": [
@@ -9955,7 +9982,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T03:47:04Z",
+      "checked_at_utc": "2026-12-16T03:59:14Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"

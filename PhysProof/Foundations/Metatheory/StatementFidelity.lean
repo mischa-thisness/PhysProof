@@ -121,6 +121,98 @@ theorem witness_separation_concrete :
   rintro ⟨n, hn⟩
   exact Nat.not_lt_zero n hn
 
+def ParametricSpec {ι : Type*} (Regime : ι → Prop) (α : ι → Type*)
+    (Premise : ∀ i, α i → Prop) (Q : ∀ i, α i → Prop) : Prop :=
+  ∀ i, Regime i → ∀ x : α i, Premise i x → Q i x
+
+def HasParametricWitness {ι : Type*} (Regime : ι → Prop) (α : ι → Type*)
+    (Premise : ∀ i, α i → Prop) : Prop :=
+  ∀ i, Regime i → ∃ x : α i, Premise i x
+
+theorem tail_vacuous_spec_proves_contradiction {ι : Type*} {Regime : ι → Prop}
+    {α : ι → Type*} {Premise : ∀ i, α i → Prop}
+    (hvac : ∃ i, Regime i ∧ ¬ ∃ x : α i, Premise i x) (Q : ∀ i, α i → Prop) :
+    ∃ i, Regime i ∧
+      (∀ x : α i, Premise i x → Q i x) ∧
+      (∀ x : α i, Premise i x → ¬ Q i x) := by
+  obtain ⟨i, hi, hno⟩ := hvac
+  exact ⟨i, hi, fun x hx => False.elim (hno ⟨x, hx⟩), fun x hx => False.elim (hno ⟨x, hx⟩)⟩
+
+theorem parametric_witness_blocks_regime_contradiction {ι : Type*} {Regime : ι → Prop}
+    {α : ι → Type*} {Premise : ∀ i, α i → Prop}
+    (hw : HasParametricWitness Regime α Premise) {i : ι} (hi : Regime i)
+    (Q : ∀ i, α i → Prop) :
+    ¬ ((∀ x : α i, Premise i x → Q i x) ∧ (∀ x : α i, Premise i x → ¬ Q i x)) := by
+  rintro ⟨hQ, hNQ⟩
+  obtain ⟨x, hx⟩ := hw i hi
+  exact hNQ x hx (hQ x hx)
+
+theorem parametric_witness_blocks_global_contradiction {ι : Type*} {Regime : ι → Prop}
+    {α : ι → Type*} {Premise : ∀ i, α i → Prop}
+    (hreg : ∃ i, Regime i) (hw : HasParametricWitness Regime α Premise)
+    (Q : ∀ i, α i → Prop) :
+    ¬ (ParametricSpec Regime α Premise Q ∧
+      ParametricSpec Regime α Premise (fun i x => ¬ Q i x)) := by
+  rintro ⟨hQ, hNQ⟩
+  obtain ⟨i, hi⟩ := hreg
+  exact parametric_witness_blocks_regime_contradiction hw hi Q ⟨hQ i hi, hNQ i hi⟩
+
+theorem hasParametricWitness_iff_no_contradictory_regime_spec {ι : Type*}
+    (Regime : ι → Prop) (α : ι → Type*) (Premise : ∀ i, α i → Prop) :
+    HasParametricWitness Regime α Premise ↔
+      ∀ i, Regime i →
+        ∃ Q : α i → Prop,
+          ¬ ((∀ x : α i, Premise i x → Q x) ∧ (∀ x : α i, Premise i x → ¬ Q x)) := by
+  constructor
+  · intro hw i hi
+    exact ⟨fun _ => True,
+      parametric_witness_blocks_regime_contradiction hw hi (fun _ _ => True)⟩
+  · intro h i hi
+    obtain ⟨Q, hQ⟩ := h i hi
+    by_contra hno
+    exact hQ ⟨fun x hx => False.elim (hno ⟨x, hx⟩), fun x hx => False.elim (hno ⟨x, hx⟩)⟩
+
+def SinglePointOnlyPremise (N : ℕ) (k : ℕ) : Prop :=
+  N = 0 ∧ k = 0
+
+def ThresholdWitnessPremise (N : ℕ) (k : ℕ) : Prop :=
+  16 ≤ N ∧ k = N
+
+theorem parametric_witness_nat_threshold_separation :
+    (∃ k : ℕ, SinglePointOnlyPremise 0 k) ∧
+    (¬ HasParametricWitness (fun N : ℕ => 16 ≤ N) (fun _ => ℕ) SinglePointOnlyPremise) ∧
+    (∀ Q : ℕ → ℕ → Prop,
+      ParametricSpec (fun N : ℕ => 16 ≤ N) (fun _ => ℕ) SinglePointOnlyPremise Q ∧
+      ParametricSpec (fun N : ℕ => 16 ≤ N) (fun _ => ℕ) SinglePointOnlyPremise
+        (fun N k => ¬ Q N k)) ∧
+    HasParametricWitness (fun N : ℕ => 16 ≤ N) (fun _ => ℕ) ThresholdWitnessPremise ∧
+    (∀ N : ℕ, 16 ≤ N →
+      ¬ ((∀ k : ℕ, ThresholdWitnessPremise N k → k = 0) ∧
+        (∀ k : ℕ, ThresholdWitnessPremise N k → k ≠ 0))) := by
+  have h16 : (16 : ℕ) ≤ 16 := le_rfl
+  have hSingleEmpty : ∀ N : ℕ, 16 ≤ N → ¬ ∃ k : ℕ, SinglePointOnlyPremise N k := by
+    rintro N hN ⟨k, hN0, _⟩
+    omega
+  have hThresh : HasParametricWitness (fun N : ℕ => 16 ≤ N) (fun _ => ℕ) ThresholdWitnessPremise :=
+    fun N hN => ⟨N, hN, rfl⟩
+  refine ⟨⟨0, rfl, rfl⟩, ?_, ?_, hThresh, ?_⟩
+  · intro hw
+    exact hSingleEmpty 16 h16 (hw 16 h16)
+  · intro Q
+    exact ⟨fun N hN k hk => False.elim (hSingleEmpty N hN ⟨k, hk⟩),
+      fun N hN k hk => False.elim (hSingleEmpty N hN ⟨k, hk⟩)⟩
+  · intro N hN
+    exact parametric_witness_blocks_regime_contradiction hThresh hN (fun _ k => k = 0)
+
+theorem quantifier_nesting_order_strict :
+    ∃ f : ℕ → ℕ → Prop,
+      (∀ V : ℕ, ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N → f V N) ∧
+      ¬ (∃ N₀ : ℕ, ∀ V : ℕ, ∀ N : ℕ, N₀ ≤ N → f V N) := by
+  refine ⟨fun V N => V ≤ N, fun V => ⟨V, fun _ hN => hN⟩, ?_⟩
+  rintro ⟨N₀, h⟩
+  have hbad := h (N₀ + 1) N₀ le_rfl
+  omega
+
 def AdditiveBoundSpec {α : Type*} (lhs rhs : α → ℝ) : Prop :=
   ∃ C : ℝ, ∀ x : α, lhs x ≤ rhs x + C
 
@@ -162,6 +254,12 @@ assert_no_sorry unwitnessed_spec_proves_contradiction
 assert_no_sorry witness_blocks_contradictory_specs
 assert_no_sorry hasWitness_iff_exists_uncontradicted_spec
 assert_no_sorry witness_separation_concrete
+assert_no_sorry tail_vacuous_spec_proves_contradiction
+assert_no_sorry parametric_witness_blocks_regime_contradiction
+assert_no_sorry parametric_witness_blocks_global_contradiction
+assert_no_sorry hasParametricWitness_iff_no_contradictory_regime_spec
+assert_no_sorry parametric_witness_nat_threshold_separation
+assert_no_sorry quantifier_nesting_order_strict
 assert_no_sorry collapsed_lhs_satisfies_every_nonneg_bound
 assert_no_sorry nontrivial_bound_requires_positive_lhs
 assert_no_sorry additive_collapse_separation_concrete
@@ -177,6 +275,12 @@ assert_pure_kernel unwitnessed_spec_proves_contradiction
 assert_pure_kernel witness_blocks_contradictory_specs
 assert_pure_kernel hasWitness_iff_exists_uncontradicted_spec
 assert_pure_kernel witness_separation_concrete
+assert_pure_kernel tail_vacuous_spec_proves_contradiction
+assert_pure_kernel parametric_witness_blocks_regime_contradiction
+assert_pure_kernel parametric_witness_blocks_global_contradiction
+assert_pure_kernel hasParametricWitness_iff_no_contradictory_regime_spec
+assert_pure_kernel parametric_witness_nat_threshold_separation
+assert_pure_kernel quantifier_nesting_order_strict
 assert_pure_kernel collapsed_lhs_satisfies_every_nonneg_bound
 assert_pure_kernel nontrivial_bound_requires_positive_lhs
 assert_pure_kernel additive_collapse_separation_concrete

@@ -345,6 +345,7 @@ import PhysProof.Foundations.Cognition.CommonModel
 import PhysProof.Foundations.Cognition.HolographicMemory
 import PhysProof.Foundations.Cognition.SuperTuring
 import PhysProof.Foundations.Complexity.BoundedVerificationAsymmetry
+import PhysProof.Foundations.Complexity.CellProbeCleanRoom0
 import PhysProof.Foundations.Complexity.CookLevin.BitTransfer
 import PhysProof.Foundations.Complexity.CookLevin.BoundedExpr
 import PhysProof.Foundations.Complexity.CookLevin.BoundedMachine
@@ -469,6 +470,7 @@ import PhysProof.Foundations.InformationThermodynamics.MargolusLevitin
 import PhysProof.Foundations.InformationThermodynamics.QuantumLandauerErasure
 import PhysProof.Foundations.InformationThermodynamics.QuantumLandauerFullRank
 import PhysProof.Foundations.InformationThermodynamics.SolarComputeSubstrate
+import PhysProof.Foundations.InformationThermodynamics.SpaceBoundedCellProbeThermo
 import PhysProof.Foundations.InformationThermodynamics.ThermoTriangle
 import PhysProof.Foundations.InformationThermodynamics.UltimateLaptop
 import PhysProof.Foundations.Interpretability.ClockRepresentation

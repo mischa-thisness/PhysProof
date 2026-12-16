@@ -15,7 +15,9 @@ import PhysProof.Targets.RiemannHypothesis
 import PhysProof.Physics.Cosmology.CyclicUniverse.Periodicity
 import PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannEntropy
 import PhysProof.Physics.Cosmology.CyclicUniverse.BoltzmannBrainBound
+import PhysProof.Foundations.Complexity.CellProbeCleanRoom0
 import PhysProof.Foundations.InformationThermodynamics.LandauerSiliconBridge
+import PhysProof.Foundations.InformationThermodynamics.SpaceBoundedCellProbeThermo
 import PhysProof.Foundations.InformationTheory.SourceCodingItsCryptoBridge
 import PhysProof.Foundations.AlgorithmicInfo.BusyBeaverHardwareBridge
 import PhysProof.Physics.Classical.Symplectic.Integrators
@@ -36,7 +38,7 @@ import PhysProof.NumberTheory.Pi.SahaSinhaSeries
 import PhysProof.Validation.RawData.BellBridge
 import PhysProof.Validation.UnificationWavesCertificate
 
-/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 78 pillar headline theorems (`whole=46, clauses=13, conditional_on=1, toy_model=18`). -/
+/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 80 pillar headline theorems (`whole=46, clauses=14, special_case=1, conditional_on=1, toy_model=18`). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "yang-mills")
@@ -86,6 +88,8 @@ headline_scope PhysProof.stones_theorem_unconditional
     continuous unitary groups are exactly U(t) = e^{itA} with A self-adjoint.")
   (grade := whole)
   (axioms := [])
+  (not_verified := "Non-Hilbert Banach-space semigroups, explicit self-adjointness cores for \
+    singular potentials, and nonlinear evolution flows.")
 
 headline_scope PhysProof.Constructive.transferMatrix_positive_unconditional
   (pillar := "yang-mills")
@@ -250,6 +254,8 @@ headline_scope PhysProof.LandauerSiliconBridge.whole_register_reeb_wolf_landauer
     bitErasures * ln 2 - H(S').")
   (grade := whole)
   (axioms := [])
+  (not_verified := "Gate-level SPICE/CMOS parasitics, non-Markovian bath dynamics, and global \
+    reversible permutations without per-lane resets.")
 
 headline_scope PhysProof.InformationTheory.ItsCryptoBridge.otp_perfect_secrecy_key_min_expected_length
   (pillar := "bootstrap")
@@ -266,6 +272,8 @@ headline_scope PhysProof.BusyBeaverHardwareBridge.soc_umode_bitvec_horizon_and_w
     <= 2^B steps and reaches in < 2^B.")
   (grade := whole)
   (axioms := [])
+  (not_verified := "Analog clock jitter, flip-flop metastability, and sub-exponential halting \
+    lower bounds below the 2^B state horizon.")
 
 headline_scope PhysProof.Symplectic.stormerVerlet_contDiff_isSymplectic
   (pillar := "symplectic")
@@ -302,6 +310,8 @@ headline_scope PhysProof.NeuralControl.DuffingCert.duffing_neural_zoh_practical_
     all-time Omega_0.5 invariance, finite-time hit of B_0.0625(0), ultimate V <= 1/64.")
   (grade := whole)
   (axioms := [])
+  (not_verified := "Continuous inter-sample ZOH overshoot outside discrete step snapshots and \
+    floating-point hardware rounding.")
 
 headline_scope PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
   (pillar := "quantum-info")
@@ -323,6 +333,8 @@ headline_scope PhysProof.Foundations.QuantumCrypto.authenticated_pa_composable_s
     LHL + PP-0028 wcMac61 (1/P61) in diagonal MState TrDist; not full BB84.")
   (grade := clauses "PA + wcMac61 auth in diagonal MState; no BB84 or Q-H_min")
   (axioms := [])
+  (not_verified := "Full BB84 sifting/parameter-estimation, quantum side-information \
+    H_min(X|E), and hardware timing side-channels.")
 
 headline_scope PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
   (pillar := "analysis")
@@ -583,6 +595,24 @@ headline_scope PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality
   (grade := whole)
   (axioms := [])
 
+headline_scope PhysProof.Complexity.CellProbeCleanRoom0.cellProbe0_master_certificate
+  (pillar := "bootstrap")
+  (source := "Finitary CIC_0 cell-probe clean-state compiler, d=1 cluster bound (2^k <= V), \
+    ternary separation, and unit per-flip cell-change floor (DR-20261215-97B8).")
+  (grade := special_case "Finitary d=1 & clean-state; no amortized or >1 write amp")
+  (axioms := [])
+  (not_verified := "No super-unit (>1) write amplification, no amortized dynamic bounds \
+    (incl. d=1), and no asymptotic log* N cell-probe bounds.")
+
+headline_scope PhysProof.InformationThermodynamics.SpaceBoundedCellProbeThermo.space_bounded_cell_probe_thermo_synthesis
+  (pillar := "bootstrap")
+  (source := "Clean-room space-bounded cell-probe thermodynamics (DR-20261215-97B8): \
+    1-probe/Landauer, Nernst+Fano+Bennett, wcMac61/LHL, Phi < 399 / RV64 <= 16/3.")
+  (grade := clauses "1-probe/Landauer, Nernst+Fano, wcCompress61 LHL, headroom")
+  (axioms := [])
+  (not_verified := "Gate-local fairCoin lane resets; uncompressed Fin P61 tag oracle; \
+    bare 10^120 constant; no Bennett pebble game, asymptotic cell-probe, QFT, or SPICE.")
+
 /--
 error: headline_scope failed: the axiom footprint of 'PhysProof.cpt_theorem_unconditional' is
 not the one written.
@@ -644,7 +674,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 78
+assert_headline_scope_count 80
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`
