@@ -92,8 +92,8 @@ related_formalizations:
     relationship: builds-on
     note: Mathlib4 dependency pinned in lake-manifest.json.
   - id: "https://github.com/Timeroot/Lean-QuantumInfo"
-    relationship: builds-on
-    note: Vendored transitive closure in vendor/lean-quantuminfo/ (MIT).
+    relationship: independent
+    note: "Retired archival baseline (replaced by clean-room CC0-1.0 PhysProof/QuantumInfo/, 15 files, 0 sorry, 0 axioms)."
   - id: "https://github.com/alejandro-soto-franco/EllipticPDE"
     relationship: builds-on
     note: "Vendored zero-MIT pure Apache-2.0 DAG slice A1c (41 files, compact operators & Riesz-Fredholm theory) in vendor/elliptic-pde/ (see NOTICE.md)."
@@ -111,7 +111,7 @@ related_formalizations:
     note: Archived legacy Proof-to-Transistor RTL repository (consolidated into mischa-thisness/physproof-system).
   - id: "https://github.com/openai/math"
     relationship: adapts
-    note: "Adapted Coulomb form, plane coloring, complexity, quantum, and measure modules plus vendored vendor/openai-pi-exponent/ (869 files) and vendor/openai-math/ (1,586 module-sealed files across 28 cones, commit d8a83e95; Apache-2.0, see NOTICE.md)."
+    note: "Adapted Coulomb form, plane coloring, complexity, quantum, and measure modules plus vendored vendor/openai-pi-exponent/ (869 files) and vendor/openai-math/ (8,185 module-sealed files across all 41 unification cones, commit d8a83e95; Apache-2.0, see NOTICE.md)."
   - id: "https://github.com/mrdouglasny/bochner"
     relationship: adapts
     note: "Adapted Minlos projection/support/concentration measure modules (Apache-2.0, see NOTICE.md)."
@@ -595,10 +595,10 @@ status:
       axioms: [propext, Classical.choice, Quot.sound]
       note: "PP-0181: Poly-shift excl"
 fidelity:
-  divergences: "Across the 38 pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean, scope grades are whole=15, clauses=4, conditional_on=1, toy_model=18 (PP-0006, PP-0009, PP-0010, PP-0022, PP-0023, PP-0027..PP-0030, PP-0032..PP-0036, and PP-0038 graded whole; PP-0024, PP-0025, PP-0031, and PP-0037 graded clauses); honest grades and kernel axiom closures are recorded in alignment.statements. Pure-kernel flagship mathematical landmarks (PP-0101..PP-0161) are promoted in status.main_results and verified at compile time to depend only on propext, Classical.choice, and Quot.sound. status.axioms includes live project axioms, vendored axioms (0 across both vendor/lean-quantuminfo/ and vendor/elliptic-pde/), and native_decide compiler-trust auxiliaries. Vendored vendor/lean-quantuminfo/ files also retain upstream sorrys outside the PhysProof project sorry_count (vendor/elliptic-pde/ has 0 sorrys and 0 axioms); permanent-by-design research frontier sorrys are tracked explicitly in PhysProof/Validation/PermanentSorryRegistry.lean."
+  divergences: "Across the 93 pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean (80) and Colab-safe sharded verification roots PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean (7 + 5 + 1 = 13), scope grades are whole=55, clauses=18, special_case=1, conditional_on=1, toy_model=18; honest grades and exact kernel axiom closures are recorded in alignment.statements. Pure-kernel flagship mathematical landmarks (PP-0101..PP-0224) are verified at compile time to depend only on propext, Classical.choice, and Quot.sound. status.axioms includes live project axioms (79), vendored axioms (0 across vendor/elliptic-pde/, vendor/openai-pi-exponent/, and vendor/openai-math/, all 0 sorrys), and 24 pinned native_decide auxiliaries; permanent-by-design research frontier sorrys are tracked explicitly in PhysProof/Validation/PermanentSorryRegistry.lean."
 review:
   status: agent-reviewed
-  notes: "Machine-checked on every build by 8 root linters (7 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness; plus 1 pinned-baseline unusedPhysicsHyp), two-sided project and vendored axiom inventory gates, sorry-def carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, and HeadlineScopeLedger negative controls. No human peer review claimed."
+  notes: "Machine-checked on every build by 9 root linters (8 zero-error: vacuousDecl, sorryInDef, barePropField, impossibleInstance, synTaut, checkUnivs, universeBumpWitness, unsuppressable tierZeroHygiene; plus 1 pinned-baseline unusedPhysicsHyp), two-sided project and vendored axiom inventory gates, sorry-def carrier confinement, PermanentSorryRegistry validation, Omnibus completeness, 0F5X premise-witness probes, HeadlineScopeLedger negative controls, and 3 Colab-safe sharded verification roots (Wave2AGates, Wave2BGates, Wave3Gates). No human peer review claimed."
 alignment:
   namespace: PhysProof
   statements:
@@ -992,4 +992,69 @@ alignment:
       module: PhysProof.Physics.Quantum.PhotonNumberBridge
       status: whole
       note: "PP-0209; quantum-info"
-acknowledgements: "Builds on Mathlib4, TauCeti, vendored Lean-QuantumInfo (MIT), and vendored zero-MIT EllipticPDE A1c (Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."
+    - source: "OpenAI Math (2026): existence of a trace-preserving PPT quantum channel on M_21(C) whose square is not entanglement-breaking (PPT^2 counterexample)."
+      lean: PhysProof.Quantum.DimensionTenChannel.exists_ppt_channel_non_eb_square
+      module: PhysProof.Physics.Quantum.DimensionTenChannelBridge
+      status: whole
+      note: "PP-0212; quantum-info; Wave2AGates"
+    - source: "OpenAI Math (2026): strict Voiculescu free entropy separation -infty < chi(X) <= chi*(X) - 1/2 < +infty for a self-adjoint tuple in a tracial von Neumann algebra."
+      lean: PhysProof.Analysis.SpectralTheory.FreeEntropySeparation.voiculescu_free_entropy_separation
+      module: PhysProof.Analysis.SpectralTheory.FreeEntropySeparationBridge
+      status: whole
+      note: "PP-0213; analysis; Wave2AGates"
+    - source: "OpenAI Math (2026): necessary and sufficient strict volume and pairwise-capacity characterization for symplectic packings of closed balls into an open ball in R^(2n) (n >= 3, k >= 1)."
+      lean: PhysProof.Symplectic.BallPacking.higher_dim_symplectic_ball_packing
+      module: PhysProof.Physics.Classical.Symplectic.BallPackingBridge
+      status: whole
+      note: "PP-0214; symplectic; Wave2AGates"
+    - source: "OpenAI Math (2026): positive Kolmogorov-Sinai metric entropy for the Chirikov standard map at all sufficiently large coupling parameters k >= k_0 > 0."
+      lean: PhysProof.Physics.Classical.StandardMapEntropy.standard_map_positive_metric_entropy
+      module: PhysProof.Physics.Classical.StandardMapEntropyBridge
+      status: whole
+      note: "PP-0215; analysis; Wave2AGates"
+    - source: "OpenAI Math (2026): global (t>=0) existence, smoothness, and uniqueness for one-species 3D relativistic Vlasov-Maxwell with C^inf_c f_0 >= 0 and compatible bounded-smooth L^2 fields."
+      lean: PhysProof.Physics.Classical.VlasovMaxwell.global_classical_relativistic_vlasov_maxwell
+      module: PhysProof.Physics.Classical.VlasovMaxwellBridge
+      status: clauses
+      note: "PP-0216; analysis; one-species 3D RVM t>=0; C^inf_c f0>=0 & C^inf_b L^2 E0,B0; Wave2AGates"
+    - source: "OpenAI Math (2026): universal optimality of the 2D triangular lattice among all locally finite density-one configurations for every nonnegative completely monotone potential of squared distance."
+      lean: PhysProof.Physics.CondensedMatter.TriangularLattice.triangular_lattice_universal_energy_minimum
+      module: PhysProof.Physics.CondensedMatter.TriangularLatticeBridge
+      status: whole
+      note: "PP-0217; analysis; Wave2AGates"
+    - source: "OpenAI Math (2026): spherical V_1 Haldane-pseudopotential Fock-space gap inequality H_Q^2 >= gamma H_Q for 0 < gamma < gammaStar (~0.04617) and all sufficiently large flux Q."
+      lean: PhysProof.Physics.CondensedMatter.LaughlinFock.laughlin_fock_spectral_gap_inequality
+      module: PhysProof.Physics.CondensedMatter.LaughlinFockBridge
+      status: clauses
+      note: "PP-0218; quantum-info; spherical V1 Fock gap H_Q^2>=gamma H_Q (gamma<gamma*, Q>>1); Wave2AGates"
+    - source: "OpenAI Math (2026): iterated (Z->inf, then m->inf) m^(1/3) Thomas-Fermi outer atomic radii limit b_TF = (81*pi^2/2)^(1/3) for normalized ground states of spin-1/2 neutral 3D Coulomb atoms."
+      lean: PhysProof.Physics.CondensedMatter.CoulombRadii.neutral_atom_outer_radii_asymptotic
+      module: PhysProof.Physics.CondensedMatter.CoulombRadiiBridge
+      status: whole
+      note: "PP-0219; analysis; Wave2BGates"
+    - source: "OpenAI Math (2026): thermodynamic-limit macroscopic BEC (liminf >= c_0 > 0) on 3D periodic tori T_L^3 for all existing pure, mixed, and projection ground states of dilute hard-sphere bosons."
+      lean: PhysProof.Physics.CondensedMatter.HardSphereBEC.hard_sphere_condensation_all_ground_states
+      module: PhysProof.Physics.CondensedMatter.HardSphereBECBridge
+      status: clauses
+      note: "PP-0220; quantum-info; periodic T_L^3 T=0 BEC liminf>=c0; assumes groundSpace!=bot; Wave2BGates"
+    - source: "OpenAI Math (2026): two distinct admissible global renormalized solutions with strong early L1 continuity from one bounded-velocity datum for the 3D periodic hard-sphere Boltzmann equation."
+      lean: PhysProof.Physics.Classical.BoltzmannNonuniqueness.periodic_hard_sphere_boltzmann_nonuniqueness
+      module: PhysProof.Physics.Classical.BoltzmannNonuniquenessBridge
+      status: whole
+      note: "PP-0221; analysis; Wave2BGates"
+    - source: "OpenAI Math (2026): Turing-computable 2^(-r)-accurate rational approximation via Nat.Partrec.Code of the positive random 3-SAT phase transition threshold alpha_3 > 0."
+      lean: PhysProof.RandomSAT.three_sat_threshold_computable
+      module: PhysProof.Foundations.Complexity.SATComputabilityBridge
+      status: clauses
+      note: "PP-0222; bootstrap; k = 3 random SAT threshold alpha_3 computable via Partrec; Wave2BGates"
+    - source: "OpenAI Math (2026): positive m^(7/3) Thomas-Fermi ionization deficit coefficient (TF limit, joint m->inf, Z/m->inf quantum limit, and iterated limits) for spin-1/2 neutral 3D Coulomb atoms."
+      lean: PhysProof.Physics.CondensedMatter.CoulombIonization.neutral_atom_ionization_deficit_limit
+      module: PhysProof.Physics.CondensedMatter.CoulombIonizationBridge
+      status: whole
+      note: "PP-0223; analysis; Wave2BGates"
+    - source: "OpenAI Math (2026): universal strong Kadison-Kastler stability with uniform perturbation tolerance and unitary near-conjugacy over all complex Hilbert spaces and unital von Neumann algebras."
+      lean: PhysProof.Analysis.SpectralTheory.StrongKadisonKastler.universal_strong_kadison_kastler_stability
+      module: PhysProof.Analysis.SpectralTheory.StrongKadisonKastlerBridge
+      status: whole
+      note: "PP-0224; analysis; Wave3Gates"
+acknowledgements: "Builds on Mathlib4, TauCeti, physproof-system (MIT), vendored zero-MIT EllipticPDE A1c (41 files, Apache-2.0), vendored openai/math OAI.NumberTheory.PiExponent (869 files, Apache-2.0), and vendored openai/math OAIMath unification cones (8,185 files across 41 cones, Apache-2.0); adapts verified components from AxiomMath/Stacks, google-deepmind/formal-papers*, openai/math, mrdouglasny/bochner, PrimeNumberTheoremAnd, and Batteries under Apache-2.0 as detailed in NOTICE.md and LICENSES/third-party-manifest.json."

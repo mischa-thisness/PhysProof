@@ -292,24 +292,24 @@ Because `PhysProof/Validation/RootGates.lean` is non-`module` while Lean `v4.36.
 
 All **16/16 Wave 1 cones** + **1 Wave 2B cone (`SATVariance`)** + **11 compact Wave 2A cones** (`1,586` `.lean` files including `OAI.Compat.MathlibBase`, `0` statement/proof edits, exact `64,622 / 65,530` VMAs with `908` headroom) are directly vendored in `vendor/openai-math/`, bridged by `27` clean-room `CC0-1.0` `PhysProof/**Bridge.lean` modules and `PhysProof/Validation/UnificationWavesCertificate.lean`, graded in `HeadlineScopeLedger.lean` (`50 -> 78` headlines: `whole=46, clauses=13, conditional_on=1, toy_model=18`), tagged `PP-0182`–`PP-0209` in `TagRegistry.lean`, and pinned by `assert_pure_kernel` in `RootGates.lean` (`572` root guards).
 
-### 8.3 Colab Kernel-Verified Large Cones Deferred from `RootGates.lean` (13 Cones · 6,598 Files)
+### 8.3 Sharded Verification Roots for the 13 Large Cones (6,599 Net-New Files · `PP-0212`–`PP-0224` · **ALL 41/41 CONES LANDED**)
 
-The following **13 larger cones** also passed standalone Lean `v4.36.0` Colab pure-kernel verification (`0` errors, `0` `sorry`s, `{propext, Classical.choice, Quot.sound}` only) and are deferred from `RootGates.lean` strictly due to the Linux `vm.max_map_count = 65530` ceiling on non-`module` `PhysProof`:
+To land all **13 larger cones** (`6,599` net-new pure `module`-sealed Apache-2.0 files under `vendor/openai-math/`, `8,185` total) **without exceeding Linux's `vm.max_map_count = 65530` limit inside `RootGates.lean`**, `PhysProof` introduces three Colab-safe sharded verification roots under `PhysProof/Validation/Shards/`—each running the complete compile-time verification suite (`headline_scope`, `assert_headline_scope_count`, `PP-0212`–`PP-0224`, `assert_pure_kernel`, `assert_imported_axioms_in_live_inventory`, `assert_premises_not_refutable`, `assert_vendored_axiom_inventory_matches_env`, `assert_vendored_openai_pi_exponent_zero_sorry`, all 9 root linters with `0` errors, and `#probe_headline_premises`) in its own `< 65,530`-VMA Lean process:
 
-| Deferred Cone | Wave | Files | VMA Cost (`5x`) | Upstream Target |
+| Landed Cone | Shard Root | Tag | Files | Bridge Module |
 | :--- | :---: | :---: | :---: | :--- |
-| `DimensionTenChannel` (PPT² counterexample on `Fin 21`) | 2A | `137` | `685` | `OAI.Analysis.Quantum.DimensionTen.Channel` |
-| `FiniteEntropySeparation` (Voiculescu `chi != chi*`) | 2A | `153` | `765` | `OAI.Analysis.FreeEntropy.Main` |
-| `BallPacking` (2n >= 6 symplectic ball packing) | 2A | `169` | `845` | `OAI.Geometry.BallPacking.Main` |
-| `StandardMapEntropy` (Chirikov positive metric entropy) | 2A | `205` | `1,025` | `OAI.Dynamics.StandardMap.EntropyEndpoint` |
-| `VlasovMaxwell` (3D relativistic global smooth solution) | 2A | `207` | `1,035` | `OAI.Analysis.VlasovMaxwell.Main` |
-| `TriangularLatticeOptimality` (2D universal energy minimum) | 2A | `227` | `1,135` | `OAI.Analysis.Triangular.Energy.Universal` |
-| `LaughlinFock` (FQH threshold Gram & Fock inequality) | 2A | `293` | `1,465` | `OAI.Analysis.LaughlinFock.Main` |
-| `CoulombRadii` (Neutral atom Thomas–Fermi `m^(1/3)` radii) | 2B | `428` | `2,140` | `OAI.Analysis.CoulombRadii.Main` |
-| `HardSphereCondensation` (3D hard-sphere BEC all ground states) | 2B | `467` | `2,335` | `OAI.Analysis.HardSphere.Main` |
-| `BoltzmannNonuniqueness` (Hard-sphere Boltzmann nonuniqueness) | 2B | `525` | `2,625` | `OAI.MathematicalPhysics.Boltzmann.Main` |
-| `SATComputability` (Turing-computable 3-SAT threshold) | 2B | `577` | `2,885` | `OAI.Probability.SATComputability.Main` |
-| `CoulombIonization` (Thomas–Fermi ionization deficit coeff) | 2B | `607` | `3,035` | `OAI.Analysis.CoulombIonization.Main` |
-| `StrongKadisonKastler` (Universal von Neumann stability) | 3 | `2,551` | `12,755` | `OAI.Analysis.KadisonKastler.UnconditionalStability` |
+| `DimensionTenChannel` (PPT² counterexample on `Fin 21`) | `Wave2AGates` | `PP-0212` | `148` | `PhysProof/Physics/Quantum/DimensionTenChannelBridge.lean` |
+| `FiniteEntropySeparation` (Voiculescu `chi <= chi* - 1/2`) | `Wave2AGates` | `PP-0213` | `153` | `PhysProof/Analysis/SpectralTheory/FreeEntropySeparationBridge.lean` |
+| `BallPacking` (`2n >= 6` symplectic ball packing) | `Wave2AGates` | `PP-0214` | `169` | `PhysProof/Physics/Classical/Symplectic/BallPackingBridge.lean` |
+| `StandardMapEntropy` (Chirikov positive KS entropy) | `Wave2AGates` | `PP-0215` | `205` | `PhysProof/Physics/Classical/StandardMapEntropyBridge.lean` |
+| `VlasovMaxwell` (3D relativistic global smooth solution) | `Wave2AGates` | `PP-0216` | `207` | `PhysProof/Physics/Classical/VlasovMaxwellBridge.lean` |
+| `TriangularLatticeOptimality` (2D universal optimality) | `Wave2AGates` | `PP-0217` | `227` | `PhysProof/Physics/CondensedMatter/TriangularLatticeBridge.lean` |
+| `LaughlinFock` (FQHE Fock quadratic gap inequality) | `Wave2AGates` | `PP-0218` | `293` | `PhysProof/Physics/CondensedMatter/LaughlinFockBridge.lean` |
+| `CoulombRadii` (Neutral atom Thomas–Fermi `m^(1/3)` radii) | `Wave2BGates` | `PP-0219` | `428` | `PhysProof/Physics/CondensedMatter/CoulombRadiiBridge.lean` |
+| `HardSphereCondensation` (3D hard-sphere BEC all ground states) | `Wave2BGates` | `PP-0220` | `466` | `PhysProof/Physics/CondensedMatter/HardSphereBECBridge.lean` |
+| `BoltzmannNonuniqueness` (Hard-sphere Boltzmann nonuniqueness) | `Wave2BGates` | `PP-0221` | `525` | `PhysProof/Physics/Classical/BoltzmannNonuniquenessBridge.lean` |
+| `SATComputability` (Turing-computable 3-SAT threshold `alpha_3`) | `Wave2BGates` | `PP-0222` | `592` | `PhysProof/Foundations/Complexity/SATComputabilityBridge.lean` |
+| `CoulombIonization` (Thomas–Fermi ionization deficit limit) | `Wave2BGates` | `PP-0223` | `607` | `PhysProof/Physics/CondensedMatter/CoulombIonizationBridge.lean` |
+| `StrongKadisonKastler` (Universal von Neumann stability) | `Wave3Gates` | `PP-0224` | `2,600` | `PhysProof/Analysis/SpectralTheory/StrongKadisonKastlerBridge.lean` |
 
-These 13 cones can be integrated directly into `RootGates.lean` in a future migration once `PhysProof` adopts `module`-sealed builds or once host/CI runners raise `vm.max_map_count`.
+All **41/41** clean `openai/math` unification cones (`8,185` pure `module`-sealed files, `40` clean-room `CC0-1.0` bridges, `93` graded headlines: `whole=55, clauses=18, special_case=1, conditional_on=1, toy_model=18`, `162` permanent `PP-XXXX` tags) are now landed and kernel-verified while keeping `RootGates.lean` and every shard root under stock Linux's `vm.max_map_count = 65530` limit.

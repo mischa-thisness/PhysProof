@@ -30,8 +30,8 @@
       "license": "Apache-2.0",
       "license_file": "vendor/openai-math/LICENSE",
       "copyright": "Copyright 2026 OpenAI",
-      "file_count": 1586,
-      "notes": "Vendored 1586-file pure Apache-2.0 module-sealed OAIMath slice covering 28 verified openai/math theorem cones (all 16 Wave 1 cones + SATVariance + 11 compact Wave 2A cones) plus OAI.Compat.MathlibBase minimal Mathlib import umbrella; bare `public import Mathlib` lines import-shaken to `OAI.Compat.MathlibBase` + targeted Mathlib.* leaves for Linux vm.max_map_count=65530 headroom, 2 internal FKMaps `ghp_*` identifiers renamed to camelCase (`ghpTreeMapBound`, `ghpFromTimeDistortion`), 0 statement changes, 0 proof changes, 0 sorries, 0 custom axioms."
+      "file_count": 8185,
+      "notes": "Vendored 8,185-file pure Apache-2.0 module-sealed OAIMath slice covering all 41/41 verified openai/math unification cones (16 Wave 1 + 18 Wave 2A + 6 Wave 2B + Wave 3 StrongKadisonKastler) plus OAI.Compat.{MathlibBase,UniformPMF}; initial 28 cones import-shaken to OAI.Compat.MathlibBase + targeted Mathlib.* leaves for RootGates.lean Linux vm.max_map_count=65530 headroom, remaining 13 large cones (6,599 net-new files; 1 targeted Mathlib.SetTheory.Cardinal.Free leaf import added to KadisonKastler/CountableTraceGroup.lean) verified under 3 Colab-safe sharded verification roots (PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean), 2 internal FKMaps `ghp_*` identifiers renamed to camelCase (`ghpTreeMapBound`, `ghpFromTimeDistortion`), 0 statement changes, 0 proof changes, 0 sorries, 0 custom axioms."
     }
   ],
   "protected_files": [

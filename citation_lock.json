@@ -1,9 +1,9 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-16T03:59:14Z",
+  "generated_at_utc": "2026-12-16T06:52:00Z",
   "sources": {
     "references_bib_sha256": "78345146d7585d5e3839488c3bfbec431f4dddbab289e89e36b75e8a8bf907a0",
-    "tag_registry_sha256": "8e752a033130231d1394042bab70c9832bcad6060e39a33ac7a7aef1ffee8d12",
+    "tag_registry_sha256": "3a57d76e6d4dd33148b522f84c98e684dea51636032112dff007100b1ce6b93d",
     "validation_dois_sha256": "b3b6a8bd6ee27e2d3fa0eef9b21da8c459c2c43bf21c00f7045fb96f83e4d7bc",
     "validation_doi_count": 212,
     "references_bib_count": 196,
@@ -1698,7 +1698,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T03:59:14Z",
+      "checked_at_utc": "2026-12-16T06:52:00Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"
@@ -3162,7 +3162,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T03:59:14Z",
+      "checked_at_utc": "2026-12-16T06:52:00Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"
@@ -9982,7 +9982,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T03:59:14Z",
+      "checked_at_utc": "2026-12-16T06:52:00Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"
@@ -11957,6 +11957,9 @@
       "identifier": "OpenAIMath2026",
       "stores": [
         "TagRegistry.lean",
+        "Wave2AGates.lean",
+        "Wave2BGates.lean",
+        "Wave3Gates.lean",
         "references.bib"
       ],
       "bib_keys": [

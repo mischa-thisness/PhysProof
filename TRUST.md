@@ -34,7 +34,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `pinned_sha` | `9971c5e7fd37e5f2d43b2b8d90d4204ab5a580a1` | `PhysProof` `HEAD` |
 | `toolchain` | `leanprover/lean4:v4.36.0` | `lean-toolchain` |
 | `mathlib_rev` | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` | `lake-manifest.json` |
-| `lean_files` | `1736` | `check_lean_hygiene.py` lexer scan |
+| `lean_files` | `1752` | `check_lean_hygiene.py` lexer scan |
 | `audited_decls` | `66669` | `PhysProof/Validation/RootGates.lean` |
 | `unused_physics_hyp` | `28` | `PhysProof/Validation/RootGates.lean` |
 | `forbidden_escape_hatches` | `0` | `check_lean_hygiene.py --vendor-audit` |
@@ -49,7 +49,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `physproof_closures` | `47` | `physproof-live/public/data/proofs.json` |
 <!-- END TRUST-PINS -->
 
-- **Headline Scope Grades**: **80** pillar headlines (`whole=46`, `clauses=14`, `special_case=1`, `conditional_on=1`, `toy_model=18`) verified at compile time in `PhysProof/Validation/HeadlineScopeLedger.lean`.
+- **Headline Scope Grades**: **93** pillar headlines (`whole=55`, `clauses=18`, `special_case=1`, `conditional_on=1`, `toy_model=18`) verified at compile time across `PhysProof/Validation/HeadlineScopeLedger.lean` (`80`) and Colab-safe sharded verification roots `PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean` (`7 + 5 + 1 = 13`).
 
 ---
 
@@ -111,5 +111,5 @@ Pinned per-file `native_decide` allowlist (`PhysProof/Foundations/ItFromBit/`):
 
 ## 6. Licensing, Vendored Isolation & Out-of-Kernel Transport
 
-- **Clean-Room Core & Third-Party Isolation:** Repository license is `CC0-1.0`; third-party Apache-2.0 files are tracked in `LICENSES/third-party-manifest.json`; vendored `vendor/elliptic-pde/` (`41` files), `vendor/openai-pi-exponent/` (`869` files), and `vendor/openai-math/` (`1,586` `module`-sealed files across `28` cones) are audited for zero escape hatches, zero PII, zero `sorry`s, and zero custom axioms (`check_lean_hygiene.py --vendor-audit` + `physproof-live/scripts/verify_dossiers.py`). The retired `v4.32.2` fork `mischa-thisness/lean-quantum-info` is frozen as an archival baseline (`ARCHIVAL_BASELINE`) and is never imported by `PhysProof`.
+- **Clean-Room Core & Third-Party Isolation:** Repository license is `CC0-1.0`; third-party Apache-2.0 files are tracked in `LICENSES/third-party-manifest.json`; vendored `vendor/elliptic-pde/` (`41` files), `vendor/openai-pi-exponent/` (`869` files), and `vendor/openai-math/` (`8,185` `module`-sealed files across all `41` cones, verified across `RootGates.lean` + `PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean` so every verification root stays under Linux `vm.max_map_count = 65530`) are audited for zero escape hatches, zero PII, zero `sorry`s, and zero custom axioms (`check_lean_hygiene.py --vendor-audit` + `physproof-live/scripts/verify_dossiers.py`). The retired `v4.32.2` fork `mischa-thisness/lean-quantum-info` is frozen as an archival baseline (`ARCHIVAL_BASELINE`) and is never imported by `PhysProof`.
 - **Out-of-Kernel Publication Infrastructure:** Google Colab High-RAM build runners, GitHub Actions `sync-corpus`, and Cloudflare Workers/R2 observatory hosting (`physproof-live`) are publication and telemetry transport only; none can alter Lean's kernel verdict or independent `nanoda_lib` Wasm checks.
