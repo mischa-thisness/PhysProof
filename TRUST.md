@@ -31,7 +31,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 <!-- BEGIN TRUST-PINS -->
 | Pin Key | Value | Primary Source |
 | :--- | :--- | :--- |
-| `pinned_sha` | `9971c5e7fd37e5f2d43b2b8d90d4204ab5a580a1` | `PhysProof` `HEAD` |
+| `pinned_sha` | `0cfbae360d1b2c2b2ea6a746f4b0d0e2bb79b9f0` | `PhysProof` `HEAD` |
 | `toolchain` | `leanprover/lean4:v4.36.0` | `lean-toolchain` |
 | `mathlib_rev` | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` | `lake-manifest.json` |
 | `lean_files` | `1759` | `check_lean_hygiene.py` lexer scan |
@@ -60,7 +60,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | **Stratum 0 — Pure `CIC_0` (`{}`)** | Strictly `0` axioms, `0` `Quot`, `0` `opaque`, `0` `sorry` (structural reduction only; ratified in `CNL-20261214-7FEF`) | Tier-0 purified physics & neural-control closures (`ZeroAxiomKit`, `verify_all_phys_tier_zero_axiom`) | `PhysProof/Validation/RootGates.lean` (`verify_all_phys_tier_zero_axiom`) + unsuppressable `@[env_linter] tierZeroHygiene` + `nanoda_lib 0.4.33` Wasm |
 | **Stratum 1 — Standard Lean CIC** | `{propext, Classical.choice, Quot.sound}` only (`0` custom axioms, `0` `sorryAx`, `0` `Lean.ofReduceBool`) | All `kernel_pure` theorems (`assert_pure_kernel`, `verify_all_phys_tier_kernel_pure`) and clean-room `PhysProof/QuantumInfo/` | `PhysProof/Validation/RootGates.lean` + `#print axioms` CI checks |
 | **Stratum 2 — Kernel-Checked Certificates & Dual Kernels** | Lean `v4.36.0` kernel + independent Rust `ammkrn/nanoda_lib 0.4.33` over `lean4export 3.1.0` NDJSON | Exported Layer-6 proof closures re-checked in native Rust and browser Wasm32 (`https://physproof.thisness.us/#verify`); dual-kernel cross-check isolates orthogonal upstream advisories (`leanprover/lean4#17202` vs `nanoda_lib` `#94`–`#96`, `#100`–`#101`) | `physproof-live` `kernel.wasm` + `physproof-forge/guards/ndjson_pin.py` |
-| **Stratum 3 — Explicit Frontier Axioms, Pinned Compiler TCB & Out-of-Kernel Transport** | Explicit quarantined project axioms (`LiveAxiomInventory.lean`), protected frontier `sorry`s (`PermanentSorryRegistry.lean`), downward-ratcheted `native_decide` allowlist confined to `GapCorrectness*`, and off-kernel Colab/CI/Cloudflare publication transport | Never silently conflated with Strata 0–2; every headline claim carries a compile-time `HeadlineScopeLedger` grade (`whole`, `clauses`, `conditional_on`, `toy_model`) | `assert_live_axiom_inventory_matches_env`, `assert_permanent_sorry_registry_valid`, `HeadlineScopeLedger.lean`, `check_lean_hygiene.py --vendor-audit` |
+| **Stratum 3 — Explicit Frontier Axioms, Pinned Compiler TCB & Out-of-Kernel Transport** | Explicit quarantined project axioms (`LiveAxiomInventory.lean`), protected frontier `sorry`s (`PermanentSorryRegistry.lean`), downward-ratcheted `native_decide` allowlist confined to `GapCorrectness*`, and off-kernel Colab/CI/Cloudflare publication transport | Never silently conflated with Strata 0–2; every headline claim carries a compile-time `HeadlineScopeLedger` grade (`whole`, `clauses`, `special_case`, `conditional_on`, `toy_model`) | `assert_live_axiom_inventory_matches_env`, `assert_permanent_sorry_registry_valid`, `HeadlineScopeLedger.lean`, `check_lean_hygiene.py --vendor-audit` |
 
 ---
 
