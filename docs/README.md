@@ -28,6 +28,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 | ID / Date | Grade · Conf | Primary Ratio | Document |
 | :--- | :---: | :---: | :--- |
+| `DR-20261216-A1C3` (2026-12-16) | `A` · 96% | 97% (56/58 code/API) | [PhysProof Corpus-Wide Module & Dossier Audit, 9-Pillar GUT-PCI Unification, `TauCeti` Upstream & 54-Cone Swarm Investigation](research/DR-20261216-A1C3_corpus_module_unification_audit.md) |
 | 2026-12-15 | Synthesis · `PP-0210..0211` | 55 Thms · `39.8 KiB` `CIC_0` Wasm | [Clean-Room Synthesis of Cell-Probe Lower Bounds, Space-Bounded Landauer Thermodynamics, Entropy Reservoirs & Parametric Honesty Gates (`DR-20261215-97B8`)](research/2026-12-15_dr_97b8_cell_probe_thermo_synthesis.md) |
 | `DR-20261215-97B8` (2026-12-15) | `A` · 96% | 100% (34/34) | [arXiv:2612.15100 Dynamic Dictionaries & Lean 4 Clean-Room Synthesis Across the PhysProof Stack](research/DR-20261215-97B8_arxiv_2612_15100_dynamic_dictionaries_physproof.md) |
 | `DR-20261215-E0D7` (2026-12-15) | `A` · 97% | 100% (`repo_read` 380/380) | [Exhaustive Mathematical & Kernel Audit of `openai/math` for PhysProof Grand Unification & Empirical Omnibus](research/DR-20261215-E0D7_openai_math_physproof_unification_audit.md) |
@@ -49,6 +50,7 @@ All documents in this archive have been scrubbed of local workstation paths, hos
 
 ## 3. Companion Blueprints & Execution Plans (`docs/blueprints/`)
 
+- [PhysProof Corpus-Wide Module & Dossier v3 Upgrade, 9-Pillar GUT-PCI Unification, `TauCeti` Upstream & 54-Cone Master Execution Plan (`DR-20261216-A1C3`, 2026-12-16)](blueprints/2026-12-16_corpus_dossier_v3_gut_pci_master_plan.md)
 - [QIP 2027 Formalization Evaluation & Paper `#166` (Dupuis `arXiv:2105.05342v2`) Dual-Use Pilot Blueprint (`PP-0039` / `PP-0210`, 2026-12-15)](blueprints/2026-12-15_qip2027_166_dual_use_pilot_plan.md)
 - [Autonomous `/goal` Launch Prompt: Clean-Room `arXiv:2612.15100` Synthesis — Phases A, B & C (`DR-20261215-97B8`, 2026-12-15)](blueprints/2026-12-15_arxiv_2612_15100_phases_a_b_c_launch_prompt.md)
 - [Autonomous `/swarm /goal` Launch Prompts: The Zeta, Quantum Chaos & Multipartite Entanglement Lab (`#lab/zeta`) — Master All-Waves & Standalone Wave 0–3 Instructions (`CNL-20261214-1A9F`, 2026-12-14)](blueprints/2026-12-14_zeta_quantum_chaos_lab_launch_prompts.md)

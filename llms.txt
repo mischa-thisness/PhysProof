@@ -24,7 +24,7 @@
 - `PhysProof/Validation/PermanentSorryRegistry.lean` — 12 explicitly quarantined open frontier problems (`40` total project `sorry`s, `0` sorry-carrying defs, `79` live / `44` retired project axioms)
 - `PhysProof/Validation/RootGates.lean` — 9 root linters (`8` zero-error incl. unsuppressable `tierZeroHygiene` + `1` `#guard_msgs`-pinned `unusedPhysicsHyp` at `28` across `66,881` audited decls + `52,862` auto-gen) & `613` root `assert_pure_kernel` guards (`629` across the 4 verification roots)
 - `PhysProof/Linter.lean` — 7 custom `@[env_linter]` anti-fake-green checks (incl. unsuppressable `tierZeroHygiene`, paired with `2` Batteries linters in `RootGates.lean`)
-- `docs/README.md` — Indexed archive of 11 Executive Council decisions, 16 Deep Research dossiers & monographs, and 14 blueprints
+- `docs/README.md` — Indexed archive of 11 Executive Council decisions, 17 Deep Research dossiers & monographs, and 15 blueprints
 
 ## Key Mathematical Physics & Number Theory Domains
 - **Geometric Mechanics & Symplectic Integration**: `PhysProof/Physics/Classical/Symplectic/`, `PhysProof/Physics/Classical/DiscreteMechanics/`
