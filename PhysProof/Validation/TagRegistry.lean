@@ -44,6 +44,7 @@ import PhysProof.Foundations.QuantumCrypto.TwoUniversalHash
 import PhysProof.Foundations.QuantumCrypto.ClassicalLHL
 import PhysProof.Foundations.QuantumCrypto.CQTraceDistance
 import PhysProof.Foundations.QuantumCrypto.AuthenticatedPAComposition
+import PhysProof.Foundations.QuantumCrypto.RenyiPrivacyAmplification
 import PhysProof.Analysis.SpectralTheory.CompactFredholmBridge
 import PhysProof.Foundations.Metatheory.TheoremIsoHash
 import PhysProof.Validation.RawData.MicroKernel
@@ -225,6 +226,11 @@ add_to_lit_ref ARXIV "2610.30645" "QKD-M1 PA+MAC comp" PhysProof.Foundations.Qua
 add_to_phys_tag "PP-0038" "HS Fredholm alt" PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
 add_to_phys_tier kernel_pure "analysis" PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
 add_to_lit_ref ARXIV "2609.32561" "Evans App D Thm 5" PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
+
+add_to_phys_tag "PP-0039" "Auth CQ Renyi PA" PhysProof.Foundations.QuantumCrypto.authenticated_cq_renyi_pa_composable_security
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Foundations.QuantumCrypto.authenticated_cq_renyi_pa_composable_security
+add_to_lit_ref ARXIV "2105.05342" "Dupuis Thm 8 CQ PA" PhysProof.Foundations.QuantumCrypto.authenticated_cq_renyi_pa_composable_security
+add_to_lit_ref ARXIV "2610.30645" "QKD-M1 PA+MAC comp" PhysProof.Foundations.QuantumCrypto.authenticated_cq_renyi_pa_composable_security
 
 add_to_phys_tag "PP-0101" "Borel spectral" PhysProof.BorelPVM.spectral_theoremB_operator
 add_to_phys_tier kernel_pure "analysis" PhysProof.BorelPVM.spectral_theoremB_operator
@@ -702,6 +708,10 @@ add_to_lit_ref DOI "10.1051/jphyscol:19786151" "Bishop-Reppy 1978 LT15" PhysProo
 add_to_lit_ref DOI "10.1103/PhysRevLett.40.1727" "Bishop-Reppy 1978 PRL" PhysProof.bkt_bishop_reppy_e3_empirical_bridge
 add_to_lit_ref DOI "10.1103/PhysRevLett.39.1201" "Nelson-Kosterlitz 1977" PhysProof.bkt_bishop_reppy_e3_empirical_bridge
 
+add_to_phys_tag "PP-0233" "Dupuis Renyi-a PA" PhysProof.Foundations.QuantumCrypto.dupuis_renyi_privacy_amplification
+add_to_phys_tier kernel_pure "quantum-info" PhysProof.Foundations.QuantumCrypto.dupuis_renyi_privacy_amplification
+add_to_lit_ref ARXIV "2105.05342" "Dupuis Thm 8 PA" PhysProof.Foundations.QuantumCrypto.dupuis_renyi_privacy_amplification
+
 def zUnitsBundle : PhysProof.LocallyTrivialPrincipalBundle ℤˣ ℤˣ Unit Unit :=
   (PhysProof.probeUnitTrivialization (G := ℤˣ)).toLocallyTrivial
 
@@ -1085,6 +1095,30 @@ register_nontrivial_witness
   PhysProof.TagRegistry.wcMac61_forgery_distinct_inputs
   "strongly 2-universal Mersenne prime P61 Wegman-Carter hash family over distinct inputs 0 != 1"
 
+register_nontrivial_witness
+  PhysProof.Foundations.QuantumCrypto.IsExactTwoUniversal
+  PhysProof.Foundations.QuantumCrypto.bitDotHash42_isExactTwoUniversal
+  PhysProof.Foundations.QuantumCrypto.bitDotHash42_distinct_outputs
+  "compressing F2^2 -> F2 exact 2-universal dot-product hash with h(1,0) != h(1,1)"
+
+register_nontrivial_witness
+  MState
+  PhysProof.Foundations.QuantumCrypto.cqTwoQubitWitness
+  PhysProof.Foundations.QuantumCrypto.cqTwoQubitWitness_offdiag_ne_zero
+  "non-diagonal correlated 2-qubit CQ MState (|0><0|x|+><+| + |1><1|x|0><0|)/2 with m(0,0)(0,1) = 1/4 != 0"
+
+register_nontrivial_witness
+  PhysProof.Foundations.QuantumCrypto.IsCQMat
+  PhysProof.Foundations.QuantumCrypto.cqTwoQubitWitness_isCQ
+  PhysProof.Foundations.QuantumCrypto.cqTwoQubitWitness_offdiag_ne_zero
+  "non-diagonal correlated 2-qubit CQ matrix with genuine quantum coherence m(0,0)(0,1) != 0 on E"
+
+register_nontrivial_witness
+  PhysProof.Foundations.QuantumCrypto.SupportedOnMat
+  PhysProof.Foundations.QuantumCrypto.cqTwoQubitWitness_supportedOn_uniform
+  PhysProof.Foundations.QuantumCrypto.cqTwoQubitWitness_offdiag_ne_zero
+  "non-diagonal correlated CQ state supported on I_A tensor uniform_E with off-diagonal coherence != 0"
+
 theorem idComplex_isHilbertSchmidt :
     PhysProof.Analysis.IsHilbertSchmidt (ContinuousLinearMap.id ℂ ℂ) :=
   ⟨Unit, (OrthonormalBasis.singleton Unit ℂ).toHilbertBasis, (hasSum_fintype _).summable⟩
@@ -1173,6 +1207,8 @@ assert_premises_not_refutable PhysProof.NeuralControl.DuffingCert.duffing_neural
 assert_premises_not_refutable PhysProof.Validation.RawData.BellBridge.hensen2015_e4_bell_violation_bridge
 assert_premises_not_refutable PhysProof.NeuralControl.SDPCrown.sdpCrown_ball_lb
 assert_premises_not_refutable PhysProof.Foundations.QuantumCrypto.authenticated_pa_composable_security
+assert_premises_not_refutable PhysProof.Foundations.QuantumCrypto.authenticated_cq_renyi_pa_composable_security
+assert_premises_not_refutable PhysProof.Foundations.QuantumCrypto.dupuis_renyi_privacy_amplification
 assert_premises_not_refutable PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
 assert_premises_not_refutable PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow
 assert_premises_not_refutable PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2

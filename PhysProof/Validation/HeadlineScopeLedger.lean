@@ -26,6 +26,7 @@ import PhysProof.Physics.Classical.DiscreteMechanics.DiscreteNoether
 import PhysProof.Targets.NeuralControl.DuffingCert.Theorem
 import PhysProof.Targets.NeuralControl.SDPCrown.EllipsoidTheory
 import PhysProof.Foundations.QuantumCrypto.AuthenticatedPAComposition
+import PhysProof.Foundations.QuantumCrypto.RenyiPrivacyAmplification
 import PhysProof.Analysis.Sobolev.EuclideanRellichAdapter
 import PhysProof.Analysis.SpectralTheory.CompactFredholmBridge
 import PhysProof.Validation.CondensedMatter.BKTBishopReppyTest
@@ -44,7 +45,7 @@ import PhysProof.Physics.Quantum.GOERMTUniversality
 import PhysProof.Validation.RawData.BellBridge
 import PhysProof.Validation.UnificationWavesCertificate
 
-/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 88 pillar headline theorems (`whole=48, clauses=20, special_case=1, conditional_on=1, toy_model=18`). -/
+/-! Headline Scope Ledger — Compile-time graded scope and exact kernel axiom-closure ledger for all 89 pillar headline theorems (`whole=49, clauses=20, special_case=1, conditional_on=1, toy_model=18`). -/
 
 headline_scope PhysProof.yang_mills_existence_and_mass_gap
   (pillar := "yang-mills")
@@ -341,6 +342,13 @@ headline_scope PhysProof.Foundations.QuantumCrypto.authenticated_pa_composable_s
   (axioms := [])
   (not_verified := "Full BB84 sifting/parameter-estimation, quantum side-information \
     H_min(X|E), and hardware timing side-channels.")
+
+headline_scope PhysProof.Foundations.QuantumCrypto.authenticated_cq_renyi_pa_composable_security
+  (pillar := "quantum-info")
+  (source := "Dupuis (2023, arXiv:2105.05342) Thm. 8 exact 2-universal CQ Renyi-alpha PA \
+    + PP-0157 wcMac61 1-message forgery mixture (1/P61) in full quantum MState TrDist.")
+  (grade := whole)
+  (axioms := [])
 
 headline_scope PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
   (pillar := "analysis")
@@ -752,7 +760,7 @@ headline_scope PhysProof.yang_mills_existence_and_mass_gap_unconditional
     "PhysProof.constructive_yang_mills_existence_axiom"
   ])
 
-assert_headline_scope_count 88
+assert_headline_scope_count 89
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap (toy_model): closed by `grind`

@@ -17,7 +17,7 @@
 
 > **Machine-checked mathematical physics, operator theory, quantum information, geometric mechanics, analytic number theory, and computational metatheory in Lean 4 (`v4.36.0`)** — paired with compile-time epistemic honesty gates, direct proof-to-silicon bridges into [`physproof-system`](https://github.com/mischa-thisness/physproof-system), an empirical laboratory validation omnibus, and independent client-side WebAssembly kernel checking via [`physproof-live`](https://github.com/mischa-thisness/physproof-live).
 >
-> **1,760 project + 9,095 vendored modules · 0 forbidden escape hatches · 0 `native_decide` · 0 sorry-carrying definitions · 101 graded pillar headlines (`whole=57`, `clauses=24`, `special_case=1`, `conditional_on=1`, `toy_model=18`) · 170 `PP-XXXX` tags · 262 DirectPriorFree empirical predictions & 97 formal refutations.**
+> **1,761 project + 9,095 vendored modules · 0 forbidden escape hatches · 0 `native_decide` · 0 sorry-carrying definitions · 102 graded pillar headlines (`whole=58`, `clauses=24`, `special_case=1`, `conditional_on=1`, `toy_model=18`) · 172 `PP-XXXX` tags · 262 DirectPriorFree empirical predictions & 97 formal refutations.**
 
 *PhysProof is an open library of physics and math written as computer-checked code rather than paper equations. A strict logic verifier (Lean 4) inspects every single algebraic step from foundational axioms upward—blocking hidden assumptions, sloppy shortcuts, or fake "all green" AI proofs—while tying the equations directly to real microchip designs, published laboratory measurements, and a live web tool where your own browser can double-check the math.*
 
@@ -290,7 +290,7 @@ A major validation for formalizing physics is **what breaks when you force every
 
 ## Corpus Atlas & Flagship Landmarks
 
-At current `HEAD`, PhysProof spans **1,760 project `.lean` modules** plus **9,095 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones, `0` vendored axioms, `0` vendored `sorry`s) = **10,854 Lean 4 modules**:
+At current `HEAD`, PhysProof spans **1,761 project `.lean` modules** plus **9,095 vendored pure Apache-2.0 modules** (`41` in `vendor/elliptic-pde/` + `869` in `vendor/openai-pi-exponent/` + `8,185` in `vendor/openai-math/` covering all `41/41` `openai/math` unification cones, `0` vendored axioms, `0` vendored `sorry`s) = **10,856 Lean 4 modules**:
 
 *The full library spans over 2.6 million lines of machine-checked code across 10,854 files—including 9,095 bundled Apache-2.0 PDE, Diophantine-geometry, and mathematical-physics files ("vendored modules") pinned directly in the repo with zero `sorry`s and zero custom axioms so nothing breaks upstream. Below are the flagship results proved strictly from Lean's three standard textbook axioms of logic, with zero custom assumptions and zero unproved placeholders.*
 
@@ -315,9 +315,9 @@ Every theorem below is compile-time verified by `assert_pure_kernel` in [`RootGa
 | **Analytic Number Theory & The $\pi$ Lab** | `PP-0162`–`PP-0181` | Exact irrationality measure $\mu(\pi) = 2$ & Flint Hills convergence $\sum \frac{1}{n^3 \sin^2 n} < \infty$ (over 869-file `nanoda_lib`-audited `vendor/openai-pi-exponent/`), optimal $O(N^{-(1-\eta)})$ linear discrepancy for $\{n\pi\}$, linear $L \le 2n+K$ Table-Maker's Dilemma defeat, Saha–Sinha (2024 *PRL*) string-amplitude $\pi$ series & Madhava–Leibniz limit, Wall's theorem, Pyateckii-Shapiro Hot-Spot equivalence, BBP spigots & chaotic orbits for $\pi$, $\log 2$, and $\pi^2$, binary-program `K_plain` / `ComputableMLRandom` duality, constructive Stoneham normal-vs-ML-random separation (`borelNormal_and_not_computableMLRandom_witness`), and Hypothesis A / Hot-Spot counter-barrier<br>*Proves optimal rational-approximation and spacing laws for $\pi$, connects string-theory amplitudes and hexadecimal digit-jumping formulas across $\pi$, $\log 2$, and $\pi^2$, proves on an explicit Stoneham constant that digit normality is strictly weaker than algorithmic randomness, and maps the exact barrier blocking a proof of $\pi$'s digit normality.* | [`PiExponentBridge.lean`](PhysProof/NumberTheory/Pi/PiExponentBridge.lean) · [`NormalWitness.lean`](PhysProof/NumberTheory/Pi/NormalWitness.lean) · [`HotSpotPolylog.lean`](PhysProof/NumberTheory/Pi/HotSpotPolylog.lean) · [`BorelNormality.lean`](PhysProof/NumberTheory/Pi/BorelNormality.lean) · [`BaileyCrandall.lean`](PhysProof/NumberTheory/Pi/BaileyCrandall.lean) · [`SahaSinhaSeries.lean`](PhysProof/NumberTheory/Pi/SahaSinhaSeries.lean) · [`DigitDecidability.lean`](PhysProof/NumberTheory/Pi/DigitDecidability.lean) · [`HypothesisABarrier.lean`](PhysProof/NumberTheory/Pi/HypothesisABarrier.lean) |
 
 <details>
-<summary><strong>Complete 101-Headline Graded Scope Ledger (<code>PP-0001</code>–<code>PP-0038</code> + 12 <code>number-theory</code> + <code>PP-0210</code>–<code>PP-0211</code> + 41 Unification Waves + <code>PP-0225</code>–<code>PP-0232</code>: 57 <code>whole</code> · 24 <code>clauses</code> · 1 <code>special_case</code> · 1 <code>conditional_on</code> · 18 <code>toy_model</code>)</strong></summary>
+<summary><strong>Complete 102-Headline Graded Scope Ledger (<code>PP-0001</code>–<code>PP-0039</code> + 12 <code>number-theory</code> + <code>PP-0210</code>–<code>PP-0211</code> + 41 Unification Waves + <code>PP-0225</code>–<code>PP-0232</code>: 58 <code>whole</code> · 24 <code>clauses</code> · 1 <code>special_case</code> · 1 <code>conditional_on</code> · 18 <code>toy_model</code>)</strong></summary>
 
-Every row below is mechanically enforced at compile time across [`PhysProof/Validation/HeadlineScopeLedger.lean`](PhysProof/Validation/HeadlineScopeLedger.lean) (`88`), [`PhysProof/Validation/TagRegistry.lean`](PhysProof/Validation/TagRegistry.lean), and the 3 Colab-safe sharded verification roots [`PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean`](PhysProof/Validation/Shards/) (`7 + 5 + 1 = 13`):
+Every row below is mechanically enforced at compile time across [`PhysProof/Validation/HeadlineScopeLedger.lean`](PhysProof/Validation/HeadlineScopeLedger.lean) (`89`), [`PhysProof/Validation/TagRegistry.lean`](PhysProof/Validation/TagRegistry.lean), and the 3 Colab-safe sharded verification roots [`PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean`](PhysProof/Validation/Shards/) (`7 + 5 + 1 = 13`):
 
 *Read the Grade column as an honest progress meter: `whole` means the full theorem is proved with zero extra assumptions, `clauses` means a real sub-part is proved, `special_case` means an explicit finitary specialization is proved with zero axioms, `conditional_on` means the proof depends on named assumptions, and `toy_model` flags a simplified prototype of an open research problem.*
 
@@ -361,6 +361,7 @@ Every row below is mechanically enforced at compile time across [`PhysProof/Vali
 | `PP-0036` | `symplectic` | `PhysProof.NeuralControl.SDPCrown.sdpCrown_ball_lb` | **`whole`** | **`0`** | **SDP-CROWN $\ell_2$-ball inter-neuron ReLU lower bound (`arXiv:2506.06665` Thm. 4.1)** |
 | `PP-0037` | `quantum-info` | `PhysProof.Foundations.QuantumCrypto.authenticated_pa_composable_security` | `clauses` | `0` | 2-universal LHL + `wcMac61` auth in diagonal `MState` `TrDist`; no BB84 / $Q$-$H_{\min}$ |
 | `PP-0038` | `analysis` | `PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative` | **`whole`** | **`0`** | **5-part Riesz–Fredholm alternative for Hilbert–Schmidt operators (Evans App. D)** |
+| `PP-0039` | `quantum-info` | `PhysProof.Foundations.QuantumCrypto.authenticated_cq_renyi_pa_composable_security` | **`whole`** | **`0`** | **Dupuis (`arXiv:2105.05342`) Thm. 8 CQ Rényi-$\alpha$ PA + `wcMac61` auth in full quantum `MState` `TrDist`** |
 | `PP-0162` | `number-theory` | `PhysProof.NumberTheory.Pi.isBorelNormal_iff_isEquidistributedModOne_pow` | **`whole`** | **`0`** | **Wall (1949) base-$b$ Borel normality $\iff$ $\{b^n \alpha\}$ equidistribution mod 1** |
 | `PP-0165` | `number-theory` | `PhysProof.NumberTheory.Pi.baileyCrandall_equidistributed_implies_borelNormal_2` | **`whole`** | **`0`** | **Bailey–Crandall (2001) BBP chaotic orbit equidistribution $\implies$ base-2 normality of $\pi$** |
 | `PP-0166` | `number-theory` | `PhysProof.NumberTheory.Pi.sahaSinha_tsum_eq_pi` | **`whole`** | **`0`** | **Saha–Sinha (2024 *PRL*) parametric string-amplitude series $= \pi$ for all $\lambda > 0$** |
@@ -445,7 +446,7 @@ Enforced by exact two-sided environment equality in [`LiveAxiomInventory.lean`](
 </details>
 
 <details>
-<summary><strong>Repository Directory Map (<code>1,760</code> Project + <code>9,095</code> Vendored Lean Modules)</strong></summary>
+<summary><strong>Repository Directory Map (<code>1,761</code> Project + <code>9,095</code> Vendored Lean Modules)</strong></summary>
 
 ```text
 PhysProof/
@@ -467,7 +468,7 @@ PhysProof/
     ├── QuantumInfo/                  # 15 clean-room CC0-1.0 modules (0 sorry, 0 axioms: HermitianMat, MState, Channel, VonNeumann, Relative, SSA, DPI, DiamondSDP, LiebRobinson, ...)
     ├── Axioms/                       # 3 modules: LiveAxiomInventory, MathLibDebt, DegenerateStatements
     ├── Physics/                      # 475 modules: QFT (269), Quantum (130), CondensedMatter (25), Classical/Symplectic (21), GUT (15), Cosmology (12), Gravity (3)
-    ├── Foundations/                  # 307 modules: Complexity (76), QuantumDarwinism (39), Pregeometry (35), Metatheory (23), ItFromBit (22), Awareness (17), InfoTheory (15), ComputableAnalysis (12), InfoThermo (11), ProofEconomy (9), Cognition (8), Interpretability (7), Computability (6), QuantumCrypto (5), ...
+    ├── Foundations/                  # 308 modules: Complexity (76), QuantumDarwinism (39), Pregeometry (35), Metatheory (23), ItFromBit (22), Awareness (17), InfoTheory (15), ComputableAnalysis (12), InfoThermo (11), ProofEconomy (9), Cognition (8), Interpretability (7), Computability (6), QuantumCrypto (6), ...
     ├── ThirdParty/DeepMind/          # 229 modules: ported Apache-2.0 PaperLib + 11 papers (Lean4Lean, Chaitin, BCH, AME(6,2), Cluster, KMS, DHR, π₃(SU(2)), ProcessTheory)
     ├── Analysis/                     # 198 modules: UnboundedOperator (60), ComplexAnalysis (27), ModularTheory (26), Measure (23), SpectralTheory (18), CoulombForm (10), Distribution (6), Hermitian (6), Sobolev (1), HilbertSchmidt, ...
     ├── Validation/                   # 196 modules: RootGates, HeadlineScopeLedger, TagRegistry, PermanentSorryRegistry, Omnibus (262 pred / 97 refut / 60 bands), Shards (3), RawData E4/E3.5 certs (9), domain bridges
@@ -505,8 +506,8 @@ lake build
 To verify individual epistemic ledgers and gates directly:
 
 ```bash
-lake build PhysProof.Validation.HeadlineScopeLedger     # 88 root graded headlines (101 total w/ Shards) + 4 negative #guard_msgs controls
-lake build PhysProof.Validation.TagRegistry             # 157 root PP-XXXX tags (170 total w/ Shards), lit_refs, 30 0F5X witnesses
+lake build PhysProof.Validation.HeadlineScopeLedger     # 89 root graded headlines (102 total w/ Shards) + 4 negative #guard_msgs controls
+lake build PhysProof.Validation.TagRegistry             # 159 root PP-XXXX tags (172 total w/ Shards), lit_refs, 34 0F5X witnesses
 lake build PhysProof.Validation.PermanentSorryRegistry  # 12 protected permanent-sorry frontier modules
 lake build PhysProof.Validation.Omnibus                 # 262 DirectPriorFree predictions, 97 refutations, 60 bands, pi_lab_pillar_omnibus
 lake build PhysProof.Validation.RootGates               # 9 root linters (8 zero-error + 1 pinned <=7), 0 native_decide, pure-kernel & 49 retired-axiom gates

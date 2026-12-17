@@ -576,6 +576,7 @@ import PhysProof.Foundations.ProofEconomy.Renewal
 import PhysProof.Foundations.QuantumCrypto.AuthenticatedPAComposition
 import PhysProof.Foundations.QuantumCrypto.CQTraceDistance
 import PhysProof.Foundations.QuantumCrypto.ClassicalLHL
+import PhysProof.Foundations.QuantumCrypto.RenyiPrivacyAmplification
 import PhysProof.Foundations.QuantumCrypto.TwoUniversalHash
 import PhysProof.Foundations.QuantumCrypto.ZeroKeyBridge
 import PhysProof.Foundations.QuantumDarwinism.BroadcastCircuit

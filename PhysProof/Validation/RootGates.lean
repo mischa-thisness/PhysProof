@@ -248,7 +248,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 7 errors in 67034 declarations (plus 53185 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 7 errors in 67159 declarations (plus 53318 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -863,6 +863,19 @@ assert_pure_kernel PhysProof.Foundations.QuantumCrypto.trDistance_ofClassical_eq
 assert_pure_kernel PhysProof.Foundations.QuantumCrypto.trDistance_ofClassical_triangle
 assert_pure_kernel PhysProof.Foundations.QuantumCrypto.authenticated_pa_composable_security
 assert_pure_kernel PhysProof.Foundations.QuantumCrypto.auth_key_reuse_breaks_composable_secrecy
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.wcMac61_isExactTwoUniversal
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.exactTwoUniversal_isRandomizingCQ
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.wcMac61_isRandomizingCQ
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.cp_tni_traceNorm_contraction
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.renyi_schatten_interpolation
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.dupuis_renyi_privacy_amplification
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.dupuis_renyi_error_exponent
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.authenticated_cq_renyi_pa_composable_security
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.constHash_not_exactTwoUniversal
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.constHash_breaks_cq_pa_security
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.wcMac61TwoMsgForgeryProb_eq_one
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.auth_cq_key_reuse_breaks_composable_secrecy
+assert_pure_kernel PhysProof.Foundations.QuantumCrypto.bitDotHash42_isExactTwoUniversal
 assert_pure_kernel PhysProof.Analysis.SpectralTheory.traceClass_isCompact
 assert_pure_kernel PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
 assert_pure_kernel PhysProof.Analysis.SpectralTheory.hilbertSchmidt_discrete_spectrum
@@ -1088,7 +1101,7 @@ PhysProof.Analysis.SpectralTheory.InterpolatedFactors.interpolated_free_group_fa
 PhysProof.Symplectic.SymmetricPolar.symmetric_polar_gromov_width: premises not cheaply refutable; witnessed 0/1 (unwitnessed: OAI.SymmetricPolar.IsSymmetricConvexBody)
 PhysProof.Physics.QFT.VertexAlgebraNet.strongly_rational_voa_conformal_net: premises not cheaply refutable; witnessed 0/4 (unwitnessed: OAI.StronglyRationalVOA.CFTTypeVOA, OAI.StronglyRationalVOA.CFTTypeVOA.UnitaryStructure, OAI.StronglyRationalVOA.VertexAlgebra.IsSimple, OAI.StronglyRationalVOA.CFTTypeVOA.IsStronglyRational)
 PhysProof.Quantum.PhotonNumber.entropy_photon_number_inequality: premises not cheaply refutable; witnessed 0/3 (unwitnessed: OAI.EntropyPhotonNumber.State, OAI.EntropyPhotonNumber.FiniteEnergy, OAI.EntropyPhotonNumber.IsBeamSplitterOutput)
-88 headlines probed: 0 refutable, 0 bumped-universe, 32/50 project premise heads witnessed
+89 headlines probed: 0 refutable, 0 bumped-universe, 36/54 project premise heads witnessed
 -/
 #guard_msgs (whitespace := lax) in
 #probe_headline_premises

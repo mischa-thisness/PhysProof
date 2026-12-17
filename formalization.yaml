@@ -81,6 +81,13 @@ sources:
     location: Tag 09UV
     relationship: adapts
     note: Relatively compact shrinking refinement consumed by LocallyTrivialPrincipalBundle.
+  - title: "Privacy Amplification and Decoupling Without Smoothing"
+    authors: [Frédéric Dupuis]
+    id: "arXiv:2105.05342"
+    type: article
+    location: "IEEE Trans. Inf. Theory 69(12), 7784-7792 (2023); Lemmas 6, 7, 10 and Theorems 8, 9"
+    relationship: formalizes
+    note: "Clean-room CC0-1.0 Renyi-alpha privacy amplification without smoothing and wcMac61 CQ composable security bridge."
   - title: "PhysProof Live Observatory & Kernel-Verifiable Corpus"
     authors: [Mischa]
     id: "https://physproof.thisness.us"
@@ -594,6 +601,11 @@ status:
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
       note: "PP-0181: Poly-shift excl"
+    - declaration: PhysProof.Foundations.QuantumCrypto.dupuis_renyi_privacy_amplification
+      file: PhysProof/Foundations/QuantumCrypto/RenyiPrivacyAmplification.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      note: "PP-0233: Dupuis Renyi-a PA"
 fidelity:
   divergences: "Across the 93 pillar headline declarations in PhysProof/Validation/HeadlineScopeLedger.lean (80) and Colab-safe sharded verification roots PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean (7 + 5 + 1 = 13), scope grades are whole=55, clauses=18, special_case=1, conditional_on=1, toy_model=18; honest grades and exact kernel axiom closures are recorded in alignment.statements. Pure-kernel flagship mathematical landmarks (PP-0101..PP-0224) are verified at compile time to depend only on propext, Classical.choice, and Quot.sound. status.axioms includes live project axioms (79), vendored axioms (0 across vendor/elliptic-pde/, vendor/openai-pi-exponent/, and vendor/openai-math/, all 0 sorrys), and 24 pinned native_decide auxiliaries; permanent-by-design research frontier sorrys are tracked explicitly in PhysProof/Validation/PermanentSorryRegistry.lean."
 review:
@@ -787,6 +799,11 @@ alignment:
       module: PhysProof.Foundations.QuantumCrypto.AuthenticatedPAComposition
       status: clauses
       note: PP-0037; quantum-info; PA + wcMac61 auth in diagonal MState; no BB84 or Q-H_min
+    - source: "Dupuis (2023, arXiv:2105.05342) Thm. 8 exact 2-universal CQ Renyi-alpha PA + PP-0157 wcMac61 1-message forgery mixture (1/P61) in full quantum MState TrDist."
+      lean: PhysProof.Foundations.QuantumCrypto.authenticated_cq_renyi_pa_composable_security
+      module: PhysProof.Foundations.QuantumCrypto.RenyiPrivacyAmplification
+      status: whole
+      note: PP-0039; quantum-info
     - source: "Evans Appendix D Thm. 5 via alejandro-soto-franco/EllipticPDE (arXiv:2609.32561): full 5-part Riesz-Fredholm alternative for Hilbert-Schmidt operators on…"
       lean: PhysProof.Analysis.SpectralTheory.hilbertSchmidt_fredholm_alternative
       module: PhysProof.Analysis.SpectralTheory.CompactFredholmBridge

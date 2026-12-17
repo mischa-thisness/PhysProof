@@ -1,13 +1,13 @@
 {
   "schema": "physproof-citation-lock-v1",
-  "generated_at_utc": "2026-12-16T20:28:55Z",
+  "generated_at_utc": "2026-12-16T21:07:35Z",
   "sources": {
-    "references_bib_sha256": "ea2c076ae8116c28dc3bff3951ac935a89f6c6407c754eeeb490dde2afb9c056",
-    "tag_registry_sha256": "168490fbb6d7856a1ee99b30db6351478da8d17dcc8125297b7ae2c9fe6d4503",
+    "references_bib_sha256": "531179adef6f1c2fca022a631fbe1470e0cb33841eec0d085c7a2da7bccc18d7",
+    "tag_registry_sha256": "29232cb069d496ca471688cebc77cd1a4cdb28bee995c6ac7e8383a1c053f2d4",
     "validation_dois_sha256": "65f417ee303c2b6a98073ddf7586d666401c253f9376ff50cd22ae28d6361ca6",
     "validation_doi_count": 213,
-    "references_bib_count": 202,
-    "total_canonical_entries": 408
+    "references_bib_count": 203,
+    "total_canonical_entries": 410
   },
   "bib_to_canonical": {
     "Aaronson2020": "doi:10.1145/3427361.3427369",
@@ -74,6 +74,7 @@
     "DoplicherHaagRoberts1971": "doi:10.1007/bf01877742",
     "DouglasBochner2026": "manual:DouglasBochner2026",
     "Duda2013": "doi:10.48550/arxiv.1311.2540",
+    "Dupuis2021": "doi:10.1109/tit.2023.3301812",
     "EHT2019": "doi:10.3847/2041-8213/ab0ec7",
     "EganLineweaver2010": "doi:10.1088/0004-637x/710/2/1825",
     "ElkoussWehner2016": "doi:10.1038/npjqi.2016.26",
@@ -819,6 +820,34 @@
           "Brian D. Fields"
         ],
         "year": 2020,
+        "container": "arXiv"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
+    "arxiv:2105.05342": {
+      "canonical_key": "arxiv:2105.05342",
+      "kind": "arxiv",
+      "identifier": "2105.05342",
+      "stores": [
+        "TagRegistry.lean",
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Dupuis2021"
+      ],
+      "files": [],
+      "source_sha256": "601afaded297d4364b524270c457b6af235e79d0db3a3b583e2ebdd5e0c8ba95",
+      "status": "verified",
+      "retracted": false,
+      "provider": "arxiv_atom",
+      "checked_at_utc": "2026-12-16T21:07:35Z",
+      "resolved": {
+        "title": "Privacy amplification and decoupling without smoothing",
+        "authors": [
+          "Frédéric Dupuis"
+        ],
+        "year": 2021,
         "container": "arXiv"
       },
       "semantic_match": true,
@@ -1733,7 +1762,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T20:28:55Z",
+      "checked_at_utc": "2026-12-16T21:07:35Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"
@@ -3225,7 +3254,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T20:28:55Z",
+      "checked_at_utc": "2026-12-16T21:07:35Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"
@@ -9301,6 +9330,33 @@
       "semantic_match": true,
       "notes": ""
     },
+    "doi:10.1109/tit.2023.3301812": {
+      "canonical_key": "doi:10.1109/tit.2023.3301812",
+      "kind": "doi",
+      "identifier": "10.1109/tit.2023.3301812",
+      "stores": [
+        "references.bib"
+      ],
+      "bib_keys": [
+        "Dupuis2021"
+      ],
+      "files": [],
+      "source_sha256": "9f6a03ddae2fe1aae407d67c276d03598912498e65ab642bf27593be707ba554",
+      "status": "verified",
+      "retracted": false,
+      "provider": "crossref",
+      "checked_at_utc": "2026-12-16T21:07:35Z",
+      "resolved": {
+        "title": "Privacy Amplification and Decoupling Without Smoothing",
+        "authors": [
+          "Dupuis, Frédéric"
+        ],
+        "year": 2023,
+        "container": "IEEE Transactions on Information Theory"
+      },
+      "semantic_match": true,
+      "notes": ""
+    },
     "doi:10.1112/jlms/s1-8.4.254": {
       "canonical_key": "doi:10.1112/jlms/s1-8.4.254",
       "kind": "doi",
@@ -10110,7 +10166,7 @@
       "status": "not_found",
       "retracted": false,
       "provider": "crossref+datacite",
-      "checked_at_utc": "2026-12-16T20:28:55Z",
+      "checked_at_utc": "2026-12-16T21:07:35Z",
       "resolved": null,
       "semantic_match": false,
       "notes": "HTTP 404 from Crossref & DataCite"

@@ -34,8 +34,8 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `pinned_sha` | `0cfbae360d1b2c2b2ea6a746f4b0d0e2bb79b9f0` | `PhysProof` `HEAD` |
 | `toolchain` | `leanprover/lean4:v4.36.0` | `lean-toolchain` |
 | `mathlib_rev` | `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` | `lake-manifest.json` |
-| `lean_files` | `1760` | `check_lean_hygiene.py` lexer scan |
-| `audited_decls` | `67034` | `PhysProof/Validation/RootGates.lean` |
+| `lean_files` | `1761` | `check_lean_hygiene.py` lexer scan |
+| `audited_decls` | `67159` | `PhysProof/Validation/RootGates.lean` |
 | `unused_physics_hyp` | `7` | `PhysProof/Validation/RootGates.lean` |
 | `forbidden_escape_hatches` | `0` | `check_lean_hygiene.py --vendor-audit` |
 | `native_decide_hits` | `0` | `check_lean_hygiene.py` (`NATIVE_DECIDE_PINNED_COUNTS = {}`) |
@@ -49,7 +49,7 @@ Automation (`--stamp-trust`) **never** edits or relaxes this block. Any breach f
 | `physproof_closures` | `63` | `physproof-live/public/data/proofs.json` |
 <!-- END TRUST-PINS -->
 
-- **Headline Scope Grades**: **101** pillar headlines (`whole=57`, `clauses=24`, `special_case=1`, `conditional_on=1`, `toy_model=18`) verified at compile time across `PhysProof/Validation/HeadlineScopeLedger.lean` (`88`) and Colab-safe sharded verification roots `PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean` (`7 + 5 + 1 = 13`).
+- **Headline Scope Grades**: **102** pillar headlines (`whole=58`, `clauses=24`, `special_case=1`, `conditional_on=1`, `toy_model=18`) verified at compile time across `PhysProof/Validation/HeadlineScopeLedger.lean` (`89`) and Colab-safe sharded verification roots `PhysProof/Validation/Shards/Wave{2A,2B,3}Gates.lean` (`7 + 5 + 1 = 13`).
 
 ---
 
