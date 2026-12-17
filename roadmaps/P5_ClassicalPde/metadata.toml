@@ -1,0 +1,20 @@
+id = "P5"
+pillar = "classical-pde"
+title = "Geometric Mechanics, Kinetic PDEs & Certified Dynamical Control"
+arxiv_classes = ["math.SG", "math.AP", "math.OC", "physics.class-ph"]
+facades = [
+  "PhysProof.Physics.Classical",
+  "PhysProof.Physics.Classical.Symplectic",
+  "PhysProof.Physics.Classical.DiscreteMechanics",
+  "PhysProof.Targets.NeuralControl",
+  "PhysProof.Foundations.ComputableAnalysis",
+]
+source_dirs = [
+  "PhysProof/Physics/Classical",
+  "PhysProof/Targets/NeuralControl",
+  "PhysProof/Targets/NeuralVerification.lean",
+  "PhysProof/Foundations/ComputableAnalysis",
+]
+est_sessions = 2
+est_cu = 5
+github_project_pillar = "P5 · classical-pde"

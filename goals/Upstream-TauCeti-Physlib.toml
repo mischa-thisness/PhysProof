@@ -1,0 +1,12 @@
+id = "Upstream-TauCeti-Physlib"
+title = "Wave 6 Clean-Room CC0-1.0 Upstream PR Exports & OAIMath Wave 3 Frontier"
+description = "Stage clean-room CC0-1.0 zero-axiom cones via out-of-tree export_tauceti_pr.py (module headers, docstrings, <=750 LOC splits, transitive SPDX firewall) for TauCeti, Physlib, and Mathlib4 (T1-1 through T1-5 & T2-3), alongside OAIMath Wave 3 frontier closures 275 ContinuumCoulombHardness and 382 PiPoly."
+github_issues = ["PhysProof#32", "PhysProof#33", "PhysProof#36"]
+targets = [
+  "P1.2",
+  "P1.4",
+  "P2.3",
+  "P3.4",
+  "P5.3",
+  "P8.2",
+]

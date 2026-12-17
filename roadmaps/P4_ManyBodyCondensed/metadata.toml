@@ -1,0 +1,24 @@
+id = "P4"
+pillar = "many-body-condensed"
+title = "Statistical Mechanics, Condensed Matter & Many-Body Phases"
+arxiv_classes = ["cond-mat.stat-mech", "cond-mat.str-el", "math-ph"]
+facades = [
+  "PhysProof.Physics.CondensedMatter",
+  "PhysProof.Analysis.CoulombForm",
+  "PhysProof.Targets.Grid",
+  "PhysProof.Targets.GridIsoperimetry",
+  "PhysProof.ThirdParty.DeepMind.DobrushinSokal",
+  "PhysProof.ThirdParty.DeepMind.QuantumSpinKMS",
+]
+source_dirs = [
+  "PhysProof/Physics/CondensedMatter",
+  "PhysProof/Analysis/CoulombForm",
+  "PhysProof/Targets/Grid",
+  "PhysProof/Targets/GridIsoperimetry",
+  "PhysProof/Targets/GridIsoperimetry.lean",
+  "PhysProof/ThirdParty/DeepMind/DobrushinSokal",
+  "PhysProof/ThirdParty/DeepMind/QuantumSpinKMS",
+]
+est_sessions = 2
+est_cu = 5
+github_project_pillar = "P4 · many-body-condensed"

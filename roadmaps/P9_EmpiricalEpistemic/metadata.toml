@@ -1,0 +1,38 @@
+id = "P9"
+pillar = "empirical-epistemic"
+title = "Empirical Metrology, E4 Raw-Data Certificates & Epistemic Metatheory"
+arxiv_classes = ["cs.LO", "hep-ex", "physics.data-an", "math-ph"]
+facades = [
+  "PhysProof.Validation",
+  "PhysProof.Validation.RawData",
+  "PhysProof.Axioms",
+  "PhysProof.Util",
+  "PhysProof.Linter",
+  "PhysProof.Foundations.Metatheory",
+  "PhysProof.Foundations.ProofEconomy",
+  "PhysProof.Foundations.Awareness",
+  "PhysProof.Foundations.Cognition",
+  "PhysProof.Foundations.Interpretability",
+  "PhysProof.Targets.TheoryCerts",
+  "PhysProof.ThirdParty.DeepMind.PaperLib",
+]
+source_dirs = [
+  "PhysProof/Validation",
+  "PhysProof/Axioms",
+  "PhysProof/Util",
+  "PhysProof/Linter.lean",
+  "PhysProof/All.lean",
+  "PhysProof.lean",
+  "PhysProof/Foundations/Metatheory",
+  "PhysProof/Foundations/ProofEconomy",
+  "PhysProof/Foundations/Awareness",
+  "PhysProof/Foundations/Cognition",
+  "PhysProof/Foundations/Interpretability",
+  "PhysProof/Targets/TheoryCerts",
+  "PhysProof/Targets/CapstoneVacuityAudit.lean",
+  "PhysProof/ThirdParty/DeepMind/PaperLib",
+  "PhysProof/ThirdParty/DeepMind/*.lean",
+]
+est_sessions = 2
+est_cu = 5
+github_project_pillar = "P9 · empirical-epistemic"

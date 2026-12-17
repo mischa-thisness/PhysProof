@@ -1,0 +1,8 @@
+id = "Lean-v437"
+title = "Full-Stack Lean v4.37.0 Alignment & Bidirectional TauCeti Connection Pulls"
+description = "Upgrade PhysProof from Lean v4.36.0 to v4.37.0 in lockstep with physproof-system (v0.8.0) and physproof-forge (v0.2.0), import TauCeti IsConnectionForm.existsUnique_isHorizontalMap to retire fiber-bundle smoothness axioms and Connection.lean sorrys, and verify Phase 4 SocCore coupling."
+github_issues = ["PhysProof#30", "physproof-system#6"]
+targets = [
+  "P3.2",
+  "P7.2",
+]

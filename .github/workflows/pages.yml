@@ -1,0 +1,68 @@
+name: Deploy PhysProof Tau Ceti Blueprint Portal (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "roadmaps/**"
+      - "goals/**"
+      - ".github/scripts/**"
+      - ".github/ISSUE_TEMPLATE/session-goal.yml"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Validate Roadmaps & Build Static OLED Blueprint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout PhysProof
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Validate roadmap parity, goal cones & unit tests
+        run: |
+          python .github/scripts/check_roadmap_areas.py
+          python .github/scripts/gen_goals.py --check
+          python -m unittest discover -s .github/scripts -p "test_*.py" -v
+
+      - name: Build static OLED blueprint portal
+        run: |
+          python .github/scripts/build_pages_blueprint.py --repo . --out _site
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

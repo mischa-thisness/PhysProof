@@ -1,0 +1,35 @@
+id = "P3"
+pillar = "qft-gauge-geometry"
+title = "Relativistic QFT, Gauge Bundles & Grand Unified Symmetries"
+arxiv_classes = ["math-ph", "hep-th", "math.DG", "math.RT"]
+facades = [
+  "PhysProof.Physics.QFT",
+  "PhysProof.Physics.GUT",
+  "PhysProof.Algebra.LieGroup",
+  "PhysProof.Geometry.FiberBundle",
+  "PhysProof.Topology",
+  "PhysProof.CategoryTheory",
+  "PhysProof.ThirdParty.DeepMind.AQFTDHR",
+  "PhysProof.ThirdParty.DeepMind.GaugePiThree",
+  "PhysProof.ThirdParty.DeepMind.GUTAnomaly",
+]
+source_dirs = [
+  "PhysProof/Physics/QFT",
+  "PhysProof/Physics/GUT",
+  "PhysProof/Algebra/LieGroup",
+  "PhysProof/Geometry/FiberBundle",
+  "PhysProof/Topology",
+  "PhysProof/CategoryTheory",
+  "PhysProof/ThirdParty/DeepMind/AQFTDHR",
+  "PhysProof/ThirdParty/DeepMind/GaugePiThree",
+  "PhysProof/ThirdParty/DeepMind/GUTAnomaly",
+  "PhysProof/Targets/YangMillsMassGap.lean",
+  "PhysProof/Targets/MassGapFromLattice.lean",
+  "PhysProof/Targets/MassGapFromOS.lean",
+  "PhysProof/Targets/GrandUnification.lean",
+  "PhysProof/Targets/ConstructiveProofChain.lean",
+  "PhysProof/Targets/LatticeGapStatementAuditTargets.lean",
+]
+est_sessions = 3
+est_cu = 9
+github_project_pillar = "P3 · qft-gauge-geometry"

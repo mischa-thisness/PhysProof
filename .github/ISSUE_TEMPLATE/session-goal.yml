@@ -1,0 +1,78 @@
+name: Single-Session /goal Slice
+description: Propose or track a single-session, binary-verifiable PhysProof /goal slice aligned with the 9 GUT-PCI pillars.
+title: "[goal][P?]: "
+labels: ["session-goal"]
+body:
+  - type: dropdown
+    id: pillar
+    attributes:
+      label: GUT-PCI Pillar (GitHub Project #3)
+      description: Must stay in 1:1 parity with roadmaps/P*/metadata.toml (checked by check_roadmap_areas.py).
+      options:
+        # BEGIN:PILLAR_OPTIONS
+        - "P1 · operator-spectral"
+        - "P2 · quantum-info"
+        - "P3 · qft-gauge-geometry"
+        - "P4 · many-body-condensed"
+        - "P5 · classical-pde"
+        - "P6 · gravity-holography"
+        - "P7 · compute-info-silicon"
+        - "P8 · number-theory-zeta"
+        - "P9 · empirical-epistemic"
+        - "Cross-Pillar"
+        # END:PILLAR_OPTIONS
+    validations:
+      required: true
+
+  - type: input
+    id: section_key
+    attributes:
+      label: Roadmap Section Key & Goal Cone
+      description: Roadmap section key (e.g. P1.2) and parent North-Star goal (e.g. GUT-PCI, Lean-v437, Tier0-CIC0-Silicon, Upstream-TauCeti-Physlib).
+      placeholder: "P1.2 · Upstream-TauCeti-Physlib"
+    validations:
+      required: true
+
+  - type: input
+    id: target_tags
+    attributes:
+      label: Target PP-XXXX / SOC-XXXX Identifiers
+      description: Existing or planned permanent registry tags touched by this session.
+      placeholder: "PP-0229, PP-0233"
+
+  - type: dropdown
+    id: colab_cu
+    attributes:
+      label: Estimated Colab CU Budget
+      description: Expected Colab High-RAM / GPU compute-unit burn for this single-session /goal.
+      options:
+        - "0 CU (offline / metadata / docs only)"
+        - "1–2 CU (incremental Lean build)"
+        - "3–4 CU (heavy Lean cone / profiling)"
+        - "5+ CU (full-corpus build — check cloud_credits first)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Single-Session Scope & *Needs:* Dependencies
+      description: Exact files/modules in scope and prerequisite section keys (must fit one focused /goal context window).
+      placeholder: |
+        - *Needs:* `P1.1`
+        - Modules: `PhysProof/...`
+    validations:
+      required: true
+
+  - type: textarea
+    id: done_criteria
+    attributes:
+      label: Binary Done & Epistemic Verification Criteria
+      description: Concrete pass/fail gates (0 forbidden escape hatches, 0 sorry in defs, RootGates / shard build, blind 3-mode lean-audit).
+      placeholder: |
+        - [ ] `lake build` passes with 0 errors and 0 new axioms
+        - [ ] `check_lean_hygiene.py --vendor-audit` returns 0 violations
+        - [ ] Blind 3-mode `/lean-audit` passes (3/3 genuine)
+        - [ ] `update_status.py --check` and `gen_goals.py --check` pass
+    validations:
+      required: true

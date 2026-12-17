@@ -1,0 +1,7 @@
+# P7 · Computability, Information Thermodynamics & Proof-to-Silicon Bridges — Progress Log
+
+Append-only record of kernel-verified milestones landed in `P7` (`compute-info-silicon`).
+
+- **2026-12-16 (`9fe6ad2c`) — Zero `native_decide` Milestone (`24 -> 0`):** Eliminated all remaining `24` `native_decide` sites across `Foundations/ItFromBit/GapCorrectness*` (`native_decide_ceiling = 0` repo-wide), achieving 100% pure-kernel verification across all `1,760` modules.
+- **2026-12-15 — Pure-`CIC_0` Cell-Probe & Complexity Wave:** Landed `CellProbeCleanRoom0.lean` (`PP-0210`, `special_case`, pure-`CIC_0` zero-axiom), `SpaceBoundedCellProbeThermo.lean` (`PP-0211`, `clauses`), `LogspaceBridge.lean` (`PP-0191`, `whole`), `MemoryPrecisionBridge.lean` (`PP-0192`, `clauses`), `RandomSATBridge.lean` (`PP-0194` `whole`, `PP-0195` `clauses`), `SATComputabilityBridge.lean` (`PP-0222`, `clauses`), `SingleFoldBridge.lean` (`PP-0196`, `whole`), and `CourtadeKumarBridge.lean` (`PP-0197`, `whole`).
+- **2026-12-07 — Three Direct Proof-to-Silicon Bridges (`PP-0027`, `PP-0028`, `PP-0029`):** Coupled `PhysProof` directly to `PhysProofISA` and `PhysProofSoC` via Lake `[[require]]` (`SOC-001`–`SOC-014` silicon chain): `LandauerSiliconBridge.lean` (`PP-0027`, `PP-0134`), `SourceCodingItsCryptoBridge.lean` (`PP-0028`, `PP-0135`–`PP-0136`), and `BusyBeaverHardwareBridge.lean` (`PP-0029`, `PP-0137`–`PP-0138`).

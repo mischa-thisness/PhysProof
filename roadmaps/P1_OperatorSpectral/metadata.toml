@@ -1,0 +1,41 @@
+id = "P1"
+pillar = "operator-spectral"
+title = "Operator Algebras, Spectral Theory & Measure Dynamics"
+arxiv_classes = ["math.FA", "math.OA", "math.SP", "math.DS", "math.AP"]
+facades = [
+  "PhysProof.Analysis.UnboundedOperator",
+  "PhysProof.Analysis.SpectralTheory",
+  "PhysProof.Analysis.SpectralGap",
+  "PhysProof.Analysis.ModularTheory",
+  "PhysProof.Analysis.Measure",
+  "PhysProof.Analysis.Distribution",
+  "PhysProof.Analysis.FunctionalIntegral",
+  "PhysProof.Analysis.CStarAlgebra",
+  "PhysProof.Analysis.Hermitian",
+  "PhysProof.Analysis.Matrix",
+  "PhysProof.Analysis.Polynomial",
+  "PhysProof.Analysis.Sobolev",
+  "PhysProof.Mathlib",
+]
+source_dirs = [
+  "PhysProof/Analysis/*.lean",
+  "PhysProof/Analysis/UnboundedOperator",
+  "PhysProof/Analysis/SpectralTheory",
+  "PhysProof/Analysis/SpectralGap",
+  "PhysProof/Analysis/ModularTheory",
+  "PhysProof/Analysis/Measure",
+  "PhysProof/Analysis/Distribution",
+  "PhysProof/Analysis/FunctionalIntegral",
+  "PhysProof/Analysis/CStarAlgebra",
+  "PhysProof/Analysis/Hermitian",
+  "PhysProof/Analysis/Matrix",
+  "PhysProof/Analysis/Polynomial",
+  "PhysProof/Analysis/Sobolev",
+  "PhysProof/Mathlib",
+  "PhysProof/ThirdParty/DeepMind/BCHZassenhaus",
+  "PhysProof/Targets/SpectralGapHierarchy.lean",
+  "PhysProof/Targets/SpectralGapUndecidability.lean",
+]
+est_sessions = 3
+est_cu = 8
+github_project_pillar = "P1 · operator-spectral"

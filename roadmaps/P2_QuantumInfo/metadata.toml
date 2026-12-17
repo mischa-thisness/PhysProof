@@ -1,0 +1,21 @@
+id = "P2"
+pillar = "quantum-info"
+title = "Quantum Information, Channels, Darwinism & Cryptography"
+arxiv_classes = ["quant-ph", "cs.IT", "math.OA"]
+facades = [
+  "PhysProof.QuantumInfo",
+  "PhysProof.Foundations.QuantumDarwinism",
+  "PhysProof.Foundations.QuantumCrypto",
+  "PhysProof.Physics.Quantum",
+  "PhysProof.Foundations.Probability",
+]
+source_dirs = [
+  "PhysProof/QuantumInfo",
+  "PhysProof/Foundations/QuantumDarwinism",
+  "PhysProof/Foundations/QuantumCrypto",
+  "PhysProof/Physics/Quantum",
+  "PhysProof/Foundations/Probability",
+]
+est_sessions = 2
+est_cu = 6
+github_project_pillar = "P2 · quantum-info"

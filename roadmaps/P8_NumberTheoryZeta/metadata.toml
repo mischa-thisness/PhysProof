@@ -1,0 +1,20 @@
+id = "P8"
+pillar = "number-theory-zeta"
+title = "Analytic Number Theory, Diophantine Dynamics & Spectral Zeta"
+arxiv_classes = ["math.NT", "math.CV", "math.CO"]
+facades = [
+  "PhysProof.NumberTheory.Pi",
+  "PhysProof.Analysis.ComplexAnalysis",
+  "PhysProof.Combinatorics",
+  "PhysProof.ThirdParty.DeepMind.BerryKeatingDilation",
+]
+source_dirs = [
+  "PhysProof/NumberTheory/Pi",
+  "PhysProof/Analysis/ComplexAnalysis",
+  "PhysProof/Combinatorics",
+  "PhysProof/ThirdParty/DeepMind/BerryKeatingDilation",
+  "PhysProof/Targets/RiemannHypothesis.lean",
+]
+est_sessions = 1
+est_cu = 3
+github_project_pillar = "P8 · number-theory-zeta"

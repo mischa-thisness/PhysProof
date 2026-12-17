@@ -1,0 +1,28 @@
+id = "P6"
+pillar = "gravity-holography"
+title = "Gravity, Cosmology, Holography & Emergent Spacetime"
+arxiv_classes = ["gr-qc", "hep-th", "astro-ph.CO"]
+facades = [
+  "PhysProof.Physics.Gravity",
+  "PhysProof.Physics.Cosmology",
+  "PhysProof.Geometry.Riemannian",
+  "PhysProof.Foundations.Holography",
+  "PhysProof.Foundations.Pregeometry",
+  "PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor",
+  "PhysProof.ThirdParty.DeepMind.QuantumRecurrence",
+]
+source_dirs = [
+  "PhysProof/Physics/Gravity",
+  "PhysProof/Physics/Cosmology",
+  "PhysProof/Geometry/Riemannian",
+  "PhysProof/Foundations/Holography",
+  "PhysProof/Foundations/Pregeometry",
+  "PhysProof/ThirdParty/DeepMind/HaPPYPerfectTensor",
+  "PhysProof/ThirdParty/DeepMind/QuantumRecurrence",
+  "PhysProof/Targets/HolographicEntropy.lean",
+  "PhysProof/Targets/HolographicEntropyCone.lean",
+  "PhysProof/Targets/PregeometryTarget.lean",
+]
+est_sessions = 2
+est_cu = 4
+github_project_pillar = "P6 · gravity-holography"

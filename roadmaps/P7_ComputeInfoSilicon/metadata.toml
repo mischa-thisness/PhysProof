@@ -1,0 +1,36 @@
+id = "P7"
+pillar = "compute-info-silicon"
+title = "Computability, Information Thermodynamics & Proof-to-Silicon Bridges"
+arxiv_classes = ["cs.CC", "cs.IT", "cs.LO", "cs.AR", "quant-ph"]
+facades = [
+  "PhysProof.Foundations.InformationThermodynamics",
+  "PhysProof.Foundations.InformationTheory",
+  "PhysProof.Foundations.AlgorithmicInfo",
+  "PhysProof.Foundations.Complexity",
+  "PhysProof.Foundations.Computability",
+  "PhysProof.Foundations.ConstructorTheory",
+  "PhysProof.Foundations.ItFromBit",
+  "PhysProof.Computable",
+  "PhysProof.Wheeler",
+]
+source_dirs = [
+  "PhysProof/Foundations/*.lean",
+  "PhysProof/Foundations/InformationThermodynamics",
+  "PhysProof/Foundations/InformationTheory",
+  "PhysProof/Foundations/AlgorithmicInfo",
+  "PhysProof/Foundations/Complexity",
+  "PhysProof/Foundations/Computability",
+  "PhysProof/Foundations/ConstructorTheory",
+  "PhysProof/Foundations/ItFromBit",
+  "PhysProof/Computable",
+  "PhysProof/Wheeler",
+  "PhysProof/ThirdParty/DeepMind/Chaitin",
+  "PhysProof/ThirdParty/DeepMind/ConstructorTheory",
+  "PhysProof/ThirdParty/DeepMind/Lean4Lean",
+  "PhysProof/Targets/DigitalPhysicsBootstrap.lean",
+  "PhysProof/Targets/ItFromBitBridge.lean",
+  "PhysProof/Targets/ItFromBitUAT.lean",
+]
+est_sessions = 3
+est_cu = 7
+github_project_pillar = "P7 · compute-info-silicon"

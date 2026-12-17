@@ -1,0 +1,8 @@
+# P1 · Operator Algebras, Spectral Theory & Measure Dynamics — Progress Log
+
+Append-only record of kernel-verified milestones landed in `P1` (`operator-spectral`).
+
+- **2026-12-16 (`9fe6ad2c`) — Sobolev Rellich–Kondrachov & Wave 2B Spectral Landmarks:** Landed `PhysProof/Analysis/Sobolev/EuclideanRellichAdapter.lean` (`PP-0229`, `whole`, `0` custom axioms: $H_0^1(\Omega) \hookrightarrow L^2(\Omega)$ compact embedding), `FreeEntropySeparationBridge.lean` (`PP-0213`, `whole`), and `StrongKadisonKastlerBridge.lean` (`PP-0224`, `whole`), unlocking Wave 3 `275 ContinuumCoulombHardness`.
+- **2026-12-15 — OpenAI-Math Measure & Spectral Unification Wave:** Shipped `BrenierStabilityBridge.lean` (`PP-0182`, `clauses`), `FKCRTBridge.lean` (`PP-0183`, `clauses`), `RokhlinMixingBridge.lean` (`PP-0184`, `whole`), `SelfSimilarDimensionBridge.lean` (`PP-0185`, `whole`), `StronglyRayleighDPPBridge.lean` (`PP-0186`, `whole`), `CrouzeixHilbertBridge.lean` (`PP-0187`, `whole`), `FactorGenerationBridge.lean` (`PP-0188`, `whole`), `InterpolatedFactorsBridge.lean` (`PP-0189`, `whole`), and `SharpLiebThirringBridge.lean` (`PP-0190`, `clauses`).
+- **2026-12-08 — Compact Fredholm & Hilbert–Schmidt Alternative:** Shipped `CompactFredholmBridge.lean` (`PP-0038`, `whole`, `PP-0160` discrete spectrum) alongside infinite-dimensional `JentzschSimplicity.lean` and `ContinuousKernelJentzsch.lean`.
+- **2026-12-06 (`dbca5159`) — Unbounded Operator Spine & Refutation Control:** Shipped pure-kernel Stone's theorem (`PP-0006`, `whole`), unbounded Borel PVM spectral theorem (`PP-0101`), Nelson analytic-vector essential self-adjointness, Weyl perturbation (`PP-0102`), and kernel refutation `weighted_stepFun_L2_convergence_refuted` (`PP-0119`).

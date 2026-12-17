@@ -1,0 +1,9 @@
+id = "Tier0-CIC0-Silicon"
+title = "Phase 4 Silicon pp_ct_mul_ctrl, Stage-3 CEGIS Splice, arXiv:2612.15100 Phase D & Tier-0 CIC_0 Closures"
+description = "Wire synthesizable Zkt pp_ct_mul_ctrl into SocCore, splice CEGIS wc_mac_block_p61/p61_mul into Stage-3 ROM with LeafFuncSysCtEquiv, connect arXiv:2612.15100 dynamic-dictionary bounds into RV64 IPC (Phase D), and expand zero-axiom Stratum-0 pure-CIC_0 Wasm closures across symplectic, Landauer, and ITS-crypto bridges."
+github_issues = ["PhysProof#35", "physproof-system#6", "physproof-forge#2"]
+targets = [
+  "P5.2",
+  "P7.2",
+  "P7.3",
+]
