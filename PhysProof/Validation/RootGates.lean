@@ -248,7 +248,7 @@ assert_axiom_retired "PhysProof.instT2SpaceE₈"
 #lint only vacuousDecl sorryInDef barePropField impossibleInstance synTaut checkUnivs universeBumpWitness tierZeroHygiene in PhysProof
 
 /--
-error: -- Found 7 errors in 67159 declarations (plus 53318 automatically generated ones) in PhysProof with 1 linters
+error: -- Found 7 errors in 67579 declarations (plus 53634 automatically generated ones) in PhysProof with 1 linters
 
 /- The `unusedPhysicsHyp` linter reports:
 UNUSED EXPLICIT PROP HYPOTHESES FOUND IN COMPLETED THEOREMS. Verify that the conclusion was not discharged via a degenerate witness ignoring domain assumptions (cf. Stacks Tag 0780), or prefix intentionally unused hypotheses with `_`.
@@ -1089,6 +1089,11 @@ assert_pure_kernel PhysProof.Pregeometry.myrheimMeyerDimension_negative_controls
 assert_pure_kernel PhysProof.HolographicEntropy.CasiniBoundHolds.placeholder
 assert_pure_kernel PhysProof.HolographicEntropy.casini_bekenstein_rindler_witness
 assert_pure_kernel PhysProof.HolographicEntropy.casini_bound_negative_controls
+assert_zero_axioms PhysProof.NeuralControl.KernelReplay.CartPole4DCert.cartpole4d_crown_e4_certificate
+assert_zero_axioms PhysProof.Validation.RawData.LandauerRawTrajectoryCert.landauer_raw_trajectory_e4_certificate
+assert_zero_axioms PhysProof.Validation.RawData.AlphaRecoilTabletopCert.alpha_recoil_tabletop_e4_certificate
+assert_zero_axioms PhysProof.Validation.RawData.NeutrinoOscillationPoissonCert.neutrino_oscillation_poisson_e4_certificate
+assert_zero_axioms PhysProof.Validation.RawData.StorzSuperconductingBellCert.storz_superconducting_bell_e4_certificate
 
 /--
 info: PhysProof.yang_mills_existence_and_mass_gap: premises not cheaply refutable; witnessed 4/5 (unwitnessed: PhysProof.WightmanTheory.hasClassicalLimit)
