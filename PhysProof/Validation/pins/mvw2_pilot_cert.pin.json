@@ -4,7 +4,7 @@
   "decl": "PhysProof.TheoryCerts.Mvw2Pilot.cert_bundle_all_controls_pass",
   "kind": "theorem",
   "statement_sha256": "5d626a5ec97f0ab8a06747c3f896ee39a971c71d0d98e84c3110bd6840522b98",
-  "statement_and_defs_sha256": "503bbb21e2ad1d33b2df913af37d029ed7d9ed1ce7f733771ffa28eb20d357bc",
+  "statement_and_defs_sha256": "a4302ab3dbfc011469afaccaecc6a7d2990998162c08a443a0421ad57f368277",
   "cone_size": 39,
   "anonymous_instances_hashed": 0,
   "syntax_decls_hashed": 2,
@@ -224,7 +224,7 @@
       "file": "PhysProof/Util/AssertPureKernel.lean",
       "kind": "def",
       "name": "auditZeroAxiomCone",
-      "sha256": "13fa1cfe17d15458b3a951b68af79a6a071123bb1a7762c5cbbaaae8afaddd3e"
+      "sha256": "0eff88c471027230db4eb1a6faf297f2053ea546912335be7b93019ce190d87a"
     },
     {
       "file": "PhysProof/Util/AssertPureKernel.lean",

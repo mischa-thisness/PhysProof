@@ -4,7 +4,7 @@
   "decl": "PhysProof.TheoryCerts.UvZPrimeLeptoquark.cert_bundle_all_controls_pass",
   "kind": "theorem",
   "statement_sha256": "5d626a5ec97f0ab8a06747c3f896ee39a971c71d0d98e84c3110bd6840522b98",
-  "statement_and_defs_sha256": "a6070314aa8c1b78ae5a485a8794154c0e67a14328ea808930c6a5d39bef56f1",
+  "statement_and_defs_sha256": "f6489a2159a59f401ef4b5e87cc5b608e5ea3317f384ffa95b267f0b73ea7c64",
   "cone_size": 40,
   "anonymous_instances_hashed": 0,
   "syntax_decls_hashed": 2,
@@ -230,7 +230,7 @@
       "file": "PhysProof/Util/AssertPureKernel.lean",
       "kind": "def",
       "name": "auditZeroAxiomCone",
-      "sha256": "13fa1cfe17d15458b3a951b68af79a6a071123bb1a7762c5cbbaaae8afaddd3e"
+      "sha256": "0eff88c471027230db4eb1a6faf297f2053ea546912335be7b93019ce190d87a"
     },
     {
       "file": "PhysProof/Util/AssertPureKernel.lean",

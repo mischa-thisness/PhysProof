@@ -4,7 +4,7 @@
   "decl": "PhysProof.muon_gminus2_wp25_zero_tension_bundle",
   "kind": "theorem",
   "statement_sha256": "f778d64bce98735fa1f2b0dffd26d498ecea7f07948c2afdc96a01385c40c388",
-  "statement_and_defs_sha256": "8f9ca8d8fccff4cd8fb50ce690736e132330723cb583ed427f528702d7f6674e",
+  "statement_and_defs_sha256": "2558c4c59220d56a9c4697815a6366b26f2c501d6a8391b56df969eac01f9500",
   "cone_size": 644,
   "anonymous_instances_hashed": 123,
   "syntax_decls_hashed": 277,
@@ -2930,7 +2930,7 @@
       "file": "PhysProof/Util/AssertPureKernel.lean",
       "kind": "def",
       "name": "auditZeroAxiomCone",
-      "sha256": "13fa1cfe17d15458b3a951b68af79a6a071123bb1a7762c5cbbaaae8afaddd3e"
+      "sha256": "0eff88c471027230db4eb1a6faf297f2053ea546912335be7b93019ce190d87a"
     },
     {
       "file": "PhysProof/Util/AssertPureKernel.lean",
