@@ -1,7 +1,6 @@
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Lattice.Lemmas
 import Mathlib.Combinatorics.SimpleGraph.Finite
-import PhysProof.Foundations.Pregeometry.TensorNetwork
 import Mathlib.Tactic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Linter
@@ -295,16 +294,6 @@ theorem cut_monogamyMI (G : SimpleGraph V) [DecidableRel G.Adj] :
 theorem cutEntropyVector_isHolographic (G : SimpleGraph V) [DecidableRel G.Adj] :
     IsHolographic (cutEntropyVector G) :=
   ⟨cut_submodular G, cut_monogamyMI G⟩
-
-noncomputable def happyCutEntropyVector (code : PhysProof.Pregeometry.HaPPYCode)
-    (G : SimpleGraph V) [DecidableRel G.Adj] : EntropyVector V :=
-  (cutEntropyVector G).smul (Real.log code.bondDim)
-    (Real.log_nonneg (by exact_mod_cast (le_trans (by norm_num : 1 ≤ 2) code.bondDim_ge)))
-
-theorem happyCutEntropyVector_isHolographic (code : PhysProof.Pregeometry.HaPPYCode)
-    (G : SimpleGraph V) [DecidableRel G.Adj] :
-    IsHolographic (happyCutEntropyVector code G) :=
-  isHolographic_smul _ (cutEntropyVector_isHolographic G)
 
 end GraphMinCut
 

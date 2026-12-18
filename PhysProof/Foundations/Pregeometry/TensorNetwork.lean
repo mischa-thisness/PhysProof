@@ -6,6 +6,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Util.AssertNoSorry
 import PhysProof.Util.AssertPureKernel
 import PhysProof.ThirdParty.DeepMind.HaPPYPerfectTensor.NoQubitCodes
+import PhysProof.Targets.HolographicEntropyCone
 
 /-! Tensor Networks and Holographic Geometry — Tensor networks provide a discrete model of the holographic principle: a bulk geometry (the graph) encodes boundary quantum states. -/
 
@@ -148,6 +149,30 @@ theorem bondDim_of_not_adj {V : Type*} [Fintype V] [DecidableEq V]
   tn.bondDim_zero v w h
 
 end PhysProof.Pregeometry
+
+namespace PhysProof.Targets.HolographicEntropyCone
+
+section HaPPYMinCut
+
+universe u_2
+
+variable {V : Type u_2} [Fintype V] [DecidableEq V]
+
+noncomputable def happyCutEntropyVector (code : PhysProof.Pregeometry.HaPPYCode)
+    (G : SimpleGraph V) [DecidableRel G.Adj] : EntropyVector V :=
+  (cutEntropyVector G).smul (Real.log code.bondDim)
+    (Real.log_nonneg (by exact_mod_cast (le_trans (by norm_num : 1 ≤ 2) code.bondDim_ge)))
+
+theorem happyCutEntropyVector_isHolographic (code : PhysProof.Pregeometry.HaPPYCode)
+    (G : SimpleGraph V) [DecidableRel G.Adj] :
+    IsHolographic (happyCutEntropyVector code G) :=
+  isHolographic_smul _ (cutEntropyVector_isHolographic G)
+
+assert_pure_kernel happyCutEntropyVector_isHolographic
+
+end HaPPYMinCut
+
+end PhysProof.Targets.HolographicEntropyCone
 
 namespace PhysProof.Pregeometry
 assert_no_sorry bond_dimension_is_bekenstein
